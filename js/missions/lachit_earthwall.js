@@ -26,10 +26,14 @@ export const BANK = [
 export const POST = spot(112, 55), KEKURI = spot(100.5, 34), JURIA = spot(122, 50), SARAI = spot(80, 88), WEST = spot(66, 97), CAMP = spot(...land.marks['Agyathuri camp']);
 export const HANDS = 12, REACH = 5.5; // so many find room at one gap; so near its ring they must stand
 const HOMES = [KEKURI, JURIA], HOUSES = [[97, 30], [101, 29], [104, 32], [98, 34], [102, 35], [105, 36], [119, 46], [123, 45], [126, 48], [120, 50], [124, 51], [127, 52], [121, 54], [125, 55]];
-const ARRIVES = { easy: 220, standard: 195, hard: 175 }, GAIN = { easy: [90, 70, 50], standard: [80, 60, 40], hard: [75, 55, 35] }, READS = 26, ROAD = 60, SIGHT = 25; // seconds until Ram Singh arrives; what each letter wins; how long he reads and answers; ROAD: so near, he is on the march and stops for no letter; SIGHT: the drums are heard
+const ARRIVES = { easy: 230, standard: 205, hard: 175 }, GAIN = { easy: [90, 70, 50], standard: [80, 60, 40], hard: [75, 55, 35] }, READS = 26, ROAD = 60, SIGHT = 25; // seconds until Ram Singh arrives; what each letter wins; how long he reads and answers; ROAD: so near, he is on the march and stops for no letter; SIGHT: the drums are heard
 const WORK = { easy: 300, standard: 320, hard: 384 }, FIRM = 900, FRESHER = { easy: 1, standard: 1, hard: 0.7 }, SECOND = { easy: 0.8, standard: 0.8, hard: 1 }, COVER = 4, NEAR = 4.5; // seconds of one carrier for one piece of bank; how much a piece stands; a piece closed today is soft; behind a standing piece arrows hardly hurt (COVER: so much armour, NEAR: so close)
 const FORCE = { easy: 0.72, standard: 0.84, hard: 1.14 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
 const PAUSE = 62, LASTS = 150, GIVES = 0.42, DEEP = { easy: 20, standard: 18, hard: 7 }, OPEN = { easy: 1.6, standard: 2, hard: 2.2 }; // seconds between the attacks; how long one lasts at most; at this share of its men it goes back; so many behind the bank lose the day; OPEN: so many times the horsemen, when he finds a gap open and sends everybody at once
+const TOIL = { easy: 0.7, standard: 0.8, hard: 1 }, HELPS = { easy: 1, standard: 1, hard: 0 }; // how hard a beldar digs; HELPS: men without an order go to the attacked piece by themselves, and nobody runs after the enemy out in front of the bank
+const toil = {}, digger = (lvl) => (toil[lvl] ||= { ...UNITS.beldar, atk: UNITS.beldar.atk * TOIL[lvl] });
+const back = (s, d, p = s.at) => { const l = far(s.at, s.behind); return { x: p.x + (s.behind.x - s.at.x) * d / l, y: p.y + (s.behind.y - s.at.y) * d / l }; }, side = (s, u) => { const l = far(s.at, s.behind); return ((u.x - s.at.x) * (s.behind.x - s.at.x) + (u.y - s.at.y) * (s.behind.y - s.at.y)) / l; }; // a place so far behind the bank; how far behind it somebody stands (in front: below nought)
+const FULL = 'This gap has all the hands it can use. Twelve find room at one gap, and more only stand by.';
 const ATTACK = [{ break: 12, shoot: 6, ride: 14 }, { break: 20, shoot: 8, ride: 18, side: 5, raja: 1 }];
 const LATE = ['At this pace the north gap will not be closed in time. It needs more carriers.', 'At this pace the middle gap will not be closed in time. It needs more carriers.', 'At this pace the river gap will not be closed in time. It needs more carriers.']; // said once for each gap, when its hands are too few for the time that is left
 const CLOSED = [ // every line that can be shown stands written out here and in docs/writing/lachit.json
@@ -88,6 +92,7 @@ export const earthwall = {
     if (T.part === 1) {
       if (g.time > 3) once('m1', 'Every hand that can carry a basket is on the bank.'); if (g.time > 11) once('m2', 'Three gaps are still open. The widest is by the river, and it needs the most time.', BANK[2].at); if (g.time > 21) once('m3', 'Send basket carriers into the rings. While Raja Ram Singh reads a letter, he does not march.');
       this.dig(g, T, dt, men, once);
+      BANK.forEach((q, k) => { if (open[k] > 0 && men.filter((u) => far(u, q.at) < REACH).length >= HANDS) once('full' + k, FULL, q.at); });
       if (g.time > 45) BANK.forEach((q, k) => { const G = T.gap[k]; if (open[k] > 0 && (open[k] * WORK[lvl] - G.w) / Math.max(G.hands || 0, 0.5) > T.left + (3 - T.letters) * 40) { G.late = (G.late || 0) + dt; if (G.late > 8) once('late' + k, LATE[k], q.at, true); } else G.late = 0; });
       if (T.read && g.time > T.read) { T.read = 0; say(g, ['An answer has come, polite and firm. Keep digging.', 'He believes our letters less each time.', 'His last answer is short. He will come and look at the bank himself.'][T.letters - 1], T.letters > 1); }
       for (const u of mine(g, 0, 'horseman')) if (u.letter) { if (far(u, WEST) < 4 || g.time > u.letter + 40) leave(g, u); else go(g, [u], WEST); }
@@ -97,8 +102,7 @@ export const earthwall = {
     }
     const foes = soldiers(g, 1).filter((u) => u.att), A = T.att;
     if (T.part === 2 || T.part === 4) {
-      for (const u of men) { const h = HOMES[u.home]; if (far(u, h) > 6) go(g, [u], h); }
-      this.press(g, T, foes);
+      this.press(g, T, foes); this.hold(g, T, foes, once);
       if (T.through >= DEEP[lvl]) { T.end = 'through'; g.over = 'defeat'; return; }
       if (soldiers(g, 0).length < 8) { T.end = 'few'; g.over = 'defeat'; return; }
       const left = foes.filter((u) => !u.def.hero).length;
@@ -110,7 +114,7 @@ export const earthwall = {
       }
     } else if (T.part === 3) {
       { // between the attacks the carriers know their work: whoever has no order goes to the nearest hole, or to the nearest piece that is worn
-        const spots = [...T.holes.map(([k, i]) => BANK[k].tiles[i]), ...BANK.flatMap((q, k) => q.tiles.filter((t, i) => { const b = piece(g, k, i); return b && b.hp < b.maxHp * 0.98; }))].map(([x, y]) => spot(x + 0.5, y + 0.5));
+        const spots = [...[...T.holes.map(([k, i]) => BANK[k].tiles[i]), ...BANK.flatMap((q, k) => q.tiles.filter((t, i) => { const b = piece(g, k, i); return b && b.hp < b.maxHp * 0.98; }))].map(([x, y]) => spot(x + 0.5, y + 0.5)), ...BANK.filter((q, k) => T.gap[k].n < q.gap.length).map((q) => q.at)];
         if (spots.length) { once('self', 'The carriers go to the broken pieces by themselves.'); for (const u of men) if (!u.order || u.order.t === 'wait') { const to = spots.reduce((b, q) => (far(u, q) < far(u, b) ? q : b)); if (far(u, to) > REACH - 1.5) g.cmdMove([u], to.x + (u.id % 3) - 1, to.y + ((u.id >> 2) % 3) - 1, false); } }
       }
       this.dig(g, T, dt, men, once); this.heal(g, T, dt, men); for (const u of soldiers(g, 0)) if (!u.def.hero && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006 * dt);
@@ -133,7 +137,8 @@ export const earthwall = {
     BANK.forEach((s, k) => {
       const G = T.gap[k]; if (G.n >= s.gap.length) return; G.hands = Math.min(HANDS, men.filter((u) => far(u, s.at) < REACH).length); G.w += G.hands * dt;
       while (G.w >= WORK[g.difficulty] && G.n < s.gap.length) { const i = s.gap[G.n], [x, y] = s.tiles[i]; if (!stands(g, k, i) && !this.raise(g, x, y, FIRM * FRESHER[g.difficulty])) break; G.w -= WORK[g.difficulty]; G.n++; }
-      if (G.n >= s.gap.length) { G.w = 0; G.hands = 0; const rest = BANK.filter((q, n) => T.gap[n].n < q.gap.length); ping(g, s.at); say(g, rest.length ? CLOSED[k][rest.length - 1] : 'The last gap is closed!'); }
+      if (G.n >= s.gap.length) { G.w = 0; G.hands = 0; const rest = BANK.filter((q, n) => T.gap[n].n < q.gap.length); ping(g, s.at); say(g, rest.length ? CLOSED[k][rest.length - 1] : 'The last gap is closed!');
+        if (rest.length) { let sent = 0; for (const u of men) if (far(u, s.at) < REACH + 2 && (!u.order || u.order.t === 'wait')) { const to = rest.reduce((b, q) => (far(u, q.at) < far(u, b.at) ? q : b)); g.cmdMove([u], to.at.x + (u.id % 3) - 1, to.at.y + ((u.id >> 2) % 3) - 1, false); sent++; } if (sent) once('on', 'The carriers of a closed gap go on to the nearest open one by themselves.'); } }
     });
   },
   heal(g, T, dt, men) { // pieces that were broken through are raised again, damaged ones made good
@@ -151,7 +156,22 @@ export const earthwall = {
     if (w.raja) { const R = mine(g, 1, 'ramsingh')[0]; if (R) { R.x = at.x - 6; R.y = at.y + 6; R.path = null; R.order = null; } }
     if (!n) { for (const u of mine(g, 0, 'horseman')) if (u.letter) leave(g, u); if (T.open) say(g, ARRIVED[k], true); else say(g, 'Raja Ram Singh has arrived. The bank is closed from the hills to the river.'); }
     say(g, 'They are coming to the bank. Bring the archers forward.', true); ping(g, s.at); say(g, n && w.side ? AGAIN[k] : MAKING[k], true);
-    say(g, 'The people with the baskets go home until it is over.');
+    say(g, 'The people with the baskets step back behind the bank until it is over.'); for (const u of carriers(g)) { const q = BANK.reduce((b, c) => (far(u, c.at) < far(u, b.at) ? c : b)); if (side(q, u) < 5) { const p = back(q, 6 + (u.id % 3), { x: u.x, y: u.y }); g.cmdMove([u], p.x, p.y, false); } }
+  },
+  hold(g, T, foes, once) { // the weakest piece is shown; on Easy and Standard men without an order go to the attacked piece, and nobody follows the enemy out in front of the bank
+    for (const u of foes) if (u.role === 'b') u.def = digger(g.difficulty); // every time: a saved game comes back with the common beldar
+    const s = BANK[T.att.k], ps = s.tiles.map((t, i) => piece(g, T.att.k, i)).filter(Boolean), low = ps.length ? ps.reduce((b, p) => (p.hp / p.maxHp < b.hp / b.maxHp ? p : b)) : null; T.low = low && low.hp < low.maxHp * 0.97 ? { x: low.x, y: low.y } : null;
+    if (low && low.hp < low.maxHp * 0.45 && T.lowSaid !== T.part) { T.lowSaid = T.part; say(g, 'A piece of the bank is giving way. A red ring marks it. The spears are needed behind it.', true); ping(g, low); }
+    const us = soldiers(g, 0).filter((u) => !u.def.hero), out = us.filter((u) => { const q = BANK.reduce((b, c) => (far(u, c.at) < far(u, b.at) ? c : b)); return far(u, q.at) < 18 && side(q, u) < -4; });
+    if (out.length > 3 && !T.holes.length) once('front' + T.part, 'Men in front of the bank are ridden down. Call them back behind it.', out[0], true);
+    if (!HELPS[g.difficulty] || Math.floor(g.time * 2) === Math.floor((g.time - 1 / 30) * 2)) return; const near = foes.filter((v) => !v.def.hero && far(v, s.at) < 14);
+    for (const u of us) {
+      const o = u.order, q = BANK.reduce((b, c) => (far(u, c.at) < far(u, b.at) ? c : b)), d = side(q, u);
+      if (o && o.t === 'attack' && o.auto && d < -3 && far(u, q.at) < 22) { const p = back(q, 2.5, { x: u.x - (q.behind.x - q.at.x) * d / far(q.at, q.behind), y: u.y - (q.behind.y - q.at.y) * d / far(q.at, q.behind) }); u.order = null; g.cmdMove([u], p.x, p.y, false); once('nochase', 'The men do not follow the enemy out in front of the bank.'); continue; }
+      if ((o && o.t !== 'wait') || !near.length || d < 0 || far(u, s.at) > 30) continue;
+      const shot = u.def.range > 2, hole = T.holes.find((h) => h[0] === T.att.k), t = hole ? spot(s.tiles[hole[1]][0] + 0.5, s.tiles[hole[1]][1] + 0.5) : low || s.at, p = back(s, shot ? 2.4 : hole ? 1.5 : 4.5, t);
+      if (far(u, p) > (shot ? 4.5 : 3.5)) { g.cmdMove([u], p.x + (u.id % 5) - 2, p.y + ((u.id >> 3) % 3) - 1, true); once('help', 'Men without an order go to the piece of the bank that is attacked.'); }
+    }
   },
   press(g, T, foes) {
     const way = BANK.map((s, k) => s.tiles.findIndex((t, i) => !stands(g, k, i))); // where a section is open or broken through
@@ -175,9 +195,9 @@ export const earthwall = {
 
   rings(g) {
     const T = g.task, out = [];
-    if (T.part === 1 || T.part === 3) BANK.forEach((s, k) => { if (T.gap[k].n < s.gap.length) out.push({ x: s.at.x, y: s.at.y, r: REACH - 0.5, bad: !T.gap[k].hands }); });
+    if (T.part === 1 || T.part === 3) BANK.forEach((s, k) => { if (T.gap[k].n < s.gap.length) { out.push({ x: s.at.x, y: s.at.y, r: REACH - 0.5, bad: !T.gap[k].hands }); out.push({ x: s.at.x, y: s.at.y, r: REACH - 0.8, bad: !T.gap[k].hands, small: true }); } }); // two lines, so that the ring is seen
     if (T.part === 3) { for (const [k, i] of T.holes) { const [x, y] = BANK[k].tiles[i]; out.push({ x: O + x + 0.5, y: O + y + 0.5, r: REACH - 0.5, bad: true }); } }
-    if (T.part === 2 || T.part === 4) { out.push({ x: BANK[T.att.k].at.x, y: BANK[T.att.k].at.y, r: 6, bad: true }); if (ATTACK[T.part / 2 - 1].side) out.push({ x: BANK[1].at.x, y: BANK[1].at.y, r: 3, bad: true }); }
+    if (T.part === 2 || T.part === 4) { out.push({ x: BANK[T.att.k].at.x, y: BANK[T.att.k].at.y, r: 6, bad: true }); if (ATTACK[T.part / 2 - 1].side) out.push({ x: BANK[1].at.x, y: BANK[1].at.y, r: 3, bad: true }); if (T.low) { out.push({ x: T.low.x, y: T.low.y, r: 1.5, bad: true }); out.push({ x: T.low.x, y: T.low.y, r: 1.2, bad: true, small: true }); } for (const [k, i] of T.holes) { const [x, y] = BANK[k].tiles[i]; out.push({ x: O + x + 0.5, y: O + y + 0.5, r: 1.5, bad: true }); } }
     return out;
   },
   tasks(g) {
@@ -188,8 +208,8 @@ export const earthwall = {
       out.push(T.read ? { text: 'He is reading the letter', bar: 1 - (T.read - g.time) / READS } : T.left <= ROAD && T.letters < 3 ? { text: 'He is on the march: too late for letters', bad: true } : `Letters left: ${3 - T.letters}`); out.push('Then hold the bank against two attacks'); return out;
     }
     const out = [{ text: 'Then hold the bank against two attacks', bar: (T.part - 2) / 4 + (T.part === 3 ? 0.25 : 0) }];
-    if (T.part === 3) { out.push(`They return in ${clock(Math.max(0, T.since + PAUSE - g.time))}`); const n = T.holes.length + BANK.reduce((a, s, k) => a + s.gap.length - T.gap[k].n, 0); if (n) out.push({ text: `Holes in the bank: ${n}`, bad: true }); if (T.worn) out.push(`Pieces to mend: ${T.worn}`); }
-    else { out.push({ text: `${T.part === 2 ? 'First' : 'Second'} attack: ${foes} men at ${BANK[T.att.k].name}`, bad: true }); const s = BANK[T.att.k], hp = s.tiles.map((t, i) => piece(g, T.att.k, i)).filter(Boolean), low = hp.length ? Math.min(...hp.map((b) => b.hp / b.maxHp)) : 0; out.push({ text: 'Weakest piece of the bank', bar: low, bad: low < 0.4 }); }
+    if (T.part === 3) { out.push(`They return in ${clock(Math.max(0, T.since + PAUSE - g.time))}`); const n = T.holes.length + BANK.reduce((a, s, k) => a + s.gap.length - T.gap[k].n, 0); if (n) out.push({ text: `Holes in the bank: ${n}`, bad: true }); if (T.worn) out.push(`Pieces to mend: ${T.worn} (the carriers go there)`); }
+    else { out.push({ text: `${T.part === 2 ? 'First' : 'Second'} attack: ${foes} men at ${BANK[T.att.k].name}`, bad: true }); const s = BANK[T.att.k], hp = s.tiles.map((t, i) => piece(g, T.att.k, i)).filter(Boolean), low = hp.length ? Math.min(...hp.map((b) => b.hp / b.maxHp)) : 0; out.push({ text: 'Weakest piece of the bank (red ring)', bar: low, bad: low < 0.4 }); }
     if (T.through) out.push({ text: `Enemies behind the bank: ${Math.min(T.through, DEEP[g.difficulty])} of ${DEEP[g.difficulty]}`, bad: true });
     return out;
   },
@@ -198,7 +218,7 @@ export const earthwall = {
   ending(g) {
     const T = g.task; if (g.over === 'victory') return ['The bank holds', 'The line was closed and it had held. Raja Ram Singh had a great army and nowhere to ride.'];
     if (T.end === 'lachit') return ['Lachit Borphukan is wounded', 'Lachit Borphukan was wounded, and his guards carried him across the river. Without him the line did not hold. Keep him behind the bank, among the archers.'];
-    if (T.end === 'few') return ['Too few are left', 'There were too few men left to stand on the bank. Keep them behind it, and let the arrows do the work.'];
-    return T.open ? ['The horsemen are through', 'The horsemen came through before the bank was closed. Write sooner, and dig at the widest gap first.'] : ['The bank is broken', 'The horsemen came through a hole in the bank. Put the archers where they attack, and the spears behind the weakest piece.'];
+    if (T.end === 'few') return ['Too few are left', 'Too few men were left to stand on the bank. Men who go out in front of it are ridden down, and men who stand far from the attacked piece do nothing. Keep them close behind the piece that is attacked.'];
+    return T.open && !T.holes.length ? ['The horsemen are through', 'The horsemen came through before the bank was closed. Write sooner, and dig at the widest gap first.'] : ['The bank is broken', 'So many horsemen came through a hole in the bank that the line was lost. The beldars must be shot before they dig through: stand the archers close behind the attacked piece from the first moment, put the spears at a hole, and mend the bank between the attacks.'];
   },
 };
