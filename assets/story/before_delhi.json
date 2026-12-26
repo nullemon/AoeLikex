@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "delhi_story",
+   "parts": [
+    {
+     "picture": "delhi_story_1",
+     "text": "Three of the emperor’s generals are looking for you near Mathura. They are sitting at a feast, because they have heard that you were beaten and ran away."
+    },
+    {
+     "picture": "delhi_story_2",
+     "text": "You are Peshwa Bajirao, and you have ridden round them. In front of you lies Delhi. You saw it once as a young man, riding with your father."
+    },
+    {
+     "picture": "delhi_story_3",
+     "text": "You could take it. You will not: if you burn Delhi, you get nothing, but if you only frighten it, the emperor may give you Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over."
+    }
+   ]
+  }
+ ]
+}

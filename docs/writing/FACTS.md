@@ -893,6 +893,31 @@ This part is about the pictures only, not about the battles.
 - The faces and clothes of Timmarasu, Prince Virabhadra, the Sultans and the soldiers.
 - The dress of the Portuguese (flat cap or steel hat, short breeches, hose) follows the general fashion of about 1520, not a picture of these men.
 
+# Rajaraja Chola and Rajendra Chola
+
+## How they are drawn in the story pictures (`kandalur`, `saktivarman`, `satyashraya`, `maski`, `ganges`, `srivijaya`)
+
+This part is about the pictures only, not about the battles.
+
+**From a source we could read**
+
+- The Brihadisvara temple has a statue that is said to show Rajaraja Chola ([Wikipedia, Chola art and architecture](https://en.wikipedia.org/wiki/Chola_art_and_architecture)). The page does not describe his face, clothes or hair, nor say whether the statue is a likeness.
+- A wall painting in the same temple is often said to show him behind his teacher Karuvurar, perhaps as a typical figure and not as a true portrait. We read this **only in search extracts**, not on a page we opened.
+- An inscription at Thanjavur names a jewelled war gate among the things taken from King Sangrama (see the text of `srivijaya` in `rajendra.json`). It does not tell us what the gate looked like.
+- Ships carved at Borobudur in Java have a mast of two or three poles and a tilted square sail ([Wikipedia, Borobudur ship](https://en.wikipedia.org/wiki/Borobudur_ship)). They are Javanese and some centuries older. No source we read says that the ships of Srivijaya looked like this.
+
+**From memory, still to be checked**
+
+- The dress of the Cholas as we remember it from bronzes, small reliefs and the wall painting: bare chest, long pleated cloth with a border, sash, strings of pearls, hair combed up into a high knot. We have **not had a picture in front of us** while drawing.
+- The high cap and padded coat of the Chalukyas, and the round shields.
+
+**Ours**
+
+- All faces. No certain likeness of Rajaraja, Rajendra, Araiyan Rajarajan, Saktivarman, Satyashraya, Jayasimha or Sangrama is known to us.
+- The short cloth and knot of hair of the soldiers, and the saffron of sash and band.
+- The Chola ships: planked, high at both ends, one broad sail. The ships of Srivijaya: three-legged mast and tilted sail, without side floats.
+- Sangrama's stepped crown, the houses on posts with roofs that rise at both ends, and the look of the gate with its jewels.
+
 # Sources with short names
 
 | Name | Work |
