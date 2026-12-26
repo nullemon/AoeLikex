@@ -188,9 +188,9 @@ def veil(f, face=True, mat='gauze', trim='gold'):
 # ------------------------------------------------------------------ headgear by court and time, so that no two men share one hat. All forms are ours, after the general manner of the time
 def headgear(f, kind, h=1., w=1., roll=0., lean=0., cap='cap', trim='gold', leaf=False, seed=3):
     """kind: deccan (small, tight, a gold band across), kulah (cloth round a pointed quilted cap), afghan (loose cloth, a cone, an end that hangs on the shoulder), timur (fluted cap over a low white roll), maratha (wide and flat, a knot at the side),
-    pagh (high, of slanting rolls), ring (a twisted roll, the hair seen above it), ball (very large and round), cone / fluted / pot / coif (helmets, the mail stays). h, w: height and width; roll: degrees it sits aslant; lean: how far it falls back."""
+    pagh (high, of slanting rolls), ring (a twisted roll, the hair seen above it), ball (very large and round), kullayi (the tall cap of Vijayanagara), sallet (a steel hat of 1520), cone / fluted / pot / coif (helmets, the mail stays). h, w: height and width; roll: degrees it sits aslant; lean: how far it falls back."""
     import portrait as P
-    steel = kind in ('cone', 'fluted', 'pot', 'coif'); [f.solid.pop(k, None) for k in ('steel_helm', 'gold_spike', 'cloth_turban', 'gold_circlet', 'gem_front', 'gold_wrap')]
+    steel = kind in ('cone', 'fluted', 'pot', 'coif', 'sallet'); [f.solid.pop(k, None) for k in ('steel_helm', 'gold_spike', 'cloth_turban', 'gold_circlet', 'gem_front', 'gold_wrap')]
     if not leaf: [f.solid.pop(k, None) for k in ('gold_leaf', 'pearl_leaf')]; f.strands.pop('plume', None)
     if not steel: f.solid.pop('cloth_hang', None); f.hang = None
     c, s_ = np.cos(R(roll)), np.sin(R(roll)); out = {}
@@ -226,6 +226,28 @@ def headgear(f, kind, h=1., w=1., roll=0., lean=0., cap='cap', trim='gold', leaf
         dome([(9.8, 4.2), (10.6, 5.8), (12.0, 8.2), (11.8, 11.4), (8.4, 14.6), (3.4, 16.8), (.9, 18.6), (.1, 19.4)], 'steel', lambda A, U: 1 - .10 * P.crease(8 * A + 5 * U, 1.3) * np.sin(np.pi * np.clip(U, 0, 1)), 1.4); dome([(10.1, 3.9), (10.6, 4.4), (10.7, 6.0), (10.2, 6.5)], trim, tilt=1.4)
     if kind == 'pot':
         dome([(9.9, 4.2), (10.1, 7.), (9.4, 10.), (6.6, 12.6), (3., 13.8), (.1, 14.1)], 'steel', None, 1.2); dome([(10.0, 4.1), (10.6, 4.5), (10.6, 6.3), (10.1, 6.7)], trim, tilt=1.4); lump(trim, (-1, 0, 14.8), (1.1, 1.1, 1.6)); plumes(f, cap, T(np.array([(-1.6, y, 15.6) for y in (-1.3, 0., 1.3)])), high=5.2, wide=2.4, lean=-.45)
+    if kind == 'kullayi':      # the tall stiff cap of the court of Vijayanagara; trim gold: brocade with roses of gold and a jewelled band
+        prof = [(9.7, 4.6), (10.0, 6.), (9.8, 10.), (9.0, 14.), (7.8, 17.6), (6.2, 20.4), (3.4, 22.2), (.1, 22.7)]; prof = prof if trim == 'gold' else [(r + .5 * (z > 8), z) for r, z in prof]; dome(prof, cap, None, 1.8)
+        if trim != 'gold': dome([(9.9, 4.2), (10.35, 4.6), (10.45, 6.4), (10.2, 7.2)], cap, None, 1.8)
+        if trim == 'gold':
+            q = np.array(prof)
+            for i, z in enumerate((10.6, 14.0, 17.4, 20.0)):
+                n = (11, 10, 8, 6)[i]; r = np.interp(z, q[:, 1], q[:, 0])
+                for j in range(n): a = 2 * np.pi * (j + .5 * (i % 2)) / n; lump('gold', (-1 + (r - .55) * np.cos(a), .82 * (r - .55) * np.sin(a), z - 1.8 * (1 - np.cos(a)) / 2), (1., 1., 1.), 9)
+            for z, t_ in ((5.4, .55), (8.6, .45)): roll_(z, .9, 0, 10.4, 8.6, t_, .5, 'gold', 2)
+            for a in np.linspace(R(-80), R(80), 11): lump('pearl', (-1 + 10.6 * np.cos(a), 8.8 * np.sin(a), 7.0 - .9 * (1 - np.cos(a))), (.62, .62, .62), 9)
+            lump('gold', (9.7, 0, 7.4), (.7, 1.5, 2.0)); lump('ruby', (10.3, 0, 7.4), (.6, .9, 1.3)); lump('gold', (-1, 0, 23.0), (1., 1., 1.))
+    if kind == 'taj':      # Bijapur: a large turban wound high round a slim ribbed cap, whose end alone stands out above it; trim: the thread in the cloth, thick if it is gold
+        dome([(9.6, 5.), (10.6, 9.), (9.6, 13.5), (5.4, 17.0), (.1, 17.6)], tilt=1.); dome([(2.1, 16.), (2.0, 19.6), (1.6, 21.6), (.8, 22.8), (.1, 23.0)], cap, lambda A, U: 1 - .16 * P.crease(3 * A, 1.4), 0., ry=.96, cx=-2.2); e = 1.35 if trim == 'gold' else 1.2; w_ = .40 if trim == 'gold' else .24
+        for z, dz, tn, rx, ry in ((5.3, 1.8, 10, 10.6, 8.8), (7.3, 2.4, 40, 11.5, 9.7), (9.4, 2.7, -35, 11.8, 10.1), (11.5, 2.6, 40, 11.3, 9.7), (13.4, 2.3, -40, 10.0, 8.6), (15.1, 1.8, 35, 7.9, 6.9), (16.5, 1.1, -30, 5.2, 4.7)): c0 = -1. - .07 * (z - 5); roll_(z, dz, tn, rx, ry, 1.55, 1.35, twist=8, cx=c0); roll_(z + .8, dz, tn, rx + e, ry + e, w_, w_, trim, 0, cx=c0)
+        lump('gold', (11.8, 0, 9.6), (.9, 1.7, 2.3)); lump('jade', (12.6, 0, 9.6), (.7, 1.0, 1.4))
+    if kind == 'sallet':      # a plain steel hat of about 1520: a comb, a narrow brim that turns down
+        f.hang = None; f.solid.pop('cloth_hang', None)
+        dome([(9.8, 5.), (10.1, 7.), (9.4, 10.6), (7.0, 13.4), (3.2, 14.9), (.1, 15.2)], 'steel', None, 1.2)
+        a = np.linspace(0, 2 * np.pi, 160, endpoint=False); up = 5.0 + 2.0 * np.abs(np.cos(a)) ** 3; q = [np.stack([-1 + (r + w * np.abs(np.cos(a)) ** 2) * np.cos(a), .82 * r * np.sin(a), 5.2 * (1 - g) + up * g + dz], 1) for r, w, g, dz in ((9.9, 0, 0, .9), (12.0, 1.6, 1, .0), (12.2, 1.8, 1, -.35), (9.9, 0, 0, -.2))]
+        put('steel', np.concatenate(q), P.quads(4, 160, True))      # its brim rises in front and behind
+        e = np.linspace(R(4), R(176), 40); I = np.stack([-1 + 9.0 * np.cos(e), 0 * e, 5.4 + 9.0 * np.sin(e)], 1); O = np.stack([-1 + 10.6 * np.cos(e), 0 * e, 5.4 + 12.6 * np.sin(e) ** .8], 1); V = np.concatenate([X + (0, y, 0) for X, y in ((I, .55), (O, .20), (O, -.20), (I, -.55))])      # a flat blade from brow to nape
+        put('steel', V, np.array([(40 * r + k, 40 * r + k + 1, 40 * r + 41 + k, 40 * r + 40 + k) for r in range(3) for k in range(39)]))
     if kind == 'coif':
         dome([(9.8, 5.2), (10., 8.), (8.4, 11.6), (4.6, 13.8), (.1, 14.4)], 'steel', lambda A, U: 1 - .025 * np.abs(np.sin(30 * A)) * (np.sin(70 * U) > 0), 2.); roll_(6.0, 1.6, 0, 10.4, 8.6, 1.2, 1.25, twist=9)
     no_crown(f)
@@ -491,6 +513,16 @@ CAST.update(
     # Rai Bagan, who commanded for the Mughals: no likeness known; helmet and mail under a blue shawl, ours
     raibagan=dict(MAN, skin='#b67c4e', turn=20, age=44, wide=.96, jaw=.76, chin=.86, cheek=1.05, nose=.94, hook=.45, nosew=.88, lip=1.1, lips='#a33238', lipred=.85, woman=1., beard=0., tache=0., hat='helm', over='mail', sleeve='#2c4670', red='#e2d3ae', lean=.5, brow=1.05, dark=.6,
                   extra=lambda f, m: (dress(None, None, '#2c4670', does(tresses, 4.4, 1., top=9.5), does(torque, .5), does(cloak, 'robe', (1,), 6.5), does(rings, 1.5, .28))(f, m), soft_steel(f, m), wider(f))))
+# the campaign of Emperor Krishnadevaraya: dress as tools/blender/vijaya.py; the emperor's cap after the bronze at Tirumala, his build after Paes, both at second hand; every face is ours
+CAST.update(
+    krishnadevaraya=who('turban', 'broad', 'none', '#b5794a', 42, '#efe6d2', 'dots', '#c98f28', None, curl=1.0, tache=1.05, parts=(does(torque, .7, stones='ruby', rows=2), does(pearls, 1), does(rings, 1.6, .32))),
+    timmarasu=who('turban', 'lean', 'none', '#a5693f', 68, '#a5693f', robe='#e6ddc8', grey='old', curl=.0, tache=1.2, parts=(lambda f: f.solid.pop('gold_edge', None), does(rings, 1.2, .24))),
+    mahmudbahmani=who('turban', 'soft', 'short', '#c9976a', 39, '#e0aa2c', 'dots', '#fff0c0', '#1c8f8a', red='#f3ecdc', curl=.0, tache=.6, parts=(does(leaves, 4.2, 4.6, 15, 12.7, ('jade', 'pearl')), does(plumes, 'white', ((6., -1.6, 16.), (6., 0., 16.6), (6., 1.6, 16.)), high=7.5, wide=2.4, lean=-.5), does(torque, .7, stones='jade'), pearls)),
+    yusufadil=who('turban', 'proud', 'long', '#c89468', 59, STEELS[0], 'plates', STEELS[1], '#1d2747', red='#dcc48e', grey='grey', curl=.0, parts=(cloak,), paints=dict(thread='#a8894e')),
+    ismailadil=who('turban', 'young', 'short', '#c58f62', 22, '#c99a3a', red='#e2cc98', mail=True, robe='#1f6f7a', curl=.0, tache=.5, parts=(tr, does(plumes, 'white', ((11.2, 0., 12.0),), high=9.5, wide=2.2, lean=-.55))),
+    virabhadra=who('hair', 'young', 'none', '#a86c42', 24, '#1f6a72', 'quilt', '#7fb7b4', None, curl=.4, tache=.5, parts=(wound_knot, does(circlet, 4.8, 10.3, 'jade'), tq, does(rings, 1.7, .32)), paints=dict(blue='#8e1f16', linen='#e6b02a'), **{**TALLER, 'z': 1.648, 'high': .43}),
+    rautaraya=who('turban', 'hard', 'full', '#8a5230', 62, '#a5835a', 'plates', '#4a3826', '#c98a24', red='#7a2a1c', grey='grey', curl=.2, parts=(does(torque, .8, stones='ruby'), rings)),
+    figueiredo=who('helm', 'lean', 'full', '#d9a27a', 38, '#6a1f22', 'quilt', '#d8a24a', None, curl=.3, redness=.5, metal='#7d878d'))
 # So that a row of them is not one man with many turbans: what sets each of these apart, over his kind of face. turn: how far the head looks aside.
 for k_, v_ in dict(
         birnarayan=dict(age=19, wide=.94, jaw=.78, chin=.86, nose=.90, lip=1.25, beard=0., tache=.12, full=0., turn=20, brow=.8, skin='#b97f52', dark=1.),
@@ -508,6 +540,10 @@ for k_, v_ in dict(
 # What each man of a group that looked alike wears and how his face differs. hat_: kind and measures of the headgear; cap: colour of the cap inside; tall, thick: length and width of the whole face; look: how the eyes are painted (open, narrow, heavy, deep); brows: their colour at this size
 hg = lambda kind, **k: (kind, k); BLACK, WHITE_, GREY_ = (26, 17, 14), (206, 196, 182), (128, 112, 100)
 for k_, v_ in dict(
+        krishnadevaraya=dict(hat_=hg('kullayi'), cap='#e8861c', wide=1.08, jaw=1.1, cheek=1.05, beard=0., full=0., tall=.98, thick=1.09, turn=12, look='open', brows=BLACK), timmarasu=dict(hat_=hg('kullayi', h=.62, trim='white'), cap='#efe8d8', beard=0., full=0., tache=1.2, tall=1.06, thick=.90, turn=17, look='heavy', brows=WHITE_),
+        mahmudbahmani=dict(hat_=hg('ball', h=1.05, w=1.04, leaf=True), tall=.97, thick=1.05, turn=8, look='heavy', brows=BLACK), yusufadil=dict(hat_=hg('taj', trim='thread'), cap='#6e171c', nose=1.12, hook=.9, tall=1.08, thick=.94, turn=19, look='deep', brows=GREY_),
+        ismailadil=dict(hat_=hg('taj', h=.96, roll=-5), cap='#7a1a20', wide=.92, jaw=.85, beard=.6, long=.35, tall=1.0, thick=.92, turn=6, look='open', brows=BLACK), rautaraya=dict(hat_=hg('pagh', h=.90, w=1.06, roll=7), wide=1.05, jaw=1.2, nosew=1.15, tall=1.02, thick=1.06, turn=9, look='narrow', brows=GREY_),
+        figueiredo=dict(hat_=hg('sallet'), hat='helm', metal_='#8e999f', drop_=('cloth_hang',), nose=1.1, hook=.4, tall=1.05, thick=.94, turn=16, look='open', brows=(58, 36, 20)),
         # the campaign of Padshah Akbar
         akbar=dict(eyes=.10, short=4.7, fine=.7, woman=.45, wide=1.06, jaw=.92, chin=.88, cheek=1.05, nose=.92, hook=.2, nosew=.95, lip=1.2, lean=0., brow=.8, beard=0., full=0., tache=.55, curl=.5, tall=.93, thick=1.05, turn=19, look='open'),
         akbarboy=dict(child=1., eyes=.24, fine=.4, woman=1., wide=.92, jaw=.58, chin=.68, cheek=.92, nose=.72, hook=0., nosew=.80, lip=1.2, lean=0., brow=.55, beard=0., full=0., tache=0., tall=.88, thick=1.0, turn=21, look='open', high=.392, z=1.644),
@@ -562,8 +598,10 @@ for k_, v_ in dict(
         rahim=dict(tall=1.07, thick=.95, turn=6, beard=1., long=.6, look='heavy'), asafkhan=dict(tall=1.03, thick=.92, look='narrow', brows=GREY_), shaistakhan=dict(hat_=hg('ball', h=.74, w=.95), low=False, tall=.98, thick=1.10, look='heavy', brows=WHITE_), udaybhan=dict(hat_=hg('fluted', h=1.05), tall=1.02, thick=1.03, look='open', brows=BLACK)).items():
     CAST[k_].update(v_)
     if not CAST[k_].get('beard', 1) and CAST[k_].get('tache', 0) > .2: CAST[k_]['beard'] = .02      # portrait.py draws no moustache where there is no beard at all
-    if 'hat_' in v_: q_, m_ = v_['hat_']; h_ = max(.368, (1.05 * (5 + (dict(deccan=18.1, kulah=20.8, afghan=19.2, timur=18.3, maratha=14.6, pagh=17.5, ring=14., ball=17.5, cone=20.4, fluted=19.4, pot=23., coif=14.4)[q_] - 5) * m_.get('h', 1.)) + (17.6 if q_ in ('cone', 'fluted', 'pot', 'coif') else 16.2)) / 100); CAST[k_].update(high=h_, z=1.448 + h_ / 2)      # high hats need a little more room; the lower edge stays
-FAMILIAR = dict(shivajirides='shivaji')      # other units that are the same person
+    if 'hat_' in v_: q_, m_ = v_['hat_']; h_ = max(.368, (1.05 * (5 + (dict(deccan=18.1, kulah=20.8, afghan=19.2, timur=18.3, maratha=14.6, pagh=17.5, ring=14., ball=17.5, cone=20.4, fluted=19.4, pot=23., coif=14.4, kullayi=24., taj=24., sallet=16.6)[q_] - 5) * m_.get('h', 1.)) + (17.6 if q_ in ('cone', 'fluted', 'pot', 'coif', 'sallet') else 16.2)) / 100); CAST[k_].update(high=h_, z=1.448 + h_ / 2)      # high hats need a little more room; the lower edge stays
+CAST['mahmudbahmani'].update(high=.455, z=1.675)      # room for his plumes
+CAST['ismailadil'].update(high=.445, z=1.670)      # room for his plume
+FAMILIAR = dict(shivajirides='shivaji', krishnadevarayafoot='krishnadevaraya')      # other units that are the same person
 COLOURS, EYEWHITE = 56, (208, 184, 156)
 
 

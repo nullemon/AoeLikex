@@ -241,14 +241,14 @@ export class Renderer {
     if (this.life) this.life.shadows(ctx, game);
     const aged = this.crowded(game);
     for (const c of game.corpses) {
-      const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), fade = bones ? BONES_FADE : OLD_FADE, gone = bones ? BONES_GONE : OLD_GONE;
+      const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), A = this.sprites.man.units[c.type]?.anims, carried = !!A?.hurt && A.die?.[0] === A.hurt[0], fade = bones ? BONES_FADE : carried ? 0.5 : OLD_FADE, gone = bones ? BONES_GONE : carried ? 1.6 : OLD_GONE; // carried: a hero has no picture of a fall, only of the blow; he fades away at once and does not stand there over his blood
       const t = c.t + (aged.get(c) || 0);
       if (t >= gone || !game.visibleAt(c.x, c.y)) continue;
       const f = this.sprites.unitFrame(faceOf(c), c.owner, c.dir, 'die', wet ? Math.min(c.t, 0.79) : t, undefined, c); // in the river nobody turns to earth and bones: the water takes him (an elephant already when it falls on the bank: half of it lies in the river)
       const [sx, sy] = toScreen(c.x, c.y), engine = UNITS[c.type].cls === 'gun', wreck = engine && !game.mission && (UNITS[c.type].lob || UNITS[c.type].front); // a machine does not bleed, and one of wood is gone in its dust
       if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my || (wreck && c.t > 0.9)) continue;
       ctx.globalAlpha = wreck ? 1 - c.t / 0.9 : t > fade ? 1 - (t - fade) / (gone - fade) : 1;
-      if (!bones && !wet && !engine) {
+      if (!bones && !carried && !wet && !engine) {
         const p = this.sprites.bloodPool(), g = Math.min(1, Math.max(0, c.t - 0.3) / 2) * UNITS[c.type].radius * 2.2, whole = ctx.globalAlpha;
         ctx.globalAlpha = whole * Math.max(0.3, 0.9 - 0.06 * t);
         ctx.imageSmoothingEnabled = false;
