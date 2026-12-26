@@ -4,7 +4,7 @@
 // The opening film (js/intro.js) calls these two when there is one; without it the screen begins by itself. The panel itself, #battles, .order and #help, is the one in index.html, not touched here.
 import { StartView } from './startview.js';
 import { stamped } from './fresh.js';
-import { CAMPAIGNS, winsOf } from './campaigns.js';
+import { CAMPAIGNS, winsOf, find, following, won } from './campaigns.js';
 const $ = (id) => document.getElementById(id), host = $('screen-start');
 
 const sheet = new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = stamped('css/start.css'); l.onload = l.onerror = ok; document.head.append(l); });
@@ -26,8 +26,11 @@ const show = (b, what) => { // the panel; what: which side of it
 };
 function close() { if (!from) return; const b = from; from = null; b.setAttribute('aria-expanded', 'false'); host.classList.remove('open'); $('help').hidden = true; globalThis.app?.story?.untell?.(); b.focus({ focusVisible: false }); }
 
+let mapped = null; // the map of the campaigns (js/campmap.js), fetched when it is first wanted; on a phone, or when it cannot be had, the list serves
+const map = () => (mapped ||= Promise.all([import('./campmap.js'), new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = stamped('css/campmap.css'); l.onload = ok; l.onerror = no; document.head.append(l); })]).then(([m]) => m.campaignMap(host, { onClose: () => boards.legends.focus({ focusVisible: false }) })).catch((e) => { mapped = null; throw e; }));
+
 board('on', 'Continue', () => $('btn-continue').click());
-board('open', 'Open Match', (b) => show(b, 'open')); board('legends', 'Campaigns', (b) => show(b, 'legends')); board('help', 'Controls', (b) => show(b, 'help'));
+board('open', 'Open Match', (b) => show(b, 'open')); board('legends', 'Campaigns', (b) => (matchMedia('(min-width: 901px) and (min-height: 521px)').matches ? map().then((m) => { close(); m.open(); }, () => show(b, 'legends')) : show(b, 'legends'))); board('help', 'Controls', (b) => show(b, 'help'));
 board('intro', 'Intro', () => { close(); title.ready().then(() => globalThis.app.intro.play()); }); board('credits', 'Credits', () => { close(); globalThis.app.credits.play(); });
 for (const k of ['open', 'legends', 'help']) boards[k].setAttribute('aria-expanded', 'false');
 shut.onclick = close; host.addEventListener('click', (e) => { if (e.target === host) close(); });
@@ -47,10 +50,11 @@ const hang = () => { // which boards hang there: only those that lead somewhere
 new MutationObserver(hang).observe($('btn-continue'), { attributes: true, childList: true, characterData: true, subtree: true }); hang();
 new MutationObserver(() => { if (!host.hidden) { if (on) view.begin(); } else if (globalThis.app?.game) view.stop(); }).observe(host, { attributes: true, attributeFilter: ['hidden'] }); // a match has begun: the film is given back
 
-let on = false, set = null;
+let on = false, set = null, came = false;
 export const title = {
   ready: () => set ||= Promise.all([sheet, view.ready(), document.fonts?.load("25px 'Bharat Title'").catch(() => {})]).then(() => { hang(); host.classList.add('there'); }),
   begin: () => title.ready().then(() => {
     const { app } = globalThis; on = true; menu.inert = false; hang(); view.begin(); if (app && !app.game && !app.music.want && app.audio.ctx?.state === 'running') app.music.play('title'); // before the first touch js/main.js waits for it
+    if (app && !app.game && app.play && !came && matchMedia('(min-width: 901px) and (min-height: 521px)').matches) { const { campaign } = find(app.play), id = (won(app.play) && following(app.play)?.id) || app.play; map().then((m) => m.open(campaign, id)).catch(() => {}); } came = true; // back from a battle: the map, where the next one appears
   }),
 };
