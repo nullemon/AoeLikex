@@ -666,3 +666,4 @@ mkdir -p render-out/bigwall && python3 tools/blender/hurt.py render-out/bigwall 
 mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/bigwall beamup_x
 mkdir -p render-out/bigwall && python3 tools/blender/siegeworks.py render-out/bigwall ladder_e
 mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall gate_x_a2
+LIVE=1 CAST=/tmp/introriv41_04 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm41 32-39
