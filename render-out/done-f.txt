@@ -447,3 +447,4 @@ OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft panipat_vang
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft gogunda_amber_story_1 gogunda_amber_story_2 gogunda_amber_story_3 gogunda_amber_story_4
 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_story_1
 OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_story_1
+OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_truth_4
