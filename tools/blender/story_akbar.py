@@ -134,11 +134,10 @@ def panipat_vanguard_story_4(folder):
     """Three riders lie at the edge of a ravine and count a few guns that come up the road; their horses are held behind them."""
     s = Scene('panipat_vanguard_story_4', 2031); o = [(-20, 1430, 1), (-20, 1130), (160, 1090), (420, 1080), (700, 1086), (860, 1100), (930, 1160), (960, 1270), (1010, 1430, 1)]
     k = .92; bank(s, o)
-    for i, (x, w, n, f, h) in enumerate(((690, 'aliquli', ((60, -340), (150, -330)), ((150, -400), (240, -440)), ('open', 'point')), (430, 'mughal_mail', ((40, -330), (140, -290)), ((130, -400), (120, -540)), ('open', 'open')), (200, 'mughal', ((40, -330), (150, -290)), None, ('open', None)))): one(s, w, (x, 1270 - 8 * i), k, False, n, f, h, (.0, .0), pose='kneel', lean=20, tilt=-6, sword=False, quiver=i == 1, seed=2032 + i)
+    for i, (x, w, n, f, h) in enumerate(((690, 'aliquli', ((55, -345), (170, -310)), ((205, -320), (335, -375)), ('open', 'point')), (430, 'mughal_mail', ((40, -345), (150, -300)), ((205, -318), (300, -290)), ('open', 'open')), (200, 'mughal', ((40, -330), (150, -290)), None, ('open', None)))): one(s, w, (x, 1270 - 8 * i), k, False, n, f, h, (.0, .0), pose='kneel', lean=20, tilt=-6, sword=False, quiver=i == 1, seed=2032 + i)
     s.pale = .75; s.horse((250, 1010), .44, legs='stand', tone=.2, seed=6); s.horse((60, 1000), .42, legs='stand', tone=.1, seed=9)
-    import storyshivaji as sj
     s.pale = .85
-    for i, (x, y, q) in enumerate(((1330, 1290, .40), (1230, 1130, .30))): sj.ox(s, (x + 330 * q, y), q * .9, False, .04, 5 + i); pl.stick(s, (x + 60 * q, y - 90 * q), (x + 420 * q, y - 330 * q), 9 * q, .4); pl.cannon(s, x - 60 * q, y, q * .9, True, .06); one(s, 'hemuman', (x + 40 * q, y - 10), q * .8, False, seed=2036 + i)
+    for i, (x, y, q) in enumerate(((1330, 1290, .40), (1230, 1130, .30))): [one(s, 'hemuman', (x + (250 + 230 * j) * q, y - 10 * j), q * .84, False, ((-20, -625), (96, -548)), ((130, -620), (240, -556)), ('fist', 'fist'), (.1, .1), lean=16, step=1.2, sword=False, seed=2036 + i + 2 * j) for j in (0, 1)]; pl.rope(s, [(x + 40 * q, y - 150 * q), (x + 330 * q, y - 462 * q), (x + 760 * q, y - 484 * q)], 5 * q); pl.cannon(s, x - 60 * q, y, q * .9, True, .06)
     pl.path(s, [(1160, 1010), (1240, 1090), (1330, 1180), (1500, 1420)], 26, 230); s.pale = .4
     for i, x in enumerate(np.linspace(760, 1600, 8)): s.elephant((x, 960 + 5 * (i % 2)), .13, True, cloth=False, seed=5 + i)
     s.pale = 1.; s.dust(900, 990, .2); GR(s, 1400, 1020, 1620); end(s, folder)
@@ -158,7 +157,7 @@ def panipat_vanguard_truth_3(folder):
     """Two writers sit back to back, each with his own sheet; far behind them the boy Akbar stands alone before a tent."""
     s = Scene('panipat_vanguard_truth_3', 2061); k = 1.16
     for x, w, fl, sd in ((1150, 'writer', False, 2062), (560, 'writer_old', True, 2063)):
-        d = -1 if fl else 1; c = (x + d * 112 * k, 1360 - 196 * k); pen = lambda c=c, d=d: pl.stick(s, (c[0] + d * 10, c[1] - 70), (c[0] + d * 44, c[1] + 44), 3.4, .6, 1.8); one(s, w, (x, 1360), k, fl, ((-96, -270), (112, -196)), ((112, -230), (222, -160)), (('fist', pen, 0), 'open'), (.2, .0), pose='sit', tilt=12, seed=sd); sheet(s, (x + (40 if d > 0 else -220) * 1.1, 1360 - 96), 0., 200, 26, False); s.part([(x + d * 70, 1262, 1), (x + d * 250, 1230, 1), (x + d * 262, 1250, 1), (x + d * 80, 1284, 1)], 0, 2.6, (), .1, 6)
+        d = -1 if fl else 1; c = (x + d * 121 * k, 1360 - 141 * k); pen = lambda c=c, d=d: pl.stick(s, (c[0] + d * 10, c[1] - 70), (c[0] + d * 44, c[1] + 44), 3.4, .6, 1.8); one(s, w, (x, 1360), k, fl, ((-70, -205), (88, -152)), ((165, -218), (214, -146)), (('fist', pen, 0), 'open'), (.0, .3), pose='sit', tilt=12, seed=sd); sheet(s, (x + (40 if d > 0 else -220) * 1.1, 1360 - 96), 0., 200, 26, False); s.part([(x + d * 70, 1262, 1), (x + d * 250, 1230, 1), (x + d * 262, 1250, 1), (x + d * 80, 1284, 1)], 0, 2.6, (), .1, 6)
     s.pale = .85; one(s, 'akbar13', (850, 1090), .34, False, ((-104, -620), (-40, -520)), ((112, -620), (150, -520)), ('open', 'open'), (.1, .1), seed=2064); s.pale = .6; pl.belltent(s, 980, 1080, 130, 250); pl.belltent(s, 300, 1060, 90, 150, open=False); pl.belltent(s, 1420, 1060, 90, 160, open=False); oillamp(s, (740, 1070), .5); s.pale = 1.; pl.carpet(s, 160, 1560, 1340, 1420, .05); s.night(.34, 1090, None, 20, ((740, 1050, 150),)); end(s, folder)
 def panipat_vanguard_truth_4(folder):
     """Samrat Hemu as his people remember him: upright on his elephant in the morning sun; a shopkeeper lifts his small son to see him."""

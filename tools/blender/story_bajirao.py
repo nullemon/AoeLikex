@@ -90,7 +90,7 @@ def palkhed_truth_1(folder):
     s.dust(1010, 1130, .3); brokenland(s, 1130, 200); GR(s, 1398); foot_(s, (60, 1590)); end(s, folder, 360, 112)
 def palkhed_truth_2(folder):
     """Soldiers of the Nizam sit round a dry well, and on every hill stands one Maratha rider."""
-    s = Scene('palkhed_truth_2', 6041); one(s, 'deccan', (330, 1340), .92, False, ((-104, -250), (0, -190)), ((112, -250), (60, -180)), pose='sit', tilt=20, seed=6042); one(s, 'deccan2', (1250, 1344), .92, True, ((-104, -250), (0, -190)), ((130, -330), (40, -440)), pose='sit', tilt=22, seed=6043); pl.pot(s, 610, 1380, 50, .3); pl.well(s, 800, 1360, 180, frame=False); s.pale = .9; one(s, 'deccan2', (1000, 1240), .66, True, ((-60, -560), (60, -420)), ((112, -560), (150, -440)), lean=8, tilt=20, belt=False, seed=6044)
+    s = Scene('palkhed_truth_2', 6041); one(s, 'deccan', (330, 1340), .92, False, ((-104, -250), (0, -190)), ((112, -250), (60, -180)), pose='sit', tilt=20, seed=6042); one(s, 'deccan2', (1250, 1344), .92, True, ((-104, -250), (0, -190)), ((128, -212), (215, -150)), ('open', 'open'), (.1, .1), pose='sit', tilt=22, seed=6043); pl.pot(s, 610, 1380, 50, .3); pl.well(s, 800, 1360, 180, frame=False); s.pale = .9; one(s, 'deccan2', (1000, 1240), .66, True, ((-60, -560), (60, -420)), ((112, -560), (150, -440)), lean=8, tilt=20, belt=False, seed=6044)
     s.pale = .75; riders(s, ((170, 916, .26, False, 'stand'), (1230, 880, .26, True, 'stand'), (770, 1036, .20, True, 'stand')), 6045); brokenland(s, 1150, 270, pale=.55); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder)
 def palkhed_truth_3(folder):
     """Peshwa Bajirao and the Nizam sit on one carpet, and a servant puts a jug of water between them."""

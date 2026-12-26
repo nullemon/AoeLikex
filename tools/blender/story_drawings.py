@@ -359,7 +359,7 @@ def chittor_truth_1(folder):
 def chittor_truth_2(folder):
     """Jaimal stands on the broken wall by torchlight and shows a mason where the next stone must go."""
     s = Scene('chittor_truth_2', 45); P = s.P; k = .92
-    s.man((560, 1010), k, False, 'stand', 0, ((-40, -640), (120, -650)), ((110, -640), (150, -540)), ('point', 'fist'), (.1, .1), coat=.24, skirt=.06, studs=True, belt=True, sword=True, sash=.5, step=.5, head=dict(hat='wound', moustache='down', age=1, nose=.3, tone=.10), seed=171)
+    s.man((560, 1010), k, False, 'stand', 0, ((-100, -612), (10, -506)), ((200, -668), (322, -628)), ('fist', 'point'), (.1, .1), coat=.24, skirt=.06, studs=True, belt=True, sword=True, sash=.5, step=.5, head=dict(hat='wound', moustache='down', age=1, nose=.3, tone=.10), seed=171)
     at = V3(1130, 1150); q = .84; w = lambda p: tuple(at + V3(-p[0], p[1]) * q); ham = lambda: (s.part([w((70, -470)) + (1,), w((150, -462)) + (1,), w((148, -424)) + (1,), w((68, -432)) + (1,)], .6, 2.6, (), .3, 8), pl.stick(s, w((112, -640)), w((108, -460)), 5, .3))
     s.man(tuple(at), q, True, 'stand', 6, ((-50, -620), (76, -600)), ((116, -640), (190, -560)), (('fist', ham, 5), 'open'), (.05, .1), dress='dhoti', coat=0., skirt=.05, step=.6, jewel=False, tilt=-12, head=dict(hat='wound', moustache='down', beard='short', tone=.0), seed=172)
     pl.torch(s, 330, 640, 130, 1.5); pl.stick(s, (330, 660), (330, 1010), 6, .4)

@@ -94,9 +94,9 @@ def ranthambore_story_2(folder):
 def ranthambore_story_3(folder):
     """By night Hammir Dev Chauhan's men run downhill with torches in their hands towards the machines."""
     s = Scene('ranthambore_story_3', 3021); L = [('hammir_mail', (900, 1300), .92), ('chauhan', (520, 1180), .74), ('chauhan2', (230, 1070), .62)]
-    for i, (w, at, k) in enumerate(L): s.pale = 1. - .05 * i; p = (120, -860); one(s, w, at, k, False, ((-150, -640), (-200, -540)), ((180, -720), p), ('fist', torchhand(s, at, k, False, p)), (.2, -.1), lean=10, step=1.2, sword=False if i else longsword, seed=3022 + i)
+    for i, (w, at, k) in enumerate(L): s.pale = 1. - .05 * i; p = (325, -760); one(s, w, at, k, False, ((-150, -640), (-200, -540)), ((225, -660), p), ('fist', torchhand(s, at, k, False, p)), (.2, .4), lean=10, step=1.2, sword=False if i else longsword, seed=3022 + i)
     s.pale = 1.; bank(s, [(-20, 1450, 1), (-20, 1060), (180, 1072), (420, 1156), (640, 1226), (880, 1306), (1120, 1370), (1330, 1420), (1400, 1450, 1)]); s.pale = .7; thrower(s, 1400, 1210, .42, True); thrower(s, 1130, 1170, .32, True); s.pale = .5; pl.camp(s, 1150, 1180, 1620, 4, 60, seed=5, smoke=0); s.pale = 1.
-    s.night(.46, 1140, (1330, 220, 46), 40, [(at[0] + 130 * k, at[1] - 960 * k, 190 * k + 60) for _, at, k in L]); end(s, folder)
+    s.night(.46, 1140, (1330, 220, 46), 40, [(at[0] + 350 * k, at[1] - 960 * k, 190 * k + 60) for _, at, k in L]); end(s, folder)
 def ranthambore_truth_1(folder):
     """Jalaluddin lifts his hand to a carved flower on a pillar and does not touch it; a young poet watches him."""
     s = Scene('ranthambore_truth_1', 3031); one(s, 'jalal', (620, 1384), 1.08, False, ((-104, -620), (-30, -520)), ((130, -700), (200, -830)), ('open', 'open'), (.1, .0), tilt=-6, seed=3032); one(s, 'khusrau', (1370, 1376), .98, True, ((-104, -620), (10, -600)), ((112, -610), (-20, -560)), ('open', 'open'), (.1, .1), tilt=2, seed=3033)
