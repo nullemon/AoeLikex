@@ -276,7 +276,7 @@ export const warangal = {
     if (T.caught >= CATCH[lvl]) return done('chased', 'victory'); if (going + T.caught < CATCH[lvl]) return done('away', 'defeat');
   },
   dress(g) { for (const u of mine(g, 0)) if (u.def.cls === 'cav' && !UNITS[u.type].hero && g.difficulty !== 'easy') { if (!g.task.chase && far(u, C2) > 24) u.spent = 1; if (u.spent) called(u, UNITS[u.type].name, 'His horse was ridden out beyond the ditch before the last day, and it is tired now.', { speed: UNITS[u.type].speed * 0.5 }); }
-    for (const u of mine(g, 0, 'archer')) called(u, 'Archer of Warangal', 'He has stood on this wall since it was built, and he knows how far it is to every stone beyond the ditch.', { range: 7 }); for (const u of mine(g, 1)) if (u.goes && !u.def.hero) called(u, UNITS[u.type].name, 'A hungry soldier of Devagiri on the way home. He would rather walk than fight.', { speed: u.def.cls === 'cav' ? 3.3 : 2.75, flees: 0.5 }); },
+    for (const u of mine(g, 0, 'archer')) called(u, 'Archer of Warangal', 'He has stood on this wall since it was built, and he knows how far it is to every stone beyond the ditch.', { range: 7 }); for (const u of mine(g, 1)) if (u.goes && !u.def.hero) called(u, UNITS[u.type].name, 'A hungry soldier of Devagiri on the way home. He would rather walk than fight.', { speed: u.def.cls === 'cav' ? (g.difficulty === 'hard' ? 3.3 : 3.0) : g.difficulty === 'hard' ? 2.75 : 2.45, flees: 0.5 }); },
 
   tide: (g) => 1 - Math.min(1, g.task.fill),
   rings(g) { const T = g.task, out = []; if (T.chase) return [{ ...SIEGE.EXIT, r: 5, bad: true }]; if (T.works || (T.fill > 0 && T.fill < 1)) out.push({ ...SIEGE.FILL, r: 4, bad: true }); return out; },
