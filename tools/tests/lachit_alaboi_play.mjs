@@ -12,12 +12,12 @@ export const PLAY = {
   alaboi(g, mode, me) {
     if (mode === 'idle' || !me.length) return; const T = g.task, L = me.find((u) => u.type === 'lachit'), men = me.filter((u) => u !== L && !u.bank), lvl = g.difficulty, wait = { x: P.GATE.x - 6.5, y: P.GATE.y + 2.5 };
     const behind = { x: (P.SITES[1].x + P.SITES[2].x) / 2 + 4.5, y: (P.SITES[1].y + P.SITES[2].y) / 2 + 4.5 }, digs = PLAN[mode], comes = DIG[lvl] - 12;
-    if (L) walk(g, [L], T.open ? P.GATE : wait, 1.5); // out of the way from the start, and home with the first
-    if (mode === 'run') return walk(g, men, T.open ? P.GATE : wait, T.open ? 1.5 : 5);
+    if (L) walk(g, [L], T.open ? P.INSIDE : wait, 1.5); // out of the way from the start, and home with the first
+    if (mode === 'run') return walk(g, men, T.open ? P.INSIDE : wait, T.open ? 1.5 : 5);
     if (T.open && mode !== 'stand') { // home: the spearmen stay a few steps behind the others
       const mid = men.reduce((s, u) => s + far(u, P.GATE), 0) / men.length, rear = men.filter((u) => u.type === 'spearman'), rest = men.filter((u) => u.type !== 'spearman');
-      walk(g, rest, P.GATE, 1.5); const foe = g.ents.some((e) => e.kind === 'unit' && e.owner === 1 && !e.dead && !e.fled && rear.some((u) => far(u, e) < 7));
-      if (mode === 'trenches' && foe && rest.some((u) => far(u, P.GATE) > 12)) return; walk(g, rear, P.GATE, 1.5); return;
+      walk(g, rest, P.INSIDE, 1.5); const foe = g.ents.some((e) => e.kind === 'unit' && e.owner === 1 && !e.dead && !e.fled && rear.some((u) => far(u, e) < 7));
+      if (mode === 'trenches' && foe && rest.some((u) => far(u, P.GATE) > 12)) return; walk(g, rear, P.INSIDE, 1.5); return;
     }
     if (digs && g.time < comes && !T.first) { // dig
       men.sort((a, b) => a.id - b.id).forEach((u, n) => { const mine = digs[n % digs.length], k = mine.find((q) => T.sites[q].work < 3 * WORK); if (k === undefined) walk(g, [u], behind, 6); else walk(g, [u], { x: P.SITES[k].x + (u.id % 3) - 1, y: P.SITES[k].y + ((u.id >> 2) % 3) - 1 }, 2.4); });
