@@ -858,3 +858,4 @@ mkdir -p render-out/laden && for d in 0 1; do SAMPLES=12 python3 tools/blender/b
 THREADS=2 python3 tools/blender/start_flock.py render-out/startflock2 wide:108-146
 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1408-1417/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
 mkdir -p render-out/boats3 && for w in rivghurab:6; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/lookout2 && python3 tools/blender/hurt.py render-out/lookout2 lookout_fall
