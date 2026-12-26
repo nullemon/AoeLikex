@@ -110,3 +110,5 @@ The battle is `js/missions/marthanda_colachel.js`; its practice players are in `
 - Sand baskets for the batteries and the trench; huts of palm leaves and nets for the fishing village (now brick town houses).
 - A blast and a fire for the powder house: now the two stores simply fall and burn.
 - Figures: `travgun` (a heavy gun of Travancore on a field carriage, crew of Nairs), `dutchsailor` (a sailor of the Company with a chest on his shoulder), `fisherman` (a Mukkuvar fisherman, loin cloth and head cloth, an oar or a net). The soldiers and leaders are those of Varkala.
+
+**Numbers, after the first review:** the bodies of the Dutch are counted with fractions (what rounding would lose goes to the next body), so that a small change of strength is a small change of the day. Men who reach the fort from a boat make the next sortie stronger by three at most. The battle is not lost at once when few men are left: below fourteen a message says that the ring is thin, and only below four is the day lost. All of this is ours.

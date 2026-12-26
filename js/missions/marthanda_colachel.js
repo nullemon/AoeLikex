@@ -12,8 +12,9 @@ const EAST = tiles(M.EastBattery), SOUTH = tiles(M.SouthBattery), TRENCH = tiles
 const GATE = tiles([61, 53.6]), YARD = tiles([61, 57.6]), SEAGATE = tiles([68.7, 65]), MAG = tiles([64, 61]), CHURCH = tiles([56.5, 68.5]), HEART = tiles(M.Fort);
 const EASTWAY = [M.Dunes, [74.6, 44.5], M.EastBattery, [70.6, 58], [68.7, 65]], WESTWAY = [[70.5, 81.5], M.SouthBattery, [69.2, 70.5], [68.7, 65]]; // from the boats along the beach to the sea gate
 const ROAD = [[61, 53.6], [57.5, 45], [53.3, 39.5], [50.7, 35.5], M.Camp], GUNWAY = [[61, 53.6], [66, 51.5], M.EastBattery, [70.6, 60], M.SouthBattery]; // out of the land gate: up the road to Padmanabhapuram, or along the wall at the batteries
-const FORCE = { easy: 0.72, standard: 1.19, hard: 1.19 }, lot = (g, n) => (n ? Math.max(1, Math.round(n * FORCE[g.difficulty])) : 0);
-const LIMIT = { easy: 3, standard: 3, hard: 2 }, OUT = { easy: 10, standard: 7, hard: 6 }, ROOF = { easy: 3400, standard: 4200, hard: 4400 }, SHIPS = 720, FISH = 245, BREAK = 0.35, RATE = 5.2; // boats that may land; soldiers that may get through; how much the long roof stands; when the big ships are back; when the fisherman comes; at what part of its men a party gives up; what one gun does in a second
+// How many come: the part of a man that rounding would lose is kept for the next body, so that a small change of FORCE is a small change of the day
+const FORCE = { easy: 0.72, standard: 1.21, hard: 1.27 }, lot = (g, n) => { if (!n) return 0; const x = n * FORCE[g.difficulty] + (g.task.part || 0), k = Math.max(1, Math.floor(x)); g.task.part = Math.max(0, x - k); return k; };
+const LIMIT = { easy: 3, standard: 3, hard: 2 }, OUT = { easy: 10, standard: 7, hard: 6 }, ROOF = { easy: 3400, standard: 4200, hard: 4400 }, SHIPS = 720, FISH = 245, BREAK = 0.35, RATE = 5.2, THIN = 14, LAST = 4, HELP = 3; // boats that may land; soldiers that may get through; how much the long roof stands; when the big ships are back; when the fisherman comes; at what part of its men a party gives up; what one gun does in a second
 // Boats. t: second; side: e the dunes, w the mouth of the stream; m: soldiers who guard the sailors, b: grenadiers
 const BOATS = [{ t: 95, side: 'e', m: 5 }, { t: 160, side: 'w', m: 6 }, { t: 225, side: 'e', m: 7 }, { t: 290, side: 'w', m: 7, b: 1 }, { t: 350, side: 'e', m: 8, b: 1 }, { t: 470, side: 'w', m: 8, b: 1 }, { t: 530, side: 'e', m: 8, b: 2 }, { t: 590, side: 'w', m: 9, b: 2 }, { t: 650, side: 'e', m: 10, b: 2 }];
 const MAIL = 410; // the mail boat that the fishermen tip over
@@ -103,7 +104,7 @@ export const colachel = {
     // ---- the land gate: up the road, or at the guns
     const s = SORTIES[T.sortie], atGuns = T.known && g.time > T.next;
     if ((s && g.time > s.t && !T.known) || atGuns) {
-      const row = atGuns ? ATGUNS : s, extra = Math.min(6, T.more); T.more -= extra; T.sortie++; if (atGuns) T.next = g.time + AGAIN;
+      const row = atGuns ? ATGUNS : s, extra = Math.min(HELP, T.more); T.more -= extra; T.sortie++; if (atGuns) T.next = g.time + AGAIN;
       const men = [...put(g, 'dutchmusket', 1, YARD.x, YARD.y, lot(g, row.m) + extra, 4), ...put(g, 'dutchgrenadier', 1, YARD.x, YARD.y + 3, row.b ? lot(g, row.b) : 0, 3)]; for (const u of men) { u.sortie = T.sortie; u.guns = atGuns ? 1 : 0; } T.went[T.sortie] = men.length;
       say(g, atGuns ? 'The Dutch are coming out at the batteries. Guard the guns!' : T.sortie === 1 ? 'The land gate opens. Dutch soldiers are on the road to Padmanabhapuram!' : 'They are trying the road again, more of them this time.', true); ping(g, atGuns ? EAST : TRENCH);
     }
@@ -112,14 +113,14 @@ export const colachel = {
       if (body.length <= T.went[k] * BREAK) { for (const u of body) { u.fled = true; u.home = g.time; u.order = null; } say(g, 'The Dutch fall back into the fort.'); ping(g, GATE); continue; }
       for (const u of body) {
         if (u.guns) { const t = guns.filter((v) => far(v, u) < 9).sort((p, q) => far(p, u) - far(q, u))[0]; if (t && !us.some((v) => v.type !== 'travgun' && far(v, u) < 5)) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else along(g, u, GUNWAY); continue; }
-        if (far(u, CAMP) < 4.5) { leave(g, u); T.out++; once('out', 'Dutch soldiers are through the ring and on the road.', CAMP, true); } else along(g, u, ROAD);
+        if (far(u, CAMP) < 4.5) { leave(g, u); T.out++; once('out', 'Dutch soldiers are through the ring and on the road.', CAMP, true); if (T.out >= OUT[lvl] - 3) once('nearly', 'A few more on the road, and nothing stands between them and Padmanabhapuram.', TRENCH, true); } else along(g, u, ROAD);
       }
     }
     for (const u of mine(g, 1)) if (u.home && u.sortie) home(u, far(u, GATE) < 4 || within(u) ? YARD : GATE);
     if (T.out >= OUT[lvl]) return end('road', 'defeat');
 
     // ---- the fishermen
-    if (!T.fish && g.time > FISH) { T.fish = g.time; for (const u of put(g, 'fisherman', 0, VILLAGE.x + 3, VILLAGE.y + 0.5)) { u.fled = true; T.fisher = u.id; } say(g, 'A fisherman wants to speak to the king.'); ping(g, VILLAGE); }
+    if (!T.fish && g.time > FISH) { T.fish = g.time; for (const u of put(g, 'fisherman', 0, VILLAGE.x + 3, VILLAGE.y + 0.5)) { u.fled = true; T.fisher = u.id; } say(g, 'A fisherman wants to speak to the Maharaja.'); ping(g, VILLAGE); }
     const F = g.byId.get(T.fisher); if (F && !F.dead) still(F);
     if (T.fish && !T.known && far(K, VILLAGE) < 4.5) { T.heard += dt; if (T.heard >= 3) { T.known = g.time; T.next = g.time + 30; say(g, '“The powder is under the long roof, beside the rice.”'); ping(g, MAG); if (roof) roof.fled = false; } } else if (!T.known) T.heard = 0;
     if (T.known && g.time > T.known + 6) once('church', 'The church on the beach belongs to the fishermen. No gun may point at it.', CHURCH);
@@ -137,7 +138,9 @@ export const colachel = {
       }
     }
     if (!guns.length) return end('guns', 'defeat');
-    if (us.length - guns.length < 8) return end('few', 'defeat');
+    if (guns.length === 1 && guns.length < T.hadGuns) once('lastgun', 'Only one gun is left. Without guns the long roof stands for ever.', guns[0], true); T.hadGuns = guns.length;
+    if (us.length - guns.length < THIN) once('thin', 'The ring is thin. Draw the men together at the guns.', guns[0], true);
+    if (us.length - guns.length < LAST) return end('few', 'defeat');
     if (g.time > SHIPS - 90) once('ships', 'Sails far out. The big ships of the Company are coming back.', SEAGATE, true);
     if (g.time > SHIPS) return end('ships', 'defeat');
   },
@@ -162,7 +165,7 @@ export const colachel = {
 
   ending(g) {
     if (g.over === 'victory') return ['The fort gives up', 'The fort had given up. The fishermen were putting their boats out again.'];
-    const lost = 'The fort still stood, or help had reached it from the sea. Close the beach first, then look for the right roof.';
-    return [{ king: 'The Maharaja is carried from the field', sea: 'Help has reached the fort from the sea', road: 'The Dutch are on the road to Padmanabhapuram', guns: 'The guns are lost', ships: 'The big ships are back', few: 'Too few are left' }[g.task.end] || 'The fort still stands', lost];
+    const lost = 'The fort of Colachel still stood. Close the beach first, then look for the right roof.';
+    return [{ king: 'Maharaja Marthanda Varma is wounded and carried away', sea: 'Help has reached the fort from the sea', road: 'The Dutch are on the road to Padmanabhapuram', guns: 'The guns are lost', ships: 'The big ships are back', few: 'Too few are left' }[g.task.end] || 'The fort still stands', lost];
   },
 };
