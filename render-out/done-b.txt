@@ -745,3 +745,4 @@ mkdir -p render-out/prataprao && python3 tools/blender/heroes.py render-out/prat
 mkdir -p render-out/suryajikakde && python3 tools/blender/footheroes.py render-out/suryajikakde suryajikakde:0
 mkdir -p render-out/suryajikakde && python3 tools/blender/footheroes.py render-out/suryajikakde suryajikakde:6
 mkdir -p render-out/kondaji && python3 tools/blender/footheroes.py render-out/kondaji kondaji:4
+mkdir -p render-out/annajidatto && python3 tools/blender/footheroes.py render-out/annajidatto annajidatto:2
