@@ -593,3 +593,4 @@ OVER=.6 python3 tools/blender/story_prithviraj.py render-out/story_draft tarain2
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ahmednagar_murad_truth_2 ahmednagar_murad_truth_3 ahmednagar_murad_truth_4
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_truth_5
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_truth_3
