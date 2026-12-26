@@ -331,3 +331,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:4
 OVER=.6 python3 tools/blender/story_durgavati.py render-out/story_draft narrai2_truth_2 narrai2_truth_3 narrai2_truth_4
 OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft delhi_truth_4 bhopal_story_1 bhopal_story_2 bhopal_story_3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes pulakeshin:7
