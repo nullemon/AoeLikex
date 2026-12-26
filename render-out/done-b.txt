@@ -833,3 +833,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py rende
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_chola.py render-out/story satyashraya_truth_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story ganges_truth_1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_chola.py render-out/story satyashraya_story_3
+mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft englishship:5:test > render-out/boats3draft/englishship-5.log 2>&1
