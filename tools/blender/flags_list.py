@@ -54,6 +54,8 @@ def FLAGS_OF(g):
     add('chola', 'Cholas', 3, 'coins', 'swallow', f.CRIMSON, (f.tiger, .36, 50, .66, L, dict(c=f.YELLOW)), hem=G, head='pot', tassels=G)
     add('wganga', 'Western Gangas', 3, 'coins', 'triangle', f.CRIMSON, (f.elephant, .26, 50, .44, L, dict(c=G, cloth=None, trunk='down')), hem=W, head='leaf')
     add('ganga', 'Eastern Gangas', 3, 'coins', 'triangle', f.YELLOW, (f.bull, .27, 50, .44, L, dict(c=f.CRIMSON, d=K)), hem=f.CRIMSON, ink=None, head='pot', tassels=f.CRIMSON)
+    add('teluguchoda', 'Telugu Chodas', 3, 'ours', 'tails3', '#1f3f73', (f.sun, .30, 50, .60, 0, dict(c=G, rays=12)), hem=G, head='ball', tassels=G)
+    add('gajapati', 'Gajapatis', 4, 'ours', 'rect', '#8e1f16', (f.elephant, .5, 50, .64, L, dict(c=W, cloth=f.YELLOW, trunk='up')), hem=G, fringe=G, head='pot', tassels=G)
     add('hoysala', 'Hoysalas', 3, 'coins', 'rect', f.DGREEN, [(f.rampant, .65, 50, .68, L, dict(c=G)), (f.sword, .2, 58, .44, 0)], hem=G, head='pot')
     add('kakatiya', 'Kakatiyas', 3, 'coins', 'rect', '#a8441c', (f.boar, .5, 48, .68, L, dict(c=f.CREAM)), hem=f.DGREEN, line=f.CREAM, head='leaf')
     add('yadava', 'Yadavas', 3, 'ours', 'swallow', f.BLUE, (f.hillfort, .33, 50, .64, 0), hem=f.YELLOW, head='pot')
