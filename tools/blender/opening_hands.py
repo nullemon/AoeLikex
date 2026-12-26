@@ -22,7 +22,7 @@ POSE = dict(rest=dict(f=((14, 22, 12), (18, 26, 14), (22, 30, 16), (26, 34, 18))
 
 def cap(L, r0, r1, seg=9, flat=1.):
     """One bone of a finger along z, round at both ends, a little thicker at the joints."""
-    n = 5; a = np.linspace(0, math.pi / 2, n); z = list(-r0 * np.cos(a) * .9) + [L * .5] + list(L + r1 * np.sin(a) * .9); r = list(np.maximum(r0 * np.sin(a), .0004)) + [.5 * (r0 + r1) * .93] + list(np.maximum(r1 * np.cos(a), .0004)); V, F = tube([(0, 0, q) for q in z], r, seg); V[:, 0] *= flat; return V, F
+    n = 5; a = np.linspace(0, math.pi / 2, n); z = list(-r0 * np.cos(a) * .9) + [L * .12, L * .5, L * .88] + list(L + r1 * np.sin(a) * .9); r = list(np.maximum(r0 * np.sin(a), .0004)) + [r0 * 1.05, .5 * (r0 + r1) * .90, r1 * 1.04] + list(np.maximum(r1 * np.cos(a), .0004)); V, F = tube([(0, 0, q) for q in z], r, seg); V[:, 0] *= flat; return V, F
 
 
 def palm():
@@ -30,10 +30,12 @@ def palm():
     z = np.array([-.012, -.004, .012, .035, .060, .082, .094, .101]); w = np.array([.020, .027, .034, .040, .043, .043, .038, .022]); V, F = tube([(0, 0, q) for q in z], w, 14); t = np.interp(V[:, 2], z, [.90, .78, .62, .46, .40, .40, .42, .50]); V[:, 0] *= t; V[:, 0] += .004 * np.clip(V[:, 1] / .04, 0, 1) * np.clip(1 - abs(V[:, 2] - .03) / .04, 0, 1); V[:, 1] += .001; return V, F
 
 
-def add(T, name, col, size=1., mat='skin', dust=.04):
+def add(T, name, col, size=1., mat='skin', dust=.04, nail='#c9a58c'):
     V, F = palm(); T.add(name + 'palm', V * size, F, mat, col, name + '.palm', dust=dust)
     for i, (y, z, L, r) in enumerate(FING):
         for j in range(3): V, F = cap(L[j], r * (1, .93, .86)[j], r * (.93, .86, .74)[j], flat=.92); T.add('%sf%d%d' % (name, i, j), V * size, F, mat, col, '%s.%d.%d' % (name, i, j), dust=dust)
+    for i in range(5):      # nails: a pale small shield on the back of each last bone
+        L, r = (FING[i][2][2], FING[i][3] * .74) if i < 4 else (THUMB[1][2], THUMB[2] * .80); V, F = cap(L * .42, r * .72, r * .66, 8, .30); V[:, 0] -= r * .78; V[:, 2] += L * .50; T.add('%sn%d' % (name, i), V * size, F, mat, nail, '%s.%d.2' % (name, i), dust=0.)
     for j in range(3): r = THUMB[2]; V, F = cap(THUMB[1][j], r * (1.25, 1., .92)[j], r * (1., .92, .80)[j], flat=(1.1, .95, .9)[j]); T.add('%sf4%d' % (name, j), V * size, F, mat, col, '%s.4.%d' % (name, j), dust=dust)
 
 

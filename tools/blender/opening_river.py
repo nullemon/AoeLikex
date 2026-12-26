@@ -104,9 +104,21 @@ def fingers(OW, q, th, name, k):
     for i, (n, V, F, W, mat, c) in enumerate(q.parts):
         if n != 'body': continue
         V = np.array(V, float); srgb = lambda v: '#' + ''.join('%02x' % int(255 * np.clip(1.055 * x ** (1 / 2.4) - .055 if x > .0031308 else 12.92 * x, 0, 1)) for x in v); col = srgb(np.asarray(c)[W[:, J.index('lowL')] > .5].mean(0))
-        for b, sd in (('L', 1), ('R', -1)): w = sm(.25, .7, W[:, J.index('hand' + b)]); o = OP.W0 * (1, sd, 1) + V3(.004, .008 * sd, -.014); V = o + (V - o) * (1 - .86 * w)[:, None]
+        for b, sd in (('L', 1), ('R', -1)):
+            w = sm(.25, .7, W[:, J.index('hand' + b)]); o = OP.W0 * (1, sd, 1) + V3(.004, .008 * sd, -.014); V = o + (V - o) * (1 - .86 * w)[:, None]
+            e, w0 = OP.E0 * (1, sd, 1), OP.W0 * (1, sd, 1); ax = (w0 - e) / np.linalg.norm(w0 - e); u = (V - e) @ ax / np.linalg.norm(w0 - e); m_ = e + np.outer((V - e) @ ax, ax); lw = W[:, J.index('low' + b)]
+            if name == 'her': V = m_ + (V - m_) * (1 + .26 * lw * np.clip(np.sin(np.clip(u, 0, 1) * math.pi * .95 + .25), 0, 1))[:, None]      # a forearm that is not a stick beside the upper arm: fuller below the elbow, fine at the wrist
+            else: V = m_ + (V - m_) * (1 - .20 * lw * sm(.45, .08, u) * sm(-.25, .0, u))[:, None]      # his forearm without the ball that stood out at the elbow when the arm is bent
+        if name == 'man': W = OP.smooth_w(F, np.array(W, float), 8)      # the elbow and shoulder bend as one arm, not as a lump
         q.parts[i] = (n, V.astype(np.float32), F, W, mat, c); q.skins[i] = OW.Skin(V * q.size, W)
     for b in 'LR': OH.add(th, name + b, col, q.hk)
+    if name == 'her':      # her bangles: round rings of brass that go with the forearm, in place of the far figure's flakes
+        for i, (n, V, F, W, mat, c) in enumerate(q.parts):
+            if n.startswith('bangle'): V = np.array(V, float); V[:] = V.mean(0); q.parts[i] = (n, V.astype(np.float32), F, W, mat, c); q.skins[i] = OW.Skin(V * q.size, W)
+        a = np.linspace(0, 2 * math.pi, 25)
+        for b, sd in (('L', 1), ('R', -1)):
+            e, w0 = OP.E0 * (1, sd, 1), OP.W0 * (1, sd, 1); ax = (w0 - e) / np.linalg.norm(w0 - e); x = np.cross(ax, (1, 0, 0)); x /= np.linalg.norm(x); y = np.cross(ax, x)
+            for j, (f, r) in enumerate(((.13, .0300), (.16, .0308), (.20, .0318))): c0 = w0 - ax * f * .25; th.add('ring%s%d' % (b, j), *__import__('opening_army').tube(np.array([c0 + r * (math.cos(t) * x + math.sin(t) * y) for t in a]) * q.size, .0034, 7), 'brass', '#b8913c', 'her.low' + b, dust=.03)
 def wrist(q, B, sd):
     """Where the wrist is, and the way the forearm points, in the frame of the pose B."""
     import opening_people as OP; k = 'L' if sd > 0 else 'R'; M = B['low' + k]; w = (M @ np.append(OP.W0 * (1, sd, 1) * q.size, 1))[:3]; e = (M @ np.append(OP.E0 * (1, sd, 1) * q.size, 1))[:3]; a = w - e; return w, a / np.linalg.norm(a)
@@ -165,7 +177,7 @@ class Ferry:
             import opening_hands as OH; T_ = rot('z', -TURN)[:3, :3]; up = V3(0, 0, 1); sl = .014 * math.sin(2 * math.pi * t / 5.3 + 1) + .02 * (s.course(t)[3] - .9); u = T_ @ V3(.30, .95, -.12); u /= np.linalg.norm(u); g = T_ @ V3(-.12 + sl, 1.105 - SEAT[1], .45 - SEAT[2]) + up * .020 * w.hk - u * .070 * w.hk; w.hand(r2, 1, g, (-.8, .6, .1)); HP.update({a_: U0 @ v for a_, v in OH.places('herL', OH.frame(g, u, -up + u * .25, 1), 'drape', w.hk, more=3 * br + 2 * math.sin(.9 * t)).items()})
             c = V3(.20, -.02, .140 + .003 * br + .268 * .66); u = V3(.45, .89, -.10); u /= np.linalg.norm(u); g = c + up * .026 * w.hk - u * .062 * w.hk; w.hand(r2, -1, g, (-.2, .9, -.6)); HP.update({a_: U0 @ v for a_, v in OH.places('herR', OH.frame(g, u, -up + u * .12, -1), 'drape', w.hk, more=4 + 1.5 * br).items()})      # the palm over the mouth of the pot, the fingers down over its rim      # the pot stands on her lap, her hand on its rim
         W_ = [np.asarray(v, float) for v in w.mesh(r2)]; W_[w.veil] = W_[w.veil] + w.loose[:, None] * (.011 * np.sin(2 * math.pi * 1.3 * t - w.rest[:, 2] * 13 + w.rest[:, 1] * 8) + .006 * np.sin(2 * math.pi * 2.1 * t + w.rest[:, 1] * 21))[:, None] * V3(-1, .25, 0)      # the cloth on her back stirs in the morning air
-        V = [np.asarray(v) @ K[:3, :3].T + K[:3, 3] for v in m.mesh(B)] + [v @ U[:3, :3].T + U[:3, 3] for v in W_]; s.spot = {a_[:4]: v[:3, 3] + v[:3, 2] * .06 for a_, v in HP.items() if a_.endswith('palm')}; return V + s.th.at(dict(HP, pole=K @ P, boat=K, pot=U @ pot))
+        V = [np.asarray(v) @ K[:3, :3].T + K[:3, 3] for v in m.mesh(B)] + [v @ U[:3, :3].T + U[:3, 3] for v in W_]; s.spot = {a_[:4]: v[:3, 3] + v[:3, 2] * .06 for a_, v in HP.items() if a_.endswith('palm')}; HP.update({'her.low' + b: U0 @ r2['low' + b] for b in 'LR'} if LIVE else {}); return V + s.th.at(dict(HP, pole=K @ P, boat=K, pot=U @ pot))
     def to(s, k): s.T_.to(k); rail(s.J, (s.frame(k / FPS), s.frame((k + 1) / FPS)))
 
 
