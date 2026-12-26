@@ -132,3 +132,4 @@ exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 
 ferry 315 630 23 s
 07:57.557  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry99011.png'
 Killed
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:0 > render-out/boats3/englishship-0.log 2>&1
