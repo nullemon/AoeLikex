@@ -273,7 +273,7 @@ export class Input {
         if (!ent.built || ent.hp < ent.maxHp) g.cmdBuild(vills, ent);
         else if (ent.type === 'farm') {
           const more = vills.length - g.ents.filter((e) => e.type === 'farm' && e.owner === 0 && e.built && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12 && !(g.farmBusy(e) && !vills.some((u) => u.id === e.worker))).length;
-          if (more > 0 && !g.ents.some((e) => e.type === 'berry' && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12)) this.app.ui.toast('One villager works each farm. Build more farms for the others.', 'bad');
+          if (more > 0 && !g.ents.some((e) => e.type === 'berry' && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12)) this.app.ui.toast('One villager works each field. Build more fields for the others.', 'bad');
           g.cmdGather(vills, ent);
         }
         else if (ent.def.dropsite) { for (const u of vills) if (u.carry) { u.order = { t: 'return', then: null }; u.path = null; } else g.cmdMove([u], wx, wy); }

@@ -480,7 +480,7 @@ export class Renderer {
       for (let cj = 0; map.out && cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) { let land = false; for (let j = cj * C; j < Math.min(N, cj * C + C) && !land; j++) for (let i = ci * C; i < Math.min(N, ci * C + C); i++) if (!map.out[j * N + i]) { land = true; break; } if (!land) this.beyond.add(cj * 64 + ci); }
     }
     this.chunkTick = (this.chunkTick || 0) + 1;
-    const fine = this.k > 1.01, was = ctx.imageSmoothingEnabled, M = 4;
+    const fine = Math.max(this.k, this.dpr * (this.zoomTo || 0)) > 1.01, was = ctx.imageSmoothingEnabled, M = 4; // on the way in, the fine pieces are begun at once, not when the zoom passes the mark
     const paint = (ci, cj, low) => {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = document.createElement('canvas'), x = c.getContext('2d');
       c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d;
@@ -496,7 +496,7 @@ export class Renderer {
     const wide = LEAN ? 0.65 : 1; // how far outside the view pieces are made ready
     let spare = 1, seenN = 0, nearN = 0, ahead = null, coarse = null;
     this.shores = [];
-    ctx.imageSmoothingEnabled = this.smooth(groundDensity(!fine));
+    ctx.imageSmoothingEnabled = this.blend(groundDensity(!fine));
     ctx.save(); ctx.setTransform(this.k, 0, 0, this.k, this.ox, this.oy); // the same place as everything that stands on it (whole screen pixels at rest: origin())
     for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, key = cj * 64 + ci;
@@ -528,13 +528,17 @@ export class Renderer {
 
   // Blend pixels when they do not land evenly on the screen; keep them crisp when shown at their own size or much enlarged.
   smooth(dens) { const r = this.k / dens; return r < 2.5 && Math.abs(r - Math.round(r)) > 0.01 || r < 0.99; }
+  // The map's own pictures (ground, houses, walls, trees, people) are always blended while the zoom moves: else the whole map turned hard for one frame each time the zoom
+  // passed an even size (twice, once), and soft again. At such a size, at rest, every picture lies on whole pixels (origin, blit), where blended and crisp are the same
+  // picture: nothing jumps when the zoom comes to rest. The rain keeps to smooth() above in every frame: it is final (js/weather.js).
+  blend(dens) { return this.grip < 1 ? this.k / dens < 2.5 : this.smooth(dens); }
 
   blit(ctx, f, sx, sy) {
     if (!f || !f.img) return;
     if (f.pixel) { // f.pixel sprite pixels per map pixel, placed on the screen's own grid
       const x = this.onGrid(sx, this.ox), y = this.onGrid(sy, this.oy);
       const was = ctx.imageSmoothingEnabled;
-      ctx.imageSmoothingEnabled = this.smooth(f.pixel);
+      ctx.imageSmoothingEnabled = this.blend(f.pixel);
       const p = f.pixel, l = x - f.ax / p, t = y - f.ay / p;
       if (f.cut) { // a tree: the crown, and below it the foot with the shadow, without the empty corners between (js/trees.js). The two meet on a line of the screen, so that no seam shows
         const [at, a, b, c, d] = f.cut, m = this.onGrid(t + at / p, this.oy), h = (m - t) * p;
@@ -607,7 +611,7 @@ export class Renderer {
         const f = sp.building(e.type, e.owner, look, e.style), cut = Math.round(f.sh * (1 - e.progress));
         const q = f.pixel ? 1 / f.pixel : 0.5;
         ctx.globalAlpha = 0.92;
-        ctx.imageSmoothingEnabled = f.pixel ? this.smooth(f.pixel) : !LOOK.pixel;
+        ctx.imageSmoothingEnabled = f.pixel ? this.blend(f.pixel) : !LOOK.pixel;
         ctx.drawImage(f.img, f.sx, f.sy + cut, f.sw, f.sh - cut, e.sx - f.ax * q, e.sy - f.ay * q + cut * q, f.sw * q, (f.sh - cut) * q);
         ctx.imageSmoothingEnabled = !LOOK.pixel;
         ctx.globalAlpha = 1;
