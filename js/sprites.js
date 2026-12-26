@@ -178,8 +178,10 @@ export class Sprites {
   }
   // Before a battle: whoever may come into it later is brought from the server, so that nobody has to be waited for.
   muster() { return (this.called ||= Promise.all([...new Set(Object.keys(UNITS).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f)).map((f) => fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}))).then(() => { this.mustered = true; })); }
+  // The earth rampart breaks and lies fallen in three ways: which one a piece takes is fixed by where it stands.
+  slump(key, e) { return key === 'wall_a10' ? key + ['', '_b', '_c'][(Math.floor(e.x) * 7 + Math.floor(e.y) * 13) % 3] : key; }
   // What a building may soon have to look like when it is struck: its fall.
-  fall(e) { const looks = this.looks(e.type, e.style || (this.ages[e.owner] || 1)), m = (this.man.falls || {})[looks[(e.look ?? e.id) % looks.length]]; if (m) this.sheet(m.file); }
+  fall(e) { const looks = this.looks(e.type, e.style || (this.ages[e.owner] || 1)), m = (this.man.falls || {})[this.slump(looks[(e.look ?? e.id) % looks.length], e)]; if (m) this.sheet(m.file); }
   // Called for every picture of the game; once a second it looks round for what is needed and puts away what is not.
   attend(game) {
     const now = this.now = performance.now() / 1000;
@@ -192,7 +194,7 @@ export class Sprites {
         if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else if (q.type.startsWith('age')) this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
         const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[(e.look ?? e.id) % looks.length], grown = (this.man.grows || {})[key];
         if (grown && this.sheets.has(grown.file)) this.sheet(grown.file);
-        if (e.hp < e.maxHp * 0.9 && e.built) wounded.add(key);
+        if (e.hp < e.maxHp * 0.9 && e.built) wounded.add(this.slump(key, e));
       }
     }
     for (const c of game.corpses) types.add(faceOf(c));
@@ -399,9 +401,9 @@ export class Sprites {
   }
   // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.
   ruin(r) {
-    const looks = this.looks(r.type, r.age || 1), m = (this.man.falls || {})[looks[r.look % looks.length]];
+    const looks = this.looks(r.type, r.age || 1), k = this.slump(looks[r.look % looks.length], r), m = (this.man.falls || {})[k];
     if (!m || !this.sheet(m.file)) return null;
-    const n = m.frames.length, from = n === 6 && (this.man.hurts || {})[looks[r.look % looks.length]] ? 1 : 0; // the first picture shows it all but whole: it was already broken
+    const n = m.frames.length, from = n === 6 && (this.man.hurts || {})[k] ? 1 : 0; // the first picture shows it all but whole: it was already broken
     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n - 1, from + Math.floor((r.t / COLLAPSE) * (n - from)))], img = this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel);
     return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
@@ -409,7 +411,7 @@ export class Sprites {
   // Null while the picture is loading or when there is none: then the whole building is shown.
   hurt(e, variant, bad, open = false) {
     const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], end = e.type === 'wall' && variant > 15 && this.wallEnd(key, e.owner, variant, bad); if (end) return end;
-    const m = this.hurtSheet(key); if (!m) return null;
+    const m = this.hurtSheet(this.slump(key, e)); if (!m) return null;
     const n = m.frames.length;
     return this.site(m, e.owner, e.type === 'farm' ? bad - 1 : m.per ? (variant % (n / m.per)) * m.per + bad - 1 : bad - 1 + (open && n > 2 ? 2 : 0));
   }
