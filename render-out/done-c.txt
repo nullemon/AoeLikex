@@ -816,3 +816,4 @@ AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft 
 AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_truth_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story ganges_truth_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story maski_truth_4
+mkdir -p render-out/boats3 && for w in rivghurab:1; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
