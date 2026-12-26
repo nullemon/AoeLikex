@@ -137,6 +137,8 @@ def shortblade(ha):
 
 
 pe.OWN = (*pe.OWN, *KIN); ma.SIZES.update(SIZES); ma.JOB = JOB; X.SIZE = SIZES[WHO_]; pe.WHAT = WHO_
+for _c in LANDS:
+    if WHO_ in getattr(_c, 'FOOT_ROOM', {}): X.SW, X.SH, X.SAX, X.SAY = X.fit(*_c.FOOT_ROOM[WHO_])
 gu.ARMS.update(rajaraja={'sword': ma.khanda()}, cholasailor={'sword': shortblade}, muhammadkhan={'sword': gu.sabre}, krishnadevarayafoot={'sword': ma.khanda()}, figueiredo=gu.ARMS['matchlockman'], virabhadra={'sword': ma.khanda()}, rautaraya={'sword': ma.khanda(True)}, stonecutter={'pick': vi.sledge}, killedar={'sword': gu.sabre}, kondaji={'sword': ma.firangi()}, annajidatto={'sword': gu.sabre}, chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
                devabhata={'sword': ma.khanda(True)}, paranjothi={'sword': ma.khanda(True)}, ratipala={'sword': ma.khanda()}, ranamalla={'sword': ma.khanda(True)}, alauddin={'sword': gu.sabre}, surjanhada={'sword': ma.khanda(True)}, puriking={'sword': ma.khanda(True)})
 
@@ -355,11 +357,11 @@ if __name__ == '__main__':
     elif SHEET:
         X.assemble(WHO_)
         if WHO_ in WORKERS: manifest(lambda m: m['units'][WHO_]['anims'].update(dict.fromkeys(('attack', 'build'), m['units'][WHO_]['anims'][WORKERS[WHO_]])))
-        if 'attack' not in dict((q[0], 1) for q in pe.SETS[WHO_]): manifest(lambda m: m['units'][WHO_]['anims'].update(dict.fromkeys(('attack', 'build'), m['units'][WHO_]['anims']['tip'])))      # a carrier who never strikes: should the game ask, he does his work
+        if 'attack' not in dict((q[0], 1) for q in pe.SETS[WHO_]) and 'tip' in dict((q[0], 1) for q in pe.SETS[WHO_]): manifest(lambda m: m['units'][WHO_]['anims'].update(dict.fromkeys(('attack', 'build'), m['units'][WHO_]['anims']['tip'])))      # a carrier who never strikes: should the game ask, he does his work
         if WHO_ in SPARED: manifest(lambda m: m['units'][WHO_]['anims'].update(die=m['units'][WHO_]['anims']['hurt']))
     else:
         if len(JOB) > 2:
             at = {}; [at.setdefault(f[0], n) for n, f in enumerate(pe.frames_of(WHO_))]
-            os.environ['FR'] = JOB[2] if JOB[2] != 'test' else ','.join(str(n) for n in ((at['idle'], at['walk'] + 2, at[WORKERS[WHO_]] + 3, at[WORKERS[WHO_]] + 7) if WHO_ in WORKERS else (at['idle'], at['walk'] + 2, at.get('attack', at.get('tip')) + 2, at.get('attack', at.get('tip')) + 4)))
+            os.environ['FR'] = JOB[2] if JOB[2] != 'test' else ','.join(str(n) for n in ((at['idle'], at['walk'] + 2, at[WORKERS[WHO_]] + 3, at[WORKERS[WHO_]] + 7) if WHO_ in WORKERS else (at['idle'], at['walk'] + 2, at.get('attack', at.get('tip', at['idle'])) + 2, at.get('attack', at.get('tip', at['idle'])) + 4)))
         X.render_dir(WHO_, int(JOB[1])); print('done', sys.argv[1], ':'.join(JOB))
     if os.path.exists(X.TMP): os.remove(X.TMP)

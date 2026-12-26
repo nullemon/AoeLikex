@@ -23,7 +23,21 @@ FOOT_GEAR = dict(
     hackert=dutch('#e0b08a', '#d8a02c', '#d8a02c'), dutchmusket=dutch('#d9a77c', CUFF, '#b9b0a0', pouch=True), dutchgrenadier=dutch('#c99468', CUFF, '#b9b0a0'))
 FOOT_KIN = dict(marthanda='swordsman', ramayyan='swordsman', nair='swordsman', nairarcher='archer', kollamnair='swordsman', hackert='swordsman', dutchmusket='matchlockman', dutchgrenadier='swordsman')
 FOOT_SIZES = dict(marthanda=.77, ramayyan=.75, nair=.73, nairarcher=.73, kollamnair=.73, hackert=.76, dutchmusket=.74, dutchgrenadier=.75)
-COMMON = ('nair', 'nairarcher', 'kollamnair', 'dutchmusket', 'dutchgrenadier'); NO_SHIELD = ('hackert', 'dutchgrenadier')
+# Colachel (1741) and Kayamkulam (to 1746). Known: Eustachius De Lannoy, an officer of the Company taken at Colachel, stayed and drilled the Maharaja's men; Achyuta Variyar was the captain of Kollam; the fishermen
+# of Colachel were Mukkuvar. Ours: all looks. De Lannoy in a pale grey coat with the owner's colour on cuffs and sash (he serves the Maharaja now), a cane under his arm and a sword; the guard: a Nair as before,
+# with a flintlock and ONE broad belt; Achyuta Variyar in ochre with a dark red shoulder cloth and a black shield; the Raja of Kayamkulam in ochre and gold under a white umbrella that a man carries behind him;
+# the sailor in a striped shirt, wide breeches and a red cap with a chest on his shoulder; the fisherman with a short cloth, a head cloth and an oar.
+FOOT_GEAR.update(
+    delannoy={**dutch('#e0b08a', TEAM, '#d8a02c'), 'coat': '#b9b6ae', 'skirt': '#b9b6ae', 'long': '#b9b6ae', 'sleeve': edged('#b9b6ae', (.024, TEAM))},
+    guardmusket=nair_('#8a5230', WHITE, '#a3241c'), wallarcher=nair_('#8f5630', OCHRE, '#7a2a14', quiver=True, tache='thin'),
+    achyuta=nair_('#8a5230', OCHRE, '#7a2a14', hem=.285, torque=True, beard='short'), kayamraja=nair_('#9a6238', OCHRE, GLD, dhoti=edged(OCHRE, (.020, GLD), (.008, '#7a2a14')), pleat=(OCHRE, GLD), hem=.285, torque=True, beads=True, belly=True),
+    umbrellaman=nair_('#7e4a2a', WHITE, '#7a2a14', hem=.240),
+    dutchsailor=dict(skin='#d9a77c', torso='tunic', coat=weave('stripe', 12, .1, '#e9e2d0', '#3a5a8a', '#e9e2d0'), skirt='#8a7a5c', sleeve='#e9e2d0', dhoti='#8a7a5c', nopleat=True, hem=.170, beard='short', tache='none', hat=None, trim='#5a4a30', shins=None, barefoot=True),
+    fisherman=dict(skin='#6e4226', torso='bare', dhoti=edged('#c9b68c', (.012, '#3a5a8a')), pleat=('#c9b68c', '#8a7a5c'), hem=.170, beard=None, tache='thin', hat=None, trim='#5a4a30', shins=None, barefoot=True))
+FOOT_KIN.update(delannoy='swordsman', guardmusket='matchlockman', wallarcher='archer', achyuta='swordsman', kayamraja='swordsman', umbrellaman='villager', dutchsailor='villager', fisherman='villager')
+FOOT_SIZES.update(delannoy=.76, guardmusket=.74, wallarcher=.73, achyuta=.76, kayamraja=.77, umbrellaman=.73, dutchsailor=.73, fisherman=.72)
+FOOT_ROOM = dict(dutchmusket=(232, 168, 112, 108), guardmusket=(232, 168, 112, 108), kayamraja=(300, 290, 150, 222))      # how much picture each needs: width, height, where the feet are
+COMMON = ('nair', 'nairarcher', 'kollamnair', 'dutchmusket', 'dutchgrenadier', 'guardmusket', 'wallarcher'); NO_SHIELD = ('hackert', 'dutchgrenadier', 'delannoy')
 
 
 # ------------------------------------------------------------------ heads
@@ -95,13 +109,50 @@ def coat_front(sp, lace, belt=True):
     if belt: tube([on(a, z, .024) for a, z in ((70, .262), (40, .215), (10, .150), (-25, .085), (-62, .040), (-110, .035), (-160, .070), (160, .150), (120, .225), (92, .268))], .0120, mat('#efe6cf', .9), sp, closed=True, seg=6)
 
 
-def foot_sets(pe_, mv): pass
+_CHEST = dict(armL=1, armR=1, oL=(.040, .315, 1.020), oR=(.150, .100, 1.060), vL=(-.1, 1, -.4), vR=(.6, -.6, -.5))      # both hands at the chest on the left shoulder
+_OAR = dict(armR=1, oR=(.200, -.150, .800), vR=(-.3, -1, -.5))      # the right hand holds the oar that lies on the shoulder
+_POLE = dict(armR=1, armL=1, vR=(-.3, -1, -.3), vL=(-.4, .8, -.6))
+
+
+def foot_sets(pe_, mv):
+    """Sailor and fisherman carry and never strike: they stand, walk and start back."""
+    walk = lambda o: (lambda i, n: {**pe_.walk(8)[i], **o}); stand = lambda o: (lambda i, n: pe_.P(**{**pe_.STAND, 'sp': 3 + 1.2 * math.sin(2 * math.pi * i / n), 'hy': 4 + 12 * math.sin(2 * math.pi * i / n), **o}))
+    reel = lambda o: (lambda i, n: pe_.P(**{**pe_.STAND, 'sp': -8 - 6 * i, 'x': -.03 - .03 * i, 'head': -8, **o}))
+    for k, o in (('dutchsailor', _CHEST), ('fisherman', _OAR)): pe_.SETS[k] = [('idle', 8, '', stand(o)), ('walk', 8, '', walk(o)), ('hurt', 2, '', reel(o))]; pe_.TIMES[k] = {'idle': 3.2}; pe_.TWIN[k] = {}
+
+
+def umbrella(H=2.02, r=.44):
+    """A white umbrella of state on a long pole: white cloth between ribs, a band in the owner's colour, a gold fringe and knob. Its lower end is at the origin."""
+    from horse import DYE as D, Kit, CLOTH, METAL
+    j = joint(); K, B = Kit(), Kit(); n = 48; rows, cols = [], []
+    for q in np.linspace(0, 1, 12):
+        rows.append([Vector((r * q * math.cos(a), r * q * math.sin(a), H - .17 * q ** 1.9)) for a in (2 * math.pi * k / n for k in range(n))]); cols.append([D['gold'] if q > .93 or q < .12 or k % 8 == 0 else D['team'] if .66 < q < .88 else D['white'] * (.66 if (k // 4) % 2 else .56) for k in range(n)])
+    rows.append([p + Vector((0, 0, -.070 if k % 4 < 3 else -.03)) for k, p in enumerate(rows[-1])]); cols.append([D['gold'] if k % 4 < 3 else D['team'] for k in range(n)])
+    K.rows(rows, cols); B.tube([(0, 0, 0), (0, 0, H * .5), (0, 0, H + .05)], .018, D['wood'], 8); B.ball((0, 0, H + .080), .042, D['gold']); B.ball((0, 0, -.01), .026, D['gold'])
+    K.make(CLOTH, j); B.make(METAL, j); return j
+
+
+def attended(J, back=(-.40, .34), lean=9., foot_=(.15, -.10, .46)):
+    """A man walks a step behind the Raja, at his left, and holds the umbrella over him: built when the first picture is made, and set anew in each."""
+    A = {}
+    def after(J_, p, d, anim, i, item):
+        if not A:
+            keep = pe.WHAT; A['J'] = pe.soldier('umbrellaman', True); pe.WHAT = keep; par = umbrella(); par.parent = A['J']['root']; par.matrix_parent_inverse = Matrix(); par.location = foot_; par.rotation_euler = (R(-lean * 1.2), R(lean), 0); bpy.context.view_layer.update()
+            A['u'] = (par.matrix_basis.to_3x3() @ Vector((0, 0, 1))).normalized()
+        B = A['J']; hold = lambda s: tuple(Vector(foot_) + A['u'] * s); grip = dict(_POLE, oR=hold(.62), oL=hold(.32)); n = 8
+        q = dict(pe.walk(8)[i % 8], **grip) if anim == 'walk' else pe.P(**{**pe.STAND, 'sp': 2, 'hy': -8, **grip})
+        pe.apply(B, q, d, 'idle', 0, ''); F = Matrix.Rotation(R(-45 * d), 4, 'Z'); at = F @ Vector((*back, 0))
+        for o in (B['root'], B['loose'], B['pool']): o.location.x += at.x; o.location.y += at.y
+        for o in [B['pool'], *B['pool'].children]: o.hide_render = True
+        bpy.context.view_layer.update()
+    return after
 
 
 def foot_arms(ma, gu):
+    norest = lambda ha: joint(gu._root(ha))
     def musket(ha):      # the Company's musket with its bayonet fixed
         g = gu.matchlock(gu._root(ha) if ha else None, bool(ha)); st = mat('#dfe9ea', .35, .25); rod((gu.MUZZLE - .02, .014, .026), (gu.MUZZLE + .19, .014, .030), .0060, st, g, .0020, seg=5); return g
-    return dict(marthanda={'sword': nair_sword(True)}, ramayyan={'sword': nair_sword()}, nair={'sword': nair_sword()}, kollamnair={'sword': nair_sword()}, hackert={'sword': ma.firangi()}, dutchmusket={**gu.ARMS['matchlockman'], 'gun': musket, 'rest': lambda ha: joint(gu._root(ha))}, dutchgrenadier={'sword': grenade})
+    return dict(marthanda={'sword': nair_sword(True)}, ramayyan={'sword': nair_sword()}, nair={'sword': nair_sword()}, kollamnair={'sword': nair_sword()}, hackert={'sword': ma.firangi()}, dutchmusket={**gu.ARMS['matchlockman'], 'gun': musket, 'rest': norest}, guardmusket={**gu.ARMS['matchlockman'], 'gun': musket, 'rest': norest}, delannoy={'sword': ma.firangi(True)}, achyuta={'sword': nair_sword()}, kayamraja={'sword': nair_sword(True)}, dutchgrenadier={'sword': grenade})
 
 
 def foot(J, role, sp, pel, hd):
@@ -122,17 +173,44 @@ def foot(J, role, sp, pel, hd):
         g = joint(pel, (.086, .066, .052)); g.rotation_euler = (R(-14), R(12), R(20)); box(.028, .150, .036, (0, 0, .020), mat('#e3cf9a', .9), g)      # palm leaves between two boards: the accounts
         for z in (.040, .000): box(.032, .158, .008, (0, 0, z), mat('#7a4522', .6), g)
         if sh: paricha(sh, .124, '#2a2422')
-    if role in ('nair', 'kollamnair', 'nairarcher'): front_knot(hd); band()
+    if role in ('nair', 'kollamnair', 'nairarcher', 'wallarcher', 'guardmusket', 'umbrellaman'): front_knot(hd); band()
+    if role == 'guardmusket':      # one broad belt from the left shoulder, a pouch at the right hip
+        gu.dress(J, 'matchlockman', sp, pel, hd); tube([on(a, z, .020) for a, z in ((70, .262), (40, .215), (10, .150), (-25, .085), (-62, .040), (-110, .035), (-160, .070), (160, .150), (120, .225), (92, .268))], .0130, mat('#efe6cf', .9), sp, closed=True, seg=6); g = joint(pel, (.020, -.128, .010)); box(.070, .046, .080, (0, 0, 0), mat('#2a2422', .6), g)
+    if role == 'achyuta':
+        front_knot(hd); upper_cloth(sp, '#7a2a14', GLD); vi.sash(pel, TEAM)
+        for q in 'LR': [tube(ringpts(r_, r_ - .001, z, n=16), .0080, gold, J['arm' + q], closed=True, seg=6) for z, r_ in ((-.050, .0400),)]
+        if sh: paricha(sh, .136, '#2a2422')
+    if role == 'kayamraja':
+        front_knot(hd); upper_cloth(sp, '#f6f0e0', GLD); vi.sash(pel, TEAM); J['after'] = attended(J)
+        for dp, r_ in ((.050, .0090), (.095, .0085)): beads([on(a, .268 - dp * ((1 + math.cos(R(a))) / 2) ** 1.6, .024) for a in range(-126, 127, 9)], r_, (GLD, GLD, '#fdf8ea'), sp, .010)
+        for q in 'LR': [tube(ringpts(r_, r_ - .001, z, n=16), .0080, gold, J['arm' + q], closed=True, seg=6) for z, r_ in ((-.050, .0400), (-.068, .0392))]
+        for y in (1, -1): ball(.0150, gold, hd, (.004, y * .071, -.034), (.7, .7, 1.1), seg=9)
+        if sh: paricha(sh, .138, '#d9a02c')
+    if role == 'dutchsailor':      # a red knitted cap, a sea chest with rope handles on his left shoulder
+        ball(.072, mat('#5a3a22', .8), hd, (-.022, 0, .010), (1.0, 1.0, .8), seg=16); loft([(.034, .083, .073, -.006), (.070, .080, .070, -.010), (.110, .056, .050, -.024), (.136, .020, .018, -.044)], mat(CUFF, .9), hd, sub=4, seg=22); tube(ringpts(.085, .075, .038, .004, n=24, cx=-.006), .0095, mat('#7a1c14', .9), hd, closed=True, seg=6)
+        g = joint(sp, (.010, .205, .345)); g.rotation_euler = (R(-10), 0, R(4)); box(.300, .170, .150, (0, 0, 0), mat('#6a4a2c', .7, noise=.2, scale=20), g); box(.310, .180, .030, (0, 0, .078), mat('#5a3a20', .7), g)
+        for x in (-.10, .10): box(.022, .184, .156, (x, 0, 0), mat('#3a3f44', .5, .3), g)
+        for x in (-.156, .156): tube([(x, -.04, .02), (x * 1.12, 0, -.02), (x, .04, .02)], .0080, mat('#c9ab70', .9), g, seg=5)
+        tube([on(a, .034, .020) for a in range(0, 360, 15)], .0105, mat(TEAM, .8), sp, closed=True, seg=6)
+    if role == 'fisherman':      # a faded head cloth, an oar over the right shoulder, a coil of net line at the hip
+        n = 26; cl = mat('#b9c2c9', .9); ball(.074, mat('#15100e', .7), hd, (-.016, 0, .026), (1.0, .93, .84), seg=18)
+        for z, t, r in ((.046, .010, .0150), (.066, -.012, .0150)): tube([(-.008 + (.086 - (z - .044) * .35) * math.cos(a), (.075 - (z - .044) * .35) * math.sin(a), z + t * math.sin(a)) for a in (2 * math.pi * k / n for k in range(n))], r, cl, hd, closed=True, seg=8)
+        ball(.066, cl, hd, (-.012, 0, .072), (1.0, .92, .5), seg=14); g = joint(sp, (.020, -.118, .262)); g.rotation_euler = (0, R(28), R(6)); wood = mat('#a9743a', .7); rod((-.75, 0, 0), (.32, 0, 0), .0125, wood, g, seg=8)
+        mesh([(x, y, z) for x, w in ((-.75, .020), (-.95, .058), (-1.12, .062), (-1.16, .040)) for y, z in ((0, w), (.006, 0), (0, -w), (-.006, 0))], [(i + 4 * r, (i + 1) % 4 + 4 * r, 4 + (i + 1) % 4 + 4 * r, 4 + i + 4 * r) for r in range(3) for i in range(4)], wood, g, smooth=False)
+        for k in range(3): tube(ringpts(.050, .050, 0, n=14), .0070, mat('#c9ab70', .9), joint(pel, (.0, .118 + .004 * k, .010 - .012 * k)), closed=True, seg=5).rotation_euler = (R(90), 0, 0)
+        tube([on(a, .034, .020) for a in range(0, 360, 15)], .0105, mat(TEAM, .8), sp, closed=True, seg=6)
     if role == 'nair' and sh: paricha(sh, .130, '#6a3a1c')
     if role == 'kollamnair' and sh: paricha(sh, .130, '#2a2422')
-    if role in ('hackert', 'dutchmusket', 'dutchgrenadier'):
-        cut = dict(look=lambda u, q: C(NAVY) if abs(u - .5) > .03 else C('#101828'), cut=.60, hem=NAVY, band=NAVY); prev = J.get('after')
+    if role in ('hackert', 'dutchmusket', 'dutchgrenadier', 'delannoy'):
+        cloth_ = '#b9b6ae' if role == 'delannoy' else NAVY; cut = dict(look=lambda u, q: C(cloth_) if abs(u - .5) > .03 else C(cloth_) * .6, cut=.60, hem=cloth_, band=cloth_); prev = J.get('after')
         def after(J, p, *a):
             if prev: prev(J, p, *a)
             ma.skirt(J, p, *a, **cut)
         J['after'] = after
     if role == 'hackert':
         cocked_hat(hd, '#d8a02c', '#e9e2d0'); coat_front(sp, '#d8a02c', False); vi.sash(pel, '#e07a1c', GLD); tube([on(a, .040, .020) for a in range(0, 360, 15)], .0090, mat(TEAM, .8), sp, closed=True, seg=6)
+    if role == 'delannoy':      # a cane under the left arm: he drills
+        cocked_hat(hd, '#d8a02c', '#6a4a2c'); coat_front(sp, '#d8a02c', False); vi.sash(pel, TEAM, GLD); g = joint(J['elL'], (.020, -.030, -.060)); g.rotation_euler = (0, R(70), R(10)); rod((-.30, 0, 0), (.34, 0, 0), .0085, mat('#3a2018', .5), g, seg=6); ball(.016, gold, g, (.35, 0, 0), seg=8)
     if role == 'dutchmusket': gu.dress(J, 'matchlockman', sp, pel, hd); prev = J.get('after'); cocked_hat(hd); coat_front(sp, '#b9b0a0'); band(TEAM, .030)
     if role == 'dutchmusket':
         def after2(J, p, *a):
