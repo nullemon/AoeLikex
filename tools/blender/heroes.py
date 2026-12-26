@@ -221,7 +221,7 @@ for _c in LANDS:
 # --- Nawab Haidar Ali of Mysore, about 1780, on his riding elephant. No picture was consulted: all of it is guessed, ours. An old heavy man in plain white, a flat wide scarlet turban, a grey moustache, no beard, no jewels;
 # a red cloth with a plain gold edge on the elephant, a plain wooden seat with low rails, one man behind him with a plain sunshade, a driver in a white cloth. He carries no weapon and is never shown falling.
 _HW = '#f7f2e6'
-GEAR.update(haidaraliking=dict(skin='#b88a60', torso='tunic', coat=_HW, skirt=_HW, sleeve=_HW, long=_HW, dhoti=_HW, nopleat=True, hem=.290, beard=None, tache='droop', grey=True, hat=None, trim='#d8d0bc', shins='boot', boot=('#6a2a1a', '#6a2a1a', _HW)),
+GEAR.update(haidaraliking=dict(skin='#c08a5c', torso='tunic', coat=_HW, skirt=_HW, sleeve=_HW, long=_HW, dhoti=_HW, nopleat=True, hem=.290, beard=None, tache='none', grey=True, hat=None, trim='#d8d0bc', shins='boot', boot=('#6a2a1a', '#6a2a1a', _HW)),
             haidaraliguard=dict(skin='#8a5632', torso='tunic', coat='#e9dfc8', skirt='#e9dfc8', sleeve='#e9dfc8', dhoti='#e9dfc8', nopleat=True, hem=.255, beard=None, tache='up', hat='pagri', plain=True, cloth='#f3ecda', trim='#f3ecda', shins='anklet'),
             haidaralidriver=dict(skin='#7a4628', torso='bare', dhoti='#f3ecda', pleat=('#f3ecda', '#cfc4a8'), hem=.255, beard=None, tache='up', hat='pagri', plain=True, cloth='#f3ecda', trim='#f3ecda', shins='anklet'))
 KIN['haidarali'] = 'warelephant'; SIZES['haidarali'] = .86; ROOM['haidarali'] = (400, 460, 190, 356); TEAMS['haidarali'] = ('#b01e1e', '#7a1418', '#96301a')
@@ -261,6 +261,7 @@ if WHO_ == 'haidarali':      # plain cloths: red with a gold edge and one band i
         if band: a.rect(0, .050, W, .150, TEAM); a.rect(0, .150, W, .164, elephant.GOLD)
         return a
     elephant.caparison = _plain; elephant.saddle_rug = lambda W, H: _plain(W, H, '#7a1418', False); elephant.forehead = lambda W, H: (lambda a: (a.rect(0, H - .030, W, H, elephant.GOLD), a)[1])(elephant.Art(W, H, TEAM))
+    elephant.quilt = lambda W, H, *k: elephant.Art(W, H, '#5a3018')      # the war pad shows through the floor of the seat: as brown as the planks
     elephant.side_paint = lambda: elephant.Art(1.3, 2.2); elephant.front_paint = lambda: elephant.Art(1., 2.2); elephant.ear_paint = lambda rim, hub: elephant.Art(.6, .9); _Jumbo.shield = lambda *a, **k: []
     _rem = _Jumbo.remains
     def _unarmed(self): [bpy.data.objects.remove(o) for o in self.gear[-61:]]; del self.gear[-61:]; _rem(self)      # the last 61 parts of the harness are the javelins in their two cases and the three spare spears: he rides without them
@@ -677,15 +678,17 @@ def sunshade(h=1.45, r=.40, a='madder', b='madder', top=True, rim='gold'):
 
 
 def flat_turban(hd):
-    """Haidar Ali: a flat, wide turban of scarlet cloth, wound in a few broad turns; nothing on it."""
-    cl = mat('#d0181c', .85); ball(.078, mat('#b01418', .85), hd, (-.014, 0, .078), (1.14, 1.10, .50), seg=18); n = 30
-    for z, rx, ry, t in ((.044, .084, .076, .008), (.060, .100, .092, -.010), (.078, .104, .096, .010), (.094, .084, .076, -.005)): tube([(-.012 + rx * math.cos(a), ry * math.sin(a), z + t * math.sin(a) - .010 * math.cos(a) + .010) for a in (2 * math.pi * k / n for k in range(n))], .0170, cl, hd, closed=True, seg=9)
+    """Haidar Ali: a flat, wide turban of scarlet cloth, wound in a few broad turns; nothing on it. And his grey moustache, short and full, the chin clean."""
+    grey = mat('#c9c4ba', .7)
+    for y in (1, -1): tube([(.0725, y * .001, -.0245), (.0700, y * .018, -.0285), (.0620, y * .034, -.0290), (.0560, y * .046, -.0240)], [.0085, .0095, .0070, .0025], grey, hd, seg=8)
+    cl = mat('#d0181c', .85); ball(.078, mat('#b01418', .85), hd, (-.022, 0, .090), (1.14, 1.10, .50), seg=18); n = 30
+    for z, rx, ry, t in ((.058, .080, .074, .008), (.073, .093, .090, -.008), (.090, .096, .094, .008), (.106, .080, .074, -.005)): tube([(-.020 + rx * math.cos(a), ry * math.sin(a), z + t * math.sin(a) + .006 * math.cos(a) + .006) for a in (2 * math.pi * k / n for k in range(n))], .0170, cl, hd, closed=True, seg=9)
 
 
 def riding_seat():
     """A plain wooden seat for the elephant's back: a planked floor, low board sides between four posts, a bench with a red cushion. No roof."""
     j = joint(); X, Y, h = .47, .31, .23; wood, pale, dark = mat('#7c4420', .7, noise=.3, scale=25), mat('#a8703a', .7), mat('#5a3018', .75)
-    box(2 * X, 2 * Y, .030, (0, 0, 0), dark, j); box(2 * X - .03, 2 * Y - .03, .040, (0, 0, .050), dark, j)      # the second hides the elephant's own pad
+    box(2 * X, 2 * Y, .030, (0, 0, 0), dark, j); box(2 * X - .03, 2 * Y - .03, .040, (0, 0, .085), dark, j)      # the second hides the elephant's own pad
     for sx, sy, at in ((2 * X, .026, (0, -Y, h / 2)), (2 * X, .026, (0, Y, h / 2)), (.026, 2 * Y, (-X, 0, h / 2)), (.026, 2 * Y, (X, 0, h / 2))): box(sx, sy, h, at, wood, j)
     for a, b in (((-X, -Y), (X, -Y)), ((X, -Y), (X, Y)), ((X, Y), (-X, Y)), ((-X, Y), (-X, -Y))): rod((*a, h), (*b, h), .020, pale, j, seg=7)
     for x in (-X, X):
@@ -699,12 +702,12 @@ def haidar_rides(M, b):
     """He sits on the bench, unarmed; the man behind him holds the sunshade with both hands so that it leans forward over him."""
     for o in [*M.extra[0].children_recursive, M.extra[0]]: bpy.data.objects.remove(o)
     FL = mo.FLOOR; M.extra = (riding_seat(), Vector((-.20, 0, FL)), None, (0, 0, 0)); dr, k, g = M.riders; g[0]['tall'] = 1 / .66; k[0]['strings'] = g[0]['strings'] = []      # no bows: without their strings in the list nothing of them is shown
-    M.riders = [dr, (k[0], 'queen', (-.10, 0, FL + .31 + .09 - .66), None), (g[0], 'boy', (-.55, 0, FL + .05), None)]
-    M.tail = (sunshade(1.80, .44, 'white', 'madder', False, 'team'), Vector((-.50, 0, FL + .20))); M.tail[0].rotation_euler = (0, R(14), 0)
+    M.riders = [dr, (k[0], 'queen', (-.10, 0, FL + .31 + .09 - .66), None), (g[0], 'boy', (-.55, .13, FL + .09), None)]
+    M.tail = (sunshade(2.06, .44, 'white', 'madder', False, 'team'), Vector((-.50, .13, FL + .20))); M.tail[0].rotation_euler = (R(4), R(13), 0)      # he stands a little to the left and the shade is high, so that both faces are seen from the front
     def royal(anim, i, lord, tilt):
         w = math.sin(4 * math.pi * i / 8) if anim == 'walk' else 0; s = -1 + 2 * i / 5 if anim == 'idle' else 0; q = (0, .4, .9, 1, 1, .6, .2)[i] if anim in ('attack', 'attack2') else (.3, .5, .7)[i] if anim == 'guard' else 0; back = (1, .3)[i] if anim == 'hurt' else 0
-        if lord: return me.P(sp=4 + 2 * w - tilt - 8 * back, sr=-2 * s, hy=(14, 10, 4, -6, -12, -14)[i] if anim == 'idle' else -4 * q, head=-3 + 5 * back, aL=(8 + 20 * back, 14, -10), eL=46, aR=(8 + 98 * q, 14 + 16 * q, -10 + 8 * q), eR=46 - 34 * q, wR=0, hL=(84, 20), hR=(84, 20), kL=92, kR=92)
-        return me.P(sp=3 + 1.5 * w - tilt - 4 * back, hy=(-10, -6, 0, 6, 10, 12)[i] if anim == 'idle' else 0, head=-4 + 4 * back, armL=1, oL=(.19, .02, .82), vL=(-.5, .6, -.6), armR=1, oR=(.23, -.02, 1.00), vR=(-.5, -.6, -.6), wR=0, **me.FEET)
+        if lord: return me.P(sp=4 + 2 * w - tilt - 8 * back, sr=-2 * s, hy=(14, 10, 4, -6, -12, -14)[i] if anim == 'idle' else -4 * q, head=-12 + 5 * back, aL=(8 + 20 * back, 14, -10), eL=46, aR=(8 + 98 * q, 14 + 16 * q, -10 + 8 * q), eR=46 - 34 * q, wR=0, hL=(84, 20), hR=(84, 20), kL=92, kR=92)
+        return me.P(sp=3 + 1.5 * w - tilt - 4 * back, hy=(-10, -6, 0, 6, 10, 12)[i] if anim == 'idle' else 0, head=-4 + 4 * back, armL=1, oL=(.19, -.03, .80), vL=(-.5, .6, -.6), armR=1, oR=(.23, -.07, .98), vR=(-.5, -.6, -.6), wR=0, **me.FEET)
     me.royal = royal
 
 

@@ -9,10 +9,11 @@ and an open ditch set with bamboo stakes. See kit.py for how to run; the pieces 
     python3 tools/blender/works2.py <outdir> ditch_x | ditch_y | ditch_x_hurt | ditch_y_hurt | ditch_x_fall | ditch_y_fall      two tiles square; the last picture of the fall is the ditch trodden flat
     python3 tools/blender/works2.py <outdir> wall_a10 | wall_a10_hurt | wall_a10_fall | wall_end_a10 | gate_x_a10 ... as for 9: the rampart of rammed earth and its gate
     python3 tools/blender/works2.py <outdir> wall_a10_b_hurt | wall_a10_c_hurt | wall_a10_b_fall | wall_a10_c_fall      two more ways the rampart is hurt and lies fallen (hurts and falls only)
+    python3 tools/blender/works2.py <outdir> wall_a11 | wall_end_a11 | wall_a11_hurt | wall_a11_fall ... and the same with 12: the bound hedge of a fortress and the field hedge (SAMPLES=14 is enough for leaves)
     python3 tools/blender/works2.py <outdir> proof <folder for the proof pictures> [wall_a8 wall_a9 ditch]      a run of the packed pieces as the game lays them (needs every sheet in <outdir>)
     python3 tools/blender/kit.py <outdir> install                               into assets/sprites and the manifest
 
-In the game a wall or gate takes these pictures when its style is 8 or 9 (e.style, as 5 is basalt and 7 the barrier of felled trees). MASKS=.. draws only some pictures."""
+In the game a wall or gate takes these pictures when its style is 8 to 12 (e.style, as 5 is basalt and 7 the barrier of felled trees). MASKS=.. draws only some pictures."""
 import sys, os
 if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
 ARG = sys.argv[2] if len(sys.argv) > 2 else ''
@@ -427,6 +428,177 @@ def gate10(open_, s=0, fall=0.):
 def fall10(t, v=0): earth10(3, fall=sm(t), v=v)
 
 
+# ------------------------------------------------------------------ styles 11 and 12: hedges
+class Bits:
+    """Many small coloured parts in one mesh (as horse.Kit), so that a hedge of some hundred leaves and spikes stays one thing to draw."""
+    def __init__(self): self.v, self.f, self.c = [], [], []; self.cut = lambda p: False      # cut(p): nothing may stand at p, it was hacked away
+
+    def rows(self, rows, cols, closed=True):
+        i0, n = len(self.v), len(rows[0])
+        for r, c in zip(rows, cols): self.v += [tuple(p) for p in r]; self.c += [c] * n
+        self.f += [(i0 + i * n + s, i0 + i * n + (s + 1) % n, i0 + (i + 1) * n + (s + 1) % n, i0 + (i + 1) * n + s) for i in range(len(rows) - 1) for s in range(n if closed else n - 1)]
+
+    def tube(self, pts, r, col, seg=5):
+        """Through the points; r and col may be one for each point. The last ring is closed to a point if its radius is small."""
+        P = [Vector(p) for p in pts]; n = len(P); rows, cols = [], []
+        for i in range(n):
+            d = (P[min(i + 1, n - 1)] - P[max(i - 1, 0)]); q = d.to_track_quat('Z', 'Y').to_matrix(); rr = r[i] if isinstance(r, (list, tuple)) else r
+            rows.append([P[i] + q @ Vector((rr * math.cos(g), rr * math.sin(g), 0)) for g in (PI2 * s / seg for s in range(seg))]); cols.append(col[i] if isinstance(col[0], (list, tuple)) else col)
+        self.rows(rows, cols)
+        k = len(self.v); self.v += rows[0]; self.c += [cols[0]] * seg; self.f.append(tuple(range(k + seg - 1, k - 1, -1))); k = len(self.v); self.v += rows[-1]; self.c += [cols[-1]] * seg; self.f.append(tuple(range(k, k + seg)))
+
+    def blob(self, p, ax, ay, az, top, low, rk, seg=7, lat=5):
+        """A lump of leaves, a pad, a clod: an egg on three axes, a little uneven, lighter above."""
+        p, ax, ay, az = Vector(p), Vector(ax), Vector(ay), Vector(az); rows, cols = [], []
+        for i in range(lat + 1):
+            a = -math.pi / 2 + math.pi * i / lat; c, s = max(.04, math.cos(a)), math.sin(a); k = (i / lat) ** .8; j = [rk.uniform(.86, 1.12) for _ in range(seg)]
+            rows.append([p + ax * (c * math.cos(g) * j[q]) + ay * (c * math.sin(g) * j[q]) + az * s for q, g in enumerate(PI2 * (q_ + .5 * (i % 2)) / seg for q_ in range(seg))]); cols.append([lo + (hi - lo) * k for lo, hi in zip(low, top)])
+        self.rows(rows, cols)
+
+    def leaf(self, c, e, L, w, col, rk):
+        """One small pointed leaf from c along e: a folded lozenge, darker at its foot. Leaves shade one another, so they need more light in their colour than a solid thing."""
+        c, e = Vector(c), Vector(e).normalized(); s = e.cross(Vector((rk.uniform(-1, 1), rk.uniform(-1, 1), rk.uniform(-1, 1)))); s = s.normalized() * w if s.length > .05 else Vector((w, 0, 0)); k = len(self.v)
+        self.v += [tuple(c), tuple(c + e * L * .45 + s), tuple(c + e * L), tuple(c + e * L * .45 - s)]; col = _k(col, 2.1); self.c += [_k(col, .6), col, _k(col, 1.2), col]; self.f.append((k, k + 1, k + 2, k + 3))
+
+    def spray(self, c, s, col, rk, n=13, flat=1., L=1.):
+        """A tuft of small leaves round a dark middle; those above catch the light."""
+        c = Vector(c); self.blob(c, (s * .75, 0, 0), (0, s * .75, 0), (0, 0, s * .6 * flat), _k(col, .8), _k(col, .4), rk, seg=5, lat=3)
+        for i in range(n):
+            a = 2.4 * i + rk.uniform(-.5, .5); u = -.45 + 1.4 * (i + rk.random()) / n; h = math.sqrt(max(.05, 1 - min(1, u) ** 2)); e = Vector((h * math.cos(a), h * math.sin(a), u * flat)); self.leaf(c + e * s * .5, e + Vector((0, 0, rk.uniform(-.25, .25) * flat)), s * rk.uniform(.8, 1.2) * L, s * .27, _k(col, rk.uniform(.75, 1.25) * (.8 + .35 * max(0, u))), rk)
+
+    def make(self, rough=.9): return mesh(self.v, self.f, mat('#ffffff', rough, vcol=True), cols=self.c) if self.f else None
+
+
+_L = lambda *hexes: [lin(h) for h in hexes]; _k = lambda c, k: [v * k for v in c]
+HEDGE = {11: dict(W=.44, core=.50, G=9, top=.0, leaf=_L('#52654a', '#5e7054', '#485b42', '#6a7a5a', '#566745', '#5d6e56'), dark=lin('#1a2418'), twig=lin('#8f7e66'), dry=_L('#3a3622', '#443d28', '#323020'),
+                 cane=_L('#767c42', '#80814a', '#6b763c'), frond=_L('#3f4f30', '#475834', '#38472c'), pad=_L('#4c6448', '#546c4c', '#445a42'), spike=_L('#587064', '#64806e', '#4e665c'), fruit=lin('#9a4a2a'), wood=lin('#3c3026'), cut=lin('#6c5b40')),
+         12: dict(W=.17, core=.26, G=13, top=.10, leaf=_L('#74804c', '#868a52', '#687244', '#949060', '#7a7a48', '#6e7a4c'), dark=lin('#34341f'), twig=lin('#93805f'), dry=_L('#443a25', '#50452c', '#3a3320'),
+                 wood=lin('#3c3026'), cut=lin('#6c5b40'))}
+BANK12 = dict(top=.10, half=.24, slope=.20, earth=('#4e4029', '#58472f'), green=('#46542a', '#404d27', '#4d592c'), turf=(.7, .75))
+
+
+def thorn(B, p, rk, H, hs=1., big=1.):
+    """A thorn bush: lumps of small grey leaves, bare thorny twigs standing out of it, all pointing away from its middle so that none lies across another."""
+    x, y, z = p; R = rk.uniform(.12, .17) * big; h = rk.uniform(.60, .80) * hs * (.55 + .45 * big) if big >= 1 else rk.uniform(.30, .40) * hs
+    for i in range(rk.randrange(16, 21)):
+        a = rk.uniform(0, PI2); r = R * rk.uniform(0, .9); u = rk.uniform(.2, 1); c = Vector((x + r * math.cos(a), y + r * math.sin(a), z + h * u * (1 - .35 * r / R))); s = rk.uniform(.045, .075) * big ** .5; col = _k(rk.choice(H['leaf']), rk.uniform(.8, 1.2))
+        if B.cut(c): continue
+        B.spray(c, s, col, rk)
+    for i in range(rk.randrange(5, 8) + (3 if big < 1 else 0)):
+        a = PI2 * (i + rk.uniform(-.3, .3)) / 6; e = Vector((math.cos(a), math.sin(a), rk.uniform(.5, 1.5))).normalized(); c = Vector((x, y, z + h * .62)) + Vector((e.x, e.y, 0)) * R * .5; L = rk.uniform(.20, .34) * (hs if big >= 1 else .65)
+        if B.cut(c) or B.cut(c + e * L): continue
+        B.tube([c, c + e * L * .6 + Vector((0, 0, .01)), c + e * L], [.008, .006, .002], H['twig'], 4)
+
+
+def clump(B, p, rk, H, hs=1.):
+    """A clump of thin bamboo: canes fanning out of one root, a few leaves at the top of each."""
+    x, y, z = p; n = rk.randrange(6, 9)
+    for i in range(n):
+        a = PI2 * (i + rk.uniform(-.25, .25)) / n; lean = rk.uniform(.08, .26); h = rk.uniform(.95, 1.30) * hs; b = Vector((x + .035 * math.cos(a), y + .035 * math.sin(a), z)); t = Vector((x + lean * math.cos(a), y + lean * math.sin(a), z + h)); col = rk.choice(H['cane'])
+        if B.cut(t) or B.cut(b.lerp(t, .5)): continue
+        out = Vector((math.cos(a), math.sin(a), 0)); tip = t + out * .10 + Vector((0, 0, -.01)); m1 = b.lerp(t, .5) + Vector((0, 0, .03)); B.tube([b, m1, t, tip], [.013, .011, .007, .002], col, 5)      # the tip nods outward
+        for j in range(7):      # bunches of narrow leaves hanging from the upper half of the cane
+            q = j / 6; c = tip.lerp(t, q * 3) if q < .333 else t.lerp(m1, (q - .333) * 1.35); f = rk.choice(H['frond'])
+            for l in range(rk.randrange(4, 7)): g = a + rk.uniform(-1.9, 1.9); B.leaf(c, (math.cos(g), math.sin(g), rk.uniform(-1.3, .15)), rk.uniform(.075, .12), .013, _k(f, rk.uniform(.75, 1.3)), rk)
+
+
+def pear(B, p, rk, H, hs=1.):
+    """Prickly pear: flat pads growing one out of the edge of another."""
+    x, y, z = p; yaw = rk.uniform(0, math.pi); at = Vector((x, y, z + .02)); up = Vector((0, 0, 1)); lev = 0
+    for i in range(rk.randrange(3, 6)):
+        w, h = rk.uniform(.058, .075), rk.uniform(.075, .10) * min(1, hs + .2); side = Vector((math.cos(yaw), math.sin(yaw), 0)); out = Vector((-math.sin(yaw), math.cos(yaw), 0)); c = at + up * h; col = rk.choice(H['pad'])
+        if B.cut(c): break
+        B.blob(c, side * w, out * .022, up * h, _k(col, 1.15), _k(col, .6), rk, seg=8, lat=5)
+        if rk.random() < .2: B.blob(c + up * h + side * rk.uniform(-.03, .03), (.018, 0, 0), (0, .018, 0), (0, 0, .022), H['fruit'], _k(H['fruit'], .7), rk, seg=5, lat=3)
+        lev += 1
+        if lev < 2: at = c + up * h * .6 + side * rk.choice((-.045, .045)); up = (Vector((0, 0, 1)) + side * rk.choice((-1, 1)) * rk.uniform(.35, .7)).normalized(); yaw += rk.uniform(-.5, .5)
+        else: at = Vector((x + rk.uniform(-.09, .09), y + rk.uniform(-.09, .09), z + .02)); up = Vector((0, 0, 1)); yaw = rk.uniform(0, math.pi); lev = 0
+
+
+def aloe(B, p, rk, H, hs=1.):
+    """A rosette of thick pointed leaves, the outer ones spread, the inner upright."""
+    x, y, z = p; n = rk.randrange(9, 12); L0 = rk.uniform(.24, .34) * min(1, hs + .2)
+    for i in range(n):
+        a = PI2 * i / n + rk.uniform(-.15, .15); inner = i % 3 == 0; sp = rk.uniform(.25, .45) if inner else rk.uniform(.8, 1.3); e = Vector((math.cos(a) * sp, math.sin(a) * sp, 1)).normalized(); L = L0 * (1.1 if inner else rk.uniform(.8, 1)); b = Vector((x, y, z + .01)) + Vector((e.x, e.y, 0)) * .02; col = rk.choice(H['spike'])
+        if B.cut(b + e * L): continue
+        B.tube([b, b + e * L * .5 + Vector((0, 0, .015)), b + e * L], [.024, .019, .003], [_k(col, .7), col, _k(col, 1.25)], 5)
+
+
+def stumps(B, p, rk, H, n=2):
+    """What is left of a bush that was cut: a stub or two with pale tops, and its brushwood trodden flat."""
+    x, y, z = p
+    for i in range(n): a = rk.uniform(0, PI2); q = Vector((x + .04 * math.cos(a) * i, y + .04 * math.sin(a) * i, z)); h = rk.uniform(.05, .11); r = rk.uniform(.016, .026); B.tube([q - Vector((0, 0, .02)), q + Vector((0, 0, h))], [r * 1.2, r], [H['wood'], H['cut']], 6)
+    for i in range(2): a = rk.uniform(0, PI2); d = rk.uniform(.03, .11); col = rk.choice(H['dry']); s = rk.uniform(.06, .09); B.spray((x + d * math.cos(a), y + d * math.sin(a), z + .015), s, col, rk, n=11, flat=.35)
+
+
+def hedge(mask, s=0, cx=0, cy=0, end=None, fall=0., v=0, kind=11, ghost=False):
+    """A hedge along the middle of the tile. 11: the bound hedge of a fortress, a planted belt a tile deep and higher than a man, thorn bushes and bamboo clumps within, prickly pear and
+    spiked rosettes along both edges, dark inside. 12: a field hedge, chest high and thin, drier thorn on a low ridge of earth.
+    Where each plant stands depends on its place in the tile only, never on the neighbours, so that pieces join. s: 1 gaps hacked into it, 2 a path cut through. end: 0, 1, 2 it runs out
+    towards its free side. fall: 0 to 1, it is cut down to stumps and trodden brush. v: 0, 1, 2 another gap, another order of cutting."""
+    H = HEDGE[kind]; A = ways(mask); W, G = H['W'], H['G']; bad = random.Random(1100 + kind * 37 + mask + 100 * v); B = Bits(); D = Vector(OUTWARD[mask]) if end is not None else None; u0 = .05
+    if ghost: near = set(bpy.data.objects)
+    if kind == 12 and not ghost: bank(mask, cx=cx, cy=cy, **BANK12)
+    def dist(x, y):
+        d = math.hypot(x, y)
+        for a, b in A: t = max(0, x * a + y * b); d = min(d, math.hypot(x - a * t, y - b * t))
+        return d
+    inner = lambda x, y: sm((.47 - max([x * a + y * b for a, b in A] + [0])) / .12)
+    hit = bad.randrange(len(A)) if A else 0; t0 = bad.uniform(.23, .27); gaps = []      # (x, y, radius) hacked from the side one sees, and the path: (arm, where along it, half its width)
+    for n_, (a, b) in enumerate(A or [(0, 0)]):
+        if s and not (s == 2 and n_ == hit and A): t = bad.uniform(.14, .30); o = W * bad.uniform(.55, .9); gaps.append((a * t + (0 if a else o), b * t + (-o if a or not b else 0), bad.uniform(.20, .25) if kind == 11 else bad.uniform(.13, .16)))
+    path = (A[hit], t0, bad.uniform(.16, .19) if kind == 11 else bad.uniform(.12, .14)) if (s == 2 and A) else None
+    order = random.Random(1190 + kind + v)
+    def gone(x, y, rk):
+        """How much of what stands here has been taken away, 0 to 1."""
+        e = 0.
+        for gx, gy, gr in gaps: e = max(e, sm((gr - math.hypot(x - gx, y - gy)) / .05 + .5))
+        if path: (a, b), t, w = path; along = x * a + y * b; e = max(e, sm((w - abs(along - t)) / .04 + .5)) if along > 0 else e
+        e *= inner(x, y) if (s and A) else 1
+        if D: e = max(e, sm((x * D.x + y * D.y - u0) / .16))
+        if fall and rk: e = max(e, 1. if rk.random() < fall * 1.45 - .10 else 0.)
+        return e
+    B.cut = lambda p: gone(p[0] - cx, p[1] - cy, None) > .5
+    # the dark of the inside
+    n = 26; X = .50; V, C, Z = [], [], []; dk = H['dark']; lf = H['leaf']; dry = H['dry']; frk = random.Random(5)
+    for i in range(n + 1):
+        for j in range(n + 1):
+            x, y = -X + 2 * X * i / n, -X + 2 * X * j / n; d = dist(x, y); e = gone(x, y, frk) if not fall else 0; taper = (1 - .75 * sm((x * D.x + y * D.y - u0 + .3) / .3)) if D else 1
+            z = H['core'] * taper * sm((W - .04 - d) / .13) * (.8 + .35 * per(x, y, 3)) * (1 - e) * max(0, 1 - fall * 1.5) + (.035 * sm((W - .05 + .09 * per(x, y, 6) - d) / .1) * (.6 + per(x, y, 4)) if (e > .5 or fall > .3) else 0)
+            zb = H['top'] * max(0, 1 - d / .27); V.append((cx + x, cy + y, zb + z if z > .012 else -.02)); Z.append(z); k = min(1, z / max(.05, H['core'])); c0 = dry[(i * 7 + j * 3) % 3] if (e > .5 or fall > .6) else lf[(i * 5 + j * 3) % len(lf)]; C.append([a_ + (b_ * .55 - a_) * k * .5 for a_, b_ in zip(dk, c0)] if z > .06 else _k(c0, .42 + .2 * per(x, y, 5)))
+    q = lambda i, j: i * (n + 1) + j; F = [(q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1)) for i in range(n) for j in range(n) if max(Z[q(i, j)], Z[q(i + 1, j)], Z[q(i + 1, j + 1)], Z[q(i, j + 1)]) > .012]
+    if F: mesh(V, F, mat('#ffffff', 1, vcol=True), cols=C)
+    # the plants, each in its own cell of the tile
+    for i in range(G):
+        for j in range(G):
+            rk = random.Random(kind * 10000 + i * 100 + j); x = -.5 + (i + rk.uniform(.2, .8)) / G; y = -.5 + (j + rk.uniform(.2, .8)) / G; d = dist(x, y); pick = rk.random(); frk = random.Random(kind * 20000 + i * 100 + j + 7 * v)
+            if d > W: continue
+            zb = H['top'] * max(0, 1 - d / .27); p = (cx + x, cy + y, zb); e = gone(x, y, frk); hs = (1 - .6 * sm((x * D.x + y * D.y - u0 + .3) / .3)) if D else 1.
+            if kind == 12:
+                if d > W - .03 and pick < .5: continue
+                if e > .5: stumps(B, p, rk, H, pick < .25) if pick < .7 else None
+                else: thorn(B, p, rk, H, hs, big=.62)
+                continue
+            edge = d > W - .15      # along both edges the low prickly things, within them thorn and bamboo
+            if e > .5:
+                if not edge and pick < .7: stumps(B, p, rk, H, 2 if pick < .1 else pick < .3)
+                elif edge and pick < .25: stumps(B, p, rk, H, 0)
+                continue
+            if edge: (pear if pick < .26 else aloe if pick < .62 else thorn)(B, p, rk, H, hs) if pick < .62 else thorn(B, p, rk, H, hs * .7)
+            elif i % 3 == 1 and j % 3 == 1 and d < W - .2: clump(B, p, rk, H, hs)
+            else: thorn(B, p, rk, H, hs, big=rk.uniform(1., 1.25))      # (the clumps stand at even distances, or the top of a long hedge rises and falls with every tile)
+            if edge and pick < .62: thorn(B, p, rk, H, hs * .42)      # low brush between the prickly things, no bare spot at the foot
+    B.make()
+    if ghost:
+        for o in set(bpy.data.objects) - near: o.visible_camera = False
+    elif not fall:      # the pieces beside it are there for the light only, or the sun would shine in at every joint
+        for a, b in A: hedge(3 if a else 12, 0, cx + a, cy + b, kind=kind, ghost=True)
+
+
+def wall11(mask, s=0, cx=0, cy=0): hedge(mask, s, cx, cy, kind=11)
+def wall12(mask, s=0, cx=0, cy=0): hedge(mask, s, cx, cy, kind=12)
+
+
 # ------------------------------------------------------------------ an open ditch set with bamboo stakes, two tiles square, running along X; the enemy comes from -Y
 def ditch(s=0.):
     """s: 0 fresh; .3 and .55 trampled; towards 1 the spoil is kicked back in and the ground is flat, with splinters in it."""
@@ -543,7 +715,7 @@ def proof(to):
             elif state: hv = (J(key + var + '_hurt'), I(key + var + '_hurt')) if var else hurt; fr = hv[0]['frames'][m * 2 + state - 1]; im = hv[1]
             else: fr = e['frames'][m]; im = sheet
             v.alpha_composite(colours(im.crop((fr[0], fr[1], fr[0] + fr[2], fr[1] + fr[3]))), (sx - fr[4], sy - fr[5]))
-    for key, name in (('wall_a8', 'wall_a8'), ('wall_a9', 'wall_a9'), ('wall_a10', 'wall_a10')):
+    for key, name in (('wall_a8', 'wall_a8'), ('wall_a9', 'wall_a9'), ('wall_a10', 'wall_a10'), ('wall_a11', 'wall_a11'), ('wall_a12', 'wall_a12')):
         if not os.path.exists(os.path.join(OUT, key + '.json')) or (sys.argv[4:] and key not in sys.argv[4:]): continue
         gate = os.path.exists(os.path.join(OUT, 'gate_x_%s.json' % key.split('_')[1])); v = Image.new("RGBA", (26 * k, int((23 if gate else 21.5) * k)), (98, 128, 58, 255)); d = ImageDraw.Draw(v)
         for row, state in enumerate((0, 1, 2)):
@@ -555,6 +727,8 @@ def proof(to):
                 pe = json.load(open(os.path.join(SPR, 'manifest.json')))['buildings']['wall']; pi = Image.open(os.path.join(SPR, 'wall.png')).convert('RGBA')
                 for q, (i, j, m) in enumerate(((10, -5, 2), (11, -5, 3), (12, -5, 1))): fr = pe['frames'][m]; v.alpha_composite(pi.crop((fr[0], fr[1], fr[0] + fr[2], fr[1] + fr[3])), (int(ox + (i - j) * k) - fr[4], int(oy + (i + j + 1) * k // 2) - fr[5]))
             v.alpha_composite(man, (int(ox + 5 * k), int(oy + 4.4 * k) - mf[5])); d.text((8, oy - 2 * k + 4), ('whole', 'battered', 'broken')[row] + ' (to the right: what stays when it has fallen, and the old palisade for comparison)', fill=(240, 240, 200, 255))
+        if key in HEDGES:      # and all of it once more at the size of the game
+            g_ = v.convert('RGB').resize((v.width // 2, v.height // 2), Image.LANCZOS); n_ = Image.new('RGB', (v.width + g_.width, v.height), (98, 128, 58)); n_.paste(v.convert('RGB'), (0, 0)); n_.paste(g_, (v.width, 0)); v = n_
         v.convert('RGB').save(os.path.join(to, name + '.png')); print('proof', name)
     if os.path.exists(os.path.join(OUT, 'ditch_x.json')) and (not sys.argv[4:] or 'ditch' in sys.argv[4:]):
         v = Image.new("RGBA", (30 * k, 21 * k), (98, 128, 58, 255)); d = ImageDraw.Draw(v)
@@ -574,9 +748,16 @@ for op_ in (False, True):
     for way_ in 'xy': f_ = (lambda op_=op_: gate9(op_)); THINGS['gate_%s%s_a9' % (way_, '_open' if op_ else '')] = dict(fn=f_ if way_ == 'x' else W.mirrored(f_), up=166, **GATE)
 WALLS = {'wall_a8': (wall8, end8, 92), 'wall_a9': (wall9, end9, 132), 'wall_a10': (wall10, end10, 92)}
 RIM = lambda: WHAT != 'wall_a10' and WHAT != 'wall_end_a10'      # the earth rampart has no dark outline, or every piece would show its seam
+HEDGES = {'wall_a11': (128, 190, 60), 'wall_a12': (84, 150, 48)}      # room above, width, room below
 G10 = ('gate_x_a10', 'gate_y_a10', 'gate_x_open_a10', 'gate_y_open_a10'); VAR10 = {'wall_a10': 0, 'wall_a10_b': 1, 'wall_a10_c': 2}      # _b, _c: hurts and falls only, for the builder to choose from by the place of the tile
 if __name__ == '__main__':
     if WHAT == 'proof': proof(sys.argv[3])
+    elif WHAT.replace('_end', '')[:8] in HEDGES:      # the two hedges: whole, hurt, ends, falls (and two more falls, _b and _c)
+        key = WHAT.replace('_end', ''); kind = int(key[6:8]); v_ = {'b': 1, 'c': 2}.get(key[-1], 0); up, wide, down = HEDGES[key[:8]]; hj = lambda **k: (lambda: hedge(kind=kind, **k))
+        if FALLS: write(ARG, *draw([hj(mask=3, fall=q, v=v_) for q in ruin.TIMES], up, 200, 72, down=70, shadow=True, rim=False), 'falls', {})
+        elif HURT: write(ARG, *draw([hj(mask=m, s=s_, v=v_) for m in range(16) for s_ in (1, 2)], up, wide, 72, down=down, rim=False), 'hurts', {'per': 2})
+        elif '_end' in WHAT: write(WHAT, *draw([hj(mask=m, s=s_, end=0) for m in (1, 2, 4, 8) for s_ in range(3)], up, wide, 72, down=down, rim=False), 'buildings', {'per': 3})
+        else: write(WHAT, *draw([hj(mask=m) for m in range(16)], up, wide, 72, down=down, rim=False), 'buildings', {})
     elif WHAT in WALLS and HURT: fn = WALLS[WHAT][0]; write(WHAT + '_hurt', *draw([lambda m=m, s=s: fn(m, s) for m in range(16) for s in (1, 2)], WALLS[WHAT][2], 124, 64, rim=RIM()), 'hurts', {'per': 2})
     elif WHAT in WALLS and not FALLS: fn = WALLS[WHAT][0]; write(WHAT, *draw([lambda m=m: fn(m) for m in range(16)], WALLS[WHAT][2], 124, 64, rim=RIM()), 'buildings', {})
     elif '_end' in WHAT and WHAT.replace('_end', '') in WALLS: fn = WALLS[WHAT.replace('_end', '')][1]; write(WHAT, *draw([lambda m=m, s=s: fn(m, s) for m in (1, 2, 4, 8) for s in range(3)], max(92, WALLS[WHAT.replace('_end', '')][2]), 124, 64, rim=RIM()), 'buildings', {'per': 3})
