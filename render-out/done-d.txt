@@ -325,3 +325,4 @@ OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_trut
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagarjuna:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ranojishinde:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes alha:0
+OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft dholpur_story_3 dholpur_story_4 dholpur_truth_1 dholpur_truth_2
