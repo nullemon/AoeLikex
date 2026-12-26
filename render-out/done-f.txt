@@ -699,3 +699,4 @@ mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall
 THREADS=2 python3 tools/blender/start_flock.py render-out/startflock2 wide:161-173 # again
 mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_y_open_a2
 mkdir -p render-out/bigwall && python3 tools/blender/age4_war.py render-out/bigwall gate_x_open_a4
+mkdir -p render-out/bigwall && python3 tools/blender/basalt_gate.py render-out/bigwall gate_y_open_a5
