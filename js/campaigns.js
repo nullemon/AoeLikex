@@ -10,6 +10,11 @@ export const CAMPAIGNS = [
   { id: 'porus', legend: 'King Porus', house: 'Paurava', age: 1, flag: 'paurava', face: 'unit:elephant', chapters: [
     { id: 'hydaspes', title: 'The Hydaspes', place: 'Punjab', year: 'May 326 BCE' },
   ] },
+  { id: 'chandragupta', legend: 'Samrat Chandragupta Maurya', house: 'Maurya', age: 2, flag: 'maurya', face: 'unit:chandraguptaking', chapters: [
+    { id: 'hotdish', title: 'The Hot Dish', place: 'Bihar', year: 'about 322 BCE' },
+    { id: 'pataliputra', title: 'From the Edge', place: 'Bihar', year: 'about 321 BCE' },
+    { id: 'seleucus', title: 'Five Hundred Elephants', place: 'Punjab', year: '305 to 303 BCE' },
+  ] },
   { id: 'ashoka', legend: 'Samrat Ashoka', house: 'Maurya', age: 2, flag: 'maurya', face: 'unit:guardsman', chapters: [
     { id: 'kalinga', title: 'Kalinga', place: 'Odisha', year: 'about 261 BCE' },
   ] },

@@ -514,3 +514,15 @@ AGAIN=4 OVER=1.5 python3 tools/blender/story_hammir.py render-out/story hinduvat
 AGAIN=4 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai2_truth_2
 OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft saraighat_story_3
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introproof2 horses 45
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft kandalur_truth_2
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft saktivarman_truth_2
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft satyashraya_truth_2
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft maski_truth_3
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft ganges_truth_2
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft srivijaya_truth_2
+AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm37 horses 2,14,26,38,50,62,74,86
+AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm37 horses 8,20,32,44,56,68,80,92
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story itakhuli_story_3
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story earthwall_story_3
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story alaboi_story_3
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_story_2
