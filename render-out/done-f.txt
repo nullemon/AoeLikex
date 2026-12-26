@@ -509,3 +509,4 @@ OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft khanwa_story
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=48 ALPHA=1 MOVE=8:0-95/192 BOX=.04,.155,.235,.34 python3 tools/blender/pavilion.py render-out/start3 diya_tall:frame,cloth,lamp,table
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:0
+OVER=.6 python3 tools/blender/story_durgavati.py render-out/story_draft narrai_truth_2 narrai_truth_3 narrai_truth_4 narrai2_story_1
