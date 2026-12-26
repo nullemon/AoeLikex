@@ -595,3 +595,4 @@ OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story bazbahadur_tr
 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai_story_3
 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai2_truth_3
 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai2_story_1
+OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story palkhed_truth_1
