@@ -483,3 +483,4 @@ OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story varkala_truth
 CAST=/tmp/introriv40_03 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 24-31
 CAST=/tmp/introriv40_11 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 88-95
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story colachel_truth_1
+mkdir -p render-out/lookout && python3 tools/blender/rise.py render-out/lookout lookout_a2
