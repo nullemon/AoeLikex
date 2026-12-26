@@ -89,7 +89,7 @@ export class Bits {
   // ---------------------------------------------------------------- where things are
   // Is the building's picture solid at this offset (map pixels) from its centre?
   solid(e, dx, dy) {
-    const f = this.sprites.building(e.type, e.owner, e.look ?? e.id, e.style), key = f.file + f.sx + ',' + f.sy; let m = this.masks[key];
+    const f = this.sprites.building(e.type, e.owner, e.look ?? (e.def.line ? 0 : e.id), e.style), key = f.file + f.sx + ',' + f.sy; let m = this.masks[key];
     if (!m) {
       const c = document.createElement('canvas'), w = c.width = Math.ceil(f.sw / 4), h = c.height = Math.ceil(f.sh / 4), x = c.getContext('2d', { willReadFrequently: true });
       x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, w, h); m = this.masks[key] = { w, h, d: x.getImageData(0, 0, w, h).data };
