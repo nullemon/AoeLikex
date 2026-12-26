@@ -209,6 +209,11 @@ def dock_a2():
     for u in (-X + .04, -.28, .28, X - .04): T2.column(cx + u, cy - Y + .02, q, G - .03, .048)
     T2.column(cx + X - .04, cy + .02, q, G - .03, .048); box(2 * X + .14, .10, .09, (cx, cy - Y + .02, G), T2.LACQ()); box(.10, 2 * Y, .09, (cx + X - .04, cy, G), T2.LACQ())
     T2.vault((cx, cy, G + .02), 0, -X - .16, X + .14, Y + .16, .74, 5, pots=3, ps=.06); H.cloth(cx, cy - Y - .08, G - .06, .34, .46, tail=.10)
+    xb = cx - X - .035; n = 11; hz = (G - q) / n      # the land side, seen when the water lies behind: courses of brick, over them the gable closed with boards
+    for k in range(n):
+        for e in range(-1, 6): a, b = max(-Y, -Y + (e + .5 * (k % 2)) * .225), min(Y + .02, -Y + (e + 1 + .5 * (k % 2)) * .225); b - a > .03 and S.add(xb, cy + (a + b) / 2, q + hz * (k + .5), .04, b - a - .010, hz - .010, BR)
+    for k in range(9): w = (Y + .10) * max(.05, 1 - ((k + .5) / 9.6) ** 2.2) ** .5; box(.05, 2 * w, .072, (cx - X + .02, cy, G + .05 + .075 * k), mat(('#6b4327', '#7a4e2d', '#5c3921')[k % 3], .85, noise=.35, scale=12))
+    [box(.06, .05, .58 - .22 * abs(e), (cx - X - .01, cy + .30 * e, G + .32 - .10 * abs(e)), T2.LACQ()) for e in (-1, 0, 1)]
     planks_pile(cx + .22, cy + .06, q, 1.05, 3, .12, 0, 6); coil(cx - .54, cy - .22, q, .15, 5); coil(cx - .54, cy + .14, q, .15, 6); D.pot(cx + .60, cy - .30, .85, '#8f4526', q); B.done()
     # the boat: both ends high, planks sewn
     hullframe(-.56, .30 + .06, 2.70, lambda u: .43 * max(0, 1 - abs(u) ** 2.6) ** .72 + .012, lambda u: .46 + .34 * abs(u) ** 3, .5, 7, 5, 6, 13, True, bow=[(.97, -.02, .046), (1.01, .26, .046), (1.05, .52, .044), (1.08, .78, .042), (1.09, 1.0, .040), (1.08, 1.12, .042)], stern=[(.97, -.02, .046), (1.01, .26, .046), (1.05, .52, .044), (1.08, .78, .042), (1.09, .98, .040), (1.08, 1.08, .042)], tilt=2.2)
@@ -235,7 +240,7 @@ def dock_a3():
     S = T3.Stone(); q = .24; GR, SL = T3.GRAN, T3.SLAB
     bed(S, -1.98, .16, .50, 1.98, q, GR, GR, rows=2); bed(S, -1.98, -.38, -1.98, -.78, q, GR, GR, rows=2); slip(-1.05, 1.24, q - .03, .60, mat('#8d8478', .95, noise=.3, scale=7), skids=10); T3.flat(S, -1.96, -1.08, SLIP - .58, SLIP + .58, q - .03, GR, .30)
     for k in range(4):      # the steps, four long stones to each
-        h = q * (4 - k) / 5; [S.add(-.38 + .22 * (k + .5), -1.98 + 1.20 * (e + .5) / 4 , h / 2, .22 - .006, .30 - .008, h, GR) for e in range(4)]; [S.add(-.38 + .22 * (k + .5) + .008, -1.98 + 1.20 * (e + .5) / 3, h + .004, .235, .40 - .008, .022, T3.PALE) for e in range(3)]
+        h = q * (4 - k) / 5; [S.add(-.38 + .22 * (k + .5), -1.98 + 1.20 * (e + .5) / 4 , h / 2, .22 - .006, .30 - .008, h, GR) for e in range(4)]; [S.add(-.38 + .22 * (k + .5) + .008, -1.98 + 1.20 * (e + .5) / 3, h + .004, .235, .40 - .008, .022, SL) for e in range(3)]
     # the hall
     cx, cy, X, Y, F, G = -1.02, 1.28, .84, .52, q + .10, 1.30; T3.plinth(S, cx, cy, X + .02, Y + .02, q, F - q, GR, teeth=False); S.wall(cx, cy + Y - .10, X, .09, F, G, T3.SAND); S.wall(cx - X + .08, cy, .08, Y, F, G, T3.SAND, faces='SEW'); box(2 * X - .2, .03, G - F - .06, (cx, cy + Y - .21, (F + G) / 2), T3.DARK())
     for u in (-X + .30, -.02, .36, X - .06): T3.column(S, cx + u, cy - Y + .06, F, G - .04, .052, 'x')

@@ -270,3 +270,11 @@ A seaman of the Chola fleet: red head cloth, short blue and white cloth, sword a
 A two-wheeled cart with a woven basket heaped with unhusked rice, a measure on top. Two men draw it and two push: no ox anywhere. When it is struck down the cart alone is left standing. A cloth in the colour of its side lies over the front. Proof: `graincart.png`.
 
 - Known: rice was the tax and the food of the Chola country and was measured with standard measures (inscriptions). Ours: the cart, its basket, and that men draw it.
+
+## Boat Yard (`dock`, `dock_a2`, `dock_a3`, `dock_a4`; `tools/blender/dock.py`), draft
+
+A yard on the bank, 4 x 4 tiles: two rows on land, two over the water. Water is never drawn: there the picture is clear, posts and steps end at its level. `dock` has the water to the lower right, `_l` to the lower left, `_u` upper left, `_r` upper right (`dock_a2_l` and so on). Gram: a dugout under thatch and bamboo. Nagar: brick quay, tiled shed, sewn hull. Kila: stone steps, crane beam, a larger sewn hull. Shahi: stone quay, guard house, a galbat with nailed planks. Draft: `dock-draft.png` (the blue there is only a stand-in for the game's water).
+
+- Known, read on Wikipedia on 26 December 2026: the basin of baked brick at Lothal, thought by many to have been a dock, though this is disputed ([Lothal](https://en.wikipedia.org/wiki/Lothal)); the large wooden ships built at Beypore ([Uru (boat)](https://en.wikipedia.org/wiki/Uru_(boat))); the galbat of the western coast ([Gallivat](https://en.wikipedia.org/wiki/Gallivat)).
+- Not looked up here: planks sewn with coir (taken from docs/boats.md, which read [Sewn boat](https://en.wikipedia.org/wiki/Sewn_boat)); the high ends of the ships painted at Ajanta (general knowledge, no page read).
+- Ours: the yards themselves, their sheds, the crane, how the hulls are propped. We know no picture of an Indian boat yard of these times.
