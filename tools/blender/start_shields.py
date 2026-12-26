@@ -247,14 +247,15 @@ def dhal(kind, j):
     # small rivets in the edge
     for i in range(24): at, up = on_dome(.9785 if kind == 0 else .9745, i * math.pi / 12 + .06, D); turned([(0, .0030, .0030), (.0010, .0029, .0029), (.0020, .0017, .0017), (.0023, .0002, .0002)], br, j, at + up * .0060, up, 16)
     # the quilted red cushion of the back shows round the edge
-    red = threads('cushion', '#40090d', '#74161b'); N = 220; pts = [((.2625 + .0016 * abs(math.sin(i * math.pi / N * 34)) + g.uniform(-.0003, .0003)) * math.cos(2 * math.pi * i / N), .008 + g.uniform(-.0004, .0004), (.2625 + .0016 * abs(math.sin(i * math.pi / N * 34))) * math.sin(2 * math.pi * i / N)) for i in range(N)]; tube(pts, [.0068 + .0018 * abs(math.sin(i * math.pi / N * 34)) for i in range(N)], red, j, seg=14, closed=True)
+    red = threads('cushion', '#40090d', '#74161b'); N, Q = 340, 18; A = np.linspace(0, 2 * math.pi, N + 1)[:-1]; puff = np.abs(np.sin(A * 17)) ** .6; ph = np.linspace(0, 2 * math.pi, Q + 1)[:-1]
+    mesh([((.2625 + .0016 * puff[i] + (.0066 + .0020 * puff[i]) * math.cos(b)) * math.cos(A[i]), .008 + (.0066 + .0020 * puff[i]) * math.sin(b), (.2625 + .0016 * puff[i] + (.0066 + .0020 * puff[i]) * math.cos(b)) * math.sin(A[i])) for i in range(N) for b in ph], [(i * Q + a, i * Q + (a + 1) % Q, (i + 1) % N * Q + (a + 1) % Q, (i + 1) % N * Q + a) for i in range(N) for a in range(Q)], red, j)
 
 
 def tulwar(j, side, hand):
-    """One curved sword, 0.90 m, its hilt at the origin's end; along +x, the edge to -y, z towards the eye."""
-    L = .80; m, n, b = nodes('watered'); p = n.node('TexCoord', 3); M_ = n.math; q = n.noise(n.vec('MULTIPLY', p, (1., 3.2, 1.)), 110., 8, .72, 1.6); w = n.step(.44, .58, q); f = n.noise(p, 9., 5); import desk; sc = desk.scratches(n, p, 200., 2.)
+    """One curved sword, 0.78 m, its hilt at the origin's end; along +x, the edge to -y, z towards the eye."""
+    L = .67; m, n, b = nodes('watered'); p = n.node('TexCoord', 3); M_ = n.math; q = n.noise(n.vec('MULTIPLY', p, (1., 3.2, 1.)), 110., 8, .72, 1.6); w = n.step(.44, .58, q); f = n.noise(p, 9., 5); import desk; sc = desk.scratches(n, p, 200., 2.)
     c = n.mix(w, '#a3abb2', '#c6cbcf'); c = n.mix(M_('MULTIPLY', n.step(.62, .80, f), .18), c, '#6a5c50'); n.put(b.inputs['Base Color'], c); b.inputs['Metallic'].default_value = 1.; n.put(b.inputs['Roughness'], M_('ADD', .20, M_('ADD', M_('MULTIPLY', w, .06), M_('MULTIPLY', sc, .2)))); bumped(n, b, M_('MULTIPLY', sc, -1.), .0002, .5)
-    N, v = 260, []; cur = lambda t: (.06 + t * L, .12 * t * t)
+    N, v = 260, []; cur = lambda t: (.06 + t * L, .10 * t * t)
     for i in range(N + 1):      # section: edge, broad bevel, ridge, hollow ground, back with a thickness of its own
         t = i / N; x, y = cur(t); k = (1 - .22 * t) * (1 if t < .84 else math.sqrt(max(0., 1 - ((t - .84) / .16) ** 1.8))) + .012; h = (1 - .35 * t); wd = .0175 * k; sec = [(-wd, 0), (-wd * .30, .0030 * h), (-wd * .22, .0033 * h), (wd * .10, .0024 * h), (wd * .55, .0026 * h), (wd * .72, .0036 * h), (wd * .95, .0036 * h), (wd, .0024 * h), (wd, -.0024 * h), (wd * .72, -.0036 * h), (-wd * .22, -.0033 * h)]; s_ = math.atan(.24 * t / L); v += [(x - a * math.sin(s_), y + a * math.cos(s_), z) for a, z in sec]
     Q = 11; o = mesh(v, [(i * Q + a, i * Q + (a + 1) % Q, i * Q + Q + (a + 1) % Q, i * Q + Q + a) for i in range(N) for a in range(Q)] + [tuple(range(Q))], m, j, smooth=False); e = o.modifiers.new('b', 'BEVEL'); e.width = .0004; e.segments = 2; e.limit_method = 'ANGLE'

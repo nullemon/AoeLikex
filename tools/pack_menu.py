@@ -9,7 +9,8 @@ stand.putalpha(Image.fromarray((a * (1 - table)).astype('uint8'))); base = P('sh
 b = P('boards')
 for n, q in (('board', (122, 522, 394, 557)), ('half', (122, 580, 252, 613)), ('name', (264, 580, 402, 613))): save(b.crop(tuple(round(v * k) for v in q)), n, 92)
 for i in (0, 1):
-    s = P('shield%d' % i); w = round((187, 191)[i] * 8 / 3); save(s.resize((w, round(212 * 8 / 3)), Image.LANCZOS), 'shield%d' % i, 90); save(P('shadow%d' % i).resize((w // 3, round(212 * 8 / 9)), Image.LANCZOS), 'shade%d' % i, 70)
+    s = P('shield%d' % i); w = round((187, 191)[i] * 8 / 3); save(s.resize((w, round(212 * 8 / 3)), Image.LANCZOS), 'shield%d' % i, 90); h = np.asarray(P('shadow%d' % i).getchannel('A')).astype(float); e = lambda n: np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / 26, 0, 1); h = np.clip(h - 10, 0, 255) * e(h.shape[0])[:, None] * e(h.shape[1])[None] * .8      # the shadow dies away before its window ends
+    q = np.zeros((*h.shape, 4), 'uint8'); q[..., 3] = h; save(Image.fromarray(q).resize((w // 2, round(212 * 4 / 3)), Image.LANCZOS), 'shade%d' % i, 70)
 t = Image.open(T).convert('RGBA'); o = Image.new('RGBA', (690, 450)); y = 0
 for x0, x1, w in ((24, 911, 690), (971, 1650, 588)): w_ = t.crop((x0, 0, x1, t.height)); w_ = w_.crop(w_.getbbox()); w_ = w_.resize((w, round(w_.height * w / w_.width)), Image.LANCZOS); o.alpha_composite(w_, ((690 - w) // 2, y)); y += w_.height + 3
 save(o, 'title', 90)
