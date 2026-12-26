@@ -453,3 +453,4 @@ AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:6
 OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_truth_1
 OVER=1.5 python3 tools/blender/story_early.py render-out/story kasahrada_truth_2
+OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_story_3
