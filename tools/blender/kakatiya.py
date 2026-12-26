@@ -18,7 +18,7 @@ GEAR = dict(
     chhatradhara=dict(skin='#7e4a2a', torso='bare', dhoti=edged('#f1e6cc', (.014, MAD)), pleat=('#f1e6cc', '#c9b27a'), hem=.200, beard=None, tache='up', hat='wrap', trim=GLD, shins=None, barefoot=True))
 def lord(cloth, skin, **k): return {**dict(skin=skin, torso='bare', dhoti=edged(cloth, (.014, GLD), (.020, '#f4ead0'), (.008, GLD)), pleat=(cloth, GLD), hem=.262, beard=None, tache='up', hat='turban', trim=GLD, torque=True, beads=True, shins='anklet', dagger=True), **k}
 # her lords: waist and shoulder cloth, head cloth and its stripe, the horse's coat, lance or sword. No two alike in cloth, head or horse
-LORDS = dict(prasaditya=('#2f6b3a', '#e6b02a', '#7a2a14', '#a39d94', False), gundayanayaka=('#24407a', '#f4ecd8', '#24407a', '#231c1a', True), jannigadeva=('#8a3a1c', '#d8981f', '#f4ecd8', '#7a4522', False),
+LORDS = dict(prasaditya=('#2f6b3a', '#e6b02a', '#7a2a14', '#5e5a56', False), gundayanayaka=('#24407a', '#f4ecd8', '#24407a', '#231c1a', True), jannigadeva=('#8a3a1c', '#1d2747', '#d8981f', '#4a2c1e', False),
              mallikarjuna=('#e07a1c', '#1f6a6a', '#f0c25c', '#9a5426', True), ambadeva=('#2f8a8a', '#b3341c', '#f0c25c', '#d9cdb6', True))
 GEAR.update(prasaditya=lord('#2f6b3a', '#9a6238', beard='full', grey=True), gundayanayaka=lord('#24407a', '#80502c', belly=True), jannigadeva=lord('#8a3a1c', '#a86c42', beard='short', grey=True),
             mallikarjuna=lord('#e07a1c', '#8a5230', beard='short'), ambadeva=lord('#2f8a8a', '#ac7044', tache='none', hat='band'))
@@ -107,9 +107,9 @@ FOOT_GEAR = dict(kannaranayaka=elder('#f8f2e2', '#2f6b4a', '#a5693f', beard='ful
 
 def staff(ha):
     """A minister's staff, as tall as his shoulder: dark wood, bound with brass, a round brass head. He leans on it and, if he must, strikes with it."""
-    g = joint(ha, (0, 0, -.018)); wood, brass = mat('#5a3219', .6), mat('#d8a23a', .3, .6); rod((-.34, 0, 0), (.92, 0, 0), .0150, wood, g, seg=9); rod((-.37, 0, 0), (-.33, 0, 0), .0180, brass, g, seg=9)
-    for x in (-.10, .30, .62, .86): rod((x, 0, 0), (x + .030, 0, 0), .0190, brass, g, seg=9)
-    ball(.034, brass, g, (.95, 0, 0), (1.1, 1, 1), seg=12); return g
+    g = joint(ha, (0, 0, -.018)); wood, brass = mat('#5a3219', .6), mat('#d8a23a', .3, .6); rod((-.60, 0, 0), (.68, 0, 0), .0150, wood, g, seg=9); rod((-.63, 0, 0), (-.58, 0, 0), .0180, brass, g, seg=9)
+    for x in (-.30, .14, .40, .62): rod((x, 0, 0), (x + .030, 0, 0), .0190, brass, g, seg=9)
+    ball(.034, brass, g, (.71, 0, 0), (1.1, 1, 1), seg=12); return g
 
 
 def minister(J, role, sp, pel, hd):
@@ -124,3 +124,9 @@ def minister(J, role, sp, pel, hd):
         pe.ribbon([on(a, z, g) for a, z, g in ((50, -.020, .034), (48, .050, .028), (50, .120, .022), (58, .190, .018), (76, .246, .018), (98, .268, .018), (124, .244, .022), (142, .180, .026), (150, .100, .030), (154, .020, .036), (156, -.050, .044))], .100, pat, sp, .013, 3, nx=17)
         for y in (1, -1): ball(.0130, gold, hd, (.004, y * .071, -.034), (.7, .7, 1.2), seg=8)
     beads([on(a, .262 - .095 * ((1 + math.cos(R(a))) / 2) ** 1.6, .028) for a in range(-120, 121, 9)], .0095, (GLD, GLD, '#fdf8ea'), sp, .012)
+    g = J['items']['sword']; held = g.matrix_basis.copy(); up = Matrix(((0, 0, -1), (0, 1, 0), (1, 0, 0)))
+    def after(J, p, d, anim, i, item):      # standing and walking the staff stands on the ground beside him; only in a fight is it swung
+        g.matrix_basis = held
+        if anim.startswith('idle') or anim == 'walk':
+            bpy.context.view_layer.update(); m = g.matrix_world; at_ = m.translation.copy(); k = m.to_scale().x; at_.z = max(at_.z, .64 * k); g.matrix_world = Matrix.Translation(at_) @ (Matrix.Rotation(R(-45 * d), 3, 'Z') @ Matrix.Rotation(R(4), 3, 'Y') @ up).to_4x4() @ Matrix.Scale(k, 4)
+    J['after'] = after
