@@ -98,6 +98,8 @@ CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age:
   ] });
 CAMPAIGNS.push({ id: 'marthanda', legend: 'Maharaja Marthanda Varma', house: 'Travancore', age: 4, flag: 'travancore', face: 'unit:marthanda', chapters: [
   { id: 'varkala', title: 'The Lost Winter', place: 'Kerala', year: 'November 1739 to February 1740' },
+  { id: 'colachel', title: 'Colachel', place: 'Tamil Nadu', year: 'June to August 1741' },
+  { id: 'kayamkulam', title: 'Kayamkulam', place: 'Kerala', year: '1742 to 1747' },
 ] });
 CAMPAIGNS.push({ id: 'chandbibi', legend: 'Sultana Chand Bibi', house: 'Ahmadnagar', age: 4, flag: 'ahmadnagar', face: 'unit:chandbibi', chapters: [
   { id: 'ahmednagar', title: 'The Gap in the Wall', place: 'Maharashtra', year: 'February 1596' },
