@@ -4174,15 +4174,15 @@
   "key": "c9baae81c1e4"
  },
  "panhala1673_story": {
-  "s": 36.38,
+  "s": 36.57,
   "at": [
    0.04,
-   5.47,
-   12.72,
-   17.18,
-   21.63,
-   28.43,
-   34.18
+   5.65,
+   12.91,
+   17.37,
+   21.82,
+   28.62,
+   34.37
   ],
   "say": [
    "You are Kondaji Farzand, and before you in the dark stands Panhala.",
@@ -4193,20 +4193,20 @@
    "When trumpets sound on every side at once, sixty can seem like thousands.",
    "Go up by the steep side."
   ],
-  "key": "86199260318f"
+  "key": "a97922428012"
  },
  "panhala1673_truth": {
-  "s": 48.61,
+  "s": 48.8,
   "at": [
    0.04,
    2.88,
    9.72,
    14.41,
-   25.59,
-   30.26,
-   33.87,
-   39.8,
-   44.43
+   25.73,
+   30.39,
+   34.01,
+   39.95,
+   44.58
   ],
   "say": [
    "What happened at Panhala.",
@@ -4219,6 +4219,6 @@
    "The Maharaj came about ten days later and stayed a month.",
    "Bijapur sent its general Bahlol Khan to win the fort back."
   ],
-  "key": "87054c149ac0"
+  "key": "6a8adb58a2e4"
  }
 }
