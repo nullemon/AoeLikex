@@ -18,9 +18,9 @@ export const salher = {
   places: { PATH, CAMP, WEST, EAST, FAR, RING }, // for the practice players
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
   land: valley.with({ woods: 'hills', starts: [M.West, M.Camp], keep: (x, y) => Math.hypot(x - M.Camp[0], y - M.Camp[1]) > 11 && Math.hypot(x - M.West[0], y - M.West[1]) > 6 }),
-  story: 'Salher is the highest hill fort you hold, and a large army of the emperor lies around it. Food is running short inside. Your king, Shivaji Maharaj, has written to two men. You are both of them. <b>Prataprao Gujar</b> brings the horse, and <b>Moropant Pingle</b>, who is the king’s first minister as well as a soldier, brings the foot. Neither is strong enough alone. Ikhlas Khan’s riders are brave and quick to give chase. Let Prataprao turn away. Then come together at the camp, both at the same moment.',
+  story: 'Salher was the highest hill fort of Shivaji Maharaj, and a large army of the emperor lay around it. Food was running short inside. The Maharaj had written to two men. Both of them were on the way. <b>Prataprao Gujar</b> was bringing the horsemen, and <b>Moropant Pingle</b>, who was the Maharaj’s first minister as well as a soldier, was bringing the foot soldiers. Neither was strong enough alone. Ikhlas Khan’s riders were brave and quick to give chase. Let Prataprao turn away. Then come together at the camp, both at the same moment.',
   hint: 'Let Prataprao draw the enemy riders away, then strike the camp with both armies at once.',
-  truth: '<b>What happened at Salher:</b> the army around the fort was beaten at the end of January or in early February 1672. Ikhlas Khan was wounded and captured with about thirty officers. The Rajput chief Amar Singh Chandawat died on his side, and Suryaji Kakde, a friend of Chhatrapati Shivaji Maharaj’s youth, on the other. The oldest chronicle says that the captured leaders were sent home with horses and robes. It counts 10,000 dead on both sides together; other books give other figures, and none can be trusted. That Prataprao pretended to flee is told by later Maratha writers. Soon the neighbouring fort of Mulher fell too.',
+  truth: '<b>What happened at Salher:</b> the army around the fort was beaten at the end of January or in early February 1672. Ikhlas Khan was wounded and captured with about thirty officers. The Rajput chief Amar Singh Chandawat died on his side, and Suryaji Kakde, a friend of Shivaji Maharaj’s youth, on the other. The oldest chronicle says that the captured leaders were sent home with horses and robes. It counts 10,000 dead on both sides together; other books give other figures, and none can be trusted. That Prataprao pretended to flee is told by later Maratha writers. Soon the neighbouring fort of Mulher fell too.',
 
   setup(g) {
     begin(g, { food: 100, H: LINES.map(() => ({ is: 'camp' })), rode: 0, foot: 0, held: 0 }); know(g, (x, y) => valley.open(x, y) / 2);
@@ -51,7 +51,7 @@ export const salher = {
     if (!P || !Q) { T.end = P ? 'moropant' : 'prataprao'; g.over = 'defeat'; return; }
     const once = (key, text, bad) => { if (!(T.told ??= {})[key]) { T.told[key] = 1; say(g, text, bad); } };
     const riders = us.filter(rides), foot = us.filter((u) => !rides(u)), horse = foes.filter((u) => u.horse), post = foes.filter((u) => u.below && !u.runs), guard = foes.filter((u) => !u.horse && !u.below && !u.again), bodies = T.H.map((h, k) => { const list = horse.filter((u) => u.horse === k + 1); return { h, k, list, C: list.length ? centre(list) : CAMP }; }).filter((b) => b.list.length);
-    if (g.time > 3) once('smoke', 'From the wall: smoke in the west. Our riders are coming!'); if (g.time > 14) once('turn', 'Prataprao, ride up, strike, and turn away.');
+    if (g.time > 3) once('smoke', 'From the wall: smoke in the west. Our riders are coming!'); if (g.time > 14) once('turn', 'Let Prataprao Gujar ride up, strike, and turn away.');
     if (!mine(g, 0, 'suryajikakde').length) once('kakde', guard.some((u) => u.type === 'camelgun') ? 'Suryaji Kakde has fallen. The guns on the camels are still firing.' : 'Suryaji Kakde has fallen.', true);
     for (const u of riders) if (far(u, WEST) < 8 && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 6) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // fresh horses wait there
 
@@ -103,7 +103,7 @@ export const salher = {
       if (T.load >= 1 && T.wave >= AGAIN.length && inCamp.length < 4) { T.path = g.time; ping(g, PATH); say(g, 'The rice is on the carts. Now open the path to the gate!'); put(g, 'packload', 0, CAMP.x - 5, CAMP.y + 5, RICE, 2).forEach((u) => Object.assign(u, { fled: true, rice: 1 })); }
     }
     for (const u of foes) if (u.again) { const t = us.filter((v) => far(u, v) < 9).sort((a, b) => far(u, a) - far(u, b))[0]; if (t) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else go(g, [u], CAMP); }
-    if (T.path && !T.out && us.some((u) => far(u, PATH) < 14)) { T.out = g.time; say(g, 'The men of Salher are coming down to help you!'); for (const u of mine(g, 0)) if (u.keeps === 2) { u.fled = false; u.keeps = 0; u.band = 3; g.cmdMove([u], PATH.x, PATH.y - 3, false); } }
+    if (T.path && !T.out && us.some((u) => far(u, PATH) < 14)) { T.out = g.time; say(g, 'The men of Salher are coming down to help!'); for (const u of mine(g, 0)) if (u.keeps === 2) { u.fled = false; u.keeps = 0; u.band = 3; g.cmdMove([u], PATH.x, PATH.y - 3, false); } }
     if (T.path) { // the carts go by themselves; with an enemy near they stand
       if (post.length <= 2 && !T.free) { T.free = 1; for (const u of post) u.runs = 1; say(g, 'The path is open. Bring the rice up to the gate!'); }
       for (const u of mine(g, 0, 'packload')) { if (far(u, GATE) < 2.6) { leave(g, u); T.home = (T.home || 0) + 1; T.food = Math.min(100, T.food + 12); continue; } if (!T.free && far(u, PATH) < 17 || foes.some((v) => !v.runs && !v.fled && far(u, v) < 6)) { if (u.order) g.cmdStop([u]); } else go(g, [u], GATE); }
@@ -118,13 +118,13 @@ export const salher = {
     const men = [{ text: 'Food in Salher', bar: T.food / 100 }, { text: `Prataprao Gujar${health(P)}`, bar: P ? P.hp / P.maxHp : 0 }, { text: `Moropant Pingle${health(Q)}`, bar: Q ? Q.hp / Q.maxHp : 0 }];
     if (T.path) return [T.free ? `Rice at the gate: ${T.home || 0} of ${ENOUGH} carts` : `Open the path. Enemies left: ${soldiers(g, 1).filter((u) => u.below && !u.runs).length}`, ...men];
     if (T.won) return [{ text: 'Hold the camp: loading rice', bar: T.load || 0 }, ...men];
-    return [`Enemies at the camp: ${left}`, ...[n('camp', 'fight') && `Riders in the camp: ${n('camp', 'fight')} of 3`, n('chase') && `Riders following you: ${n('chase')} of 3`, tired.length && `Tired riders: ${tired.length} (${clock(Math.max(0, Math.min(...tired)))})`, n('back') && `Riders coming back: ${n('back')} of 3`].filter(Boolean), T.shock ? 'Both armies struck together' : 'Strike with both armies at once', ...men];
+    return [`Enemies at the camp: ${left}`, ...[n('camp', 'fight') && `Riders in the camp: ${n('camp', 'fight')} of 3`, n('chase') && `Riders following Prataprao: ${n('chase')} of 3`, tired.length && `Tired riders: ${tired.length} (${clock(Math.max(0, Math.min(...tired)))})`, n('back') && `Riders coming back: ${n('back')} of 3`].filter(Boolean), T.shock ? 'Both armies struck together' : 'Strike with both armies at once', ...men];
   },
   risks: (g) => [{ text: `Food in Salher ${Math.ceil(g.task.food)}%`, bad: g.task.food < 30 }, alive('Prataprao Gujar', mine(g, 0, 'prataprao')[0]), alive('Moropant Pingle', mine(g, 0, 'moropant')[0])],
   rings: (g) => (g.task.path ? [{ x: PATH.x, y: PATH.y, r: 9, bad: !g.task.free }] : [{ x: CAMP.x, y: CAMP.y, r: RING, bad: !g.task.won }]),
 
   ending(g) {
-    const T = g.task; if (g.over === 'victory') return ['The gates of Salher open', 'The two armies meet in the middle of the camp, and the gates of Salher open. The emperor’s great camp is yours.'];
-    return { prataprao: ['Prataprao Gujar is struck down', 'His riders scatter over the hills, and nobody draws the enemy away any more.'], moropant: ['Moropant Pingle is struck down', 'His men carry him back into the trees. The fort waits in vain.'] }[T.end] || ['Each alone', 'The two armies came one after the other, and each was beaten alone. There is no more food in Salher.'];
+    const T = g.task; if (g.over === 'victory') return ['The gates of Salher open', 'The two armies met in the middle of the camp, and the gates of Salher opened. The emperor’s great camp was taken.'];
+    return { prataprao: ['Prataprao Gujar is struck down', 'His riders scatter over the hills, and nobody draws the enemy away any more.'], moropant: ['Moropant Pingle is struck down', 'His men carry him back into the trees. The fort waits in vain.'] }[T.end] || ['Each alone', 'The two armies came one after the other, and each was beaten alone. There was no more food in Salher.'];
   },
 };
