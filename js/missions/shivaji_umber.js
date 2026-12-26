@@ -36,7 +36,7 @@ export const umberkhind = {
       if (k === 4) { put(g, 'kartalabkhan', 1, at.x, at.y)[0].part = k; const [r] = put(g, 'raibagan', 1, at.x + 1, at.y); r.part = k; r.fled = true; }
     });
     const band = (k, p, type, n) => { for (const u of put(g, type, 0, p.x, p.y, n, 4)) u.band = k; };
-    put(g, 'shivaji', 0, along(BAR + 3).x, along(BAR + 3).y); band(1, along(BAR + 4, 2), 'mavala', 12); band(1, along(BAR + 5, -3), 'archer', 7);
+    put(g, 'shivaji', 0, along(BAR + 3).x, along(BAR + 3).y); { const p = along(BAR + 4, 2); band(1, p, 'pattabaz', 4); band(1, { x: p.x, y: p.y + 1 }, 'mavala', 8); } band(1, along(BAR + 5, -3), 'archer', 7);
     band(2, along(BAR - 13, 9), 'mavala', 10); band(3, along(BAR - 16, -9), 'mavala', 10); band(4, tiles([66, 38]), 'mavala', 12); band(4, tiles([66, 41]), 'archer', 5); band(3, along(BAR - 11, -9), 'archer', 7);
     g.task.n = soldiers(g, 0).length; g.task.m = soldiers(g, 1).length;
   },
