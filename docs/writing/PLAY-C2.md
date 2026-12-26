@@ -17,6 +17,7 @@
 | Narrai (*) | lost 2:06, 4:12, 4:13 | with luck, at best | yes, but not how the sign is given | almost: some men are stuck in trees | yes, 3:49 to 6:00 | no (Arjun Das is wounded) |
 | From the Edge (*) | lost 11:01, won 12:11 | with luck | yes | yes, with a snag | yes, about 4:55 | no |
 | Five Hundred Elephants | lost 4:20, won 10:12 | with luck | partly | yes, with a trap | yes, about 3:00 | no |
+| Kasahrada (*) | won 2:45 | yes, but it ends too soon | yes | yes | yes, about 4:55 | **yes, history text** |
 | Sonpet | won 5:04 | probably | yes for the day, half for the night | yes, but the cannon are deaf at night | yes, 3:26 to 5:01 | **yes, history text** |
 | Kalinga | won 8:31 | yes, after one building battle | half | yes | yes, but slowly: 16:23 to 21:15 | no |
 | The Gap in the Wall | won 4:39 | yes | yes, very well | yes, except Prince Murad | yes, about 3:30 | no |
@@ -25,7 +26,6 @@
 | Kanchi | won 4:15 | yes | yes | yes | yes, 6:40 | no |
 | Baz Bahadur | won 5:00 | yes | yes | yes | yes, about 3:25 | no |
 | The Hydaspes | still being played | | | | | |
-| Kasahrada (*) | still being played | | | | | |
 
 (*) Already being mended by others.
 
@@ -36,9 +36,10 @@
 3. **Narrai was never won.** Of the helpers from the wood, 7 to 11 stand locked between trees and cannot be moved. The last attack comes with 34 fresh men, one minute before evening.
 4. **From the Edge hides its last goal.** The panel shows nine lines and drops the rest (`js/ui.js:294`). “Beat Bhaddasala in the field” is the tenth. Nobody says to which village he goes.
 5. **Five Hundred Elephants:** a selection box that begins on a message does nothing, and the next order goes to the wrong men. The three crossings have names in the panel and none on the land or the small map.
-6. **Three Kings: a black hole in the new land.** Across the river, south-east of the city, a large part of the old field stays black, with a straight edge (`js/missions/pratap_land.js:29`). Everything round it is open.
-7. **The Gap in the Wall:** Prince Murad gives up at 40% health and then stands at the gap like a statue to the end. He cannot be attacked.
-8. **Kanchi:** the river in the south-east ends in the sand, as if cut off. And whoever does not press a button within 25 seconds keeps the king as a prisoner, which is the bad choice.
+6. **Kasahrada is over before it has begun:** won at 2:45, in the second in which the last enemy column appears. The screen said that the way was closed “too early”, and just that won it.
+7. **Three Kings: a black hole in the new land.** Across the river, south-east of the city, a large part of the old field stays black, with a straight edge (`js/missions/pratap_land.js:29`). Everything round it is open.
+8. **The Gap in the Wall:** Prince Murad gives up at 40% health and then stands at the gap like a statue to the end. He cannot be attacked.
+9. **Kanchi:** the river in the south-east ends in the sand, as if cut off. And whoever does not press a button within 25 seconds keeps the king as a prisoner, which is the bad choice.
 
 ## The same fault in several battles
 
@@ -49,18 +50,19 @@
 
 ## The new wide lands
 
-The walks are short enough (mostly 10 to 25 seconds) and the small maps stay readable. In the battles played so far nobody got lost. Two places look wrong: the black part in Three Kings and the cut river in Kanchi. The far country was mostly not visited.
+The walks are short enough (mostly 10 to 25 seconds) and the small maps stay readable. In the battles played so far nobody got lost. Three places look wrong: the black part in Three Kings, the cut river in Kanchi, and in Kasahrada the steep rocks, which are black blocks with square corners on the small map. The far country was mostly not visited.
 
 ## Named persons who die
 
-No story, goal, message, title or ending of a battle played tells or shows a named person dying. Two **history texts** do, and they also stand on the end sheet:
+No story, goal, message, title or ending of a battle played tells or shows a named person dying. Three **history texts** do, and they also stand on the end sheet:
 
 - The Second Day (`js/missions/durgavati.js:381`): Rani Durgavati “died by her own dagger rather than be captured. Two months later her son fell at Chauragarh”.
 - Sonpet (`js/missions/chandbibi.js:221`): “An officer called it treason, and she was killed” (Sultana Chand Bibi).
+- Kasahrada (`js/missions/naiki.js:120`): “Mularaja died soon afterwards, still young”, the child king.
 
-Both are true history. The owner decided on 26 December 2026 that the like text of The Old Queen (Rani Rudrama Devi) stays as it is. Whether that also holds for these two is for the owner to say.
+All three are history as the books tell it. The owner decided on 26 December 2026 that the like text of The Old Queen (Rani Rudrama Devi) stays as it is. Whether that also holds for these three is for the owner to say.
 
-Without a name: the husband of Rani Durgavati “was dead”, the father of Samrat Samudragupta “was dead” (both in stories).
+Without a name: the husband of Rani Durgavati “was dead”, the father of Samrat Samudragupta “was dead” and in Kasahrada “The king of Gujarat was dead” (all in stories).
 
 
 # Battle by battle, worst first
@@ -167,6 +169,28 @@ What the defeat sheet said: "keep him behind the elephants." Only half the cause
 
 Good: the best idea of the three. One wins by standing there, not by fighting, and the panel ("seen 19, need 22") makes it clear and exciting. The baggage hint is clever and true. The last try is announced 45 seconds before. The tent and the treaty are a fine end. Walks are short (10 to 20 seconds), nobody gets lost, the river and the fords look right, the small map is clear.
 Not seen: the defeats by bitterness and by a lost crossing, too many men at the tent, Easy and Hard.
+
+### Kasahrada (`kasahrada`)
+Try 1: won at 2:45 ("He turns back"). 40 enemies beaten, 30 of ours lost. No second try, because the first was won.
+Slow newcomer: yes, I think. I gave only five orders: two for the Rani, one for the army, the Rani back to the camp, and one click on "Close the narrow way".
+(This battle is being mended by others; this is what I saw in the present state.)
+
+1. Yes. The hint, the goals with both lords' names and the clock "They will be here in 0:42" tell what to do. Both lords had seen the child after 16 seconds. Missing: where each lord stands (nothing marks them; I guessed from two red spots on the small map), and what "Close the narrow way" will bring.
+2. Yes. Troop buttons, small map and the button in the goal panel all work with the mouse.
+3. Yes: lost without an order in three of three runs (about 4:55).
+4. Yes, one named person, in the history text only: "Mularaja died soon afterwards, still young, and what became of her nobody has written down." (js/missions/naiki.js:120). He is the child king on the elephant. The story also says "The king of Gujarat was dead" (story, js/missions/naiki.js:38), a king without a name. In the battle nobody named dies: "Muhammad of Ghor was wounded, and his men carried him north." (ending, line 123).
+
+Faults, worst first:
+1. **Looks wrong, and spoils the idea: the battle ends before it has begun.** It is won at 2:45, the very second in which the last enemy column appears. The code waits only for that column (js/missions/naiki.js:99), and Muhammad of Ghor had already been at 0% for about ten seconds. The thirst, the river and the trap hardly mattered: the thirst bar was not even half full when I closed the way. *Idea:* do not let him be beaten before all his men are through, or keep him further behind.
+2. **Confusing: the wrong moment to close is the winning one.** The hint says to close the way when all are through (3:15 in the code, line 23). I was losing (47 men down to 21) and closed it at 2:19. The screen said "Dharavarsha closes the way too early", and then I won within half a minute. The 19 fresh men of Abu come out close to Muhammad of Ghor. *Idea:* let the early closing cost something that can be felt, or bring them out further north.
+3. **Confusing: the screen says one thing and does another.** At 2:25: "His guard leads Muhammad of Ghor out of the fight. Beat more of his men first." Ten seconds later he was at 0%, with no order from me. For the last ten seconds the goal read "Wound Muhammad of Ghor (0%)" and nothing happened. *Idea:* end it there, or say "He is wounded. Beat his last column."
+4. **Looks wrong: two black blocks on the small map.** The steep rocks left and right of the narrow way are dark patches with straight edges and square corners. They look like holes in the picture. *Idea:* draw them softer, in the brown of the hills.
+5. **Small: nothing says that the first fight will cost so much.** In the main attack I lost 22 men in 20 seconds. The panel says "Men 21, least 5", but gives no advice, such as going back to the river. *Idea:* one sentence at half strength: "Now would be the time for the lord of Abu."
+6. **Small: the troop buttons get crowded.** With Dharavarsha there are eleven buttons, and the names of the Rani and of Kelhana of Nadol run over the edge.
+What the defeat sheet said: there was no defeat.
+
+Good: a very fine beginning. Riding to the lords with the child is easy, quick and touching, and both answers are lovely. The question at the end, "Is it over?", is the best line of the four battles. All walks are short, nobody gets lost, the river that ends in dry ground is clear to see.
+Not seen: the enemy drinking, his last column, all three defeats, closing at the right time, Easy and Hard.
 
 ### Sonpet (`sonpet`)
 Try 1: won at 5:04 (The army is gathered). 29 of my men were lost. Slow newcomer: yes, probably, if he keeps Suhail Khan near his men at night.
