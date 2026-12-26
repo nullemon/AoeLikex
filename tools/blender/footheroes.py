@@ -47,7 +47,7 @@ import maratha as ma
 import pixel_art as X, people as pe, mounted as mo, gunpowder as gu
 from core import *
 from people import edged, on, beads, dyed, ringpts, C, CRM, GLD, MAD
-import vijaya as vi, moves_villager as mv
+import vijaya as vi, moves_villager as mv, kakatiya as ka, vengi as ve, rajendra as rj
 
 GEAR = pe.GEAR; ROBE, PALE = '#1f4a38', '#f4eddc'
 GEAR['chandbibi'] = dict(skin='#c08a5e', torso='mail', mail=pe.MAIL, sleeve=edged(ROBE, (.012, GLD)), long=ROBE, dhoti=ROBE, nopleat=True, hem=.285, beard=None, tache='none', hat='veil', trim=GLD, shins='boot', boot=('#5a2a1c', GLD, ROBE), girdle=True)
@@ -102,20 +102,23 @@ GEAR['rautaraya'] = man('#8a5230', 'lamellar', OCHRE2, '#7a2a1c', cols=(HIDE, '#
 GEAR['stonecutter'] = dict(skin='#7a4727', torso='bare', dhoti='#cbbd9c', pleat=('#d8ccb0', '#a59674'), hem=.160, beard=None, tache='up', hat='wrap', trim='#b9b0a0', shins=None, barefoot=True)
 GEAR['rajaraja'] = dict(skin='#8a5230', torso='bare', hip=edged('#a3201f', (.012, GLD), (.014, '#f6efe0')), dhoti=edged('#f6efe0', (.018, GLD), (.014, '#a3201f'), (.008, GLD)), nopleat=True, hem=.250, beard='short', tache='up', hat='knot', trim=GLD, shins='anklet', barefoot=True, torque=True, belly=True)
 GEAR['cholasailor'] = dict(skin='#7a4727', torso='bare', hip=edged('#2f5a6a', (.012, '#e9dcbc')), dhoti=edged('#d8ccb0', (.012, '#2f5a6a')), nopleat=True, hem=.150, beard=None, tache='thin', hat='wrap', trim=TEAM, shins=None, barefoot=True)
-SKIRTS = dict(muhammadkhan=(PINE, 1.02, '#8a2430'), krishnadevarayafoot=('#f8f2e2', 1.06, GLD), figueiredo=('#6a1f22', .46, '#e3b45c'), killedar=('#efe4c6', 1.02, '#9a2a1c'), suryajikakde=(BRICK, .70, '#5e2313'), kondaji=(NIGHT, .50, '#c98a3a'), annajidatto=(MUSTARD, 1.10, MAD), surjanhada=(TEAL, .84, OLDGOLD), suryaji=(MOSS, .52, GLD), udaybhan=(YELLOW, .88, MAD), kanhoji=('#f3ead4', .92, MAD), moropant=('#86a9c6', 1.08, '#f3ead4'), firangoji=(INDIGO, .66, GLD), shaistakhan=('#a7c79a', 1.22, FOREST), dharavarsha=('#7a1a1e', .88, GLD), kadambavasa=('#6b2a5a', .86, GLD),
+GEAR.update(ka.FOOT_GEAR); GEAR.update(ve.FOOT_GEAR); GEAR.update(ve.PRINCES); GEAR.update(rj.FOOT_GEAR)      # Rani Rudrama Devi's two old ministers: kakatiya.py says what is known and what is ours
+SKIRTS = dict(**rj.SKIRT, muhammadkhan=(PINE, 1.02, '#8a2430'), krishnadevarayafoot=('#f8f2e2', 1.06, GLD), figueiredo=('#6a1f22', .46, '#e3b45c'), killedar=('#efe4c6', 1.02, '#9a2a1c'), suryajikakde=(BRICK, .70, '#5e2313'), kondaji=(NIGHT, .50, '#c98a3a'), annajidatto=(MUSTARD, 1.10, MAD), surjanhada=(TEAL, .84, OLDGOLD), suryaji=(MOSS, .52, GLD), udaybhan=(YELLOW, .88, MAD), kanhoji=('#f3ead4', .92, MAD), moropant=('#86a9c6', 1.08, '#f3ead4'), firangoji=(INDIGO, .66, GLD), shaistakhan=('#a7c79a', 1.22, FOREST), dharavarsha=('#7a1a1e', .88, GLD), kadambavasa=('#6b2a5a', .86, GLD),
               devabhata=('#5a4630', .74, '#c98a3a'), ratipala=(FOREST, .92, GLD), ranamalla=('#7a4a26', .78, GLD), alauddin=('#3a2230', 1.10, GLD))      # cloth, length, hem
 for k, (c, cut, _) in SKIRTS.items():
     if cut > .8: GEAR[k]['dhoti'] = c; GEAR[k]['boot'] = (*GEAR[k]['boot'][:2], c)      # what shows below or beside the coat is of the same cloth
-SIZES = {'rajaraja': .77, 'cholasailor': .73, 'krishnadevarayafoot': .76, 'stonecutter': .72, 'axeman': .73, 'miner': .72, 'muhammadkhan': .75, **{k: .75 for k in ('timmarasu', 'figueiredo', 'virabhadra', 'rautaraya', 'killedar', 'suryajikakde', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'forestking', 'puriking', 'chanakya')}, 'chandbibi': .76, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
+SIZES = {'rajaraja': .77, 'cholasailor': .73, 'krishnadevarayafoot': .76, 'stonecutter': .72, 'axeman': .73, 'miner': .72, 'muhammadkhan': .75, **{k: .75 for k in ('timmarasu', 'figueiredo', 'virabhadra', 'rautaraya', 'killedar', 'suryajikakde', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'forestking', 'puriking', 'chanakya')}, 'chandbibi': .76, 'kannaranayaka': .75, 'machayanayaka': .75, 'chalukyaspear': .74, 'chalukyaspearbroken': .74, 'vijayaditya': .76, 'rajarajanarendra': .73, 'araiyan': .77, 'fleetcommander': .76, 'sangrama': .76, 'srivijayasoldier': .73, 'forestbowman': .73, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
 WORKERS = {'stonecutter': 'mine', 'axeman': 'attack', 'miner': 'mine'}      # what each does all day
-KIN = dict(rajaraja='swordsman', cholasailor='swordsman', muhammadkhan='swordsman', axeman='villager', miner='villager', krishnadevarayafoot='swordsman', timmarasu='villager', figueiredo='matchlockman', virabhadra='swordsman', rautaraya='swordsman', stonecutter='villager', chanakya='villager', chandbibi='swordsman', tanaji='swordsman', jaimal='swordsman', patta='swordsman', jaja='swordsman', ranapunja='archer', forestking='archer', dharavarsha='archer', kadambavasa='cholaguard', suryajikakde='cholaguard',
-           **{k: 'swordsman' for k in ('killedar', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'puriking')})      # whose movements they share
-SPARED = tuple(k for k in KIN if k not in WORKERS and k != 'cholasailor')      # nobody sees them dying: struck, they only reel
+KIN = dict(rajaraja='swordsman', cholasailor='swordsman', muhammadkhan='swordsman', axeman='villager', miner='villager', krishnadevarayafoot='swordsman', timmarasu='villager', figueiredo='matchlockman', virabhadra='swordsman', rautaraya='swordsman', stonecutter='villager', chanakya='villager', chandbibi='swordsman', tanaji='swordsman', jaimal='swordsman', patta='swordsman', jaja='swordsman', ranapunja='archer', forestking='archer', dharavarsha='archer', kadambavasa='cholaguard', suryajikakde='cholaguard', chalukyaspear='spearman', chalukyaspearbroken='spearman', araiyan='spearman', srivijayasoldier='spearman', forestbowman='archer', fleetcommander='swordsman', sangrama='swordsman',
+           **{k: 'swordsman' for k in ('vijayaditya', 'rajarajanarendra', 'kannaranayaka', 'machayanayaka', 'killedar', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'puriking')})      # whose movements they share
+SPARED = tuple(k for k in KIN if k not in WORKERS and k not in ('cholasailor', 'chalukyaspear', 'chalukyaspearbroken', 'srivijayasoldier', 'forestbowman'))      # nobody sees them dying: struck, they only reel
 
 for k, v in KIN.items():
     pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if not (k in SPARED and q[0] in ('die', 'rot'))]
     for table in (pe.TIMES, pe.TWIN):
         if v in table: table[k] = table[v]
+for k in ka.FOOT_GEAR: pe.SETS[k] = [q for q in pe.SETS[k] if q[0] in ('idle', 'walk', 'hurt')]; pe.TWIN[k] = {a: b for a, b in pe.TWIN.get(k, {}).items() if a < 16 and b < 16}      # the old ministers do not fight: they stand, walk and, struck, reel
+pe.SETS['chalukyaspearbroken'] = [(a, n, it, (lambda i, m, a=a, q=q: ve.broken(pe.frame_pose('spearman', a, i, m, q))) if a not in ('die', 'rot') else q) for a, n, it, q in pe.SETS['chalukyaspearbroken']]      # the rank is broken: the same man with his shield down
 pe.SETS['chanakya'] = [('idle', 12, '', lambda i, n: teacher(i, n)), ('walk', pe.NW, '', None), ('hurt', 2, '', lambda i, n: teacher(0, 12, 14 - 6 * i))]; pe.TIMES['chanakya'] = {'idle': 6.4}; pe.TWIN['chanakya'] = {}      # he never lifts a hand against anybody
 pe.SETS['timmarasu'], pe.TIMES['timmarasu'], pe.TWIN['timmarasu'] = pe.SETS['chanakya'], pe.TIMES['chanakya'], {}      # the minister speaks and does not fight
 for who, work in WORKERS.items():      # a worker stands, walks and works: a stonecutter breaks stone with his long hammer
@@ -131,7 +134,8 @@ def shortblade(ha):
 
 
 pe.OWN = (*pe.OWN, *KIN); ma.SIZES.update(SIZES); ma.JOB = JOB; X.SIZE = SIZES[WHO_]; pe.WHAT = WHO_
-gu.ARMS.update(rajaraja={'sword': ma.khanda()}, cholasailor={'sword': shortblade}, muhammadkhan={'sword': gu.sabre}, krishnadevarayafoot={'sword': ma.khanda()}, figueiredo=gu.ARMS['matchlockman'], virabhadra={'sword': ma.khanda()}, rautaraya={'sword': ma.khanda(True)}, stonecutter={'pick': vi.sledge}, killedar={'sword': gu.sabre}, kondaji={'sword': ma.firangi()}, annajidatto={'sword': gu.sabre}, chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
+if WHO_ in ve.FOOT_GEAR: X.SW, X.SH, X.SAX, X.SAY = X.fit(268, 200, 130, 130)      # room for the long spear
+gu.ARMS.update(araiyan={'spear': ve.long_spear}, fleetcommander={'sword': ma.khanda()}, sangrama={'sword': ma.khanda(True)}, vijayaditya={'sword': ma.khanda()}, rajarajanarendra={'sword': ma.khanda(True)}, chalukyaspear={'spear': ve.long_spear}, chalukyaspearbroken={'spear': ve.long_spear}, kannaranayaka={'sword': ka.staff}, machayanayaka={'sword': ka.staff}, rajaraja={'sword': ma.khanda()}, cholasailor={'sword': shortblade}, muhammadkhan={'sword': gu.sabre}, krishnadevarayafoot={'sword': ma.khanda()}, figueiredo=gu.ARMS['matchlockman'], virabhadra={'sword': ma.khanda()}, rautaraya={'sword': ma.khanda(True)}, stonecutter={'pick': vi.sledge}, killedar={'sword': gu.sabre}, kondaji={'sword': ma.firangi()}, annajidatto={'sword': gu.sabre}, chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
                devabhata={'sword': ma.khanda(True)}, paranjothi={'sword': ma.khanda(True)}, ratipala={'sword': ma.khanda()}, ranamalla={'sword': ma.khanda(True)}, alauddin={'sword': gu.sabre}, surjanhada={'sword': ma.khanda(True)}, puriking={'sword': ma.khanda(True)})
 
 
@@ -227,7 +231,16 @@ def men(J, role, sp, pel, hd, gold):
     """What each of the men has of his own."""
     if J.get('shield') and KIN[role] == 'swordsman':
         for o in list(J['shield'].children_recursive): bpy.data.objects.remove(o)
-        if role not in ('annajidatto', 'moropant', 'shaistakhan', 'alauddin', 'surjanhada'): ma.dhal(J['shield'], .152)
+        if role not in ('annajidatto', 'moropant', 'shaistakhan', 'alauddin', 'surjanhada', *ka.FOOT_GEAR): ma.dhal(J['shield'], .152)
+    if role in ka.FOOT_GEAR: ka.minister(J, role, sp, pel, hd)
+    if role == 'araiyan': ve.armlets(J); ve.shawl(sp, '#f6efe0', '#a3201f'); [bpy.data.objects.remove(o) for o in list(J['shield'].children_recursive)]; ve.big_shield(J['shield'], .190)
+    if role == 'fleetcommander': ve.turban(hd, '#f4ecd8', '#1f6a6a'); ve.armlets(J); ve.shawl(sp, '#1f6a6a', '#f0c25c')
+    if role == 'sangrama': ka.bare(hd); rj.tiered_crown(hd); ve.armlets(J)
+    if role == 'vijayaditya': ve.turban(hd, '#2f5c2a', '#f0c25c'); ve.armlets(J); ve.shawl(sp, '#e6d6ae', '#2f5c2a')
+    if role == 'rajarajanarendra': ka.bare(hd); ve.hair_band(hd); ve.armlets(J); ve.shawl(sp, '#f6efdf', '#2f7a6a')
+    if role in ve.FOOT_GEAR and J.get('shield'):      # the Chalukya spearman: a large round shield in place of the common long one
+        for o in list(J['shield'].children_recursive): bpy.data.objects.remove(o)
+        ve.big_shield(J['shield'])
     if role == 'chanakya':
         for q in [o for o in J['root'].children_recursive if o.type == 'MESH' and o.data.materials and o.data.materials[0] == gold]: bpy.data.objects.remove(q)      # no gold on him
         for o in list(hd.children):      # shaved: the common hair and the wrap go
