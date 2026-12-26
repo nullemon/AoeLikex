@@ -848,3 +848,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py rende
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story granaries_story_3
 CAST=/tmp/introriv40_01 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 8-15
 mkdir -p render-out/lookout && python3 tools/blender/lookout.py render-out/lookout lookout_a3
+mkdir -p render-out/gold && python3 tools/blender/scenery.py render-out/gold iron2
