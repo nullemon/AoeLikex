@@ -698,7 +698,7 @@ export class Renderer {
 
   // The heap burns out, then only smoulders.
   drawEmbers(ctx, r) {
-    if (/^(bags|trench)/.test(r.type)) return;
+    if (/^(bags|trench|ditch)/.test(r.type) || (r.type === "wall" && r.age === 10)) return; // earth does not burn
     if (r.type === 'camp') { const t = performance.now() / 1000, left = 1 - r.t / 12; for (const [x, y, z] of [[-13, 2, 0.7], [9, -4, 0.8], [2, 8, 0.6]]) { if (r.t < 24) smoke(ctx, r.sx + x, r.sy + y - 4, 0.6, t, r.look + x, 0.6 * (1 - r.t / 24), r.t < 10 ? 'smoke' : 'ash'); if (left > 0) fire(ctx, r.sx + x, r.sy + y, z * (0.35 + 0.65 * left), t, r.look + x); } return; } // canvas burns down on the spot
     const t = performance.now() / 1000, was = this.burning.get(r.x + ',' + r.y), n = Math.max(1 + r.size, was ? was.n : 0);
     for (let k = 0; k < n; k++) {

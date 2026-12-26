@@ -24,7 +24,7 @@ const HARD = 1.15, RANKS = 0.8; // with all three groups drilled one fires while
 
 export const kayamkulam = {
   places: { CAMP, YARD, TEST, GATE, SOUTHB, EASTB, FIELD, ROAD: ROAD.map(tiles), YARDR, TESTR, GROUP, GROUPS }, // for the practice players
-  names: ['Travancore', 'Kayamkulam'], flags: ['travancore', 'none'], // 'none': no flag is drawn. Kayamkulam's own flag is being drawn elsewhere; its key will be 'kayamkulam': put it here when the picture is there
+  names: ['Travancore', 'Kayamkulam'], flags: ['travancore', 'kayamkulam'],
   nobuild: true, notrain: true, weather: 'fair', most: 90,
   land: coast.with({
     starts: [M.Camp, M.OpenField], sights: [['campfire', 80.5, 12.5], ['campbales', 84.5, 7.5], ['campspears', 67.5, 5.5], ['pots', 72.5, 6.5], ['haystack', 66.5, 11.5], ['cart', 80.5, 24.5], ['well', 76.5, 20.5], ['campfire', 39.5, 62.5], ['campspears', 44.5, 61.5], ['well', 84.5, 44.5]],
@@ -36,10 +36,10 @@ export const kayamkulam = {
   setup(g) {
     begin(g, { test: 0, tested: 0, base: 0, groups: 0, drill: 0, sally: 0, came: [], open: 0, out: 0, outAt: 0, broke: 0, brokeAt: 0, first: [], yield: 0, won: 0, rush: 0, rushed: 0, told: {} }); know(g, coast.open);
     clear(g, (e) => far(e, CAMP) < 8 || far(e, YARD) < 7 || far(e, TEST) < 8 || far(e, SOUTHB) < 4 || far(e, EASTB) < 4 || (e.x > O + 31 && e.x < O + 52 && e.y > O + 36 && e.y < O + 63) || (e.x > O + 72 && e.x < O + 90 && e.y > O + 29 && e.y < O + 52));
-    ramparts(g, coast, 1); for (const e of g.ents) if (e.kind === 'building') { calm(e); if (e.type === 'wall') e.style = 7; } // the lines of Kollam: palm trunks, sand and stones. Nobody gets in today, and nobody breaks them
-    homes(g, [['house', 75, 32], ['house', 78, 32], ['house', 75, 38], ['house', 84, 39], ['house', 86, 44], ['house', 82, 46], ['storehouse', 77, 36], ['house', 85, 48]], 1);
+    ramparts(g, coast, 1); for (const e of g.ents) if (e.kind === 'building') { calm(e); if (/^(wall|gate)/.test(e.type)) e.style = 9; } // the lines of Kollam: palm trunks, sand and stones. Nobody gets in today, and nobody breaks them
+    homes(g, [['keralahouse', 75, 32], ['keralahouse2', 78, 32], ['keralahouse', 75, 38], ['keralahouse2', 84, 39], ['keralahouse', 86, 44], ['keralahouse2', 82, 46], ['storehouse', 77, 36], ['keralahouse', 85, 48]], 1);
     quarter(g, [[74, 16, 2, 2], [79, 20, 1, 2], [2, 65, 3, 3], [9, 70, 2, 2]]); // Quilon de Sima, and the town of Kayamkulam far behind the field: nobody fights there
-    homes(g, [['house', 22, 51], ['house', 25, 51], ['house', 22, 54], ['storehouse', 25, 54]], 1); // where the palace of Krishnapuram stands; it is never stormed
+    homes(g, [['keralahouse', 22, 51], ['keralahouse2', 25, 51], ['keralahouse', 22, 54], ['storehouse', 25, 54]], 1); // where the palace of Krishnapuram stands; it is never stormed
     for (const [x, y] of [[-4, -3], [1, -5], [4, -1], [-5, 2], [2, 3]]) calm(raise(g, 'camp', 0, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
     for (const [x, y] of [[33, 60], [37, 62], [45, 62], [49, 60]]) calm(raise(g, 'camp', 1, O + x, O + y));
     mapped(g);

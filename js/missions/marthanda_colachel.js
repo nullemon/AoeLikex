@@ -41,11 +41,11 @@ export const colachel = {
   setup(g) {
     begin(g, { boat: 0, came: [], got: [], inside: [], landed: 0, sortie: 0, went: [], out: 0, more: 0, known: 0, fish: 0, heard: 0, roof: ROOF[g.difficulty], aimed: 0, blast: 0, white: 0, told: {} }); know(g, bay.open);
     clear(g, (e) => (e.x > FORT.x0 - 5 && e.x < FORT.x1 + 7 && e.y > FORT.y0 - 13 && e.y < FORT.y1 + 6) || [CAMP, RAJAH, DUNES, MOUTH, EAST, SOUTH].some((p) => far(e, p) < 7) || far(e, VILLAGE) < 3);
-    ramparts(g, bay, 1); for (const e of g.ents) if (e.kind === 'building' && e.owner === 1) { calm(e); if (e.type === 'wall') e.style = 7; } // earth and palm trunks: nobody storms it
+    ramparts(g, bay, 1); for (const e of g.ents) if (e.kind === 'building' && e.owner === 1) { calm(e); if (/^(wall|gate)/.test(e.type)) e.style = 9; } // earth and palm trunks: nobody storms it
     // inside: the long roof with the powder, the rice beside it, sheds for the soldiers, the commander's hut, and the church of the fishermen, which is nobody's target
     const roof = raise(g, 'powderhouse', 1, O + 63, O + 60); if (roof) { calm(roof); roof.maxHp = roof.hp = g.task.roof + 500; g.task.roofId = roof.id; }
     const rice = calm(raise(g, 'storehouse', 1, O + 63, O + 63)); if (rice) g.task.riceId = rice.id;
-    for (const [x, y] of [[55, 61], [58, 61], [55, 64], [59, 58]]) { const b = calm(raise(g, 'house', 1, O + x, O + y)); if (b) b.style = 2; }
+    for (const [x, y, k] of [[55, 61, ''], [58, 61, 2], [55, 64, 2], [59, 58, '']]) { const b = calm(raise(g, 'keralahouse' + k, 1, O + x, O + y)); if (b) b.style = 2; }
     const church = raise(g, 'fisherchurch', 1, O + 56, O + 68); if (church) { calm(church); church.style = 2; }
     for (const [x, y] of [[-4, -3], [1, -5], [4, -1], [-5, 2]]) calm(raise(g, 'camp', 0, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
     calm(raise(g, 'camp', 0, Math.round(RAJAH.x) - 2, Math.round(RAJAH.y) - 3));

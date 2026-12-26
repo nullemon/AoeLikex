@@ -966,8 +966,8 @@ export const UNITS = {
     brief: 'Fires from behind the fence. Needs its powder.',
     desc: 'One of the small guns of the wooden fort. It fires from behind the fence, as long as the powder is safe.',
   },
-  powderload: { // it can be led about: a grenade thrown near it is what it fears. Bales, no cart: no ox stands where anything can be struck
-    name: 'Fort Powder', sight: 'campbales', unarmed: true, hp: 320, armor: 3, range: 0.5, cooldown: 9, speed: 1.6, los: 4, pop: 0,
+  powderload: { // it can be led about: a grenade thrown near it is what it fears. Kegs on a hand-cart with two men: no ox stands where anything can be struck
+    name: 'Fort Powder', unarmed: true, hp: 320, armor: 3, range: 0.5, cooldown: 9, speed: 1.6, los: 4, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.5, space: 0.6,
     brief: 'Keep it far from the fence when grenades fly.',
     desc: 'All the gunpowder of the fort. Keep it far from the fence when grenades are thrown: one spark, and the guns are silent.',
@@ -1459,14 +1459,14 @@ export const BUILDINGS = {
   // passive: soldiers do not attack it of their own accord, only when it bars their way. line: laid as a row, from one point to another.
   // names, costs, sturdy (times hp): for each age.
   wall: {
-    name: 'Wall', names: { 1: 'Palisade', 3: 'Granite Wall', 4: 'Red Fort Wall', 7: 'Barrier of Felled Trees' }, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
+    name: 'Wall', names: { 1: 'Palisade', 3: 'Granite Wall', 4: 'Red Fort Wall', 7: 'Barrier of Felled Trees', 8: 'Bamboo Fence', 9: 'Palm Stockade', 10: 'Earth Rampart' }, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
     cost: { wood: 4, stone: 8 }, costs: { 1: { wood: 8 }, 3: { stone: 14 }, 4: { stone: 18 } }, time: 7, los: 1, armor: 4, armors: { 1: 2 }, passive: true, line: true,
     brief: 'Elephants and engines break it. Swords are slow.',
     desc: 'Choose where it begins and ends. Villagers build it piece by piece. Elephants and swords can break it.',
   },
   // w, h: tiles along the two sides of the map, where a building is not square. door: which of them the owner's people can walk through
   gate_x: {
-    name: 'City Gate', names: { 1: 'Bamboo Gate', 3: 'Granite Gate', 4: 'Red Fort Gate' }, size: 4, w: 4, h: 1, door: [1, 2], hp: 900, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
+    name: 'City Gate', names: { 1: 'Bamboo Gate', 3: 'Granite Gate', 4: 'Red Fort Gate', 9: 'Stockade Gate', 10: 'Rampart Gate' }, size: 4, w: 4, h: 1, door: [1, 2], hp: 900, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
     cost: { wood: 50, stone: 60 }, costs: { 1: { wood: 60 }, 3: { wood: 40, stone: 100 }, 4: { wood: 40, stone: 130 } }, time: 40, los: 3, armor: 4, armors: { 1: 2 }, passive: true,
     brief: 'Opens for your people. Enemies must break it.',
     desc: 'Opens for your own people. Enemies must break it. You can put it into a wall.',
@@ -1522,20 +1522,31 @@ export const BUILDINGS = {
   },
   // ---- alaboi (js/missions/lachit_alaboi.js). art: the picture of another building until its own is there (js/sprites.js)
   ditch_x: {
-    name: 'Trench with Bamboo Points', art: 'trench_x', size: 2, hp: 260, cost: {}, time: 10, los: 2, armor: 9, passive: true, walkable: true,
+    name: 'Trench with Bamboo Points', size: 2, hp: 260, cost: {}, time: 10, los: 2, armor: 9, passive: true, walkable: true,
     brief: 'It stops a few horses. Then it is trodden flat.',
     desc: 'A ditch with pointed bamboo in it. Your men step over it. A horse that rides in is stuck for a while. After a few horses it is trodden flat.',
   },
   // ---- colachel (js/missions/marthanda_colachel.js). art: the picture of another building until its own is there
   powderhouse: {
-    name: 'The Long Roof', art: 'storehouse', size: 2, hp: 1000, cost: {}, time: 10, los: 3, armor: 0, passive: true,
+    name: 'The Long Roof', size: 2, hp: 1000, cost: {}, time: 10, los: 3, armor: 0, passive: true,
     brief: 'A long shed with a roof of palm leaves.',
     desc: 'A long wooden shed with a roof of palm leaves, beside the rice store of the fort. What lies under it, the Dutch have told nobody.',
   },
   fisherchurch: {
-    name: 'Church of the Fishermen', art: 'house2_a2', size: 2, hp: 900, cost: {}, time: 10, los: 3, armor: 9, passive: true, // in the battle it is calm (fled): nothing aims at it, nothing harms it
+    name: 'Church of the Fishermen', size: 2, hp: 900, cost: {}, time: 10, los: 3, armor: 9, passive: true, // in the battle it is calm (fled): nothing aims at it, nothing harms it
     brief: 'It belongs to the fishermen. No gun points at it.',
     desc: 'The church of the fishermen of Colachel, inside the works of the Dutch. Nobody aims at it, and nothing harms it.',
+  },
+  // houses of Kerala and the hall of the Ahoms: they stand in the battles and are nobody's target
+  keralahouse: {
+    name: 'House of Kerala', size: 2, hp: 500, cost: {}, time: 10, los: 3, armor: 2, passive: true,
+    brief: 'Timber and a steep roof against the rain.',
+    desc: 'A house of timber and laterite with a steep roof against the monsoon rain.',
+  },
+  ahomhall: {
+    name: 'Hall of the Ahoms', size: 4, hp: 1500, cost: {}, time: 10, los: 5, armor: 3, passive: true,
+    brief: 'Bamboo, timber and thatch, raised on posts.',
+    desc: 'A long hall of bamboo and timber under a roof of thatch, as the Ahoms built them.',
   },
   // a covered way of planks and earth, under which miners go forward to a wall: one piece of it. The two lie along the two sides of the map
   trench_x: {
@@ -1560,7 +1571,8 @@ export const BUILDINGS = {
 // The battles of the campaigns were balanced with the older, shorter times and keep them: BATTLE_TIME.
 export const BATTLE_TIME = { town: 90, house: 16, storehouse: 22, farm: 14, barracks: 35, range: 35, stable: 40, elephantpen: 50, market: 30, tower: 35, malik: 100, gate_x: 30, gate_y: 30 };
 BUILDINGS.trench_y = { ...BUILDINGS.trench_x };
-BUILDINGS.ditch_y = { ...BUILDINGS.ditch_x, art: 'trench_y' };
+BUILDINGS.ditch_y = { ...BUILDINGS.ditch_x };
+BUILDINGS.keralahouse2 = { ...BUILDINGS.keralahouse };
 BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
 for (const table of [UNITS, BUILDINGS]) for (const d of Object.values(table)) if (d.brief) Object.defineProperty(d, 'brief', { enumerable: false }); // brief: the desc in two short lines, for the panel. A mission that copies a unit and gives it its own desc does not take the brief along.
 export const nameOf = (type, age) => (BUILDINGS[type].names && BUILDINGS[type].names[age]) || BUILDINGS[type].name;

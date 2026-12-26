@@ -444,7 +444,7 @@ export class Sprites {
   }
   // Pictures of the building site (tools/blender/rise.py): those of the ages now reached are at hand, and of one that is about to begin.
   siteSheets(age) {
-    const all = this.man.rises || {}, old = (k) => (k.match(/_a(\d)$/) || [0, 1])[1];
+    const all = this.man.rises || {}, old = (k) => (k.match(/_a(\d+)$/) || [0, 1])[1];
     for (const k in all) if (+old(k) === age || k.startsWith('mend')) this.sheet(all[k].file);
   }
   fetchRise(m) { return !!this.sheet(m.file); }

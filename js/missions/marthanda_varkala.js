@@ -44,8 +44,8 @@ export const varkala = {
   setup(g) {
     begin(g, { rode: [], came: [], wave: 0, body: 0, beaten: 0, south: 0, alone: 0, gone: 0, fuse: 0, blown: 0, back: 0, told: {} }); know(g, coast.open);
     clear(g, (e) => (e.x > FORT.x0 - 4 && e.x < FORT.x1 + 5 && e.y > FORT.y0 - 4 && e.y < FORT.y1 + 5) || far(e, FORWARD) < 7 || far(e, DUTCH) < 9 || far(e, KOLLAM) < 8 || far(e, POST) < 8 || far(e, RIDERS) < 6);
-    ramparts(g, coast, 0); for (const e of g.ents) if (e.kind === 'building' && e.owner === 0) { if (e.type === 'wall') { e.style = 7; e.maxHp = e.hp = 300; } else { e.maxHp = e.hp = 1000; } } // a fence of palm trunks with sand and stones between them
-    for (const [type, x, y] of [['house', 61, 49], ['house', 61, 52], ['house', 61, 55], ['house', 61, 58], ['storehouse', 73, 51]]) { const b = calm(raise(g, type, 0, O + x, O + y)); if (b) b.style = 2; }
+    ramparts(g, coast, 0); for (const e of g.ents) if (e.kind === 'building' && e.owner === 0) { if (e.type === 'wall') { e.style = 9; e.maxHp = e.hp = 300; } else { e.style = 9; e.maxHp = e.hp = 1000; } } // a fence of palm trunks with sand and stones between them
+    for (const [type, x, y] of [['keralahouse', 61, 49], ['keralahouse2', 61, 52], ['keralahouse', 61, 55], ['keralahouse2', 61, 58], ['storehouse', 73, 51]]) { const b = calm(raise(g, type, 0, O + x, O + y)); if (b) b.style = 2; }
     for (const [x, y] of [[-6, -4], [-2, -7], [-7, 0]]) calm(raise(g, 'camp', 0, Math.round(POST.x) + x, Math.round(POST.y) + y));
     for (const [x, y] of [[-4, -3], [0, -5], [3, -1], [-5, 2], [0, 3]]) calm(raise(g, 'camp', 1, Math.round(DUTCH.x) + x, Math.round(DUTCH.y) + y));
     for (const [x, y] of [[-4, -2], [0, -4], [-3, 3], [2, 2]]) calm(raise(g, 'camp', 1, Math.round(KOLLAM.x) + x, Math.round(KOLLAM.y) + y));
