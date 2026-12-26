@@ -2,10 +2,10 @@
 
 A test for the owner. **Nothing in the game was changed.**
 
-- Game: branch `claude/wizardly-curie-rkbddg`, commit `f17c58e`, served from port 8104. Tested on 26 December 2026 with Playwright 1.66.1 on Windows 11 (Core Ultra 9 185H, Intel Arc and NVIDIA RTX 4060 Laptop).
+- Game: branch `claude/wizardly-curie-rkbddg`, commit `f17c58e`, served from port 8104. Tested on 26 and 27 December 2026 with Playwright 1.66.1 on Windows 11 (Core Ultra 9 185H, Intel Arc and NVIDIA RTX 4060 Laptop).
 - Browsers: Chromium 161, Firefox 162.0.1 and WebKit 27.2 at 1920 x 1080. Phones: Chromium **pretending** to be an iPhone 17 and a Galaxy A55, upright and sideways. No real phone and no real Safari was used.
 - In each: start screen, Controls, volume and the other settings, the story before Chittor, an open match, a house, a barracks, a spearman, scrolling and zooming, one minute of Chittor (the first battle of Maharana Pratap). Clicks and taps were made as a player makes them.
-- **The computer was very busy** with other work during all runs (about 90% of the processors). Loading times and frame times below are therefore worse than a player would see. What is listed as a fault does not depend on that, unless it says so.
+- **The computer was very busy** with other work during nearly all runs (about 90% of the processors). Loading times and frame times below are therefore worse than a player would see. What is listed as a fault does not depend on that, unless it says so.
 
 ## What to mend first
 
@@ -24,7 +24,7 @@ Leave a match with Menu, Main screen (or reload the page once the game has loade
 
 `TypeError: can't access property "buildings", this.man is null` (`sprites.js:378`, from `ui.js:250`, `chapters.js:89`, `main.js:435`)
 
-Firefox keeps the state of buttons over a reload. "Begin" was enabled, so it comes back enabled. `finish()` in `js/chapters.js:89` takes an enabled "Begin" to mean that the artwork is there, asks for the pictures, and the error ends `main.js` before `sprites.load()` is reached. Measured: on the first visit the button is disabled while loading, after the reload it is enabled, and the page was still stuck after 150 seconds. A new tab loads normally. Chromium is not affected. WebKit was not tested for this.
+Firefox keeps the state of buttons over a reload. "Begin" was enabled, so it comes back enabled. `finish()` in `js/chapters.js:89` takes an enabled "Begin" to mean that the artwork is there, asks for the pictures, and the error ends `main.js` before `sprites.load()` is reached. Measured: on the first visit the button is disabled while loading, after the reload it is enabled, and the page was still stuck after 150 seconds. A new tab loads normally. Chromium and WebKit are not affected.
 
 Possible cure: `autocomplete="off"` on `#btn-start` in `index.html`, or ask for `app.sprites.man` instead of the button.
 
@@ -110,27 +110,44 @@ At 1920 x 1080 the sheet needs 485 px and has 438. On opening, the focus is set 
 | Story page, Next, Previous, Back, Skip | yes | yes | yes, see below | yes / yes | yes / yes |
 | Narration | yes | yes | **not testable** | yes / yes | yes / yes |
 | House | yes | yes | yes | yes / yes | yes / yes |
-| Barracks and a spearman | yes | yes | **not finished** | yes / yes | yes / yes |
+| Barracks and a spearman | yes | yes | yes, second try | yes / yes | yes / yes |
 | Scroll, zoom, small map | yes | yes | yes | yes / yes | yes / yes |
-| Back to the main screen, Continue | yes | **no (1)** | **not reached** | yes / yes | yes / yes |
-| A minute of Chittor | yes | yes | 42 s | attack-move (4) / same | 45 s / yes, both with (4) |
+| Back to the main screen, Continue | yes | **no (1)** | yes | yes / yes | yes / yes |
+| A minute of Chittor | yes | yes | yes, second try | attack-move (4) / same | 45 s / yes, both with (4) |
 
 - **WebKit and sound:** Playwright's WebKit for Windows has no Web Audio at all, so the narration could not be tried. This says nothing about Safari. Without sound the story turns its pages by itself, as intended.
-- **WebKit and speed:** it ran at about 2 frames per second, and the game's clock falls behind at that speed. The barracks was not finished in the time given, so no soldier was trained there.
+- **WebKit and speed:** this build draws without the graphics card and ran at about 2 frames per second, and the game's clock falls behind at that speed. In the first try the barracks was not finished in the time given; in the second, with more time, all of it worked.
 - Room for the land: 77% to 88% of the height of the screen wherever it was measured.
 - "Battle cries: off" in the volume sheet is the owner's choice and not a fault.
 
 <!-- FRAMES -->
 ## Frame times while scrolling a large town
-**Not yet measured reliably.** The town is ready: built by the game's own computer player, 60 buildings and 30 people in Kila Age, 3001 things on the map. The first try, with all processors at 91% from other work, gave 1.6 frames per second on the Intel card. That tells of the busy computer and not of the game. The measurement is to be repeated when the computer is quiet.
+The town was built by the game's own computer player: 60 buildings and 30 people in Kila Age, 3001 things on the map. The view ran over it for 10 seconds at a time. One run at a time, 27 December, 00:36 to 00:48. A frame of 16.7 ms is 60 per second, 33 ms is 30.
 
-Measured on the way, with the same busy computer, so at best a lower limit:
+**Chromium, 1920 x 1080, NVIDIA RTX 4060 Laptop** (two runs, all processors together at 73% to 80%, much of it other work)
 
-| | Frames per second | Middle frame | Slowest 5% over |
-|---|---|---|---|
-| Chromium 1920 x 1080, graphics card, small town, scrolling | 38 | 9 ms | 62 ms |
-| Chromium 1920 x 1080, graphics card, a minute of Chittor | 32 | 17 ms | 88 ms |
-| Chromium 1920 x 1080, **no** graphics card, small town | 4 | 233 ms | 417 ms |
+| | Frames per second | Middle frame | Slowest 5% over | Slowest 1% over | The game's own work, middle |
+|---|---|---|---|---|---|
+| Standing still | 45, 47 | 17 ms | 38 to 50 ms | 54 to 63 ms | 13 to 14 ms |
+| Scrolling, first pass | 26, 29 | 33 to 38 ms | 88 to 113 ms | 133 to 167 ms | 33 to 35 ms |
+| Scrolling, second pass | 26, 28 | 38 to 42 ms | 67 to 75 ms | 129 to 150 ms | 38 to 40 ms |
+| Scrolling, zoomed right out | 37, 39 | 25 ms | 38 ms | 104 to 108 ms | 21 to 22 ms |
+
+**The others**
+
+| | Load | Standing still | Scrolling | Middle frame, scrolling |
+|---|---|---|---|---|
+| Chromium as Android phone, sideways, NVIDIA | 64% to 78% | 74 per second | 53 and 71 | 8 ms |
+| Chromium 1920 x 1080, Intel Arc | 60% to 75% | 4 | 3 | 296 to 300 ms |
+| Firefox 1920 x 1080 | 91% | 4 | 1 | 1100 to 1200 ms |
+| WebKit 1920 x 1080, no graphics card | 91% | 2 | 0.5 | 2300 ms |
+
+What this says:
+- With the NVIDIA card, scrolling a large town at 1920 x 1080 ran at **about half of 60 frames per second**. Nearly the whole frame is the game's own work in JavaScript and drawing calls, so the time goes on the processor's side, and a faster card alone would help little.
+- The second pass over the same land is no quicker than the first, so it is not only the first painting of the ground that costs time.
+- **The computer was never idle.** These are lower limits; on a free computer the numbers will be better, by how much is not known. The same test at 91% load gave 9 per second instead of 26 to 29.
+- The rows for Intel, Firefox and WebKit are **not** fit to judge the game by. Other programs were drawing at the same time, Firefox and WebKit were measured only at 91%, and all browsers ran without a window. Playwright's Firefox may not use the graphics card for this at all; that was not checked. The Intel card and Firefox deserve a second test on a free computer, because many players have just that.
+- The phone row is a small screen on a strong computer, not the speed of a phone. With the processor slowed four times on the busy computer the battle ran at about 1 frame per second, which is no fair picture of a phone either.
 <!-- /FRAMES -->
 
 ## Pictures
