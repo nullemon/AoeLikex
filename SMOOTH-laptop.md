@@ -198,7 +198,7 @@ Frame times of every run:
 
 1. **Never paint more than one or two whole ground pieces in one frame.** `paint()` in `js/render.js:498` paints a piece at once wherever there would be a hole. In the first zoom out this happened for up to 19 pieces in one frame, and those frames took up to 552 ms, nearly all of it ground. That is the half-second stop of part 1. For a hole, something cheap for a moment would do: one flat colour, or a very coarse picture of the whole land made while loading.
 2. **Make `groundWork` cheaper** (`js/ground.js:342`): 28% of all time on the NVIDIA card, by far the largest item. It reckons every point of the ground one by one. A worker (a second thread) would take it out of the frames altogether.
-3. **Fewer single pictures per frame.** About 1050 are drawn in every frame of the town, from some 530 small canvases and 34 image files. This matters most on the Intel graphics.
+3. **Fewer single pictures per frame.** About 1050 are drawn in every frame of the town, from some 530 small canvases and 34 image files. On the Intel graphics the smoothing of the pictures matters far more (`station/intel-drawing.md`).
 
 These are proposals from the measurements; none was tried. Everything here is `smooth_a.patch` on 6eb9b0b. The branch has had a renewed smoothing since (47f8119), which was not measured.
 
@@ -250,6 +250,7 @@ Then one kind of drawing was left out at a time, after all ground was painted (t
 | everything (nothing is drawn) | 240, 240 | 240, 237 |
 | instead: ground drawn piece by piece, as in `old` | 3.1, 4.0 | 61, 64 |
 
+- **Corrected on 27 December (`station/intel-drawing.md`):** the real cause on the Intel graphics is the smoothing of the pictures. With `imageSmoothingQuality` "low" the town runs at 97 to 111 pictures a second instead of 11 to 19, with all small canvases still drawn.
 - On the Intel graphics **the many small canvases cost the most of what I could separate**; large pictures (ground sheet, fog) hardly count. The ground as one sheet, new in `smooth`, about doubles the speed there.
 - **Part of the cause stays open:** without any pictures it still made only 11 to 18 frames a second. What is left then (shapes, shadows, writing, the small map) was not separated.
 - The Intel numbers swing by up to a half from round to round. The load was 90%, and the Intel card also drew the desktop and other browser windows. The NVIDIA card was shared with Blender during parts of this evening.
