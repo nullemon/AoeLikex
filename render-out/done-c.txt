@@ -595,3 +595,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_truth_5
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_truth_3
 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_truth_2
+OVER=1.5 python3 tools/blender/story_early.py render-out/story vatapi_truth_1
