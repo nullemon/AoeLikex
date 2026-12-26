@@ -624,3 +624,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes amarsingh:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhamashah:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mangalesha:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagasena:5
