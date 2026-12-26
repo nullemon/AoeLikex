@@ -277,6 +277,16 @@ class Ferry(Boat):
         s.foam(t, .5 if go else 0, .8); bpy.context.view_layer.update()
 
 
+class Laden(Bachari):
+    """The same boat carrying soldiers over the water: seven men sit close on the bottom boards between the paddlers, their shields beside them."""
+    def build(s):
+        Bachari.build(s); c = Crew('swordsman'); s.crews.append(c); arms = [o for j in c.J.get('items', {}).values() for o in (j, *j.children_recursive)]; c.mine = [o for o in c.mine if o not in arms]; [setattr(o, 'hide_render', True) for o in arms]      # the swords stay in their sheaths
+    def men(s, anim, i, n, t, M, F):
+        Bachari.men(s, anim, i, n, t, M, F); c = s.crews[4]; w = math.sin(PI2 * t)
+        c.seat(pe.P(hL=(74, 10), hR=(74, -10), kL=96, kR=96, sp=10 + 2 * w, head=-4, hy=6 * w, aL=(30, 8, 0), aR=(30, 8, 0), eL=58, eR=58), 0)
+        c.set([M @ Matrix.Translation((x, .03 * (-1) ** k, .19)) @ Matrix.Rotation(R((7, -9, 4, -6, 10, -5, 6)[k]), 4, 'Z') for k, x in enumerate((1.34, .86, .38, -.10, -.58, -1.06, -1.50))])
+
+
 class Swimmer(Boat):
     """One who has jumped and swims to the bank: head, shoulders and arms over the water."""
     L = 1.; DEEP, OUT = -.64, -.16
@@ -569,11 +579,11 @@ class Chola(Galbat):
         s.foam(t, 1 if go else 0, 1.5); bpy.context.view_layer.update()
 
 
-BOATS = dict(flotsam=Flotsam, watersplash=Splash, dutchship=Dutch, cholaship=Chola, bachari=Bachari, rivferry=Ferry, swimmer=Swimmer, kosa=Kosa, galbat=Galbat, ghurab=Ghurab, rivghurab=Nawab, englishship=English)
-px.SETS['bachari'] = px.SETS['kosa'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 8, '', None), ('die', 8, '', None)]; px.SETS['swimmer'] = [('walk', 8, '', None), ('idle', 4, '', None), ('land', 6, '', None)]; px.SETS['flotsam'] = [('idle', 4, '', None)]; px.SETS['watersplash'] = [('attack', 8, '', None)]; px.SETS['rivferry'] = [('idle', 4, '', None), ('walk', 8, '', None)]; px.SETS['galbat'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
+BOATS = dict(bachari_laden=Laden, flotsam=Flotsam, watersplash=Splash, dutchship=Dutch, cholaship=Chola, bachari=Bachari, rivferry=Ferry, swimmer=Swimmer, kosa=Kosa, galbat=Galbat, ghurab=Ghurab, rivghurab=Nawab, englishship=English)
+px.SETS['bachari'] = px.SETS['kosa'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 8, '', None), ('die', 8, '', None)]; px.SETS['swimmer'] = [('walk', 8, '', None), ('idle', 4, '', None), ('land', 6, '', None)]; px.SETS['flotsam'] = [('idle', 4, '', None)]; px.SETS['bachari_laden'] = [('idle', 4, '', None), ('walk', 8, '', None)]; px.SETS['watersplash'] = [('attack', 8, '', None)]; px.SETS['rivferry'] = [('idle', 4, '', None), ('walk', 8, '', None)]; px.SETS['galbat'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
 px.SETS['cholaship'] = [('idle', 2, '', None), ('walk', 8, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
 px.SETS['ghurab'] = px.SETS['rivghurab'] = px.SETS['englishship'] = px.SETS['dutchship'] = [('idle', 2, '', None), ('walk', 4, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
-TEST = dict(flotsam='0,1,2,3', watersplash='1,3,5,7', cholaship='0,2,12,21', dutchship='0,2', bachari='0,6,14,23', rivferry='0,6', swimmer='8,10,12,15,17', kosa='0,8', galbat='0,6', ghurab='0,2', rivghurab='0,2', englishship='0,2'); FRAME = dict(flotsam=(260, 180, 130, 100), watersplash=(240, 260, 120, 190), cholaship=(760, 640, 380, 440), dutchship=(1120, 860, 560, 610), bachari=(420, 330, 210, 215), rivferry=(330, 290, 165, 185), swimmer=(120, 100, 60, 60), kosa=(420, 330, 210, 215), galbat=(540, 460, 270, 310), ghurab=(760, 640, 380, 440), rivghurab=(760, 640, 380, 440), englishship=(1120, 860, 560, 610))
+TEST = dict(bachari_laden='0,6', flotsam='0,1,2,3', watersplash='1,3,5,7', cholaship='0,2,12,21', dutchship='0,2', bachari='0,6,14,23', rivferry='0,6', swimmer='8,10,12,15,17', kosa='0,8', galbat='0,6', ghurab='0,2', rivghurab='0,2', englishship='0,2'); FRAME = dict(bachari_laden=(420, 330, 210, 215), flotsam=(260, 180, 130, 100), watersplash=(240, 260, 120, 190), cholaship=(760, 640, 380, 440), dutchship=(1120, 860, 560, 610), bachari=(420, 330, 210, 215), rivferry=(330, 290, 165, 185), swimmer=(120, 100, 60, 60), kosa=(420, 330, 210, 215), galbat=(540, 460, 270, 310), ghurab=(760, 640, 380, 440), rivghurab=(760, 640, 380, 440), englishship=(1120, 860, 560, 610))
 if __name__ == '__main__' and JOB[0] == 'wake': wake(OUT, *(('boatwake_big', 7., 2) if JOB[1:2] == ['big'] else ()))      # the big one at half the sharpness: its sheet would else be four times as large
 elif __name__ == '__main__':
     kind = JOB[1] if JOB[0] == 'sheet' else JOB[0]; px.MOUNTED = (*px.MOUNTED, kind); px.Mounted = BOATS[kind]; px.SIZE = .75; px.SW, px.SH, px.SAX, px.SAY = core.fit(*FRAME[kind])
