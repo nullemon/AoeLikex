@@ -68,7 +68,7 @@ export class Renderer {
     this.N = game.map.size;
     this.fog.width = this.fog.height = this.N + 4;
     this.miniBase.width = this.miniBase.height = this.N;
-    this.fogVersion = -1; this.miniT = 0;
+    this.fogVersion = -1; this.told = null; this.miniT = 0;
   }
 
   resize() {
@@ -679,12 +679,29 @@ export class Renderer {
     }
   }
 
+  // Rock, water and thick wood that nobody can enter, with seen land all round: no black hole stays in the middle of it.
+  round(map, explored) {
+    const N = this.N, told = new Uint8Array(N * N), done = new Uint8Array(N * N), trees = this.closed && this.closed.map === map ? this.closed.set : (this.closed = { map, set: new Set(map.nodes.filter((o) => o.type === 'tree').map((o) => o.j * N + o.i)) }).set;
+    const shut = (k) => (map.steep && map.steep[k]) || (map.out && map.out[k]) || map.terrain[k] === T_WATER || trees.has(k);
+    for (let s = 0; s < N * N; s++) {
+      if (done[s] || explored[s] || !shut(s)) continue;
+      const list = [s]; let sound = true, within = 0; done[s] = 1;
+      for (let n = 0; n < list.length; n++) {
+        const k = list[n], i = k % N; if (!(map.out && map.out[k])) within++;
+        for (const q of [i ? k - 1 : -1, i < N - 1 ? k + 1 : -1, k - N, k + N]) { if (q < 0 || q >= N * N || explored[q] || done[q]) continue; if (!shut(q)) { sound = false; continue; } done[q] = 1; list.push(q); }
+      }
+      if (sound && within < 400) for (const k of list) told[k] = 1;
+    }
+    return told;
+  }
+
   updateFog(game) {
     this.fogVersion = game.fogVersion;
     const N = this.N, p = game.players[0];
     const id = this.fogCtx.createImageData(N, N), d = id.data;
     const a = new Float32Array(N * N);
-    for (let n = 0; n < N * N; n++) { const q = game.map.near[n]; a[n] = p.visible[q] ? 0 : p.explored[q] ? 105 : 255; } // beyond the edge as at the edge
+    const told = this.told = this.round(game.map, p.explored);
+    for (let n = 0; n < N * N; n++) { const q = game.map.near[n]; a[n] = p.visible[q] ? 0 : p.explored[q] || told[q] ? 105 : 255; } // beyond the edge as at the edge
     // soften the edge: average each tile with its neighbours
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       let sum = 0, cnt = 0;
@@ -711,7 +728,7 @@ export class Renderer {
     for (let q = 0; q < N * N; q++) {
       const n = map.near[q], t = map.terrain[n];
       let c = t === T_DIRT && map.land.soil ? col[t].map((v, m) => v * map.land.soil[m]) : col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
-      if (!p.explored[n]) continue; // the bare cloth shows
+      if (!p.explored[n] && !(this.told && this.told[n])) continue; // the bare cloth shows
       {
         const occ = map.occ[n], hill = map.steep && t !== T_WATER && t !== T_FORD; // real country: js/lands.js
         if (hill && map.steep[n]) c = rock; else if (hill && map.relief[n] > 0.4) c = c.map((v, m) => (v + rock[m]) / 2);
