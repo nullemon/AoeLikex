@@ -68,3 +68,10 @@ mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidy
 mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidya_a2
 mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidya_a3
 mkdir -p render-out/vidya && python3 tools/blender/rise.py render-out/vidya vidya_a4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_tipu.py render-out/story annagudi_truth_4
