@@ -39,10 +39,10 @@ export const alaboi = {
     for (let x = 121; x <= 125; x++) if (g.canPlace(0, 'wall', O + x, O + 64, true)) g.addBuilding('wall', 0, O + x, O + 64, true);
     if (g.canPlace(0, 'gate_y', O + 125, O + 68, true)) g.addBuilding('gate_y', 0, O + 125, O + 68, true);
     for (let y = 65; y <= 75; y++) if ((y < 68 || y > 71) && g.canPlace(0, 'wall', O + 125, O + y, true)) g.addBuilding('wall', 0, O + 125, O + y, true);
-    for (const [x, y] of [[128, 65], [128, 72]]) calm(raise(g, 'camp', 0, O + x, O + y));
+    for (const [x, y] of [[128, 65], [128, 72]]) calm(raise(g, 'camp', 0, O + x, O + y)); calm(raise(g, 'ahomhall', 0, O + 130, O + 67));
     for (const [x, y] of [[-6, -5], [-1, -7], [4, -6], [7, -2], [6, 4], [-7, 1], [-4, 6], [1, 7]]) calm(raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
     for (const [x, y] of [[57, 71], [60, 70], [62, 73], [58, 75], [61, 76]]) { const b = calm(raise(g, 'house', 0, O + x, O + y)); if (b) b.style = 1; } // Dadara: the people have left
-    for (const b of g.ents) if (b.kind === 'building') { calm(b); if (b.owner === 0) b.style = 1; } know(g, () => 0); mapped(g);
+    for (const b of g.ents) if (b.kind === 'building') { calm(b); if (b.owner === 0) b.style = b.type === 'wall' ? 8 : 1; } // the bank of the Ahoms: earth with a bamboo fence, and a bamboo gate know(g, () => 0); mapped(g);
     // the four lines of the Ahoms, and Lachit Borphukan on the rise behind them
     put(g, 'lachit', 0, HILL.x, HILL.y);
     ranks(g, 'spearman', 0, at(134, 15), 28, 14); ranks(g, 'swordsman', 0, at(138.5, 15), 12, 12); ranks(g, 'archer', 0, at(141.5, 15), 14, 14); ranks(g, 'matchlockman', 0, at(144.5, 15), 8, 8);

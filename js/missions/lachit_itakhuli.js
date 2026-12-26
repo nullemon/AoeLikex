@@ -153,6 +153,9 @@ export const itakhuli = {
       for (const u of men) { u.gar = 1; u.relief = 1; u.day = { x: O + 34 + (u.id % 5), y: O + 40 + (u.id % 3) }; } T.ships += men.length; ping(g, LANDING); say(g, 'A second ship lands its men. They follow the first to the west gate.', true);
     }
     for (const u of gar) if (u.relief === 1) { if (inFort(u) || u.leg >= 4) { u.relief = 2; u.firm = 1; u.order = null; } else if (!u.order || u.order.t !== 'attack' || !g.byId.get(u.order.id) || far(u, g.byId.get(u.order.id)) > 7) march(g, [u], [[19, 64], [24.6, 51.8], [26.5, 47], [27, 41], [32, 41]], true); }
+    if (T.fell && T.landed2 && g.time > T.landed2 + 20 && !T.back && Math.floor(g.time) % 4 === 0 && Math.floor(g.time - dt) % 4 !== 0) { // the fort has given up: the men from the ships do not wait in it, they go for whoever is left
+      const ours = mine(g, 0).filter((u) => !u.fled && u.type !== 'potbearer'); for (const u of gar) if (u.relief === 2 && (!u.order || u.order.t !== 'attack') && ours.length) { u.firm = 0; const t = ours.reduce((b, v) => (far(u, v) < far(u, b) ? v : b)); g.cmdMove([u], t.x, t.y, true); }
+    }
     const fresh2 = mine(g, 1).filter((u) => u.relief && u.gar && !u.fled), fort = gar.filter((u) => !u.relief);
     if (T.landed2 && !T.back && fresh2.length <= T.ships * BACK[lvl]) { T.back = g.time; for (const u of fresh2) { u.out = 2; u.gar = 0; } say(g, 'The men from the ships turn back to the river.'); ping(g, WEST); }
 

@@ -64,17 +64,17 @@ export const earthwall = {
     BANK.forEach((s) => s.tiles.forEach(([x, y], i) => { if (!s.gap.includes(i)) this.raise(g, x, y, FIRM); }));
     for (const [x, y] of HOUSES) { const b = calm(raise(g, 'house', 0, O + x, O + y)); if (b) b.style = 1; }
     for (const [x, y] of [[-5, -3], [1, -6], [5, -1], [-2, 4], [4, 5]]) calm(raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
-    for (const [x, y] of [[4, -4], [5, 2]]) calm(raise(g, 'camp', 0, Math.round(POST.x) + x, Math.round(POST.y) + y));
+    for (const [x, y] of [[4, -4], [5, 2]]) calm(raise(g, 'camp', 0, Math.round(POST.x) + x, Math.round(POST.y) + y)); calm(raise(g, 'ahomhall', 0, Math.round(POST.x) + 7, Math.round(POST.y) - 2)); // the hall of the commander, behind the line: nobody's target
     know(g, land.open); mapped(g);
     put(g, 'lachit', 0, POST.x, POST.y); put(g, 'archer', 0, POST.x - 4, POST.y + 2, 22, 11); put(g, 'matchlockman', 0, POST.x - 4, POST.y + 6, 10, 10); put(g, 'spearman', 0, POST.x - 3, POST.y - 5, 22, 11);
     for (const u of put(g, 'villager', 0, KEKURI.x - 4, KEKURI.y + 4, 14, 7)) { u.fled = true; u.home = 0; u.basket = 1; u.def = UNITS.basketman; }
     for (const u of put(g, 'villager', 0, JURIA.x - 6, JURIA.y + 1, 16, 4)) { u.fled = true; u.home = 1; u.basket = 1; u.def = UNITS.basketman; }
     const R = put(g, 'ramsingh', 1, CAMP.x, CAMP.y)[0]; R.fled = true; R.umbrella = true; for (const u of [...put(g, 'rajput', 1, CAMP.x - 3, CAMP.y + 3, 8, 4), ...put(g, 'mughalhorse', 1, CAMP.x + 3, CAMP.y + 3, 8, 4), ...put(g, 'matchlockman', 1, CAMP.x, CAMP.y - 4, 6, 6)]) { u.fled = true; u.camp = 1; }
   },
-  raise(g, x, y, hp) { // one piece of bank: until an earth bank is drawn, the palisade of the first age
+  raise(g, x, y, hp) { // one piece of bank: earth with a bamboo fence on it (wall style 8)
     if (!g.canPlace(0, 'wall', O + x, O + y, true)) return null;
     for (const u of g.ents) if (u.kind === 'unit' && !u.dead && Math.floor(u.x) === O + x && Math.floor(u.y) === O + y) { const s = BANK.reduce((b, q) => (far(u, q.at) < far(u, b.at) ? q : b)), side = u.owner ? s.front : s.behind, d = far(u, side) || 1, p = g.map.nearestPassable(Math.floor(u.x + (side.x - u.x) / d * 2), Math.floor(u.y + (side.y - u.y) / d * 2)); if (p) { u.x = p[0] + 0.5; u.y = p[1] + 0.5; u.path = null; u.order = null; } }
-    const b = g.addBuilding('wall', 0, O + x, O + y, true); b.style = 1; b.maxHp = b.hp = hp; b.seen = true; b.look = 0; return b; // look: the painter sets it when he first draws the piece; until then a plain one, for whoever asks how tall it is
+    const b = g.addBuilding('wall', 0, O + x, O + y, true); b.style = 8; b.maxHp = b.hp = hp; b.seen = true; b.look = 0; return b; // look: the painter sets it when he first draws the piece; until then a plain one, for whoever asks how tall it is
   },
 
   judge(g) {
