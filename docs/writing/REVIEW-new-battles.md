@@ -11,7 +11,8 @@ Read on 26 December 2026. Nothing was merged and no builder's file was changed.
 | Two Roads (`maski`), A Jar of Water (`ganges`), The War Gate (`srivijaya`) | Emperor Rajendra Chola | `claude/build-chola`, `f692dee`: see “Battles five to eleven” |
 | Fifteen Days (`warangal`), The Old Queen (`chandupatla`) | Rani Rudrama Devi | `claude/build-rudrama`, `40e82a9`: the same part |
 | A Night on the Bare Earth (`bareearth`), The Grain of the Empire (`granaries`) | Samrat Skandagupta | the same |
-| The Elephants of Toramana (`risthal`), Three Friends and One Enemy (`sondani`) | King Prakashadharma, King Yashodharman | `claude/build-rudrama`, `40e82a9`: see the last part |
+| The Elephants of Toramana (`risthal`), Three Friends and One Enemy (`sondani`) | King Prakashadharma, King Yashodharman | `claude/build-rudrama`, `40e82a9`: see its own part |
+| Itakhuli, The Wall of Earth, Alaboi, The Lost Winter (`varkala`) | Lachit Borphukan, Maharaja Marthanda Varma | `claude/build-lachit`, `598ce05`: see the last part |
 
 The parts down to “Could not be checked” are about the first three battles. Every later battle has its own part at the end.
 
@@ -694,4 +695,157 @@ This battle has its review in the first part of this file (`07654a1`). At `40e82
 
 - **The stones themselves:** we read the English translations on Wikipedia.
 - **The first settlement of Risthal,** the road, the ford and the course of the stream about 515.
+- **The battles in play:** read, not played.
+
+---
+
+# Lachit Borphukan's three battles, and Maharaja Marthanda Varma's Varkala
+
+Read on 26 December 2026 in `claude/build-lachit` at `598ce05`. Nothing was merged and no builder's file was changed. The main source of the builder, S. K. Bhuyan's book of 1947, was read again for this review.
+
+## The questions you asked
+
+| Question | Answer |
+|---|---|
+| Is the player ever the person? | **No.** All four stories speak about the person, in the past |
+| Is a legend told as fallen? | **Yes, once in an ending:** `earthwall` says “Lachit Borphukan has fallen”. Also three cards in `js/data.js` say “If he falls, all is lost”. “Is struck down” (`itakhuli`, `alaboi`) is close to it and should be “is wounded” too. Varkala says “The Maharaja is carried from the fort”: good |
+| Are titles missing? | **Yes, for Raja Ram Singh:** almost every message says only “Ram Singh”. Lachit Borphukan is always written well. In Varkala one truth sentence says “the king” |
+| Do the parts “As built in the game” say honestly what is guessed? | **Yes, very well, in all four.** One thing is missing in `alaboi`: see number 1 |
+| Does a holy place stand on or near a field? | **Yes, at Itakhuli and at Varkala.** Both are kept out of the fight. See the table at the end |
+
+## The most important
+
+1. **Alaboi did not “begin well”.** In Bhuyan's book the first **three lines** of the Ahom army were broken first, with heavy losses. Only then did Lachit Borphukan order his men to dig trenches, in the middle of the battle, and those trenches stopped the riders. The game lets the men dig before the fight. That is a fair rule, but the place file and the truth text should say it.
+2. **The fate of Firuz Khan is told in two ways.** The Assamese chronicles say that he was captured. The Mughal account, printed at the end of Bhuyan's own book (appendix IX), says that he and most of his men died fighting. The truth text gives only the first as a fact.
+3. **“Lachit Borphukan has fallen”** must become “is wounded”.
+4. **“Raja” is missing** before Ram Singh in about a dozen places.
+
+## Itakhuli (`itakhuli`)
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| Itakhuli is today's Sukreswar hill, on the south bank | Right | Bhuyan says so; [Sukreswar Temple](https://en.wikipedia.org/wiki/Sukreswar_Temple) also |
+| Middle of the hill 26.1861 N, 91.7420 E, temple 200 m north-west | Right | Temple at 26.1878, 91.7410: 210 m |
+| Umananda 26.1966 N, 91.7451 E | Right | OpenStreetMap |
+| About 2 November 1667, by night, after two months | Right | Bhuyan: midnight, “November 2, 1667 or near about” |
+| The spies put water into the guns; no name given | Right | Bhuyan, page 27 |
+| Bagh Hazarika is tradition | Right | [Bagh Hazarika](https://en.wikipedia.org/wiki/Bagh_Hazarika) puts it on the north bank; the builder says so |
+| The king gave Lachit Borphukan a sword with a golden hilt | Right | “a gold-hafted sword” |
+| His father had been a bondsman | Right | Bhuyan |
+| “Four years before” the old king had to give up Guwahati | **Small mistake** | The treaty was made in January 1663: nearly **five** years |
+| Firuz Khan chased to the Manas and captured | **Sources differ** | See number 2 |
+| Most of the soldiers in the fort were killed | Supported by the Mughal account | |
+| Dighali tank, used as a dockyard | Right | [Dighalipukhuri](https://en.wikipedia.org/wiki/Dighalipukhuri) |
+| Outline of the fort, the gates, five guns, five pots | Cannot be known | The file says so clearly |
+
+**Truth, now:** “The Mughal governor, Firuz Khan, was chased to the Manas river and captured.” **Better:** “Assamese chronicles say that the Mughal governor, Firuz Khan, was chased to the Manas river and captured. A Mughal book says that he died fighting.”
+
+| Where | It says | Better |
+|---|---|---|
+| Story | “Four years before, the Mughals had made the old king give up Guwahati” | Nearly five years before, the Mughals had made the old king give up Guwahati |
+| Ending | “Lachit Borphukan is struck down” | Lachit Borphukan is wounded |
+| Message | “The gate of Itakhuli is open.” | Good, keep |
+| Message | “Stand the men with the pots at the foot of the hill. They climb one by one.” | Put the men with the pots at the foot of the hill. They climb one by one. |
+| Ending | “The guns still speak” | The guns still fire |
+| Truth | “He gave the task of winning Guwahati back to Ram Singh of Amber” | … to Raja Ram Singh of Amber |
+
+## The Wall of Earth (`earthwall`)
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| Raja Ram Singh at Agyathuri, about 3 April 1669 | Right | Bhuyan writes “Agiathuti” |
+| Twenty-one Rajput chiefs | Right | Bhuyan |
+| Lachit Borphukan asked why he had come, to win days | Right | Bhuyan: “we want to know why he has come to our country”; “a few days' delay was desirable” |
+| “Thieves' affairs” | Right | The same words |
+| The uncle; one historian says that the chronicles do not have it | Right | Arup Kumar Dutta in [Scroll](https://scroll.in/article/1042246/scroll_in) |
+| Whoever neglected his duty would pay with his life | Right | Bhuyan |
+| One measured point of the old bank near Amingaon | Right as copied | We could not open the handwritten sheet for a second look |
+| Which pieces were open, and how wide; three letters; two attacks | Ours | The file says so |
+
+| Where | It says | Better |
+|---|---|---|
+| Ending | “Lachit Borphukan has fallen” | Lachit Borphukan is wounded |
+| Text under it | “Without its commander the line was only a heap of earth.” | His guards carried him across the river, and without him the line did not hold. |
+| Story, goals, messages, panel | “Ram Singh” | Raja Ram Singh |
+| Story | “So there had to be no open ground.” | So he wanted to leave no open ground. |
+| Message | “They are coming at the bank. Archers up!” | They are coming to the bank. Archers, forward! |
+| Message | “An answer has come, polite and firm. Keep digging.” | Good, keep |
+| In the game | The bank is still called “Palisade” | Bank of Earth, as soon as there is a name for it |
+
+The story of the uncle is told as tradition, with the doubt beside it. That is the right way.
+
+## Alaboi (`alaboi`)
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| About 5 August 1669 | As Wikipedia says | [Battle of Alaboi](https://en.wikipedia.org/wiki/Battle_of_Alaboi) also carries a warning that its facts are disputed |
+| Women's clothes and a handful of axes from the king | Right | Bhuyan |
+| The plain between the Brahmaputra and the Sesa | Right | Bhuyan |
+| Where Alaboi hill is | Cannot be known | Written in bold at the top of the file: very honest |
+| “It began well” | **Not so** | See number 1 |
+| Mir Nawab was captured | Right | By Luthuri Rajkhowa |
+| Raja Ram Singh was angry about the false numbers | Right | He had been told of 20,000 men, and 40,000 came |
+| Madanavati led the first charge and was shot; Persian writers do not name her | Right | |
+| Ten thousand Ahom soldiers reported dead | Right as “reported” | |
+| Three hundred thousand rupees offered for Guwahati | Right | “three lakhs” |
+| Raja Ram Singh stays at his tent | Differs | Bhuyan: he watched from the seat on his elephant |
+| Trenches dug before the fight | **Ours, but not said** | Add it to “As built in the game” |
+
+**Truth, now:** “it began well. The Ahoms stopped the first Mughal force at their trenches and captured its commander, Mir Nawab.” **Better:** “the first lines of the Ahoms were broken. Then Lachit Borphukan ordered his men to dig trenches, and there they stopped the first Mughal force and captured its commander, Mir Nawab.”
+
+| Where | It says | Better |
+|---|---|---|
+| Ending | “Lachit Borphukan is struck down” | Lachit Borphukan is wounded |
+| Text under it | “Without him nobody could have held Guwahati.” | His men carried him behind the bank, and the others lost heart. |
+| Message | “Dust on the plain. Ram Singh has let all his horsemen go.” | Dust on the plain. Raja Ram Singh has sent all his horsemen. |
+| Story | “on ground that Ram Singh would have chosen” | on ground that Raja Ram Singh would have chosen |
+| Message | “There is no shame in the road back.” | There is no shame in going home. |
+| Message | “Stand your men in the marked rings, and they dig.” | Put your men in the marked rings, and they will dig. |
+| Message | “The rider in armour is hit. Riders of the first line carry Madanavati from the field.” | Good, keep |
+
+## The Lost Winter (`varkala`)
+
+| Claim | Verdict | What we found |
+|---|---|---|
+| Powder store near Kollam blown up by a grenade, 12 November 1739 | Right | [Travancore–Dutch War](https://en.wikipedia.org/wiki/Travancore%E2%80%93Dutch_War) |
+| Stockade on the hill of Varkala, given up in December | Right | The same page: 5,000 soldiers |
+| Chanda Sahib in the south | Right; when, is argued about | The builder says so |
+| The Maharaja's answer about invading Europe | Right | The State Manual has it too, “with his canoes and fishermen” |
+| The Dutch forced the river at Attingal in February 1740 | Right | 20 February |
+| Fewer than 800 of Kollam's 8,000 men stayed | Not checked | From the diary, which is in Dutch. Wikipedia says that Kollam lost half its army and the rest fled |
+| Few new soldiers came | Right | 105 and 70 |
+| Forty-two nobles put to death | Not found again | Please give the page in the place file |
+| There was no fight for the stockade | Right | Written in the place file and under “unsure”, **but not in the truth text** |
+| Janardana temple 8.7319 N, 76.7100 E | Right | OpenStreetMap |
+
+The player holds the fort in the game, and in truth it was left without a fight. A player should read that. **Truth, now:** “and by 22 December the hill was given up”. **Better:** “and by 22 December the hill was given up without a fight. The battle for the fort is ours.”
+
+| Where | It says | Better |
+|---|---|---|
+| Truth | “His neighbours had reason to fear the king” | His neighbours had reason to fear the Maharaja |
+| Ending | “The Maharaja is carried from the fort” | Maharaja Marthanda Varma is wounded |
+| Story | “Their governor threatened to invade him.” | Their governor threatened to invade Travancore. |
+| Story | “He had one army. Divide it well.” | Good, keep |
+| Message | “The powder store near Kollam has blown up! Fall back.” | Good, keep |
+| Three cards in `js/data.js` | “If he falls, all is lost.” | If he is wounded, the battle is lost. |
+
+## Holy places on or near the fields
+
+| Place | Where | Is it safe? |
+|---|---|---|
+| **Sukreswar temple** | On the hill of Itakhuli itself, 200 m from the middle of the fort | Built about 1744, so it was not there in 1667. A grove is kept free on its spot. Good. Please say on the last page that a temple stands there today |
+| **Umananda** | Island in the river, tile 40, 6 | The temple is from 1694, but the island was holy long before. No soldier can reach it. Good |
+| **Aswakranta** | North bank | Outside the reach of the game |
+| **Kamakhya** | West of Guwahati | Outside this land |
+| **Mounds near Dadara** | Tile 68, 30, south-east of the Mughal camp | Honoured as graves today. Only wood in the game. Good. Keep tents and trenches away from it |
+| **Janardana temple, Varkala** | Tile 89.6, 44.3; the south gate of the fort is 22 tiles away | Never a target and nobody is sent there. But **nothing marks the ground**, so a player may walk soldiers over it without knowing. A name on the map, or closed ground until a picture exists, would be better |
+| **Papanasam beach, Varkala** | Tile 89, 51 | People bring offerings for their dead here. The place file names the beach only as a gap in the cliff. Please add that it is holy, and keep fights and camps away |
+| The Wall of Earth | – | We found no temple on this land either |
+
+The place file also tells openly that the Dutch burnt temples on the march of January 1740, and that the game does not show it. That is honest and right.
+
+## Could not be checked
+
+- **Captain Hackert's diary and Mark de Lannoy's book** on Varkala; the handwritten sheets on the earth banks.
+- **The old river bank of 1667 to 1671,** and the places marked “guessed”.
 - **The battles in play:** read, not played.
