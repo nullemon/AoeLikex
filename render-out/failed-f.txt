@@ -13,3 +13,8 @@ exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film
 08:19.671  render           | Saved: '/home/user/AoeLikex/render-out/introfilm36/horses/0005.png.part.png'
 picture 5 317.5 s
 Killed
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 7,19,31,43,55,67,79,91
+picture 7 310.1 s
+12:59.470  render           | Saved: '/home/user/AoeLikex/render-out/introfilm36/horses/0019.png.part.png'
+picture 19 284.6 s
+Killed
