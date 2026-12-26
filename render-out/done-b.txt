@@ -865,3 +865,4 @@ mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall
 mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_y_a3
 mkdir -p render-out/boats3 && for w in ghurab:2; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/bigwall && python3 tools/blender/age2.py render-out/bigwall wall_a2
+mkdir -p render-out/bigwall && python3 tools/blender/basalt_gate.py render-out/bigwall gate_x_a5
