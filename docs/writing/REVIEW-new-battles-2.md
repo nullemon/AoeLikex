@@ -12,6 +12,38 @@
 
 **Be careful with the verdicts.** The game stood still while the players thought, so they had more time than a real person. Later chapters were opened by marking earlier ones as won. The machine has no graphics card. The voices were left out.
 
+## At a glance
+
+| Battle | Tries | Won at | Can a slow newcomer win? |
+|---|---|---|---|
+| The Lords Who Would Not | lost, won | 8:23 | yes, on try 2 or 3 |
+| Fifteen Days | won (lesser victory) | 8:00 | with luck |
+| The Old Queen | won | 8:20 | yes |
+| A Night on the Bare Earth | won | 8:21 | yes |
+| The Grain of the Empire | lost, won with 5 soldiers left | 7:45 | with luck |
+| The Elephants of Toramana | lost, lost, won | 7:44 | with luck, hardly on try 1 |
+| Three Friends and One Enemy | won | 7:54 | yes |
+| A Jar of Water | lost, won with 2 men to spare | 6:56 | with luck |
+| The War Gate | lost, won 27 seconds before the end | 7:56 | with luck |
+
+Every battle was won within three tries, and none stopped with a program error. (The only page errors were missing files.)
+
+## The worst faults of all nine
+
+1. **The Elephants of Toramana:** nobody tells the plan (hide among the trees, lure the riders in), and nobody says that a taken elephant walks home only while three men stay beside it. Both early defeats came from this. The defeat sheet does not mention the trees.
+2. **The Grain of the Empire:** the goal “Save four of six” is reached, and then the great storehouse, one of the four, burns and the battle is lost. No warning, no clock.
+3. **The Lords Who Would Not:** the battle is lost while the Rani still shows 35% health, and the warning comes at 40%.
+4. **The War Gate:** “Leave a guard here” is said once, at 0:03, and stands neither in the goal nor in the hint.
+5. **A Jar of Water:** four groups of riders come from Bengal, one is announced. The defeat sheet names only the kings on the way.
+6. **Fifteen Days:** “train soldiers” is refused, because 71 people live where there is room for 70. A broken gate stays open without a word.
+7. **The Old Queen:** the victory text says “The camp was lost” even when it was held.
+
+**The same fault in several battles:** men run after beaten riders by themselves and die one by one (The Elephants of Toramana, The War Gate, The Old Queen, Three Friends and One Enemy). A rule “men with a place to guard go back to it” would help everywhere. On the Chola branch, messages also run out while the game is paused.
+
+**Texts to mend before recording or publishing:** “If he falls, all is lost” on the cards of Prince and Samrat Skandagupta (`js/data.js:1436`, `:1437`, `:1442`, `:1443` on `claude/build-rudrama`): better “If he is wounded, the battle is lost.” “King” is missing before Toramana and Mihirakula in goals and messages (list in part 2). “Keep Rani Rudrama Devi alive” is better as “Keep Rani Rudrama Devi safe”. “1 rebels” and “1 riders” need the singular.
+
+**For the owner to decide:** the truth text of The Old Queen says plainly that the Rani had died and that historians think Amba-deva’s men killed her. It is what the stone and the historians say; is it to stay so plain?
+
 ## Rani Rudrama Devi
 
 ### The Lords Who Would Not (`orugallu`)
@@ -119,9 +151,44 @@ Not seen: a cart robbed, lancers behind a false flight, Samrat Skandagupta wound
 
 ## King Yashodharman
 
-*`risthal`: still being played.*
+### The Elephants of Toramana (`risthal`)
+Medium. Try 1: **lost at 5:27**, "Too few are left" (3 elephants taken, 0 home). Try 2: **lost at 6:27**, "Too few are left" (3 of 4 home). Try 3: **won at 7:44**, "The elephants of Malwa" (39 lost, 18 left).
+Slow newcomer: **with luck**, and hardly on the first try. Everything hangs on one trick (fight among the trees), and its best explanation came only in try 3.
 
-*`sondani`: still being played.*
+1. **The trick with the trees is told too late and only to those who already do it.** (stops play) The hint says "Drive the riders away from the elephants first". So I marched to the riders over open land; 57 men lost to 18 riders at a time. "Their riders are fast. Stay among the trees!" comes when the arrows already fly. The really good message, "The riders will not come among the trees by themselves. Show them a few horsemen, and ride back.", comes only if ten men already stand in a grove after 0:50. With it the first troop was beaten for about 5 men. `js/missions/yashodharman.js:120`, hint in the same battle. *Idea:* put it into the hint: "Hide the army among the trees, lure the riders there with a few horsemen, then surround the elephants."
+2. **The light circles on the small map are not explained.** (confusing) There are five: four groves and the cane field at home, all alike. I took a grove for the goal and the goal for a meadow. *Idea:* name them on the land ("Grove", "Home"), or give home its own colour.
+3. **Nobody says that a taken elephant goes home by itself, but only with men beside it.** (stops play) In try 1 I took all three at 1:45 and then sent the army ahead to the camp, as the hint "lead them home" suggests. The elephants stood still for a minute and a half, without a word. They can be selected and get the soldiers' orders, but obey none. The first message is "The riders have taken an elephant back. Do not leave one alone on the road.", and that is too late. In fact idle men walk along by themselves, and three are enough (`js/missions/yashodharman.js:25`, `:111`, `:112`). *Idea:* when the first driver climbs down: "The elephant walks home by itself while three men stay beside it. Leave them where they are." And after 5 seconds alone: "The elephant has stopped. Send men to it."
+4. **What the defeat sheet said, and whether it was the real cause.** "Toramana had kept his elephants, and King Prakashadharma had lost his army. Get the riders away first, and be patient." Half right. In try 2 the first half was wrong: three of his elephants stood in our cane field. The real causes: in try 1 I left the elephants alone and was caught between two parts of the column; in try 2 my own men ran after the riders over the open land, a few at a time. The word "trees" is missing. `js/missions/yashodharman.js:192`. *Idea:* "The riders cannot be caught in the open. Fight them among the trees, and call the men back when they run after them." Use another first sentence when elephants are already home.
+5. **Our men run after the riders by themselves.** (unfair) Each time the army stood together in the open, it was spread over the whole picture 15 seconds later, and died in small groups. A slow newcomer cannot call them back fast enough. *Idea:* let men near a grove or an elephant stop after a few steps.
+6. **The second part comes while the first elephants are still on the road.** (unfair) Always at 3:21; the road home needs about 80 to 100 seconds. In tries 2 and 3 the elephants were on their way then. *Idea:* wait for 30 seconds more, or until the first one is home.
+7. **It is won with "3 of 4".** (looks wrong) The last elephants were taken but still on the road when Toramana rode away and the victory sheet came. The goal still said "Elephants home: 3 of 4". *Idea:* say "The road is free. The last ones will follow by themselves." (`js/missions/yashodharman.js:155` counts taken elephants, the goal counts those at home.)
+8. **Thick dust hides the elephants.** (looks wrong) The dust of the column stays while it stands still, just where one must see who stands round the elephants. *Idea:* no dust while the column rests.
+9. "Still with Toramana: 0" is red although it is good news. (small)
+
+Good: the picture of the ring that closes, with its bar; elephants that cannot be harmed; the message "Show them a few horsemen, and ride back."
+
+Owner's text rules: In goals and messages "Toramana" stands without his title ("Still with Toramana", "Leave Toramana for now", "Toramana is leaving", `js/missions/yashodharman.js:161`), while the story says "King Toramana". The button strip shows only "Prakashadharma". Otherwise none.
+
+Not seen: frightened elephants, King Prakashadharma wounded, "Toramana keeps his elephants".
+
+### Three Friends and One Enemy (`sondani`)
+Medium. Try 1: **won at 7:54**, "Mihirakula bows" (77 enemies beaten, 38 lost, 42 left). No defeat, so no defeat sheet was seen.
+Slow newcomer: **yes**. About ten orders were enough. All three wishes were kept at 1:11, all were ready at about 7:02, and more than five minutes were left before the rain.
+
+1. **"The right" is not on the right of the picture.** (confusing) The enemy stands in the east, so the right of the line is at the bottom of the picture and the left at the top. No text says it. Only the ring on the small map and the message "King Yashodharman's own men are standing there" (0:28) help. *Idea:* "wants the right: the lower ring on the small map".
+2. **The second wish has two halves, and the second half comes only when the first is done.** (small) I took my men away from the right; then came "The second ally will not leave the left open. Send some of the king's own men there" (`js/missions/yashodharman.js:264`). It is a good message, but it came as a surprise. *Idea:* say both at once: "Change places with the second ally: his men to the right, the king's own men to the left."
+3. **Own men and allies look the same.** (confusing) All wear red and stand mixed near the tents. The button Army shows "80 soldiers" and counts them all, the allies too. One cannot see which men count as "the king's own men". *Idea:* another colour or a small flag for each ally, and own men only under the button Army.
+4. **After "Now, together!" the wish of the first ally still looks urgent.** (confusing) The goal shows "Villages: 0 of 4 men, 1:44 left" in red during the whole last attack. In fact nobody goes home any more once the attack has begun (`js/missions/yashodharman.js:268` and `:269`). A careful player would send men back and lose time. *Idea:* change it to "First ally: he is attacking".
+5. **The guard at the villages ran away after the riders.** (confusing) At the second ride round the south the goal fell from 6 men to 0 of 4 in five seconds, yet hardly a man was lost (63 to 62 soldiers). So the men had left the ring, most likely behind the riders (guess), and nobody said so; the only message was the general "Your people are under attack". The ring is small (`js/missions/yashodharman.js:262`). The warning "Riders are going round the south" came 14 seconds earlier, which is good. *Idea:* let the guard walk back into the ring by itself, or say: "The guard has left the villages. Send the men back."
+6. **Long quiet waits.** (small) From 1:50 to 3:18 and from 4:20 to 5:11 there is nothing to do. The bars show the progress, so it is not unclear, only slow.
+7. **King Mihirakula bows at 68%.** (looks wrong) The goal "Drive Mihirakula away (68%)" makes one expect to fight until 0%. In fact he gives up when only three of his camp guards are left and our men are near (`js/missions/yashodharman.js:300`), or at 30% (`js/data.js:397`). *Idea:* show the guards instead: "Mihirakula's guards: 9".
+8. **The clock of the first ally may lie.** (read in the code only) The goal showed "0 of 4 men, 1:52 left". But when riders are among the villages and no guard is there, he goes home after about 20 seconds (`js/missions/yashodharman.js:207`, `:269`). *Idea:* show the shorter clock then.
+
+Good: this is the clearest of the four battles. Each ally has his own line with a bar and a clock; every wish is told in words and marked with a ring that turns from red to white; the three allies attack by themselves.
+
+Owner's text rules: "Mihirakula" stands without his title in goals, messages and the victory text ("Drive Mihirakula away", "Mihirakula is bowing his head", "Mihirakula had bowed before King Yashodharman", `js/missions/yashodharman.js:315`, `:298`, `:321`), but as "King Mihirakula" in the story and in one defeat text (`:324`). The defeat texts end with advice to the player ("Ask each of them what he wants, and do not forget it.", read in the code only). No text says that a legend has died.
+
+Not seen: an ally going home, the rain, King Yashodharman wounded.
 
 ## Emperor Rajendra Chola
 
@@ -153,7 +220,7 @@ Slow newcomer: with luck. The first try will often be lost over the ships. After
 4. **The gate stands still if the men walk at their own speed.** I sent the men ahead towards the ships as a newcomer would. They left the gate behind at once, and it stopped after four seconds. A right click on the gate brings the men to it, but they do not go on with it. So one must give a new short order every 10 to 12 seconds for about three minutes. With the short time left this is tiring. The words are clear, though ("It moves only while four soldiers walk beside it"). `js/missions/rajendra_sea.js:101`–`102`. *Idea:* let men who are sent to the gate with a right click walk beside it until they get another order.
 5. **How much time is needed is not known until too late.** From the alarm there are 6:45. The guard, the work on the gate (2:20 with ten men or more) and the way back took me 6:17, with about 25 seconds wasted. Nothing says that the way back alone takes over three minutes. `js/missions/rajendra_sea.js:16`. *Idea:* when the gate lies on its rollers, say "The way to the ships takes about three minutes".
 6. **"38 at work" is not true.** Only ten men count; the others could guard. The goal shows all who stand near. `js/missions/rajendra_sea.js:92`, `:123`. *Idea:* "10 at work (that is enough), 28 free to fight".
-7. **The guard at the ships walks away.** They follow the beaten enemy along the bank into the harbour (seen at 3:37 and 4:31) and were lost there one by one.. I tried once to call them back, but my click hit a tree and took it as the selection, so I cannot say if they would have stayed. `js/missions/rajendra_sea.js:114` (sends them out; nothing brings them back). *Idea:* let men who stood within the ring of the ships go back there after the fight.
+7. **The guard at the ships walks away.** They follow the beaten enemy along the bank into the harbour (seen at 3:37 and 4:31) and were lost there one by one. I tried once to call them back, but my click hit a tree and took it as the selection, so I cannot say if they would have stayed. `js/missions/rajendra_sea.js:114` (sends them out; nothing brings them back). *Idea:* let men who stood within the ring of the ships go back there after the fight.
 8. **Small:** at 1:41 and 1:46 the warning "The red ring ahead is the ground of a monastery" came in the middle of the fight at the gate, though nobody was going there: the gate stands close to it. `js/missions/rajendra_sea.js:60`. *Idea:* a smaller distance for the warning.
 
 Good: the three rings of the dark way are excellent. Both times I came to the palace unseen at the first go, in about 1:40. The countdown, the rings at the gate and at the ships, and the message about the blocked road are clear. The ending is honest and good.
