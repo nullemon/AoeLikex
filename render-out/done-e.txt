@@ -604,3 +604,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw r
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 16-19
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:3
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:2
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:0
