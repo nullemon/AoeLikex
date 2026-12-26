@@ -1,5 +1,6 @@
 // The practice players for Colachel (js/missions/marthanda_colachel.js), run by tools/tests/legend.mjs.
 // ring: two guns with nine swordsmen and five archers to each battery, the others with Ramayyan Dalawa and the horsemen to the trench before the land gate; the Maharaja goes to the fisherman when he is called; after that the men of the trench guard the guns of the eastern battery.
+// slow: the ring as a newcomer with a slow hand holds it: everybody is sent to a place once and fights there by himself; no order is given in a fight (called by name: legend.mjs colachel standard slow 1 2 3).
 // land: every soldier at the trench, the guns alone in the batteries. beach: nobody at the trench. noask: the ring, but the Maharaja never goes to the village. idle: nothing.
 import { colachel } from '../../js/missions/marthanda_colachel.js';
 export const GOOD = { colachel: ['ring'] }, BAD = { colachel: ['land', 'beach', 'noask', 'idle'] };
@@ -21,7 +22,7 @@ export const PLAY = {
     for (const side of ['e', 's', 't']) {
       const moved = side === 't' && T.known && mode !== 'beach', post = moved ? { x: P.EAST.x - 2.5, y: P.EAST.y + 0.5 } : at[side], men = me.filter((u) => u.post === side && u !== K && u.type !== 'travgun'), near = foes.filter((v) => far(v, post) < (moved ? 8.5 : side === 't' ? 7.5 : 10));
       const foot = men.filter((u) => u.type !== 'nairarcher'), bows = men.filter((u) => u.type === 'nairarcher');
-      for (const u of foot) { const t = near.sort((p, q) => far(p, u) - far(q, u))[0]; if (t) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else go(g, [u], post, false, 3.2); }
+      for (const u of foot) { const t = mode === 'slow' ? null : near.sort((p, q) => far(p, u) - far(q, u))[0]; if (t) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else go(g, [u], post, false, 3.2); }
       for (const u of bows) if (!u.order || u.order.t !== 'attack') go(g, [u], { x: post.x - (side === 't' ? 0 : 1.5), y: post.y - (side === 't' ? 2 : 0) }, false, 3);
       go(g, me.filter((u) => u.post === side && u.type === 'travgun' && (!u.order || u.order.t !== 'attack')), { x: at[side].x + 0.5, y: at[side].y + (side === 's' ? -1.4 : 1.6) }, false, 2.2); // behind the men, on the side away from the boats
     }

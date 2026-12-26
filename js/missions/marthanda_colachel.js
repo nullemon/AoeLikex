@@ -13,8 +13,8 @@ const GATE = tiles([61, 53.6]), YARD = tiles([61, 57.6]), SEAGATE = tiles([68.7,
 const EASTWAY = [M.Dunes, [74.6, 44.5], M.EastBattery, [70.6, 58], [68.7, 65]], WESTWAY = [[70.5, 81.5], M.SouthBattery, [69.2, 70.5], [68.7, 65]]; // from the boats along the beach to the sea gate
 const ROAD = [[61, 53.6], [57.5, 45], [53.3, 39.5], [50.7, 35.5], M.Camp], GUNWAY = [[61, 53.6], [66, 51.5], M.EastBattery, [70.6, 60], M.SouthBattery]; // out of the land gate: up the road to Padmanabhapuram, or along the wall at the batteries
 // How many come: the part of a man that rounding would lose is kept for the next body, so that a small change of FORCE is a small change of the day
-const FORCE = { easy: 0.72, standard: 1.21, hard: 1.27 }, lot = (g, n) => { if (!n) return 0; const x = n * FORCE[g.difficulty] + (g.task.part || 0), k = Math.max(1, Math.floor(x)); g.task.part = Math.max(0, x - k); return k; };
-const LIMIT = { easy: 3, standard: 3, hard: 2 }, OUT = { easy: 10, standard: 7, hard: 6 }, ROOF = { easy: 3400, standard: 4200, hard: 4400 }, SHIPS = 720, FISH = 245, BREAK = 0.35, RATE = 5.2, THIN = 14, LAST = 4, HELP = 3, WAIT = 6; // boats that may land; soldiers that may get through; how much the long roof stands; when the big ships are back; when the fisherman comes; at what part of its men a party gives up; what one gun does in a second
+const FORCE = { easy: 0.72, standard: 1.0, hard: 1.27 }, lot = (g, n) => { if (!n) return 0; const x = n * FORCE[g.difficulty] + (g.task.part || 0), k = Math.max(1, Math.floor(x)); g.task.part = Math.max(0, x - k); return k; };
+const POSTS = { easy: 1, standard: 1, hard: 0 }, FIRST = { easy: 50, standard: 45, hard: 30 }, LIMIT = { easy: 3, standard: 3, hard: 2 }, OUT = { easy: 10, standard: 7, hard: 6 }, ROOF = { easy: 3400, standard: 4200, hard: 4400 }, SHIPS = 720, FISH = 245, BREAK = 0.35, RATE = 5.2, THIN = 14, LAST = 4, HELP = 3, WAIT = 6; // boats that may land; soldiers that may get through; how much the long roof stands; when the big ships are back; when the fisherman comes; at what part of its men a party gives up; what one gun does in a second
 // Boats. t: second; side: e the dunes, w the mouth of the stream; m: soldiers who guard the sailors, b: grenadiers
 const BOATS = [{ t: 95, side: 'e', m: 5 }, { t: 160, side: 'w', m: 6 }, { t: 225, side: 'e', m: 7 }, { t: 290, side: 'w', m: 7, b: 1 }, { t: 350, side: 'e', m: 8, b: 1 }, { t: 470, side: 'w', m: 8, b: 1 }, { t: 530, side: 'e', m: 8, b: 2 }, { t: 590, side: 'w', m: 9, b: 2 }, { t: 650, side: 'e', m: 10, b: 2 }];
 const MAIL = 410; // the mail boat that the fishermen tip over
@@ -74,6 +74,11 @@ export const colachel = {
     if (!K) return end('king', 'defeat');
     for (const u of mine(g, 0, 'ramayyan')) if (u.fled) { if (!u.gone) { u.gone = g.time + 4; say(g, 'Ramayyan Dalawa is wounded and is led away.', true); } else if (g.time > u.gone) leave(g, u); }
     for (const u of us) if (u.hp < u.maxHp && !u.def.hero && u.type !== 'travgun' && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.01); // rest heals
+    if (POSTS[lvl]) for (const u of us) { // on Easy and Standard a man remembers where he was sent, and goes back there when his fight is over: nobody stays under the guns of the bastions, or far from the battery he guards, only because he ran after somebody
+      if (u.def.hero || u.type === 'travgun') continue; const o = u.order;
+      if (o && o.t === 'move' && !o.auto && o.x !== undefined) u.place = [o.x, o.y];
+      else if (u.place && (!o || o.t === 'wait') && Math.hypot(u.x - u.place[0], u.y - u.place[1]) > 5 && !foes.some((v) => !v.fled && far(v, u) < 7)) { g.cmdMove([u], u.place[0], u.place[1], false); once('place', 'The men go back to their place when a fight is over.'); }
+    }
     for (const u of mine(g, 1)) { if (u.yard) still(u); if (u.bastion) { const t = us.filter((v) => far(v, u) < 8).sort((p, q) => far(p, u) - far(q, u))[0]; if (!t) u.order = null; else if (!u.order || u.order.id !== t.id) g.cmdAttack([u], t); } }
 
     // ---- the first minute
@@ -124,8 +129,9 @@ export const colachel = {
     // ---- the fishermen
     if (!T.fish && g.time > FISH) { T.fish = g.time; for (const u of put(g, 'fisherman', 0, VILLAGE.x + 3, VILLAGE.y + 0.5)) { u.fled = true; T.fisher = u.id; } say(g, 'A fisherman wants to speak to the Maharaja.'); ping(g, VILLAGE); }
     const F = g.byId.get(T.fisher); if (F && !F.dead) still(F);
-    if (T.fish && !T.known && far(K, VILLAGE) < 4.5) { T.heard += dt; if (T.heard >= 3) { T.known = g.time; T.next = g.time + 30; say(g, 'The fisherman tells what he has seen: the powder lies under the long roof, beside the rice.'); ping(g, MAG); if (roof) roof.fled = false; } } else if (!T.known) T.heard = 0;
+    if (T.fish && !T.known && far(K, VILLAGE) < 4.5) { T.heard += dt; if (T.heard >= 3) { T.known = g.time; T.next = g.time + FIRST[lvl]; say(g, 'The fisherman tells what he has seen: the powder lies under the long roof, beside the rice.'); ping(g, MAG); if (roof) roof.fled = false; } } else if (!T.known) T.heard = 0;
     if (T.known && g.time > T.known + 6) once('church', 'The church on the beach belongs to the fishermen. No gun may point at it.', CHURCH);
+    if (T.known && g.time > T.known + 20) once('toguns', 'The Dutch will come out at the guns now. The men of the trench are needed at the batteries.', EAST, true);
     if (T.known && g.time > T.known + 12) once('aim', 'The guns in the batteries are aiming at the long roof. Keep them firing.', MAG);
 
     // ---- the long roof: only the guns count, and each gun only for what one gun can do
