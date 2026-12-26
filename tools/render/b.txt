@@ -743,5 +743,10 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandraguptaking:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhaddasala:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes seleucus:1
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes seleucus:6
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes chanakya:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes seleucus:6
+AGAIN=3 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_story_2
+AGAIN=3 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai_story_4
+AGAIN=3 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_story_2
+AGAIN=3 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story seleucus_truth_3
+mkdir -p render-out/story && AGAIN=3 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr15_truth_2

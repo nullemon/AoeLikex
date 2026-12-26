@@ -4122,5 +4122,103 @@
    "The slow train with its twenty loads is our own picture."
   ],
   "key": "059c593d9663"
+ },
+ "salher_story": {
+  "s": 41.11,
+  "at": [
+   0.04,
+   6.93,
+   10.25,
+   15.03,
+   17.42,
+   26.55,
+   29.76,
+   34.54,
+   37.43
+  ],
+  "say": [
+   "Salher is the highest hill fort you hold, and a large army of the emperor lies around it.",
+   "Food is running short inside.",
+   "Your king, Shivaji Maharaj, has written to two men.",
+   "You are both of them.",
+   "Prataprao Gujar brings the horse, and Moropant Pingle, who is the king's first minister as well as a soldier, brings the foot.",
+   "Neither is strong enough alone.",
+   "Ikhlas Khan's riders are brave and quick to give chase.",
+   "Let Prataprao turn away.",
+   "Then come together at the camp, both at the same moment."
+  ],
+  "key": "d8ec3eb5b795"
+ },
+ "salher_truth": {
+  "s": 52.04,
+  "at": [
+   0.04,
+   2.82,
+   10.58,
+   16.58,
+   27.93,
+   34.41,
+   42.86,
+   48.87
+  ],
+  "say": [
+   "What happened at Salher.",
+   "the army around the fort was beaten at the end of January or in early February sixteen seventy-two.",
+   "Ikhlas Khan was wounded and captured with about thirty officers.",
+   "The Rajput chief Amar Singh Chandawat died on his side, and Suryaji Kakde, a friend of Chhatrapati Shivaji Maharaj's youth, on the other.",
+   "The oldest chronicle says that the captured leaders were sent home with horses and robes.",
+   "It counts ten thousand dead on both sides together; other books give other figures, and none can be trusted.",
+   "That Prataprao pretended to flee is told by later Maratha writers.",
+   "Soon the neighbouring fort of Mulher fell too."
+  ],
+  "key": "c9baae81c1e4"
+ },
+ "panhala1673_story": {
+  "s": 36.38,
+  "at": [
+   0.04,
+   5.47,
+   12.72,
+   17.18,
+   21.63,
+   28.43,
+   34.18
+  ],
+  "say": [
+   "You are Kondaji Farzand, and before you in the dark stands Panhala.",
+   "Shivaji Maharaj left this fort by night in sixteen sixty and has wanted it back ever since.",
+   "Annaji Datto waits in the forest with the main force.",
+   "You take only sixty men with you, and a few trumpets.",
+   "There are far more soldiers in the fort, but they are asleep, and nobody can count you in the dark.",
+   "When trumpets sound on every side at once, sixty can seem like thousands.",
+   "Go up by the steep side."
+  ],
+  "key": "86199260318f"
+ },
+ "panhala1673_truth": {
+  "s": 48.61,
+  "at": [
+   0.04,
+   2.88,
+   9.72,
+   14.41,
+   25.59,
+   30.26,
+   33.87,
+   39.8,
+   44.43
+  ],
+  "say": [
+   "What happened at Panhala.",
+   "Kondaji and sixty chosen men climbed the hill in the dark, each helping the next by the hand.",
+   "At the top they blew their trumpets on different sides and charged.",
+   "Kondaji killed the commander, the chief clerk Nagoji Pandit fled, and by day the fort was full of Chhatrapati Shivaji Maharaj's soldiers.",
+   "Officials were beaten until they showed where money was hidden.",
+   "Much of this comes from a poem of the time.",
+   "Another old source says that some soldiers of the fort had agreed to help before.",
+   "The Maharaj came about ten days later and stayed a month.",
+   "Bijapur sent its general Bahlol Khan to win the fort back."
+  ],
+  "key": "87054c149ac0"
  }
 }
