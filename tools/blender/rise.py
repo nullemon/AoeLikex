@@ -407,6 +407,7 @@ SPEC.update({'elephantpen_a4': dict(room=(-1.84, 1.84, .56, 1.84)), 'range_a4': 
 
 # Age III. For each building: the height of the stonework in stage 2, in stage 3, the height below which everything is finished in stage 4,
 # and how high the next storey has been raised by then (0: no next storey).
+SPEC['lookout'] = dict(lv={2: (.30, 1.20), 3: (.80, 2.36), 4: (1.20, 9)})      # the machan (lookout.py): poles half up, then the whole frame with its floor, then the screen and the roof
 L3 = {'house_a3': (.46, .86, 1.42, 1.72), 'house2_a3': (.50, .92, 1.70, 1.84), 'house3_a3': (.44, .88, 1.31, 1.86), 'storehouse_a3': (.56, .86, 1.24, 0), 'tower_a3': (.60, 1.35, 2.42, 0),
       'barracks_a3': (.50, .92, 1.76, 1.82), 'range_a3': (.46, .84, 1.41, 0), 'stable_a3': (.46, .98, 1.63, 0), 'elephantpen_a3': (.50, 1.10, 2.39, 0), 'gate_x_a3': (.72, 1.12, 1.72, 1.98), 'gate_y_a3': (.72, 1.12, 1.72, 1.98),
       'town_a3': (.90, 1.36, 2.32, 2.72), 'wonder_a3': (.80, 1.04, 2.88, 3.02), 'market_a3': (.50, .88, 1.49, 1.80)}
