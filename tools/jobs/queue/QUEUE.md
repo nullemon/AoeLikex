@@ -67,3 +67,5 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
    - b) an open match on the large land: 10 minutes of building; click villagers with loads into the court of the Royal Hall, build a second hall and a Vidyapitha and research there.
    - c) pictures a second in all three browsers while scrolling and with 60 against 60 men; memory after 10 minutes.
    Only one browser at a time, and never while a graphics measuring runs. Report `station/browsers.md`, worst first, verdict in the first line. Mend nothing.
+
+**The big release is online (a3cc37f, 26 December, 22:08 UTC).** From now on every entry uses the main branch as it is, without 13 and 15: `big` is dropped, `release` a) and b) and `three-browsers` go on with the plain branch, pictures are all there. If something bad is found, push the report at once, so that it can be mended online.
