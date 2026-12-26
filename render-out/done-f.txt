@@ -440,3 +440,4 @@ mkdir -p render-out/devabhata && python3 tools/blender/footheroes.py render-out/
 mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:5
 mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:7
 mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:1
+mkdir -p render-out/busts13 && for w in surjanhada; do python3 tools/blender/busts.py render-out/busts13 $w > render-out/busts13/$w.log 2>&1 || exit 1; done
