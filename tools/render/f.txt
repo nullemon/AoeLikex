@@ -617,13 +617,13 @@ mkdir -p render-out/hambirrao && python3 tools/blender/heroes.py render-out/hamb
 mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:2
 mkdir -p render-out/shivajiraja && python3 tools/blender/maratha.py render-out/shivajiraja shivajiraja:0
 mkdir -p render-out/shivajiraja && python3 tools/blender/maratha.py render-out/shivajiraja shivajiraja:6
-mkdir -p render-out/boats2draft && python3 tools/blender/boats.py render-out/boats2draft wake > render-out/boats2draft/wake.log 2>&1
 mkdir -p render-out/muhammadkhan && python3 tools/blender/footheroes.py render-out/muhammadkhan muhammadkhan:4
 mkdir -p render-out/axeman && python3 tools/blender/footheroes.py render-out/axeman axeman:2
 mkdir -p render-out/miner && python3 tools/blender/footheroes.py render-out/miner miner:0
 mkdir -p render-out/miner && python3 tools/blender/footheroes.py render-out/miner miner:6
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story kandalur_truth_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story ganges_truth_2
+mkdir -p render-out/boats2draft && python3 tools/blender/boats.py render-out/boats2draft wake > render-out/boats2draft/wake.log 2>&1
 mkdir -p render-out/boats3 && for w in kosa:6 kosa:7; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/boats3 && for w in galbat:5; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/boats3 && for w in rivghurab:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
@@ -634,3 +634,15 @@ OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story chandupatla_tru
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story varkala_story_4
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story colachel_story_3
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story kayamkulam_story_2
+mkdir -p render-out/chola_b && FR=12,13,14,15,16,17,18,19,20,21,22,23 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_b cholaship:0 > render-out/chola_b/cholaship-0.log 2>&1
+mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:1 > render-out/boats3/englishship-1.log 2>&1
+mkdir -p render-out/rajaraja && python3 tools/blender/footheroes.py render-out/rajaraja rajaraja:2
+mkdir -p render-out/cholasailor && python3 tools/blender/footheroes.py render-out/cholasailor cholasailor:3
+mkdir -p render-out/chola_a && FR=0,1,2,3,4,5,6,7,8,9,10,11 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_a cholaship:5 > render-out/chola_a/cholaship-5.log 2>&1
+mkdir -p render-out/chola_b && FR=12,13,14,15,16,17,18,19,20,21,22,23 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_b cholaship:6 > render-out/chola_b/cholaship-6.log 2>&1
+mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:7 > render-out/boats3/englishship-7.log 2>&1
+mkdir -p render-out/chola_a && FR=0,1,2,3,4,5,6,7,8,9,10,11 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_a cholaship:7 > render-out/chola_a/cholaship-7.log 2>&1
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_gupta.py render-out/story_draft bareearth_truth_1
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_gupta.py render-out/story_draft granaries_truth_1
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_gupta.py render-out/story_draft risthal_truth_1
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_gupta.py render-out/story_draft sondani_truth_1
