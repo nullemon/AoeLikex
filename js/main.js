@@ -5,9 +5,9 @@ import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { AI } from './ai.js';
 import { REGIONS, LINES, regionOf, taleOf, riverFrom } from './regions.js';
-import { AGES, PLAYERS, LANDS, REALMS, realmTale, costOf, wear } from './data.js';
+import { AGES, BUILDINGS, PLAYERS, LANDS, REALMS, realmTale, costOf, wear } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
-import { boast } from './kingdoms.js';
+import { boast, hacking } from './kingdoms.js';
 import { roar } from './fortworks.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
@@ -176,6 +176,12 @@ const app = {
     this.nudged = g; const way = riverFrom(g.map, s, g.players[0].explored);
     this.ui.toast(way ? `Send somebody to look around: the ${way.name} runs to the ${way.side} of here` : 'Send somebody to look around. Most of this land is still unknown', '', 9000);
   },
+  // Swords are slow on stone. Said once in a match, after ten seconds of it.
+  advise(g, dt) {
+    if (g.mission || g.stats[0].advised || (this.look = (this.look || 0) + dt) < 1) return;
+    this.hacked = hacking(g) ? (this.hacked || 0) + this.look : 0; this.look = 0;
+    if (this.hacked >= 10) { g.stats[0].advised = true; this.hacked = 0; this.ui.toast(`Elephants and engines break walls. The ${BUILDINGS.elephantpen.name} has them.`, '', 9000); }
+  },
   handleEvents() {
     const g = this.game, R = this.renderer, a = this.audio;
     for (const ev of g.events) {
@@ -192,7 +198,7 @@ const app = {
         case 'shoot': if (ev.sound === 'greatgun') roar(a, ev.x, ev.y); else if (seen) a.play(ev.sound || 'shoot', ev.x, ev.y); break;
         case 'hunt': if (seen) a.play('shoot', ev.x, ev.y); break;
         case 'found': case 'fell': if (seen) this.life.voice(ev); break;
-        case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' ? 'gunfall' : 'death', ev.x, ev.y); break;
+        case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen && ev.wreck) R.bits.wreck(ev.x, ev.y); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' ? 'gunfall' : 'death', ev.x, ev.y); break;
         case 'collapse':
           if (seen) { R.bits.crumble(ev); a.play('collapse', ev.x, ev.y); }
           break;
@@ -275,7 +281,7 @@ const app = {
       }
       if (steps >= 4 * this.speed) this.acc = 0;
       this.handleEvents();
-      this.life.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g); this.graze(g);
+      this.life.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g); this.advise(g, dt * this.speed); this.graze(g);
       if (now - this.savedAt > 60000) this.autosave();
       if (g.over && !this.ended) { this.ended = true; this.finish(); }
     }

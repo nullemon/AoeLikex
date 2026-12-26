@@ -30,7 +30,7 @@ function hexRgb(h) {
 
 // walk frames per tile covered, so that feet do not slide over the ground
 const LATER = /^(malik|waterengine|waterjet|beam)/; // fetched only by a match that needs them
-const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, supplycart: 9.8 };
+const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, mahashila: 5.5, rathamusala: 12.1, supplycart: 9.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
@@ -39,7 +39,7 @@ const CROPS = {
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 5, 104, 94], naiki: [2, 2, 101, 40],
   rajput: [2, -3, 62, 46], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, -2, 57, 42], ghuridlancer: [2, -2, 57, 42], prithviraj: [2, 0, 88, 54],
-  supplycart: [0, 0, 74, 100], stonethrower: [0, 0, 84, 92],
+  supplycart: [0, 0, 74, 100], stonethrower: [0, 0, 84, 92], mahashila: [0, 0, 86, 90], rathamusala: [0, 2, 80, 84],
   mavala: [0, 1, 48, 31], shivaji: [0, 1, 48, 32], bajiprabhu: [0, 1, 49, 32], marathahorse: [0, 4, 66, 48], shivajirides: [0, 4, 62, 46], fazlkhan: [0, 4, 66, 48], murarbaji: [0, 1, 49, 32], litter: [0, 0, 54, 70],
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
 };
