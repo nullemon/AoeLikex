@@ -15,7 +15,7 @@ const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStar
   await p.evaluate(() => { app.speed = 0; window.LOG = []; const g = app.game, tick = g.tick.bind(g); g.tick = (dt) => { tick(dt); for (const e of g.events) if (e.type === 'say' && !e._l) { e._l = 1; LOG.push([g.time, e.text]); } }; });
   const shot = async (tag) => { try { await p.screenshot({ path: `${dir}/${tag}.jpg`, type: 'jpeg', quality: 70 }); } catch (e) { /* the next one */ } };
   const frame = () => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  let seen = 0, lastShot = 0, over = '';
+  let t0 = 0, seen = 0, lastShot = 0, over = '';
   const pass = async (s = PACE) => { // the battle goes on for so long
     const r = await p.evaluate((n) => { const g = app.game; for (let k = 0; k < n && !g.over; k++) { g.tick(1 / 30); if (k % 15 === 14) for (const e of g.events) e._l = 1; } return { t: g.time, over: g.over || '', log: LOG }; }, Math.round(s * 30)); await frame();
     for (const [t, text] of r.log.slice(seen)) console.log(`  ${clock(t)} ${text}`); seen = r.log.length; over = r.over;
@@ -77,7 +77,7 @@ const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStar
       if (o.k === 'place') { await p.evaluate(([t, x, y, ids]) => { const g = app.game; g.placeBuilding(0, t, x, y, ids.map((i) => g.byId.get(i))); }, [o.t, o.x, o.y, o.ids]); direct['place ' + o.t] = (direct['place ' + o.t] || 0) + 1; await pass(3); continue; }
       await press(o.x, o.y, o.fight, o.target);
     }
-    t = await p.evaluate(() => app.game.time); if (t > LIMIT) break;
+    const was = t0; t = t0 = await p.evaluate(() => app.game.time); if (t === was) t0 = await pass(); if (t > LIMIT) break;
   }
   await shot('98_last'); const T = await p.evaluate(() => ({ t: app.game.time, end: app.game.task.end || '', lost: app.game.stats[0].lost, beat: app.game.stats[1].lost, say: app.game.over ? app.game.mission.ending(app.game) : ['', ''] })); await p.waitForTimeout(4000); await shot('99_end');
   console.log(`RESULT ${id} ${process.env.LEVEL || 'standard'} ${mode} seed ${process.env.SEED || 7}: ${over || 'NO END'} ${T.end} ${clock(T.t)} lost ${T.lost} beat ${T.beat} | clicks ${clicks} orders ${orders} | ${T.say.join(' / ')} | page errors ${errors} | ${JSON.stringify(direct)}`); console.log('PANEL', await tasks()); await b.close();

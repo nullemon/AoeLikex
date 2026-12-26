@@ -1,0 +1,14 @@
+diff --git a/js/missions/shivaji_road.js b/js/missions/shivaji_road.js
+index bead12b..71a8d2c 100644
+--- a/js/missions/shivaji_road.js
++++ b/js/missions/shivaji_road.js
+@@ -14,3 +14,3 @@ const WEARY = 0.68; // they have marched all night
+ const TURN = { easy: 0.5, standard: 0.4, hard: 0.38 }; // when so little of a band is left, it rides home
+-const LATER = { easy: 1.35, standard: 1, hard: 0.95 }, GRIP = { easy: 6, standard: 3, hard: 3 }; // how much later they come; so many seconds alone with a load, and it is theirs
++const LATER = { easy: 1.35, standard: 1.15, hard: 0.95 }, GRIP = { easy: 8, standard: 5, hard: 3 }; // how much later they come; so many seconds alone with a load, and it is theirs
+ const NARROW = 0.25; // the second half: in the pass only two loads go side by side, and slowly
+@@ -24,3 +24,3 @@ const BANDS = [
+ ];
+-const AGAIN = 50, FORCE = { easy: 0.62, standard: 0.92, hard: 0.98 }; // after those, one band more every so many seconds
++const AGAIN = 50, FORCE = { easy: 0.58, standard: 0.74, hard: 0.98 }; // after those, one band more every so many seconds
+ const middle = (T, k) => T.s[k] - LONG * 0.42, place = (T, u) => along(T.s[u.part] - Math.floor(u.slot / 2) * 2.1, u.slot % 2 ? 1 : -1);

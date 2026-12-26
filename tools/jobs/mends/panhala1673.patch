@@ -1,0 +1,23 @@
+diff --git a/js/missions/shivaji_sixty.js b/js/missions/shivaji_sixty.js
+index dbe4056..cc8ac47 100644
+--- a/js/missions/shivaji_sixty.js
++++ b/js/missions/shivaji_sixty.js
+@@ -9,5 +9,5 @@ const M = hill.marks, FOOT = tiles(M.Foot), TOP = tiles(M.Top), GATE = tiles(M.G
+ const HAND = 2.6, DAWN = 720; // seconds for the next man on the rock; until morning
+-const SOUND = 12.5, APART = 9, SIDES = 3, BREATH = 48, MOVE = 5, NARROW = { easy: 26, standard: 17, hard: 15 }; // how far a trumpet frightens; closer together two sound like one; on so many sides it must sound; seconds until they can blow again; so far they must go before the next sound; so many get out of the gate at a time
+-const COUNT = { easy: 110, standard: 75, hard: 60 }; // so long after the last trumpet those at the gate stay frightened
+-const WARY = { easy: 5, standard: 3.5, hard: 3 }; // seconds a watchman looks before he cries out
++const SOUND = 12.5, APART = 9, SIDES = 3, BREATH = 48, MOVE = 5, NARROW = { easy: 30, standard: 24, hard: 15 }; // how far a trumpet frightens; closer together two sound like one; on so many sides it must sound; seconds until they can blow again; so far they must go before the next sound; so many get out of the gate at a time
++const COUNT = { easy: 150, standard: 120, hard: 62 }; // so long after the last trumpet those at the gate stay frightened
++const WARY = { easy: 6, standard: 5, hard: 3 }; // seconds a watchman looks before he cries out
+ const WARDS = [M.Q1, M.Q2, M.Q3, M.Q4, M.Q5, M.Q6], MEN = [{ swordsman: 7, spearman: 5 }, { swordsman: 8, matchlockman: 4 }, { spearman: 9, swordsman: 4 }, { swordsman: 8, matchlockman: 5 }, { spearman: 8, swordsman: 5 }, { swordsman: 8, spearman: 5 }]; // where the soldiers of the fort sleep
+@@ -84,3 +84,3 @@ export const panhala1673 = {
+     // ---- what every man of the fort does
+-    const quiet = g.time - Math.max(T.blown, 0);
++    const quiet = g.time - Math.max(T.blown, (g.difficulty !== 'hard' && T.duel) || 0); // without their commander it takes them longer to count us
+     for (const u of foes) {
+@@ -103,3 +103,3 @@ export const panhala1673 = {
+     const inside = foes.filter((u) => u.is !== 'out').length; T.left = inside;
+-    if (!K && !T.duel) { T.duel = g.time; T.wait = g.time; say(g, 'The commander is beaten. His men have nobody to lead them now.'); for (const u of foes) if (u.is === 'hunts' && u.id % 2) { u.is = 'runs'; u.fled = true; u.order = null; } }
++    if (!K && !T.duel) { T.duel = g.time; T.wait = g.time; say(g, 'The commander is beaten. His men have nobody to lead them now.'); for (const u of foes) if (u.is === 'hunts' && (g.difficulty === 'hard' ? u.id % 2 : u.id % 4)) { u.is = 'runs'; u.fled = true; u.order = null; } }
+     if (T.duel && inside <= Math.ceil(T.n * 0.16)) {

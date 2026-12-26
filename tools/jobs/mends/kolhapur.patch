@@ -1,0 +1,14 @@
+diff --git a/js/missions/shivaji_hills.js b/js/missions/shivaji_hills.js
+index 98a5a56..526ca2b 100644
+--- a/js/missions/shivaji_hills.js
++++ b/js/missions/shivaji_hills.js
+@@ -158,3 +158,3 @@ export const kolhapur = {
+       if (b.heart > 0 && (men.length > b.n * (k < 2 && !b.fell ? 0.5 : 0.25) || (!wing && !both))) return;
+-      if (k < 2 && !b.fell) { b.fell = 1; b.away = g.time; for (const u of mine(g, 1)) if (u.block === k) { u.fled = true; u.back = 1; u.order = null; } ping(g, c); say(g, `${def.name} falls back. Do not follow it: guns are waiting there! Ride away and let the horses rest.`); return; }
++      if (k < 2 && !b.fell) { b.fell = 1; b.away = g.time; for (const u of mine(g, 1)) if (u.block === k) { u.fled = true; u.back = 1; u.order = null; } ping(g, c); const out = place(L, b.side * 2.3, 0, -3), men_ = us.filter((u) => far(u, c) < 11); if (men_.length) g.cmdMove(men_, out.x, out.y, false); /* else they turn on the centre by themselves, and it never tires */ say(g, `${def.name} falls back. Do not follow it: guns are waiting there! Your riders turn away. Let the horses rest.`); return; }
+       b.broken = g.time; for (const u of foes) if (u.block === k) { u.fled = true; u.off = 1; u.order = null; u.post = null; }
+@@ -164,2 +164,4 @@ export const kolhapur = {
+     guard(g, foes.filter((u) => u.post && !u.off && u.block !== 3), 6); hunt(g, foes.filter((u) => u.block === 3), S, 3); // the last squadron does not stand in line, it rides at the riders
++    if (!both) { const shy = us.filter((u) => u.order && u.order.auto && u.order.t === 'attack' && g.byId.get(u.order.id)?.block === 2); // nobody rides at the firm centre of his own accord: he turns away from it. Who is told to, does
++      if (shy.length) { const x = shy.reduce((n, u) => n + u.x, 0) / shy.length - L.x, y = shy.reduce((n, u) => n + u.y, 0) / shy.length - L.y, q = 18 / (Math.hypot(x, y) || 1); g.cmdMove(shy, L.x + x * q, L.y + y * q, false); } }
+     // a small horse is fast, but not for long

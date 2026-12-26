@@ -1,0 +1,27 @@
+diff --git a/js/missions/shivaji_sinha.js b/js/missions/shivaji_sinha.js
+index 464aea6..db35b60 100644
+--- a/js/missions/shivaji_sinha.js
++++ b/js/missions/shivaji_sinha.js
+@@ -9,3 +9,3 @@ const FOOT = tiles([44, 78]), TOP = tiles([47, 65]), GATE = tiles([69, 41.5]), I
+ const CLIMB = 3, ROPE = 2.2, SNAP = 16, KNOT = 40, OPEN = 4, DAWN = 600; // seconds for one man on the rope; how many are up when it breaks; seconds until it is tied again; to open the gate; until morning
+-const WARY = { easy: 5, standard: 3.5, hard: 3 }; // seconds a watchman looks before he cries out
++const WARY = { easy: 7, standard: 5, hard: 3 }; // seconds a watchman looks before he cries out
+ const ROUNDS = [[[50, 60], [62, 66], [66, 74], [62, 66]], [[72, 46], [58, 54], [66, 60], [74, 52]]]; // two pairs with a lamp, each on its round
+@@ -75,3 +75,3 @@ export const sinhagad = {
+     } else {
+-      const t = g.time - T.loud; for (const u of foes) if (u.hut && t < 8 + ((u.id * 37) % 100) / 100 * 22) { u.scanT = 3; still(u); } // one after the other finds his weapon
++      const t = g.time - T.loud; for (const u of foes) if (u.hut && t < 8 + ((u.id * 37) % 100) / 100 * ({ easy: 40, standard: 36 }[g.difficulty] || 22)) { u.scanT = 3; still(u); } // one after the other finds his weapon
+       const ready = foes.filter((u) => !u.order || u.order.t !== 'wait'), guards = ready.filter((u) => u.watch && !u.hold && far(u.post || u, INSIDE) < 4 && !T.open); hunt(g, ready.filter((u) => !u.hold && !guards.includes(u)), high[0] || null, 0);
+@@ -112,5 +112,6 @@ export const sinhagad = {
+ 
++    if (!T.none && !T.open && g.time > 60 && !us.some((u) => u.up || u.band === 1)) { T.none = g.time; T.waver = 0; ping(g, INSIDE); say(g, 'Nobody is left on the rock to open the gate. Suryaji Malusare leads his men back down the path.', true); }
+     if (!A && !B) { T.end = 'brothers'; g.over = 'defeat'; }
+     else if (T.duel && T.open && foes.length <= T.n * 0.3) { if (!T.won) { T.won = g.time; for (const u of foes) { u.fled = true; u.order = null; } const hut = g.ents.find((e) => e.type === 'house' && !e.dead); if (hut) { hut.hp = hut.maxHp * 0.3; ping(g, hut); } say(g, 'The rest lay down their arms. On the hill a hut is burning, so that the Maharaj can see it.'); } else if (g.time > T.won + 7) { T.end = 'won'; g.over = 'victory'; } }
+-    else if (us.length < 6 || (!T.open && g.time > 60 && !us.some((u) => u.up || u.band === 1))) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > DAWN) { T.end = 'dawn'; g.over = 'defeat'; }
++    else if (us.length < 6 || (T.none && g.time > T.none + 7)) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > DAWN) { T.end = 'dawn'; g.over = 'defeat'; }
+   },
+@@ -124,3 +125,3 @@ export const sinhagad = {
+     if (!(T.snap > 0) && T.up < 31) (T.open ? late : out).push(`${T.up} ${T.up === 1 ? 'man is' : 'men are'} up on the rock`); // the phone shows the first line only: an order, not a number
+-    if (!T.loud) { if (T.seen > 0.4) out.push({ text: 'A guard is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true }); } else out.push(K ? { text: `Defeat Uday Bhan${health(K)}${T.shield && T.stand ? '. His men stand before him' : ''}`, bar: K.hp / K.maxHp, bad: true } : 'Uday Bhan is beaten', `Enemies in the fort: ${foes}. ${K ? 'When Uday Bhan is beaten, the last' : 'The last'} ${Math.floor(T.n * 0.3)} give up`);
++    if (!T.loud) { if (T.seen > 0.4) out.push({ text: 'A guard is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true }); } else out.push(K ? { text: `Defeat Uday Bhan${health(K)}${T.shield && T.stand ? '. His men stand before him' : ''}`, bar: K.hp / K.maxHp, bad: true } : 'Uday Bhan is beaten', `Enemies in the fort: ${foes}. ${K ? 'When Uday Bhan is beaten, the last of them give up' : `The last ${Math.floor(T.n * 0.3)} give up`}`);
+     out.push(...late);

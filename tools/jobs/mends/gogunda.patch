@@ -1,0 +1,25 @@
+diff --git a/js/missions/pratap.js b/js/missions/pratap.js
+index 465eb9a..ad5462e 100644
+--- a/js/missions/pratap.js
++++ b/js/missions/pratap.js
+@@ -159,2 +159,16 @@ const GOGUNDA = [
+ 
++// An order from one road to another would lead along the wall of the town, before the garrison: the men take the hidden path round it instead. Who is sent to the town goes to the town
++const round_ = (g, us) => {
++  const C = spot(55, 55), R = 30; let told = false;
++  for (const u of us) {
++    const o = u.order; if (!o || o.t !== 'move') { u.by = null; continue; }
++    let to = { x: o.x, y: o.y }, w = u.by && Math.hypot(o.x - u.by.x, o.y - u.by.y) < 0.6 ? u.by : null; if (w) { if (far(u, w) > 4) continue; to = w.to; } u.by = null;
++    const dx = to.x - u.x, dy = to.y - u.y, L = dx * dx + dy * dy || 1, f = Math.max(0, Math.min(1, ((C.x - u.x) * dx + (C.y - u.y) * dy) / L)), past = Math.hypot(u.x + dx * f - C.x, u.y + dy * f - C.y);
++    if (past > 21 || far(to, C) < 21 || far(u, C) < 17) { if (w) g.cmdMove([u], to.x, to.y, false); continue; }
++    const a = Math.atan2(u.y - C.y, u.x - C.x), b = Math.atan2(to.y - C.y, to.x - C.x), d = Math.atan2(Math.sin(b - a), Math.cos(b - a)), at = a + Math.max(-0.7, Math.min(0.7, d));
++    g.cmdMove([u], C.x + Math.cos(at) * R, C.y + Math.sin(at) * R, false); if (u.order) { u.by = { x: u.order.x, y: u.order.y, to }; told = true; }
++  }
++  return told;
++};
++
+ export const gogunda = {
+@@ -219,2 +233,3 @@ export const gogunda = {
+     }
++    if (!T.gone && round_(g, soldiers(g, 0)) && !T.round) { T.round = 1; say_('They take the hidden path round the town, out of sight of the walls.'); }
+     guard(g, foes, 13);

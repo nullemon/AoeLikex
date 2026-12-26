@@ -11,10 +11,10 @@ for (const s of seeds) {
     const had = Object.getOwnPropertyDescriptor(F, 'act'); F.act = (q, key) => { if (key) list.push({ k: 'act', key }); }; if (M !== F) M.act = F.act; try { P.PLAY[id](G, mode, men(g, 0)); } finally { if (had) Object.defineProperty(F, 'act', had); if (M !== F) M.act = act0; }
     const L = []; for (const o of list) { const q = L.find((v) => v.k === o.k && (o.k === 'move' ? v.fight === o.fight && Math.hypot(v.x - o.x, v.y - o.y) < 4 : o.k === 'hit' ? Math.hypot(v.x - o.x, v.y - o.y) < 6 : false)); if (q) q.us.push(...o.us); else L.push(o); }
     L.sort((a, b) => (b.k === 'act') - (a.k === 'act') || (b.us?.length || 0) - (a.us?.length || 0)); if (!L.length) { run(C); continue; }
-    for (const o of L.slice(0, 4)) { if (g.over) break; const us = (o.us || []).filter((u) => !u.dead);
+    const t0 = g.time; for (const o of L.slice(0, 4)) { if (g.over) break; const us = (o.us || []).filter((u) => !u.dead);
       if (o.k === 'act') { if (g.mission.acts(g).some((a) => a.key === o.key)) { run(C); act0.call(M, g, o.key); run(C); break; } continue; }
       const who_ = us.map((u) => u.id).sort().join(); run(who_ === last ? C : C * 2); last = who_; if (!us.length || g.over) continue;
-      if (o.k === 'move') { g.cmdMove(us, o.x, o.y, o.fight); } else if (o.k === 'hit') { if (!o.e.dead) g.cmdAttack(us, o.e); } else if (o.k === 'stop') g.cmdStop(us); else if (o.k === 'gather') g.cmdGather(us, o.e); else if (o.k === 'build') g.cmdBuild(us, o.e); else if (o.k === 'train') g.cmdTrain(us[0], o.t); else if (o.k === 'place') g.placeBuilding(0, o.t, o.x, o.y, us); run(C); }
+      if (o.k === 'move') { g.cmdMove(us, o.x, o.y, o.fight); } else if (o.k === 'hit') { if (!o.e.dead) g.cmdAttack(us, o.e); } else if (o.k === 'stop') g.cmdStop(us); else if (o.k === 'gather') g.cmdGather(us, o.e); else if (o.k === 'build') g.cmdBuild(us, o.e); else if (o.k === 'train') g.cmdTrain(us[0], o.t); else if (o.k === 'place') g.placeBuilding(0, o.t, o.x, o.y, us); run(C); } if (g.time === t0) run(C);
   }
   if (g.over === 'victory') wins++; out.push(`${g.over === 'victory' ? 'won' : g.over ? 'lost' : 'open'}${g.task.end ? ' ' + g.task.end : ''} ${Math.floor(g.time / 60)}:${String(Math.floor(g.time % 60)).padStart(2, '0')}`);
 }

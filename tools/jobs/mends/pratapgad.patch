@@ -1,0 +1,14 @@
+diff --git a/js/missions/shivaji.js b/js/missions/shivaji.js
+index 8aee509..4d42357 100644
+--- a/js/missions/shivaji.js
++++ b/js/missions/shivaji.js
+@@ -34,6 +34,6 @@ const QUARTERS = [
+ ];
+-const ESCORT = tiles([64, 65.4]), RESERVE = 145; // where the escort waits; seconds after the gun until the reserve is in the valley
++const ESCORT = tiles([64, 65.4]), RESERVE = 210; // where the escort waits; seconds after the gun until the reserve is in the valley
+ const WATCH = [[-8, 1], [10, 0], [2, -9], [-1, 8]]; // pairs of sentries round the camp: awake
+-const COMING = { easy: 0.7, standard: 1.4, hard: 1.2 }; // how strong the reserve is
+-const SLEEP = { easy: 66, standard: 48, hard: 41 }, SECRET = 240; // seconds until they have formed up after the gun; seconds until the news comes down without it
++const COMING = { easy: 0.7, standard: 1, hard: 1.2 }; // how strong the reserve is
++const SLEEP = { easy: 100, standard: 80, hard: 48 }, SECRET = 240; // seconds until they have formed up after the gun; seconds until the news comes down without it
+ const sides = (at, men) => { // are they pressed from two sides? the widest gap between the directions their enemies come from is then less than 220 degrees

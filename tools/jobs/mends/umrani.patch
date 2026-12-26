@@ -1,0 +1,21 @@
+diff --git a/js/missions/shivaji_umrani.js b/js/missions/shivaji_umrani.js
+index d146c57..f09dc04 100644
+--- a/js/missions/shivaji_umrani.js
++++ b/js/missions/shivaji_umrani.js
+@@ -9,4 +9,4 @@ const M = country.marks, LINE = tiles(M.Line), CAMP = tiles(M.Camp), WATER = [['
+ const ARMY = tiles(M.Army), PASS = tiles(M.Pass), NORTH = tiles(M.North), ENEMY = tiles(M.Enemy), THROUGH = [M.Enemy, [38, 43], M.Pass, [25, 31], M.Army, M.North], ROUND = [[24, 66], [9, 62], [0, 47], [2, 34], M.North]; // through the pass, and round the western end of the ridge
+-const FORCE = { easy: 0.68, standard: 0.92, hard: 0.94 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
+-const EVENING = 330, DRINKS = { easy: 26, standard: 18, hard: 15 }; // seconds of sun; when so many of theirs have drunk, the sun fights for nobody any more
++const FORCE = { easy: 0.66, standard: 0.76, hard: 0.94 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
++const EVENING = 330, DRINKS = { easy: 26, standard: 22, hard: 15 }; // seconds of sun; when so many of theirs have drunk, the sun fights for nobody any more
+ const DRY = 100 / 165, SIP = 13, LOW = 30, AT = 4; // how fast a horse gets thirsty and drinks; below LOW it grows weak; so near the bank it can drink
+@@ -130,3 +130,3 @@ export const umrani = {
+       }
+-      u.heart = Math.max(0, Math.min(100, u.heart + (close ? 3.2 : foe ? -1.7 : -0.45) * dt)); T.mean += u.heart;
++      u.heart = Math.max(0, Math.min(100, u.heart + (close ? 3.2 : (foe ? -1.7 : -0.45) * (g.difficulty === 'standard' ? 2.6 : 1)) * dt)); T.mean += u.heart;
+       if (u.heart <= 0 && u.def.hero) u.heart = 20; else if (u.heart <= 0) { u.runs = 1; u.fled = true; u.order = null; if (!T.told.run) once('run', 'Our men are running! Bring Hambirrao Mohite to them before they are over the hill.', true); }
+@@ -165,3 +165,3 @@ export const umrani = {
+       const H = mine(g, 0, 'hambirrao')[0]; if (!H) return; T.voice = g.time; ping(g, H); T.calls = (T.calls || 0) + 1;
+-      for (const u of mine(g, 0)) if (u.heart !== undefined && far(u, H) < HEARD) { u.heart = Math.min(100, u.heart + 34); if (u.runs) { u.runs = 0; u.fled = false; u.order = null; } }
++      for (const u of mine(g, 0)) if (u.heart !== undefined && far(u, H) < (g.difficulty === 'hard' ? HEARD : HEARD + 5)) { u.heart = Math.min(100, u.heart + (g.difficulty === 'hard' ? 34 : 60)); if (u.runs) { u.runs = 0; u.fled = false; u.order = null; } }
+     }
