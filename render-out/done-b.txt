@@ -731,3 +731,4 @@ OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story palkhed_truth_2
 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story jaitpur_truth_1
 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story delhi_story_3
 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story bhopal_story_2
+OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_story_1
