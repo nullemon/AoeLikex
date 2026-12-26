@@ -32,7 +32,7 @@ const SIEGE = { easy: 0.65, standard: 1, hard: 1.1 };
 
 export const kalinga = {
   names: ['Maurya', 'Kalinga'], flags: ['maurya', 'kalinga'], weather: 'fair', land: LAND, // the season is not known; armies marched after the rains
-  story: 'The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Samrat Ashoka</b>, in the eighth year of your reign, and you have come to take it. The army is camped by the Daya river. Behind the rampart on the far bank, a whole people is waiting for you. No writer of the time says where the battle was. This is the land around Dhauli, where Ashoka’s words were later cut into the rock, and the walled city whose ramparts still stand near it.',
+  story: 'The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Samrat Ashoka</b>, in the eighth year of your reign, and you have come to take it. The army is camped by the Daya river. Behind the wall on the far bank, a whole people is waiting for you. No writer of the time says where the battle was. This is the land around Dhauli, where the Samrat’s words were later cut into the rock, and the old city whose walls still stand near it.',
   lastAge: 2, // 326 and 261 BCE: no granite forts, no Rajputs, no matchlocks
   hint: 'Cross the river, break a gate and bring down the Royal Hall. The north and east gates have fewer guards.',
 

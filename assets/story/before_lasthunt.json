@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "lasthunt_story",
+   "parts": [
+    {
+     "picture": "lasthunt_story_1",
+     "text": "Once more an army comes for you, and once more a Rajput leads it: Jagannath Kachhwaha of Amber. He has three columns and good guides, and Udaipur and Gogunda are in Mughal hands."
+    },
+    {
+     "picture": "lasthunt_story_2",
+     "text": "You have a camp in the hills between there and Chavand, some families who trust you, and one skill, to be somewhere else when they come. Light your fires, gather your grain, and move before the smoke betrays you."
+    },
+    {
+     "picture": "lasthunt_story_3",
+     "text": "If he goes home without you, nobody else will be sent. Then both towns can be yours again."
+    }
+   ]
+  }
+ ]
+}
