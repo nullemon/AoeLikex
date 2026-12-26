@@ -544,3 +544,4 @@ AGAIN=4 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narra
 mkdir -p render-out/boatdraft && for w in rivferry; do for d in 0 3 5; do SAMPLES=12 FR=0,4,8 python3 tools/blender/boats.py render-out/boatdraft $w:$d > render-out/boatdraft/$w-$d.log 2>&1 || exit 1; done; done
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introproof2 horses 45
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft saktivarman_truth_2
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft satyashraya_truth_2
