@@ -183,7 +183,7 @@ const four = (R, c = 55) => ({ west: { at: [c - R, c - 2], side: 'w' }, east: { 
 const OUTER = { wall: round(22), gates: four(22) }, STONE = { wall: round(11), gates: four(11) };
 export const SIEGE = { C: C2, WEST: P2(18, 180), EAST: P2(18, 0), SOUTH: P2(18.5, 65), FILL: spot(...fortland.marks.Fill), CAMPS: { W: P2(41, 180), E: P2(42, 0), S: P2(42, 65) }, EXIT: spot(17, 60), OUT: { W: P2(27, 180), E: P2(27, 0) }, WAIT: P2(31, 150) };
 const DAY = 29, DAYS = 15, BETWEEN = 10, WAIT = { easy: 45, standard: 40, hard: 25 }, FILLWORK = { easy: 950, standard: 700, hard: 620 }, CATCH = { easy: 22, standard: 33, hard: 41 }, COLUMN = 52; // seconds to a day; so many of theirs between the walls for so long lose the city; seconds of work by one man to fill the ditch; how many of the army that goes home must be struck down or put to flight; how many go home
-const F2 = { easy: 0.75, standard: 1.0, hard: 1.3 }, lot = (g, n) => Math.max(1, Math.round(n * F2[g.difficulty]));
+const F2 = { easy: 0.75, standard: 1.12, hard: 1.3 }, lot = (g, n) => Math.max(1, Math.round(n * F2[g.difficulty]));
 const PLAN = [ // day, what, where, who
   [0.7, 'probe', 150, { spearman: 8, archer: 6 }], [2.4, 'stones', 150], [3.8, 'gate', 'W', { spearman: 7, swordsman: 7, archer: 6, elephant: 2 }], [5.6, 'probe', 300, { swordsman: 6, archer: 6 }],
   [6.4, 'gate', 'E', { spearman: 8, swordsman: 8, archer: 6, elephant: 2 }], [8.6, 'gate', 'W', { spearman: 8, swordsman: 9, archer: 8, elephant: 3 }], [10, 'fill', 45, { spearman: 12, archer: 8 }], [11.1, 'fill', 45, { spearman: 8 }],
@@ -276,7 +276,7 @@ export const warangal = {
     if (T.caught >= CATCH[lvl]) return done('chased', 'victory'); if (going + T.caught < CATCH[lvl]) return done('away', 'defeat');
   },
   dress(g) { for (const u of mine(g, 0)) if (u.def.cls === 'cav' && !UNITS[u.type].hero && g.difficulty !== 'easy') { if (!g.task.chase && far(u, C2) > 24) u.spent = 1; if (u.spent) called(u, UNITS[u.type].name, 'His horse was ridden out beyond the ditch before the last day, and it is tired now.', { speed: UNITS[u.type].speed * 0.5 }); }
-    for (const u of mine(g, 0, 'archer')) called(u, 'Archer of Warangal', 'He has stood on this wall since it was built, and he knows how far it is to every stone beyond the ditch.', { range: 7 }); for (const u of mine(g, 1)) if (u.goes && !u.def.hero) called(u, UNITS[u.type].name, 'A hungry soldier of Devagiri on the way home. He would rather walk than fight.', { speed: u.def.cls === 'cav' ? (g.difficulty === 'easy' ? 3.0 : 3.3) : g.difficulty === 'easy' ? 2.45 : 2.75, flees: 0.5 }); },
+    for (const u of mine(g, 0, 'archer')) called(u, 'Archer of Warangal', 'He has stood on this wall since it was built, and he knows how far it is to every stone beyond the ditch.', { range: 7 }); for (const u of mine(g, 1)) if (u.goes && !u.def.hero) called(u, UNITS[u.type].name, 'A hungry soldier of Devagiri on the way home. He would rather walk than fight.', { speed: u.def.cls === 'cav' ? (g.difficulty === 'hard' ? 3.3 : 3.0) : g.difficulty === 'hard' ? 2.75 : 2.45, flees: 0.5 }); },
 
   tide: (g) => 1 - Math.min(1, g.task.fill),
   rings(g) { const T = g.task, out = []; if (T.chase) return [{ ...SIEGE.EXIT, r: 5, bad: true }]; if (T.works || (T.fill > 0 && T.fill < 1)) out.push({ ...SIEGE.FILL, r: 4, bad: true }); return out; },
@@ -305,7 +305,7 @@ export const warangal = {
 const pm = (n) => spot(...plain.marks[n]);
 export const CAMP = { TENT: pm('Tent'), LEFT: spot(47, 64), RIGHT: spot(63, 48), FRONT: spot(63, 64), BLOCK: pm('Block'), ROAD: pm('Road'), VILLAGE: pm('Chandupatla'), FROM: { L: spot(31, 80), R: spot(80, 31), F: spot(82, 83) }, RIDERS: spot(74, 26), HUNTERS: spot(33, 38), AWAY: spot(40, 38) };
 export const EVENING = 500, NEAR = 8.5, GENERAL = 6, LEAST = 10, READY = 150;
-const HEART = { easy: 20, standard: 13, hard: 9.6 }, F3 = { easy: 0.55, standard: 0.75, hard: 0.75 }, lot3 = (g, n) => Math.max(1, Math.round(n * F3[g.difficulty])); // HEART: seconds a pressed man holds without her; the gentle knob
+const HEART = { easy: 20, standard: 14.5, hard: 9.6 }, F3 = { easy: 0.55, standard: 0.75, hard: 0.75 }, lot3 = (g, n) => Math.max(1, Math.round(n * F3[g.difficulty])); // HEART: seconds a pressed man holds without her; the gentle knob
 const WAITS = { x: CAMP.TENT.x - 5, y: CAMP.TENT.y - 5 }, SIDES = { L: 'left', R: 'right', F: 'front' }, POST = { L: CAMP.LEFT, R: CAMP.RIGHT, F: CAMP.FRONT };
 const COMING = [ // second, side, who
   [70, 'F', { spearman: 8, swordsman: 6 }], [110, 'road', { horseman: 8 }], [150, 'L', { swordsman: 8, archer: 5 }], [210, 'R', { spearman: 8, horseman: 5 }], [270, 'F', { swordsman: 8, archer: 6 }], [272, 'L', { spearman: 6 }],
