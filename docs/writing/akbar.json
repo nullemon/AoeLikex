@@ -4,7 +4,7 @@
   "nr": 1,
   "title": "Panipat: The Vanguard",
   "when": "Panipat, 5 November 1556",
-  "story": "You are <b>Ali Quli Khan Shaibani</b>, and you lead the vanguard. The emperor Akbar is thirteen years old. He waits eight miles behind you with his guardian Bairam Khan. Against you comes Samrat Hemchandra Vikramaditya, whom everybody calls Hemu. He came from a simple house and once sold saltpetre. They say that he has won twenty-two battles between Punjab and Bengal. Agra emptied before him, a month ago he took Delhi, and he has never lost. He has five hundred elephants. You have horses, bows, and a ravine. His guns are travelling ahead of him, with few guards.",
+  "story": "You are <b>Ali Quli Khan Shaibani</b>, and you lead the vanguard. Padshah Akbar is thirteen years old. He waits eight miles behind you with his guardian Bairam Khan. Against you comes Samrat Hemchandra Vikramaditya, whom everybody calls Hemu. He came from a simple house and once sold saltpetre. They say that he has won twenty-two battles between Punjab and Bengal. Agra emptied before him, a month ago he took Delhi, and he has never lost. He has five hundred elephants. You have horses, bows, and a ravine. His guns are travelling ahead of him, with few guards.",
   "hint": "Take his guns first. Then wait behind the ravine until his elephants are tired, and ride round to his back.",
   "goals": [
    "Take the four guns of Samrat Hemu",
@@ -13,7 +13,7 @@
    "Ali Quli Khan must live"
   ],
   "messages": [
-   "Bairam Khan comes from the north, and beside him rides a boy of thirteen. It is Akbar. He asks what has happened here.",
+   "Bairam Khan comes from the north, and beside him rides a boy of thirteen. It is Padshah Akbar. He asks what has happened here.",
    "His guns stand south of Panipat, and hardly anybody is with them. Ride past the eastern end of the ravine, before the army is up!",
    "One gun is yours. The gunners have run away.",
    "The second gun!",
@@ -23,7 +23,7 @@
    "Now the other wing too, under Shadi Khan Kakar. They come round the eastern end!",
    "The elephants! Ramya, his sister’s son, brings them round the western end of the ravine. Do not stand before them!",
    "These elephants are out of breath. Now ride at them from both sides!",
-   "Nobody stands before ${W.name} any more. He rides for the camp of Akbar!",
+   "Nobody stands before ${W.name} any more. He rides for the camp of the Padshah!",
    "${W.name} is beaten, and his wing turns back. ${T.beaten < 2 ? 'The other one is still there.' : 'But Samrat Hemu does not turn back.'}",
    "His riders close round the elephant Hawai. As long as his wings fight, nobody comes near him.",
    "He comes himself, on his elephant Hawai, and strikes wherever his line is weak. Ride round and take him from behind!",
@@ -34,14 +34,14 @@
   ],
   "won": "The field is quiet. You looked for a man who had never lost, and it was an arrow that found him.",
   "lost": "The vanguard is broken, and Samrat Hemu has won his twenty-third battle.",
-  "truth": "<b>What happened on 5 November 1556:</b> Ali Quli Khan had taken the guns before the battle. The elephants of Samrat Hemu drove back both wings, and a deep ravine saved the centre. The riders came round to his back, and still he led one attack after another. His victory was near when an arrow struck him in the eye. His army saw the empty seat and fled. He was captured, unconscious, and put to death. One writer of the time says that the boy Akbar struck the blow himself, another that he refused to strike a dying man; historians mostly doubt the second story. Nobody counted his victories exactly, but even Akbar’s own chronicler praised his high spirit and his courage. He had risen from a simple house to the throne of Delhi, and many people in India honour him as a hero to this day. A memorial stands for him at Panipat."
+  "truth": "<b>What happened on 5 November 1556:</b> Ali Quli Khan had taken the guns before the battle. The elephants of Samrat Hemu drove back both wings, and a deep ravine saved the centre. The riders came round to his back, and still he led one attack after another. His victory was near when an arrow struck him in the eye. His army saw the empty seat and fled. He was captured, unconscious, and put to death. One writer of the time says that the young Padshah struck the blow himself, another that he refused to strike a dying man; historians mostly doubt the second story. Nobody counted his victories exactly, but even Padshah Akbar’s own chronicler praised his high spirit and his courage. He had risen from a simple house to the throne of Delhi, and many people in India honour him as a hero to this day. A memorial stands for him at Panipat."
  },
  {
   "id": "ranthambore_akbar",
   "nr": 2,
   "title": "Ranthambore: The Guns of Ran",
   "when": "Ranthambore, 8 February to 21 March 1569",
-  "story": "You are <b>Akbar</b>, twenty-six years old, and emperor since you were thirteen. A year ago you took Chittor, and thousands of country people were killed there by your order. On this rock everybody knows it. Now you stand before Ranthambore, which Rao Surjan Hada of Bundi holds. Nobody climbs these walls. But across the gorge lies the hill of Ran, and from there guns can look into the fort. There is no road up that hill. Make one. And if Rao Surjan wants to talk, remember Chittor, and let it end differently.",
+  "story": "You are <b>Padshah Akbar</b>, twenty-six years old, and emperor since you were thirteen. A year ago you took Chittor, and thousands of country people were killed there by your order. On this rock everybody knows it. Now you stand before Ranthambore, which Rao Surjan Hada of Bundi holds. Nobody climbs these walls. But across the deep valley lies the hill of Ran, and from there guns can look into the fort. There is no road up that hill. Make one. And if Rao Surjan wants to talk, remember how many died at Chittor, and make peace this time.",
   "hint": "Clear the way up the hill, guard the guns, and keep your men back from the edge. Receive his sons when they come.",
   "goals": [
    "Bring three guns up the hill of Ran",
@@ -60,7 +60,7 @@
    "The second gun is in its place.",
    "All three guns are in their places.",
    "The gun is clean again.",
-   "They have driven a nail into the touch-hole of a gun! Send men to clear it.",
+   "They have put a nail into the small hole where a gun is lit. Send men to clear it!",
    "The guns of the fort are aiming at the ring. Away from there!",
    "Riders from the gorge again!",
    "They come once more. The Hadas do not wait behind their wall.",
@@ -73,14 +73,14 @@
   ],
   "won": "Rao Surjan Hada comes down the path with his sword at his side. Nobody on the rock is harmed. You have taken a fort that was never stormed.",
   "lost": "The hot season has come. Behind you the rock stands as it always stood.",
-  "truth": "<b>What happened at Ranthambore:</b> Akbar lay before the rock from 8 February to 21 March 1569. Covered ways were dug, and guns were brought to the rocks that face the fort. No wall was stormed. Rao Surjan Hada sent his sons Duda and Bhoj, Akbar received them kindly, and then the Rao came himself and gave up the fort. The singers of Bundi know a long list of conditions which he made: that he would never have to lay down his arms before the emperor, for example. Nobody can prove that list. Rao Surjan was sent home to Bundi with honour. His son Duda later stood on the side of Maharana Pratap, and Bhoj became ruler of Bundi. At Chittor, a year earlier, it had ended in a massacre. The riders from the gorge are our idea."
+  "truth": "<b>What happened at Ranthambore:</b> Padshah Akbar lay before the rock from 8 February to 21 March 1569. Covered ways were dug, and guns were brought to the rocks that face the fort. No wall was stormed. Rao Surjan Hada sent his sons Duda and Bhoj, the Padshah received them kindly, and then the Rao came himself and gave up the fort. The singers of Bundi know a long list of conditions which he made: that he would never have to lay down his arms before the emperor, for example. Nobody can prove that list. Rao Surjan was sent home to Bundi with honour. His son Duda later stood on the side of Maharana Pratap, and Bhoj became ruler of Bundi. At Chittor, a year earlier, it had ended in a massacre. The riders from the gorge are our idea."
  },
  {
   "id": "ahmedabad_akbar",
   "nr": 3,
   "title": "The Ride to Gujarat",
   "when": "Ahmedabad, 2 September 1573",
-  "story": "You are <b>Akbar</b>, thirty years old. Last winter you won Gujarat, and at Sarnal you nearly lost your life, with only two hundred men around you. You had hardly come home when the news arrived: the Mirzas, distant cousins of yours, have risen again, and your foster brother Aziz Koka is shut up in Ahmedabad. An army needs six weeks to get there. You took your fastest riders and were there in nine days. Now the men are hollow-eyed, the horses are thin, and the others are many more than you. But nobody knows that you are here.",
+  "story": "You are <b>Padshah Akbar</b>, thirty years old. Last winter you won Gujarat, and at Sarnal you nearly lost your life, with only two hundred men around you. You had hardly come home when the news arrived: the Mirzas, distant cousins of yours, have risen again, and your foster brother Aziz Koka is shut up in Ahmedabad. An army needs six weeks to get there. You took your fastest riders and were there in nine days. Now the men have hardly slept, the horses are thin, and the others are many more than you. But nobody knows that you are here.",
   "hint": "Do not wait for the last rider. Strike while they sit in their camps, and blow the trumpets when you are among them.",
   "goals": [
    "Fall on the camps before anybody knows that you are here",
@@ -90,23 +90,23 @@
   ],
   "messages": [
    "The river is the Sabarmati, and behind it lies Ahmedabad. The others are still far back on the road.",
-   "Akbar’s horse lies down under him. Raja Bhagwant Das laughs: “That means victory!”",
+   "The Padshah’s horse lies down under him. Raja Bhagwant Das calls out: “That means victory!”",
    "The last riders are here. They ride straight on to the battle.",
    "More riders come in and hear the noise across the river.",
    "The next riders come in, grey with dust.",
    "More riders. They have slept in the saddle.",
    "Another group. How long will this stay a secret?",
    "These were the last. All are here.",
-   "They stare at you. Everybody here believed that Akbar was in Fatehpur Sikri, six weeks away! They run for their horses.",
+   "They stare at you. Everybody here believed that the Padshah was in Fatehpur Sikri, six weeks away! They run for their horses.",
    "Trumpets on the empty bank! Every camp around the city is awake now, and they form up before you are there.",
    "Riders on the other bank! They have seen you, and they form up. The surprise is gone.",
    "Now they have found their places. From here on it is a battle.",
    "The Delhi Gate opens! Mirza Aziz Koka comes out with the men of the city. They thought that nobody would come.",
-   "Muhammad Husain Mirza has seen the umbrella. He rides straight at Akbar!",
+   "Muhammad Husain Mirza has seen the umbrella. He rides straight at the Padshah!",
    "Afghan riders of the house of Fuladi come from the east. They have found their horses now.",
    "Ikhtiyar-ul-Mulk leaves the far side of the city and comes with fresh men.",
    "Ikhtiyar-ul-Mulk sees that the gate stays shut. He comes with every man he has!",
-   "Muhammad Husain Mirza is wounded, and his horse can go no farther. They bring him before Akbar.",
+   "Muhammad Husain Mirza is wounded, and his horse can go no farther. They bring him before the Padshah.",
    "Ikhtiyar-ul-Mulk has fallen. His men look round for him.",
    "They turn and ride away to the east. Ahmedabad is free.",
    "There is little bread left in the city. Aziz Koka cannot hold it much longer.",
@@ -115,14 +115,14 @@
   ],
   "won": "The gates stand open. Most of the riders are asleep in the saddle.",
   "lost": "The riders came so far and so fast, and there were not enough of them.",
-  "truth": "<b>What happened on 2 September 1573:</b> Akbar rode about six hundred miles to Ahmedabad. Some books say nine days, others eleven; an army needed about six weeks. He was outnumbered, and he won. Muhammad Husain Mirza and Ikhtiyar-ul-Mulk lost their lives. On Akbar’s side Saif Khan Koka fell. It is told that a man had read in the bones of a sheep that the battle would be won, but would cost one noble his life, and that Saif Khan had asked to be that man. The horse that lay down is told in a later history of Gujarat. After the battle Akbar had a tower made of the heads of the dead, as his ancestors had done. That belongs to the story too. Eleven days later he rode home. Gujarat, with its ports and its cloth, stayed in his empire."
+  "truth": "<b>What happened on 2 September 1573:</b> Padshah Akbar rode about six hundred miles to Ahmedabad. Some books say nine days, others eleven; an army needed about six weeks. He was outnumbered, and he won. Muhammad Husain Mirza and Ikhtiyar-ul-Mulk lost their lives. On the Padshah’s side Saif Khan Koka fell. It is told that a man had read in the bones of a sheep that the battle would be won, but would cost one noble his life, and that Saif Khan had asked to be that man. The horse that lay down is told in a later history of Gujarat. After the battle the Padshah had a tower made of the heads of the dead, as his ancestors had done. That belongs to the story too. Eleven days later he rode home. Gujarat, with its ports and its cloth, stayed in his empire."
  },
  {
   "id": "haldighati_amber",
   "nr": 4,
   "title": "Haldighati: Man Singh",
   "when": "Pass of Haldighati, 18 June 1576",
-  "story": "You are <b>Man Singh of Amber</b>, twenty-five years old, a Rajput and a general of the emperor Akbar. Three years ago you sat with Maharana Pratap and asked him to come to court. He refused. Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him. There are Rajputs in both armies. Your men still have to wade through the Banas. Then he will come, and his first charge will be terrible. Do not break against it. Give ground, keep your reserve, and wait for the drums.",
+  "story": "You are <b>Man Singh of Amber</b>, twenty-five years old, a Rajput and a general of Padshah Akbar. Three years ago you sat with Maharana Pratap and asked him to come to court. He refused. Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him. There are Rajputs in both armies. Your men still have to wade through the Banas. Then he will come, and his first charge will be terrible. Do not break against it. Give ground, keep your reserve, and wait for the drums.",
   "hint": "Draw the charge onto the open plain. When it is tired, beat the drums.",
   "goals": [
    "Break the riders of Mewar",
@@ -151,14 +151,14 @@
   ],
   "won": "The Maharana is in the hills, alive. Someone asks why you did not follow him. You look at the pass and give no answer.",
   "lost": "The riders of Mewar go through your lines as far as the Banas. The emperor will have to send someone else.",
-  "truth": "<b>What happened on 18 June 1576:</b> the first charge of Mewar broke the front and both wings, and many men of the emperor ran. Madho Singh’s reserve held. Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Akbar himself was near. Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place. Man Singh had won the field, but he did not let his men pursue. Akbar was angry, and for a time Man Singh was not welcome at court. Some say that he spared the Maharana out of respect; nobody knows. Badayuni, who fought on your side, counts about 500 dead, and gives the day as 21 June. He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
+  "truth": "<b>What happened on 18 June 1576:</b> the first charge of Mewar broke the front and both wings, and many men of the emperor ran. Madho Singh’s reserve held. Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Padshah Akbar himself was near. Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place. Man Singh had won the field, but he did not let his men pursue. The Padshah was angry, and for a time Man Singh was not welcome at court. Some say that he spared the Maharana out of respect; nobody knows. Badayuni, who fought on your side, counts about 500 dead, and gives the day as 21 June. He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
  },
  {
   "id": "gogunda_amber",
   "nr": 5,
   "title": "Gogunda: The Hungry Winner",
   "when": "Gogunda, Mewar, summer 1576",
-  "story": "You are <b>Man Singh of Amber</b>. You have won the field at Haldighati, and you sit in the town of Maharana Pratap. It does not feel like winning. Your men have put barricades across the streets, because they fear that he will come by night. The people have gone to the hills and have taken their grain with them. What is left will not last long. Meet the carts on the roads, but do not leave the town empty, and do not follow his men into the hills. They want you to follow.",
+  "story": "You are <b>Man Singh of Amber</b>. You have won the field at Haldighati, and you sit in the town of Maharana Pratap. It does not feel like winning. Your men have closed the streets with carts and beams, because they fear that he will come by night. The people have gone to the hills and have taken their grain with them. What is left will not last long. Meet the carts on the roads, but do not leave the town empty, and do not follow his men into the hills. They want you to follow.",
   "hint": "Meet the carts outside the town, keep fourteen men inside, and stay out of the hills.",
   "goals": [
    "Hold the town until the order comes",
@@ -167,7 +167,7 @@
   "messages": [
    "The store is not even half full. Every sack must come over the hills, and he knows every path there.",
    "A fifth of the store is left. The men eat once a day.",
-   "The store is empty. The first men climb over the barricades and go home.",
+   "The store is empty. The first men climb over the barriers and go home.",
    "Carts are coming on the ${PATHS[next[1]].name} road. Send men to meet them!",
    "Riders from the woods! Stay with the cart.",
    "Riders from the woods, and nobody is with the cart!",
@@ -175,22 +175,22 @@
    "The first cart is inside. Tonight there is bread.",
    "A cart is inside. The store is a little fuller.",
    "They turn round and ride off. Let them go! The cart is what counts.",
-   "A noise at the barricades! The guards are awake, and it is quiet again. They only wanted to see whether anybody was there.",
-   "Only ${T.inside} men are in the town. His men were over the barricade and at the store, and they are gone already!",
+   "A noise at the barriers! The guards are awake, and it is quiet again. They only wanted to see whether anybody was there.",
+   "Only ${T.inside} men are in the town. His men were over the barriers and at the store, and they are gone already!",
    "Arrows from all sides! This is what they wanted. Back to the town!",
    "An order from the emperor: the army is to leave Gogunda. Lead them out by the northern road, and keep them together.",
    "On the ridge stands a rider under an umbrella. It is Maharana Pratap. He looks at his town, and he waits until you are gone."
   ],
   "won": "Behind you Maharana Pratap rides down to his town. You won the battle, and he has his house back.",
-  "lost": "Nobody was beaten here. They were hungry, and in the end there were too few to guard the barricades.",
-  "truth": "<b>What happened in the summer of 1576:</b> Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind barricades and ran short of grain, because the roads were not safe. So we are told by later writers, who quote Badayuni, a man of that army. The army soon left, and Maharana Pratap came back; the usual date is July 1576, but it is poorly recorded. Akbar was not pleased with Man Singh, and for a time he was not welcome at court. How long that lasted, nobody knows for certain. In October Akbar set out for Mewar himself, with a much larger army. The fights for the carts in this chapter are our own idea of those weeks. No chronicle describes them one by one."
+  "lost": "Nobody was beaten here. They were hungry, and in the end there were too few to guard the barriers.",
+  "truth": "<b>What happened in the summer of 1576:</b> Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind its barriers and had too little grain, because the roads were not safe. So we are told by later writers, who quote Badayuni, a man of that army. The army soon left, and Maharana Pratap came back; the usual date is July 1576, but it is poorly recorded. Padshah Akbar was not pleased with Man Singh, and for a time he was not welcome at court. How long that lasted, nobody knows for certain. In October the Padshah set out for Mewar himself, with a much larger army. The fights for the carts in this chapter are our own idea of those weeks. No chronicle describes them one by one."
  },
  {
   "id": "ahmednagar_murad",
   "nr": 6,
   "title": "Ahmadnagar: Prince Murad",
   "when": "Ahmadnagar, December 1595 to February 1596",
-  "story": "You are <b>Prince Murad</b>, a son of the emperor Akbar. One of the parties in Ahmadnagar called you in, and before you came it was sorry. Now the gates are shut, and behind the wall stands Sultana Chand Bibi. Your generals do not speak to each other. Your grain is short, and three kingdoms are sending an army to help her. You cannot starve this fort. Dig under the wall, storm the gap, and show her that you mean it. And when she offers something, think well before you say no.",
+  "story": "You are <b>Prince Murad</b>, a son of Padshah Akbar. One of the parties in Ahmadnagar called you in, and before you came it wished that it had not. Now the gates are shut, and behind the wall stands Sultana Chand Bibi. Your generals do not speak to each other. Your grain is short, and three kingdoms are sending an army to help her. You cannot starve this fort. Dig under the wall, storm the gap, and show her that you mean it. And when she offers something, think well before you say no.",
   "hint": "Dig three tunnels. Then strike at the gap, go back to rest, and strike again, until she offers peace.",
   "goals": [
    "Bring down the wall",

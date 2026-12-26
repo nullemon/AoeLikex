@@ -303,6 +303,28 @@ def side_knot(f):
     v, g = P.ball(np.zeros(3), 1., 26); v = v * (4.1, 3.9, 3.3) * (1 + .05 * np.sin(9 * np.arctan2(v[:, 1], v[:, 0])))[:, None] + (-1.5, 0, 15.2); f.solid['hair_knot'] = (f.carry(v), g, 'locks', dict(at=v)); lathe(f, 'gold_knot', 'gold', [(3.6, 12.3), (4.4, 12.7), (4.3, 13.6), (3.6, 13.9)], cx=-1.5, ry=.95)
 
 
+def wound_knot(f):
+    """King Nilaraja, as his figure in the game (heroes.py, knot_crown): the hair drawn up into a great knot high at the left front, a white and blue cloth wound round the head, a jewel over the brow, heavy earrings."""
+    import portrait as P
+    tresses(f, 6.0, 2.2, -3.6)
+    for k, (mt, p) in enumerate((('linen', [(9.7, 4.6), (10.9, 5.0), (11.1, 6.2), (10.3, 7.2)]), ('blue', [(10.0, 6.8), (10.9, 7.3), (10.6, 8.7), (9.6, 9.4)]), ('linen', [(9.0, 8.8), (9.5, 9.3), (8.6, 10.8), (6.6, 12.0), (3.6, 12.8), (.1, 13.0)]))): lathe(f, 'cloth_wound%d' % k, mt, p, tilt=3.4)
+    n = np.array([.40, .46, .79]); n /= np.linalg.norm(n); u = np.cross(n, (0, 0, 1.)); u /= np.linalg.norm(u); w = np.cross(n, u); c = np.array([.8, 2.2, 10.4]); b = np.linspace(0, 2 * np.pi, 30)
+    ring = lambda r, h: [c + n * h + r * (np.cos(t) * u + np.sin(t) * w) for t in b]; v, g = P.ball(np.zeros(3), 1., 34); t = np.arctan2(v[:, 1], v[:, 0]) + 1.1 * v[:, 2]; k = 1 + .085 * np.sin(7 * t); v = c + n * 6.2 + (v[:, :1] * u + v[:, 1:2] * w) * 5.7 * k[:, None] + v[:, 2:] * n * 5.4
+    f.solid['hair_knot'] = (f.carry(v), g, 'locks', dict(at=v)); tubes(f, 'cloth_base', 'linen', [ring(4.3, 1.4)], 1.35); tubes(f, 'cloth_knot', 'blue', [ring(5.1, 3.4)], .95); tubes(f, 'gold_knot', 'gold', [ring(5.65, 5.0)], .55); beads(f, 'gold_top', 'gold', [c + n * 12.0], 1.05)
+    lathe(f, 'gold_brow', 'gold', [(10.2, 3.9), (11.0, 4.2), (11.0, 4.9), (10.2, 5.2)], tilt=3.4); beads(f, 'gold_jewel', 'gold', [(10.3, 0, 7.6), (10.4, 0, 6.2), (9.9, 0, 9.0)], 1.35); beads(f, 'gem_jewel', 'ruby', [(11.6, 0, 6.9)], 1.0); rings(f, 1.3, .3)
+    W = f.p['wide']; beads(f, 'gold_drops', 'gold', [(-.6, sd * 7.5 * W, -6.6) for sd in (1, -1)], 1.25)
+
+
+def three_strings(f):
+    """His three separate strings of beads, the skin showing between them, and the white cloth with a blue and gold edge over the left shoulder."""
+    f.solid.pop('gold_edge', None); V = f.shell[0]
+    def lie(y, z): d = np.hypot(V[:, 1] - y, V[:, 2] - z); q = np.where(d < 1.3)[0]; q = q if len(q) else d.argsort()[:4]; return np.array([V[q, 0].max() + .5, y, z])
+    for i, (w, top, low, cols) in enumerate(((6.4, 151.6, 149.6, ('pearl',)), (8.4, 151.0, 146.2, ('gold', 'gold', 'gold', 'ruby')), (10.6, 150.6, 142.0, ('blue', 'pearl')))):
+        y = np.linspace(-w, w, 60); q = np.stack([y, low + (top - low) * np.abs(y / w) ** 1.9], 1); s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; at = np.arange(0, s[-1], 1.75); pts = [lie(np.interp(a, s, q[:, 0]), np.interp(a, s, q[:, 1])) for a in at]
+        for c in sorted(set(cols)): beads(f, 'string%d_%s' % (i, c), c, [p for j, p in enumerate(pts) if cols[j % len(cols)] == c], .82, True)
+    for name, mt, start, out in (('edge', 'blue', 7.4, 1.0), ('line', 'gold', 9.6, 1.7), ('cloth', 'linen', 11.2, 2.4)): cloak(f, mt, (1,), start, out); f.solid['cloth_' + name + '_over'] = f.solid.pop('cloth_cloak')
+
+
 def short_curls(f, seed=6):
     """Short thick locks in the manner of the heads on the coins of Alexander's generals: single tufts over brow and ears, two that rise from the parting, and the royal band lying in the hair."""
     import portrait as P
@@ -335,10 +357,11 @@ def who(hat, face, beard_, skin, age, cloth, body='plain', two=None, robe=None, 
     def go(f, m):
         import portrait as P
         for q, c in (('fur', '#5a3c24'), ('mane', '#6b3d18'), ('mane2', '#a56c30')): n = P.Mat(q); n.set(Base_Color=c, Roughness=.7); m[q] = n.m
+        for q, c in k.get('paints', {}).items(): n = P.Mat(q); n.set(Base_Color=c, Roughness=.8); m[q] = n.m
         base(f, m)
         if hat in ('helm', 'steel'): soft_steel(f, m, k.get('metal', '#5a6068'))
         if hat == 'steel': f.solid.pop('cloth_turban', None); wider(f)
-    D.update({q: v for q, v in k.items() if q != 'metal'}, extra=go); return D
+    D.update({q: v for q, v in k.items() if q not in ('metal', 'paints')}, extra=go); return D
 
 
 GOLDS, STEELS = ('#f0c25c', '#a86a22'), ('#a9b4bb', '#5b6871'); tq = does(torque, .6); tr = does(torque, .7, stones='ruby'); one = does(pearls, 1)
@@ -360,6 +383,7 @@ CAST.update(
     ganapati=who('turban', 'broad', 'full', '#84502e', 50, STEELS[0], 'scale', STEELS[1], '#5a2a6a', red='#5a2a6a', curl=.2, parts=(does(leaves, 5.4, 4.6, 13, 11.6, ('jade', 'pearl')), tr, rings), z=1.643, high=.388),
     harsha=who('hair', 'soft', 'none', '#b57a4a', 32, '#ddd0ae', 'dots', '#b9822a', '#7a2a6a', curl=.2, tache=.5, parts=(does(leaves, 4.6, 5.4, 13, 10.4), curls, one, rings), z=1.643, high=.388),      # a poet; tall crown and pearls are ours
     mangalesha=who('hair', 'hard', 'none', '#7d4a2b', 55, STEELS[0], 'scale', STEELS[1], '#22387c', grey='grey', curl=.4, parts=(tiers, tr, cloak, does(rings, 1.7, .32)), z=1.668, high=.425),
+    nilaraja=who('hair', 'proud', 'none', '#8a5230', 34, '#8a5230', curl=.9, hair_='#3a2a22', parts=(wound_knot, three_strings), paints=dict(blue='#2f5cc4', linen='#f2e8d2'), **{**TALLER, 'z': 1.648, 'high': .43}),
     paranjothi=who('hair', 'broad', 'none', '#7d4a2a', 40, '#7d4a2a', robe='#a3201f', curl=.8, parts=(side_knot, does(torque, .8, stones='ruby', rows=2), does(rings, 1.7, .32)), **TALLER),
     bajirao=who('turban', 'lean', 'none', '#bb8052', 29, '#d9d0bc', robe='#d8661a', red='#e8721a', curl=.5, beard=.7, parts=(one, rings)),      # later pictures: a print after a painting of the 18th century, described only
     malharrao=who('turban', 'hard', 'none', '#8f5630', 38, '#c9b48a', 'quilt', '#8a4a1a', None, red='#a01a22', curl=.9, parts=(rings,)),
