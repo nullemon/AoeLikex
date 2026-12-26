@@ -600,6 +600,7 @@ mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes marathahorse:0
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes marathahorse:6
 mkdir -p render-out/wallends2 && for w in wall_a7; do python3 tools/blender/wallends.py render-out/wallends2 $w > render-out/wallends2/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr16_story_1
 mkdir -p render-out/prataprao && python3 tools/blender/heroes.py render-out/prataprao prataprao:5
 mkdir -p render-out/ikhlaskhan && python3 tools/blender/heroes.py render-out/ikhlaskhan ikhlaskhan:3
 mkdir -p render-out/daudkhan && python3 tools/blender/heroes.py render-out/daudkhan daudkhan:1
@@ -609,3 +610,12 @@ mkdir -p render-out/kondaji && python3 tools/blender/footheroes.py render-out/ko
 mkdir -p render-out/annajidatto && python3 tools/blender/footheroes.py render-out/annajidatto annajidatto:1
 mkdir -p render-out/annajidatto && python3 tools/blender/footheroes.py render-out/annajidatto annajidatto:7
 mkdir -p render-out/packload && python3 tools/blender/packox.py render-out/packload packload:5
+OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story hotdish_story_2
+OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story pataliputra_story_2
+OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story seleucus_story_2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandragupta:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandraguptaking:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhaddasala:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhaddasala:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes seleucus:3
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes chanakya:0

@@ -735,3 +735,13 @@ mkdir -p render-out/kondaji && python3 tools/blender/footheroes.py render-out/ko
 mkdir -p render-out/annajidatto && python3 tools/blender/footheroes.py render-out/annajidatto annajidatto:2
 mkdir -p render-out/packload && python3 tools/blender/packox.py render-out/packload packload:0
 mkdir -p render-out/packload && python3 tools/blender/packox.py render-out/packload packload:6
+OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story hotdish_story_3
+OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story pataliputra_story_3
+OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story seleucus_story_3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandragupta:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandragupta:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandraguptaking:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhaddasala:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes seleucus:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes seleucus:6
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes chanakya:2
