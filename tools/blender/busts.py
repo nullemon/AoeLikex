@@ -349,7 +349,7 @@ def one_lock(f, n=26, seed=3):
     """Chanakya: shaved but for one long lock at the back of the crown, that he leaves untied: single thin strands that lie close to the skull and end in a point beside the neck. No gold on him."""
     import portrait as P
     f.solid.pop('gold_edge', None); g = np.random.default_rng(seed); L = ([], [])
-    way = np.array([(-3.6, .6, 13.3), (-5.2, 3.6, 13.9), (-6.6, 6.6, 11.6), (-6.8, 8.3, 7.4), (-6.0, 8.9, 2.2), (-5.0, 8.9, -3.0), (-4.2, 8.6, -7.6)]); wide = np.array([.35, .9, 1.15, 1.2, 1.1, .8, .35])
+    way = np.array([(-4.4, 1.0, 10.8), (-5.4, 3.4, 11.1), (-6.4, 5.7, 9.2), (-6.6, 7.3, 5.6), (-6.0, 8.0, 1.4), (-5.2, 8.2, -3.2), (-4.6, 8.0, -7.6)]); wide = np.array([.35, .9, 1.15, 1.2, 1.1, .8, .35])
     for k in range(n):
         o = g.normal(0, .55, 3).clip(-1, 1); o[1] = abs(o[1]) * .8; c = P.curve(way + o * wide[:, None] + g.normal(0, .10, way.shape), 10); T = np.linalg.norm(np.diff(c, axis=0), axis=1).sum() * g.uniform(.82, 1.02)
         L[int(g.random() < .4)].append(P.sweep(c, (0, 1, .3), lambda s_, b: (.42 * np.clip(1.03 - s_ / T, .03, 1) ** .5 * np.cos(b), .42 * np.clip(1.03 - s_ / T, .03, 1) ** .5 * np.sin(b)), 8)[:2])
@@ -405,7 +405,7 @@ CAST.update(
     chandraguptaking=who('turban', 'proud', 'none', '#a5683c', 40, '#a5683c', robe='#e9e0c8', red='#e6dcc2', curl=.5, tache=1., parts=(front_knot, circlet, does(torque, .8, stones='ruby', rows=2), does(rings, 1.7, .32)), **TALLER),
     bhaddasala=who('turban', 'broad', 'none', '#7c4a2b', 50, '#5a3c26', 'scale', '#2c1c12', None, red='#3f5a2a', curl=.9, tache=1.2, parts=(front_knot, tq, does(rings, 1.6, .32))),
     chanakya=who('bare', 'lean', 'none', '#a5693f', 68, '#a5693f', robe='#e9e0c8', curl=.0, tache=0., beard=0., full=0., grey='grey', parts=(bare_head, one_lock, cloak), paints=dict(ash='#6f665e'), jaw=.90, cheek=1.25, hook=.8, lean=1.5),      # thin and not handsome, as the books say; face ours
-    seleucus=who('bare', 'broad', 'none', '#d39c70', 53, '#c98a3a', 'plates', '#8a5a24', '#5a1430', parts=(bare_head, does(short_curls, 11), cloak), beard=0., tache=0., full=0., dark=.45, jaw=1.2, nosew=1.1, hook=.45, brow=1.25, redness=.5),      # after his coins and the bronze head from Herculaneum said to be his, from descriptions
+    seleucus=who('bare', 'broad', 'none', '#d39c70', 53, '#c98a3a', 'plates', '#8a5a24', '#5a1430', parts=(bare_head, does(short_curls, 11), plain_neck, cloak), paints=dict(mane='#3b2a20', mane2='#5b4637'), beard=0., tache=0., full=0., dark=.45, jaw=1.2, nosew=1.1, hook=.45, brow=1.25, redness=.5),      # after his coins and the bronze head from Herculaneum said to be his, from descriptions
     nilaraja=who('hair', 'proud', 'none', '#8a5230', 34, '#8a5230', curl=.9, hair_='#3a2a22', parts=(wound_knot, three_strings), paints=dict(blue='#2f5cc4', linen='#f2e8d2'), **{**TALLER, 'z': 1.648, 'high': .43}),
     paranjothi=who('hair', 'broad', 'none', '#7d4a2a', 40, '#7d4a2a', robe='#a3201f', curl=.8, parts=(side_knot, does(torque, .8, stones='ruby', rows=2), does(rings, 1.7, .32)), **TALLER),
     bajirao=who('turban', 'lean', 'none', '#bb8052', 29, '#d9d0bc', robe='#d8661a', red='#e8721a', curl=.5, beard=.7, parts=(one, rings)),      # later pictures: a print after a painting of the 18th century, described only
