@@ -44,8 +44,10 @@ Made in Blender by our own scripts (tools/blender/portrait.py for the heads, too
 | Yusuf Adil Khan | A painting made about 1680, not of his time and not used | About 59 in 1509 (born 1450); face and dress ours |
 | Ismail Adil Shah | None of his time known to us | About 22 at Raichur (born 1498); face and dress ours |
 | Prince Virabhadra, Tirumala Rautaraya, Cristovao de Figueiredo | None known to us | Faces and ages ours; Figueiredo in a steel hat and striped doublet of about 1520, from memory |
+| Shivaji Maharaj as crowned king | The same portraits | Exactly the face and turban above; cloth of gold, a gold neck ring and a wine-red shawl are ours |
+| Hambirrao Mohite, Anandrao, Bahlol Khan, Muhammad Khan of Ponda | None known to us | Faces and ages ours; dress as their figures in the game |
 | All others | None known to us | Faces ours; dress as their figures in the game wear it, so that one knows them again |
 
 ## Headgear
 
-So that no two men share one hat, `headgear` in tools/blender/busts.py makes fourteen kinds, given out by court and time: the tight turban of the Deccan with a gold band, a pointed quilted cap in a roll of cloth, the loose Afghan turban round a cone, the fluted cap of the Timurids, the wide Maratha turban, the high wound turban of the Rajputs, a twisted roll with the hair seen above it, a very large round turban, the tall cap of Vijayanagara, and five helmets. All of these forms are ours, in the general manner of the time and from memory; none is copied from one picture.
+So that no two men share one hat, `headgear` in tools/blender/busts.py makes fifteen kinds, given out by court and time: the tight turban of the Deccan with a gold band, a pointed quilted cap in a roll of cloth, the loose Afghan turban round a cone, the fluted cap of the Timurids, the wide Maratha turban, the high wound turban of the Rajputs, a twisted roll with the hair seen above it, a very large round turban, the tall cap of Vijayanagara, a large turban wound high round a slim red cap (Bijapur), and five helmets. All of these forms are ours, in the general manner of the time and from memory; none is copied from one picture.

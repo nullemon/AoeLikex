@@ -679,7 +679,3 @@ OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_truth_1
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_story_3
 mkdir -p render-out/boats2draft && for w in galbat; do SAMPLES=12 FR=6 python3 tools/blender/boats.py render-out/boats2draft $w:1 > render-out/boats2draft/$w-1.log 2>&1 || exit 1; done
-mkdir -p render-out/boats2draft && for w in ghurab; do SAMPLES=12 FR=3 python3 tools/blender/boats.py render-out/boats2draft $w:6 > render-out/boats2draft/$w-6.log 2>&1 || exit 1; done
-AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:1
-AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:6
-AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:2
