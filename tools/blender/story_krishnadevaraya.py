@@ -183,6 +183,24 @@ def diwani_truth_3(folder):
 
 
 # ================================================================ 2 The Road Up the Rock
+def crag(s, x0, x1, y0, y1, tone=.24, seed=1):
+    """Broad blocks of broken granite, one beside and one before the other: flat tops in steps, chipped corners, cracks. y0: the highest top, y1: the ground."""
+    g = np.random.RandomState(seed); W, H = x1 - x0, y1 - y0
+    def block(a, e, top, foot, tn, lw=4.):
+        w, h = e - a, foot - top; j = lambda v: g.uniform(-v, v); q = lambda u, v, *z: (a + w * u, top + h * v) + z
+        o = [q(.015, 1., 1), q(-.01 + j(.01), .62, 1), q(.03, .40 + j(.03), 1), q(.015, .20 + j(.04), 1), q(.09, .07 + j(.02), 1), q(.30 + j(.04), .035, 1), q(.36, .0, 1), q(.63 + j(.05), .02 + j(.02), 1), q(.69, .085, 1), q(.90, .10 + j(.02), 1), q(.975, .24 + j(.03), 1), q(.955, .46, 1), q(1.005, .60 + j(.04), 1), q(1., 1., 1)]
+        fl = g.rand() < .5; r_ = lambda u, v: q(1 - u, v) if fl else q(u, v); F = []
+        def crack(u, v, du, n, l_, wt):          # straight pieces that change direction sharply, each a little thinner
+            P = [(u, v)]
+            for i in range(n): P.append((P[-1][0] + du + g.uniform(-.045, .045) * (1 if i % 2 else -1.4), P[-1][1] + l_ * g.uniform(.6, 1.3)))
+            for i in range(n): a_, b_ = P[i], P[i + 1]; F.append(([r_(*a_), r_(*b_)], [wt * (1 - i / n) + .5, wt * .8 * (1 - (i + 1) / n) + .3]))
+            return P
+        e_ = g.uniform(.58, .74); K = [(0., g.uniform(.34, .44)), (g.uniform(.14, .24), g.uniform(.24, .30)), (g.uniform(.36, .48), g.uniform(.28, .36)), (e_, g.uniform(.22, .28)), (1., g.uniform(.34, .46))]
+        for a_, b_ in list(zip(K, K[1:]))[g.randint(0, 2):]: F.append(([r_(*a_), r_(*b_)], [g.uniform(.6, 2.4), g.uniform(.5, 1.8)]))
+        P1 = crack(*K[3], g.uniform(-.02, .03), 4, .17, 3.4); crack(g.uniform(.22, .4), g.uniform(.32, .38), g.uniform(-.04, .04), 3, .17, 2.4)
+        m = s.part(o, tn, lw, F, .2, 14, keep=False); sh_ = lambda *L: s.P.inside(np.array([r_(*z) for z in L], float)).astype(np.float32)
+        s.wash(m, sh_(*K[3:], (1.02, 1.02), (P1[-1][0], 1.02), *P1[::-1]), .55, .2 * s.pale, .7, soften=3); s.wash(m, sh_(*K, (1.02, 1.02), (-.02, 1.02)), .3, .08 * s.pale, .7, soften=3); s.done(m)
+    block(x0 + W * .30, x0 + W * .62, y0 + H * .62, y1 + H * .03, tone * .8, 3.4); block(x0, x0 + W * .56, y0 + H * .22, y1, tone); block(x0 + W * .48, x1, y0, y1, tone * 1.15)
 def udayagiri_story_1(folder):
     """Soldiers climb a path one behind the other, and the first one has to turn sideways to get past a rock."""
     s = Scene('udayagiri_story_1', 9201); g = lambda x: 1330 - (x - 200) * .40
@@ -190,7 +208,7 @@ def udayagiri_story_1(folder):
         y = g(x) + 12; q = (lambda p, x=x, y=y, k=k: (x + p[0] * k, y + p[1] * k)); hold = ('fist', shaft(s, q((150, -1010)), q((132, -60)), 7), 6)
         if x == 960: soldier(s, (x, y), k, False, 'stand', 4, ((0, 0), (178, -650)), ((0, 0), (262, -690)), ('open', 'open'), (-.7, -.7), seed=sd, step=.5)
         else: soldier(s, (x, y), k, False, 'stand', 10, ((0, 0), (110, -560)), ((0, 0), (190, -640)), (hold, 'open'), (0, 0), seed=sd, shield=sd != 8, step=.9)
-    s.rock([(-60, 1470), (-60, g(-60) + 8), (200, g(200) + 6), (480, g(480) + 8), (760, g(760) + 6), (1100, g(1100) + 6), (1240, g(1240)), (1720, g(1600) + 40), (1720, 1470)], .2, 4., 14, 60); s.rock([(1050, 1060), (1080, 800), (1130, 560), (1230, 420), (1390, 350), (1540, 430), (1640, 600), (1720, 960)], .24, 4., 6, 60); udayagiri(s, 1120, (420, 760), (250, 960), 330, .5); s.sky(560, .1, 2); s.save(folder, 1426, 1440)
+    s.part([(-60, 1470, 1), (-60, g(-60) + 8, 1), (200, g(200) + 6, 1), (250, g(250) + 14, 1), (480, g(480) + 8, 1), (760, g(760) + 6, 1), (800, g(800) + 16, 1), (1100, g(1100) + 6, 1), (1240, g(1240), 1), (1720, g(1600) + 40, 1), (1720, 1470, 1)], .2, 4., [(L, w) for L, w in (([(250, g(250) + 14), (300, 1400)], [2.6, 1.6]), ([(300, 1400), (280, 1440)], [1.6, .4]), ([(800, g(800) + 16), (764, 1220)], [3.4, 2.4]), ([(764, 1220), (800, 1310)], [2.4, 1.6]), ([(800, 1310), (780, 1400)], [1.6, .4]), ([(1240, g(1240)), (1290, 1080)], [3.2, 2.6]), ([(1290, 1080), (1262, 1190)], [2.6, 1.8]), ([(1262, 1190), (1300, 1330)], [1.8, .4]), ([(520, 1300), (560, 1392)], [1.8, .4]), ([(1020, 1130), (1000, 1230)], [2., .5]), ([(1450, 1020), (1490, 1150)], [2.4, 1.2]), ([(1490, 1150), (1470, 1260)], [1.2, .3]))], .24, 60); crag(s, 1120, 1900, 380, 1080, .24, 3); udayagiri(s, 1120, (420, 760), (250, 960), 330, .5); s.sky(560, .1, 2); s.save(folder, 1426, 1440)
 def udayagiri_story_2(folder):
     """Emperor Krishnadevaraya sits on a boulder and pats it with his hand like a man who has time."""
     s = Scene('udayagiri_story_2', 9202); emperor(s, (560, 1150), 1.06, False, 'sit', 0, ((0, 0), (-170, -30)), ((0, 0), (170, -74)), ('open', 'open'), (0, .5), seed=4, court=True, tilt=-4); s.rock([(140, 1420), (170, 1270), (270, 1180), (460, 1160), (700, 1158), (860, 1190), (960, 1290), (990, 1420)], .2, 4.2, 6, 60)
@@ -201,7 +219,7 @@ def udayagiri_story_3(folder):
     for x, k, fl, sd, a, c in ((300, 1.0, False, 5, (150, 560), (700, 1360)), (1270, .98, True, 7, (1420, 580), (930, 1372))):
         d = unit(V3(*c) - V3(*a)); sg = -1 if fl else 1; p1 = V3(*a) + d * (210 if not fl else 190); p2 = p1 + d * 190; w = lambda p: ((p[0] - x) * sg / k, (p[1] - 1366) / k); bar = lambda a=a, c=c: stick(s, a, c, 7, .6, 2.4)
         cutter(s, (x, 1366), k, fl, 'stand', 12, ((0, 0), tuple(w(p1))), ((0, 0), tuple(w(p2))), (('fist', bar, 7), 'fist'), (0, 0), seed=sd, own=False, step=.8)
-    pl.boulder(s, [(560, 1376), (570, 1240), (640, 1130), (790, 1080), (950, 1120), (1040, 1230), (1060, 1376)], .26, 4.4, 6, 60); s.pale = .9; [pl.boulder(s, [(x - r, 1384), (x - r * .8, 1384 - r * .9), (x, 1384 - r * 1.2), (x + r * .8, 1384 - r * .8), (x + r, 1384)], .2, 3., 3, 20) for x, r in ((1510, 56), (1590, 38), (90, 44))]
+    crag(s, 520, 1070, 1150, 1382, .24, 5); s.pale = .9; [pl.boulder(s, [(x - r, 1384), (x - r * .8, 1384 - r * .9), (x, 1384 - r * 1.2), (x + r * .8, 1384 - r * .8), (x + r, 1384)], .2, 3., 3, 20) for x, r in ((1510, 56), (1590, 38), (90, 44))]
     s.pale = .62; pl.wall(s, (640, 480), (1200, 480), 70, 70, mw=34, tone=.24); [soldier(s, (x, 480), .125, x > 900, 'stand', 16, None, None, ('fist', 'fist'), (0, 0), seed=3, tilt=20) for x in (760, 850, 960, 1050)]; at = pl.tableland(s, (620, 1220), (360, 1500), 470, 1120, trees=60, seed=8); s.pale = 1.; far(s); s.ground(1392, 40, 1600, 12, .4); s.save(folder, 1412, 1440)
 def udayagiri_truth_1(folder):
     """Nuniz stands on a wide new road with his horse on a rope and looks up at the fort."""

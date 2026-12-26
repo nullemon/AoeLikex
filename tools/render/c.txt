@@ -709,6 +709,7 @@ mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/cam
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story diwani_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story kondavidu_story_3
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_story_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_story_3
 mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=6,14,21,24,26 python3 tools/blender/boats.py render-out/boatdraft $w:0 > render-out/boatdraft/$w-0.log 2>&1 || exit 1; done
 mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=0,14 python3 tools/blender/boats.py render-out/boatdraft $w:6 > render-out/boatdraft/$w-6.log 2>&1 || exit 1; done
