@@ -572,3 +572,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_truth_4
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr13_truth_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr12_truth_3
+OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft gagron_truth_1 gagron_truth_2 gagron_truth_3 gagron_truth_4
