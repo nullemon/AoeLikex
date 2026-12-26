@@ -12,7 +12,9 @@ Source: `tools/blender/account_frame.py` (people and beasts from `frieze.py`, be
 | `relief_<footman, archer, horseman, elephant, gun>_<red, blue>` | about 100 to 180 wide | comparison of strength; red looks right, blue looks left |
 | `sign_<wood, stone, gold, food, soldiers, buildings, improvements, ages>` | 136 x 136 | reads well from 44 px up |
 
-## Second set (the page should use these; the set above is replaced by them, except the signs)
+The files of this first table were taken out again on 26 December 2026, when the page had changed to the second set; `account_frame.py` can make them at any time.
+
+## Second set (in use)
 Here `name.webp` is page size and `name_2x.webp` double. Seen together at 1366 x 768: `account-pages.png` (above victory, below defeat).
 
 | piece | size in px | use |
