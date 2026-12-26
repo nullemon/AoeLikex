@@ -4614,5 +4614,165 @@
    "There was robbery all the same, says Nuniz, and later some were punished."
   ],
   "key": "42def68691dd"
+ },
+ "ponda_story": {
+  "s": 40.55,
+  "at": [
+   0.04,
+   6.15,
+   11.83,
+   17.24,
+   22.35,
+   29.95,
+   35.15,
+   38.53
+  ],
+  "say": [
+   "Chhatrapati Shivaji Maharaj had been a crowned king since the summer before.",
+   "Ponda guarded the inland side of Goa, and he had failed here before.",
+   "Muhammad Khan held the fort for Bijapur with food for four months.",
+   "The Maharaj had foot soldiers, miners and men with axes.",
+   "Five hundred ladders were being made, and five hundred gold bracelets waited for the first men on the wall.",
+   "Bahlol Khan wanted to come down through the mountains and help the fort.",
+   "There were many trees along his road.",
+   "Do not run out of wood."
+  ],
+  "key": "891766c3d55a"
+ },
+ "ponda_truth": {
+  "s": 50.98,
+  "at": [
+   0.04,
+   2.85,
+   9.34,
+   12.45,
+   16.99,
+   26.62,
+   33.08,
+   35.66,
+   43.49,
+   47.03
+  ],
+  "say": [
+   "What happened at Ponda.",
+   "the fort fell after about a month, probably in early May sixteen seventy-five.",
+   "Muhammad Khan fought well.",
+   "He stopped all four mines that were dug under his walls.",
+   "The Portuguese in Goa promised to stay out of it, but secretly sent ten boats with food, which Chhatrapati Shivaji Maharaj caught.",
+   "Bahlol Khan could not pass the road, because it was blocked with felled trees and guarded.",
+   "The end was cruel.",
+   "Nearly everyone in the fort was killed; only Muhammad Khan and four or five others were spared.",
+   "In our battle men who give up may live.",
+   "By the end of May the coast to the south was the Maharaj's."
+  ],
+  "key": "73ba9097d87e"
+ },
+ "vellore_story": {
+  "s": 37.94,
+  "at": [
+   0.04,
+   7.53,
+   12.68,
+   16.38,
+   23.34,
+   27.01,
+   32.33,
+   35.66
+  ],
+  "say": [
+   "Narahari Rudra was an officer of Chhatrapati Shivaji Maharaj, and he was very far from home.",
+   "The great fort of Jinji had opened its gates, and the king rode on.",
+   "He left Narahari Rudra the hard one.",
+   "Vellore stood behind a wide ditch full of deep water, with crocodiles in it, so people said.",
+   "Abdullah Khan did not mean to give it up.",
+   "But there were two hills beside it, and from there guns could reach the fort.",
+   "Build there, and feed the camp.",
+   "This will take more than a year."
+  ],
+  "key": "8709700df3da"
+ },
+ "vellore_truth": {
+  "s": 55.4,
+  "at": [
+   0.04,
+   2.83,
+   6.64,
+   13.66,
+   17.93,
+   25.25,
+   30.11,
+   36.52,
+   42.85,
+   52.68
+  ],
+  "say": [
+   "What happened at Vellore.",
+   "the siege lasted about fourteen months.",
+   "Chhatrapati Shivaji Maharaj left after a few weeks, and about seven thousand men stayed.",
+   "Guns stood on two hills, named Sajra and Gojra.",
+   "Abdullah Khan, an officer of African descent, had some two thousand three hundred men at first.",
+   "Hunger and sickness left him three hundred, and no help came.",
+   "He gave up in July or August sixteen seventy-eight for a promise of money and land.",
+   "English merchants praised his courage, and wrote how the war stripped the country of its money.",
+   "In sixteen eighty-nine the Maharaj's son Rajaram Maharaj found refuge in Jinji, and the fort held out until sixteen ninety-eight.",
+   "The farms in our battle are invented."
+  ],
+  "key": "89e052ab399d"
+ },
+ "lastride_story": {
+  "s": 41.28,
+  "at": [
+   0.04,
+   5.49,
+   11.12,
+   14.28,
+   19.29,
+   25.85,
+   30.2,
+   35.33,
+   38.6
+  ],
+  "say": [
+   "Chhatrapati Shivaji Maharaj was on his way home from Jalna.",
+   "He was about fifty, and more than thirty of those years he had spent in the saddle.",
+   "This time it had gone wrong.",
+   "His army had plundered Jalna, and its loads were too heavy.",
+   "Ranmast Khan had caught up with the rear, and Sidhoji Nimbalkar had turned to face him.",
+   "A much larger force was coming from Aurangabad.",
+   "Bahirji, the Maharaj's chief scout, knew a way through the hills.",
+   "It was no path for heavy loads.",
+   "Decide what the army can do without."
+  ],
+  "key": "b91312e37072"
+ },
+ "lastride_truth": {
+  "s": 59.02,
+  "at": [
+   0.04,
+   2.96,
+   14.76,
+   18.2,
+   23.38,
+   30.42,
+   34.11,
+   39.14,
+   43.83,
+   46.87,
+   52.58
+  ],
+  "say": [
+   "What happened after Jalna.",
+   "Chhatrapati Shivaji Maharaj's men had taken the wealth of the town for four days, even from people who had fled to the garden of a Muslim saint, Sayyid Jan Muhammad.",
+   "On the way home Ranmast Khan struck.",
+   "Sidhoji Nimbalkar held him for three days and was killed.",
+   "Kesari Singh, an officer of the emperor, is said to have sent the Maharaj a secret warning.",
+   "Bahirji led the army out by a hidden path.",
+   "English merchants heard that four thousand horsemen were lost.",
+   "The oldest Maratha chronicle makes it sound better.",
+   "It was his last campaign.",
+   "He died of an illness at Raigad in early April sixteen eighty.",
+   "In sixteen eighty-one the emperor Aurangzeb came south himself and never went home again."
+  ],
+  "key": "5e1d764c7704"
  }
 }

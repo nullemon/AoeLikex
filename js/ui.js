@@ -312,7 +312,7 @@ export class UI {
       if (units.some((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) {
         for (const t of BUILD_MENU) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = costOf(t, age);
-          if ((d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (t === 'market' && BUILDINGS.market.unseen)) continue;
+          if ((g.mission && g.mission.builds && !g.mission.builds.includes(t)) || (d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (t === 'market' && BUILDINGS.market.unseen)) continue;
           const gone = taken(g, 0, t); // it cannot be built now: the button says why
           if (gone) { btns.push(`<button class="cmd wide poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${broad(t, age)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
           btn('build', t, Object.keys(cost).length > 2 ? broad(t, age) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${d.desc}`, g.canAfford(0, cost) ? '' : 'poor', cost);

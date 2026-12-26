@@ -17,9 +17,10 @@ from core import OUT, WHAT, SPR, TMP
 import core as pa, kit
 from ruin import islands
 import houses as D, bld_hall as H, bld_military as M, bld_animals as A, age2 as T2, age3 as T3, walls as W, wonders as O, age4 as T4
+import hallcourt as HC
 
-THINGS = {'house': dict(fn=D.house, size=2, up=170, side=120), 'house2': dict(fn=D.house2, size=2, up=170, side=110), 'house3': dict(fn=D.house3, size=2, up=170, side=130),
-          'town': dict(fn=H.town, size=4, up=260, side=240, colours=88), 'tower': dict(fn=H.tower, size=2, up=240, side=230), 'barracks': dict(fn=M.barracks, size=3, up=200), 'range': dict(fn=M.archery, size=3, up=180),
+THINGS = {**HC.THINGS, 'house': dict(fn=D.house, size=2, up=170, side=120), 'house2': dict(fn=D.house2, size=2, up=170, side=110), 'house3': dict(fn=D.house3, size=2, up=170, side=130),
+          'town': dict(fn=H.town, size=H.HALLTILES, up=260, side=300, colours=88), 'tower': dict(fn=H.tower, size=2, up=240, side=230), 'barracks': dict(fn=M.barracks, size=3, up=200), 'range': dict(fn=M.archery, size=3, up=180),
           'storehouse': dict(fn=M.storehouse, size=2, up=180), 'stable': dict(fn=A.stable, size=3, up=200), 'elephantpen': dict(fn=A.elephantpen, size=4, up=240), **T2.THINGS, **T3.THINGS, **W.THINGS, **O.THINGS, **T4.THINGS}
 if '_a4' in WHAT:
     import age4_war as T5
@@ -411,6 +412,7 @@ SPEC['lookout'] = dict(lv={2: (.30, 1.20), 3: (.80, 2.36), 4: (1.20, 9)})      #
 L3 = {'house_a3': (.46, .86, 1.42, 1.72), 'house2_a3': (.50, .92, 1.70, 1.84), 'house3_a3': (.44, .88, 1.31, 1.86), 'storehouse_a3': (.56, .86, 1.24, 0), 'tower_a3': (.60, 1.35, 2.42, 0),
       'barracks_a3': (.50, .92, 1.76, 1.82), 'range_a3': (.46, .84, 1.41, 0), 'stable_a3': (.46, .98, 1.63, 0), 'elephantpen_a3': (.50, 1.10, 2.39, 0), 'gate_x_a3': (.90, 1.50, 1.72 + W.E3, 1.98 + W.E3), 'gate_y_a3': (.90, 1.50, 1.72 + W.E3, 1.98 + W.E3),
       'town_a3': (.90, 1.36, 2.32, 2.72), 'wonder_a3': (.80, 1.04, 2.88, 3.02), 'market_a3': (.50, .88, 1.49, 1.80)}
+L3['sabha_a3'] = L3['town_a3']; SPEC['sabha_a4'] = dict(SPEC['town_a4'])      # the compound of the Royal Hall (hallcourt.py)
 SPEC.update({'range_a3': dict(room=(-1.36, .16, .30, 1.36), spots=[(-.90, -.95), (-.15, -.40), (.95, -.45)]), 'stable_a3': dict(room=(-1.36, 1.30, .22, 1.36), spots=[(-1.05, -1.16), (.05, -1.10), (.88, -.72)]),
              'elephantpen_a3': dict(room=(-1.26, 1.74, .20, 1.80), spots=[(-.85, -1.05), (-.20, -.62), (.10, -1.30)]), 'barracks_a3': dict(room=(-1.30, 1.30, .02, 1.34), spots=[(-.92, -.98), (-.42, -.62), (-.10, -1.05)]),
              'tower_a3': dict(up={4: 1.50}), 'wonder_a3': dict(up={4: 1.95})})

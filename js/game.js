@@ -441,7 +441,7 @@ export class Game {
       const c = this.shelterFor(u, null, 25); u.path = null;
       if (c) { o.id = c.id; return; }
       u.order = o.then ? { t: 'wait', left: 8, then: o.then } : null;
-      this.events.push({ type: 'noroom', owner: u.owner });
+      this.events.push({ type: 'noroom', owner: u.owner, what: b.def.name });
       return;
     }
     if (this.dist(u, b) > 0.6) {
@@ -566,7 +566,7 @@ export class Game {
     const def = BUILDINGS[type], cost = costOf(type, this.players[owner].age);
     if ((def.age || 1) > this.players[owner].age) return 'Only from the ' + AGES[def.age].name + ' on';
     const bar = barred(this, owner, type); if (bar) return bar;
-    if (def.sacred && this.mission) return 'Not in this battle';
+    if (this.mission && (def.sacred || (this.mission.builds && !this.mission.builds.includes(type)))) return 'Not in this battle'; // builds: what may be built in this battle; without it everything
     if (def.sacred && this.wonderOf(owner)) return 'You already have a wonder';
     if (!this.canPlace(owner, type, tx, ty)) return this.whyNot(owner, type, tx, ty);
     const miss = this.missing(owner, cost);
@@ -1146,7 +1146,8 @@ export class Game {
     if (!src || src.dead) return;
     if (t.kind === 'unit' && t.def.cls === 'villager') { this.flee(t, src); if (t.owner) this.forUnitsNear(t.x, t.y, 5, (v) => { if (v !== t && v.type === 'villager' && v.owner === t.owner && !v.dead && !v.housed && Math.hypot(v.x - t.x, v.y - t.y) < 5) this.flee(v, src); }); } // the rival's run in together
     // fight back, and call idle friends nearby
-    const wide = !this.mission && t.kind === 'building' && src && src.kind === 'unit'; // in an open match no soldier stands and watches while a house of his town burns in sight
+    const lord = t.kind === 'unit' && t.owner === 0 && !!t.def.hero && !!src && src.kind === 'unit'; // the player's leader is struck: his men within 15 steps who have nothing to do come and fight for him, and are not called back half way
+    const wide = lord || !this.mission && t.kind === 'building' && src && src.kind === 'unit'; // in an open match no soldier stands and watches while a house of his town burns in sight
     const respond = (v) => {
       if (v.dead || v.fled || v.owner !== t.owner || v.def.cls === 'villager' || (v.firm && this.dist(v, src) > range(this.players[v.owner], v.def) + 0.05) || !this.within(v, src)) return;
       if (!v.order || (v.order.t === 'attack' && (v.order.auto || v.order.breach) && this.byId.get(v.order.id)?.kind === 'building')) {
@@ -1155,7 +1156,7 @@ export class Game {
       }
     };
     if (t.kind === 'unit') respond(t);
-    const call = wide ? 17 : t.kind === 'building' || t.def.cls === 'villager' ? 10 : t.def.hero ? 8.5 : 6; // a cry from the houses carries farther, and nobody stands and watches when the leader is struck
+    const call = lord ? 15 : wide ? 17 : t.kind === 'building' || t.def.cls === 'villager' ? 10 : t.def.hero ? 8.5 : 6; // a cry from the houses carries farther, and nobody stands and watches when the leader is struck
     this.forUnitsNear(t.x, t.y, call, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < call) respond(v); });
   }
   // Villagers at work run from a soldier to the nearest hall or tower that shoots, wait there a moment, and then go on with their work.

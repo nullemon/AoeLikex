@@ -3,7 +3,7 @@
 // each one is looked for as written in the file of that battle; those not found are counted, and listed with -v.
 import fs from 'node:fs';
 const V = process.argv.includes('-v');
-const NAMED = { shivaji: ['', 'purandar', 'pratapgad', 'kolhapur', 'panhala', 'pavankhind', 'chakan', 'umberkhind', 'pune', 'purandar1665', 'sinhagad', 'dindori', 'salher', 'panhala1673', 'umrani'], prithviraj: ['', 'gudapura', 'mahoba', 'tarain', 'tarain2'] };
+const NAMED = { shivaji: ['', 'purandar', 'pratapgad', 'kolhapur', 'panhala', 'pavankhind', 'chakan', 'umberkhind', 'pune', 'purandar1665', 'sinhagad', 'dindori', 'salher', 'panhala1673', 'umrani', 'ponda', 'vellore', 'khanderi', 'lastride'], prithviraj: ['', 'gudapura', 'mahoba', 'tarain', 'tarain2'] };
 const GAME = {}, CODE = {};
 for (const f of fs.readdirSync('js/missions')) if (f.endsWith('.js')) { const src = fs.readFileSync('js/missions/' + f, 'utf8'); for (const [id, m] of Object.entries(await import('../../js/missions/' + f))) if (m?.story && m.truth) { GAME[id] = m; CODE[id] = src; } }
 const all = Object.values(CODE).join('\n') + fs.readFileSync('js/data.js', 'utf8');

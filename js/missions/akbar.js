@@ -586,8 +586,11 @@ export const panipat_vanguard = {
         if (near(g, 0, u, 9).length) hunt(g, [u]); else { if (u.order && u.order.t === 'attack') u.order = null; const to = w.on ? REARROAD : !u.past && far(u, W.by) > 6 ? W.by : (u.past = 1, POST); if (far(u, to) > 3) go(g, [u], to); }
       }
       if (men.some((u) => u.past && far(u, POST) < 6 && !near(g, 0, u, 14).length)) w.idle = (w.idle || 0) + dt; // nobody meets them: they ride on
-      if (w.idle > 25 && !w.on) { w.on = 1; words(`Nobody stands before ${W.name} any more. He rides for the camp of the Padshah!`, true); ping(g, REARROAD); }
-      if (w.on && men.some((u) => far(u, REARROAD) < 15)) return done('road', 'defeat');
+      else if (!w.on) w.idle = Math.max(0, (w.idle || 0) - dt);
+      if (w.idle > 8 && !w.near) { w.near = 1; words(`Nobody stands before ${W.name}. Send men to the white ring, or he rides on to the camp of the Padshah!`, true); ping(g, POST); }
+      if (w.idle > 25 && !w.on) { w.on = g.time; words(`${W.name} rides for the camp of the Padshah! Catch him on the road behind you: you have half a minute.`, true); ping(g, REARROAD); }
+      if (w.on && men.some((u) => near(g, 0, u, 9).length)) { w.on = 0; w.idle = 0; w.near = 0; words(`${W.name} has turned to fight.`); } // caught: he must fight where he is
+      if (w.on && g.time > w.on + 30 && men.some((u) => far(u, REARROAD) < 15)) return done('road', 'defeat');
       if (men.length < w.n * (lead ? 0.3 : 0.45)) { w.s = 2; T.beaten = (T.beaten || 0) + 1; for (const u of men.concat(mine(g, 1).filter((q) => q.wing === k + 1))) { u.fled = u.away = true; u.order = null; } words(`${W.name} is beaten, and his wing turns back. ${T.beaten < 2 ? 'The other one is still there.' : 'But Samrat Hemu does not turn back.'}`); }
     });
 
@@ -615,13 +618,13 @@ export const panipat_vanguard = {
     }
   },
 
-  rings: (g) => { const T = g.task; return T.s === 'guns' ? [{ x: PARK.x, y: PARK.y, r: 6 }] : T.open || T.arrow ? [] : [{ x: POST.x, y: POST.y, r: 6 }]; },
+  rings: (g) => { const T = g.task, raid = T.wings.some((w) => w.on && w.s === 1); return T.s === 'guns' ? [{ x: PARK.x, y: PARK.y, r: 6 }] : T.arrow ? [] : [...(T.open && !T.wings.some((w) => w.s === 1) ? [] : [{ x: POST.x, y: POST.y, r: 6, bad: T.wings.some((w) => w.s === 1 && w.idle > 0) }]), ...(raid || T.on ? [{ x: REARROAD.x, y: REARROAD.y, r: 15, bad: true }] : [])]; }, // the place to hold, and the road that nobody of theirs may reach
 
   tasks(g) {
     const T = g.task, A = mine(g, 0, 'aliquli')[0], out = [];
     if (T.arrow) return ['The battle is over'];
     if (T.s === 'guns') out.push(`Guns taken: ${T.took} of 4`, { text: `His army is up in ${clock(Math.max(0, TAKEN - g.time))}`, bad: g.time > TAKEN - 25 });
-    T.wings.forEach((w, k) => { if (w.s === 1) out.push({ text: w.breath ? `${WINGS[k].name}: elephants fresh` : `${WINGS[k].name}: elephants tired`, bar: w.breath, bad: !!w.breath }); });
+    T.wings.forEach((w, k) => { if (w.s === 1 && (w.on || w.idle > 0)) out.push(w.on ? { text: `${WINGS[k].name} rides for the camp: stop him`, bar: Math.min(1, (g.time - w.on) / 30), bad: true } : { text: `${WINGS[k].name} must not pass: meet him at the ring`, bar: w.idle > 0 ? w.idle / 25 : undefined, bad: w.idle > 0 }); if (w.s === 1 && !w.on && !(w.idle > 0)) out.push({ text: w.breath ? `${WINGS[k].name}: elephants fresh` : `${WINGS[k].name}: elephants tired`, bar: w.breath, bad: !!w.breath }); });
     if (T.s === 'battle' && !T.open) out.push(`Wings beaten: ${T.beaten || 0} of 2`); if (T.open) out.push({ text: `At the back of Samrat Hemu: ${T.behind || 0} riders`, bar: Math.min(1, T.close / CLOSE) }); if (T.march) out.push({ text: 'He is on his way to the camp of the Padshah', bad: true });
     out.push({ text: `Ali Quli Khan must live${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
   },
@@ -713,7 +716,7 @@ export const ahmedabad_akbar = {
       if (T.three) { for (const u of last) if (near(g, 0, u, 14).length) hunt(g, [u]); else { if (u.order && u.order.t === 'attack') u.order = null; go(g, [u], A); } } else guard(g, last, 9);
       const M = prince.find((u) => u.lead); if (!T.caught && T.two && !M) { T.caught = 1; words('Muhammad Husain Mirza is wounded, and his horse can go no farther. They bring him before the Padshah.'); for (const u of prince) if (u.hp < u.maxHp * 0.5) { u.fled = u.away = true; u.order = null; } }
       for (const u of mine(g, 1)) if (u.lead && u.fled && !u.away) leave(g, u);
-      const I = last.find((u) => u.lead); if (T.three && !T.fell && !I) { T.fell = 1; words('Ikhtiyar-ul-Mulk has fallen. His men look round for him.'); }
+      const I = last.find((u) => u.lead); if (T.three && !T.fell && !I) { T.fell = 1; words('Ikhtiyar-ul-Mulk is struck from his horse. His men look round for him.'); }
       if (T.three && (foes.length < T.all * 0.1 || (T.caught && T.fell && foes.length < T.all * 0.3))) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = u.away = true; u.order = null; } words('They turn and ride away to the east. Ahmedabad is free.'); }
     } else guard(g, foes, 9);
 

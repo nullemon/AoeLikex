@@ -1,9 +1,10 @@
 """How a building falls down. Every loose piece of the model (each straw, beam, brick, pot) drops, tumbles and comes to rest in a
 heap; big shells such as walls and the roof core sag and crumble. Works for any building, so nothing is animated by hand."""
 from core import *
+_k = os.environ.get('HALL', 'old'); HD, HE = (0, 0) if _k == 'old' else (.50, .50) if _k == '5' else (.26, 0)      # the Royal Hall is wider since 26 December (bld_hall.hallsize): how much wider the house, how much the plot on each side
 # What outlives the fire and tells you what stood here: boxes (x0, x1, y0, y1, top); every piece that fits inside one stays where it is.
 KEEP = {
-    'town': [(-1.3, 1.3, -2, -.95, 1.35), (-2, 2, -2, 2, .60)],                                        # stone elephants, steps, brick plinth
+    'town': [(-1.3 - HD, 1.3 + HD, -2, -.95, 1.35), (-2 - HE, 2 + HE, -2 - HE, 2 + HE, .60)],                                        # stone elephants, steps, brick plinth
     'barracks': [(-1.45, -.30, -1.3, -.75, 1.4), (-.6, .55, -1.5, -1.1, .75), (.5, 1.2, -1.3, -.7, 1.5)],     # spear rack, shields, straw man
     'range': [(-.62, 1.5, .55, 1.15, 1.15), (.4, 1.45, -1.1, -.2, 1.3), (.1, 1.4, -1.0, .3, .7)],              # targets, bow rack, quivers
     'tower': [(-1, 1, -1, 1, .47)],                                                                    # brick footing
@@ -16,12 +17,12 @@ KEEP = {
     # walls and gates: the bank and the feet of the towers; the way through is left clear
     'wall': [(-.6, .6, -.6, .6, .40)],
     'wall_a3': [(-.6, .6, -.6, .6, .52)],
-    'gate_x': [(-2.1, -.8, -.6, .6, .55), (.8, 2.1, -.6, .6, .55), (-1.12, -.84, -.45, -.2, 2.9), (.84, 1.12, .2, .45, 2.9)],
+    'gate_x': [(-2.1, -.8, -.6, .6, .55), (.8, 2.1, -.6, .6, .55), (-1.12, -.84, -.45, -.2, 3.46), (.84, 1.12, .2, .45, 3.46)],
     'gate_x_a2': [(-2.1, -.95, -.6, .6, .72), (.95, 2.1, -.6, .6, .72), (-1.02, -.82, -.4, .4, 1.02), (.82, 1.02, -.4, .4, 1.02)],
     'gate_x_a3': [(-2.1, -.8, -.6, .6, .80), (.8, 2.1, -.6, .6, .80), (-1.05, -.8, -.5, .5, 1.36)],
     # Age 2: stone and brick stay up to knee height; pillars, posts and stairs still tell what it was
     'wall_a2': [(-.5, .5, -.5, .5, .42)],
-    'town_a2': [(-2, 2, -2, 2, .60), (-1.5, 1.5, -1.95, -.98, 1.3), (-1.9, 1.9, -1.0, -.7, 1.75), (1.45, 1.75, -1, 1.8, 1.75), (-1.95, -1.6, -1.9, -1.55, 2.0)],
+    'town_a2': [(-2 - HE, 2 + HE, -2 - HE, 2 + HE, .60), (-1.5 - HD, 1.5 + HD, -1.95, -.98, 1.3), (-1.9 - HD, 1.9 + HD, -1.0, -.7, 1.75), (1.45 + HD, 1.75 + HD, -1, 1.8, 1.75), (-1.95 - HE, -1.6 - HE, -1.9 - HE, -1.55 - HE, 2.0)],
     'house_a2': [(-1, 1, -1, 1, .50), (-.62, -.02, -.60, -.30, 1.15), (.4, 1, -1, -.5, .7)],
     'house2_a2': [(-1, 1, -1, 1, .52), (-.02, .56, -.70, -.36, 1.05)],
     'house3_a2': [(-1, 1, -1, 1, .50), (-.8, .8, -.45, -.2, 1.15), (-.8, .8, -.75, -.25, .62)],
@@ -32,7 +33,7 @@ KEEP = {
     'stable_a2': [(-1.5, 1.5, -1.5, 1.5, .60), (-1.45, 1.3, .05, .28, 1.3), (.1, .9, -.6, -.1, .9)],
     'elephantpen_a2': [(-2, 2, -2, 2, .95), (-2.1, 0, -2.1, -1.6, 2.6), (-1.25, 1.7, .2, .5, 1.95), (1.4, 1.7, 1.4, 1.8, 1.95)],
     # Age 3: stone does not burn; the plinth, the lower courses of the walls and broken pillars of uneven height stay
-    'town_a3': [(-2, 2, -2, 2, .92), (-2, 2, -2, -1.0, 1.05), (-1.75, -.95, -.95, -.6, 1.85), (.4, .7, -.95, -.6, 1.5), (1.4, 1.75, -.95, -.6, 1.95), (1.4, 1.75, .5, .9, 1.5), (-1.95, -1.6, -1.95, -1.55, 2.1), (-.45, .45, -.35, .05, 1.75)],
+    'town_a3': [(-2 - HE, 2 + HE, -2 - HE, 2 + HE, .92), (-2 - HE, 2 + HE, -2 - HE, -1.0, 1.05), (-1.75 - HD, -.95, -.95, -.6, 1.85), (.4, .7, -.95, -.6, 1.5), (1.4 + HD, 1.75 + HD, -.95, -.6, 1.95), (1.4 + HD, 1.75 + HD, .5, .9, 1.5), (-1.95 - HE, -1.6 - HE, -1.95 - HE, -1.55 - HE, 2.1), (-.45, .45, -.35, .05, 1.75)],
     'house_a3': [(-1, 1, -1, 1, .47), (.0, .62, -.1, .2, 1.3), (.7, 1, -.35, 0, .95), (-1, -.2, -1, -.7, .75)],
     'house2_a3': [(-1, 1, -1, 1, .55), (-.34, .34, -.72, -.4, 1.3), (-.9, -.2, -.86, -.6, 1.15), (.6, .95, -.86, -.6, .95)],
     'house3_a3': [(-1, 1, -1, 1, .56), (-.62, .05, -.68, -.35, 1.2), (.6, .95, -.6, -.3, .85)],
@@ -43,7 +44,7 @@ KEEP = {
     'stable_a3': [(-1.5, 1.5, -1.5, 1.5, .62), (-1.4, .1, .1, .42, 1.3), (1.1, 1.4, .1, .42, 1.3), (-1.3, 1.2, .1, 1.3, .85)],
     'elephantpen_a3': [(-2, 2, -2, 2, .98), (-2.1, 0, -2.1, -1.6, 2.6), (-1.35, 1.8, .15, .6, 1.95), (1.3, 1.8, 1.4, 1.9, 1.6)],
     # Age 4, homes, hall and store: plinths, stumps of the walls, the feet of the arches, water and trees
-    'town_a4': [(-2, 2, -2, 2, .98), (-2, 2, -2, -1.05, 1.0), (-1.8, -1.0, -.95, -.6, 1.85), (.9, 1.25, -.95, -.6, 1.5), (1.5, 1.8, -.95, -.6, 1.95), (1.5, 1.8, .3, .8, 1.6), (-.6, -.28, -1.05, -.6, 1.9), (.28, .6, -1.05, -.6, 1.5), (-1.95, -1.6, -1.95, -1.6, 2.2)],
+    'town_a4': [(-2 - HE, 2 + HE, -2 - HE, 2 + HE, .98), (-2 - HE, 2 + HE, -2 - HE, -1.05, 1.0), (-1.8 - HD, -1.0, -.95, -.6, 1.85), (.9, 1.25, -.95, -.6, 1.5), (1.5 + HD, 1.8 + HD, -.95, -.6, 1.95), (1.5 + HD, 1.8 + HD, .3, .8, 1.6), (-.6, -.28, -1.05, -.6, 1.9), (.28, .6, -1.05, -.6, 1.5), (-1.95 - HE, -1.6 - HE, -1.95 - HE, -1.6 - HE, 2.2)],
     'house_a4': [(-1, 1, -1, 1, .50), (-.05, .72, -.12, .2, 1.05), (-1, -.2, -1, -.75, .85), (.7, 1, -.45, -.1, .8), (.6, 1, .5, 1, .95)],
     'house2_a4': [(-1, 1, -1, 1, .56), (-.42, .42, -.8, -.4, 1.2), (.6, .95, -.6, -.1, 1.0)],
     'house3_a4': [(-1, 1, -1, 1, .46), (-.95, -.55, -.45, -.1, 1.0), (.45, .95, -.45, .1, .85), (-.9, .5, -.55, -.15, .52), (.4, .9, .1, .9, .75)],
@@ -69,6 +70,10 @@ KEEP.update({     # the market: benches and counters, the pots, stumps of posts 
     'market_a4': [(-1.5, 1.5, -1.5, 1.5, .52), (-.42, .42, .4, 1.4, 1.25), (1.1, 1.45, .5, 1.45, .95), (-1.45, -.8, -1.2, -.6, .80), (-1.45, -.4, 1.05, 1.45, 1.05)],
 })
 FLOOR = {'town_a3': (-1.25, 1.25, -.55, 1.45, .60), 'town_a4': (-1.3, 1.3, -.6, 1.5, .64)}       # a high plinth that stays: what stood on it comes to rest there (x0, x1, y0, y1, height)
+# the compound of the Royal Hall (hallcourt.py): the hall one tile further back, and of the wings and the gateway the plinths, the feet of the pillars and the stands stay
+for _n, _m in (('town', 'sabha'), ('town_a2', 'sabha_a2'), ('town_a3', 'sabha_a3'), ('town_a4', 'sabha_a4')):
+    KEEP[_m] = [(x0, x1, y0 + 1, y1 + 1, z) for x0, x1, y0, y1, z in KEEP[_n]] + [(-3.05, -1.95, -3.05, 1.0, .56), (1.95, 3.05, -3.05, 1.0, .56), (-2.0, 2.0, -3.0, -.95, .12), (-2.0, -.95, -3.0, -2.0, .50), (.95, 2.0, -3.0, -2.0, .80), (-3.0, -2.6, -3.0, -2.6, 1.15)]
+    if _n in FLOOR: x0, x1, y0, y1, z = FLOOR[_n]; FLOOR[_m] = (x0, x1, y0 + 1, y1 + 1, z)
 TIMES = (.16, .34, .52, .70, .86, 1.)        # moments of the fall that are drawn; the last one stays as the ruin
 
 
