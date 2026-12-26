@@ -536,7 +536,6 @@ OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatl
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahmudbahmani:2
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:5
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes timmarasu:1
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes timmarasu:6
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes stonecutter:2
@@ -545,8 +544,6 @@ mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/her
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes virabhadra:6
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes krishnadevarayafoot:2
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes figueiredo:5
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:1
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:6
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft kandalur_story_2
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft saktivarman_truth_2
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft ganges_story_2
@@ -564,3 +561,4 @@ OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkul
 mkdir -p render-out/boats2draft && for w in galbat; do SAMPLES=12 FR=0,6,14,20,23 python3 tools/blender/boats.py render-out/boats2draft $w:0 > render-out/boats2draft/$w-0.log 2>&1 || exit 1; done
 mkdir -p render-out/boats2draft && for w in ghurab; do SAMPLES=12 FR=3 python3 tools/blender/boats.py render-out/boats2draft $w:3 > render-out/boats2draft/$w-3.log 2>&1 || exit 1; done
 mkdir -p render-out/boats2draft && for w in englishship; do SAMPLES=12 FR=0,3,7,14,17 python3 tools/blender/boats.py render-out/boats2draft $w:0 > render-out/boats2draft/$w-0.log 2>&1 || exit 1; done
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:2

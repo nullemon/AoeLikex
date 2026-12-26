@@ -539,11 +539,11 @@ def dress(J, role, sp, pel, hd):
         for y in (1, -1): ball(.0205, gold, hd, (.004, y * .072, -.038), (.7, .6, 1.2), seg=10)
     if role == 'bhaddasalaking': bare_headed(hd); bharhut_turban(hd, '#3f5a2a', '#e0b45a', 1.25); big_moustache(hd); gold_belt(sp); J['tall'] = 1.10
     if role in PLUME: tube([(.060, .006, .100), (.062, .006, .150), (.046, .006, .200), (.008, .006, .236), (-.040, .006, .240)], [.007, .017, .024, .021, .005], mat(PLUME[role], .7), hd, seg=9); ball(.018, gold, hd, (.070, .006, .098), seg=10)
-    if role == 'ismailadilking': vi.bare(hd); vi.deccan_turban(hd, '#b3241c', '#fbf6ea', plume='#fdf8ea'); vi.sash(pel, '#b3241c'); J['tall'] = 1.08
+    if role == 'ismailadilking': vi.bare(hd); vi.deccan_turban(hd, '#ead9b0', '#d39a2e', bold=.0072, plume='#f6efdf'); vi.sash(pel, '#b3241c'); J['tall'] = 1.08
     if role not in KIN and role != 'samrathemuking': return
     if role == 'krishnadevaraya': vi.emperor(J, sp, pel, hd, big_moustache)
     if role == 'mahmudbahmani': vi.bare(hd); vi.sultan_turban(hd); vi.sash(pel, TURQ)
-    if role == 'yusufadil': vi.bare(hd); vi.deccan_turban(hd, '#a3201c', '#f3ead4', peak=.250); vi.sash(pel, '#a3201c')
+    if role == 'yusufadil': vi.bare(hd); vi.deccan_turban(hd, '#e6d5ae', '#b79d6a'); vi.sash(pel, '#a3201c')
     if role in LOW: J['tall'] = LOW[role]
     if role == 'pratap':
         wound_helmet(hd, FIRE, '#ffd977'); big_moustache(hd); pearl = mat('#fdf8ea', .3)
