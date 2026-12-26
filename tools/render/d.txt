@@ -552,3 +552,19 @@ mkdir -p render-out/fisher && python3 tools/blender/fisher.py render-out/fisher 
 COARSE=2 python3 tools/blender/fisher.py render-out/fisher sheet:fisher
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_story_3
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_truth_1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock > render-out/dock/dock.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_u > render-out/dock/dock_u.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a2 > render-out/dock/dock_a2.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a2_u > render-out/dock/dock_a2_u.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a3 > render-out/dock/dock_a3.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a3_u > render-out/dock/dock_a3_u.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a4 > render-out/dock/dock_a4.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a4_u > render-out/dock/dock_a4_u.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock > render-out/dock/dock_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_u > render-out/dock/dock_u_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a2 > render-out/dock/dock_a2_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a2_u > render-out/dock/dock_a2_u_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a3 > render-out/dock/dock_a3_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a3_u > render-out/dock/dock_a3_u_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a4 > render-out/dock/dock_a4_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a4_u > render-out/dock/dock_a4_u_rise.log 2>&1

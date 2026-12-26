@@ -764,3 +764,12 @@ mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai_story_3
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai_truth_1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai2_truth_2
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt galbat_hurt:0 > render-out/boathurt/galbat_hurt_0.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt galbat_hurt:1 > render-out/boathurt/galbat_hurt_1.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt galbat_hurt:2 > render-out/boathurt/galbat_hurt_2.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt galbat_hurt:3 > render-out/boathurt/galbat_hurt_3.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt galbat_hurt:4 > render-out/boathurt/galbat_hurt_4.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt galbat_hurt:5 > render-out/boathurt/galbat_hurt_5.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt galbat_hurt:6 > render-out/boathurt/galbat_hurt_6.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt galbat_hurt:7 > render-out/boathurt/galbat_hurt_7.log 2>&1
+COARSE=2 python3 tools/blender/boathurt.py render-out/boathurt sheet:galbat_hurt

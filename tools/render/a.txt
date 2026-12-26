@@ -811,3 +811,11 @@ mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_drawin
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_truth_3
 mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:2 > render-out/boats3/englishship-2.log 2>&1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr13_story_2
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock > render-out/dock/dock_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_u > render-out/dock/dock_u_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a2 > render-out/dock/dock_a2_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a2_u > render-out/dock/dock_a2_u_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a3 > render-out/dock/dock_a3_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a3_u > render-out/dock/dock_a3_u_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a4 > render-out/dock/dock_a4_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a4_u > render-out/dock/dock_a4_u_fall.log 2>&1

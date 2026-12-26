@@ -933,3 +933,20 @@ mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_sanga.
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_story_3
 mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:6 > render-out/boats3/englishship-6.log 2>&1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_4
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_l > render-out/dock/dock_l_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_r > render-out/dock/dock_r_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a2_l > render-out/dock/dock_a2_l_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a2_r > render-out/dock/dock_a2_r_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a3_l > render-out/dock/dock_a3_l_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a3_r > render-out/dock/dock_a3_r_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a4_l > render-out/dock/dock_a4_l_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a4_r > render-out/dock/dock_a4_r_fall.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt rivghurab_hurt:0 > render-out/boathurt/rivghurab_hurt_0.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt rivghurab_hurt:1 > render-out/boathurt/rivghurab_hurt_1.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt rivghurab_hurt:2 > render-out/boathurt/rivghurab_hurt_2.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt rivghurab_hurt:3 > render-out/boathurt/rivghurab_hurt_3.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt rivghurab_hurt:4 > render-out/boathurt/rivghurab_hurt_4.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt rivghurab_hurt:5 > render-out/boathurt/rivghurab_hurt_5.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt rivghurab_hurt:6 > render-out/boathurt/rivghurab_hurt_6.log 2>&1
+mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt rivghurab_hurt:7 > render-out/boathurt/rivghurab_hurt_7.log 2>&1
+COARSE=2 python3 tools/blender/boathurt.py render-out/boathurt sheet:rivghurab_hurt
