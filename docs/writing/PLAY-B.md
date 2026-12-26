@@ -9,7 +9,7 @@ Four battles were played with a simpler plan of my own (`hand_plans.mjs`), becau
 
 ## For all battles
 - **Black wedge.** Steep ground inside the old field stayed unknown while all the new country is known: a hard black patch in the picture and on the small map. Mended for every battle that uses `know()`: `mends/_know.patch`.
-- **Too short.** 17 of the 23 are won in less than 7 minutes, most in 2 to 6; the goal is 8 to 25. Not changed here, because the village starts are in work.
+- **Too short.** 18 of the 23 are won in less than 7 minutes, most in 2 to 6 (The Stone too, now that it can be won); the goal is 8 to 25. Not changed here, because the village starts are in work.
 - **A fault on the page, `js/input.js` line 263 (in work, not changed):** a fighting order at an enemy far away, with a unit chosen that cannot walk (stone thrower), stops with "Cannot set properties of null (setting 'then')", and nobody attacks. Seen twice in The Stone. Mend: `for (const u of far) if (u.order) u.order.then = ...`. No other fault on the page in any game.
 - The job says the left button gives orders too. On this base only the right button does.
 - "Your people are under attack" (interface, not changed) still speaks to the player as "you".
