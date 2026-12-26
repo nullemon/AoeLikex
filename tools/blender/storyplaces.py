@@ -479,6 +479,15 @@ def smoke_(s, at, h, seed=0, tone=.20, w=.16):
         o = (i - 1.5) / 1.5; top = h * g.uniform(.72, 1.); f = g.uniform(0, 1.5); c = x + h * (.05 * np.sin(q * 5 + f) + .24 * q ** 1.6) + o * h * w * .62 * q ** .8; s.B.stroke(np.stack([c, y - top * q], 1) * s.u, h * w * np.interp(q, (0, .35, .8, 1), (.05, .16, .22, .12)), T * g.uniform(.6, .95), dry=.72, wet=.12, ends=(.08, .6))
 
 
+def puffs_(s, at, h, w, seed=0, tone=.16):
+    """Dust thrown up by stones or hooves: soft round puffs heaped on each other, wide and denser at the ground, open and pale at the top. at: middle of the foot; h, w: height and width."""
+    g = np.random.RandomState(seed + 9); x, y = at; a = np.zeros_like(s.x)
+    for i in range(46):
+        v = g.rand() ** 1.15; r = h * g.uniform(.12, .20) * (1.1 - .4 * v); cx = x + g.uniform(-.5, .5) * w * (1 - .55 * v); cy = y - r * .6 - v * h * .85; d = np.hypot(s.x - cx, (s.y - cy) * 1.12) / r + .16 * s.N[1] + .08 * s.N[2]
+        lit = np.clip(.55 + .45 * ((s.x - cx) + (s.y - cy)) / r, .12, 1); a = a * (1 - .55 * soft(np.clip((1.05 - d) / .5, 0, 1))) + soft(np.clip((1.05 - d) / .5, 0, 1)) * lit * (1 - .45 * v) * .8
+    a *= tone * soft(np.clip((y + 26 - s.y) / 40, 0, 1)); s.B.ink((0, s.B.H, 0, s.B.W), np.clip(a * s.pale, 0, 1).astype(f4), .92)
+
+
 # ---------------------------------------------------------------- water, boats, the sea
 def water(s, y0, y1, x0=20, x1=1620, tone=.16, n=60, calm=1., bank=True):
     """A river or a lake seen flat: broken strokes that lengthen towards us, a pale wash, some paper left for the light."""

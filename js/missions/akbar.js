@@ -418,7 +418,7 @@ const WORK = 30, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58, 
 
 export const ranthambore_akbar = {
   names: ['Mughals', 'Hadas of Bundi'], flags: ['mughal', 'chauhan'], weather: 'fair', nobuild: true, notrain: true,
-  land: ran.with({ woods: 'hills', wells: 0, starts: [[14, 53], [58.4, 49.4]], sights: [['pavilion', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 45.6], ['haystack', 7.5, 47.5]] }),
+  land: ran.with({ woods: 'hills', wells: 0, starts: [[14, 53], [58.4, 49.4]], sights: [['pavilion', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 45.6], ['haystack', 7.5, 47.5], ['kund_sand', 59.5, 53.5], ['kund_sand', 68.5, 51.5], ['kund_sand', 84.5, 52.5]] }),
   story: 'You are <b>Akbar</b>, twenty-six years old, and emperor since you were thirteen. A year ago you took Chittor, and thousands of country people were killed there by your order. On this rock everybody knows it. Now you stand before Ranthambore, which Rao Surjan Hada of Bundi holds. Nobody climbs these walls. But across the gorge lies the hill of Ran, and from there guns can look into the fort. There is no road up that hill. Make one. And if Rao Surjan wants to talk, remember Chittor, and let it end differently.',
   hint: 'Clear the way up the hill, guard the guns, and keep your men back from the edge. Receive his sons when they come.',
 

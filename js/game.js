@@ -6,6 +6,7 @@ import { serve } from './fortworks.js';
 import { MISSIONS } from './campaigns.js';
 import { LOT, stall, deal, settle, priceOf } from './market.js';
 import { GameMap, T_WATER, T_FORD, mulberry32 } from './map.js';
+import { pitch } from './camps.js';
 import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region } from './regions.js';
@@ -49,10 +50,10 @@ export class Game {
     this.gridW = Math.ceil(size / CELL);
     this.grid = Array.from({ length: this.gridW * this.gridW }, () => []);
     this.fogT = 0; this.checkT = 0; this.herds = new Herds(this);
-    for (const m of flora(this.map).marks) if (SOLID.has(m.name) || m.holy) this.map.setBlock(Math.floor(m.x), Math.floor(m.y), 1, 0, true); // people walk round a well, and nobody builds on it
+    this.map.tanks(); for (const m of flora(this.map).marks) if (SOLID.has(m.name) || m.holy) this.map.setBlock(Math.floor(m.x), Math.floor(m.y), 1, 0, true); // people walk round a well, and nobody builds on it
     if (saved) return; // js/save.js puts everything back
     for (const nd of this.map.nodes) this.addNode(nd.type, nd.i, nd.j);
-    if (this.mission) this.mission.setup(this);
+    if (this.mission) { this.mission.setup(this); pitch(this); }
     else this.map.starts.forEach((s, p) => {
       this.addBuilding('town', p, s.x - 2, s.y - 2, true);
       const spots = [[3, -1], [3, 1], [-1, 3], [1, 3], [3, 3]];
@@ -114,7 +115,7 @@ export class Game {
     const def = UNITS[type], hp = Math.round(def.hp * health(this.players[owner], def));
     const e = this.add({
       kind: 'unit', type, def, owner, x, y, px: x, py: y, hp, maxHp: hp,
-      dir: owner === 0 ? 5 : 1, anim: 'idle', animT: 0, order: null, path: null, pathI: 0, goal: null,
+      dir: (owner === 0 ? 5 : 1) + (def.cls === 'elephant' || def.cls === 'chariot' ? -1 : 0), anim: 'idle', animT: 0, order: null, path: null, pathI: 0, goal: null,
       cooldown: 0, carry: null, scanT: this.rnd() * 0.5, repathT: 0, swing: null,
     });
     this.players[owner].pop += def.pop;
@@ -220,7 +221,7 @@ export class Game {
   // Does only something stand here that chance has put there: a tree, a rock, an old well? It gives way when a battle is laid out (unseen): the well always, a tree or rock (wood) only for walls and gates.
   loose(i, j, wood) {
     const map = this.map; if (!map.inside(i, j)) return false; const k = map.idx(i, j), e = this.byId.get(map.occ[k]);
-    return map.terrain[k] !== T_WATER && map.terrain[k] !== T_FORD && !(map.steep && map.steep[k]) && (e ? wood && e.kind === 'node' : !map.occ[k]);
+    return map.terrain[k] !== T_WATER && map.terrain[k] !== T_FORD && !map.tank.has(k) && !(map.steep && map.steep[k]) && (e ? wood && e.kind === 'node' : !map.occ[k]);
   }
   tileFree(owner, def, i, j, unseen) {
     const map = this.map;
