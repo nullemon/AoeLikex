@@ -520,3 +520,7 @@ OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story sonpet_truth_
 mkdir -p render-out/wallends1 && for w in wall_end; do python3 tools/blender/wallends.py render-out/wallends1 $w > render-out/wallends1/$w.log 2>&1 || exit 1; done
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 1,13,25,37,49,61,73,85
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 5,17,29,41,53,65,77,89
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes savar:3
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:1
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:7
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes marathahorse:5

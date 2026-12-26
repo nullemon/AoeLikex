@@ -670,3 +670,7 @@ OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story bhopal_truth_1
 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_story_2
 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story sonpet_story_2
 mkdir -p render-out/wallends1 && for w in wall_a7; do python3 tools/blender/wallends.py render-out/wallends1 $w > render-out/wallends1/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes savar:0
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes savar:6
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:4
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes marathahorse:2
