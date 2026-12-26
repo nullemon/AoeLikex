@@ -472,7 +472,7 @@ export const UNITS = {
   },
   // ---- Rani Rudrama Devi (js/missions/rudrama.js). Stand-ins until they have figures of their own; she is led away, never struck down.
   rudrama: {
-    name: 'Rani Rudrama Devi', art: 'rajput', hp: 760, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.7, los: 9, pop: 1, hero: true, flees: 0.05,
+    name: 'Rani Rudrama Devi', art: 'rajput', hp: 760, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.7, los: 9, pop: 1, hero: true, flees: 0.35,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.5 },
     brief: 'The Rani of the Kakatiyas. She must stay alive.',
     desc: 'Daughter of King Ganapati. She rules under a king’s name, Rudradeva Maharaja, and rides in a man’s dress. If she must leave the field, all is lost.',
