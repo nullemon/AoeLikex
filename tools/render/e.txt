@@ -688,5 +688,7 @@ mkdir -p render-out/startmenu && ALPHA=1 ONLY=boards CAST=/tmp/pavilion_cast2 KE
 LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=7440-7519/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
 LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=7920-7999/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
 rm -rf render-out/vidya3/hurt_a4 && mkdir -p render-out/vidya3 && python3 tools/blender/hurt.py render-out/vidya3 vidya_a4
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_story_4
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khatoli_truth_3
 mkdir -p render-out/startmenu && ZOOM=2.6667 SAMPLES=160 FINE=5 KEEP=/tmp/dhal_keep THREADS=2 python3 tools/blender/start_shields.py render-out/startmenu shield0
 rm -rf render-out/vidya3/grow_a3 && mkdir -p render-out/vidya3 && python3 tools/blender/grow.py render-out/vidya3 vidya_a3

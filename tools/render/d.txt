@@ -523,10 +523,12 @@ mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:3
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:7
 mkdir -p render-out/vidya2 && python3 tools/blender/hurt.py render-out/vidya2 vidya_a3_fall
+mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
+LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=5920-5999/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
+LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=6400-6479/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story diwani_truth_3
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_truth_1
 CAST=/tmp/introriv39_04 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 32-39
 CAST=/tmp/introriv39_06 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 48-55
 CAST=/tmp/introriv39_13 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 104-111
 mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
-mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
-LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=5920-5999/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
-LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=6400-6479/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city

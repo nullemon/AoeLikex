@@ -894,10 +894,12 @@ LAYER=ferry EVERY=2 FERRY_END=3280 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_k
 mkdir -p render-out/hallcourt2/grow && python3 tools/blender/grow.py render-out/hallcourt2/grow sabha_a4 > render-out/hallcourt2/grow/sabha_a4.log 2>&1
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:2
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:0
-rm -rf render-out/vidya3/grow_a4 && mkdir -p render-out/vidya3 && python3 tools/blender/grow.py render-out/vidya3 vidya_a4
-mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:5 > render-out/boats3/englishship-5.log 2>&1
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:6
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:4
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:2
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:0
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai_truth_4
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story kalinga_story_3
+rm -rf render-out/vidya3/grow_a4 && mkdir -p render-out/vidya3 && python3 tools/blender/grow.py render-out/vidya3 vidya_a4
+mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:5 > render-out/boats3/englishship-5.log 2>&1
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:6
