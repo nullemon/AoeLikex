@@ -672,6 +672,7 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft ranthambore_story_1 ranthambore_story_2 ranthambore_story_3 ranthambore_truth_1
 OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft lastgate_truth_2 lastgate_truth_3 lastgate_truth_4
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_story_1
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr7_story_3
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_truth_3
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_1
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain_story_2
@@ -695,3 +696,7 @@ OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_s
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_story_1
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_truth_3
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr11_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr12_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr13_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr13_truth_4
