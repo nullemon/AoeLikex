@@ -1,0 +1,27 @@
+# From the Pravara to the fort Patta, November 1679
+
+Cut by `tools/geo/places/lastride.json`; the guards, the hidden paths and the pursuit are set in `js/missions/shivaji_last.js`. Sketch plan: [lastride.jpg](lastride.jpg) (left: the measured ground; right: the land of the game). North is up on the screen. One tile is about 218 m; the land is 78 by 90 tiles, about 24 by 28 km, round 19.665 N, 73.900 E.
+
+## Sources
+- [Patta Fort](https://en.wikipedia.org/wiki/Patta_Fort): 19.707278 N, 73.836278 E, about 1,392 m above the sea, in the Kalsubai range between Nashik and Ahmednagar; also called Vishramgad; taken by Moropant Pingale in 1671, lost in 1672, taken again in 1675; "Shivaji Maharaj arrived at this fort in November 1679 after fleeing the battle at Jalnapur. The Mughal army trapped him on three sides. Thanks to Bahirji Naik [...] Shivaji was able to reach Patta safely." The article asks for more sources itself.
+- [Shivaji](https://en.wikipedia.org/wiki/Shivaji) for the year and the end of his life. Wikipedia has no article of its own on the fight near Sangamner (looked for on 26 December 2026).
+- Sarkar (Ranmast Khan, Sidhoji Nimbalkar, Kesari Singh's warning, Bahirji's unknown path, three days and nights to Patta), Sabhasad, Kincaid, Grant Duff and the English letters, read when `docs/writing/shivaji.json` was written; the links stand there, with what the books do not agree on.
+- Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/).
+
+## Real
+The relief: the open valley north of the Pravara in the south-east at about 600 m, the two chains of basalt hills that lie across the way to the north-west, 250 to 400 m above the valleys, and the high ground of Patta at more than 1,000 m. The gaps Pass1 and Pass2 are real low places in these chains. The fort Patta stands where the real one stands (our mark is about 1 km east of the top, on the side one climbs from).
+
+## Squeezed
+From Jalna to Patta is about 200 km, and the fight in which Sidhoji Nimbalkar fell was near Sangamner, some 40 km east of the fort. The land shows only the last 25 km. Three days and nights take about eight minutes: a night with its short grey morning passes in 170 seconds, and it is dark nearly all the way. Some thousands of riders are 26, with eight loads; every post of the emperor's riders is 14 to 18.
+
+## Closed and opened by us
+Four low places in the chains that the measured ground leaves open are closed (`shut` in the recipe), so that each chain has one known pass and one hidden path. The two hidden paths (Door1 to Exit1, Door2 to Exit2) follow real gullies, but they are cut wider than the heights give, to seven tiles, so that a column can pass, and their mouths are grown over with thorn until Bahirji has found them. One more gully in the south-west is opened so that no ground lies shut in.
+
+## Guessed
+The whole way. No book says by which valleys Bahirji Naik led the army; they say only that it was a path nobody knew and that it took three days and nights. We laid the ride from the south-east, from the side of Sangamner, because the fight was there. That the emperor's riders stood at the passes and closed in "on three sides" is told; where they stood is ours.
+
+## Free
+That a load left on the ground draws the guards of a way out from their place, and that they carry it off; the two resting places; the six riders who can be sent back to Sidhoji Nimbalkar; the lights of Patta.
+
+## Left out
+The river Pravara itself, which runs just south of our piece of land. The villages of the valleys: no unarmed people are in this battle. The temple on the fort Patta and the caves below it: nothing sacred is shown here. The oxen that carried the loads are led away and never harmed.
