@@ -9,7 +9,7 @@ Loops are copied untouched: encoding them again would spoil the seam. Where the 
 """
 import glob, json, os, re, shutil, subprocess, sys
 import numpy as np
-import conch, rain
+import conch, rain, tutari
 from scipy.signal import bilinear, lfilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); SR = 44100
@@ -84,8 +84,8 @@ def effects(src):
         elif name.startswith(STEPS): unstep(f, to)
         else: shutil.copyfile(f, to)
         all_.append(measure(to))
-    rain.make(src); conch.make()
-    for n in ('alarm', 'rain_hush', 'rain_patter', 'rain_drops', 'rain_gust', 'thunder', 'thunder_near'): table[n] = [measure(f) for f in sorted(glob.glob(f'{out}/{n}_[0-9].mp3'))]
+    rain.make(src); conch.make(); tutari.make()
+    for n in ('alarm', 'tutari', 'rain_hush', 'rain_patter', 'rain_drops', 'rain_gust', 'thunder', 'thunder_near'): table[n] = [measure(f) for f in sorted(glob.glob(f'{out}/{n}_[0-9].mp3'))]
     with open(os.path.join(ROOT, 'js', 'takes.js'), 'w') as o:
         o.write('// Written by tools/sound/install.py: the recorded takes in assets/sound/<name>_<1, 2, 3>.mp3. Of each: loudness (dB, as the ear hears), peak (dB), length (s).\nexport const TAKES = {\n')
         for n in table: o.write(f'  {n}: {json.dumps(table[n])},\n')

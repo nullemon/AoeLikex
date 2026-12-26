@@ -117,7 +117,7 @@ export const dindori = {
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivajirides')[0], at = (k) => ['waits for riders', 'goes on', 'is attacked'][T.moves[k]], out = [{ text: `Loads in the hills: ${T.safe} of ${NEED}`, bar: Math.min(1, T.safe / NEED) }];
     for (let k = 0; k < 3; k++) if (T.moves[k] >= 0) out.push(`${NAME[k]} ${at(k)}`);
-    if (T.stand) out.push(soldiers(g, 1).some((u) => u.band === T.stand && !u.back) ? 'Daud Khan attacks with all he has' : 'Daud Khan has turned back'); if (T.lost) out.push(`Loads lost: ${T.lost}. At most ${LOADS - NEED} may be lost`); const led = mine(g, 0, 'packload').filter((u) => u.led).length; if (led) out.push(`Being led away now: ${led}`);
+    if (T.stand) out.push(soldiers(g, 1).some((u) => u.band === T.stand && !u.back) ? 'Daud Khan attacks in force' : 'Daud Khan has turned back'); if (T.lost) out.push(`Loads lost: ${T.lost}, at most ${LOADS - NEED}`); const led = mine(g, 0, 'packload').filter((u) => u.led).length; if (led) out.push(`Being led away now: ${led}`);
     out.push({ text: `Shivaji Maharaj${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
   risks: (g) => { const T = g.task; return [T.lost > 0 && { text: `Loads lost ${T.lost} of ${LOADS - NEED}`, bad: T.lost > 6 }, alive('Shivaji Maharaj', mine(g, 0, 'shivajirides')[0]), g.time > EVENING - 180 && { text: `Evening ${clock(Math.max(0, EVENING - g.time))}`, bad: true, more: true }]; },

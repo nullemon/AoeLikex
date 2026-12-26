@@ -304,6 +304,10 @@ export class Sprites {
     if (bow && !m.anims.shoot) m = this.man.units.archer; // until the villagers' own pictures of it are there
     if ((m.files || [m.file]).some((f) => (this.sheets.get(f) || {}).bad)) m = this.man.units[(UNITS[type] || {}).cls === 'cav' ? 'horseman' : 'spearman']; // his pictures cannot be had
     let flip = false, d = dir;
+    if (u && anim === 'idle' && t > 1.5 && u.def && !u.def.hero && !u.machine) { // a troop that waits is no parade: some stand turned a little, and a man on foot looks round now and then (only the picture)
+      const foot = u.def.cls === 'inf' || u.def.cls === 'archer', k = (u.id * 31 + (foot ? Math.floor(now / (8 + (u.id % 6)) + u.id * 0.37) * 17 : 0)) % 11;
+      if ((foot || u.def.cls === 'cav') && k < 4) d = (d + (k % 2 ? 1 : 7)) % 8;
+    }
     if (!m.dirs.includes(d) && MIRROR[d] !== undefined) { d = MIRROR[d]; flip = true; }
     const fell = anim === 'die' && u && m.anims.rot && (UNITS[type] || {}).cls === 'cav' ? (u.id * 2654435761) >>> 0 : -1; // horsemen do not all fall alike: up to three ways, and half of them to the other side
     if (fell >= 0 && (fell >>> 9) & 1 && m.dirs.length === 8) { d = TURNED[d] ?? d; flip = !flip; }
@@ -330,7 +334,7 @@ export class Sprites {
     let f = 0;
     if (name === 'rot') { while (f < count - 1 && t >= ROT[f + 1]) f++; }
     else if (WORK[anim]) f = Math.floor((t / 1.1) * count) % count;
-    else if (name.startsWith('idle') || name === 'guard' || name === 'aim') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / (times[name] || (name === 'guard' ? 1.2 : 2.8))) * count) % count;
+    else if (name.startsWith('idle') || name === 'guard' || name === 'aim') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / ((times[name] || (name === 'guard' ? 1.2 : 2.8)) * (u && u.def && u.def.cls !== 'villager' ? 0.86 + (id % 7) * 0.05 : 1))) * count) % count; // nobody breathes in step with the others
     else if (name === 'wind') f = Math.min(count - 1, Math.floor((t / times.wind) * count));
     else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7) + ((id * 0.618) % 1) * count) % count; // each at another point of the step
