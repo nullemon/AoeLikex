@@ -183,7 +183,7 @@ const four = (R, c = 55) => ({ west: { at: [c - R, c - 2], side: 'w' }, east: { 
 const OUTER = { wall: round(22), gates: four(22) }, STONE = { wall: round(11), gates: four(11) };
 export const SIEGE = { C: C2, WEST: P2(18, 180), EAST: P2(18, 0), SOUTH: P2(18.5, 65), FILL: spot(...fortland.marks.Fill), CAMPS: { W: P2(41, 180), E: P2(42, 0), S: P2(42, 65) }, EXIT: spot(17, 60), OUT: { W: P2(27, 180), E: P2(27, 0) }, WAIT: P2(31, 150) };
 const DAY = 29, DAYS = 15, BETWEEN = 10, WAIT = { easy: 45, standard: 40, hard: 25 }, FILLWORK = { easy: 950, standard: 700, hard: 620 }, CATCH = { easy: 22, standard: 33, hard: 41 }, COLUMN = 52; // seconds to a day; so many of theirs between the walls for so long lose the city; seconds of work by one man to fill the ditch; how many of the army that goes home must be struck down or put to flight; how many go home
-const F2 = { easy: 0.75, standard: 1.12, hard: 1.3 }, lot = (g, n) => Math.max(1, Math.round(n * F2[g.difficulty]));
+const F2 = { easy: 0.75, standard: 1.0, hard: 1.3 }, lot = (g, n) => Math.max(1, Math.round(n * F2[g.difficulty]));
 const PLAN = [ // day, what, where, who
   [0.7, 'probe', 150, { spearman: 8, archer: 6 }], [2.4, 'stones', 150], [3.8, 'gate', 'W', { spearman: 7, swordsman: 7, archer: 6, elephant: 2 }], [5.6, 'probe', 300, { swordsman: 6, archer: 6 }],
   [6.4, 'gate', 'E', { spearman: 8, swordsman: 8, archer: 6, elephant: 2 }], [8.6, 'gate', 'W', { spearman: 8, swordsman: 9, archer: 8, elephant: 3 }], [10, 'fill', 45, { spearman: 12, archer: 8 }], [11.1, 'fill', 45, { spearman: 8 }],
