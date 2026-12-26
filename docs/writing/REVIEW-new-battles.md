@@ -103,7 +103,7 @@ Everything about the stone comes from Wikipedia, which gives a report in The Hin
 | Stone wall by King Ganapati, about 1.2 km across, made higher by the Rani | Right | [Warangal Fort](https://en.wikipedia.org/wiki/Warangal_Fort): 1.21 km, raised to 8.8 m |
 | Her outer wall of earth and its ditch came later | Right | About 2.4 km across, ditch about 46 m wide |
 | The real wall is round | Right | All sources say circular |
-| Four gates, to the four winds | Right | “Gateways at the four cardinal points”, says the [Archaeological Survey of India](https://www.asihyderabadcircle.com/menu_menuid-23--l-1). Do not mix them up with the four famous carved arches: those stood round the great temple |
+| Four gates, to the four winds | Right | “Gateways at the four cardinal points”, says the [Archaeological Survey of India](https://asihyderabadcircle.com/menu?l=1&menuid=23). Do not mix them up with the four famous carved arches: those stood round the great temple |
 | The game's one gate looks north-west | **Not true to the place**, and the file says so | No real gate looks that way. West would be nearer to the truth, and Hanamkonda lies north-west of it |
 | Eight sides, 32 tiles wide instead of 6 | Right as described | At 190 m a tile the real wall is 6 tiles |
 | Square towers on the wall | Left out | The real wall has 45 big square bastions and a ditch with water. If the fort is drawn again, add them |
@@ -111,7 +111,7 @@ Everything about the stone comes from Wikipedia, which gives a report in The Hin
 | Hanamkonda is the old capital | Right | [Kakatiya dynasty](https://en.wikipedia.org/wiki/Kakatiya_dynasty): capital at Orugallu from 1195 |
 | Hanamkonda at 18.0037, 79.5748 | Right | This is the Thousand Pillar Temple |
 | The lake at 17.9948, 79.5823 | Right | Bhadrakali Lake. King Ganapati had it made, says [Wikipedia](https://en.wikipedia.org/wiki/Bhadrakali_Temple,_Warangal), so it was there in 1262 |
-| The true seats of the lords “lay days away from Warangal” | Right for Janniga-deva, too strong for all | His land began at Panagal, about 107 km away. The Malyala family of Gundaya had [Kondaparthy](https://en.wikipedia.org/wiki/Kondaparthy), only 12 km from Warangal. A hall of theirs near the city is a good guess. For the others we found nothing |
+| The true seats of the lords “lay days away from Warangal” | Right for Janniga-deva, too strong for all | His land began at Panagal, about 107 km away. A chief of the Malyalas, Gundaya's family, left a [stone of 1203](https://en.wikipedia.org/wiki/Ganapati_(Kakatiya_dynasty)) at [Kondaparthy](https://en.wikipedia.org/wiki/Kondaparthy), only 12 km from Warangal. So a hall of theirs near the city is a good guess. For the others we found nothing |
 | Halls, burning village, envoy, bar of the gate | Cannot be known | Invented, and the file says so |
 
 **The truth text:** “Inscriptions show it” is a little too sure. Better: “Inscriptions point to it”. The rest is right.
