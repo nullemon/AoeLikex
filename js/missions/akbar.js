@@ -310,7 +310,7 @@ const WILL = { easy: 1.7, standard: 1.35, hard: 1.2 }; // what a second of fresh
 export const ahmednagar_murad = {
   names: ['The army of the prince', 'Ahmadnagar'], flags: ['mughal', 'ahmadnagar'], weather: 'fair', nobuild: true, notrain: true,
   land: plain.with({ woods: 'plains', wells: 0, starts: [[94, 54], [65, 57]], sights: [['well', 59.5, 56.5], ['well', 69.5, 51.5], ['well', 70.5, 61.5], ['well', 61.5, 64.5], ['cart', 101.5, 50.5], ['haystack', 100.5, 60.5]] }),
-  story: '<b>Prince Murad</b> was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when the Sultana offers something, think well before you say no.',
+  story: '<b>Prince Murad</b> was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when the Sultana offered something, the prince had to think well before he said no.',
   hint: 'Dig three tunnels. Then strike at the gap, go back to rest, and strike again, until she offers peace.',
 
   setup(g) {
