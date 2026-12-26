@@ -32,8 +32,45 @@
    "How and when Yusuf Adil Khan of Bijapur died: in battle at Kovilkonda, or of illness about 1510.",
    "The order of the five camps, their quarrel and Timmarasu’s words are invented for the game.",
    "When exactly Krishnadevaraya put the Sultan back on his throne; it was some years after this battle.",
-   "The reason we give for his help to the Sultan is a judgement, not a report."
-  ]
+   "The reason we give for his help to the Sultan is a judgement, not a report.",
+   "The five lords named in the game stand in a list of those who marched; where each camp lay, and that one went home early, is invented.",
+   "The letters on the roads are invented.",
+   "The fort of Kovilkonda, today Koilkonda: its first gate has an inscription of 1550; what stood there in 1509 is guessed."
+  ],
+  "more messages": [
+   "Their letters go by the roads. Put horsemen on them before you strike.",
+   "The lords are quarrelling. Nobody looks at the others now.",
+   "They quarrel again. Now!",
+   "The other lords are on their guard now. Rest, until they quarrel again.",
+   "… is sending a rider for help: to ….",
+   "… is sending riders for help: to … and ….",
+   "… is calling in more men.",
+   "A letter has reached …. He is calling in more men.",
+   "A rider is stopped. His lord will wait for an answer.",
+   "… has thought about it. It is too late, and he stays.",
+   "… is sending … men to help. Be quick!",
+   "They were all on their guard. Every camp is sending help!",
+   "… is going home with those who are left.",
+   "… has gone home without a word.",
+   "Men from the villages have come to your camp. They want to join us.",
+   "They wanted to go home, and you did not let them. The other lords hear of it.",
+   "The Sultan is down! Take your men back from him, or he will die!",
+   "The gate of Kovilkonda opens, and fresh men come out to them.",
+   "They are talking again. Soon the five armies will be one!",
+   "The lords agree! They are riding to one place."
+  ],
+  "headings": {
+   "won": "The lords go home",
+   "lost": "Five have become one",
+   "lost: the Sultan": "The Sultan is dead",
+   "lost: too few men": "Too few are left",
+   "lost: he fell": "The Emperor has fallen"
+  },
+  "other lost": {
+   "the Sultan": "Now all his lords have the same reason to fight you. When he falls from his horse, take your men back at once.",
+   "too few men": "Five times one man is still five men. Let your soldiers rest between the camps, and keep the letters off the roads.",
+   "he fell": "You had ruled for only a few months. Stay behind your spearmen, and let the horsemen ride ahead."
+  }
  },
  {
   "id": "udayagiri",

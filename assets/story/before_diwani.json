@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "diwani_story",
+   "parts": [
+    {
+     "picture": "diwani_story_1",
+     "text": "You are <b>Emperor Krishnadevaraya</b>, and you have ruled for only a few months. The Sultan of Bidar has called his lords together, and they are riding south as they do almost every year. But it is no longer one army."
+    },
+    {
+     "picture": "diwani_story_2",
+     "text": "The Sultan rules in name, and each lord has his own land, his own camp and his own plans. Your old minister Timmarasu has looked at their tents."
+    },
+    {
+     "picture": "diwani_story_3",
+     "text": "“Do not fight five men,” he says. “Fight one man, five times.”"
+    }
+   ]
+  }
+ ]
+}
