@@ -542,14 +542,15 @@ mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga san
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:5
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:3
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:3
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:96-107/192 python3 tools/blender/credits.py render-out/start2 steps
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:120-131/192 python3 tools/blender/credits.py render-out/start2 steps
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 GLIDE=880-959/960@24 python3 tools/blender/pavilion.py render-out/start3b glide_tall:land,city,road
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:1
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:7
 mkdir -p render-out/hasankhan && python3 tools/blender/mewar.py render-out/hasankhan hasankhan:5
 mkdir -p render-out/tanaji && python3 tools/blender/footheroes.py render-out/tanaji tanaji:1
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:96-107/192 python3 tools/blender/credits.py render-out/start2 steps
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:2
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:120-131/192 python3 tools/blender/credits.py render-out/start2 steps
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:4
@@ -596,9 +597,3 @@ mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/r
 mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:6
 mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:4
 mkdir -p render-out/ranapunja && python3 tools/blender/footheroes.py render-out/ranapunja ranapunja:2
-mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:0
-mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:6
-mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:4
-mkdir -p render-out/devabhata && python3 tools/blender/footheroes.py render-out/devabhata devabhata:2
-mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out/paranjothi paranjothi:0
-mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out/paranjothi paranjothi:6

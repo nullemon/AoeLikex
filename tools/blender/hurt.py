@@ -26,17 +26,17 @@ from scipy.spatial import cKDTree
 
 THINGS = dict(Q.THINGS); SHEETS = {**{k: (v[0], v[1]) for k, v in Q.W.SHEETS.items()}, 'wall_a2': (lambda m: Q.T2.wall(), 80)}
 AGEN = 4 if WHAT.startswith('malik') else int(WHAT[-1]) if WHAT[-3:-1] == '_a' else 1
-for n_ in ('age4', 'age4_war') if AGEN == 4 else ():      # the fourth age is made elsewhere
+for n_ in ('age4', 'age4_war') if AGEN == 4 else ('basalt_gate',) if AGEN == 5 else ():      # the fourth age and the basalt forts (_a5) are made elsewhere
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), n_ + '.py')):
         m_ = importlib.import_module(n_); THINGS.update(m_.THINGS); SHEETS.update(getattr(m_, 'SHEETS', {}))
         if hasattr(m_, 'wall4'): SHEETS['wall_a4'] = (m_.wall4, 80)
-        if n_ == 'age4_war' and WHAT in m_.THINGS:          render_layers = m_.calm(render_layers)          # age4.calm works on a finished file; the shadow is calmed below for those
+        if n_ != 'age4' and WHAT in m_.THINGS:          render_layers = m_.calm(render_layers)          # age4.calm works on a finished file; the shadow is calmed below for those
         if hasattr(m_, 'beside') and WHAT.startswith('gate_y'): render_layers = m_.beside(render_layers)
 if WHAT.startswith('malik'): THINGS.update(importlib.import_module('fortworks').THINGS)      # the great gun on its bastion
 Q.AGEN = min(AGEN, 3)
-RAWS = {1: Q.MUDB, 2: Q.FIREDB, 3: Q.STONEB, 4: ['#a9573f', '#b5644a', '#9c4c38', '#c07355', '#d9cfc0']}
+RAWS = {1: Q.MUDB, 2: Q.FIREDB, 3: Q.STONEB, 4: ['#a9573f', '#b5644a', '#9c4c38', '#c07355', '#d9cfc0'], 5: ['#4d4a47', '#45423f', '#55514c', '#3b3937']}
 WOOD = WHAT.split('_a')[0] in ('gate_x', 'gate_y', 'tower', 'wall', 'elephantpen', 'storehouse', 'range', 'stable') and AGEN == 1      # built of poles and planks: no bricks to fall
-DUST = {1: '#8a6a45', 2: '#84503a', 3: '#8d7c66', 4: '#935943'}
+DUST = {1: '#8a6a45', 2: '#84503a', 3: '#8d7c66', 4: '#935943', 5: '#6b6258'}
 N = 24
 LAT = np.random.default_rng(11).random((N, N, N))
 
@@ -386,7 +386,7 @@ def fallen(ts, pl, k, rg, lost, br, hole):
     dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene
     def floor(x, y):
         ok, p, *_ = sc.ray_cast(dg, Vector((x, y, .8)), Vector((0, 0, -1))); return p.z if ok and p.z > .0 else 0.
-    raw = [lin(c) for c in RAWS[min(AGEN, 4)]]; own = [t.cols[t.lab == i][0][:3] for t, i in lost if t.cols is not None and t.cl[i] in ('body', 'skin')]
+    raw = [lin(c) for c in RAWS[AGEN]]; own = [t.cols[t.lab == i][0][:3] for t, i in lost if t.cols is not None and t.cl[i] in ('body', 'skin')]
     if len(own) > 8: raw = [own[i] for i in rg.integers(0, len(own), 24)]
     if WOOD: raw = [lin(c) for c in ('#7d5230', '#8f6238', '#5e3d22', '#a57a45')]
     straw = [(t, i) for t, i in lost if t.cl[i] == 'roof' and t.cols is not None]; small = [(t, i) for t, i in lost if .05 < (t.hi[i] - t.lo[i]).max() < .5 and t.cl[i] != 'floor']; V, F, C, A = [], [], [], []
@@ -399,7 +399,7 @@ def fallen(ts, pl, k, rg, lost, br, hole):
                 for s in range(n):
                     a = 2 * math.pi * s / n; rr = R_ * i / rows * (.85 + .3 * noise(np.array([[math.cos(a) + 3, math.sin(a) + 3, q[0] + 9]]), 1.3)[0]); x, y = np.clip([q[0] + rr * math.cos(a), q[1] + rr * math.sin(a)], -h, h); v.append((x, y, max(.004 if i == rows else .02, top * (1 - (i / rows) ** 1.3) * (.7 + .6 * noise(np.array([[x, y, 1.]]), 6)[0]))))
             f = [(0, 1 + s, 1 + (s + 1) % n) for s in range(n)] + [(1 + i * n + s, 1 + (i + 1) * n + s, 1 + (i + 1) * n + (s + 1) % n, 1 + i * n + (s + 1) % n) for i in range(rows - 1) for s in range(n)]
-            mesh(v, f, mat(DUST[min(AGEN, 4)] if much == 1 else '#57442e' if AGEN == 1 else DUST[AGEN], 1, noise=.3, scale=14))
+            mesh(v, f, mat(DUST[AGEN] if much == 1 else '#57442e' if AGEN == 1 else DUST[AGEN], 1, noise=.3, scale=14))
         def spot(spread=1.):
             if WHAT in SHEETS:          # a town wall fills its tile: in the gap, or at the foot of a side where no wall joins it
                 free = [w for b, w in ((2, 0), (8, 1)) if not MASK[0] & b]
