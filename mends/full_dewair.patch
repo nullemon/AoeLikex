@@ -1,0 +1,39 @@
+diff --git a/js/missions/pratap.js b/js/missions/pratap.js
+index 12f05fa..ecd5af9 100644
+--- a/js/missions/pratap.js
++++ b/js/missions/pratap.js
+@@ -373,7 +373,7 @@ export const mohi = {
+ // The real Naal, the valley that climbs from the foot of the hills to the village of Dewair on the edge of Mewar, north up: docs/places/dewair.md
+ const START = naal.marks.Start, EDGE = naal.marks.Edge, POSTS = ['Post 1', 'Post 2', 'Post 3', 'Dewair'].map((k) => naal.marks[k]), LINKS = [naal.road('to 2'), naal.road('to 3'), [...naal.road('to 4'), ...naal.road('up')]]; // the way from one to the next
+ const HOLD = [{ swordsman: 5, mughalbow: 3, mughalhorse: 3 }, { swordsman: 6, mughalhorse: 5, matchlockman: 4 }, { swordsman: 7, mughalhorse: 7, matchlockman: 3, mughalbow: 3 }, { swordsman: 8, mughalhorse: 7, matchlockman: 5, elephant: 1 }];
+-const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 360, IDLE = 600; // seconds to get a beacon to burn; seconds the last post must be held; seconds until the valley knows of them, if no post falls
++const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 470, IDLE = 600, TROOPS = [4, 6, 8, 9, 9], GAP = 75; // seconds to get a beacon to burn; seconds the last post must be held; seconds until the valley knows of them, if no post falls; the troops from the plain, and the seconds between them
+ 
+ export const dewair = {
+   names: NAMES, flags: FLAGS, weather: 'haze',
+@@ -437,18 +437,21 @@ export const dewair = {
+     if (!T.hold && g.time > (T.mark || 0) + IDLE - 150 && !T.late) { T.late = 1; say(g, 'Shepherds have seen the men of Mewar, and the news is on its way. In two and a half minutes the whole valley knows. Go to the next post now!', true); }
+     if (!T.hold && g.time > (T.mark || 0) + IDLE) { T.end = 'late'; g.over = 'defeat'; return; }
+     mend(g); wounded(g);
++    for (const u of soldiers(g, 0)) if (u.hp < u.maxHp && !u.def.hero && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006); // whoever is left alone for a while gets his breath back
+     // the last act: horsemen from the plain, the more of them the more fires they have seen
+     if (T.at === 4 && !T.hold) { T.hold = g.time + DUSK; T.lit = T.posts.filter((p) => g.byId.get(p.fire).lit).length; T.wave = 0; say(g, T.lit ? `All four posts are taken, but ${T.lit === 1 ? 'one fire was' : `${T.lit} fires were`} seen. Horsemen are coming. Hold the last post until evening!` : 'All four posts are taken, and nobody saw a fire. Few enemies come. Hold the last post until evening!'); }
+-    if (T.hold && T.wave < 4 && g.time > T.hold - DUSK + 40 + T.wave * 75) {
+-      const [x, y] = EDGE, n = 4 + T.wave * 2 + T.lit; T.wave++; ping(g, spot(x, y));
++    if (T.hold && T.wave < TROOPS.length && g.time > T.hold - DUSK + 40 + T.wave * GAP) {
++      const [x, y] = EDGE, n = TROOPS[T.wave] + T.lit, last = ++T.wave === TROOPS.length; ping(g, spot(x, y)); if (last) for (const u of put(g, 'elephant', 1, O + x, O + y, 1)) u.at = 4;
++      if (T.wave > 2) { const [i, j] = POSTS[3]; put(g, 'rajput', 0, O + i, O + j, 4, 2); cheer(g, 0.2); }
++      say(g, last ? 'The last troop from the plain, and an elephant with it. Beat them, and the valley is free!' : T.wave > 2 ? `Troop ${T.wave} is coming from the plain. More men of the valley stand with us now.` : `Troop ${T.wave} is coming from the plain!`, true);
+       for (const [type, share] of [['mughalhorse', 0.6], ['mughalbow', 0.4]]) for (const u of put(g, type, 1, O + x, O + y, many(g, n * share), 3)) u.at = 4;
+     }
+-    if (!P || !A) { T.end = P ? 'prince' : 'fallen'; g.over = 'defeat'; } else if (T.hold && ((T.wave === 4 && !foes.some((u) => u.at === 4)) || (g.time > T.hold && near(g, 0, spot(...POSTS[3]), 14).length))) g.over = 'victory';
++    if (!P || !A) { T.end = P ? 'prince' : 'fallen'; g.over = 'defeat'; } else if (T.hold && T.wave === TROOPS.length && (!soldiers(g, 1).some((u) => u.at === 4) || (g.time > T.hold && !foes.some((u) => u.at === 4 && !u.lastHit && g.time < T.hold + 60) && near(g, 0, spot(...POSTS[3]), 14).length))) g.over = 'victory';
+   },
+ 
+   tasks(g) {
+     const T = g.task, k = T.posts.findIndex((p) => !p.taken), p = T.posts[k], foes = soldiers(g, 1), rider = foes.some((u) => u.news), out = [{ text: `Posts taken: ${T.at} of 4`, bar: T.at / 4 }];
+-    if (T.hold) { out.length = 0; out.push({ text: `Hold the last post until evening: ${clock(Math.max(0, T.hold - g.time))}`, bar: 1 - (T.hold - g.time) / DUSK }, `Troops from the plain: ${T.wave} of 4 have come`); }
++    if (T.hold) { out.length = 0; out.push({ text: `Hold the last post until evening: ${clock(Math.max(0, T.hold - g.time))}`, bar: 1 - (T.hold - g.time) / DUSK }, `Troops from the plain: ${T.wave} of ${TROOPS.length} have come`); }
+     if (T.late && !T.hold) out.unshift({ text: `The whole valley is warned in ${clock(Math.max(0, (T.mark || 0) + IDLE - g.time))}`, bad: true });
+     if (rider) out.unshift('Catch the rider before he warns the next post');
+     const lit = T.posts.findIndex((q, n) => !q.taken && q.light > 0 && !g.byId.get(q.fire).lit);

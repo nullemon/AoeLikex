@@ -1,0 +1,22 @@
+# Eight battles fought fully: 3 of 8 handed in (Haldighati, Dewair, Sinhagad); the other five are being worked on
+
+Base: `claude/wizardly-curie-rkbddg` at `d3a8519`. One patch for each battle: `mends/full_<battle>.patch`. Each one goes on by itself with `git apply`, and all go on together in the order of the table. Only files in `js/missions` and `tools/tests` are changed, nothing in `js/game.js`.
+
+**How it was measured.** `tools/tests/full.mjs` from `claude/figures-1` (not in the patches), without a browser. "Good plan": the practice player. "Slow hand": one order every 6 seconds, carried out 2 seconds later. "Nothing": no order at all. Medium: seeds 1 to 6; Easy and Hard: seeds 1 to 4. "Fought": enemies who gave or took a blow, of all who came. A person at the screen was not measured, and nothing was looked at in the browser.
+
+| battle | before, good plan, Medium | good plan, Medium | slow hand, Medium | nothing: won on Easy / Medium / Hard | good plan, Easy / Hard | slow hand, Easy / Hard | fought (won games) |
+|---|---|---|---|---|---|---|---|
+| haldighati, `field` | 5:50 to 5:55 | 6 of 6, 7:19 to 7:28 | 5 of 6, 7:53 to 8:42 | 0 of 4 / 0 of 6 / 0 of 4 | 4 of 4 / 4 of 4 | 4 of 4 / 3 of 4 | all, but for at most 2 men |
+| haldighati, `pass` | 3:58 to 4:03 | 6 of 6, 7:19 to 7:28 | 5 of 6, 7:53 to 8:08 | the same | 4 of 4 / 4 of 4 | 4 of 4 / 3 of 4 | all, but for at most 2 men |
+| dewair | 5:47 (one game) | 12 of 12 (two plans), 7:14 to 7:23 | 6 of 6, 7:45 to 8:10 | 0 of 4 / 0 of 6 / 0 of 4 | 8 of 8 / 8 of 8 | 4 of 4 / 1 of 4 | all |
+| sinhagad | 2:58; won 1 of 3 | 5 of 6, 5:25 to 6:19 | 6 of 6, 5:10 to 6:53 | 0 of 4 / 0 of 6 / 0 of 4 | 4 of 4 / 2 of 4 | 4 of 4 / 1 of 4 | all |
+
+## What was changed
+**Haldighati.** The three groups in front stand further apart, and Man Singh's centre stands further back, so that they are fought one after the other. New: the Sayyids of Barha, who did not run with the others. That they held firm is told of the day; where they stood here is ours. After the drums come three columns (rear guard, Madho Singh's reserve, Man Singh with the centre), each in two lines, with a rest between them and more men of Mewar. The way home through the pass opens only when the last line has come and has fought. While I worked on it, Easy was won 4 of 4 times without an order; now Man Singh cannot be driven off by men who have had no order. The slow hand on Medium was lost 4 of 4 times before (measured with the plan `field`); the numbers above are for a simpler plan, `together`, which is new in `pratap_play.mjs`: the whole army in one body.
+
+**Dewair.** The fault was in one line: the last troop from the plain was not counted. Now it has to be beaten. Five troops instead of four, an elephant with the last, and four men of the valley join with each troop from the third on. On Hard the slow hand loses mostly at the posts, about 2 minutes in, before anything that is new.
+
+**Sinhagad.** After the gate is open, three more bodies of the garrison come one by one (eastern bastion, southern gate, far huts), with a rest between them; then the last stand at the hall, with more men of the house. Uday Bhan can no longer be beaten before that stand: wounded, he goes behind the door. The garrison wakes more slowly at the beginning. The night is longer (14 minutes instead of 10). It is still shorter than the others. The lost games are lost before the gate is open, as before.
+
+## Tests
+With the three patches on a clean copy: `played`, `campaign`, `leaders`, `texts` all well. `mended` has one fault, Salher without orders, in a file I do not touch; I did not run it on the plain branch. `quiet` and `levels` were not run (the test station says that they fail online already).
