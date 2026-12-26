@@ -3,6 +3,9 @@
 // The First Year, 1509. Five lords, five camps, and all together are far too many. But they do not trust each other. Whoever is attacked sends riders to his neighbours; a neighbour who hears of it thinks
 // for a while and then sends half of his men. So: horsemen on the roads first, then all the others against one camp. In the middle lies the Sultan, who has no power and must not be killed.
 import { UNITS } from '../data.js';
+export { udayagiri } from './krishnadevaraya_sieges.js';
+export { kondavidu } from './krishnadevaraya_sieges.js';
+export { raichur } from './krishnadevaraya_sieges.js';
 import plain from '../lands/diwani.js';
 import { O, put, raise, clear, mend, mine, say, soldiers, hero, guard, station, leave, fort, alive, clock } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm, cheer } from './pratap_land.js';
@@ -23,7 +26,7 @@ export const CAMPS = [
 export const ROADS = [[0, 2, at(16, 24)], [0, 4, at(6, 60)], [1, 2, at(17, -34)], [1, 3, at(6, -62)], [2, 3, at(-10, -34)], [2, 4, at(-13, 16)]].map(([a, b, post]) => ({ a, b, post })); // between two camps, and where one can wait for a rider
 export const HOME = mark('Home'), FOOT = mark('Foot'), QUIET = 60;
 const FORT = { x0: 24, y0: 0, x1: 39, y1: 11 }, GATE = spot(30, 13.5);
-const ARGUE = { easy: 165, standard: 135, hard: 125 }, WATCH = { easy: 60, standard: 80, hard: 80 }, HEARD = { easy: 15, standard: 40, hard: 40 }, THINKS = { easy: 26, standard: 12, hard: 8 }, FAST = { easy: 2.5, standard: 2.8, hard: 3.1 }, CARE = { easy: 5, standard: 10, hard: 12 }, HELP = { easy: 0.35, standard: 0.6, hard: 0.7 }, WALL = { easy: 3, standard: 4, hard: 7 }, CALLS = { easy: 3, standard: 18, hard: 18 };
+const ARGUE = { easy: 165, standard: 135, hard: 125 }, WATCH = { easy: 60, standard: 80, hard: 80 }, HEARD = { easy: 15, standard: 40, hard: 40 }, THINKS = { easy: 26, standard: 12, hard: 8 }, FAST = { easy: 2.5, standard: 2.8, hard: 3.1 }, CARE = { easy: 5, standard: 10, hard: 12 }, HELP = { easy: 0.35, standard: 0.6, hard: 0.7 }, WALL = { easy: 3, standard: 4, hard: 8 }, CALLS = { easy: 3, standard: 18, hard: 18 };
 // WALL: swordsmen and archers who wait below the fort. WATCH: how long all of them are on their guard after a camp has fallen. ARGUE: seconds after that until the lords agree. HEARD: what a rider who comes through takes away. THINKS: how long a lord thinks about it. CALLS: how many men a lord calls in when he has read a letter. CARE: how long the wounded Sultan lies among the swords
 const open = (c) => c.state === 'camp' || c.state === 'fight';
 
@@ -68,12 +71,12 @@ export const diwani = {
 
     // ---- those who go home
     for (const u of all) if (u.home) { const p = CAMPS[u.camp].home; walk(g, u, p, 3); if (far(u, p) < 5 || g.time > u.home + 45) leave(g, u); }
-    const homeward = (k, men) => { for (const u of men) { u.home = g.time; u.fled = true; u.order = null; } }, over = (k, text) => { const c = T.c[k]; c.state = 'gone'; T.beaten++; for (const u of all) if (u.camp === k && u.aid && !u.fled && u.from !== k && open(T.c[u.from]) && far(u, CAMPS[k].at) > 13) { u.camp = u.from; u.aid = 0; u.post = u.own; T.c[u.from].first++; g.cmdMove([u], u.post.x, u.post.y, false); } homeward(k, all.filter((u) => u.camp === k && !u.sultan && !u.rider)); for (const u of all) if (u.rider && u.camp === k) { u.home = g.time; u.fled = true; u.rider = null; } say(g, text); ping(g, CAMPS[k].at); };
+    const homeward = (k, men) => { for (const u of men) { u.home = g.time; u.fled = true; u.order = null; } }, over = (k, text) => { const c = T.c[k]; c.state = 'gone'; T.beaten++; for (const u of all) if (u.camp === k && u.aid && !u.fled && u.from !== k && open(T.c[u.from]) && far(u, CAMPS[k].at) > 13) { u.camp = u.from; u.aid = 0; u.post = u.own; T.c[u.from].first++; g.cmdMove([u], u.post.x, u.post.y, false); } homeward(k, all.filter((u) => u.camp === k && !u.sultan && !u.rider)); /* his riders ride on: they do not know it yet */ say(g, text); ping(g, CAMPS[k].at); };
 
     // ---- riders with letters
     for (const u of all) if (u.rider && !u.fled) {
       const q = u.rider, to = CAMPS[q.to].at; if (!open(T.c[q.to])) { u.rider = null; u.home = g.time; u.fled = true; continue; }
-      if (near(g, 0, u, 6.5).length > 2) { u.rider = null; u.home = g.time; u.fled = true; continue; } // three of your men beside him, and he gives up his letter
+      if (near(g, 0, u, 6.5).length > 2) { u.rider = null; u.home = g.time; u.fled = true; T.stopped = (T.stopped || 0) + 1; continue; } // three of your men beside him, and he gives up his letter
       if (!q.past && far(u, q.via) < 3) q.past = 1; const p = q.past ? to : q.via; if (!u.path || !u.order || u.order.t !== 'move') g.cmdMove([u], p.x, p.y, false);
       if (far(u, to) < 8) { const c = T.c[q.to]; u.rider = null; u.camp = q.to; station([u]); if (!c.hear) { c.hear = g.time + THINKS[lvl]; c.help = q.from; const men = ranks(g, 'spearman', 1, to.x, to.y - 8, CALLS[lvl], 7); station(men); for (const v of men) v.camp = q.to; c.first += men.length; T.left = Math.max(12, T.left - HEARD[lvl]); say(g, once('think', 'The first lord asks the others for help. They answer that they will think about it.', to, true) ? `${CAMPS[q.to].short} is calling in more men.` : `A letter has reached ${CAMPS[q.to].short}. He is calling in more men.`, true); ping(g, to); } }
     }
@@ -87,7 +90,7 @@ export const diwani = {
       }
       if (c.state === 'fight') {
         if (!c.sent && g.time > c.t + 5 && !c.hear) { // to every neighbour who is still there
-          c.sent = 1; const to = ROADS.filter((r) => r.a === k || r.b === k).map((r) => ({ to: r.a === k ? r.b : r.a, via: r.post })).filter((r) => open(T.c[r.to]) && T.c[r.to].state === 'camp'); for (const r of to) { const [u] = put(g, 'savar', 1, C.at.x + (r.via.x - C.at.x) * 0.38, C.at.y + (r.via.y - C.at.y) * 0.38); if (!u) continue; u.camp = k; u.rider = { ...r, from: k }; u.hp = u.maxHp = lvl === 'easy' ? 50 : 75; ping(g, r.via); }
+          c.sent = 1; const to = ROADS.filter((r) => r.a === k || r.b === k).map((r) => ({ to: r.a === k ? r.b : r.a, via: r.post })).filter((r) => open(T.c[r.to]) && T.c[r.to].state === 'camp'); for (const r of to) { const [u] = put(g, 'savar', 1, C.at.x + (r.via.x - C.at.x) * 0.55, C.at.y + (r.via.y - C.at.y) * 0.55); if (!u) continue; u.camp = k; u.rider = { ...r, from: k }; u.hp = u.maxHp = lvl === 'easy' ? 50 : 75; ping(g, r.via); }
           if (to.length) say(g, `${C.short} is sending ${to.length === 1 ? 'a rider' : 'riders'} for help: to ${to.map((r) => CAMPS[r.to].short).join(' and ')}.`, true); T.rode += to.length;
         }
         for (const u of here) if (!u.order) { const foe = near(g, 0, C.at, 17).filter((o) => far(o, u) < 16).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); } if (!hit && g.time > c.t + 20 && !near(g, 0, C.at, 18).length) c.state = 'camp';
@@ -98,7 +101,7 @@ export const diwani = {
         else if (c.state === 'camp') say(g, `${C.short} has thought about it. It is too late, and he stays.`);
       }
       if (k !== 2 && (men.length <= Math.max(3, c.first * 0.3) || (!lord && men.length < c.first * 0.55))) {
-        over(k, `${C.short} is going home with those who are left.`); T.watch = g.time + WATCH[lvl]; T.left = ARGUE[lvl]; cheer(g, 0.1); const n = lvl === 'hard' ? 9 : 10; ranks(g, 'spearman', 0, HOME.x - 3, HOME.y - 3, n, 6); ranks(g, 'archer', 0, HOME.x - 3, HOME.y - 1, n - 2, 6); say(g, 'Men from the villages have come to the camp. They want to join us.'); if (live().length > 1) say(g, 'The other lords are on their guard now. Rest, until they quarrel again.');
+        over(k, `${C.short} is going home with those who are left.`); T.watch = g.time + WATCH[lvl]; T.left = ARGUE[lvl]; cheer(g, 0.1); const n = (lvl === 'hard' ? 7 : 8) + (T.stopped || 0) * 2; if (T.stopped) say(g, `The villages have heard that no answer came. ${T.stopped > 1 ? T.stopped + ' letters were' : 'One letter was'} stopped, and more men come.`); T.stopped = 0; ranks(g, 'spearman', 0, HOME.x - 3, HOME.y - 3, n, 6); ranks(g, 'archer', 0, HOME.x - 3, HOME.y - 1, n - 2, 6); say(g, 'Men from the villages have come to the camp. They want to join us.'); if (live().length > 1) say(g, 'The other lords are on their guard now. Rest, until they quarrel again.');
       }
     });
     // ---- one lord has had enough: the farthest from the fighting, once two are beaten
