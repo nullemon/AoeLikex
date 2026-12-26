@@ -748,3 +748,4 @@ mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_ch
 AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm37 horses 0,12,24,36,48,60,72,84
 AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm37 horses 6,18,30,42,54,66,78,90
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story itakhuli_truth_3
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story earthwall_truth_3
