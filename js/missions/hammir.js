@@ -46,7 +46,7 @@ const SAID = ['One machine burns. The whole valley can see it.', 'The second one
 export const ranthambore = {
   names: NAMES, flags: FLAGS, weather: 'fair', folk: true, nobuild: true, notrain: true,
   land: rock.with({ woods: 'hills', wells: 0, starts: [[42, 50], [74, 80]], sights: [['pavilion', 36.5, 53.5], ['well', 55.5, 56.5], ['cart', 50.5, 56.6], ['haystack', 61.8, 55.4], ['haystack', 80.6, 74.5], ['kund_sand', 51.5, 54.5], ['kund_sand', 64.5, 55.5], ['kund_sand', 42.5, 56.5], ['cart', 80.4, 78.8]] }),
-  story: '<b>Hammir Dev Chauhan</b> was king of Ranthambore. His fort stood on a rock, and tigers lived in the hills around it. Jalaluddin, the Sultan of Delhi, had beaten the king’s general Gurdan Saini in the open and taken the town of Jhain. Now he wanted the rock too, and he had ordered machines that throw great stones. The path was steep, and the machines were heavy. From the wall you can only wait for them. Outside the gate you can burn them. The Sultan was an old man, and he counted his dead.',
+  story: '<b>Hammir Dev Chauhan</b> was king of Ranthambore. His fort stood on a rock, and tigers lived in the hills around it. Jalaluddin, the Sultan of Delhi, had beaten the king’s general Gurdan Saini in the open and taken the town of Jhain. Now he wanted the rock too, and he had ordered machines that throw great stones. The path was steep, and the machines were heavy. From the wall his men could only wait for them. Outside the gate they could burn them. The Sultan was an old man, and he counted his dead.',
   hint: 'Ride out and burn the three stone throwers while they are still on the steep path.',
 
   setup(g) {

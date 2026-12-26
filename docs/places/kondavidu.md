@@ -1,0 +1,38 @@
+# Kondavidu: the fort ridge and the plain north-west of it, 1515
+
+Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/kondavidu.json`. Used by `kondavidu` (js/missions/krishnadevaraya_sieges.js). Sketch plan with north, scale and tile numbers: [kondavidu.jpg](kondavidu.jpg) (left: the measured ground; right: the land of the game).
+
+North is up. One tile is about 54 m; the land is 6 by 6.9 km. Nothing is squeezed.
+
+## Sources
+- [Kondaveedu Fort](https://en.wikipedia.org/wiki/Kondaveedu_Fort): read. 16.254459, 80.263866. Three forts "on top of the narrow hill range", the main one "at a height of nearly 320 metres"; the ridge 460 m on average, 520 m at the highest; two ways up, "one is to the north, which provides a very steep but short access", the other longer and easier, two miles of walking; two gates, the Kolepalli Darwaza and the Nadella Darwaza; the ruins lie "on the southwest side of the Kondaveedu village"; a temple of Gopinathaswami at the foot of the hill; a mosque inside the fort. Taken by Krishnadevaraya "in 1516" on that page, in 1515 on the page of the Emperor.
+- [Krishnadevaraya](https://en.wikipedia.org/wiki/Krishnadevaraya): read. After a siege of some months the army "began to retreat due to heavy casualties"; "Timmarusu discovered a secret entrance to the unguarded eastern gate of the fort and launched a night attack"; Prince Virabhadra, son of the king of Odisha, was taken.
+- [Prataparudra Deva](https://en.wikipedia.org/wiki/Prataparudra_Deva): read. The king of Odisha fought Vijayanagara, Bengal and Golconda at the same time.
+- The chronicle of Fernão Nuniz in R. Sewell, [A Forgotten Empire](https://www.gutenberg.org/ebooks/3310): used by the writer of the story (a battle at a river, then two months of siege; no eastern gate). That site was closed to the builder of the land.
+
+## Coordinates and tiles
+| Mark | Lat, lon | Height | Tile | How we know |
+|---|---|---|---|---|
+| Fort, on the ridge | 16.2527, 80.2625 | 265 m | 73.8, 59.6 | Wikipedia's point lies 200 m east of it; the flat of the ridge is measured |
+| Hall of the prince | 16.2505, 80.2606 | 253 m | 74.4, 65.5 | invented |
+| Western gate, above the steep short way | 16.2553, 80.2610 | 239 m | 68, 58 | the steep short way in the north is Wikipedia's; that a gate stood exactly here is guessed |
+| Door in the east | 16.2511, 80.2678 | 179 m | 83.5, 54.6 | the story of the gate is Wikipedia's; its place is ours |
+| Valley behind the ridge, and its mouth | 16.2532, 80.2714 and 16.2595, 80.2765 | 140 m, 88 m | 85.5, 46.6 and 83.5, 30.4 | measured |
+| Northern end of the ridge, round which the path goes | 16.2702, 80.2803 | 74 m | 73.1, 9.6 | measured |
+| Camp of Emperor Krishnadevaraya | 16.2685, 80.2475 | 53 m | 30.2, 57.6 | guessed: the plain before the northern way up |
+| Barrier and ditch | 16.2635, 80.2527 | 58 m | 44.5, 57.6 | invented |
+| Village of Kondavidu | 16.2752, 80.2620 | 61 m | 40.6, 27.7 | roughly: north-east of the ruins, as Wikipedia says; the exact place is guessed |
+| Western road, where the chests come | 16.2725, 80.2316 | 50 m | 2.3, 73.8 | invented |
+| Small fort in the south (off the land; only its riders are seen) | 16.2401, 80.2396 | 49 m | 60.2, 109.7 | Wikipedia knows two more forts on the range; where they stood we do not know |
+
+## Real
+The ridge that runs from south-west to north-east, its steep north-western face, the flat ground on it where the fort stands, the valley behind it that opens to the north-east, the hill at the northern end, the higher range in the south-east (to 487 m in the box), the plain with its small streams (not drawn as water).
+
+## Guessed
+The line of the walls: a long rectangle on the flat of the ridge (760 m by 2 km), where Wikipedia speaks of one long wall over the hills. Which of the two named gates is which. Where the camp stood, and the village.
+
+## Ours (invented for the game)
+The ditch and the barrier of felled trees before the camp. The pay chests on the western road and the riders from the small fort who come for them. That Timmarasu bought the secret with gold from an old man of the village: Wikipedia says only that he "discovered" the entrance, and Nuniz does not know the story at all. The way round the hill by night, the noise at the ditch, and that the Emperor is on foot. That the prince lays down his sword in his hall.
+
+## Left out
+The temple of Gopinathaswami at the foot of the hill: no temple stands in the fighting. The mosque in the fort and the later buildings of the Golconda time (after 1579). The road of today on the eastern side. The two other forts.

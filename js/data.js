@@ -327,6 +327,48 @@ export const UNITS = {
     brief: 'The Sultan. He must not be killed.',
     desc: 'The Sultan rules in name, and his lords do as they like. Today he wants to show them that he is still there.',
   },
+  stonecutter: { // he works by himself at the rock beside him: js/missions/krishnadevaraya_sieges.js. A hurt one is led away
+    name: 'Stonecutter', art: 'villager', unarmed: true, hp: 60, range: 0.5, cooldown: 9, speed: 2.2, los: 6, pop: 1, flees: 0.1,
+    cls: 'villager', cost: {}, time: 1, radius: 0.26, space: 0.42,
+    brief: 'He breaks the rock that stands beside him.',
+    desc: 'Lead him to a rock, and he breaks it with a long hammer. He carries no shield, so somebody must stand beside him.',
+  },
+  rautaraya: {
+    name: 'Tirumala Rautaraya', art: 'swordsman', hp: 520, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.3, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
+    brief: 'He holds the fort for the king of Odisha.',
+    desc: 'Uncle of the king of Odisha. He holds the fort, and he shares his rice with the last of his men.',
+  },
+  krishnadevarayafoot: { // the Emperor on foot, where no horse can go quietly: js/missions/krishnadevaraya_sieges.js
+    name: 'Emperor Krishnadevaraya', art: 'swordsman', hp: 640, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.3, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
+    brief: 'The ruler of Vijayanagara, on foot. Keep him alive.',
+    desc: 'The ruler of Vijayanagara, on foot among his men. If he falls, all is lost. When he rests, his wounds heal slowly.',
+  },
+  paychest: { // two porters carry it on a pole; no animal draws it. Nobody strikes at it or at them: it is led away, or brought in
+    name: 'Pay chest', art: 'villager', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.15, los: 4, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.34, space: 0.6,
+    brief: 'Gold for the army, carried by porters.',
+    desc: 'Gold for the army, from the capital. Porters carry it on a pole. It goes on while soldiers walk beside it. Whoever stands alone with it leads it away.',
+  },
+  virabhadra: { // nobody strikes at him: he is to be taken alive
+    name: 'Prince Virabhadra', art: 'swordsman', hp: 400, atk: 12, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.3, los: 8, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
+    brief: 'Son of the king of Odisha. Take him alive.',
+    desc: 'Son of King Prataparudra of Odisha. His father is fighting on three borders at once, and has given him the best men he had.',
+  },
+  figueiredo: { // Cristovão de Figueiredo, horse trader from Goa, with his marksmen: hired men on the Emperor's side (Nuniz)
+    name: 'Cristovão de Figueiredo', art: 'matchlockman', hp: 320, atk: 28, armor: 1, range: 9.5, cooldown: 3.2, speed: 2, los: 11, pop: 1, hero: true, flees: 0.3,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.46, projectile: 'ball', sound: 'matchlock', bonus: { inf: 1.25 },
+    brief: 'A Portuguese horse trader with a long gun.',
+    desc: 'A Portuguese horse trader from Goa. He came to sell horses, and he asked to see the fort. His long gun shoots further than any bow.',
+  },
+  ismailadil: {
+    name: 'Ismail Adil Shah of Bijapur', art: 'warelephant', hp: 900, atk: 14, armor: 4, range: 5.5, cooldown: 1.5, speed: 1.8, los: 9, pop: 3, hero: true, flees: 0.5,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
+    brief: 'The Sultan of Bijapur, on his elephant.',
+    desc: 'The Sultan of Bijapur. He became king as a boy, and a minister locked him up in his own palace; his mother freed him. He leaves the field alive.',
+  },
   yusufadil: {
     name: 'Yusuf Adil Khan of Bijapur', art: 'savar', hp: 680, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 9, pop: 1, hero: true, flees: 0.3,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.4 },
