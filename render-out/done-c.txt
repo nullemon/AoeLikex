@@ -629,3 +629,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kirtipala:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kelhana:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:5
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:7
