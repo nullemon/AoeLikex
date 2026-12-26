@@ -12,7 +12,7 @@
   ],
   "messages": [
    "The first stone thrower is on the path. It climbs very slowly.",
-   "Now, while they push! Open the gate and take torches.",
+   "Now, while they push! Send men out to the machine. Only men you send carry torches.",
    "Back inside, quickly! Their horsemen are coming up behind.",
    "One machine burns. The whole valley can see it.",
    "The second one has found a place to stand. Stones on the gate!",
@@ -138,8 +138,8 @@
    "Clouds in the south. Hold the ramp once more!",
    "Rain! The sandbags slide, and the lower camp stands in water."
   ],
-  "won": "The great rains had come, and the ramp slid back into the gorge. The guests were safe, and the gate was held.",
-  "lost": "Hammir Dev Chauhan had fallen on the ramp, and his guests stood beside him to the end. Ranthambore belonged to the Sultan.",
+  "won": "The great rains had come, and the ramp slid back into the gorge. The gate had been held until the rains.",
+  "lost": "Hammir Dev Chauhan was wounded on the ramp and carried inside, and his guests stood beside him to the end. Ranthambore belonged to the Sultan.",
   "truth": "<b>What happened in July 1301:</b> Ranthambore fell. Two generals had gone over to Alauddin, and by his own poet’s words one grain of rice cost two grains of gold. The women of the fort chose to die in the fire, the jauhar, rather than be captured. Hammir Dev Chauhan led his last few men out and died; so did his brother Virama. It is told that Alauddin found Muhammad Shah wounded and asked what he would do if he were healed. Kill you, he said, and make the king’s son king. He was put to death, but buried with honour. The generals who had changed sides were reportedly put to death as well. The rains came, but the Sultan stayed.",
   "sources": [
    "https://en.wikipedia.org/wiki/Hammiradeva",

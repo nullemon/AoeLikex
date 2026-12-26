@@ -9,6 +9,7 @@ const O = 29, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = ([x, y]) => 
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
 const free = (u) => !u.order || u.order.t === 'wait';
+let plan = null; // where the trumpeters of Sixty Men are going, worked out anew for every call
 
 const steps = (u, line) => { let k = 0, b = 1e9; line.forEach((p, n) => { const d = far(u, S(p)); if (d < b) { b = d; k = n; } }); return k; };
 export const PLAY = {
@@ -44,9 +45,46 @@ export const PLAY = {
     const T = g.task, L = file.panhala1673.places, up = me.filter((u) => u.up), foes = men(g, 1), A = one(g, 'kondaji'), act = file.panhala1673; if (mode === 'idle' || !A) return; if (T.up < 21 || T.won) return;
     const horn = up.filter((u) => u.horn), rest = up.filter((u) => !u.horn), can = act.acts(g).length;
     if (mode !== 'sound') { if (mode === 'together' && can && T.up > 20) act.act(g, 'trumpets'); for (const u of up) { if (mode === 'together' && u.horn) { if (far(u, A) > 2) g.cmdMove([u], A.x, A.y, false); continue; } if (free(u)) { const t = nearest(u, foes.filter((v) => v.is !== 'out')); if (t) g.cmdAttack([u], t); } } return; }
-    const spots = T.n && T.n % 2 === 0 ? [S([32, 57]), S([47, 58]), S([46, 72]), S([29, 70])] : T.n ? [S([38, 58]), S([47, 65]), S([39, 73]), S([30, 63])] : [S([37, 58]), S([50, 43]), S([65, 57]), S([54, 73])], way = [[S([51, 45]), S([42, 49])], [], [S([64, 48])], [S([64, 48]), S([70, 57]), S([66, 68])]], bad = foes.filter((v) => v.is === 'watch');
-    horn.slice(0, 4).forEach((u, k) => { u.step ??= 0; const row = T.n ? [spots[k]] : [...way[k], spots[k]], p = row[Math.min(u.step, row.length - 1)]; if (!T.n && far(u, p) < 2.5 && u.step < row.length - 1) u.step++; if (!T.alarm) { const v = nearest(u, bad), d = v ? far(u, v) : 99; if (d < 9.5) { const x = u.x + (u.x - v.x) / d * 4, y = u.y + (u.y - v.y) / d * 4; if (d < 7.5) g.cmdMove([u], x, y, false); else g.cmdStop([u]); return; } } if (far(u, p) > 1.5 && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - p.x, u.order.y - p.y) > 2)) g.cmdMove([u], p.x, p.y, false); });
-    const there = horn.slice(0, 4).filter((u, k) => far(u, spots[k]) < 3).length; if (can && (there >= Math.min(4, horn.length) && L.good(horn).length >= 3 || (T.alarm && L.good(horn).length >= 3) || (T.n && T.left > 0 && L.good(horn).length >= 3 && horn.some((u) => far(u, L.INSIDE) < 12)))) act.act(g, 'trumpets');
+    // Nothing here is a place learnt by heart. The player sees the six groups of houses, the lamps, the watchmen with their lights, the rings round his trumpeters and the crowd at the gate, and that is all this one uses:
+    // before the first call four places from which the houses lie inside the rings, well apart, away from lamps and houses, each reached by a way round the light; after a call new places round the frightened crowd.
+    const watch = foes.filter((v) => v.is === 'watch'), lamps = g.ents.filter((e) => e.lit && !e.dead), quiet = !T.alarm, every = g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner === 1), scared = every.filter((v) => v.is === 'gate' || v.is === 'runs'), rest0 = foes.filter((v) => v.is !== 'out' && v.is !== 'house');
+    const risk = (x, y) => { const p = { x, y }; if (!quiet) return foes.some((v) => v.is === 'hunts' && far(v, p) < 4) ? 6 : 0; return (L.WARDS.some((w) => far(w, p) < 5.5) ? 40 : 0) + (lamps.some((e) => far(e, p) < 5.5) ? 40 : 0) + (watch.some((v) => far(v, p) < 8) ? 60 : 0); };
+    const field = (goal) => { // how far it is to the goal from every open tile round the fort, dearer where one would be seen
+      const N = g.map.size, d = new Map(), key = (i, j) => j * N + i, rows = [[[Math.floor(goal.x), Math.floor(goal.y), 0]]]; d.set(key(Math.floor(goal.x), Math.floor(goal.y)), 0);
+      for (let c = 0; c < rows.length; c++) for (const [i, j, v] of rows[c] || []) { if (d.get(key(i, j)) !== v) continue; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const x = i + a, y = j + b; if (!g.map.inside(x, y) || !g.map.passable(x, y, 0) || far({ x, y }, L.INSIDE) > 60) continue; const w = v + (a && b ? 3 : 2) + risk(x + 0.5, y + 0.5), k = key(x, y); if (w < (d.get(k) ?? 1e9)) { d.set(k, w); (rows[w] ||= []).push([x, y, w]); } } }
+      return (x, y) => d.get(key(Math.floor(x), Math.floor(y))) ?? 1e9;
+    };
+    const lead = (u, goal) => { const f = field(goal); let i = Math.floor(u.x), j = Math.floor(u.y); for (let n = 0; n < 5; n++) { let best = null; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) if (f(i + a, j + b) < (best ? f(best[0], best[1]) : f(i, j))) best = [i + a, j + b]; if (!best) break; [i, j] = best; } return { x: i + 0.5, y: j + 0.5 }; }; // the next few steps of the cheapest way
+    if (!plan || plan.calls !== (T.calls || 0) || plan.time > g.time || (T.calls && can && g.time > plan.time + 12 && L.good(horn).length < 3)) {
+      const spots = [];
+      if (!T.calls) { // where the houses are heard from
+        const from = field(L.TOP), cand = []; for (let x = Math.floor(L.INSIDE.x) - 50; x < L.INSIDE.x + 50; x += 2) for (let y = Math.floor(L.INSIDE.y) - 50; y < L.INSIDE.y + 50; y += 2) if (g.map.inside(x, y) && g.map.passable(x, y, 0) && from(x, y) < 1e9 && !risk(x + 0.5, y + 0.5)) cand.push({ x: x + 0.5, y: y + 0.5, walk: from(x, y) / 2 });
+        const hears = (c, w) => far(c, w) < L.SOUND - 2.5; for (const c of cand) c.hears = L.WARDS.map((w) => hears(c, w)); let top = -1e9;
+        for (const first of cand) { // every place is tried as the first one; the other three are added by what they bring
+          const set = [first], got = new Set(first.hears.map((h, k) => (h ? k : -1)));
+          for (let n = 1; n < 4; n++) { let best = null, worth = -1e9; for (const c of cand) { if (set.some((q) => far(q, c) < 12)) continue; const v = c.hears.filter((h, k) => h && !got.has(k)).length * 100 + c.hears.filter(Boolean).length * 10 - c.walk * 0.5; if (v > worth) { worth = v; best = c; } } if (!best) break; set.push(best); best.hears.forEach((h, k) => { if (h) got.add(k); }); }
+          got.delete(-1); const all = got.size * 1000 + set.length * 100 - set.reduce((q, c) => q + c.walk, 0) * 0.3; if (all > top) { top = all; spots.length = 0; spots.push(...set); }
+        }
+      } else { // round those who are afraid, each in a new place, apart
+        const at = scared.length ? [L.INSIDE] : rest0.length ? rest0 : [L.INSIDE], G = { x: at.reduce((q, v) => q + v.x, 0) / at.length, y: at.reduce((q, v) => q + v.y, 0) / at.length }, cand = [];
+        for (let x = Math.floor(G.x) - 11; x <= G.x + 11; x++) for (let y = Math.floor(G.y) - 11; y <= G.y + 11; y++) { const c = { x: x + 0.5, y: y + 0.5 }, d = far(c, G); if (d > 3 && d < 10.5 && g.map.inside(x, y) && g.map.passable(x, y, 0) && !foes.some((v) => v.is === 'hunts' && far(v, c) < 4)) cand.push(c); }
+        const four = horn.slice(0, 4), from = four.map((u) => field(u)), orders = [[0, 1, 2, 3], [1, 2, 3, 0], [2, 3, 0, 1], [3, 0, 1, 2], [3, 2, 1, 0], [2, 1, 0, 3], [1, 0, 3, 2], [0, 3, 2, 1], [0, 2, 1, 3], [1, 3, 0, 2], [2, 0, 3, 1], [3, 1, 2, 0]]; let top = -1e9;
+        for (const order of orders) { // who chooses first matters where there is little room: several turns are tried, the one that places most men well is taken
+          const set = four.map(() => null); let sum = 0; for (const k of order) { const u = four[k]; if (!u) continue; const ok = cand.filter((c) => (!u.from || far(c, u.from) > 5.8) && !set.some((q) => q && far(q, c) < 9.8) && from[k](c.x, c.y) < 1e9), c = ok.sort((a, b) => from[k](a.x, a.y) - from[k](b.x, b.y))[0] || null; set[k] = c; sum += c ? 1000 - from[k](c.x, c.y) / 2 : 0; }
+          if (sum > top) { top = sum; spots.length = 0; spots.push(...set); }
+        }
+        four.forEach((u, k) => { if (!spots[k]) { let best = null; for (let x = Math.floor(G.x) - 24; x <= G.x + 24; x += 2) for (let y = Math.floor(G.y) - 24; y <= G.y + 24; y += 2) { const c = { x: x + 0.5, y: y + 0.5 }; if (from[k](c.x, c.y) < 1e9 && !spots.some((q) => q && far(q, c) < 9.8) && (!best || from[k](c.x, c.y) < from[k](best.x, best.y))) best = c; } spots[k] = best; } }); // no good place left for him: out of the others' way
+      }
+      plan = { calls: T.calls || 0, time: g.time, spots, ids: horn.slice(0, 4).map((u) => u.id) };
+    }
+    const spots = plan.spots, mineOf = new Map(); if (!T.calls) { const left = [...spots]; for (const u of [...horn.slice(0, 4)].sort((a, b) => a.id - b.id)) { const q = left.sort((a, b) => b.walk - a.walk)[0]; if (q) { mineOf.set(u, q); left.shift(); } } } else horn.forEach((u) => { const k = plan.ids.indexOf(u.id); if (k >= 0 && spots[k]) mineOf.set(u, spots[k]); });
+    for (const u of horn) { const p = mineOf.get(u); if (!p) continue;
+      if (quiet) { const v = nearest(u, watch), d = v ? far(u, v) : 99; if (d < 6.5) { g.cmdMove([u], u.x + (u.x - v.x) / d * 4, u.y + (u.y - v.y) / d * 4, false); continue; } }
+      if (T.calls && far(u, p) <= 1.5 && !u.order) { // he has arrived and a ring of his is still red: a step further, as the player would send him
+        const near = horn.find((v) => v !== u && far(u, v) < 9.6), back = u.from && far(u, u.from) < 5.6 ? u.from : near; if (back) { const d = far(u, back) || 1, x = u.x + (u.x - back.x) / d * 1.6, y = u.y + (u.y - back.y) / d * 1.6; if (g.map.passable(Math.floor(x), Math.floor(y), 0)) g.cmdMove([u], x, y, false); } continue; }
+      if (far(u, p) > 1.5) { const q = far(u, p) < 4 ? p : lead(u, p); if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - q.x, u.order.y - q.y) > 1.5) g.cmdMove([u], q.x, q.y, false); } }
+    const there = horn.filter((u) => mineOf.get(u) && far(u, mineOf.get(u)) < 2.5).length, well = L.good(horn).length;
+    if (can && well >= 3 && (there >= Math.min(4, horn.length, spots.filter(Boolean).length) || (T.alarm && !T.calls) || (T.calls && there >= 3) || (T.calls && g.time > plan.time + 40))) act.act(g, 'trumpets');
     if (T.alarm) for (const u of rest) if (free(u)) { const t = nearest(u, foes.filter((v) => ['house', 'hunts'].includes(v.is) && (far(v, A) < 13 || v.is === 'hunts' && far(v, A) < 18))); if (t) g.cmdAttack([u], t); else if (u !== A && far(u, A) > 5) g.cmdMove([u], A.x, A.y, false); else if (u === A && T.duel) { const v = nearest(u, foes.filter((q) => q.is === 'hunts')); if (v) g.cmdAttack([u], v); } }
   },
   // lure: the riders show themselves, run to the west and south-west until the enemy's horses are tired, and ride back round them; the foot goes for the camp at the same time; charge: everybody straight at the camp; foot: only Moropant's men, the riders wait; idle: nothing

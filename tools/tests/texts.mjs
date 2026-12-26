@@ -20,5 +20,10 @@ for (const f of fs.readdirSync('docs/writing')) if (f.endsWith('.json')) {
     (c.goals || []).forEach((s, i) => seek('goals ' + (i + 1), s)); (c.messages || []).forEach((s, i) => seek('messages ' + (i + 1), s));
   }
 }
+// No legend is told as fallen: a title or sentence at the end of a battle never says of a person "has fallen", "is struck down", "is slain", "is dead" or "dies" (the owner's rule: wounded and carried away).
+// Places may fall, and the few who did die that day and are told so in the true part (PLACES below).
+const PLACES = ['The hall', 'Kalinga', 'Purandar', 'Jaitpur', 'Both captains', 'Both brothers'];
+for (const [id, src] of Object.entries(CODE)) for (const m of src.matchAll(/(?:\[|[{,] \w+: )'([^'\n]{2,60}?) (has fallen|have fallen|is struck down|is slain|is dead|has died|dies)'/g)) { n++; if (!PLACES.includes(m[1])) { bad++; console.log('FAULT', id, 'the end is told as:', m[0]); } }
+for (const m of fs.readFileSync('js/data.js', 'utf8').matchAll(/(brief|desc): '[^'\n]*\bIf (he|she) falls,[^'\n]*'/g)) { bad++; console.log('FAULT data.js', m[0].slice(0, 90)); }
 console.log(`${n} texts compared, ${bad} faults, ${loose} lines of the writing not found as written in the code${V ? '' : ' (-v lists them)'}; not built yet: ${notbuilt.join(', ')}`);
 process.exit(bad ? 1 : 0);

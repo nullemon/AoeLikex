@@ -31,7 +31,7 @@ export const dindori = {
   land: plain.with({ woods: 'deccan', starts: [M.North, M.East], keep: (x, y) => Math.hypot(x - M.Guns[0], y - M.Guns[1]) > 7 }),
   story: '<b>Shivaji Maharaj</b> was on his way home from Surat. For three days his men had plundered that rich port, and nearly half the town had burned. The people there did not forget it, and it was nothing to be proud of. But the treasure would pay for his forts. Now it moved slowly through open country. Behind him <b>Daud Khan</b> had marched all night to catch him. Daud Khan had good guns, but his men were tired and scattered. Keep him busy until the last load is in the hills.',
   hint: 'Keep your riders close to the pack train and leave the enemy’s gun camp alone.',
-  truth: '<b>What happened near Dindori:</b> the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its twenty loads is our own picture.',
+  truth: '<b>What happened near Dindori:</b> the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its thirty loads is our own picture.',
 
   setup(g) {
     begin(g, { s: [LONG * 3 + 1, LONG * 2 + 0.5, LONG], moves: [0, 0, 0], n: 0, next: 0, safe: 0, lost: 0, said: 0 }); know(g, (x, y) => plain.open(x, y) / 2);
@@ -126,6 +126,6 @@ export const dindori = {
 
   ending(g) {
     const T = g.task; if (g.over === 'victory') return ['The road home', 'The last loads disappeared among the hills, and Daud Khan was too tired to follow. The road home was open.'];
-    return T.end === 'fallen' ? ['Shivaji Maharaj is struck down', 'His riders carry him away, and nobody thinks of the loads any more.'] : ['The road is closed', 'The train was broken up and the road was closed. The forts had to wait for their money.'];
+    return T.end === 'fallen' ? ['Shivaji Maharaj is wounded and carried away', 'His riders carry him away, and nobody thinks of the loads any more.'] : T.end === 'evening' ? ['Night falls on the road', 'By evening the train had not reached the hills, and in the dark nobody could guard it. Keep riders beside every part of the train, so that it never stands still.'] : ['The road is closed', 'The train was broken up and the road was closed. The forts had to wait for their money.'];
   },
 };

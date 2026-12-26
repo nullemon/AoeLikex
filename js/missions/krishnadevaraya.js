@@ -153,8 +153,8 @@ export const diwani = {
   ending(g) {
     if (g.over === 'victory') return ['The lords go home', 'The lords went home, each by his own road. The Sultan was alive, and he would need a friend.'];
     if (g.task.end === 'joined') return ['Five have become one', 'The five armies had found each other, and the border villages were open to them. Strike sooner, while they still argue.'];
-    if (g.task.end === 'sultan') return ['The Sultan is dead', 'Now all his lords have the same reason to fight. When he falls from his horse, take the men back at once.'];
+    if (g.task.end === 'sultan') return ['The Sultan is wounded', 'Now all his lords have the same reason to fight. When he falls from his horse, take the men back at once.'];
     if (g.task.end === 'spent') return ['Too few are left', 'Five times one man is still five men. Let your soldiers rest between the camps, and keep the letters off the roads.'];
-    return ['The Emperor has fallen', 'The emperor had ruled for only a few months. Keep him behind the spearmen, and let the horsemen ride ahead.'];
+    return ['The Emperor is wounded and carried away', 'The emperor had ruled for only a few months. Keep him behind the spearmen, and let the horsemen ride ahead.'];
   },
 };

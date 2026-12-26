@@ -389,7 +389,7 @@
    "Tanaji Malusare is down. Bring Suryaji to the men, or they will run."
   ],
   "won": "The gate was taken, and Kondhana belonged to Shivaji Maharaj again.",
-  "lost": "Both brothers had fallen, and the ropes hung empty in the dark. Kondhana stayed with the emperor’s men.",
+  "lost": "Both brothers were wounded, and the ropes hung empty in the dark. Kondhana stayed with the emperor’s men.",
   "truth": "<b>What happened that night:</b> about 300 men climbed in with Tanaji Malusare; some books say 1,000. He and Uday Bhan met in the fight, and both died. Tanaji Malusare’s brother Suryaji gathered the men again, and the gate was opened. The oldest Maratha chronicle says that 1,200 men of the fort died. In it Shivaji Maharaj says: “One fort has been taken, but another fort is gone.” Later this became the famous saying about the fort and the lion. Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend. The name Sinhagad, the lion’s fort, is often said to honour him, but it is probably older than the battle. Where they climbed is disputed; we chose the western cliff. That Suryaji waited before the gate, the breaking rope and the lamps are ours. Most of the forts given up in 1665 were won back by 1671.",
   "sources": [
    "https://archive.org/download/shivajihistimes00sarkrich/shivajihistimes00sarkrich_djvu.txt",
@@ -441,7 +441,7 @@
   ],
   "won": "The last loads disappeared among the hills, and Daud Khan was too tired to follow. The road home was open.",
   "lost": "The train was broken up and the road was closed. The forts had to wait for their money.",
-  "truth": "<b>What happened near Dindori:</b> the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its twenty loads is our own picture.",
+  "truth": "<b>What happened near Dindori:</b> the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its thirty loads is our own picture.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",
    "https://archive.org/download/life-of-shivaji-keluskar-takakhav/Life%20of%20Shivaji%20%28Keluskar%20-%20Takakhav%29_djvu.txt",
@@ -451,7 +451,10 @@
    "The account of Bhimsen was read only as Sarkar tells it; for the course of the battle Sarkar is nearly the only source, with a few points from Sabhasad.",
    "How the treasure was carried is not told in the pages we opened; Takakhav says that it went ahead with a separate party.",
    "The date 17 October comes from the Jedhe chronology, through Sarkar."
-  ]
+  ],
+  "other lost": {
+   "evening": "By evening the train had not reached the hills, and in the dark nobody could guard it. Keep riders beside every part of the train, so that it never stands still."
+  }
  },
  {
   "nr": 12,
@@ -519,20 +522,20 @@
    "We are inside. Not a word. Spread out.",
    "Trumpets, now! All of you!",
    "They are running to the gate. They think we are an army.",
-   "Two trumpets in one place frighten nobody. Move apart.",
-   "The commander has come out with his sword drawn.",
+   "Two trumpets in one place frighten nobody. Move them apart until their small rings do not touch.",
+   "The commander has come out with his sword drawn. Send Kondaji Farzand’s swordsmen against him and his guard: trumpeters cannot fight.",
    "Dawn. Light the signal for Annaji.",
    "A guard is looking this way. Out of the light!",
    "A guard cries out. The nearest houses are waking up! Sound the trumpets before they can count us.",
    "A man of ours has picked up the trumpet.",
    "Somebody at the gate has counted us! They are coming back. Sound the trumpets again.",
    "They have opened the gate themselves and are running out!",
-   "The commander has fallen. His men have nobody to lead them now.",
-   "Now change places. From the same spot a trumpet frightens nobody twice.",
-   "They have heard these trumpets from there before. Change places before you sound them."
+   "The commander is beaten. His men have nobody to lead them now.",
+   "Now change places. From the same spot a trumpet frightens nobody twice, and the men need 48 seconds for breath.",
+   "They have heard these trumpets from there before. Walk each one out of his red ring before you sound them."
   ],
   "won": "When the sun came up, the soldiers of the fort saw how few men had come. By then the gates were taken.",
-  "lost": "Somebody inside kept calm and counted the sixty. Panhala closed its gates again.",
+  "lost": "Somebody inside kept calm and counted the sixty. Panhala closed its gates again. Keep the trumpeters apart and away from the fighting, send the swordsmen against those who come out to fight, and sound the trumpets again before the frightened men can count.",
   "truth": "<b>What happened at Panhala:</b> Kondaji Farzand and sixty chosen men climbed the hill in the dark, each helping the next by the hand. At the top they blew their trumpets on different sides and charged. Kondaji killed the commander, the chief clerk Nagoji Pandit fled, and by day the fort was full of Shivaji Maharaj’s soldiers. Officials were beaten until they showed where money was hidden. Much of this comes from a poem of the time. Another old source says that some soldiers of the fort had agreed to help before. The Maharaj came about ten days later and stayed a month. Bijapur sent its general Bahlol Khan to win the fort back.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt"
@@ -540,6 +543,26 @@
   "unsure": [
    "Sarkar, who draws on Jayaram’s Sanskrit poem, a history of Bijapur and the Jedhe chronology, is the only account we could open; two other pages could not be reached.",
    "The size of the garrison is not given in our source."
+  ],
+  "other lost": {
+   "Kondaji Farzand": "Without him nobody knew the way back to the rock, and Panhala closed its gates again. Keep him behind his men until the commander comes out.",
+   "morning": "By daylight everybody could count the sixty, and Panhala closed its gates again. Sound the trumpets again as soon as the men have breath."
+  },
+  "headings": {
+   "won": "Panhala is taken",
+   "lost": "Too few",
+   "lost: Kondaji Farzand": "Kondaji Farzand is wounded and carried away",
+   "lost: morning": "It grows light"
+  },
+  "goals in the panel": [
+   "Trumpeters who stand well: … of …, needs …",
+   "Houses inside a white ring: … of 6",
+   "A trumpet is heard as far as its white ring",
+   "Two within 9 steps sound like one: red",
+   "Each walks 5 steps out of his red ring",
+   "The trumpeters draw breath: …",
+   "… in fear at the gate: sound there",
+   "Soldiers in the fort: …, they give up at …"
   ]
  },
  {

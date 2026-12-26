@@ -93,7 +93,7 @@ export const forestkings = {
   ending(g) {
     const won = g.task.k.filter((s) => s === 2).length;
     if (g.over === 'victory') return won > 3 ? ['Five kings, one army', 'The Samrat had come with a few men and left with a whole forest. Now the Samrat had guides for the way south.'] : ['The forest is won', `${['None', 'One', 'Two', 'Three'][won]} of the kings came over to the Samrat. The others will remember this day differently.`];
-    return g.task.end === 'king' ? ['Samrat Samudragupta has fallen', 'The forest closes behind your men. In the valleys they beat the drums all night.'] : ['The sacks are empty', 'An army cannot eat leaves. The Samrat marched home, and the kings of the forest watched him from the hills.'];
+    return g.task.end === 'king' ? ['Samrat Samudragupta is wounded and carried away', 'The forest closes behind your men. In the valleys they beat the drums all night.'] : ['The sacks are empty', 'An army cannot eat leaves. The Samrat marched home, and the kings of the forest watched him from the hills.'];
   },
 };
 
@@ -191,6 +191,6 @@ export const kanchi = {
   ending(g) {
     const n = g.task.k.filter((s) => s === 3).length;
     if (g.over === 'victory') return n > 2 ? ['Four kings go home', 'Samrat Samudragupta took everything and kept nothing. On the long road back people stood at the wayside and waved.'] : ['Kanchi has bowed', 'The Samrat has won. But on the road home every village shuts its doors.'];
-    return g.task.end === 'king' ? ['Samrat Samudragupta has fallen', 'More than a thousand kilometres from home. The kings of the south light lamps on the walls.'] : ['The rains have come', 'The rivers were as wide as lakes. The Samrat turned back while he still could, and Kanchi never opened its gate.'];
+    return g.task.end === 'king' ? ['Samrat Samudragupta is wounded and carried away', 'More than a thousand kilometres from home. The kings of the south light lamps on the walls.'] : ['The rains have come', 'The rivers were as wide as lakes. The Samrat turned back while he still could, and Kanchi never opened its gate.'];
   },
 };

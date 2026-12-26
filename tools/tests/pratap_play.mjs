@@ -76,6 +76,7 @@ export const PLAY = {
     if (mode === 'out') { const gun = nearest(S(68, 40), men(g, 1).filter((u) => u.type === 'siegegun')); if (gun) march(g, me, gun, 1); return; }
     const gaps = []; for (const [x, y] of RAMPART) { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); if (!b || b.dead || !b.built) gaps.push(S(x, y)); }
     if (dark) {
+      if (!g.task.sent) { const masons = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && e.type === 'villager'), open = g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead && !e.built); if (masons.length && open.length) g.cmdBuild(masons, nearest(masons[0], open)); } // the masons wait for a word: the panel says so
       const head = g.ents.filter((e) => e.type.startsWith('trench') && !e.dead).sort((a, b) => far(a, heart) - far(b, heart))[0];
       for (const u of J) if (mode === 'torch' && gaps.length) flee(g, u, nearest(u, gaps)); else flee(g, u, S(52, 41));
       if (mode === 'sally' && c < 108 && head && far(head, heart) < 26 && !gaps.length) { const go = me.filter((u) => u.type === 'swordsman'); for (const u of go) if (!u.order || u.order.t === 'move') g.cmdAttack([u], head); }
