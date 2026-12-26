@@ -532,3 +532,4 @@ OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_truth_2
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story gagron_truth_2
 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story bazbahadur_truth_3
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story bayana_truth_1
+OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khanwa_story_3
