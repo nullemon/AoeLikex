@@ -527,3 +527,4 @@ python3 tools/blender/grow.py render-out/moss/grow town
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:6
 mkdir -p render-out/tanaji && python3 tools/blender/footheroes.py render-out/tanaji tanaji:4
 mkdir -p render-out/jaimal && python3 tools/blender/footheroes.py render-out/jaimal jaimal:2
+mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:0
