@@ -502,28 +502,28 @@
   "key": "285dd1898fc8"
  },
  "chittor_story": {
-  "s": 36.98,
+  "s": 37.48,
   "at": [
    0.04,
    3.98,
-   10.36,
-   14.83,
-   23.1,
-   28.79,
-   32.02,
-   35.28
+   10.2,
+   14.75,
+   23.57,
+   29.32,
+   32.6,
+   35.78
   ],
   "say": [
-   "It is the winter of fifteen sixty-seven.",
-   "Padshah Akbar has come to Chittor with guns, miners and a very large army.",
-   "Prince Pratap, the future Maharana, is not here.",
-   "His father, Maharana Udai Singh, has gone to the hills, so that Mewar will still have a king if the fort falls.",
-   "The fort is left to two captains, Jaimal Rathore and Patta Chundawat.",
-   "By day the guns open the wall.",
-   "By night you can close it again.",
+   "It was the winter of fifteen sixty-seven.",
+   "Padshah Akbar had come to Chittor with guns, miners and a very large army.",
+   "Prince Pratap, the future Maharana, was not there.",
+   "His father, Maharana Udai Singh, had gone to the hills, so that Mewar would still have a king if the fort fell.",
+   "The fort was left to two captains, Jaimal Rathore and Patta Chundawat.",
+   "By day the guns opened the wall.",
+   "By night it could be closed again.",
    "Hold Chittor."
   ],
-  "key": "828ea98ea6e6"
+  "key": "60430a46a35a"
  },
  "chittor_truth": {
   "s": 80.38,
