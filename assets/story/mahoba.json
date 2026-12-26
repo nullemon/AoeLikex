@@ -1,20 +1,68 @@
 {
-  "pages": [
+ "pages": [
+  {
+   "voice": "mahoba_1",
+   "text": "South-east of the kingdom of Prithviraj Chauhan lay the land of the Chandela kings. They were rich and their line was old. Beside their town of Mahoba they had dammed the streams, and great lakes shone there between the granite hills. Their king was called Paramardi. In 1182, or a year later, young Prithviraj Chauhan came to his country with an army.",
+   "parts": [
     {
-      "picture": "mahoba_1",
-      "text": "South-east of the kingdom of Prithviraj Chauhan lay the land of the Chandela kings. They were rich and their line was old. Beside their town of Mahoba they had dammed the streams, and great lakes shone there between the granite hills. Their king was called Paramardi. In 1182, or a year later, young Prithviraj Chauhan came to his country with an army."
+     "picture": "mahoba_truth_4",
+     "text": "South-east of the kingdom of Prithviraj Chauhan lay the land of the Chandela kings. They were rich and their line was old. Beside their town of Mahoba they had dammed the streams, and great lakes shone there between the granite hills."
     },
     {
-      "picture": "mahoba_2",
-      "text": "It was a raid. Inscriptions at Madanpur, cut in those years, say it in a few words: he laid the land waste. Behind these words are villages, granaries and cattle, and people who had no quarrel with anybody. Whether he ever stood in Mahoba itself, only later stories tell. When he went home, he had glory. The land, most historians think, he did not keep."
+     "picture": "mahoba_story_1",
+     "text": "Their king was called Paramardi."
     },
     {
-      "picture": "mahoba_3",
-      "text": "In Mahoba they do not sing of Prithviraj Chauhan. They sing of Alha and Udal, two brothers who stood up against him. In the ballad Udal falls, and Alha's grief is terrible. No writing of their own time names them, and perhaps they never lived as the song says. But in the rains, when the lakes are full, the singers still take up the drum."
-    },
-    {
-      "picture": "mahoba_4",
-      "text": "King Paramardi stayed on his throne, and ruled for years after Prithviraj Chauhan was dead. So what did the raid bring? It left an enemy at his border. The kings of the north were many, and each had an old quarrel with the next. Far in the north-west, meanwhile, the horsemen of Ghor were coming down from their mountains, a little farther every time."
+     "picture": "mahoba_story_2",
+     "text": "In 1182, or a year later, young Prithviraj Chauhan came to his country with an army."
     }
-  ]
+   ]
+  },
+  {
+   "voice": "mahoba_2",
+   "text": "It was a raid. Inscriptions at Madanpur, cut in those years, say it in a few words: he laid the land waste. Behind these words are villages, granaries and cattle, and people who had no quarrel with anybody. Whether he ever stood in Mahoba itself, only later stories tell. When he went home, he had glory. The land, most historians think, he did not keep.",
+   "parts": [
+    {
+     "picture": "mahoba_truth_1",
+     "text": "It was a raid. Inscriptions at Madanpur, cut in those years, say it in a few words: he laid the land waste."
+    },
+    {
+     "picture": "mahoba_story_4",
+     "text": "Behind these words are villages, granaries and cattle, and people who had no quarrel with anybody. Whether he ever stood in Mahoba itself, only later stories tell."
+    },
+    {
+     "picture": "mahoba_truth_2",
+     "text": "When he went home, he had glory. The land, most historians think, he did not keep."
+    }
+   ]
+  },
+  {
+   "voice": "mahoba_3",
+   "text": "In Mahoba they do not sing of Prithviraj Chauhan. They sing of Alha and Udal, two brothers who stood up against him. In the ballad Udal falls, and Alha's grief is terrible. No writing of their own time names them, and perhaps they never lived as the song says. But in the rains, when the lakes are full, the singers still take up the drum.",
+   "parts": [
+    {
+     "picture": "mahoba_story_3",
+     "text": "In Mahoba they do not sing of Prithviraj Chauhan. They sing of Alha and Udal, two brothers who stood up against him. In the ballad Udal falls, and Alha's grief is terrible. No writing of their own time names them, and perhaps they never lived as the song says."
+    },
+    {
+     "picture": "mahoba_truth_3",
+     "text": "But in the rains, when the lakes are full, the singers still take up the drum."
+    }
+   ]
+  },
+  {
+   "voice": "mahoba_4",
+   "text": "King Paramardi stayed on his throne, and ruled for years after Prithviraj Chauhan was dead. So what did the raid bring? It left an enemy at his border. The kings of the north were many, and each had an old quarrel with the next. Far in the north-west, meanwhile, the horsemen of Ghor were coming down from their mountains, a little farther every time.",
+   "parts": [
+    {
+     "picture": "mahoba_truth_2",
+     "text": "King Paramardi stayed on his throne, and ruled for years after Prithviraj Chauhan was dead. So what did the raid bring? It left an enemy at his border."
+    },
+    {
+     "picture": "mahoba_truth_5",
+     "text": "The kings of the north were many, and each had an old quarrel with the next. Far in the north-west, meanwhile, the horsemen of Ghor were coming down from their mountains, a little farther every time."
+    }
+   ]
+  }
+ ]
 }

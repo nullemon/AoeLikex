@@ -1,0 +1,25 @@
+{
+ "pages": [
+  {
+   "voice": "mahoba_story",
+   "parts": [
+    {
+     "picture": "mahoba_story_1",
+     "text": "To the south-east lies the land of the Chandela kings, rich and old. Its king is Paramardi. You want him to know your name."
+    },
+    {
+     "picture": "mahoba_story_2",
+     "text": "This is not a war to keep land. It is a raid, and a raid is won only when you are home again."
+    },
+    {
+     "picture": "mahoba_story_3",
+     "text": "Before you lies Mahoba, between its great lakes. The singers will remember two brothers, Alha and Udal, who stood in your way."
+    },
+    {
+     "picture": "mahoba_story_4",
+     "text": "Your men are tired and hungry from the march. There are two roads round the hill and the wood, with two villages on each. What you do to them on the way in, they will remember on the way back."
+    }
+   ]
+  }
+ ]
+}
