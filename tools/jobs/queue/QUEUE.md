@@ -33,3 +33,9 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
    - c) the good plan on Easy and Hard, seeds 1 to 3.
    - d) ten minutes in the browser: a large open match and two large battles, with Enter, saving, loading and going on, and one battle lost on purpose by the main character. Errors in the console, files not found, pictures of what looks wrong. (Some new figures still show stand-ins: their pictures come with the release.)
    Report `station/whole.md` in pieces, a) first; first line: can it go online, yes or no, and what stands against it.
+10. `villages` (after `whole` b); c) and d) of `whole` may wait until this is done): the campaign battles begin with a village. Base as for `whole`, then `11_villages.patch` (md5 d22ac85092391d3dc74f3b068f9ca1fb), then `python3 tools/stamp.py`. For every battle with a village:
+   - a) no orders at all, Easy, Medium and Hard, seeds 1 to 3: must be lost or go on without a victory, everywhere. Name every battle that is won.
+   - b) the good plan, Medium, seeds 1 to 4, and Easy, seeds 1 and 2: wins, length in minutes, how many villagers and soldiers at 5 and 10 minutes. The list begins with the battles that lose most.
+   - c) tests `leaders`, `campaign`, `quiet`, `texts`, `levels`, `played`.
+   Known: umrani, diwani, raichur, vatapi, gagron, ranthambore_akbar, gogunda_amber, ahmednagar_murad, kondavidu, forestkings and palkhed are still being made easier.
+   Report `station/villages.md`, a) first.
