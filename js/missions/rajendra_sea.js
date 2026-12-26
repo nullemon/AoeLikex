@@ -57,7 +57,8 @@ export const srivijaya = {
     if (!T.alarm && us.some((u) => far(u, PALACE) < 34 || far(u, HARBOUR) < 22)) once('asleep', 'The harbour is asleep. To the palace, and leave the monasteries alone!', PALACE);
 
     // ---- the monasteries
-    if (us.some((u) => far(u, HOLY) < HOLYR)) { once('holy', 'That is the ground of a monastery. Take your soldiers off it at once!', HOLY, true); T.holy += dt; if (T.holy > 6) return done('holy', 'defeat'); }
+    if (us.some((u) => far(u, HOLY) < HOLYR + 5)) once('nearholy', 'The red ring ahead is the ground of a monastery. Keep every soldier out of it.', HOLY, true);
+    if (us.some((u) => far(u, HOLY) < HOLYR)) { once('holy', 'That is the ground of a monastery. Take your soldiers off it at once!', HOLY, true); T.holy += dt; if (T.holy > 14) return done('holy', 'defeat'); }
 
     // ---- who sees them
     T.post.forEach((W, k) => {
