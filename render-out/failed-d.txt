@@ -42,3 +42,5 @@ ferry 1557 3114 24 s
 08:34.873  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry271961.png'
 08:46.469  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry271960.png'
 ferry 1558 3116 24 s
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
+bash: line 1: 13360 Killed                  SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
