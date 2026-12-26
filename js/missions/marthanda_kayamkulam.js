@@ -10,17 +10,17 @@ import coast from '../lands/kayamkulam.js';
 const M = coast.marks, CAMP = tiles(M.Camp), YARD = tiles(M.DrillYard), GATE = tiles([86.5, 34.6]), TEST = tiles([86.5, 31.2]), SOUTHB = tiles(M.SouthBattery), EASTB = tiles(M.EastBattery), FIELD = tiles([41, 42]), HOME = tiles([35, 59]);
 const ROAD = [M.Camp, [62, 13], [43, 20], [41, 32], [41, 38.5]]; // the way north, as the practice players and the army of Kayamkulam walk it
 const TESTR = 5, TESTMEN = 6, TESTSECS = 8, YARDR = 4.6, GROUP = 12, LEAST = 6, DRILL = 120, GROUPS = 3; // the ring before the gate, how many must stand in it and how long; the yard; men to a group, the fewest he takes, seconds with each, groups in all
-const OPEN = 400, MARCH = { easy: 600, standard: 545, hard: 520 }, GAP = { easy: 55, standard: 45, hard: 40 }, BREAK = 0.34, PEACE = 25; // when Kayamkulam's army comes into the open, and when it marches itself; seconds between its lines; the part of a line that still stands when it goes back
+const OPEN = 400, MARCH = { easy: 600, standard: 545, hard: 520 }, GAP = { easy: 55, standard: 50, hard: 40 }, BREAK = 0.34, PEACE = 25; // when Kayamkulam's army comes into the open, and when it marches itself; seconds between its lines; the part of a line that still stands when it goes back
 // Kollam's men come out at the batteries and the yard. t: seconds after the walls were tested
 const SALLIES = [{ t: 75, k: 6, a: 2 }, { t: 160, k: 8, a: 3 }, { t: 245, k: 10, a: 3 }, { t: 325, k: 10, a: 4 }];
 const LINES = [{ y: 47, k: 20, a: 8 }, { y: 52, k: 27, a: 10 }, { y: 57, k: 22, a: 9, raja: 1 }]; // the three lines before Krishnapuram
-const FORCE = { easy: 0.7, standard: 1.0, hard: 1.15 }, many = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
+const FORCE = { easy: 0.7, standard: 0.95, hard: 1.15 }, many = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
 const nearest = (list, u) => { let best = null, d = 1e9; for (const v of list) { const q = far(u, v); if (q < d) { d = q; best = v; } } return best; };
 const TAKES = ['De Lannoy takes the first group.', 'De Lannoy takes the second group.', 'De Lannoy takes the third group.'];
 const READY = ['The first group is ready. It fires as one.', 'The second group is ready.', 'The third group is ready. Now go north, to the open field before Krishnapuram.'];
 const BACK = ['Their first line is going back.', 'Their second line is going back.'];
-const HARD = 1.15, RANKS = 0.8; // with all three groups drilled one fires while two load: so much sooner is a musket ready again
+const GUARD = { easy: 1, standard: 1, hard: 0 }, HARD = 1.15, RANKS = { easy: 1.6, standard: 1.6, hard: 0.8 }; // with all three groups drilled one fires while two load: so much sooner is a musket ready again
 
 export const kayamkulam = {
   places: { CAMP, YARD, TEST, GATE, SOUTHB, EASTB, FIELD, ROAD: ROAD.map(tiles), YARDR, TESTR, GROUP, GROUPS }, // for the practice players
@@ -106,7 +106,7 @@ export const kayamkulam = {
     // a drilled group fires together: whoever has loaded waits a moment for the others
     for (let k = 1; k <= T.groups; k++) { const sq = mine(g, 0, 'guardmusket').filter((u) => u.squad === k), late = sq.filter((u) => u.cooldown > 0.05 && u.cooldown < 1.3); if (late.length) { const w = Math.max(...late.map((u) => u.cooldown)); for (const u of sq) if (u.cooldown < w && u.cooldown < 1.3) u.cooldown = w; } }
 
-    if (T.groups >= GROUPS) for (const u of mine(g, 0, 'guardmusket')) if (u.cooldown > 0.3) u.cooldown = Math.max(0.3, u.cooldown - dt * RANKS); // fire by ranks
+    if (T.groups >= GROUPS) for (const u of mine(g, 0, 'guardmusket')) if (u.cooldown > 0.3) u.cooldown = Math.max(0.3, u.cooldown - dt * RANKS[lvl]); // fire by ranks
 
     // ---- Kollam's men come out of the gate
     const s = SALLIES[T.sally];
@@ -141,6 +141,11 @@ export const kayamkulam = {
     if (!T.yield && T.out === 3 && !lines.some((L) => L.length)) { T.yield = g.time; for (const u of foes) if (u.line) { u.fled = true; u.home = g.time; u.order = null; } say(g, 'Their line is giving way. Offer them peace.'); ping(g, HOME); }
     if (T.yield && g.time > T.yield + PEACE) { T.won = g.time; say(g, 'A man comes from the Raja of Kayamkulam. He asks for terms.'); return; }
 
+    if (GUARD[lvl] && K && !K.fled) { // on Easy and Standard his guard does not leave the Maharaja in the front rank: under half his strength, with enemies about him, he is drawn back to the men behind
+      if (!T.drawn && K.hp < K.maxHp * 0.5 && foes.some((u) => !u.fled && far(u, K) < 7)) { T.drawn = g.time; say(g, 'The guard draws the Maharaja back behind the line.', true); }
+      if (T.drawn && g.time < T.drawn + 14) { const back = us.filter((u) => u !== K && !foes.some((v) => !v.fled && far(v, u) < 5)).sort((a, b) => far(a, K) - far(b, K))[0], to = back || ROAD.map(tiles)[ROAD.length - 2]; if (far(K, to) > 2 && (!K.order || K.order.t !== 'move' || Math.hypot(K.order.x - to.x, K.order.y - to.y) > 4)) g.cmdMove([K], to.x, to.y, false); }
+      if (T.drawn && g.time > T.drawn + 60) T.drawn = 0;
+    }
     if (us.length < 10) return end('few', 'defeat');
   },
 

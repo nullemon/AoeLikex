@@ -108,3 +108,5 @@ The Dutch fort (never attacked, not built), the king’s house, the market and t
 - Raja of Kayamkulam: ruler on foot under a palm-leaf umbrella; now the guardsman.
 - Archer of Kollam: now the archer.
 - A wall of palm trunks, sand and stones with a gate of its own (now the wall in style 7 with the stone gate), a drill yard with a post for targets, the palace of Krishnapuram with steep tiled roofs, long canoes.
+
+**Eased for a slow hand (Easy and Standard):** when the Maharaja is under half his strength with enemies about him, his guard draws him back to the men behind (a message says so); with all three groups drilled a musket is ready again twice as fast as before (Hard keeps the old gain); Kayamkulam's lines are 0.95 strong on Standard (was 1.0) and come 50 seconds apart (was 45; Easy 55). A defeat with all three groups drilled has its own text, which does not blame the drill. Ours.
