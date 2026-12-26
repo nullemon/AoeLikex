@@ -522,3 +522,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandraguptaking:5
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes chanakya:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes seleucus:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhaddasala:6
