@@ -776,3 +776,4 @@ mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story ganges_story_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story satyashraya_truth_1
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 48-51
+OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_truth_2
