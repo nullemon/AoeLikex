@@ -535,12 +535,13 @@ OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft hinduvat_st
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:6
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_story_4
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_story_2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:0
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_4
+OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft gagron_truth_1 gagron_truth_2 gagron_truth_3 gagron_truth_4
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain_truth_3
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_truth_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:4
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:2
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bazbahadur:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:2
