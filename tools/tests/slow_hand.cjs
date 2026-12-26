@@ -43,9 +43,10 @@ const { chromium } = require('playwright'), path = require('path');
     if (!pick) { await pass(WAIT); continue; }
     for (const u of pick.us) given.set(u + (pick.f ? 'f' : 'm'), { x: pick.x, y: pick.y, t: s.t });
     // ---- choose them
-    let sel = 0; const army = pick.us.length >= want.all * 0.75 && want.all > 3 && (await p.evaluate(() => { const b = document.querySelector('#btn-army, [data-act="army"]') || [...document.querySelectorAll('button')].find((b) => /^\W*\d*\s*army/i.test(b.innerText.trim()) || /army/i.test(b.id)); if (!b) return null; const r = b.getBoundingClientRect(); return r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null; }));
+    const held = pick.us.length === 1 && await p.evaluate((i) => app.view.selected.size === 1 && app.view.selected.has(i), pick.us[0]); // he is still chosen from the last order
+    let sel = 0; const army = !held && pick.us.length >= want.all * 0.75 && want.all > 3 && (await p.evaluate(() => { const b = document.querySelector('#btn-army, [data-act="army"]') || [...document.querySelectorAll('button')].find((b) => /^\W*\d*\s*army/i.test(b.innerText.trim()) || /army/i.test(b.id)); if (!b) return null; const r = b.getBoundingClientRect(); return r.width ? [r.x + r.width / 2, r.y + r.height / 2] : null; }));
     if (army) { await click(...army); }
-    else {
+    else if (!held) {
       const mid = await p.evaluate((ids) => { const us = ids.map((i) => app.game.byId.get(i)).filter((u) => u && !u.dead); if (!us.length) return null; const m = [us.reduce((s, u) => s + u.x, 0) / us.length, us.reduce((s, u) => s + u.y, 0) / us.length]; return us.reduce((a, u) => (Math.hypot(u.x - m[0], u.y - m[1]) < Math.hypot(a.x - m[0], a.y - m[1]) ? u : a)); }, pick.us).then((u) => u && [u.x, u.y]); if (!mid) continue;
       if (!(await seen(...mid, 200))) await goTo(...mid);
       const how = await p.evaluate((ids) => { const g = app.game, R = app.renderer, set = new Set(ids), us = ids.map((i) => g.byId.get(i)).filter((u) => u && !u.dead); if (!us.length) return null; const at = (u) => { const [x, y] = R.project(u.x, u.y); return [x, y - 12 * R.cam.zoom]; }, inside = (u) => { const [x, y] = at(u); return x > 290 && y > 80 && x < innerWidth - 20 && y < innerHeight - 190; };

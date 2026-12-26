@@ -1,0 +1,22 @@
+diff --git a/js/missions/hammir.js b/js/missions/hammir.js
+index 6e2a316..11bc227 100644
+--- a/js/missions/hammir.js
++++ b/js/missions/hammir.js
+@@ -6,7 +6,7 @@ import rock from '../lands/ranthambore.js';
+ import hills from '../lands/hinduvat.js';
+ import siege from '../lands/stone.js';
+ import ran from '../lands/lastgate.js';
+-import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave } from './kit.js';
++import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock } from './kit.js';
+ import { T_DIRT, T_WATER, T_FORD } from '../map.js';
+ import { cheer, many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
+ 
+@@ -236,7 +236,7 @@ export const hinduvat = {
+   tasks(g) {
+     const T = g.task, khan = mine(g, 1, 'ulughkhan')[0], out = [];
+     if (T.alone > 0) out.push({ text: `They hold the pass: ${Math.ceil(HELD - T.alone)}`, bad: true });
+-    out.push(T.s === 'worn' ? `Drive Ulugh Khan out of his camp${health(khan)}` : T.s === 'up' ? { text: T.wave > 3 ? 'Hold the pass against the fresh army' : `Hold the pass: attack ${T.wave} of 3`, bad: true } : T.s === 'run' ? 'They run. Stay on the height!' : `Hold the pass: attack ${T.wave + 1} of 3 is coming`);
++    out.push(T.s === 'worn' ? `Drive Ulugh Khan out of his camp${health(khan)}, before fresh riders come in ${clock(Math.max(0, T.t0 + PATIENCE - g.time))}` : T.s === 'up' ? { text: T.wave > 3 ? 'Hold the pass against the fresh army' : `Hold the pass: attack ${T.wave} of 3`, bad: true } : T.s === 'run' ? 'They run. Stay on the height!' : `Hold the pass: attack ${T.wave + 1} of 3 is coming`);
+     out.push(`Keep Muhammad Shah alive${health(mine(g, 0, 'muhammadshah')[0])}`, `Keep the king’s brother Virama alive${health(mine(g, 0, 'virama')[0])}`); return out;
+   },
+ 

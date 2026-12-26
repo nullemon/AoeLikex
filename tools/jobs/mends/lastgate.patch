@@ -1,0 +1,22 @@
+diff --git a/js/missions/hammir.js b/js/missions/hammir.js
+index 6e2a316..53814ed 100644
+--- a/js/missions/hammir.js
++++ b/js/missions/hammir.js
+@@ -440,7 +440,7 @@ export const lastgate = {
+     for (const u of own) if (u.mine) { if (u.def !== own3()) u.def = own3(); u.x = u.post.x; u.y = u.post.y; } // the crowd does not push it away
+     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'The ramp grows towards the western tower. Slow it with stones. When it is near, send men there to burn it.'); ping(g, TOP); }
+     T.near = T.grain > 0 ? swayed(g).length : 0; // the player is told who they are and why their circle is red
+-    if (!T.doubt && g.time > 16 && T.grain > 0) { T.doubt = 1; const R = mine(g, 0, 'ratipala')[0]; say(g, 'Do not trust Ratipala and Ranamalla. Keep your other men out of their red circles, or they may go over to the Sultan with them.', true); if (R) ping(g, R); }
++    if (!T.doubt && g.time > 16 && T.grain > 0) { T.doubt = 1; const R = mine(g, 0, 'ratipala')[0]; say(g, 'Do not trust Ratipala and Ranamalla. Keep the other men out of their red circles, or they may go over to the Sultan with them.', true); if (R) ping(g, R); }
+ 
+     // the ramp
+     for (const s of T.stones) if (g.time >= s.t) { s.done = 1; if (Math.abs(s.x - RAMP.x) < 2.8 && s.y > RAMP.y - 6 && s.y < RAMP.y + 6 && T.ramp > 5) T.ramp = Math.max(5, T.ramp - TOLL[g.difficulty]); } T.stones = T.stones.filter((s) => !s.done);
+@@ -513,7 +513,7 @@ export const lastgate = {
+     out.push(T.rainAt ? (T.wet ? 'The great rains have come' : `Hold until the great rains: ${Math.ceil(Math.max(0, T.rainAt - g.time))}`) : `Destroy the ramp three times: ${T.burnt} of 3`);
+     if (T.mine) out.push({ text: `3 men with oil above the tunnel: ${Math.ceil(T.mine + 48 - g.time)}`, bad: true });
+     out.push(T.grain > 0 ? { text: `Grain: ${Math.ceil(T.grain)}%`, bad: T.grain < 30 } : { text: 'The grain is gone', bad: true });
+-    if (T.near) out.push({ text: `${T.near} of your men ${T.near > 1 ? 'stand' : 'stands'} too close to Ratipala and Ranamalla`, bad: true });
++    if (T.near) out.push({ text: `${T.near} of the king’s men ${T.near > 1 ? 'stand' : 'stands'} too close to Ratipala and Ranamalla`, bad: true });
+     for (const u of mine(g, 0, 'stonethrower')) if (u.mine === 2) out.push(`Stone thrower: ${u.load > g.time ? `loading, ${Math.ceil(u.load - g.time)}` : 'ready'}`);
+     out.push(gate ? `The gate holds${gate.hp < gate.maxHp ? health(gate) : ''}` : { text: 'The gate is broken', bad: true }); if (hall && hall.hp < hall.maxHp) out.push(`Keep the hall standing${health(hall)}`);
+     out.push(`Keep Hammir Dev Chauhan alive${health(mine(g, 0, 'hammira')[0])}`); return out;

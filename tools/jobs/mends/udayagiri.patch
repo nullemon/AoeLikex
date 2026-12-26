@@ -1,0 +1,24 @@
+diff --git a/js/missions/krishnadevaraya_sieges.js b/js/missions/krishnadevaraya_sieges.js
+index 476283c..99b6743 100644
+--- a/js/missions/krishnadevaraya_sieges.js
++++ b/js/missions/krishnadevaraya_sieges.js
+@@ -83,7 +83,7 @@ export const udayagiri = {
+ 
+     // ---- grain on the northern slope
+     T.food = Math.max(0, T.food - EATEN[lvl]); if (!T.food) once('empty', 'No smoke from their kitchens today. They are running out of food.', GATE); if (T.food > 78) once('full', 'The fort is filling up with grain. Stop the carriers!', DOOR, true);
+-    if (F && g.time > 12 && once('paths', 'Their grain comes up the northern slope by two paths, the gully and the ridge. On each a white ring marks where your men can wait for the carriers.', PATHS[0].watch)) { ping(g, PATHS[1].watch); for (const q of PATHS) ping(g, q.line[0]); }
++    if (F && g.time > 12 && once('paths', 'Their grain comes up the northern slope by two paths, the gully and the ridge. On each a white ring marks where the men can wait for the carriers.', PATHS[0].watch)) { ping(g, PATHS[1].watch); for (const q of PATHS) ping(g, q.line[0]); }
+     if (F && g.time > T.next) {
+       T.next = g.time + EVERY[lvl]; T.group++; const both = T.group % 4 === 0, first = (T.group + (g.seed % 2) + (T.group > 4 ? Math.floor(g.rnd() * 2) : 0)) % 2;
+       for (const w of both ? [0, 1] : [first]) {
+@@ -114,8 +114,8 @@ export const udayagiri = {
+       if (host.length <= T.host * 0.3 || (host.length < T.host * 0.6 && !host.some((u) => u.type === 'rautaraya'))) { for (const u of host) { u.fled = true; u.order = null; } return done('gate', 'victory'); }
+     }
+   },
+-  acts(g) { const T = g.task, F = FACES[T.face], idle = F && mine(g, 0, 'stonecutter').filter((u) => !u.fled && far(u, F) > 7 && !(u.order && u.order.t === 'move')).length; return idle ? [{ key: 'on', label: `Stonecutters to rock ${T.face + 1}` }] : []; },
+-  act(g, key) { const F = FACES[g.task.face]; if (key === 'on' && F) g.cmdMove(mine(g, 0, 'stonecutter').filter((u) => !u.fled), F.foot.x, F.foot.y, false); },
++  acts(g) { const T = g.task, F = FACES[T.face], idle = F && mine(g, 0, 'stonecutter').filter((u) => !u.fled && far(u, F) > 7 && !(u.order && u.order.t === 'move')).length; const cover = F && men(g).filter((u) => u.def.cls === 'inf' && far(u, F) < REACH + 2).length < 6; return [...(cover ? [{ key: 'cover', label: `Shields to rock ${T.face + 1}` }] : []), ...(idle ? [{ key: 'on', label: `Stonecutters to rock ${T.face + 1}` }] : [])]; },
++  act(g, key) { const F = FACES[g.task.face]; if (key === 'cover' && F) g.cmdMove(men(g).filter((u) => u.def.cls === 'inf').sort((a, b) => far(a, F) - far(b, F)).slice(0, 12), F.foot.x, F.foot.y, false); if (key === 'on' && F) g.cmdMove(mine(g, 0, 'stonecutter').filter((u) => !u.fled), F.foot.x, F.foot.y, false); },
+ 
+   rings(g) { const T = g.task, F = FACES[T.face], out = []; if (T.fall) out.push({ x: T.fall.x, y: T.fall.y, r: REACH, bad: true }); if (F) out.push({ ...F.foot, r: 2.6 }); else if (!T.out) out.push({ ...GATE, r: 7 }); if (F) for (const p of PATHS) out.push({ ...p.watch, r: 4, bad: mine(g, 1).some((u) => u.sack && !u.home && PATHS[u.way] === p) }, { x: p.line[0].x, y: p.line[0].y, r: 2.5, bad: true, small: 1 }); return out; }, // also where each path begins below: there the carriers come from
+   tasks(g) {

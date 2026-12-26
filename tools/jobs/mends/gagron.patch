@@ -1,0 +1,22 @@
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index 4077301..ba1d7a4 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -225,7 +225,7 @@ export const gagron = {
+     const T = g.task, S = hero(g, 'sanga', 'Maharana Sanga'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+     const own = soldiers(g, 0), foes = soldiers(g, 1), M = foes.find((u) => u.lord), done = (end, over) => { T.end = end; g.over = over; };
+     if (!M) return done('dead', 'defeat'); if (!S) return done('king', 'defeat');
+-    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'They have only just arrived. Their horses are still wet.'); ping(g, MAHMUD); }
++    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'They have only just arrived, and their horses are still wet. Attack them now, before they have rested.'); ping(g, MAHMUD); }
+     if (T.said < 2 && g.time > 22) { T.said = 2; say(g, 'The general from Gujarat wants to wait. The Sultan does not.'); }
+ 
+     const near = own.some((o) => foes.some((f) => far(o, f) < 12)), guard = foes.filter((u) => u.guard), host = foes.filter((u) => u.host), away = T.s === 'alone';
+@@ -237,7 +237,7 @@ export const gagron = {
+       say(g, 'His first line is broken. He rides back to his tents, where the second one is only now getting up.'); ping(g, MAHMUD);
+     }
+     if (T.s === 'back' && host.length && host.length <= T.n * 0.3 && host[0].line) { T.s = 'last'; T.t0 = g.time; for (const u of host) { u.fled = true; u.order = null; } for (const u of put(g, 'malwaguard', 1, M.x, M.y + 2, Math.max(0, 10 - guard.length), 5)) u.guard = 1; say(g, 'His guard is down to ten riders. Hold back your lances.'); ping(g, M); }
+-    if (T.s === 'last' && guard.length <= 3 && g.time > T.t0 + 2) { T.s = 'alone'; T.t1 = g.time; T.post = { x: M.x, y: M.y }; say(g, 'He stands alone. Get your men out of the ring!', true); ping(g, M); T.call = g.time + 9; }
++    if (T.s === 'last' && guard.length <= 3 && g.time > T.t0 + 2) { T.s = 'alone'; T.t1 = g.time; T.post = { x: M.x, y: M.y }; say(g, 'He stands alone. Get the men out of the ring!', true); ping(g, M); T.call = g.time + 9; }
+     if (away && !T.hurt && M.hp < M.maxHp * 0.6) { T.hurt = 1; say(g, 'He is wounded and still fighting. Nobody is to strike him down.', true); }
+     if (T.call && g.time > T.call) { T.call = 0; say(g, 'Bring the Maharana to him. A king should yield to a king.'); }
+ 

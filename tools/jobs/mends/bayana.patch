@@ -1,0 +1,13 @@
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index 4077301..b5c6a36 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -321,7 +321,7 @@ export const bayana = {
+   judge(g) {
+     const T = g.task, S = hero(g, 'sanga', 'Maharana Sanga'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+     const own = soldiers(g, 0), all = mine(g, 1), done = (end, over) => { T.end = end; g.over = over; }; if (!S) return done('king', 'defeat'); wear(S, sangaNow(2));
+-    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'The fort is surrounded. No message gets in or out.'); ping(g, EAST); }
++    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'The fort is surrounded. Help for it will come on one of four roads. Keep the riders ready in the middle, and watch for dust.'); ping(g, EAST); }
+ 
+     // dust: riders behind it, or only the wind
+     const n = NEWS[T.news];

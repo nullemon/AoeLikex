@@ -1,0 +1,13 @@
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index ecf47cc..8f826fa 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -576,7 +576,7 @@ export const panipat_vanguard = {
+     T.wings.forEach((w, k) => {
+       const W = WINGS[k], due = T.t1 ? T.t1 + (k ? 112 : 46) : 1e9; if (!w.up && g.time > due - 18) { w.up = 1; wingOf(g, k); return; }
+       const men = foes.filter((u) => u.wing === k + 1), lead = men.find((u) => u.lead);
+-      if (!w.s && w.up && g.time > due) { w.s = 1; w.n = men.length; words(k ? 'Now the other wing too, under Shadi Khan Kakar. They come round the eastern end!' : 'The elephants! Ramya, his sister’s son, brings them round the western end of the ravine. Do not stand before them!', true); ping(g, W.by); }
++      if (!w.s && w.up && g.time > due) { w.s = 1; w.n = men.length; words(k ? 'Now the other wing too, under Shadi Khan Kakar. They come round the eastern end!' : 'The elephants! Ramya, his sister’s son, brings them round the western end of the ravine. Do not stand before them! Draw back a bowshot, let them run themselves out of breath, and then ride at them.', true); ping(g, W.by); }
+       if (w.s !== 1) return;
+       if (!w.hit && men.some((u) => u.type === 'elephant' && near(g, 0, u, 5).length)) w.hit = g.time;
+       w.breath = w.hit ? Math.max(0, 1 - (g.time - w.hit) / BREATHE) : g.time > due + 60 ? 0 : 1; // whoever waits long without an enemy is tired as well

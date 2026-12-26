@@ -1,0 +1,21 @@
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index 4077301..6aa7f95 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -142,14 +142,14 @@ export const dholpur = {
+     const T = g.task, S = hero(g, 'sanga', 'Maharana Sanga'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+     const own = soldiers(g, 0), all = mine(g, 1), done = (end, over) => { T.end = end; g.over = over; };
+     if (!S) return done(T.union ? 'joined' : 'king', 'defeat'); wear(S, sangaNow(2));
+-    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'Three camps, three drums. Nobody is keeping the same time.'); CAMPS.forEach((c) => ping(g, c)); }
++    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'Three camps, three drums, and nobody keeps the same time. Strike one camp now, and the next one before its drum wakes up.'); CAMPS.forEach((c) => ping(g, c)); }
+ 
+     T.camps.forEach((c, k) => {
+       const at = CAMPS[k], men = all.filter((u) => u.camp === k && !u.fled); c.left = men.length; if (c.s === 'gone') return;
+       const hit = men.length && own.some((o) => far(o, at) < 13 || (c.s === 'march' && men.some((u) => far(u, o) < 6)));
+       if (men.length <= c.n * 0.25) { // this camp is broken
+         c.s = 'gone'; T.broken++; T.agree = g.time + AGREE[g.difficulty]; for (const u of men) { u.fled = true; u.order = null; }
+-        if (T.broken < 3) { cheer(g, 0.45); say(g, `${LORDS[k]}’s drum is silent. In his tents your men find bread and water.`); T.camps.forEach((o) => { if (o.s === 'think') { o.s = 'sleep'; o.t = 0; } }); }
++        if (T.broken < 3) { cheer(g, 0.45); say(g, `${LORDS[k]}’s drum is silent. In his tents the men of Mewar find bread and water.`); T.camps.forEach((o) => { if (o.s === 'think') { o.s = 'sleep'; o.t = 0; } }); }
+         if (T.broken === 2) { const l = T.camps.find((o) => o.s !== 'gone'), n = T.camps.indexOf(l); if (l.s !== 'march') { l.s = 'pack'; l.t = g.time + PACK; } T.last = n; T.call = g.time + 6; }
+         return;
+       }
