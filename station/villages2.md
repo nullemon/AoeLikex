@@ -1,4 +1,4 @@
-# NO, not yet: `stone` (The Stone) cannot be won and should go back to its old form; `tarain2` is won on Easy without one order (it is online today as well). 41 of the 55 battles with a village are won every time, by the slow hand and by the good plan. `udayagiri` and `chittor` are too hard for a slow hand, 0 of 3 each. Being checked: whether their old form is easier; still to come: c), the battles without a village.
+# Was NO because of `stone` and `chittor`; the release went online meanwhile (32beaad) with both changed. The changed battles are tested again on what is online, see below when done. On the patch: `stone` could not be won, `chittor` was much harder than its old form (slow hand 0 of 3, before 3 of 3), `tarain2` is won on Easy without one order. 41 of the 55 battles with a village are won every time, by the slow hand and by the good plan. All 14 battles without a village are won, no error.
 
 Tested: `claude/wizardly-curie-rkbddg` at `850fd4b` with `20_villages2.patch.gz` (md5 of the unpacked patch f1a09fc2..., as in the queue), then `python3 tools/stamp.py`. The patch went on cleanly. 27 December 2026.
 Played with the practice player and the slow hand of the game (`tools/tests/village_play.mjs`), saved and loaded once at 3:20. Tried against `tools/tests/village.mjs` in three games: the same result each time. No difference after saving and loading in any game.
@@ -91,6 +91,19 @@ The times count from the start of the game, the time in the village included. `c
 - In its old form (`whole` b), the same plan won 6 of 6, after 3:36.
 - With the king at the hall the battle still ends in defeat, so his riding along is not the only reason.
 
+### The slow hand on the old form (`ad2d8c0`, online until now), Medium, seeds 1 to 3
+
+| Battle | With the village (patch) | Old form |
+|---|---|---|
+| chittor | **0 of 3** | 3 of 3 |
+| stone | **0 of 3** | 3 of 3 |
+| udayagiri | 0 of 3 | 0 of 3 |
+| ahmednagar | 1 of 3 | 2 of 3 |
+| bazbahadur | 1 of 3 | 2 of 3 |
+| pataliputra | 3 of 3 | 2 of 3 |
+
+So `chittor` and `stone` became harder through this release. `udayagiri` was too hard for a slow hand before. For the other three a difference of one game says nothing.
+
 ### Every other lost game with a plan
 
 | Battle | Player | Seed | Lost at | How the game says it |
@@ -118,6 +131,10 @@ The times count from the start of the game, the time in the village included. `c
 
 - **udayagiri:** the slow hand loses all its stonecutters each time, while 57 to 65 soldiers still stand. The good plan wins 3 of 3.
 - **pataliputra:** lost twice by the good plan because the villages no longer trust him ("Nobody trusts him any more"), while the slow hand wins 3 of 3 with the same plan. The cause was not looked for.
+
+## c) The battles without a village, good plan, Medium, seed 1
+
+Won, all 15 games of 14 battles, no error: ahmedabad_akbar, delhi, dindori, hotdish, kalinga (22:21, the longest), kumbhalgarh (both plans), lasthunt, lastride, panhala, panhala1673, pavankhind, pune, sinhagad, vellore.
 
 ## The last page in the browser
 
