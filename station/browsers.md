@@ -16,11 +16,26 @@ Second piece, 27 December 2026. Parts b) and c) are still being tested. Nothing 
 - **Why:** the old rule `#btn-next { flex: 1.6 !important; }` in `css/game.css:298` beats the new width in `css/end.css:38`.
 - On the same page the title "Prithviraj Chauhan is badly wounded and carried away" touches the button "Stop the voice" (all three, both sizes).
 
-## 3. MIDDLING, Firefox only: an error in the music
+## 3. MIDDLING, Firefox only: the old music plays on under the new
 
-`NotSupportedError: AudioParam.setValueCurveAtTime: Can't add events during a curve event`, from `stop` in `js/music.js:112`, called by `begun`, `play`. It came in both Firefox walks and in no other browser. By the code, when one piece begins while the one before is still swelling, the old one is never told to stop and the new one does not begin. Heard by nobody: all browsers were mute. What it does is still to be tested.
+`NotSupportedError: AudioParam.setValueCurveAtTime: Can't add events during a curve event`, from `stop` in `js/music.js:112`, called by `begun`, `play`.
 
-## 4. SMALL, all three: a saved game opens with another view
+- **When:** a piece begins while the one before is still swelling (up to 4 seconds).
+- **Tested** by asking the running game for calm, 1.5 seconds later for battle, then for calm again. Firefox: the change to battle fails, the first piece is **never told to stop**, and the next "calm" begins beside it. Chrome: every old piece is told to stop, no error.
+- So by the code two pieces sound at once. Nobody has heard it: all browsers were mute. The error also came by itself in both Firefox walks.
+
+## 4. MIDDLING: a load is not delivered when somebody stands where one clicks in the court
+
+A villager with 10 wood is chosen and sent with the right button into the court of the Royal Hall. Both halls, six places of the court, Chrome 1920x1080:
+
+| in the court, under the pointer | delivered |
+|---|---|
+| nobody | 12 of 12 |
+| another villager | **0 of 12**: the carrier walks there and keeps the load |
+
+By the code (`command` in `js/input.js`): the person is taken for the target, so the rule for the court of a hall is never asked. The court is where people walk in and out, so it will happen in play. In the ten minutes of building in Chrome 2 loads out of 10 stayed undelivered; that somebody stood there then is likely but was not recorded.
+
+## 5. SMALL, all three: a saved game opens with another view
 
 Saved with the view at (-528, 4822), zoom 0.989; opened at (-832, 4820), zoom 1.15, though the game says "The game goes on where you left it". In "The Cousin" the king then stands at the right edge. By the code (`js/main.js`, `R.centerOn(king...)`) the view goes to the first leader in the list, here a minister. Time, people and health were right.
 
