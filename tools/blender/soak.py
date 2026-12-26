@@ -103,7 +103,7 @@ def make():
     import walls, wonders, houses, bld_hall, bld_military, bld_animals, age2, age3
     T = {'house': dict(fn=houses.house, size=2, up=170, side=120), 'house2': dict(fn=houses.house2, size=2, up=170, side=110), 'house3': dict(fn=houses.house3, size=2, up=170, side=130), 'town': dict(fn=bld_hall.town, size=bld_hall.HALLTILES, up=260, side=300), 'tower': dict(fn=bld_hall.tower, size=2, up=240, side=230),
          'barracks': dict(fn=bld_military.barracks, size=3, up=200), 'range': dict(fn=bld_military.archery, size=3, up=180), 'storehouse': dict(fn=bld_military.storehouse, size=2, up=180), 'stable': dict(fn=bld_animals.stable, size=3, up=200), 'elephantpen': dict(fn=bld_animals.elephantpen, size=4, up=240), **age2.THINGS, **age3.THINGS, **walls.THINGS, **wonders.THINGS}
-    for n in ('hallcourt', 'age4', 'age4_war', 'bazaar', 'lookout'):
+    for n in ('hallcourt', 'age4', 'age4_war', 'bazaar', 'lookout', 'vidya'):
         if WHAT not in T:
             m = importlib.import_module(n); T.update({k: v for k, v in m.THINGS.items() if k not in T})
     t = T[WHAT]; e = json.load(open(os.path.join(SPR, 'manifest.json')))['buildings'][WHAT]; dry = np.array(Image.open(os.path.join(SPR, e['file'])).convert('RGBA')); age = int(WHAT[-1]) if WHAT[-3:-1] == '_a' else 1
