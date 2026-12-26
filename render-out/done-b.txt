@@ -668,3 +668,4 @@ mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/
 mkdir -p render-out/shaistakhan && python3 tools/blender/footheroes.py render-out/shaistakhan shaistakhan:3
 mkdir -p render-out/alauddin && python3 tools/blender/footheroes.py render-out/alauddin alauddin:1
 mkdir -p render-out/alauddin && python3 tools/blender/footheroes.py render-out/alauddin alauddin:7
+mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:5
