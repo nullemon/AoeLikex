@@ -1,0 +1,62 @@
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index 11a2fb0..fa95176 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -172,6 +172,7 @@ const PATHS = [['northern', 'n', [56, 50]], ['eastern', 'e', [60, 56]], ['wester
+ export const EXIT = spot(...basin.marks.North), MEET = [spot(51, 33), spot(80, 50), spot(33, 63)]; // the way out; where the raiders fall on a cart, on the northern, eastern and western road
+ const LURK = [spot(60, 25), spot(84, 60), spot(26, 58)], WATCH = spot(66, 30); // the woods from which they come; the ridge from which the Maharana looks at his town
+ export const NEED = 14, STAY = 232, FULL = 14, HUNGER = 0.36, BANDS = { easy: 1, standard: 1.25, hard: 1.38 }, GRIT = { easy: 1, standard: 1.1, hard: 1.14 }; // guards that must stay in the town; when the order comes; what a cart brings; what the army eats in a second
++const SLOW = { easy: 1.4, standard: 1.35, hard: 1 }, EARLY = { easy: 14, standard: 14, hard: 9 }, TOGETHER = { easy: 0.7, standard: 0.7, hard: 0.8 }; // how much more time lies between the carts, and before the order to leave; so many seconds before a cart its road is called out; the share of the army that must be on the northern road at the end
+ const CARTS = [[14, 2], [50, 0], [84, 1], [116, 2], [146, 0], [172, 1]]; // when a cart comes and on which road
+ const HOMES = [['house', 44, 44], ['house', 49, 44], ['house', 44, 49], ['storehouse', 49, 49], ['house', 60, 44], ['house', 65, 44], ['house', 65, 49], ['market', 60, 49], ['house', 65, 59], ['house', 59, 65], ['house', 64, 65]];
+ const home = (u) => Math.max(Math.abs(u.x - HEART.x), Math.abs(u.y - HEART.y)) < INNER;
+@@ -201,7 +202,7 @@ export const gogunda_amber = {
+ 
+     // ---- hunger
+     if (!T.leave) {
+-      const before = T.food; T.food = Math.max(0, T.food - dt * HUNGER * (0.35 + 0.65 * own.length / T.all));
++      const before = T.food; T.food = Math.max(0, T.food - (dt * HUNGER / SLOW[g.difficulty]) * (0.35 + 0.65 * own.length / T.all));
+       if (before > 20 && T.food <= 20) words('A fifth of the store is left. The men eat once a day.', true);
+       if (T.food <= 0) {
+         if (!T.empty) { T.empty = g.time; words('The store is empty. The first men climb over the barriers and go home.', true); }
+@@ -211,8 +212,8 @@ export const gogunda_amber = {
+     for (const u of mine(g, 0)) if (u.off) { if (far(u, EXIT) < 5) leave(g, u); else go(g, [u], EXIT); }
+ 
+     // ---- the carts. Driver and oxen are never harmed: whoever loses them loses the grain
+-    const next = CARTS[T.n];
+-    if (!T.leave && next && !T.warned && g.time > next[0] - 9) { T.warned = 1; words(`Carts are coming on the ${PATHS[next[1]].name} road. Send men to meet them!`); ping(g, MEET[next[1]]); }
++    const next = CARTS[T.n] && [CARTS[T.n][0] * SLOW[g.difficulty], CARTS[T.n][1]];
++    if (!T.leave && next && !T.warned && g.time > next[0] - EARLY[g.difficulty]) { T.warned = 1; words(`Carts are coming on the ${PATHS[next[1]].name} road. Send men to meet them!`); ping(g, MEET[next[1]]); }
+     if (!T.leave && next && g.time > next[0]) {
+       const k = T.n++, way = next[1], from = spot(...PATHS[way].row[0]), [cart] = put(g, 'supplycart', 0, from.x, from.y), [driver] = put(g, 'carter', 0, from.x + 1, from.y + 1); T.warned = 0;
+       Object.assign(cart, { fled: true, load: 1, road: way, leg: 1, driver: driver.id, no: k, def: like('supplycart', 'grain', (d) => ({ name: 'Grain Cart', speed: d.speed * 1.5, desc: 'Grain for the town. Keep your men beside it: whoever stands alone with it has it.' })) }); driver.fled = true; driver.cart = cart.id; driver.def = like('carter', 'grain', (d) => ({ speed: Math.max(d.speed, 1.6) }));
+@@ -264,7 +265,7 @@ export const gogunda_amber = {
+     }
+ 
+     // ---- the order to leave, and the way out
+-    if (!T.leave && g.time > STAY) { T.leave = g.time; words('An order from the emperor: the army is to leave Gogunda. Lead them out by the northern road, and keep them together.'); ping(g, EXIT); for (const u of foes) { u.fled = u.away = true; u.order = null; } }
++    if (!T.leave && g.time > STAY * SLOW[g.difficulty]) { T.leave = g.time; words('An order from the emperor: the army is to leave Gogunda. Lead them out by the northern road, and keep them together.'); ping(g, EXIT); for (const u of foes) { u.fled = u.away = true; u.order = null; } }
+     if (T.leave) {
+       T.out = own.filter((u) => far(u, EXIT) < 9).length;
+       if (!T.rear && M && far(M, spot(...PATHS[0].row.at(-2))) < 9) {
+@@ -272,9 +273,9 @@ export const gogunda_amber = {
+         for (const u of [...put(g, 'mewarhorse', 1, O + 62, O + 33, many(g, 12), 4), ...put(g, 'bhil', 1, O + 60, O + 31, many(g, 12), 4)]) { u.tail = 1; u.from = 0; }
+       }
+       const tail = foes.filter((u) => u.tail); T.tail = Math.max(T.tail || 0, tail.length); // some of his men cannot wait
+-      for (const u of tail) if (tail.length < T.tail * 0.5 || g.time > T.rear + 40) { u.fled = u.away = true; u.order = null; } else hunt(g, [u]);
++      for (const u of tail) if (tail.length < T.tail * 0.5 || g.time > T.rear + 40) { u.fled = u.away = true; u.order = null; } else { hunt(g, [u]); if (g.difficulty !== 'hard' && u.order && u.order.t === 'attack' && M && u.order.id === M.id) { const q = near(g, 0, u, 14).find((v) => v !== M); if (q) g.cmdAttack([u], q); } } // they strike at the end of the column, not at its leader
+       const P = mine(g, 1, 'pratap')[0]; if (P && T.out > own.length * 0.6 && !near(g, 0, spot(58, 35), 9).length) go(g, [P], spot(58, 37)); // he comes down when you are gone
+-      if (M && far(M, EXIT) < 9 && T.out >= own.length * 0.8) return done('out', 'victory');
++      if (M && far(M, EXIT) < 9 && T.out >= own.length * TOGETHER[g.difficulty]) return done('out', 'victory');
+       if (g.time > T.leave + 100) return done('late', 'defeat');
+     }
+     if (!M) return done('hero', 'defeat');
+@@ -287,7 +288,7 @@ export const gogunda_amber = {
+     const T = g.task, M = mine(g, 0, 'mansingh')[0], safe = { text: `Man Singh must live${health(M)}`, bar: strength(M) };
+     if (T.leave) return [{ text: `On the northern road: ${T.out || 0} of ${soldiers(g, 0).length}`, bar: (T.out || 0) / Math.max(1, soldiers(g, 0).length) }, `Be gone in ${clock(Math.max(0, T.leave + 100 - g.time))}`, safe];
+     const n = CARTS[T.n], on = [...new Set(mine(g, 0, 'supplycart').filter((c) => c.load).map((c) => PATHS[c.road].name))], out = [{ text: T.food > 0 ? `Grain in the town: ${Math.ceil(T.food)}%` : 'The store is empty', bar: T.food / 100, bad: T.food < 20 }];
+-    out.push(on.length ? `Carts on the ${on.join(' and ')} road` : n ? `Next cart: ${PATHS[n[1]].name} road, ${clock(Math.max(0, n[0] - g.time))}` : 'No more carts are coming');
++    out.push(on.length ? `Carts on the ${on.join(' and ')} road` : n ? `Next cart: ${PATHS[n[1]].name} road, ${clock(Math.max(0, n[0] * SLOW[g.difficulty] - g.time))}` : 'No more carts are coming');
+     out.push({ text: `Guards in the town: ${T.inside || 0} (${NEED} needed)`, bad: (T.inside || 0) < NEED }); if (T.gone) out.push({ text: `${T.gone} men have gone home`, bad: true });
+     out.push(safe); return out;
+   },

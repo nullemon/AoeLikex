@@ -1,0 +1,49 @@
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index b94fcf2..12bba63 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -202,11 +202,11 @@ export const dholpur = {
+ // ================================================================ 3. Gagron, 1519. The king of Malwa must be taken alive. His men have ridden far: at first they are weak, and every minute they rest makes them stronger.
+ // When his guard is down, he stands at his banner, wounded. Then your men must step back out of the ring, and the Maharana alone rides up to him.
+ export const MAHMUD = spot(64.3, 95), ASAF = spot(45, 100), START3 = spot(14, 71), RING = 4.5;
+-const RESTED = 170, YIELD = 7, GUARD = 12, WAITS = 75; // seconds until they are fresh; how long the Maharana must be beside him; men of his guard; when he attacks by himself
++const RESTED = 170, YIELD = 7, GUARD = 12, WAITS = 75, BEARS = { easy: 95, standard: 75, hard: 0 }; // seconds until they are fresh; how long the Maharana must be beside him; men of his guard; when he attacks by himself; alone in the ring, so many seconds at least pass before he falls: time to call the men out
+ 
+ export const gagron = {
+   names: ['Mewar', 'Malwa'], flags: ['mewar', 'malwa'], weather: 'fair', nobuild: true, notrain: true,
+-  village: { most: 85, foe: 'Mahmud Khalji', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
++  village: { grace: 490, most: 85, foe: 'Mahmud Khalji', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
+   land: rivers.with({ woods: 'hills', wells: 0, starts: [[14, 71], [64, 95]], sights: [['well', 38.5, 35.5], ['well', 58.5, 32.5], ['cart', 66.5, 99.5], ['cart', 69.5, 92.5], ['cart', 60.5, 101.5], ['cart', 11.5, 77.5], ['haystack', 8.5, 66.5], ['cart', 48.5, 103.5]] }),
+   story: 'The Rajput chief Medini Rai had once saved the throne of Mahmud, Sultan of Malwa. Then Mahmud grew afraid of his helper and brought in an army from Gujarat to drive him out. Medini Rai came to Maharana Sanga for help. Now the Sultan marched on Gagron, with horsemen from Gujarat beside him. They had ridden far, and they were tired. Do not let them rest. But Mahmud always fought in the front line. Take him alive. Maharana Sanga did not kill a king who could no longer fight.',
+   hint: 'Gather, build and train soldiers first. Beat down the Sultan’s guard, then ride to him with Maharana Sanga himself and take him alive.',
+@@ -245,7 +245,8 @@ export const gagron = {
+       say(g, 'His first line is broken. He rides back to his tents, where the second one is only now getting up.'); ping(g, MAHMUD);
+     }
+     if (T.s === 'back' && host.length && host.length <= T.n * 0.3 && host[0].line) { T.s = 'last'; T.t0 = g.time; for (const u of host) { u.fled = true; u.order = null; } for (const u of put(g, 'malwaguard', 1, M.x, M.y + 2, Math.max(0, 10 - guard.length), 5)) u.guard = 1; say(g, 'His guard is down to ten riders. Hold back your lances.'); ping(g, M); }
+-    if (T.s === 'last' && guard.length <= 3 && g.time > T.t0 + 2) { T.s = 'alone'; T.t1 = g.time; T.post = { x: M.x, y: M.y }; say(g, 'He stands alone. Get your men out of the ring!', true); ping(g, M); T.call = g.time + 9; }
++    if (away && BEARS[g.difficulty]) { T.least = Math.max(0, (T.least ?? M.hp) - (M.maxHp * dt) / BEARS[g.difficulty]); M.hp = Math.max(M.hp, T.least); } // nobody strikes hard at a king who stands alone
++    if (T.s === 'last' && guard.length <= 3 && g.time > T.t0 + 2) { T.s = 'alone'; T.t1 = g.time; if (BEARS[g.difficulty]) M.hp = Math.max(M.hp, M.maxHp * 0.85); T.post = { x: M.x, y: M.y }; say(g, 'He stands alone. Get your men out of the ring!', true); ping(g, M); T.call = g.time + 9; }
+     if (away && !T.hurt && M.hp < M.maxHp * 0.6) { T.hurt = 1; say(g, 'He is wounded and still fighting. Nobody is to strike him down.', true); }
+     if (T.call && g.time > T.call) { T.call = 0; say(g, 'Bring the Maharana to him. A king should yield to a king.'); }
+ 
+@@ -262,6 +263,7 @@ export const gagron = {
+     wear(S, away && far(S, M) < 9 ? like('sanga', 'mild', (d) => ({ face: 'sangascars', atk: 0.01, armor: d.armor + 6, desc: 'Maharana of Mewar. He does not strike a king who can no longer fight.' })) : sangaNow(2));
+     if (away) {
+       for (const u of own) if (u.order && u.order.t === 'attack' && u.order.id === M.id && u !== S && (u.def.projectile || far(u, M) > RING)) { u.order = null; u.path = null; }
++      for (const u of own) if (u !== S) { if (far(u, M) > RING) u.outside = 1; else if (u.outside && u.order && u.order.auto && u.order.id === M.id) { u.path = null; u.order = { t: 'wait', left: 1.6 }; } if (u.outside && !ring.includes(u) && far(u, M) < 13 && (!u.order || u.order.auto)) { u.path = null; u.order = { t: 'wait', left: 1.6 }; } } // whoever has once stepped back waits for the player's word
+       if (by && !ring.length && !foes.some((f) => f !== M && far(f, M) < RING)) { T.yields += dt; if (T.yields >= YIELD) { T.won ||= g.time; } } else T.yields = Math.max(0, T.yields - dt);
+       if (T.won) return done('won', 'victory');
+     }
+diff --git a/tools/tests/sanga_play.mjs b/tools/tests/sanga_play.mjs
+index 5f97e00..e3ae200 100644
+--- a/tools/tests/sanga_play.mjs
++++ b/tools/tests/sanga_play.mjs
+@@ -39,7 +39,7 @@ export const PLAY = {
+     const T = g.task, S = me.find((u) => u.type === 'sanga'), M = men(g, 1).find((u) => u.lord); if (mode === 'idle' || !S || !M || (mode === 'late' && g.time < 200 && T.s === 'rest')) return;
+     const army = me.filter((u) => u !== S), foes = men(g, 1).filter((f) => f !== M), m = mid(army.length ? army : me), here = foes.filter((f) => far(f, m) < 14);
+     if (T.s === 'alone' && mode !== 'kill') {
+-      if (mode === 'yield') for (const u of army) if (far(u, M) < 7) { const d = far(u, M) || 1; flee(g, u, { x: M.x + ((u.x - M.x) / d) * 9.5, y: M.y + ((u.y - M.y) / d) * 9.5 }, 1); }
++      if (mode === 'yield') for (const u of army) if (far(u, M) < 7) flee(g, u, { x: M.x - 9, y: M.y - 5 }, 2); // all to one place, as a player does it: one choice of men, one click
+       if (foes.filter((f) => far(f, M) < 6).length && mode === 'yield') { for (const u of army) if (far(u, M) > 7) { const f = foes.filter((q) => far(q, M) < 6)[0]; if (u.def.projectile && f && (!u.order || u.order.t !== 'attack')) g.cmdAttack([u], f); } }
+       flee(g, S, S.hp < S.maxHp * 0.35 ? { x: M.x - 14, y: M.y - 6 } : { x: M.x - 1.5, y: M.y - 1 }, 1.5); return;
+     }
