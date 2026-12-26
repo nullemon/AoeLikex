@@ -839,3 +839,4 @@ CAST=/tmp/introriv40_16 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py
 CAST=/tmp/introriv40_10 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 80-87
 CAST=/tmp/introriv40_02 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 16-23
 mkdir -p render-out/gold && python3 tools/blender/scenery.py render-out/gold iron3
+CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1288-1297/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
