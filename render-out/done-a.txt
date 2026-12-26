@@ -675,3 +675,4 @@ mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/her
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes rautaraya:4
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes virabhadra:3
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes krishnadevarayafoot:0
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes figueiredo:7
