@@ -140,8 +140,8 @@ def varkala_truth_2(folder):
     s.pale = .7; s.hill([(-40, 1290), (60, 1050), (260, 880), (520, 830), (740, 900), (900, 1060), (1010, 1280)], .16, 3., 34, 24, 6); [pl.stick(s, (x, y), (x + 4, y - 64), 5, .3, 1.6) for x, y in ((330, 868), (380, 858), (430, 850), (480, 844), (530, 840), (580, 848), (630, 862))]; river(s, 1090, 1200, .6); s.pale = 1.; within(s, s.y < 1090, lambda: s.glow(1290, 1080, 330, .6)); GR(s, 1400); end(s, folder)
 def seated(s, who, at, k, flip, seed, **z): SKIRT[0] = False; one(s, who, at, k, flip, **{'near': ((-100, -250), (0, -190)), 'far': ((112, -250), (60, -180)), 'pose': 'sit', 'seed': seed, **z}); SKIRT[0] = True
 def varkala_truth_3(folder):
-    """Dutch soldiers sit on the shore beside their packs and look at an empty sea."""
-    s = Scene('varkala_truth_3', 9761); seated(s, 'dutch3', (560, 1390), 1., False, 9762, tilt=-2); bundle(s, 290, 1396, 74); seated(s, 'dutch', (950, 1370), .92, False, 9763, tilt=4); bundle(s, 1200, 1386, 66); s.pale = .9; seated(s, 'dutch2', (1370, 1330), .78, False, 9764, tilt=-6); s.pale = .85; rest(s, 'dutch', (170, 1310), .72, False, 9765)
+    """Dutch soldiers wait on the shore beside their packs, on one knee or leaning on their muskets, and look at an empty sea."""
+    s = Scene('varkala_truth_3', 9761); kn = dict(near=((0, -380), (120, -270)), far=((120, -340), (70, -210)), hands=('open', 'open'), turns=(.0, .0), pose='kneel'); one(s, 'dutch3', (520, 1384), 1., False, tilt=-6, seed=9762, **kn); bundle(s, 250, 1396, 74); rest(s, 'dutch', (1000, 1384), .94, False, 9763); bundle(s, 1230, 1390, 66); s.pale = .9; one(s, 'dutch2', (1420, 1340), .80, False, tilt=-8, seed=9764, **kn); s.pale = .85; rest(s, 'dutch', (130, 1310), .72, False, 9765)
     s.pale = .6; palms(s, ((60, 0, 460, .1), (240, 0, 520, .1), (420, 6, 420, -.1)), 1120); pl.tiles(s, 330, 960, 170, 90); s.part(pl.box(220, 960, 440, 1110), .1, 2.4, [([(260 + 40 * i, 970), (260 + 40 * i, 1106)], 1.3) for i in range(5)], .22, 10); river(s, 1080, 1230, .7); s.pale = 1.; GR(s, 1408); end(s, folder, 420, 113)
 
 
