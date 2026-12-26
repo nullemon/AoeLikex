@@ -1,4 +1,4 @@
-# Not decided yet: a), b) and d) are done, c) (Easy and Hard) comes after `villages`. Nothing found so far forbids going online: doing nothing wins no battle on Medium, and the browser part passed. Against it stand five battles where the good plan wins less than 5 of 6 (umrani, chittor, khanwa, palkhed, tarain), the computer's town wall (`walls`) and the test `herds`.
+# Closed, overtaken by `release`: `whole` itself never went online, the newer release did, see `station/release.md`. Here a), b) and d) are done. c) (Easy and Hard) was not run on this base, `release` c) does it on the newer one. Found: doing nothing wins no battle on Medium, and the browser part passed. Against it stood five battles where the good plan wins less than 5 of 6 (umrani, chittor, khanwa, palkhed, tarain), the computer's town wall (`walls`) and the test `herds`.
 
 Tested: `claude/wizardly-curie-rkbddg` at `51945b0` with `04_mend4_2.patch`, `08_wide_joined.patch.gz`, `09_wide_mend.patch`, `10_whole.patch` (md5 d6f0ee1c…, as in the queue), then `python3 tools/stamp.py`. All four went on cleanly. 27 December 2026.
 For comparison: **base** = the same commit without patches; **next** = 0d0174e with 04, 08 and 09, without 10.
@@ -21,7 +21,7 @@ For comparison: **base** = the same commit without patches; **next** = 0d0174e w
 - **Passed among others**: `leaders`, `orders`, `panels`, `mended`, `texts`. `vidya` is not in this copy.
 - `open_match` by itself uses land 100, so it was also run on the new sizes 161, 188 and 219 (start 3, 15 minutes of play): no fault.
 
-Not run in a): the players' tests battle by battle. Every battle is played in b) and c).
+Not run in a): the players' tests battle by battle. Every battle is played in b), on Medium.
 
 ## b) Every battle on Medium, seeds 1 to 6
 
