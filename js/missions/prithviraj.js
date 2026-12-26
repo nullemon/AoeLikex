@@ -9,7 +9,7 @@ const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GATHER 
 export const tarain = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], nobuild: true, notrain: true, weather: 'haze', // winter in the Punjab plain: dry, pale air
   land: ground.with({ woods: 'dry', soil: [1.04, 1, 0.92], starts: [[47, 47], [21, 21]], sights: [['well', 40.5, 3.5], ['cart', 62.5, 58.5], ['cow2', 64.1, 59.6], ['herostone', 33.5, 47.5]] }), // the plain of Taraori: tools/geo/places/tarain.json, docs/places/tarain.md
-  story: 'Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muhammad of Ghor, asked for submission and was refused. You are <b>Prithviraj Chauhan</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on. Where exactly the field lay is still debated.',
+  story: 'Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muhammad of Ghor, told you to bow to him, and you refused. You are <b>Prithviraj Chauhan</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on. Where exactly the field lay is still debated.',
   hint: 'Break the Ghurid army and wound its ruler. Keep Prithviraj Chauhan alive.',
 
   setup(g) {
@@ -126,7 +126,7 @@ export const tarain = {
     ];
   },
 
-  truth: '<b>What happened in 1191:</b> the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return. A young soldier led his horse away, or he would have been taken. Prithviraj did not pursue. He turned to win back the fort of Tabarhind instead. A year later Muhammad of Ghor came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.',
+  truth: '<b>What happened in 1191:</b> the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return. A young soldier led his horse away, or he would have been taken. Prithviraj Chauhan did not ride after him. He turned to win back the fort of Tabarhind instead. A year later Muhammad of Ghor came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.',
   ending(g) {
     return g.over === 'victory' ? ['The field is yours', `The Ghurids ride for the hills. ${g.stats[0].lost} of your men and ${g.stats[1].lost} of theirs are dead.`] : ['Prithviraj Chauhan has fallen', 'Without its king the Rajput line comes apart, clan by clan.'];
   },

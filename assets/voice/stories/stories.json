@@ -1198,32 +1198,32 @@
   "key": "2c61519d7c6a"
  },
  "gudapura_truth": {
-  "s": 50.72,
+  "s": 50.67,
   "at": [
    0.04,
    3.12,
-   6.12,
-   14.09,
-   18.12,
-   23.01,
-   30.16,
-   36.05,
-   40.7,
-   46.14
+   6.57,
+   14.53,
+   18.57,
+   22.97,
+   30.11,
+   36.01,
+   40.64,
+   46.1
   ],
   "say": [
    "What happened about eleven eighty.",
-   "Prithviraj took the fort.",
+   "Prithviraj Chauhan took the fort.",
    "His cousin Nagarjuna escaped and is not heard of again; his wife, his mother and his followers were captured.",
    "Devabhata, who held on, lost.",
-   "The only account is a poem written at Prithviraj's own court.",
+   "The only account is a poem written at the king's own court.",
    "It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer.",
    "Kadambavasa, Bhuvanaikamalla and Skanda are real names from his reign.",
    "That they were here, and had to be won over, is our idea.",
    "Nobody knows for certain where Gudapura lay; some think of Gurgaon.",
    "So the first deed we know of him was a war inside his own family."
   ],
-  "key": "9e079e61f709"
+  "key": "94edfa603c48"
  },
  "haldighati_1": {
   "s": 37.43,
@@ -2386,7 +2386,7 @@
   "key": "c11f5efe9c5a"
  },
  "mahoba_2": {
-  "s": 27.17,
+  "s": 28.6,
   "at": [
    0.04,
    2.16,
@@ -2401,9 +2401,9 @@
    "Behind these words are villages, granaries and cattle, and people who had no quarrel with anybody.",
    "Whether he ever stood in Mahoba itself, only later stories tell.",
    "When he went home, he had glory.",
-   "The land he did not keep."
+   "The land, most historians think, he did not keep."
   ],
-  "key": "dce0a5a8e806"
+  "key": "bdf0816b27af"
  },
  "mahoba_3": {
   "s": 26.34,
@@ -2470,26 +2470,26 @@
   "key": "9c13da6f15e3"
  },
  "mahoba_truth": {
-  "s": 63.14,
+  "s": 65.12,
   "at": [
    0.04,
    4.53,
    11.43,
    17.04,
-   19.79,
-   25.22,
-   33.47,
-   37.09,
-   43.9,
-   52.46,
-   56.93
+   21.0,
+   27.2,
+   35.43,
+   39.07,
+   45.88,
+   54.43,
+   58.91
   ],
   "say": [
    "What happened in eleven eighty-two or eleven eighty-three.",
    "Prithviraj Chauhan's inscriptions at Madanpur say that he laid the Chandela land waste.",
    "That means villages, not only armies, and it was worse than in our game.",
-   "He did not keep the land.",
-   "Paramardi was still king ten years after Prithviraj was dead.",
+   "As far as we know, he did not keep the land.",
+   "Paramardi was still king ten years after Prithviraj Chauhan was dead.",
    "Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them.",
    "In the ballad Udal dies in this war.",
    "The lakes, the ridge and the hill lie here as they do today, and the lakes are older than this war.",
@@ -2497,7 +2497,7 @@
    "What it certainly did was to make one more neighbour an enemy.",
    "When the army of Ghor came a few years later, the great kings of the north did not all stand together."
   ],
-  "key": "b0340d6ba767"
+  "key": "4370f938791f"
  },
  "mohi_story": {
   "s": 33.9,
@@ -3662,7 +3662,7 @@
   "key": "2c84e58db521"
  },
  "tarain2_truth": {
-  "s": 71.47,
+  "s": 72.05,
   "at": [
    0.04,
    3.46,
@@ -3670,11 +3670,11 @@
    12.57,
    22.45,
    26.42,
-   36.07,
-   38.67,
-   49.82,
-   57.85,
-   65.84
+   36.64,
+   39.25,
+   50.38,
+   58.41,
+   66.41
   ],
   "say": [
    "What happened in eleven ninety-two.",
@@ -3682,30 +3682,30 @@
    "Muhammad of Ghor let fires burn in an empty camp and attacked before sunrise.",
    "His mounted archers shot and gave way until Prithviraj Chauhan's army was worn out, and in the afternoon fresh armoured horsemen broke it.",
    "Govind Rai of Delhi was killed.",
-   "Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot.",
+   "Prithviraj Chauhan was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot.",
    "He was about twenty-six.",
    "That he shot Muhammad of Ghor with an arrow, blind and guided by a poet's voice, is a legend; Muhammad of Ghor lived until twelve oh six.",
    "The numbers in the old books, three hundred thousand men and one hundred and twenty thousand, are not to be believed.",
    "Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends.",
    "Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that."
   ],
-  "key": "e7d07088f230"
+  "key": "ecbc781f8748"
  },
  "tarain_1": {
-  "s": 23.84,
+  "s": 24.08,
   "at": [
    0.04,
    9.01,
    13.16,
-   16.98
+   17.21
   ],
   "say": [
    "In the winter of eleven ninety to eleven ninety-one the horsemen of Ghor took a fort in the Punjab that the books call Tabarhind.",
    "Their ruler was Muhammad of Ghor (Muizz ad-Din).",
-   "He left a garrison there and was about to leave.",
+   "He left soldiers in it and was about to go home.",
    "Then he heard that Prithviraj Chauhan was coming, with horsemen and elephants, and he turned round to meet him."
   ],
-  "key": "4ce6f2792386"
+  "key": "ea29ed78f449"
  },
  "tarain_2": {
   "s": 25.95,
@@ -3742,66 +3742,66 @@
   "key": "4fffe19db70a"
  },
  "tarain_4": {
-  "s": 24.81,
+  "s": 25.28,
   "at": [
    0.04,
    4.04,
    9.61,
    13.72,
-   17.46,
-   20.09
+   17.92,
+   20.55
   ],
   "say": [
    "Prithviraj Chauhan did not ride after them.",
    "He may have thought that it was only a quarrel at the border, and that it was over.",
    "He turned to the fort of Tabarhind and besieged it.",
-   "The garrison held out for thirteen months.",
+   "The soldiers inside held out for thirteen months.",
    "That was a long time.",
    "It was long enough for the man with the wounded arm to gather a new army."
   ],
-  "key": "20198a62f59e"
+  "key": "2bf60aa046d2"
  },
  "tarain_story": {
-  "s": 26.39,
+  "s": 26.54,
   "at": [
    0.04,
    5.12,
-   10.99,
-   19.72,
-   23.35
+   11.14,
+   19.87,
+   23.51
   ],
   "say": [
    "Horsemen from the hills of Ghor have taken the fort of Tabarhind.",
-   "Their ruler, Muhammad of Ghor, asked for submission and was refused.",
+   "Their ruler, Muhammad of Ghor, told you to bow to him, and you refused.",
    "You are Prithviraj Chauhan, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain.",
    "There is no town here to fall back on.",
    "Where exactly the field lay is still debated."
   ],
-  "key": "f9784e55eedb"
+  "key": "3787cd4e0cbb"
  },
  "tarain_truth": {
-  "s": 43.56,
+  "s": 44.52,
   "at": [
    0.04,
    3.41,
    7.65,
    18.76,
    23.72,
-   26.82,
-   31.01,
-   40.12
+   27.76,
+   31.97,
+   41.07
   ],
   "say": [
    "What happened in eleven ninety-one.",
    "the Ghurid horsemen were driven back on three sides.",
    "The chronicler Minhaj writes that their ruler broke two of Govind Rai's teeth with a lance and was badly wounded in the arm by a javelin in return.",
    "A young soldier led his horse away, or he would have been taken.",
-   "Prithviraj did not pursue.",
+   "Prithviraj Chauhan did not ride after him.",
    "He turned to win back the fort of Tabarhind instead.",
    "A year later Muhammad of Ghor came again with a larger army and won on the same field, and the Chauhan kingdom fell.",
    "No reliable numbers survive from either battle."
   ],
-  "key": "e2245c50a9de"
+  "key": "81f17efcf6f3"
  },
  "threekings_story": {
   "s": 32.85,
