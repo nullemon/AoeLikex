@@ -1,4 +1,5 @@
 # Handover: the campaign of Tipu Sultan (seven battles). State of 26 December 2026, after the stop
+Texts mended on 26 December after the second review (docs/writing/tipu now holds the newest campaign, doubts, figures, pronunciation; these files are no longer in the patches). See docs/writing/tipu/RERECORD.md.
 Owner's decision: the new campaigns are "Coming soon"; these battles come later. Nothing runs any more. Nothing was committed or pushed in the repo.
 The older state (15:30 UTC) is in /tmp/claude-0/s/147468862314/scratchpad/handover/tipu_1530.md.
 

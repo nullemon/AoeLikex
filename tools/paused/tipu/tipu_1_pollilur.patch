@@ -6351,9 +6351,9 @@ index 0000000..a71ec49
 +   "The sky is turning grey. Hurry.",
 +   "The camp’s guns are silent. The horsemen are riding away."
 +  ],
-+  "won": "The river had not stopped him, and by morning the allied camp was empty. Savanur opened its gates.",
++  "won": "The river had not stopped him. Six weeks later the allies’ camp stood empty one morning, and Savanur opened its gates.",
 +  "lost": "Too few men stood on the far bank, and the river was behind them. Cross when no lamp is near, and keep the foot soldiers close together when the horsemen come.",
-+  "truth": "<b>What happened in 1786:</b> in August Tipu Sultan crossed the swollen Tungabhadra, which the allies had thought impossible. A thousand men went over by night and took a small village fort that commanded the passage. Next morning foot and guns followed in basket boats and on rafts. Hari Pant had been warned by the Nawab of Savanur, and had not believed it. For six weeks the armies faced each other near Savanur. Several night attacks decided nothing. In the night of 1 to 2 October the Sultan attacked the camp again, in rain and darkness. Every column but his own lost its way, and he found the camp empty, for spies had warned the Marathas. When they came back in the morning his guns opened, and after seven hours of firing they drew off. He entered Savanur; its Nawab, Abdul Hakim Khan, fled with the Marathas. In January 1787 the Sultan took the fort of Bahadur Benda, and in April peace was made at Gajendragad: he gave up Badami, Adoni, Nargund and Kittur and promised tribute. They would not call him Padshah, as he wished, only Nawab Tipu Sultan. Both wanted their hands free. This war had hard sides. At Nargund in 1785 the chief Kalopant had been promised life and free departure, and was put in chains; he was released at the peace. In the same year the people of Kodagu rose against Mysore’s rule, and Tipu Sultan had thousands of them carried off to Srirangapatna, made to change their faith and put into his army. He himself wrote of 40,000; a Company writer says 70,000. One kind act is recorded too: after a night attack in December 1786, women found in the Maratha camp were sent back safely, each with two rupees and a cloth. Three years after the peace the Marathas and the Nizam joined the Company against him.",
++  "truth": "<b>What happened in 1786:</b> in August Tipu Sultan crossed the swollen Tungabhadra, which the allies had thought impossible. A thousand men went over by night and took a small village fort that commanded the passage. Next morning foot and guns followed in basket boats and on rafts. Hari Pant had been warned by the Nawab of Savanur, and had not believed it. For six weeks the armies faced each other near Savanur. Several night attacks decided nothing. In the night of 1 to 2 October the Sultan attacked the camp again, in rain and darkness. Every column but his own lost its way, and he found the camp empty, for spies had warned the Marathas. When they came back in the morning his guns opened, and after seven hours of firing they drew off. The game puts into one night what took six weeks. He entered Savanur; its Nawab, Abdul Hakim Khan, fled with the Marathas. In January 1787 the Sultan took the fort of Bahadur Benda, and in April peace was made at Gajendragad: he gave up Badami, Adoni, Nargund and Kittur and promised tribute. They would not call him Padshah, as he wished, only Nawab Tipu Sultan. Both wanted their hands free. This war had hard sides. At Nargund in 1785 the chief Kalopant had been promised life and free departure, and was put in chains; he was released at the peace. In the same year the people of Kodagu rose against Mysore’s rule, and Tipu Sultan had thousands of them carried off to Srirangapatna, made to change their faith and put into his army. He himself wrote of 40,000; a Company writer says 70,000. One kind act is recorded too: after a night attack in December 1786, women found in the Maratha camp were sent back safely, each with two rupees and a cloth. Three years after the peace the Marathas and the Nizam joined the Company against him.",
 +  "sources": [
 +   "https://en.wikipedia.org/wiki/Battle_of_Savanur",
 +   "https://en.wikipedia.org/wiki/Maratha–Mysore_wars",
@@ -6393,7 +6393,7 @@ index 0000000..a71ec49
 +  "story": "At the end of 1789 <b>Tipu Sultan</b> attacked the long wall that guarded the kingdom of Travancore. Travancore was the Company’s ally, and this time the Marathas and the Nizam joined the Company too. In the summer of 1790 General William Medows marched into the rich plain of Coimbatore. He took its forts one after another and spread his men out to hold them. The Sultan waited above, on the high land of Mysore, and let him spread. In the first days of September he came down the steep Gajalhatti pass with his whole army, guns and all. At the foot of the hills, on the river Bhavani by Sathyamangalam, stood the general’s foremost force under Colonel John Floyd. The Sultan’s heavy guns were set up along the river and could not follow. His horsemen were over the river first, and his foot soldiers were hours behind. Horsemen cannot break trained foot soldiers. Drive the colonel from the river, slow his column at the hedges, and take its guns one by one before the general comes.",
 +  "hint": "Ride ahead and hold the gap of a hedge: the column must stop there. Shake the square with rockets, then ride at a gun; a gun whose crew is cut down is taken.",
 +  "goals": [
-+   "Take four of Colonel Floyd’s six guns before General Medows arrives",
++   "Take four of Colonel Floyd’s guns before General Medows arrives",
 +   "Keep the column on the field",
 +   "Tipu Sultan must not be wounded"
 +  ],
@@ -6542,7 +6542,7 @@ index 0000000..a71ec49
 +   "The … has fallen. Men are slipping away into the dark.",
 +   "The … has fallen! Its ford is closed. Take it back before daylight.",
 +   "We have the … again. The men take heart.",
-+   "The western column has lost its way among the ravines.",
++   "The western column has lost its way in the dark.",
 +   "The western column has found its way at last.",
 +   "More of them are coming through the hedge.",
 +   "All the forts on the hedge are lost. Only the river forts stand.",
@@ -6599,183 +6599,6 @@ index 0000000..a71ec49
 + }
 +]
 \ No newline at end of file
-diff --git a/docs/writing/tipu/bednore.json b/docs/writing/tipu/bednore.json
-index b7f782a..de4abb8 100644
---- a/docs/writing/tipu/bednore.json
-+++ b/docs/writing/tipu/bednore.json
-@@ -65,6 +65,7 @@
-   "other lost": {
-    "the word": "The garrison had been promised a free road, and it was attacked as it marched out. Nobody would trust the next promise. Let it pass.",
-    "he was wounded": "Tipu Sultan was wounded and carried to his tent. Let the horsemen close the roads; his place is with the guns."
--  }
-+  },
-+  "spare": "Not built: the Tungabhadra was confirmed. If this is ever built, the review (docs/writing/REVIEW-tipu.md, 'Bednore') must be taken first: the fight of 9 April was at the long outer lines of the town, stormed with ladders, not on open ground; the wall was not left alone but bombarded from thirteen batteries, and thirst and fever forced the surrender; on the last morning the garrison stormed the Sultan's great battery and was thrown back; surrender 28 April (Hasan) or 3 May (Wilks)."
-  }
- ]
-\ No newline at end of file
-diff --git a/docs/writing/tipu/campaign.md b/docs/writing/tipu/campaign.md
-index 851866a..b11bb24 100644
---- a/docs/writing/tipu/campaign.md
-+++ b/docs/writing/tipu/campaign.md
-@@ -1,6 +1,37 @@
--# Tipu Sultan: the campaign (design, nothing built)
-+# Tipu Sultan: the campaign
- 
--Written 26 December 2026. Research and writing only: no code, no land, no picture exists for any of this. The texts for the game are in `tipu.json`, the figures in `figures.md`, the names in `pronunciation.md`, and everything that is weak in `doubts.md`. Read `doubts.md` before trusting a number here.
-+Written 26 December 2026 as a design; **revised the same day by the second reader's check against the books (`docs/writing/REVIEW-tipu.md`, with page numbers) and then built.** The texts of the game are in `docs/writing/tipu.json` (story and truth are final and recorded; do not change a spoken word without need), the figures in `figures.md`, the names in `pronunciation.md`, what is still weak in `doubts.md`. How each battle was built, and what is guessed on its ground, is in `docs/places/<id>.md`.
-+
-+## What the review changed (all taken)
-+
-+| Point | Before | Now |
-+|---|---|---|
-+| Battle 4 | "build only if a second source confirms the basket boats" | **Confirmed four times** (Grant Duff iii 15, Wilks ii 549, Hasan 111, Kirmani 106). Built. **Bednore is dropped**; `bednore.json` stays as an unused spare, with the reviewer's corrections noted in it |
-+| Battle 4, what is played | river and camp in one night | **Only the crossing of August 1786**: the first men by night, the small village fort that commanded the passage, then the army in basket boats and the guns on rafts while the Maratha horse comes down. The empty camp of 2 October, six weeks later, is told in the truth. The boats were built upstream and floated down; Hari Pant had been warned and did not believe it |
-+| Battle 4, place | unknown | Galaganatha on the Tungabhadra, 14.921 N, 75.683 E: **the reviewer's own conclusion** from the names in the books (Gurhghaut, Kurrucknaut, Guruknath, Ghoynath "in Haveri"), not the word of any book. Said so in the place file |
-+| Battle 2, place | a guess at 11.00 N, 79.40 E | **Annagudi is today's Anaikudi, 11.035 N, 79.427 E** (Wilson ii 67: six miles north-east of Kumbakonam, three miles south of the Kollidam) |
-+| Battle 2, days | 16 to 18 February | **17 and 18 February 1782**; "twenty-six hours, by the Company's own account" stays |
-+| Battle 2, who misled him | his guides | **his spies**, secretly in the Nawab's pay (Wilks ii 361); a rich man of the country warned him and was not believed |
-+| Battle 2, where he was going | Thanjavur | by night for Nagapattinam, on the last day for strong walls a mile away. The story says "the nearest strong walls"; the game's goal is "the southern road" |
-+| Battle 2, the flattering sentence | "had the wounded cared for" | stays, stronger ("with great humanity", *Memoirs of the Late War in Asia*, 1788), **with the bad end beside it**: irons in his father's camp, home only in 1784. The stopping of the killing is given to Monsieur Lally. Lally is "a French officer": Savoy is unproved |
-+| Battle 3, the damning sentence | "died in prison, by poison as British accounts say" | **Colonel Braithwaite's own view beside it**: he did not believe it of the general; of some others he did |
-+| Battle 3, numbers | 2,700 men; 60,000 Christians | about 1,850 men after the outwork fell, 854 at the end; 60,000 by his own count, 20,000 to 40,000 by letters from Goa; "each side blamed the other for the hunger"; the promise "kept to the letter" |
-+| Battle 1 | "one account counts 336 killed"; carts "perhaps hit by a rocket"; "half a day's march" | no 336; carts hit by Mysore's guns, "a rocket is also named"; two or three hours' march; the killing after the surrender is "by the British books", and a historian of Mysore denies it; the truth does not say that rockets won the day |
-+| Battle 5 | six guns; marched in the night; 500 men; fire from across the river | **eleven guns, six lost** (three on the camp ground, three on the road); marched at eight in the morning; about 550; fire from two sides; the cry that General Medows had come was **false**; Colonel Floyd was a colonel. The game's goal is "take four of his guns" (the game's own number) |
-+| Battle 6 | turned the heights after a night march; army "at Arakere"; "by one account the Nizam's horsemen"; 600 each | the storm **spoiled** the night march and they fought by day; the **Company** camped at Arakere, his army stood some miles above it; the books disagree about the Nizam's horsemen; Company loss five or six hundred, his not known; four of his guns were taken, the rest got away (so the goal "bring the guns off" is true); Wilks on the rocket |
-+| Battle 7 | drawbridge; five attacks; a hidden way; forty-seven; boys of seven and eleven; hedge of thorn and bamboo | **no drawbridge**; three attacks; "advised to leave the fort and fight on from the north"; forty-eight (born 20 November 1750); about ten and about eight; "a thick hedge"; the people of Kodagu who walked home. He was in the camp, by the fort later called the Sultan's Redoubt, and crossed the ford just before the enemy: the game's start is right |
-+| Battle 7, Lally | might be seen | **he died in 1791 and is in no text or figure of this battle**. Monsieur Vigie led the Europeans there; he is not shown |
-+| Afterword | a closing text | none (owner). The campaign ends with the truth of battle 7 |
-+
-+The owner's decisions of 26 December, kept in every battle: it ends in 1792; no afterword; **no ox with any gun or cart that can be struck** (guns stand, or are hauled by their crews; carts stand unyoked); no temple, mosque or church as a target or as a place of fighting; no religious figure; no cry names a god; the rockets of Mysore are welcome.
-+
-+## What changed while it was built
-+
-+See the end of this file.
-+
-+---
-+
-+# The design as first written (kept for the reasons it gives; where it differs from the table above, the table holds)
- 
- Played as Tipu Sultan of Mysore, by the owner's decision. Seven battles, 1780 to 1792. The last playable battle is the night of 6 February 1792. His death at Srirangapatna on 4 May 1799 is not played and not shown; it is told plainly, as history, at the end of the last "what really happened".
- 
-@@ -17,10 +48,10 @@ Played as Tipu Sultan of Mysore, by the owner's decision. Seven battles, 1780 to
- | Nr | Battle | Date | In history | Idea of play | Doubt |
- |---|---|---|---|---|---|
- | 1 | Pollilur | 10 September 1780 | won, under Nawab Haidar Ali | Rockets shake a square, then the horse rides; hold the road until the Nawab comes | middle |
--| 2 | Annagudi | 16 to 18 February 1782 | won | A square that must be stopped, worn out and then spared | middle; the place is not found |
-+| 2 | Annagudi | 17 and 18 February 1782 | won | A square that must be stopped, worn out and then spared | middle; the place is found (review) |
- | 3 | Mangalore | 20 May 1783 to 30 January 1784 | won by a truce and by hunger | A siege whose French gunners walk away; then a truce to keep, and boats to keep out | low for the outline |
--| 4 | The Tungabhadra. **Build only if a second source confirms the crossing in basket boats; otherwise Bednore, below** | August to October 1786 | won | An army ferried over a river in flood, by night, in basket boats | **high** |
--| 3 or none | *Bednore, the replacement* | 9 to 28 April 1783 | won | Catch a scattered enemy before he gathers; take his powder, not his wall; keep the promise at the gate | middle (one Wikipedia page, British accounts) |
-+| 4 | The Tungabhadra | August 1786 | won | An army ferried over a river in flood in basket boats: first men by night, a small fort at the landing, then the rest under the eyes of the Maratha horse | middle (confirmed by four books; the ford is the reviewer's conclusion) |
-+| not built | *Bednore, a spare* | 9 to 28 April 1783 | won | Catch a scattered enemy before he gathers; take his powder, not his wall; keep the promise at the gate | middle (one Wikipedia page, British accounts) |
- | 5 | Sathyamangalam | 13 to 15 September 1790 | won, not completely | Horse ahead, foot hours behind, guns left on the far bank: drive a column from the river and take its guns before its general comes | middle |
- | 6 | Arakere | 15 to 26 May 1791 | battle lost, campaign won | Bring army and guns off a ridge in order, and let no messenger through until the enemy's hunger turns him back | low to middle |
- | 7 | The Bound Hedge | night of 6 February 1792 | lost | A night attack met by rocket light: hold the two redoubts by the river and the ford until dawn, and bring guns and army into the island | low to middle |
-@@ -194,7 +225,7 @@ Sizes: the land is `"size": [78, 90]`, 110 by 127 tiles, as HANDOFF asks. "Scale
- 
- ## 4. The Tungabhadra, August to October 1786
- 
--**BUILD ONLY IF A SECOND SOURCE CONFIRMS THE CROSSING IN BASKET BOATS.** If none does, build "Bednore" (the section after this one) instead; the campaign has seven battles either way.
-+**Confirmed by the review; built. What is played is the crossing only (see the table at the top). The paragraph below is the first design, with the camp in the same night; that part was not built.**
- 
- **Place.** The river Tungabhadra and the plain of Savanur, Karnataka. Savanur: **14°58′23″ N, 75°19′58″ E** (Wikipedia, "Battle of Savanur"). Where he crossed is **not known to us** (m: the books name a ford we cannot recall with certainty). The Tungabhadra passes about 30 km south-east of Savanur. The land squeezes this: river in the south-east third, the allied camp in the north-west, the town of Savanur only as roofs at the far edge. Scale: 30 km squeezed to 5; **this is the strongest squeezing of the campaign and must be written on the place file.**
- **The ground.** Measured at Savanur: rolling open plain, 550 to 620 m, black cotton soil that turns to deep mud in rain, low stony rises, few trees. The river in August: several hundred metres wide, brown, fast, with rocky islands and whirlpools; in the dry months a man can wade it. Round basket boats of bamboo covered with hide (Kannada *harigolu*), which carry eight to twelve men and spin as they go, are the old ferry of this river and are still used (m).
-@@ -214,7 +245,7 @@ Sizes: the land is `"size": [78, 90]`, 110 by 127 tiles, as HANDOFF asks. "Scale
- **Won / lost.** Won: the camp's guns are taken and the allies withdraw. Lost: fewer than 20 figures of his get across; or the bridgehead is ridden down before it has formed; or Tipu Sultan is carried off wounded. Boats that tip lose their men to the river: they are seen swimming to the bank lower down and are out of the battle, not dead.
- **Doubt: high.** Wikipedia confirms only that a battle at Savanur in October 1786 was won by him against Hari Pant, and the treaty. The crossing, which is the whole idea, rests on memory of Grant Duff and Mohibbul Hasan. **If the books do not bear it out, this battle is not built and Bednore takes its place.**
- 
--## Bednore, 9 to 28 April 1783: the replacement for battle 4
-+## Bednore, 9 to 28 April 1783: a spare, not built
- 
- **When it is built.** Only if the Tungabhadra is not. It then stands **before** Mangalore (it happened three weeks earlier and explains why he came to the coast): Bednore becomes nr 3, Mangalore nr 4. Text: `bednore.json`. The story of Mangalore then loses its two sentences about Bednore.
- 
-@@ -308,6 +339,22 @@ Sizes: the land is `"size": [78, 90]`, 110 by 127 tiles, as HANDOFF asks. "Scale
- 
- ---
- 
-+## What changed while it was built
-+
-+All seven battles are built (`js/missions/tipu.js` and `tipu_<id>.js`, shared rules in `tipu_kit.js`). Where the building left the plan:
-+
-+| Battle | Plan | Built |
-+|---|---|---|
-+| 1 Pollilur | 34 horse, a hidden battery to unmask | 12 horse, 8 rocket men, 6 foot, 4 guns; Nawab Haidar Ali brings 16 horse and 6 rocket men after five minutes. The square is one rule for battles 1, 2 and 5: it halts for horsemen, stands firm, is shaken by rockets (and by a powder cart that blows up), closes again |
-+| 2 Annagudi | Monsieur Lally leads the last charge; the order to spare | He arrives with his company after four minutes; when the square shows the white cloth the player must draw everybody out of the ring within seconds, or the battle is lost. Shorter than planned: about six minutes |
-+| 3 Mangalore | eight months in four stages | One battle of eleven minutes: the outwork, the French who leave, the rain (huts must be built), the truce, seven boats to stop at three landing places, hunger |
-+| 4 Tungabhadra | basket boats | The crossing is a count of seconds at the boat place, six men at a time; no boat is drawn. A patrol with a lamp; three reports or the dawn wake the allied camp |
-+| 5 Sathyamangalam | Burhan-ud-din; six guns firing over the river; 34 horse | Burhan-ud-din is not in the game. The heavy guns stand on the far bank and do not fire. 20 horse, 8 rocket men; foot from the pass after three minutes. Horsemen in the gap of a hedge stop the column. Four of six guns |
-+| 6 Arakere | the fort; convoys of grain | The fort lies west of the measured box: the army falls back under "the batteries before the capital". No convoys: six messengers, of whom two must not get through, and a clock of grain |
-+| 7 The Bound Hedge | one figure for 500; guns of the island; drawbridge | As planned in the main, smaller: six forts, three columns and two later waves, twelve camp guns. A fort's guns need a rocket man beside them to see. Soldiers in the two river forts at daylight count with those on the island |
-+
-+**Rules added to the game for this campaign** (all small, all named in the code): a gun with `hauled` is drawn standing while it moves, because the walking pictures of the cannon show oxen; a unit with `formed` takes a quarter of the harm from horsemen; a weapon with `shake` leaves its target shaken for some seconds; the gun sound is found for stand-in guns.
-+
- ## What the campaign needs that the game does not have
- 
- Figures, buildings and flags: `figures.md`. Rules: rocket and *shaken*; square; powder bar; white cloth and "spare"; truce; boats that land and are turned back; rain that weakens men without a roof; ferry by boat and raft; patrols that report; taken guns; the enemy's grain bar and messengers; night with rocket light; men who slip away. Seven of these are new; night, store, taken, rings, breath and patrol-like waves exist in the kit.
-diff --git a/docs/writing/tipu/doubts.md b/docs/writing/tipu/doubts.md
-index 4b2806a..561d115 100644
---- a/docs/writing/tipu/doubts.md
-+++ b/docs/writing/tipu/doubts.md
-@@ -2,6 +2,8 @@
- 
- Weakest first. A second reader should start here and check the numbers against the pages named. "(m)" everywhere in these files means: from memory of a book that could not be opened today.
- 
-+**Answered on 26 December 2026:** the second reader opened the books and went through the list below line by line: `docs/writing/REVIEW-tipu.md`, part 2. Every "No" there is taken into the texts (`docs/writing/tipu.json`) and into the table at the top of `campaign.md`. What stays unproved after the review (its part 4): that Galaganatha is the ford; that Lally came from Savoy (no longer said); the drawbridge (cut); the hedge "of thorn and bamboo" (now "a thick hedge"); "336 killed" (cut); how far the harsh acts in Malabar went; what the Marathas did in 1799; the strengths at Arakere; no picture or old map was opened; no speaker was asked how the names are said.
-+
- ## FOR THE SECOND READER: every fact that rests on memory, in one list
- 
- Each line below is marked **(m)** in `campaign.md` or `figures.md`, or "from memory" in the `unsure` lists of `tipu.json` and `bednore.json`. None was checked against a book or a page in this work. Books meant: Wilks, *Historical Sketches of the South of India*; Dirom, *Narrative of the Campaign in India* (1793); Fortescue; Grant Duff; Mohibbul Hasan, *History of Tipu Sultan*. **Bold** = the text for the screen or the idea of a battle depends on it.
-diff --git a/docs/writing/tipu/figures.md b/docs/writing/tipu/figures.md
-index 32708ce..ed2c1c1 100644
---- a/docs/writing/tipu/figures.md
-+++ b/docs/writing/tipu/figures.md
-@@ -100,3 +100,33 @@ Design only. Nothing here is modelled. Everything is to be modelled in Blender b
- ## Not to be made
- 
- No figure of any religious teacher, saint or priest. No mosque, temple or church as a thing that can be damaged. No prisoner in chains, no forced march, no scene of his death: the game has no picture of any of these, and the story drawings (ink) must not have one either. For the last truth text the drawing can be the empty northern wall of the fort above the river in the evening, or the summer palace among its trees.
-+
-+## As built: every key in the game, and the picture that stands in for it
-+
-+None of the figures above has been made yet. The seven battles run on pictures that exist; each line says what is seen today and what must be made. Keys are those of `js/data.js`.
-+
-+| Key | Who | Dress wanted | Weapon | Mounted | Battles | Seen today (stand-in) |
-+|---|---|---|---|---|---|---|
-+| `tipu` | Tipu Sultan, hero | padded war coat with tiger stripes, green turban, no sacred sign | sabre | horse | all | `savar` (a Mughal-age horseman) |
-+| `haidarali` | Nawab Haidar Ali, allied leader | white, red turban, plain howdah | none shown | elephant | 1 | `elephant` (a war elephant) |
-+| `mysorehorse` | Mysore horseman | quilted coat, turban | lance and sabre | horse | 1, 2, 3, 5, 6, 7 | `marathahorse` |
-+| `rocketman` | Rocket man of Mysore | short coat, bundle of rockets on the back | iron rocket on a bamboo shaft, lit by hand | no | 1 to 7 | `archer`; his rocket flies as an **arrow**. Most needed of all: figure, rocket in flight with smoke trail, burst |
-+| `kushunfoot` | Foot soldier of the regular brigades | tiger-striped (bubri) jacket, purple or blue, turban | flintlock musket with bayonet | no | 1 to 7 | `matchlockman` |
-+| `lallyman` | Monsieur Lally's European | white coat, hat | musket | no | 2 | `matchlockman` |
-+| `lally` | Monsieur Lally | officer's coat, sword | sword, pistol | no | 2 | `figueiredo` (a Portuguese officer) |
-+| `mysoregun` | Field gun of Mysore, hauled by its crew on ropes | tiger-head muzzle, striped barrel; crew of four at the ropes | gun | no | 1, 3, 4, 6, 7 | `cannon`; its walking pictures show oxen, so the gun is shown standing while it moves (`js/game.js`, `hauled`). **Needed: a gun hauled by men** |
-+| `frenchgun` | French siege gun | heavy gun on a siege carriage, French gunners in dark blue | gun | no | 3 | `cannon` |
-+| `sepoy` | Company sepoy of the Madras army | short red jacket, white drawers to the knee, blue turban-cap | musket with bayonet | no | 1, 2, 3, 5, 6, 7 | `matchlockman` in the enemy's colour |
-+| `redcoat` | Company European foot; Highlanders at Pollilur and Mangalore | red coat, white breeches, black hat; Highlanders with bonnet (no kilt in India by 1780, by memory) | musket with bayonet | no | 1, 2, 3, 5, 6, 7 | `matchlockman` |
-+| `companygun` | Company field gun | six-pounder, crew in blue | gun | no | 1, 2, 3, 5, 6 | `cannon`, shown standing while it moves |
-+| `alliedgun` | Gun of the Marathas and the Nizam in its camp | heavy bronze gun | gun | no | 4 | `cannon` |
-+| `powdercart` | Powder cart (tumbril) of the Company | closed two-wheeled cart, pushed and pulled by men | none | no | 1, 2, 5 | the hay `cart` |
-+| `baillie`, `braithwaite`, `campbell`, `floyd` | the Company's colonels | red coat with facings, sash, cocked hat; Colonel Floyd is a cavalry officer and should ride | sword, pistol | no (Floyd: yes when made) | 1 / 2 / 3 / 5 | `figueiredo` |
-+| `haripant` | Hari Pant Phadke | white, Maratha turban | sword | horse | 4 | `savar` |
-+| `harkara` | Messenger of the Marathas | plain rider, letter bag | none | horse | 6 | `marathahorse` |
-+
-+**Not figures, but needed:** basket boats (round, of hide and wicker) and rafts for battle 4, and sea boats for battle 3: today the men are simply taken off one bank and set on the other after a count of seconds, and the boats of Mangalore arrive as a message. Siege huts for the monsoon (battle 3): today a `camp` tent. A small earth fort with two guns (battles 6 and 7): today a `tower`. A thorn hedge: today a row of trees. A white cloth on a staff (battle 2): today only told.
-+
-+**Flags.** `mysore` flies for Mysore and `company` for the Company in all seven; battle 4 flies `peshwa` for the allied camp. If the `mysore` flag is drawn anew: tiger stripes (bubri) on red or green, **no sun with a face, no script, no sacred sign**.
-+
-+**Left out by the owner's rules:** no oxen with any gun or cart; no temple, mosque, church or prayer ground on any land; no religious figure; no cry that names a god.
-diff --git a/docs/writing/tipu/pronunciation.md b/docs/writing/tipu/pronunciation.md
-index a2560f0..4c26816 100644
---- a/docs/writing/tipu/pronunciation.md
-+++ b/docs/writing/tipu/pronunciation.md
-@@ -4,6 +4,8 @@ In the form of `docs/pronunciation.md`: second column for a reader (stressed par
- 
- **Written from general knowledge of Urdu, Kannada, Tamil, Marathi and the usual Indian forms. No speaker has checked them.** The first line (Tipu Sultan) has a source: Wikipedia gives Urdu `ʈiːpuː sʊlt̪aːn` and Kannada `ʈipːu sult̪aːn`. The least certain are marked "?" in the note. English and French names are given as their own languages say them; the narrator has no Indian accent and should not put one on them.
- 
-+**After the review (26 December):** *Annagudi* is said like the village of today, Anaikudi: **AA-nai-koo-dee** (the reviewer's reading; ask a Tamil speaker). *Cheyur* is today's Sevur: **SAY-voor**. *Hari Pant* is said without the family name Phadke (HUR-ee PUNT). New in the truth texts: *Padshah* (PAAD-shaah), *Kalopant* (KAA-loh-punt), *Gajendragad* (guh-JAYN-druh-gud), *Abdul Hakim Khan* (UB-dool huh-KEEM KHAAN), *Galaganatha* (GUL-uh-guh-NAA-thuh, in the place file only).
-+
- ## The people of Mysore
- 
- | Name | How to say it | Phonemes | Note |
 diff --git a/js/bits.js b/js/bits.js
 index 9956270..475a11a 100644
 --- a/js/bits.js

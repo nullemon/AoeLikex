@@ -294,7 +294,7 @@ index ca0ca6a..37b77e4 100644
      }
 -    if (T.more < 2 && g.time >= MORE[lvl] + T.more * 105) { T.more++; for (const w of T.more === 1 ? [0, 1, 2] : [0, 2, 3]) for (const u of ranks(g, 'sepoy', 1, FROM[w ? 1 : 0].x + w * 2, FROM[w ? 1 : 0].y, many(g, LATE[lvl] + 1 - T.more), 3)) u.way = w; say(g, 'More of them are coming through the hedge.', true); }
 +    if (T.more < 2 && g.time >= MORE[lvl] + T.more * 105) { T.more++; for (const w of T.more === 1 ? [0, 1, 2] : [0, 2, 3]) for (const u of ranks(g, 'sepoy', 1, FROM[w ? 1 : 0].x + w * 2, FROM[w ? 1 : 0].y, forceOf(g, LATE[lvl] + 1 - T.more), 3)) u.way = w; say(g, 'More of them are coming through the hedge.', true); }
-     const found = g.time >= LOST[lvl]; if (T.col === 3 && !found) once(g, 'astray', 'The western column has lost its way among the ravines.', RAVINE); if (T.col === 3 && found) once(g, 'found', 'The western column has found its way at last.', FORTS[0], true);
+     const found = g.time >= LOST[lvl]; if (T.col === 3 && !found) once(g, 'astray', 'The western column has lost its way in the dark.', RAVINE); if (T.col === 3 && found) once(g, 'found', 'The western column has found its way at last.', FORTS[0], true);
      for (const u of foes) {
        if (ISLE.some((p) => far(u, p) < 11) && FORDS.some((p) => far(u, p) < 4.5)) { g.damage({ atk: 30, cls: 'gun' }, 0, null, u); continue; } // the guns of the island
 diff --git a/js/missions/tipu_kit.js b/js/missions/tipu_kit.js
