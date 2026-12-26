@@ -572,3 +572,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 AGAIN=3 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khatoli_story_3
 AGAIN=3 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khanwa_truth_2
 AGAIN=3 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story sonpet_truth_3
+AGAIN=3 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story seleucus_story_3
