@@ -54,3 +54,14 @@ Your own reviews of 26 December (`REVIEW-new-battles.md`, `REVIEW-tipu.md`) stan
 3. **Not read yet:** the battles Colachel and Kayamkulam (`claude/build-lachit`): history and texts, in the way of your earlier reviews.
 
 Report in `docs/writing/REVIEW-new-battles-2.md` on your own branch, worst first. Push after each campaign, Rani Rudrama Devi's first, so that mending can begin at once.
+
+## E. The test station (needs many processor cores; stays open)
+
+The cloud machine is crowded and its tests take an hour. This job takes them over: every new part of the game is tested on the laptop before it goes online.
+
+1. Fetch `claude/wizardly-curie-rkbddg` by name and read `tools/jobs/queue/QUEUE.md`. Take the first entry that has no report yet. Use a fresh copy of the game for every entry; patches lie in `tools/jobs/queue/` and go on with `git apply` in the order named.
+2. "All tests" means: every `tools/tests/*.mjs` that runs by itself with node (the `*_play.mjs` files are players used by others, `watch.mjs` and `tune.cjs` are tools), up to 8 at a time, below normal priority. Then in a browser at 1920x1080: the start screen opens, one open match and one battle start, a villager is chosen and sent to work with the mouse, a house is placed, 3 minutes are played, no error in the console.
+3. A failing test: run it once more alone, then on the unpatched copy. Say which of the three happened: fails always, fails only now and then, failed before the patch too. Never change a test to make it pass.
+4. For battles: a table with battle, level, wins of the good plan out of six, wins without orders out of six, usual time. Worst first. Wanted: the good plan wins on every level, no orders loses always.
+5. Report in `station/<name>.md` on `claude/laptop-reports`: the verdict in the first line (GOOD, or NOT GOOD and why), the commit tested, then the details. Push after every entry.
+6. Then fetch again. If there is a new entry, do it. If not, look again every 10 minutes for as long as the owner leaves the thread open.
