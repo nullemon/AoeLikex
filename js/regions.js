@@ -44,7 +44,7 @@ export const REGIONS = {
     1: ['Paithan on the Godavari, 480 BCE', 'A match on black soil, at a halt on the southern road.', 'Mulaka', 'Assaka'],
     2: ['Paithan on the Godavari, 100 CE', 'A match on the land of a Satavahana capital, rich in cotton.', 'Satavahana', 'Western Satraps'],
     3: ['Paithan on the Godavari, about 1200', 'A match on the land of the Yadavas of Devagiri.', 'Yadava', 'Kakatiya'],
-    4: ['Paithan on the Godavari, about 1560', 'A match by a town of silk weavers.', 'Ahmadnagar', 'Bijapur'],
+    4: ['Paithan on the Godavari, about 1560', 'Among silk weavers.', 'Ahmadnagar', 'Bijapur'],
   } },
   odisha: { woods: 'coast', soil: [1.08, 0.98, 0.88], trees: { edge: 0.42, hill: 0.34 }, tale: {
     1: ['The coast of Kalinga, 400 BCE', 'A match on the land between hills, river and sea.', 'Kalinga', 'Utkala'],
