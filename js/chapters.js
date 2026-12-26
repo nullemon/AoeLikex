@@ -105,12 +105,12 @@ export function comeBack(id) { try { if (id) sessionStorage.setItem(BACK, id); }
 export function afterBattle(app, victory, begin) {
   if (victory && app.play) win(app.play, app.difficulty);
   const next = app.play ? following(app.play) : null, on = $('btn-next'), again = $('btn-again');
-  on.hidden = !next; again.classList.toggle('primary', !next); again.classList.toggle('plain', !!next);
+  on.hidden = !next; const onward = !!next && victory; again.classList.toggle('primary', !onward); again.classList.toggle('plain', onward); on.classList.toggle('primary', onward); on.classList.toggle('plain', !onward);
   on.onclick = () => {
     app.story.untell();
     on.disabled = true; on.textContent = 'One moment…';
     summon(next.id).then((m) => {
-      $('next-title').textContent = next.title; $('next-when').textContent = line(next.id); $('next-story').innerHTML = m.story; app.story.tell($('next-story'), next.id + '_story');
+      $('next-title').textContent = next.title; $('next-when').textContent = line(next.id); $('next-story').textContent = m.hint || ''; // short: the story is told once, with drawings and the narrator, on the page that Begin opens
       $('screen-end').hidden = true; $('screen-next').hidden = false; $('screen-next').scrollTop = 0; $('btn-march').focus({ focusVisible: false });
       $('btn-march').onclick = () => { app.play = next.id; $('screen-next').hidden = true; begin(); };
     }, () => { on.textContent = 'Not found. Try again'; return true; }).then((bad) => { on.disabled = false; if (!bad) on.textContent = 'Next chapter'; });

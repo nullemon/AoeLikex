@@ -56,6 +56,9 @@ export const CAMPAIGNS = [
   ] },
   { id: 'krishnadevaraya', legend: 'Emperor Krishnadevaraya', house: 'Vijayanagara', age: 4, flag: 'vijayanagara', face: 'unit:krishnadevaraya', chapters: [
     { id: 'diwani', title: 'The First Year', place: 'Telangana', year: '1509' },
+    { id: 'udayagiri', title: 'The Road Up the Rock', place: 'Andhra Pradesh', year: '1513 to 1514' },
+    { id: 'kondavidu', title: 'The Eastern Gate', place: 'Andhra Pradesh', year: '1515' },
+    { id: 'raichur', title: 'Raichur', place: 'Karnataka', year: 'May 1520' },
   ] },
   { id: 'sanga', legend: 'Maharana Sanga', house: 'Mewar', age: 3, flag: 'mewar', face: 'unit:rajput', chapters: [
     { id: 'khatoli', title: 'Khatoli', place: 'Rajasthan', year: '1517' },
@@ -94,6 +97,9 @@ CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'M
   { id: 'salher', title: 'Salher', place: 'Maharashtra', year: 'early 1672' },
   { id: 'panhala1673', title: 'Sixty Men', place: 'Maharashtra', year: '6 March 1673' },
   { id: 'umrani', title: 'The Lake and the Seven', place: 'Karnataka border', year: 'April 1673 and February 1674' },
+  { id: 'ponda', title: 'Ponda', place: 'Goa', year: 'April to May 1675', part: 'The Far Roads' },
+  { id: 'vellore', title: 'Vellore', place: 'The far south', year: 'May 1677 to summer 1678' },
+  { id: 'lastride', title: 'The Last Ride', place: 'Hills near Sangamner', year: 'November 1679' },
 ] });
 CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age: 4, flag: 'peshwa', face: 'unit:bajirao', chapters: [
     { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },

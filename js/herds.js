@@ -12,7 +12,7 @@ export const BEASTS = {
   chital: { ...deer, name: 'Chital Stag', sheet: 'chital' },
   hind: { ...deer, name: 'Chital Hind', sheet: 'hind' },
   sheep_a: { ...sheep, name: 'Sheep', sheet: 'sheep_a' },
-  sheep_b: { ...sheep, name: 'Ram', sheet: 'sheep_b' },
+  sheep_b: { ...sheep, name: 'Horned Sheep', sheet: 'sheep_b' },
 };
 const BOW = { projectile: 'arrow', atk: 5 }, SHOT = 4.4, EVERY = 2.1; // the villager's hunting bow: how far, and how many seconds between two arrows
 const FRESH = 8, SPOIL = 0.3; // a body keeps for this long, then loses so much food a second

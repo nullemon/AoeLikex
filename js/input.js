@@ -21,8 +21,7 @@ export class Input {
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
       const r = c.getBoundingClientRect();
-      app.renderer.zoomTo = null;
-      app.renderer.zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
+      app.renderer.zoomBy(e.clientX - r.left, e.clientY - r.top, Math.exp(-(e.deltaMode ? e.deltaY * 33 : e.deltaY) * 0.0015));
     }, { passive: false });
     window.addEventListener('keydown', (e) => this.keydown(e));
     window.addEventListener('keyup', (e) => { this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey; });
@@ -258,7 +257,7 @@ export class Input {
     if (ent && ent.owner === 0 && g.shelters(ent) && this.goIn(units, ent, mark)) return;
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
-    if (ent && ent.owner > 0) {
+    if (ent && ent.owner > 0 && !ent.fled) {
       const far = v.amove ? army.filter((u) => Math.hypot(u.x - ent.x, u.y - ent.y) > 12) : []; // those a long way off march there together, fight what they meet, and then go for it
       if (far.length > 1) { g.cmdMove(far, ent.x, ent.y, true, false, true); for (const u of far) u.order.then = { t: 'attack', id: ent.id }; }
       g.cmdAttack(far.length > 1 ? units.filter((u) => !far.includes(u)) : units, ent);
@@ -439,15 +438,21 @@ export class Input {
   }
   update(dt) {
     const R = this.app.renderer, sp = (780 / R.cam.zoom) * dt, k = this.keys;
-    if (k.has('arrowleft') || k.has('a')) R.cam.x -= sp;
-    if (k.has('arrowright') || k.has('d')) R.cam.x += sp;
-    if (k.has('arrowup') || k.has('w')) R.cam.y -= sp;
-    if (k.has('arrowdown') || k.has('s')) R.cam.y += sp;
+    let gx = 0, gy = 0; // where the keys and the edge of the window want the view to go: -1, 0, 1 (both together: twice as fast, as it was)
+    if (k.has('arrowleft') || k.has('a')) gx--;
+    if (k.has('arrowright') || k.has('d')) gx++;
+    if (k.has('arrowup') || k.has('w')) gy--;
+    if (k.has('arrowdown') || k.has('s')) gy++;
     if (this.edge && !this.app.paused && !this.game.over && !this.pointers.size && !this.miniDrag) {
       const [x, y] = this.edge, at = 5;
-      if (x < at) R.cam.x -= sp; else if (x >= innerWidth - at) R.cam.x += sp;
-      if (y < at) R.cam.y -= sp; else if (y >= innerHeight - at) R.cam.y += sp;
+      if (x < at) gx--; else if (x >= innerWidth - at) gx++;
+      if (y < at) gy--; else if (y >= innerHeight - at) gy++;
     }
+    // The view takes up speed and lets go of it within a few frames, by the clock: it glides off and comes to rest instead of jumping to full speed and stopping dead.
+    const glide = this.glide || (this.glide = [0, 0]), ease = 1 - Math.exp(-dt / 0.055);
+    glide[0] += (gx - glide[0]) * ease; glide[1] += (gy - glide[1]) * ease;
+    if (!gx && Math.abs(glide[0]) < 0.02) glide[0] = 0; if (!gy && Math.abs(glide[1]) < 0.02) glide[1] = 0;
+    if (glide[0] || glide[1]) { R.cam.x += glide[0] * sp; R.cam.y += glide[1] * sp; }
     if (this.view.placing && !this.pointers.size && this.hoverX !== undefined && (this.camX !== R.cam.x || this.camY !== R.cam.y)) this.updateGhost(this.hoverX, this.hoverY); // the plan stays under the pointer while the view moves
     this.camX = R.cam.x; this.camY = R.cam.y;
     for (const m of this.view.markers) m.t += dt;

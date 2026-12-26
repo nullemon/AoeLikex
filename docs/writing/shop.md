@@ -4,7 +4,7 @@ For Steam and phones. Marks: **[not finished]** = do not publish this line until
 
 ## Short description
 
-Lead the kings, queens and captains of Indian history. Raise a village, gather rice, wood, stone and iron, and grow through four ages, from huts of mud and bamboo to palaces of red sandstone. Then fight real battles, and read what truly happened.
+Lead the kings, queens and captains of Indian history. Raise a village, gather rice, wood, stone and gold, and grow through four ages, from huts of mud and bamboo to palaces of red sandstone. Then fight real battles, and read what truly happened.
 
 ## Long description
 
@@ -30,8 +30,8 @@ Build with care. Choose your ground. Then read the true story, and see how it co
 4. After every chapter, an honest account of what really happened and of what is still in doubt.
 5. Chapters with their own ideas: repair a wall by night, cut off supply carts, move a hidden camp, silence the beacons.
 6. War elephants, chariots, longbowmen, Rajput horsemen, Chola guards, matchlock men and bronze cannon.
-7. A living economy of rice, wood, stone and iron, with villagers, storehouses and a market.
-8. Walls, gates and watchtowers that you place yourself, piece by piece.
+7. A living economy of rice, wood, stone and gold, with villagers, storehouses and a market.
+8. Walls, gates, archer towers and watchtowers that you place yourself, piece by piece.
 9. Buildings that fall leave ruins, and the ruins show what stood there.
 10. A second way to win: finish the wonder of your age and see it stand for eight minutes.
 

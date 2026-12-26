@@ -11,6 +11,9 @@ export { pune } from './shivaji_pune.js';
 export { umberkhind } from './shivaji_umber.js';
 export { sinhagad } from './shivaji_sinha.js';
 export { panhala1673 } from './shivaji_sixty.js';
+export { lastride } from './shivaji_last.js';
+export { vellore } from './shivaji_vellore.js';
+export { ponda } from './shivaji_ponda.js';
 export { umrani } from './shivaji_umrani.js';
 export { salher } from './shivaji_salher.js';
 export { dindori } from './shivaji_road.js';
@@ -137,6 +140,6 @@ export const pratapgad = {
   ending(g) {
     const T = g.task, { won, lost } = { won: g.stats[1].lost, lost: g.stats[0].lost };
     if (g.over === 'victory') return ['The valley is won', `${T.spared} men were let go. ${won} of theirs and ${lost} of ours are dead. The elephants walk up to the fort.`];
-    return T.end === 'spent' ? ['The forest is empty', 'Too few men are left. The Maharaj climbs back to the fort, and Bijapur keeps the valley.'] : ['Shivaji Maharaj is struck down', 'His men carry him up to the fort. Without him the bands melt away into the hills.'];
+    return T.end === 'spent' ? ['The forest is empty', 'Too few men are left. The Maharaj climbs back to the fort, and Bijapur keeps the valley.'] : ['Shivaji Maharaj is wounded and carried away', 'His men carry him up to the fort. Without him the bands melt away into the hills.'];
   },
 };

@@ -4,7 +4,7 @@ const D = JSON.parse(fs.readFileSync('docs/writing/drawings.json')), pictures = 
 const say = (...a) => { bad++; console.log(...a); };
 for (const l of D.legends) for (const c of l.chapters) {
   let source;
-  if (c.from.endsWith('.json')) { const all = Object.values(JSON.parse(fs.readFileSync(c.from))); source = all.find((x) => (x.id || 'nr' + x.nr) === c.id); }
+  if (c.from.endsWith('.json')) { const all = Object.values(JSON.parse(fs.readFileSync(c.from))); source = all.find((x) => x.id === c.id || 'nr' + x.nr === c.id); } // a chapter that has its battle's name in the writing is still found by its number
   else source = (await import('../../' + c.from))[c.id];
   for (const k of ['story', 'truth']) {
     if (c[k].map((p) => p.text).join(' ') !== String(source?.[k])) say(l.id, c.id, k, 'is not the text of', c.from);
@@ -16,7 +16,7 @@ for (const l of D.legends) for (const c of l.chapters) {
   }
 }
 // The words of the game are recorded: docs/writing must say the same. Two files number their chapters instead of naming them.
-const NAMED = { shivaji: ['', 'purandar', 'pratapgad', 'kolhapur', 'panhala', 'pavankhind', 'chakan', 'umberkhind', 'pune', 'purandar1665', 'sinhagad', 'dindori', 'salher', 'panhala1673', 'umrani'], prithviraj: ['', 'gudapura', 'mahoba', 'tarain', 'tarain2'] }, GAME = {};
+const NAMED = { shivaji: ['', 'purandar', 'pratapgad', 'kolhapur', 'panhala', 'pavankhind', 'chakan', 'umberkhind', 'pune', 'purandar1665', 'sinhagad', 'dindori', 'salher', 'panhala1673', 'umrani', 'ponda', 'vellore', 'khanderi', 'lastride'], prithviraj: ['', 'gudapura', 'mahoba', 'tarain', 'tarain2'] }, GAME = {};
 for (const f of fs.readdirSync('js/missions')) if (f.endsWith('.js')) for (const [id, m] of Object.entries(await import('../../js/missions/' + f))) if (m?.story && m.truth) GAME[id] = m;
 for (const f of fs.readdirSync('docs/writing')) if (f.endsWith('.json')) for (const c of Object.values(JSON.parse(fs.readFileSync('docs/writing/' + f)))) {
   const id = c?.id || NAMED[f.slice(0, -5)]?.[c?.nr], m = GAME[id]; if (!c?.story || !m) continue;

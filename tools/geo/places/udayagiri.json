@@ -1,0 +1,161 @@
+{
+ "title": "Udayagiri: the eastern side of the fort hill, 1513 to 1514",
+ "centre": [
+  14.87,
+  79.2875
+ ],
+ "km": [
+  5.0,
+  5.8
+ ],
+ "size": [
+  78,
+  90
+ ],
+ "north": 90,
+ "steep": 13,
+ "slope": 7,
+ "narrow": 3,
+ "pocket": 250,
+ "marks": {
+  "Camp": "79, 83",
+  "Start": "56, 70",
+  "B1": "39, 75",
+  "B2": "47.5, 55.5",
+  "B3": "27, 65",
+  "B4": "36, 46",
+  "B5": "18.5, 52.5",
+  "Gate": "28, 35",
+  "Fort": "31, 23",
+  "Postern": "41.5, 19.5",
+  "Fork": "53, 15",
+  "Gully": "81, 21",
+  "Ridge": "53, -3"
+ },
+ "shut": [
+  {
+   "area": [
+    "-29, 49",
+    "49, -29",
+    "91, 13",
+    "68, 48",
+    "19, 97"
+   ]
+  }
+ ],
+ "open": [
+  {
+   "area": [
+    "40, 32",
+    "21, 33",
+    "21, 13",
+    "41, 13"
+   ]
+  },
+  {
+   "at": "Gate",
+   "r": 4.5
+  },
+  {
+   "at": "Start",
+   "r": 6
+  },
+  {
+   "at": "Fork",
+   "r": 3
+  },
+  {
+   "at": "Gully",
+   "r": 5
+  },
+  {
+   "at": "Ridge",
+   "r": 5
+  },
+  {
+   "at": "Postern",
+   "r": 3.5
+  },
+  {
+   "area": [
+    "77, 37",
+    "81, 25",
+    "92, 14",
+    "101, 23",
+    "85, 45"
+   ]
+  }
+ ],
+ "road": [
+  {
+   "name": "new road",
+   "line": [
+    "Start",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5",
+    "Gate"
+   ],
+   "clear": 4
+  },
+  {
+   "name": "gully path",
+   "line": [
+    "87, 23",
+    "Gully",
+    "71, 15",
+    "61, 17",
+    "Fork",
+    "Postern"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "ridge path",
+   "line": [
+    "52, -22",
+    "Ridge",
+    "52, 6",
+    "Fork"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "round path",
+   "line": [
+    "Gully",
+    "79, 7",
+    "68, -2",
+    "Ridge"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "plain",
+   "line": [
+    "Camp",
+    "Start"
+   ],
+   "clear": 4
+  },
+  {
+   "name": "plain north",
+   "line": [
+    "Camp",
+    "88, 48",
+    "87, 23"
+   ],
+   "clear": 4
+  }
+ ],
+ "woods": "coast",
+ "trees": {
+  "edge": 0.14,
+  "hill": 0.12,
+  "slope": 0.25,
+  "plain": 0.03,
+  "forest": 0.5
+ }
+}
