@@ -540,3 +540,4 @@ OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story jaitpur_truth_2
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 10,22,34,46,58,70,82,94
 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story delhi_truth_1
 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story bhopal_story_3
+OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_truth_3
