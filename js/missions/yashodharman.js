@@ -216,7 +216,7 @@ export const sondani = {
     keep: (x, y) => [KING, LEFT, CENTRE, RIGHT, CAMP, FIELD].some((p) => Math.hypot(x + O - p.x, y + O - p.y) < 10) || Math.hypot(x + O - VILLAGES.x, y + O - VILLAGES.y) < 11,
     sights: [['well', field.marks.Villages[0] + 1, field.marks.Villages[1] - 1], ['haystack', field.marks.Villages[0] - 5, field.marks.Villages[1] + 5], ['cart', field.marks.Villages[0] + 6, field.marks.Villages[1] + 2], ['well', field.marks.Sondani[0] + 3, field.marks.Sondani[1] + 3], ['cart', field.marks.King[0] - 6, field.marks.King[1] + 3]],
   }),
-  story: 'King Mihirakula of the Hunas, Toramana’s son, had come with more riders than his father ever had. Malwa alone could not stop him. <b>King Yashodharman</b> of Malwa had written to three neighbours. All three had come, and each of them wanted something. One wanted his villages guarded. One wanted the place of honour on the right. The third wanted to go home before the rains. If one of them was forgotten, he would leave in the middle of the battle. Remember all three, and then look to the enemy.',
+  story: 'King Mihirakula of the Hunas, Toramana’s son, had come with more riders than his father ever had. Malwa alone could not stop him. <b>King Yashodharman</b> of Malwa had written to three neighbours. All three had come, and each of them wanted something. One wanted his villages guarded. One wanted the place of honour on the right. The third wanted to go home before the rains. If one of them was forgotten, he would leave in the middle of the battle. King Yashodharman had to remember all three, and only then look to the enemy.',
   hint: 'Give each ally what he asked for before the battle, and keep Mihirakula busy until all three attack together.',
   goals: ['Keep three allies on King Yashodharman’s side', 'Drive King Mihirakula from Malwa', 'Keep King Yashodharman alive'],
 
@@ -296,6 +296,7 @@ export const sondani = {
 
     // ---- beaten, he bows his head
     if (!M || M.fled) { T.won = g.time; say(g, 'Mihirakula is bowing his head. Let him go.'); ping(g, M || CAMP); return; }
+    if (T.go && g.time - T.go > 100 && !T.stalled && near(g, 0, CAMP, 14).length < 5) { T.stalled = 1; say(g, 'The attack has stalled. Send every man who can still fight at the camp before the rain comes.', true); ping(g, CAMP); }
     if (T.go && camp.length - 1 <= 3 && near(g, 0, M, 12).length > 5) { M.fled = true; M.order = null; }
   },
 
@@ -310,7 +311,7 @@ export const sondani = {
     if (T.gap) return [{ text: `${ALLIES[T.out].name} has gone home`, bad: true }, { text: 'The riders are through the gap', bad: true }];
     out.push(T.watch >= WATCH ? { text: `First ally: ${T.watch} at his villages`, bar: A[0].r / 100 } : { text: A[0].p < 100 ? `Villages: ${T.watch} of ${WATCH} men, ${leaves(A[0])} left` : `First ally: villages need ${WATCH} men`, bad: true, bar: A[0].p / 100 });
     out.push(A[1].moved ? { text: 'Second ally: on the right', bar: A[1].r / 100 } : { text: T.free ? 'Second ally: 4 men to the left' : A[1].p < 100 ? `Second ally leaves in ${leaves(A[1])}` : 'Second ally: wants the right', bad: true, bar: A[1].p / 100 });
-    out.push({ text: `Third ally: rain in ${clock(Math.max(0, rain))}`, bad: rain < 120, bar: T.go ? undefined : A[2].r / 100 });
+    out.push({ text: T.go ? `Third ally: rain in ${clock(Math.max(0, rain))}` : `Third ally: ${Math.round(A[2].r)}% ready, rain in ${clock(Math.max(0, rain))}`, bad: rain < 120, bar: T.go ? undefined : A[2].r / 100 });
     out.push(T.go ? { text: `Drive Mihirakula away${M ? ` (${Math.round((M.hp / M.maxHp) * 100)}%)` : ''}`, bad: true } : { text: A.every((a, k) => k === 2 || a.r > 0) ? 'Hold the line until all are ready' : 'Give each ally his wish' }); return out;
   },
   risks: (g) => { const K = mine(g, 0, 'yashodharman')[0]; return K ? [alive('King Yashodharman', K)] : []; },
@@ -319,7 +320,8 @@ export const sondani = {
   ending(g) {
     if (g.over === 'victory') return ['Mihirakula bows', 'Mihirakula had bowed before King Yashodharman. By evening the king’s three friends were already arguing about who had done the most.'];
     if (g.task.end === 'king') return ['King Yashodharman is wounded', 'King Yashodharman was wounded, and his guards carried him to Dashapura. Keep him behind the line.'];
-    if (g.task.end === 'spent') return ['Too few are left', 'The line was held too long by too few. Let the allies carry their share, and attack only when all three are ready.'];
+    if (g.task.end === 'spent') return ['Too few are left', 'King Yashodharman had too few men left. Let them rest between the waves, let the allies carry their share, and attack only when all three are ready.'];
+    if (g.task.out === 2) return ['The rain has come', 'The rain came before King Mihirakula was beaten, and the third ally went home to sow his fields. When all three are ready, attack at once and with every man.'];
     return ['A friend has gone home', 'An ally had gone home, and through the gap came the riders. Ask each of them what he wants, and do not forget it.'];
   },
 };
