@@ -96,7 +96,7 @@ export class Game {
       const x = e.tx + i, y = e.ty + j;
       if (e.def.walkable) { map.setOcc(x, y, 1, e.id, on); continue; }
       map.setBlock(x, y, 1, e.id, on);
-      if (e.kind === 'building' && map.inside(x, y)) map.side[map.idx(x, y)] = on ? e.owner + 1 + (e.built && e.def.door && e.def.door.includes(i + j) ? 4 : 0) : 0;
+      if (e.kind === 'building' && map.inside(x, y)) map.side[map.idx(x, y)] = on ? e.owner + 1 + (e.lane || (e.built && e.def.door && e.def.door.includes(i + j)) ? 4 : 0) : 0; // lane: a barrier of felled trees, over which its own side climbs
     }
   }
   addBuilding(type, owner, tx, ty, built) {

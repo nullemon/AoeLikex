@@ -9,8 +9,8 @@ const M = country.marks, CAMP = tiles(M.Camp), GHAT = tiles(M.Ghat), WOOD = tile
 const X0 = 19, X1 = 37, Y0 = 72, Y1 = 90, YARD = tiles([28, 81]), GATE = tiles([X1 + 3, Y0 + 4]);
 const SITES = [{ name: 'east', foot: tiles([X1 + 6.5, 86]), w: 'e', top: tiles([X1 - 2.5, 86]) }, { name: 'north', foot: tiles([26, Y0 - 7.5]), w: 'n', top: tiles([26, Y0 + 3.5]) }]; // where the wall can be climbed
 const FORCE = { easy: 0.55, standard: 0.74, hard: 0.78 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
-const CUT = 0.04, LADDER = 30, MOST = 8, LEAST = 4, BANK = 25, FILL = 40, BLOCK = 30; // wood a second for each axeman; what everything costs
-const COMES = { easy: 310, standard: 272, hard: 268 }, HEW = { easy: 132, standard: 115, hard: 112 }; // when Bahlol Khan stands in the mountains; seconds he needs for the trees across the road at one place
+const CUT = { easy: 0.05, standard: 0.042, hard: 0.04 }, LADDER = 30, MOST = 8, LEAST = 4, BANK = 25, FILL = 40, BLOCK = 30; // wood a second for each axeman; what everything costs
+const COMES = { easy: 310, standard: 272, hard: 268 }, HEW = { easy: 160, standard: 145, hard: 112 }; // when Bahlol Khan stands in the mountains; seconds he needs for the trees across the road at one place
 const RAIDS = [235, 330, 425, 1e9];
 // A row of four pieces along the wall at one of the two places: the ditch right under it, the bank of earth outside the ditch. Behind the northern wall both lie a little farther out, or the wall would hide them
 const row = (k, what) => [0, 1, 2, 3].map((n) => { const end = n === 0 ? '_a' : n === 3 ? '_b' : n === 2 && what.startsWith('bank') ? '_c' : '', bank = what.startsWith('bank'); return k ? [what + end, O + 22 + 2 * n, O + Y0 - (bank ? 6 : 3)] : [what + end, O + X1 + (bank ? 3 : 1), O + 82 + 2 * n]; });
@@ -34,6 +34,8 @@ const SPOTS = [[83.6, 17.6], [81, 24.8], [77.7, 29.4]].map((p) => {
   return { ...tiles(p), row: [...seen].map((s) => s.split(',').map(Number)) };
 });
 
+const ladders = (T) => T.ladders + (T.queue || 0) + (T.making ? 1 : 0) + T.S.reduce((a, s) => a + s.up, 0); // ladders made or being made
+
 export const ponda = {
   places: { CAMP, WOOD, SPOTS, SITES, GATE, YARD, GHAT, inYard: (u) => inside({ x0: O + X0, y0: O + Y0, x1: O + X1, y1: O + Y1 }, u) }, // for the practice players
   names: ['Marathas', 'Bijapur'], flags: ['maratha', 'bijapur'], nobuild: true, notrain: true, weather: 'fair',
@@ -48,7 +50,7 @@ export const ponda = {
     fort(g, { x0: O + X0, y0: O + Y0, x1: O + X1, y1: O + Y1, owner: 1, gates: [['e', 2]] }); for (const e of g.ents) if (e.kind === 'building') { calm(e); e.seen = true; } SITES.forEach((p, k) => lay(g, k, `ditch_${p.w}`, 'ditch'));
     homes(g, [['town', 21, 79], ['storehouse', 21, 85], ['house', 26, 87], ['house', 29, 87], ['cistern', 26, 81]], 1);
     for (const [x, y] of [[-4, 4], [1, 6], [5, 3], [6, -2], [-1, 1]]) calm(raise(g, 'camp', 0, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
-    put(g, 'shivajiraja', 0, CAMP.x - 3, CAMP.y - 3); put(g, 'mavala', 0, CAMP.x - 5, CAMP.y - 4, 42, 7); put(g, 'archer', 0, CAMP.x - 7, CAMP.y + 2, 10, 5); put(g, 'marathahorse', 0, CAMP.x + 3, CAMP.y - 7, 8, 4);
+    put(g, 'shivajiraja', 0, CAMP.x - 3, CAMP.y - 3); put(g, 'mavala', 0, CAMP.x - 5, CAMP.y - 4, g.difficulty === 'hard' ? 42 : 52, 7); put(g, 'archer', 0, CAMP.x - 7, CAMP.y + 2, 10, 5); put(g, 'marathahorse', 0, CAMP.x + 3, CAMP.y - 7, 8, 4);
     put(g, 'axeman', 0, WOOD.x - 4, WOOD.y + 5, 14, 5); put(g, 'miner', 0, SITES[0].foot.x + 3, SITES[0].foot.y, 8, 3);
     const S = mine(g, 0, 'shivajiraja')[0]; S.maxHp = Math.round(S.maxHp * 1.4); S.hp = S.maxHp;
     put(g, 'muhammadkhan', 1, YARD.x, YARD.y); put(g, 'guardsman', 1, YARD.x + 2, YARD.y + 1, lot(g, 12), 4); put(g, 'swordsman', 1, YARD.x - 1, YARD.y + 3, lot(g, 13), 5); put(g, 'matchlockman', 1, YARD.x + 4, YARD.y + 2, lot(g, 10), 3); put(g, 'archer', 1, YARD.x + 1, YARD.y - 4, lot(g, 10), 5);
@@ -62,19 +64,25 @@ export const ponda = {
     const axes = us.filter((u) => u.type === 'axeman'), diggers = us.filter((u) => u.type === 'miner'), men = us.filter((u) => u.type !== 'axeman' && u.type !== 'miner' && u.def.cls !== 'cav'), resting = (u) => !u.order || u.order.t === 'wait';
     const out = foes.filter((v) => !v.holds); for (const u of us) { // men hit from the wall do not look for a way in to the marksman: there is none
       const under = !u.def.projectile && !this.places.inYard(u) && !out.some((w) => far(u, w) < 8); if (under && !u.firm) { u.firm = 1; u.kept = 1; } else if (!under && u.kept) { delete u.firm; delete u.kept; }
-      if (u.def.projectile || this.places.inYard(u)) continue; u.scanT = 3; const t = u.order && u.order.t === 'attack' && g.byId.get(u.order.id), v = nearest(u, out.filter((w) => far(u, w) < 8 && !w.fled)); if (v && (!u.order || u.order.t === 'wait' || t && t.holds)) g.cmdAttack([u], v); else if (t && t.holds) g.cmdStop([u]);
+      if (u.def.projectile || this.places.inYard(u)) continue; if (u === S) { const v = u.order && u.order.t === 'attack' && g.byId.get(u.order.id); if (v && v.holds) { u.order = null; u.path = null; } continue; } // he stays by his men and strikes only whoever comes to him, by the rule for all leaders (js/game.js, tied)
+      u.scanT = 3; const t = u.order && u.order.t === 'attack' && g.byId.get(u.order.id), v = nearest(u, out.filter((w) => far(u, w) < 8 && !w.fled)); if (v && (!u.order || u.order.t === 'wait' || t && t.holds)) g.cmdAttack([u], v); else if (t && t.holds) g.cmdStop([u]);
     }
-    if (g.time > 4) once('start', 'The axes are at work in the forest, and the miners before the wall.'); if (g.time > 105) once('left', 'Bahlol Khan has left Miraj. Send the axes to the mountain road.', true);
+    if (g.time > 4) once('start', 'The axes are at work in the forest, and the miners before the wall.'); if (g.time > 20) once('road', 'Three places on the mountain road can be closed with trees, for 30 wood each. Their rings show on the small map.'); if (g.time > 105) { const n = T.B.filter((b) => b.level).length; once('left', n ? `Bahlol Khan has left Miraj. ${n} of the three places on his road ${n > 1 ? 'are' : 'is'} closed.` : 'Bahlol Khan has left Miraj. Send the axes to the mountain road.', true); }
+
+    // ---- who is lost at the work is followed by others from the camp: the way to the wall can always be finished
+    for (const [type, who, least, n, wait, lost, come] of [['miner', diggers, T.S.some((s) => s.step > 2) ? 0 : 3, 6, 25, 'Hardly a miner is left. Others are coming from the camp.', 'New miners have come from the camp. Send them to the wall, and soldiers with them.'], ['axeman', axes, 4, 8, 30, 'Hardly an axeman is left. Others are coming from the camp.', 'New men with axes have come from the camp.']]) {
+      const key = 'more_' + type; if (who.length >= least) { T[key] = 0; continue; } if (!T[key]) { T[key] = g.time + wait; say(g, lost, true); } else if (g.time > T[key]) { T[key] = 0; put(g, type, 0, CAMP.x + 2, CAMP.y - 3, n, 4); ping(g, CAMP); say(g, come); }
+    }
 
     // ---- the axes: the forest gives wood, the road takes it
-    T.cutters = axes.filter((u) => far(u, WOOD) < GROVE && resting(u)).length; T.wood += T.cutters * CUT * dt;
+    T.cutters = axes.filter((u) => far(u, WOOD) < GROVE && resting(u)).length; T.wood += T.cutters * CUT[g.difficulty] * dt;
     SPOTS.forEach((p, k) => {
       const b = T.B[k], hands = axes.filter((u) => far(u, p) < 6 && resting(u)).length, level = b.level || 0; if (b.gone || level || !hands || foes.some((v) => !v.holds && far(v, p) < 4)) return;
       const want = Math.min(BLOCK * (1 - b.part), hands * 0.17 * dt, T.wood); if (want < 0.01) { once('nowood' + Math.floor(g.time / 60), 'There is no wood left for the road.', true); return; } T.wood -= want; b.part += want / BLOCK;
       if (b.part > 0.98) {
-        b.part = 0; b.level = level + 1; b.left = HEW[g.difficulty]; ping(g, p); { for (const [x, y] of p.row) if (g.canPlace(0, 'wall', O + x, O + y, true)) { const w = calm(g.addBuilding('wall', 0, O + x, O + y, true)); w.style = 7; w.log = k + 1; w.seen = true; } }
+        b.part = 0; b.level = level + 1; b.left = HEW[g.difficulty]; ping(g, p); { for (const [x, y] of p.row) if (g.canPlace(0, 'wall', O + x, O + y, true)) { const w = calm(g.addBuilding('wall', 0, O + x, O + y, true)); w.style = 7; w.log = k + 1; w.seen = true; g.stand(w, false); w.lane = 1; g.stand(w, true); } } // our own men climb over the trunks
         for (const u of g.ents) if (u.kind === 'unit' && !u.dead && !g.map.passable(Math.floor(u.x), Math.floor(u.y))) { const q = g.map.nearestPassable(Math.floor(u.x - 2), Math.floor(u.y + 2)); if (q) { u.x = q[0] + 0.5; u.y = q[1] + 0.5; u.path = null; } }
-        say(g, 'The road is closed with trees. That buys us time.');
+        say(g, 'The road is closed with trees. That buys us time. Our own men can climb over them.');
       }
     });
 
@@ -83,7 +91,7 @@ export const ponda = {
       const s = T.S[k], hands = diggers.filter((u) => far(u, p.foot) < R && resting(u)).length; if (s.step > 2) return;
       if (!s.paid && s.step) { const cost = s.step === 1 ? BANK : FILL; if (!hands) return; if (T.wood < cost) { once('dig' + s.step + k, s.step === 1 ? 'The miners need wood for the bank.' : 'The miners need wood to fill the ditch.'); return; } T.wood -= cost; s.paid = 1; }
       s.part += (hands / 8) * dt / WORK[s.step]; if (s.step === 1) { const high = s.part > 0.6 ? 2 : s.part > 0.15 ? 1 : 0; if (high > (s.high || 0)) { s.high = high; lay(g, k, `bank_${p.w}${high}`, 'bank'); } } if (s.part < 1) return; s.part = 0; s.paid = 0; s.step++; ping(g, p.foot);
-      if (s.step === 1) { say(g, 'Muhammad Khan is digging too. He has found our mine.', true); for (const u of diggers) if (far(u, p.foot) < R) u.hp = Math.max(8, u.hp * 0.6); }
+      if (s.step === 1) { say(g, 'Muhammad Khan has found our mine. Soon his gate will open: put soldiers beside the miners!', true); for (const u of diggers) if (far(u, p.foot) < R) u.hp = Math.max(8, u.hp * 0.6); }
       else if (s.step === 2) { lay(g, k, `bank_${p.w}`, 'bank'); say(g, 'A bank of earth, close to the wall. Behind it we are safe.'); } else { lay(g, k, `ditch_${p.w}_full`, 'ditch'); lay(g, k, `bank_${p.w}1`, 'bank'); say(g, 'The ditch is full. Ladders forward!'); }
     });
     const safe = (v) => SITES.some((p, k) => (T.S[k].step > 1 || v.type === 'miner') && far(v, p.foot) < R); // miners work under wooden shields
@@ -110,7 +118,7 @@ export const ponda = {
       if (u.order && u.order.t === 'attack') u.order = null; if (far(u, post) > 1.6) go(g, [u], post); else still(u);
     });
     if (!T.over && g.time > RAIDS[T.raid || 0]) { // at night they come for the ladders
-      T.raid = (T.raid || 0) + 1; ping(g, GATE); say(g, 'The gate opens! They want to burn the ladders.', true); const k = T.S[1].step > T.S[0].step ? 1 : 0; for (const u of put(g, 'swordsman', 1, GATE.x, GATE.y, lot(g, 6 + T.raid), 3)) u.sally = k + 1;
+      T.raid = (T.raid || 0) + 1; ping(g, GATE); say(g, T.ladders ? 'The gate opens! They want to burn the ladders.' : 'The gate opens! They want to drive us from the ditch.', true); const k = T.S[1].step > T.S[0].step ? 1 : 0; for (const u of put(g, 'swordsman', 1, GATE.x, GATE.y, lot(g, 6 + T.raid), 3)) u.sally = k + 1;
     }
     SITES.forEach((p, k) => { const s = T.S[k], in_ = foes.filter((u) => u.sally === k + 1 && far(u, p.foot) < 3.5).length, ours = near(g, 0, p.foot, R).length; s.burn = in_ > ours ? (s.burn || 0) + dt : 0; if (s.burn > 6 && T.ladders) { s.burn = 0; T.ladders--; const b = g.addBuilding('ladder_burnt', 0, Math.floor(p.foot.x) + 1, Math.floor(p.foot.y) + (T.burnt = (T.burnt || 0) + 1) - 2, true); calm(b); b.seen = true; say(g, 'They have burned a ladder!', true); } });
     for (const u of foes) if (u.sally) { const p = SITES[u.sally - 1].foot, t = nearest(u, us.filter((v) => far(v, u) < 6)); if (t) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else go(g, [u], p); }
@@ -145,7 +153,7 @@ export const ponda = {
   act(g, key) {
     const T = g.task; if (T.won) return;
     if (key === 'ladder') {
-      const up = T.S.reduce((a, s) => a + s.up, 0); if (T.ladders + (T.queue || 0) + (T.making ? 1 : 0) + up >= MOST) return; if (T.wood < LADDER) { if (!(g.time < T.short + 4)) { T.short = g.time; say(g, T.B.some((b) => b.level) ? 'No wood for ladders! We put too much on the road.' : 'No wood for ladders yet.', true); } return; }
+      const up = T.S.reduce((a, s) => a + s.up, 0); if (T.ladders + (T.queue || 0) + (T.making ? 1 : 0) + up >= MOST) return; if (T.wood < LADDER) { if (!(g.time < T.short + 4)) { T.short = g.time; say(g, ladders(T) ? 'There is no wood for another ladder yet.' : T.B.some((b) => b.level) ? 'No wood for ladders! We put too much on the road.' : 'No wood for ladders yet.', true); } return; }
       T.wood -= LADDER; if (T.making) T.queue = (T.queue || 0) + 1; else T.making = g.time + 7;
     }
     if (key === 'climb') {
@@ -158,13 +166,13 @@ export const ponda = {
     const T = g.task, S = mine(g, 0, 'shivajiraja')[0], out = [], up = T.S.reduce((a, s) => a + s.up, 0), made = T.ladders + (T.queue || 0) + (T.making ? 1 : 0);
     if (T.won) return ['Ponda is taken'];
     out.push(`Wood: ${Math.floor(T.wood)}, men cutting: ${T.cutters || 0}`, `Ladders: ${up ? `${up} on the wall, ` : ''}${made} ready`);
-    SITES.forEach((p, k) => { const s = T.S[k]; if (s.step > 2) out.push(`Way to the ${p.name} wall is ready`); else if (!k || s.part || s.step > 1) out.push({ text: `${['Mine', 'Bank', 'Ditch'][s.step]} at the ${p.name} wall`, bar: s.part }); });
-    const closed = T.B.filter((b) => b.level && !b.gone).length; out.push(`Mountain road: ${closed ? `${closed} of 3 closed` : 'open'}`);
+    SITES.forEach((p, k) => { const s = T.S[k]; if (s.step > 2) out.push(`Way to the ${p.name} wall is ready`); else if (!k || s.part || s.step > 1) out.push({ text: `${['Mine', `Bank (${BANK} wood)`, `Filling the ditch (${FILL} wood)`][s.step]} at the ${p.name} wall`, bar: s.part }); });
+    const closed = T.B.filter((b) => b.level && !b.gone).length; out.push(`Mountain road: ${closed ? `${closed} of 3 closed` : 'open'}. A barrier takes ${BLOCK} wood`); if (T.S.some((s) => s.step > 2) && !up) out.push(made < LEAST ? `“Ladders forward!” needs ${LEAST} ladders` : 'Soldiers on foot to the ditch, then “Ladders forward!”');
     if (T.army) { const b = T.B[T.hewn]; out.push(b ? { text: `They cut through in ${clock(b.left)}`, bar: 1 - b.left / HEW[g.difficulty], bad: true } : { text: 'Bahlol Khan is on the march', bad: true, bar: Math.max(0, 1 - (T.near || 90) / 90) }); } else if (g.time > 105) out.push(`Bahlol Khan here in ${clock(COMES[g.difficulty] - g.time)}`);
     if (T.over) out.push(`Soldiers of the fort: ${T.left}`); out.push({ text: 'Chhatrapati Shivaji Maharaj', bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
   risks: (g) => [alive('Chhatrapati Shivaji Maharaj', mine(g, 0, 'shivajiraja')[0]), g.task.army && { text: 'Bahlol Khan is near', bad: true }],
-  rings(g) { const T = g.task; if (T.won) return []; return [{ x: WOOD.x, y: WOOD.y, r: GROVE }, ...SPOTS.filter((p, k) => g.time > 105 && !T.B[k].gone).map((p) => ({ x: p.x, y: p.y, r: 6, bad: !T.B[SPOTS.indexOf(p)].level })), ...SITES.map((p) => ({ x: p.foot.x, y: p.foot.y, r: R }))]; },
+  rings(g) { const T = g.task; if (T.won) return []; return [{ x: WOOD.x, y: WOOD.y, r: GROVE }, ...SPOTS.filter((p, k) => !T.B[k].gone).map((p) => ({ x: p.x, y: p.y, r: 6, bad: !T.B[SPOTS.indexOf(p)].level })), ...SITES.map((p) => ({ x: p.foot.x, y: p.foot.y, r: R }))]; },
 
   ending(g) {
     const T = g.task; if (g.over === 'victory') return ['Ponda is taken', 'The ladders held, and Ponda was taken before the other army was over the mountains.'];

@@ -185,9 +185,13 @@ const app = {
     this.hacked = hacking(g) ? (this.hacked || 0) + this.look : 0; this.look = 0;
     if (this.hacked >= 10) { g.stats[0].advised = true; this.hacked = 0; this.ui.toast(`Elephants and engines break walls. The ${BUILDINGS.elephantpen.name} has them.`, '', 9000); }
   },
+  // One event that goes wrong is noted once in the console; all others and the rest of the picture go on, and it is never tried again.
   handleEvents() {
+    for (const ev of this.game.events.splice(0)) try { this.handleEvent(ev); } catch (e) { const why = ev.type + ': ' + (e && e.message); if (!(this.faults ||= new Set()).has(why)) { this.faults.add(why); console.error('event ' + why, e); } }
+  },
+  handleEvent(ev) {
     const g = this.game, R = this.renderer, a = this.audio;
-    for (const ev of g.events) {
+    {
       const seen = ev.x === undefined || g.visibleAt(ev.x, ev.y);
       if (seen && (ev.type === 'hit' || ev.type === 'shoot' || ev.type === 'death')) this.music.blow(ev.type === 'death' ? 2.5 : 1);
       if (ev.x !== undefined && (ev.type === 'hit' || ev.type === 'shoot' || ev.type === 'collapse')) this.life.noise(ev.x, ev.y, ev.type === 'collapse' ? 4 : 1);
@@ -248,7 +252,6 @@ const app = {
         }
       }
     }
-    g.events.length = 0;
   },
   finish() {
     const g = this.game, won = g.over === 'victory', s = g.stats;
