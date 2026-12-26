@@ -286,12 +286,12 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Rijtel | RAI-tul | ɾˈəjtəl | Dutch *ij* |
 | Lachit | LAA-sit | lˈɑːsɪt | लाचित; in Assam the ch is said like s. Not sure which form the owner wants; the Hindi way would be LAA-chit |
 | Lachit’s | LAA-sits | lˈɑːsɪts | as above |
-| Borphukan | bor-PHOO-kun | bɔːɾpʰˈuːkən | বৰফুকন, a title |
+| Borphukan | bor-PHOO-kun | bˌɔːɾpʰˈuːkˌɔːn | বৰফুকন, a title |
 | Ahom | AA-hohm | ˈɑːhoːm | आहोम |
 | Ahoms | AA-hohmz | ˈɑːhoːmz |  |
 | Assam | uh-SAAM | əsˈɑːm | असम; the usual English form |
-| Assamese | uh-saa-MEEZ | əsɑːmˈiːz | English word |
-| Guwahati | goo-waa-HAA-tee | ɡʊʋɑːhˈɑːʈiː | गुवाहाटी |
+| Assamese | uh-saa-MEEZ | ˌæsəmˈiz | English word |
+| Guwahati | goo-waa-HAA-tee | ɡˌʊwəhˈɑːtiː | गुवाहाटी |
 | Itakhuli | ee-taa-KHOO-lee | iːtɑːkʰˈuːliː | not sure |
 | Bagh Hazarika | BAAGH huh-ZAA-ri-kaa | bˈɑːɡʰ həzˈɑːɾɪkɑː | बाघ हज़ारिका |
 | Firuz | fee-ROOZ | fiːɾˈuːz | फ़िरोज़ |
@@ -304,13 +304,13 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Alaboi | uh-LAA-boy | əlˈɑːbɔj | আলাবৈ; not sure |
 | Madanavati | muh-dun-aa-WUH-tee | mədənˈɑːʋətiː | मदनावती; not sure |
 | Mir Nawab | MEER nuh-WAAB | mˈiːɾ nəʋˈɑːb | मीर नवाब |
-| Atan Burhagohain | aa-TUN boo-raa-goh-HAAIN | ɑːtˈʌn bʊɾɑːɡoːhˈɑ̃ːɪ | a title; the first name is not sure |
+| Atan Burhagohain | aa-TUN boo-raa-goh-HAAIN | ˌɑːtˈʌn bˌuːɾɑːɡoːhˈɑːiː | a title; the first name is not sure |
 | Saraighat | suh-raai-GHAAT | səɾɑːɪɡʰˈɑːʈ | सराईघाट |
 | Andharubali | aan-dhaa-roo-BAA-lee | ɑːndʰɑːɾuːbˈɑːliː | not sure |
 | Aswakranta | ush-wuh-KRAAN-taa | əʃʋəkɾˈɑːntɑː | अश्वक्रान्ता |
 | Gargaon | gur-GAAWN | ɡəɾɡˈɑ̃ːʋ | গড়গাঁও, the Ahom capital |
 | Dadara | duh-DUH-raa | dədˈʌɾɑː | a village; not sure |
-| Persian | PUR-zhun | pˈʌɾʃən | English word; may be left to the model |
+| Persian | PUR-zhun | pˈɜɹʒən | English word; may be left to the model |
 | Sanga | SAAN-gaa | sˈɑːŋɡɑː | साँगा; the first vowel is a little nasal |
 | Sanga’s | SAAN-gaaz | sˈɑːŋɡɑːz |  |
 | Rana’s | RAA-naaz | ɾˈɑːɳɑːz |  |
@@ -353,7 +353,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Berar | bay-RAAR | beːɾˈɑːɾ | बेरार; the same as in Bajirao’s list |
 | Deccan | DEK-un | dˈɛkən | the usual English form; Hindi दक्कन |
 | Sonpet | SOHN-payt | sˈoːnpeːʈ | सोनपेठ; not sure how long the second vowel is |
-| Godavari | goh-DAA-vuh-ree | ɡoːdˈɑːʋəɾiː | गोदावरी |
+| Godavari | goh-DAA-vuh-ree | ɡˌOdˈɑːʋʌɾiː | गोदावरी |
 | Golconda | gohl-KOHN-daa | ɡoːlkˈoːndɑː | गोलकोंडा |
 | Suhail | soo-HAYL | sʊhˈɛːl | सुहैल |
 | Rahim | ruh-HEEM | ɾəhˈiːm | रहीम |
@@ -443,8 +443,8 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Chola | CHOH-luh | ʧˈoːlə | चोल; in Tamil the l is a sound of its own, between r and l |
 | Cholas | CHOH-luz | ʧˈoːləz | चोल |
 | Vengi | VAYN-gee | ʋˈeːŋɡiː | वेंगी |
-| Jayasimha | juh-yuh-SIM-huh | ʤəjəsˈɪmhə | जयसिंह |
-| Jayasimha’s | juh-yuh-SIM-huz | ʤəjəsˈɪmhəz | जयसिंह |
+| Jayasimha | juh-yuh-SIM-huh | ʤˌʌjʌsˈɪmhʌ | जयसिंह |
+| Jayasimha’s | juh-yuh-SIM-huz | ʤˌʌjʌsˈɪmhʌz | जयसिंह |
 | Araiyan Rajarajan | uh-RI-yun raa-juh-RAA-jun | əɾˈIjən ɾɑːʤəɾˈɑːʤən | अरैयन राजराजन; Tamil, not sure |
 | Rajaraja | raa-juh-RAA-juh | ɾɑːʤəɾˈɑːʤə | राजराज |
 | Narendra | nuh-RAYN-druh | nəɾˈeːndɾə | नरेंद्र |
@@ -452,14 +452,14 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Tungabhadra | toong-guh-BHUD-raa | tʊŋɡəbʰˈʌdɾɑː | तुंगभद्रा |
 | Ganges | GAN-jeez | ɡˈænʤiːz | the English word; in Hindi गंगा |
 | Mahipala | muh-hee-PAA-luh | məhiːpˈɑːlə | महीपाल |
-| Thiruvalangadu | ti-roo-vaa-lung-GAA-doo | tɪɾʊʋɑːləŋɡˈɑːɖʊ | तिरुवालंगाडु; Tamil, not sure |
-| Gangaikonda Cholapuram | gung-GI-kon-duh choh-luh-POO-rum | ɡəŋɡˈIkoɳɖə ʧoːləpˈʊɾəm | गंगैकोंड चोलपुरम |
+| Thiruvalangadu | ti-roo-vaa-lung-GAA-doo | tˌɪɾuːʋɑːlʌŋɡˈɑːduː | तिरुवालंगाडु; Tamil, not sure |
+| Gangaikonda Cholapuram | gung-GI-kon-duh choh-luh-POO-rum | ɡˌʌŋɡIkˈoːndɑː ʧˌoːləpˈʊɾʌm | गंगैकोंड चोलपुरम |
 | Srivijaya | shree-vi-JUH-yuh | ʃɾiːʋɪʤˈʌjə | श्रीविजय; the Indian way; in Indonesia sree-wi-JAA-yaa |
 | Sangrama | sung-GRAA-muh | səŋɡɾˈɑːmə | संग्राम |
 | Sumatra | soo-MAA-truh | sʊmˈɑːtɾə | सुमात्रा |
 | Palembang | paa-lem-BAANG | pɑːlɛmbˈɑːŋ | पालेमबांग; not sure of the stress |
 | Barus | BAA-roos | bˈɑːɾʊs | बारुस; not sure |
-| Thanjavur | tun-JAA-voor | tənʤˈɑːʋuːɾ | तंजावुर |
+| Thanjavur | tun-JAA-voor | tˌʌnʤɑːʋˈuɾ | तंजावुर |
 | Tamil | TUH-mil | tˈʌmɪl | तमिल |
 | Tanaji | taa-NAA-jee | tɑːnˈɑːʤiː | तानाजी |
 | Malusare | maa-loo-suh-RAY | mɑːlʊsəɾˈeː | मालुसरे |
@@ -481,12 +481,12 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Prataparudra | pruh-taa-puh-ROOD-ruh | pɾətɑːpəɾˈʊdɾə | प्रतापरुद्र |
 | Chandupatla | chun-doo-PUT-laa | ʧəndʊpˈʌʈlɑː | चंदुपटला; Telugu, not sure |
 | Rajaraja’s | raa-juh-RAA-juz | ɾɑːʤəɾˈɑːʤəz | राजराज |
-| Kandalur Salai | KAAN-duh-loor SAA-lI | kˈɑːndəluːɾ sˈɑːlI | कांदलूर शालै; Tamil, not sure |
+| Kandalur Salai | KAAN-duh-loor SAA-lI | kˌɑːndʌlˈuɾ sˈɑːlI | कांदलूर शालै; Tamil, not sure |
 | Kerala | KAY-ruh-luh | kˈeːɾələ | केरल |
 | Cheras | CHAY-ruz | ʧˈeːɾəz | चेर |
 | Pandyas | PAAN-dyuz | pˈɑːɳɖjəz | पांड्य |
-| Saktivarman | shuk-ti-VUR-mun | ʃəktɪʋˈʌɾmən | शक्तिवर्मन |
-| Jata Choda | JUH-taa CHOH-duh | ʤˈʌʈɑː ʧˈoːɖə | जटा चोड; not sure |
+| Saktivarman | shuk-ti-VUR-mun | ʃˌʌktiːʋˈʌɾmˌʌn | शक्तिवर्मन |
+| Jata Choda | JUH-taa CHOH-duh | ʤˈʌtɑː ʧˈoːdɑː | जटा चोड; not sure |
 | Kundavai | koon-duh-VI | kʊndəʋˈI | कुंदवै |
 | Satyashraya | sut-YAASH-ruh-yuh | sətjˈɑːʃɾəjə | सत्याश्रय |
 | Satyashraya’s | sut-YAASH-ruh-yuz | sətjˈɑːʃɾəjəz | सत्याश्रय |

@@ -11,6 +11,7 @@ export { pune } from './shivaji_pune.js';
 export { umberkhind } from './shivaji_umber.js';
 export { sinhagad } from './shivaji_sinha.js';
 export { panhala1673 } from './shivaji_sixty.js';
+export { umrani } from './shivaji_umrani.js';
 export { salher } from './shivaji_salher.js';
 export { dindori } from './shivaji_road.js';
 export { panhala, pavankhind, chakan } from './shivaji_rain.js';

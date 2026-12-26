@@ -147,7 +147,7 @@ def itakhuli_story_2(folder):
 def nighthill(s): s.hill([(560, 1400), (700, 1130), (840, 900), (1000, 700), (1160, 560), (1340, 500), (1500, 520), (1680, 640), (1680, 1400)], .30, 3.8, 60, 30, 5)
 def itakhuli_story_3(folder):
     """Bagh Hazarika holds a full water skin on his shoulder and points up a steep dark hill."""
-    s = Scene('itakhuli_story_3', 9031); at = (770, 1384); k = .98; n = ((-190, -730), (-180, -845)); c = G(at, k, False, n); one(s, 'bagh', at, k, False, n, ((150, -720), (270, -800)), (('open', lambda: skinbag(s, (c[0] - 16, c[1] + 22), .72, math.pi + .16), 0), 'point'), (.0, .0), tilt=-6, step=.6, seed=9032)
+    s = Scene('itakhuli_story_3', 9031); at = (770, 1384); k = .98; n = ((-190, -690), (-176, -790)); c = G(at, k, False, n); one(s, 'bagh', at, k, False, n, ((150, -720), (270, -800)), (('open', lambda: skinbag(s, (c[0] - 12, c[1] - 46), .72, math.pi + .16), 0), 'point'), (.0, .0), tilt=-6, step=.6, seed=9032)
     one(s, 'lachit', (230, 1384), .90, False, ((-104, -620), (-40, -540)), ((112, -620), (150, -500)), tilt=-6, seed=9033); s.pale = .8; [pl.cannon(s, cx, cy, .42, False, .06) for cx, cy in ((1330, 512), (1530, 540))]; s.pale = .9; nighthill(s); s.pale = 1.; s.night(.56, 1250, None, 70, []); GR(s, 1400); foot_(s, (60, 1000)); end(s, folder)
 def itakhuli_truth_1(folder):
     """Firuz Khan stands at a river without a boat and gives his sword to an Ahom officer."""
