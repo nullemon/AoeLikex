@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "uncle_story",
+   "parts": [
+    {
+     "picture": "uncle_story_1",
+     "text": "You are <b>Pulakeshin II</b>. When your father died you were a child, and his brother Mangalesha took the throne. Only until you are grown, people said. Now you are grown, and he wants to give it to his own son."
+    },
+    {
+     "picture": "uncle_story_2",
+     "text": "So you left Vatapi with a few friends. Your uncle has the great army, and it carries your own flag."
+    },
+    {
+     "picture": "uncle_story_3",
+     "text": "But an army must eat, and his men take their grain from the villages. You have a store of grain and a few carts. The villages will follow the one who feeds them."
+    }
+   ]
+  }
+ ]
+}

@@ -21,7 +21,7 @@
   ],
   "won": "The pass is still yours, and the army of Malwa is gone. In the villages they will tell this story for a long time.",
   "lost": "The pass is open, and the riders of Malwa are in the valley. You came too late, or with too few.",
-  "truth": "<b>What happened between 1555 and 1560:</b> Rani Durgavati beat Baz Bahadur. The historian Ferishta tells how. Gond foot soldiers held the top of a pass and drew the army of Malwa into an ambush. The Sultan escaped alone. Most of the prisoners, Ferishta says, were killed. Abul Fazl, court writer of the emperor Akbar, adds that she always won against him. We do not know the exact year or place. We chose the pass below her fort of Singorgarh. The village visits and the three attacks are our invention. In 1561 Akbar’s army first drove Baz Bahadur out of Malwa. After that the Mughal empire was her neighbour.",
+  "truth": "<b>What happened between 1555 and 1560:</b> Rani Durgavati beat Baz Bahadur. The historian Ferishta tells how. Gond foot soldiers held the top of a pass and drew the army of Malwa into a trap. The Sultan escaped alone. Most of the prisoners, Ferishta says, were killed. Abul Fazl, court writer of Padshah Akbar, adds that she always won against him. We do not know the exact year or place. We chose the pass below her fort of Singorgarh. The village visits and the three attacks are our invention. In 1561 the Padshah’s army first drove Baz Bahadur out of Malwa. After that the Mughal empire was her neighbour.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.533858/2015.533858.history-of_djvu.txt",
    "https://archive.org/download/in.ernet.dli.2015.82733/2015.82733.Akbar-Nama-Vol-Ii_djvu.txt",
@@ -41,7 +41,7 @@
   "nr": 2,
   "title": "Narrai",
   "when": "Narrai, east of Garha, June 1564",
-  "story": "You are <b>Rani Durgavati</b>. Asaf Khan, one of Akbar’s governors, has come with ten thousand horsemen. At first you had only five hundred men. Your minister Adhar advised you to wait. You answered that it is better to die with honour than to live in shame. Now about five thousand have gathered. Here at Narrai there are high hills all round, and two rivers, the Gaur and the Narmada. The way in is one narrow gorge. His cannon are still on the road. Today he has none. Use today.",
+  "story": "You are <b>Rani Durgavati</b>. Asaf Khan, one of Padshah Akbar’s governors, has come with ten thousand horsemen. At first you had only five hundred men. Your minister Adhar advised you to wait. You answered that it is better to die with honour than to live in shame. Now about five thousand have gathered. Here at Narrai there are high hills all round, and two rivers, the Gaur and the Narmada. The way in is one narrow gorge. His cannon are still on the road. Today he has none. Use today.",
   "hint": "Let the horsemen ride into the gorge, then fall on them from all sides before the cannon arrive.",
   "goals": [
    "Drive the enemy out of the valley",
@@ -95,7 +95,7 @@
   ],
   "won": "Asaf Khan takes his guns back down the road. This evening nobody in the council says a word about caution.",
   "lost": "The gorge belongs to the cannon, and the Rani’s elephant stands alone. In Garha they will never forget her.",
-  "truth": "<b>What happened on the second day:</b> they waited, and in the morning the cannon stood at the pass. Three times her son Bir Narayan drove the enemy back. Then he was wounded and led away, and many went with him. About 300 men stayed. Two arrows struck Rani Durgavati. Her faithful Adhar wanted to carry her away. She refused, and died by her own dagger rather than be captured. Two months later her son fell at Chauragarh, where the women died by fire. Asaf Khan hid most of the treasure from Akbar, who later made him give it up. A smaller Garha went back to her husband’s family.",
+  "truth": "<b>What happened on the second day:</b> they waited, and in the morning the cannon stood at the pass. Three times her son Bir Narayan drove the enemy back. Then he was wounded and led away, and many went with him. About 300 men stayed. Two arrows struck Rani Durgavati. Her faithful Adhar wanted to carry her away. She refused, and died by her own dagger rather than be captured. Two months later her son fell at Chauragarh, where the women chose to die in the fire, the jauhar. Asaf Khan hid most of the treasure from Padshah Akbar, who later made him give it up. A smaller Garha went back to her husband’s family.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.82733/2015.82733.Akbar-Nama-Vol-Ii_djvu.txt",
    "https://en.wikipedia.org/wiki/Rani_Durgavati",

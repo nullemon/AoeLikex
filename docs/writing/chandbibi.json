@@ -2,9 +2,9 @@
  {
   "id": "ahmednagar",
   "nr": 1,
-  "title": "The Breach",
+  "title": "The Gap in the Wall",
   "when": "Ahmadnagar, December 1595 to February 1596",
-  "story": "Ahmadnagar has too many kings. Four parties each want a different one, and one of them has called in the Mughal army. Now it lies around the fort, under Prince Murad, and the caller is sorry. You are <b>Sultana Chand Bibi</b>. You were once regent of Bijapur, and now you hold this fort for a small boy, your brother’s grandson. The enemy is digging under your wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap.",
+  "story": "Ahmadnagar has too many kings. Four parties each want a different one, and one of them has called in the Mughal army. Now it lies around the fort, under Prince Murad, and the man who called it wishes that he had not. You are <b>Sultana Chand Bibi</b>. You once ruled Bijapur for a king who was too young, and now you hold this fort for a small boy, your brother’s grandson. The enemy is digging under your wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap.",
   "hint": "Find the mines before they go off, then hold the gap while the masons build.",
   "goals": [
    "Find two of the mines",
@@ -20,9 +20,9 @@
    "Make room for the masons. They need stones and clay.",
    "It is getting light. The wall is as high as a man!"
   ],
-  "won": "The sun comes up, and there is a wall where the gap was. Out there they have stopped calling you Lady; now they say Queen.",
+  "won": "The sun comes up, and there is a wall where the gap was. Until today they called you Lady. Now even the enemy says Sultana.",
   "lost": "The gap stayed open, and the fort is lost. Nobody can say that you were not standing in it.",
-  "truth": "<b>What happened at Ahmadnagar:</b> on 20 February 1596 a mine blew down a piece of wall about 25 metres long. The defenders had emptied two others. The attacks failed, and by dawn the wall stood two metres high again. Ferishta, who lived in the Deccan then, writes that Chand Bibi stood there in armour, with a veil and a drawn sword. Another writer of the time says that she refused to let elephants be placed before her as a shield. That she fired coins when the shot ran out is tradition. Both sides were hungry, and help was near. In the peace she gave up Berar and kept Ahmadnagar.",
+  "truth": "<b>What happened at Ahmadnagar:</b> in February 1596 a mine blew down a piece of wall about 25 metres long. The defenders had emptied two others. The attacks failed, and by dawn the wall stood two metres high again. Ferishta, who lived in the Deccan then, writes that Sultana Chand Bibi stood there in armour, with a veil and a drawn sword. Another writer of the time says that she refused to let elephants be placed before her as a shield. That she fired coins when the shot ran out is tradition. Both sides were hungry, and help was near. In the peace she gave up Berar and kept Ahmadnagar.",
   "sources": [
    "https://en.wikipedia.org/wiki/Chand_Bibi",
    "https://archive.org/download/historyofriseofm03feri_0/historyofriseofm03feri_0_djvu.txt",
@@ -50,7 +50,7 @@
   "nr": 2,
   "title": "Sonpet",
   "when": "By the Godavari near Sonpet, February 1597",
-  "story": "Chand Bibi has written to Bijapur and Golconda, for the Mughals have taken more than the peace allowed. For once everybody has listened. You are <b>Suhail Khan</b>, general of Bijapur, and three kingdoms have put their armies under you. Across from you stands Rahim, the Khan-i-Khanan, a poet and a dangerous soldier. The battle will last longer than the light. When it is dark, do not let your men run off with plunder. Whoever still has an army at dawn will have won.",
+  "story": "Sultana Chand Bibi has written to Bijapur and Golconda, for the Mughals have taken more than the peace allowed. For once everybody has listened. You are <b>Suhail Khan</b>, general of Bijapur, and three kingdoms have put their armies under you. Across from you stands Rahim, the Khan-i-Khanan, a poet and a dangerous soldier. The battle will last longer than the light. When it is dark, do not let your men run away to rob the carts. If you still have an army in the morning, you win.",
   "hint": "Win the day, gather your scattered men by torchlight, and break Rahim’s centre in the morning.",
   "goals": [
    "Hold the field until sunset",
@@ -60,7 +60,7 @@
   "messages": [
    "The guns have opened a gap in their line!",
    "The sun is going down. Both sides think that they have won.",
-   "Your men are running off to plunder the carts. Call them back!",
+   "Your men are running off to rob the carts. Call them back!",
    "Drums in the dark. Theirs or ours?",
    "They are aiming at the light. Away from the torch!",
    "Another troop has found its way to your torches.",
@@ -68,7 +68,7 @@
   ],
   "won": "At sunrise you still had an army, and Rahim’s line has broken. The three kingdoms have learned what they can do together.",
   "lost": "You are wounded, and your people carry you from the field. The three armies go home on three different roads.",
-  "truth": "<b>What happened near Sonpet:</b> on the first day Suhail Khan’s guns tore the Mughal line apart. In the dark both sides thought that they had won. Many of Suhail Khan’s men went off with plunder. In the morning Rahim beat him with a much smaller force, but was too weak to follow. Abul Fazl writes that understanding a battle is like the blind men and the elephant. In July 1600 Chand Bibi wanted to give up the fort in return for the safety of its people. An officer called it treason, and she was killed. In August the Mughals took Ahmadnagar.",
+  "truth": "<b>What happened near Sonpet:</b> on the first day Suhail Khan’s guns tore the Mughal line apart. In the dark both sides thought that they had won. Many of Suhail Khan’s men went off with what they had taken. In the morning Rahim beat him with a much smaller force, but was too weak to follow. Abul Fazl writes that understanding a battle is like the blind men and the elephant. In 1600 Sultana Chand Bibi wanted to give up the fort in return for the safety of its people. An officer called it treason, and she was killed. In August the Mughals took Ahmadnagar.",
   "sources": [
    "https://archive.org/download/historyofriseofm03feri_0/historyofriseofm03feri_0_djvu.txt",
    "https://archive.org/download/historyofriseofm02firi/historyofriseofm02firi_djvu.txt",

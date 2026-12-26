@@ -29,7 +29,7 @@ const PARTY = [[0], [1], [2], [3], [0, 2], [1, 3], [3, 2], [0, 1]], EVERY = 26, 
 export const palkhed = {
   names: NIZAM, flags: NIZAM_FLAGS, weather: 'fair', nobuild: true, notrain: true,
   land: dry.with({ starts: [[103, 60], [120, 59]], wells: 0, sights: [['well', 63.5, 83.5], ['well', 31.5, 94.5], ['well', 90.5, 65.5], ['well', 63.5, 46.5], ['cart', 29.5, 90.5], ['haystack', 86.5, 59.5], ['haystack', 44.5, 47.5]] }),
-  story: 'You are <b>Peshwa Bajirao</b>, first minister of the Marathas, twenty-seven years old. The Nizam sits in your own town, Pune, with his great guns, and has set up a rival king there. You will not go to him. You will go to the places that he loves. Your men have no guns and no wagons, only horses, spears and a little grain in a bag. When he hears where you are, he will come running, and guns do not run. Near Palkhed lies dry, broken land. Bring him there.',
+  story: 'You are <b>Peshwa Bajirao</b>, first minister of the Marathas, twenty-seven years old. The Nizam sits in your own town, Pune, with his great guns, and has set up a rival king there. You will not go to him. You will go to the places that he loves. Your men have no guns and no wagons, only horses, spears and a little grain in a bag. When he hears where you are, he will hurry after you, and heavy guns cannot hurry. Near Palkhed lies dry, broken land. Bring him there.',
   hint: 'Lead the Nizam from place to place until his guns are left behind, then shut him in at Palkhed.',
 
   setup(g) {
@@ -121,9 +121,9 @@ export const palkhed = {
   },
   risks: (g) => { const T = g.task, d = off(T.L.x, T.L.y, RIVER); return [alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), T.phase === 'ride' ? d < 12 && { text: `Nizam to the river: ${Math.max(0, Math.round(d - 4))} steps`, bad: true, more: true } : { text: `Water ${T.home} of 4`, bad: T.home > 1 }, T.phase !== 'ride' && until('Time', T.t + LAST - g.time, true), atLeast(soldiers(g, 0).length, 5, true)]; },
 
-  truth: '<b>What happened in 1728:</b> Peshwa Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur. The Nizam, thirty years older and a famous general, hurried after him without his heavy guns. On 25 February he was surrounded near Palkhed, without water or food. There was little fighting. On 6 March he signed a peace, dropped the rival king, and accepted the right of the Marathas to a share of the Deccan’s taxes. Two centuries later Field Marshal Montgomery called the campaign a masterpiece. The villages paid for it. The Peshwa’s riders lived by plunder, and the Nizam’s army laid waste the country around Pune.',
+  truth: '<b>What happened in 1728:</b> Peshwa Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur. The Nizam, thirty years older and a famous general, hurried after him without his heavy guns. In the last days of February he was surrounded near Palkhed, without water or food. There was, by most accounts, little fighting. On 6 March he signed a peace, dropped the rival king, and accepted the right of the Marathas to a share of the Deccan’s taxes. Two centuries later Field Marshal Montgomery called the campaign a masterpiece. The villages paid for it. The Peshwa’s riders took their food from the land, and the Nizam’s army destroyed the country around Pune.',
   ending(g) {
-    if (g.over === 'victory') return ['The Nizam asks for terms', 'The Nizam asks for terms, and there was hardly a battle. Give his men water.'];
+    if (g.over === 'victory') return ['The Nizam asks for peace', 'The Nizam asks for peace, and there was hardly a battle. Give his men water.'];
     return [{ peshwa: 'The Peshwa must leave the field', men: 'Too few are left' }[g.task.end] || 'The Nizam has found water', 'The Nizam’s guns found you, or he found water. Ride further next time, and turn later.'];
   },
 };
@@ -235,7 +235,7 @@ export const jaitpur = {
   },
   risks: (g) => { const T = g.task; return [!T.free && { text: `Fort ${Math.max(0, Math.round(T.fort * 100))}%`, bad: T.fort < 0.35 }, T.son === 1 && { text: 'Stop Qaim Khan!', bad: true }, alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), until('Rains', PATIENCE - g.time, true), atLeast(soldiers(g, 0).length, 6, true)]; },
 
-  truth: '<b>What happened in 1729:</b> Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March. In the game you must still free him. Together they shut in Bangash. His son Qaim Khan came with fresh troops and was beaten. Then Bangash held Jaitpur for months while his men starved. In May the Peshwa went home before the rains. The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word. The Maharaja gave the Peshwa about a third of his lands. And he gave him Mastani, by most accounts his daughter by a Muslim mother. The Peshwa’s family never accepted her.',
+  truth: '<b>What happened in 1729:</b> Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March. In the game you must still free him. Together they shut in Bangash. His son Qaim Khan came with fresh troops and was beaten. Then Bangash held Jaitpur for months while his men starved. In May the Peshwa went home before the rains. The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word. The Maharaja gave the Peshwa about a third of his lands. And Mastani came to live with him; by most accounts she was the Maharaja’s daughter, and her mother was a Muslim. The Peshwa’s family never accepted her.',
   ending(g) {
     if (g.over === 'victory') return ['Bundelkhand is free', 'Maharaja Chhatrasal is free, and Bundelkhand with him. Bangash may go home if he keeps the peace.'];
     return [{ peshwa: 'The Peshwa must leave the field', men: 'Too few are left', son: 'Father and son have met', time: 'The rains are here' }[g.task.end] || 'Jaitpur has fallen', 'The help came too late for Maharaja Chhatrasal. Close the ring faster, and keep riders ready for the son.'];
@@ -252,7 +252,7 @@ const guns = (p) => Math.min(...TRENCH.map((t) => far(t, p)));
 export const delhi = {
   names: ['Marathas', 'Mughals'], flags: ['peshwa', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
   land: city.with({ starts: [[48, 85], [12, 58]], wells: 0, sights: [['well', 24.5, 44.5], ['well', 33.5, 70.5], ['well', 48.5, 81.5], ['haystack', 48.5, 55.5], ['haystack', 80.5, 58.5], ['fruittree', 28.5, 81.5], ['fruittree', 30.5, 81.5], ['fruittree', 29.5, 79.5]] }),
-  story: 'Three of the emperor’s generals are looking for you near Mathura. They are sitting at a feast, because they have heard that you were beaten and ran away. You are Peshwa Bajirao, and you have ridden round them. In front of you lies Delhi. You saw it once as a young man, riding with your father. You could take it. You will not: a burnt Delhi is worth nothing, and a frightened one may be worth Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over.',
+  story: 'Three of the emperor’s generals are looking for you near Mathura. They are sitting at a feast, because they have heard that you were beaten and ran away. You are Peshwa Bajirao, and you have ridden round them. In front of you lies Delhi. You saw it once as a young man, riding with your father. You could take it. You will not: if you burn Delhi, you get nothing, but if you only frighten it, the emperor may give you Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over.',
   hint: 'Beat the force that comes out of the gate, and be gone before the armies return.',
 
   setup(g) {
@@ -368,7 +368,7 @@ const EAT = 230, OUTGO = 175, STEP = 0.5, LIMIT = 8; // seconds for his stores; 
 export const bhopal = {
   names: NIZAM, flags: NIZAM_FLAGS, weather: 'fair', nobuild: true, notrain: true,
   land: lake.with({ starts: [[78, 15], [52, 60]], wells: 0, sights: [['well', 49.5, 65.5], ['well', 60.5, 61.5], ['well', 45.5, 60.5], ['fire', 80.5, 12.5], ['haystack', 36.5, 29.5], ['haystack', 38.5, 31.5], ['haystack', 19.5, 38.5], ['haystack', 21.5, 40.5], ['haystack', 51.5, 4.5], ['haystack', 53.5, 6.5]] }),
-  story: 'The emperor has called for the old Nizam, the man you caught at Palkhed. He is back with thirty thousand men and the best guns in India. This time he will not leave them behind. So let him keep them. You are Peshwa Bajirao, and you can wait. He has gone into Bhopal, with the lake at his back, and feels safe there. Your brother Chimaji stands on the Tapti and lets no help come from the south. Now keep every sack of grain out of that town.',
+  story: 'The emperor has called for the old Nizam, the man you caught at Palkhed. He is back with a great army and the best guns in India. This time he will not leave them behind. So let him keep them. You are Peshwa Bajirao, and you can wait. He has gone into Bhopal, with the lake at his back, and feels safe there. Your brother Chimaji stands on the Tapti and lets no help come from the south. Now keep every sack of grain out of that town.',
   hint: 'Stay out of reach of the guns, and take away the grass, the grain and the road.',
 
   setup(g) {
@@ -463,7 +463,7 @@ export const bhopal = {
 
   truth: '<b>What happened at Bhopal:</b> hunger decided it. There was a sharp fight on 24 December 1737, and the Nizam’s guns did great harm. But no grain and no help came through. He tried to march away under the cover of his cannon, some three miles a day, and still could not get free. In January 1738, at Doraha, he promised Peshwa Bajirao Malwa and five million rupees. Rajputs and Bundelas had fought in his ranks. One account says that the Marathas spoiled the water; the letters that we read do not. The Peshwa died on 28 April 1740 by the Narmada, of a sudden fever, aged thirty-nine. He left heavy debts.',
   ending(g) {
-    if (g.over === 'victory') return ['The Nizam asks for terms again', 'The Nizam asks for terms. You have beaten the best guns in India by leaving them alone.'];
+    if (g.over === 'victory') return ['The Nizam asks for peace again', 'The Nizam asks for peace. You have beaten the best guns in India by leaving them alone.'];
     return [{ peshwa: 'The Peshwa must leave the field', men: 'Too few are left', fed: 'Bhopal has food for months' }[g.task.end] || 'The Nizam has got away', 'The guns broke through. Do not ride at them; ride at what feeds them.'];
   },
 };

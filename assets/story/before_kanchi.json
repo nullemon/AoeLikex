@@ -1,0 +1,25 @@
+{
+ "pages": [
+  {
+   "voice": "kanchi_story",
+   "parts": [
+    {
+     "picture": "kanchi_story_1",
+     "text": "You are <b>Samrat Samudragupta</b>. For months you have marched along the eastern coast, and king after king has bowed. Now you stand before Kanchi, more than a thousand kilometres from home."
+    },
+    {
+     "picture": "kanchi_story_2",
+     "text": "Prince Vishnugopa holds the city for his young nephew. Three kings have come to help him, and each has his camp outside the walls."
+    },
+    {
+     "picture": "kanchi_story_3",
+     "text": "Take them alive. Then you must decide what to do with them."
+    },
+    {
+     "picture": "kanchi_story_4",
+     "text": "A prisoner’s treasure pays for many swords. But his people will want him back, and your road home is long."
+    }
+   ]
+  }
+ ]
+}
