@@ -102,3 +102,5 @@ exit 2  mkdir -p render-out/chola_a && FR=0,1,2,3,4,5,6,7,8,9,10,11 SAMPLES=12 p
 sh: 1: cannot create render-out/chola_a/cholaship-7.log: Is a directory
 exit 2  mkdir -p render-out/boats2draft && python3 tools/blender/boats.py render-out/boats2draft wake > render-out/boats2draft/wake.log 2>&1
 sh: 1: cannot create render-out/boats2draft/wake.log: Is a directory
+exit 2  mkdir -p render-out/boats2draft && python3 tools/blender/boats.py render-out/boats2draft wake > render-out/boats2draft/wake.log 2>&1
+sh: 1: cannot create render-out/boats2draft/wake.log: Is a directory
