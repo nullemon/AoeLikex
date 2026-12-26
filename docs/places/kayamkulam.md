@@ -75,3 +75,32 @@ Trees, fields, animals.
 
 ## What may be fought over, and what not
 The lines, the batteries, the open field. The palace is not stormed: Kayamkulam offers terms. **Not targets:** the temples of Krishnapuram (beside the palace) and Oachira (9.136, 76.511), all churches at Kollam and by the lake, the houses. In truth the armies of the king burnt churches, temples and palaces here in May 1742 and plundered temples in 1746, by the Dutch papers; the game does not show it. The Dutch fort was never attacked by Travancore and is not a target.
+
+## As built in the game
+Battle `kayamkulam` (js/missions/marthanda_kayamkulam.js). Three steps on the one land:
+
+1. **The walls are tested.** Six men must stand eight seconds in a ring before the Sima gate (86.5, 31). Archers of Kollam and Achyuta Variyar stand behind the lines; nobody can strike them and they never come out. Whoever leaves ten men there for half a minute is attacked from the gate.
+2. **The drill.** De Lannoy stands in the drill yard (69, 8.5) and takes one group of twelve Nair swordsmen at a time, 120 seconds each, three groups. Men who have been drilled become Musketeers of the Guard, and each group fires together. Four times Kollam’s men come out of the Sima gate at the batteries (82, 27 and 88, 29) and the yard; near the yard they stop the drill.
+3. **The open field.** Kayamkulam’s army stands in three lines at 34 to 49, 47 to 59, north of the mark OpenField, facing the way round the lake. After 400 seconds it is announced, and at 545 seconds (Easy 600, Hard 520) it marches on the camp by itself. The lines come one after another; a line that has lost two men of three goes back. When the last goes back the Raja of Kayamkulam asks for terms.
+
+### Ours or guessed
+- **The open battle is invented** (as the chapter’s text says): the war ended with the siege of the lines in 1747.
+- The test of the walls stands for the failed attack of 1742; six men and eight seconds are ours.
+- Groups of twelve, two minutes, three groups, and that a group fires as one because the mission holds back whoever has loaded first.
+- Four sallies from the Sima gate, their numbers, and that they go back when six of ten are down.
+- Three lines, their numbers (20, 27 and 22 swordsmen with 8, 10 and 9 archers on Standard, times 0.92), and their place on the field: moved north of the mark so that nobody fights at the palace.
+- The Raja of Kayamkulam stands behind his lines and is never struck; no source we read names him or puts him on a field.
+- The way from the camp to the field goes round the head of the lake (62, 13; 43, 20; 41, 32). The ford at Ferry is not used.
+- The whole drill is given to De Lannoy and put beside Kollam; in truth Duijvenschot led it first, at Kalkulam and Mavelikara.
+- Ramayyan Dalawa is with the army; wounded, he is led away.
+
+### Left out of the battle
+The Dutch fort (never attacked, not built), the king’s house, the market and the tank inside the lines, the second wall and the bars, the towers, the mortars of the batteries, the boats (64, 83; 43, 77; 6, 86: no picture of a boat exists yet). The palace of Krishnapuram is four plain houses; the temple beside it is not built and no route passes there.
+
+### Figures and pictures needed
+- De Lannoy: European officer on foot, coat and hat of the 1740s, a cane or a short pike; now the matchlock man.
+- Musketeer of the Guard: Nair with flintlock, mundu, bare chest, cross belt; now the matchlock man.
+- Achyuta Variyar: captain of Kollam on foot, sword and shield; now the guardsman.
+- Raja of Kayamkulam: ruler on foot under a palm-leaf umbrella; now the guardsman.
+- Archer of Kollam: now the archer.
+- A wall of palm trunks, sand and stones with a gate of its own (now the wall in style 7 with the stone gate), a drill yard with a post for targets, the palace of Krishnapuram with steep tiled roofs, long canoes.
