@@ -732,7 +732,7 @@ export const UNITS = {
   camelgun: {
     name: 'Camel Gun', art: 'mughalbow', hp: 110, atk: 26, armor: 1, range: 7.5, cooldown: 5, speed: 2.2, los: 9, pop: 2,
     cls: 'archer', cost: {}, time: 1, radius: 0.42, space: 0.75, projectile: 'ball', sound: 'matchlock', bonus: { cav: 1.4 },
-    desc: 'A small gun on the back of a camel: it is quickly where it is needed. The camel runs off unharmed.',
+    desc: 'A small gun on the back of a camel: it is quickly where it is needed. The camel kneels down and is not harmed.',
   },
   packload: { // nobody strikes at it, and nobody harms the oxen: it is led away, or brought back
     name: 'Load from Surat', art: 'supplycart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.5, los: 4, pop: 0,
@@ -1171,7 +1171,7 @@ export const BUILDINGS = {
   // passive: soldiers do not attack it of their own accord, only when it bars their way. line: laid as a row, from one point to another.
   // names, costs, sturdy (times hp): for each age.
   wall: {
-    name: 'Wall', names: { 1: 'Palisade', 3: 'Granite Wall', 4: 'Red Fort Wall' }, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
+    name: 'Wall', names: { 1: 'Palisade', 3: 'Granite Wall', 4: 'Red Fort Wall', 7: 'Barrier of Felled Trees' }, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
     cost: { wood: 4, stone: 8 }, costs: { 1: { wood: 8 }, 3: { stone: 14 }, 4: { stone: 18 } }, time: 7, los: 1, armor: 4, armors: { 1: 2 }, passive: true, line: true,
     brief: 'Elephants and engines break it. Swords are slow.',
     desc: 'Choose where it begins and ends. Villagers build it piece by piece. Elephants and swords can break it.',

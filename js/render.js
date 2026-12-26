@@ -234,7 +234,7 @@ export class Renderer {
     for (const e of ground) this.drawBuilding(ctx, e, view);
     for (const r of heaps) this.drawRuin(ctx, r);
     this.bits.update(game, list, alpha, dt, view);
-    wallShade(ctx, list, (e) => this.joins(game, e.tx, e.ty, e.owner), (e) => e.style || this.sprites.ages[e.owner] || 1);
+    wallShade(ctx, list, (e) => this.wallLook(game, e), (e) => e.style || this.sprites.ages[e.owner] || 1);
     this.apart.ground(this, ctx, list);
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
@@ -536,6 +536,16 @@ export class Renderer {
     for (const [bit, x, y] of [[1, i - 1, j], [2, i + 1, j], [4, i, j - 1], [8, i, j + 1]]) if (game.wallAt(x, y, owner) || (more && more.has(y * this.N + x))) m |= bit;
     return m;
   }
+  // A wall that stops in open ground runs out in steps (+16): it has one neighbour, and before its free end is no building (at the corners neither: there the next wall
+  // stands aslant), no water, no rock face (a single boulder holds nothing) and not the edge of the land.
+  wallLook(game, e) {
+    const m = this.joins(game, e.tx, e.ty, e.owner); if (e.style === 7) return m + 16 * ((e.tx * 7 + e.ty * 11 + ((e.tx * e.ty) >> 2)) % 3); // the barrier of felled trees has three pictures of every piece
+    if (!e.built || !(m === 1 || m === 2 || m === 4 || m === 8)) return m;
+    const map = game.map, X = (m === 1) - (m === 2), Y = (m === 4) - (m === 8), at = (a, b) => [e.tx + X * a + Y * b, e.ty + Y * a + X * b]; // a: tiles ahead, b: to the side
+    const built = ([i, j]) => { const o = map.inside(i, j) && map.occ[map.idx(i, j)] && game.byId.get(map.occ[map.idx(i, j)]); return o && o.kind === 'building' && !o.dead; }, rock = ([i, j]) => !map.inside(i, j) || (map.steep && map.steep[map.idx(i, j)]);
+    const held = !map.inside(...at(1, 0)) || map.terrain[map.idx(...at(1, 0))] === T_WATER || [0, 1, -1].some((b) => built(at(1, b))) || [[1, 0], [1, 1], [1, -1], [2, 0]].every(([a, b]) => rock(at(a, b)));
+    return held ? m : m + 16;
+  }
   // The leaves stand open while somebody of its own side is near.
   gateOpen(game, e) {
     let near = false;
@@ -556,7 +566,7 @@ export class Renderer {
   }
 
   drawBuilding(ctx, e, view) {
-    const sp = this.sprites, look = e.def.line && this.game ? (e.look = this.joins(this.game, e.tx, e.ty, e.owner)) : e.def.turns ? (e.look = e.dir ?? 1) : e.look ?? e.id;
+    const sp = this.sprites, look = e.def.line && this.game ? (e.look = this.wallLook(this.game, e)) : e.def.turns ? (e.look = e.dir ?? 1) : e.look ?? e.id;
     if (e.def.door && e.built) return; // in strips
     const now = performance.now() / 1000; let w = this.sites.get(e);
     if (!e.built) {
