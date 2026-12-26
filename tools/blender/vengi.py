@@ -15,12 +15,16 @@ GEAR = dict(
     saktivarman=dict(skin='#a5683c', torso='bare', dhoti=edged(WHITE, (.014, GLD), (.020, '#2f7a6a'), (.008, GLD)), pleat=(WHITE, GLD), hem=.270, beard=None, tache='thin', hat=None, trim=GLD, torque=True, beads=True, shins='anklet', baldric=True),
     satyashraya=dict(skin='#96603a', torso='quilt', coat=(WINE, '#4a0f14', GLD), edge=GLD, sleeve=edged(WINE, (.012, GLD)), long=WINE, dhoti=edged('#e6d6ae', (.014, GLD), (.018, WINE), (.008, GLD)), pleat=('#e6d6ae', GLD), hem=.262, beard=None, tache='up',
                      hat=None, trim=GLD, torque=True, shins='greave', baldric=True, dagger=True),
-    jatachodabhimaking=dict(skin='#8a5630', torso='mail', mail=pe.MAIL, dhoti=edged(NIGHT, (.014, GLD), (.020, '#e6d6ae'), (.008, GLD)), pleat=(NIGHT, GLD), hem=.262, beard='full', tache='up', belly=True, hat='turban', trim=GLD, torque=True, guards=True,
+    bhimaking=dict(skin='#8a5630', torso='mail', mail=pe.MAIL, dhoti=edged(NIGHT, (.014, GLD), (.020, '#e6d6ae'), (.008, GLD)), pleat=(NIGHT, GLD), hem=.262, beard='full', tache='up', belly=True, hat='turban', trim=GLD, torque=True, guards=True,
                             shins='greave'),
-    jatachodabhimadriver=dict(skin='#7e4a2a', torso='bare', dhoti=edged(NIGHT, (.014, GLD)), pleat=(NIGHT, GLD), hem=.255, beard=None, tache='up', hat='wrap', trim=GLD, shins='anklet'))
+    bhimadriver=dict(skin='#7e4a2a', torso='bare', dhoti=edged(NIGHT, (.014, GLD)), pleat=(NIGHT, GLD), hem=.255, beard=None, tache='up', hat='wrap', trim=GLD, shins='anklet'))
+# The battle of Maski (about 1021): King Jayasimha II of the Western Chalukyas, Prince Vijayaditya and Prince Rajaraja Narendra of Vengi. Only names and kinship are known; all looks are ours.
+GEAR['jayasimha'] = dict(GEAR['satyashraya'], skin='#8f5a34', coat=('#1f5a3a', '#0f3320', GLD), sleeve=edged('#1f5a3a', (.012, GLD)), long='#1f5a3a', dhoti=edged('#e6d6ae', (.014, GLD), (.018, '#1f5a3a'), (.008, GLD)), beard='short')
+PRINCES = dict(vijayaditya=dict(skin='#96603a', torso='bare', dhoti=edged('#7a3a8a' if False else '#2f5c2a', (.014, GLD), (.020, '#e6d6ae'), (.008, GLD)), pleat=('#2f5c2a', GLD), hem=.270, beard='short', tache='up', hat='turban', trim=GLD, torque=True, beads=True, shins='anklet', baldric=True),
+               rajarajanarendra=dict(skin='#a5683c', torso='bare', dhoti=edged(WHITE, (.014, GLD), (.020, '#2f7a6a'), (.008, GLD)), pleat=(WHITE, GLD), hem=.270, beard=None, tache='none', hat=None, trim=GLD, torque=True, shins='anklet', baldric=True))
 SPEARMAN = dict(skin='#8f5630', torso='quilt', coat=('#c9b68a', '#8f7a4c', MAD), edge=MAD, dhoti=edged(TEAM, (.014, '#e6d6ae'), (.012, MAD)), pleat=(TEAM, MAD), hem=.215, beard=None, tache='up', hat='wrap', trim=MAD, shins='anklet', barefoot=True)
 FOOT_GEAR = dict(chalukyaspear=SPEARMAN, chalukyaspearbroken=SPEARMAN)
-TEAMS = dict(jatachodabhima=(NIGHT, '#12233f', '#d8a02c')); HIDE = '#5a534d'
+TEAMS = dict(bhima=(NIGHT, '#12233f', '#d8a02c')); HIDE = '#5a534d'
 
 
 def hair_band(hd):
@@ -31,9 +35,9 @@ def hair_band(hd):
     for y in (1, -1): ball(.0135, gold, hd, (.004, y * .066, -.036), (.8, .6, 1.1), seg=8)
 
 
-def high_cap(hd):
+def high_cap(hd, field='#d8981f', band=WINE):
     """Satyashraya: a high cap of stiff gold-yellow cloth, narrower above, with a round top and a gold knob, a broad dark red band at the brow and a narrow one above, one red stone in front."""
-    cloth, gold, red = mat('#d8981f', .8), mat('#f0b030', .3, .6), mat(WINE, .85)
+    cloth, gold, red = mat(field, .8), mat('#f0b030', .3, .6), mat(band, .85)
     loft([(.030, .084, .074, -.006), (.075, .080, .070, -.008), (.130, .068, .060, -.012), (.180, .054, .047, -.016), (.214, .036, .032, -.018), (.232, .012, .012, -.019)], cloth, hd, sub=4, seg=24); ball(.016, gold, hd, (-.019, 0, .240), seg=10)
     for z, w, q in ((.048, .0125, 1.03), (.150, .0075, .78)): tube(pe.ringpts(.084 * q, .074 * q, z, n=28, cx=-.006 - (z - .048) * .08), w, red, hd, closed=True, seg=7)
     ball(.0125, mat('#b0202a', .25), hd, (.088, 0, .052), (.6, 1, 1.2), seg=10)
@@ -58,6 +62,28 @@ def big_shield(g, r=.215):
     f += [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)] + [(1 + (q - 1) * n + k, 1 + q * n + k, 1 + q * n + (k + 1) % n, 1 + (q - 1) * n + (k + 1) % n) for q in range(1, m) for k in range(n)]
     mesh(v, f, mat('#ffffff', .85, vcol=True), g, cols=c)
     v2 = [(r * math.cos(2 * math.pi * k / n), -.004, r * math.sin(2 * math.pi * k / n)) for k in range(n)]; mesh(v2 + [(0, .0, 0)], [(k, (k + 1) % n, n) for k in range(n)], mat('#5a3a22', .9), g)
+
+
+# the same turban, arm rings and shoulder cloth as the riders wear (heroes.py), for the men on foot
+def turban(hd, cloth, stripe):
+    """A big turban of the south: four slanting turns with a gold stripe, a knot at the side, a jewel over the brow."""
+    cl, st, gold, red = mat(cloth, .85), mat(stripe, .8), mat('#f0b030', .3, .6), mat('#b0202a', .25); n = 32; ball(.076, cl, hd, (-.010, 0, .078), (1, .90, .72), seg=18)
+    for z, r_, t, m in ((.046, .0215, .013, cl), (.068, .0235, -.016, cl), (.090, .0205, .015, cl)):
+        p = lambda e=0, w=0: [(-.008 + (.096 + e - (z - .04) * .22) * math.cos(a), (.085 + e - (z - .04) * .22) * math.sin(a), z + w + t * math.sin(a)) for a in (2 * math.pi * k / n for k in range(n))]; tube(p(), r_, m, hd, closed=True, seg=8); tube(p(r_ * .92, .007), .0042, st, hd, closed=True, seg=5)
+    ball(.044, cl, hd, (-.060, .072, .086), (1, .9, .9), seg=14); tube([(-.076, .080, .090), (-.104, .092, .050), (-.112, .098, -.010), (-.108, .102, -.070)], [.012, .020, .021, .007], cl, hd, seg=8); ball(.017, gold, hd, (.104, 0, .072), (.55, 1, 1.25), seg=10); ball(.010, red, hd, (.112, 0, .072), (.6, 1, 1.2), seg=8)
+    for y in (1, -1): ball(.0150, gold, hd, (.004, y * .068, -.036), (.8, .6, 1.1), seg=8)
+
+
+def armlets(J, up=True):
+    """Two broad gold rings on each upper arm, three on each wrist."""
+    gold = mat('#f0b030', .3, .6)
+    for sd in 'LR': [tube(pe.ringpts(r_, r_ - .001, z, n=16), .0080, gold, J['el' + sd], closed=True, seg=6) for z, r_ in ((-.116, .0285), (-.138, .0270), (-.160, .0260))]
+
+
+def shawl(sp, field, rim):
+    """The second piece of cotton: over the left shoulder, one end before the breast, the other down the back."""
+    pat = lambda x, d: C(rim) if x < .12 or x > .88 else C(field)
+    pe.ribbon([pe.on(a, z, g) for a, z, g in ((50, -.020, .034), (48, .050, .028), (50, .120, .022), (58, .190, .018), (76, .246, .018), (98, .268, .018), (124, .244, .022), (142, .180, .026), (150, .100, .030), (154, .020, .036), (156, -.050, .044))], .092, pat, sp, .013, 3, nx=17)
 
 
 def broken(p):

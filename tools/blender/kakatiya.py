@@ -35,9 +35,9 @@ def bare(hd):
             if (o.data.materials[0] in cloth and m.z > .02) or (o.data.color_attributes and m.x < -.066): bpy.data.objects.remove(o)
 
 
-def kings_band(hd):
+def kings_band(hd, hair='#15100e'):
     """Her hair drawn back and bound in a high knot; round the brow the plain gold band of a king with one red stone, a string of pearls round the knot, gold in the ears."""
-    jet, gold, ruby, pearl = mat('#15100e', .8), mat('#f0b030', .3, .6), mat('#b0202a', .25), mat('#fdf8ea', .3)
+    jet, gold, ruby, pearl = mat(hair, .8), mat('#f0b030', .3, .6), mat('#b0202a', .25), mat('#fdf8ea', .3)
     ball(.077, jet, hd, (-.012, 0, .044), (1.02, .92, .88), seg=22); ball(.050, jet, hd, (-.074, 0, .096), (1.0, 1.1, 1), seg=16)
     beads([(-.060 + .020 * math.cos(a), .052 * math.sin(a), .096 + .050 * math.cos(a)) for a in (2 * math.pi * k / 20 for k in range(21))], .0066, ('#fdf8ea',), hd, .013)
     for z, w in ((.052, .0125), (.068, .0060)): tube([(-.008 + .087 * math.cos(a), .077 * math.sin(a), z + .010 * math.cos(a)) for a in (2 * math.pi * k / 30 for k in range(30))], w, gold, hd, closed=True, seg=7)
@@ -53,8 +53,8 @@ def sash(pel, col, stripe=GLD):
     for k, (y, x) in enumerate(((.050, .102), (.082, .090))): dyed([(.030, .010, .020, x, y), (-.06, .011, .026, x + .016, y + .006), (-.17 - .03 * k, .009, .032, x + .024, y + .012)], edged(col, (.014, stripe), (.010, col), (.006, stripe)), pel, n=3, amp=.14, dark=.45, seg=26)
 
 
-def rani(J, sp, pel, hd):
-    bare(hd); kings_band(hd); sash(pel, TEAM); gold = mat('#f0b030', .3, .6)
+def rani(J, sp, pel, hd, hair='#15100e'):
+    bare(hd); kings_band(hd, hair); sash(pel, TEAM); gold = mat('#f0b030', .3, .6)
     for dp, r_ in ((.050, .0085), (.090, .0080)): beads([on(a, .268 - dp * ((1 + math.cos(R(a))) / 2) ** 1.6, .024) for a in range(-126, 127, 9)], r_, ('#fdf8ea',), sp, .010)
     ball(.0150, gold, sp, on(0, .172, .032), (.6, 1, 1.2), seg=10); ball(.0090, mat('#b0202a', .25), sp, on(0, .172, .041), (.6, 1, 1.2), seg=8)
     for q in 'LR': [tube(ringpts(r_, r_ - .001, z, n=16), .0075, gold, J['arm' + q], closed=True, seg=6) for z, r_ in ((-.050, .0400), (-.066, .0392))]
@@ -85,19 +85,88 @@ def runs(n, stride, st=.215):
     return out
 
 
-def attend(M, stride):
-    """Gives her the man with the umbrella: he stands at her horse's left shoulder and runs with it."""
-    J = pe.soldier('chhatradhara', True); par = chhatra(); par.parent = J['root']; par.matrix_parent_inverse = Matrix(); par.location = FOOT; par.rotation_euler = (R(LEAN), R(AHEAD), 0); bpy.context.view_layer.update(); u = (par.matrix_basis.to_3x3() @ Vector((0, 0, 1))).normalized()
-    hold = lambda s: tuple(Vector(FOOT) + u * s); grip = dict(armR=1, armL=1, oR=hold(.66), oL=hold(.34), vR=(-.3, -1, -.3), vL=(-.4, .8, -.6)); run = runs(8, stride / pe.SCALE); first = M.pose
-    stand = pe.P(**{**pe.STAND, 'sp': 2, 'hy': -10, 'head': -4}, **grip)
+RIDES_AT, OVER = (-.86, .70), (-.10, -.02, 2.50)      # where the bearer's horse goes: half a length behind her, off her left flank; the top of the umbrella over her, both measured from her horse
+
+
+def chhatra_apart():
+    """The same umbrella in two pieces, so that it can be held from another horse: the canopy with its top at the origin, and a gilded pole one unit long that is stretched to the length needed."""
+    from horse import DYE as D, Kit, CLOTH, METAL
+    j, pole = joint(), joint(); K, B, Q = Kit(), Kit(), Kit(); r, n = .47, 48; rows, cols = [], []
+    for q in np.linspace(0, 1, 12):
+        rows.append([Vector((r * q * math.cos(a), r * q * math.sin(a), -.19 * q ** 1.9 + (.012 * math.cos(a * 12) if q > .9 else 0))) for a in (2 * math.pi * k / n for k in range(n))]); cols.append([D['gold'] if q > .93 or q < .12 or k % 8 == 0 else D['team'] if .66 < q < .88 else D['white'] * (.66 if (k // 4) % 2 else .56) for k in range(n)])
+    rows.append([q + Vector((0, 0, -.080 if k % 4 < 3 else -.03)) for k, q in enumerate(rows[-1])]); cols.append([D['gold'] if k % 4 < 3 else D['team'] for k in range(n)])
+    K.rows(rows, cols); B.ball((0, 0, .085), .046, D['gold']); B.ball((0, 0, .145), .024, D['gold']); B.tube([(0, 0, -.02), (0, 0, .05)], .019, D['gold'], 8)
+    for k in range(8): a = 2 * math.pi * k / 8; B.tube([(0, 0, -.26), (r * .4 * math.cos(a), r * .4 * math.sin(a), -.13), (r * .8 * math.cos(a), r * .8 * math.sin(a), -.15)], .007, D['wood'], 5)
+    K.make(CLOTH, j); B.make(METAL, j); Q.tube([(0, 0, 0), (0, 0, .5), (0, 0, 1)], .019, D['gold'], 8); Q.ball((0, 0, 0), .026, D['gold']); Q.make(METAL, pole); return j, pole
+
+
+def attend(M, N):
+    """Gives her the umbrella bearer N on his own plain, smaller horse: half a length behind her left flank in every picture. He never strikes: while she fights he sits still and draws the umbrella a little back and up, clear of her sword."""
+    can, pole = chhatra_apart(); first = M.pose; b = N.beasts[0][0]; b.scale *= .90; J = N.riders[0][0]
     def pose(anim, i, n, d):
-        first(anim, i, n, d); F = Matrix.Rotation(R(-45 * d), 4, 'Z'); p = dict(run[i % 8], **grip) if anim == 'walk' else dict(stand)
-        if anim in ('attack', 'attack2'): k = math.sin(math.pi * i / n); p.update(sp=2 - 5 * k, x=-.03 * k, hy=-10 - 8 * k)      # he draws back a little from the blow
-        pe.apply(J, p, d, 'idle', 0, ''); q = F @ Vector((*AT, 0))
-        for o in (J['root'], J['loose'], J['pool']): o.location.x += q.x; o.location.y += q.y
+        first(anim, i, n, d); F = Matrix.Rotation(R(-45 * d), 4, 'Z'); q = F @ Vector((*RIDES_AT, 0))
+        if anim == 'walk': N.pose('walk', (i + 3) % n, n, d)      # not in step with her horse
+        else: N.pose('idle', 0, 28, d)
+        for o in (b.root, J['root'], J['loose'], *N.lines): o.location.x += q.x; o.location.y += q.y
+        for o in [N.pool, *N.pool.children]: o.hide_render = True
+        bpy.context.view_layer.update(); k = math.sin(math.pi * i / n) if anim in ('attack', 'attack2') else 0
+        hand = J['handR'].matrix_world.translation.copy(); top = F @ (Vector(OVER) + Vector((-.16 * k, .14 * k, .12 * k))); u = (top - hand).normalized(); low = hand - u * .46
+        pole.matrix_world = Matrix.Translation(low) @ u.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Scale((top - low).length, 4, (0, 0, 1)); can.matrix_world = Matrix.Translation(top) @ F
+        bpy.context.view_layer.update()
+    M.pose = pose; M.bearer = N; return M
+
+
+# ------------------------------------------------------------------ the old Rani in her chair (Chandupatla, 1289), her messenger, King Mahadeva
+# Known: she was about eighty and died in that year; a stone at Chandupatla names her death. That she was carried in an open chair, the chair, its four bearers and the dress of all are ours.
+GEAR['oldrani'] = dict(GEAR['rudrama'], skin='#a8744a', dagger=False); GEAR['chairbearer'] = dict(GEAR['chhatradhara'], hat='wrap')
+GEAR['ranimessenger'] = dict(skin='#8a5230', torso='bare', dhoti=edged('#e9dcc0', (.014, MAD)), pleat=('#e9dcc0', '#c9b27a'), hem=.215, beard=None, tache='thin', hat='wrap', trim=GLD, shins=None, barefoot=True)
+SEUNA = '#d8981f'      # King Mahadeva of Devagiri (Seuna, also called Yadava): nothing is told of his looks; yellow and dark red are ours
+GEAR['mahadevaking'] = dict(skin='#9a6238', torso='lamellar', cols=('#a8752a', '#e0b85a'), dhoti=edged('#f4ead0', (.014, GLD), (.022, '#7a1a22'), (.008, GLD)), pleat=('#f4ead0', GLD), hem=.262, trim=GLD, torque=True, beads=True, cloak=True, shins='greave', beard='short', tache='up', hat='turban')
+GEAR['mahadevadriver'] = dict(skin='#7e4a2a', torso='bare', dhoti=edged(SEUNA, (.014, GLD)), pleat=(SEUNA, GLD), hem=.255, beard=None, tache='up', hat='wrap', trim=GLD, shins='anklet')
+
+
+def letter_tube(sp):
+    """The messenger's letter: a tube of bamboo with brass caps and a red seal cord, slung across his back."""
+    a, b = Vector((-.120, -.095, .020)), Vector((-.128, .095, .300)); rod(tuple(a), tuple(b), .021, mat('#c9a455', .6), sp, seg=9)
+    for q in (a, b): u = (b - a).normalized() * (.012 if q is a else -.012); rod(tuple(q - u), tuple(q + u), .0245, mat('#d8a23a', .3, .6), sp, seg=9)
+    m = a.lerp(b, .5); rod(tuple(m - (b - a) * .04), tuple(m + (b - a) * .04), .0235, mat('#b3241c', .8), sp, seg=9)
+    tube([on(g, z, .012) for g, z in ((150, .30), (100, .285), (40, .20), (-20, .10), (-80, .03), (-140, .02))], .006, mat('#7a4a22', .8), sp, seg=5)
+
+
+class Chair:
+    """The old Rani carried in an open chair on two poles by four men, the white umbrella fixed behind her. She sits upright and never fights: standing and moving only."""
+    POLE, MAN, HIGH = .30, .84, 1.075      # the poles' distance from the middle, how far before and behind it the men walk, the poles' height on their shoulders
+
+    def __init__(self):
+        from horse import DYE as D, Kit, CLOTH, METAL, TIMBER
+        self.men = [pe.soldier('chairbearer', True) for _ in range(4)]; self.rani = pe.soldier('oldrani', True); self.root = joint(); self.riders = [(self.rani, '', None, None)]; g = self.box = joint(self.root); K, W, M = Kit(), Kit(), Kit(); y = self.POLE; wood, red = C('#6a3a1c'), np.array(C('#9c1c24'))
+        for s in (1, -1):
+            W.tube([(-1.22, s * y, 0), (0, s * y, 0), (1.22, s * y, 0)], .030, C('#8a5a30'), 9)
+            for x in (-1.22, 1.22): M.ball((x, s * y, 0), .040, D['gold'], 9)
+            for x in (-.26, .24): W.tube([(x, s * (y - .02), -.02), (x, s * (y - .02), .16)], .022, wood, 7)      # the seat stands on the poles
+            W.tube([(-.28, s * (y - .02), .16), (-.28, s * (y - .02), .40), (.20, s * (y - .02), .40), (.26, s * (y - .02), .16)], .020, wood, 7); M.ball((.21, s * (y - .02), .41), .030, D['gold'], 8)      # arm rest
+        K.rows([[Vector((x, -y, .17)), Vector((x, y, .17))] for x in (-.30, .28)], [wood] * 2, closed=False); K.rows([[Vector((x, -y + .04, .215)), Vector((x, y - .04, .215))] for x in (-.26, .25)], [red] * 2, closed=False)      # the seat and its cushion
+        K.rows([[Vector((-.24, -y + .04, .17)), Vector((-.24, y - .04, .17))], [Vector((-.24, -y + .04, .215)), Vector((-.24, y - .04, .215))]], [red * .8] * 2, closed=False); K.rows([[Vector((.25, -y + .04, .17)), Vector((.25, y - .04, .17))], [Vector((.25, -y + .04, .215)), Vector((.25, y - .04, .215))]], [red * .8] * 2, closed=False)
+        rows, cols = [], []      # the back: a board with a round top, covered in the owner's colour with a gold edge
+        for j in range(9):
+            t = j / 8; z = .17 + .62 * t; w = (y - .02) * (1 if t < .6 else math.sqrt(max(0, 1 - ((t - .6) / .42) ** 2))); rows.append([Vector((-.29 - .05 * t, w * q, z)) for q in np.linspace(-1, 1, 9)]); cols.append([D['gold'] if abs(q) > .8 or j == 8 else D['team'] for q in np.linspace(-1, 1, 9)])
+        K.rows(rows, cols, closed=False); K.rows([[Vector((.30, -y, .02)), Vector((.30, y, .02))], [Vector((.46, -y, -.02)), Vector((.46, y, -.02))]], [wood] * 2, closed=False)      # a board for her feet
+        for o in (K.make(CLOTH, g), W.make(TIMBER, g), M.make(METAL, g)): o['earth'] = 1
+        can, pole = chhatra_apart(); can.parent = pole.parent = g; pole.location = (-.40, 0, .0); pole.scale = (1, 1, 1.64); can.location = (-.40 + .30, 0, 1.64); pole.rotation_euler = (0, R(10.4), 0); self.walk = pe.walk(8)
+
+    def pose(self, anim, i, n, d):
+        from mounted import sit_astride
+        F = Matrix.Rotation(R(-45 * d), 4, 'Z'); self.root.matrix_basis = F; go = anim == 'walk'; t = i / n if go else 0; up = .010 * math.sin(4 * math.pi * t) if go else 0; Z = self.HIGH
+        self.box.location = (0, 0, Z + up); self.box.rotation_euler = (R(1.4 * math.sin(2 * math.pi * t)) if go else 0, 0, 0)
+        for k, (J, x, s, late) in enumerate(zip(self.men, (self.MAN, self.MAN, -self.MAN, -self.MAN), (1, -1, 1, -1), (0, 4, 4, 0))):      # s: on the left or the right pole; the men of one pole walk in step, the two poles out of step
+            p = dict(self.walk[(i + late) % 8]) if go else pe.P(foot=1, gL=(.05, .055, 0), gR=(-.05, -.055, 0), tL=10, tR=12, dz=.004, sp=3, aL=(8, 14, -14), eL=26, aR=(8, 14, -14), eR=26)
+            p.update(sy=p['sy'] * .3, hy=0, **(dict(armR=1, oR=(.17, -.105, .985), vR=(.1, -1, -.7)) if s > 0 else dict(armL=1, oL=(.17, .105, .985), vL=(.1, 1, -.7)))); pe.apply(J, p, d, 'idle', 0, ''); q = F @ Vector((x, s * (self.POLE + .125), 0))
+            for o in (J['root'], J['loose'], J['pool']): o.location.x += q.x; o.location.y += q.y
+        J = self.rani; look = 5 * math.sin(2 * math.pi * t) if go else 0
+        S = F @ Matrix.Translation((-.10, 0, Z + up + .215 + .085 - .605 * pe.SCALE)); pe.apply(J, pe.P(foot=0, sp=1, head=2, hy=look, hL=(80, 8), hR=(80, 8), kL=84, kR=84, aL=(18, 16, -10), eL=62, aR=(18, 16, -10), eR=62), d, 'idle', 0, '', seat=S)
+        sit_astride(J, ((.99, .10, -.10),) * 2, ((.10, .0, -1.),) * 2)
         for o in [J['pool'], *J['pool'].children]: o.hide_render = True
         bpy.context.view_layer.update()
-    M.pose = pose; M.bearer = J; return M
 
 
 # ------------------------------------------------------------------ the two old ministers on foot
