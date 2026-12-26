@@ -126,9 +126,9 @@ RIGHT = [('swords', 22, 1), ('archer', 58, 1), ('royal', 88, 0), ('spear', 206, 
 
 
 def march_of(w, x0, y, rows, k, flip, width):
-    X = lambda x: x0 + (width - x * 1.05 if flip else x * 1.05); names = 'spear swords archer spear'.split()
-    for i in range(int(width / 46)): place(w, names[i % 4], X(20 + i * 46 + (i * 37 % 11)), y - 4, k * (.97 + .03 * (i % 3)), -4, flip, True, 4, 1.5, seed=i % 2)
-    for n, x, sd in rows: place(w, n, X(x), y + (x * 7 % 3), k * (1.02 if n in ('war', 'royal') else 1), 2 if n in ('war', 'royal') else 0, flip, vol=9 if n in ('war', 'royal') else 6, **({} if n in ('war', 'royal', 'lance', 'banner', 'sword') else dict(seed=sd)))
+    X = lambda x: x0 + (width - x * 1.075 if flip else x * 1.075); names = 'spear swords archer spear'.split()
+    for i in range(int(width / 46) - 1): place(w, names[i % 4], X(20 + i * 46 + (i * 37 % 11)), y - 4, k * (.97 + .03 * (i % 3)), -4, flip, True, 4, 1.5, seed=i % 2)
+    for n, x, sd in rows: place(w, n, X(x), y + (x * 7 % 3), k * (.86 if n == 'royal' else .98 if n == 'war' else 1), 2 if n in ('war', 'royal') else 0, flip, vol=9 if n in ('war', 'royal') else 6, **({} if n in ('war', 'royal', 'lance', 'banner', 'sword') else dict(seed=sd)))
 
 
 def pillar(w, x, flip):
@@ -139,9 +139,9 @@ def pillar(w, x, flip):
     def eave(y): c = B(); slab_(c, x + 21, y - 7, x + SIDE - 21, y, ROCK, 5, 3); petals(c, x + 22, x + SIDE - 22, y, 12, 13); put_(c, 1, 1.5, 4)
     clip = B().shape(('raw', [(x + 21, y0 + 2), (x + SIDE - 21, y0 + 2), (x + SIDE - 21, y1 - 2), (x + 21, y1 - 2)]))
     for yy in (y0, y1): c = B(); lotus(c, m, yy, 53); keep = np.zeros_like(c.M); keep[clip.s] = clip.m; c.M &= keep; put_(c, 1, 2.)
-    c = B(); st = 126 / 3; way = lambda yy: m + 25 * cos((yy - y0 - 56) / st * pi)
-    for yy, sx, g_ in ((203, 1, .2), (226, -1, .1), (292, 1, .15), (302, -1, .1), (252, -1 if flip else 1, .1)): c.limb([(way(yy + 9), yy + 9), ((way(yy + 9) + m + sx * 40) / 2, yy + 9), (m + sx * 40, yy)], [3, 2.4, 2], BODY, 2, ink=.7); bloom(c, m + sx * 40, yy, -pi / 2 - sx * .3, 15, g_)
-    put_(c, -3, 1.6); c = B(); list(creeper(c, y0 + 56, y0 + 182, m, 25, 84, 1 if flip else 0, True, 'fb')); put_(c, 0, 1.8)
+    c = B(); st = 126 / 3; way = lambda yy: m + 27 * cos((yy - y0 - 56) / st * pi)
+    for yy, sx, g_ in ((203, 1, .2), (226, -1, .1), (292, 1, .15), (302, -1, .1), (252, -1 if flip else 1, .1)): c.limb([(way(yy + 9), yy + 9), ((way(yy + 9) + m + sx * 40) / 2, yy + 9), (m + sx * 40, yy)], [3.6, 3, 2.4], BODY, 2, ink=.7); bloom(c, m + sx * 40, yy, -pi / 2 - sx * .3, 18, g_)
+    put_(c, -3, 1.6); c = B(); list(creeper(c, y0 + 56, y0 + 182, m, 27, 84, 1 if flip else 0, True, 'fb')); put_(c, 0, 1.8)
     # two men on their ledge
     eave(322); ledge(506, 12); k = 1.5
     place(w, 'swords' if flip else 'archer', m - 22 * f, 503, k * .94, -3, flip, True, 6, 2.2, seed=1); place(w, 'archer' if flip else 'spear', m + 13 * f, 507, k * (1.06 if flip else 1), 3, flip, vol=10, gap=2.8, seed=0)
@@ -184,7 +184,7 @@ def frame(victory=True):
     # the beam above
     c = board(W_, H_); slab_(c, a - 4, 4, b + 4, 15, ROCK, 7, 4); slab_(c, a - 4, 112, b + 4, 128, ROCK, 5, 4); put(w, c, 0, 0, 0, 1.2, 2); c = board(W_, H_); petals(c, a, b, 15, 10, 13); beads(c, a, b, 120, 2.8); put(w, c, 0, 0, 0, 1.4, 3)
     c = board(W_, H_); c.z = 0; e = [(x, 108 + 1.2 * sin(x * .05) + sin(x * .13)) for x in range(int(a) - 4, int(b) + 12, 8)]; c.lay(c.shape(('raw', e + [(b + 4, 113), (a - 4, 113)])), PALE, 4, 2); put(w, c, 0, 0, 0, 1, 2)
-    half = (b - a) / 2 - 46; march_of(w, a + 2, 109, LEFT, .765, False, half); march_of(w, W_ / 2 + 44, 109, RIGHT, .765, True, half); c = board(W_, H_); lotus(c, W_ / 2, 63, 46, 14); put(w, c, 0, 0, 4, 2.4, 6)
+    half = (b - a) / 2 - 46; march_of(w, a + 2, 109, LEFT, .82, False, half); march_of(w, W_ / 2 + 44, 109, RIGHT, .82, True, half); c = board(W_, H_); lotus(c, W_ / 2, 63, 46, 14); put(w, c, 0, 0, 4, 2.4, 6)
     # the sill below
     y = H_ - FOOT; c = board(W_, H_); slab_(c, a - 4, y + 2, b + 4, y + 13, ROCK, 6, 4); slab_(c, a - 4, y + 72, b + 4, y + 86, ROCK, 7, 4); put(w, c, 0, 0, 0, 1.2, 2); c = board(W_, H_); beads(c, a, b, y + 7.5, 2.3); petals(c, a, b, y + 72, 9, 13, False); put(w, c, 0, 0, 0, 1.4, 3)
     for x0, x1, s in ((a + 6, W_ / 2 - 40, 0), (W_ / 2 + 40, b - 6, 1)):
@@ -198,7 +198,7 @@ def frame(victory=True):
     if victory: swags(w, a - 4, W_ / 2 - 42, 11, 74, 13); swags(w, W_ / 2 + 42, b + 4, 11, 74, 13)
     # its outline: old stone, not a ruler's edge; clear inside and out
     X, Y = np.meshgrid((np.arange(w.nx) + .5) / K, (np.arange(w.ny) + .5) / K); X, Y = X.astype(np.float32), Y.astype(np.float32); inner = np.minimum(np.minimum(X - a + 6, b + 6 - X), np.minimum(Y - TOP + 1, y + 1 - Y)); outer = np.minimum(np.minimum(X, W_ - X) - 5.6, np.minimum(Y, H_ - Y) - 3.6); d = np.minimum(outer - 1, -inner)
-    d += .7 * noise(d.shape, 9, 41) + .5 * noise(d.shape, 28, 42) - 5.5 * np.clip(noise(d.shape, 17, 43) - 1.75, 0, 1.2); return w, d
+    d += .7 * noise(d.shape, 9, 41) + .5 * noise(d.shape, 28, 42) - 5.5 * np.clip(noise(d.shape, 17, 43) - 1.75, 0, 1.2) * np.clip(np.hypot(np.abs(X - W_ / 2) - (W_ / 2 - a), np.abs(Y - (TOP + y) / 2) - (y - TOP) / 2) / 30 - .8, 0, 1); return w, d
 
 
 # ------------------------------------------------------------------ stone
@@ -219,7 +219,7 @@ def old(H, wear=1.):
 
 
 # ------------------------------------------------------------------ the lamp
-LIGHTS = dict(day=dict(sun=5.2, col=(1., .90, .72), at=(.72, -.62, -.52), sky=.42, skyc=(.80, .88, 1.)), dusk=dict(sun=1.35, col=(.80, .72, .86), at=(-.86, -.30, -.42), sky=.50, skyc=(.42, .58, 1.)), room=dict(sun=3.3, col=(1., .94, .82), at=(.58, -.66, -.72), sky=.50, skyc=(.90, .94, 1.)))
+LIGHTS = dict(day=dict(sun=5.2, col=(1., .90, .72), at=(.72, -.62, -.52), sky=.42, skyc=(.80, .88, 1.)), dusk=dict(sun=1.35, col=(.80, .72, .86), at=(-.86, -.30, -.42), sky=.50, skyc=(.42, .58, 1.)), eve=dict(sun=1.9, col=(.92, .80, .84), at=(-.70, -.42, -.60), sky=.52, skyc=(.52, .64, 1.)), room=dict(sun=3.3, col=(1., .94, .82), at=(.58, -.66, -.72), sky=.50, skyc=(.90, .94, 1.)))
 def cast(H, C, d, name, out, light='day', px=1., samples=None, rough=.88, x0=0, y0=0):
     """The heights as one mesh under a low sun. d: signed distance to the outline, inside > 0 (px); no stone where it is below 0. px: picture pixels for one px of the page."""
     import bpy
@@ -275,7 +275,7 @@ def cloth(w, h, seed=3):
     return (fold + wv * .5).astype(np.float32), C
 
 
-def rope(H, C, P, r=3.4, lift=3., cols=('#a3301c', '#d9b069'), seed=0):
+def rope(H, C, P, r=3.4, lift=3., cols=('#7d3a22', '#a9794a'), seed=0):
     """A cord of two colours laid along points P (px)."""
     q = along(P, .6); t0 = 0
     for i, (x, y, a) in enumerate(q):
@@ -285,7 +285,7 @@ def rope(H, C, P, r=3.4, lift=3., cols=('#a3301c', '#d9b069'), seed=0):
 BASE = [0.]
 
 
-def book(out, px):
+def book(out, px, light='room'):
     H, C = cloth(BW, BH); LL, step = 1602, (BH - 44) / ROWS; B = step + 13; rows = []
     for i in range(ROWS):          # from the last to the first, every leaf lies over the head of the next
         i = ROWS - 1 - i; h, c, d = leaf_piece(LL, B, 10 + i); g = random.Random(i * 5 + 2); x, y = (BW - LL) / 2 + g.uniform(-15, 15), 20 + i * step - 2; X, Y = int(x * K), int(y * K); W = (slice(Y, Y + h.shape[0]), slice(X, X + h.shape[1])); h, c, d = [q[:BH * K - Y] for q in (h, c, d)]
@@ -295,7 +295,7 @@ def book(out, px):
         f = -1 if s_ else 1; hs = [(x + (HOLE if not s_ else L - HOLE), y + b / 2) for x, y, L, b in rows]; BASE[0] = 14.; rope(H, C, [(hs[0][0] - 10 * f, 3), (hs[0][0] - 7 * f, 34), (hs[0][0], hs[0][1])], 3.6)
         for hx, hy in hs[1:-1]: BASE[0] = 9.; rope(H, C, [(hx - 2, hy - 5), (hx + 1, hy + 5)], 3.4)
         hx, hy = hs[-1]; BASE[0] = 17.; rope(H, C, [(hx, hy), (hx + 7 * f, hy + 20), (hx + 2 * f, hy + 44), (hx - 9 * f, BH - 6)], 3.6); rope(H, C, [(hx, hy), (hx + 15 * f, hy + 17), (hx + 24 * f, hy + 40), (hx + 19 * f, BH - 4)], 3.6); BASE[0] = 20.; rope(H, C, [(hx - 5, hy + 3), (hx + 6, hy + 7)], 4.4); rope(H, C, [(hx + 5, hy - 2), (hx - 4, hy + 9)], 4.)
-    d = np.full(H.shape, 50, np.float32); d2 = np.minimum(np.minimum(*np.meshgrid(np.arange(H.shape[1]), np.arange(H.shape[0]))), 0) if 0 else d; cast(H, np.clip(C, 0, 1), d2, 'book', out, 'room', px, rough=.62); print('rows', [(round(x), round(y), L, round(b)) for x, y, L, b in rows])
+    d = np.full(H.shape, 50, np.float32); d2 = np.minimum(np.minimum(*np.meshgrid(np.arange(H.shape[1]), np.arange(H.shape[0]))), 0) if 0 else d; cast(H, np.clip(C, 0, 1), d2, 'book' if light == 'room' else 'book_dusk', out, light, px, rough=.62); print('rows', [(round(x), round(y), L, round(b)) for x, y, L, b in rows])
 
 
 def leaves(out, px):
@@ -413,6 +413,17 @@ def signs(out, px):
         d = 65.2 - rr + .8 * q(12, 12) - 2.5 * np.clip(q(10, 13) - 1.2, 0, 1.4); H = 3 + hh * .13 + .10 * q(1.2, 9) + .3 * q(20, 14) - 1.1 * gone - 1. * crack; cast(H.astype(np.float32), np.clip(C, 0, 1).astype(np.float32), d.astype(np.float32), 'sign_' + n, out, 'room', px)
 
 
+def pack(out, px):
+    """<out> holds the renders at 2 picture pixels per px. Into assets/account: name.webp (2x) and name_1x.webp, and the shadow the frame throws on the book."""
+    to = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'account'); os.makedirs(to, exist_ok=True); names = sorted(f[:-4] for f in os.listdir(out) if f.endswith('.png') and f.split('_')[0].rstrip('12345') in ('frame', 'book', 'leaf', 'relief', 'niche', 'sign'))
+    def small(im):
+        a = np.asarray(im.convert('RGBA')).astype(np.float32); a[..., :3] *= a[..., 3:] / 255; f = [np.asarray(Image.fromarray(a[..., i], 'F').resize(((im.width + 1) // 2, (im.height + 1) // 2), Image.LANCZOS)) for i in range(4)]; al = np.clip(f[3], 0, 255); c = np.stack(f[:3], -1) / np.maximum(al, 1)[..., None] * 255; b = np.stack([nd.gaussian_filter(c[..., i], .7) for i in range(3)], -1)
+        return Image.fromarray(np.clip(np.concatenate([c + .5 * (c - b), al[..., None]], -1), 0, 255).astype(np.uint8))
+    for n in names:
+        im = Image.open(os.path.join(out, n + '.png')).convert('RGBA'); im = im.convert('RGB') if n.startswith('book') else im; q = 88 if n.startswith(('frame', 'book')) else 92; im.save(os.path.join(to, n + '.webp'), quality=q, method=6, alpha_quality=95); k = small(im); (k.convert('RGB') if n.startswith('book') else k).save(os.path.join(to, n + '_1x.webp'), quality=q + 4, method=6, alpha_quality=95)
+    a = np.asarray(Image.open(os.path.join(out, 'frame_victory.png')).convert('RGBA').resize((W_, H_)))[..., 3] / 255.; sh = np.maximum(.60 * nd.shift(nd.gaussian_filter(a, 9), (9, 9)), .40 * nd.shift(nd.gaussian_filter(a, 26), (14, 14))); o = np.zeros((H_, W_, 4), np.uint8); o[..., :3] = (26, 12, 8); o[..., 3] = np.clip(sh * 255, 0, 255); o[:112, :, 3] = 0; o[1000:, :, 3] = 0; o[:, :126, 3] = 0; o[:, 1794:, 3] = 0; Image.fromarray(o).save(os.path.join(to, 'shadow.webp'), quality=90)
+
+
 def draft(out, px):
     """How it may stand on the page: both versions at half size, and below them every loose piece. No words: those come from the game."""
     I = lambda n: Image.open(os.path.join(out, n + '.png')).convert('RGBA'); sheet = Image.new('RGBA', (1920, 1010), (38, 30, 26, 255)); names = list(RELIEF)
@@ -437,7 +448,7 @@ def draft(out, px):
     sheet.alpha_composite(I('book').crop((20, 0, 420, 270)), (1488, 560)); sheet.convert('RGB').save(os.path.join(out, 'account-draft.png'))
 
 
-PARTS = {'draft': draft, 'frame_victory': lambda o, p: do_frame(o, True, p), 'frame_defeat': lambda o, p: do_frame(o, False, p), 'look': lambda o, p: look(o), 'book': lambda o, p: book(o, p), 'leaves': lambda o, p: leaves(o, p), 'reliefs': lambda o, p: reliefs(o, p), 'niches': lambda o, p: niches(o, p), 'signs': lambda o, p: signs(o, p)}
+PARTS = {'draft': draft, 'frame_victory': lambda o, p: do_frame(o, True, p), 'frame_defeat': lambda o, p: do_frame(o, False, p), 'look': lambda o, p: look(o), 'book': lambda o, p: book(o, p), 'book_dusk': lambda o, p: book(o, p, 'eve'), 'pack': pack, 'leaves': lambda o, p: leaves(o, p), 'reliefs': lambda o, p: reliefs(o, p), 'niches': lambda o, p: niches(o, p), 'signs': lambda o, p: signs(o, p)}
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); PXS = float(os.environ.get('PX', 1)); import account as me_
     [me_.PARTS[n](out, PXS) for n in sys.argv[2].split(',')]
