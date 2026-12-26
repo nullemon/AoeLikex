@@ -97,7 +97,7 @@ export const purandar1665 = {
     for (const u of us) if (u.order?.auto && !u.def.projectile && u.y < O + 75 && u.y > O + 50 && !(T.sortie && g.time < T.sortie + 40)) g.cmdMove([u], GATE.x - 1 + u.id % 4, GATE.y + 3 + u.id % 3, false); // nobody runs after them of his own accord
     for (const u of us) if (far(u, FORT) < 8 && g.time - (u.lastHit || -99) > 6) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt); // water, and a roof
 
-    if (!B && !T.alone) { T.alone = g.time; say(g, 'Murarbaji Deshpande has fallen. Nobody opens the gate. The soldiers of the fort fight on without him.', true); }
+    if (!B && !T.alone) { T.alone = g.time; say(g, 'Murarbaji Deshpande is wounded and carried away. Nobody opens the gate. The soldiers of the fort fight on without him.', true); }
     const theirs = near(g, 1, FORT, 5).length > 2 && !near(g, 0, FORT, 7).length; T.lost = theirs ? T.lost + dt : 0; mend(g);
     if (T.lost > 12) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < least(g)) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = T.alone ? 'without' : 'terms'; g.over = 'victory'; }
   },

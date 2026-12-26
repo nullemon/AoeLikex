@@ -221,8 +221,8 @@ def house3():
 # ------------------------------------------------------------------ the palace
 def town():
     """Pillared palace hall: polished columns, a railed terrace with corner pavilions, and long tiled vaults above."""
-    B = yard(1.94, 1.94, .06); X, Y0, Y1, F = 1.72, -.98, 1.74, .50; cy = (Y0 + Y1) / 2; Yh = (Y1 - Y0) / 2; white, ochre, lacq, gold = WHITEW(), OCHRE(), LACQ(), GOLD()
-    pave(B, -1.9, 1.9, -1.9, Y0 - .05); brick_wall(B, 0, cy, X, Yh, .04, F - .06); box(2 * X + .16, 2 * Yh + .16, .09, (0, cy, F - .03), STONEW()); box(2 * X + .10, 2 * Yh + .10, .10, (0, cy, .08), STONED())
+    X, GX, GY = H.hallsize(1.72, 1.94); wide = X > 1.9; B = yard(GX, GY, .06); Y0, Y1, F = -.98, 1.74, .50; cy = (Y0 + Y1) / 2; Yh = (Y1 - Y0) / 2; white, ochre, lacq, gold = WHITEW(), OCHRE(), LACQ(), GOLD()
+    pave(B, .04 - GX, GX - .04, .04 - GY, Y0 - .05); brick_wall(B, 0, cy, X, Yh, .04, F - .06); box(2 * X + .16, 2 * Yh + .16, .09, (0, cy, F - .03), STONEW()); box(2 * X + .10, 2 * Yh + .10, .10, (0, cy, .08), STONED())
     pave(B, -X, X, Y0, Y0 + .6, F + .012, cols=('#d2b482', '#c6a674', '#dcbf8e'))
     # ground-floor hall
     HH = 1.32; top = F + HH; wx, wy0 = 1.26, -.44; hy = (Y1 - .04 - wy0) / 2; hc = wy0 + hy
@@ -233,12 +233,13 @@ def town():
     for q in (-1, 1): box(.11, .16, 1.14, (q * .38, wy0 - .04, F + .57), STONEW()); H.cloth(q * .20, wy0 - .08, F + 1.06, .24, .78, tail=.10, wave=.012)
     box(1.02, .20, .12, (0, wy0 - .05, F + 1.18), STONEW())
     # rows of polished columns
-    for u in (-1.58, -1.12, -.62, .62, 1.12, 1.58): column(u, Y0 + .14, F, top, .070)
-    for k in range(1, 6): column(1.58, Y0 + .14 + k * (2 * Yh - .28) / 5, F, top, .070)
-    box(2 * X - .06, .13, .12, (0, Y0 + .14, top + .05), lacq); box(.13, 2 * Yh - .06, .12, (1.58, cy, top + .05), lacq); box(.13, 2 * Yh - .06, .12, (-1.58, cy, top + .05), lacq)
+    cx_ = X - .14
+    for u in sorted({-cx_, -1.60, -1.12, -.62, .62, 1.12, 1.60, cx_} if wide else {-cx_, -1.12, -.62, .62, 1.12, cx_}): column(u, Y0 + .14, F, top, .070)
+    for k in range(1, 6): column(cx_, Y0 + .14 + k * (2 * Yh - .28) / 5, F, top, .070)
+    box(2 * X - .06, .13, .12, (0, Y0 + .14, top + .05), lacq); box(.13, 2 * Yh - .06, .12, (cx_, cy, top + .05), lacq); box(.13, 2 * Yh - .06, .12, (-cx_, cy, top + .05), lacq)
     for q in (-1, 1): balcony(q * .62, Y0 + .03, q * X, Y0 + .03, F + .01, .26, STONED())
     balcony(X - .02, Y0 + .03, X - .02, Y1, F + .01, .26, STONED())
-    T = top + .28; canopy(0, cy, 1.90, Yh + .18, top - .04, .32, .32, courses=3); box(3.22, 2 * Yh - .36, .10, (0, cy, T - .03), STONED()); tx, ty = 1.58, Yh - .20
+    T = top + .28; canopy(0, cy, X + .18, Yh + .18, top - .04, .32, .32, courses=3); box(2 * X - .22, 2 * Yh - .36, .10, (0, cy, T - .03), STONED()); tx, ty = X - .14, Yh - .20
     balcony(-tx, cy - ty, tx, cy - ty, T, .28); balcony(tx, cy - ty, tx, cy + ty, T, .28)
     # upper storey with a pavilion at each front corner
     rx, ry, U, uc = 1.02, .70, .84, cy + .16; box(2 * rx, 2 * ry, U, (0, uc, T + U / 2), white); box(2 * rx + .03, 2 * ry + .03, .16, (0, uc, T + .08), ochre)
@@ -246,21 +247,23 @@ def town():
     for k in range(6): x = -1.0 + k * .40; rod((x, uc - ry - .05, T), (x, uc - ry - .05, T + U), .034, lacq, seg=8); box(.15, .10, .04, (x, uc - ry - .05, T + U - .03), lacq)
     for k in range(3): window(rx, uc - .44 + k * .44, T + .50, 'E', .22, .36)
     for sx, yy in ((-1, cy - ty + .32), (1, cy - ty + .32), (1, cy + ty - .30)):
-        px = sx * (tx - .32)
-        for a in (-.22, .22):
-            for b in (-.22, .22): rod((px + a, yy + b, T), (px + a, yy + b, T + .78), .032, lacq, seg=8); box(.10, .10, .05, (px + a, yy + b, T + .76), gold)
-        box(.56, .56, .06, (px, yy, T + .80), lacq); hip(px, yy, .38, .38, 0, T + .80, T + 1.24, 4, small=True); finial(px, yy, T + 1.22, .065)
+        pv = .29 if wide else .22; px = sx * (tx - .10 - pv); ph = .86 if wide else .78      # in the wide hall the corner pavilions are its wings: larger, and further out
+        for a in (-pv, pv):
+            for b in (-.22, .22): rod((px + a, yy + b, T), (px + a, yy + b, T + ph), .032, lacq, seg=8); box(.10, .10, .05, (px + a, yy + b, T + ph - .02), gold)
+        box(2 * pv + .12, .56, .06, (px, yy, T + ph + .02), lacq); hip(px, yy, pv + .16, .38, pv - .22, T + ph + .02, T + ph + .46 + (pv - .22), 4, small=True)
+        for a in ((-1, 1) if wide else (0,)): finial(px + a * (pv - .22), yy, T + ph + .44 + (pv - .22), .065)
+        if wide: balcony(px - pv, yy - .22, px + pv, yy - .22, T, .20)
     E = T + U - .02; box(2 * rx + .34, 2 * ry + .30, .08, (0, uc, E + .02), lacq); j, rz = vault((0, uc, E), 0, -1.30, 1.32, .94, .92, 6, pots=5, ps=.07)
     # raised gable over the entrance, facing the street
     _, z = vault((0, uc - .30, E + .24), -90, 0, .70, .52, .72, 5, pots=1, ps=.05)
     # broad stairs between cheek walls with stone elephants
-    n = 5; yf = -1.80; run_ = (Y0 - .04 - yf) / n
-    for k in range(n): h = F * (k + 1) / (n + .3); box(1.10, Y0 - (yf + k * run_), h, (0, (Y0 + yf + k * run_) / 2, h / 2), STONED()); box(1.10, run_ + .05, .035, (0, yf + (k + .5) * run_ - .02, h), STONEW())
-    for q in (-1, 1): box(.20, .84, .44, (q * .66, -1.40, .22), STONED()); box(.26, .90, .05, (q * .66, -1.40, .46), STONEW())
+    SW, EX = (1.26, 1.32) if wide else (1.10, 1.10); n = 5; yf = -1.80; run_ = (Y0 - .04 - yf) / n
+    for k in range(n): h = F * (k + 1) / (n + .3); box(SW, Y0 - (yf + k * run_), h, (0, (Y0 + yf + k * run_) / 2, h / 2), STONED()); box(SW, run_ + .05, .035, (0, yf + (k + .5) * run_ - .02, h), STONEW())
+    for q in (-1, 1): box(.20, .84, .44, (q * (SW / 2 + .11), -1.40, .22), STONED()); box(.26, .90, .05, (q * (SW / 2 + .11), -1.40, .46), STONEW())
     for q in (-1, 1):
-        box(.52, .74, .24, (q * 1.10, -1.44, .14), STONED()); box(.58, .80, .05, (q * 1.10, -1.44, .27), STONEW()); H.elephant(q * 1.10, -1.42, .30, .68, mat('#d9bb88', .45, noise=.10, scale=7))
+        box(.52, .74, .24, (q * EX, -1.44, .14), STONED()); box(.58, .80, .05, (q * EX, -1.44, .27), STONEW()); H.elephant(q * EX, -1.42, .30, .68, mat('#d9bb88', .45, noise=.10, scale=7))
         # a free-standing polished pillar at each corner of the forecourt, with a gilded lotus bud
-        bx = q * 1.76; column(bx, -1.72, .04, 2.05, .085); loft([(0, .13, .13), (.05, .15, .15), (.10, .13, .13)], STONEW(), None, (bx, -1.72, 2.05), seg=16, sub=2); bud(bx, -1.72, 2.14, .11); H.cloth(bx, -1.83, 1.66, .34, .80, tail=.16)
+        bx = q * min(X + .04, GX - .18); by = .22 - GY; column(bx, by, .04, 2.05, .085); loft([(0, .13, .13), (.05, .15, .15), (.10, .13, .13)], STONEW(), None, (bx, by, 2.05), seg=16, sub=2); bud(bx, by, 2.14, .11); H.cloth(bx, by - .11, 1.66, .34, .80, tail=.16)
     for u in (.25, 1.0): H.cloth(X + .09, u, F + .32, .30, .44, 'y', tail=.12)
     B.done()
 
@@ -426,7 +429,7 @@ def elephantpen():
     A.hay(-1.40, 1.30, .30, .34, .60, 600); D.pot(-1.52, .72, 1.3, '#a8502c'); D.pot(-1.56, .40, 1.0, '#8f4526'); B.done()
 
 
-THINGS = {'wall_a2': dict(fn=wall, size=1, up=124, side=70, colours=48, flat=True), 'town_a2': dict(fn=town, size=4, up=330, side=250, colours=96), 'house_a2': dict(fn=house, size=2, up=200, side=130), 'house2_a2': dict(fn=house2, size=2, up=180, side=130), 'house3_a2': dict(fn=house3, size=2, up=200, side=130),
+THINGS = {'wall_a2': dict(fn=wall, size=1, up=124, side=70, colours=48, flat=True), 'town_a2': dict(fn=town, size=H.HALLTILES, up=330, side=310, colours=96), 'house_a2': dict(fn=house, size=2, up=200, side=130), 'house2_a2': dict(fn=house2, size=2, up=180, side=130), 'house3_a2': dict(fn=house3, size=2, up=200, side=130),
           'storehouse_a2': dict(fn=storehouse, size=2, up=180, side=130), 'tower_a2': dict(fn=tower, size=2, up=260, side=250), 'barracks_a2': dict(fn=barracks, size=3, up=240, side=150), 'range_a2': dict(fn=archery, size=3, up=200, side=130),
           'stable_a2': dict(fn=stable, size=3, up=210, side=130), 'elephantpen_a2': dict(fn=elephantpen, size=4, up=270, side=170, colours=88)}
 if __name__ == '__main__': run(THINGS)
