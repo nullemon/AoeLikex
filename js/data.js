@@ -886,7 +886,7 @@ export const UNITS = {
     desc: 'The emperor’s faujdar of Guwahati. He holds a far post with few men, and help is many days away down the river.',
   },
   fortgun: {
-    name: 'Gun of Itakhuli', art: 'cannon', sight: 'siegegun', hp: 240, atk: 90, armor: 2, range: 16, cooldown: 7, speed: 0.9, los: 17, pop: 0,
+    name: 'Gun of Itakhuli', art: 'cannon', sight: 'siegegun', hp: 240, atk: 34, armor: 2, range: 16, cooldown: 7, speed: 0.9, los: 17, pop: 0,
     cls: 'gun', cost: {}, time: 1, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 1.8, bonus: {},
     brief: 'A gun with water in it is silent for a day.',
     desc: 'It stands on the hill and reaches the river and every road. Water poured into its mouth by night keeps it silent the next day. Men who stand beside it alone take it.',
