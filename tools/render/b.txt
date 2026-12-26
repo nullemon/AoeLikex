@@ -622,6 +622,9 @@ OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ranthambore_
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ahmednagar_murad_story_1 ahmednagar_murad_story_2 ahmednagar_murad_story_3 ahmednagar_murad_truth_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bazbahadur:0
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_truth_5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bazbahadur:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:4
 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_story_3
@@ -667,4 +670,3 @@ mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:6
 mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out/paranjothi paranjothi:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nizam:4
-mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:6

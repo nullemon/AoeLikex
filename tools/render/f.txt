@@ -414,14 +414,18 @@ mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out
 mkdir -p render-out/devabhata && python3 tools/blender/footheroes.py render-out/devabhata devabhata:3
 mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:5
 mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:7
-CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:120-123/192 python3 tools/blender/credits.py render-out/start2 steps
 mkdir -p render-out/busts13 && for w in surjanhada; do python3 tools/blender/busts.py render-out/busts13 $w > render-out/busts13/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:1
+mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:5
+CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:120-123/192 python3 tools/blender/credits.py render-out/start2 steps
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft panipat_vanguard_story_1 panipat_vanguard_story_2 panipat_vanguard_story_3 panipat_vanguard_story_4
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft gogunda_amber_story_1 gogunda_amber_story_2 gogunda_amber_story_3 gogunda_amber_story_4
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:107-107/192 python3 tools/blender/credits.py render-out/start2 steps
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:0
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:6
-mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_truth_1
 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_story_1
 OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_story_1
 OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_truth_4
@@ -431,7 +435,6 @@ OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_truth
 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_story_3
 OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_story_1
 OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_truth_3
-mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:5
 mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:1
 mkdir -p render-out/shaistakhan && python3 tools/blender/footheroes.py render-out/shaistakhan shaistakhan:5
 mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:1
@@ -463,3 +466,4 @@ mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/
 mkdir -p render-out/firangoji && python3 tools/blender/footheroes.py render-out/firangoji firangoji:2
 mkdir -p render-out/mahmudkhalji && python3 tools/blender/mewar.py render-out/mahmudkhalji mahmudkhalji:4
 mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:0
+mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:6

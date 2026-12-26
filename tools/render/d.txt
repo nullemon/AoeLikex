@@ -252,13 +252,15 @@ mkdir -p render-out/khandait && python3 tools/blender/soldiers.py render-out/kha
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes husain:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes abdulaziz:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes humayun:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:0
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:156-167/192 python3 tools/blender/credits.py render-out/start2 steps
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:4
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ahmedabad_akbar_truth_2 ahmedabad_akbar_truth_3 ahmedabad_akbar_truth_4 ahmedabad_akbar_truth_5
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahdi:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bangash:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes qaimkhan:2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_story_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mirhasankhan:0
 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_truth_3
 OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_truth_3

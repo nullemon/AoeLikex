@@ -354,14 +354,17 @@ mkdir -p render-out/alauddin && python3 tools/blender/footheroes.py render-out/a
 mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:3
 mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:1
 mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:7
+mkdir -p render-out/ranapunja && python3 tools/blender/footheroes.py render-out/ranapunja ranapunja:5
+mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:3
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:7
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:5
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft panipat_vanguard_truth_1 panipat_vanguard_truth_2 panipat_vanguard_truth_3 panipat_vanguard_truth_4
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft gogunda_amber_truth_1 gogunda_amber_truth_2 gogunda_amber_truth_3 gogunda_amber_truth_4
-mkdir -p render-out/ranapunja && python3 tools/blender/footheroes.py render-out/ranapunja ranapunja:5
-mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:3
 mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:1
 mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:7
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_truth_2
 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_story_2
 OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_story_2
 OVER=1.5 python3 tools/blender/story_early.py render-out/story vatapi_story_1
