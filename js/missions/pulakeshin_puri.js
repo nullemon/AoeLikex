@@ -21,7 +21,7 @@ const water = (g, high) => { const m = g.map; if (!!shut.get(m) === high) return
 export const puri = {
   names: ['Chalukyas', 'Mauryas of the Konkan'], flags: ['chalukya', 'konkan'], weather: 'fair', nobuild: true, notrain: true,
   land: coast.with({ starts: [M.Camp, M.Town], sights: [['well', M.Camp[0] - 4.5, M.Camp[1] - 5.5], ['well', M.Town[0] + 1.5, M.Town[1] - 5.5], ['cart', M.Camp[0] + 6.5, M.Camp[1] - 2.5], ['haystack', M.Camp[0] + 9.5, M.Camp[1] + 9.5], ['haystack', M.NorthQuay[0] + 5.5, M.NorthQuay[1] - 6.5]] }),
-  story: 'You are <b>Pulakeshin</b>, king of the Chalukyas. While you and your uncle fought over the throne, the lords of the coast stopped sending tribute. They are the Mauryas of the Konkan, and they carry the name of a very old and very great house. Their town is Puri, and people call it the Fortune of the western sea. It lies on a headland. Behind it is the sea, and before it is a creek that fills and empties twice a day. Your ships already wait off the coast. But a ship needs a landing place, and the landing places belong to Puri.',
+  story: 'You are <b>Pulakeshin II</b>, king of the Chalukyas. While you and your uncle fought over the throne, the lords of the coast stopped sending tribute. They are the Mauryas of the Konkan, and they carry the name of a very old and very great house. Their town is Puri, and people call it the Fortune of the western sea. It lies on a headland. Behind it is the sea, and before it is a creek that fills and empties twice a day. Your ships already wait off the coast. But a ship needs a landing place, and the landing places belong to Puri.',
   hint: 'Cross at low water, all together. Take the western quay, and your ships will land men there. Then win the harbour and the town.',
 
   setup(g) {
@@ -49,7 +49,7 @@ export const puri = {
     if (K && K.fled && !T.lord) { T.lord = 1; if (!T.own[2]) say(g, 'The lord of Puri is wounded. His men carry him to a boat in the harbour. Take the harbour, or he is gone!'); }
     if (K && K.fled && !T.own[2]) { const h = QUAYS[2].at; if (far(K, h) > 3) { if (!K.order) g.cmdMove([K], h.x, h.y, false); } else if ((T.sail = (T.sail || 0) + dt) > SAIL) return done('sail', 'defeat'); }
     if (T.lord && T.own[2]) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'The lord of Puri walks down to the shore and lays his sword on the wet sand.'); return; }
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'The creek is full now. Look at the three fords, and wait for the ebb.'); ping(g, FORDS[0]); }
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'The creek is full now. Look at the three fords, and wait for low water.'); ping(g, FORDS[0]); }
     if (WIND[g.difficulty] - g.time < 60 && !T.wind) { T.wind = 1; say(g, 'The captains send word: the wind is turning. They cannot stay much longer!', true); }
 
     // ---- the tide
@@ -93,7 +93,7 @@ export const puri = {
 
   risks: (g) => { const T = g.task; return T.won ? [] : [alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), T.lord ? until('He sails', SAIL - (T.sail || 0)) : until('Wind turns', WIND[g.difficulty] - g.time)]; },
 
-  truth: '<b>What happened about 615:</b> The poem at Aihole says that Pulakeshin besieged Puri with hundreds of ships, and that the sea looked like the sky and the sky like the sea. It was written by his own poet. After that nobody hears of the Mauryas of the Konkan as kings again. The year is not known. Nor is the place: many think that Puri was the island of Elephanta near Mumbai, others look for it on Salsette or here, at Rajapuri. We chose Rajapuri because an army can get there on foot. Whether these Mauryas really came from the family of Samrat Ashoka nobody can prove. The creek and the hills are real. That the headland was cut off at high water, and the march over the fords, are ours. You have to imagine the ships.',
+  truth: '<b>What happened about 615:</b> The poem at Aihole says that Pulakeshin II besieged Puri with hundreds of ships, and that the sea looked like the sky and the sky like the sea. It was written by his own poet. After that nobody hears of the Mauryas of the Konkan as kings again. The year is not known. Nor is the place: many think that Puri was the island of Elephanta near Mumbai, others look for it on Salsette or here, at Rajapuri. We chose Rajapuri because an army can get there on foot. Whether these Mauryas really came from the family of Samrat Ashoka nobody can prove. The creek and the hills are real. That the headland was cut off at high water, and the march over the fords, are ours. You have to imagine the ships.',
   ending(g) {
     if (g.over === 'victory') return ['The Fortune of the western sea', 'The tide comes in and washes the footprints away. In the harbour they are already asking who pays the customs now.'];
     if (g.task.end === 'sail') return ['A sail on the horizon', 'The lord of Puri is gone, and with him the treasure of the town. He will be back with other friends.'];
