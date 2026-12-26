@@ -24,3 +24,24 @@ Base: main line `51945b0a` with the coming release on it (`04_mend4_2`, `08_wide
 **Quick check without a browser:** `node tools/tests/slow_head.mjs <plan file> <battle> <plan> standard 1 2 3` plays at the same slow pace in a few seconds. It is somewhat kinder than the mouse; use it for tuning only.
 
 The other thirteen battles of this share were played by the second account: `PLAY-C2.md` on `claude/vigilant-bell-0fwbxz`.
+
+# Second round: fought fully, with villages
+
+Base: claude/wizardly-curie-rkbddg 3009ef91 with 20_villages2.patch. Each patch in `tools/jobs/mends/` was checked alone and all together on that base. Without a browser: practice players and `slow_head.mjs`. "Mouse" is `slow_hand.cjs` on the real page, Medium, seeds 1 to 3.
+
+| Battle | Mouse, Medium | Won at | Good plan Easy / Medium / Hard | No orders | What the mend does |
+|---|---|---|---|---|---|
+| jaitpur | **1 of 3** | 12:21 | 2 of 2 / 3 of 3 / 4 of 6 (Hard before: 0 of 2) | lost on all three | Qaim Khan is shielded until a quarter of his troop is down. When he reaches the camp, 14 to 40 s are left to drive him out (before: lost at once). His troop is smaller on Medium and Hard. `village: hard: { guard: 0.85 }` |
+| threekings | 3 of 3 | 10:33-10:52 | 3 of 3 / 6 of 6 / 4 of 4 (Hard before: 0 of 4) | lost, Easy and Medium, seeds 1 to 8 | The last riders at the gate must be beaten, each king is shielded until half of his men are down, on Easy the enemy strikes harder. `village: hard: { guard: 0.8 }` |
+| uncle | 3 of 3 | 10:44-13:21 | 1 of 1 / 3 of 3 / 2 of 2 | lost, Easy and Medium | At most 20 men go home (fewer if few villages were fed), Mangalesha is shielded until half of his marching army is beaten, 9 s of warning when somebody comes near his tents |
+| kanchi | 3 of 3 | 11:34-11:57 | 2 of 2 / 3 of 3 / 6 of 6 | lost, Easy, Medium and Hard | New stage: Kubera of Devarashtra and Dhananjaya of Kusthalapura, both named on the pillar, come by the coast road. 45 s to decide about a king instead of 25, the rains come later |
+| seleucus | 3 of 3 | 16:48-18:43 | 1 of 1 / 3 of 3 / 4 of 4 (Hard before: 0 of 4) | lost on all three | The need of elephants is said and shown; easier on Medium and Hard |
+| hotdish | 3 of 3 | 7:07-7:18 | 1 of 1 / 3 of 3 / 2 of 2 | lost, Easy and Medium | Texts and the clock of the hunt only |
+
+**Still open**
+- jaitpur: two plans that ought to lose still win on Medium with the practice player, as before the mend: `heap` (all together from place to place) and `blind` (nobody turns against the son).
+- uncle: `alone` (carts without a guard) still wins on Medium, as before the mend. `sit` is lost.
+- seleucus: `chase` (everybody runs to the place that is named) wins on Medium and Hard. My own simpler plan for the mouse, whole troops at fixed crossings, lost 3 of 3 on Medium; the three wins above are the practice plan by mouse.
+- kanchi: the two new kings use the picture of the King of the Forest.
+
+**Changed text:** the ending of kanchi says "Six kings go home" instead of "Four kings go home".

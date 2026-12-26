@@ -1,0 +1,12 @@
+diff --git a/js/missions/porus.js b/js/missions/porus.js
+index 7097c319..f1f017cf 100644
+--- a/js/missions/porus.js
++++ b/js/missions/porus.js
+@@ -31,6 +31,7 @@ const SCOUTS = [
+   { t: 4, say: 'Rain and thunder hide every sound from the river. The king’s son watches the upper ford with only two chariots. Send him spearmen and archers now!', look: UPSTREAM },
+   { t: 32, say: 'Fires and trumpets across from the camp: Craterus makes a great show of crossing. He has done so every night.' },
+   { t: 62, say: 'Hold the camp, keep King Porus safe, and leave some elephants at the ford, or Craterus will cross.', look: UPSTREAM },
++  { t: 590, say: 'Craterus is putting his boats into the water in front of the camp. Bring the army home, and keep King Porus behind his elephants.', look: OPPOSITE },
+ ];
+ const HARD = { easy: 0.6, standard: 0.8, hard: 1 };
+ 
