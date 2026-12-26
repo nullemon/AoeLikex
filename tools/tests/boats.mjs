@@ -4,7 +4,7 @@ import { writeFileSync } from 'fs';
 import { Game } from '../../js/game.js'; import { MISSIONS } from '../../js/campaigns.js'; import { UNITS } from '../../js/data.js'; import { BOATS, points } from '../../js/boats.js'; import { T_FORD, T_WATER } from '../../js/map.js'; import { freeze, thaw } from '../../js/save.js';
 const saraighat = (await import(`../../js/lands/${process.env.LAND || 'saraighat'}.js`)).default; // LAND=<file in js/lands>: the same on another cut of the land
 MISSIONS.boattest = { id: 'boattest', land: saraighat.with({ boats: true }), most: 200, setup() {}, update() {}, judge() {} };
-let bad = 0; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAULT') + ' ' + what); if (!ok) bad++; }, STEP = 1 / 30, O = 29, track = process.argv[2] === 'track' ? {} : null;
+let bad = 0; const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAULT') + ' ' + what); if (!ok) bad++; }, STEP = 1 / 30, { O } = await import('../../js/missions/kit.js'), track = process.argv[2] === 'track' ? {} : null;
 // the bridge of boats is taken away and laid across the broad side of the river instead, so that the narrow arm is the only way
 // Two cuts of the land are known here: the one with the long sand behind Umananda and a narrow arm south of it, and the one with the rock alone in a broad pool (proposed on 26 December).
 // mid: north of this line lies the upper pool; shut: where the test lays a ford across the broad side so that the narrows are the only way; arm: has it gone through the narrows; stop: no boat comes farther up than the bridge.

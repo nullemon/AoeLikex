@@ -4,7 +4,8 @@
 import * as file from '../../js/missions/naiki.js';
 import ABU from '../../js/lands/kasahrada.js';
 export const GOOD = { kasahrada: ['river', 'late'] }, BAD = { kasahrada: ['rush', 'open', 'early', 'camp', 'idle'] };
-const O = 29, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = (x, y) => ({ x: x + O, y: y + O });
+import { O } from '../../js/missions/kit.js';
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = (x, y) => ({ x: x + O, y: y + O });
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (!u.order && far(u, to) > slack) g.cmdMove([u], to.x, to.y, true); };

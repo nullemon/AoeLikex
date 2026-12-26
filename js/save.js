@@ -4,8 +4,10 @@ import { makeRoom } from './flora.js';
 import { Game } from './game.js';
 import { AI } from './ai.js';
 import { BEASTS } from './herds.js';
+import { tally } from './tally.js';
+import { FAR } from './bigland.js';
 
-const VERSION = 2, KEY = 'age-of-india-save-';
+const VERSION = 3, KEY = 'age-of-india-save-';
 const DEFS = { unit: UNITS, building: BUILDINGS, node: NODES, beast: BEASTS };
 
 const pack = (flags) => { // a map of yes and no, as text: lengths of the runs
@@ -19,21 +21,25 @@ const unpack = (text, flags) => {
   for (const r of text.split(',')) { const n = parseInt(r, 36); flags.fill(v, at, at + n); at += n; v = 1 - v; }
 };
 
+// The trees and rocks of the wide country round a battle grow again from the seed: only those that somebody has worked on are kept, and the numbers of those that are gone.
+const wild = (e) => e.far && e.kind === 'node' && e.amount === e.def.amount;
+const goneOf = (game) => { const n = game.map.nodes.filter((o) => o.far).length, out = []; for (let k = FAR; k < FAR + n; k++) { const e = game.byId.get(k); if (!e || e.dead) out.push(k - FAR); } return out; };
 export function freeze(game, ai) {
-  const bare = ({ def, sx, sy, z, wx, wy, still, guests, ...rest }) => (guests && guests.length ? { ...rest, guests: guests.map(bare) } : rest), ents = game.ents.filter((e) => !e.dead).map(bare); // guests: those inside a hall or tower
+  const bare = ({ def, sx, sy, z, wx, wy, still, yard, guests, ...rest }) => (guests && guests.length ? { ...rest, guests: guests.map(bare) } : rest), ents = game.ents.filter((e) => !e.dead && !wild(e)).map(bare); // guests: those inside a hall or tower
   return JSON.stringify({
-    v: VERSION, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null, vyuhas: game.vyuhas,
-    time: game.time, damp: game.damp, cleared: game.cleared, nextId: game.nextId, stats: game.stats, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
+    v: VERSION, court: !!BUILDINGS.town.plan, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null, vyuhas: game.vyuhas,
+    time: game.time, damp: game.damp, cleared: game.cleared, gone: goneOf(game), nextId: game.nextId, stats: game.stats, tally: game.tally, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, known: p.known, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? short(v) : v));
 }
 
 export function thaw(text) {
   const s = JSON.parse(text);
-  if (s.v !== VERSION) throw new Error('made by another version of the game');
+  if (s.v !== VERSION || !!s.court !== !!BUILDINGS.town.plan) throw new Error('made by another version of the game'); // 3: the Royal Hall has a court (court: whether its pictures were there)
   for (const e of s.ents.flatMap((q) => [q, ...(q.guests || [])])) if (!DEFS[e.kind] || !DEFS[e.kind][e.type]) throw new Error('holds something this version does not know: ' + e.type);
   const game = new Game({ seed: s.seed, difficulty: s.difficulty, mission: s.mission, saved: s, size: s.size, age: s.began || 1 });
   if ((s.land || 0) !== (game.map.land.stamp || 0)) throw new Error('its battlefield has been laid out anew since'); // men would stand in the rocks
+  game.plantFar(new Set([...(s.gone || []).map((k) => k + FAR), ...s.ents.filter((e) => e.far).map((e) => e.id)]));
   for (const e of s.ents) {
     e.def = DEFS[e.kind][e.type]; e.dead = false; for (const u of e.guests || []) u.def = UNITS[u.type];
     game.ents.push(e); game.byId.set(e.id, e);
@@ -44,6 +50,7 @@ export function thaw(text) {
   for (const k of ['time', 'damp', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
   game.task = s.task; if (s.vyuhas) game.vyuhas = s.vyuhas; game.match = matchOf(s); game.groups = s.groups || {};
   s.players.forEach((p, n) => { const q = game.players[n]; q.age = p.age || 1; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; if (p.market) q.market = p.market; if (p.got) q.got = p.got; if (p.known) q.known = p.known; unpack(p.explored, q.explored); });
+  game.tally = s.tally || tally(game); // an older saved game: counted from here on
   if (!game.mission) for (const o of [0, 1]) game.recomputePopCap(o); // houses of an older save may have had less room
   game.updateFog();
   let ai = null;

@@ -46,7 +46,7 @@ function pole(name) {
 export function atHall(R, ctx, game, e, t) {
   const key = flagOf(game, e.owner), f = key && cloth(key, t + e.id), p = f && pole('pole');
   if (!p) return;
-  const x = e.sx + e.size * TILE_W / 2 - 8, y = e.sy + 2;
+  const x = e.plan ? e.sx + 2 * TILE_W - 8 : e.sx + e.size * TILE_W / 2 - 8, y = e.plan ? e.sy + TILE_W / 2 + 2 : e.sy + 2; // with a court: at the back corner of the right wing
   R.blit(ctx, p, x, y); R.blit(ctx, f, x, y - p.top);
 }
 

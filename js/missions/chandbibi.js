@@ -117,7 +117,7 @@ export const ahmednagar = {
       out.push({ text: `The wall: ${T.up || 0} of ${T.cells.length} pieces`, bar: (T.up || 0) / T.cells.length }, 'Fight behind the gap: the masons need room in it', { text: `Close it before morning: ${clock(Math.max(0, T.t1 + NIGHT - g.time))}`, bad: g.time > T.t1 + NIGHT - 60 });
       if (T.in > 2) out.push({ text: `${T.in} enemies are inside`, bad: true }); if (T.scared || T.lone) out.push({ text: 'Bring the Sultana to the gap', bad: true });
     }
-    out.push(`Sultana Chand Bibi must live${health(C)}`); return out;
+    out.push(`Keep Sultana Chand Bibi safe${health(C)}`); return out;
   },
   risks: (g) => { const T = g.task; return [T.hold > 0 && { text: `Fort lost in ${Math.ceil(Math.max(0, 22 - T.hold))}`, bad: true, more: true }, alive('Sultana Chand Bibi', mine(g, 0, 'chandbibi')[0]), T.s === 'dig' ? until('Fuse', (T.boom || FUSE) - g.time) : until('Morning', T.t1 + NIGHT - g.time)]; },
 
@@ -214,7 +214,7 @@ export const sonpet = {
     if (T.s === 'day') out.push(`Hold until sunset: ${clock(DUSK - g.time)}`);
     else if (T.s === 'night') out.push({ text: `Your men gathered: ${T.came} of ${T.n}`, bar: T.n ? T.came / T.n : 1 }, 'Ride Suhail Khan to them, or put a man on a torch place (small ring)', { text: `Morning in ${clock(DUSK + DARK - g.time)}`, bad: DUSK + DARK - g.time < 30 });
     else out.push(`Break Rahim’s centre${health(R)}`, `Your men: ${soldiers(g, 0).length}. His: ${soldiers(g, 1).length}`);
-    out.push(`Suhail Khan must live${health(S)}`); return out;
+    out.push(`Keep Suhail Khan safe${health(S)}`); return out;
   },
   risks: (g) => { const T = g.task; return [alive('Suhail Khan', mine(g, 0, 'suhail')[0]), T.s === 'day' ? null : T.s === 'night' ? until('Morning', DUSK + DARK - g.time) : until('Time', T.t2 + 240 - g.time, true), T.s !== 'day' && T.s !== 'night' && atLeast(Math.max(0, soldiers(g, 0).length - 1), 3, true)]; },
 

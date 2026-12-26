@@ -24,7 +24,7 @@ export const purandar1665 = {
   setup(g) {
     begin(g, { wave: 0, next: 34, said: 0, small: 1, gone: 0, lost: 0, sortie: 0, n: 0 }); know(g, (x, y) => hill.open(x, y) / 3);
     clear(g, (e) => far(e, FORT) < 11 || far(e, HEART) < 11 || far(e, TENTS) < 6 || [...FIRST, ...THEN].some((p) => far(e, cell(p)) < 4) || (e.x > O + 47 && e.x < O + 73 && e.y > O + 61 && e.y < O + 78) || hill.plan.wall.some(([x, y]) => Math.hypot(e.x - O - x, e.y - O - y) < 2));
-    fort(g, { ...SMALL, owner: 0, gates: [['s', 4]] }); ramparts(g, hill); calm(raise(g, 'town', 0, Math.round(FORT.x) - 4, Math.round(FORT.y) - 1)).style = 2; calm(raise(g, 'storehouse', 0, Math.round(FORT.x) - 4, Math.round(FORT.y) + 3)); calm(raise(g, 'house', 0, O + 78, O + 35));
+    fort(g, { ...SMALL, owner: 0, gates: [['s', 4]] }); ramparts(g, hill); calm(raise(g, 'town', 0, Math.round(FORT.x) - 4, Math.round(FORT.y) - 1)).style = 2; calm(raise(g, 'storehouse', 0, Math.round(FORT.x) + 8, Math.round(FORT.y))); calm(raise(g, 'house', 0, O + 78, O + 35));
     for (const [x, y] of [[-3, -2], [1, -4], [0, 0]]) calm(raise(g, 'camp', 1, Math.round(TENTS.x) + x, Math.round(TENTS.y) + y));
     FIRST.forEach(([x, y], k) => {
       const at = cell([x, y]), [gun] = put(g, 'siegegun', 1, at.x, at.y); Object.assign(gun, { fled: true, gun: k + 1, post: { x: gun.x, y: gun.y }, dir: 0 }); // fled: it cannot be broken, only nailed up
@@ -33,12 +33,12 @@ export const purandar1665 = {
     put(g, 'murarbaji', 0, GATE.x, GATE.y + 2); put(g, 'mavala', 0, GATE.x, GATE.y + 3, 22, 6); put(g, 'archer', 0, GATE.x - 5, GATE.y + 2, 6, 3); put(g, 'matchlockman', 0, GATE.x + 3, GATE.y + 2, 6, 3);
     for (const u of [...put(g, 'mavala', 0, HEART.x - 1, HEART.y - 1, 10, 5), ...put(g, 'archer', 0, HEART.x - 1, HEART.y + 1, 4, 4)]) u.vajra = 1;
     g.task.n = soldiers(g, 0).length; g.task.wall = g.ents.filter((e) => e.type === 'wall' && e.y > O + 73).length; mapped(g);
-    hillstone(g); homes(g, [['cistern', 56, 87], ['house', 47, 88], ['house', 62, 88], ['house', 65, 87]]);
+    hillstone(g); homes(g, [['cistern', 47, 87], ['house', 47, 81], ['house', 62, 88], ['house', 65, 87]]);
   },
 
   judge(g) {
     tough(g, 1.15);
-    const T = g.task, B = hero(g, 'murarbaji', 'Murarbaji Deshpande'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
+    const T = g.task, B = hero(g, 'murarbaji', 'Murarbaji Deshpande', true), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
     const guns = mine(g, 1, 'siegegun'), dazed = T.sortie && g.time < T.sortie + DAZED;
     if (!T.said && g.time > 11) { T.said = 1; say(g, 'They begin with Vajragad, the small fort. Whoever has it has a road for his guns to our wall.'); }
 

@@ -11,7 +11,7 @@ export const VILLAGES = [['South', 'the southern village'], ['SouthEast', 'the v
 export const STORE = place('Store'), TENTS = place('Uncle');
 const MARCH = 330, EATS = { easy: 0.42, standard: 0.37, hard: 0.34 }, LOADS = { easy: 12, standard: 10, hard: 9 }; // when he comes at the latest; hundredths of his store eaten in a second; loads in yours
 const HOUSES = [['house', -5, -2], ['house', -2, -5], ['house', 2, -5], ['house', -5, 2], ['house', 4, 2], ['storehouse', 5, -2]]; // each village: round an open place, close together
-const cart = { ...UNITS.supplycart, name: 'Grain Cart', speed: 1.35, los: 5, desc: 'Send it to a village. It unloads and comes back for more. Nobody harms the oxen, but the grain can be lost.' };
+const cart = { ...UNITS.supplycart, unarmed: false, /* the player gives them orders: js/input.js passes over whoever is unarmed and untouchable */ name: 'Grain Cart', speed: 1.35, los: 5, desc: 'Send it to a village. It unloads and comes back for more. Nobody harms the oxen, but the grain can be lost.' };
 const thin = {}, hungry = (type) => (thin[type] ||= { ...UNITS[type], name: UNITS[type].hero ? UNITS[type].name : `${UNITS[type].name}, hungry`, atk: UNITS[type].atk * 0.75 });
 const cap = (s) => s[0].toUpperCase() + s.slice(1), home = (g, c) => g.cmdMove([c], STORE.x, STORE.y + 3, false);
 
@@ -99,7 +99,7 @@ export const uncle = {
     if (T.march) out.push(`Beat Mangalesha${health(M)}`);
     out.push({ text: `Villages fed: ${n} of ${VILLAGES.length}`, bar: n / VILLAGES.length }, `Loads in the store: ${T.loads}`, { text: `Grain in his camp: ${Math.ceil(T.his)}%`, bar: T.his / 100, bad: true });
     if (!T.march) out.push(`He marches in ${clock(Math.max(0, MARCH - g.time))}`);
-    out.push(`Keep Pulakeshin II alive${health(P)}`); return out;
+    out.push(`Keep Pulakeshin II safe${health(P)}`); return out;
   },
   risks: (g) => [g.task.lost > 0 && { text: `Store lost in ${Math.ceil(14 - g.task.lost)}`, bad: true, more: true }, alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), !g.task.march && until('He marches', MARCH - g.time)],
 

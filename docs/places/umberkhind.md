@@ -21,3 +21,10 @@ The barrier of logs, the one pool, the drums, the carts, the five parts of the c
 
 ## Left out
 Villages and roads of today.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 6.8 by 7.8 km at the scale of the field. Cut by `python3 tools/geo/bigland.py umberkhind`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 2 small villages, which have no names because they are invented.
+- **Room for a base:** 17 by 17 tiles round 64, 145; 84 tiles to walk from where the player begins, 128 from the enemy.

@@ -110,7 +110,7 @@ export const threekings = {
     if (T.lost > 0) out.push({ text: `They hold the city: ${clock(SEIZED - T.lost)}`, bad: true });
     if (T.full && !T.storm) out.push({ text: `They march on the city in ${clock(Math.max(0, T.full + WAIT - g.time))}`, bad: true });
     KINGS.map((q, k) => [q, k]).sort((a, b) => (T.king[a[1]] === 3) - (T.king[b[1]] === 3)).forEach(([q, k]) => { const s = T.king[k], u = s && s < 3 ? mine(g, 1, q.type)[0] : null; out.push(s === 3 ? `${q.name} is beaten` : s ? { text: `${q.name} ${T.storm ? 'storms the city' : s === 2 ? 'is on the field' : 'is on his way'}${health(u)}`, bad: s === 2 } : `${q.name} comes in ${clock(q.t - g.time)}`); });
-    out.push(`Keep Samrat Samudragupta alive${health(P)}`); return out;
+    out.push(`Keep Samrat Samudragupta safe${health(P)}`); return out;
   },
 
   truth: '<b>What happened in the first years of his reign, perhaps about 340:</b> A poem cut into a stone pillar says that he uprooted these kings alone, and in a moment. It was written by Harishena, a man of his own court, so it praises him. It does not say where they fought, and of the third name only the end can still be read. That it was Kaushambi, and that they came by three roads, is a guess. The size of the armies is ours too. The same poem says that his body was covered with the scars of a hundred wounds, and calls him a poet and a musician. The pillar is Samrat Ashoka’s, six centuries older than the poem. Most think that it first stood in Kaushambi. Today it stands at Prayagraj.',

@@ -1,6 +1,6 @@
 // The practice players for the campaign of Prithviraj Chauhan, used by prithviraj.mjs and prithviraj_screens.cjs. PLAY[chapter](g, mode, own men) gives orders; ask it every second or so.
 import * as file from '../../js/missions/prithviraj.js';
-const O = 29;
+import { O } from '../../js/missions/kit.js';
 export const GOOD = { gudapura: ['trust'], mahoba: ['plan'], tarain2: ['hold'] }, BAD = { gudapura: ['order', 'alone', 'idle'], mahoba: ['greedy', 'proud', 'stay'], tarain2: ['chase', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = (x, y) => ({ x: x + O, y: y + O }), slant = (s, d) => S((s + d) / 2, (s - d) / 2);
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);

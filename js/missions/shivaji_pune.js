@@ -16,7 +16,7 @@ const LAMPS = [[35, 46], [47, 46], [11, 46], [47, 58], [47, 30], [42, 27], [57, 
 const POSTS = [[32, 47, 3], [44.5, 47.5, 2], [11, 50, 2], [44, 58, 2], [56, 32.5, 2]]; // the watch: before the gate, at the crossing, at the west end, at the south end, behind the square
 const ROUNDS = [[[22, 27], [22, 48], [41.7, 48], [41.7, 27]], [[45, 33], [45, 45.5], [58.5, 45.5], [58.5, 33]]]; // two pairs with a lamp, each on its round
 const WEDDING = [[8, 49], [22, 49.5], [43, 49.5], [44, 40], [44, 27.5], [51.5, 26]];
-const MIDNIGHT = 105, BREAK = 15, LEAST = { easy: 10, standard: 12, hard: 14 }, UP = { easy: 26, standard: 22, hard: 20 }, NEAR = 6; // seconds until midnight; to break the old window open; men who must come home; seconds until the Khan is up; how close to the wedding nobody asks
+const MIDNIGHT = 105, BREAK = 15, LEAST = { easy: 8, standard: 9, hard: 14 }, UP = { easy: 40, standard: 36, hard: 22 }, NEAR = 6; // seconds until midnight; to break the old window open; men who must come home; seconds until the Khan is up; how close to the wedding nobody asks
 const WARY = { easy: 6, standard: 4.5, hard: 3.5 }; // seconds a watchman looks before he cries out
 const short = {}, dim = (type) => (short[type] ||= { ...UNITS[type], los: Math.min(UNITS[type].los, 4), atk: UNITS[type].atk * 0.75 }); // in the night nobody sees far, or strikes as well as by day
 const still = (u) => { if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
@@ -89,7 +89,7 @@ export const pune = {
     const old = g.ents.find((e) => e.old && !e.dead);
     if (old) {
       const n = T.dark ? us.filter((u) => far(u, KITCHEN) < 2.6).length : 0; if (n >= 3) { if (!T.brick) say(g, 'Brick by brick, and no noise. If a watchman comes by, step back into the lane.'); T.brick += dt; }
-      if (T.brick > BREAK) { g.kill(old); ping(g, KITCHEN); say(g, 'The old window is open. Behind it is the kitchen, and people are asleep there.'); }
+      if (T.brick > BREAK) { g.kill(old); ping(g, KITCHEN); say(g, 'The old window is open. Behind it is the kitchen, and people are asleep there. Wait for all three bands before you go in.'); }
     }
     if (!T.woke && (us.some(inCourt) || T.loud)) {
       T.woke = g.time; ping(g, ROOMS); say(g, us.some(inCourt) ? 'Women and servants start up from their sleep. Nobody here has a weapon. Let them out before the guards come!' : 'The house is awake. The guards run to their weapons.', true);
@@ -113,7 +113,8 @@ export const pune = {
       T.khan = g.time; T.full = us.filter((u) => far(u, BED) < 18).length >= 12; const [k] = put(g, 'shaistakhan', 1, BED.x, BED.y); for (const u of put(g, 'guardsman', 1, BED.x, BED.y + 1, many(g, 4), 2)) u.house = 1; ping(g, k); say(g, 'There he is! They have woken Shaista Khan. He is making for the window in the east wall.', true); if (!T.full) say(g, 'Too few of our men are at the house. He can get away!', true);
     }
     if (K && T.khan) {
-      const t = g.time - T.khan; if (t > (g.difficulty === 'easy' ? 11 : T.full ? 7 : 2) && !T.window) { T.window = 1; for (const e of g.ents) if (e.type === 'wall' && !e.dead && WINDOW.some(([x, y]) => Math.floor(e.x) === P + x && Math.floor(e.y) === P + y)) g.kill(e); }
+      T.full ||= us.filter((u) => far(u, BED) < 18).length >= 12; // those who come late count too
+      const t = g.time - T.khan; if (t > ({ easy: 18, standard: 14 }[g.difficulty] || 7) * (T.full ? 1 : 0.7) && !T.window) { T.window = 1; for (const e of g.ents) if (e.type === 'wall' && !e.dead && WINDOW.some(([x, y]) => Math.floor(e.x) === P + x && Math.floor(e.y) === P + y)) g.kill(e); }
       if (T.window && !K.fled && T.full && K.hp < K.maxHp * 0.4) K.fled = true; // with all three bands at the house he has had enough sooner; only two or three men can reach him at his window
       if (K.fled && !T.struck) { T.struck = g.time; T.loud ||= g.time; ping(g, K); say(g, 'He has jumped out of the window, and he has lost three fingers. Now home, by the road to the south-west!'); }
       if (T.window) { const p = at(61, 47); if (!K.order || K.order.t !== 'move') g.cmdMove([K], p.x, p.y, false); if (K.x > P + 58) { leave(g, K); T.gone = 1; } }

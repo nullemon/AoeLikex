@@ -72,3 +72,10 @@ The battle is `khatoli` in `js/missions/sanga.js`. Four attacks come from the no
 - Ours: the number of attacks, the fresh riders of Mewar who come up in the middle, and that wounds make the men fight harder.
 - The village has ten houses, spread wider than in the list, so that soldiers can walk between them. Maharana Sanga keeps his wounds in all later chapters: a weaker blow.
 - Horseman, king and Sultan wear figures that the game already had.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 9.5 by 11.0 km at the scale of the field. Cut by `python3 tools/geo/bigland.py khatoli`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of dry stream outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 48, 147; 63 tiles to walk from where the player begins, 134 from the enemy.

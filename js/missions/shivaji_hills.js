@@ -84,7 +84,7 @@ export const purandar = {
     else if (left && T.wave && !T.beaten) { const full = HEAPS.map((h, k) => (T.heaps[k] ? onBend(g, h) : 0)), k = full.indexOf(Math.max(...full)); if (full[k]) out.push({ text: `Soldiers on the ${HEAPS[k].name} bend: ${full[k]}`, bad: full[k] > 7 }); }
     else { out.push({ text: `Beat back the attacks: ${T.wave - (T.beaten || !T.wave ? 0 : 1)} of ${WAVES.length}`, bar: (T.wave - (T.beaten || !T.wave ? 0 : 1)) / WAVES.length }); if (!T.wave || T.beaten) out.push(`The next attack in ${clock(Math.max(0, T.next - g.time))}`); out.push(left ? `Heaps of stones left: ${left}. Each works once` : 'The stones are used up'); const alone = HEAPS.filter((h, k) => T.heaps[k] && !near(g, 0, h.at, 3).length).length; if (alone) out.push({ text: alone === 1 ? 'One heap has nobody beside it: send a man there' : `${alone} heaps have nobody beside them: send a man to each`, bar: 1, bad: true }); }
     if (T.held) out.push({ text: 'They hold the fort!', bar: T.held / 20, bad: true });
-    out.push({ text: `Keep Shivaji Maharaj alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
+    out.push({ text: `Keep Shivaji Maharaj safe${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
   risks: (g) => [alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), g.task.held > 0 && { text: `They hold the fort ${Math.floor(g.task.held)} of 20`, bad: true }, atLeast(soldiers(g, 0).length, 4, true)],
 
@@ -156,12 +156,14 @@ export const kolhapur = {
       else if (!both) for (const u of men) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // it stands firm, the tired men change places
       else b.heart = (men.length / b.n - 0.55) * 222;
       if (b.heart > 0 && (men.length > b.n * (k < 2 && !b.fell ? 0.5 : 0.25) || (!wing && !both))) return;
-      if (k < 2 && !b.fell) { b.fell = 1; b.away = g.time; for (const u of mine(g, 1)) if (u.block === k) { u.fled = true; u.back = 1; u.order = null; } ping(g, c); say(g, `${def.name} falls back. Do not follow it: guns are waiting there! Ride away and let the horses rest.`); return; }
+      if (k < 2 && !b.fell) { b.fell = 1; b.away = g.time; for (const u of mine(g, 1)) if (u.block === k) { u.fled = true; u.back = 1; u.order = null; } ping(g, c); const out = place(L, b.side * 2.3, 0, -3), men_ = us.filter((u) => far(u, c) < 11); if (men_.length) g.cmdMove(men_, out.x, out.y, false); /* else they turn on the centre by themselves, and it never tires */ say(g, `${def.name} falls back. Do not follow it: guns are waiting there! Your riders turn away. Let the horses rest.`); return; }
       b.broken = g.time; for (const u of foes) if (u.block === k) { u.fled = true; u.off = 1; u.order = null; u.post = null; }
       ping(g, c); if (wing) say(g, T.blocks.every((q, n) => n === 2 || q.broken) ? 'Nothing stands beside the centre any more. It looks behind it. Now!' : `${def.name} breaks and rides for the Miraj road.${k ? '' : ' Fazl Khan goes with it.'}`);
     });
     if (T.blocks[2].broken && !T.won) { T.won = g.time; say(g, 'The centre turns. Rustam Zaman leaves the field!'); for (const u of foes) if (!u.off) { u.fled = true; u.off = 1; } }
     guard(g, foes.filter((u) => u.post && !u.off && u.block !== 3), 6); hunt(g, foes.filter((u) => u.block === 3), S, 3); // the last squadron does not stand in line, it rides at the riders
+    if (!both) { const shy = us.filter((u) => u.order && u.order.auto && u.order.t === 'attack' && g.byId.get(u.order.id)?.block === 2); // nobody rides at the firm centre of his own accord: he turns away from it. Who is told to, does
+      if (shy.length) { const x = shy.reduce((n, u) => n + u.x, 0) / shy.length - L.x, y = shy.reduce((n, u) => n + u.y, 0) / shy.length - L.y, q = 18 / (Math.hypot(x, y) || 1); g.cmdMove(shy, L.x + x * q, L.y + y * q, false); } }
     // a small horse is fast, but not for long
     const busy = us.filter((u) => foes.some((v) => far(u, v) < 4)).length / (us.length || 1), clear_ = us.filter((u) => far(u, L) > 13).length / (us.length || 1);
     T.breath = Math.max(0, Math.min(100, T.breath + dt * (clear_ * 4.5 - busy * 2.2))); if (T.breath < 25) { for (const u of us) if (u.cooldown > 0) u.cooldown += dt * 0.45; if (!T.tired) { T.tired = 1; say(g, 'The horses are out of breath. Ride away from the enemy and let them rest!', true); } } else if (T.breath > 60) T.tired = 0;
@@ -179,7 +181,7 @@ export const kolhapur = {
     w.forEach((b) => { if (b.away) out.push({ text: `${b.name[0].toUpperCase()}${b.name.slice(1)} forms again in ${clock(Math.max(0, b.away + REST - g.time))}`, bar: (g.time - b.away) / REST, bad: true }); });
     out.push({ text: T.breath < 25 ? 'The horses are tired: ride away and rest' : 'Breath of your horses', bar: T.breath / 100, bad: T.breath < 25 });
     if (left) out.push('The centre stands firm: keep away from it');
-    out.push(`Riders: ${us}. You need at least ${least}`, { text: `Keep Shivaji Maharaj alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
+    out.push(`Riders: ${us}. You need at least ${least}`, { text: `Keep Shivaji Maharaj safe${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
   risks: (g) => [alive('Shivaji Maharaj', mine(g, 0, 'shivajirides')[0]), atLeast(soldiers(g, 0).length, Math.ceil(g.task.n * 0.34))],
 

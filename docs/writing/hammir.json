@@ -45,8 +45,8 @@
   "hint": "Stay on the height when the enemy runs away, and go down only when his army is worn out.",
   "goals": [
    "Hold the pass, then drive Ulugh Khan away",
-   "Keep Muhammad Shah alive",
-   "Keep the king’s brother Virama alive"
+   "Keep Muhammad Shah safe",
+   "Keep the king’s brother Virama safe"
   ],
   "messages": [
    "They are coming up the road. Stay where you are. The height is our wall.",
@@ -126,7 +126,7 @@
   "goals": [
    "Destroy the ramp three times",
    "Hold until the great rains",
-   "Keep Hammir Dev Chauhan alive"
+   "Keep Hammir Dev Chauhan safe"
   ],
   "messages": [
    "The ramp has reached the rocks below the western tower.",

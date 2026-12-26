@@ -13,10 +13,10 @@ const TENTS = [ // where they sleep, who comes out, and their words when they do
 ];
 const HEARTH = spot(...slant(105, 0)), CIRCLE = 13, BODIES = [[54, 0], [90, -57], [90, 57], [136, 6]]; // four bodies of mounted archers, from four sides
 const TIMES = [ // the day. hit: the archers come on; rest: they ride off to change horses
-  { t: 12, hit: true, say: 'Arrows out of the dark! The camp is asleep. Ride from tent to tent and wake your men!' },
+  { t: 12, hit: true, say: 'Arrows out of the dark! The camp is asleep. Ride from tent to tent and wake the men!' },
   { t: 98, say: 'It grows light. The riders draw off to change horses. Now there is a moment to eat.' },
-  { t: 128, hit: true, say: 'They are back, from all sides. Stand close together round Prithviraj Chauhan, and let your archers answer.' },
-  { t: 212, say: 'They ride off again. Your men have not left their places, and that is how it must be.' },
+  { t: 128, hit: true, say: 'They are back, from all sides. Stand close together round Prithviraj Chauhan, and let the archers answer.' },
+  { t: 212, say: 'They ride off again. The men have not left their places, and that is how it must be.' },
   { t: 242, hit: true, say: 'Again the arrows. It is hot, and there is dust in every throat.' },
   { t: 322, say: 'All at once it is quiet. Rest and eat. This was not everything.' },
 ];
@@ -66,7 +66,7 @@ export const tarain2 = {
       if (T.woke.every((q) => q)) say(g, 'The whole camp is awake. Draw them together round Prithviraj Chauhan: inside the ring they close their shields.'); else if (called && !T.told) { T.told = 1; say(g, `The king’s voice wakes ${t.name}. They come out with their belts still open. On to the next tent!`); } else if (!called) say(g, `The noise has woken ${t.name}, late and in disorder.`, true);
     });
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'It is the hour before dawn. The fires over there burn quietly.'); }
-    if (T.said === 1 && g.time > 104) { T.said = 2; for (const b of g.ents) if (b.type === 'beacon') b.lit = false; say(g, 'Now you can see it: the tents across the stream are empty. He left the fires burning as a trick.'); }
+    if (T.said === 1 && g.time > 104) { T.said = 2; for (const b of g.ents) if (b.type === 'beacon') b.lit = false; say(g, 'Now it is light enough to see: the tents across the stream are empty. He left the fires burning as a trick.'); }
 
     // the archers come, shoot, give way, and draw off
     const p = TIMES[T.phase + 1], hit = T.phase >= 0 && !!TIMES[T.phase].hit && g.time < CHARGE - 20;
@@ -110,7 +110,7 @@ export const tarain2 = {
       const def = numbers(u.type, state(u), !!P && far(u, P) < CIRCLE && u.anim !== 'walk' && u.breath > 28); if (u.def !== def) u.def = def;
     }
     const mean = own.reduce((s, u) => s + u.breath, 0) / Math.max(1, own.length); T.mean = Math.round(mean) / 100;
-    if (mean < 45 && !T.tired) { T.tired = 1; say(g, 'Your men are out of breath. Their arms are heavy. Let them stand still, and let them eat!', true); } if (mean > 62) T.tired = 0;
+    if (mean < 45 && !T.tired) { T.tired = 1; say(g, 'The men are out of breath. Their arms are heavy. Let them stand still, and let them eat!', true); } if (mean > 62) T.tired = 0;
 
     // the afternoon: twelve thousand fresh riders
     const line = foes.filter((u) => u.fresh);
@@ -144,7 +144,7 @@ export const tarain2 = {
   act(g, key) {
     const T = g.task; if (key !== 'eat' || !tarain2.acts(g).length) return;
     T.eat = g.time + 15; T.meal = g.time + 15; T.eaten++; for (const u of soldiers(g, 0)) if (far(u, HEARTH) < 13) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (g.difficulty === 'hard' ? 0.42 : 0.45));
-    say(g, 'Your men get bread and water. Leave them near the king’s tent for a moment, and they will be strong again.'); ping(g, HEARTH);
+    say(g, 'The men get bread and water. Leave them near the king’s tent for a moment, and they will be strong again.'); ping(g, HEARTH);
   },
 
   tasks(g) {
@@ -153,7 +153,7 @@ export const tarain2 = {
     const out = [{ text: `Hold until evening: ${clock(Math.max(0, EVENING - g.time))}`, bar: Math.min(1, g.time / EVENING) }];
     if (asleep) out.push(`Wake the camp: ${asleep} ${asleep > 1 ? 'tents' : 'tent'} still asleep`);
     if (M) out.push({ text: 'Or wound Muhammad of Ghor', bar: Math.max(0, (M.hp / M.maxHp - 0.25) / 0.75), bad: true });
-    out.push({ text: `Breath of your army${T.eat && g.time < T.eat ? ': they are eating' : ''}`, bar: T.mean ?? 0.9, bad: (T.mean ?? 1) < 0.45 }, asleep ? `Your men: ${men}` : `Your men: ${men}. With fewer than ${Math.ceil(T.all * 0.15)} you lose`, `Keep Prithviraj Chauhan alive${health(P)}`);
+    out.push({ text: `Breath of the army${T.eat && g.time < T.eat ? ': they are eating' : ''}`, bar: T.mean ?? 0.9, bad: (T.mean ?? 1) < 0.45 }, asleep ? `Men: ${men}` : `Men: ${men}. With fewer than ${Math.ceil(T.all * 0.15)} you lose`, `Keep Prithviraj Chauhan safe${health(P)}`);
     return out;
   },
   risks: (g) => { const T = g.task, asleep = T.woke.some((q) => !q); return T.broken ? [] : [alive('Prithviraj Chauhan', mine(g, 0, 'prithviraj')[0]), asleep ? { text: `Men ${soldiers(g, 0).length}` } : atLeast(soldiers(g, 0).length, Math.ceil(T.all * 0.15)), { text: `Breath ${Math.round((T.mean ?? 0.9) * 100)}%`, bad: (T.mean ?? 1) < 0.45 }]; },

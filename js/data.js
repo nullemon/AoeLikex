@@ -6,7 +6,7 @@ import { IMPROVEMENTS } from './improve.js';
 export const TILE_W = 64;
 export const TILE_H = 32;
 export const MAP_SIZE = 72; // of the battles; an open match can be on wider land
-export const LANDS = [100, 128, 152]; // small, medium, large (72, 100 and 128 until 25 December; saved games of those sizes still open)
+export const LANDS = [161, 188, 219]; // small, medium, large: 26,000, 35,000 and 48,000 tiles, as the battles have them (100, 128 and 152 until 26 December, 72 before; saved games of those sizes still open)
 export const POP_CAP = 250; // the most people one side can ever have in an open match
 // How many people a kingdom can hold in each age of an open match, and with the Great Capital (js/improve.js). Houses and the Royal Hall give the room.
 // A battle says `most` if it wants another number than 60.
@@ -293,7 +293,7 @@ export const UNITS = {
   chandraguptaking: {
     name: 'Samrat Chandragupta Maurya', short: 'Samrat Chandragupta', art: 'elephant', hp: 950, atk: 20, armor: 4, range: 0.8, cooldown: 2, speed: 1.9, los: 9, pop: 3, hero: true, flees: 0.02,
     cls: 'elephant', cost: {}, time: 1, radius: 0.72, space: 1.9, bonus: {},
-    brief: 'The Samrat. Only he can make peace.',
+    brief: 'Samrat of the Mauryas. Only he can make peace.',
     desc: 'Now lord of nearly the whole north. Only he can make peace. When he rests, his wounds heal slowly.',
   },
   seleucus: {
@@ -464,14 +464,14 @@ export const UNITS = {
   naiki: {
     name: 'Rani Naiki Devi and the child king', short: 'Rani Naiki Devi', hp: 780, atk: 14, armor: 3, range: 5.5, cooldown: 1.5, speed: 2.1, los: 9, pop: 3, hero: true, flees: 0.05, // she and the child are led away, never struck down
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
-    brief: 'The Rani, with her son, the king. He gives courage.',
+    brief: 'Rani of the Chaulukyas, with her son, the king.',
     desc: 'The Rani, with her son, the king, beside her. Whoever sees him fights better. If she must flee, all is lost.',
   },
   // Peshwa Bajirao and those who ride with and against him: js/missions/bajirao.js. Stand-ins until they have figures of their own (docs/writing/figures-needed.md).
   bajirao: {
     name: 'Peshwa Bajirao', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 4.2, los: 22, pop: 1, hero: true, flees: 0.05,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6, gun: 2 },
-    brief: 'The Peshwa. If he must flee, all is lost.',
+    brief: 'Peshwa of the Marathas. If he must flee, all is lost.',
     desc: 'First minister of the Marathas. He sleeps in the saddle and eats raw millet from his hand. If he must leave the field, all is lost.',
   },
   malharrao: {
@@ -538,7 +538,7 @@ export const UNITS = {
   durgavati: {
     name: 'Rani Durgavati', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.4, speed: 2.4, los: 10, pop: 3, hero: true, flees: 0.05, // led away, never struck down
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
-    brief: 'The Rani of Garha. If she leaves, all is lost.',
+    brief: 'Rani of Garha. If she leaves, all is lost.',
     desc: 'The Rani, on the fastest elephant of Garha. If she must leave the field, all is lost. When she rests, her wounds heal slowly.',
   },
   bazbahadur: {
@@ -912,7 +912,7 @@ export const UNITS = {
     name: 'Ranmast Khan', art: 'savar', hp: 620, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 8, pop: 1, hero: true, flees: 0.1,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'He follows the column for the emperor.',
-    desc: 'An officer of Padshah Aurangzeb. He follows the track of the oxen and does not give up.',
+    desc: 'An officer of Padshah Aurangzeb. He follows the track of the loads and does not give up.',
   },
   jalnaload: {
     name: 'Load from Jalna', art: 'supplycart', unarmed: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 0.36, los: 4, pop: 0,
@@ -1364,6 +1364,13 @@ export const BUILDINGS = {
     brief: 'Sell what you can spare. Buy what you lack.',
     desc: 'Sell what you have too much of and buy what you lack.',
   },
+  // studies: what js/vidya.js offers is studied here, many at once. one: each side has one at a time. Its pictures: tools/blender/vidya.py; what it rests on: docs/vidyapitha.md.
+  // It is a worldly house of learning: no monastery and no temple school, its teachers and pupils plain scholars. unseen: nobody builds it before its pictures are there (js/sprites.js).
+  vidya: {
+    name: 'Vidyapitha', size: 3, hp: 600, cost: { wood: 175, stone: 75 }, time: 45, los: 5, armor: 2, studies: true, one: true,
+    brief: 'Seat of learning. Many studies at once.',
+    desc: 'The seat of learning. Teachers of the bow, of healing, statecraft, the stars and the crafts make the whole kingdom better. Up to 15 studies run at the same time.',
+  },
   tower: {
     name: 'Archer Tower', size: 2, room: 5, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
     atk: 7, range: 7, cooldown: 1.8, reach: { 2: 7.5, 3: 8, 4: 9 }, volley: { 2: 2, 3: 2, 4: 3 },
@@ -1493,7 +1500,7 @@ export const volleyOf = (type, age) => (BUILDINGS[type].volley && BUILDINGS[type
 export const popOf = (type, age) => (BUILDINGS[type].pops && BUILDINGS[type].pops[age]) || BUILDINGS[type].pop || 0; // how many people it has room for (open matches)
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
-export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 'range', 'stable', 'elephantpen', 'lookout', 'tower', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
+export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'vidya', 'barracks', 'range', 'stable', 'elephantpen', 'lookout', 'tower', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;
@@ -1506,6 +1513,15 @@ export const NODES = {
   stone: { name: 'Stone Quarry', res: 'stone', amount: 350, blocks: true },
   iron: { name: 'Gold Rock', res: 'iron', amount: 600, blocks: true },
 };
+
+// The Royal Hall with its court (tools/blender/hallcourt.py, docs/buildings/royalhall.md): the plot is 6 x 6. Rows from the back to the front:
+// '#' built on, '.' the open court where people walk, ' ' ground that is not the hall's. The hall itself is the block of 4 x 4 at the back.
+// court(false) gives the hall its old plot of 4 x 4 back: js/sprites.js does that as long as the pictures of the court are not there.
+// The seventh row lies before the plot: the two tiles before the gateway, which stay open ground too, so that nobody builds the court shut.
+// alone: battles whose hall keeps its old plot, because the court would push a neighbour from its true place or be shut in by the walls there.
+export const SABHA = { size: 6, plan: [' #### ', ' #### ', '######', '######', '#....#', '##..##', '  ..  '], alone: [] };
+export function court(on) { const t = BUILDINGS.town; t.size = on ? SABHA.size : 4; if (on) t.plan = SABHA.plan; else delete t.plan; }
+court(true);
 
 export const GATHER_RATE = { food: 0.85, wood: 0.75, stone: 0.65, iron: 0.65 };
 export const CARRY_MAX = 10;

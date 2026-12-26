@@ -75,3 +75,10 @@ Trees, fields, animals.
 
 ## What may be fought over, and what not
 The lines, the batteries, the open field. The palace is not stormed: Kayamkulam offers terms. **Not targets:** the temples of Krishnapuram (beside the palace) and Oachira (9.136, 76.511), all churches at Kollam and by the lake, the houses. In truth the armies of the king burnt churches, temples and palaces here in May 1742 and plundered temples in 1746, by the Dutch papers; the game does not show it. The Dutch fort was never attacked by Travancore and is not a target.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 42 by 18.1 km at the scale of the field. Cut by `python3 tools/geo/bigland.py kayamkulam`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed; the sea. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of west arm outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 62, -38; 55 tiles to walk from where the player begins, 88 from the enemy.

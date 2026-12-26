@@ -86,3 +86,10 @@ The battle is `sonpet` in `js/missions/chandbibi.js`. Three parts: the day, won 
 - Four guns instead of eight, three elephants. The towns have fewer houses than in the table. Bank and ditch of Rahim's camp are left out.
 - Ours: all times, the torch places, where the troops scatter.
 - The player can win the morning. In truth Rahim won it, as the story after the battle says.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 13.4 by 15.5 km at the scale of the field. Cut by `python3 tools/geo/bigland.py sonpet`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Godavari outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 114, 107; 66 tiles to walk from where the player begins, 98 from the enemy.

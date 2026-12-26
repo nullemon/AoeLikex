@@ -107,6 +107,6 @@ export class TowerMen {
     if (e.type !== 'town') return null;
     const dx = p.tx - e.x, dy = p.ty - e.y, u = (dx - dy) * HW, v = (dx + dy) * HH, l = Math.hypot(u, v) || 1;
     const best = HALL[age].map(([x, y]) => ({ x, y, w: x * u / l + (y + 105) * 1.6 * v / l })).sort((a, b) => b.w - a.w), q = best[k % 3], s = 1; // s: how far in front of the hall's middle, x + y in tiles
-    return [e.x + (s + q.x / HW) / 2, e.y + (s - q.x / HW) / 2, (s * HH - q.y) / UP];
+    return [e.x + (s + q.x / HW) / 2, e.y + (s - q.x / HW) / 2 - (e.plan ? 1 : 0), (s * HH - q.y) / UP]; // with a court the hall itself stands a tile behind the middle of the plot
   }
 }

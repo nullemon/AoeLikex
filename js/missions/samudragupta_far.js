@@ -84,7 +84,7 @@ export const forestkings = {
     out.push({ text: `Grain for ${clock(T.grain)}`, bad: T.grain < 40 }); out.push({ text: `Win the forest kings: ${won} of 4${T.k.some((s) => s === 3) ? `, ${T.k.filter((s) => s === 3).length} lost` : ''}` });
     KINGS.forEach((q, k) => { if (T.k[k] !== 1) return; const lord = mine(g, 1).find((u) => u.lord && u.k === k), n = count(g, k), least = Math.ceil(T.first[k] * SPARE); out.push(k === GREAT ? `Wound the ${q.name}${health(lord)}` : { text: `Wound the ${q.name}${health(lord)}, spare his men: ${n}, least ${least}`, bad: n < least + 3 }); });
     if (T.k[GREAT] === 0) out.push('Then beat the King of the Long Valley');
-    out.push(`Keep Samrat Samudragupta alive${health(mine(g, 0, 'samudragupta')[0])}`); return out;
+    out.push(`Keep Samrat Samudragupta safe${health(mine(g, 0, 'samudragupta')[0])}`); return out;
   },
 
   risks: (g) => (g.task.won ? [] : [alive('Samrat Samudragupta', mine(g, 0, 'samudragupta')[0]), until('Grain', g.task.grain)]),
@@ -121,7 +121,7 @@ export const kanchi = {
     begin(g, { k: LORDS.map(() => 0), when: LORDS.map(() => 0), wave: LORDS.map(() => 0), said: 0 }); for (const p of g.players) { p.age = 2; p.popCap = 260; }
     know(g, plain.open); clear(g, (e) => [CAMP, FIELD, ...LORDS.map((q) => q.at)].some((p) => far(e, p) < 8));
     fort(g, { x0: O + WALL[0], y0: O + WALL[1], x1: O + WALL[2], y1: O + WALL[3], gates: [['n', 6], ['e', 8]] }); for (const b of g.ents) if (b.kind === 'building') { if (b.type.startsWith('gate')) { b.gate = 1; if (b.type === 'gate_x') b.hp = b.maxHp = { easy: 900, standard: 2600, hard: 3200 }[g.difficulty]; else calm(b); } else calm(b); }
-    for (const [k, x, y] of [['town', 44, 52], ['market', 36, 50], ['barracks', 45, 43], ['storehouse', 36, 55], ['house', 35, 43], ['house', 35, 46], ['house', 47, 48], ['house', 40, 55]]) calm(raise(g, k, 1, O + x, O + y));
+    for (const [k, x, y] of [['town', 44, 50], ['market', 36, 50], ['barracks', 45, 43], ['storehouse', 36, 55], ['house', 35, 43], ['house', 35, 46], ['house', 47, 48], ['house', 40, 55]]) calm(raise(g, k, 1, O + x, O + y));
     for (const [at, o, list] of [[CAMP, 0, [[-7, -3], [-4, -7], [2, -7], [6, -4], [7, 2]]], ...LORDS.map((q) => [q.at, 1, [[5, -3], [5, 3], [0, 6], [-5, 4]]])]) for (const [x, y] of list) calm(raise(g, 'camp', o, Math.floor(at.x) + x, Math.floor(at.y) + y)); mapped(g);
     const S = put(g, 'samudragupta', 0, CAMP.x, CAMP.y)[0]; S.umbrella = true;
     tough([...ranks(g, 'guardsman', 0, CAMP.x, CAMP.y + 2, 8, 8), ...ranks(g, 'swordsman', 0, CAMP.x, CAMP.y + 4, 12, 6), ...ranks(g, 'spearman', 0, CAMP.x - 9, CAMP.y + 3, 10, 4), ...ranks(g, 'archer', 0, CAMP.x, CAMP.y + 7.5, 12, 6), ...ranks(g, 'horseman', 0, CAMP.x + 9, CAMP.y + 5, 6, 3), ...ranks(g, 'elephant', 0, CAMP.x + 2, CAMP.y + 11, 2, 2)], { easy: 2.4, standard: 2.4, hard: 2.65 }[g.difficulty]);
@@ -182,7 +182,7 @@ export const kanchi = {
     if (k >= 0) out.push({ text: `Decide about King ${LORDS[k].name}: ${clock(Math.max(0, T.when[k] + 25 - g.time))}`, bad: true });
     LORDS.forEach((q, i) => out.push(T.k[i] === 3 ? `${q.name}: free, and a friend` : T.k[i] > 3 ? { text: `${q.name}: ${T.k[i] === 5 ? 'fetched by his people' : 'a prisoner'}`, bad: true } : `Take ${q.name} of ${q.of} alive${T.k[i] === 1 ? health(mine(g, 1, q.type)[0]) : ''}`));
     if (T.news) out.push(`Beat Vishnugopa ${T.k.some((s) => s > 3) ? 'behind his walls' : 'in the open'}${health(mine(g, 1, 'vishnugopa')[0])}`);
-    out.push(`Keep Samrat Samudragupta alive${health(mine(g, 0, 'samudragupta')[0])}`); return out;
+    out.push(`Keep Samrat Samudragupta safe${health(mine(g, 0, 'samudragupta')[0])}`); return out;
   },
 
   risks: (g) => (g.task.won ? [] : [alive('Samrat Samudragupta', mine(g, 0, 'samudragupta')[0]), until('Rains', RAIN[g.difficulty] - g.time)]),

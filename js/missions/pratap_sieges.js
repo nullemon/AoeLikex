@@ -45,7 +45,7 @@ const TENTS = [[62, -9], [68, -5], [57, -6], [95, 42], [94, 49], [68, 112]]; // 
 // The town on the plateau, docs/places/chittor.md: a street four tiles wide from Ram Pol past the palace of Kumbha to the great square and on to Suraj Pol, a lane to the northern gate, another into the south.
 // Free stay the square (52 to 61, 38 to 47), the drill ground beside the barracks, and the ground behind the eastern and the northern wall, where the gaps open and the masons work.
 const CHITTOR = [
-  ['stable', 46, 45], ['storehouse', 42, 43], ['market', 53, 49], ['barracks', 53, 53], // what belongs to the palace, and the market
+  ['stable', 42, 40], ['storehouse', 42, 44], ['market', 53, 49], ['barracks', 53, 53], // what belongs to the palace, and the market
   ['house', 42, 31], ['house', 51, 32], ['house', 54, 31], ['house', 51, 28], ['house', 54, 27], ['house', 61, 31], ['house', 46, 26], // north of the street, round the tank of Ratan Singh's palace
   ['house', 48, 55], ['house', 44, 56], ['house', 48, 59], ['house', 43, 60], ['house', 57, 62], // below the Gaumukh tank
   ['house', 62, 65], ['house', 45, 70], ['house', 54, 76], ['storehouse', 48, 78], ['house', 57, 88], // in the south, among the fields
@@ -76,7 +76,7 @@ export const chittor = {
   lights: (g) => (sun(g, DAY, NIGHT).dark ? g.ents.filter((e) => e.owner === 0 && !e.dead && ((e.type === 'villager' && e.anim === 'build') || e.type === 'town')).concat(g.ents.filter((e) => e.type === 'camp')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'villager' ? 2.6 : 3.4 })) : []),
 
   judge(g) {
-    const T = g.task, S = sun(g, DAY, NIGHT), dt = g.time - (T.now ?? g.time), J = hero(g, 'jaimal', 'Jaimal Rathore'), P = hero(g, 'patta', 'Patta Chundawat'), foes = soldiers(g, 1), masons = mine(g, 0, 'villager'); T.now = g.time; g.players[0].popCap = 60;
+    const T = g.task, S = sun(g, DAY, NIGHT), dt = g.time - (T.now ?? g.time), J = hero(g, 'jaimal', 'Jaimal Rathore', true), P = hero(g, 'patta', 'Patta Chundawat', true), foes = soldiers(g, 1), masons = mine(g, 0, 'villager'); T.now = g.time; g.players[0].popCap = 60;
     if (!T.said && g.time > 4) { T.said = 1; say(g, 'By day you cannot reach their guns. When a piece of wall falls, stand in the gap. At night it is mended.'); }
 
     // the trenches grow by day; whoever breaks the head of one by night wins time
@@ -93,15 +93,16 @@ export const chittor = {
       const first = !T.phase; T.phase = S.dark ? 'night' : 'day';
       if (S.dark) { T.sent = 0; for (const u of masons) { u.order = null; u.path = null; } say(g, S.n ? 'Night falls. The guns are silent. Send the masons to a gap: they wait for your word.' : 'Night falls. Send the masons to a gap in the wall: from there they go on by themselves. Keep the captains away from their torches!'); T.glare = {}; }
       else if (!first) {
-        const n = S.n; if (n < NIGHTS) { put(g, 'swordsman', 0, HALL.x + 5, HALL.y - 1, 4, 3); put(g, 'archer', 0, HALL.x + 6, HALL.y + 3, 1, 2); say(g, `Morning. ${NIGHTS - n} more ${NIGHTS - n > 1 ? 'nights' : 'night'} to hold. Five more men of the fort will fight.`); }
-        for (const [u, type, name] of [[J, 'jaimal', 'Jaimal'], [P, 'patta', 'Patta']]) if (!u && !T.back?.[type]) { (T.back ||= {})[type] = 1; const [q] = put(g, type, 0, HALL.x + 4, HALL.y + 4); q.hp = q.maxHp * 0.6; T['hero:' + type].weak = false; say(g, `${name} has had his wounds bound and stands among his men again. A second time he will not rise.`); } // once each
+        const n = S.n, bare = !T.sent && RAMPART.some(([x, y]) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); return !b || b.dead || !b.built; }); if (bare && n < NIGHTS) { T.bare = (T.bare || 0) + 1; say(g, n === NIGHTS - 1 ? 'The wall has stood open every night. If nobody mends it this evening, the fort is lost.' : 'Nobody mended the wall in the night. Today more of them will come through the gaps.', true); } else if (bare && T.bare >= NIGHTS - 1) T.end = 'hall'; /* not one gap was mended in all the nights */ else if (!bare) T.bare = 0;
+        if (n < NIGHTS) { put(g, 'swordsman', 0, HALL.x + 5, HALL.y - 1, g.difficulty === 'hard' ? 4 : 5, 3); put(g, 'archer', 0, HALL.x + 6, HALL.y + 3, g.difficulty === 'hard' ? 1 : 2, 2); say(g, `Morning. ${NIGHTS - n} more ${NIGHTS - n > 1 ? 'nights' : 'night'} to hold. ${g.difficulty === 'hard' ? 'Five' : 'Seven'} more men of the fort will fight.`); }
+        for (const [u, type, name] of [[J, 'jaimal', 'Jaimal Rathore'], [P, 'patta', 'Patta Chundawat']]) if (!u && !T.back?.[type]) { (T.back ||= {})[type] = 1; const [q] = put(g, type, 0, HALL.x + 4, HALL.y + 4); q.hp = q.maxHp * 0.6; T['hero:' + type].weak = false; say(g, `${name} has had his wounds bound and stands among his men again. If he is wounded again, he must stay in the hall.`); } // once each
         if (guns.length < GUNS.length) { const k = GUNS.findIndex((p) => !guns.some((u) => far(u, spot(...p)) < 5)); if (k >= 0) { gun(g, k); say(g, 'They have brought up another gun in the night.', true); } }
         go(g, masons, { x: HALL.x + 1, y: HALL.y + 4 });
       }
     }
     // the storming parties come twice a day and go back at sunset
     if (!S.dark && T.wave < S.n * 2 + (S.t > 44 ? 2 : S.t > 17 ? 1 : 0)) {
-      T.wave++; const k = T.wave % 2, at = spot(...TRENCHES[k].mouth), n = 4 + S.n * (g.difficulty === 'hard' ? 2.15 : 2.7) + (T.wave % 2 ? 0 : 1.5);
+      T.wave++; const k = T.wave % 2, at = spot(...TRENCHES[k].mouth), n = 4 + S.n * ({ easy: 2.7, hard: 2.15 }[g.difficulty] || 2.45) + (T.wave % 2 ? 0 : 1.5) + 1.2 * (T.bare || 0) * ((T.bare || 0) + 1); // the more nights a gap has stood open, the more dare to come
       for (const [type, share] of [['swordsman', 0.62], ['matchlockman', 0.24], [S.n > 2 ? 'savar' : 'rajput', 0.14 + 0.03 * S.n]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
       ping(g, at); say(g, `Men are gathering at the ${TRENCHES[k].name} trench. They will attack the wall.`, true);
     }
@@ -120,7 +121,7 @@ export const chittor = {
     if (S.dark) {
       for (const [x, y] of RAMPART) if (!g.map.occ[g.map.idx(O + x, O + y)] && g.canPlace(0, 'wall', O + x, O + y)) g.addBuilding('wall', 0, O + x, O + y, false);
       const open = g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead && !e.built), torn = g.ents.filter((e) => e.kind === 'building' && e.owner === 0 && !e.dead && e.built && e.hp < e.maxHp * 0.7);
-      if (!T.sent && masons.some((u) => u.order && (u.order.t === 'build' || u.order.t === 'repair') && !u.order.own)) { T.sent = 1; say(g, 'The masons light their torches and go to the wall.'); } // the repair is the player's deed: without his word the gaps stay open
+      if (!T.sent && masons.some((u) => u.order && (u.order.t === 'build' || u.order.t === 'repair') && !u.order.own)) { T.sent = T.ever = 1; say(g, 'The masons light their torches and go to the wall.'); } // the repair is the player's deed: without his word the gaps stay open
       if (T.sent) for (const u of masons) if (!u.order || u.order.t !== 'build') { const list = open.length ? open : torn, b = list.reduce((m, e) => (!m || far(e, u) < far(m, u) ? e : m), null); if (b && !(u.order && u.order.t === 'move')) { g.cmdBuild([u], b); if (u.order) u.order.own = 1; } }
       cheer(g, 0.012);
       // the torches show whoever stands beside the gap to a marksman in the trench
@@ -134,6 +135,7 @@ export const chittor = {
     const H = hold(g, 'heart', { secs: 1e6, spot: HALL, r: 7, grace: 15 }), hall = mine0(g, 'town');
     if (H.lost && !T.end) T.end = 'hall';
     if (!hall) T.end = 'hall';
+    if (S.n >= NIGHTS && !T.ever) T.end = 'hall'; // nobody was ever sent to mend the wall: it is not held by luck
     if (T.end === 'hall') g.over = 'defeat'; else if (!J && !P) { T.end = 'captains'; g.over = 'defeat'; } else if (S.n >= NIGHTS) g.over = 'victory';
   },
 
@@ -142,7 +144,7 @@ export const chittor = {
     const out = [{ text: S.dark ? `Night ${S.n + 1} of ${NIGHTS}: mend the wall. Morning in ${clock(S.left)}` : `Day ${S.n + 1}: hold the gaps. Night in ${clock(S.left)}`, bar: g.time / ((DAY + NIGHT) * NIGHTS) }];
     out.push(gaps ? `Open in the wall: ${gaps} ${gaps > 1 ? 'pieces' : 'piece'}` : 'The wall is whole'); if (S.dark && !T.sent && gaps) out.push({ text: 'The masons wait: send them to a gap', bad: true });
     TRENCHES.forEach((t, k) => out.push({ text: T.trench[k].has >= t.long ? `The ${t.name} trench is at the wall` : `The ${t.name} trench comes nearer`, bar: (T.trench[k].has || 0) / t.long, bad: true }));
-    const up = [J && !J.fled && `Jaimal Rathore${health(J)}`, P && !P.fled && `Patta Chundawat${health(P)}`].filter(Boolean).join(', '); out.push(up ? `Keep a captain alive: ${up}` : 'Both captains are wounded');
+    const up = [J && !J.fled && `Jaimal Rathore${health(J)}`, P && !P.fled && `Patta Chundawat${health(P)}`].filter(Boolean).join(', '); out.push(up ? `Keep a captain safe: ${up}` : 'Both captains are wounded');
     return out;
   },
   risks: (g) => [alive('Jaimal Rathore', mine(g, 0, 'jaimal')[0]), alive('Patta Chundawat', mine(g, 0, 'patta')[0]), alive('Hall', g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'))].filter(Boolean),
@@ -268,7 +270,7 @@ export const kumbhalgarh = {
   tasks(g) {
     const T = g.task, S = sun(g, LIGHT, DARK), left = T.watch.filter((w) => !w).length, P = mine(g, 0, 'pratap')[0], others = Math.max(0, (T.through || 0) - (T.gone ? 1 : 0));
     return [
-      { text: S.dark ? `Night: leave by the western gate. Morning in ${clock(S.left)}` : `Day: be seen on the walls. Night in ${clock(S.left)}`, bar: T.faith, bad: T.faith < 0.3 }, // the bar: what the enemy believes
+      { text: S.dark ? `Night: leave by the western gate. Morning in ${clock(S.left)}` : `Day: Maharana Pratap must be seen on the walls. Night in ${clock(S.left)}`, bar: T.faith, bad: T.faith < 0.3 }, // the bar: what the enemy believes
       { text: `Water in the cistern: ${Math.ceil(T.water)}%`, bar: T.water / 100, bad: T.water < 30 },
       T.known ? 'They know that the Maharana is leaving' : `${T.faith < 0.3 ? 'They think the Maharana will leave' : 'They think he will stay'}: ${T.men || 0} men on the wall, ${EYES[g.difficulty] || 9} needed`,
       `Guard posts in the forest: ${left} of 4`,
@@ -407,7 +409,7 @@ export const lasthunt = {
       if (T.posts.some((p) => p.taken)) out.push(`Posts taken: ${T.posts.filter((p) => p.taken).length} of 2`);
     }
     if (T.lost) out.push(`Camps lost: ${T.lost} of ${g.difficulty === 'easy' ? 4 : 3}`);
-    out.push(`Keep Maharana Pratap alive${health(P)}`);
+    out.push(`Keep Maharana Pratap safe${health(P)}`);
     return out;
   },
 

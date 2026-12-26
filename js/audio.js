@@ -286,7 +286,7 @@ export class Audio {
     if (now - (this.last[name] ?? -9) < (L.gap || s.gap) / 1000 * (0.7 + Math.random() * 0.6)) return;
     if (x !== undefined && this.ear) {
       const [h, v, near] = this.ear(x, y), far = Math.max(0, Math.hypot(h, v) - 0.75);
-      vol *= Math.exp(-far * (L.carry || (wild ? 3 : 1.9))) * (wild ? near * near : near); pan = Math.max(-0.7, Math.min(0.7, h * 0.6));
+      vol *= Math.exp(-far * (L.carry || (wild ? 3 : 1.9))) * (wild ? near * near : near); pan = Math.max(-0.7, Math.min(0.7, h * 0.6)); if (!Number.isFinite(vol + pan)) return; // no place on the screen, no sound: the browser throws at a value that is not a number
       if (L.db + 20 * Math.log10(vol) < (wild ? -54 : -48)) return;
     }
     const live = (k) => (this.on[k] = (this.on[k] || []).filter((e) => e > now)), on = live(kind), same = live('=' + name), all = live('*');

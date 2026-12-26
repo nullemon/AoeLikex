@@ -1,11 +1,11 @@
-// node tools/tests/regions.mjs [region ...]: the real regions of the open match (js/regions.js). On every size of field and in every age: is there a way from hall to hall,
+// node tools/tests/regions.mjs [region ...]: the real regions of the open match (js/regions.js). On every size of field (128: as saved games of 25 December have it) and in every age: is there a way from hall to hall,
 // have both sides the same fruit, stone, iron, wood and animals near them, does each start with the same houses, is nobody shut in, does a saved game come back the same?
 import { Game } from '../../js/game.js'; import { freeze, thaw } from '../../js/save.js'; import { NAMES, REGIONS, regionOf, taleOf } from '../../js/regions.js';
 let bad = 0, runs = 0, slow = 0; const said = [], ok = (yes, what) => { if (!yes) { bad++; console.log('BAD ', what); } };
 const names = process.argv.slice(2).length ? process.argv.slice(2) : NAMES, drawn = {};
 for (let s = 1; s <= 8000; s++) drawn[regionOf(s)] = (drawn[regionOf(s)] || 0) + 1;
 ok(NAMES.every((k) => drawn[k] > 800 && drawn[k] < 1200), 'chance favours a region: ' + JSON.stringify(drawn));
-for (const place of names) for (const size of [100, 128, 152]) for (const age of [1, 2, 3, 4]) {
+for (const place of names) for (const size of (process.env.SIZES || "128,161,188,219").split(",").map(Number)) for (const age of [1, 2, 3, 4]) {
   const seed = 11 * age + size, t = performance.now(), g = new Game({ seed, size, age, place }), m = g.map, s = m.starts, at = `${place} ${size} age ${age} seed ${seed}:`; slow = Math.max(slow, performance.now() - t); runs++;
   ok(m.land.names.length === 2 && taleOf(place, age)[1].replace(/<[^>]*>/g, '').length < 115, at + ' tale too long for the sheet');
   m.findPath(s[0].x + 4, s[0].y + 4, { x: s[1].x + 4, y: s[1].y + 4 }); ok(m.reached, at + ' no way to the other hall'); ok(m.fords.length >= 2 || !m.land.rivers.length, at + ' fewer than two fords');

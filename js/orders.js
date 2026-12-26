@@ -267,7 +267,7 @@ function begin(g, units, kind, goal, { amove = false, look = null, wide = 0, fro
   let x = units.reduce((s, u) => s + u.x, 0) / n, y = units.reduce((s, u) => s + u.y, 0) / n;
   if (from) { x = from.x; y = from.y; }
   if (!g.map.passableAt(x, y, who) || !units.some((u) => g.map.lineClear(x, y, u.x, u.y, who))) { const u = units.reduce((m, v) => (Math.hypot(v.x - x, v.y - y) < Math.hypot(m.x - x, m.y - y) ? v : m)); x = u.x; y = u.y; }
-  const b = { id: ++B.n, who, kind, ids: units.map((u) => u.id), x, y, ang: 0, amove, look, wide, mode: 'form', pace: Math.min(...units.map((u) => u.def.speed)) * (who >= 100 ? 0.85 : 1), next: [] };
+  const b = { id: ++B.n, who, kind, ids: units.map((u) => u.id), x, y, ang: 0, amove, look, wide, mode: 'form', pace: Math.min(...units.map((u) => g.quick(u))) * (who >= 100 ? 0.85 : 1), next: [] };
   route(g, b, goal);
   b.ang = from ? from.ang : b.len[b.len.length - 1] > 1.5 ? along(b, 0).ang : look !== null ? look : (units[0].dir || 0) * EIGHTH;
   if (!from && stood !== null && Math.abs(turn(stood, b.ang)) < 1.1) b.ang = stood; // a small turn: they wheel as they go, and nobody changes his place
@@ -346,7 +346,7 @@ function stepBody(g, b, dt) {
     } else {
       if ((a.t -= dt) <= 0) { a.t = 0.3 + (u.id % 5) * 0.02; a.k = fit(g, u, b.x, b.y, b.ang, sl[0], sl[1], !!b.done || b.mode === 'apart').k; }
       const e = b.done && b.end && b.end[u.id], p = e ? { x: e[0], y: e[1] } : spot(b.x, b.y, b.ang, sl[0], sl[1], a.k); a.x = p.x; a.y = p.y; a.ang = b.done ? b.look ?? b.ang : b.ang; a.held = false;
-      if (b.done && !a.until) a.until = g.time + 25 + (Math.hypot(a.x - u.x, a.y - u.y) / u.def.speed) * 3; // so long he may look for his place at the most
+      if (b.done && !a.until) a.until = g.time + 25 + (Math.hypot(a.x - u.x, a.y - u.y) / g.quick(u)) * 3; // so long he may look for his place at the most
     }
   }
 }
@@ -444,7 +444,7 @@ function steer(g, u, a, dt, b) {
   }
   a.sea = null;
   if (!a.moving && d < 0.8) { u.path = null; g.setAnim(u, 'idle'); return false; }
-  const c = Math.cos(a.ang), s = Math.sin(a.ang), on = dx * c + dy * s; o.pace = clamp((a.moving && !a.held ? b.v || 0 : 0) + on * 0.9 + Math.abs(dy * c - dx * s) * 0.4, 0.05, u.def.speed);
+  const c = Math.cos(a.ang), s = Math.sin(a.ang), on = dx * c + dy * s; o.pace = clamp((a.moving && !a.held ? b.v || 0 : 0) + on * 0.9 + Math.abs(dy * c - dx * s) * 0.4, 0.05, g.quick(u));
   if ((a.see = (a.see || 0) - dt) <= 0 || !u.path || u.pathI >= u.path.length) {
     a.see = 0.25; const at = [1, 0.5, 0].map((k) => ({ x: a.x + c * AHEAD * k, y: a.y + s * AHEAD * k })).find((p) => g.map.passableAt(p.x, p.y, who) && g.map.lineClear(u.x, u.y, p.x, p.y, who));
     if (at) { u.goal = at; u.path = [at]; u.pathI = 0; a.round = 0; } else if (!a.round || !u.path || u.pathI >= u.path.length || g.time - a.round > 1.5) { a.round = g.time; g.pathTo(u, { x: a.x, y: a.y }); }
@@ -463,18 +463,18 @@ function reach(g, u, a, dt) {
   if (d < 0.03) { u.path = null; g.setAnim(u, a.moving && !a.held ? 'walk' : 'idle'); if (a.ang !== undefined) u.dir = look8(a.ang); return true; }
   if ((a.see = (a.see || 0) - dt) <= 0) { a.see = 0.4; a.clear = !u.def.boat && (d < 1 || g.map.lineClear(u.x, u.y, a.x, a.y, who)); if (!a.clear) u.path = null; }
   if (a.clear) {
-    const st = Math.min(d, u.def.speed * dt), nx = u.x + (dx / d) * st, ny = u.y + (dy / d) * st;
+    const st = Math.min(d, g.quick(u) * dt), nx = u.x + (dx / d) * st, ny = u.y + (dy / d) * st;
     const slips = Math.floor(nx) !== Math.floor(u.x) && Math.floor(ny) !== Math.floor(u.y) && !g.map.passableAt(nx, u.y, who) && !g.map.passableAt(u.x, ny, who); // over the corner between two trees, into a hole from which no way leads out
     if ((g.map.passableAt(nx, ny, who) && !slips) || !g.map.passableAt(u.x, u.y, who)) {
       u.x = nx; u.y = ny; u.path = null; if (o) o.hold = 0;
       if (d > 0.3) g.face(u, dx, dy); else if (a.ang !== undefined) u.dir = look8(a.ang);
-      g.setAnim(u, st > u.def.speed * dt * 0.15 || a.moving ? 'walk' : 'idle');
+      g.setAnim(u, st > g.quick(u) * dt * 0.15 || a.moving ? 'walk' : 'idle');
       return d <= st + 0.02;
     }
     a.clear = false; u.path = null;
   }
   if (!a.pit && u.short && o && o.hold > 0) a.pit = hole(g, u, who);
-  if (a.pit) { const h = a.pit, l = Math.hypot(h.x - u.x, h.y - u.y), st = Math.min(l, u.def.speed * dt); if (l < 0.05) { a.pit = null; a.see = o.hold = 0; } else { u.x += ((h.x - u.x) / l) * st; u.y += ((h.y - u.y) / l) * st; g.face(u, h.x - u.x, h.y - u.y); g.setAnim(u, 'walk'); } u.path = null; return false; }
+  if (a.pit) { const h = a.pit, l = Math.hypot(h.x - u.x, h.y - u.y), st = Math.min(l, g.quick(u) * dt); if (l < 0.05) { a.pit = null; a.see = o.hold = 0; } else { u.x += ((h.x - u.x) / l) * st; u.y += ((h.y - u.y) / l) * st; g.face(u, h.x - u.x, h.y - u.y); g.setAnim(u, 'walk'); } u.path = null; return false; }
   const end = g.walk(u, dt, { x: a.x, y: a.y }); // round a house or through a gate: the way everybody finds
   if (end) { u.path = null; a.see = 0; }
   return false;
@@ -493,7 +493,7 @@ export function march(g, units, x, y, opt = {}) {
   if (!kind) {
     g.cmdMove(units, x, y, amove, add, false);
     const men = units.filter(soldier);
-    if (!rush && men.length > 1) { const slow = [0, 1].map((w) => Math.min(...men.filter((u) => !!u.def.boat === !!w).map((u) => u.def.speed))); for (const u of men) { const pace = slow[u.def.boat ? 1 : 0]; let o = u.order; if (!o) continue; if (o.t === 'attack' && o.resume) o = o.resume; while (o.then) o = o.then; if (o.t === 'move' || o.t === 'amove') o.pace = pace; } }
+    if (!rush && men.length > 1) { const slow = [0, 1].map((w) => Math.min(...men.filter((u) => !!u.def.boat === !!w).map((u) => g.quick(u)))); for (const u of men) { const pace = slow[u.def.boat ? 1 : 0]; let o = u.order; if (!o) continue; if (o.t === 'attack' && o.resume) o = o.resume; while (o.then) o = o.then; if (o.t === 'move' || o.t === 'amove') o.pace = pace; } }
     return null;
   }
   const work = units.filter((u) => !soldier(u) && !formOf(u)); // villagers who were never drilled go their own way and wait for nobody
@@ -572,7 +572,7 @@ const wardOf = (g, o) => (o.id ? g.byId.get(o.id) : null);
 export function guardStep(g, u, o, dt) {
   const w = wardOf(g, o);
   if (o.id && (!w || w.dead || w.owner !== u.owner)) { // it is no more, or has gone inside: he stays where it was
-    const b = o.id && g.ents.find((e) => e.guests && e.guests.some((q) => q.id === o.id));
+    const b = o.id && g.active.find((e) => e.guests && e.guests.some((q) => q.id === o.id));
     if (!b) { u.order = null; u.path = null; return; }
     o.x = b.x; o.y = b.y;
   } else if (w) { o.x = w.x; o.y = w.y; }
@@ -638,7 +638,7 @@ const roundOf = (g, u) => { const b = bodyOf(g, u); if (b) return b.round || nul
 // At the end of a stretch: on to the next point. Asked by the 'amove' of js/game.js. True: he goes on.
 export function roundNext(g, u, o) {
   const r = o.round; if (!r || r.pts.length < 2) return false;
-  if (r.troop && (r.w = (r.w || 0) + 0.5) < 6 && g.ents.some((v) => { if (v === u || v.dead || v.owner !== u.owner || v.kind !== 'unit') return false; let q = v.order; if (q && q.t === 'attack' && q.resume) q = q.resume; return !!(q && q.round && q.round.troop === r.troop && q.round.i === r.i && Math.hypot(v.x - q.x, v.y - q.y) > 3.5); })) { o.hold = 0.5; return true; } // he waits a moment for those who are still coming
+  if (r.troop && (r.w = (r.w || 0) + 0.5) < 6 && g.active.some((v) => { if (v === u || v.dead || v.owner !== u.owner || v.kind !== 'unit') return false; let q = v.order; if (q && q.t === 'attack' && q.resume) q = q.resume; return !!(q && q.round && q.round.troop === r.troop && q.round.i === r.i && Math.hypot(v.x - q.x, v.y - q.y) > 3.5); })) { o.hold = 0.5; return true; } // he waits a moment for those who are still coming
   r.w = 0; r.i = (r.i + 1) % r.pts.length; const p = r.pts[r.i];
   o.x = p.x + ((u.id * 7) % 5 - 2) * 0.45; o.y = p.y + ((u.id * 3) % 5 - 2) * 0.45; delete o.look; u.path = null; o.hold = 0;
   if (!g.map.passableAt(o.x, o.y, via(u))) { o.x = p.x; o.y = p.y; }

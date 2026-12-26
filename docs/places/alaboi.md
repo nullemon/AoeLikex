@@ -65,3 +65,10 @@ Walls: none, but the end of the Ahom line at the lower right.
 
 ## What may be fought over, and what not
 Fought over: the plain, the trenches, the road home. Never a target: the village, its rice, the hill of the **mounds** (68, 30), which people of today honour as graves: in the game of 1669 there are none yet, only wood.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 13.4 by 15.5 km at the scale of the field. Cut by `python3 tools/geo/bigland.py alaboi`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Brahmaputra and Sesa and south water outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 17 by 17 tiles round 144, 54; 24 tiles to walk from where the player begins, 118 from the enemy.

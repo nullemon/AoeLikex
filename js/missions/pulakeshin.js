@@ -99,7 +99,7 @@ export const narmada = {
     for (const q of T.dust.filter((k) => k.told && !k.out).sort((a, b) => worth(b) - worth(a))) out.push({ text: q.seen ? `${PASSES[q.pass].name[0].toUpperCase() + PASSES[q.pass].name.slice(1)}: ${listed(q.men).split(',')[0]}` : `Dust behind ${PASSES[q.pass].name}`, bad: true });
     if (!out.length) out.push(d ? `Watch the passes: ${clock(Math.max(0, d.t - g.time))}` : 'Drive Harsha’s last men back');
     out.push({ text: `Over the river: ${T.over} of ${ALLOWED[g.difficulty]}`, bar: T.over / ALLOWED[g.difficulty], bad: true });
-    if (H) out.push(`Turn Samrat Harsha back${health(H)}`); out.push(`Keep Pulakeshin II alive${health(P)}`);
+    if (H) out.push(`Turn Samrat Harsha back${health(H)}`); out.push(`Keep Pulakeshin II safe${health(P)}`);
     return out;
   },
   risks: (g) => { const T = g.task, most = ALLOWED[g.difficulty]; return [{ text: `Over the river ${T.over} of ${most}`, bad: T.over > most * 0.6 }, alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), atLeast(soldiers(g, 0).length, 6, true)]; },
@@ -231,7 +231,7 @@ export const vatapi = {
     if (T.lost[2] > 0) out.push({ text: `They are in the town: ${left(2)}`, bad: true });
     if (!night(g)) out.push(`Hold out until dark: ${clock(DUSK - g.time)}`); else out.push(`Drive Paranjothi from his camp${health(G)}`, { text: `Until it gets light: ${clock(DUSK + NIGHT - g.time)}`, bad: true });
     HILLS.forEach((h, k) => { const name = h.name[0].toUpperCase() + h.name.slice(1); if (T.held[k]) out.push({ text: `${name} is lost. Take it back`, bad: true }); else if (T.lost[k] > 0) out.push({ text: `${name}: nobody of ours is there. ${left(k)}`, bad: true }); else if (!night(g)) out.push(`${name} is ours`); });
-    out.push(`Keep Pulakeshin II alive${health(P)}`); return out;
+    out.push(`Keep Pulakeshin II safe${health(P)}`); return out;
   },
   risks: (g) => { const T = g.task; return [alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), { text: `Hills lost ${T.held[0] + T.held[1]} of 2`, bad: T.held[0] + T.held[1] > 0 }, night(g) && until('Light', DUSK + NIGHT - g.time)]; },
 

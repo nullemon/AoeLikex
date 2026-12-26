@@ -1,18 +1,18 @@
 // Shivaji Maharaj, The Crown: The Lake and the Seven, Umrani in April 1673 and the pass of Nesari in February 1674. Facts and sources: docs/campaigns.md, section 14; the ground: docs/places/umrani.md.
 // Two battles on one land that has a closed strip between them. First: three waters in a dry stream; the enemy must drink, and so must your own horses, by turns. Then an army without its general: courage, and one voice.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, station, leave, alive, over } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, lead, station, leave, alive, over } from './kit.js';
 import { far, know, ping, go, near, calm } from './pratap_land.js';
 import { begin, tiles, tough, march } from './shivaji_land.js';
 import country from '../lands/umrani.js';
 
 const M = country.marks, LINE = tiles(M.Line), CAMP = tiles(M.Camp), WATER = [['the west pool', tiles(M.West), 2.2], ['the lake', tiles(M.Tank), 3.6], ['the east pool', tiles(M.East), 2.2]].map(([name, at, r]) => ({ name, ...at, r }));
 const ARMY = tiles(M.Army), PASS = tiles(M.Pass), NORTH = tiles(M.North), ENEMY = tiles(M.Enemy), THROUGH = [M.Enemy, [38, 43], M.Pass, [25, 31], M.Army, M.North], ROUND = [[24, 66], [9, 62], [0, 47], [2, 34], M.North]; // through the pass, and round the western end of the ridge
-const FORCE = { easy: 0.68, standard: 0.92, hard: 0.94 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
-const EVENING = 330, DRINKS = { easy: 26, standard: 18, hard: 15 }; // seconds of sun; when so many of theirs have drunk, the sun fights for nobody any more
+const FORCE = { easy: 0.66, standard: 0.76, hard: 0.94 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
+const EVENING = 330, DRINKS = { easy: 26, standard: 22, hard: 15 }; // seconds of sun; when so many of theirs have drunk, the sun fights for nobody any more
 const DRY = 100 / 165, SIP = 13, LOW = 30, AT = 4; // how fast a horse gets thirsty and drinks; below LOW it grows weak; so near the bank it can drink
 const RUSH = [[26, 1, 6], [62, 0, 7], [98, 2, 7], [134, -1, 8], [166, -1, 8], [200, 0, 6], [203, 2, 6], [240, -1, 10], [274, 1, 7], [277, -1, 7]]; // second, which water (-1: the one that is watched least), how many
 const VOICE = 26, HEARD = 13, NEAR = 7.5, BAD = 12; // seconds of breath between two calls; how far they carry; how near Hambirrao gives heart; so many of theirs on the road to Panhala lose the day
-const ADVANCE = [{ t: 6, n: 9 }, { t: 50, n: 12 }, { t: 96, n: 8, west: 6 }, { t: 144, n: 10, west: 6 }, { t: 194, n: 13, khan: 1, west: 5 }];
+const ADVANCE = [{ t: 6, n: 9 }, { t: 50, n: 12 }, { t: 96, n: 8, west: 6 }, { t: 150, n: 10, west: 6 }, { t: 206, n: 13, khan: 1, west: 5 }];
 const TENTS = [[-4, 3], [1, 5], [5, 2], [6, -3], [2, -6], [-1, 0]];
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
 const bank = (w, u) => far(u, w) < w.r + AT, shore = (w, u) => { const d = far(u, w) || 1, k = (w.r + 1.6) / d; return { x: w.x + (u.x - w.x) * k, y: w.y + (u.y - w.y) * k }; }; // the nearest bank
@@ -106,7 +106,7 @@ export const umrani = {
     know(g, (x, y) => (x + y < 104 ? country.open(x, y) / 2 : 9)); 
     put(g, 'hambirrao', 0, ARMY.x, ARMY.y); put(g, 'anandrao', 0, ARMY.x + 2, ARMY.y - 2); put(g, 'marathahorse', 0, ARMY.x + 1, ARMY.y + 1, 16 + Math.min(22, left), 6); put(g, 'mavala', 0, ARMY.x - 3, ARMY.y + 4, 14, 5); put(g, 'archer', 0, ARMY.x + 4, ARMY.y - 5, 8, 4);
     for (const u of mine(g, 0)) { u.heart = 100; if (u.def.hero) { u.maxHp = Math.round(u.maxHp * 1.6); u.hp = u.maxHp; } }
-    const seven = [...put(g, 'prataprao', 0, ARMY.x + 6, ARMY.y + 3), ...put(g, 'marathahorse', 0, ARMY.x + 6, ARMY.y + 4, 6, 3)]; seven.forEach((u) => Object.assign(u, { fled: true, seven: 1 }));
+    lead(g, 'prataprao', 'Prataprao Gujar', null).away = 1; const seven = [...put(g, 'prataprao', 0, ARMY.x + 6, ARMY.y + 3), ...put(g, 'marathahorse', 0, ARMY.x + 6, ARMY.y + 4, 6, 3)]; seven.forEach((u) => Object.assign(u, { fled: true, seven: 1 }));
     for (const u of station([...put(g, 'bijapurhorse', 1, ENEMY.x - 2, ENEMY.y - 3, 12, 4), ...put(g, 'spearman', 1, ENEMY.x, ENEMY.y + 1, 6, 6)])) u.van = 1;
     g.events.push({ type: 'tour', places: [ARMY, PASS, ENEMY, ARMY], stay: true }); say(g, 'Nesari, in February. Bahlol Khan has come back.');
   },
@@ -128,7 +128,7 @@ export const umrani = {
         if (far(u, H) < 5.5) { u.runs = 0; u.fled = false; u.heart = 50; u.order = null; continue; }
         if (far(u, NORTH) < 4) { leave(g, u); T.gone++; continue; } go(g, [u], NORTH); continue;
       }
-      u.heart = Math.max(0, Math.min(100, u.heart + (close ? 3.2 : foe ? -1.7 : -0.45) * dt)); T.mean += u.heart;
+      u.heart = Math.max(0, Math.min(100, u.heart + (close ? 3.2 : (foe ? -1.7 : -0.45) * (g.difficulty === 'standard' ? 2.2 : 1)) * dt)); T.mean += u.heart;
       if (u.heart <= 0 && u.def.hero) u.heart = 20; else if (u.heart <= 0) { u.runs = 1; u.fled = true; u.order = null; if (!T.told.run) once('run', 'Our men are running! Bring Hambirrao Mohite to them before they are over the hill.', true); }
     }
     us = soldiers(g, 0); T.mean /= Math.max(1, us.length - 1); T.runs = all.filter((u) => u.runs && !u.dead).length;
@@ -163,7 +163,7 @@ export const umrani = {
     }
     if (key === 'voice' && T.part === 3 && T.down && !(g.time < T.voice + VOICE)) {
       const H = mine(g, 0, 'hambirrao')[0]; if (!H) return; T.voice = g.time; ping(g, H); T.calls = (T.calls || 0) + 1;
-      for (const u of mine(g, 0)) if (u.heart !== undefined && far(u, H) < HEARD) { u.heart = Math.min(100, u.heart + 34); if (u.runs) { u.runs = 0; u.fled = false; u.order = null; } }
+      for (const u of mine(g, 0)) if (u.heart !== undefined && far(u, H) < (g.difficulty === 'hard' ? HEARD : HEARD + 5)) { u.heart = Math.min(100, u.heart + (g.difficulty === 'hard' ? 34 : 60)); if (u.runs) { u.runs = 0; u.fled = false; u.order = null; } }
     }
   },
 

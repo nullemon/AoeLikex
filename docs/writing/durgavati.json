@@ -45,7 +45,7 @@
   "hint": "Let the horsemen ride into the gorge, then fall on them from all sides before the cannon arrive.",
   "goals": [
    "Drive the enemy out of the valley",
-   "Rani Durgavati must live",
+   "Keep Rani Durgavati safe",
    "Finish before the cannon arrive"
   ],
   "messages": [
@@ -83,7 +83,7 @@
   "goals": [
    "Decide: attack by night or fight by day",
    "Silence the three cannon",
-   "Rani Durgavati must live"
+   "Keep Rani Durgavati safe"
   ],
   "messages": [
    "The council is silent. Everybody is looking at the Rani.",

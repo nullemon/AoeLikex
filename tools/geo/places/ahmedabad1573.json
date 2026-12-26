@@ -33,5 +33,6 @@
  "starts": ["Arrival", "Mirza"],
  "smooth": 60,
  "size": [78, 90],
- "pocket": 300
+ "pocket": 300,
+  "far": {"size": "small"}
 }

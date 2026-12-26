@@ -72,3 +72,10 @@ The number of houses is our choice.
 
 ## What may be fought over, and what not
 The stockade and the outer work. **The temple of Janardana at 89, 45 is never a target**, nor are its wall and tank. In truth the Dutch burnt houses and temples on the march of 3 January 1740 and helped to break the wall of the one on the hill, by their own diary; the game does not show it. Edava and the village are not targets.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 9.8 by 11.4 km at the scale of the field. Cut by `python3 tools/geo/bigland.py varkala`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed; the sea. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 3 small villages, which have no names because they are invented.
+- **No room for a base:** there is no level ground of 17 by 17 tiles within 90 steps of the player that is not nearer to the enemy.

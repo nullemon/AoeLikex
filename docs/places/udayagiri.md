@@ -48,3 +48,10 @@ From `docs/writing/REVIEW-krishnadevaraya.md`, which names the books and pages.
 - **How it fell** is told in four ways: hunger and then force (Nuniz), surrender while still full of food (*Rayavachakamu*), a man named Rangapati over the northern wall (a kaifiyat, *Further Sources* III pp. 107–108), assault (Aiyangar).
 - **The image** was set up at Vijayanagara on 16 February 1515 by the reader's reckoning from the stone (*Annual Report 1908–09* pp. 176–179). The temple still stands at Hampi, damaged: 15.330 N, 76.460 E.
 - **The village of Udayagiri** lies at 14.8792 N, 79.3006 E (OpenStreetMap), about 2 km from the point used here. The land of the game has not been changed for this.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 7.9 by 9.2 km at the scale of the field. Cut by `python3 tools/geo/bigland.py udayagiri`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 112, 109; 44 tiles to walk from where the player begins, 154 from the enemy.

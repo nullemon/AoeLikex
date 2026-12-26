@@ -5,11 +5,11 @@
   "title": "The First Year",
   "when": "The northern border of Vijayanagara, 1509",
   "story": "<b>Emperor Krishnadevaraya</b> had ruled for only a few months. The Sultan of Bidar had called his lords together, and they were riding south as they did almost every year. But it was no longer one army. The Sultan ruled in name, and each lord had his own land, his own camp and his own plans. The emperor’s old minister Timmarasu had looked at their tents. “Do not fight five men,” he said. “Fight one man, five times.”",
-  "hint": "Beat the lords one after another while they still wait for each other, and keep the Sultan alive.",
+  "hint": "Beat the lords one after another while they still wait for each other, and keep the Sultan safe.",
   "goals": [
    "Beat the five camps of the Sultan’s lords",
-   "Sultan Mahmud must live",
-   "Keep Emperor Krishnadevaraya alive"
+   "Keep Sultan Mahmud safe",
+   "Keep Emperor Krishnadevaraya safe"
   ],
   "messages": [
    "Five camps, and a wide gap between each of them.",

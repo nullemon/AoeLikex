@@ -29,5 +29,6 @@
  "starts": ["Camp", "Kanchi"],
  "smooth": 60,
  "size": [78, 90],
- "pocket": 300
+ "pocket": 300,
+  "far": {"bend": 6}
 }

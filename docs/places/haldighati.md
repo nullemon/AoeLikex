@@ -30,3 +30,11 @@ The road through the cutting, the museum, the memorials, reservoirs.
 
 ## Free
 Trees, and the houses of Khamnor: nine, between the river and the plain where the fight ends. We found no plan of the village. Nobody attacks them.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 12.4 by 14.2 km at the scale of the field. Cut by `python3 tools/geo/bigland.py haldighati`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Banas outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base for `haldighati`:** 25 by 25 tiles round -3, 79; 51 tiles to walk from where the player begins, 108 from the enemy.
+- **Room for a base for `haldighati_amber`:** 25 by 25 tiles round 32, -39; 25 tiles to walk from where the player begins, 95 from the enemy.

@@ -32,10 +32,10 @@ const QUARTERS = [
   { name: 'Afzal Khan’s escort', men: { matchlockman: 5, swordsman: 7 } }, // it waited below the meeting place, awake
   { name: 'the reserve from Wai', men: { bijapurhorse: 14, matchlockman: 5 } }, // known to have lain at Wai; that it came up is free (docs/places/pratapgad.md)
 ];
-const ESCORT = tiles([64, 65.4]), RESERVE = 145; // where the escort waits; seconds after the gun until the reserve is in the valley
+const ESCORT = tiles([64, 65.4]), RESERVE = 210; // where the escort waits; seconds after the gun until the reserve is in the valley
 const WATCH = [[-8, 1], [10, 0], [2, -9], [-1, 8]]; // pairs of sentries round the camp: awake
-const COMING = { easy: 0.7, standard: 1.4, hard: 1.2 }; // how strong the reserve is
-const SLEEP = { easy: 66, standard: 48, hard: 41 }, SECRET = 240; // seconds until they have formed up after the gun; seconds until the news comes down without it
+const COMING = { easy: 0.7, standard: 1, hard: 1.2 }; // how strong the reserve is
+const SLEEP = { easy: 100, standard: 80, hard: 48 }, SECRET = 240; // seconds until they have formed up after the gun; seconds until the news comes down without it
 const sides = (at, men) => { // are they pressed from two sides? the widest gap between the directions their enemies come from is then less than 220 degrees
   const a = men.map((u) => Math.atan2(u.y - at.y, u.x - at.x)).sort((p, q) => p - q); if (a.length < 4) return false;
   return Math.max(...a.map((v, k) => (k + 1 < a.length ? a[k + 1] - v : a[0] + Math.PI * 2 - v))) < 3.85;
@@ -130,7 +130,7 @@ export const pratapgad = {
       if (g.time < T.woke) out.push({ text: `Surprise: ${clock(T.woke - g.time)}`, bar: (T.woke - g.time) / (SLEEP[g.difficulty] || 60) }); else if (T.quarters.slice(0, 4).some((q) => !q.broken)) out.push('Attack each part of the camp from two sides: it gives up sooner');
       if (T.spared) out.push(`Gave up and were let go: ${T.spared}`);
     }
-    out.push({ text: `Keep Shivaji Maharaj alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 });
+    out.push({ text: `Keep Shivaji Maharaj safe${health(S)}`, bar: S ? S.hp / S.maxHp : 0 });
     return out;
   },
   rings: (g) => (g.task.shown && !g.task.gun && g.time < g.task.shown + 13 ? [0, 1, 2, 3, 4].flatMap((k) => { const b = soldiers(g, 0).filter((u) => u.band === k); return b.length ? [{ x: b.reduce((q, u) => q + u.x, 0) / b.length, y: b.reduce((q, u) => q + u.y, 0) / b.length, r: 3.2 }] : []; }) : []),

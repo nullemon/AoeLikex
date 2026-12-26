@@ -88,7 +88,7 @@ export const puri = {
   tasks(g) {
     const T = g.task, w = tide(g.time), left = WIND[g.difficulty] - g.time, out = [{ text: w.low ? `Low water, the fords close in ${clock(w.left)}` : `High water, the fords open in ${clock(w.left)}`, bad: w.low && w.left < 11 }];
     [1, 2].forEach((k) => out.push(T.own[k] ? `The ${QUAYS[k].name} is ours${T.ship[k] ? `, next ship in ${clock(Math.max(0, T.ship[k] - g.time))}` : ''}` : `Take the ${QUAYS[k].name}${T.held[k] ? ` (${Math.round((T.held[k] / TAKE) * 100)}%)` : ''}`));
-    out.push(T.lord ? { text: `The lord of Puri sails away in ${clock(Math.max(0, SAIL - (T.sail || 0)))}`, bad: true } : `Beat the lord of Puri${health(mine(g, 1, 'puriking')[0])}`, { text: `The wind turns in ${clock(Math.max(0, left))}`, bad: left < 60 }, `Keep Pulakeshin II alive${health(mine(g, 0, 'pulakeshin')[0])}`); return out;
+    out.push(T.lord ? { text: `The lord of Puri sails away in ${clock(Math.max(0, SAIL - (T.sail || 0)))}`, bad: true } : `Beat the lord of Puri${health(mine(g, 1, 'puriking')[0])}`, { text: `The wind turns in ${clock(Math.max(0, left))}`, bad: left < 60 }, `Keep Pulakeshin II safe${health(mine(g, 0, 'pulakeshin')[0])}`); return out;
   },
 
   risks: (g) => { const T = g.task; return T.won ? [] : [alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), T.lord ? until('He sails', SAIL - (T.sail || 0)) : until('Wind turns', WIND[g.difficulty] - g.time)]; },

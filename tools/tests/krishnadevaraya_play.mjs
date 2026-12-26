@@ -5,7 +5,7 @@
 // diwani: posts (horsemen wait on the roads, everybody else strikes one camp after another from the outside in, lets the one who packs go, and steps back when the Sultan falls), crowd (everybody together, nobody on the roads), blind (posts, but nobody steps back from the Sultan), centre (straight at the Sultan's camp), idle.
 import * as file from '../../js/missions/krishnadevaraya.js';
 import * as siege from '../../js/missions/krishnadevaraya_sieges.js';
-export const GOOD = { diwani: ['posts'], udayagiri: ['road'], kondavidu: ['door'], raichur: ['bait'] }, BAD = { diwani: ['crowd', 'blind', 'centre', 'idle'], udayagiri: ['bare', 'climb', 'hunger', 'idle'], kondavidu: ['storm', 'herd', 'noroad', 'idle'], raichur: ['all', 'idle'] };
+export const GOOD = { diwani: ['posts'], udayagiri: ['road'], kondavidu: ['door', 'buttons'], raichur: ['bait'] }, BAD = { diwani: ['crowd', 'blind', 'centre', 'idle'], udayagiri: ['bare', 'climb', 'hunger', 'idle'], kondavidu: ['storm', 'herd', 'noroad', 'idle'], raichur: ['all', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const flee = (g, us, to, slack = 2) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3.5)); if (w.length) g.cmdMove(w, to.x, to.y, false); };
 const march = (g, us, to, slack = 4) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 5))); if (w.length) g.cmdMove(w, to.x, to.y, true); };
@@ -31,6 +31,7 @@ export const PLAY = {
     if (mode === 'idle') return; const T = g.task, K = me.find((u) => u.type === 'krishnadevarayafoot'), army = me.filter((u) => u !== K).sort((a, b) => a.id - b.id), night = T.dark && g.time > T.dark + 24;
     if (K) flee(g, [K], siege.TENTS, 4);
     if (mode === 'storm') return g.time > 20 ? march(g, army, siege.FRONT_GATE, 3) : 0;
+    if (mode === 'buttons') { for (const a of siege.kondavidu.acts(g)) siege.kondavidu.act(g, a.key); return flee(g, army.filter((u) => !u.ride && !u.round), { x: siege.DITCH.x - 3, y: siege.DITCH.y }, 6); } // only what a slow hand does: everybody to the ditch, and the two buttons
     const horse = army.filter((u) => u.type === 'horseman'), spears = army.filter((u) => u.type === 'spearman'), swords = army.filter((u) => u.type === 'swordsman');
     const escort = mode === 'noroad' || T.deal ? [] : [...horse, ...spears.slice(0, 6)], party = night && !T.alarm || T.open ? (mode === 'herd' ? army : [...swords, ...spears].filter((u) => u.hp > u.maxHp * 0.5).slice(0, Math.max(9, Math.min(g.difficulty === 'hard' ? 16 : 20, army.length - 18)))) : [], line = army.filter((u) => !escort.includes(u) && !party.includes(u));
     const weak = night ? [] : line.filter((u) => u.hp < u.maxHp * (u.resting ? 0.9 : 0.4)); /* by night everybody is loud at the ditch */ for (const u of line) u.resting = weak.includes(u); flee(g, weak, siege.TENTS, 6); // the wounded rest in the camp

@@ -79,3 +79,10 @@ How we came to the numbers: 8 and 4 to 6 houses are the measure of villages in t
 
 ## What may be fought over, and what not
 Fought over: the river bank, the roads, the camps, the guns, grain carts. **Never a target:** the seven villages, their people, wells, fields, temples and mosques. Which shrines stood here in 1728 we do not know, so none is placed. The real armies did spoil villages; the text after the battle says so, the game does not let the player do it. No harm to draught oxen: captured carts change sides.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a large land of 47,808 tiles, about 24 by 28 km at the scale of the field. Cut by `python3 tools/geo/bigland.py palkhed`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Shivna and southern nullah outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 7 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 93, 131; 75 tiles to walk from where the player begins, 83 from the enemy.

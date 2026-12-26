@@ -22,3 +22,10 @@ Three bodies of riders on three sides of the camp, that each follows by itself a
 
 ## Left out
 Temples and shrines on the hill: nobody fights at a holy place here. North of the ridge the ground is shut, because nothing of the battle is told from there.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 12.1 by 13.8 km at the scale of the field. Cut by `python3 tools/geo/bigland.py salher`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 3 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round -40, 56; 89 tiles to walk from where the player begins, 137 from the enemy. 100 of the 625 tiles were too steep and have been levelled.

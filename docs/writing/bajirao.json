@@ -9,7 +9,7 @@
   "goals": [
    "Draw the Nizam away from Pune",
    "Keep his army without water at Palkhed for three minutes",
-   "Keep Peshwa Bajirao alive"
+   "Keep Peshwa Bajirao safe"
   ],
   "messages": [
    "The Nizam hears that the Peshwa is near Burhanpur. He is leaving Pune!",
@@ -49,7 +49,7 @@
   "goals": [
    "Free Maharaja Chhatrasal",
    "Stop the army of Qaim Khan before it reaches his father",
-   "Keep Peshwa Bajirao alive"
+   "Keep Peshwa Bajirao safe"
   ],
   "messages": [
    "The Peshwa came without a road and without carts. Bangash is looking the other way.",
@@ -127,7 +127,7 @@
   "goals": [
    "Let no supplies reach Bhopal",
    "Stop the Nizam when he marches out with his guns",
-   "Keep Peshwa Bajirao alive"
+   "Keep Peshwa Bajirao safe"
   ],
   "messages": [
    "He is in Bhopal. Close the roads.",

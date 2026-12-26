@@ -83,3 +83,10 @@ The battle is `khanwa` in `js/missions/sanga.js`. The one idea: the line of cart
 - The line has twelve carts from 47, 26 to 70, 49, without gaps, and four guns behind them. The cart is made by `tools/blender/sanga.py`; its form is our guess.
 - Left out: the ditch, the ropes on tripods, the gaps for riders, the advance of the carts near the end, Maharana Sanga's small palace, mosques and tombs. The armies are small; the real ones were many thousands.
 - Ours: the five minutes, and that gunners are helpless from behind.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a large land of 47,808 tiles, about 13.3 by 15.5 km at the scale of the field. Cut by `python3 tools/geo/bigland.py khanwa`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Gambhir outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 7 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round -26, 74; 50 tiles to walk from where the player begins, 113 from the enemy.

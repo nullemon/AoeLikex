@@ -30,3 +30,10 @@ From `docs/writing/REVIEW-shivaji-last.md`, which names the books and pages (*En
 - **The 500 ladders and the gold** are in a letter of 3 May 1675 (letter 83), not a legend; "bracelets" is Sarkar's reading of "shackles" of gold.
 - **The day:** more likely 1 or 2 May 1675 (old calendar) than 6 May. "6 May" and "16 May" are the same day in two calendars.
 - **"Destroyed by the Portuguese in 1549"** (above, from Wikipedia) was not found: Pissurlencar, *Portuguese-Mahratta Relations*, pp. 73–74, has the fort burnt in 1547 and pulled down in December 1556, and built again both times.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 10.5 by 12.0 km at the scale of the field. Cut by `python3 tools/geo/bigland.py ponda`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 4 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 71, 153; 75 tiles to walk from where the player begins, 89 from the enemy.

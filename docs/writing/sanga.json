@@ -5,10 +5,10 @@
   "title": "Khatoli",
   "when": "Khatoli, on the border of Haraoti, 1517",
   "story": "<b>Maharana Sangram Singh</b>, called Sanga, was the ruler of Mewar. He had lost an eye long ago, in a quarrel with his own brothers over who should rule. Now Ibrahim Lodi, the new Sultan of Delhi, had heard that the Maharana was taking land on his border, and he came himself with his army. His nobles were Afghans and good riders. So were the Maharana’s Rajputs. There was no wall here and no river to hide behind. Meet the Sultan in the open field, and keep the line together, whatever happens to the Maharana.",
-  "hint": "Break the Sultan’s horsemen in the open field and keep Maharana Sanga alive.",
+  "hint": "Break the Sultan’s horsemen in the open field and keep Maharana Sanga safe.",
   "goals": [
    "Drive Ibrahim Lodi from the battlefield",
-   "Maharana Sanga must live"
+   "Keep Maharana Sanga safe"
   ],
   "messages": [
    "Dust in the east. The Sultan’s horsemen are coming.",
@@ -43,7 +43,7 @@
   "hint": "Beat the three camps one after another, before the next general makes up his mind to help.",
   "goals": [
    "Break all three enemy camps",
-   "Maharana Sanga must live"
+   "Keep Maharana Sanga safe"
   ],
   "messages": [
    "Three camps, three drums. Each one beats as it likes.",
@@ -77,7 +77,7 @@
   "goals": [
    "Capture Sultan Mahmud alive",
    "Mahmud must not die",
-   "Maharana Sanga must live"
+   "Keep Maharana Sanga safe"
   ],
   "messages": [
    "They have only just arrived. Their horses are still wet.",
@@ -114,7 +114,7 @@
   "goals": [
    "Do not let the riders reach the fort",
    "Beat the soldiers of the fort when they come out",
-   "Maharana Sanga must live"
+   "Keep Maharana Sanga safe"
   ],
   "messages": [
    "The fort is surrounded. No message gets in or out.",
@@ -151,13 +151,13 @@
   "goals": [
    "Break one of Babur’s wings",
    "Take the guns from behind",
-   "Maharana Sanga must live"
+   "Keep Maharana Sanga safe"
   ],
   "messages": [
    "Chains between the carts. No horse will get through there.",
    "The first charge has shaken his right wing!",
    "Riders at our side. They want to get behind us.",
-   "Silhadi’s men on the right are hesitating. Nobody knows why.",
+   "Silhadi’s ten riders stand at the edge of the army, hesitate and take no orders. Nobody knows why.",
    "The Maharana is hit! A noble takes his place under the royal umbrella.",
    "The carts are moving forward, and the guns with them.",
    "One wing is breaking. Now turn on the guns!"

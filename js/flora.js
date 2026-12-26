@@ -102,6 +102,7 @@ export function flora(map) {
   for (const [x, y, w, h] of map.land.plots || []) if (!rocky(x + map.off, y + map.off, w, h)) field(x + map.off, y + map.off, w, h); // real fields
   const STILL = new Set(['well', 'cart', 'haystack', 'herostone', 'pond', 'lamp', 'log1']);
   for (const [name, x, y] of map.land.sights || []) put(name, x + map.off, y + map.off, name === 'pond' || name.startsWith('kund') ? 2 : 0, STILL.has(name) || name.startsWith('kund')); // what a battle has set out by hand
+  for (const [x, y, look] of map.land.huts || []) { marks.push({ name: 'hut', x: x + 1, y: y + 1, tx: x, ty: y, look, still: true }); for (let b = -1; b <= 2; b++) for (let c = -1; c <= 2; c++) if (map.inside(x + c, y + b)) taken[(y + b) * N + x + c] = 1; } // the villages of an open match (js/regions.js); those of a battle: js/bigland.js
   if (!map.land.real) place('pond', 2, 2, 17, 99, 14, true, by(wet, 5, 0, 0));
   place('peafan', 4, 1, 8, 45, 9, false, shade);
   place('well', map.land.wells ?? 4, 1, 8, 40, 12, true, edge); // a battle about thirst has none but its own

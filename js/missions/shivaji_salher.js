@@ -5,9 +5,9 @@ import { begin, tiles, tough, hillstone, homes } from './shivaji_land.js';
 import valley from '../lands/salher.js';
 
 const M = valley.marks, CAMP = tiles(M.Camp), WEST = tiles(M.West), EAST = tiles(M.East), FAR = tiles(M.Far), FORT = tiles(M.Fort), PATH = tiles(M.Path), LINES = [[-8, 7], [8, 8], [-8, -8]].map(([x, y]) => ({ x: CAMP.x + x, y: CAMP.y + y })); // the horse lines on three sides of the camp: west, south, north; each body of riders is drawn away by itself
-const RING = 13, RIDERS = 8, FOOT = 10, TOGETHER = 60; // how far from its middle one is at the camp; so many of each army count as having come, and within so many seconds of each other
+const RING = 13, RIDERS = 8, FOOT = 10, TOGETHER = { easy: 150, standard: 110, hard: 60 }; // how far from its middle one is at the camp; so many of each army count as having come, and within so many seconds of each other
 const CHASE = 36; // tiles from the camp, and their horses can do no more
-const FOOD = { easy: 1080, standard: 900, hard: 840 }, REST = { easy: 210, standard: 140, hard: 115 }, FORCE = { easy: 0.72, standard: 0.86, hard: 0.95 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty])); // seconds until the fort is hungry; how long they rest
+const FOOD = { easy: 1260, standard: 1080, hard: 840 }, REST = { easy: 270, standard: 210, hard: 115 }, FORCE = { easy: 0.58, standard: 0.68, hard: 0.95 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty])); // seconds until the fort is hungry; how long they rest
 const LOADING = 250, RICE = 6, ENOUGH = 4, GATE = { x: M.Gate[0] + O, y: M.Gate[1] + O + 3.5 }; // seconds until the rice of the camp is on the carts; so many carts, so many must come to the gate
 const SOUTH = tiles(M.South), AGAIN = [{ t: 18, from: SOUTH, men: { mughalhorse: 9, spearman: 6 } }, { t: 70, from: FAR, men: { mughalhorse: 12 } }, { t: 122, from: SOUTH, men: { mughalhorse: 8, mughalbow: 5 } }, { t: 172, from: FAR, men: { mughalhorse: 9, spearman: 5 } }, { t: 216, from: SOUTH, men: { mughalhorse: 6, spearman: 4 } }, { t: 217, from: FAR, men: { mughalhorse: 6, mughalbow: 3 } }]; // the beaten gather once more, at the end on two sides at once
 const TENTS = [[-3, -8], [2, -8], [7, -6], [8, 0], [7, 6], [1, 8], [-8, -3], [-1, -3]];
@@ -58,7 +58,7 @@ export const salher = {
     // ---- both armies at the camp at the same moment
     const near1 = riders.filter((u) => far(u, CAMP) < RING).length >= RIDERS, near2 = foot.filter((u) => far(u, CAMP) < RING).length >= FOOT, gone = bodies.every((b) => far(b.C, CAMP) > RING + 5);
     if (near1 && gone) T.rode = g.time; if (near2) T.foot = g.time; if (near2 && !T.hit) T.hit = g.time;
-    if (!T.shock && T.rode && T.foot && Math.abs(T.rode - T.foot) < TOGETHER && (near1 || near2) && gone) {
+    if (!T.shock && T.rode && T.foot && Math.abs(T.rode - T.foot) < TOGETHER[g.difficulty] && (near1 || near2) && gone) {
       T.shock = g.time; ping(g, CAMP); say(g, 'Now, both together!'); guard.forEach((u, k) => { u.hp = Math.max(1, Math.round(u.hp * 0.62)); if (k % 3 === 0 && u.type !== 'camelgun') u.runs = 1; }); for (const u of us) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.15);
     }
 
@@ -77,10 +77,10 @@ export const salher = {
         if (away > CHASE || (h.lost && g.time > h.lost + 6)) {
           h.is = 'rest'; h.until = g.time + (away > CHASE ? REST[g.difficulty] : 8); for (const u of list) { u.order = null; u.path = null; }
           if (away > CHASE) { ping(g, C); if (bodies.some((b) => b.h.is === 'camp')) once('one', 'These horses are tired. But other riders still stand in the camp.'); }
-        } else if (T.hit && g.time > T.hit + 14 && away > 6) h.is = 'back';
+        } else if (T.hit && g.time > T.hit + (g.difficulty === 'hard' ? 14 : 30) && away > 6) h.is = 'back';
       } else if (h.is === 'rest') {
         for (const u of list) { const t = riders.find((v) => far(u, v) < 3); if (t && u.lastHit && g.time - u.lastHit < 3) g.cmdAttack([u], t); else still(u); }
-        if (T.hit) h.until = Math.min(h.until, T.hit + 40 + 12 * k); // they see the smoke of the camp
+        if (T.hit) h.until = Math.min(h.until, T.hit + (g.difficulty === 'hard' ? 40 : 70) + 12 * k); // they see the smoke of the camp
         if (g.time > h.until) { h.is = 'back'; if (away > RING) once('back' + k + Math.floor(g.time / 60), k ? 'Tired riders are coming back to the camp!' : 'Ikhlas Khan turns round. He is riding back to the camp!', true); }
       } else if (h.is === 'back') { for (const u of list) { if (u.order && u.order.t === 'wait') u.order = null; if (u.order?.t !== 'attack' || !u.lastHit || g.time - u.lastHit > 4) go(g, [u], L); } if (far(C, L) < 6) h.is = us.some((u) => far(u, CAMP) < 17) ? 'fight' : 'camp'; }
       else { hunters(list, us, 13); if (!us.some((u) => far(u, CAMP) < 24)) h.is = 'back'; }

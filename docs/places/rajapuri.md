@@ -23,3 +23,10 @@ Today the headland hangs together with the mainland by low ground. The tidal cre
 
 ## Left out
 The sea fort of Janjira: it was built about nine hundred years later. The ships of the poem: the game has no ships, and the story says so.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 10.5 by 12.1 km at the scale of the field. Cut by `python3 tools/geo/bigland.py rajapuri`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed; the sea. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of the stream from the hills outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 1 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 53, -38; 66 tiles to walk from where the player begins, 126 from the enemy. 52 of the 625 tiles were too steep and have been levelled.

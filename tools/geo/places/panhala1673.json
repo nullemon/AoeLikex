@@ -168,5 +168,6 @@
    "at": "Annaji",
    "r": 3
   }
- ]
+ ],
+  "far": {"size": "small",  "apart": true }
 }

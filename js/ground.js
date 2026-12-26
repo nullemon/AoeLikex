@@ -13,8 +13,9 @@ const HW = TILE_W / 2, HH = TILE_H / 2, NS = 256;
 export const GROUND_FILES = ['grass', 'drygrass', 'dirt', 'forest', 'sand', 'riverbed', 'fallow', 'paving', 'rock'];
 export const GROUND_SHEETS = ['water', 'rapids', 'bits', 'plants']; // used as they are
 const BITS = 8; // loose bits: this many of each kind in a row; rows: green grass, dry grass, leaves, pebbles
-let noise = null, tex = null; // tex: [full size, half size for the view as a whole]
-export const groundDensity = (low) => tex[low ? 1 : 0].dens; // texture pixels per map pixel
+let noise = null, tex = null; // tex: [full size, half size for the view as a whole, an eighth: a rough stand-in]
+export const ROUGH = 2; // the third size: quickly painted, shown blurred where the real piece is not there yet
+export const groundDensity = (low) => tex[+low || 0].dens; // texture pixels per map pixel
 
 function makeNoise() {
   const rnd = mulberry32(77), grain = new Float32Array(NS * NS);
@@ -43,7 +44,7 @@ export function bumps(x, y) {
 // The ground keeps its texture but stays quiet, so that people and animals stand out from it.
 const TONE = { grass: [0.68, 86, 0.25], drygrass: [0.78, 98, 0.24], dirt: [1.0, 124, 0.20], forest: [0.8, 88, 0.12], sand: [1.0, 142, 0.14], fallow: [1.25, 98, 0.10], paving: [0.8, 118, 0.14], rock: [0.62, 106, 0.16], basalt: [0.80, 74, 0.06] };
 export function setGroundImages(imgs, kinds = GROUND_FILES) { // kinds: only these, added to what is there (the rock of one country)
-  tex = [1, 2].map((div, m) => {
+  tex = [1, 2, 8].map((div, m) => {
     const any = imgs[kinds[0]], TW = any.width / div, TH = any.height / div, set = kinds !== GROUND_FILES && tex ? tex[m] : { TW, TH, dens: TW / 512 };
     for (const k of kinds) {
       const c = document.createElement('canvas'); c.width = TW; c.height = TH;
@@ -98,14 +99,14 @@ export function groundFields(map) {
     F.wood[k] = Math.min(1, s); F.shore[k] = w; F.dirt[k] = T[k] === T_DIRT && w < 0.2 ? 1 : 0;
   }
   map.ground = F;
-  F.roads = roads(map);
+  F.roads = roads(map); F.by = byTile(F.roads, N);
   for (const f of F.fields) for (let j = f.y; j < f.y + f.h; j++) for (let i = f.x; i < f.x + f.w; i++) taken[j * N + i] = 1;
   for (const m of flora(map).marks) { const r = FLAT.has(m.name) ? 1.4 : 0; for (let j = Math.floor(m.y - r); j <= m.y + r; j++) for (let i = Math.floor(m.x - r); i <= m.x + r; i++) if (map.inside(i, j)) taken[j * N + i] = 1; }
   // How readily rain would stand on a tile, 0..1: hollows, the river's edge, trodden ways. For the weather; nothing here draws with it.
   F.low = field();
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const k = j * N + i; if (!map.inside(i, j) || F.wet[k]) continue;
-    const hollow = Math.max(0, bumps((i - j) / 6 + 200, (i + j) / 6 + 90) - 0.55) * 1.6, way = F.roads.some((q) => apart(i + 0.5, j + 0.5, q) < 0.8) ? 0.45 : 0;
+    const hollow = Math.max(0, bumps((i - j) / 6 + 200, (i + j) / 6 + 90) - 0.55) * 1.6, way = F.by.get(k)?.some((q) => apart(i + 0.5, j + 0.5, q) < 0.8) ? 0.45 : 0;
     F.low[k] = Math.min(1, hollow + way + Math.min(0.5, F.shore[k]) + F.dirt[k] * 0.12);
   }
   if (map.relief) { // a real land: measured heights say where it is steep (js/lands.js)
@@ -151,6 +152,13 @@ function way(pts, worn) {
   return pts.slice(1).map((p, k) => [pts[k].x, pts[k].y, p.x, p.y, worn]);
 }
 
+// Which pieces of road pass near each tile: a large land has hundreds of pieces and tens of thousands of tiles.
+function byTile(roads, N) {
+  const by = new Map(), R = 1;
+  for (const q of roads) for (let j = Math.max(0, Math.floor(Math.min(q[1], q[3])) - R); j <= Math.min(N - 1, Math.floor(Math.max(q[1], q[3])) + R); j++) for (let i = Math.max(0, Math.floor(Math.min(q[0], q[2])) - R); i <= Math.min(N - 1, Math.floor(Math.max(q[0], q[2])) + R); i++) { const k = j * N + i; if (by.has(k)) by.get(k).push(q); else by.set(k, [q]); }
+  return by;
+}
+
 const SHELF = 256;
 function onShelf(F, x0, y0, x1, y1) {
   const out = [];
@@ -168,7 +176,7 @@ const parched = (x, y) => bumps(x / 190 + 7, y / 95) * 0.72 + bumps(x / 48, y / 
 
 function scatter(map, F, taken) {
   const thirst = (x, y) => parched((x - y) * HW, (x + y) * HH);
-  const N = map.size, rnd = mulberry32(N * 31 + map.nodes.length), onRoad = (x, y) => F.roads.some((q) => apart(x, y, q) < 0.7), one = (...a) => a[Math.floor(rnd() * a.length)];
+  const N = map.size, rnd = mulberry32(N * 31 + map.nodes.length), onRoad = (x, y) => Boolean(F.by.get(Math.floor(y) * N + Math.floor(x))?.some((q) => apart(x, y, q) < 0.7)), one = (...a) => a[Math.floor(rnd() * a.length)];
   const at = (f, i, j) => (map.inside(i, j) ? f[j * N + i] : 0), tree = (i, j) => at(F.wood, i, j) > 0.4;
   const group = (i, j, wide, salt) => bumps((i - j) / wide + salt, (i + j) / wide + salt * 3); // 0..1, in drifts
   const add = (name, x, y) => F.decor.push({ name, i: Math.floor(x), j: Math.floor(y), sx: Math.round((x - y) * HW), sy: Math.round((x + y) * HH) });
@@ -340,13 +348,13 @@ const dep0 = (edge) => Math.min(1, Math.max(0, (edge - 0.5) * 3)); // 0 at the w
 export function paintGround(...how) { const work = groundWork(...how); for (;;) { const q = work.next(); if (q.done) return q.value; } }
 // The same in small pieces: it stops (yield) every few rows, so that the picture on the screen need not wait for it (render.js drawTerrain()).
 export function* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
-  const S = tex[low ? 1 : 0], { TW, TH, dens } = S, pw = w * dens, ph = h * dens, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens);
+  const S = tex[+low || 0], rough = low === ROUGH, { TW, TH, dens } = S, pw = w * dens, ph = h * dens, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens);
   const wrap = (v, n) => ((v % n) + n) % n, F = groundFields(map), { mid, fine, grain, wobble } = noise, N = map.size, { G, gw, own } = survey(map, x0, y0, w, h);
   const gTint = lit(LOOK.grass, LOOKS.classic.grass).map((c, n) => c * [1.05, 0.99, 0.86][n]), dTint = lit(LOOK.dirt, LOOKS.classic.dirt).map((c, n) => c * (map.land.soil ? map.land.soil[n] ** 0.3 : 1)), sTint = dTint.map((c, n) => c * [0.98, 0.99, 0.95][n]), bedrock = S[map.land.crag] || S.rock, dark = map.land.crag === 'basalt', ochre = !dark ? [1.07, 0.99, 0.84] : S.basalt ? [1.04, 1, 0.96] : [0.72, 0.68, 0.62], ruddy = map.land.soil ? 0.35 : 1, none = [1, 1, 1], straw = [1.66, 1.46, 1.00], shoot = [1.02, 1.30, 0.62], clay = [1.05, 1, 0.88], hay = gTint.map((c, n) => c * [0.88, 0.93, 0.92][n]);
   const id = ctx.createImageData(pw, ph), d = id.data, midX = x0 + w / 2, midY = y0 + h / 2, kinds = new Uint8Array(pw * ph), near = [];
   const stairs = F.decor.filter((o) => o.name === 'ghat' && Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h);
-  const row = new Float32Array(WAYS * gw), cell = STEP * dens, glass = mirror(map, F, sprites, x0, y0, w, h, dens);
-  const hill = F.hill && raise(map, F, d, S, pw, ph, x0, y0, dens, { ochre, dirt: dTint, hay, crag: bedrock, turf: gTint.map((c) => c * 0.94) }); // the hills first: what they hide need not be painted
+  const row = new Float32Array(WAYS * gw), cell = STEP * dens, glass = rough ? null : mirror(map, F, sprites, x0, y0, w, h, dens);
+  const hill = F.hill && !rough && raise(map, F, d, S, pw, ph, x0, y0, dens, { ochre, dirt: dTint, hay, crag: bedrock, turf: gTint.map((c) => c * 0.94) }); // the hills first: what they hide need not be painted
   yield;
   for (let y = 0; y < ph; y++) {
     if (y % 8 === 7) yield;
@@ -433,7 +441,7 @@ export function* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
     }
   }
   if (hill) for (let i = 0; i < hill.dim.length; i++) if (hill.dim[i] && kinds[i] !== WATER) { const k = 1 - hill.dim[i] / 60 * 0.17, n = i * 4; d[n] *= k; d[n + 1] *= k; d[n + 2] *= k * 1.03; } // the shadow of the hill on the plain
-  yield; ctx.putImageData(id, 0, 0);
+  yield; ctx.putImageData(id, 0, 0); if (rough) return null; // no loose bits, no plants, no foam
   yield; strew(ctx, sprites.raw['../ground/bits.png'], kinds, pw, ph, x0, y0, dens); yield;
   const plants = sprites.raw['../ground/plants.png'], pw1 = plants.width / EACH, ph1 = plants.height / PLANTS, pz = dens * 64 / pw1;
   const lanes = F.lanes.filter((q) => apart((midY / HH + midX / HW) / 2, (midY / HH - midX / HW) / 2, q) < 14);

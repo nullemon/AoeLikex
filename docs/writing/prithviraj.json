@@ -7,7 +7,7 @@
   "hint": "A commander obeys only when Prithviraj Chauhan is near him. Win their trust, break a gate and beat Devabhata.",
   "goals": [
    "Take the fort of Gudapura",
-   "Keep Prithviraj Chauhan alive"
+   "Keep Prithviraj Chauhan safe"
   ],
   "messages": [
    "The first chief has seen the king. His men take up their shields.",
@@ -40,7 +40,7 @@
   "goals": [
    "Beat the army before Mahoba",
    "Bring half of the men back over the river",
-   "Keep Prithviraj Chauhan alive"
+   "Keep Prithviraj Chauhan safe"
   ],
   "messages": [
    "A village. The people stand in their doorways and watch the army.",
@@ -75,7 +75,7 @@
   "goals": [
    "Hold until late afternoon, and keep your elephants and your middle line standing",
    "Or wound Muhammad of Ghor",
-   "Keep Prithviraj Chauhan alive"
+   "Keep Prithviraj Chauhan safe"
   ],
   "messages": [
    "Arrows in the dark! Wake the men in the nearest tents first.",

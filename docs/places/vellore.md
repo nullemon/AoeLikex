@@ -32,3 +32,10 @@ From `docs/writing/REVIEW-shivaji-last.md`, which names the books and pages.
 - **Jinji is about 80 km from Vellore** in a straight line, not 65.
 - **How it ended** (Fort St. George, *Diary and Consultation Book 1678–1679*, pp. 105, 119): Abdullah Khan's men had fallen from 1,800 foot and 500 horse to 200 foot and 100 horse. He gave up for 30,000 pagodas, a small fort and land. He received 15,000 pagodas; then the besiegers' people picked quarrels with him, and he left with his family. Foot soldiers sent from Bijapur to relieve him were beaten near Kanchipuram by about 1,000 horsemen of the siege.
 - **Who commanded:** Narahari Rudra in Sarkar's later editions; the Jedhe chronicle gives the taking of Vellore to Raghunathpant and Anandrao; the Madras diary has the horsemen under Santaji.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 5.8 by 6.9 km at the scale of the field. Cut by `python3 tools/geo/bigland.py vellore`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 4 small villages, which have no names because they are invented.
+- **Room for a base:** 17 by 17 tiles round 67, 144; 55 tiles to walk from where the player begins, 103 from the enemy.

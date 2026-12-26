@@ -1,4 +1,4 @@
-// node tools/tests/levels_play.mjs <easy|standard|hard> <newcomer|ordinary|good> <land|old> <seed ...>   (SIZE=128, MINUTES=60, LOUD=1)
+// node tools/tests/levels_play.mjs <easy|standard|hard> <newcomer|ordinary|good> <land|old> <seed ...>   (SIZE=188, MINUTES=60, LOUD=1)
 // Practice players for open matches: three kinds of people against the computer of each level (js/ai.js), for the targets of js/levels.js.
 // A practice player uses the orders the mouse gives (cmdTrain, cmdGather, placeBuilding, cmdMove, cmdAttack ...) and nothing else. It differs from the computer in what people differ:
 //   hand    how many orders it can give in a second; an order it has no hand for is simply not given, and it tries again later; while its men fight, the fight comes first
@@ -106,7 +106,7 @@ export class Person extends AI {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('levels_play.mjs')) {
-  const [diff, kind, land, ...seeds] = process.argv.slice(2), size = +(process.env.SIZE || 128), T = 60 * +(process.env.MINUTES || 60), dt = 1 / 20;
+  const [diff, kind, land, ...seeds] = process.argv.slice(2), size = +(process.env.SIZE || 188), T = 60 * +(process.env.MINUTES || 60), dt = 1 / 20;
   for (const seed of seeds.map(Number)) {
     const g = new Game({ seed, size, difficulty: diff, place: land === 'old' ? null : land }), ai = new AI(g, 1), me = new Person(g, kind), t0 = Date.now();
     const ages = [{}, {}], hurt = [0, 0], most = [0, 0], low = { vill: 99, at: 0 }; let fault = '', n = 0, waves = 0, lastWave = 0;

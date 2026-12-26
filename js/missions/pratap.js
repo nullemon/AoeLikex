@@ -35,7 +35,7 @@ export const haldighati = {
   names: NAMES, flags: FLAGS, weather: 'hot', folk: true,
   land: khamnor.with({ woods: 'hills', starts: [AT.Mouth, AT.Molela], soil: [1.12, 1.12, 0.52] }), // yellow as turmeric, haldi, from which the place has its name
   story: '<b>Maharana Pratap</b> was the ruler of Mewar. Four times messengers had come from Padshah Akbar, the Mughal emperor, and four times he had refused to stand before the emperor’s throne. Now the emperor’s general Man Singh of Amber waited beyond the pass of Haldighati. He was a Rajput like the Maharana. The Maharana’s first line was led by Hakim Khan Sur, an Afghan who would not serve the Mughals. The Bhil archers waited among the rocks. Man Singh had more men. The Maharana had the first charge.',
-  hint: 'Break their wings, then drive Man Singh from the field. Keep Maharana Pratap alive.',
+  hint: 'Break their wings, then drive Man Singh from the field. Keep Maharana Pratap safe.',
 
   setup(g) {
     begin(g, { bodies: BODIES.map((b) => ({ n: 0, state: 0 })), drums: 0, fresh: 0, said: 0 });
@@ -132,7 +132,7 @@ export const haldighati = {
     const out = [T.won ? 'Man Singh is leaving the field' : { text: T.drums ? 'Drive Man Singh from the field' : `Break their front: ${T.bodies.filter((b) => b.state === 2).length} of 3 groups`, bar: T.drums ? left : undefined, bad: true }];
     if (man && man.away && !T.won) out.push(T.drums ? `His guard has led Man Singh away. He comes back in ${clock(Math.max(0, T.drums + FRESH[FRESH.length - 1].t - g.time))}` : 'His guard has led Man Singh away: break their front');
     if (T.way && !T.won) out.push(`Or bring Maharana Pratap home through the pass${P ? `: ${Math.round(Math.max(0, far(P, HOME) - 5))} steps` : ''}`);
-    out.push({ text: `Keep Maharana Pratap alive${health(P)}`, bar: P ? P.hp / P.maxHp : 0 });
+    out.push({ text: `Keep Maharana Pratap safe${health(P)}`, bar: P ? P.hp / P.maxHp : 0 });
     if (T.given) { const J = mine(g, 0, 'jhala')[0]; out.push(J ? `The Jhala chief has the umbrella${health(J)}` : 'The Jhala chief is wounded'); }
     return out;
   },
@@ -156,6 +156,20 @@ const GOGUNDA = [
   ['house', 44, 44], ['house', 49, 44], ['house', 44, 49], ['storehouse', 49, 49], ['house', 60, 44], ['house', 65, 44], ['house', 65, 49], ['market', 60, 49], ['house', 65, 59], ['house', 59, 65], ['house', 64, 65],
   ['tower', 65, 62], ['tower', 65, 52], ['tower', 44, 58],
 ];
+
+// An order from one road to another would lead along the wall of the town, before the garrison: the men take the hidden path round it instead. Who is sent to the town goes to the town
+const round_ = (g, us) => {
+  const C = spot(55, 55), R = 30; let told = false;
+  for (const u of us) {
+    const o = u.order; if (!o || o.t !== 'move') { u.by = null; continue; }
+    let to = { x: o.x, y: o.y }, w = u.by && Math.hypot(o.x - u.by.x, o.y - u.by.y) < 0.6 ? u.by : null; if (w) { if (far(u, w) > 4) continue; to = w.to; } u.by = null;
+    const dx = to.x - u.x, dy = to.y - u.y, L = dx * dx + dy * dy || 1, f = Math.max(0, Math.min(1, ((C.x - u.x) * dx + (C.y - u.y) * dy) / L)), past = Math.hypot(u.x + dx * f - C.x, u.y + dy * f - C.y);
+    if (past > 21 || far(to, C) < 21 || far(u, C) < 17) { if (w) g.cmdMove([u], to.x, to.y, false); continue; }
+    const a = Math.atan2(u.y - C.y, u.x - C.x), b = Math.atan2(to.y - C.y, to.x - C.x), d = Math.atan2(Math.sin(b - a), Math.cos(b - a)), at = a + Math.max(-0.7, Math.min(0.7, d));
+    g.cmdMove([u], C.x + Math.cos(at) * R, C.y + Math.sin(at) * R, false); if (u.order) { u.by = { x: u.order.x, y: u.order.y, to }; told = true; }
+  }
+  return told;
+};
 
 export const gogunda = {
   names: NAMES, flags: FLAGS, weather: 'monsoon',
@@ -217,6 +231,7 @@ export const gogunda = {
       const c = g.byId.get(u.cart);
       if (c && !c.dead && !c.left) { if ((!u.order || u.order.t === 'move') && far(u, c) > 3.2) { const to = spot(...ROADS[c.road].row[c.leg]), L = Math.max(1, far(c, to)); g.cmdMove([u], c.x + ((to.x - c.x) / L) * 1.8, c.y + ((to.y - c.y) / L) * 1.8, false); } } else if (!u.order) { if (far(u, spot(55, 55)) < 8) leave(g, u); else g.cmdMove([u], O + 55, O + 55, true); }
     }
+    if (!T.gone && round_(g, soldiers(g, 0)) && !T.round) { T.round = 1; say_('They take the hidden path round the town, out of sight of the walls.'); }
     guard(g, foes, 13);
     if (!T.close && P && near(g, 0, spot(55, 55), 18).length) { T.close = 1; say_('Too close! The town is full of soldiers and has towers. Stay among the trees.', true); }
 
@@ -233,7 +248,7 @@ export const gogunda = {
       { text: `Grain left in the town: ${Math.ceil(T.grain)}%`, bar: T.grain / 100, bad: true },
       on.length ? `Carts now on: ${on.join(', ')} road` : `Next cart: ${road.name} road, ${clock(Math.max(0, T.next - g.time))}`,
       `Got through: ${T.through} of ${THROUGH}. Taken: ${T.taken}`,
-      `Keep Maharana Pratap alive${health(P)}`,
+      `Keep Maharana Pratap safe${health(P)}`,
     ];
   },
 
@@ -320,7 +335,7 @@ export const mohi = {
     if (!T.free) out.push(`Catch patrols far from the others: ${(T.caught || []).length} of ${RIDES.length}`);
     if (T.alarm > 0 && near_) out.push({ text: 'The column hears the alarm', bar: T.alarm, bad: true });
     if (T.free) out.push({ text: `A new army is on the road: ${clock(Math.max(0, T.free + LATE - g.time))}`, bar: (g.time - T.free) / LATE, bad: true });
-    out.push({ text: T.wall.length ? 'Their stockade' : 'Their stockade is closed', bar: 0.5 + done / 2, bad: true }, `Keep Maharana Pratap alive${health(P)}`);
+    out.push({ text: T.wall.length ? 'Their stockade' : 'Their stockade is closed', bar: 0.5 + done / 2, bad: true }, `Keep Maharana Pratap safe${health(P)}`);
     return out;
   },
   risks: (g) => { const T = g.task; return [T.alarm > 0 && { text: `Alarm ${Math.round(T.alarm * 100)}%`, bad: true }, alive('Maharana Pratap', mine(g, 0, 'pratap')[0]), T.free && until('New army', T.free + LATE - g.time), atLeast(soldiers(g, 0).length, 4, true)]; },
@@ -337,7 +352,7 @@ export const mohi = {
 // The real Naal, the valley that climbs from the foot of the hills to the village of Dewair on the edge of Mewar, north up: docs/places/dewair.md
 const START = naal.marks.Start, EDGE = naal.marks.Edge, POSTS = ['Post 1', 'Post 2', 'Post 3', 'Dewair'].map((k) => naal.marks[k]), LINKS = [naal.road('to 2'), naal.road('to 3'), [...naal.road('to 4'), ...naal.road('up')]]; // the way from one to the next
 const HOLD = [{ swordsman: 5, mughalbow: 3, mughalhorse: 3 }, { swordsman: 6, mughalhorse: 5, matchlockman: 4 }, { swordsman: 7, mughalhorse: 7, matchlockman: 3, mughalbow: 3 }, { swordsman: 8, mughalhorse: 7, matchlockman: 5, elephant: 1 }];
-const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 360; // seconds to get a beacon to burn; seconds the last post must be held
+const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 360, IDLE = 600; // seconds to get a beacon to burn; seconds the last post must be held; seconds until the valley knows of them, if no post falls
 
 export const dewair = {
   names: NAMES, flags: FLAGS, weather: 'haze',
@@ -384,7 +399,7 @@ export const dewair = {
         say(g, T.freed === 1 ? 'They lay down their arms. Let them go home: the others will hear of it, and give up sooner.' : `${men.length === 1 ? 'One man lays' : `${men.length} men lay`} down their arms and may go home.`); men.length = 0;
       }
       if (p.alert && !men.length) {
-        p.taken = g.time; T.at = T.posts.filter((q) => q.taken).length; cheer(g, 0.5); put(g, 'rajput', 0, at.x, at.y, T.at < 4 ? 3 : 6); /* men of the valley */ p.call = 0; if (!fire.lit) T.quiet = (T.quiet || 0) + 1;
+        p.taken = T.mark = g.time; T.late = 0; T.at = T.posts.filter((q) => q.taken).length; cheer(g, 0.5); put(g, 'rajput', 0, at.x, at.y, T.at < 4 ? 3 : 6); /* men of the valley */ p.call = 0; if (!fire.lit) T.quiet = (T.quiet || 0) + 1;
         for (const b of g.ents) if (b.kind === 'building' && b.owner === 1 && !b.dead && b.def.atk && far(b, at) < 12) g.kill(b); // they pull the tower down
         if (T.at < 4) say(g, `Post ${k + 1} is taken${fire.lit ? '' : ', and no fire was lit'}. Three riders of the valley join us. On to the next!`);
       }
@@ -398,6 +413,8 @@ export const dewair = {
       T.friends = 1; const [x, y] = START; const came = [...put(g, 'bhamashah', 0, O + x + 2, O + y - 2), ...put(g, 'swordsman', 0, O + x + 2, O + y, 5, 3), ...put(g, 'horseman', 0, O + x + 1, O + y - 1, 4, 2)];
       const to = P || A; if (to) g.cmdMove(came, to.x, to.y, true); say(g, 'Bhamashah is here with the company that his treasure has raised.');
     }
+    if (!T.hold && g.time > (T.mark || 0) + IDLE - 150 && !T.late) { T.late = 1; say(g, 'Shepherds have seen the men of Mewar, and the news is on its way. In two and a half minutes the whole valley knows. Go to the next post now!', true); }
+    if (!T.hold && g.time > (T.mark || 0) + IDLE) { T.end = 'late'; g.over = 'defeat'; return; }
     mend(g); wounded(g);
     // the last act: horsemen from the plain, the more of them the more fires they have seen
     if (T.at === 4 && !T.hold) { T.hold = g.time + DUSK; T.lit = T.posts.filter((p) => g.byId.get(p.fire).lit).length; T.wave = 0; say(g, T.lit ? `All four posts are taken, but ${T.lit === 1 ? 'one fire was' : `${T.lit} fires were`} seen. Horsemen are coming. Hold the last post until evening!` : 'All four posts are taken, and nobody saw a fire. Few enemies come. Hold the last post until evening!'); }
@@ -411,11 +428,12 @@ export const dewair = {
   tasks(g) {
     const T = g.task, k = T.posts.findIndex((p) => !p.taken), p = T.posts[k], foes = soldiers(g, 1), rider = foes.some((u) => u.news), out = [{ text: `Posts taken: ${T.at} of 4`, bar: T.at / 4 }];
     if (T.hold) { out.length = 0; out.push({ text: `Hold the last post until evening: ${clock(Math.max(0, T.hold - g.time))}`, bar: 1 - (T.hold - g.time) / DUSK }, `Troops from the plain: ${T.wave} of 4 have come`); }
+    if (T.late && !T.hold) out.unshift({ text: `The whole valley is warned in ${clock(Math.max(0, (T.mark || 0) + IDLE - g.time))}`, bad: true });
     if (rider) out.unshift('Catch the rider before he warns the next post');
     const lit = T.posts.findIndex((q, n) => !q.taken && q.light > 0 && !g.byId.get(q.fire).lit);
     if (lit >= 0) out.unshift({ text: `They are lighting the beacon of post ${lit + 1}`, bar: T.posts[lit].light / (LIGHT[g.difficulty] || 10), bad: true });
     else if (p) out.push(`Post ${k + 1}: ${g.byId.get(p.fire).lit ? 'the beacon burns' : p.warned ? 'warned, and stronger' : p.alert ? 'awake' : 'asleep'}`);
-    out.push(`Keep Maharana Pratap${health(mine(g, 0, 'pratap')[0])} and Prince Amar Singh${health(mine(g, 0, 'amarsingh')[0])} alive`);
+    out.push(`Keep Maharana Pratap${health(mine(g, 0, 'pratap')[0])} and Prince Amar Singh${health(mine(g, 0, 'amarsingh')[0])} safe`);
     return out;
   },
   risks: (g) => [alive('Maharana Pratap', mine(g, 0, 'pratap')[0]), alive('Prince Amar Singh', mine(g, 0, 'amarsingh')[0])],
@@ -423,6 +441,7 @@ export const dewair = {
   truth: '<b>What happened at Dewair:</b> we know little. By the accounts we have, all from Mewar’s side or later, Maharana Pratap’s men stormed the Mughal post at the pass of Dewair in the autumn of 1582, and many other posts were then given up. Some put it a year later. Tradition gives Prince Amar Singh the deed of the day, a spear thrust that went through the Mughal commander. But the same deed is told of a battle at the same place in 1606, and one of the two stories has probably borrowed from the other. Tradition also gives great numbers of dead and prisoners. They cannot be trusted. What is certain is the end: by the time he died in 1597, the Maharana had most of Mewar back, but neither Chittor nor Mandalgarh.',
   ending(g) {
     if (g.over === 'victory') return ['The valley is free', g.task.quiet >= 4 ? 'Four posts, and not one fire was lit. The soldiers in the other forts heard of it, and packed.' : 'Four posts had fallen, one after another. The soldiers in the other forts heard of it, and packed.'];
+    if (g.task.end === 'late') return ['The valley was warned', 'The men of Mewar had waited too long at the edge of the forest. Fires burned on every hill, and the posts of Dewair were ready.'];
     return g.task.end === 'prince' ? ['Prince Amar Singh is wounded and carried away', 'His father broke off the attack to bring him home. The posts of Dewair remained.'] : ['Maharana Pratap is wounded and carried away', 'His son led him out of the valley. The posts of Dewair remained.'];
   },
 };

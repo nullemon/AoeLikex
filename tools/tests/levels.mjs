@@ -9,7 +9,7 @@ const near = (g, o, type, d) => g.ents.filter((e) => e.kind === 'node' && e.type
 const seen = (g, e) => g.players[0].visible[Math.floor(e.y) * g.map.size + Math.floor(e.x)] === 1;
 
 for (const place of [null, 'ganges', 'mewar', 'kaveri', 'punjab']) for (const seed of [1, 2, 3, 4]) {
-  const at = `${place || 'old land'} seed ${seed}`, E = new Game({ seed, size: 128, difficulty: 'easy', place }), M = new Game({ seed, size: 128, difficulty: 'standard', place }), H = new Game({ seed, size: 128, difficulty: 'hard', place }), G = GIFT.easy;
+  const at = `${place || 'old land'} seed ${seed}`, E = new Game({ seed, size: 188, difficulty: 'easy', place }), M = new Game({ seed, size: 188, difficulty: 'standard', place }), H = new Game({ seed, size: 188, difficulty: 'hard', place }), G = GIFT.easy;
   const res = (g, o) => JSON.stringify(g.players[o].res), vill = (g, o) => g.ents.filter((e) => e.owner === o && e.type === 'villager').length;
   const gold = (g) => near(g, 0, 'iron', G.near), stone = (g) => near(g, 0, 'stone', G.near), all = (g) => g.ents.filter((e) => e.kind === 'node').length;
   const fine = [

@@ -1,5 +1,6 @@
 // Tile map: terrain, blocking grid, map generation and A* pathfinding.
 import { LANDS, relief, clearings } from './lands.js';
+import { wide as layWide } from './bigland.js';
 
 export const T_GRASS = 0, T_DIRT = 1, T_WATER = 2, T_FORD = 3;
 
@@ -12,21 +13,23 @@ export function mulberry32(a) {
   };
 }
 
-// The land is an upright rectangle on the screen, W tiles to each side of the middle and H up and down, set slantwise into a square grid of W + H tiles.
-// size: tiles along the side of a square of the same area. A battle keeps the measures of its field, with more land around it.
+// The land is an upright rectangle on the screen, W tiles to each side of the middle and H up and down, set slantwise into a square grid of W + H tiles. The lands of the battles are small, medium or large, but all in the grid of the large one (310 tiles), so that one number (O in js/missions/kit.js) serves all.
+// size: tiles along the side of a square of the same area. A battle keeps the measures of its field, with more land around it (js/bigland.js).
+export const MOVE = 71; // how far the field of a battle, laid out in a grid of its own, lies inside the large land
 export function shape(size, battle) {
-  const H = battle ? 70 : Math.round(size * 0.7625), W = battle ? 60 : Math.round(size * 0.656);
+  const H = battle ? 144 : Math.round(size * 0.7625), W = battle ? 128 : Math.round(size * 0.656);
   return { W, H, N: W + H };
 }
 
 const HERD = 1.05; // tiles round an animal that lies in the water which boats keep clear of
 export class GameMap {
-  constructor(area, seed, land, battle = false) {
+  constructor(area, seed, land, battle = false, alone = false) { // alone: the field of a battle without the country round it, for js/bigland.js
     if (typeof land === 'string') { if (!LANDS[land]) throw new Error(`the land ${land} has not been fetched: import js/lands/${land}.js first`); land = LANDS[land]; }
-    const { W, H, N: size } = land && land.real ? { W: land.W, H: land.H, N: land.W + land.H } : shape(area, battle); // real country brings its own measures: js/lands.js
+    const far = !alone && land && land.real && (land.far || (battle && land.bare)), { W, H, N: size } = far ? far : land && land.real ? land : shape(area, battle); // bare: a land that has not been given its wide country yet // real country brings its own measures: js/lands.js
     this.land = land || {}; this.area = area; this.battle = battle; this.W = W; this.H = H;
     this.size = size;
-    this.off = battle || (land && land.real) ? (shape(area, true).N - area) / 2 : 0; // where the old corner of a battlefield lies in the grid
+    this.move = far ? MOVE : 0; const field = (shape(area, true).N - area) / 2; // O in js/missions/kit.js
+    this.off = alone ? field - MOVE : battle ? field : land && land.real ? field - MOVE : 0; // where the old corner of a battlefield lies in the grid
     const n = size * size;
     this.terrain = new Uint8Array(n);
     this.variant = new Uint8Array(n);
@@ -101,6 +104,7 @@ export class GameMap {
 
   generate(seed) {
     if (this.land.lay) { this.land.lay(this, seed); return; } // an open match in a real region: js/regions.js
+    if (this.move) { layWide(this, seed, () => new GameMap(this.area, seed, this.land, this.battle, true)); return; }
     if (this.land.grow) { this.layOut(seed); return; }
     const N = this.size, rnd = mulberry32(seed);
     const used = new Uint8Array(N * N);
@@ -227,13 +231,16 @@ export class GameMap {
   }
 
   // Nearest passable tile to (i, j), searching outward in rings.
-  nearestPassable(i, j, maxR = 12, who = -1) {
-    if (this.passable(i, j, who)) return [i, j];
+  // field: whoever is put on the field of a battle, or at its very edge, stands on the field and not on the country round it (js/bigland.js).
+  onField(i, j) { return !this.core || (i >= 0 && j >= 0 && i < this.size && j < this.size && !!this.core[j * this.size + i]); }
+  nearestPassable(i, j, maxR = 12, who = -1, field = false) {
+    const own = field && this.core && [0, -2, 2].some((a) => [0, -2, 2].some((b) => this.onField(i + a, j + b)));
+    if (this.passable(i, j, who) && (!own || this.onField(i, j))) return [i, j];
     for (let r = 1; r <= maxR; r++) {
       let best = null, bd = 1e9;
       for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
         if (Math.max(Math.abs(x), Math.abs(y)) !== r) continue;
-        if (this.passable(i + x, j + y, who >= 100 ? who : -1)) {
+        if (this.passable(i + x, j + y, who >= 100 ? who : -1) && (!own || this.onField(i + x, j + y))) {
           const d = x * x + y * y;
           if (d < bd) { bd = d; best = [i + x, j + y]; }
         }
@@ -258,9 +265,17 @@ export class GameMap {
   // A* from world point (sx, sy). Goal is either a world point {x, y} or a rectangle
   // {tx, ty, size} (stop on any passable tile touching it). Returns a list of waypoints; this.reached tells whether they lead all the way.
   // breach: may go through the other side's buildings, each of which costs as many steps as breach(id) says; returns the id of the first one in the way instead, or 0.
+  // On a large land (js/bigland.js) whoever starts and ends on the field of the battle keeps to the field, as if it were alone: nobody goes round a pass that the edge of the old
+  // land closed. Only the player's people, when there is no way for them on the field, look for one round it.
   findPath(sx, sy, goal, who = -1, breach = null) {
-    const N = this.size, foe = (k) => breach && this.side[k] > 0 && (this.side[k] & 3) !== who + 1;
-    const open = (i, j) => this.passable(i, j, who) || (breach && this.inside(i, j) && foe(j * N + i));
+    const own = (x, y) => this.core[Math.max(0, Math.min(this.size - 1, Math.floor(y))) * this.size + Math.max(0, Math.min(this.size - 1, Math.floor(x)))], w = goal.size === undefined ? 0 : (goal.w || goal.size) / 2, h = goal.size === undefined ? 0 : (goal.h || goal.size) / 2;
+    if (!this.core || !own(sx, sy) || !own(w ? goal.tx + w : goal.x, h ? goal.ty + h : goal.y)) return this.seek(sx, sy, goal, who, breach, false);
+    const way = this.seek(sx, sy, goal, who, breach, true); if (this.reached || breach || (who >= 0 && who % 100)) return way;
+    const round = this.seek(sx, sy, goal, who, breach, false); return this.reached ? round : way;
+  }
+  seek(sx, sy, goal, who, breach, tight) {
+    const N = this.size, core = tight ? this.core : null, foe = (k) => breach && this.side[k] > 0 && (this.side[k] & 3) !== who + 1;
+    const open = (i, j) => (!core || core[j * N + i]) && (this.passable(i, j, who) || (breach && this.inside(i, j) && foe(j * N + i)));
     let si = Math.floor(sx), sj = Math.floor(sy);
     this.reached = false;
     if (!this.passable(si, sj, who)) {
@@ -288,10 +303,10 @@ export class GameMap {
       return Math.max(dx, dy) + 0.414 * Math.min(dx, dy);
     };
     if (exact && !breach && this.lineClear(sx, sy, exact.x, exact.y, who)) { this.reached = true; return [exact]; } // straight on: nothing to search
-    const band = this.steep && !breach && exact ? this.join(sx, sy, exact, who) : null;
+    const band = this.steep && !breach && exact ? this.join(sx, sy, exact, who, tight) : null;
     if (band) return this.pull(sx, sy, band, who);
     const run = ++this._run, g = this._g, parent = this._parent, stamp = this._stamp, closed = this._closed;
-    const heap = [], hf = [], most = this.steep ? Math.max(7000, 1.6 * this.W * this.H) : 7000; // round real hills the way can be long
+    const heap = [], hf = [], most = this.steep ? Math.max(7000, 1.6 * (tight ? this.old.W * this.old.H : this.W * this.H)) : 7000; // round real hills the way can be long
     const push = (k, f) => {
       let n = heap.length; heap.push(k); hf.push(f);
       while (n > 0) {
@@ -353,15 +368,15 @@ export class GameMap {
     for (let k = end; k !== -1; k = parent[k]) pts.push({ x: (k % N) + 0.5, y: Math.floor(k / N) + 0.5 });
     pts.reverse();
     if (found >= 0 && exact) pts[pts.length - 1] = exact;
-    if (this.steep && exact && pts.length > 12) { (this.trails ??= []).unshift({ who, pts, x: exact.x, y: exact.y, all: found >= 0 }); this.trails.length = Math.min(6, this.trails.length); }
+    if (this.steep && exact && pts.length > 12) { (this.trails ??= []).unshift({ who, tight, pts, x: exact.x, y: exact.y, all: found >= 0 }); this.trails.length = Math.min(6, this.trails.length); }
     return this.pull(sx, sy, pts, who);
   }
   // In hill country a troop goes round by the same pass: whoever starts and ends close to somebody who has just found his way follows him, instead of searching the hills again.
   // Gives the way as a list of tiles, or null. (The six last ways are remembered until something is built or falls.)
-  join(sx, sy, goal, who) {
+  join(sx, sy, goal, who, tight = false) {
     for (const r of this.trails || []) {
       const { pts } = r, last = pts.length - 1;
-      if (r.who !== who || Math.hypot(pts[0].x - sx, pts[0].y - sy) > 12 || Math.hypot(r.x - goal.x, r.y - goal.y) > 12) continue; // as broad as eighty men in rows
+      if (r.who !== who || r.tight !== tight || Math.hypot(pts[0].x - sx, pts[0].y - sy) > 12 || Math.hypot(r.x - goal.x, r.y - goal.y) > 12) continue; // as broad as eighty men in rows
       let a = Math.min(12, last >> 1), b = Math.max(last - 12, (last >> 1) + 1);
       while (a >= 0 && !this.lineClear(sx, sy, pts[a].x, pts[a].y, who)) a--;
       if (r.all) while (b <= last && !this.lineClear(pts[b].x, pts[b].y, goal.x, goal.y, who)) b++; else b = this.lineClear(r.x, r.y, goal.x, goal.y, who) ? last : last + 1; // where he could not get through, neighbours cannot either

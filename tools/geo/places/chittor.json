@@ -422,5 +422,6 @@
     ]
    ]
   }
- ]
+ ],
+  "far": {"size": "small", "base": false, "note": "South of the field the river is drawn by hand, along the foot of the hill: a guess, not measured.", "bend": 4, "course": {"Gambhiri and Berach:start": ["24, 110", "29, 119", "34, 127", "43, 138", "50, 147", "60, 156", "72, 168"]}}
 }

@@ -12,7 +12,7 @@ const M = plain.marks, HILLS = reach(M.Pass) + 3, GUNS = tiles(M.Guns), EAST = t
 const LOADS = 30, NEED = 20, PART = 10, LONG = 11.5, PACE = 0.42, BESIDE = 4, CLOSE = 9; // loads in all, to be brought home, in each part; length of a part; how fast it walks; so many riders within so many tiles make it go
 const WEARY = 0.68; // they have marched all night
 const TURN = { easy: 0.5, standard: 0.4, hard: 0.38 }; // when so little of a band is left, it rides home
-const LATER = { easy: 1.35, standard: 1, hard: 0.95 }, GRIP = { easy: 6, standard: 3, hard: 3 }; // how much later they come; so many seconds alone with a load, and it is theirs
+const LATER = { easy: 1.35, standard: 1.15, hard: 0.95 }, GRIP = { easy: 8, standard: 5, hard: 3 }; // how much later they come; so many seconds alone with a load, and it is theirs
 const NARROW = 0.25; // the second half: in the pass only two loads go side by side, and slowly
 const STAND = { mughalhorse: 15, mughalbow: 5, spearman: 5 }, COMING = 13, FRESH = 18; // whom Daud Khan still has at noon; after so many loads are through he comes; so many riders come back from the hills
 const EVENING = 1020; // seconds: by then all of Daud Khan's men have come up
@@ -22,7 +22,7 @@ const BANDS = [
   { t: 34, part: 0, from: EAST, men: { ikhlaskhan: 1, mughalhorse: 9 } }, { t: 88, part: 2, from: NORTH, men: { mughalhorse: 10 } }, { t: 134, part: 1, from: EAST, men: { mughalhorse: 7, mughalbow: 4 } },
   { t: 184, part: 2, from: NORTH, men: { mughalhorse: 8, spearman: 5 } }, { t: 226, part: 0, from: EAST, men: { mughalhorse: 11 } }, { t: 270, part: 1, from: EAST, men: { mughalhorse: 8, mughalbow: 5 } }, { t: 318, part: 2, from: NORTH, men: { mughalhorse: 12 } },
 ];
-const AGAIN = 50, FORCE = { easy: 0.62, standard: 0.92, hard: 0.98 }; // after those, one band more every so many seconds
+const AGAIN = 50, FORCE = { easy: 0.58, standard: 0.74, hard: 0.98 }; // after those, one band more every so many seconds
 const middle = (T, k) => T.s[k] - LONG * 0.42, place = (T, u) => along(T.s[u.part] - Math.floor(u.slot / 2) * 2.1, u.slot % 2 ? 1 : -1);
 
 export const dindori = {

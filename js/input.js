@@ -1,6 +1,8 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
 import { touches } from './boatview.js';
 import { flora } from './flora.js';
+import { yardAt } from './court.js';
+import { enter } from './pause.js';
 import { BUILDINGS } from './data.js';
 import { FORMS, formOf, placesAt, fresh } from './orders.js';
 
@@ -292,7 +294,9 @@ export class Input {
       this.app.ui.toast('Gathering point set');
       return;
     }
-    if (ent && ent.owner === 0 && g.shelters(ent) && this.goIn(units, ent, mark)) return;
+    const yard = ent && ent.plan && ent.owner === 0 && yardAt(this.app.sprites, R, g, px, py); // the open court of the own hall is ground like any other; only those who bring or mend something mean the hall
+    if (yard && !units.some((u) => u.type === 'villager' && (u.carry || ent.hp < ent.maxHp))) ent = null;
+    if (ent && !yard && ent.owner === 0 && g.shelters(ent) && this.goIn(units, ent, mark)) return;
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
     if (ent && ent.owner > 0 && !ent.fled) {
@@ -426,6 +430,7 @@ export class Input {
   // ---------------------------------------------------------------- keyboard
   keydown(e) {
     if (!this.game || e.target.tagName === 'INPUT') return;
+    if (e.key === 'Enter') { enter(this.app, e); return; }
     const k = e.key.toLowerCase();
     this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey;
     this.keys.add(k);

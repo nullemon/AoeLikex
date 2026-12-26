@@ -8,9 +8,9 @@ import country from '../lands/ponda.js';
 const M = country.marks, CAMP = tiles(M.Camp), GHAT = tiles(M.Ghat), WOOD = tiles(M.Wood), ROAD = country.road('ghat'), GROVE = 10;
 const X0 = 19, X1 = 37, Y0 = 72, Y1 = 90, YARD = tiles([28, 81]), GATE = tiles([X1 + 3, Y0 + 4]);
 const SITES = [{ name: 'east', foot: tiles([X1 + 6.5, 86]), w: 'e', top: tiles([X1 - 2.5, 86]) }, { name: 'north', foot: tiles([26, Y0 - 7.5]), w: 'n', top: tiles([26, Y0 + 3.5]) }]; // where the wall can be climbed
-const FORCE = { easy: 0.55, standard: 0.74, hard: 0.78 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
-const CUT = { easy: 0.05, standard: 0.042, hard: 0.04 }, LADDER = 30, MOST = 8, LEAST = 4, BANK = 25, FILL = 40, BLOCK = 30; // wood a second for each axeman; what everything costs
-const COMES = { easy: 310, standard: 272, hard: 268 }, HEW = { easy: 160, standard: 145, hard: 112 }; // when Bahlol Khan stands in the mountains; seconds he needs for the trees across the road at one place
+const FORCE = { easy: 0.52, standard: 0.62, hard: 0.78 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
+const CUT = { easy: 0.055, standard: 0.048, hard: 0.04 }, LADDER = 30, MOST = 8, LEAST = 4, BANK = 25, FILL = 40, BLOCK = 30; // wood a second for each axeman; what everything costs
+const COMES = { easy: 310, standard: 246, hard: 268 }, HEW = { easy: 180, standard: 185, hard: 112 }; // when Bahlol Khan stands in the mountains; seconds he needs for the trees across the road at one place
 const RAIDS = [235, 330, 425, 1e9];
 // A row of four pieces along the wall at one of the two places: the ditch right under it, the bank of earth outside the ditch. Behind the northern wall both lie a little farther out, or the wall would hide them
 const row = (k, what) => [0, 1, 2, 3].map((n) => { const end = n === 0 ? '_a' : n === 3 ? '_b' : n === 2 && what.startsWith('bank') ? '_c' : '', bank = what.startsWith('bank'); return k ? [what + end, O + 22 + 2 * n, O + Y0 - (bank ? 6 : 3)] : [what + end, O + X1 + (bank ? 3 : 1), O + 82 + 2 * n]; });
@@ -48,7 +48,7 @@ export const ponda = {
     begin(g, { wood: 75, ladders: 0, B: SPOTS.map(() => ({ part: 0, left: 0 })), S: SITES.map((s, k) => ({ step: k ? 1 : 0, part: 0, up: 0, lost: 0 })), thrown: 0 }); know(g, (x, y) => country.open(x, y) / 2);
     clear(g, (e) => far(e, CAMP) < 9 || SPOTS.some((s) => far(e, s) < 6) || SITES.some((s) => far(e, s.foot) < 9) || far(e, GATE) < 6 || far(e, GHAT) < 7);
     fort(g, { x0: O + X0, y0: O + Y0, x1: O + X1, y1: O + Y1, owner: 1, gates: [['e', 2]] }); for (const e of g.ents) if (e.kind === 'building') { calm(e); e.seen = true; } SITES.forEach((p, k) => lay(g, k, `ditch_${p.w}`, 'ditch'));
-    homes(g, [['town', 21, 79], ['storehouse', 21, 85], ['house', 26, 87], ['house', 29, 87], ['cistern', 26, 81]], 1);
+    homes(g, [['town', 21, 79], ['storehouse', 20, 85], ['house', 26, 87], ['house', 29, 87], ['cistern', 26, 81]], 1);
     for (const [x, y] of [[-4, 4], [1, 6], [5, 3], [6, -2], [-1, 1]]) calm(raise(g, 'camp', 0, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
     put(g, 'shivajiraja', 0, CAMP.x - 3, CAMP.y - 3); put(g, 'mavala', 0, CAMP.x - 5, CAMP.y - 4, g.difficulty === 'hard' ? 42 : 52, 7); put(g, 'archer', 0, CAMP.x - 7, CAMP.y + 2, 10, 5); put(g, 'marathahorse', 0, CAMP.x + 3, CAMP.y - 7, 8, 4);
     put(g, 'axeman', 0, WOOD.x - 4, WOOD.y + 5, 14, 5); put(g, 'miner', 0, SITES[0].foot.x + 3, SITES[0].foot.y, 8, 3);

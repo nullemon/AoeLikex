@@ -1,5 +1,5 @@
 // The campaign of Porus. Facts and sources: docs/eras.md and docs/campaigns.md.
-import { O, put, raise, mend, mine, clock, alive } from './kit.js';
+import { O, put, raise, mend, mine, clock, alive, hero, health } from './kit.js';
 import { rich } from './riches.js';
 import country from '../lands/hydaspes.js';
 
@@ -30,7 +30,7 @@ const EARLY = { phalangite: 4, companion: 3 };
 const SCOUTS = [
   { t: 4, say: 'Rain and thunder hide every sound from the river. The king’s son watches the upper ford with the chariots.' },
   { t: 32, say: 'Fires and trumpets across from the camp: Craterus makes a great show of crossing. He has done so every night.' },
-  { t: 62, say: 'Hold the camp, keep King Porus alive, and leave some elephants at the ford, or Craterus will cross.', look: UPSTREAM },
+  { t: 62, say: 'Hold the camp, keep King Porus safe, and leave some elephants at the ford, or Craterus will cross.', look: UPSTREAM },
 ];
 const HARD = { easy: 0.6, standard: 0.8, hard: 1 };
 
@@ -101,12 +101,9 @@ export const hydaspes = {
       if (best) { if (bd > 14) g.cmdMove([u], best.x, best.y, true); else g.cmdAttack([u], best); }
     }
 
-    const king = mine(g, 0, 'porus')[0], weak = king && king.hp < king.maxHp * 0.4;
-    if (weak && !T.weak) say('King Porus is badly wounded. Pull him out of the fight!', true);
-    T.weak = !!weak;
+    const king = hero(g, 'porus', 'King Porus');
     if (T.prince && !mine(g, 0, 'prince').length) { T.prince = false; say('The prince is wounded beside his chariot, and his men carry him back.', true); }
-    for (const u of mine(g, 0, 'porus')) u.crown = 1; // see hero() in kit.js
-    if (!mine(g, 0, 'porus').length) { T.end = 'porus'; g.over = 'defeat'; }
+    if (!king) { T.end = 'porus'; g.over = 'defeat'; }
     else if (!g.ents.some((e) => !e.dead && e.owner === 0 && e.type === 'town')) { T.end = 'camp'; g.over = 'defeat'; }
     else if (T.last && mine(g, 1).filter((u) => !u.fled).length <= 2) g.over = 'victory';
   },
@@ -114,7 +111,7 @@ export const hydaspes = {
   tasks(g) {
     const T = g.task, w = LANDINGS[T.next], porus = mine(g, 0, 'porus')[0], left = mine(g, 1).filter((u) => !u.fled).length;
     return [
-      `Keep King Porus alive${porus ? ` (${Math.round((porus.hp / porus.maxHp) * 100)}%)` : ''}`,
+      `Keep King Porus safe${health(porus)}`,
       'Hold the Royal Hall',
       w ? `Next crossing in ${clock(Math.max(0, w.t - g.time))}` : `Break the last attack: ${left} left`,
     ];

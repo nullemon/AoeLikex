@@ -1,5 +1,5 @@
 // The campaign of Ashoka. Facts and sources: docs/eras.md and docs/campaigns.md.
-import { O, put, raise, mend, mine, alive } from './kit.js';
+import { O, put, raise, mend, mine, alive, hero, health } from './kit.js';
 import { rich } from './riches.js';
 import country from '../lands/kalinga.js';
 
@@ -31,7 +31,7 @@ const SALLY = 200; // seconds between the sallies of the garrison
 const SIEGE = { easy: 0.65, standard: 1, hard: 1.1 };
 
 export const kalinga = {
-  names: ['Maurya', 'Kalinga'], flags: ['maurya', 'kalinga'], weather: 'fair', land: LAND, // the season is not known; armies marched after the rains
+  quiet: true, names: ['Maurya', 'Kalinga'], flags: ['maurya', 'kalinga'], weather: 'fair', land: LAND, // the season is not known; armies marched after the rains
   story: 'The empire of the Mauryas reached from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> had kept its freedom. <b>Samrat Ashoka</b> had come to take it, in the eighth year of his reign. The army camped by the Daya river. Behind the wall on the far bank, a whole people was waiting for him. No writer of the time says where the battle was. This is the land around Dhauli, where the Samrat’s words were later cut into the rock, and the old city whose walls still stand near it.',
   lastAge: 2, // 326 and 261 BCE: no granite forts, no Rajputs, no matchlocks
   hint: 'Cross the river, break a gate and bring down the Royal Hall. The north and east gates have fewer guards.',
@@ -66,6 +66,7 @@ export const kalinga = {
   },
 
   judge(g) {
+    if (g.task.fell) { if (g.time > g.task.fell + 8) g.over = 'victory'; return; } // the hall burns, and nobody says a word
     const T = g.task, hard = SIEGE[g.difficulty] || 1, say = (text, bad) => g.events.push({ type: 'say', text, bad });
     const camp = g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'), hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town');
     const garrison = mine(g, 1).filter((u) => u.type !== 'villager' && !u.fled);
@@ -106,18 +107,16 @@ export const kalinga = {
       if (Math.hypot(k.x - X - 21, k.y - Y + 4) < 4 || g.time - k.told > 20) { k.dead = true; g.players[1].pop -= k.def.pop; }
     }
     mend(g);
-    const king = mine(g, 0, 'ashoka')[0], weak = king && king.hp < king.maxHp * 0.4;
-    if (weak && !T.weak) say('Samrat Ashoka is badly wounded. Pull him out of the fight!', true);
-    T.weak = !!weak;
-    if (king) king.crown = 1; // see hero() in kit.js
-    if (!king) { T.end = 'king'; g.over = 'defeat'; } else if (!camp) { T.end = 'camp'; g.over = 'defeat'; } else if (!hall) g.over = 'victory';
+    const king = hero(g, 'ashoka', 'Samrat Ashoka');
+    if (!king) { T.end = 'king'; g.over = 'defeat'; } else if (!camp) { T.end = 'camp'; g.over = 'defeat'; } else if (!hall) { T.fell = g.time; g.events.push({ type: 'tour', places: [{ x: X + HALL[0] + 2, y: Y + HALL[1] + 2 }], stay: true }); for (const e of g.ents) if (!e.dead && e.owner === 1) { e.fled = true; e.order = null; e.path = null; if (e.kind === 'building') e.cooldown = 1e9; } for (const u of mine(g, 0)) { u.order = null; u.path = null; } }
   },
 
   tasks(g) {
+    if (g.task.fell) return [`The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`];
     const hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town'), king = mine(g, 0, 'ashoka')[0];
     return [
       `Bring down the Royal Hall of Kalinga${hall && hall.hp < hall.maxHp ? ` (${Math.ceil((hall.hp / hall.maxHp) * 100)}%)` : ''}`,
-      `Keep Samrat Ashoka alive${king ? ` (${Math.round((king.hp / king.maxHp) * 100)}%)` : ''}`,
+      `Keep Samrat Ashoka safe${health(king)}`,
       `The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`,
     ];
   },
@@ -125,7 +124,7 @@ export const kalinga = {
 
   truth: `<b>What happened about 261 BCE:</b> Samrat Ashoka conquered Kalinga. In his 13th rock edict he had the cost cut into stone: 150,000 people carried off, 100,000 killed, and many more who died afterwards. Such round figures are disputed. What followed is rarer in a king’s inscription: “Beloved-of-the-Gods”, as he calls himself, “feels deep remorse for having conquered the Kalingas.” After it the empire stopped growing by war, though he kept a large army. The battlefield is presumed, not proven, to lie by the Daya river near Dhauli. The walled city now called Sisupalgarh stood nearby, and people went on living in it after the war.`,
   ending(g) {
-    if (g.over === 'victory') return ['Kalinga has fallen', `The hall burned. ${g.stats[0].lost + g.stats[1].lost} men lay dead. Samrat Ashoka had his sorrow carved into rock, where it can still be read.`];
+    if (g.over === 'victory') return ['Kalinga is taken', `The hall burned. ${g.stats[0].lost + g.stats[1].lost} men lay dead. Samrat Ashoka had his sorrow carved into rock, where it can still be read.`];
     return g.task.end === 'camp' ? ['The camp is lost', 'Kalinga’s soldiers stood among the tents, and the army of the Mauryas went home.'] : ['Samrat Ashoka is wounded and carried away', 'The men no longer saw the Samrat’s white umbrella, and they stopped fighting.'];
   },
 };

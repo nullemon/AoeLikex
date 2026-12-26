@@ -371,17 +371,18 @@ export class Bits {
     s.d = 0;
     const [x, y] = spot(big ? 0.2 : wheels ? rand(0.15, 0.6) : horse ? rand(0.15, 0.4) : 0.12, rand(-0.14, 0.14)), ground = on(x, y), bare = ground === T_DIRT;
     if (ground < 0) return;
+    const sky = this.R.weather, dry = sky ? Math.max(0, 1 - (sky.wet || 0) * 1.6) : 1; // soaked earth raises no dust: it goes as the ground grows wet and comes back as it dries
     if (!big && !wheels && !horse) { // men on foot: a wisp round the ankles, and only where the earth is bare
-      if (ground >= T_WATER) this.puff(x, y, 0.4, 'water'); else if (bare) this.puff(x, y, 0.42, null, false, { vx: cx * 0.25, vy: cy * 0.25 });
+      if (ground >= T_WATER) this.puff(x, y, 0.4, 'water'); else if (bare) this.puff(x, y, 0.42 * dry, null, false, { vx: cx * 0.25, vy: cy * 0.25 });
       return;
     }
     if (ground >= T_WATER) { this.puff(x, y, 0.8, 'water'); if (Math.random() < 0.5) this.puff(x + rand(-0.2, 0.2), y + rand(-0.2, 0.2), 0.6, 'water'); return; }
     const pull = u.def.speed * 0.3, more = { vx: cx * pull, vy: cy * pull }, run = Math.min(1, 0.5 + s.run * 0.25); // it thickens as they gather speed
     s.k = (s.k || 0) + 1;
     if (bare) {
-      this.puff(x, y, 0.95 * run, null, s.k % 2 === 0 || big, more);
-      this.puff(x + rand(-0.18, 0.18), y + rand(-0.18, 0.18), 0.85 * run, null, false, more);
-    } else if (s.k % 2 || !horse) this.puff(x, y, (big ? 0.75 : 0.6) * run, null, false, more);
+      this.puff(x, y, 0.95 * run * dry, null, s.k % 2 === 0 || big, more);
+      this.puff(x + rand(-0.18, 0.18), y + rand(-0.18, 0.18), 0.85 * run * dry, null, false, more);
+    } else if (s.k % 2 || !horse) this.puff(x, y, (big ? 0.75 : 0.6) * run * dry, null, false, more);
     if (horse && s.run > 1.5 && Math.random() < 0.35) this.spray([bare ? 'clod' : 'turf'], 1, x, y, 0.05, a + Math.PI, 1.1, 0.5); // a divot
   }
 

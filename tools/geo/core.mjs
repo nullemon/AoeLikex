@@ -1,0 +1,5 @@
+// What tools/geo/bigland.py must know of a battle land as it is: node tools/geo/core.mjs <name>   Gives JSON: the inner field tile by tile, its rivers and roads, and where the two sides of each battle on it begin.
+import { CAMPAIGNS, MISSIONS, summon } from '../../js/campaigns.js';
+const name = process.argv[2], land = (await import(`../../js/lands/${name}.js`)).default, N = land.W + land.H, look = () => land.read(), { kind, high } = land.narrow ? land.narrow(look) : look();
+const battles = []; for (const c of CAMPAIGNS) for (const ch of c.chapters) { let m; try { await summon(ch.id); m = MISSIONS[ch.id]; } catch (e) { continue; } const l = m && m.land; if (l === name || (l && l.name === name)) battles.push({ id: ch.id, starts: (l.starts || land.starts).map((p) => [...p]) }); }
+console.log(JSON.stringify({ name, W: land.W, H: land.H, N, kind: kind.join(''), high: Array.from(high, (v) => Math.round(v * 100) / 100), rivers: land.rivers, roads: land.roads.map((r) => r.line || r), marks: land.marks, plots: land.plots, starts: land.starts, battles }));

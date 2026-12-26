@@ -68,3 +68,10 @@ The bank: 2 tiles wide, of earth, with a fence of bamboo on top, a ditch before 
 
 ## What may be fought over, and what not
 Fought over: the bank, its gates, the fort of Sarai, the narrow way. Never a target: the villages and those who carry the baskets. No temple is known to us on this piece of land.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 8.7 by 10.1 km at the scale of the field. Cut by `python3 tools/geo/bigland.py earthwall`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Brahmaputra outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 4 small villages, which have no names because they are invented.
+- **No room for a base:** there is no level ground of 17 by 17 tiles within 90 steps of the player that is not nearer to the enemy.

@@ -1,5 +1,5 @@
 // What the battles of Shivaji have in common: used by shivaji.js and the other files of the campaign.
-import { O, clear } from './kit.js';
+import { O, clear, raise } from './kit.js';
 import { spot, far, calm } from './pratap_land.js';
 
 export const NAMES = ['Marathas', 'Bijapur'], FLAGS = ['maratha', 'bijapur'];
@@ -20,7 +20,7 @@ export const ramparts = (g, { plan }, owner = 0) => {
 // The hill forts of the Deccan stand on dark rock and are built of it: walls and gates of dark basalt (style 5: tools/basalt.py, tools/blender/basalt_gate.py; without the pictures the grey stone of the third age).
 export const hillstone = (g) => { for (const e of g.ents) if (e.kind === 'building' && (e.type === 'wall' || e.type.startsWith('gate_'))) e.style = 5; };
 // Who lives in a fort: houses, a granary, a cistern, where nobody fights. list: [type, x, y]. Called at the very end of setup(), so that the soldiers keep their numbers and the battle its course.
-export const homes = (g, list, owner = 0) => { for (const [type, x, y] of list) if (g.canPlace(owner, type, O + x, O + y, true)) Object.assign(calm(g.addBuilding(type, owner, O + x, O + y, true)), { style: 2, seen: true }); };
+export const homes = (g, list, owner = 0) => { for (const [type, x, y] of list) { const b = raise(g, type, owner, O + x, O + y); if (b) Object.assign(calm(b), { style: 2, seen: true }); } }; // on its place, or where a tree of chance stands there, beside it
 // A town where people live and nobody fights. rows: [x, y] of the first house, how many across and down, two tiles each; style 2: brick and red tiles. Only a tree on the very spot of a house goes.
 export const quarter = (g, rows, markets = [], D = 0) => { // D: how much further in the land has them than they are written
   const all = rows.flatMap(([x, y, a, b]) => Array.from({ length: a * b }, (_, k) => ['house', D + x + (k % a) * 2, D + y + Math.floor(k / a) * 2, 2])).concat(markets.map(([x, y]) => ['market', D + x, D + y, 3]));

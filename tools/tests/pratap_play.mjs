@@ -1,6 +1,6 @@
 // The practice players for the campaign of Maharana Pratap, used by pratap.mjs and pratap_screens.cjs. PLAY[chapter](g, mode, own men) gives orders; ask it every second or so.
 import * as file from '../../js/missions/pratap.js';
-const O = 29;
+import { O } from '../../js/missions/kit.js';
 import { RAMPART, inFort } from '../../js/missions/pratap_sieges.js';
 import KHAMNOR from '../../js/lands/haldighati.js';
 import BASIN from '../../js/lands/gogunda.js';

@@ -86,3 +86,11 @@ The battle is `ahmednagar` in `js/missions/chandbibi.js`. First one listens: at 
 - Left out: the siege mound, the raised tower, the 22 round towers, the inner gate, the town, the other three camps, the powder store, Rahim. The tomb inside the gate is not shown; it would never have been a target.
 - Ours: the listening places, and that Raja Ali Khan's help comes in the middle of the night. That he let help slip into the fort is told (Burhan-i Maasir, page 286).
 - The story now says "Sultana Chand Bibi".
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 3.8 by 4.4 km at the scale of the field. Cut by `python3 tools/geo/bigland.py ahmednagar`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Bhingar outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base for `ahmednagar`:** 17 by 17 tiles round 6, 99; 76 tiles to walk from where the player begins, 105 from the enemy.
+- **Room for a base for `ahmednagar_murad`:** 25 by 25 tiles round 147, 54; 53 tiles to walk from where the player begins, 83 from the enemy.

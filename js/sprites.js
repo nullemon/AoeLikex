@@ -2,7 +2,7 @@
 import './boats.js'; // first: so that the boats are among the units when paces and portraits are handed on to those who borrow a picture
 import { loadEffects } from './fx.js';
 import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
-import { PLAYERS, UNITS, BUILDINGS, faceOf } from './data.js';
+import { PLAYERS, UNITS, BUILDINGS, faceOf, court } from './data.js';
 import { LOOK } from './looks.js';
 import { openSheet, LEAN } from './sheets.js';
 import { flora } from './flora.js';
@@ -55,7 +55,7 @@ function hexRgb(h) {
 
 // walk frames per tile covered, so that feet do not slide over the ground
 const LATER = /^(malik|waterengine|waterjet|beam)/; // fetched only by a match that needs them
-const PACE = { bachari: 2, kosa: 2.2, galbat: 2.2, rivghurab: 1.5, swimmer: 8, packload: 10.5, camelgun: 10.5, villager: 6.6, villagerw: 6.6, axeman: 6.6, miner: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, mahashila: 5.5, rathamusala: 12.1, supplycart: 9.8, jinjicart: 9.8 };
+const PACE = { bachari: 2, kosa: 2.2, galbat: 2.2, rivghurab: 1.5, swimmer: 8, packload: 10.5, jalnaload: 10.5, camelgun: 10.5, villager: 6.6, villagerw: 6.6, axeman: 6.6, miner: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, mahashila: 5.5, rathamusala: 12.1, supplycart: 9.8, jinjicart: 9.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
@@ -67,6 +67,7 @@ const CROPS = {
   rajput: [2, -3, 62, 46], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, -2, 57, 42], ghuridlancer: [2, -2, 57, 42], prithviraj: [2, 0, 88, 54],
   supplycart: [0, 0, 74, 100], jinjicart: [0, 0, 74, 100], stonethrower: [0, 0, 84, 92], mahashila: [0, 0, 86, 90], rathamusala: [0, 2, 80, 84],
   mavala: [0, 1, 48, 31], shivaji: [0, 1, 48, 32], bajiprabhu: [0, 1, 49, 32], marathahorse: [0, 4, 66, 48], shivajirides: [0, 4, 62, 46], fazlkhan: [0, 4, 66, 48], murarbaji: [0, 1, 49, 32], litter: [0, 0, 54, 70],
+  narahari: [0, 1, 49, 32], abdullahkhan: [0, 1, 50, 33], grainbearer: [0, 1, 46, 32], jalnaload: [3, 0, 66, 70], ranmastkhan: [0, 4, 67, 48],
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
 };
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
@@ -91,7 +92,15 @@ export class Sprites {
 
   async load(onProgress) {
     this.man = await freshJson(BASE + 'manifest.json');
+    // The Royal Hall with its court (SABHA in js/data.js) has pictures of its own, "sabha". As long as they are not all there, the hall keeps its old plot.
+    // When they are, they become the first look of the hall, and the old pictures its second: the look of a hall that stands alone (look 1).
+    const AGES_ = ['', '_a2', '_a3', '_a4'], sabha = AGES_.every((a) => this.man.buildings['sabha' + a]); court(sabha);
+    if (sabha) for (const g of ['buildings', 'falls', 'hurts', 'rises', 'grows', 'wilds']) for (const a of AGES_) {
+      const G = this.man[g] || {}; if (G['town' + a]) G['town2' + a] = G['town' + a];
+      if (G['sabha' + a]) G['town' + a] = G['sabha' + a]; else delete G['town' + a];
+    }
     UNITS.cannon.unseen = !this.man.units.cannon; // nobody trains one before its pictures are there
+    BUILDINGS.vidya.unseen = !this.man.buildings.vidya; // nor builds the Vidyapitha, the computer neither (js/ai.js)
     for (const k in UNITS) if (UNITS[k].own) UNITS[k].unseen = !this.man.units[k];
     // things of the battles whose own pictures are not there yet borrow a still one from the sights of the land
     const D = this.man.decor, still = (m) => ({ file: m.file, pixel: m.pixel, dirs: [0, 1, 2, 3, 4, 5, 6, 7], anims: { idle: [0, 1] }, frames: Array(8).fill([0, 0, m.w, m.h, m.ax, m.ay]), top: 40 });
@@ -314,7 +323,7 @@ export class Sprites {
     const fell = anim === 'die' && u && m.anims.rot && (UNITS[type] || {}).cls === 'cav' ? (u.id * 2654435761) >>> 0 : -1; // horsemen do not all fall alike: up to three ways, and half of them to the other side
     if (fell >= 0 && (fell >>> 9) & 1 && m.dirs.length === 8) { d = TURNED[d] ?? d; flip = !flip; }
     const row = m.dirs.indexOf(d);
-    let name = u && u.left && m.anims.left ? 'left' : anim; // a cart whose oxen have run off
+    let name = u && u.left && m.anims.left ? 'left' : anim; // a cart whose oxen have run off, a pack horse that is left behind
     if (anim === 'die' && m.anims.rot && t >= FALL) name = 'rot';
     else if (WORK[anim]) name = m.anims[WORK[anim]] ? WORK[anim] : (anim === 'hoe' || anim === 'reap') && m.anims.forage ? 'forage' : 'attack';
     if (anim === 'carve' && !m.anims.carve) { name = m.anims.reap ? 'reap' : 'guard'; t = 0; } // at a carcass: until his own pictures are there the one harvest picture without corn

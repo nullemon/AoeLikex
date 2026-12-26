@@ -83,3 +83,10 @@ Trees and rocks. Winter and early spring: bare trees, yellow grass, lakes low, s
 ## What may be fought over, and what not
 - **May:** wall, gates, towers, stone throwers, camps, mound or ramp, granaries, barracks, the hall as the seat of the king.
 - **Named, never a target:** the Ganesh temple on the south-west rim (the mark "Ganesh temple"; today’s building may be younger); the shrine of Shiva under the 32-pillared hall; the temples of Kalika, Annapurna and Durga near Padmala, of Raghunath by the gate, the Jain temple of Sumatinath and Sambhavanath; the great temple of Vagbhata (“Bahar Deo”), which stood here in 1301 and was destroyed by the victors, place unknown to us; the old mosque by the Rani tank and the grave of the holy man Malik Bahauddin, both later. In the game they are not built, or stand untouched. The homes in the fort are not a target either.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 6.1 by 7.1 km at the scale of the field. Cut by `python3 tools/geo/bigland.py stone`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 3 small villages, which have no names because they are invented.
+- **No room for a base:** there is no level ground of 17 by 17 tiles within 90 steps of the player that is not nearer to the enemy.

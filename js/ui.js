@@ -3,7 +3,8 @@ import { stamped } from './fresh.js';
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, resWord, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
-import { IMPROVEMENTS, offers } from './improve.js';
+import { IMPROVEMENTS, offers, range } from './improve.js';
+import { STUDIES, ROWS, MOST, stateOf, running, begin, drop, timeOf, slits, plate } from './vidya.js';
 import { barred, taken } from './kingdoms.js';
 import { NAMES as TREE_NAMES } from './grove.js';
 import { PLACES, SLOTS, look, store, forget, fetchSlot } from './save.js';
@@ -46,6 +47,7 @@ function quarry(age) {
   fetched[age] = STONE.filter((k) => !small || !/^(z|qtile|arch|plaque)/.test(k)).map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = stamped(`assets/ui/${n}${small && /^(mapbay|lintelp?|cornice|joint|ring)$/.test(n) ? 's' : ''}${age}${state ? '_' + state : ''}${plain && /^(march|lintelp?|cornice|pil|arch|mapbay|joint)$/.test(n) ? '_1x' : ''}.webp`); return i; });
 }
 
+const royal = (t) => (UNITS[t]?.hero ? ' royal' + (/\S{13}/.test(UNITS[t].name) ? ' lengthy' : '') : ''); // the button of a leader; lengthy: a name with a word that needs its letters closer together (css/leader.css)
 export class UI {
   constructor(app) {
     this.app = app;
@@ -54,6 +56,13 @@ export class UI {
     this.t = 0;
     this.news = [];
     this.el = { info: $('info'), cmds: $('cmds'), hint: $('hint'), toasts: $('toasts'), clock: $('clock'), pop: $('pop') };
+    // The board of the Vidyapitha (js/vidya.js): rows of studies by subject. It opens over the panel while that building is selected.
+    const st = this.el.studies = document.createElement('div'); st.id = 'studies'; st.hidden = true; st.innerHTML = '<div class="lore"><h4></h4><div class="count">Studies running <b></b></div><div class="bar"><i></i></div><p class="says"></p></div><div class="board"></div>'; $('hud').append(st);
+    st.addEventListener('click', (e) => { const b = e.target.closest('button[data-act]'); if (b) this.act(b.dataset.act, b.dataset.arg); });
+    st.addEventListener('pointerover', (e) => { const b = e.target.closest('button[data-arg]'); if (b) this.sayStudy(b.dataset.arg); });
+    st.addEventListener('focusin', (e) => { const b = e.target.closest('button[data-arg]'); if (b) this.sayStudy(b.dataset.arg); });
+    st.addEventListener('pointerdown', () => { this.held = true; });
+    for (const ev of ['pointerdown', 'wheel', 'contextmenu']) st.addEventListener(ev, (e) => e.stopPropagation()); // the land below is not clicked through it; the release goes on to the window, which lets the board be drawn anew
     this.resEl = {};
     for (const r of RES) this.resEl[r] = $('res-' + r);
     this.el.cmds.addEventListener('click', (e) => {
@@ -117,7 +126,7 @@ export class UI {
   }
 
   toast(text, kind = '', stay = 3200, at = null) {
-    const box = this.el.toasts;
+    const box = this.el.toasts; if (stay >= 5000) stay = Math.max(stay, 4000 + 350 * text.split(/\s+/).length); // long enough to be read slowly
     const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
     if (stay >= 5000 || at) this.keep(text, kind, at);
     const d = document.createElement('div');
@@ -132,11 +141,11 @@ export class UI {
 
   // "Show me": the view glides to a place (the renderer's own gliding, js/render.js tour) and a ring opens there.
   show(at) { this.app.renderer.tour([{ x: at[0], y: at[1] }], true); }
-  // The last five messages can be read again: the News button on the lintel opens the list. Those that speak of a place lead there.
+  // The last messages can be read again: the News button on the lintel opens the list. Those that speak of a place lead there.
   keep(text, kind, at) {
     const g = this.app.game, last = this.news[this.news.length - 1]; if (!g) return;
     if (last && last.text === text) { last.t = g.time; if (at) last.at = at; } else this.news.push({ text, kind, at, t: g.time });
-    while (this.news.length > 5) this.news.shift();
+    while (this.news.length > 20) this.news.shift();
     if (!$('news').hidden) this.showNews(true);
   }
   showNews(on) {
@@ -172,6 +181,11 @@ export class UI {
       const err = g.cmdTrade(0, act, arg);
       if (err) this.toast(err);
       app.audio.play(err ? 'error' : 'coins');
+    } else if (act === 'study' || act === 'unstudy') { // the Vidyapitha: begin a study, or call a running one off
+      const b = sel.find((e) => e.kind === 'building' && e.owner === 0 && e.def.studies && e.built);
+      if (b && act === 'unstudy') { drop(g, b, arg); app.audio.play('click'); }
+      else if (b) { const st = stateOf(g, 0, arg).state, err = st === 'done' ? '' : begin(g, b, arg); if (err) { this.toast((st === 'free' && this.lack(STUDIES[arg].cost, STUDIES[arg].name)) || err); app.audio.play('error'); } else if (st !== 'done') app.audio.play('click'); }
+      this.sayStudy(arg);
     } else if (act === 'cancel') {
       const b = sel[0];
       if (b && b.kind === 'building') g.cmdCancel(b, +arg);
@@ -222,7 +236,7 @@ export class UI {
     return '<div id="kinds">' + [...slots].map((t) => {
       const many = n[t] || 0, well = many ? Math.round(hp[t] / full[t] * 100) : 0, name = esc(UNITS[t].name), say = !many ? `No ${name} is in the field` : `${chosen[t] && Object.keys(chosen).length > 1 ? `Keep only the chosen: ${name}` : `Select every ${name}`}. With Shift: ${chosen[t] ? 'leave them out' : 'these too'}`;
       now['n' + t] = chosen[t] || many; now['h' + t] = well;
-      return `<button class="cmd folk${UNITS[t].hero ? ' royal' : ''}${many ? '' : ' none'}${chosen[t] ? ' on' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">${pic('unit', t)}${t === 'villager' ? '' : armTag(t)}<div class="hp ${well < 30 ? 'low' : well < 60 ? 'mid' : ''}"><i data-v="h${t}"></i></div><span>${esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`;
+      return `<button class="cmd folk${royal(t)}${many ? '' : ' none'}${chosen[t] ? ' on' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">${pic('unit', t)}${t === 'villager' ? '' : armTag(t)}<div class="hp ${well < 30 ? 'low' : well < 60 ? 'mid' : ''}"><i data-v="h${t}"></i></div><span>${esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`;
     }).join('') + '</div>';
   }
 
@@ -265,7 +279,7 @@ export class UI {
     let idle = 0, army = 0;
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.owner !== 0 || e.dead) continue;
-      if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled) && !e.keeps) army++;
+      if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled) && !e.keeps && !g.ruler(e)) army++;
     }
     $('idle-count').textContent = idle;
     $('btn-idle').classList.toggle('alert', idle > 0);
@@ -314,6 +328,35 @@ export class UI {
       const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
       btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}</b></button>`);
     }
+  }
+  // The board of studies of the Vidyapitha b (null: shut): a strip of carved stone above the bar, one column for each subject. Each study is a stone tile with its picture and its name beside it.
+  // Its tile is lit while it is studied, with a strip that fills; a small inlaid mark when it is known; dim while it waits for an age or for another study (pointing at it says why).
+  studies(g, b) {
+    const box = this.el.studies, side = box.firstChild;
+    if (box.hidden !== !b) {
+      box.hidden = !b; document.body.classList.toggle('learning', !!b);
+      if (b) { // the building stays in sight above the strip
+        this.sayStudy(''); side.firstChild.textContent = b.def.name; const R = this.app.renderer, top = box.getBoundingClientRect().top, y = R.project(b.x, b.y)[1];
+        if (top > 0 && y > top - 70) { R.cam.y += (y - (top - 130)) / R.cam.zoom; R.clampCam(); }
+      }
+    }
+    if (!b) return;
+    const p = g.players[0], run = running(g, 0), vals = {}, n = `${run.length} of ${MOST}`, count = side.children[1].lastChild; if (count.textContent !== n) { count.textContent = n; side.children[2].firstChild.style.setProperty('--v', (100 * run.length / MOST) + '%'); }
+    const one = (k) => {
+      const s = STUDIES[k], st = stateOf(g, 0, k), poor = st.state === 'free' && !g.canAfford(0, s.cost); let line = costTag(s.cost, p.res);
+      if (st.state === 'done') line = '<em class="known">Known</em>';
+      else if (st.state === 'runs') { vals['t' + k] = clock(st.left); vals['p' + k] = Math.round(st.part * 100); line = `<span class="bar"><i data-v="p${k}"></i></span><em class="runs" data-v="t${k}"></em>`; }
+      else if (st.state === 'age') line = `<em class="lock">${AGES[s.age].name}</em>`;
+      else if (st.state === 'needs') line = `<em class="lock">After ${esc(STUDIES[s.needs].name)}</em>`;
+      return `<button class="study ${st.state}${poor ? ' poor' : ''}" type="button" data-act="${st.state === 'runs' ? 'unstudy' : 'study'}" data-arg="${k}" aria-label="${esc(s.name + '. ' + s.does)}"><span class="cmd${st.state === 'runs' ? ' on' : poor || st.state === 'age' || st.state === 'needs' || st.state === 'full' ? ' poor' : ''}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""></span><span class="what"><b>${esc(s.name)}</b>${line}</span></button>`;
+    };
+    this.setHtml(box.lastChild, ROWS.map((r) => `<div class="col"><div class="sub"><b>${esc(r.name)}</b> <span>${esc(r.says)}</span></div>${Object.keys(STUDIES).filter((k) => STUDIES[k].row === r.key).map(one).join('')}</div>`).join(''), vals);
+  }
+  // Beside the board: the study the pointer is on, in full.
+  sayStudy(k) {
+    const s = STUDIES[k], says = this.el.studies.firstChild.lastChild, g = this.app.game; if (!s) { says.textContent = 'Many studies run side by side, each in its own time. Point at one to read what it gives; click to begin it. Click a running one to call it off: the cost comes back.'; return; }
+    const p = g.players[0], st = stateOf(g, 0, k).state, why = { age: `Opens in the ${AGES[s.age].name}.`, needs: `First study ${s.needs ? STUDIES[s.needs].name : ''}.`, full: `${MOST} studies are running: wait until one is finished.`, runs: 'Being studied. Click to call it off: the cost comes back.', done: 'Your kingdom knows this.' }[st] || '';
+    says.innerHTML = `<b>${esc(s.name)}</b> ${costTag(s.cost, p.res)} <span class="time">${Math.round(timeOf(p, k))} s</span><br>${esc(s.does)}. ${esc(s.desc)}${why ? ` <em>${esc(why)}</em>` : ''}`;
   }
   // What stands in the queue of a building; a touch on it takes it back.
   queue(first, sel, btns, vals) {
@@ -370,7 +413,7 @@ export class UI {
       if (units.every((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) { // with soldiers among them the orders of the army stand here: both have no room beside each other
         for (const t of BUILD_MENU) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = costOf(t, age);
-          if ((g.mission && g.mission.builds && !g.mission.builds.includes(t)) || (d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (t === 'market' && BUILDINGS.market.unseen)) continue;
+          if ((g.mission && g.mission.builds && !g.mission.builds.includes(t)) || (d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) continue;
           const gone = taken(g, 0, t); // it cannot be built now: the button says why
           if (gone) { btns.push(`<button class="cmd wide poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${broad(t, age)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
           btn('build', t, Object.keys(cost).length > 2 ? broad(t, age) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${d.desc}`, g.canAfford(0, cost) ? '' : 'poor', cost);
@@ -418,6 +461,7 @@ export class UI {
         btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));
       }
       if (first.built && !first.def.trains && !first.def.sacred) { this.improvements(g, first, btns); this.queue(first, sel, btns, vals); }
+      if (first.built && first.def.studies) hint = 'Choose what the scholars study. Many studies can run side by side.';
       if (g.shelters(first)) {
         if (sel.some((b) => b.guests && b.guests.length) || (first.type === 'town' && g.rung(0))) btn('out', '', ico('out'), 'Come out', first.type === 'town' ? 'Everybody comes out and goes back to work' : 'Everybody comes out', 'plate on');
         else if (first.type === 'town') btn('bell', '', ico('bell'), 'Ring bell', 'All villagers hurry into the nearest hall or tower', 'plate');
@@ -445,12 +489,13 @@ export class UI {
         if (!slots.has(t) || (jobs[t] && !count[t]) || (roomy && !jobs[t])) continue; // the work of villagers changes all the time: those buttons come and go as before
         const job = jobs[t], n = count[t] || 0, well = n ? Math.round(hp[t] / full[t] * 100) : 0; vals['n' + t] = n; if (!job) vals['h' + t] = well;
         const say = n ? `Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}` : `No ${esc(UNITS[t].name)} is in the field`;
-        btns.push(`<button class="cmd folk${job && t !== 'about' ? ' plate' : ''}${UNITS[t]?.hero ? ' royal' : ''}${n ? '' : ' none'}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">` +
+        btns.push(`<button class="cmd folk${job && t !== 'about' ? ' plate' : ''}${royal(t)}${n ? '' : ' none'}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">` +
           (job && t !== 'about' ? ico(t) : pic('unit', job ? 'villager' : t)) + (job ? '' : armTag(t) + `<div class="hp ${well < 30 ? 'low' : well < 60 ? 'mid' : ''}"><i data-v="h${t}"></i></div>`) + `<span>${job ? job[0] : esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`);
       }
     }
     if (hint !== this.defaultHint) { this.defaultHint = hint; this.tell(hint, null, v.placing || (first && first.popBlocked) ? 0 : 4500); this.el.hint.classList.toggle('warn-text', !!(first && first.popBlocked)); }
     this.setHtml(this.el.cmds, btns.join(''), vals); this.fitNames(this.el.cmds);
+    this.studies(g, mine && first.kind === 'building' && first.def.studies && first.built && sel.length === 1 && !v.placing ? first : null);
 
     // ---- selection info
     let html = '';
@@ -470,7 +515,7 @@ export class UI {
       for (const e of sel) if (!lone.includes(e)) by[e.type] = (by[e.type] || 0) + 1;
       html = `<div class="group">` + lone.map((e, k) =>
         `<button class="chip one${sel.includes(e) ? ' on' : ''}" type="button" data-act="one" data-arg="${e.id}" title="${esc(e.def.name)} ${k + 1}: choose only this one. With Shift: this one too">${pic('unit', faceOf(e))}<b>${k + 1}</b></button>`).join('') + Object.entries(by).map(([t, n]) =>
-        `<button class="chip${UNITS[t]?.hero ? ' royal' : ''}" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || (BUILDINGS[t] ? nameOf(t, age) : t))}. With Shift: leave them out">${pic(first.kind, t)}${first.kind === 'unit' ? armTag(t) : ''}<b>${n}</b></button>`).join('') +
+        `<button class="chip${royal(t)}" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || (BUILDINGS[t] ? nameOf(t, age) : t))}. With Shift: leave them out">${pic(first.kind, t)}${first.kind === 'unit' ? armTag(t) : ''}<b>${n}</b></button>`).join('') +
         `</div><p class="muted">${sel.length} selected</p>`;
     } else {
       const e = first, d = e.def;
@@ -490,7 +535,7 @@ export class UI {
         const digits = `${Math.ceil(e.hp)} / ${e.maxHp}`, inside = e.owner === 0 && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '', beside = foe ? '' : inside || (bld && !d.atk && d.armor && !d.sacred ? num('Armour', armorOf(e.type, its)) : '');
         if (beside) now.health = digits;
         if (!foe) html += beside ? `<div class="side nums"><div class="stat health"><span data-v="health"></span><span class="word"> health</span></div>${beside}</div>` : stat('health', digits + ' health');
-        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + `</div>`;
+        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : range(g.players[e.owner], d)) : '') + `</div>`;
         if (e.kind === 'unit') {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${resWord(e.carry.res)}`);
         } else if (!e.built) { const n = e.owner === 0 ? g.workers(e) : 0; html += stat('extra', n ? `Built in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}` : e.owner === 0 ? `${Math.floor(e.progress * 100)}% built. No worker.` : `Being built: ${Math.floor(e.progress * 100)}%`); }

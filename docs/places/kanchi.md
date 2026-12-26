@@ -21,3 +21,10 @@ The wall, its shape and gates, every house, the fords and roads, all four camps.
 
 ## Left out
 The famous temples: they were built centuries later. The monasteries of the town are not shown, because we do not know where they stood.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 17.2 by 19.9 km at the scale of the field. Cut by `python3 tools/geo/bigland.py kanchi`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Palar and Vegavati outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 10, -13; 30 tiles to walk from where the player begins, 75 from the enemy.

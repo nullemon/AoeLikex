@@ -2,6 +2,8 @@
 // campaign keep their balance. What each rests on is told in docs/improvements.md, the pictures come from tools/blender/gains.py (assets/ui/i_<key>.png).
 // An improvement stands in the queue of its building like a soldier. Which ones a side has is in player.known (js/save.js keeps it).
 
+import { learned } from './tally.js';
+
 // at: the building; age: from which age on; short: on the button; does: the same in a sentence; desc: a little more, for whoever points at it
 export const IMPROVEMENTS = {
   plough: { name: 'Iron Ploughshare', short: '15% more from fields', at: 'storehouse', age: 1, cost: { food: 100, wood: 75 }, time: 30, does: 'Fields give 15% more food', desc: 'An iron tip opens the soil deeper.' },
@@ -22,6 +24,8 @@ export const IMPROVEMENTS = {
 };
 for (const k in IMPROVEMENTS) IMPROVEMENTS[k].pop = 0;
 
+import { reach, powderForce, vigour, sturdy } from './vidya.js';
+
 export const has = (p, k) => !!(p && p.known && p.known.includes(k));
 const foot = (d) => d.cls === 'inf' || d.cls === 'archer';
 export const fieldFood = (p, food) => Math.round(food * (has(p, 'plough') ? 1.15 : 1) * ((p && p.field) || 1)); // field: what the level adds (js/levels.js)
@@ -31,10 +35,10 @@ export const load = (p, n) => (has(p, 'cart') ? Math.round(n * 1.2) : n);
 export function force(p, def) {
   if (!def.cls || def.cls === 'villager') return 1;
   if (def.projectile === 'arrow') return has(p, 'strings') ? 1.15 : 1;
-  return (def.cls === 'inf' && has(p, 'wootz')) || (def.cls === 'cav' && has(p, 'stirrups')) ? 1.15 : 1;
+  return ((def.cls === 'inf' && has(p, 'wootz')) || (def.cls === 'cav' && has(p, 'stirrups')) ? 1.15 : 1) * powderForce(p, def);
 }
-export const health = (p, def) => ((foot(def) && has(p, 'coat')) || (def.cls === 'elephant' && has(p, 'armour')) ? 1.15 : 1);
-export const range = (p, def) => def.range * (def.cls === 'gun' && has(p, 'carriage') ? 1.1 : 1);
+export const health = (p, def) => ((foot(def) && has(p, 'coat')) || (def.cls === 'elephant' && has(p, 'armour')) ? 1.15 : 1) * vigour(p, def);
+export const range = (p, def) => def.range * (def.cls === 'gun' && has(p, 'carriage') ? 1.1 : 1) + reach(p, def);
 
 // The beam over a gate: it falls on up to three enemies who stand at the gate, and is up again after a while (b.beamAt: when).
 export const BEAM = { hits: 3, force: 45, far: 1.6, rest: 40 };
@@ -63,11 +67,13 @@ export function offers(game, b) {
 export function learn(game, owner, k) {
   const p = game.players[owner]; if (has(p, k)) return;
   const all = game.ents.flatMap((e) => (e.owner !== owner || e.dead ? [] : e.kind === 'unit' ? [e] : e.guests || [])), was = all.map((u) => health(p, u.def));
+  const walls = game.ents.filter((e) => e.kind === 'building' && e.owner === owner && !e.dead), stood = walls.map((b) => sturdy(p, b.def)); // js/vidya.js: fortification
   (p.known ||= []).push(k);
+  walls.forEach((b, n) => { const up = sturdy(p, b.def) / stood[n]; if (up !== 1) { b.maxHp = Math.round(b.maxHp * up); b.hp *= up; } });
   all.forEach((u, n) => { const up = health(p, u.def) / was[n]; if (up !== 1) { u.maxHp = Math.round(u.maxHp * up); u.hp *= up; } });
   if (k === 'capital') game.recomputePopCap(owner);
   if (k === 'plough') for (const e of game.ents) if (e.kind === 'building' && e.owner === owner && e.def.food && !e.dead) e.amount = Math.round(e.amount * 1.15);
-  game.events.push({ type: 'learned', owner, what: k });
+  game.events.push({ type: 'learned', owner, what: k }); learned(game, owner, k);
 }
 
 // The rival: what it would buy next with what it can spare. n: how many soldiers of each class it has; blds: its buildings

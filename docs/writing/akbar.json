@@ -10,7 +10,7 @@
    "Take the four guns of Samrat Hemu",
    "Beat back the two wings with the elephants",
    "Ride round to his back and hold there",
-   "Ali Quli Khan must live"
+   "Keep Ali Quli Khan safe"
   ],
   "messages": [
    "Bairam Khan comes from the north, and beside him rides a boy of fourteen. It is Padshah Akbar. He asks what has happened here.",
@@ -46,7 +46,7 @@
   "goals": [
    "Bring three guns up the hill of Ran",
    "Receive the sons of Rao Surjan",
-   "Padshah Akbar must live"
+   "Keep Padshah Akbar safe"
   ],
   "messages": [
    "The hill of Ran is full of rocks and thorns. Send men to the rings and let them clear the way.",
@@ -71,7 +71,7 @@
    "They have waited in vain, and ride back to their father. The gates of the rock stay shut.",
    "The Padshah gives them robes of honour and sends them home. Their father will come down himself, with his sword at his side."
   ],
-  "won": "Rao Surjan Hada came down the path with his sword at his side. Nobody on the rock was harmed. Padshah Akbar had taken a fort that was never stormed.",
+  "won": "Rao Surjan Hada came down the path with his sword at his side. Nobody who was still in the fort was harmed. Padshah Akbar had taken a fort that was never stormed.",
   "lost": "The hot season had come. The Padshah’s army went home, and the rock stood as it had always stood.",
   "truth": "<b>What happened at Ranthambore:</b> Padshah Akbar lay before the rock from 8 February to 21 March 1569. Covered ways were dug, and guns were brought to the rocks that face the fort. No wall was stormed. Rao Surjan Hada sent his sons Duda and Bhoj, the Padshah received them kindly, and then the Rao came himself and gave up the fort. The singers of Bundi know a long list of conditions which he made: that he would never have to lay down his arms before the emperor, for example. Nobody can prove that list. Rao Surjan was sent home to Bundi with honour. His son Duda later stood on the side of Maharana Pratap, and Bhoj became ruler of Bundi. At Chittor, a year earlier, it had ended in a massacre. The riders from the gorge are our idea."
  },
@@ -86,7 +86,7 @@
    "Fall on the camps before anybody knows that the Padshah is here",
    "Blow the trumpets, so that the city opens its gate",
    "Beat the besiegers",
-   "Padshah Akbar must live"
+   "Keep Padshah Akbar safe"
   ],
   "messages": [
    "The river is the Sabarmati, and behind it lies Ahmedabad. The others are still far back on the road.",
@@ -126,7 +126,7 @@
   "hint": "Draw the charge onto the open plain. When it is tired, beat the drums.",
   "goals": [
    "Break the riders of Mewar",
-   "Man Singh must live"
+   "Keep Man Singh safe"
   ],
   "messages": [
    "Bring the army over the Banas and gather on the plain of Rakt Talai. There is a ford below Khamnor and one farther east.",
@@ -150,7 +150,7 @@
    "The drums roll, but the charge is still fresh. They laugh at the noise and ride on."
   ],
   "won": "The Maharana was in the hills, alive. Someone asked Man Singh why he had not followed him. Man Singh looked at the pass and gave no answer.",
-  "lost": "The riders of Mewar went through the lines of Amber as far as the Banas. The emperor had to send someone else.",
+  "lost": "The riders of Mewar went through the lines of Amber as far as the Banas. Padshah Akbar had to send someone else.",
   "truth": "<b>What happened on 18 June 1576:</b> the first charge of Mewar broke the front and both wings, and many men of the emperor ran. Madho Singh’s reserve held. Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Padshah Akbar himself was near. Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place. Man Singh had won the field, but he did not let his men pursue. The Padshah was angry, and for a time Man Singh was not welcome at court. Some say that he spared the Maharana out of respect; nobody knows. Badayuni, who fought on Man Singh’s side, counts about 500 dead, and gives the day as 21 June. He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
  },
  {
@@ -162,7 +162,7 @@
   "hint": "Meet the carts outside the town, keep fourteen men inside, and stay out of the hills.",
   "goals": [
    "Hold the town until the order comes",
-   "Man Singh must live"
+   "Keep Man Singh safe"
   ],
   "messages": [
    "The store is not even half full. Every sack must come over the hills, and he knows every path there.",
@@ -195,7 +195,7 @@
   "goals": [
    "Bring down the wall",
    "Win a good peace",
-   "Prince Murad must live"
+   "Keep Prince Murad safe"
   ],
   "messages": [
    "Four places are marked beyond the ditch. Send men to dig there. Three tunnels must be ready.",

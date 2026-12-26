@@ -77,3 +77,10 @@ The battle is `dholpur` in `js/missions/sanga.js`. The one idea: when one camp i
 - The old fort is drawn 15 by 15 tiles with straight corners, larger than on the map of today (about 9 by 8), so that soldiers can be seen in it. Its garrison takes no part.
 - Left out: the tank, the ferry and all but one of the elephants of the second camp.
 - Ours: the bread and water found in the tents, and all the times.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 8.6 by 9.9 km at the scale of the field. Cut by `python3 tools/geo/bigland.py dholpur`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Chambal outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 76, 147; 59 tiles to walk from where the player begins, 153 from the enemy.

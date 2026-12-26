@@ -22,3 +22,10 @@ The slow train of thirty loads in three parts, that it stops without riders, tha
 
 ## Left out
 The lakes behind the dams of today (Karanjwan, Ozarkhed): the rivers run through them as before. The temple hill north of Vani lies outside the land.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 33 by 38 km at the scale of the field. Cut by `python3 tools/geo/bigland.py dindori`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Kadva and Kolvan outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 4 small villages, which have no names because they are invented.
+- **No room for a base:** there is no level ground of 17 by 17 tiles within 90 steps of the player that is not nearer to the enemy.

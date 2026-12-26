@@ -11,7 +11,7 @@ for (const place of [null, ...Object.keys(REGIONS).slice(0, 6)]) for (const seed
 check(all > 20 && crops.size === 3 && cuts.size === 4, `${all} fields: ${crops.size} crops, ${cuts.size} outlines`); check(!rock, 'none within two tiles of a steep slope'); check(twin < all * 0.15, `${twin} like the first field of their land`); check(stacks && !bare, `${stacks} stacks, all beside stubble`);
 const L = { x: 10, y: 10, w: 5, h: 4, cut: 2, at: 0 }; check(within(L, 11, 11) < 0 && within(L, 13.5, 12) > 0.5 && within({ ...L, cut: 0 }, 11, 11) === 1, 'a corner left out');
 { // the gate goes up only together with its pieces of wall
-  const g = new Game({ seed: 1, size: 128, difficulty: 'hard' }), w = new Rampart(g, 1, 2), town = g.ents.find((e) => e.type === 'town' && e.owner === 1), mine = () => g.ents.filter((e) => e.owner === 1 && !e.dead && e.kind === 'building'), p = g.players[1]; p.age = Math.max(2, p.age);
+  const g = new Game({ seed: 1, size: 188, difficulty: 'hard' }), w = new Rampart(g, 1, 2), town = g.ents.find((e) => e.type === 'town' && e.owner === 1), mine = () => g.ents.filter((e) => e.owner === 1 && !e.dead && e.kind === 'building'), p = g.players[1]; p.age = Math.max(2, p.age);
   const run = (n) => { for (let q = 0; q < n; q++) { g.time += 4; w.update(town, mine(), [], {}, true); } };
   for (const r in p.res) p.res[r] = 0; for (let q = 0; q < 200 && !w.ring; q++) run(1); check(w.ring, 'a rampart is planned');
   p.res.stone = 60; p.res.wood = 60; run(3); check(!mine().some((e) => e.def.door), 'no goods for the wall: no gate'); for (const r in p.res) p.res[r] = 5000; run(1);

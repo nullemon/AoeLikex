@@ -33,3 +33,10 @@ Three roads, three fords, nine woods, three villages, three gates in one side of
 
 ## Left out
 The far bank of the Ganges. The caves of Barabar are later, from the time of Ashoka. Old Rajgir with its stone wall and its holy places is not shown.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 95 by 106 km at the scale of the field. Cut by `python3 tools/geo/bigland.py hotdish`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Ganges and Punpun and Son outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 4 small villages, which have no names because they are invented.
+- **Room for a base:** 17 by 17 tiles round -34, 39; 83 tiles to walk from where the player begins, 87 from the enemy.

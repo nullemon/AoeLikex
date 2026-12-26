@@ -23,3 +23,10 @@ All villages and all paths over the ridges. Both streams are drawn as dry beds.
 
 ## Left out
 Later temples and forts of the region. Nothing of them stood in 345.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 20 by 23 km at the scale of the field. Cut by `python3 tools/geo/bigland.py khoh`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of the northern stream and the stream of the long valley outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 50, -39; 80 tiles to walk from where the player begins, 149 from the enemy. 6 of the 625 tiles were too steep and have been levelled.

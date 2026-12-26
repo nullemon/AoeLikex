@@ -1,16 +1,17 @@
 // The campaign of Prithviraj Chauhan. Facts and sources: docs/eras.md and docs/campaigns.md.
 import ground from '../lands/tarain.js';
-import { O, put, raise, clear, mend, mine, clock } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, hero, health } from './kit.js';
+import { know } from './pratap_land.js';
 export { gudapura, mahoba } from './prithviraj_early.js';
 export { tarain2 } from './prithviraj_last.js';
 
 // Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
-const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GATHER = 50, GHURIDS = { easy: 0.52, standard: 0.64, hard: 0.72 };
+const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GATHER = 50, GHURIDS = { easy: 0.52, standard: 0.6, hard: 0.72 };
 export const tarain = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], nobuild: true, notrain: true, weather: 'haze', // winter in the Punjab plain: dry, pale air
   land: ground.with({ woods: 'dry', soil: [1.04, 1, 0.92], starts: [[47, 47], [21, 21]], sights: [['well', 40.5, 3.5], ['cart', 62.5, 58.5], ['cow2', 64.1, 59.6], ['herostone', 33.5, 47.5]] }), // the plain of Taraori: tools/geo/places/tarain.json, docs/places/tarain.md
   story: 'Horsemen from the hills of Ghor had taken the fort of Tabarhind. Their ruler, Muhammad of Ghor, had told <b>Prithviraj Chauhan</b> to bow to him, and he refused. The king of the Chauhans had come with elephants and horsemen to meet him on the plain of Tarain. There was no town here to fall back on. Where exactly the field lay is still debated.',
-  hint: 'Break the Ghurid army and wound its ruler. Keep Prithviraj Chauhan alive.',
+  hint: 'Break the Ghurid army and wound its ruler. Keep Prithviraj Chauhan safe.',
 
   setup(g) {
     g.task = { stage: 0, said: 0, rai: true };
@@ -19,7 +20,7 @@ export const tarain = {
     clear(g, (e) => Math.abs(e.x - e.y) < 21 && e.x + e.y > 34 + 2 * O && e.x + e.y < 108 + 2 * O);
     for (const [k, x, y] of [['house', 37, -3], ['house', 41, -4], ['house', 44, 0], ['house', 36, 2], ['storehouse', 42, 4]]) { const b = raise(g, k, 0, O + x, O + y); if (b) b.fled = true; } // the village of Taraori: nobody attacks it
     const f = FIELD, k = GHUR, n = (q) => Math.max(1, Math.round(q * (GHURIDS[g.difficulty] || 1)));
-    put(g, 'prithviraj', 0, f.x + 1, f.y + 1); put(g, 'govindrai', 0, f.x - 3, f.y - 3);
+    { const back = g.difficulty === 'hard' ? 1 : 6; put(g, 'prithviraj', 0, f.x + back, f.y + back); } /* he stands behind his men */ put(g, 'govindrai', 0, f.x - 3, f.y - 3);
     put(g, 'elephant', 0, f.x + 1, f.y - 6); put(g, 'elephant', 0, f.x - 6, f.y + 1); put(g, 'warelephant', 0, f.x + 4, f.y + 4);
     put(g, 'spearman', 0, f.x + 2, f.y - 3, 6); put(g, 'spearman', 0, f.x - 3, f.y + 2, 6); put(g, 'swordsman', 0, f.x, f.y, 6, 3);
     put(g, 'archer', 0, f.x + 4, f.y, 6, 3); put(g, 'archer', 0, f.x, f.y + 4, 6, 3);
@@ -28,6 +29,7 @@ export const tarain = {
     e('ghuridarcher', 7, 2, 6, 3, 0); e('ghuridarcher', 2, 7, 6, 3, 0);
     e('ghuridlancer', 4, -4, 7, 4, 1); e('ghuridlancer', -4, 4, 7, 4, 2);
     e('ghuridlancer', -3, -3, 8, 4, 3); for (const u of put(g, 'muizz', 1, k.x - 1, k.y - 1)) u.line = 3;
+    know(g, () => 0); // the open plain of Taraori: everybody sees how the land lies, though not who stands on it
   },
 
   judge(g) {
@@ -48,23 +50,24 @@ export const tarain = {
     }
     if (T.fresh && !T.clans && g.time > Math.max(T.fresh + 20, 150)) {
       T.clans = true; const came = [...put(g, 'rajput', 0, O + 58, O + 58, 7, 4), ...put(g, 'spearman', 0, O + 60, O + 62, 6, 3), ...put(g, 'elephant', 0, O + 62, O + 58)];
-      g.cmdMove(came, FIELD.x + 3, FIELD.y + 3, true); say('Horns behind us: the last of the clans have reached the field.');
+      for (const u of came) u.late = 1; g.cmdMove(came, FIELD.x + 3, FIELD.y + 3, true); say('Horns behind us: the last of the clans have reached the field.');
     }
     const near = (u, list) => { let b = null, bd = 1e9; for (const e of list) { const d = Math.hypot(e.x - u.x, e.y - u.y); if (d < bd) { bd = d; b = e; } } return [b, bd]; };
 
     // who has been let loose: the archers, the lancers of one wing, then the other, then the ruler with his guard; whoever is attacked fights back
     const met = foes.some((u) => u.lastHit && u.line);
-    if (T.stage === 0 && g.time > 14) { T.stage = 1; say('Their horse archers are coming. They will not wait for our swords.', true); }
+    if (T.stage === 0 && g.time > 14) { T.stage = 1; say('Their horse archers are coming. Hold the line here: the other clans are still on the road, and whoever goes forward now fights alone.', true); }
     if (T.stage === 1 && (g.time > 85 || met)) { T.stage = 2; T.next = g.time + 45; say('Now the lancers of their left wing charge!', true); }
     if (T.stage === 2 && g.time > T.next) { T.stage = 3; T.next = g.time + 60; say('And here comes the other wing.', true); }
     if (T.stage === 3 && (g.time > T.next || left < T.total * 0.45 || (sultan && sultan.lastHit))) { T.stage = 4; say(T.rai ? 'Muhammad of Ghor himself rides at Govind Rai. Wound him, and his army will break.' : 'Muhammad of Ghor himself is charging. Wound him, and his army will break.', true); }
 
     // his guard keeps the worst from him until most of his men are down
     const guarded = left > T.total * (T.rush ? 0.12 : 0.4); // who charges too early meets them all, and nobody leaves the ruler's side
-    if (sultan && (guarded || !(T.back || T.rush)) && !sultan.fled && sultan.hp < sultan.maxHp * 0.5) { sultan.hp = sultan.maxHp * 0.5; if (guarded && !T.shield) { T.shield = true; say('His guard closes around Muhammad of Ghor. Thin out his army first.'); } }
+    if (men.some((u) => u.order && !u.order.auto && !u.late)) T.led = 1; // the king's men have had an order
+    if (sultan && (guarded || !T.led || !(T.back || T.rush)) && !sultan.fled && sultan.hp < sultan.maxHp * 0.5) { sultan.hp = sultan.maxHp * 0.5; if (guarded && !T.shield) { T.shield = true; say('His guard closes around Muhammad of Ghor. Thin out his army first.'); } }
     if (T.shield === true && !guarded) { T.shield = 2; say('His guard is beaten. Now go for Muhammad of Ghor!'); }
     // then he rides back over the stream to gather his men. Whoever only stands and waits gets a new line of riders every time, each larger than the last
-    if (sultan && !sultan.fled && !T.broken && !T.rush && !guarded && !T.back && T.stage > 3 && sultan.hp <= sultan.maxHp * 0.5) { T.back = g.time; T.turns = (T.turns || 0) + 1; for (const u of foes) { u.order = null; g.cmdMove([u], GHUR.x + (u.id % 5) - 2, GHUR.y + (u.id % 4) - 2, false); } say('Muhammad of Ghor rides back over the stream to gather his men. After him with your riders, before new ones reach him!', true); g.events.push({ type: 'land', x: GHUR.x, y: GHUR.y }); }
+    if (sultan && !sultan.fled && !T.broken && (!T.rush || !T.led) && !guarded && !T.back && T.stage > 3 && sultan.hp <= sultan.maxHp * 0.5) { T.back = g.time; T.turns = (T.turns || 0) + 1; for (const u of foes) { u.order = null; g.cmdMove([u], GHUR.x + (u.id % 5) - 2, GHUR.y + (u.id % 4) - 2, false); } say('Muhammad of Ghor rides back over the stream to gather his men. After him with your riders, before new ones reach him!', true); g.events.push({ type: 'land', x: GHUR.x, y: GHUR.y }); }
     if (T.back && sultan && !sultan.fled && !T.broken) {
       if (g.time < T.back + 9) { sultan.hp = Math.max(sultan.hp, sultan.maxHp * 0.42); for (const u of men) if (u.order && u.order.auto) { u.order = null; u.path = null; } } // his men ride between, and nobody follows him unasked
       if (g.time > T.back + GATHER) { T.back = 0; sultan.hp = Math.max(sultan.hp, sultan.maxHp * 0.85); for (const [type, q] of [['ghuridlancer', 14 + 8 * T.turns], ['ghuridarcher', 6 + 4 * T.turns]]) for (const u of put(g, type, 1, O + 10, O + 10 + (type === 'ghuridarcher' ? 5 : 0), n(q), 6)) u.line = 0; T.total = mine(g, 1).filter((u) => !u.fled).length; T.shield = false; say('Nobody has disturbed him, and new riders have come. Now they all charge again!', true); }
@@ -102,21 +105,20 @@ export const tarain = {
     }
     if (T.broken) for (const u of mine(g, 1)) if (!u.order || (u.x < O + 13 && u.y < O + 13)) { u.dead = true; g.players[1].pop -= u.def.pop; }
 
-    if (king) king.crown = 1; // see hero() in kit.js
+    hero(g, 'prithviraj', 'Prithviraj Chauhan');
     mend(g);
-    const weak = king && king.hp < king.maxHp * 0.5; // early enough to lead him out: seven seconds were too few
-    if (weak && !T.weak) say('Prithviraj Chauhan is badly wounded. Pull him out of the fight!', true);
-    T.weak = !!weak;
     if (!king) g.over = 'defeat';
     else if ((T.broken && g.time > T.broken + 9) || (!foes.length && T.fresh)) g.over = 'victory';
   },
+
+  rings: (g) => mine(g, 1, 'muizz').filter((u) => !u.fled && !g.task.broken && g.shown(u)).map((u) => ({ x: u.x, y: u.y, r: 2, bad: true })), // who has to be wounded
 
   tasks(g) {
     const king = mine(g, 0, 'prithviraj')[0], sultan = mine(g, 1, 'muizz')[0], foes = mine(g, 1).filter((u) => !u.fled).length;
     return [
       g.task.broken ? 'The Ghurids are fleeing' : `Wound Muhammad of Ghor${sultan ? ` (${Math.round((Math.max(0, sultan.hp / sultan.maxHp - 0.25) / 0.75) * 100)}%)` : ''}`,
       ...(g.task.back && !g.task.broken ? [{ text: `Ride after him: new riders in ${clock(Math.max(0, g.task.back + GATHER - g.time))}`, bad: true }] : []),
-      `Keep Prithviraj Chauhan alive${king ? ` (${Math.round((king.hp / king.maxHp) * 100)}%)` : ''}`,
+      `Keep Prithviraj Chauhan safe${health(king)}`,
       `Ghurids left on the field: ${foes}`,
     ];
   },

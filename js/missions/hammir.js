@@ -6,7 +6,7 @@ import rock from '../lands/ranthambore.js';
 import hills from '../lands/hinduvat.js';
 import siege from '../lands/stone.js';
 import ran from '../lands/lastgate.js';
-import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave } from './kit.js';
+import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock } from './kit.js';
 import { T_DIRT, T_WATER, T_FORD } from '../map.js';
 import { cheer, many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
 
@@ -133,7 +133,7 @@ export const ranthambore = {
     T.mach.forEach((m, k) => { const name = ['The first', 'The second', 'The third'][k], M = m.id && g.byId.get(m.id); if (m.s && m.s < 4 && M) out.push(m.fire > 0.5 ? `${name} catches fire: ${Math.round((m.fire / FIRE) * 100)}%` : { text: `${name} ${m.s === 3 ? 'throws stones at the hall' : m.s === 2 ? (gate ? 'throws stones at the gate' : 'moves to the bend') : m.leg > 3 ? 'climbs the steep path' : 'is in the valley'}`, bad: m.s > 1 || m.leg > 3 }); });
     if (T.mach.some((m) => m.s && m.s < 4) && !soldiers(g, 0).some((u) => u.torch)) out.push({ text: 'Nobody has a torch: send men out', bad: true });
     if (T.ride) out.push({ text: 'Their horsemen are out', bad: true });
-    out.push(gate ? `The gate holds${gate.hp < gate.maxHp ? health(gate) : ''}` : { text: 'The gate is broken', bad: true }, `Keep the hall standing${hall && hall.hp < hall.maxHp ? health(hall) : ''}`, `Keep Hammir Dev Chauhan alive${health(mine(g, 0, 'hammira')[0])}`); return out;
+    out.push(gate ? `The gate holds${gate.hp < gate.maxHp ? health(gate) : ''}` : { text: 'The gate is broken', bad: true }, `Keep the hall standing${hall && hall.hp < hall.maxHp ? health(hall) : ''}`, `Keep Hammir Dev Chauhan safe${health(mine(g, 0, 'hammira')[0])}`); return out;
   },
 
   truth: '<b>What happened in 1290 or 1291:</b> Jalaluddin beat Hammir Dev Chauhan’s men, and Gurdan Saini was killed. In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it. Then he came before Ranthambore and gave up. Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers. That the king’s men ride out with torches is our invention. The king soon had Jhain back. In 1296 the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne. Alauddin was a far harder enemy.',
@@ -236,8 +236,8 @@ export const hinduvat = {
   tasks(g) {
     const T = g.task, khan = mine(g, 1, 'ulughkhan')[0], out = [];
     if (T.alone > 0) out.push({ text: `They hold the pass: ${Math.ceil(HELD - T.alone)}`, bad: true });
-    out.push(T.s === 'worn' ? `Drive Ulugh Khan out of his camp${health(khan)}` : T.s === 'up' ? { text: T.wave > 3 ? 'Hold the pass against the fresh army' : `Hold the pass: attack ${T.wave} of 3`, bad: true } : T.s === 'run' ? 'They run. Stay on the height!' : `Hold the pass: attack ${T.wave + 1} of 3 is coming`);
-    out.push(`Keep Muhammad Shah alive${health(mine(g, 0, 'muhammadshah')[0])}`, `Keep the king’s brother Virama alive${health(mine(g, 0, 'virama')[0])}`); return out;
+    out.push(T.s === 'worn' ? `Drive Ulugh Khan out of his camp${health(khan)}, before fresh riders come in ${clock(Math.max(0, T.t0 + PATIENCE - g.time))}` : T.s === 'up' ? { text: T.wave > 3 ? 'Hold the pass against the fresh army' : `Hold the pass: attack ${T.wave} of 3`, bad: true } : T.s === 'run' ? 'They run. Stay on the height!' : `Hold the pass: attack ${T.wave + 1} of 3 is coming`);
+    out.push(`Keep Muhammad Shah safe${health(mine(g, 0, 'muhammadshah')[0])}`, `Keep the king’s brother Virama safe${health(mine(g, 0, 'virama')[0])}`); return out;
   },
 
   truth: '<b>What happened about 1300:</b> Hammir Dev Chauhan’s generals and the Mongols won. According to a poem in his honour, written about a century later, they fell on Ulugh Khan’s camp from eight sides and took much of his gear. Barani, the historian of Delhi, does not tell of this defeat, and nobody knows today where the pass was. The poem also tells, with pride, that captured women were treated without respect. The king was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes. Were the guests, men of another faith whom he protected, the reason for the war? The poem says so. Others say that Delhi wanted the fort anyway.',
@@ -329,8 +329,8 @@ export const stone = {
       } else if (danger && T.leg) { T.way = -1; }
       if (!hit) {
         const d = at('nusratkhan', 2.5); if (N.def !== d) N.def = d;
-        if (T.rest > 0) { T.rest -= dt; if (T.rest <= 0 && !T.leg && danger) T.rest = 5; if (T.rest <= 0 && !T.leg) { T.leg = 1; T.way = 1; T.rode = (T.rode || 0) + 1; if (T.rode < 4) say(g, T.rode === 1 ? 'There he rides. He always turns at the dead tree.' : 'He rides again.'); ping(g, N); } } else if (far(N, ROUND[T.leg]) < 1.3) {
-          if (T.leg === TREE) { T.way = -1; T.rest = 2; } else if (T.leg === 4) T.rest = 2; T.leg += T.way; if (T.leg < 1 && T.way < 0) { T.leg = 0; T.rest = 24; g.cmdMove([N], NUSRAT.x, NUSRAT.y, false); }
+        if (T.rest > 0) { T.rest -= dt; if (T.rest <= 0 && !T.leg && danger) T.rest = 5; if (T.rest <= 0 && !T.leg) { T.leg = 1; T.way = 1; T.rode = (T.rode || 0) + 1; if (T.rode < 4) say(g, T.rode === 1 ? 'There he rides. At the dead tree in the ring he always stops and looks up at the walls. The southern stone thrower reaches it.' : 'He rides again.'); ping(g, N); } } else if (far(N, ROUND[T.leg]) < 1.3) {
+          if (T.leg === TREE) { T.way = -1; T.rest = { easy: 8, standard: 6, hard: 2 }[g.difficulty]; } /* long enough for a hand that is new to it: a stone flies about three seconds */ else if (T.leg === 4) T.rest = 2; T.leg += T.way; if (T.leg < 1 && T.way < 0) { T.leg = 0; T.rest = 24; g.cmdMove([N], NUSRAT.x, NUSRAT.y, false); }
         }
         if (T.leg && T.rest <= 0) go(N, ROUND[T.leg], 0.6, false);
       }
@@ -341,7 +341,7 @@ export const stone = {
       T.open = g.time + 7;
     }
     if (U && !U.fled && !mourn && U.hp < U.maxHp * 0.65) { U.hp = U.maxHp; if (g.time > (T.help || 0)) { T.help = g.time + 18; for (const u of put(g, 'delhihorse', 1, KHAN.x + 1, KHAN.y - 3, many(g, 24), 7)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } say(g, 'Nusrat Khan sends him help. Two armies at once are too many. First the stone!', true); } }
-    if (T.open && g.time > T.open) { T.open = 0; say(g, 'Now ride out, all of you, and down to the camp of Ulugh Khan.'); }
+    if (T.open && g.time > T.open) { T.open = 0; say(g, 'Now everybody rides out, and down to the camp of Ulugh Khan.'); }
     if (mourn && g.time > T.t0 + HOUR && !T.late) { T.late = 1; T.next = g.time + 3; T.wave = 5; say(g, 'The mourning is over. Ulugh Khan leads both armies now, and they are coming.', true); }
 
     if (mourn && !T.woken && arms.filter((u) => far(u, KHAN) < 13).length > 5) { T.woken = 1; for (const [type, n, dx] of [['swordsman', 14, 5], ['archer', 8, 8], ['delhihorse', 6, -6]]) for (const u of ranks(g, type, 1, KHAN.x + dx, KHAN.y - 3, many(g, n), 5)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } say(g, 'They run out of their tents and look for their arms.'); }
@@ -380,7 +380,7 @@ export const stone = {
     out.push(T.s === 'ride' ? `Hit Nusrat Khan with a stone: ${T.leg ? (T.way > 0 ? 'he rides out' : 'he rides home') : 'he is in his camp'}` : `Drive Ulugh Khan’s army away${health(U)}`);
     if (T.s === 'mourn' && !T.late) out.push(`Time to ride out: ${Math.ceil(Math.max(0, T.t0 + HOUR - g.time))}`);
     if (T.s === 'ride') { for (const u of mine(g, 0, 'stonethrower')) if (u.mine > 1) out.push(`${u.mine < 3 ? 'Western' : 'Southern'} thrower: ${u.load > g.time ? `loading, ${Math.ceil(u.load - g.time)}` : 'ready'}`); out.push({ text: `The mound: ${Math.round(T.mound)}%`, bad: T.mound > 60 }); }
-    out.push(gate ? `The gate holds${gate.hp < gate.maxHp ? health(gate) : ''}` : { text: 'The gate is broken', bad: true }, `Keep the hall standing${hall && hall.hp < hall.maxHp ? health(hall) : ''}`, `Keep Hammir Dev Chauhan alive${health(mine(g, 0, 'hammira')[0])}`); return out;
+    out.push(gate ? `The gate holds${gate.hp < gate.maxHp ? health(gate) : ''}` : { text: 'The gate is broken', bad: true }, `Keep the hall standing${hall && hall.hp < hall.maxHp ? health(hall) : ''}`, `Keep Hammir Dev Chauhan safe${health(mine(g, 0, 'hammira')[0])}`); return out;
   },
 
   truth: '<b>What happened at Ranthambore:</b> Nusrat Khan came near the fort to direct the building of a mound, says Barani. A stone struck him, and he died two or three days later. That he rode the same round every day is our invention. According to later writers, Hammir Dev Chauhan then came out and drove Ulugh Khan back to Jhain. One of them gives him 200,000 men, which cannot be true. Amir Khusrau, the Sultan’s poet, speaks of about 10,000 horsemen. The success did not save the king, for now Alauddin came himself. A nephew tried to murder him on the way, and later a rebel seized Delhi behind his back. He still stayed.',
@@ -440,7 +440,7 @@ export const lastgate = {
     for (const u of own) if (u.mine) { if (u.def !== own3()) u.def = own3(); u.x = u.post.x; u.y = u.post.y; } // the crowd does not push it away
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'The ramp grows towards the western tower. Slow it with stones. When it is near, send men there to burn it.'); ping(g, TOP); }
     T.near = T.grain > 0 ? swayed(g).length : 0; // the player is told who they are and why their circle is red
-    if (!T.doubt && g.time > 16 && T.grain > 0) { T.doubt = 1; const R = mine(g, 0, 'ratipala')[0]; say(g, 'Do not trust Ratipala and Ranamalla. Keep your other men out of their red circles, or they may go over to the Sultan with them.', true); if (R) ping(g, R); }
+    if (!T.doubt && g.time > 16 && T.grain > 0) { T.doubt = 1; const R = mine(g, 0, 'ratipala')[0]; say(g, 'Do not trust Ratipala and Ranamalla. Keep the other men out of their red circles, or they may go over to the Sultan with them.', true); if (R) ping(g, R); }
 
     // the ramp
     for (const s of T.stones) if (g.time >= s.t) { s.done = 1; if (Math.abs(s.x - RAMP.x) < 2.8 && s.y > RAMP.y - 6 && s.y < RAMP.y + 6 && T.ramp > 5) T.ramp = Math.max(5, T.ramp - TOLL[g.difficulty]); } T.stones = T.stones.filter((s) => !s.done);
@@ -513,10 +513,10 @@ export const lastgate = {
     out.push(T.rainAt ? (T.wet ? 'The great rains have come' : `Hold until the great rains: ${Math.ceil(Math.max(0, T.rainAt - g.time))}`) : `Destroy the ramp three times: ${T.burnt} of 3`);
     if (T.mine) out.push({ text: `3 men with oil above the tunnel: ${Math.ceil(T.mine + 48 - g.time)}`, bad: true });
     out.push(T.grain > 0 ? { text: `Grain: ${Math.ceil(T.grain)}%`, bad: T.grain < 30 } : { text: 'The grain is gone', bad: true });
-    if (T.near) out.push({ text: `${T.near} of your men ${T.near > 1 ? 'stand' : 'stands'} too close to Ratipala and Ranamalla`, bad: true });
+    if (T.near) out.push({ text: `${T.near} of the king’s men ${T.near > 1 ? 'stand' : 'stands'} too close to Ratipala and Ranamalla`, bad: true });
     for (const u of mine(g, 0, 'stonethrower')) if (u.mine === 2) out.push(`Stone thrower: ${u.load > g.time ? `loading, ${Math.ceil(u.load - g.time)}` : 'ready'}`);
     out.push(gate ? `The gate holds${gate.hp < gate.maxHp ? health(gate) : ''}` : { text: 'The gate is broken', bad: true }); if (hall && hall.hp < hall.maxHp) out.push(`Keep the hall standing${health(hall)}`);
-    out.push(`Keep Hammir Dev Chauhan alive${health(mine(g, 0, 'hammira')[0])}`); return out;
+    out.push(`Keep Hammir Dev Chauhan safe${health(mine(g, 0, 'hammira')[0])}`); return out;
   },
 
   truth: '<b>What happened in July 1301:</b> Ranthambore fell. Two generals had gone over to Alauddin, and by his own poet’s words one grain of rice cost two grains of gold. The women of the fort chose to die in the fire, the jauhar, rather than be captured. Hammir Dev Chauhan led his last few men out and died; so did his brother Virama. It is told that Alauddin found Muhammad Shah wounded and asked what he would do if he were healed. Kill you, he said, and make the king’s son king. He was put to death, but buried with honour. The generals who had changed sides were reportedly put to death as well. The rains came, but the Sultan stayed.',

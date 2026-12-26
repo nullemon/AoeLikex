@@ -26,7 +26,7 @@ export const CAMPS = [
 export const ROADS = [[0, 2, at(16, 24)], [0, 4, at(6, 60)], [1, 2, at(17, -34)], [1, 3, at(6, -62)], [2, 3, at(-10, -34)], [2, 4, at(-13, 16)]].map(([a, b, post]) => ({ a, b, post })); // between two camps, and where one can wait for a rider
 export const HOME = mark('Home'), FOOT = mark('Foot'), QUIET = 60;
 const FORT = { x0: 24, y0: 0, x1: 39, y1: 11 }, GATE = spot(30, 13.5);
-const ARGUE = { easy: 165, standard: 135, hard: 125 }, WATCH = { easy: 60, standard: 80, hard: 80 }, HEARD = { easy: 15, standard: 40, hard: 40 }, THINKS = { easy: 26, standard: 12, hard: 8 }, FAST = { easy: 2.5, standard: 2.8, hard: 3.1 }, CARE = { easy: 5, standard: 10, hard: 12 }, HELP = { easy: 0.35, standard: 0.6, hard: 0.7 }, WALL = { easy: 3, standard: 4, hard: 8 }, CALLS = { easy: 3, standard: 18, hard: 18 };
+const ARGUE = { easy: 165, standard: 135, hard: 125 }, WATCH = { easy: 60, standard: 80, hard: 80 }, HEARD = { easy: 15, standard: 40, hard: 40 }, THINKS = { easy: 26, standard: 12, hard: 8 }, FAST = { easy: 2.5, standard: 2.8, hard: 3.1 }, CARE = { easy: 5, standard: 14, hard: 12 }, HELP = { easy: 0.35, standard: 0.6, hard: 0.7 }, WALL = { easy: 3, standard: 4, hard: 8 }, CALLS = { easy: 3, standard: 12, hard: 18 };
 // WALL: swordsmen and archers who wait below the fort. WATCH: how long all of them are on their guard after a camp has fallen. ARGUE: seconds after that until the lords agree. HEARD: what a rider who comes through takes away. THINKS: how long a lord thinks about it. CALLS: how many men a lord calls in when he has read a letter. CARE: how long the wounded Sultan lies among the swords
 const open = (c) => c.state === 'camp' || c.state === 'fight';
 
@@ -38,7 +38,7 @@ export const diwani = {
     sights: [['well', 73, 101], ['haystack', 76, 104], ['cart', 98, 72], ['well', 101, 70]],
   }),
   story: '<b>Emperor Krishnadevaraya</b> had ruled for only a few months. The Sultan of Bidar had called his lords together, and they were riding south as they did almost every year. But it was no longer one army. The Sultan ruled in name, and each lord had his own land, his own camp and his own plans. The emperor’s old minister Timmarasu had looked at their tents. “Do not fight five men,” he said. “Fight one man, five times.”',
-  hint: 'Beat the lords one after another while they still wait for each other, and keep the Sultan alive.',
+  hint: 'Beat the lords one after another while they still wait for each other, and keep the Sultan safe.',
 
   setup(g) {
     begin(g, { c: CAMPS.map(() => ({ state: 'camp', first: 0, hear: 0, t: 0 })), left: ARGUE[g.difficulty], watch: 60, beaten: 0, riders: 0, said: {}, sultan: 0, back: 0, came: 0 }); for (const p of g.players) { p.age = 4; p.popCap = 400; }
@@ -66,7 +66,7 @@ export const diwani = {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'krishnadevaraya', 'Emperor Krishnadevaraya'), S = mine(g, 1).find((u) => u.sultan), done = (end, over) => { T.end = end; g.over = over; }; mend(g); this.dress(g);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), all = mine(g, 1), of = (k) => all.filter((u) => u.camp === k && !u.fled && !u.rider), live = () => T.c.map((c, k) => k).filter((k) => open(T.c[k]));
     if (!K) return done('king', 'defeat'); if (T.dead) return done('sultan', 'defeat'); if (us.length < 7) return done('spent', 'defeat');
-    if (g.time > 8) once('five', 'Five camps, and a wide gap between each of them.', CAMPS[2].at); if (g.time > 26) once('roads', 'Their letters go by the roads. Put horsemen on them before you strike.', ROADS[0].post);
+    if (g.time > 8) once('five', 'Five camps, and a wide gap between each of them. They are still on their guard. Wait until they quarrel, and then strike one camp with everybody.', CAMPS[2].at); if (g.time > 26) once('roads', 'Their letters go by the roads. Put a few horsemen into each white ring before the army strikes: three of them stop a rider.', ROADS[0].post);
     for (const u of us) if (u.hp < u.maxHp && !u.path && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.005); // rest heals
 
     // ---- those who go home
@@ -110,12 +110,12 @@ export const diwani = {
 
     // ---- the Sultan rides out to meet you
     const main = us.length ? mid(us) : K;
-    if (S && !T.sultan && open(T.c[2]) && T.c[2].state === 'fight') { T.sultan = 1; S.fled = false; S.post = null; once('rides', 'The Sultan himself is riding out. Take care whom you strike!', S, true); }
+    if (S && !T.sultan && open(T.c[2]) && T.c[2].state === 'fight') { T.sultan = 1; S.fled = false; S.post = null; once('rides', 'The Sultan himself is riding out. He must not be hurt badly: when he is down, take the men back at once.', S, true); }
     if (S && T.sultan === 1) {
       if (!S.order) { const foe = near(g, 0, S, 26).sort((a, b) => far(a, S) - far(b, S))[0]; if (foe && T.c[2].state === 'fight') g.cmdAttack([S], foe); else walk(g, S, CAMPS[2].at, 5); }
-      if (S.hp < S.maxHp * 0.5 || S.fled) { T.sultan = 2; T.hurt = g.time; say(g, 'The Sultan is down! Take the men back from him, or he is lost!', true); ping(g, S); }
+      if (S.hp < S.maxHp * 0.5 || S.fled) { T.sultan = 2; T.hurt = g.time; say(g, 'The Sultan is down! Take the men back from him, a bowshot away, or he is lost!', true); ping(g, S); }
     }
-    if (T.sultan === 2) { if (!S || S.dead || S.fled) { T.dead = 1; return; } S.order = null; S.path = null; if (g.time > T.hurt + CARE[lvl] || !near(g, 0, S, 4).length) { T.sultan = 3; S.fled = true; S.home = g.time; once('carried', 'The Sultan is wounded. His men are carrying him away.', S); for (const u of of(2)) if (!u.lord && u.id % 2) { u.home = g.time; u.fled = true; } } }
+    if (T.sultan === 2) { if (!S || S.dead || S.fled) { T.dead = 1; return; } S.order = null; S.path = null; if (lvl !== 'hard') S.hp = Math.max(S.hp, S.maxHp * (0.5 - (g.time - T.hurt) / 26)); /* his guards hold their shields over him for a while: time to call the men back */ if (g.time > T.hurt + CARE[lvl] || !near(g, 0, S, 4).length) { T.sultan = 3; S.fled = true; S.home = g.time; once('carried', 'The Sultan is wounded. His men are carrying him away.', S); for (const u of of(2)) if (!u.lord && u.id % 2) { u.home = g.time; u.fled = true; } } }
     if (T.sultan === 1 && !S) { T.dead = 1; return; }
 
     // ---- the rest fall back to Kovilkonda and stand there
@@ -147,7 +147,7 @@ export const diwani = {
     T.c.forEach((c, k) => { if (!open(c)) return; const n = mine(g, 1).filter((u) => u.camp === k && !u.fled && !u.rider).length; out.push({ text: `${CAMPS[k].of}: ${n} men${c.pack ? ', packing' : c.hear ? ', thinking' : c.state === 'fight' ? ', fighting' : ''}`, bad: !!c.hear }); });
     if (T.sultan === 1 && S) out.push({ text: `Sultan Mahmud: ${Math.round((S.hp / S.maxHp) * 100)}%`, bad: S.hp < S.maxHp * 0.7 }); return out;
   },
-  risks: (g) => { const K = mine(g, 0, 'krishnadevaraya')[0]; return [...(K ? [alive('Emperor Krishnadevaraya', K)] : []), { text: 'Sultan Mahmud must live', bad: g.task.sultan === 1 || g.task.sultan === 2 }]; },
+  risks: (g) => { const K = mine(g, 0, 'krishnadevaraya')[0]; return [...(K ? [alive('Emperor Krishnadevaraya', K)] : []), { text: 'Keep Sultan Mahmud safe', bad: g.task.sultan === 1 || g.task.sultan === 2 }]; },
 
   truth: '<b>What happened in 1509:</b> the armies met at a place called Diwani. Nobody knows today where it was. The lords fought side by side that day, as one army; the five separate camps are ours. Sultan Mahmud was wounded, and his lords took him back. The new emperor followed them and won again near Kovilkonda. Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later. Mahmud was a ruler without power, held by his own ministers. Emperor Krishnadevaraya later helped him back to his throne and took a title from it. It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy.',
   ending(g) {

@@ -103,13 +103,13 @@ export const kasahrada = {
   act(g, key) {
     const T = g.task; if (key !== 'shut' || T.shut || !T.came) return;
     T.shut = g.time; T.full = T.came === HOST.length ? 1 : 0; const H = at('Hide', 2, -2);
-    for (const [type, n] of [['dharavarsha', 1], ['bhil', 9], ['spearman', 9]]) for (const u of put(g, type, 0, NARROW.x - 1, NARROW.y - 1 + (type === 'bhil' ? 2 : 0), n, 5)) u.lock = 1;
+    for (const [type, n] of [['dharavarsha', 1], ['bhil', 9], ['spearman', 9]]) for (const u of put(g, type, 0, NARROW.x - 1, NARROW.y - 1 + (type === 'bhil' ? 2 : 0), n, 5)) { u.lock = 1; u.firm = 1; }
     say(g, T.came === HOST.length ? 'A drum on the mountain! Dharavarsha closes the narrow way. Now nobody can bring them water.' : 'Dharavarsha closes the way too early. Some are still outside, and they will attack him from behind.', T.came < HOST.length); ping(g, NARROW); ping(g, H);
   },
 
   tasks(g) {
     const T = g.task, Q = mine(g, 0, 'naiki')[0], G = mine(g, 1, 'muizz')[0], out = [], lock = mine(g, 0).some((u) => u.lock && lives(u));
-    LORDS.forEach((l, k) => { if (!T.met[k]) out.push(`Show the king to ${l.name}`); });
+    LORDS.forEach((l, k) => { if (!T.met[k]) out.push(`Lead Rani Naiki Devi with the child king to ${l.name}`); });
     if (T.came) out.push({ text: 'Their thirst', bar: T.dry });
     if (!T.came) out.push(`They will be here in ${clock(Math.max(0, HOST[0].t - g.time))}`); else if (!T.shut) out.push(T.came < HOST.length || g.time < IN ? 'Let them all come through the narrow way' : { text: 'Close the narrow way behind them', bad: true }); else out.push(lock ? 'Dharavarsha holds the narrow way' : { text: 'The narrow way is open again', bad: true });
     out.push('Keep them from the river', G ? `Wound Muhammad of Ghor${health(G)}` : 'Beat the army of Ghor', `Keep Rani Naiki Devi and the child safe${health(Q)}`);

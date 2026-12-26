@@ -45,3 +45,10 @@ Later things: the road of 1957, the statue, the guest house. The temple of Bhava
 
 ## Free
 Trees, single glades, birds.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 7.3 by 8.4 km at the scale of the field. Cut by `python3 tools/geo/bigland.py pratapgad`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Koyna outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the tracks. There is no level room for a village.
+- **No room for a base:** there is no level ground of 17 by 17 tiles within 90 steps of the player that is not nearer to the enemy.

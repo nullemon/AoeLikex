@@ -66,3 +66,10 @@ Trees, fields, animals, houses.
 
 ## What may be fought over, and what not
 Camp, ring, gate, walls, the train of carts. **Not:** the houses of the town, the shrines and old Chandel stones by the lake, the ghat as a bathing place. Nobody spoils the water of the lake. Bullocks and horses are not hurt; that the hungry men ate them is not shown.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 8.3 by 9.6 km at the scale of the field. Cut by `python3 tools/geo/bigland.py jaitpur`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of nala outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 100, 121; 28 tiles to walk from where the player begins, 115 from the enemy.

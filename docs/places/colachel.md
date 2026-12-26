@@ -84,3 +84,10 @@ The number of houses is our choice: no source counts them.
 
 ## What may be fought over, and what not
 The fort, its powder house and sheds, the batteries and the beach are fought over. **The church is never a target** and no gun may be aimed at it. In truth the Dutch shot at it on landing, and the powder that blew up in August lay inside it; the game puts the powder under a roof of its own. The village and its people are not a target. The temple of Mandaikadu lies about 3 km down the coast, outside the land.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 6.7 by 8.2 km at the scale of the field. Cut by `python3 tools/geo/bigland.py colachel`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed; the sea. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Colachel stream outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 9, -12; 48 tiles to walk from where the player begins, 94 from the enemy.

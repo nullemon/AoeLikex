@@ -35,3 +35,10 @@ The city of today, Rankala lake, roads and dams. The great temple of the town is
 
 ## Free
 Trees, fields, wells.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 15.9 by 18.3 km at the scale of the field. Cut by `python3 tools/geo/bigland.py kolhapur`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 97, 124; 79 tiles to walk from where the player begins, 90 from the enemy.

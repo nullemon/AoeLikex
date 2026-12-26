@@ -2,6 +2,7 @@
 // forestkings: paths (by the back paths to four kings, everybody at the king himself, then the great king), three (only the three southern ones), front (by the roads, at whoever stands there), rush (straight at the great king), idle.
 // kanchi: mercy (one king after another, all set free, then the battle in the open), one (keeps the first), keep (keeps all three), gate (straight at the gate), idle.
 // puri (Pulakeshin II, chapter 2): ebb (everybody over the western ford at low water, the quay, the ships, then the town), half (only half the men go over), town (over the middle ford straight at the town), slow (starts for the ford only when the water falls), idle.
+import { O } from '../../js/missions/kit.js';
 import * as file from '../../js/missions/samudragupta_far.js';
 import * as sea from '../../js/missions/pulakeshin_puri.js';
 export const GOOD = { forestkings: ['paths'], kanchi: ['mercy'], puri: ['ebb'] }, BAD = { forestkings: ['front', 'rush', 'idle'], kanchi: ['keep', 'gate', 'idle'], puri: ['town', 'idle'] };
@@ -9,7 +10,7 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.f
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to, slack = 2) => { if (far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3)) g.cmdMove([u], to.x, to.y, false); };
 const at = (g, us, foe) => { const w = us.filter((u) => !u.order || u.order.id !== foe.id); if (w.length) g.cmdAttack(w, foe); };
-const here = (army, p, r = 9) => army.filter((u) => far(u, p) < r).length >= army.length * 0.7, S = (x, y) => ({ x: 29 + x, y: 29 + y });
+const here = (army, p, r = 9) => army.filter((u) => far(u, p) < r).length >= army.length * 0.7, S = (x, y) => ({ x: O + x, y: O + y });
 const WAYS = { 3: [S(75, 62), S(87, 72)], 0: [S(75, 62), S(60, 80), S(56.5, 75)], 1: [S(75, 33.6), S(62, 38), S(47, 43)], 2: [S(36, 31), S(34, 24)], 4: [S(58, 82)] }, FRONTS = { 3: [S(107, 63)], 0: [S(66, 54)], 1: [S(42, 25)], 2: [S(45, 4)], 4: [S(60, 80)] };
 let game = null, step = 0, turn = 0;
 export const PLAY = {

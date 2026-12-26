@@ -18,6 +18,8 @@ Each is bought once, stands in the queue of its building like a soldier, can be 
 | Stronger Cannon Wheels | Elephant Yard, Shahi | Cannon shoot 10% farther | 200 wood, 200 gold | 60 s | Akbar designed gun carriages himself to make his cannon more accurate ([Mughal artillery](https://en.wikipedia.org/wiki/Mughal_artillery)). |
 | Great Capital | Royal Hall, Shahi | The kingdom can hold 250 people instead of 200 | 1500 food, 1000 wood, 800 stone, 400 gold | 120 s | A rule of the game (the owner's wish of 26 December): the last step of the people limit is bought. Megasthenes describes Pataliputra as a very large city with many gates and towers ([Pataliputra](https://en.wikipedia.org/wiki/Pataliputra)). |
 
+A second kind of learning, the studies of the Vidyapitha, of which many run at the same time, is told in [vidyapitha.md](vidyapitha.md).
+
 How much each one gives (10 to 20 percent) is a rule of the game, not a measured fact. "Farther" for the gun carriages stands for a better aim.
 
 Left out: stone wedges for the quarry (no Indian source was found) and stores of stone in the towers (the text that should name them, the Arthashastra, book II, could not be opened from here). No animal is used up or harmed by any of these; the oxen of the cart are only drawn as its yoke.

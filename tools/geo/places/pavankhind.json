@@ -48,5 +48,6 @@
   {"line": ["50, 30", "58, 29", "66, 37"], "width": 5}
  ],
  "town": [],
- "starts": ["Pass", "Army"]
+ "starts": ["Pass", "Army"],
+  "far": {"size": "small", "base": false}
 }

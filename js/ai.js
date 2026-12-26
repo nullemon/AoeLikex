@@ -1,7 +1,8 @@
 // Computer opponent. Plays by the same rules as the player (same costs, same build times).
 import { barred } from './kingdoms.js';
 import { UNITS, BUILDINGS, AGES } from './data.js';
-import { wish } from './improve.js';
+import { wish, IMPROVEMENTS } from './improve.js';
+import { wishStudy, begin } from './vidya.js';
 import { Rampart } from './rampart.js';
 import { LOT, offOf } from './market.js';
 import { onWay } from './regions.js';
@@ -10,6 +11,7 @@ import { onWay } from './regions.js';
 // rest: seconds between two waves (60 where nothing is said).
 // walls: from when it walls its town (from the second age on), and masons: how many villagers work on that. wonder: from when it thinks of a wonder, if it is strong.
 // gains: from when it buys improvements (js/improve.js), gainRest: seconds between two, gainMen: soldiers it wants to have first.
+// learnAt: from when it builds the Vidyapitha (js/vidya.js), studies: how many studies it lets run at the same time. A study is paid out of what is left, like an improvement, so soldiers still come.
 // raid: how many horsemen go after villagers, and from when. nerve: a wave turns back when fewer than this part of it is left.
 // mercy: until then it lets a weak enemy live. A wave goes home when it has pulled down two buildings or been in the town for a minute and a half.
 // At any time it then sends no more than the wave, and an enemy without soldiers is given time to recover.
@@ -19,9 +21,9 @@ import { onWay } from './regions.js';
 // soft (Standard): the beginning of an open match, until `until`. It pays only the visits listed: from when, and with how many at least and at most. Such a troop goes home when half of it is lost,
 // or when it has done what a mild rival comes for (enough below). No riders hunt villagers yet, and no more than `army` soldiers are raised.
 const LEVELS = {
-  easy: { think: 2.2, villagers: 14, firstAttack: 810, wave: 4, waveGrow: 1, waveMax: 12, rest: 240, mercy: 1500, raid: 0, raidAt: 0, nerve: 0, spare: 2, age2: 960, age3: 1400, age4: 1900, walls: 0, masons: 0, menders: 1, wonder: 2400, gains: 1230, gainRest: 200, gainMen: 4, late: 1800, last: 3600, waveLate: 15, moreHands: 14, people: 60 },
-  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700, gains: 480, gainRest: 80, late: 1200, last: 1500, waveLate: 42, moreHands: 32, people: 100, pack: 19, wallMost: 45, soft: { until: 1110, army: 12, visits: [[560, 5, 7], [830, 8, 10]] } },
-  hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500, gains: 330, gainRest: 45, late: 900, last: 1350, waveLate: 60, moreHands: 48, people: 160 },
+  easy: { think: 2.2, villagers: 14, firstAttack: 810, wave: 4, waveGrow: 1, waveMax: 12, rest: 240, mercy: 1500, raid: 0, raidAt: 0, nerve: 0, spare: 2, age2: 960, age3: 1400, age4: 1900, walls: 0, masons: 0, menders: 1, wonder: 2400, gains: 1230, gainRest: 200, gainMen: 4, learnAt: 1320, studies: 1, late: 1800, last: 3600, waveLate: 15, moreHands: 14, people: 60 },
+  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700, gains: 480, gainRest: 80, learnAt: 560, studies: 2, late: 1200, last: 1500, waveLate: 42, moreHands: 32, people: 100, pack: 19, wallMost: 45, soft: { until: 1110, army: 12, visits: [[560, 5, 7], [830, 8, 10]] } },
+  hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500, gains: 330, gainRest: 45, learnAt: 420, studies: 4, late: 900, last: 1350, waveLate: 60, moreHands: 48, people: 160 },
 };
 // what an army is made of when nothing is known about the enemy
 const MIX = { spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45, longbowman: 0.9, khandait: 1.3, pattabaz: 1.3, mahashila: 0.3, thrower: 0.3 };
@@ -57,7 +59,7 @@ export class AI {
   // everything needed to carry on after loading a saved game
   save() {
     const o = {};
-    for (const k of ['t', 'wave', 'known', 'phase', 'phaseT', 'sent', 'lastAttack', 'lastRaid', 'rebalanceT', 'rebuffed', 'full', 'since', 'razed', 'nextGain', 'visits', 'small']) o[k] = this[k];
+    for (const k of ['t', 'wave', 'known', 'phase', 'phaseT', 'sent', 'lastAttack', 'lastRaid', 'rebalanceT', 'rebuffed', 'full', 'since', 'razed', 'nextGain', 'nextStudy', 'visits', 'small']) o[k] = this[k];
     return { ...o, attackers: [...this.attackers], raiders: [...this.raiders], walls: this.walls && this.walls.save() };
   }
   restore({ walls, ...o }) {
@@ -100,6 +102,7 @@ export class AI {
     if (this.walls && p.age >= 2 && g.time > this.cfg.walls && vills.length >= 12 && army.length >= (this.pack ? 12 : 3) && (this.walls.crew = this.pack ? 1 : this.cfg.masons + (this.yard ? 1 : 0))) this.walls.update(town, blds, vills, this.pack && blds.filter((b) => b.def.passive && !b.def.sacred).length >= this.cfg.wallMost ? { ...keep, wood: 1e9, stone: 1e9 } : keep, !threat); // enough wall: only mended from then on
     if (!threat) this.mend(blds, vills);
     if (!threat && !this.final && g.time > this.cfg.gains && g.time > (this.nextGain || 0) && army.length >= (this.cfg.gainMen || 6)) this.improve(blds, army, keep, p);
+    if (!threat && !this.final && g.time > this.cfg.learnAt && g.time > (this.nextStudy || 0) && army.length >= 4) this.study(blds, keep, p, units);
     this.train(blds, army, keep, p);
 
     // --- defence: everyone at home responds to an attack on the base
@@ -159,6 +162,7 @@ export class AI {
       ['stable', n('stable') < 1 && vc >= 14 && soldiers >= 4],
       ['market', !g.mission && !BUILDINGS.market.unseen && n('market') < 1 && vc >= 13 && (t > 540 || ['stone', 'iron', 'wood'].some((r) => this.gone(r)))],
       ['age' + next, t > this.cfg['age' + next] && g.readyToAdvance(this.owner) && !g.advancing(this.owner) && !['stone', 'iron'].some((r) => p.res[r] < AGES[next].cost[r] && this.lost(r))],
+      ['vidya', !g.mission && !BUILDINGS.vidya.unseen && n('vidya') < 1 && t > this.cfg.learnAt && vc >= 14 && soldiers >= 4], // the seat of learning, once the town stands and a few soldiers guard it
       ['barracks', this.pack && p.res.wood > 700 && n('barracks') < 3 && vc >= 16],
       ['lookout', !g.mission && n('lookout') < 1 && t > 300 && vc >= 10], // a watchtower at the edge of the town, on the side of the enemy
       ['tower', n('tower') < 1 && t > 420],
@@ -231,8 +235,13 @@ export class AI {
 
   // One improvement at a time, out of what is left after the next building or age and a few soldiers.
   improve(blds, army, keep, p) {
-    const w = wish(this.g, blds, army, (r) => p.res[r] - 0.6 * (keep[r] || 0) - (r === 'food' ? 120 : 60));
+    const spare = (r) => p.res[r] - 0.6 * (keep[r] || 0) - (r === 'food' ? 120 : 60), w = wish(this.g, blds, army, spare);
     if (w && !this.g.cmdTrain(w.b, w.k)) this.nextGain = this.g.time + this.cfg.gainRest;
+  }
+  // The studies of the Vidyapitha have a turn of their own, half as long: they run side by side, and what pays early is taken first (wishStudy in js/vidya.js).
+  study(blds, keep, p, units) {
+    const spare = (r) => p.res[r] - 0.6 * (keep[r] || 0) - (r === 'food' ? 120 : 60), s = wishStudy(this.g, blds, units, spare, this.cfg.studies || 1);
+    if (s && !begin(this.g, s.b, s.k)) this.nextStudy = this.g.time + this.cfg.gainRest / 2;
   }
 
   // How many of a newer kind of soldier it wants, judged by his class alone.

@@ -28,3 +28,10 @@ The lake of Rajsamand and its dam (17th century), Nathdwara (17th century), Kank
 
 ## Free
 Trees, fields, and the houses of the village: three inside the stockade, three before it on the west. We found no plan. Nobody attacks the ones before it.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 47 by 20 km at the scale of the field. Cut by `python3 tools/geo/bigland.py mohi`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Banas outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round -5, 86; 32 tiles to walk from where the player begins, 67 from the enemy.

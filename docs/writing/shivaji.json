@@ -47,7 +47,7 @@
   "goals": [
    "Break the army of Bijapur",
    "Take its elephants alive",
-   "Keep Shivaji Maharaj alive"
+   "Keep Shivaji Maharaj safe"
   ],
   "messages": [
    "The valley is quiet. They are cooking their meal.",
@@ -86,7 +86,7 @@
   "hint": "Strike from the side or from behind. Then ride away, let the horses rest, and strike again.",
   "goals": [
    "Drive Rustam Zaman from the field",
-   "Keep Shivaji Maharaj alive",
+   "Keep Shivaji Maharaj safe",
    "Keep at least half the horsemen"
   ],
   "messages": [
@@ -213,7 +213,7 @@
   "goals": [
    "Hold Chakan for twelve minutes",
    "March out with a third of the men",
-   "Keep Firangoji Narsala alive"
+   "Keep Firangoji Narsala safe"
   ],
   "messages": [
    "Rain! No gun will fire until it stops.",
@@ -254,7 +254,7 @@
   "goals": [
    "Make Kartalab Khan ask for terms",
    "Do not let their army out at the far end",
-   "Keep Shivaji Maharaj alive"
+   "Keep Shivaji Maharaj safe"
   ],
   "messages": [
    "The whole column is in the forest. Close the road behind it.",
@@ -421,7 +421,7 @@
   "hint": "Keep your riders close to the pack train and leave the enemy’s gun camp alone.",
   "goals": [
    "Bring twenty loads to the pass in the south",
-   "Keep Shivaji Maharaj alive"
+   "Keep Shivaji Maharaj safe"
   ],
   "messages": [
    "Dust in the north. Daud Khan has not slept, and neither have we.",
@@ -465,7 +465,7 @@
   "goals": [
    "Take the siege camp below Salher",
    "The fort must not fall",
-   "Keep Moropant Pingle and Prataprao Gujar alive"
+   "Keep Moropant Pingle and Prataprao Gujar safe"
   ],
   "messages": [
    "From the wall: smoke in the west. Our riders are coming!",
@@ -515,7 +515,7 @@
   "goals": [
    "Climb into Panhala unseen",
    "Drive out the soldiers of the fort or defeat their commander",
-   "Keep Kondaji Farzand alive"
+   "Keep Kondaji Farzand safe"
   ],
   "messages": [
    "Each man gives the next his hand. Help them all up.",
@@ -635,7 +635,7 @@
   "hint": "Use the wood wisely: trees across the road stop the army that comes to help the fort, and ladders bring the men over the wall.",
   "goals": [
    "Take Ponda before Bahlol Khan arrives",
-   "Keep Chhatrapati Shivaji Maharaj alive"
+   "Keep Chhatrapati Shivaji Maharaj safe"
   ],
   "messages": [
    "Muhammad Khan is digging too. He has found our mine.",
@@ -783,7 +783,7 @@
   "hint": "Follow Bahirji through the dark and leave loads behind when the pursuers come close.",
   "goals": [
    "Bring Chhatrapati Shivaji Maharaj and ten men to the fort Patta",
-   "Keep Chhatrapati Shivaji Maharaj alive"
+   "Keep Chhatrapati Shivaji Maharaj safe"
   ],
   "messages": [
    "Sidhoji holds them. He says: ride on.",

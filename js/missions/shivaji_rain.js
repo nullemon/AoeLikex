@@ -37,7 +37,7 @@ export const panhala = {
   lights: (g) => g.ents.filter((e) => !e.dead && (e.type === 'camp' || e.lit || e.type === 'town' || e.type === 'litter')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'litter' ? 1.7 : 3.4 })),
 
   judge(g) {
-    const T = g.task, us = soldiers(g, 0).filter((u) => u.type !== 'litter'), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60; hero(g, 'bajiprabhu', 'Bajiprabhu Deshpande');
+    const T = g.task, us = soldiers(g, 0).filter((u) => u.type !== 'litter'), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60; hero(g, 'bajiprabhu', 'Bajiprabhu Deshpande', true);
     const box = T.litters.map((id) => { const u = g.byId.get(id); return u && !u.dead ? u : null; }), king = box[T.king], R = sees(g), riders = foes.filter((u) => u.rider);
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'Heavy rain hides your men. In light rain they see further. The riders in the west follow whoever they find first.'); }
     if (!T.lull && pour(g) < 0.6) { T.lull = 1; say(g, 'The rain slackens for a moment. Keep away from their lamps until it pours again.'); }
@@ -182,7 +182,7 @@ export const chakan = {
   setup(g) {
     begin(g, { dig: 0, foiled: 0, meet: 0, inner: 0, blown: 0, wave: 0, next: 50, said: 0, lost: 0, n: 0, wet: -1 }); know(g, () => 0); mapped(g);
     clear(g, (e) => far(e, HEART) < 15 || GUNS.some(([x, y]) => far(e, cell([x, y])) < 3) || far(e, LAGER) < 5 || far(e, SHAFT) < 4); ramparts(g, plain); quarter(g, BAZAR, [[12, 17]], 19);
-    calm(raise(g, 'town', 0, Math.round(HEART.x) - 6, Math.round(HEART.y) - 1)); calm(raise(g, 'storehouse', 0, Math.round(HEART.x) - 5, Math.round(HEART.y) + 5)); calm(raise(g, 'house', 0, Math.round(HEART.x) - 6, Math.round(HEART.y) - 6));
+    calm(raise(g, 'town', 0, Math.round(HEART.x) - 6, Math.round(HEART.y) - 1)); calm(raise(g, 'storehouse', 0, Math.round(HEART.x) - 8, Math.round(HEART.y) + 5)); calm(raise(g, 'house', 0, Math.round(HEART.x) - 6, Math.round(HEART.y) - 6));
     GUNS.forEach(([x, y], k) => { const all = [...put(g, 'siegegun', 1, C + x, C + y), ...put(g, 'swordsman', 1, C + x + 2, C + y + 1, many(g, 3), 2), ...put(g, 'matchlockman', 1, C + x + 2, C + y - 1, many(g, 2), 2)]; station(all); all[0].dir = 4; });
     for (const [x, y] of [[-3, -2], [2, -3], [4, 2], [-5, 3]]) calm(raise(g, 'camp', 1, Math.round(LAGER.x) + x, Math.round(LAGER.y) + y));
     put(g, 'firangoji', 0, HEART.x + 3, HEART.y); put(g, 'mavala', 0, DOOR.x - 4, DOOR.y - 1, 14, 3); put(g, 'mavala', 0, TOWER.x - 5, TOWER.y + 6, 10, 3); put(g, 'matchlockman', 0, DOOR.x - 3, DOOR.y - 5, 10, 2); put(g, 'archer', 0, DOOR.x - 3, DOOR.y + 4, 8, 2);
@@ -242,7 +242,7 @@ export const chakan = {
     const T = g.task, F = mine(g, 0, 'firangoji')[0], us = soldiers(g, 0).length, least = Math.ceil(T.n / 4), out = [{ text: `Hold Chakan: day ${Math.min(53, 1 + Math.floor(g.time / END * 53))} of 53`, bar: Math.min(1, g.time / END) }];
     if (T.blown) out.push('The tower is gone: hold the gap'); else if (T.told && T.dig > 0) out.push({ text: T.meet > 1 ? 'Your men are digging against them' : 'They are digging towards the north-eastern tower', bar: T.meet > 1 ? T.meet / 20 : T.dig, bad: T.meet <= 1 });
     if (T.inner) out.push(T.inner === 'up' ? 'The second wall stands' : { text: 'Building the second wall', bar: (T.work || 0) / 16 });
-    out.push(wet(g) > 0.5 ? 'Rain: no gun fires' : 'Dry weather: the guns fire', `Your men: ${us}. With fewer than ${least} you lose the fort`, { text: `Keep Firangoji Narsala alive${health(F)}`, bar: F ? F.hp / F.maxHp : 0 }); return out;
+    out.push(wet(g) > 0.5 ? 'Rain: no gun fires' : 'Dry weather: the guns fire', `Your men: ${us}. With fewer than ${least} you lose the fort`, { text: `Keep Firangoji Narsala safe${health(F)}`, bar: F ? F.hp / F.maxHp : 0 }); return out;
   },
   risks: (g) => { const T = g.task; return [T.lost > 0 && { text: `They hold the fort ${Math.floor(T.lost)} of 15`, bad: true, more: true }, alive('Firangoji Narsala', mine(g, 0, 'firangoji')[0]), atLeast(soldiers(g, 0).length, Math.ceil(T.n / 4))]; },
 
