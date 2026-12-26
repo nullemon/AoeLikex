@@ -1,3 +1,6 @@
 00:05.891  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
 aoi_gpu: rendering on OPTIX ['NVIDIA GeForce RTX 4060 Laptop GPU']
 00:10.422  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt_mend\_px34328.png'
+00:13.219  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt_mend\_px34328.exr'
+00:26.047  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt_mend\_px34328.png'
+00:33.016  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt_mend\_px34328.png'

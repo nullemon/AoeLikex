@@ -8,3 +8,8 @@ exit 1  LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavi
     import __main__ as P, subprocess, shutil, fcntl; c = P.CASTS[0]; os.makedirs(c, exist_ok=True); f = os.path.join(c, ALL); run = lambda *a: subprocess.run([sys.executable, os.path.abspath(__file__), *a], check=True, stdout=subprocess.DEVNULL)
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ModuleNotFoundError: No module named 'fcntl'
+exit 1  LAYER=front ARMY_ONLY=1 NEAR=250 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=16 BOX=.285,.64,.32,.459 MARCH=80-119/1920@24 python3 tools/blender/pavilion.py render-out/startarmy army:road
+  File "C:\Users\Admin\Downloads\Age of India\AoeLikex\tools\blender\start_march.py", line 99, in figures
+    import __main__ as P, subprocess, shutil, fcntl; c = P.CASTS[0]; os.makedirs(c, exist_ok=True); f = os.path.join(c, ALL); run = lambda *a: subprocess.run([sys.executable, os.path.abspath(__file__), *a], check=True, stdout=subprocess.DEVNULL)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'fcntl'
