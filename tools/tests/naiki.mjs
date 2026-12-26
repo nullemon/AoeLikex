@@ -15,7 +15,7 @@ for (const id of chapter === 'all' ? Object.keys(PLAY) : [chapter]) for (const d
     if (process.env.TRACE && n % 600 === 0) { const F = men(g, 1), I = men(g, 0); console.log(Math.round(g.time), 'own', I.length, 'hp', Math.round(I.reduce((s, u) => s + u.hp, 0)), 'foe', F.length, 'hp', Math.round(F.reduce((s, u) => s + u.hp, 0)), 'dry', g.task.dry.toFixed(2), 'queen', Math.round(I.find((u) => u.type === 'naiki')?.hp || 0)); }
     if (++n % 45 === 0) PLAY[id](g, mode, men(g, 0));
     if (n === 30 * 240) { // saved in the middle, loaded, and played on from there
-      const s = freeze(g, null), r = thaw(s).game, a = JSON.parse(s), b = JSON.parse(freeze(r, null));
+      const s = JSON.stringify({ ...JSON.parse(freeze(g, null)), luck: seed * 7919 }), r = thaw(s).game, a = JSON.parse(s), b = JSON.parse(freeze(r, null));
       for (const k in a) if (!['at', 'luck', 'players'].includes(k) && JSON.stringify(a[k]) !== JSON.stringify(b[k])) { saved += ` DIFF ${k}`; if (talk) console.log(JSON.stringify(a[k]).slice(0, 300), '//', JSON.stringify(b[k]).slice(0, 300)); }
       saved = saved || ` saved ${Math.round(s.length / 1024)} KB`; g = r;
     }
