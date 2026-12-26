@@ -855,6 +855,38 @@ export const UNITS = {
     brief: 'Go out by night and nail it up. It fires by day.',
     desc: 'It breaks walls by day. By night its crew sleeps: ride out and nail it up, so that it cannot fire.',
   },
+  // ---- the campaign of Lachit Borphukan (js/missions/lachit_*.js). Everybody wears the clothes of others until his own are drawn: the lists are in docs/places/<battle>.md, "Figures to be made".
+  lachit: {
+    name: 'Lachit Borphukan', art: 'guardsman', hp: 700, atk: 18, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.6, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: he is never seen dying
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    brief: 'The Ahom king’s governor of the west.',
+    desc: 'The Ahom king’s governor of the west and commander of his army. If he falls, all is lost. Wounds heal slowly away from the fight.',
+  },
+  // ---- itakhuli (js/missions/lachit_itakhuli.js)
+  baghhazarika: {
+    name: 'Bagh Hazarika', art: 'swordsman', hp: 420, atk: 15, armor: 2, range: 0.6, cooldown: 1.3, speed: 2.9, los: 6, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.44, bonus: {},
+    brief: 'He knows the way up the hill in the dark.',
+    desc: 'An officer of the Ahom army, a Muslim of Assam. According to tradition he knew the way up the hill in the dark. Guards notice him late.',
+  },
+  potbearer: {
+    name: 'Man with a Water Pot', art: 'villager', hp: 48, atk: 5, armor: 0, range: 0.5, cooldown: 1.4, speed: 2.8, los: 5, pop: 1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
+    brief: 'Pours water into a gun. Fills his pot at the bank.',
+    desc: 'He carries a pot of river water. Beside a gun that nobody guards he pours it into the mouth. The pot is filled again at the bank below the wall. He is no match for a soldier.',
+  },
+  firuzkhan: {
+    name: 'Firuz Khan', art: 'savar', hp: 620, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: true, // he was chased to the Manas and captured: beaten, he rides out
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'The emperor’s faujdar of Guwahati.',
+    desc: 'The emperor’s faujdar of Guwahati. He holds a far post with few men, and help is many days away down the river.',
+  },
+  fortgun: {
+    name: 'Gun of Itakhuli', art: 'cannon', sight: 'siegegun', hp: 240, atk: 90, armor: 2, range: 16, cooldown: 7, speed: 0.9, los: 17, pop: 0,
+    cls: 'gun', cost: {}, time: 1, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 1.8, bonus: {},
+    brief: 'A gun with water in it is silent for a day.',
+    desc: 'It stands on the hill and reaches the river and every road. Water poured into its mouth by night keeps it silent the next day. Men who stand beside it alone take it.',
+  },
   // ---- soldiers and machines of single kingdoms, in open matches (js/kingdoms.js, docs/weapons.md). own: only those kingdoms train him; rest: everybody else
   // does. pierce: so much of the armour does not count; sweep: how many men near him one stroke can hit; frail: how much more a shot hurts him.
   longbowman: {
