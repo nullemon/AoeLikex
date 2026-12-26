@@ -1,0 +1,196 @@
+{
+ "title": "The plain south of Koilkonda (Kovilkonda), 1509",
+ "centre": [
+  16.6,
+  77.74
+ ],
+ "km": [
+  44,
+  50
+ ],
+ "size": [
+  78,
+  90
+ ],
+ "north": 0,
+ "steep": 7,
+ "slope": 4,
+ "narrow": 1,
+ "pocket": 60,
+ "smooth": 60,
+ "marks": {
+  "Home": "88, 90",
+  "Golconda": "100, 44",
+  "Ahmadnagar": "43, 99",
+  "Bidar": "53, 59",
+  "Parenda": "17, 73",
+  "Bijapur": "68, 22",
+  "Kovilkonda": [
+   16.7586,
+   77.7888
+  ],
+  "Foot": "39, 19"
+ },
+ "river": [
+  {
+   "name": "stream",
+   "width": 2,
+   "bank": 1,
+   "line": [
+    [
+     16.8085,
+     77.7297
+    ],
+    [
+     16.7723,
+     77.7532
+    ],
+    [
+     16.7181,
+     77.772
+    ],
+    [
+     16.6864,
+     77.7673
+    ],
+    [
+     16.6638,
+     77.772
+    ],
+    [
+     16.6277,
+     77.7954
+    ],
+    [
+     16.5825,
+     77.8048
+    ],
+    [
+     16.5282,
+     77.8048
+    ],
+    [
+     16.5011,
+     77.7973
+    ],
+    [
+     16.4559,
+     77.8142
+    ],
+    [
+     16.4107,
+     77.8189
+    ],
+    [
+     16.3655,
+     77.8376
+    ]
+   ],
+   "ford": [
+    "56.5, 40.5",
+    "75, 51",
+    "94, 66"
+   ],
+   "fordwide": 8
+  }
+ ],
+ "road": [
+  {
+   "name": "west",
+   "line": [
+    "Home",
+    "Ahmadnagar"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "middle",
+   "line": [
+    "Home",
+    "Bidar"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "east",
+   "line": [
+    "Home",
+    "94, 66",
+    "Golconda"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "golconda-bidar",
+   "line": [
+    "Golconda",
+    "75, 51",
+    "Bidar"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "golconda-bijapur",
+   "line": [
+    "Golconda",
+    "88, 28",
+    "Bijapur"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "bidar-bijapur",
+   "line": [
+    "Bidar",
+    "56.5, 40.5",
+    "Bijapur"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "ahmadnagar-bidar",
+   "line": [
+    "Ahmadnagar",
+    "46, 78",
+    "Bidar"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "ahmadnagar-parenda",
+   "line": [
+    "Ahmadnagar",
+    "27, 89",
+    "Parenda"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "parenda-bidar",
+   "line": [
+    "Parenda",
+    "33, 67",
+    "Bidar"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "retreat",
+   "line": [
+    "Bijapur",
+    "53, 23",
+    "Foot"
+   ],
+   "clear": 4
+  }
+ ],
+ "level": [],
+ "woods": "plains",
+ "trees": {
+  "edge": 0.2,
+  "hill": 0.2,
+  "slope": 0.3,
+  "plain": 0.02,
+  "forest": 0.5
+ }
+}

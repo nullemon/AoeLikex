@@ -5,7 +5,7 @@
     python3 tools/blender/footheroes.py <outdir> sheet:<unit>                 all eight directions into the game's sheet
     python3 tools/blender/footheroes.py <outdir> look:<unit,unit>             what is rendered so far, enlarged and at true size (look.png)
     python3 tools/blender/footheroes.py <outdir> check:<unit>                 builds the figure and puts it into every pose; draws nothing
-    units: chandbibi, tanaji, jaimal, patta, jaja, suryaji, udaybhan, kanhoji, moropant, firangoji, shaistakhan, ranapunja, dharavarsha, kadambavasa, devabhata, paranjothi, ratipala, ranamalla, alauddin, surjanhada, forestking, puriking, suryajikakde, kondaji, annajidatto, killedar, chanakya
+    units: chandbibi, tanaji, jaimal, patta, jaja, suryaji, udaybhan, kanhoji, moropant, firangoji, shaistakhan, ranapunja, dharavarsha, kadambavasa, devabhata, paranjothi, ratipala, ranamalla, alauddin, surjanhada, forestking, puriking, suryajikakde, kondaji, annajidatto, killedar, chanakya, muhammadkhan; axeman and miner (workers at Ponda)
 
 Sultana Chand Bibi, about 45. Known: Ferishta, who lived in the Deccan then, writes that she came to the gap in the wall in armour, with a veil and a drawn sword.
 Ours: a coat of mail over a long dark green robe, the white veil below the eyes and the shawl over her hair, the straight sword with a basket, her face. The picture
@@ -30,6 +30,9 @@ Chanakya, teacher of Chandragupta Maurya: the books that tell of him are centuri
 white cotton, palm leaves tied between two boards at his side. No weapon, no mark of any faith; he never fights and has no pictures of it.
 The commander of Panhala in March 1673, for Bijapur (killedar). Known: he was killed in the fight; his name is not told (docs/campaigns.md). Ours: everything we see of him: a coat of mail over a long ivory coat
 with a red border, a gilded helmet with a spike, steel on the forearms, a full dark beard, sabre and round shield.
+Muhammad Khan, commander of Ponda for Bijapur, 1675. Known: he held the fort for about a month and was spared (docs/campaigns.md). Ours: everything we see of him: about fifty-five, a padded coat of dark green, the large pale turban of the
+Deccan, a grey beard, steel on the forearms, the keys of the fort at his belt.
+The men with axes and the miners at Ponda: that they were there is told; their clothes are ours, after Grant Duff's words on the foot soldiers. The axeman has a coil of rope, the miner a basket on his back.
 The campaign of Emperor Krishnadevaraya (he on foot, Timmarasu, Figueiredo, Prince Virabhadra, Tirumala Rautaraya, the stonecutters): sources and what is ours stand in vijaya.py.
 The player's colour is on the sash, the ring of the shield and the border of her shawl.
 """
@@ -75,6 +78,10 @@ GEAR['alauddin'] = man('#c08a5e', 'quilt', ('#3a2230', '#d8ae48', '#e8c46a'), '#
 TEAL, MAROON, OLDGOLD = '#1c6470', '#8a1f3a', '#d9a640'
 GEAR['surjanhada'] = man('#b07a4c', 'tunic', edged(TEAL, (.012, OLDGOLD), (.012, MAROON)), MAROON, torque=True, beads=True, dagger=True, hem=.262)
 GEAR['killedar'] = man('#b07a4c', 'mail', '#efe4c6', '#c99a3e', mail=pe.MAIL, sleeve='#efe4c6', long='#efe4c6', beard='full', tache='up', hat='helmet', metal='#d0a24a', spire=True, torque=True, dagger=True, hem=.275)
+PINE = '#35543c'
+GEAR['muhammadkhan'] = man('#b98256', 'quilt', (PINE, '#c9b26a', '#8a2430'), '#efe4ca', edge=GLD, sleeve=PINE, long=PINE, beard='full', grey=True, tache='droop', torque=True, dagger=True, hem=.275)
+GEAR['axeman'] = dict(skin='#8a5230', torso='tunic', coat=edged('#7c7440', (.010, '#e6d6ae')), skirt=edged('#7c7440', (.012, '#e6d6ae')), sleeve='#7c7440', dhoti=edged('#e9dcbc', (.012, '#5a3820')), nopleat=True, hem=.180, beard=None, tache='up', hat='pagri', plain=True, cloth=TEAM, trim=CRM, shins=None, barefoot=False)
+GEAR['miner'] = dict(skin='#7a4727', torso='bare', dhoti=edged('#b99a72', (.012, '#6e4a2c')), pleat=('#c4a67e', '#8e7048'), hem=.165, beard='short', tache='droop', hat='pagri', plain=True, cloth=TEAM, trim=CRM, shins=None, barefoot=True)
 BRICK, NIGHT, MUSTARD = '#9a3f22', '#263a52', '#b07f28'
 GEAR['suryajikakde'] = man('#8f5630', 'quilt', (BRICK, '#e0b878', CRM), '#efe2c2', plain=True, edge=GLD, sleeve=BRICK, long=BRICK, beard='short', tache='up', torque=True, shins='greave', hem=.235)
 GEAR['kondaji'] = man('#8a5230', 'tunic', edged(NIGHT, (.010, '#c98a3a')), '#6a2a1a', plain=True, tache='up', dagger=True, **SHORT)
@@ -90,14 +97,15 @@ GEAR['figueiredo'] = man('#d9a27a', 'tunic', '#6a1f22', '#6a1f22', sleeve='#6a1f
 GEAR['virabhadra'] = man('#a86c42', 'quilt', (BLUEG, '#7fb7b4', GLD), '#e0a52c', edge=GLD, sleeve=BLUEG, long=None, tache='thin', hat='knot', hip=edged('#e6b02a', (.012, GLD), (.014, MAD)), dhoti=edged('#e6b02a', (.014, GLD), (.012, MAD)), hem=.215, shins='anklet', barefoot=True, torque=True, beads=True)
 GEAR['rautaraya'] = man('#8a5230', 'lamellar', OCHRE2, '#7a2a1c', cols=(HIDE, '#a5835a'), long=None, dhoti=edged(OCHRE2, (.014, GLD), (.014, '#5e1f14')), hem=.250, beard='full', tache='droop', grey=True, shins='greave', guards=True, shawl=True, torque=True)
 GEAR['stonecutter'] = dict(skin='#7a4727', torso='bare', dhoti='#cbbd9c', pleat=('#d8ccb0', '#a59674'), hem=.160, beard=None, tache='up', hat='wrap', trim='#b9b0a0', shins=None, barefoot=True)
-SKIRTS = dict(krishnadevarayafoot=('#f8f2e2', 1.06, GLD), figueiredo=('#6a1f22', .46, '#e3b45c'), killedar=('#efe4c6', 1.02, '#9a2a1c'), suryajikakde=(BRICK, .70, '#5e2313'), kondaji=(NIGHT, .50, '#c98a3a'), annajidatto=(MUSTARD, 1.10, MAD), surjanhada=(TEAL, .84, OLDGOLD), suryaji=(MOSS, .52, GLD), udaybhan=(YELLOW, .88, MAD), kanhoji=('#f3ead4', .92, MAD), moropant=('#86a9c6', 1.08, '#f3ead4'), firangoji=(INDIGO, .66, GLD), shaistakhan=('#a7c79a', 1.22, FOREST), dharavarsha=('#7a1a1e', .88, GLD), kadambavasa=('#6b2a5a', .86, GLD),
+SKIRTS = dict(muhammadkhan=(PINE, 1.02, '#8a2430'), krishnadevarayafoot=('#f8f2e2', 1.06, GLD), figueiredo=('#6a1f22', .46, '#e3b45c'), killedar=('#efe4c6', 1.02, '#9a2a1c'), suryajikakde=(BRICK, .70, '#5e2313'), kondaji=(NIGHT, .50, '#c98a3a'), annajidatto=(MUSTARD, 1.10, MAD), surjanhada=(TEAL, .84, OLDGOLD), suryaji=(MOSS, .52, GLD), udaybhan=(YELLOW, .88, MAD), kanhoji=('#f3ead4', .92, MAD), moropant=('#86a9c6', 1.08, '#f3ead4'), firangoji=(INDIGO, .66, GLD), shaistakhan=('#a7c79a', 1.22, FOREST), dharavarsha=('#7a1a1e', .88, GLD), kadambavasa=('#6b2a5a', .86, GLD),
               devabhata=('#5a4630', .74, '#c98a3a'), ratipala=(FOREST, .92, GLD), ranamalla=('#7a4a26', .78, GLD), alauddin=('#3a2230', 1.10, GLD))      # cloth, length, hem
 for k, (c, cut, _) in SKIRTS.items():
     if cut > .8: GEAR[k]['dhoti'] = c; GEAR[k]['boot'] = (*GEAR[k]['boot'][:2], c)      # what shows below or beside the coat is of the same cloth
-SIZES = {'krishnadevarayafoot': .76, 'stonecutter': .72, **{k: .75 for k in ('timmarasu', 'figueiredo', 'virabhadra', 'rautaraya', 'killedar', 'suryajikakde', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'forestking', 'puriking', 'chanakya')}, 'chandbibi': .76, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
-KIN = dict(krishnadevarayafoot='swordsman', timmarasu='villager', figueiredo='matchlockman', virabhadra='swordsman', rautaraya='swordsman', stonecutter='villager', chanakya='villager', chandbibi='swordsman', tanaji='swordsman', jaimal='swordsman', patta='swordsman', jaja='swordsman', ranapunja='archer', forestking='archer', dharavarsha='archer', kadambavasa='cholaguard', suryajikakde='cholaguard',
+SIZES = {'krishnadevarayafoot': .76, 'stonecutter': .72, 'axeman': .73, 'miner': .72, 'muhammadkhan': .75, **{k: .75 for k in ('timmarasu', 'figueiredo', 'virabhadra', 'rautaraya', 'killedar', 'suryajikakde', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'forestking', 'puriking', 'chanakya')}, 'chandbibi': .76, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
+WORKERS = {'stonecutter': 'mine', 'axeman': 'attack', 'miner': 'mine'}      # what each does all day
+KIN = dict(muhammadkhan='swordsman', axeman='villager', miner='villager', krishnadevarayafoot='swordsman', timmarasu='villager', figueiredo='matchlockman', virabhadra='swordsman', rautaraya='swordsman', stonecutter='villager', chanakya='villager', chandbibi='swordsman', tanaji='swordsman', jaimal='swordsman', patta='swordsman', jaja='swordsman', ranapunja='archer', forestking='archer', dharavarsha='archer', kadambavasa='cholaguard', suryajikakde='cholaguard',
            **{k: 'swordsman' for k in ('killedar', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'puriking')})      # whose movements they share
-SPARED = tuple(k for k in KIN if k != 'stonecutter')      # nobody sees them dying: struck, they only reel
+SPARED = tuple(k for k in KIN if k not in WORKERS)      # nobody sees them dying: struck, they only reel
 
 for k, v in KIN.items():
     pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if not (k in SPARED and q[0] in ('die', 'rot'))]
@@ -105,12 +113,13 @@ for k, v in KIN.items():
         if v in table: table[k] = table[v]
 pe.SETS['chanakya'] = [('idle', 12, '', lambda i, n: teacher(i, n)), ('walk', pe.NW, '', None), ('hurt', 2, '', lambda i, n: teacher(0, 12, 14 - 6 * i))]; pe.TIMES['chanakya'] = {'idle': 6.4}; pe.TWIN['chanakya'] = {}      # he never lifts a hand against anybody
 pe.SETS['timmarasu'], pe.TIMES['timmarasu'], pe.TWIN['timmarasu'] = pe.SETS['chanakya'], pe.TIMES['chanakya'], {}      # the minister speaks and does not fight
-pe.SETS['stonecutter'], pe.TWIN['stonecutter'], _n = [], {}, 0      # a stonecutter stands, walks and breaks stone with his long hammer
-for q in (next(s for s in pe.SETS['villager'] if s[0] == a) for a in ('idle', 'idle2', 'walk', 'mine', 'hurt', 'die', 'rot')):
-    pe.SETS['stonecutter'].append(q); o = mv.V[q[0]][2] if q[0] in mv.V else range(q[1]); pe.TWIN['stonecutter'].update({_n + i: _n + list(o).index(x) for i, x in enumerate(o) if list(o).index(x) != i}); _n += q[1]
-pe.TIMES['stonecutter'] = {a: x for a, x in pe.TIMES['villager'].items() if a in ('idle', 'idle2')}
+for who, work in WORKERS.items():      # a worker stands, walks and works: a stonecutter breaks stone with his long hammer
+    pe.SETS[who], pe.TWIN[who], _n = [], {}, 0
+    for q in (next(s for s in pe.SETS['villager'] if s[0] == a) for a in ('idle', 'idle2', 'walk', work, 'hurt', 'die', 'rot')):
+        pe.SETS[who].append(q); o = mv.V[q[0]][2] if q[0] in mv.V else range(q[1]); pe.TWIN[who].update({_n + i: _n + list(o).index(x) for i, x in enumerate(o) if list(o).index(x) != i}); _n += q[1]
+pe.TIMES['axeman'] = pe.TIMES['miner'] = pe.TIMES['stonecutter'] = {a: x for a, x in pe.TIMES['villager'].items() if a in ('idle', 'idle2')}
 pe.OWN = (*pe.OWN, *KIN); ma.SIZES.update(SIZES); ma.JOB = JOB; X.SIZE = SIZES[WHO_]; pe.WHAT = WHO_
-gu.ARMS.update(krishnadevarayafoot={'sword': ma.khanda()}, figueiredo=gu.ARMS['matchlockman'], virabhadra={'sword': ma.khanda()}, rautaraya={'sword': ma.khanda(True)}, stonecutter={'pick': vi.sledge}, killedar={'sword': gu.sabre}, kondaji={'sword': ma.firangi()}, annajidatto={'sword': gu.sabre}, chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
+gu.ARMS.update(muhammadkhan={'sword': gu.sabre}, krishnadevarayafoot={'sword': ma.khanda()}, figueiredo=gu.ARMS['matchlockman'], virabhadra={'sword': ma.khanda()}, rautaraya={'sword': ma.khanda(True)}, stonecutter={'pick': vi.sledge}, killedar={'sword': gu.sabre}, kondaji={'sword': ma.firangi()}, annajidatto={'sword': gu.sabre}, chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
                devabhata={'sword': ma.khanda(True)}, paranjothi={'sword': ma.khanda(True)}, ratipala={'sword': ma.khanda()}, ranamalla={'sword': ma.khanda(True)}, alauddin={'sword': gu.sabre}, surjanhada={'sword': ma.khanda(True)}, puriking={'sword': ma.khanda(True)})
 
 
@@ -226,6 +235,24 @@ def men(J, role, sp, pel, hd, gold):
     if role == 'killedar':      # mail to the hip over the long coat, steel on the forearms
         c, cut, h = SKIRTS[role]; J['after'] = robed(c, mail_rows(), cut, .34, h); st = mat('#c3ccd0', .32, .45)
         for q in 'LR': loft([(.030, .020, .018, -.012), (.0, .037, .036, -.004), (-.050, .039, .037, .001), (-.110, .032, .031, .002), (-.160, .0265, .0255)], st, J['el' + q], sub=3, seg=16)
+    if role == 'muhammadkhan':      # steel on the forearms, a broad wine-red sash, the keys of the fort
+        st, iron = mat('#c3ccd0', .32, .45), mat('#8f979c', .35, .6); vi.sash(pel, '#8a2430')
+        for q in 'LR': loft([(.030, .020, .018, -.012), (.0, .037, .036, -.004), (-.050, .039, .037, .001), (-.110, .032, .031, .002), (-.160, .0265, .0255)], st, J['el' + q], sub=3, seg=16)
+        g = joint(pel, (.092, -.118, .010)); tube(ringpts(.026, .026, 0, n=16), .0050, iron, g, closed=True, seg=5); g.rotation_euler = (R(80), 0, R(35))
+        for k in range(3): q = joint(g, (.020 * math.sin(k - 1), -.024, .004 * k)); q.rotation_euler = (0, 0, R(-20 + 20 * k)); rod((0, 0, 0), (0, -.080, 0), .0052, iron if k % 2 else gold, q, seg=6); box(.020, .018, .007, (.011, -.070, 0), iron if k % 2 else gold, q)
+    if role == 'axeman':      # a coil of rope from the shoulder to the hip
+        hemp = mat('#c9ab70', .95)
+        for k in range(3): tube([on(a, z + .0085 * k, .026 + .004 * (k % 2)) for a, z in ((-28, .262), (0, .205), (30, .140), (62, .070), (92, .035), (125, .050), (155, .105), (180, .165), (205, .220), (235, .262), (270, .285), (305, .285))], .0070, hemp, sp, closed=True, seg=6)
+        g = joint(sp, (-.125, -.020, .120)); g.rotation_euler = (R(30), R(4), 0); rod((0, 0, -.22), (0, 0, .30), .0130, mat('#8a5a30', .8), g, seg=8); st = mat('#aab4b8', .35, .4); box(.030, .044, .050, (0, 0, .265), st, g); mesh([(x, -y, z) for y, w, h in ((.02, .012, .024), (.115, .003, .060)) for x in (-w, w) for z in (.265 - h, .265 + h)], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (1, 5, 7, 3), (0, 2, 6, 4)], st, g, smooth=False)      # his axe on his back, while it is not in his hands
+        belt, last = list(g.children_recursive), J['after']
+        def after(J, p, d, anim, i, item):
+            last(J, p, d, anim, i, item)
+            for o in belt: o.hide_render = item == 'axe'
+        J['after'] = after
+    if role == 'miner':      # an empty basket for earth on his back, on two cords
+        g = joint(sp, (-.150, 0, .130)); g.rotation_euler = (0, R(-96), 0); dyed([(.060, .118, .118), (.040, .120, .120), (.005, .100, .100), (-.030, .052, .052)], pe.weave('check', 16, .030, '#c8954a', '#8a5a24', '#6d4014'), g, n=1, amp=0, dark=0, seg=64); tube(ringpts(.119, .119, .060, n=24), .0095, mat('#7a4a1c', .8), g, closed=True, seg=6)
+        for y in (1, -1): tube([(-.105, y * .062, .205), (-.02, y * .082, .285), (.075, y * .078, .235), (.095, y * .085, .150), (.030, y * .125, .085), (-.085, y * .085, .070)], .0062, mat('#c9ab70', .9), sp, seg=6)
+    if role in WORKERS: return
     if role == 'udaybhan':      # four plates and steel sleeves
         st = mat('#c3ccd0', .32, .45)
         for q in 'LR': loft([(.030, .020, .018, -.012), (.0, .037, .036, -.004), (-.050, .039, .037, .001), (-.110, .032, .031, .002), (-.160, .0265, .0255)], st, J['el' + q], sub=3, seg=16)
@@ -298,11 +325,11 @@ if __name__ == '__main__':
     elif CHECK: check()
     elif SHEET:
         X.assemble(WHO_)
-        if WHO_ == 'stonecutter': manifest(lambda m: m['units'][WHO_]['anims'].update(attack=m['units'][WHO_]['anims']['mine'], build=m['units'][WHO_]['anims']['mine']))
+        if WHO_ in WORKERS: manifest(lambda m: m['units'][WHO_]['anims'].update(dict.fromkeys(('attack', 'build'), m['units'][WHO_]['anims'][WORKERS[WHO_]])))
         if WHO_ in SPARED: manifest(lambda m: m['units'][WHO_]['anims'].update(die=m['units'][WHO_]['anims']['hurt']))
     else:
         if len(JOB) > 2:
             at = {}; [at.setdefault(f[0], n) for n, f in enumerate(pe.frames_of(WHO_))]
-            os.environ['FR'] = JOB[2] if JOB[2] != 'test' else ','.join(str(n) for n in (at['idle'], at['walk'] + 2, at['attack'] + 2, at['attack'] + 4))
+            os.environ['FR'] = JOB[2] if JOB[2] != 'test' else ','.join(str(n) for n in ((at['idle'], at['walk'] + 2, at[WORKERS[WHO_]] + 3, at[WORKERS[WHO_]] + 7) if WHO_ in WORKERS else (at['idle'], at['walk'] + 2, at['attack'] + 2, at['attack'] + 4)))
         X.render_dir(WHO_, int(JOB[1])); print('done', sys.argv[1], ':'.join(JOB))
     if os.path.exists(X.TMP): os.remove(X.TMP)
