@@ -683,3 +683,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 AGAIN=2 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_story_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes birnarayan:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:6
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 0,12,24,36,48,60,72,84
