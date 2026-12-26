@@ -181,7 +181,7 @@ export const varkala = {
 
   ending(g) {
     if (g.over === 'victory') return ['Both borders hold', 'Both borders had held with one army. Now the Dutch had to wait for ships, and Travancore could breathe.'];
-    const lost = 'One army was not enough for two borders this time. Send men south sooner, and bring them back faster.';
+    const T = g.task, lost = { fort: T.blown ? 'The powder blew up, and without it the fence could not be held. Keep the grenadiers away from the powder.' : 'Too few men stood behind the fence when the gates were attacked. Leave about half the army in the wooden fort.', south: 'The south was left alone too long. Send men to the southern post before the horsemen come, and keep them there until the riders are driven off.', few: 'Too many men fell. Fight from behind the fence and at the post, not in the open.', king: 'The Maharaja stood too near the fighting. Keep him behind the men.' }[T.end] || 'One army was not enough for two borders this time. Send men south sooner, and bring them back faster.';
     return [{ king: 'Maharaja Marthanda Varma is wounded and carried away', fort: 'The wooden fort is lost', south: 'The south is open', few: 'Too few are left' }[g.task.end] || 'The winter is lost', lost];
   },
 };

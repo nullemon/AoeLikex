@@ -89,3 +89,5 @@ All of this is **ours**, added when the battle was built:
 - Forty-two nobles put to death: **not found again**. The number was taken over from docs/campaigns.md without a page; it must be found in a source with its page, or the half sentence must go from the truth text.
 
 **Eased for a slow hand (Easy and Standard):** men who stand idle behind the fence go by themselves for the nearest enemy at a gate that is attacked, and back to where they stood when the gate is free again. On Hard every attack needs its order. The Company and its allies are 0.9 strong on Standard (was 1.0). When the powder blows up the Company sends 14 kept-back soldiers (was 8), so that a careless player still loses about half the time. Ours.
+
+**Defeat sheets:** each way of losing (fort with or without the powder blown, the south, too few, the Maharaja) has its own advice.
