@@ -6,8 +6,8 @@
 const COURSE=[[0,.25,.2,0,0],[60,.3,.25,0,0],[130,.75,.4,0,0],[165,.95,.8,0,0],[195,1,.6,.08,0],[240,1,.45,.22,0],[300,1,.45,.5,0],[420,1,.6,.85,.2],[620,1,.55,.85,.3],[680,1,.4,.45,0],[720,.9,.3,.15,0],[765,.7,.25,0,0],[845,.28,.2,0,0],[1300,.22,.2,0,0],[1e7,.22,.2,0,0]];
 //          seconds, weather from, its pace, people at work before, camera from, camera to [zoom, x, y]
 const SHOTS={wide:[11,62,9,45,[.92,94,127],[1,94.5,127.5]],drops:[10,206,1,60,[1.65,95.6,124.4],[1.74,96,124.6]],
- pud1:[5,222,1,70],pud2:[5,290,1,95],pud3:[5,370,1,125],pud4:[9,500,1,150],heavy:[10,540,1,165,[1.65,98.3,133.3],[1.74,98.5,133.5]],clear:[14,812,7.3,205,[1.02,94.5,127.5],[.92,94,127]]};
-const PUD=[1.9,82,135.5];for(const k of ['pud1','pud2','pud3','pud4'])SHOTS[k][4]=SHOTS[k][5]=PUD;SHOTS.pud4[5]=[2.8,82.4,139];SHOTS.pud4[6]=2; // still for two seconds, then softly down to where people wade
+ pud1:[5,222,1,70],pud2:[5,290,1,95],pud3:[5,370,1,125],pud4:[9,500,1,150],heavy:[10,540,1,165,[1.65,98.3,133.3],[1.74,98.5,133.5]],clear:[14,780,9.6,205,[1.02,94.5,127.5],[.92,94,127]]};
+const PUD=[1.9,82,135.5];for(const k of ['pud1','pud2','pud3','pud4'])SHOTS[k][4]=SHOTS[k][5]=PUD;SHOTS.pud4[5]=[2.2,82.3,137.6];SHOTS.pud4[6]=2; // still for two seconds, then softly down to where people wade
 let secs,w0,pace,prep,c0,c1,rest;const C=new W.sky.constructor(7,'open');C.keys=COURSE;
 window.setShot=(n)=>{window.SHOT=n;[secs,w0,pace,prep,c0,c1,rest]=SHOTS[n];window.SECS=secs;window.PREP=prep;C.back();t0=null};let t0=null;setShot(window.SHOT);
 const SIZE={house:2,storehouse:2,tower:2,farm:3},B={},made=[];

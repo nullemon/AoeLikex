@@ -118,6 +118,8 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
    d) Push to claude/laptop-reports: station/rain/*.jpg (the stills as they are) and station/rain.md: first line "stills ready" or what is wrong; the commit; the time per picture; free disk; the graphics card that Chrome used, if you can tell.
    STOP. Do not film until "rain: go" stands in this queue. If an answer changes the script, do part 1 again only for the shots named, e.g. `LOOK=1 node tools/film/rain.cjs film/rain pud4 clear`.
 
+   **rain: go** (27 December, the nine stills are approved). Get the newest branch first: tools/film/rain_scene.js has two small changes: the puddle shot ends less close (2.2 instead of 2.8), and the last shot begins a little earlier, with more cloud, so that one sees it grow lighter. Film with the NVIDIA card as in part 1. Look at the end of pud4 and at clear when they are done; new stills are not needed. The splash rings on dry ground, the bare fields and the tree that is felled stay as they are: it is the game. If the felled tree is seen to jump, write it down.
+
    PART 2: only after "rain: go".
    a) `node tools/film/rain.cjs film/rain`
       Eight shots, 69 seconds, 4140 pictures (time = 4140 x the time per picture, and a few minutes a shot before it starts). About 12 GB without loss, estimated from ten pictures. It may be stopped at any time (Ctrl+C) and started again with the same line: finished shots stay, a broken-off shot begins anew. One line for every finished shot comes into film/rain/shots.txt. Every shot has its .mkv (lossless picture) and .f32 (sound).
