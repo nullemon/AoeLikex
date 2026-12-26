@@ -96,3 +96,36 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
    - b) no orders on Easy, seed 1, the same battles; a battle without an order must end as lost within 30 minutes.
    - c) all other battles once: good plan, Medium, seed 1; no error.
    Report `station/villages2.md` in pieces, the first piece as soon as the eight battles named first are done. First line: can it go online, yes or no, and which battle should go back to its old form.
+
+21. `rain` (the thread "alien-purrfect-dragon", as soon as its present job is done, before 17 and 12; needs the NVIDIA card's Chrome and about 25 GB of disk): the rain film, from the game itself. Two parts with a stop between them. It films picture by picture with the clock held, so it does not matter how slow it is; other work may go on beside it, except measuring of speed.
+   - Base: the newest claude/wizardly-curie-rkbddg, own folder, all pictures of the game needed (assets). If tools/film/rain.cjs is not there: `it is on the branch` (md5 65bb71e5d0ecbbb5cfe8df787ca5ebe9; three new files, nothing else). Change nothing else: rain, puddles, land and sounds stay exactly as in the game. If something looks wrong in the game itself, write it down, do not mend it.
+   - Needs: node 18 or newer, ffmpeg in the PATH (or FFMPEG=full path), playwright-core or playwright, the installed Chrome (CHROME=full path if it is not found). Use what is already on the laptop from the tests; node finds a playwright in another folder with NODE_PATH. The script serves the game to itself; no server is needed.
+   - Commands are written for Git Bash, from the top folder of the game. In PowerShell set the words before `node` first: `$env:LOOK='1'; node tools/film/rain.cjs film/rain`, and remove them afterwards: `Remove-Item Env:LOOK`.
+   - film/rain is never committed to claude/wizardly-curie-rkbddg.
+
+   PART 1: stills and time. Then stop.
+   a) `LOOK=1 node tools/film/rain.cjs film/rain`
+      Nine stills in 3840x2160 in film/rain/look: wide_.5, drops_.5, pud1_.5, pud2_.5, pud3_.5, pud4_.95, heavy_.5, clear_.5, clear_.95 (shot 3, the puddle, is pud1 to pud4; shot 5 is clear).
+   b) `PREP=5 FROM=0 TO=.2 node tools/film/rain.cjs film/rain heavy`
+      Twelve pictures. Note the "s a picture" that it prints after 10. Then delete film/rain/heavy_part.mkv and film/rain/shots.txt.
+   c) Look at every still in full size. Wanted:
+      - the Royal Hall with its open court; no house in water, on a well, a tree or another house; no one standing on a roof
+      - no interface, no pointer, nobody fighting, no animal hurt
+      - wide: dry, clouds come. drops: first rain. pud1, pud2, pud3: the same place, never moved, the puddles larger each time
+      - pud4_.95: nearer; wet ground, rings of the drops and the feet of the basket carriers can be seen. Nobody has seen this one yet.
+      - clear_.95: clearly brighter than clear_.5 and heavy: sun, warm light on wet roofs, puddles shining. Nobody has seen this one yet either.
+      People may stand elsewhere in the film than in the stills: a still jumps to its moment.
+   d) Push to claude/laptop-reports: station/rain/*.jpg (the stills as they are) and station/rain.md: first line "stills ready" or what is wrong; the commit; the time per picture; free disk; the graphics card that Chrome used, if you can tell.
+   STOP. Do not film until "rain: go" stands in this queue. If an answer changes the script, do part 1 again only for the shots named, e.g. `LOOK=1 node tools/film/rain.cjs film/rain pud4 clear`.
+
+   PART 2: only after "rain: go".
+   a) `node tools/film/rain.cjs film/rain`
+      Eight shots, 69 seconds, 4140 pictures (time = 4140 x the time per picture, and a few minutes a shot before it starts). About 12 GB without loss, estimated from ten pictures. It may be stopped at any time (Ctrl+C) and started again with the same line: finished shots stay, a broken-off shot begins anew. One line for every finished shot comes into film/rain/shots.txt. Every shot has its .mkv (lossless picture) and .f32 (sound).
+   b) Look at each shot as soon as it is done, played, not only in stills: nothing jumps, the rain runs evenly, no one walks through a house, pud4 is still for two seconds and then comes nearer softly. A shot that must be done anew: delete its .mkv and .f32, start the same line again.
+   c) `node tools/film/rain_cut.cjs film/rain`
+      Joins the shots with soft dissolves, about 58 seconds, sound at -20 LUFS, the title "Age of India" at the end, and checks that every file decodes. Makes rain-4k.mp4 (at most 60 Mbit a second, so up to about 440 MB), rain.mp4 (1920x1080, 60 a second, up to about 55 MB), rain-small.mp4 (1280x720, up to about 22 MB), rain-sheet.jpg. After a shot was filmed anew: `AGAIN=1 node tools/film/rain_cut.cjs film/rain`.
+   d) Measure and write down: `ffmpeg -hide_banner -nostats -i film/rain/rain-4k.mp4 -vn -af ebur128=peak=true -f null -` (wanted: about -20 LUFS, true peak under -3 dB). If you can hear it: no click, no shock in the thunder, the voices soft. If nobody has listened, say so.
+   e) Deliver:
+      - to claude/laptop-reports, folder station/rain: rain.mp4, rain-small.mp4, rain-sheet.jpg, shots.txt, and the result in station/rain.md. Each must be under 95 MB.
+      - rain-4k.mp4 is NOT pushed anywhere: it stays on the laptop.
+      - rain-4k.mp4 and the eight lossless shots stay on the laptop until the owner says they may go. Write the full path into station/rain.md: the owner can open the 4K film there at once.
