@@ -25,6 +25,21 @@ The originals (QP 12, every picture a full key frame, 9.05 GB together) stay on 
 | `8_zoom_a` | Slow zoom from the furthest view down to the Royal Hall |
 | `8_zoom_b` | The same down to the Elephant Yard |
 
+## Filmed again on 27 December 2026 (commit `3415fb8`, the same way of filming)
+
+The sixteen clips above are unchanged. In these five there is no loose animal anywhere on the land: deer, sheep, cattle, dogs and birds were taken out by the scene.
+
+| Clip | What it shows |
+|---|---|
+| `6_siege_a2` | The siege again, same near view of the struck wall: foot, archers and matchlocks only. No cannon, no animal at all |
+| `6_siege_a3` | The same with the four war elephants of `6_siege_a` at the wall, for comparison. No cannon |
+| `7_rain_a2` | Heavy rain: 33 riders and 7 war elephants cross the wet field from left to right, near, the view stands still |
+| `5_elephants_b2` | `5_elephants_b` without loose animals |
+| `4_battle_a2` | `4_battle_a` without loose animals |
+
+- `7_rain_a2`: the game draws dry yellow dust behind hooves also on soaked ground in heavy rain. The scene leaves this dust out.
+- `6_siege_a2`, `6_siege_a3`: as before, the damage to the wall and the houses is set by the scene, and the soldiers are kept alive.
+
 ## How the copies were checked
 - One picture of each clip (at 3.55 s) was looked at in full size, the middle part: no blocks in grass or rain. The two rain clips were also laid beside their originals. The clips were not watched from beginning to end.
 - Likeness to the original (SSIM, first two seconds, 1 = the same), measured for eight clips: `1_ages_a` 0.993, `7_rain_a` 0.991, `7_rain_b` 0.989, `2_wall_a` 0.979, `6_siege_a` 0.956, `8_zoom_b` 0.929, `8_zoom_a` 0.929, `4_battle_b` 0.905. The other eight: not measured. Where the view zooms, fine grass is a little softer than in the original.
