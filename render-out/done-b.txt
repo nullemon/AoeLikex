@@ -639,3 +639,4 @@ OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ranthambore_
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft ahmednagar_murad_story_1 ahmednagar_murad_story_2 ahmednagar_murad_story_3 ahmednagar_murad_truth_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_story_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_truth_5
