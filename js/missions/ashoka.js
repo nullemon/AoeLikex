@@ -109,6 +109,7 @@ export const kalinga = {
     const king = mine(g, 0, 'ashoka')[0], weak = king && king.hp < king.maxHp * 0.4;
     if (weak && !T.weak) say('Samrat Ashoka is badly wounded. Pull him out of the fight!', true);
     T.weak = !!weak;
+    if (king) king.crown = 1; // see hero() in kit.js
     if (!king) { T.end = 'king'; g.over = 'defeat'; } else if (!camp) { T.end = 'camp'; g.over = 'defeat'; } else if (!hall) g.over = 'victory';
   },
 
