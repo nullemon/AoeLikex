@@ -33,3 +33,24 @@ Report: `WIDE-laptop.md`. Push after each part, use at most 10 processes at once
 ## C. The teaser clips
 
 The 16 finished clips in `film/shots` are too large to send. Make a copy of each at 1920x1080, 60 a second, H.264 with the graphics card's encoder, 20 Mbit a second, no sound, faststart (about 15 MB each), look at one picture of each for blocks in rain and grass, and push them with the contact sheet and README to `claude/laptop-reports` under `teaser/`. Then film again, the same way, only what the owner or the teaser's maker asks for.
+
+## D. Second look at the new battles (for the second account, in the cloud)
+
+Work on your branch `claude/vigilant-bell-0fwbxz` only; fetch every other branch by its name and only read it. Use Opus, also for every helper. No narrator or voice work, no pictures, no change to the game: this is a review. Read HANDOFF.md first (the owner's lasting rules) and `tools/BUILDERS.md`.
+
+The new battles, not online yet:
+
+| Branch | Campaigns | Texts |
+|---|---|---|
+| `claude/build-lachit` | Lachit Borphukan, Maharaja Marthanda Varma | docs/writing/lachit.json and the others there |
+| `claude/build-rudrama` | Rani Rudrama Devi, Samrat Skandagupta, Yashodharman | docs/writing |
+| `claude/build-chola` | Emperor Rajaraja Chola, Emperor Rajendra Chola | docs/writing |
+| `claude/wizardly-curie-rkbddg` | Tipu Sultan (texts only) | docs/writing/tipu |
+
+Your own reviews of 26 December (`REVIEW-new-battles.md`, `REVIEW-tipu.md`) stand: do not do them again.
+
+1. **Play, first and most important.** Serve each branch with `python3 tools/serve.py` and play in the browser as a slow newcomer with the mouse only, Standard, one order every 2.5 seconds. In this order: the battles of Rani Rudrama Devi, Samrat Skandagupta and Yashodharman (nobody has played them by hand yet), then the Chola battles A Jar of Water (`ganges`) and The War Gate (`srivijaya`). Three tries each at most. What was not clear, what came too late, what was unfair, what the defeat sheet said and whether that was the real cause. Leave out the battles of Lachit Borphukan and Maharaja Marthanda Varma: they were played and are being mended. The lands will still become larger, so say nothing about the size.
+2. **Were your findings taken?** Go through the points of your two reviews against the newest state of the three branches and of docs/writing/tipu: list only what is still open, with file and line and the better wording.
+3. **Not read yet:** the battles Colachel and Kayamkulam (`claude/build-lachit`): history and texts, in the way of your earlier reviews.
+
+Report in `docs/writing/REVIEW-new-battles-2.md` on your own branch, worst first. Push after each campaign, Rani Rudrama Devi's first, so that mending can begin at once.

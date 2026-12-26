@@ -908,3 +908,8 @@ LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavili
 LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=7680-7759/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=60-79/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=180-199/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+mkdir -p render-out/hallcourt2 && python3 tools/blender/hurt.py render-out/hallcourt2 sabha_fall > render-out/hallcourt2/sabha_fall.log 2>&1
+mkdir -p render-out/hallcourt2 && python3 tools/blender/hurt.py render-out/hallcourt2 sabha_a2_fall > render-out/hallcourt2/sabha_a2_fall.log 2>&1
+mkdir -p render-out/hallcourt2 && python3 tools/blender/hurt.py render-out/hallcourt2 sabha_a3 > render-out/hallcourt2/sabha_a3_hurt.log 2>&1
+mkdir -p render-out/hallcourt2/grow && python3 tools/blender/grow.py render-out/hallcourt2/grow sabha_a3 > render-out/hallcourt2/grow/sabha_a3.log 2>&1
+mkdir -p render-out/hallcourt2 && python3 tools/blender/soak.py render-out/hallcourt2 sabha_a4 > render-out/hallcourt2/sabha_a4_wet.log 2>&1
