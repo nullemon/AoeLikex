@@ -219,6 +219,9 @@ import vengi as ve
 GEAR['jannigadeva'] = {**GEAR['jannigadeva'], 'quiver': True}
 GEAR.update(ve.GEAR); KIN.update(jayasimha='rajput'); SIZES.update(jayasimha=.78); COATS.update(jayasimha='#8a8480'); CLOTHS.update(jayasimha=horse.king_cloth); KIN.update(saktivarman='rajput', satyashraya='rajput', bhima='elephant'); SIZES.update(saktivarman=.77, satyashraya=.79, bhima=.87); COATS.update(saktivarman='#8a4a22', satyashraya='#1c1718'); CLOTHS.update(saktivarman=horse.rajput_cloth, satyashraya=horse.king_cloth)
 TEAMS.update(ve.TEAMS); GEAR['bhimadriver'] = ve.GEAR['bhimadriver']; ROOM.update(bhima=ROOM['hastivarman'])
+# --- Emperor Rajendra Chola's march to the Ganges and raid on Srivijaya (about 1022 and 1025): sources and what is ours stand in rajendra.py
+import rajendra as rj
+GEAR.update(rj.GEAR); KIN.update(mahipala='rajput', indraratha='warelephant'); SIZES.update(mahipala=.79, indraratha=.87); COATS.update(mahipala='#cfc6b4'); CLOTHS.update(mahipala=horse.king_cloth); TEAMS.update(rj.TEAMS); ROOM.update(indraratha=ROOM['hastivarman'])
 # --- Samrat Skandagupta and Yashodharman against the Hunas (about 455 and 528): sources and what is ours stand in gupta.py
 import gupta as gp
 GEAR.update(gp.GEAR); GEAR['skandagupta'] = dict(GEAR['samudragupta'], cloak=True); MORTAL = ('hunaarcher', 'hunalancer', 'hunaroyal')      # common riders: they can be struck down
@@ -253,7 +256,7 @@ if WHO_ in ('muizz', 'nusratkhan', 'asafkhan', 'suhail', 'daudkhan', 'yusufadil'
 if WHO_ == 'porus': elephant.TEAL, elephant.INDIGO = '#7e1c1e', '#3a1216'      # his elephant's cloth is wine red
 if WHO_ == 'mansingh': elephant.TEAL, elephant.INDIGO, elephant.MADDER = '#24513c', '#17352a', '#8d9aa3'      # green cloth with steel
 if WHO_ in ('harsha', 'alha', 'govindrai', 'durgavati', *TEAMS): elephant.TEAL, elephant.INDIGO, elephant.MADDER = {**TEAMS, 'harsha': ('#6a2460', '#f0e2c0', '#a8327a'), 'alha': ('#d06a18', '#5a1d12', '#8e1f16'), 'govindrai': ('#1f4a72', '#16304c', '#b3241c'), 'durgavati': ('#efe6d0', '#9c1c24', '#2f6b4a')}[WHO_]
-HIDES = dict(ismailadil='#6f665e', chandraguptaking='#77706a', porus='#5f5751', mansingh='#6d645c', harsha='#857c72', alha='#6a625a', govindrai='#716860', durgavati='#7b736b', nizam='#79716a', khanofkara='#6a635c', ganapati='#5c544e', bhuvanaika='#746b63', samrathemu='#5a524c', kalingaking='#6b645e', hastivarman='#544c47', vishnugopa='#827970', valleyking='#665c50', bhima=ve.HIDE, mahadeva='#6a625c'); elephant.Beast = lambda kind, coat, *a, **k: _Jumbo(kind, HIDES.get(WHO_, coat), *a, **k)
+HIDES = dict(ismailadil='#6f665e', chandraguptaking='#77706a', porus='#5f5751', mansingh='#6d645c', harsha='#857c72', alha='#6a625a', govindrai='#716860', durgavati='#7b736b', nizam='#79716a', khanofkara='#6a635c', ganapati='#5c544e', bhuvanaika='#746b63', samrathemu='#5a524c', kalingaking='#6b645e', hastivarman='#544c47', vishnugopa='#827970', valleyking='#665c50', bhima=ve.HIDE, mahadeva='#6a625c', indraratha='#7b736b'); elephant.Beast = lambda kind, coat, *a, **k: _Jumbo(kind, HIDES.get(WHO_, coat), *a, **k)
 
 
 def khanda(ha):
@@ -297,7 +300,7 @@ def great_lance(ha):
     return g
 
 
-REST = dict(samudragupta=((-.02, -.34, .84), (-.42, -.46, 1)), **{k: ((.12, -.37, .76), (.20, -.36, 1)) for k in ('skandaprince', 'skandagupta', 'enemychief', 'hunachief', 'rudrama', 'prasaditya', 'jannigadeva', 'saktivarman', 'satyashraya', 'jayasimha', 'akbar', 'akbarboy', 'bairamkhan', 'daudkhan', 'duda', 'bhoj', 'shivsingh', 'medini', 'pulakeshin', 'hammira', 'jhala', 'udal', 'virama', 'nagarjuna', 'skanda', 'chandragupta', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'raibagan', 'ramshah', 'birnarayan', 'ugrasena', 'krishnadevaraya')})
+REST = dict(samudragupta=((-.02, -.34, .84), (-.42, -.46, 1)), **{k: ((.12, -.37, .76), (.20, -.36, 1)) for k in ('mahipala', 'skandaprince', 'skandagupta', 'enemychief', 'hunachief', 'rudrama', 'prasaditya', 'jannigadeva', 'saktivarman', 'satyashraya', 'jayasimha', 'akbar', 'akbarboy', 'bairamkhan', 'daudkhan', 'duda', 'bhoj', 'shivsingh', 'medini', 'pulakeshin', 'hammira', 'jhala', 'udal', 'virama', 'nagarjuna', 'skanda', 'chandragupta', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'raibagan', 'ramshah', 'birnarayan', 'ugrasena', 'krishnadevaraya')})
 if WHO_ in REST:      # at rest the axe leans on the shoulder and a sword points outwards, so that neither hides the face
     u_, _a = mh.UNIT[WHO_], dict(zip(('oR', 'ax'), REST[WHO_])); mh.UNIT[WHO_] = (lambda **k: u_[0](**{**_a, **k}), *u_[1:4], {**u_[4], **_a}, u_[5])
 
@@ -317,7 +320,7 @@ def larger(f, k):
     return g
 
 
-gu.ARMS.update(krishnadevaraya={'sword': larger(khanda, 1.12)}, rudrama={'sword': larger(khanda, 1.10)}, chhatradhara={'spear': lambda ha: joint(ha, (0, 0, 0))}, saktivarman={'sword': khanda}, skandaprince={'sword': khanda}, skandagupta={'sword': larger(khanda, 1.12)}, enemychief={'sword': khanda}, hunachief={'sword': larger(khanda, 1.06)}, hunaarcher=gu.ARMS.get('ghuridarcher', {}), hunalancer={'spear': gu.lance}, hunaroyal={'spear': gu.lance}, jayasimha={'sword': larger(khanda, 1.06)}, satyashraya={'sword': larger(khanda, 1.08)}, **{k: {'spear': gu.lance} if v[4] else {'sword': khanda} for k, v in ka.LORDS.items()}, chandragupta={'sword': larger(broad_blade, 1.10)}, seleucus={'spear': gu.lance}, pratap={'spear': great_lance, 'sabre': gu.sabre}, samudragupta={'sword': larger(battle_axe, 1.18)}, pulakeshin={'sword': larger(broad_blade, 1.18)}, hammira={'sword': larger(khanda, 1.14)}, muizz={'spear': gu.lance}, jhala={'sword': khanda}, udal={'sword': khanda}, virama={'sword': khanda}, hakimkhan={'spear': gu.lance}, ulughkhan={'spear': gu.lance}, nusratkhan={'spear': gu.lance, 'sabre': gu.sabre}, bajirao={'spear': great_lance, 'sabre': gu.sabre}, **{k: {'spear': gu.lance, 'sabre': gu.sabre} for k in SABRES if k not in ('nusratkhan', 'bajirao')}, **{k: {'spear': gu.lance} for k in BACK}, **{k: {'sword': khanda} for k in ('shivsingh', 'medini', 'nagarjuna', 'skanda', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'ramshah', 'birnarayan', 'ugrasena')}, akbar={'sword': larger(gu.sabre, 1.12)}, bairamkhan={'sword': mace}, daudkhan={'sword': mace}, **{k: {'sword': lambda ha: joint(ha, (0, 0, 0))} for k in UNARMED}, mujahidbeg={'spear': gu.lance}, nagasena={'spear': gu.lance})
+gu.ARMS.update(krishnadevaraya={'sword': larger(khanda, 1.12)}, rudrama={'sword': larger(khanda, 1.10)}, chhatradhara={'spear': lambda ha: joint(ha, (0, 0, 0))}, saktivarman={'sword': khanda}, mahipala={'sword': larger(khanda, 1.08)}, skandaprince={'sword': khanda}, skandagupta={'sword': larger(khanda, 1.12)}, enemychief={'sword': khanda}, hunachief={'sword': larger(khanda, 1.06)}, hunaarcher=gu.ARMS.get('ghuridarcher', {}), hunalancer={'spear': gu.lance}, hunaroyal={'spear': gu.lance}, jayasimha={'sword': larger(khanda, 1.06)}, satyashraya={'sword': larger(khanda, 1.08)}, **{k: {'spear': gu.lance} if v[4] else {'sword': khanda} for k, v in ka.LORDS.items()}, chandragupta={'sword': larger(broad_blade, 1.10)}, seleucus={'spear': gu.lance}, pratap={'spear': great_lance, 'sabre': gu.sabre}, samudragupta={'sword': larger(battle_axe, 1.18)}, pulakeshin={'sword': larger(broad_blade, 1.18)}, hammira={'sword': larger(khanda, 1.14)}, muizz={'spear': gu.lance}, jhala={'sword': khanda}, udal={'sword': khanda}, virama={'sword': khanda}, hakimkhan={'spear': gu.lance}, ulughkhan={'spear': gu.lance}, nusratkhan={'spear': gu.lance, 'sabre': gu.sabre}, bajirao={'spear': great_lance, 'sabre': gu.sabre}, **{k: {'spear': gu.lance, 'sabre': gu.sabre} for k in SABRES if k not in ('nusratkhan', 'bajirao')}, **{k: {'spear': gu.lance} for k in BACK}, **{k: {'sword': khanda} for k in ('shivsingh', 'medini', 'nagarjuna', 'skanda', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'ramshah', 'birnarayan', 'ugrasena')}, akbar={'sword': larger(gu.sabre, 1.12)}, bairamkhan={'sword': mace}, daudkhan={'sword': mace}, **{k: {'sword': lambda ha: joint(ha, (0, 0, 0))} for k in UNARMED}, mujahidbeg={'spear': gu.lance}, nagasena={'spear': gu.lance})
 
 
 def breastplate(sp):
@@ -586,6 +589,8 @@ def dress(J, role, sp, pel, hd):
     if role == 'skandaprince': ka.bare(hd); ve.hair_band(hd); J['shield'] = joint(J['elL'], (.0, .038, -.105)); ma.dhal(J['shield'], .150)
     if role == 'skandagupta': beaded_cap(hd); J['shield'] = joint(J['elL'], (.0, .038, -.105)); ma.dhal(J['shield'], .156)
     if role == 'enemychief': J['shield'] = joint(J['elL'], (.0, .038, -.105)); dark_shield(J['shield'], .150)
+    if role == 'mahipala': ka.bare(hd); rj.leaf_crown(hd); big_moustache(hd); armlets(J); upper_cloth(sp, '#e8861c', '#f0c25c'); J['shield'] = joint(J['elL'], (.0, .038, -.105)); ma.dhal(J['shield'], .152)
+    if role == 'indrarathaking': wound_turban(hd, '#2f6b3a', '#f0b83c'); big_moustache(hd); broad_collar(sp, (GLD, '#1f8f5a'), 3); armlets(J)
     if role == 'oldrani': ka.rani(J, sp, pel, hd, '#e8e4dc')      # the same king's dress, the hair white
     if role == 'ranimessenger': ka.letter_tube(sp)
     if role == 'mahadevaking': wound_turban(hd, '#7a1a22', '#f0b83c'); big_moustache(hd); broad_collar(sp, (GLD, '#b0202a'), 3); armlets(J); J['tall'] = 1.06
@@ -765,6 +770,7 @@ if WHO_ in ELE:
         if kind == 'samrathemu': steel_plates(b); trunk_plates(b)
         if kind == 'chandraguptaking': rings_of_gold(b, True); M.extra = (sunshade(1.50, .42, 'white', 'cream'), Vector((-.60, 0, 1.55)), None, (0, 0, 0))
         if kind in ('ganapati', 'hastivarman', 'bhima'): rings_of_gold(b, True)
+        if kind == 'indraratha': rings_of_gold(b); M.tail = (sunshade(1.57, .36, 'leaf', 'white'), Vector((-.66, 0, 1.70)))
         if kind == 'mahadeva': rings_of_gold(b); M.tail = (sunshade(1.57, .36, 'turmeric', 'white'), Vector((-.66, 0, 1.70)))
         if kind == 'vishnugopa': rings_of_gold(b)
         if kind == 'valleyking': flower_rope(b)
