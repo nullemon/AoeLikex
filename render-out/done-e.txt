@@ -432,3 +432,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:2
 mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:4
 AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_4
+mkdir -p render-out/ranapunja && python3 tools/blender/footheroes.py render-out/ranapunja ranapunja:2
