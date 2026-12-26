@@ -119,3 +119,59 @@ For the builder:
 - *Monastery.* Known: Srivijaya was a famous seat of Buddhist learning (Yijing in the 7th century; Atisha studied there in just these years); brick remains of that world stand at Muara Jambi and Muara Takus in Sumatra, walls and platforms of brick. The court with cells along its sides is the plan of monasteries in India (Nalanda); that the Sumatran ones had it is a guess, and so are the tiled roofs, the hall, the gate, the stepped tank, the old whitewash on the outer wall, the stone paving. Nothing in the picture has a sacred form: the court holds only the tank, a few pots, a bench and one coconut palm that grows straight out of the paving (no platform, no cloth, and not a fig). The roofs use darker, weathered tiles (age2's tile colours are swapped while it is built and put back).
 
 Remaking `achyutavariyar`: in `kerala.py` and `footheroes.py` he is still called `achyuta`; render to a scratch folder, pack, then rename the sheet and the manifest entry by hand, and restore the old `achyuta` (King Achyuta) from git.
+
+### Haidar Ali (helper)
+
+`haidarali` (`tools/blender/heroes.py`), Nawab Haidar Ali of Mysore about 1780, on his riding elephant. Hero (`hero: true`), kin and pace of `warelephant`. Proof: `docs/figures/haidarali.png`.
+- **Pictures:** idle, walk, attack, attack2, guard, hurt. No `die` or `rot`: neither he nor the elephant is ever shown fallen; the manifest's `die` points at `hurt`, should the game ever ask for it. He carries no weapon: in attack he raises his arm and points, and the elephant thrusts.
+- **Owner's colour:** the hanging edge of the sunshade, the elephant's forehead cloth, the band along the foot of its body cloth, the men's waist cloths.
+- **Known** (from memory of common accounts, no picture was consulted): about sixty in 1780; tall and heavy, dark, clean-shaven, plainly dressed in white with a red or scarlet turban; he and his son rode elephants at Pollilur.
+- **Guessed, ours:** his face, the grey moustache, the shape of the turban, the cut of the coat, the wooden seat, the white and red sunshade, the red cloth with a gold edge, the driver and the man with the sunshade.
+- No writing, no crescent, no sign of any faith; the seat has closed boards between four posts, no crossed rails.
+
+## Tipu Sultan's campaign, 1780 to 1792 (group D)
+
+What is done and what is open: `STATE-2.md`. Source: `docs/writing/tipu/figures.md` (text only; no picture was opened). Dress: `tools/blender/mysore.py`.
+
+- Known: Tipu Sultan was rather stout, short in the neck, with a small moustache and no beard; a green turban in his later years; the tiger stripe (babri) was his mark. The rocket was an iron tube tied to a bamboo of about 1.2 m, carried with a pennon. The Mysore foot wore a short jacket with lighter stripes, short drawers and a turban.
+- Ours: every face, every exact colour, the forked stick, the kneeling and the turned face of the rocket man, the cap of the sepoy, the horses. The stripe is only a narrow border on Tipu Sultan and the weave of the jackets.
+- One belt over the shoulder and never two: two would read as a cross.
+- The riders of the Company have plain leather tack and a small saddle cloth (`PLAIN` in `mysore.py`, used by `horse.py`), so that the two sides differ in shape and not only in colour.
+
+### Mysore things (helper)
+
+Stores, field works and the rocket for Tipu Sultan's campaign, 1780 to 1792 (`tools/blender/mysore2.py`; its head says how each is made again). The campaign pauses: `basketboat` and `raft` are **open**, see below. Proofs: `docs/figures/<key>.png` (`rocket.png` shows both rockets).
+
+| Key | Plot | Group | Sheet cell (two pixels to one of the map) | States in the manifest |
+|---|---|---|---|---|
+| `rocketstore` | 1 x 1 | buildings | 227 x 171 | hurts (2, with `burns`), falls (5). No rises, no grows: it is pitched, not built |
+| `redoubt` | 4 x 4 | buildings | 510 x 344 | hurts (2, with `burns`), falls (5). No rises, no grows: thrown-up earth |
+| `battery`, `battery_y` | 2 x 1, 1 x 2 | buildings | 272 x 147, 214 x 147 | hurts (2, with `burns`), falls (5). No gun is in the picture |
+| `rainhut` | 2 x 2 | buildings | 354 x 205 | hurts (2, with `burns`), falls (5), rises (4), grows (4) |
+| `powdercart` | 1 x 1 | buildings | 140 x 168 | falls (5) only: it is whole, and then it blows up. Stands unyoked on its prop |
+| `rocket` | - | effects | 256 x 136, 4 across, 32 pictures | 8 ways x 4 pictures, a loop |
+| `rocket_bound` | - | effects | 176 x 120, 4 across, 32 pictures | 8 ways x 4 pictures: strikes, leaps, level, comes down; a loop |
+| `rocket_shadow` | - | effects | 256 x 136, 8 across, 8 pictures | one for each way |
+
+All six standing things carry the colour of their side on a flag; the rocket carries none.
+
+**To do for the builder**
+- `js/data.js`: new building keys `rocketstore` (size 1), `redoubt` (size 4), `battery` / `battery_y` (2 x 1 and 1 x 2, as the ditch pieces have two ways), `rainhut` (size 2), `powdercart` (size 1, no damaged picture). Nothing in `js/` was changed.
+- `rocket` and `rocket_bound` lie in the manifest group `effects`, which `js/fx.js` loads by itself, but nothing draws them yet: add a drawing function there beside `dust`. Cell = `way * 4 + picture`, way = the game's own `dir` (0 = +x, lower right; 1 = straight down; 3 = left; 7 = right). About 12 pictures a second looks right by eye on the sheet; it was not tried in the game.
+- Anchor (`ax`, `ay`) = a point on the bamboo, a little before its middle. The nose is about 20 map pixels before it when flying left or right, 15 aslant, 10 up or down; the smoke reaches up to 62 behind.
+- `rocket`: draw at the ground point, lifted by its height (a man is about 36 map pixels). `rocket_shadow`, cell = way, same anchor, at the ground point itself, before the figures. It is flat dark at 44 percent: draw it as it is.
+- `rocket_bound`: draw at the ground point, NOT lifted: the leap is in the pictures. Move it on by about one tile in a loop. Its own shadow is not in the sheet; `rocket_shadow` under it will do.
+- The white smoke and ring of sparks when `powdercart` blows up are not in its sheet: use `burst` / `plume`.
+- `redoubt` taken: only the owner changes, the flag follows. On the screen the gun openings look down left and down right, and the way in is at the upper right. `battery` faces down left, `battery_y` down right; no picture faces away from us.
+
+**Known** (from the design brief, which read Wikipedia; no outside site was asked here): an iron tube of about 20 cm on a bamboo of about 1.2 m; great stores of rockets found in 1799; six redoubts before Srirangapatna; ammunition carts blown up at Pollilur; the army lay before Mangalore through a monsoon; round boats of bamboo and hide on the southern rivers.
+**Guessed, ours:** how each of these looked: the awning and racks, the plan of the redoubt with its baskets and two openings, the battery, the hut, the covered cart, the red earth, all colours. That a rocket skips in just this way.
+
+**What I do not like**
+- `redoubt`: four faint pale patches in the ditch, where a second light comes through the openings. In the first damaged picture the front corner of the outer rim is broken off and a sliver of it lies loose. It throws hardly any shadow outside its plot, because it fills it.
+- `redoubt` and `battery`: the wreckage has more timber in it than an earth work would; the rules of `hurt.py` know no better.
+- `rocketstore`: the last heap is taller and more bristly than one awning would leave.
+- `rocket`: the smoke is made of solid puffs, not of thin haze, and looks a little beaded when enlarged. Flying straight up or down the bamboo is almost hidden. The dust of `rocket_bound` is grainy.
+- `rainhut`: in `rises` and `hurts` scaffold and battens are lashed over one another, as with every house of the game.
+
+**Open: `basketboat` and `raft`.** Both are modelled and were test-rendered in direction 0 only (basket boat three pictures, raft one); nothing is in the sheets or the manifest. Layout meant for them, as the river ferry in `boats.py`: units, 8 directions, idle 4, walk 8. To finish: `python3 tools/blender/mysore2.py <out> basketboat:<0..7>`, then `sheet:basketboat`, then `proof:basketboat`; the same with `raft`. On a busy machine about 45 minutes for the basket boat and 80 for the raft, one process. Look first at: the raft in the other directions (the pole of the front man passes before the gun's muzzle in direction 0 and must not read as crossed with it), and its men when it moves (only the picture at rest was seen since they were moved).

@@ -4018,35 +4018,35 @@
   },
   "rocket": {
    "ax": 128.0,
-   "ay": 72.0,
+   "ay": 76.0,
    "cols": 4,
    "each": 4,
    "file": "rocket.png",
-   "h": 132,
+   "h": 136,
    "n": 32,
    "pixel": 2,
    "w": 256,
    "ways": 8
   },
   "rocket_bound": {
-   "ax": 76.0,
-   "ay": 72.0,
+   "ax": 88.0,
+   "ay": 81.0,
    "cols": 4,
    "each": 4,
    "file": "rocket_bound.png",
-   "h": 101,
+   "h": 120,
    "n": 32,
    "pixel": 2,
-   "w": 152,
+   "w": 176,
    "ways": 8
   },
   "rocket_shadow": {
    "ax": 128.0,
-   "ay": 72.0,
+   "ay": 76.0,
    "cols": 8,
    "each": 1,
    "file": "rocket_shadow.png",
-   "h": 132,
+   "h": 136,
    "n": 8,
    "pixel": 2,
    "w": 256,
@@ -13167,6 +13167,18 @@
    "pixel": 2.0
   },
   "battery": {
+   "burns": [
+    [
+     -3,
+     -18,
+     1.0
+    ],
+    [
+     -26,
+     -36,
+     0.62
+    ]
+   ],
    "file": "battery_hurt.png",
    "fires": [
     [
@@ -13203,6 +13215,18 @@
    "pixel": 2.0
   },
   "battery_y": {
+   "burns": [
+    [
+     2,
+     -18,
+     1.0
+    ],
+    [
+     23,
+     -36,
+     0.62
+    ]
+   ],
    "file": "battery_y_hurt.png",
    "fires": [
     [
@@ -16651,6 +16675,23 @@
    "pixel": 2.0
   },
   "rainhut": {
+   "burns": [
+    [
+     20,
+     -52,
+     1.0
+    ],
+    [
+     33,
+     -30,
+     1.0
+    ],
+    [
+     -2,
+     -34,
+     1.0
+    ]
+   ],
    "file": "rainhut_hurt.png",
    "fires": [
     [
@@ -16979,6 +17020,28 @@
    "pixel": 2.0
   },
   "redoubt": {
+   "burns": [
+    [
+     -24,
+     -42,
+     1.0
+    ],
+    [
+     -57,
+     -37,
+     1.0
+    ],
+    [
+     60,
+     -37,
+     1.0
+    ],
+    [
+     0,
+     -64,
+     1.0
+    ]
+   ],
    "file": "redoubt_hurt.png",
    "fires": [
     [
@@ -17015,6 +17078,13 @@
    "pixel": 2.0
   },
   "rocketstore": {
+   "burns": [
+    [
+     -4,
+     -43,
+     0.48
+    ]
+   ],
    "file": "rocketstore_hurt.png",
    "fires": [
     [
