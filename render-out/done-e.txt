@@ -642,3 +642,4 @@ THREADS=2 python3 tools/blender/start_flock.py render-out/startflock2_proof wide
 mkdir -p render-out/rajaraja && python3 tools/blender/footheroes.py render-out/rajaraja rajaraja:4
 mkdir -p render-out/cholasailor && python3 tools/blender/footheroes.py render-out/cholasailor cholasailor:5
 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1398-1407/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
+THREADS=2 python3 tools/blender/start_flock.py render-out/startflock2 wide:186-221
