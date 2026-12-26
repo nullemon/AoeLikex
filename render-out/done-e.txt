@@ -568,3 +568,4 @@ mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/her
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes stonecutter:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahmudbahmani:2
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes rautaraya:5
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes virabhadra:1
