@@ -1416,22 +1416,22 @@
   "key": "60caca44ab41"
  },
  "hinduvat_story": {
-  "s": 39.83,
+  "s": 40.32,
   "at": [
    0.04,
    3.26,
    8.12,
-   14.03,
-   20.07,
-   25.76,
-   29.03,
-   31.55,
-   35.18
+   14.52,
+   20.55,
+   26.25,
+   29.52,
+   32.03,
+   35.67
   ],
   "say": [
    "You are Hammir Dev Chauhan.",
    "Muhammad Shah and his brother have come to you with their men.",
-   "They are Mongols and Muslims, and they rose against the generals of Delhi.",
+   "They are Mongol soldiers from far away, and they rose against the generals of Delhi.",
    "Ulugh Khan, the Sultan's brother, asks you as a friendly king to kill them.",
    "Your ministers think that the kingdom is worth more than a few strangers.",
    "You have said that they are your guests.",
@@ -1439,33 +1439,33 @@
    "Hold the pass of Hinduvat with them.",
    "Your general Bhimasimha left the height to fight below, and he is dead."
   ],
-  "key": "d13438d58b35"
+  "key": "dd5419b3307c"
  },
  "hinduvat_truth": {
-  "s": 47.64,
+  "s": 52.66,
   "at": [
    0.04,
    3.24,
    7.95,
    18.13,
-   23.22,
-   29.73,
-   38.8,
-   42.11,
-   44.55
+   25.95,
+   32.33,
+   41.4,
+   47.13,
+   49.58
   ],
   "say": [
    "What happened about thirteen hundred.",
    "Hammir Dev Chauhan's generals and the Mongols won.",
    "According to a poem in his honour, written about a century later, they fell on Ulugh Khan's camp from eight sides and took much of his gear.",
-   "Barani, the historian of Delhi, does not tell of this defeat.",
-   "The poem says with pride that captured women were made to sell buttermilk in the villages.",
+   "Barani, the historian of Delhi, does not tell of this defeat, and nobody knows today where the pass was.",
+   "The poem also tells, with pride, that captured women were treated without respect.",
    "The king was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes.",
-   "Were the guests the reason for the war?",
+   "Were the guests, men of another faith whom he protected, the reason for the war?",
    "The poem says so.",
    "Others say that Delhi wanted the fort anyway."
   ],
-  "key": "dd6a2652bcee"
+  "key": "6d96fe2a0fca"
  },
  "hydaspes_1": {
   "s": 28.53,
@@ -2288,32 +2288,32 @@
   "key": "448b7f7afad3"
  },
  "lastgate_truth": {
-  "s": 50.36,
+  "s": 53.17,
   "at": [
    0.04,
    3.58,
    6.34,
    14.66,
-   18.85,
-   26.21,
-   33.12,
-   37.26,
-   41.41,
-   47.39
+   20.72,
+   28.08,
+   35.93,
+   40.07,
+   44.23,
+   50.2
   ],
   "say": [
    "What happened in July thirteen oh one.",
    "Ranthambore fell.",
    "Two generals had gone over to Alauddin, and by his own poet's words one grain of rice cost two grains of gold.",
-   "The women of the fort chose death by fire.",
+   "The women of the fort chose to die in the fire, the jauhar, rather than be captured.",
    "Hammir Dev Chauhan led his last few men out and died; so did his brother Virama.",
-   "Alauddin found Muhammad Shah wounded and asked what he would do if he were healed.",
+   "It is told that Alauddin found Muhammad Shah wounded and asked what he would do if he were healed.",
    "Kill you, he said, and make the king's son king.",
    "He was put to death, but buried with honour.",
    "The generals who had changed sides were reportedly put to death as well.",
    "The rains came, but the Sultan stayed."
   ],
-  "key": "05f18d065dd5"
+  "key": "978f7e0cb96e"
  },
  "lasthunt_story": {
   "s": 35.96,
@@ -3316,30 +3316,30 @@
   "key": "76b999956043"
  },
  "ranthambore_truth": {
-  "s": 50.46,
+  "s": 52.26,
   "at": [
    0.04,
-   3.27,
-   9.84,
-   17.42,
-   20.92,
-   31.21,
-   34.99,
-   38.36,
-   47.5
+   4.18,
+   10.75,
+   18.34,
+   22.24,
+   32.51,
+   36.78,
+   40.15,
+   49.29
   ],
   "say": [
-   "What happened in twelve ninety-one.",
+   "What happened in twelve ninety or twelve ninety-one.",
    "Jalaluddin beat Hammir Dev Chauhan's men, and Gurdan Saini was killed.",
    "In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it.",
-   "Then he looked at Ranthambore and gave up.",
+   "Then he came before Ranthambore and gave up.",
    "Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers.",
-   "A sally with torches is our invention.",
+   "That your men ride out with torches is our invention.",
    "The king soon had Jhain back.",
    "In twelve ninety-six the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne.",
    "Alauddin was a far harder enemy."
   ],
-  "key": "47317345526f"
+  "key": "6b8420f9d75a"
  },
  "saraighat_story": {
   "s": 38.82,
@@ -3502,30 +3502,30 @@
   "key": "adf00dc4efdb"
  },
  "stone_story": {
-  "s": 39.67,
+  "s": 39.53,
   "at": [
    0.04,
    3.26,
    9.93,
    17.36,
-   22.55,
-   24.75,
-   29.96,
-   34.54,
-   38.41
+   22.41,
+   24.61,
+   29.82,
+   34.4,
+   38.27
   ],
   "say": [
    "You are Hammir Dev Chauhan.",
    "Two armies lie before your walls, one under Ulugh Khan and one under Nusrat Khan.",
    "Their messenger offered you peace if you paid with gold, elephants and your daughter, or gave up your guests.",
-   "You offered him as many sword cuts as he wanted gold coins.",
+   "He wanted gold, and you answered that he would get only your sword.",
    "Now look down.",
    "Nusrat Khan rides along the gorge to see how the work goes on.",
    "He is not a man who sends others, and he comes too close.",
    "Your stone throwers need a long time to load.",
    "Aim well."
   ],
-  "key": "36daff6dd9f5"
+  "key": "fa955e250828"
  },
  "stone_truth": {
   "s": 50.18,
