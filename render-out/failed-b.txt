@@ -160,3 +160,4 @@ exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 
 08:14.724  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry127060.png'
 ferry 556 1112 23 s
 Killed
+exit 1  mkdir -p render-out/hallcourt2/grow && python3 tools/blender/grow.py render-out/hallcourt2/grow sabha_a3 > render-out/hallcourt2/grow/sabha_a3.log 2>&1
