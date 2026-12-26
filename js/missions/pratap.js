@@ -251,7 +251,7 @@ const RIDES = [[[26, 52], [30, 58], [38, 56], [33, 51]], [[20, 40], [23, 45], [2
 export const mohi = {
   names: NAMES, flags: FLAGS, weather: 'fair',
   land: moor.with({ woods: 'hills', starts: [LAIR, [36, 36]], soil: [1.02, 0.97, 0.9], trees: { plain: 0.05 }, keep: (x, y) => Math.hypot(x - 36, y - 36) < 15 || off(x, y, moor.road('north-eastern')) < 5 || Math.hypot(x - LAIR[0], y - LAIR[1]) < 9 }),
-  story: 'Padshah Akbar himself had come to look for Maharana Pratap, and he did not find him. He went on, for his empire was large. Now the armies that he had left in Mewar were called away too, one column after another. Three thousand horsemen stayed behind at Mohi to guard the plain, under an officer named Mujahid Beg. If you strike while the columns are near, they will turn round. If you wait too long, Mohi will have walls. Choose the hour well.',
+  story: 'Padshah Akbar himself had come to look for Maharana Pratap, and he did not find him. He went on, for his empire was large. Now the armies that he had left in Mewar were called away too, one column after another. Three thousand horsemen stayed behind at Mohi to guard the plain, under an officer named Mujahid Beg. If the Maharana struck while the columns were near, they would turn round. If he waited too long, Mohi would have walls. Choose the hour well.',
   hint: 'Stay hidden and count the columns. When the last one has gone, strike Mohi.',
 
   setup(g) {
