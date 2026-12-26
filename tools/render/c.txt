@@ -601,6 +601,8 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes skanda:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes amarsingh:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes amarsingh:5
+OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft khatoli_story_1 khatoli_story_2 khatoli_story_3 khatoli_truth_1
+OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft bayana_truth_2 bayana_truth_3 bayana_truth_4 khanwa_story_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhamashah:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mangalesha:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagasena:7
@@ -618,3 +620,7 @@ OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr11_truth_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr12_truth_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr13_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr13_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr13_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr12_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr11_story_2
