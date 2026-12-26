@@ -12,13 +12,13 @@ if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
 import numpy as np
 TAU = 2 * math.pi; FPS = 24; MOMENTS = int(os.environ.get('MOMENTS', 4)); SPAN = 1.45 / 1.26      # makes the bird below 1.45 m from tip to tip
 # half: how far one sees to each side at distance 1; rise: share above the horizon; sun: where it stands; way: (x, y, height above the eye) of the first bird; pic: size of the picture the windows belong to
-VIEW = dict(wide=dict(half=.70, rise=.40, sun=(-12., 5.8), pic=(2560, 1440), way=((-60, 95, 7.5), (-15, 81, 6.6), (30, 67, 5.8), (75, 53, 5.0)), secs=13.),
-            tall=dict(half=.42, rise=.37, sun=(-9.5, 6.5), pic=(1440, 2560), way=((-49, 104, 8.4), (-4, 123, 7.4), (42, 137, 6.8), (94, 148, 7.6)), secs=13.))
+VIEW = dict(wide=dict(half=.70, rise=.40, sun=(-12., 5.8), pic=(2560, 1440), way=((-42, 64, 5.3), (-15, 50, 4.2), (14, 45, 4.3), (48, 52, 6.4)), secs=9.),
+            tall=dict(half=.42, rise=.37, sun=(-9.5, 6.5), pic=(1440, 2560), way=((-27, 62, 7.4), (-8, 50, 6.0), (10, 47, 5.7), (30, 56, 6.9)), secs=7.))
 r_ = np.random.default_rng(11)
 # how far behind the first and how far to the side each flies (metres): one long arm, one short, no two gaps alike
-ARM = [(0, 0), (1.5, -1.0), (1.9, 1.3), (3.3, -1.7), (4.4, 2.2), (5.0, -2.9), (7.1, -3.4), (6.6, 3.5), (8.5, -4.7), (10.6, -5.2), (12.1, -6.5)]
-LAG = [0, .15, .20, .33, .41, .47, .66, .62, .80, .97, 1.12]; BIRD = [dict(back=b, side=s, lag=l, f=2.62 + .10 * r_.uniform(-1, 1), q=r_.uniform(0, TAU, 8), k=r_.uniform(.94, 1.05), up=r_.uniform(-.45, .35)) for (b, s), l in zip(ARM, LAG)]
-RESTS = [(3.6, 1.0, .0), (8.9, 1.3, .15), (13.6, 1.1, .1)]                      # when the first bird rests its wings, for how long; the others follow, some not at all
+ARM = [(0, 0), (1.7, -1.1), (2.6, 1.5), (4.3, -2.0), (5.9, 2.6), (7.0, -3.3), (9.2, -4.0), (8.6, 3.9), (11.2, -5.2), (13.6, -5.8), (15.5, -7.2)]
+LAG = [0, .17, .26, .43, .55, .66, .86, .80, 1.05, 1.27, 1.45]; BIRD = [dict(back=b, side=s, lag=l, f=2.62 + .10 * r_.uniform(-1, 1), q=r_.uniform(0, TAU, 8), k=r_.uniform(.94, 1.05), up=r_.uniform(-.45, .35)) for (b, s), l in zip(ARM, LAG)]
+RESTS = [(2.5, 1.0, .0), (5.4, 1.2, .15), (8.2, 1.0, .1)]                      # when the first bird rests its wings, for how long; the others follow, some not at all
 
 def egret(pose):
     """The egret of fowl.py with the longer wings it needs in the air, and legs that reach only a little past the tail."""
@@ -48,7 +48,7 @@ def bird(v, i, t):
     p = (b['f'] * t - b['lag'] + .10 * math.sin(TAU * t / 8.7 + q[7])) % 1; D = .46; down = p < D; u = p / D if down else (p - D) / (1 - D); c = math.cos(math.pi * u) if down else -math.cos(math.pi * u); m = math.sin(math.pi * u)
     power = (1 + .10 * math.sin(TAU * t / 3.3 + q[1])) * e; arm = 7 + 31 * c; hand = 15 * m if down else -34 * m ** .8; back = 2 if down else 2 + 20 * m; shut = 0. if down else .70 * m
     pose = dict(flap=(6 * (1 - e) + arm * power if e < 1 else arm * power, -7 * (1 - e) + hand * power, 5 * (1 - e) + back * e), shut=shut * e, tilt=1.5 + 2.2 * math.sin(TAU * (p - .02)) * e, neck=[(.075, .014), (.118, -.010), (.118, .030), (.098, .052), (.118, .060), (.140, .052)], pitch=-3)
-    lift = -.055 * math.cos(TAU * (p - .17)) * power - .05 * (1 - e); at = at + np.array((0, 0, lift)); roll = math.degrees(-.9 * (w(2, 6.1, .20) * .55)) + w(6, 4.7, 2.5); return at, math.degrees(math.atan2(d[1], d[0])), math.degrees(math.asin(d[2])), roll, pose
+    lift = -.055 * math.cos(TAU * (p - .17)) * power - .05 * (1 - e); at = at + np.array((0, 0, lift)); a3 = np.array([np.interp(max(s2 + 4, .02), S, P[:, j]) for j in range(3)]) - a2; a0 = a1 - np.array([np.interp(max(s2 - 6, 0), S, P[:, j]) for j in range(3)]); om = (math.atan2(a3[1], a3[0]) - math.atan2(a0[1], a0[0])) / (6 / v['speed']) if s2 > 6 and np.linalg.norm(a3) > .1 else 0.; bank = math.degrees(math.atan(v['speed'] * om / 9.81)); roll = math.degrees(-.9 * (w(2, 6.1, .20) * .55)) + w(6, 4.7, 2.5) - 2.2 * bank; return at, math.degrees(math.atan2(d[1], d[0])), math.degrees(math.asin(d[2])), roll, pose      # a bird that turns leans into the turn
 
 
 def ready(name):
@@ -65,8 +65,8 @@ def turn(yaw, pitch, roll):
 
 def feathers():
     """White feathers: a little light comes through them, so a wing against the sun glows at its edge."""
-    import bpy; m = bpy.data.materials.new('egret'); m.use_nodes = True; t = m.node_tree; L = t.links; b = next(q for q in t.nodes if q.type == 'BSDF_PRINCIPLED'); a = t.nodes.new('ShaderNodeAttribute'); a.attribute_name = 'col'; g = t.nodes.new('ShaderNodeVectorMath'); g.operation = 'SCALE'; g.inputs['Scale'].default_value = float(os.environ.get('WHITE', 1.22)); L.new(a.outputs[0], g.inputs[0]); L.new(g.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .8
-    s = t.nodes.new('ShaderNodeBsdfTranslucent'); L.new(g.outputs[0], s.inputs[0]); x = t.nodes.new('ShaderNodeMixShader'); x.inputs[0].default_value = float(os.environ.get('GLOW', .42)); o = next(q for q in t.nodes if q.type == 'OUTPUT_MATERIAL'); L.new(b.outputs[0], x.inputs[1]); L.new(s.outputs[0], x.inputs[2]); L.new(x.outputs[0], o.inputs[0]); return m
+    import bpy; m = bpy.data.materials.new('egret'); m.use_nodes = True; t = m.node_tree; L = t.links; b = next(q for q in t.nodes if q.type == 'BSDF_PRINCIPLED'); a = t.nodes.new('ShaderNodeAttribute'); a.attribute_name = 'col'; g = t.nodes.new('ShaderNodeVectorMath'); g.operation = 'SCALE'; g.inputs['Scale'].default_value = float(os.environ.get('WHITE', .92)); L.new(a.outputs[0], g.inputs[0]); L.new(g.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .8
+    s = t.nodes.new('ShaderNodeBsdfTranslucent'); L.new(g.outputs[0], s.inputs[0]); x = t.nodes.new('ShaderNodeMixShader'); x.inputs[0].default_value = float(os.environ.get('GLOW', .30)); o = next(q for q in t.nodes if q.type == 'OUTPUT_MATERIAL'); L.new(b.outputs[0], x.inputs[1]); L.new(s.outputs[0], x.inputs[2]); L.new(x.outputs[0], o.inputs[0]); return m
 
 
 def scene(v):
@@ -75,7 +75,7 @@ def scene(v):
     eye((0, 0, 1.75), v['half'], v['rise'], W, H); sky(*v['sun'], 7., '#ffcb98', '#4a78a6', '#a9bac4', '#ecd6b4', '#ffbe78', .50, '#fbe6cc', '#8d99a6', 1., 1.2, 3.); d = Vector((math.sin(R(-46)) * math.cos(R(13)), math.cos(R(-46)) * math.cos(R(13)), math.sin(R(13))))
     for o in bpy.data.objects:
         if o.type == 'LIGHT' and o.data.type == 'SUN': o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
-    for nm, to, e, c in (('bounce', (0, 0, -1), float(os.environ.get('FILL', 1.5)), '#ffd9a8'), ('back', (.35, -.9, .25), float(os.environ.get('BACK', 2.5)), '#ffe2c0')):      # light thrown up by the bright sand and water below, and by the lit land behind the eye
+    for nm, to, e, c in (('bounce', (0, 0, -1), float(os.environ.get('FILL', .8)), '#ffd9a8'), ('back', (.35, -.9, .25), float(os.environ.get('BACK', 1.4)), '#ffe2c0')):      # light thrown up by the bright sand and water below, and by the lit land behind the eye
         if e: l = bpy.data.lights.new(nm, 'SUN'); l.energy = e; l.color = Y.lin(c); l.angle = R(40); o = bpy.data.objects.new(nm, l); s.collection.objects.link(o); o.rotation_euler = Vector(to).to_track_quat('Z', 'Y').to_euler()
     m = feathers(); haze(4600., '#9fabbb', '#f0cda2', 60., -62., 16., .30, .66, focus=6.); return m
 
