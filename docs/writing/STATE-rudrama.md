@@ -44,7 +44,7 @@ By mouse, Standard, about half speed, village worked by clicks:
 
 - `warangal`: 3 of 3, two of them with the plain ending.
 - `granaries`: 1 of 1, with one soldier left at the end: too narrow to call it safe for a slow hand.
-- `orugallu`: 0 of 3 with the last change (0 of 3 before it). Every loss is the same: the army is strong, but the Rani is wounded and led away, after 4:50 to 7:46.
+- `orugallu`: 0 of 2 finished games with the last change (0 of 3 before it); a third broke off at about 5:35 through a fault in the script, with three lords won and the Rani unhurt. Every loss is the same: the army is strong, but the Rani is wounded and led away, after 4:50 to 7:46.
 - `chandupatla` 1 of 1 and `sondani` 5 of 6, both before the last merges. `bareearth` and `risthal`: no whole game by mouse on record.
 
 ## Open points
