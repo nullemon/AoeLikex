@@ -684,3 +684,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py rende
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story maski_truth_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story srivijaya_truth_2
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_truth_1
+OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_truth_1
