@@ -484,3 +484,4 @@ OVER=1.5 python3 tools/blender/story_hammir.py render-out/story stone_story_4
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_truth_2
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_story_3
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khatoli_story_3
+OVER=1.5 python3 tools/blender/story_sanga.py render-out/story gagron_story_2
