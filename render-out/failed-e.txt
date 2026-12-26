@@ -82,3 +82,13 @@ exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 
 ferry 1446 2892 32 s
 05:44.332  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry263631.png'
 Killed
+exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=240-279/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+07:33.051  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry267000.png'
+ferry 131 262 28 s
+07:50.204  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry267001.png'
+Killed
+exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=0-39/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+07:37.028  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry266090.png'
+ferry 11 22 29 s
+07:53.510  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry266091.png'
+Killed
