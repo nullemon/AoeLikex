@@ -1,22 +1,81 @@
-# NO, not with `stone` (The Stone) as it is: it is lost with every plan, 0 of 6, and should go back to its old form. The other seven battles named first are good: slow hand 3 of 3, good plan 3 of 3, never won without orders. The other 47 battles with a village are running. Two battles do not end within 30 minutes without orders on Easy (hinduvat, mahoba).
+# NO, not yet: `stone` (The Stone) cannot be won and should go back to its old form; `tarain2` is won on Easy without one order (it is online today as well). 41 of the 55 battles with a village are won every time, by the slow hand and by the good plan. `udayagiri` and `chittor` are too hard for a slow hand, 0 of 3 each. Being checked: whether their old form is easier; still to come: c), the battles without a village.
 
 Tested: `claude/wizardly-curie-rkbddg` at `850fd4b` with `20_villages2.patch.gz` (md5 of the unpacked patch f1a09fc2..., as in the queue), then `python3 tools/stamp.py`. The patch went on cleanly. 27 December 2026.
 Played with the practice player and the slow hand of the game (`tools/tests/village_play.mjs`), saved and loaded once at 3:20. Tried against `tools/tests/village.mjs` in three games: the same result each time. No difference after saving and loading in any game.
 
-## a) and b), the eight battles named first
 
-| Battle | Plan (slow / good) | Slow hand | Good plan | No orders, Medium | No orders, Easy | Time won: slow | Time won: good | Time, no orders (Medium, Easy) |
-|---|---|---|---|---|---|---|---|---|
-| stone | lead | 0 of 3 | 0 of 3 | 0 of 2 | 0 of 1 | - | - | 14:29, 18:05 |
-| gagron | yield | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 11:05 | 10:06 | 12:47, 16:56 |
-| vatapi | hold | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 13:52 | 13:37 | 10:42, 13:02 |
-| hinduvat | height | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 14:37 | 14:40 | 23:12, 40:00 |
-| diwani | posts | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 15:32 | 14:11 | 10:02, 12:57 |
-| umrani | truce | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 18:14 | 18:41 | 11:21, 14:42 |
-| mahoba | plan | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 15:02 | 15:02 | 27:27, 35:51 |
-| raichur | bait | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 13:05 | 10:14 | 9:18, 12:18 |
+The missing line of the last page (`end-why`) was put in by hand, as the queue says (5ab760c). The rules of the game did not change, so all games count.
 
-The times count from the start of the game, the time in the village included.
+## a) and b), all 55 battles with a village
+
+495 games: slow hand and good plan on Medium, seeds 1 to 3; no orders on Medium, seeds 1 and 2; no orders on Easy, seed 1. Worst first.
+
+| Battle | Plan (slow / good) | Slow hand | Good plan | No orders, Medium | No orders, Easy | Time won: slow | Time won: good |
+|---|---|---|---|---|---|---|---|
+| tarain2 | hold | 3 of 3 | 3 of 3 | 0 of 2 | 1 of 1 | 14:33 | 14:28 |
+| stone | lead | 0 of 3 | 0 of 3 | 0 of 2 | 0 of 1 | - | - |
+| chittor | hold | 0 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | - | 11:27 |
+| udayagiri | road | 0 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | - | 14:52 |
+| ahmednagar | gap | 1 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 10:19 | 9:42 |
+| bazbahadur | tour | 1 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 12:57 | 12:38 |
+| haldighati_amber | plain | 2 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 12:04 | 10:48 |
+| jaitpur | choose | 2 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 10:08 | 10:04 |
+| panipat_vanguard | round | 2 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 10:58 | 10:43 |
+| pataliputra | edge | 3 of 3 | 1 of 3 | 0 of 2 | 0 of 1 | 17:58 | 12:07 |
+| ranthambore | sally | 2 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 10:58 | 10:39 |
+| salher | lure | 2 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 16:09 | 13:14 |
+| sonpet | gather | 2 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 11:53 | 11:39 |
+| uncle | feed | 2 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 12:37 | 12:24 |
+| seleucus | show | 3 of 3 | 2 of 3 | 0 of 2 | 0 of 1 | 17:14 | 17:10 |
+| ahmednagar_murad | strike | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 11:33 | 11:02 |
+| bayana | roads | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 11:46 | 11:27 |
+| bhopal | starve | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 11:05 | 10:40 |
+| chakan | ears | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 14:06 | 14:06 |
+| dewair | fires | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 15:55 | 11:41 |
+| dholpur | quick | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 9:45 | 8:30 |
+| diwani | posts | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 15:32 | 14:11 |
+| forestkings | paths | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 11:19 | 10:43 |
+| gagron | yield | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 11:05 | 10:06 |
+| gogunda | roads | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 14:46 | 14:46 |
+| gogunda_amber | guard | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 11:52 | 11:41 |
+| gudapura | trust | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 8:57 | 12:07 |
+| haldighati | field | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 12:25 | 12:08 |
+| hinduvat | height | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 14:37 | 14:40 |
+| hydaspes | smart | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 14:08 | 14:07 |
+| kanchi | mercy | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 10:37 | 9:11 |
+| kasahrada | river | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 10:17 | 10:14 |
+| khanwa | wing | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 8:06 | 7:53 |
+| khatoli | line | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 15:41 | 15:27 |
+| kolhapur | wings | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 11:04 | 10:23 |
+| kondavidu | buttons / door | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 13:43 | 13:51 |
+| lastgate | hold | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 12:05 | 13:18 |
+| mahoba | plan | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 15:02 | 15:02 |
+| mohi | wait | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 12:26 | 12:20 |
+| narmada | watch | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 13:10 | 13:15 |
+| narrai | lead | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 10:21 | 10:21 |
+| narrai2 | night | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 12:23 | 10:33 |
+| palkhed | ring | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 12:12 | 12:00 |
+| ponda | both | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 15:55 | 15:08 |
+| pratapgad | sides | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 10:58 | 11:00 |
+| purandar | stones | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 10:30 | 10:16 |
+| purandar1665 | once | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 15:10 | 15:10 |
+| puri | ebb | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 9:53 | 9:27 |
+| raichur | bait | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 13:05 | 10:14 |
+| ranthambore_akbar | road | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 12:29 | 11:06 |
+| tarain | hold | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 9:37 | 9:20 |
+| threekings | meet | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 10:08 | 10:02 |
+| umberkhind | trap | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 12:43 | 12:52 |
+| umrani | truce | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 18:14 | 18:41 |
+| vatapi | hold | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 1 | 13:52 | 13:37 |
+
+The times count from the start of the game, the time in the village included. `chittor` begins as a fort, without villagers.
+
+### Won without orders, or too long
+
+- **`tarain2`, Easy, seed 1: won without one order** after 17:07.
+- `hinduvat`, Easy, seed 1: no end after 40:00, stopped there; not won (wanted: lost within 30 minutes).
+- `mahoba`, Easy, seed 1: lost, but only after 35:51 (wanted: lost within 30 minutes).
+- `kolhapur`, Easy, seed 1: no end after 40:00, stopped there; not won (wanted: lost within 30 minutes).
 
 ### The Stone: cannot be won as it is
 
@@ -32,7 +91,34 @@ The times count from the start of the game, the time in the village included.
 - In its old form (`whole` b), the same plan won 6 of 6, after 3:36.
 - With the king at the hall the battle still ends in defeat, so his riding along is not the only reason.
 
-### No orders on Easy, longer than 30 minutes
+### Every other lost game with a plan
 
-- `hinduvat`, seed 1: no end after 40:00, stopped there. Not won.
-- `mahoba`, seed 1: lost, but only after 35:51.
+| Battle | Player | Seed | Lost at | How the game says it |
+|---|---|---|---|---|
+| ahmednagar | slow hand | 1 | 11:44 | It is morning, and the gap is open |
+| ahmednagar | slow hand | 3 | 10:27 | They are in the fort |
+| bazbahadur | slow hand | 1 | 10:25 | Too many are lost |
+| bazbahadur | slow hand | 2 | 12:51 | Too many are lost |
+| chittor | slow hand | 1 | 10:33 | The fort is lost |
+| chittor | slow hand | 2 | 9:23 | Both captains are wounded and carried away |
+| chittor | slow hand | 3 | 10:09 | Both captains are wounded and carried away |
+| haldighati_amber | slow hand | 1 | 12:56 | The army runs |
+| jaitpur | slow hand | 1 | 14:47 | The rains are here |
+| panipat_vanguard | slow hand | 3 | 11:01 | He is through |
+| pataliputra | good plan | 1 | 13:06 | Nobody trusts him any more |
+| pataliputra | good plan | 3 | 16:34 | Nobody trusts him any more |
+| ranthambore | slow hand | 1 | 12:44 | Hammir Dev Chauhan is wounded and carried away |
+| salher | slow hand | 2 | 24:17 | Each alone |
+| seleucus | good plan | 2 | 13:44 | Nobody wants to talk |
+| sonpet | slow hand | 1 | 11:40 | The field is lost |
+| udayagiri | slow hand | 1 | 13:58 | No stonecutters are left |
+| udayagiri | slow hand | 2 | 13:11 | No stonecutters are left |
+| udayagiri | slow hand | 3 | 15:05 | No stonecutters are left |
+| uncle | slow hand | 2 | 11:06 | Pulakeshin II is wounded and carried away |
+
+- **udayagiri:** the slow hand loses all its stonecutters each time, while 57 to 65 soldiers still stand. The good plan wins 3 of 3.
+- **pataliputra:** lost twice by the good plan because the villages no longer trust him ("Nobody trusts him any more"), while the slow hand wins 3 of 3 with the same plan. The cause was not looked for.
+
+## The last page in the browser
+
+Hydaspes was lost on purpose in Chrome, 1920x1080, muted, by mouse: over the new map of India, through the village, "The army is ready", then the battle. The last page says what it was lost by and what to try ("King Porus stood alone too long. Keep him behind the elephants, and bring the army to the camp before the last attack."). Four warnings came before, "Play again" begins the battle anew, no error in the console. Not tested: the page after a victory, and the other battles that have such a sentence.
