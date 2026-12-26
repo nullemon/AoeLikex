@@ -157,7 +157,7 @@ export const narrai = {
   judge(g) {
     const T = g.task, R = hero(g, 'durgavati', 'Rani Durgavati'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const guns = mine(g, 1, 'cannon'), foes = mine(g, 1).filter((u) => u.type !== 'cannon'), riders = foes.filter((u) => u.troop >= 0 && !u.fled);
-    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'They have taken the mouth of the gorge. Arjun Das has fallen there.', true); ping(g, MOUTH); }
+    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'They have taken the mouth of the gorge. Arjun Das is wounded there and carried away.', true); ping(g, MOUTH); }
     if (T.said < 2 && g.time > 11) { T.said = 2; say(g, 'They do not trust the gorge. Ride towards them until they see the Rani, then lead them slowly back through the village.'); }
     if (T.said < 3 && g.time > GUNS - 130) { T.said = 3; say(g, 'Far off, a slow line of dust. Those are the cannon.', true); const c = guns[0]; if (c) ping(g, c); }
 

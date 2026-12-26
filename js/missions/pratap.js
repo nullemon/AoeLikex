@@ -109,7 +109,7 @@ export const haldighati = {
     if (T.won) for (const u of mine(g, 1)) if (!u.order || far(u, CAMP) < 6) leave(g, u);
 
     if (T.drums && !T.given && P && J && P.hp < P.maxHp * 0.5 && !T.offer) { T.offer = 1; say(g, 'The enemy follows the Maharana’s umbrella. Give it to the Jhala chief, and they will hunt him instead of the Maharana.', true); }
-    if (T.given && !T.shown && !J) { T.shown = 1; say(g, 'The Jhala chief has fallen under the umbrella. Do not waste it: ride for the pass!', true); }
+    if (T.given && !T.shown && !J) { T.shown = 1; say(g, 'They have closed round the Jhala chief under the umbrella. Do not waste it: ride for the pass!', true); }
     if (T.fresh > 1 && !T.way && g.time > T.drums + 148) { T.way = 1; say(g, 'If you cannot win, bring Maharana Pratap back through the pass. Mewar still needs him.'); }
     mend(g); wounded(g);
     if (!P) { T.end = 'fallen'; g.over = 'defeat'; }
@@ -307,7 +307,7 @@ export const mohi = {
     if (fire.lit && cols.length) T.alarm = Math.min(1, T.alarm + dt / ({ easy: 75, hard: 45 }[g.difficulty] || 60));
 
     else if (T.alarm > 0) T.alarm = Math.max(0, T.alarm - dt / 200);
-    if (!beg && !T.down) { T.down = 1; say(g, 'Mujahid Beg has fallen. Drive the last of them out of the stockade.'); }
+    if (!beg && !T.down) { T.down = 1; say(g, 'Mujahid Beg is beaten. Drive the last of them out of the stockade.'); }
     if (T.down && post.length && post.length <= 3) for (const u of post) { u.at = ''; u.post = null; u.fled = true; u.off = 1; } // they give it up
     for (const u of mine(g, 1)) if (u.off) { if (far(u, AWAY) < 5 || g.time - (T.offAt ||= g.time) > 14) leave(g, u); else go(g, [u], AWAY); }
     mend(g); wounded(g);
