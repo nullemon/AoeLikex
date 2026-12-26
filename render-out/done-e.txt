@@ -442,3 +442,4 @@ mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibr
 mkdir -p render-out/ibrahimlodi && python3 tools/blender/mewar.py render-out/ibrahimlodi ibrahimlodi:0
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=32 GLIDE=640-719/960@24 python3 tools/blender/pavilion.py render-out/start3b glide_tall:land,city,road
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kelhana:6
