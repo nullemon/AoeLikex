@@ -1,0 +1,15 @@
+/home/user/AoeLikex/tools/blender/boats.py:135: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new('hole'); m.use_nodes = True; N = m.node_tree.nodes; N.clear(); m.node_tree.links.new(N.new('ShaderNodeHoldout').outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
+00:01.238  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.png'
+00:02.590  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.exr'
+00:03.110  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.png'
+00:03.830  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.png'
+00:05.199  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.exr'
+00:05.749  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.png'
+00:06.495  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.png'
+00:07.823  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.exr'
+00:08.364  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.png'
+00:09.099  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.png'
+00:10.380  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.exr'
+00:10.957  render           | Saved: '/home/user/AoeLikex/render-out/boatdraft/_px30527.png'
+done swimmer:3
