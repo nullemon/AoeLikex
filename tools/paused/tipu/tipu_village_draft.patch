@@ -1,0 +1,523 @@
+diff --git a/js/data.js b/js/data.js
+index 7e6bb0c..940e4fe 100644
+--- a/js/data.js
++++ b/js/data.js
+@@ -1335,19 +1335,19 @@ export const UNITS = {
+   },
+   mysorehorse: {
+     name: 'Mysore Horseman', art: 'marathahorse', hp: 88, atk: 6, armor: 0, range: 0.6, cooldown: 1.4, speed: 4.0, los: 5, pop: 1,
+-    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: {},
++    cls: 'cav', cost: { food: 60, iron: 30 }, time: 14, radius: 0.36, space: 0.60, bonus: {},
+     brief: 'Fast. Stops a column, cannot break a firm square.',
+     desc: 'A quick horse, a quilted coat, lance and sabre. He stops a column and rides down shaken men. A square that stands firm throws him back.',
+   },
+   rocketman: {
+     name: 'Rocket Man', art: 'archer', hp: 42, atk: 3, armor: 0, range: 13, cooldown: 5.5, speed: 2.2, los: 14, pop: 1,
+-    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.46, projectile: 'arrow', splash: 2.6, shake: 9, bonus: {},
++    cls: 'archer', cost: { wood: 40, iron: 35 }, time: 15, radius: 0.28, space: 0.46, projectile: 'arrow', splash: 2.6, shake: 9, bonus: {},
+     brief: 'Shoots farthest of all. Shakes a square, kills few.',
+     desc: 'He carries rockets cased in iron on bamboo shafts. They fly farther than any gun, kill few, and shake everybody they fall among. Helpless when the enemy is close.',
+   },
+   kushun: {
+     name: 'Mysore Foot Soldier', art: 'matchlockman', hp: 60, atk: 9, armor: 0, range: 6, cooldown: 5, speed: 2.1, los: 8, pop: 1,
+-    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, projectile: 'ball', sound: 'matchlock', bonus: { cav: 1.8 },
++    cls: 'inf', cost: { food: 45, iron: 15 }, time: 11, radius: 0.28, space: 0.46, projectile: 'ball', sound: 'matchlock', bonus: { cav: 1.8 },
+     brief: 'Musket and bayonet. Stands against horse when close together.',
+     desc: 'Drilled foot soldier of Mysore in a striped coat, with musket and bayonet. Six or more standing close together are a square that horsemen cannot ride down.',
+   },
+diff --git a/js/game.js b/js/game.js
+index 66d08bf..bc8cde7 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -510,7 +510,7 @@ export class Game {
+     return null;
+   }
+   // what this building can train in its owner's age
+-  trains(b) { if (this.mission && this.mission.raises && !this.mission.notrain) return (this.mission.raises[b.type] || []).filter((t) => UNITS[t]); return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && (UNITS[t].age || 1) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
++  trains(b) { if (b.store) return []; /* a rocket store (js/missions/tipu_kit.js) */ if (this.mission && this.mission.raises && !this.mission.notrain) return (this.mission.raises[b.type] || []).filter((t) => UNITS[t]); return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && (UNITS[t].age || 1) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
+   // The nearest enemy round whom there is still room: about three men on foot can get at one, four at an elephant. So a fight spreads out into a line.
+   // Only in open matches: the battles are balanced without it.
+   freeFoe(u, far) {
+diff --git a/js/missions/tipu.js b/js/missions/tipu.js
+index 1fbdc9b..4f22def 100644
+--- a/js/missions/tipu.js
++++ b/js/missions/tipu.js
+@@ -3,8 +3,9 @@
+ // Played from his side. No ox stands at any gun or cart; no temple, mosque or church is on any field of fighting; no cry names a god.
+ import field from '../lands/pollilur.js';
+ import { O, put, raise, clear, mend, mine, say, hero, alive, clock } from './kit.js';
+-import { many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
+-import { called, ranks, men, by, once, lengthOf, pathAt, column, square, rockets } from './tipu_kit.js';
++import { far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
++import { forceOf } from '../levels.js';
++import { thatch, called, ranks, men, by, once, lengthOf, pathAt, column, square, rockets, opening, BUILDS } from './tipu_kit.js';
+ 
+ const NAMES = ['Mysore', 'English Company'], FLAGS = ['mysore', 'company'];
+ const done = (g, end, over) => { g.task.end = end; g.over = over; };
+@@ -12,35 +13,38 @@ const done = (g, end, over) => { g.task.end = end; g.over = over; };
+ // ================================================================ 1. Rockets over the Plain, 10 September 1780
+ // A column of drilled foot comes down the road and wants to leave the land by its southern edge. Horsemen who come near make it halt and close up into a square; a firm square throws
+ // horsemen back and creeps on. Rockets and the hidden guns shake it; while it is shaken the horsemen get in. After some minutes Nawab Haidar Ali comes with the main army.
++// It opens with a camp and villagers (opening() in tipu_kit.js): the column marches when the camp's time is over. Held only, it is freed: Sir Hector Munro comes at MUNRO.
+ const P = field.marks, P_ = (n) => spot(...P[n]);
+ export const ROAD = field.road('Kanchipuram road').map(([x, y]) => spot(x, y)), WAY = lengthOf(ROAD);
+ export const BATTERY = spot(44.5, 55.5), HORSE = spot(25, 51), STORES = [spot(37, 60), spot(40, 38)], VILLAGE = P_('Village'), WEST = spot(22, 80), CROSS = P_('Cross'), LOW = P_('Low');
+ const OUT = 12; // so many men of the column on the southern road, and the two armies have joined
++export const MUNRO = { easy: 720, standard: 630, hard: 570 };
+ const NAWAB = { easy: 240, standard: 300, hard: 340 }, LOAD = { easy: 8, standard: 6, hard: 6 }, LEAST = { easy: 0.42, standard: 0.36, hard: 0.33 }, MARCH = { easy: 0.4, standard: 0.45, hard: 0.5 }, BOUND = { easy: 1.3, standard: 1.5, hard: 1.75 };
+ // NAWAB: the second at which Nawab Haidar Ali comes. LOAD: rockets a man carries. LEAST: share of the column at which it yields. MARCH: its pace on the road, tiles a second. BOUND: tiles a firm square creeps every ten seconds
+ 
+ export const pollilur = {
+-  names: NAMES, flags: FLAGS, weather: 'fair', nobuild: true, notrain: true, folk: false,
++  names: NAMES, flags: FLAGS, weather: 'fair', folk: false, builds: BUILDS,
++  village: opening({ at: [22, 59], keep: ['mysoregun'], stores: STORES, folk: [[27, 75, 3]], foe: 'The column', near: 'Dust far in the north. One minute more.', here: 'The column is on the road. Every man to his place!' }),
+   land: field.with({
+     starts: [[25, 51], [45, 0]], wells: 0,
+-    keep: (x, y) => Math.hypot(x + O - BATTERY.x, y + O - BATTERY.y) < 9 || Math.hypot(x + O - HORSE.x, y + O - HORSE.y) < 9 || Math.hypot(x + O - VILLAGE.x, y + O - VILLAGE.y) < 9,
++    keep: (x, y) => Math.hypot(x + O - BATTERY.x, y + O - BATTERY.y) < 9 || Math.hypot(x + O - HORSE.x, y + O - HORSE.y) < 9 || Math.hypot(x - 22, y - 59) < 9 || Math.hypot(x + O - VILLAGE.x, y + O - VILLAGE.y) < 9,
+     sights: [['well', 25, 66], ['haystack', 20, 74], ['cart', 27, 75], ['pond', 14, 62]],
+   }),
+   story: /*story:pollilur*/'In the summer of 1780 <b>Nawab Haidar Ali</b>, the ruler of Mysore, came down from the hills into the plain of Arcot with one of the largest armies the south had seen. The English Company had taken the French harbour of Mahé, which stood under his protection. Now two Company armies were trying to join. Sir Hector Munro waited at Kanchipuram, and Colonel William Baillie was marching towards him from the north with nearly four thousand men. The Nawab sent his eldest son to stop the colonel. <b>Tipu Sultan</b> was not yet thirty. He had horsemen, a few guns hidden beside the road, and men who carried rockets cased in iron, which flew farther than any rocket the Company’s soldiers had met. On the morning of 10 September the column came down the road by the village of Pollilur. Do not ride at foot soldiers who stand firm. Shake them with rockets first. Keep the road to Kanchipuram closed until the Nawab comes.',
+-  hint: /*hint:pollilur*/'Bring horsemen near the column to make it halt. Shake the square with rockets, and send the horsemen in only while it is shaken.',
++  hint: /*hint:pollilur*/'Set the villagers to work, and train horsemen and rocket men. Horsemen near the column make it halt. Shake the square with rockets, and ride in only while it is shaken.',
+ 
+   setup(g) {
+     begin(g, { said: {}, nawab: 0, cloth: 0, warned: 0 }); for (const p of g.players) { p.age = 4; p.popCap = 300; }
+-    for (const [x, y] of [[-4, -3], [1, -5], [-6, 2], [3, 1], [-2, 5], [5, -2]]) calm(raise(g, 'house', 0, Math.floor(VILLAGE.x) + x, Math.floor(VILLAGE.y) + y));
++    for (const [x, y] of [[-4, -3], [1, -5], [-6, 2], [3, 1], [-2, 5], [5, -2]]) thatch(calm(raise(g, 'house', 0, Math.floor(VILLAGE.x) + x, Math.floor(VILLAGE.y) + y)));
+     for (const s of STORES) { const b = raise(g, 'camp', 0, Math.floor(s.x) - 1, Math.floor(s.y) - 1); if (b) { calm(b); b.store = 1; } }
+     for (const b of g.ents) if (b.kind === 'building') calm(b); know(g, field.open); mapped(g);
+     clear(g, (e) => far(e, BATTERY) < 8 || far(e, HORSE) < 9 || STORES.some((s) => far(e, s) < 4) || far(e, WEST) < 6);
+     put(g, 'tipu', 0, HORSE.x, HORSE.y - 3);
+     ranks(g, 'mysorehorse', 0, HORSE.x - 4, HORSE.y, 12, 6); ranks(g, 'rocketman', 0, BATTERY.x - 6, BATTERY.y - 4, 8, 4); ranks(g, 'kushun', 0, BATTERY.x - 5, BATTERY.y + 3, 6, 3);
+     for (const [x, y] of [[0, -4.5], [0.5, -1.5], [0.5, 1.5], [0, 4.5]]) for (const u of put(g, 'mysoregun', 0, BATTERY.x + x, BATTERY.y + y)) u.dir = 7;
+-    const n = many(g, 8), order = ['sepoy', n, 'companygun', 1, 'sepoy', n, 'powdercart', 1, 'companygun', 1, 'baillie', 1, 'redcoat', 6, 'powdercart', 1, 'sepoy', n, 'companygun', 1, 'powdercart', 1, 'sepoy', n, 'companygun', 1, 'sepoy', n], units = [];
++    const n = forceOf(g, 12), order = ['sepoy', n, 'companygun', 1, 'sepoy', n, 'powdercart', 1, 'companygun', 1, 'baillie', 1, 'redcoat', 6, 'powdercart', 1, 'sepoy', n, 'companygun', 1, 'powdercart', 1, 'sepoy', n, 'companygun', 1, 'sepoy', n], units = [];
+     for (let k = 0; k < order.length; k += 2) for (let j = 0; j < order[k + 1]; j++) units.push(...put(g, order[k], 1, ROAD[0].x + 3, ROAD[0].y + 12));
+-    column(g, 'col', ROAD, units, { s: 9 }); this.dress(g);
++    column(g, 'col', ROAD, units, { s: -4 }); this.dress(g);
+   },
+   dress(g) { for (const b of g.ents) if (b.store && !b.dead) called(b, 'Rocket Store', 'Rockets in bundles under a tent. A rocket man who has none left comes here for more.'); },
+ 
+@@ -50,6 +54,8 @@ export const pollilur = {
+     const C = square(g, 'col', ROAD, { march: MARCH[lvl], bound: BOUND[lvl], least: LEAST[lvl], every: 12 }), R = rockets(g, { load: LOAD[lvl], stores: STORES }), S = T.col, head = S.s / WAY;
+     if (C.yielded) { if (!T.cloth) { T.cloth = g.time; say(g, 'A white cloth is raised. Stop the fighting and take them alive.'); ping(g, C.at); } if (g.time > T.cloth + 4) done(g, 'cloth', 'victory'); return; }
+     if (C.out >= OUT) return done(g, 'road', 'defeat');
++    if (g.time >= MUNRO[lvl] - 120) once(g, 'south', 'Drums far in the south. Sir Hector Munro is marching to the sound of the guns.', LOW, true);
++    if (g.time >= MUNRO[lvl]) return done(g, 'munro', 'defeat');
+     if (g.time > 4) once(g, 'dust', 'Dust on the northern road. The column is coming.', pathAt(ROAD, S.s));
+     if (by(g, 1, BATTERY, 10).length) once(g, 'guns', 'The hidden guns open fire.', BATTERY);
+     if (C.state === 'form' || C.state === 'firm') once(g, 'square', 'They close up into a square. Horsemen cannot break it yet.', C.at, true);
+@@ -75,6 +81,7 @@ export const pollilur = {
+     const out = [{ text: S.out ? `Keep Colonel Baillie’s column from the road to Kanchipuram: ${S.out} of ${OUT} have got away` : 'Keep Colonel Baillie’s column from the road to Kanchipuram', bar: way, bad: way < 0.3 || S.out > 0 }];
+     out.push(S.state === 'march' ? { text: 'It is marching. Bring horsemen near, and it must halt', bad: true } : S.state === 'open' ? { text: 'The square is shaken: ride in now!' } : S.state === 'rally' ? { text: 'The square closes again: horsemen out!', bad: true } : { text: 'The square stands firm: keep the horsemen out of the red ring, send rockets', bad: true });
+     out.push({ text: `Shake the square with rockets, then break it: ${left} men stand, they yield at ${least}`, bar: Math.max(0, (left - least) / Math.max(1, S.first - least)) });
++    out.push({ text: `Sir Hector Munro comes to its help in ${clock(Math.max(0, MUNRO[g.difficulty] - g.time))}`, bad: MUNRO[g.difficulty] - g.time < 150 });
+     if (!T.nawab) out.push(`Nawab Haidar Ali comes in ${clock(NAWAB[g.difficulty] - g.time)}`);
+     out.push({ text: `Tipu Sultan must not be wounded${K ? ` (${Math.round((K.hp / K.maxHp) * 100)}%)` : ''}`, bad: !!K && K.hp < K.maxHp * 0.5 });
+     return out;
+@@ -85,6 +92,7 @@ export const pollilur = {
+   ending(g) {
+     if (g.over === 'victory') return ['The road stays closed', /*won:pollilur*/'The square was broken, and the road to Kanchipuram stayed closed. The Company had not lost such a day in India before.'];
+     if (g.task.end === 'tipu') return ['Tipu Sultan is wounded and carried away', 'Tipu Sultan was wounded, and his men carried him out of the battle. Keep him behind the horsemen, where he can see and need not strike.'];
++    if (g.task.end === 'munro') return ['The two armies have joined', 'The column was held on the road, but it was not broken, and Sir Hector Munro came to its help. Rockets shake the square; while it is shaken, the horsemen must ride in.'];
+     return ['The two armies have joined', /*lost:pollilur*/'The column reached Sir Hector Munro, and two armies stood where one had been. Halt it with horsemen, and shake the square with rockets before they ride in.'];
+   },
+ };
+diff --git a/js/missions/tipu_annagudi.js b/js/missions/tipu_annagudi.js
+index 4f6b33c..2213a57 100644
+--- a/js/missions/tipu_annagudi.js
++++ b/js/missions/tipu_annagudi.js
+@@ -3,8 +3,9 @@
+ // four minutes and can break a square that is shaken or has no powder. It yields only while it is open or without powder: shot from far away alone does not make it give up. When the white cloth goes up the player must take his men out from among the prisoners at once.
+ import field from '../lands/annagudi.js';
+ import { O, put, raise, clear, mend, mine, say, hero, alive, clock } from './kit.js';
+-import { many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
+-import { called, ranks, men, by, once, lengthOf, pathAt, column, square, rockets, mercy } from './tipu_kit.js';
++import { far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
++import { forceOf } from '../levels.js';
++import { called, ranks, men, by, once, lengthOf, pathAt, column, square, rockets, mercy, opening, BUILDS, thatch } from './tipu_kit.js';
+ 
+ const P_ = (n) => spot(...field.marks[n]), done = (g, end, over) => { g.task.end = end; g.over = over; };
+ export const ROAD = field.road('Thanjavur road').map(([x, y]) => spot(x, y)), WAY = lengthOf(ROAD);
+@@ -15,18 +16,19 @@ const COMES = { easy: 200, standard: 240, hard: 270 }, POWDER = { easy: 300, sta
+ // COMES: the second at which Monsieur Lally comes. POWDER: seconds the square can stand and fire. SPARE: so many prisoners cut down, and the victory is spoilt
+ 
+ export const annagudi = {
+-  names: ['Mysore', 'English Company'], flags: ['mysore', 'company'], weather: 'fair', nobuild: true, notrain: true, folk: false,
++  names: ['Mysore', 'English Company'], flags: ['mysore', 'company'], weather: 'fair', folk: false, builds: BUILDS,
++  village: opening({ at: [17, 52], grace: 210, keep: ['mysoregun'], stores: STORES, folk: [[8, 66, 3]], comes: 'The square marches', near: 'Colonel Braithwaite’s camp is stirring. One minute more.', here: 'The camp has seen the horsemen. To arms!' }),
+   land: field.with({
+     starts: [[27, 43], [57, 22]], wells: 0,
+-    keep: (x, y) => [MYSORE, GUNS, CAMP, LALLY].some((p) => Math.hypot(x + O - p.x, y + O - p.y) < 9),
++    keep: (x, y) => [MYSORE, GUNS, CAMP, LALLY].some((p) => Math.hypot(x + O - p.x, y + O - p.y) < 9) || Math.hypot(x - 17, y - 52) < 9,
+     sights: [['haystack', 50, 40], ['well', 60, 49], ['cart', 61, 27], ['haystack', 47, 80]],
+   }),
+   story: /*story:annagudi*/'By the winter of 1781 the war had turned. Sir Eyre Coote had beaten Nawab Haidar Ali at Porto Novo and at Sholinghur, and the harbour of Nagapattinam was lost. The Nawab sent <b>Tipu Sultan</b> south to win back the rice country of Thanjavur. There, on the plain near the river Kollidam, camped Colonel John Braithwaite with about two thousand men and ten guns. His own spies were in the Nawab’s pay, and told him that no enemy was near. A rich man of the country warned him, and was not believed. Tipu Sultan came by long marches with horse, foot and guns. Beside him marched some four hundred Europeans under Monsieur Lally, a French officer who had served Mysore for years. When the colonel understood, he formed a square and began to move towards the nearest strong walls. A square that walks can be stopped. A square that stands still burns its powder. Hold it, wear it down, and then send in the bayonets. And when it breaks, spare every man who lays down his arms.',
+-  hint: /*hint:annagudi*/'Horsemen stop the square, rockets and guns wear it down, Monsieur Lally’s men break it. When the white cloth goes up, take every man out of the ring at once.',
++  hint: /*hint:annagudi*/'Train horsemen and rocket men first. Horsemen stop the square, rockets and guns wear it down, Monsieur Lally’s men break it. When the white cloth goes up, take every man out of the ring at once.',
+ 
+   setup(g) {
+     begin(g, { said: {}, lally: 0, cloth: 0, warned: 0, powder: POWDER[g.difficulty], full: POWDER[g.difficulty], cut: 0 }); for (const p of g.players) { p.age = 4; p.popCap = 300; }
+-    for (const [x, y] of [[-3, -4], [3, -3], [-5, 1], [4, 2], [-1, 4]]) calm(raise(g, 'house', 1, Math.floor(VILLAGE.x) + x + 5, Math.floor(VILLAGE.y) + y));
++    for (const [x, y] of [[-3, -4], [3, -3], [-5, 1], [4, 2], [-1, 4]]) thatch(calm(raise(g, 'house', 1, Math.floor(VILLAGE.x) + x + 5, Math.floor(VILLAGE.y) + y)));
+     for (const [x, y] of [[-4, -2], [3, -3]]) calm(raise(g, 'camp', 1, Math.floor(CAMP.x) + x, Math.floor(CAMP.y) + y));
+     for (const s of STORES) { const b = raise(g, 'camp', 0, Math.floor(s.x) - 1, Math.floor(s.y) - 1); if (b) b.store = 1; }
+     for (const b of g.ents) if (b.kind === 'building') calm(b); know(g, field.open); mapped(g);
+@@ -34,7 +36,7 @@ export const annagudi = {
+     put(g, 'tipu', 0, MYSORE.x, MYSORE.y - 3);
+     ranks(g, 'mysorehorse', 0, MYSORE.x - 4, MYSORE.y, 12, 6); ranks(g, 'rocketman', 0, GUNS.x - 6, GUNS.y - 4, 8, 4); ranks(g, 'kushun', 0, GUNS.x - 5, GUNS.y + 4, 6, 3);
+     for (const [x, y] of [[0, -4.5], [0.5, -1.5], [0.5, 1.5], [0, 4.5]]) for (const u of put(g, 'mysoregun', 0, GUNS.x + x, GUNS.y + y)) u.dir = 7;
+-    const n = many(g, g.difficulty === 'hard' ? 13 : 15), order = ['sepoy', n, 'companygun', 2, 'sepoy', n, 'powdercart', 1, 'braithwaite', 1, 'redcoat', 6, 'powdercart', 1, 'sepoy', n, 'companygun', 2, 'sepoy', n], units = [];
++    const n = forceOf(g, 15), order = ['sepoy', n, 'companygun', 2, 'sepoy', n, 'powdercart', 1, 'braithwaite', 1, 'redcoat', 6, 'powdercart', 1, 'sepoy', n, 'companygun', 2, 'sepoy', n], units = [];
+     for (let k = 0; k < order.length; k += 2) for (let j = 0; j < order[k + 1]; j++) units.push(...put(g, order[k], 1, CAMP.x, CAMP.y + 3));
+     column(g, 'sq', ROAD, units, { s: -14 }); this.dress(g);
+   },
+@@ -44,12 +46,12 @@ export const annagudi = {
+     const T = g.task, lvl = g.difficulty, K = hero(g, 'tipu', 'Tipu Sultan'); mend(g); this.dress(g);
+     if (!K) return done(g, 'tipu', 'defeat');
+     const S = T.sq, slow = far(pathAt(ROAD, S.s - S.len / 2), CHANNEL) < 7, fire = T.powder <= 0 ? 'none' : T.powder < T.full * 0.3 ? 'low' : 'full';
+-    if (g.time < RISE) { once(g, 'seen', 'They have seen us. The camp is forming a square.', CAMP); return; }
++    if (g.time < RISE) { once(g, 'seen', 'They have seen the horsemen. The camp is forming a square.', CAMP); return; }
+     const C = square(g, 'sq', ROAD, { march: MARCH[lvl] * (slow ? 0.6 : 1), bound: BOUND[lvl] * (slow ? 0.6 : 1), least: S.state === 'open' || S.state === 'rally' || fire === 'none' ? LEAST[lvl] : 0.12, every: 12, fire, open: fire === 'none' ? 0.12 : 0.33, last: 9, rest: 20 }), R = rockets(g, { load: 6, stores: STORES });
+     if (C.yielded) {
+       if (!T.cloth) { T.cloth = g.time; say(g, 'A white cloth. They are laying down their arms.'); say(g, 'Call the horsemen back! These men are prisoners now.', true); ping(g, C.at); }
+       const M = mercy(g, 'sq', { r: 7.5, grace: 5 });
+-      if (M.cut > T.cut) { T.cut = M.cut; if (M.cut >= SPARE[lvl]) return done(g, 'mercy', 'defeat'); if (g.time > (T.told || 0) + 3) { T.told = g.time; say(g, `${M.cut} prisoners have been cut down. Call your men away!`, true); } }
++      if (M.cut > T.cut) { T.cut = M.cut; if (M.cut >= SPARE[lvl]) return done(g, 'mercy', 'defeat'); if (g.time > (T.told || 0) + 3) { T.told = g.time; say(g, `${M.cut} prisoners have been cut down. Call the men away!`, true); } }
+       if (by(g, 0, M.at, M.r).some((u) => u.type === 'lallyman')) once(g, 'officers', 'The French officers are standing before the prisoners.', M.at);
+       if (g.time > T.cloth + 6 && M.clear >= 4) done(g, 'cloth', 'victory'); return;
+     }
+diff --git a/js/missions/tipu_arakere.js b/js/missions/tipu_arakere.js
+index c784c47..05c7053 100644
+--- a/js/missions/tipu_arakere.js
++++ b/js/missions/tipu_arakere.js
+@@ -4,8 +4,9 @@
+ // with letters come down the northern road, one after another: two that get through, and Lord Cornwallis knows that grain is near. The battle is won when his grain is gone.
+ import field from '../lands/arakere.js';
+ import { O, put, raise, clear, mend, mine, say, hero, alive, clock, leave, hunt } from './kit.js';
+-import { many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
+-import { called, plain, ranks, men, by, once, rockets } from './tipu_kit.js';
++import { far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
++import { forceOf } from '../levels.js';
++import { called, plain, ranks, men, by, once, rockets, opening, BUILDS } from './tipu_kit.js';
+ 
+ const P_ = (n) => spot(...field.marks[n]), done = (g, end, over) => { g.task.end = end; g.over = over; };
+ export const RIDGE = P_('Ridge'), FORT = spot(50, 97), EAST = spot(84, 10), NORTH = spot(43, -6), CROSS = P_('Cross'), RIDERS = spot(1, 25), THEIRS = spot(73, 0), STORES = [spot(60, 36)];
+@@ -14,10 +15,11 @@ const GRAIN = { easy: 420, standard: 460, hard: 500 }, WAVES = [20, 66, 112, 158
+ const within = (g) => ({ guns: mine(g, 0, 'mysoregun').filter((u) => u.heavy && !u.fled && far(u, FORT) < SAFE).length, men: men(g).filter((u) => u.def.cls !== 'gun' && !u.def.hero && far(u, FORT) < SAFE + 2).length });
+ 
+ export const arakere = {
+-  names: ['Mysore', 'English Company'], flags: ['mysore', 'company'], weather: 'monsoon', nobuild: true, notrain: true, folk: false,
++  names: ['Mysore', 'English Company'], flags: ['mysore', 'company'], weather: 'monsoon', folk: false, builds: BUILDS,
++  village: opening({ at: [61, 97], grace: 210, keep: ['mysoregun'], stores: STORES, folk: [[40, 74, 3]], comes: 'Lord Cornwallis climbs the ridge', near: 'Lamps move in the Company’s camp. One minute more.', here: 'They are coming. Every man to the ridge!' }),
+   land: field.with({ starts: [[65, 26], [84, 10]], wells: 0, keep: (x, y) => [RIDGE, FORT, EAST, CROSS].some((p) => Math.hypot(x + O - p.x, y + O - p.y) < 8) }),
+   story: /*story:arakere*/'In March 1791 the Governor-General himself, Lord Cornwallis, stormed Bangalore. In May he marched on Srirangapatna, the island capital in the river Kaveri, with a long train of siege guns. A second Company army was climbing from the western coast, and two Maratha armies were coming from the north. <b>Tipu Sultan</b> could not beat them all. But an army must eat. He had the country along the road emptied: the grain carried into the forts, the people sent away with their herds, the fodder burnt. And his horsemen caught nearly every messenger, so that Lord Cornwallis did not know how near his allies were. The Company camped at Arakere. A few miles above it, between the river and a rugged hill, the Sultan placed his army on the heights. The hill cannot be held for ever. Hold it while the guns are hauled off, then fall back under the walls of the fort. Let no rider through from the north. Hunger will do the rest.',
+-  hint: /*hint:arakere*/'Hold the ridge only as long as the gun crews need, then haul the guns back along the road and cover them. Keep the horsemen where the two northern roads meet, for the messengers.',
++  hint: /*hint:arakere*/'Train soldiers in the camp under the walls and send them to the ridge. Hold it only as long as the gun crews need, then haul the guns back along the road and cover them. Keep the horsemen where the two northern roads meet, for the messengers.',
+   storm: (g) => (g.time < 40 ? 0.5 - g.time / 100 : 0.1),
+ 
+   setup(g) {
+@@ -43,9 +45,9 @@ export const arakere = {
+     const own = men(g).filter((u) => u.def.cls !== 'gun' && !u.def.hero), heavy = mine(g, 0, 'mysoregun').filter((u) => u.heavy), R = rockets(g, { load: 6, stores: STORES }), W = within(g), foes = mine(g, 1).filter((u) => u.wave && !u.fled);
+     if (g.time > 3) once(g, 'thunder', 'Thunder in the east, and their drums under it.', EAST);
+     // ---- the columns
+-    if (T.wave < WAVES.length && g.time >= WAVES[T.wave]) { T.wave++; const us = [...ranks(g, 'sepoy', 1, EAST.x, EAST.y, many(g, T.wave < 4 ? 5 : 7), 4), ...ranks(g, 'redcoat', 1, EAST.x + 2, EAST.y + 3, 2, 2), ...(T.wave % 3 === 0 ? put(g, 'companygun', 1, EAST.x + 4, EAST.y + 1) : [])]; for (const u of us) u.wave = 1; if (T.wave === 1) { say(g, 'They are coming up the ridge. Guns, fire!', true); ping(g, EAST); } }
++    if (T.wave < WAVES.length && g.time >= WAVES[T.wave]) { T.wave++; const us = [...ranks(g, 'sepoy', 1, EAST.x, EAST.y, forceOf(g, T.wave < 4 ? 5 : 7), 4), ...ranks(g, 'redcoat', 1, EAST.x + 2, EAST.y + 3, 2, 2), ...(T.wave % 3 === 0 ? put(g, 'companygun', 1, EAST.x + 4, EAST.y + 1) : [])]; for (const u of us) u.wave = 1; if (T.wave === 1) { say(g, 'They are coming up the ridge. Guns, fire!', true); ping(g, EAST); } }
+     if (g.time >= FLANK[lvl] - 70) once(g, 'round', 'A column is going round by the north. The ridge will not hold long.', NORTH, true);
+-    if (!T.flank && g.time >= FLANK[lvl]) { T.flank = g.time; for (const u of [...ranks(g, 'sepoy', 1, NORTH.x, NORTH.y, many(g, 14), 7), ...ranks(g, 'redcoat', 1, NORTH.x + 2, NORTH.y + 3, 6, 6)]) u.wave = 2; say(g, 'The northern column is on the ridge. Go now!', true); ping(g, NORTH); }
++    if (!T.flank && g.time >= FLANK[lvl]) { T.flank = g.time; for (const u of [...ranks(g, 'sepoy', 1, NORTH.x, NORTH.y, forceOf(g, 14), 7), ...ranks(g, 'redcoat', 1, NORTH.x + 2, NORTH.y + 3, 6, 6)]) u.wave = 2; say(g, 'The northern column is on the ridge. Go now!', true); ping(g, NORTH); }
+     for (const u of foes) { // they go for the ridge, then after whoever is nearest; under the batteries they follow no farther
+       if (far(u, FORT) < FOLLOW) { if (!u.back || !u.order) { u.back = 1; g.cmdMove([u], RIDGE.x, RIDGE.y, false); T.turned = 1; } continue; }
+       if (u.back && far(u, FORT) > FOLLOW + 8) u.back = 0;
+diff --git a/js/missions/tipu_boundhedge.js b/js/missions/tipu_boundhedge.js
+index ca0ca6a..37b77e4 100644
+--- a/js/missions/tipu_boundhedge.js
++++ b/js/missions/tipu_boundhedge.js
+@@ -6,22 +6,25 @@
+ import field from '../lands/boundhedge.js';
+ import { UNITS } from '../data.js';
+ import { O, put, raise, clear, mend, mine, say, hero, alive, clock, leave } from './kit.js';
+-import { many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
+-import { called, plain, ranks, men, by, once, rockets } from './tipu_kit.js';
++import { far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
++import { waiting } from './village.js';
++import { forceOf } from '../levels.js';
++import { called, plain, ranks, men, by, once, rockets, opening, BUILDS } from './tipu_kit.js';
+ 
+ const P_ = (n) => spot(...field.marks[n]), done = (g, end, over) => { g.task.end = end; g.over = over; };
+ export const FORTS = ['R1', 'R2', 'R3', 'R4', 'RW', 'RE'].map(P_), NAMES = ['western fort on the hedge', 'fort on the left of the middle', 'fort on the right of the middle', 'eastern fort on the hedge', 'western fort by the river', 'eastern fort by the river'];
+ export const FORDS = [P_('FW'), P_('FE')], ISLE = [P_('IW'), P_('IE')], TENT = P_('Tent'), STORES = [spot(60, 86), spot(92, 70), spot(63, 63)];
+ export const FROM = [spot(68, -3), spot(15, 15), spot(-9, 58)], RAVINE = P_('Ravine');
+-export const GREY = 480, DAY = 600, GUNS = 8, MEN = 30, IN = 4.5, LAMP = 6, COVER = 4;
++export const GREY = 480, DAY = 600, GUNS = 8, MEN = 36, IN = 4.5, LAMP = 6, COVER = 4;
+ const COME = [60, 120, 180], LOST = { easy: 330, standard: 300, hard: 280 }, MORE = { easy: 370, standard: 340, hard: 320 }, LATE = { easy: 5, standard: 6, hard: 7 }, WAYS = [[3, 5], [2, 5], [1, 4], [0, 4]];
+ const safe = (g) => men(g).filter((u) => u.def.cls !== 'gun' && !u.def.hero && (far(u, FORTS[4]) < IN + 1 || far(u, FORTS[5]) < IN + 1)).length;
+ 
+ export const boundhedge = {
+-  names: ['Mysore', 'English Company'], flags: ['mysore', 'company'], weather: 'fair', nobuild: true, notrain: true, folk: false,
++  names: ['Mysore', 'English Company'], flags: ['mysore', 'company'], weather: 'fair', folk: false, builds: BUILDS,
++  village: opening({ at: [71, 52], guard: 0.5, grace: 200, dusk: 0.35, keep: ['mysoregun'], stores: STORES, res: { food: 700, wood: 750, stone: 100, iron: 450 }, folk: [[44, 66, 3]], comes: 'The moon rises', near: 'The moon is rising. One minute more.', here: 'Night. Every man to his fort!' }),
+   land: field.with({ starts: [[60, 60], [15, 15]], wells: 0, keep: (x, y) => [...FORTS, ...FORDS, ...ISLE, TENT].some((p) => Math.hypot(x + O - p.x, y + O - p.y) < 6) }),
+   story: /*story:boundhedge*/'Lord Cornwallis came back in February 1792. He had about twenty thousand of the Company’s soldiers, the horsemen of Hyderabad, food for months, and a second army climbing from the coast. <b>Tipu Sultan</b> waited before his capital. On the northern bank of the Kaveri he had made a camp three to four miles long: a thick hedge, six small forts with guns, a steep hill on the right, and behind it all the river, the island and the walls of Srirangapatna. Forty to fifty thousand men stood in it, by the Governor-General’s own count. On 5 February his rocket men filled the evening sky with fire. Nobody in the camp thought that an army would attack such a place by night, and without guns. On the evening of the 6th the moon was full, and three columns were already walking towards the hedge in silence. The outer forts cannot all be held. Keep the two forts by the river. Keep the river crossings, and bring the guns over to the island before day. In the dark, the rockets are the only lamp.',
+-  hint: /*hint:boundhedge*/'A fort’s guns are blind unless a rocket man stands in it. Put foot soldiers and rocket men into the two river forts, and haul the camp’s guns over a ford at once.',
++  hint: /*hint:boundhedge*/'Train foot soldiers and rocket men before the moon is up. A fort’s guns are blind unless a rocket man stands in it. Put foot soldiers and rocket men into the two river forts, and haul the camp’s guns over a ford at once.',
+   night: (g) => Math.max(0, Math.min(0.8, (DAY - g.time) / 150)),
+   lights(g) { const T = g.task, out = [{ x: TENT.x, y: TENT.y, r: 3 }]; FORTS.forEach((p, k) => { if (T.red[k]) return; out.push({ x: p.x, y: p.y, r: T.lit[k] ? 9 : 2.5 }); }); return out; },
+ 
+@@ -29,7 +32,7 @@ export const boundhedge = {
+     begin(g, { said: {}, red: [0, 0, 0, 0, 0, 0], lit: [0, 0, 0, 0, 0, 0], col: 0, more: 0, sh: 0, over: 0, guns: 0, gone: 0, safe: 0 }); for (const p of g.players) { p.age = 4; p.popCap = 300; }
+     FORTS.forEach((p, k) => { const b = raise(g, 'tower', 0, Math.floor(p.x) - 1, Math.floor(p.y) - 1); if (b) { b.red = k + 1; calm(b); } for (const d of [-1.6, 1.6]) for (const u of put(g, 'mysoregun', 0, p.x + d, p.y - 2.2)) { u.of = k + 1; u.firm = 1; u.dir = 6; } for (const u of ranks(g, 'kushun', 0, p.x - 1, p.y + 2, 4, 4)) u.home = k + 1; });
+     for (const s of STORES) { const b = raise(g, 'camp', 0, Math.floor(s.x) - 1, Math.floor(s.y) - 1); if (b) { b.store = 1; calm(b); } }
+-    know(g, field.open); mapped(g);
++    know(g, field.open); mapped(g); for (const e of g.ents) if (e.type === 'tree' && FORTS.slice(0, 4).some((p) => far(e, p) < 24)) e.amount = 2000; // the hedge is not for the axe
+     put(g, 'tipu', 0, TENT.x, TENT.y + 2); ranks(g, 'kushun', 0, TENT.x - 6, TENT.y + 4, 20, 10); ranks(g, 'rocketman', 0, TENT.x + 4, TENT.y + 5, 12, 6); ranks(g, 'mysorehorse', 0, TENT.x - 4, TENT.y - 5, 12, 6);
+     for (let k = 0; k < 12; k++) for (const u of put(g, 'mysoregun', 0, TENT.x - 8 + (k % 6) * 3, TENT.y + 9 + Math.floor(k / 6) * 3)) u.heavy = 1;
+     this.dress(g);
+@@ -37,7 +40,7 @@ export const boundhedge = {
+   dress(g) {
+     const T = g.task;
+     for (const b of g.ents) { if (b.dead || b.kind !== 'building') continue; if (b.store) called(b, 'Rocket Store', 'Rockets in bundles under a tent. A rocket man who has none left comes here for more.'); if (b.red) called(b, T.red[b.red - 1] ? 'Fort in the Company’s hands' : 'Fort of the Camp', 'Earth, timber and two guns. Its guns see in the dark only by the light of rockets.'); }
+-    for (const u of mine(g, 0, 'mysoregun')) { if (u.of) called(u, T.lit[u.of - 1] ? 'Gun of the Fort, with light' : 'Gun of the Fort, blind', 'It does not move. By the light of rockets it sees far and hits hard; in the dark it fires at shadows.', T.lit[u.of - 1] ? { speed: 0, range: 12, atk: 24, cooldown: 5 } : { speed: 0, range: 4.5, atk: 7 }); else if (u.heavy) called(u, 'Gun of the Camp', 'Its own crew hauls it on ropes, slowly. It must go over a ford to the island.', { speed: 0.3, atk: 0, armor: 3 }); }
++    for (const u of mine(g, 0, 'mysoregun')) { if (u.of) called(u, T.lit[u.of - 1] ? 'Gun of the Fort, with light' : 'Gun of the Fort, blind', 'It does not move. By the light of rockets it sees far and hits hard; in the dark it fires at shadows.', T.lit[u.of - 1] ? { speed: 0, range: 12, atk: 24, cooldown: 5 } : { speed: 0, range: 4.5, atk: 7 }); else if (u.heavy) called(u, 'Gun of the Camp', waiting(g) ? 'Its crew hauls it only when the alarm is given.' : 'Its own crew hauls it on ropes, slowly. It must go over a ford to the island.', { speed: waiting(g) ? 0 : 0.3, atk: 0, armor: 3 }); }
+     for (const u of mine(g, 0)) if (u.type === 'kushun' || u.type === 'rocketman') { const d = UNITS[u.type]; if (FORTS.some((p, k) => !T.red[k] && far(u, p) < IN)) called(u, d.name, d.desc, { armor: (d.armor || 0) + COVER }); else plain(u); } // behind the earth of a fort
+   },
+ 
+@@ -50,11 +53,11 @@ export const boundhedge = {
+     FORTS.forEach((p, k) => { T.lit[k] = !T.red[k] && mine(g, 0, 'rocketman').some((u) => u.rk > 0 && far(u, p) < LAMP) ? 1 : 0; }); this.dress(g);
+     // ---- the columns: east, the two halves of the centre, west (which strays among the ravines)
+     if (T.col < 3 && g.time >= COME[T.col]) {
+-      const k = T.col++, n = many(g, 9), at = FROM[k];
++      const k = T.col++, n = forceOf(g, 9), at = FROM[k];
+       for (const w of k === 1 ? [1, 2] : [k === 0 ? 0 : 3]) for (const u of [...ranks(g, 'sepoy', 1, at.x + (w === 2 ? 4 : 0), at.y + (w === 2 ? -3 : 0), k === 1 ? Math.ceil(n * 0.6) : n, 5), ...ranks(g, 'redcoat', 1, at.x + 2, at.y + 3, k === 1 ? 3 : 5, 5)]) { u.way = w; if (k === 2) u.strayed = 1; }
+       if (k === 0) { say(g, 'Shots in the east! They are here.', true); ping(g, FORTS[3]); }
+     }
+-    if (T.more < 2 && g.time >= MORE[lvl] + T.more * 105) { T.more++; for (const w of T.more === 1 ? [0, 1, 2] : [0, 2, 3]) for (const u of ranks(g, 'sepoy', 1, FROM[w ? 1 : 0].x + w * 2, FROM[w ? 1 : 0].y, many(g, LATE[lvl] + 1 - T.more), 3)) u.way = w; say(g, 'More of them are coming through the hedge.', true); }
++    if (T.more < 2 && g.time >= MORE[lvl] + T.more * 105) { T.more++; for (const w of T.more === 1 ? [0, 1, 2] : [0, 2, 3]) for (const u of ranks(g, 'sepoy', 1, FROM[w ? 1 : 0].x + w * 2, FROM[w ? 1 : 0].y, forceOf(g, LATE[lvl] + 1 - T.more), 3)) u.way = w; say(g, 'More of them are coming through the hedge.', true); }
+     const found = g.time >= LOST[lvl]; if (T.col === 3 && !found) once(g, 'astray', 'The western column has lost its way among the ravines.', RAVINE); if (T.col === 3 && found) once(g, 'found', 'The western column has found its way at last.', FORTS[0], true);
+     for (const u of foes) {
+       if (ISLE.some((p) => far(u, p) < 11) && FORDS.some((p) => far(u, p) < 4.5)) { g.damage({ atk: 30, cls: 'gun' }, 0, null, u); continue; } // the guns of the island
+diff --git a/js/missions/tipu_kit.js b/js/missions/tipu_kit.js
+index b81a475..f171951 100644
+--- a/js/missions/tipu_kit.js
++++ b/js/missions/tipu_kit.js
+@@ -7,12 +7,14 @@
+ // but the men are still out of breath and shoot badly for some seconds, so that horsemen who turn at once get away. When too few are left a white cloth goes up.
+ // THE ROCKET MAN carries a few rockets and walks back to a rocket store for more by himself.
+ import { UNITS, BUILDINGS } from '../data.js';
+-import { put, mine, say, soldiers, leave } from './kit.js';
++import { O, put, mine, say, soldiers, leave } from './kit.js';
+ import { far, ping } from './pratap_land.js';
++import { RULES, rulesOf } from '../levels.js';
+ 
+ const made = new Map();
+ // The same figure under another name or with other numbers: called(u, 'Name', 'What he is.', { speed: 1 }). Asked again every second, so it is right after loading too.
+ export const called = (u, name, desc, more) => { const src = u.kind === 'building' ? BUILDINGS : UNITS, k = u.type + name + (more ? JSON.stringify(more) : ''); if (!made.has(k)) made.set(k, { ...src[u.type], name, desc, brief: desc.split('. ')[0].replace(/\.?$/, '.'), ...more }); if (u.def !== made.get(k)) u.def = made.get(k); };
++export const thatch = (b) => { if (b) b.style = 1; return b; }; // a house of the country people: mud, bamboo and thatch
+ export const plain = (u) => { const d = (u.kind === 'building' ? BUILDINGS : UNITS)[u.type]; if (u.def !== d) u.def = d; };
+ export const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' ? 2.8 : UNITS[type].cls === 'gun' ? 3 : 1.4) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat();
+ export const walk = (g, u, p, slack = 1.2) => { if (far(u, p) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - p.x, u.order.y - p.y) > 1.5)) g.cmdMove([u], p.x, p.y, false); };
+@@ -21,6 +23,17 @@ export const men = (g, o = 0) => soldiers(g, o).filter((u) => !u.def.unarmed);
+ export const by = (g, o, p, r) => men(g, o).filter((u) => far(u, p) < r);
+ export const once = (g, key, text, p, bad) => { const S = (g.task.said ??= {}); if (S[key]) return false; S[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; };
+ 
++// ---------------------------------------------------------------- the opening: a camp with villagers (js/missions/village.js), by the common level rules (js/levels.js)
++// opening({ at: [x, y], ... }): tents, eight villagers, goods, a small guard. Barracks train foot soldiers, the Archery Yard rocket men, the Stable horsemen.
++export const opening = (K) => ({
++  hall: 'camp', yards: [], villagers: 8, guard: 0.35, gift: 1, grace: 240, most: 80, res: { food: 700, wood: 600, stone: 100, iron: 400 },
++  raises: { camp: ['villager'], barracks: ['kushun'], range: ['rocketman'], stable: ['mysorehorse'] },
++  easy: { res: RULES.easy.stock, grace: RULES.easy.quiet }, hard: { res: RULES.hard.stock, grace: RULES.hard.quiet }, ...K,
++  then(g) { const n = rulesOf(g).hands; if (n > 0) put(g, 'villager', 0, K.at[0] + O + 3, K.at[1] + O + 6, n, 3); if (K.then) K.then(g); },
++  meanwhile(g, t) { if (t > 14) once(g, 'yards', K.yardsay || 'Barracks train foot soldiers, the Archery Yard trains rocket men, the Stable horsemen.'); if (g.mission.dress) g.mission.dress(g); rockets(g, { stores: K.stores || [] }); if (K.meanwhile) K.meanwhile(g, t); },
++});
++export const BUILDS = ['storehouse', 'farm', 'barracks', 'range', 'stable']; // what villagers build in these camps
++
+ // ---------------------------------------------------------------- a road as a line one can walk along
+ export const lengthOf = (line) => line.reduce((s, p, k) => s + (k ? far(p, line[k - 1]) : 0), 0);
+ export const pathAt = (line, s) => { // the point s tiles along it, and which way it runs there; before its start it is the start, after its end it goes on straight
+diff --git a/js/missions/tipu_mangalore.js b/js/missions/tipu_mangalore.js
+index 55e5580..285d5bd 100644
+--- a/js/missions/tipu_mangalore.js
++++ b/js/missions/tipu_mangalore.js
+@@ -5,8 +5,9 @@
+ // No boat is shown (there is no picture of one yet): a ring on the shore shows where it comes in.
+ import field from '../lands/mangalore.js';
+ import { O, put, raise, clear, mend, mine, say, hero, alive, clock, fort, station, guard, leave, soldiers } from './kit.js';
+-import { many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
+-import { called, ranks, men, by, once, rockets } from './tipu_kit.js';
++import { far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
++import { forceOf } from '../levels.js';
++import { called, ranks, men, by, once, rockets, opening, BUILDS, thatch } from './tipu_kit.js';
+ 
+ const P_ = (n) => spot(...field.marks[n]), done = (g, end, over) => { g.task.end = end; g.over = over; };
+ export const OUTWORK = spot(60, 49), PLATFORM = spot(59, 51), CAMP = spot(79, 24), GATE = spot(54.5, 59.5), LAND = [spot(15.5, 57), spot(33.5, 69), spot(64.5, 85.5)], HUTS = [spot(21, 55), spot(38, 67), spot(64, 79)], STORES = [spot(73, 27)];
+@@ -15,13 +16,15 @@ export const F = { x0: 46 + O, y0: 62 + O, x1: 58 + O, y1: 75 + O };
+ export const FRENCH = 240, RAIN = 300, TRUCE = 320, END = 660, NEED = 6, HUT = 22, ROOF = 9;
+ const BOATS = [[345, 's'], [385, 'r'], [420, 's'], [462, 's'], [500, 'r'], [535, 's'], [578, 's']], WARN = 22;
+ const FOOD = { easy: 200, standard: 240, hard: 265 }, EACH = { easy: 10, standard: 14, hard: 16 }, CREW = { easy: 6, standard: 8, hard: 9 };
++const hands = (g, h) => mine(g, 0).filter((u) => !u.fled && !u.def.hero && u.def.cls !== 'gun' && far(u, h) < 6), TENTS = spot(88, 19); // villagers and soldiers build the huts
+ // FOOD: seconds the fort can hold in the truce; the outwork takes 50 from it and the breach 60. EACH: seconds every soldier adds who gets in from a boat. CREW: soldiers in a boat
+ 
+ export const mangalore = {
+-  names: ['Mysore', 'English Company'], flags: ['mysore', 'company'], weather: 'monsoon', nobuild: true, notrain: true, folk: false,
++  names: ['Mysore', 'English Company'], flags: ['mysore', 'company'], weather: 'monsoon', folk: false, builds: BUILDS,
++  village: opening({ at: [88, 19], guard: 0.4, grace: 150, keep: ['mysoregun', 'frenchgun'], stores: STORES, folk: [[66, 14, 3]], comes: 'The trenches are opened', near: 'The French engineers are ready to open the trenches. One minute more.', here: 'The trenches are open. The outwork on the hill comes first.' }),
+   land: field.with({ starts: [[79, 24], [52, 69]], wells: 0, keep: (x, y) => [OUTWORK, CAMP, GATE, ...LAND, ...HUTS].some((p) => Math.hypot(x + O - p.x, y + O - p.y) < 8) || (x > 42 && x < 62 && y > 58 && y < 79) }),
+   story: /*story:mangalore*/'<b>Tipu Sultan</b> had ruled Mysore for five months. While he was hurrying to his father’s army, a Company force from Bombay under General Richard Matthews had climbed from the western coast and taken the rich hill town of Bednore. In April 1783 the Sultan came back with his whole army, shut the general into the fort there and made him give it up. Then he went down to the sea. Mangalore was his best harbour, and in its fort sat Colonel John Campbell with a strong garrison. French engineers under Colonel de Cossigny laid out the batteries. But the rains were near, when no trench stays dry, and from Europe came a rumour that France and England had made peace. If it was true, the French would put down their tools. Take the outwork on the hill and open the wall before the rain. If a truce is made, keep it. And let no soldier land from the sea.',
+-  hint: /*hint:mangalore*/'Use the French guns while you have them. Before the rain, put men on the three hut grounds by the shore. In the truce, six men at a landing turn a boat of soldiers back.',
++  hint: /*hint:mangalore*/'Train foot soldiers. Take the outwork, and use the French guns while their crews stay. Before the rain, five villagers or soldiers on each hut ground build huts. In the truce, six men at a landing turn a boat of soldiers back.',
+   storm: (g) => Math.max(0, Math.min(0.85, (g.time - RAIN + 25) / 40)),
+ 
+   setup(g) {
+@@ -30,7 +33,7 @@ export const mangalore = {
+     for (const [x, y] of [[3, 3], [7, 4], [3, 8], [8, 9]]) calm(raise(g, 'house', 1, F.x0 + x, F.y0 + y));
+     for (const u of [...put(g, 'campbell', 1, F.x0 + 6, F.y0 + 6), ...ranks(g, 'sepoy', 1, F.x0 + 6, F.y0 + 3, 8, 4), ...ranks(g, 'redcoat', 1, F.x0 + 6, F.y0 + 11, 4, 4)]) { u.fled = true; u.inside = 1; }
+     for (const [x, y] of [[-3, 2], [1, 3]]) calm(raise(g, 'bags1', 1, Math.floor(OUTWORK.x) + x, Math.floor(OUTWORK.y) + y));
+-    station([...ranks(g, 'sepoy', 1, OUTWORK.x, OUTWORK.y - 1, many(g, 16), 8), ...ranks(g, 'redcoat', 1, OUTWORK.x, OUTWORK.y - 3, 6, 6), ...put(g, 'companygun', 1, OUTWORK.x - 3, OUTWORK.y - 2), ...put(g, 'companygun', 1, OUTWORK.x + 3, OUTWORK.y - 2)]).forEach((u) => { u.work = 1; });
++    station([...ranks(g, 'sepoy', 1, OUTWORK.x, OUTWORK.y - 1, forceOf(g, 16), 8), ...ranks(g, 'redcoat', 1, OUTWORK.x, OUTWORK.y - 3, 6, 6), ...put(g, 'companygun', 1, OUTWORK.x - 3, OUTWORK.y - 2), ...put(g, 'companygun', 1, OUTWORK.x + 3, OUTWORK.y - 2)]).forEach((u) => { u.work = 1; });
+     for (const u of mine(g, 1, 'companygun')) u.hp = u.maxHp = 150; // the two guns of the outwork are light pieces
+     for (const s of STORES) { const b = raise(g, 'camp', 0, Math.floor(s.x) - 1, Math.floor(s.y) - 1); if (b) b.store = 1; }
+     for (const b of g.ents) if (b.kind === 'building' && b.type !== 'wall' && b.type !== 'gate_x') calm(b); know(g, field.open); mapped(g);
+@@ -54,13 +57,13 @@ export const mangalore = {
+     if (g.time > 8) once(g, 'first', 'The French guns reach the wall only from the hill. Take the outwork first.', OUTWORK);
+     if (g.time >= FRENCH - 45) once(g, 'rumour', 'A rider from the east: France and England have made peace.', CAMP, true);
+     if (!T.french && g.time >= FRENCH) { T.french = g.time; for (const u of mine(g, 0, 'frenchgun')) { u.order = null; u.fled = true; } say(g, 'The French gunners are leaving their guns. Colonel de Cossigny will not fight on.', true); this.dress(g); }
+-    if (g.time >= RAIN - 60) once(g, 'clouds', 'The sky is black over the sea. Where five men stand on a hut ground, huts go up.', HUTS[1], true);
++    if (g.time >= RAIN - 60) once(g, 'clouds', 'The sky is black over the sea. Where five men or villagers stand on a hut ground, huts go up.', HUTS[1], true);
+     // ---- huts: at any time
+-    HUTS.forEach((h, k) => { if (T.huts[k] >= HUT) return; if (by(g, 0, h, 6).length >= 5) { T.huts[k]++; if (T.huts[k] >= HUT) { for (const [x, y] of [[-2, -2], [1, 1]]) { const b = raise(g, 'house', 0, Math.floor(h.x) + x, Math.floor(h.y) + y); if (b) { calm(b); b.hut = 1; } } say(g, T.huts.every((n) => n >= HUT) ? 'The huts are ready. The sick are under a roof.' : `Huts stand at the ${NAMES_OF[k]}.`); ping(g, h); } } });
++    HUTS.forEach((h, k) => { if (T.huts[k] >= HUT) return; if (hands(g, h).length >= 5) { T.huts[k]++; if (T.huts[k] >= HUT) { for (const [x, y] of [[-2, -2], [1, 1]]) { const b = raise(g, 'house', 0, Math.floor(h.x) + x, Math.floor(h.y) + y); if (b) { thatch(calm(b)); b.hut = 1; } } say(g, T.huts.every((n) => n >= HUT) ? 'The huts are ready. The sick are under a roof.' : `Huts stand at the ${NAMES_OF[k]}.`); ping(g, h); } } });
+     // ---- rain: men without a roof fall ill
+     if (g.time >= RAIN) {
+       once(g, 'rain', 'The rains have come. Men without a roof are falling ill.', null, true);
+-      const roofs = HUTS.filter((h, k) => T.huts[k] >= HUT); for (const u of own) if (!roofs.some((h) => far(u, h) < ROOF) && g.rnd() < 0.5) { u.hp -= lvl === 'easy' ? 1.2 : 2; if (u.hp <= 0) { g.kill(u); T.sick++; } }
++      const roofs = [TENTS, ...HUTS.filter((h, k) => T.huts[k] >= HUT)]; for (const u of own) if (!roofs.some((h) => far(u, h) < ROOF) && g.rnd() < 0.5) { u.hp -= lvl === 'easy' ? 1.2 : 2; if (u.hp <= 0) { g.kill(u); T.sick++; } }
+       if (own.length < 10) return done(g, 'rain', 'defeat');
+     }
+     // ---- the truce
+diff --git a/js/missions/tipu_sathyamangalam.js b/js/missions/tipu_sathyamangalam.js
+index 3e1ba6b..6e7df17 100644
+--- a/js/missions/tipu_sathyamangalam.js
++++ b/js/missions/tipu_sathyamangalam.js
+@@ -3,8 +3,9 @@
+ // A gun whose crew is cut down is taken. Four guns must be taken before General Medows comes. The foot soldiers come down from the pass after three minutes.
+ import field from '../lands/sathyamangalam.js';
+ import { O, put, raise, clear, mend, mine, say, hero, alive, clock } from './kit.js';
+-import { many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
+-import { called, ranks, men, by, once, lengthOf, pathAt, column, square, rockets } from './tipu_kit.js';
++import { far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
++import { forceOf } from '../levels.js';
++import { called, ranks, men, by, once, lengthOf, pathAt, column, square, rockets, opening } from './tipu_kit.js';
+ 
+ const P_ = (n) => spot(...field.marks[n]), done = (g, end, over) => { g.task.end = end; g.over = over; };
+ export const ROAD = field.road('Coimbatore road').map(([x, y]) => spot(x, y)), WAY = lengthOf(ROAD);
+@@ -13,19 +14,20 @@ export const WANT = 4, OUT = 12, RISE = 15, FOOT = 180;
+ const MEDOWS = { easy: 640, standard: 570, hard: 530 }, MARCH = { easy: 0.4, standard: 0.45, hard: 0.5 }, BOUND = { easy: 1.2, standard: 1.5, hard: 1.7 };
+ 
+ export const sathyamangalam = {
+-  names: ['Mysore', 'English Company'], flags: ['mysore', 'company'], weather: 'fair', nobuild: true, notrain: true, folk: false,
++  names: ['Mysore', 'English Company'], flags: ['mysore', 'company'], weather: 'fair', folk: false, builds: ['storehouse', 'farm', 'range', 'stable'],
++  village: opening({ at: [25, 67], grace: 210, stores: STORES, res: { food: 800, wood: 700, stone: 150, iron: 450 }, raises: { camp: ['villager'], range: ['rocketman'], stable: ['mysorehorse'] }, folk: [[36, 82, 3]], comes: 'The column marches', near: 'Colonel Floyd is packing up his camp. One minute more.', here: 'The column is leaving the river. To horse!', yardsay: 'The Stable trains horsemen, the Archery Yard trains rocket men. The foot soldiers are still on the pass.' }),
+   land: field.with({ starts: [[22, 60], [41, 38]], wells: 0, keep: (x, y) => [HORSE, FORD, CAMP, HEAVY].some((p) => Math.hypot(x + O - p.x, y + O - p.y) < 8), sights: [['haystack', 50, 62], ['well', 64, 80]] }),
+   story: /*story:sathyamangalam*/'At the end of 1789 <b>Tipu Sultan</b> attacked the long wall that guarded the kingdom of Travancore. Travancore was the Company’s ally, and this time the Marathas and the Nizam joined the Company too. In the summer of 1790 General William Medows marched into the rich plain of Coimbatore. He took its forts one after another and spread his men out to hold them. The Sultan waited above, on the high land of Mysore, and let him spread. In the first days of September he came down the steep Gajalhatti pass with his whole army, guns and all. At the foot of the hills, on the river Bhavani by Sathyamangalam, stood the general’s foremost force under Colonel John Floyd. The Sultan’s heavy guns were set up along the river and could not follow. His horsemen were over the river first, and his foot soldiers were hours behind. Horsemen cannot break trained foot soldiers. Drive the colonel from the river, slow his column at the hedges, and take its guns one by one before the general comes.',
+-  hint: /*hint:sathyamangalam*/'Ride ahead and hold the gap of a hedge: the column must stop there. Shake the square with rockets, then ride at a gun; a gun whose crew is cut down is taken.',
++  hint: /*hint:sathyamangalam*/'Train horsemen and rocket men while the camp sleeps. Ride ahead and hold the gap of a hedge: the column must stop there. Shake the square with rockets, then ride at a gun; a gun whose crew is cut down is taken.',
+ 
+   setup(g) {
+     begin(g, { said: {}, taken: 0, guns: 6, foot: 0, medows: 0, warned: 0, gap: 0 }); for (const p of g.players) { p.age = 4; p.popCap = 300; }
+     for (const [x, y] of [[-4, -3], [3, -4]]) calm(raise(g, 'camp', 1, Math.floor(CAMP.x) + x, Math.floor(CAMP.y) + y));
+     for (const s of STORES) { const b = raise(g, 'camp', 0, Math.floor(s.x) - 1, Math.floor(s.y) - 1); if (b) b.store = 1; }
+-    for (const b of g.ents) if (b.kind === 'building') calm(b); know(g, field.open); mapped(g);
++    for (const b of g.ents) if (b.kind === 'building') calm(b); else if (b.type === 'tree' && GAPS.some((p) => Math.abs(b.x + b.y - p.x - p.y) < 14 && far(b, p) < 22)) b.amount = 2000; know(g, field.open); mapped(g); // the thorn hedges are not for the axe
+     put(g, 'tipu', 0, HORSE.x, HORSE.y + 3); ranks(g, 'mysorehorse', 0, HORSE.x - 4, HORSE.y - 2, 20, 7); ranks(g, 'rocketman', 0, HORSE.x + 5, HORSE.y + 3, 8, 4);
+     for (const [x, y] of [[-3, 0], [0, 1], [3, 2]]) for (const u of put(g, 'mysoregun', 0, HEAVY.x + x, HEAVY.y + y)) { u.fled = true; u.heavy = 1; u.dir = 3; }
+-    const n = many(g, 10), order = ['sepoy', n, 'companygun', 1, 'sepoy', n, 'companygun', 1, 'powdercart', 1, 'floyd', 1, 'redcoat', 6, 'companygun', 2, 'powdercart', 1, 'sepoy', n, 'companygun', 1, 'sepoy', n, 'companygun', 1], units = [];
++    const n = forceOf(g, 10), order = ['sepoy', n, 'companygun', 1, 'sepoy', n, 'companygun', 1, 'powdercart', 1, 'floyd', 1, 'redcoat', 6, 'companygun', 2, 'powdercart', 1, 'sepoy', n, 'companygun', 1, 'sepoy', n, 'companygun', 1], units = [];
+     for (let k = 0; k < order.length; k += 2) for (let j = 0; j < order[k + 1]; j++) units.push(...put(g, order[k], 1, CAMP.x, CAMP.y + 3));
+     column(g, 'fl', ROAD, units, { s: -36 }); for (const u of units) if (u.type === 'companygun') u.prize = 1; this.dress(g);
+   },
+diff --git a/js/missions/tipu_tungabhadra.js b/js/missions/tipu_tungabhadra.js
+index 20603bc..0584a86 100644
+--- a/js/missions/tipu_tungabhadra.js
++++ b/js/missions/tipu_tungabhadra.js
+@@ -5,7 +5,8 @@
+ // No boat is shown (there is no picture of one yet): men vanish at the ring and stand on the far bank.
+ import field from '../lands/tungabhadra.js';
+ import { O, put, raise, clear, mend, mine, say, hero, alive, clock, station, guard, leave, hunt } from './kit.js';
+-import { many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
++import { far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
++import { forceOf } from '../levels.js';
+ import { called, plain, ranks, men, once, rockets, close } from './tipu_kit.js';
+ 
+ const done = (g, end, over) => { g.task.end = end; g.over = over; };
+@@ -31,10 +32,10 @@ export const tungabhadra = {
+     calm(raise(g, 'tower', 1, Math.floor(POST.x) - 1, Math.floor(POST.y) - 1)); for (const [x, y] of [[-4, -4], [2, -5], [-5, 2], [3, 3]]) calm(raise(g, 'camp', 1, Math.floor(CAMP.x) + x, Math.floor(CAMP.y) + y));
+     for (const b of g.ents) if (b.kind === 'building') calm(b); know(g, field.open); mapped(g);
+     put(g, 'tipu', 0, HOME.x, HOME.y - 2); ranks(g, 'kushun', 0, HOME.x - 5, HOME.y + 2, 36, 9); ranks(g, 'rocketman', 0, HOME.x + 4, HOME.y + 3, 8, 4); for (const [x, y] of [[-8, 8], [-5, 9], [-2, 10], [1, 11]]) put(g, 'mysoregun', 0, HOME.x + x, HOME.y + y);
+-    station([...ranks(g, 'mavala', 1, POST.x + 2, POST.y + 1, many(g, 4), 2), ...ranks(g, 'matchlockman', 1, POST.x + 1, POST.y - 2, 2, 2)]).forEach((u) => { u.post1 = 1; });
++    station([...ranks(g, 'mavala', 1, POST.x + 2, POST.y + 1, forceOf(g, 4), 2), ...ranks(g, 'matchlockman', 1, POST.x + 1, POST.y - 2, 2, 2)]).forEach((u) => { u.post1 = 1; });
+     for (const u of ranks(g, 'marathahorse', 1, PN.x, PN.y, 4, 2)) { u.lamp = 1; u.fled = true; }
+     for (const [x, y] of [[6, -3], [7, 0], [6, 3]]) for (const u of put(g, 'alliedgun', 1, CAMP.x + x, CAMP.y + y)) { u.campgun = 1; u.dir = 1; }
+-    station([...ranks(g, 'matchlockman', 1, CAMP.x + 3, CAMP.y, many(g, 10), 5), ...put(g, 'haripant', 1, CAMP.x, CAMP.y)]).forEach((u) => { u.campman = 1; });
++    station([...ranks(g, 'matchlockman', 1, CAMP.x + 3, CAMP.y, forceOf(g, 10), 5), ...put(g, 'haripant', 1, CAMP.x, CAMP.y)]).forEach((u) => { u.campman = 1; });
+     this.dress(g);
+   },
+   dress(g) {
+diff --git a/js/missions/village.js b/js/missions/village.js
+index 3a1afb1..a47ae7b 100644
+--- a/js/missions/village.js
++++ b/js/missions/village.js
+@@ -17,6 +17,7 @@
+ //     most: 70,              the most people
+ //     dusk: 0.45,            in a battle that begins in the dark: how dark it is at most while the village is built
+ //     foe: 'Alexander',      whose coming the panel counts down to. Or in the battle's own words: comes: 'The council meets', near: '...' (a minute before), here: '...' (when it begins)
++//     meanwhile(g, t) {}     asked once a second while the village is built (t: the seconds since the start; g.time is 0, as for the battle itself)
+ //     then(g) {}             the battle's own last touch after the village is laid out
+ //   }
+ // While the village is being built the battle's own clock stands at 0. From then on every function of the battle is asked with g.time counted from its beginning, and the
+@@ -89,6 +90,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+     const V = g.task.village; if (!V) return m.judge(g); // a game saved before the battle had a village
+     join(g, K);
+     if (V.t0 === null) {
++      if (K.meanwhile) { const t = g.time; under(g, () => K.meanwhile(g, t)); }
+       const left = V.grace - g.time;
+       if (left <= 0 || g.ents.some((u) => u.kind === 'unit' && u.lastHit !== undefined && !u.dead)) begin(g, K, false); // blows have fallen: nobody waits any longer
+       else { if (V.told < 1 && g.time > 2) { V.told = 1; say(g, 'Set the villagers to work, build, and train soldiers. There is not much time.'); } if (V.told < 2 && left < 60) { V.told = 2; say(g, K.near || `${K.foe || 'The enemy'} is near. One minute more.`, true); } return; }
+diff --git a/tools/tests/tipu.mjs b/tools/tests/tipu.mjs
+index d79c6db..c67dbe9 100644
+--- a/tools/tests/tipu.mjs
++++ b/tools/tests/tipu.mjs
+@@ -11,7 +11,7 @@ const [chapter = 'all', level = 'all', how = 'good', ...rest] = process.argv.sli
+ let bad = 0; const sum = {};
+ for (const id of chapter === 'all' ? Object.keys(PLAY) : [chapter]) for (const difficulty of level === 'all' ? ['easy', 'standard', 'hard'] : [level]) for (const mode of how === 'good' ? GOOD[id] : how === 'bad' ? BAD[id] : [how]) for (const seed of seeds) {
+   let g = new Game({ seed: +seed, difficulty, mission: id }), n = 0, saved = ''; const log = [], first = [men(g, 0).length, men(g, 1).length];
+-  while (!g.over && g.time < 1100) {
++  while (!g.over && g.time < 1800) {
+     g.tick(1 / 30); for (const e of g.events) if (e.type === 'say') log.push(`${Math.round(g.time)} ${e.text}`); g.events.length = 0;
+     if (process.env.TRACE && n % +process.env.TRACE === 0) console.log(Math.round(g.time), 'own', men(g, 0).length, 'foe', men(g, 1).length, STATE[id] ? STATE[id](g) : '');
+     if (++n % 45 === 0) PLAY[id](g, mode, men(g, 0));
+diff --git a/tools/tests/tipu_play.mjs b/tools/tests/tipu_play.mjs
+index 5164a4b..c4f44c3 100644
+--- a/tools/tests/tipu_play.mjs
++++ b/tools/tests/tipu_play.mjs
+@@ -22,6 +22,7 @@ import * as tu from '../../js/missions/tipu_tungabhadra.js';
+ import * as sa from '../../js/missions/tipu_sathyamangalam.js';
+ import * as ar from '../../js/missions/tipu_arakere.js';
+ import * as bh from '../../js/missions/tipu_boundhedge.js';
++import { withVillage } from './village_play.mjs';
+ import { pathAt } from '../../js/missions/tipu_kit.js';
+ export const GOOD = { pollilur: ['shake'], annagudi: ['wear'], mangalore: ['siege'], tungabhadra: ['night'], sathyamangalam: ['hedge'], arakere: ['retire'], boundhedge: ['river'] }, BAD = { pollilur: ['charge', 'rockets', 'idle'], annagudi: ['charge', 'nomercy', 'idle'], mangalore: ['nohuts', 'onecamp', 'idle'], tungabhadra: ['rush', 'late', 'idle'], sathyamangalam: ['charge', 'rockets', 'idle'], arakere: ['stand', 'run', 'idle'], boundhedge: ['outer', 'flee', 'idle'] };
+ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), foes = (g) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === 1);
+@@ -118,3 +119,12 @@ export const PLAY = {
+     else flee(g, horse, ahead, halted && !spread ? 2 : 1.5);
+   },
+ };
++
++// The opening with a camp and villagers (js/missions/village.js): gather, build, train, then the old plan leads the soldiers.
++const open = (id, plan) => { PLAY[id] = withVillage(PLAY[id], { build: ['barracks', 'range', 'stable'], villagers: 11, ...plan }); };
++open('pollilur', { train: { mysorehorse: 3, rocketman: 2, kushun: 1 }, hold: { x: file.HORSE.x + 5, y: file.HORSE.y } });
++open('annagudi', { train: { mysorehorse: 3, rocketman: 2, kushun: 1 }, hold: an.MYSORE });
++open('mangalore', { train: { kushun: 4, rocketman: 1, mysorehorse: 1 }, build: ['barracks', 'range', 'barracks'], hold: { x: ma.CAMP.x - 4, y: ma.CAMP.y } });
++open('sathyamangalam', { train: { mysorehorse: 3, rocketman: 2 }, build: ['stable', 'range', 'stable'], hold: sa.HORSE });
++open('arakere', { train: { kushun: 3, rocketman: 2, mysorehorse: 1 }, hold: ar.RIDGE });
++open('boundhedge', { train: { kushun: 3, rocketman: 2 }, build: ['barracks', 'range'], hold: bh.TENT });
