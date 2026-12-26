@@ -214,4 +214,7 @@ In `assets/account/`, clear ground, light from the upper left; all of it is seen
 - `sign_food`, `wood`, `stone`, `gold`, `people`, `army`, `trained`, `lost`, `beat`, `raised`, `gone`, `razed`, `learned`, `age`, 104 x 104: sunk into the ground, the colour lies in the hollow, a thin lip of light stone runs round it, so they stand on stone and on leaf.
 - Known: dress, long shield, turbans and the elephant with archer and driver stand on the reliefs named. Ours: the signs, the colours rubbed in (the pigments are those of Ajanta: ochres, green earth, lapis, lime, umber) and that each army has one colour.
 
-What I do not like: `gone` is the weakest sign at 40 px (a ruin with a fallen beam); the woman in `people` has her hair before the second man's face.
+- `leaf.webp` (1760 x 104), `leaf_low.webp` (1760 x 84, paler), `leaf_button.webp`, `leaf_button_hover.webp`, `leaf_button_down.webp` (560 x 112; pressed: darker and 2 lower): dry leaves of the talipot palm as they were used for books, seen on `account-leaves.png`. Clear ground, no shadow in the picture. The cord hole is a true hole, its middle 60 from the left end and half way up; writing is free from about 100 on. On the button the red lines leave 132 at each end; the writing goes between them.
+- Known: palm leaves with a cord hole and a pen were the books of the time; a post for sword practice is ours.
+
+What I do not like: the soldier of `trained` is small at 26 px; the first man in `people` is half hidden by the woman's hair.

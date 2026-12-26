@@ -2,6 +2,7 @@
 
     python3 tools/blender/account_signs.py <outdir> draft                 a quick sheet without Blender: draft.png
     SAMPLES=32 python3 tools/blender/account_signs.py <outdir> cut:<name,name>|all      Blender's pictures, <name>.png and <name>.webp, clear ground
+    python3 tools/blender/account_signs.py <outdir> leaves[:name]         leaf, leaf_low and leaf_button with its three states; leafsheet: all of them on stone
     python3 tools/blender/account_signs.py <outdir> sheet                 all finished pictures on stone and on leaf, also small: sheet.png
 
 man_a horse_a elephant_a   raised from the stone, rubbed with red ochre; man_b horse_b elephant_b with lapis blue. They look to the right and stand on the lower edge of their picture; one scale for all, elephant 160 high.
@@ -34,6 +35,46 @@ def colours(H, P, age, wear=None):
     C = np.array([lin(c) for c in STONE[8]], np.float32)[P]; g = np.array(lin(STONE[8][0]), np.float32); pig = (P != INK) & (P != GROUND_); n1, n2, n3 = noise(H.shape, 7, 21), noise(H.shape, 1.8, 22), noise(H.shape, .7, 23)
     w = np.clip(.10 + .10 * n1 + .10 * n2 - .10, 0, .42) * pig; C = C * (1 - w[..., None]) + g * w[..., None]; return np.clip(C * (1 + .07 * n1 + .05 * n2 + .05 * n3)[..., None], 0, 1)      # the colour is rubbed in by hand: thin in places
 carve.colours = colours
+
+
+# ------------------------------------------------------------------ palm leaves
+LEAVES = dict(leaf=(880, 52, '#d8b878', 1, 1.), leaf_low=(880, 42, '#e2cd9c', 2, .75), leaf_button=(280, 56, '#d5ae66', 3, 1.))      # width and height px (half of the file), colour, seed, how dark the edge is worn
+HOLE = 30      # px from the left end to the middle of the cord hole
+
+
+def leaf(name):
+    """A dry leaf of the talipot palm, smoothed for writing: fine veins along it, fibres, edges browned by hands; one hole for the cord. The button has red lines cut round its edge and a cord at each end."""
+    w, h, col, seed, dark = LEAVES[name]; ny, nx = h * K, w * K; y, x = np.mgrid[0:ny, 0:nx].astype(np.float32) / K; g = np.random.default_rng(seed); butt = name == 'leaf_button'
+    def wave(n, f, a): v = nd.gaussian_filter1d(g.standard_normal(n + 80 * K), f * K, mode='wrap')[40 * K:40 * K + n]; return (v / v.std() * a).astype(np.float32)
+    t = 1.8 + np.abs(wave(nx, 34, .55)) + np.abs(wave(nx, 1.6, .16)); b = h - 1.8 - np.abs(wave(nx, 40, .55)) - np.abs(wave(nx, 1.6, .16)); l = 1.6 + np.abs(wave(ny, 5, .5)) + np.abs(wave(ny, .8, .22)); r = w - 1.6 - np.abs(wave(ny, 5, .5)) - np.abs(wave(ny, .8, .22))
+    for _ in range(3 if not butt else 1): q = g.uniform(.12, .95) * w; k = g.uniform(1., 1.9); e = np.exp(-((x[0] - q) / g.uniform(.7, 1.6)) ** 2) * k; t, b = (t + e, b) if g.random() < .5 else (t, b - e)      # small tears
+    R0 = 5.; dx = np.minimum(x - l[:, None], r[:, None] - x); dy = np.minimum(y - t[None], b[None] - y); d = np.where((dx < R0) & (dy < R0), R0 - np.hypot(R0 - dx, R0 - dy), np.minimum(dx, dy))
+    holes = [HOLE] if not butt else [17, w - 17]; hd = np.min([np.hypot(x - q, y - h / 2) for q in holes], 0); d = np.minimum(d, hd - 2.7)
+    drift = nd.gaussian_filter1d(g.standard_normal(nx), 60 * K); drift = drift / drift.std() * .8; u = (y + drift[None]) / 2.35; vein = np.exp(-((((u + .5) % 1) - .5) / .13) ** 2); tone = g.uniform(.25, 1., 64)[np.round(u).astype(int) % 64]; n = lambda fx, fy, k: _n(ny, nx, fx, fy, seed * 10 + k); vein = vein * tone * np.clip(.72 + .3 * n(26, 2, 1), .1, 1.2)
+    fib = n(34, .35, 2); cloud = n(60, 16, 3); fine = n(1.2, 1.2, 4); H = 1.5 * np.sqrt(np.clip(1 - (1 - np.clip(d / 2.6, 0, 1)) ** 2, 0, 1)) + .16 * vein + .05 * fib + .32 * n(70, 13, 5) + .03 * fine
+    C = np.broadcast_to(np.array(lin(col), np.float32), (ny, nx, 3)).copy(); mx = lambda C, a, to: C * (1 - np.clip(a, 0, 1)[..., None]) + np.array(lin(to), np.float32) * np.clip(a, 0, 1)[..., None]
+    C = C * (1 + .06 * cloud + .05 * fib + .025 * fine)[..., None]; C = mx(C, .20 * vein, '#a5803f'); C = mx(C, .30 * np.clip(n(40, 1.1, 6) - 1.3, 0, 1), '#8d6430'); C = mx(C, .5 * np.clip(n(3.2, 2.2, 7) - 2.75, 0, 1), '#7a5024')
+    C = mx(C, dark * .62 * np.clip(1 - (d + 1.6 * n(9, 3, 8)) / 7.5, 0, 1) ** 1.5, '#7a4a1e'); C = mx(C, dark * .6 * np.clip(1 - (d + .5 * n(3, 1.4, 9)) / 1.9, 0, 1), '#4a2a10'); A = np.clip(d / .5 + .5, 0, 1)
+    if butt:
+        for a, z in ((5.6, .85), (8.0, .38)): i = (np.abs(np.maximum(np.abs(x - w / 2) - (w / 2 - 29), np.abs(y - h / 2) - (h / 2 - 1.6)) + a) < z); e = nd.gaussian_filter(i.astype(np.float32), .16 * K); H -= .7 * e; C = mx(C, .92 * e, '#8f2413')
+        for q, sg in zip(holes, (-1, 1)):      # the cord lies from the hole over the end of the leaf
+            along_ = (x - q) * sg; on = (along_ > -1.2) & (along_ < 14.5) & (np.abs(y - h / 2) < 2.5); v = np.clip((y - h / 2) / 2.5, -1, 1); tw = .5 + .5 * np.sin((along_ * 1.5 + v * 1.9) * 1.5); z = 1.7 + 2.3 * np.sqrt(np.clip(1 - v * v, 0, 1)) - .5 * tw; H = np.where(on, z, H); C = np.where(on[..., None], np.array(lin('#a32a18'), np.float32) * (.62 + .5 * tw)[..., None], C); A = np.where(on, np.clip((2.5 - np.abs(y - h / 2)) / .4, 0, 1), A)
+    return H.astype(np.float32), np.clip(C, 0, 1).astype(np.float32), A.astype(np.float32)
+
+
+def _n(ny, nx, fx, fy, seed):
+    """Unevenness, features fx by fy px, spread one."""
+    g = np.random.default_rng(seed + 500); q = 4 if min(fx, fy) > 2 else 1; a = nd.gaussian_filter(g.standard_normal((ny // q + 2, nx // q + 2)), (fy * K / 2.4 / q, fx * K / 2.4 / q)); a = nd.zoom(a, q, order=1)[:ny, :nx] if q > 1 else a[:ny, :nx]; return (a / a.std()).astype(np.float32)
+
+
+def leaves(name, out):
+    H, C, A = leaf(name); wt = carve.weather; carve.colours, carve.weather = (lambda *a: C), (lambda H: nd.gaussian_filter(H, .1 * K))
+    try: L = blender(np.where(A > 0, H, -.5), None, 0, name, out, sun=2.7, sky=.62)
+    finally: carve.colours, carve.weather = colours, wt
+    im = clear(L, A, 2, name, .25, .6, False); st = {'': im}
+    if name == 'leaf_button':      # lighter and warmer under the hand; pressed: darker, and one step down
+        v = np.asarray(im).astype(np.float32); f = lambda m, up: Image.fromarray(np.concatenate([np.clip(255 * np.clip(v[..., :3] / 255, 0, 1) ** up * np.array(m), 0, 255), v[..., 3:]], -1).astype(np.uint8)); st['_hover'] = f((1.05, 1.03, .96), .84); q = f((.86, .82, .76), 1.12); st['_down'] = Image.new('RGBA', q.size); st['_down'].paste(q, (0, 2))
+    for k, i in st.items(): i.save(os.path.join(out, name + k + '.png')); i.save(os.path.join(out, name + k + '.webp'), quality=84, method=6); print(name + k, i.size, flush=True)
 
 
 # ------------------------------------------------------------------ the signs, 100 units wide and high, foot at 0
@@ -75,12 +116,12 @@ def gold(c):
 
 
 def bust(c, x, y, k, cloth, robe, hat='turban', **kw):
-    with c.at(x, y, 0, k): c.poly([(-21, -22, 1), (-19, -8), (-8, -1), (5, -1), (15, -8), (18, -22, 1)], robe, 4, 6); c.limb([(-1, -3), (-1, 5)], [9], CLAY, 3, ink=0); head(c, hat, cloth, OCHRE, small=True, **kw)
+    with c.at(x, y, 0, k): c.poly([(-21, -22, 1), (-19, -8), (-8, -1), (5, -1), (15, -8), (18, -22, 1)], robe, 4, 6); c.limb([(-1, -3), (-1, 5)], [9], OCHRE, 3, ink=0); head(c, hat, cloth, OCHRE, small=True, **kw)
 
 
 def people(c):
     """Two men and a woman."""
-    bust(c, 24, 52, 1.35, REDS, GREEN); bust(c, 82, 52, 1.35, LAPIS, REDS); bust(c, 52, 32, 1.75, OCHRE, REDS, 'hair', woman=True, moustache=False)
+    bust(c, 23, 50, 1.55, REDS, GREEN); bust(c, 80, 50, 1.55, LAPIS, REDS); bust(c, 51, 25, 2.1, OCHRE, REDS, 'hair', woman=True, moustache=False)
 
 
 def spear(c, x, y0, y1, col=UMBER, w=5):
@@ -99,8 +140,19 @@ def army(c):
 
 
 def trained(c):
-    """A man under arms, and a sign that rises."""
-    bust(c, 34, 42, 2.0, REDS, LAPIS); c.poly([(84, 96, 1), (99, 66, 1), (90, 68, 1), (90, 10, 1), (78, 10, 1), (78, 68, 1), (69, 66, 1)], GREEN, 4, 4)
+    """A young soldier swings his practice sword at the post bound with straw."""
+    c.limb([(83, 8), (83, 84)], [10], UMBER, 4); c.poly([(73, 2, 1), (93, 2, 1), (90, 9, 1), (76, 9, 1)], CLAY, 3, 3)
+    for y in (32, 49, 66): f = c.poly([(74, y - 7), (74, y + 7), (92, y + 7), (92, y - 7)], OCHRE, 4, 5); c.cut([(74, y - 2), (83, y - 4), (92, y - 2)], 1.2, f)
+    with c.at(38, 0, 0, .81): man(c, far=((21, 62), (33, 70)), near=((-23, 84), (-13, 102)), fl=((10, 30), (17, 6), 0), nl=((-6, 28), (-15, 5), 0), hat='crownless', cloth=REDS, trim=LAPIS, kn=REDS, coat=LAPIS, moustache=False, small=True, turns=(20, 60)); head_cap(c)
+    c.limb([(28, 78), (5, 97)], [6.6], UMBER, 4, ink=1.3); c.limb([(20, 79), (27, 87)], [4], OCHRE, 3); c.disc(27.6, 78.6, 4.6, 4.6, OCHRE, 3)
+
+
+def head_cap(c):
+    """A cap close to the skull: he is young and has no turban of rank yet."""
+    with c.at(1.6, 81.5, 0, 1.36):
+        c.poly([(-10.5, 15), (-3, 16), (-3, 8), (-5, 3), (-10, 3), (-12, 8)], UMBER, 3, 3)
+        f = c.poly([(-6, 4), (-2, 1.6, 1), (4.6, .2), (6.4, 3.4, 1), (7.4, 5.4, 1), (10.6, 8), (8.6, 13), (8, 18), (-4, 18), (-5, 10)], OCHRE, 4, 5); c.cut([(3.2, 5), (7, 5)], .9, f); c.pit(5, 11, .9, f, WORD)
+        c.poly([(-11, 14.6, 1), (-10.6, 20), (-3, 25.6), (6, 23.6), (10.4, 16, 1), (10, 14.6, 1)], REDS, 4, 5); c.limb([(-11, 15), (10.4, 15)], [3.2], OCHRE, 3)
 
 
 def lost(c):
@@ -134,9 +186,11 @@ def raised(c): house(c)
 
 
 def gone(c):
-    """The same house fallen in: a beam slants, stones lie before it."""
-    house(c, False); c.limb([(94, 8), (54, 66)], [6.4], UMBER, 4); c.limb([(70, 6), (84, 52)], [5.4], REDS, 4)
-    for x, y, r in ((12, 7, 8), (29, 5, 6), (64, 6, 7), (84, 7, 9), (74, 14, 6)): c.poly([(x - r, y - r * .6, 1), (x - r * .7, y + r * .5), (x + r * .1, y + r * .8), (x + r, y + r * .1), (x + r * .8, y - r * .7, 1)], CLAY, 3, 4)
+    """The same house without its roof: high broken walls, tiles and stones between them."""
+    c.poly([(5, 2, 1), (6, 70, 1), (13, 64, 1), (19, 82, 1), (28, 74, 1), (31, 58, 1), (39, 54, 1), (41, 36, 1), (48, 30, 1), (50, 2, 1)], OCHRE, 4, 4, ink=1.3); c.poly([(15, 30, 1), (30, 30, 1), (30, 49, 1), (15, 49, 1)], WORD, 1, 2)
+    c.poly([(64, 2, 1), (62, 28, 1), (70, 34, 1), (72, 48, 1), (80, 44, 1), (85, 60, 1), (94, 52, 1), (95, 2, 1)], OCHRE, 4, 4, ink=1.3)
+    f = c.poly([(24, 2, 1), (34, 15), (48, 27), (58, 25), (72, 13), (82, 2, 1)], REDS, 4, 6, ink=1.3); [c.cut([(x, 5), (x + d, 19)], 1.2, f, sub=False) for x, d in ((40, 4), (52, 1), (64, -3))]
+    for x, y, r in ((13, 6, 9), (90, 6, 9), (74, 6, 6)): c.poly([(x - r, y - r * .6, 1), (x - r * .7, y + r * .5), (x + r * .1, y + r * .8), (x + r, y + r * .1), (x + r * .8, y - r * .7, 1)], CLAY, 3, 4)
 
 
 def razed(c):
@@ -181,8 +235,8 @@ def crop(name, im):
     a = np.asarray(im)[..., 3] > 20; xs, ys = np.where(a.any(0))[0], np.where(a.any(1))[0]; return im.crop((int(xs[0]), int(ys[0]), int(xs[-1]) + 1, int(ys[-1]) + 1))
 
 
-def clear(L, A, f, name, sharp, r):
-    al = Image.fromarray(A.astype(np.float32), 'F').resize((round(A.shape[1] * 2 / K), round(A.shape[0] * 2 / K)), Image.BOX); im = shrink(L, f, sharp, r) if f > 1 else Image.fromarray(to8(L)); im.putalpha(Image.fromarray((np.clip(np.asarray(al), 0, 1) * 255 + .5).astype(np.uint8))); return crop(name, im)
+def clear(L, A, f, name, sharp, r, close=True):
+    al = Image.fromarray(A.astype(np.float32), 'F').resize((round(A.shape[1] * 2 / K), round(A.shape[0] * 2 / K)), Image.BOX); im = shrink(L, f, sharp, r) if f > 1 else Image.fromarray(to8(L)); im.putalpha(Image.fromarray((np.clip(np.asarray(al), 0, 1) * 255 + .5).astype(np.uint8))); return crop(name, im) if close else im
 
 
 def one(name, out, quick=False):
@@ -214,8 +268,20 @@ def sheet(out, q=''):
     o.save(os.path.join(out, q + 'sheet.png')); print(o.size)
 
 
+def leafsheet(out):
+    I = lambda n: Image.open(os.path.join(out, n + '.png')); o = ground(1820, 640, '#c9a06c', 5); o = o.convert('RGB'); d = ImageDraw.Draw(o); S = ['sign_' + k for k in SIGNS]
+    def lay(n, x, y, k=1):
+        i = I(n); i = i.resize((round(i.width * k), round(i.height * k)), Image.LANCZOS) if k != 1 else i; o.paste(i, (x, y), i)
+    lay('leaf', 30, 20); lay('leaf_low', 30, 140); lay('leaf', 30, 250); lay('leaf_low', 30, 362)
+    f = lambda z: __import__('PIL.ImageFont', fromlist=['x']).load_default(z); lay('sign_food', 130, 262, .77); d.text((260, 280), 'Food gathered', fill='#3a1c10', font=f(38)); d.text((900, 280), '12 450', fill='#8a2412', font=f(42)); d.text((1300, 280), '9 870', fill='#1f3f86', font=f(42)); lay('sign_gone', 130, 372, .62); d.text((260, 384), 'Buildings lost', fill='#3a1c10', font=f(34))
+    for j, n in enumerate(('leaf_button', 'leaf_button_hover', 'leaf_button_down')): lay(n, 30 + j * 600, 480); d.text((240 + j * 600, 512 + 2 * (j == 2)), 'Play again', fill='#3a1c10', font=f(38))
+    o.save(os.path.join(out, 'leafsheet.png'))
+
+
 if __name__ == '__main__':
     out, what = os.path.abspath(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); n, _, a = what.partition(':')
     if n == 'draft': [one(k, out, True) for k in (a.split(',') if a and a != 'all' else NAMES)]; sheet(out, 'q_')
     if n == 'cut': [one(k, out) for k in (NAMES if a in ('', 'all') else a.split(','))]
+    if n == 'leaves': [leaves(k, out) for k in (a.split(',') if a else LEAVES)]
     if n == 'sheet': sheet(out)
+    if n == 'leafsheet': leafsheet(out)
