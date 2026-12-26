@@ -644,3 +644,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_story_3
 OVER=1.5 python3 tools/blender/story_early.py render-out/story vatapi_story_2
 OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_story_3
+OVER=1.5 python3 tools/blender/story_early.py render-out/story kasahrada_truth_4
