@@ -30,6 +30,35 @@ Dress, sources, known and guessed: `tools/blender/assam.py` and `tools/blender/k
 
 What I do not like: Lachit's white waist cloth hardly shows under the coat. The carriers and the man with the pot fall and bleed like soldiers if struck; keep them out of harm. Mir Nawab and Firuz Khan differ mostly by colour (red with helmet, green with turban). Nobody on foot attends a rider.
 
+## Maharaja Marthanda Varma's campaign (`tools/blender/kerala.py`, guns and powder cart `guns2.py`)
+
+| Key | Who | Kind, pace of | Pictures | Known | Guessed |
+|---|---|---|---|---|---|
+| `marthanda` | Maharaja Marthanda Varma, on foot | hero, as `swordsman` | idle, walk, attack, hurt | a Nair-country king of the 1730s-50s; bare chest, white cloth worn low, hair knot at the front are the dress of the land | red shield, gold, the upper cloth |
+| `ramayyan` | Ramayyan Dalawa, his minister | hero, as `swordsman` | same | born 1713, so a young man here | white head cloth and all else |
+| `nair` | Nair swordsman | common, as `swordsman` | full set with die, rot | sword and round shield, bare chest, white cloth | colours, brown shield |
+| `nairarcher` | Nair archer | common, as `archer` | full set | Nairs also fought with the bow | his look |
+| `kollamnair` | Nair of Kollam (the other side) | common, as `swordsman` | full set | nothing sets them apart in the sources | the ochre cloth, only to tell the sides apart |
+| `wallarcher` | archer on the wall of Kayamkulam | common, as `archer` | full set | nothing | ochre cloth as `kollamnair` |
+| `guardmusket` | Nair of the guard with a flintlock | common, as `matchlockman` | full set | Travancore armed and drilled Nairs with firelocks after 1741 | one white belt and a broad red sash (never two belts) |
+| `maravar` | Maravar horseman, hired | common rider, as `horseman` | full set with die, rot | Maravar horse was hired from the Tamil country | yellow turban, spear, the rich horse cloth |
+| `carnatichorse` | horse of the Carnatic | common rider, as `savar` | full set | Mughal-style cavalry of the Nawab's country | green coat, dun horse |
+| `hackert` | Captain Hackert of the Dutch company | hero, as `swordsman` | idle, walk, attack, hurt | a Dutch company officer about 1740: long coat, cocked hat | blue coat, orange sash |
+| `delannoy` | Eustachius De Lannoy | hero, as `swordsman` | same | a European officer of 1741 in coat and hat | the white coat, to tell him from Hackert |
+| `dutchmusket` | Dutch musketeer | common, as `matchlockman` | full set | blue coat, cocked hat, musket with bayonet are of the time | details; one belt only |
+| `dutchgrenadier` | Dutch grenadier | common, as `matchlockman` (throws) | full set | grenadiers wore a tall cap and threw grenades | red cap, the throw |
+| `dutchsailor` | sailor carrying a chest, unarmed | as `villager` | idle, walk, hurt only | sailors landed the stores | striped shirt, red cap |
+| `fisherman` | Mukkuvar fisherman with an oar, unarmed, never struck | as `villager` | idle, walk, hurt only | the fishers of that coast | his look |
+| `achyutavariyar` | Achyuta Variyar, captain of Kollam (NOT `achyuta`: that key is King Achyuta of Ahichchhatra and has its own sheet; `js/data.js` on the Lachit builder branch has the key `achyuta` twice, so the second wipes out the first) | hero, as `swordsman` | idle, walk, attack, hurt | a name in the story | ochre cloth, dark shield, upper cloth |
+| `kayamraja` | the Raja of Kayamkulam on foot, an attendant on foot holding the umbrella behind him | hero, as `swordsman`; a tall sheet (the umbrella) | idle, walk, attack, hurt | a state umbrella is the mark of a raja of the coast | white umbrella with bands in the owner's colour, yellow cloth |
+| `fortgun`, `stockadegun`, `dutchgun`, `travgun` | guns moved by their crews on ropes, no animal | layout exactly as `cannon` (idle 8, walk 8, guard 2, attack 48, attack2 48, hurt 2, die 8, rot 5) | two sheets each | see `guns2.py` | carriages and crews |
+| `powderload` | kegs on a hand-cart, one man pulls, one pushes | | idle, walk, `left` and `die` = the cart alone | nothing | all |
+
+Ground covered in one walk loop, in tiles (for PACE, so feet and wheels do not slide): `fortgun` 0.576, `travgun` 0.576, `dutchgun` 0.524, `stockadegun` 0.867, `powderload` 0.754. The ox-drawn `cannon` has 1.047.
+`jarcart` and `wargate_rollers` (`tools/blender/carts2.py`) have idle, walk, `left`, `die` like `powderload`. The builder's `wargateload` needs `art: 'wargate_rollers'`.
+
+What I do not like: the sides of Kollam and Kayamkulam are told from Travancore by the ochre cloth alone. Achyuta is close to his own men (upper cloth and dark shield; the game's glow must do the rest). The Raja's umbrella throws its shadow far to the side, as its height demands; in attack the attendant stands still. The fisherman's oar crosses his chest from the front. The Maravar's horse cloth is rich for a hired rider. The sailor and the fisherman have no attack and no fall.
+
 ## Field works (`tools/blender/works2.py`): bamboo fence, palm stockade with its gate, open ditch with stakes
 
 Pictures are in the manifest; no `js/` file was changed. Proofs: `docs/figures/wall_a8.png`, `wall_a9.png`, `wall_a10.png`, `ditch_x.png`.
@@ -88,3 +117,5 @@ For the builder:
 - *War gate.* Known: the Thanjavur inscription of Rajendra Chola I names, among what was taken at Srivijaya in 1025, the arch called Vidyadhara-torana at the "war gate" of the great city, a "jewelled wicket gate" and a "gate of large jewels". Nothing at all is known of their look. Brick piers, red timber, tiled roofs, gilded bands with red, green and blue stones, upright gilded leaves: ours. The ornament is lozenges, bands and leaves only.
 - *Stilt house.* Known: houses on posts with a saddle roof whose ridge is longer than the eaves, over gables that lean out, are carved on Borobudur in Java (9th century) and were built in Sumatra until our days. That the houses of Srivijaya's port in 1025 looked so is a fair guess, no more. Planks, thatch, ladder, jars: ours.
 - *Monastery.* Known: Srivijaya was a famous seat of Buddhist learning (Yijing in the 7th century; Atisha studied there in just these years); brick remains of that world stand at Muara Jambi and Muara Takus in Sumatra, walls and platforms of brick. The court with cells along its sides is the plan of monasteries in India (Nalanda); that the Sumatran ones had it is a guess, and so are the tiled roofs, the hall, the gate, the stepped tank, the old whitewash on the outer wall, the stone paving. Nothing in the picture has a sacred form: the court holds only the tank, a few pots, a bench and one coconut palm that grows straight out of the paving (no platform, no cloth, and not a fig). The roofs use darker, weathered tiles (age2's tile colours are swapped while it is built and put back).
+
+Remaking `achyutavariyar`: in `kerala.py` and `footheroes.py` he is still called `achyuta`; render to a scratch folder, pack, then rename the sheet and the manifest entry by hand, and restore the old `achyuta` (King Achyuta) from git.
