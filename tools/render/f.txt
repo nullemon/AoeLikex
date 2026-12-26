@@ -552,3 +552,13 @@ mkdir -p render-out/killedar && python3 tools/blender/footheroes.py render-out/k
 mkdir -p render-out/killedar && python3 tools/blender/footheroes.py render-out/killedar killedar:7
 mkdir -p render-out/trumpeter && python3 tools/blender/soldiers.py render-out/trumpeter trumpeter:5
 mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/camelgun camelgun:3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story diwani_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story kondavidu_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_truth_3
+mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=11 python3 tools/blender/boats.py render-out/boatdraft $w:3 > render-out/boatdraft/$w-3.log 2>&1 || exit 1; done
+mkdir -p render-out/boatdraft && for w in swimmer; do for d in 1 3 6; do SAMPLES=12 FR=0,3,4,5 python3 tools/blender/boats.py render-out/boatdraft $w:$d > render-out/boatdraft/$w-$d.log 2>&1 || exit 1; done; done
+AGAIN=4 OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_story_2
+AGAIN=4 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story bazbahadur_truth_1
+OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft earthwall_truth_1
+OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft saraighat_truth_1
