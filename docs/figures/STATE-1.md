@@ -7,13 +7,12 @@ As of 26 December 2026. Details of each figure: `NOTES.md`.
 - **Emperor Rajaraja Chola:** saktivarman, satyashraya, bhima, chalukyaspear, chalukyaspearbroken, jayasimha, vijayaditya, rajarajanarendra
 - **Emperor Rajendra Chola:** araiyan, fleetcommander, sangrama, srivijayasoldier, forestbowman, mahipala, indraratha
 - **Samrat Skandagupta:** skandaprince, skandagupta, enemychief (first form), hunaarcher, hunachief, hunalancer, hunaroyal
-
 - **Vellore:** narahari, abdullahkhan, grainbearer
 - **The Last Ride:** bahirji, sidhoji, jalnaload
 
 ## Open, resting ("Coming soon")
 - Dress ready, not rendered: enemychief with a dark cloak, prakashadharma, yashodharman, alliedking, toramana, mihirakula, hunarider, hunaelephant
-- Not begun: the figures for Tipu Sultan
+- Tipu Sultan and his men are on claude/figures-2, not here
 
 ## Not here
 - ranmastkhan and tiredrider are rendered on claude/figures-2 (dress: `tools/blender/vellore.py`).
