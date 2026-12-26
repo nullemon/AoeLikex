@@ -574,3 +574,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:6
 mkdir -p render-out/tanaji && python3 tools/blender/footheroes.py render-out/tanaji tanaji:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:0
