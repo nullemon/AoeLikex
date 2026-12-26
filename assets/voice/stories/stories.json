@@ -1,25 +1,25 @@
 {
  "ahmedabad_akbar_story": {
-  "s": 41.8,
+  "s": 43.58,
   "at": [
    0.04,
-   4.01,
-   12.61,
-   24.75,
-   28.27,
-   32.88,
-   39.27
+   3.78,
+   13.15,
+   25.28,
+   28.77,
+   34.15,
+   41.17
   ],
   "say": [
-   "You are Padshah Akbar, thirty years old.",
-   "Last winter you won Gujarat, and at Sarnal you nearly lost your life, with only two hundred men around you.",
-   "You had hardly come home when the news arrived: the Mirzas, distant cousins of yours, have risen again, and your foster brother Aziz Koka is shut up in Ahmedabad.",
-   "An army needs six weeks to get there.",
-   "You took your fastest riders and were there in nine days.",
-   "Now the men have hardly slept, the horses are thin, and the others are many more than you.",
-   "But nobody knows that you are here."
+   "Padshah Akbar was thirty years old.",
+   "The winter before he had won Gujarat, and at Sarnal he had nearly lost his life, with only two hundred men around him.",
+   "He had hardly come home when the news arrived: the Mirzas, distant cousins of his, had risen again, and his foster brother Aziz Koka was shut up in Ahmedabad.",
+   "An army needed six weeks to get there.",
+   "The Padshah took his fastest riders and was there in nine days.",
+   "Now the men had hardly slept, the horses were thin, and the others were many more than his riders.",
+   "But nobody knew that he was here."
   ],
-  "key": "ddf1b8d0c896"
+  "key": "2d56ad74dc96"
  },
  "ahmedabad_akbar_truth": {
   "s": 64.09,
@@ -54,28 +54,28 @@
   "key": "84accfcc27fa"
  },
  "ahmednagar_murad_story": {
-  "s": 36.13,
+  "s": 38.32,
   "at": [
    0.04,
-   4.22,
-   10.8,
-   16.36,
-   19.84,
-   25.01,
-   27.93,
-   32.39
+   3.93,
+   10.74,
+   16.28,
+   20.22,
+   25.57,
+   28.73,
+   33.92
   ],
   "say": [
-   "You are Prince Murad, a son of Padshah Akbar.",
-   "One of the parties in Ahmadnagar called you in, and before you came it wished that it had not.",
-   "Now the gates are shut, and behind the wall stands Sultana Chand Bibi.",
-   "Your generals do not speak to each other.",
-   "Your grain is short, and three kingdoms are sending an army to help her.",
-   "You cannot starve this fort.",
-   "Dig under the wall, storm the gap, and show her that you mean it.",
-   "And when she offers something, think well before you say no."
+   "Prince Murad was a son of Padshah Akbar.",
+   "One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not.",
+   "Now the gates were shut, and behind the wall stood Sultana Chand Bibi.",
+   "The prince's generals did not speak to each other.",
+   "His grain was short, and three kingdoms were sending an army to help her.",
+   "Nobody could starve this fort.",
+   "Dig under the wall, storm the gap, and show her that the prince means it.",
+   "And when the Sultana offers something, think well before you say no."
   ],
-  "key": "6d4e2da09bed"
+  "key": "426e1840b8d4"
  },
  "ahmednagar_murad_truth": {
   "s": 54.19,
@@ -210,28 +210,28 @@
   "key": "6b835f30237a"
  },
  "bayana_story": {
-  "s": 38.88,
+  "s": 39.18,
   "at": [
    0.04,
-   6.16,
-   10.24,
-   12.43,
-   18.16,
-   26.2,
-   30.09,
-   36.12
+   6.03,
+   10.11,
+   12.14,
+   17.65,
+   26.36,
+   30.3,
+   36.42
   ],
   "say": [
-   "Babur, the ruler of Kabul, has beaten the Sultan of Delhi at Panipat.",
+   "Babur, the ruler of Kabul, had beaten the Sultan of Delhi at Panipat.",
    "Many thought that he would take the treasure and go home.",
-   "He is staying.",
-   "Now the fight for Hindustan is between him and you, Maharana Sanga.",
-   "Hasan Khan of Mewat has joined you, and so has Prince Mahmud Lodi, the dead Sultan's brother.",
-   "So Afghans and Rajputs share one camp.",
-   "Babur's men sit in the fort of Bayana, and riders are on the way to help them.",
+   "He stayed.",
+   "Now the fight for Hindustan was between him and Maharana Sanga.",
+   "Hasan Khan of Mewat had joined the Maharana, and so had Prince Mahmud Lodi, the dead Sultan's brother.",
+   "So Afghans and Rajputs shared one camp.",
+   "Babur's men sat in the fort of Bayana, and riders were on the way to help them.",
    "Keep the riders away from the walls."
   ],
-  "key": "49e58a83727f"
+  "key": "7f27d9fc353e"
  },
  "bayana_truth": {
   "s": 54.33,
@@ -318,28 +318,28 @@
   "key": "d67701495c7a"
  },
  "bhopal_story": {
-  "s": 34.22,
+  "s": 35.88,
   "at": [
    0.04,
-   5.52,
-   10.17,
-   13.87,
-   16.25,
-   20.05,
-   25.46,
-   31.08
+   6.97,
+   11.63,
+   15.33,
+   18.42,
+   20.5,
+   26.51,
+   32.73
   ],
   "say": [
-   "The emperor has called for the old Nizam, the man you caught at Palkhed.",
-   "He is back with a great army and the best guns in India.",
-   "This time he will not leave them behind.",
-   "So let him keep them.",
-   "You are Peshwa Bajirao, and you can wait.",
-   "He has gone into Bhopal, with the lake at his back, and feels safe there.",
-   "Your brother Chimaji stands on the Tapti and lets no help come from the south.",
+   "The emperor had called for the old Nizam, the man whom Peshwa Bajirao had caught at Palkhed.",
+   "He was back with a great army and the best guns in India.",
+   "This time he would not leave them behind.",
+   "So the Peshwa let him keep them.",
+   "He could wait.",
+   "The Nizam had gone into Bhopal, with the lake at his back, and felt safe there.",
+   "The Peshwa's brother Chimaji stood on the Tapti and let no help come from the south.",
    "Now keep every sack of grain out of that town."
   ],
-  "key": "95c2f8cb6819"
+  "key": "71dcaa5ac8ea"
  },
  "bhopal_truth": {
   "s": 53.89,
@@ -370,31 +370,31 @@
   "key": "6adb69177302"
  },
  "chakan_story": {
-  "s": 39.19,
+  "s": 39.6,
   "at": [
    0.04,
-   6.63,
-   14.89,
-   22.14,
-   25.45,
-   28.39,
-   33.22,
-   36.35
+   6.39,
+   14.54,
+   22.26,
+   25.89,
+   28.76,
+   33.55,
+   36.76
   ],
   "say": [
-   "While Shivaji Maharaj is shut in at Panhala, a second enemy has come from the north.",
-   "Shaista Khan, the uncle of the emperor Aurangzeb and an experienced governor, holds Pune with a great army.",
-   "On his road lies Chakan: a small fort on flat ground, with a ditch, a wall and you.",
-   "You are Firangoji Narsala.",
-   "You have a few hundred men.",
-   "But it is the rainy season, and wet powder does not burn.",
-   "Nobody expects you to win.",
+   "While Shivaji Maharaj was shut in at Panhala, a second enemy came from the north.",
+   "Shaista Khan, the uncle of the emperor Aurangzeb and an experienced governor, held Pune with a great army.",
+   "On his road lay Chakan: a small fort on flat ground, with a ditch, a wall and a brave captain.",
+   "His name was Firangoji Narsala.",
+   "He had a few hundred men.",
+   "But it was the rainy season, and wet powder does not burn.",
+   "Nobody expected him to win.",
    "Hold out for as many days as you can."
   ],
-  "key": "4c8d7552c75f"
+  "key": "096e42253933"
  },
  "chakan_truth": {
-  "s": 69.59,
+  "s": 68.74,
   "at": [
    0.04,
    3.71,
@@ -417,9 +417,9 @@
    "Later accounts tell that the Khan honoured Firangoji Narsala for his courage, offered him a post, and let him go when he said no.",
    "Digging against the mine is ours, taken from other sieges of that time; the second wall is recorded.",
    "Rajput princes such as Bhao Singh Hada fought on the Mughal side.",
-   "Shaista Khan settled in Pune after that, in the house where Chhatrapati Shivaji Maharaj had grown up."
+   "Shaista Khan settled in Pune after that, in the house where Shivaji Maharaj had grown up."
   ],
-  "key": "1815e3f4cb47"
+  "key": "971f78d301ba"
  },
  "chittor_1": {
   "s": 32.35,
@@ -616,30 +616,30 @@
   "key": "a55948e08b1e"
  },
  "delhi_story": {
-  "s": 38.5,
+  "s": 39.42,
   "at": [
    0.04,
-   4.74,
-   10.33,
-   14.79,
-   17.91,
-   22.28,
-   24.47,
-   32.4,
-   35.74
+   6.05,
+   11.89,
+   14.84,
+   17.89,
+   22.59,
+   24.87,
+   33.32,
+   36.65
   ],
   "say": [
-   "Three of the emperor's generals are looking for you near Mathura.",
-   "They are sitting at a feast, because they have heard that you were beaten and ran away.",
-   "You are Peshwa Bajirao, and you have ridden round them.",
-   "In front of you lies Delhi.",
-   "You saw it once as a young man, riding with your father.",
-   "You could take it.",
-   "You will not: if you burn Delhi, you get nothing, but if you only frighten it, the emperor may give you Malwa.",
+   "Three of the emperor's generals were looking for Peshwa Bajirao near Mathura.",
+   "They were sitting at a feast, because they had heard that he was beaten and had run away.",
+   "But he had ridden round them.",
+   "In front of him lay Delhi.",
+   "He had seen it once as a young man, riding with his father.",
+   "He could have taken it.",
+   "He did not want to: if he burnt Delhi, he would get nothing, but if he only frightened it, the emperor might give him Malwa.",
    "Beat whatever comes out of the gate.",
    "Then ride, before the feast is over."
   ],
-  "key": "91b9b8dc8242"
+  "key": "1ec738fa678e"
  },
  "delhi_truth": {
   "s": 48.87,
@@ -742,26 +742,26 @@
   "key": "c8f98fe7b130"
  },
  "dewair_story": {
-  "s": 34.81,
+  "s": 36.3,
   "at": [
    0.04,
-   3.22,
-   11.09,
-   16.08,
-   25.11,
-   29.45,
-   32.51
+   4.3,
+   12.26,
+   17.22,
+   26.13,
+   30.93,
+   34.0
   ],
   "say": [
-   "For four years they have hunted you.",
-   "Now Padshah Akbar's eyes are on Bengal and the Punjab, and his posts in Mewar are far from help.",
-   "Bhamashah has opened his treasure, and there is an army again.",
-   "At Dewair the road runs through a long valley, with post after post, and at each a beacon, an alarm fire, to call for help.",
-   "Your son, Prince Amar Singh, rides beside you.",
+   "For four years they had hunted Maharana Pratap.",
+   "Now Padshah Akbar's eyes were on Bengal and the Punjab, and his posts in Mewar were far from help.",
+   "Bhamashah had opened his treasure, and there was an army again.",
+   "At Dewair the road ran through a long valley, with post after post, and at each a beacon, an alarm fire, to call for help.",
+   "The Maharana's son, Prince Amar Singh, rode beside him.",
    "Go quickly from one to the next.",
    "Let nobody light the fires."
   ],
-  "key": "dd803684828d"
+  "key": "64bd342040c4"
  },
  "dewair_truth": {
   "s": 56.26,
@@ -790,30 +790,30 @@
   "key": "222040eb7b3f"
  },
  "dholpur_story": {
-  "s": 39.96,
+  "s": 41.99,
   "at": [
    0.04,
-   3.39,
-   13.14,
-   17.52,
-   20.65,
-   24.74,
-   30.65,
-   34.84,
-   38.26
+   3.5,
+   13.98,
+   18.25,
+   21.47,
+   25.55,
+   31.67,
+   36.64,
+   40.28
   ],
   "say": [
-   "The Sultan wants his revenge.",
-   "He has sent his most famous generals against you, Mian Makhan, Mian Husain and Mian Maruf among them, and that is his mistake.",
-   "He does not trust them, and they do not trust each other.",
-   "Look at their camps by Dholpur.",
-   "They lie far apart, and each has its own drum.",
-   "When one is attacked, the next will first ask himself whether he really wants to help.",
-   "You have fewer men, one arm and one good leg.",
-   "But your men all want the same thing.",
+   "The Sultan wanted his revenge.",
+   "Against Maharana Sanga he sent his most famous generals, among them Mian Makhan, Mian Husain and Mian Maruf, and that was his mistake.",
+   "He did not trust them, and they did not trust each other.",
+   "Their camps lay by Dholpur.",
+   "They stood far apart, and each had its own drum.",
+   "When one was attacked, the next would first ask himself whether he really wanted to help.",
+   "The Maharana had fewer men, one arm and one good leg.",
+   "But his men all wanted the same thing.",
    "Strike quickly."
   ],
-  "key": "b9895e9bbca2"
+  "key": "d3762edc6ef0"
  },
  "dholpur_truth": {
   "s": 45.39,
@@ -946,30 +946,30 @@
   "key": "69d57a9ded3a"
  },
  "gagron_story": {
-  "s": 39.05,
+  "s": 39.99,
   "at": [
    0.04,
-   6.6,
-   13.07,
-   16.22,
-   22.39,
-   26.05,
-   28.58,
-   31.95,
-   34.09
+   6.84,
+   13.3,
+   17.66,
+   23.72,
+   27.37,
+   29.89,
+   33.52,
+   35.66
   ],
   "say": [
-   "The Rajput chief Medini Rai once saved the throne of Mahmud, Sultan of Malwa.",
+   "The Rajput chief Medini Rai had once saved the throne of Mahmud, Sultan of Malwa.",
    "Then Mahmud grew afraid of his helper and brought in an army from Gujarat to drive him out.",
-   "Medini Rai has come to you.",
-   "Now the Sultan marches on Gagron, with horsemen from Gujarat beside him.",
-   "They have ridden far, and they are tired.",
+   "Medini Rai came to Maharana Sanga for help.",
+   "Now the Sultan marched on Gagron, with horsemen from Gujarat beside him.",
+   "They had ridden far, and they were tired.",
    "Do not let them rest.",
-   "But Mahmud fights in the front line.",
+   "But Mahmud always fought in the front line.",
    "Take him alive.",
-   "You are Maharana Sanga, and you do not kill a king who can no longer fight."
+   "Maharana Sanga did not kill a king who could no longer fight."
   ],
-  "key": "8aabeee564de"
+  "key": "f24b908818f5"
  },
  "gagron_truth": {
   "s": 49.54,
@@ -1000,28 +1000,28 @@
   "key": "727579cbda47"
  },
  "gogunda_amber_story": {
-  "s": 36.32,
+  "s": 37.19,
   "at": [
    0.04,
-   3.33,
-   9.47,
-   12.4,
-   19.02,
-   23.91,
-   27.15,
-   34.38
+   4.58,
+   8.59,
+   11.45,
+   19.01,
+   23.96,
+   27.2,
+   35.37
   ],
   "say": [
-   "You are Man Singh of Amber.",
-   "You have won the field at Haldighati, and you sit in the town of Maharana Pratap.",
-   "It does not feel like winning.",
-   "Your men have closed the streets with carts and beams, because they fear that he will come by night.",
-   "The people have gone to the hills and have taken their grain with them.",
-   "What is left will not last long.",
-   "Meet the carts on the roads, but do not leave the town empty, and do not follow his men into the hills.",
-   "They want you to follow."
+   "Man Singh of Amber had won the field at Haldighati.",
+   "Now he sat in the town of Maharana Pratap.",
+   "It did not feel like winning.",
+   "His men had closed the streets with carts and beams, because they feared that the Maharana would come by night.",
+   "The people had gone to the hills and had taken their grain with them.",
+   "What was left would not last long.",
+   "Meet the carts on the roads, but do not leave the town empty, and do not follow the Maharana's men into the hills.",
+   "They want to be followed."
   ],
-  "key": "b1fabcbb1836"
+  "key": "1799e2eab0df"
  },
  "gogunda_amber_truth": {
   "s": 58.99,
@@ -1052,26 +1052,26 @@
   "key": "3b9e771d3a13"
  },
  "gogunda_story": {
-  "s": 29.41,
+  "s": 31.77,
   "at": [
    0.04,
-   5.48,
-   11.32,
-   13.43,
-   18.9,
-   23.03,
-   25.75
+   7.1,
+   12.89,
+   15.0,
+   20.62,
+   25.39,
+   28.11
   ],
   "say": [
-   "The field is lost, and strangers sit in your house at Gogunda.",
-   "They have closed the streets with carts and beams, for fear that you will come by night.",
+   "The field was lost, and strangers sat in the house of Maharana Pratap at Gogunda.",
+   "They had closed the streets with carts and beams, for fear that he would come by night.",
    "Let them wait.",
-   "There is little grain in the town, and every sack must come over the hills.",
-   "You know each path, and the Bhils know each tree.",
+   "There was little grain in the town, and every sack had to come over the hills.",
+   "The Maharana knew each path, and the Bhils knew each tree.",
    "Do not attack the town.",
    "Take the roads away from it, and the army will have to leave."
   ],
-  "key": "ec8f2663390e"
+  "key": "25c8ef07a6d6"
  },
  "gogunda_truth": {
   "s": 50.49,
@@ -1174,28 +1174,28 @@
   "key": "d67a18982976"
  },
  "gudapura_story": {
-  "s": 34.67,
+  "s": 35.96,
   "at": [
    0.04,
-   4.66,
-   10.6,
-   16.48,
-   21.43,
-   24.95,
-   28.25,
-   31.34
+   4.42,
+   10.51,
+   16.6,
+   22.23,
+   25.79,
+   29.3,
+   32.64
   ],
   "say": [
-   "You are Prithviraj Chauhan, about fourteen years old.",
-   "You have been king since you were eleven, but your mother and her ministers ruled for you.",
-   "Now you rule alone, and your cousin Nagarjuna wants to see whether you can.",
-   "He has taken the fort of Gudapura and calls himself lord there.",
-   "Three commanders have come with their men.",
-   "They look at you more than at the fort.",
-   "Stay near them, and they will fight.",
-   "Win their trust, and they will follow you anywhere."
+   "Prithviraj Chauhan was about fourteen years old.",
+   "He had been king since he was eleven, but his mother and her ministers ruled for him.",
+   "Now he ruled alone, and his cousin Nagarjuna wanted to see whether he could.",
+   "Nagarjuna had taken the fort of Gudapura and called himself lord there.",
+   "Three commanders had come with their men.",
+   "They looked at the young king more than at the fort.",
+   "Keep him near them, and they will fight.",
+   "Win their trust, and they will follow him anywhere."
   ],
-  "key": "2c61519d7c6a"
+  "key": "ca46819bab31"
  },
  "gudapura_truth": {
   "s": 50.67,
@@ -1306,33 +1306,33 @@
   "key": "7b24d6895a02"
  },
  "haldighati_amber_story": {
-  "s": 40.81,
+  "s": 43.62,
   "at": [
    0.04,
-   7.43,
-   13.38,
-   15.93,
-   22.98,
-   26.41,
-   30.28,
-   34.73,
-   37.25
+   7.22,
+   13.52,
+   16.79,
+   24.33,
+   27.73,
+   32.07,
+   37.33,
+   39.84
   ],
   "say": [
-   "You are Man Singh of Amber, twenty-five years old, a Rajput and a general of Padshah Akbar.",
-   "Three years ago you sat with Maharana Pratap and asked him to come to court.",
-   "He refused.",
-   "Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him.",
-   "There are Rajputs in both armies.",
-   "Your men still have to wade through the Banas.",
-   "Then he will come, and his first charge will be terrible.",
+   "Man Singh of Amber was twenty-five years old, a Rajput and a general of Padshah Akbar.",
+   "Three years before he had sat with Maharana Pratap and asked him to come to court.",
+   "The Maharana refused.",
+   "Now he stood in the pass of Haldighati with the best riders of Mewar, and Man Singh had to meet him.",
+   "There were Rajputs in both armies.",
+   "Man Singh's men still had to wade through the Banas.",
+   "Then the Maharana would come, and his first charge would be terrible.",
    "Do not break against it.",
-   "Give ground, keep your reserve, and wait for the drums."
+   "Give ground, keep the reserve, and wait for the drums."
   ],
-  "key": "6ef056966e1f"
+  "key": "cc6724afd125"
  },
  "haldighati_amber_truth": {
-  "s": 63.86,
+  "s": 64.76,
   "at": [
    0.04,
    4.57,
@@ -1343,7 +1343,7 @@
    37.42,
    43.23,
    49.04,
-   57.6
+   58.5
   ],
   "say": [
    "What happened on the eighteenth of June fifteen seventy-six.",
@@ -1354,34 +1354,34 @@
    "Man Singh had won the field, but he did not let his men pursue.",
    "The Padshah was angry, and for a time Man Singh was not welcome at court.",
    "Some say that he spared the Maharana out of respect; nobody knows.",
-   "Badayuni, who fought on your side, counts about five hundred dead, and gives the day as the twenty-first of June.",
+   "Badayuni, who fought on Man Singh's side, counts about five hundred dead, and gives the day as the twenty-first of June.",
    "He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
   ],
-  "key": "6b3048575fa1"
+  "key": "d82ef4b5794b"
  },
  "haldighati_story": {
-  "s": 37.67,
+  "s": 41.89,
   "at": [
    0.04,
-   3.68,
-   13.78,
-   19.79,
-   22.6,
-   29.14,
-   32.79,
-   35.6
+   4.29,
+   14.87,
+   21.64,
+   25.28,
+   32.82,
+   36.58,
+   39.28
   ],
   "say": [
-   "You are Maharana Pratap of Mewar.",
-   "Four times messengers have come from Padshah Akbar, the Mughal emperor, and four times you have refused to stand before his throne.",
-   "Now his general Man Singh of Amber waits beyond the pass of Haldighati.",
-   "He is a Rajput like you.",
-   "Your first line is led by Hakim Khan Sur, an Afghan who will not serve the Mughals.",
-   "The Bhil archers wait among the rocks.",
-   "Man Singh has more men.",
-   "You have the first charge."
+   "Maharana Pratap was the ruler of Mewar.",
+   "Four times messengers had come from Padshah Akbar, the Mughal emperor, and four times he had refused to stand before the emperor's throne.",
+   "Now the emperor's general Man Singh of Amber waited beyond the pass of Haldighati.",
+   "He was a Rajput like the Maharana.",
+   "The Maharana's first line was led by Hakim Khan Sur, an Afghan who would not serve the Mughals.",
+   "The Bhil archers waited among the rocks.",
+   "Man Singh had more men.",
+   "The Maharana had the first charge."
   ],
-  "key": "183669f7aea6"
+  "key": "75329d840427"
  },
  "haldighati_truth": {
   "s": 76.58,
@@ -1416,30 +1416,30 @@
   "key": "60caca44ab41"
  },
  "hinduvat_story": {
-  "s": 40.32,
+  "s": 42.51,
   "at": [
    0.04,
-   3.26,
-   8.12,
-   14.52,
-   20.55,
-   26.25,
-   29.52,
-   32.03,
-   35.67
+   4.13,
+   8.99,
+   15.64,
+   21.68,
+   27.41,
+   30.89,
+   33.47,
+   37.1
   ],
   "say": [
-   "You are Hammir Dev Chauhan.",
-   "Muhammad Shah and his brother have come to you with their men.",
-   "They are Mongol soldiers from far away, and they rose against the generals of Delhi.",
-   "Ulugh Khan, the Sultan's brother, asks you as a friendly king to kill them.",
-   "Your ministers think that the kingdom is worth more than a few strangers.",
-   "You have said that they are your guests.",
-   "So now there is war.",
+   "Hammir Dev Chauhan had taken in two guests.",
+   "Muhammad Shah and his brother had come to him with their men.",
+   "They were Mongol soldiers from far away, and they had risen against the generals of Delhi.",
+   "Ulugh Khan, the Sultan's brother, asked him as a friendly king to kill them.",
+   "His ministers thought that the kingdom was worth more than a few strangers.",
+   "The king said that they were his guests.",
+   "So now there was war.",
    "Hold the pass of Hinduvat with them.",
-   "Your general Bhimasimha left the height to fight below, and he is dead."
+   "The king's general Bhimasimha had left the height to fight below, and he was dead."
   ],
-  "key": "dd5419b3307c"
+  "key": "ea1a14c22a74"
  },
  "hinduvat_truth": {
   "s": 52.66,
@@ -1638,58 +1638,58 @@
   "key": "4ec649757c8a"
  },
  "jaitpur_story": {
-  "s": 38.78,
+  "s": 40.85,
   "at": [
    0.04,
-   3.28,
-   11.08,
-   18.48,
-   23.86,
-   27.85,
-   32.54,
-   35.82
+   4.08,
+   11.87,
+   19.27,
+   24.37,
+   29.35,
+   34.62,
+   37.89
   ],
   "say": [
-   "An old man has written to you.",
+   "An old man had written to Peshwa Bajirao.",
    "As a youth Maharaja Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free.",
-   "Now he is almost eighty, and the emperor's general Muhammad Khan Bangash has shut him in at Jaitpur.",
-   "He is, he writes, like the elephant that the crocodile caught by the leg.",
-   "Come, Peshwa Bajirao, and save my honour.",
-   "It is far, and nobody expects you on the eastern road.",
+   "Now he was almost eighty, and the emperor's general Muhammad Khan Bangash had shut him in at Jaitpur.",
+   "He wrote that he was like the elephant that the crocodile caught by the leg.",
+   "\"Come, Peshwa Bajirao,\" the letter said, \"and save my honour.\"",
+   "It was far, and nobody expected the Peshwa on the eastern road.",
    "Close a ring around Bangash.",
    "He has a brave son who will come to help him."
   ],
-  "key": "52ed9a3672e4"
+  "key": "89037b63075a"
  },
  "jaitpur_truth": {
-  "s": 57.61,
+  "s": 58.13,
   "at": [
    0.04,
    3.52,
    11.89,
-   15.05,
-   18.25,
-   22.85,
-   27.54,
-   31.49,
-   41.57,
-   46.37,
-   54.4
+   15.14,
+   18.34,
+   22.93,
+   27.63,
+   31.58,
+   41.64,
+   46.46,
+   54.92
   ],
   "say": [
    "What happened in seventeen twenty-nine.",
    "Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March.",
-   "In the game you must still free him.",
+   "In the game he must still be freed.",
    "Together they shut in Bangash.",
    "His son Qaim Khan came with fresh troops and was beaten.",
    "Then Bangash held Jaitpur for months while his men starved.",
    "In May the Peshwa went home before the rains.",
    "The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word.",
    "The Maharaja gave the Peshwa about a third of his lands.",
-   "And Mastani came to live with him; by most accounts she was the Maharaja's daughter, and her mother was a Muslim.",
+   "And Mastani came to live with the Peshwa; by most accounts she was the Maharaja's daughter, and her mother was a Muslim.",
    "The Peshwa's family never accepted her."
   ],
-  "key": "301c016b8120"
+  "key": "a4a6d90b562e"
  },
  "kalinga_1": {
   "s": 27.44,
@@ -1968,28 +1968,28 @@
   "key": "247519546630"
  },
  "khanwa_story": {
-  "s": 37.06,
+  "s": 38.66,
   "at": [
    0.04,
-   3.53,
-   10.93,
-   13.79,
-   17.87,
-   21.96,
-   30.5,
-   33.71
+   4.2,
+   11.45,
+   14.98,
+   19.07,
+   23.15,
+   31.65,
+   34.85
   ],
   "say": [
-   "There they are, behind their wagons.",
-   "Babur has had carts tied together with chains, and between them stand cannon and men with long guns.",
-   "You are Maharana Sanga.",
-   "They say that you have won eighteen great battles.",
-   "You have one eye, one arm and eighty scars.",
-   "Behind you stand the princes of Rajasthan, the men of Hasan Khan of Mewat, and the Afghans of Mahmud Lodi.",
+   "There stood Babur's army, behind its wagons.",
+   "Babur had had carts tied together with chains, and between them stood cannon and men with long guns.",
+   "Against him stood Maharana Sanga.",
+   "It was said that he had won eighteen great battles.",
+   "He had one eye, one arm and eighty scars.",
+   "Behind him stood the princes of Rajasthan, the men of Hasan Khan of Mewat, and the Afghans of Mahmud Lodi.",
    "Do not ride against the wagons.",
-   "Break his wings, and come to the guns from behind."
+   "Break Babur's wings, and come to the guns from behind."
   ],
-  "key": "bb77527b760e"
+  "key": "3894368763c1"
  },
  "khanwa_truth": {
   "s": 61.69,
@@ -2024,26 +2024,26 @@
   "key": "44fe66754d0c"
  },
  "khatoli_story": {
-  "s": 37.61,
+  "s": 41.41,
   "at": [
    0.04,
-   5.41,
-   11.79,
-   21.45,
-   25.5,
-   28.16,
-   32.76
+   5.78,
+   12.36,
+   22.74,
+   26.83,
+   30.35,
+   34.97
   ],
   "say": [
-   "You are Maharana Sangram Singh, called Sanga, ruler of Mewar.",
-   "You lost an eye long ago, in a quarrel with your own brothers over who should rule.",
-   "Now Ibrahim Lodi, the new Sultan of Delhi, has heard that you are taking land on his border, and he comes himself with his army.",
-   "His nobles are Afghans and good riders.",
-   "So are your Rajputs.",
-   "There is no wall here and no river to hide behind.",
-   "Meet him in the open field, and stay in the saddle, whatever happens to you."
+   "Maharana Sangram Singh, called Sanga, was the ruler of Mewar.",
+   "He had lost an eye long ago, in a quarrel with his own brothers over who should rule.",
+   "Now Ibrahim Lodi, the new Sultan of Delhi, had heard that the Maharana was taking land on his border, and he came himself with his army.",
+   "His nobles were Afghans and good riders.",
+   "So were the Maharana's Rajputs.",
+   "There was no wall here and no river to hide behind.",
+   "Meet the Sultan in the open field, and keep the line together, whatever happens to the Maharana."
   ],
-  "key": "546270e86a5b"
+  "key": "b7317b04b092"
  },
  "khatoli_truth": {
   "s": 47.1,
@@ -2072,46 +2072,46 @@
   "key": "6f8dfbaee6ab"
  },
  "kolhapur_story": {
-  "s": 38.33,
+  "s": 40.95,
   "at": [
    0.04,
-   4.21,
-   10.43,
-   13.74,
-   21.83,
-   25.59,
-   29.38,
-   33.12
+   5.95,
+   12.64,
+   15.79,
+   23.82,
+   28.33,
+   32.0,
+   35.74
   ],
   "say": [
-   "Seven weeks ago Afzal Khan stood at your door.",
-   "Eighteen days later Panhala was yours, and the land of Bijapur lay open.",
-   "But here comes a second army.",
-   "Rustam Zaman leads it, and Fazl Khan rides with him; it was his father who died at Pratapgad.",
-   "Today you have no forest and no wall.",
-   "You have horses that are faster than theirs.",
+   "Seven weeks before, Afzal Khan had stood at the door of Shivaji Maharaj.",
+   "Eighteen days later the Maharaj held Panhala, and the land of Bijapur lay open.",
+   "But then came a second army.",
+   "Rustam Zaman led it, and Fazl Khan rode with him; it was his father who had died at Pratapgad.",
+   "This time the Maharaj had no forest and no wall.",
+   "He had horses that were faster than theirs.",
    "Leave the centre with its elephants alone.",
    "Ride round the wings and strike them from the side, and the centre will look behind it."
   ],
-  "key": "f5af7391d3bf"
+  "key": "9bbfc9cf41b2"
  },
  "kolhapur_truth": {
-  "s": 65.49,
+  "s": 64.74,
   "at": [
    0.04,
    4.67,
-   12.89,
-   17.52,
-   30.02,
-   39.99,
-   46.45,
-   53.86,
-   59.33,
-   62.52
+   12.15,
+   16.77,
+   29.28,
+   39.24,
+   45.71,
+   53.11,
+   58.58,
+   61.77
   ],
   "say": [
    "What happened on the twenty-eighth of December sixteen fifty-nine.",
-   "only weeks after Pratapgad, Chhatrapati Shivaji Maharaj beat a second army of Bijapur near Kolhapur.",
+   "only weeks after Pratapgad, Shivaji Maharaj beat a second army of Bijapur near Kolhapur.",
    "Rustam Zaman led it, and Fazl Khan was with him.",
    "Modern books give about ten thousand men on their side and three thousand five hundred to five thousand riders on his, and say that he struck the wings and that the centre then left the field.",
    "We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from two thousand to seven thousand men.",
@@ -2121,7 +2121,7 @@
    "The Sultan did not give in.",
    "In the next spring he sent a better general."
   ],
-  "key": "2c8ca6b47aad"
+  "key": "ce8a6a75f17e"
  },
  "kumbhalgarh_1": {
   "s": 28.4,
@@ -2202,28 +2202,28 @@
   "key": "b2400b59c15a"
  },
  "kumbhalgarh_story": {
-  "s": 33.24,
+  "s": 34.43,
   "at": [
    0.04,
-   3.3,
-   10.89,
-   13.26,
-   15.62,
-   18.98,
-   24.99,
-   28.45
+   4.48,
+   11.87,
+   14.24,
+   16.61,
+   20.09,
+   26.2,
+   29.65
   ],
   "say": [
-   "You were born behind these walls.",
-   "Now Shahbaz Khan lies before them, and he does not go home when the season turns, as others did.",
-   "The wall is good.",
-   "The cistern is not.",
-   "Every man you keep here drinks from it.",
-   "Mewar can live without Kumbhalgarh; it cannot live without its Maharana.",
+   "Maharana Pratap was born behind these walls.",
+   "Now Shahbaz Khan lay before them, and he did not go home when the season turned, as others did.",
+   "The wall was good.",
+   "The cistern was not.",
+   "Every man who stayed here drank from it.",
+   "Mewar could live without Kumbhalgarh; it could not live without its Maharana.",
    "Hold the wall long enough to be believed.",
-   "Then take the forest path in the west by night, and take with you whom you can."
+   "Then take the forest path in the west by night, and take along whom you can."
   ],
-  "key": "2f8654e4404a"
+  "key": "0d4e1fa61d82"
  },
  "kumbhalgarh_truth": {
   "s": 80.6,
@@ -2258,34 +2258,34 @@
   "key": "a20afb74b613"
  },
  "lastgate_story": {
-  "s": 42.1,
+  "s": 44.81,
   "at": [
    0.04,
-   3.26,
-   6.58,
-   12.82,
-   17.8,
-   21.67,
-   24.98,
-   29.58,
-   33.38,
-   37.12,
-   39.6
+   3.83,
+   7.12,
+   13.09,
+   18.11,
+   23.67,
+   27.01,
+   31.96,
+   36.21,
+   39.57,
+   42.32
   ],
   "say": [
-   "You are Hammir Dev Chauhan.",
-   "The Sultan himself has come.",
-   "His tents stand on the hill of Ran, and only a gorge lies between him and your wall.",
-   "His men are filling it with bags of sand, one upon another.",
-   "You have burnt the ramp, and they have begun again.",
-   "Inside, little grain is left.",
-   "Two of your generals talk too kindly of the Sultan's camp.",
-   "You have offered to bring your guests to a safe place.",
-   "Muhammad Shah has refused.",
-   "He eats what you eat.",
+   "Hammir Dev Chauhan still held the rock.",
+   "The Sultan himself had come.",
+   "His tents stood on the hill of Ran, and only a gorge lay between him and the wall.",
+   "His men were filling it with bags of sand, one upon another.",
+   "The king's men had burnt the ramp, and the Sultan's men had begun again.",
+   "Inside, little grain was left.",
+   "Two of the king's generals talked too kindly of the Sultan's camp.",
+   "The king had offered to bring his guests to a safe place.",
+   "Muhammad Shah refused.",
+   "He ate what the king ate.",
    "Hold until the great rains come."
   ],
-  "key": "448b7f7afad3"
+  "key": "bb0cc485c526"
  },
  "lastgate_truth": {
   "s": 53.17,
@@ -2316,24 +2316,24 @@
   "key": "978f7e0cb96e"
  },
  "lasthunt_story": {
-  "s": 35.96,
+  "s": 39.12,
   "at": [
    0.04,
-   7.89,
-   14.34,
-   23.37,
-   28.86,
-   33.25
+   8.67,
+   15.04,
+   24.9,
+   30.65,
+   36.49
   ],
   "say": [
-   "Once more an army comes for you, and once more a Rajput leads it: Jagannath Kachhwaha of Amber.",
-   "He has three columns and good guides, and Udaipur and Gogunda are in Mughal hands.",
-   "You have a camp in the hills between there and Chavand, some families who trust you, and one skill, to be somewhere else when they come.",
-   "Light your fires, gather your grain, and move before the smoke betrays you.",
-   "If he goes home without you, nobody else will be sent.",
-   "Then both towns can be yours again."
+   "Once more an army came for Maharana Pratap, and once more a Rajput led it: Jagannath Kachhwaha of Amber.",
+   "He had three columns and good guides, and Udaipur and Gogunda were in Mughal hands.",
+   "The Maharana had a camp in the hills between there and Chavand, some families who trusted him, and one skill, to be somewhere else when they came.",
+   "Light the fires, gather the grain, and move before the smoke betrays the camp.",
+   "If Jagannath goes home without the Maharana, nobody else will be sent.",
+   "Then both towns can be free again."
   ],
-  "key": "d3c47756b250"
+  "key": "9a0e3a76eb4a"
  },
  "lasthunt_truth": {
   "s": 88.68,
@@ -2442,32 +2442,32 @@
   "key": "33483ac765e3"
  },
  "mahoba_story": {
-  "s": 42.87,
+  "s": 44.66,
   "at": [
    0.04,
-   5.53,
-   8.25,
-   11.09,
-   14.38,
-   19.23,
-   23.6,
-   29.3,
-   33.23,
-   38.61
+   5.29,
+   7.99,
+   12.08,
+   15.4,
+   20.4,
+   24.75,
+   30.6,
+   34.46,
+   39.84
   ],
   "say": [
-   "To the south-east lies the land of the Chandela kings, rich and old.",
-   "Its king is Paramardi.",
-   "You want him to know your name.",
-   "This is not a war to keep land.",
-   "It is a raid, and a raid is won only when you are home again.",
-   "Before you lies Mahoba, between its great lakes.",
-   "The singers will remember two brothers, Alha and Udal, who stood in your way.",
-   "Your men are tired and hungry from the march.",
+   "To the south-east lay the land of the Chandela kings, rich and old.",
+   "Its king was Paramardi.",
+   "Prithviraj Chauhan wanted him to know his name.",
+   "This was not a war to keep land.",
+   "It was a raid, and a raid is won only when the men are home again.",
+   "Before them lay Mahoba, between its great lakes.",
+   "The singers would remember two brothers, Alha and Udal, who stood in his way.",
+   "The men were tired and hungry from the march.",
    "There are two roads round the hill and the wood, with two villages on each.",
-   "What you do to them on the way in, they will remember on the way back."
+   "What the army does to them on the way in, they will remember on the way back."
   ],
-  "key": "9c13da6f15e3"
+  "key": "2342004654b2"
  },
  "mahoba_truth": {
   "s": 65.12,
@@ -2500,26 +2500,26 @@
   "key": "4370f938791f"
  },
  "mohi_story": {
-  "s": 33.9,
+  "s": 35.76,
   "at": [
    0.04,
-   5.33,
-   9.38,
-   15.75,
-   23.35,
-   28.11,
-   32.02
+   6.86,
+   10.54,
+   17.3,
+   25.08,
+   29.84,
+   33.74
   ],
   "say": [
-   "Padshah Akbar himself came to look for you, and he did not find you.",
-   "He has gone on, for his empire is large.",
-   "Now the armies that he left in Mewar are called away too, one column after another.",
-   "Three thousand horsemen stay behind at Mohi to guard the plain, under an officer named Mujahid Beg.",
+   "Padshah Akbar himself had come to look for Maharana Pratap, and he did not find him.",
+   "He went on, for his empire was large.",
+   "Now the armies that he had left in Mewar were called away too, one column after another.",
+   "Three thousand horsemen stayed behind at Mohi to guard the plain, under an officer named Mujahid Beg.",
    "If you strike while the columns are near, they will turn round.",
    "If you wait too long, Mohi will have walls.",
-   "Choose your hour well."
+   "Choose the hour well."
   ],
-  "key": "b2b654fc123d"
+  "key": "71e528a495d5"
  },
  "mohi_truth": {
   "s": 56.45,
@@ -2720,28 +2720,28 @@
   "key": "bbcfe87dca57"
  },
  "palkhed_story": {
-  "s": 38.05,
+  "s": 40.04,
   "at": [
    0.04,
-   6.59,
-   13.82,
-   16.34,
-   19.89,
-   26.76,
-   32.61,
-   36.61
+   6.62,
+   14.49,
+   17.7,
+   21.42,
+   28.38,
+   34.7,
+   38.61
   ],
   "say": [
-   "You are Peshwa Bajirao, first minister of the Marathas, twenty-seven years old.",
-   "The Nizam sits in your own town, Pune, with his great guns, and has set up a rival king there.",
-   "You will not go to him.",
-   "You will go to the places that he loves.",
-   "Your men have no guns and no wagons, only horses, spears and a little grain in a bag.",
-   "When he hears where you are, he will hurry after you, and heavy guns cannot hurry.",
-   "Near Palkhed lies dry, broken land.",
+   "Peshwa Bajirao, first minister of the Marathas, was twenty-seven years old.",
+   "The Nizam sat in the Peshwa's own town, Pune, with his great guns, and had set up a rival king there.",
+   "The Peshwa did not go to him.",
+   "He went to the places that the Nizam loved.",
+   "His men had no guns and no wagons, only horses, spears and a little grain in a bag.",
+   "When the Nizam heard where he was, he would hurry after him, and heavy guns cannot hurry.",
+   "Near Palkhed lay dry, broken land.",
    "Bring him there."
   ],
-  "key": "b1c9d26baccb"
+  "key": "2a802f1bcd9a"
  },
  "palkhed_truth": {
   "s": 54.04,
@@ -2770,49 +2770,49 @@
   "key": "7f15b0fcc421"
  },
  "panhala_story": {
-  "s": 48.98,
+  "s": 50.47,
   "at": [
    0.04,
-   9.05,
-   14.79,
-   19.97,
-   25.76,
-   29.41,
-   37.03,
-   41.99,
-   45.87
+   8.72,
+   14.55,
+   19.78,
+   25.5,
+   29.26,
+   36.88,
+   42.87,
+   47.36
   ],
   "say": [
-   "For months the army of Bijapur has lain around Panhala, and Siddi Jauhar, who leads it, is not a man who sleeps.",
-   "Netaji Palkar has struck at the ring night after night and could not break it.",
-   "Tonight it rains so hard that a guard can hardly see his own spear.",
-   "Two palanquins, closed chairs that men carry, stand ready at two gates.",
-   "One will carry Shivaji Maharaj.",
-   "In the other, so tradition tells, sits Shiva Kashid, a barber who looks like him and who has asked to go.",
-   "Whichever palanquin they find first, they will take for the king's.",
-   "Bajiprabhu Deshpande walks beside you.",
+   "For months the army of Bijapur had lain around Panhala, and Siddi Jauhar, who led it, was not a man who slept.",
+   "Netaji Palkar had struck at the ring night after night and could not break it.",
+   "That night it rained so hard that a guard could hardly see his own spear.",
+   "Two palanquins, closed chairs that men carry, stood ready at two gates.",
+   "One was to carry Shivaji Maharaj.",
+   "In the other, so tradition tells, sat Shiva Kashid, a barber who looked like him and who had asked to go.",
+   "Whichever palanquin the enemy found first, they would take for the Maharaj's own.",
+   "Bajiprabhu Deshpande walked beside the Maharaj.",
    "Reach the road to Vishalgad before morning."
   ],
-  "key": "f293e4004d8e"
+  "key": "c670012c6777"
  },
  "panhala_truth": {
-  "s": 79.31,
+  "s": 78.6,
   "at": [
    0.04,
    3.68,
-   13.59,
-   17.79,
-   26.16,
-   32.76,
-   40.54,
-   49.41,
-   53.32,
-   63.35,
-   68.25
+   12.8,
+   17.01,
+   25.38,
+   31.97,
+   39.76,
+   48.71,
+   52.61,
+   62.64,
+   67.54
   ],
   "say": [
    "What happened in the summer of sixteen sixty.",
-   "Siddi Jauhar, lord of Kurnool, had shut Chhatrapati Shivaji Maharaj in at Panhala since March, or, as others say, since May.",
+   "Siddi Jauhar, lord of Kurnool, had shut Shivaji Maharaj in at Panhala since March, or, as others say, since May.",
    "The Maharaj got out by night and reached Vishalgad.",
    "On what night is disputed: tradition says the thirteenth of July, some modern books late August or September.",
    "Soon afterwards, in August or September, Panhala was handed over to Bijapur.",
@@ -2823,35 +2823,35 @@
    "The two gates, the posts and the two roads of our battle are guessed.",
    "Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal, by most accounts, with the Maharaj."
   ],
-  "key": "479f3c42185c"
+  "key": "e9f9af8060f5"
  },
  "panipat_vanguard_story": {
-  "s": 46.8,
+  "s": 49.32,
   "at": [
    0.04,
-   4.83,
-   8.7,
-   13.74,
-   20.01,
-   24.54,
-   29.82,
-   36.61,
-   39.82,
-   43.33
+   4.89,
+   8.74,
+   13.54,
+   19.87,
+   24.62,
+   29.97,
+   37.24,
+   40.42,
+   44.82
   ],
   "say": [
-   "You are Ali Quli Khan Shaibani, and you lead the vanguard.",
-   "Padshah Akbar is thirteen years old.",
-   "He waits eight miles behind you with his guardian Bairam Khan.",
-   "Against you comes Samrat Hemchandra Vikramaditya, whom everybody calls Hemu.",
-   "He came from a simple house and once sold saltpetre.",
-   "They say that he has won twenty-two battles between Punjab and Bengal.",
-   "Agra emptied before him, a month ago he took Delhi, and he has never lost.",
-   "He has five hundred elephants.",
-   "You have horses, bows, and a ravine.",
-   "His guns are travelling ahead of him, with few guards."
+   "Ali Quli Khan Shaibani led the vanguard of the Mughals.",
+   "Padshah Akbar was fourteen years old.",
+   "He waited eight miles behind with his guardian Bairam Khan.",
+   "Against them came Samrat Hemchandra Vikramaditya, whom everybody called Hemu.",
+   "He came from a simple house and had once sold saltpetre.",
+   "It was said that he had won twenty-two battles between Punjab and Bengal.",
+   "Agra had emptied before him, a month before he had taken Delhi, and he had never lost.",
+   "He had five hundred elephants.",
+   "Ali Quli Khan had horses, bows, and a ravine.",
+   "Samrat Hemu's guns were travelling ahead of him, with few guards."
   ],
-  "key": "11511d792e55"
+  "key": "b36a41ea1ec9"
  },
  "panipat_vanguard_truth": {
   "s": 67.06,
@@ -2884,114 +2884,112 @@
   "key": "8a6ca3f1ac0c"
  },
  "pavankhind_story": {
-  "s": 36.2,
+  "s": 39.99,
   "at": [
    0.04,
-   3.51,
-   10.34,
-   17.63,
-   21.05,
-   23.38,
-   27.45,
-   30.7,
-   34.24
+   5.35,
+   11.63,
+   18.74,
+   22.38,
+   26.2,
+   31.05,
+   34.32,
+   38.25
   ],
   "say": [
-   "You are Bajiprabhu Deshpande.",
-   "Shivaji Maharaj has been on the road all night, and the men of Bijapur are close behind.",
-   "Here the way to Vishalgad runs between two walls of rock, so narrow that a few men can close it.",
-   "The Maharaj did not want to leave you.",
-   "You told him to go.",
-   "When he is safe in the fort, its guns will fire.",
+   "Bajiprabhu Deshpande had left Panhala with Shivaji Maharaj.",
+   "The Maharaj had been on the road all night, and the men of Bijapur were close behind.",
+   "Here the way to Vishalgad ran between two walls of rock, so narrow that a few men could close it.",
+   "The Maharaj did not want to leave him there.",
+   "Bajiprabhu Deshpande told him to go.",
+   "When the Maharaj was safe in the fort, its guns would fire.",
    "Until then nobody passes.",
-   "There will be more of them than you can count.",
-   "You need not count them."
+   "There will be more of them than anyone can count.",
+   "Do not count them."
   ],
-  "key": "900173469a70"
+  "key": "f43f7ea53700"
  },
  "pavankhind_truth": {
-  "s": 76.16,
+  "s": 75.73,
   "at": [
    0.04,
    2.74,
-   10.65,
-   13.3,
-   17.02,
-   31.45,
-   39.43,
-   47.74,
-   54.29,
-   58.21,
-   62.38,
-   70.24
+   9.82,
+   12.46,
+   16.17,
+   30.6,
+   38.59,
+   46.89,
+   53.45,
+   57.77,
+   61.95,
+   69.8
   ],
   "say": [
    "What happened in the pass.",
-   "Bajiprabhu Deshpande held it and was killed, and Chhatrapati Shivaji Maharaj reached Vishalgad.",
+   "Bajiprabhu Deshpande held it and was killed, and Shivaji Maharaj reached Vishalgad.",
    "That much is on record.",
    "The rest is part record, part song.",
    "That the Maharaj did not want to leave him, that three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July sixteen sixty, is tradition.",
    "Modern books put it as late as September, and speak of about seven hundred dead on the Maharaj's side.",
    "The battle is told as three attacks; Fazl Khan led the pursuers and, by one account, Siddi Masud with him.",
    "The army of Bijapur won the fight, and gained the road and, soon afterwards, Panhala.",
-   "What it had wanted was the king, and he was gone.",
+   "What it had wanted was the Maharaj, and he was gone.",
    "Bajiprabhu Deshpande was about forty-five.",
    "He had once served another lord of these valleys, and came to the Maharaj when the Maharaj took that lord's fort.",
    "Tradition says that he gave the pass its new name, Pavan Khind, which means the holy pass."
   ],
-  "key": "99553a51e9b6"
+  "key": "7123a7f52352"
  },
  "pratapgad_story": {
-  "s": 43.49,
+  "s": 46.54,
   "at": [
    0.04,
-   3.01,
-   11.02,
-   15.09,
-   19.0,
-   23.09,
-   26.71,
-   29.57,
-   37.63,
-   40.99
+   9.58,
+   14.23,
+   19.99,
+   24.08,
+   28.48,
+   31.43,
+   40.4,
+   44.03
   ],
   "say": [
-   "You are Shivaji Maharaj.",
-   "Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom.",
-   "You asked for a meeting under the fort of Pratapgad.",
-   "Now he is dead, and you are not.",
+   "Afzal Khan, one of the best generals of Bijapur, had come into these hills to end the small kingdom of Shivaji Maharaj.",
+   "The Maharaj asked for a meeting under the fort of Pratapgad.",
+   "Now Afzal Khan was dead, and Shivaji Maharaj was alive.",
    "Who struck first will be argued about for centuries.",
-   "Down in the valley his army is resting.",
-   "It has heard nothing yet.",
-   "Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side.",
-   "They wait for the signal gun of the fort.",
+   "Down in the valley the army of Bijapur was resting.",
+   "It had heard nothing yet.",
+   "The Maharaj's men lay hidden in the forest, and among them was Kanhoji Jedhe, whom Bijapur had called to its own side.",
+   "They were waiting for the signal gun of the fort.",
    "Place them well, then give the sign."
   ],
-  "key": "1967d2197344"
+  "key": "ebb58908fb16"
  },
  "pratapgad_truth": {
-  "s": 93.87,
+  "s": 93.07,
   "at": [
    0.04,
    4.33,
-   12.59,
-   15.64,
-   25.2,
-   32.43,
-   35.55,
-   43.97,
-   49.22,
-   53.29,
-   57.63,
-   62.1,
-   67.59,
-   71.35,
-   76.65,
-   89.24
+   11.78,
+   14.84,
+   24.39,
+   31.62,
+   34.74,
+   43.16,
+   48.41,
+   52.48,
+   56.82,
+   61.28,
+   66.77,
+   70.53,
+   75.84,
+   88.42
   ],
   "say": [
    "What happened on the tenth of November sixteen fifty-nine.",
-   "Chhatrapati Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed.",
+   "Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed.",
    "There are two versions of how.",
    "The Maratha accounts say that he embraced Shivaji Maharaj and stabbed him, and that the Maharaj, who wore mail under his coat, struck back.",
    "The Mughal historian Khafi Khan says that the Maharaj came with false humility and struck first.",
@@ -3007,52 +3005,52 @@
    "The ground itself had been won in a darker way: Shivaji Maharaj had taken this valley, Javli, in sixteen fifty-six from its lord Chandrarao More, who was killed.",
    "The historian Jadunath Sarkar writes that it was done by treachery."
   ],
-  "key": "47810f3eff80"
+  "key": "402b50d78da7"
  },
  "pune_story": {
-  "s": 46.58,
+  "s": 48.57,
   "at": [
    0.04,
-   3.42,
-   14.25,
-   22.73,
-   26.38,
-   33.08,
-   37.35,
-   44.08
+   4.16,
+   15.78,
+   24.36,
+   27.99,
+   34.89,
+   38.7,
+   45.45
   ],
   "say": [
-   "You know every lane of this town.",
-   "An army once tore it down to the ground, and you were a boy when it was built up again, and with it the red house where you lived with your mother, Rajmata Jijabai.",
-   "Now Shaista Khan, uncle of the emperor Aurangzeb, sleeps in that house, and his army is camped outside the town.",
-   "Nobody can beat that army in the field.",
-   "But tonight there is a wedding, and the guests have leave to go through the streets with lamps and drums.",
-   "You are Shivaji Maharaj, and you walk among them.",
-   "Two more bands have come in, some as labourers, some in the dress of the Khan's own soldiers.",
-   "You want the Khan, not his household."
+   "Shivaji Maharaj knew every lane of Pune.",
+   "An army had once torn the town down to the ground, and he was a boy when it was built up again, and with it the red house where he lived with his mother, Rajmata Jijabai.",
+   "Now Shaista Khan, uncle of the emperor Aurangzeb, slept in that house, and his army was camped outside the town.",
+   "Nobody could beat that army in the field.",
+   "But that night there was a wedding, and the guests had leave to go through the streets with lamps and drums.",
+   "Shivaji Maharaj walked among them.",
+   "Two more bands had come in, some as labourers, some in the dress of the Khan's own soldiers.",
+   "They had come for the Khan, not for his household."
   ],
-  "key": "f27afaf7cbb8"
+  "key": "d281f91ca2f8"
  },
  "pune_truth": {
-  "s": 86.57,
+  "s": 85.67,
   "at": [
    0.04,
    4.03,
-   12.86,
-   22.49,
-   28.99,
-   36.83,
-   40.29,
-   48.85,
-   56.89,
-   61.91,
-   66.51,
-   74.87,
-   79.63
+   11.97,
+   21.6,
+   28.1,
+   35.92,
+   39.39,
+   47.96,
+   56.0,
+   61.01,
+   65.61,
+   73.98,
+   78.74
   ],
   "say": [
    "What happened in Pune in sixteen sixty-three.",
-   "Shaista Khan had taken the town in sixteen sixty and lived in the house of Chhatrapati Shivaji Maharaj's childhood.",
+   "Shaista Khan had taken the town in sixteen sixty and lived in the house of Shivaji Maharaj's childhood.",
    "In the night of the fifth of April sixteen sixty-three the Maharaj went in with about four hundred men; some books give other numbers.",
    "It is told that a wedding party had leave to pass, and that part of his men came in with it.",
    "Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan's own army.",
@@ -3065,36 +3063,36 @@
    "The house is gone, and nobody knows exactly where it stood.",
    "That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours."
   ],
-  "key": "e9afa5bf52a6"
+  "key": "1f62df898a82"
  },
  "purandar1665_story": {
-  "s": 43.33,
+  "s": 44.15,
   "at": [
    0.04,
-   3.18,
-   6.52,
-   18.4,
-   23.04,
-   28.18,
-   32.34,
-   36.14,
-   40.12
+   3.3,
+   6.67,
+   18.58,
+   23.12,
+   27.5,
+   32.13,
+   36.58,
+   40.66
   ],
   "say": [
-   "This is the hill where it began.",
-   "Then a few heaps of stones were enough.",
-   "Now Mirza Raja Jai Singh of Amber has come for the emperor: a Rajput prince of more than fifty, who has led armies since his youth and does not lose his patience.",
-   "With him are the Afghan Diler Khan and heavy guns.",
-   "You are Murarbaji Deshpande, and the fort is in your hands.",
-   "They will take the small fort, Vajragad, first.",
-   "From there they can bring the guns to your wall.",
-   "Shivaji Maharaj is writing to Jai Singh.",
-   "Every day that you hold gives his words more weight."
+   "This was the hill where it had begun.",
+   "Then a few heaps of stones had been enough.",
+   "Now Mirza Raja Jai Singh of Amber had come for the emperor: a Rajput prince of more than fifty, who had led armies since his youth and did not lose his patience.",
+   "With him were the Afghan Diler Khan and heavy guns.",
+   "The fort was in the hands of Murarbaji Deshpande.",
+   "The enemy would take the small fort, Vajragad, first.",
+   "From there they could bring the guns to the wall of Purandar.",
+   "Shivaji Maharaj was writing to Jai Singh.",
+   "Every day that the fort held gave his words more weight."
   ],
-  "key": "cd4d1954f07d"
+  "key": "3e2e44008ae1"
  },
  "purandar1665_truth": {
-  "s": 102.78,
+  "s": 102.07,
   "at": [
    0.04,
    4.0,
@@ -3104,12 +3102,12 @@
    24.67,
    38.92,
    45.4,
-   51.0,
-   66.16,
-   73.66,
-   82.04,
-   85.55,
-   96.53
+   50.29,
+   65.46,
+   72.96,
+   81.34,
+   84.85,
+   95.83
   ],
   "say": [
    "What happened at Purandar in sixteen sixty-five.",
@@ -3119,7 +3117,7 @@
    "Every attempt to help the fort was beaten off.",
    "Murarbaji Deshpande led seven hundred men out against Diler Khan and was killed; one account gives the day as the sixteenth of May, and says that it was an arrow of Diler Khan himself.",
    "The men in the fort did not give up, but many had died, and no help could reach them.",
-   "To save them, Chhatrapati Shivaji Maharaj went to Jai Singh's camp.",
+   "To save them, Shivaji Maharaj went to Jai Singh's camp.",
    "By the treaty of the eleventh of June sixteen sixty-five he gave up twenty-three forts, Purandar among them, and kept twelve; he promised to serve the emperor and to send his son Sambhaji Maharaj to the Mughal army.",
    "Then the siege was lifted, and seven thousand people walked out of the fort, four thousand of them soldiers.",
    "The historian Jadunath Sarkar writes that Jai Singh spared his prisoners and rewarded those who had fought bravely.",
@@ -3127,59 +3125,57 @@
    "It was not a war of one faith against another: a Rajput prince commanded the emperor's army, an Afghan led its attack, and Marathas had joined them.",
    "That Murarbaji Deshpande's men ran out to the guns, and where the guns stood, is our idea."
   ],
-  "key": "5f538bdfafe3"
+  "key": "9946981653c2"
  },
  "purandar_story": {
-  "s": 33.88,
+  "s": 32.66,
   "at": [
    0.04,
-   3.01,
-   9.27,
-   15.87,
-   18.1,
-   24.09,
-   29.02,
-   31.91
+   7.6,
+   14.05,
+   16.96,
+   22.84,
+   27.8,
+   30.7
   ],
   "say": [
-   "You are Shivaji Maharaj.",
-   "You are about eighteen, and you hold forts that belong to the Sultan of Bijapur.",
-   "Now your father sits in the Sultan's prison, and an army climbs towards you at Purandar.",
-   "You have few men.",
-   "They are farmers of these hills, called Mavale, and they know how to walk on rock.",
-   "The path has three bends, and above each lies a heap of stones.",
+   "Shivaji Maharaj was about eighteen, and he held forts that belonged to the Sultan of Bijapur.",
+   "Now his father sat in the Sultan's prison, and an army was climbing towards Purandar.",
+   "The Maharaj had few men.",
+   "They were farmers of these hills, called Mavale, and they knew how to walk on rock.",
+   "The path had three bends, and above each lay a heap of stones.",
    "Do not go down to meet them.",
    "Let them come up tired."
   ],
-  "key": "637f91246ef3"
+  "key": "be9d9e26fdb7"
  },
  "purandar_truth": {
-  "s": 67.83,
+  "s": 68.23,
   "at": [
    0.04,
    3.78,
-   12.82,
-   16.55,
-   19.85,
-   33.36,
-   46.17,
-   52.07,
-   56.07,
-   61.54
+   12.09,
+   15.82,
+   19.11,
+   32.62,
+   46.57,
+   52.47,
+   56.46,
+   61.95
   ],
   "say": [
    "What happened at Purandar in sixteen forty-eight.",
-   "while Chhatrapati Shivaji Maharaj's father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar.",
+   "while Shivaji Maharaj's father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar.",
    "It could not drive Shivaji Maharaj out.",
    "So the poet of his own court tells it.",
    "How the fight went, hour by hour, is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours.",
-   "How the Maharaj had got Purandar is less fine: one story says that three brothers who kept the fort were quarrelling, and that he was called in, locked up all three and kept the place himself.",
+   "How the Maharaj had got Purandar is told in more than one way: one story says that three brothers who kept the fort were quarrelling, and that he was called in, locked up all three and kept the place himself.",
    "Two later chronicles say that he gave the younger brothers land elsewhere.",
    "Why his father was arrested is disputed.",
    "The chronicles of Bijapur say that he had disobeyed orders in the south.",
    "A Maratha book written more than a hundred and fifty years later says that it was because of his son."
   ],
-  "key": "1b4bd4d3f3f6"
+  "key": "2298a954db33"
  },
  "puri_story": {
   "s": 39.83,
@@ -3236,30 +3232,32 @@
   "key": "5422b9412e40"
  },
  "ranthambore_akbar_story": {
-  "s": 44.05,
+  "s": 44.59,
   "at": [
    0.04,
-   6.43,
-   13.36,
-   16.61,
-   22.65,
-   25.9,
-   32.39,
-   35.45,
-   37.47
+   6.48,
+   13.8,
+   16.99,
+   22.95,
+   26.3,
+   32.68,
+   35.74,
+   37.76,
+   42.17
   ],
   "say": [
-   "You are Padshah Akbar, twenty-six years old, and emperor since you were thirteen.",
-   "A year ago you took Chittor, and thousands of country people were killed there by your order.",
-   "On this rock everybody knows it.",
-   "Now you stand before Ranthambore, which Rao Surjan Hada of Bundi holds.",
-   "Nobody climbs these walls.",
-   "But across the deep valley lies the hill of Ran, and from there guns can look into the fort.",
-   "There is no road up that hill.",
+   "Padshah Akbar was twenty-six years old, and had been emperor since he was thirteen.",
+   "A year before he had taken Chittor, and thousands of country people were killed there by his order.",
+   "On this rock everybody knew it.",
+   "Now he stood before Ranthambore, which Rao Surjan Hada of Bundi held.",
+   "Nobody could climb these walls.",
+   "But across the deep valley lay the hill of Ran, and from there guns could look into the fort.",
+   "There was no road up that hill.",
    "Make one.",
-   "And if Rao Surjan wants to talk, remember how many died at Chittor, and make peace this time."
+   "And if Rao Surjan wants to talk, let there be peace.",
+   "Too many died at Chittor."
   ],
-  "key": "91310d2fc989"
+  "key": "f7d759041089"
  },
  "ranthambore_akbar_truth": {
   "s": 62.46,
@@ -3292,31 +3290,31 @@
   "key": "fd0e3197b24b"
  },
  "ranthambore_story": {
-  "s": 37.77,
+  "s": 38.53,
   "at": [
    0.04,
-   4.42,
-   9.39,
-   18.21,
-   24.0,
-   27.85,
-   31.36,
-   34.78
+   4.25,
+   9.18,
+   18.22,
+   24.01,
+   27.88,
+   31.39,
+   34.82
   ],
   "say": [
-   "You are Hammir Dev Chauhan, king of Ranthambore.",
-   "Your fort stands on a rock, and tigers live in the hills around it.",
-   "Jalaluddin, the Sultan of Delhi, has beaten your general Gurdan Saini in the open and taken the town of Jhain.",
-   "Now he wants the rock too, and he has ordered machines that throw great stones.",
-   "The path is steep, and the machines are heavy.",
+   "Hammir Dev Chauhan was king of Ranthambore.",
+   "His fort stood on a rock, and tigers lived in the hills around it.",
+   "Jalaluddin, the Sultan of Delhi, had beaten the king's general Gurdan Saini in the open and taken the town of Jhain.",
+   "Now he wanted the rock too, and he had ordered machines that throw great stones.",
+   "The path was steep, and the machines were heavy.",
    "From the wall you can only wait for them.",
    "Outside the gate you can burn them.",
-   "He is an old man, and he counts his dead."
+   "The Sultan was an old man, and he counted his dead."
   ],
-  "key": "76b999956043"
+  "key": "9230b67008bd"
  },
  "ranthambore_truth": {
-  "s": 52.26,
+  "s": 52.67,
   "at": [
    0.04,
    4.18,
@@ -3324,9 +3322,9 @@
    18.34,
    22.24,
    32.51,
-   36.78,
-   40.15,
-   49.29
+   37.18,
+   40.55,
+   49.71
   ],
   "say": [
    "What happened in twelve ninety or twelve ninety-one.",
@@ -3334,12 +3332,12 @@
    "In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it.",
    "Then he came before Ranthambore and gave up.",
    "Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers.",
-   "That your men ride out with torches is our invention.",
+   "That the king's men ride out with torches is our invention.",
    "The king soon had Jhain back.",
    "In twelve ninety-six the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne.",
    "Alauddin was a far harder enemy."
   ],
-  "key": "6b8420f9d75a"
+  "key": "af56cf0722b1"
  },
  "saraighat_story": {
   "s": 38.82,
@@ -3398,31 +3396,31 @@
   "key": "744c32d3b00e"
  },
  "sinhagad_story": {
-  "s": 36.71,
+  "s": 38.96,
   "at": [
    0.04,
-   6.65,
-   11.66,
-   17.35,
-   21.21,
-   26.78,
-   30.08,
-   34.53
+   6.82,
+   12.8,
+   18.6,
+   22.29,
+   27.53,
+   32.04,
+   36.79
   ],
   "say": [
-   "You are Tanaji Malusare, a companion of Shivaji Maharaj since your young days.",
-   "The treaty of sixteen sixty-five cost him twenty-three forts.",
-   "Now he wants them back, and Kondhana above Pune is one of the strongest.",
-   "Bare rock stands around it like a second wall.",
-   "Inside commands Uday Bhan, a Rajput, with many more men than you.",
-   "You will go up by rope in the dark.",
-   "Your brother Suryaji waits below the gate with the rest.",
+   "Tanaji Malusare had been a companion of Shivaji Maharaj since their young days.",
+   "The treaty of sixteen sixty-five had cost the Maharaj twenty-three forts.",
+   "Now he wanted them back, and Kondhana above Pune was one of the strongest.",
+   "Bare rock stood around it like a second wall.",
+   "Inside commanded Uday Bhan, a Rajput, with many more men.",
+   "Tanaji Malusare would go up by rope in the dark.",
+   "His brother Suryaji waited below the gate with the rest.",
    "Reach the gate and let him in."
   ],
-  "key": "74c060b391e8"
+  "key": "1e92cea8a477"
  },
  "sinhagad_truth": {
-  "s": 74.27,
+  "s": 73.3,
   "at": [
    0.04,
    2.62,
@@ -3430,12 +3428,12 @@
    13.87,
    20.47,
    27.59,
-   35.38,
-   40.16,
-   49.6,
-   57.43,
-   62.4,
-   68.24
+   34.41,
+   39.21,
+   48.63,
+   56.47,
+   61.43,
+   67.27
   ],
   "say": [
    "What happened that night.",
@@ -3443,7 +3441,7 @@
    "He and Uday Bhan met in the fight, and both died.",
    "Tanaji Malusare's brother Suryaji gathered the men again, and the gate was opened.",
    "The oldest Maratha chronicle says that one thousand two hundred men of the fort died.",
-   "In it Chhatrapati Shivaji Maharaj says: \"One fort has been taken, but another fort is gone.\"",
+   "In it Shivaji Maharaj says: \"One fort has been taken, but another fort is gone.\"",
    "Later this became the famous saying about the fort and the lion.",
    "Much of what everybody knows about the night comes from a ballad that nobody can date with certainty, and the climbing lizard is legend.",
    "The name Sinhagad, the lion's fort, is often said to honour him, but it is probably older than the battle.",
@@ -3451,7 +3449,7 @@
    "That Suryaji waited before the gate, the breaking rope and the lamps are ours.",
    "Most of the forts given up in sixteen sixty-five were won back by sixteen seventy-one."
   ],
-  "key": "9f640a520987"
+  "key": "a71701c47607"
  },
  "sonpet_story": {
   "s": 36.39,
@@ -3502,30 +3500,30 @@
   "key": "99b7418a1a28"
  },
  "stone_story": {
-  "s": 39.53,
+  "s": 39.76,
   "at": [
    0.04,
-   3.26,
-   9.93,
-   17.36,
-   22.41,
-   24.61,
-   29.82,
-   34.4,
-   38.27
+   4.36,
+   11.11,
+   18.57,
+   23.08,
+   27.93,
+   32.5,
+   34.68,
+   38.5
   ],
   "say": [
-   "You are Hammir Dev Chauhan.",
-   "Two armies lie before your walls, one under Ulugh Khan and one under Nusrat Khan.",
-   "Their messenger offered you peace if you paid with gold, elephants and your daughter, or gave up your guests.",
-   "He wanted gold, and you answered that he would get only your sword.",
+   "Hammir Dev Chauhan did not give up his guests.",
+   "Two armies lay before his walls, one under Ulugh Khan and one under Nusrat Khan.",
+   "Their messenger offered him peace if he paid with gold, elephants and his daughter, or gave up his guests.",
+   "The king answered that the Sultan would get only his sword.",
+   "Nusrat Khan rode along the gorge to see how the work went on.",
+   "He was not a man who sent others, and he came too close.",
    "Now look down.",
-   "Nusrat Khan rides along the gorge to see how the work goes on.",
-   "He is not a man who sends others, and he comes too close.",
-   "Your stone throwers need a long time to load.",
+   "The stone throwers need a long time to load.",
    "Aim well."
   ],
-  "key": "fa955e250828"
+  "key": "50de918cfe4b"
  },
  "stone_truth": {
   "s": 50.18,
@@ -3632,34 +3630,34 @@
   "key": "13e58debc774"
  },
  "tarain2_story": {
-  "s": 42.56,
+  "s": 47.23,
   "at": [
    0.04,
-   5.89,
-   9.18,
-   12.97,
-   17.49,
-   20.42,
-   25.49,
-   27.82,
-   31.72,
-   35.85,
-   38.38
+   9.32,
+   11.68,
+   15.74,
+   20.78,
+   23.9,
+   29.64,
+   31.9,
+   35.78,
+   40.41,
+   43.05
   ],
   "say": [
-   "Last year you broke him on this field, and he was carried away wounded.",
-   "Now Muhammad of Ghor is back.",
-   "You wrote to him that he might go home in peace.",
-   "He answered politely that he must first ask his brother.",
-   "So your camp went to sleep.",
-   "Across the dry stream his fires are burning, row beside row.",
-   "It is still dark.",
-   "The first arrows are falling among the tents.",
-   "His riders shoot and turn away, and shoot again.",
-   "They want you to follow.",
+   "The year before, Prithviraj Chauhan had beaten Muhammad of Ghor on this field, and Muhammad was carried away wounded.",
+   "Now he was back.",
+   "The king wrote to him that he might go home in peace.",
+   "Muhammad answered politely that he must first ask his brother.",
+   "So the king's camp went to sleep.",
+   "Across the dry stream the fires of Ghor were burning, row beside row.",
+   "It was still dark.",
+   "The first arrows were falling among the tents.",
+   "The riders of Ghor shot and turned away, and shot again.",
+   "They want to be followed.",
    "Every horse that runs after them is a horse less at noon."
   ],
-  "key": "2c84e58db521"
+  "key": "3e9d3696a8e3"
  },
  "tarain2_truth": {
   "s": 72.02,
@@ -3762,22 +3760,22 @@
   "key": "2bf60aa046d2"
  },
  "tarain_story": {
-  "s": 26.54,
+  "s": 26.35,
   "at": [
    0.04,
-   5.12,
-   11.14,
-   19.87,
-   23.51
+   5.07,
+   12.9,
+   19.68,
+   23.32
   ],
   "say": [
-   "Horsemen from the hills of Ghor have taken the fort of Tabarhind.",
-   "Their ruler, Muhammad of Ghor, told you to bow to him, and you refused.",
-   "You are Prithviraj Chauhan, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain.",
-   "There is no town here to fall back on.",
+   "Horsemen from the hills of Ghor had taken the fort of Tabarhind.",
+   "Their ruler, Muhammad of Ghor, had told Prithviraj Chauhan to bow to him, and he refused.",
+   "The king of the Chauhans had come with elephants and horsemen to meet him on the plain of Tarain.",
+   "There was no town here to fall back on.",
    "Where exactly the field lay is still debated."
   ],
-  "key": "3787cd4e0cbb"
+  "key": "c3cf18e01174"
  },
  "tarain_truth": {
   "s": 44.52,
@@ -3854,50 +3852,50 @@
   "key": "18b01ce4b199"
  },
  "umberkhind_story": {
-  "s": 42.62,
+  "s": 44.28,
   "at": [
    0.04,
-   8.95,
-   11.05,
-   13.85,
-   22.98,
-   26.18,
-   33.65,
-   36.62,
-   39.61
+   8.6,
+   11.07,
+   13.73,
+   22.83,
+   26.68,
+   34.3,
+   38.08,
+   41.34
   ],
   "say": [
-   "Shaista Khan has sent an army down to the coast, and it has taken the small path through the forest so that nobody should see it.",
-   "You have seen it.",
-   "Kartalab Khan leads it.",
-   "With him rides Rai Bagan, the Royal Tigress, a widow who commands her family's troops and who has warned him about these woods.",
-   "They are many times more than you.",
-   "But the gorge is a narrow valley between steep walls, the stream is dry, and there is only one pool.",
-   "You are Shivaji Maharaj.",
-   "You need not kill this army.",
-   "You only have to make it understand where it is."
+   "Shaista Khan had sent an army down to the coast, and it took the small path through the forest so that nobody should see it.",
+   "But it had been seen.",
+   "Kartalab Khan led it.",
+   "With him rode Rai Bagan, the Royal Tigress, a widow who commanded her family's troops and who had warned him about these woods.",
+   "They were many times more than the Marathas.",
+   "But the gorge was a narrow valley between steep walls, the stream was dry, and there was only one pool.",
+   "Shivaji Maharaj was waiting for them.",
+   "He did not need to kill this army.",
+   "He only had to make it understand where it was."
   ],
-  "key": "d49ac1264237"
+  "key": "6cfacc104f5e"
  },
  "umberkhind_truth": {
-  "s": 74.46,
+  "s": 73.56,
   "at": [
    0.04,
    2.93,
    8.49,
-   18.37,
-   30.36,
-   36.25,
-   45.27,
-   52.65,
-   56.67,
-   65.62,
-   70.98
+   17.48,
+   29.47,
+   35.36,
+   44.38,
+   51.76,
+   55.78,
+   64.73,
+   70.09
   ],
   "say": [
    "What happened at Umberkhind.",
    "Kartalab Khan was caught on the forest path between the hills and the coast.",
-   "On the advice of Rai Bagan, it is told, he asked for peace, and Chhatrapati Shivaji Maharaj let the army go and kept its goods.",
+   "On the advice of Rai Bagan, it is told, he asked for peace, and Shivaji Maharaj let the army go and kept its goods.",
    "Most accounts name two or the third of February sixteen sixty-one, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later.",
    "The story rests above all on a poem written at Shivaji Maharaj's own court.",
    "The numbers differ widely: about twenty thousand against a thousand or fewer is what the winning side and later writers say.",
@@ -3907,7 +3905,7 @@
    "That she and Kartalab Khan spoke of a lion's forest is in the poem.",
    "The barrier, the one pool and the drums are ours."
   ],
-  "key": "c31de3db0d84"
+  "key": "f0cb343c8229"
  },
  "uncle_story": {
   "s": 38.66,
@@ -4070,28 +4068,28 @@
   "key": "677fdcd4d015"
  },
  "dindori_story": {
-  "s": 34.55,
+  "s": 36.23,
   "at": [
    0.04,
-   4.23,
-   10.09,
-   15.02,
-   18.48,
-   22.13,
-   26.6,
-   31.02
+   4.45,
+   10.85,
+   15.9,
+   19.33,
+   22.99,
+   27.53,
+   32.71
   ],
   "say": [
-   "You are Shivaji Maharaj, and you come from Surat.",
-   "For three days your men plundered that rich port, and nearly half the town burned.",
-   "The people there will not forget it, and it is nothing to be proud of.",
-   "But the treasure will pay for your forts.",
-   "Now it moves slowly through open country.",
-   "Behind you Daud Khan has marched all night to catch you.",
-   "He has good guns, but his men are tired and scattered.",
+   "Shivaji Maharaj was on his way home from Surat.",
+   "For three days his men had plundered that rich port, and nearly half the town had burned.",
+   "The people there did not forget it, and it was nothing to be proud of.",
+   "But the treasure would pay for his forts.",
+   "Now it moved slowly through open country.",
+   "Behind him Daud Khan had marched all night to catch him.",
+   "Daud Khan had good guns, but his men were tired and scattered.",
    "Keep him busy until the last load is in the hills."
   ],
-  "key": "329d68d505a5"
+  "key": "0ee0060f738c"
  },
  "dindori_truth": {
   "s": 51.01,
@@ -4124,102 +4122,102 @@
   "key": "059c593d9663"
  },
  "salher_story": {
-  "s": 41.11,
+  "s": 43.08,
   "at": [
    0.04,
-   6.93,
-   10.25,
-   15.03,
-   17.42,
-   26.55,
-   29.76,
-   34.54,
-   37.43
+   7.8,
+   11.12,
+   14.66,
+   17.54,
+   28.5,
+   31.73,
+   36.51,
+   39.4
   ],
   "say": [
-   "Salher is the highest hill fort you hold, and a large army of the emperor lies around it.",
-   "Food is running short inside.",
-   "Your king, Shivaji Maharaj, has written to two men.",
-   "You are both of them.",
-   "Prataprao Gujar brings the horse, and Moropant Pingle, who is the king's first minister as well as a soldier, brings the foot.",
-   "Neither is strong enough alone.",
-   "Ikhlas Khan's riders are brave and quick to give chase.",
+   "Salher was the highest hill fort of Shivaji Maharaj, and a large army of the emperor lay around it.",
+   "Food was running short inside.",
+   "The Maharaj had written to two men.",
+   "Both of them were on the way.",
+   "Prataprao Gujar was bringing the horsemen, and Moropant Pingle, who was the Maharaj's first minister as well as a soldier, was bringing the foot soldiers.",
+   "Neither was strong enough alone.",
+   "Ikhlas Khan's riders were brave and quick to give chase.",
    "Let Prataprao turn away.",
    "Then come together at the camp, both at the same moment."
   ],
-  "key": "d8ec3eb5b795"
+  "key": "7437c6f57352"
  },
  "salher_truth": {
-  "s": 52.04,
+  "s": 51.12,
   "at": [
    0.04,
    2.82,
    10.58,
    16.58,
-   27.93,
-   34.41,
-   42.86,
-   48.87
+   27.01,
+   33.49,
+   41.93,
+   47.95
   ],
   "say": [
    "What happened at Salher.",
    "the army around the fort was beaten at the end of January or in early February sixteen seventy-two.",
    "Ikhlas Khan was wounded and captured with about thirty officers.",
-   "The Rajput chief Amar Singh Chandawat died on his side, and Suryaji Kakde, a friend of Chhatrapati Shivaji Maharaj's youth, on the other.",
+   "The Rajput chief Amar Singh Chandawat died on his side, and Suryaji Kakde, a friend of Shivaji Maharaj's youth, on the other.",
    "The oldest chronicle says that the captured leaders were sent home with horses and robes.",
    "It counts ten thousand dead on both sides together; other books give other figures, and none can be trusted.",
    "That Prataprao pretended to flee is told by later Maratha writers.",
    "Soon the neighbouring fort of Mulher fell too."
   ],
-  "key": "c9baae81c1e4"
+  "key": "eac9fb708b14"
  },
  "panhala1673_story": {
-  "s": 36.57,
+  "s": 37.38,
   "at": [
    0.04,
-   5.65,
-   12.91,
-   17.37,
-   21.82,
-   28.62,
-   34.37
+   4.65,
+   12.13,
+   16.79,
+   22.36,
+   29.43,
+   35.18
   ],
   "say": [
-   "You are Kondaji Farzand, and before you in the dark stands Panhala.",
-   "Shivaji Maharaj left this fort by night in sixteen sixty and has wanted it back ever since.",
-   "Annaji Datto waits in the forest with the main force.",
-   "You take only sixty men with you, and a few trumpets.",
-   "There are far more soldiers in the fort, but they are asleep, and nobody can count you in the dark.",
+   "Before Kondaji Farzand in the dark stood Panhala.",
+   "Shivaji Maharaj had left this fort by night in sixteen sixty and had wanted it back ever since.",
+   "Annaji Datto waited in the forest with the main force.",
+   "Kondaji Farzand took only sixty men with him, and a few trumpets.",
+   "There were far more soldiers in the fort, but they were asleep, and nobody could count sixty men in the dark.",
    "When trumpets sound on every side at once, sixty can seem like thousands.",
    "Go up by the steep side."
   ],
-  "key": "a97922428012"
+  "key": "10bfe8cc4898"
  },
  "panhala1673_truth": {
-  "s": 48.8,
+  "s": 48.67,
   "at": [
    0.04,
    2.88,
-   9.72,
-   14.41,
-   25.73,
-   30.39,
-   34.01,
-   39.95,
-   44.58
+   10.5,
+   15.21,
+   25.6,
+   30.26,
+   33.88,
+   39.82,
+   44.45
   ],
   "say": [
    "What happened at Panhala.",
-   "Kondaji and sixty chosen men climbed the hill in the dark, each helping the next by the hand.",
+   "Kondaji Farzand and sixty chosen men climbed the hill in the dark, each helping the next by the hand.",
    "At the top they blew their trumpets on different sides and charged.",
-   "Kondaji killed the commander, the chief clerk Nagoji Pandit fled, and by day the fort was full of Chhatrapati Shivaji Maharaj's soldiers.",
+   "Kondaji killed the commander, the chief clerk Nagoji Pandit fled, and by day the fort was full of Shivaji Maharaj's soldiers.",
    "Officials were beaten until they showed where money was hidden.",
    "Much of this comes from a poem of the time.",
    "Another old source says that some soldiers of the fort had agreed to help before.",
    "The Maharaj came about ten days later and stayed a month.",
    "Bijapur sent its general Bahlol Khan to win the fort back."
   ],
-  "key": "6a8adb58a2e4"
+  "key": "e1e1f19b75e1"
  },
  "hotdish_story": {
   "s": 39.07,
@@ -4378,46 +4376,46 @@
   "key": "6c0f994d5fd5"
  },
  "umrani_story": {
-  "s": 35.44,
+  "s": 38.75,
   "at": [
    0.04,
-   5.26,
-   12.72,
-   17.11,
-   20.78,
-   23.66,
-   27.2,
-   30.12
+   5.34,
+   12.73,
+   18.0,
+   22.29,
+   25.2,
+   29.39,
+   32.36
   ],
   "say": [
-   "You are Prataprao Gujar, first general of Shivaji Maharaj.",
-   "For two nights you have ridden in secret, and now your horsemen stand all around Bahlol Khan at Umrani.",
-   "He is a hard fighter and his Afghans will not run.",
-   "But you hold the water, and it is April.",
-   "The sun will fight for you.",
-   "By evening he will send someone to talk.",
-   "Think well about your answer.",
-   "Your king writes sharp letters, and one day you may have to ride with what you decide."
+   "Prataprao Gujar was the first general of Shivaji Maharaj.",
+   "For two nights he had ridden in secret, and now his horsemen stood all around Bahlol Khan at Umrani.",
+   "Bahlol Khan was a hard fighter, and his Afghans would not run.",
+   "But the Marathas held the water, and it was April.",
+   "The sun would fight for them.",
+   "By evening Bahlol Khan would send someone to talk.",
+   "Think well about the answer.",
+   "The Maharaj wrote sharp letters, and one day Prataprao might have to ride with what was decided."
   ],
-  "key": "a7a17b0b2eb8"
+  "key": "e2ca35e0051d"
  },
  "umrani_truth": {
-  "s": 59.78,
+  "s": 59.46,
   "at": [
    0.04,
    3.45,
-   10.67,
-   19.3,
-   29.54,
-   35.07,
-   39.53,
-   45.82,
-   53.98
+   11.12,
+   18.98,
+   29.22,
+   34.74,
+   39.21,
+   45.49,
+   53.66
   ],
   "say": [
    "What happened at Umrani and Nesari.",
-   "after a long, thirsty day Prataprao let Bahlol Khan go, and Bahlol Khan came back.",
-   "Chhatrapati Shivaji Maharaj wrote to his general in anger: win, or never show me your face again.",
+   "after a long, thirsty day Prataprao Gujar let Bahlol Khan go, and Bahlol Khan came back.",
+   "Shivaji Maharaj wrote to his general in anger: win, or never show me your face again.",
    "In February sixteen seventy-four Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died.",
    "A letter written at Shivaji Maharaj's court a few weeks later says so.",
    "It names Anandrao as the man who rallied the army.",
@@ -4425,7 +4423,7 @@
    "Shivaji Maharaj mourned deeply, and Prataprao's daughter later married his son Rajaram Maharaj.",
    "On the sixth of June sixteen seventy-four Shivaji Maharaj was crowned at Raigad."
   ],
-  "key": "e77f81c3913a"
+  "key": "8ff73100b144"
  },
  "diwani_story": {
   "s": 33.99,

@@ -160,6 +160,7 @@ const LEVEL = {
   horse_snort: { db: -32, gap: 1500, kind: 'beast' }, horse_neigh: { db: -25, gap: 3000, kind: 'beast' }, elephant_trumpet: { db: -22, gap: 5000, kind: 'beast' }, elephant_rumble: { db: -30, gap: 6000, kind: 'beast' },
   click: { db: -33, gap: 40, kind: 'sign' }, select: { db: -37, gap: 40, kind: 'sign', of: 'click' }, order: { db: -34, gap: 60, kind: 'sign', of: 'click' }, place: { db: -28, gap: 60, kind: 'sign', of: 'hammer' },
   error: { db: -30, gap: 200, kind: 'sign' }, trained: { db: -25, gap: 900, kind: 'sign', same: 1 }, alarm: { db: -12.5, gap: 4000, kind: 'sign', same: 1 }, coins: { db: -28, gap: 80, kind: 'sign' },
+  lookout: { db: -29, gap: 6000, kind: 'sign', same: 1, of: 'tutari' }, // a watchtower has seen somebody: one soft call of the watchman's horn, far away. Never the conch, which is for attacks.
   tutari: { db: -18, gap: 0, kind: 'sign', same: 4, carry: 0.45 }, // the trumpets of Sixty Men: four calls, one for each man; carry: how quickly it fades with the way, a horn far less than a blow
   gate_open: { db: -29, gap: 700, kind: 'sign', same: 2 }, gate_close: { db: -27, gap: 700, kind: 'sign', same: 2 }, thunder: { db: -22, gap: 2500, kind: 'sign', same: 2 }, thunder_near: { db: -21, gap: 2500, kind: 'sign', same: 1 },
 };

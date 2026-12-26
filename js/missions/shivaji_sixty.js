@@ -22,9 +22,9 @@ export const panhala1673 = {
   places: { FOOT, TOP, GATE, INSIDE, HALL, WARDS: WARDS.map(tiles), good, horns, SOUND }, // for the practice players
   names: ['Marathas', 'Bijapur'], flags: ['maratha', 'bijapur'], nobuild: true, notrain: true, weather: 'fair',
   land: hill.with({ woods: 'hills', starts: [M.Foot, M.Fort], soil: [1.1, 0.87, 0.72], sights: [['well', 40.5, 62.5], ['neem_1', 53.5, 51.5], ['mango_2', 41.5, 57.5], ['peepal_2', 56.5, 64.5], ['haystack', 38.5, 71.5], ['tuft1', 49.4, 65.5], ['shrub', 60.5, 49.5]], keep: () => true }),
-  story: 'You are <b>Kondaji Farzand</b>, and before you in the dark stands Panhala. Shivaji Maharaj left this fort by night in 1660 and has wanted it back ever since. Annaji Datto waits in the forest with the main force. You take only sixty men with you, and a few trumpets. There are far more soldiers in the fort, but they are asleep, and nobody can count you in the dark. When trumpets sound on every side at once, sixty can seem like thousands. Go up by the steep side.',
+  story: 'Before <b>Kondaji Farzand</b> in the dark stood Panhala. Shivaji Maharaj had left this fort by night in 1660 and had wanted it back ever since. Annaji Datto waited in the forest with the main force. Kondaji Farzand took only sixty men with him, and a few trumpets. There were far more soldiers in the fort, but they were asleep, and nobody could count sixty men in the dark. When trumpets sound on every side at once, sixty can seem like thousands. Go up by the steep side.',
   hint: 'Spread your trumpeters around the fort, then sound them where the guards are thickest.',
-  truth: '<b>What happened at Panhala:</b> Kondaji and sixty chosen men climbed the hill in the dark, each helping the next by the hand. At the top they blew their trumpets on different sides and charged. Kondaji killed the commander, the chief clerk Nagoji Pandit fled, and by day the fort was full of Chhatrapati Shivaji Maharaj’s soldiers. Officials were beaten until they showed where money was hidden. Much of this comes from a poem of the time. Another old source says that some soldiers of the fort had agreed to help before. The Maharaj came about ten days later and stayed a month. Bijapur sent its general Bahlol Khan to win the fort back.',
+  truth: '<b>What happened at Panhala:</b> Kondaji Farzand and sixty chosen men climbed the hill in the dark, each helping the next by the hand. At the top they blew their trumpets on different sides and charged. Kondaji killed the commander, the chief clerk Nagoji Pandit fled, and by day the fort was full of Shivaji Maharaj’s soldiers. Officials were beaten until they showed where money was hidden. Much of this comes from a poem of the time. Another old source says that some soldiers of the fort had agreed to help before. The Maharaj came about ten days later and stayed a month. Bijapur sent its general Bahlol Khan to win the fort back.',
 
   setup(g) {
     begin(g, { up: 0, hand: 0, seen: 0, blown: 0, n: 0 }); know(g, (x, y) => hill.open(x, y) / 2);
@@ -63,7 +63,7 @@ export const panhala1673 = {
 
     // ---- up the rock, each helping the next by the hand
     const foot = us.filter((u) => !u.up && far(u, FOOT) < 7).sort((a, b) => (b === A) - (a === A) || far(a, FOOT) - far(b, FOOT));
-    if (foot.length && g.time > 3) { T.hand += dt; if (T.hand > HAND) { T.hand = 0; const u = foot[0], p = g.map.nearestPassable(Math.floor(TOP.x + T.up % 5 - 2), Math.floor(TOP.y + Math.floor(T.up / 5) % 4)); if (p) { u.x = p[0] + 0.5; u.y = p[1] + 0.5; u.path = null; u.order = null; u.up = 1; T.up++; if (T.up === 1) { ping(g, TOP); say(g, 'Give me your hand. Now help the next man up.'); } } } }
+    if (foot.length && g.time > 3) { T.hand += dt; if (T.hand > HAND) { T.hand = 0; const u = foot[0], p = g.map.nearestPassable(Math.floor(TOP.x + T.up % 5 - 2), Math.floor(TOP.y + Math.floor(T.up / 5) % 4)); if (p) { u.x = p[0] + 0.5; u.y = p[1] + 0.5; u.path = null; u.order = null; u.up = 1; T.up++; if (T.up === 1) { ping(g, TOP); say(g, 'Each man gives the next his hand. Help them all up.'); } } } }
     if (T.up >= 21) once('in', 'We are inside. Not a word. Spread out.');
 
     // ---- the trumpets: when a trumpeter falls, a man beside him takes the trumpet up
@@ -76,7 +76,7 @@ export const panhala1673 = {
     if (!T.alarm) {
       let eye = null; for (const u of high) { const R = lit(g, u) ? 5 : 2.3, w = foes.find((v) => v.is === 'watch' && far(u, v) < R) || foes.find((v) => v.is === 'sleeps' && far(u, v) < 1.8); if (w) { eye = w; break; } }
       T.seen = eye ? T.seen + dt : Math.max(0, T.seen - dt * 0.5); if (eye) once('eye', 'A guard is looking this way. Out of the light!', true); if (foes.some((u) => u.lastHit && g.time - u.lastHit < 2)) T.cry = (T.cry || 0) + dt; if (T.cry > 4) T.seen = 99;
-      if (T.seen > WARY[g.difficulty] && !T.warned) { T.warned = g.time; const p = eye || foes.find((u) => u.lastHit) || HALL; ping(g, p); T.alarm = g.time; T.hall = g.time + 45; say(g, 'A guard cries out. The nearest houses are waking up! Sound the trumpets before they can count you.', true); for (const u of foes) if (u.is !== 'house' && (u.is === 'watch' || far(u, p) < 14)) { u.is = u.is === 'watch' ? 'hunts' : 'wakes'; u.wake = g.time + 5 + (u.id * 37) % 8; } else if (u.is === 'sleeps') { u.is = 'wakes'; u.wake = g.time + 45 + (u.id * 37) % 25; } }
+      if (T.seen > WARY[g.difficulty] && !T.warned) { T.warned = g.time; const p = eye || foes.find((u) => u.lastHit) || HALL; ping(g, p); T.alarm = g.time; T.hall = g.time + 45; say(g, 'A guard cries out. The nearest houses are waking up! Sound the trumpets before they can count us.', true); for (const u of foes) if (u.is !== 'house' && (u.is === 'watch' || far(u, p) < 14)) { u.is = u.is === 'watch' ? 'hunts' : 'wakes'; u.wake = g.time + 5 + (u.id * 37) % 8; } else if (u.is === 'sleeps') { u.is = 'wakes'; u.wake = g.time + 45 + (u.id * 37) % 25; } }
       for (const u of us) if (u.up || far(u, FOOT) < 7) still(u);
     }
 
@@ -88,7 +88,7 @@ export const panhala1673 = {
       else if (u.is === 'sleeps') { if (T.alarm && foes.some((v) => v.lastHit && g.time - v.lastHit < 2 && far(u, v) < (T.n ? 11 : 60))) { u.is = 'wakes'; u.wake = g.time + 3 + (u.id * 37) % 7; } else still(u); } // steel is heard far in the night
       else if (u.is === 'wakes') { if (g.time > u.wake) { u.is = 'hunts'; u.order = null; } else still(u); }
       else if (u.is === 'runs') { u.scanT = 3; if (far(u, INSIDE) < 5) { u.is = 'gate'; u.order = null; } else go(g, [u], { x: INSIDE.x + (u.id % 7) - 3, y: INSIDE.y + (u.id % 3) }); }
-      else if (u.is === 'gate') { still(u); if (quiet > COUNT[g.difficulty]) { u.is = 'hunts'; u.fled = false; u.ready = 0; u.order = null; once('count', 'Somebody at the gate has counted you! They are coming back. Sound the trumpets again.', true); } }
+      else if (u.is === 'gate') { still(u); if (quiet > COUNT[g.difficulty]) { u.is = 'hunts'; u.fled = false; u.ready = 0; u.order = null; once('count', 'Somebody at the gate has counted us! They are coming back. Sound the trumpets again.', true); } }
       else if (u.is === 'out') { T.open ||= g.time; u.scanT = 3; if (far(u, OUT) < 3.5) leave(g, u); else go(g, [u], OUT); }
       else if (u.is === 'house') { if (!T.hall || g.time < T.hall) still(u); else { once('house', 'The commander has come out with his sword drawn.', true); hunt(g, [u], A.up ? A : null, 40); } }
     }
@@ -123,7 +123,7 @@ export const panhala1673 = {
   rings: (g) => { const T = g.task, list = horns(g), ok = good(list); return T.won || g.time < 60 && T.up < 8 ? [] : list.map((u) => ({ x: u.x, y: u.y, r: SOUND, bad: !ok.includes(u) })); },
 
   ending(g) {
-    const T = g.task; if (g.over === 'victory') return ['Panhala is taken', 'When the sun comes up, the soldiers of the fort see how few you are. By then the gates are yours.'];
-    return T.end === 'kondaji' ? ['Kondaji Farzand has fallen', 'Without him nobody knows the way back to the rock. Panhala closes its gates again.'] : T.end === 'dawn' ? ['It grows light', 'Somebody inside kept calm and counted you. Panhala closes its gates again.'] : ['Too few', 'Somebody inside kept calm and counted you. Panhala closes its gates again.'];
+    const T = g.task; if (g.over === 'victory') return ['Panhala is taken', 'When the sun came up, the soldiers of the fort saw how few men had come. By then the gates were taken.'];
+    return T.end === 'kondaji' ? ['Kondaji Farzand has fallen', 'Without him nobody knows the way back to the rock. Panhala closes its gates again.'] : T.end === 'dawn' ? ['It grows light', 'Somebody inside kept calm and counted the sixty. Panhala closed its gates again.'] : ['Too few', 'Somebody inside kept calm and counted the sixty. Panhala closed its gates again.'];
   },
 };

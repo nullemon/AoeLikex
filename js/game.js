@@ -1,6 +1,6 @@
 // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
-import { UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_CAP, MAP_SIZE, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, hpOf, popOf, armorOf, reachOf, volleyOf } from './data.js';
-import { IMPROVEMENTS, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
+import { UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_AGE, POP_CAP, BATTLE_TIME, MAP_SIZE, resWord, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, hpOf, popOf, armorOf, reachOf, volleyOf } from './data.js';
+import { IMPROVEMENTS, has, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
 import { realmsOf, mayTrain, barred } from './kingdoms.js';
 import { serve } from './fortworks.js';
 import { MISSIONS } from './campaigns.js';
@@ -11,6 +11,7 @@ import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region } from './regions.js';
 
+const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
 const CELL = 3; // spatial hash cell size in tiles
 const QUEUE_MAX = 8;
 const SOLID = new Set(['well', 'cart', 'pillar']); // the sights of js/flora.js that stand in the way
@@ -126,10 +127,16 @@ export class Game {
   recomputePopCap(owner) {
     let cap = 0;
     for (const e of this.ents) if (e.kind === 'building' && e.owner === owner && e.built && !e.dead) cap += this.houses(e);
-    this.players[owner].popCap = Math.min(this.popMost, cap);
+    this.players[owner].popCap = Math.min(this.popMostOf(owner), cap);
   }
-  // The most people a side can have. A battle keeps the 60 it was made for unless it says `most`.
-  get popMost() { return this.mission ? this.mission.most || 60 : POP_CAP; }
+  // The most people a side can have. A battle keeps the 60 it was made for unless it says `most`. An open match: by the age, and all there can be with the Great Capital.
+  popMostOf(owner) { const p = this.players[owner]; return this.mission ? this.mission.most || 60 : has(p, 'capital') ? POP_CAP : POP_AGE[p.age] || POP_CAP; }
+  get popMost() { return this.popMostOf(0); }
+  // How long one worker builds it, in seconds: n workers are n times as fast. The battles keep the times they were made with.
+  timeOf(b) { return (this.mission && BATTLE_TIME[b.type]) || b.def.time; }
+  // Who is at work on a building now, and how long it still takes them, in seconds (Infinity: nobody works). Also for mending.
+  workers(b) { let n = 0; this.forUnitsNear(b.x, b.y, b.size / 2 + 2, (u) => { if (u.kind === 'unit' && u.owner === b.owner && !u.dead && u.anim === 'build' && u.order && u.order.t === 'build' && u.order.id === b.id) n++; }); return n; }
+  timeLeft(b, n = this.workers(b)) { const all = this.timeOf(b); return n ? (b.built ? (1 - b.hp / b.maxHp) * all * 1.5 : (1 - b.progress) * all) / n : Infinity; }
   houses(b) { return this.mission ? b.def.pop || 0 : popOf(b.type, this.players[b.owner].age); } // how many people this building has room for
 
   // ------------------------------------------------------------ queries
@@ -160,7 +167,7 @@ export class Game {
     for (const b of this.ents) {
       if (b.kind !== 'building' || b.dead || b.owner === e.owner || b.def.passive || b.fled) continue;
       const d = Math.hypot(b.x - cx, b.y - cy) - b.size / 2;
-      if (d <= range && d < bd) { bd = d; best = b; }
+      if (d <= range && d + (b.def.lowly ? 99 : 0) < bd) { bd = d + (b.def.lowly ? 99 : 0); best = b; } // a watchtower last of all
     }
     return best;
   }
@@ -257,7 +264,7 @@ export class Game {
     const line = this.wallLine(owner, a, b);
     if (!line.n) return 'Cannot build there';
     const miss = this.missing(owner, line.cost);
-    if (miss) return 'Not enough ' + miss;
+    if (miss) return 'Not enough ' + resWord(miss);
     this.pay(owner, line.cost);
     const row = line.tiles.filter((t) => t.ok).map((t) => this.addBuilding('wall', owner, t.i, t.j, false)), crew = (builders || []).filter((u) => u.type === 'villager');
     // the builders spread along the row, and each then goes on to the nearest piece that is not finished
@@ -481,7 +488,7 @@ export class Game {
     else if (this.advancing(b.owner)) return 'The new age is already on its way';
     else if (!this.readyToAdvance(b.owner)) return 'First build a Barracks and one more building that trains soldiers';
     const miss = this.missing(b.owner, def.cost);
-    if (miss) return 'Not enough ' + miss;
+    if (miss) return 'Not enough ' + resWord(miss);
     this.pay(b.owner, def.cost);
     b.queue.push({ type, t: 0 });
     return null;
@@ -558,7 +565,7 @@ export class Game {
     if (def.sacred && this.wonderOf(owner)) return 'You already have a wonder';
     if (!this.canPlace(owner, type, tx, ty)) return this.whyNot(owner, type, tx, ty);
     const miss = this.missing(owner, cost);
-    if (miss) return 'Not enough ' + miss;
+    if (miss) return 'Not enough ' + resWord(miss);
     this.pay(owner, cost);
     if (def.door) for (let j = 0; j < def.h; j++) for (let i = 0; i < def.w; i++) { const w = this.wallAt(tx + i, ty + j, owner, true); if (w) { w.dead = true; this.stand(w, false); } } // the gate takes the place of the wall
     const b = this.addBuilding(type, owner, tx, ty, false);
@@ -605,6 +612,8 @@ export class Game {
     }
     this.fogT -= dt;
     if (this.fogT <= 0) { this.fogT = 0.25; this.updateFog(); }
+    this.watchT = (this.watchT || 0) - dt;
+    if (this.watchT <= 0) { this.watchT = 0.5; this.lookouts(); }
     this.checkT -= dt;
     if (this.checkT <= 0) { this.checkT = 1; this.checkVictory(); }
   }
@@ -892,7 +901,7 @@ export class Game {
       this.face(u, b.x - u.x + 0.01, b.y - u.y);
       this.setAnim(u, 'build');
       if (!b.built) {
-        b.progress += dt / b.def.time;
+        b.progress += dt / this.timeOf(b);
         b.hp = Math.min(b.maxHp, Math.max(b.hp, b.progress * b.maxHp));
         if (b.progress >= 1) {
           b.built = true; b.progress = 1;
@@ -901,7 +910,7 @@ export class Game {
           this.events.push({ type: 'built', owner: b.owner, x: b.x, y: b.y, name: b.def.name });
           if (b.def.sacred) { b.seen = true; this.tell(b, 'done'); }
         }
-      } else b.hp = Math.min(b.maxHp, b.hp + (b.maxHp / (b.def.time * 1.5)) * dt);
+      } else b.hp = Math.min(b.maxHp, b.hp + (b.maxHp / (this.timeOf(b) * 1.5)) * dt);
       return;
     }
     if (this.walk(u, dt, this.rect(b))) { u.path = null; if (u.short && (o.fail = (o.fail || 0) + 1) > 8) u.order = null; }
@@ -1209,6 +1218,23 @@ export class Game {
     }
   }
 
+  // The watchtowers: when enemy soldiers come into sight of one that has seen nobody for a while, its owner is told once (event 'sighted': where, how many).
+  // b.saw: when it last had an enemy in sight. Villagers and beasts are nobody's alarm.
+  lookouts() {
+    for (const b of this.ents) {
+      if (b.kind !== 'building' || !b.def.watch || !b.built || b.dead || b.owner < 0) continue;
+      const far = b.def.los + b.size / 2; let n = 0, first = null, fd = 1e9;
+      this.forUnitsNear(b.x, b.y, far, (v) => {
+        if (v.kind !== 'unit' || v.owner === b.owner || v.owner < 0 || v.dead || v.fled || v.def.cls === 'villager' || !v.def.atk) return;
+        const d = Math.hypot(v.x - b.x, v.y - b.y); if (d > far) return;
+        n++; if (d < fd) { fd = d; first = v; }
+      });
+      if (!n) continue;
+      if (this.time - (b.saw ?? -1e9) > WATCH_CALM) this.events.push({ type: 'sighted', owner: b.owner, id: b.id, x: first.x, y: first.y, n });
+      b.saw = this.time; b.sawAt = [first.x, first.y];
+    }
+  }
+
   // ------------------------------------------------------------ fog of war and victory
   updateFog() {
     const p = this.players[0], N = this.map.size, vis = p.visible, ex = p.explored;
@@ -1253,7 +1279,7 @@ export class Game {
     const alive = [false, false];
     for (const e of this.ents) {
       if (e.dead || e.owner < 0) continue;
-      if (e.kind === 'building' && e.type !== 'farm' && !e.def.passive) alive[e.owner] = true; // bare walls do not make a kingdom
+      if (e.kind === 'building' && e.type !== 'farm' && !e.def.passive && !e.def.lowly) alive[e.owner] = true; // bare walls and watchtowers do not make a kingdom
     }
     for (const o of [0, 1]) if (alive[o] && !this.players[o].pop && this.deserted(o)) alive[o] = false;
     if (!alive[0]) this.over = 'defeat';
