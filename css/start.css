@@ -1,4 +1,4 @@
-/* The start screen with the picture of the pavilion (js/startmenu.js, js/startview.js). Loaded only with ?view for now; css/game.css stays as it is, and so does the inside of the panel. */
+/* The start screen with the picture of the pavilion (js/startmenu.js, js/startview.js). Loaded by js/startmenu.js; css/game.css stays as it is, and so does the inside of the panel. */
 #screen-start.view { overflow: hidden; background: #2a1a12; }
 .view > :is(.step, .pillar, .lintel) { display: none; }
 .view > :is(h1, #boards, .court, #shut) { opacity: 0; } .view.there > :is(h1, #boards, .court, #shut) { opacity: 1; transition: opacity .5s; }

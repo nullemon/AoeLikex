@@ -1,4 +1,4 @@
-// The start screen with the picture of js/startview.js: carved boards on brass chains, and the set-up panel that opens beside them. For now only with ?view in the address.
+// The start screen with the picture of js/startview.js: carved boards on brass chains, and the set-up panel that opens beside them. ?plain in the address gives the older one.
 //   app.title.ready()   everything is there and stands still, the boards do nothing yet; never fails, may be asked again
 //   app.title.begin()   it moves, the boards can be used, the music may play; may be asked again
 // The opening film (js/intro.js) calls these two when there is one; without it the screen begins by itself. The panel itself, #battles, .order and #help, is the one in index.html, not touched here.
