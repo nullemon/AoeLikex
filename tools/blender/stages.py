@@ -306,7 +306,7 @@ def heaps():
                 for o in [o for o in bpy.data.objects if o.name in sc.LEAVES]:
                     k = 4 if len(o.data.vertices) % 4 == 0 else 5; v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); off = np.repeat(np.random.default_rng(2).random(len(v) // k + 1) > .22, k)[:len(v)]; v[off] = (0, 0, -.6); o.data.vertices.foreach_set('co', v.ravel()); o.data.update()
         else:
-            sc.KINDS[WHAT]['fn'](SPARED[what][n]); fresh = {'stone': ('#d9cfb6', '#c8bb9c', '#e6dec9'), 'iron': ('#77747a', '#9a5630', '#565860')}[what]
+            sc.KINDS[WHAT]['fn'](SPARED[what][n]); fresh = {'stone': ('#d9cfb6', '#c8bb9c', '#e6dec9'), 'iron': ('#efeadf', '#ffcf2e', '#7b6a58', '#f5b51c')}[what]      # gold rock: quartz, gold, brown rock
             for i in range((14, 26, 36, 40, 34)[n]):       # broken pieces round about
                 b, q = r.uniform(0, 6.283), r.uniform(.12 if n > 2 else .40, .72); s = r.uniform(.022, .060) * (1 if n < 4 else .75); c = lin(r.choice(fresh)); sc.rock((s, s * r.uniform(.6, .95), s * r.uniform(.7, 1.1)), (q * math.cos(b), q * math.sin(b)), lambda p, nn, c=c: sc.shade(c, .66 + .28 * max(0, nn.z)), 6, b)
         fr.append(take(g, W, H))
