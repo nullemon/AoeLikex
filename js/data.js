@@ -855,6 +855,31 @@ export const UNITS = {
     brief: 'Go out by night and nail it up. It fires by day.',
     desc: 'It breaks walls by day. By night its crew sleeps: ride out and nail it up, so that it cannot fire.',
   },
+  // ---- earthwall (js/missions/lachit_earthwall.js). Stand-ins until they have figures of their own.
+  lachit: { // placeholder of this battle's builder: the entry of the legend belongs to js/missions/lachit_itakhuli.js
+    name: 'Lachit Borphukan', art: 'guardsman', hp: 700, atk: 18, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.6, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    brief: 'The Ahom king’s governor of the west.',
+    desc: 'The Ahom king’s governor of the west, and commander of his army. If he falls, all is lost.',
+  },
+  ramsingh: {
+    name: 'Raja Ram Singh of Amber', art: 'savar', hp: 820, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 8, pop: 1, hero: true, flees: true, // he went home in 1671: beaten, he turns back
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'The emperor’s general. He praised his enemies.',
+    desc: 'The emperor’s general, a Rajput prince far from home. He wrote with open praise of the men who stood against him.',
+  },
+  beldar: {
+    name: 'Beldar', art: 'swordsman', hp: 140, atk: 8, armor: 4, range: 0.5, cooldown: 1.5, speed: 2.1, los: 5, pop: 1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { building: 1.6 },
+    brief: 'Digs through banks behind a big shield.',
+    desc: 'Pioneer of the emperor’s army with a hoe, an axe and a big shield of wicker. Arrows hardly hurt him. He digs through banks and walls.',
+  },
+  basketman: { // nobody strikes at the people who carry the earth: when the fighting begins they go home
+    name: 'Basket Carrier', art: 'villager', hp: 30, range: 0.5, cooldown: 9, speed: 2.3, los: 4, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
+    brief: 'Closes gaps in the bank. Does not fight.',
+    desc: 'Carries earth in a basket. Send many to an open gap in the bank, and it closes sooner. When the fighting begins, they go home.',
+  },
   // ---- soldiers and machines of single kingdoms, in open matches (js/kingdoms.js, docs/weapons.md). own: only those kingdoms train him; rest: everybody else
   // does. pierce: so much of the armour does not count; sweep: how many men near him one stroke can hit; frail: how much more a shot hurts him.
   longbowman: {
