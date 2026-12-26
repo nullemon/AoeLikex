@@ -63,6 +63,7 @@ export const ranthambore = {
   judge(g) {
     const T = g.task, H = hero(g, 'hammira', 'Hammir Dev Chauhan'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0), out = own.filter((u) => !within(u)), gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && !b.dead);
+    for (const u of own) if (!u.torch && u.order && !u.order.auto && (u.order.t === 'move' || u.order.t === 'attack')) u.torch = 1; // the sally is the player's deed: only a man whom he has sent takes a torch; who merely defends himself has none
     heal(g, own, soldiers(g, 1), dt);
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'Their machines come one by one, fast in the valley and slowly on the steep path. Meet them on the path.'); ping(g, WAY[5]); }
 
@@ -75,7 +76,7 @@ export const ranthambore = {
       const M = m.id && g.byId.get(m.id); if (!m.s || m.s > 4) return;
       if (m.s === 4) { m.fire += dt; if (M) { M.blaze = Math.min(1, m.fire / 5); if (m.fire > 32) leave(g, M); } if (m.fire > 32) m.s = 5; return; }
       if (!M || M.dead) { m.s = 5; T.burnt = (T.burnt || 0) + 1; return; }
-      const crew = mine(g, 1).filter((u) => u.mach === k && !u.machine), by = crew.filter((u) => far(u, M) < 6), torch = own.filter((u) => u.type !== 'stonethrower' && u.def.cls !== 'archer' && far(u, M) < 2.9).length;
+      const crew = mine(g, 1).filter((u) => u.mach === k && !u.machine), by = crew.filter((u) => far(u, M) < 6), torch = own.filter((u) => u.torch && u.type !== 'stonethrower' && u.def.cls !== 'archer' && far(u, M) < 2.9).length;
       const calmly = torch >= 2 && !soldiers(g, 1).some((u) => !u.machine && far(u, M) < QUIET);
       m.fire = calmly ? m.fire + dt : Math.max(0, m.fire - dt * 0.5); M.blaze = m.fire > 0.5 ? Math.min(0.5, m.fire / FIRE / 2) : 0;
       if (m.fire >= FIRE) { // it burns, and nobody puts that out again
@@ -96,7 +97,7 @@ export const ranthambore = {
         const d = at('stonethrower', STEEP * 1.6), to = { x: BEND.x + (k - 1) * 1.8, y: BEND.y - Math.abs(k - 1) }; if (M.def !== d) M.def = d; if (far(M, to) < 1.4) { m.s = 3; M.def = UNITS.stonethrower; M.order = null; say(g, 'A machine stands at the bend. From there it reaches the hall!', true); ping(g, hall || M); } else if (!M.order || M.order.t !== 'move') g.cmdMove([M], to.x, to.y, false);
       } else if (hall && (!M.order || M.order.id !== hall.id)) g.cmdAttack([M], hall);
     });
-    if (T.go && g.time > T.go) { T.go = 0; say(g, 'Now, while they push! Open the gate and take torches.'); }
+    if (T.go && g.time > T.go) { T.go = 0; say(g, 'Now, while they push! Send men out to the machine. Only men you send carry torches.'); }
 
     if (T.jhain && g.time > T.jhain) { T.jhain = 0; say(g, 'People of Jhain, who fled to the rock, have seen the fire. Some of them take up arms.'); }
 
@@ -130,6 +131,7 @@ export const ranthambore = {
   tasks(g) {
     const T = g.task, out = [`Burn three stone throwers: ${T.burnt || 0} of 3`], hall = g.ents.find((b) => b.type === 'town' && !b.dead), gate = g.ents.find((b) => b.gate && !b.dead);
     T.mach.forEach((m, k) => { const name = ['The first', 'The second', 'The third'][k], M = m.id && g.byId.get(m.id); if (m.s && m.s < 4 && M) out.push(m.fire > 0.5 ? `${name} catches fire: ${Math.round((m.fire / FIRE) * 100)}%` : { text: `${name} ${m.s === 3 ? 'throws stones at the hall' : m.s === 2 ? (gate ? 'throws stones at the gate' : 'moves to the bend') : m.leg > 3 ? 'climbs the steep path' : 'is in the valley'}`, bad: m.s > 1 || m.leg > 3 }); });
+    if (T.mach.some((m) => m.s && m.s < 4) && !soldiers(g, 0).some((u) => u.torch)) out.push({ text: 'Nobody has a torch: send men out', bad: true });
     if (T.ride) out.push({ text: 'Their horsemen are out', bad: true });
     out.push(gate ? `The gate holds${gate.hp < gate.maxHp ? health(gate) : ''}` : { text: 'The gate is broken', bad: true }, `Keep the hall standing${hall && hall.hp < hall.maxHp ? health(hall) : ''}`, `Keep Hammir Dev Chauhan alive${health(mine(g, 0, 'hammira')[0])}`); return out;
   },
@@ -137,7 +139,7 @@ export const ranthambore = {
   truth: '<b>What happened in 1290 or 1291:</b> Jalaluddin beat Hammir Dev Chauhan’s men, and Gurdan Saini was killed. In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it. Then he came before Ranthambore and gave up. Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers. That the king’s men ride out with torches is our invention. The king soon had Jhain back. In 1296 the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne. Alauddin was a far harder enemy.',
   ending(g) {
     if (g.over === 'victory') return ['The rock is held', 'Three fires burn on the path. The old Sultan packs his camp. The rock would cost him too many men.'];
-    return g.task.end === 'king' ? ['Hammir Dev Chauhan has fallen', 'The king was outside too long, and their horsemen were quicker. The rock has lost its king.'] : ['The hall has fallen', 'The stone throwers had reached the top, and the hall had fallen. On such a path they should never have arrived.'];
+    return g.task.end === 'king' ? ['Hammir Dev Chauhan is wounded and carried away', 'The king was outside too long, and their horsemen were quicker. His men carried him back up the rock.'] : ['The hall has fallen', 'The stone throwers had reached the top, and the hall had fallen. On such a path they should never have arrived.'];
   },
 };
 
@@ -241,7 +243,7 @@ export const hinduvat = {
   truth: '<b>What happened about 1300:</b> Hammir Dev Chauhan’s generals and the Mongols won. According to a poem in his honour, written about a century later, they fell on Ulugh Khan’s camp from eight sides and took much of his gear. Barani, the historian of Delhi, does not tell of this defeat, and nobody knows today where the pass was. The poem also tells, with pride, that captured women were treated without respect. The king was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes. Were the guests, men of another faith whom he protected, the reason for the war? The poem says so. Others say that Delhi wanted the fort anyway.',
   ending(g) {
     if (g.over === 'victory') return ['The pass is held', 'Ulugh Khan rides back to Delhi and leaves his tents behind. The guests have fought well for the king.'];
-    return [{ guest: 'Muhammad Shah has fallen', brother: 'Virama has fallen' }[g.task.end] || 'The pass is lost', 'The day at Hinduvat was lost, and the road to Ranthambore lay open.'];
+    return [{ guest: 'Muhammad Shah is wounded and carried away', brother: 'Virama is wounded and carried away' }[g.task.end] || 'The pass is lost', 'The day at Hinduvat was lost, and the road to Ranthambore lay open.'];
   },
 };
 
@@ -384,7 +386,7 @@ export const stone = {
   truth: '<b>What happened at Ranthambore:</b> Nusrat Khan came near the fort to direct the building of a mound, says Barani. A stone struck him, and he died two or three days later. That he rode the same round every day is our invention. According to later writers, Hammir Dev Chauhan then came out and drove Ulugh Khan back to Jhain. One of them gives him 200,000 men, which cannot be true. Amir Khusrau, the Sultan’s poet, speaks of about 10,000 horsemen. The success did not save the king, for now Alauddin came himself. A nephew tried to murder him on the way, and later a rebel seized Delhi behind his back. He still stayed.',
   ending(g) {
     if (g.over === 'victory') return ['The valley is empty', 'Nusrat Khan was dead, and Ulugh Khan had gone back to Jhain. For a while the valley below the rock was empty.'];
-    return g.task.end === 'king' ? ['Hammir Dev Chauhan has fallen', 'Two armies were too many for one king outside his walls.'] : ['The hall has fallen', 'The hall had fallen while the stones were still in the air. Two armies were too many for one wall.'];
+    return g.task.end === 'king' ? ['Hammir Dev Chauhan is wounded and carried away', 'Two armies were too many for one king outside his walls.'] : ['The hall has fallen', 'The hall had fallen while the stones were still in the air. Two armies were too many for one wall.'];
   },
 };
 
@@ -519,8 +521,8 @@ export const lastgate = {
 
   truth: '<b>What happened in July 1301:</b> Ranthambore fell. Two generals had gone over to Alauddin, and by his own poet’s words one grain of rice cost two grains of gold. The women of the fort chose to die in the fire, the jauhar, rather than be captured. Hammir Dev Chauhan led his last few men out and died; so did his brother Virama. It is told that Alauddin found Muhammad Shah wounded and asked what he would do if he were healed. Kill you, he said, and make the king’s son king. He was put to death, but buried with honour. The generals who had changed sides were reportedly put to death as well. The rains came, but the Sultan stayed.',
   ending(g) {
-    if (g.over === 'victory') return ['The great rains have come', 'The great rains wash the ramp into the gorge. The guests are safe, and the gate is held.'];
-    return g.task.end === 'king' ? ['Hammir Dev Chauhan has fallen', 'Hammir Dev Chauhan had fallen on the ramp, and his guests stood beside him to the end. Ranthambore belonged to the Sultan.'] : ['The hall has fallen', 'The hall is lost, and with it the last gate. Ranthambore belongs to the Sultan.'];
+    if (g.over === 'victory') return ['The great rains have come', 'The great rains had come, and the ramp slid back into the gorge. The gate had been held until the rains.'];
+    return g.task.end === 'king' ? ['Hammir Dev Chauhan is wounded and carried away', 'Hammir Dev Chauhan was wounded on the ramp and carried inside, and his guests stood beside him to the end. Ranthambore belonged to the Sultan.'] : ['The hall has fallen', 'The hall is lost, and with it the last gate. Ranthambore belongs to the Sultan.'];
   },
 };
 // who stands so near the two generals that he will go over with them

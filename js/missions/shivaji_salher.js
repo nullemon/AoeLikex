@@ -125,6 +125,6 @@ export const salher = {
 
   ending(g) {
     const T = g.task; if (g.over === 'victory') return ['The gates of Salher open', 'The two armies met in the middle of the camp, and the gates of Salher opened. The emperor’s great camp was taken.'];
-    return { prataprao: ['Prataprao Gujar is struck down', 'His riders scatter over the hills, and nobody draws the enemy away any more.'], moropant: ['Moropant Pingle is struck down', 'His men carry him back into the trees. The fort waits in vain.'] }[T.end] || ['Each alone', 'The two armies came one after the other, and each was beaten alone. There was no more food in Salher.'];
+    return { prataprao: ['Prataprao Gujar is wounded and carried away', 'His riders scatter over the hills, and nobody draws the enemy away any more.'], moropant: ['Moropant Pingle is wounded and carried away', 'His men carry him back into the trees. The fort waits in vain.'] }[T.end] || ['Each alone', 'The two armies came one after the other, and each was beaten alone. There was no more food in Salher.'];
   },
 };
