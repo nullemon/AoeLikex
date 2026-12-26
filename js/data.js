@@ -1004,6 +1004,37 @@ export const UNITS = {
     brief: 'Rider from the Carnatic. Meet him with swords.',
     desc: 'A rider of Chanda Sahib from the Carnatic, come over the southern border. He rides for pay and for his share.',
   },
+  // ---- kayamkulam (js/missions/marthanda_kayamkulam.js). Stand-ins until they have figures of their own.
+  delannoy: { // he drills; he does not fight in this battle, and nobody can strike him
+    name: 'De Lannoy', art: 'matchlockman', hp: 400, atk: 0, armor: 2, range: 0.5, cooldown: 9, speed: 2.2, los: 7, pop: 0, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
+    brief: 'Came as a soldier of the Dutch. Now he drills the Maharaja’s men.',
+    desc: 'Eustachius De Lannoy was taken at Colachel and stayed. In the yard he teaches the Nairs to load on one word and to fire on the next.',
+  },
+  guardmusket: {
+    name: 'Musketeer of the Guard', art: 'matchlockman', hp: 80, atk: 26, armor: 1, range: 7.5, cooldown: 3.0, speed: 2.2, los: 8, pop: 1,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.46, projectile: 'ball', sound: 'matchlock', bonus: { inf: 1.25 },
+    brief: 'A Nair drilled by De Lannoy. His group fires as one.',
+    desc: 'A Nair of the Maharaja’s guard with a flintlock. He loads on one word and fires on the next, together with his whole group.',
+  },
+  achyuta: { // on the wall of Kollam: he is seen, and never struck in this battle
+    name: 'Achyuta Variyar', art: 'guardsman', hp: 600, atk: 15, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.4, los: 8, pop: 0, hero: true, flees: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
+    brief: 'Captain of Kollam. He holds its walls.',
+    desc: 'Captain of the ruler of Kollam and Kayamkulam. He held the lines of Kollam for his house through every attack.',
+  },
+  kayamraja: { // beaten, he sends for terms: he is never seen dying
+    name: 'Raja of Kayamkulam', art: 'guardsman', hp: 620, atk: 15, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.4, los: 8, pop: 0, hero: true, flees: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
+    brief: 'Ruler of Kollam and Kayamkulam. He fights for his house.',
+    desc: 'The ruler of Kollam and Kayamkulam, of an old house. His men fight for him as the men of Travancore fight for theirs.',
+  },
+  wallarcher: { // behind the lines of Kollam: he shoots out, and nobody reaches him
+    name: 'Archer of Kollam', art: 'archer', hp: 40, atk: 7, armor: 0, range: 8, cooldown: 1.8, speed: 2.3, los: 9, pop: 0,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.42, projectile: 'arrow', bonus: {},
+    brief: 'Shoots from behind the lines of Kollam.',
+    desc: 'An archer of Kollam behind palm trunks, sand and stones. From there he reaches far, and nobody reaches him.',
+  },
   // ---- soldiers and machines of single kingdoms, in open matches (js/kingdoms.js, docs/weapons.md). own: only those kingdoms train him; rest: everybody else
   // does. pierce: so much of the armour does not count; sweep: how many men near him one stroke can hit; frail: how much more a shot hurts him.
   longbowman: {
