@@ -444,3 +444,4 @@ mkdir -p render-out/busts13 && for w in surjanhada; do python3 tools/blender/bus
 mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:5
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:107-107/192 python3 tools/blender/credits.py render-out/start2 steps
 OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft panipat_vanguard_story_1 panipat_vanguard_story_2 panipat_vanguard_story_3 panipat_vanguard_story_4
+OVER=.6 python3 tools/blender/story_akbar.py render-out/story_draft gogunda_amber_story_1 gogunda_amber_story_2 gogunda_amber_story_3 gogunda_amber_story_4
