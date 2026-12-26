@@ -42,7 +42,7 @@ def gonds(s, L, seed):
     """Foot soldiers: (x, y, k, flip, bow or spear)."""
     for i, (x, y, k, fl, w) in enumerate(L):
         m = dict(moustache=('thin', 'down', None, 'up')[i % 4], tone=(.03, .16, .08)[i % 3])
-        if w == 'bow': f = ((112, -640), (170, -650)); one(s, 'gond', (x, y), k, fl, ((-104, -620), (-60, -500)), f, ('open', held(s, (x, y), k, fl, f, 760)), (.1, -.1), head=m, seed=seed + i)
+        if w == 'bow': f = ((146, -630), (176, -772)); one(s, 'gond', (x, y), k, fl, ((-104, -620), (-60, -500)), f, ('open', held(s, (x, y), k, fl, f, 760)), (.1, -.1), head=m, seed=seed + i)
         else: one(s, 'gondspear', (x, y), k, fl, ((-124, -620), (-150, -740)), ((104, -630), (140, -510)), (('spear', 300, .0), 'open'), (.2, .1), head=m, seed=seed + i)
 def roundhut(s, x, y, w, h, tone=.10):
     """A round hut of mud under a cone of grass."""
@@ -99,7 +99,7 @@ def narrai_story_2(folder):
     s = Scene('narrai_story_2', 5081); rani(s, (470, 1384), 1.04, near=((-190, -760), (-96, -930)), far=((180, -760), (100, -930)), turns=(-.1, .1), tilt=2, seed=5082); one(s, 'adhar', (950, 1384), .98, True, ((-120, -640), (30, -700)), ((130, -640), (230, -700)), ('open', 'open'), (-.5, -.6), lean=5, tilt=6, seed=5083); s.pale = .8; s.elephant((1420, 1330), .38, True, legs='stand'); s.pale = .6; pl.wall(s, (-20, 1290), (1660, 1290), 330, 330, 6, .13, 'round', 60, 2.8, 4); s.pale = 1.; GR(s, 1398); end(s, folder)
 def narrai_story_3(folder):
     """Rani Durgavati stands on a rock above a narrow gorge and shows its width with her two hands."""
-    s = Scene('narrai_story_3', 5091); rani(s, (370, 1030), .90, near=((-20, -640), (110, -600)), far=((160, -660), (270, -650)), turns=(-1.3, -1.7), tilt=12, seed=5092); s.pale = .95; gonds(s, ((110, 1024, .74, False, 'spear'), (800, 1040, .70, True, 'bow')), 5093); s.pale = 1.; bank(s, [(-20, 1450, 1), (-20, 1030), (340, 1024), (820, 1040), (880, 1140), (850, 1270), (910, 1370), (900, 1450, 1)], .24)
+    s = Scene('narrai_story_3', 5091); rani(s, (330, 1030), .90, near=((-20, -640), (110, -600)), far=((160, -660), (270, -650)), turns=(-1.1, -1.3), tilt=12, seed=5092); s.pale = .95; gonds(s, ((110, 1024, .74, False, 'spear'), (815, 1040, .70, True, 'bow')), 5093); s.pale = 1.; bank(s, [(-20, 1450, 1), (-20, 1030), (340, 1024), (820, 1040), (880, 1140), (850, 1270), (910, 1370), (900, 1450, 1)], .24)
     s.pale = .8; bank(s, [(1180, 1450, 1), (1170, 1330), (1220, 1190), (1190, 1060), (1260, 940), (1440, 890), (1660, 880), (1660, 1450, 1)], .22, 8); s.pale = .6; pl.water(s, 1330, 1410, 900, 1180, .16, 16); pl.path(s, [(1060, 1010), (1010, 1100), (1060, 1200), (1030, 1330)], 16, 60); s.hill([(800, 1010), (900, 800), (1020, 700), (1100, 760), (1180, 900), (1240, 1010)], .14, 3., 22, 10, 5); s.pale = .5; s.ridge(np.linspace(0, s.W, 9), np.array([860, 850, 830, 800, 790, 770, 740, 760, 740.]), .08, 60, 7, 20); s.pale = 1.; end(s, folder, 300, 96)
 def narrai_story_4(folder):
     """A great cannon is stuck in the mud of a road, and ten men push."""
@@ -109,7 +109,7 @@ def narrai_story_4(folder):
     s.pale = .8; [one(s, 'driver', (x, y), .62, False, ((40, -640), (190, -600)), ((150, -640), (240, -610)), lean=16, step=1.2, seed=5109 + i) for i, (x, y) in enumerate(((700, 1250), (560, 1240), (420, 1246), (290, 1240)))]; s.pale = .6; s.sky(320, .32, 5); s.sky(470, .26, 9); s.pale = .5; pl.forest(s, 1090, 40, 1610, 80, seed=7); s.pale = 1.; GR(s, 1400); end(s, folder)
 def narrai_truth_1(folder):
     """Rani Durgavati rides out on her elephant, and foot soldiers walk on both sides of its great feet."""
-    s = Scene('narrai_truth_1', 5111); gonds(s, ((220, 1396, .56, False, 'spear'), (1510, 1396, .56, False, 'bow')), 5112); onelephant(s, (632, 1376), .94, 'rani', driver='gond', legs='walk', m=.68, seed=5114, near=((-70, -260), (40, -220)), far=((130, -240), (210, -220)), hands=('open', 'open'), turns=(.1, .0)); s.pale = .9; gonds(s, ((900, 1350, .50, False, 'spear'), (80, 1350, .50, False, 'bow')), 5116)
+    s = Scene('narrai_truth_1', 5111); gonds(s, ((220, 1396, .56, False, 'spear'), (1510, 1396, .56, False, 'bow')), 5112); onelephant(s, (632, 1376), .94, 'rani', driver='gond', legs='walk', m=.68, seed=5114, near=((-58, -205), (72, -185)), far=((140, -212), (250, -285)), hands=('open', 'open'), turns=(.1, .0)); s.pale = .9; gonds(s, ((900, 1350, .50, False, 'spear'), (80, 1350, .50, False, 'bow')), 5116)
     s.pale = .5; pl.forest(s, 1150, 40, 1610, 80, seed=5); s.hill([(-40, 1150), (120, 940), (320, 860), (560, 940), (800, 1010), (1040, 930), (1260, 840), (1460, 880), (1680, 980), (1680, 1150)], .13, 3., 44, 14, 5); s.pale = 1.; GR(s, 1400); end(s, folder)
 def narrai_truth_2(folder):
     """Rani Durgavati holds one open hand low, and behind the rocks all bows wait for it."""
@@ -151,7 +151,7 @@ def narrai2_truth_1(folder):
     s.pale = .65; [pl.cannon(s, x, 1160, .22, False, .06) for x in (90, 190, 290, 390)]; s.hill([(-40, 1120), (40, 900), (120, 780), (200, 900), (240, 1120)], .15, 3., 20, 8, 5); s.hill([(330, 1120), (380, 900), (500, 740), (640, 800), (800, 960), (900, 1120)], .15, 3., 22, 8, 8); [pl.puffs_(s, (x, 1110), 90, 110, x, .16) for x in (240, 400)]; s.pale = 1.; far_(s, [1070, 1060, 1074, 1056, 1070, 1060, 1074]); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder)
 def narrai2_truth_2(folder):
     """Rani Durgavati stands upright on her elephant in a small ring of men, unhurt, and looks ahead."""
-    s = Scene('narrai2_truth_2', 5201); gonds(s, ((90, 1396, .60, True, 'spear'), (1370, 1396, .62, False, 'spear'), (1560, 1390, .60, False, 'bow')), 5202); onelephant(s, (640, 1370), .90, 'rani', driver='gond', legs='stand', m=.70, seed=5206, near=((-70, -260), (40, -220)), far=((130, -250), (180, -190)), hands=('open', 'open')); s.pale = .9; gonds(s, ((760, 1346, .50, False, 'bow'), (1470, 1340, .52, False, 'spear')), 5208)
+    s = Scene('narrai2_truth_2', 5201); gonds(s, ((90, 1396, .60, True, 'spear'), (1370, 1396, .62, False, 'spear'), (1560, 1390, .60, False, 'bow')), 5202); onelephant(s, (640, 1370), .90, 'rani', driver='gond', legs='stand', m=.70, seed=5206, near=((-58, -205), (72, -185)), far=((140, -212), (250, -285)), hands=('open', 'open')); s.pale = .9; gonds(s, ((760, 1346, .50, False, 'bow'), (1470, 1340, .52, False, 'spear')), 5208)
     s.pale = .55; [s.flag((x, 1150), (x, 960 + 12 * (i % 2)), 60, (.4, .2)[i % 2]) for i, x in enumerate(range(1060, 1610, 90))]; s.army(1150, 1020, 1610, 16, 70, .3, flags=0, foot=.4, flip=True); s.pale = 1.; s.dust(1060, 1180, .24); far_(s, [1060, 1030, 1064, 1046, 1060, 1030, 1000]); GR(s, 1402); end(s, folder)
 def narrai2_truth_3(folder):
     """Many years later a girl lays a white stone on a low mound by the path."""
