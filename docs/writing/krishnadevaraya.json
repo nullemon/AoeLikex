@@ -62,9 +62,9 @@
   "headings": {
    "won": "The lords go home",
    "lost": "Five have become one",
-   "lost: the Sultan": "The Sultan is dead",
+   "lost: the Sultan": "The Sultan is wounded",
    "lost: too few men": "Too few are left",
-   "lost: he fell": "The Emperor has fallen"
+   "lost: he fell": "The Emperor is wounded and carried away"
   },
   "other lost": {
    "the Sultan": "Now all his lords have the same reason to fight. When he falls from his horse, take the men back at once.",
@@ -91,7 +91,21 @@
    "Carriers with sacks on the northern slope. Stop them.",
    "The road is wide enough for an elephant now.",
    "No smoke from their kitchens today. They are running out of food.",
-   "The last bend. The gate is in front of us."
+   "The last bend. The gate is in front of us.",
+   "The first rock bars the way. Send the stonecutters there, and men with shields beside them.",
+   "Rock … is gone. On to the next one!",
+   "The road is open, all the way to the gate!",
+   "A stonecutter is hit. They need more shields!",
+   "… stonecutters are hit. They need more shields!",
+   "The shields hold. The stonecutters go on.",
+   "The fort is filling up with grain. Stop the carriers!",
+   "Carriers on both paths!",
+   "Carriers on the gully path, with … guards.",
+   "Carriers on the ridge path, with … guards.",
+   "The carriers put down their sacks and go home. Nobody touches them.",
+   "Grain has reached the fort. They will hold out longer.",
+   "The gate opens. They have nothing left to eat, and nobody lifts a sword.",
+   "The gate opens. Tirumala Rautaraya is coming out with … men!"
   ],
   "won": "The road had reached the gate, and the fort was taken. Those inside ate first.",
   "lost": "The stonecutters were gone, and the mountain was as steep as before. Give them shields before you give them orders.",
@@ -106,7 +120,19 @@
    "Whether hunger or an attack ended it: Nuniz says both.",
    "The carriers on the northern slope are invented for the game.",
    "The statue came from a temple on the hill. The text after the battle says only that he brought it home; the game shows no temple as a target."
-  ]
+  ],
+  "headings": {
+   "won": "The road has reached the gate",
+   "lost": "No stonecutters are left",
+   "lost: grain": "The fort is full",
+   "lost: too few men": "Too few are left",
+   "lost: he fell": "The Emperor is wounded and carried away"
+  },
+  "other lost": {
+   "grain": "So much grain had come in by the northern slope that they could laugh at any siege. Put men on both paths, and keep them there.",
+   "too few men": "Nobody was left to hold a shield. Let the wounded rest in the camp, and send others in their place.",
+   "he fell": "An emperor is not needed where stones fall. Let him watch from below."
+  }
  },
  {
   "id": "kondavidu",
@@ -127,7 +153,24 @@
    "An old man knows a door in the east. He says that nobody guards it.",
    "Wait for the dark. No torches.",
    "The eastern gate is open! Quietly, one after another.",
-   "The prince has laid down his sword. Nobody is to touch him."
+   "The prince has laid down his sword. Nobody is to touch him.",
+   "The pay chests are coming by the western road. See that they reach the camp.",
+   "Riders from the small fort in the south! They are after the chest.",
+   "… riders from the south are after the chest.",
+   "A chest has reached the camp: … of ….",
+   "A chest is waiting on the western road. It goes on only with soldiers beside it.",
+   "A chest is led away to the south. It will pay other soldiers now.",
+   "The men are tired of this wall. Some are packing already.",
+   "The western gate opens again: … men are coming out.",
+   "They are among the tents!",
+   "Timmarasu has what he asked for. He walks to the village, alone. Hold the camp until he is back.",
+   "It is dark. A few men on foot go round the hill. All the others stay at the ditch and make noise.",
+   "They have seen men in the valley by daylight. The door in the east is barred.",
+   "Hooves on the stones! They have heard it, and the door in the east is barred.",
+   "Too many feet. They have heard it, and the door in the east is barred.",
+   "It is quiet again above the eastern gate.",
+   "Nobody is loud at the ditch tonight, and the watch has looked east. More men stand at the hall.",
+   "It has grown quiet at the ditch. The archers on the western wall turn round."
   ],
   "won": "Kondavidu was taken, and most of its people slept through the attack. Timmarasu had a little gold left.",
   "lost": "The camp was lost, and the secret of the eastern gate with it. Hold the ditch first; the door will not run away.",
@@ -142,7 +185,21 @@
    "Nuniz says that a son of the king was taken, but at another fort farther north. Wikipedia says Virabhadra, and at Kondavidu.",
    "How the prince died: Nuniz tells that he took his own life when he was told to fence with a man of low birth. The text says only that he died there.",
    "Whether the marriage was a peace offer or a condition is told in different ways."
-  ]
+  ],
+  "headings": {
+   "won": "The door in the east",
+   "lost": "The camp is lost",
+   "lost: no pay": "The army goes home",
+   "lost: the door": "The door is shut again",
+   "lost: too few men": "Too few are left",
+   "lost: he fell": "The Emperor is wounded and carried away"
+  },
+  "other lost": {
+   "no pay": "The men had run against the wall for weeks, and no pay had come. Put riders on the western road, and bring every chest into the camp.",
+   "the door": "Those who went in were too few, and nobody came after them. Send enough swords round the hill, and keep the watch looking west.",
+   "too few men": "The wall had won again. Do not send the men against it; hold the ditch, and let Timmarasu ask.",
+   "he fell": "The emperor had gone in with the first men. Keep him behind the swords, in the dark as by day."
+  }
  },
  {
   "id": "raichur",
@@ -164,7 +221,19 @@
    "The emperor himself is riding forward. Who rides with him?",
    "They are running into the river. Enough! Let them go.",
    "Twenty Portuguese with long guns want to see the fort.",
-   "A white flag at the gate."
+   "A white flag at the gate.",
+   "Three rows of guns, and each reaches as far as its red ring. Send a few men into one ring, and keep all the others outside it.",
+   "The western guns have fired. … men are running.",
+   "The eastern guns have fired. One man is running.",
+   "The rear guns have fired. Nobody runs.",
+   "The western guns are loaded again.",
+   "The eastern guns are taken.",
+   "All the guns are taken. Not one of them will fire again today.",
+   "More men are crossing the river to them. Do not wait!",
+   "Bijapur has waited long enough. Its whole line is coming forward, and more men are crossing the river!",
+   "Archers stand on the wall of Raichur. The long guns reach them from further than they can shoot; keep everybody else back.",
+   "Horsemen ride out of the gate, straight at the marksmen. Stand before them!",
+   "Nobody shows himself on the wall any more. Bring the men to the gate."
   ],
   "won": "The people of Raichur kept their houses and their goods. The emperor had given his word, and now he had to make his soldiers keep it.",
   "lost": "The guns had time to load again, and the field belonged to Bijapur. Wait until all the guns have fired, then do not wait at all.",
@@ -181,6 +250,18 @@
    "The article of Richard Eaton was not open to us; we know of it only from its title and from others who use it.",
    "The battle was some way from the fort, by the river. In the game both lie on one map.",
    "That the guns were slow to load again is the common explanation of the battle; Nuniz tells only of one great volley and of a pursuit in disorder."
-  ]
+  ],
+  "headings": {
+   "won": "Raichur opens its gate",
+   "lost": "The field belongs to Bijapur",
+   "lost: the wall": "The wall has held",
+   "lost: too few men": "Too few are left",
+   "lost: he fell": "The Emperor is wounded and carried away"
+  },
+  "other lost": {
+   "too few men": "The battle was won, but too few were left to take a city. Draw the fire of the guns with a few men, not with the whole army.",
+   "the wall": "The archers on the wall had shot down whoever came near. Let the long guns clear the wall first, and keep the horsemen of the fort away from them.",
+   "he fell": "The emperor had ridden in before the guns were silent. He turns a battle when he comes at the right moment, not at the first."
+  }
  }
 ]

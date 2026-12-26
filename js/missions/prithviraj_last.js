@@ -13,7 +13,7 @@ const TENTS = [ // where they sleep, who comes out, and their words when they do
 ];
 const HEARTH = spot(...slant(105, 0)), CIRCLE = 13, BODIES = [[54, 0], [90, -57], [90, 57], [136, 6]]; // four bodies of mounted archers, from four sides
 const TIMES = [ // the day. hit: the archers come on; rest: they ride off to change horses
-  { t: 12, hit: true, say: 'Arrows out of the dark! Your camp is asleep. Ride from tent to tent and wake your men!' },
+  { t: 12, hit: true, say: 'Arrows out of the dark! The camp is asleep. Ride from tent to tent and wake your men!' },
   { t: 98, say: 'It grows light. The riders draw off to change horses. Now there is a moment to eat.' },
   { t: 128, hit: true, say: 'They are back, from all sides. Stand close together round Prithviraj Chauhan, and let your archers answer.' },
   { t: 212, say: 'They ride off again. Your men have not left their places, and that is how it must be.' },
@@ -36,7 +36,7 @@ export const tarain2 = {
     woods: 'dry', starts: [slant(105, 0), slant(32, 0)], soil: [1.04, 1, 0.92],
     sights: [['well', ...slant(110, 11).map((v) => Math.floor(v) + 0.5)], ['cart', 65.5, 57.5], ['cow2', 67.1, 58.6], ['cart', 62.5, 64.5], ['haystack', 60.5, 66.5], ['haystack', 47.5, 65.5], ['herostone', ...slant(80, -14).map((v) => Math.floor(v) + 0.5)], ['log1', 52.5, 57.5], ['herostone', ...slant(77, 17).map((v) => Math.floor(v) + 0.5)]],
   }),
-  story: 'Last year you broke him on this field, and he was carried away wounded. Now Muhammad of Ghor is back. You wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So your camp went to sleep. Across the dry stream his fires are burning, row beside row. It is still dark. The first arrows are falling among the tents. His riders shoot and turn away, and shoot again. They want you to follow. Every horse that runs after them is a horse less at noon.',
+  story: 'The year before, Prithviraj Chauhan had beaten Muhammad of Ghor on this field, and Muhammad was carried away wounded. Now he was back. The king wrote to him that he might go home in peace. Muhammad answered politely that he must first ask his brother. So the king’s camp went to sleep. Across the dry stream the fires of Ghor were burning, row beside row. It was still dark. The first arrows were falling among the tents. The riders of Ghor shot and turned away, and shot again. They want to be followed. Every horse that runs after them is a horse less at noon.',
   hint: 'Stay close to Prithviraj Chauhan and do not chase archers. Hold until evening, or wound Muhammad of Ghor.',
 
   setup(g) {
@@ -63,10 +63,10 @@ export const tarain2 = {
       if (!called && !hit && g.time < 62 + k * 7) return;
       T.woke[k] = 1; const out = Object.entries(t.men).flatMap(([type, n]) => put(g, type, 0, at.x + (k === 6 ? -3 : 1), at.y + 2, n, type === 'elephant' ? 2 : 4));
       for (const u of out) { u.group = k; u.breath = called ? 90 : 60; if (!called) u.hp = Math.round(u.maxHp * (b ? 0.75 : 0.6)); g.cmdMove([u], u.x, u.y, false); }
-      if (T.woke.every((q) => q)) say(g, 'The whole camp is awake. Draw them together round Prithviraj Chauhan: inside the ring they close their shields.'); else if (called && !T.told) { T.told = 1; say(g, `Your voice wakes ${t.name}. They come out with their belts still open. On to the next tent!`); } else if (!called) say(g, `The noise has woken ${t.name}, late and in disorder.`, true);
+      if (T.woke.every((q) => q)) say(g, 'The whole camp is awake. Draw them together round Prithviraj Chauhan: inside the ring they close their shields.'); else if (called && !T.told) { T.told = 1; say(g, `The king’s voice wakes ${t.name}. They come out with their belts still open. On to the next tent!`); } else if (!called) say(g, `The noise has woken ${t.name}, late and in disorder.`, true);
     });
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'It is the hour before dawn. The fires over there burn quietly.'); }
-    if (T.said === 1 && g.time > 104) { T.said = 2; for (const b of g.ents) if (b.type === 'beacon') b.lit = false; say(g, 'Now you can see it: the tents across the stream are empty. He left the fires burning to trick you.'); }
+    if (T.said === 1 && g.time > 104) { T.said = 2; for (const b of g.ents) if (b.type === 'beacon') b.lit = false; say(g, 'Now you can see it: the tents across the stream are empty. He left the fires burning as a trick.'); }
 
     // the archers come, shoot, give way, and draw off
     const p = TIMES[T.phase + 1], hit = T.phase >= 0 && !!TIMES[T.phase].hit && g.time < CHARGE - 20;
@@ -130,7 +130,7 @@ export const tarain2 = {
     if (M && !M.fled && guarded && M.hp < M.maxHp * 0.5) { M.hp = M.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His guard closes around Muhammad of Ghor. Thin out his riders first.'); } }
     if (T.shield === 1 && !guarded) { T.shield = 2; say(g, 'His guard is beaten. Now go for Muhammad of Ghor!'); }
     if (M && M.fled && !T.broken) { T.broken = g.time; say(g, 'Muhammad of Ghor is wounded again, on the same field! His riders turn their horses to the north.'); for (const u of mine(g, 1)) { u.fled = true; } }
-    if (!T.broken && g.time > EVENING) { T.broken = g.time; T.dusk = 1; say(g, 'The sun is down, and you still stand. Muhammad of Ghor has no fresh men left, and he turns back.'); for (const u of mine(g, 1)) u.fled = true; }
+    if (!T.broken && g.time > EVENING) { T.broken = g.time; T.dusk = 1; say(g, 'The sun is down, and the army still stands. Muhammad of Ghor has no fresh men left, and he turns back.'); for (const u of mine(g, 1)) u.fled = true; }
     if (T.broken) for (const u of mine(g, 1)) { const out = spot(...slant(8, 0)); if (far(u, out) < 9) leave(g, u); else go(g, [u], out); }
 
     mend(g); for (const u of mine(g, 0)) if (u.fled && u.def.hero) { if (!u.gone) { u.gone = g.time + 9; say(g, 'Govind Rai is badly hurt. His driver leads the elephant out of the fight.', true); g.cmdMove([u], HEARTH.x + 9, HEARTH.y + 9, false); } else if (g.time > u.gone) leave(g, u); }
@@ -160,7 +160,7 @@ export const tarain2 = {
 
   truth: '<b>What happened in 1192:</b> this battle was lost. Muhammad of Ghor let fires burn in an empty camp and attacked before sunrise. His mounted archers shot and gave way until Prithviraj Chauhan’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed. Prithviraj Chauhan was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six. That he shot Muhammad of Ghor with an arrow, blind and guided by a poet’s voice, is a legend; Muhammad of Ghor lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed. Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.',
   ending(g) {
-    if (g.over === 'victory') return g.task.dusk ? ['The line still stands', `It is evening, and nobody has run. ${g.stats[0].lost} of your men are dead. The riders of Ghor go home.`] : ['He is wounded again', `Muhammad of Ghor is wounded at Tarain for the second time. ${g.stats[1].lost} of his men and ${g.stats[0].lost} of yours are dead.`];
-    return g.task.end === 'spent' ? ['The line is broken', 'They were not weaker than his riders. They were tired. By evening nobody stands beside the king any more.'] : ['Prithviraj Chauhan has fallen', 'His horse stands alone beside the dry stream. The road to Delhi and Ajmer is open.'];
+    if (g.over === 'victory') return g.task.dusk ? ['The line still stands', `It was evening, and nobody had run. The king’s men did not ride after the archers, and so they could not be broken. ${g.stats[0].lost} of them were dead, and the line still stood.`] : ['He is led out of the fight', `Muhammad of Ghor was struck and led out of the fight, and the line of Prithviraj Chauhan still stood. ${g.stats[1].lost} of his men and ${g.stats[0].lost} of the king’s were dead.`];
+    return g.task.end === 'spent' ? ['The line is broken', 'They were not weaker than his riders. They were tired. By evening nobody stands beside the king any more.'] : ['Prithviraj Chauhan is wounded and carried away', 'His men lead his horse away from the dry stream. The road to Delhi and Ajmer is open.'];
   },
 };

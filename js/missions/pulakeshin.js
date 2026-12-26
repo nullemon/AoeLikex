@@ -39,7 +39,7 @@ export const narmada = {
     woods: 'hills', starts: [M.Camp, M.TopM], soil: [0.98, 0.94, 0.88], grow: groves(country),
     sights: [['cart', M.Camp[0] + 3.5, M.Camp[1] - 5.5], ['cow2', M.Camp[0] + 5.1, M.Camp[1] - 4.4], ['well', 43.9, 67.9], ['haystack', 35.4, 70.6], ['peafan', 56.5, 47.5]],
   }),
-  story: 'You are <b>Pulakeshin II</b>, king of the Chalukyas and lord of the Deccan. North of you rules Samrat Harsha. Many kings have bowed to him, and now he comes for the south. Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada. He has more men than you, and he can choose his road. But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths. Leave a few men at every pass, and keep the rest together where they can reach all three. And do not believe every cloud of dust.',
+  story: '<b>Pulakeshin II</b> was king of the Chalukyas and lord of the Deccan. North of him ruled Samrat Harsha. Many kings had bowed to Harsha, and now he came for the south. Between the two armies stood the Vindhya hills, and three passes led through them down to the river Narmada. Harsha had more men, and he could choose his road. But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths. Leave a few men at every pass, and keep the rest together where they can reach all three. And do not believe every cloud of dust.',
   hint: 'Keep a few men at each pass to see who is coming. Meet the real attacks on the steep path.',
 
   setup(g) {
@@ -108,7 +108,7 @@ export const narmada = {
   ending(g) {
     const e = g.task.end;
     if (g.over === 'victory') return ['Harsha turns back', 'His elephants lie on the steep paths, and the greatest king of the north goes home. This river is the border.'];
-    return e === 'over' ? ['They are in the south', 'Too many have crossed the river. The villages of the Deccan have nobody left to protect them.'] : e === 'king' ? ['Pulakeshin II has fallen', 'Without him every lord of the Deccan makes his own peace with Harsha.'] : ['The passes are open', 'There is nobody left to guard them.'];
+    return e === 'over' ? ['They are in the south', 'Too many have crossed the river. The villages of the Deccan have nobody left to protect them.'] : e === 'king' ? ['Pulakeshin II is wounded and carried away', 'Without him every lord of the Deccan makes his own peace with Harsha.'] : ['The passes are open', 'There is nobody left to guard them.'];
   },
 };
 
@@ -145,7 +145,7 @@ const night = (g) => g.time > DUSK;
 export const vatapi = {
   names: ['Chalukyas', 'Pallavas'], flags: ['chalukya', 'pallava'], weather: 'fair', folk: true, nobuild: true, notrain: true,
   land: ravine.with({ woods: 'hills', wells: 0, starts: [V.Town, V.Camp], soil: [1.05, 0.93, 0.84], grow: groves(ravine), sights: [['well', 29.5, 40.5], ['cart', 36.5, 41.5], ['cow2', 19.5, 41.5], ['haystack', 18.5, 43.5], ['haystack', 17.5, 40.5], ['peafan', 41.5, 34.5]] }),
-  story: 'You are <b>Pulakeshin II</b>, and you have been king for more than thirty years. You once drove the Pallavas back to the walls of Kanchi. Then you marched there again, and three times they threw you back. Now they have followed you home. Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left. The town lies at the mouth of a narrow valley between two rocky hills, and behind it is the lake. Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night your men know the paths, and his do not.',
+  story: '<b>Pulakeshin II</b> had been king for more than thirty years. He had once driven the Pallavas back to the walls of Kanchi. Then he marched there again, and three times they threw him back. Now they had followed him home. Their general Paranjothi stood on the plain before Vatapi, the king’s capital, with more men than the king had left. The town lay at the mouth of a narrow valley between two rocky hills, and behind it was the lake. Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night the men of Vatapi know the paths, and his do not.',
   hint: 'Archers shoot further from the hills. Hold both. After dark, go down from the southern hill to his camp.',
 
   setup(g) {
@@ -173,7 +173,7 @@ export const vatapi = {
     spots.forEach((h, k) => {
       const we = own.some((u) => far(u, h.top) < h.r), they = foes.some((u) => far(u, h.top) < h.r);
       T.lost[k] = they && !we ? T.lost[k] + dt : we && !they ? 0 : T.lost[k];
-      if (k < 2) { const h2 = T.lost[k] >= GRACE ? 1 : 0; if (h2 !== T.held[k]) { T.held[k] = h2; say(g, h2 ? `They hold ${h.name}, and shoot down into the streets!` : `${h.name[0].toUpperCase() + h.name.slice(1)} is yours again.`, !!h2); ping(g, h.top); } }
+      if (k < 2) { const h2 = T.lost[k] >= GRACE ? 1 : 0; if (h2 !== T.held[k]) { T.held[k] = h2; say(g, h2 ? `They hold ${h.name}, and shoot down into the streets!` : `${h.name[0].toUpperCase() + h.name.slice(1)} is ours again.`, !!h2); ping(g, h.top); } }
     });
     for (const u of g.ents) if (u.type === 'archer' && !u.dead) { const def = HILLS.some((h) => far(u, h.top) < h.r) ? lofty('archer') : UNITS.archer; if (u.def !== def && !(u.def === sleep.archer)) u.def = def; }
 
@@ -207,8 +207,8 @@ export const vatapi = {
     if (dark && !T.woke) {
       for (const u of foes) if (u.camp && far(u, u.post) < 3) { if (u.def !== drowsy(u.type)) u.def = drowsy(u.type); } else if (u.camp && !u.order) g.cmdMove([u], u.post.x, u.post.y, false);
       const seen = g.time > DUSK + 7 && own.some((u) => FIRES.some((f) => far(u, f) < FIRESEES)), hit = own.some((u) => far(u, CAMP) < 9);
-      if (seen) { T.woke = g.time; T.seen = 1; say(g, 'The men at the fire have seen you! Horns wake the whole army, and it closes round Paranjothi.', true); more(26); if (G) { G.def = swift; G.post = { x: CAMP.x - 5, y: CAMP.y + 17 }; g.cmdMove([G], G.post.x, G.post.y, false); } } else if (hit) T.woke = g.time + 32;
-      if (hit && !seen) say(g, 'You are among the tents, and nobody is awake!');
+      if (seen) { T.woke = g.time; T.seen = 1; say(g, 'The men at the fire have seen us! Horns wake the whole army, and it closes round Paranjothi.', true); more(26); if (G) { G.def = swift; G.post = { x: CAMP.x - 5, y: CAMP.y + 17 }; g.cmdMove([G], G.post.x, G.post.y, false); } } else if (hit) T.woke = g.time + 32;
+      if (hit && !seen) say(g, 'We are among the tents, and nobody is awake!');
     }
     if (T.woke && g.time >= T.woke && !T.up) { T.up = 1; if (!T.seen) say(g, 'The camp wakes.', true); for (const u of foes) if (u.def === sleep[u.type]) u.def = UNITS[u.type]; }
     if (G && G.def === swift && far(G, G.post) < 3) G.def = UNITS.paranjothi;
@@ -230,7 +230,7 @@ export const vatapi = {
     const T = g.task, P = mine(g, 0, 'pulakeshin')[0], G = mine(g, 1, 'paranjothi')[0], out = [], left = (k) => clock(Math.max(0, (k > 1 ? STREETS : GRACE) - T.lost[k]));
     if (T.lost[2] > 0) out.push({ text: `They are in the town: ${left(2)}`, bad: true });
     if (!night(g)) out.push(`Hold out until dark: ${clock(DUSK - g.time)}`); else out.push(`Drive Paranjothi from his camp${health(G)}`, { text: `Until it gets light: ${clock(DUSK + NIGHT - g.time)}`, bad: true });
-    HILLS.forEach((h, k) => { const name = h.name[0].toUpperCase() + h.name.slice(1); if (T.held[k]) out.push({ text: `${name} is lost. Take it back`, bad: true }); else if (T.lost[k] > 0) out.push({ text: `${name}: nobody of yours is there. ${left(k)}`, bad: true }); else if (!night(g)) out.push(`${name} is yours`); });
+    HILLS.forEach((h, k) => { const name = h.name[0].toUpperCase() + h.name.slice(1); if (T.held[k]) out.push({ text: `${name} is lost. Take it back`, bad: true }); else if (T.lost[k] > 0) out.push({ text: `${name}: nobody of ours is there. ${left(k)}`, bad: true }); else if (!night(g)) out.push(`${name} is ours`); });
     out.push(`Keep Pulakeshin II alive${health(P)}`); return out;
   },
   risks: (g) => { const T = g.task; return [alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), { text: `Hills lost ${T.held[0] + T.held[1]} of 2`, bad: T.held[0] + T.held[1] > 0 }, night(g) && until('Light', DUSK + NIGHT - g.time)]; },
@@ -238,7 +238,7 @@ export const vatapi = {
   truth: '<b>What happened in 642:</b> Vatapi fell. The Pallava king Narasimha took the name “Taker of Vatapi”, and an inscription of his is still to be seen in the town. Pulakeshin II is not heard of again. He is presumed to have died in the battle, but no record of the time that we know tells how. Later tales say that the town was burnt to the ground; we do not know. The Pallavas held it for about twelve years. Then Pulakeshin II’s son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until 753. Both houses fought each other for generations, and both were great builders: the caves of Badami are the work of the Chalukyas, and the stone monuments of Mamallapuram that of the Pallavas. In his first war before Kanchi both sides claimed the victory. The night attack in this game is ours.',
   ending(g) {
     const e = g.task.end;
-    if (g.over === 'victory') return ['Vatapi stands', 'Paranjothi is driven from his camp in the dark. Without him his army goes back to the south.'];
-    return e === 'king' ? ['Pulakeshin II has fallen', 'More than thirty years he was king. Without him the town cannot hold.'] : e === 'town' ? ['They are in the town', 'The hills still stand, but there is nothing left to guard between them.'] : e === 'hills' ? ['Both hills are lost', 'Their arrows fall into every street. Vatapi cannot be held.'] : ['It gets light', 'In the night new men have come up from the south. The plain is full of them, and the town is shut in.'];
+    if (g.over === 'victory') return ['One more night', 'The hills were held until dark, and in the night Paranjothi was driven from his camp. Vatapi had won one more night.'];
+    return e === 'king' ? ['Pulakeshin II is wounded and carried away', 'More than thirty years he was king. Without him the town cannot hold.'] : e === 'town' ? ['They are in the town', 'The hills still stand, but there is nothing left to guard between them.'] : e === 'hills' ? ['Both hills are lost', 'Their arrows fall into every street. Vatapi cannot be held.'] : ['It gets light', 'In the night new men have come up from the south. The plain is full of them, and the town is shut in.'];
   },
 };

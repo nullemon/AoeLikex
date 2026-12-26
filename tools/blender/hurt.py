@@ -24,12 +24,12 @@ from ruin import islands
 import bld_hall as H
 from scipy.spatial import cKDTree
 
-THINGS = dict(Q.THINGS); SHEETS = {**{k: (v[0], v[1]) for k, v in Q.W.SHEETS.items()}, 'wall_a2': (lambda m: Q.T2.wall(), 80)}
+THINGS = dict(Q.THINGS); SHEETS = {**{k: (v[0], v[1]) for k, v in Q.W.SHEETS.items()}, 'wall_a2': (lambda m: Q.T2.wall(), 94)}
 AGEN = 4 if WHAT.startswith('malik') else int(WHAT[-1]) if WHAT[-3:-1] == '_a' else 1
 for n_ in ('age4', 'age4_war') if AGEN == 4 else ('basalt_gate',) if AGEN == 5 else ():      # the fourth age and the basalt forts (_a5) are made elsewhere
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), n_ + '.py')):
         m_ = importlib.import_module(n_); THINGS.update(m_.THINGS); SHEETS.update(getattr(m_, 'SHEETS', {}))
-        if hasattr(m_, 'wall4'): SHEETS['wall_a4'] = (m_.wall4, 80)
+        if hasattr(m_, 'wall4'): SHEETS['wall_a4'] = (m_.wall4, 94)
         if n_ != 'age4' and WHAT in m_.THINGS:          render_layers = m_.calm(render_layers)          # age4.calm works on a finished file; the shadow is calmed below for those
         if hasattr(m_, 'beside') and WHAT.startswith('gate_y'): render_layers = m_.beside(render_layers)
 if WHAT == 'lookout_a4': render_layers = importlib.import_module('age4_war').calm(render_layers)      # the watchtower of red stone (lookout.py)

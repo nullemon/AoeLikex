@@ -13,6 +13,10 @@ BAMBOO = ['#cfae5e', '#bd9a4c', '#d9bd72', '#a98a45', '#b7a653']
 CUT = lambda: mat('#d9bc7c', .9)
 ROPE = lambda: mat('#d8b878', .9)
 YY = False       # building the gate that lies along the other way
+# 26 December, the owner: all walls and gates a little bigger, so that an elephant with its howdah fits through a gate. The measures stand here in one place.
+FENCE, RAILS = 1.04, (.36, .80)      # the palisade: height of the stakes over the bank (was .84), the two rails (were .30, .64)
+G3 = 1.275       # the wall walk of the granite wall (was 1.02): ten courses for eight
+E1, E2, E3 = .56, .65, .64      # how much higher the way through each gate is than it was (the posts, towers and all above rise with it)
 
 
 def pole(a, b, r, col, tip=True, knots=True):
@@ -56,16 +60,16 @@ def bank(cx, cy, mask, top=.34, n=30):
         elif .20 < d < .34: ball(rnd.uniform(.018, .034), mat(rnd.choice(('#9a6c42', '#b98a58', '#7a5232')), 1), None, (cx + x, cy + y, top * .55 * (1 - (d - .2) / .2) + .05), (1.2, 1, .7), seg=7)
 
 
-def fence(cx, cy, mask, z0=.30, h=.84):
+def fence(cx, cy, mask, z0=.30, h=None):
     """Bamboo stakes between timber posts, held by two rails."""
-    log = mat('#7a5230', .9, noise=.35, scale=12, bump=.5, grain=(3, 3, .5)); W = ways(mask)
+    h = h or FENCE; log = mat('#7a5230', .9, noise=.35, scale=12, bump=.5, grain=(3, 3, .5)); W = ways(mask)
     rod((cx, cy, z0 - .1), (cx, cy, z0 + h + .10), .072, log, seg=12); rod((cx, cy, z0 + h + .10), (cx, cy, z0 + h + .27), .072, CUT(), r2=.006, seg=10)
     for a, b in W:
         for k in range(1, 5):
             t = k * .125; edge = k == 4; g = h - .04 + (.03 if edge else rnd.uniform(-.05, .05)); s = (0, 0) if edge else (rnd.uniform(-.012, .012), rnd.uniform(-.012, .012)); pole((cx + a * t, cy + b * t, z0 - .1), (cx + a * t + s[0], cy + b * t + s[1], z0 + g), .059, BAMBOO[2] if edge else rnd.choice(BAMBOO))
         o = (0, -.075) if a else (.075, 0)
-        for z in (.30, .64): rod((cx + o[0], cy + o[1], z0 + z), (cx + a * .5 + o[0], cy + b * .5 + o[1], z0 + z), .026, mat('#a5803e', .7, noise=.2, scale=12), seg=7); tie(cx + a * .25, cy + b * .25, z0 + z, .072, 2)
-    for z in (.30, .64): tie(cx, cy, z0 + z, .083)
+        for z in RAILS: rod((cx + o[0], cy + o[1], z0 + z), (cx + a * .5 + o[0], cy + b * .5 + o[1], z0 + z), .026, mat('#a5803e', .7, noise=.2, scale=12), seg=7); tie(cx + a * .25, cy + b * .25, z0 + z, .072, 2)
+    for z in RAILS: tie(cx, cy, z0 + z, .083)
 
 
 def stakes(cx, cy, mask):
@@ -85,11 +89,11 @@ GRAN = T3.GRAN
 
 def wall3(mask):
     """Granite blocks laid without mortar on a sloping foot, a rounded string course, and a parapet of merlons with rounded tops round the wall walk."""
-    S = T3.Stone(); a, G = .43, 1.02; W = {b: bool(mask & b) for b in (1, 2, 4, 8)}; x0, x1, y0, y1 = (-.5 if W[1] else -a), (.5 if W[2] else a), (-.5 if W[8] else -a), (.5 if W[4] else a)
+    S = T3.Stone(); a, G = .43, G3; W = {b: bool(mask & b) for b in (1, 2, 4, 8)}; x0, x1, y0, y1 = (-.5 if W[1] else -a), (.5 if W[2] else a), (-.5 if W[8] else -a), (.5 if W[4] else a)
     dark = mat('#5e574e', 1)
     box(x1 - x0 - .06, 2 * a - .06, G - .02, ((x0 + x1) / 2, 0, G / 2), dark); box(2 * a - .06, y1 - y0 - .06, G - .03, (0, (y0 + y1) / 2, G / 2 - .005), dark)      # a hair lower: two tops at one height flicker black
     def face(p, q, out):       # one stretch of outer face from p to q, seen from outside
-        p, q = Vector(p), Vector(q); o = Vector(out); n = 8; h = G / n; L = (q - p).length; an = math.degrees(math.atan2(q.y - p.y, q.x - p.x)); d = (q - p) / L; bl = .25
+        p, q = Vector(p), Vector(q); o = Vector(out); n = round(G / .1275); h = G / n; L = (q - p).length; an = math.degrees(math.atan2(q.y - p.y, q.x - p.x)); d = (q - p) / L; bl = .25
         for c in range(n):
             lean = .065 * max(0, 1 - c / 3.) ** 1.5; m = max(1, round(L / bl)); w = L / m
             for k in range(m + c % 2):
@@ -118,7 +122,7 @@ def bamboo_leaf(J, w, h, s):
     n = 8; y = .03 * s
     for k in range(n):
         x = (k + .5) * w / n; m = mat(BAMBOO[(k * 3) % 5], .6, noise=.16, scale=9, grain=(4, 4, .6)); rod((x, 0, 0), (x, 0, h + .02 * (k % 2)), w / n * .54, m, J, seg=8)
-        for z in (.22, .55, .88, 1.2): rod((x, 0, z + .04 * (k % 3) - .008), (x, 0, z + .04 * (k % 3) + .008), w / n * .60, mat('#7d6430', .9), J, seg=8)
+        for z in [.22 + .33 * i for i in range(int((h - .2) / .33) + 1)]: rod((x, 0, z + .04 * (k % 3) - .008), (x, 0, z + .04 * (k % 3) + .008), w / n * .60, mat('#7d6430', .9), J, seg=8)
     for f in (-1, 1):
         for z in (.18, h * .52, h - .16): rod((0, f * .06, z), (w, f * .06, z), .034, mat('#7a5230', .9, noise=.3, scale=12), J, seg=8)
         rod((.03, f * .075, .2), (w - .03, f * .075, h * .5), .026, mat('#8a6038', .9), J, seg=7); rod((.03, f * .075, h - .18), (w - .03, f * .075, h * .54), .026, mat('#8a6038', .9), J, seg=7)
@@ -138,10 +142,10 @@ def plank_leaf(col, boss):
 
 def gate1(open_):
     """Palisade gate: great posts tied with beams, and a thatched lookout of bamboo over the way."""
-    log = lambda k=0: mat(('#7a5230', '#6b4526', '#8a5f3a')[k % 3], .9, noise=.35, scale=12, bump=.5, grain=(3, 3, .5)); T = 1.70
+    log = lambda k=0: mat(('#7a5230', '#6b4526', '#8a5f3a')[k % 3], .9, noise=.35, scale=12, bump=.5, grain=(3, 3, .5)); T = 1.70 + E1
     for s in (-1, 1):
         wall1(3, s * 1.5)
-        for y in (-.32, .32): rod((s * .98, y, 0), (s * .98, y, 2.62), .100, log(1), r2=.086, seg=14); [tie(s * .98, y, z, .112, 4) for z in (.70, T - .06, T + .52)]
+        for y in (-.32, .32): rod((s * .98, y, 0), (s * .98, y, T + .92), .100, log(1), r2=.086, seg=14); [tie(s * .98, y, z, .112, 4) for z in (.70, T - .06, T + .52)]
         for k in range(5): rod((s * 1.07, -.40 + k * .2, 0), (s * 1.07, -.40 + k * .2, .52), .055, log(k), seg=9)      # logs that hold back the end of the bank
         rod((s * 1.60, -.36, .30), (s * 1.02, -.34, T - .1), .045, log(2), seg=9)
     for y in (-.33, .33): rod((-1.28, y, T), (1.28, y, T), .080, log(), seg=12); rod((-1.18, y, T - .20), (1.18, y, T - .20), .050, log(2), seg=10)
@@ -153,11 +157,11 @@ def gate1(open_):
     for x in (-1.14, 1.14): [rod((x, -.52, z + q), (x, .52, z + q), .026 if q < .4 else .036, mat(BAMBOO[1], .6), seg=8) for q in (.10, .25, .40)]
     for k in range(4): M.weave(.50, .24, (-.855 + k * .57, -.53, z + .02), 0, .06)
     M.weave(.92, .24, (1.17, 0, z + .02), 90, .06)
-    for x in (-.98, 0, .98): rod((x, -.32, z), (x, -.32, 2.66), .045, log(1), seg=9); rod((x, .32, z), (x, .32, 2.66), .045, log(1), seg=9)
-    for y in (-.33, .33): rod((-1.2, y, 2.66), (1.2, y, 2.66), .05, log(), seg=9)
-    H.vault((0, 0, 2.64), 0, -1.26, 1.28, .60, .56, 4, pots=3, ps=.05)
+    for x in (-.98, 0, .98): rod((x, -.32, z), (x, -.32, T + .96), .045, log(1), seg=9); rod((x, .32, z), (x, .32, T + .96), .045, log(1), seg=9)
+    for y in (-.33, .33): rod((-1.2, y, T + .96), (1.2, y, T + .96), .05, log(), seg=9)
+    H.vault((0, 0, T + .94), 0, -1.26, 1.28, .60, .56, 4, pots=3, ps=.05)
     for s in (-1, 1): H.cloth(s * .98, -.46, T + .06, .32, .74, tail=.14); M.shield((s * .30, -.57, z + .22), .13)
-    for s in (-1, 1): leaf(.84, 1.42, bamboo_leaf, open_, s)
+    for s in (-1, 1): leaf(.84, 1.42 + E1, bamboo_leaf, open_, s)
 
 
 def walls_of(B, x, y, X, Y, z0, z1, cols, bl=.165, bh=.068):
@@ -167,11 +171,11 @@ def walls_of(B, x, y, X, Y, z0, z1, cols, bl=.165, bh=.068):
 
 def gate2(open_):
     """Brick gateway of a great city: two towers, a horseshoe arch of timber and stone, and a guard room under tiles."""
-    B = Blocks(); G, T = 1.62, 1.66; lacq, st = T2.LACQ(), T2.STONEW(); BR = ('#9a5a40', '#8b4f39', '#a5664a', '#7f4734')
+    B = Blocks(); E = E2; G, T = 1.62 + E, 1.66 + E; lacq, st = T2.LACQ(), T2.STONEW(); BR = ('#9a5a40', '#8b4f39', '#a5664a', '#7f4734')
     for s in (-1, 1):
-        x = s * 1.5; walls_of(B, x, 0, .5, .5, .10, G, BR); box(1.0, 1.0, .14, (x, 0, .07), T2.STONED()); box(1.04, 1.04, .08, (x, 0, .84), st); box(1.08, 1.08, .09, (x, 0, G + .02), st)
-        for k in range(11): u = .15 + .08 * (k % 2); [B.add(x + q * (.5 - u / 2 + .012), -.485, .19 + k * .13, u, .08, .115, T2.SAND) for q in (-1, 1)]; B.add(x + .485, -.5 + u / 2 - .012, .19 + k * .13, .08, u, .115, T2.SAND)
-        for u in (-.0,): box(.10, .06, .34, (x + u, -.50, 1.22), T2.DARK()); box(.06, .10, .34, (x + .50, u, 1.22), T2.DARK())
+        x = s * 1.5; walls_of(B, x, 0, .5, .5, .10, G, BR); box(1.0, 1.0, .14, (x, 0, .07), T2.STONED()); box(1.04, 1.04, .08, (x, 0, .84 + round(E / 2 / .068) * .068), st); box(1.08, 1.08, .09, (x, 0, G + .02), st)
+        for k in range(11 + round(E / .13)): u = .15 + .08 * (k % 2); [B.add(x + q * (.5 - u / 2 + .012), -.485, .19 + k * .13, u, .08, .115, T2.SAND) for q in (-1, 1)]; B.add(x + .485, -.5 + u / 2 - .012, .19 + k * .13, .08, u, .115, T2.SAND)
+        for u in (-.0,): box(.10, .06, .34, (x + u, -.50, 1.22 + E), T2.DARK()); box(.06, .10, .34, (x + .50, u, 1.22 + E), T2.DARK())
         z = G + .06; T2.balcony(x - .50, -.50, x + .50, -.50, z, .30)
         (T2.balcony(x + .50, -.50, x + .50, .50, z, .30) if s > 0 else None); T2.balcony(x + .5, .5, x - .5, .5, z, .30); (T2.balcony(x - .50, .50, x - .50, -.50, z, .30) if s < 0 else None)
         for a in (-.36, .36):
@@ -179,12 +183,12 @@ def gate2(open_):
         for a in (-.36, .36): box(.90, .07, .07, (x, a, z + .80), lacq); box(.07, .90, .07, (x + a, 0, z + .80), lacq)
         T2.hip(x, 0, .62, .62, 0, z + .78, z + 1.34, 5, small=True); finial(x, 0, z + 1.33, .075); H.cloth(x, -.57, G - .02, .40, .92, tail=.18); M.shield((x, -.56, z + .17), .13)
     # the arch: jambs of stone, a horseshoe rim, the corners filled with timber
-    for s in (-1, 1): box(.12, .66, .98, (s * .94, 0, .49), st); box(.17, .74, .07, (s * .92, 0, .96), st)
-    A_ = H.hoop(H.ARCH, .96, .62, 44); A_ = [(a, .95 + b) for a, b in A_]
+    for s in (-1, 1): box(.12, .66, .98 + E, (s * .94, 0, .49 + E / 2), st); box(.17, .74, .07, (s * .92, 0, .96 + E), st)
+    A_ = H.hoop(H.ARCH, .96, .62, 44); A_ = [(a, .95 + E + b) for a, b in A_]
     for y, sg in ((-.31, 1), (.31, -1)): i = len(A_); mesh([(a, y, b) for a, b in A_] + [(max(-1, min(1, a * 1.05)), y, T) for a, b in A_], [(k, k + 1, i + k + 1, i + k) for k in range(i - 1)], mat('#6d4531', .6, noise=.2, scale=12), smooth=False)
     for y, t, r, m in ((-.33, .10, .16, mat('#c08a68', .7)), (-.40, .03, .10, T2.GOLD())):
         for p, q in zip(A_, A_[1:]): rod((p[0], y, p[1]), (q[0], y, q[1]), t / 2, m, seg=7)
-    for p in A_[4:-4:4]: ball(.035, T2.GOLD(), None, (p[0] * 1.10, -.33, .95 + (p[1] - .95) * 1.17), seg=8)
+    for p in A_[4:-4:4]: ball(.035, T2.GOLD(), None, (p[0] * 1.10, -.33, .95 + E + (p[1] - .95 - E) * 1.17), seg=8)
     box(2.06, .78, .12, (0, 0, T + .02), lacq); box(2.10, .86, .05, (0, 0, T + .10), st)
     for k in range(11): box(.07, .92, .07, (-.95 + k * .19, 0, T - .05), T2.WOOD2())
     # guard room with its balcony and long vault
@@ -193,30 +197,30 @@ def gate2(open_):
     for k in range(4): T2.window(-.69 + k * .46, -.25, z + .38, 'S', .24, .32)
     T2.balcony(-1.0, -.44, 1.0, -.44, z, .24)
     T2.vault((0, .04, z + U - .02), 0, -1.12, 1.14, .60, .62, 5, pots=4, ps=.055); T2.vault((0, -.10, z + U + .04), -90, 0, .66, .40, .52, 4, pots=1, ps=.045)
-    for s in (-1, 1): leaf(.84, 1.36, plank_leaf(('#5f3b2a', '#6b4431', '#553424'), '#d8a03c'), open_, s, -.06, .86)
+    for s in (-1, 1): leaf(.84, 1.36 + E, plank_leaf(('#5f3b2a', '#6b4431', '#553424'), '#d8a03c'), open_, s, -.06, .86)
     B.done()
 
 
 def gate3(open_):
     """Granite gateway: moulded and pilastered towers, a lintel carved with small arches, and a wagon roof of stone, the beginning of the southern gate tower."""
-    S = T3.Stone(); G, SA, PA = GRAN, T3.SAND, T3.PALE
+    S = T3.Stone(); G, SA, PA = GRAN, T3.SAND, T3.PALE; E = E3; nj = round((1.35 + E) / .27); hj = (1.35 + E) / nj
     for s in (-1, 1):
-        x = s * 1.5; X, Y = .44, .44; T3.plinth(S, x, 0, X, Y, 0, .34, G, frieze=True); S.wall(x, 0, X - .04, Y - .04, .34, 1.36, G, .128, .28, 'SEW')
+        x = s * 1.5; X, Y = .44, .44; T3.plinth(S, x, 0, X, Y, 0, .34, G, frieze=True); S.wall(x, 0, X - .04, Y - .04, .34, 1.36 + E, G, .128, .28, 'SEW')
         for sd, a, b, L in (('S', x, -Y + .04, X), ('E', x + X - .04, 0, Y)):
             p = T3.P3(sd, a, b)
-            for u in (-.32, .32): T3.pilaster(S, p, sd, u, .34, 1.34, .08, G)
-        T3.kudu(S, T3.P3('S', x, -Y + .04), 0, .05, 1.02, .10);
-        zz = T3.eave(S, x, 0, X, Y, 1.36, .12, .12, G, kud=.30, r=.036); T3.band(S, x, 0, X - .02, Y - .02, zz, .06, cols=PA)
+            for u in (-.32, .32): T3.pilaster(S, p, sd, u, .34, 1.34 + E, .08, G)
+        T3.kudu(S, T3.P3('S', x, -Y + .04), 0, .05, 1.02 + E, .10);
+        zz = T3.eave(S, x, 0, X, Y, 1.36 + E, .12, .12, G, kud=.30, r=.036); T3.band(S, x, 0, X - .02, Y - .02, zz, .06, cols=PA)
         S.course(x, 0, X - .06, X - .06, [(0, zz + .06), (0, zz + .16), (.03, zz + .18), (.03, zz + .22)], SA, .2); T3.flat(S, x - X + .08, x + X - .08, -Y + .08, Y - .08, zz + .20, SA)
         T3.dome(S, x, 0, zz + .22, .27, .62, 4, SA)
         for a in (-1, 1): T3.dome(S, x + a * .33, -.33, zz + .22, .075, .20, 4, SA, gold=False)
         T3.dome(S, x + .33, .33, zz + .22, .075, .20, 4, SA, gold=False)
         # jambs of the way through, one frame inside the other
         for k, c in enumerate((PA, G)):
-            for b in range(5): S.add(s * (.90 + k * .07), -.30 + k * .10 - .02, .135 + b * .27, .075, .16, .262, c)
-        for b in range(5): S.add(s * .97, .05, .135 + b * .27, .10, .72, .262, G)
-        H.cloth(x, -Y - .16, 1.34, .30, .72, tail=.15)
-    z = 1.35
+            for b in range(nj): S.add(s * (.90 + k * .07), -.30 + k * .10 - .02, (b + .5) * hj, .075, .16, hj - .008, c)
+        for b in range(nj): S.add(s * .97, .05, (b + .5) * hj, .10, .72, hj - .008, G)
+        H.cloth(x, -Y - .16, 1.34 + E, .30, .72, tail=.15)
+    z = 1.35 + E
     for k in range(5): S.add(-.80 + k * .40, .02, z + .10, .394, .80, .20, G)      # lintel stones
     for k in range(12): S.ball(-.88 + k * .16, -.40, z + .10, .045, .03, .05, PA)
     for k in range(5): T3.kudu(S, T3.P3('S', 0, -.40), -.72 + k * .36, .03, z + .30, .075)
@@ -226,7 +230,7 @@ def gate3(open_):
     for u in (-.69, -.23, .23, .69): T3.screen(S, u, -Y + .02, z + .23, 'S', .20, .24, top=False)
     T3.screen(S, X - .05, 0, z + .23, 'E', .24, .24, top=False); z = T3.eave(S, 0, 0, X, Y, z + .46, .16, .12, SA, kud=.34, r=.040); S.course(0, 0, .94, .30, [(0, z), (0, z + .07)], SA, .25, k=.8); box(1.8, .52, .08, (0, 0, z + .03), mat('#5b4a3a', 1))
     T3.barrel(S, 0, 0, z + .06, 1.0, .40, .52, 'x', SA, 5, .058, .2)
-    for s in (-1, 1): leaf(.84, 1.33, plank_leaf(('#6a3f27', '#75482e', '#5e3722'), '#e0b04a'), open_, s, -.04, .85)
+    for s in (-1, 1): leaf(.84, 1.33 + E, plank_leaf(('#6a3f27', '#75482e', '#5e3722'), '#e0b04a'), open_, s, -.04, .85)
     S.done()
 
 
@@ -285,10 +289,10 @@ def town_plan(cut, pos):
 
 G = dict(size=4, side=20, colours=88, flat=True)
 THINGS = {'foundation1': dict(fn=plot(1), size=1, up=60, flat=True), 'foundationx': dict(fn=plot(4), size=4, up=80, side=40, flat=True), 'foundationy': dict(fn=mirrored(plot(4)), size=4, up=80, side=40, flat=True)}
-for age_, fn_, up_ in (('', gate1, 175), ('_a2', gate2, 175), ('_a3', gate3, 175)):
+for age_, fn_, up_ in (('', gate1, 205), ('_a2', gate2, 210), ('_a3', gate3, 210)):
     for op in (False, True):
         for way in 'xy': f_ = (lambda fn_=fn_, op=op: fn_(op)); THINGS['gate_%s%s%s' % (way, '_open' if op else '', age_)] = dict(fn=f_ if way == 'x' else mirrored(f_), up=up_, **G)
-SHEETS = {'wall': (wall1, 74), 'wall_a3': (wall3, 74)}
+SHEETS = {'wall': (wall1, 86), 'wall_a3': (wall3, 88)}
 for n_, (f_, u_) in SHEETS.items(): THINGS[n_] = dict(fn=lambda f_=f_: f_(3), size=1, up=u_ + 20, side=40, flat=True)      # for the collapse
 if __name__ == '__main__':
     if WHAT in SHEETS and not os.environ.get('FALL'): sheet(*SHEETS[WHAT])

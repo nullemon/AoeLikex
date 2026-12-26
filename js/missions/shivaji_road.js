@@ -29,9 +29,9 @@ export const dindori = {
   places: { along, HILLS, GUNS, middle, part: (T, k) => along(middle(T, k)) }, // for the practice players
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
   land: plain.with({ woods: 'deccan', starts: [M.North, M.East], keep: (x, y) => Math.hypot(x - M.Guns[0], y - M.Guns[1]) > 7 }),
-  story: 'You are <b>Shivaji Maharaj</b>, and you come from Surat. For three days your men plundered that rich port, and nearly half the town burned. The people there will not forget it, and it is nothing to be proud of. But the treasure will pay for your forts. Now it moves slowly through open country. Behind you <b>Daud Khan</b> has marched all night to catch you. He has good guns, but his men are tired and scattered. Keep him busy until the last load is in the hills.',
+  story: '<b>Shivaji Maharaj</b> was on his way home from Surat. For three days his men had plundered that rich port, and nearly half the town had burned. The people there did not forget it, and it was nothing to be proud of. But the treasure would pay for his forts. Now it moved slowly through open country. Behind him <b>Daud Khan</b> had marched all night to catch him. Daud Khan had good guns, but his men were tired and scattered. Keep him busy until the last load is in the hills.',
   hint: 'Keep your riders close to the pack train and leave the enemy’s gun camp alone.',
-  truth: '<b>What happened near Dindori:</b> the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its twenty loads is our own picture.',
+  truth: '<b>What happened near Dindori:</b> the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its thirty loads is our own picture.',
 
   setup(g) {
     begin(g, { s: [LONG * 3 + 1, LONG * 2 + 0.5, LONG], moves: [0, 0, 0], n: 0, next: 0, safe: 0, lost: 0, said: 0 }); know(g, (x, y) => plain.open(x, y) / 2);
@@ -85,7 +85,7 @@ export const dindori = {
 
     // ---- the enemy, one band after another
     if (!T.camp && g.time > 62) { T.camp = 1; ping(g, GUNS); for (const [x, y] of [[-4, -3], [0, -5], [4, -2]]) calm(raise(g, 'camp', 1, Math.round(GUNS.x) + x, Math.round(GUNS.y) + y)); for (const u of [...put(g, 'cannon', 1, GUNS.x, GUNS.y, 2, 2), ...put(g, 'matchlockman', 1, GUNS.x, GUNS.y + 2, 9, 5), ...put(g, 'guardsman', 1, GUNS.x, GUNS.y - 2, 6, 4), ...put(g, 'daudkhan', 1, GUNS.x + 1, GUNS.y - 1)]) { u.gun = 1; u.post = { x: u.x, y: u.y }; } say(g, 'Do not ride at the guns. They cannot follow us.'); }
-    if (!T.back && T.safe >= PART) { T.back = 1; const p = along(HILLS + 4); ping(g, p); put(g, 'marathahorse', 0, p.x, p.y, FRESH, 5); say(g, 'The riders who brought the first loads home are coming back to you.'); }
+    if (!T.back && T.safe >= PART) { T.back = 1; const p = along(HILLS + 4); ping(g, p); put(g, 'marathahorse', 0, p.x, p.y, FRESH, 5); say(g, 'The riders who brought the first loads home are coming back to help.'); }
     if (!T.stand && T.safe >= COMING && T.camp) { // noon: he comes himself, with everybody who has kept up with him
       T.stand = T.n + 100; T.since = g.time; T.quiet = g.time + 75; ping(g, GUNS); const list = [...mine(g, 1, 'daudkhan').filter((u) => !u.fled)]; for (const [type, n] of Object.entries(STAND)) list.push(...put(g, type, 1, GUNS.x - 4, GUNS.y + 5, Math.max(2, Math.round(n * FORCE[g.difficulty])), 6));
       for (const u of list) { u.gun = 0; u.order = null; u.aim = 2; u.home = GUNS; u.band = T.stand; if (!u.def.hero) u.hp = Math.round(u.maxHp * WEARY); } (T.sent ??= {})[T.stand] = list.length;
@@ -95,7 +95,7 @@ export const dindori = {
     const band = BANDS[T.n] || { t: BANDS[BANDS.length - 1].t + (T.n - BANDS.length + 1) * AGAIN, part: [1, 2, 0, 2][T.n % 4], from: T.n % 2 ? EAST : NORTH, men: { mughalhorse: T.stand ? 7 : 9, mughalbow: T.stand ? 2 : 3 } };
     if (g.time > band.t * LATER[g.difficulty] && foes.length < 70 && !(g.time < T.quiet)) {
       T.n++; if (T.stand) T.quiet = g.time + 70; ping(g, band.from); for (const [type, n] of Object.entries(band.men)) for (const u of put(g, type, 1, band.from.x, band.from.y, type === 'ikhlaskhan' ? 1 : Math.max(2, Math.round(n * FORCE[g.difficulty])), 4)) { u.aim = band.part; u.home = band.from; u.band = T.n; u.hp = Math.round(u.maxHp * (u.def.hero ? 1 : WEARY)); }
-      if (T.n === 1) say(g, 'Young Ikhlas Khan is charging without waiting for his friends!', true); else if (T.n === 2) say(g, 'Prataprao, turn round and hold the rear.', true); else say(g, `Riders are coming! ${NAME[band.part]} is in danger.`, true);
+      if (T.n === 1) say(g, 'Young Ikhlas Khan is charging without waiting for his friends!', true); else if (T.n === 2) say(g, 'Let Prataprao Gujar turn round and hold the rear.', true); else say(g, `Riders are coming! ${NAME[band.part]} is in danger.`, true);
     }
     const young = mine(g, 1, 'ikhlaskhan')[0]; if (young && young.fled) { once('young', 'Ikhlas Khan is wounded. His friends lead him away.'); if (far(young, EAST) < 5) leave(g, young); else go(g, [young], EAST); }
     const left = {}; for (const u of foes) if (u.band) (left[u.band] ??= []).push(u); (T.sent ??= {})[T.n] ??= left[T.n]?.length || 0;
@@ -125,7 +125,7 @@ export const dindori = {
   signs: (g) => mine(g, 0, 'packload').filter((u) => u.led).map((u) => ({ x: u.x, y: u.y, art: 'i_cart.png', edge: true, small: true })),
 
   ending(g) {
-    const T = g.task; if (g.over === 'victory') return ['The road home', 'The last loads disappear among the hills, and Daud Khan is too tired to follow. The road home is open.'];
-    return T.end === 'fallen' ? ['Shivaji Maharaj is struck down', 'His riders carry him away, and nobody thinks of the loads any more.'] : ['The road is closed', 'The train is broken up and the road is closed. The forts will have to wait for their money.'];
+    const T = g.task; if (g.over === 'victory') return ['The road home', 'The last loads disappeared among the hills, and Daud Khan was too tired to follow. The road home was open.'];
+    return T.end === 'fallen' ? ['Shivaji Maharaj is wounded and carried away', 'His riders carry him away, and nobody thinks of the loads any more.'] : T.end === 'evening' ? ['Night falls on the road', 'By evening the train had not reached the hills, and in the dark nobody could guard it. Keep riders beside every part of the train, so that it never stands still.'] : ['The road is closed', 'The train was broken up and the road was closed. The forts had to wait for their money.'];
   },
 };

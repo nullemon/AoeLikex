@@ -7,7 +7,7 @@ import country from '../lands/umrani.js';
 
 const M = country.marks, LINE = tiles(M.Line), CAMP = tiles(M.Camp), WATER = [['the west pool', tiles(M.West), 2.2], ['the lake', tiles(M.Tank), 3.6], ['the east pool', tiles(M.East), 2.2]].map(([name, at, r]) => ({ name, ...at, r }));
 const ARMY = tiles(M.Army), PASS = tiles(M.Pass), NORTH = tiles(M.North), ENEMY = tiles(M.Enemy), THROUGH = [M.Enemy, [38, 43], M.Pass, [25, 31], M.Army, M.North], ROUND = [[24, 66], [9, 62], [0, 47], [2, 34], M.North]; // through the pass, and round the western end of the ridge
-const FORCE = { easy: 0.68, standard: 0.92, hard: 0.97 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
+const FORCE = { easy: 0.68, standard: 0.92, hard: 0.94 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
 const EVENING = 330, DRINKS = { easy: 26, standard: 18, hard: 15 }; // seconds of sun; when so many of theirs have drunk, the sun fights for nobody any more
 const DRY = 100 / 165, SIP = 13, LOW = 30, AT = 4; // how fast a horse gets thirsty and drinks; below LOW it grows weak; so near the bank it can drink
 const RUSH = [[26, 1, 6], [62, 0, 7], [98, 2, 7], [134, -1, 8], [166, -1, 8], [200, 0, 6], [203, 2, 6], [240, -1, 10], [274, 1, 7], [277, -1, 7]]; // second, which water (-1: the one that is watched least), how many
@@ -23,9 +23,9 @@ export const umrani = {
   places: { LINE, CAMP, WATER, ARMY, PASS, NORTH, ENEMY, WEST: tiles([0, 47]), bank }, // for the practice players
   names: ['Marathas', 'Bijapur'], flags: ['maratha', 'bijapur'], nobuild: true, notrain: true, weather: 'fair',
   land: country.with({ starts: [M.Line, M.Camp], keep: (x, y) => Math.hypot(x - M.Camp[0], y - M.Camp[1]) > 11 && WATER.every((w) => Math.hypot(x + O - w.x, y + O - w.y) > w.r + 5) }),
-  story: 'You are <b>Prataprao Gujar</b>, first general of Shivaji Maharaj. For two nights you have ridden in secret, and now your horsemen stand all around <b>Bahlol Khan</b> at Umrani. He is a hard fighter and his Afghans will not run. But you hold the water, and it is April. The sun will fight for you. By evening he will send someone to talk. Think well about your answer. Your king writes sharp letters, and one day you may have to ride with what you decide.',
+  story: '<b>Prataprao Gujar</b> was the first general of Shivaji Maharaj. For two nights he had ridden in secret, and now his horsemen stood all around <b>Bahlol Khan</b> at Umrani. Bahlol Khan was a hard fighter, and his Afghans would not run. But the Marathas held the water, and it was April. The sun would fight for them. By evening Bahlol Khan would send someone to talk. Think well about the answer. The Maharaj wrote sharp letters, and one day Prataprao might have to ride with what was decided.',
   hint: 'Stand between the enemy and the water, and later keep the army together when its general is gone.',
-  truth: '<b>What happened at Umrani and Nesari:</b> after a long, thirsty day Prataprao let Bahlol Khan go, and Bahlol Khan came back. Chhatrapati Shivaji Maharaj wrote to his general in anger: win, or never show me your face again. In February 1674 Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died. A letter written at Shivaji Maharaj’s court a few weeks later says so. It names Anandrao as the man who rallied the army. Hambirrao became commander only in April; our battle brings him in earlier. Shivaji Maharaj mourned deeply, and Prataprao’s daughter later married his son Rajaram Maharaj. On 6 June 1674 Shivaji Maharaj was crowned at Raigad.',
+  truth: '<b>What happened at Umrani and Nesari:</b> after a long, thirsty day Prataprao Gujar let Bahlol Khan go, and Bahlol Khan came back. Shivaji Maharaj wrote to his general in anger: win, or never show me your face again. In February 1674 Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died. A letter written at Shivaji Maharaj’s court a few weeks later says so. It names Anandrao as the man who rallied the army. Hambirrao became commander only in April; our battle brings him in earlier. Shivaji Maharaj mourned deeply, and Prataprao’s daughter later married his son Rajaram Maharaj. On 6 June 1674 Shivaji Maharaj was crowned at Raigad.',
 
   setup(g) {
     begin(g, { part: 1, sun: 0, drank: 0, n: 0 }); know(g, (x, y) => (x + y > 112 ? country.open(x, y) / 2 : 9));
@@ -54,7 +54,7 @@ export const umrani = {
     const P = hero(g, 'prataprao', 'Prataprao Gujar'), us = soldiers(g, 0), foes = soldiers(g, 1), limit = DRINKS[g.difficulty]; T.sun = Math.min(1, g.time / EVENING);
     if (!P) { T.end = 'prataprao'; g.over = 'defeat'; return; }
     if (!mine(g, 0, 'anandrao').length) once('anandrao', 'Anandrao is wounded and rides away.', true); for (const u of mine(g, 0, 'anandrao')) if (u.fled) leave(g, u);
-    if (g.time > 3) once('m1', 'Good morning, Bahlol Khan. The water is behind us.'); if (g.time > 15) once('m2', 'Their horses can smell it. Hold the line.');
+    if (g.time > 3) once('m1', 'Morning. Bahlol Khan wakes, and the Marathas stand between him and the water.'); if (g.time > 15) once('m2', 'Their horses can smell it. Hold the line.');
     this.thirst(g, T, dt); if (us.filter((u) => u.wet < LOW + 12).length > 4) once('own', 'Our own horses are thirsty too. Let them drink by turns!', true);
     const next = RUSH[T.n]; if (next && g.time > next[0]) {
       T.n++; const watch = (w) => us.filter((u) => far(u, w) < 13).length, k = next[1] >= 0 ? next[1] : [0, 1, 2].reduce((a, b) => (watch(WATER[b]) < watch(WATER[a]) ? b : a)), w = WATER[k], from = { x: CAMP.x + (k === 2 ? 1 : k ? -6 : -2), y: CAMP.y + (k === 2 ? -9 : k ? -3 : 8) };
@@ -69,7 +69,7 @@ export const umrani = {
     if (T.drank >= limit) { T.end = 'water'; g.over = 'defeat'; return; } if (us.length < 7) { T.end = 'few'; g.over = 'defeat'; return; }
     if (g.time > EVENING) {
       T.part = 2; T.since = g.time; for (const u of foes) if (!u.host) { u.goes = undefined; u.home = 1; u.order = null; }
-      const [r] = put(g, 'bijapurhorse', 1, CAMP.x - 8, CAMP.y); Object.assign(r, { fled: true, envoy: 1 }); T.tent = { x: LINE.x + 3, y: LINE.y + 1 }; say(g, 'Evening. A rider asks to speak to you.'); ping(g, r);
+      const [r] = put(g, 'bijapurhorse', 1, CAMP.x - 8, CAMP.y); Object.assign(r, { fled: true, envoy: 1 }); T.tent = { x: LINE.x + 3, y: LINE.y + 1 }; say(g, 'Evening. A rider asks to speak to Prataprao.'); ping(g, r);
     }
   },
   keeps(g, u, us, r) { // the main army stands at its tents, and beats off whoever comes too near
@@ -82,11 +82,11 @@ export const umrani = {
     const us = soldiers(g, 0), foes = soldiers(g, 1), r = mine(g, 1).find((u) => u.envoy), P = hero(g, 'prataprao', 'Prataprao Gujar'); this.thirst(g, T, dt, 0.2);
     if (!P) { T.end = 'prataprao'; g.over = 'defeat'; return; }
     for (const u of foes) { if (u.home) { if (far(u, CAMP) < 7) leave(g, u); else go(g, [u], CAMP); } else if (u.host && T.choice !== 'fight' && !T.goes) this.keeps(g, u, us, 7); }
-    if (!T.choice) { if (r) { if (far(r, T.tent) > 2) go(g, [r], T.tent); else { if (!T.asks) { T.asks = g.time; say(g, 'He asks for his life and his army’s, and gives his word: never again against your king.'); } still(r); } } if (T.asks && g.time > T.asks + 90) this.act(g, 'truce'); return; }
+    if (!T.choice) { if (r) { if (far(r, T.tent) > 2) go(g, [r], T.tent); else { if (!T.asks) { T.asks = g.time; say(g, 'He asks for his life and his army’s, and gives his word: never again against the Maharaj.'); } still(r); } } if (T.asks && g.time > T.asks + 90) this.act(g, 'truce'); return; }
     if (r) { if (far(r, CAMP) < 9) leave(g, r); else go(g, [r], CAMP); }
     if (T.choice === 'truce') { // he rides off to the east
       const out = tiles([128, 62]); T.goes = 1; for (const u of foes) if (u.host) { u.scanT = 3; if (far(u, out) < 7) leave(g, u); else go(g, [u], out); }
-      if (g.time > T.chosen + 13) once('letter', 'A letter from the king: do not show me your face again until you have won.', true); if (g.time > T.chosen + 24) this.nesari(g, T);
+      if (g.time > T.chosen + 13) once('letter', 'A letter from the Maharaj to Prataprao Gujar: “Do not show me your face again until you have won.”', true); if (g.time > T.chosen + 24) this.nesari(g, T);
     } else { // sunset: he breaks through to the lake
       const w = WATER[1], K = mine(g, 1, 'bahlolkhan')[0], out = tiles([44, 84]);
       for (const u of foes) if (u.host && !u.home) {
@@ -95,7 +95,7 @@ export const umrani = {
       }
       if (K && K.fled) { K.scanT = 3; if (far(K, out) < 6) leave(g, K); else go(g, [K], out); }
       if (us.length < 6) { T.end = 'few'; g.over = 'defeat'; return; }
-      if (!foes.some((u) => u.host) || g.time > T.chosen + 125) { T.broke ??= g.time; once('broke', 'Bahlol Khan has cut his way out. The ground is ours.'); if (g.time > T.broke + 8) once('letter', 'A letter from the king: do not show me your face again until you have won.', true); if (g.time > T.broke + 18) this.nesari(g, T); }
+      if (!foes.some((u) => u.host) || g.time > T.chosen + 125) { T.broke ??= g.time; once('broke', 'Bahlol Khan has cut his way out. The ground is ours.'); if (g.time > T.broke + 8) once('letter', 'A letter from the Maharaj to Prataprao Gujar: “Do not show me your face again until you have won.”', true); if (g.time > T.broke + 18) this.nesari(g, T); }
     }
   },
 
@@ -117,10 +117,10 @@ export const umrani = {
     if (!T.down) { // nobody can call him back
       if (t > 5) for (const u of seven) { const e = nearest(u, van); if (e && far(u, e) < 5) { if (u !== P) u.fled = false; if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], e); T.met ??= g.time; } else this.ride(g, u); }
       for (const u of van) { const e = nearest(u, seven.filter((v) => !v.fled)); if (e && far(u, e) < 9) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], e); } else still(u); }
-      if (T.met && (g.time > T.met + 16 || seven.length <= 1)) { for (const u of seven) leave(g, u); T.down = g.time; ping(g, ENEMY); say(g, 'All seven are down. Your army is losing courage.', true); for (const u of us) if (u !== H) u.heart = 22 + (u.id * 53) % 40; }
+      if (T.met && (g.time > T.met + 16 || seven.length <= 1)) { for (const u of seven) leave(g, u); T.down = g.time; ping(g, ENEMY); say(g, 'All seven are down. The army is losing courage.', true); for (const u of us) if (u !== H) u.heart = 22 + (u.id * 53) % 40; }
       return;
     }
-    const d = g.time - T.down; if (d > 5) once('voice', 'Hambirrao, they need a voice. Give them yours.');
+    const d = g.time - T.down; if (d > 5) once('voice', 'The men need a voice. Bring Hambirrao Mohite to them.');
     // courage: it goes where the enemy is and Hambirrao is not
     const all = mine(g, 0).filter((u) => u !== H && u.heart !== undefined); T.mean = 0;
     for (const u of all) {
@@ -129,7 +129,7 @@ export const umrani = {
         if (far(u, NORTH) < 4) { leave(g, u); T.gone++; continue; } go(g, [u], NORTH); continue;
       }
       u.heart = Math.max(0, Math.min(100, u.heart + (close ? 3.2 : foe ? -1.7 : -0.45) * dt)); T.mean += u.heart;
-      if (u.heart <= 0 && u.def.hero) u.heart = 20; else if (u.heart <= 0) { u.runs = 1; u.fled = true; u.order = null; if (!T.told.run) once('run', 'Our men are running! Ride to them, Hambirrao, before they are over the hill.', true); }
+      if (u.heart <= 0 && u.def.hero) u.heart = 20; else if (u.heart <= 0) { u.runs = 1; u.fled = true; u.order = null; if (!T.told.run) once('run', 'Our men are running! Bring Hambirrao Mohite to them before they are over the hill.', true); }
     }
     us = soldiers(g, 0); T.mean /= Math.max(1, us.length - 1); T.runs = all.filter((u) => u.runs && !u.dead).length;
     // Bahlol Khan's advance
@@ -152,7 +152,7 @@ export const umrani = {
   acts(g) {
     const T = g.task; if (T.part === 1) { const n = soldiers(g, 0).filter((u) => u.wet < 60 && !u.sent).length; return n ? [{ key: 'drink', label: `Let the thirsty drink (${n})` }] : []; }
     if (T.part === 2) return T.asks && !T.choice ? [{ key: 'truce', label: 'Let him go on his word' }, { key: 'fight', label: 'No. Let him fight' }] : [];
-    return T.down && !(g.time < T.voice + VOICE) ? [{ key: 'voice', label: 'Give them your voice' }] : [];
+    return T.down && !(g.time < T.voice + VOICE) ? [{ key: 'voice', label: 'Let Hambirrao Mohite call out to them' }] : [];
   },
   act(g, key) {
     const T = g.task, us = soldiers(g, 0);
@@ -172,14 +172,14 @@ export const umrani = {
     if (T.part === 1) return [{ text: `Hold until evening: ${clock(Math.max(0, EVENING - g.time))}`, bar: g.time / EVENING }, { text: `Enemies who drank: ${T.drank} of ${DRINKS[g.difficulty]}`, bar: T.drank / DRINKS[g.difficulty], bad: T.drank > DRINKS[g.difficulty] / 2 }, `Thirsty horses of yours: ${us.filter((u) => u.wet < LOW + 12).length} of ${us.length}`, man('Prataprao Gujar', P)];
     if (T.part === 2) return [!T.choice ? 'Decide on his truce' : T.choice === 'truce' ? 'Bahlol Khan marches away' : 'Hold the lake at sunset', man('Prataprao Gujar', P)];
     if (!T.down) return ['Prataprao rides out', man('Hambirrao Mohite', H)];
-    return [`Bodies still to come: ${ADVANCE.length - T.wave}`, { text: 'Courage of the army', bar: (T.mean || 0) / 100, bad: T.mean < 35 }, ...(T.runs ? [{ text: `Men running away: ${T.runs}`, bad: true, bar: T.runs / us.length }] : []), ...(T.passed ? [`Enemies past you: ${T.passed} of ${BAD}`] : []), ...(g.time < T.voice + VOICE ? [{ text: 'He draws breath', bar: (g.time - T.voice) / VOICE }] : []), man('Hambirrao Mohite', H)];
+    return [`Bodies still to come: ${ADVANCE.length - T.wave}`, { text: 'Courage of the army', bar: (T.mean || 0) / 100, bad: T.mean < 35 }, ...(T.runs ? [{ text: `Men running away: ${T.runs}`, bad: true, bar: T.runs / us.length }] : []), ...(T.passed ? [`Enemies past our line: ${T.passed} of ${BAD}`] : []), ...(g.time < T.voice + VOICE ? [{ text: 'He draws breath', bar: (g.time - T.voice) / VOICE }] : []), man('Hambirrao Mohite', H)];
   },
   risks: (g) => { const T = g.task; return T.part < 3 ? [alive('Prataprao Gujar', mine(g, 0, 'prataprao')[0])] : [alive('Hambirrao Mohite', mine(g, 0, 'hambirrao')[0]), T.gone > 0 && { text: `Men gone ${T.gone}`, bad: true, more: true }]; },
   rings(g) { const T = g.task; if (T.part === 1) return WATER.map((w, k) => ({ x: w.x, y: w.y, r: w.r + AT, bad: soldiers(g, 1).some((u) => u.goes === k && !u.full) })); const H = mine(g, 0, 'hambirrao')[0]; return T.part === 3 && T.down && H ? [{ x: H.x, y: H.y, r: NEAR }] : []; },
   night: (g) => { const T = g.task; return T.part === 1 ? over(g, EVENING - 50, 1e9, 160) * 0.5 : T.part === 2 ? Math.min(0.6, 0.16 + (g.time - T.since) / 240) : 0; },
 
   ending(g) {
-    const T = g.task; if (g.over === 'victory') return ['Bahlol Khan turns back', 'The army stands, and Bahlol Khan turns back. Seven saddles are empty tonight.'];
-    return { prataprao: ['Prataprao is struck down', 'Nobody holds the line at the water any more, and Bahlol Khan’s horses drink.'], water: ['They have reached the water', 'Bahlol Khan’s horses have drunk. Now the sun fights for nobody, and his army is the stronger one.'], few: ['Too few', 'There are too few riders left to stand between an army and its water.'] }[T.end] || ['The army breaks up', 'Without its general the army has broken up. The road to Panhala lies open to Bahlol Khan.'];
+    const T = g.task; if (g.over === 'victory') return ['Bahlol Khan turns back', 'The army stood, and Bahlol Khan turned back. Seven saddles were empty that night.'];
+    return { prataprao: ['Prataprao is wounded and carried away', 'Nobody holds the line at the water any more, and Bahlol Khan’s horses drink.'], water: ['They have reached the water', 'Bahlol Khan’s horses have drunk. Now the sun fights for nobody, and his army is the stronger one.'], few: ['Too few', 'There are too few riders left to stand between an army and its water.'] }[T.end] || ['The army breaks up', 'Without its general the army had broken up. The road to Panhala lay open to Bahlol Khan.'];
   },
 };

@@ -19,7 +19,7 @@
    "The Sultan’s banner is turning back!"
   ],
   "won": "Ibrahim Lodi left the field, and his army followed him. The Maharana had paid for this day with an arm and a leg, and he still sat upright.",
-  "lost": "The Maharana had fallen, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan.",
+  "lost": "The Maharana was carried from the field, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan.",
   "truth": "<b>What happened at Khatoli:</b> Maharana Sanga won. After about five hours, it is said, the army of Delhi fled, and the Sultan with it. A Lodi prince was captured and, it is told, set free for a ransom. Some say today that it was Ibrahim himself, but the older books we read do not. The Maharana lost an arm to a sword, and an arrow lamed him for life. An older book blames a cannonball. According to tradition he later sat down on the floor before his nobles, because, he said, a man without an arm should not be king. They took him by the hand and led him back to the throne.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rana_Sanga",
@@ -88,7 +88,7 @@
    "Bring the Maharana to him. A king should yield to a king."
   ],
   "won": "Mahmud was a prisoner, and he was alive. The Maharana had him carried to his own tent, and his wounds were dressed.",
-  "lost": "This was not the day that the Maharana wanted. A dead king leaves a feud behind, and a dead Maharana leaves Mewar without a head.",
+  "lost": "This was not the day that the Maharana wanted. A king struck down leaves a feud behind, and a wounded Maharana leaves Mewar without its leader.",
   "truth": "<b>What happened at Gagron:</b> Maharana Sanga won. Mahmud attacked at once with tired men, against the advice of the general from Gujarat. At the end he charged with only ten riders, and was taken covered with wounds. The Maharana took him to his own tent, had him nursed, and brought him to Chittor. After some months, most say three or six, he sent him home with an escort. Mahmud gave up his crown cap and golden belt and, it is said, a son as hostage. A history from Gujarat thinks that the Maharana was so gentle because he feared the neighbouring sultans. Others praised him. He kept a large part of Malwa.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Gagron",
@@ -150,7 +150,7 @@
   "hint": "Stay away from the front of the wagons, break one wing and take the guns from behind.",
   "goals": [
    "Break one of Babur’s wings",
-   "Take the guns, or make Babur leave the battlefield",
+   "Take the guns from behind",
    "Maharana Sanga must live"
   ],
   "messages": [
@@ -162,7 +162,7 @@
    "The carts are moving forward, and the guns with them.",
    "One wing is breaking. Now turn on the guns!"
   ],
-  "won": "The guns were silent, and Babur’s banner moved back towards Agra. Nobody had thought that the wagons could be beaten.",
+  "won": "A wing of Babur’s army was broken, and the guns behind the wagons were silent. Maharana Sanga had been carried from the field, and he lived. Nobody had thought that the wagons could be reached.",
   "lost": "The Maharana was carried from the field, and the guns went on firing. Without him the great army fell apart.",
   "truth": "<b>What happened at Khanwa:</b> Babur won. Maharana Sanga’s horsemen charged for hours, but fresh troops, cannon and long guns broke them. The Maharana was hit and carried away unconscious. According to tradition a Jhala chief took his place under the royal umbrella. Hasan Khan and many chiefs died. After the battle Babur had a tower built from the heads of the dead, as some rulers of his homeland did. Later books say that Silhadi changed sides. This is doubtful: Babur’s own report names Silhadi’s son among the Maharana’s dead. The Maharana vowed not to enter Chittor before he had beaten Babur. He died in 1528, reportedly poisoned by nobles who wanted no more war. His grandson was Maharana Pratap.",
   "sources": [

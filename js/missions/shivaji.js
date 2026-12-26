@@ -11,6 +11,9 @@ export { pune } from './shivaji_pune.js';
 export { umberkhind } from './shivaji_umber.js';
 export { sinhagad } from './shivaji_sinha.js';
 export { panhala1673 } from './shivaji_sixty.js';
+export { lastride } from './shivaji_last.js';
+export { vellore } from './shivaji_vellore.js';
+export { ponda } from './shivaji_ponda.js';
 export { umrani } from './shivaji_umrani.js';
 export { salher } from './shivaji_salher.js';
 export { dindori } from './shivaji_road.js';
@@ -41,7 +44,7 @@ const sides = (at, men) => { // are they pressed from two sides? the widest gap 
 export const pratapgad = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
   land: javli.with({ sights: [['well', 14.5, 58.5], ['haystack', 5.5, 52.5], ['haystack', 22.5, 53.4], ['cart', 19.5, 58.6], ['neem_1', 27.5, 54.5], ['mango_2', 3.4, 60.4], ['peepal_2', 13.5, 52.6], ['tuft1', 24.5, 57.5], ['tuft2', 7.5, 60.5], ['flowerA', 26.4, 57.4], ['tuft1', 17.4, 53.4], ['shrub', 29.2, 52.3], ['tuft2', 2.4, 56.4]], woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
-  story: 'You are <b>Shivaji Maharaj</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad. Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet. Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for the signal gun of the fort. Place them well, then give the sign.',
+  story: 'Afzal Khan, one of the best generals of Bijapur, had come into these hills to end the small kingdom of <b>Shivaji Maharaj</b>. The Maharaj asked for a meeting under the fort of Pratapgad. Now Afzal Khan was dead, and Shivaji Maharaj was alive. Who struck first will be argued about for centuries. Down in the valley the army of Bijapur was resting. It had heard nothing yet. The Maharaj’s men lay hidden in the forest, and among them was Kanhoji Jedhe, whom Bijapur had called to its own side. They were waiting for the signal gun of the fort. Place them well, then give the sign.',
   hint: 'Move your hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.',
 
   setup(g) {
@@ -74,7 +77,7 @@ export const pratapgad = {
       const hurt = g.ents.some((u) => u.kind === 'unit' && u.lastHit);
       if (T.seen > 4 || hurt || g.time > SECRET) {
         T.gun = g.time; T.woke = g.time + (hurt || T.seen > 4 ? 6 : 1); T.plain = 1;
-        say(g, g.time > SECRET && !hurt ? 'A man has run down with the news: Afzal Khan is dead! The camp is taking up arms.' : 'You have been seen! Drums beat in the camp. There will be no surprise now.', true);
+        say(g, g.time > SECRET && !hurt ? 'A man has run down with the news: Afzal Khan is dead! The camp is taking up arms.' : 'They have seen our men! Drums beat in the camp. There will be no surprise now.', true);
       }
     }
 
@@ -92,7 +95,7 @@ export const pratapgad = {
       const need = k > 3 ? (q.ring && g.time - q.ring < 12 ? 0.4 : 0.25) : asleep ? (q.ring && g.time - q.ring < 12 ? 0.55 : 0.4) : (q.ring && g.time - q.ring < 12 ? 0.28 : 0.18);
       if (men.length > q.n * need) return;
       q.broken = g.time; T.spared += men.length; for (const u of men) { u.fled = true; u.off = 1; u.order = null; }
-      say(g, k === 3 ? 'The drivers make their elephants kneel. They are yours!' : `${def.name[0].toUpperCase()}${def.name.slice(1)} ${k === 0 || k === 2 ? 'are' : 'is'} beaten${q.ring ? ' from two sides' : ''}. ${men.length > 1 ? 'They throw down their weapons. Let them go.' : ''}`);
+      say(g, k === 3 ? 'The drivers make their elephants kneel. They are ours!' : `${def.name[0].toUpperCase()}${def.name.slice(1)} ${k === 0 || k === 2 ? 'are' : 'is'} beaten${q.ring ? ' from two sides' : ''}. ${men.length > 1 ? 'They throw down their weapons. Let them go.' : ''}`);
       ping(g, at);
     });
     if (T.gun && g.time > T.gun + RESERVE - 13 && !T.rode) { // the horse was told to wait for the outcome of the meeting, and came late
@@ -133,10 +136,10 @@ export const pratapgad = {
   rings: (g) => (g.task.shown && !g.task.gun && g.time < g.task.shown + 13 ? [0, 1, 2, 3, 4].flatMap((k) => { const b = soldiers(g, 0).filter((u) => u.band === k); return b.length ? [{ x: b.reduce((q, u) => q + u.x, 0) / b.length, y: b.reduce((q, u) => q + u.y, 0) / b.length, r: 3.2 }] : []; }) : []),
   risks: (g) => [alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), atLeast(soldiers(g, 0).length, 5, true)],
 
-  truth: '<b>What happened on 10 November 1659:</b> Chhatrapati Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how. The Maratha accounts say that he embraced Shivaji Maharaj and stabbed him, and that the Maharaj, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that the Maharaj came with false humility and struck first. Neither account is neutral. Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken. Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home. Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there. The ground itself had been won in a darker way: Shivaji Maharaj had taken this valley, Javli, in 1656 from its lord Chandrarao More, who was killed. The historian Jadunath Sarkar writes that it was done by treachery.',
+  truth: '<b>What happened on 10 November 1659:</b> Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how. The Maratha accounts say that he embraced Shivaji Maharaj and stabbed him, and that the Maharaj, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that the Maharaj came with false humility and struck first. Neither account is neutral. Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken. Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home. Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there. The ground itself had been won in a darker way: Shivaji Maharaj had taken this valley, Javli, in 1656 from its lord Chandrarao More, who was killed. The historian Jadunath Sarkar writes that it was done by treachery.',
   ending(g) {
     const T = g.task, { won, lost } = { won: g.stats[1].lost, lost: g.stats[0].lost };
-    if (g.over === 'victory') return ['The valley is yours', `${T.spared} men were let go. ${won} of theirs and ${lost} of yours are dead. The elephants walk up to the fort.`];
-    return T.end === 'spent' ? ['The forest is empty', 'Too few of your men are left. You climb back to the fort, and Bijapur keeps the valley.'] : ['Shivaji Maharaj is struck down', 'His men carry him up to the fort. Without him the bands melt away into the hills.'];
+    if (g.over === 'victory') return ['The valley is won', `${T.spared} men were let go. ${won} of theirs and ${lost} of ours are dead. The elephants walk up to the fort.`];
+    return T.end === 'spent' ? ['The forest is empty', 'Too few men are left. The Maharaj climbs back to the fort, and Bijapur keeps the valley.'] : ['Shivaji Maharaj is wounded and carried away', 'His men carry him up to the fort. Without him the bands melt away into the hills.'];
   },
 };
