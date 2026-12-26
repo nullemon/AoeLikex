@@ -12,7 +12,7 @@ const M = coast.marks, [X0, Y0] = coast.plan.wall[0], [X1, Y1] = coast.plan.wall
 const HEART = tiles([67.5, 54.5]), NGATE = tiles([68.5, 61]), SGATE = tiles([69.5, 47]), FORWARD = tiles(M.Forward), DUTCH = tiles(M.DutchCamp), KOLLAM = tiles(M.KollamCamp), POST = tiles([81, 13]), RIDERS = tiles(M.Riders), POWDER = tiles([71.5, 51.5]), HOUSE = tiles([64, 51]);
 const NORTH = [M.DutchCamp, M.Edava, [60, 71.8], [66.6, 66.6], [68.5, 63.5], [67.5, 54.5]], INLAND = [M.KollamCamp, [27.4, 46.4], M.Ferry, [54.5, 39.9], [66, 43], [69.5, 45], [67.5, 54.5]]; // the upper road to the north gate; the inland road to the south gate
 const FORCE = { easy: 0.7, standard: 1, hard: 1.08 }, lot = (g, n) => (n ? Math.max(1, Math.round(n * FORCE[g.difficulty])) : 0);
-const WAVER = 0.45, THROW = 6.5, FUSE = 4, ALONE = { easy: 45, standard: 30, hard: 26 }, GONE = 15, RESERVE = { n: 8, after: 20 }; // how far a grenade flies, and how long they need near the powder; seconds the riders may have the border post to themselves; seconds the fort may be without a defender
+const WAVER = 0.45, THROW = 6.5, FUSE = 4, ALONE = { easy: 55, standard: 40, hard: 32 }, GONE = 25, RESERVE = { n: 8, after: 20 }; // how far a grenade flies, and how long they need near the powder; seconds the riders may have the border post to themselves; seconds the fort may be without a defender
 // What comes at the fort. t: second; n: by the upper road, s: by the inland road. k: Nairs of Kollam and Kayamkulam, m: soldiers of the Company, b: grenadiers, a: archers, gun, hackert
 const ATTACKS = [
   { t: 46, n: { k: 10 }, say: 'Kollam’s men are on the upper road. They are coming for the north gate.' },
@@ -35,11 +35,12 @@ export const varkala = {
   names: ['Travancore', 'Dutch Company'], flags: ['travancore', 'dutch'], nobuild: true, notrain: true, weather: 'fair', most: 90,
   land: coast.with({
     starts: [M.Stockade, M.DutchCamp], sights: [['well', 65.5, 57.5], ['haystack', 75.5, 55.5], ['pots', 64.5, 50.5], ['cart', 83.5, 15.5], ['haystack', 79.5, 9.5], ['well', 87.5, 38.5], ['cart', 50.5, 82.5], ['campfire', 30.5, 86.5], ['campfire', 16.5, 59.5]],
-    keep: (x, y) => (x > X0 - 6 && x < X1 + 6 && y > Y0 - 6 && y < Y1 + 7) || [M.DutchCamp, M.KollamCamp, M.Forward, [81, 13], M.Riders].some(([a, b]) => Math.hypot(x - a, y - b) < 9) || Math.hypot(x - M.Temple[0], y - M.Temple[1]) < 5,
+    keep: (x, y) => (x > X0 - 6 && x < X1 + 6 && y > Y0 - 6 && y < Y1 + 7) || [M.DutchCamp, M.KollamCamp, M.Forward, [81, 13], M.Riders].some(([a, b]) => Math.hypot(x - a, y - b) < 9) || Math.hypot(x - M.Temple[0], y - M.Temple[1]) < 6 || Math.hypot(x - M.Papanasam[0], y - M.Papanasam[1]) < 6,
+    grow(x, y, rnd) { const it = coast.grow.call(this, x, y, rnd); return Math.hypot(x - M.Temple[0], y - M.Temple[1]) < 4.6 ? 'tree' : it; }, // the Janardana temple: a grove closes its ground, so that no soldier of either side walks or fights on it
   }),
-  story: 'The Dutch bought pepper on this coast and wanted to say what it cost. <b>Maharaja Marthanda Varma</b>, ruler of Travancore, stood in their way. He no longer listened to them, and he had taken the lands of small rulers who sold to them. Their governor threatened to invade him. The Maharaja answered that he was thinking of invading Europe himself. Now Dutch soldiers were marching from Kollam, with the armies of Kollam and Kayamkulam beside them. And word came that the horsemen of Chanda Sahib were at his southern border. He had one army. Divide it well.',
+  story: 'The Dutch bought pepper on this coast and wanted to say what it cost. <b>Maharaja Marthanda Varma</b>, ruler of Travancore, stood in their way. He no longer listened to them, and he had taken the lands of small rulers who sold to them. Their governor threatened to invade Travancore. The Maharaja answered that he was thinking of invading Europe himself. Now Dutch soldiers were marching from Kollam, with the armies of Kollam and Kayamkulam beside them. And word came that the horsemen of Chanda Sahib were at his southern border. He had one army. Divide it well.',
   hint: 'Hold the wooden fort at Varkala with half the men while the others ride south and come back.',
-  truth: '<b>What happened that winter:</b> it went badly. On 12 November 1739 a hand grenade blew up the powder store near Kollam, and the Travancore army fled. It dug in on the hill of Varkala, but Chanda Sahib was coming in the south, and by 22 December the hill was given up. In February 1740 the Dutch forced the river at Attingal, but not the palace behind it. A Dutch diary says that of Kollam’s 8,000 men fewer than 800 stayed. Then the Dutch waited for more soldiers, and few came. His neighbours had reason to fear Maharaja Marthanda Varma: he had put to death many great nobles, forty-two by one account.',
+  truth: '<b>What happened that winter:</b> it went badly. On 12 November 1739 a hand grenade blew up the powder store near Kollam, and the Travancore army fled. It dug in on the hill of Varkala, but Chanda Sahib was coming in the south, and by 22 December the hill was given up without a fight. The battle for the fort is ours. In February 1740 the Dutch forced the river at Attingal, but not the palace behind it. A Dutch diary says that of Kollam’s 8,000 men fewer than 800 stayed. Then the Dutch waited for more soldiers, and few came. His neighbours had reason to fear the Maharaja: he had put to death many great nobles, forty-two by one account.',
   setup(g) {
     begin(g, { rode: [], came: [], wave: 0, body: 0, beaten: 0, south: 0, alone: 0, gone: 0, fuse: 0, blown: 0, back: 0, told: {} }); know(g, coast.open);
     clear(g, (e) => (e.x > FORT.x0 - 4 && e.x < FORT.x1 + 5 && e.y > FORT.y0 - 4 && e.y < FORT.y1 + 5) || far(e, FORWARD) < 7 || far(e, DUTCH) < 9 || far(e, KOLLAM) < 8 || far(e, POST) < 8 || far(e, RIDERS) < 6);
@@ -70,7 +71,7 @@ export const varkala = {
     for (const u of mine(g, 0, 'stockadegun')) { if (u.order && u.order.t !== 'attack') u.order = null; if (T.blown) u.cooldown = Math.max(u.cooldown, 2); } // the guns stay where they are; without powder they are silent
 
     // ---- the first minute
-    if (g.time > 2) once('m1', 'The powder store near Kollam has blown up! Fall back.', FORWARD, true);
+    if (g.time > 2) once('m1', 'The powder store near Kollam has blown up! The army falls back.', FORWARD, true);
     if (g.time > 9) once('m2', 'Fall back to Varkala. The wooden fort must hold.', HEART);
     if (g.time > 30) once('m3', 'A rider from the south: Chanda Sahib is over the border.', POST, true);
     if (g.time > 39) once('m4', 'Half the army goes south. The other half stays here.', POST);
@@ -90,6 +91,7 @@ export const varkala = {
     for (const u of mine(g, 1)) if (u.home) { const to = u.type === 'carnatichorse' ? RIDERS : u.side === 's' || u.from === 's' ? KOLLAM : DUTCH; if (far(u, to) < 6 || g.time > u.home + 45) leave(g, u); else if (!u.order || u.order.t !== 'move') g.cmdMove([u], to.x, to.y, false); }
     if (T.body > T.beaten && !riders.some((u) => !u.fled)) { T.beaten = T.body; if (T.beaten < BODIES.length) say(g, T.beaten === 1 ? 'The first body rides back over the border. Two more will come.' : 'The second body is beaten. One more will come.'); }
     if (!T.south && T.beaten === BODIES.length) { T.south = g.time; say(g, 'The horsemen of Chanda Sahib are riding home. Now the men are needed at Varkala, and quickly.'); ping(g, SGATE); }
+    if (b && g.time > b.t - 25 && !us.some((u) => far(u, POST) < 20)) once('nobody' + T.body, 'Nobody stands at the border post, and the horsemen are near. Send men south now.', POST, true); // said before they come, so that there is time to go
     const own = us.some((u) => far(u, POST) < 8), theirs = riders.some((u) => far(u, POST) < 8); T.alone = theirs && !own ? T.alone + dt : Math.max(0, T.alone - dt * 2);
     if (theirs && !own) once('alone' + T.body, 'The horsemen have the border post to themselves. The south is open!', POST, true);
     if (T.alone >= ALONE[lvl]) return end('south', 'defeat');
@@ -134,11 +136,12 @@ export const varkala = {
     if (!P && T.powder && !T.blown) { T.blown = g.time; T.powder = 0; say(g, 'The enemy has taken the powder. The guns of the fort are silent.', true); ping(g, HEART); }
     // the half that comes back
     const south = us.filter((u) => u.south && !within(u, 3));
-    if (T.south && !T.back) { if (south.some((u) => far(u, SGATE) < 26)) once('m6', 'Dust in the south. Are those our men?', SGATE); if (us.filter((u) => u.south && far(u, SGATE) < 8).length >= Math.min(6, us.filter((u) => u.south).length)) { T.back = g.time; once('m7', 'They are back! Open the gate for them.', SGATE); } }
+    if (T.south && !T.back) { if (south.some((u) => far(u, SGATE) < 26)) once('m6', 'Dust in the south: the men are coming back from the border.', SGATE); if (us.filter((u) => u.south && far(u, SGATE) < 8).length >= Math.min(6, us.filter((u) => u.south).length)) { T.back = g.time; once('m7', 'The men from the south are back at the gate.', SGATE); } }
 
     // ---- is the fort still ours?
     const inside = us.filter((u) => within(u) && u.type !== 'stockadegun' && u !== K).length, theirsIn = storm.filter((u) => within(u) && !u.fled).length; T.in = inside; T.foesIn = theirsIn;
-    T.gone = theirsIn && !inside ? T.gone + dt : 0; if (theirsIn) once('in', 'They are inside the fence!', HEART, true);
+    if (g.time > 40 && inside < 6 && !T.off) once('empty', 'The wooden fort is almost empty. Without men behind the fence it is lost.', HEART, true);
+    T.gone = theirsIn && !inside ? T.gone + dt : 0; if (theirsIn) once('in', 'The enemy is inside the fence!', HEART, true);
     if (T.gone >= GONE) return end('fort', 'defeat');
     if (us.filter((u) => u.type !== 'stockadegun').length < 8) return end('few', 'defeat');
     // beaten bodies go home; the last one decides

@@ -933,8 +933,8 @@ export const UNITS = {
   marthanda: {
     name: 'Maharaja Marthanda Varma', art: 'guardsman', hp: 700, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.5, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: he is never seen dying
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.5 },
-    brief: 'Ruler of Travancore. If he is wounded, the day is lost.',
-    desc: 'Ruler of Travancore, on foot among his Nairs, with sword and shield. If he is wounded, his guard carries him away, and the day is lost.',
+    brief: 'Ruler of Travancore. If he is wounded, the battle is lost.',
+    desc: 'Ruler of Travancore, on foot among his Nairs, with sword and shield. If he is wounded, his guard carries him away, and the battle is lost.',
   },
   ramayyan: {
     name: 'Ramayyan Dalawa', art: 'swordsman', hp: 520, atk: 15, armor: 2, range: 0.6, cooldown: 1.4, speed: 2.7, los: 8, pop: 1, hero: true, flees: 0.02,
@@ -961,13 +961,13 @@ export const UNITS = {
     desc: 'A rider from the Tamil country, hired by the Maharaja: Kerala has few horses of its own. Fast, and good against archers.',
   },
   stockadegun: {
-    name: 'Small Gun of the Fort', art: 'cannon', sight: 'siegegun', hp: 160, atk: 34, armor: 1, range: 9, cooldown: 5.5, speed: 0.3, los: 9, pop: 1,
+    name: 'Small Fort Gun', art: 'cannon', sight: 'siegegun', hp: 160, atk: 34, armor: 1, range: 9, cooldown: 5.5, speed: 0.3, los: 9, pop: 1,
     cls: 'gun', cost: {}, time: 1, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 0.9, bonus: {},
     brief: 'Fires from behind the fence. Needs its powder.',
     desc: 'One of the small guns of the wooden fort. It fires from behind the fence, as long as the powder is safe.',
   },
   powderload: { // it can be led about: a grenade thrown near it is what it fears. Bales, no cart: no ox stands where anything can be struck
-    name: 'Powder of the Fort', sight: 'campbales', unarmed: true, hp: 320, armor: 3, range: 0.5, cooldown: 9, speed: 1.6, los: 4, pop: 0,
+    name: 'Fort Powder', sight: 'campbales', unarmed: true, hp: 320, armor: 3, range: 0.5, cooldown: 9, speed: 1.6, los: 4, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.5, space: 0.6,
     brief: 'Keep it far from the fence when grenades fly.',
     desc: 'All the gunpowder of the fort. Keep it far from the fence when grenades are thrown: one spark, and the guns are silent.',

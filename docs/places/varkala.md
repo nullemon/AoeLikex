@@ -20,7 +20,7 @@ The land is turned so that the sea lies along the bottom of the screen: north po
 | Forward | 8.7616, 76.7034 | 48, 76 | guessed: an outer work |
 | Beach | 8.7434, 76.7001 | 78.5, 67.7 | measured, foot of the cliff |
 | Cliff | 8.7398, 76.7033 | 82, 60 | measured |
-| Papanasam | 8.7341, 76.7066 | 89, 51 | measured: the gap in the cliff |
+| Papanasam | 8.7341, 76.7066 | 89, 51 | measured: the gap in the cliff. The beach below is holy: offerings for the dead are brought there |
 | Temple | 8.7319, 76.7100 | 89.6, 44.3 | OpenStreetMap: the Janardana temple |
 | Edava | 8.7637, 76.6980 | 49, 85.5 | OpenStreetMap; an English trading house stood at Edava |
 | DutchCamp | 8.7752, 76.7013 | 29, 89 | guessed; their camp lay at Paravur, farther north |
@@ -83,4 +83,7 @@ All of this is **ours**, added when the battle was built:
 - The grenade and the powder: the grenade of 12 November blew up the store near Kollam. In the game the same danger comes to the fort: grenadiers who stand near the powder for a few seconds blow it up. Ours. When it blows up, the guns are silent, the fence beside it is gone, Kollam’s men no longer go home, and after 20 seconds the Company sends eight more soldiers it had kept back (ours as well): a player who never moves the powder loses about every second game on Standard.
 - The powder is shown as bales (the picture `campbales`), not as a cart: no ox may stand where anything can be struck. Needed: kegs on a hand-cart without animals.
 - Captain Hackert leads the last attack in person; he withdraws wounded and is never killed.
-- Edava (four houses and two more), the village (six houses) and the ground of the Janardana temple are not targets. Nothing is built on the temple ground, because no picture of a Kerala temple exists yet; nobody is sent across it.
+- Edava (four houses and two more), the village (six houses) and the ground of the Janardana temple are not targets. Nothing is built on the temple ground, because no picture of a Kerala temple exists yet. **Its ground is closed**: a grove of trees covers everything within 4.6 tiles of the mark Temple (89.6, 44.3), so that no soldier of either side can walk or fight there; no cart, well or cattle is set within 6 tiles. No route of the game comes near it: the upper road and the inland road end at the gates of the fort, the riders go from the mark Riders to the border post, and the way of our own men from the south gate to the post passes about 19 tiles west of it. Needed: a picture of a Kerala temple with its tank, then a name on the map.
+- **Papanasam beach** (mark Papanasam, 89, 51) is holy too: people bring offerings for their dead there. Nothing of the game lands, camps, marches or fights on it: no body of the Company, of Kollam or of Chanda Sahib has a way over it (the beach road of the land is not used by anybody in this battle), and no cart, well or cattle is set within 6 tiles.
+- Warnings before the two quick ends: when the horsemen are 25 seconds away and none of ours is within 20 tiles of the border post, a message says so; when fewer than six of ours are behind the fence, a message says so. The post may be theirs alone for 40 seconds (Easy 55, Hard 32), the fort without a defender for 25, and the panel counts both down.
+- Forty-two nobles put to death: **not found again**. The number was taken over from docs/campaigns.md without a page; it must be found in a source with its page, or the half sentence must go from the truth text.

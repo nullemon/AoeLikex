@@ -14,7 +14,7 @@ const EASTWAY = [M.Dunes, [74.6, 44.5], M.EastBattery, [70.6, 58], [68.7, 65]], 
 const ROAD = [[61, 53.6], [57.5, 45], [53.3, 39.5], [50.7, 35.5], M.Camp], GUNWAY = [[61, 53.6], [66, 51.5], M.EastBattery, [70.6, 60], M.SouthBattery]; // out of the land gate: up the road to Padmanabhapuram, or along the wall at the batteries
 // How many come: the part of a man that rounding would lose is kept for the next body, so that a small change of FORCE is a small change of the day
 const FORCE = { easy: 0.72, standard: 1.21, hard: 1.27 }, lot = (g, n) => { if (!n) return 0; const x = n * FORCE[g.difficulty] + (g.task.part || 0), k = Math.max(1, Math.floor(x)); g.task.part = Math.max(0, x - k); return k; };
-const LIMIT = { easy: 3, standard: 3, hard: 2 }, OUT = { easy: 10, standard: 7, hard: 6 }, ROOF = { easy: 3400, standard: 4200, hard: 4400 }, SHIPS = 720, FISH = 245, BREAK = 0.35, RATE = 5.2, THIN = 14, LAST = 4, HELP = 3; // boats that may land; soldiers that may get through; how much the long roof stands; when the big ships are back; when the fisherman comes; at what part of its men a party gives up; what one gun does in a second
+const LIMIT = { easy: 3, standard: 3, hard: 2 }, OUT = { easy: 10, standard: 7, hard: 6 }, ROOF = { easy: 3400, standard: 4200, hard: 4400 }, SHIPS = 720, FISH = 245, BREAK = 0.35, RATE = 5.2, THIN = 14, LAST = 4, HELP = 3, WAIT = 6; // boats that may land; soldiers that may get through; how much the long roof stands; when the big ships are back; when the fisherman comes; at what part of its men a party gives up; what one gun does in a second
 // Boats. t: second; side: e the dunes, w the mouth of the stream; m: soldiers who guard the sailors, b: grenadiers
 const BOATS = [{ t: 95, side: 'e', m: 5 }, { t: 160, side: 'w', m: 6 }, { t: 225, side: 'e', m: 7 }, { t: 290, side: 'w', m: 7, b: 1 }, { t: 350, side: 'e', m: 8, b: 1 }, { t: 470, side: 'w', m: 8, b: 1 }, { t: 530, side: 'e', m: 8, b: 2 }, { t: 590, side: 'w', m: 9, b: 2 }, { t: 650, side: 'e', m: 10, b: 2 }];
 const MAIL = 410; // the mail boat that the fishermen tip over
@@ -64,11 +64,12 @@ export const colachel = {
   judge(g) {
     tough(g, 1.04); mend(g);
     const T = g.task, lvl = g.difficulty, dt = g.time - (T.at ?? g.time); T.at = g.time; const K = hero(g, 'marthanda', 'Maharaja Marthanda Varma'), us = soldiers(g, 0), guns = us.filter((u) => u.type === 'travgun'), foes = soldiers(g, 1);
-    const once = (key, text, at, bad) => { if (T.told[key]) return false; T.told[key] = 1; say(g, text, bad); if (at) ping(g, at); return true; }, end = (why, over) => { T.end = why; g.over = over; };
+    const once = (key, text, at, bad) => { if (T.told[key]) return false; T.told[key] = 1; say(g, text, bad); if (at) ping(g, at); return true; }, end = (why, over) => { T.end = why; g.over = over; }, late = (why) => { T.lost ??= { why, at: g.time + WAIT }; }; // a lost day ends some seconds after its last message, so that it can be read
+    if (T.lost && g.time > T.lost.at) return end(T.lost.why, 'defeat');
     const roof = g.byId.get(T.roofId), home = (u, to) => { if (far(u, to) < 3.5 || g.time > u.home + 40) leave(g, u); else if (!u.order || u.order.t !== 'move') g.cmdMove([u], to.x, to.y, false); };
     // ---- the end: white cloth
     if (T.white) { for (const u of mine(g, 1)) { u.fled = true; still(u); } if (g.time > T.white + 6) end('', 'victory'); return; }
-    if (T.blast) { for (const u of mine(g, 1)) { u.fled = true; if (u.party || u.sortie) { u.home ??= g.time; home(u, u.party ? (u.side === 'e' ? DUNES : MOUTH) : YARD); } else still(u); } if (g.time > T.blast + 8) { T.white = g.time; say(g, 'White cloth over the gate. Hold your fire.'); ping(g, GATE); } return; }
+    if (T.blast) { for (const u of mine(g, 1)) { u.fled = true; if (u.party || u.sortie) { u.home ??= g.time; home(u, u.party ? (u.side === 'e' ? DUNES : MOUTH) : YARD); } else still(u); } if (g.time > T.blast + 8) { T.white = g.time; say(g, 'White cloth over the gate. The guns fall silent.'); ping(g, GATE); } return; }
     if (!K) return end('king', 'defeat');
     for (const u of mine(g, 0, 'ramayyan')) if (u.fled) { if (!u.gone) { u.gone = g.time + 4; say(g, 'Ramayyan Dalawa is wounded and is led away.', true); } else if (g.time > u.gone) leave(g, u); }
     for (const u of us) if (u.hp < u.maxHp && !u.def.hero && u.type !== 'travgun' && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.01); // rest heals
@@ -99,7 +100,7 @@ export const colachel = {
       }
     }
     for (const u of mine(g, 1)) if (u.home && u.party) home(u, u.side === 'e' ? DUNES : MOUTH);
-    if (T.landed >= LIMIT[lvl]) return end('sea', 'defeat');
+    if (T.landed >= LIMIT[lvl]) late('sea');
 
     // ---- the land gate: up the road, or at the guns
     const s = SORTIES[T.sortie], atGuns = T.known && g.time > T.next;
@@ -117,12 +118,12 @@ export const colachel = {
       }
     }
     for (const u of mine(g, 1)) if (u.home && u.sortie) home(u, far(u, GATE) < 4 || within(u) ? YARD : GATE);
-    if (T.out >= OUT[lvl]) return end('road', 'defeat');
+    if (T.out >= OUT[lvl]) { once('road', 'Too many are through. The road to Padmanabhapuram is open.', CAMP, true); late('road'); }
 
     // ---- the fishermen
     if (!T.fish && g.time > FISH) { T.fish = g.time; for (const u of put(g, 'fisherman', 0, VILLAGE.x + 3, VILLAGE.y + 0.5)) { u.fled = true; T.fisher = u.id; } say(g, 'A fisherman wants to speak to the Maharaja.'); ping(g, VILLAGE); }
     const F = g.byId.get(T.fisher); if (F && !F.dead) still(F);
-    if (T.fish && !T.known && far(K, VILLAGE) < 4.5) { T.heard += dt; if (T.heard >= 3) { T.known = g.time; T.next = g.time + 30; say(g, '“The powder is under the long roof, beside the rice.”'); ping(g, MAG); if (roof) roof.fled = false; } } else if (!T.known) T.heard = 0;
+    if (T.fish && !T.known && far(K, VILLAGE) < 4.5) { T.heard += dt; if (T.heard >= 3) { T.known = g.time; T.next = g.time + 30; say(g, 'The fisherman tells what he has seen: the powder lies under the long roof, beside the rice.'); ping(g, MAG); if (roof) roof.fled = false; } } else if (!T.known) T.heard = 0;
     if (T.known && g.time > T.known + 6) once('church', 'The church on the beach belongs to the fishermen. No gun may point at it.', CHURCH);
     if (T.known && g.time > T.known + 12) once('aim', 'The guns in the batteries are aiming at the long roof. Keep them firing.', MAG);
 
@@ -137,10 +138,10 @@ export const colachel = {
         return;
       }
     }
-    if (!guns.length) return end('guns', 'defeat');
+    if (!guns.length) late('guns');
     if (guns.length === 1 && guns.length < T.hadGuns) once('lastgun', 'Only one gun is left. Without guns the long roof stands for ever.', guns[0], true); T.hadGuns = guns.length;
     if (us.length - guns.length < THIN) once('thin', 'The ring is thin. Draw the men together at the guns.', guns[0], true);
-    if (us.length - guns.length < LAST) return end('few', 'defeat');
+    if (us.length - guns.length < LAST) late('few');
     if (g.time > SHIPS - 90) once('ships', 'Sails far out. The big ships of the Company are coming back.', SEAGATE, true);
     if (g.time > SHIPS) return end('ships', 'defeat');
   },

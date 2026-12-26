@@ -99,6 +99,8 @@ The battle is `js/missions/marthanda_colachel.js`; its practice players are in `
 - The numbers: 62 men and 4 guns for Travancore; 5 to 12 soldiers with a boat, 7 to 14 in a sortie; three boats may not land (two on Hard), seven soldiers may not get through (ten on Easy, six on Hard); the big ships come back after 12 minutes.
 - Guns on the two landward sides only: the story says that two corners fell when their own guns fired, and we took the two towards the sea.
 - Sailors with chests are never struck: when their guard is beaten they run back to the water. Beaten soldiers fall back into the fort or to their boat. When the powder has gone up, the fort shows white cloth and nobody fights on.
+- A lost day ends six seconds after its last message (the third boat landed, the seventh soldier through), so that the message can be read.
+- The church has no picture of its own: it borrows that of a house (`house2_a2`) and cannot be told from the sheds beside it; only its name, its card and the message with its ping say what it is. Needed: a small church of the coast.
 - The mail boat that the fishermen tip over is only told (after 6:50), not shown.
 - Commander Rijtel and Captain De Lannoy do not appear as figures: Rijtel died a week before the end, and where De Lannoy was is disputed.
 

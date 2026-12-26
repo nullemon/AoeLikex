@@ -14,17 +14,18 @@ const OPEN = 400, MARCH = { easy: 600, standard: 545, hard: 520 }, GAP = { easy:
 // Kollam's men come out at the batteries and the yard. t: seconds after the walls were tested
 const SALLIES = [{ t: 75, k: 6, a: 2 }, { t: 160, k: 8, a: 3 }, { t: 245, k: 10, a: 3 }, { t: 325, k: 10, a: 4 }];
 const LINES = [{ y: 47, k: 20, a: 8 }, { y: 52, k: 27, a: 10 }, { y: 57, k: 22, a: 9, raja: 1 }]; // the three lines before Krishnapuram
-const FORCE = { easy: 0.8, standard: 1.0, hard: 1.15 }, many = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
+const FORCE = { easy: 0.7, standard: 1.0, hard: 1.15 }, many = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
 const nearest = (list, u) => { let best = null, d = 1e9; for (const v of list) { const q = far(u, v); if (q < d) { d = q; best = v; } } return best; };
 const TAKES = ['De Lannoy takes the first group.', 'De Lannoy takes the second group.', 'De Lannoy takes the third group.'];
-const READY = ['The first group is ready. Hear how it fires as one.', 'The second group is ready.', 'The third group is ready. Now go north, to the open field before Krishnapuram.'];
+const READY = ['The first group is ready. It fires as one.', 'The second group is ready.', 'The third group is ready. Now go north, to the open field before Krishnapuram.'];
 const BACK = ['Their first line is going back.', 'Their second line is going back.'];
-const RANKS = 0.8; // with all three groups drilled one fires while two load: so much sooner is a musket ready again
+const HARD = 1.15, RANKS = 0.8; // with all three groups drilled one fires while two load: so much sooner is a musket ready again
 
 export const kayamkulam = {
   places: { CAMP, YARD, TEST, GATE, SOUTHB, EASTB, FIELD, ROAD: ROAD.map(tiles), YARDR, TESTR, GROUP, GROUPS }, // for the practice players
-  names: ['Travancore', 'Kayamkulam'], flags: ['travancore', 'none'], nobuild: true, notrain: true, weather: 'fair', most: 90,
+  names: ['Travancore', 'Kayamkulam'], flags: ['travancore', 'none'], // 'none': no flag is drawn. Kayamkulam's own flag is being drawn elsewhere; its key will be 'kayamkulam': put it here when the picture is there
+  nobuild: true, notrain: true, weather: 'fair', most: 90,
   land: coast.with({
     starts: [M.Camp, M.OpenField], sights: [['campfire', 80.5, 12.5], ['campbales', 84.5, 7.5], ['campspears', 67.5, 5.5], ['pots', 72.5, 6.5], ['haystack', 66.5, 11.5], ['cart', 80.5, 24.5], ['well', 76.5, 20.5], ['campfire', 39.5, 62.5], ['campspears', 44.5, 61.5], ['well', 84.5, 44.5]],
     keep: (x, y) => [M.Camp, M.DrillYard, M.OpenField, M.SouthBattery, M.EastBattery, [86.5, 32], [41, 44], [41, 58]].some(([a, b]) => Math.hypot(x - a, y - b) < 9) || (x > 71 && x < 91 && y > 28 && y < 53),
@@ -59,7 +60,7 @@ export const kayamkulam = {
   },
 
   judge(g) {
-    tough(g, 1.04); mend(g);
+    tough(g, HARD); mend(g);
     const T = g.task, lvl = g.difficulty, dt = g.time - (T.at ?? g.time); T.at = g.time; const K = hero(g, 'marthanda', 'Maharaja Marthanda Varma'), us = soldiers(g, 0).filter((u) => u.type !== 'stockadegun'), foes = soldiers(g, 1);
     const once = (key, text, at, bad) => { if (T.told[key]) return false; T.told[key] = 1; say(g, text, bad); if (at) ping(g, at); return true; }, end = (why, over) => { T.end = why; g.over = over; };
     if (T.won) { if (g.time > T.won + 4) end('', 'victory'); return; }
@@ -76,7 +77,7 @@ export const kayamkulam = {
     if (us.some((u) => far(u, TEST) < 9.5)) once('walls', 'The walls of Kollam are strong. Achyuta Variyar is on them.', GATE, true);
     if (!T.tested) {
       if (before >= TESTMEN) T.test += dt;
-      if (T.test >= TESTSECS) { T.tested = g.time; say(g, 'It is no use today. Back, and save the men.', true); ping(g, CAMP); }
+      if (T.test >= TESTSECS) { T.tested = g.time; say(g, 'Nobody gets in today. The men are called back to save them.', true); ping(g, CAMP); }
     } else {
       if (g.time > T.tested + 7) once('lannoy', 'De Lannoy asks for two minutes with every group.', YARD);
       if (g.time > T.tested + 13) once('how', `Stand twelve Nair swordsmen in the drill yard and leave them there. The others keep Kollam’s men away from the yard and the batteries.`, YARD);
