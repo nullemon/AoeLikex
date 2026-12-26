@@ -2,6 +2,7 @@
 // "Skandagupta"; the ground: docs/places/bareearth.md and docs/places/granaries.md. Neither field is known: the pillar at Bhitari names no place.
 import { UNITS } from '../data.js';
 import plain from '../lands/bareearth.js';
+import doab from '../lands/granaries.js';
 import { O, put, raise, clear, mend, mine, say, soldiers, hero, guard, station, leave, hunt, alive, clock, over, health, fort } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm } from './pratap_land.js';
 
@@ -133,5 +134,162 @@ export const bareearth = {
   ending(g) {
     if (g.over === 'victory') return ['Earth on his clothes', 'The sun was up, and Prince Skandagupta still had earth on his clothes. Somewhere his mother was waiting for news.'];
     return [g.task.end === 'prince' ? 'The prince has fallen' : 'Too few', 'The morning came, and the prince had too few men. Light more fires, and look for the ones who have none.'];
+  },
+};
+
+// ================================================================ 2. The Grain of the Empire, about 455 to 457
+// Riders who shoot from the saddle come over the Ganga and burn what they cannot carry. Nobody on foot catches them. But their horses must eat: six storehouses hold the grain of the country.
+// Men who stand at a storehouse load its carts, and the carts roll to the walled store as long as soldiers go with them. A storehouse that burns full feeds the riders; an empty one sends half
+// of them home. When nothing is left outside, all of them come to the walls, and there they have to fight at arm's length.
+const V = doab.marks, VILL = [['Northwest', 'north-western', 'North-west'], ['North', 'northern', 'North'], ['West', 'western', 'West'], ['Northeast', 'north-eastern', 'North-east'], ['East', 'eastern', 'East']];
+export const VILLAGES = VILL.map(([k, name, short]) => ({ p: V[k], at: spot(Math.floor(V[k][0]) + 1, Math.floor(V[k][1]) + 1), name, short }));
+export const FORT = spot(...V.Fort), CROSS = [[27.6106, 79.2382], [27.5854, 79.3395], [27.5504, 79.4509]].map(([a, b]) => spot(...doab.at(a, b))), BEYOND = CROSS.map((c) => ({ x: c.x - 4, y: c.y - 4 }));
+const F = { x0: Math.floor(V.Fort[0]) - 15, y0: Math.floor(V.Fort[1]) - 13, x1: Math.floor(V.Fort[0]) + 15, y1: Math.floor(V.Fort[1]) + 13 }; // the walled store, in tiles of the land
+export const YARD = spot(F.x0 + 6, F.y1 - 6), GREAT = spot(F.x1 - 6, F.y1 - 6), GAPS = [spot(F.x0 - 3, F.y0 + 13), spot(F.x0 + 15, F.y0 - 3), spot(F.x0 + 15, F.y1 + 3)]; // where the carts stand; the great storehouse; before the three openings
+const FARMS = [[-7, -6], [5, -7], [-7, 4]], HOMES = [[5, 4], [9, 1], [3, 8], [9, 7], [-3, 9]];
+// when a band crosses, by which ford, for which village
+const RAIDS = { easy: [[0, 0, 0], [105, 1, 1], [210, 0, 2], [315, 2, 3], [420, 2, 4]], standard: [[0, 0, 0], [90, 1, 1], [180, 0, 2], [270, 2, 3], [360, 2, 4]], hard: [[0, 0, 0], [80, 1, 1], [160, 0, 2], [240, 2, 3], [320, 2, 4]] };
+const BAND = [6, 6, 7, 9, 9], LAST = { easy: 520, standard: 480, hard: 450 }, MORE = { easy: 0, standard: 2, hard: 7 }, LOAD = 60, FULL = 8, ESCORT = 8, BASE = { hunaarcher: 10, hunalancer: 8 }, FED = 3, TIRED = 210;
+// LOAD: seconds that FULL men need to load the carts of one storehouse; fewer men are slower. ESCORT: how near soldiers must be for a cart to roll. FED: lancers who come for every storehouse that burnt full. TIRED: how long the last fight can go on before hunger sends them home
+const WORDS = {
+  smoke: 'Smoke in the north-west. The first farm is burning.', load: 'Load the carts! The people come first, then the grain.', lure: 'They are riding away. No, they want us to follow. Stay!', empty: 'The land here is empty now. Their horses find nothing.',
+  all: 'They are coming to the storehouse, all of them at once.', wall: 'Archers on the wall! Wait until they are close.', back: 'They are turning back towards the river.',
+  // ours, in docs/writing/skandagupta.json under messages too
+  stand: 'Men who stand by a storehouse load its carts. The carts roll only as long as soldiers go with them.', stopped: 'A cart has stopped. No driver goes on alone.', taken: 'The Hunas have taken a cart of grain. Their horses eat tonight.', lancers: 'Lancers! They were waiting for whoever followed.',
+  great: 'The great storehouse is burning!',
+};
+const cartOf = () => as('supplycart', 'grain', (d) => ({ name: 'Grain Cart', speed: 0.45, desc: 'Grain of the empire on its way behind the walls. It rolls only as long as soldiers go with it.', brief: 'Keep soldiers beside it, or it stops.' }));
+
+export const granaries = {
+  names: ['Guptas', 'Hunas'], flags: ['gupta', 'huna'], weather: 'fair', nobuild: true, notrain: true, folk: true, most: 200,
+  land: doab.with({
+    starts: [V.Fort, V.HunaCamp], wells: 0, soil: [1.06, 0.99, 0.84],
+    keep: (x, y) => Math.hypot(x - V.Fort[0], y - V.Fort[1]) < 24 || VILLAGES.some((v) => Math.hypot(x - v.p[0], y - v.p[1]) < 12),
+    sights: [...VILLAGES.flatMap((v, k) => [['well', v.p[0] - 2, v.p[1] + 7], ['haystack', v.p[0] + 6, v.p[1] - 2], [k % 2 ? 'cow2' : 'buffalo', v.p[0] - 5, v.p[1] + 9]]), ['well', V.Fort[0] + 3, V.Fort[1] + 7], ['haystack', V.Fort[0] - 11, V.Fort[1] - 9], ['cart', V.Fort[0] - 12, V.Fort[1] + 9]],
+  }),
+  story: 'Out of the north-west came the Hunas. They fought on horseback, they shot while they rode, and they were gone before the foot soldiers of the Guptas had turned round. They did not want the fields. They needed the grain in the storehouses, and what they could not carry they burnt, so that nobody else could use it. Prince Skandagupta was Samrat Skandagupta now, the emperor. If his men chased the Hunas, they would simply ride away. But riders with thousands of horses need fodder every single day. Guard the grain, give up the land, and wait for them where they must come.',
+  hint: 'Do not chase the riders, but bring the grain behind walls and wait for them there with archers.',
+  goals: ['Save four of six storehouses', 'Beat the Hunas when they come for the grain', 'Keep Samrat Skandagupta alive'],
+
+  setup(g) {
+    begin(g, { s: VILLAGES.map(() => 0), load: VILLAGES.map(() => 0), store: [], cart: VILLAGES.map(() => 0), band: [], n: 0, said: {}, ate: 0, hungry: 0, last: 0, host: 0, rout: 0, great: 0, down: 0, storm: 0 }); for (const p of g.players) { p.age = 2; p.popCap = 200; }
+    const T = g.task; clear(g, (e) => far(e, FORT) < 23 || VILLAGES.some((v) => far(e, v.at) < 12));
+    fort(g, { x0: O + F.x0, y0: O + F.y0, x1: O + F.x1, y1: O + F.y1, owner: 0, open: true, towers: true, gates: [['w', 11], ['n', 13], ['s', 13]] });
+    for (const b of g.ents) if (b.kind === 'building' && b.type === 'wall') b.fled = true; // riders do not break walls: they must come through the openings
+    const great = raise(g, 'storehouse', 0, O + F.x1 - 7, O + F.y1 - 7); great.hp = great.maxHp = 900; T.great = great.id; // far from every opening: whoever wants it must come in
+    for (const [type, x, y] of [['storehouse', F.x1 - 11, F.y1 - 5], ['storehouse', F.x1 - 5, F.y1 - 11], ['house', F.x1 - 4, F.y0 + 4], ['house', F.x1 - 4, F.y0 + 9], ['house', F.x1 - 9, F.y0 + 3], ['barracks', F.x0 + 3, F.y0 + 3]]) calm(raise(g, type, 0, O + x, O + y));
+    VILLAGES.forEach((v, k) => {
+      const x = Math.floor(v.p[0]), y = Math.floor(v.p[1]), b = g.addBuilding('storehouse', 0, O + x, O + y, true); T.store[k] = b.id; b.village = k;
+      for (const [a, c] of FARMS) { const f = raise(g, 'farm', 0, O + x + a, O + y + c); if (f) { f.village = k; f.hp = f.maxHp = 400; } } for (const [a, c] of HOMES) calm(raise(g, 'house', 0, O + x + a, O + y + c));
+    });
+    const K = put(g, 'skandagupta', 0, FORT.x - 3, FORT.y + 5)[0]; K.umbrella = true;
+    const rows = (type, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' ? 2.8 : 1.4) => Array.from({ length: n }, (_, i) => put(g, type, 0, x + ((i % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(i / wide) * gap)).flat();
+    rows('archer', FORT.x - 3, FORT.y - 5, 16, 8); rows('spearman', FORT.x - 3, FORT.y, 14, 7); rows('guardsman', FORT.x + 6, FORT.y - 4, 8, 2); rows('elephant', FORT.x - 9, FORT.y + 5, 2, 2); rows('horseman', GAPS[0].x - 5, GAPS[0].y - 1, 8, 4); rows('horseman', GAPS[1].x - 1, GAPS[1].y - 6, 8, 4);
+    // the first band is over the river already, and its first field burns
+    const first = g.ents.find((e) => e.type === 'farm' && e.village === 0); if (first) first.hp = first.maxHp * 0.45;
+    this.cross(g, VILLAGES[0].at.x - 9, VILLAGES[0].at.y - 8, 0, 'raid');
+    know(g, doab.open); mapped(g); this.dress(g);
+  },
+  dress(g) { const c = cartOf(); for (const u of g.ents) if (u.kind === 'unit' && u.grain !== undefined && u.def !== c) u.def = c; },
+  cross(g, x, y, k, st = 'go') { // a band for the village that is k-th on their list
+    const T = g.task, [, ford, v] = RAIDS[g.difficulty][k], n = T.band.length, men = put(g, 'hunaarcher', 1, x, y, many(g, BAND[k]), 4); for (const u of men) u.band = n;
+    T.band.push({ v, ford, st, n0: men.length, t: g.time, back: 0 }); T.n = k + 1; return men;
+  },
+
+  judge(g) {
+    const T = g.task, lvl = g.difficulty, K = hero(g, 'skandagupta', 'Samrat Skandagupta'), done = (end, over) => { T.end = end; g.over = over; }; mend(g); this.dress(g);
+    const once = (key, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, WORDS[key], bad); if (p) ping(g, p); return true; };
+    if (!K) return done('samrat', 'defeat');
+    const us = soldiers(g, 0), foes = mine(g, 1).filter((u) => !u.fled), store = (k) => { const b = g.byId.get(T.store[k]); return b && !b.dead ? b : null; }, carts = mine(g, 0, 'supplycart'), cart = (k) => carts.find((c) => c.grain === k && !c.parked);
+    const lost = () => T.s.filter((s) => s === 4).length + (T.down ? 1 : 0), open = (k) => T.s[k] < 2 && !!store(k); // open: still full, and standing
+    const kite = (men) => { for (const u of men) { if (u.type !== 'hunaarcher' || (u.away && g.time < u.away) || (u.rest && g.time < u.rest)) continue; let foe = null, fd = 3; for (const m of us) if (m.def.range < 2) { const d = far(m, u); if (d < fd) { fd = d; foe = m; } } if (foe) { const L = Math.max(0.1, fd); g.cmdMove([u], u.x + ((u.x - foe.x) / L) * 6, u.y + ((u.y - foe.y) / L) * 6, false); u.away = g.time + 2; u.rest = g.time + 6; } } };
+    const strike = (men, b) => { for (const u of men) if (!(u.away && g.time < u.away) && (!u.order || u.order.t !== 'attack' || (u.order.id !== b.id && (u.id + Math.floor(g.time / 6)) % 2 === 0 && g.byId.get(u.order.id)?.kind === 'building'))) g.cmdAttack([u], b); };
+    const home = (u) => { u.fled = true; u.gone = 1; u.order = null; };
+
+    if (g.time > 4) once('smoke', VILLAGES[0].at, true); if (g.time > 14) once('stand', VILLAGES[1].at);
+    for (const u of mine(g, 1)) if (u.gone) { const p = BEYOND[u.ford ?? 1]; if (far(u, p) < 6) leave(g, u); else if (!u.order) g.cmdMove([u], p.x, p.y, false); }
+    if (T.rout) { if (g.time > T.rout + 7) return done('won', 'victory'); return; }
+
+    // ---- the storehouses: burnt full, or loaded by whoever stands beside them
+    VILLAGES.forEach((v, k) => {
+      if (T.s[k] < 2 && !store(k)) { T.s[k] = 4; T.ate++; say(g, `The ${v.name} storehouse has burnt with all its grain. ${NUMBER[lost()]} of six ${lost() === 1 ? 'is' : 'are'} lost.`, true); ping(g, v.at); return; }
+      if (T.s[k] >= 2) return; const by = us.filter((u) => far(u, v.at) < 5.5).length; if (by < 2) return;
+      if (!T.s[k]) { T.s[k] = 1; once('load', v.at); } T.load[k] += Math.min(1, by / FULL) / LOAD;
+      if (T.load[k] >= 1) { T.s[k] = 2; const [c] = put(g, 'supplycart', 0, v.at.x + 2.5, v.at.y + 2.5); c.grain = k; c.fled = true; c.def = cartOf(); say(g, `The carts of the ${v.name} storehouse are loaded. Go with them to the walls.`); ping(g, v.at); }
+    });
+    for (const c of carts) {
+      if (c.parked) continue; const k = c.grain, with_ = us.filter((u) => far(u, c) < ESCORT).length;
+      if (far(c, YARD) < 6) { c.parked = 1; c.order = null; c.path = null; T.s[k] = 3; say(g, `The grain of the ${VILLAGES[k].name} storehouse is behind the walls.`); ping(g, YARD); continue; }
+      if (with_ >= 2) { if (!c.order) g.cmdMove([c], YARD.x + (k % 3) * 1.6 - 1.6, YARD.y + Math.floor(k / 3) * 1.8, false); c.alone = 0; } else { if (c.order) { c.order = null; c.path = null; } c.alone = (c.alone || 0) + 1; if (c.alone === 6) { say(g, WORDS.stopped, true); ping(g, c); } }
+    }
+    const great = g.byId.get(T.great); if (!T.down && (!great || great.dead)) { T.down = 1; say(g, WORDS.great, true); }
+    if (lost() >= 3) return done('burnt', 'defeat');
+
+    // ---- the bands
+    const list = RAIDS[lvl]; if (!T.last && T.n < list.length && g.time >= list[T.n][0]) { const [, ford, v] = list[T.n], p = BEYOND[ford]; this.cross(g, p.x, p.y, T.n); if (open(v)) { say(g, `Riders at the ${['western', 'middle', 'eastern'][ford]} ford. They want the ${VILLAGES[v].name} storehouse.`, true); ping(g, VILLAGES[v].at); } }
+    const taken = new Set(T.band.filter((B) => B.st === 'go' || B.st === 'raid' || B.st === 'lure').map((B) => B.v));
+    if (!T.last) T.band.forEach((B, n) => {
+      if (B.st === 'done') return; const men = foes.filter((u) => u.band === n); if (!men.length) { B.st = 'done'; return; }
+      const c = mid(men), v = VILLAGES[B.v], b = store(B.v), free = men.filter((u) => !(u.away && g.time < u.away)); kite(men);
+      const on = (to) => { const k = VILLAGES.map((q, i) => i).filter((i) => open(i) && !taken.has(i)).sort((p, q) => far(VILLAGES[p].at, c) - far(VILLAGES[q].at, c))[0]; if (k === undefined) { B.st = to; return; } B.v = k; B.st = 'go'; B.back = 0; taken.add(k); };
+      if (B.st === 'go') { walk(g, free, v.at, false, 6); if (far(c, v.at) < 10) { B.st = 'raid'; B.t = g.time; } return; }
+      if (B.st === 'raid') {
+        const guards = us.filter((u) => far(u, v.at) < 9).length, farm = g.ents.filter((e) => e.type === 'farm' && e.village === B.v && !e.dead).sort((p, q) => far(p, c) - far(q, c))[0];
+        if (open(B.v) && guards >= men.length) { B.st = 'lure'; B.t = g.time; const f = CROSS[B.ford], L = Math.max(1, far(f, v.at)); B.to = { x: v.at.x + ((f.x - v.at.x) / L) * 15, y: v.at.y + ((f.y - v.at.y) / L) * 15 }; once('lure', c); return; }
+        if (farm) return strike(free, farm); if (open(B.v)) return strike(free, b);
+        if (T.s[B.v] === 2 || T.s[B.v] === 3) { if (!B.found) { B.found = 1; T.hungry++; once('empty', v.at); men.forEach((u, i) => { if (i % 3) { u.ford = B.ford; home(u); } }); } const ct = cart(B.v); if (ct && far(ct, c) < 24 && far(ct, FORT) > 16) { B.st = 'cart'; return; } }
+        return on('home');
+      }
+      if (B.st === 'lure') {
+        walk(g, free, B.to, false, 3); const after = us.filter((u) => far(u, c) < 8 && far(u, v.at) > 11);
+        if (after.length >= 2 && !B.sprung) { B.sprung = 1; const f = CROSS[B.ford], L = Math.max(1, far(f, c)); for (const u of put(g, 'hunalancer', 1, c.x + ((f.x - c.x) / L) * 7, c.y + ((f.y - c.y) / L) * 7, many(g, 5), 3)) u.band = n; once('lancers', c, true); B.st = 'turn'; B.t = g.time; return; }
+        if (g.time > B.t + 14) { if (open(B.v) && ++B.back > 2) on('home'); else B.st = 'go'; } return; // gone while they waited: they ride in and look
+      }
+      if (B.st === 'turn') { hunt(g, men.filter((u) => u.type === 'hunalancer' || !(u.away && g.time < u.away))); if (g.time > B.t + 22) { for (const u of men) u.order = null; B.st = open(B.v) ? 'go' : 'home'; } return; }
+      if (B.st === 'cart') {
+        const ct = cart(B.v); if (!ct || far(ct, FORT) < 16) return on('home'); const with_ = us.filter((u) => far(u, ct) < ESCORT);
+        if (with_.length >= men.length) return on('home'); // a strong escort: they leave it
+        if (!us.some((u) => far(u, ct) < 5) && men.filter((u) => far(u, ct) < 3.5).length >= 2) { T.s[B.v] = 4; T.ate++; leave(g, ct); say(g, WORDS.taken, true); ping(g, ct); return on('home'); }
+        walk(g, free.filter((u) => !u.order || u.order.t !== 'attack'), ct, with_.length > 0, 2); return;
+      }
+      if (B.st === 'home') { walk(g, free, BEYOND[B.ford], false, 5); if (far(c, BEYOND[B.ford]) < 7) B.st = 'wait'; }
+    });
+
+    // ---- all of them at once
+    const idle = T.n >= list.length && T.band.every((B) => B.st === 'wait' || B.st === 'done' || B.st === 'home'), none = VILLAGES.every((v, k) => !open(k)) && !carts.some((c) => !c.parked);
+    if (!T.last && (g.time > LAST[lvl] || (T.n >= list.length && none && idle && g.time > LAST[lvl] - 70))) {
+      T.last = g.time; const p = BEYOND[1], men = [...put(g, 'hunachief', 1, p.x, p.y), ...Object.entries(BASE).flatMap(([type, n]) => put(g, type, 1, p.x, p.y + 2, many(g, n), 6)), ...put(g, 'hunalancer', 1, p.x + 3, p.y - 2, MORE[lvl], 3), ...(T.ate ? put(g, 'hunalancer', 1, p.x - 4, p.y, many(g, FED * T.ate), 4) : [])];
+      for (const u of men) u.host = 1; for (const u of foes) { u.host = 1; u.order = null; } T.host = foes.length + men.length; once('all', CROSS[1], true); return;
+    }
+    if (T.last) {
+      const host = foes.filter((u) => u.host), chief = host.find((u) => u.type === 'hunachief'); if (!host.length) { T.rout = g.time; once('back', CROSS[1]); return; }
+      const c = mid(host), k = VILLAGES.map((q, i) => i).filter(open).sort((p, q) => far(VILLAGES[p].at, c) - far(VILLAGES[q].at, c))[0], ct = carts.filter((q) => !q.parked && far(q, FORT) > 14).sort((p, q) => far(p, c) - far(q, c))[0];
+      if (host.length <= T.host * 0.35 || (!chief && host.length <= T.host * 0.6) || g.time > T.last + TIRED) { T.rout = g.time; once('back', CROSS[1]); for (const u of mine(g, 1)) { u.ford = 1; home(u); } return; }
+      if (!T.storm) kite(host); const free = host.filter((u) => !(u.away && g.time < u.away));
+      if (k !== undefined) { const v = VILLAGES[k]; if (far(c, v.at) > 10) walk(g, free, v.at, false, 6); else strike(free, store(k)); return; }
+      if (ct) { if (!us.some((u) => far(u, ct) < 5) && host.filter((u) => far(u, ct) < 3.5).length >= 2) { T.s[ct.grain] = 4; T.ate++; leave(g, ct); say(g, WORDS.taken, true); ping(g, ct); } else walk(g, free.filter((u) => !u.order || u.order.t !== 'attack'), ct, true, 2); return; }
+      if (far(c, FORT) < 34) once('wall', FORT); const gap = GAPS.slice().sort((p, q) => far(p, c) - far(q, c))[0]; if (!T.storm && far(c, gap) < 9) T.storm = g.time;
+      if (!T.storm) return walk(g, free, gap, false, 6);
+      // through the openings, at arm's length: the archers want the great storehouse, the lancers whoever stands before it
+      const bows = host.filter((u) => u.type === 'hunaarcher'); if (great && !great.dead) { strike(bows.filter((u) => !us.some((m) => far(m, u) < 2.2)), great); hunt(g, host.filter((u) => u.type !== 'hunaarcher')); } else hunt(g, host);
+    }
+  },
+
+  dust: (g) => (g.task.rout ? [] : [...g.task.band.map((B, n) => ({ B, men: mine(g, 1).filter((u) => u.band === n && !u.fled && !u.host) })).filter((q) => q.men.length && q.B.st !== 'wait').map((q) => ({ ...mid(q.men), big: false })), ...(g.task.last ? [mine(g, 1).filter((u) => u.host && !u.fled)].filter((h) => h.length).map((h) => ({ ...mid(h), big: true })) : [])]),
+  rings(g) { const T = g.task, out = []; VILLAGES.forEach((v, k) => { if (T.s[k] < 2 && g.byId.get(T.store[k]) && !g.byId.get(T.store[k]).dead) out.push({ x: v.at.x, y: v.at.y, r: 5.5, bad: mine(g, 1).some((u) => !u.fled && far(u, v.at) < 10) }); }); for (const c of mine(g, 0, 'supplycart')) if (!c.parked) out.push({ x: c.x, y: c.y, r: ESCORT, bad: (c.alone || 0) > 2 }); return out; },
+  tasks(g) {
+    const T = g.task, K = mine(g, 0, 'skandagupta')[0], safe = T.s.filter((s) => s === 3).length + (T.down ? 0 : 1), gone = T.s.filter((s) => s === 4).length + (T.down ? 1 : 0), host = mine(g, 1).filter((u) => u.host && !u.fled).length;
+    const out = [{ text: `Save four of six storehouses: ${safe} behind walls, ${gone} lost`, bar: Math.min(1, safe / 4), bad: gone >= 2 },
+      { text: T.rout ? 'The Hunas are riding home' : T.last ? `Beat the Hunas when they come for the grain: ${host} riders` : 'Beat the Hunas when they come for the grain', bad: !!T.last && !T.rout },
+      { text: `Keep Samrat Skandagupta alive${health(K)}`, bad: !!K && K.hp < K.maxHp * 0.4 }];
+    VILLAGES.forEach((v, k) => { const s = T.s[k]; if (s === 3) return; out.push({ text: `${v.short}: ${s === 4 ? 'lost' : s === 2 ? 'carts on the road' : s === 1 ? `loading, ${Math.round(T.load[k] * 100)}%` : 'full'}`, bad: s === 4, ...(s === 1 ? { bar: T.load[k] } : {}) }); });
+    return out;
+  },
+  risks: (g) => [alive('Samrat Skandagupta', mine(g, 0, 'skandagupta')[0]), { text: `Storehouses lost: ${g.task.s.filter((s) => s === 4).length + (g.task.down ? 1 : 0)} of 2`, bad: g.task.s.filter((s) => s === 4).length + (g.task.down ? 1 : 0) >= 2 }],
+
+  truth: '<b>What happened in the north-west:</b> Samrat Skandagupta’s pillar says that he met the Hunas in close battle and that the earth shook. Another stone says that even his enemies admitted it. Where it was, and in which year, we do not know. The Hunas left no word about it. They came back some fifty years later, and then the empire was too weak. His gold coins held less gold for a time; perhaps the wars had cost too much. About 456 a great dam in Gujarat broke. His governor’s son had it built up again. That is written on the same rock as the victory.',
+  ending(g) {
+    if (g.over === 'victory') return ['The riders go home hungry', 'The Hunas rode home hungry. The farmers came back, and they looked for their doors.'];
+    return [g.task.end === 'samrat' ? 'The Samrat has fallen' : 'The grain is burning', 'The storehouses were burning, and in winter the empire would be hungry. Leave the riders alone and guard the grain.'];
   },
 };

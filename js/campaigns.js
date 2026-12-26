@@ -25,6 +25,7 @@ export const CAMPAIGNS = [
   ] },
   { id: 'skandagupta', legend: 'Samrat Skandagupta', house: 'Gupta', age: 2, flag: 'gupta', face: 'unit:skandagupta', chapters: [
     { id: 'bareearth', title: 'A Night on the Bare Earth', place: 'Uttar Pradesh', year: 'about 455 CE' },
+    { id: 'granaries', title: 'The Grain of the Empire', place: 'Uttar Pradesh', year: 'about 455 to 457 CE' },
   ] },
   { id: 'pulakeshin', legend: 'Pulakeshin II', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
     { id: 'uncle', title: 'The Uncle', place: 'Andhra Pradesh', year: 'about 610 CE' },
