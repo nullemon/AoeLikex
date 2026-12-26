@@ -388,7 +388,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | No idle villagers | कोई ग्रामीण ख़ाली नहीं है |  |
 | You have no soldiers yet. Build a Barracks. | अभी आपके पास सैनिक नहीं हैं। सैनिक छावनी बनाएँ। |  |
 | A new age begins: {age}. {news} | नया युग शुरू हुआ: {युग}। {समाचार} |  |
-| {kingdom} has entered the age of the {age}. | {राज्य} {युग} में पहुँच गया है। | the English says "the age of the Gram Age", which looks like a slip |
+| {kingdom} has entered the {age}. | {राज्य} {युग} में पहुँच गया है। | |
 | A farm is spent and there is no wood to reseed it | एक खेत थक गया है और नई बुवाई के लिए लकड़ी नहीं है |  |
 | Your buildings are under attack | आपकी इमारतों पर हमला हो रहा है |  |
 | Your people are under attack | आपके लोगों पर हमला हो रहा है |  |

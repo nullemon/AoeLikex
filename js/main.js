@@ -175,7 +175,8 @@ const app = {
     const s = g.map.starts[0]; if (g.ents.some((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && Math.hypot(e.x - s.x, e.y - s.y) > 20)) { this.nudged = g; return; }
     if (g.time < 90) return;
     this.nudged = g; const way = riverFrom(g.map, s, g.players[0].explored);
-    this.ui.toast(way ? `Send somebody to look around: the ${way.name} runs to the ${way.side} of here` : 'Send somebody to look around. Most of this land is still unknown', '', 9000);
+    const ex = g.players[0].explored, N = g.map.size, gold = g.ents.some((e) => e.kind === 'node' && e.res === 'iron' && ex[Math.floor(e.y) * N + Math.floor(e.x)]); // the gold rocks stand a little further out than the hall sees
+    this.ui.toast((way ? `Send somebody to look around: the ${way.name} runs to the ${way.side} of here` : 'Send somebody to look around. Most of this land is still unknown') + (gold ? '' : '. Gold rocks are near your town, but nobody has seen them yet'), '', gold ? 9000 : 12000);
   },
   // Swords are slow on stone. Said once in a match, after ten seconds of it.
   advise(g, dt) {
@@ -216,14 +217,15 @@ const app = {
           break;
         }
         case 'noroom': if (ev.owner === 0) this.ui.toast('No more room inside'); break;
-        case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad) a.play('error'); break; // the conch (alarm) means only: you are attacked
+        case 'spent': this.ui.toast(`${{ wood: 'The trees here are cut down', food: 'The food here is used up', gold: 'The gold here is dug out', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[ev.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. The villagers wait: the Idle button finds them.`, '', 8000, [ev.x, ev.y]); R.ping(ev.x, ev.y, '#f3c95b'); break; // a quiet notice, no sound
+        case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
         case 'horn': setTimeout(() => { if (this.game === g && !this.paused) a.play('tutari', ev.x, ev.y, 1, ev.call % 4); }, ev.wait * 1000); break; // a trumpeter on his spot
         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;
         case 'tour': R.tour(ev.places, ev.stay); break;
         case 'age': {
           const who = (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[ev.owner];
-          this.ui.toast(ev.owner === 0 ? `A new age begins: ${AGES[ev.age].name}. ${AGES[ev.age].news}` : `${who} has entered the age of the ${AGES[ev.age].name}.`, ev.owner === 0 ? '' : 'bad', 7000);
+          this.ui.toast(ev.owner === 0 ? `A new age begins: ${AGES[ev.age].name}. ${AGES[ev.age].news}` : `${who} has entered the ${AGES[ev.age].name}.`, ev.owner === 0 ? '' : 'bad', 7000);
           if (ev.owner === 0) { this.music.sign('age_' + ['', 'gram', 'nagar', 'kila', 'shahi'][ev.age]).then((heard) => { if (!heard) a.play('victory'); }); for (const e of g.ents) if (e.kind === 'building' && e.owner === 0 && !e.def.walkable) R.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.6, r: e.size * 20 }); }
           break;
         }

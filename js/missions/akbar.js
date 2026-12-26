@@ -159,7 +159,7 @@ export const haldighati_amber = {
   ending(g) {
     const lost = g.stats[0].lost;
     if (g.over === 'victory') return ['The field is won', `${lost} of Man Singh’s men are dead. The Maharana was in the hills, alive. Someone asked Man Singh why he had not followed him. Man Singh looked at the pass and gave no answer.`];
-    return [g.task.end === 'hero' ? 'Man Singh is struck down' : 'The army runs', 'The riders of Mewar went through the lines of Amber as far as the Banas. The emperor had to send someone else.'];
+    return [g.task.end === 'hero' ? 'Man Singh is wounded and carried away' : 'The army runs', 'The riders of Mewar went through the lines of Amber as far as the Banas. The emperor had to send someone else.'];
   },
 };
 
@@ -295,7 +295,7 @@ export const gogunda_amber = {
   ending(g) {
     const T = g.task, n = soldiers(g, 0).length;
     if (g.over === 'victory') return ['The army has left Gogunda', `${n} of ${T.all} men are still with Man Singh. Behind the army Maharana Pratap rode down to his town. Man Singh had won the battle, and the Maharana had his house back.`];
-    return { hero: ['Man Singh is struck down', 'Without him nobody keeps the men together. They leave the town by night, each by a different road.'], hunger: ['The army has gone home', 'Nobody was beaten here. The men were hungry, and in the end there were too few to guard the barriers.'], late: ['The army stayed too long', 'The road is closed again, and there is nothing left to eat. The emperor will ask why his order was not obeyed.'] }[T.end] || ['The army is broken', 'Too many men are lying on the roads and in the hills. The town cannot be held.'];
+    return { hero: ['Man Singh is wounded and carried away', 'Without him nobody keeps the men together. They leave the town by night, each by a different road.'], hunger: ['The army has gone home', 'Nobody was beaten here. The men were hungry, and in the end there were too few to guard the barriers.'], late: ['The army stayed too long', 'The road is closed again, and there is nothing left to eat. The emperor will ask why his order was not obeyed.'] }[T.end] || ['The army is broken', 'Too many men are lying on the roads and in the hills. The town cannot be held.'];
   },
 };
 
@@ -404,7 +404,7 @@ export const ahmednagar_murad = {
   ending(g) {
     const T = g.task, n = soldiers(g, 0).length;
     if (g.over === 'victory') return ['Peace, and Berar', 'Prince Murad took Berar home to the emperor, a whole country. The fort he did not take. When he rode away, somebody on the wall was still laying stones.'];
-    return { hero: ['Prince Murad is struck down', 'Without him the generals agree on nothing at all. The tents are taken down the same night.'], dig: ['The wall still stands', 'The powder is wet, the grain is eaten, and her allies are on the way.'], late: ['Three kingdoms have come', 'Prince Murad could have had Berar without another shot. Now his men have to fight for the road home.'] }[T.end] || ['The army is spent', `Only ${n} men still answer when they are called. The gap is behind them, and it is closing.`];
+    return { hero: ['Prince Murad is wounded and carried away', 'Without him the generals agree on nothing at all. The tents are taken down the same night.'], dig: ['The wall still stands', 'The powder is wet, the grain is eaten, and her allies are on the way.'], late: ['Three kingdoms have come', 'Prince Murad could have had Berar without another shot. Now his men have to fight for the road home.'] }[T.end] || ['The army is spent', `Only ${n} men still answer when they are called. The gap is behind them, and it is closing.`];
   },
 };
 
@@ -514,7 +514,7 @@ export const ranthambore_akbar = {
   ending(g) {
     const T = g.task;
     if (g.over === 'victory') return ['The gates are open', 'Rao Surjan Hada came down the path with his sword at his side. Nobody on the rock was harmed. Padshah Akbar had taken a fort that was never stormed.'];
-    return { hero: ['Padshah Akbar is struck down', 'The siege ends the same evening. An emperor who aims the guns himself is easy to hit.'], heat: ['The hot season has come', 'The wells are dry, and the oxen must go to better grass. Behind the army the rock stands as it always stood.'], proud: ['Nobody received them', 'Two boys rode home without an answer. Now nobody on the rock believes that the Padshah ever wanted peace.'] }[T.end] || ['The army is too weak', 'Too many men lie on the hill of Ran. The guns are brought down again.'];
+    return { hero: ['Padshah Akbar is wounded and carried away', 'The siege ends the same evening. An emperor who aims the guns himself is easy to hit.'], heat: ['The hot season has come', 'The wells are dry, and the oxen must go to better grass. Behind the army the rock stands as it always stood.'], proud: ['Nobody received them', 'Two boys rode home without an answer. Now nobody on the rock believes that the Padshah ever wanted peace.'] }[T.end] || ['The army is too weak', 'Too many men lie on the hill of Ran. The guns are brought down again.'];
   },
 };
 
@@ -631,7 +631,7 @@ export const panipat_vanguard = {
   ending(g) {
     const T = g.task, lost = T.all - soldiers(g, 0).filter((u) => !u.guest).length;
     if (g.over === 'victory') return ['The field is quiet', `${lost} of the riders are dead. Ali Quli Khan looked for a man who had never lost, and it was an arrow that found him. The road to Delhi is open. Nobody here says that it was easy.`];
-    return { hero: ['Ali Quli Khan is struck down', 'The vanguard looks for its leader and does not find him. Samrat Hemu has won his twenty-third battle.'], road: ['He is through', 'Samrat Hemu rides north, and only eight miles lie between him and the young Padshah. It is his twenty-third victory.'] }[T.end] || ['The vanguard is broken', 'The elephants have gone over everything that stood before them. It is the twenty-third victory of Samrat Hemu.'];
+    return { hero: ['Ali Quli Khan is wounded and carried away', 'The vanguard looks for its leader and does not find him. Samrat Hemu has won his twenty-third battle.'], road: ['He is through', 'Samrat Hemu rides north, and only eight miles lie between him and the young Padshah. It is his twenty-third victory.'] }[T.end] || ['The vanguard is broken', 'The elephants have gone over everything that stood before them. It is the twenty-third victory of Samrat Hemu.'];
   },
 };
 
@@ -739,6 +739,6 @@ export const ahmedabad_akbar = {
   ending(g) {
     const T = g.task, left = soldiers(g, 0).length;
     if (g.over === 'victory') return ['Ahmedabad is free', `The gates stand open. ${left} riders are still in the saddle, and most of them are asleep there. Nine days ago nobody here would have believed it.`];
-    return { hero: ['Padshah Akbar is struck down', 'He was faster than every message, and now a message rides the other way.'], city: ['The city opens its gates', 'Aziz Koka had no more bread, and nobody told him that help stood across the river.'] }[T.end] || ['Too few', 'The riders had come so far and so fast, and there were not enough of them. The Mirzas keep the field.'];
+    return { hero: ['Padshah Akbar is wounded and carried away', 'He was faster than every message, and now a message rides the other way.'], city: ['The city opens its gates', 'Aziz Koka had no more bread, and nobody told him that help stood across the river.'] }[T.end] || ['Too few', 'The riders had come so far and so fast, and there were not enough of them. The Mirzas keep the field.'];
   },
 };

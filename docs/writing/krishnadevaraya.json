@@ -62,9 +62,9 @@
   "headings": {
    "won": "The lords go home",
    "lost": "Five have become one",
-   "lost: the Sultan": "The Sultan is dead",
+   "lost: the Sultan": "The Sultan is wounded",
    "lost: too few men": "Too few are left",
-   "lost: he fell": "The Emperor has fallen"
+   "lost: he fell": "The Emperor is wounded and carried away"
   },
   "other lost": {
    "the Sultan": "Now all his lords have the same reason to fight. When he falls from his horse, take the men back at once.",
@@ -126,7 +126,7 @@
    "lost": "No stonecutters are left",
    "lost: grain": "The fort is full",
    "lost: too few men": "Too few are left",
-   "lost: he fell": "The Emperor has fallen"
+   "lost: he fell": "The Emperor is wounded and carried away"
   },
   "other lost": {
    "grain": "So much grain had come in by the northern slope that they could laugh at any siege. Put men on both paths, and keep them there.",
@@ -192,7 +192,7 @@
    "lost: no pay": "The army goes home",
    "lost: the door": "The door is shut again",
    "lost: too few men": "Too few are left",
-   "lost: he fell": "The Emperor has fallen"
+   "lost: he fell": "The Emperor is wounded and carried away"
   },
   "other lost": {
    "no pay": "The men had run against the wall for weeks, and no pay had come. Put riders on the western road, and bring every chest into the camp.",
@@ -256,7 +256,7 @@
    "lost": "The field belongs to Bijapur",
    "lost: the wall": "The wall has held",
    "lost: too few men": "Too few are left",
-   "lost: he fell": "The Emperor has fallen"
+   "lost: he fell": "The Emperor is wounded and carried away"
   },
   "other lost": {
    "too few men": "The battle was won, but too few were left to take a city. Draw the fire of the guns with a few men, not with the whole army.",
