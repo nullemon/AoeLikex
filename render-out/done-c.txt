@@ -604,3 +604,4 @@ OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_story_1
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:120-131/192 python3 tools/blender/credits.py render-out/start2 steps
 OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_truth_1
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:1
