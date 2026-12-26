@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "forestkings_story",
+   "parts": [
+    {
+     "picture": "forestkings_story_1",
+     "text": "You are <b>Samrat Samudragupta</b>. The great plain is yours, but south of it the hills begin, and in every valley of the hills rules another king. The forest kings pay nobody, and no army has ever counted them."
+    },
+    {
+     "picture": "forestkings_story_2",
+     "text": "You could fight them one by one until the valleys are empty. But then you would rule over trees."
+    },
+    {
+     "picture": "forestkings_story_3",
+     "text": "You need these men. They know the paths to the south, and you want to go there. So win them. Every one of them stands behind his warriors, and to every one there is a second path."
+    }
+   ]
+  }
+ ]
+}
