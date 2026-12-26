@@ -589,3 +589,4 @@ AGAIN=4 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story bazba
 OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft saraighat_truth_1
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introproof2 horses 69
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft kandalur_truth_3
+mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft saktivarman_truth_3
