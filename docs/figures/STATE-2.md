@@ -6,6 +6,9 @@ Dress, sources and what is guessed: `NOTES.md` here and the head of each script.
 ## Done before: the campaigns of Lachit Borphukan and Maharaja Marthanda Varma, the field works, the Chola buildings and carts
 All sheets are packed and pushed. See the tables in `NOTES.md`.
 
+## The Last Ride (1679)
+`ranmastkhan` and `tiredrider`: rendered here in all directions, from the dress and code of figure maker 1 (`vellore.py`, `heroes.py` on `claude/figures-1`, commit b37f46a), unchanged; their rows in `NOTES.md` are on that branch too. `ranmastkhan` never falls (`die` shows `hurt`). `tiredrider` is a common rider: alive his horse is tired but unhurt; when he is struck down he falls with his horse, as `marathahorse` does.
+
 ## Tipu Sultan's campaign (group D)
 
 ### Done: sheet, manifest entry, proof `docs/figures/<key>.png`
