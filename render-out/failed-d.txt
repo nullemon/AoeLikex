@@ -8,3 +8,5 @@ all built
 04:42.048  render           | Saved: '/home/user/AoeLikex/render-out/introfilm21/gate/0054.png.part.png'
 picture 54 223.6 s peak GB 6.07
 Killed
+exit 2  mkdir -p render-out/boats3 && for w in kosa:2 kosa:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+sh: 1: Bad substitution
