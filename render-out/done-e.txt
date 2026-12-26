@@ -461,3 +461,4 @@ OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ranthambore_akbar
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_story_2
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_truth_5
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_truth_2
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_truth_1
