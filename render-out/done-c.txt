@@ -798,3 +798,4 @@ AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out
 mkdir -p render-out/ponda1 && for w in bank_e1 bank_e1_a bank_e1_b bank_e1_c; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story srivijaya_story_2
 mkdir -p render-out/ponda1 && for w in ditch_e ditch_e_a ditch_e_b; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story maski_story_1
