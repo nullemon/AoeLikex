@@ -161,9 +161,9 @@ Wish: say the goal in the first message, and give one line when the enemy hall f
 ![14:36: the enemy Royal Hall has just fallen, and no word appears](played/new-hall-gone.jpg)
 
 #### M2. Villagers stop working without a word.
-(confusing, costs much) At 7:00 up to 11 of 22 were idle, though groves and trees stood beside them. The only sign is the small red number on Idle. The good message "The food here is used up ... the Idle button finds them" came first at 14:01. I found this in the code: a villager who cannot reach his tree three times simply loses his order, and nothing is said (`js/game.js:885` to `891`). That this was the reason in my match is a guess.
+(confusing, costs much) At 7:00 up to 11 of 22 were idle, though groves and trees stood beside them. The only sign is the small red number on Idle. The good message "The food here is used up ... the Idle button finds them" came first at 14:01. I found this in the code: a villager who fails three times to reach his tree tries others close by, and after a few more failures simply loses his order, and nothing is said (`js/game.js:885` to `891`). That this was the reason in my match is a guess.
 
-Wish: look for more trees or groves before giving up, and then give the same message as at `js/main.js:239`.
+Wish: look further away before giving up, and then give the same message as at `js/main.js:239`.
 
 #### M3. Houses are destroyed and nobody tells.
 (confusing) Two houses fell while I was away. One general alarm came, for 5 seconds. I learned it from the number of people. `js/main.js:223`, `js/main.js:261`.
