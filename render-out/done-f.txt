@@ -651,3 +651,4 @@ mkdir -p render-out/bahlolkhan && python3 tools/blender/heroes.py render-out/bah
 mkdir -p render-out/hambirrao && python3 tools/blender/heroes.py render-out/hambirrao hambirrao:4
 mkdir -p render-out/shivajiraja && python3 tools/blender/maratha.py render-out/shivajiraja shivajiraja:0
 mkdir -p render-out/shivajiraja && python3 tools/blender/maratha.py render-out/shivajiraja shivajiraja:6
+mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:2
