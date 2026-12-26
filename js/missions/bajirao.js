@@ -15,7 +15,7 @@ const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 
 const made = {}, at = (type, speed, atk = 1) => (speed = Math.round(speed * 10) / 10, atk = Math.round(atk * 10) / 10, made[`${type} ${speed} ${atk}`] ||= { ...UNITS[type], speed, atk: UNITS[type].atk * atk });
 const orders = (g, n) => (u, p, slack, attack) => { if (far(u, p) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - p.x, u.order.y - p.y) > 3)) && --n >= 0) g.cmdMove([u], p.x, p.y, attack); }; // at most n new ways a second
 const hardy = (g, k) => { if (g.difficulty === 'hard') for (const u of soldiers(g, 0)) if (!u.def.hero) u.hp = u.maxHp = Math.round(u.maxHp * k); }; // on Hard the own riders hold out a little longer against so many
-const soft = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.83 : n); // the parties for water: a fifth fewer on Hard, for all four roads are long
+const soft = (g, n) => many(g, n * ({ standard: 0.86, hard: 0.805 }[g.difficulty] || 1)); // the parties for water: a fifth fewer on Hard, for all four roads are long
 const village = (g, list) => { for (const [x, y] of list) { const b = raise(g, 'house', 0, O + x, O + y); if (b) { b.style = 2; calm(b); } } };
 
 // ================================================================ 1. Palkhed
@@ -271,7 +271,7 @@ export const delhi = {
     for (const [x, y] of [[9, 66], [12, 67], [14, 65], [10, 70], [1, 65], [-2, 66], [3, 68], [34, 72], [36, 70], [58, 42], [60, 44], [49, 87], [51, 85]]) { const b = raise(g, 'house', 1, O + x, O + y); if (b) { b.style = 2; calm(b); } }
     for (let k = 0; k < 4; k++) for (const [d, e] of [[k, 0], [k, 4], [0, k], [4, k + 1]]) if (g.canPlace(0, 'wall', O + 41 + d, O + 38 + e, true)) { const w = g.addBuilding('wall', 1, O + 41 + d, O + 38 + e, true); w.style = 3; calm(w); } // the old fort by the river, half empty
     put(g, 'bajirao', 0, MALCHA.x, MALCHA.y)[0].firm = 1; ranks(g, 'marathahorse', 0, MALCHA.x + 1, MALCHA.y + 3, 22, 6);
-    put(g, 'malharrao', 0, WINGS[0].x, WINGS[0].y); ranks(g, 'marathahorse', 0, WINGS[0].x, WINGS[0].y + 2, 13, 5); put(g, 'ranojishinde', 0, WINGS[1].x, WINGS[1].y); ranks(g, 'marathahorse', 0, WINGS[1].x, WINGS[1].y + 2, 13, 5); hardy(g, 1.2);
+    put(g, 'malharrao', 0, WINGS[0].x, WINGS[0].y); ranks(g, 'marathahorse', 0, WINGS[0].x, WINGS[0].y + 2, 13, 5); put(g, 'ranojishinde', 0, WINGS[1].x, WINGS[1].y); ranks(g, 'marathahorse', 0, WINGS[1].x, WINGS[1].y + 2, 13, 5); for (const u of soldiers(g, 0)) if (!u.def.hero) u.hp = u.maxHp = Math.round(u.maxHp * ({ standard: 1.02, hard: 1.08 }[g.difficulty] || 1));
     TRENCH.forEach((p, k) => { for (const M of put(g, 'cannon', 1, p.x, p.y)) { M.gun = k; M.fled = true; M.firm = 1; M.cooldown = 1e9; M.pin = { x: M.x, y: M.y }; } for (const u of put(g, 'matchlockman', 1, p.x + 1, p.y + 1, many(g, 3), 3)) { u.trench = k; } });
     know(g, city.open); mapped(g); for (const p of g.players) p.popCap = 260;
   },
