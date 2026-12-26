@@ -547,3 +547,4 @@ mkdir -p render-out/wallends1 && for w in wall_end; do python3 tools/blender/wal
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 5,17,29,41,53,65,77,89
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes savar:3
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:1
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:7
