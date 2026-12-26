@@ -519,3 +519,4 @@ OVER=1.5 python3 tools/blender/story_early.py render-out/story vatapi_story_3
 OVER=1.5 python3 tools/blender/story_early.py render-out/story kasahrada_story_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:2
 OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_story_1
+OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_truth_4
