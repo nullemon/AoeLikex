@@ -536,7 +536,6 @@ OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatl
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahmudbahmani:2
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:5
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes timmarasu:1
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes timmarasu:6
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes stonecutter:2
@@ -545,8 +544,6 @@ mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/her
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes virabhadra:6
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes krishnadevarayafoot:2
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes figueiredo:5
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:1
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:6
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft kandalur_story_2
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft saktivarman_truth_2
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft ganges_story_2
