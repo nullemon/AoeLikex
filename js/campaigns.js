@@ -23,6 +23,9 @@ export const CAMPAIGNS = [
     { id: 'forestkings', title: 'The Kings of the Forest', place: 'Madhya Pradesh', year: 'about 345 CE' },
     { id: 'kanchi', title: 'Kanchi', place: 'Tamil Nadu', year: 'about 350 CE' },
   ] },
+  { id: 'yashodharman', legend: 'King Yashodharman', house: 'Aulikara', age: 2, flag: 'malava', face: 'unit:yashodharman', chapters: [
+    { id: 'risthal', title: 'The Elephants of Toramana', place: 'Malwa', year: 'about 515' },
+  ] },
   { id: 'pulakeshin', legend: 'Pulakeshin II', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
     { id: 'uncle', title: 'The Uncle', place: 'Andhra Pradesh', year: 'about 610 CE' },
     { id: 'puri', title: 'Puri of the Western Sea', place: 'Maharashtra', year: 'about 615 CE' },
