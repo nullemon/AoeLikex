@@ -790,3 +790,4 @@ mkdir -p render-out/boats2draft && for w in englishship; do SAMPLES=12 FR=3 pyth
 mkdir -p render-out/boats2draft && for w in rivghurab; do SAMPLES=12 FR=3 python3 tools/blender/boats.py render-out/boats2draft $w:1 > render-out/boats2draft/$w-1.log 2>&1 || exit 1; done
 mkdir -p render-out/boats2draft && for w in englishship; do SAMPLES=12 FR=3 python3 tools/blender/boats.py render-out/boats2draft $w:6 > render-out/boats2draft/$w-6.log 2>&1 || exit 1; done
 mkdir -p render-out/boats2draft && for w in rivghurab; do SAMPLES=12 FR=0,3,7 python3 tools/blender/boats.py render-out/boats2draft $w:0 > render-out/boats2draft/$w-0.log 2>&1 || exit 1; done
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:4
