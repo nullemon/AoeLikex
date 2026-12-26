@@ -310,6 +310,128 @@ ruin.KEEP.update({'wall_a8': [(-.62, .62, -.62, .62, .56)], 'wall_a9': [(-.62, .
 ruin.KEEP['gate_y_a9'] = [(-y1, -y0, -x1, -x0, z) for x0, x1, y0, y1, z in ruin.KEEP['gate_x_a9']]
 
 
+# ------------------------------------------------------------------ style 10: a rampart of rammed earth
+E1, E2, TROD, WETE, RAW = '#6a4e34', '#7a5c3e', '#8a7654', '#463222', '#5c4028'
+TURF10 = ('#4f5e28', '#5b6a2e', '#465524', '#66703a')
+TIMB = ['#5e4632', '#6b503a', '#54402e', '#735840']
+H10, T10, B10 = 1.20, .24, .66      # height of the walk, half its width, half the width of the foot
+sm = lambda q: (lambda q: q * q * (3 - 2 * q))(min(1, max(0, q)))
+
+
+def per(x, y, k=1., o=0.):
+    """Noise that comes round after one tile both ways, so that neighbours agree along their common edge."""
+    a, b = PI2 * x, PI2 * y; return .6 * N3.noise(Vector((math.cos(a) * k + o, math.sin(a) * k, math.cos(b) * k))) + .6 * N3.noise(Vector((math.cos(b) * k + 7 + o, math.sin(b) * k, math.sin(a) * k)))
+
+
+def earth10(mask, s=0, cx=0, cy=0, end=None, fall=0.):
+    """Earth rammed in layers between boards: steep sides that spread at the foot, turf and the gullies of the rain on them, a trodden walk on top between two worn lips.
+    s: 1 a slump in the crest, 2 a breach with its earth run out at the foot. end: 0, 1, 2 the wall runs out towards its free side. fall: 0 to 1, it sinks to a low mound."""
+    A = ways(mask); bad = random.Random(1030 + mask); own = random.Random(1040 + mask); n, X = 70, .70; Hh = H10 * (1 - .80 * fall); B = B10 + .07 * fall; T = T10 * (1 - .5 * fall)
+    notch = [bad.uniform(.0, .10) if len(A) < 3 else bad.uniform(.16, .22) for _ in A]; hit = bad.randrange(len(A)) if A else 0; px, py = (A[hit][0] * notch[hit] * .6, A[hit][1] * notch[hit] * .6) if A else (.06, -.06)
+    D = Vector(OUTWARD[mask]) if end is not None else None; u0 = (-.12, -.26, -.40)[end] if end is not None else 0
+    def h(x, y):
+        d, t, ax = math.hypot(x, y), 0., None
+        for i, (a, b) in enumerate(A):
+            tt = max(0, x * a + y * b); dd = math.hypot(x - a * tt, y - b * tt)
+            if dd < d - 1e-9 or (ax is None and tt > 0 and dd <= d): d, t, ax = dd, tt, i
+        if len(A) > 2: d -= .15 * sm((.36 - math.hypot(x, y)) / .3)      # where three or four meet the walk widens to a round place: seen from above it is no cross of two paths
+        m = 1 - (.92, .97, .985)[end] * sm((x * D.x + y * D.y - u0) / .52) if D else 1.
+        alongx = bool(A[ax][0]) if ax is not None else abs(x) > abs(y); gx, side = (x, 1 if y > 0 else -1) if alongx else (y, 1 if x > 0 else -1)
+        g = min(1, max(0, N3.noise(Vector((math.cos(PI2 * gx) * 2.6, math.sin(PI2 * gx) * 2.6, 2.5 * side + (0 if alongx else 9)))) - .30) * 3.4)      # where the rain runs down
+        u = min(1, max(0, (d - T) / (B - T))); z = Hh * m * (1 if d <= T else (1 - u) ** 1.25)
+        z += .05 * m * (1 - fall) * math.exp(-((d - T + .025) / .035) ** 2) - .085 * g * 4 * u * (1 - u) ** .6 * m * (1 - fall) + (.012 + .05 * fall) * per(x, y, 2) * (z > .03)
+        e = 0.
+        if s:      # one slump in a piece, round and smooth; nothing changes where the next piece stands
+            sg = (.22, .27)[s - 1]; k = (.25, .56)[s - 1]; e = math.exp(-((x - px) ** 2 + (y - py) ** 2) / sg ** 2) * sm((.49 - max([x * a + y * b for a, b in A] + [0])) / .16)
+            z = z * (1 - k * e * (1 - .5 * u)) - .05 * m * e * math.exp(-((d - T + .025) / .035) ** 2) + .13 * k * e * sm((.72 - d) / .20) * sm((d - .34) / .2)
+        return z, u, d, g, e
+    V, C, Z = [], [], []; c = {k: lin(v) for k, v in dict(a=E1, b=E2, t=TROD, w=WETE, r=RAW).items()}; gr = [lin(v) for v in TURF10]; mix = lambda p, q, f: [a + (b - a) * f for a, b in zip(p, q)]
+    for i in range(n + 1):
+        for j in range(n + 1):
+            x, y = -X + 2 * X * i / n, -X + 2 * X * j / n; z, u, d, g, e = h(x, y); V.append((cx + x, cy + y, z if z > .006 else -.03)); Z.append(z); p1, p2 = per(x, y, 3), per(x, y, 2.2, 4)
+            col = mix(c['a'], c['b'], .5 + p1)
+            if d < T - .03 and not fall: col = mix(c['t'], c['b'], .25 + .5 * p2)                              # the walk
+            elif u < .8 and math.sin(PI2 * z / .16) > .60: col = [v * .76 for v in col]                         # the layers it was rammed in
+            if u > .14 - .3 * fall and p2 * .6 + per(x, y, 5, 2) * .7 + .50 * u + .5 * fall > .20 and g < .22: col = [v * (.9 + .3 * p1) for v in gr[int((p1 + 1) * 7) % 4]]      # turf
+            if g > .22 and 0 < u < 1: col = mix(col, c['w'], min(1, g * 1.6))
+            if e > .25: col = mix(col, c['r'], min(1, e * 1.3))
+            C.append(col)
+    q = lambda i, j: i * (n + 1) + j; F = []; kept = set(); lo = round((X - .5) / (2 * X / n)); hi = n - lo
+    for i in range(n):
+        for j in range(n):
+            f = (q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1))
+            if max(Z[k] for k in f) <= .006 or (i >= hi and mask & 2) or (i < lo and mask & 1) or (j >= hi and mask & 4) or (j < lo and mask & 8): continue
+            F.append(f); kept.add((i, j))
+    for bit, line, inside in ((2, [q(hi, j) for j in range(n + 1)], lambda k: (hi - 1, k)), (1, [q(lo, j) for j in range(n + 1)], lambda k: (lo, k)), (4, [q(i, hi) for i in range(n + 1)], lambda k: (k, hi - 1)), (8, [q(i, lo) for i in range(n + 1)], lambda k: (k, lo))):      # the cut ends, where the next piece stands
+        if not mask & bit: continue
+        for o, (a, b) in enumerate(zip(line, line[1:])):
+            if max(Z[a], Z[b]) > .02 and inside(o) in kept: k = len(V); V += [V[a], V[b], (V[a][0], V[a][1], -.03), (V[b][0], V[b][1], -.03)]; C += [[v * .8 for v in c['a']]] * 4; F.append((k, k + 1, k + 3, k + 2))
+    mesh(V, F, mat('#ffffff', 1, vcol=True), cols=C)
+    for _ in range(26):      # grass at the foot, clods where earth has come down
+        x, y = own.uniform(-X, X), own.uniform(-X, X); z, u, d, g, e = h(x, y)
+        if max(abs(x), abs(y)) > .5 and ((x > .5 and mask & 2) or (x < -.5 and mask & 1) or (y > .5 and mask & 4) or (y < -.5 and mask & 8)): continue
+        if .86 < u < 1 and z < .12 and not (D and x * D.x + y * D.y > u0 - .1): tuft(cx + x, cy + y, max(0, z - .01), own, 5, own.uniform(.07, .13))
+    for _ in range(60 if (s or fall or end) else 0):
+        x, y = bad.uniform(-X, X), bad.uniform(-X, X); z, u, d, g, e = h(x, y)
+        if max(abs(x), abs(y)) > .5 and ((x > .5 and mask & 2) or (x < -.5 and mask & 1) or (y > .5 and mask & 4) or (y < -.5 and mask & 8)): continue
+        if (e > .3 or fall > .4 or (D and x * D.x + y * D.y > u0 + .1)) and .5 < u and z < .3 and bad.random() < .5: ball(bad.uniform(.02, .045), mat(bad.choice((E1, RAW, WETE)), 1), None, (cx + x, cy + y, z + .012), (1.2, 1, .7), seg=7)
+
+
+def wall10(mask, s=0, cx=0, cy=0): earth10(mask, s, cx, cy)
+
+
+def end10(mask, state): earth10(mask, state, end=state)
+
+
+def heavy_leaf(s):
+    """A leaf of thick planks under three iron straps with studs."""
+    def make(J, w, h, sd):
+        n = 5; bad = random.Random(71 + (sd > 0))
+        for k in range(n):      # the straps are cut with the planks: no strap runs on alone over a gap or across a lone plank
+            hh = h - .02 * (k % 2)
+            if s and k == (0 if sd > 0 else 4): hh = h * bad.uniform(.45, .6)
+            if s == 2 and k == (1 if sd > 0 else 3): hh = h * bad.uniform(.25, .35)
+            box(w / n * .95, .085, hh, ((k + .5) * w / n, 0, hh / 2), mat(TIMB[(k + (sd > 0)) % 4], .85, noise=.4, scale=14, bump=.4, grain=(6, 6, .6)), J)
+            for f in (-1, 1):
+                for z in (.18, h * .50, h - .20):
+                    if z < hh - .1 and hh > h * .9: box(w / n * 1.0, .022, .08, ((k + .5) * w / n, f * .052, z), mat('#3f3b3c', .5, .5), J); ball(.026, mat('#6a6668', .4, .6), J, ((k + .5) * w / n, f * .066, z), seg=7)
+    return make
+
+
+def gate10(open_, s=0, fall=0.):
+    """The way through the rampart: two rows of posts with boards behind them hold back the earth, beams across carry a floor of logs, and earth lies on it so that the walk goes on over the gate.
+    s: 1 battered, 2 broken. fall: 0 to 1, it sinks down to two low mounds with the stumps of the posts between them."""
+    bad = random.Random(1091 + s); P = 1.44 * (1 - .80 * sm((fall - .15) / .7)); tim = lambda k: mat(TIMB[k % 4], .9, noise=.4, scale=14, bump=.4, grain=(5, 5, .7)); up = fall < .3
+    for sd in (-1, 1):
+        earth10(3, s, sd * 1.5, fall=fall); rows = 9; left = rows if not fall else round(rows * max(0, 1 - fall * 2.4))
+        for k in range(left):      # boards against the cut end of the bank
+            if s and k in ((5,), (3, 5, 6))[s - 1] and sd < 0: continue
+            box(.05, .98, 1.40 / rows * .93, (sd * 1.005, 0, (k + .5) * 1.40 / rows), tim(k + (sd > 0)))
+        for i, y in enumerate((-.46, 0, .46)): hh = P * (1 if up else (.7, 1, .5, .85, .6, 1)[i + 3 * (sd > 0)]) * (1 - .45 * sm((fall - .5) / .5)); box(.13, .13, hh, (sd * .93, y, hh / 2), tim(i + 1))
+        if up and not (s == 2 and sd > 0): H.cloth(sd * .93, -.56, 1.40 if not (s and sd < 0) else 1.30, .24, .60 if not (s and sd < 0) else .40, tail=.12)
+    drop = sm((fall - .2) / .3); zb = (P + .075) * (1 - drop) + .08 * drop
+    for i, y in enumerate((-.46, 0, .46)):
+        if fall > .3 and i == 1: continue
+        yy = y * (1 - drop) + (.24 if y > 0 else -.24) * drop; L = 2.10 * (1 - drop) + 1.30 * drop; box(L, .14, .15, (0, yy, zb), tim(i))      # fallen, they lie between the stumps, along the way
+    logs = 13; lm = mat('#6f5a44', .95, noise=.4, scale=12, bump=.5)
+    for k in range(logs):
+        if (s == 2 and k in (8, 9)) or drop > .5: continue
+        x = -1.0 + k * 2.0 / (logs - 1); zl = zb + .14; rod((x, -.57, zl), (x, .57, zl), .066, lm, seg=9); [rod((x, f * .57, zl), (x, f * .575, zl), .060, mat('#a08460', .9), seg=9) for f in (-1, 1)]
+    # the earth on top
+    nx, ny = 44, 16; V, C = [], []; ca, cb, ct = lin(E1), lin(E2), lin(TROD); base = zb + .195 if drop < .5 else (zb + .195) * (1 - sm((drop - .5) / .5))
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            x, y = -1.04 + 2.08 * i / nx, -.50 + 1.0 * j / ny; edge = min(1.04 - abs(x), .50 - abs(y)); z = .11 * sm(edge / .14) * (1 + .5 * per(x * .5, y, 2)) + .02 * per(x, y, 4)
+            if s == 2: z *= 1 - .9 * math.exp(-((x - .42) / .22) ** 2)
+            z = z * (1 - .2 * drop) + .10 * drop * sm(edge / .3) * (1 + per(x, y, 2)); p1 = per(x, y, 3); V.append((x * (1 - .12 * drop), y * (1 - .1 * drop), base + z - .02 * drop)); C.append([v * (.9 + .3 * p1) for v in lin(TURF10[int((p1 + 1) * 7) % 4])] if (abs(y) > .30 and per(x, y, 5, 2) > .0) else [a + (b - a) * (.5 + p1) for a, b in zip(ct if (abs(y) < .2 and not fall) else ca, cb)])
+    mesh(V, [(i * (ny + 1) + j, (i + 1) * (ny + 1) + j, (i + 1) * (ny + 1) + j + 1, i * (ny + 1) + j + 1) for i in range(nx) for j in range(ny)], mat('#ffffff', 1, vcol=True), cols=C)
+    if drop < .05:
+        for sd in (-1, 1): W.leaf(.84, 1.33, heavy_leaf(s), open_, sd, -.33, .86)
+
+
+def fall10(t): earth10(3, fall=sm(t))
+
+
 # ------------------------------------------------------------------ an open ditch set with bamboo stakes, two tiles square, running along X; the enemy comes from -Y
 def ditch(s=0.):
     """s: 0 fresh; .3 and .55 trampled; towards 1 the spoil is kicked back in and the ground is flat, with splinters in it."""
@@ -349,16 +471,21 @@ def ditch(s=0.):
     skirt = [(edge(-1, -1), edge(1, -1), k + 2, k), (edge(1, -1), edge(1, 1), k + 3, k + 2), (edge(1, 1), edge(-1, 1), k + 1, k + 3), (edge(-1, 1), edge(-1, -1), k, k + 1)]
     h = mesh(Vh, hold + skirt, mat('#000000', 1), smooth=False); h.is_holdout = True; h.visible_shadow = False
     # stakes: two rows in the bed, one on the lip before it, all leaning the same way
-    live = max(0, 1 - s * 1.25); straw = ['#c9bd6c', '#b8b45c', '#d6c987', '#a4aa4c', '#bfae62']
+    lying = []; live = max(0, 1 - s * 1.25); straw = ['#c9bd6c', '#b8b45c', '#d6c987', '#a4aa4c', '#bfae62']
     for row, (y, z, L, lean) in enumerate(((-.44, -D + .02, .56, .66), (-.12, -D + .03, .60, .50), (-.84, .02, .38, .80))):
         m = 7
         for k in range(m):
             x = -1 + (k + .5 + (.25 if row == 1 else 0) + own.uniform(-.12, .12)) * 2 / m; x = max(-.95, min(.95, x)); yy = y + own.uniform(-.04, .04); a = lean + own.uniform(-.10, .10); L_ = L * own.uniform(.85, 1.1); dx = own.uniform(-.05, .05); q = bad.random()
-            if q > live:      # trampled: a stump, or the stake lying where it stood, pointing the way it leaned
-                if bad.random() < .55 and s < .95: culm((x, yy, z - .05), (x + dx * .3, yy - .08, z + .10), .022, own.choice(straw), own, tip=False, split=True)
-                elif bad.random() < (.8 if s < .9 else .45): an = bad.uniform(-.12, .12); L_ *= .7; zz = max(ground(x, yy)[0], ground(x, yy - L_ * .5)[0], ground(x, yy - L_)[0]) + .022; culm((x, yy, zz), (x + math.sin(an) * L_, yy - math.cos(an) * L_, zz), .021, own.choice(straw), own, tip=bad.random() < .5, split=True)
+            if q > live:      # trampled: a stump stays, or the stake is laid aside (below)
+                if bad.random() < .55 and s < .9: culm((x, yy, z - .05), (x + dx * .3, yy - .08, z + .10), .022, own.choice(straw), own, tip=False, split=True)
+                elif bad.random() < (.8 if s < .9 else .45): lying.append(own.choice(straw))
                 continue
             culm((x, yy, z - .08), (x + dx, yy - math.sin(a) * L_, z + math.cos(a) * L_), .023, own.choice(straw), own)
+    # what was trodden down or pulled out lies along the trench, each in a place of its own: on the strip between hollow and spoil, where no standing stake is seen before it or behind it,
+    # and, once the hollow is filled and nothing stands any more, in the bed too. None lies across another, none across a standing one.
+    lanes = [(.215, .022), (.325, .022)] + ([(-.14, .034), (-.42, .034)] if s >= .9 else [])
+    for i, col in enumerate(lying[:(3 if s < .5 else 4) * len(lanes)]):
+        y, z = lanes[i % len(lanes)]; x = -.90 + (i // len(lanes)) * .47 + (i % len(lanes) % 2) * .21; x += own.uniform(-.05, .05); culm((x, y, z), (x + own.uniform(.24, .36), y, z), .020, ('#5f5429', '#554c26', '#685a2c')[i % 3], own, tip=i % 2 == 0, split=True)
     for _ in range(int(22 * (1 - s * .7))):      # clods on the spoil
         x, y = own.uniform(-.97, .97), .70 + own.uniform(-.28, .28); z = ground(x, y)[0]; ball(own.uniform(.022, .045), mat(own.choice(('#6b4f36', '#5e452f', '#77593c')), 1), None, (x, y, z + .012), (1.2, 1, .7), seg=7)
     for _ in range(18):
@@ -366,12 +493,20 @@ def ditch(s=0.):
 
 
 # ------------------------------------------------------------------ sheets
-def draw(jobs, up, wide, colours_, down=40, shadow=False, soot=None):
+def unrim(rgb, sol, rim, ax):
+    """crisp() darkens the outline of every picture. Along the cut end of an earth bank that outline is a seam in the middle of the wall, so it is taken back: everywhere (rim False), or farther than rim pixels to the left and right of the foot."""
+    if rim is True: return rgb
+    r_ = sol & (~np.roll(sol, -1, 0) | ~np.roll(sol, -1, 1) | ~np.roll(sol, 1, 1))
+    if rim is not False: r_ &= (np.abs(np.arange(sol.shape[1]) - ax) > rim)[None, :]
+    rgb = rgb.copy(); rgb[r_] = np.clip(rgb[r_] / .76, 0, 255); return rgb
+
+
+def draw(jobs, up, wide, colours_, down=40, shadow=False, soot=None, rim=True):
     """All pictures with one palette, close together on one sheet (as wallends.draw; shadow: keep the one in the picture)."""
     Wd, Hd, AX, AY = fit(wide, up + down, wide // 2 - (14 if shadow else 0), up); fr = []; only = os.environ.get('MASKS')
     for k, fn in enumerate(jobs):
         if only and str(k) not in only.split(','): continue
-        rnd.seed(40 + k); g = scene(Wd, Hd, AX, AY); s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 24)); s.render.threads_mode = 'FIXED'; s.render.threads = 1; fn(); rgb, cov, sh = render_layers(g, Wd, Hd); rgb, sol = crisp(rgb, cov); rgb = np.clip(ruin.char(rgb, sol, soot[k]), 0, 255) if soot else rgb; fr.append((rgb, sol, sh if shadow else sh * 0)); print('drawn', k, flush=True)
+        rnd.seed(40 + k); g = scene(Wd, Hd, AX, AY); s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 24)); s.render.threads_mode = 'FIXED'; s.render.threads = 1; fn(); rgb, cov, sh = render_layers(g, Wd, Hd); rgb, sol = crisp(rgb, cov); rgb = unrim(rgb, sol, rim, AX); rgb = np.clip(ruin.char(rgb, sol, soot[k]), 0, 255) if soot else rgb; fr.append((rgb, sol, sh if shadow else sh * 0)); print('drawn', k, flush=True)
     pal = palette_of([f[:2] for f in fr], colours_); pos, cut, x, y, row = [], [], 0, 0, 0
     for f in fr:
         im = sprite(*f, pal); b = im.getchannel('A').getbbox(); im = im.crop(b)
@@ -401,7 +536,7 @@ def proof(to):
         things = [(i + j, 'w', i, j) for i, j in T] + [(i + j + 3, 'g', i, j, w) for i, j, w in gates] + [(i + j, 'f', i, j) for i, j in fallen]
         for t in sorted(things, key=lambda t: t[0]):
             if t[1] == 'g':
-                i, j, w = t[2:]; cx, cy = (i + 2, j + .5) if w == 'x' else (i + .5, j + 2); name = 'gate_%s_a9' % w
+                i, j, w = t[2:]; cx, cy = (i + 2, j + .5) if w == 'x' else (i + .5, j + 2); name = 'gate_%s_%s' % (w, key.split('_')[1])
                 if state: ge, gi = J(name + '_hurt'), I(name + '_hurt'); fr = ge['frames'][state - 1]
                 else: ge, gi = J(name), I(name); fr = [0, 0, ge['w'], ge['h'], ge['ax'], ge['ay']]
                 v.alpha_composite(colours(gi.crop((fr[0], fr[1], fr[0] + fr[2], fr[1] + fr[3]))), (int(ox + (cx - cy) * k - fr[4]), int(oy + (cx + cy) * k / 2 - fr[5]))); continue
@@ -412,9 +547,9 @@ def proof(to):
             elif state: fr = hurt[0]['frames'][m * 2 + state - 1]; im = hurt[1]
             else: fr = e['frames'][m]; im = sheet
             v.alpha_composite(colours(im.crop((fr[0], fr[1], fr[0] + fr[2], fr[1] + fr[3]))), (sx - fr[4], sy - fr[5]))
-    for key, name in (('wall_a8', 'wall_a8'), ('wall_a9', 'wall_a9')):
+    for key, name in (('wall_a8', 'wall_a8'), ('wall_a9', 'wall_a9'), ('wall_a10', 'wall_a10')):
         if not os.path.exists(os.path.join(OUT, key + '.json')) or (sys.argv[4:] and key not in sys.argv[4:]): continue
-        gate = key == 'wall_a9' and os.path.exists(os.path.join(OUT, 'gate_x_a9.json')); v = Image.new("RGBA", (26 * k, int((23 if gate else 21.5) * k)), (98, 128, 58, 255)); d = ImageDraw.Draw(v)
+        gate = os.path.exists(os.path.join(OUT, 'gate_x_%s.json' % key.split('_')[1])); v = Image.new("RGBA", (26 * k, int((23 if gate else 21.5) * k)), (98, 128, 58, 255)); d = ImageDraw.Draw(v)
         for row, state in enumerate((0, 1, 2)):
             T = {(i, 0) for i in range(7)} | {(0, j) for j in range(7)} | {(4, 1), (4, 2)}; gates = []
             if gate: T -= {(i, 0) for i in range(2, 6)} | {(0, j) for j in range(2, 6)} | {(4, 1), (4, 2)}; gates = [(2, 0, 'x'), (0, 2, 'y')]; T |= {(7, 0), (8, 0)}
@@ -441,14 +576,24 @@ THINGS = {'wall_a8': dict(fn=lambda: wall8(3), size=1, up=100, side=40, flat=Tru
           'ditch_x': dict(fn=ditch, size=2, up=70, side=60, colours=64), 'ditch_y': dict(fn=W.mirrored(ditch), size=2, up=70, side=60, colours=64)}
 for op_ in (False, True):
     for way_ in 'xy': f_ = (lambda op_=op_: gate9(op_)); THINGS['gate_%s%s_a9' % (way_, '_open' if op_ else '')] = dict(fn=f_ if way_ == 'x' else W.mirrored(f_), up=150, **GATE)
-WALLS = {'wall_a8': (wall8, end8, 92), 'wall_a9': (wall9, end9, 96)}
+WALLS = {'wall_a8': (wall8, end8, 92), 'wall_a9': (wall9, end9, 96), 'wall_a10': (wall10, end10, 92)}
+RIM = lambda: WHAT != 'wall_a10' and WHAT != 'wall_end_a10'      # the earth rampart has no dark outline, or every piece would show its seam
+G10 = ('gate_x_a10', 'gate_y_a10', 'gate_x_open_a10', 'gate_y_open_a10')
 if __name__ == '__main__':
     if WHAT == 'proof': proof(sys.argv[3])
-    elif WHAT in WALLS and HURT: fn = WALLS[WHAT][0]; write(WHAT + '_hurt', *draw([lambda m=m, s=s: fn(m, s) for m in range(16) for s in (1, 2)], WALLS[WHAT][2], 124, 64), 'hurts', {'per': 2})
-    elif WHAT in WALLS and not FALLS: fn = WALLS[WHAT][0]; write(WHAT, *draw([lambda m=m: fn(m) for m in range(16)], WALLS[WHAT][2], 124, 64), 'buildings', {})
-    elif '_end' in WHAT and WHAT.replace('_end', '') in WALLS: fn = WALLS[WHAT.replace('_end', '')][1]; write(WHAT, *draw([lambda m=m, s=s: fn(m, s) for m in (1, 2, 4, 8) for s in range(3)], 92, 124, 64), 'buildings', {'per': 3})
+    elif WHAT in WALLS and HURT: fn = WALLS[WHAT][0]; write(WHAT + '_hurt', *draw([lambda m=m, s=s: fn(m, s) for m in range(16) for s in (1, 2)], WALLS[WHAT][2], 124, 64, rim=RIM()), 'hurts', {'per': 2})
+    elif WHAT in WALLS and not FALLS: fn = WALLS[WHAT][0]; write(WHAT, *draw([lambda m=m: fn(m) for m in range(16)], WALLS[WHAT][2], 124, 64, rim=RIM()), 'buildings', {})
+    elif '_end' in WHAT and WHAT.replace('_end', '') in WALLS: fn = WALLS[WHAT.replace('_end', '')][1]; write(WHAT, *draw([lambda m=m, s=s: fn(m, s) for m in (1, 2, 4, 8) for s in range(3)], 92, 124, 64, rim=RIM()), 'buildings', {'per': 3})
     elif WHAT in ('gate_x_a9', 'gate_y_a9') and HURT:
         jobs = [(lambda op=op, s=s: gate9(op, s)) for op in (False, True) for s in (1, 2)]; write(WHAT + '_hurt', *draw([j if 'x' in WHAT[:6] else W.mirrored(j) for j in jobs], 150, 300, 88, down=104), 'hurts', {})
+    elif WHAT == 'wall_a10' and FALLS: write(ARG, *draw([(lambda q=q: fall10(q)) for q in ruin.TIMES], 92, 200, 64, down=70, shadow=True), 'falls', {})
+    elif WHAT in G10 and not (HURT or FALLS):      # one picture each, as kit.run makes them, but without the outline at the two ends, where the wall goes on
+        f_ = lambda: gate10('open' in WHAT); a, pos = draw([f_ if '_x' in WHAT else W.mirrored(f_)], 150, 300, 88, down=104, rim=92); save_png(a, os.path.join(OUT, WHAT + '.png'))
+        json.dump({'group': 'buildings', 'entry': {'file': WHAT + '.png', 'pixel': DENS, 'w': pos[0][2], 'h': pos[0][3], 'ax': pos[0][4], 'ay': pos[0][5]}}, open(os.path.join(OUT, WHAT + '.json'), 'w')); v = Image.new('RGBA', a.size, (98, 128, 58, 255)); v.alpha_composite(colours(a)); v.resize((a.width * 2, a.height * 2), 0).convert('RGB').save(os.path.join(OUT, WHAT + '_view.png')); print('done', WHAT, a.size)
+    elif WHAT in G10[:2] and HURT:
+        jobs = [(lambda op=op, s=s: gate10(op, s)) for op in (False, True) for s in (1, 2)]; write(ARG, *draw([j if '_x' in WHAT else W.mirrored(j) for j in jobs], 150, 300, 88, down=104, rim=92), 'hurts', {})
+    elif WHAT in G10[:2] and FALLS:
+        jobs = [(lambda q=q: gate10(False, 2 if q < .3 else 0, q)) for q in ruin.TIMES]; write(ARG, *draw([j if '_x' in WHAT else W.mirrored(j) for j in jobs], 150, 300, 88, down=104, rim=92), 'falls', {})
     elif WHAT in WALLS and FALLS: fn = fall8 if WHAT == 'wall_a8' else fall9; write(ARG, *draw([(lambda q=q: fn(q)) for q in ruin.TIMES], 100, 200, 72, down=70, shadow=True, soot=[q * .8 for q in ruin.TIMES]), 'falls', {})
     elif WHAT in ('ditch_x', 'ditch_y') and (HURT or FALLS):
         S = (.3, .55) if HURT else (.62, .74, .84, .92, .97, 1.); jobs = [(lambda s=s: ditch(s)) for s in S]; write(ARG, *draw([j if WHAT == 'ditch_x' else W.mirrored(j) for j in jobs], 70, 190, 64, down=72, shadow=True), 'hurts' if HURT else 'falls', {})
