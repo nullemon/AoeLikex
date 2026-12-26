@@ -21,7 +21,7 @@ export const offOf = (p, r) => p.market.off[r];
 
 export function deal(p, way, r) {
   const n = priceOf(p, way, r), sell = way === 'sell';
-  if (sell ? p.res[r] < LOT : p.market.purse < n) return sell ? `Selling needs ${LOT} ${r}` : `You need ${n - p.market.purse} more panas: sell something first`;
+  if (sell ? p.res[r] < LOT : p.market.purse < n) return sell ? `Selling needs ${LOT} ${r === 'iron' ? 'gold' : r}` : `You need ${n - p.market.purse} more panas: sell something first`;
   p.res[r] += sell ? -LOT : LOT; p.market.purse += sell ? n : -n; p.market.off[r] = moved(p, way, r);
   return null;
 }
