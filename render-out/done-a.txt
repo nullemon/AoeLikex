@@ -514,3 +514,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_story_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_truth_4
 OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_truth_1
+OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_truth_1
