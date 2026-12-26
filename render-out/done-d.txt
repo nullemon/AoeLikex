@@ -481,3 +481,4 @@ OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story warangal_truth_
 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story chandupatla_truth_2
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story varkala_truth_1
 CAST=/tmp/introriv40_03 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 24-31
+CAST=/tmp/introriv40_11 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 88-95
