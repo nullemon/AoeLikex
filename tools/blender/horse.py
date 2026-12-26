@@ -102,6 +102,7 @@ def skin_shape():
 C_ = lambda h, k=1: np.array(lin(h)) * k
 DYE = {k: C_(v) for k, v in dict(indigo='#20407c', deep='#142650', madder='#96301a', turmeric='#eba41c', saffron='#e8761a', leaf='#3f7a2c', teal='#12696a', cream='#f6e9c6', white='#fffaf0', gold='#e8ac34', bronze='#c98a30',
        dark='#2a170d', leather='#6e3a1a', tan='#a8703a', wood='#7c4420', pale='#c08748', black='#191210', team=TEAM).items()}
+PLAIN = None      # or the colour of a European saddle cloth: then the horse has plain leather tack, no plume, tassels, discs, ribbons or straps over the quarters
 CLOTH, METAL, TIMBER = (('#ffffff', .9), ('#ffffff', .30, .55), ('#ffffff', .6))      # painted cloth, bronze, painted wood
 
 
@@ -128,6 +129,7 @@ class Kit:
     def bell(self, p, r): self.lathe(p, (0, 0, -1), [(-r * .6, r * .25, DYE['gold']), (0, r * .7, DYE['gold']), (r * 1.2, r * .95, DYE['gold']), (r * 1.5, r * 1.2, DYE['bronze']), (r * 1.5, r * .3, DYE['dark']), (r * 2.1, r * .25, DYE['dark'])], 8)
 
     def tassel(self, p, L, r, c, tip=None, down=(0, 0, -1)):
+        if PLAIN is not None: return
         self.lathe(p, down, [(-.004, r * .3, DYE['gold']), (r * .6, r * .85, DYE['gold']), (r * 1.3, r * .7, DYE['gold']), (r * 1.3, r * .6, c * .6), (L * .55, r * 1.05, c), (L * .8, r * 1.1, c if tip is None else tip), (L, r * .8, (c if tip is None else tip) * .7), (L, .0005, c * .4)], 7)
 
     def tube(self, pts, r, col, seg=6, closed=False):
@@ -291,7 +293,7 @@ class Beast:
                 lock([(x + .008, .006, z - .020), (x, -.012, z + .012), (x + (X - x) * .3 - .012, -(wt + .012), z - .035), (X - .022 + o * .5, -(wt + .030), Z - L * .55), (X - .030 + o * 2.4, -(wt + .034), Z - L * .8), (X - .034 + o * 1.5, -(wt + .030), Z - L)], [.012, .017, .015, .009, .012, .003])
                 if k % 6 == 4:
                     a = Vector((X - .022, -(wt + .031), Z - L * .55)) * H
-                    for q in range(3): ties.ball(a + Vector((-.002, 0, .010 - .011 * q)), .0185, (DYE['gold'] if q == 1 else ribbon[g % 2]))
+                    for q in range(3): PLAIN is None and ties.ball(a + Vector((-.002, 0, .010 - .011 * q)), .0185, (DYE['gold'] if q == 1 else ribbon[g % 2]))
             else: lock([(x + .008, -s * .006, z - .020), (x, s * .010, z + .010), (x + b * .4, s * (w + .012), z - L * .35), (x + b * .6 + .012, s * (w + .024), z - L * .75), (x + b + .016, s * (w + .022), z - L)], [.012, .016, .015, .011, .003])
         for y in (-.014, 0, .013): a, b, c, d = (onhead(s, f, y * q) for s, f, q in ((-.03, .045, 1), (0, .082, 1), (.05, .088, 1.5), (.10 + abs(y), .083, 1.8))); lock([a, b, c, d], [.010, .013, .010, .003])
         self.mane = self.fuse(locks, tones, ['trunk', 'neck', 'head'], [.12 * H, .10 * H, .07 * H]); locks = {m.name: [] for m in tones}
@@ -299,8 +301,8 @@ class Beast:
             a = 2 * math.pi * k / 26 * 2.4; q = .35 + .65 * (k / 26); c, s = math.cos(a) * q, math.sin(a) * q; L = .50 + .10 * rn.random(); X, Z = DOCK
             lock([(X + .035, s * .014, Z + .006 + c * .012), (X - .045, s * .026, Z - .022 + c * .020), (X - .092 + c * .024, s * .036, Z - .115), (X - .108 + c * .042, s * .046, Z - .27), (X - .118 + c * .046, s * .046, Z - .40), (X - .128 + c * .026, s * .024, Z - L)], [.014, .017, .019, .019, .014, .003])
         self.gear.append(self.attach(ties.make(CLOTH, self.tr), ['trunk', 'neck', 'head'], [.12 * H, .10 * H, .07 * H], 6)); knot = Kit()
-        for q in range(4): knot.lathe(Vector((X - .094 - .004 * q, 0, Z - .125 - .014 * q)) * H, (-.25, 0, -1), [(-.009, .050, DYE['gold']), (0, .056, (DYE['team'], DYE['gold'])[q % 2]), (.009, .052, (DYE['team'], DYE['gold'])[q % 2])], 12)
-        for s in (1, -1): knot.tube([Vector(q) * H for q in ((X - .11, s * .04, Z - .15), (X - .125, s * .058, Z - .20), (X - .118, s * .062, Z - .28), (X - .13, s * .058, Z - .33))], [.012, .014, .016, .004], lambda t: DYE['team'] if t < .7 else DYE['gold'], 6)
+        for q in range(4 if PLAIN is None else 0): knot.lathe(Vector((X - .094 - .004 * q, 0, Z - .125 - .014 * q)) * H, (-.25, 0, -1), [(-.009, .050, DYE['gold']), (0, .056, (DYE['team'], DYE['gold'])[q % 2]), (.009, .052, (DYE['team'], DYE['gold'])[q % 2])], 12)
+        for s in (1, -1) if PLAIN is None else (): knot.tube([Vector(q) * H for q in ((X - .11, s * .04, Z - .15), (X - .125, s * .058, Z - .20), (X - .118, s * .062, Z - .28), (X - .13, s * .058, Z - .33))], [.012, .014, .016, .004], lambda t: DYE['team'] if t < .7 else DYE['gold'], 6)
         self.gear.append(self.attach(knot.make(CLOTH, self.tr), ['trunk', 'tail', 'tail1', 'tail2'], [.05 * H] * 4, 6))
         self.brush = self.fuse(locks, tones, ['trunk', 'tail', 'tail1', 'tail2'], [.05 * H, .05 * H, .05 * H, .05 * H])
 
@@ -331,6 +333,7 @@ class Beast:
             ball(.0135 * H, dark, hd, at(.092, .036, y * .058), seg=10); ball(.0075 * H, dark, hd, at(.362, .020, y * .037), (1, .6, 1.3), seg=8)
         rnd_ = lambda s, f, b, w, n=24: [at(s, (f + b) / 2 + (f - b) / 2 * math.sin(a), w * math.cos(a)) for a in (2 * math.pi * q / n for q in range(n))]
         T, B = Kit(), Kit(); D = DYE; band = lambda a, b, k: lambda t: a if int(t * k) % 2 else b; hue = D['saffron'] if self.white else D['madder']; alt = D['teal'] if self.white else D['turmeric']
+        if PLAIN is not None: D = {**D, **{k: D['leather'] * .55 for k in ('madder', 'saffron', 'cream', 'team', 'gold', 'turmeric', 'teal', 'leather')}}; hue = alt = D['leather']
         T.tube(rnd_(.262, .064, -.058, .049), .0125 * H, band(hue, D['cream'], 12), closed=True); T.tube(rnd_(.240, .066, -.062, .049), .006 * H, D['gold'], closed=True)      # noseband
         brow = fine([at(.030, .074, y) for y in (-.062, -.03, 0, .03, .062)], 4); T.tube(brow, .013 * H, band(D['team'], D['gold'], 8))
         self.bit = {}
@@ -339,10 +342,10 @@ class Beast:
             T.tube(fine([at(.0, .02, y * .050), at(.05, -.05, y * .064), at(.08, -.10, y * .040), at(.085, -.116, 0)], 3), .009 * H, D['leather'])
             B.disc(at(.030, .046, y * .066), (0, y, 0), .029 * H, face=D['team'] if self.white else D['teal']); B.disc(at(.262, -.006, y * .054), (0, y, 0), .019 * H, face=alt); B.disc(at(.318, -.012, y * .047), (0, y, 0), .017 * H, face=D['dark']); self.bit[y] = at(.318, -.012, y * .050)
             T.tassel(at(.040, .020, y * .076), .085 * H, .013 * H, D['team'], D['cream'])
-        B.disc(at(.085, .084), HN, .024 * H, face=hue); B.lathe(at(.12, .080), HU, [(0, .004, D['gold']), (.012, .013, D['gold']), (.045, .008, D['gold']), (.06, .001, D['gold'])], 8)     # frontlet
+        B.disc(at(.085, .084), HN, .024 * H, face=hue); PLAIN is None and B.lathe(at(.12, .080), HU, [(0, .004, D['gold']), (.012, .013, D['gold']), (.045, .008, D['gold']), (.06, .001, D['gold'])], 8)     # frontlet
         T.tassel(at(.085, -.116), .15 * H, .022 * H, D['white'] if not self.white else D['madder'], hue if not self.white else D['turmeric'])          # yak-hair tuft under the throat
-        root = at(-.028, .050); B.lathe(root - HN * .012, HN * .8 - HU * .6, [(0, .022, D['gold']), (.02, .026, D['gold']), (.035, .016, D['bronze']), (.055, .022, D['gold']), (.06, .010, D['gold'])], 10); root += (HN * .8 - HU * .6).normalized() * .055
-        for k, (a, L) in enumerate(((0, .20), (-.5, .185), (.5, .185), (-1, .15), (1, .15), (0, .13))):         # plume
+        root = at(-.028, .050); PLAIN is None and B.lathe(root - HN * .012, HN * .8 - HU * .6, [(0, .022, D['gold']), (.02, .026, D['gold']), (.035, .016, D['bronze']), (.055, .022, D['gold']), (.06, .010, D['gold'])], 10); root += (HN * .8 - HU * .6).normalized() * .055
+        for k, (a, L) in enumerate(() if PLAIN is not None else ((0, .20), (-.5, .185), (.5, .185), (-1, .15), (1, .15), (0, .13))):         # plume
             up = (HN * .8 - HU * .6).normalized(); e = Vector((0, 1, 0)); q = [root, root + (up * .4 + e * .10 * a) * L, root + (up * .82 + e * .26 * a - Vector((.14, 0, 0))) * L, root + (up + e * .40 * a - Vector((.45, 0, 0))) * L]
             T.tube(fine(q, 3), [.008, .012, .015, .017, .019, .020, .019, .016, .012, .002], lambda t, k=k: (D['team'] if t < .62 else D['cream'] if t < .8 else alt) if k < 5 else D['gold'], 6)
         self.gear += [T.make(CLOTH, hd), B.make(METAL, hd)]
@@ -397,6 +400,9 @@ class Beast:
     def cloth(self, x0, x1, reach, design, grow, flare=0, fold=.007, fringe=None, step_=.0125):
         """A cloth over the back between two stations, following the body down to `reach` degrees below level.
         design(x, h, e, t) gives its colours: along the back, up from the hem, to the nearest edge, along that edge."""
+        if PLAIN is not None:
+            if design is quilt: return
+            x0, x1, reach, fringe, design = -.25, .22, 14, None, lambda x, h, e, t: weave(e, t, ((.030, DYE['team']), (.012, DYE['cream'])), np.repeat(C_(PLAIN)[None], len(x), 0))
         A = np.array(self.trunk); rows = []; n = 100; cols = int((x1 - x0) / step_) + 1
         for x in np.linspace(x0, x1, cols):
             z, row = np.interp(x, A[:, 0], A[:, 1]), []
@@ -408,7 +414,7 @@ class Beast:
             rows.append(row)
         P = np.array([[tuple(p) for p in r] for r in rows]); seg = np.linalg.norm(np.diff(P, axis=1), axis=2); L = np.c_[np.zeros(cols), np.cumsum(seg, 1)]; h = np.minimum(L, L[:, -1:] - L); X = P[..., 0]; ex = np.minimum(X - x0, x1 - X); e = np.minimum(ex, h)
         c = design(X.ravel(), h.ravel(), e.ravel(), np.where(ex < h, h, X - x0).ravel()).reshape(cols, n + 1, 3); K = Kit(); K.rows([list(r) for r in rows], [list(q) for q in c], closed=False)
-        edge = [Vector(p) for p in list(P[0]) + list(P[1:-1, -1]) + list(P[-1][::-1]) + list(P[1:-1, 0][::-1])]; K.tube(edge, .009, DYE['gold'], 5, closed=True)
+        edge = [Vector(p) for p in list(P[0]) + list(P[1:-1, -1]) + list(P[-1][::-1]) + list(P[1:-1, 0][::-1])]; K.tube(edge, .009, DYE['gold'] if PLAIN is None else DYE['cream'], 5, closed=True)
         if fringe:
             for k in range(0, cols, 2):
                 for p in (P[k, 0], P[k, -1]): K.tassel(p, .062, .0125, fringe[(k // 2) % len(fringe)])
@@ -418,6 +424,7 @@ class Beast:
 
     def crupper(self, x0, hue, alt):
         """Straps from the cloth over the quarters to the tail, with hanging discs and tassels. They move with the skin."""
+        if PLAIN is not None: return
         K, B = Kit(), Kit(); N = ['trunk'] + [n + '0' for n in ('RL', 'RR')] + ['tail']; rad = [.12 * H, .115 * H, .115 * H, .05 * H]; band = lambda t: hue if int(t * 26) % 3 else DYE['gold']
         for s in (1, -1):
             low = [self.touch((x * H, 0, z * H), (g, s, 0)) + Vector((0, s * .010, 0)) for x, z, g in ((x0, .77, 0), (x0 - .07, .755, 0), (x0 - .14, .745, 0), (-.40, .74, -.25), (-.43, .745, -.9))]; K.tube(fine(low, 6), .016, band)
@@ -429,6 +436,7 @@ class Beast:
 
     def collar(self, x, z, turn, wide, pattern, hue, alt, every=9):
         """Breast strap hung with discs, bells and tassels."""
+        if PLAIN is not None: self.strap(x, z, turn, wide * .55, lambda s, w: np.repeat((DYE['leather'] * .6)[None], len(w), 0)); return
         mid, out = self.strap(x, z, turn, wide, pattern); K, B = Kit(), Kit(); n = len(mid)
         for k in range(n // 2 + 4, n - 3, every // 2):
             p, d = mid[k], out[k]; q = (k - n // 2 - 4) // (every // 2)
@@ -441,7 +449,7 @@ class Beast:
         K = Kit()
         for x, up, lean_ in ((x0, .075, -.03), (x1, .060, .02)):
             pts = [self.touch((x, 0, .78 * H), (0, math.cos(a), math.sin(a))) + Vector((lean_ * math.sin(a), 0, .030 + up * max(0, math.sin(a)) ** 6)) for a in (R(q) for q in range(28, 153, 8))]
-            K.tube(pts, .024, lambda t: DYE['gold'] if abs(t - .5) < .06 or t < .07 or t > .92 else hue, 7)
+            K.tube(pts, .024, lambda t: DYE['leather'] * .5 if PLAIN is not None else DYE['gold'] if abs(t - .5) < .06 or t < .07 or t > .92 else hue, 7)
         self.gear.append(K.make(CLOTH, self.tr))
 
     def chamfron(self):
@@ -463,7 +471,7 @@ class Beast:
         gear = {o.name for o in self.gear}; keep = {o.name for o in self.keep}
         for o in self.meshes: o.hide_render = False if o.name in keep else rot == 4 if o.name in gear else (o.name in self.bones) != (rot >= 3)
 
-    def low(self): return min((self.co[o.name] @ np.array(o.matrix_world)[2]).min() for o in self.meshes if not o.hide_render)
+    def low(self): return min((self.co[o.name] @ np.array(o.matrix_world)[2]).min() for o in self.meshes if not o.hide_render and len(self.co[o.name]))
 
 
 # ------------------------------------------------------------------ gaits

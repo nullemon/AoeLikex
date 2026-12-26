@@ -210,14 +210,21 @@ KIN.update(krishnadevaraya='rajput', mahmudbahmani='savar', yusufadil='savar', i
 COATS.update(krishnadevaraya='#ece4d4', mahmudbahmani='#c78d3c', yusufadil='#201c1e'); CLOTHS.update(krishnadevaraya=steppe_cloth('madder', 'gold'), mahmudbahmani=steppe_cloth('teal', 'gold'), yusufadil=steppe_cloth('indigo', 'gold'))
 ROOM.update(ismailadil=(400, 420, 190, 316), krishnadevaraya=(330, 306, 158, 208), mahmudbahmani=(330, 312, 158, 214)); SABRES = (*SABRES, 'mahmudbahmani', 'yusufadil'); TEAMS['ismailadil'] = ('#1f6f7a', '#123a44', '#d8a02c')
 # --- the campaigns of Lachit Borphukan (assam.py) and of Maharaja Marthanda Varma (kerala.py): each file says what is known and what is ours
-import assam as am, kerala as ke
-LANDS = (am, ke); FALL = tuple(k for _c in LANDS for k in _c.RIDERS_FALL)      # FALL: common horsemen, who can fall
+import assam as am, kerala as ke, mysore as my
+LANDS = (am, ke, my); FALL = tuple(k for _c in LANDS for k in _c.RIDERS_FALL)      # FALL: common horsemen, who can fall
 for _c in LANDS:
     GEAR.update(_c.riders(court, mailed, plated, quilted))
     for _k, (_kin, _size, _coat, _cloth, _arm) in _c.RIDERS.items():
         KIN[_k] = _kin; SIZES[_k] = _size; COATS[_k] = _coat; CLOTHS[_k] = getattr(horse, _cloth)
         if _arm == 'sabre': SABRES = (*SABRES, _k)
         if _arm == 'lance': BACK = (*BACK, _k)
+# --- Nawab Haidar Ali of Mysore, about 1780, on his riding elephant. No picture was consulted: all of it is guessed, ours. An old heavy man in plain white, a flat wide scarlet turban, a grey moustache, no beard, no jewels;
+# a red cloth with a plain gold edge on the elephant, a plain wooden seat with low rails, one man behind him with a plain sunshade, a driver in a white cloth. He carries no weapon and is never shown falling.
+_HW = '#f7f2e6'
+GEAR.update(haidaraliking=dict(skin='#b88a60', torso='tunic', coat=_HW, skirt=_HW, sleeve=_HW, long=_HW, dhoti=_HW, nopleat=True, hem=.290, beard=None, tache='droop', grey=True, hat=None, trim='#d8d0bc', shins='boot', boot=('#6a2a1a', '#6a2a1a', _HW)),
+            haidaraliguard=dict(skin='#8a5632', torso='tunic', coat='#e9dfc8', skirt='#e9dfc8', sleeve='#e9dfc8', dhoti='#e9dfc8', nopleat=True, hem=.255, beard=None, tache='up', hat='pagri', plain=True, cloth='#f3ecda', trim='#f3ecda', shins='anklet'),
+            haidaralidriver=dict(skin='#7a4628', torso='bare', dhoti='#f3ecda', pleat=('#f3ecda', '#cfc4a8'), hem=.255, beard=None, tache='up', hat='pagri', plain=True, cloth='#f3ecda', trim='#f3ecda', shins='anklet'))
+KIN['haidarali'] = 'warelephant'; SIZES['haidarali'] = .86; ROOM['haidarali'] = (400, 460, 190, 356); TEAMS['haidarali'] = ('#b01e1e', '#7a1418', '#96301a')
 for _k in ('harsha', 'alha', 'govindrai', 'durgavati', *TEAMS):
     _a = 'spearman' if _k in ('alha', 'govindrai', 'ganapati', 'hastivarman', 'chandraguptaking') else 'archer'; CREW[_k] = {'villager': [_k + 'driver'], _a: [_k + 'king', _k + 'guard'][:2 if _a == 'archer' and _k != 'valleyking' else 1]}
     for _t, _l in CREW[_k].items():
@@ -237,7 +244,7 @@ pe.OWN = (*pe.OWN, *HORSE); X.MOUNTED = (*X.MOUNTED, *KIN); mo.Mounted.STIRRUPS 
 pe.GREEKS = mo.GREEKS = (*pe.GREEKS, 'seleucus'); X.GREY = (*X.GREY, *GREYS); ma.SIZES.update(SIZES); X.SIZE = SIZES[WHO_]; pe.WHAT = WHO_
 if WHO_ in ROOM: X.SW, X.SH, X.SAX, X.SAY = X.fit(*ROOM[WHO_])
 if WHO_ in GREYS: horse.GREY = GREYS[WHO_]
-_Beast, _Jumbo = horse.Beast, elephant.Beast; horse.Beast = lambda kind, coat, *a, **k: _Beast(kind, GREYS.get(WHO_) or COATS[WHO_], *a, **k); horse.riding_cloth = CLOTHS.get(WHO_, horse.riding_cloth)
+_Beast, _Jumbo = horse.Beast, elephant.Beast; horse.Beast = lambda kind, coat, *a, **k: _Beast(kind, GREYS.get(WHO_) or COATS[WHO_], *a, **k); horse.riding_cloth = CLOTHS.get(WHO_, horse.riding_cloth); horse.PLAIN = my.PLAIN.get(WHO_)
 if WHO_ in ('muizz', 'nusratkhan', 'asafkhan', 'suhail', 'daudkhan', 'yusufadil', *(k for _c in LANDS for k in _c.BARDED)):      # his horse wears steel: plates over quilting, the neck and face covered
     _first = mo.Mounted.__init__
     def armoured(M, kind):
@@ -247,6 +254,17 @@ if WHO_ == 'porus': elephant.TEAL, elephant.INDIGO = '#7e1c1e', '#3a1216'      #
 if WHO_ == 'mansingh': elephant.TEAL, elephant.INDIGO, elephant.MADDER = '#24513c', '#17352a', '#8d9aa3'      # green cloth with steel
 if WHO_ in ('harsha', 'alha', 'govindrai', 'durgavati', *TEAMS): elephant.TEAL, elephant.INDIGO, elephant.MADDER = {**TEAMS, 'harsha': ('#6a2460', '#f0e2c0', '#a8327a'), 'alha': ('#d06a18', '#5a1d12', '#8e1f16'), 'govindrai': ('#1f4a72', '#16304c', '#b3241c'), 'durgavati': ('#efe6d0', '#9c1c24', '#2f6b4a')}[WHO_]
 HIDES = dict(ismailadil='#6f665e', chandraguptaking='#77706a', porus='#5f5751', mansingh='#6d645c', harsha='#857c72', alha='#6a625a', govindrai='#716860', durgavati='#7b736b', nizam='#79716a', khanofkara='#6a635c', ganapati='#5c544e', bhuvanaika='#746b63', samrathemu='#5a524c', kalingaking='#6b645e', hastivarman='#544c47', vishnugopa='#827970', valleyking='#665c50'); elephant.Beast = lambda kind, coat, *a, **k: _Jumbo(kind, HIDES.get(WHO_, coat), *a, **k)
+HIDES['haidarali'] = '#6c645d'
+if WHO_ == 'haidarali':      # plain cloths: red with a gold edge and one band in the owner's colour; no paint on the hide, no shields at the flanks
+    def _plain(W, H, field='#b01e1e', band=True):
+        a = elephant.Art(W, H, field); a.rect(0, 0, W, .022, elephant.GOLD)
+        if band: a.rect(0, .050, W, .150, TEAM); a.rect(0, .150, W, .164, elephant.GOLD)
+        return a
+    elephant.caparison = _plain; elephant.saddle_rug = lambda W, H: _plain(W, H, '#7a1418', False); elephant.forehead = lambda W, H: (lambda a: (a.rect(0, H - .030, W, H, elephant.GOLD), a)[1])(elephant.Art(W, H, TEAM))
+    elephant.side_paint = lambda: elephant.Art(1.3, 2.2); elephant.front_paint = lambda: elephant.Art(1., 2.2); elephant.ear_paint = lambda rim, hub: elephant.Art(.6, .9); _Jumbo.shield = lambda *a, **k: []
+    _rem = _Jumbo.remains
+    def _unarmed(self): [bpy.data.objects.remove(o) for o in self.gear[-61:]]; del self.gear[-61:]; _rem(self)      # the last 61 parts of the harness are the javelins in their two cases and the three spare spears: he rides without them
+    _Jumbo.remains = _unarmed
 
 
 def khanda(ha):
@@ -290,7 +308,7 @@ def great_lance(ha):
     return g
 
 
-REST = dict(samudragupta=((-.02, -.34, .84), (-.42, -.46, 1)), **{k: ((.12, -.37, .76), (.20, -.36, 1)) for k in (*(k for _c in LANDS for k, v in _c.RIDERS.items() if v[4] == 'sword'), 'akbar', 'akbarboy', 'bairamkhan', 'daudkhan', 'duda', 'bhoj', 'shivsingh', 'medini', 'pulakeshin', 'hammira', 'jhala', 'udal', 'virama', 'nagarjuna', 'skanda', 'chandragupta', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'raibagan', 'ramshah', 'birnarayan', 'ugrasena', 'krishnadevaraya')})
+REST = dict(samudragupta=((-.02, -.34, .84), (-.42, -.46, 1)), **{k: ((.12, -.37, .76), (.20, -.36, 1)) for k in (*(k for _c in LANDS for k, v in _c.RIDERS.items() if v[4] in ('sword', 'sabre1')), 'akbar', 'akbarboy', 'bairamkhan', 'daudkhan', 'duda', 'bhoj', 'shivsingh', 'medini', 'pulakeshin', 'hammira', 'jhala', 'udal', 'virama', 'nagarjuna', 'skanda', 'chandragupta', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'raibagan', 'ramshah', 'birnarayan', 'ugrasena', 'krishnadevaraya')})
 if WHO_ in REST:      # at rest the axe leans on the shoulder and a sword points outwards, so that neither hides the face
     u_, _a = mh.UNIT[WHO_], dict(zip(('oR', 'ax'), REST[WHO_])); mh.UNIT[WHO_] = (lambda **k: u_[0](**{**_a, **k}), *u_[1:4], {**u_[4], **_a}, u_[5])
 
@@ -310,7 +328,7 @@ def larger(f, k):
     return g
 
 
-gu.ARMS.update(**{k: {'sword': khanda} if v[4] == 'sword' else {'spear': gu.lance} if v[4] in ('lance', 'spear') else {'spear': gu.lance, 'sabre': gu.sabre} for _c in LANDS for k, v in _c.RIDERS.items()})
+gu.ARMS.update(**{k: {'sword': khanda} if v[4] == 'sword' else {'sword': gu.sabre} if v[4] == 'sabre1' else {'spear': gu.lance} if v[4] in ('lance', 'spear') else {'spear': gu.lance, 'sabre': gu.sabre} for _c in LANDS for k, v in _c.RIDERS.items()})
 gu.ARMS.update(krishnadevaraya={'sword': larger(khanda, 1.12)}, chandragupta={'sword': larger(broad_blade, 1.10)}, seleucus={'spear': gu.lance}, pratap={'spear': great_lance, 'sabre': gu.sabre}, samudragupta={'sword': larger(battle_axe, 1.18)}, pulakeshin={'sword': larger(broad_blade, 1.18)}, hammira={'sword': larger(khanda, 1.14)}, muizz={'spear': gu.lance}, jhala={'sword': khanda}, udal={'sword': khanda}, virama={'sword': khanda}, hakimkhan={'spear': gu.lance}, ulughkhan={'spear': gu.lance}, nusratkhan={'spear': gu.lance, 'sabre': gu.sabre}, bajirao={'spear': great_lance, 'sabre': gu.sabre}, **{k: {'spear': gu.lance, 'sabre': gu.sabre} for k in SABRES if k not in ('nusratkhan', 'bajirao')}, **{k: {'spear': gu.lance} for k in BACK}, **{k: {'sword': khanda} for k in ('shivsingh', 'medini', 'nagarjuna', 'skanda', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'ramshah', 'birnarayan', 'ugrasena')}, akbar={'sword': larger(gu.sabre, 1.12)}, bairamkhan={'sword': mace}, daudkhan={'sword': mace}, **{k: {'sword': lambda ha: joint(ha, (0, 0, 0))} for k in UNARMED}, mujahidbeg={'spear': gu.lance}, nagasena={'spear': gu.lance})
 
 
@@ -555,6 +573,7 @@ def dress(J, role, sp, pel, hd):
     if role == 'bhaddasalaking': bare_headed(hd); bharhut_turban(hd, '#3f5a2a', '#e0b45a', 1.25); big_moustache(hd); gold_belt(sp); J['tall'] = 1.10
     if role in PLUME: tube([(.060, .006, .100), (.062, .006, .150), (.046, .006, .200), (.008, .006, .236), (-.040, .006, .240)], [.007, .017, .024, .021, .005], mat(PLUME[role], .7), hd, seg=9); ball(.018, gold, hd, (.070, .006, .098), seg=10)
     if role == 'ismailadilking': vi.bare(hd); vi.deccan_turban(hd, '#ead9b0', '#d39a2e', bold=.0072, plume='#f6efdf'); vi.sash(pel, '#b3241c'); J['tall'] = 1.08
+    if role == 'haidaraliking': bare_headed(hd); flat_turban(hd); J['spine'].scale = (1.10, 1.17, 1); J['pel'].scale = (1.10, 1.17, 1); ball(.118, mat(_HW, .85), sp, (.030, 0, .075), (.92, 1.0, 1.0), seg=16)      # heavy: broad, with a belly under the coat
     if role not in KIN and role != 'samrathemuking': return
     for _c in LANDS:
         if role in _c.RIDERS: _c.ride(J, role, sp, pel, hd, globals())
@@ -645,16 +664,48 @@ def rings_of_gold(b, pointed=False):
         if pointed: loft([(0, .026, .012), (.060, .030, .010), (.150, .020, .007), (.215, .002, .002)], mat('#dfe9ea', .3, .3), b.skull, loc=tuple(e), rot=(0, 52, s * -14), sub=3, seg=10)
 
 
-def sunshade(h=1.45, r=.40, a='madder', b='madder', top=True):
+def sunshade(h=1.45, r=.40, a='madder', b='madder', top=True, rim='gold'):
     """A king's sunshade in two storeys, in panels between gold ribs, with a gold fringe."""
     from horse import DYE as D, Kit, CLOTH, METAL
     j = joint(); K, B = Kit(), Kit(); n = 48; D = {**D, **{k: np.r_[D[k][:3] * .55, D[k][3:]] for k in ('madder', 'teal', 'gold', 'leaf', 'turmeric')}}      # under the open sky the cloth would else look like plastic
     for z, r_ in ((h, r), (h + .17, r * .62)) if top else ((h, r),):
         rows, cols = [], []
-        for q in np.linspace(0, 1, 11): rows.append([Vector((r_ * q * math.cos(g), r_ * q * math.sin(g), z - .17 * q ** 1.9)) for g in (2 * math.pi * k / n for k in range(n))]); cols.append([D['gold'] if q > .90 or q < .12 or k % 8 == 0 else D[a if (k // 8) % 2 else b] for k in range(n)])
-        rows.append([p + Vector((0, 0, -.085 if k % 4 < 3 else -.035)) for k, p in enumerate(rows[-1])]); cols.append([D['gold'] if k % 4 < 3 else D[a] for k in range(n)]); K.rows(rows, cols)
+        for q in np.linspace(0, 1, 11): rows.append([Vector((r_ * q * math.cos(g), r_ * q * math.sin(g), z - .17 * q ** 1.9)) for g in (2 * math.pi * k / n for k in range(n))]); cols.append([D[rim] if q > .90 else D['gold'] if q < .12 or k % 8 == 0 else D[a if (k // 8) % 2 else b] for k in range(n)])
+        rows.append([p + Vector((0, 0, -.085 if k % 4 < 3 else -.035)) for k, p in enumerate(rows[-1])]); cols.append([D[rim] if k % 4 < 3 else D[a] for k in range(n)]); K.rows(rows, cols)
     e = h + (.17 if top else 0); B.tube([(0, 0, 0), (0, 0, h * .5), (0, 0, e + .05)], .019, D['gold'], 8); B.ball((0, 0, e + .06), .045, D['gold']); B.ball((0, 0, e + .12), .025, D['gold'])
     K.make(CLOTH, j); B.make(METAL, j); return j
+
+
+def flat_turban(hd):
+    """Haidar Ali: a flat, wide turban of scarlet cloth, wound in a few broad turns; nothing on it."""
+    cl = mat('#d0181c', .85); ball(.078, mat('#b01418', .85), hd, (-.014, 0, .078), (1.14, 1.10, .50), seg=18); n = 30
+    for z, rx, ry, t in ((.044, .084, .076, .008), (.060, .100, .092, -.010), (.078, .104, .096, .010), (.094, .084, .076, -.005)): tube([(-.012 + rx * math.cos(a), ry * math.sin(a), z + t * math.sin(a) - .010 * math.cos(a) + .010) for a in (2 * math.pi * k / n for k in range(n))], .0170, cl, hd, closed=True, seg=9)
+
+
+def riding_seat():
+    """A plain wooden seat for the elephant's back: a planked floor, low board sides between four posts, a bench with a red cushion. No roof."""
+    j = joint(); X, Y, h = .47, .31, .23; wood, pale, dark = mat('#7c4420', .7, noise=.3, scale=25), mat('#a8703a', .7), mat('#5a3018', .75)
+    box(2 * X, 2 * Y, .030, (0, 0, 0), dark, j); box(2 * X - .03, 2 * Y - .03, .040, (0, 0, .050), dark, j)      # the second hides the elephant's own pad
+    for sx, sy, at in ((2 * X, .026, (0, -Y, h / 2)), (2 * X, .026, (0, Y, h / 2)), (.026, 2 * Y, (-X, 0, h / 2)), (.026, 2 * Y, (X, 0, h / 2))): box(sx, sy, h, at, wood, j)
+    for a, b in (((-X, -Y), (X, -Y)), ((X, -Y), (X, Y)), ((X, Y), (-X, Y)), ((-X, Y), (-X, -Y))): rod((*a, h), (*b, h), .020, pale, j, seg=7)
+    for x in (-X, X):
+        for y in (-Y, Y): rod((x, y, -.05), (x, y, h + .045), .028, dark, j, seg=8); ball(.034, pale, j, (x, y, h + .065), seg=8)
+    box(.30, 2 * Y - .06, .26, (.03, 0, .13), wood, j); box(.30, 2 * Y - .10, .05, (.03, 0, .285), mat('#a01c1c', .9), j)
+    for y in (-Y - .02, Y + .02): tube([(0, y, .02), (0, y * 1.35, -.20), (0, y * 1.45, -.46)], .020, mat('#6e3a1a', .7), j, seg=6)
+    return j
+
+
+def haidar_rides(M, b):
+    """He sits on the bench, unarmed; the man behind him holds the sunshade with both hands so that it leans forward over him."""
+    for o in [*M.extra[0].children_recursive, M.extra[0]]: bpy.data.objects.remove(o)
+    FL = mo.FLOOR; M.extra = (riding_seat(), Vector((-.20, 0, FL)), None, (0, 0, 0)); dr, k, g = M.riders; g[0]['tall'] = 1 / .66; k[0]['strings'] = g[0]['strings'] = []      # no bows: without their strings in the list nothing of them is shown
+    M.riders = [dr, (k[0], 'queen', (-.10, 0, FL + .31 + .09 - .66), None), (g[0], 'boy', (-.55, 0, FL + .05), None)]
+    M.tail = (sunshade(1.80, .44, 'white', 'madder', False, 'team'), Vector((-.50, 0, FL + .20))); M.tail[0].rotation_euler = (0, R(14), 0)
+    def royal(anim, i, lord, tilt):
+        w = math.sin(4 * math.pi * i / 8) if anim == 'walk' else 0; s = -1 + 2 * i / 5 if anim == 'idle' else 0; q = (0, .4, .9, 1, 1, .6, .2)[i] if anim in ('attack', 'attack2') else (.3, .5, .7)[i] if anim == 'guard' else 0; back = (1, .3)[i] if anim == 'hurt' else 0
+        if lord: return me.P(sp=4 + 2 * w - tilt - 8 * back, sr=-2 * s, hy=(14, 10, 4, -6, -12, -14)[i] if anim == 'idle' else -4 * q, head=-3 + 5 * back, aL=(8 + 20 * back, 14, -10), eL=46, aR=(8 + 98 * q, 14 + 16 * q, -10 + 8 * q), eR=46 - 34 * q, wR=0, hL=(84, 20), hR=(84, 20), kL=92, kR=92)
+        return me.P(sp=3 + 1.5 * w - tilt - 4 * back, hy=(-10, -6, 0, 6, 10, 12)[i] if anim == 'idle' else 0, head=-4 + 4 * back, armL=1, oL=(.19, .02, .82), vL=(-.5, .6, -.6), armR=1, oR=(.23, -.02, 1.00), vR=(-.5, -.6, -.6), wR=0, **me.FEET)
+    me.royal = royal
 
 
 def high_crown(hd, plume=True):
@@ -734,6 +785,7 @@ if WHO_ in ELE:
         if kind == 'chandraguptaking': rings_of_gold(b, True); M.extra = (sunshade(1.50, .42, 'white', 'cream'), Vector((-.60, 0, 1.55)), None, (0, 0, 0))
         if kind in ('ganapati', 'hastivarman'): rings_of_gold(b, True)
         if kind == 'vishnugopa': rings_of_gold(b)
+        if kind == 'haidarali': haidar_rides(M, b)
         if kind == 'valleyking': flower_rope(b)
         if kind == 'govindrai': rings_of_gold(b, True)
         if kind == 'alha': rings_of_gold(b); M.staff = (-.66, 0, 2.86); FLAG.update(long=1.5, deep=1.3); g = b.tr; rod((-.66, 0, 1.40), (-.66, 0, 2.92), .020, mat('#8a2a1a', .6), g, seg=8); ball(.040, mat('#f0b030', .3, .6), g, (-.66, 0, 2.94), seg=10)

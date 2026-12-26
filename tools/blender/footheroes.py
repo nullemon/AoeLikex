@@ -48,8 +48,8 @@ import pixel_art as X, people as pe, mounted as mo, gunpowder as gu
 from core import *
 from people import edged, on, beads, dyed, ringpts, C, CRM, GLD, MAD
 import vijaya as vi, moves_villager as mv
-import assam as am, kerala as ke      # the campaigns of Lachit Borphukan and of Maharaja Marthanda Varma: each file says what is known and what is ours
-LANDS = (am, ke)
+import assam as am, kerala as ke, mysore as my      # the campaigns of Lachit Borphukan and of Maharaja Marthanda Varma: each file says what is known and what is ours
+LANDS = (am, ke, my)
 
 GEAR = pe.GEAR; ROBE, PALE = '#1f4a38', '#f4eddc'
 GEAR['chandbibi'] = dict(skin='#c08a5e', torso='mail', mail=pe.MAIL, sleeve=edged(ROBE, (.012, GLD)), long=ROBE, dhoti=ROBE, nopleat=True, hem=.285, beard=None, tache='none', hat='veil', trim=GLD, shins='boot', boot=('#5a2a1c', GLD, ROBE), girdle=True)
