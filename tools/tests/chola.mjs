@@ -2,11 +2,13 @@
 import { Game } from '../../js/game.js';
 import { MISSIONS } from '../../js/campaigns.js';
 import { freeze, thaw } from '../../js/save.js';
-import * as rajaraja from '../../js/missions/rajaraja.js';
-import * as one from './rajaraja_play.mjs';
+import { existsSync } from 'fs';
 const GOOD = {}, BAD = {}, PLAY = {}, men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
-for (const m of [one]) { Object.assign(GOOD, m.GOOD); Object.assign(BAD, m.BAD); Object.assign(PLAY, m.PLAY); }
-for (const file of [rajaraja]) for (const id in file) if (file[id] && file[id].setup) MISSIONS[id] ||= { id, title: id, ...file[id] };
+// every file of the two campaigns that is there: js/missions/<name>.js with its practice players in tools/tests/<name>_play.mjs
+for (const name of ['rajaraja', 'rajaraja_guest', 'rajaraja_river', 'rajendra', 'rajendra_ganges', 'rajendra_sea']) {
+  if (existsSync(new URL(`./${name}_play.mjs`, import.meta.url))) { const m = await import(`./${name}_play.mjs`); Object.assign(GOOD, m.GOOD); Object.assign(BAD, m.BAD); Object.assign(PLAY, m.PLAY); }
+  if (existsSync(new URL(`../../js/missions/${name}.js`, import.meta.url))) { const file = await import(`../../js/missions/${name}.js`); for (const id in file) if (file[id] && file[id].setup) MISSIONS[id] ||= { id, title: id, ...file[id] }; }
+}
 const [chapter = 'all', level = 'all', how = 'good', ...rest] = process.argv.slice(2), talk = process.env.TALK, seeds = rest.length ? rest : ['1'];
 let bad = 0; const sum = {};
 for (const id of chapter === 'all' ? Object.keys(PLAY) : [chapter]) for (const difficulty of level === 'all' ? ['easy', 'standard', 'hard'] : [level]) for (const mode of how === 'good' ? GOOD[id] : how === 'bad' ? BAD[id] : [how]) for (const seed of seeds) {
