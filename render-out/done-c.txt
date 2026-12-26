@@ -825,3 +825,4 @@ OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story warangal_story_
 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story chandupatla_story_1
 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story chandupatla_truth_4
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story varkala_story_1
+OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story varkala_truth_3
