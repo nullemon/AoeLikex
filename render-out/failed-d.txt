@@ -18,3 +18,8 @@ exit 2  mkdir -p render-out/boats3 && for w in rivghurab:7; do SAMPLES=12 python
 sh: 1: Bad substitution
 exit 2  mkdir -p render-out/boats3 && for w in ghurab:5; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
 sh: 1: Bad substitution
+exit 143  CAST=/tmp/introriv39_13 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 104-111
+06:19.223  render           | Saved: '/home/user/AoeLikex/render-out/introfilm39/river/0106.png.part.png'
+picture 106 110.5 s
+08:05.573  render           | Saved: '/home/user/AoeLikex/render-out/introfilm39/river/0107.png.part.png'
+picture 107 106.3 s
