@@ -125,3 +125,4 @@ export const kandalur = {
     return ['Too many reached the water', 'Too many ships reached the water, and there they were stronger than the Cholas. Next time come earlier and go to the boats first.'];
   },
 };
+export { saktivarman } from './rajaraja_guest.js';

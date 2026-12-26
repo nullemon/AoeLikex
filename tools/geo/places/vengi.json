@@ -1,0 +1,32 @@
+{
+ "title": "Vengi: from the Krishna at Bezawada to the hall of Vengi, about 1000",
+ "centre": [16.65, 80.875],
+ "km": [66, 76],
+ "size": [78, 90],
+ "north": 0,
+ "steep": 15,
+ "slope": 8,
+ "woods": "coast",
+ "soil": [1.1, 1.0, 0.78],
+ "trees": {"edge": 0.1, "hill": 0.08, "slope": 0.25, "plain": 0.035, "forest": 0.5},
+ "marks": {
+  "Bezawada": [16.545, 80.635],
+  "Gannavaram": [16.545, 80.80],
+  "Agiripalli": [16.68, 80.78],
+  "Gudivada": [16.435, 80.995],
+  "Helapuri": [16.71, 81.085],
+  "Vengi": [16.81, 81.10],
+  "Bhima": [16.755, 80.985]
+ },
+ "river": [{"name": "Krishna", "line": [[16.585, 80.53], [16.52, 80.60], [16.50, 80.66], [16.44, 80.74], [16.37, 80.86], [16.29, 80.90]], "width": 3.2, "ford": [[16.515, 80.615]], "fordwide": 6}],
+ "lake": [{"area": [[16.70, 81.135], [16.62, 81.12], [16.57, 81.16], [16.55, 81.22], [16.72, 81.22]]}],
+ "road": [
+  {"name": "north", "line": ["Bezawada", "Gannavaram", [16.63, 80.90], "Bhima", "Vengi"], "clear": 3},
+  {"name": "hills", "line": ["Gannavaram", "Agiripalli", [16.74, 80.88], "Bhima"], "clear": 3},
+  {"name": "south", "line": ["Gannavaram", "Gudivada", [16.58, 81.05], "Helapuri", "Vengi"], "clear": 3}
+ ],
+ "town": [{"at": "Gannavaram", "r": 7}, {"at": "Agiripalli", "r": 7}, {"at": "Gudivada", "r": 7}, {"at": "Helapuri", "r": 7}, {"at": "Vengi", "r": 9}, {"at": "Bezawada", "r": 7}, {"at": "Bhima", "r": 8}],
+ "field": [{"at": [16.50, 80.86], "r": 7}, {"at": [16.60, 81.0], "r": 7}, {"at": [16.64, 80.72], "r": 6}, {"at": [16.78, 81.07], "r": 5}, {"at": [16.47, 80.93], "r": 6}],
+ "forest": [{"at": [16.80, 80.80], "r": 7}, {"at": [16.88, 80.95], "r": 6}, {"at": [16.42, 80.62], "r": 5}],
+ "starts": ["Bezawada", "Vengi"]
+}

@@ -1202,6 +1202,19 @@ export const UNITS = {
     brief: 'The emperor’s general. He leads where the emperor is not.',
     desc: 'The general who led the Chola army to the Ganges. He leads where the emperor is not.',
   },
+  // The Guest Who Was a King (js/missions/rajaraja_guest.js)
+  saktivarman: {
+    name: 'Saktivarman', art: 'horseman', hp: 420, atk: 12, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.3, los: 8, pop: 1, hero: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'The guest who should be king of Vengi. He must live.',
+    desc: 'For years a guest at the Chola court, and by right king of Vengi. The villages must see him, and he must reach his father’s hall alive.',
+  },
+  jatachodabhima: {
+    name: 'Jata Choda Bhima', art: 'elephant', hp: 900, atk: 24, armor: 3, range: 0.8, cooldown: 2.2, speed: 1.9, los: 8, pop: 3, hero: true, flees: 0.3,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, splash: 1.0, bonus: { building: 2 },
+    brief: 'He took Vengi and has ruled it for years.',
+    desc: 'A Telugu Choda lord who took Vengi and has ruled it for years. A hard fighter, and the people have got used to him. Badly hurt, he leaves the field.',
+  },
   sailor: {
     name: 'Sailor of the Fleet', art: 'spearman', hp: 46, atk: 4, range: 0.6, cooldown: 1.7, speed: 2.7, los: 5, pop: 1,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42,
