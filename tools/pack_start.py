@@ -4,9 +4,9 @@
 What moves (river, boat, lamps) covers a small part of the picture. So the page gets one still picture and one short film that holds only the moving parts, side by side, each already
 laid over what stands behind it and under what stands before it. One film means one clock: boat and water can never drift apart. Written for the wide and for the upright screen:
   <view>.webp        the whole picture, still                     <view>_small.webp   the same for small screens
-  <view>.webm .mp4   the moving parts, a round of 40 seconds      <view>_sky.webp     where birds can be seen (white), from the alpha of the pavilion
+  <view>.webm .mp4   the moving parts, a round of 80 seconds      <view>_sky.webp     where birds can be seen (white), from the alpha of the pavilion
   start.json         where each part belongs
-Wanted in the folder: far, near (or their tiles, see tools/render/stitch.py), river-NNNN, lamps-NNNN, diya-NNNN, glide-NNNN with glide.json; for the upright view each name ends in _tall. A view whose pictures are not
+Wanted in the folder: far, near (or their tiles, see tools/render/stitch.py), river-NNNN, lamps-NNNN, diya-NNNN, glide-NNNN with glide.json, and, if the army marches, march-NNNN; for the upright view each name ends in _tall. A view whose pictures are not
 complete is left out and said so. The boxes are those of the render list; Blender cuts them off to whole pixels.
 """
 import sys, os, json, glob, subprocess
@@ -14,7 +14,7 @@ if __name__ == '__main__' and len(sys.argv) < 2: sys.exit(__doc__)
 import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'assets', 'start'); FPS = 24
-BOX = {'': dict(river=(.13, .52, .28, .58), lamps=(.752, .85, .64, .75), diya=(.285, .36, .18, .32)), '_tall': dict(river=(.13, .66, .485, .565), lamps=(.665, .87, .74, .85), diya=(.04, .155, .235, .34))}
+BOX = {'': dict(river=(.13, .52, .28, .58), lamps=(.752, .85, .64, .75), diya=(.285, .36, .18, .32), march=(.285, .86, .30, .515)), '_tall': dict(river=(.13, .66, .485, .565), lamps=(.665, .87, .74, .85), diya=(.04, .155, .235, .34), march=(.13, .89, .46, .59))}
 SIZE = {'': (1920, 1080), '_tall': (1080, 1920)}; NAME = {'': 'wide', '_tall': 'tall'}; GAP = 8      # GAP: room between the parts in the film, so that no colour runs over
 pix = lambda im: np.asarray(im).astype(np.float32)
 
@@ -47,9 +47,11 @@ def fits(g, F, x, y):
 
 def view(t):
     W, H = SIZE[t]; far, near = (os.path.join(D, n + t + '.png') for n in ('far', 'near')); n = NAME[t]
-    gone = [os.path.basename(f) for f in (far, near) if not os.path.exists(f)]; river = files('river' + t); rounds = {k: files(k + t) for k in ('lamps', 'diya')}; boat = files('glide' + t)
+    gone = [os.path.basename(f) for f in (far, near) if not os.path.exists(f)]; river = files('river' + t); rounds = {k: files(k + t) for k in ('lamps', 'diya')}; boat = files('glide' + t); army = {int(f[-8:-4]): f for f in files('march' + t)}
     if gone or not river: print(n, 'left out, missing:', *(gone or ['river' + t])); return None
     F, N = Image.open(far).convert('RGB'), Image.open(near).convert('RGBA'); still = Image.fromarray(np.clip(over(pix(F), pix(N)) + .5, 0, 255).astype(np.uint8))
+    if army:                                               # the still picture shows the first moment of the march, or the army would jump when the film begins
+        X, Y, w, h = place(BOX[t]['march'], *still.size); g = pix(Image.open(army.get(0) or army[min(army)]).convert('RGB').resize((w, h), Image.LANCZOS)); e = soft(h, w, 12); q = pix(F); q[Y:Y + h, X:X + w] = q[Y:Y + h, X:X + w] * (1 - e) + g * e; F = Image.fromarray(np.clip(q + .5, 0, 255).astype(np.uint8)); still = Image.fromarray(np.clip(over(pix(F), pix(N)) + .5, 0, 255).astype(np.uint8))
     still.save(os.path.join(OUT, n + '.webp'), quality=86, method=6); s = still.resize((still.width // 2, still.height // 2), Image.LANCZOS); s.save(os.path.join(OUT, n + '_small.webp'), quality=84, method=6)
     a = N.getchannel('A').resize((W // 2, H // 2), Image.LANCZOS); m = Image.new('RGBA', a.size, (255, 255, 255, 0)); m.putalpha(a.point(lambda v: 255 - v)); m.save(os.path.join(OUT, n + '_sky.webp'), quality=60, alpha_quality=80, method=6)
     F, N = pix(F.resize((W, H), Image.LANCZOS)), pix(N.resize((W, H), Image.LANCZOS)); rx, ry, rw, rh = place(BOX[t]['river'], W, H); x0, y0, x1, y1 = rx, ry, rx + rw, ry + rh; at = pw = None
@@ -57,6 +59,8 @@ def view(t):
         g = json.load(open(os.path.join(D, 'glide%s.json' % t))); at, (pw, ph) = g['at'], g['size']; assert tuple(g['picture']) == (W, H) and g['fps'] == FPS, g['picture']; boat = {int(f[-8:-4]): f for f in boat}; seen = [at[k] for k in boat]
         x0, y0, x1, y1 = min(x0, min(p[0] for p in seen)), min(y0, min(p[1] for p in seen)), max(x1, max(p[0] for p in seen) + pw), max(y1, max(p[1] for p in seen) + ph)
         holes = [k for k in range(len(at)) if 0 <= at[k][0] <= W - pw and k not in boat]; holes and print(n, 'boat: missing', len(holes), 'from', holes[0], 'to', holes[-1])
+    if army:
+        X, Y, w, h = place(BOX[t]['march'], W, H); x0, y0, x1, y1 = min(x0, X), min(y0, Y), max(x1, X + w), max(y1, Y + h); at and len(army) < len(at) and print(n, 'army: only', len(army), 'of', len(at), 'pictures; the others stand in for the rest')
     x0, y0 = max(0, x0) // 2 * 2, max(0, y0) // 2 * 2; x1, y1 = min(W, x1 + x1 % 2), min(H, y1 + y1 % 2); parts = [('river', x0, y0, x1 - x0, y1 - y0)]; u, v = 0, y1 - y0 + GAP; put = [(0, 0)]; fw = x1 - x0; fh = y1 - y0
     for k in ('lamps', 'diya'):
         if rounds[k]: p = place(BOX[t][k], W, H); parts.append((k, *p)); put.append((u, v)); u += p[2] + p[2] % 2 + GAP; fw = max(fw, u); fh = max(fh, v + p[3])
@@ -69,10 +73,12 @@ def view(t):
     for k in ('lamps', 'diya'):
         if rounds[k]: _, a, b, c, d = next(p for p in parts if p[0] == k); small[k] = [over(F[b:b + d, a:a + c], pix(Image.open(f).convert('RGBA'))) for f in rounds[k]]
     moved = 0
-    for k in range(count):
+    ONLY = [int(v) for v in os.environ.get('ONLY', '0-%d' % (count - 1)).split('-')]; count = ONLY[1] - ONLY[0] + 1      # ONLY=1248-1439: a film of these pictures alone, to show
+    for k in range(ONLY[0], ONLY[1] + 1):
         q = base.copy(); r = keep[k % len(river)]; yy, xx = ry - y, rx - x; q[yy:yy + rh, xx:xx + rw] = q[yy:yy + rh, xx:xx + rw] * (1 - edge) + r * edge
         if at and k in boat:
             g = pix(Image.open(boat[k]).convert('RGB')); e = soft(*g.shape[:2]); a, b = fits(g, F, *at[k]); moved += (a, b) != tuple(at[k]); a -= x; b -= y; q[b:b + g.shape[0], a:a + g.shape[1]] = q[b:b + g.shape[0], a:a + g.shape[1]] * (1 - e) + g * e
+        if army: g = pix(Image.open(army.get(k) or army.get(k % 1920) or army[min(army, key=lambda m: abs(m - k))]).convert('RGB')); e = soft(*g.shape[:2]); a, b = X - x, Y - y; q[b:b + g.shape[0], a:a + g.shape[1]] = q[b:b + g.shape[0], a:a + g.shape[1]] * (1 - e) + g * e
         out = np.zeros((fh, fw, 3), np.float32); out[:h, :w] = over(q, near_)
         for (name, _, _, c, d), (a, b) in zip(parts[1:], put[1:]): out[b:b + d, a:a + c] = small[name][k % len(small[name])]
         z = np.clip(out + .5, 0, 255).astype(np.uint8).tobytes(); [p.stdin.write(z) for p in pipe]

@@ -4,7 +4,7 @@
   "nr": 1,
   "title": "Panipat: The Vanguard",
   "when": "Panipat, 5 November 1556",
-  "story": "<b>Ali Quli Khan Shaibani</b> led the vanguard of the Mughals. Padshah Akbar was thirteen years old. He waited eight miles behind with his guardian Bairam Khan. Against them came Samrat Hemchandra Vikramaditya, whom everybody called Hemu. He came from a simple house and had once sold saltpetre. It was said that he had won twenty-two battles between Punjab and Bengal. Agra had emptied before him, a month before he had taken Delhi, and he had never lost. He had five hundred elephants. Ali Quli Khan had horses, bows, and a ravine. Samrat Hemu’s guns are travelling ahead of him, with few guards.",
+  "story": "<b>Ali Quli Khan Shaibani</b> led the vanguard of the Mughals. Padshah Akbar was fourteen years old. He waited eight miles behind with his guardian Bairam Khan. Against them came Samrat Hemchandra Vikramaditya, whom everybody called Hemu. He came from a simple house and had once sold saltpetre. It was said that he had won twenty-two battles between Punjab and Bengal. Agra had emptied before him, a month before he had taken Delhi, and he had never lost. He had five hundred elephants. Ali Quli Khan had horses, bows, and a ravine. Samrat Hemu’s guns were travelling ahead of him, with few guards.",
   "hint": "Take his guns first. Then wait behind the ravine until his elephants are tired, and ride round to his back.",
   "goals": [
    "Take the four guns of Samrat Hemu",
@@ -13,7 +13,7 @@
    "Ali Quli Khan must live"
   ],
   "messages": [
-   "Bairam Khan comes from the north, and beside him rides a boy of thirteen. It is Padshah Akbar. He asks what has happened here.",
+   "Bairam Khan comes from the north, and beside him rides a boy of fourteen. It is Padshah Akbar. He asks what has happened here.",
    "His guns stand south of Panipat, and hardly anybody is with them. Ride past the eastern end of the ravine, before the army is up!",
    "One gun is ours. The gunners have run away.",
    "The second gun!",
@@ -28,7 +28,7 @@
    "His riders close round the elephant Hawai. As long as his wings fight, nobody comes near him.",
    "He comes himself, on his elephant Hawai, and strikes wherever his line is weak. Ride round and take him from behind!",
    "His centre stands at the edge of the ravine and cannot cross it.",
-   "He leads the centre round the ravine. If he gets through here, nothing stands between him and the boy!",
+   "He leads the centre round the ravine. If he gets through here, nothing stands between him and the young Padshah!",
    "He strikes back again and again. His men are shouting that the day is theirs, and it nearly is.",
    "An arrow out of the crowd strikes Samrat Hemu in the eye. Nobody knows who shot it. He sinks down in his seat, his men no longer see him, and the whole army turns."
   ],
@@ -41,12 +41,12 @@
   "nr": 2,
   "title": "Ranthambore: The Guns of Ran",
   "when": "Ranthambore, 8 February to 21 March 1569",
-  "story": "<b>Padshah Akbar</b> was twenty-six years old, and had been emperor since he was thirteen. A year before he had taken Chittor, and thousands of country people were killed there by his order. On this rock everybody knew it. Now he stood before Ranthambore, which Rao Surjan Hada of Bundi held. Nobody could climb these walls. But across the deep valley lay the hill of Ran, and from there guns could look into the fort. There was no road up that hill. Make one. And if Rao Surjan wants to talk, remember how many died at Chittor, and make peace this time.",
+  "story": "<b>Padshah Akbar</b> was twenty-six years old, and had been emperor since he was thirteen. A year before he had taken Chittor, and thousands of country people were killed there by his order. On this rock everybody knew it. Now he stood before Ranthambore, which Rao Surjan Hada of Bundi held. Nobody could climb these walls. But across the deep valley lay the hill of Ran, and from there guns could look into the fort. There was no road up that hill. Make one. And if Rao Surjan wants to talk, let there be peace. Too many died at Chittor.",
   "hint": "Clear the way up the hill, guard the guns, and keep the men back from the edge. Receive his sons when they come.",
   "goals": [
    "Bring three guns up the hill of Ran",
    "Receive the sons of Rao Surjan",
-   "Akbar must live"
+   "Padshah Akbar must live"
   ],
   "messages": [
    "The hill of Ran is full of rocks and thorns. Send men to the rings and let them clear the way.",
@@ -86,7 +86,7 @@
    "Fall on the camps before anybody knows that the Padshah is here",
    "Blow the trumpets, so that the city opens its gate",
    "Beat the besiegers",
-   "Akbar must live"
+   "Padshah Akbar must live"
   ],
   "messages": [
    "The river is the Sabarmati, and behind it lies Ahmedabad. The others are still far back on the road.",
@@ -190,7 +190,7 @@
   "nr": 6,
   "title": "Ahmadnagar: Prince Murad",
   "when": "Ahmadnagar, December 1595 to February 1596",
-  "story": "<b>Prince Murad</b> was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when she offers something, think well before you say no.",
+  "story": "<b>Prince Murad</b> was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when the Sultana offers something, think well before you say no.",
   "hint": "Dig three tunnels. Then strike at the gap, go back to rest, and strike again, until she offers peace.",
   "goals": [
    "Bring down the wall",
