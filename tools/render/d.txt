@@ -420,3 +420,6 @@ CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw r
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 40-43
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 64-67
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 84-87
+OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_story_4
+OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_story_3
+OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_story_2
