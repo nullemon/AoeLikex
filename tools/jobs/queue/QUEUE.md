@@ -56,3 +56,8 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
    - b) the tests `hall_court`, `vidya`, `improve`, `leaders`, `orders`, `panels`, `texts`, `tally`, `campaign`, `quiet`, `played`, `levels`, `siege`, `walls`, `herds`, `mended`, each with enough time.
    - c) good plan on Easy and Hard, seed 1, every battle: no error, no battle that never ends. Ponda and Kanchi on Hard: seeds 1 to 5.
    Report `station/big.md` in pieces, a) first; first line: can it go online, yes or no, and what stands against it. The map seams and one more patch with battle mends come on top; only those battles will be tested again.
+
+15. `release` (test station: straight after `big` a), before its b) and c)): the same as `big` with everything that was missing: the mended map seams and the last battle mends. Commit b5f8e69 or later, then only `15_release.patch.gz` (md5 f251a1a322bd69062a8e5467f12a731c; it takes the place of 13), then `python3 tools/stamp.py`.
+   - a) khanwa, mahoba, narrai, tarain, chittor, salher, sinhagad, panipat, dewair, umrani, udayagiri, bhopal, kaushambi, delhi, ponda, tarain2, jaitpur: good plan Medium, seeds 1 to 4; no orders on Easy, Medium and Hard, seeds 1 and 2.
+   - b) then `big` b) and c) on this base instead of the old one.
+   Report `station/release.md`, verdict in the first line.
