@@ -662,3 +662,4 @@ mkdir -p render-out/bigwall && python3 tools/blender/basalt_gate.py render-out/b
 mkdir -p render-out/bigwall && python3 tools/blender/age4_war.py render-out/bigwall gate_x_a4
 mkdir -p render-out/bigwall && python3 tools/blender/wallends.py render-out/bigwall wall_end
 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1361-1367/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road # again
+mkdir -p render-out/bigwall && python3 tools/blender/hurt.py render-out/bigwall gate_x_a5_fall
