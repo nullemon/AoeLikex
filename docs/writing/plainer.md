@@ -692,7 +692,7 @@ From `js/data.js` and `js/improve.js`. Names that are not listed are clear and c
 | Patti Spearman | Spearman | Nobody knows the word. It can stand in the text: “Patti is the old Indian word for a foot soldier.” |
 | Longbowman, Archery Yard “trains longbowmen” | Archer | The word makes one think of England. The desc already says that the bow is as tall as the man. |
 | Royal Guardsman (age 2) and Chola Guard (age 3) | Royal Guard and Chola Spearman | Two guards in one building, and they do different work: one is strong in close combat, the other is best against horses and elephants. The text on the Nagar Age says only “the Guardsman”: use one name. |
-| War Elephant and Tower Elephant | War Elephant and Elephant Archers | “Tower” sounds as if it attacks towers, and there is a Watchtower too. The archers are what is new. |
+| War Elephant and Tower Elephant | War Elephant and Elephant Archers | “Tower” sounds as if it attacks towers, and there are an Archer Tower and a Watchtower too. The archers are what is new. |
 | Matchlock Man | Musketeer, or keep it | If it stays, the text must say what a matchlock is; see below. |
 | Armoured Savar | Armoured Horseman | “Savar” only means rider. It can stand in the text. |
 | Elephant Stockade | Elephant Yard | “Stockade” is a hard word, and in the battles it means a wooden wall around a fort. Goes well with Archery Yard. |
@@ -740,7 +740,7 @@ Same facts, fewer hard words, at most 110 letters. Words that were too hard: van
 | muhammadshah | A Mongol, a Muslim, and Hammira’s guest. This war is about him, and he will not leave his host. |
 | supplycart | Grain for the enemy’s camp. Beat its guards and ride up to it: the driver runs, and the grain is yours. |
 | town | Royal Hall: the heart of your kingdom. Trains villagers, and they can bring everything here. |
-| storehouse | Villagers bring wood, stone, iron and food here. Build it near trees and stone. |
+| storehouse | Villagers bring wood, stone, gold and food here. Build it near trees and stone. |
 | farm | One villager harvests rice here until the field is used up. |
 | barracks | Trains foot soldiers. |
 | elephantpen | Trains war elephants, and later builds cannon. |

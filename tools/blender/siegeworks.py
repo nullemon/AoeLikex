@@ -55,7 +55,8 @@ def ladder(a, b, wide, n, cols=BAMBOO, gone=(), r=.038, up=None, burnt=0., tip=(
     return E
 
 
-def standing(): U = Q(0, 1); f, h, z, w = (.34, 1.36, 1.86, .18) if SIDE == 'e' else (.06, 1.36, 2.02, .22); k = (f + .53) / h; ladder(Q(f, .02, -.02), Q(f - k * z, -.02, z), w, 10, up=U, tip=(0, .07)); [ball(rnd.uniform(.03, .05), mat('#77533f', 1, noise=.3), None, Q(f + rnd.uniform(-.06, .10), e * w + rnd.uniform(-.06, .06), .0), (1.3, 1, .7), seg=8) for e in (-1, 1) for _ in range(4)]
+# the red wall is .26 higher since 26 December (age4_war.py: G4): so is the ladder
+def standing(): U = Q(0, 1); f, h, z, w = (.34, 1.62, 2.12, .18) if SIDE == 'e' else (.06, 1.62, 2.28, .22); k = (f + .53) / h; ladder(Q(f, .02, -.02), Q(f - k * z, -.02, z), w, 10, up=U, tip=(0, .07)); [ball(rnd.uniform(.03, .05), mat('#77533f', 1, noise=.3), None, Q(f + rnd.uniform(-.06, .10), e * w + rnd.uniform(-.06, .06), .0), (1.3, 1, .7), seg=8) for e in (-1, 1) for _ in range(4)]
 
 
 def loose(n, cols, r1=.62):

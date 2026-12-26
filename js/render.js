@@ -55,7 +55,7 @@ export class Renderer {
     this.weathering = new Weathering(this, sprites); // moss and algae on what has stood a while
     this.burning = new Map(); // where the fires of a hurt building are, for its ruin
     this.behind = new Behind(this); // the outline of chosen people behind trees and houses
-    this.men = new TowerMen(sprites); // the archers on the watchtowers
+    this.men = new TowerMen(sprites); // the archers on the archer towers
     this.apart = new Apart(); this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
     this.pings = [];
     this.resize();
@@ -606,6 +606,7 @@ export class Renderer {
       if (f) { ctx.globalAlpha = 1 - (now - w.done) / 0.45; this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; }
     }
     if (e.type === 'tower' && !e.lit && !e.dry) this.men.draw(this, ctx, this.game, e, pic);
+    if (e.type === 'lookout' && e.built) this.men.lookout(this, ctx, this.game, e, pic);
     if (e.hp < e.maxHp) this.mending(ctx, e, now);
     this.burn(ctx, e);
   }
@@ -781,7 +782,7 @@ export class Renderer {
     if (!bits.cells) return;
     // Plain marks, read at a glance: goods small, buildings square, people round, each side in its own colour, a star for a wonder.
     const u = Math.max(0.8, Math.min(1.5, this.mw / 260));
-    const goods = { berry: '#ff9a2e', stone: '#f4efe2', iron: '#5f7fa6' };
+    const goods = { berry: '#ff9a2e', stone: '#f4efe2', iron: '#ffd23e' };
     for (const e of game.ents) {
       if (e.kind !== 'node' || !goods[e.type] || !p.explored[Math.floor(e.y) * N + Math.floor(e.x)]) continue;
       const [x, y] = at(e); ctx.fillStyle = goods[e.type]; ctx.fillRect(x - u * 0.6, y - u * 0.6, u * 1.2, u * 1.2);

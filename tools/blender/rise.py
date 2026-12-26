@@ -27,6 +27,9 @@ if '_a4' in WHAT:
 if WHAT.startswith('market'):
     import bazaar as BZ
     THINGS.update(BZ.THINGS)
+if WHAT.startswith('lookout'):
+    import lookout as LK
+    THINGS.update(LK.THINGS)
 AGE_OF = lambda n: 3 if '_a3' in n or '_a4' in n else 2 if '_a2' in n else 1
 AGEN = AGE_OF(WHAT); A3 = '_a3' in WHAT
 
@@ -404,8 +407,9 @@ SPEC.update({'elephantpen_a4': dict(room=(-1.84, 1.84, .56, 1.84)), 'range_a4': 
 
 # Age III. For each building: the height of the stonework in stage 2, in stage 3, the height below which everything is finished in stage 4,
 # and how high the next storey has been raised by then (0: no next storey).
+SPEC['lookout'] = dict(lv={2: (.30, 1.20), 3: (.80, 2.36), 4: (1.20, 9)})      # the machan (lookout.py): poles half up, then the whole frame with its floor, then the screen and the roof
 L3 = {'house_a3': (.46, .86, 1.42, 1.72), 'house2_a3': (.50, .92, 1.70, 1.84), 'house3_a3': (.44, .88, 1.31, 1.86), 'storehouse_a3': (.56, .86, 1.24, 0), 'tower_a3': (.60, 1.35, 2.42, 0),
-      'barracks_a3': (.50, .92, 1.76, 1.82), 'range_a3': (.46, .84, 1.41, 0), 'stable_a3': (.46, .98, 1.63, 0), 'elephantpen_a3': (.50, 1.10, 2.39, 0), 'gate_x_a3': (.72, 1.12, 1.72, 1.98), 'gate_y_a3': (.72, 1.12, 1.72, 1.98),
+      'barracks_a3': (.50, .92, 1.76, 1.82), 'range_a3': (.46, .84, 1.41, 0), 'stable_a3': (.46, .98, 1.63, 0), 'elephantpen_a3': (.50, 1.10, 2.39, 0), 'gate_x_a3': (.90, 1.50, 1.72 + W.E3, 1.98 + W.E3), 'gate_y_a3': (.90, 1.50, 1.72 + W.E3, 1.98 + W.E3),
       'town_a3': (.90, 1.36, 2.32, 2.72), 'wonder_a3': (.80, 1.04, 2.88, 3.02), 'market_a3': (.50, .88, 1.49, 1.80)}
 SPEC.update({'range_a3': dict(room=(-1.36, .16, .30, 1.36), spots=[(-.90, -.95), (-.15, -.40), (.95, -.45)]), 'stable_a3': dict(room=(-1.36, 1.30, .22, 1.36), spots=[(-1.05, -1.16), (.05, -1.10), (.88, -.72)]),
              'elephantpen_a3': dict(room=(-1.26, 1.74, .20, 1.80), spots=[(-.85, -1.05), (-.20, -.62), (.10, -1.30)]), 'barracks_a3': dict(room=(-1.30, 1.30, .02, 1.34), spots=[(-.92, -.98), (-.42, -.62), (-.10, -1.05)]),
@@ -678,8 +682,8 @@ def wall_piece(mask, k):
             P.show(lambda p: np.array([c == 'body' and not (e[2] > .5 and max(abs(m[0]), abs(m[1])) > .06 and max(abs(m[0]), abs(m[1])) < .42 and int(max(abs(m[0]), abs(m[1])) / .125 + .5) % 2 == 0) or 'bank' in t.split() for c, e, m, t in zip(p['cl'], p['hi'] - p['lo'], (p['hi'] + p['lo']) / 2, p['tag'])]) | (p['hi'][:, 2] < .4))
             basket(.24, -.26, .06, None, .8)
         return
-    (T2.wall if AGEN == 2 else (lambda: T5.wall4(mask)) if '_a4' in WHAT else lambda: W.wall3(mask))(); P = Parts(GROUND[0]); H_, c = {2: (.26, .56), 3: (.27, .64)}[AGEN][k - 1], {2: .07, 3: .1275}[AGEN]
-    if '_a4' in WHAT: H_, c = (.36, .71)[k - 1], .1733
+    (T2.wall if AGEN == 2 else (lambda: T5.wall4(mask)) if '_a4' in WHAT else lambda: W.wall3(mask))(); P = Parts(GROUND[0]); H_, c = {2: (.34, .72), 3: (.3925, .775)}[AGEN][k - 1], {2: .07, 3: .1275}[AGEN]      # the top of a course, a little over
+    if '_a4' in WHAT: H_, c = (.3350, .8225)[k - 1], .1625
     def keep(p):
         lo, hi, cl = p['lo'], p['hi'], p['cl']; m = (lo + hi) / 2; e = hi - lo; drop = c * np.round(.75 + .75 * np.sin(m[:, 0] * 6.3 + 2 * mask + 1) * np.cos(m[:, 1] * 6.3 + mask)); small = e[:, 2] < .25
         return np.where(cl == 'core', True, np.where(small, hi[:, 2] < H_ + .03 - drop * (hi[:, 2] > H_ - 2.5 * c) + (0 if AGEN == 2 else .02), False))
@@ -693,7 +697,7 @@ GROUND = [None]
 
 
 def run_walls():
-    up = 74 if AGEN != 2 else 80; W_, H0, AX, AY = fit(84, up + 26, 42, up); fr = []; spy(); masks = range(16) if AGEN != 2 else [0]
+    up = 90 if AGEN != 2 else 96; W_, H0, AX, AY = fit(84, up + 26, 42, up); fr = []; spy(); masks = range(16) if AGEN != 2 else [0]
     if os.environ.get('MASKS'): masks = [int(x) for x in os.environ['MASKS'].split(',')]
     for m in masks:
         for k in (1, 2):

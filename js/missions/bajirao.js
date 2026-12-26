@@ -29,7 +29,7 @@ const PARTY = [[0], [1], [2], [3], [0, 2], [1, 3], [3, 2], [0, 1]], EVERY = 26, 
 export const palkhed = {
   names: NIZAM, flags: NIZAM_FLAGS, weather: 'fair', nobuild: true, notrain: true,
   land: dry.with({ starts: [[103, 60], [120, 59]], wells: 0, sights: [['well', 63.5, 83.5], ['well', 31.5, 94.5], ['well', 90.5, 65.5], ['well', 63.5, 46.5], ['cart', 29.5, 90.5], ['haystack', 86.5, 59.5], ['haystack', 44.5, 47.5]] }),
-  story: 'You are <b>Peshwa Bajirao</b>, first minister of the Marathas, twenty-seven years old. The Nizam sits in your own town, Pune, with his great guns, and has set up a rival king there. You will not go to him. You will go to the places that he loves. Your men have no guns and no wagons, only horses, spears and a little grain in a bag. When he hears where you are, he will hurry after you, and heavy guns cannot hurry. Near Palkhed lies dry, broken land. Bring him there.',
+  story: '<b>Peshwa Bajirao</b>, first minister of the Marathas, was twenty-seven years old. The Nizam sat in the Peshwa’s own town, Pune, with his great guns, and had set up a rival king there. The Peshwa did not go to him. He went to the places that the Nizam loved. His men had no guns and no wagons, only horses, spears and a little grain in a bag. When the Nizam heard where he was, he would hurry after him, and heavy guns cannot hurry. Near Palkhed lay dry, broken land. Bring him there.',
   hint: 'Lead the Nizam from place to place until his guns are left behind, then shut him in at Palkhed.',
 
   setup(g) {
@@ -51,7 +51,7 @@ export const palkhed = {
 
     // ---- the ride: his army follows the banner of the Peshwa, and the guns follow his army
     if (T.phase === 'ride') {
-      if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'The Nizam has seen your banner. Ride before him, near enough that he hurries after you, and never so near that he catches you.'); ping(g, T.L); }
+      if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'The Nizam has seen the Peshwa’s banner. Ride before him, near enough that he hurries after it, and never so near that he catches it.'); ping(g, T.L); }
       if (T.said < 2 && g.time > 14) { T.said = 2; say(g, 'Do not stop for his guns. Ride on. He must come to the dry stream beds of Palkhed, and his cannon must not.'); ping(g, CAMP); }
       const d = far(P, T.L); if (d < SIGHT) { T.seen = g.time; T.to = { x: P.x, y: P.y }; }
       const lost = g.time - T.seen > 7, tired = g.time > GIVEUP || g.time - T.seen > 32; let to = T.to || T.L; if (tired) to = WATER[3].at; else if (lost) to = T.L;
@@ -115,7 +115,7 @@ export const palkhed = {
     const T = g.task, out = [], P = mine(g, 0, 'bajirao')[0];
     if (T.phase === 'ride') {
       const d = P ? far(P, T.L) : 0; out.push({ text: 'Lead the Nizam to Palkhed', bar: Math.max(0, 1 - far(T.L, CAMP) / far(START, CAMP)) }, `Guns left behind: ${T.behind || 0} of 4`);
-      if (g.time - T.seen > 4) out.push({ text: 'He does not see your banner', bad: true }); else if (d < 8) out.push({ text: 'He is too near!', bad: true });
+      if (g.time - T.seen > 4) out.push({ text: 'He does not see the banner', bad: true }); else if (d < 8) out.push({ text: 'He is too near!', bad: true });
     } else out.push({ text: `His army is without water: ${clock(Math.max(0, THIRST - T.thirst))} to go`, bar: T.thirst / THIRST }, { text: `Water that reached him: ${T.home} of 4`, bad: T.home > 1 });
     out.push(`Keep Peshwa Bajirao safe${health(P)}`); return out;
   },
@@ -123,8 +123,8 @@ export const palkhed = {
 
   truth: '<b>What happened in 1728:</b> Peshwa Bajirao rode through Berar, Khandesh and Gujarat and threatened the rich town of Burhanpur. The Nizam, thirty years older and a famous general, hurried after him without his heavy guns. In the last days of February he was surrounded near Palkhed, without water or food. There was, by most accounts, little fighting. On 6 March he signed a peace, dropped the rival king, and accepted the right of the Marathas to a share of the Deccan’s taxes. Two centuries later Field Marshal Montgomery called the campaign a masterpiece. The villages paid for it. The Peshwa’s riders took their food from the land, and the Nizam’s army destroyed the country around Pune.',
   ending(g) {
-    if (g.over === 'victory') return ['The Nizam asks for peace', 'The Nizam asks for peace, and there was hardly a battle. Give his men water.'];
-    return [{ peshwa: 'The Peshwa must leave the field', men: 'Too few are left' }[g.task.end] || 'The Nizam has found water', 'The Nizam’s guns found you, or he found water. Ride further next time, and turn later.'];
+    if (g.over === 'victory') return ['The Nizam asks for peace', 'The Nizam asked for peace, and there was hardly a battle. The Peshwa’s men gave his soldiers water.'];
+    return [{ peshwa: 'The Peshwa must leave the field', men: 'Too few are left' }[g.task.end] || 'The Nizam has found water', 'The Nizam was not shut in at Palkhed, and the plan had failed. Ride further next time, and turn later.'];
   },
 };
 
@@ -140,7 +140,7 @@ const NEED = 5, NEAR = 6.5, FAST = 175, SIEGE = 165, SONS = 180, PATIENCE = 510;
 export const jaitpur = {
   names: ['Marathas', 'Mughals'], flags: ['peshwa', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
   land: tal.with({ starts: [[80, 101], [16, 46.4]], wells: 0, sights: [['well', 36.5, 52.5], ['well', 43.5, 42.5], ['market', 41, 47.5], ['haystack', 28.5, 60.5], ['haystack', 46.5, 78.5], ['shrine', 47.5, 56.5]] }),
-  story: 'An old man has written to you. As a youth Maharaja Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free. Now he is almost eighty, and the emperor’s general Muhammad Khan Bangash has shut him in at Jaitpur. He is, he writes, like the elephant that the crocodile caught by the leg. Come, Peshwa Bajirao, and save my honour. It is far, and nobody expects you on the eastern road. Close a ring around Bangash. He has a brave son who will come to help him.',
+  story: 'An old man had written to Peshwa Bajirao. As a youth Maharaja Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free. Now he was almost eighty, and the emperor’s general Muhammad Khan Bangash had shut him in at Jaitpur. He wrote that he was like the elephant that the crocodile caught by the leg. “Come, Peshwa Bajirao,” the letter said, “and save my honour.” It was far, and nobody expected the Peshwa on the eastern road. Close a ring around Bangash. He has a brave son who will come to help him.',
   hint: 'Shut Bangash in from outside, free Maharaja Chhatrasal, and be ready when the son comes with fresh troops.',
 
   setup(g) {
@@ -162,13 +162,13 @@ export const jaitpur = {
     const T = g.task, P = hero(g, 'bajirao', 'Peshwa Bajirao'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0), foes = soldiers(g, 1), go = orders(g, 26), near = (p, r) => own.some((o) => far(o, p) < r), done = (end, over) => { T.end = end; g.over = over; };
     if (!P) return done('peshwa', 'defeat'); if (own.length < 6) return done('men', 'defeat');
-    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'You came without a road and without carts. Bangash is looking the other way.'); for (const p of POSTS) ping(g, p.at); }
+    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'The Peshwa came without a road and without carts. Bangash is looking the other way.'); for (const p of POSTS) ping(g, p.at); }
     if (T.said < 2 && g.time > 14) { T.said = 2; say(g, 'A sign from Maharaja Chhatrasal: he is still holding out.'); ping(g, FORTGATE); }
 
     for (const u of own) if (u.type === 'marathahorse') { const d = far(u, P) < 13 ? at(u.type, UNITS[u.type].speed, 1.4) : UNITS[u.type]; if (u.def !== d) u.def = d; } // where he is, they ride like ten
 
     // ---- the four roads
-    POSTS.forEach((p, k) => { const us = own.filter((u) => far(u, p.at) < NEAR).length, them = foes.filter((u) => far(u, p.at) < 5).length, h = us >= NEED && them < 3 ? 1 : 0; if (h && !T.held[k] && !(T.told ||= [0, 0, 0, 0])[k]) { T.told[k] = 1; say(g, `You hold ${p.name}.`); } if (!h && T.held[k] && T.told[k] < 3 && g.time > (T.warn || 0)) { T.warn = g.time + 15; T.told[k]++; say(g, `${p.name[0].toUpperCase() + p.name.slice(1)} is open again!`, true); ping(g, p.at); } T.held[k] = h; });
+    POSTS.forEach((p, k) => { const us = own.filter((u) => far(u, p.at) < NEAR).length, them = foes.filter((u) => far(u, p.at) < 5).length, h = us >= NEED && them < 3 ? 1 : 0; if (h && !T.held[k] && !(T.told ||= [0, 0, 0, 0])[k]) { T.told[k] = 1; say(g, `${p.name} is held.`); } if (!h && T.held[k] && T.told[k] < 3 && g.time > (T.warn || 0)) { T.warn = g.time + 15; T.told[k]++; say(g, `${p.name[0].toUpperCase() + p.name.slice(1)} is open again!`, true); ping(g, p.at); } T.held[k] = h; });
     const shut = T.held.reduce((a, b) => a + b, 0); T.hunger = Math.min(1, T.hunger + ([0, 0.05, 0.25, 0.6, 1][shut] * (T.son === 2 ? 1.7 : 1) * dt) / FAST);
     if (shut === 4 && T.said < 3) { T.said = 3; say(g, 'The ring is closing. No carts may pass.'); }
 
@@ -178,7 +178,7 @@ export const jaitpur = {
       if (siege.length > 2) { T.fort -= dt / SIEGE; if (T.fort < 0.35 && !T.weak) { T.weak = 1; say(g, 'Maharaja Chhatrasal cannot hold the gate much longer!', true); ping(g, FORTGATE); } if (T.fort <= 0) return done('fort', 'defeat'); if (Math.floor(g.time / 5) !== Math.floor((g.time - dt) / 5)) g.shoot(siege[0], tal.plan.wall.map(([x, y]) => ({ x: O + x, y: O + y, r: 0.5 }))[12], UNITS.matchlockman); }
       else if (near(FORTGATE, 9)) {
         T.free = g.time; for (const u of siege) { u.siege = 0; } put(g, 'chhatrasal', 0, FORTGATE.x, FORTGATE.y); ranks(g, 'guardsman', 0, FORTGATE.x - 2, FORTGATE.y - 3, 12, 6); ranks(g, 'archer', 0, FORTGATE.x - 2, FORTGATE.y + 3, 12, 6);
-        say(g, 'Maharaja Chhatrasal is free. He is asking for you.'); ping(g, FORTGATE); say(g, 'His men of Bundelkhand come out of the gate. They can hold a road for you. Your riders fight best where you are.');
+        say(g, 'Maharaja Chhatrasal is free. He is asking for the Peshwa.'); ping(g, FORTGATE); say(g, 'His men of Bundelkhand come out of the gate. They can hold a road for us. Your riders fight best beside the Peshwa.');
       }
     }
 
@@ -209,7 +209,7 @@ export const jaitpur = {
     for (const u of mine(g, 1)) {
       if (u.type === 'supplycart' || u.type === 'carter') {
         const way = POSTS[u.road].from, last = u.leg >= way.length, to = last ? BANGASH : { x: O + way[u.leg][0], y: O + way[u.leg][1] }; if (u.gone) { if (far(u, { x: O + way[0][0], y: O + way[0][1] }) < 4 || g.time > u.gone + 40) leave(g, u); continue; }
-        if (near(u, 2.8) && !foes.some((o) => far(o, u) < 5)) { u.gone = g.time; if (u.type === 'supplycart') { T.took = (T.took || 0) + 1; leave(g, u); if (!(g.time < T.tk + 6)) { T.tk = g.time; say(g, 'The carts are yours, and the oxen too. The drivers may go home.'); } } else { u.order = null; g.cmdMove([u], O + way[0][0], O + way[0][1], false); } continue; }
+        if (near(u, 2.8) && !foes.some((o) => far(o, u) < 5)) { u.gone = g.time; if (u.type === 'supplycart') { T.took = (T.took || 0) + 1; leave(g, u); if (!(g.time < T.tk + 6)) { T.tk = g.time; say(g, 'The carts are ours, and the oxen too. The drivers may go home.'); } } else { u.order = null; g.cmdMove([u], O + way[0][0], O + way[0][1], false); } continue; }
         if (far(u, to) < 2.5) { if (last) { leave(g, u); if (u.type === 'supplycart') { T.carts++; T.hunger = Math.max(0, T.hunger - 0.07); if (!(g.time < T.fed + 6)) { T.fed = g.time; say(g, 'Grain has reached the camp of Bangash!', true); } } } else u.leg++; } else { const d = at(u.type, 1.7); if (u.def !== d) u.def = d; go(u, to, 1.5, false); } continue;
       }
       if (u.fled) { if (u.son) { if (far(u, SON[0]) < 5 || g.time > T.back + 45) leave(g, u); else go(u, SON[0], 3, false); } continue; }
@@ -235,9 +235,9 @@ export const jaitpur = {
   },
   risks: (g) => { const T = g.task; return [!T.free && { text: `Fort ${Math.max(0, Math.round(T.fort * 100))}%`, bad: T.fort < 0.35 }, T.son === 1 && { text: 'Stop Qaim Khan!', bad: true }, alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), until('Rains', PATIENCE - g.time, true), atLeast(soldiers(g, 0).length, 6, true)]; },
 
-  truth: '<b>What happened in 1729:</b> Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March. In the game you must still free him. Together they shut in Bangash. His son Qaim Khan came with fresh troops and was beaten. Then Bangash held Jaitpur for months while his men starved. In May the Peshwa went home before the rains. The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word. The Maharaja gave the Peshwa about a third of his lands. And Mastani came to live with him; by most accounts she was the Maharaja’s daughter, and her mother was a Muslim. The Peshwa’s family never accepted her.',
+  truth: '<b>What happened in 1729:</b> Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March. In the game he must still be freed. Together they shut in Bangash. His son Qaim Khan came with fresh troops and was beaten. Then Bangash held Jaitpur for months while his men starved. In May the Peshwa went home before the rains. The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word. The Maharaja gave the Peshwa about a third of his lands. And Mastani came to live with the Peshwa; by most accounts she was the Maharaja’s daughter, and her mother was a Muslim. The Peshwa’s family never accepted her.',
   ending(g) {
-    if (g.over === 'victory') return ['Bundelkhand is free', 'Maharaja Chhatrasal is free, and Bundelkhand with him. Bangash may go home if he keeps the peace.'];
+    if (g.over === 'victory') return ['Bundelkhand is free', 'Maharaja Chhatrasal was free, and Bundelkhand with him. Bangash could go home if he kept the peace.'];
     return [{ peshwa: 'The Peshwa must leave the field', men: 'Too few are left', son: 'Father and son have met', time: 'The rains are here' }[g.task.end] || 'Jaitpur has fallen', 'The help came too late for Maharaja Chhatrasal. Close the ring faster, and keep riders ready for the son.'];
   },
 };
@@ -260,7 +260,7 @@ const guns = (p) => Math.min(...TRENCH.map((t) => far(t, p)));
 export const delhi = {
   names: ['Marathas', 'Mughals'], flags: ['peshwa', 'mughal'], weather: 'fair', folk: true, nobuild: true, notrain: true,
   land: city.with({ starts: [[48, 85], [12, 58]], wells: 0, paved: STREETS, sights: [['well', 7, 51.6], ['well', 24.5, 44.5], ['well', 33.5, 70.5], ['well', 48.5, 81.5], ['haystack', 48.5, 55.5], ['haystack', 80.5, 58.5], ['fruittree', 28.5, 81.5], ['fruittree', 30.5, 81.5], ['fruittree', 29.5, 79.5]] }),
-  story: 'Three of the emperor’s generals are looking for you near Mathura. They are sitting at a feast, because they have heard that you were beaten and ran away. You are Peshwa Bajirao, and you have ridden round them. In front of you lies Delhi. You saw it once as a young man, riding with your father. You could take it. You will not: if you burn Delhi, you get nothing, but if you only frighten it, the emperor may give you Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over.',
+  story: 'Three of the emperor’s generals were looking for Peshwa Bajirao near Mathura. They were sitting at a feast, because they had heard that he was beaten and had run away. But he had ridden round them. In front of him lay Delhi. He had seen it once as a young man, riding with his father. He could have taken it. He did not want to: if he burnt Delhi, he would get nothing, but if he only frightened it, the emperor might give him Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over.',
   hint: 'Beat the force that comes out of the gate, and be gone before the armies return.',
 
   setup(g) {
@@ -280,7 +280,7 @@ export const delhi = {
     const T = g.task; if (key !== 'sign' || T.phase !== 'chase' || T.sign) return;
     const force = soldiers(g, 1).filter((u) => u.city), deep = force.filter((u) => guns(u) > DEEP).length, own = soldiers(g, 0);
     if (deep < force.length * 0.6) { T.early = g.time; T.home = g.time + 14; say(g, 'Too early! They see the wings and ride back to their guns.', true); return; }
-    T.sign = g.time; T.phase = 'turn'; say(g, 'Now turn! Holkar and Shinde, charge!'); g.events.push({ type: 'horn', x: MALCHA.x, y: MALCHA.y });
+    T.sign = g.time; T.phase = 'turn'; say(g, 'Now turn! Let Holkar and Shinde charge!'); g.events.push({ type: 'horn', x: MALCHA.x, y: MALCHA.y });
     const mid = { x: force.reduce((s, u) => s + u.x, 0) / force.length, y: force.reduce((s, u) => s + u.y, 0) / force.length }; for (const u of own) if (!(u.type === 'bajirao') && far(u, mid) < 60) g.cmdMove([u], mid.x + (u.id % 5) - 2, mid.y + (u.id % 3) - 1, true); ping(g, mid);
   },
   acts: (g) => (g.task.phase === 'chase' ? [{ key: 'sign', label: 'Give the sign to turn' }] : []),
@@ -290,19 +290,19 @@ export const delhi = {
     const own = soldiers(g, 0), go = orders(g, 26), near = (p, r) => own.some((o) => far(o, p) < r), done = (end, over) => { T.end = end; g.over = over; };
     if (!P) return done('peshwa', 'defeat'); if (own.length < 8) return done('men', 'defeat');
     if (own.some((u) => far(u, GATE) < 3.2)) return done('gate', 'defeat');
-    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'Delhi. Nobody expected you here.'); say(g, 'Ride with your banner before the wall, out of reach of the cannon. The court must see that you are alive.'); for (const p of SHOW) ping(g, p); }
+    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'Delhi. Nobody expected the Peshwa here.'); say(g, 'Ride with the banner before the wall, out of reach of the cannon. The court must see that the Peshwa is alive.'); for (const p of SHOW) ping(g, p); }
     if (T.said < 2 && g.time > 15) { T.said = 2; say(g, 'No fire and no man through the gate. That is an order.'); ping(g, GATE); }
 
     // ---- the banner before the wall
     if (T.phase === 'show') {
-      SHOW.forEach((p, k) => { if (!T.shown[k] && far(P, p) < 5) { T.at[k] += dt; if (T.at[k] > 16) { T.shown[k] = 1; say(g, ['They have seen you from the Delhi Gate. Drums in the palace!', 'On the roofs people are pointing at your banner.', 'The western gates have seen you too.'][k]); } } });
+      SHOW.forEach((p, k) => { if (!T.shown[k] && far(P, p) < 5) { T.at[k] += dt; if (T.at[k] > 16) { T.shown[k] = 1; say(g, ['They have seen the banner from the Delhi Gate. Drums in the palace!', 'On the roofs people are pointing at the banner.', 'The western gates have seen it too.'][k]); } } });
       const n = T.shown.reduce((a, b) => a + b, 0); if (n === 3 || g.time > LONGEST) {
         T.phase = 'come'; T.t = g.time; say(g, 'The gate is opening. Young riders in scarlet and gold.'); ping(g, GATE);
         const f = ranks(g, 'mughalhorse', 1, GATE.x + 3, GATE.y + 3, many(g, 26), 6); for (const u of f) u.city = 1; T.many = f.length; T.wave = 1;
       }
     }
     if (T.phase === 'rest' && g.time > T.w + 48) { // the second time they are wiser
-      T.phase = 'come'; T.t = g.time; T.wave = 2; T.sign = T.ripe = 0; say(g, 'The gate opens again. Mir Hasan Khan himself, with old soldiers. They will not follow you if you are far ahead.'); ping(g, GATE);
+      T.phase = 'come'; T.t = g.time; T.wave = 2; T.sign = T.ripe = 0; say(g, 'The gate opens again. Mir Hasan Khan himself, with old soldiers. They will not follow if the riders are far ahead.'); ping(g, GATE);
       const f = [...put(g, 'mirhasankhan', 1, GATE.x + 2, GATE.y + 3), ...put(g, 'shivsingh', 1, GATE.x + 4, GATE.y + 3), ...ranks(g, 'mughalhorse', 1, GATE.x + 3, GATE.y + 4, many(g, 28), 7), ...ranks(g, 'mughalbow', 1, GATE.x + 3, GATE.y + 9, many(g, 6), 6)]; for (const u of f) u.city = 1; T.many = f.length;
     }
     const foes = soldiers(g, 1), force = foes.filter((u) => u.city), meet = spot(26, 69);
@@ -330,7 +330,7 @@ export const delhi = {
     const lured = T.wave === 2 && T.phase === 'chase' && force.length > 0 && (() => { let best = 99; for (const u of force) if (guns(u) < 34) for (const o of own) best = Math.min(best, far(u, o)); return best < 16; })(); // the second force stays together: all follow, or all turn back
     const POSTS_ = [[spot(88, 60), spot(70, 92)], [spot(94, 66), spot(80, 98)], [spot(74, 60), spot(62, 88)], [spot(74, 95), spot(74, 95)]];
     for (const u of mine(g, 1)) {
-      if (u.gun >= 0) { if (u.pin) { u.x = u.pin.x; u.y = u.pin.y; } T.load[u.gun] -= dt; const prey = own.filter((o) => far(o, u) < REACH); if (T.load[u.gun] <= 0 && prey.length) { T.load[u.gun] = 3.2; g.shoot(u, prey[Math.floor(g.time * 7) % prey.length], UNITS.cannon); if (!T.shot) { T.shot = 1; say(g, 'You are too near the cannon in the trench!', true); } } continue; }
+      if (u.gun >= 0) { if (u.pin) { u.x = u.pin.x; u.y = u.pin.y; } T.load[u.gun] -= dt; const prey = own.filter((o) => far(o, u) < REACH); if (T.load[u.gun] <= 0 && prey.length) { T.load[u.gun] = 3.2; g.shoot(u, prey[Math.floor(g.time * 7) % prey.length], UNITS.cannon); if (!T.shot) { T.shot = 1; say(g, 'Too near the cannon in the trench!', true); } } continue; }
       if (u.fled) { if (far(u, GATE) < 5 || g.time > (T.w || 0) + 40) leave(g, u); else go(u, GATE, 3, false); continue; }
       if (u.trench >= 0) { if (far(u, TRENCH[u.trench]) > 3) { if (u.order && u.order.t === 'attack') u.order = null; go(u, TRENCH[u.trench], 2, false); } continue; }
       if (u.army >= 0) { if (near(u, 9)) { if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); continue; } const way = POSTS_[u.army], to = way[Math.min(u.leg, 1)]; if (far(u, to) < 5) { if (u.leg < 1) u.leg++; } else { const d = at(u.type, 2.7); if (u.def !== d) u.def = d; go(u, { x: to.x + (u.id % 7) - 3, y: to.y + (u.id % 5) - 2 }, 3, false); } continue; }
@@ -348,7 +348,7 @@ export const delhi = {
 
   tasks(g) {
     const T = g.task, out = [], P = mine(g, 0, 'bajirao')[0], force = soldiers(g, 1).filter((u) => u.city);
-    if (T.phase === 'show') out.push(`Show your banner before the wall: ${T.shown.reduce((a, b) => a + b, 0)} of 3`);
+    if (T.phase === 'show') out.push(`Show the banner before the wall: ${T.shown.reduce((a, b) => a + b, 0)} of 3`);
     else if (T.phase === 'rest') out.push({ text: 'The young riders are beaten', done: true }, 'Gather your men and let them drink, out of reach of the cannon');
     else if (T.phase === 'away') out.push({ text: 'The force of the city is beaten', done: true }, 'Bring Peshwa Bajirao away to the south');
     else { out.push({ text: T.wave === 1 ? 'Beat the young riders' : 'Beat the force of Mir Hasan Khan', bar: 1 - force.length / T.many }); if (T.phase === 'chase') { const m = force.length ? force.filter((u) => guns(u) > DEEP).length / force.length : 0; out.push({ text: m > 0.6 ? 'They are far from their guns: give the sign!' : 'Draw them away from their guns', bar: Math.min(1, m / 0.6) }); } }
@@ -359,8 +359,8 @@ export const delhi = {
 
   truth: '<b>What happened in 1737:</b> Peshwa Bajirao covered a ten days’ road in two and camped outside Delhi. First his men robbed the crowd at a festival outside the city; by a Mughal history they killed people too. Next Mir Hasan Khan came out with some thousands of riders and was beaten near Rikabganj. The Peshwa wrote that he had thought of burning the suburbs, but gave up the idea. He did not enter the city. He slipped away after a clash at Badshahpur. But all had seen how weak the empire was. Two years later Nader Shah of Persia took Delhi, and his soldiers killed many thousands of its people.',
   ending(g) {
-    if (g.over === 'victory') return ['Delhi has seen you', 'The court has seen you, and the city stands unhurt. Nobody will say again that Peshwa Bajirao ran away.'];
-    return [{ peshwa: 'The Peshwa must leave the field', men: 'Too few are left', gate: 'A man at the gate' }[g.task.end] || 'The armies have closed in', 'The great prize has cost you too much. Stay outside the gate, and leave sooner.'];
+    if (g.over === 'victory') return ['Delhi has seen the Peshwa', 'The court had seen the Peshwa, and the city stood unhurt. Nobody would say again that Peshwa Bajirao ran away.'];
+    return [{ peshwa: 'The Peshwa must leave the field', men: 'Too few are left', gate: 'A man at the gate' }[g.task.end] || 'The armies have closed in', 'The great prize had cost the Peshwa too much. Stay outside the gate, and leave sooner.'];
   },
 };
 
@@ -375,7 +375,7 @@ const EAT = 230, OUTGO = 175, STEP = 0.5, LIMIT = 8; // seconds for his stores; 
 export const bhopal = {
   names: NIZAM, flags: NIZAM_FLAGS, weather: 'fair', nobuild: true, notrain: true,
   land: lake.with({ starts: [[78, 15], [52, 60]], wells: 0, sights: [['well', 49.5, 65.5], ['well', 60.5, 61.5], ['well', 45.5, 60.5], ['fire', 80.5, 12.5], ['haystack', 36.5, 29.5], ['haystack', 38.5, 31.5], ['haystack', 19.5, 38.5], ['haystack', 21.5, 40.5], ['haystack', 51.5, 4.5], ['haystack', 53.5, 6.5]] }),
-  story: 'The emperor has called for the old Nizam, the man you caught at Palkhed. He is back with a great army and the best guns in India. This time he will not leave them behind. So let him keep them. You are Peshwa Bajirao, and you can wait. He has gone into Bhopal, with the lake at his back, and feels safe there. Your brother Chimaji stands on the Tapti and lets no help come from the south. Now keep every sack of grain out of that town.',
+  story: 'The emperor had called for the old Nizam, the man whom Peshwa Bajirao had caught at Palkhed. He was back with a great army and the best guns in India. This time he would not leave them behind. So the Peshwa let him keep them. He could wait. The Nizam had gone into Bhopal, with the lake at his back, and felt safe there. The Peshwa’s brother Chimaji stood on the Tapti and let no help come from the south. Now keep every sack of grain out of that town.',
   hint: 'Stay out of reach of the guns, and take away the grass, the grain and the road.',
 
   setup(g) {
@@ -395,7 +395,7 @@ export const bhopal = {
     const own = soldiers(g, 0), go = orders(g, 28), near = (p, r) => own.some((o) => far(o, p) < r), done = (end, over) => { T.end = end; g.over = over; }, all = mine(g, 1);
     if (!P) return done('peshwa', 'defeat'); if (own.length < 10) return done('men', 'defeat');
     if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'He is in Bhopal. Close the roads.'); for (const r of ROADS) ping(g, spot(...r.way[1])); }
-    if (T.said < 2 && g.time > 13) { T.said = 2; say(g, 'Not so near! His guns reach further than your spears.'); say(g, 'Your men fight best beside a captain: the Peshwa, Malhar Rao Holkar or Ranoji Shinde.'); }
+    if (T.said < 2 && g.time > 13) { T.said = 2; say(g, 'Not so near! His guns reach further than our spears.'); say(g, 'Your men fight best beside a captain: the Peshwa, Malhar Rao Holkar or Ranoji Shinde.'); }
 
     const lead = own.filter((u) => u.def.hero); for (const u of own) if (u.type === 'marathahorse') { const d = lead.some((h) => far(h, u) < 12) ? at(u.type, UNITS[u.type].speed, 1.4) : UNITS[u.type]; if (u.def !== d) u.def = d; } // near a captain they ride like ten
 
@@ -443,7 +443,7 @@ export const bhopal = {
       if (u.corner >= 0) { const k = u.corner, p = { x: T.C.x + CORNERS[k][0], y: T.C.y + CORNERS[k][1] }, home = T.phase === 'back' ? spot(40, 54) : p, d = at('cannon', T.phase === 'back' ? 1.2 : 1); if (u.def !== d) u.def = d; go(u, home, 1, false); if (T.phase === 'march') fire(u, k, 1.7); continue; }
       if (u.type === 'supplycart' || u.type === 'carter') {
         const way = ROADS[u.road].way.map(([x, y]) => ({ x: O + x, y: O + y })), last = u.leg >= way.length - 1, to = T.phase === 'march' && u.road === 0 ? T.C : way[Math.min(u.leg, way.length - 1)]; if (u.gone) { if (far(u, way[0]) < 4 || g.time > u.gone + 40) leave(g, u); else go(u, way[0], 3, false); continue; }
-        if (near(u, 2.8) && !foes.some((o) => o.train === u.train && far(o, u) < 7)) { if (u.type === 'supplycart') { leave(g, u); if (T.last !== u.train) { T.last = u.train; T.stopped++; say(g, 'The grain is yours. The drivers may go home.'); } } else { u.gone = g.time; u.order = null; } continue; }
+        if (near(u, 2.8) && !foes.some((o) => o.train === u.train && far(o, u) < 7)) { if (u.type === 'supplycart') { leave(g, u); if (T.last !== u.train) { T.last = u.train; T.stopped++; say(g, 'The grain is ours. The drivers may go home.'); } } else { u.gone = g.time; u.order = null; } continue; }
         if (near(u, 6.5)) { if (u.order) { u.order = null; u.path = null; } continue; } // the drivers halt when riders are so near
         if (far(u, to) < (to === T.C ? 6 : 2.5)) { if (last || to === T.C) { leave(g, u); if (u.type === 'supplycart') { T.came++; T.food = Math.min(1, T.food + 0.07); if (T.heart) T.heart = Math.min(1.2, T.heart + 0.08); if (T.fed !== u.train) { T.fed = u.train; say(g, 'Grain has reached the Nizam!', true); } } } else u.leg++; } else { const d = at(u.type, 1.8); if (u.def !== d) u.def = d; go(u, to, 1.5, false); } continue;
       }
@@ -470,7 +470,7 @@ export const bhopal = {
 
   truth: '<b>What happened at Bhopal:</b> hunger decided it. There was a sharp fight on 24 December 1737, and the Nizam’s guns did great harm. But no grain and no help came through. He tried to march away under the cover of his cannon, some three miles a day, and still could not get free. In January 1738, at Doraha, he promised Peshwa Bajirao Malwa and five million rupees. Rajputs and Bundelas had fought in his ranks. One account says that the Marathas spoiled the water; the letters that we read do not. The Peshwa died on 28 April 1740 by the Narmada, of a sudden fever, aged thirty-nine. He left heavy debts.',
   ending(g) {
-    if (g.over === 'victory') return ['The Nizam asks for peace again', 'The Nizam asks for peace. You have beaten the best guns in India by leaving them alone.'];
+    if (g.over === 'victory') return ['The Nizam asks for peace again', 'The Nizam asked for peace. Peshwa Bajirao had beaten the best guns in India by leaving them alone.'];
     return [{ peshwa: 'The Peshwa must leave the field', men: 'Too few are left', fed: 'Bhopal has food for months' }[g.task.end] || 'The Nizam has got away', 'The guns broke through. Do not ride at them; ride at what feeds them.'];
   },
 };

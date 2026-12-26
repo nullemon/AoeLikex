@@ -39,8 +39,8 @@ export const hotdish = {
     keep: (x, y) => wooded(x, y) || glade(x, y) || Math.hypot(x - 43, y - 25) < 9,
     sights: [['well', 38, 11], ['cart', 47, 12.5], ['well', 73.5, 74.5], ['haystack', 69, 66], ['well', 50.5, 85], ['haystack', 44, 76.5], ['well', 95, 59], ['cart', 100.5, 55.5]],
   }),
-  story: 'You are <b>Chandragupta Maurya</b>. You are young, and nobody can say for certain where you come from. Your teacher Chanakya believes that you can bring down the Nanda king, the richest man in the world. You have gathered soldiers, forest people and men who once fought against Alexander. And because you are young, you have marched straight at the capital. In front of you is Pataliputra. Now the gates open, and the army that comes out does not end. Today you cannot win. You can still lose everything.',
-  hint: 'Do not fight for the city, but bring your men back to the hills by three different roads.',
+  story: '<b>Chandragupta Maurya</b> wanted to be king. He was young, and nobody can say for certain where he came from. His teacher Chanakya believed that he could bring down the Nanda king, the richest man in the world. He had gathered soldiers, forest people and men who had once fought against Alexander. And because he was young, he marched straight at the capital. In front of him was Pataliputra. Now the gates opened, and the army that came out did not end. This battle cannot be won. Everything can still be lost.',
+  hint: 'Do not fight for the city, but bring the men back to the hills by three different roads.',
 
   setup(g) {
     begin(g, { safe: 0, names: [], said: 0, need: 0, next: 0, troop: [0, 1].map(() => ({ on: -1, idle: 0, dry: false, till: 0 })), lag: 0, grip: 0, met: 0, smoke: 0 }); for (const p of g.players) { p.age = 2; p.popCap = 400; }
@@ -132,14 +132,14 @@ export const hotdish = {
     ROADS.forEach((r, k) => { const on = us.filter((u) => u.road === k), n = on.filter((u) => !u.hid).length, here = T.troop.some((q) => q.on === k), tired = on.filter((u) => u.tire > 14).length > on.length / 3; if (on.length) out.push({ text: `${['West', 'Middle', 'East'][k]}: ${on.length} men, ${n} open${here && n ? ', hunted' : tired ? ', tired' : ', rested'}`, bad: here && n > 0 }); });
     if (T.out) { const dry = T.troop.filter((q) => q.dry), back = Math.max(0, Math.round(Math.min(...T.troop.map((q) => q.till)) - g.time)); out.push(dry.length === 2 ? `Chariots: drinking, ${back} s` : { text: `Chariots: ${dry.length ? 'half' : 'all'} are hunting`, bad: !dry.length }); } else if (g.time > 24) out.push('Go to the first woods');
     if (T.names.includes('chanakya')) out.push('Chanakya is safe'); else out.push(K && T.lag >= 2 && !K.with ? { text: 'A rider must fetch Chanakya', bad: true } : 'Bring Chanakya to the hills');
-    out.push(T.names.includes('chandragupta') ? 'You are safe in the hills' : 'Bring yourself to the hills'); return out;
+    out.push(T.names.includes('chandragupta') ? 'Chandragupta Maurya is safe in the hills' : 'Bring Chandragupta Maurya to the hills'); return out;
   },
   risks: (g) => { const T = g.task, C = mine(g, 0, 'chandragupta')[0]; return [...(C ? [alive('Chandragupta Maurya', C)] : []), atLeast(T.safe + soldiers(g, 0).length, T.need, true)]; },
 
   truth: '<b>What happened about 322 BCE:</b> we do not know. No one who was there has left a word. The first defeat is a legend, written down many centuries later. It says that Chandragupta Maurya, on the run, heard a woman scold her child. The child had burnt its fingers in the middle of a hot dish. “You are like the king,” she said. “Eat from the edge!” So he began again, at the borders. It is a good story, and it may even be true. That he was young, that he had little and that he won is told by Greek and Roman writers as well.',
   ending(g) {
-    if (g.over === 'victory') return ['Away, and alive', 'You have lost a battle and kept an army. In the evening Chanakya asks what you have learnt.'];
-    return [{ king: 'Chandragupta Maurya has fallen', teacher: 'Chanakya is a prisoner' }[g.task.end] || 'The army is gone', 'The army is gone, and with it the men who believed in you. When the gates open, run at once.'];
+    if (g.over === 'victory') return ['Away, and alive', 'Chandragupta Maurya had lost a battle and kept an army. In the evening Chanakya asked what he had learnt.'];
+    return [{ king: 'Chandragupta Maurya has fallen', teacher: 'Chanakya is a prisoner' }[g.task.end] || 'The army is gone', 'The army was gone, and with it the men who had believed in Chandragupta Maurya. When the gates open, run at once.'];
   },
 };
 
@@ -166,7 +166,7 @@ export const pataliputra = {
     keep: (x, y) => Math.hypot(x - 56, y - 74) < 10 || Math.hypot(x - 38, y - 22) < 10 || VILLAGES.some((v) => Math.hypot(x + O - v.at.x, y + O - v.at.y) < 8),
     sights: VILLAGES.flatMap((v) => [['well', v.at.x - O + 2.5, v.at.y - O - 1.5], ['haystack', v.at.x - O - 3.5, v.at.y - O + 4.5]]).concat([['well', 33, 9], ['cart', 46, 9.5]]),
   }),
-  story: 'This time you begin at the edge. You are Chandragupta Maurya, and you do not even look at the great city. You take a village, and leave people there who hold it. Then you take the next one. Every village that turns to you sends its grain to your camp and not to King Dhana Nanda. His taxes were high, and few people, we are told, are sorry. In Pataliputra his general Bhaddasala still has the bigger army. But an army has to eat, every day.',
+  story: 'This time Chandragupta Maurya began at the edge. He did not even look at the great city. He took a village, and left people there who held it. Then he took the next one. Every village that turned to him sent its grain to his camp and not to King Dhana Nanda. The king’s taxes were high, and few people, we are told, were sorry. In Pataliputra his general Bhaddasala still had the bigger army. But an army has to eat, every day.',
   hint: 'Take the villages round the city one after another and leave guards in each, before you go near the walls.',
 
   setup(g) {
@@ -197,7 +197,7 @@ export const pataliputra = {
       if (!v.mine) { v.grip = my >= 6 && !his ? v.grip + 1 : Math.max(0, v.grip - 1); if (v.grip === 2) { T.gain = Math.max(T.gain, g.time - 60); once('talk', 'The Nanda soldiers are gone. Now sit down with the people. It takes a while before they trust us.', V.at); } if (v.grip > TALKS[lvl] || T.won) {
         v.mine = 1; v.grip = 0; T.gain = g.time; flag(g, V, 0);
         if (!T.won) { if (!v.gave) { v.gave = 1; for (const u of station(ranks(g, 'spearman', 0, V.at.x, V.at.y + 1, 6, 6))) called(u, 'Man of the Village', 'He has a spear since this morning, and he will not give his village back.'); } for (const u of us) if (far(u, V.at) < 12) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.35);
-          if (!T.said.first) once('first', 'The first village. Leave ten men here, and thank the people.', V.at); else say(g, `The ${V.name.replace(/^[A-Z]/, (c) => c.toLowerCase())} is with us. Its men will guard it with you.`); T.raid ||= g.time + 26; }
+          if (!T.said.first) once('first', 'The first village. Leave ten men here, and thank the people.', V.at); else say(g, `The ${V.name.replace(/^[A-Z]/, (c) => c.toLowerCase())} is with us. Its men will guard it with us.`); T.raid ||= g.time + 26; }
       } } else { v.grip = his >= 2 && !my ? v.grip + 1 : 0; if (v.grip === 1) { say(g, `Nobody guards the ${V.name.replace(/^[A-Z]/, (c) => c.toLowerCase())}!`, true); ping(g, V.at); }
         if (v.grip > 7) { v.mine = 0; v.grip = 0; T.lost++; flag(g, V, 1); say(g, T.lost === TRUST[lvl] - 1 ? 'Another village is lost. If it happens once more, nobody will open the door to us.' : 'The village is lost again. Its grain goes to the city.', true); ping(g, V.at); for (const u of station(foes.filter((u) => far(u, V.at) < NEAR + 1))) { u.v = k; u.host = 0; u.raid = 0; } } }
       if (g.time > (v.cart ||= 6 + k * 6)) { v.cart = g.time + 40; if (!T.won) { const [c] = put(g, 'supplycart', 1, V.at.x, V.at.y + 3); if (c) { c.fled = true; c.v = k; c.to = v.mine ? 'camp' : 'city'; } } }
@@ -212,7 +212,7 @@ export const pataliputra = {
 
     // ---- the grain: a cart goes to the city, or, when its village has turned or one of your men stops it, to your camp
     for (const c of mine(g, 1, 'supplycart')) {
-      called(c, 'Grain Cart', 'The grain of one village. Ride up to it, and the driver turns round and takes it to your camp. Nobody harms him or his animals.');
+      called(c, 'Grain Cart', 'The grain of one village. Ride up to it, and the driver turns round and takes it to our camp. Nobody harms him or his animals.');
       if (c.to === 'city' && (T.v[c.v].mine || us.some((u) => far(u, c) < 2.4))) { c.to = 'camp'; c.order = null; once('cart', 'A cart with taxes for the city. It has just changed its road.', c); }
       const goal = c.to === 'city' ? { x: GATE.x, y: GATE.y } : CAMP; if (far(c, goal) < 3.2) { leave(g, c); if (c.to === 'city') T.bread = Math.min(100, T.bread + CART); else { T.came++; for (const u of us) if (far(u, CAMP) < 14) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.3); if (T.came % 2 === 0 && us.length < 110) ranks(g, T.came % 4 ? 'swordsman' : 'archer', 0, CAMP.x, CAMP.y - 3, 5, 5); once('fed', 'The first grain is in the camp. Where there is food, men come to join us.', CAMP); } } else walk(g, c, goal, 2);
     }
@@ -248,8 +248,8 @@ export const pataliputra = {
 
   tasks(g) {
     const T = g.task, us = soldiers(g, 0), held = T.v.filter((v) => v.mine).length, C = mine(g, 0, 'chandragupta')[0], out = [];
-    if (T.won) return ['Bhaddasala is beaten', 'Go into the palace yourself'];
-    out.push({ text: `Villages with you: ${held} of 6`, bar: held / 6 }); out.push({ text: `Bread in the city: ${Math.round(T.bread)}%`, bar: T.bread / 100 }); out.push(`Army of Bhaddasala: ${soldiers(g, 1).filter((u) => u.host).length} men`);
+    if (T.won) return ['Bhaddasala is beaten', 'Bring Chandragupta Maurya into the palace'];
+    out.push({ text: `Villages with us: ${held} of 6`, bar: held / 6 }); out.push({ text: `Bread in the city: ${Math.round(T.bread)}%`, bar: T.bread / 100 }); out.push(`Army of Bhaddasala: ${soldiers(g, 1).filter((u) => u.host).length} men`);
     VILLAGES.forEach((v, k) => { if (T.v[k].mine) { const n = us.filter((u) => far(u, v.at) < NEAR + 1.5).length, raid = mine(g, 1).filter((u) => u.raid === k + 1).length; out.push({ text: `${v.name.split(' ').at(v.name.startsWith('Village') ? -1 : 0)}: ${n} guards${raid ? `, ${raid} coming` : ''}`, bad: n < 6 || raid > n }); } else if (T.v[k].grip > 1) out.push(`${v.name.split(' ').at(v.name.startsWith('Village') ? -1 : 0)}: talking, ${Math.max(0, TALKS[g.difficulty] - T.v[k].grip)} s`); });
     out.push(T.out ? { text: 'Beat Bhaddasala in the field', bad: true } : held === 6 ? 'He must come out soon' : 'Take the next village'); return out;
   },
@@ -257,8 +257,8 @@ export const pataliputra = {
 
   truth: '<b>What happened at Pataliputra:</b> Samrat Chandragupta Maurya overthrew the Nandas and founded the house of the Mauryas. That much is sure. How he did it is not. A Buddhist book names the general Bhaddasala and counts the dead in numbers that no field could hold. A stage play, written some eight hundred years later, is full of spies, forged letters and poison girls. It has shaped the story ever since. Greek writers say that the last Nanda was not loved, and that people spoke badly of his family. We hear that only from people who had no reason to speak for him.',
   ending(g) {
-    if (g.over === 'victory') return ['The palace is open', 'The palace is yours, and now the people will look at you as they once looked at him. Rule well.'];
-    return [{ king: 'Chandragupta Maurya has fallen', villages: 'Nobody trusts you any more' }[g.task.end] || 'The army is gone', 'The villages were left without guards, and the Nanda king took them back one by one. Hold what you have before you take more.'];
+    if (g.over === 'victory') return ['The palace is open', 'The palace was taken, and now the people looked at Chandragupta Maurya as they had once looked at the Nanda king. He had to rule well.'];
+    return [{ king: 'Chandragupta Maurya has fallen', villages: 'Nobody trusts him any more' }[g.task.end] || 'The army is gone', 'The villages were left without guards, and the Nanda king took them back one by one. Hold what is won before you take more.'];
   },
 };
 
@@ -283,7 +283,7 @@ export const seleucus = {
     keep: (x, y) => Math.hypot(x - 70, y - 64) < 11 || Math.hypot(x - 27, y - 36) < 11 || CROSS.some((c) => Math.hypot(x + O - c.at.x, y + O - c.at.y) < 15),
     sights: [['well', 88, 62], ['haystack', 91, 64], ['well', 62, 96], ['cart', 64, 98]],
   }),
-  story: 'Seleucus was one of Alexander’s generals. Now he calls himself king, and he wants back what Alexander once held on the Indus. You are Samrat Chandragupta Maurya, and now it is yours. He has crossed the river with soldiers who have marched through half the world. But he has another enemy at home in the west, and he cannot stay long. Every week costs him more than it costs you. Do not destroy him. Show him at three crossings that you are too strong, and then have a tent put up.',
+  story: 'Seleucus was one of Alexander’s generals. Now he called himself king, and he wanted back what Alexander had once held on the Indus. But now it belonged to Samrat Chandragupta Maurya. Seleucus had crossed the river with soldiers who had marched through half the world. But he had another enemy at home in the west, and he could not stay long. Every week cost him more than it cost the Samrat. Do not destroy him. Show him at three crossings that the Samrat is too strong, and then have a tent put up.',
   hint: 'Hold the three crossings with elephants, let his army live, and wait until he sends a messenger.',
 
   setup(g) {
@@ -367,8 +367,8 @@ export const seleucus = {
 
   truth: '<b>What happened on the Indus:</b> there was a war, and it ended with a treaty. Whether there was a great battle nobody knows. Greek writers say that Seleucus gave up lands in the west and that the families were joined by a marriage. Who married whom they do not tell. In return he received five hundred elephants, and they helped him to win his great battle at home two years later. His envoy Megasthenes lived at Pataliputra and wrote a book about India. Only pieces of it are left. No Indian source mentions the war at all.',
   ending(g) {
-    if (g.over === 'victory') return ['A treaty on the Indus', 'Two kings sit at one table. One goes home with elephants, and the other keeps the land.'];
-    if (g.task.end === 'bitter') return ['Nobody wants to talk', 'The war has become so bitter that nobody wants to talk. Stop him, but leave him a way home.'];
+    if (g.over === 'victory') return ['A treaty on the Indus', 'Two kings sat at one table. One went home with elephants, and the other kept the land.'];
+    if (g.task.end === 'bitter') return ['Nobody wants to talk', 'The war had become so bitter that nobody wanted to talk. Stop him, but leave him a way home.'];
     if (g.task.end === 'crossing') return ['He is over the river', 'His whole army is coming over the Indus. Send elephants to every crossing before his men are there.'];
     return ['The Samrat has fallen', 'Without him there is nobody who could make peace. Keep him behind the elephants.'];
   },
