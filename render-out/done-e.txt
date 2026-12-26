@@ -665,3 +665,4 @@ CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLE
 mkdir -p render-out/bigwall && python3 tools/blender/hurt.py render-out/bigwall gate_x_a5_fall
 mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/bigwall beamup_x
 mkdir -p render-out/bigwall && python3 tools/blender/siegeworks.py render-out/bigwall ladder_e
+mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall gate_x_a2
