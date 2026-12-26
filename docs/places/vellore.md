@@ -25,3 +25,10 @@ The fields round the camp and that the camp must be fed from them (the true stor
 
 ## Left out
 The temple inside the fort: it stood then, but nothing sacred is shown inside the walls and nothing sacred is a target. The mosque and the church of the fort are later than 1678. The town outside the walls, the river Palar north of our piece of land, and the crocodiles, which are only spoken of.
+
+## After the second reader (26 December 2026)
+From `docs/writing/REVIEW-shivaji-last.md`, which names the books and pages.
+- **The two hills are found.** A. F. Cox, *Manual of the North Arcot District* (1881), p. 193: of the three hill forts above the town "Sajjarowghur" is the largest and most southerly, "Gajjarowghur" the next, and the third (Mortizghar, the most northerly) is later. So Sajra is the southern top and Gojra the next one to the north, as the game has them. That the first works were made during the siege is Sarkar's word; Cox does not date them.
+- **Jinji is about 80 km from Vellore** in a straight line, not 65.
+- **How it ended** (Fort St. George, *Diary and Consultation Book 1678–1679*, pp. 105, 119): Abdullah Khan's men had fallen from 1,800 foot and 500 horse to 200 foot and 100 horse. He gave up for 30,000 pagodas, a small fort and land. He received 15,000 pagodas; then the besiegers' people picked quarrels with him, and he left with his family. Foot soldiers sent from Bijapur to relieve him were beaten near Kanchipuram by about 1,000 horsemen of the siege.
+- **Who commanded:** Narahari Rudra in Sarkar's later editions; the Jedhe chronicle gives the taking of Vellore to Raghunathpant and Anandrao; the Madras diary has the horsemen under Santaji.
