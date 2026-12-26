@@ -650,3 +650,4 @@ OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_truth
 OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_story_3
 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_truth_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes amarsingh:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhamashah:4
