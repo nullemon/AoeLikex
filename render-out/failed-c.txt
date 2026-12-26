@@ -114,3 +114,8 @@ ferry 33 66 34 s
 12:55.162  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry161491.png'
 13:16.141  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry161490.png'
 ferry 34 68 45 s
+exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=1720-1759/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+09:47.470  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry179191.png'
+09:59.707  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry179190.png'
+ferry 874 1748 27 s
+10:13.545  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry179191.png'
