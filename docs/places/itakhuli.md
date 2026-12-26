@@ -68,3 +68,24 @@ Trees, animals, wells.
 
 ## What may be fought over, and what not
 Fought over: the wall, the gates, the guns, the landing. Never a target: the houses of the town, the tank, **Umananda** (39, 6; for its temple see saraighat.md), the top of **Itakhuli** where the later temple stands (leave a free grove at 34, 32). The people who gave up are led away, not killed, in the game; that most of the garrison died is told in the words after the battle.
+
+## As built in the game (js/missions/lachit_itakhuli.js)
+| Part | Tiles | Note |
+|---|---|---|
+| Wall and gates | as in the plan above | the wall cannot be broken: over it, or through the open land gate |
+| Way up for the night band | foot 31.6, 34.6; top 34.6, 33.5 | on the river side, one man at a time; the grove at 34, 32 stays untouched |
+| Water for the pots | bank at 30, 31 | below the wall |
+| Guns | 36.6, 30.8; 39.7, 31.5; 30.8, 37.4; 31, 43.5; 43.4, 34.2 | two over the river, two to the west, one over the land gate; five pots of water silence one |
+| Hall of the faujdar, houses, store | 35, 35; 34, 39 and 41, 43; 34, 42 | never fought over; they only stand there |
+| Watch fires | 39, 41; 42, 41; 36, 42 | whoever stands by a fire is seen from afar |
+| Watch | pairs at the three gates; two rounds with a lamp, one along the north and east, one in the yard | the gate watch looks outward and sees little behind it |
+| Ladders | foot 47, 35.5; over the wall at 43, 35.5 | only by day |
+| Ahom army | Sarania camp; waits at 63, 37 | Lachit Borphukan, 22 swordsmen, 14 spearmen, 14 archers, 8 matchlock men |
+| Night band | Latasil | Bagh Hazarika and 8 men with water pots |
+| Relief | landing 19, 64, by the road to the west gate | 16 men from the ships |
+
+**Ours, not recorded:** the number of guns (five) and where they stand; that a gun needs five pots; the way up on the river side and that the pots are filled at the bank; the rounds of the watch and the fires; that the ladders are ready only at first light; that the garrison comes out of its quarters in three bodies; that ships land help at the west gate and that these men turn back (ships with help are in the story, their fight is ours); all numbers of men; that Firuz Khan rides out by the west gate wounded (in truth he was chased to the Manas and captured, as the words after the battle say). That every soldier on this field stands five times as long as elsewhere is ours too: without it the storm would be over in half a minute.
+
+**Left out:** the town of Guwahati and its market, the elephants and horses found in the fort, the two months of fighting before this night. The boats at Latasil and the ships of the relief are not shown: boats are not in the game yet.
+
+**Pictures and figures that are needed** (stand-ins are used until then): Lachit Borphukan on foot with the sword with the golden hilt (now the guardsman); Bagh Hazarika, an Assamese officer with sword (now the swordsman); a man with a water pot on his shoulder (now the villager); Firuz Khan, a Mughal faujdar on horseback (now the savar); the gun of the fort on its bank (now the field cannon); a wall of earth and timber with its gates (now the stone wall of the age); a ladder at a wall; boats lying at the bank, and ships.

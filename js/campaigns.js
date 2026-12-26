@@ -85,12 +85,20 @@ CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'M
   { id: 'panhala1673', title: 'Sixty Men', place: 'Maharashtra', year: '6 March 1673' },
   { id: 'umrani', title: 'The Lake and the Seven', place: 'Karnataka border', year: 'April 1673 and February 1674' },
 ] });
+CAMPAIGNS.push({ id: 'lachit', legend: 'Lachit Borphukan', house: 'Ahom', age: 4, flag: 'ahom', face: 'unit:lachit', chapters: [
+  { id: 'itakhuli', title: 'Itakhuli', place: 'Assam', year: 'November 1667' },
+  { id: 'earthwall', title: 'The Wall of Earth', place: 'Assam', year: 'spring 1669' },
+  { id: 'alaboi', title: 'Alaboi', place: 'Assam', year: 'about 5 August 1669' },
+] });
 CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age: 4, flag: 'peshwa', face: 'unit:bajirao', chapters: [
     { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },
     { id: 'jaitpur', title: 'The Ring Around the Ring', place: 'Uttar Pradesh', year: '1729' },
     { id: 'delhi', title: 'Before Delhi', place: 'Delhi', year: '1737' },
     { id: 'bhopal', title: 'Bhopal', place: 'Madhya Pradesh', year: '1737' },
   ] });
+CAMPAIGNS.push({ id: 'marthanda', legend: 'Maharaja Marthanda Varma', house: 'Travancore', age: 4, flag: 'travancore', face: 'unit:marthanda', chapters: [
+  { id: 'varkala', title: 'The Lost Winter', place: 'Kerala', year: 'November 1739 to February 1740' },
+] });
 CAMPAIGNS.push({ id: 'chandbibi', legend: 'Sultana Chand Bibi', house: 'Ahmadnagar', age: 4, flag: 'ahmadnagar', face: 'unit:chandbibi', chapters: [
   { id: 'ahmednagar', title: 'The Gap in the Wall', place: 'Maharashtra', year: 'February 1596' },
   { id: 'sonpet', title: 'Sonpet', place: 'Maharashtra', year: 'February 1597' },

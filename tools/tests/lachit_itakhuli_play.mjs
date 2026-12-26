@@ -28,10 +28,10 @@ export const PLAY = {
     }
     // ---- the storm
     if (T.day && !T.day0) T.day0 = g.time; const go = mode === 'rush' || T.day, party = army.filter((u) => u !== L && (mode !== 'water' && mode !== 'dry' || !u.def.projectile || g.time > T.day0 + 12)), rest = army.filter((u) => u !== L && !party.includes(u)), inside = army.filter(P.inFort);
-    if (L) walk(g, [L], T.open && foes.length < T.first * 0.5 ? P.GATE_IN : P.READY, 3);
+    if (L) walk(g, [L], T.fell && T.back ? P.GATE_IN : P.READY, 3);
     if ((mode === 'dry' && g.time > 30 || mode === 'water' && (T.loud || T.guns.every((G) => G.wet)) && !band.some(P.inFort)) && !T.day && g.mission.acts(g).length) g.mission.act(g, 'dawn');
     if (!go) { walk(g, army.filter((u) => u !== L), P.READY, 6); return; }
-    if (T.open) { walk(g, [...party, ...rest], P.HALL, 5, true); return; }
+    if (T.open) { const ships = foes.filter((v) => v.relief); walk(g, [...party, ...rest], T.fell || ships.some(P.inFort) ? P.WEST_IN : P.HALL, T.fell ? 3.5 : 5, true); return; }
     walk(g, mode === 'rush' ? [...rest, ...party.filter((u) => !P.inFort(u))] : party.filter((u) => !P.inFort(u)), P.LADDER, 1.6);
     if (mode !== 'rush') walk(g, rest, P.READY, 6); const busy = foes.filter((v) => !v.sleeps && far(v, P.OVER) < 9).length; if (busy < 3 || inside.length > busy * 2.5) walk(g, inside.filter((u) => !u.order || u.order.t !== 'attack'), P.GATE_IN, 2.2, true); // first the men at the ladders, then the gate
   },
