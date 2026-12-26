@@ -1334,8 +1334,8 @@ export const BUILDINGS = {
   },
   farm: {
     name: 'Rice Field', size: 3, hp: 120, cost: { wood: 60 }, time: 14, los: 2, walkable: true, food: 400,
-    brief: 'One villager harvests rice until it is used up.',
-    desc: 'One villager harvests rice here until the field is used up.',
+    brief: 'One villager works each field. It is sown again by itself.',
+    desc: 'One villager works each field, so build one for every villager who is to farm. A harvested field is sown again by itself for 60 wood: it gives food as long as you have wood.',
   },
   barracks: {
     name: 'Barracks', size: 3, hp: 700, cost: { wood: 150 }, time: 35, los: 5, armor: 2,

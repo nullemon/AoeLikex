@@ -417,3 +417,6 @@ img[data-pic]:not([src]), img[data-pic][src=""] { visibility: hidden; } /* a fac
 
 /* the opening film again: a plain word in the corner of the start screen (js/intro.js); the screen with the carved boards has a board for it */
 #btn-intro { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); width: auto; min-height: 44px; margin: 0; padding: 0 12px; font-size: 14px; z-index: 2; } #btn-intro[hidden], .view #btn-intro { display: none; }
+/* what the chosen level means: the last line on the tablet of the tale (js/main.js, js/levels.js) */
+#foe-says { flex: none; margin-top: 5px; font-size: 14px; line-height: 17px; color: var(--pale); } #foe-says b { color: var(--amber); font-weight: 400; font-family: var(--display); }
+@media (max-width: 560px), (max-height: 600px) { #foe-says { display: none; } }

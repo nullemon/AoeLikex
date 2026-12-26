@@ -7,6 +7,7 @@ import { AI } from './ai.js';
 import { REGIONS, LINES, regionOf, taleOf, riverFrom } from './regions.js';
 import { AGES, BUILDINGS, PLAYERS, LANDS, REALMS, RES_LABEL, realmTale, costOf, wear } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
+import { LEVEL_NAME, LEVEL_SAYS } from './levels.js';
 import { boast, hacking } from './kingdoms.js';
 import { roar } from './fortworks.js';
 import { Sprites } from './sprites.js';
@@ -231,7 +232,7 @@ const app = {
           break;
         }
         case 'learned': if (ev.owner === 0) { const m = IMPROVEMENTS[ev.what]; this.ui.toast(`${m.name}: ${m.does.toLowerCase()} from now on.`, '', 6000); a.play('trained'); } break;
-        case 'farmSpent': if (ev.owner === 0) this.ui.toast('A farm is spent and there is no wood to reseed it'); break;
+        case 'farmSpent': if (ev.owner === 0) this.ui.toast('A rice field is harvested, and there is no wood to sow it again (60)'); break;
         case 'attacked': {
           if (ev.owner !== 0) break; const near = Math.hypot(ev.x - this.trouble[0], ev.y - this.trouble[1]) <= 25, still = g.time - this.struck; if (near) this.struck = g.time;
           this.alarms = (this.alarms || []).filter((q) => g.time - q.t < 40 && g.time >= q.t); const told = this.alarms.some((q) => Math.hypot(ev.x - q.x, ev.y - q.y) <= 25); // each place is named once in 40 seconds, however long the fight there lasts
@@ -325,12 +326,16 @@ document.addEventListener('visibilitychange', () => { app.lastT = 0; if (documen
 window.addEventListener('pagehide', () => app.autosave());
 
 // ---- menus
+// what the chosen level means, in one line below the tale: for an open match what the player is given (js/levels.js), for a battle only how strong the enemy is
+const says = () => { const k = app.difficulty; $('foe-says').innerHTML = `<b>${LEVEL_NAME[k]}:</b> ${LEVEL_SAYS[k][app.play ? 1 : 0]}`; for (const o of document.querySelectorAll('[data-diff]')) o.title = LEVEL_SAYS[o.dataset.diff][app.play ? 1 : 0]; };
 for (const b of document.querySelectorAll('[data-diff]')) {
   b.addEventListener('click', () => {
     app.difficulty = b.dataset.diff;
     for (const o of document.querySelectorAll('[data-diff]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+    says();
   });
 }
+$('battles').addEventListener('click', () => setTimeout(says)); says();
 // open match: how wide the land is; colour: worn in battles too. Both are remembered for the next visit.
 const choice = (name, all, set) => {
   const buttons = [...document.querySelectorAll(`[data-${name}]`)], press = (v) => { set(v); for (const o of buttons) o.setAttribute('aria-pressed', +o.dataset[name] === v ? 'true' : 'false'); };
@@ -386,7 +391,7 @@ const ledger = (g) => {
 // Open matches won, by the strength of the enemy: they stand on the first screen.
 const WINS = 'age-of-india-wins', wins = () => { try { return JSON.parse(localStorage.getItem(WINS)) || {}; } catch (e) { return {}; } };
 const note = (level) => { const w = wins(); w[level] = (w[level] || 0) + 1; try { localStorage.setItem(WINS, JSON.stringify(w)); } catch (e) { /* storage unavailable */ } };
-{ const w = wins(), said = ['easy', 'standard', 'hard'].filter((k) => w[k]).map((k) => `${w[k]} ${k}`).join(', '), at = document.querySelector('[data-play=""] span'); if (said) at.lastChild.textContent = `Won: ${said}`; }
+{ const w = wins(), said = ['easy', 'standard', 'hard'].filter((k) => w[k]).map((k) => `${w[k]} ${LEVEL_NAME[k].toLowerCase()}`).join(', '), at = document.querySelector('[data-play=""] span'); if (said) at.lastChild.textContent = `Won: ${said}`; }
 app.saves = savesPanel(app, { freeze: () => freeze(app.game, app.ai), open: (s) => begin(s), close: () => app.showSaves(false) });
 const kept = newest(), clockText = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), many = SLOTS.filter((slot) => look(slot)).length;
 if (kept && many > 1) { // several: the list, with the newest one chosen
