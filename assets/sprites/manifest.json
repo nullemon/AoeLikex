@@ -904,6 +904,38 @@
    "pixel": 2.0,
    "w": 265
   },
+  "vidya": {
+   "ax": 183,
+   "ay": 278,
+   "file": "vidya.png",
+   "h": 408,
+   "pixel": 2.0,
+   "w": 516
+  },
+  "vidya_a2": {
+   "ax": 191,
+   "ay": 296,
+   "file": "vidya_a2.png",
+   "h": 434,
+   "pixel": 2.0,
+   "w": 531
+  },
+  "vidya_a3": {
+   "ax": 232,
+   "ay": 281,
+   "file": "vidya_a3.png",
+   "h": 427,
+   "pixel": 2.0,
+   "w": 545
+  },
+  "vidya_a4": {
+   "ax": 232,
+   "ay": 251,
+   "file": "vidya_a4.png",
+   "h": 390,
+   "pixel": 2.0,
+   "w": 502
+  },
   "wagon": {
    "ax": 85,
    "ay": 120,

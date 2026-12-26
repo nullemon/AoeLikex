@@ -890,10 +890,12 @@ mkdir -p render-out/hallcourt2 && python3 tools/blender/soak.py render-out/hallc
 LAYER=ferry EVERY=2 FERRY_END=3280 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=3120-3159/3600@24 python3 tools/blender/pavilion.py render-out/startferry2 march:land,city
 mkdir -p render-out/hallcourt2 && python3 tools/blender/hurt.py render-out/hallcourt2 sabha_a3_fall > render-out/hallcourt2/sabha_a3_fall.log 2>&1
 mkdir -p render-out/hallcourt2 && python3 tools/blender/hurt.py render-out/hallcourt2 sabha_a4 > render-out/hallcourt2/sabha_a4_hurt.log 2>&1
-mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:5 > render-out/boats3/englishship-5.log 2>&1
 LAYER=ferry EVERY=2 FERRY_END=3280 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=3360-3399/3600@24 python3 tools/blender/pavilion.py render-out/startferry2 march:land,city
 mkdir -p render-out/hallcourt2/grow && python3 tools/blender/grow.py render-out/hallcourt2/grow sabha_a4 > render-out/hallcourt2/grow/sabha_a4.log 2>&1
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:2
+mkdir -p render-out/vidya2 && python3 tools/blender/hurt.py render-out/vidya2 vidya_a3
+mkdir -p render-out/vidya2 && python3 tools/blender/grow.py render-out/vidya2 vidya_a4
+mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:5 > render-out/boats3/englishship-5.log 2>&1
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:0
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:6
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:4
