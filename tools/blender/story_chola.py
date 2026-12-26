@@ -158,6 +158,11 @@ def scale(s, c, k=1.):
     """A balance held at the middle of its beam, both pans level."""
     x, y = c; stick(s, (x - 190 * k, y + 60 * k), (x + 190 * k, y + 60 * k), 5 * k, .4, 2.); b(s, [(x, y), (x, y + 60 * k)], 2.4, dry=.1)
     for d in (-1, 1): a = x + d * 180 * k; [b(s, [(a, y + 62 * k), (a + z * 62 * k, y + 210 * k)], 1.4, dry=.1) for z in (-1, 0, 1)]; lay(s); [pl.pot(s, a - 14 * k, y + 212 * k, 17 * k, .2, 1.6) if d < 0 else s.part([(a - 40 * k, y + 212 * k, 1), (a - 10 * k, y + 176 * k), (a + 34 * k, y + 212 * k, 1)], .3, 1.8, (), .2, 5)]; s.part([(a - 74 * k, y + 208 * k, 1), (a, y + 216 * k), (a + 74 * k, y + 208 * k, 1), (a + 40 * k, y + 240 * k), (a - 40 * k, y + 240 * k)], .3, 2.4, (), .3, 6)
+def reach(s, x0, x1, X0, X1, y0, y1=1452, tone=.2, n=30):
+    """A river that comes towards us between its two banks: narrow far off, wide in front, no straight edge."""
+    g = s.g; T = np.linspace(0, 1, 8); xl = lambda t: x0 + (X0 - x0) * t ** 1.5 + 12 * math.sin(9 * t); xr = lambda t: x1 + (X1 - x1) * t ** 1.5 + 12 * math.sin(7 * t + 1); Y = lambda t: y0 + (y1 - y0) * t; L = [(xl(t), Y(t)) for t in T]; R = [(xr(t), Y(t)) for t in T]; F = []
+    for _ in range(n): q = g.uniform(.03, .97); l = min(g.uniform(50, 170) * (.35 + q), (xr(q) - xl(q)) * .6); x = g.uniform(xl(q) + 14, xr(q) - l - 14); y = Y(q); F.append(([(x, y), (x + l * .3, y - 5), (x + l * .6, y + 3), (x + l, y - 2)], np.array([.4, 1.6, 2.2, .4]) * g.uniform(.6, 1.3) * (.5 + q)))
+    s.part([(*L[0], 1), *L[1:-1], (*L[-1], 1), (*R[-1], 1), *R[-2:0:-1], (*R[0], 1)], tone, 1.6, F, .12, 40, dry=.8)
 def pillow_dust(s, y0=1120, y1=1410, a=.13): s.dust(y0, y1, a)
 def base(s, g=(60, 1590), hills=True, y=1386):
     """The far line, the ground and some grass; full strength."""
@@ -246,7 +251,7 @@ def saktivarman_truth_3(folder):
     s.pale = .6; [(tamil if i % 2 else trooper)(s, (x, 1250), .5, fl, 'sit', 0, (Z2, (60, -110)), (Z2, (110, -110)), ('open', 'open'), Z2, seed=5 + i) for i, (x, fl) in enumerate(((90, False), (310, False), (1330, True), (1550, True)))]; s.pale = 1.; pl.carpet(s, 260, 1390, 1350, 1410); s.save(folder, 1418, 1440)
 
 
-# ================================================================ Rajaraja 3: The River Behind You
+# ================================================================ Rajaraja 3: The River Behind Him
 def satyashraya_story_1(folder):
     """Rajaraja Chola's elephant steps out of the river on the far bank, and water runs from its sides."""
     s = Scene('satyashraya_story_1', 8301); at, k = (760, 1384), .84; g = s.g; [b(s, [(x, y), (x - 3, y + l * .5), (x + 2, y + l)], [.6, 2.6, .4], tone=.7, dry=.5) for x, y, l in ((g.uniform(480, 1010), g.uniform(1080, 1130), g.uniform(50, 130)) for _ in range(16))]; shallows(s, -40, 860, 1330, shore=True, n=14)
@@ -258,8 +263,8 @@ def satyashraya_story_2(folder):
     s.pale = .8; cart(s, 300, 1240, .60, False, 5); s.pale = .7; cart(s, 610, 1150, .38, False, 7); s.pale = .65; cart(s, 420, 1090, .26, False, 9); cart(s, 580, 1054, .18, False, 11); s.pale = .6; pl.water(s, 930, 1030, 20, 1640, .24, 40, 1.); s.pale = .5; pl.forest(s, 926, 40, 1600, 34, seed=5); s.pale = 1.; far(s, (880, 870, 880, 860, 870, 850, 860.)); s.ground(1392, 40, 1600, 12, .4); grasses(s, (60, 1590)); s.save(folder, 1416, 1440)
 def satyashraya_story_3(folder):
     """Spearmen of Satyashraya step to both sides, and an elephant runs through the open lane between them."""
-    s = Scene('satyashraya_story_3', 8303); spearman(s, 250, 1376, .98, False, 5, chalukya, -6, shield=True, step=.9); chking(s, (1420, 1376), 1.0, True, 'stand', -4, (Z2, (-60, -500)), (Z2, (150, -900)), ('fist', ('fist', lambda: sword(s, (1262, 440), (1190, 130), 11), 6)), Z2, seed=5, step=.7); s.pale = .85; spearman(s, 90, 1330, .84, False, 8, chalukya, -4); spearman(s, 1190, 1326, .78, True, 9, chalukya, -8, shield=True); s.pale = .9; onelephant(s, (690, 1300), .56, trooper, sit=.46, near=(Z2, (-60, -260)), far=(Z2, (160, -260)), hands=('fist', 'fist'), seed=5)
-    s.pale = .65; [spearman(s, x, 1180, .46, x > 700, sd, chalukya) for x, sd in ((330, 6), (420, 9), (1090, 7), (1250, 8), (1400, 5), (1540, 6))]; s.pale = .55; s.army(1090, 40, 480, 9, 60, .36, flags=1); s.army(1090, 1080, 1600, 9, 60, .36, flags=1, flip=True); s.pale = 1.; [pl.puffs_(s, (x, 1330), 130, 200, i, .10) for i, x in enumerate((420, 560))]; s.dust(1080, 1410, .14); base(s, (60, 1590)); s.save(folder, 1414, 1440)
+    s = Scene('satyashraya_story_3', 8303); spearman(s, 150, 1404, .70, False, 5, chalukya, -6, shield=True, step=.9); chking(s, (1530, 1404), .72, True, 'stand', -4, (Z2, (-60, -500)), (Z2, (150, -900)), ('fist', ('fist', lambda: sword(s, (1530 - 184 * .72, 1404 - 934 * .72), (1530 - 250 * .72, 1404 - 1250 * .72), 9), 5)), Z2, seed=5, step=.7); s.pale = .9; spearman(s, 40, 1370, .62, False, 8, chalukya, -4); s.pale = 1.; [pl.puffs_(s, (x, 1380), 150, 230, i, .10) for i, x in enumerate((240, 400))]; s.pale = .96; onelephant(s, (500, 1352), .86, trooper, sit=.56, near=(Z2, (-60, -260)), far=(Z2, (160, -260)), hands=('fist', 'fist'), seed=5)
+    s.pale = .65; [spearman(s, x, 1150, .40, x > 700, sd, chalukya) for x, sd in ((60, 6), (140, 9), (1340, 7), (1420, 9), (1580, 5))]; s.pale = .55; s.army(1090, 40, 380, 9, 60, .36, flags=1); s.army(1090, 1200, 1600, 9, 60, .36, flags=1, flip=True); s.pale = 1.; s.dust(1080, 1410, .14); base(s, (60, 1590)); s.save(folder, 1414, 1440)
 def satyashraya_truth_1(folder):
     """Satyashraya rides away into a dust cloud and looks back over his shoulder, more angry than afraid."""
     s = Scene('satyashraya_truth_1', 8304); mounted(s, (800, 1376), 1.02, False, 'gallop', (Z2, (-70, -560)), (Z2, (190, -620)), ('fist', 'reins'), 8, who=SATYA, seed=5, look_back=True, studs=True, coat=.16, skirt=.02, sash=0., beads=True, horse=dict(tone=.26, seed=6)); s.pale = .7; [kd.flagrider(s, (x, y), k, False, 'gallop', .2, who=dict(hat=smallturban, moustache='down', tone=t), coat=c, seed=sd, horse=dict(tone=t, seed=sd)) for x, y, k, c, t, sd in ((1420, 1250, .46, .2, .1, 6), (1240, 1190, .36, .1, .3, 8))]
@@ -272,7 +277,7 @@ def satyashraya_truth_3(folder):
     """Rajaraja Chola and Satyashraya each stand on their own bank of the river, and each lifts his sword as the winner."""
     s = Scene('satyashraya_truth_3', 8306); rajaraja(s, (440, 1372), 1.0, False, 'stand', 0, (Z2, (-80, -480)), (Z2, (150, -990)), ('fist', ('fist', lambda: sword(s, (600, 350), (650, 40), 11), 6)), Z2, seed=4, step=.6); chking(s, (1290, 1372), 1.0, True, 'stand', 0, (Z2, (-80, -480)), (Z2, (150, -990)), ('fist', ('fist', lambda: sword(s, (1130, 350), (1080, 40), 11), 6)), Z2, seed=5, step=.6)
     s.pale = .88; bow = lambda: (b(s, [(214, 680), (256, 840), (254, 990), (212, 1160)], [2., 6., 6., 2.], dry=.2), b(s, [(214, 682), (212, 1158)], 1.4, dry=.1), lay(s)); s.man((170, 1340), .86, False, 'stand', 2, (Z2, (84, -510)), (Z2, (120, -500)), (('fist', bow, 5), 'fist'), Z2, seed=7, quiver=True, head={**RAJENDRA, 'moustache': 'thin', 'face': {**RAJENDRA['face'], 'mature': -.8}}, **{**KING, 'beads': False}); spearman(s, 1530, 1340, .84, True, 9, chalukya, shield=True)
-    s.pale = .8; pl.water(s, 1010, 1430, 650, 1090, .26, 60, 1.); s.pale = .55; s.army(1080, 30, 560, 10, 56, .36, flags=2); s.army(1080, 1150, 1610, 10, 56, .36, flags=2, flip=True); base(s, (60, 1590), y=1390); s.save(folder, 1418, 1440)
+    s.pale = .8; reach(s, 690, 990, 560, 1150, 1026); s.pale = .7; pl.water(s, 1000, 1044, 470, 1210, .2, 14, 1.); s.pale = .55; s.army(1080, 30, 560, 10, 56, .36, flags=2); s.army(1080, 1150, 1610, 10, 56, .36, flags=2, flip=True); base(s, (60, 1590), y=1390); s.save(folder, 1418, 1440)
 
 
 # ================================================================ Rajendra 1: Two Roads

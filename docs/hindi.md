@@ -6,7 +6,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 - **Curly brackets** are filled in by the game: `{n}` is a number, `{name}` a name. The Hindi may place them in another order than the English.
 - **A slash** between two sentences shows two forms of the same text; the game picks one.
 - `<b>…</b>` is bold type and stays as it is.
-- The player is addressed as आप. The player's kings and heroes take the respectful form (हैं, उन्हें).
+- The player is addressed as आप, in short orders only, and never is the king or hero: the stories speak about them (वे थे). The player's kings and heroes take the respectful form (हैं, उन्हें).
 - Dates and numbers are written with 1, 2, 3, as is usual in Hindi today.
 - **Not checked:** I (Claude) wrote this list. No Hindi speaker has read it. Please let one read it before it goes in the game, first the long history texts and the short words on buttons. Whether each text fits its button was not tested.
 - **Grammar the code must handle:** Hindi words change with gender (लकड़ी सस्ती, लोहा सस्ता) and before पर, में, को (रास्ता, रास्ते पर). Where this matters, the note says so.
@@ -85,11 +85,11 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | King Alexander | राजा सिकंदर |  |
 | King of Macedon, on his black horse Bucephalas. | मकदूनिया का राजा, अपने काले घोड़े ब्यूसेफ़ेलस पर। |  |
 | King Porus | राजा पोरस | also पुरु in many schoolbooks |
-| You. If he falls, the battle is lost. His wounds heal slowly when he is out of the fight. | आप। अगर आप गिरे, तो युद्ध हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
+| The king. If he falls, the battle is lost. His wounds heal slowly when he is out of the fight. | राजा। अगर वे गिरे, तो युद्ध हार गए। लड़ाई से दूर उनके घाव धीरे-धीरे भरते हैं। |  |
 | Son of King Porus | राजा पोरस के पुत्र |  |
 | Leads the chariots that watch the upper ford. His name is not recorded. | ऊपर के घाट की रखवाली करने वाले रथों के नायक। उनका नाम कहीं लिखा नहीं मिलता। |  |
 | Ashoka | अशोक |  |
-| You, in the eighth year of your reign. If you fall, the war is lost. Wounds heal slowly away from the fight. | आप, अपने राज्य के आठवें वर्ष में। अगर आप गिरे, तो युद्ध हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
+| The Samrat, in the eighth year of his reign. If he falls, the war is lost. Wounds heal slowly away from the fight. | सम्राट, अपने राज्य के आठवें वर्ष में। अगर वे गिरे, तो युद्ध हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
 | King of Kalinga | कलिंग का राजा |  |
 | He defends his own city. No source has kept his name. | वह अपने ही नगर की रक्षा कर रहा है। उसका नाम किसी स्रोत में नहीं बचा। |  |
 | Ghurid Horse Archer | ग़ोरी घुड़सवार धनुर्धर |  |
@@ -99,11 +99,11 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Muhammad of Ghor | मुहम्मद ग़ोरी | his own name was मुइज़्ज़ुद्दीन |
 | Ruler of the Ghurids at Ghazni. When he is wounded, his army will break. | ग़ज़नी में ग़ोरियों का शासक। उसके घायल होते ही उसकी सेना टूट जाएगी। |  |
 | Prithviraj Chauhan | पृथ्वीराज चौहान |  |
-| You, king of the Chauhans, bow in hand. If you fall, the battle is lost. Wounds heal slowly away from the fight. | आप, चौहानों के राजा, हाथ में धनुष लिए। अगर आप गिरे, तो युद्ध हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
+| King of the Chauhans, with his bow. If he falls, the battle is lost. When he rests, his wounds heal slowly. | चौहानों के राजा, हाथ में धनुष लिए। अगर वे गिरे, तो युद्ध हार गए। आराम करने पर उनके घाव धीरे-धीरे भरते हैं। |  |
 | Govind Rai of Delhi | दिल्ली के गोविंद राय |  |
 | Leads your van from the back of his elephant. | अपने हाथी की पीठ से आपके अगले दस्ते की अगुवाई करते हैं। |  |
 | Maharana Pratap | महाराणा प्रताप |  |
-| You, Rana of Mewar, lance in hand. If you fall, all is lost. Wounds heal slowly away from the fight. | आप, मेवाड़ के राणा, हाथ में भाला लिए। अगर आप गिरे, तो सब कुछ हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
+| Maharana of Mewar, lance in hand. If he falls, all is lost. Wounds heal slowly away from the fight. | मेवाड़ के महाराणा, हाथ में भाला लिए। अगर वे गिरे, तो सब कुछ हार गए। लड़ाई से दूर घाव धीरे-धीरे भरते हैं। |  |
 | Hakim Khan Sur | हकीम ख़ाँ सूर |  |
 | An Afghan of the house of Sur. He leads your first line against the Mughals. | सूर घराने के अफ़ग़ान। मुग़लों के सामने आपकी पहली पंक्ति के नायक। |  |
 | Ramshah Tomar | रामशाह तोमर |  |
@@ -117,7 +117,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Bhamashah | भामाशाह |  |
 | Minister of Mewar, a Jain. He gave his fortune for a new army, and he fights in it. | मेवाड़ के मंत्री, जैन। नई सेना के लिए उन्होंने अपना धन दे दिया, और वे ख़ुद भी उसमें लड़ते हैं। |  |
 | Man Singh of Amber | आमेर के मान सिंह |  |
-| A Rajput prince and Padshah Akbar’s general, 25 years old. He knows how you fight. | राजपूत राजकुमार और पादशाह अकबर का सेनापति, उम्र 25 वर्ष। वह जानता है कि आप कैसे लड़ते हैं। |  |
+| A Rajput prince and Padshah Akbar’s general, 25 years old. He knows how the men of Mewar fight. | राजपूत राजकुमार और पादशाह अकबर के सेनापति, उम्र 25 वर्ष। वे जानते हैं कि मेवाड़ के सैनिक कैसे लड़ते हैं। |  |
 | Mujahid Beg | मुजाहिद बेग |  |
 | Officer of the post at Mohi. The emperor trusted him with the plain. | मोही की चौकी का अफ़सर। बादशाह ने मैदान उसके भरोसे छोड़ा है। |  |
 | Bhil Archer | भील धनुर्धर |  |
@@ -488,12 +488,12 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 
 | English | Hindi | Note |
 |---|---|---|
-| The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Ashoka</b>, in the eighth year of your reign, and you have come to take it. The army is camped by the Daya river. Behind the rampart on the far bank, a whole people is waiting for you. | मौर्यों का साम्राज्य हिंदूकुश से बंगाल की खाड़ी तक फैला है, पर <b>कलिंग</b> के समुद्र तट ने अपनी आज़ादी बचाए रखी है। आप <b>अशोक</b> हैं, अपने राज्य के आठवें वर्ष में, और आप इसे जीतने आए हैं। सेना दया नदी के पास डेरा डाले हुए है। दूसरे किनारे पर, परकोटे के पीछे, एक पूरी प्रजा आपकी राह देख रही है। | दया is the name of the river |
+| The empire of the Mauryas reached from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> had kept its freedom. <b>Samrat Ashoka</b> had come to take it, in the eighth year of his reign. The army camped by the Daya river. Behind the wall on the far bank, a whole people was waiting for him. No writer of the time says where the battle was. This is the land around Dhauli, where the Samrat’s words were later cut into the rock, and the old city whose walls still stand near it. | मौर्यों का साम्राज्य हिंदूकुश से बंगाल की खाड़ी तक फैला था, पर <b>कलिंग</b> के समुद्र तट ने अपनी आज़ादी बचाए रखी थी। <b>सम्राट अशोक</b> अपने राज्य के आठवें वर्ष में इसे जीतने आए थे। सेना दया नदी के पास डेरा डाले हुए थी। दूसरे किनारे पर, दीवार के पीछे, एक पूरी प्रजा उनकी राह देख रही थी। उस समय के किसी लेखक ने नहीं लिखा कि युद्ध कहाँ हुआ। यह धौली के आसपास की ज़मीन है, जहाँ बाद में सम्राट के शब्द चट्टान पर खोदे गए, और पास का वह पुराना नगर जिसकी दीवारें आज भी खड़ी हैं। | दया is the name of the river |
 | Cross the river, break into the city and bring down the Royal Hall. | नदी पार करें, नगर में घुसें और राजभवन गिराएँ। |  |
 | Kalinga lies across the river, to the north. Its rampart has two gates in every side. | कलिंग नदी के पार, उत्तर में है। उसके परकोटे में हर ओर दो द्वार हैं। |  |
 | The gates are guarded. Go in where the guard is thin, or let elephants and swordsmen break the rampart. | द्वारों पर पहरा है। वहाँ से घुसें जहाँ पहरा कम हो, या हाथियों और तलवारबाज़ों से परकोटा तुड़वाएँ। |  |
 | Your men are inside the walls. There are no more lines here, only streets and people. | आपके सैनिक दीवारों के अंदर हैं। यहाँ अब कोई पंक्ति नहीं, सिर्फ़ गलियाँ और लोग। |  |
-| The men of Kalinga are coming out against your camp! | कलिंग के सैनिक आपके डेरे पर हमला करने निकल रहे हैं! |  |
+| The men of Kalinga are coming out against the camp! | कलिंग के सैनिक डेरे पर हमला करने निकल रहे हैं! |  |
 | The king of Kalinga is wounded, and his men lead his elephant away through the streets. | कलिंग का राजा घायल है, और उसके सैनिक उसके हाथी को गलियों से दूर ले जा रहे हैं। |  |
 | Ashoka is badly wounded. Pull him out of the fight! | अशोक बुरी तरह घायल हैं। उन्हें लड़ाई से बाहर निकालें! | kings of the player take the respectful form (हैं, उन्हें) |
 | Bring down the Royal Hall of Kalinga ({n}%) | कलिंग का राजभवन गिराएँ ({n}%) |  |
@@ -503,7 +503,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Kalinga has fallen | कलिंग हार गया |  |
 | The hall is burning and the streets are quiet. In your fight {n} lie dead. The man who won the real one had his regret carved into rock, where it can still be read. | राजभवन जल रहा है और गलियाँ शांत हैं। आपकी इस लड़ाई में {n} लोग मरे पड़े हैं। जिस राजा ने असली युद्ध जीता, उसने अपना पछतावा चट्टान पर खुदवाया, जहाँ उसे आज भी पढ़ा जा सकता है। |  |
 | The camp is lost | डेरा छिन गया |  |
-| Kalinga’s soldiers stand among your tents, and the army of the Mauryas goes home. | कलिंग के सैनिक आपके तंबुओं के बीच खड़े हैं, और मौर्य सेना घर लौट रही है। |  |
+| Kalinga’s soldiers stand among the tents, and the army of the Mauryas goes home. | कलिंग के सैनिक तंबुओं के बीच खड़े हैं, और मौर्य सेना घर लौट रही है। |  |
 | Ashoka has fallen | अशोक गिर पड़े |  |
 | The white umbrella goes down, and with it the war. | सफ़ेद छत्र गिर गया, और उसके साथ युद्ध भी। |  |
 
@@ -523,9 +523,9 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | The phalanx is coming along the bank. Do not meet the pikes head on with elephants alone. | फ़ैलैंक्स किनारे-किनारे आ रहा है। सिर्फ़ हाथियों से लंबे भालों का सीधा सामना न करें। |  |
 | Craterus is crossing with everything they held back. This is their last throw. | क्रेटरस बची हुई सारी सेना लेकर नदी पार कर रहा है। यह उनका आख़िरी दाँव है। |  |
 | Macedon | मकदूनिया |  |
-| Alexander of Macedon has come over the mountains, and most kings on his road have bowed. You are <b>Porus</b>, king of the Pauravas. You hold the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots. The river is high, a storm is breaking, and somewhere in the dark he is looking for a place to cross. | मकदूनिया का सिकंदर पहाड़ पार करके आया है, और उसके रास्ते के ज़्यादातर राजा झुक चुके हैं। आप <b>पोरस</b> हैं, पौरवों के राजा। हाथियों और रथों के साथ आप झेलम नदी का पूर्वी किनारा थामे हैं। नदी चढ़ी हुई है, तूफ़ान आने ही वाला है, और अँधेरे में कहीं वह पार करने की जगह ढूँढ़ रहा है। | "Hydaspes, today’s Jhelum" is simply झेलम in Hindi |
+| Alexander of Macedon had come over the mountains, and most kings on his road had bowed. <b>King Porus</b> of the Pauravas did not. He held the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots. The river was high and a storm was breaking. Alexander’s camp fires burned on the other bank, but a night’s march upstream the river bends round a wooded headland, with an island before it. Nobody knows today exactly where this was: the land here is the one around Jalalpur and Haranpur, which many hold to be the place and others doubt. | मकदूनिया के सिकंदर पहाड़ पार करके आए थे, और उनके रास्ते के ज़्यादातर राजा झुक चुके थे। पौरवों के <b>राजा पोरस</b> नहीं झुके। हाथियों और रथों के साथ वे झेलम नदी का पूर्वी किनारा थामे हुए थे। नदी चढ़ी हुई थी, और तूफ़ान आने ही वाला था। सिकंदर के डेरे की आग दूसरे किनारे पर जल रही थी, पर ऊपर की ओर एक रात की दूरी पर नदी जंगल से ढकी एक ऊँची नोक के पास मुड़ती है, और उसके सामने एक टापू है। आज कोई ठीक से नहीं जानता कि यह जगह कहाँ थी: यहाँ की ज़मीन जलालपुर और हरनपुर के आसपास की है, जिसे बहुत से लोग वही जगह मानते हैं और दूसरे नहीं मानते। | "Hydaspes, today’s Jhelum" is simply झेलम in Hindi |
 | Hold the camp and keep Porus alive. | डेरे की रक्षा करें और पोरस को जीवित रखें। |  |
-| Rain and thunder hide every sound from the river. Your son watches the upper ford with the chariots. | बारिश और बादलों की गरज में नदी की हर आवाज़ दब गई है। आपका पुत्र रथों के साथ ऊपर के घाट पर पहरा दे रहा है। |  |
+| Rain and thunder hide every sound from the river. The king’s son watches the upper ford with the chariots. | बारिश और बादलों की गरज में नदी की हर आवाज़ दब गई है। राजा के पुत्र रथों के साथ ऊपर के घाट पर पहरा दे रहे हैं। |  |
 | Alexander is wounded! His Companions close around him and pull him back to the ford. | सिकंदर घायल है! उसके साथी घुड़सवार उसे घेरकर घाट की ओर वापस ले जा रहे हैं। |  |
 | Alexander is back across the river. He will come again with the next crossing. | सिकंदर नदी के पार लौट गया है। वह अगली बार पार करने वालों के साथ फिर आएगा। |  |
 | Alexander has been carried back across the river. | सिकंदर को नदी के पार वापस ले जाया गया है। |  |
@@ -554,20 +554,20 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Kettle-drums! “The emperor himself is coming!” It is not true, but the broken men turn round, and the rear guard rides up. | नगाड़े! “बादशाह ख़ुद आ रहे हैं!” यह सच नहीं है, पर भागते सैनिक पलट पड़ते हैं, और पिछली टुकड़ी आगे बढ़ आती है। |  |
 | Madho Singh brings up the reserve of Amber. Rajput rides against Rajput. | माधो सिंह आमेर की बचाकर रखी टुकड़ी ला रहे हैं। राजपूत के सामने राजपूत। |  |
 | Now Man Singh himself comes forward on his elephant, with the whole centre. | अब मान सिंह ख़ुद अपने हाथी पर, पूरी बीच की सेना के साथ, आगे आ रहे हैं। |  |
-| You are <b>Maharana Pratap</b> of Mewar. Four times messengers have come from Padshah Akbar, the Mughal emperor, and four times you have refused to stand before his throne. Now his general Man Singh of Amber waits beyond the pass of Haldighati. He is a Rajput like you. Your first line is led by Hakim Khan Sur, an Afghan who will not serve the Mughals. The Bhil archers wait among the rocks. Man Singh has more men. You have the first charge. | आप <b>महाराणा प्रताप</b> हैं, मेवाड़ के महाराणा। मुग़ल बादशाह, पादशाह अकबर, की ओर से चार बार दूत आए, और चारों बार आपने उनके दरबार में खड़े होने से मना कर दिया। अब उनका सेनापति, आमेर का मान सिंह, हल्दीघाटी के दर्रे के पार खड़ा है। वह भी आपकी तरह राजपूत है। आपकी पहली पंक्ति के नायक हकीम ख़ाँ सूर हैं, एक अफ़ग़ान, जो मुग़लों की सेवा नहीं करेंगे। भील धनुर्धर चट्टानों में तैयार हैं। मान सिंह के पास ज़्यादा सैनिक हैं। पहला धावा आपका है। |  |
+| <b>Maharana Pratap</b> was the ruler of Mewar. Four times messengers had come from Padshah Akbar, the Mughal emperor, and four times he had refused to stand before the emperor’s throne. Now the emperor’s general Man Singh of Amber waited beyond the pass of Haldighati. He was a Rajput like the Maharana. The Maharana’s first line was led by Hakim Khan Sur, an Afghan who would not serve the Mughals. The Bhil archers waited among the rocks. Man Singh had more men. The Maharana had the first charge. | <b>महाराणा प्रताप</b> मेवाड़ के शासक थे। मुग़ल बादशाह, पादशाह अकबर, की ओर से चार बार दूत आए थे, और चारों बार उन्होंने बादशाह के दरबार में खड़े होने से मना कर दिया था। अब बादशाह के सेनापति, आमेर के मान सिंह, हल्दीघाटी के दर्रे के पार खड़े थे। वे भी महाराणा की तरह राजपूत थे। महाराणा की पहली पंक्ति के नायक हकीम ख़ाँ सूर थे, एक अफ़ग़ान, जो मुग़लों की सेवा नहीं करना चाहते थे। भील धनुर्धर चट्टानों में तैयार थे। मान सिंह के पास ज़्यादा सैनिक थे। पहला धावा महाराणा का था। |  |
 | Break their wings, then drive Man Singh from the field. Keep Maharana Pratap alive. | उनके दोनों बाज़ू तोड़ें, फिर मान सिंह को मैदान से भगाएँ। महाराणा प्रताप को जीवित रखें। |  |
 | Maharana Pratap | महाराणा प्रताप | speaker or short name |
 | Man Singh’s army stands in several bodies on the plain. Strike one at a time. The wounded can rest in the pass behind you. | मान सिंह की सेना मैदान में कई टुकड़ियों में खड़ी है। एक बार में एक पर वार करें। घायल आपके पीछे दर्रे में आराम कर सकते हैं। |  |
-| You have broken {body}! What is left of it runs. | आपने {टुकड़ी} तोड़ दिया! बचे हुए भाग रहे हैं। | second sentence only if some are left |
+| The men of Mewar have broken {body}! What is left of it runs. | मेवाड़ के सैनिकों ने {टुकड़ी} तोड़ दिया! बचे हुए भाग रहे हैं। | second sentence only if some are left |
 | Their whole front is running! Gather your men while there is time. | उनका पूरा अगला हिस्सा भाग रहा है! समय रहते अपने सैनिकों को इकट्ठा करें। |  |
-| Rana Punja’s last men come down from the rocks to stand with you. | राणा पूंजा के आख़िरी साथी आपका साथ देने चट्टानों से उतर आए हैं। |  |
+| Rana Punja’s last men come down from the rocks to stand with the Maharana. | राणा पूंजा के आख़िरी साथी महाराणा का साथ देने चट्टानों से उतर आए हैं। |  |
 | His guard leads Man Singh’s elephant back. He will come again, with fresh men. | मान सिंह के रक्षक उनके हाथी को पीछे ले जा रहे हैं। वे ताज़ा सैनिकों के साथ फिर आएँगे। |  |
 | His guard closes round Man Singh’s elephant. Thin out his army first. | रक्षकों ने मान सिंह के हाथी को घेर लिया है। पहले उनकी सेना को कम करें। |  |
 | His guard is spent. Now go for Man Singh’s elephant! | उनके रक्षक थक चुके हैं। अब मान सिंह के हाथी पर हमला करें! |  |
 | Man Singh turns his elephant. His army is leaving the field! | मान सिंह ने हाथी मोड़ लिया। उनकी सेना मैदान छोड़ रही है! |  |
-| Everybody hunts the umbrella. The Jhala chief asks for it: give it to him, and they will follow him instead of you. | सब छत्र का पीछा कर रहे हैं। झाला सरदार उसे माँगते हैं: छत्र उन्हें दे दें, तो शत्रु आपकी जगह उनके पीछे जाएँगे। |  |
+| The enemy follows the king’s umbrella. Give it to the Jhala chief, and they will hunt him instead of the Maharana. | शत्रु राजा के छत्र का पीछा कर रहे हैं। छत्र झाला सरदार को दे दें, तो वे महाराणा की जगह उनके पीछे जाएँगे। |  |
 | The Jhala chief has fallen under the umbrella. Do not waste it: ride for the pass! | झाला सरदार छत्र के नीचे गिर पड़े। उनका बलिदान बेकार न जाने दें: दर्रे की ओर निकलें! |  |
-| If the day is lost, Mewar still needs you. Bring Maharana Pratap back through the pass, behind you, and he lives to fight on. | अगर आज हार भी हो, तो मेवाड़ को आपकी ज़रूरत है। महाराणा प्रताप को अपने पीछे के दर्रे से वापस ले जाएँ, ताकि वे आगे भी लड़ सकें। |  |
+| If you cannot win, bring Maharana Pratap back through the pass. Mewar still needs him. | अगर जीत न हो सके, तो महाराणा प्रताप को दर्रे से वापस ले जाएँ। मेवाड़ को अभी उनकी ज़रूरत है। |  |
 | Give the Jhala chief the umbrella | झाला सरदार को छत्र दे दें | button |
 | The Jhala chief rides off under the umbrella, and the whole army follows him. Now take Maharana Pratap back through the pass. | झाला सरदार छत्र लेकर निकल पड़े, और पूरी सेना उनके पीछे है। अब महाराणा प्रताप को दर्रे से वापस ले जाएँ। |  |
 | Man Singh is leaving the field | मान सिंह मैदान छोड़ रहे हैं |  |
@@ -581,20 +581,20 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Maharana Pratap is struck down | महाराणा प्रताप गिर पड़े |  |
 | His horse carries him off the yellow earth, but he will not lead an army again. | उनका घोड़ा उन्हें पीली मिट्टी से दूर ले जाता है, पर वे फिर कभी सेना का नेतृत्व नहीं करेंगे। |  |
 | Maharana Pratap lives | महाराणा प्रताप जीवित हैं |  |
-| The field is Man Singh’s, but not the man he came for. {n} of yours stay behind. The hills close behind you. | मैदान मान सिंह का है, पर जिसके लिए वे आए थे, वह नहीं मिला। आपके {n} साथी पीछे छूट गए। पहाड़ आपके पीछे रास्ता बंद कर लेते हैं। |  |
-| The field is yours | मैदान आपका है |  |
+| Man Singh has the field, but not the Maharana. {n} of your men are dead. The hills hide the others. | मैदान मान सिंह का है, पर महाराणा उन्हें नहीं मिले। {n} सैनिक मारे गए। बाक़ी को पहाड़ों ने छिपा लिया। |  |
+| The field is won | मैदान जीत लिया गया |  |
 | Man Singh’s army goes back the way it came. {n} of your men and {n} of his lie on the plain of Khamnor. | मान सिंह की सेना उसी रास्ते लौट रही है जिससे आई थी। आपके {n} और उनके {n} सैनिक खमनोर के मैदान में पड़े हैं। |  |
 
 ## Maharana Pratap: Gogunda
 
 | English | Hindi | Note |
 |---|---|---|
-| The field is lost, and strangers sit in your house at Gogunda. They have closed the streets with carts and beams, for fear that you will come by night. Let them wait. There is little grain in the town, and every sack must come over the hills. You know each path, and the Bhils know each tree. Do not attack the town. Take the roads away from it, and the army will have to leave. | मैदान हाथ से गया, और गोगुंदा में आपके घर में पराए लोग बैठे हैं। उन्होंने गाड़ियों और शहतीरों से गलियाँ बंद कर दी हैं, इस डर से कि आप रात में आएँगे। उन्हें राह देखने दें। नगर में अनाज कम है, और हर बोरा पहाड़ों से होकर आता है। आप हर पगडंडी जानते हैं, और भील हर पेड़। नगर पर हमला न करें। उससे रास्ते छीन लें, तो सेना को जाना ही पड़ेगा। |  |
+| The field was lost, and strangers sat in the house of Maharana Pratap at Gogunda. They had closed the streets with carts and beams, for fear that he would come by night. Let them wait. There was little grain in the town, and every sack had to come over the hills. The Maharana knew each path, and the Bhils knew each tree. Do not attack the town. Take the roads away from it, and the army will have to leave. | मैदान हाथ से गया था, और गोगुंदा में महाराणा प्रताप के घर में पराए लोग बैठे थे। उन्होंने गाड़ियों और शहतीरों से गलियाँ बंद कर दी थीं, इस डर से कि महाराणा रात में आएँगे। उन्हें राह देखने दें। नगर में अनाज कम था, और हर बोरा पहाड़ों से होकर आता था। महाराणा हर पगडंडी जानते थे, और भील हर पेड़। नगर पर हमला न करें। उससे रास्ते छीन लें, तो सेना को जाना ही पड़ेगा। |  |
 | Take the supply carts on the three roads. Do not go near the town. | तीनों रास्तों पर रसद गाड़ियाँ पकड़ें। नगर के पास न जाएँ। |  |
-| Three roads lead to the town, and your hidden path runs across all three. Wait where they meet it, and take the carts there. | नगर तक तीन रास्ते जाते हैं, और आपकी छिपी पगडंडी तीनों को काटती है। जहाँ वे मिलते हैं वहाँ ठहरें, और गाड़ियाँ वहीं पकड़ें। |  |
+| The hidden path crosses all three roads to the town. Wait at the crossings and take the carts there. | छिपी पगडंडी नगर के तीनों रास्तों को काटती है। जहाँ वे मिलते हैं वहाँ ठहरें, और गाड़ियाँ वहीं पकड़ें। |  |
 | The men in the town are down to half their grain. Deserters say that nobody dares to go out for more. | नगर के सैनिकों के पास आधा अनाज बचा है। भागकर आए लोग कहते हैं कि और लाने के लिए बाहर जाने की किसी की हिम्मत नहीं। |  |
 | Dust over the hills: carts are coming on the {name} road. | पहाड़ों पर धूल: {नाम} रास्ते पर गाड़ियाँ आ रही हैं। | the road names stand in the code in small letters; see the end of this list |
-| The cart is yours. The driver runs, and nobody hurts the oxen. Your men eat well, and new men join you. | गाड़ी आपकी है। गाड़ीवान भाग गया, और बैलों को कोई चोट नहीं पहुँचाता। आपके सैनिक पेट भर खाते हैं, और नए लोग आपसे आ मिलते हैं। | second sentence only at the first cart; last part only if men join |
+| The cart is ours. The oxen are unharmed. The men eat well, and new men join them. | गाड़ी हमारी है। बैलों को कोई चोट नहीं आई। सैनिक पेट भर खाते हैं, और नए लोग उनसे आ मिलते हैं। | second sentence only at the first cart; last part only if men join |
 | A cart has reached the town: {n} of {n}. It must not happen again! | एक गाड़ी नगर पहुँच गई: {n} में से {n}। ऐसा दोबारा नहीं होना चाहिए! | second sentence only near the end |
 | Too close! The town is full of soldiers and has towers. Stay among the trees. | बहुत पास! नगर सैनिकों से भरा है और उसमें मीनारें हैं। पेड़ों के बीच रहें। |  |
 | Their store is empty. The gates open, and the army marches off along the northern road! | उनका भंडार ख़ाली है। द्वार खुलते हैं, और सेना उत्तर के रास्ते से चली जा रही है! |  |
@@ -605,8 +605,8 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Got through: {n} of {n}. Taken: {n} | पहुँच गईं: {n} में से {n}। पकड़ी गईं: {n} | here the whole comes first: "8 में से 2" |
 | Keep Maharana Pratap alive ({n}%) | महाराणा प्रताप को जीवित रखें ({n}%) |  |
 | <b>What happened in the summer of 1576:</b> Man Singh took Gogunda within a week of the battle at Haldighati. His army was the winner, and yet it sat behind barriers and had too little grain, because the roads were not safe. So we are told by later writers, who quote Badayuni, a man of that army. It soon left, and Maharana Pratap returned; the usual date is July 1576, but it is poorly recorded. In October Padshah Akbar set out for Mewar himself with a much larger army. Gogunda, Udaipur and Kumbhalgarh passed into Mughal hands for a time, and the Maharana went deeper into the hills. From now on he avoided big battles. | <b>1576 की गर्मियों में क्या हुआ:</b> हल्दीघाटी के युद्ध के एक हफ़्ते के अंदर मान सिंह ने गोगुंदा ले लिया। उनकी सेना जीती हुई थी, फिर भी वह रोक के पीछे बैठी रही और उसके पास बहुत कम अनाज था, क्योंकि रास्ते सुरक्षित नहीं थे। यह हमें बाद के लेखक बताते हैं, जो उसी सेना के एक आदमी, बदायूँनी, का हवाला देते हैं। सेना जल्दी ही चली गई, और महाराणा प्रताप लौट आए; आम तौर पर जुलाई 1576 बताया जाता है, पर इसके प्रमाण कम हैं। अक्टूबर में पादशाह अकबर ख़ुद बहुत बड़ी सेना लेकर मेवाड़ की ओर चले। गोगुंदा, उदयपुर और कुंभलगढ़ कुछ समय के लिए मुग़लों के हाथ में चले गए, और महाराणा पहाड़ों में और अंदर चले गए। अब से उन्होंने बड़े युद्धों से बचना शुरू किया। |  |
-| Gogunda is yours again | गोगुंदा फिर आपका है |  |
-| They held every street and had nothing to eat. You took {n} carts and never touched the wall. | हर गली उनके हाथ में थी, और खाने को कुछ नहीं। आपने {n} गाड़ियाँ पकड़ीं और दीवार को छुआ तक नहीं। |  |
+| Gogunda is free again | गोगुंदा फिर आज़ाद है |  |
+| They held every street and had nothing to eat. The Maharana’s men took {n} carts and never touched the wall. | हर गली उनके हाथ में थी, और खाने को कुछ नहीं। महाराणा के सैनिकों ने {n} गाड़ियाँ पकड़ीं और दीवार को छुआ तक नहीं। |  |
 | The town is fed | नगर को अनाज मिल गया |  |
 | Eight carts have come through. With full stores the army can stay as long as it likes. | आठ गाड़ियाँ पहुँच गई हैं। भरे भंडार के साथ सेना जब तक चाहे रह सकती है। |  |
 | His men carry him away through the trees. Without him, nobody holds the roads. | उनके साथी उन्हें पेड़ों के बीच से ले जाते हैं। उनके बिना रास्तों को कोई नहीं थाम सकता। |  |
@@ -615,7 +615,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 
 | English | Hindi | Note |
 |---|---|---|
-| Padshah Akbar himself came to look for you, and he did not find you. He has gone on, for his empire is large. Now the armies that he left in Mewar are called away too, one column after another. Three thousand horsemen stay behind at Mohi to guard the plain, under an officer named Mujahid Beg. If you strike while the columns are near, they will turn round. If you wait too long, Mohi will have walls. Choose your hour well. | पादशाह अकबर ख़ुद आपको ढूँढ़ने आए, और आप उन्हें नहीं मिले। वे आगे बढ़ गए हैं, क्योंकि उनका साम्राज्य बड़ा है। अब मेवाड़ में छोड़ी हुई सेनाएँ भी एक-एक करके वापस बुलाई जा रही हैं। मैदान की रखवाली के लिए मोही में तीन हज़ार घुड़सवार पीछे रह गए हैं, मुजाहिद बेग नाम के अफ़सर के अधीन। अगर आप सेनाओं के पास रहते वार करेंगे, तो वे पलट आएँगी। अगर बहुत देर करेंगे, तो मोही के चारों ओर दीवार होगी। अपनी घड़ी सोच-समझकर चुनें। |  |
+| Padshah Akbar himself had come to look for Maharana Pratap, and he did not find him. He went on, for his empire was large. Now the armies that he had left in Mewar were called away too, one column after another. Three thousand horsemen stayed behind at Mohi to guard the plain, under an officer named Mujahid Beg. If you strike while the columns are near, they will turn round. If you wait too long, Mohi will have walls. Choose the hour well. | पादशाह अकबर ख़ुद महाराणा प्रताप को ढूँढ़ने आए थे, और महाराणा उन्हें नहीं मिले। वे आगे बढ़ गए, क्योंकि उनका साम्राज्य बड़ा था। अब मेवाड़ में छोड़ी हुई सेनाएँ भी एक-एक करके वापस बुलाई जा रही थीं। मैदान की रखवाली के लिए मोही में तीन हज़ार घुड़सवार पीछे रह गए थे, मुजाहिद बेग नाम के अफ़सर के अधीन। अगर सेनाओं के पास रहते वार करेंगे, तो वे पलट आएँगी। अगर बहुत देर करेंगे, तो मोही के चारों ओर दीवार होगी। घड़ी सोच-समझकर चुनें। |  |
 | Stay hidden and count the columns. When the last one has gone, strike Mohi. | छिपे रहें और टुकड़ियाँ गिनें। जब आख़िरी चली जाए, तब मोही पर वार करें। |  |
 | Four columns stand on the plain. Stay among the trees until they have gone. Small patrols you may catch, far from the others and quietly. | मैदान में चार टुकड़ियाँ खड़ी हैं। उनके जाने तक पेड़ों के बीच रहें। छोटे गश्ती दल आप पकड़ सकते हैं, दूसरों से दूर और चुपचाप। |  |
 | Column {n} of 4 marches off to the east. | 4 में से टुकड़ी {n} पूर्व की ओर कूच कर गई। |  |
@@ -638,18 +638,18 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Keep Maharana Pratap alive ({n}%) | महाराणा प्रताप को जीवित रखें ({n}%) |  |
 | <b>What happened at Mohi:</b> in October 1576 Padshah Akbar came to Mewar himself, and on his way he left officers with 3,000 horsemen at Mohi. While other armies stood near, nothing happened. When Man Singh and his colleagues had been withdrawn, Maharana Pratap’s men attacked, and Mujahid Beg was killed. One history of Mewar says that the place was taken in September 1577. We found no second account, and nobody tells how many fell. It did not free Mewar: that same autumn the Padshah sent Shahbaz Khan, one of his most stubborn generals. But the pattern was now clear to both sides. The emperor’s army could take any place in Mewar, and could not keep it once it left. | <b>मोही में क्या हुआ:</b> अक्टूबर 1576 में पादशाह अकबर ख़ुद मेवाड़ आए, और रास्ते में मोही में 3,000 घुड़सवारों के साथ अफ़सर छोड़ गए। जब तक दूसरी सेनाएँ पास थीं, कुछ नहीं हुआ। जब मान सिंह और उनके साथी वापस बुला लिए गए, तब महाराणा प्रताप के सैनिकों ने हमला किया, और मुजाहिद बेग मारा गया। मेवाड़ का एक इतिहास कहता है कि यह जगह सितंबर 1577 में ली गई। हमें दूसरा कोई विवरण नहीं मिला, और कोई नहीं बताता कि कितने मरे। इससे मेवाड़ आज़ाद नहीं हुआ: उसी शरद ऋतु में पादशाह ने शाहबाज़ ख़ाँ को भेजा, जो उनके सबसे अड़ियल सेनापतियों में से था। पर अब दोनों ओर बात साफ़ थी। बादशाह की सेना मेवाड़ में कोई भी जगह ले सकती थी, पर जाने के बाद उसे रख नहीं सकती थी। |  |
 | Mohi is empty | मोही ख़ाली है |  |
-| By the time the news reaches the road, you are back in the hills. The emperor holds only the ground his army stands on. | ख़बर रास्ते तक पहुँचने से पहले आप पहाड़ों में लौट चुके हैं। बादशाह के पास सिर्फ़ वही ज़मीन है जिस पर उसकी सेना खड़ी है। |  |
+| When they hear of it, the Maharana is back in the hills. The emperor rules only where his army stands. | जब तक उन्हें ख़बर मिलती है, महाराणा पहाड़ों में लौट चुके हैं। बादशाह का राज वहीं है जहाँ उनकी सेना खड़ी है। |  |
 | Mohi holds out | मोही डटा रहा |  |
-| Too few of your men are left, or too much time has gone by. A new army is on the road, and you must go back to the hills. | आपके बहुत कम साथी बचे हैं, या बहुत समय निकल गया है। नई सेना रास्ते में है, और आपको पहाड़ों में लौटना होगा। |  |
+| Too few men are left, or it took too long. A new army is coming. Back to the hills! | बहुत कम साथी बचे हैं, या बहुत समय निकल गया। नई सेना आ रही है। पहाड़ों में लौटें! |  |
 | The column has turned round | टुकड़ी पलट आई |  |
-| You struck too early. The plain is full of horsemen, and there is nowhere to hide on it. | आपने बहुत जल्दी वार किया। मैदान घुड़सवारों से भरा है, और छिपने की कोई जगह नहीं। |  |
+| The attack came too early. The plain is full of horsemen, and there is nowhere to hide on it. | हमला बहुत जल्दी हुआ। मैदान घुड़सवारों से भरा है, और छिपने की कोई जगह नहीं। |  |
 | His horse brings him out of the fight, but the plain gives no cover, and the attack is over. | उनका घोड़ा उन्हें लड़ाई से निकाल लाता है, पर मैदान में कोई ओट नहीं, और हमला ख़त्म हो गया। |  |
 
 ## Maharana Pratap: Dewair
 
 | English | Hindi | Note |
 |---|---|---|
-| For four years they have hunted you. Now Padshah Akbar’s eyes are on Bengal and the Punjab, and his posts in Mewar are far from help. Bhamashah has opened his treasure, and there is an army again. At Dewair the road runs through a long valley, with post after post, and at each a beacon, an alarm fire, to call for help. Your son, Prince Amar Singh, rides beside you. Go quickly from one to the next. Let nobody light the fires. | चार साल से वे आपका पीछा कर रहे हैं। अब पादशाह अकबर की नज़र बंगाल और पंजाब पर है, और मेवाड़ में उनकी चौकियाँ मदद से दूर हैं। भामाशाह ने अपना ख़ज़ाना खोल दिया है, और फिर से एक सेना है। दिवेर में रास्ता एक लंबी घाटी से गुज़रता है। वहाँ एक के बाद एक चौकी है, और हर चौकी पर मदद बुलाने के लिए संकेत की आग। आपके पुत्र कुँवर अमर सिंह आपके साथ हैं। जल्दी-जल्दी एक से दूसरी तक बढ़ें। किसी को आग न जलाने दें। |  |
+| For four years they had hunted Maharana Pratap. Now Padshah Akbar’s eyes were on Bengal and the Punjab, and his posts in Mewar were far from help. Bhamashah had opened his treasure, and there was an army again. At Dewair the road ran through a long valley, with post after post, and at each a beacon, an alarm fire, to call for help. The Maharana’s son, Prince Amar Singh, rode beside him. Go quickly from one to the next. Let nobody light the fires. | चार साल से वे महाराणा प्रताप का पीछा कर रहे थे। अब पादशाह अकबर की नज़र बंगाल और पंजाब पर थी, और मेवाड़ में उनकी चौकियाँ मदद से दूर थीं। भामाशाह ने अपना ख़ज़ाना खोल दिया था, और फिर से एक सेना थी। दिवेर में रास्ता एक लंबी घाटी से गुज़रता था। वहाँ एक के बाद एक चौकी थी, और हर चौकी पर मदद बुलाने के लिए संकेत की आग। महाराणा के पुत्र कुँवर अमर सिंह उनके साथ थे। जल्दी-जल्दी एक से दूसरी तक बढ़ें। किसी को आग न जलाने दें। |  |
 | Take the four posts. Send riders to each beacon first, so that nobody can light it. | चारों चौकियाँ जीतें। पहले हर संकेत की आग तक सवार भेजें, ताकि उसे कोई न जला सके। |  |
 | Prince Amar Singh | कुँवर अमर सिंह |  |
 | The first post is asleep. Its beacon stands beside it: put riders there, and nobody can light it. | पहली चौकी सो रही है। उसकी संकेत की आग पास ही है: वहाँ सवार खड़े कर दें, तो उसे कोई नहीं जला सकेगा। |  |
@@ -659,10 +659,10 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | A rider breaks away to warn the next post. Catch him! | एक सवार अगली चौकी को ख़बर देने निकल भागा है। उसे पकड़ें! |  |
 | They lay down their arms. Let them go home: the others will hear of it, and give up sooner. | वे हथियार डाल रहे हैं। उन्हें घर जाने दें: दूसरे यह सुनेंगे, और जल्दी हार मान लेंगे। |  |
 | One man lays / {n} men lay down their arms and may go home. | एक सैनिक हथियार डालता है और घर जा सकता है। / {n} सैनिक हथियार डालते हैं और घर जा सकते हैं। | two forms |
-| Post {n} is yours, and no fire was lit. Your men rest, and three riders of the valley join you. On to the next! | चौकी {n} आपकी है, और कोई आग नहीं जली। आपके सैनिक आराम करते हैं, और घाटी के तीन सवार आपसे आ मिलते हैं। अब अगली की ओर! | "और कोई आग नहीं जली" only if that is so |
+| Post {n} is taken, and no fire was lit. Three riders of the valley join us. On to the next! | चौकी {n} जीत ली गई, और कोई आग नहीं जली। घाटी के तीन सवार हमसे आ मिलते हैं। अब अगली की ओर! | "और कोई आग नहीं जली" only if that is so |
 | Bhamashah is here with the company that his treasure has raised. | भामाशाह उस टुकड़ी के साथ आ पहुँचे हैं जो उनके ख़ज़ाने से खड़ी हुई है। |  |
-| All four posts are yours. But {n} fire(s) were seen on the plain, and horsemen are coming. Hold the last post until evening! | चारों चौकियाँ आपकी हैं। पर मैदान से {n} आग दिखाई दी, और घुड़सवार आ रहे हैं। शाम तक आख़िरी चौकी थामे रखें! | for one fire: एक आग |
-| All four posts are yours, and nobody has seen a fire. Only a small troop comes to look. Hold the last post until evening! | चारों चौकियाँ आपकी हैं, और किसी ने आग नहीं देखी। सिर्फ़ एक छोटी टुकड़ी देखने आ रही है। शाम तक आख़िरी चौकी थामे रखें! |  |
+| All four posts are taken, but {n} fires were seen. Horsemen are coming. Hold the last post until evening! | चारों चौकियाँ जीत ली गईं, पर {n} आग दिखाई दी। घुड़सवार आ रहे हैं। शाम तक आख़िरी चौकी थामे रखें! | for one fire: एक आग |
+| All four posts are taken, and nobody saw a fire. Few enemies come. Hold the last post until evening! | चारों चौकियाँ जीत ली गईं, और किसी ने आग नहीं देखी। थोड़े ही शत्रु आ रहे हैं। शाम तक आख़िरी चौकी थामे रखें! |  |
 | Posts taken: {n} of 4 | जीती हुई चौकियाँ: 4 में से {n} |  |
 | Hold the last post until evening: {time} | शाम तक आख़िरी चौकी थामे रखें: {समय} |  |
 | Troops from the plain: {n} of 4 have come | मैदान की टुकड़ियाँ: 4 में से {n} आ चुकी हैं |  |
@@ -671,7 +671,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Post {n}: the beacon burns / warned, twice the men / awake / asleep | चौकी {n}: आग जल रही है / ख़बर मिल चुकी, दुगने सैनिक / जाग रही है / सो रही है | four forms |
 | Keep Maharana Pratap ({n}%) and Prince Amar Singh ({n}%) alive | महाराणा प्रताप ({n}%) और कुँवर अमर सिंह ({n}%) को जीवित रखें |  |
 | <b>What happened at Dewair:</b> we know little. By the accounts we have, all from Mewar’s side or later, Maharana Pratap’s men stormed the Mughal post at the pass of Dewair in the autumn of 1582, and many other posts were then given up. Some put it a year later. Tradition gives Prince Amar Singh the deed of the day, a spear thrust that went through the Mughal commander. But the same deed is told of a battle at the same place in 1606, and one of the two stories has probably borrowed from the other. Tradition also gives great numbers of dead and prisoners. They cannot be trusted. What is certain is the end: by the time he died in 1597, the Maharana had most of Mewar back, but neither Chittor nor Mandalgarh. | <b>दिवेर में क्या हुआ:</b> हम कम ही जानते हैं। जो विवरण हैं, वे सब मेवाड़ की ओर के या बाद के हैं। उनके अनुसार महाराणा प्रताप के सैनिकों ने 1582 की शरद ऋतु में दिवेर के दर्रे की मुग़ल चौकी पर धावा बोलकर उसे जीत लिया, और उसके बाद कई दूसरी चौकियाँ छोड़ दी गईं। कुछ लोग इसे एक साल बाद का बताते हैं। परंपरा इस दिन का सबसे बड़ा काम कुँवर अमर सिंह का बताती है, भाले का एक वार जो मुग़ल सेनानायक के आर-पार हो गया। पर यही काम उसी जगह 1606 के एक युद्ध के बारे में भी सुनाया जाता है, और शायद एक कहानी ने दूसरी से लिया है। परंपरा मृतकों और बंदियों की बड़ी संख्याएँ भी बताती है। उन पर भरोसा नहीं किया जा सकता। अंत निश्चित है: 1597 में अपनी मृत्यु तक महाराणा मेवाड़ का ज़्यादातर हिस्सा वापस पा चुके थे, पर चित्तौड़ और मांडलगढ़ नहीं। |  |
-| The valley is yours | घाटी आपकी है |  |
+| The valley is free | घाटी आज़ाद है |  |
 | Four posts, and not one fire was lit. The garrisons further on hear of it, and pack. | चार चौकियाँ, और एक भी आग नहीं जली। आगे की चौकियाँ यह सुनकर अपना सामान बाँध रही हैं। |  |
 | Four posts have fallen, one after another. The garrisons further on hear of it, and pack. | चारों चौकियाँ एक के बाद एक जीत ली गईं। आगे की चौकियाँ यह सुनकर अपना सामान बाँध रही हैं। |  |
 | Prince Amar Singh is struck down | कुँवर अमर सिंह गिर पड़े |  |
@@ -685,13 +685,13 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 |---|---|---|
 | Chauhans | चौहान |  |
 | Ghurids | ग़ोरी |  |
-| Horsemen from the hills of Ghor have taken the fort of Tabarhind. Their ruler, Muhammad of Ghor, told you to bow to him, and you refused. You are <b>Prithviraj Chauhan</b>, king of the Chauhans, and you have come with elephants and horse to meet him on the plain of Tarain. There is no town here to fall back on. Where exactly the field lay is still debated. | ग़ोर की पहाड़ियों के घुड़सवारों ने तबरहिंद का क़िला ले लिया है। उनके शासक मुहम्मद ग़ोरी ने कहा कि आप झुक जाएँ, और आपने मना कर दिया। आप <b>पृथ्वीराज चौहान</b> हैं, चौहानों के राजा, और हाथियों और घोड़ों के साथ तराइन के मैदान में उसका सामना करने आए हैं। यहाँ पीछे लौटने के लिए कोई नगर नहीं है। | तबरहिंद is usually taken to be today's बठिंडा |
+| Horsemen from the hills of Ghor had taken the fort of Tabarhind. Their ruler, Muhammad of Ghor, had told <b>Prithviraj Chauhan</b> to bow to him, and he refused. The king of the Chauhans had come with elephants and horse to meet him on the plain of Tarain. There was no town here to fall back on. Where exactly the field lay is still debated. | ग़ोर की पहाड़ियों के घुड़सवारों ने तबरहिंद का क़िला ले लिया था। उनके शासक मुहम्मद ग़ोरी ने <b>पृथ्वीराज चौहान</b> से झुकने को कहा था, और उन्होंने मना कर दिया। चौहानों के राजा हाथियों और घोड़ों के साथ तराइन के मैदान में उनका सामना करने आए थे। यहाँ पीछे लौटने के लिए कोई नगर नहीं था। मैदान ठीक कहाँ था, इस पर आज भी बहस है। | तबरहिंद is usually taken to be today's बठिंडा |
 | Break the Ghurid army and wound its ruler. Keep Prithviraj Chauhan alive. | ग़ोरी सेना को तोड़ें और उसके शासक को घायल करें। पृथ्वीराज चौहान को जीवित रखें। |  |
 | There they are, beyond the dry stream bed. Hold your ground with spears and elephants. When their lancers charge, send your wings round them. | वे रहे, सूखी नदी के पार। भालों और हाथियों के साथ अपनी जगह डटे रहें। जब उनके भाला-सवार धावा बोलें, तो अपने दोनों बाज़ू उनके चारों ओर भेजें। |  |
 | A second line of Ghurid horse is coming down from the north! | ग़ोरी घुड़सवारों की दूसरी पंक्ति उत्तर से उतर रही है! |  |
-| You have left your ground, and your clans are not here yet! Both their wings close in at once. | आपने अपनी जगह छोड़ दी, और आपके सामंत अभी पहुँचे नहीं! उनके दोनों बाज़ू एक साथ घेर रहे हैं। | clans: here the allied chiefs with their men, सामंत |
+| The line went forward too early! The other clans are not here yet, and the enemy comes from both sides. | पंक्ति बहुत जल्दी आगे बढ़ गई! दूसरे सामंत अभी पहुँचे नहीं, और शत्रु दोनों ओर से आ रहे हैं। | clans: here the allied chiefs with their men, सामंत |
 | Horns behind you: the last of the clans have reached the field. | पीछे से रणसिंगे: बाक़ी सामंत मैदान में पहुँच गए हैं। |  |
-| Their horse archers are coming. They will not wait for your swords. | उनके घुड़सवार धनुर्धर आ रहे हैं। वे आपकी तलवारों की राह नहीं देखेंगे। |  |
+| Their horse archers are coming. They will not wait for our swords. | उनके घुड़सवार धनुर्धर आ रहे हैं। वे हमारी तलवारों की राह नहीं देखेंगे। |  |
 | Now the lancers of their left wing charge! | अब उनके बाएँ बाज़ू के भाला-सवार धावा बोल रहे हैं! |  |
 | And here comes the other wing. | और यह रहा दूसरा बाज़ू। |  |
 | Muhammad of Ghor himself rides at Govind Rai. Wound him, and his army will break. | मुहम्मद ग़ोरी ख़ुद गोविंद राय पर चढ़ा आ रहा है। उसे घायल करें, और उसकी सेना टूट जाएगी। |  |
