@@ -775,3 +775,4 @@ mkdir -p render-out/boatdraft && for w in ferrylanding; do SAMPLES=16 python3 to
 mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=10 python3 tools/blender/boats.py render-out/boatdraft $w:5 > render-out/boatdraft/$w-5.log 2>&1 || exit 1; done
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_story_2
 AGAIN=4 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story threekings_story_3
+AGAIN=4 OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_truth_2
