@@ -21,8 +21,8 @@ export const ganges = {
   places: { CAMP, HOME, FORK, FORDS, BANKS, MAHIPALA, ROADS, VILLAGES, WOODS, NEAR }, // for the practice players
   names: ['Cholas', 'Kings of the road'], flags: ['chola', 'pala'], weather: 'fair', nobuild: true, notrain: true, most: 80,
   land: country.with({ starts: [M.Camp, M.Mahipala], wells: 0, keep: (x, y) => [M.Camp, M.Fork, M.CoastFord, M.ForestFord, M.Mahipala, M.Bank, M.WestBank, M.Kosala, M.Hills, M.Dandabhukti, M.Ladam].some(([a, b]) => Math.hypot(x - a, y - b) < 8) }),
-  story: 'Emperor Rajendra Chola wanted water from the Ganges for his new city. That was the order, and it sounded small. But the river lay more than a thousand kilometres to the north, and between the Cholas and it lay forests, rivers and the lands of many kings. One of the emperor’s generals led the way. The king waited by the Godavari. Nobody can conquer everything on the way, and nobody needs to. Keep the column together, find food without emptying the villages, and bring one jar home.',
-  hint: 'Go round every army that need not be fought, and guard the carts more closely than your pride.',
+  story: 'Emperor Rajendra Chola wanted water from the Ganges for his new city. That was the order, and it sounded small. But the river lay more than a thousand kilometres to the north, and between the Cholas and it lay forests, rivers and the lands of many kings. One of the emperor’s generals led the way. The emperor waited by the Godavari. Nobody can conquer everything on the way, and nobody needs to. Keep the column together, find food without emptying the villages, and bring one jar home.',
+  hint: 'Go round every army that need not be fought, and guard the carts before all else.',
   truth: '<b>What happened on the way to the Ganges:</b> the army marched through Odisha and Bengal, and Emperor Rajendra Chola’s inscription names one beaten king after another, among them Mahipala of Bengal. The copper plates of Thiruvalangadu say that the kings he had beaten carried the jars of river water, but that is a poem of praise, and it may not have been so. In Bengal it was a raid: the Cholas did not stay. For the villages on the road it was a bad year either way. Emperor Rajendra Chola himself went as far as the Godavari and met his generals there. He called himself the Chola who took the Ganges, and built a new capital with that name, Gangaikonda Cholapuram. Its great temple still stands.',
 
   setup(g) {
@@ -92,7 +92,7 @@ export const ganges = {
         if (behind) { T.chase++; T.next = g.time + 50; for (const u of ranks(g, 'horseman', 1, behind, many(g, (T.chase > 2 ? 8 : 6) + MORE[lvl] + (T.taken ? 3 : 0)), 4)) u.rider = 1; if (T.chase === 1) say(g, 'Riders from Bengal are behind the column!', true); ping(g, behind); }
       }
       after(g, foes.filter((u) => u.rider && !u.fled), jar); guard(g, foes.filter((u) => u.ford && !u.fled), 9);
-      if (far(jar, CAMP) < 24) once('smoke', 'Smoke from the king’s camp by the Godavari!', CAMP);
+      if (far(jar, CAMP) < 24) once('smoke', 'Smoke from the emperor’s camp by the Godavari!', CAMP);
       if (far(jar, CAMP) < 6.5) return done('home', 'victory');
     }
   },
@@ -127,7 +127,7 @@ export const ganges = {
   risks: (g) => { const A = mine(g, 0, 'araiyan')[0], T = g.task; return [...(A ? [alive('General Araiyan Rajarajan', A)] : []), { text: 'The jar must never stand alone', bad: mine(g, 0).some((c) => c.cart === 0 && c.alone > 0), more: true }]; },
 
   ending(g) {
-    if (g.over === 'victory') return ['One jar of water', 'One jar of water stood before the king. He asked about the river, and then he asked how many men had come back.'];
+    if (g.over === 'victory') return ['One jar of water', 'One jar of water stood before the emperor. He asked about the river, and then he asked how many men had come back.'];
     if (g.task.end === 'half') return ['Too few came back', g.task.grain <= 0 ? 'Hunger broke the column before any king did. Buy grain in the villages while there are coins, and do not take it.' : 'More than half of the men lay along the road. No king on the way had to be beaten: go round them.'];
     if (g.task.end === 'general') return ['The general has fallen', 'General Araiyan Rajarajan fell far from home, and nobody was left to lead the column. Keep him behind the spears.'];
     return ['The jar is lost', 'The column was broken, and the jar lay somewhere on the road. Next time fight less and walk more.'];

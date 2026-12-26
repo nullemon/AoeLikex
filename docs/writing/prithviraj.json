@@ -3,23 +3,23 @@
   "nr": 1,
   "title": "The Cousin",
   "when": "Gudapura, about 1180",
-  "story": "You are <b>Prithviraj Chauhan</b>, about fourteen years old. You have been king since you were eleven, but your mother and her ministers ruled for you. Now you rule alone, and your cousin Nagarjuna wants to see whether you can. He has taken the fort of Gudapura and calls himself lord there. Three commanders have come with their men. They look at you more than at the fort. Stay near them, and they will fight. Win their trust, and they will follow you anywhere.",
+  "story": "<b>Prithviraj Chauhan</b> was about fourteen years old. He had been king since he was eleven, but his mother and her ministers ruled for him. Now he ruled alone, and his cousin Nagarjuna wanted to see whether he could. Nagarjuna had taken the fort of Gudapura and called himself lord there. Three commanders had come with their men. They looked at the young king more than at the fort. Keep him near them, and they will fight. Win their trust, and they will follow him anywhere.",
   "hint": "A commander obeys only when Prithviraj Chauhan is near him. Win their trust, break a gate and beat Devabhata.",
   "goals": [
    "Take the fort of Gudapura",
    "Keep Prithviraj Chauhan alive"
   ],
   "messages": [
-   "The first chief has seen you. His men take up their shields.",
-   "Too far away! The chief on the left has stopped and waits for you.",
+   "The first chief has seen the king. His men take up their shields.",
+   "Too far away! The chief on the left has stopped and waits for the king.",
    "The gate is giving way. Ride in front, and they will follow.",
    "A rider leaves by the back gate. It is Nagarjuna.",
    "Nagarjuna has fled, but his captain Devabhata fights on.",
-   "All three chiefs are with you now. Go for the hall!"
+   "All three chiefs are with the king now. Go for the hall!"
   ],
-  "won": "Gudapura is yours again, and the three chiefs have seen their king in front. They will expect to see him there next time too.",
-  "lost": "The king has fallen, and the chiefs lead their men home. Your cousin keeps the fort and calls himself lord there.",
-  "truth": "<b>What happened about 1180:</b> Prithviraj took the fort. His cousin Nagarjuna escaped and is not heard of again; his wife, his mother and his followers were captured. Devabhata, who held on, lost. The only account is a poem written at Prithviraj’s own court. It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer. Kadambavasa, Bhuvanaikamalla and Skanda are real names from his reign. That they were here, and had to be won over, is our idea. Nobody knows for certain where Gudapura lay; some think of Gurgaon. So the first deed we know of him was a war inside his own family.",
+  "won": "Gudapura belonged to the king again, and the three chiefs had seen him in front. They would expect to see him there next time too.",
+  "lost": "The king had fallen, and the chiefs led their men home. His cousin kept the fort and called himself lord there.",
+  "truth": "<b>What happened about 1180:</b> Prithviraj Chauhan took the fort. His cousin Nagarjuna escaped and is not heard of again; his wife, his mother and his followers were captured. Devabhata, who held on, lost. The only account is a poem written at the king’s own court. It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer. Kadambavasa, Bhuvanaikamalla and Skanda are real names from his reign. That they were here, and had to be won over, is our idea. Nobody knows for certain where Gudapura lay; some think of Gurgaon. So the first deed we know of him was a war inside his own family.",
   "sources": [
    "https://en.wikipedia.org/wiki/Prithviraj_Chauhan",
    "https://archive.org/download/early-chauhan-dynasties-dashrath-sharma/Early%20Chauhan%20Dynasties%20%28Dashrath%20Sharma%29_djvu.txt"
@@ -35,25 +35,25 @@
   "nr": 2,
   "title": "Mahoba",
   "when": "The Chandela country, 1182 to 1183",
-  "story": "To the south-east lies the land of the Chandela kings, rich and old. Its king is Paramardi. You want him to know your name. This is not a war to keep land. It is a raid, and a raid is won only when you are home again. Before you lies Mahoba, between its great lakes. The singers will remember two brothers, Alha and Udal, who stood in your way. Your men are tired and hungry from the march. There are two roads round the hill and the wood, with two villages on each. What you do to them on the way in, they will remember on the way back.",
-  "hint": "Drink at Kirat Sagar, beat Alha and Udal, and bring a third of your men home. Robbed villages close the road.",
+  "story": "To the south-east lay the land of the Chandela kings, rich and old. Its king was Paramardi. Prithviraj Chauhan wanted him to know his name. This was not a war to keep land. It was a raid, and a raid is won only when the men are home again. Before them lay Mahoba, between its great lakes. The singers would remember two brothers, Alha and Udal, who stood in his way. The men were tired and hungry from the march. There are two roads round the hill and the wood, with two villages on each. What the army does to them on the way in, they will remember on the way back.",
+  "hint": "Drink at Kirat Sagar, beat Alha and Udal, and bring a third of the men home. Robbed villages close the road.",
   "goals": [
    "Beat the army before Mahoba",
-   "Bring half of your men back over the river",
+   "Bring half of the men back over the river",
    "Keep Prithviraj Chauhan alive"
   ],
   "messages": [
-   "A village. The people stand in their doorways and watch how you behave.",
+   "A village. The people stand in their doorways and watch the army.",
    "Banners before Mahoba! The singers say that Alha and Udal lead them.",
-   "The field is yours. Now turn round. The river is far away.",
-   "You left this village in peace. It lets you pass.",
-   "You robbed this village. Carts and thorn hedges close the road.",
+   "The field is ours. Now turn round. The river is far away.",
+   "The army left this village in peace. Now the village lets it pass.",
+   "The army robbed this village. Carts and thorn hedges close the road.",
    "Nobody touches the villagers! If one of them dies, all is lost.",
    "The river! Count your men as they cross."
   ],
-  "won": "You have beaten the army of Mahoba, and enough of your men are home to tell of it. Paramardi knows your name now.",
+  "won": "Prithviraj Chauhan had beaten the army of Mahoba, and enough of his men were home to tell of it. Paramardi knew his name now.",
   "lost": "The raid went in quickly and did not come out again. The road home was the harder battle.",
-  "truth": "<b>What happened in 1182 or 1183:</b> Prithviraj Chauhan’s inscriptions at Madanpur say that he laid the Chandela land waste. That means villages, not only armies, and it was worse than in our game. He did not keep the land. Paramardi was still king ten years after Prithviraj was dead. Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them. In the ballad Udal dies in this war. The lakes, the ridge and the hill lie here as they do today, and the lakes are older than this war. The villages carry names from Paramardi’s inscriptions, but how the raid went, road by road, nobody knows. What it certainly did was to make one more neighbour an enemy. When the army of Ghor came a few years later, the great kings of the north did not all stand together.",
+  "truth": "<b>What happened in 1182 or 1183:</b> Prithviraj Chauhan’s inscriptions at Madanpur say that he laid the Chandela land waste. That means villages, not only armies, and it was worse than in our game. As far as we know, he did not keep the land. Paramardi was still king ten years after Prithviraj Chauhan was dead. Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them. In the ballad Udal dies in this war. The lakes, the ridge and the hill lie here as they do today, and the lakes are older than this war. The villages carry names from Paramardi’s inscriptions, but how the raid went, road by road, nobody knows. What it certainly did was to make one more neighbour an enemy. When the army of Ghor came a few years later, the great kings of the north did not all stand together.",
   "sources": [
    "https://en.wikipedia.org/wiki/Prithviraj_Chauhan",
    "https://en.wikipedia.org/wiki/Paramardi",
@@ -70,11 +70,11 @@
   "nr": 4,
   "title": "Second Tarain",
   "when": "Tarain in Haryana, 1192",
-  "story": "Last year you broke him on this field, and he was carried away wounded. Now Muhammad of Ghor is back. You wrote to him that he might go home in peace. He answered politely that he must first ask his brother. So your camp went to sleep. Across the dry stream his fires are burning, row beside row. It is still dark. The first arrows are falling among the tents. His riders shoot and turn away, and shoot again. They want you to follow. Every horse that runs after them is a horse less at noon.",
+  "story": "The year before, Prithviraj Chauhan had beaten Muhammad of Ghor on this field, and Muhammad was carried away wounded. Now he was back. The king wrote to him that he might go home in peace. Muhammad answered politely that he must first ask his brother. So the king’s camp went to sleep. Across the dry stream the fires of Ghor were burning, row beside row. It was still dark. The first arrows were falling among the tents. The riders of Ghor shot and turned away, and shot again. They want to be followed. Every horse that runs after them is a horse less at noon.",
   "hint": "Stay close to Prithviraj Chauhan and do not chase archers. Hold until evening, or wound Muhammad of Ghor.",
   "goals": [
    "Hold until late afternoon, and keep your elephants and your middle line standing",
-   "Or wound Muizz ad-Din",
+   "Or wound Muhammad of Ghor",
    "Keep Prithviraj Chauhan alive"
   ],
   "messages": [
@@ -86,9 +86,9 @@
    "Dust in the west. These horses are fresh and wear armour.",
    "Late afternoon. The elephants still stand. Hold a little longer!"
   ],
-  "won": "You did not run after them, and so they could not break you. The fresh horsemen of Ghor found a line that still stood.",
-  "lost": "Prithviraj Chauhan has fallen, and the army scatters over the plain. The archers of Ghor only had to wait until you were tired.",
-  "truth": "<b>What happened in 1192:</b> this battle was lost. Muhammad of Ghor let fires burn in an empty camp and attacked before sunrise. His mounted archers shot and gave way until Prithviraj Chauhan’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed. Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six. That he shot Muhammad of Ghor with an arrow, blind and guided by a poet’s voice, is a legend; Muhammad of Ghor lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed. Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.",
+  "won": "The king’s men did not run after them, and so they could not be broken. The fresh horsemen of Ghor found a line that still stood.",
+  "lost": "Prithviraj Chauhan had fallen, and the army scattered over the plain. The archers of Ghor only had to wait until his men were tired.",
+  "truth": "<b>What happened in 1192:</b> this battle was lost. Muhammad of Ghor let fires burn in an empty camp and attacked before sunrise. His mounted archers shot and gave way until Prithviraj Chauhan’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed. Prithviraj Chauhan was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six. That he shot Muhammad of Ghor with an arrow, blind and guided by a poet’s voice, is a legend; Muhammad of Ghor lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed. Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.",
   "sources": [
    "https://en.wikipedia.org/wiki/Prithviraj_Chauhan",
    "https://en.wikipedia.org/wiki/Second_Battle_of_Tarain",
