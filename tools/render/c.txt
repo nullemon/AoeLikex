@@ -675,12 +675,24 @@ mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:4
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes marathahorse:2
 mkdir -p render-out/prataprao && python3 tools/blender/heroes.py render-out/prataprao prataprao:1
-mkdir -p render-out/prataprao && python3 tools/blender/heroes.py render-out/prataprao prataprao:7
 mkdir -p render-out/ikhlaskhan && python3 tools/blender/heroes.py render-out/ikhlaskhan ikhlaskhan:5
-mkdir -p render-out/daudkhan && python3 tools/blender/heroes.py render-out/daudkhan daudkhan:3
+mkdir -p render-out/prataprao && python3 tools/blender/heroes.py render-out/prataprao prataprao:7
 mkdir -p render-out/suryajikakde && python3 tools/blender/footheroes.py render-out/suryajikakde suryajikakde:1
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr14_story_1
+mkdir -p render-out/daudkhan && python3 tools/blender/heroes.py render-out/daudkhan daudkhan:3
+mkdir -p render-out/story && AGAIN=3 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr6_truth_1
 mkdir -p render-out/suryajikakde && python3 tools/blender/footheroes.py render-out/suryajikakde suryajikakde:7
 mkdir -p render-out/kondaji && python3 tools/blender/footheroes.py render-out/kondaji kondaji:5
 mkdir -p render-out/annajidatto && python3 tools/blender/footheroes.py render-out/annajidatto annajidatto:3
 mkdir -p render-out/packload && python3 tools/blender/packox.py render-out/packload packload:1
 mkdir -p render-out/packload && python3 tools/blender/packox.py render-out/packload packload:7
+OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story hotdish_truth_1
+OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story pataliputra_truth_1
+OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story seleucus_truth_1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandragupta:0
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandraguptaking:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandraguptaking:4
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhaddasala:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes seleucus:0
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes chanakya:7
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes chanakya:4

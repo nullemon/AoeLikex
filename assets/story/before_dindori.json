@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "dindori_story",
+   "parts": [
+    {
+     "picture": "shivaji_nr11_story_1",
+     "text": "You are <b>Shivaji Maharaj</b>, and you come from Surat. For three days your men plundered that rich port, and nearly half the town burned. The people there will not forget it, and it is nothing to be proud of. But the treasure will pay for your forts."
+    },
+    {
+     "picture": "shivaji_nr11_story_2",
+     "text": "Now it moves slowly through open country. Behind you <b>Daud Khan</b> has marched all night to catch you."
+    },
+    {
+     "picture": "shivaji_nr11_story_3",
+     "text": "He has good guns, but his men are tired and scattered. Keep him busy until the last load is in the hills."
+    }
+   ]
+  }
+ ]
+}
