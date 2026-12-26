@@ -662,7 +662,10 @@ export class Renderer {
 
   drawRuin(ctx, r) {
     const f = this.sprites.ruin(r);
-    if (!f) return;
+    if (!f) { // a tent or a cart leaves no walls, only a black place in the grass; a heap of sandbags leaves nothing
+      if (r.type !== 'camp' && r.type !== 'wagon') return; const w = r.size * 20, a = 0.5 * Math.min(1, r.t) * Math.max(0, Math.min(1, (RUIN_GONE - r.t) / 12));
+      ctx.save(); ctx.translate(r.sx, r.sy); ctx.scale(1, 0.5); const q = ctx.createRadialGradient(0, 0, w * 0.2, 0, 0, w); q.addColorStop(0, `rgba(24,18,14,${a})`); q.addColorStop(0.6, `rgba(30,24,18,${a * 0.7})`); q.addColorStop(1, 'rgba(30,24,18,0)'); ctx.fillStyle = q; ctx.fillRect(-w, -w, w * 2, w * 2); ctx.restore(); return;
+    }
     const left = ctx.globalAlpha = r.t > RUIN_FADE ? Math.max(0, 1 - (r.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)) : 1;
     this.blit(ctx, f, r.sx, r.sy);
     this.weathering.ruin(ctx, r, left);
@@ -671,6 +674,8 @@ export class Renderer {
 
   // The heap burns out, then only smoulders.
   drawEmbers(ctx, r) {
+    if (/^(bags|trench)/.test(r.type)) return;
+    if (r.type === 'camp') { const t = performance.now() / 1000, left = 1 - r.t / 12; for (const [x, y, z] of [[-13, 2, 0.7], [9, -4, 0.8], [2, 8, 0.6]]) { if (r.t < 24) smoke(ctx, r.sx + x, r.sy + y - 4, 0.6, t, r.look + x, 0.6 * (1 - r.t / 24), r.t < 10 ? 'smoke' : 'ash'); if (left > 0) fire(ctx, r.sx + x, r.sy + y, z * (0.35 + 0.65 * left), t, r.look + x); } return; } // canvas burns down on the spot
     const t = performance.now() / 1000, was = this.burning.get(r.x + ',' + r.y), n = Math.max(1 + r.size, was ? was.n : 0);
     for (let k = 0; k < n; k++) {
       const s = r.look * 5 + k * 3, at = was && k < was.n && was.spots[k], long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (at ? Math.max(-r.size * 15, Math.min(r.size * 15, at[0])) : long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));

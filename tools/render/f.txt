@@ -501,9 +501,7 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr17_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr18_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr17_truth_3
-CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 1,13,25,37,49,61,73,85
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 7,19,31,43,55,67,79,91
-CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 5,17,29,41,53,65,77,89
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 10,22,34,46,58,70,82,94
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khatoli_truth_3
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_truth_2
@@ -519,3 +517,10 @@ OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story delhi_truth_1
 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story bhopal_story_3
 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_truth_3
 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story sonpet_truth_3
+mkdir -p render-out/wallends1 && for w in wall_end; do python3 tools/blender/wallends.py render-out/wallends1 $w > render-out/wallends1/$w.log 2>&1 || exit 1; done
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 1,13,25,37,49,61,73,85
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 5,17,29,41,53,65,77,89
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes savar:3
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:1
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:7
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes marathahorse:5

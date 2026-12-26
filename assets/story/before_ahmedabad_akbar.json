@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "ahmedabad_akbar_story",
+   "parts": [
+    {
+     "picture": "ahmedabad_akbar_story_1",
+     "text": "You are <b>Padshah Akbar</b>, thirty years old. Last winter you won Gujarat, and at Sarnal you nearly lost your life, with only two hundred men around you."
+    },
+    {
+     "picture": "ahmedabad_akbar_story_2",
+     "text": "You had hardly come home when the news arrived: the Mirzas, distant cousins of yours, have risen again, and your foster brother Aziz Koka is shut up in Ahmedabad. An army needs six weeks to get there."
+    },
+    {
+     "picture": "ahmedabad_akbar_story_3",
+     "text": "You took your fastest riders and were there in nine days. Now the men have hardly slept, the horses are thin, and the others are many more than you. But nobody knows that you are here."
+    }
+   ]
+  }
+ ]
+}
