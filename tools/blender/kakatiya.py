@@ -151,9 +151,9 @@ class Chair:
         for j in range(9):
             t = j / 8; z = .17 + .62 * t; w = (y - .02) * (1 if t < .6 else math.sqrt(max(0, 1 - ((t - .6) / .42) ** 2))); rows.append([Vector((-.29 - .05 * t, w * q, z)) for q in np.linspace(-1, 1, 9)]); cols.append([D['gold'] if abs(q) > .8 or j == 8 else D['team'] for q in np.linspace(-1, 1, 9)])
         K.rows(rows, cols, closed=False); K.rows([[Vector((.30, -y, .02)), Vector((.30, y, .02))], [Vector((.46, -y, -.02)), Vector((.46, y, -.02))]], [wood] * 2, closed=False)      # a board for her feet
-        for o in (K.make(CLOTH, g), W.make(TIMBER, g), M.make(METAL, g)): o['earth'] = 1
+        for o in (K.make(CLOTH, g), W.make(TIMBER, g), M.make(METAL, g)): o['earth'] = 1; o.visible_shadow = o.name == g.children[0].name
         can, pole = chhatra_apart(); can.parent = pole.parent = g; pole.location = (-.40, 0, .0); pole.scale = (1, 1, 1.64); can.location = (-.40 + .30, 0, 1.64); pole.rotation_euler = (0, R(10.4), 0); self.walk = pe.walk(8)
-        for o in (pole, *pole.children_recursive): o.visible_shadow = False      # its thin shadow over those of the carrying poles made a cross on the ground
+        for o in (pole, *pole.children_recursive): o.visible_shadow = False      # thin shadows of shaft and carrying poles made a cross on the ground
 
     def pose(self, anim, i, n, d):
         from mounted import sit_astride
