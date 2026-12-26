@@ -400,3 +400,4 @@ mkdir -p render-out/udaybhan && python3 tools/blender/footheroes.py render-out/u
 mkdir -p render-out/suryaji && python3 tools/blender/footheroes.py render-out/suryaji suryaji:3
 mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:5
 mkdir -p render-out/jaimal && python3 tools/blender/footheroes.py render-out/jaimal jaimal:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kelhana:4
