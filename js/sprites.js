@@ -15,6 +15,7 @@ const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one
 const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe', reap: 'reap', carve: 'carve' }; // looping villager work -> frames in the sheet
 // A fallen soldier: seconds after death at which each stage of decay begins, then the fade.
 const FALL = 0.8;
+const DYES = ['#c9a24a', '#7d8f4a', '#4f5f86', '#d8cdb4', '#8f4a5c', '#b8703a']; // the cloth of people who belong to no side (js/folk.js), as if they were owners 10 to 15: turmeric, green, indigo, plain cotton, madder, henna
 const ROT = [FALL, 5, 13, 26, 45]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
 export const BONES_FADE = 56, BONES_GONE = 60, OLD_FADE = 10, OLD_GONE = 14;
 
@@ -102,7 +103,7 @@ export class Sprites {
     ctx.putImageData(id, 0, 0);
   }
   dye(d, owner, coat) { // d: colours, four numbers each
-    const [tr, tg, tb] = owner >= 0 ? hexRgb(PLAYERS[owner].color) : [150, 150, 150];
+    const [tr, tg, tb] = owner >= 0 ? hexRgb(DYES[owner - 10] || PLAYERS[owner].color) : [150, 150, 150];
     for (let n = 0; n < d.length; n += 4) {
       if (d[n + 3] < 8) continue;
       const r = d[n], g = d[n + 1], b = d[n + 2], m = r > b ? r : b;
@@ -163,7 +164,7 @@ export class Sprites {
       if (e.kind === 'unit') types.add(faceOf(e));
       else if (e.kind === 'building') {
         if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else if (q.type.startsWith('age')) this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
-        const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[e.id % looks.length], grown = (this.man.grows || {})[key];
+        const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[(e.look ?? e.id) % looks.length], grown = (this.man.grows || {})[key];
         if (grown && this.sheets.has(grown.file)) this.sheet(grown.file);
         if (e.hp < e.maxHp * 0.9 && e.built) wounded.add(key);
       }
@@ -201,7 +202,7 @@ export class Sprites {
     this.tinted.set(key, (q = { c: this.finish(c, pixel ? 0.5 * pixel : 1), used: this.now }));
     return q.c;
   }
-  dyeName(owner, coat) { return (owner === null ? 'plain' : owner >= 0 ? PLAYERS[owner].color : 'nobody') + (coat ? '+' : ''); }
+  dyeName(owner, coat) { return (owner === null ? 'plain' : owner >= 0 ? DYES[owner - 10] || PLAYERS[owner].color : 'nobody') + (coat ? '+' : ''); }
   // One frame of a unit in the player's colour (owner null: as it is, without room round it). Only frames in use are kept, so big sheets do not fill a phone's memory.
   // Null while its sheet is on its way.
   tintFrame(file, owner, sx, sy, sw, sh, pixel, edge) {
