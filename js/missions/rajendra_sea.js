@@ -122,7 +122,7 @@ export const srivijaya = {
     if (g.task.end === 'ships') return ['Too few ships are left', 'The men of Palembang had burnt too many of the Chola ships, and nobody could go home. Leave a strong guard on the bank before the others go to the palace.'];
     if (g.task.end === 'gate') return ['The gate is theirs again', 'The gate lay alone on the road, and the men of Palembang took it back. It moves only while soldiers walk beside it: do not leave it.'];
     if (g.task.end === 'holy') return ['Soldiers among the monks', 'Chola soldiers stood on the ground of a monastery, and that was not what they had come for. Go round it, however short the way across looks.'];
-    if (g.task.end === 'chief') return ['The commander has fallen', 'The Commander of the Fleet lay dead in a foreign town, and nobody else knew the way home through the southern strait. Keep him behind the spears.'];
+    if (g.task.end === 'chief') return ['The Commander of the Fleet is wounded', 'The Commander of the Fleet was wounded, and his men carried him to the ships. Nobody else could lead the landing to its end. Keep him behind the spears.'];
     if (g.task.end === 'few') return ['Too few are left', 'Too few of the Cholas were left to move the gate. Come unseen: a palace that sleeps has only half its guard.'];
     return ['The river is closed', 'The northern fleet had closed the river, and the Chola ships lay inside. Come unseen, and do not stay.'];
   },

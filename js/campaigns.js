@@ -32,7 +32,7 @@ export const CAMPAIGNS = [
   { id: 'rajaraja', legend: 'Emperor Rajaraja Chola', house: 'Chola', age: 3, flag: 'chola', face: 'unit:rajaraja', chapters: [
     { id: 'kandalur', title: 'Boats on the Sand', place: 'Kerala', year: 'about 988 CE' },
     { id: 'saktivarman', title: 'The Guest Who Was a King', place: 'Andhra Pradesh', year: 'about 1000 CE' },
-    { id: 'satyashraya', title: 'The River Behind Him', place: 'Karnataka', year: 'about 1007 CE' },
+    { id: 'satyashraya', title: 'The River Behind Him', place: 'Karnataka', year: 'about 1003 to 1008 CE' },
   ] },
   { id: 'rajendra', legend: 'Emperor Rajendra Chola', house: 'Chola', age: 3, flag: 'chola', face: 'unit:rajendra', chapters: [
     { id: 'maski', title: 'Two Roads', place: 'Karnataka and Andhra Pradesh', year: 'about 1021 CE' },

@@ -1204,12 +1204,12 @@ export const UNITS = {
   },
   // The Guest Who Was a King (js/missions/rajaraja_guest.js)
   saktivarman: {
-    name: 'Saktivarman', art: 'horseman', hp: 420, atk: 12, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.3, los: 8, pop: 1, hero: true,
+    name: 'Prince Saktivarman', art: 'horseman', hp: 420, atk: 12, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.3, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
     brief: 'The guest who should be king of Vengi. He must live.',
     desc: 'For years a guest at the Chola court, and by right king of Vengi. The villages must see him, and he must reach his father’s hall alive.',
   },
-  jatachodabhima: {
+  bhima: {
     name: 'Jata Choda Bhima', art: 'elephant', hp: 900, atk: 24, armor: 3, range: 0.8, cooldown: 2.2, speed: 1.9, los: 8, pop: 3, hero: true, flees: 0.3,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, splash: 1.0, bonus: { building: 2 },
     brief: 'He took Vengi and has ruled it for years.',
@@ -1241,7 +1241,7 @@ export const UNITS = {
     brief: 'The half brother. He holds his father’s town.',
     desc: 'A son of the old king of Vengi, like his half brother. He holds his father’s town and thinks it is his by right.',
   },
-  narendra: {
+  rajarajanarendra: {
     name: 'Prince Rajaraja Narendra', art: 'swordsman', hp: 420, atk: 12, armor: 2, range: 0.6, cooldown: 1.5, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.3,
     cls: 'inf', cost: {}, time: 1, radius: 0.3, space: 0.46,
     brief: 'The emperor’s nephew. Bring him to the hall alive.',
@@ -1481,6 +1481,22 @@ BUILDINGS.vihara = {
   name: 'Monastery', art: 'wonder_a2', size: 6, hp: 4000, cost: {}, time: 1, los: 3, armor: 9, passive: true,
   brief: 'Nobody touches it.',
   desc: 'Monks from many countries study here. Nobody touches it, and no soldier has any business on its ground.',
+};
+// Two Roads (maski, js/missions/rajendra.js). Stand-ins: the Royal Hall, the camp, the heap of stones.
+BUILDINGS.vengihall = {
+  name: 'Hall of the Kings of Vengi', art: 'town', size: 4, hp: 1600, cost: {}, time: 1, los: 6, armor: 9, passive: true,
+  brief: 'Whoever sits here is king of Vengi.',
+  desc: 'The hall of the Eastern Chalukya kings. Whoever sits here is king of Vengi. Nobody harms it.',
+};
+BUILDINGS.cholacamp = {
+  name: 'Chola Camp', art: 'camp', size: 3, hp: 500, cost: {}, time: 1, los: 6, armor: 1, passive: true,
+  brief: 'Tents of the Chola army.',
+  desc: 'Tents, fires and grain of the Chola army on the march.',
+};
+BUILDINGS.roadend = {
+  name: 'Road to the Other Army', sight: 'stoneheap', size: 1, hp: 300, cost: {}, time: 1, los: 2, armor: 9, passive: true,
+  brief: 'Here the spare troops leave this field.',
+  desc: 'A heap of stones marks where the road leaves this field. The spare troops march out here and arrive on the other field a little later.',
 };
 BUILDINGS.trench_y = { ...BUILDINGS.trench_x };
 BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };

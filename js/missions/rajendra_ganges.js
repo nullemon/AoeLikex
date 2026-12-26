@@ -128,8 +128,8 @@ export const ganges = {
 
   ending(g) {
     if (g.over === 'victory') return ['One jar of water', 'One jar of water stood before the emperor. He asked about the river, and then he asked how many men had come back.'];
-    if (g.task.end === 'half') return ['Too few came back', g.task.grain <= 0 ? 'Hunger broke the column before any king did. Buy grain in the villages while there are coins, and do not take it.' : 'More than half of the men lay along the road. No king on the way had to be beaten: go round them.'];
-    if (g.task.end === 'general') return ['The general has fallen', 'General Araiyan Rajarajan fell far from home, and nobody was left to lead the column. Keep him behind the spears.'];
+    if (g.task.end === 'half') return ['Too few came back', g.task.grain <= 0 ? 'Hunger broke the column before any king did. Buy grain in the villages while there are coins, and do not take it.' : 'More than half of the men were lost along the road. No king on the way had to be beaten: go round them.'];
+    if (g.task.end === 'general') return ['General Araiyan Rajarajan is wounded', 'General Araiyan Rajarajan was wounded far from home, and his men carried him back the way they had come. Nobody was left to lead the column. Keep him behind the spears.'];
     return ['The jar is lost', 'The column was broken, and the jar lay somewhere on the road. Next time fight less and walk more.'];
   },
 };

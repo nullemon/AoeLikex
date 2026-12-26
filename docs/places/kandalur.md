@@ -5,10 +5,11 @@ Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), c
 The land is turned so that the sea lies along the bottom of the screen: north points up and to the left (315 degrees). It is 4.6 by 5.3 km; one tile is about 42 m.
 
 ## Why here
-**Where Kandalur Salai lay is not certain.** Wikipedia has no page of its own for it (asked on 26 December 2026: not found). Its page on Emperor Rajaraja Chola puts it in today's Kerala and says that a Chola general took Vizhinjam, perhaps in the same campaign. Vizhinjam was the capital and harbour of the Ay kings, whom the page calls vassals of the Pandya king. So the battle is laid in the bay of Vizhinjam and on the beach west of it. Other writers put Kandalur at Valiyasala in Thiruvananthapuram, 15 km to the north; that is told from memory, not from a page we read.
+**Where Kandalur Salai lay is argued, and Vizhinjam is our choice.** Wikipedia's page [Battle of Kandalur Salai](https://en.wikipedia.org/wiki/Battle_of_Kandalur_Salai) says that the place is "generally identified" within the city of Thiruvananthapuram (Valiyasala), about 12 km north-north-west of Vizhinjam. A second opinion puts the salai near the Ay capital at Vizhinjam; a village called Kandalur also lies about 20 km east of Vizhinjam. We chose the bay of Vizhinjam because it is a real harbour of that time with a beach on which ships can lie, and because a Chola general took Vizhinjam, perhaps in the same campaign. The truth text of the battle says that this is the second opinion.
 
 ## Sources
 - [Rajaraja I](https://en.wikipedia.org/wiki/Rajaraja_I): read in part. The Larger Leiden plates say that he "destroyed ships at Kandalur-Salai"; earliest inscriptions about 988; it is unclear whether Chera or Pandya warriors fought.
+- [Battle of Kandalur Salai](https://en.wikipedia.org/wiki/Battle_of_Kandalur_Salai): read on 26 December 2026. About 988, the fourth year of the reign; the place "a subject of scholarly debate"; a salai read as a feeding house, a hall, a roadstead or a place of military training; the opponent the Chera king or the Pandyas; a stone found at Chengam in 2009 (reported in The Hindu, 27 November 2009) says that he split a ship of the Chera king in two and destroyed boats. We read the page, not the stone.
 - [Vizhinjam](https://en.wikipedia.org/wiki/Vizhinjam): read. 8.37917 N, 76.99139 E; capital of the Ay kings from the 8th to the 11th century; a fort of the 8th or 9th century; "sacked by the Cholas".
 
 ## Coordinates and tiles
@@ -21,13 +22,13 @@ The land is turned so that the sea lies along the bottom of the screen: north po
 | Where the Cholas begin | top of the land, the inland side | | guessed: they came over the mountains from the east |
 
 ## Real
-The coast from the headlands of Kovalam to the bay of Vizhinjam, the bay itself, and the rolling ground behind it up to 80 m.
+The coast from the last rocks of Kovalam at the left edge to the bay of Vizhinjam and the shore south-east of it (the western beach of the game lies west of the bay, the middle and eastern beaches and the fishermen's huts south-east of it), and the rolling ground behind it up to 80 m.
 
 ## Squeezed and smoothed
 The shore is the measured line where the land meets the sea, **smoothed**: the small rocky points and coves are gone, so that a row of ships can lie on the sand. In truth much of the western part is rock, not beach. A strip of bare sand is drawn along the whole shore. A fleet and an army of thousands are 14 hulls and about 60 men on each side.
 
 ## Guessed
-Everything about the fight: that the ships lay on the beach, in three places; the huts of the crews; the watch fires; that the Cholas came by land (the Wikipedia page thinks of the navy or of both). Who held the place: the game says "the southern kings" and flies the Chera flag, which is a guess.
+Everything about the fight: that the ships lay on the beach, in three places; the huts of the crews; the watch fires; that the Cholas came by land (the Wikipedia page thinks of the navy or of both). Who held the place: the game says "the southern kings" and flies the Chera flag. The Chengam stone names a ship of the Chera king, so the guess is a fair one; in 865 the salai belonged to the Ay king, a vassal of the Pandya king. That the emperor was there himself is not known.
 
 ## Free
 Crews that push their ships into the water and throw sand on a fire; ships that get away and bring their men back to fight on land (no ship sails in this battle: a hull that floats is simply gone); the fishermen on the right, whose huts and boats lose the battle for whoever harms them.

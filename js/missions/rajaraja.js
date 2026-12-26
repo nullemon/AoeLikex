@@ -27,8 +27,8 @@ export const kandalur = {
   names: ['Cholas', 'Fleet of the southern kings'], flags: ['chola', 'chera'], weather: 'fair', nobuild: true, notrain: true, most: 80,
   land: coast.with({ starts: [[55 + (-74 - 8) / 2, 55 + (-74 + 8) / 2], [55 + 21, 55 + 21]], wells: 0, keep: (x, y) => { const s = x + y - 110, d = x - y; return s > shore(Math.max(-77, Math.min(77, Math.round(d)))) - 26 || Math.hypot(x - (START.x - spot(0, 0).x), y - (START.y - spot(0, 0).y)) < 10; } }),
   story: '<b>Emperor Rajaraja Chola</b> had become king of the Cholas three years before. On the far coast, beyond the mountains, lay Kandalur Salai. The kings of the south kept warships there, and those ships could close the sea to the emperor’s merchants. His own sailors were good, but they were few. On the water he would have lost. So he looked at the beach early in the morning. The boats were lying on the sand, high and dry, and the crews were asleep in their huts.',
-  hint: 'Come over land at first light and burn the boats before the crews can push them into the water.',
-  truth: '<b>What happened at Kandalur Salai:</b> the whole victory stands in one very short sentence. “Who destroyed Kandalur Salai”, say Emperor Rajaraja Chola’s inscriptions, again and again. They do not explain it. Many scholars read that he destroyed ships there. Others think of a school or a hall, for that is what a salai can be. Whose place it was is not sure either: the Cheras, the Pandyas or a small prince of the coast. It lay in today’s Kerala. It was his first great victory, and later kings of his house took over the sentence.',
+  hint: 'Come over land before first light, and burn the boats while the crews are still asleep.',
+  truth: '<b>What happened at Kandalur Salai:</b> Emperor Rajaraja Chola’s inscriptions praise this victory in one very short sentence: “who destroyed Kandalur Salai”. They say it again and again, and they do not explain it. A stone found in 2009 says more: that he split a ship of the Chera king in two and destroyed boats there. What a salai was is still argued: a roadstead for ships, a hall, a house where Brahmins were fed, or a place where young men learned to fight. Where it lay is argued too. Most scholars put it in today’s Thiruvananthapuram; the game puts it on the bay of Vizhinjam, a little to the south, which is a second opinion. It was his first great victory, and later kings of his house took over the sentence.',
 
   setup(g) {
     begin(g, { s: BERTHS.map(() => ({ state: 'beach', id: 0, out: 0, men: 0, next: 0, wet: 0 })), post: POSTS.map(() => ({ seen: 0, lit: 0, id: 0 })), awake: BEACHES.map(() => 0), burnt: 0, lit: 0, out: 0, back: [], said: {}, harm: 0 }); for (const p of g.players) p.popCap = 200;
@@ -54,7 +54,7 @@ export const kandalur = {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'rajaraja', 'Emperor Rajaraja Chola'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1);
     if (!K) return done('king', 'defeat'); if (us.length < 6) return done('few', 'defeat');
-    if (g.time > 3) once('hill', 'The last hill. Down there is the sea.', HILL); if (g.time > 15) once('look', 'Warships on the left, fishing boats on the right. Look closely!', VILLAGE); if (g.time > 28) once('fires', 'Watch fires on the hill. Go through the dark between them.', POSTS[1]); if (!T.first && us.some((u) => u.y + u.x > POSTS[1].x + POSTS[1].y + 12)) once('dark', 'They sleep while it is dark. Bring your men before every beach, and strike at all three together.', BEACHES[1].at);
+    if (g.time > 3) once('hill', 'The last hill. Down there is the sea.', HILL); if (g.time > 15) once('look', 'Warships on the left, fishing boats on the right. Look closely!', VILLAGE); if (g.time > 28) once('fires', 'Watch fires on the hill. Go through the dark between them.', POSTS[1]); if (!T.first && us.some((u) => u.y + u.x > POSTS[1].x + POSTS[1].y + 12)) once('dark', 'The crews sleep while it is dark. Bring your men before every beach, and strike at all three together.', BEACHES[1].at);
 
     // ---- the fishermen
     for (const b of g.ents) if (b.fish && b.hp < b.maxHp) { if (once('huts', 'Leave the huts alone. The people there have done nothing.', b, true)) T.harm = 1; if (b.dead || b.hp < b.maxHp * 0.55) return done('huts', 'defeat'); }
@@ -63,7 +63,7 @@ export const kandalur = {
     // ---- the watch fires on the hill
     T.post.forEach((W, k) => {
       const here = foes.filter((u) => u.post_ === k); if (W.lit || !here.length) return;
-      if (!W.seen && (here.some((u) => near(g, 0, u, FAR).length) || here.some((u) => g.time - (u.lastHit || -99) < 2))) { W.seen = g.time; once('post', 'The men at a watch fire have seen you. Strike them down before it burns, or all the beach will know!', POSTS[k], true); }
+      if (!W.seen && (here.some((u) => near(g, 0, u, FAR).length) || here.some((u) => g.time - (u.lastHit || -99) < 2))) { W.seen = g.time; once('post', 'The men at a watch fire have seen your men. Strike them down before it burns, or all the beach will know!', POSTS[k], true); }
       if (W.seen && g.time > W.seen + LIGHT[lvl]) { W.lit = g.time; const b = g.byId.get(W.id); if (b) b.lit = true; if (!T.first) { say(g, 'A watch fire is burning on the hill. Every crew on the beach is awake!', true); BEACHES.forEach((b, n) => this.wake(g, n)); } }
     });
     hunt(g, foes.filter((u) => u.post_ !== undefined && T.post[u.post_].seen && near(g, 0, u, 12).length)); guard(g, foes.filter((u) => u.post_ !== undefined && !T.post[u.post_].seen), 3);
@@ -78,7 +78,7 @@ export const kandalur = {
     let pushed = 0;
     T.s.forEach((S, i) => {
       if (S.state !== 'beach' && S.state !== 'lit') return; const q = BERTHS[i], b = g.byId.get(S.id);
-      if (!b || b.dead) { S.state = 'burnt'; T.burnt++; if (T.burnt < WANT) say(g, `A warship has burnt down. ${T.burnt} of ${WANT}.`); return; }
+      if (!b || b.dead) { S.state = 'burnt'; T.burnt++; if (T.burnt < WANT) say(g, `A warship has burnt down. That makes ${T.burnt} of ${WANT}.`); return; }
       if (S.state === 'beach' && b.hp < b.maxHp * CATCH) { S.state = 'lit'; T.lit++; if (once('first', 'The first ship burns. Now they are awake.', b)) this.wake(g, q.k); }
       if (S.state === 'lit') { b.hp -= b.maxHp * CATCH / BURNS[lvl] * dt; if (b.hp <= 0) { g.kill(b); return; } }
       if (!T.awake[q.k]) return;
@@ -88,11 +88,11 @@ export const kandalur = {
         const p = { x: q.x + STAND[u.at][0], y: q.y + STAND[u.at][1] }, hit = g.time - (u.lastHit || -99) < 3, foe = hit && near(g, 0, u, 2.6).sort((a, c) => far(a, u) - far(c, u))[0];
         if (foe) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], foe); } else if (far(u, p) > 1.1) { if (!u.order || u.order.t !== 'move') g.cmdMove([u], p.x, p.y, false); } else { still(u); if (!hit) n++; }
       }
-      if (n && S.state === 'lit') { S.wet += n * dt; once('sand', 'They are throwing wet sand on the fire. Keep them away from the burning ships!', b, true); if (S.wet >= DOUSE[lvl]) { S.state = 'beach'; S.wet = 0; T.lit--; b.hp = b.maxHp * (CATCH + 0.06); say(g, 'A fire is out. That ship must be lit again.', true); ping(g, b); } return; }
+      if (n && S.state === 'lit') { S.wet += n * dt; once('sand', 'They are throwing wet sand on the fire. Keep them away from the burning ships!', b, true); if (S.wet >= DOUSE[lvl]) { S.state = 'beach'; S.wet = 0; T.lit--; b.hp = b.maxHp * (CATCH + 0.06); say(g, 'A fire is out. Set that ship on fire again.', true); ping(g, b); } return; }
       if (n) { S.out += n * dt; pushed++; if (S.out > PUSH[lvl] * 0.3) once('push', 'They are pushing boats into the water. Stop them!', b, true); }
       if (S.out >= PUSH[lvl]) { // afloat: the hull is gone from the sand, and its men with it
         S.state = 'out'; T.out++; g.stand(b, false); b.dead = true; for (const u of crew) leave(g, u); T.back.push({ t: g.time + BACK, i }); ping(g, q.sea);
-        if (T.out === 2) say(g, 'Two ships are out. They are coming back to fight.', true); else say(g, T.out === 1 ? 'One ship is in the water!' : `${T.out} ships are in the water!`, true);
+        if (T.out === 2) say(g, 'Two ships are in the water. Their men are coming back to fight.', true); else say(g, T.out === 1 ? 'One ship is in the water!' : `${T.out} ships are in the water!`, true);
       }
     });
     g.ents = g.ents.filter((e) => { if (e.dead && e.kind === 'building') g.byId.delete(e.id); return !(e.dead && e.kind === 'building'); }); T.pushed = pushed;
@@ -120,7 +120,7 @@ export const kandalur = {
   ending(g) {
     if (g.over === 'victory') return ['No warship is left', 'The beach was full of smoke, and no warship was left. In the evening the fishermen went out as usual.'];
     if (g.task.end === 'huts') return ['The wrong boats', 'The fishermen had done nothing to the Cholas. Their boats lie on the right and the warships on the left: look closely before the torch is thrown.'];
-    if (g.task.end === 'king') return ['The emperor has fallen', 'Emperor Rajaraja Chola lay on the sand among the hulls. Keep him behind the spearmen when the crews come back from the sea.'];
+    if (g.task.end === 'king') return ['Emperor Rajaraja Chola is wounded', 'Emperor Rajaraja Chola was wounded, and his guards carried him from the beach. Keep him behind the spearmen when the crews come back from the sea.'];
     if (g.task.end === 'few') return ['Too few are left', 'Too few of the Cholas were left to carry a torch. Do not fight the crews for longer than the fire needs.'];
     return ['Too many reached the water', 'Too many ships reached the water, and there they were stronger than the Cholas. Next time come earlier and go to the boats first.'];
   },

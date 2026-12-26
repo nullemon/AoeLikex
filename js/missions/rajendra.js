@@ -22,7 +22,7 @@ export const maski = {
   places: { CAMP, SPARE, WESTROAD, HOME, FORDS, POSTS, ARAIYAN, EASTROAD, VENGI, GATE, HALL, west }, // for the practice players
   names: ['Cholas', 'Chalukyas'], flags: ['chola', 'chalukya'], weather: 'fair', nobuild: true, notrain: true, most: 80,
   land: land.with({ starts: [M.Camp, M.Jayasimha], wells: 0, keep: (x, y) => [M.Camp, M.Spare, M.WestRoad, M.Araiyan, M.EastRoad, M.FordW, M.FordE].some((p) => Math.hypot(x - p[0], y - p[1]) < 8) || Math.hypot(x - M.Vengi[0], y - M.Vengi[1]) < 17 }),
-  story: '<b>Emperor Rajendra Chola</b> was king of the Cholas, and he had his father’s empire to keep. In Vengi, on the eastern coast, his sister’s son should have been king, but the young man’s half brother had taken the land. Behind the half brother stood Jayasimha of the Chalukyas, who had also crossed the river in the west. So there were two enemies and two roads. The general Araiyan Rajarajan took one of them. The emperor took the other. Between them waited one reserve, and it could only go one way at a time.',
+  story: '<b>Emperor Rajendra Chola</b> was king of the Cholas, and he had his father’s empire to keep. In Vengi, on the eastern coast, his sister’s son should have been king, but the young man’s half brother had taken the land. Behind the half brother stood Jayasimha of the Chalukyas, who had also crossed the river in the west. So there were two enemies and two roads. The general Araiyan Rajarajan took one of them. The emperor took the other. Between them waited one reserve, and it could only go one way at a time. In truth the two wars were months and hundreds of kilometres apart; the game puts them on one day.',
   hint: 'Hold the river with few men, send the spare troops to Vengi first, and bring them back in time.',
   truth: '<b>What happened at Maski:</b> Emperor Rajendra Chola’s inscriptions say that Jayasimha turned his back and fled. Jayasimha’s side tells it differently. Historians think that the Cholas were proud with their words: their army went no farther, and the river Tungabhadra was still the border. In Vengi it went better for them. The nephew, Rajaraja Chola Narendra, was made king with their help. He had to fight for that throne again later. Numbers of soldiers as high as nine hundred thousand stand in some books. Nobody could have fed so many.',
 
@@ -30,22 +30,23 @@ export const maski = {
     begin(g, { where: 'west', going: '', road: [], said: {}, wave: 0, sent: 0, past: 0, first: 0, left: 0, throne: 0, turned: 0, w: [] }); for (const p of g.players) p.popCap = 300;
     clear(g, (e) => [CAMP, SPARE, WESTROAD, ARAIYAN, EASTROAD, ...FORDS, ...NORTH].some((p) => far(e, p) < 7) || far(e, VENGI) < 16);
     // ---- Vengi: the walled hall of the kings, an open square before its gate, the houses of the town outside the wall
-    fort(g, { x0: spot(WALL.x0, 0).x, y0: spot(0, WALL.y0).y, x1: spot(WALL.x1, 0).x, y1: spot(0, WALL.y1).y, gates: [['s', 6]], open: true });
-    const hall = raise(g, 'town', 1, Math.floor(VENGI.x) - 2, Math.floor(VENGI.y) - 6); calm(hall); g.task.hall = hall ? hall.id : 0;
+    fort(g, { x0: spot(WALL.x0, 0).x, y0: spot(0, WALL.y0).y, x1: spot(WALL.x1, 0).x, y1: spot(0, WALL.y1).y, gates: [['s', 6]], open: true }); for (const b of g.ents) if (b.kind === 'building' && (b.type === 'wall' || b.type.startsWith('gate_'))) b.fled = true; // nobody breaks the wall of Vengi
+    for (const q of [WESTROAD, EASTROAD]) calm(raise(g, 'roadend', 0, Math.floor(q.x) + 3, Math.floor(q.y) - 3));
+    const hall = raise(g, 'vengihall', 1, Math.floor(VENGI.x) - 2, Math.floor(VENGI.y) - 6); calm(hall); g.task.hall = hall ? hall.id : 0;
     for (const [type, x, y] of [['house', 16, 16], ['house', 27, 16], ['storehouse', 16, 24], ['house', 27, 24], ['house', 8, 30], ['house', 11, 33], ['house', 7, 35], ['market', 31, 32], ['house', 35, 30], ['house', 36, 34], ['house', 33, 9], ['house', 36, 12], ['house', 9, 10]]) { const b = raise(g, type, 1, spot(x, 0).x, spot(0, y).y); calm(b); }
-    for (const [x, y] of [[5, 1], [-5, 4], [2, 7]]) { calm(raise(g, 'camp', 0, Math.floor(CAMP.x) + x, Math.floor(CAMP.y) + y)); calm(raise(g, 'camp', 0, Math.floor(ARAIYAN.x) + x, Math.floor(ARAIYAN.y) + y + 2)); }
+    for (const [x, y] of [[5, 1], [-5, 4], [2, 7]]) { calm(raise(g, 'cholacamp', 0, Math.floor(CAMP.x) + x, Math.floor(CAMP.y) + y)); calm(raise(g, 'cholacamp', 0, Math.floor(ARAIYAN.x) + x, Math.floor(ARAIYAN.y) + y + 2)); }
     know(g, land.open); mapped(g);
     const men = station([...put(g, 'spearman', 1, GATE.x, GATE.y + 3, many(g, 12), 6), ...put(g, 'guardsman', 1, GATE.x, GATE.y + 1, many(g, 14), 7), ...put(g, 'archer', 1, GATE.x, GATE.y - 5, many(g, 12), 6), ...put(g, 'guardsman', 1, VENGI.x, VENGI.y + 2, many(g, 10), 5), ...put(g, 'vijayaditya', 1, VENGI.x, VENGI.y)]);
     for (const u of men) u.town = 1; g.task.first = men.length; mine(g, 1, 'vijayaditya')[0].umbrella = true;
     // ---- the Cholas: the emperor at the river, the spare troops on the road behind him, the general before Vengi
     const K = put(g, 'rajendra', 0, CAMP.x, CAMP.y)[0]; K.umbrella = true; put(g, 'cholaguard', 0, CAMP.x - 3, CAMP.y - 3, 12, 6); put(g, 'archer', 0, CAMP.x - 3, CAMP.y - 6, 8, 8);
     for (const u of [...put(g, 'cholaguard', 0, SPARE.x - 2, SPARE.y, 10, 5), ...put(g, 'swordsman', 0, SPARE.x - 2, SPARE.y + 3, 8, 4), ...put(g, 'archer', 0, SPARE.x + 3, SPARE.y + 3, 6, 3)]) u.spare = 1;
-    put(g, 'araiyan', 0, ARAIYAN.x, ARAIYAN.y - 1); put(g, 'narendra', 0, ARAIYAN.x + 2, ARAIYAN.y + 1); put(g, 'cholaguard', 0, ARAIYAN.x - 3, ARAIYAN.y - 4, 10, 5); put(g, 'swordsman', 0, ARAIYAN.x + 3, ARAIYAN.y - 4, 8, 4); put(g, 'archer', 0, ARAIYAN.x - 2, ARAIYAN.y + 3, 6, 6);
+    put(g, 'araiyan', 0, ARAIYAN.x, ARAIYAN.y - 1); put(g, 'rajarajanarendra', 0, ARAIYAN.x + 2, ARAIYAN.y + 1); put(g, 'cholaguard', 0, ARAIYAN.x - 3, ARAIYAN.y - 4, 10, 5); put(g, 'swordsman', 0, ARAIYAN.x + 3, ARAIYAN.y - 4, 8, 4); put(g, 'archer', 0, ARAIYAN.x - 2, ARAIYAN.y + 3, 6, 6);
   },
 
   judge(g) {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'rajendra', 'Emperor Rajendra Chola'), done = (end, how) => { T.end = end; g.over = how; }, t = g.time; mend(g);
-    const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1), N = mine(g, 0, 'narendra')[0];
+    const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1), N = mine(g, 0, 'rajarajanarendra')[0];
     if (!K) return done('king', 'defeat'); if (!T.throne && (!N || N.fled)) return done('nephew', 'defeat');
     for (const u of us) if (u.hp < u.maxHp && !u.def.hero && t - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006); // rest heals
     if (t > 3) once('two', 'Two messengers at once, one from the east and one from the west.', CAMP); if (t > 11) once('asks', 'Araiyan Rajarajan has reached Vengi. He asks for the spare troops.', ARAIYAN); if (t > 24 && !T.going && T.where === 'west' && !T.sent) once('button', 'The spare troops wait on the road behind the emperor. One order sends them east.', SPARE);
@@ -115,11 +116,11 @@ export const maski = {
     if (T.past) out.push({ text: `Enemies on the road south: ${T.past} of ${PAST}`, bad: true, bar: T.past / PAST });
     out.push({ text: `Keep Emperor Rajendra Chola alive${K ? ` (${Math.round((K.hp / K.maxHp) * 100)}%)` : ''}`, bar: K ? K.hp / K.maxHp : 0 }); return out;
   },
-  risks: (g) => { const K = mine(g, 0, 'rajendra')[0], N = mine(g, 0, 'narendra')[0]; return [...(K ? [alive('Emperor Rajendra Chola', K)] : []), ...(N && !g.task.throne ? [alive('Prince Rajaraja Narendra', N)] : [])]; },
+  risks: (g) => { const K = mine(g, 0, 'rajendra')[0], N = mine(g, 0, 'rajarajanarendra')[0]; return [...(K ? [alive('Emperor Rajendra Chola', K)] : []), ...(N && !g.task.throne ? [alive('Prince Rajaraja Narendra', N)] : [])]; },
 
   ending(g) {
     if (g.over === 'victory') return ['Both roads are held', 'The emperor’s nephew was king in Vengi, and Jayasimha was back beyond the river. Neither road needed an army that day.'];
-    if (g.task.end === 'king') return ['The emperor has fallen', 'Emperor Rajendra Chola lay at the ford, and both roads were open to his enemies. Keep him behind the spearmen when the whole army crosses.'];
+    if (g.task.end === 'king') return ['Emperor Rajendra Chola is wounded', 'Emperor Rajendra Chola was wounded at the ford, and his guards carried him from the field. Now both roads were open to his enemies. Keep him behind the spearmen when the whole army crosses.'];
     if (g.task.end === 'nephew') return ['Vengi is lost', 'One of the two roads was lost, and the other was no use without it. Move the reserve sooner.'];
     return ['The river is lost', 'Jayasimha’s men were on the road south, and nobody stood behind the emperor. The spare troops must be back before the whole army crosses.'];
   },

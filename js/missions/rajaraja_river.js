@@ -112,7 +112,7 @@ export const satyashraya = {
 
   ending(g) {
     if (g.over === 'victory') return ['Over the water', 'The Cholas were across, wet and tired. The river was the border again, as it was before.'];
-    if (g.task.end === 'king') return ['The emperor has fallen', 'Emperor Rajaraja Chola fell north of the river, far from home. Keep him behind the spearmen, and bring him over before the last men.'];
+    if (g.task.end === 'king') return ['Emperor Rajaraja Chola is wounded', 'Emperor Rajaraja Chola was wounded north of the river, and his guards carried him to the ford. Keep him behind the spearmen, and bring him over before the last men.'];
     if (g.task.end === 'few') return ['Too few are left', 'Too few of the Cholas were left to show anybody their strength. Elephants and foot soldiers must go against the spears together.'];
     return ['The river behind them', 'The river took more of the Cholas than the spears. Next time turn back while the ford is still free.'];
   },

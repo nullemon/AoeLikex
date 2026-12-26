@@ -8,7 +8,7 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.f
 const go = (g, us, to, slack = 3, fight = false) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || (fight && u.order.t === 'attack' ? false : Math.hypot((u.order.x ?? 1e9) - to.x, (u.order.y ?? 1e9) - to.y) > 3))); if (w.length) g.cmdMove(w, to.x, to.y, fight); };
 export const PLAY = {
   maski(g, mode, me) {
-    if (mode === 'idle' || !me.length) return; const T = g.task, P = file.maski.places, M = g.mission, foes = men(g, 1), K = me.find((u) => u.type === 'rajendra'), N = g.ents.find((u) => u.type === 'narendra' && !u.dead);
+    if (mode === 'idle' || !me.length) return; const T = g.task, P = file.maski.places, M = g.mission, foes = men(g, 1), K = me.find((u) => u.type === 'rajendra'), N = g.ents.find((u) => u.type === 'rajarajanarendra' && !u.dead);
     const spare = me.filter((u) => u.spare), W = me.filter((u) => P.west(u) && !u.spare && u !== K), E = me.filter((u) => !P.west(u) && !u.spare && u !== N);
     // ---- when the spare troops move
     const sends = mode === 'east' || mode === 'forget' || (mode === 'late' && g.time > 235);
