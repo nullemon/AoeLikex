@@ -50,7 +50,7 @@ export const pratapgad = {
     QUARTERS.slice(0, 5).forEach((q, k) => { const at = k < 4 ? { x: CAMP.x + q.x, y: CAMP.y + q.y } : ESCORT; for (const [type, n] of Object.entries(q.men)) for (const u of station(put(g, type, 1, at.x, at.y + (type === 'spearman' ? 2 : 0), type === 'elephant' || type === 'cannon' ? n : many(g, n), 6))) { u.quarter = k; g.task.quarters[k].n++; } });
     const f = put(g, 'fazlkhan', 1, CAMP.x - 2, CAMP.y + 1)[0]; f.quarter = 0; station([f]);
     for (const [x, y] of WATCH) for (const u of station(put(g, 'spearman', 1, CAMP.x + x, CAMP.y + y, 2, 2))) u.watch = 1;
-    put(g, 'shivaji', 0, HALF.x, HALF.y); put(g, 'mavala', 0, HALF.x, HALF.y + 1, 10, 4);
+    put(g, 'shivaji', 0, HALF.x, HALF.y); put(g, 'pattabaz', 0, HALF.x, HALF.y + 1, 4, 4); put(g, 'mavala', 0, HALF.x, HALF.y + 2, 6, 4); // the ten men of his guard: Jiva Mahala, one of them, is said to have fought with the gauntlet sword that day
     for (let k = 0; k < 5; k++) { const w = WOODS[k % WOODS.length]; for (const u of put(g, 'mavala', 0, w.x, w.y, 9, 5)) u.band = k; }
     put(g, 'kanhoji', 0, WOODS[0].x, WOODS[0].y); put(g, 'moropant', 0, WOODS[1 % WOODS.length].x, WOODS[1 % WOODS.length].y);
     hillstone(g); homes(g, [['cistern', 19, 54], ['storehouse', 3, 57], ['house', 14, 55], ['house', 5, 54], ['house', 24, 54]]);

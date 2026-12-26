@@ -4068,5 +4068,59 @@
    "The night attack in this game is ours."
   ],
   "key": "18982850ddf4"
+ },
+ "dindori_story": {
+  "s": 34.55,
+  "at": [
+   0.04,
+   4.23,
+   10.09,
+   15.02,
+   18.48,
+   22.13,
+   26.6,
+   31.02
+  ],
+  "say": [
+   "You are Shivaji Maharaj, and you come from Surat.",
+   "For three days your men plundered that rich port, and nearly half the town burned.",
+   "The people there will not forget it, and it is nothing to be proud of.",
+   "But the treasure will pay for your forts.",
+   "Now it moves slowly through open country.",
+   "Behind you Daud Khan has marched all night to catch you.",
+   "He has good guns, but his men are tired and scattered.",
+   "Keep him busy until the last load is in the hills."
+  ],
+  "key": "329d68d505a5"
+ },
+ "dindori_truth": {
+  "s": 51.01,
+  "at": [
+   0.04,
+   2.91,
+   5.61,
+   11.6,
+   17.3,
+   21.21,
+   28.08,
+   31.55,
+   35.96,
+   42.93,
+   47.39
+  ],
+  "say": [
+   "What happened near Dindori.",
+   "the Marathas got home.",
+   "Their rear guard, under Prataprao Gujar and others, turned on the pursuers.",
+   "Ikhlas Khan charged before his men were ready and was wounded.",
+   "Muskets and guns saved the emperor's men.",
+   "At noon Daud Khan had fewer than two thousand with him, against perhaps five times as many.",
+   "So wrote Bhimsen, who was there.",
+   "Next day Daud Khan led what was left to Nasik.",
+   "Later Maratha books speak of three thousand enemy dead, which nobody has proved.",
+   "The treasure had been taken from traders and townspeople.",
+   "The slow train with its twenty loads is our own picture."
+  ],
+  "key": "059c593d9663"
  }
 }
