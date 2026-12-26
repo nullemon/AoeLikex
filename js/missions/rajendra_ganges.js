@@ -125,7 +125,7 @@ export const ganges = {
     return [T.full ? { text: 'Reach the Ganges and fill the jar: done', bar: 1 } : { text: `Reach the Ganges and fill the jar${T.fill ? `: ${Math.ceil(FILL - T.fill)}` : ''}`, bar: T.fill / FILL },
       ...(T.full ? ['Bring the jar back to the Godavari'] : []),
       { text: `Keep half of the men alive: ${n} now, at least ${least} needed`, bar: n / T.first, bad: n < least * 1.25 },
-      { text: `Grain${T.grain <= 0 ? ': none' : ''}, coins for ${T.coins} villages`, bar: T.grain / 100, bad: T.grain < 30 },
+      { text: `Grain${T.grain <= 0 ? ': none' : ''}, coins for ${T.coins} ${T.coins === 1 ? "village" : "villages"}`, bar: T.grain / 100, bad: T.grain < 30 },
       ...(T.lost ? [{ text: `Grain carts lost: ${T.lost}`, bad: true }] : []), `General Araiyan Rajarajan${health(A)}`];
   },
   risks: (g) => { const A = mine(g, 0, 'araiyan')[0], T = g.task; return [...(A ? [alive('General Araiyan Rajarajan', A)] : []), { text: 'The jar must never stand alone', bad: mine(g, 0).some((c) => c.cart === 0 && c.alone > 0), more: true }]; },

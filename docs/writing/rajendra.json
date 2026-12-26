@@ -174,7 +174,9 @@
    "The grain is taken, not bought. The news runs faster than the carts: the two nearest villages have hidden theirs.",
    "The Ganges is the great river in the far north. The jar can be filled at two places on its bank; both are marked on the map.",
    "The grain is nearly gone. The nearest village that still has grain is marked on the map.",
-   "Buy grain (coins for {n}; only a little / a third / half / two thirds of it fits on the carts now)"
+   "Buy grain (coins for {n}; only a little / a third / half / two thirds of it fits on the carts now)",
+   "Buy grain (coins for {n}; only {n} of it fits on the carts now)",
+   "Grain{n}, coins for {n} {n}"
   ],
   "won": "One jar of water stood before the emperor. He asked about the river, and then he asked how many men had come back.",
   "lost": "The column was broken, and the jar lay somewhere on the road. Next time fight less and walk more.",
