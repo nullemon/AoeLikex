@@ -857,3 +857,4 @@ AGAIN=2 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story colac
 mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_x_a3
 mkdir -p render-out/bigwall && python3 tools/blender/age4_war.py render-out/bigwall gate_y_a4
 mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall wall
+mkdir -p render-out/bigwall && python3 tools/blender/wallends.py render-out/bigwall wall_end_a3
