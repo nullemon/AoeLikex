@@ -851,3 +851,4 @@ mkdir -p render-out/lookout && python3 tools/blender/lookout.py render-out/looko
 mkdir -p render-out/gold && python3 tools/blender/scenery.py render-out/gold iron2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story sondani_story_3
 CAST=/tmp/introriv40_08 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 64-71
+CAST=/tmp/introriv40_15 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 120-127
