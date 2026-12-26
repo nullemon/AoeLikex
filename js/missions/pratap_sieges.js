@@ -187,7 +187,7 @@ export const kumbhalgarh = {
   names: NAMES, flags: FLAGS, weather: 'hot', nobuild: true, notrain: true,
   land: ridges.with({ woods: 'hills', starts: [[69, 43], [100, 49]], keep: () => true, trees: { edge: 0.34, hill: 0.32 }, grow: groves(ridges), // forest on all sides
     roads: [...ridges.roads, [[59.5, 55], [60, 50], [59, 42], [66, 38], [66, 24]], [[66, 40], [74, 41], [83, 43.5]], [[55, 48], [59, 46]]], sights: [['well', 64.5, 33.4], ['cart', 65.5, 49.4], ['haystack', 78.4, 29.3], ['haystack', 60.6, 27.4]] }),
-  story: 'Maharana Pratap was born behind these walls. Now Shahbaz Khan lay before them, and he did not go home when the season turned, as others did. The wall was good. The cistern was not. Every man who stayed here drank from it. Mewar could live without Kumbhalgarh; it could not live without its Maharana. Hold the wall long enough to be believed. Then take the forest path in the west by night, and take along whom you can.',
+  story: 'Maharana Pratap was born behind these walls. Now Shahbaz Khan lay before them, and he did not go home when the season turned, as others did. The wall was good. The cistern was not. Every man who stayed here drank from it. Mewar could live without Kumbhalgarh; it could not live without its Maharana. Hold the wall long enough to be believed. Then take the forest path in the west by night, and take along all who can come.',
   hint: 'Show the Maharana on the eastern and southern walls. Then slip out through the western gate by night.',
 
   setup(g) {

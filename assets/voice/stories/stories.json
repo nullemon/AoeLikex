@@ -54,7 +54,7 @@
   "key": "84accfcc27fa"
  },
  "ahmednagar_murad_story": {
-  "s": 38.32,
+  "s": 39.41,
   "at": [
    0.04,
    3.93,
@@ -73,9 +73,9 @@
    "His grain was short, and three kingdoms were sending an army to help her.",
    "Nobody could starve this fort.",
    "Dig under the wall, storm the gap, and show her that the prince means it.",
-   "And when the Sultana offers something, think well before you say no."
+   "And when the Sultana offered something, the prince had to think well before he said no."
   ],
-  "key": "426e1840b8d4"
+  "key": "ff1d4d86c983"
  },
  "ahmednagar_murad_truth": {
   "s": 54.19,
@@ -370,7 +370,7 @@
   "key": "6adb69177302"
  },
  "chakan_story": {
-  "s": 39.6,
+  "s": 39.81,
   "at": [
    0.04,
    6.39,
@@ -389,9 +389,9 @@
    "He had a few hundred men.",
    "But it was the rainy season, and wet powder does not burn.",
    "Nobody expected him to win.",
-   "Hold out for as many days as you can."
+   "He had to hold out for as many days as he could."
   ],
-  "key": "096e42253933"
+  "key": "2dbe17d5586c"
  },
  "chakan_truth": {
   "s": 68.74,
@@ -1226,24 +1226,24 @@
   "key": "94edfa603c48"
  },
  "haldighati_1": {
-  "s": 37.43,
+  "s": 37.52,
   "at": [
    0.04,
    6.26,
    12.26,
    20.7,
-   25.13,
-   31.25
+   25.22,
+   31.34
   ],
   "say": [
    "Four times Padshah Akbar, the Mughal emperor, sent messengers to Mewar.",
    "Four times Maharana Pratap refused to stand before his throne.",
    "On the eighteenth of June fifteen seventy-six, three hours after sunrise, he waited at the pass of Haldighati.",
-   "The rock there, when you crush it, is as yellow as turmeric.",
+   "The rock there, when it is crushed, is as yellow as turmeric.",
    "With him rode Rajputs of many clans, and the Afghans of Hakim Khan Sur.",
    "On the plain stood Man Singh of Amber: a Rajput too, and a general of the emperor."
   ],
-  "key": "ad8d51e8a1c4"
+  "key": "7036c5d7ab69"
  },
  "haldighati_2": {
   "s": 28.68,
@@ -2200,7 +2200,7 @@
   "key": "b2400b59c15a"
  },
  "kumbhalgarh_story": {
-  "s": 34.43,
+  "s": 34.77,
   "at": [
    0.04,
    4.48,
@@ -2219,9 +2219,9 @@
    "Every man who stayed here drank from it.",
    "Mewar could live without Kumbhalgarh; it could not live without its Maharana.",
    "Hold the wall long enough to be believed.",
-   "Then take the forest path in the west by night, and take along whom you can."
+   "Then take the forest path in the west by night, and take along all who can come."
   ],
-  "key": "0d4e1fa61d82"
+  "key": "d1f4c9d1902a"
  },
  "kumbhalgarh_truth": {
   "s": 80.6,
@@ -2498,26 +2498,26 @@
   "key": "4370f938791f"
  },
  "mohi_story": {
-  "s": 35.76,
+  "s": 36.62,
   "at": [
    0.04,
    6.86,
    10.54,
    17.3,
    25.08,
-   29.84,
-   33.74
+   30.6,
+   34.61
   ],
   "say": [
    "Padshah Akbar himself had come to look for Maharana Pratap, and he did not find him.",
    "He went on, for his empire was large.",
    "Now the armies that he had left in Mewar were called away too, one column after another.",
    "Three thousand horsemen stayed behind at Mohi to guard the plain, under an officer named Mujahid Beg.",
-   "If you strike while the columns are near, they will turn round.",
-   "If you wait too long, Mohi will have walls.",
+   "If the Maharana struck while the columns were near, they would turn round.",
+   "If he waited too long, Mohi would have walls.",
    "Choose the hour well."
   ],
-  "key": "71e528a495d5"
+  "key": "be026935b23d"
  },
  "mohi_truth": {
   "s": 56.45,
@@ -3200,7 +3200,7 @@
   "key": "13daa020d4df"
  },
  "puri_truth": {
-  "s": 58.84,
+  "s": 58.87,
   "at": [
    0.04,
    3.72,
@@ -3225,9 +3225,9 @@
    "Whether these Mauryas really came from the family of Samrat Ashoka nobody can prove.",
    "The creek and the hills are real.",
    "That the headland was cut off at high water, and the march over the fords, are ours.",
-   "You have to imagine the ships."
+   "The ships have to be imagined."
   ],
-  "key": "5422b9412e40"
+  "key": "6a3870e026da"
  },
  "ranthambore_akbar_story": {
   "s": 44.59,
@@ -3288,7 +3288,7 @@
   "key": "fd0e3197b24b"
  },
  "ranthambore_story": {
-  "s": 38.53,
+  "s": 38.77,
   "at": [
    0.04,
    4.25,
@@ -3296,8 +3296,8 @@
    18.22,
    24.01,
    27.88,
-   31.39,
-   34.82
+   31.63,
+   35.05
   ],
   "say": [
    "Hammir Dev Chauhan was king of Ranthambore.",
@@ -3305,11 +3305,11 @@
    "Jalaluddin, the Sultan of Delhi, had beaten the king's general Gurdan Saini in the open and taken the town of Jhain.",
    "Now he wanted the rock too, and he had ordered machines that throw great stones.",
    "The path was steep, and the machines were heavy.",
-   "From the wall you can only wait for them.",
-   "Outside the gate you can burn them.",
+   "From the wall his men could only wait for them.",
+   "Outside the gate they could burn them.",
    "The Sultan was an old man, and he counted his dead."
   ],
-  "key": "9230b67008bd"
+  "key": "dfb3b1e545a6"
  },
  "ranthambore_truth": {
   "s": 52.67,

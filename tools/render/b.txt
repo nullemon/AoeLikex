@@ -849,8 +849,11 @@ mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/age2.py render-out/b
 mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/bigwall beamdown_x
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villager:7
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villagerw:5
-mkdir -p render-out/boats3 && for w in ghurab:4; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/boats3 && for w in ghurab:2; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in ghurab:4; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+LIVE=1 CAST=/tmp/introriv41_00 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm41 0-7
+LIVE=1 CAST=/tmp/introriv41_07 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm41 56-63
+LIVE=1 CAST=/tmp/introriv41_15 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm41 120-127
 mkdir -p render-out/boats3 && for w in ghurab:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/boats3 && for w in ghurab:7; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/boats3 && for w in rivghurab:4; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
