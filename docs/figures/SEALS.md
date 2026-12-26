@@ -1,6 +1,6 @@
 # The seals of the campaign map
 
-Made with `tools/blender/seals.py`. Quick draft of all 24: `seals-draft.png`. Pictures: `assets/ui/seal_<name>.png`, 512 x 512, clear around the seal, made to read at 72 pixels.
+Made with `tools/blender/seals.py` (metal, wax, light) and `tools/blender/sealforms.py` (the emblems as low relief from true bodies). First draft of all 24: `seals-draft.png`; second way, three seals: `seals-draft2.png`. Pictures: `assets/ui/seal_<name>.png`, 512 x 512, clear around the seal, made to read at 72 pixels.
 No god, no sacred sign, no sun, moon or wheel, nothing cross-like, no letters. All drawings are our own.
 "Documented" means the thing itself is on coins, seals or in the sources; how it is drawn is always ours. Metals and waxes are our choice, so that neighbours differ.
 

@@ -11,18 +11,20 @@ What each emblem rests on: docs/figures/SEALS.md.
 import sys, os
 if len(sys.argv) < 3: sys.exit(__doc__)
 import relief as RL
-RL.K = 6 if sys.argv[2] not in ('draft',) else 4
+RL.K = 8 if sys.argv[2] not in ('draft',) else 4
 import flags as F
 from flags import Art, R, elephant, peacock, boar, lancer, hillfort, ship, palm, blade
 from relief import Slab, lin, smooth
 import numpy as np, math
 import scipy.ndimage as nd
 from PIL import Image, ImageDraw, ImageFont
+import sealforms as SF
 
 OUT_, WHAT_ = sys.argv[1], sys.argv[2]
 N = 128                       # the seal is 128 units across, the emblem about 80
 INK, DARK = '#ffffff', '#000000'
-RIM = {'metal': (55.5, 61.5), 'wax': (49.5, 55.5)}
+RIM = {'metal': (57.2, 61.2), 'wax': (50.5, 56)}
+FORM = {'pulakeshin': 'boar', 'pratap': 'pratap', 'shivaji': 'shivaji'}          # the emblems already cut in the second way
 
 
 class Seal(Art):
@@ -245,33 +247,45 @@ def tipu(s):
 # name: emblem, what the seal is of. Neighbours on the map differ.
 ALL = {'porus': 'silver', 'chandragupta': 'indigo', 'ashoka': 'stone', 'samudragupta': 'gold', 'pulakeshin': 'copper', 'naiki': 'red', 'prithviraj': 'bronze', 'hammir': 'ochre', 'krishnadevaraya': 'gold', 'sanga': 'iron', 'durgavati': 'green', 'pratap': 'red', 'shivaji': 'copper',
        'bajirao': 'silver', 'chandbibi': 'indigo', 'akbar': 'green', 'rajaraja': 'red', 'rajendra': 'indigo', 'rudrama': 'bronze', 'skandagupta': 'silver', 'yashodharman': 'ochre', 'lachit': 'green', 'marthanda': 'copper', 'tipu': 'gold'}
-KIND = {k: ('wax' if k in ('red', 'indigo', 'green', 'ochre') else 'metal') for k in set(ALL.values())}
+KIND = {k: 'wax' if k in ('red', 'indigo', 'green') else 'metal' for k in ('silver', 'gold', 'copper', 'bronze', 'iron', 'stone', 'red', 'indigo', 'green')}
 # hollows, field, what stands out, metal or not, roughness
-STUFF = {'silver': ('#23262b', '#7f858b', '#eef0ee', 1, .34), 'gold': ('#3a2205', '#a87420', '#ffd978', 1, .33), 'copper': ('#260e06', '#86422a', '#f0a47c', 1, .36), 'bronze': ('#171307', '#5f5024', '#d8bd74', 1, .38), 'iron': ('#0c0e11', '#3d4349', '#bcc4ca', 1, .42), 'stone': ('#2c261c', '#988a70', '#ece2c8', 0, .55),
-         'red': ('#1c0202', '#5e0d0b', '#b04a38', 0, .36), 'indigo': ('#050817', '#182548', '#6c7da8', 0, .36), 'green': ('#031008', '#153c23', '#6b956e', 0, .36), 'ochre': ('#221002', '#7c4d15', '#cc9c50', 0, .38)}
+STUFF = {'silver': ('#0e0f10', '#5b5d5c', '#dcdbd2', 1, .40, '#4b4a3c'), 'gold': ('#1e1204', '#87601c', '#ecc468', 1, .36, '#6a3f14'), 'copper': ('#140805', '#5c2f1c', '#d08a62', 1, .42, '#3b4a3c'), 'bronze': ('#0d0a04', '#4a3e1e', '#c2a45e', 1, .42, '#3f5a48'), 'iron': ('#070708', '#2b2d30', '#9fa3a4', 1, .48, '#4a2c1a'), 'stone': ('#1c1811', '#7d715b', '#d9ccaa', 0, .62, '#5c5340'),
+         'red': ('#120101', '#470806', '#c4513c', 0, .38, '#2e0504'), 'indigo': ('#03050f', '#101a38', '#7488b8', 0, .40, '#0b1026'), 'green': ('#020a05', '#0d2a18', '#71a077', 0, .40, '#081a10')}
+ALL.update(hammir='bronze', yashodharman='stone')          # wax only deep red, indigo and bottle green
+
+
+def fitted(name, ri):
+    """The form of sealforms.py, turned to our grid and brought into the round."""
+    d = SF.FORMS[FORM[name]](); K, k0 = RL.K, SF.K; q = np.argwhere(d.m & ~nd.binary_erosion(d.m))[::4].astype(float); c = q.mean(0)
+    for i in range(500): e = q - c; j = np.argmax((e ** 2).sum(1)); c = c + e[j] / (i + 2)
+    far = np.sqrt(((q - c) ** 2).sum(1).max()) / k0; f = (ri - 2.6) / far
+    if hasattr(d, 'round'): c, f = np.array([(d.H - d.round[1]) * k0, d.round[0] * k0]), ri / d.round[2]
+    yy, xx = np.mgrid[0:N * K, 0:N * K]; at = [(yy / K - 64) / f * k0 + c[0], (xx / K - 64) / f * k0 + c[1]]; sg = max(k0 / f / K / 2 - .3, 0); m = nd.map_coordinates(nd.gaussian_filter(d.m.astype(np.float32), .5 + sg), at, order=1); h = nd.map_coordinates(nd.gaussian_filter(np.where(d.m, d.h, 0), sg), at, order=1); rr = np.hypot(xx / K - 64, yy / K - 64); in_ = smooth((ri - .4 - rr) / .8); s_ = getattr(d, 'dark', None); return np.clip(h, -.3, None) * f * in_, m * in_, 0 if s_ is None else nd.map_coordinates(s_, at, order=1) * in_
 
 
 def face(name):
     """The whole height field, in units of the seal, its outline and how much each spot belongs to the emblem."""
-    kind = KIND[ALL[name]]; s = Seal(); globals()[name](s); K = RL.K; q = np.argwhere(s.H > -90)[::3] / K - 64; c = q.mean(0)
-    for i in range(400): e = q - c; j = np.argmax((e ** 2).sum(1)); c = c + e[j] / (i + 2)          # the smallest circle round the emblem
-    far = np.sqrt(((q - c) ** 2).sum(1).max()) / .5; ri = RIM[kind][0]; s = Seal(); s.fit = (-c[1] / .5, -c[0] / .5, (ri - 2.8) / far); globals()[name](s); up = s.H > -90; r = np.hypot(s.x - 64, s.y - 64); ri, ro = RIM[kind]; seed = sum(map(ord, name))
-    E = np.where(up, np.clip(s.H, -1, 26) + 3.0, 0); hi = E.max(); E = 7.6 * (E / hi) ** .8; E = nd.gaussian_filter(E, .30 * K); over = (up & (r > ri - 1.5)).sum() / K / K
-    an = np.arctan2(s.y - 64, s.x - 64); g = np.random.default_rng(seed); w = sum(g.uniform(.3, 1) / n * np.cos(n * an + g.uniform(0, 6.3)) for n in range(2, 8)); soft = lambda a, b: smooth((r - a) / (b - a))
-    if kind == 'metal':
-        edge = 62.4 + .25 * w; H = 5.4 * np.sqrt(np.clip(1 - (np.clip(abs(r - (ri + ro) / 2) / ((ro - ri) / 2 + .8), 0, 1)) ** 2.6, 0, 1)); H = np.where(r > (ri + ro) / 2, np.minimum(H, 5.4), H)
-        n = s.noise(18, seed=seed) * .16 + s.noise(4, seed=seed + 1) * .05
+    kind = KIND[ALL[name]]; s = Seal(); K = RL.K; r = np.hypot(s.x - 64, s.y - 64); ri, ro = RIM[kind]; seed = sum(map(ord, name)); an = np.arctan2(s.y - 64, s.x - 64); g = np.random.default_rng(seed); wob = lambda a, b: sum(g.uniform(.3, 1) / n ** .8 * np.cos(n * an + g.uniform(0, 6.3)) for n in range(a, b)); soft = lambda a, b: smooth((r - a) / (b - a))
+    s.dark = 0
+    if name in FORM: E, body, s.dark = fitted(name, ri); over = 0
     else:
-        edge = 60.4 + 1.25 * w; bank = 6.4 * soft(ri, ri + 4.) * (1 - soft(edge - 6.5, edge) ** 2 * .95); H = bank + soft(ri + 2, ri + 6) * (s.noise(15, seed=seed) * .75); n = s.noise(16, seed=seed) * .16 + s.noise(5, seed=seed + 1) * .05
-    ring = 1.3 * np.exp(-((r - (ri - 3.)) / .9) ** 2); E = np.where(r < ri - 1., E, 0); H = np.maximum(H, np.maximum(E, ring * (E < .3))) + n; M = r < edge
-    body = smooth(E / 2.2); H = H * smooth((edge - r) / 1.6) ** .5; return s, H, M, body, over
+        globals()[name](s); q = np.argwhere(s.H > -90)[::3] / K - 64; c = q.mean(0)
+        for i in range(400): e = q - c; j = np.argmax((e ** 2).sum(1)); c = c + e[j] / (i + 2)          # the smallest circle round the emblem
+        far = np.sqrt(((q - c) ** 2).sum(1).max()) / .5; s = Seal(); s.dark = 0; s.fit = (-c[1] / .5, -c[0] / .5, (ri - 2.8) / far); globals()[name](s); up = s.H > -90; E = np.where(up, np.clip(s.H, -1, 26) + 3.0, 0); E = 5.4 * (E / E.max()) ** .8; E = nd.gaussian_filter(E, .30 * K); over = (up & (r > ri - 1.5)).sum() / K / K; body = smooth(E / 1.6)
+    if kind == 'metal':
+        edge = 62.2 + .42 * wob(2, 9) + .10 * wob(9, 30); mid = ri + .6 * wob(1, 4) * .5; H = 3.1 * soft(mid - .5, mid + 1.1) * (1 - .30 * soft(edge - 1.6, edge)); n = s.noise(20, seed=seed) * .20 + s.noise(5, seed=seed + 1) * .07 + s.noise(1.1, seed=seed + 2) * .030
+        n -= 1.0 * np.clip(s.noise(2.4, seed=seed + 3) - 2.45, 0, 1); n += np.where(H > 1.5, .16 * wob(8, 26), 0)          # pits of age, the uneven blow of the hammer on the rim
+    else:
+        edge = 60.2 + 1.9 * wob(2, 7) + .5 * wob(7, 16); mid = ri + .5 * wob(1, 5); H = 5.2 * soft(mid, mid + 3.2) * (1 - soft(edge - 6., edge) ** 2 * .96) + soft(mid + 1.5, mid + 5) * (.95 * s.noise(13, seed=seed) + .35 * s.noise(5, seed=seed + 4)); n = s.noise(16, seed=seed) * .20 + s.noise(5, seed=seed + 1) * .06 + s.noise(.9, seed=seed + 2) * .025
+    H = np.maximum(H, E) + n; M = r < edge; H = np.where(M, H * smooth((edge - r) / 1.2) ** .5, 0); return s, H, M, np.clip(body, 0, 1), over
 
 
 def colour(name, s, H, body):
-    d, f, l, met, ro = STUFF[ALL[name]]; d, f, l = (np.array(lin(c)) for c in (d, f, l)); K = RL.K; r = np.hypot(s.x - 64, s.y - 64); rel = H - nd.gaussian_filter(H, 3.2 * K); fine = H - nd.gaussian_filter(H, 1.1 * K)
-    rim = smooth((r - RIM[KIND[ALL[name]]][0]) / 3.); up = np.clip(.20 + .55 * body + .35 * rim * smooth(rel + .4) + .40 * smooth((rel - .1) / 1.6) + .35 * np.clip(fine * 1.6, 0, .6), 0, 1)
-    low = np.clip(.75 * smooth((-rel - .25) / 1.5) + .8 * smooth((-fine - .08) / .5), 0, .94); t = 1 + .05 * s.noise(9, seed=5) + .05 * s.noise(2.2, seed=6)
-    c = f * (1 - up[..., None]) + l * up[..., None]; c = c * (1 - low[..., None]) + d * low[..., None]; return np.clip(c * t[..., None], 0, 1)
+    """Dark in the depths, worn bright on the high places, and stains of age between."""
+    d, f, l, met, ro = STUFF[ALL[name]][:5]; stain = STUFF[ALL[name]][5]; d, f, l, st = (np.array(lin(c)) for c in (d, f, l, stain)); K = RL.K; w = lambda a: nd.gaussian_filter(H, a * K); rel, mid, fine = H - w(5), H - w(1.8), H - w(.55); hi = np.percentile(H[H > 0], 99); seed = sum(map(ord, name)) + 9
+    wear = np.clip(.10 + .34 * smooth(H / hi) + .42 * smooth((rel - .2) / 2.2) + .40 * smooth((mid - .05) / .9) + .5 * np.clip(fine * 2.2, 0, .5), 0, 1); wear *= 1 + .16 * s.noise(10, seed=seed) + .08 * s.noise(2.5, seed=seed + 1); wear = np.clip(wear * (1 - .62 * s.dark), 0, 1)[..., None]
+    low = np.clip(.70 * smooth((-rel - .2) / 2.) + .55 * smooth((-mid - .12) / .8) + .75 * smooth((-fine - .05) / .35), 0, .96)[..., None]; spot = (smooth((s.noise(7, seed=seed + 2) - .3) / 1.2) * (1 - wear[..., 0]) * .55)[..., None]
+    c = f * (1 - wear) + l * wear; c = c * (1 - spot) + st * spot; c = c * (1 - low) + d * low; return np.clip(c * (1 + .05 * s.noise(1.4, seed=seed + 3))[..., None], 0, 1)
 
 
 def quick(name, px=256):
@@ -281,8 +295,8 @@ def quick(name, px=256):
 
 def model(name):
     import bpy
-    s, H, M, body, over = face(name); C = colour(name, s, H, body); d, f, l, met, ro = STUFF[ALL[name]]; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
-    ny, nx = H.shape; Z = np.where(M, H + 4.5, 0.); X = s.x / 64 - 1; Y = 1 - s.y / 64; co = np.stack([X, Y, Z / 64], -1).reshape(-1, 3).astype('f4'); idx = np.arange(ny * nx).reshape(ny, nx); keep = nd.binary_dilation(M, iterations=1); q = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1)[M[:-1, :-1] & M[1:, 1:] & M[1:, :-1] & M[:-1, 1:]]
+    s, H, M, body, over = face(name); C = colour(name, s, H, body); d, f, l, met, ro = STUFF[ALL[name]][:5]; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
+    ny, nx = H.shape; Z = np.where(M, H + 4., 0.); X = s.x / 64 - 1; Y = 1 - s.y / 64; co = np.stack([X, Y, Z / 64], -1).reshape(-1, 3).astype('f4'); idx = np.arange(ny * nx).reshape(ny, nx); keep = nd.binary_dilation(M, iterations=1); q = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1)[M[:-1, :-1] & M[1:, 1:] & M[1:, :-1] & M[:-1, 1:]]
     me = bpy.data.meshes.new('seal'); me.vertices.add(len(co)); me.vertices.foreach_set('co', co.ravel()); me.loops.add(q.size); me.loops.foreach_set('vertex_index', q.ravel().astype('i4')); me.polygons.add(len(q)); me.polygons.foreach_set('loop_start', np.arange(0, q.size, 4, dtype='i4')); me.polygons.foreach_set('loop_total', np.full(len(q), 4, 'i4')); me.update(calc_edges=True); me.polygons.foreach_set('use_smooth', np.ones(len(q), bool))
     at = me.color_attributes.new('c', 'FLOAT_COLOR', 'POINT'); at.data.foreach_set('color', np.concatenate([C.reshape(-1, 3), np.ones((ny * nx, 1))], 1).astype('f4').ravel()); o = bpy.data.objects.new('seal', me); sc.collection.objects.link(o)
     m = bpy.data.materials.new('stuff'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; v = m.node_tree.nodes.new('ShaderNodeVertexColor'); v.layer_name = 'c'; m.node_tree.links.new(v.outputs[0], b.inputs['Base Color']); b.inputs['Metallic'].default_value = .82 * met; b.inputs['Roughness'].default_value = ro
