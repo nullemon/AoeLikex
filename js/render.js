@@ -794,6 +794,8 @@ export class Renderer {
       ctx.fillStyle = edge ? '#120c08' : view && view.selected.has(e.id) ? '#ffffff' : PLAYERS[e.owner].color;
       if (pass === 'unit') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
+    // the circles a battle draws on the ground (its goals, how far a sound carries) are on the small map too: white, an enemy's or a bad one red
+    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? '#ff6a55' : '#ffffff'; ctx.stroke(); }
     for (const e of seen) if (e.def.sacred) {
       const [x, y] = at(e);
       ctx.beginPath(); for (let n = 0; n < 10; n++) { const r = u * (n % 2 ? 2.7 : 6.2), a = (n * Math.PI) / 5; ctx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); } ctx.closePath();

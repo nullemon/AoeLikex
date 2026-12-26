@@ -119,15 +119,15 @@ export const sinhagad = {
     if (T.snap > 0) out.push({ text: `${T.up} men are up. The rope is broken: ${clock(Math.max(0, T.snap - g.time))}`, bar: 1 - Math.max(0, T.snap - g.time) / KNOT }); 
     if (!T.open) out.push({ text: 'Bring at least three men to the gate, and more than the enemy has there', bar: (T.bar || 0) / OPEN });
     if (!(T.snap > 0) && T.up < 31) (T.open ? late : out).push(`${T.up} men are up on the rock`); // the phone shows the first line only: an order, not a number
-    if (!T.loud) { if (T.seen > 0.4) out.push({ text: 'A guard is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true }); } else out.push(K ? { text: `Defeat Uday Bhan${health(K)}${T.shield && T.stand ? '. His men stand before him' : ''}`, bar: K.hp / K.maxHp, bad: true } : 'Uday Bhan has fallen', `Enemies in the fort: ${foes}. They give up at ${Math.floor(T.n * 0.3)}`);
+    if (!T.loud) { if (T.seen > 0.4) out.push({ text: 'A guard is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true }); } else out.push(K ? { text: `Defeat Uday Bhan${health(K)}${T.shield && T.stand ? '. His men stand before him' : ''}`, bar: K.hp / K.maxHp, bad: true } : 'Uday Bhan is beaten', `Enemies in the fort: ${foes}. They give up at ${Math.floor(T.n * 0.3)}`);
     out.push(...late);
     if (T.waver) out.push({ text: T.open ? 'Tanaji Malusare’s men want to run: bring Suryaji to them' : 'Tanaji Malusare’s men are losing courage', bar: 1, bad: true });
-    out.push({ text: A ? `Tanaji Malusare${health(A)}` : 'Tanaji Malusare has fallen', bar: A ? A.hp / A.maxHp : 0 }, { text: B ? `Suryaji Malusare${health(B)}` : 'Suryaji has fallen', bar: B ? B.hp / B.maxHp : 0 }); return out;
+    out.push({ text: A ? `Tanaji Malusare${health(A)}` : 'Tanaji Malusare is wounded', bar: A ? A.hp / A.maxHp : 0 }, { text: B ? `Suryaji Malusare${health(B)}` : 'Suryaji Malusare is wounded', bar: B ? B.hp / B.maxHp : 0 }); return out;
   },
   risks: (g) => [alive('Tanaji Malusare', mine(g, 0, 'tanaji')[0]), alive('Suryaji Malusare', mine(g, 0, 'suryaji')[0]), atLeast(soldiers(g, 0).length, 6, true), until('Morning', DAWN - g.time, true)], // one of the brothers must live
   ending(g) {
     const T = g.task;
-    if (g.over === 'victory') return ['The fort is taken', T.fell ? 'Kondhana belongs to Shivaji Maharaj again. He does not know yet that Tanaji Malusare is dead.' : 'Kondhana belongs to Shivaji Maharaj again. Here both brothers live. In truth Tanaji Malusare died that night.'];
-    return { brothers: ['Both brothers have fallen', 'The ropes hang empty in the dark. Kondhana stays with the emperor’s men.'], dawn: ['It grows light', 'Now they can count the climbers. Those who still can climb down the way they came.'] }[T.end] || ['Too few', 'There are not enough men left to hold a gate, let alone a fort.'];
+    if (g.over === 'victory') return ['The fort is taken', T.fell ? 'The gate was taken, and Kondhana belonged to Shivaji Maharaj again. Tanaji Malusare had been carried wounded out of the fight.' : 'The gate was taken, and Kondhana belonged to Shivaji Maharaj again. Both brothers stood at the open gate.'];
+    return { brothers: ['Both brothers are wounded and carried away', 'Both brothers were wounded, and the ropes hung empty in the dark. Kondhana stayed with the emperor’s men.'], dawn: ['It grows light', 'Now they can count the climbers. Those who still can climb down the way they came.'] }[T.end] || ['Too few', 'There are not enough men left to hold a gate, let alone a fort.'];
   },
 };

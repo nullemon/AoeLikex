@@ -19,7 +19,7 @@ export const PASS = spot(35, 62), WEST = spot(15, 88), REST = spot(41, 55), ROAD
 const HOLD = 8.5, SEEN = 6, STAY = 13, ALONE = 14; // STAY: seconds until the men of a village are ready; how far the height reaches; how near the Rani must come to a village; seconds the enemy must hold the pass alone
 export const VILLAGES = [
   { at: spot(31, 43.5), men: { swordsman: 10, gondarcher: 6 }, say: 'The Rani is coming! The whole village runs to the road.' },
-  { at: spot(47, 25), men: { gondarcher: 20 }, say: 'Twenty archers from the hills want to follow you.' },
+  { at: spot(47, 25), men: { gondarcher: 20 }, say: 'Twenty archers from the hills want to follow the Rani.' },
   { at: spot(71, 51.5), men: { spearman: 12, swordsman: 6 }, say: 'They have heard of the attack here too. The men are already putting on their shoes.' },
   { at: spot(86, 17), men: { spearman: 12, swordsman: 10, gondarcher: 6, ledelephant: 2 }, say: 'Singrampur is the largest village, and it brings two elephants.' },
 ];
@@ -34,8 +34,8 @@ const COMES = [90, 185, 340], ATTACK = [ // when; who comes up the road; who tak
 export const bazbahadur = {
   names: NAMES, flags: FLAGS, weather: 'fair', nobuild: true, notrain: true,
   land: hills.with({ starts: [[35, 62], [15, 88]], wells: 0, sights: [['well', 31.5, 43.5], ['well', 47.5, 24.5], ['well', 71.5, 51.5], ['well', 86.5, 15.5], ['cart', 88.5, 18.5], ['haystack', 78.5, 32.5], ['haystack', 57.5, 19.5]] }),
-  story: 'You are <b>Rani Durgavati</b>, born a Chandel princess and now the Rani of Garha. Your husband is dead and your son is still young, so you rule for him over forests, hills and thousands of villages. Many of them are Gond villages. Baz Bahadur, the new Sultan of Malwa, thinks that this will be easy. He is young, and he loves music. Your soldiers live at home in their villages. They will come if they see you. Ride to them, and bring them to the pass in time.',
-  hint: 'Visit the villages on your elephant to gather men, then wait for the attackers in the pass.',
+  story: '<b>Rani Durgavati</b> was born a Chandel princess, and now she was the Rani of Garha. Her husband was dead and her son was still young, so she ruled for him over forests, hills and thousands of villages. Many of them were Gond villages. Baz Bahadur, the new Sultan of Malwa, thought that this would be easy. He was young, and he loved music. The Rani’s soldiers lived at home in their villages. They would come if they saw her. Ride to them, and bring them to the pass in time.',
+  hint: 'Visit the villages with the Rani’s elephant to gather men, then wait for the attackers in the pass.',
 
   setup(g) {
     begin(g, { wave: 0, s: 'wait', t: COMES[0], seen: VILLAGES.map(() => 0), came: 0, lost: 0, alone: 0, said: 0, shut: 0 });
@@ -65,7 +65,7 @@ export const bazbahadur = {
     // a village that has seen the Rani sends its men to the pass
     VILLAGES.forEach((v, k) => {
       if (T.seen[k] >= 1 || !R || far(R, v.at) > SEEN) return;
-      if (!T.seen[k]) say(g, 'Stay for a moment, so that everybody can see you and fetch his weapons.');
+      if (!T.seen[k]) say(g, 'Stay for a moment, so that everybody can see the Rani and fetch his weapons.');
       T.seen[k] = Math.min(1, T.seen[k] + dt / STAY); if (T.seen[k] < 1) return;
       say(g, v.say); let n = 0;
       for (const [type, m] of Object.entries(v.men)) for (const u of put(g, type, 0, v.at.x + (n - 4) * 0.6, v.at.y + 2 + n / 6, m, 6)) { n++; T.all++; g.cmdMove([u], REST.x + (u.id % 7) - 3, REST.y + (u.id % 5) - 2, true); }
@@ -76,7 +76,7 @@ export const bazbahadur = {
       const [men, round] = ATTACK[T.wave++]; T.s = 'up'; T.t0 = g.time; T.told = 0;
       for (const [set, way] of [[men, 0], [round, 1]]) for (const [type, n] of Object.entries(set || {})) for (const u of put(g, type, 1, WEST.x + way * -2, WEST.y, UNITS[type].hero ? 1 : many(g, n), 7)) { u.way = way; u.leg = 0; }
       T.hp = mine(g, 1).filter((u) => !u.fled).reduce((s, u) => s + u.hp, 0); ping(g, ROAD[0]);
-      say(g, ['Let them climb. Stay hidden among the trees.', 'They come again, and some of them take the path round the ridge, to be behind you!', 'Sultan Baz Bahadur comes himself, with everybody he has.'][T.wave - 1], T.wave > 1);
+      say(g, ['Let them climb. Stay hidden among the trees.', 'They come again, and some of them take the path round the ridge, to be behind us!', 'Sultan Baz Bahadur comes himself, with everybody he has.'][T.wave - 1], T.wave > 1);
     }
     own = soldiers(g, 0); foes = mine(g, 1);
     const last = T.wave === 3, sultan = foes.find((u) => u.type === 'bazbahadur'), up = foes.filter((u) => !u.fled), hp = up.reduce((s, u) => s + u.hp, 0);
@@ -114,7 +114,7 @@ export const bazbahadur = {
   tasks(g) {
     const T = g.task, out = [], n = T.seen.filter((v) => v >= 1).length, R = mine(g, 0, 'durgavati')[0];
     if (T.alone > 0) out.push({ text: `They hold the pass: ${Math.ceil(ALONE - T.alone)}`, bad: true });
-    out.push(T.s === 'up' ? { text: `Beat back attack ${T.wave} of 3 at the pass`, bad: true } : T.s === 'won' ? 'The pass is yours' : `Attack ${T.wave + 1} of 3 at the pass in ${clock(Math.max(0, T.t - g.time))}`);
+    out.push(T.s === 'up' ? { text: `Beat back attack ${T.wave} of 3 at the pass`, bad: true } : T.s === 'won' ? 'The pass is held' : `Attack ${T.wave + 1} of 3 at the pass in ${clock(Math.max(0, T.t - g.time))}`);
     const here = T.seen.findIndex((v) => v > 0 && v < 1); if (here >= 0) out.push({ text: 'The men of the village are fetching their weapons', bar: T.seen[here] });
     out.push({ text: `Villages visited: ${n} of 4`, bar: n / 4 }, { text: `More than half must live: ${T.all - T.lost} of ${T.all}`, bar: 1 - T.lost / T.all }, `Keep Rani Durgavati safe${health(R)}`); return out;
   },
@@ -122,8 +122,8 @@ export const bazbahadur = {
 
   truth: '<b>What happened between 1555 and 1560:</b> Rani Durgavati beat Baz Bahadur. The historian Ferishta tells how. Gond foot soldiers held the top of a pass and drew the army of Malwa into a trap. The Sultan escaped alone. Most of the prisoners, Ferishta says, were killed. Abul Fazl, court writer of Padshah Akbar, adds that she always won against him. We do not know the exact year or place. We chose the pass below her fort of Singorgarh. The village visits and the three attacks are our invention. In 1561 the Padshah’s army first drove Baz Bahadur out of Malwa. After that the Mughal empire was her neighbour.',
   ending(g) {
-    if (g.over === 'victory') return ['The pass is yours', 'The pass is still yours, and the army of Malwa is gone. In the villages they will tell this story for a long time.'];
-    return [{ rani: 'The Rani must leave the field', men: 'Too many are lost' }[g.task.end] || 'The pass is lost', 'The pass is open, and the riders of Malwa are in the valley. You came too late, or with too few.'];
+    if (g.over === 'victory') return ['The pass is held', 'The pass was held, and the army of Malwa was gone. In the villages they told this story for a long time.'];
+    return [{ rani: 'The Rani must leave the field', men: 'Too many are lost' }[g.task.end] || 'The pass is lost', 'The pass was open, and the riders of Malwa were in the valley. Too few had stood with the Rani in the pass.'];
   },
 };
 
@@ -139,7 +139,7 @@ const NARRAI = [[77, 68], [77, 72], [78, 75], [85, 66], [85, 69], [84, 73]], BAR
 export const narrai = {
   names: ['Garha', 'Mughals'], flags: ['gondwana', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
   land: valley.with({ starts: [[81.8, 72], [50, 53]], wells: 0, sights: [['well', 81.5, 74.5], ['well', 53.5, 57.5], ['haystack', 45.5, 49.5], ['cart', 87.5, 63.5]] }),
-  story: 'You are <b>Rani Durgavati</b>. Asaf Khan, one of Padshah Akbar’s governors, has come with ten thousand horsemen. At first you had only five hundred men. Your minister Adhar advised you to wait. You answered that it is better to die with honour than to live in shame. Now about five thousand have gathered. Here at Narrai there are high hills all round, and two rivers, the Gaur and the Narmada. The way in is one narrow gorge. His cannon are still on the road. Today he has none. Use today.',
+  story: '<b>Rani Durgavati</b> was in danger. Asaf Khan, one of Padshah Akbar’s governors, had come with ten thousand horsemen. At first she had only five hundred men. Her minister Adhar advised her to wait. She answered that it is better to die with honour than to live in shame. Now about five thousand had gathered. Here at Narrai there were high hills all round, and two rivers, the Gaur and the Narmada. The way in was one narrow gorge. Asaf Khan’s cannon were still on the road. For one day he had none. Use this day.',
   hint: 'Let the horsemen ride into the gorge, then fall on them from all sides before the cannon arrive.',
 
   setup(g) {
@@ -158,19 +158,19 @@ export const narrai = {
     const T = g.task, R = hero(g, 'durgavati', 'Rani Durgavati'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const guns = mine(g, 1, 'cannon'), foes = mine(g, 1).filter((u) => u.type !== 'cannon'), riders = foes.filter((u) => u.troop >= 0 && !u.fled);
     if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'They have taken the mouth of the gorge. Arjun Das has fallen there.', true); ping(g, MOUTH); }
-    if (T.said < 2 && g.time > 11) { T.said = 2; say(g, 'They do not trust the gorge. Ride towards them until they see you, then lead them slowly back through the village.'); }
+    if (T.said < 2 && g.time > 11) { T.said = 2; say(g, 'They do not trust the gorge. Ride towards them until they see the Rani, then lead them slowly back through the village.'); }
     if (T.said < 3 && g.time > GUNS - 130) { T.said = 3; say(g, 'Far off, a slow line of dust. Those are the cannon.', true); const c = guns[0]; if (c) ping(g, c); }
 
     // they come in while they see her
     if (R && !T.sign) {
       if (riders.some((u) => far(u, R) < SIGHT)) { T.seen = g.time; T.look += dt; }
-      if (g.time - T.seen < 2 && T.in < TROOPS && T.look > T.in * EVERY) { if (!T.in++) say(g, 'Wait. Let them come in.'); if (T.in === TROOPS) say(g, 'All of them are following you now. To the end of the village, and give the sign!'); for (const u of riders) if (u.troop === T.in - 1) u.order = null; }
+      if (g.time - T.seen < 2 && T.in < TROOPS && T.look > T.in * EVERY) { if (!T.in++) say(g, 'Wait. Let them come in.'); if (T.in === TROOPS) say(g, 'All of them are following now. To the end of the village, and give the sign!'); for (const u of riders) if (u.troop === T.in - 1) u.order = null; }
       if (T.in && far(R, SIGN) < 4) {
         T.sign = g.time; say(g, 'Now! From the hills, from all sides!'); for (const u of riders) { u.order = null; if (u.troop < T.in) u.caught = 1; }
         for (const [x, y] of WOODS) for (const u of [...put(g, 'swordsman', 0, O + x, O + y, 6, 3), ...put(g, 'gondarcher', 0, O + x, O + y + 1, 6, 3)]) { const to = far(u, MOUTH) < 11 ? MOUTH : IN[1]; g.cmdMove([u], to.x, to.y, true); }
       }
     }
-    if (T.sign && !T.late && T.in < TROOPS && g.time > T.sign + 24) { T.late = 1; for (let k = T.in; k < TROOPS; k++) for (const u of ranks(g, 'mughalhorse', 1, PLAIN.x + 2, PLAIN.y - 4 + k * 1.9, Math.max(3, 15 - many(g, 12)), 6)) u.troop = k; say(g, 'Not all of them had followed you. The others come now, in good order!', true); ping(g, MOUTH); }
+    if (T.sign && !T.late && T.in < TROOPS && g.time > T.sign + 24) { T.late = 1; for (let k = T.in; k < TROOPS; k++) for (const u of ranks(g, 'mughalhorse', 1, PLAIN.x + 2, PLAIN.y - 4 + k * 1.9, Math.max(3, 15 - many(g, 12)), 6)) u.troop = k; say(g, 'Not all of them had followed. The others come now, in good order!', true); ping(g, MOUTH); }
 
     const own = soldiers(g, 0); let ways = 14; const go = (u, p, slack, attack) => { if (far(u, p) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - p.x, u.order.y - p.y) > 3)) && --ways >= 0) g.cmdMove([u], p.x, p.y, attack); };
     if (!T.rout && T.sign && riders.length < T.riders * 0.3) { T.rout = g.time; for (const u of riders) { u.fled = true; u.order = null; } say(g, 'They are turning. After them, out of the gorge!'); ping(g, MOUTH); }
@@ -197,7 +197,7 @@ export const narrai = {
     const done = (end, over) => { T.end = end; g.over = over; };
     if (!R) return done('rani', 'defeat');
     if (T.second && !T.held && g.time > T.rout + 20 && foes.filter((u) => !u.fled).length < 5 && own.some((u) => far(u, MOUTH) < 9)) {
-      T.held = g.time; T.rush = 0; ranks(g, 'gondarcher', 0, O + 77, O + 65, 10, 5); for (const u of foes) { u.fled = true; u.order = null; } say(g, 'The mouth of the gorge is yours again. Hold it until the evening!'); ping(g, MOUTH);
+      T.held = g.time; T.rush = 0; ranks(g, 'gondarcher', 0, O + 77, O + 65, 10, 5); for (const u of foes) { u.fled = true; u.order = null; } say(g, 'The mouth of the gorge is ours again. Hold it until the evening!'); ping(g, MOUTH);
     }
     if (T.held) {
       if (T.rush < RUSH.length && g.time > T.held + RUSH[T.rush][0]) {
@@ -217,17 +217,17 @@ export const narrai = {
 
   tasks(g) {
     const T = g.task, out = [], riders = mine(g, 1, 'mughalhorse').filter((u) => !u.fled && u.troop >= 0), left = Math.max(0, GUNS - g.time), R = mine(g, 0, 'durgavati')[0];
-    if (!T.sign) { const n = riders.filter((u) => u.troop < T.in).length; out.push({ text: `Lead the riders into the gorge: ${n} of ${T.riders}`, bar: n / T.riders }); if (T.in && g.time - T.seen > 3) out.push({ text: 'They do not see you any more, and stop', bad: true }); if (T.in) out.push(T.in < TROOPS ? 'Wait until all of them follow you' : 'Give the sign at the end of the village'); }
+    if (!T.sign) { const n = riders.filter((u) => u.troop < T.in).length; out.push({ text: `Lead the riders into the gorge: ${n} of ${T.riders}`, bar: n / T.riders }); if (T.in && g.time - T.seen > 3) out.push({ text: 'They do not see the Rani any more, and stop', bad: true }); if (T.in) out.push(T.in < TROOPS ? 'Wait until all of them follow' : 'Give the sign at the end of the village'); }
     else out.push(T.held ? `Hold the mouth until evening: ${clock(Math.max(0, T.held + EVENING - g.time))}` : T.rout ? 'Take back the mouth of the gorge' : { text: `Drive the enemy out of the valley: ${riders.length} are left`, bar: 1 - riders.length / T.riders });
     if (T.alone > 0) out.push({ text: `They hold the mouth: ${Math.ceil(ALONE - T.alone)}`, bad: true }); if (!T.held) out.push({ text: `The cannon arrive in ${clock(left)}`, bad: left < 90 });
     out.push(`Rani Durgavati must live${health(R)}`); return out;
   },
   risks: (g) => { const T = g.task; return [T.alone > 0 && { text: `Mouth lost in ${Math.ceil(ALONE - T.alone)}`, bad: true }, alive('Rani Durgavati', mine(g, 0, 'durgavati')[0]), !T.held && until('Cannon', GUNS - g.time), atLeast(soldiers(g, 0).length, 6, true)]; },
 
-  truth: '<b>What happened at Narrai on the first day:</b> Rani Durgavati won. Abul Fazl, court writer on the other side, tells it like this. She rode her elephant in armour and told her men not to hurry. Let the enemy come into the gorge, she said, then we fall on them. About 300 Mughal soldiers died, and she chased the rest out of the valley. That evening she wanted to attack their camp by night. In the morning, she said, Asaf Khan would close the pass with his cannon. None of her officers agreed, and she gave way. The writer had no reason to make her look wise.',
+  truth: '<b>What happened at Narrai on the first day:</b> Rani Durgavati won. Abul Fazl, court writer on the other side, tells it like this. She rode her elephant in armour and told her men not to hurry. “Let the enemy come into the gorge,” she said, “then we fall on them.” About 300 Mughal soldiers died, and she chased the rest out of the valley. That evening she wanted to attack their camp by night. In the morning, she said, Asaf Khan would close the pass with his cannon. None of her officers agreed, and she gave way. The writer had no reason to make her look wise.',
   ending(g) {
-    if (g.over === 'victory') return ['The valley is free', 'The valley is empty, and the enemy is outside it again. The cannon are still on the road, and the evening is yours.'];
-    return [{ rani: 'The Rani must leave the field', guns: 'The cannon are here', mouth: 'The mouth of the gorge is lost' }[g.task.end] || 'The valley is lost', 'The horsemen hold the valley, and now the cannon are coming too. The way out is closed.'];
+    if (g.over === 'victory') return ['The valley is free', 'The valley was empty, and the enemy was outside it again. The cannon were still on the road, and the evening belonged to the Rani.'];
+    return [{ rani: 'The Rani must leave the field', guns: 'The cannon are here', mouth: 'The mouth of the gorge is lost' }[g.task.end] || 'The valley is lost', 'The horsemen held the valley, and now the cannon were coming too. The way out was closed.'];
   },
 };
 
@@ -247,7 +247,7 @@ export const narrai2 = {
   storm: (g) => { const T = g.task; return T.phase === 'day' ? Math.max(0, Math.min(0.6, (g.time - T.day - RIVER + 45) / 40)) : 0; },
   lights: (g) => [...g.ents.filter((e) => e.type === 'camp' && !e.dead).map((e) => ({ x: e.x, y: e.y, r: 4 })), ...g.ents.filter((e) => isGun(e) && !e.dead && !e.spent).map((e) => ({ x: e.x, y: e.y, r: 4.5 })), ...mine(g, 1).filter((u) => u.torch).map((u) => ({ x: u.x, y: u.y, r: 3 })), ...mine(g, 0, 'durgavati').map((e) => ({ x: e.x, y: e.y, r: 3 })), { x: VILLAGE.x + 1, y: VILLAGE.y + 2, r: 5 }],
   land: gorge.with({ starts: [[62.3, 66.3], [11.1, 41.7]], wells: 0, sights: [['well', 59.5, 68.5], ['well', 21.5, 44.5], ['cart', 66.5, 62.5], ['haystack', 27.5, 24.5]] }),
-  story: 'It is evening, and today’s victory is only a few hours old. You are <b>Rani Durgavati</b>, and your officers sit around you. The men are tired, they say. Let us wait for the morning. You know what the morning will bring, for the cannon are close. If you go now, you go in the dark, with only those who will follow you. If you wait, all your men will be there. But he will have his guns at the mouth of the gorge. You are the Rani. Decide.',
+  story: 'It was evening, and the day’s victory was only a few hours old. <b>Rani Durgavati</b> sat with her officers around her. “The men are tired,” they said. “Let us wait for the morning.” She knew what the morning would bring, for the cannon were close. If she went now, she would go in the dark, with only those who would follow her. If she waited, all her men would be there. But Asaf Khan would have his guns at the mouth of the gorge. The Rani had to choose. Decide.',
   hint: 'Choose between the night attack with few men and the morning battle against cannon.',
 
   setup(g) {
@@ -269,7 +269,7 @@ export const narrai2 = {
   judge(g) {
     const T = g.task, R = hero(g, 'durgavati', 'Rani Durgavati'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     let ways = 14; const go = (u, p, slack, attack) => { if (far(u, p) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - p.x, u.order.y - p.y) > 3)) && --ways >= 0) g.cmdMove([u], p.x, p.y, attack); };
-    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'The council is silent. Everybody is looking at you.'); }
+    if (T.said < 1 && g.time > 3) { T.said = 1; say(g, 'The council is silent. Everybody is looking at the Rani.'); }
     if (T.phase === 'council' && g.time > COUNCIL) this.act(g, 'wait');
 
     // ---- the night: three guns on the road
@@ -314,12 +314,12 @@ export const narrai2 = {
 
     // ---- the day: three attacks out of the gorge
     if (day) {
-      if (T.rush < 3 && D > RUSHES[T.rush]) { const k = T.rush++; T.up = 1; for (const [type, n] of Object.entries(COME[k])) for (const u of put(g, type, 1, GATE.x - 9, GATE.y - 4, many(g, n), 6)) u.rush = 1; T.full = foes.length ? mine(g, 1).filter((u) => u.rush && !u.fled).length : many(g, 26); say(g, ['They come out of the gorge. Let them come to you: near the cannon it is death.', 'They come again, and there are more of them.', 'The third attack. The Rani is riding Sarman, the best of her elephants.'][k], true); ping(g, GATE); }
+      if (T.rush < 3 && D > RUSHES[T.rush]) { const k = T.rush++; T.up = 1; for (const [type, n] of Object.entries(COME[k])) for (const u of put(g, type, 1, GATE.x - 9, GATE.y - 4, many(g, n), 6)) u.rush = 1; T.full = foes.length ? mine(g, 1).filter((u) => u.rush && !u.fled).length : many(g, 26); say(g, ['They come out of the gorge. Let them come to us: near the cannon it is death.', 'They come again, and there are more of them.', 'The third attack. The Rani is riding Sarman, the best of her elephants.'][k], true); ping(g, GATE); }
       const wave = foes.filter((u) => u.rush); if (T.up && wave.length && wave.length < T.full * 0.45) { T.up = 0; for (const u of wave) { u.fled = true; u.order = null; } say(g, T.rush === 1 ? 'They turn and run. Follow at their heels: between their own men the cannon are silent!' : T.hurt ? 'They turn once more. Follow at their heels!' : 'Bir Narayan has thrown them back again!'); ping(g, GATE); }
       const B = mine(g, 0, 'birnarayan')[0]; if (B && !T.hurt && (B.fled || D > RUSHES[2] - 12)) { T.hurt = g.time; B.fled = true; B.order = null; say(g, 'The prince is wounded. Bring him to safety.', true); }
-      if (B && T.hurt) { const over = D < RIVER ? FOLK : spot(63, 72); if (far(B, over) < 2.5 && !B.safe) { B.safe = 1; if (D < RIVER) { leave(g, B); } } else if (!B.safe) go(B, over, 2, false); if (!T.left && g.time > T.hurt + 8) { T.left = 1; const go2 = own.filter((u) => !u.def.hero && far(u, B) < 30).slice(0, 6); for (const u of go2) leave(g, u); say(g, 'Many are leaving with him. Those who stay, stay with you.'); } }
+      if (B && T.hurt) { const over = D < RIVER ? FOLK : spot(63, 72); if (far(B, over) < 2.5 && !B.safe) { B.safe = 1; if (D < RIVER) { leave(g, B); } } else if (!B.safe) go(B, over, 2, false); if (!T.left && g.time > T.hurt + 8) { T.left = 1; const go2 = own.filter((u) => !u.def.hero && far(u, B) < 30).slice(0, 6); for (const u of go2) leave(g, u); say(g, 'Many are leaving with him. Those who stay, stay with the Rani.'); } }
       if (D < RIVER && T.folk < 4 && D > 12 + T.folk * 30) { T.folk++; for (const u of [...put(g, 'gondarcher', 0, FOLK.x, FOLK.y, 4, 4), ...put(g, 'spearman', 0, FOLK.x, FOLK.y + 1, 4, 4)]) g.cmdMove([u], VILLAGE.x + (u.id % 5) - 2, VILLAGE.y + (u.id % 3), true); if (T.folk === 1) say(g, 'Men from the villages in the south come over the ford. As long as the river is low, more will follow.'); }
-      if (D > RIVER - 25 && T.said < 5) { T.said = 5; say(g, 'It has rained in the mountains. The river behind you is rising!', true); ping(g, FORD); }
+      if (D > RIVER - 25 && T.said < 5) { T.said = 5; say(g, 'It has rained in the mountains. The river behind us is rising!', true); ping(g, FORD); }
       if (D > RIVER && T.said < 6) { T.said = 6; say(g, 'The river has risen. Nobody comes over the ford any more.', true); }
       if (D > LAST && T.said < 7) { T.said = 7; say(g, 'Now they pull the cannon forward, into the valley. There they stand without a bank of earth!', true); }
       for (const u of own) if (u.hp < u.maxHp && g.time - (u.lastHit || -99) > 7 && far(u, VILLAGE) < 12) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.035 * dt);
@@ -354,7 +354,7 @@ export const narrai2 = {
     ranks(g, 'spearman', 0, O + 61, O + 61, 12, 6); ranks(g, 'swordsman', 0, O + 62, O + 64, 10, 5); ranks(g, 'gondarcher', 0, O + 62, O + 67, 10, 5); ranks(g, 'ledelephant', 0, O + 58, O + 64, 2, 1); put(g, 'birnarayan', 0, O + 60, O + 63);
     for (let k = 0; k < T.there; k++) { const [M] = put(g, 'cannon', 1, LINE[k].x, LINE[k].y); M.gun = k; M.firm = 1; M.pin = { x: M.x, y: M.y }; M.fled = true; M.cooldown = 1e9; for (const u of [...ranks(g, 'spearman', 1, M.x - 1, M.y + 1.8, easy ? 5 : many(g, 4), 5), ...ranks(g, 'archer', 1, M.x - 2, M.y - 2, easy ? 4 : many(g, 3), 4)]) u.bank = u.post = { x: u.x, y: u.y }; }
     for (const u of [...put(g, 'khanofkara', 1, O + 30, O + 44.5), ...ranks(g, 'mughalhorse', 1, O + 28, O + 42, many(g, 6), 3)]) u.post = { x: u.x, y: u.y };
-    say(g, 'The cannon stand at the pass. They were quicker than your officers.', true); ping(g, GATE);
+    say(g, 'The cannon stand at the pass. They were quicker than the Rani’s officers.', true); ping(g, GATE);
   },
 
   rings: (g) => g.ents.filter((u) => isGun(u) && !u.dead && !u.spent && u.take > 0).map((u) => ({ x: u.x, y: u.y, r: 2.9 })),
@@ -363,7 +363,7 @@ export const narrai2 = {
     const T = g.task, out = [], R = mine(g, 0, 'durgavati')[0], taking = g.ents.find((u) => isGun(u) && !u.dead && !u.spent && u.take > 0);
     if (T.phase === 'council') out.push(`Decide: attack by night or fight by day (${clock(Math.max(0, COUNCIL - g.time))})`);
     else if (T.phase === 'wait') out.push('The night passes');
-    else if (T.phase === 'night') { out.push({ text: `Take the cannon on the road: ${T.gone} of 3`, bar: T.gone / 3 }); out.push(`Morning in ${clock(Math.max(0, T.t + DAWN - g.time))}`); if (T.there) out.push({ text: `At the pass already: ${T.there}`, bad: true }); if (mine(g, 1).some((u) => u.search && !u.fled)) out.push({ text: 'Their riders are looking for you', bad: true }); }
+    else if (T.phase === 'night') { out.push({ text: `Take the cannon on the road: ${T.gone} of 3`, bar: T.gone / 3 }); out.push(`Morning in ${clock(Math.max(0, T.t + DAWN - g.time))}`); if (T.there) out.push({ text: `At the pass already: ${T.there}`, bad: true }); if (mine(g, 1).some((u) => u.search && !u.fled)) out.push({ text: 'Their riders are looking for the Rani', bad: true }); }
     else { const D = g.time - T.day; out.push({ text: `Silence the cannon at the gorge: ${T.gone} of 3`, bar: T.gone / 3 }); if (D < RIVER) out.push(`The river rises in ${clock(RIVER - D)}`); else out.push(D < LAST ? { text: `They bring the cannon forward in ${clock(LAST - D)}`, bad: true } : { text: 'The cannon are coming into the valley', bad: true }); }
     if (taking) out.push({ text: 'Your men are at the cannon', bar: Math.min(1, taking.take / (T.phase === 'day' ? NAIL : TAKE)) });
     out.push(`Rani Durgavati must live${health(R)}`); return out;
@@ -372,7 +372,7 @@ export const narrai2 = {
 
   truth: '<b>What happened on the second day:</b> they waited, and in the morning the cannon stood at the pass. Three times her son Bir Narayan drove the enemy back. Then he was wounded and led away, and many went with him. About 300 men stayed. Two arrows struck Rani Durgavati. Her faithful Adhar wanted to carry her away. She refused, and died by her own dagger rather than be captured. Two months later her son fell at Chauragarh, where the women chose to die in the fire, the jauhar. Asaf Khan hid most of the treasure from Padshah Akbar, who later made him give it up. A smaller Garha went back to her husband’s family.',
   ending(g) {
-    if (g.over === 'victory') return [g.task.end === 'night' ? 'The guns never arrived' : 'Asaf Khan turns back', 'Asaf Khan takes his guns back down the road. This evening nobody in the council says a word about caution.'];
-    return [g.task.end === 'rani' ? 'The Rani must leave the field' : 'The gorge is lost', 'The gorge belongs to the cannon, and the Rani’s elephant stands alone. In Garha they will never forget her.'];
+    if (g.over === 'victory') return [g.task.end === 'night' ? 'The cannon never arrived' : 'The cannon are silent', 'The three cannon were silent, and the gorge still belonged to Rani Durgavati. That evening nobody in the council said a word about caution.'];
+    return [g.task.end === 'rani' ? 'The Rani must leave the field' : 'The gorge is lost', 'The gorge belonged to the cannon, and Rani Durgavati was led wounded from the field on her elephant.'];
   },
 };

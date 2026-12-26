@@ -258,7 +258,7 @@ export class Input {
     if (ent && ent.owner === 0 && g.shelters(ent) && this.goIn(units, ent, mark)) return;
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
-    if (ent && ent.owner > 0) {
+    if (ent && ent.owner > 0 && !ent.fled) {
       const far = v.amove ? army.filter((u) => Math.hypot(u.x - ent.x, u.y - ent.y) > 12) : []; // those a long way off march there together, fight what they meet, and then go for it
       if (far.length > 1) { g.cmdMove(far, ent.x, ent.y, true, false, true); for (const u of far) u.order.then = { t: 'attack', id: ent.id }; }
       g.cmdAttack(far.length > 1 ? units.filter((u) => !far.includes(u)) : units, ent);

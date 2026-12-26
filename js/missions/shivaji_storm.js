@@ -114,13 +114,13 @@ export const purandar1665 = {
     if (T.small) out.push('Vajragad stands: hold it as long as you can'); else out.push(T.set ? (dumb.length ? `${dumb.length} of 3 guns nailed up. They fire again in ${clock(Math.max(0, Math.min(...dumb.map((u) => u.nailed)) - g.time))}` : 'The guns fire at the wall') : 'Vajragad is lost. The guns are on their way');
     const nail = guns.find((u) => u.nail > 0); if (nail) out.push({ text: 'Nailing up the gun', bar: nail.nail / NAILING });
     if (!T.sortie && T.set && B) out.push('The great attack: only once, with 12 men round Murarbaji Deshpande');
-    out.push(`Your men: ${us}. You need at least ${least(g)}`, B ? { text: `Murarbaji Deshpande${health(B)}`, bar: B.hp / B.maxHp } : 'Murarbaji Deshpande has fallen'); return out;
+    out.push(`Your men: ${us}. You need at least ${least(g)}`, B ? { text: `Murarbaji Deshpande${health(B)}`, bar: B.hp / B.maxHp } : 'Murarbaji Deshpande is wounded'); return out;
   },
   risks: (g) => [g.task.lost > 0 && { text: `They hold the fort ${Math.floor(g.task.lost)} of 12`, bad: true, more: true }, atLeast(soldiers(g, 0).length, least(g)), alive('Murarbaji Deshpande', mine(g, 0, 'murarbaji')[0])],
 
   ending(g) {
     const n = soldiers(g, 0).length;
-    if (g.over === 'victory') return ['There is peace', g.task.alone ? `Shivaji Maharaj and Mirza Raja Jai Singh have made peace. ${n} of your men stand at the wall, but Murarbaji Deshpande is dead.` : `Shivaji Maharaj and Mirza Raja Jai Singh have made peace. Here Murarbaji Deshpande and ${n - 1} men live. In truth he died before that day.`];
+    if (g.over === 'victory') return ['There is peace', g.task.alone ? `Shivaji Maharaj and Mirza Raja Jai Singh had made peace. ${n} men still stood at the wall, and Murarbaji Deshpande had been carried in wounded.` : `Shivaji Maharaj and Mirza Raja Jai Singh had made peace. Murarbaji Deshpande and ${n - 1} men still stood at the wall.`];
     return { heart: ['Purandar has fallen', 'The fort fell before Shivaji Maharaj could make peace. Now the enemy will ask for much more.'] }[g.task.end] || ['The wall is empty', 'Too few are left to hold the wall, and the gate is opened. Now peace will cost Shivaji Maharaj more.'];
   },
 };

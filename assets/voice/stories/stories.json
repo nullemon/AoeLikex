@@ -54,7 +54,7 @@
   "key": "84accfcc27fa"
  },
  "ahmednagar_murad_story": {
-  "s": 38.32,
+  "s": 39.41,
   "at": [
    0.04,
    3.93,
@@ -73,9 +73,9 @@
    "His grain was short, and three kingdoms were sending an army to help her.",
    "Nobody could starve this fort.",
    "Dig under the wall, storm the gap, and show her that the prince means it.",
-   "And when the Sultana offers something, think well before you say no."
+   "And when the Sultana offered something, the prince had to think well before he said no."
   ],
-  "key": "426e1840b8d4"
+  "key": "ff1d4d86c983"
  },
  "ahmednagar_murad_truth": {
   "s": 54.19,
@@ -106,28 +106,28 @@
   "key": "09753eabdcf5"
  },
  "ahmednagar_story": {
-  "s": 38.97,
+  "s": 39.94,
   "at": [
    0.04,
-   3.49,
-   9.43,
-   16.26,
-   19.66,
-   28.22,
-   33.49,
-   35.65
+   3.42,
+   9.57,
+   16.51,
+   20.09,
+   29.22,
+   34.47,
+   36.63
   ],
   "say": [
-   "Ahmadnagar has too many kings.",
-   "Four parties each want a different one, and one of them has called in the Mughal army.",
-   "Now it lies around the fort, under Prince Murad, and the man who called it wishes that he had not.",
-   "You are Sultana Chand Bibi.",
-   "You once ruled Bijapur for a king who was too young, and now you hold this fort for a small boy, your brother's grandson.",
-   "The enemy is digging under your wall and filling the holes with powder.",
+   "Ahmadnagar had too many kings.",
+   "Four parties each wanted a different one, and one of them had called in the Mughal army.",
+   "Now it lay around the fort, under Prince Murad, and the man who had called it wished that he had not.",
+   "Sultana Chand Bibi held the fort.",
+   "She had once ruled Bijapur for a king who was too young, and now she held Ahmadnagar for a small boy, her brother's grandson.",
+   "The enemy was digging under the wall and filling the holes with powder.",
    "Find the mines.",
    "And if the wall falls, somebody must stand in the gap."
   ],
-  "key": "68da9106cc61"
+  "key": "6d816e5ebdd0"
  },
  "ahmednagar_truth": {
   "s": 47.75,
@@ -262,28 +262,28 @@
   "key": "4ed2cd42100c"
  },
  "bazbahadur_story": {
-  "s": 37.6,
+  "s": 38.75,
   "at": [
    0.04,
-   6.18,
-   14.76,
-   18.21,
-   24.0,
-   27.47,
-   31.23,
-   34.23
+   6.85,
+   15.68,
+   19.07,
+   24.74,
+   28.18,
+   32.36,
+   35.38
   ],
   "say": [
-   "You are Rani Durgavati, born a Chandel princess and now the Rani of Garha.",
-   "Your husband is dead and your son is still young, so you rule for him over forests, hills and thousands of villages.",
-   "Many of them are Gond villages.",
-   "Baz Bahadur, the new Sultan of Malwa, thinks that this will be easy.",
-   "He is young, and he loves music.",
-   "Your soldiers live at home in their villages.",
-   "They will come if they see you.",
+   "Rani Durgavati was born a Chandel princess, and now she was the Rani of Garha.",
+   "Her husband was dead and her son was still young, so she ruled for him over forests, hills and thousands of villages.",
+   "Many of them were Gond villages.",
+   "Baz Bahadur, the new Sultan of Malwa, thought that this would be easy.",
+   "He was young, and he loved music.",
+   "The Rani's soldiers lived at home in their villages.",
+   "They would come if they saw her.",
    "Ride to them, and bring them to the pass in time."
   ],
-  "key": "53a9c1e636be"
+  "key": "ded35997e9f9"
  },
  "bazbahadur_truth": {
   "s": 54.92,
@@ -370,7 +370,7 @@
   "key": "6adb69177302"
  },
  "chakan_story": {
-  "s": 39.6,
+  "s": 39.81,
   "at": [
    0.04,
    6.39,
@@ -389,9 +389,9 @@
    "He had a few hundred men.",
    "But it was the rainy season, and wet powder does not burn.",
    "Nobody expected him to win.",
-   "Hold out for as many days as you can."
+   "He had to hold out for as many days as he could."
   ],
-  "key": "096e42253933"
+  "key": "2dbe17d5586c"
  },
  "chakan_truth": {
   "s": 68.74,
@@ -502,28 +502,28 @@
   "key": "285dd1898fc8"
  },
  "chittor_story": {
-  "s": 36.98,
+  "s": 37.48,
   "at": [
    0.04,
    3.98,
-   10.36,
-   14.83,
-   23.1,
-   28.79,
-   32.02,
-   35.28
+   10.2,
+   14.75,
+   23.57,
+   29.32,
+   32.6,
+   35.78
   ],
   "say": [
-   "It is the winter of fifteen sixty-seven.",
-   "Padshah Akbar has come to Chittor with guns, miners and a very large army.",
-   "Prince Pratap, the future Maharana, is not here.",
-   "His father, Maharana Udai Singh, has gone to the hills, so that Mewar will still have a king if the fort falls.",
-   "The fort is left to two captains, Jaimal Rathore and Patta Chundawat.",
-   "By day the guns open the wall.",
-   "By night you can close it again.",
+   "It was the winter of fifteen sixty-seven.",
+   "Padshah Akbar had come to Chittor with guns, miners and a very large army.",
+   "Prince Pratap, the future Maharana, was not there.",
+   "His father, Maharana Udai Singh, had gone to the hills, so that Mewar would still have a king if the fort fell.",
+   "The fort was left to two captains, Jaimal Rathore and Patta Chundawat.",
+   "By day the guns opened the wall.",
+   "By night it could be closed again.",
    "Hold Chittor."
   ],
-  "key": "828ea98ea6e6"
+  "key": "60430a46a35a"
  },
  "chittor_truth": {
   "s": 80.38,
@@ -892,33 +892,33 @@
   "key": "6f68714d674d"
  },
  "forestkings_story": {
-  "s": 39.04,
+  "s": 38.6,
   "at": [
    0.04,
-   3.38,
-   11.37,
-   16.74,
-   21.42,
-   24.87,
-   27.2,
-   31.48,
-   33.61
+   4.14,
+   10.47,
+   15.84,
+   20.59,
+   24.13,
+   26.5,
+   30.96,
+   33.09
   ],
   "say": [
-   "You are Samrat Samudragupta.",
-   "The great plain is yours, but south of it the hills begin, and in every valley of the hills rules another king.",
-   "The forest kings pay nobody, and no army has ever counted them.",
-   "You could fight them one by one until the valleys are empty.",
-   "But then you would rule over trees.",
-   "You need these men.",
-   "They know the paths to the south, and you want to go there.",
+   "Samrat Samudragupta ruled the great plain.",
+   "But south of it the hills begin, and in every valley of the hills ruled another king.",
+   "The forest kings paid nobody, and no army had ever counted them.",
+   "He could have fought them one by one until the valleys were empty.",
+   "But then he would have ruled over trees.",
+   "He needed these men.",
+   "They knew the paths to the south, and he wanted to go there.",
    "So win them.",
-   "Every one of them stands behind his warriors, and to every one there is a second path."
+   "Every king stands behind his warriors, and a second path leads to every king."
   ],
-  "key": "b74a2056de3c"
+  "key": "915b96b8c7c9"
  },
  "forestkings_truth": {
-  "s": 47.83,
+  "s": 47.75,
   "at": [
    0.04,
    3.7,
@@ -928,8 +928,8 @@
    22.17,
    27.61,
    34.51,
-   39.13,
-   44.5
+   39.05,
+   44.42
   ],
   "say": [
    "What happened about three hundred and forty-five.",
@@ -939,11 +939,11 @@
    "The hills are real.",
    "A hundred and thirty years later lords who served the Guptas ruled here.",
    "They wrote on copper plates that they held Dabhala together with the eighteen kingdoms of the forest.",
-   "Some of these plates were found at Khoh, where your camp stands.",
+   "Some of these plates were found at Khoh, where the camp stands.",
    "We know the forest kings only from the words of those who conquered them.",
    "What they themselves thought about it nobody wrote down."
   ],
-  "key": "69d57a9ded3a"
+  "key": "821ddeb4d324"
  },
  "gagron_story": {
   "s": 39.99,
@@ -1226,24 +1226,24 @@
   "key": "94edfa603c48"
  },
  "haldighati_1": {
-  "s": 37.43,
+  "s": 37.52,
   "at": [
    0.04,
    6.26,
    12.26,
    20.7,
-   25.13,
-   31.25
+   25.22,
+   31.34
   ],
   "say": [
    "Four times Padshah Akbar, the Mughal emperor, sent messengers to Mewar.",
    "Four times Maharana Pratap refused to stand before his throne.",
    "On the eighteenth of June fifteen seventy-six, three hours after sunrise, he waited at the pass of Haldighati.",
-   "The rock there, when you crush it, is as yellow as turmeric.",
+   "The rock there, when it is crushed, is as yellow as turmeric.",
    "With him rode Rajputs of many clans, and the Afghans of Hakim Khan Sur.",
    "On the plain stood Man Singh of Amber: a Rajput too, and a general of the emperor."
   ],
-  "key": "ad8d51e8a1c4"
+  "key": "7036c5d7ab69"
  },
  "haldighati_2": {
   "s": 28.68,
@@ -1546,24 +1546,24 @@
   "key": "48b1ce2815a1"
  },
  "hydaspes_story": {
-  "s": 39.65,
+  "s": 40.5,
   "at": [
    0.04,
-   6.71,
-   10.2,
-   16.73,
-   20.57,
-   30.13
+   6.68,
+   10.23,
+   16.77,
+   20.72,
+   30.97
   ],
   "say": [
-   "Alexander of Macedon has come over the mountains, and most kings on his road have bowed.",
-   "You are King Porus of the Pauravas.",
-   "You hold the east bank of the Hydaspes, today's Jhelum, with elephants and chariots.",
-   "The river is high and a storm is breaking.",
-   "His camp fires burn across from yours, but a night's march upstream the river bends round a wooded headland, with an island before it.",
+   "Alexander of Macedon had come over the mountains, and most kings on his road had bowed.",
+   "King Porus of the Pauravas did not.",
+   "He held the east bank of the Hydaspes, today's Jhelum, with elephants and chariots.",
+   "The river was high and a storm was breaking.",
+   "Alexander's camp fires burned on the other bank, but a night's march upstream the river bends round a wooded headland, with an island before it.",
    "Nobody knows today exactly where this was: the land here is the one around Jalalpur and Haranpur, which many hold to be the place and others doubt."
   ],
-  "key": "bcc7f494b07e"
+  "key": "60bdec7dfb30"
  },
  "hydaspes_truth": {
   "s": 50.7,
@@ -1760,24 +1760,24 @@
   "key": "db52b25ba2fd"
  },
  "kalinga_story": {
-  "s": 35.72,
+  "s": 35.1,
   "at": [
    0.04,
-   8.79,
-   14.64,
-   18.2,
-   23.22,
-   27.16
+   8.61,
+   13.93,
+   17.39,
+   22.61,
+   26.55
   ],
   "say": [
-   "The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of Kalinga has kept its freedom.",
-   "You are Samrat Ashoka, in the eighth year of your reign, and you have come to take it.",
-   "The army is camped by the Daya river.",
-   "Behind the wall on the far bank, a whole people is waiting for you.",
+   "The empire of the Mauryas reached from the Hindu Kush to the Bay of Bengal, but the coast of Kalinga had kept its freedom.",
+   "Samrat Ashoka had come to take it, in the eighth year of his reign.",
+   "The army camped by the Daya river.",
+   "Behind the wall on the far bank, a whole people was waiting for him.",
    "No writer of the time says where the battle was.",
    "This is the land around Dhauli, where the Samrat's words were later cut into the rock, and the old city whose walls still stand near it."
   ],
-  "key": "591854b86953"
+  "key": "cc485c820fac"
  },
  "kalinga_truth": {
   "s": 53.27,
@@ -1804,30 +1804,28 @@
   "key": "f3f1c3b8df4c"
  },
  "kanchi_story": {
-  "s": 38.47,
+  "s": 35.93,
   "at": [
    0.04,
-   3.38,
-   9.51,
-   15.15,
-   19.54,
-   25.07,
-   27.27,
-   30.79,
-   34.57
+   7.48,
+   13.07,
+   17.35,
+   22.85,
+   25.05,
+   28.34,
+   32.11
   ],
   "say": [
-   "You are Samrat Samudragupta.",
-   "For months you have marched along the eastern coast, and king after king has bowed.",
-   "Now you stand before Kanchi, more than a thousand kilometres from home.",
-   "Prince Vishnugopa holds the city for his young nephew.",
-   "Three kings have come to help him, and each has his camp outside the walls.",
+   "For months Samrat Samudragupta had marched along the eastern coast, and king after king had bowed.",
+   "Now he stood before Kanchi, more than a thousand kilometres from home.",
+   "Prince Vishnugopa held the city for his young nephew.",
+   "Three kings had come to help him, and each had his camp outside the walls.",
    "Take them alive.",
-   "Then you must decide what to do with them.",
+   "Then decide what to do with them.",
    "A prisoner's treasure pays for many swords.",
-   "But his people will want him back, and your road home is long."
+   "But his people will want him back, and the road home is long."
   ],
-  "key": "b3b71da16c0a"
+  "key": "5ca96e7bd6ae"
  },
  "kanchi_truth": {
   "s": 56.95,
@@ -1858,32 +1856,32 @@
   "key": "fb20f7e0d85f"
  },
  "kasahrada_story": {
-  "s": 50.94,
+  "s": 53.15,
   "at": [
    0.04,
-   6.5,
-   11.2,
-   14.83,
-   19.36,
-   26.45,
-   32.33,
-   37.61,
-   42.49,
-   47.29
+   6.63,
+   12.0,
+   15.55,
+   20.02,
+   27.23,
+   33.92,
+   39.51,
+   44.65,
+   49.35
   ],
   "say": [
-   "Your husband the king is dead, and the new king is your son Mularaja, a child.",
-   "You are Rani Naiki Devi, and you rule Gujarat for him.",
-   "From Ghazni comes Muhammad of Ghor.",
-   "He has crossed the desert and taken Nadol on his way.",
-   "His men and horses are thirsty, and he believes that a child cannot defend a kingdom.",
-   "North of you his road runs through a narrow way between Mount Abu and the hills.",
-   "Behind you is the river, and there is no other water for so many.",
-   "The lords of Nadol and Jalor wait with their riders.",
-   "The lord of Abu lies hidden in the woods above the narrow way.",
-   "Take your son up on the elephant, and let them see their king."
+   "The king of Gujarat was dead, and the new king was his son Mularaja, a child.",
+   "The child's mother, Rani Naiki Devi, ruled Gujarat for him.",
+   "From Ghazni came Muhammad of Ghor.",
+   "He had crossed the desert and taken Nadol on his way.",
+   "His men and horses were thirsty, and he believed that a child could not defend a kingdom.",
+   "North of the Rani's camp his road ran through a narrow way between Mount Abu and the hills.",
+   "Behind the camp was the river, and there was no other water for so many.",
+   "The lords of Nadol and Jalor waited with their riders.",
+   "The lord of Abu lay hidden in the woods above the narrow way.",
+   "Take the child up on the elephant, and let them see their king."
   ],
-  "key": "db3e103bd045"
+  "key": "ceb3348328a6"
  },
  "kasahrada_truth": {
   "s": 80.09,
@@ -2202,7 +2200,7 @@
   "key": "b2400b59c15a"
  },
  "kumbhalgarh_story": {
-  "s": 34.43,
+  "s": 34.77,
   "at": [
    0.04,
    4.48,
@@ -2221,9 +2219,9 @@
    "Every man who stayed here drank from it.",
    "Mewar could live without Kumbhalgarh; it could not live without its Maharana.",
    "Hold the wall long enough to be believed.",
-   "Then take the forest path in the west by night, and take along whom you can."
+   "Then take the forest path in the west by night, and take along all who can come."
   ],
-  "key": "0d4e1fa61d82"
+  "key": "d1f4c9d1902a"
  },
  "kumbhalgarh_truth": {
   "s": 80.6,
@@ -2500,26 +2498,26 @@
   "key": "4370f938791f"
  },
  "mohi_story": {
-  "s": 35.76,
+  "s": 36.62,
   "at": [
    0.04,
    6.86,
    10.54,
    17.3,
    25.08,
-   29.84,
-   33.74
+   30.6,
+   34.61
   ],
   "say": [
    "Padshah Akbar himself had come to look for Maharana Pratap, and he did not find him.",
    "He went on, for his empire was large.",
    "Now the armies that he had left in Mewar were called away too, one column after another.",
    "Three thousand horsemen stayed behind at Mohi to guard the plain, under an officer named Mujahid Beg.",
-   "If you strike while the columns are near, they will turn round.",
-   "If you wait too long, Mohi will have walls.",
+   "If the Maharana struck while the columns were near, they would turn round.",
+   "If he waited too long, Mohi would have walls.",
    "Choose the hour well."
   ],
-  "key": "71e528a495d5"
+  "key": "be026935b23d"
  },
  "mohi_truth": {
   "s": 56.45,
@@ -2548,28 +2546,28 @@
   "key": "f361b1c95bcd"
  },
  "narmada_story": {
-  "s": 42.06,
+  "s": 41.54,
   "at": [
    0.04,
-   5.79,
-   9.29,
-   13.98,
-   21.75,
-   26.0,
-   33.08,
-   39.26
+   5.72,
+   9.2,
+   14.18,
+   21.36,
+   25.48,
+   32.55,
+   38.74
   ],
   "say": [
-   "You are Pulakeshin the Second, king of the Chalukyas and lord of the Deccan.",
-   "North of you rules Samrat Harsha.",
-   "Many kings have bowed to him, and now he comes for the south.",
-   "Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada.",
-   "He has more men than you, and he can choose his road.",
+   "Pulakeshin the Second was king of the Chalukyas and lord of the Deccan.",
+   "North of him ruled Samrat Harsha.",
+   "Many kings had bowed to Harsha, and now he came for the south.",
+   "Between the two armies stood the Vindhya hills, and three passes led through them down to the river Narmada.",
+   "Harsha had more men, and he could choose his road.",
    "But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths.",
    "Leave a few men at every pass, and keep the rest together where they can reach all three.",
    "And do not believe every cloud of dust."
   ],
-  "key": "9cec934d1d94"
+  "key": "53c1344ffd5a"
  },
  "narmada_truth": {
   "s": 73.56,
@@ -2604,32 +2602,32 @@
   "key": "65022ceb88dc"
  },
  "narrai2_story": {
-  "s": 36.11,
+  "s": 37.56,
   "at": [
    0.04,
-   5.1,
-   9.84,
-   12.87,
-   15.62,
-   20.13,
-   25.18,
-   28.67,
-   32.58,
-   34.8
+   5.08,
+   9.49,
+   12.46,
+   15.21,
+   19.77,
+   25.27,
+   28.93,
+   33.53,
+   36.25
   ],
   "say": [
-   "It is evening, and today's victory is only a few hours old.",
-   "You are Rani Durgavati, and your officers sit around you.",
-   "The men are tired, they say.",
-   "Let us wait for the morning.",
-   "You know what the morning will bring, for the cannon are close.",
-   "If you go now, you go in the dark, with only those who will follow you.",
-   "If you wait, all your men will be there.",
-   "But he will have his guns at the mouth of the gorge.",
-   "You are the Rani.",
+   "It was evening, and the day's victory was only a few hours old.",
+   "Rani Durgavati sat with her officers around her.",
+   "\"The men are tired,\" they said.",
+   "\"Let us wait for the morning.\"",
+   "She knew what the morning would bring, for the cannon were close.",
+   "If she went now, she would go in the dark, with only those who would follow her.",
+   "If she waited, all her men would be there.",
+   "But Asaf Khan would have his guns at the mouth of the gorge.",
+   "The Rani had to choose.",
    "Decide."
   ],
-  "key": "7af01f79c676"
+  "key": "d94a79442710"
  },
  "narrai2_truth": {
   "s": 50.9,
@@ -2662,34 +2660,34 @@
   "key": "3fd588044ad3"
  },
  "narrai_story": {
-  "s": 42.77,
+  "s": 44.38,
   "at": [
    0.04,
-   2.99,
-   9.65,
-   13.4,
-   17.15,
-   22.2,
-   25.78,
-   32.16,
-   35.7,
-   38.91,
-   41.38
+   3.67,
+   10.33,
+   14.08,
+   17.74,
+   22.84,
+   26.42,
+   32.73,
+   36.34,
+   40.08,
+   42.75
   ],
   "say": [
-   "You are Rani Durgavati.",
-   "Asaf Khan, one of Padshah Akbar's governors, has come with ten thousand horsemen.",
-   "At first you had only five hundred men.",
-   "Your minister Adhar advised you to wait.",
-   "You answered that it is better to die with honour than to live in shame.",
-   "Now about five thousand have gathered.",
-   "Here at Narrai there are high hills all round, and two rivers, the Gaur and the Narmada.",
-   "The way in is one narrow gorge.",
-   "His cannon are still on the road.",
-   "Today he has none.",
-   "Use today."
+   "Rani Durgavati was in danger.",
+   "Asaf Khan, one of Padshah Akbar's governors, had come with ten thousand horsemen.",
+   "At first she had only five hundred men.",
+   "Her minister Adhar advised her to wait.",
+   "She answered that it is better to die with honour than to live in shame.",
+   "Now about five thousand had gathered.",
+   "Here at Narrai there were high hills all round, and two rivers, the Gaur and the Narmada.",
+   "The way in was one narrow gorge.",
+   "Asaf Khan's cannon were still on the road.",
+   "For one day he had none.",
+   "Use this day."
   ],
-  "key": "0dab1fbb025d"
+  "key": "154d37b79678"
  },
  "narrai_truth": {
   "s": 44.94,
@@ -3178,31 +3176,31 @@
   "key": "2298a954db33"
  },
  "puri_story": {
-  "s": 39.83,
+  "s": 40.33,
   "at": [
    0.04,
-   4.51,
-   10.8,
-   17.58,
-   22.99,
-   25.63,
-   31.93,
-   35.2
+   4.34,
+   10.61,
+   17.45,
+   23.02,
+   25.57,
+   31.9,
+   35.57
   ],
   "say": [
-   "You are Pulakeshin the Second, king of the Chalukyas.",
-   "While you and your uncle fought over the throne, the lords of the coast stopped sending tribute.",
-   "They are the Mauryas of the Konkan, and they carry the name of a very old and very great house.",
-   "Their town is Puri, and people call it the Fortune of the western sea.",
-   "It lies on a headland.",
-   "Behind it is the sea, and before it is a creek that fills and empties twice a day.",
-   "Your ships already wait off the coast.",
-   "But a ship needs a landing place, and the landing places belong to Puri."
+   "Pulakeshin the Second was king of the Chalukyas.",
+   "While he and his uncle fought over the throne, the lords of the coast stopped sending tribute.",
+   "They were the Mauryas of the Konkan, and they carried the name of a very old and very great house.",
+   "Their town was Puri, and people called it the Fortune of the western sea.",
+   "It lay on a headland.",
+   "Behind it was the sea, and before it was a creek that filled and emptied twice a day.",
+   "The king's ships already waited off the coast.",
+   "But a ship needs a landing place, and the landing places belonged to Puri."
   ],
-  "key": "94ed4be7188b"
+  "key": "13daa020d4df"
  },
  "puri_truth": {
-  "s": 58.84,
+  "s": 58.87,
   "at": [
    0.04,
    3.72,
@@ -3227,9 +3225,9 @@
    "Whether these Mauryas really came from the family of Samrat Ashoka nobody can prove.",
    "The creek and the hills are real.",
    "That the headland was cut off at high water, and the march over the fords, are ours.",
-   "You have to imagine the ships."
+   "The ships have to be imagined."
   ],
-  "key": "5422b9412e40"
+  "key": "6a3870e026da"
  },
  "ranthambore_akbar_story": {
   "s": 44.59,
@@ -3290,7 +3288,7 @@
   "key": "fd0e3197b24b"
  },
  "ranthambore_story": {
-  "s": 38.53,
+  "s": 38.77,
   "at": [
    0.04,
    4.25,
@@ -3298,8 +3296,8 @@
    18.22,
    24.01,
    27.88,
-   31.39,
-   34.82
+   31.63,
+   35.05
   ],
   "say": [
    "Hammir Dev Chauhan was king of Ranthambore.",
@@ -3307,11 +3305,11 @@
    "Jalaluddin, the Sultan of Delhi, had beaten the king's general Gurdan Saini in the open and taken the town of Jhain.",
    "Now he wanted the rock too, and he had ordered machines that throw great stones.",
    "The path was steep, and the machines were heavy.",
-   "From the wall you can only wait for them.",
-   "Outside the gate you can burn them.",
+   "From the wall his men could only wait for them.",
+   "Outside the gate they could burn them.",
    "The Sultan was an old man, and he counted his dead."
   ],
-  "key": "9230b67008bd"
+  "key": "dfb3b1e545a6"
  },
  "ranthambore_truth": {
   "s": 52.67,
@@ -3452,26 +3450,26 @@
   "key": "a71701c47607"
  },
  "sonpet_story": {
-  "s": 36.39,
+  "s": 35.77,
   "at": [
    0.04,
-   8.22,
-   11.46,
-   18.33,
-   24.97,
-   28.42,
-   33.39
+   8.2,
+   11.15,
+   17.85,
+   24.33,
+   27.78,
+   32.67
   ],
   "say": [
-   "Sultana Chand Bibi has written to Bijapur and Golconda, for the Mughals have taken more than the peace allowed.",
-   "For once everybody has listened.",
-   "You are Suhail Khan, general of Bijapur, and three kingdoms have put their armies under you.",
-   "Across from you stands Rahim, the Khan-i-Khanan, a poet and a dangerous soldier.",
-   "The battle will last longer than the light.",
-   "When it is dark, do not let your men run away to rob the carts.",
-   "If you still have an army in the morning, you win."
+   "Sultana Chand Bibi had written to Bijapur and Golconda, for the Mughals had taken more than the peace allowed.",
+   "For once everybody listened.",
+   "Suhail Khan was the general of Bijapur, and three kingdoms put their armies under him.",
+   "Across from him stood Rahim, the Khan-i-Khanan, a poet and a dangerous soldier.",
+   "The battle would last longer than the light.",
+   "When it is dark, do not let the men run away to rob the carts.",
+   "Whoever still has an army in the morning wins."
   ],
-  "key": "1d3086e397ec"
+  "key": "cdb599053cc1"
  },
  "sonpet_truth": {
   "s": 43.72,
@@ -3802,26 +3800,26 @@
   "key": "81f17efcf6f3"
  },
  "threekings_story": {
-  "s": 32.85,
+  "s": 35.23,
   "at": [
    0.04,
-   3.38,
-   8.8,
-   17.21,
-   22.14,
-   24.99,
-   30.01
+   4.93,
+   10.66,
+   19.62,
+   24.42,
+   27.3,
+   32.38
   ],
   "say": [
-   "You are Samrat Samudragupta.",
-   "Your father chose you before all others, and not everyone was glad.",
-   "Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati.",
-   "Each has an army about half as large as yours, or larger.",
-   "Together they are too many.",
-   "They come to Kaushambi by three roads, and not on the same day.",
+   "Samrat Samudragupta was the new ruler of the Guptas.",
+   "His father had chosen him before all others, and not everyone was glad.",
+   "Now his father was dead, and three kings of the plain thought that he was weak: Achyuta, Nagasena and Ganapati.",
+   "Each had an army about half as large as his, or larger.",
+   "Together they were too many.",
+   "They came to Kaushambi by three roads, and not on the same day.",
    "Meet the first before the second is there."
   ],
-  "key": "d9e32908a8f2"
+  "key": "ac8b2440bcbd"
  },
  "threekings_truth": {
   "s": 52.68,
@@ -3908,30 +3906,28 @@
   "key": "f0cb343c8229"
  },
  "uncle_story": {
-  "s": 38.66,
+  "s": 40.98,
   "at": [
    0.04,
-   3.3,
-   9.85,
-   13.66,
-   18.2,
-   21.9,
-   26.72,
-   31.93,
-   35.57
+   8.47,
+   12.29,
+   18.0,
+   22.37,
+   27.77,
+   33.53,
+   37.88
   ],
   "say": [
-   "You are Pulakeshin the Second.",
-   "When your father died you were a child, and his brother Mangalesha took the throne.",
-   "Only until you are grown, people said.",
-   "Now you are grown, and he wants to give it to his own son.",
-   "So you left Vatapi with a few friends.",
-   "Your uncle has the great army, and it carries your own flag.",
-   "But an army must eat, and his men take their grain from the villages.",
-   "You have a store of grain and a few carts.",
+   "Pulakeshin the Second was a child when his father died, and his father's brother Mangalesha took the throne.",
+   "Only until the boy is grown, people said.",
+   "Now he was grown, and Mangalesha wanted to give the throne to his own son.",
+   "So Pulakeshin left Vatapi with a few friends.",
+   "His uncle had the great army, and it carried Pulakeshin's own flag.",
+   "But an army must eat, and the uncle's men took their grain from the villages.",
+   "Pulakeshin had a store of grain and a few carts.",
    "The villages will follow the one who feeds them."
   ],
-  "key": "4dd48f067ba7"
+  "key": "d6ba4aa42379"
  },
  "uncle_truth": {
   "s": 65.73,
@@ -4012,30 +4008,30 @@
   "key": "20181d37712c"
  },
  "vatapi_story": {
-  "s": 43.13,
+  "s": 43.64,
   "at": [
    0.04,
-   5.71,
-   10.32,
-   14.75,
-   17.83,
-   25.47,
-   32.43,
-   36.38,
-   40.12
+   4.85,
+   9.55,
+   14.01,
+   17.07,
+   25.15,
+   32.08,
+   36.02,
+   39.76
   ],
   "say": [
-   "You are Pulakeshin the Second, and you have been king for more than thirty years.",
-   "You once drove the Pallavas back to the walls of Kanchi.",
-   "Then you marched there again, and three times they threw you back.",
-   "Now they have followed you home.",
-   "Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left.",
-   "The town lies at the mouth of a narrow valley between two rocky hills, and behind it is the lake.",
+   "Pulakeshin the Second had been king for more than thirty years.",
+   "He had once driven the Pallavas back to the walls of Kanchi.",
+   "Then he marched there again, and three times they threw him back.",
+   "Now they had followed him home.",
+   "Their general Paranjothi stood on the plain before Vatapi, the king's capital, with more men than the king had left.",
+   "The town lay at the mouth of a narrow valley between two rocky hills, and behind it was the lake.",
    "Whoever holds the hills looks down into the streets.",
    "Hold both hills and the town until dark.",
-   "At night your men know the paths, and his do not."
+   "At night the men of Vatapi know the paths, and his do not."
   ],
-  "key": "a3af0ce0fe29"
+  "key": "1c8d91809174"
  },
  "vatapi_truth": {
   "s": 67.49,
@@ -4092,7 +4088,7 @@
   "key": "0ee0060f738c"
  },
  "dindori_truth": {
-  "s": 51.01,
+  "s": 50.95,
   "at": [
    0.04,
    2.91,
@@ -4117,9 +4113,9 @@
    "Next day Daud Khan led what was left to Nasik.",
    "Later Maratha books speak of three thousand enemy dead, which nobody has proved.",
    "The treasure had been taken from traders and townspeople.",
-   "The slow train with its twenty loads is our own picture."
+   "The slow train with its thirty loads is our own picture."
   ],
-  "key": "059c593d9663"
+  "key": "9ee0008a6d81"
  },
  "salher_story": {
   "s": 43.08,
@@ -4220,30 +4216,30 @@
   "key": "e1e1f19b75e1"
  },
  "hotdish_story": {
-  "s": 39.07,
+  "s": 39.69,
   "at": [
    0.04,
-   3.35,
-   8.15,
-   15.23,
-   21.32,
-   25.77,
-   29.21,
-   34.11,
-   36.75
+   3.79,
+   8.61,
+   15.64,
+   21.86,
+   26.11,
+   29.52,
+   34.39,
+   37.35
   ],
   "say": [
-   "You are Chandragupta Maurya.",
-   "You are young, and nobody can say for certain where you come from.",
-   "Your teacher Chanakya believes that you can bring down the Nanda king, the richest man in the world.",
-   "You have gathered soldiers, forest people and men who once fought against Alexander.",
-   "And because you are young, you have marched straight at the capital.",
-   "In front of you is Pataliputra.",
-   "Now the gates open, and the army that comes out does not end.",
-   "Today you cannot win.",
-   "You can still lose everything."
+   "Chandragupta Maurya wanted to be king.",
+   "He was young, and nobody can say for certain where he came from.",
+   "His teacher Chanakya believed that he could bring down the Nanda king, the richest man in the world.",
+   "He had gathered soldiers, forest people and men who had once fought against Alexander.",
+   "And because he was young, he marched straight at the capital.",
+   "In front of him was Pataliputra.",
+   "Now the gates opened, and the army that came out did not end.",
+   "This battle cannot be won.",
+   "Everything can still be lost."
   ],
-  "key": "cb92011ab9d0"
+  "key": "91d72f7c2155"
  },
  "hotdish_truth": {
   "s": 44.72,
@@ -4276,28 +4272,28 @@
   "key": "719d1f476320"
  },
  "pataliputra_story": {
-  "s": 36.05,
+  "s": 34.82,
   "at": [
    0.04,
-   3.48,
-   8.84,
-   13.01,
-   15.91,
-   22.47,
-   27.67,
-   33.4
+   4.42,
+   7.62,
+   11.63,
+   14.46,
+   21.04,
+   26.54,
+   32.17
   ],
   "say": [
-   "This time you begin at the edge.",
-   "You are Chandragupta Maurya, and you do not even look at the great city.",
-   "You take a village, and leave people there who hold it.",
-   "Then you take the next one.",
-   "Every village that turns to you sends its grain to your camp and not to King Dhana Nanda.",
-   "His taxes were high, and few people, we are told, are sorry.",
-   "In Pataliputra his general Bhaddasala still has the bigger army.",
+   "This time Chandragupta Maurya began at the edge.",
+   "He did not even look at the great city.",
+   "He took a village, and left people there who held it.",
+   "Then he took the next one.",
+   "Every village that turned to him sent its grain to his camp and not to King Dhana Nanda.",
+   "The king's taxes were high, and few people, we are told, were sorry.",
+   "In Pataliputra his general Bhaddasala still had the bigger army.",
    "But an army has to eat, every day."
   ],
-  "key": "4836a1f5e291"
+  "key": "951760105ddf"
  },
  "pataliputra_truth": {
   "s": 45.11,
@@ -4326,28 +4322,28 @@
   "key": "d0cb44f98aab"
  },
  "seleucus_story": {
-  "s": 36.49,
+  "s": 37.64,
   "at": [
    0.04,
    4.04,
-   10.37,
-   15.35,
-   20.18,
-   25.59,
-   29.27,
-   31.73
+   10.8,
+   15.25,
+   20.7,
+   26.04,
+   29.82,
+   32.28
   ],
   "say": [
    "Seleucus was one of Alexander's generals.",
-   "Now he calls himself king, and he wants back what Alexander once held on the Indus.",
-   "You are Samrat Chandragupta Maurya, and now it is yours.",
-   "He has crossed the river with soldiers who have marched through half the world.",
-   "But he has another enemy at home in the west, and he cannot stay long.",
-   "Every week costs him more than it costs you.",
+   "Now he called himself king, and he wanted back what Alexander had once held on the Indus.",
+   "But now it belonged to Samrat Chandragupta Maurya.",
+   "Seleucus had crossed the river with soldiers who had marched through half the world.",
+   "But he had another enemy at home in the west, and he could not stay long.",
+   "Every week cost him more than it cost the Samrat.",
    "Do not destroy him.",
-   "Show him at three crossings that you are too strong, and then have a tent put up."
+   "Show him at three crossings that the Samrat is too strong, and then have a tent put up."
   ],
-  "key": "ca02302cbcfa"
+  "key": "f8ba679ccd48"
  },
  "seleucus_truth": {
   "s": 41.59,
@@ -4426,51 +4422,197 @@
   "key": "8ff73100b144"
  },
  "diwani_story": {
-  "s": 33.99,
+  "s": 33.86,
   "at": [
    0.04,
-   5.78,
-   13.37,
-   16.58,
-   23.71,
-   28.16,
-   31.4
+   5.11,
+   12.68,
+   15.88,
+   22.83,
+   28.05,
+   31.26
   ],
   "say": [
-   "You are Emperor Krishnadevaraya, and you have ruled for only a few months.",
-   "The Sultan of Bidar has called his lords together, and they are riding south as they do almost every year.",
-   "But it is no longer one army.",
-   "The Sultan rules in name, and each lord has his own land, his own camp and his own plans.",
-   "Your old minister Timmarasu has looked at their tents.",
-   "\"Do not fight five men,\" he says.",
+   "Emperor Krishnadevaraya had ruled for only a few months.",
+   "The Sultan of Bidar had called his lords together, and they were riding south as they did almost every year.",
+   "But it was no longer one army.",
+   "The Sultan ruled in name, and each lord had his own land, his own camp and his own plans.",
+   "The emperor's old minister Timmarasu had looked at their tents.",
+   "\"Do not fight five men,\" he said.",
    "\"Fight one man, five times.\""
   ],
-  "key": "467b5405e269"
+  "key": "c794f07862d5"
  },
  "diwani_truth": {
-  "s": 46.81,
+  "s": 46.97,
   "at": [
    0.04,
    3.23,
    6.95,
    10.43,
    15.64,
-   20.42,
-   28.87,
-   34.22,
-   40.48
+   20.59,
+   29.03,
+   34.38,
+   40.64
   ],
   "say": [
    "What happened in fifteen oh nine.",
    "the armies met at a place called Diwani.",
    "Nobody knows today where it was.",
    "Sultan Mahmud was wounded, and his lords took him back.",
-   "The new king followed them and won again near Kovilkonda.",
+   "The new emperor followed them and won again near Kovilkonda.",
    "Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later.",
    "Mahmud was a ruler without power, held by his own ministers.",
    "Emperor Krishnadevaraya later helped him back to his throne and took a title from it.",
    "It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy."
   ],
-  "key": "e35f1bd69737"
+  "key": "c561001f88b2"
+ },
+ "udayagiri_story": {
+  "s": 36.04,
+  "at": [
+   0.04,
+   5.12,
+   10.15,
+   16.49,
+   20.59,
+   25.17,
+   28.65,
+   32.86
+  ],
+  "say": [
+   "The fort of Udayagiri stands on a mountain near the eastern coast.",
+   "It belonged to the king of Odisha, and ten thousand men held it.",
+   "Only one path led up, so narrow that people had to walk it one behind the other.",
+   "No ladder helped here, and no brave charge.",
+   "But Emperor Krishnadevaraya was before the mountain.",
+   "He had time, and he had stonecutters.",
+   "If there was no road to the gate, he would build one.",
+   "The men above could see every stone that he moved."
+  ],
+  "key": "9737bc0a79c7"
+ },
+ "udayagiri_truth": {
+  "s": 43.78,
+  "at": [
+   0.04,
+   3.04,
+   8.36,
+   17.9,
+   25.4,
+   29.54,
+   33.77,
+   41.33
+  ],
+  "say": [
+   "What happened at Udayagiri.",
+   "Emperor Krishnadevaraya lay before the fort for a year or more.",
+   "The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before.",
+   "He says that the fort was too strong to be taken except by hunger, and then that it was taken by force.",
+   "An aunt of the king of Odisha was captured there.",
+   "She was treated with respect, but she was a prisoner.",
+   "The emperor brought the image of the deity from the temple on the hill to his capital, and built a new temple for it.",
+   "Its ruins still stand at Hampi."
+  ],
+  "key": "24e5ba5650c0"
+ },
+ "kondavidu_story": {
+  "s": 37.79,
+  "at": [
+   0.04,
+   7.25,
+   13.28,
+   17.57,
+   22.12,
+   26.5,
+   28.67,
+   35.53
+  ],
+  "say": [
+   "Behind the hills of Kondavidu sat a son of the king of Odisha, with the best men of his land.",
+   "For weeks the emperor's soldiers had run against the walls, and the walls had won.",
+   "The men were tired, and some already looked towards home.",
+   "Emperor Krishnadevaraya had to find another way.",
+   "His minister Timmarasu had no new cannon for him.",
+   "He had a purse.",
+   "\"Every wall was built by somebody,\" he said, \"and somebody remembers where the small doors are.\"",
+   "Hold the camp while he asks."
+  ],
+  "key": "66546acc06fa"
+ },
+ "kondavidu_truth": {
+  "s": 43.1,
+  "at": [
+   0.04,
+   3.13,
+   7.07,
+   12.87,
+   20.97,
+   24.6,
+   31.51,
+   34.54
+  ],
+  "say": [
+   "What happened at Kondavidu.",
+   "the fort fell in fifteen fifteen.",
+   "Nuniz tells of a battle at a river first, and then of two months of siege.",
+   "He does not know the story of the unguarded eastern gate that Timmarasu found; how old it is we cannot say.",
+   "Prince Virabhadra was taken prisoner.",
+   "He never came home: he died at Vijayanagara, and his father heard of it far away.",
+   "The war went on far to the north.",
+   "In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back."
+  ],
+  "key": "38210f0d9e03"
+ },
+ "raichur_story": {
+  "s": 39.51,
+  "at": [
+   0.04,
+   6.96,
+   11.89,
+   20.8,
+   24.93,
+   29.78,
+   33.38,
+   36.38
+  ],
+  "say": [
+   "Two rivers hold the land of Raichur between them, and for two hundred years kings had fought over it.",
+   "The camp of Emperor Krishnadevaraya lay before the fort.",
+   "Now Ismail Adil Shah of Bijapur had come over the river Krishna with more cannon than the emperor had ever seen.",
+   "His men had dug trenches in the open fields.",
+   "There were Muslims in the emperor's army and Hindus in the other.",
+   "This was about land, not about faith.",
+   "The guns will speak first.",
+   "After that, they are silent for a long time."
+  ],
+  "key": "7c3e5ecc4fed"
+ },
+ "raichur_truth": {
+  "s": 44.72,
+  "at": [
+   0.04,
+   2.82,
+   6.9,
+   11.78,
+   15.62,
+   25.24,
+   30.54,
+   36.8,
+   39.97
+  ],
+  "say": [
+   "What happened at Raichur.",
+   "the guns broke the first line, and the men fled.",
+   "The emperor had those who ran struck down by his own soldiers.",
+   "Then he rode in himself, and the battle turned.",
+   "More than sixteen thousand of his men died, and far more of Bijapur's; many drowned in the river, women and boys among them.",
+   "At last he stopped it and said that people were dying who were not to blame.",
+   "The fort fell twenty days later, after Portuguese shots had cleared the wall.",
+   "The city was promised safety.",
+   "There was robbery all the same, says Nuniz, and later some were punished."
+  ],
+  "key": "42def68691dd"
  }
 }

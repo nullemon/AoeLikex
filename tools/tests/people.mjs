@@ -56,11 +56,11 @@ if (!AIPART) {
   const W = BUILDINGS.wonder.time, w8 = timeFor('wonder', 8).took; ok(`wonder: eight workers ${w8.toFixed(0)} s (should be ${W / 8}), so one alone ${W} s`, about(w8, W / 8, 0.08));
   const m1 = timeFor('barracks', 1, true).took, m3 = timeFor('barracks', 3, true).took, M = BUILDINGS.barracks.time * 1.5 * 0.5;
   ok(`mending half a barracks: one worker ${m1.toFixed(1)} s (should be ${M}), three ${m3.toFixed(1)} s (should be ${M / 3})`, about(m1, M) && about(m3, M / 3, 0.1));
-  ok('times for one worker: house about 25 s, barracks 50, archer tower 60 to 80, hall 150, watchtower 10', BUILDINGS.house.time === 25 && BUILDINGS.barracks.time === 50 && BUILDINGS.tower.time >= 60 && BUILDINGS.tower.time <= 80 && BUILDINGS.town.time === 150 && BUILDINGS.lookout.time === 10 && BUILDINGS.wonder.time >= 600);
+  ok('times for one worker: house 16 s, barracks 35, archer tower 35, hall 90, watchtower 10', BUILDINGS.house.time === 16 && BUILDINGS.barracks.time === 35 && BUILDINGS.tower.time === 35 && BUILDINGS.town.time === 90 && BUILDINGS.lookout.time === 10 && BUILDINGS.wonder.time >= 600);
   // what the panel says
   const g = fresh(), s = g.map.starts[0], b = put(g, 'house', 0, s.x + 9, s.y + 9, false), men = [0, 1, 2].map((k) => g.addUnit('villager', 0, b.tx - 0.6, b.ty + 0.3 + k * 0.5));
   ok('nobody at work: no time can be told', g.workers(b) === 0 && g.timeLeft(b) === Infinity); g.cmdBuild(men, b); run(g, 5);
-  ok(`three at work: ${g.timeLeft(b).toFixed(1)} s left of a house after 5 s`, g.workers(b) === 3 && g.timeLeft(b) < 25 / 3 && g.timeLeft(b) > 25 / 3 - 5.5);
+  ok(`three at work: ${g.timeLeft(b).toFixed(1)} s left of a house after 5 s`, g.workers(b) === 3 && g.timeLeft(b) < BUILDINGS.house.time / 3 && g.timeLeft(b) > BUILDINGS.house.time / 3 - 5.5);
 }
 // ---------------------------------------------------------------- the watchtower
 if (!AIPART) {
@@ -106,5 +106,13 @@ if (!AIPART) { // the fourth resource is called gold for the player; its key sta
   ok('gold: the fourth resource is called Gold, the rock Gold Rock', RES_LABEL.iron === 'Gold' && NODES.iron.name === 'Gold Rock' && 'iron' in p.res);
   ok('gold: "Not enough gold" (' + need + ': ' + said + ')', said === 'Not enough gold');
   ok('gold: nothing a player reads names iron as what he gathers', !/\biron\b/i.test(UNITS.villager.desc + BUILDINGS.storehouse.desc + IMPROVEMENTS.chisels.does + IMPROVEMENTS.chisels.short));
+}
+if (!AIPART) { // no shown text names the key `iron` as a resource: the selling message, and no sentence in the interface puts a raw key into its words
+  const { deal } = await import('../../js/market.js'), { readFileSync } = await import('node:fs'), g = new Game({ size: 64, seed: 2 }), p = g.players[0]; p.res.iron = 0; const said = deal(p, 'sell', 'iron');
+  ok('gold: the market says "' + said + '"', /gold/.test(said) && !/iron/.test(said));
+  const raw = []; for (const f of ['ui', 'main', 'game', 'market', 'input', 'improve', 'towns']) { const src = readFileSync(new URL(`../../js/${f}.js`, import.meta.url), 'utf8'); for (const m of src.matchAll(/[A-Za-z0-9}] \$\{(?:[A-Za-z.]*\.)?(?:res|r|miss)\}|'(?:Not enough|Carrying) ' \+ (?:[a-z.]*\.)?(?:res|r|miss)\b/g)) raw.push(f + ': ' + m[0]); }
+  const words = []; for (const f of ['ui', 'main', 'game', 'market', 'input']) { const src = readFileSync(new URL(`../../js/${f}.js`, import.meta.url), 'utf8'); for (const m of src.matchAll(/'[^'\n]*\b(?:the|of|more|enough|no) iron\b[^'\n]*'/gi)) words.push(f + ': ' + m[0].slice(0, 50)); }
+  ok('gold: no notice speaks of iron as what is gathered (' + (words.join('; ') || 'none') + ')', !words.length);
+  ok('gold: no sentence puts the key of a resource into its words (' + (raw.join('; ') || 'none') + ')', !raw.length);
 }
 console.log(bad ? bad + ' BAD' : 'all well'); process.exit(bad ? 1 : 0);
