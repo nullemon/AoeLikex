@@ -1,0 +1,5 @@
+exit 137  CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:120-123/192 python3 tools/blender/credits.py render-out/start2 steps
+town 822638 faces
+08:24.345  render           | Saved: '/home/user/AoeLikex/render-out/start2/steps-0120.png'
+moment 120 410 s
+Killed
