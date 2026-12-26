@@ -1202,6 +1202,19 @@ export const UNITS = {
     brief: 'The emperor’s general. He leads where the emperor is not.',
     desc: 'The general who led the Chola army to the Ganges. He leads where the emperor is not.',
   },
+  // The River Behind Him (js/missions/rajaraja_river.js): the king of the Western Chalukyas and his spearmen. Stand-in pictures until their own are modelled: docs/places/satyashraya.md
+  satyashraya: {
+    name: 'King Satyashraya', art: 'rajput', hp: 640, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.4,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'King of the Chalukyas. Wounded, he draws back.',
+    desc: 'King of the Western Chalukyas. It is his land that is being crossed. Wounded, he draws back and gathers his men again.',
+  },
+  chalukyaspear: {
+    name: 'Chalukya Spearman', art: 'spearman', hp: 200, atk: 6, armor: 7, range: 0.7, cooldown: 1.6, speed: 2.3, los: 5, pop: 1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { cav: 2.2, chariot: 2.2 },
+    brief: 'Opens the ranks for an elephant that comes alone.',
+    desc: 'In closed ranks his shield turns swords and arrows. He steps aside for an elephant that comes alone and strikes it from the side. An elephant with men on foot beside it breaks his rank for a few moments.',
+  },
   sailor: {
     name: 'Sailor of the Fleet', art: 'spearman', hp: 46, atk: 4, range: 0.6, cooldown: 1.7, speed: 2.7, los: 5, pop: 1,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42,
