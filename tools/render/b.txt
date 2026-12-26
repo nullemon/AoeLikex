@@ -913,3 +913,10 @@ mkdir -p render-out/hallcourt2 && python3 tools/blender/hurt.py render-out/hallc
 mkdir -p render-out/hallcourt2 && python3 tools/blender/hurt.py render-out/hallcourt2 sabha_a3 > render-out/hallcourt2/sabha_a3_hurt.log 2>&1
 mkdir -p render-out/hallcourt2/grow && python3 tools/blender/grow.py render-out/hallcourt2/grow sabha_a3 > render-out/hallcourt2/grow/sabha_a3.log 2>&1
 mkdir -p render-out/hallcourt2 && python3 tools/blender/soak.py render-out/hallcourt2 sabha_a4 > render-out/hallcourt2/sabha_a4_wet.log 2>&1
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:1
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:7
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:5
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:3
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:1
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:7
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:5

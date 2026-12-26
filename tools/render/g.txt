@@ -152,46 +152,6 @@ ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1840-1859/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1860-1879/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1880-1899/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:0
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:1
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:2
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:3
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:4
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:5
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:6
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:7
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:0
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:1
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:2
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:3
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:4
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:5
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:6
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:7
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:0
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:1
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:2
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:3
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:4
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:5
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:6
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:7
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:0
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:1
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:2
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:3
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:4
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:5
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:6
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:7
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:0
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:1
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:2
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:3
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:4
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:5
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:6
-mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:7
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story kondavidu_truth_1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story kondavidu_truth_2
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_truth_2
