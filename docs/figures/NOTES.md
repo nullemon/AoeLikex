@@ -66,7 +66,7 @@ the broken spearman still thrusts as hard as the whole one, only his shield hang
 
 Known: Gupta gold coins show the kings' dress; the coins of the Hunas of India show heads bound long, a moustache and no beard, a band with ribbons (Wikipedia: Gupta Empire, Skandagupta, Alchon Huns). Guessed (ours): all colours and faces, the horses, the belted coats and boots of the Hunas after the usual drawings, the commander without a people, the parasol behind Skandagupta's saddle; stirrups, which neither side had.
 Not liked by the artist: the long heads hardly show at the size of the game, the Hunas are told by coat, bare head and horse cloth; the Huna horses wear the same harness with bells and tassels as Indian horses, which is too rich for them; in the red owner's colour the rust lancer is nearly all red.
-The builders' `hunarider` and `hunaelephant` are not ordered and not made; `skanda` is an older figure.
+`hunarider` and `hunaelephant` have their dress in `gupta.py` but are not rendered (the campaign rests); `skanda` is an older figure.
 
 ## Emperor Rajendra Chola's march to the Ganges (about 1022) and raid on Srivijaya (about 1025). Dress: `tools/blender/rajendra.py`
 
@@ -82,3 +82,18 @@ The builders' `hunarider` and `hunaelephant` are not ordered and not made; `skan
 
 Known: only the names and the wars. Guessed (ours): all dress, colours, faces and arms. King Sangrama's cloth and crown follow the usual descriptions of Javanese and Sumatran sculpture from memory; no source was looked up for them.
 Not liked by the artist: King Mahipala's crown is small at the size of the game; King Indraratha's cloak and turban are in the owner's colour, so green shows only on his men and the sunshade; the forest bowman is dark and his bow is hard to see when he walks.
+
+## The siege of Vellore (1677-78) and the last ride of Chhatrapati Shivaji Maharaj (November 1679). Dress: `tools/blender/vellore.py`
+
+| key | who | sheet | needs |
+|---|---|---|---|
+| `narahari` | Narahari Rudra on foot: blue quilted coat, orange turban, sword and shield | `narahari.png` | foot default; `die` shows `hurt` |
+| `abdullahkhan` | Abdullah Khan on foot, stout, bare grey hair and full beard: plate coat over green cloth, sword and shield | `abdullahkhan.png` | foot default; `die` shows `hurt` |
+| `grainbearer` | Bearer with a sack of rice on his shoulder: bare breast, earth-coloured cloth, head cloth in the owner's colour | `grainbearer.png` | no attack; he only stands, walks, is struck and falls |
+| `bahirji` | Bahirji Naik, mounted: brown coat, dark cloak, green turban, short beard | `bahirji.png` | PACE 3.9; `die` shows `hurt` |
+| `sidhoji` | Sidhoji Nimbalkar, mounted: mail over saffron, white turban | `sidhoji.png` | PACE 3.9; `die` shows `hurt`: he falls in the story, but a legend gets no picture of it |
+| `ranmastkhan` | Ranmast Khan, mounted: mail with gold, spired helmet, dark red cloth, full beard | `ranmastkhan.png` | PACE 3.9; `die` shows `hurt` |
+| `tiredrider` | Tired Maratha rider: worn pale coat, turban in the owner's colour | `tiredrider.png` | PACE 3.9; has `die` and `rot` |
+| `jalnaload` | The load from Jalna on a pack horse, a man leading it | `jalnaload.png` | no attack; state `left`: the horse stands alone with its load, unharmed; `die` shows this |
+
+Known: the names and what they did (`docs/places/vellore.md`, `lastride.md`). Guessed (ours): every face, dress and colour. No ox is used.
