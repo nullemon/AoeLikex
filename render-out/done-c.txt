@@ -731,3 +731,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaray
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story diwani_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_story_3
+AGAIN=4 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story threekings_truth_2
