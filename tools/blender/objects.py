@@ -43,9 +43,9 @@ def even(P, n):
 
 class Thing:
     """Collects meshes: points, faces, and at every point colour (3), metal, gloss, how much it wears."""
-    def __init__(s): s.v, s.f, s.c, s.n = [], [], [], 0; s.inst = []
+    def __init__(s): s.v, s.f, s.c, s.n = [], [], [], 0; s.inst = []; s.S = 1.          # S: a stretch along the axes, for things too thin when small
     def add(s, P, F, stuff, wear=.5, M=None):
-        P = np.asarray(P, float).reshape(-1, 3); P = P if M is None else P @ M[:3, :3].T + M[:3, 3]; col, met, ro = stuff; C = np.zeros((len(P), 6)); C[:, :3] = lin(col) if isinstance(col, str) else np.asarray(col).reshape(-1, 3); C[:, 3] = np.ravel(met); C[:, 4] = np.ravel(ro); C[:, 5] = wear; s.v.append(P); s.f.append(np.asarray(F) + s.n); s.c.append(C); s.n += len(P); return s
+        P = np.asarray(P, float).reshape(-1, 3); P = P if M is None else P @ M[:3, :3].T + M[:3, 3]; col, met, ro = stuff; C = np.zeros((len(P), 6)); C[:, :3] = lin(col) if isinstance(col, str) else np.asarray(col).reshape(-1, 3); C[:, 3] = np.ravel(met); C[:, 4] = np.ravel(ro); C[:, 5] = wear; s.v.append(P * s.S); s.f.append(np.asarray(F) + s.n); s.c.append(C); s.n += len(P); return s
     def grid(s, P, stuff, wear=.5, cu=False, cv=False, M=None, thick=0, caps=False):
         """P: (nu, nv, 3); cu, cv: joined round; thick: gives the sheet a back."""
         nu, nv = P.shape[:2]; I = np.arange(nu * nv).reshape(nu, nv); I = np.vstack([I, I[:1]]) if cu else I; I = np.hstack([I, I[:, :1]]) if cv else I; F = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); s.add(P, F, stuff, wear, M)
@@ -141,12 +141,12 @@ def torus(R0, r, n=16, m=6): a, b = np.linspace(0, TAU, n, endpoint=False), np.l
 
 def shivaji(t):
     """The plain deep orange flag with two tails on a war spear."""
-    nu, nv = 520, 330; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing='ij'); W, Ht = 3.35, 1.95; L = 1 - .40 * (1 - np.abs(2 * v - 1)) ** .92; x = u * L * W; ph = x * 2.45 - v * 1.2; amp = .27 * sm(x / .9) * (1 + .16 * x); y = amp * np.sin(ph) + .05 * sm(x) * np.sin(2.1 * ph + 1.6 + v * 2.4) + .016 * np.sin(x * 11 + v * 6) * sm(x / .5); xs = x * .86 + .045 * np.cos(ph) * sm(x); drop = .035 * x ** 1.9 + .035 * x * np.sin(ph * .8 + .5); z = Ht * (v - .5) * (1 - .035 * x) - drop
-    for vv, k in ((1, 1), (0, .8), (.5, .4)): e = np.exp(-((v - vv) / .16) ** 2) * np.exp(-x / .55) * k; y += .040 * e * np.sin((x + (vv - v) * 1.3) * 26)
-    P = np.stack([xs + .055, y, z + 2.12], -1); d = np.minimum.reduce([v * Ht, (1 - v) * Ht, (1 - u) * L * W * .86]); hem = d < .075; st = (np.abs(d - .082) < .007) & ((np.where(np.abs(v - .5) > .44, x, v * Ht) * 26) % 1 < .62); seam = np.abs(((v * 3) % 1) - .5) > .4965; seam &= (v > .1) & (v < .9); wv = .0012 * (np.sin(u * nu * .85) + np.sin(v * nv * .85)); age = noise((nu, nv), 42, 4) * .10 + noise((nu, nv), 7, 5) * .035; c = mixc('#dc5f0c', '#9a3008', np.clip(hem * .42 + st * .4 + seam * .3 + age + .10 + .16 * sm(1 - x / .35), 0, 1)); c = c * (1 + .10 * sm((x - 1.4) / 1.4))[..., None]
-    t.grid(raised(P, .008 * hem + .006 * st + wv), (c, 0, .86), .25, thick=.012)
+    nu, nv = 520, 330; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing='ij'); W, Ht = 3.35, 1.95; L = 1 - .40 * (1 - np.abs(2 * v - 1)) ** .92; x = u * L * W; ph = x * 2.9 - v * 1.5; amp = .40 * sm(x / .8) * (1 + .12 * x); y = amp * (np.sin(ph) + .22 * np.sin(2 * ph + .6)) + .085 * sm(x) * np.sin(2.1 * ph + 1.6 + v * 3.4) + .022 * np.sin(x * 9 + v * 7) * sm(x / .5); xs = x * .82 + .085 * np.cos(ph) * sm(x); drop = .035 * x ** 1.9 + .035 * x * np.sin(ph * .8 + .5); z = Ht * (v - .5) * (1 - .035 * x) - drop
+    for vv, k in ((1, 1), (0, .8), (.5, .4)): e = np.exp(-((v - vv) / .16) ** 2) * np.exp(-x / .55) * k; y += .065 * e * np.sin((x + (vv - v) * 1.3) * 26)
+    P = np.stack([xs + .055, y, z + 2.12], -1); d = np.minimum.reduce([v * Ht, (1 - v) * Ht, (1 - u) * L * W * .86]); hem = d < .115; st = ((np.abs(d - .098) < .008) | (np.abs(d - .020) < .007)) & ((np.where(np.abs(v - .5) > .44, x, v * Ht) * 26) % 1 < .62); seam = np.abs(((v * 3) % 1) - .5) > .4965; seam &= (v > .1) & (v < .9); wv = .0012 * (np.sin(u * nu * .85) + np.sin(v * nv * .85)); age = noise((nu, nv), 42, 4) * .10 + noise((nu, nv), 7, 5) * .035; c = mixc('#e0680a', '#963c06', np.clip(hem * .45 + st * .4 + seam * .3 + age + .10 + .16 * sm(1 - x / .35), 0, 1)); c = c * (1 + .10 * sm((x - 1.4) / 1.4))[..., None]
+    t.grid(raised(P, .024 * nd.gaussian_filter(hem * 1., 1.5) - .012 * st + 1.6 * wv), (c, 0, .80), .30, thick=.026)
     # sleeve with ties, spear shaft of bamboo, blade, tassel of black hair
-    t.lathe([(.058, 1.13), (.064, 1.16), (.062, 2.1), (.064, 3.08), (.058, 3.11)], ('#a83a08', 0, .86), n=28, wave=lambda a, k: 1 + .05 * np.sin(a * 5 + k * 14), sub=16)
+    t.lathe([(.058, 1.13), (.064, 1.16), (.062, 2.1), (.064, 3.08), (.058, 3.11)], ('#b4500a', 0, .86), n=28, wave=lambda a, k: 1 + .05 * np.sin(a * 5 + k * 14), sub=16)
     nodes = [.02, .60, 1.18, 1.86, 2.5, 3.1]; q = np.linspace(-.5, 3.42, 500); rr = .040 + sum(.0085 * np.exp(-((q - n) / .016) ** 2) - .004 * np.exp(-((q - n - .035) / .02) ** 2) for n in nodes); age = np.stack([np.repeat(noise((500, 1), (9, 1), 3), 28, 1) * .12 + noise((500, 28), (40, 1), 6, ('nearest', 'wrap')) * .14 + sum(.6 * np.exp(-((q - n) / .02) ** 2) for n in nodes)[:, None]], 0)[0]; a = np.linspace(0, TAU, 28, endpoint=False)
     t.grid(np.stack([rr[:, None] * np.cos(a), rr[:, None] * np.sin(a), np.repeat(q[:, None], 28, 1)], -1), (mixc('#a9793a', '#4e2f12', np.clip(.30 + age, 0, 1)), 0, .42), .6, cv=True)
     t.lathe([(.046, -.52), (.056, -.50), (.052, -.38), (.044, -.32)], BRASS, n=24); t.lathe([(.046, -.51), (.034, -.6), (.006, -.80)], IRON, n=20, caps=True)

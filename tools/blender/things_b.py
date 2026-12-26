@@ -30,11 +30,11 @@ def lion_body():
 def ashoka(t):
     """A pillar of polished sandstone with bell capital, slab and one sitting lion, after Vaishali and Lauriya Nandangarh; the shaft shortened."""
     stone = lambda sh, sd: mixc('#b8926a', '#7d5b3e', np.clip(.35 + .16 * noise(sh, (20, 26), sd, ('nearest', 'wrap')) + .10 * noise(sh, 3, sd + 1, ('nearest', 'wrap')) + .9 * sm((noise(sh, (9, 30), sd + 2, ('nearest', 'wrap')) - 1.5) / 1.2) * .5, 0, 1)); n, m = 500, 240; s = np.linspace(0, 1, n)[:, None]; a = np.linspace(0, TAU, m, endpoint=False)[None]
-    r = .335 - .055 * s; t.grid(np.stack([r * np.cos(a), r * np.sin(a), (-1.05 + 1.60 * s) * np.ones((1, m))], -1), (stone((n, m), 1), 0, .20), .5, cv=True)
+    r = .335 - .055 * s; t.grid(np.stack([r * np.cos(a), r * np.sin(a), (-.30 + .85 * s) * np.ones((1, m))], -1), (stone((n, m), 1), 0, .20), .5, cv=True)
     pr = even(spline([(.262, .52), (.315, .54), (.318, .575), (.272, .595), (.30, .62), (.41, .68), (.475, .78), (.455, .90), (.375, 1.03), (.320, 1.10)], 16), 300); lob = np.abs(np.sin(a * 8)) ** .45; k = np.linspace(0, 1, 300)[:, None]; on = sm((k - .20) / .10) * sm((.985 - k) / .05); rr = pr[:, 0][:, None] * (1 + on * (.085 * lob - .070)) + .012 * on * (np.abs(np.sin(a * 8)) > .93); t.grid(np.stack([rr * np.cos(a), rr * np.sin(a), pr[:, 1][:, None] * np.ones((1, m))], -1), (stone((300, m), 5), 0, .20), .7, cv=True)
     def cord(z, R0, w): q = np.linspace(0, TAU, 420, endpoint=False)[None]; b = np.linspace(0, TAU, 16, endpoint=False)[:, None]; ww = w * (1 + .16 * np.sin(q * 54 + b * 2)); t.grid(np.stack([(R0 + ww * np.cos(b)) * np.cos(q), (R0 + ww * np.cos(b)) * np.sin(q), z + ww * np.sin(b)], -1).transpose(1, 0, 2), ('#ab865f', 0, .24), .7, cu=True, cv=True)
     cord(1.125, .335, .034); cord(.56, .318, .024); q = np.linspace(0, TAU, 700, endpoint=False); X = np.linspace(0, 1, 60)[:, None]; hh = .010 * np.zeros((60, 700)); geese = np.zeros((60, 700)); u = (q[None] / TAU * 14) % 1 * 2 - 1; v = X * 2 - 1          # little geese in a row round the drum
-    geese = np.maximum.reduce([1 - ((u + .10) / .46) ** 2 - ((v + .10) / .36) ** 2, 1 - ((u - .34) / .10) ** 2 - ((v - .28) / .42) ** 2, 1 - ((u - .45) / .17) ** 2 - ((v - .62) / .15) ** 2, 1 - ((u + .55) / .22) ** 2 - ((v - .08) / .13) ** 2, 1 - ((u + .02) / .035) ** 2 - ((v + .62) / .28) ** 2, 1 - ((u - .16) / .035) ** 2 - ((v + .62) / .28) ** 2]); H = .030 * np.sqrt(np.clip(geese, 0, 1)) + .014 * (np.abs(v) > .90); rz = .455 + H; t.grid(np.stack([rz * np.cos(q), rz * np.sin(q), (1.155 + .20 * X) * np.ones((1, 700))], -1), (stone((60, 700), 8), 0, .22), .8, cv=True); t.lathe([(.02, 1.357), (.45, 1.357), (.468, 1.350)], ('#ab865f', 0, .22), n=120, sub=4); t.lathe([(.30, 1.15), (.46, 1.153)], ('#90704e', 0, .25), n=120, sub=2)
+    geese = np.maximum.reduce([1 - ((u + .10) / .46) ** 2 - ((v + .10) / .36) ** 2, 1 - ((u - .34) / .10) ** 2 - ((v - .28) / .42) ** 2, 1 - ((u - .45) / .17) ** 2 - ((v - .62) / .15) ** 2, 1 - ((u + .55) / .22) ** 2 - ((v - .08) / .13) ** 2, 1 - ((u + .02) / .035) ** 2 - ((v + .62) / .28) ** 2, 1 - ((u - .16) / .035) ** 2 - ((v + .62) / .28) ** 2]); H = .030 * np.sqrt(np.clip(geese, 0, 1)) + .014 * (np.abs(v) > .90); rz = .53 + H; t.grid(np.stack([rz * np.cos(q), rz * np.sin(q), (1.155 + .20 * X) * np.ones((1, 700))], -1), (stone((60, 700), 8), 0, .22), .8, cv=True); t.lathe([(.02, 1.357), (.525, 1.357), (.543, 1.350)], ('#ab865f', 0, .22), n=120, sub=4); t.lathe([(.30, 1.15), (.535, 1.153)], ('#90704e', 0, .25), n=120, sub=2)
     # the lion
     head = V(.16, 0, 1.13)
     def curls(v, n):
@@ -42,9 +42,9 @@ def ashoka(t):
         for y in (-1, 1): e = np.linalg.norm((v - V(.292, y * .078, 1.180)) / V(.03, .030, .017), axis=1); eye = eye - .010 * np.exp(-((e - 1.25) / .3) ** 2)
         mouth = -.018 * np.exp(-((v[:, 2] - 1.048 + .10 * np.abs(v[:, 1])) / .009) ** 2) * (v[:, 0] > .25) * (np.abs(v[:, 1]) < .085); nose = -.010 * np.exp(-(v[:, 1] / .006) ** 2) * (v[:, 0] > .33) * (v[:, 2] < 1.09) * (v[:, 2] > 1.045); wh = -.006 * (np.abs(((v[:, 2] - 1.06) / .017) % 1 - .5) < .14) * (v[:, 0] > .29) * (v[:, 0] < .37) * (np.abs(v[:, 1]) > .03) * (v[:, 2] < 1.11) * (v[:, 2] > 1.055)
         toes = sum(-.014 * np.exp(-((np.abs(v[:, 1]) - y0) / .007) ** 2) for y0 in (.110, .137, .164)) * (v[:, 2] < .10) * (v[:, 0] > .255); return mane * (.030 * lock - .006) + eye + mouth + nose + wh + toes
-    cast(lion_body(), None, t, move(-.02, 0, 1.36) @ scale(1.42), .20, paint=lambda v, n: mixc('#bd976e', '#8d6846', np.clip(.35 + .25 * np.sin(v[:, 0] * 9 + v[:, 2] * 5) * .5, 0, 1)), relief=curls)
+    cast(lion_body(), None, t, move(-.02, 0, 1.36) @ scale(1.60), .20, paint=lambda v, n: mixc('#bd976e', '#8d6846', np.clip(.35 + .25 * np.sin(v[:, 0] * 9 + v[:, 2] * 5) * .5, 0, 1)), relief=curls)
     # two steps at the foot
-    for h, w in ((-1.27, .66), (-1.13, .50)): box(t, (-w, -w, h), (w, w, h + .15), ('#94704c', 0, .45), bevel=.03)
+    for h, w in ((-.52, .68), (-.38, .52)): box(t, (-w, -w, h), (w, w, h + .15), ('#94704c', 0, .45), bevel=.03)
     return dict(yaw=-52, pitch=11)
 
 
@@ -68,6 +68,7 @@ def sanga(t):
 
 def durgavati(t):
     """The goad of an elephant driver: a point and a curved beak of steel, chiselled and gilt, on a long shaft with bands and a tassel."""
+    t.S = V(1.22, 1.22, .92)
     nodes = np.linspace(-1.5, .95, 700); sq = nodes[:, None]; a = np.linspace(0, TAU, 48, endpoint=False)[None]; r = .135 + .014 * np.sin((sq + 1.5) / 2.45 * math.pi); bands = np.zeros((700, 1)); eds = np.zeros((700, 1))
     for c, h in ((-1.5, -1.34), (-.80, -.66), (-.10, .04), (.42, .56), (.80, .95)): bands = np.maximum(bands, (sq > c) & (sq < h)); eds = np.maximum(eds, np.exp(-((sq - c - .012) / .010) ** 2) + np.exp(-((sq - h + .012) / .010) ** 2))
     w = (sq * 3.2 + a / TAU * 2) % 1; spiral = np.abs(w - .5) < .20; v_ = (w - .30) / .40; orn = (spiral & (bands < .5)) * (np.abs(((sq * 9 + a / TAU * 3) % 1) - .5) < .16); green = lin('#12603c') * (1 + .12 * noise((700, 48), 9, 3, ('nearest', 'wrap')))[..., None]; c = np.where(spiral[..., None], lin('#b8231a'), green); ln = np.abs(np.abs(w - .5) - .20) < .030; c = np.where(ln[..., None], lin('#e2b04a'), c); c = np.where(orn[..., None] > 0, lin('#f0d58c'), c); bb = (bands > 0) * np.ones((1, 48)); c = np.where(bb[..., None] > 0, lin('#d9a23c'), c); lv = bb * leafwork(a / TAU * 6, ((sq * 6.2) % 1)); P = np.stack([r * np.cos(a), r * np.sin(a), sq * np.ones((1, 48))], -1); H = .018 * bands + .022 * eds + .006 * ln - .006 * lv; c = np.where(lv[..., None] > 0, lin('#7c4f14'), c); t.grid(raised(P, H if normals(P, cv=True)[9, 0, 0] > 0 else -H, cv=True), (c, np.maximum(bb, ln * .9), np.where(bb > 0, .28, .26)), .5, cv=True, caps=True)

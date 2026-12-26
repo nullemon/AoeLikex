@@ -10,7 +10,7 @@ As of 26 December 2026. Details of each figure: `NOTES.md`.
 
 ## Rendering now
 - **Vellore:** narahari, abdullahkhan, grainbearer
-- **The Last Ride:** bahirji, sidhoji, ranmastkhan, tiredrider, jalnaload
+- **The Last Ride:** bahirji, sidhoji, jalnaload
 - **Mended:** oldrani
 
 ## Open, resting ("Coming soon")
@@ -18,6 +18,7 @@ As of 26 December 2026. Details of each figure: `NOTES.md`.
 - Not begun: the figures for Tipu Sultan
 
 ## Not here
+- ranmastkhan and tiredrider are rendered on claude/figures-2 (dress: `tools/blender/vellore.py`).
 - jinjicart, wargate_rollers, jarcart, buildings and walls belong to claude/figures-2. The Elephant Guard is dropped.
 
 ## Other work on this branch

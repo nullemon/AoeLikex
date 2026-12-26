@@ -53,26 +53,18 @@ def feather(t, a, b, w, side, seed=0, bend=.12):
 
 def chandragupta(t):
     """The great bow of a Mauryan archer, as long as the man: one stave, bound with cord and bands, a hempen string, two peacock feathers at the grip."""
-    q = even(spline([(-.10, 0, 2.02), (.045, 0, 1.93), (.20, 0, 1.68), (.44, 0, 1.12), (.56, 0, .52), (.585, 0, 0), (.56, 0, -.52), (.44, 0, -1.12), (.20, 0, -1.68), (.045, 0, -1.93), (-.10, 0, -2.02)], 30), 700); s = np.linspace(-1, 1, 700); r = .112 * np.clip(1.06 - np.abs(s) ** 2.4 * .72, .2, 1); T, N, B = frames(q, up=(0, 1, 0)); a = np.linspace(0, TAU, 36, endpoint=False); P = q[:, None] + r[:, None, None] * (np.cos(a)[None, :, None] * B[:, None] * .80 + np.sin(a)[None, :, None] * N[:, None] * 1.12); band = np.zeros(700); red = np.zeros(700)
+    q = even(spline([(-.10, 0, 2.02), (.045, 0, 1.93), (.20, 0, 1.68), (.44, 0, 1.12), (.56, 0, .52), (.585, 0, 0), (.56, 0, -.52), (.44, 0, -1.12), (.20, 0, -1.68), (.045, 0, -1.93), (-.10, 0, -2.02)], 30), 700); s = np.linspace(-1, 1, 700); r = .160 * np.clip(1.06 - np.abs(s) ** 2.4 * .72, .2, 1); T, N, B = frames(q, up=(0, 1, 0)); a = np.linspace(0, TAU, 36, endpoint=False); P = q[:, None] + r[:, None, None] * (np.cos(a)[None, :, None] * B[:, None] * .80 + np.sin(a)[None, :, None] * N[:, None] * 1.12); band = np.zeros(700); red = np.zeros(700)
     for c in (.17, .36, .55, .74, .885): band = np.maximum(band, np.abs(np.abs(s) - c) < .013); red = np.maximum(red, np.abs(np.abs(s) - c) < .032)
     band = np.maximum(band, np.abs(s) > .985); grain = noise((700, 36), (26, 1.3), 3, ('nearest', 'wrap')) * .20 + noise((700, 36), (60, 6), 4, ('nearest', 'wrap')) * .12; wood = mixc('#8a4d1e', '#3c1d0a', np.clip(.32 + grain, 0, 1)); b2 = band[:, None, None]; r2 = (red * (1 - band))[:, None, None]; c = wood * (1 - r2) * (1 - b2) + lin('#a3170e') * r2 + lin(GOLD[0]) * b2; H = .014 * band[:, None] + red[:, None] * (.008 + .006 * np.sin(s * 900)[:, None]); t.grid(raised(P, H * np.ones((1, 36)), cv=True), (c, band[:, None] * np.ones(36), (.36 + .4 * red - .45 * band * red)[:, None] * np.ones(36)), .5, cv=True, caps=True)
-    for h in np.linspace(-.235, .235, 24): i = int((h / 2.32 + .5) * 699); t.tube([q[i] + (r[i] * 1.10 + .012) * (math.cos(x) * B[i] * .84 + math.sin(x) * N[i] * 1.12) + T[i] * .010 * x / 3 for x in np.linspace(0, TAU, 18, endpoint=False)], .0125, ('#8f160d', 0, .75), n=7, sub=2, closed=True)
-    e0, e1 = q[14], q[-15]; t.tube([e0 + (-.02, 0, .0), (-.012, 0, 1.4), (-.012, 0, -1.4), e1 + (-.02, 0, .0)], .026, ('#e6d6ac', 0, .6), n=10, sub=8)
+    for h in np.linspace(-.34, .34, 30): i = int((h / 2.32 + .5) * 699); t.tube([q[i] + (r[i] * 1.22 + .012) * (math.cos(x) * B[i] * .84 + math.sin(x) * N[i] * 1.12) + T[i] * .010 * x / 3 for x in np.linspace(0, TAU, 18, endpoint=False)], .0125, ('#8f160d', 0, .75), n=7, sub=2, closed=True)
+    e0, e1 = q[14], q[-15]; t.tube([e0 + (-.02, 0, .0), (-.012, 0, 1.4), (-.012, 0, -1.4), e1 + (-.02, 0, .0)], .036, ('#e6d6ac', 0, .6), n=10, sub=8)
     for i in (14, 685): [t.tube([q[i] + T[i] * (k * .022) + (r[i] + .014) * (math.cos(x) * B[i] * .9 + math.sin(x) * N[i] * 1.1) for x in np.linspace(0, TAU, 14, endpoint=False)], .0135, ('#e6d6ac', 0, .6), n=7, sub=2, closed=True) for k in (-1, 0, 1)]
     for h in (-.16, 0, .16): t.tube([(-.012 + .022 * math.cos(x), .022 * math.sin(x), h * .6) for x in np.linspace(0, TAU, 12, endpoint=False)], .012, ('#a3170e', 0, .75), n=6, sub=2, closed=True)
     feather(t, (.60, -.09, -.20), (1.28, -.16, -1.40), .33, (1, 0, .2), 1, -.10); feather(t, (.58, -.12, -.22), (.80, -.20, -1.72), .33, (1, 0, .1), 2, -.06); tassel(t, (.60, -.12, -.14), .30, .055, ('#a3170e', 0, .75), GOLD, 4); return dict(yaw=0, pitch=10, roll=16)
 
 
-def relief_of(form, n=300):
-    """A height field of sealforms.py as something to lay on a round plate: heights 0..1 on n x n, inside the unit circle."""
-    import sealforms as SF
-    SF.K = 5; d = getattr(SF, form)(); q = np.argwhere(d.m)[::7].astype(float); c = q.mean(0)
-    for i in range(300): e = q - c; j = np.argmax((e ** 2).sum(1)); c = c + e[j] / (i + 2)
-    far = np.sqrt(((q - c) ** 2).sum(1).max()); y, x = np.mgrid[1:-1:n * 1j, -1:1:n * 1j]; h = nd.map_coordinates(nd.gaussian_filter(np.where(d.m, d.h, 0), 1.2), [c[0] - y * far, c[1] + x * far], order=1); return np.clip(h / np.percentile(d.h[d.m], 98), 0, 1.2)
-
-
 def pulakeshin(t):
-    """A deed on copper: long plates threaded on a ring, the ring closed with a seal that bears a boar. The writing is only hinted at with lines."""
+    """A deed on copper: long plates threaded on a ring, the ring closed with a round seal left blank. The writing is only hinted at with lines."""
     W, D = 2.55, 1.18; nx, ny = 460, 230
     for k in range(4):
         ang = (-15, -4, 6, 15)[k]; M = move(-.98, 0, .10 * k) @ turn('z', ang) @ move(.98, 0, 0); x, y = np.meshgrid(np.linspace(-W / 2, W / 2, nx), np.linspace(-D / 2, D / 2, ny), indexing='ij'); q = lambda a, h: np.minimum(h - np.abs(a), 1); ex, ey = W / 2 - np.abs(x), D / 2 - np.abs(y); e = np.minimum(ex, ey); cor = np.hypot(np.maximum(.10 - ex, 0), np.maximum(.10 - ey, 0)); hole = np.hypot(x + .98, y); wob = .020 * noise((nx, ny), 60, k) + .004 * noise((nx, ny), 12, 9 + k); z = wob + .034 * sm((.075 - e) / .04) + .026 * sm((.125 - hole) / .03)
@@ -80,7 +72,7 @@ def pulakeshin(t):
         t.grid(np.stack([xs, ys, np.where(keep, z, -.02)], -1), (np.where(keep[..., None], c, .003), m, r), .8, M=M, thick=.040)
     Mr = move(-1.02, 0, .17) @ turn('x', 90) @ turn('y', 0); rr = .46; t.tube([(-.98 - rr * .86 + rr * math.cos(a), 0 + .03 * math.sin(a), .17 + rr * .72 * math.sin(a)) for a in np.linspace(0, TAU, 60, endpoint=False)], .056, ('#9a5230', 1, .36), n=20, sub=2, closed=True)
     # the seal: a thick round cake on the ring, turned up to us
-    n = 260; y, x = np.mgrid[1:-1:n * 1j, -1:1:n * 1j]; rad = np.hypot(x, y); h = relief_of('boar', n); hh = np.zeros((n, n)); f = .72; hh = nd.map_coordinates(h, [(1 - y / f) / 2 * (n - 1), (x / f + 1) / 2 * (n - 1)], order=1, cval=0); r1 = np.linspace(0, 1, 170)[:, None]; a = np.linspace(0, TAU, 420, endpoint=False)[None]; X, Y = r1 * np.cos(a), r1 * np.sin(a); H = nd.map_coordinates(hh, [(1 - Y) / 2 * (n - 1), (X + 1) / 2 * (n - 1)], order=1); rim = np.exp(-((r1 - .90) / .045) ** 2) + .6 * np.exp(-((r1 - .78) / .015) ** 2); z = .09 * H + .10 * rim - .25 * sm((r1 - .955) / .045); G = np.clip(.75 * H + .8 * rim, 0, 1); S = .50; Ms = move(-2.02, -.06, .20) @ turn('z', -8) @ turn('x', 12) @ scale(S); t.grid(np.stack([X, Y, z], -1), blend(('#6d3820', 1, .42), ('#cf7a4c', 1, .32), G), .8, cv=True, M=Ms); t.lathe([(1.0, -.12), (1.02, -.20), (.98, -.32), (.4, -.36)], ('#8a4a2a', 1, .4), n=80, M=Ms, caps=True); return dict(yaw=14, pitch=52)
+    n = 260; y, x = np.mgrid[1:-1:n * 1j, -1:1:n * 1j]; rad = np.hypot(x, y); hh = .06 * noise((n, n), 14, 6); r1 = np.linspace(0, 1, 170)[:, None]; a = np.linspace(0, TAU, 420, endpoint=False)[None]; X, Y = r1 * np.cos(a), r1 * np.sin(a); H = nd.map_coordinates(hh, [(1 - Y) / 2 * (n - 1), (X + 1) / 2 * (n - 1)], order=1); rim = np.exp(-((r1 - .90) / .045) ** 2) + .6 * np.exp(-((r1 - .78) / .015) ** 2); z = .09 * H + .10 * rim - .25 * sm((r1 - .955) / .045); G = np.clip(.75 * H + .8 * rim, 0, 1); S = .50; Ms = move(-2.02, -.06, .20) @ turn('z', -8) @ turn('x', 12) @ scale(S); t.grid(np.stack([X, Y, z], -1), blend(('#6d3820', 1, .42), ('#cf7a4c', 1, .32), G), .8, cv=True, M=Ms); t.lathe([(1.0, -.12), (1.02, -.20), (.98, -.32), (.4, -.36)], ('#8a4a2a', 1, .4), n=80, M=Ms, caps=True); return dict(yaw=14, pitch=52)
 
 
 def arcway(L, curve, n):
@@ -130,11 +122,12 @@ def prithviraj(t):
 
 def hammir(t):
     """One leaf of a fort gate: heavy planks under iron bands, with long spikes against elephants; the top follows the pointed arch."""
+    t.S = V(1.18, 1, 1)
     top = lambda x: 2.05 + 1.02 * np.sin(np.clip((x + 1) / 2, 0, 1) ** .72 * math.pi / 2)          # the leaf hangs at the left, the arch rises to the right
     for k in range(5):
         x0, x1 = -1 + k * .4, -1 + (k + 1) * .4 - .012; n, m = 60, 420; X, S = np.meshgrid(np.linspace(x0, x1, n), np.linspace(0, 1, m), indexing='ij'); Z = -1.6 + (top(X) + 1.6 - .06) * S; b = np.minimum(X - x0, x1 - X); g = noise((n, m), (1.4, 40), k) * .17 + noise((n, m), (6, 80), 30 + k) * .12; Y = -.10 + .022 * np.exp(-(b / .012) ** 2) + .006 * g; c = mixc('#7b4a26', '#321a0b', np.clip(.40 + g * 1.3 + .3 * sm((-.9 - Z) / .7), 0, 1)); t.grid(np.stack([X, Y, Z], -1), (c, 0, .62), .5, thick=-.18 if False else .18)
     # a frame of iron along the edge
-    out = [(-.985, -1.60)] + [(x, float(top(np.array(x))) - .02) for x in np.linspace(-.985, .985, 30)] + [(.985, -1.60)]; t.slab(out, .20, ('#4a2a14', 0, .7), move(0, 0, 0) @ turn('x', 90) @ move(0, 0, -.02), .5, .02, soft=False)
+    out = [(-.985, -1.60)] + [(x, float(top(np.array(x))) - .02) for x in np.linspace(-.985, .985, 30)] + [(.985, -1.60)]; t.slab(out, .34, ('#4a2a14', 0, .7), move(0, .07, 0) @ turn('x', 90) @ move(0, 0, -.02), .5, .02, soft=False)
     edge = [(-1.0, -1.62)] + [(-1.0, float(top(np.array(-1.))) )] + [(x, float(top(np.array(x)))) for x in np.linspace(-.94, 1, 26)] + [(1.0, -1.62)]; q = even(np.array(edge + [edge[0]], float), 700); d = np.gradient(q, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); nn = np.stack([d[:, 1], -d[:, 0]], 1); X = np.linspace(-.02, .15, 12); P = np.stack([q[:, 0, None] + nn[:, 0, None] * X, np.full((700, 12), -.128) - .012 * np.sin(np.linspace(0, math.pi, 12)), q[:, 1, None] + nn[:, 1, None] * X], -1); rust = np.clip(.25 + .35 * noise((700, 12), (14, 4), 5), 0, 1); c, mm, r = blend(('#4a4a4b', 1, .44), ('#5e2f18', 0, .8), rust); N = normals(P)[5, 5, 1]; t.grid(P if N < 0 else P[:, ::-1], (c if N < 0 else c[:, ::-1], mm if N < 0 else mm[:, ::-1], r if N < 0 else r[:, ::-1]), .9, thick=.03)
     for i in range(12, 700, 21): p = q[i] + nn[i] * .065; t.ball((p[0], -.145, p[1]), (.030, .024, .030), DARKSTEEL, n=12)
     for h in (-1.12, -.42, .28, .98, 1.68):          # bands across, each with its row of spikes
@@ -144,7 +137,7 @@ def hammir(t):
             if i < 4: [t.ball((x + .195, -.160, h + z), .026, DARKSTEEL, n=12) for z in (-.055, .055)]
     M = move(.60, -.18, -.08) @ turn('x', 90); t.lathe([(.16, 0), (.155, .03), (.08, .05), (.05, .09)], BRASS, n=48, M=M, caps=True); t.tube([(.60 + .19 * math.sin(a), -.27 - .02 * math.cos(a), -.27 + .19 * math.cos(a)) for a in np.linspace(0, TAU, 40, endpoint=False)], .034, BRASS, sub=2, closed=True)
     for z in (-1.72, 2.02): t.lathe([(.075, 0), (.085, .03), (.075, .20), (.05, .24)] if z < 0 else [(.085, 0), (.075, .16), (.06, .22), (.02, .24)], IRON, n=24, M=move(-.93, -.02, z), caps=True)
-    return dict(yaw=-32, pitch=10)
+    return dict(yaw=-41, pitch=13)
 
 
 def krishnadevaraya(t):
