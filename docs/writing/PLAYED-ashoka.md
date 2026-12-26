@@ -49,3 +49,7 @@ On Easy yes, in 4:44, with one decision about every ten seconds. On Standard pro
 - I did not check any history against books. Dates and numbers are repeated from the game.
 - The fault with the walls was not tried in other battles.
 - The voice and the music were not judged.
+
+## Checked afterwards in the code: the frozen picture
+
+The cause is in `js/sprites.js`, `wallEnd` (line 395). A wall piece gets its look (`e.look`) only when it is first drawn (`js/render.js:588`). If it is hit before that, `js/bits.js:91` uses the piece's number (`e.id`) in place of the look. The table in `wallEnd` knows only 1, 2, 4 and 8, so it often finds nothing, and `site` then fails. **Any battle with such walls can freeze this way when walls are hit that were never on the screen.** The same lines are still there in the newer version `f986ea8`; I read them there and did not play it. Seen in play: Kalinga (3 of 5 games) and Ranthambore (one error).

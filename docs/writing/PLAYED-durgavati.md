@@ -78,3 +78,7 @@ wounds heal when she rests. The true parts say plainly what is known and what wa
 
 **The Second Day was not played.** I have not seen how it speaks of her death. Easy and Hard were not played.
 I checked no history: dates, numbers and names are not verified here. I could not hear the voices.
+
+## Checked afterwards in the code: Baz Bahadur lost with 90 men alive
+
+`js/missions/durgavati.js`: line 81 counts the living men, line 85 brings the helpers and adds them to the total (`T.all++`), and line 104 works out the losses from the old count. So for one moment every helper counts as dead, and line 109 can end the battle. Counting the living again after line 85 should mend it. The same lines are still there in the newer version `f986ea8`.
