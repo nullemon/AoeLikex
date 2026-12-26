@@ -171,7 +171,10 @@
    "King of the Pala house, who has won back much of the land his fathers lost. He camps between the road and the great river.",
    "Men of the forest are at the jar, and nobody guards it. Send soldiers back to it at once!",
    "Take their grain (villages ahead will hide theirs)",
-   "The grain is taken, not bought. The news runs faster than the carts: the two nearest villages have hidden theirs."
+   "The grain is taken, not bought. The news runs faster than the carts: the two nearest villages have hidden theirs.",
+   "The Ganges is the great river in the far north. The jar can be filled at two places on its bank; both are marked on the map.",
+   "The grain is nearly gone. The nearest village that still has grain is marked on the map.",
+   "Buy grain (coins for {n}; the carts are still well filled, much of it would not fit)"
   ],
   "won": "One jar of water stood before the emperor. He asked about the river, and then he asked how many men had come back.",
   "lost": "The column was broken, and the jar lay somewhere on the road. Next time fight less and walk more.",

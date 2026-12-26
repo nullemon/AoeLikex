@@ -13,7 +13,7 @@ export const ROADS = { coast: way('coast'), forest: way('forest') };
 export const VILLAGES = [['the village at the fork', 'Fork', 4, 2], ['a village of Kosala', 'Kosala', -4, 0], ['a village in the hills', 'Hills', -4, 1], ['a village of Dandabhukti', 'Dandabhukti', 4, 1], ['a village of Ladam', 'Ladam', 4, -1]].map(([name, mark, dx, dy]) => ({ name, at: P(mark, dx, dy) }));
 export const WOODS = [spot(68, 98), spot(71, 84)]; // where the road runs under the trees
 const POSTS = { coast: P('CoastFord', -1, -5), forest: P('ForestFord', -3, -4), guard: P('CoastFord', -1, -5), pala: P('Mahipala', 3, -4) };
-const GRAIN = { easy: 260, standard: 215, hard: 198 }, COINS = { easy: 5, standard: 4, hard: 4 }, SACK = 70, NEAR = 9, FILL = 9, ALONE = 5, HUNGER = 0.011; // GRAIN: seconds a full load lasts. SACK: what a village gives. FILL: seconds at the bank. ALONE: seconds a cart may stand among enemies with nobody beside it
+const GRAIN = { easy: 260, standard: 215, hard: 198 }, COINS = { easy: 5, standard: 4, hard: 4 }, SACK = 70, FULL = 100, NEAR = 12, FILL = 9, ALONE = 5, HUNGER = 0.011; // GRAIN: seconds a full load lasts. SACK: what a village gives. FILL: seconds at the bank. ALONE: seconds a cart may stand among enemies with nobody beside it
 const HOST = { indraratha: { elephant: 4, spearman: 13, archer: 9, horseman: 6 }, mahipala: { horseman: 11, swordsman: 13, archer: 10 } }, WAVES = 4, MORE = { easy: 0, standard: 4, hard: 6 };
 const ranks = (g, type, o, at, n, wide = 6) => put(g, type, o, at.x, at.y, n, wide), after = (g, units, c) => { const out = units.filter((u) => far(u, c) > 5 && (!u.order || u.order.t !== 'attack')); if (out.length) g.cmdMove(out, c.x, c.y, true); hunt(g, units.filter((u) => far(u, c) <= 5)); }, go = (g, u, p, slack = 2.5) => { if (far(u, p) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - p.x, u.order.y - p.y) > 2)) g.cmdMove([u], p.x, p.y, false); };
 
@@ -45,6 +45,7 @@ export const ganges = {
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1), carts = mine(g, 0).filter((u) => u.cart !== undefined).sort((a, b) => a.cart - b.cart), jar = carts.find((c) => c.cart === 0), least = Math.ceil(T.first / 2);
     if (!A) return done('general', 'defeat'); if (!jar) return done('jar', 'defeat'); if (us.length < least) return done('half', 'defeat');
     if (g.time > 4) once('post', 'The last Chola post is behind us. From here nobody knows us.', HOME);
+    if (g.time > 30 && !T.full && once('banks', 'The Ganges is the great river in the far north. The jar can be filled at two places on its bank; both are marked on the map.')) for (const b of BANKS) ping(g, b);
     if (g.time > 1) once('carts', 'The carts follow the general by themselves. Do not march faster than they roll.', jar);
 
     for (const R of mine(g, 0, 'rajendra')) go(g, R, CAMP, 2); // the emperor waits in his camp
@@ -57,7 +58,7 @@ export const ganges = {
     }
 
     // ---- bread
-    T.grain = Math.max(0, T.grain - (100 / GRAIN[lvl]) * dt); if (T.grain < 30) once('low', 'The grain is nearly gone. Find a village.', null, true);
+    T.grain = Math.max(0, T.grain - (100 / GRAIN[lvl]) * dt); if (T.grain < 30 && once('low', 'The grain is nearly gone. The nearest village that still has grain is marked on the map.', null, true)) { const v = VILLAGES.filter((w, k) => !T.v[k]).sort((a, b) => far(A, a.at) - far(A, b.at))[0]; if (v) ping(g, v.at); }
     if (T.grain <= 0) { once('hunger', 'There is nothing left to eat. The men are falling out of the column!', A, true); for (const u of us) if (!u.def.hero) { u.hp -= u.maxHp * HUNGER * (0.55 + (u.id % 7) * 0.15) * dt; if (u.hp <= 0) g.kill(u); } }
     const v = this.village(g, A); if (v >= 0) once('grain', 'The villages have hidden their grain. Buy it, and they will tell you the way.', VILLAGES[v].at);
 
@@ -99,15 +100,15 @@ export const ganges = {
   },
 
   village(g, A) { const T = g.task; return A ? VILLAGES.findIndex((v, k) => !T.v[k] && far(A, v.at) < NEAR) : -1; },
-  acts(g) { const T = g.task, k = this.village(g, mine(g, 0, 'araiyan')[0]); if (k < 0) return []; return [...(T.coins > 0 ? [{ key: 'buy', label: `Buy grain (coins for ${T.coins})` }] : []), { key: 'take', label: 'Take their grain (villages ahead will hide theirs)' }]; },
+  acts(g) { const T = g.task, k = this.village(g, mine(g, 0, 'araiyan')[0]); if (k < 0) return []; return [...(T.coins > 0 ? [{ key: 'buy', label: T.grain > 100 - SACK * 0.7 ? `Buy grain (coins for ${T.coins}; the carts are still well filled, much of it would not fit)` : `Buy grain (coins for ${T.coins})` }] : []), { key: 'take', label: 'Take their grain (villages ahead will hide theirs)' }]; },
   act(g, key) {
     const T = g.task, k = this.village(g, mine(g, 0, 'araiyan')[0]); if (k < 0) return; const v = VILLAGES[k];
     if (key === 'buy' && T.coins > 0) {
-      T.coins--; T.v[k] = 1; T.bought++; T.grain = Math.min(100, T.grain + SACK); cheer(g, 0.08); ping(g, v.at);
+      T.coins--; T.v[k] = 1; T.bought++; T.grain = Math.min(FULL, T.grain + SACK); cheer(g, 0.08); ping(g, v.at);
       const K = mine(g, 1).filter((u) => u.def.hero && !u.fled && u.host && far(u, v.at) < 45).sort((a, b) => far(a, v.at) - far(b, v.at))[0]; // they tell the way: where the nearest king stands
       say(g, K ? `Grain from ${v.name}, paid for. They say where ${K.def.name} stands.` : `Grain from ${v.name}, paid for.`); if (K) ping(g, K);
     } else if (key === 'take') {
-      T.v[k] = 2; T.taken++; T.grain = Math.min(100, T.grain + SACK); VILLAGES.map((w, n) => ({ n, d: far(w.at, v.at) })).filter((w) => !T.v[w.n]).sort((a, b) => a.d - b.d).slice(0, 2).forEach((w) => { T.v[w.n] = 3; }); ping(g, v.at); // the two nearest villages hear of it and hide what they have
+      T.v[k] = 2; T.taken++; T.grain = Math.min(FULL, T.grain + SACK); VILLAGES.map((w, n) => ({ n, d: far(w.at, v.at) })).filter((w) => !T.v[w.n]).sort((a, b) => a.d - b.d).slice(0, 2).forEach((w) => { T.v[w.n] = 3; }); ping(g, v.at); // the two nearest villages hear of it and hide what they have
       say(g, 'The grain is taken, not bought. The news runs faster than the carts: the two nearest villages have hidden theirs.', true);
     }
   },
