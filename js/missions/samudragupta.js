@@ -32,7 +32,7 @@ const HOUSES = [
 export const threekings = {
   names: ['Guptas', 'Three kings'], flags: ['gupta', 'naga'], weather: 'fair', nobuild: true, notrain: true,
   land: plain.with({ woods: 'plains', wells: 0, starts: [K.City, [30, 60]], soil: [1.02, 0.96, 0.88], paved: [[66.6, 39.6, 77.4, 50.4]], sights: [['pillar', 72.5, 41.5], ['well', 67.4, 40.7], ['cart', 67.6, 49.6], ['haystack', 66.4, 51.4], ['cart', 76.6, 40.6], ['banana', 78.4, 50.6], ['cart', 63.5, 72.5], ['cow2', 64.2, 73.8], ['haystack', 52.5, 50.5], ['haystack', 51.5, 37.5]] }),
-  story: 'You are <b>Samrat Samudragupta</b>. Your father chose you before all others, and not everyone was glad. Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati. Each has an army about half as large as yours, or larger. Together they are too many. They come to Kaushambi by three roads, and not on the same day. Meet the first before the second is there.',
+  story: '<b>Samrat Samudragupta</b> was the new ruler of the Guptas. His father had chosen him before all others, and not everyone was glad. Now his father was dead, and three kings of the plain thought that he was weak: Achyuta, Nagasena and Ganapati. Each had an army about half as large as his, or larger. Together they were too many. They came to Kaushambi by three roads, and not on the same day. Meet the first before the second is there.',
   hint: 'Beat each king on his road before they join. Leave some men in the city, for riders will attack the gates.',
 
   setup(g) {
@@ -68,7 +68,7 @@ export const threekings = {
         T.ride[k] = g.time + 9;
       }
       const lord = mine(g, 1, q.type).find((u) => !u.fled);
-      if (T.king[k] && T.king[k] < 3 && !lord) { T.king[k] = 3; const last = T.king.every((s) => s === 3); say(g, `${q.name} is beaten, and his army goes home.${last ? '' : ' The news brings new men to your gate.'}`); if (!last) { put(g, 'spearman', 0, GATES[1].x, GATES[1].y + 5, NEWS[g.difficulty], 6); put(g, 'archer', 0, GATES[1].x, GATES[1].y + 7, NEWS[g.difficulty] >> 1, 4); } for (const u of mine(g, 1)) if (u.king === k) { u.fled = true; u.def = UNITS[u.type]; u.order = null; g.cmdMove([u], q.from.x, q.from.y, false); } }
+      if (T.king[k] && T.king[k] < 3 && !lord) { T.king[k] = 3; const last = T.king.every((s) => s === 3); say(g, `${q.name} is beaten, and his army goes home.${last ? '' : ' The news brings new men to our gate.'}`); if (!last) { put(g, 'spearman', 0, GATES[1].x, GATES[1].y + 5, NEWS[g.difficulty], 6); put(g, 'archer', 0, GATES[1].x, GATES[1].y + 7, NEWS[g.difficulty] >> 1, 4); } for (const u of mine(g, 1)) if (u.king === k) { u.fled = true; u.def = UNITS[u.type]; u.order = null; g.cmdMove([u], q.from.x, q.from.y, false); } }
       if (T.king[k] === 1 && far(lord, FIELD) < MEET) { T.king[k] = 2; const n = T.king.filter((s) => s === 2).length; say(g, n > 1 ? `${q.name} has reached the field. Now ${n === 2 ? 'two' : 'all three'} are together!` : `${q.name} waits on the field for the others.`, n > 1); ping(g, FIELD); }
       if (T.ride[k] && g.time > T.ride[k]) { // a band of riders for the gate, while you are busy
         T.ride[k] = 0; const at = GATES[q.gate], from = q.gate ? spot(52, 84) : spot(34, 32);
@@ -115,7 +115,7 @@ export const threekings = {
 
   truth: '<b>What happened in the first years of his reign, perhaps about 340:</b> A poem cut into a stone pillar says that he uprooted these kings alone, and in a moment. It was written by Harishena, a man of his own court, so it praises him. It does not say where they fought, and of the third name only the end can still be read. That it was Kaushambi, and that they came by three roads, is a guess. The size of the armies is ours too. The same poem says that his body was covered with the scars of a hundred wounds, and calls him a poet and a musician. The pillar is Samrat Ashoka’s, six centuries older than the poem. Most think that it first stood in Kaushambi. Today it stands at Prayagraj.',
   ending(g) {
-    if (g.over === 'victory') return ['Three roads, three victories', 'Each came alone, and each went home alone. The plain knows now whom your father chose.'];
-    return g.task.end === 'king' ? ['Samrat Samudragupta has fallen', 'Your father chose you, and nobody after you. The three kings divide the plain.'] : ['Kaushambi is taken', 'You were outside, and the gate was open. Now you stand before your own walls.'];
+    if (g.over === 'victory') return ['Three roads, three victories', 'Each came alone, and each went home alone. The plain knows now whom his father chose.'];
+    return g.task.end === 'king' ? ['Samrat Samudragupta has fallen', 'His father chose him, and nobody after him. The three kings divide the plain.'] : ['Kaushambi is taken', 'The Samrat was outside, and the gate was open. Now he stands before his own walls.'];
   },
 };
