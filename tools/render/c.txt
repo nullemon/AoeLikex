@@ -879,3 +879,19 @@ LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavili
 LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=7040-7119/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
 LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=7520-7599/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
 LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=8000-8079/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=80-99/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=200-219/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=320-339/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=440-459/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=560-579/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=680-699/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=800-819/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=920-939/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1040-1059/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1160-1179/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1280-1299/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1400-1419/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1520-1539/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1640-1659/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1760-1779/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1880-1899/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
