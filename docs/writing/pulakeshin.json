@@ -4,8 +4,8 @@
   "nr": 2,
   "title": "Puri of the Western Sea",
   "when": "The coast of the Konkan, about 615",
-  "story": "You are <b>Pulakeshin II</b>, king of the Chalukyas. While you and your uncle fought over the throne, the lords of the coast stopped sending tribute. They are the Mauryas of the Konkan, and they carry the name of a very old and very great house. Their town is Puri, and people call it the Fortune of the western sea. It lies on a headland. Behind it is the sea, and before it is a creek that fills and empties twice a day. Your ships already wait off the coast. But a ship needs a landing place, and the landing places belong to Puri.",
-  "hint": "Cross at low water, all together. Take the western quay, and your ships will land men there. Then win the harbour and the town.",
+  "story": "<b>Pulakeshin II</b> was king of the Chalukyas. While he and his uncle fought over the throne, the lords of the coast stopped sending tribute. They were the Mauryas of the Konkan, and they carried the name of a very old and very great house. Their town was Puri, and people called it the Fortune of the western sea. It lay on a headland. Behind it was the sea, and before it was a creek that filled and emptied twice a day. The king’s ships already waited off the coast. But a ship needs a landing place, and the landing places belonged to Puri.",
+  "hint": "Cross at low water, all together. Take the western quay, and the ships will land men there. Then win the harbour and the town.",
   "goals": [
    "Take the western quay",
    "Take the harbour",
@@ -28,11 +28,11 @@
    "A ship is at the harbour. thirteen men climb over the wall.",
    "The first ship is in at the northern quay, and thirteen men have wet feet.",
    "Fishing boats bring men into the harbour of Puri. That will go on until the harbour is ours.",
-   "Horns in Puri! They know that you cannot go back now, and they all come out.",
+   "Horns in Puri! They know that we cannot go back now, and they all come out.",
    "Puri has hardly anybody left. Now for their lord!"
   ],
-  "won": "The tide comes in and washes the footprints away. In the harbour they are already asking who pays the customs now.",
-  "lost": "One sail after another goes north. Without ships Puri can wait longer than you can.",
+  "won": "The tide came in and washed the footprints away. In the harbour they were already asking who would pay the customs now.",
+  "lost": "One sail after another went north. Without ships Puri could wait longer than the king.",
   "truth": "<b>What happened about 615:</b> The poem at Aihole says that Pulakeshin II besieged Puri with hundreds of ships, and that the sea looked like the sky and the sky like the sea. It was written by his own poet. After that nobody hears of the Mauryas of the Konkan as kings again. The year is not known. Nor is the place: many think that Puri was the island of Elephanta near Mumbai, others look for it on Salsette or here, at Rajapuri. We chose Rajapuri because an army can get there on foot. Whether these Mauryas really came from the family of Samrat Ashoka nobody can prove. The creek and the hills are real. That the headland was cut off at high water, and the march over the fords, are ours. You have to imagine the ships.",
   "sources": [
    "https://en.wikipedia.org/wiki/Aihole_inscription",
