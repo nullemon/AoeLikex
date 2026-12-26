@@ -18,7 +18,14 @@
    "The elephants are standing by the river. Their drivers are asleep.",
    "Eight fires. That is an army again, a tired one.",
    "It is getting light. They have been feasting all night. Now!",
-   "They are leaving their gold behind. Do not stop for it!"
+   "They are leaving their gold behind. Do not stop for it!",
+   "Fires in the dark fields, far apart. Prince Skandagupta must go to each of them himself.",
+   "Six men get up from the fire. Five fires are left.",
+   "Riders with torches. They are looking for the men who ran.",
+   "The watch at that fire is shouting for the riders.",
+   "The drivers are awake. Three elephants follow the prince.",
+   "It is still dark, and they are still loud and wide awake. First light is the time.",
+   "The sun is high. They have slept, and now they stand in their ranks."
   ],
   "won": "The sun was up, and Prince Skandagupta still had earth on his clothes. Somewhere his mother was waiting for news.",
   "lost": "The morning came, and the prince had too few men. Light more fires, and look for the ones who have none.",
@@ -54,7 +61,16 @@
    "The land here is empty now. Their horses find nothing.",
    "They are coming to the storehouse, all of them at once.",
    "Archers on the wall! Wait until they are close.",
-   "They are turning back towards the river."
+   "They are turning back towards the river.",
+   "Men who stand by a storehouse load its carts. The carts roll only as long as soldiers go with them.",
+   "The carts of the northern storehouse are loaded. Go with them to the walls.",
+   "The grain of the northern storehouse is behind the walls.",
+   "A cart has stopped. No driver goes on alone.",
+   "Riders at the western ford. They want the northern storehouse.",
+   "The north-western storehouse has burnt with all its grain. One of six is lost.",
+   "The Hunas have taken a cart of grain. Their horses eat tonight.",
+   "Lancers! They were waiting for whoever followed.",
+   "The great storehouse is burning!"
   ],
   "won": "The Hunas rode home hungry. The farmers came back, and they looked for their doors.",
   "lost": "The storehouses were burning, and in winter the empire would be hungry. Leave the riders alone and guard the grain.",

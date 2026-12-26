@@ -1183,6 +1183,43 @@ export const UNITS = {
     brief: 'Unarmed. He is paid to drive. Let him run.',
     desc: 'Unarmed. He is paid to drive, not to die. Let him run.',
   },
+  // ---- Samrat Skandagupta (js/missions/skandagupta.js). Everybody wears the clothes of others for now.
+  skandaprince: {
+    name: 'Prince Skandagupta', art: 'samudragupta', hp: 640, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'Prince of the Guptas. If he falls, all is lost.',
+    desc: 'Prince of the Guptas. His army was beaten today, and he slept on the bare ground like his men. If he falls, all is lost. Rest heals his wounds slowly.',
+  },
+  skandagupta: {
+    name: 'Samrat Skandagupta', art: 'samudragupta', hp: 720, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'Emperor of the Guptas. If he falls, all is lost.',
+    desc: 'Emperor of the Guptas. He guards the grain of the empire and lets the riders have the empty land. If he falls, all is lost. Rest heals his wounds slowly.',
+  },
+  enemychief: {
+    name: 'Commander of the Enemies', art: 'horseman', hp: 560, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.4 },
+    brief: 'Nobody wrote down his name. He won yesterday.',
+    desc: 'Nobody wrote down his name or his people. He won yesterday, and tonight he lets his tired men eat and drink.',
+  },
+  hunachief: {
+    name: 'Leader of the Hunas', art: 'ghuridlancer', hp: 620, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 9, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.4 },
+    brief: 'His name is not known. His horses must eat.',
+    desc: 'Nobody in India wrote down his name. He has thousands of horses to feed before the winter, and families who wait behind them.',
+  },
+  hunaarcher: {
+    name: 'Huna Horse Archer', art: 'ghuridarcher', hp: 70, atk: 6, range: 5, cooldown: 1.8, speed: 3.9, los: 8, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, projectile: 'arrow', bonus: { inf: 1.2 },
+    brief: 'Shoots as he rides. Do not follow him.',
+    desc: 'He has ridden since he could walk, and he shoots as he rides. On foot nobody catches him. He needs fodder for his horse every single day.',
+  },
+  hunalancer: {
+    name: 'Huna Lancer', art: 'ghuridlancer', hp: 120, atk: 12, armor: 2, range: 0.7, cooldown: 1.5, speed: 3.6, los: 7, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.6 },
+    brief: 'Armoured rider. He waits where the others lead you.',
+    desc: 'A rider in armour with a long lance. He waits where the archers lead those who follow them. Meet him with spears.',
+  },
 };
 
 export const BUILDINGS = {
