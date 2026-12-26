@@ -560,3 +560,4 @@ mkdir -p render-out/boats1 && for w in rivferry swimmer; do for d in 6 7; do SAM
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_story_1
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_story_1
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatla_story_1
+OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatla_truth_4
