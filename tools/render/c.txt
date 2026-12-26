@@ -738,8 +738,8 @@ OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_t
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_truth_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahmudbahmani:5
-mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:4 > render-out/boats1/$w-4.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes timmarasu:2
+mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:4 > render-out/boats1/$w-4.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes stonecutter:5
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes rautaraya:1
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes rautaraya:6
@@ -770,3 +770,4 @@ AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:4
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:3
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:5
+AGAIN=2 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story itakhuli_story_3
