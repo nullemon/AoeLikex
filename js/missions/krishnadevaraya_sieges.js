@@ -23,13 +23,14 @@ const WORK = { easy: 520, standard: 700, hard: 700 }, ROLL = { easy: 19, standar
 
 export const udayagiri = {
   names: ['Vijayanagara', 'Odisha'], flags: ['vijayanagara', 'ganga'], weather: 'fair', nobuild: true, notrain: true, folk: false,
+  village: { hall: 'camp', guard: 0.7, keep: ['stonecutter'], most: 95, comes: 'Work on the road begins', near: 'The stonecutters have looked at the rock. One minute more.', here: 'The stonecutters are ready to begin.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
   land: hill.with({
     starts: [U.Camp, U.Fort], wells: 0, soil: [1.12, 0.95, 0.78],
     keep: (x, y) => Math.hypot(x + O - CAMP.x, y + O - CAMP.y) < 12 || (x > 15 && x < 45 && y > 8 && y < 40),
     sights: [['well', 90, 78], ['haystack', 93, 81], ['cart', 86, 92], ['well', 36, 18]],
   }),
   story: 'The fort of Udayagiri stands on a mountain near the eastern coast. It belonged to the king of Odisha, and ten thousand men held it. Only one path led up, so narrow that people had to walk it one behind the other. No ladder helped here, and no brave charge. But Emperor Krishnadevaraya was before the mountain. He had time, and he had stonecutters. If there was no road to the gate, he would build one. The men above could see every stone that he moved.',
-  hint: 'Protect the stonecutters, build the road upward piece by piece, and keep food from reaching the fort.',
+  hint: 'Gather, build and train soldiers first. Protect the stonecutters, build the road upward piece by piece, and keep food from reaching the fort.',
 
   setup(g) {
     begin(g, { face: 0, done: 0, food: 58, next: 72, group: 0, roll: g.time + 60, fall: null, said: {}, out: 0, first: 0, in: 0 }); for (const p of g.players) { p.age = 4; p.popCap = 300; }
@@ -147,20 +148,21 @@ const KEEP = { x0: 68, y0: 42, x1: 82, y1: 80 }, WGATE = spot(68, 58), EGATE = s
 export const FRONT_GATE = { x: WGATE.x - 3, y: WGATE.y };
 export const PARTY = 8, LOUD = 14, ESCORT = ['horseman', 'spearman'];
 const loudest = (g) => Math.min(LOUD, Math.max(8, Math.floor(men(g).length * 0.4))); // who has lost many men needs fewer to be loud: otherwise nobody would be left for the door
-const GOLD = { easy: 4, standard: 5, hard: 5 }, STAY = { easy: 240, standard: 205, hard: 195 }, MORE = { easy: 45, standard: 40, hard: 34 }, CHEST = { easy: 48, standard: 48, hard: 46 }, RAID = { easy: 3, standard: 5, hard: 5 }, OUT = { easy: 5, standard: 7, hard: 7 }, GROW = { easy: 0.5, standard: 1.15, hard: 1.25 }, AGAIN = { easy: 56, standard: 48, hard: 47 }, QUIET = { easy: 30, standard: 22, hard: 18 }, GUARD = { easy: 8, standard: 11, hard: 12 }, EXTRA = { easy: 4, standard: 9, hard: 11 }, BARRED = { easy: 50, standard: 80, hard: 90 };
+const GOLD = { easy: 4, standard: 5, hard: 5 }, STAY = { easy: 330, standard: 300, hard: 195 }, MORE = { easy: 50, standard: 45, hard: 34 }, CHEST = { easy: 48, standard: 48, hard: 46 }, RAID = { easy: 3, standard: 5, hard: 5 }, OUT = { easy: 5, standard: 7, hard: 7 }, GROW = { easy: 0.5, standard: 1.15, hard: 1.25 }, AGAIN = { easy: 56, standard: 48, hard: 47 }, QUIET = { easy: 30, standard: 22, hard: 18 }, GUARD = { easy: 8, standard: 11, hard: 12 }, EXTRA = { easy: 4, standard: 9, hard: 11 }, BARRED = { easy: 50, standard: 80, hard: 90 };
 // GOLD: chests Timmarasu needs. STAY: seconds the army will stay without news. MORE: seconds a chest buys. CHEST: seconds between two chests. RAID: riders who come for the second chest. OUT: men of the first
 // sortie; GROW: more with each. AGAIN: seconds between two sorties. QUIET: so many on foot may be near the door by night. GUARD: the prince's guard. EXTRA: who joins it when nobody is loud at the barrier. BARRED: seconds the door stays barred after an alarm
 
 const CAMPLOST = 45; // seconds the enemy must hold the camp of Kondavidu before the day is lost
 export const kondavidu = {
   names: ['Vijayanagara', 'Odisha'], flags: ['vijayanagara', 'ganga'], weather: 'fair', nobuild: true, notrain: true, folk: false,
+  village: { hall: 'camp', guard: 0.6, most: 95, comes: 'The siege begins', near: 'The ring round the hill is nearly closed. One minute more.', here: 'The ring round the hill is closed. The siege begins.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
   land: ridge.with({
     starts: [V.Camp, V.Fort], wells: 0, soil: [1.1, 0.96, 0.78],
     keep: (x, y) => Math.hypot(x + O - TENTS.x, y + O - TENTS.y) < 13 || Math.hypot(x + O - DITCH.x, y + O - DITCH.y) < 9 || (x > KEEP.x0 - 3 && x < KEEP.x1 + 3 && y > KEEP.y0 - 3 && y < KEEP.y1 + 3) || Math.hypot(x + O - HAMLET.x, y + O - HAMLET.y) < 7,
     sights: [['well', 38, 26], ['haystack', 43, 30], ['cart', 27, 63], ['well', 75, 61]],
   }),
   story: 'Behind the hills of Kondavidu sat a son of the king of Odisha, with the best men of his land. For weeks the emperor’s soldiers had run against the walls, and the walls had won. The men were tired, and some already looked towards home. Emperor Krishnadevaraya had to find another way. His minister Timmarasu had no new cannon for him. He had a purse. “Every wall was built by somebody,” he said, “and somebody remembers where the small doors are.” Hold the camp while he asks.',
-  hint: 'Hold the camp and gather gold, buy the way to the eastern gate, and go in by night.',
+  hint: 'Gather, build and train soldiers first. Hold the camp and gather gold, buy the way to the eastern gate, and go in by night.',
   night: (g) => { const T = g.task || {}; return T.dark ? Math.max(0, Math.min(0.85, (g.time - T.dark) / 25)) : 0; },
 
   setup(g) {
@@ -308,19 +310,20 @@ export const LEAGUER = R_('Camp'), FIELD = R_('Field'), LINE = R_('Line'), GUNS 
 const AHEAD = unit(FIELD, GUNS), SIDE = { x: -AHEAD.y, y: AHEAD.x }, off = (p, a, s) => ({ x: p.x + AHEAD.x * a + SIDE.x * s, y: p.y + AHEAD.y * a + SIDE.y * s });
 const CITY = { x0: Math.round(R.Fort[0]) - 8, y0: Math.round(R.Fort[1]) - 6, x1: Math.round(R.Fort[0]) + 8, y1: Math.round(R.Fort[1]) + 8 };
 export const GUNREACH = 10, NGUNS = 10, BATS = [[-12, -9.5, 3], [-12, 9.5, 3], [2, 0, 4]], BAT = BATS.map(([a, d]) => off(GUNS, a, d)), BEFORE = BATS.map(([a, d]) => off(GUNS, a - 17, d)), DOORWAY = spot(CITY.x0 + 8, CITY.y0 - 3), SAFE = off(GUNS, -34, 0), WALLREACH = 7.5, LONG = 9.5, ATGATE = 20;
-const LOAD = { easy: 60, standard: 46, hard: 40 }, FIRST = { easy: 4, standard: 6, hard: 6 }, BREAK = { easy: 12, standard: 20, hard: 24 }, ADVANCE = { easy: 150, standard: 130, hard: 115 }, CROSS = { easy: 75, standard: 55, hard: 50 }, ONWALL = { easy: 14, standard: 22, hard: 24 }, RIDE = { easy: 3, standard: 4, hard: 5 };
+const LOAD = { easy: 70, standard: 58, hard: 40 }, FIRST = { easy: 4, standard: 6, hard: 6 }, BREAK = { easy: 10, standard: 14, hard: 24 }, ADVANCE = { easy: 180, standard: 160, hard: 115 }, CROSS = { easy: 90, standard: 75, hard: 50 }, ONWALL = { easy: 14, standard: 22, hard: 24 }, RIDE = { easy: 3, standard: 4, hard: 5 };
 // LOAD: seconds the guns need. FIRST: so many men in their reach, and they fire. BREAK: seconds a man runs who was hit. ADVANCE: after so long without a shot Bijapur attacks the camp. CROSS: seconds between two groups who come over the river
 // while guns still stand. ONWALL: archers on the wall of the fort. RIDE: horsemen who ride out of the fort against the marksmen
 
 export const raichur = {
   names: ['Vijayanagara', 'Bijapur'], flags: ['vijayanagara', 'bijapur'], weather: 'fair', nobuild: true, notrain: true, folk: false,
+  village: { hall: 'camp', guard: 0.65, most: 110, foe: 'Ismail Adil Shah', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
   land: doab.with({
     starts: [R.Camp, R.Tent], wells: 0, soil: [1.1, 0.95, 0.72],
     keep: (x, y) => Math.hypot(x + O - LEAGUER.x, y + O - LEAGUER.y) < 12 || Math.hypot(x + O - GUNS.x, y + O - GUNS.y) < 17 || Math.hypot(x + O - TENT.x, y + O - TENT.y) < 9 || (x > CITY.x0 - 9 && x < CITY.x1 + 6 && y > CITY.y0 - 12 && y < CITY.y1 + 5),
     sights: [['well', 75, 60], ['haystack', 68, 61], ['cart', 66, 55], ['well', 80, 88], ['cart', 37, 24]],
   }),
   story: 'Two rivers hold the land of Raichur between them, and for two hundred years kings had fought over it. The camp of Emperor Krishnadevaraya lay before the fort. Now Ismail Adil Shah of Bijapur had come over the river Krishna with hundreds of cannon. His men had dug trenches in the open fields. There were Muslims in the emperor’s army, and Portuguese in both. This was about land, not about faith. The guns would speak first. After that they would be silent for a long time.',
-  hint: 'Do not send all the men into the first shots of the guns, and charge while the gunners are loading.',
+  hint: 'Gather, build and train soldiers first. Do not send all the men into the first shots of the guns, and charge while the gunners are loading.',
 
   setup(g) {
     const lvl = g.difficulty; begin(g, { said: {}, b: BATS.map(() => ({ held: 1, fired: 0, aim: 0, told: 0 })), volleys: 0, cross: 0, adv: 0, rout: 0, town: 0, first: 0, guns: NGUNS, clear: 0, gate: 0, rides: 0 }); for (const p of g.players) { p.age = 4; p.popCap = 400; }

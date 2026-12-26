@@ -2,6 +2,7 @@
 // river: shows the king to both lords, stands before the river, closes the narrow way when all are through, goes forward when they are parched. late: the same, but closes only a minute later.
 // rush: rides at the enemy at once. open: stands at the river and never closes the way. early: closes it at once. camp: stays at the tents. idle: nothing.
 import * as file from '../../js/missions/naiki.js';
+import { withVillage } from './village_play.mjs';
 import ABU from '../../js/lands/kasahrada.js';
 export const GOOD = { kasahrada: ['river', 'late'] }, BAD = { kasahrada: ['rush', 'open', 'early', 'camp', 'idle'] };
 import { O } from '../../js/missions/kit.js';
@@ -24,3 +25,4 @@ export const PLAY = {
     if (go) { const f = nearest(line, foes); if (f) march(g, rest, f, 1); } else march(g, rest, line, 6);
   },
 };
+PLAY.kasahrada = withVillage(PLAY.kasahrada, { build: ['barracks', 'range', 'stable'], train: { swordsman: 2, spearman: 3, archer: 2, rajput: 2 }, villagers: 12 }); // opens with a village

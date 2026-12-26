@@ -33,9 +33,10 @@ const FRESH = [
 
 export const haldighati = {
   names: NAMES, flags: FLAGS, weather: 'hot', folk: true,
+  village: { most: 90, foe: 'Man Singh', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] }, then(g) { g.task.bodies.forEach((b, k) => { b.n = soldiers(g, 1).filter((u) => u.body === k).length; }); } },
   land: khamnor.with({ woods: 'hills', starts: [AT.Mouth, AT.Molela], soil: [1.12, 1.12, 0.52] }), // yellow as turmeric, haldi, from which the place has its name
   story: '<b>Maharana Pratap</b> was the ruler of Mewar. Four times messengers had come from Padshah Akbar, the Mughal emperor, and four times he had refused to stand before the emperor’s throne. Now the emperor’s general Man Singh of Amber waited beyond the pass of Haldighati. He was a Rajput like the Maharana. The Maharana’s first line was led by Hakim Khan Sur, an Afghan who would not serve the Mughals. The Bhil archers waited among the rocks. Man Singh had more men. The Maharana had the first charge.',
-  hint: 'Break their wings, then drive Man Singh from the field. Keep Maharana Pratap safe.',
+  hint: 'Gather, build and train soldiers first. Break their wings, then drive Man Singh from the field. Keep Maharana Pratap safe.',
 
   setup(g) {
     begin(g, { bodies: BODIES.map((b) => ({ n: 0, state: 0 })), drums: 0, fresh: 0, said: 0 });
@@ -173,9 +174,10 @@ const round_ = (g, us) => {
 
 export const gogunda = {
   names: NAMES, flags: FLAGS, weather: 'monsoon',
+  village: { most: 80, comes: 'The first carts come', near: 'Dust far away on the roads: the first carts will soon set out.', here: 'The first carts are on their way to the town.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] } },
   land: basin.with({ woods: 'hills', starts: [GLADE, [55, 55]], roads: [...basin.roads, [[56, 42], [56, 56], [68, 56]], [[42, 56], [56, 56], [56, 63], [50, 64]]], sights: [['well', 57.5, 52.5], ['cart', 52.5, 46.4], ['cart', 62.4, 53.4], ['log1', 47.5, 53.5], ['haystack', 47.4, 66.4]], keep: () => true, trees: { slope: 0.5, plain: 0.045 } }),
   story: 'The field was lost, and strangers sat in the house of Maharana Pratap at Gogunda. They had closed the streets with carts and beams, for fear that he would come by night. Let them wait. There was little grain in the town, and every sack had to come over the hills. The Maharana knew each path, and the Bhils knew each tree. Do not attack the town. Take the roads away from it, and the army will have to leave.',
-  hint: 'Take the supply carts on the three roads. Do not go near the town.',
+  hint: 'Gather, build and train soldiers in the glade first. Take the supply carts on the three roads. Do not go near the town.',
 
   setup(g) {
     begin(g, { grain: 100, n: 0, next: 28, through: 0, taken: 0, said: 0 });
@@ -266,9 +268,10 @@ const RIDES = [[[26, 52], [30, 58], [38, 56], [33, 51]], [[20, 40], [23, 45], [2
 
 export const mohi = {
   names: NAMES, flags: FLAGS, weather: 'fair',
+  village: { most: 80, comes: 'The first column makes ready', near: 'Horns on the plain. The first column is making ready.', here: 'The first column is making ready to march.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] } },
   land: moor.with({ woods: 'hills', starts: [LAIR, [36, 36]], soil: [1.02, 0.97, 0.9], trees: { plain: 0.05 }, keep: (x, y) => Math.hypot(x - 36, y - 36) < 15 || off(x, y, moor.road('north-eastern')) < 5 || Math.hypot(x - LAIR[0], y - LAIR[1]) < 9 }),
   story: 'Padshah Akbar himself had come to look for Maharana Pratap, and he did not find him. He went on, for his empire was large. Now the armies that he had left in Mewar were called away too, one column after another. Three thousand horsemen stayed behind at Mohi to guard the plain, under an officer named Mujahid Beg. If the Maharana struck while the columns were near, they would turn round. If he waited too long, Mohi would have walls. Choose the hour well.',
-  hint: 'Stay hidden and count the columns. When the last one has gone, strike Mohi.',
+  hint: 'Gather, build and train soldiers first. Stay hidden and count the columns. When the last one has gone, strike Mohi.',
 
   setup(g) {
     begin(g, { left: 0, next: EVERY, alarm: 0, burn: 0, said: 0, wall: [] });
@@ -352,13 +355,14 @@ export const mohi = {
 // The real Naal, the valley that climbs from the foot of the hills to the village of Dewair on the edge of Mewar, north up: docs/places/dewair.md
 const START = naal.marks.Start, EDGE = naal.marks.Edge, POSTS = ['Post 1', 'Post 2', 'Post 3', 'Dewair'].map((k) => naal.marks[k]), LINKS = [naal.road('to 2'), naal.road('to 3'), [...naal.road('to 4'), ...naal.road('up')]]; // the way from one to the next
 const HOLD = [{ swordsman: 5, mughalbow: 3, mughalhorse: 3 }, { swordsman: 6, mughalhorse: 5, matchlockman: 4 }, { swordsman: 7, mughalhorse: 7, matchlockman: 3, mughalbow: 3 }, { swordsman: 8, mughalhorse: 7, matchlockman: 5, elephant: 1 }];
-const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 360, IDLE = 600; // seconds to get a beacon to burn; seconds the last post must be held; seconds until the valley knows of them, if no post falls
+const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 360, IDLE = 900; // seconds to get a beacon to burn; seconds the last post must be held; seconds until the valley knows of them, if no post falls
 
 export const dewair = {
   names: NAMES, flags: FLAGS, weather: 'haze',
+  village: { guard: 0.55, most: 85, comes: 'The time for the attack comes', near: 'The scouts are back: the first post sleeps. One minute more.', here: 'The scouts are back, and the first post is asleep. It is time.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] } },
   land: naal.with({ woods: 'hills', starts: [START, EDGE], keep: () => true, trees: { edge: 0.24, hill: 0.24, forest: 0.42 }, grow: groves(naal) }),
   story: 'For four years they had hunted Maharana Pratap. Now Padshah Akbar’s eyes were on Bengal and the Punjab, and his posts in Mewar were far from help. Bhamashah had opened his treasure, and there was an army again. At Dewair the road ran through a long valley, with post after post, and at each a beacon, an alarm fire, to call for help. The Maharana’s son, Prince Amar Singh, rode beside him. Go quickly from one to the next. Let nobody light the fires.',
-  hint: 'Take the four posts. Send riders to each beacon first, so that nobody can light it.',
+  hint: 'Gather, build and train soldiers first. Take the four posts. Send riders to each beacon first, so that nobody can light it.',
 
   setup(g) {
     begin(g, { posts: POSTS.map(() => ({ n: 0, alert: 0, light: 0 })), at: 0, freed: 0, said: 0 });

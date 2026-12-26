@@ -15,9 +15,10 @@ const FULL = { easy: 1, standard: 1.25, hard: 1.12 }; // how full the attacks ar
 export const purandar = {
   HEAPS, // for the practice players
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
+  village: { hall: 'own', folk: [], most: 80, foe: 'The army of Bijapur', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
   land: hill.with({ sights: [['well', 61.5, 89.4], ['haystack', 66.4, 84.5], ['haystack', 47.4, 80.5], ['neem_1', 65.5, 88.5], ['mango_2', 47.4, 85.5], ['tuft1', 53.4, 88.4], ['tuft2', 63.5, 87.5], ['flowerA', 50.5, 80.4], ['shrub', 56.5, 89.4]], woods: 'hills', starts: [M.Gate, M.Camp], soil: [1.06, 0.9, 0.78], keep: (x, y) => Math.hypot(x - M.Fort[0], y - M.Fort[1]) < 13 || HEAPS.some((h) => Math.hypot(x + O - h.bend.x, y + O - h.bend.y) < 5) }),
   story: '<b>Shivaji Maharaj</b> was about eighteen, and he held forts that belonged to the Sultan of Bijapur. Now his father sat in the Sultan’s prison, and an army was climbing towards Purandar. The Maharaj had few men. They were farmers of these hills, called Mavale, and they knew how to walk on rock. The path had three bends, and above each lay a heap of stones. Do not go down to meet them. Let them come up tired.',
-  hint: 'Leave one man beside each heap of stones. Roll it down when the bend below is full of soldiers.',
+  hint: 'Gather, build and train soldiers first. Leave one man beside each heap of stones. Roll it down when the bend below is full of soldiers.',
 
   setup(g) {
     begin(g, { heaps: [0, 0, 0], wave: 0, next: WAIT[0], said: 0, held: 0, burnt: 0 }); know(g, (x, y) => hill.open(x, y) / 3);
@@ -113,9 +114,12 @@ const place = (L, side, i, j) => { const c = Math.cos(L.a), s = Math.sin(L.a); r
 
 export const kolhapur = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
+  // The battle opens with a camp west of the field (js/missions/village.js): two fifths of the riders are there, the others are raised from the villages.
+  village: { at: [F.West[0] - 9, F.West[1] + 9], guard: 0.5, res: { food: 1900, wood: 500, stone: 150, iron: 0 }, most: 85, foe: 'Rustam Zaman', folk: [[28, 62, 3], [47, 86, 2]],
+    raises: { town: ['villager'], stable: ['marathahorse'] }, then(g) { g.task.n = 24; } },
   land: plain.with({ starts: [F.West, F.East], keep: (x, y) => Math.hypot(x - F.Field[0], y - F.Field[1]) < 24 }),
   story: 'Seven weeks before, Afzal Khan had stood at the door of Shivaji Maharaj. Eighteen days later the Maharaj held Panhala, and the land of Bijapur lay open. But then came a second army. Rustam Zaman led it, and Fazl Khan rode with him; it was his father who had died at Pratapgad. This time the Maharaj had no forest and no wall. He had horses that were faster than theirs. Leave the centre with its elephants alone. Ride round the wings and strike them from the side, and the centre will look behind it.',
-  hint: 'Strike from the side or from behind. Then ride away, let the horses rest, and strike again.',
+  hint: 'Raise riders in the camp first. Then strike from the side or from behind, ride away, let the horses rest, and strike again.',
 
   setup(g) {
     begin(g, { line: { x: EAST.x, y: EAST.y, a: Math.atan2(WEST.y - EAST.y, WEST.x - EAST.x) }, blocks: BLOCKS.map((b) => ({ n: 0, heart: 100, broken: 0, side: b.side })), said: 0, n: 0, breath: 100 }); know(g, plain.open);
@@ -129,7 +133,7 @@ export const kolhapur = {
   },
 
   judge(g) {
-    const T = g.task, L = T.line, S = hero(g, 'shivajirides', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
+    const T = g.task, L = T.line, S = hero(g, 'shivajirides', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; if (!T.village) g.players[0].popCap = 60;
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'There they stand: elephants in the middle, heavy riders on both wings. They turn slowly. Ride round them.'); }
     const mid = us.length ? { x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length } : WEST, both = T.blocks[0].broken && T.blocks[1].broken && T.blocks[3].broken, gone = T.blocks.findIndex((b, k) => k < 2 && b.broken);
     if (gone >= 0 && !T.last && g.time > T.blocks[gone].broken + 28) {

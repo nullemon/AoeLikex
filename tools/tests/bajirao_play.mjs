@@ -4,6 +4,7 @@
 // delhi: turn (banner, fall back, sign, away), guns (attacks them beside their cannon), early (gives the sign at once), stand (fights at Malcha without the sign), greedy (after them to the gate), stay (never leaves), idle.
 // bhopal: starve (a troop on each road, the grass, then round the marching square out of reach), storm (at the town), charge (the same as starve, but rides at the square), far (lets the square go), nocarts (all sit together), idle.
 import * as file from '../../js/missions/bajirao.js';
+import { withVillage } from './village_play.mjs';
 export const GOOD = { palkhed: ['ring'], jaitpur: ['choose'], delhi: ['turn'], bhopal: ['starve'] }, BAD = { palkhed: ['storm', 'river', 'idle'], jaitpur: ['heap', 'ringonly', 'blind', 'camp', 'idle'], delhi: ['guns', 'early', 'stand', 'greedy', 'stay', 'idle'], bhopal: ['storm', 'charge', 'far', 'nocarts', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
@@ -79,3 +80,6 @@ export const PLAY = {
     flee(g, P, { x: C.x + 21, y: C.y - 8 });
   },
 };
+PLAY.palkhed = withVillage(PLAY.palkhed, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
+PLAY.bhopal = withVillage(PLAY.bhopal, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
+PLAY.jaitpur = withVillage(PLAY.jaitpur, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village

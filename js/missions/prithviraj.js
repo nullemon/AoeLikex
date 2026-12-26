@@ -1,6 +1,6 @@
 // The campaign of Prithviraj Chauhan. Facts and sources: docs/eras.md and docs/campaigns.md.
 import ground from '../lands/tarain.js';
-import { O, put, raise, clear, mend, mine, clock, hero, health } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, hero, health, led } from './kit.js';
 import { know } from './pratap_land.js';
 export { gudapura, mahoba } from './prithviraj_early.js';
 export { tarain2 } from './prithviraj_last.js';
@@ -9,9 +9,10 @@ export { tarain2 } from './prithviraj_last.js';
 const FIELD = { x: O + 47, y: O + 47 }, GHUR = { x: O + 21, y: O + 21 }, GATHER = 50, GHURIDS = { easy: 0.52, standard: 0.6, hard: 0.72 };
 export const tarain = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], nobuild: true, notrain: true, weather: 'haze', // winter in the Punjab plain: dry, pale air
+  village: { most: 85, foe: 'The army of Ghor', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: ground.with({ woods: 'dry', soil: [1.04, 1, 0.92], starts: [[47, 47], [21, 21]], sights: [['well', 40.5, 3.5], ['cart', 62.5, 58.5], ['cow2', 64.1, 59.6], ['herostone', 33.5, 47.5]] }), // the plain of Taraori: tools/geo/places/tarain.json, docs/places/tarain.md
   story: 'Horsemen from the hills of Ghor had taken the fort of Tabarhind. Their ruler, Muhammad of Ghor, had told <b>Prithviraj Chauhan</b> to bow to him, and he refused. The king of the Chauhans had come with elephants and horsemen to meet him on the plain of Tarain. There was no town here to fall back on. Where exactly the field lay is still debated.',
-  hint: 'Break the Ghurid army and wound its ruler. Keep Prithviraj Chauhan safe.',
+  hint: 'Gather, build and train soldiers first. Break the Ghurid army and wound its ruler. Keep Prithviraj Chauhan safe.',
 
   setup(g) {
     g.task = { stage: 0, said: 0, rai: true };
@@ -36,7 +37,7 @@ export const tarain = {
     const T = g.task, say = (text, bad) => g.events.push({ type: 'say', text, bad });
     const king = mine(g, 0, 'prithviraj')[0], sultan = mine(g, 1, 'muizz')[0], foes = mine(g, 1).filter((u) => !u.fled), men = mine(g, 0).filter((u) => !u.fled);
     const n = (q) => Math.max(1, Math.round(q * (GHURIDS[g.difficulty] || 1))), reserve = n(10) + n(6);
-    if (T.said < 1 && g.time > 4) { T.said = 1; say('There they are! Keep spears and elephants in front, and the archers one step behind them: then their horse archers are shot at too. When their lancers charge, attack them from the sides.'); }
+    if (T.said < 1 && g.time > 4) { T.said = 1; say('There they are! Their horse archers come first. Let the whole army hold its ground, with the archers one step behind the spears: they step forward, shoot and come back.'); }
     if (!T.total) T.total = foes.length + reserve;
     const left = foes.length + (T.fresh ? 0 : reserve);
     // both sides hold something back: a second line of Ghurid horse, and the clans that come late to the king's side
@@ -44,10 +45,13 @@ export const tarain = {
       T.fresh = g.time; for (const [type, q] of [['ghuridlancer', T.rush ? 15 : 10], ['ghuridarcher', T.rush ? 9 : 6]]) for (const u of put(g, type, 1, O + 10, O + 10 + (type === 'ghuridarcher' ? 5 : 0), n(q), 5)) u.line = 0;
       say('A second line of Ghurid horsemen is coming down from the north!', true); g.events.push({ type: 'land', x: O + 12, y: O + 12 });
     }
+    const line = men.filter((u) => u.type !== 'villager'); if (!T.led && (line.some((u) => u.holds) || led(g))) T.led = 1; // the king's men have had an order
     // most of the king's men are over the stream bed before the Ghurids have charged: they do not wait their turn, but close in from all sides
-    if (!T.rush && T.stage < 3 && g.time < 110 && men.filter((u) => u.x + u.y < FIELD.x + FIELD.y - 20).length > men.length * 0.4) {
+    if (!T.rush && T.stage < 3 && g.time < 110 && T.led && line.filter((u) => u.x + u.y < FIELD.x + FIELD.y - 20).length > line.length * 0.4) {
       T.rush = true; T.stage = 4; say('The line went forward too early! The other clans are not here yet, and the enemy comes from both sides.', true);
     }
+    // before the first order the men stand where they are and strike only who comes to them
+    if (!T.led && !T.free) for (const u of line) { if (!u.firm) { u.firm = 1; u.minded = 1; } } else if (!T.free) { T.free = 1; for (const u of mine(g, 0)) if (u.minded) { delete u.minded; if (!u.holds) delete u.firm; } }
     if (T.fresh && !T.clans && g.time > Math.max(T.fresh + 20, 150)) {
       T.clans = true; const came = [...put(g, 'rajput', 0, O + 58, O + 58, 7, 4), ...put(g, 'spearman', 0, O + 60, O + 62, 6, 3), ...put(g, 'elephant', 0, O + 62, O + 58)];
       for (const u of came) u.late = 1; g.cmdMove(came, FIELD.x + 3, FIELD.y + 3, true); say('Horns behind us: the last of the clans have reached the field.');
@@ -57,13 +61,12 @@ export const tarain = {
     // who has been let loose: the archers, the lancers of one wing, then the other, then the ruler with his guard; whoever is attacked fights back
     const met = foes.some((u) => u.lastHit && u.line);
     if (T.stage === 0 && g.time > 14) { T.stage = 1; say('Their horse archers are coming. Hold the line here: the other clans are still on the road, and whoever goes forward now fights alone.', true); }
-    if (T.stage === 1 && (g.time > 85 || met)) { T.stage = 2; T.next = g.time + 45; say('Now the lancers of their left wing charge!', true); }
+    if (T.stage === 1 && (g.time > 85 || met)) { T.stage = 2; T.next = g.time + 45; say('Now the lancers of their left wing charge! Let them come to the spears, and take them from the side with the horsemen.', true); }
     if (T.stage === 2 && g.time > T.next) { T.stage = 3; T.next = g.time + 60; say('And here comes the other wing.', true); }
     if (T.stage === 3 && (g.time > T.next || left < T.total * 0.45 || (sultan && sultan.lastHit))) { T.stage = 4; say(T.rai ? 'Muhammad of Ghor himself rides at Govind Rai. Wound him, and his army will break.' : 'Muhammad of Ghor himself is charging. Wound him, and his army will break.', true); }
 
     // his guard keeps the worst from him until most of his men are down
     const guarded = left > T.total * (T.rush ? 0.12 : 0.4); // who charges too early meets them all, and nobody leaves the ruler's side
-    if (men.some((u) => u.order && !u.order.auto && !u.late)) T.led = 1; // the king's men have had an order
     if (sultan && (guarded || !T.led || !(T.back || T.rush)) && !sultan.fled && sultan.hp < sultan.maxHp * 0.5) { sultan.hp = sultan.maxHp * 0.5; if (guarded && !T.shield) { T.shield = true; say('His guard closes around Muhammad of Ghor. Thin out his army first.'); } }
     if (T.shield === true && !guarded) { T.shield = 2; say('His guard is beaten. Now go for Muhammad of Ghor!'); }
     // then he rides back over the stream to gather his men. Whoever only stands and waits gets a new line of riders every time, each larger than the last
@@ -95,7 +98,7 @@ export const tarain = {
     // Govind Rai was wounded here but lived
     const hurt = mine(g, 0, 'govindrai').find((u) => u.fled);
     if (hurt) {
-      if (T.rai) { T.rai = false; hurt.gone = g.time + 16; say('Govind Rai is struck in the face by a lance! His driver turns the elephant away.', true); }
+      if (T.rai) { T.rai = false; hurt.gone = g.time + 16; say(`${/lancer|muizz/.test(hurt.by || '') ? 'Govind Rai is struck in the face by a lance!' : /archer/.test(hurt.by || '') ? 'Govind Rai is hit by an arrow!' : 'Govind Rai is wounded!'} His driver turns the elephant away.`, true); }
       if (g.time > hurt.gone) { hurt.dead = true; g.players[0].pop -= hurt.def.pop; } else g.cmdMove([hurt], O + 66, O + 66, false);
     }
     // the ruler is wounded, a young soldier takes his reins, and the army breaks
@@ -111,7 +114,7 @@ export const tarain = {
     else if ((T.broken && g.time > T.broken + 9) || (!foes.length && T.fresh)) g.over = 'victory';
   },
 
-  rings: (g) => mine(g, 1, 'muizz').filter((u) => !u.fled && !g.task.broken && g.shown(u)).map((u) => ({ x: u.x, y: u.y, r: 2, bad: true })), // who has to be wounded
+  rings: (g) => mine(g, 1, 'muizz').filter((u) => !u.fled && !g.task.broken && (g.task.back || g.shown(u))).map((u) => ({ x: u.x, y: u.y, r: 2, bad: true, name: 'Muhammad of Ghor' })), // who has to be wounded; also out of sight, when he has ridden back over the stream
 
   tasks(g) {
     const king = mine(g, 0, 'prithviraj')[0], sultan = mine(g, 1, 'muizz')[0], foes = mine(g, 1).filter((u) => !u.fled).length;

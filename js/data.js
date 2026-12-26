@@ -528,6 +528,12 @@ export const UNITS = {
     brief: 'Stronger than a Maratha rider, but slower.',
     desc: 'Heavy horse of the Deccan. Stronger than a Maratha rider, but slower, and always thirsty.',
   },
+  countryfolk: { // villagers of the country in a battle that opens with a village (js/missions/village.js): they join when the player's people come near
+    name: 'Villager of the Country', art: 'villager', unarmed: true, hp: 30, range: 0.5, cooldown: 9, speed: 2.3, los: 3, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
+    brief: 'He joins when a villager or a soldier comes to him.',
+    desc: 'A villager of this country. Nobody harms him. When a villager or a soldier comes near, he joins them and works for the army.',
+  },
   watercarrier: {
     name: 'Water Carrier', art: 'villager', unarmed: true, hp: 30, range: 0.5, cooldown: 9, speed: 1.7, los: 3, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
@@ -567,7 +573,7 @@ export const UNITS = {
   },
   gondarcher: {
     name: 'Gond Archer', art: 'archer', hp: 46, atk: 7, range: 6.5, cooldown: 1.8, speed: 2.7, los: 9, pop: 1,
-    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.42, projectile: 'arrow', bonus: { inf: 1.3 },
+    cls: 'archer', cost: { food: 40, wood: 25 }, time: 14, radius: 0.28, space: 0.42, projectile: 'arrow', bonus: { inf: 1.3 }, // trained where a battle opens with a village
     brief: 'Knows these hills. Good against men on foot.',
     desc: 'Lives in one of the villages of Garha and knows these hills. He comes when he has seen the Rani.',
   },
@@ -658,13 +664,13 @@ export const UNITS = {
   },
   mughalhorse: {
     name: 'Imperial Horseman', art: 'ghuridlancer', hp: 120, atk: 12, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.4, los: 6, pop: 1,
-    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.7 },
+    cls: 'cav', cost: { food: 90, iron: 30 }, time: 18, radius: 0.36, space: 0.60, bonus: { archer: 1.7 },
     brief: 'Well armed. Rides down archers. Use spears.',
     desc: 'Horseman of the emperor’s army, well armed and well paid.',
   },
   mughalbow: {
     name: 'Imperial Horse Archer', art: 'ghuridarcher', hp: 78, atk: 8, range: 5, cooldown: 1.8, speed: 3.5, los: 8, pop: 1,
-    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, projectile: 'arrow', bonus: { inf: 1.2 },
+    cls: 'cav', cost: { food: 70, wood: 30, iron: 10 }, time: 17, radius: 0.36, space: 0.60, projectile: 'arrow', bonus: { inf: 1.2 },
     desc: 'Shoots from the saddle. Ride him down.',
   },
   jaimal: {
@@ -974,7 +980,7 @@ export const UNITS = {
   },
   bijapurhorse: {
     name: 'Horseman of Bijapur', art: 'savar', hp: 130, atk: 12, armor: 3, range: 0.6, cooldown: 1.5, speed: 3.2, los: 6, pop: 1,
-    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    cls: 'cav', cost: { food: 90, iron: 30 }, time: 18, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'Strong on open ground, weak in the forest.',
     desc: 'Heavy rider of the Sultan. Very strong on open ground, weak in the forest.',
   },
@@ -1115,7 +1121,7 @@ export const UNITS = {
   },
   lodihorse: {
     name: 'Afghan Rider', art: 'ghuridlancer', hp: 120, atk: 12, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1,
-    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    cls: 'cav', cost: { food: 90, iron: 30 }, time: 18, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'Strong against archers, weak against spears.',
     desc: 'He or his father came from the hills of the Afghans. He serves the Sultan of Delhi, and he rides very well.',
   },
@@ -1193,7 +1199,7 @@ export const UNITS = {
   },
   mewatihorse: {
     name: 'Rider of Mewat', art: 'ghuridlancer', hp: 115, atk: 12, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1,
-    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    cls: 'cav', cost: { food: 90, iron: 10 }, time: 16, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'Rides with Hasan Khan. Good against archers.',
     desc: 'He has come with Hasan Khan from the hills south of Delhi.',
   },

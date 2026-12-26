@@ -27,9 +27,10 @@ const blow = (g, x, y) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + 
 
 export const ahmednagar = {
   names: ['Ahmadnagar', 'Mughals'], flags: ['ahmadnagar', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
+  village: { hall: 'own', folk: [], guard: 0.6, most: 90, foe: 'The storming party', raises: { town: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], range: ['archer'] } },
   land: plain.with({ woods: 'plains', wells: 0, starts: [[65, 57], [92, 54]], sights: [['well', 59.5, 56.5], ['well', 69.5, 51.5], ['well', 70.5, 61.5], ['well', 61.5, 64.5], ['cart', 88.5, 60.5], ['cart', 95.5, 49.5], ['haystack', 93.5, 61.5]] }),
   story: 'Ahmadnagar had too many kings. Four parties each wanted a different one, and one of them had called in the Mughal army. Now it lay around the fort, under Prince Murad, and the man who had called it wished that he had not. <b>Sultana Chand Bibi</b> held the fort. She had once ruled Bijapur for a king who was too young, and now she held Ahmadnagar for a small boy, her brother’s grandson. The enemy was digging under the wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap.',
-  hint: 'Find the mines before they go off, then hold the gap while the masons build.',
+  hint: 'Gather, build and train soldiers first. Find the mines before they go off, then hold the gap while the masons build.',
 
   setup(g) {
     begin(g, { s: 'dig', said: 0, found: 0, wave: 0, cell: 0, next: 0, t1: 0, away: 0, mines: [] });
@@ -137,9 +138,10 @@ const band = (g, n) => many(g, n * { easy: 1, standard: 0.9, hard: 0.88 }[g.diff
 
 export const sonpet = {
   names: ['Three Kingdoms', 'Mughals'], flags: ['bijapur', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.6, keep: ['cannon'], most: 100, foe: 'Khan-i-Khanan Abdur Rahim', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['bijapurhorse'] } },
   land: river.with({ woods: 'plains', wells: 0, starts: [[68, 60], [54, 34]], sights: [['well', 23.5, 85.5], ['well', 29.5, 94.5], ['cart', 35.5, 44.5], ['cart', 39.5, 41.5], ['cart', 41.5, 44.5], ['cart', 38.5, 47.5], ['haystack', 26.5, 80.5], ['haystack', 80.5, 13.5]] }),
   story: 'Sultana Chand Bibi had written to Bijapur and Golconda, for the Mughals had taken more than the peace allowed. For once everybody listened. <b>Suhail Khan</b> was the general of Bijapur, and three kingdoms put their armies under him. Across from him stood Rahim, the Khan-i-Khanan, a poet and a dangerous soldier. The battle would last longer than the light. When it is dark, do not let the men run away to rob the carts. Whoever still has an army in the morning wins.',
-  hint: 'Win the day, gather your scattered men by torchlight, and break Rahim’s centre in the morning.',
+  hint: 'Gather, build and train soldiers first. Win the day, gather the scattered men by torchlight, and break Rahim’s centre in the morning.',
 
   setup(g) {
     begin(g, { s: 'day', said: 0, wave: 0, bands: 0, came: 0, burn: TORCHES.map(() => 0), known: [] });

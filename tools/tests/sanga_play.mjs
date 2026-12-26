@@ -5,6 +5,7 @@
 // bayana: roads (each post meets the riders on the roads near it, the others fight the garrison), gate (everybody before the eastern gate), camp (everybody with the Rana), idle.
 // khanwa: wing (everybody round the north against Humayun, then to the guns from behind), left (the same in the south), front (straight at the carts), halves (one half to each wing), idle.
 import * as file from '../../js/missions/sanga.js';
+import { withVillage } from './village_play.mjs';
 export const GOOD = { khatoli: ['line'], dholpur: ['quick'], gagron: ['yield'], bayana: ['roads'], khanwa: ['wing'] }, BAD = { khatoli: ['front', 'hide', 'rush', 'idle'], dholpur: ['split', 'wait', 'near', 'idle'], gagron: ['kill', 'crowd', 'late', 'idle'], bayana: ['gate', 'camp', 'idle'], khanwa: ['front', 'halves', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
@@ -16,6 +17,7 @@ export const PLAY = {
     if (mode === 'rush') { march(g, me, file.IBRAHIM, 3); return; }
     for (const u of army) u.home ||= { x: u.x, y: u.y };
     const near = foes.filter((f) => far(f, B) < 26), I = foes.find((f) => f.type === 'ibrahimlodi'), rage = g.time < g.task.rage, last = g.task.wave > 3 && foes.filter((f) => !f.def.hero).length < 12;
+    const P = foes.find((f) => f.lord); if (P) { march(g, army, P, 2); march(g, [S], { x: mid(army).x, y: mid(army).y + 5 }, 3); return; } // after the prince
     if (last && I) march(g, army, I, 2); else if (near.length) { for (const u of army) if (!u.order || u.order.t !== 'attack') { const f = near.reduce((b, q) => (far(q, u) < far(b, u) ? q : b)); if (rage || far(f, u) < 10 || u.def.cls === 'cav') march(g, [u], f, 1.5); } } else for (const u of army) if (far(u, u.home) > 3 && !u.order) flee(g, u, u.home);
     if (mode === 'hide') { flee(g, S, { x: B.x - 2, y: B.y + 22 }); return; }
     if (mode === 'front') { if (foes.length) march(g, [S], foes.reduce((b, q) => (far(q, S) < far(b, S) ? q : b)), 1); return; }
@@ -38,7 +40,7 @@ export const PLAY = {
     const T = g.task, S = me.find((u) => u.type === 'sanga'), M = men(g, 1).find((u) => u.lord); if (mode === 'idle' || !S || !M || (mode === 'late' && g.time < 200 && T.s === 'rest')) return;
     const army = me.filter((u) => u !== S), foes = men(g, 1).filter((f) => f !== M), m = mid(army.length ? army : me), here = foes.filter((f) => far(f, m) < 14);
     if (T.s === 'alone' && mode !== 'kill') {
-      if (mode === 'yield') for (const u of army) if (far(u, M) < 7) { const d = far(u, M) || 1; flee(g, u, { x: M.x + ((u.x - M.x) / d) * 9.5, y: M.y + ((u.y - M.y) / d) * 9.5 }, 1); }
+      if (mode === 'yield') for (const u of army) if (far(u, M) < 7) flee(g, u, { x: M.x - 9, y: M.y - 5 }, 2); // all to one place, as a player does it: one choice of men, one click
       if (foes.filter((f) => far(f, M) < 6).length && mode === 'yield') { for (const u of army) if (far(u, M) > 7) { const f = foes.filter((q) => far(q, M) < 6)[0]; if (u.def.projectile && f && (!u.order || u.order.t !== 'attack')) g.cmdAttack([u], f); } }
       flee(g, S, S.hp < S.maxHp * 0.35 ? { x: M.x - 14, y: M.y - 6 } : { x: M.x - 1.5, y: M.y - 1 }, 1.5); return;
     }
@@ -74,3 +76,9 @@ export const PLAY = {
     const m = mid(army); if (K.hp < K.maxHp * 0.6 || foes.filter((f) => far(f, K) < 4).length > 1) flee(g, K, { x: m.x - 9, y: m.y + 6 }); else flee(g, K, { x: m.x - 5, y: m.y + 3 }, 4);
   },
 };
+// Khatoli opens with a village: gather, build, train, then the line as before (tools/tests/village_play.mjs)
+PLAY.khatoli = withVillage(PLAY.khatoli, { build: ['barracks', 'range', 'stable'], train: { spearman: 3, swordsman: 2, archer: 2, mewarhorse: 2, rajput: 1 }, villagers: 12, hold: { x: file.BANNER.x, y: file.BANNER.y + 3 } });
+PLAY.dholpur = withVillage(PLAY.dholpur, { build: ['barracks', 'range', 'stable'], train: { spearman: 3, swordsman: 2, archer: 2, mewarhorse: 2, rajput: 1 }, villagers: 12 }); // opens with a village
+PLAY.gagron = withVillage(PLAY.gagron, { build: ['barracks', 'range', 'stable'], train: { spearman: 3, swordsman: 2, archer: 2, mewarhorse: 2, rajput: 1 }, villagers: 12 }); // opens with a village
+PLAY.bayana = withVillage(PLAY.bayana, { build: ['barracks', 'range', 'stable'], train: { spearman: 3, swordsman: 2, archer: 2, mewarhorse: 2, rajput: 1 }, villagers: 12 }); // opens with a village
+PLAY.khanwa = withVillage(PLAY.khanwa, { build: ['barracks', 'range', 'stable'], train: { spearman: 3, swordsman: 2, archer: 2, mewarhorse: 2, rajput: 1 }, villagers: 12 }); // opens with a village

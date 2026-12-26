@@ -32,12 +32,13 @@ const numbers = (type, n, shut) => {
 
 export const tarain2 = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], weather: 'haze', nobuild: true, notrain: true,
+  village: { guard: 0.6, most: 85, foe: 'The army of Ghor', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: ground.with({ // the same plain as a year ago, a little south of it the camp
     woods: 'dry', starts: [slant(105, 0), slant(32, 0)], soil: [1.04, 1, 0.92],
     sights: [['well', ...slant(110, 11).map((v) => Math.floor(v) + 0.5)], ['cart', 65.5, 57.5], ['cow2', 67.1, 58.6], ['cart', 62.5, 64.5], ['haystack', 60.5, 66.5], ['haystack', 47.5, 65.5], ['herostone', ...slant(80, -14).map((v) => Math.floor(v) + 0.5)], ['log1', 52.5, 57.5], ['herostone', ...slant(77, 17).map((v) => Math.floor(v) + 0.5)]],
   }),
   story: 'The year before, Prithviraj Chauhan had beaten Muhammad of Ghor on this field, and Muhammad was carried away wounded. Now he was back. The king wrote to him that he might go home in peace. Muhammad answered politely that he must first ask his brother. So the king’s camp went to sleep. Across the dry stream the fires of Ghor were burning, row beside row. It was still dark. The first arrows were falling among the tents. The riders of Ghor shot and turned away, and shot again. They want to be followed. Every horse that runs after them is a horse less at noon.',
-  hint: 'Stay close to Prithviraj Chauhan and do not chase archers. Hold until evening, or wound Muhammad of Ghor.',
+  hint: 'Gather, build and train soldiers first. Stay close to Prithviraj Chauhan and do not chase archers. Hold until evening, or wound Muhammad of Ghor.',
 
   setup(g) {
     begin(g, { phase: -1, woke: TENTS.map(() => 0), itch: TENTS.map(() => 0), meal: 40, eaten: 0, all: 0, said: 0 });

@@ -5,7 +5,7 @@
   "title": "Baz Bahadur",
   "when": "The hills of Garha, between 1555 and 1560",
   "story": "<b>Rani Durgavati</b> was born a Chandel princess, and now she was the Rani of Garha. Her husband was dead and her son was still young, so she ruled for him over forests, hills and thousands of villages. Many of them were Gond villages. Baz Bahadur, the new Sultan of Malwa, thought that this would be easy. He was young, and he loved music. The Rani’s soldiers lived at home in their villages. They would come if they saw her. Ride to them, and bring them to the pass in time.",
-  "hint": "Visit the villages with the Rani’s elephant to gather men, then wait for the attackers in the pass.",
+  "hint": "Gather, build and train soldiers first. Visit the villages with the Rani’s elephant to gather men, then wait for the attackers in the pass.",
   "goals": [
    "Gather men from the villages",
    "Beat back three attacks at the pass",
@@ -42,7 +42,7 @@
   "title": "Narrai",
   "when": "Narrai, east of Garha, June 1564",
   "story": "<b>Rani Durgavati</b> was in danger. Asaf Khan, one of Padshah Akbar’s governors, had come with ten thousand horsemen. At first she had only five hundred men. Her minister Adhar advised her to wait. She answered that it is better to die with honour than to live in shame. Now about five thousand had gathered. Here at Narrai there were high hills all round, and two rivers, the Gaur and the Narmada. The way in was one narrow gorge. Asaf Khan’s cannon were still on the road. For one day he had none. Use this day.",
-  "hint": "Let the horsemen ride into the gorge, then fall on them from all sides before the cannon arrive.",
+  "hint": "Gather, build and train soldiers first. Let the horsemen ride into the gorge, then fall on them from all sides before the cannon arrive.",
   "goals": [
    "Drive the enemy out of the valley",
    "Keep Rani Durgavati safe",
@@ -79,10 +79,10 @@
   "title": "The Second Day",
   "when": "Narrai, 24 June 1564",
   "story": "It was evening, and the day’s victory was only a few hours old. <b>Rani Durgavati</b> sat with her officers around her. “The men are tired,” they said. “Let us wait for the morning.” She knew what the morning would bring, for the cannon were close. If she went now, she would go in the dark, with only those who would follow her. If she waited, all her men would be there. But Asaf Khan would have his guns at the mouth of the gorge. The Rani had to choose. Decide.",
-  "hint": "Choose between the night attack with few men and the morning battle against cannon.",
+  "hint": "Train men in the village first. Then choose between the night attack with few men and the morning battle against cannon.",
   "goals": [
    "Decide: attack by night or fight by day",
-   "Silence the three cannon",
+   "Silence the three cannon: soldiers beside a cannon take it",
    "Keep Rani Durgavati safe"
   ],
   "messages": [
@@ -91,7 +91,10 @@
    "The Rani is riding Sarman, the best of her elephants.",
    "Bir Narayan has thrown them back again!",
    "The prince is wounded. Bring him to safety.",
-   "Many are leaving with him. Those who stay, stay with the Rani."
+   "Many are leaving with him. Those who stay, stay with the Rani.",
+   "No gun will stand at the pass this morning. Now bring the Rani home to the village!",
+   "Asaf Khan is wounded, and his guard leads his elephant away. Nobody sends new men now. But the cannon still stand!",
+   "All cannon are silent! Now they come once more, with everybody they have. Back to the village!"
   ],
   "won": "The three cannon were silent, and the gorge still belonged to Rani Durgavati. That evening nobody in the council said a word about caution.",
   "lost": "The gorge belonged to the cannon, and Rani Durgavati was led wounded from the field on her elephant.",

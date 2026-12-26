@@ -4,6 +4,7 @@
 // puri (Pulakeshin II, chapter 2): ebb (everybody over the western ford at low water, the quay, the ships, then the town), half (only half the men go over), town (over the middle ford straight at the town), slow (starts for the ford only when the water falls), idle.
 import { O } from '../../js/missions/kit.js';
 import * as file from '../../js/missions/samudragupta_far.js';
+import { withVillage } from './village_play.mjs';
 import * as sea from '../../js/missions/pulakeshin_puri.js';
 export const GOOD = { forestkings: ['paths'], kanchi: ['mercy'], puri: ['ebb'] }, BAD = { forestkings: ['front', 'rush', 'idle'], kanchi: ['keep', 'gate', 'idle'], puri: ['town', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
@@ -11,7 +12,7 @@ const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > s
 const flee = (g, u, to, slack = 2) => { if (far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3)) g.cmdMove([u], to.x, to.y, false); };
 const at = (g, us, foe) => { const w = us.filter((u) => !u.order || u.order.id !== foe.id); if (w.length) g.cmdAttack(w, foe); };
 const here = (army, p, r = 9) => army.filter((u) => far(u, p) < r).length >= army.length * 0.7, S = (x, y) => ({ x: O + x, y: O + y });
-const WAYS = { 3: [S(75, 62), S(87, 72)], 0: [S(75, 62), S(60, 80), S(56.5, 75)], 1: [S(75, 33.6), S(62, 38), S(47, 43)], 2: [S(36, 31), S(34, 24)], 4: [S(58, 82)] }, FRONTS = { 3: [S(107, 63)], 0: [S(66, 54)], 1: [S(42, 25)], 2: [S(45, 4)], 4: [S(60, 80)] };
+const WAYS = { 3: [S(75, 62), S(87, 72)], 0: [S(75, 62), S(64, 75)], 1: [S(75, 33.6), S(62, 38), S(47, 43)], 2: [S(36, 31), S(34, 24)], 4: [S(58, 82)] }, FRONTS = { 3: [S(107, 63)], 0: [S(66, 54)], 1: [S(42, 25)], 2: [S(45, 4)], 4: [S(60, 80)] };
 let game = null, step = 0, turn = 0;
 export const PLAY = {
   puri(g, mode, me) {
@@ -31,7 +32,7 @@ export const PLAY = {
     const k = list[turn], way = (mode === 'front' ? FRONTS : WAYS)[k], lord = g.ents.find((u) => u.kind === 'unit' && u.lord && u.k === k && u.owner === 1 && !u.dead); if (!lord) return;
     if (step < way.length) { if (mode === 'front') march(g, army, way[step], 5); else for (const u of army) flee(g, u, way[step], 4); { const m = { x: army.reduce((s, u) => s + u.x, 0) / army.length, y: army.reduce((s, u) => s + u.y, 0) / army.length }; flee(g, P, m, 5); } if (here(army, way[step])) step++; return; }
     if (mode === 'front' || k === 4) { const foes = men(g, 1); for (const u of army) { const f = foes.filter((q) => far(q, u) < 12).sort((a, b) => far(a, u) - far(b, u))[0] || lord; if (!u.order || u.order.t === 'move') march(g, [u], f, 1); } }
-    if (mode !== 'front' && (k !== 4 || g.time % 6 < 2)) at(g, k === 4 ? army.filter((u) => u.def.projectile || far(u, lord) < 7) : army, lord);
+    if (mode !== 'front' && (k !== 4 || (!T.shield && g.time % 6 < 2))) at(g, k === 4 ? army.filter((u) => u.def.projectile || far(u, lord) < 7) : army, lord);
     const E = way[way.length - 1], q = Math.max(1, far(E, lord)); flee(g, P, { x: E.x + ((E.x - lord.x) / q) * 7, y: E.y + ((E.y - lord.y) / q) * 7 }, 3);
   },
   kanchi(g, mode, me) {
@@ -48,3 +49,6 @@ export const PLAY = {
     const mid = army.length ? { x: army.reduce((s, u) => s + u.x, 0) / army.length, y: army.reduce((s, u) => s + u.y, 0) / army.length } : P; const near = foes.filter((q) => far(q, mid) < 16), e = near.length ? { x: near.reduce((s, u) => s + u.x, 0) / near.length, y: near.reduce((s, u) => s + u.y, 0) / near.length } : null, q = e ? Math.max(1, far(mid, e)) : 1; flee(g, P, e ? { x: mid.x + ((mid.x - e.x) / q) * 8, y: mid.y + ((mid.y - e.y) / q) * 8 } : mid, 4);
   },
 };
+PLAY.kanchi = withVillage(PLAY.kanchi, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
+PLAY.puri = withVillage(PLAY.puri, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
+PLAY.forestkings = withVillage(PLAY.forestkings, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village

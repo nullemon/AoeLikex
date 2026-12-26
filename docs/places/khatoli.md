@@ -68,8 +68,8 @@ Trees, woods, fields, animals.
 Fought over: the open ground and the two camps. Never a target: Khatoli, Pagra and Gangli, their people, wells and fields. No temple, mosque or tomb is drawn, as we know of none for that time.
 
 ## In the game
-The battle is `khatoli` in `js/missions/sanga.js`. Four attacks come from the north-east: riders at the banner, riders round both wings, foot soldiers with bows, and at last the Sultan with an elephant. The one idea: when Maharana Sanga is badly hurt he does not fall but loses something for good, first the arm, then the leg, and for a minute his men fight harder. A third time he dies. If he stays far away, his men lose heart. Whoever goes to the Sultan's camp too early meets the whole army.
-- Ours: the number of attacks, the fresh riders of Mewar who come up in the middle, and that wounds make the men fight harder.
+The battle is `khatoli` in `js/missions/sanga.js`. Four attacks come from the north-east: riders at the banner, riders round both wings, foot soldiers with bows, and at last the Sultan with an elephant. Each attack comes in two or three lines, with a rest after it, and the Sultan is not driven off before all of them have come. Then a Lodi prince covers his way, and he is taken prisoner (Sarda, page 56; his name is not known to us, so the game gives none). The one idea: when Maharana Sanga is badly hurt he does not fall but loses something for good, first the arm, then the leg, and for a minute his men fight harder. A third time he dies. If he stays far away, his men lose heart. Whoever goes to the Sultan's camp too early meets his guard, and the next men come at once.
+- Ours: the number of attacks and lines, the fresh men of Mewar who come up between them, that the prince stayed behind to cover the Sultan, and that wounds make the men fight harder.
 - The village has ten houses, spread wider than in the list, so that soldiers can walk between them. Maharana Sanga keeps his wounds in all later chapters: a weaker blow.
 - Horseman, king and Sultan wear figures that the game already had.
 

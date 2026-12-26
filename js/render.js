@@ -433,6 +433,7 @@ export class Renderer {
 
     // screen-space overlays
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y); if (x > 0 && x < this.vw && y > 0) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
     if (view.placing && view.placing.plan && view.placing.a) this.priceTag(ctx, game, view.placing);
     else if (view.placing && !view.placing.plan && this.refusal(game, view.placing)) { const p = view.placing, d = BUILDINGS[p.type]; this.tag(ctx, game, this.refusal(game, p), [], p.tx + (d.w || d.size) / 2, p.ty + (d.h || d.size) / 2, true); }
     if (view.box) {
@@ -765,6 +766,20 @@ export class Renderer {
     }
   }
 
+  // A name in our own letters with a dark edge, no tablet: over a ring on the land and on the small map. It stays between left and right.
+  word(ctx, name, x, y, size, bad, left, right) {
+    const b = this.grown || 1; ctx.save(); ctx.font = `600 ${size * (size > 12 ? b : 1)}px "Bharat Text", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    const w = ctx.measureText(name).width / 2 + 2; x = Math.max(left + w, Math.min(right - w, x)); ctx.lineWidth = size > 12 ? 4 * b : 3; ctx.strokeStyle = 'rgba(18,12,8,0.85)'; ctx.strokeText(name, x, y); ctx.fillStyle = bad ? '#ffb39a' : '#fff3d6'; ctx.fillText(name, x, y); ctx.restore();
+  }
+  // The names on the small map stand over, under or beside their rings, where no other name and no other ring is; one that finds no room is left out, for the land shows it too.
+  placeNames(ctx, names) {
+    const took = names.map(([, x, y, rx, ry]) => [x - rx, y - ry, x + rx, y + ry]), hits = (a) => took.reduce((n, b, i) => n + (i < names.length ? 1 : 3) * (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1] ? 1 : 0), 0);
+    ctx.save(); ctx.font = '600 11px "Bharat Text", sans-serif';
+    for (const [q, x, y, rx, ry] of names) { const w = ctx.measureText(q.name).width / 2 + 2; let best = null;
+      for (const [cx, cy] of [[x, y - ry - 7], [x, y + ry + 7], [x + rx + w + 1, y], [x - rx - w - 1, y]]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < 7 || cy > this.mh - 7) continue; const n = hits([X - w, cy - 5, X + w, cy + 5]); if (!best || n < best[0]) best = [n, X, cy, w]; }
+      if (best && best[0] < 2) { this.word(ctx, q.name, best[1], best[2], 11, q.bad, 2, this.mw - 2); took.push([best[1] - best[3], best[2] - 5, best[1] + best[3], best[2] + 5]); } }
+    ctx.restore();
+  }
   // What the row of wall under the pointer would cost, beside its far end.
   priceTag(ctx, game, pl) {
     const { n, cost } = pl.plan;
@@ -914,7 +929,8 @@ export class Renderer {
       if (pass === 'unit') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     // the circles a battle draws on the ground (its goals, how far a sound carries) are on the small map too: white, an enemy's or a bad one red
-    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? '#ff6a55' : '#ffffff'; ctx.stroke(); }
+    const names = []; if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? '#ff6a55' : '#ffffff'; ctx.stroke(); if (q.name) names.push([q, x, y, rx, ry]); }
+    if (names.length) this.placeNames(ctx, names);
     for (const e of seen) if (e.def.sacred) {
       const [x, y] = at(e);
       ctx.beginPath(); for (let n = 0; n < 10; n++) { const r = u * (n % 2 ? 2.7 : 6.2), a = (n * Math.PI) / 5; ctx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); } ctx.closePath();

@@ -98,6 +98,12 @@ export class Input {
     }
     return null;
   }
+  // Somebody a battle turns on (prize: the kings of the forest; 2: a cannon to be taken) is small and stands in a crowd: an order close beside him is meant for him.
+  prize(px, py) {
+    const R = this.app.renderer, z = R.cam.zoom; let best = null, low = 46 * Math.max(0.8, z);
+    for (const e of this.game.ents) { if (!e.prize || e.dead || (e.fled && e.prize !== 2) || e.spent || e.owner === 0 || !this.game.shown(e)) continue; const [x, y] = R.project(e.x, e.y), d = Math.hypot(px - x, (py - y + 16 * z) * 1.2); if (d < low) { low = d; best = e; } }
+    return best;
+  }
   ownUnits() {
     const out = [];
     for (const id of this.view.selected) {
@@ -117,7 +123,7 @@ export class Input {
     if (men.length <= room) return list;
     const R = this.app.renderer, far = new Map(men.map((e) => { const [x, y] = R.project(e.x, e.y); return [e, add && s.has(e.id) ? -1 : Math.hypot(x - R.vw / 2, y - ((R.padTop || 0) + R.vh - (R.padBottom || 0)) / 2)]; }));
     const keep = new Set(men.sort((a, b) => far.get(a) - far.get(b) || a.id - b.id).slice(0, Math.max(0, room)));
-    if (!quiet) this.app.ui.toast(`At most ${MOST} can go at once` + (room > 0 ? ': the nearest are chosen' : ''));
+    if (!quiet) this.app.ui.toast(`At most ${MOST} can go at once` + (room > 0 ? `: ${room} of ${men.length} are chosen, the nearest. The others stay.` : ''), 'bad', 6000);
     return list.filter((e) => !own(e) || keep.has(e));
   }
   setSelection(list, add) {
@@ -289,11 +295,18 @@ export class Input {
     if (!units.length) {
       const blds = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.trains);
       if (!blds.length || !g.map.inside(Math.floor(wx), Math.floor(wy))) return;
-      for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.kind === 'unit' && ent.owner === 0)) ? ent : null); // on one of your own people: new soldiers go to him and stay with him
+      const foe = ent && ent.owner > 0 && !ent.fled, tx = ent ? ent.x : wx, ty = ent ? ent.y : wy, now = performance.now(), old = this.rallied;
+      const risky = foe || g.ents.some((e) => e.owner > 0 && !e.dead && !e.fled && e.def.atk !== undefined && Math.hypot(e.x - tx, e.y - ty) < 11);
+      if (risky && !(old && now - old.t < 6000 && Math.hypot(old.x - tx, old.y - ty) < 5)) { // meant for soldiers most of the time: it is asked, not done
+        this.rallied = { x: tx, y: ty, t: now }; this.app.audio.play('error');
+        this.app.ui.toast(`No soldiers are chosen, but the ${blds[0].def.name}. New people would walk to the enemy and gather there. Right click again if you want that.`, 'bad', 6000); return;
+      }
+      this.rallied = null; for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.kind === 'unit' && ent.owner === 0)) ? ent : null); // on one of your own people: new soldiers go to him and stay with him
       mark(ent ? ent.x : wx, ent ? ent.y : wy, '#ffffff');
-      this.app.ui.toast('Gathering point set');
+      this.app.ui.toast(`New people from the ${blds[0].def.name} will gather here`);
       return;
     }
+    if (!front && g.mission && !(ent && ent.owner === 0) && !this.shift && units.some((u) => u.type !== 'villager')) ent = this.prize(px, py) || ent;
     const yard = ent && ent.plan && ent.owner === 0 && yardAt(this.app.sprites, R, g, px, py); // the open court of the own hall is ground like any other; only those who bring or mend something mean the hall
     if (yard && !units.some((u) => u.type === 'villager' && (u.carry || ent.hp < ent.maxHp))) ent = null;
     if (ent && !yard && ent.owner === 0 && g.shelters(ent) && this.goIn(units, ent, mark)) return;

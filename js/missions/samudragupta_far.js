@@ -15,21 +15,23 @@ const free = (u) => { u.fled = false; u.order = null; u.path = null; };
 // Whoever wounds the king wins all his men, and they fight for you from then on. Whoever cuts down half of his men first loses him: he goes with the rest to the great king in the long valley.
 // The army lives on what it carries. Every king who joins brings grain. When the great king is attacked, all who are still their own masters come to his help.
 export const KINGS = [
-  { name: 'King of the Spring', at: [53.5, 69], men: [60, 61], path: [57.5, 82], folk: { spearman: 9, archer: 7 }, gift: 'His people know the healing plants. The wounded are cared for.', desc: 'Lord of a valley with good water. His name is not written anywhere.' },
+  { name: 'King of the Spring', at: [53.5, 69], men: [60, 61], path: [63.5, 76], folk: { spearman: 9, archer: 7 }, gift: 'His people know the healing plants. The wounded are cared for.', desc: 'Lord of a valley with good water. His name is not written anywhere.' },
   { name: 'King of the Bamboo', at: [35.5, 41.5], men: [38.5, 31], path: [48, 43], folk: { swordsman: 8, archer: 8 }, gift: 'His men cut paths where others see only leaves.', desc: 'Lord of a narrow valley below the high plateau. His name is not written anywhere.' },
   { name: 'King of the Elephants', at: [31, 13], men: [39.5, 7], path: [34.5, 25], folk: { spearman: 7, archer: 5, elephant: 2 }, gift: 'Two elephants from the forest walk with us now.', desc: 'His people catch and tame the elephants of the forest. His name is not written anywhere.' },
   { name: 'King of the Southern Wood', at: [98, 81.5], men: [104, 72], path: [88, 73], folk: { archer: 11, spearman: 6 }, gift: 'His archers do not waste an arrow.', desc: 'Lord of the woods behind the southern ridge. His name is not written anywhere.' },
   { name: 'King of the Long Valley', at: [45, 102], men: [49.5, 94.5], folk: { spearman: 18, archer: 16, swordsman: 16, elephant: 3 }, desc: 'The oldest of the forest kings. The others go to him when they need advice. His name is not written anywhere.' },
 ].map((q) => ({ ...q, at: spot(...q.at), men: spot(...q.men), path: q.path && spot(...q.path) }));
 export const KHOH = spot(86, 27), GREAT = 4;
-const GRAIN = { easy: 160, standard: 132, hard: 120 }, BRINGS = 48, SPARE = 0.5; // seconds the grain lasts; what every king brings; so many of his men must live
+const GRAIN = { easy: 260, standard: 235, hard: 135 }, BRINGS = 48, SPARE = { easy: 0.4, standard: 0.5, hard: 0.5 }; // seconds the grain lasts; what every king brings; so many of his men must live: on Hard he is lost with fewer, on Easy and Medium he yields then, but brings less grain (the men of the Samrat do not strike them: spared, js/game.js)
+const LEFT = { easy: 0.55, standard: 0.45, hard: 0.4 }; // the great king can be wounded when no more of his men are left
 const count = (g, k) => mine(g, 1).filter((u) => u.k === k && !u.lord && !u.fled).length;
 
 export const forestkings = {
   names: ['Guptas', 'Kings of the forest'], flags: ['gupta', 'forest'], weather: 'fair', nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.6, most: 85, comes: 'The march into the forest begins', near: 'The scouts know the first path. One minute more.', here: 'The scouts know the first path. The army can go into the forest.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
   land: valleys.with({ starts: [valleys.marks.Khoh, valleys.marks.Rock], sights: [['well', 90.5, 30.5], ['well', 57.5, 66.5], ['cart', 83.5, 22.5], ['haystack', 91.5, 22.5], ['haystack', 101.5, 79.5], ['banana', 33.5, 36.5], ['log1', 36.5, 10.5]] }),
   story: '<b>Samrat Samudragupta</b> ruled the great plain. But south of it the hills begin, and in every valley of the hills ruled another king. The forest kings paid nobody, and no army had ever counted them. He could have fought them one by one until the valleys were empty. But then he would have ruled over trees. He needed these men. They knew the paths to the south, and he wanted to go there. So win them. Every king stands behind his warriors, and a second path leads to every king.',
-  hint: 'Take the back path and go straight for the king. Spare his men, for they will soon be with us.',
+  hint: 'Gather, build and train soldiers first. Take the back path and go straight for the king. Spare his men, for they will soon be with us.',
 
   setup(g) {
     begin(g, { k: KINGS.map(() => 0), first: KINGS.map(() => 0), grain: GRAIN[g.difficulty], said: 0 }); for (const p of g.players) { p.age = 2; p.popCap = 240; }
@@ -40,9 +42,9 @@ export const forestkings = {
     const S = put(g, 'samudragupta', 0, KHOH.x, KHOH.y)[0]; S.umbrella = true;
     tough([...ranks(g, 'guardsman', 0, KHOH.x, KHOH.y + 2, 6, 6), ...ranks(g, 'swordsman', 0, KHOH.x, KHOH.y + 4, 10, 5), ...ranks(g, 'spearman', 0, KHOH.x - 7, KHOH.y + 2, 8, 4), ...ranks(g, 'archer', 0, KHOH.x, KHOH.y + 7.5, 8, 4), ...ranks(g, 'horseman', 0, KHOH.x + 7, KHOH.y + 1, 6, 3)], { easy: 1.8, standard: 1.6, hard: 1.35 }[g.difficulty]);
     KINGS.forEach((q, k) => {
-      const lord = put(g, k === GREAT ? 'valleyking' : 'forestking', 1, q.at.x, q.at.y)[0]; lord.lord = 1; if (k === GREAT) lord.umbrella = true; const us = [];
+      const lord = put(g, k === GREAT ? 'valleyking' : 'forestking', 1, q.at.x, q.at.y)[0]; lord.lord = 1; if (k === GREAT) lord.umbrella = true; lord.prize = 1; const us = [];
       let row = -1.5; for (const [type, n] of Object.entries(q.folk)) { us.push(...ranks(g, type, 1, q.men.x, q.men.y + row, type === 'elephant' ? n : many(g, n), 6)); row += type === 'elephant' ? 3 : 3; }
-      if (k === GREAT) tough(lord, { easy: 1.6, standard: 3.4, hard: 4 }[g.difficulty]); tough(us, k === GREAT ? { easy: 1.2, standard: 2, hard: 2.5 }[g.difficulty] : 1.7); for (const u of station([lord, ...us])) u.k = k; g.task.first[k] = us.length;
+      if (k === GREAT) tough(lord, { easy: 1.6, standard: 3.4, hard: 4 }[g.difficulty]); tough(us, k === GREAT ? { easy: 1.2, standard: 2, hard: 2.5 }[g.difficulty] : 1.7); for (const u of station([lord, ...us])) u.k = k; if (k !== GREAT) for (const u of us) u.spared = lord.id; g.task.first[k] = us.length;
     });
   },
 
@@ -53,23 +55,31 @@ export const forestkings = {
     for (const u of mine(g, 1)) if (u.lord) called(u, KINGS[u.k].name, KINGS[u.k].desc);
     if (T.won) { if (g.time > T.won + 9) done('won', 'victory'); return; }
     if (!S) return done('king', 'defeat');
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Five valleys, five kings. Look behind each village: there is a second path.'); ping(g, KINGS[3].path); }
-    if (T.said === 1 && g.time > 14) { T.said = 2; say(g, 'Our grain will not last long. Every king who joins us will share his.'); }
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Five valleys, five kings. The rings show the back paths. The one to the King of the Southern Wood is near.', false, KINGS[3].path); ping(g, KINGS[3].path); }
+    if (T.said === 1 && g.time > 14) { T.said = 2; say(g, 'When the grain is gone, the army must go home. Every king who joins us brings grain and men.'); }
 
-    T.grain = Math.max(0, T.grain - dt); if (T.grain < 40 && !T.thin) { T.thin = 1; say(g, 'The sacks are nearly empty!', true); } if (T.grain > 60) T.thin = 0;
+    T.grain = Math.max(0, T.grain - dt); if (T.grain < 60 && !T.thin) { T.thin = 1; say(g, T.drums ? 'The sacks are nearly empty! Wound the great king now.' : 'The sacks are nearly empty! Win the next king, he brings grain.', true); } if (T.grain > 80) T.thin = 0;
     if (!T.grain) return done('hunger', 'defeat');
 
     const foes = soldiers(g, 1);
+    // the great king: his men stand before him until every king who hurries to him is there and most of them are beaten. When he is first hard pressed, the last men of the valley come down from the hills
+    const old = mine(g, 1).find((u) => u.lord && u.k === GREAT); if (old && !T.won) {
+      const his = foes.filter((u) => !u.lord && (u.k === GREAT || (T.drums && T.k[u.k] < 2))), way = T.drums && foes.some((u) => u.k !== GREAT && T.k[u.k] < 2 && far(u, KINGS[GREAT].at) > 16); T.his = Math.max(T.his || 0, his.length);
+      T.shield = !T.last || g.time < T.last + 20 || way || his.length > T.his * LEFT[g.difficulty];
+      if (T.shield && (old.fled || old.hp < old.maxHp * 0.5)) { old.fled = false; old.hp = old.maxHp * 0.5; if (!T.last) { T.last = g.time; const from = KINGS[GREAT].at, more = [...ranks(g, 'spearman', 1, from.x - 4, from.y - 6, many(g, 9), 5), ...ranks(g, 'archer', 1, from.x + 4, from.y - 6, many(g, 6), 5)]; tough(more, 1.2); for (const u of station(more)) u.k = GREAT; say(g, 'The guard closes around the great king, and the last men of the valley come down from the hills. Beat them first!', true); ping(g, from); } }
+    }
+    if (T.said > 1) KINGS.forEach((q, k) => { if (k !== GREAT && T.k[k] === 0 && !T.drums && !(T.stood ||= {})[k] && near(g, 0, q.path, 4.5).length > 5) { T.stood[k] = 1; say(g, `Nobody has seen us yet. Now into the village: right click on the ${q.name} himself.`, false, q.at); ping(g, q.at); } });
     KINGS.forEach((q, k) => { // 0 at home, 1 fights, 2 yours, 3 has gone to the great king
       const lord = mine(g, 1).find((u) => u.lord && u.k === k), folk = foes.filter((u) => u.k === k && !u.lord); if (!lord) return;
-      if (T.k[k] < 2 && lord.fled) { // he is wounded and yields
+      const few = k !== GREAT && folk.length < T.first[k] * SPARE[g.difficulty], tired = few && g.difficulty !== 'hard';
+      if (T.k[k] < 2 && (lord.fled || tired)) { // he is wounded and yields
         if (k === GREAT) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'The old king of the Long Valley lays his bow on the ground before the Samrat. Then he offers him water.'); return; }
-        T.k[k] = 2; T.grain += BRINGS; for (const u of [lord, ...folk]) { u.owner = 0; g.players[1].pop -= u.def.pop; g.players[0].pop += u.def.pop; free(u); u.post = null; u.hp = Math.max(u.hp, u.maxHp * (u.lord ? 0.6 : 0.75)); }
+        T.k[k] = 2; T.grain += tired ? BRINGS * 0.6 : BRINGS; for (const u of [lord, ...folk]) { delete u.spared; delete u.prize; u.owner = 0; g.players[1].pop -= u.def.pop; g.players[0].pop += u.def.pop; free(u); u.post = null; u.hp = Math.max(u.hp, u.maxHp * (u.lord ? 0.6 : 0.75)); }
         for (const b of g.ents) if (b.kind === 'building' && b.k === k) b.owner = 0; for (const u of soldiers(g, 0)) if (u.order && u.order.t === 'attack') u.order = null;
-        if (k === 0) cheer(g, 0.5); else cheer(g, 0.15); say(g, `The ${q.name} bows, and ${folk.length} men come over to us. ${q.gift}`); ping(g, lord); return;
+        if (k === 0) cheer(g, 0.5); else cheer(g, 0.15); say(g, tired ? `Many of his men are dead. The ${q.name} bows, but he brings only a little grain. Next time go for him, not for his men.` : `The ${q.name} bows, and ${folk.length} men come over to us. ${q.gift}`); ping(g, lord); return;
       }
-      if (T.k[k] < 2 && k !== GREAT && folk.length < T.first[k] * SPARE) { T.k[k] = 3; say(g, `Too many of his men are dead. The ${q.name} will not serve the Samrat now. He goes to the great king in the Long Valley.`, true); for (const u of [lord, ...folk]) { u.fled = true; u.off = 1; } }
-      if (T.k[k] === 0 && !(T.drums && k !== GREAT)) { const met = [lord, ...folk].some((u) => near(g, 0, u, u.lord ? 8 : 9).length); if (met) { T.k[k] = 1; if (k === GREAT) { say(g, 'Drums in the Long Valley! Every king who is still free will come to his help.', true); T.drums = g.time; } else if (!(T.seen ||= {})[k]) { T.seen[k] = 1; say(g, `The men of the ${q.name} have seen us. Go for him, not for them!`); } ping(g, lord); } }
+      if (T.k[k] < 2 && few) { T.k[k] = 3; say(g, `Too many of his men are dead. The ${q.name} will not serve the Samrat now. He goes to the great king in the Long Valley.`, true); for (const u of [lord, ...folk]) { delete u.spared; u.fled = true; u.off = 1; } }
+      if (T.k[k] === 0 && !(T.drums && k !== GREAT)) { const met = [lord, ...folk].some((u) => near(g, 0, u, u.lord ? 8 : k === GREAT ? 7 : 9).length); if (met) { T.k[k] = 1; if (k === GREAT) { say(g, 'Drums in the Long Valley! Every king who is still free will come to his help.', true); T.drums = g.time; } else if (!(T.seen ||= {})[k]) { T.seen[k] = 1; say(g, `The men of the ${q.name} have seen us. The army goes for him, not for them. Right click on him!`, false, lord); } ping(g, lord); } }
       if (T.k[k] === 1) { if (k !== GREAT && ![lord, ...folk].some((u) => near(g, 0, u, 13).length)) T.k[k] = 0; hunt(g, [...folk, lord].filter((u) => near(g, 0, u, 17).length)); }
       else if (T.k[k] === 0 && !T.drums) guard(g, [lord, ...folk], 9);
       if (T.drums && k !== GREAT && T.k[k] < 2) { const G = KINGS[GREAT].at; T.k[k] = 0; for (const u of [lord, ...folk]) if (!u.order) { if (far(u, G) > 12) g.cmdMove([u], G.x, G.y, true); else hunt(g, [u]); } }
@@ -77,13 +87,16 @@ export const forestkings = {
     for (const u of mine(g, 1)) if (u.off) { if (far(u, KINGS[GREAT].men) < 7) { u.off = 0; free(u); u.k = GREAT; if (u.lord) { u.fled = true; leave(g, u); } else { station([u]); u.hp = u.maxHp; } } else go(g, [u], KINGS[GREAT].men); }
   },
 
-  rings: (g) => KINGS.map((q, k) => ({ x: q.path?.x, y: q.path?.y, r: 2, k })).filter((r) => r.k !== GREAT && g.task.k[r.k] === 0 && !g.task.drums),
+  rings(g) { // the back paths; and whoever fights: the king himself
+    const T = g.task, out = []; KINGS.forEach((q, k) => { if (k !== GREAT && T.k[k] === 0 && !T.drums) out.push({ x: q.path.x, y: q.path.y, r: 2, k, name: q.name.slice(12) }); if (k === GREAT && T.k[k] === 0) out.push({ x: q.at.x, y: q.at.y, r: 4, k, bad: true, name: 'Great king' }); });
+    for (const u of mine(g, 1)) if (u.lord && !u.fled && (T.k[u.k] === 1 || (T.drums && T.k[u.k] < 2)) && g.shown(u)) out.push({ x: u.x, y: u.y, r: 1.2, bad: true, small: u.k !== GREAT, name: KINGS[u.k].name }); return out;
+  },
 
   tasks(g) {
     const T = g.task, out = [], won = T.k.filter((s) => s === 2).length;
-    out.push({ text: `Grain for ${clock(T.grain)}`, bad: T.grain < 40 }); out.push({ text: `Win the forest kings: ${won} of 4${T.k.some((s) => s === 3) ? `, ${T.k.filter((s) => s === 3).length} lost` : ''}` });
-    KINGS.forEach((q, k) => { if (T.k[k] !== 1) return; const lord = mine(g, 1).find((u) => u.lord && u.k === k), n = count(g, k), least = Math.ceil(T.first[k] * SPARE); out.push(k === GREAT ? `Wound the ${q.name}${health(lord)}` : { text: `Wound the ${q.name}${health(lord)}, spare his men: ${n}, least ${least}`, bad: n < least + 3 }); });
-    if (T.k[GREAT] === 0) out.push('Then beat the King of the Long Valley');
+    out.push({ text: `Grain for ${clock(T.grain)}`, bad: T.grain < 60 }); if (T.k[GREAT] === 0) out.push(`Win as many forest kings as you can: ${won} of 4${T.k.some((s) => s === 3) ? `, ${T.k.filter((s) => s === 3).length} lost` : ''}. Each brings men and grain`);
+    KINGS.forEach((q, k) => { if (T.k[k] !== 1) return; const lord = mine(g, 1).find((u) => u.lord && u.k === k), n = count(g, k); out.push(k === GREAT ? (T.shield ? `Beat the men of the ${q.name}, then wound him: ${n} left` : `Wound the ${q.name}${health(lord)}: he decides the battle`) : `Wound the ${q.name}${health(lord)}: right click on him. His ${n} men will then join us`); });
+    if (T.k[GREAT] === 0) out.push('When the army is strong: beat the great king, the King of the Long Valley');
     out.push(`Keep Samrat Samudragupta safe${health(mine(g, 0, 'samudragupta')[0])}`); return out;
   },
 
@@ -94,6 +107,10 @@ export const forestkings = {
     const won = g.task.k.filter((s) => s === 2).length;
     if (g.over === 'victory') return won > 3 ? ['Five kings, one army', 'The Samrat had come with a few men and left with a whole forest. Now the Samrat had guides for the way south.'] : ['The forest is won', `${['None', 'One', 'Two', 'Three'][won]} of the kings came over to the Samrat. The others would remember this day differently.`];
     return g.task.end === 'king' ? ['Samrat Samudragupta is wounded and carried away', 'The forest closed behind his men. In the valleys the drums were beaten all night.'] : ['The sacks are empty', 'An army cannot eat leaves. The Samrat marched home, and the kings of the forest watched him from the hills.'];
+  },
+  why(g) { // on the last page, under the story: what it was really lost by
+    const T = g.task, won = T.k.filter((s) => s === 2).length, few = won < 2 ? ` Only ${['no king', 'one king'][won]} had joined.`.replace('Only no', 'No') : '';
+    return T.end === 'king' ? (T.drums ? `The great king had too many men.${few} Win the forest kings first, and keep the Samrat behind the soldiers.` : 'The Samrat stood in the fight. Keep him behind the soldiers.') : `The grain ran out.${few} Each king who joins brings grain: march to the nearest ring, then right click on the king himself.`;
   },
 };
 
@@ -112,9 +129,10 @@ const RAIN = { easy: 420, standard: 400, hard: 385 }, WALL = [33, 41, 51, 58];
 
 export const kanchi = {
   names: ['Guptas', 'Kings of the south'], flags: ['gupta', 'pallava'], weather: 'fair', folk: true, nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.6, most: 95, comes: 'The march begins', near: 'The road to the first king is open. One minute more.', here: 'The road to the first king is open.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
   land: plain.with({ starts: [AT.Camp, AT.Kanchi], sights: [['well', 43.5, 46.5], ['well', 28.5, 12.5], ['cart', 25.5, 5.5], ['haystack', 60.5, 9.5], ['haystack', 14.5, 57.5], ['cart', 77.5, 21.5], ['banana', 69.5, 72.5]] }),
   story: 'For months <b>Samrat Samudragupta</b> had marched along the eastern coast, and king after king had bowed. Now he stood before Kanchi, more than a thousand kilometres from home. Prince Vishnugopa held the city for his young nephew. Three kings had come to help him, and each had his camp outside the walls. Take them alive. Then decide what to do with them. A prisoner’s treasure pays for many swords. But his people will want him back, and the road home is long.',
-  hint: 'Take the three kings alive, one after another. The whole south is watching what you do with them.',
+  hint: 'Gather, build and train soldiers first. Take the three kings alive, one after another. The whole south is watching what you do with them.',
   storm: (g) => Math.max(0, Math.min(0.9, (g.time - RAIN[g.difficulty] + 90) / 90)),
 
   setup(g) {

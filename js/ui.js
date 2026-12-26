@@ -85,6 +85,7 @@ export class UI {
     this.el.cmds.addEventListener('wheel', (e) => { this.el.cmds.scrollLeft += e.deltaY; }, { passive: true });
     const quiet = () => this.tell(app.view.placing ? this.defaultHint : ''); // while a building is placed the advice stays
     for (const el of [this.el.cmds, this.el.info]) { el.addEventListener('pointerout', quiet); el.addEventListener('focusout', quiet); }
+    this.passOn(this.el.toasts); this.passOn($('tasks'));
     $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over) g.mission.act(g, b.dataset.do); this.dirty = true; return; } if (e.target.closest('.fold')) this.brief = !this.brief; else if (this.brief) this.brief = false; else return; this.dirty = true; }); // only the small arrow folds the goals; a touch anywhere opens them again
     $('tasks').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.fold')) { e.preventDefault(); e.stopPropagation(); this.brief = !this.brief; this.dirty = true; } });
     $('btn-news').addEventListener('click', () => this.showNews($('news').hidden));
@@ -125,10 +126,10 @@ export class UI {
     return short.length ? `${what} needs ${short.join(' and ')} more` : '';
   }
 
-  toast(text, kind = '', stay = 3200, at = null) {
+  toast(text, kind = '', stay = 3200, at = null, told = false) { // told: it stands in the News already, or shall not
     const box = this.el.toasts; if (stay >= 5000) stay = Math.max(stay, 4000 + 350 * text.split(/\s+/).length); // long enough to be read slowly
     const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
-    if (stay >= 5000 || at) this.keep(text, kind, at);
+    if (!told && (stay >= 5000 || at)) this.keep(text, kind, at);
     const d = document.createElement('div');
     d.className = 'toast ' + kind;
     d.textContent = text;
@@ -139,15 +140,24 @@ export class UI {
     setTimeout(() => d.remove(), stay);
   }
 
+  // A box that begins on a message or on the goals is meant for the land: as soon as the mouse moves with a button held, the press is handed to the land where it began. A short click stays with the message.
+  passOn(box) {
+    let from = null; const land = this.app.renderer.canvas;
+    box.addEventListener('pointerdown', (e) => { from = e.pointerType === 'mouse' && !e.target.closest('button, .fold') ? e : null; });
+    addEventListener('pointermove', (e) => { if (!from) return; if (!e.buttons) { from = null; return; } if (Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) < 7) return;
+      const f = from; from = null; land.dispatchEvent(new PointerEvent('pointerdown', { pointerId: f.pointerId, pointerType: 'mouse', button: f.button, buttons: e.buttons, clientX: f.clientX, clientY: f.clientY, bubbles: true, isPrimary: true, shiftKey: f.shiftKey, ctrlKey: f.ctrlKey })); });
+    addEventListener('pointerup', () => { from = null; }); box.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
   // "Show me": the view glides to a place (the renderer's own gliding, js/render.js tour) and a ring opens there.
   show(at) { this.app.renderer.tour([{ x: at[0], y: at[1] }], true); }
   // The last messages can be read again: the News button on the lintel opens the list. Those that speak of a place lead there.
-  keep(text, kind, at) {
-    const g = this.app.game, last = this.news[this.news.length - 1]; if (!g) return;
-    if (last && last.text === text) { last.t = g.time; if (at) last.at = at; } else this.news.push({ text, kind, at, t: g.time });
-    while (this.news.length > 20) this.news.shift();
+  keep(text, kind, at, ours) { // ours: not the words of the battle (js/tidings.js)
+    const g = this.app.game; if (!g) return; this.anew(g); const last = this.news[this.news.length - 1];
+    if (last && last.text === text) { last.t = g.time; if (at) last.at = at; } else this.news.push({ text, kind, at, ours, first: g.time < 3, t: g.time });
+    while (this.news.length > 30) this.news.splice(Math.max(0, this.news.findIndex((m) => !m.first)), 1); // the first words, with the goal, stay the oldest line
     if (!$('news').hidden) this.showNews(true);
   }
+  anew(g) { if (this.newsOf !== g) { this.newsOf = g; this.news = []; this.showNews(false); } } // another match
   showNews(on) {
     const box = $('news'); box.hidden = !on; $('btn-news').setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) return;
     box.innerHTML = this.news.length ? this.news.map((m, n) => `<p class="${m.kind}${m.at ? ' go' : ''}" data-n="${n}"${m.at ? ' title="Show me the place"' : ''}><time>${clock(m.t)}</time>${esc(m.text)}</p>`).reverse().join('') : '<p>No messages yet.</p>';
@@ -260,7 +270,7 @@ export class UI {
     this.t = 0.2;
     const app = this.app, g = app.game, p = g.players[0];
     for (const r of RES) this.resEl[r].textContent = Math.floor(p.res[r]);
-    if (this.of !== g) { this.of = g; this.age = p.age; this.news = []; this.slots = new Set(); this.kindSlots = null; this.byKind = null; this.showNews(false); $('herald').hidden = true; this.pointNorth(g.map.north); }
+    if (this.of !== g) { this.of = g; this.age = p.age; this.anew(g); this.slots = new Set(); this.kindSlots = null; this.byKind = null; $('herald').hidden = true; this.pointNorth(g.map.north); }
     if (p.age > this.age) { this.age = p.age; this.herald(p.age); }
     const trim = String(p.age);
     if (document.body.dataset.trim !== trim) document.body.dataset.trim = trim;
@@ -292,10 +302,10 @@ export class UI {
       this.setHtml(box.firstChild, `<b>${g.mission.title}</b>` + this.taskLines(g), {});
       this.setHtml(box.lastChild, ((g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" data-do="${a.key}">${esc(a.label)}</button>`).join(''), {});
     }
-    else { // a finished wonder: its clock is on the screen for both sides
-      const all = g.ents.filter((e) => e.def.sacred && e.built && !e.dead), clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-      $('tasks').hidden = !all.length;
-      if (all.length) this.setHtml($('tasks'), all.map((e, n) => `<b>${nameOf(e.type, e.style)} of ${PLAYERS[e.owner].name}</b><span data-v="w${n}"></span>`).join(''),
+    else { // the goal of an open match, and under it a finished wonder: its clock is on the screen for both sides
+      const all = g.ents.filter((e) => e.def.sacred && e.built && !e.dead), clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), box = $('tasks'), goal = app.tidings.goal(g); box.hidden = false;
+      if (box.classList.contains('brief') !== !!this.brief) box.classList.toggle('brief', !!this.brief); const say = this.brief ? 'Show the whole goal' : 'Fold the goal';
+      this.setHtml(box, `<b>${goal.title}</b>${goal.lines.slice(0, this.brief ? 1 : 9).map((t) => `<p>${esc(t)}</p>`).join('')}${all.map((e, n) => `<b>${nameOf(e.type, e.style)} of ${PLAYERS[e.owner].name}</b><span data-v="w${n}"></span>`).join('')}<i class="fold" role="button" tabindex="0" title="${say}" aria-label="${say}"></i>`,
         Object.fromEntries(all.map((e, n) => ['w' + n, e.held ? `Stopped at ${clock(e.count)}: ${e.owner ? 'your' : 'enemy'} soldiers hold the ground` : `${e.owner ? PLAYERS[1].name + ' wins' : 'You win'} in ${clock(Math.ceil(e.count))}`])));
     }
     this.renderPanels();

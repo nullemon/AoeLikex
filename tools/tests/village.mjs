@@ -1,0 +1,28 @@
+// node tools/tests/village.mjs <battle> [easy|standard|hard|all] [good|idle|<mode>] [seed ...]: a battle that opens with a village, played by its practice player.
+// good: the first good plan of its *_play.mjs. slow: the same plan by a slow hand (village_play.mjs, slowly): one order every 4 to 5 seconds. idle: not one order. Saved and loaded once in the middle, as the tests of the campaigns do it. LIMIT=<seconds> (default 1800).
+import { readdirSync } from 'node:fs';
+import { Game } from '../../js/game.js';
+import { summon, find } from '../../js/campaigns.js';
+import { slowly } from './village_play.mjs';
+import { freeze, thaw } from '../../js/save.js';
+const [id, level = 'all', how = 'good', ...rest] = process.argv.slice(2), seeds = rest.length ? rest : ['1'], LIMIT = +(process.env.LIMIT || 1800), talk = process.env.TALK;
+await summon(id); const legend = find(id).campaign.id;
+let robot = null; for (const f of [`${legend}_play.mjs`, ...readdirSync(new URL('.', import.meta.url)).filter((q) => q.endsWith('_play.mjs') && q !== 'village_play.mjs' && q !== 'levels_play.mjs')]) { try { const m = await import(`./${f}`); if (m.PLAY && m.PLAY[id]) { robot = m; break; } } catch (e) { if (talk) console.log(f, e.message); } }
+if (!robot) throw new Error(`no practice player for ${id}`);
+const men = (g) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === 0);
+for (const difficulty of level === 'all' ? ['easy', 'standard', 'hard'] : [level]) for (const mode of how === 'good' ? [robot.GOOD[id][0]] : [how]) {
+  const out = [];
+  for (const seed of seeds) {
+    let g = new Game({ seed: +seed, difficulty, mission: id }), n = 0, saved = '', hands = null; const log = [], first = [g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.fled).length, g.ents.filter((e) => e.kind === 'unit' && e.owner === 1).length]; let began = 0, top = 0;
+    while (!g.over && g.time < LIMIT) {
+      g.tick(1 / 30); for (const e of g.events) if (e.type === 'say') log.push(`${Math.round(g.time)} ${e.text}`); g.events.length = 0;
+      if (++n % 45 === 0 && mode !== 'idle') { const play = () => robot.PLAY[id](g, how === 'slow' ? process.env.PLAN || (robot.SLOW && robot.SLOW[id]) || robot.GOOD[id][0] : mode, (robot.men ? robot.men(g, 0) : men(g))); if (how === 'slow') hands = slowly(g, play, hands); else play(); }
+      if (!began && g.task.village && g.task.village.t0 !== null) began = g.time; top = Math.max(top, g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && e.type !== 'villager' && !e.fled).length);
+      if (n === 30 * 200) { const s = JSON.stringify({ ...JSON.parse(freeze(g, null)), luck: seed * 7919 }), r = thaw(s).game, a = JSON.parse(s), b = JSON.parse(freeze(r, null)), same = (v) => JSON.stringify(v, (_, x) => (typeof x === 'number' ? Math.round(x * 1e6) / 1e6 : x)); for (const k in a) if (!['at', 'luck', 'players'].includes(k) && same(a[k]) !== same(b[k])) saved += ` DIFF ${k}`; g = r; }
+    }
+    out.push(g.over === 'victory' ? 1 : 0);
+    console.log(id, difficulty, mode, seed, '->', g.over || 'NO END', g.task.end || '', `${(g.time / 60).toFixed(1)} min`, `began ${Math.round(began)}s`, `men at start ${first}, most ${top}, dead ${g.stats[0].lost}/${g.stats[1].lost}`, `goods ${Object.values(g.players[0].res).map(Math.round)}`, saved);
+    if (talk) { console.log(log.join('\n')); console.log(g.mission.tasks(g)); }
+  }
+  console.log(`== ${id} ${difficulty} ${mode}: ${out.reduce((s, v) => s + v, 0)} of ${out.length}`);
+}

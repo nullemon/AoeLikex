@@ -5,6 +5,7 @@
 // stone: lead (the southern thrower at the dead tree in time, the western one on the mound, then the sally), chase (always where he is now), sally (out to the camp at once), late (as lead, but nobody rides out), idle.
 // lastgate: hold (men at the tower, at the gate and above the tunnel, none beside the two generals), trust (the best men stand with the generals), square (everybody by the hall), ran (out against the camp of the Sultan), idle.
 import * as file from '../../js/missions/hammir.js';
+import { withVillage } from './village_play.mjs';
 export const GOOD = { ranthambore: ['sally'], hinduvat: ['height'], stone: ['lead'], lastgate: ['hold'] }, BAD = { ranthambore: ['wait', 'camp', 'stay', 'idle'], hinduvat: ['follow', 'rush', 'sit', 'idle'], stone: ['sally', 'late', 'idle'], lastgate: ['trust', 'square', 'ran', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
@@ -53,3 +54,7 @@ export const PLAY = {
     job(rest, gate, 4); job(army.filter((u) => u.def.hero && u !== H), gate, 5); if (far(H, { x: O + 62, y: O + 53 }) > 3) flee(g, H, { x: O + 62, y: O + 53 });
   },
 };
+PLAY.ranthambore = withVillage(PLAY.ranthambore, { build: ['barracks', 'range', 'stable'], train: { swordsman: 2, spearman: 3, archer: 2, rajput: 2 }, villagers: 12 }); // opens with a village
+PLAY.hinduvat = withVillage(PLAY.hinduvat, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 3 }, villagers: 12 }); // opens with a village
+PLAY.stone = withVillage(PLAY.stone, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 3 }, villagers: 12 }); // opens with a village
+PLAY.lastgate = withVillage(PLAY.lastgate, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 3 }, villagers: 12 }); // opens with a village

@@ -43,9 +43,10 @@ const sides = (at, men) => { // are they pressed from two sides? the widest gap 
 
 export const pratapgad = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
+  village: { hall: 'own', folk: [], guard: 0.75, most: 90, comes: 'The meeting', near: 'The tent is ready below the fort. One minute more.', here: 'The hour of the meeting has come.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
   land: javli.with({ sights: [['well', 14.5, 58.5], ['haystack', 5.5, 52.5], ['haystack', 22.5, 53.4], ['cart', 19.5, 58.6], ['neem_1', 27.5, 54.5], ['mango_2', 3.4, 60.4], ['peepal_2', 13.5, 52.6], ['tuft1', 24.5, 57.5], ['tuft2', 7.5, 60.5], ['flowerA', 26.4, 57.4], ['tuft1', 17.4, 53.4], ['shrub', 29.2, 52.3], ['tuft2', 2.4, 56.4]], woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
   story: 'Afzal Khan, one of the best generals of Bijapur, had come into these hills to end the small kingdom of <b>Shivaji Maharaj</b>. The Maharaj asked for a meeting under the fort of Pratapgad. Now Afzal Khan was dead, and Shivaji Maharaj was alive. Who struck first will be argued about for centuries. Down in the valley the army of Bijapur was resting. It had heard nothing yet. The Maharaj’s men lay hidden in the forest, and among them was Kanhoji Jedhe, whom Bijapur had called to its own side. They were waiting for the signal gun of the fort. Place them well, then give the sign.',
-  hint: 'Move your hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.',
+  hint: 'Gather, build and train soldiers first. Move the hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.',
 
   setup(g) {
     begin(g, { gun: 0, woke: 0, quarters: QUARTERS.map(() => ({ n: 0, broken: 0 })), seen: 0, spared: 0, said: 0 });

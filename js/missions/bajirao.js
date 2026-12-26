@@ -30,9 +30,10 @@ const PARTY = [[0], [1], [2], [3], [0, 2], [1, 3], [3, 2], [0, 1]], EVERY = 26, 
 
 export const palkhed = {
   names: NIZAM, flags: NIZAM_FLAGS, weather: 'fair', nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.9, lead: 1.8, res: { food: 1700, wood: 500, stone: 100, iron: 100 }, most: 85, foe: 'The Nizam', raises: { camp: ['villager'], stable: ['marathahorse'] } },
   land: dry.with({ starts: [[103, 60], [120, 59]], wells: 0, sights: [['well', 63.5, 83.5], ['well', 31.5, 94.5], ['well', 90.5, 65.5], ['well', 63.5, 46.5], ['cart', 29.5, 90.5], ['haystack', 86.5, 59.5], ['haystack', 44.5, 47.5]] }),
   story: '<b>Peshwa Bajirao</b>, first minister of the Marathas, was twenty-seven years old. The Nizam sat in the Peshwa’s own town, Pune, with his great guns, and had set up a rival king there. The Peshwa did not go to him. He went to the places that the Nizam loved. His men had no guns and no wagons, only horses, spears and a little grain in a bag. When the Nizam heard where he was, he would hurry after him, and heavy guns cannot hurry. Near Palkhed lay dry, broken land. Bring him there.',
-  hint: 'Lead the Nizam from place to place until his guns are left behind, then shut him in at Palkhed.',
+  hint: 'Gather, build and train soldiers first. Lead the Nizam from place to place until his guns are left behind, then shut him in at Palkhed.',
 
   setup(g) {
     begin(g, { phase: 'ride', L: { ...START }, seen: 0, guns: [1, 2, 3, 4].map((k) => ({ x: START.x + 1 + k * 1.8, y: START.y + 1 })), thirst: 0, n: 0, next: 0, home: 0, said: 0 });
@@ -143,9 +144,10 @@ const NEED = 5, NEAR = 6.5, FAST = 175, SIEGE = 165, SONS = 180, PATIENCE = 510;
 
 export const jaitpur = {
   names: ['Marathas', 'Mughals'], flags: ['peshwa', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.7, lead: 1.3, res: { food: 2000, wood: 500, stone: 100, iron: 100 }, most: 100, comes: 'The ride to Jaitpur begins', near: 'The scouts have seen the ring round Jaitpur. One minute more.', here: 'The scouts have seen the ring round Jaitpur. It is time to ride.', raises: { camp: ['villager'], stable: ['marathahorse'] } },
   land: tal.with({ starts: [[80, 101], [16, 46.4]], wells: 0, sights: [['well', 36.5, 52.5], ['well', 43.5, 42.5], ['market', 41, 47.5], ['haystack', 28.5, 60.5], ['haystack', 46.5, 78.5], ['shrine', 47.5, 56.5]] }),
   story: 'An old man had written to Peshwa Bajirao. As a youth Maharaja Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free. Now he was almost eighty, and the emperor’s general Muhammad Khan Bangash had shut him in at Jaitpur. He wrote that he was like the elephant that the crocodile caught by the leg. “Come, Peshwa Bajirao,” the letter said, “and save my honour.” It was far, and nobody expected the Peshwa on the eastern road. Close a ring around Bangash. He has a brave son who will come to help him.',
-  hint: 'Shut Bangash in from outside, free Maharaja Chhatrasal, and be ready when the son comes with fresh troops.',
+  hint: 'Gather, build and train soldiers first. Shut Bangash in from outside, free Maharaja Chhatrasal, and be ready when the son comes with fresh troops.',
 
   setup(g) {
     begin(g, { held: [0, 0, 0, 0], hunger: 0, fort: 1, carts: 0, next: 70, sally: 88, n: 0, m: 0, said: 0 });
@@ -383,9 +385,10 @@ const EAT = 230, OUTGO = 175, STEP = 0.5, LIMIT = { easy: 14, standard: 12, hard
 
 export const bhopal = {
   names: NIZAM, flags: NIZAM_FLAGS, weather: 'fair', nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.7, lead: 1.6, res: { food: 2000, wood: 500, stone: 100, iron: 100 }, most: 110, foe: 'The Nizam', raises: { camp: ['villager'], stable: ['marathahorse'] } },
   land: lake.with({ starts: [[78, 15], [52, 60]], wells: 0, sights: [['well', 49.5, 65.5], ['well', 60.5, 61.5], ['well', 45.5, 60.5], ['fire', 80.5, 12.5], ['haystack', 36.5, 29.5], ['haystack', 38.5, 31.5], ['haystack', 19.5, 38.5], ['haystack', 21.5, 40.5], ['haystack', 51.5, 4.5], ['haystack', 53.5, 6.5]] }),
   story: 'The emperor had called for the old Nizam, the man whom Peshwa Bajirao had caught at Palkhed. He was back with a great army and the best guns in India. This time he would not leave them behind. So the Peshwa let him keep them. He could wait. The Nizam had gone into Bhopal, with the lake at his back, and felt safe there. The Peshwa’s brother Chimaji stood on the Tapti and let no help come from the south. Now keep every sack of grain out of that town.',
-  hint: 'Stay out of reach of the guns, and take away the grass, the grain and the road.',
+  hint: 'Gather, build and train soldiers first. Stay out of reach of the guns, and take away the grass, the grain and the road.',
 
   setup(g) {
     begin(g, { phase: 'shut', food: 1, came: 0, stopped: 0, n: 0, next: 16, grass: [0, 0, 0], load: BATTERIES.map((_, k) => k), said: 0, sortie: 92 });

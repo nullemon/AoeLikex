@@ -1,6 +1,7 @@
 // The practice player for the campaign of Padshah Akbar, used by pulakeshin.mjs in the same way as pulakeshin_play.mjs.
 // haldighati_amber: plain (the front goes back to Rakt Talai, all fight there together, drums when the charge is tired, then the last stand of the Jhala chief), stand (everybody stays below the pass and fights there, drums when tired), early (as plain, but drums at once), silent (as plain, no drums), chase (everybody straight at the pass), idle.
 import * as file from '../../js/missions/akbar.js';
+import { withVillage } from './village_play.mjs';
 // gogunda_amber: guard (half goes out to each cart, the rest stays, all out together at the end), all (everybody goes to each cart, nobody stays), sit (all stay in the town), chase (the party follows the raiders into the hills), linger (as guard, but nobody leaves at the end), idle.
 // ahmednagar_murad: strike (dig three tunnels under cover, storm, go back when the storm is spent, again, accept), stay (once in the gap they stay there), greedy (as strike, but never accepts), camp (digs, then stays in the camp), nodig (all stand before the wall), idle.
 // ranthambore_akbar: road (foot clears the way, riders and guns guard, later all stand back from the edge and drive off the sallies, receive the sons), edge (all stand between the guns), refuse (never receives them), bare (twelve men work, the rest stays in the valley), idle.
@@ -85,3 +86,8 @@ export const PLAY = {
     const mid = army.length ? { x: army.reduce((s, u) => s + u.x, 0) / army.length, y: army.reduce((s, u) => s + u.y, 0) / army.length } : A; flee(g, A, A.hp < A.maxHp * 0.5 && T.koka ? file.GATE : T.woke ? { x: mid.x - 1, y: mid.y - 3 } : { x: file.NORTHCAMP.x + 5, y: file.NORTHCAMP.y - 12 }, 4);
   },
 };
+PLAY.panipat_vanguard = withVillage(PLAY.panipat_vanguard, { build: ['stable', 'barracks'], train: { mughalhorse: 3, mughalbow: 2, swordsman: 2, matchlockman: 1 }, villagers: 12 }); // opens with a village
+PLAY.ranthambore_akbar = withVillage(PLAY.ranthambore_akbar, { build: ['stable', 'barracks'], train: { mughalhorse: 3, mughalbow: 2, swordsman: 2, matchlockman: 1 }, villagers: 12 }); // opens with a village
+PLAY.haldighati_amber = withVillage(PLAY.haldighati_amber, { build: ['stable', 'barracks'], train: { mughalhorse: 3, mughalbow: 2, swordsman: 2, matchlockman: 1 }, villagers: 12 }); // opens with a village
+PLAY.gogunda_amber = withVillage(PLAY.gogunda_amber, { build: ['stable', 'barracks'], train: { mughalhorse: 3, mughalbow: 2, swordsman: 2, matchlockman: 1 }, villagers: 12 }); // opens with a village
+PLAY.ahmednagar_murad = withVillage(PLAY.ahmednagar_murad, { build: ['stable', 'barracks'], train: { mughalhorse: 3, mughalbow: 2, swordsman: 2, matchlockman: 1 }, villagers: 12 }); // opens with a village

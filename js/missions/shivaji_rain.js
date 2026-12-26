@@ -101,6 +101,7 @@ export const panhala = {
 // Bajiprabhu Deshpande holds the pass. The rock walls are real, the exact spot of the fight is not known: docs/places/pavankhind.md.
 const Q = gorge.marks, PASS = tiles(Q.Pass), REST = tiles(Q.Rest), LAIR = tiles(Q.East), ROAD = gorge.road('vishalgad'), BEYOND = tiles(Q.West);
 const along = (line, x) => { const k = line.findIndex((p, n) => n && (p[0] - x) * (line[n - 1][0] - x) <= 0), [a, b] = [line[k - 1], line[k]], t = (x - a[0]) / (b[0] - a[0] || 1); return [x, a[1] + (b[1] - a[1]) * t]; }; // where a road crosses this x
+const BARE = 80; // seconds, all told, that the pass may stand open: then the riders of Bijapur are through it
 const RIDE = 300, SLIP = 10, AFAR = Q.East[0] + 32, FAR = tiles(along(ROAD, AFAR)); // seconds until Shivaji is safe; how many may get past; where the pursuers appear
 const ROCKS = [[3, 19, 38], [6, 17, 39], [5, 18, 31], [7, 16, 30]]; // rows of rock along both sides of the pass, on ground where nobody can walk anyway: from x to x, at y
 const STORMS = [ // the three assaults: when they begin, and their ranks, one after another
@@ -118,16 +119,18 @@ export const pavankhind = {
   setup(g) {
     begin(g, { ride: 0, wave: 0, rank: 0, next: 0, past: 0, said: 0, open: 0 }); know(g, (x, y) => gorge.open(x, y) / 1.5); clear(g, (e) => gorge.open(e.x - O, e.y - O) <= 0 && far(e, PASS) < 26);
     for (const [x0, x1, y] of ROCKS) for (let x = x0; x <= x1; x++) if (gorge.open(x, y) > 0 && !g.ents.some((e) => e.kind === 'node' && e.tx === x + O && e.ty === y + O)) g.addNode('stone', x + O, y + O); // the two walls of the pass, so that it is seen how narrow it is
-    put(g, 'bajiprabhu', 0, PASS.x + 4, PASS.y); put(g, 'mavala', 0, PASS.x + 3, PASS.y, 24, 4); put(g, 'pattabaz', 0, REST.x, REST.y, 4, 4); put(g, 'mavala', 0, REST.x, REST.y + 1, 8, 4); put(g, 'archer', 0, PASS.x - 4, PASS.y, 7, 2);
+    // A rearguard in a gorge has no village to build. So that not one order is no plan, the men have halted behind the pass, where the Maharaj left them: they must be led back between the rocks.
+    put(g, 'bajiprabhu', 0, REST.x + 2, REST.y); put(g, 'mavala', 0, REST.x - 1, REST.y - 1, 24, 6); put(g, 'pattabaz', 0, REST.x - 5, REST.y, 4, 2); put(g, 'mavala', 0, REST.x - 4, REST.y + 2, 8, 4); put(g, 'archer', 0, REST.x - 7, REST.y, 7, 2);
+    for (const u of soldiers(g, 0)) u.firm = 1; // they hold their ground where they stand and run after nobody: the stance of a rearguard (the button shows it)
   },
   storm: (g) => 0.35 + 0.25 * Math.sin(g.time / 37),
 
   judge(g) {
     tough(g, 1.15);
     const T = g.task, B = hero(g, 'bajiprabhu', 'Bajiprabhu Deshpande'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Shivaji Maharaj rides on with the others. Listen for the guns of Vishalgad.'); }
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Shivaji Maharaj rides on with the others. Lead the men back into the pass, and listen for the guns of Vishalgad.'); ping(g, PASS); }
     // the way of Shivaji: it only counts while the pass is yours
-    const held = us.some((u) => Math.abs(u.x - PASS.x) < 9 && Math.abs(u.y - PASS.y) < 5); if (held) { T.ride += dt; T.open = 0; } else { T.open += dt; if (T.open > 4 && !T.warned) { T.warned = 1; say(g, 'The pass stands open! Back between the rocks!', true); ping(g, PASS); } }
+    const held = us.some((u) => Math.abs(u.x - PASS.x) < 9 && Math.abs(u.y - PASS.y) < 5); if (held) { T.ride += dt; T.open = 0; } else { T.open += dt; T.bare = (T.bare || 0) + dt; if (T.open > (T.ride ? 4 : 14) && !T.warned) { T.warned = 1; say(g, 'The pass stands open! Back between the rocks!', true); ping(g, PASS); } }
     if (held) T.warned = 0;
 
     const S = STORMS[T.wave];
@@ -145,12 +148,12 @@ export const pavankhind = {
 
     if (T.ride >= RIDE && !T.guns) { T.guns = g.time; say(g, 'There! One gun, a second, a third. The Maharaj is in Vishalgad!'); }
     if (T.guns) { if (g.time > T.guns + 6) { T.end = 'guns'; g.over = 'victory'; } }
-    else if (!B) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.past >= SLIP) { T.end = 'past'; g.over = 'defeat'; } else if (us.length < 3) { T.end = 'spent'; g.over = 'defeat'; }
+    else if (!B) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.past >= SLIP || T.bare > BARE) { T.end = 'past'; g.over = 'defeat'; } else if (us.length < 3) { T.end = 'spent'; g.over = 'defeat'; }
   },
 
   tasks(g) {
     const T = g.task, B = mine(g, 0, 'bajiprabhu')[0], us = soldiers(g, 0).length;
-    return [{ text: T.guns ? 'The Maharaj is safe' : `Hold the pass. The Maharaj still needs ${clock(Math.max(0, RIDE - T.ride))}`, bar: Math.min(1, T.ride / RIDE) }, `Slipped past: ${T.past} of ${SLIP}`, `Your men: ${us}. Rest them behind the pass`, { text: `Bajiprabhu Deshpande stands${health(B)}`, bar: B ? B.hp / B.maxHp : 0 }];
+    return [{ text: T.guns ? 'The Maharaj is safe' : `Hold the pass. The Maharaj still needs ${clock(Math.max(0, RIDE - T.ride))}`, bar: Math.min(1, T.ride / RIDE) }, ...(T.open > 0 && !T.guns ? [{ text: `The pass stands open: ${clock(Math.max(0, BARE - (T.bare || 0)))} left`, bad: true }] : []), `Slipped past: ${T.past} of ${SLIP}`, `Your men: ${us}. Rest them behind the pass`, { text: `Bajiprabhu Deshpande stands${health(B)}`, bar: B ? B.hp / B.maxHp : 0 }];
   },
   risks: (g) => { const T = g.task; return T.guns ? [] : [{ text: `Slipped past ${T.past} of ${SLIP}`, bad: T.past >= SLIP * 0.6 }, alive('Bajiprabhu Deshpande', mine(g, 0, 'bajiprabhu')[0]), atLeast(soldiers(g, 0).length, 3, true)]; },
 
@@ -175,9 +178,10 @@ const wet = (g) => { const t = (g.time + 20) % (DRY + WET) - DRY; return Math.ma
 
 export const chakan = {
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true,
+  village: { hall: 'own', folk: [], guard: 0.6, most: 85, foe: 'Shaista Khan', raises: { town: ['villager'], barracks: ['mavala', 'matchlockman'], range: ['archer'] } },
   land: plain.with({ starts: [K.Fort, K.Camp], soil: [0.98, 0.9, 0.82], keep: (x, y) => Math.hypot(x - K.Fort[0], y - K.Fort[1]) < 26 }),
   story: 'While Shivaji Maharaj was shut in at Panhala, a second enemy came from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, held Pune with a great army. On his road lay Chakan: a small fort on flat ground, with a ditch, a wall and a brave captain. His name was <b>Firangoji Narsala</b>. He had a few hundred men. But it was the rainy season, and wet powder does not burn. Nobody expected him to win. He had to hold out for as many days as he could.',
-  hint: 'Dust means that they are digging. Put men at the north-east tower to dig too, or build a second wall.',
+  hint: 'Gather, build and train soldiers first. Dust means that they are digging. Put men at the north-east tower to dig too, or build a second wall.',
 
   setup(g) {
     begin(g, { dig: 0, foiled: 0, meet: 0, inner: 0, blown: 0, wave: 0, next: 50, said: 0, lost: 0, n: 0, wet: -1 }); know(g, () => 0); mapped(g);

@@ -1,7 +1,8 @@
 // The practice players for the campaign of Prithviraj Chauhan, used by prithviraj.mjs and prithviraj_screens.cjs. PLAY[chapter](g, mode, own men) gives orders; ask it every second or so.
 import * as file from '../../js/missions/prithviraj.js';
 import { O } from '../../js/missions/kit.js';
-export const GOOD = { gudapura: ['trust'], mahoba: ['plan'], tarain2: ['hold'] }, BAD = { gudapura: ['order', 'alone', 'idle'], mahoba: ['greedy', 'proud', 'stay'], tarain2: ['chase', 'idle'] };
+import { withVillage } from './village_play.mjs';
+export const GOOD = { gudapura: ['trust'], mahoba: ['plan'], tarain: ['hold'], tarain2: ['hold'] }, BAD = { gudapura: ['order', 'alone', 'idle'], mahoba: ['greedy', 'proud', 'stay'], tarain2: ['chase', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = (x, y) => ({ x: x + O, y: y + O }), slant = (s, d) => S((s + d) / 2, (s - d) / 2);
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
@@ -50,6 +51,16 @@ export const PLAY = {
     for (const u of me) { if (u === P && weak) { flee(g, u, at(33, 25)); continue; } const f = nearest(u, base), d = f ? far(f, u) : 99; if (f && (mode === 'proud' || d < 12)) { if (!u.order || u.order.t === 'move') g.cmdMove([u], f.x, f.y, true); } else if (T.stage === 3 && alha.length && alha.length < 9 && me.length > 14) { const q = nearest(u, alha); if (!u.order || u.order.t === 'move') g.cmdMove([u], q.x, q.y, true); } else if (far(u, shore) > 6) send(g, [u], shore); }
   },
   tarain(g, mode, me) { // hold the ground, the king out of the worst; from the last charge on everybody at the nearest enemy
+    if (mode === 'idle') return;
+    if (mode === 'advice') { // word for word what the messages say: everybody holds the ground, the archers one step behind the spears; the horsemen take the lancers from the side; then Muhammad of Ghor
+      const T = g.task, P = one(g, 'prithviraj'), foes = men(g, 1), all = me.filter((u) => u.type !== 'villager' && u !== P), M = foes.find((u) => u.type === 'muizz'), ride = all.filter((u) => u.type === 'rajput' || u.type === 'horseman'), bows = all.filter((u) => u.def.cls === 'archer');
+      if (P && P.hp < P.maxHp * 0.6) flee(g, P, S(60, 60)); if (T.said < 1) return;
+      if (all.some((u) => !u.holds)) g.cmdStance(all, true);
+      if (!T.placed) { T.placed = 1; const F = all.filter((u) => u.def.cls === 'inf'), c = { x: F.reduce((q, u) => q + u.x, 0) / F.length, y: F.reduce((q, u) => q + u.y, 0) / F.length }; if (bows.length) g.cmdMove(bows, c.x + 1.8, c.y + 1.8, false); }
+      if (M && (T.shield === 2 || T.back)) { const us = T.back ? all : ride.concat(all.filter((u) => far(u, M) < 12)); for (const u of us) if (!u.order || u.order.id !== M.id) g.cmdAttack([u], M); return; }
+      if (T.stage >= 2 && T.stage < 9) { const lance = foes.filter((f) => f.type === 'ghuridlancer' && all.some((u) => far(u, f) < 9)); for (const u of ride) { const f = nearest(u, lance); if (f && (!u.order || u.order.t === 'move')) g.cmdMove([u], f.x, f.y, true); } }
+      return;
+    }
     const P = one(g, 'prithviraj'), foes = men(g, 1); if (P && P.hp < P.maxHp * 0.55) flee(g, P, S(62, 62));
     if (g.task.stage >= 4) for (const u of me) { const f = nearest(u, foes); if (f && u !== P && !u.order) g.cmdMove([u], f.x, f.y, true); }
   },
@@ -67,3 +78,7 @@ export const PLAY = {
       else if (far(u, H) > 7 && (!u.order || u.order.t === 'attack' && far(u, H) > 10)) flee(g, u, H); }
   },
 };
+PLAY.gudapura = withVillage(PLAY.gudapura, { build: ['barracks', 'range', 'stable'], train: { swordsman: 2, spearman: 3, archer: 2, rajput: 2 }, villagers: 12 }); // opens with a village
+PLAY.mahoba = withVillage(PLAY.mahoba, { build: ['barracks', 'range', 'stable'], train: { swordsman: 2, spearman: 3, archer: 2, rajput: 2 }, villagers: 12 }); // opens with a village
+PLAY.tarain = withVillage(PLAY.tarain, { build: ['barracks', 'range', 'stable'], train: { swordsman: 2, spearman: 3, archer: 2, rajput: 2 }, villagers: 12 }); // opens with a village
+PLAY.tarain2 = withVillage(PLAY.tarain2, { build: ['barracks', 'range', 'stable'], train: { swordsman: 2, spearman: 3, archer: 2, rajput: 2 }, villagers: 12 }); // opens with a village

@@ -26,19 +26,20 @@ export const CAMPS = [
 export const ROADS = [[0, 2, at(16, 24)], [0, 4, at(6, 60)], [1, 2, at(17, -34)], [1, 3, at(6, -62)], [2, 3, at(-10, -34)], [2, 4, at(-13, 16)]].map(([a, b, post]) => ({ a, b, post })); // between two camps, and where one can wait for a rider
 export const HOME = mark('Home'), FOOT = mark('Foot'), QUIET = 60;
 const FORT = { x0: 24, y0: 0, x1: 39, y1: 11 }, GATE = spot(30, 13.5);
-const ARGUE = { easy: 165, standard: 135, hard: 125 }, WATCH = { easy: 60, standard: 80, hard: 80 }, HEARD = { easy: 15, standard: 40, hard: 40 }, THINKS = { easy: 26, standard: 12, hard: 8 }, FAST = { easy: 2.5, standard: 2.8, hard: 3.1 }, CARE = { easy: 5, standard: 14, hard: 12 }, HELP = { easy: 0.35, standard: 0.6, hard: 0.7 }, WALL = { easy: 3, standard: 4, hard: 8 }, CALLS = { easy: 3, standard: 12, hard: 18 };
-// WALL: swordsmen and archers who wait below the fort. WATCH: how long all of them are on their guard after a camp has fallen. ARGUE: seconds after that until the lords agree. HEARD: what a rider who comes through takes away. THINKS: how long a lord thinks about it. CALLS: how many men a lord calls in when he has read a letter. CARE: how long the wounded Sultan lies among the swords
+const ARGUE = { easy: 165, standard: 135, hard: 125 }, WATCH = { easy: 60, standard: 80, hard: 80 }, HEARD = { easy: 15, standard: 40, hard: 40 }, THINKS = { easy: 26, standard: 16, hard: 8 }, FAST = { easy: 2.5, standard: 2.8, hard: 3.1 }, CARE = { easy: 5, standard: 50, hard: 12 }, BEARS = { easy: 30, standard: 42, hard: 0 }, HELP = { easy: 0.35, standard: 0.45, hard: 0.7 }, WALL = { easy: 3, standard: 4, hard: 8 }, CALLS = { easy: 3, standard: 6, hard: 18 };
+// WALL: swordsmen and archers who wait below the fort. WATCH: how long all of them are on their guard after a camp has fallen. ARGUE: seconds after that until the lords agree. HEARD: what a rider who comes through takes away. THINKS: how long a lord thinks about it. CALLS: how many men a lord calls in when he has read a letter. CARE: how long the wounded Sultan lies among the swords. BEARS: so many seconds at least he can bear it, time to take the men back from him
 const open = (c) => c.state === 'camp' || c.state === 'fight';
 
 export const diwani = {
   names: ['Vijayanagara', 'Lords of the Sultan'], flags: ['vijayanagara', 'bahmani'], weather: 'fair', nobuild: true, notrain: true, folk: true,
+  village: { hall: 'camp', guard: 0.65, most: 100, foe: 'The Sultans’ army', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
   land: plain.with({
     starts: [plain.marks.Home, plain.marks.Bidar], wells: 0, soil: [1.12, 0.98, 0.8],
     keep: (x, y) => Math.hypot(x + O - HOME.x, y + O - HOME.y) < 11 || CAMPS.some((c) => Math.hypot(x + O - c.at.x, y + O - c.at.y) < 11) || ROADS.some((r) => Math.hypot(x + O - r.post.x, y + O - r.post.y) < 5) || Math.hypot(x + O - FOOT.x, y + O - FOOT.y) < 9,
     sights: [['well', 73, 101], ['haystack', 76, 104], ['cart', 98, 72], ['well', 101, 70]],
   }),
   story: '<b>Emperor Krishnadevaraya</b> had ruled for only a few months. The Sultan of Bidar had called his lords together, and they were riding south as they did almost every year. But it was no longer one army. The Sultan ruled in name, and each lord had his own land, his own camp and his own plans. The emperor’s old minister Timmarasu had looked at their tents. “Do not fight five men,” he said. “Fight one man, five times.”',
-  hint: 'Beat the lords one after another while they still wait for each other, and keep the Sultan safe.',
+  hint: 'Gather, build and train soldiers first. Beat the lords one after another while they still wait for each other, and keep the Sultan safe.',
 
   setup(g) {
     begin(g, { c: CAMPS.map(() => ({ state: 'camp', first: 0, hear: 0, t: 0 })), left: ARGUE[g.difficulty], watch: 60, beaten: 0, riders: 0, said: {}, sultan: 0, back: 0, came: 0 }); for (const p of g.players) { p.age = 4; p.popCap = 400; }
@@ -113,9 +114,9 @@ export const diwani = {
     if (S && !T.sultan && open(T.c[2]) && T.c[2].state === 'fight') { T.sultan = 1; S.fled = false; S.post = null; once('rides', 'The Sultan himself is riding out. He must not be hurt badly: when he is down, take the men back at once.', S, true); }
     if (S && T.sultan === 1) {
       if (!S.order) { const foe = near(g, 0, S, 26).sort((a, b) => far(a, S) - far(b, S))[0]; if (foe && T.c[2].state === 'fight') g.cmdAttack([S], foe); else walk(g, S, CAMPS[2].at, 5); }
-      if (S.hp < S.maxHp * 0.5 || S.fled) { T.sultan = 2; T.hurt = g.time; say(g, 'The Sultan is down! Take the men back from him, a bowshot away, or he is lost!', true); ping(g, S); }
+      if (S.hp < S.maxHp * 0.5 || S.fled) { T.sultan = 2; T.hurt = g.time; if (BEARS[lvl]) S.hp = Math.max(S.hp, S.maxHp * 0.45); say(g, 'The Sultan is down! Take the men back from him, or he is lost!', true); ping(g, S); }
     }
-    if (T.sultan === 2) { if (!S || S.dead || S.fled) { T.dead = 1; return; } S.order = null; S.path = null; if (lvl !== 'hard') S.hp = Math.max(S.hp, S.maxHp * (0.5 - (g.time - T.hurt) / 26)); /* his guards hold their shields over him for a while: time to call the men back */ if (g.time > T.hurt + CARE[lvl] || !near(g, 0, S, 4).length) { T.sultan = 3; S.fled = true; S.home = g.time; once('carried', 'The Sultan is wounded. His men are carrying him away.', S); for (const u of of(2)) if (!u.lord && u.id % 2) { u.home = g.time; u.fled = true; } } }
+    if (T.sultan === 2) { if (!S || S.dead || S.fled) { T.dead = 1; return; } S.order = null; S.path = null; if (BEARS[lvl] && g.time < T.hurt + BEARS[lvl]) S.hp = Math.max(S.hp, S.maxHp * (0.45 - 0.13 * (g.time - T.hurt) / BEARS[lvl])); if (BEARS[lvl]) for (const u of us) if (u.order && u.order.auto && u.order.id === S.id) { u.scanT = 3; u.path = null; u.order = { t: 'wait', left: 1.6 }; } /* nobody goes for him by himself */ if (g.time > T.hurt + CARE[lvl] || near(g, 0, S, 4).length < (BEARS[lvl] ? 4 : 1)) { T.sultan = 3; S.fled = true; S.home = g.time; once('carried', 'The Sultan is wounded. His men are carrying him away.', S); for (const u of of(2)) if (!u.lord && u.id % 2) { u.home = g.time; u.fled = true; } } }
     if (T.sultan === 1 && !S) { T.dead = 1; return; }
 
     // ---- the rest fall back to Kovilkonda and stand there

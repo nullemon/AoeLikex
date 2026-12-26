@@ -33,9 +33,10 @@ const step = (T) => Math.ceil(Math.max(0, T.breath) / 20); // 5 fresh, 0 spent
 
 export const haldighati_amber = {
   names: ['Amber and the emperor', 'Mewar'], flags: ['mughal', 'mewar'], weather: 'hot', nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.6, most: 110, comes: 'The army crosses the river', near: 'The first light. One minute more.', here: 'It is time to cross the Banas.', raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
   land: khamnor.with({ woods: 'hills', starts: [AT.Molela, AT.Mouth], soil: [1.12, 1.12, 0.52] }),
   story: '<b>Man Singh of Amber</b> was twenty-five years old, a Rajput and a general of Padshah Akbar. Three years before he had sat with Maharana Pratap and asked him to come to court. The Maharana refused. Now he stood in the pass of Haldighati with the best riders of Mewar, and Man Singh had to meet him. There were Rajputs in both armies. Man Singh’s men still had to wade through the Banas. Then the Maharana would come, and his first charge would be terrible. Do not break against it. Give ground, keep the reserve, and wait for the drums.',
-  hint: 'Draw the charge onto the open plain. When it is tired, beat the drums.',
+  hint: 'Gather, build and train soldiers first. Draw the charge onto the open plain. When it is tired, beat the drums.',
 
   setup(g) {
     begin(g, { said: 0, breath: 100, s: 'cross', body: 0 }); know(g, (x, y) => (y < 50 ? khamnor.open(x, y) : 9));
@@ -171,15 +172,17 @@ const PATHS = [['northern', 'n', [56, 50]], ['eastern', 'e', [60, 56]], ['wester
 export const EXIT = spot(...basin.marks.North), MEET = [spot(51, 33), spot(80, 50), spot(33, 63)]; // the way out; where the raiders fall on a cart, on the northern, eastern and western road
 const LURK = [spot(60, 25), spot(84, 60), spot(26, 58)], WATCH = spot(66, 30); // the woods from which they come; the ridge from which the Maharana looks at his town
 export const NEED = 14, STAY = 232, FULL = 14, HUNGER = 0.36, BANDS = { easy: 1, standard: 1.25, hard: 1.38 }, GRIT = { easy: 1, standard: 1.1, hard: 1.14 }; // guards that must stay in the town; when the order comes; what a cart brings; what the army eats in a second
+const SLOW = { easy: 1.4, standard: 1.35, hard: 1 }, EARLY = { easy: 14, standard: 14, hard: 9 }, TOGETHER = { easy: 0.7, standard: 0.7, hard: 0.8 }; // how much more time lies between the carts, and before the order to leave; so many seconds before a cart its road is called out; the share of the army that must be on the northern road at the end
 const CARTS = [[14, 2], [50, 0], [84, 1], [116, 2], [146, 0], [172, 1]]; // when a cart comes and on which road
 const HOMES = [['house', 44, 44], ['house', 49, 44], ['house', 44, 49], ['storehouse', 49, 49], ['house', 60, 44], ['house', 65, 44], ['house', 65, 49], ['market', 60, 49], ['house', 65, 59], ['house', 59, 65], ['house', 64, 65]];
 const home = (u) => Math.max(Math.abs(u.x - HEART.x), Math.abs(u.y - HEART.y)) < INNER;
 
 export const gogunda_amber = {
   names: ['Amber and the emperor', 'Mewar'], flags: ['mughal', 'mewar'], weather: 'monsoon', nobuild: true, notrain: true,
+  village: { hall: 'own', guard: 0.6, most: 100, comes: 'The hills close round the town', near: 'The last carts have come in. One minute more.', here: 'No more carts are coming. The hills have closed round the town.', raises: { town: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
   land: basin.with({ woods: 'hills', starts: [[55, 55], basin.marks.Glade], roads: [...basin.roads, [[56, 42], [56, 56], [68, 56]], [[42, 56], [56, 56], [56, 63], [50, 64]]], sights: [['well', 57.5, 52.5], ['cart', 52.5, 46.4], ['log1', 47.5, 53.5], ['haystack', 47.4, 66.4]], keep: () => true, trees: { slope: 0.5, plain: 0.045 } }),
   story: '<b>Man Singh of Amber</b> had won the field at Haldighati. Now he sat in the town of Maharana Pratap. It did not feel like winning. His men had closed the streets with carts and beams, because they feared that the Maharana would come by night. The people had gone to the hills and had taken their grain with them. What was left would not last long. Meet the carts on the roads, but do not leave the town empty, and do not follow the Maharana’s men into the hills. They want to be followed.',
-  hint: 'Meet the carts outside the town, keep fourteen men inside, and stay out of the hills.',
+  hint: 'Gather, build and train soldiers first. Meet the carts outside the town, keep fourteen men inside, and stay out of the hills.',
 
   setup(g) {
     begin(g, { food: 42, n: 0, night: 0, got: 0, lost: 0, gone: 0, trap: 0, said: 0 }); know(g, basin.open);
@@ -199,7 +202,7 @@ export const gogunda_amber = {
 
     // ---- hunger
     if (!T.leave) {
-      const before = T.food; T.food = Math.max(0, T.food - dt * HUNGER * (0.35 + 0.65 * own.length / T.all));
+      const before = T.food; T.food = Math.max(0, T.food - (dt * HUNGER / SLOW[g.difficulty]) * (0.35 + 0.65 * own.length / T.all));
       if (before > 20 && T.food <= 20) words('A fifth of the store is left. The men eat once a day.', true);
       if (T.food <= 0) {
         if (!T.empty) { T.empty = g.time; words('The store is empty. The first men climb over the barriers and go home.', true); }
@@ -209,8 +212,8 @@ export const gogunda_amber = {
     for (const u of mine(g, 0)) if (u.off) { if (far(u, EXIT) < 5) leave(g, u); else go(g, [u], EXIT); }
 
     // ---- the carts. Driver and oxen are never harmed: whoever loses them loses the grain
-    const next = CARTS[T.n];
-    if (!T.leave && next && !T.warned && g.time > next[0] - 9) { T.warned = 1; words(`Carts are coming on the ${PATHS[next[1]].name} road. Send men to meet them!`); ping(g, MEET[next[1]]); }
+    const next = CARTS[T.n] && [CARTS[T.n][0] * SLOW[g.difficulty], CARTS[T.n][1]];
+    if (!T.leave && next && !T.warned && g.time > next[0] - EARLY[g.difficulty]) { T.warned = 1; words(`Carts are coming on the ${PATHS[next[1]].name} road. Send men to meet them!`); ping(g, MEET[next[1]]); }
     if (!T.leave && next && g.time > next[0]) {
       const k = T.n++, way = next[1], from = spot(...PATHS[way].row[0]), [cart] = put(g, 'supplycart', 0, from.x, from.y), [driver] = put(g, 'carter', 0, from.x + 1, from.y + 1); T.warned = 0;
       Object.assign(cart, { fled: true, load: 1, road: way, leg: 1, driver: driver.id, no: k, def: like('supplycart', 'grain', (d) => ({ name: 'Grain Cart', speed: d.speed * 1.5, desc: 'Grain for the town. Keep men beside it: whoever stands alone with it has it.' })) }); driver.fled = true; driver.cart = cart.id; driver.def = like('carter', 'grain', (d) => ({ speed: Math.max(d.speed, 1.6) }));
@@ -262,7 +265,7 @@ export const gogunda_amber = {
     }
 
     // ---- the order to leave, and the way out
-    if (!T.leave && g.time > STAY) { T.leave = g.time; words('An order from the emperor: the army is to leave Gogunda. Lead them out by the northern road, and keep them together.'); ping(g, EXIT); for (const u of foes) { u.fled = u.away = true; u.order = null; } }
+    if (!T.leave && g.time > STAY * SLOW[g.difficulty]) { T.leave = g.time; words('An order from the emperor: the army is to leave Gogunda. Lead them out by the northern road, and keep them together.'); ping(g, EXIT); for (const u of foes) { u.fled = u.away = true; u.order = null; } }
     if (T.leave) {
       T.out = own.filter((u) => far(u, EXIT) < 9).length;
       if (!T.rear && M && far(M, spot(...PATHS[0].row.at(-2))) < 9) {
@@ -270,9 +273,9 @@ export const gogunda_amber = {
         for (const u of [...put(g, 'mewarhorse', 1, O + 62, O + 33, many(g, 12), 4), ...put(g, 'bhil', 1, O + 60, O + 31, many(g, 12), 4)]) { u.tail = 1; u.from = 0; }
       }
       const tail = foes.filter((u) => u.tail); T.tail = Math.max(T.tail || 0, tail.length); // some of his men cannot wait
-      for (const u of tail) if (tail.length < T.tail * 0.5 || g.time > T.rear + 40) { u.fled = u.away = true; u.order = null; } else hunt(g, [u]);
+      for (const u of tail) if (tail.length < T.tail * 0.5 || g.time > T.rear + 40) { u.fled = u.away = true; u.order = null; } else { hunt(g, [u]); if (g.difficulty !== 'hard' && u.order && u.order.t === 'attack' && M && u.order.id === M.id) { const q = near(g, 0, u, 14).find((v) => v !== M); if (q) g.cmdAttack([u], q); } } // they strike at the end of the column, not at its leader
       const P = mine(g, 1, 'pratap')[0]; if (P && T.out > own.length * 0.6 && !near(g, 0, spot(58, 35), 9).length) go(g, [P], spot(58, 37)); // he comes down when you are gone
-      if (M && far(M, EXIT) < 9 && T.out >= own.length * 0.8) return done('out', 'victory');
+      if (M && far(M, EXIT) < 9 && T.out >= own.length * TOGETHER[g.difficulty]) return done('out', 'victory');
       if (g.time > T.leave + 100) return done('late', 'defeat');
     }
     if (!M) return done('hero', 'defeat');
@@ -285,7 +288,7 @@ export const gogunda_amber = {
     const T = g.task, M = mine(g, 0, 'mansingh')[0], safe = { text: `Keep Man Singh safe${health(M)}`, bar: strength(M) };
     if (T.leave) return [{ text: `On the northern road: ${T.out || 0} of ${soldiers(g, 0).length}`, bar: (T.out || 0) / Math.max(1, soldiers(g, 0).length) }, `Be gone in ${clock(Math.max(0, T.leave + 100 - g.time))}`, safe];
     const n = CARTS[T.n], on = [...new Set(mine(g, 0, 'supplycart').filter((c) => c.load).map((c) => PATHS[c.road].name))], out = [{ text: T.food > 0 ? `Grain in the town: ${Math.ceil(T.food)}%` : 'The store is empty', bar: T.food / 100, bad: T.food < 20 }];
-    out.push(on.length ? `Carts on the ${on.join(' and ')} road` : n ? `Next cart: ${PATHS[n[1]].name} road, ${clock(Math.max(0, n[0] - g.time))}` : 'No more carts are coming');
+    out.push(on.length ? `Carts on the ${on.join(' and ')} road` : n ? `Next cart: ${PATHS[n[1]].name} road, ${clock(Math.max(0, n[0] * SLOW[g.difficulty] - g.time))}` : 'No more carts are coming');
     out.push({ text: `Guards in the town: ${T.inside || 0} (${NEED} needed)`, bad: (T.inside || 0) < NEED }); if (T.gone) out.push({ text: `${T.gone} men have gone home`, bad: true });
     out.push(safe); return out;
   },
@@ -304,14 +307,15 @@ export const gogunda_amber = {
 // The fort itself cannot be taken. A storm makes an impression while it is fresh; whoever stays in the gap meets one new guard after the other. Strike, go back, rest, strike again: at last she offers terms.
 // To accept them is the victory. Whoever wants everything is still there when the armies of three kingdoms come.
 export const HEADS = [[83.5, 45], [84, 49], [83.5, 57.5], [82.5, 63]].map(([x, y]) => spot(x, y)), BREACH = spot(77.5, 54), TENTS = spot(94, 54); // the mouths of the tunnels between the ditch and the stream; the gap; the camp of the prince
-const HOLES = [51, 56, 52, 55, 53, 54], YARD = spot(71.5, 54), DIG = 38, DIGGERS = 4, FUSE = 180, FRESH = 24, RESTED = 9, ARMIES = 215, SENDS = [20, 48, 78, 108, 138]; // the gap from both ends to the middle; seconds for a tunnel, and by how many men; when it must be done; how long a storm is fresh; how long they have to be away; when the three kingdoms come, counted from the breach; when riders come during the digging
+const HOLES = [51, 56, 52, 55, 53, 54], YARD = spot(71.5, 54), DIG = 38, DIGGERS = 4, FUSE = 180, FRESH = { easy: 42, standard: 40, hard: 24 }, SPARE = { easy: 15, standard: 14, hard: 9 }, RESTED = 9, ARMIES = { easy: 270, standard: 245, hard: 215 }, LEAST = { easy: 0.25, standard: 0.25, hard: 0.32 }, SENDS = [20, 48, 78, 108, 138]; // the gap from both ends to the middle; seconds for a tunnel, and by how many men; when it must be done; how long a storm is fresh; after how many seconds more fresh men come against it, again and again; how long they have to be away; when the three kingdoms come, counted from the breach; with less than this share of his men the prince gives up; when riders come during the digging
 const WILL = { easy: 1.7, standard: 1.35, hard: 1.2 }; // what a second of fresh storm is worth
 
 export const ahmednagar_murad = {
   names: ['The army of the prince', 'Ahmadnagar'], flags: ['mughal', 'ahmadnagar'], weather: 'fair', nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.6, grace: 420, most: 100, comes: 'The work on the tunnel begins', near: 'The trenches are ready. One minute more.', here: 'The trenches are ready, and the digging begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
   land: plain.with({ woods: 'plains', wells: 0, starts: [[94, 54], [65, 57]], sights: [['well', 59.5, 56.5], ['well', 69.5, 51.5], ['well', 70.5, 61.5], ['well', 61.5, 64.5], ['cart', 101.5, 50.5], ['haystack', 100.5, 60.5]] }),
   story: '<b>Prince Murad</b> was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when the Sultana offered something, the prince had to think well before he said no.',
-  hint: 'Dig three tunnels. Then strike at the gap, go back to rest, and strike again, until she offers peace.',
+  hint: 'Gather, build and train soldiers first. Dig three tunnels. Then strike at the gap, go back to rest, and strike again, until she offers peace.',
 
   setup(g) {
     begin(g, { s: 'dig', said: 0, send: 0, will: 0, dash: 0, off: 99, guard: 0, storms: 0, found: 0, heads: HEADS.map(() => ({ dug: 0, done: 0 })) });
@@ -333,7 +337,7 @@ export const ahmednagar_murad = {
     const own = soldiers(g, 0), foes = soldiers(g, 1), done = (end, over) => { T.end = end; g.over = over; }, words = (t, bad) => say(g, t, bad), C = mine(g, 1, 'chandbibi')[0];
     if (T.peace) { if (g.time > T.peace + 7) done('peace', 'victory'); return; }
     if (!M) return done('hero', 'defeat');
-    if (own.length < T.all * 0.32) return done('broken', 'defeat');
+    if (own.length < T.all * LEAST[g.difficulty]) return done('broken', 'defeat');
     if (T.said < 1 && g.time > 3) { T.said = 1; words('Four places are marked beyond the ditch. Send men to dig there. Three tunnels must be ready.'); for (const h of HEADS) ping(g, h); }
     for (const u of own) if (u.x > O + 90 && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 5) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.045 * dt); // rest in the camp
     for (const u of foes) if (u.rider) { if (T.s !== 'dig' && !T.late && g.time > T.t1 + 14) { u.fled = u.away = true; u.order = null; } else hunt(g, [u]); }
@@ -359,9 +363,9 @@ export const ahmednagar_murad = {
     // ---- the storm
     const t = g.time - T.t1, men = own.filter((u) => within(u) || far(u, BREACH) < 4.5), n = men.length; T.men = n;
     if (n) { if (T.off >= RESTED) { T.dash = 0; T.storms++; T.guard = 0; } T.off = 0; T.dash += dt; } else T.off += dt;
-    const fresh = T.dash < FRESH;
+    const fresh = T.dash < FRESH[g.difficulty]; if (n && T.dash > FRESH[g.difficulty] - 9 && T.called !== T.storms) { T.called = T.storms; words('The men are growing tired. Call them back to the camp now.'); }
     if (n >= 8) T.will = Math.min(100, T.will + dt * (fresh ? WILL[g.difficulty] || WILL.standard : 0.25)); else if (T.will < 100) T.will = Math.max(0, T.will - dt * 0.12);
-    if (n && T.dash > FRESH + T.guard * 9 && soldiers(g, 1).length < 90) { T.guard++; for (const u of station(ranks(g, T.guard % 2 ? 'swordsman' : 'spearman', 1, YARD.x - 5, YARD.y - 1 + (T.guard % 2) * 3, many(g, 8), 4))) { u.fort = 1; tough(u, 1.8); } words(T.guard === 1 ? 'Fresh men come out of the houses, and she leads them to the gap. This storm is over. Go back and rest!' : 'More and more of them come. Go back!', true); }
+    if (n && T.dash > FRESH[g.difficulty] + T.guard * SPARE[g.difficulty] && soldiers(g, 1).length < 90) { T.guard++; for (const u of station(ranks(g, T.guard % 2 ? 'swordsman' : 'spearman', 1, YARD.x - 5, YARD.y - 1 + (T.guard % 2) * 3, many(g, 8), 4))) { u.fort = 1; tough(u, 1.8); } words(T.guard === 1 ? 'Fresh men come out of the houses, and she leads them to the gap. This storm is over. Go back and rest!' : 'More and more of them come. Go back!', true); }
     if (!n && T.off > RESTED && !T.calm) { T.calm = 1; const spare = foes.filter((u) => u.fort), keep = many(g, 45); spare.slice(keep).forEach((u) => leave(g, u)); if (spare.length < keep) for (const u of station(ranks(g, 'swordsman', 1, YARD.x - 5, YARD.y - 2, keep - spare.length, 5))) { u.fort = 1; tough(u, 1.8); } for (const u of foes) if (u.fort) u.hp = u.maxHp; words(T.will < 100 ? 'It is quiet in the gap. Now they are carrying stones. When the men have rested, strike again.' : 'It is quiet in the gap.'); } if (n) T.calm = 0;
     for (const u of foes) if (u.fort) wear(u, far(u, C) < 9 ? like(u.type, 'queen', (d) => ({ atk: d.atk * 0.8, armor: (d.armor || 0) + 1 })) : like(u.type, 'hungry', (d) => ({ atk: d.atk * 0.6 }))); // near her they fight better
     if (!T.scene && n) { T.scene = 1; words('A woman in armour stands in the gap, a sword in her hand and a veil before her face. The men stop for a moment.'); }
@@ -374,8 +378,8 @@ export const ahmednagar_murad = {
 
     // the terms, and the armies of the three kingdoms
     if (T.will >= 100 && !T.offer) { T.offer = g.time; words('A messenger with a white cloth! Sultana Chand Bibi offers the prince the land of Berar. She keeps Ahmadnagar, and the boy stays king.'); ping(g, BREACH); }
-    if (!T.near && t > ARMIES - 45) { T.near = 1; words('The scouts have seen dust in the south. Three kingdoms are coming together, under Suhail Khan.', true); }
-    if (!T.late && t > ARMIES) { T.late = g.time; for (const [type, x, y] of [['savar', 100, 76], ['savar', 94, 78], ['savar', 106, 72], ['archer', 98, 80]]) for (const u of ranks(g, type, 1, O + x, O + y, many(g, 13), 5)) u.rider = 1; words('The armies of the Deccan are here. Nobody in the fort talks about Berar any more.', true); ping(g, spot(100, 74)); }
+    if (!T.near && t > ARMIES[g.difficulty] - 45) { T.near = 1; words('The scouts have seen dust in the south. Three kingdoms are coming together, under Suhail Khan.', true); }
+    if (!T.late && t > ARMIES[g.difficulty]) { T.late = g.time; for (const [type, x, y] of [['savar', 100, 76], ['savar', 94, 78], ['savar', 106, 72], ['archer', 98, 80]]) for (const u of ranks(g, type, 1, O + x, O + y, many(g, 13), 5)) u.rider = 1; words('The armies of the Deccan are here. Nobody in the fort talks about Berar any more.', true); ping(g, spot(100, 74)); }
     if (T.late && g.time > T.late + 60) return done('late', 'defeat');
   },
 
@@ -393,12 +397,12 @@ export const ahmednagar_murad = {
       if (T.found) out.push({ text: `Found by them: ${T.found}`, bad: true }); if (!T.boom) out.push({ text: `The wall must fall within ${clock(Math.max(0, FUSE - g.time))}` });
     } else {
       out.push(T.offer ? 'She offers Berar for peace' : { text: 'She sees that the prince means it', bar: T.will / 100 });
-      if (!T.offer) out.push(T.men ? { text: T.dash < FRESH ? 'The storm is fresh' : 'The storm is spent. Go back!', bar: Math.max(0, 1 - T.dash / FRESH), bad: T.dash >= FRESH } : T.off < RESTED ? 'Let them rest in the camp' : 'Strike again when the men are ready');
-      if (!T.late) out.push({ text: `Her allies are here in ${clock(Math.max(0, T.t1 + ARMIES - g.time))}`, bad: g.time > T.t1 + ARMIES - 60 }); else out.push({ text: 'Three kingdoms are here', bad: true });
+      if (!T.offer) out.push(T.men ? { text: T.dash < FRESH[g.difficulty] - 9 ? 'The storm is fresh' : T.dash < FRESH[g.difficulty] ? 'The men grow tired. Call them back' : 'The storm is spent. Go back!', bar: Math.max(0, 1 - T.dash / FRESH[g.difficulty]), bad: T.dash >= FRESH[g.difficulty] - 9 } : T.off < RESTED ? 'Let them rest in the camp' : 'Strike again when the men are ready');
+      if (!T.late) out.push({ text: `Her allies are here in ${clock(Math.max(0, T.t1 + ARMIES[g.difficulty] - g.time))}`, bad: g.time > T.t1 + ARMIES[g.difficulty] - 60 }); else out.push({ text: 'Three kingdoms are here', bad: true });
     }
     out.push({ text: `Keep Prince Murad safe${health(M)}`, bar: strength(M) }); return out;
   },
-  risks: (g) => { const T = g.task; return T.peace || T.offer ? [] : [alive('Prince Murad', mine(g, 0, 'murad')[0]), T.s === 'dig' ? !T.boom && until('Wall down by', FUSE - g.time) : until(T.late ? 'Go in' : 'Her allies', (T.late ? T.late + 60 : T.t1 + ARMIES) - g.time), atLeast(soldiers(g, 0).length, Math.ceil(T.all * 0.32), true)]; },
+  risks: (g) => { const T = g.task; return T.peace || T.offer ? [] : [alive('Prince Murad', mine(g, 0, 'murad')[0]), T.s === 'dig' ? !T.boom && until('Wall down by', FUSE - g.time) : until(T.late ? 'Go in' : 'Her allies', (T.late ? T.late + 60 : T.t1 + ARMIES[g.difficulty]) - g.time), atLeast(soldiers(g, 0).length, Math.ceil(T.all * LEAST[g.difficulty]), true)]; },
 
   truth: '<b>What happened at Ahmadnagar:</b> the army of Prince Murad reached the fort in December 1595. Five mines were dug, and the defenders emptied two. On 20 February 1596 the third blew down about 25 metres of wall. The prince had not waited for his other generals. The storm failed, and by morning the wall stood two metres high again, because Sultana Chand Bibi stood in the gap. Both sides were hungry. In the peace the emperor received Berar, and she kept Ahmadnagar. A writer of the Deccan tells that men of the general Shahbaz Khan had robbed the people of the town, and that the prince had some of them hanged for it. Historians differ about the exact day.',
   ending(g) {
@@ -418,9 +422,10 @@ const WORK = 30, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58, 
 
 export const ranthambore_akbar = {
   names: ['Mughals', 'Hadas of Bundi'], flags: ['mughal', 'chauhan'], weather: 'fair', folk: true, nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.6, most: 100, comes: 'The siege begins', near: 'The camps are pitched. One minute more.', here: 'The camps are pitched, and the siege begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
   land: ran.with({ woods: 'hills', wells: 0, starts: [[14, 53], [58.4, 49.4]], sights: [['pavilion', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 45.6], ['haystack', 7.5, 47.5], ['kund_sand', 59.5, 53.5], ['kund_sand', 68.5, 51.5], ['kund_sand', 84.5, 52.5]] }),
   story: '<b>Padshah Akbar</b> was twenty-six years old, and had been emperor since he was thirteen. A year before he had taken Chittor, and thousands of country people were killed there by his order. On this rock everybody knew it. Now he stood before Ranthambore, which Rao Surjan Hada of Bundi held. Nobody could climb these walls. But across the deep valley lay the hill of Ran, and from there guns could look into the fort. There was no road up that hill. Make one. And if Rao Surjan wants to talk, let there be peace. Too many died at Chittor.',
-  hint: 'Clear the way up the hill, guard the guns, and keep the men back from the edge. Receive his sons when they come.',
+  hint: 'Gather, build and train soldiers first. Clear the way up the hill, guard the guns, and keep the men back from the edge. Receive his sons when they come.',
 
   setup(g) {
     begin(g, { said: 0, heart: 100, sally: 0, blocks: BLOCKS.map(() => 0), guns: SETOUT.map(() => ({ id: 0, leg: 0, s: 0, nail: 0 })), mark: null, next: 0 });
@@ -531,9 +536,10 @@ const wingOf = (g, k) => { const W = WINGS[k]; const at = spot(...W.at), lead = 
 
 export const panipat_vanguard = {
   names: ['The vanguard', 'Samrat Hemu'], flags: ['mughal', 'none'], weather: 'fair', nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.6, most: 100, foe: 'Hemu', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
   land: field.with({ starts: [[50, 28], PM.Hemu], sights: [['well', 88.5, 50.5], ['well', 101.5, 57.5], ['cart', 87.5, 80.5], ['cart', 93.5, 74.5], ['haystack', 84.5, 47.5], ['haystack', 36.5, 25.5]] }),
   story: '<b>Ali Quli Khan Shaibani</b> led the vanguard of the Mughals. Padshah Akbar was fourteen years old. He waited eight miles behind with his guardian Bairam Khan. Against them came Samrat Hemchandra Vikramaditya, whom everybody called Hemu. He came from a simple house and had once sold saltpetre. It was said that he had won twenty-two battles between Punjab and Bengal. Agra had emptied before him, a month before he had taken Delhi, and he had never lost. He had five hundred elephants. Ali Quli Khan had horses, bows, and a ravine. Samrat Hemu’s guns were travelling ahead of him, with few guards.',
-  hint: 'Take his guns first. Then wait behind the ravine until his elephants are tired, and ride round to his back.',
+  hint: 'Gather, build and train soldiers first. Take his guns first. Then wait behind the ravine until his elephants are tired, and ride round to his back.',
 
   setup(g) {
     begin(g, { said: 0, s: 'guns', took: 0, wings: WINGS.map(() => ({ s: 0, hit: 0 })), close: 0 }); know(g, field.open);

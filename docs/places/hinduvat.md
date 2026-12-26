@@ -43,7 +43,7 @@ The road up is about 6 tiles wide. The two shoulders above the pass are made lev
 Sharma, in a note on page 125, thinks that the poem has moved the death of Bhimasimha from the time of Jalaluddin (1291) to that of Alauddin; on page 126 he tells it under about 1300. We follow the poem. The poem tells of a victory over a camp; the holding of the pass before it is ours.
 
 ## In the game
-No wall and no town: 24 tents and carts of Ulugh Khan in the plain (12 camps), the village of 6 houses, two camps of the defenders behind the saddle. The village is never a target. That the enemy hides fresh riders in the two side valleys is our use of the ground; the poem only says that Bhimasimha was cut off below.
+No wall and no town: 24 tents and carts of Ulugh Khan in the plain (12 camps), the village of 6 houses, two camps of the defenders behind the saddle. The village is never a target. That the enemy hides fresh riders in the two side valleys is our use of the ground; the poem only says that Bhimasimha was cut off below. Each of the three attacks has two lines. At the end the men before the tents have to be beaten, then the last guard of Ulugh Khan, and only then can he be driven off; the poem tells of the attack on the camp from eight sides, the numbers and the order are ours.
 
 ## Left out
 Roads, reservoirs, park tracks and villages of today.

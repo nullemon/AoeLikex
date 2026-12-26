@@ -3,8 +3,10 @@
 // raichur: bait (six horsemen ride into the reach of the guns and out again, all others wait outside it with the Emperor; when the guns have fired everybody charges, the horsemen at the guns; then the marksmen clear the wall from far, the foot soldiers stand before them, and at last all go to the gate), all (everybody forward at once), slow (bait, but the charge comes late; not a wrong plan, it only costs more), nolong (bait, but at the fort everybody goes to the gate at once: it can still win, with far more dead), idle.
 // kondavidu: door (the wounded back; horsemen and six spearmen with the chests on the western road, all others at the barrier; by night fourteen swordsmen go round the hill, all others stay at the barrier), storm (everybody against the western gate), herd (the same as door, but by night everybody goes round the hill, horses and elephants too), noroad (nobody goes to the chests), idle.
 // diwani: posts (horsemen wait on the roads, everybody else strikes one camp after another from the outside in, lets the one who packs go, and steps back when the Sultan falls), crowd (everybody together, nobody on the roads), blind (posts, but nobody steps back from the Sultan), centre (straight at the Sultan's camp), idle.
+import { withVillage } from './village_play.mjs';
 import * as file from '../../js/missions/krishnadevaraya.js';
 import * as siege from '../../js/missions/krishnadevaraya_sieges.js';
+export const SLOW = { kondavidu: 'buttons' }; // the plan of the slow hand in tests/village.mjs: a beginner uses the two buttons of this battle
 export const GOOD = { diwani: ['posts'], udayagiri: ['road'], kondavidu: ['door', 'buttons'], raichur: ['bait'] }, BAD = { diwani: ['crowd', 'blind', 'centre', 'idle'], udayagiri: ['bare', 'climb', 'hunger', 'idle'], kondavidu: ['storm', 'herd', 'noroad', 'idle'], raichur: ['all', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const flee = (g, us, to, slack = 2) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3.5)); if (w.length) g.cmdMove(w, to.x, to.y, false); };
@@ -14,7 +16,7 @@ export const PLAY = {
   diwani(g, mode, me) {
     if (mode === 'idle' || !me.length) return; const T = g.task, C = file.CAMPS, open = (k) => T.c[k].state === 'camp' || T.c[k].state === 'fight', K = me.find((u) => u.type === 'krishnadevaraya'), S = g.ents.find((u) => u.sultan && !u.dead);
     const horse = me.filter((u) => u.type === 'horseman'), split = mode === 'posts' || mode === 'blind', body = me.filter((u) => u !== K && !(split && u.type === 'horseman')), here = body.length ? mid(body) : K; if (K) { K.weak = K.hp < K.maxHp * (K.weak ? 0.8 : 0.5); flee(g, [K], K.weak ? file.HOME : here, 4); }
-    if (T.sultan === 2 && mode !== 'blind') { const w = me.filter((u) => far(u, S) < 8); for (const u of w) g.cmdMove([u], S.x + (u.x - S.x || 1) * 12 / Math.max(1, far(u, S)), S.y + (u.y - S.y || 1) * 12 / Math.max(1, far(u, S)), false); return; }
+    if (T.sultan === 2 && mode !== 'blind') { const w = me.filter((u) => far(u, S) < 8); const H = file.HOME, d = Math.max(1, far(H, S)); flee(g, w, { x: S.x + (H.x - S.x) * 13 / d, y: S.y + (H.y - S.y) * 13 / d }, 1); return; /* all to one place, as a player does it: one choice of men, one click */ }
     const slow = body.filter((u) => far(u, here) > 11).length > body.length * 0.25, close = (to) => { if (slow && far(here, to) > 14) march(g, body, here, 5); else march(g, body, to, 5); };
     if (T.back) { march(g, horse, here, 6); if (!T.go && g.time < T.back + 60 && health(body) < 0.92) return; T.go = 1; return close(file.FOOT); }
     const next = mode === 'centre' ? [2, 0, 4, 1, 3].find(open) : [0, 1, 4, 3, 2].find((k) => open(k) && !T.c[k].pack); if (next === undefined) return;
@@ -78,3 +80,7 @@ export const PLAY = {
     [0, 1].forEach((w) => { const us = free.filter((u, n) => n % 2 === w); march(g, us, siege.PATHS[w].watch, 3.5); });
   },
 };
+PLAY.udayagiri = withVillage(PLAY.udayagiri, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
+PLAY.diwani = withVillage(PLAY.diwani, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
+PLAY.raichur = withVillage(PLAY.raichur, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
+PLAY.kondavidu = withVillage(PLAY.kondavidu, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village

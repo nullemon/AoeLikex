@@ -12,7 +12,8 @@ const EVENING = 330, DRINKS = { easy: 26, standard: 22, hard: 15 }; // seconds o
 const DRY = 100 / 165, SIP = 13, LOW = 30, AT = 4; // how fast a horse gets thirsty and drinks; below LOW it grows weak; so near the bank it can drink
 const RUSH = [[26, 1, 6], [62, 0, 7], [98, 2, 7], [134, -1, 8], [166, -1, 8], [200, 0, 6], [203, 2, 6], [240, -1, 10], [274, 1, 7], [277, -1, 7]]; // second, which water (-1: the one that is watched least), how many
 const VOICE = 26, HEARD = 13, NEAR = 7.5, BAD = 12; // seconds of breath between two calls; how far they carry; how near Hambirrao gives heart; so many of theirs on the road to Panhala lose the day
-const ADVANCE = [{ t: 6, n: 9 }, { t: 50, n: 12 }, { t: 96, n: 8, west: 6 }, { t: 150, n: 10, west: 6 }, { t: 206, n: 13, khan: 1, west: 5 }];
+const ADVANCE = [{ t: 6, n: 9 }, { t: 50, n: 12 }, { t: 96, n: 8, west: 6 }, { t: 144, n: 10, west: 6 }, { t: 194, n: 13, khan: 1, west: 5 }];
+const EASE = { easy: 0.85, standard: 0.74, hard: 1 }, BREATH = { easy: 1.3, standard: 1.3, hard: 1 }; // at Nesari, by level: how many come through the pass, and how much more time lies between two bodies
 const TENTS = [[-4, 3], [1, 5], [5, 2], [6, -3], [2, -6], [-1, 0]];
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
 const bank = (w, u) => far(u, w) < w.r + AT, shore = (w, u) => { const d = far(u, w) || 1, k = (w.r + 1.6) / d; return { x: w.x + (u.x - w.x) * k, y: w.y + (u.y - w.y) * k }; }; // the nearest bank
@@ -22,9 +23,10 @@ const mixed = (g, at, n) => [...put(g, 'bijapurhorse', 1, at.x, at.y, Math.ceil(
 export const umrani = {
   places: { LINE, CAMP, WATER, ARMY, PASS, NORTH, ENEMY, WEST: tiles([0, 47]), bank }, // for the practice players
   names: ['Marathas', 'Bijapur'], flags: ['maratha', 'bijapur'], nobuild: true, notrain: true, weather: 'fair',
+  village: { gift: 1, guard: 0.6, most: 85, foe: 'Bahlol Khan', grace: 420, res: { food: 2200, wood: 600, stone: 100, iron: 100 }, raises: { town: ['villager'], stable: ['marathahorse'] } },
   land: country.with({ starts: [M.Line, M.Camp], keep: (x, y) => Math.hypot(x - M.Camp[0], y - M.Camp[1]) > 11 && WATER.every((w) => Math.hypot(x + O - w.x, y + O - w.y) > w.r + 5) }),
   story: '<b>Prataprao Gujar</b> was the first general of Shivaji Maharaj. For two nights he had ridden in secret, and now his horsemen stood all around <b>Bahlol Khan</b> at Umrani. Bahlol Khan was a hard fighter, and his Afghans would not run. But the Marathas held the water, and it was April. The sun would fight for them. By evening Bahlol Khan would send someone to talk. Think well about the answer. The Maharaj wrote sharp letters, and one day Prataprao might have to ride with what was decided.',
-  hint: 'Stand between the enemy and the water, and later keep the army together when its general is gone.',
+  hint: 'Gather, build and train soldiers first. Stand between the enemy and the water, and later keep the army together when its general is gone.',
   truth: '<b>What happened at Umrani and Nesari:</b> after a long, thirsty day Prataprao Gujar let Bahlol Khan go, and Bahlol Khan came back. Shivaji Maharaj wrote to his general in anger: win, or never show me your face again. In February 1674 Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died. A letter written at Shivaji Maharaj’s court a few weeks later says so. It names Anandrao as the man who rallied the army. Hambirrao became commander only in April; our battle brings him in earlier. Shivaji Maharaj mourned deeply, and Prataprao’s daughter later married his son Rajaram Maharaj. On 6 June 1674 Shivaji Maharaj was crowned at Raigad.',
 
   setup(g) {
@@ -133,16 +135,16 @@ export const umrani = {
     }
     us = soldiers(g, 0); T.mean /= Math.max(1, us.length - 1); T.runs = all.filter((u) => u.runs && !u.dead).length;
     // Bahlol Khan's advance
-    const w = ADVANCE[T.wave]; if (w && d > w.t + 6) {
+    const w = ADVANCE[T.wave]; if (w && d > w.t * BREATH[g.difficulty] + 6) {
       T.wave++; if (T.wave === 1) for (const u of van) { u.van = 0; u.way = 1; }
-      const n = Math.round(lot(g, w.n) * T.k), one = put(g, 'bijapurhorse', 1, ENEMY.x, ENEMY.y + 4, Math.ceil(n * 0.5), 5).concat(put(g, 'spearman', 1, ENEMY.x + 2, ENEMY.y + 7, Math.ceil(n * 0.25), 5), put(g, 'archer', 1, ENEMY.x - 3, ENEMY.y + 6, Math.ceil(n * 0.25), 5)); for (const u of one) u.way = 1;
-      if (w.west) { const at = tiles([24, 66]); for (const u of put(g, 'bijapurhorse', 1, at.x, at.y, Math.round(lot(g, w.west) * T.k), 4)) u.way = 2; ping(g, tiles([9, 62])); say(g, T.wave === 3 ? 'Riders are coming round the western hill!' : 'More riders round the western hill!', true); }
+      const k = T.k * EASE[g.difficulty], n = Math.round(lot(g, w.n) * k), one = put(g, 'bijapurhorse', 1, ENEMY.x, ENEMY.y + 4, Math.ceil(n * 0.5), 5).concat(put(g, 'spearman', 1, ENEMY.x + 2, ENEMY.y + 7, Math.ceil(n * 0.25), 5), put(g, 'archer', 1, ENEMY.x - 3, ENEMY.y + 6, Math.ceil(n * 0.25), 5)); for (const u of one) u.way = 1;
+      if (w.west) { const at = tiles([24, 66]); for (const u of put(g, 'bijapurhorse', 1, at.x, at.y, Math.round(lot(g, w.west) * k), 4)) u.way = 2; ping(g, tiles([9, 62])); say(g, T.wave === 3 ? 'Riders are coming round the western hill!' : 'More riders round the western hill!', true); }
       if (w.khan) { for (const u of put(g, 'bahlolkhan', 1, ENEMY.x, ENEMY.y + 3)) u.way = 1; ping(g, ENEMY); say(g, 'Bahlol Khan himself is in the pass!', true); } else if (!w.west) { ping(g, ENEMY); say(g, T.wave === 1 ? 'Now they are coming through the pass.' : 'The next body is in the pass.', true); }
     }
     for (const u of foes) { if (!u.way || u.fled) continue; if (far(u, NORTH) < 4) { leave(g, u); T.passed++; if (T.passed === 1) once('road', 'Some of them are past us, on the road to Panhala!', true); continue; }
       const e = nearest(u, us.filter((v) => far(u, v) < u.def.range + 4.5)); if (e) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], e); } else { if (u.order && u.order.t === 'attack') u.order = null; march(g, [u], u.way === 2 ? ROUND : THROUGH, false); } }
     // a body beaten back gives heart
-    const alive_ = foes.filter((u) => u.way).length; if (T.wave && alive_ <= 3 && T.calm !== T.wave && d > ADVANCE[T.wave - 1].t + 16) { T.calm = T.wave; for (const u of us) if (u.heart !== undefined) u.heart = Math.min(100, u.heart + 18); if (T.wave < ADVANCE.length) say(g, 'They fall back. The men are breathing again.'); }
+    const alive_ = foes.filter((u) => u.way).length; if (T.wave && alive_ <= 3 && T.calm !== T.wave && d > ADVANCE[T.wave - 1].t * BREATH[g.difficulty] + 16) { T.calm = T.wave; for (const u of us) if (u.heart !== undefined) u.heart = Math.min(100, u.heart + 18); if (T.wave < ADVANCE.length) say(g, 'They fall back. The men are breathing again.'); }
     const K = mine(g, 1, 'bahlolkhan')[0]; T.foe = alive_;
     if (T.wave >= ADVANCE.length && (!K || K.fled || alive_ <= 5)) { g.over = 'victory'; return; }
     if (us.length < 9) { T.end = 'broken'; g.over = 'defeat'; } else if (T.passed >= BAD) { T.end = 'road'; g.over = 'defeat'; }

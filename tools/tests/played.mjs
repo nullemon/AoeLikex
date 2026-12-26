@@ -40,7 +40,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
   const g = new Game({ seed: 7, size: 120, difficulty: 'standard', place: 'ganges', age: 2 }), s = g.map.starts[0], woods = () => g.ents.filter((e) => !e.dead && e.res === 'wood' && e.kind !== 'building' && e.amount > 0);
   const t = woods().sort((a, b) => far(a, s) - far(b, s))[0], v = g.addUnit('villager', 0, t.x + 1.5, t.y + 1.5); let next = null;
   for (const e of woods()) if (e !== t) { const d = far(e, t); if (!next && d > 12.5 && d < 15.5) next = e; else if (d < 17) { e.amount = 0; g.exhaust(e); } }
-  g.cmdGather([v], t); t.amount = 3; let told = 0; const each = () => { told += g.events.filter((e) => e.type === 'spent').length; };
+  g.cmdGather([v], t); t.amount = 3; let told = 0; const each = () => { told += g.events.filter((e) => e.type === 'idles' && e.why === 'spent').length; };
   if (next) { run(g, 40, each); ok('open match: the villager goes on to trees 13 to 15 steps away', v.order && v.order.t !== 'return' ? v.order.id === next.id : !!(v.order && v.order.then && v.order.then.id === next.id) || woods().includes(next) && !!v.order, `${far(next, t).toFixed(1)} steps`); ok('open match: no notice while he has work', told === 0); for (const e of woods()) if (far(e, t) < 34) { e.amount = 0; g.exhaust(e); } }
   else console.log('     (no trees at 13 to 15 steps on this land: the first half is not tried)');
   run(g, 60, each); ok('open match: with nothing of the kind near he waits without work', !v.order); ok('open match: and the player is told once, quietly', told === 1, `${told} notices`);
@@ -49,5 +49,19 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
   await summon('chittor'); const g = new Game({ seed: 3, difficulty: 'standard', mission: 'chittor' }); run(g, 84); const masons = men(g, 0).filter((u) => u.type === 'villager'), open = g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead && !e.built);
   ok('Chittor: a piece of wall is open in the first night', open.length > 0, `${open.length} pieces`); ok('Chittor: without a word the masons wait', !g.task.sent && masons.every((u) => !u.order || u.order.t !== 'build')); ok('Chittor: the panel says so', /masons wait/.test(lines(g)));
   if (open.length) { g.cmdBuild(masons.slice(0, 1), open[0]); run(g, 3); ok('Chittor: one mason sent, and all go to work', !!g.task.sent && masons.filter((u) => u.order && u.order.t === 'build').length === masons.length, `${masons.filter((u) => u.order && u.order.t === 'build').length} of ${masons.length} at work`); }
+}
+{ // 7. six battles could be won without one order (docs/writing/LEVELS-all.md). Five open with a village now (docs/campaign-start.md, js/missions/village.js); at the Pass the men have halted behind it. Whole games: node tools/tests/village.mjs <battle> all idle
+  for (const id of ['hydaspes', 'narmada', 'khatoli', 'narrai2', 'kolhapur']) {
+    await summon(id); const g = new Game({ seed: 3, difficulty: 'standard', mission: id }), V = g.task.village, name = g.mission.title, own = men(g, 0), p = g.players[0];
+    const hall = g.ents.find((e) => e.kind === 'building' && e.owner === 0 && e.type === 'town' && !e.fled), soldiers = own.filter((u) => u.type !== 'villager' && !u.def.unarmed && !u.def.hero).length, folk = own.filter((u) => u.type === 'countryfolk');
+    ok(`${name}: opens with a hall, villagers and goods`, !!V && !!hall && own.filter((u) => u.type === 'villager').length >= 8 && p.res.food >= 500 && p.res.wood >= 400, `${own.filter((u) => u.type === 'villager').length} villagers, food ${p.res.food}, wood ${p.res.wood}`);
+    ok(`${name}: only a guard stands`, soldiers >= 8 && soldiers <= 40, `${soldiers} soldiers`); ok(`${name}: building and training are open`, !g.mission.nobuild && !g.mission.notrain && g.trains(hall).includes('villager') && (g.lastAge === p.age || id === 'hydaspes')); // no battle outgrows its age; the Hydaspes may reach the second, as before
+    run(g, 20); ok(`${name}: the battle waits while the village is built, and the panel says so`, V.t0 === null && !g.over && /Gather, build and train/.test(lines(g)) && g.mission.acts(g).some((a) => a.key === 'village'), lines(g));
+    if (folk.length) { const f = folk[0], v = men(g, 0).find((u) => u.type === 'villager'), n = men(g, 0).filter((u) => u.type === 'villager').length; v.x = v.px = f.x + 2; v.y = v.py = f.y + 2; v.order = null; v.path = null; run(g, 3); ok(`${name}: villagers of the country join when somebody comes to them`, men(g, 0).filter((u) => u.type === 'villager').length > n && !men(g, 0).some((u) => u.type === 'countryfolk' && far(u, f) < 3)); }
+    g.mission.act(g, 'village'); run(g, 3); ok(`${name}: the button begins the battle`, V.t0 !== null && !/Gather, build and train/.test(lines(g)), lines(g));
+  }
+  await summon('pavankhind'); const g = new Game({ seed: 3, difficulty: 'easy', mission: 'pavankhind' }), us = men(g, 0), east = Math.max(...us.map((u) => u.x)); run(g, 6);
+  ok('The Pass: the men have halted behind the pass and hold their ground', us.every((u) => u.firm) && /stands open/.test(lines(g)), lines(g)); run(g, 110);
+  ok('The Pass: without an order nobody goes forward, and it is lost (Easy)', g.over === 'defeat' && Math.max(...men(g, 0).map((u) => u.x)) < east + 3, `${g.over}, ${g.task.end}, after ${Math.round(g.time)} s`);
 }
 console.log(bad ? `${bad} faults` : 'all well'); process.exit(bad ? 1 : 0);

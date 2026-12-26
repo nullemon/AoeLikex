@@ -1,5 +1,5 @@
 // Shivaji Maharaj, The Crown: Salher, early 1672. Two armies that must come together below a hungry fort. Facts and sources: docs/campaigns.md, section 6; the ground: docs/places/salher.md.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, station, leave, alive } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, led, health, hero, station, leave, alive } from './kit.js';
 import { far, know, ping, go, near, calm } from './pratap_land.js';
 import { begin, tiles, tough, hillstone, homes } from './shivaji_land.js';
 import valley from '../lands/salher.js';
@@ -17,9 +17,10 @@ const rides = (u) => u.def.cls === 'cav', centre = (list) => ({ x: list.reduce((
 export const salher = {
   places: { PATH, CAMP, WEST, EAST, FAR, RING }, // for the practice players
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
+  village: { guard: 0.55, most: 100, foe: 'Ikhlas Khan', raises: { town: ['villager'], barracks: ['mavala'], range: ['archer'], stable: ['marathahorse'] } },
   land: valley.with({ woods: 'hills', starts: [M.West, M.Camp], keep: (x, y) => Math.hypot(x - M.Camp[0], y - M.Camp[1]) > 11 && Math.hypot(x - M.West[0], y - M.West[1]) > 6 }),
   story: 'Salher was the highest hill fort of Shivaji Maharaj, and a large army of the emperor lay around it. Food was running short inside. The Maharaj had written to two men. Both of them were on the way. <b>Prataprao Gujar</b> was bringing the horsemen, and <b>Moropant Pingle</b>, who was the Maharaj’s first minister as well as a soldier, was bringing the foot soldiers. Neither was strong enough alone. Ikhlas Khan’s riders were brave and quick to give chase. Let Prataprao turn away. Then come together at the camp, both at the same moment.',
-  hint: 'Let Prataprao Gujar draw the enemy riders away, then strike the camp with both armies at once.',
+  hint: 'Gather, build and train soldiers first. Let Prataprao Gujar draw the enemy riders away, then strike the camp with both armies at once.',
   truth: '<b>What happened at Salher:</b> the army around the fort was beaten at the end of January or in early February 1672. Ikhlas Khan was wounded and captured with about thirty officers. The Rajput chief Amar Singh Chandawat died on his side, and Suryaji Kakde, a friend of Shivaji Maharaj’s youth, on the other. The oldest chronicle says that the captured leaders were sent home with horses and robes. It counts 10,000 dead on both sides together; other books give other figures, and none can be trusted. That Prataprao pretended to flee is told by later Maratha writers. Soon the neighbouring fort of Mulher fell too.',
 
   setup(g) {
@@ -93,7 +94,8 @@ export const salher = {
     const OUT = tiles(M.South); for (const u of foes) if (u.runs) { u.scanT = 3; if (far(u, OUT) < 5) leave(g, u); else go(g, [u], OUT); }
     for (const u of [...guard, ...post]) { if (u.runs) continue; const home = u.below ? PATH : CAMP; const t = us.filter((v) => far(u, v) < u.def.range + (T.hit ? 9 : 5) && far(v, home) < RING + 4).sort((a, b) => far(u, a) - far(u, b))[0]; if (t) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else if (far(u, u.post) > 3) { if (!u.order || u.order.t !== 'move') g.cmdMove([u], u.post.x, u.post.y, false); } }
     const inCamp = foes.filter((u) => !u.runs && far(u, CAMP) < RING), ours = near(g, 0, CAMP, 10).filter((u) => !u.keeps);
-    T.held = ours.length >= 8 && inCamp.length <= 2 ? T.held + dt : 0; T.food = Math.max(0, T.food - (100 / FOOD[g.difficulty]) * dt);
+    T.held = ours.length >= 8 && inCamp.length <= 2 ? T.held + dt : 0; const slow = g.time > 240 && !led(g); if (slow) once('nobody', 'From the wall: we see nobody coming to help us. The rice goes fast now!', true);
+    T.food = Math.max(0, T.food - (100 / FOOD[g.difficulty]) * dt * (slow ? 2 : 1));
     if (T.food < 40) once('food', 'From the wall: we have eaten the last of the rice. Make haste!', true);
     if (!T.won && T.held > 8 && horse.filter((u) => !u.runs).length < T.n * 0.45) { T.won = g.time; ping(g, PATH); say(g, 'The camp is ours! Load the rice for the hungry fort, and hold the place.'); for (const u of horse) if (!u.fled) { u.horse = 0; u.below = 1; u.post = { x: PATH.x + 3, y: PATH.y + 4 }; u.order = null; } }
     if (T.won && !T.path) { // the second half: rice for the fort is loaded, and the beaten come back for their camp

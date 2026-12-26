@@ -21,7 +21,7 @@ const HOST = [ // how the army of Ghor comes down the road
   { t: 165, men: { ghuridlancer: 14, ghuridarcher: 10 }, say: 'Their last column is in the narrow way.' },
 ];
 const IN = 195, PRESS = 262, BAND = 62, BANDS = 6; // when all are through; when they come on with everything; how often a band with full water-skins comes while the way is open, and how many
-const NEED = { easy: 85, standard: 105, hard: 115 }, LATE = 230;
+const LEFT = 9, NEED = { easy: 85, standard: 105, hard: 115 }, LATE = 230;
 
 // How thirsty: 0 not much, 1 thirsty, 2 parched. Their numbers follow; after loading they are put right within a second.
 const dry = {}, state = (d) => (d > 0.72 ? 2 : d > 0.45 ? 1 : 0);
@@ -31,12 +31,13 @@ const proud = {}, sees = (type) => (proud[type] ||= { ...UNITS[type], atk: UNITS
 
 export const kasahrada = {
   names: ['Chaulukyas', 'Ghurids'], flags: ['chaulukya', 'ghurid'], weather: 'haze', nobuild: true, notrain: true,
+  village: { guard: 0.6, most: 85, foe: 'The army of Ghor', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: country.with({
     wells: 0, woods: 'dry', starts: [M.Camp, M.Rear], soil: [1.05, 0.99, 0.9], grow: groves(country), trees: { edge: 0.1, hill: 0.16 },
     sights: [['well', 33.5, 62.5], ['cart', 53.5, 73.5], ['cow2', 55.1, 74.6], ['haystack', 28.5, 63.5], ['haystack', 30.5, 65.5], ['cow', 27.5, 66.5], ['cow3', 25.5, 63.5], ['peafan', 47.5, 78.5]],
   }),
   story: 'The king of Gujarat was dead, and the new king was his son <b>Mularaja</b>, a child. The child’s mother, <b>Rani Naiki Devi</b>, ruled Gujarat for him. From Ghazni came Muhammad of Ghor. He had crossed the desert and taken Nadol on his way. His men and horses were thirsty, and he believed that a child could not defend a kingdom. North of the Rani’s camp his road ran through a narrow way between Mount Abu and the hills. Behind the camp was the river, and there was no other water for so many. The lords of Nadol and Jalor waited with their riders. The lord of Abu lay hidden in the woods above the narrow way. Take the child up on the elephant, and let them see their king.',
-  hint: 'Show the child to both lords. Keep the enemy from the river, and close the narrow way when all are through.',
+  hint: 'Gather, build and train soldiers first. Show the child to both lords. Keep the enemy from the river, and close the narrow way when all are through.',
 
   setup(g) {
     begin(g, { came: 0, bands: 0, dry: 0.3, met: [0, 0], shut: 0, alone: 0, said: 0, next: 0 });
@@ -47,7 +48,7 @@ export const kasahrada = {
     LORDS.forEach((l, k) => { calm(raise(g, 'camp', 0, O + l.at[0] + 2, O + l.at[1] + 1)); const own = put(g, l.type, 0, O + l.at[0], O + l.at[1] - 1); for (const [type, n] of Object.entries(l.men)) own.push(...put(g, type, 0, O + l.at[0], O + l.at[1] + 1 + (type === 'archer' ? 2 : 0), n, 4)); for (const u of station(own)) u.lord = k; });
     know(g, country.open); mapped(g); for (const p of g.players) p.popCap = 90;
   },
-  rings(g) { const Q = mine(g, 0, 'naiki').find(lives); return Q ? [{ x: Q.x, y: Q.y, r: CIRCLE }] : []; },
+  rings(g) { const Q = mine(g, 0, 'naiki').find(lives), T = g.task; return [...(Q ? [{ x: Q.x, y: Q.y, r: CIRCLE }] : []), ...LORDS.flatMap((l, k) => (T.met[k] ? [] : [{ x: O + l.at[0], y: O + l.at[1], r: 3, name: ['Lord of Nadol', 'Lord of Jalor'][k] }])), ...(T.came && !T.shut ? [{ x: NARROW.x, y: NARROW.y, r: 4, name: 'Narrow way' }] : [])]; },
 
   judge(g) {
     const T = g.task, Q = hero(g, 'naiki', 'Rani Naiki Devi'), G = mine(g, 1, 'muizz')[0], dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
@@ -62,7 +63,7 @@ export const kasahrada = {
 
     // the army of Ghor on the road
     const h = HOST[T.came], from = T.shut ? REAR : NORTH;
-    if (h && g.time > h.t) { for (const [type, n] of Object.entries(h.men)) for (const u of put(g, type, 1, from.x, from.y, type === 'muizz' ? 1 : many(g, T.shut ? n * 1.4 : T.came ? n * ({ standard: 0.8, hard: 0.76 }[g.difficulty] || 1) : n), 4)) { if (!T.came) u.van = 1; if (T.shut) { u.back = 1; g.cmdMove([u], NARROW.x, NARROW.y, true); } } T.came++; say(g, h.say, true); ping(g, REAR); }
+    if (h && g.time > h.t) { for (const [type, n] of Object.entries(h.men)) for (const u of put(g, type, 1, from.x, from.y, type === 'muizz' ? 1 : many(g, T.shut ? n * 1.4 : T.came ? n * ({ standard: 0.8, hard: 0.76 }[g.difficulty] || 1) : n), 4)) { if (!T.came) u.van = 1; if (T.shut) { u.back = 1; g.cmdMove([u], NARROW.x, NARROW.y, true); } } T.came++; if (T.came === HOST.length) T.all = g.time; say(g, h.say, true); ping(g, REAR); }
     if (!T.shut && T.came === HOST.length && g.time > IN + BAND * (T.bands + 1) && T.bands < BANDS) { T.bands++; put(g, 'ghuridlancer', 1, NORTH.x, NORTH.y, many(g, 6), 4); put(g, 'ghuridarcher', 1, NORTH.x, NORTH.y, many(g, 4), 4); T.dry = Math.max(0.1, T.dry - 0.2); say(g, 'More riders with full water-skins come down the road from the north. The narrow way is still open!', true); ping(g, REAR); }
     if (T.said === 1 && g.time > IN) { T.said = 2; if (!T.shut) { say(g, 'Their whole army is through the narrow way. Now the lord of Abu can close it behind them!'); ping(g, NARROW); } }
 
@@ -92,11 +93,18 @@ export const kasahrada = {
     // decided?
     const done = (end, over) => { T.end = end; g.over = over; };
     const own = soldiers(g, 0), all = own.filter((u) => u.lord === undefined || T.met[u.lord]);
+    T.most = Math.max(T.most || 0, foes.length); T.fell = (T.fell || 0) + Math.max(0, (T.had || 0) - foes.length); T.had = foes.length;
     const river = DRINK.every((w) => !near(g, 0, w, 9).length) && wet.length > 4; T.alone = river ? T.alone + dt : 0;
     if (!Q) return done('queen', 'defeat');
     if (all.length < 5) return done('army', 'defeat');
     if (T.alone > 30) return done('water', 'defeat');
-    if (T.came === HOST.length && (!G || G.fled || foes.length <= 5)) return done(G && G.fled ? 'wounded' : 'broken', 'victory');
+    // his men shield him until all of them have come and most are beaten; then he can be wounded, and it is over when his last men are beaten too
+    const shield = G && !T.down && (!T.all || g.time < T.all + 60 || foes.length > (foes.length + T.fell) * 0.4);
+    if (shield && (G.fled || G.hp < G.maxHp * 0.5)) { G.fled = false; G.hp = G.maxHp * 0.5; if (!T.saved) { T.saved = 1; say(g, T.all ? 'His guard closes around Muhammad of Ghor. Beat more of his men first.' : 'His guard closes around Muhammad of Ghor, and his last column is still coming!', true); ping(g, G); } }
+    T.shield = shield;
+    if (G && G.fled && !T.down) { T.down = g.time; say(g, 'Muhammad of Ghor is wounded and cannot fight any more. Now beat his last men!'); for (const u of foes) u.back = 0; hunt(g, foes.filter((u) => u !== G)); }
+    if (T.down && G) go(g, [G], T.shut ? at('Rear', 2, 12) : REAR);
+    if (T.all && g.time > T.all + 60 && foes.length <= (T.down ? LEFT : 5)) return done(T.down ? 'wounded' : 'broken', 'victory');
   },
 
   acts(g) { const T = g.task; return !T.shut && T.came ? [{ key: 'shut', label: 'Close the narrow way' }] : []; },
@@ -112,7 +120,7 @@ export const kasahrada = {
     LORDS.forEach((l, k) => { if (!T.met[k]) out.push(`Lead Rani Naiki Devi with the child king to ${l.name}`); });
     if (T.came) out.push({ text: 'Their thirst', bar: T.dry });
     if (!T.came) out.push(`They will be here in ${clock(Math.max(0, HOST[0].t - g.time))}`); else if (!T.shut) out.push(T.came < HOST.length || g.time < IN ? 'Let them all come through the narrow way' : { text: 'Close the narrow way behind them', bad: true }); else out.push(lock ? 'Dharavarsha holds the narrow way' : { text: 'The narrow way is open again', bad: true });
-    out.push('Keep them from the river', G ? `Wound Muhammad of Ghor${health(G)}` : 'Beat the army of Ghor', `Keep Rani Naiki Devi and the child safe${health(Q)}`);
+    out.push('Keep them from the river', T.down ? { text: `Muhammad of Ghor is wounded. Beat his last men: ${soldiers(g, 1).length} left`, bad: soldiers(g, 1).length > LEFT } : G ? `Wound Muhammad of Ghor${health(G)}${!T.all ? '. His last column is still to come' : T.shield ? `. First beat more of his men: ${soldiers(g, 1).length} left` : ''}` : 'Beat the army of Ghor', `Keep Rani Naiki Devi and the child safe${health(Q)}`);
     return out;
   },
   risks: (g) => { const T = g.task, n = soldiers(g, 0).filter((u) => u.lord === undefined || T.met[u.lord]).length; return [T.alone > 0 && { text: `They drink: ${Math.ceil(Math.max(0, 30 - T.alone))} left`, bad: true, more: true }, alive('Rani Naiki Devi', mine(g, 0, 'naiki')[0]), atLeast(n, 5, true), !T.came && until('They come', HOST[0].t - g.time)]; },
@@ -122,5 +130,11 @@ export const kasahrada = {
     const e = g.task.end;
     if (g.over === 'victory') return e === 'wounded' ? ['He turns back', 'Muhammad of Ghor was wounded, and his men carried him north. “Is it over?” asked the child on the elephant.'] : ['The army of Ghor is broken', 'What was left of it rode north, back into the dry land it had come from.'];
     return e === 'water' ? ['They have the river', 'Their horses drank, and with the water their strength came back. The road to the capital was open.'] : e === 'army' ? ['The army is beaten', 'There was nobody left to stand between them and the river.'] : ['The elephant turns away', 'Rani Naiki Devi and the child were led out of the battle, and when the army no longer saw its king, it scattered.'];
+  },
+  why(g) {
+    const T = g.task, e = T.end;
+    if (e === 'water') return 'Nobody stood at the river. Keep the army between them and the water.';
+    if (e === 'army') return `Fewer than five men were left. ${T.met.every(Boolean) ? 'Fight near the river, close to the Rani: her men are stronger there. Close the narrow way when the last column is through.' : 'Lead the Rani to both lords first: their riders fight only when they have seen the child king.'}`;
+    return 'The Rani stood too near the fight. Keep her elephant behind the soldiers.';
   },
 };

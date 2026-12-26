@@ -43,8 +43,8 @@ for (const place of [null, 'ganges', 'mewar', 'kaveri', 'punjab']) for (const se
   const o = JSON.parse(freeze(old, null)); delete o.difficulty; const back = thaw(JSON.stringify(o)).game; ok('a save without a level loads as Medium', back.difficulty === 'standard' && !back.players[0].field && !giftOf(back));
 }
 { // battles of the campaign: nothing of this
-  await summon('hydaspes'); const e = new Game({ seed: 1, difficulty: 'easy', mission: 'hydaspes' }), m = new Game({ seed: 1, difficulty: 'standard', mission: 'hydaspes' });
-  ok('a battle on Easy gets none of the gifts', !giftOf(e) && !e.players[0].field && e.ents.filter((x) => x.kind === 'node').length === m.ents.filter((x) => x.kind === 'node').length && e.ents.filter((x) => x.owner === 0).length === m.ents.filter((x) => x.owner === 0).length);
+  const { RULES } = await import('../../js/levels.js'); await summon('hydaspes'); const e = new Game({ seed: 1, difficulty: 'easy', mission: 'hydaspes' }), m = new Game({ seed: 1, difficulty: 'standard', mission: 'hydaspes' });
+  ok('a battle on Easy gets none of the gifts of an open match', !giftOf(e) && !e.players[0].field && e.ents.filter((x) => x.kind === 'node').length === m.ents.filter((x) => x.kind === 'node').length && e.ents.filter((x) => x.owner === 0).length === m.ents.filter((x) => x.owner === 0).length + RULES.easy.hands); // only the hands of the start kit
 }
 { // the general rule for battles that begin with a start kit
   const { RULES, stockOf, quietOf, forceOf, rulesOf } = await import('../../js/levels.js'), g = (difficulty) => ({ difficulty }), base = { food: 300, wood: 200, stone: 0 };

@@ -34,7 +34,7 @@ export const kalinga = {
   quiet: true, names: ['Maurya', 'Kalinga'], flags: ['maurya', 'kalinga'], weather: 'fair', land: LAND, // the season is not known; armies marched after the rains
   story: 'The empire of the Mauryas reached from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> had kept its freedom. <b>Samrat Ashoka</b> had come to take it, in the eighth year of his reign. The army camped by the Daya river. Behind the wall on the far bank, a whole people was waiting for him. No writer of the time says where the battle was. This is the land around Dhauli, where the Samrat’s words were later cut into the rock, and the old city whose walls still stand near it.',
   lastAge: 2, // 326 and 261 BCE: no granite forts, no Rajputs, no matchlocks
-  hint: 'Cross the river, break a gate and bring down the Royal Hall. The north and east gates have fewer guards.',
+  hint: 'First gather, train soldiers and build elephants. Then cross the river, break a gate and bring down the Royal Hall. The north and east gates have fewer guards.',
 
   setup(g) {
     const s = g.map.starts[0], { gates } = CITY;
@@ -71,6 +71,8 @@ export const kalinga = {
     const camp = g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'), hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town');
     const garrison = mine(g, 1).filter((u) => u.type !== 'villager' && !u.fled);
     if (!T.met && g.time > 4) { T.met = 1; say('Kalinga lies across the river, at the upper right. Every side has two gates, and those near the camp are guarded.'); }
+    if (!T.wise && g.time > 25) { T.wise = 1; say('The city is stronger than this army. Let the villagers gather first, and train elephants for the gates.'); }
+    if (!T.stay && g.time > T.sallyAt - 60) { T.stay = 1; say('Dust before the gates of the city. They will come against the camp too. Leave some soldiers there when the army marches.', true); }
     if (T.met === 1 && mine(g, 0).some((u) => into(u, 6))) { T.met = 2; say('The gates are shut and guarded. Break one where the guard is thin: elephants and swordsmen are best at it.'); }
     if (T.met === 2 && mine(g, 0).some((u) => into(u))) { T.met = 3; say('Your men are inside the walls. There are no rows of soldiers here, only streets and people.'); }
 
@@ -127,4 +129,5 @@ export const kalinga = {
     if (g.over === 'victory') return ['Kalinga is taken', `The hall burned. ${g.stats[0].lost + g.stats[1].lost} men lay dead. Samrat Ashoka had his sorrow carved into rock, where it can still be read.`];
     return g.task.end === 'camp' ? ['The camp is lost', 'Kalinga’s soldiers stood among the tents, and the army of the Mauryas went home.'] : ['Samrat Ashoka is wounded and carried away', 'The men no longer saw the Samrat’s white umbrella, and they stopped fighting.'];
   },
+  why: (g) => (g.task.end === 'camp' ? 'The Royal Hall in the camp fell. Leave soldiers at the camp: the men of Kalinga come out again and again.' : 'Samrat Ashoka stood in the fight. Keep him behind the soldiers.'),
 };

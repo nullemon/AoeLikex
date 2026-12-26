@@ -3,6 +3,7 @@
 // pataliputra: edge (village after village from the outside in, seven men left in each, the rest together against Bhaddasala), bare (the same without guards), gate (straight at the army before the gate), idle.
 // hotdish: three (the army in three parts, each from wood to wood while the chariots are elsewhere, a rider for Chanakya), run (three parts, but nobody ever waits in a wood), one (everybody on the middle road), fight, idle.
 import * as file from '../../js/missions/chandragupta.js';
+import { withVillage } from './village_play.mjs';
 export const GOOD = { hotdish: ['three'], pataliputra: ['edge'], seleucus: ['show'] }, BAD = { hotdish: ['run', 'one', 'fight', 'idle'], pataliputra: ['bare', 'gate', 'idle'], seleucus: ['chase', 'foot', 'one', 'over', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const flee = (g, us, to, slack = 2) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3.5)); if (w.length) g.cmdMove(w, to.x, to.y, false); };
@@ -52,3 +53,5 @@ export const PLAY = {
     if (C && mode !== 'foot') go([C], spots.length === 3 ? X[1].near : spots[0], 3);
   },
 };
+PLAY.seleucus = withVillage(PLAY.seleucus, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
+PLAY.pataliputra = withVillage(PLAY.pataliputra, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village

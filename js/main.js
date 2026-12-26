@@ -28,6 +28,7 @@ import { titleScene } from './title.js';
 import { Intro } from './intro.js';
 import { MISSIONS, summon, find } from './campaigns.js';
 import { chooser, comeBack, afterBattle } from './chapters.js';
+import { Tidings } from './tidings.js';
 import { Leaders } from './leader.js';
 import { pausePanel, front } from './pause.js';
 import { freeze, thaw, storeAuto, forgetMatch, aside, newest, outdated, look, SLOTS } from './save.js';
@@ -81,12 +82,13 @@ const app = {
     R.bits.clear(); this.cries.begin(); this.life.begin(this.game);
     this.fit();
     const king = mission && this.game.ents.find((e) => e.owner === 0 && e.def.hero);
-    if (king) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
-    if (mission && !saved) R.opening(this.game, king, !kept);
+    const V = this.game.task && this.game.task.village, builds = V && V.t0 === null; // a village waits to be built: the picture opens on it
+    if (king && !builds) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
+    if (mission && !saved && !builds) R.opening(this.game, king, !kept);
     this.ui.dirty = true;
 
     const land = !saved && !mission && LINES[(this.game.map.land.key || '').replace('~', '')], now = this.game;
-    const begin = () => { if (this.game === now) this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : (matchMedia('(pointer: coarse)').matches ? 'Tap a villager, then tap' : 'Click a villager, then right-click') + ' a fruit grove or a tree. Build houses, then a Barracks. ' + (this.game.map.land.open ? `Your rival is ${PLAYERS[1].name}.` : `${PLAYERS[1].name} lies across the river.`), '', 12000); };
+    const begin = () => { if (this.game === now) this.ui.toast(saved ? 'Welcome back. The game goes on where you left it.' : mission ? mission.hint : this.tidings.first(now, matchMedia('(pointer: coarse)').matches), '', 12000); };
     this.greet = () => { // called when the land has been painted for the first time: before that nobody could read it
       if (land) this.ui.toast(land, '', 7000);
       if (land && innerHeight < 520) setTimeout(begin, 4500); else begin(); // a low screen has room for one message only
@@ -112,9 +114,9 @@ const app = {
   },
   goHome(choose) {
     const g = this.game;
-    const town = g.ents.find((e) => e.owner === 0 && e.type === 'town' && !e.dead) || g.ents.find((e) => e.owner === 0 && !e.dead);
+    const town = g.active.find((e) => e.owner === 0 && (e.type === 'town' || e.type === 'camp') && !e.dead && !e.fled) || g.ents.find((e) => e.owner === 0 && !e.dead);
     if (town) this.renderer.centerOn(town.x, town.y);
-    if (town && choose && town.type === 'town' && !this.view.placing) this.input.setSelection([town]);
+    if (town && choose && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
   },
   nextIdle() {
     const idle = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type === 'villager' && !e.order && !e.dead);
@@ -132,7 +134,7 @@ const app = {
     const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 60000 ? army.filter((e) => !r.had.has(e.id)) : army;
     const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
     const part = this.input.few(rest, false, true); for (const e of part) had.add(e.id); this.round = { game: this.game, t: now, had };
-    if (part.length < army.length) this.ui.toast(`${part.length} of ${army.length} soldiers. Press again for the next`);
+    if (part.length < army.length) this.ui.toast(`${part.length} of ${army.length} soldiers are chosen. At most ${MOST} can go at once. Press Army again for the others.`, 'bad', 7000);
     this.input.setSelection(part);
   },
   // Asked twice, so that a slip of the finger costs nobody his life.
@@ -207,7 +209,7 @@ const app = {
   },
   // One event that goes wrong is noted once in the console; all others and the rest of the picture go on, and it is never tried again.
   handleEvents() {
-    const list = this.game.events.splice(0); for (const [n, ev] of list.entries()) try { this.handleEvent(ev, list, n); } catch (e) { const why = ev.type + ': ' + (e && e.message); if (!(this.faults ||= new Set()).has(why)) { this.faults.add(why); console.error('event ' + why, e); } }
+    const list = this.game.events.splice(0); this.tidings?.hear(this.game, list); for (const [n, ev] of list.entries()) try { this.handleEvent(ev, list, n); } catch (e) { const why = ev.type + ': ' + (e && e.message); if (!(this.faults ||= new Set()).has(why)) { this.faults.add(why); console.error('event ' + why, e); } }
   },
   handleEvent(ev, list = [ev], n = 0) { // list: all that happened in this moment, n: its place among them
     const g = this.game, R = this.renderer, a = this.audio;
@@ -247,7 +249,7 @@ const app = {
           break;
         }
         case 'noroom': if (ev.owner === 0) this.ui.toast(ev.what ? `No more room inside the ${ev.what}` : 'No more room inside the building'); break;
-        case 'spent': this.ui.toast(`${{ wood: 'The trees here are cut down', food: 'The food here is used up', gold: 'The gold here is dug out', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[ev.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. The villagers wait: the Idle button finds them.`, '', 8000, [ev.x, ev.y]); R.ping(ev.x, ev.y, '#f3c95b'); break; // a quiet notice, no sound
+        case 'idles': break; // js/tidings.js
         // a battle that marks a place together with its words (ping, a wave that lands) gives the message its "Show me"
         case 'say': { const next = ev.x === undefined && list.slice(n + 1).find((q) => q.type === 'say' || q.type === 'land'), at = ev.x !== undefined ? [ev.x, ev.y] : ev.at || (next && next.type === 'land' ? [next.x, next.y] : null); this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000, at); if (ev.x !== undefined) this.trouble = at; } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
@@ -269,7 +271,7 @@ const app = {
             this.lastAlarm = this.music.alarm = g.time;
             this.trouble = [ev.x, ev.y]; this.struck = g.time;
             this.alarms.push({ x: ev.x, y: ev.y, t: g.time }); const fresh = this.alarms.filter((q) => g.time - q.t < 8).length; // several places at nearly the same time: one line for all of them
-            this.ui.toast(fresh > 1 ? `You are under attack in ${fresh} places` : ev.building ? 'Your buildings are under attack' : 'Your people are under attack', 'bad', 5000, this.trouble);
+            this.ui.toast(fresh > 1 ? `You are under attack in ${fresh} places` : this.tidings.attacked(g, ev), 'bad', 7000, this.trouble);
             R.ping(ev.x, ev.y, '#ff5a4d');
             if (g.time - this.horn > 8 && (!near || still > 15 || g.time - this.horn > 45)) { a.play('alarm'); this.horn = g.time; } // the conch calls at the first blow; while the same fight goes on, only every 45 seconds
           }
@@ -293,6 +295,7 @@ const app = {
     }
     const told = g.mission && g.mission.ending(g), gone = / (is|are) wounded and carried away$/; if (told && !won && gone.test(told[0])) { told[0] = told[0].replace(gone, ' $1 badly wounded and carried away'); told[1] = 'The battle is lost. ' + told[1]; }
     if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1]; $('end-history').innerHTML = g.mission.truth; }
+    const why = told && !won && g.mission.why ? g.mission.why(g) : ''; $('end-why').textContent = why || ''; $('end-why').hidden = !why; // what it was really lost by, and what to try next time
     $('end-history').hidden = !told;
     $('screen-end').dataset.kind = g.mission ? 'battle' : 'open'; $('end-title').classList.toggle('long', $('end-title').textContent.length > 26); statistics(this, g, told && told[0]); leaf('day'); if (!g.mission && won) note(this.difficulty);
     forgetMatch(g); afterBattle(this, won, begin);
@@ -344,7 +347,7 @@ app.renderer = new Renderer($('view'), $('minimap'), app.sprites);
 app.life = app.renderer.life = new Life(app.renderer, app.audio);
 app.folk = app.renderer.folk = new Folk(app.renderer, app.life);
 app.weather = app.renderer.weather = app.life.weather = new Weather(app.renderer);
-app.ui = new UI(app);
+app.ui = new UI(app); app.tidings = new Tidings(app);
 app.input = new Input(app); app.leaders = new Leaders(app);
 window.addEventListener('resize', () => { app.fit(); app.renderer.resize(); });
 new ResizeObserver(() => app.renderer.resize()).observe($('app'));

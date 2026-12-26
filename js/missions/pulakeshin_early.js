@@ -17,9 +17,10 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1), home = (g, c) => g.cmdMove([
 
 export const uncle = {
   names: ['Pulakeshin II', 'Mangalesha'], flags: ['chalukya', 'chalukya'], weather: 'haze', nobuild: true, notrain: true,
+  village: { guard: 0.6, keep: ['supplycart'], most: 80, foe: 'Mangalesha', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: plain.with({ woods: 'dry', starts: [U.Store, U.Uncle], soil: [1.04, 0.94, 0.86], sights: [['well', U.Middle[0] + 0.5, U.Middle[1] - 1.5], ['well', U.Stone[0] + 0.5, U.Stone[1] - 1.5], ['well', U.South[0] + 0.5, U.South[1] - 1.5], ['haystack', U.West[0] - 6.5, U.West[1] + 0.5], ['haystack', U.South[0] - 6.5, U.South[1] + 0.5], ['haystack', U.Stone[0] - 6.5, U.Stone[1] + 0.5]] }),
   story: '<b>Pulakeshin II</b> was a child when his father died, and his father’s brother Mangalesha took the throne. Only until the boy is grown, people said. Now he was grown, and Mangalesha wanted to give the throne to his own son. So Pulakeshin II left Vatapi with a few friends. His uncle had the great army, and it carried Pulakeshin II’s own flag. But an army must eat, and the uncle’s men took their grain from the villages. Pulakeshin II had a store of grain and a few carts. The villages would follow the one who fed them.',
-  hint: 'Send carts to the villages with a grey sheaf. Fed villages send men. Keep his riders away from them.',
+  hint: 'Gather, build and train soldiers first. Send carts to the villages with a grey sheaf. Fed villages send men. Keep his riders away from them.',
 
   setup(g) {
     begin(g, { fed: VILLAGES.map(() => 0), was: VILLAGES.map(() => 0), more: VILLAGES.map(() => 0), loads: LOADS[g.difficulty], his: 100, ride: 0, next: 48, said: 0, lost: 0, gone: 0 });
@@ -81,6 +82,9 @@ export const uncle = {
     if (T.his < 75 && g.time > T.gone) { T.gone = g.time + (T.his < 25 ? 4 : T.his < 60 ? 6 : 9); const u = host.filter((o) => !o.def.hero && o.type !== 'elephant' && !own.some((q) => far(q, o) < 9)).pop(); if (u) { leave(g, u); if (!T.left) say(g, 'His camp is hungry. The first of his men are going home.'); T.left = (T.left || 0) + 1; } }
     for (const u of foes) { const def = T.his < 25 ? hungry(u.type) : UNITS[u.type]; if (u.def !== def) u.def = def; }
     if (!T.march && (g.time > MARCH || near)) { T.march = 1; say(g, near ? 'That was too near. His whole army stands up!' : 'Mangalesha leaves his camp. He is coming for the store with all he has left!', true); ping(g, TENTS); }
+    if (T.march && !T.joined && T.village) { // with a village behind him the nephew could sit at the store and win by numbers alone: the villages that never had grain from him go with the uncle
+      T.joined = 1; const bare = VILLAGES.filter((v, k) => !T.was[k]).length, n = near ? 0 : bare * bare; if (n) { for (const [type, part] of [['spearman', 0.4], ['swordsman', 0.35], ['archer', 0.25]]) for (const u of put(g, type, 1, TENTS.x, TENTS.y + 4, Math.max(1, Math.round(n * part)), 6)) u.host = 1; if (bare > 1) say(g, `${bare} villages have had no grain from us. Their men march with Mangalesha now!`, true); }
+    }
     if (T.march) for (const u of host) if (!u.order) { if (own.some((o) => far(o, u) < 10)) hunt(g, [u]); else if (far(u, STORE) > 4) g.cmdMove([u], STORE.x, STORE.y, true); }
     T.lost = foes.some((u) => far(u, STORE) < 6) && !own.some((u) => far(u, STORE) < 9) ? T.lost + dt : 0;
 

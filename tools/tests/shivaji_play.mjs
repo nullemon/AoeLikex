@@ -4,6 +4,7 @@ import JAVLI from '../../js/lands/pratapgad.js';
 import TABLE from '../../js/lands/panhala.js';
 import GORGE from '../../js/lands/pavankhind.js';
 import HILL from '../../js/lands/purandar.js';
+import { withVillage } from './village_play.mjs';
 export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'], pune: ['quiet'], umberkhind: ['trap'], sinhagad: ['gate'], dindori: ['three'], salher: ['lure'], panhala1673: ['sound'], umrani: ['truce', 'sunset'], ponda: ['both', 'north'], vellore: ['two'], lastride: ['lure'] }, BAD = { lastride: ['idle', 'fight', 'light', 'road'], vellore: ['idle', 'camp'], ponda: ['idle', 'ladders', 'road'], umrani: ['idle', 'camp', 'mute'], purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'], pune: ['idle', 'cruel', 'rush'], umberkhind: ['idle', 'charge', 'early'], sinhagad: ['idle', 'fort'], dindori: ['idle', 'front', 'guns'], salher: ['idle', 'charge', 'foot'], panhala1673: ['idle', 'fight', 'together'] };
 import { O } from '../../js/missions/kit.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = ([x, y]) => ({ x: x + O, y: y + O });
@@ -51,10 +52,11 @@ export const PLAY = {
     const T = g.task, P = one(g, 'shivaji'), foes = men(g, 1); if (mode === 'idle' || !P) return; const L = file.umberkhind.places;
     if (T.truce) { if (mode !== 'refuse') file.umberkhind.act(g, 'terms'); return; }
     if (!T.sign) { if (mode === 'early' || mode === 'charge' && g.time > 5 || L.inside(T) > 4) file.umberkhind.act(g, 'sign'); return; }
-    const spots = [L.BLOCK, L.SPRING, L.TAIL], home = (u) => u === P || u.band === 1 ? 0 : u.band === 4 ? 2 : u.band === 2 ? 1 : u.id % 2 ? 1 : 2;
+    const spots = [L.BLOCK, L.SPRING, L.TAIL], home = (u) => u === P || u.band === 1 ? 0 : u.band === 4 ? 2 : u.band === 2 ? 1 : u.band === undefined ? u.id % 3 : u.id % 2 ? 1 : 2;
     for (const u of me) {
       if (mode === 'charge') { if (free(u)) { const t = nearest(u, foes); if (t) g.cmdAttack([u], t); } continue; }
-      const p = L.stand(home(u)), t = nearest(u, foes.filter((v) => far(v, p) < 7)); if (u === P && P.hp < P.maxHp * 0.5) { const q = L.stand(3); if (far(u, q) > 2 && u.order?.t !== 'move') g.cmdMove([u], q.x, q.y, false); continue; }
+      const p = L.stand(home(u)), t = nearest(u, foes.filter((v) => far(v, p) < 7)); if (u === P && (P.hp < P.maxHp * 0.95 || g.task.village)) { // he stays behind the men: the gorge is narrow, and nobody gets out of the crowd in time
+        const q = L.stand(3); if (far(u, q) > 2 && u.order?.t !== 'move') g.cmdMove([u], q.x, q.y, false); continue; }
       if (t) { if (free(u)) g.cmdAttack([u], t); } else if (far(u, p) > 3 && (free(u) || u.order.t === 'attack')) g.cmdMove([u], p.x - 1 + u.id % 3, p.y - 1 + (u.id >> 2) % 3, false);
     }
   },
@@ -286,3 +288,13 @@ export const PLAY = {
     for (const u of me) if (free(u)) { const t = nearest(u, foes); if (t) g.cmdAttack([u], t); }
   },
 };
+// Kolhapur opens with a village: gather, build a stable, raise riders, then the wings as before (tools/tests/village_play.mjs)
+PLAY.kolhapur = withVillage(PLAY.kolhapur, { hold: (g) => g.map.starts[0], build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } });
+PLAY.purandar = withVillage(PLAY.purandar, { build: ['barracks', 'range'], train: { mavala: 5, pattabaz: 2, archer: 2 }, villagers: 12 }); // opens with a village
+PLAY.pratapgad = withVillage(PLAY.pratapgad, { build: ['barracks', 'barracks'], train: { mavala: 9, pattabaz: 1 }, villagers: 12 }); // opens with a village
+PLAY.chakan = withVillage(PLAY.chakan, { build: ['barracks', 'range'], train: { mavala: 4, matchlockman: 2, archer: 2 }, villagers: 12 }); // opens with a village
+PLAY.umberkhind = withVillage(PLAY.umberkhind, { build: ['barracks', 'range'], train: { mavala: 5, pattabaz: 2, archer: 2 }, villagers: 12 }); // opens with a village
+PLAY.purandar1665 = withVillage(PLAY.purandar1665, { build: ['barracks', 'range'], train: { mavala: 4, matchlockman: 2, archer: 2 }, villagers: 12 }); // opens with a village
+PLAY.salher = withVillage(PLAY.salher, { build: ['stable', 'barracks', 'range'], train: { marathahorse: 3, mavala: 4, archer: 2 }, villagers: 12 }); // opens with a village
+PLAY.umrani = withVillage(PLAY.umrani, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
+PLAY.ponda = withVillage(PLAY.ponda, { build: ['barracks', 'range', 'stable'], train: { mavala: 4, archer: 2, marathahorse: 2 }, villagers: 12 }); // opens with a village

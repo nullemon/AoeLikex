@@ -181,7 +181,7 @@ export function hero(g, type, name, soft) {
 }
 // What can lose the battle, in few words, for risks(g) of a battle: the phone shows these under its first task. more: tasks(g) does not say it, so the computer shows it too. bad: near now
 export const alive = (name, u) => u && { text: `${name} ${Math.ceil((u.def.hero ? strength(u) : u.hp / u.maxHp) * 100)}%`, bad: (u.def.hero ? strength(u) : u.hp / u.maxHp) < 0.6 };
-export const atLeast = (n, least, more) => ({ text: `Men ${n}, least ${least}`, bad: n < least * 1.4, more });
+export const atLeast = (n, least, more) => ({ text: `Men left: ${n}. At least ${least} must stay`, bad: n < least * 1.4, more });
 export const until = (name, t, more) => ({ text: `${name} ${clock(Math.max(0, t))}`, bad: t < 60, more });
 export const health = (u) => (u ? ` (${Math.ceil((u.def.hero ? strength(u) : u.hp / u.maxHp) * 100)}%)` : '');
 

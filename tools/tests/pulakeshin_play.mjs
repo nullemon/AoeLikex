@@ -8,6 +8,7 @@ import * as file from '../../js/missions/pulakeshin.js';
 // threekings (Samudragupta): meet (each king on his road, home to recover in between, the watch stays), field (the army stands on the field and takes each as he comes), wait (everybody inside), late (out only when all three are together),
 // split (a third waits on each road, close to the field; both this and field sometimes win), bare (as meet, but the watch goes along), idle.
 import * as gupta from '../../js/missions/samudragupta.js';
+import { withVillage } from './village_play.mjs';
 export const GOOD = { threekings: ['meet'], uncle: ['feed'], narmada: ['watch'], vatapi: ['hold'] }, BAD = { threekings: ['wait', 'late', 'bare', 'idle'], uncle: ['alone', 'sit', 'rush', 'idle'], narmada: ['chase', 'first', 'river', 'split', 'one', 'idle'], vatapi: ['road', 'sleep', 'town', 'plain', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
@@ -71,3 +72,8 @@ export const PLAY = {
     march(g, safe, raid && far(raid, file.TENTS) > 25 && raid.leg ? raid : raid ? V[raid.to] : wait, 4);
   },
 };
+// The Narmada opens with a village: gather, build, train, then the passes as before (tools/tests/village_play.mjs)
+PLAY.narmada = withVillage(PLAY.narmada, { build: ['barracks', 'range', 'stable'], train: { spearman: 3, archer: 2, horseman: 2, swordsman: 1 }, villagers: 12, hold: { x: file.PASSES[1].low.x + 8, y: file.PASSES[1].low.y + 8 } });
+PLAY.threekings = withVillage(PLAY.threekings, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
+PLAY.uncle = withVillage(PLAY.uncle, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
+PLAY.vatapi = withVillage(PLAY.vatapi, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village

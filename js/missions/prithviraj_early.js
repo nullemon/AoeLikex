@@ -1,7 +1,7 @@
 // The first two chapters of Prithviraj Chauhan: The Cousin (about 1180) and Mahoba (about 1182). Facts and sources: docs/campaigns.md, "Prithviraj".
 import plain from '../lands/gudapura.js';
 import ground from '../lands/mahoba.js';
-import { O, put, raise, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, atLeast } from './kit.js';
+import { O, put, raise, mend, mine, clock, say, soldiers, led, health, hero, hunt, guard, station, leave, fort, alive, atLeast } from './kit.js';
 import { many, far, slant, off, begin, know, mapped, ping, near, go, spot, beacon } from './pratap_land.js';
 
 const names = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0] || '');
@@ -23,12 +23,13 @@ const WORKS = [ // what the cousin holds outside the walls
 const DAY = { easy: 720, standard: 660, hard: 570 }, START = { easy: 50, standard: 42, hard: 28 };
 export const gudapura = {
   names: ['Prithviraj Chauhan', 'Nagarjuna'], flags: ['chauhan', null], weather: 'fair', nobuild: true, notrain: true, aged: 60, // both sides are Chauhans; the flag of the house flies over its king
+  village: { most: 85, foe: 'Nagarjuna', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: plain.with({ // the real ground of Gurugram (tools/geo/places/gudapura.json); that this was Gudapura is likely, not certain, and the plan of the fort is ours
     woods: 'dry', starts: [slant(116, 0), [32, 32]], soil: [1.05, 0.98, 0.9],
     sights: [['well', 40.5, 62.5], ['cart', 44.5, 65.5], ['cow2', 46.1, 66.6], ['haystack', 6.5, 48.5], ['haystack', 7.6, 53.5], ['cow', 14.5, 56.5], ['cow3', 17.5, 58.5], ['well', 55.5, 12.5], ['haystack', 53.5, 10.5], ['herostone', 28.5, 53.5], ['peafan', 66.5, 60.5], ['cow', 71.5, 40.5]],
   }),
   story: '<b>Prithviraj Chauhan</b> was about fourteen years old. He had been king since he was eleven, but his mother and her ministers ruled for him. Now he ruled alone, and his cousin Nagarjuna wanted to see whether he could. Nagarjuna had taken the fort of Gudapura and called himself lord there. Three commanders had come with their men. They looked at the young king more than at the fort. Keep him near them, and they will fight. Win their trust, and they will follow him anywhere.',
-  hint: 'A commander obeys only when Prithviraj Chauhan is near him. Win their trust, break a gate and beat Devabhata.',
+  hint: 'Gather, build and train soldiers first. A commander obeys only when Prithviraj Chauhan is near him. Win their trust, break a gate and beat Devabhata.',
 
   setup(g) {
     begin(g, { g: CHIEFS.map((c) => ({ trust: START[g.difficulty] || START.standard, led: -99, n: 0 })), works: [0, 0], next: 34, wave: 0, said: 0 });
@@ -179,15 +180,17 @@ const MH = { x0: 47, y0: 36, x1: 61, y1: 43 }, GATE2 = spot(54, 33.5), FIELD2 = 
 const MADAN = spot(...ground.marks['Madan Sagar']), FOOD = 0.4, SILVER = { easy: 2, standard: 1, hard: 1 }, TRIBUTE = { easy: 2, standard: 1, hard: 1 }, REST = 290;
 const vspot = (k) => spot(...VILLAGES[k].at), homeward = (u) => far(u, spot(...START2));
 
+const IDLE = 720; // so many seconds may pass without one order to the army
 export const mahoba = {
   names: ['Chauhans', 'Chandelas'], flags: ['chauhan', 'chandela'], weather: 'fair', nobuild: true, notrain: true, aged: 90,
+  village: { hall: 'camp', guard: 0.6, most: 85, comes: 'The army breaks camp', near: 'The scouts are back from the lakes. One minute more.', here: 'The scouts are back, and the army is ready to march on Mahoba.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['rajput'] } },
   land: ground.with({
     woods: 'hills', starts: [START2, [53, 31]], soil: [1.02, 0.94, 0.84], trees: { forest: 0.8 },
     sights: VILLAGES.flatMap((v) => { const [x, y] = v.at; return [['well', Math.floor(x) + 1.5, Math.floor(y) - 1.5], ['haystack', Math.floor(x) - 5.5, Math.floor(y) + 1.5], ['cow', x + 3.2, y + 4.6], ['cow3', x - 2.8, y + 5.6]]; })
       .concat([['cart', 19.5, 30.5], ['cow2', 21.1, 31.6], ['cart', 45.5, 66.5], ['cow2', 47.1, 67.6], ['peacocks', 50, 14], ['peafan', 41, 24], ['herostone', 49.5, 23.5], ['well', 46.5, 30.5], ['buffalo', 36, 31.5], ['buffalo', 38, 35], ['buffalo', 44, 48], ['buffalo', 82, 34], ['buffalo', 84, 36]]),
   }),
   story: 'To the south-east lay the land of the Chandela kings, rich and old. Its king was Paramardi. Prithviraj Chauhan wanted him to know his name. This was not a war to keep land. It was a raid, and a raid is won only when the men are home again. Before them lay Mahoba, between its great lakes. The singers would remember two brothers, Alha and Udal, who stood in his way. The men were tired and hungry from the march. There are two roads round the hill and the wood, with two villages on each. What the army does to them on the way in, they will remember on the way back.',
-  hint: 'Drink at Kirat Sagar, beat Alha and Udal, and bring a third of the men home. Robbed villages close the road.',
+  hint: 'Gather, build and train soldiers first. Drink at Kirat Sagar, beat Alha and Udal, and bring a third of the men home. Robbed villages close the road.',
 
   setup(g) {
     begin(g, { v: VILLAGES.map(() => 0), silver: SILVER[g.difficulty] ?? 1, tribute: 0, safe: 0, said: 0, wave: 0, stage: 0, rest: 0 }); // v: 0 passed by, 1 robbed, 2 paid, 3 given back. stage: 0 on the way, 1 Udal, 2 at the lake, 3 Alha
@@ -288,6 +291,8 @@ export const mahoba = {
     }
     mend(g); for (const u of mine(g, 0)) if (u.fled && u.def.hero) { if (!u.gone) { u.gone = g.time + 4; say(g, `${u.def.name} is wounded. Two riders lead him home.`); if (T.won) T.safe++; } else if (g.time > u.gone) leave(g, u); }
     const left = mine(g, 0).length;
+    if (g.time > IDLE - 150 && !T.still && !led(g)) { T.still = 1; say(g, 'The army has not moved, and the scouts of Mahoba have counted every man. Lead it out in the next two minutes, or the raid is over!', true); }
+    if (g.time > IDLE && !led(g)) { T.end = 'still'; g.over = 'defeat'; return; }
     if (!P && !T.king) { T.end = 'fallen'; g.over = 'defeat'; }
     else if (T.won ? T.safe + left < T.need : left < 5) { T.end = 'few'; g.over = 'defeat'; }
     else if (T.king && T.safe >= T.need && (!left || g.time > (T.wait ||= g.time + 25))) g.over = 'victory';
@@ -329,7 +334,7 @@ export const mahoba = {
   ending(g) {
     const T = g.task, robbed = T.v.filter((q) => q === 1 || q === 3).length;
     if (g.over === 'victory') return ['Home again', `${T.safe} of the ${T.all} men came back. ${robbed ? 'The villages would not forget that they had been robbed.' : 'The villages would not forget that they had been paid.'}`];
-    return T.end === 'few' ? ['Too few came home', 'A raid is won only when the men are home again. Most of them stayed behind in Bundelkhand.'] : ['Prithviraj Chauhan is wounded and carried away', 'He had wanted the Chandela king to know his name. Now the singers of Mahoba had it.'];
+    return T.end === 'still' ? ['The army never set out', 'The army waited until all of Mahoba knew where it lay. Then it went home without a battle.'] : T.end === 'few' ? ['Too few came home', 'A raid is won only when the men are home again. Most of them stayed behind in Bundelkhand.'] : ['Prithviraj Chauhan is wounded and carried away', 'He had wanted the Chandela king to know his name. Now the singers of Mahoba had it.'];
   },
 };
 function work(g, u) { const f = g.findNode(u.x, u.y, 'food', 9, u); if (f) g.cmdGather([u], f); }

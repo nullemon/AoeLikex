@@ -10,7 +10,7 @@ const LEGEND = { porus: ['porus'], chandragupta: ['chandragupta', 'chandraguptak
 const LATE = { khanwa: 'carried to the rear by the plan of the battle' }; // where the legend is taken from the field by history itself
 let bad = 0, n = 0; const fail = (id, what) => { bad++; console.log(`FAIL ${id}: ${what}`); };
 const run = (g, s, seen) => { for (let k = 0; k < s * 30 && !g.over; k++) { g.tick(1 / 30); seen.push(...g.events.splice(0)); } };
-const fresh = (id) => { const g = new Game({ seed: 1, mission: id }), seen = []; run(g, 1.2, seen); return [g, seen]; };
+const fresh = (id) => { const g = new Game({ seed: 1, mission: id }), seen = []; if (g.task.village && g.task.village.t0 === null) g.mission.act(g, 'village'); /* the village is built: the battle begins */ run(g, 1.2, seen); return [g, seen]; };
 for (const c of CAMPAIGNS) for (const ch of c.chapters) {
   if (n++ % parts !== part - 1) continue; await summon(ch.id);
   const [g, first] = fresh(ch.id), heroes = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.def.hero), legend = heroes.find((u) => LEGEND[c.id].includes(u.type)), list = g.task.leaders || [];

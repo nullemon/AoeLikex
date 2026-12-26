@@ -4,7 +4,7 @@
   "title": "Purandar",
   "when": "Purandar, 1648",
   "story": "<b>Shivaji Maharaj</b> was about eighteen, and he held forts that belonged to the Sultan of Bijapur. Now his father sat in the Sultan’s prison, and an army was climbing towards Purandar. The Maharaj had few men. They were farmers of these hills, called Mavale, and they knew how to walk on rock. The path had three bends, and above each lay a heap of stones. Do not go down to meet them. Let them come up tired.",
-  "hint": "Leave one man beside each heap of stones. Roll it down when the bend below is full of soldiers.",
+  "hint": "Gather, build and train soldiers first. Leave one man beside each heap of stones. Roll it down when the bend below is full of soldiers.",
   "goals": [
    "Beat back three attacks",
    "Burn the camp at the foot of the hill",
@@ -43,7 +43,7 @@
   "title": "Pratapgad",
   "when": "Below Pratapgad, 10 November 1659",
   "story": "Afzal Khan, one of the best generals of Bijapur, had come into these hills to end the small kingdom of <b>Shivaji Maharaj</b>. The Maharaj asked for a meeting under the fort of Pratapgad. Now Afzal Khan was dead, and Shivaji Maharaj was alive. Who struck first will be argued about for centuries. Down in the valley the army of Bijapur was resting. It had heard nothing yet. The Maharaj’s men lay hidden in the forest, and among them was Kanhoji Jedhe, whom Bijapur had called to its own side. They were waiting for the signal gun of the fort. Place them well, then give the sign.",
-  "hint": "Move your hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.",
+  "hint": "Gather, build and train soldiers first. Move the hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.",
   "goals": [
    "Break the army of Bijapur",
    "Take its elephants alive",
@@ -83,7 +83,7 @@
   "title": "Near Kolhapur",
   "when": "Near Kolhapur, 28 December 1659 (or a month later)",
   "story": "Seven weeks before, Afzal Khan had stood at the door of Shivaji Maharaj. Eighteen days later the Maharaj held Panhala, and the land of Bijapur lay open. But then came a second army. Rustam Zaman led it, and Fazl Khan rode with him; it was his father who had died at Pratapgad. This time the Maharaj had no forest and no wall. He had horses that were faster than theirs. Leave the centre with its elephants alone. Ride round the wings and strike them from the side, and the centre will look behind it.",
-  "hint": "Strike from the side or from behind. Then ride away, let the horses rest, and strike again.",
+  "hint": "Raise riders in the camp first. Then strike from the side or from behind, ride away, let the horses rest, and strike again.",
   "goals": [
    "Drive Rustam Zaman from the field",
    "Keep Shivaji Maharaj safe",
@@ -209,7 +209,7 @@
   "title": "Chakan",
   "when": "Chakan, 21 June to 15 August 1660",
   "story": "While Shivaji Maharaj was shut in at Panhala, a second enemy came from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, held Pune with a great army. On his road lay Chakan: a small fort on flat ground, with a ditch, a wall and a brave captain. His name was <b>Firangoji Narsala</b>. He had a few hundred men. But it was the rainy season, and wet powder does not burn. Nobody expected him to win. He had to hold out for as many days as he could.",
-  "hint": "Dust means that they are digging. Put men at the north-east tower to dig too, or build a second wall.",
+  "hint": "Gather, build and train soldiers first. Dust means that they are digging. Put men at the north-east tower to dig too, or build a second wall.",
   "goals": [
    "Hold Chakan for twelve minutes",
    "March out with a third of the men",
@@ -250,7 +250,7 @@
   "title": "Umberkhind",
   "when": "Umberkhind, about 2 February 1661",
   "story": "Shaista Khan had sent an army down to the coast, and it took the small path through the forest so that nobody should see it. But it had been seen. <b>Kartalab Khan</b> led it. With him rode <b>Rai Bagan</b>, the Royal Tigress, a widow who commanded her family’s troops and who had warned him about these woods. They were many times more than the Marathas. But the gorge was a narrow valley between steep walls, the stream was dry, and there was only one pool. <b>Shivaji Maharaj</b> was waiting for them. He did not need to kill this army. He only had to make it understand where it was.",
-  "hint": "Wait until the whole army is in the gorge. Then hold three places: the barrier, the pool and the way back.",
+  "hint": "Gather, build and train soldiers first. Wait until the whole army is in the gorge. Then hold three places: the barrier, the pool and the way back.",
   "goals": [
    "Make Kartalab Khan ask for terms",
    "Do not let their army out at the far end",
@@ -331,7 +331,7 @@
   "title": "Purandar Again",
   "when": "Purandar, 30 March to 12 June 1665",
   "story": "This was the hill where it had begun. Then a few heaps of stones had been enough. Now <b>Mirza Raja Jai Singh</b> of Amber had come for the emperor: a Rajput prince of more than fifty, who had led armies since his youth and did not lose his patience. With him were the Afghan <b>Diler Khan</b> and heavy guns. The fort was in the hands of <b>Murarbaji Deshpande</b>. The enemy would take the small fort, Vajragad, first. From there they could bring the guns to the wall of Purandar. Shivaji Maharaj was writing to Jai Singh. Every day that the fort held gave his words more weight.",
-  "hint": "Hold Vajragad as long as you can. When their guns are near the wall, attack them once with Murarbaji Deshpande.",
+  "hint": "Gather, build and train soldiers first. Hold Vajragad as long as you can. When their guns are near the wall, attack them once with Murarbaji Deshpande.",
   "goals": [
    "Keep the upper fort for fifteen minutes",
    "Choose the hour for Murarbaji Deshpande’s attack"
@@ -461,7 +461,7 @@
   "title": "Salher",
   "when": "Fort Salher in Baglan, about 1 February 1672",
   "story": "Salher was the highest hill fort of Shivaji Maharaj, and a large army of the emperor lay around it. Food was running short inside. The Maharaj had written to two men. Both of them were on the way. <b>Prataprao Gujar</b> was bringing the horsemen, and <b>Moropant Pingle</b>, who was the Maharaj’s first minister as well as a soldier, was bringing the foot soldiers. Neither was strong enough alone. Ikhlas Khan’s riders were brave and quick to give chase. Let Prataprao turn away. Then come together at the camp, both at the same moment.",
-  "hint": "Let Prataprao Gujar draw the enemy riders away, then strike the camp with both armies at once.",
+  "hint": "Gather, build and train soldiers first. Let Prataprao Gujar draw the enemy riders away, then strike the camp with both armies at once.",
   "goals": [
    "Take the siege camp below Salher",
    "The fort must not fall",
@@ -570,7 +570,7 @@
   "title": "The Lake and the Seven",
   "when": "Umrani, about 15 April 1673, and Nesari, 24 February 1674",
   "story": "<b>Prataprao Gujar</b> was the first general of Shivaji Maharaj. For two nights he had ridden in secret, and now his horsemen stood all around <b>Bahlol Khan</b> at Umrani. Bahlol Khan was a hard fighter, and his Afghans would not run. But the Marathas held the water, and it was April. The sun would fight for them. By evening Bahlol Khan would send someone to talk. Think well about the answer. The Maharaj wrote sharp letters, and one day Prataprao might have to ride with what was decided.",
-  "hint": "Stand between the enemy and the water, and later keep the army together when its general is gone.",
+  "hint": "Gather, build and train soldiers first. Stand between the enemy and the water, and later keep the army together when its general is gone.",
   "goals": [
    "Hold the water until evening",
    "Decide whether to accept Bahlol Khan’s truce",
@@ -632,7 +632,7 @@
   "title": "Ponda",
   "when": "Fort Ponda near Goa, April to May 1675",
   "story": "<b>Chhatrapati Shivaji Maharaj</b> had been a crowned king since the summer before. Ponda guarded the inland side of Goa, and he had failed here before. Muhammad Khan held the fort for Bijapur with food for four months. The Maharaj had foot soldiers, miners and men with axes. Five hundred ladders were being made, and five hundred gold bracelets waited for the first men on the wall. Bahlol Khan wanted to come down through the mountains and help the fort. There were many trees along his road. Do not run out of wood.",
-  "hint": "Use the wood wisely: trees across the road stop the army that comes to help the fort, and ladders bring the men over the wall.",
+  "hint": "Gather, build and train soldiers first. Use the wood wisely: trees across the road stop the army that comes to help the fort, and ladders bring the men over the wall.",
   "goals": [
    "Take Ponda before Bahlol Khan arrives",
    "Keep Chhatrapati Shivaji Maharaj safe"

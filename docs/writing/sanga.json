@@ -5,7 +5,7 @@
   "title": "Khatoli",
   "when": "Khatoli, on the border of Haraoti, 1517",
   "story": "<b>Maharana Sangram Singh</b>, called Sanga, was the ruler of Mewar. He had lost an eye long ago, in a quarrel with his own brothers over who should rule. Now Ibrahim Lodi, the new Sultan of Delhi, had heard that the Maharana was taking land on his border, and he came himself with his army. His nobles were Afghans and good riders. So were the Maharana’s Rajputs. There was no wall here and no river to hide behind. Meet the Sultan in the open field, and keep the line together, whatever happens to the Maharana.",
-  "hint": "Break the Sultan’s horsemen in the open field and keep Maharana Sanga safe.",
+  "hint": "Gather, build and train an army in the camp. Then break the Sultan’s horsemen in the open field and keep Maharana Sanga safe.",
   "goals": [
    "Drive Ibrahim Lodi from the battlefield",
    "Keep Maharana Sanga safe"
@@ -16,7 +16,18 @@
    "The Maharana is hit! His arm is lost, but he will not leave the field.",
    "His men have seen it. They fight harder than before.",
    "An arrow in the leg. From now on the Maharana stays on his horse.",
-   "The Sultan’s banner is turning back!"
+   "The Sultan’s banner is turning back!",
+   "A second line of riders is right behind them!",
+   "Riders on both wings! Hold the middle too.",
+   "Now their swordsmen come, straight at the middle.",
+   "Riders on both wings, behind their foot soldiers!",
+   "One more line of foot soldiers. Stand fast!",
+   "More riders and swordsmen of the Sultan are coming!",
+   "His last riders come round both wings!",
+   "Fresh men of Mewar have come up behind the banner.",
+   "Our men are too far out. The Sultan sends out his next men at once!",
+   "A Lodi prince covers his way with the last riders. After them, and take him prisoner!",
+   "The Lodi prince is a prisoner. He will not be harmed."
   ],
   "won": "Ibrahim Lodi left the field, and his army followed him. The Maharana had paid for this day with an arm and a leg, and he still sat upright.",
   "lost": "The Maharana was carried from the field, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan.",
@@ -40,7 +51,7 @@
   "title": "Dholpur",
   "when": "Dholpur, 1518 or 1519",
   "story": "The Sultan wanted his revenge. Against Maharana Sanga he sent his most famous generals, among them Mian Makhan, Mian Husain and Mian Maruf, and that was his mistake. He did not trust them, and they did not trust each other. Their camps lay by Dholpur. They stood far apart, and each had its own drum. When one was attacked, the next would first ask himself whether he really wanted to help. The Maharana had fewer men, one arm and one good leg. But his men all wanted the same thing. Strike quickly.",
-  "hint": "Beat the three camps one after another, before the next general makes up his mind to help.",
+  "hint": "Gather, build and train soldiers first. Beat the three camps one after another, before the next general makes up his mind to help.",
   "goals": [
    "Break all three enemy camps",
    "Keep Maharana Sanga safe"
@@ -73,7 +84,7 @@
   "title": "Gagron",
   "when": "Gagron in Malwa, 1519",
   "story": "The Rajput chief Medini Rai had once saved the throne of Mahmud, Sultan of Malwa. Then Mahmud grew afraid of his helper and brought in an army from Gujarat to drive him out. Medini Rai came to Maharana Sanga for help. Now the Sultan marched on Gagron, with horsemen from Gujarat beside him. They had ridden far, and they were tired. Do not let them rest. But Mahmud always fought in the front line. Take him alive. Maharana Sanga did not kill a king who could no longer fight.",
-  "hint": "Beat down the Sultan’s guard, then ride to him with Maharana Sanga himself and take him alive.",
+  "hint": "Gather, build and train soldiers first. Beat down the Sultan’s guard, then ride to him with Maharana Sanga himself and take him alive.",
   "goals": [
    "Capture Sultan Mahmud alive",
    "Mahmud must not die",
@@ -110,7 +121,7 @@
   "title": "Bayana",
   "when": "Bayana, south-west of Agra, February 1527",
   "story": "Babur, the ruler of Kabul, had beaten the Sultan of Delhi at Panipat. Many thought that he would take the treasure and go home. He stayed. Now the fight for Hindustan was between him and <b>Maharana Sanga</b>. Hasan Khan of Mewat had joined the Maharana, and so had Prince Mahmud Lodi, the dead Sultan’s brother. So Afghans and Rajputs shared one camp. Babur’s men sat in the fort of Bayana, and riders were on the way to help them. Keep the riders away from the walls.",
-  "hint": "Watch the four roads for dust, and beat the riders before they reach the soldiers in the fort.",
+  "hint": "Gather, build and train soldiers first. Watch the four roads for dust, and beat the riders before they reach the soldiers in the fort.",
   "goals": [
    "Do not let the riders reach the fort",
    "Beat the soldiers of the fort when they come out",
@@ -147,7 +158,7 @@
   "title": "Khanwa",
   "when": "Khanwa, west of Agra, 16 or 17 March 1527",
   "story": "There stood Babur’s army, behind its wagons. Babur had had carts tied together with chains, and between them stood cannon and men with long guns. Against him stood <b>Maharana Sanga</b>. It was said that he had won eighteen great battles. He had one eye, one arm and eighty scars. Behind him stood the princes of Rajasthan, the men of Hasan Khan of Mewat, and the Afghans of Mahmud Lodi. Do not ride against the wagons. Break Babur’s wings, and come to the guns from behind.",
-  "hint": "Stay away from the front of the wagons, break one wing and take the guns from behind.",
+  "hint": "Gather, build and train soldiers first. Stay away from the front of the wagons, break one wing and take the guns from behind.",
   "goals": [
    "Break one of Babur’s wings",
    "Take the guns from behind",

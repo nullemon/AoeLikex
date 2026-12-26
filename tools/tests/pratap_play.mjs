@@ -1,6 +1,7 @@
 // The practice players for the campaign of Maharana Pratap, used by pratap.mjs and pratap_screens.cjs. PLAY[chapter](g, mode, own men) gives orders; ask it every second or so.
 import * as file from '../../js/missions/pratap.js';
 import { O } from '../../js/missions/kit.js';
+import { withVillage } from './village_play.mjs';
 import { RAMPART, inFort } from '../../js/missions/pratap_sieges.js';
 import KHAMNOR from '../../js/lands/haldighati.js';
 import BASIN from '../../js/lands/gogunda.js';
@@ -118,3 +119,8 @@ export const PLAY = {
     for (const u of me) if (u.def.hero && u.hp < u.maxHp * 0.5) flee(g, u, here); else march(g, [u], nearest(at, foes.filter((q) => q.hold === p)) || at, 1);
   },
 };
+PLAY.chittor = withVillage(PLAY.chittor, { folk: false, build: [], train: { swordsman: 3, matchlockman: 1, rajput: 1 } }); // opens with a village
+PLAY.haldighati = withVillage(PLAY.haldighati, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, rajput: 2, horseman: 2, bhil: 2, spearman: 2 }, villagers: 12 }); // opens with a village
+PLAY.gogunda = withVillage(PLAY.gogunda, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, rajput: 2, horseman: 2, bhil: 2, spearman: 2 }, villagers: 12 }); // opens with a village
+PLAY.mohi = withVillage(PLAY.mohi, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, rajput: 2, horseman: 2, bhil: 2, spearman: 2 }, villagers: 12 }); // opens with a village
+PLAY.dewair = withVillage(PLAY.dewair, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, rajput: 2, horseman: 2, bhil: 2, spearman: 2 }, villagers: 12 }); // opens with a village
