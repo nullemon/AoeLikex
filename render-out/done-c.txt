@@ -695,3 +695,4 @@ mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes savar:0
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes savar:6
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes marathahorse:2
+mkdir -p render-out/prataprao && python3 tools/blender/heroes.py render-out/prataprao prataprao:1
