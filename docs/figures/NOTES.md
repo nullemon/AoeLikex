@@ -91,6 +91,29 @@ Still to do in `js/` (by the builder):
 - No building stages (`rises`), no moss (`grows`, `wilds`), no wet sheet (`soak.py`): a piece under construction grows out of the ground as other walls without stages do.
 - The ditch joins only in a straight row (`ditch_x` along one side of the map, `ditch_y` along the other); there is no corner piece. The enemy side is -Y for `ditch_x` and +X for `ditch_y` (the two sides nearest the eye); the spoil lies behind.
 
+### Hedges (helper)
+
+Script: `tools/blender/works2.py`, styles 11 and 12. Proofs: `docs/figures/wall_a11.png`, `docs/figures/wall_a12.png` (large, and at the size of the game on the right). No `js/` file was changed.
+
+| What | Manifest keys | How the game takes it |
+|---|---|---|
+| Bound hedge of a fortress (Mysore, 1790 to 1792) | `buildings` `wall_a11`, `wall_end_a11`; `hurts` and `falls` `wall_a11` | a wall with `e.style = 11` |
+| Field hedge (Coimbatore country) | `buildings` `wall_a12`, `wall_end_a12`; `hurts` and `falls` `wall_a12` | a wall with `e.style = 12` |
+
+Same pictures and order as styles 8 and 9: 16 whole, 12 ends (`per: 3`), 32 hurt (`per: 2`), 6 of the fall. There is no `_b` and no `_c` in the manifest: the script can draw them (`wall_a11_b_fall`, `wall_a11_b_hurt` and so on), they were not made. If the rule for `wall_a10` (three ways of being hurt) is built into `js/sprites.js`, it must test for `wall_a10` alone.
+
+**For the builder**
+- `js/wallshade.js` line 7: `HIGH 11: 1.55, 12: 0.6`, `THICK 11: 0.44, 12: 0.17`. Without a value a wall throws no shadow. (Read off the model, not tried in the game.)
+- No gate was made for either: leave a gap in the row (the two sides of the gap take the end pieces), or the game falls back to another style's gate.
+- Names for the panel, if wanted (`js/data.js`, `names` of `wall`): "Bound Hedge", "Field Hedge".
+- The last picture of the fall is flat brushwood with stumps. Cut down, it need not smoulder; a dry piece set alight by rockets may: then the embers of `drawEmbers` suit it. There is no burnt picture (no `burns`).
+- The pieces are lit as if the hedge went on beside them, so there is no bright joint; for the same reason the cut side of a single picture looks black. In a row it is never seen.
+- No `rises`, no wet sheet.
+
+**Known and guessed.** Known: accounts of the war of 1790 to 1792 speak of a thick "bound hedge" round Seringapatam and round other forts of the south, of thorn, bamboo and prickly plants; hedges round the fields of Coimbatore are spoken of too. Guessed: the height, the depth of one tile, the mixture of plants, all colours, the low ridge of earth under the field hedge. No outside site was asked.
+
+**What I do not like.** The prickly pear and the spiked rosettes at the foot of the bound hedge are nearly buried in leaves and can hardly be told apart at game size; it reads as thorn and bamboo. In a long straight row the same bamboo tip comes back with every tile, seen if one looks for it. Every hurt piece of a straight run has the same gap in the same place, as with styles 8 and 9; the broken field hedge looks like a row of round bushes for that. The broken bound hedge is still so dense at game size that battered and whole are not far apart. The fall goes quickly from half standing to flat; the brushwood does not tumble, it is simply there.
+
 ## Buildings for the Chola campaigns, 1020 to 1025 (`tools/blender/chola2.py`)
 
 Pictures are in the manifest; no `js/` file was changed. Proofs: `docs/figures/<key>.png` (the picture on its plot, its states, and at game size between two buildings the game has already). Made as `coast2.py` makes its houses; `chola2.py` borrows small parts from it (plinth, door, window, steps, palm-leaf roof), so `coast2.py` must stay beside it.

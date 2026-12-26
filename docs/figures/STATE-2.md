@@ -16,6 +16,7 @@ All sheets are packed and pushed. See the tables in `NOTES.md`.
 | `rocket`, `rocket_bound`, `rocket_shadow` | the rocket in flight, skipping, its shadow (group `effects`; how to draw them is in `NOTES.md`) | `mysore2.py` |
 | `rocketstore`, `redoubt`, `battery`, `battery_y`, `rainhut` | with damage and fall; `rainhut` also with its building stages | `mysore2.py` |
 | `powdercart` | stands unyoked, has a fall and no damage pictures, on purpose | `mysore2.py` |
+| `wall_a11`, `wall_a12` (with `wall_end_`, hurt and fall) | the bound hedge and the field hedge, wall styles 11 and 12; no `_b`/`_c` variants, no gate; shadow values for `js/wallshade.js` are in `NOTES.md` | `works2.py` |
 <!--MORE-->
 
 ### Open, modelled: only the full render is missing

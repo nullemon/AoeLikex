@@ -470,7 +470,7 @@ class Bits:
 
 
 _L = lambda *hexes: [lin(h) for h in hexes]; _k = lambda c, k: [v * k for v in c]
-HEDGE = {11: dict(W=.44, core=.50, G=9, top=.0, leaf=_L('#52654a', '#5e7054', '#485b42', '#6a7a5a', '#566745', '#5d6e56'), dark=lin('#1a2418'), twig=lin('#8f7e66'), dry=_L('#3a3622', '#443d28', '#323020'),
+HEDGE = {11: dict(W=.44, core=.66, G=9, top=.0, leaf=_L('#52654a', '#5e7054', '#485b42', '#6a7a5a', '#566745', '#5d6e56'), dark=lin('#1a2418'), twig=lin('#8f7e66'), dry=_L('#3a3622', '#443d28', '#323020'),
                  cane=_L('#767c42', '#80814a', '#6b763c'), frond=_L('#3f4f30', '#475834', '#38472c'), pad=_L('#4c6448', '#546c4c', '#445a42'), spike=_L('#587064', '#64806e', '#4e665c'), fruit=lin('#9a4a2a'), wood=lin('#3c3026'), cut=lin('#6c5b40')),
          12: dict(W=.17, core=.26, G=13, top=.10, leaf=_L('#74804c', '#868a52', '#687244', '#949060', '#7a7a48', '#6e7a4c'), dark=lin('#34341f'), twig=lin('#93805f'), dry=_L('#443a25', '#50452c', '#3a3320'),
                  wood=lin('#3c3026'), cut=lin('#6c5b40'))}
@@ -585,8 +585,8 @@ def hedge(mask, s=0, cx=0, cy=0, end=None, fall=0., v=0, kind=11, ghost=False):
                 elif edge and pick < .25: stumps(B, p, rk, H, 0)
                 continue
             if edge: (pear if pick < .26 else aloe if pick < .62 else thorn)(B, p, rk, H, hs) if pick < .62 else thorn(B, p, rk, H, hs * .7)
-            elif i % 3 == 1 and j % 3 == 1 and d < W - .2: clump(B, p, rk, H, hs)
-            else: thorn(B, p, rk, H, hs, big=rk.uniform(1., 1.25))      # (the clumps stand at even distances, or the top of a long hedge rises and falls with every tile)
+            elif i % 3 == 1 and j % 3 == 1 and d < W - .2: clump(B, p, rk, H, hs * 1.32)
+            else: thorn(B, p, rk, H, hs * 1.32, big=rk.uniform(1., 1.25))      # higher than a man (the clumps stand at even distances, or the top of a long hedge rises and falls with every tile)
             if edge and pick < .62: thorn(B, p, rk, H, hs * .42)      # low brush between the prickly things, no bare spot at the foot
     B.make()
     if ghost:
@@ -748,7 +748,7 @@ for op_ in (False, True):
     for way_ in 'xy': f_ = (lambda op_=op_: gate9(op_)); THINGS['gate_%s%s_a9' % (way_, '_open' if op_ else '')] = dict(fn=f_ if way_ == 'x' else W.mirrored(f_), up=166, **GATE)
 WALLS = {'wall_a8': (wall8, end8, 92), 'wall_a9': (wall9, end9, 132), 'wall_a10': (wall10, end10, 92)}
 RIM = lambda: WHAT != 'wall_a10' and WHAT != 'wall_end_a10'      # the earth rampart has no dark outline, or every piece would show its seam
-HEDGES = {'wall_a11': (128, 190, 60), 'wall_a12': (84, 150, 48)}      # room above, width, room below
+HEDGES = {'wall_a11': (156, 190, 60), 'wall_a12': (84, 150, 48)}      # room above, width, room below
 G10 = ('gate_x_a10', 'gate_y_a10', 'gate_x_open_a10', 'gate_y_open_a10'); VAR10 = {'wall_a10': 0, 'wall_a10_b': 1, 'wall_a10_c': 2}      # _b, _c: hurts and falls only, for the builder to choose from by the place of the tile
 if __name__ == '__main__':
     if WHAT == 'proof': proof(sys.argv[3])
