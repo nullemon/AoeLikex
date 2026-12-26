@@ -653,3 +653,4 @@ mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_ch
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft ganges_story_1
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introproof3 elephant 12
 AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm37 horses 3,15,27,39,51,63,75,87
+AGAIN=1 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm37 horses 9,21,33,45,57,69,81,93
