@@ -5,7 +5,7 @@ import land from '../lands/vengi.js';
 import { O, put, raise, clear, mend, mine, say, soldiers, hero, hunt, leave, station, guard, clock, lives } from './kit.js';
 import { tough } from './shivaji_land.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm, cheer } from './pratap_land.js';
-import { lead } from './chola_lead.js';
+import { lead, glades } from './chola_lead.js';
 
 const M = land.marks, P = (n) => spot(...M[n]);
 export const VILLAGES = [{ name: 'Gannavaram', men: 0 }, { name: 'Agiripalli', men: 8 }, { name: 'Gudivada', men: 0 }, { name: 'Helapuri', men: 13 }].map((v) => ({ ...v, at: P(v.name) }));
@@ -29,6 +29,7 @@ export const saktivarman = {
   setup(g) {
     begin(g, { v: VILLAGES.map((v) => ({ state: v.men ? 'held' : 'open', t: 0 })), won: 0, angry: 0, bhima: 'camp', said: {}, rash: 0, calm: 0, first: 0 }); for (const p of g.players) p.popCap = 200;
     clear(g, (e) => VILLAGES.some((v) => far(e, v.at) < 9) || far(e, HALL) < 11 || far(e, CAMP) < 10 || far(e, START) < 9);
+    glades(g); // no closed spots in the woods: see chola_lead.js
     VILLAGES.forEach((v, k) => { const c = { x: Math.floor(v.at.x), y: Math.floor(v.at.y) }; for (const [x, y] of HOUSES) { const b = raise(g, 'house', 1, c.x + x, c.y + y); if (b) { calm(b); b.village = k; } } const s = raise(g, 'storehouse', 1, c.x + STORE[0] - 1, c.y + STORE[1] - 5); if (s) { calm(s); s.village = k; }
       if (v.men) for (const u of station([...put(g, 'swordsman', 1, v.at.x, v.at.y - 1, many(g, Math.ceil(v.men * 0.6)), 4), ...put(g, 'archer', 1, v.at.x, v.at.y + 2, many(g, Math.floor(v.men * 0.4)), 4)])) u.holds = k; });
     { const c = { x: Math.floor(HALL.x), y: Math.floor(HALL.y) }; calm(raise(g, 'vengihall', 1, c.x - 2, c.y - 6)); for (const [x, y] of [[-8, -2], [-7, 3], [6, -3], [7, 2], [-3, 6], [3, 7]]) { const b = raise(g, 'house', 1, c.x + x, c.y + y); if (b) Object.assign(calm(b), { style: 2 }); } }
@@ -102,7 +103,7 @@ export const saktivarman = {
       if (T.won >= WANT && !T.hall) { // he sits in the hall, and Bhima comes once more with all he can still gather
         T.hall = g.time; T.rash = 0; const all = T.won >= VILLAGES.length; say(g, 'Prince Saktivarman sits in his father’s hall. But Bhima has gathered his men once more, and they are coming for the hall!', true);
         if (all) say(g, 'All four villages stand by their king. Fewer men follow Bhima now.'); const k = all ? 0.7 : 1;
-        for (const [n, p] of FROM.map(([x, y], n) => [n, { x: HALL.x + x, y: HALL.y + y }])) for (const [type, m] of Object.entries(RETURN[n])) for (const u of put(g, type, 1, p.x, p.y, type === 'bhima' ? 1 : many(g, m * k * (g.difficulty === 'hard' ? 1.65 : 1)), 5)) { u.again = n + 1; } ping(g, { x: HALL.x - 19, y: HALL.y + 6 });
+        for (const [n, p] of FROM.map(([x, y], n) => [n, { x: HALL.x + x, y: HALL.y + y }])) for (const [type, m] of Object.entries(RETURN[n])) for (const u of put(g, type, 1, p.x, p.y, type === 'bhima' ? 1 : many(g, m * k * (g.difficulty === 'hard' ? 1.3 : 1)), 5)) { u.again = n + 1; } ping(g, { x: HALL.x - 19, y: HALL.y + 6 });
         T.again = soldiers(g, 1).filter((u) => u.again).length;
       }
       if (T.won < WANT) once('few', `The hall stands open, but three villages must know Saktivarman first. So far: ${T.won}.`, HALL, true);

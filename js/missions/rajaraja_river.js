@@ -6,7 +6,7 @@ import river from '../lands/satyashraya.js';
 import { put, raise, clear, mend, mine, say, soldiers, hero, hunt, leave, alive, station, guard, retreat } from './kit.js';
 import { UNITS } from '../data.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm } from './pratap_land.js';
-import { lead } from './chola_lead.js';
+import { lead, glades } from './chola_lead.js';
 
 const M = river.marks, mark = (n) => spot(...M[n]), at = (s, d) => spot(55 + (s + d) / 2, 55 + (s - d) / 2); // s: steps down the screen from the middle of the land, d: to the right
 export const FORD = mark('Ford'), CAMP = mark('Camp'), VAN = mark('Van'), SECOND = at(-33, 3), LINE = mark('Line'), SOUTH = mark('South'), NORTH = at(-84, 0), BANK = at(31, -3), VILLAGES = ['Village1', 'Village2', 'Village3'].map(mark);
@@ -14,9 +14,9 @@ const WINGS = [at(14, -72), at(2, 72)]; // where the riders for the ford come fr
 const ALONE = 3, BESIDE = 6.5, REACH = 2.6, FLANK = { easy: 9, standard: 13, hard: 13 }, TRAMPLE = { easy: 6.2, standard: 5.1, hard: 6 }, ENOUGH = 0.36, IDLE = 300;
 // ALONE: with fewer men on foot than this within BESIDE of it, an elephant among spears (within REACH) is alone. FLANK: what each spear then costs it in a second. TRAMPLE: what it costs each spearman when it is not alone. ENOUGH: the part of his line at which the king draws back. IDLE: when he comes himself
 const DUST = 12, RIDERS = { easy: 16, standard: 10, hard: 10 }, AGAIN = { easy: 60, standard: 52, hard: 42 }, BODIES = [[12, 12], [44, 15], [74, 18], [102, 21], [128, 24]], MORE = 24; // seconds after the banner went back: [when, how many]; after the list another body every MORE seconds, each larger
-const LESS = { easy: 0.75, standard: 0.78, hard: 0.975 }; // his three lines are a tenth thinner below Hard: a person who moves the army with one order loses more men than the practice player
+const LESS = { easy: 0.75, standard: 0.78, hard: 0.925 }; // his three lines are a tenth thinner below Hard: a person who moves the army with one order loses more men than the practice player
 const WING = 15, WINGMEN = { spear: 4, horse: 4, archer: 2 }; // the two wings that close in when his line gives way: how far to the side of it they stand, and who they are
-const OPEN = 2.5, RANKS = UNITS.chalukyaspear, BROKEN = { ...RANKS, armor: 0, name: 'Chalukya Spearman, ranks broken', desc: 'An elephant with men beside it has broken his rank. For a few moments swords and arrows reach him.', brief: 'His rank is broken. Strike now.' }; // OPEN: seconds until a broken rank has closed again
+const OPEN = 2.5, RANKS = UNITS.chalukyaspear, BROKEN = { ...RANKS, armor: 0, name: 'Chalukya Spearman, ranks broken', face: 'chalukyaspearbroken', desc: 'An elephant with men beside it has broken his rank. For a few moments swords and arrows reach him.', brief: 'His rank is broken. Strike now.' }; // OPEN: seconds until a broken rank has closed again
 const LONG = 3.5, TUSK = 1.35; // everybody stands so many times longer than elsewhere, so that a line can be seen to open and close; an elephant of the Cholas that much longer again
 const PACE = { ...UNITS.elephant, speed: UNITS.cholaguard.speed }; // the elephants of the Cholas go at the pace of the men beside them, so that one order keeps them together
 const sturdy = (g) => { for (const u of g.ents) if (u.kind === 'unit' && !u.dead && u.owner === 0 && u.type === 'elephant' && u.def !== PACE) u.def = PACE; for (const u of g.ents) if (u.kind === 'unit' && !u.dead && !u.long) { u.long = 1; const k = LONG * (u.owner === 0 && u.def.cls === 'elephant' ? TUSK : u.def.hero || u.cut ? 0.6 : 1); u.maxHp = Math.round(u.maxHp * k); u.hp = Math.round(u.hp * k); } };
@@ -36,6 +36,7 @@ export const satyashraya = {
   setup(g) {
     begin(g, { part: 1, said: {}, alone: 0, first: 0, need: 0, host: 0, van0: 0, n: 0, riders: 0 }); for (const p of g.players) p.popCap = 300;
     clear(g, (e) => far(e, CAMP) < 10 || far(e, VAN) < 10 || far(e, SECOND) < 11 || far(e, LINE) < 13 || far(e, FORD) < 8 || far(e, SOUTH) < 6 || VILLAGES.some((v) => far(e, v) < 7));
+    glades(g); // no closed spots in the woods: see chola_lead.js
     for (const v of VILLAGES) for (const [x, y] of HOUSES) { const b = raise(g, 'house', 1, Math.floor(v.x) + x * 1.6, Math.floor(v.y) + y * 1.6); if (b) Object.assign(calm(b), { style: 2 }); } // empty: nobody lives here now, and nobody can harm the houses
     know(g, river.open); mapped(g);
     const K = put(g, 'rajaraja', 0, CAMP.x, CAMP.y + 1)[0]; K.umbrella = true;

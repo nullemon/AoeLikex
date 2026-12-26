@@ -1408,6 +1408,13 @@ export const UNITS = {
     brief: 'King of the Palas. He has won back his father’s land.',
     desc: 'King of the Pala house, who has won back much of the land his fathers lost. He camps between the road and the great river.',
   },
+  srivijayasoldier: {
+    name: 'Srivijayan Soldier', art: 'spearman', hp: 55, atk: 5, range: 0.6, cooldown: 1.6, speed: 2.3, los: 5, pop: 1,
+    cls: 'inf', cost: { food: 40, wood: 20 }, time: 13, radius: 0.28, space: 0.42,
+    bonus: { cav: 2.5, chariot: 2.5, elephant: 2.2 },
+    brief: 'A spearman of Srivijaya with a long shield.',
+    desc: 'A foot soldier of Srivijaya, with a spear and a long shield. Weak against swords and arrows.',
+  },
   sailor: {
     name: 'Sailor of the Fleet', art: 'spearman', hp: 46, atk: 4, range: 0.6, cooldown: 1.7, speed: 2.7, los: 5, pop: 1,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42,
@@ -1422,7 +1429,7 @@ export const UNITS = {
     desc: 'King of Srivijaya and lord of the straits. He fights before his own gate. When his guard is beaten he gives up his sword: he is taken, not killed.',
   },
   fleetcommander: {
-    name: 'Commander of the Fleet', art: 'cholaguard', hp: 420, atk: 12, armor: 3, range: 0.7, cooldown: 1.5, speed: 2.5, los: 8, pop: 1, hero: true,
+    name: 'Commander of the Fleet', art: 'cholaguard', hp: 640, atk: 12, armor: 3, range: 0.7, cooldown: 1.5, speed: 2.2, los: 8, pop: 1, hero: true,
     cls: 'inf', cost: {}, time: 1, radius: 0.3, space: 0.46, bonus: { cav: 1.6 },
     brief: 'He leads the landing. His name is not recorded.',
     desc: 'The officer of Emperor Rajendra Chola who leads the landing. No inscription gives his name. Without him nobody finds the way home.',

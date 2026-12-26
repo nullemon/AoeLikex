@@ -6,7 +6,7 @@
 import country from '../lands/ganges.js';
 import { put, raise, clear, mend, mine, say, soldiers, hero, hunt, leave, alive, station, guard, health } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm, cheer } from './pratap_land.js';
-import { lead } from './chola_lead.js';
+import { lead, glades } from './chola_lead.js';
 
 const M = country.marks, P = (n, dx = 0, dy = 0) => spot(M[n][0] + dx, M[n][1] + dy), way = (name) => country.road(name).map(([x, y]) => spot(x, y));
 export const CAMP = P('Camp'), FORK = P('Fork'), FORDS = { coast: P('CoastFord'), forest: P('ForestFord') }, BANKS = [P('Bank', 0, 1.5), P('WestBank', 0, 1.5)], MAHIPALA = P('Mahipala'), HOME = P('Camp', 1, -6);
@@ -14,7 +14,7 @@ export const ROADS = { coast: way('coast'), forest: way('forest') };
 export const VILLAGES = [['the village at the fork', 'Fork', 4, 2], ['a village of Kosala', 'Kosala', -4, 0], ['a village in the hills', 'Hills', -4, 1], ['a village of Dandabhukti', 'Dandabhukti', 4, 1], ['a village of Ladam', 'Ladam', 4, -1]].map(([name, mark, dx, dy]) => ({ name, at: P(mark, dx, dy) }));
 export const WOODS = [spot(68, 98), spot(71, 84)]; // where the road runs under the trees
 const POSTS = { coast: P('CoastFord', -1, -5), forest: P('ForestFord', -3, -4), guard: P('CoastFord', -1, -5), pala: P('Mahipala', 3, -4) };
-const GRAIN = { easy: 320, standard: 225, hard: 198 }, COINS = { easy: 5, standard: 4, hard: 4 }, SACK = 70, FULL = 100, NEAR = 12, FILL = 9, ALONE = 5, HUNGER = 0.011; // GRAIN: seconds a full load lasts. SACK: what a village gives. FILL: seconds at the bank. ALONE: seconds a cart may stand among enemies with nobody beside it
+const GRAIN = { easy: 320, standard: 225, hard: 186 }, COINS = { easy: 5, standard: 4, hard: 4 }, SACK = 70, FULL = 100, NEAR = 12, FILL = 9, ALONE = 5, HUNGER = 0.011; // GRAIN: seconds a full load lasts. SACK: what a village gives. FILL: seconds at the bank. ALONE: seconds a cart may stand among enemies with nobody beside it
 const HOST = { indraratha: { elephant: 4, spearman: 13, archer: 9, horseman: 6 }, mahipala: { horseman: 11, swordsman: 13, archer: 10 } }, WAVES = 4, MORE = { easy: 0, standard: 4, hard: 6 };
 const ranks = (g, type, o, at, n, wide = 6) => put(g, type, o, at.x, at.y, n, wide), after = (g, units, c) => { const out = units.filter((u) => far(u, c) > 5 && (!u.order || u.order.t !== 'attack')); if (out.length) g.cmdMove(out, c.x, c.y, true); hunt(g, units.filter((u) => far(u, c) <= 5)); }, go = (g, u, p, slack = 2.5) => { if (far(u, p) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - p.x, u.order.y - p.y) > 2)) g.cmdMove([u], p.x, p.y, false); };
 
@@ -29,6 +29,7 @@ export const ganges = {
   setup(g) {
     begin(g, { grain: 100, coins: COINS[g.difficulty], v: VILLAGES.map(() => 0), full: 0, fill: 0, bought: 0, taken: 0, said: {}, woods: [0, 0, 0], chase: 0, lost: 0, first: 0 }); for (const p of g.players) p.popCap = 300;
     clear(g, (e) => far(e, CAMP) < 9 || far(e, HOME) < 8 || VILLAGES.some((v) => far(e, v.at) < 5) || far(e, MAHIPALA) < 8 || far(e, POSTS.coast) < 7 || far(e, POSTS.forest) < 6 || BANKS.some((b) => far(e, b) < 5));
+    glades(g); // no closed spots in the woods: see chola_lead.js
     for (const [x, y] of [[-5, 1], [-2, 4], [3, 3], [5, -1]]) calm(raise(g, 'camp', 0, Math.floor(CAMP.x) + x, Math.floor(CAMP.y) + y));
     for (const [x, y] of [[-4, -4], [1, -6], [5, -3]]) calm(raise(g, 'camp', 1, Math.floor(MAHIPALA.x) + x, Math.floor(MAHIPALA.y) + y));
     for (const v of VILLAGES) for (const [x, y] of [[-2, -3], [2, -2], [-3, 2], [2, 3]]) { const h = raise(g, 'house', 0, Math.floor(v.at.x) + x, Math.floor(v.at.y) + y); if (h) Object.assign(calm(h), { style: 2, seen: true }); }

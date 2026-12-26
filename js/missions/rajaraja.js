@@ -6,7 +6,7 @@
 import coast from '../lands/kandalur.js';
 import { put, raise, clear, mend, mine, say, soldiers, hero, hunt, leave, alive, over, station, guard, clock } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm } from './pratap_land.js';
-import { lead } from './chola_lead.js';
+import { lead, glades } from './chola_lead.js';
 
 const at = (s, d) => spot(55 + (s + d) / 2, 55 + (s - d) / 2); // s: steps down the screen from the middle of the land, d: to the right
 const shore = (d) => { for (let s = 0; s < 90; s++) if (coast.water(55 + (s + d) / 2, 55 + (s - d) / 2)) return s; return 90; }; // the first water below
@@ -17,7 +17,7 @@ BEACHES.forEach((b, k) => { const all = BERTHS.filter((q) => q.k === k), d = all
 export const BOATS = [59, 64, 69, 74].map((d) => at(shore(d) - 3, d)), HUTS = [[57, 13], [63, 16], [69, 13], [74, 17], [60, 22], [66, 24], [72, 23]].map(([d, up]) => at(shore(d) - up, d)), VILLAGE = at(shore(66) - 10, 66);
 export const START = at(-74, -8), HILL = at(-40, -22), POSTS = [at(-12, -46), at(-14, -4), at(-12, 40)], GAPS = [at(-13, -70), at(-13, -25), at(-13, 18)]; // watch fires on the last hill, and the dark ground between them
 const FLEET = BERTHS.length, WANT = 10, LOST = FLEET - WANT + 1; // so many at sea, and ten can no longer burn
-const DAY = { easy: 330, standard: 300, hard: 225 }, SPREAD = { easy: 30, standard: 22, hard: 11 }, PUSH = { easy: 1800, standard: 1500, hard: 378 }, CREW = 4, AGAIN = { easy: 24, standard: 18, hard: 9 }, MOST = { easy: 5, standard: 6, hard: 9 };
+const DAY = { easy: 330, standard: 300, hard: 225 }, SPREAD = { easy: 30, standard: 22, hard: 11 }, PUSH = { easy: 1800, standard: 1500, hard: 375 }, CREW = 4, AGAIN = { easy: 24, standard: 18, hard: 9 }, MOST = { easy: 5, standard: 6, hard: 9 };
 // DAY: when the crews get up by themselves. SPREAD: seconds until the noise wakes the next beach. PUSH: seconds of one man's pushing until a ship floats (four men: a quarter of it). AGAIN: until another man comes out of the hut for one who fell. MOST: men a hut holds
 const FREE = { easy: 9, standard: 14, hard: 1 }; // so much faster the crews push while no Chola soldier is at their beach
 const CATCHES = { easy: 0.78, standard: 0.74, hard: 0.58 }, // a hull catches fire when so much of it is left: below Hard a few blows less are needed, for a hand that gives its orders slowly
@@ -37,6 +37,7 @@ export const kandalur = {
   setup(g) {
     begin(g, { s: BERTHS.map(() => ({ state: 'beach', id: 0, out: 0, men: 0, next: 0, wet: 0 })), post: POSTS.map(() => ({ seen: 0, lit: 0, id: 0 })), awake: BEACHES.map(() => 0), burnt: 0, lit: 0, out: 0, back: [], said: {}, harm: 0 }); for (const p of g.players) p.popCap = 200;
     clear(g, (e) => BERTHS.some((q) => far(e, q) < 6 || far(e, q.hut) < 3.5) || BEACHES.some((b) => far(e, b.fire) < 4 || far(e, b.guard) < 5) || BOATS.some((q) => far(e, q) < 4) || POSTS.some((q) => far(e, q) < 4) || HUTS.some((q) => far(e, q) < 3.5) || far(e, START) < 9);
+    glades(g); // no closed spots in the woods: see chola_lead.js
     BERTHS.forEach((q, i) => { const p = tile(q), b = g.canPlace(1, 'warship', p.x - 1, p.y - 1, true) && g.addBuilding('warship', 1, p.x - 1, p.y - 1, true); if (b) { b.ship = i; g.task.s[i].id = b.id; } else g.task.s[i].state = 'none'; const h = tile(q.hut); if (g.canPlace(1, 'house', h.x - 1, h.y - 1, true)) Object.assign(calm(g.addBuilding('house', 1, h.x - 1, h.y - 1, true)), { style: 1 }); });
     for (const q of BOATS) { const p = tile(q); if (g.canPlace(1, 'fishingboat', p.x, p.y, true)) g.addBuilding('fishingboat', 1, p.x, p.y, true).fish = 1; }
     for (const q of HUTS) { const p = tile(q); if (g.canPlace(1, 'fisherhut', p.x - 1, p.y - 1, true)) Object.assign(g.addBuilding('fisherhut', 1, p.x - 1, p.y - 1, true), { style: 1, fish: 1 }); }
@@ -94,7 +95,7 @@ export const kandalur = {
         if (foe) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], foe); } else if (far(u, p) > 1.1) { if (!u.order || u.order.t !== 'move') g.cmdMove([u], p.x, p.y, false); } else { still(u); if (!hit) n++; }
       }
       if (n && S.state === 'lit') { S.wet += n * dt; once('sand', 'They are throwing wet sand on the fire. Keep them away from the burning ships!', b, true); if (S.wet >= DOUSE[lvl]) { S.state = 'beach'; S.wet = 0; T.lit--; b.hp = b.maxHp * (CATCHES[lvl] + 0.06); say(g, 'A fire is out. Set that ship on fire again.', true); ping(g, b); } return; }
-      if (n) { if (near(g, 0, BEACHES[q.k].at, 19).length) (T.seenat ??= [-99, -99, -99])[q.k] = g.time; const free = g.time > Math.max(T.awake[q.k], T.seenat ? T.seenat[q.k] : -99) + 15; S.out += n * dt * (free ? FREE[lvl] : 1); if (free && lvl !== 'hard') once(`free${q.k}`, `Nobody is stopping the crews at ${BEACHES[q.k].name}. Send men there at once!`, b, true); pushed++; if (S.out > PUSH[lvl] * 0.3) once('push', 'They are pushing boats into the water. Stop them!', b, true); }
+      if (n) { if (near(g, 0, BEACHES[q.k].at, 19).length) (T.seenat ??= [-99, -99, -99])[q.k] = g.time; const free = g.time > Math.max(T.awake[q.k], T.seenat ? T.seenat[q.k] : -99) + 25; S.out += n * dt * (free ? FREE[lvl] : 1); if (free && lvl !== 'hard') once(`free${q.k}`, `Nobody is stopping the crews at ${BEACHES[q.k].name}. Send men there at once!`, b, true); pushed++; if (S.out > PUSH[lvl] * 0.3) once('push', 'They are pushing boats into the water. Stop them!', b, true); }
       if (S.out >= PUSH[lvl]) { // afloat: the hull is gone from the sand, and its men with it
         S.state = 'out'; T.out++; g.stand(b, false); b.dead = true; for (const u of crew) leave(g, u); T.back.push({ t: g.time + BACK, i }); ping(g, q.sea);
         if (T.out === 2) say(g, 'Two ships are in the water. Their men are coming back to fight.', true); else say(g, T.out === 1 ? 'One ship is in the water!' : `${T.out} ships are in the water!`, true);

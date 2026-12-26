@@ -6,13 +6,13 @@
 import land from '../lands/maski.js';
 import { put, raise, clear, mend, mine, say, soldiers, hero, leave, alive, station, guard, fort, clock } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm } from './pratap_land.js';
-import { lead } from './chola_lead.js';
+import { lead, glades } from './chola_lead.js';
 
 const M = land.marks, at = (name, dx = 0, dy = 0) => spot(M[name][0] + dx, M[name][1] + dy);
 export const CAMP = at('Camp'), SPARE = at('Spare'), WESTROAD = at('WestRoad'), HOME = at('Home'), FORDS = [at('FordW'), at('FordE')], NORTH = [at('JayW'), at('JayE')], POSTS = [at('FordW', 4, 3), at('FordE', 1, 5)]; // POSTS: where a few men stand behind each ford
 export const ARAIYAN = at('Araiyan'), EASTROAD = at('EastRoad'), VENGI = at('Vengi'), AWAY = at('Away'), GATE = at('Vengi', 0, 9), HALL = at('Vengi', 0, -3);
 const WALL = { x0: 14, y0: 14, x1: 30, y1: 28 }, ROADS = { west: WESTROAD, east: EASTROAD };
-const TRAVEL = { easy: 45, standard: 52, hard: 55 }, SORTIE = { easy: 330, standard: 290, hard: 275 }, MAIN = { easy: 400, standard: 380, hard: 370 }, AGAIN = 80, LATER = { easy: 45, standard: 40, hard: 25 }, MORE = { easy: 0.85, standard: 1.05, hard: 1.16 }, PASTS = { easy: 16, standard: 14, hard: 10 };
+const TRAVEL = { easy: 45, standard: 52, hard: 55 }, SORTIE = { easy: 330, standard: 290, hard: 275 }, MAIN = { easy: 400, standard: 380, hard: 370 }, AGAIN = 80, LATER = { easy: 58, standard: 52, hard: 25 }, MORE = { easy: 0.85, standard: 1, hard: 1.18 }, PASTS = { easy: 16, standard: 14, hard: 10 };
 // TRAVEL: seconds on the road between the two fields. SORTIE: when the half brother comes out of Vengi with all his men. MAIN: when King Jayasimha crosses with his whole army, and LATER seconds after the western ford the eastern one, AGAIN seconds later his second body. PAST: so many of his men on the road south lose the day
 const PROBES = [{ t: 75, k: 1, n: 8 }, { t: 150, k: 0, n: 10 }, { t: 225, k: 1, n: 8 }, { t: 228, k: 0, n: 8 }], HOST = [[18, 16, 3], [13, 11, 0]]; // HOST: the whole army and its second body: men at the western ford, at the eastern, horsemen with each // which ford, how many
 const body = (g, p, n, wide = 5, best = 0) => { const a = Math.round(n * best), b = Math.ceil((n - a) * 0.4), c = Math.floor((n - a) * 0.35); return [...put(g, 'guardsman', 1, p.x + 2, p.y + 1, a, wide), ...put(g, 'spearman', 1, p.x, p.y, b, wide), ...put(g, 'swordsman', 1, p.x + 1, p.y - 2, c, wide), ...put(g, 'archer', 1, p.x - 1, p.y - 4, n - a - b - c, wide)]; }; // best: the share of picked guards
@@ -30,6 +30,7 @@ export const maski = {
   setup(g) {
     begin(g, { where: 'west', going: '', road: [], said: {}, wave: 0, sent: 0, past: 0, first: 0, left: 0, throne: 0, turned: 0, w: [] }); for (const p of g.players) p.popCap = 300;
     clear(g, (e) => [CAMP, SPARE, WESTROAD, ARAIYAN, EASTROAD, ...FORDS, ...NORTH].some((p) => far(e, p) < 7) || far(e, VENGI) < 16);
+    glades(g); // no closed spots in the woods: see chola_lead.js
     // ---- Vengi: the walled hall of the kings, an open square before its gate, the houses of the town outside the wall
     fort(g, { x0: spot(WALL.x0, 0).x, y0: spot(0, WALL.y0).y, x1: spot(WALL.x1, 0).x, y1: spot(0, WALL.y1).y, gates: [['s', 6]], open: true }); for (const b of g.ents) if (b.kind === 'building' && (b.type === 'wall' || b.type.startsWith('gate_'))) { b.fled = true; b.style = 10; } // a rampart of rammed earth; // nobody breaks the wall of Vengi
     for (const q of [WESTROAD, EASTROAD]) calm(raise(g, 'roadend', 0, Math.floor(q.x) + 3, Math.floor(q.y) - 3));
