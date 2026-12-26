@@ -726,3 +726,4 @@ mkdir -p render-out/killedar && python3 tools/blender/footheroes.py render-out/k
 mkdir -p render-out/trumpeter && python3 tools/blender/soldiers.py render-out/trumpeter trumpeter:4
 mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/camelgun camelgun:2
 mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/camelgun camelgun:6
+mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/camelgun camelgun:7
