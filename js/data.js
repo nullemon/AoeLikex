@@ -329,6 +329,55 @@ export const UNITS = {
     brief: 'The strongest of the lords. He does not run.',
     desc: 'The strongest of the lords. He loves music and good books, and he does not run.',
   },
+  // King Yashodharman and King Prakashadharma, Aulikaras of Dashapura (js/missions/yashodharman.js)
+  prakashadharma: {
+    name: 'King Prakashadharma', art: 'samudragupta', hp: 720, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'King of Dashapura. If he falls, all is lost.',
+    desc: 'The king of a small land around Dashapura in Malwa. If he falls, all is lost. Rest heals his wounds slowly.',
+  },
+  yashodharman: {
+    name: 'King Yashodharman', art: 'samudragupta', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'King of Malwa. If he falls, all is lost.',
+    desc: 'King of Malwa, who wrote to three neighbours. If he falls, all is lost. Rest heals his wounds slowly.',
+  },
+  toramana: {
+    name: 'Toramana, King of the Hunas', art: 'companion', hp: 700, atk: 16, armor: 4, range: 0.7, cooldown: 1.5, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.35,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'Half the north obeys him. Wounded, he rides away.',
+    desc: 'King of the Hunas. His coins and stones show a ruler with governors and scribes. When he is wounded, he rides away.',
+  },
+  mihirakula: {
+    name: 'Mihirakula, King of the Hunas', art: 'companion', hp: 760, atk: 17, armor: 4, range: 0.7, cooldown: 1.5, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'Son of Toramana. Beaten, he bows his head.',
+    desc: 'Son of Toramana. All that is told of him was written by his enemies, or long after his time. When he is beaten, he bows his head.',
+  },
+  hunarider: {
+    name: 'Huna Horse Archer', art: 'ghuridarcher', hp: 78, atk: 5, range: 5, cooldown: 1.8, speed: 3.8, los: 6, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, projectile: 'arrow', bonus: { inf: 1.2 },
+    brief: 'Shoots and rides off. Among trees he is slow.',
+    desc: 'Shoots from the saddle and rides off before foot soldiers reach him. Among trees he cannot turn his horse.',
+  },
+  hunaroyal: {
+    name: 'Huna Lancer', art: 'ghuridlancer', hp: 125, atk: 12, armor: 2, range: 0.7, cooldown: 1.5, speed: 3.5, los: 6, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.6 },
+    brief: 'Armoured rider of the king. Use spears.',
+    desc: 'An armoured horseman who rides beside the king of the Hunas. Meet him with spears.',
+  },
+  hunaelephant: { // nobody strikes at it: it is surrounded, and then it follows the men who took it
+    name: 'Elephant of Toramana', art: 'elephant', unarmed: true, hp: 400, range: 0.8, cooldown: 9, speed: 1.5, los: 5, pop: 0,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05,
+    brief: 'Not to be harmed. Surround it.',
+    desc: 'A war elephant with gold on its forehead. It listens to the man on its neck. Nobody harms it: drive its guards away and surround it.',
+  },
+  alliedking: {
+    name: 'Allied King', art: 'horseman', hp: 520, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.25,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.4 },
+    brief: 'A neighbour of Malwa. He has his own wish.',
+    desc: 'A neighbour of Malwa who came when King Yashodharman wrote. He leads his own men, and he has his own wish.',
+  },
   achyuta: {
     name: 'King Achyuta', art: 'chariot', hp: 460, atk: 13, armor: 2, range: 4.8, cooldown: 1.6, speed: 2.6, los: 8, pop: 2, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.55, space: 0.95, projectile: 'arrow', bonus: { inf: 1.2 },

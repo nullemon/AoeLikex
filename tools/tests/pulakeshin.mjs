@@ -25,6 +25,8 @@ import * as rudrama from '../../js/missions/rudrama.js';
 import * as ten from './rudrama_play.mjs';
 import * as skanda from '../../js/missions/skandagupta.js';
 import * as eleven from './skandagupta_play.mjs';
+import * as malava from '../../js/missions/yashodharman.js';
+import * as twelve from './yashodharman_play.mjs';
 import { freeze, thaw } from '../../js/save.js';
 Object.assign(GOOD, two.GOOD); Object.assign(BAD, two.BAD); Object.assign(PLAY, two.PLAY);
 Object.assign(GOOD, three.GOOD); Object.assign(BAD, three.BAD); Object.assign(PLAY, three.PLAY);
@@ -35,6 +37,8 @@ for (const id in durgavati) if (durgavati[id] && durgavati[id].setup) MISSIONS[i
 for (const id in maurya) if (maurya[id] && maurya[id].setup) MISSIONS[id] ||= { id, title: id, ...maurya[id] };
 for (const id in raya) if (raya[id] && raya[id].setup) MISSIONS[id] ||= { id, title: id, ...raya[id] };
 for (const id in rudrama) if (rudrama[id] && rudrama[id].setup) MISSIONS[id] ||= { id, title: id, ...rudrama[id] };
+for (const id in malava) if (malava[id] && malava[id].setup) MISSIONS[id] ||= { id, title: id, ...malava[id] };
+Object.assign(GOOD, twelve.GOOD); Object.assign(BAD, twelve.BAD); Object.assign(PLAY, twelve.PLAY);
 Object.assign(GOOD, ten.GOOD); Object.assign(BAD, ten.BAD); Object.assign(PLAY, ten.PLAY);
 Object.assign(GOOD, nine.GOOD); Object.assign(BAD, nine.BAD); Object.assign(PLAY, nine.PLAY);
 for (const id in skanda) if (skanda[id] && skanda[id].setup) MISSIONS[id] ||= { id, title: id, ...skanda[id] };
