@@ -9,7 +9,7 @@ import coast from '../lands/kayamkulam.js';
 
 const M = coast.marks, CAMP = tiles(M.Camp), YARD = tiles(M.DrillYard), GATE = tiles([86.5, 34.6]), TEST = tiles([86.5, 31.2]), SOUTHB = tiles(M.SouthBattery), EASTB = tiles(M.EastBattery), FIELD = tiles([41, 42]), HOME = tiles([35, 59]);
 const ROAD = [M.Camp, [62, 13], [43, 20], [41, 32], [41, 38.5]]; // the way north, as the practice players and the army of Kayamkulam walk it
-const TESTR = 5, TESTMEN = 6, TESTSECS = 8, YARDR = 4.6, GROUP = 12, LEAST = 6, DRILL = 120, GROUPS = 3; // the ring before the gate, how many must stand in it and how long; the yard; men to a group, the fewest he takes, seconds with each, groups in all
+const TESTR = 5, TESTMEN = 6, TESTSECS = { easy: 5, standard: 6, hard: 8 }, YARDR = 4.6, GROUP = 12, LEAST = 6, DRILL = 120, GROUPS = 3; // the ring before the gate, how many must stand in it and how long; the yard; men to a group, the fewest he takes, seconds with each, groups in all
 const OPEN = 400, MARCH = { easy: 600, standard: 545, hard: 520 }, GAP = { easy: 55, standard: 50, hard: 40 }, BREAK = 0.34, PEACE = 25; // when Kayamkulam's army comes into the open, and when it marches itself; seconds between its lines; the part of a line that still stands when it goes back
 // Kollam's men come out at the batteries and the yard. t: seconds after the walls were tested
 const SALLIES = [{ t: 75, k: 6, a: 2 }, { t: 160, k: 8, a: 3 }, { t: 245, k: 10, a: 3 }, { t: 325, k: 10, a: 4 }];
@@ -20,6 +20,7 @@ const nearest = (list, u) => { let best = null, d = 1e9; for (const v of list) {
 const TAKES = ['De Lannoy takes the first group.', 'De Lannoy takes the second group.', 'De Lannoy takes the third group.'];
 const READY = ['The first group is ready. It fires as one.', 'The second group is ready.', 'The third group is ready. Now go north, to the open field before Krishnapuram.'];
 const BACK = ['Their first line is going back.', 'Their second line is going back.'];
+const NEED = { easy: 2, standard: 2, hard: 3 }, LATER = { easy: 45, standard: 35, hard: 0 }, SECOND = { easy: 0.8, standard: 0.8, hard: 1 }, POSTS = { easy: 1, standard: 1, hard: 0 }; // groups that must be drilled before the muskets fire by ranks; so much later Kollam's men come out; the part of the second line that stands there; whether a man goes back to his place after a fight
 const GUARD = { easy: 1, standard: 1, hard: 0 }, HARD = 1.15, RANKS = { easy: 1.6, standard: 1.6, hard: 0.8 }; // with all three groups drilled one fires while two load: so much sooner is a musket ready again
 
 export const kayamkulam = {
@@ -47,7 +48,7 @@ export const kayamkulam = {
     for (const u of [...put(g, 'achyuta', 1, GATE.x - 1, GATE.y + 4), ...put(g, 'wallarcher', 1, GATE.x - 2.5, GATE.y + 3, many(g, 9), 5)]) { u.fled = true; u.firm = 1; u.post = { x: u.x, y: u.y }; }
     // Kayamkulam: three lines before Krishnapuram
     LINES.forEach((L, n) => {
-      const k = many(g, L.k), wide = Math.ceil(k / 2), men = [...put(g, 'kollamnair', 1, O + 41, O + L.y, k, 1).map((u, i) => { u.x = O + 41.5 + ((i % wide) - (wide - 1) / 2) * 0.95; u.y = O + L.y + Math.floor(i / wide) * 1.05; return u; }), ...put(g, 'archer', 1, O + 41, O + L.y + 2, many(g, L.a), 1).map((u, i, all) => { u.x = O + 41.5 + (i - (all.length - 1) / 2) * 1.1; u.y = O + L.y + 2.3; return u; })];
+      const part = n === 1 ? SECOND[g.difficulty] : 1, k = many(g, L.k * part), wide = Math.ceil(k / 2), men = [...put(g, 'kollamnair', 1, O + 41, O + L.y, k, 1).map((u, i) => { u.x = O + 41.5 + ((i % wide) - (wide - 1) / 2) * 0.95; u.y = O + L.y + Math.floor(i / wide) * 1.05; return u; }), ...put(g, 'archer', 1, O + 41, O + L.y + 2, many(g, L.a * part), 1).map((u, i, all) => { u.x = O + 41.5 + (i - (all.length - 1) / 2) * 1.1; u.y = O + L.y + 2.3; return u; })];
       for (const u of men) { u.line = n + 1; u.firm = 1; u.post = { x: u.x, y: u.y }; u.dir = 6; } g.task.first.push(men.length);
     });
     for (const u of put(g, 'kayamraja', 1, O + 41.5, O + 60.5)) { u.fled = true; u.firm = 1; u.post = { x: u.x, y: u.y }; } // behind his lines. He is never struck: when they give way he sends for terms
@@ -56,7 +57,7 @@ export const kayamkulam = {
     put(g, 'nair', 0, CAMP.x - 5, CAMP.y + 3, GROUP * GROUPS, 9); put(g, 'nairarcher', 0, CAMP.x - 11, CAMP.y + 1, 12, 4); put(g, 'maravar', 0, CAMP.x + 5, CAMP.y + 3, 8, 4);
     for (const [p, dx] of [[SOUTHB, -1.2], [SOUTHB, 1.2], [EASTB, 0]]) for (const u of put(g, 'stockadegun', 0, p.x + dx, p.y)) { u.dir = 2; u.post = { x: u.x, y: u.y }; }
     for (const u of mine(g, 0)) if (u.def.hero) { u.maxHp = Math.round(u.maxHp * (g.difficulty === 'easy' ? 1.5 : 1.2)); u.hp = u.maxHp; }
-    g.events.push({ type: 'tour', places: [CAMP, TEST, YARD], stay: true });
+    g.events.push({ type: 'tour', places: [TEST, YARD, CAMP], stay: true });
   },
 
   judge(g) {
@@ -70,17 +71,24 @@ export const kayamkulam = {
     for (const u of mine(g, 0, 'stockadegun')) if (u.order && u.order.t !== 'attack') u.order = null; // the guns of the batteries stay where they are
     const D = mine(g, 0, 'delannoy')[0]; if (D) { D.fled = true; D.hp = D.maxHp; if (far(D, D.post) > 1.2) { if (!D.order || D.order.t !== 'move') g.cmdMove([D], D.post.x, D.post.y, false); } else still(D); }
 
+    if (POSTS[lvl]) for (const u of us) { // on Easy and Standard a man remembers where he was sent and goes back there when his fight is over: nobody stays under the walls of Kollam only because he ran after somebody
+      if (u.def.hero) continue; const o = u.order;
+      if (o && (o.t === 'move' || o.t === 'amove') && !o.auto && o.x !== undefined) u.place = [o.x, o.y];
+      else if (u.place && (!o || o.t === 'wait' || (o.auto && far(u, GATE) < 9)) && Math.hypot(u.x - u.place[0], u.y - u.place[1]) > 5 && (far(u, GATE) < 9 || !foes.some((v) => !v.fled && far(v, u) < 7))) { g.cmdMove([u], u.place[0], u.place[1], false); once('place', 'The men go back to their place when a fight is over.'); }
+    }
     // ---- the lines of Kollam: they shoot at whoever comes near, and nobody reaches them
     for (const u of mine(g, 1)) if (u.type === 'wallarcher' || u.type === 'achyuta' || u.type === 'kayamraja') { u.fled = true; const t = u.type === 'wallarcher' && nearest(us.filter((v) => far(v, u) < 8.4), u); if (t) { if (!u.order || u.order.id !== t.id) g.cmdAttack([u], t); } else if (far(u, u.post) > 1) { if (!u.order || u.order.t !== 'move') g.cmdMove([u], u.post.x, u.post.y, false); } else still(u); }
+    if (g.time > 14) once('guns', 'Three guns of Travancore stand in the two batteries before the Sima gate. Kollam’s men will come out at them. Archers and Maravars beside the guns keep them firing.', SOUTHB) && ping(g, EASTB);
     if (g.time > 3) once('go', 'Send a few men to the Sima gate of Kollam and see how the walls answer. A few, not all.', TEST);
     const before = us.filter((u) => far(u, TEST) < TESTR).length; T.before = before;
     if (us.some((u) => far(u, TEST) < 9.5)) once('walls', 'The walls of Kollam are strong. Achyuta Variyar is on them.', GATE, true);
     if (!T.tested) {
       if (before >= TESTMEN) T.test += dt;
-      if (T.test >= TESTSECS) { T.tested = g.time; say(g, 'Nobody gets in today. The men are called back to save them.', true); ping(g, CAMP); }
+      if (T.test >= TESTSECS[lvl]) { T.tested = g.time; say(g, 'Nobody gets in today. The men are called back to save them.', true); ping(g, CAMP); }
     } else {
       if (g.time > T.tested + 7) once('lannoy', 'De Lannoy asks for two minutes with every group.', YARD);
-      if (g.time > T.tested + 13) once('how', `Stand twelve Nair swordsmen in the drill yard and leave them there. The others keep Kollam’s men away from the yard and the batteries.`, YARD);
+      if (g.time > T.tested + 13) once('how', NEED[lvl] < GROUPS ? 'Stand twelve Nair swordsmen in the drill yard and leave them there. Two groups must be drilled, and a third is better. The archers and the Maravars keep Kollam’s men away from the yard and the batteries.' : 'Stand twelve Nair swordsmen in the drill yard and leave them there. All the swordsmen are needed for the drill. The archers and the Maravars keep Kollam’s men away from the yard and the batteries.', YARD);
+      if (us.some((u) => u.order && u.order.t === 'attack' && !u.order.auto && (g.byId.get(u.order.id) || {}).kind === 'building')) once('nogate', 'The gate and the walls of Kollam cannot be broken today. Bring the men away from them.', GATE, true);
       const under = us.filter((u) => far(u, TEST) < TESTR + 3);
       if (g.time > T.tested + 16 && g.time < T.tested + 60 && under.length >= 3) once('stay', 'Your men are still under the walls, and the arrows do not stop. Bring them away.', TEST, true);
       if (g.time > T.tested + 24 && g.time < T.tested + 60 && under.length >= 10 && !T.rush) { T.rush = 1; const men = [...put(g, 'kollamnair', 1, GATE.x, GATE.y - 1.5, many(g, 18), 6), ...put(g, 'archer', 1, GATE.x, GATE.y - 0.5, many(g, 5), 5)]; for (const u of men) u.sally = 9; T.rushed = men.length; say(g, 'The Sima gate opens, and Kollam’s men fall on those who stayed under the wall!', true); ping(g, GATE); } // who stays is not only shot at
@@ -99,18 +107,18 @@ export const kayamkulam = {
         if (T.drill > 25) once('load' + k, 'The Nairs load and wait for the word.', YARD);
         if (T.drill >= DRILL) {
           for (const u of group) { const [m] = put(g, 'guardmusket', 0, u.x, u.y); if (m) { m.squad = k; m.hp = Math.max(1, Math.round(m.maxHp * u.hp / u.maxHp)); } leave(g, u); }
-          T.groups = k; T.drill = 0; ping(g, YARD); say(g, READY[k - 1]); if (k === GROUPS) { ping(g, FIELD); say(g, 'All three groups are drilled. Now one fires while two load.'); }
+          T.groups = k; T.drill = 0; ping(g, YARD); say(g, READY[k - 1]); if (k === NEED[lvl] && k < GROUPS) { ping(g, FIELD); say(g, 'Two groups are drilled. Now one fires while the other loads. The army can go north, to the open field before Krishnapuram. A third group makes the line stronger.'); } if (k === GROUPS) { ping(g, FIELD); say(g, 'All three groups are drilled. Now one fires while two load.'); }
         }
       } else T.stopped = 0;
     }
     // a drilled group fires together: whoever has loaded waits a moment for the others
     for (let k = 1; k <= T.groups; k++) { const sq = mine(g, 0, 'guardmusket').filter((u) => u.squad === k), late = sq.filter((u) => u.cooldown > 0.05 && u.cooldown < 1.3); if (late.length) { const w = Math.max(...late.map((u) => u.cooldown)); for (const u of sq) if (u.cooldown < w && u.cooldown < 1.3) u.cooldown = w; } }
 
-    if (T.groups >= GROUPS) for (const u of mine(g, 0, 'guardmusket')) if (u.cooldown > 0.3) u.cooldown = Math.max(0.3, u.cooldown - dt * RANKS[lvl]); // fire by ranks
+    if (T.groups >= NEED[lvl]) for (const u of mine(g, 0, 'guardmusket')) if (u.cooldown > 0.3) u.cooldown = Math.max(0.3, u.cooldown - dt * RANKS[lvl]); // fire by ranks
 
     // ---- Kollam's men come out of the gate
     const s = SALLIES[T.sally];
-    if (s && T.base && !T.out && g.time > T.base + s.t) {
+    if (s && T.base && !T.out && g.time > T.base + s.t + LATER[lvl]) {
       T.sally++; const men = [...put(g, 'kollamnair', 1, GATE.x, GATE.y - 1.5, many(g, s.k), 5), ...put(g, 'archer', 1, GATE.x, GATE.y - 0.5, many(g, s.a), 5)]; for (const u of men) u.sally = T.sally; T.came.push(men.length);
       say(g, T.sally === 1 ? 'Kollam’s men are coming out of the Sima gate, at the batteries!' : T.sally === SALLIES.length ? 'Kollam’s men are coming out once more, more than before.' : 'Kollam’s men are coming out of the gate again.', true); ping(g, GATE);
     }
@@ -157,14 +165,15 @@ export const kayamkulam = {
     if (!T.tested) out.push({ ...TEST, r: TESTR, bad: T.before > 0 });
     else if (T.groups < GROUPS && mine(g, 0, 'nair').length) out.push({ ...YARD, r: YARDR, bad: !!T.stopped });
     if (T.open && !T.yield) out.push({ ...FIELD, r: 7 });
+    if (!T.out && T.sally < SALLIES.length && (g.time < 60 || T.tested)) out.push({ ...SOUTHB, r: 3 }, { ...EASTB, r: 3 });
     return out;
   },
   tasks(g) {
     const T = g.task, K = mine(g, 0, 'marthanda')[0], lvl = g.difficulty, out = [];
-    out.push(T.tested ? 'The walls of Kollam are tested: nobody gets in today' : { text: `Test the walls of Kollam: ${Math.min(T.before || 0, TESTMEN)} of ${TESTMEN} men before the Sima gate`, bar: T.test / TESTSECS });
-    if (T.tested || T.groups) out.push({ text: `Drill the men with De Lannoy: ${T.groups} of ${GROUPS} groups ready${T.drill > 0 ? `, this one in ${clock(Math.max(0, DRILL - T.drill))}` : ''}`, bar: (T.groups + T.drill / DRILL) / GROUPS, bad: !!T.stopped });
+    out.push(T.tested ? 'The walls of Kollam are tested: nobody gets in today' : { text: `Test the walls of Kollam: ${Math.min(T.before || 0, TESTMEN)} of ${TESTMEN} men before the Sima gate`, bar: T.test / TESTSECS[lvl] });
+    if (T.tested || T.groups) out.push({ text: `Drill the men with De Lannoy: ${T.groups} of ${GROUPS} groups ready${NEED[lvl] < GROUPS ? ' (two are enough)' : ''}${T.drill > 0 ? `, this one in ${clock(Math.max(0, DRILL - T.drill))}` : ''}`, bar: (T.groups + T.drill / DRILL) / GROUPS, bad: !!T.stopped });
     else out.push('Drill the men with De Lannoy');
-    out.push(T.yield ? 'Kayamkulam’s line has given way: offer peace' : T.out ? { text: `Win the open battle and make Kayamkulam give up: ${T.broke} of 3 lines broken`, bar: T.broke / 3 } : T.open ? `Win the open battle: Kayamkulam marches on the camp in ${clock(Math.max(0, MARCH[lvl] - g.time))}` : 'Win the open battle and make Kayamkulam give up');
+    out.push(T.yield ? 'Kayamkulam’s line has given way: offer peace' : T.out ? { text: `Win the open battle and make Kayamkulam give up: ${T.broke} of 3 lines broken`, bar: T.broke / 3 } : `Win the open battle: Kayamkulam marches on the camp in ${clock(Math.max(0, MARCH[lvl] - g.time))}`);
     out.push({ text: `Maharaja Marthanda Varma${health(K)}`, bar: K ? K.hp / K.maxHp : 0 });
     return out;
   },
@@ -172,6 +181,6 @@ export const kayamkulam = {
 
   ending(g) {
     if (g.over === 'victory') return ['Kayamkulam yields', 'Kayamkulam had yielded. Now its people belonged to Travancore, and they had to be treated well.'];
-    return [{ king: 'Maharaja Marthanda Varma is wounded and carried away', few: 'Too few are left' }[g.task.end] || 'The day is lost', g.task.groups >= GROUPS ? 'The drill was not at fault. The men met the lines scattered, and too few stood together when the last line came on.' : 'Courage alone was not enough. Give De Lannoy more time with the men before they go north.']; // all three groups drilled: the given text would blame the drill wrongly
+    return [{ king: 'Maharaja Marthanda Varma is wounded and carried away', few: 'Too few are left' }[g.task.end] || 'The day is lost', g.task.groups >= NEED[g.difficulty] ? 'The drill was not at fault. The men met the lines scattered, and too few stood together when the last line came on.' : 'Courage alone was not enough. Give De Lannoy more time with the men before they go north.']; // all three groups drilled: the given text would blame the drill wrongly
   },
 };
