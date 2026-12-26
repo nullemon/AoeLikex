@@ -22,6 +22,11 @@ Made in Blender by our own scripts (tools/blender/portrait.py for the heads, too
 
 | Hero | Is there a likeness? | What we followed |
 |---|---|---|
+| Chandragupta, young | None known to us | Face ours. White cotton dress and turban, upper cloth over the shoulder, bare feet: Nearchus in Arrian, Indica 16. Turban with a knot in front: reliefs of Bharhut, which are later. Clay beads ours |
+| Samrat Chandragupta Maurya | None known to us | The same man, older. White cloth with gold: Curtius Rufus 8.9 on the dress of Indian kings; earrings and sunshade: Arrian, Indica 16. Moustache and gold band ours |
+| Chanakya | None known to us; only later legends describe him | Legends call him no handsome man and tell of a lock of hair that he left untied. Face ours; plain white cloth, no gold, no religious sign |
+| Bhaddasala | None known to us; the Milindapanha gives only his name | Everything ours |
+| King Seleucus | Yes: his coins, and a bronze head from Herculaneum said to be his | Broad face, clean shaven, curls and royal band after descriptions; no picture was copied |
 | King Alexander | Yes, on the coins of his generals and in later sculpture | Clean shaven, hair rising over the brow, royal band; from memory |
 | Peshwa Bajirao | A print after a painting of the 18th century | A description of it only |
 | Nizam ul-Mulk | Portrait of about 1745, British Library | A description of it only |

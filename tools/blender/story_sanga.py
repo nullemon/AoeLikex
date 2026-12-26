@@ -114,8 +114,8 @@ def khatoli_story_3(folder):
     """Maharana Sanga pulls his belt tight round the saddle bow, and his riders do the same."""
     s = Scene('khatoli_story_3', 4021)
     for i, (w, x, y, k, t) in enumerate((('sanga_mail', 480, 1384, 1.0, .05), ('mewar_mail', 1120, 1340, .76, .26), ('mewar', 1420, 1300, .62, .12))):
-        f = saddle((x, y), k); q = [f(*p) for p in ((36, -560), (120, -540), (200, -500), (238, -452))]; s.pale = 1. - .08 * i
-        mounted(s, w, (x, y), k, False, near=((-96, -640), (32, -566)), far=((130, -640), (150, -536)), hands=('fist', 'fist'), turns=(.1, .2), legs='stand', tone=t, hseed=6 + i, reins=False, head=dict(face=dict(SF, mature=.4)) if not i else {}, tilt=14, lean=4, seed=4022 + i)
+        f = saddle((x, y), k); s.pale = 1. - .08 * i
+        mounted(s, w, (x, y), k, False, near=((-96, -640), (32, -566)), far=((130, -640), (150, -536)), hands=(('fist', lambda f=f, k=k: pl.rope(s, [f(8, -548), f(60, -546), f(106, -516)], 7. * k, .06), 6 * k), ('fist', lambda f=f, k=k: pl.rope(s, [f(106, -516), f(150, -502), f(178, -462), f(186, -392)], 7. * k, .06), 6 * k)), turns=(.1, .2), legs='stand', tone=t, hseed=6 + i, reins=False, head=dict(face=dict(SF, mature=.4)) if not i else {}, tilt=14, lean=4, seed=4022 + i)
     s.pale = .6; s.army(1110, 60, 1580, 16, 60, .3, flags=3, foot=.4, flip=True); far_(s, [1050, 1046, 1052, 1044, 1050, 1046, 1052]); GR(s, 1394); foot_(s, (60, 860, 1590)); end(s, folder)
 def khatoli_truth_1(folder):
     """A young Lodi prince sits by a camp fire with his hands free, and an older Rajput holds out a blanket to him."""
@@ -145,12 +145,12 @@ def dholpur_story_2(folder):
     """Three drummers beside three drums each wait for the other to begin."""
     s = Scene('dholpur_story_2', 4071)
     for i, (x, y, k, fl, age, dx) in enumerate(((300, 1384, .96, False, 1, 1), (860, 1330, .80, False, 0, -1), (1430, 1370, .92, True, 0, 1))):
-        d = -1 if fl else 1; s.pale = 1. - .06 * (i == 1); hx = lambda p: (x + d * p[0] * k, y + p[1] * k); st = lambda p: (lambda: pl.stick(s, hx(p), (hx(p)[0] + d * 130 * k, hx(p)[1] - 60 * k), 6 * k, .4)); a, b_ = (60, -530), (180, -560)
-        one(s, 'drummer', (x, y), k, fl, ((-104, -610), a), ((120, -620), b_), (('fist', st(a), 4), ('fist', st(b_), 4)), (.0, .0), head=dict(moustache=('down', 'up', None)[i], age=age, tone=(.02, .14, .06)[i]), coat=(.06, .22, .12)[i], look_back=i == 1, seed=4072 + i); pl.drum(s, x + d * 230 * k, y - 230 * k, 120 * k)
+        d = -1 if fl else 1; s.pale = 1. - .06 * (i == 1); hx = lambda p: (x + d * p[0] * k, y + p[1] * k); st = lambda g: (lambda: (s.part([(hx(g)[0] + d * 150 * k + 9 * k * math.cos(t), hx(g)[1] + 50 * k + 9 * k * math.sin(t)) for t in np.linspace(0, 6.28, 9)[:-1]], .3, 2., (), .2, 4), pl.stick(s, (hx(g)[0] - d * 48 * k, hx(g)[1] - 16 * k), (hx(g)[0] + d * 150 * k, hx(g)[1] + 50 * k), 4.5 * k, .3, 1.8))); a, b_ = (60, -530), (180, -560)
+        one(s, 'drummer', (x, y), k, fl, ((-104, -610), a), ((120, -620), b_), (('fist', st((90, -515)), 4), ('fist', st((204, -536)), 4)), (.0, .0), head=dict(moustache=('down', 'up', None)[i], age=age, tone=(.02, .14, .06)[i]), coat=(.06, .22, .12)[i], look_back=i == 1, seed=4072 + i); pl.drum(s, x + d * 230 * k, y - 230 * k, 120 * k)
     s.pale = .6; [pl.camp(s, y, a, b_, 4, h, seed=5 + i, smoke=0) for i, (y, a, b_, h) in enumerate(((1130, 40, 330, 64), (1090, 620, 900, 54), (1120, 1250, 1610, 64)))]; far_(s, [1020, 1010, 1024, 1006, 1020, 1010, 1024]); GR(s, 1396); foot_(s, (60, 640, 1590)); end(s, folder, 380, 72)
 def dholpur_story_3(folder):
     """Mian Husain hears a noise from the next camp, tilts his head and goes on eating."""
-    s = Scene('dholpur_story_3', 4081); k = 1.12; at = (560, 1340); p = (170, -350); one(s, 'husain', at, k, False, ((-104, -260), (0, -200)), ((150, -250), p), ('open', ('open', lambda: bread(s, (at[0] + (p[0] + 34) * k, at[1] + (p[1] - 40) * k), 40, 1), 0)), (.1, .0), pose='sit', tilt=-14, seed=4082)
+    s = Scene('dholpur_story_3', 4081); k = 1.12; at = (560, 1340); p = (190, -360); one(s, 'husain', at, k, False, ((-104, -260), (0, -200)), ((150, -250), p), ('open', ('fist', lambda: bread(s, (at[0] + 222 * k, at[1] - 420 * k), 50), 5)), (.1, .0), pose='sit', tilt=-14, seed=4082)
     s.pale = 1.; bread(s, (960, 1296), 70); pl.pot(s, 1090, 1320, 44, .3); s.part([(860, 1310, 1), (1200, 1306, 1), (1170, 1340), (890, 1344)], .2, 3., (), .24, 10); pl.carpet(s, 160, 1300, 1330, 1412, .04); s.pale = .7; pl.awning(s, 600, 1300, 1000, 960); s.pale = .6; s.hill([(1140, 1180), (1260, 1060), (1420, 1010), (1560, 1050), (1680, 1130), (1680, 1180)], .16, 3., 16, 6, 5); [pl.smoke_(s, (x, 1040), 420, 5 + i, .24, .2) for i, x in enumerate((1360, 1480))]; far_(s, [1120, 1110, 1124, 1106, 1120, 1110, 1124]); GR(s, 1398); end(s, folder)
 def dholpur_story_4(folder):
     """Maharana Sanga lifts his one arm with the sword, and all his men lift theirs at the same moment."""
@@ -158,9 +158,9 @@ def dholpur_story_4(folder):
     for i, (x, y, q) in enumerate(((820, 1370, .86), (1080, 1350, .80), (1310, 1330, .74), (1510, 1310, .68))): s.pale = .95 - .05 * i; one(s, ('mewar_mail', 'mewar')[i % 2], (x, y), q, False, ((-150, -760), (-130, -890)), ((112, -620), (140, -500)), (armed(s, (x, y), q, False, (-130, -890), a), 'open'), (-.1, .1), step=.4, sword=False, seed=4093 + i)
     s.pale = .6; bank(s, [(-20, 1392, 1), (-20, 1010), (160, 990), (330, 1030), (400, 1130), (470, 1392, 1)], .16, 5); bank(s, [(1000, 1392, 1), (1060, 1110), (1200, 1010), (1420, 980), (1660, 990), (1660, 1392, 1)], .16, 8); far_(s, [960, 950, 964, 946, 960, 950, 964]); GR(s, 1396); end(s, folder)
 def dholpur_truth_1(folder):
-    """Maharana Sanga stops his horse beside a big drum that was left behind and lays his hand on the skin to quiet it."""
-    s = Scene('dholpur_truth_1', 4101); at = (640, 1384); k = 1.0; w = saddle(at, k); sangarides(s, at, k, False, ((-60, -560), (100, -430)), 'open', .5, lean=16, tilt=20, tone=.05, seed=4102); c = w(120, -390); pl.drum(s, c[0] + 60, 1210, 190)
-    s.pale = .7; s.part([(1130, 1290, 1), (1210, 1120), (1300, 1010, 1), (1360, 1130), (1470, 1190), (1580, 1290, 1), (1440, 1276), (1330, 1296), (1220, 1280)], .08, 3.2, [([(1300, 1016), (1280, 1150), (1240, 1276)], [.4, 2.2, .4]), ([(1306, 1020), (1360, 1180), (1430, 1270)], [.4, 2., .4]), ([(1360, 1134), (1420, 1220), (1540, 1280)], [.4, 1.8, .4])], .28, 30); pl.stick(s, (1296, 1290), (1300, 960), 8, .4); s.pale = .5; pl.camp(s, 1130, 60, 420, 4, 60, seed=7, smoke=0); far_(s, [1040, 1030, 1044, 1026, 1040, 1030, 1044]); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder, 360, 73)
+    """Maharana Sanga has got off his horse beside a big drum that was left behind and lays his hand on the skin to quiet it."""
+    s = Scene('dholpur_truth_1', 4101); sanga(s, (460, 1384), 1.06, False, ((-40, -600), (150, -420)), 'open', .3, who='sanga_mail', lean=14, tilt=18, step=.4, seed=4102); s.part([(780 + 288 * math.cos(a), 1015 + 62 * math.sin(a)) for a in np.linspace(0, 6.2832, 25)[:-1]], .10, 3.4, [([(600, 1000), (740, 978), (930, 992)], [.4, 1.6, .4]), ([(650, 1040), (800, 1056), (960, 1036)], [.4, 1.4, .4])], .16, 30, deco=lambda: band(s.P, [(780 + 268 * math.cos(a), 1015 + 52 * math.sin(a)) for a in np.linspace(.05, 3.09, 14)], 10, 22, m='stud')); pl.drum(s, 780, 1392, 290); s.horse((1330, 1356), .62, False, legs='stand', tone=.05, seed=6, cloth=True)
+    s.pale = .5; pl.camp(s, 1130, 60, 420, 4, 60, seed=7, smoke=0); far_(s, [1040, 1030, 1044, 1026, 1040, 1030, 1044]); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder, 360, 73)
 def dholpur_truth_2(folder):
     """Mian Husain sits on his horse on a hill, his hands on the saddle, and looks on."""
     s = Scene('dholpur_truth_2', 4111); mounted(s, 'husain', (520, 1120), .86, False, near=((-100, -610), (60, -540)), far=((112, -620), (130, -540)), hands=('open', 'open'), turns=(.2, .3), legs='stand', tone=.06, hseed=6, tilt=10, seed=4112); s.pale = .9; mounted(s, 'afghan', (190, 1110), .60, False, legs='stand', tone=.3, hseed=8, seed=4113); s.pale = 1.
@@ -184,12 +184,12 @@ def gagron_story_2(folder):
     s.pale = .6; pl.water(s, 1130, 1200, 700, 1620, .14, 24); ranthambore(s, 960, 1640, 800, 1130, 30, 7); far_(s, [1060, 1050, 1064, 1046, 1060, 1050, 1064]); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder)
 def gagron_story_3(folder):
     """Maharana Sanga pushes down the spear of one of his own men with his sword before Mahmud, who has nobody left beside him."""
-    s = Scene('gagron_story_3', 4151); at = (500, 1384); k = 1.02; p = (120, -520); sanga(s, at, k, False, ((-70, -590), p), armed(s, at, k, False, p, .16, 400), .0, who='sanga_mail', step=.6, seed=4152); s.spear((1010, 1240), (130, 960), 6.5, 110)
-    s.pale = .95; one(s, 'mewar', (180, 1350), .90, False, ((-104, -560), (-60, -440)), ((140, -560), (180, -400)), ('fist', 'fist'), (.3, .3), step=.8, lean=6, tilt=6, sword=False, seed=4153); s.pale = 1.; one(s, 'mahmud', (1320, 1384), 1.0, True, ((-120, -610), (-130, -470)), ((112, -620), (150, -510)), ('open', 'open'), (.1, .1), tilt=-4, seed=4154)
+    s = Scene('gagron_story_3', 4151); at = (500, 1384); k = 1.02; p = (120, -520); sanga(s, at, k, False, ((-70, -590), p), armed(s, at, k, False, p, .16, 400), .0, who='sanga_mail', step=.6, seed=4152); L = lambda t: (20 + 990 * t, 954 + 286 * t)
+    s.pale = .95; one(s, 'mewar', (180, 1350), .90, False, ((-104, -560), (-60, -440)), ((140, -540), (180, -373)), (('fist', lambda: pl.stick(s, L(0), L(.222), 6.5, .5), 6), ('fist', lambda: s.spear(L(1), L(.218), 6.5, 110), 6)), (.3, .3), step=.8, lean=6, tilt=6, sword=False, seed=4153); s.pale = 1.; one(s, 'mahmud', (1320, 1384), 1.0, True, ((-120, -610), (-130, -470)), ((112, -620), (150, -510)), ('open', 'open'), (.1, .1), tilt=-4, seed=4154)
     s.pale = .6; s.army(1140, 60, 760, 9, 90, .26, flags=1, foot=.4); s.pale = 1.; s.dust(960, 1190, .4); s.dust(860, 1040, .2); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder)
 def gagron_truth_1(folder):
-    """Mahmud has one foot in the stirrup and points forward; the old general from Gujarat asks him to wait."""
-    s = Scene('gagron_truth_1', 4161); one(s, 'mahmud', (470, 1384), 1.0, False, ((-104, -620), (-60, -500)), ((140, -700), (270, -720)), ('open', 'point'), (.1, .0), feet=((-60, 0), (120, -240)), tilt=-4, lean=-3, seed=4162); s.horse((560, 1384), .94, False, legs='stand', tone=.05, seed=6, cloth=True); one(s, 'gujgeneral', (1400, 1384), .98, True, ((-100, -620), (30, -660)), ((130, -610), (210, -600)), ('open', 'open'), (-.2, -.3), tilt=6, seed=4163)
+    """Mahmud stands by his saddled horse and points forward; the old general from Gujarat asks him to wait."""
+    s = Scene('gagron_truth_1', 4161); one(s, 'mahmud', (470, 1384), 1.0, False, ((-104, -620), (-60, -500)), ((140, -700), (270, -720)), ('open', 'point'), (.1, .0), step=.7, tilt=-4, lean=-3, seed=4162); s.horse((560, 1384), .94, False, legs='stand', tone=.05, seed=6, cloth=True); one(s, 'gujgeneral', (1400, 1384), .98, True, ((-100, -620), (30, -660)), ((130, -610), (210, -600)), ('open', 'open'), (-.2, -.3), tilt=6, seed=4163)
     s.pale = .6; s.army(1140, 60, 420, 5, 110, .3, flags=1, foot=0.); s.army(1130, 1000, 1240, 5, 100, .3, foot=0.); far_(s, [1050, 1040, 1054, 1036, 1050, 1040, 1054]); GR(s, 1396); foot_(s, (60, 1150, 1590)); end(s, folder, 360, 75)
 def gagron_truth_2(folder):
     """Mahmud lies in Maharana Sanga's own tent, and Sanga sits on the floor beside him, as low as his guest."""
@@ -231,10 +231,10 @@ def tab(s, x0, x1, tower=False, y=1110):
     if tower: pl.stick(s, (x0 + w * .55, y - 230), (x0 + w * .55, y - 430), 13, .3); s.part(pl.box(x0 + w * .55 - 24, y - 446, x0 + w * .55 + 24, y - 428), .3, 2., (), .2, 4)
     [pl.bastion(s, x, y - 196, 60, 22, None, .2, line=2., seed=int(x)) for x in np.linspace(q[0][0] + 20, q[1][0] - 20, 5)]; pl.wall(s, q[0], q[1], 44, 44, 4, .18, 'round', 18, 2., 3); s.hill([(x0, y), (x0 + w * .06, y - 110), (x0 + w * .15, y - 200), (x0 + w * .5, y - 206), (x1 - w * .07, y - 208), (x1 - w * .02, y - 110), (x1 + 20, y)], .16, 3., 26, 8, 5)
 def bayana_truth_1(folder):
-    """Scouts of Babur lie in the grass and see Rajput riders before every gate."""
-    s = Scene('bayana_truth_1', 4231); s.pale = 1.; grass_(s, 30, 1600, 1424, 130, 130, 3)
-    for i, (x, y, k, w) in enumerate(((640, 1392, .92, 'turani'), (1230, 1384, .86, 'turani2'))): lying(s, w, (x, y), k, 4232 + i)
-    s.pale = .8; [mounted(s, 'mewar', (x, 1110), .24, fl, legs='stand', tone=t, seed=4234 + i) for i, (x, fl, t) in enumerate(((860, True, .06), (1090, False, .3), (1350, True, .1), (1540, False, .2)))]; s.pale = .7; tab(s, 700, 1660, True, 1080); [s.part(pl.arch(x, 1080, 34, 60), .7, 2., (), .1, 4) for x in (950, 1230, 1470)]; s.pale = .8; far_(s, [1050, 1040, 1054, 1036, 1050, 1040, 1054]); s.ground(1130, 640, 1600, 10, .3); end(s, folder, 400, 77)
+    """Scouts of Babur crouch in the grass and see Rajput riders before every gate."""
+    s = Scene('bayana_truth_1', 4231); grass_(s, 20, 900, 1424, 190, 90, 3)
+    one(s, 'turani', (620, 1384), .92, False, ((-60, -400), (60, -330)), ((150, -450), (290, -470)), ('open', 'point'), (.1, .0), pose='kneel', lean=14, tilt=-4, seed=4232); one(s, 'turani2', (270, 1376), .86, False, ((-100, -400), (-20, -300)), ((110, -440), (150, -330)), ('open', 'open'), (.1, .0), pose='kneel', lean=16, tilt=-4, seed=4233)
+    s.pale = .8; [mounted(s, 'mewar', (x, 1110), .24, fl, legs='stand', tone=t, seed=4234 + i) for i, (x, fl, t) in enumerate(((980, True, .06), (1180, False, .3), (1380, True, .1), (1560, False, .2)))]; s.pale = .7; tab(s, 700, 1660, True, 1080); [s.part(pl.arch(x, 1080, 34, 60), .7, 2., (), .1, 4) for x in (950, 1230, 1470)]; s.pale = .8; far_(s, [1050, 1040, 1054, 1036, 1050, 1040, 1054]); s.ground(1130, 640, 1600, 10, .3); end(s, folder, 400, 77)
 def lying(s, who, at, k, seed):
     """A man flat on the ground on his elbows, the head up, looking to the right."""
     x, y = at; q = WHO[who]; P = lambda *p: [(x + a * k, y + b_ * k, *c) for a, b_, *c in p]; ln = 3.3 * k ** .5; c = q['coat']; s.head((x + 92 * k, y - 236 * k), .17 * k, 0., False, seed=seed, **q['head'])
@@ -282,8 +282,8 @@ def khanwa_truth_1(folder):
     s.pale = .8; [pl.puffs_(s, (x, y), h, w, i, .22) for i, (x, y, h, w) in enumerate(((160, 1040, 420, 420), (480, 1000, 460, 420), (820, 1010, 300, 300)))]; s.pale = 1.; s.dust(1010, 1200, .24); GR(s, 1396); foot_(s, (60, 960, 1590)); end(s, folder)
 def khanwa_truth_2(folder):
     """Ajja climbs on the elephant and takes the seat under the royal umbrella; six men carry a closed litter away."""
-    s = Scene('khanwa_truth_2', 4311); at = (380, 1384); k = .70; on = s.mount(at, k, False); u = on((500, 80)); pl.umbrella(s, u[0] - 20, u[1] - 640, u[1], 170, saffron=.5); onelephant(s, at, k, 'ajja', driver='driver', legs='stand', seed=4312, m=.66, near=((-70, -260), (40, -210)), far=((110, -240), (190, -190)), hands=('open', 'open'))
-    s.pale = .92; X, Y, q = 1290, 1380, .54; [one(s, 'bearer', (X + dx * q, Y - dy), q * .60 / .64, False, ((-20, -640), (20, -800)), ((112, -620), (140, -500)), ('fist', 'open'), (-.4, .1), step=1., tilt=8, seed=4313 + i) for i, (dx, dy) in enumerate(((-560, 0), (-420, 0), (-300, 14), (330, 14), (440, 0), (560, 0)))]; closed(s, X, Y, q)
+    s = Scene('khanwa_truth_2', 4311); at = (335, 1384); k = .70; on = s.mount(at, k, False); u = on((500, 80)); pl.umbrella(s, u[0] - 20, u[1] - 640, u[1], 170, saffron=.5); onelephant(s, at, k, 'ajja', driver='driver', legs='stand', seed=4312, m=.66, near=((-70, -260), (40, -210)), far=((110, -240), (190, -190)), hands=('open', 'open'))
+    s.pale = .92; X, Y, q = 1348, 1380, .50; closed(s, X, Y - 100, q); [one(s, 'bearer', (X + dx * q, Y - dy), q * .64 / .64, False, ((-104, -620), (-70, -500)), ((112, -620), (140, -500)), ('open', 'open'), (.1, .1), step=1., tilt=8, seed=4313 + i) for i, (dx, dy) in enumerate(((-560, 0), (-420, 0), (-300, 14), (330, 14), (440, 0), (560, 0)))]
     s.pale = .6; s.army(1130, 700, 1600, 14, 80, .28, flags=2, foot=.0, flip=True); s.pale = 1.; s.dust(1010, 1160, .3); GR(s, 1396); foot_(s, (60, 800, 1590)); end(s, folder)
 def closed(s, x, y, k):
     """A litter with its curtains drawn."""
