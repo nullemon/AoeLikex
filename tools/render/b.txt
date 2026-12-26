@@ -797,3 +797,12 @@ mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft satyashraya_story_1
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft ganges_truth_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story saktivarman_truth_1
+mkdir -p render-out/bahlolkhan && python3 tools/blender/heroes.py render-out/bahlolkhan bahlolkhan:4
+mkdir -p render-out/hambirrao && python3 tools/blender/heroes.py render-out/hambirrao hambirrao:2
+mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:0
+mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:6
+mkdir -p render-out/shivajiraja && python3 tools/blender/maratha.py render-out/shivajiraja shivajiraja:4
+mkdir -p render-out/muhammadkhan && python3 tools/blender/footheroes.py render-out/muhammadkhan muhammadkhan:2
+mkdir -p render-out/axeman && python3 tools/blender/footheroes.py render-out/axeman axeman:0
+mkdir -p render-out/axeman && python3 tools/blender/footheroes.py render-out/axeman axeman:6
+mkdir -p render-out/miner && python3 tools/blender/footheroes.py render-out/miner miner:4
