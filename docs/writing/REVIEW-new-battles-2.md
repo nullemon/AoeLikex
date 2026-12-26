@@ -59,7 +59,27 @@ Text rules: no certain breach seen. Doubtful: "the city falls in 0:40" (a place,
 
 Not seen: the sheets "Between the walls" and "The Rani is led from the wall"; the better victory "King Mahadeva rides home"; the attack over the filled ditch on the south wall.
 
-*`chandupatla`: still being played.*
+### The Old Queen (`chandupatla`)
+Medium. Try 1: won at 8:20, "Evening". 34 soldiers still stood (at least 10 were needed), 22 men lost, 8 had run away.
+Slow newcomer: **yes**, in the first or second try. I gave about ten orders in eight minutes. The only hard step is the road to Warangal.
+Honest note: while looking up the second battle I had already seen, by accident, the comment about "soldiers who can see her" and the list of attacks of this one. I played by the story and the hint, but I was not quite as blind as a real newcomer.
+
+1. **The victory text does not fit what happened.** (looks wrong) I held the camp to the last second, Amba-deva's horsemen were beaten, 34 men stood around the Rani. The sheet says: "It was evening. The camp was lost, but the Rani's grandson had the kingdom, and he had time." There is only this one text for every win (js/missions/rudrama.js:405). The player reads: all that holding was for nothing. *Idea:* a second text when 20 or more still stand, for example: "It was evening. The camp still stood, and the messenger was far away."
+2. **The two tasks pull against each other, and nobody says what to do about it.** (confusing) The riders on the road stand just outside the Rani's ring. I sent all 8 horsemen: they struck down 5 of the 6 riders and then ran away, all that were left of them, before I could give two more orders (2:26 sent, 2:38 "The men on the road are running", 2:47 all gone). A pressed man holds only 14.5 seconds without her, and half of that when he is wounded (rudrama.js:315). The answer is to carry the Rani herself, or the general, a little to the north. The first message that says so ("The left side is giving way. Go there, and they will turn round.") came at 2:54, after the horsemen were gone, and it is about the other side. *Idea:* when the riders shut the road: "Carry the Rani a little to the north, then her men there will stand."
+3. **"Bring the messenger to the road to Warangal" stands in the panel from the first second, but he will not go before 2:30.** (confusing) Until then one looks for him and does not find him among the small pictures. (rudrama.js:372 and 398) *Idea:* write "The letter is being written: 2:20" until then.
+4. **The third line of the panel reads oddly.** (confusing) "No soldier near the Rani runs away: 64 stand (least 10), 0 have run". It is a rule and a number in one, and it turns red with 53 men standing. *Idea:* "Soldiers who stand: 53 (at least 10). Near the Rani nobody runs."
+5. **The ring of the general is not explained.** (small) A second white ring goes with Mallikarjuna-nayaka. I found out only from the text of his picture. *Idea:* say it once: "Men near Mallikarjuna-nayaka do not run either."
+6. **The general leaves his place by himself.** (small) At 6:17 he and a third of the men stood far to the right, out of sight of the Rani, because they had followed an enemy. It cost some men who ran. *Idea:* let men inside the ring go back into it when the fight is over.
+7. **Riders for the messenger come out of nowhere** ("Riders from behind the village!", rudrama.js:375) when he is almost there. (small) With men on the road he got through at 3:15, so it was exciting, not unfair. After that, nearly five minutes are only waiting and holding.
+8. **Attacks from the right and left have no words.** (small) Only "Your people are under attack". The front, the riders and Amba-deva himself are announced.
+
+There was no defeat, so there is no defeat sheet to compare. From the code: "The camp is empty" and "The road is shut" name the true cause in both cases. One gap: if evening comes and the messenger is still in the camp, the sheet says he "did not get through", which is right.
+
+What was good: the white ring around the Rani explains the whole battle at one look; "They have seen the Rani. They turn round and stand." is the best message of the three battles; the light fades towards evening; I saw nobody strike at her, and no text shows her as beaten.
+
+Text rules: messages and goals are clean. For the owner to decide: the truth part says that she "had died", that Amba-deva's men "killed them", and "killing an old woman would have shamed him" (rudrama.js:329). It is history, outside title, goal and message, but it is the plainest telling of her death in the game. The general is "Mallikarjuna" without his title in one message ("Mallikarjuna asks the Rani once more to go", rudrama.js:322), and "the Rani" stands without her name in most messages and in both defeat texts. "1 riders hold it" is wrong English (rudrama.js:398).
+
+Not seen: both defeats; what happens when the general is wounded; what happens when the messenger is caught.
 
 ## Samrat Skandagupta
 
