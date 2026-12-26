@@ -602,3 +602,4 @@ OVER=1.5 python3 tools/blender/story_early.py render-out/story kasahrada_story_4
 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_truth_3
 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_story_1
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1280 H=720 SAMPLES=28 MOVE=8:120-131/192 python3 tools/blender/credits.py render-out/start2 steps
+OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_truth_1
