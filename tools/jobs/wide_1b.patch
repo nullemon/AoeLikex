@@ -1,0 +1,14 @@
+diff --git a/js/render.js b/js/render.js
+index d400634..4fbefc3 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -103,7 +103,8 @@ export class Renderer {
+   // Farthest zoom: the land always fills the window.
+   zoomMin() {
+     if (!this.land) return ZOOM_MIN;
+-    return Math.max(ZOOM_MIN, this.vw / (2 * this.land.W * HW), (this.vh - (this.padTop || 0) - (this.padBottom || 0)) / (2 * this.land.H * HH));
++    return Math.max(ZOOM_MIN, (this.land.core && this.land.W > 100 ? 3 : 1) * this.vw / (2 * this.land.W * HW), // the wide land of a battle (js/bigland.js): never more than a third of it at once
++      (this.vh - (this.padTop || 0) - (this.padBottom || 0)) / (2 * this.land.H * HH));
+   }
+   // canvas (CSS px) -> world tile coordinates
+   pick(px, py) {
