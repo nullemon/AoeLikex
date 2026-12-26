@@ -19,6 +19,7 @@ export function shape(size, battle) {
   return { W, H, N: W + H };
 }
 
+const HERD = 1.05; // tiles round an animal that lies in the water which boats keep clear of
 export class GameMap {
   constructor(area, seed, land, battle = false) {
     if (typeof land === 'string') { if (!LANDS[land]) throw new Error(`the land ${land} has not been fetched: import js/lands/${land}.js first`); land = LANDS[land]; }
@@ -54,12 +55,26 @@ export class GameMap {
 
   idx(i, j) { return j * this.size + i; }
   inside(i, j) { return i >= 0 && j >= 0 && i < this.size && j < this.size && !this.out[j * this.size + i]; }
-  // who: the side that wants to pass; its own gates are open to it
+  // who: the side that wants to pass; its own gates are open to it. From 100 on it is a boat of that side, from 200 on a large ship (js/boats.js)
   passable(i, j, who = -1) {
     if (i < 0 || j < 0 || i >= this.size || j >= this.size) return false;
     const k = j * this.size + i;
+    if (who >= 100) return this.afloat[k] >= (who >= 200 ? 2 : 1);
     return this.terrain[k] !== T_WATER && (this.block[k] === 0 || this.side[k] === who + 5);
   }
+  // Where a boat floats: 1 with water all round the tile, 2 with water two tiles wide all round it, 0 elsewhere (land, fords, rocks, a bridge of boats, the shallows along the bank).
+  // Made when first asked for, and anew when something was set into the water. A battle that lays or takes away a bridge itself sets map.deep = null.
+  get afloat() {
+    if (this.deep) return this.deep; const N = this.size, out = this.deep = new Uint8Array(N * N), herd = this.shoal = new Uint8Array(N * N), wet = (i, j) => i < 0 || j < 0 || i >= N || j >= N || this.out[j * N + i] || (this.terrain[j * N + i] === T_WATER && !this.block[j * N + i] && !herd[j * N + i]);
+    for (const m of (this.flora ? this.flora.marks : [])) if (m.name === 'buffalo') for (let j = Math.floor(m.y - HERD); j <= m.y + HERD; j++) for (let i = Math.floor(m.x - HERD); i <= m.x + HERD; i++) if (this.inside(i, j) && Math.hypot(i + 0.5 - m.x, j + 0.5 - m.y) < HERD) herd[j * N + i] = 1; // buffalo lie in the river (js/flora.js, js/life.js): no hull ever comes over them
+    const round = (i, j, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (!wet(i + x, j + y)) return false; return true; };
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (this.inside(i, j) && round(i, j, 1)) out[j * N + i] = round(i, j, 2) ? 2 : 1;
+    const lies = (i, j, l) => [[1, 0], [0, 1], [0.707, 0.707], [0.707, -0.707]].some(([c, s]) => wet(Math.floor(i + 0.5 + c * l), Math.floor(j + 0.5 + s * l)) && wet(Math.floor(i + 0.5 - c * l), Math.floor(j + 0.5 - s * l)));
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; if (out[k] > 1 && !lies(i, j, 3.6)) out[k] = 1; if (out[k] && !lies(i, j, 2.3)) out[k] = 0; } // a corner in which no boat could lie, whichever way it turns, is no water for boats
+    return out;
+  }
+  dry(x, y) { const i = Math.floor(x), j = Math.floor(y); return this.inside(i, j) && this.terrain[j * this.size + i] !== T_WATER; } // land or ford: no place for a hull
+  aground(x, y) { const i = Math.floor(x), j = Math.floor(y); return this.inside(i, j) && (this.terrain[j * this.size + i] !== T_WATER || !!(this.afloat && this.shoal[j * this.size + i])); } // the same, and where animals lie in the water
   passableAt(x, y, who) { return this.passable(Math.floor(x), Math.floor(y), who); }
 
   // A battle that has a land of its own (land.grow): no river, no ore; its forests, crags, bare earth and starts are laid out by the battle.
@@ -182,11 +197,11 @@ export class GameMap {
 
   // Stepped tanks that a battle has set out (land.sights): stone all round, where the old maps show a pool. The pool goes, and people walk round the tank.
   tanks() {
-    this.tank = new Set(); const N = this.size, dry = (x, y, r) => { for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) if (this.inside(i, j) && this.terrain[j * N + i] >= T_WATER) this.terrain[j * N + i] = T_DIRT; };
+    this.tank = new Set(); const N = this.size, dry = (x, y, r) => { for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) if (this.inside(i, j) && this.terrain[j * N + i] >= T_WATER) this.terrain[j * N + i] = T_DIRT; }; this.deep = null;
     for (const [name, x, y] of this.land.sights || []) { const m = /^kund([xy]?)_/.exec(name); if (!m) continue; const a = x + this.off, b = y + this.off, w = m[1] === 'x' ? 4 : m[1] ? 2 : 3, h = m[1] === 'y' ? 4 : m[1] ? 2 : 3; dry(a, b, 3.4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = Math.floor(a - w / 2 + 0.01) + i, q = Math.floor(b - h / 2 + 0.01) + j; this.setBlock(p, q, 1, 0, true); this.tank.add(this.idx(p, q)); } }
   }
   setBlock(tx, ty, size, id, on) {
-    this.trails = null; // ways may have opened or closed
+    this.trails = this.deep = null; // ways may have opened or closed
     for (let j = ty; j < ty + size; j++) for (let i = tx; i < tx + size; i++) {
       if (!this.inside(i, j)) continue;
       const k = this.idx(i, j);
@@ -218,7 +233,7 @@ export class GameMap {
       let best = null, bd = 1e9;
       for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
         if (Math.max(Math.abs(x), Math.abs(y)) !== r) continue;
-        if (this.passable(i + x, j + y)) {
+        if (this.passable(i + x, j + y, who >= 100 ? who : -1)) {
           const d = x * x + y * y;
           if (d < bd) { bd = d; best = [i + x, j + y]; }
         }

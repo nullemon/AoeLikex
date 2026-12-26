@@ -138,7 +138,7 @@ export const ranthambore = {
 
   truth: '<b>What happened in 1290 or 1291:</b> Jalaluddin beat Hammir Dev Chauhan’s men, and Gurdan Saini was killed. In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it. Then he came before Ranthambore and gave up. Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers. That the king’s men ride out with torches is our invention. The king soon had Jhain back. In 1296 the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne. Alauddin was a far harder enemy.',
   ending(g) {
-    if (g.over === 'victory') return ['The rock is held', 'Three fires burn on the path. The old Sultan packs his camp. The rock would cost him too many men.'];
+    if (g.over === 'victory') return ['The rock is held', 'Three fires burned on the path. The old Sultan packed his camp. The rock would have cost him too many men.'];
     return g.task.end === 'king' ? ['Hammir Dev Chauhan is wounded and carried away', 'The king was outside too long, and their horsemen were quicker. His men carried him back up the rock.'] : ['The hall has fallen', 'The stone throwers had reached the top, and the hall had fallen. On such a path they should never have arrived.'];
   },
 };
@@ -203,7 +203,7 @@ export const hinduvat = {
     // the trap: fresh riders in the side valleys, for whoever comes down too early
     if (!last && !T.trap && below.length > 2) {
       T.trap = 1; const b = below[0]; T.traps = (T.traps || 0) + 1; for (const [x, y] of [[26, 38], [36, 64]]) for (const u of [...put(g, 'delhihorse', 1, O + x, O + y, many(g, 9), 4), ...put(g, 'delhibow', 1, O + x, O + y + 2, many(g, 6), 4)]) u.trap = 1;
-      for (const u of storm) if (u.fled) { u.fled = false; u.order = null; u.back = 1; } ping(g, b); say(g, 'Riders from both sides! That was the trap in which Bhimasimha died. Back to the height!', true);
+      for (const u of storm) if (u.fled) { u.fled = false; u.order = null; u.back = 1; } ping(g, b); say(g, 'Riders from both sides! That was the trap that caught Bhimasimha. Back to the height!', true);
     }
 
     let ways = 10;
@@ -242,7 +242,7 @@ export const hinduvat = {
 
   truth: '<b>What happened about 1300:</b> Hammir Dev Chauhan’s generals and the Mongols won. According to a poem in his honour, written about a century later, they fell on Ulugh Khan’s camp from eight sides and took much of his gear. Barani, the historian of Delhi, does not tell of this defeat, and nobody knows today where the pass was. The poem also tells, with pride, that captured women were treated without respect. The king was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes. Were the guests, men of another faith whom he protected, the reason for the war? The poem says so. Others say that Delhi wanted the fort anyway.',
   ending(g) {
-    if (g.over === 'victory') return ['The pass is held', 'Ulugh Khan rides back to Delhi and leaves his tents behind. The guests have fought well for the king.'];
+    if (g.over === 'victory') return ['The pass is held', 'Ulugh Khan rode back to Delhi and left his tents behind. The guests had fought well for the king.'];
     return [{ guest: 'Muhammad Shah is wounded and carried away', brother: 'Virama is wounded and carried away' }[g.task.end] || 'The pass is lost', 'The day at Hinduvat was lost, and the road to Ranthambore lay open.'];
   },
 };
@@ -522,7 +522,7 @@ export const lastgate = {
   truth: '<b>What happened in July 1301:</b> Ranthambore fell. Two generals had gone over to Alauddin, and by his own poet’s words one grain of rice cost two grains of gold. The women of the fort chose to die in the fire, the jauhar, rather than be captured. Hammir Dev Chauhan led his last few men out and died; so did his brother Virama. It is told that Alauddin found Muhammad Shah wounded and asked what he would do if he were healed. Kill you, he said, and make the king’s son king. He was put to death, but buried with honour. The generals who had changed sides were reportedly put to death as well. The rains came, but the Sultan stayed.',
   ending(g) {
     if (g.over === 'victory') return ['The great rains have come', 'The great rains had come, and the ramp slid back into the gorge. The gate had been held until the rains.'];
-    return g.task.end === 'king' ? ['Hammir Dev Chauhan is wounded and carried away', 'Hammir Dev Chauhan was wounded on the ramp and carried inside, and his guests stood beside him to the end. Ranthambore belonged to the Sultan.'] : ['The hall has fallen', 'The hall is lost, and with it the last gate. Ranthambore belongs to the Sultan.'];
+    return g.task.end === 'king' ? ['Hammir Dev Chauhan is wounded and carried away', 'Hammir Dev Chauhan was wounded on the ramp and carried inside, and his guests stood beside him to the end. Ranthambore belonged to the Sultan.'] : ['The hall has fallen', 'The hall was lost, and with it the last gate. Ranthambore belonged to the Sultan.'];
   },
 };
 // who stands so near the two generals that he will go over with them

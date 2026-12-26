@@ -9,7 +9,7 @@ The game is plain HTML and JavaScript with no build step. The quick way: on Wind
 By hand, serve the folder and open it:
 
 ```bash
-python3 -m http.server 8000
+python3 tools/serve.py
 ```
 
 Then open http://localhost:8000 in a browser. It works with mouse and keyboard or touch.

@@ -24,7 +24,7 @@ for (const k in IMPROVEMENTS) IMPROVEMENTS[k].pop = 0;
 
 export const has = (p, k) => !!(p && p.known && p.known.includes(k));
 const foot = (d) => d.cls === 'inf' || d.cls === 'archer';
-export const fieldFood = (p, food) => (has(p, 'plough') ? Math.round(food * 1.15) : food);
+export const fieldFood = (p, food) => Math.round(food * (has(p, 'plough') ? 1.15 : 1) * ((p && p.field) || 1)); // field: what the level adds (js/levels.js)
 export const pace = (p, res) => ((res === 'wood' && has(p, 'axe')) || ((res === 'stone' || res === 'iron') && has(p, 'chisels')) ? 1.15 : 1);
 export const load = (p, n) => (has(p, 'cart') ? Math.round(n * 1.2) : n);
 // How much harder a soldier of this side hits; buildings and the hunting bow have no class and stay as they are.
@@ -66,7 +66,7 @@ export function learn(game, owner, k) {
   (p.known ||= []).push(k);
   all.forEach((u, n) => { const up = health(p, u.def) / was[n]; if (up !== 1) { u.maxHp = Math.round(u.maxHp * up); u.hp *= up; } });
   if (k === 'capital') game.recomputePopCap(owner);
-  if (k === 'plough') for (const e of game.ents) if (e.kind === 'building' && e.owner === owner && e.def.food && !e.dead) e.amount = fieldFood(p, e.amount);
+  if (k === 'plough') for (const e of game.ents) if (e.kind === 'building' && e.owner === owner && e.def.food && !e.dead) e.amount = Math.round(e.amount * 1.15);
   game.events.push({ type: 'learned', owner, what: k });
 }
 

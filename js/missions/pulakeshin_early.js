@@ -18,7 +18,7 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1), home = (g, c) => g.cmdMove([
 export const uncle = {
   names: ['Pulakeshin II', 'Mangalesha'], flags: ['chalukya', 'chalukya'], weather: 'haze', nobuild: true, notrain: true,
   land: plain.with({ woods: 'dry', starts: [U.Store, U.Uncle], soil: [1.04, 0.94, 0.86], sights: [['well', U.Middle[0] + 0.5, U.Middle[1] - 1.5], ['well', U.Stone[0] + 0.5, U.Stone[1] - 1.5], ['well', U.South[0] + 0.5, U.South[1] - 1.5], ['haystack', U.West[0] - 6.5, U.West[1] + 0.5], ['haystack', U.South[0] - 6.5, U.South[1] + 0.5], ['haystack', U.Stone[0] - 6.5, U.Stone[1] + 0.5]] }),
-  story: '<b>Pulakeshin II</b> was a child when his father died, and his father’s brother Mangalesha took the throne. Only until the boy is grown, people said. Now he was grown, and Mangalesha wanted to give the throne to his own son. So Pulakeshin left Vatapi with a few friends. His uncle had the great army, and it carried Pulakeshin’s own flag. But an army must eat, and the uncle’s men took their grain from the villages. Pulakeshin had a store of grain and a few carts. The villages will follow the one who feeds them.',
+  story: '<b>Pulakeshin II</b> was a child when his father died, and his father’s brother Mangalesha took the throne. Only until the boy is grown, people said. Now he was grown, and Mangalesha wanted to give the throne to his own son. So Pulakeshin II left Vatapi with a few friends. His uncle had the great army, and it carried Pulakeshin II’s own flag. But an army must eat, and the uncle’s men took their grain from the villages. Pulakeshin II had a store of grain and a few carts. The villages would follow the one who fed them.',
   hint: 'Send carts to the villages with a grey sheaf. Fed villages send men. Keep his riders away from them.',
 
   setup(g) {
@@ -105,7 +105,7 @@ export const uncle = {
 
   truth: '<b>What happened about 610:</b> Pulakeshin II came back from exile, and Mangalesha lost, as the poem at Aihole says, his kingdom and his life. The poem was written by Pulakeshin II’s own poet, so we hear only one side. Kings of a later house wrote that the uncle had only kept the throne for him and gave it back in peace. Most historians believe the older poem. Mangalesha had been a strong king, and he had the great third cave of Badami made when he was still a prince. Where they fought is not certain: a stone at Peddavaduguru tells of a victory over a “Ranavikrama”, and that was a title of Mangalesha, but some think another king was meant. When it was over, two more lords, Appayika and Govinda, came against the young king from beyond the river Bhima. He won one of them as a friend and beat the other. The grain and the villages in this game are ours.',
   ending(g) {
-    if (g.over === 'victory') return ['The king is grown', 'His uncle’s army is broken. The villages walk with him on the road home to Vatapi.'];
-    return g.task.end === 'king' ? ['Pulakeshin II is wounded and carried away', 'The throne stays with the uncle’s son, and nobody dares to ask for it now.'] : ['The store is taken', 'Without grain there are no carts, and without carts nobody comes. The great army eats well tonight.'];
+    if (g.over === 'victory') return ['The king is grown', 'His uncle’s army was broken. The villages walked with him on the road home to Vatapi.'];
+    return g.task.end === 'king' ? ['Pulakeshin II is wounded and carried away', 'The throne stayed with the uncle’s son, and nobody dared to ask for it any more.'] : ['The store is taken', 'Without grain there were no carts, and without carts nobody came. The great army ate well that night.'];
   },
 };

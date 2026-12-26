@@ -1,7 +1,7 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
-import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf } from './data.js';
+import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf, costOf, resWord } from './data.js';
 import { LOOK } from './looks.js';
-import { paintGround, wearGround, groundDensity, raised, rockOf, FLAT } from './ground.js';
+import { groundWork, wearGround, groundDensity, raised, rockOf, FLAT } from './ground.js';
 import { freshImage } from './fresh.js';
 import { LEAN } from './sheets.js';
 import { drawSurface, drawShore } from './water.js';
@@ -10,6 +10,7 @@ import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
 import { engines, doused, tremble, hangs } from './fortworks.js';
+import { wakes, swimmer, goingDown, downFor, hull } from './boatview.js';
 import { fire, smoke, burst, cloud, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
@@ -21,6 +22,7 @@ import { TowerMen } from './towermen.js';
 import { wallShade, Apart } from './wallshade.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
+import { wardsOf } from './orders.js';
 
 const CATCH = [0.58, 0.49, 0.38, 0.29, 0.19]; // the part of its health at which each fire on a building catches
 const HW = TILE_W / 2, HH = TILE_H / 2;
@@ -69,7 +71,7 @@ export class Renderer {
     this.N = game.map.size;
     this.fog.width = this.fog.height = this.N + 4;
     this.miniBase.width = this.miniBase.height = this.N;
-    this.fogVersion = -1; this.told = null; this.miniT = 0;
+    this.fogVersion = -1; this.told = null; this.miniT = 0; this.miniData = null;
   }
 
   resize() {
@@ -166,7 +168,8 @@ export class Renderer {
   harm = new WeakMap(); // damaged buildings: how each looked when last drawn
   sites = new WeakMap(); // buildings on their way up or being mended: what was last drawn
   addEffect(e) { this.effects.push({ ...e, t: 0 }); }
-  ping(x, y, color) { this.pings.push({ x, y, color, t: 0 }); }
+  // A mark on the small map. stay: seconds; one that stays longer than the usual four blinks, larger, so that the place a message speaks of is found (js/ui.js toast).
+  ping(x, y, color, stay = 4) { const old = stay > 4 && this.pings.find((q) => q.stay > 4 && Math.hypot(q.x - x, q.y - y) < 2); if (old) { old.t = 0; old.color = color; return; } this.pings.push({ x, y, color, t: 0, stay }); }
 
   // The royal umbrella over whoever carries it now (js/missions/pratap.js), swaying a little as he rides.
   umbrella(ctx, e, t) {
@@ -212,7 +215,7 @@ export class Renderer {
     const top = this.cam.y - this.vh / 2 / z, bottom = this.cam.y + this.vh / 2 / z;
     drawSurface(ctx, this.sprites.raw['../ground/water.png'], map, game.time, left, right, top, bottom);
     this.wear(game);
-    this.drawTerrain(ctx, map, left, right, top, bottom);
+    this.drawTerrain(ctx, map, left, right, top, bottom, dt);
     drawShore(ctx, this.sprites.raw['../ground/rapids.png'], map, game.time, k, ox, oy, this.shores);
     drawTide(ctx, this.sprites.raw['../ground/water.png'], game, k, ox, oy);
     const weather = this.weather; if (weather) weather.under(ctx, game, left, right, top, bottom); // cloud shadows, wet earth, puddles, splashes
@@ -258,8 +261,9 @@ export class Renderer {
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
     if (this.life) this.life.shadows(ctx, game);
-    const aged = this.crowded(game);
+    const aged = this.crowded(game); wakes(this, ctx, game, list);
     for (const c of game.corpses) {
+      if (UNITS[c.type].boat) { if (c.t < downFor && game.visibleAt(c.x, c.y)) goingDown(this, ctx, game, c); continue; }
       const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), A = this.sprites.man.units[c.type]?.anims, carried = !!A?.hurt && A.die?.[0] === A.hurt[0], fade = bones ? BONES_FADE : carried ? 0.5 : OLD_FADE, gone = bones ? BONES_GONE : carried ? 1.6 : OLD_GONE; // carried: a hero has no picture of a fall, only of the blow; he fades away at once and does not stand there over his blood
       const t = c.t + (aged.get(c) || 0);
       if (t >= gone || !game.visibleAt(c.x, c.y)) continue;
@@ -279,14 +283,18 @@ export class Renderer {
     }
     groundLight(this, ctx, list, game.time);
     for (const e of list) if (view.selected.has(e.id)) this.ring(ctx, e, e.owner === 0 ? '#ffffff' : e.owner < 0 ? '#ffe9a8' : '#ff5a4d');
-    if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) this.ring(ctx, view.hover, '#ffffff', 0.45);
+    if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) { const foe = view.hover.owner > 0 && !view.hover.fled && (view.hover.kind === 'unit' || view.hover.kind === 'building'); this.ring(ctx, view.hover, foe ? '#ff5a4d' : '#ffffff', foe ? 1 : 0.45); } // an enemy under the pointer stands in a red ring: in some battles both sides wear the same cloth
     for (const m of view.markers) {
       this.bits.mark(ctx, m, list);
     }
+    // whom or what the chosen soldiers guard: a quiet golden ring; the front that is being drawn with the right button: a white dot for every man
+    if (view.selected.size) { const men = []; for (const id of view.selected) { const e = game.byId.get(id); if (e && e.kind === 'unit' && e.owner === 0 && e.order) men.push(e); }
+      if (men.length) for (const w of wardsOf(game, men)) { if (w.spot) this.bits.reach(ctx, w.x, w.y, 0.8, false); else if (w.sx !== undefined && list.includes(w)) this.ring(ctx, w, '#ffc94a', 0.85); } }
+    if (view.front) { const f = this.bits.dot(false); for (const s of view.front.spots) this.bits.put(ctx, f, s.x, s.y); }
     // how far the chosen towers shoot, and the one about to be placed
     for (const e of list) if (e.kind === 'building' && e.built && e.def.atk && !e.dead && view.selected.has(e.id)) this.bits.reach(ctx, e.x, e.y, reachOf(e.type, game.players[e.owner].age) + e.size / 2, e.owner !== 0);
     if (view.placing && BUILDINGS[view.placing.type].atk) { const p = view.placing, h = BUILDINGS[p.type].size / 2; this.bits.reach(ctx, p.tx + h, p.ty + h, reachOf(p.type, game.players[0].age) + h, !p.ok); }
-    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) this.bits.reach(ctx, q.x, q.y, q.r, q.bad); // a circle a battle wants seen, such as how far the voice of the king carries
+    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) this.bits.goal(ctx, q.x, q.y, q.r, q.bad); // a circle a battle wants seen, such as how far the voice of the king carries
     // the way to the rally flags of selected buildings
     for (const e of list) if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) this.bits.trail(ctx, e.sx, e.sy, ...toScreen(e.rally.x, e.rally.y));
 
@@ -323,7 +331,9 @@ export class Renderer {
       while (burnt < heaps.length && heaps[burnt].z <= e.z) this.drawEmbers(ctx, heaps[burnt++]); // the fire of a ruin stays behind the house in front of it
       shineThrough(this, ctx, wait, e.z, game.time);
       this.bits.upTo(ctx, e.z);
-      if (e.kind === 'unit') {
+      if (e.kind === 'unit' && e.swim) swimmer(this, ctx, e, game.time);
+      else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
+      else if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, game.speedOf(e), e, game.time);
         if (f && e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
@@ -408,12 +418,13 @@ export class Renderer {
     // screen-space overlays
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (view.placing && view.placing.plan && view.placing.a) this.priceTag(ctx, game, view.placing);
+    else if (view.placing && !view.placing.plan && this.refusal(game, view.placing)) { const p = view.placing, d = BUILDINGS[p.type]; this.tag(ctx, game, this.refusal(game, p), [], p.tx + (d.w || d.size) / 2, p.ty + (d.h || d.size) / 2, true); }
     if (view.box) {
       const b = view.box;
       this.bits.frame(ctx, Math.round(Math.min(b.x0, b.x1)), Math.round(Math.min(b.y0, b.y1)), Math.round(Math.abs(b.x1 - b.x0)), Math.round(Math.abs(b.y1 - b.y0)));
     }
 
-    this.miniT -= dt;
+    this.miniT -= dt; this.miniRows(game, Math.ceil(this.N * Math.max(dt, 0.001) / 0.19));
     if (this.miniT <= 0) { this.miniT = 0.2; this.drawMinimap(game, view); }
   }
 
@@ -465,56 +476,75 @@ export class Renderer {
     for (const [i, j] of wearGround(game.map, known, (b) => game.players[b.owner].age)) if (this.chunks && this.chunkMap === game.map) {
       for (const a of [-1, 1]) for (const b of [-1, 1]) for (const m of [this.chunks, this.lows]) { const ch = m.get(((j + b) >> 3) * 64 + ((i + a) >> 3)); if (ch) ch.old = true; }
     }
+    this.job = null; // a piece half painted begins anew
   }
 
   // Land and water are painted once into 8x8-tile pieces and reused every frame.
-  drawTerrain(ctx, map, left, right, top, bottom) {
+  drawTerrain(ctx, map, left, right, top, bottom, dt = 0) {
     const C = 8, N = map.size, W = C * TILE_W, H = C * TILE_H;
     if (this.chunkMap !== map) { this.chunks = new Map(); this.lows = new Map(); this.chunkMap = map;
-      const rock = rockOf(map, freshImage); if (rock) rock.then((come) => { if (come && this.chunkMap === map) for (const m of [this.chunks, this.lows]) for (const ch of m.values()) ch.old = true; }); // the rock of this country has arrived
+      const rock = rockOf(map, freshImage); if (rock) rock.then((come) => { if (come && this.chunkMap === map) for (const m of [this.chunks, this.lows]) for (const ch of m.values()) ch.old = true; this.job = null; }); // the rock of this country has arrived
       this.beyond = new Set(); // pieces with no tile of the land in them: painted only if the view really reaches one
       for (let cj = 0; map.out && cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) { let land = false; for (let j = cj * C; j < Math.min(N, cj * C + C) && !land; j++) for (let i = ci * C; i < Math.min(N, ci * C + C); i++) if (!map.out[j * N + i]) { land = true; break; } if (!land) this.beyond.add(cj * 64 + ci); }
     }
     this.chunkTick = (this.chunkTick || 0) + 1;
-    const fine = this.k > 1.01, was = ctx.imageSmoothingEnabled, M = 4;
-    const paint = (ci, cj, low) => {
+    const fine = Math.max(this.k, this.dpr * (this.zoomTo || 0)) > 1.01, was = ctx.imageSmoothingEnabled, M = 4; // on the way in, the fine pieces are begun at once, not when the zoom passes the mark
+    // Painting a piece takes several frames' worth of time (each of its points is reckoned), so it is done as a work that can be laid down and taken up again.
+    const begin = (ci, cj, low) => {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = document.createElement('canvas'), x = c.getContext('2d');
       c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d;
-      const foam = paintGround(x, map, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M, ci, cj, C, this.sprites, low);
-      x.globalCompositeOperation = 'destination-in';
-      x.drawImage(this.diamond(H, M, low), 0, 0);
-      const ch = { c, foam, used: this.chunkTick };
-      (low ? this.lows : this.chunks).set(cj * 64 + ci, ch);
-      return ch;
+      return { ci, cj, low, c, x, map, go: groundWork(x, map, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M, ci, cj, C, this.sprites, low) };
     };
-    // A coarse copy of the whole map is made bit by bit, so zooming out or jumping never has to wait.
-    // Full detail replaces it where the player looks closely, one piece per frame.
+    const step = (job) => { // true: the piece is finished
+      const q = job.go.next(); if (!q.done) return false;
+      job.x.globalCompositeOperation = 'destination-in';
+      job.x.drawImage(this.diamond(H, M, job.low), 0, 0);
+      (job.low ? this.lows : this.chunks).set(job.cj * 64 + job.ci, { c: job.c, foam: q.value, used: this.chunkTick, n: (this.painted = (this.painted || 0) + 1) }); // n: which painting this is, for the sheet of the ground below
+      job.done = true; return true;
+    };
+    const paint = (ci, cj, low) => { const job = begin(ci, cj, low); while (!step(job)); if (this.job && this.job.ci === ci && this.job.cj === cj && this.job.low === low) this.job = null; return (low ? this.lows : this.chunks).get(cj * 64 + ci); };
+    // A coarse copy of the map is made bit by bit, the nearest pieces first, so that zooming out or jumping never has to wait. Full detail replaces it where the player
+    // looks closely. Only what would leave a hole in the picture is painted at once, and then coarse (many fine pieces at once held the first zoom up for half a second).
     const wide = LEAN ? 0.65 : 1; // how far outside the view pieces are made ready
-    let spare = 1, seenN = 0, nearN = 0, ahead = null, coarse = null;
-    this.shores = [];
-    ctx.imageSmoothingEnabled = this.smooth(groundDensity(!fine));
+    let seenN = 0, nearN = 0, want = null, best = Infinity, far = null, farthest = 0; const first = !this.chunks.size && !this.lows.size, soon = [], mx = (left + right) / 2, my = (top + bottom) / 2;
+    const ask = (rank, ci, cj, low, away) => { const v = rank * 1e6 + away; if (v < best) { best = v; want = [ci, cj, low]; } }; // which piece is wanted most: by rank, then the nearest to the middle of the view
+    this.shores = []; const uses = [];
+    ctx.imageSmoothingEnabled = this.blend(groundDensity(!fine));
     ctx.save(); ctx.setTransform(this.k, 0, 0, this.k, this.ox, this.oy); // the same place as everything that stands on it (whole screen pixels at rest: origin())
     for (let cj = 0; cj * C < N; cj++) for (let ci = 0; ci * C < N; ci++) {
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, key = cj * 64 + ci;
       if (this.beyond.has(key) && Math.max(0, left - cx, cx - right) / (W / 2 + 2 * M) + Math.max(0, top - cy - H / 2, cy + H / 2 - bottom) / (H / 2 + 2 * M) >= 1) continue;
       let ch = this.chunks.get(key), low = this.lows.get(key);
+      const away = Math.hypot(cx - mx, (cy + H / 2 - my) * 1.8);
+      if (low && away > farthest) { farthest = away; far = key; }
       if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) {
-        if (low ? low.old : !LEAN || this.lows.size < COARSE) coarse = [ci, cj];
-        if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch) ahead = [ci, cj]; else ch.used = Math.max(ch.used, this.chunkTick - 1); }
+        if (!low || low.old) ask(away < (right - left) * 1.2 ? 2 : 5, ci, cj, true, away);
+        if (first && away < (right - left) * 1.2) soon.push([away, ci, cj]);
+        if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch || ch.old) ask(3, ci, cj, false, away); if (ch) ch.used = Math.max(ch.used, this.chunkTick - 1); }
         continue;
       }
       seenN++;
-      if (fine && (ch ? ch.old && spare : !low || spare)) { if (ch || low) spare--; ch = paint(ci, cj, false); }
-      if (!fine && (low ? low.old && spare : true)) { if (low) spare--; low = paint(ci, cj, true); } // an outdated piece is shown until its turn comes
-      const use = fine ? ch || low : low;
+      if (first) { if (fine) ch = paint(ci, cj, false); else low = paint(ci, cj, true); } // before the first picture: the player is still waiting anyway
+      else if (!low && (!ch || !fine && !ctx.imageSmoothingEnabled)) low = paint(ci, cj, true); // (a fine piece may stand in for a coarse one, if it is blended)
+      if (fine && (!ch || ch.old)) ask(ch ? 1 : 0, ci, cj, false, away); // an outdated piece is shown until its turn comes
+      if (!low || low.old) ask(fine ? 2 : 0, ci, cj, true, away);
+      const use = fine ? ch || low : low || ch;
       use.used = this.chunkTick;
-      ctx.drawImage(use.c, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M);
+      uses.push(use, cx - W / 2 - M, cy - M, key);
       if (use.foam && this.k > 0.4) this.shores.push([use.foam, cx - W / 2 - M, cy - M, groundDensity(use === low)]);
     }
+    if (this.grip >= 1 && !LEAN && !this.pieceByPiece) this.groundSheet(ctx, map, uses, W + 2 * M, H + 2 * M);
+    else { this.sheet = null; for (let i = 0; i < uses.length; i += 4) ctx.drawImage(uses[i].c, uses[i + 1], uses[i + 2], W + 2 * M, H + 2 * M); }
     ctx.restore();
-    if (spare && this.chunkTick % 3 === 0) { if (ahead && this.chunkTick % 2) paint(...ahead, false); else if (coarse) paint(...coarse, true); }
-    if (LEAN) while (this.lows.size > COARSE) { let k0 = null, old = this.chunkTick; for (const [k, v] of this.lows) if (v.used < old) { old = v.used; k0 = k; } if (k0 === null) break; this.lows.delete(k0); }
-    while (this.chunks.size > (LEAN ? seenN + nearN + 1 : Math.max(20, seenN + 8))) {
+    // The painting goes on for a few thousandths of a second in every frame, longer where frames take long; never more than one piece is finished in a frame.
+    const MOST = LEAN ? COARSE : 400, began = performance.now(), ms = Math.min(20, Math.max(3, dt * (this.grip >= 1 ? 300 : 200))); // MOST: so many coarse pieces are kept, the nearest (400: 220 MB, a land of 160 by 160 tiles)
+    if (first) for (const [, ci, cj] of soon.sort((a, b) => a[0] - b[0])) { if (performance.now() - began > 800) break; paint(ci, cj, true); } // while the match is still being set up: what the first zoom out will want to see
+    if (want && best >= 5e6 && this.lows.size >= MOST && best - 5e6 > farthest - W) want = null; // all that is near is there
+    if (this.job && (this.job.map !== map || (want && best < 2e6 && !(want[0] === this.job.ci && want[1] === this.job.cj && want[2] === this.job.low) && !(this.job.rank < 2)))) this.job = null; // something in the middle of the picture is wanted more
+    if (!this.job && want) { this.job = begin(...want); this.job.rank = Math.floor(best / 1e6); }
+    if (this.job) { while (!step(this.job)) if (dt > 0 && performance.now() - began > ms) break; if (this.job.done) this.job = null; }
+    if (this.lows.size > MOST && far !== null) this.lows.delete(far);
+    while (this.chunks.size > Math.max(LEAN ? 0 : 20, seenN + nearN + (LEAN ? 1 : 6))) { // room for all pieces round the view as well: with less, they pushed each other out and were painted again and again, even while nothing moved
       let oldK = null, old = Infinity;
       for (const [kk, v] of this.chunks) if (v.used < old) { old = v.used; oldK = kk; }
       this.chunks.delete(oldK);
@@ -522,15 +552,47 @@ export class Renderer {
     ctx.imageSmoothingEnabled = was;
   }
 
+  // THE GROUND AS ONE PICTURE. While the zoom rests, the ground of the screen is kept as one sheet of the screen's size. A view that glides moves by whole screen
+  // pixels (origin()), so the sheet is moved by the same pixels and only the strip that came into view is painted, and the place of a piece that was painted
+  // anew. The picture is the same, pixel for pixel, as when all pieces are drawn every frame, which cost most of a frame on a computer without a graphics card.
+  // uses: [piece, map x, map y, key, ...] in the order they are drawn; w, h: the size of a piece in map pixels.
+  groundSheet(ctx, map, uses, w, h) {
+    const k = this.k, ox = this.ox, oy = this.oy, CW = this.canvas.width, CH = this.canvas.height, soft = ctx.imageSmoothingEnabled; let s = this.sheet, rects = null;
+    if (!s || s.a.width !== CW || s.a.height !== CH) { const mk = () => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; }; s = this.sheet = { a: mk(), b: mk(), baked: new Map() }; rects = [[0, 0, CW, CH]]; }
+    const dx = ox - s.ox, dy = oy - s.oy;
+    if (rects || s.k !== k || s.map !== map || s.soft !== soft || Math.abs(dx) > CW * 0.6 || Math.abs(dy) > CH * 0.6) { rects = [[0, 0, CW, CH]]; s.baked.clear(); }
+    else {
+      rects = [];
+      if (dx || dy) { // the sheet goes with the view
+        const g = s.b.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(s.a, dx, dy); g.globalCompositeOperation = 'source-over'; [s.a, s.b] = [s.b, s.a];
+        if (dx > 0) rects.push([0, 0, dx, CH]); else if (dx < 0) rects.push([CW + dx, 0, -dx, CH]);
+        if (dy > 0) rects.push([0, 0, CW, dy]); else if (dy < 0) rects.push([0, CH + dy, CW, -dy]);
+      }
+      for (let i = 0; i < uses.length; i += 4) { const was = s.baked.get(uses[i + 3]); if (was !== uses[i].n) { const x0 = Math.max(0, Math.floor(uses[i + 1] * k + ox)), y0 = Math.max(0, Math.floor(uses[i + 2] * k + oy)), x1 = Math.min(CW, Math.ceil((uses[i + 1] + w) * k + ox)), y1 = Math.min(CH, Math.ceil((uses[i + 2] + h) * k + oy)); if (x1 > x0 && y1 > y0) rects.push([x0, y0, x1 - x0, y1 - y0]); } } // painted anew, or just come into view (its corner may reach past the strip)
+    }
+    s.k = k; s.ox = ox; s.oy = oy; s.map = map; s.soft = soft; s.baked.clear(); for (let i = 0; i < uses.length; i += 4) s.baked.set(uses[i + 3], uses[i].n);
+    const g = s.a.getContext('2d'); g.imageSmoothingEnabled = soft; g.imageSmoothingQuality = ctx.imageSmoothingQuality;
+    for (const [x, y, rw, rh] of rects) {
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(x, y, rw, rh); g.beginPath(); g.rect(x, y, rw, rh); g.clip(); g.setTransform(k, 0, 0, k, ox, oy);
+      for (let i = 0; i < uses.length; i += 4) { const ux = uses[i + 1] * k + ox, uy = uses[i + 2] * k + oy; if (ux < x + rw && uy < y + rh && ux + w * k > x && uy + h * k > y) g.drawImage(uses[i].c, uses[i + 1], uses[i + 2], w, h); }
+      g.restore();
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(s.a, 0, 0);
+  }
+
   // Blend pixels when they do not land evenly on the screen; keep them crisp when shown at their own size or much enlarged.
   smooth(dens) { const r = this.k / dens; return r < 2.5 && Math.abs(r - Math.round(r)) > 0.01 || r < 0.99; }
+  // The map's own pictures (ground, houses, walls, trees, people) are always blended while the zoom moves: else the whole map turned hard for one frame each time the zoom
+  // passed an even size (twice, once), and soft again. At such a size, at rest, every picture lies on whole pixels (origin, blit), where blended and crisp are the same
+  // picture: nothing jumps when the zoom comes to rest. The rain keeps to smooth() above in every frame: it is final (js/weather.js).
+  blend(dens) { return this.grip < 1 ? this.k / dens < 2.5 : this.smooth(dens); }
 
   blit(ctx, f, sx, sy) {
     if (!f || !f.img) return;
     if (f.pixel) { // f.pixel sprite pixels per map pixel, placed on the screen's own grid
       const x = this.onGrid(sx, this.ox), y = this.onGrid(sy, this.oy);
       const was = ctx.imageSmoothingEnabled;
-      ctx.imageSmoothingEnabled = this.smooth(f.pixel);
+      ctx.imageSmoothingEnabled = this.blend(f.pixel);
       const p = f.pixel, l = x - f.ax / p, t = y - f.ay / p;
       if (f.cut) { // a tree: the crown, and below it the foot with the shadow, without the empty corners between (js/trees.js). The two meet on a line of the screen, so that no seam shows
         const [at, a, b, c, d] = f.cut, m = this.onGrid(t + at / p, this.oy), h = (m - t) * p;
@@ -603,7 +665,7 @@ export class Renderer {
         const f = sp.building(e.type, e.owner, look, e.style), cut = Math.round(f.sh * (1 - e.progress));
         const q = f.pixel ? 1 / f.pixel : 0.5;
         ctx.globalAlpha = 0.92;
-        ctx.imageSmoothingEnabled = f.pixel ? this.smooth(f.pixel) : !LOOK.pixel;
+        ctx.imageSmoothingEnabled = f.pixel ? this.blend(f.pixel) : !LOOK.pixel;
         ctx.drawImage(f.img, f.sx, f.sy + cut, f.sw, f.sh - cut, e.sx - f.ax * q, e.sy - f.ay * q + cut * q, f.sw * q, (f.sh - cut) * q);
         ctx.imageSmoothingEnabled = !LOOK.pixel;
         ctx.globalAlpha = 1;
@@ -680,21 +742,29 @@ export class Renderer {
 
   // What the row of wall under the pointer would cost, beside its far end.
   priceTag(ctx, game, pl) {
-    const { n, cost } = pl.plan, [x, y] = this.project(pl.b[0] + 0.5, pl.b[1] + 0.5);
-    const poor = !game.canAfford(0, cost);
+    const { n, cost } = pl.plan;
+    this.tag(ctx, game, n ? n + (n > 1 ? ' pieces: ' : ' piece: ') : 'Nothing to build here', n ? Object.entries(cost) : [], pl.b[0] + 0.5, pl.b[1] + 0.5, !n);
+  }
+  // Why the building in the hand cannot stand where it is held, in words, or null. Wood and rock in the middle of seen land (told) are named, not called unknown.
+  refusal(game, pl) { return !pl.ok ? game.whyNot(0, pl.type, pl.tx, pl.ty, this.told) : game.canAfford(0, costOf(pl.type, game.players[0].age)) ? null : 'Not enough ' + resWord(game.missing(0, costOf(pl.type, game.players[0].age))); }
+  // Words, and goods with their pictures, on a small tablet over a place of the map.
+  tag(ctx, game, head, goods, tx, ty, bad) {
+    const big = this.grown || 1, [x, y] = this.project(tx, ty).map((v) => v / big), vw = this.vw / big, vh = this.vh / big, poor = goods.some(([k, v]) => game.players[0].res[k] < v);
     const slab = this.bits.art('tablet' + (this.sprites.ages[0] || 1) + '.webp');
     if (!slab) return;
+    ctx.save(); ctx.scale(big, big); // as large as the stone round the land (app.fit in js/main.js)
     ctx.font = '600 15px "Bharat Text", sans-serif'; ctx.textBaseline = 'middle'; ctx.imageSmoothingEnabled = true;
-    const goods = Object.entries(cost), head = n ? n + (n > 1 ? ' pieces: ' : ' piece: ') : 'Nothing to build here', wide = (t) => ctx.measureText(t).width, w = Math.max(70, goods.reduce((q, [, v]) => q + wide(v) + 26, wide(head) + 28));
-    const px = Math.max(4, Math.min(this.vw - w - 4, x - w / 2)), py = Math.max((this.padTop || 0) + 10, Math.min(this.vh - (this.padBottom || 0) - 96, y - 66 * this.cam.zoom - 36));
+    const wide = (t) => ctx.measureText(t).width, pad = goods.length ? 15 : 20, w = Math.max(70, goods.reduce((q, [, v]) => q + wide(v) + 26, wide(head) + (goods.length ? 28 : 40)));
+    const px = Math.max(4, Math.min(vw - w - 4, x - w / 2)), py = Math.max((this.padTop || 0) / big + 10, Math.min(vh - (this.padBottom || 0) / big - 96, y - 66 * this.cam.zoom / big - 36));
     for (let at = 13; at < w - 13; at += 50) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) { const n = Math.min(50, w - 13 - at); ctx.drawImage(slab, 26, sy, n * 2, sh, px + at, py + dy, n, dh); }
     for (const [sx, dx] of [[0, 0], [126, w - 13]]) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) ctx.drawImage(slab, sx, sy, 26, sh, px + dx, py + dy, 13, dh); // a small tablet
-    ctx.fillStyle = n ? '#f6dfb8' : '#ff9d78'; ctx.fillText(head, px + 15, py + 21.5);
-    let at = px + 15 + wide(head);
-    for (const [k, v] of n ? goods : []) {
+    ctx.fillStyle = bad ? '#ff9d78' : '#f6dfb8'; ctx.fillText(head, px + pad, py + 21.5);
+    let at = px + pad + wide(head);
+    for (const [k, v] of goods) {
       const icon = this.bits.art(`g_${k}_s.webp`); ctx.fillStyle = poor && game.players[0].res[k] < v ? '#ff9d78' : '#f6dfb8'; ctx.fillText(v, at, py + 21.5); at += wide(v) + 2;
       if (icon) ctx.drawImage(icon, at, py + 11, 20, 20); at += 24;
     }
+    ctx.restore();
   }
 
   ablaze(ctx, e) { // blaze: 0 to 1
@@ -729,8 +799,8 @@ export class Renderer {
 
   // Rock, water and thick wood that nobody can enter, with seen land all round: no black hole stays in the middle of it.
   round(map, explored) {
-    const N = this.N, told = new Uint8Array(N * N), done = new Uint8Array(N * N), trees = this.closed && this.closed.map === map ? this.closed.set : (this.closed = { map, set: new Set(map.nodes.filter((o) => o.type === 'tree').map((o) => o.j * N + o.i)) }).set;
-    const shut = (k) => (map.steep && map.steep[k]) || (map.out && map.out[k]) || map.terrain[k] === T_WATER || trees.has(k);
+    const N = this.N, told = new Uint8Array(N * N), done = new Uint8Array(N * N), trees = this.closed && this.closed.map === map ? this.closed.set : (this.closed = { map, set: map.nodes.reduce((s, o) => { if (o.type === 'tree') s[o.j * N + o.i] = 1; return s; }, new Uint8Array(N * N)) }).set;
+    const shut = (k) => (map.steep && map.steep[k]) || (map.out && map.out[k]) || map.terrain[k] === T_WATER || trees[k];
     for (let s = 0; s < N * N; s++) {
       if (done[s] || explored[s] || !shut(s)) continue;
       const list = [s]; let sound = true, within = 0; done[s] = 1;
@@ -750,33 +820,34 @@ export class Renderer {
     const a = new Float32Array(N * N);
     const told = this.told = this.round(game.map, p.explored);
     for (let n = 0; n < N * N; n++) { const q = game.map.near[n]; a[n] = p.visible[q] ? 0 : p.explored[q] || told[q] ? 105 : 255; } // beyond the edge as at the edge
-    // soften the edge: average each tile with its neighbours
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      let sum = 0, cnt = 0;
-      for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
-        const ii = i + x, jj = j + y;
-        if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue;
-        const w = x === 0 && y === 0 ? 4 : x === 0 || y === 0 ? 2 : 1;
-        sum += a[jj * N + ii] * w; cnt += w;
-      }
-      const n = (j * N + i) * 4;
-      d[n] = 8; d[n + 1] = 10; d[n + 2] = 8; d[n + 3] = sum / cnt;
+    // The edge is soft on the seen side only, over two tiles: ground nobody has seen is dark, for nothing can be built there. dim: how light the seen tiles near by are; dark: how much unseen land is near.
+    // (1 4 6 4 1 along the rows, then the same down the columns, written out so that a very wide land costs little; at the edge of the land the last tile counts for those beyond it)
+    const none = new Float32Array(N * N), dim = new Float32Array(N * N), row = new Float32Array(N * N), rowW = new Float32Array(N * N); for (let k = 0; k < N * N; k++) { none[k] = a[k] === 255 ? 1 : 0; dim[k] = none[k] ? 0 : a[k]; }
+    for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
+      const p = i > 0 ? k - 1 : k, pp = i > 1 ? k - 2 : p, q = i < N - 1 ? k + 1 : k, qq = i < N - 2 ? k + 2 : q;
+      row[k] = (none[pp] + 4 * none[p] + 6 * none[k] + 4 * none[q] + none[qq]) / 16; rowW[k] = (dim[pp] + 4 * dim[p] + 6 * dim[k] + 4 * dim[q] + dim[qq]) / 16;
+    }
+    for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
+      const p = j > 0 ? k - N : k, pp = j > 1 ? k - 2 * N : p, q = j < N - 1 ? k + N : k, qq = j < N - 2 ? k + 2 * N : q;
+      const dark = none[k] ? 1 : (row[pp] + 4 * row[p] + 6 * row[k] + 4 * row[q] + row[qq]) / 16, light = dark < 1 ? Math.min(105, (rowW[pp] + 4 * rowW[p] + 6 * rowW[k] + 4 * rowW[q] + rowW[qq]) / 16 / (1 - dark)) : 0, t = Math.min(1, dark * 2.2);
+      d[k * 4] = 8; d[k * 4 + 1] = 10; d[k * 4 + 2] = 8; d[k * 4 + 3] = light + (255 - light) * t;
     }
     this.fogCtx.fillStyle = 'rgb(8,10,8)'; this.fogCtx.fillRect(0, 0, N + 4, N + 4); this.fogCtx.putImageData(id, 2, 2);
   }
 
   // ---------------------------------------------------------------- minimap
   miniScale() { const { W, H } = this.land; return [this.mw / (2 * W), this.mh / (2 * H)]; }
-  drawMinimap(game, view) {
-    const ctx = this.mctx, N = this.N, map = game.map, p = game.players[0];
-    const bctx = this.miniBase.getContext('2d');
-    const id = bctx.createImageData(N, N), d = id.data;
+  // The colours of its tiles are reckoned a few rows in every frame (rows: how many; the whole land once in a fifth of a second), so that a very wide land costs no more at a time.
+  miniRows(game, rows) {
+    const N = this.N, map = game.map, p = game.players[0], fresh = !this.miniData || this.miniData.map !== map || this.miniData.N !== N;
+    if (fresh) this.miniData = { map, N, id: this.miniBase.getContext('2d').createImageData(N, N), row: 0 };
+    const M = this.miniData, d = M.id.data, from = fresh ? 0 : M.row, to = fresh ? N : Math.min(N, from + rows); M.row = to >= N ? 0 : to;
     const col = { [T_GRASS]: [112, 148, 62], [T_DIRT]: [206, 172, 112], [T_WATER]: [30, 108, 136], [T_FORD]: [132, 170, 156] };
-    const wood = [42, 88, 36], rock = [146, 122, 92], bits = this.bits;
-    for (let q = 0; q < N * N; q++) {
+    const wood = [42, 88, 36], rock = [146, 122, 92];
+    for (let q = from * N; q < to * N; q++) {
       const n = map.near[q], t = map.terrain[n];
       let c = t === T_DIRT && map.land.soil ? col[t].map((v, m) => v * map.land.soil[m]) : col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
-      if (!p.explored[n] && !(this.told && this.told[n])) continue; // the bare cloth shows
+      if (!p.explored[n] && !(this.told && this.told[n])) { d[q * 4 + 3] = 0; continue; } // the bare cloth shows
       {
         const occ = map.occ[n], hill = map.steep && t !== T_WATER && t !== T_FORD; // real country: js/lands.js
         if (hill && map.steep[n]) c = rock; else if (hill && map.relief[n] > 0.4) c = c.map((v, m) => (v + rock[m]) / 2);
@@ -787,7 +858,11 @@ export class Renderer {
       }
       d[q * 4] = c[0] * f; d[q * 4 + 1] = c[1] * f; d[q * 4 + 2] = c[2] * f; d[q * 4 + 3] = 235;
     }
-    bctx.putImageData(id, 0, 0);
+  }
+  drawMinimap(game, view) {
+    const ctx = this.mctx, N = this.N, map = game.map, p = game.players[0], bits = this.bits;
+    if (!this.miniData || this.miniData.map !== map || this.miniData.N !== N) this.miniRows(game, N);
+    this.miniBase.getContext('2d').putImageData(this.miniData.id, 0, 0);
     const [kx, ky] = this.miniScale(), dpr = this.dpr, cx = this.mw / 2, top = this.mh / 2 - N * ky, at = (e) => [cx + (e.x - e.y) * kx, top + (e.x + e.y) * ky];
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.mini.width, this.mini.height);
@@ -823,8 +898,8 @@ export class Renderer {
     // what the player sees now, inside a gold wire
     const [ax, ay] = this.pick(0, 0), [zx, zy] = this.pick(this.vw, this.vh), fx = cx + (ax - ay) * kx, fy = top + (ax + ay) * ky;
     bits.frame(ctx, fx, fy, cx + (zx - zy) * kx - fx, top + (zx + zy) * ky - fy, 'wire');
-    for (const pg of this.pings) { pg.t += 0.2; const f = bits.metal('m_ping', Math.floor(pg.t * 5) % 4, pg.color), [x, y] = at(pg), q = u * 0.55; ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.sw * q / 2, y - f.sh * q / 2, f.sw * q, f.sh * q); }
-    this.pings = this.pings.filter((pg) => pg.t < 4);
+    for (const pg of this.pings) { pg.t += 0.2; const long = pg.stay > 4; if (long && pg.t > 4 && Math.floor(pg.t * 2.5) % 3 === 2) continue; const f = bits.metal('m_ping', Math.floor(pg.t * 5) % 4, pg.color), [x, y] = at(pg), q = u * (long ? 0.85 : 0.55); ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.sw * q / 2, y - f.sh * q / 2, f.sw * q, f.sh * q); }
+    this.pings = this.pings.filter((pg) => pg.t < (pg.stay || 4));
   }
   // minimap CSS px -> world tile coordinates
   miniPick(px, py) {

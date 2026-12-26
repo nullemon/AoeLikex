@@ -1,8 +1,13 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
+import { touches } from './boatview.js';
 import { flora } from './flora.js';
 import { BUILDINGS } from './data.js';
+import { FORMS, formOf, placesAt, fresh } from './orders.js';
+
+const ORDER_KEYS = { g: 'guard', t: 'patrol', z: 'lie', m: 'pace', n: 'form:', f: 'front:on' }; for (const [k, f] of Object.entries(FORMS)) ORDER_KEYS[f.key] = 'form:' + k; // the keys of the army's orders (js/ui.js shows them)
 
 
+export const MOST = 60; // so many people can be chosen and sent at once
 export class Input {
   constructor(app) {
     this.app = app;
@@ -17,14 +22,14 @@ export class Input {
     c.addEventListener('pointermove', (e) => this.move(e));
     c.addEventListener('pointerup', (e) => this.up(e));
     c.addEventListener('pointercancel', (e) => this.cancel(e));
-    c.addEventListener('contextmenu', (e) => e.preventDefault());
+    window.addEventListener('contextmenu', (e) => { if (this.game) e.preventDefault(); }); // a box may end over the bars
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
       const r = c.getBoundingClientRect();
       app.renderer.zoomBy(e.clientX - r.left, e.clientY - r.top, Math.exp(-(e.deltaMode ? e.deltaY * 33 : e.deltaY) * 0.0015));
     }, { passive: false });
     window.addEventListener('keydown', (e) => this.keydown(e));
-    window.addEventListener('keyup', (e) => { this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey; });
+    window.addEventListener('keyup', (e) => { if (e.key === 'Alt') e.preventDefault(); this.keys.delete(e.key.toLowerCase()); this.shift = e.shiftKey; this.ctrl = e.ctrlKey || e.metaKey; });
     window.addEventListener('blur', () => { this.keys.clear(); this.shift = this.ctrl = false; this.edge = null; });
     // the pointer at the edge of the window moves the view, as in every such game
     window.addEventListener('pointermove', (e) => { this.edge = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; });
@@ -66,6 +71,7 @@ export class Input {
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.dead || !g.shown(e)) continue;
       const [sx, sy] = R.project(e.x, e.y);
+      if (e.def.boat) { const [wx, wy] = R.pick(px, py); if (touches(e, wx, wy, touch ? 0.35 : 0.15) && sy > by) { by = sy; best = e; } continue; }
       const w = (9 + e.def.radius * 24) * z + pad, h = this.app.sprites.unitTop(e.type) * z;
       if (Math.abs(px - sx) <= w && py >= sy - h - pad && py <= sy + 8 * z + pad && sy > by) { by = sy; best = e; }
     }
@@ -103,9 +109,18 @@ export class Input {
     for (const id of this.view.selected) { const e = this.game.byId.get(id); if (e && !e.dead) out.push(e); }
     return out;
   }
+  // At most MOST of one's own people are chosen, and so sent, at once: of more the nearest to the middle of the view. With add, those chosen already stay and count. Says so, unless quiet.
+  few(list, add, quiet) {
+    const own = (e) => e.kind === 'unit' && e.owner === 0, s = this.view.selected, room = MOST - (add ? this.ownUnits().filter((e) => !list.includes(e)).length : 0), men = list.filter(own);
+    if (men.length <= room) return list;
+    const R = this.app.renderer, far = new Map(men.map((e) => { const [x, y] = R.project(e.x, e.y); return [e, add && s.has(e.id) ? -1 : Math.hypot(x - R.vw / 2, y - ((R.padTop || 0) + R.vh - (R.padBottom || 0)) / 2)]; }));
+    const keep = new Set(men.sort((a, b) => far.get(a) - far.get(b) || a.id - b.id).slice(0, Math.max(0, room)));
+    if (!quiet) this.app.ui.toast(`At most ${MOST} can go at once` + (room > 0 ? ': the nearest are chosen' : ''));
+    return list.filter((e) => !own(e) || keep.has(e));
+  }
   setSelection(list, add) {
-    const s = this.view.selected;
-    this.view.gather = false;
+    const s = this.view.selected; list = this.few(list, add);
+    this.view.gather = false; this.view.mode = null; this.view.drawFront = false;
     if (!add) s.clear();
     for (const e of list) s.add(e.id);
     this.app.ui.dirty = true;
@@ -151,7 +166,7 @@ export class Input {
     }
     const dx = x - p.x, dy = y - p.y;
     p.x = x; p.y = y;
-    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : 5)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order
+    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : 8)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order
     if (this.pinch) {
       const t = [...this.pointers.values()].filter((q) => q.type === 'touch');
       if (t.length >= 2) {
@@ -164,15 +179,23 @@ export class Input {
       return;
     }
     if (!p.moved) return;
+    if (p.type === 'mouse' && p.button === 2 && !v.placing && (p.front || ((e.altKey || v.drawFront) && this.ownUnits().filter((u) => u.type !== 'villager').length > 1))) { p.front = true; v.box = null; const now = performance.now(); if (!v.front || now - this.frontT > 40) { v.front = this.frontAt(p); this.frontT = now; } return; } // Alt held, or "Draw the front" pressed (F): the right button drawn along says where the front is, how broad, looking which way. Asked before the box: without them the right button draws the box that selects
     if (p.end && v.placing && v.placing.plan) { v.placing[p.end] = this.tileAt(x, y); this.planLine(); return; }
-    const panning = p.type === 'mouse' ? p.button !== 0 : !v.boxMode;
-    if (panning) { R.cam.x -= dx / R.cam.zoom; R.cam.y -= dy / R.cam.zoom; return; }
-    if (v.placing && p.type === 'mouse') { this.updateGhost(x, y); return; }
+    const panning = !(v.boxMode && p.button === 0) && (p.type !== 'mouse' || p.button !== 2 || v.placing); // the left button held moves the land, the right button held draws the box; after "Select" the left one draws it too
+    if (panning) { R.cam.x -= dx / R.cam.zoom; R.cam.y -= dy / R.cam.zoom; if (v.placing && p.type === 'mouse') this.updateGhost(x, y); return; }
     v.box = { x0: Math.min(p.sx, x), y0: Math.min(p.sy, y), x1: Math.max(p.sx, x), y1: Math.max(p.sy, y) };
+  }
+  // The front that is being drawn with the right button: from where it was pressed to where it is now. The troop looks away from the hand, as a line drawn from left to right looks up the screen.
+  frontAt(p) {
+    const R = this.app.renderer, g = this.game, [ax, ay] = R.pick(p.sx, p.sy), [bx, by] = R.pick(p.x, p.y), mx = (p.sx + p.x) / 2, my = (p.sy + p.y) / 2, l = Math.hypot(p.x - p.sx, p.y - p.sy) || 1;
+    const [cx, cy] = R.pick(mx, my), [fx, fy] = R.pick(mx + ((p.y - p.sy) / l) * 60, my - ((p.x - p.sx) / l) * 60), look = Math.atan2(fy - cy, fx - cx), wide = Math.hypot(bx - ax, by - ay);
+    const men = this.ownUnits().filter((u) => u.type !== 'villager' || formOf(u)), n = {}; let kind = 'line', most = 0; for (const u of men) { const k = formOf(u); if (k && (n[k] = (n[k] || 0) + 1) > most) { most = n[k]; kind = k; } }
+    const spots = wide >= 1.5 && g.map.inside(Math.floor(cx), Math.floor(cy)) ? [...placesAt(g, men, kind, cx, cy, look, wide).values()] : [];
+    return { x: cx, y: cy, look, wide, kind, spots };
   }
   cancel(e) {
     this.pointers.delete(e.pointerId);
-    this.view.box = null;
+    this.view.box = this.view.front = null;
     if (this.pointers.size < 2) this.pinch = null;
   }
   up(e) {
@@ -189,11 +212,12 @@ export class Input {
         if (sx >= b.x0 && sx <= b.x1 && sy - 12 * R.cam.zoom >= b.y0 - 14 && sy - 12 * R.cam.zoom <= b.y1 + 14) list.push(o);
       }
       v.box = null;
-      this.setSelection(list, this.shift);
+      if (list.length || p.button !== 2) this.setSelection(list, this.shift); // an empty box of the right button leaves the chosen as they are
       if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
       return;
     }
     if (p.end && v.placing && v.placing.plan) { this.dropLine(p); return; }
+    if (p.front) { const f = this.frontAt(p); v.front = null; if (v.drawFront) { v.drawFront = false; this.app.ui.dirty = true; } if (f && f.spots.length) this.command(p.x, p.y, null, f); else this.command(p.x, p.y, this.entityAt(p.x, p.y)); return; }
     if (p.moved) return;
     const touch = p.type !== 'mouse';
     if (!touch && p.button === 1) return;
@@ -212,7 +236,7 @@ export class Input {
     const ent = this.entityAt(p.x, p.y, touch);
     if (v.gather) { v.gather = false; this.app.ui.dirty = true; this.command(p.x, p.y, ent); return; }
     if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
-    if (!touch && v.amove && this.ownUnits().length) { this.command(p.x, p.y, ent && ent.owner > 0 ? ent : null); return; } // after Q the left button sends them too
+    if ((v.amove || v.mode) && this.ownUnits().length) { this.command(p.x, p.y, v.mode ? ent : ent && ent.owner > 0 ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
     if (touch) this.tap(p.x, p.y, ent); else this.click(ent, e.ctrlKey || e.metaKey);
   }
 
@@ -241,15 +265,29 @@ export class Input {
   }
 
   // Smart order for the current selection at a point / entity.
-  command(px, py, ent) {
+  // front: { x, y, look, wide, kind } when a front was drawn with the right button
+  command(px, py, ent, front = null) {
     const g = this.game, v = this.view, R = this.app.renderer;
-    const [wx, wy] = R.pick(px, py);
+    let [wx, wy] = R.pick(px, py); if (front) { wx = front.x; wy = front.y; }
     const units = this.ownUnits();
     const mark = (x, y, color) => v.markers.push({ x, y, color, t: 0 });
+    fresh(units); // a new order: nobody goes back to his old place in the ranks
+    if (v.mode && units.some((u) => u.type !== 'villager')) { // Guard or Patrol was pressed: this click says whom or where
+      const men = units.filter((u) => u.type !== 'villager'), mode = v.mode, inside = g.map.inside(Math.floor(wx), Math.floor(wy));
+      if (!(mode === 'patrol' && this.shift)) { v.mode = null; this.app.ui.dirty = true; }
+      if (mode === 'guard') {
+        const own = ent && ent.owner === 0 && (ent.kind === 'unit' || ent.kind === 'building') ? ent : null;
+        if (ent && !own) { this.app.ui.toast('They can guard your own people and buildings, or a place'); this.app.audio.play('error'); return; }
+        if (!own && !inside) return;
+        g.cmdGuard(men, own || { x: wx, y: wy }); mark(own ? own.x : wx, own ? own.y : wy, '#ffd35a');
+      } else { if (!inside) return; g.cmdPatrol(men, [{ x: wx, y: wy }], this.shift); mark(wx, wy, '#ff9a4d'); }
+      this.app.audio.play('order'); this.app.cries.answer(g, men, 'go');
+      return;
+    }
     if (!units.length) {
       const blds = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.trains);
       if (!blds.length || !g.map.inside(Math.floor(wx), Math.floor(wy))) return;
-      for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast') ? ent : null);
+      for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.kind === 'unit' && ent.owner === 0)) ? ent : null); // on one of your own people: new soldiers go to him and stay with him
       mark(ent ? ent.x : wx, ent ? ent.y : wy, '#ffffff');
       this.app.ui.toast('Gathering point set');
       return;
@@ -259,29 +297,32 @@ export class Input {
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
     if (ent && ent.owner > 0 && !ent.fled) {
       const far = v.amove ? army.filter((u) => Math.hypot(u.x - ent.x, u.y - ent.y) > 12) : []; // those a long way off march there together, fight what they meet, and then go for it
-      if (far.length > 1) { g.cmdMove(far, ent.x, ent.y, true, false, true); for (const u of far) u.order.then = { t: 'attack', id: ent.id }; }
+      if (far.length > 1) { g.cmdMove(far, ent.x, ent.y, true, false, true); for (const u of far) if (u.order) u.order.then = { t: 'attack', id: ent.id }; }
       g.cmdAttack(far.length > 1 ? units.filter((u) => !far.includes(u)) : units, ent);
       told = 'fight'; mark(ent.x, ent.y, '#ff5a4d');
     } else if (ent && (ent.kind === 'node' || ent.kind === 'beast')) {
       if (vills.length) g.cmdGather(vills, ent);
-      if (army.length) g.cmdMove(army, wx, wy, v.amove, false, v.amove);
+      if (army.length) g.cmdMarch(army, wx, wy, { amove: v.amove });
       mark(ent.x, ent.y, '#ffd35a');
     } else if (ent && ent.owner === 0 && ent.kind === 'building') {
       if (vills.length) {
         if (!ent.built || ent.hp < ent.maxHp) g.cmdBuild(vills, ent);
         else if (ent.type === 'farm') {
           const more = vills.length - g.ents.filter((e) => e.type === 'farm' && e.owner === 0 && e.built && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12 && !(g.farmBusy(e) && !vills.some((u) => u.id === e.worker))).length;
-          if (more > 0 && !g.ents.some((e) => e.type === 'berry' && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12)) this.app.ui.toast('One villager works each farm. Build more farms for the others.', 'bad');
+          if (more > 0 && !g.ents.some((e) => e.type === 'berry' && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12)) this.app.ui.toast('One villager works each field. Build more fields for the others.', 'bad');
           g.cmdGather(vills, ent);
         }
         else if (ent.def.dropsite) { for (const u of vills) if (u.carry) { u.order = { t: 'return', then: null }; u.path = null; } else g.cmdMove([u], wx, wy); }
         else g.cmdMove(vills, wx, wy);
       }
-      if (army.length) g.cmdMove(army, wx, wy, false);
+      if (army.length) g.cmdMarch(army, wx, wy);
       mark(ent.x, ent.y, '#7dff7d');
+    } else if (ent && ent.owner === 0 && ent.kind === 'unit' && army.length && !(army.length === 1 && army[0] === ent)) { // one of your own people: they follow him and guard him
+      g.cmdGuard(army, ent); if (vills.length) g.cmdMove(vills.filter((u) => u !== ent), ent.x, ent.y);
+      mark(ent.x, ent.y, '#ffd35a');
     } else {
       if (!g.map.inside(Math.floor(wx), Math.floor(wy))) return;
-      g.cmdMove(units, wx, wy, v.amove, this.shift, v.amove);
+      g.cmdMarch(units, wx, wy, { amove: v.amove, add: this.shift, look: front ? front.look : null, wide: front ? front.wide : 0, kind: front ? front.kind : null });
       mark(wx, wy, v.amove ? '#ff9a4d' : '#7dff7d');
     }
     if (v.amove && !this.shift) { v.amove = false; this.app.ui.dirty = true; }
@@ -361,7 +402,7 @@ export class Input {
       return;
     }
     const res = this.game.placeBuilding(0, pl.type, pl.tx, pl.ty, builders);
-    if (typeof res === 'string') { this.app.ui.toast(res); this.app.audio.play('error'); return; }
+    if (typeof res === 'string') { if (!this.app.renderer.refusal(this.game, pl)) this.app.ui.toast(res); this.app.audio.play('error'); return; } // it stays in the hand for a better place; why not stands over it (js/render.js), and the way out in the advice below
     this.app.audio.play('place'); this.app.cries.answer(this.game, builders || [], 'work');
     if (!this.shift) this.stopPlacing();
     else pl.ok = false;
@@ -370,7 +411,7 @@ export class Input {
 
   // Right click or tap on the own hall or a tower: those on foot go in. Villagers who have something to deliver or to mend do that first. False: nobody of these goes in.
   goIn(units, b, mark) {
-    const g = this.game, go = units.filter((u) => g.walksIn(u) && !(u.type === 'villager' && (b.hp < b.maxHp || (u.carry && b.def.dropsite)))), rest = units.filter((u) => !go.includes(u));
+    const g = this.game, go = units.filter((u) => g.walksIn(u, b) && !(u.type === 'villager' && b.def.boat ? 0 : u.type === 'villager' && (b.hp < b.maxHp || (u.carry && b.def.dropsite)))), rest = units.filter((u) => !go.includes(u));
     if (!go.length) return false;
     if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast('No more room inside'); this.app.audio.play('error'); return true; }
     g.cmdEnter(go, b);
@@ -392,7 +433,7 @@ export class Input {
     if (k === 'escape') {
       if (app.paused) app.togglePause();
       else if (v.placing) this.stopPlacing();
-      else if (v.amove || v.boxMode || v.gather) { v.amove = v.boxMode = v.gather = false; app.ui.dirty = true; }
+      else if (v.amove || v.boxMode || v.gather || v.mode || v.drawFront) { v.amove = v.boxMode = v.gather = v.drawFront = false; v.mode = null; app.ui.dirty = true; }
       else if (v.selected.size) this.setSelection([]);
       else app.togglePause();
     } else if (k === 'p') app.togglePause();
@@ -405,7 +446,9 @@ export class Input {
     else if (k === ',') app.selectArmy();
     else if (k === 'q' && this.ownUnits().some((u) => u.type !== 'villager')) { v.amove = !v.amove; app.ui.dirty = true; }
     else if (k === 'r' && v.placing) this.turnPlacing();
-    else if (k === 'x') { app.game.cmdStop(this.ownUnits()); }
+    else if (k === 'x') { app.game.cmdStop(this.ownUnits()); v.mode = null; v.drawFront = false; app.ui.dirty = true; }
+    else if (k === 'alt') e.preventDefault(); // Alt is held to draw a front: the browser's menu stays shut
+    else if (!e.ctrlKey && !e.metaKey && !e.altKey && !v.placing && ORDER_KEYS[k] && this.ownUnits().some((u) => u.type !== 'villager')) { app.ui.act(...ORDER_KEYS[k].split(':')); e.preventDefault(); } // the army's orders; when only villagers are chosen the letters build
     else if (k === 'delete') app.deleteSelected();
     else if (k === ' ') {
       const s = this.selectedEnts()[0];
@@ -419,8 +462,8 @@ export class Input {
         const now = this.selectedEnts().filter((o) => o.owner === 0);
         e.preventDefault();
         if (!now.length) return;
-        all[n] = [...new Set([...(this.shift ? live : []), ...now].map((o) => o.id))];
-        app.ui.toast(`Group ${n}: ${all[n].length}`); app.audio.play('click');
+        const both = [...new Set([...(this.shift ? live : []), ...now])], some = this.few(both, false, true); all[n] = some.map((o) => o.id);
+        app.ui.toast(`Group ${n}: ${all[n].length}` + (some.length < both.length ? `. At most ${MOST} can go at once` : '')); app.audio.play('click');
       } else if (live.length) {
         this.setSelection(live, this.shift);
         const now = e.timeStamp;

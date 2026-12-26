@@ -129,7 +129,7 @@ export const tarain2 = {
     const guarded = !T.second || line.length > T.most * 0.4;
     if (M && !M.fled && guarded && M.hp < M.maxHp * 0.5) { M.hp = M.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His guard closes around Muhammad of Ghor. Thin out his riders first.'); } }
     if (T.shield === 1 && !guarded) { T.shield = 2; say(g, 'His guard is beaten. Now go for Muhammad of Ghor!'); }
-    if (M && M.fled && !T.broken) { T.broken = g.time; say(g, 'Muhammad of Ghor is wounded again, on the same field! His riders turn their horses to the north.'); for (const u of mine(g, 1)) { u.fled = true; } }
+    if (M && M.fled && !T.broken) { T.broken = g.time; say(g, 'Muhammad of Ghor is wounded again, on the same field! His riders close round him.'); for (const u of mine(g, 1)) { u.fled = true; } }
     if (!T.broken && g.time > EVENING) { T.broken = g.time; T.dusk = 1; say(g, 'The sun is down, and the army still stands. Muhammad of Ghor has no fresh men left, and he turns back.'); for (const u of mine(g, 1)) u.fled = true; }
     if (T.broken) for (const u of mine(g, 1)) { const out = spot(...slant(8, 0)); if (far(u, out) < 9) leave(g, u); else go(g, [u], out); }
 
@@ -161,6 +161,6 @@ export const tarain2 = {
   truth: '<b>What happened in 1192:</b> this battle was lost. Muhammad of Ghor let fires burn in an empty camp and attacked before sunrise. His mounted archers shot and gave way until Prithviraj Chauhan’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed. Prithviraj Chauhan was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six. That he shot Muhammad of Ghor with an arrow, blind and guided by a poet’s voice, is a legend; Muhammad of Ghor lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed. Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.',
   ending(g) {
     if (g.over === 'victory') return g.task.dusk ? ['The line still stands', `It was evening, and nobody had run. The king’s men did not ride after the archers, and so they could not be broken. ${g.stats[0].lost} of them were dead, and the line still stood.`] : ['He is led out of the fight', `Muhammad of Ghor was struck and led out of the fight, and the line of Prithviraj Chauhan still stood. ${g.stats[1].lost} of his men and ${g.stats[0].lost} of the king’s were dead.`];
-    return g.task.end === 'spent' ? ['The line is broken', 'They were not weaker than his riders. They were tired. By evening nobody stands beside the king any more.'] : ['Prithviraj Chauhan is wounded and carried away', 'His men lead his horse away from the dry stream. The road to Delhi and Ajmer is open.'];
+    return g.task.end === 'spent' ? ['The line is broken', 'They were not weaker than his riders. They were tired. By evening nobody stood beside the king any more.'] : ['Prithviraj Chauhan is wounded and carried away', 'His men led his horse away from the dry stream. The road to Delhi and Ajmer was open.'];
   },
 };

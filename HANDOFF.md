@@ -204,3 +204,6 @@ Every map follows the real place: geography, rivers, hills, roads, and the plan 
 - 80 soldiers must stand inside the walls and be seen one by one, and 80 against 80 must find room on every field.
 - Test: put 80 soldiers in the town square and before the gate, take a picture on computer and phone, look at it honestly.
 - Trees stay as they are (the usual rule): more land gets more of the present woods in the same mix, no tree picture changes.
+
+## Owner, 26 December 2026: the true story tells the truth
+In a battle a named person is wounded and carried away, never killed; the true story afterwards says plainly who died, and names the different opinions of historians. The Old Queen (Chandupatla) keeps its text. Looked through on that day: the 65 true stories of the game as it is online follow this already.

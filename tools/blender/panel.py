@@ -115,17 +115,6 @@ def people_i():
     p = flat((-8, 8, 0)); a = link(bpy.data.objects.new('k', None), p, (0, 0, -.6)); head(a, .42, .22, .74, '#84502e', '#c9a253', '#b02c22'); head(p, -.16, -.02, 1.06)
 
 
-def stop_i():
-    """A raised palm, fingertips and palm reddened with lac: halt."""
-    p = flat((-14, 14, 0)); sk, red = plain('#b87a48', .55), lac('#9c1f12'); rod((-.02, -.98, -.05), (0, -.5, 0), .21, sk, p, seg=14)
-    for y in (-.86, -.72): tube(ringpts(.24, .24, 0, n=18), .055, bronze(BRONZE_L), link(bpy.data.objects.new('r', None), p, (0, y, 0), (90, 0, 0)), 7, True)
-    ball(.46, sk, p, (0, -.18, 0), (.95, 1.02, .42), seg=22); ball(.21, red, p, (0, -.17, .15), (1, 1, .32), seg=16)
-    for k in range(8): a = k * math.pi / 4; ball(.045, red, p, (.29 * math.cos(a), -.17 + .29 * math.sin(a), .155), (1, 1, .5), seg=8)
-    for x0, y0, x1, y1, r in ((-.31, .1, -.43, .62, .1), (-.11, .2, -.15, .86, .112), (.1, .2, .13, .84, .11), (.3, .1, .4, .6, .098)):
-        m = V((x0, y0, .02)).lerp(V((x1, y1, .06)), .55); q = [V((x0, y0 - .1, 0)), V((x0, y0, .03)), m, V((x1, y1, .04))]; tube(q, [r * 1.05, r * 1.05, r, r * .9], sk, p, 12); ball(r * .95, red, p, (x1, y1, .04), (1, 1.5, 1), seg=12); tube([m + V((-r * .8, 0, r * .75)), m + V((r * .8, 0, r * .75))], .016, plain('#7a4826'), p, 5)
-    tube([V((.3, -.42, 0)), V((.5, -.18, .06)), V((.68, .06, .1))], [.15, .12, .095], sk, p, 12); ball(.09, red, p, (.71, .1, .1), (1, 1.4, 1), seg=12)
-
-
 def sword(p, s=1., rz=0, at=(0, 0, 0)):
     q = link(bpy.data.objects.new('s', None), p, at, (0, 0, rz)); q.scale = (s,) * 3; st = mat('#c9d3dc', .25, .3, .08, 6); w = .12
     v = [(-w, -.3, 0), (0, -.3, .06), (w, -.3, 0), (-w * 1.2, .7, 0), (0, .7, .06), (w * 1.2, .7, 0), (0, 1.0, 0), (0, -.3, -.05), (0, .7, -.05)]
@@ -262,10 +251,127 @@ def pursue_i():
         for t in range(4): ball(.045, c, z, (-.1 + t * .065, .33 - abs(t - 1.2) * .025, 0), (1, 1, .6), seg=7)
 
 
+# ---- the orders of an army (js/orders.js): small shields for the men, seen as they stand on the field, the front towards the top
+OCHRE, MADDER = '#a66f28', '#9c2a1c'   # hide shields, plain and reddened: the colours of the bar
+
+
+def buckler(p, x, y, s=1., col=OCHRE, boss=BRONZE_L):
+    q = link(bpy.data.objects.new('k', None), p, (x, y, 0)); q.scale = (s,) * 3
+    loft([(-.04, .3, .3), (.02, .29, .29), (.09, .2, .2), (.12, .07, .07)], lac(col), q, seg=20); tube(ringpts(.3, .3, .0, n=20), .045, bronze(BRONZE_L), q, 6, True); ball(.085, bronze(boss), q, (0, 0, .13), (1, 1, .8), seg=10); return q
+
+
+def tip(p, y, s=1.):
+    """The spear point before a formation: this way they face."""
+    st = mat('#c9d3dc', .25, .3, .08, 6); mesh([(-.16 * s, y, 0), (0, y, .08 * s), (.16 * s, y, 0), (0, y + .42 * s, 0), (0, y, -.06 * s)], [(0, 1, 3), (1, 2, 3), (2, 4, 3), (4, 0, 3)], st, p, smooth=False); ball(.07 * s, bronze(BRONZE_L), p, (0, y - .02, 0), (1, 1.3, 1), seg=8)
+
+
+def form_i(kind):
+    p = flat((-12, 10, 0)); red = MADDER
+    if kind == 'line':
+        for k in range(5): buckler(p, -1.04 + k * .52, .12, .8)
+        for k in range(4): buckler(p, -.78 + k * .52, -.44, .8, red)
+        tip(p, .52)
+    elif kind == 'column':
+        for r in range(4):
+            for c in (-.28, .28): buckler(p, c, .42 - r * .5, .8, red if r > 1 else OCHRE)
+        tip(p, .8, .9)
+    elif kind == 'wedge':
+        for r in range(4):
+            for c in range(r + 1): buckler(p, (c - r / 2) * .56, .5 - r * .47, .8, red if r == 3 else OCHRE)
+        tip(p, .86, .9)
+    elif kind == 'ring':
+        for k in range(8): a = k * math.pi / 4 + math.pi / 8; buckler(p, .82 * math.cos(a), -.06 + .82 * math.sin(a), .78)
+        parasol(p, 0, -.34, .62)
+    elif kind == 'loose':
+        for x, y in ((-.86, .5), (0, .5), (.86, .5), (-.43, -.4), (.43, -.4)): buckler(p, x, y - .12, .74, red if y < 0 else OCHRE)
+        tip(p, .72, .8)
+    elif kind == 'front':  # the front that is drawn: a cord between two stakes, the men behind it
+        for x in (-.95, .95): rod((x, -.2, 0), (x, .5, 0), .055, plain('#a06a36'), p); ball(.09, bronze(BRONZE_L), p, (x, .54, 0))
+        tube([(-.95, .3, 0), (-.4, .24, .04), (0, .22, .05), (.4, .24, .04), (.95, .3, 0)], .04, plain(IVORY, .8), p, 6)
+        for k in range(3): buckler(p, -.56 + k * .56, -.5, .8, red if k == 1 else OCHRE)
+        tip(p, .5, .95)
+    else:  # as they stand
+        for x, y, c in ((-.7, .34, 0), (-.06, .56, 1), (.62, .2, 0), (-.4, -.42, 1), (.3, -.5, 0), (.84, -.36, 1)): buckler(p, x, y, .78, red if c else OCHRE)
+
+
+def parasol(p, x, y, s=1.):
+    """A parasol of state, as the bar's own carvings show it: the one who is guarded."""
+    q = link(bpy.data.objects.new('u', None), p, (x, y, 0)); q.scale = (s,) * 3
+    rod((0, -.75, -.05), (0, .62, -.05), .05, plain('#a06a36'), q); c = link(bpy.data.objects.new('c', None), q, (0, .52, 0))
+    loft([(0, .74, .5), (.1, .7, .47), (.24, .52, .35), (.36, .26, .18), (.42, .06, .05)], lac(MADDER), c, rot=(-90, 0, 0), seg=28)
+    tube(ringpts(.74, .5, 0, n=28), .05, bronze(BRONZE_L), link(bpy.data.objects.new('r', None), c, (0, 0, 0), (90, 0, 0)), 7, True)
+    for k in range(7): ball(.055, bronze(BRONZE_L), c, (-.66 + k * .22, -.09, .5 * math.sqrt(max(0, 1 - ((-.66 + k * .22) / .74) ** 2))), seg=8)
+    ball(.1, bronze(BRONZE_L), c, (0, .5, 0), (1, 1.3, 1), seg=10); return q
+
+
+def guard_i():
+    """Shields before a parasol: the one under it we guard."""
+    p = flat((-12, 12, 0)); parasol(p, .05, .1, 1.25)
+    for x, y, c in ((-.72, -.62, OCHRE), (0, -.84, MADDER), (.74, -.62, OCHRE)): buckler(p, x, y, 1.15, c)
+
+
+def stop_i():
+    """A spear planted point down among stones, its pennon hanging still: halt."""
+    p = flat((-14, 12, 0)); st = mat('#c9d3dc', .25, .3, .08, 6)
+    for k in range(5): ball(.22, mat(('#8f8a7c', '#a69e8c', '#7e796c')[k % 3], .9, 0, .4, 6), p, (-.74 + k * .37, -.9, .0), (1.1, .62, .9), seg=10)
+    rod((0, -.7, -.1), (0, .98, -.1), .07, plain('#b07a42'), p); mesh([(-.17, -.58, -.1), (0, -.58, -.02), (.17, -.58, -.1), (0, -1.0, -.1), (0, -.58, -.17)], [(0, 1, 3), (1, 2, 3), (2, 4, 3), (4, 0, 3)], st, p, smooth=False)
+    ball(.1, bronze(BRONZE_L), p, (0, 1.02, -.1), (1, 1.2, 1)); ball(.085, bronze(BRONZE_L), p, (0, -.55, -.1), (1, 1.3, 1)); v, f = [], []
+    for i in range(7):
+        for j in range(9): t = j / 8; v.append((.06 + i / 6 * (.5 - .2 * t) + .05 * math.sin(t * 6 + i * .5) * t, .92 - t * .95 - i / 6 * .1 * t, -.06 + .05 * math.sin(t * 7 + i)))
+    for i in range(6):
+        for j in range(8): f.append((i * 9 + j, i * 9 + 1 + j, i * 9 + 10 + j, i * 9 + 9 + j))
+    mesh(v, f, mat('#b02414', .8, 0, .15, 6), p)
+
+
+def pennon(p, x, y, h=1.2, col='#b02414'):
+    rod((x, y, 0), (x, y + h, 0), .05, plain('#a06a36'), p); ball(.085, bronze(BRONZE_L), p, (x, y + h + .04, 0)); v, f = [], []
+    for i in range(9):
+        for j in range(5): t = i / 8; v.append((x + .03 + t * .62, y + h - .04 - t * .16 - j / 4 * (.46 * (1 - t) + .02), .08 * math.sin(t * 7) * t ** .5))
+    for i in range(8):
+        for j in range(4): f.append((i * 5 + j, i * 5 + 1 + j, i * 5 + 6 + j, i * 5 + 5 + j))
+    mesh(v, f, mat(col, .8, 0, .15, 6), p)
+
+
+def patrol_i():
+    """Two pennons and the footprints between them, there and back."""
+    p = flat((-10, 12, 0)); pennon(p, -.95, -.3, 1.3); pennon(p, .45, -.3, 1.3); c = plain('#d9b98a', .9)
+    for k, (x, y, rz) in enumerate(((-.52, -.36, -80), (-.14, -.2, -80), (.22, -.38, -80), (.16, -.86, 100), (-.2, -.7, 100), (-.56, -.88, 100))):
+        z = link(bpy.data.objects.new('z', None), p, (x, y, -.05), (0, 0, rz)); z.scale = (.7,) * 3; ball(.15, c, z, (0, .12, 0), (.8, 1.25, .4), seg=12); ball(.11, c, z, (0, -.17, 0), (.85, 1.1, .4), seg=10)
+    for x in (-.95, .45): ball(.16, mat('#8f8a7c', .9, 0, .4, 6), p, (x, -.36, .0), (1.2, .6, .9), seg=10)
+
+
+def wait_i():
+    """A shield and a spear point behind tall dry grass: they lie in wait."""
+    p = flat((-12, 10, 0)); q = buckler(p, .1, .12, 2.0); st = mat('#c9d3dc', .25, .3, .08, 6)
+    rod((-.52, -.3, -.2), (-.52, .7, -.2), .05, plain('#b07a42'), p); mesh([(-.66, .7, -.2), (-.52, .7, -.13), (-.38, .7, -.2), (-.52, 1.1, -.2), (-.52, .7, -.26)], [(0, 1, 3), (1, 2, 3), (2, 4, 3), (4, 0, 3)], st, p, smooth=False)
+    grass = [mat(c, .75, 0, .3, 8, .2) for c in ('#4f7a34', '#7d8a3c', '#a8923f')]
+    for k in range(19): # tall dry grass, thin uneven blades: no flower, no bud
+        x = -.86 + k * .095 + .03 * math.sin(k * 5.1); leaf(p, (x, -1.04), 90 - x * 13 + 17 * math.sin(k * 2.3), 1.12 + .34 * math.sin(k * 3.7), .17, grass[(k * 2 + k // 3) % 3], h=.05, z=.3 + .03 * (k % 4), lift=.05)
+
+
+def arrow(p, x, y0, y1, col='#b02414'):
+    st = mat('#c9d3dc', .25, .3, .08, 6); rod((x, y0, 0), (x, y1, 0), .055, plain('#b07a42'), p); mesh([(x - .15, y1, 0), (x, y1, .08), (x + .15, y1, 0), (x, y1 + .4, 0), (x, y1, -.06)], [(0, 1, 3), (1, 2, 3), (2, 4, 3), (4, 0, 3)], st, p, smooth=False)
+    for s in (-1, 1): mesh([(x, y0 + .34, 0), (x + s * .19, y0 + .18, .02), (x + s * .19, y0 - .08, .02), (x, y0 + .04, 0)], [(0, 1, 2, 3)], mat(col, .8, 0, .15, 6), p, smooth=False)
+
+
+def pace_i(rush):
+    """Three arrows: bound together side by side, they march as one; each flying as far as it can, everybody at his own speed."""
+    p = flat((-10, 12, 0))
+    if rush:
+        for x, y0, y1 in ((-.6, -.92, -.16), (0, -.5, .56), (.6, -.78, .14)): arrow(p, x, y0, y1)
+        for x, y in ((-.6, -1.02), (.6, -.9), (0, -.64)): ball(.11, plain('#d9c9a8', .95), p, (x, y - .08, 0), (1.6, .7, .5), seg=8)
+    else:
+        for x in (-.3, 0, .3): arrow(p, x, -.9, .5)
+        for y in (-.36, -.24): tube([(-.44, y, .0), (-.3, y, .1), (0, y, .12), (.3, y, .1), (.44, y, .0)], .06, lac('#c9a253'), p, 7)
+        ball(.1, bronze(BRONZE_L), p, (0, -.3, .16), (1, 1.2, .7), seg=10)
+
+
 # name: (model, units across the cell, height of the ground in the cell)
 ICONS = {'food': (food, 1.8, .5), 'wood': (wood_i, 2.15, .68), 'stone': (stone_i, 1.95, .68), 'iron': (iron_i, 1.75, .6), 'people': (people_i, 1.9, .54), 'stop': (stop_i, 2.05, .5), 'amove': (amove_i, 2.35, .5), 'build': (build_i, 2.0, .5),
          'gather': (gather_i, 2.75, .86), 'cancel': (cancel_i, 1.9, .5), 'turn': (turn_i, 2.3, .5), 'foe1': (lambda: foe_i(1), 2.7, .5), 'foe2': (lambda: foe_i(2), 2.5, .5), 'foe3': (lambda: foe_i(3), 2.4, .5), 'dismiss': (dismiss_i, 1.95, .56), 'demolish': (demolish_i, 2.2, .7), 'box': (box_i, 2.05, .5),
-         'bell': (bell_i, 2.15, .52), 'inside': (lambda: door_i(1), 2.35, .5), 'out': (lambda: door_i(-1), 2.35, .5), 'hold': (hold_i, 2.4, .48), 'pursue': (pursue_i, 2.3, .5)}
+         'bell': (bell_i, 2.15, .52), 'inside': (lambda: door_i(1), 2.35, .5), 'out': (lambda: door_i(-1), 2.35, .5), 'hold': (hold_i, 2.4, .48), 'pursue': (pursue_i, 2.3, .5),
+         'front': (lambda: form_i('front'), 2.5, .5), 'f_free': (lambda: form_i('free'), 2.25, .5), 'f_line': (lambda: form_i('line'), 2.5, .52), 'f_column': (lambda: form_i('column'), 2.62, .5), 'f_wedge': (lambda: form_i('wedge'), 2.5, .5), 'f_ring': (lambda: form_i('ring'), 2.3, .5), 'f_loose': (lambda: form_i('loose'), 2.3, .5),
+         'guard': (guard_i, 2.3, .5), 'patrol': (patrol_i, 2.35, .5), 'wait': (wait_i, 2.45, .5), 'together': (lambda: pace_i(0), 2.05, .5), 'rush': (lambda: pace_i(1), 2.1, .5)}
 
 
 def icon(n):

@@ -36,3 +36,12 @@ The ditch and the barrier of felled trees before the camp. The pay chests on the
 
 ## Left out
 The temple of Gopinathaswami at the foot of the hill: no temple stands in the fighting. The mosque in the fort and the later buildings of the Golconda time (after 1579). The road of today on the eastern side. The two other forts.
+
+## After the second reader (26 December 2026)
+From `docs/writing/REVIEW-krishnadevaraya.md`, which names the books and pages.
+- **The door in the east is in no old source that was searched** (inscriptions, court poems, kaifiyats, the *Rayavachakamu*, the older histories). Wikipedia gives no source for that sentence. The game keeps the door; the true story after the battle now says how the fort fell.
+- **How it fell:** hunger first (pillar at Mangalagiri; *Amuktamalyada*; both in Venkataramanayya, *Further Sources of Vijayanagara History* I p. 205). Then movable wooden platforms as high as the walls, and the soldiers climbed in on all sides (inscription at Lower Ahobalam, the same page; kaifiyats of Kondavidu and Samaralakota, *Further Sources* III pp. 112–115). The Mangalagiri pillar gives the taking of the fort to Timmarasu (*Epigraphia Indica* VI pp. 109–111).
+- **The day:** Saturday 23 June 1515 (*Epigraphia Indica* VI p. 109 and after; Sewell pp. 131–132).
+- **Prince Virabhadra:** taken alive at Kondavidu and taken into the emperor's service (*Nellore Inscriptions* I pp. 125–127). A stone of 1516 at Davangere names him as Nayak of the Maleya-Bennur country (*Epigraphia Carnatica* XI, Davangere no. 107). That he took his own life is Nuniz alone (Sewell pp. 319–320); the true story tells it as one account.
+- **"At another fort farther north":** Nuniz has exchanged Kondavidu and Kondapalli (*Further Sources* I pp. 204–205, notes). His battle at a river was probably at the Krishna near Kondapalli, after Kondavidu.
+- **The village of Kondavidu** lies at 16.2630 N, 80.2633 E (OpenStreetMap), about 1.4 km south of the point in the table above, close under the ridge. The land of the game has not been changed for this.

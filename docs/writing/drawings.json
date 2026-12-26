@@ -2035,7 +2035,7 @@
       },
       {
        "picture": "uncle_story_2",
-       "text": "So Pulakeshin left Vatapi with a few friends. His uncle had the great army, and it carried Pulakeshin’s own flag.",
+       "text": "So Pulakeshin II left Vatapi with a few friends. His uncle had the great army, and it carried Pulakeshin II’s own flag.",
        "see": "Pulakeshin II rides out of the town by night with three friends, and stops before a soldier who carries his own flag.",
        "who": [
         "Pulakeshin II, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: 20 years old",
@@ -2046,7 +2046,7 @@
       },
       {
        "picture": "uncle_story_3",
-       "text": "But an army must eat, and the uncle’s men took their grain from the villages. Pulakeshin had a store of grain and a few carts. The villages will follow the one who feeds them.",
+       "text": "But an army must eat, and the uncle’s men took their grain from the villages. Pulakeshin II had a store of grain and a few carts. The villages would follow the one who fed them.",
        "see": "Pulakeshin II jumps from a cart and gives the first sack of grain to an old woman.",
        "who": [
         "Pulakeshin II, about 20 in the first story, 30 in the second, past 50 in the last: strong, moustache, high cap or hair tied up, cloth round the hips, necklace, sword (guessed after the caves of Badami). Here: 20 years old",
@@ -3435,7 +3435,7 @@
      "truth": [
       {
        "picture": "diwani_truth_1",
-       "text": "<b>What happened in 1509:</b> the armies met at a place called Diwani. Nobody knows today where it was. Sultan Mahmud was wounded, and his lords took him back.",
+       "text": "<b>What happened in 1509:</b> the armies met at a place called Diwani. Nobody knows today where it was. The lords fought side by side that day, as one army; the five separate camps are ours. Sultan Mahmud was wounded, and his lords took him back.",
        "see": "Two lords help Sultan Mahmud, who has a cloth round his arm, on to a quiet horse.",
        "who": [
         "Sultan Mahmud of Bidar, about 39: thin, short beard, fine coat, turban, tired eyes (guessed).",
@@ -3521,11 +3521,11 @@
       },
       {
        "picture": "udayagiri_truth_2",
-       "text": "An aunt of the king of Odisha was captured there. She was treated with respect, but she was a prisoner.",
-       "see": "Emperor Krishnadevaraya greets the king's aunt with folded hands; she answers with her chin raised.",
+       "text": "The king of Odisha’s uncle, Tirumala Rautaraya, commanded the fort and was taken prisoner; a stone at Udayagiri names him. Nuniz speaks of an aunt of the king, who was treated with respect.",
+       "see": "Tirumala Rautaraya goes down on one knee and with both hands lays his turban at the feet of Emperor Krishnadevaraya, who holds out an open hand to him.",
        "who": [
         "Emperor Krishnadevaraya, 38 in 1509 to about 49 in 1520: strong, middle height, moustache, tall pointed cloth cap, white garment with a gold edge, sash; in battle a padded coat, straight sword (bronze figure at Tirumala; age and battle dress guessed).",
-        "An aunt of the king of Odisha, about 50: fine white cloth over her hair, no jewels (told by Nuniz; look guessed)."
+        "Tirumala Rautaraya, uncle of the king of Odisha, about 55: bare-headed, hair in a knot, moustache, cloth over the shoulder, no weapon (named on a stone at Udayagiri; look guessed)."
        ],
        "far": "soldiers who look at the ground",
        "like": "Bronze figures of Krishnadevaraya and two queens, temple of Tirumala, 16th century (from memory). For his tall cap and dress."
@@ -3583,23 +3583,24 @@
      "truth": [
       {
        "picture": "kondavidu_truth_1",
-       "text": "<b>What happened at Kondavidu:</b> the fort fell in 1515. Nuniz tells of a battle at a river first, and then of two months of siege. He does not know the story of the unguarded eastern gate that Timmarasu found; how old it is we cannot say.",
-       "see": "Timmarasu lifts his lamp before a small door in a great wall; it stands open by a hand's width.",
+       "text": "<b>What happened at Kondavidu:</b> the fort fell on 23 June 1515. The door in the east is a later story; no old book that we searched knows it. The stones of the time say that hunger came first, and that the emperor then had wooden platforms built as high as the walls, so that his soldiers climbed in on all sides. They give the credit to Timmarasu.",
+       "see": "Soldiers stand on a wooden platform as high as the wall and step over onto it; below, Timmarasu points up to them.",
        "who": [
         "Timmarasu, the minister, about 60: white moustache, white cloth and shawl, tall cap, a purse and no weapon (guessed).",
         "Soldiers of Vijayanagara: cloth round the hips or short trousers, padded coat or bare chest, small turban, spear, round shield (carvings at Hampi)."
        ],
-       "far": "the eastern wall at night",
+       "far": "the wall of the fort, low hills, the sun",
        "like": "Rows of horses, soldiers and elephants on the great platform at Hampi, 15th and 16th century (from memory). For soldiers, horses and drummers of Vijayanagara."
       },
       {
        "picture": "kondavidu_truth_2",
-       "text": "Prince Virabhadra was taken prisoner. He never came home: he died at Vijayanagara, and his father heard of it far away.",
-       "see": "Prince Virabhadra sits by a window in a strange city, and his food stands untouched.",
+       "text": "Prince Virabhadra was taken prisoner, and his life was spared. A stone of 1516 names him as governor of a district under the emperor. One account, that of Nuniz, says that he later took his own life; the stones know nothing of it.",
+       "see": "Prince Virabhadra stands upright in a pillared hall and reaches for the rolled grant of a district, which an officer of the emperor holds out to him.",
        "who": [
-        "Prince Virabhadra, about 25: slim, fine cloth, sword laid down (guessed)."
+        "Prince Virabhadra, about 25: slim, fine cloth, hair in a knot, no weapon (guessed).",
+        "An officer of the emperor, about 40: tall cap, white cloth and shawl (guessed); in his hand a thick roll with a band and a hanging seal."
        ],
-       "far": "roofs and boulders",
+       "far": "a soldier at his post, boulders",
        "like": "No old picture of this is known to us."
       },
       {
@@ -3633,7 +3634,7 @@
       },
       {
        "picture": "raichur_story_2",
-       "text": "Now Ismail Adil Shah of Bijapur had come over the river Krishna with more cannon than the emperor had ever seen. His men had dug trenches in the open fields. There were Muslims in the emperor’s army and Hindus in the other. This was about land, not about faith.",
+       "text": "Now Ismail Adil Shah of Bijapur had come over the river Krishna with hundreds of cannon. His men had dug trenches in the open fields. There were Muslims in the emperor’s army, and Portuguese in both. This was about land, not about faith.",
        "see": "A Muslim archer and a Hindu spearman of the same army share one water bag, and gunners in the other camp do the same.",
        "who": [
         "Soldiers of Vijayanagara: cloth round the hips or short trousers, padded coat or bare chest, small turban, spear, round shield (carvings at Hampi).",
@@ -3644,7 +3645,7 @@
       },
       {
        "picture": "raichur_story_3",
-       "text": "The guns will speak first. After that, they are silent for a long time.",
+       "text": "The guns would speak first. After that they would be silent for a long time.",
        "see": "Gunners of Bijapur jump back from their cannon with their hands on their ears.",
        "who": [
         "Soldiers and gunners of Bijapur: long cotton coats, turbans, bronze cannon (guessed after later paintings).",
@@ -3668,7 +3669,7 @@
       },
       {
        "picture": "raichur_truth_2",
-       "text": "More than sixteen thousand of his men died, and far more of Bijapur’s; many drowned in the river, women and boys among them. At last he stopped it and said that people were dying who were not to blame.",
+       "text": "More than sixteen thousand of his men died, says Nuniz, who did not count the dead of Bijapur; many drowned in the river, women and boys among them. At last he stopped it and said that people were dying who were not to blame.",
        "see": "Emperor Krishnadevaraya lifts his open hand at the river, and his riders stop at the edge of the water.",
        "who": [
         "Emperor Krishnadevaraya, 38 in 1509 to about 49 in 1520: strong, middle height, moustache, tall pointed cloth cap, white garment with a gold edge, sash; in battle a padded coat, straight sword (bronze figure at Tirumala; age and battle dress guessed).",
@@ -6341,7 +6342,7 @@
       {
        "picture": "shivaji_nr15_story_1",
        "text": "<b>Chhatrapati Shivaji Maharaj</b> had been a crowned king since the summer before. Ponda guarded the inland side of Goa, and he had failed here before. Muhammad Khan held the fort for Bijapur with food for four months.",
-       "see": "Shivaji Maharaj measures the wall of Ponda with his thumb, and Muhammad Khan looks over it.",
+       "see": "Chhatrapati Shivaji Maharaj measures the wall of Ponda with his thumb, and Muhammad Khan looks over it.",
        "who": [
         "Shivaji Maharaj, 40 to 49: the same face, beard a little fuller, turban with a jewelled crest, sash, straight sword (portraits of about 1680).",
         "Muhammad Khan, about 50: short grey beard, coat of Bijapur, sabre (guessed)."
@@ -6374,7 +6375,7 @@
      "truth": [
       {
        "picture": "shivaji_nr15_truth_1",
-       "text": "<b>What happened at Ponda:</b> the fort fell after about a month, probably in early May 1675. Muhammad Khan fought well. He stopped all four mines that were dug under his walls.",
+       "text": "<b>What happened at Ponda:</b> the fort fell after about a month, probably in early May 1675. Muhammad Khan fought well. He stopped the first four mines that were dug under his walls. The Maratha chronicle says that a later one opened the fort.",
        "see": "Muhammad Khan kneels in a tunnel and blows out a burning cord.",
        "who": [
         "Muhammad Khan, about 50: short grey beard, coat of Bijapur, sabre (guessed)."
@@ -6384,7 +6385,7 @@
       },
       {
        "picture": "shivaji_nr15_truth_2",
-       "text": "The Portuguese in Goa promised to stay out of it, but secretly sent ten boats with food, which Chhatrapati Shivaji Maharaj caught. Bahlol Khan could not pass the road, because it was blocked with felled trees and guarded.",
+       "text": "The Portuguese in Goa promised to stay out of it, but secretly sent ten boats with food, which Chhatrapati Shivaji Maharaj caught. Bahlol Khan did not come through: the road was blocked with felled trees and guarded. The English at Karwar heard that he had also been given a large sum of gold.",
        "see": "Maratha boats close round ten boats with sacks, and a Portuguese boatman lifts his hat.",
        "who": [
         "Maratha boatmen",
@@ -6395,7 +6396,7 @@
       },
       {
        "picture": "shivaji_nr15_truth_3",
-       "text": "The end was cruel. Nearly everyone in the fort was killed; only Muhammad Khan and four or five others were spared.",
+       "text": "The end was cruel. Nearly everyone in the fort was killed. Muhammad Khan saved himself and four or five others by promising to hand over the other forts.",
        "see": "Muhammad Khan stands alone before the open gate, without his sword, and looks at the ground.",
        "who": [
         "Muhammad Khan, about 50: short grey beard, coat of Bijapur, sabre (guessed)."
@@ -6422,8 +6423,8 @@
      "story": [
       {
        "picture": "shivaji_nr16_story_1",
-       "text": "<b>Narahari Rudra</b> was an officer of Chhatrapati Shivaji Maharaj, and he was very far from home. The great fort of Jinji had opened its gates, and the king rode on. He left Narahari Rudra the hard one.",
-       "see": "Shivaji Maharaj takes leave of Narahari Rudra and points to the harder of two forts.",
+       "text": "<b>Narahari Rudra</b> was an officer of Chhatrapati Shivaji Maharaj, and he was very far from home. The great fort of Jinji had opened its gates, and the Maharaj rode on. He left Narahari Rudra the hard one.",
+       "see": "Chhatrapati Shivaji Maharaj takes leave of Narahari Rudra and points to the harder of two forts.",
        "who": [
         "Shivaji Maharaj, 40 to 49: the same face, beard a little fuller, turban with a jewelled crest, sash, straight sword (portraits of about 1680).",
         "Narahari Rudra, about 45: moustache, shawl against the damp, sword (guessed)."
@@ -6444,7 +6445,7 @@
       },
       {
        "picture": "shivaji_nr16_story_3",
-       "text": "But there were two hills beside it, and from there guns could reach the fort. Build there, and feed the camp. This will take more than a year.",
+       "text": "But there were two hills beside it, and from there guns could reach the fort. Build there, and feed the camp. It would take more than a year.",
        "see": "Narahari Rudra looks from a hill into the fort and plants a small tree beside his first gun.",
        "who": [
         "Narahari Rudra, about 45: moustache, shawl against the damp, sword (guessed).",
@@ -6468,7 +6469,7 @@
       },
       {
        "picture": "shivaji_nr16_truth_2",
-       "text": "Abdullah Khan, an officer of African descent, had some 2,300 men at first. Hunger and sickness left him 300, and no help came. He gave up in July or August 1678 for a promise of money and land.",
+       "text": "Abdullah Khan, an officer of African descent, had some 2,300 men at first. Hunger and sickness left him 300, and the few men sent to help him were beaten on the road. He gave up in July or August 1678 for a promise of money and land. The English at Madras wrote that only half of the money was paid, and that he left.",
        "see": "Abdullah Khan shares one pot of rice among thin soldiers and takes his own spoon last.",
        "who": [
         "Abdullah Khan, about 50: African descent, short grey beard, mail, turban (descent known; look guessed).",
@@ -6570,7 +6571,7 @@
       {
        "picture": "shivaji_nr18_story_1",
        "text": "<b>Chhatrapati Shivaji Maharaj</b> was on his way home from Jalna. He was about fifty, and more than thirty of those years he had spent in the saddle. This time it had gone wrong.",
-       "see": "Shivaji Maharaj leans forward in the saddle for a moment, one hand on his back.",
+       "see": "Chhatrapati Shivaji Maharaj leans forward in the saddle for a moment, one hand on his back.",
        "who": [
         "Shivaji Maharaj, 40 to 49: the same face, beard a little fuller, turban with a jewelled crest, sash, straight sword (portraits of about 1680)."
        ],
@@ -6591,7 +6592,7 @@
       {
        "picture": "shivaji_nr18_story_3",
        "text": "<b>Bahirji</b>, the Maharaj’s chief scout, knew a way through the hills. It was no path for heavy loads. Decide what the army can do without.",
-       "see": "Bahirji points with his stick to a narrow path, and Shivaji Maharaj has the first heavy load cut from a horse.",
+       "see": "Bahirji points with his stick to a narrow path, and Chhatrapati Shivaji Maharaj has the first heavy load cut from a horse.",
        "who": [
         "Bahirji, the scout, about 45: thin, plain clothes of a herdsman, stick (guessed).",
         "Shivaji Maharaj, 40 to 49: the same face, beard a little fuller, turban with a jewelled crest, sash, straight sword (portraits of about 1680)."
@@ -6603,7 +6604,7 @@
      "truth": [
       {
        "picture": "shivaji_nr18_truth_1",
-       "text": "<b>What happened after Jalna:</b> Chhatrapati Shivaji Maharaj’s men had taken the wealth of the town for four days, even from people who had fled to the garden of a Muslim saint, Sayyid Jan Muhammad. On the way home Ranmast Khan struck. Sidhoji Nimbalkar held him for three days and was killed.",
+       "text": "<b>What happened after Jalna:</b> Chhatrapati Shivaji Maharaj’s men had taken the wealth of the town for three or four days, even from people who had fled to the garden of a Muslim saint, Sayyid Jan Muhammad. On the way home Ranmast Khan struck. Sidhoji Nimbalkar held him for three days and was killed.",
        "see": "People of Jalna stand in a garden before trampled beds; an old gardener sets one plant upright again.",
        "who": [
         "People of the hills and towns: short cloths, women in long saris, turbans (guessed). Here: townspeople of Jalna",
@@ -6615,7 +6616,7 @@
       {
        "picture": "shivaji_nr18_truth_2",
        "text": "Kesari Singh, an officer of the emperor, is said to have sent the Maharaj a secret warning. Bahirji led the army out by a hidden path.",
-       "see": "At night a man in a cloak speaks to Shivaji Maharaj from his horse and does not give his face to the light.",
+       "see": "At night a man in a cloak speaks to Chhatrapati Shivaji Maharaj from his horse and does not give his face to the light.",
        "who": [
         "A messenger of Kesari Singh, about 30, cloak",
         "Shivaji Maharaj, 40 to 49: the same face, beard a little fuller, turban with a jewelled crest, sash, straight sword (portraits of about 1680)."
@@ -6625,8 +6626,8 @@
       },
       {
        "picture": "shivaji_nr18_truth_3",
-       "text": "English merchants heard that 4,000 horsemen were lost. The oldest Maratha chronicle makes it sound better. It was his last campaign.",
-       "see": "Shivaji Maharaj comes home to his hills on foot, his hand on the neck of his horse, and Bahirji walks behind him.",
+       "text": "English merchants heard that four or five thousand horsemen were lost. The oldest Maratha chronicle makes it sound better. At Patta the Maharaj rested, and he gave the fort a new name: Vishramgad, the place of rest. It was his last campaign.",
+       "see": "Chhatrapati Shivaji Maharaj comes home to his hills on foot, his hand on the neck of his horse, and Bahirji walks behind him.",
        "who": [
         "Shivaji Maharaj, 40 to 49: the same face, beard a little fuller, turban with a jewelled crest, sash, straight sword (portraits of about 1680).",
         "Bahirji, the scout, about 45: thin, plain clothes of a herdsman, stick (guessed)."
@@ -7555,6 +7556,621 @@
        ],
        "far": "an open door in the evening light",
        "like": "Picture of Marthanda Varma in P. Shungoonny Menon, A History of Travancore, 1878 (page about it read). Printed 120 years after his death; no likeness from his life is known to us."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tipu",
+   "legend": "Tipu Sultan",
+   "chapters": [
+    {
+     "id": "pollilur",
+     "title": "Pollilur",
+     "from": "docs/writing/tipu/tipu.json",
+     "story": [
+      {
+       "picture": "pollilur_story_1",
+       "text": "In the summer of 1780 <b>Nawab Haidar Ali</b>, the ruler of Mysore, came down from the hills into the plain of Arcot with one of the largest armies the south had seen. The English Company had taken the French harbour of Mahé, which stood under his protection. Now two Company armies were trying to join. Sir Hector Munro waited at Kanchipuram, and Colonel William Baillie was marching towards him from the north with nearly four thousand men.",
+       "see": "Nawab Haidar Ali comes down into the plain on his elephant, his horsemen and foot behind him as far as one can see.",
+       "who": [
+        "Nawab Haidar Ali, about 60: tall, heavy, clean-shaven, plain white dress, flat turban, on an elephant with a plain seat (told by a French officer who served him, from memory; the wall painting of Pollilur shows him on an elephant).",
+        "Mysore's horsemen: quilted coat, turban, long lance, small quick horse (from memory of Company writers; no armour)."
+       ],
+       "far": "hills behind, fan palms of the plain",
+       "like": "The wall painting of the battle of Pollilur in the Daria Daulat Bagh, Srirangapatna, about 1784, repainted since, and its copy on paper of the early 19th century (Wikipedia, \"Daria Daulat Bagh\" and \"Battle of Pollilur\", read). For the order of the two armies; weak for the cut of a coat."
+      },
+      {
+       "picture": "pollilur_story_2",
+       "text": "The Nawab sent his eldest son to stop the colonel. <b>Tipu Sultan</b> was not yet thirty. He had horsemen, a few guns hidden beside the road, and men who carried rockets cased in iron, which flew farther than any rocket the Company’s soldiers had met.",
+       "see": "Tipu Sultan sits his horse and watches a rocket man hold up an iron-cased rocket on its bamboo; behind them a gun waits under cut branches beside the road.",
+       "who": [
+        "Tipu Sultan, 28 or 29: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "Rocket men: the same jacket, three rockets on the back; a rocket is an iron case of a hand and a half tied to a bamboo of about four feet, a small pennon on the shaft (Wikipedia, \"Mysorean rockets\"; Robert Home's rocket man).",
+        "Mysore's gunners: bare arms, short jacket and drawers, turban; they draw the gun themselves on a rope. No ox and no elephant stands at a Mysore gun in these drawings (our rule; on the march the guns were in truth drawn by oxen)."
+       ],
+       "far": "the flat plain of Arcot",
+       "like": "Robert Home, \"Mysore rocket man\" and \"A Mysorean soldier, using his rocket as a flagstaff\", watercolours, 1792 to 1794 (pages about them read; pictures not opened from here). Home was with Lord Cornwallis's army. For the rocket, the pennon and the dress of the foot."
+      },
+      {
+       "picture": "pollilur_story_3",
+       "text": "On the morning of 10 September the column came down the road by the village of Pollilur. Do not ride at foot soldiers who stand firm. Shake them with rockets first. Keep the road to Kanchipuram closed until the Nawab comes.",
+       "see": "A rocket man kneels and sets the fire to a rocket laid on a forked stick; a second one shades his eyes. Far down the road the column closes up, and the first rocket is already in the air.",
+       "who": [
+        "Rocket men: the same jacket, three rockets on the back; a rocket is an iron case of a hand and a half tied to a bamboo of about four feet, a small pennon on the shaft (Wikipedia, \"Mysorean rockets\"; Robert Home's rocket man)."
+       ],
+       "far": "the huts of Pollilur, the Company's column",
+       "like": "Robert Home, \"Mysore rocket man\" and \"A Mysorean soldier, using his rocket as a flagstaff\", watercolours, 1792 to 1794 (pages about them read; pictures not opened from here). Home was with Lord Cornwallis's army. For the rocket, the pennon and the dress of the foot."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "pollilur_truth_1",
+       "text": "<b>What happened on 10 September 1780:</b> Tipu Sultan’s guns, placed in the night, opened on Colonel William Baillie’s column near Pollilur, and before dawn Nawab Haidar Ali, who had slipped away from Sir Hector Munro, came up with the main army. The column formed a square. Shot and rockets fell into it. Powder carts blew up in the square, hit by Mysore’s guns, though a rocket is also named, and the horsemen broke in. The rockets had done most in the fights of the days before; on that morning the guns did more.",
+       "see": "The square from outside: two ranks standing, bayonets outwards, and nobody lies on the ground. Rockets come over in long curves of smoke, and far inside a tall cloud stands where a powder cart was.",
+       "who": [
+        "Sepoys of the Company's Madras army: short dark jacket (red), white drawers cut off above the knee, bare legs, round dark cap, white cross belts, musket and bayonet (the Company's prints of the 1780s, from memory).",
+        "European soldiers of the Company and the King: long coat (red), white breeches, cocked hat or the round hat of the field, musket (general dress of the time).",
+        "Mysore's horsemen: quilted coat, turban, long lance, small quick horse (from memory of Company writers; no armour)."
+       ],
+       "far": "Mysore's horsemen, waiting",
+       "like": "The wall painting of the battle of Pollilur in the Daria Daulat Bagh, Srirangapatna, about 1784, repainted since, and its copy on paper of the early 19th century (Wikipedia, \"Daria Daulat Bagh\" and \"Battle of Pollilur\", read). For the order of the two armies; weak for the cut of a coat."
+      },
+      {
+       "picture": "pollilur_truth_2",
+       "text": "Of about 3,850 men hardly any escaped. About 200 Europeans were taken alive; nobody counted the sepoys. By the British books many more were cut down after the surrender, until French officers in the Nawab’s service stopped it; a historian of Mysore denies the killing. The prisoners went to Srirangapatna in chains. Colonel Baillie died there in 1782; a young captain, David Baird, lived to come back.",
+       "see": "A French officer in Mysore's service stands with a lifted hand between the horsemen and the men who have laid down their muskets; Colonel Baillie, wounded, sits upright beside his litter, and a soldier of Mysore holds out a cup of water to him. No chains are shown.",
+       "who": [
+        "Monsieur Lally, about 40: cocked hat, white coat, sword, a small telescope (an officer from Savoy in Mysore's service; no likeness known, the wall painting of Pollilur shows him with a telescope: Wikipedia, \"Daria Daulat Bagh\").",
+        "Colonel William Baillie, about 50: bare-headed, hair tied back, long coat (red) with lace; he sits, because he was wounded (a Scottish officer of the Madras army; no likeness used, the wall painting shows him in a litter).",
+        "Sepoys of the Company's Madras army: short dark jacket (red), white drawers cut off above the knee, bare legs, round dark cap, white cross belts, musket and bayonet (the Company's prints of the 1780s, from memory).",
+        "Mysore's horsemen: quilted coat, turban, long lance, small quick horse (from memory of Company writers; no armour)."
+       ],
+       "far": "the litter, set down",
+       "like": "The wall painting of the battle of Pollilur in the Daria Daulat Bagh, Srirangapatna, about 1784, repainted since, and its copy on paper of the early 19th century (Wikipedia, \"Daria Daulat Bagh\" and \"Battle of Pollilur\", read). For the order of the two armies; weak for the cut of a coat."
+      },
+      {
+       "picture": "pollilur_truth_3",
+       "text": "Sir Hector Munro, two or three hours’ march away, sank his heavy guns in the tank of Kanchipuram and turned for Madras. An officer of the Company called it the severest blow the English had ever suffered in India. The Nawab did not march on Madras, and nobody can say for certain why.",
+       "see": "Two of Sir Hector Munro's soldiers push a heavy gun down the bank into the tank of Kanchipuram; an officer looks back over his shoulder.",
+       "who": [
+        "European soldiers of the Company and the King: long coat (red), white breeches, cocked hat or the round hat of the field, musket (general dress of the time).",
+        "Sepoys of the Company's Madras army: short dark jacket (red), white drawers cut off above the knee, bare legs, round dark cap, white cross belts, musket and bayonet (the Company's prints of the 1780s, from memory)."
+       ],
+       "far": "the water of the tank, palms; no temple of the town is shown",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "pollilur_truth_4",
+       "text": "His army had burnt villages as it came, and the people of the plain suffered for years. Tipu Sultan later had the battle painted on the wall of his summer palace, where it can still be seen.",
+       "see": "In the summer palace a painter on his scaffold paints the battle on the wall, riders and foot in long rows; a boy below grinds his colours. Nothing on the wall can be read.",
+       "who": [
+        "A painter of Mysore, about 50: long white cloth, head cloth, short beard (guessed).",
+        "A boy who helps him."
+       ],
+       "far": "wooden pillars of the hall",
+       "like": "The wall painting of the battle of Pollilur in the Daria Daulat Bagh, Srirangapatna, about 1784, repainted since, and its copy on paper of the early 19th century (Wikipedia, \"Daria Daulat Bagh\" and \"Battle of Pollilur\", read). For the order of the two armies; weak for the cut of a coat."
+      }
+     ]
+    },
+    {
+     "id": "annagudi",
+     "title": "Annagudi",
+     "from": "docs/writing/tipu/tipu.json",
+     "story": [
+      {
+       "picture": "annagudi_story_1",
+       "text": "By the winter of 1781 the war had turned. Sir Eyre Coote had beaten Nawab Haidar Ali at Porto Novo and at Sholinghur, and the harbour of Nagapattinam was lost. The Nawab sent <b>Tipu Sultan</b> south to win back the rice country of Thanjavur. There, on the plain near the river Kollidam, camped Colonel John Braithwaite with about two thousand men and ten guns.",
+       "see": "The Company's camp among the rice fields: tents in rows, guns parked, a sepoy on guard who leans on his musket and looks at nothing.",
+       "who": [
+        "Sepoys of the Company's Madras army: short dark jacket (red), white drawers cut off above the knee, bare legs, round dark cap, white cross belts, musket and bayonet (the Company's prints of the 1780s, from memory)."
+       ],
+       "far": "the bank of the Kollidam, coconut palms",
+       "like": "Prints of Madras sepoys of the 1780s, for example in the Company's own drawings (from memory: check before the next use). For jacket, drawers and cap."
+      },
+      {
+       "picture": "annagudi_story_2",
+       "text": "His own spies were in the Nawab’s pay, and told him that no enemy was near. A rich man of the country warned him, and was not believed. Tipu Sultan came by long marches with horse, foot and guns. Beside him marched some four hundred Europeans under Monsieur Lally, a French officer who had served Mysore for years.",
+       "see": "Colonel Braithwaite turns away from a rich man of the country who points across the fields with his whole arm; a spy beside them folds his hands and smiles.",
+       "who": [
+        "Colonel John Braithwaite, about 45: bare-headed, long coat (red) with lace (no likeness known to us; guessed).",
+        "A rich landowner of Thanjavur: long white cloth, shawl, head cloth (guessed).",
+        "A spy: plain man of the country (guessed)."
+       ],
+       "far": "tents, an empty plain",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "annagudi_story_3",
+       "text": "When the colonel understood, he formed a square and began to move towards the nearest strong walls. A square that walks can be stopped. A square that stands still burns its powder. Hold it, wear it down, and then send in the bayonets. And when it breaks, spare every man who lays down his arms.",
+       "see": "Tipu Sultan on his horse points forward, Monsieur Lally walks at his stirrup with a telescope, and a gun crew leans into the rope of its gun. Far off a square is moving.",
+       "who": [
+        "Tipu Sultan, 31: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "Monsieur Lally, about 40: cocked hat, white coat, sword, a small telescope (an officer from Savoy in Mysore's service; no likeness known, the wall painting of Pollilur shows him with a telescope: Wikipedia, \"Daria Daulat Bagh\").",
+        "Mysore's gunners: bare arms, short jacket and drawers, turban; they draw the gun themselves on a rope. No ox and no elephant stands at a Mysore gun in these drawings (our rule; on the march the guns were in truth drawn by oxen)."
+       ],
+       "far": "the walking square, dust",
+       "like": "Portrait of Tipu Sultan, painter unknown, about 1790 to 1792, Wikimedia Commons \"TipuSultan1790.jpg\" (its page read; the picture could not be opened from here). His own time. For the turban, the face from the side and the coat."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "annagudi_truth_1",
+       "text": "<b>What happened on 17 and 18 February 1782:</b> Colonel Braithwaite’s men had been two days without food. His square fought for twenty-six hours, by the Company’s own account. Tipu Sultan’s horsemen rode at it again and again and could not break it, while his guns wore it down. The colonel tried to reach safety, and was a mile from strong walls when his men could do no more.",
+       "see": "Night: sepoys of the square, grey with tiredness, stand with their bayonets outwards; one passes his water bottle to the next. Horsemen turn away in the dark.",
+       "who": [
+        "Sepoys of the Company's Madras army: short dark jacket (red), white drawers cut off above the knee, bare legs, round dark cap, white cross belts, musket and bayonet (the Company's prints of the 1780s, from memory).",
+        "Mysore's horsemen: quilted coat, turban, long lance, small quick horse (from memory of Company writers; no armour)."
+       ],
+       "far": "riders turning back, a gun flash far off",
+       "like": "Prints of Madras sepoys of the 1780s, for example in the Company's own drawings (from memory: check before the next use). For jacket, drawers and cap."
+      },
+      {
+       "picture": "annagudi_truth_2",
+       "text": "At last Monsieur Lally led his Europeans in with the bayonet, and the tired sepoys gave way. The horsemen began to kill, and Monsieur Lally rode in among them to stop it. A Company book of 1788, no friend of Mysore, says that Tipu Sultan treated the prisoners “with great humanity”. It did not last: in his father’s camp they were put in irons, and they came home only at the peace of 1784.",
+       "see": "Tipu Sultan has got down from his horse; at his sign a soldier of Mysore gives water to Colonel Braithwaite, who sits on the trail of a gun. Muskets lie in a row on the ground.",
+       "who": [
+        "Tipu Sultan, 31: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "Colonel John Braithwaite, wounded: he sits (guessed).",
+        "Mysore's foot soldiers: short jacket printed with the tiger stripe, short drawers, bare legs, turban, white cross belts, musket and bayonet (Robert Home 1792 to 1794 and Charles Gold 1806, from memory; tiger stripes on the uniforms: Wikipedia)."
+       ],
+       "far": "the horse, held; no chains are shown",
+       "like": "Portrait of Tipu Sultan, painter unknown, about 1790 to 1792, Wikimedia Commons \"TipuSultan1790.jpg\" (its page read; the picture could not be opened from here). His own time. For the turban, the face from the side and the coat."
+      },
+      {
+       "picture": "annagudi_truth_3",
+       "text": "The victory gave the rice country back to Mysore for a while. For its people these were the worst years in memory. The Nawab’s army took cattle and grain and burnt the crops, and the harvests fell so low that the time is still called the Hyderakalam, Haidar’s time.",
+       "see": "A farmer and his wife stand at the edge of a burnt rice field; the grain jar beside them is empty, and the rope at the post holds nothing.",
+       "who": [
+        "Country people of the south: men in a short cloth and a head cloth, women in a sari drawn over the head, bare feet (guessed after the country of today and Company drawings of about 1800)."
+       ],
+       "far": "black stubble, a broken hut",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "annagudi_truth_4",
+       "text": "In March a French force landed, and Tipu Sultan marched to meet it. Nawab Haidar Ali died in his camp near Chittoor on 7 December 1782, of a growth on his back. His ministers hid his death until Tipu Sultan, who was fighting on the western coast, had reached the army.",
+       "see": "Night in the camp near Chittoor. Two ministers stand before the closed curtain of the Nawab's tent, a lamp burning inside; a rider with a letter gallops off into the dark.",
+       "who": [
+        "Purnaiya and Krishna Rao, ministers of the Nawab: long coats, turbans, one old with a white beard (no likeness used; guessed).",
+        "A messenger on a fast horse."
+       ],
+       "far": "the sleeping camp; the Nawab is not shown",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "mangalore",
+     "title": "Mangalore",
+     "from": "docs/writing/tipu/tipu.json",
+     "story": [
+      {
+       "picture": "mangalore_story_1",
+       "text": "<b>Tipu Sultan</b> had ruled Mysore for five months. While he was hurrying to his father’s army, a Company force from Bombay under General Richard Matthews had climbed from the western coast and taken the rich hill town of Bednore. In April 1783 the Sultan came back with his whole army, shut the general into the fort there and made him give it up.",
+       "see": "Before the hill fort of Bednore the Company's garrison marches out; General Matthews, at its head, lowers his sword before Tipu Sultan, who sits his horse and does not smile.",
+       "who": [
+        "Tipu Sultan, 32: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "General Richard Matthews, about 50: cocked hat, long coat (red) with lace (no likeness known to us; guessed).",
+        "European soldiers of the Company and the King: long coat (red), white breeches, cocked hat or the round hat of the field, musket (general dress of the time)."
+       ],
+       "far": "the fort on its low hill, forest",
+       "like": "James Hunter, \"Picturesque Scenery in the Kingdom of Mysore\", 1804 to 1805, and Robert Home, \"Select Views in Mysore\", 1794 (named on Wikipedia; from memory). For hills, forts and groves."
+      },
+      {
+       "picture": "mangalore_story_2",
+       "text": "Then he went down to the sea. Mangalore was his best harbour, and in its fort sat Colonel John Campbell with a strong garrison. French engineers under Colonel de Cossigny laid out the batteries.",
+       "see": "A French engineer kneels with pegs and a measuring cord where the battery shall stand; soldiers of Mysore fill great baskets with earth.",
+       "who": [
+        "An engineer of Colonel de Cossigny: dark coat, cocked hat (guessed).",
+        "Mysore's gunners: bare arms, short jacket and drawers, turban; they draw the gun themselves on a rope. No ox and no elephant stands at a Mysore gun in these drawings (our rule; on the march the guns were in truth drawn by oxen)."
+       ],
+       "far": "the fort of Mangalore by the river mouth, a ship",
+       "like": "\"Mangalore Fort\", pen and ink, 1783, Wikimedia Commons \"Mangalorefort1783.jpg\" (caption read; picture not opened from here). The only view of the fort in that year."
+      },
+      {
+       "picture": "mangalore_story_3",
+       "text": "But the rains were near, when no trench stays dry, and from Europe came a rumour that France and England had made peace. If it was true, the French would put down their tools. Take the outwork on the hill and open the wall before the rain. If a truce is made, keep it. And let no soldier land from the sea.",
+       "see": "The first rain. Tipu Sultan looks at the black sky over the sea, and beside him a French officer reads a letter and does not look up.",
+       "who": [
+        "Tipu Sultan, 32: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "French soldiers and gunners: white or dark coats, cocked hats, hair tied back (general dress of the French army about 1780; guessed)."
+       ],
+       "far": "the sea, heavy cloud, the fort",
+       "like": "\"Mangalore Fort\", pen and ink, 1783, Wikimedia Commons \"Mangalorefort1783.jpg\" (caption read; picture not opened from here). The only view of the fort in that year."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "mangalore_truth_1",
+       "text": "<b>What happened at Mangalore:</b> the siege began on 20 May 1783. The outwork on the hill fell on the 23rd, the wall was breached, and still the assaults of July failed. Then came news of peace in Europe, and the French left the trenches. On 2 August a truce was made.",
+       "see": "French gunners walk away from their siege gun in the rain, their coats over their arms; a gunner of Mysore, the rammer still in his hand, looks after them.",
+       "who": [
+        "French soldiers and gunners: white or dark coats, cocked hats, hair tied back (general dress of the French army about 1780; guessed).",
+        "Mysore's gunners: bare arms, short jacket and drawers, turban; they draw the gun themselves on a rope. No ox and no elephant stands at a Mysore gun in these drawings (our rule; on the march the guns were in truth drawn by oxen)."
+       ],
+       "far": "the breach in the wall, far off",
+       "like": "\"Mangalore Fort\", pen and ink, 1783, Wikimedia Commons \"Mangalorefort1783.jpg\" (caption read; picture not opened from here). The only view of the fort in that year."
+      },
+      {
+       "picture": "mangalore_truth_2",
+       "text": "Both sides bent it, and each blamed the other for the hunger. The Sultan went on building works; Company ships came and sailed away again. Hunger and sickness did the rest. Of about 1,850 men some 850 were left, and two thirds of those lay sick, when Colonel Campbell gave up the fort on 30 January 1784. He was promised that he might march out with arms and flags, and that promise was kept to the letter. He died weeks later. On 11 March the Treaty of Mangalore gave each side back its own.",
+       "see": "Colonel Campbell's garrison marches out of the gate with its flag and its muskets shouldered, thin men in step behind a drummer; soldiers of Mysore stand in a row and let them pass.",
+       "who": [
+        "Colonel John Campbell, about 30 but worn out: cocked hat, long coat (red), sword held low (no likeness known to us; guessed).",
+        "European soldiers of the Company and the King: long coat (red), white breeches, cocked hat or the round hat of the field, musket (general dress of the time).",
+        "Sepoys of the Company's Madras army: short dark jacket (red), white drawers cut off above the knee, bare legs, round dark cap, white cross belts, musket and bayonet (the Company's prints of the 1780s, from memory).",
+        "Mysore's foot soldiers: short jacket printed with the tiger stripe, short drawers, bare legs, turban, white cross belts, musket and bayonet (Robert Home 1792 to 1794 and Charles Gold 1806, from memory; tiger stripes on the uniforms: Wikipedia)."
+       ],
+       "far": "the gate of the fort, the sea",
+       "like": "\"Mangalore Fort\", pen and ink, 1783, Wikimedia Commons \"Mangalorefort1783.jpg\" (caption read; picture not opened from here). The only view of the fort in that year."
+      },
+      {
+       "picture": "mangalore_truth_3",
+       "text": "At Bednore it had gone otherwise. The general there had let his officers share out the treasure he was to hand over, and Tipu Sultan held the agreement broken. The general died in prison, in irons, and other officers died too. British books say by poison. Colonel Braithwaite, a prisoner in the same years, did not believe it of the general; of some of the others he did.",
+       "see": "An officer of Mysore turns out an officer's knapsack over an open chest, and coins fall from it; the Company's officer looks at the ground.",
+       "who": [
+        "An officer of Mysore, about 45: long coat, turban, short beard (guessed).",
+        "An officer of the Company (guessed)."
+       ],
+       "far": "the wall of Bednore; no prison is shown",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "mangalore_truth_4",
+       "text": "And in February 1784 the Sultan had the Christians of the coast, whom he accused of helping the Company, marched up to Srirangapatna: 60,000 by his own count; letters from Goa say 20,000 to 40,000. Their churches were pulled down. Thousands died on the road and in captivity, and the rest came home only after 1799.",
+       "see": "Years later an old man and his wife come back to their house on the coast: the roof has fallen in, grass grows on the step, and he lays his hand on the door post. No church is shown, and no march.",
+       "who": [
+        "Country people of the south: men in a short cloth and a head cloth, women in a sari drawn over the head, bare feet (guessed after the country of today and Company drawings of about 1800)."
+       ],
+       "far": "coconut palms, the sea",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "tungabhadra",
+     "title": "The Tungabhadra",
+     "from": "docs/writing/tipu/tipu.json",
+     "story": [
+      {
+       "picture": "tungabhadra_story_1",
+       "text": "The Company had made peace. Mysore’s northern neighbours had not forgotten what Nawab Haidar Ali had taken from them. In 1786 Hari Pant, general of the Peshwa, and the army of the Nizam of Hyderabad marched together to win back the land between the rivers Krishna and Tungabhadra, and in May they took the fort of Badami.",
+       "see": "Hari Pant, the Peshwa's general, and a commander of the Nizam sit their horses side by side and look up at the red cliffs of Badami with its fort on top.",
+       "who": [
+        "Hari Pant Phadke, about 57: white coat, flat Maratha turban, moustache, sword (no likeness known to us; guessed).",
+        "A commander of the Nizam: long coat, flat turban, beard (guessed).",
+        "Maratha horsemen: short coats, tight trousers, small flat turbans, very long spears (as in our drawings of Peshwa Bajirao; no picture of 1786 found)."
+       ],
+       "far": "the cliffs and fort of Badami; its temples are not shown",
+       "like": "\"Battle of Adoni\" in the Tuzuk-i-Asafia, Hyderabad, about 1793 (Wikimedia Commons, caption read; from memory). The armies of 1786 as a painter of the other side saw them."
+      },
+      {
+       "picture": "tungabhadra_story_2",
+       "text": "Then the rains came. The Tungabhadra rose until it ran wide and brown, and the allies were sure that no army could cross it before the autumn. <b>Tipu Sultan</b> stood on the southern bank with his foot soldiers and his guns. In open country the Maratha horsemen were quicker than anything he had, and they would ride round him. They had been warned that he meant to cross, and had not believed it.",
+       "see": "Rain. Tipu Sultan stands on the southern bank beside his horse and looks over the wide brown river; a soldier holds the reins.",
+       "who": [
+        "Tipu Sultan, 35: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "Mysore's foot soldiers: short jacket printed with the tiger stripe, short drawers, bare legs, turban, white cross belts, musket and bayonet (Robert Home 1792 to 1794 and Charles Gold 1806, from memory; tiger stripes on the uniforms: Wikipedia)."
+       ],
+       "far": "the far bank, small tents of the allies",
+       "like": "The round basket boats of the Tungabhadra, still in use at Hampi (Wikipedia, \"Coracle\", read): split bamboo, hide outside, one man with a paddle. No picture of the crossing of 1786 is known to us."
+      },
+      {
+       "picture": "tungabhadra_story_3",
+       "text": "The Sultan had round boats of basketwork and hide built upstream and floated down by the hundred. His own generals advised against it. Send the first men over by night, and take the small fort that guards the landing. Then bring the army over, a boatload at a time, and the guns on rafts. Foot soldiers must stand shoulder to shoulder before the horsemen come.",
+       "see": "Boat builders on the bank: one man stretches a hide over a round frame of split bamboo, another weaves; finished boats lie upside down in a row like great shields, and one is carried off on a man's head.",
+       "who": [
+        "Country people of the south: men in a short cloth and a head cloth, women in a sari drawn over the head, bare feet (guessed after the country of today and Company drawings of about 1800)."
+       ],
+       "far": "the river, bamboo",
+       "like": "The round basket boats of the Tungabhadra, still in use at Hampi (Wikipedia, \"Coracle\", read): split bamboo, hide outside, one man with a paddle. No picture of the crossing of 1786 is known to us."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "tungabhadra_truth_1",
+       "text": "<b>What happened in 1786:</b> in August Tipu Sultan crossed the swollen Tungabhadra, which the allies had thought impossible. A thousand men went over by night and took a small village fort that commanded the passage. Next morning foot and guns followed in basket boats and on rafts. Hari Pant had been warned by the Nawab of Savanur, and had not believed it.",
+       "see": "First light. Round basket boats full of soldiers turn slowly as they cross, a boatman with a paddle in each; a gun crosses on a raft.",
+       "who": [
+        "Mysore's foot soldiers: short jacket printed with the tiger stripe, short drawers, bare legs, turban, white cross belts, musket and bayonet (Robert Home 1792 to 1794 and Charles Gold 1806, from memory; tiger stripes on the uniforms: Wikipedia).",
+        "Boatmen of the river: short cloth, head cloth, a paddle (guessed after the ferry men of today)."
+       ],
+       "far": "the far bank, a small village fort",
+       "like": "The round basket boats of the Tungabhadra, still in use at Hampi (Wikipedia, \"Coracle\", read): split bamboo, hide outside, one man with a paddle. No picture of the crossing of 1786 is known to us."
+      },
+      {
+       "picture": "tungabhadra_truth_2",
+       "text": "For six weeks the armies faced each other near Savanur. Several night attacks decided nothing. In the night of 1 to 2 October the Sultan attacked the camp again, in rain and darkness. Every column but his own lost its way, and he found the camp empty, for spies had warned the Marathas. When they came back in the morning his guns opened, and after seven hours of firing they drew off. He entered Savanur; its Nawab, Abdul Hakim Khan, fled with the Marathas.",
+       "see": "Night and rain. Tipu Sultan and his soldiers stand in the middle of an empty camp: tents open, a fire still burning, nobody there.",
+       "who": [
+        "Tipu Sultan, 35: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "Mysore's foot soldiers: short jacket printed with the tiger stripe, short drawers, bare legs, turban, white cross belts, musket and bayonet (Robert Home 1792 to 1794 and Charles Gold 1806, from memory; tiger stripes on the uniforms: Wikipedia)."
+       ],
+       "far": "empty tents",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "tungabhadra_truth_3",
+       "text": "In January 1787 the Sultan took the fort of Bahadur Benda, and in April peace was made at Gajendragad: he gave up Badami, Adoni, Nargund and Kittur and promised tribute. They would not call him Padshah, as he wished, only Nawab Tipu Sultan. Both wanted their hands free.",
+       "see": "In a tent a Maratha envoy and a minister of Mysore sit opposite each other with a sheet between them, and each lays a hand on it. Nothing on the sheet can be read.",
+       "who": [
+        "An envoy of the Peshwa: white coat, flat turban (guessed).",
+        "A minister of Mysore: long coat, turban, white beard (guessed)."
+       ],
+       "far": "the cloth wall of the tent",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "tungabhadra_truth_4",
+       "text": "This war had hard sides. At Nargund in 1785 the chief Kalopant had been promised life and free departure, and was put in chains; he was released at the peace. In the same year the people of Kodagu rose against Mysore’s rule, and Tipu Sultan had thousands of them carried off to Srirangapatna, made to change their faith and put into his army. He himself wrote of 40,000; a Company writer says 70,000. One kind act is recorded too: after a night attack in December 1786, women found in the Maratha camp were sent back safely, each with two rupees and a cloth. Three years after the peace the Marathas and the Nizam joined the Company against him.",
+       "see": "A house in the hills of Kodagu stands empty: the door open, the pounding stone unused, a basket on its side. Nobody is shown.",
+       "who": [
+        "Nobody: the place alone is shown."
+       ],
+       "far": "wooded hills in rain cloud",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "sathyamangalam",
+     "title": "Sathyamangalam",
+     "from": "docs/writing/tipu/tipu.json",
+     "story": [
+      {
+       "picture": "sathyamangalam_story_1",
+       "text": "At the end of 1789 <b>Tipu Sultan</b> attacked the long wall that guarded the kingdom of Travancore. Travancore was the Company’s ally, and this time the Marathas and the Nizam joined the Company too. In the summer of 1790 General William Medows marched into the rich plain of Coimbatore. He took its forts one after another and spread his men out to hold them.",
+       "see": "General Medows, on his horse, points onward; behind him a few sepoys stay on the wall of a small fort while the column marches on across the plain.",
+       "who": [
+        "General William Medows, 51: cocked hat, long coat (red) with lace (portrait by William Haines, from memory; figure at middle distance).",
+        "Sepoys of the Company's Madras army: short dark jacket (red), white drawers cut off above the knee, bare legs, round dark cap, white cross belts, musket and bayonet (the Company's prints of the 1780s, from memory)."
+       ],
+       "far": "the plain of Coimbatore, a small fort",
+       "like": "\"The army of Lord Cornwallis, encamped near Bangalore\", 1792, and \"Cornwallis's army marching\" (Wikimedia Commons, captions read; from memory). For tents, guns and the elephants of the siege train."
+      },
+      {
+       "picture": "sathyamangalam_story_2",
+       "text": "The Sultan waited above, on the high land of Mysore, and let him spread. In the first days of September he came down the steep Gajalhatti pass with his whole army, guns and all.",
+       "see": "The steep pass. A gun crew holds its gun back on the rope down the rocky road, foot soldiers go down in file, and Tipu Sultan on his horse watches from a turn above.",
+       "who": [
+        "Tipu Sultan, 39: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "Mysore's gunners: bare arms, short jacket and drawers, turban; they draw the gun themselves on a rope. No ox and no elephant stands at a Mysore gun in these drawings (our rule; on the march the guns were in truth drawn by oxen).",
+        "Mysore's foot soldiers: short jacket printed with the tiger stripe, short drawers, bare legs, turban, white cross belts, musket and bayonet (Robert Home 1792 to 1794 and Charles Gold 1806, from memory; tiger stripes on the uniforms: Wikipedia)."
+       ],
+       "far": "rock walls, forest, the plain far below",
+       "like": "James Hunter, \"Picturesque Scenery in the Kingdom of Mysore\", 1804 to 1805, and Robert Home, \"Select Views in Mysore\", 1794 (named on Wikipedia; from memory). For hills, forts and groves."
+      },
+      {
+       "picture": "sathyamangalam_story_3",
+       "text": "At the foot of the hills, on the river Bhavani by Sathyamangalam, stood the general’s foremost force under Colonel John Floyd. The Sultan’s heavy guns were set up along the river and could not follow. His horsemen were over the river first, and his foot soldiers were hours behind. Horsemen cannot break trained foot soldiers. Drive the colonel from the river, slow his column at the hedges, and take its guns one by one before the general comes.",
+       "see": "Mysore's horsemen ride through the river Bhavani, the water at their horses' bellies, lances upright.",
+       "who": [
+        "Mysore's horsemen: quilted coat, turban, long lance, small quick horse (from memory of Company writers; no armour)."
+       ],
+       "far": "the Company's tents on the far bank, hills",
+       "like": "No old picture of this is known to us."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "sathyamangalam_truth_1",
+       "text": "<b>What happened from 13 to 15 September 1790:</b> on the morning of the 13th Colonel Floyd’s cavalry drove off the first Mysore horsemen. Then the Sultan’s guns fired on the camp from two sides all day. Next morning the colonel marched south and left three guns behind. The horsemen followed and took much of his baggage, and three more guns were left on the road.",
+       "see": "A gun of the Company stands left on the road with one wheel broken; its gunners walk after their column and one looks back. Mysore's horsemen ride up to it.",
+       "who": [
+        "European soldiers of the Company and the King: long coat (red), white breeches, cocked hat or the round hat of the field, musket (general dress of the time).",
+        "Mysore's horsemen: quilted coat, turban, long lance, small quick horse (from memory of Company writers; no armour)."
+       ],
+       "far": "the column, dust",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "sathyamangalam_truth_2",
+       "text": "Near the village of Cheyur the whole army came up with the tired column. Its foot soldiers stood and threw back attack after attack. Burhan-ud-din, the Sultan’s brother-in-law and one of his best commanders, was killed while forcing a hedge. Then a cry went up that General Medows had come. It was false, but the Sultan drew off. The column was not destroyed; it joined its general. The colonel had lost six of his eleven guns and about 550 of his 2,800 men.",
+       "see": "Sepoys stand in line behind a thorn hedge, muskets levelled; before it Burhan-ud-din on his horse waves Mysore's foot soldiers forward with his sword.",
+       "who": [
+        "Burhan-ud-din, about 35: quilted coat, turban, sword, on a dark horse; he is shown riding, not falling (the Sultan's brother-in-law; no likeness known to us).",
+        "Sepoys of the Company's Madras army: short dark jacket (red), white drawers cut off above the knee, bare legs, round dark cap, white cross belts, musket and bayonet (the Company's prints of the 1780s, from memory).",
+        "Mysore's foot soldiers: short jacket printed with the tiger stripe, short drawers, bare legs, turban, white cross belts, musket and bayonet (Robert Home 1792 to 1794 and Charles Gold 1806, from memory; tiger stripes on the uniforms: Wikipedia)."
+       ],
+       "far": "the hedge, smoke",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "sathyamangalam_truth_3",
+       "text": "In the weeks after, Tipu Sultan won back most of the plain, slipped past two armies and rode to Pondicherry. He asked the King of France for six thousand soldiers. France, in the middle of its revolution, sent none.",
+       "see": "Tipu Sultan sits his horse on the shore at Pondicherry and looks out at an empty sea; a French officer beside him opens his empty hands.",
+       "who": [
+        "Tipu Sultan, 39: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "French soldiers and gunners: white or dark coats, cocked hats, hair tied back (general dress of the French army about 1780; guessed)."
+       ],
+       "far": "the open sea, one fishing boat",
+       "like": "Portrait of Tipu Sultan, painter unknown, about 1790 to 1792, Wikimedia Commons \"TipuSultan1790.jpg\" (its page read; the picture could not be opened from here). His own time. For the turban, the face from the side and the coat."
+      },
+      {
+       "picture": "sathyamangalam_truth_4",
+       "text": "How the war began must be told too. In 1788 and 1789 he had put down a rising in Malabar with great harshness. Many there were made to change their faith, shrines were damaged, and thousands fled to Travancore. His first attack on its wall, in the night of 28 to 29 December 1789, was thrown back with heavy loss, and he himself, as the Company’s books tell it, was nearly lost in the ditch.",
+       "see": "People of Malabar, a family with bundles and a child, walk up to the long wall of Travancore, and a Nair guard at its gate lets them through. No shrine is shown.",
+       "who": [
+        "Country people of the south: men in a short cloth and a head cloth, women in a sari drawn over the head, bare feet (guessed after the country of today and Company drawings of about 1800).",
+        "A Nair soldier of Travancore: bare to the waist, white cloth, hair in a knot at the front, sword and round shield (as in our drawings of Maharaja Marthanda Varma)."
+       ],
+       "far": "the long wall of earth with its bamboo",
+       "like": "No old picture of this is known to us."
+      }
+     ]
+    },
+    {
+     "id": "arakere",
+     "title": "Arakere",
+     "from": "docs/writing/tipu/tipu.json",
+     "story": [
+      {
+       "picture": "arakere_story_1",
+       "text": "In March 1791 the Governor-General himself, Lord Cornwallis, stormed Bangalore. In May he marched on Srirangapatna, the island capital in the river Kaveri, with a long train of siege guns. A second Company army was climbing from the western coast, and two Maratha armies were coming from the north.",
+       "see": "Lord Cornwallis rides beside his siege train: soldiers haul a heavy gun on ropes, and an elephant with its keeper walks behind it.",
+       "who": [
+        "Lord Cornwallis, 53: stout, white hair, plain cocked hat, long coat (red) with lace, sword (portraits by Gainsborough, 1783, and John Singleton Copley, about 1795: pages about them read; figure at middle distance).",
+        "European soldiers of the Company and the King: long coat (red), white breeches, cocked hat or the round hat of the field, musket (general dress of the time).",
+        "An elephant of the siege train with its keeper: calm, unhurt, scenery only (Wikipedia: he kept elephants for the heavy guns)."
+       ],
+       "far": "the long column, rocky hills",
+       "like": "\"The army of Lord Cornwallis, encamped near Bangalore\", 1792, and \"Cornwallis's army marching\" (Wikimedia Commons, captions read; from memory). For tents, guns and the elephants of the siege train."
+      },
+      {
+       "picture": "arakere_story_2",
+       "text": "<b>Tipu Sultan</b> could not beat them all. But an army must eat. He had the country along the road emptied: the grain carried into the forts, the people sent away with their herds, the fodder burnt. And his horsemen caught nearly every messenger, so that Lord Cornwallis did not know how near his allies were.",
+       "see": "Country people carry sacks and baskets of grain up to the gate of a fort; far behind them a stack of fodder burns.",
+       "who": [
+        "Country people of the south: men in a short cloth and a head cloth, women in a sari drawn over the head, bare feet (guessed after the country of today and Company drawings of about 1800).",
+        "Mysore's foot soldiers: short jacket printed with the tiger stripe, short drawers, bare legs, turban, white cross belts, musket and bayonet (Robert Home 1792 to 1794 and Charles Gold 1806, from memory; tiger stripes on the uniforms: Wikipedia)."
+       ],
+       "far": "the gate, smoke of the fodder",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "arakere_story_3",
+       "text": "The Company camped at Arakere. A few miles above it, between the river and a rugged hill, the Sultan placed his army on the heights. The hill cannot be held for ever. Hold it while the guns are hauled off, then fall back under the walls of the fort. Let no rider through from the north. Hunger will do the rest.",
+       "see": "On a rocky height above the river Tipu Sultan stands among his guns and rocket men and points down at the tents of the Company.",
+       "who": [
+        "Tipu Sultan, 40: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "Rocket men: the same jacket, three rockets on the back; a rocket is an iron case of a hand and a half tied to a bamboo of about four feet, a small pennon on the shaft (Wikipedia, \"Mysorean rockets\"; Robert Home's rocket man).",
+        "Mysore's gunners: bare arms, short jacket and drawers, turban; they draw the gun themselves on a rope. No ox and no elephant stands at a Mysore gun in these drawings (our rule; on the march the guns were in truth drawn by oxen)."
+       ],
+       "far": "the Kaveri, the camp at Arakere",
+       "like": "James Hunter, \"Picturesque Scenery in the Kingdom of Mysore\", 1804 to 1805, and Robert Home, \"Select Views in Mysore\", 1794 (named on Wikipedia; from memory). For hills, forts and groves."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "arakere_truth_1",
+       "text": "<b>What happened in May 1791:</b> Lord Cornwallis tried to come round the Sultan by night, but a thunderstorm scattered his columns. They fought in daylight on 15 May. Tipu Sultan had time to change his front. His men were pushed from the ridge, stood again, and at last drew back under the guns of Srirangapatna. Four of his guns were taken; the rest got away. The two sides’ books disagree whether the Nizam’s horsemen broke him or only got in the way. An officer of the Company, who did not praise lightly, wrote that the rocket did the Sultan better service that day than any other weapon.",
+       "see": "Two rocket men on the ridge send their rockets off, while behind them the gun crews draw the guns away on ropes towards the walls.",
+       "who": [
+        "Rocket men: the same jacket, three rockets on the back; a rocket is an iron case of a hand and a half tied to a bamboo of about four feet, a small pennon on the shaft (Wikipedia, \"Mysorean rockets\"; Robert Home's rocket man).",
+        "Mysore's gunners: bare arms, short jacket and drawers, turban; they draw the gun themselves on a rope. No ox and no elephant stands at a Mysore gun in these drawings (our rule; on the march the guns were in truth drawn by oxen)."
+       ],
+       "far": "the walls of Srirangapatna, far",
+       "like": "Robert Home, \"Mysore rocket man\" and \"A Mysorean soldier, using his rocket as a flagstaff\", watercolours, 1792 to 1794 (pages about them read; pictures not opened from here). Home was with Lord Cornwallis's army. For the rocket, the pennon and the dress of the foot."
+      },
+      {
+       "picture": "arakere_truth_2",
+       "text": "The Company lost five or six hundred men; his own loss is not known. It was a battle lost and a campaign won. The victors had nothing to eat. Their soldiers had to drag the guns themselves, there was smallpox in the camp, and the army from the coast could not reach them. On 22 May Lord Cornwallis had his siege guns destroyed, and on the 26th he marched away.",
+       "see": "Gunners of the Company have burst their own siege gun: it lies split on its bed, and Lord Cornwallis, hat in hand, looks at it. The soldiers are thin.",
+       "who": [
+        "Lord Cornwallis, 53: stout, white hair, plain cocked hat, long coat (red) with lace, sword (portraits by Gainsborough, 1783, and John Singleton Copley, about 1795: pages about them read; figure at middle distance).",
+        "European soldiers of the Company and the King: long coat (red), white breeches, cocked hat or the round hat of the field, musket (general dress of the time)."
+       ],
+       "far": "tents, rain cloud",
+       "like": "\"The army of Lord Cornwallis, encamped near Bangalore\", 1792, and \"Cornwallis's army marching\" (Wikimedia Commons, captions read; from memory). For tents, guns and the elephants of the siege train."
+      },
+      {
+       "picture": "arakere_truth_3",
+       "text": "That same day the first Maratha riders met him: the Sultan’s horsemen had stopped nearly every messenger before. The emptied land cost Mysore’s own villages dearly, and the allies’ horsemen plundered what was left.",
+       "see": "Maratha riders with full sacks on their pack horses meet the Company's hungry column, which is already marching away; an officer covers his eyes with his hand.",
+       "who": [
+        "Maratha horsemen: short coats, tight trousers, small flat turbans, very long spears (as in our drawings of Peshwa Bajirao; no picture of 1786 found).",
+        "European soldiers of the Company and the King: long coat (red), white breeches, cocked hat or the round hat of the field, musket (general dress of the time)."
+       ],
+       "far": "the road, hills",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "arakere_truth_4",
+       "text": "In that year a party of Maratha horse robbed the monastery of Sringeri and killed people there. Its head wrote to Tipu Sultan, who sent money and gifts to set the place right; about thirty letters between them, in Kannada, were found in 1916. The same ruler had pulled down churches on the coast seven years before. Both are true. Lord Cornwallis came back in the winter, with food for months.",
+       "see": "Tipu Sultan sits on a low seat and speaks a letter to his writer; a bag of coins and folded cloth lie ready, and a messenger waits. The monastery and its head are not shown.",
+       "who": [
+        "Tipu Sultan, 40: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "A writer of the court: white coat, turban, pen and board (guessed).",
+        "A messenger."
+       ],
+       "far": "a pillar, a lamp",
+       "like": "Portrait of Tipu Sultan, painter unknown, about 1790 to 1792, Wikimedia Commons \"TipuSultan1790.jpg\" (its page read; the picture could not be opened from here). His own time. For the turban, the face from the side and the coat."
+      }
+     ]
+    },
+    {
+     "id": "boundhedge",
+     "title": "The Bound Hedge",
+     "from": "docs/writing/tipu/tipu.json",
+     "story": [
+      {
+       "picture": "boundhedge_story_1",
+       "text": "Lord Cornwallis came back in February 1792. He had about twenty thousand of the Company’s soldiers, the horsemen of Hyderabad, food for months, and a second army climbing from the coast.",
+       "see": "Lord Cornwallis stands among stacked sacks and barrels and looks through a telescope; behind him the tents of his army run on and on.",
+       "who": [
+        "Lord Cornwallis, 53: stout, white hair, plain cocked hat, long coat (red) with lace, sword (portraits by Gainsborough, 1783, and John Singleton Copley, about 1795: pages about them read; figure at middle distance).",
+        "Sepoys of the Company's Madras army: short dark jacket (red), white drawers cut off above the knee, bare legs, round dark cap, white cross belts, musket and bayonet (the Company's prints of the 1780s, from memory)."
+       ],
+       "far": "tents without end, the far island",
+       "like": "\"The army of Lord Cornwallis, encamped near Bangalore\", 1792, and \"Cornwallis's army marching\" (Wikimedia Commons, captions read; from memory). For tents, guns and the elephants of the siege train."
+      },
+      {
+       "picture": "boundhedge_story_2",
+       "text": "<b>Tipu Sultan</b> waited before his capital. On the northern bank of the Kaveri he had made a camp three to four miles long: a thick hedge, six small forts with guns, a steep hill on the right, and behind it all the river, the island and the walls of Srirangapatna. Forty to fifty thousand men stood in it, by the Governor-General’s own count.",
+       "see": "The camp from inside: the thick hedge, a small fort of earth with its guns and baskets, soldiers of Mysore at their posts; behind them the river, the island and the long walls.",
+       "who": [
+        "Mysore's foot soldiers: short jacket printed with the tiger stripe, short drawers, bare legs, turban, white cross belts, musket and bayonet (Robert Home 1792 to 1794 and Charles Gold 1806, from memory; tiger stripes on the uniforms: Wikipedia).",
+        "Mysore's gunners: bare arms, short jacket and drawers, turban; they draw the gun themselves on a rope. No ox and no elephant stands at a Mysore gun in these drawings (our rule; on the march the guns were in truth drawn by oxen)."
+       ],
+       "far": "the Kaveri and the walls of Srirangapatna; temple and mosque are left out",
+       "like": "\"Plan of the Siege of Seringapatam\", 1792 (Wikimedia Commons, caption read), and Robert Home's views of Srirangapatna, 1794 (from memory). For the hedge, the small forts, the river and the walls. The temple and the mosque of the town are left out of our drawing on purpose."
+      },
+      {
+       "picture": "boundhedge_story_3",
+       "text": "On 5 February his rocket men filled the evening sky with fire. Nobody in the camp thought that an army would attack such a place by night, and without guns. On the evening of the 6th the moon was full, and three columns were already walking towards the hedge in silence. The outer forts cannot all be held. Keep the two forts by the river. Keep the river crossings, and bring the guns over to the island before day. In the dark, the rockets are the only lamp.",
+       "see": "Full moon. Rocket men send rocket after rocket into the night sky; beyond the dark hedge, very small, a silent column comes on, its bayonets catching the light.",
+       "who": [
+        "Rocket men: the same jacket, three rockets on the back; a rocket is an iron case of a hand and a half tied to a bamboo of about four feet, a small pennon on the shaft (Wikipedia, \"Mysorean rockets\"; Robert Home's rocket man)."
+       ],
+       "far": "the moon, the hedge, the column",
+       "like": "Robert Home, \"Mysore rocket man\" and \"A Mysorean soldier, using his rocket as a flagstaff\", watercolours, 1792 to 1794 (pages about them read; pictures not opened from here). Home was with Lord Cornwallis's army. For the rocket, the pennon and the dress of the foot."
+      }
+     ],
+     "truth": [
+      {
+       "picture": "boundhedge_truth_1",
+       "text": "<b>What happened that night, and after:</b> the battle was lost. The columns broke through the hedge about eleven. The Sultan had just eaten in his tent by one of the forts. He rode for the ford and crossed it only just before the enemy, and he spent the rest of the night on the walls.",
+       "see": "Night. Tipu Sultan rides through the ford with two riders beside him, the water flying; behind him there are flashes in the camp.",
+       "who": [
+        "Tipu Sultan, 41: rather stout, short neck, square shoulders, large eyes, small arched brows, curved nose, a small moustache and no beard; wide flat turban with one jewelled pin, plain white coat, sash, curved sabre (portrait of about 1790; two men who saw him in 1799, quoted on Wikipedia).",
+        "Mysore's horsemen: quilted coat, turban, long lance, small quick horse (from memory of Company writers; no armour)."
+       ],
+       "far": "the camp, the moon",
+       "like": "\"Plan of the Siege of Seringapatam\", 1792 (Wikimedia Commons, caption read), and Robert Home's views of Srirangapatna, 1794 (from memory). For the hedge, the small forts, the river and the walls. The temple and the mosque of the town are left out of our drawing on purpose."
+      },
+      {
+       "picture": "boundhedge_truth_2",
+       "text": "Most of the camp fled; one fort fought on and was stormed. Next day his men attacked a lost fort three times and failed. In the night he drew back to the island, and thousands of his soldiers went home. Among them were the people of Kodagu whom he had carried off seven years before. They took their families and walked home.",
+       "see": "Early morning. People of Kodagu walk home along a road towards wooded hills: men, women, a child on a shoulder, bundles on their heads.",
+       "who": [
+        "People of Kodagu: the men in a long coat with a sash and a head cloth, the women with the sari tied on the shoulder (general dress of Kodagu, from memory; guessed)."
+       ],
+       "far": "the hills of Kodagu",
+       "like": "No old picture of this is known to us."
+      },
+      {
+       "picture": "boundhedge_truth_3",
+       "text": "On 23 February he accepted the terms. The war was lost: he gave up half his kingdom, promised three crore and thirty lakh rupees, and handed over two of his sons, about ten and about eight years old, as pledges. They came back two years later.",
+       "see": "Before his tent Lord Cornwallis bends down and takes the two young princes by the hand; they stand straight, in white with small turbans. A minister of Mysore stands behind them.",
+       "who": [
+        "Lord Cornwallis, 53: stout, white hair, plain cocked hat, long coat (red) with lace, sword (portraits by Gainsborough, 1783, and John Singleton Copley, about 1795: pages about them read; figure at middle distance).",
+        "Prince Abdul Khaliq, about 10, and Prince Muiz-ud-din, about 8: white muslin coats, small turbans, strings of pearls; drawn with tenderness, upright, not afraid (the paintings of 1792 to 1793).",
+        "A minister of Mysore: long coat, turban (Ghulam Ali Khan was there; no likeness used)."
+       ],
+       "far": "the great tent, an officer",
+       "like": "Robert Home, \"The Reception of the Mysorean Hostage Princes by Marquis Cornwallis\", about 1793, National Army Museum, London; also Mather Brown, 1793, and Henry Singleton (Wikipedia, read; pictures not opened from here). For who stood where: the general takes the boys by the hand."
+      },
+      {
+       "picture": "boundhedge_truth_4",
+       "text": "He ruled seven more years and sought help from France. In 1799 the Company marched again, this time with Hyderabad alone. On 4 May its soldiers stormed Srirangapatna. Tipu Sultan had been advised to leave the fort and fight on from the north, and he had stayed. He fought at the northern wall among his men and was killed there, forty-eight years old. He was buried the next day beside his father. The town was plundered that night. His family was sent to Vellore, and a child of five from the old royal house of Mysore was set on the throne, with the Company behind it.",
+       "see": "Evening: the northern wall of Srirangapatna above the Kaveri, with its water gate; nobody stands on it. The sun is low over the river.",
+       "who": [
+        "Nobody: the place alone is shown."
+       ],
+       "far": "the river, palms; Tipu Sultan is not shown",
+       "like": "\"Plan of the Siege of Seringapatam\", 1792 (Wikimedia Commons, caption read), and Robert Home's views of Srirangapatna, 1794 (from memory). For the hedge, the small forts, the river and the walls. The temple and the mosque of the town are left out of our drawing on purpose."
       }
      ]
     }
