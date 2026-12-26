@@ -99,7 +99,7 @@ def bundles(s, ys=(500, 700, 900, 1100), x0=30, x1=1610, tone=.2):
 def frontlet(s, on, k, saffron=.6):
     """Gold on the forehead of a war elephant: a plate with a row of bosses, a tassel at the brow. on: the points of the elephant."""
     P = lambda *q: [(*on(p[:2]), *p[2:]) for p in q]
-    s.part(P((1052, 150, 1), (1120, 132), (1178, 150, 1), (1232, 250), (1226, 316, 1), (1180, 282), (1118, 212)), 0, 2.2 * k ** .5, [(P((1090, 164), (1150, 190), (1206, 270)), [.5, 1.3, .4])], .2, 6 * k, saffron)
+    s.part(P((1151, 176, 1), (1185, 158), (1215, 186, 1), (1246, 300), (1243, 366, 1), (1218, 326), (1185, 250)), 0, 2.2 * k ** .5, [(P((1170, 192), (1202, 220), (1232, 308)), [.5, 1.3, .4])], .2, 6 * k, saffron)
 def column(s, x, y0, y1, w, tone=.12):
     """A tall round pillar of one stone that grows thinner upwards; a bell and a plain square block above. Nothing stands on it."""
     h = y1 - y0; s.part(box(x - w * 1.1, y0, x + w * 1.1, y0 + h * .028), tone * 1.4, 2.4, (), .26, 6); s.part([(x - w * .62, y0 + h * .028, 1), (x + w * .62, y0 + h * .028, 1), (x + w * .98, y0 + h * .066), (x + w * .8, y0 + h * .10, 1), (x - w * .8, y0 + h * .10, 1), (x - w * .98, y0 + h * .066)], tone, 2.4, [([(x + w * u * .6, y0 + h * .034), (x + w * u * .9, y0 + h * .094)], [.4, 1.2, .4]) for u in (-.6, -.2, .2, .6)], .26, 8)
@@ -113,8 +113,8 @@ def peaks(s, y, spec, tone=.05, seed=4):
         s.part(T, tone, 2.8, F, .2, w * .3, dry=.6)
 def fir(s, x, y, h, tone=.7):
     """A dark tree of the mountains, with snow between its boughs."""
-    stick(s, (x, y), (x, y - h), max(2., h * .02), .5, 1.4)
-    for i in range(6): v = .16 + .14 * i; l = h * .26 * (1.05 - v); [b(s, [(x, y - h * (1.02 - v)), (x + d * l * .5, y - h * (1.0 - v) + l * .18), (x + d * l, y - h * (1.0 - v) + l * .44)], [1.4, max(2.4, h * .028), .8], tone=tone, dry=.5) for d in (-1, 1)]
+    stick(s, (x, y), (x, y - h), max(1.4, h * .008), .5, 1.2)
+    for i in range(11): v = .08 + .08 * i; l = h * .05 + h * .30 * v; [b(s, [(x, y - h * (1.02 - v)), (x + d * l * .5, y - h * (1.0 - v) + l * .18), (x + d * l, y - h * (1.0 - v) + l * .44)], [1.4, max(2.4, h * .034), .8], tone=tone, dry=.5) for d in (-1, 1)]
     lay(s)
 def driver(s, on, k, flip=False, seed=5, m=.5):
     """The man on the neck of an elephant. on: its points."""
@@ -143,9 +143,9 @@ def bareearth_story_2(folder):
     s.ground(1394, 40, 1600, 12, .4); grasses(s, (90, 1590)); s.night(.44, 1020, None, 34, ((800, 1180, 330), (230, 1070, 90), (1330, 1044, 70))); s.save(folder, 1410, 1440)
 def bareearth_story_3(folder):
     """Prince Skandagupta lies down on the ground and sends the servant with the blanket on to a shivering boy."""
-    s = Scene('bareearth_story_3', 9103); lying(s, 'skanda', (740, 1398), 1.04, 9131); s.pale = .95; at, k = (1200, 1370), .9; c = W(at, k, False, 186, -560); blanket(s, c[0], c[1] - 16, 92, 150)
+    s = Scene('bareearth_story_3', 9103); lying(s, 'skanda', (740, 1398), 1.04, 9131); s.pale = .95; at, k = (1140, 1370), .9; c = W(at, k, False, 186, -560); blanket(s, c[0], c[1] - 16, 92, 150)
     one(s, 'servant', at, k, False, (Z2, (130, -520)), (Z2, (196, -540)), ('open', 'open'), (.1, .1), step=.7, lean=5, tilt=6, seed=9132)
-    s.pale = .9; one(s, 'gupta', (1500, 1340), .8, True, (Z2, (70, -380)), (Z2, (-30, -400)), ('fist', 'fist'), (.1, .1), pose='kneel', lean=12, tilt=22, seed=9133, head=dict(moustache=None, face=dict(mature=-1., jaw=-.7, eye=.8)))
+    s.pale = .9; one(s, 'gupta', (1430, 1340), .8, True, (Z2, (70, -380)), (Z2, (-30, -400)), ('fist', 'fist'), (.1, .1), pose='kneel', lean=12, tilt=22, seed=9133, head=dict(moustache=None, face=dict(mature=-1., jaw=-.7, eye=.8)))
     s.pale = .6; pl.fire(s, (300, 1070), .16); s.pale = 1.; s.ground(1396, 40, 1600, 12, .4); grasses(s, (60, 1250, 1590)); s.night(.44, 1080, None, 90, ((300, 1060, 80),)); s.save(folder, 1412, 1440)
 def bareearth_truth_1(folder):
     """Prince Skandagupta gets up in the grey morning with earth on his cheek, and the men around him get up too."""
@@ -157,7 +157,7 @@ def bareearth_truth_1(folder):
 def bareearth_truth_2(folder):
     """His mother takes his face in both hands; she laughs and cries."""
     s = Scene('bareearth_truth_2', 9105)
-    woman(s, (770, 1376), 1.0, True, 'stand', 8, (Z2, (262, -752)), (Z2, (184, -716)), ('open', 'open'), (.2, -.2), hat=lowknot, age=1, coat=.03, skirt=.02, hem=None, jewel=False, seed=9152, tilt=10, head=dict(mouth=3., face=dict(mature=.9, eye=.5, jaw=-.4)))
+    woman(s, (770, 1376), 1.0, True, 'stand', 8, (Z2, (212, -654)), (Z2, (160, -646)), ('open', 'open'), (-.5, -.5), hat=lowknot, age=1, coat=.03, skirt=.02, hem=None, jewel=False, seed=9152, tilt=10, head=dict(mouth=3., face=dict(mature=.9, eye=.5, jaw=-.4)))
     one(s, 'skanda', (520, 1376), 1.05, False, (Z2, (20, -300)), (Z2, (150, -260)), ('open', 'open'), (.1, .1), pose='kneel', lean=4, tilt=-14, seed=9151, head=dict(mouth=2.))
     s.pale = .7; pl.curtain(s, 1236, 1470, 520, 1350, 1, .12, (50, 1.), .62, .5); s.part(box(1170, 470, 1530, 520), .2, 3., (), .26, 10); [s.part(box(x, 520, x + 40, 1380), .2, 3., (), .26, 10) for x in (1186, 1474)]; s.pale = 1.; pl.boards(s, 1390, n=3); s.save(folder, 1420, 1440)
 def bareearth_truth_3(folder):
@@ -185,7 +185,7 @@ def granaries_story_2(folder):
 def granaries_story_3(folder):
     """Samrat Skandagupta stands in the door of a storehouse, grain running through his fingers, and his archers take their places."""
     s = Scene('granaries_story_3', 9203); at, k = (380, 1376), 1.02; h = W(at, k, False, 236, -596); g = np.random.RandomState(3)
-    for i in range(31): y = h[1] + 22 + i * 21 + g.uniform(-6, 6); x = h[0] + g.normal() * (5 + i * .5); s.part(ring((x, y), g.uniform(3.4, 5.), 5), 0, 1., (), 0, 0, .9, lines=False)
+    for i in range(28): y = h[1] + 22 + i * 21 + g.uniform(-6, 6); x = h[0] + g.normal() * (5 + i * .5); s.part(ring((x, y), g.uniform(3.4, 5.), 5), 0, 1., (), 0, 0, .9, lines=False)
     one(s, 'skanda_king', at, k, False, (Z2, (-84, -480)), (Z2, (200, -590)), ('fist', 'open'), (.1, .5), step=.4, tilt=10, seed=9231); pl.basket(s, h[0], 1384, 80, 70); s.part([(h[0] - 70, 1318, 1), (h[0] - 20, 1290), (h[0] + 30, 1296), (h[0] + 70, 1318, 1)], 0, 1.6, (), .1, 6, .7)
     guard(s, 'gupta', (900, 1376), 1.0, False, 'bow', 9232, own=True); s.pale = .92; guard(s, 'gupta', (1150, 1340), .88, False, 'bow', 9233, own=True, head=dict(moustache='thin')); s.pale = .84; guard(s, 'gupta', (1350, 1306), .78, False, 'bow', 9234, own=True); s.pale = .76; guard(s, 'gupta', (1510, 1276), .68, False, 'bow', 9235, own=True)
     s.pale = .9; s.part(box(190, 560, 520, 1380), .62, 3.2, (), .2, 30); pl.thatch(s, 300, 400, 420, 250); s.part(box(-40, 400, 640, 1380), .12, 3.2, [([(-20, 700 + 170 * i), (300, 706 + 170 * i), (620, 700 + 170 * i)], [.4, 1.4, .4]) for i in range(4)], .26, 30)
@@ -223,8 +223,8 @@ def risthal_story_1(folder):
     s.pale = .85; pl.hut(s, 300, 1340, 290, 600, 'thatch'); s.pale = .6; pl.mango(s, 1500, 1180, 330); s.pale = .55; s.hill([(900, 1010), (1040, 950), (1200, 930), (1380, 960), (1640, 1010)], .08, 2.6, 16, 6, 3); base(s, (60, 960, 1590)); s.save(folder, 1412, 1440)
 def risthal_story_2(folder):
     """Toramana rides past his war elephants, whose foreheads shine, and is pleased."""
-    s = Scene('risthal_story_2', 9302); rides(s, 'toramana', (450, 1384), .88, False, (Z2, (-40, -600)), (Z2, (150, -640)), ('open', 'reins'), (.2, .2), legs='walk', tone=.14, hseed=6, seed=9321, head=dict(mouth=2.))
-    for at, k, sd, p in (((980, 1340), .80, 5, .94), ((640, 1250), .60, 7, .8), ((1330, 1220), .50, 9, .72)): s.pale = p; on = s.mount(at, k); frontlet(s, on, k); driver(s, on, k, False, 9322 + sd); s.elephant(at, k, tone=.26, seed=sd, legs='stand' if sd == 5 else 'walk')
+    s = Scene('risthal_story_2', 9302); rides(s, 'toramana', (360, 1388), .84, False, (Z2, (-40, -600)), (Z2, (150, -640)), ('open', 'reins'), (.2, .2), legs='walk', tone=.14, hseed=6, seed=9321, head=dict(mouth=2.))
+    for at, k, sd, p in (((780, 1340), .80, 5, .94), ((440, 1250), .60, 7, .8), ((1110, 1220), .50, 9, .72)): s.pale = p; on = s.mount(at, k); frontlet(s, on, k); driver(s, on, k, False, 9322 + sd); s.elephant(at, k, tone=.26, seed=sd, legs='stand' if sd == 5 else 'walk')
     s.pale = .55; s.army(1096, 40, 1600, 14, 60, .36, flags=3); s.pale = 1.; s.dust(1070, 1410, .13); base(s, (60, 1590)); s.save(folder, 1412, 1440)
 def risthal_story_3(folder):
     """Behind a bush King Prakashadharma watches a driver who whispers into the ear of his elephant."""
@@ -241,10 +241,9 @@ def risthal_truth_1(folder):
     [b(s, [(x - 30 + d, y), (900 + d * 3, 1130), (300 + d * 8, 1300), (-60 + d * 12, 1430)], [.8, 1.6, 2.6, 3.6], tone=.5, dry=.6) for d in (0, 34)]; lay(s); s.pale = .55; pl.mango(s, 240, 1050, 300); pl.mango(s, 1560, 1040, 240, seed=2); pl.field(s, 1070, 1300, 40, 1600, 820, 15, .5); base(s, (60, 1590), ys=(1010, 1000, 1010, 995, 1005, 990, 1000.)); s.save(folder, 1416, 1440)
 def risthal_truth_2(folder):
     """A driver leads an elephant with whole, shining tusks by the ear to King Prakashadharma, and it lays its trunk on his arm."""
-    s = Scene('risthal_truth_2', 9305); at, k = (440, 1384), 1.0; on = s.mount(at, k); t = on((1262, 560)); e = on((880, 400)); ka = (1270, 1384); kk = .80
-    one(s, 'prakasha', ka, kk, True, (Z2, (-80, -480)), (Z2, ((ka[0] - t[0]) / kk - 30, (t[1] - ka[1]) / kk)), ('fist', 'open'), (.1, .4), tilt=-6, seed=9351, step=.4)
-    m = (760, 1388); mk = .72; one(s, 'malwa', m, mk, False, (Z2, (-70, -490)), (Z2, ((e[0] - m[0]) / mk - 30, (e[1] - m[1]) / mk)), ('fist', 'open'), (.1, .1), step=.8, seed=9352); s.elephant(at, k, tone=.26, seed=5, legs='stand')
-    s.pale = .6; sh.elephants(s, 1130, (1380, 1560), .2, True, .3); pl.mango(s, 1480, 1080, 300); base(s, (1500, 1600), ys=(1000, 990, 1000, 985, 990, 980, 985.)); s.save(folder, 1416, 1440)
+    s = Scene('risthal_truth_2', 9305); at, k = (470, 1384), 1.0; on = s.mount(at, k); t = on((1300, 600)); e = on((880, 400)); ka = (1400, 1368); kk = .84
+    m = (790, 1388); mk = .72; one(s, 'malwa', m, mk, False, (Z2, (-70, -490)), (Z2, ((e[0] - m[0]) / mk - 30, (e[1] - m[1]) / mk)), ('fist', 'open'), (.1, .1), step=.8, seed=9352); s.elephant(at, k, tone=.26, seed=5, legs='stand'); s.pale = .96; one(s, 'prakasha', ka, kk, True, (Z2, (-80, -480)), (Z2, ((ka[0] - t[0]) / kk, (t[1] - ka[1]) / kk)), ('fist', 'open'), (.1, .4), tilt=6, seed=9351, step=.4)
+    s.pale = .6; sh.elephants(s, 1130, (1500, 1600), .2, True, .3); pl.mango(s, 1540, 1080, 260); base(s, (1500, 1600), ys=(1000, 990, 1000, 985, 990, 980, 985.)); s.save(folder, 1416, 1440)
 def risthal_truth_3(folder):
     """Toramana sits among scribes and governors and listens to a farmer with his whole attention."""
     s = Scene('risthal_truth_3', 9306); at, k = (250, 1310), .96; c = W(at, k, False, 150, -150); one(s, 'courtier', at, k, False, (Z2, (-150, -74)), (Z2, (150, -130)), ('fist', ('open', lambda: leaf(s, c, -.1, 1.), 0)), (.0, .1), pose='sit', lean=4, tilt=10, seed=9361)
@@ -269,9 +268,9 @@ def sondani_story_3(folder):
     """King Yashodharman holds the bridle of the young king's horse and speaks up to him while the first drops of rain fall."""
     s = Scene('sondani_story_3', 9403); hat, hk = (1060, 1384), .98; P = sh.saddle(s, hat, hk, True); m = P(905, 372); at, k = (430, 1384), 1.0
     one(s, 'yasho', at, k, False, (Z2, (-80, -480)), (Z2, ((m[0] - at[0]) / k - 34, (m[1] - at[1]) / k)), ('fist', 'fist'), (.1, .1), tilt=-14, step=.5, seed=9431, head=dict(mouth=1.))
-    q = dict(WHO['youngking']); [q.pop(n, None) for n in ('boots', 'dress', 'leg')]; WHO['youngking_rides'] = q; rides(s, 'youngking_rides', hat, hk, True, (Z2, (-60, -600)), (Z2, (150, -640)), ('fist', 'reins'), (.0, .2), legs='stand', tone=.12, hseed=6, tilt=-20, seed=9432)
-    s.pale = .6; [guard(s, 'malwa', (x, 1160), .32, x < 800, 'none', 9433 + i) for i, x in enumerate((90, 170, 1450, 1540))]; s.pale = .8; [pl.puffs_(s, (x, 360), h, w, i, .2) for i, (x, h, w) in enumerate(((330, 230, 560), (900, 280, 640), (1400, 220, 500)))]
-    base(s, (60, 760, 1590)); pl.rain(s, 54, .2, 300, 1370, .5, 64); s.save(folder, 1414, 1440)
+    q = dict(WHO['youngking']); [q.pop(n, None) for n in ('boots', 'dress', 'leg')]; WHO['youngking_rides'] = q; rides(s, 'youngking_rides', hat, hk, True, (Z2, (-60, -600)), (Z2, (150, -640)), ('fist', 'reins'), (.0, .2), legs='stand', tone=.12, hseed=6, tilt=10, seed=9432)
+    s.pale = .6; [guard(s, 'malwa', (x, 1160), .32, x < 800, 'none', 9433 + i) for i, x in enumerate((90, 170, 1450, 1540))]; s.pale = 1.
+    base(s, (60, 760, 1590)); pl.rain(s, 54, .2, 300, 1370, .5, 64); s.night(.2, 620, None, 0); s.save(folder, 1414, 1440)
 def sondani_truth_1(folder):
     """Mihirakula bows his head stiffly before King Yashodharman, who does not smile."""
     s = Scene('sondani_truth_1', 9404); at, k = (520, 1384), 1.02
@@ -287,10 +286,11 @@ def sondani_truth_2(folder):
     s.pale = .55; halls(s, (90, 1000, 1570)); s.pale = 1.; pl.carpet(s, 200, 1400, 1384, 1430); s.save(folder, 1426, 1440)
 def sondani_truth_3(folder):
     """Mihirakula stands alone in the snow before the mountains and pulls his coat together."""
-    s = Scene('sondani_truth_3', 9406); one(s, 'mihirakula', (760, 1380), 1.0, False, (Z2, (64, -640)), (Z2, (116, -652)), ('fist', 'fist'), (.1, .1), tilt=8, seed=9461, belt=False)
-    [s.part([(x + 22 * math.cos(a), 1398 + (i % 2) * 8 + 7 * math.sin(a)) for a in np.linspace(0, 6.28, 9)[:-1]], .3, 1.4, (), .1, 3) for i, x in enumerate((640, 560, 470, 384, 290, 204, 110, 30))]
+    s = Scene('sondani_truth_3', 9406); one(s, 'mihirakula', (800, 1384), .66, False, (Z2, (64, -640)), (Z2, (116, -652)), ('fist', 'fist'), (.1, .1), tilt=8, seed=9461, belt=False)
+    [b(s, [(x - 13, 1401 + (i % 2) * 8), (x, 1399 + (i % 2) * 8), (x + 13, 1402 + (i % 2) * 8)], [1., 4.2, 1.6], tone=.45, dry=.3) for i, x in enumerate((730, 672, 610, 552, 490, 430, 368, 310, 246, 188, 126, 66, 10))]
     s.pale = .8; fir(s, 1380, 1300, 330); fir(s, 1520, 1270, 260); s.pale = .7; fir(s, 190, 1230, 220); fir(s, 90, 1250, 170); ch.dune(s, [(-60, 1250), (300, 1236), (700, 1262), (1100, 1240), (1700, 1262)], tone=.03, line=2.)
-    s.pale = .62; peaks(s, 1240, ((330, 380, 640), (760, 340, 520), (1230, 460, 760))); s.pale = .45; peaks(s, 1240, ((560, 300, 800), (1000, 280, 640), (1560, 300, 560)), seed=9); s.pale = 1.; pl.sun(s, 1010, 300, 46)
+    s.pale = 1.; s.ridge([0, 120, 250, 330, 420, 560, 640, 760, 900, 1010, 1100, 1230, 1330, 1440, 1560, 1640], np.array([1010, 900, 720, 800, 690, 900, 830, 960, 760, 600, 700, 560, 740, 690, 860, 800.]), .13, 150, 5, rough=3.)
+    s.ridge([0, 150, 300, 430, 520, 700, 820, 960, 1080, 1200, 1320, 1480, 1640], np.array([700, 520, 380, 470, 330, 560, 420, 300, 430, 250, 400, 330, 520.]), .07, 200, 9, rough=2.5); pl.sun(s, 640, 220, 46)
     g = np.random.RandomState(2); [s.P.f([(x, y), (x + 3, y + 3)], 1.6) for x, y in zip(g.uniform(60, 1580, 46), g.uniform(120, 1300, 46))]; s.P.ink(tone=.5); s.ground(1404, 40, 1600, 6, .25); s.save(folder, 1424, 1440)
 
 
