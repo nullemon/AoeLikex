@@ -1,0 +1,10 @@
+PLAN sabha_a3 corner [1.13 0.91] base 1.63 top 3.05 reach 0.75 hole (array([-0.06,  1.28,  4.02], dtype=float32), 0.62)
+settled 29
+01:24.398  render           | Saved: '/home/user/AoeLikex/render-out/hallcourt2/_px1968.png'
+01:56.904  render           | Saved: '/home/user/AoeLikex/render-out/hallcourt2/_px1968.exr'
+02:18.939  render           | Saved: '/home/user/AoeLikex/render-out/hallcourt2/_px1968.png'
+settled 10
+03:53.426  render           | Saved: '/home/user/AoeLikex/render-out/hallcourt2/_px1968.png'
+04:25.961  render           | Saved: '/home/user/AoeLikex/render-out/hallcourt2/_px1968.exr'
+04:47.605  render           | Saved: '/home/user/AoeLikex/render-out/hallcourt2/_px1968.png'
+done sabha_a3_hurt (1665, 610) 234961 bytes

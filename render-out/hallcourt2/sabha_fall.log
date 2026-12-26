@@ -1,0 +1,6 @@
+PLAN sabha corner [1.26 0.48] base 1.10 top 1.84 reach 0.79 hole (array([-0.07,  0.54,  3.73], dtype=float32), 0.62)
+settled 137
+02:25.144  render           | Saved: '/home/user/AoeLikex/render-out/hallcourt2/_px1922.png'
+03:14.706  render           | Saved: '/home/user/AoeLikex/render-out/hallcourt2/_px1922.exr'
+03:55.572  render           | Saved: '/home/user/AoeLikex/render-out/hallcourt2/_px1922.png'
+05:26.958  render           | Saved: '/home/user/AoeLikex/render-out/hallcourt2/_px1922.png'
