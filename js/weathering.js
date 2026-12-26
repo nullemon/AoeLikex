@@ -68,7 +68,7 @@ export class Weathering {
     const [k, more] = this.growth(e);
     if (!k && !more) return;
     const key = this.key(e, look), m = this.sheet('grows', key); if (!m || !this.fits(m, this.sprites.man.buildings[key])) return;
-    const whole = this.sprites.building(e.type + (open ? '_open' : ''), e.owner, look, e.style); let at = 0;
+    const whole = this.sprites.building(e.type + (open ? '_open' : ''), e.owner, e.type === 'wall' ? look % 16 : look, e.style); let at = 0; // (on the end of a wall only what still stands of the whole piece is overgrown)
     const pieces = m.frames.length / m.per;
     if (pieces > 1 && pieces < 16) at = Math.floor(hash(e.tx * 3.7 + e.ty * 11.3) * pieces) * m.per;
     else if (pieces > 1) { // a wall: straight pieces have more than one picture
