@@ -641,3 +641,4 @@ AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_truth_3
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_story_1
 mkdir -p render-out/ponda1 && for w in ladder_e ladder_n ladder_e_fall ladder_n_fall ladder_burnt; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/ponda1 && for w in bank_e2 bank_e2_a bank_e2_b bank_e2_c; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
