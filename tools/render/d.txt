@@ -300,8 +300,3 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:7
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:3
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:0
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:6
-mkdir -p render-out/sanga && python3 tools/blender/mewar.py render-out/sanga sanga:4
-mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:2
