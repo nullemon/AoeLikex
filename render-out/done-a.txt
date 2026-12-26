@@ -665,3 +665,4 @@ OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_t
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_truth_2
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatla_truth_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahmudbahmani:0
