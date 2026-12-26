@@ -212,7 +212,7 @@ class Bachari(Boat):
         """Paddle at the share t of a stroke, on side q: the grip, the blade's end (both from the hips), how far he bends, how deep the blade is."""
         t %= 1; D_ = .52
         if t < D_: k = t / D_; x = .74 - 1.02 * k; z = -.40 - .10 * math.sin(math.pi * k); lean = 30 - 26 * k
-        else: k = (t - D_) / (1 - D_); x = -.28 + 1.02 * ease(k); z = -.40 + .42 * math.sin(math.pi * k) ** .8; lean = 4 + 26 * ease(k)
+        else: k = (t - D_) / (1 - D_); x = -.28 + 1.02 * ease(k); z = -.40 + .42 * max(0., math.sin(math.pi * k)) ** .8; lean = 4 + 26 * ease(k)
         b = .60 + .10 * (t >= D_) * math.sin(math.pi * (t - D_) / (1 - D_)); x = .22 + (x - .22) * amp; return Vector((.30 + .34 * (x - .2), q * .10, .80 - .10 * (lean / 30))), Vector((x, q * b, z)), 6 + (lean - 6) * amp, t < D_
 
     def pose(s, anim, i, n, d):
@@ -265,7 +265,7 @@ class Ferry(Boat):
         for q in (1, -1): plank(J, (q * (X - .42), 0, s.sheer(.85) + .02), (q * (X + .06), 0, s.sheer(1) + .04), .36, .06, '#7a5030', q)
         [box(.07, 2 * s.beam(1) + .10, .62, (q * X, 0, s.sheer(1) - .27), mat('#6b4730', .8, noise=.35, scale=14), J, (0, q * 6, 0), .012) for q in (1, -1)]
         for x in (-1.25, .95, 1.45): plank(J, (x, -s.beam(2 * x / s.L) + .03, .30), (x, s.beam(2 * x / s.L) - .03, .30), .16, .05, '#8a5c34', int(x * 9))
-        N_, M_ = 64, 72; a0, a1 = -.95, .45; K = Kit(); f = lambda i, k, e=0.: Vector((a0 + (a1 - a0) * i / N_, (.70 + e) * math.cos(math.pi * k / M_), .34 + (.92 + e + .015 * math.sin(i * .45)) * math.sin(math.pi * k / M_) ** .8)); K.rows([[f(i, k) for k in range(M_ + 1)] for i in range(N_ + 1)], [[C('#80693f') * (.52 if (i // 2 + k // 2) % 2 else 1.) * g.uniform(.75, 1.2) for k in range(M_ + 1)] for i in range(N_ + 1)], closed=False); [K.tube([f(i, k, .012) for k in range(M_ + 1)], .018, C('#7a5a30'), 6) for i in range(0, N_ + 1, 16)]; [K.tube([f(i, k, .02) for i in range(N_ + 1)], .013, C('#7a5a30'), 5) for k in (16, 36, 56)]; K.make(CLOTH, J)      # the mat hood
+        N_, M_ = 64, 72; a0, a1 = -.95, .45; K = Kit(); f = lambda i, k, e=0.: Vector((a0 + (a1 - a0) * i / N_, (.70 + e) * math.cos(math.pi * k / M_), .34 + (.92 + e + .015 * math.sin(i * .45)) * max(0., math.sin(math.pi * k / M_)) ** .8)); K.rows([[f(i, k) for k in range(M_ + 1)] for i in range(N_ + 1)], [[C('#80693f') * (.52 if (i // 2 + k // 2) % 2 else 1.) * g.uniform(.75, 1.2) for k in range(M_ + 1)] for i in range(N_ + 1)], closed=False); [K.tube([f(i, k, .012) for k in range(M_ + 1)], .018, C('#7a5a30'), 6) for i in range(0, N_ + 1, 16)]; [K.tube([f(i, k, .02) for i in range(N_ + 1)], .013, C('#7a5a30'), 5) for k in (16, 36, 56)]; K.make(CLOTH, J)      # the mat hood
         for x, y, q in ((.78, .30, .15), (.76, -.08, .12), (-1.45, -.25, .13)): loft([(0, q * .5, q * .5), (q * .7, q, q), (q * 1.4, q * .8, q * .8), (q * 1.7, q * .42, q * .42), (q * 1.9, q * .58, q * .58)], mat('#8a452a', .8, noise=.25, scale=18), J, loc=(x, y, .10), seg=14)
         for x, y, a in ((1.18, .18, 10), (1.20, -.24, -14)): box(.36, .26, .24, (x, y, .24), mat('#9a8050', .95, noise=.3, scale=30), J, (0, 0, a), .02); [tube([(x + e, y - .14, .13), (x + e, y - .145, .37), (x + e, y + .145, .37), (x + e, y + .14, .13)], .010, mat('#5d4a28', .9), J) for e in (-.09, .09)]
         s.cloth = pennant(J, (-.95, 0, 1.36), .01, .01); s.pole = joint(J); K = Kit(); K.tube([(0, 0, 0), (3.6, 0, 0)], .024, lambda u: C('#b98d4c') * (.6 if (u * 9) % 1 < .08 else 1), 7); K.make(TIMBER, s.pole)
@@ -330,11 +330,11 @@ class Ship(Boat):
         """A mast that leans forward, a long yard and its three-cornered sail."""
         top = Vector((x + h * math.sin(R(rake)), 0, z0 + h)); wood = mat('#6b4a2e', .75, noise=.3, scale=12); rod((x, 0, z0), top, .075, wood, J, r2=.045, seg=12); q = s.lee; a = R(q * (16 + 44 * s.run)); D_ = Vector((-math.cos(a), math.sin(a), 0)); hang = top - Vector((0, 0, .35)) + Vector((0, q * .07, 0)); up_ = Vector((0, 0, 1)); A = hang - D_ * L_ * .40 - up_ * L_ * .30; B = hang + D_ * L_ * .50 + up_ * L_ * .42
         rod(A, hang, .036, wood, J, r2=.050, seg=9); rod(hang, B, .050, wood, J, r2=.022, seg=9); side = Vector((-D_.y, D_.x, 0)); side = side if side.y * q > 0 else -side
-        if furl: n = 26; s.loose.append(tube([A.lerp(B, .06 + .90 * i / n) + up_ * (-.085 - .02 * math.sin(i * 1.9)) for i in range(n + 1)], [.04 + .075 * math.sin(math.pi * i / n) ** .6 * (1 + .22 * math.sin(i * 2.4)) for i in range(n + 1)], mat('#b3a482', .95, noise=.25, scale=20), J, seg=10))
+        if furl: n = 26; s.loose.append(tube([A.lerp(B, .06 + .90 * i / n) + up_ * (-.085 - .02 * math.sin(i * 1.9)) for i in range(n + 1)], [.04 + .075 * max(0., math.sin(math.pi * i / n)) ** .6 * (1 + .22 * math.sin(i * 2.4)) for i in range(n + 1)], mat('#b3a482', .95, noise=.25, scale=20), J, seg=10))
         else:
             F = hang + D_ * L_ * .46 - up_ * (h * .78 - .25); deep = L_ * (.13 + .012 * math.sin(PI2 * t))
             def f(u, v):      # u along the yard from its foot, v down to the loose corner
-                e = A.lerp(B, .03 + .94 * u); f_ = A.lerp(F, .03 + .94 * u * 1.0) if True else F; p = e.lerp(f_ if u < 1 else F, v); return p + side * deep * math.sin(math.pi * v) ** .8 * math.sin(math.pi * min(1, u * 1.04)) ** .7 + up_ * .02 * math.sin(PI2 * (3 * v - t)) * u
+                e = A.lerp(B, .03 + .94 * u); f_ = A.lerp(F, .03 + .94 * u * 1.0) if True else F; p = e.lerp(f_ if u < 1 else F, v); return p + side * deep * max(0., math.sin(math.pi * v)) ** .8 * max(0., math.sin(math.pi * min(1, u * 1.04))) ** .7 + up_ * .02 * math.sin(PI2 * (3 * v - t)) * u
             s.loose.append(cloth(J, f, 40, 34, tone, 7, seed=seed)); s.loose.append(ropes(J, [(F, F * .55 + Vector((x - 1.6, 0, z0)) * .45)]))
         return top, hang, B
     def port(s, J, x, q, y, z, r=.055, L_=.62, big=.17):
@@ -449,7 +449,7 @@ class English(Ghurab):
         wood = mat('#6b4a2e', .75, noise=.3, scale=12); w = wood; rod((x, 0, z0), (x, 0, H * .60), .115, w, J, r2=.09, seg=12); rod((x + .07, 0, H * .55), (x + .07, 0, H), .070, w, J, r2=.035, seg=10); loft([(0, .16, .16), (.10, .34, .34), (.14, .36, .36), (.30, .37, .37)], mat('#4c3322', .8, noise=.3), J, loc=(x, 0, H * .57), seg=18); a = R(s.lee * (52 - 42 * s.run)); D_ = Vector((math.sin(a), math.cos(a), 0)); ahead = Vector((math.cos(a), -math.sin(a), 0)); up_ = Vector((0, 0, 1)); L = []
         for k, (h, l, h0, l0) in enumerate(spars):
             c = Vector((x + .14, 0, h)); rod(c - D_ * l, c, .025, w, J, r2=.050, seg=8); rod(c, c + D_ * l, .050, w, J, r2=.025, seg=8); L += [(c + D_ * l * q, Vector((x + .05, 0, h + .75 * (1 if k else .9)))) for q in (1, -1)]
-            if furl: n = 24; tube([c + D_ * l * (-.92 + 1.84 * i / n) + ahead * .06 + up_ * (.03 - .015 * math.sin(i * 2)) for i in range(n + 1)], [.05 + .075 * math.sin(math.pi * i / n) ** .5 * (1 + .2 * math.sin(i * 2.7)) for i in range(n + 1)], mat('#b8ab8c', .95, noise=.25, scale=20), J, seg=10); continue
+            if furl: n = 24; tube([c + D_ * l * (-.92 + 1.84 * i / n) + ahead * .06 + up_ * (.03 - .015 * math.sin(i * 2)) for i in range(n + 1)], [.05 + .075 * max(0., math.sin(math.pi * i / n)) ** .5 * (1 + .2 * math.sin(i * 2.7)) for i in range(n + 1)], mat('#b8ab8c', .95, noise=.25, scale=20), J, seg=10); continue
             f = lambda u, v, c=c, l=l, h=h, h0=h0, l0=l0: c + D_ * ((u * 2 - 1) * (l * .94 * (1 - v) + l0 * v)) - up_ * ((h - h0) * v - .10 * (h - h0) * v * (1 - (2 * u - 1) ** 2)) + ahead * (.06 + (h - h0) * (.26 + .02 * math.sin(PI2 * t)) * math.sin(math.pi * min(1, v * .86 + .02)) * (1 - .55 * (2 * u - 1) ** 2)); cloth(J, f, 44, 30, '#c9bfa6', 8, seed=seed + k)
         return Vector((x + .07, 0, H)), Vector((x, 0, H * .58)), L
     def pose(s, anim, i, n, d):
@@ -469,7 +469,7 @@ class English(Ghurab):
 BOATS = dict(bachari=Bachari, rivferry=Ferry, swimmer=Swimmer, kosa=Kosa, galbat=Galbat, ghurab=Ghurab, rivghurab=Nawab, englishship=English)
 px.SETS['bachari'] = px.SETS['kosa'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 8, '', None), ('die', 8, '', None)]; px.SETS['swimmer'] = [('walk', 8, '', None)]; px.SETS['rivferry'] = [('idle', 4, '', None), ('walk', 8, '', None)]; px.SETS['galbat'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
 px.SETS['ghurab'] = px.SETS['rivghurab'] = px.SETS['englishship'] = [('idle', 2, '', None), ('walk', 4, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
-TEST = dict(bachari='0,6,14,23', rivferry='0,6', swimmer='0,2,4,6', kosa='0,8', galbat='0,6', ghurab='0,2', rivghurab='0,2', englishship='0,2'); FRAME = dict(bachari=(420, 330, 210, 215), rivferry=(330, 290, 165, 185), swimmer=(120, 100, 60, 60), kosa=(420, 330, 210, 215), galbat=(540, 460, 270, 310), ghurab=(680, 640, 340, 440), rivghurab=(680, 640, 340, 440), englishship=(900, 860, 450, 610))
+TEST = dict(bachari='0,6,14,23', rivferry='0,6', swimmer='0,2,4,6', kosa='0,8', galbat='0,6', ghurab='0,2', rivghurab='0,2', englishship='0,2'); FRAME = dict(bachari=(420, 330, 210, 215), rivferry=(330, 290, 165, 185), swimmer=(120, 100, 60, 60), kosa=(420, 330, 210, 215), galbat=(540, 460, 270, 310), ghurab=(760, 640, 380, 440), rivghurab=(760, 640, 380, 440), englishship=(1120, 860, 560, 610))
 if __name__ == '__main__' and JOB[0] == 'wake': wake(OUT)
 elif __name__ == '__main__':
     kind = JOB[1] if JOB[0] == 'sheet' else JOB[0]; px.MOUNTED = (*px.MOUNTED, kind); px.Mounted = BOATS[kind]; px.SIZE = .75; px.SW, px.SH, px.SAX, px.SAY = core.fit(*FRAME[kind])
