@@ -452,3 +452,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 40-43
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 64-67
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_story_4
+OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_story_3
