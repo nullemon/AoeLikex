@@ -814,19 +814,19 @@ AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft 
 AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_story_1
 AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_story_2
 AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_story_1
-mkdir -p render-out/boats3 && for w in kosa:0 kosa:1; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
-mkdir -p render-out/boats3 && for w in galbat:2; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
-mkdir -p render-out/boats3 && for w in rivghurab:0; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
-mkdir -p render-out/boats3 && for w in rivghurab:6; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
-mkdir -p render-out/boats3 && for w in ghurab:4; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
 mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft englishship:1:test > render-out/boats3draft/englishship-1.log 2>&1
 mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft englishship:5:test > render-out/boats3draft/englishship-5.log 2>&1
-mkdir -p render-out/boats3 && for w in ghurab:2; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
-mkdir -p render-out/boats3 && for w in ghurab:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story kandalur_story_3
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_chola.py render-out/story satyashraya_truth_3
-mkdir -p render-out/boats3 && for w in ghurab:6; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
-mkdir -p render-out/boats3 && for w in ghurab:0; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
-mkdir -p render-out/boats3 && for w in rivghurab:2; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story ganges_truth_1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_chola.py render-out/story satyashraya_story_3
+mkdir -p render-out/boats3 && for w in kosa:0 kosa:1; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in galbat:2; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in rivghurab:0; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in rivghurab:6; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in ghurab:4; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in ghurab:2; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in ghurab:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in ghurab:7; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in rivghurab:4; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in rivghurab:5; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
