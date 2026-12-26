@@ -712,3 +712,4 @@ OVER=.6 python3 tools/blender/story_durgavati.py render-out/story_draft narrai2_
 OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft delhi_story_3 delhi_truth_1 delhi_truth_2 delhi_truth_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr14_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr15_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr16_story_1
