@@ -730,3 +730,30 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | eastern | पूर्व का | road to Gogunda, same rule |
 | southern | दक्षिण का | road to Gogunda, same rule |
 | enemy / your | शत्रु / आपका |  |
+
+## Corrections, second reading (26 December 2026)
+
+The 34 rows with new English were read again beside it. 14 need a change; the other 20 are good. No row above was changed. Titles are right in all 34. Claude read them too; a Hindi speaker should still look.
+
+| Row begins | Hindi now | Better | Why |
+|---|---|---|---|
+| The king. If he falls, the battle is lost. His wounds heal … | तो युद्ध हार गए | तो युद्ध हाथ से गया | nobody “loses” in the old sentence; same words in rows 2 and 3 |
+| Maharana of Mewar, lance in hand. If he falls, all is lost. … | तो सब कुछ हार गए | तो सब कुछ गया | the same |
+| The Samrat, in the eighth year of his reign. If he falls, … | अपने राज्य के आठवें वर्ष में | अपने शासन के आठवें वर्ष में | reign is शासन; राज्य is the land |
+| The empire of the Mauryas reached from the Hindu Kush to … | अपने राज्य के आठवें वर्ष में | अपने शासन के आठवें वर्ष में | the same |
+| The empire of the Mauryas reached from the Hindu Kush to … | एक पूरी प्रजा उनकी राह देख रही थी | एक पूरी प्रजा उनका सामना करने को तैयार खड़ी थी | राह देखना is said of a guest, not of an enemy |
+| Alexander of Macedon had come over the mountains, and most … | तूफ़ान आने ही वाला था | तूफ़ान टूट पड़ा था | the English says that the storm had begun |
+| Alexander of Macedon had come over the mountains, and most … | ऊपर की ओर एक रात की दूरी पर | नदी के ऊपर की ओर, एक रात के सफ़र पर | clearer |
+| Maharana Pratap was the ruler of Mewar. Four times … | मुग़ल बादशाह, पादशाह अकबर, की ओर से | मुग़ल पादशाह अकबर की ओर से | बादशाह and पादशाह are one word, said twice |
+| The men of Mewar have broken {body}! What is left of it … | ने {टुकड़ी} तोड़ दिया | ने {टुकड़ी} को तोड़ दिया | with को the verb is right for every name |
+| The enemy follows the king’s umbrella. Give it to the Jhala … | तो वे महाराणा की जगह उनके पीछे जाएँगे | तो वे महाराणा की जगह झाला सरदार का पीछा करेंगे | “उनके” was not clear |
+| The field was lost, and strangers sat in the house of … | मैदान हाथ से गया था | मैदान हाथ से निकल गया था | natural Hindi |
+| The field was lost, and strangers sat in the house of … | उन्हें राह देखने दें | उन पराए लोगों को राह देखने दें | “उन्हें” sounded like the Maharana |
+| Padshah Akbar himself had come to look for Maharana Pratap, … | घड़ी सोच-समझकर चुनें | सही समय सोच-समझकर चुनें | घड़ी is first of all a clock |
+| For four years they had hunted Maharana Pratap. Now Padshah … | चार साल से वे महाराणा प्रताप का पीछा कर रहे थे | चार साल से मुग़ल महाराणा प्रताप का पीछा कर रहे थे | “वे” had nobody to point to |
+| All four posts are taken, but {n} fires were seen. Horsemen … | पर {n} आग दिखाई दी | पर {n} जगह आग दिखाई दी | आग is not counted; this also fits for one |
+| Their horse archers are coming. They will not wait for our … | वे हमारी तलवारों की राह नहीं देखेंगे | वे हमारी तलवारों के पास आने तक नहीं रुकेंगे | natural Hindi |
+
+In row 1 the same change is needed in the two rows “The Samrat, in the eighth year …” and “King of the Chauhans …”.
+
+**New names in the game:** पहरे की मीनार (Watchtower) still fits, because the new Watchtower only watches. The Archer Tower needs a new row: धनुर्धर मीनार, short मीनार.

@@ -705,3 +705,96 @@ Not sure: Dutch and Malayalam names in Devanagari (राइटल, डाइव
 | In June 1742 Maharaja Marthanda Varma stood before Kollam. A thousand of his men wore coats like Europeans and had learnt to load and fire together. Their teacher was a German, Duijvenschot, who had left the Dutch. But the earth walls were held by the old Achyuta Variyar with three thousand Nairs. Even the Dutch called them brave. The siege is said to have cost six thousand lives. At the end of July the king turned back. | जून 1742 में राजा कोल्लम के सामने खड़े थे। उनके एक हज़ार सैनिक यूरोप के लोगों जैसे कोट पहने थे और एक साथ बंदूक़ भरना और दाग़ना सीख चुके थे। उनके गुरु एक जर्मन थे, डाइवनस्कोट, जो डचों को छोड़ आए थे। पर मिट्टी की दीवारों पर बूढ़े अच्युत वारियर तीन हज़ार नायरों के साथ डटे थे। डचों ने भी उन्हें बहादुर कहा। कहते हैं कि इस घेरे में छह हज़ार जानें गईं। जुलाई के अंत में राजा लौट गए। | page kayamkulam_1 |
 | Duijvenschot fell ill, and De Lannoy took his place. In three months he drilled the palace guard: load on one word, fire on the next. Farmers’ sons with small fields learnt it as well as men from the old fighting schools. A Dutch commander laughed at their red coats and their worn straw hats. But the king could now send home the troops he had hired, and saved sixty thousand rupees a month. | डाइवनस्कोट बीमार पड़ गए, और उनकी जगह डी लैनॉय ने ली। तीन महीने में उन्होंने महल के रक्षकों को सिखा दिया: एक आवाज़ पर भरो, अगली पर दाग़ो। छोटे खेतों वाले किसानों के बेटों ने यह उतनी ही अच्छी तरह सीखा जितना पुराने अखाड़ों के लोगों ने। एक डच कमांडर उनके लाल कोटों और घिसी हुई तिनकों की टोपियों पर हँसा। पर अब राजा किराए के सैनिकों को घर भेज सके, और हर महीने साठ हज़ार रुपए बचने लगे। | page kayamkulam_2 |
 | In 1747 the king came back to Kollam with De Lannoy and heavy guns. The siege lasted from spring to October. Achyuta Variyar held the lines once more, and this time he died there. The ruler of Kayamkulam had fled. An old book tells that when the king’s men came to his palace, the rooms were empty, and what he could not carry he had thrown into the lake. | 1747 में राजा डी लैनॉय और भारी तोपों के साथ फिर कोल्लम आए। घेरा वसंत से अक्टूबर तक चला। अच्युत वारियर ने एक बार फिर मोर्चा थामा, और इस बार वे वहीं मारे गए। कायमकुलम के राजा जा चुके थे। एक पुरानी किताब बताती है कि जब राजा के सैनिक उनके महल में पहुँचे, तो कमरे ख़ाली थे, और जो वे साथ न ले जा सके, उसे उन्होंने झील में डाल दिया था। | page kayamkulam_3 |
+
+## Corrections, second reading (26 December 2026)
+
+The 90 rows with new English were read again beside it. 44 need a change; the other 46 are good. No row above was changed. Claude read them too; a Hindi speaker should still look.
+
+- **Most common trouble:** the English endings are now told in the past, but the Hindi of many still said “is”. These are marked “past”.
+- **Orders:** most rows say करें, रखें; some stories (Sultana Chand Bibi, Alaboi, Peshwa Bajirao) say ढूँढ़िए, हराइए, दीजिए. Both are polite. Better one form everywhere: करें.
+- **ख़ान or ख़ाँ:** Asaf, Ulugh and Nusrat are ख़ान; Suhail, Hasan, Qaim and Muhammad Khan Bangash are ख़ाँ. Better one form: ख़ान.
+
+| Row begins | Hindi now | Better | Why |
+|---|---|---|---|
+| Hammir Dev Chauhan was king of Ranthambore. His fort stood … | दीवार से बस उनकी राह देखी जा सकती है | दीवार से बस उनका इंतज़ार किया जा सकता है | natural for machines |
+| Hammir Dev Chauhan was king of Ranthambore. His fort stood … | वे अपने मरे हुए सैनिकों को गिनते हैं | वे अपने मारे गए सैनिकों का हिसाब रखते हैं | more respectful |
+| The stone throwers had reached the top, and the hall had … | पत्थर फेंकने वाले यंत्र ऊपर पहुँच गए, और सभा भवन गिर गया | पत्थर फेंकने वाले यंत्र ऊपर पहुँच गए थे, और सभा भवन गिर गया था | past |
+| Hammir Dev Chauhan had taken in two guests. Muhammad Shah … | राजा ने कहा कि ये उनके मेहमान हैं | राजा ने कहा, “ये मेरे मेहमान हैं।” | “उनके” was not clear |
+| The height was left, or a friend was lost. The road to … | रणथंभौर का रास्ता खुला पड़ा है | रणथंभौर का रास्ता खुला पड़ा था | past |
+| Nusrat Khan was dead, and Ulugh Khan had gone back to … | नुसरत ख़ान नहीं रहे, और उलुग़ ख़ान झाईं लौट गए | नुसरत ख़ान नहीं रहे थे, और उलुग़ ख़ान झाईं लौट गए थे | past |
+| Hammir Dev Chauhan still held the rock. The Sultan himself … | राजा के सैनिकों ने यह ढलान जला दी थी | राजा के सैनिकों ने बोरों की यह ढलान जला दी थी | the ramp was not named before |
+| Maharana Sangram Singh, called Sanga, was the ruler of … | महाराणा के राजपूत भी थे | महाराणा के राजपूत भी वैसे ही थे | the old sentence says only that the Rajputs were there |
+| The Sultan wanted his revenge. He sent his most famous … | वे दूर दूर थे | वे दूर-दूर थे | spelling |
+| The Sultan wanted his revenge. He sent his most famous … | इन्हें एक दूसरे पर नहीं | इन्हें एक-दूसरे पर नहीं | spelling |
+| The Sultan wanted his revenge. He sent his most famous … | महाराणा के पास कम सैनिक थे, एक हाथ और एक अच्छा पैर | महाराणा के पास सैनिक कम थे, और उनका एक ही हाथ और एक ही पैर साथ देता था | the old one counts arm and leg like soldiers |
+| The three camps were empty, and the road towards Bayana was … | तीनों पड़ाव ख़ाली हैं, और बयाना की ओर का रास्ता घर लौटते सवारों से भरा है। अब मेवाड़ की सीमा आगरा के पास तक पहुँचती है | तीनों पड़ाव ख़ाली थे, और बयाना की ओर का रास्ता घर लौटते सवारों से भरा था। अब मेवाड़ की सीमा आगरा के पास तक पहुँचती थी | past |
+| The generals had joined their forces after all. Together … | सेनापतियों ने आख़िर अपनी सेनाएँ मिला लीं | सेनापतियों ने आख़िर अपनी सेनाएँ मिला ही ली थीं | past |
+| The riders had reached the soldiers of the fort, under the … | सवार दीवारों के नीचे क़िले के सैनिकों से मिल गए हैं। अब बाबर के लिए पश्चिम का द्वार खुला है | सवार दीवारों के नीचे क़िले के सैनिकों से मिल गए थे। अब बाबर के लिए पश्चिम का द्वार खुला था | past |
+| There they were, behind their wagons. Babur had had carts … | वे वहाँ थे, अपनी गाड़ियों के पीछे | सामने बाबर की सेना थी, अपनी गाड़ियों के पीछे | “वे” had nobody to point to |
+| There they were, behind their wagons. Babur had had carts … | उनके पास एक आँख, एक हाथ और अस्सी घावों के निशान थे | उनकी एक ही आँख और एक ही हाथ बचा था, और शरीर पर अस्सी घावों के निशान थे | one does not “have” an arm with के पास; more respectful |
+| Riders at our side. They want to get behind us. | हमारे बगल में सवार हैं | हमारी बग़ल में सवार हैं | बग़ल is feminine |
+| The guns were silent, and Babur’s banner moved back towards … | तोपें चुप हैं, और बाबर का झंडा आगरा की ओर लौट रहा है | तोपें चुप थीं, और बाबर का झंडा आगरा की ओर लौट रहा था | past |
+| Rani Durgavati was in danger. Asaf Khan, one of Padshah … | शर्म से जीने से इज़्ज़त से मरना अच्छा है | अपमान में जीने से सम्मान के साथ मरना अच्छा है | three times से; this is her famous sentence |
+| The horsemen held the valley, and now the cannon were … | घाटी घुड़सवारों के हाथ में है, और अब तोपें भी आ रही हैं। बाहर जाने का रास्ता बंद है | घाटी घुड़सवारों के हाथ में थी, और अब तोपें भी आ रही थीं। बाहर जाने का रास्ता बंद था | past |
+| It was evening, and the day’s victory was only a few hours … | लोग थके हैं, उन्होंने कहा। सुबह तक रुकें | सरदारों ने कहा, “सैनिक थके हैं। सुबह तक रुकें।” | **wrong meaning:** it sounded as if the Rani said it |
+| Asaf Khan took his guns back down the road. That evening … | लौट रहे हैं। आज शाम सभा में सावधानी की बात कोई नहीं करता | लौट गए। उस शाम सभा में सावधानी की बात किसी ने नहीं की | past |
+| The gorge belonged to the cannon, and the Rani’s elephant … | तंग घाटी तोपों के हाथ में है, और रानी का हाथी अकेला खड़ा है | तंग घाटी तोपों के हाथ में थी, और रानी का हाथी अकेला खड़ा था | past |
+| Ahmadnagar had too many kings. Four parties each wanted a … | शहज़ादा मुराद के साथ | शहज़ादे मुराद के अधीन | grammar; under, not with |
+| Ahmadnagar had too many kings. Four parties each wanted a … | कभी वे बीजापुर का राज सँभालती थीं | कभी वे एक बालक राजा के लिए बीजापुर का राज सँभालती थीं | the young king was left out |
+| The sun came up, and there was a wall where the gap had … | उस दिन तक वे उन्हें बीबी कहते थे | उस दिन तक लोग उन्हें बीबी कहते थे | “वे” had nobody to point to |
+| Sultana Chand Bibi had written to Bijapur and Golconda, for … | मुग़लों ने सुलह से ज़्यादा ले लिया था | सुलह में जितना तय हुआ था, मुग़लों ने उससे ज़्यादा ले लिया था | clearer |
+| At sunrise Suhail Khan still had an army, and Rahim’s line … | रहीम की पंक्ति टूट गई | रहीम की पंक्ति टूट चुकी थी | past |
+| Lachit Borphukan was the Ahom king’s new governor of the … | आहोम राजा के नए शासक थे | आहोम राजा के नए राज्यपाल थे | **wrong meaning:** शासक is a ruler, he was governor |
+| Lachit Borphukan was the Ahom king’s new governor of the … | मुग़लों ने बूढ़े राजा से गुवाहाटी छीन ली थी और उनकी अपनी बेटी भी उन्हें सौंपनी पड़ी थी | मुग़लों ने बूढ़े राजा को गुवाहाटी छोड़ने और अपनी बेटी को मुग़लों के यहाँ भेजने पर मजबूर किया था | not clear who gave whom |
+| Lachit Borphukan was the Ahom king’s new governor of the … | जाने का रास्ता जानता था। उसे बस पानी चाहिए था | जाने का रास्ता जानते थे। उन्हें बस पानी चाहिए था | respectful form for Bagh Hazarika |
+| The guns of Itakhuli still ruled the river. Bring more … | अब भी नदी पर राज करती हैं | अब भी नदी पर राज करती थीं | past |
+| Raja Ram Singh of Amber was coming up the river with … | नदी के ऊपर की ओर आ रहे थे | नदी के रास्ते ऊपर की ओर आ रहे थे | the old one means “above the river” |
+| Raja Ram Singh of Amber was coming up the river with … | जितने दिन लाचित बरफुकन के पास थे, उससे ज़्यादा चाहिए थे | लाचित बरफुकन को जितने दिन मिले थे, काम के लिए उससे ज़्यादा दिन चाहिए थे | natural Hindi |
+| The line was closed and it had held. Ram Singh had a great … | कतार पूरी है और टिकी रही। राम सिंह के पास बड़ी सेना है, पर घोड़े दौड़ाने की जगह नहीं | बाँध पूरा हो गया था और टिका रहा। राम सिंह के पास बड़ी सेना थी, पर घोड़े दौड़ाने की जगह नहीं | past; कतार is a queue |
+| The Mughal ships had come to the place where the river is … | किसी को उन्हें नीचे उतारना था | किसी को लाचित बरफुकन को सहारा देकर नीचे ले जाना था | “उन्हें” sounded like the boats |
+| The great fleet went down the river without its admiral. … | नदी में नीचे की ओर जा रहा है। गुवाहाटी सुरक्षित है, और लाचित बरफुकन आराम कर सकते हैं | नदी में नीचे की ओर चला गया। गुवाहाटी सुरक्षित था, और लाचित बरफुकन आराम कर सकते थे | past |
+| The enemy had landed at Andharubali. Send Lachit Borphukan … | शत्रु अंधारुबाली पर उतर गया। | शत्रु अंधारुबाली पर उतर गया था। | past |
+| The Nizam hears that the Peshwa is near Burhanpur. He is … | वे पुणे छोड़ रहे हैं! | निज़ाम पुणे छोड़ रहे हैं! | **wrong meaning:** “वे” sounded like the Peshwa |
+| The Nizam’s guns had found the Peshwa, or he had found … | या उन्हें पानी मिल गया | या निज़ाम को पानी मिल गया था | the same |
+| Three of the emperor’s generals were looking for Peshwa … | पेशवा उनके बग़ल से निकल आए थे | पेशवा उनकी बग़ल से निकल आए थे | बग़ल is feminine |
+| The court had seen the Peshwa, and the city stood unhurt. … | अब कोई नहीं कहेगा कि | अब फिर कोई नहीं कह सकता था कि | past |
+| The great prize had cost the Peshwa too much. Stay outside … | बड़े इनाम की क़ीमत बहुत भारी पड़ी | बड़े इनाम की क़ीमत पेशवा को बहुत भारी पड़ी थी | the Peshwa was left out |
+| An old man had written to Peshwa Bajirao. As a youth … | पूरब के रास्ते से कोई पेशवा की राह नहीं देखता था | पूरब के रास्ते पर किसी को पेशवा के आने की उम्मीद नहीं थी | natural Hindi |
+| An old man had written to Peshwa Bajirao. As a youth … | उनका एक बहादुर बेटा है, जो उनकी मदद को आएगा | उनके एक बहादुर बेटे हैं, जो उनकी मदद को आएँगे | respectful form, as in row 73 |
+| What happened in 1729: Maharaja Chhatrasal had already lost … | और मस्तानी उनके साथ रहने आईं | और मस्तानी पेशवा के साथ रहने आईं | **wrong meaning:** “उनके” sounded like the Maharaja |
+| The emperor had called for the old Nizam, the man whom … | तो पेशवा ने उन्हें अपने पास रखने दीं। उन्हें इंतज़ार करना आता था | तो पेशवा ने निज़ाम को तोपें रखने दीं। पेशवा को इंतज़ार करना आता था | not clear who |
+| The emperor had called for the old Nizam, the man whom … | उनकी पीठ पर झील थी | उनके पीछे झील थी | the old one puts the lake on his back |
+| The Dutch bought pepper on this coast and wanted to say … | त्रावणकोर के राजा <b>महाराजा मार्तंड वर्मा</b> | त्रावणकोर के शासक <b>महाराजा मार्तंड वर्मा</b> | राजा महाराजा |
+| Hold the wooden fort at Varkala with half the men while the … | वर्कला का मोर्चा थामे रखें | वर्कला का लकड़ी का क़िला थामे रखें | the wooden fort was left out |
+| The fort had given up. The fishermen were putting their … | क़िले ने हार मान ली है। मछुआरे फिर अपनी नावें समुद्र में उतार रहे हैं | क़िले ने हार मान ली थी। मछुआरे फिर अपनी नावें समुद्र में उतार रहे थे | past |
+| The fort still stood, or help had reached it from the sea. … | क़िला अब भी खड़ा है, या उसे समुद्र से मदद मिल गई है | क़िला अब भी खड़ा था, या उसे समुद्र से मदद मिल गई थी | past |
+| What happened at Colachel: the siege cost Travancore … | मछुआरे तट पर चप्पू खड़े कर देते हैं, ताकि वे सेना जैसे दिखें | मछुआरे तट पर चप्पू खड़े कर देते हैं, ताकि दूर से वह सेना लगे | grammar |
+| Let De Lannoy drill the men in groups, because drilled … | सीखी हुई टोलियाँ | अभ्यास की हुई टोलियाँ | natural Hindi |
+
+### Rows that still have the old English
+
+Outside the 90 rows, 28 texts of the seven legends were changed in English, but their rows above are still the old ones. In most the title is missing (राणा, साँगा, बाजीराव, छत्रसाल alone), and two still make the player the hero (जो आप चाहते थे; वे आपको बुला रहे हैं). New Hindi for them (21 different texts, some are used in more than one chapter; the first is one sentence of a longer text):
+
+| English now | New Hindi |
+|---|---|
+| That the king’s men ride out with torches is our invention. | राजा के सैनिकों का मशालें लेकर निकलना हमारी कल्पना है। |
+| Keep Hammir Dev Chauhan alive | हम्मीर देव चौहान को जीवित रखें |
+| Hammir Dev Chauhan had fallen on the ramp, and his guests stood beside him to the end. Ranthambore belonged to the Sultan. | हम्मीर देव चौहान ढलान पर वीरगति को प्राप्त हुए थे, और उनके मेहमान आख़िर तक उनके साथ खड़े रहे। रणथंभौर अब सुल्तान का था। |
+| Maharana Sanga must live | महाराणा साँगा को जीवित रखें |
+| The Maharana is hit! His arm is lost, but he will not leave the field. | महाराणा को चोट लगी है! उनकी एक बाँह कट गई, पर वे मैदान नहीं छोड़ेंगे। |
+| An arrow in the leg. From now on the Maharana stays on his horse. | पैर में तीर लगा है। अब महाराणा घोड़े पर ही रहेंगे। |
+| The Maharana had fallen, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan. | महाराणा नहीं रहे थे, और मेवाड़ के घुड़सवार बिखर गए। चित्तौड़ का रास्ता सुल्तान के लिए खुला था। |
+| Bring the Maharana to him. A king should yield to a king. | महाराणा को उनके पास लाएँ। राजा को राजा के सामने ही हार माननी चाहिए। |
+| This was not the day that the Maharana wanted. A dead king leaves a feud behind, and a dead Maharana leaves Mewar without a head. | यह वह दिन नहीं था जो महाराणा चाहते थे। राजा न रहें तो बैर रह जाता है, और महाराणा न रहें तो मेवाड़ बिना मुखिया के रह जाता है। |
+| The Maharana is hit! A noble takes his place under the royal umbrella. | महाराणा को चोट लगी है! एक सरदार राजछत्र के नीचे उनकी जगह ले रहे हैं। |
+| The Maharana was carried from the field, and the guns went on firing. Without him the great army fell apart. | महाराणा को मैदान से बाहर ले जाया गया, और तोपें चलती रहीं। उनके बिना विशाल सेना बिखर गई। |
+| Rani Durgavati must live | रानी दुर्गावती को जीवित रखें |
+| Chand Bibi is standing in the gap. Those who had fled are coming back. | सुल्ताना चाँद बीबी दरार में खड़ी हैं। जो भाग गए थे, वे लौट रहे हैं। |
+| Keep Peshwa Bajirao alive | पेशवा बाजीराव को जीवित रखें |
+| He has crossed the river Godavari, but his cannon are still on the other side. | निज़ाम गोदावरी नदी पार कर चुके हैं, पर उनकी तोपें अभी दूसरे किनारे पर हैं। |
+| Free Maharaja Chhatrasal | महाराजा छत्रसाल को छुड़ाएँ |
+| A sign from Maharaja Chhatrasal: he is still holding out. | महाराजा छत्रसाल का इशारा आया है: वे अब भी डटे हुए हैं। |
+| Maharaja Chhatrasal is free. He is asking for the Peshwa. | महाराजा छत्रसाल आज़ाद हैं। वे पेशवा को बुला रहे हैं। |
+| Maharaja Chhatrasal was free, and Bundelkhand with him. Bangash could go home if he kept the peace. | महाराजा छत्रसाल आज़ाद थे, और उनके साथ बुंदेलखंड भी। बंगश शांति बनाए रखते, तो घर जा सकते थे। |
+| The help came too late for Maharaja Chhatrasal. Close the ring faster, and keep riders ready for the son. | महाराजा छत्रसाल तक मदद बहुत देर से पहुँची। घेरा जल्दी कसें, और बेटे के लिए सवार तैयार रखें। |
+| Bring Peshwa Bajirao away before the armies close in | सेनाओं के पास आने से पहले पेशवा बाजीराव को निकाल ले जाएँ |
