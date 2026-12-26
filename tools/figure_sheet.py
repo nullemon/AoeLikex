@@ -31,7 +31,7 @@ class Unit:
 
 def sheet(kind, beside):
     man = json.load(open(os.path.join(SPR, 'manifest.json'))); u = Unit(man, kind); A = u.m['anims']; one = lambda a: A[a][0]; many = lambda a: range(A[a][0], A[a][0] + A[a][1])
-    rows = [u.strip([(d, one('guard' if 'guard' in A else 'idle')) for d in range(8)]), u.strip([(3, f) for f in many('walk')]), u.strip([(3, f) for f in many('attack')])]
+    rows = [u.strip([(d, one('guard' if 'guard' in A else 'idle')) for d in range(8)]), u.strip([(3, f) for f in many('walk')]), u.strip([(3, f) for f in many('attack' if A.get('attack', [0, 1])[1] > 1 else 'hurt' if 'hurt' in A else 'idle')])]
     small = [u.strip([(d, one('idle')) for d in (1, 3, 5, 7)], .5)] + [Unit(man, b).strip([(3, man['units'][b]['anims']['idle'][0])], .5) for b in beside if b in man['units']]
     h = max(i.height for i in small); line = Image.new('RGBA', (sum(i.width for i in small), h), GRASS); x = 0
     for i in small: line.alpha_composite(i, (x, h - i.height)); x += i.width
