@@ -167,6 +167,6 @@ export const kayamkulam = {
 
   ending(g) {
     if (g.over === 'victory') return ['Kayamkulam yields', 'Kayamkulam had yielded. Now its people belonged to Travancore, and they had to be treated well.'];
-    return [{ king: 'Maharaja Marthanda Varma is wounded and carried away', few: 'Too few are left' }[g.task.end] || 'The day is lost', 'Courage alone was not enough. Give De Lannoy more time with the men before they go north.'];
+    return [{ king: 'Maharaja Marthanda Varma is wounded and carried away', few: 'Too few are left' }[g.task.end] || 'The day is lost', g.task.groups >= GROUPS ? 'The drill was not at fault. The men met the lines scattered, and too few stood together when the last line came on.' : 'Courage alone was not enough. Give De Lannoy more time with the men before they go north.']; // all three groups drilled: the given text would blame the drill wrongly
   },
 };
