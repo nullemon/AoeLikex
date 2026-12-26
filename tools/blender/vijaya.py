@@ -44,14 +44,16 @@ def kullayi(hd, high=1., cloth=SAFFRON, rich=True):
     for y in (1, -1): ball(.0135 if rich else .0090, gold, hd, (.004, y * .070, -.036), (.75, .6, 1.2), seg=9)
 
 
-def deccan_turban(hd, cap, cloth, stripe=GLD, plume=None, peak=.225):
-    """A turban wound round a tall cap whose point stands out above it: the courts of the Deccan."""
-    cl, st, cp, gold = mat(cloth, .85), mat(stripe, .6, .2), mat(cap, .8), mat('#f0b030', .3, .6); n = 32
-    loft([(.050, .070, .062, -.010), (.105, .058, .052, -.012), (.150, .041, .037, -.016), (peak - .02, .022, .020, -.020), (peak, .003, .003, -.022)], cp, hd, sub=4, seg=22); ball(.0125, gold, hd, (-.022, 0, peak + .004), seg=10)
-    for z, r_, t in ((.044, .0190, .012), (.066, .0205, -.015), (.088, .0190, .013), (.107, .0160, -.010)):
-        w = lambda e=0, d=0: [(-.008 + (.089 + e - max(0, z - .06) * .42) * math.cos(a), (.079 + e - max(0, z - .06) * .42) * math.sin(a), z + d + t * math.sin(a) + .006 * math.cos(a)) for a in (2 * math.pi * k / n for k in range(n))]; tube(w(), r_, cl, hd, closed=True, seg=8); tube(w(r_ * .92, .006), .0036, st, hd, closed=True, seg=5)
-    ball(.0165, gold, hd, (.102, 0, .074), (.55, 1, 1.3), seg=10); ball(.0095, mat('#1f8f5a', .2), hd, (.110, 0, .074), (.6, 1, 1.2), seg=8); dyed([(.060, .010, .018, -.096, -.020), (-.02, .009, .022, -.114, -.022), (-.11, .008, .026, -.122, -.024)], edged(cloth, (.012, stripe), (.010, cloth)), hd, n=3, amp=.12, dark=.45, seg=26)
-    if plume: tube([(.092, .010, .092), (.092, .014, .150), (.074, .018, .205), (.036, .020, .238), (-.012, .022, .236)], [.006, .015, .021, .019, .005], mat(plume, .7), hd, seg=9)
+def deccan_turban(hd, cloth, thread, cap='#7e1c22', bold=.0034, plume=None):
+    """The court of Bijapur: a large turban wound high round a slim ribbed cap, of which only the end stands out above the cloth, a jewel over the brow. bold: how thick the thread in the cloth is; plume: colour of an aigrette."""
+    cl, dk, st, cp, gold = mat(cloth, .85), mat('#a88f62', .9), mat(thread, .6, .2), mat(cap, .85), mat('#f0b030', .3, .6); n = 34
+    ball(.090, dk, hd, (-.014, 0, .108), (.98, .92, .88), seg=20); loft([(.150, .0215, .0205, -.020), (.215, .0185, .0175, -.025), (.262, .0130, .0125, -.029), (.276, .0030, .0030, -.030)], cp, hd, sub=4, seg=16)
+    for k in range(6): a = math.pi * k / 3; tube([(-.020 + .0215 * math.cos(a), .0205 * math.sin(a), .150), (-.025 + .0190 * math.cos(a), .0180 * math.sin(a), .215), (-.0295, 0, .274)], .0042, cp, hd, seg=5)
+    for z, r, w, t in ((.046, .086, .0205, .012), (.070, .097, .0215, -.018), (.096, .099, .0215, .018), (.122, .090, .0205, -.017), (.146, .072, .0190, .014), (.165, .047, .0170, -.008)):      # broad at the brow, broader above it, drawn in towards the cap
+        p = lambda e=0, d=0: [(-.012 - .06 * (z - .05) + (r + e) * math.cos(a), (r + e) * .91 * math.sin(a), z + d + t * math.sin(a) + .004 * math.cos(a)) for a in (2 * math.pi * k / n for k in range(n))]; tube(p(), w, cl, hd, closed=True, seg=9); tube(p(w * .93, .006), bold, st, hd, closed=True, seg=5)
+    ball(.0190, gold, hd, (.103, 0, .088), (.55, 1, 1.35), seg=12); ball(.0110, mat('#1f8f5a', .2), hd, (.113, 0, .088), (.6, 1, 1.25), seg=8)
+    dyed([(.060, .010, .018, -.100, -.020), (-.02, .009, .022, -.116, -.022), (-.11, .008, .026, -.122, -.024)], edged(cloth, (.012, thread), (.010, cloth)), hd, n=3, amp=.12, dark=.45, seg=26)
+    if plume: tube([(.108, .004, .108), (.112, .006, .160), (.100, .008, .212), (.066, .010, .246), (.024, .012, .252)], [.005, .012, .017, .015, .004], mat(plume, .7), hd, seg=9)
 
 
 def sultan_turban(hd):

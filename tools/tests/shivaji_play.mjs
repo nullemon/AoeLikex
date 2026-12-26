@@ -4,7 +4,7 @@ import JAVLI from '../../js/lands/pratapgad.js';
 import TABLE from '../../js/lands/panhala.js';
 import GORGE from '../../js/lands/pavankhind.js';
 import HILL from '../../js/lands/purandar.js';
-export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'], pune: ['quiet'], umberkhind: ['trap'], sinhagad: ['gate'], dindori: ['three'], salher: ['lure'], panhala1673: ['sound'] }, BAD = { purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'], pune: ['idle', 'cruel', 'rush'], umberkhind: ['idle', 'charge', 'early'], sinhagad: ['idle', 'fort'], dindori: ['idle', 'front', 'guns'], salher: ['idle', 'charge', 'foot'], panhala1673: ['idle', 'fight', 'together'] };
+export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'], pune: ['quiet'], umberkhind: ['trap'], sinhagad: ['gate'], dindori: ['three'], salher: ['lure'], panhala1673: ['sound'], umrani: ['truce', 'sunset'] }, BAD = { umrani: ['idle', 'camp', 'mute'], purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'], pune: ['idle', 'cruel', 'rush'], umberkhind: ['idle', 'charge', 'early'], sinhagad: ['idle', 'fort'], dindori: ['idle', 'front', 'guns'], salher: ['idle', 'charge', 'foot'], panhala1673: ['idle', 'fight', 'together'] };
 const O = 29, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = ([x, y]) => ({ x: x + O, y: y + O });
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
@@ -50,6 +50,28 @@ export const PLAY = {
     if (T.alarm) for (const u of rest) if (free(u)) { const t = nearest(u, foes.filter((v) => ['house', 'hunts'].includes(v.is) && (far(v, A) < 13 || v.is === 'hunts' && far(v, A) < 18))); if (t) g.cmdAttack([u], t); else if (u !== A && far(u, A) > 5) g.cmdMove([u], A.x, A.y, false); else if (u === A && T.duel) { const v = nearest(u, foes.filter((q) => q.is === 'hunts')); if (v) g.cmdAttack([u], v); } }
   },
   // lure: the riders show themselves, run to the west and south-west until the enemy's horses are tired, and ride back round them; the foot goes for the camp at the same time; charge: everybody straight at the camp; foot: only Moropant's men, the riders wait; idle: nothing
+  // truce: a third of the riders at each water, help for the one they ride at, drinks by turns, lets him go; then holds the pass round Hambirrao with a few at the western hill, and calls whenever he has breath; sunset: the same, but no truce; camp: everybody at the enemy's tents; mute: as truce, but Hambirrao stays behind and is silent; idle: nothing
+  umrani(g, mode, me) {
+    const T = g.task, L = file.umrani.places, foes = men(g, 1); if (mode === 'idle') return;
+    if (T.part === 2) { if (T.asks && !T.choice) file.umrani.act(g, mode === 'sunset' ? 'fight' : 'truce'); for (const u of me) { const w = L.WATER[1], t = T.choice === 'fight' && nearest(u, foes.filter((v) => far(v, w) < 14)); if (t) { if (free(u)) g.cmdAttack([u], t); } else if (free(u) && far(u, w) > 8) g.cmdMove([u], w.x + 3, w.y + 2, false); } return; }
+    if (T.part === 1) {
+      if (mode === 'camp') { for (const u of me) if (free(u)) g.cmdMove([u], L.CAMP.x, L.CAMP.y, true); return; }
+      const goes = [0, 1, 2].map((k) => foes.filter((v) => v.goes === k && !v.full).length), busy = goes.map((n, k) => k).filter((k) => goes[k]); if (!busy.length) file.umrani.act(g, 'drink');
+      for (const u of me) {
+        const own = u.id % 3, k = busy.length && !goes[own] && u.id % 2 ? busy[u.id % busy.length] : busy.length === 3 || goes[own] ? own : busy.length && u.id % 2 ? busy[0] : own, w = L.WATER[k];
+        if (u.def.hero && u.hp < u.maxHp * 0.45) { const q = L.WATER[0]; if (free(u) || u.order.t === 'attack') g.cmdMove([u], q.x - 3, q.y + 2, false); continue; }
+        const t = nearest(u, foes.filter((v) => v.goes === k && !v.full && far(v, w) < 14)); if (t) { if (free(u) || u.order.t === 'move') g.cmdAttack([u], t); } else if (far(u, w) > w.r + 4 && (free(u) || u.order.t === 'attack' || k !== own)) { const c = L.CAMP, d = far(c, w), q = w.r + 2.5; g.cmdMove([u], w.x + (c.x - w.x) / d * q - 1 + u.id % 3, w.y + (c.y - w.y) / d * q - 1 + (u.id >> 2) % 3, false); }
+      } return;
+    }
+    if (!T.down) { for (const u of me) if (free(u) && !u.seven && far(u, L.PASS) > 12) g.cmdMove([u], L.PASS.x - 7 + u.id % 4, L.PASS.y - 3 + (u.id >> 2) % 4, false); return; }
+    const H = one(g, 'hambirrao'), hold = { x: L.PASS.x - 6, y: L.PASS.y - 2 }; if (!H) return;
+    if (mode !== 'mute' && me.some((u) => u.heart < 60)) file.umrani.act(g, 'voice');
+    for (const u of me) {
+      if (u === H) { if (mode === 'mute') { if (far(u, L.NORTH) > 8) g.cmdMove([u], L.NORTH.x + 3, L.NORTH.y + 1, false); continue; } const run = g.ents.find((v) => v.runs && !v.dead && far(v, H) < 22), t = nearest(u, foes.filter((v) => far(v, u) < 5)); if (u.hp < u.maxHp * 0.4) { if (far(u, L.ARMY) > 3) g.cmdMove([u], L.ARMY.x, L.ARMY.y, false); } else if (run) g.cmdMove([u], run.x, run.y, false); else if (t) { if (free(u)) g.cmdAttack([u], t); } else if (far(u, hold) > 3) g.cmdMove([u], hold.x, hold.y, false); continue; }
+      const slip = u.id % 3 === 0 && nearest(L.NORTH, foes.filter((v) => far(v, L.NORTH) < far(L.ARMY, L.NORTH) + 6)); if (slip) { if (free(u) || u.order.t === 'move') g.cmdAttack([u], slip); continue; }
+      const west = foes.some((v) => v.way === 2) && u.id % 3 === 0, p = west ? { x: L.WEST.x + 4, y: L.WEST.y - 7 } : hold, t = nearest(u, foes.filter((v) => far(v, p) < 11 || far(v, u) < 4)); if (t) { if (free(u) || u.order.t === 'move') g.cmdAttack([u], t); } else if (far(u, p) > 5 && (free(u) || u.order.t === 'attack')) g.cmdMove([u], p.x - 2 + u.id % 4, p.y - 2 + (u.id >> 2) % 4, false);
+    }
+  },
   salher(g, mode, me) {
     const T = g.task, L = file.salher.places, foes = men(g, 1), horse = foes.filter((u) => u.horse), ride = me.filter((u) => u.band === 1), foot = me.filter((u) => u.band === 2); if (mode === 'idle') return;
     if (mode === 'lure') { const weak = me.filter((u) => u.def.hero && u.hp < u.maxHp * (u.away ? 0.85 : T.shock ? 0.5 : 0.75)); for (const u of me) if (u.def.hero) u.away = weak.includes(u) ? 1 : 0; for (const u of weak) if (!u.order || u.order.t !== 'move') { const p = T.won ? L.CAMP : u.band === 1 ? L.WEST : L.EAST; if (far(u, p) > 3) g.cmdMove([u], p.x, p.y, false); } for (const list of [ride, foot]) for (const u of weak) if (list.includes(u)) list.splice(list.indexOf(u), 1); me = me.filter((u) => !weak.includes(u)); }
