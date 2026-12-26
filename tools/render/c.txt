@@ -583,11 +583,16 @@ OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkings_story
 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_story_1
 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_truth_3
 OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_truth_1
-mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:1
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:3
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_truth_1
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_story_3
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_5
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_story_1
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_truth_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bazbahadur:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bazbahadur:5
@@ -603,5 +608,3 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kelhana:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:7
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:5
-CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 2,14,26,38,50,62,74,86
-CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 8,20,32,44,56,68,80,92
