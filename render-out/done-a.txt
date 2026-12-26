@@ -578,3 +578,4 @@ OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft jaitpur_st
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_truth_4
 OVER=1.5 python3 tools/blender/story_hammir.py render-out/story ranthambore_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr14_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr15_truth_4
