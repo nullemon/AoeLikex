@@ -1,6 +1,6 @@
 # State of the seven battles (Rudrama Devi, Skandagupta, Yashodharman)
 
-26 December 2026. Branch `claude/build-rudrama`. The work rests here: the new campaigns are "Coming soon" until the game as it is has been polished.
+26 December 2026. Branch `claude/build-rudrama`, with the main branch (8029189) merged in. The second account's review (`REVIEW-new-battles-2.md`) is worked in: see "The review".
 
 ## Where things are
 
@@ -30,31 +30,61 @@ Practice player, games won. Runs differ a little from time to time, so six games
 
 | Battle, good plan | Easy | Standard | Hard |
 |---|---|---|---|
-| `orugallu` halls | 6 of 6 | 6 of 6 | 6 of 9 |
-| `warangal` walls | 8 of 8 | 6 of 6 | 3 of 6 |
-| `chandupatla` queen | not noted | 8 of 9 | 4 of 6 |
-| `bareearth` fires | 6 of 6 | 6 of 6 | 5 of 6 |
-| `granaries` carts | 6 of 6 | 5 of 6 | 4 of 6 |
-| `risthal` ambush | 6 of 6 | 4 of 6 | 3 to 6 of 6 |
-| `sondani` friends | 6 of 6 | 6 of 6 | 5 of 6 |
+| `orugallu` halls | 2 of 2 | 6 of 6 | 5 of 6, then 2 of 3 |
+| `warangal` walls | 2 of 2 | 6 of 6 | 2 of 3 |
+| `chandupatla` queen | 2 of 2 | 6 of 6 | 3 of 3 |
+| `bareearth` fires | 2 of 2 | 6 of 6 | 2 of 6 (before the mends, same seeds: 1 of 6) |
+| `granaries` carts | 2 of 2 | 6 of 6 | 6 of 6 |
+| `risthal` ambush | 3 of 3 | 12 of 12 | 4 of 6 |
+| `sondani` friends | 2 of 2 | 6 of 6 | 4 of 6 (before: 5 of 6) |
 
-Easy and Hard of Orugallu, and Hard of Warangal, were measured before the last small changes, which do not touch Hard. Doing nothing loses in all seven on all three levels (one Risthal game on Easy did not end within the test time).
+Doing nothing loses in all seven on Easy and Standard (not played again on Hard).
 
-By mouse, Standard, about half speed, village worked by clicks:
+By real mouse on Standard, one click in 1.5 seconds (`tools/tests/slow_hand.cjs`; its marches are clicked, training and field work are not):
 
-- `warangal`: 3 of 3, two of them with the plain ending.
-- `granaries`: 1 of 1, with one soldier left at the end: too narrow to call it safe for a slow hand.
-- `orugallu`: 0 of 2 finished games with the last change (0 of 3 before it); a third broke off after 9:31 through a fault in the script, all four lords won and no enemy soldier left, but not yet counted as a victory. It was no fault of the battle: seven groups of fresh men come over 180 seconds after the gate opens (`FRESH`), and the last ones were still to come.
-- `chandupatla` 1 of 1 and `sondani` 5 of 6, both before the last merges. `bareearth` and `risthal`: no whole game by mouse on record.
+| Battle | Won | Before |
+|---|---|---|
+| `orugallu` | 4 of 4 | 0 of 2 |
+| `warangal` | 2 of 2 | 3 of 3 |
+| `chandupatla` | 3 of 4 | 1 of 1 |
+| `bareearth` | 2 of 2 | not played |
+| `granaries` | 3 of 4 | 1 of 1, very narrow |
+| `risthal` | 4 of 4 | not played |
+| `sondani` | 2 of 2 | 5 of 6 |
+
+The slow hand used to drop every order to the old Rani and to her messenger, because nobody may strike them. That is mended; earlier losses of `chandupatla` with it say nothing.
+
+## The review
+
+### Taken
+
+- **All battles:** full titles and "King" before Toramana and Mihirakula; "safe" for "alive" in the goals; "If he is wounded, the battle is lost" on the cards; singulars. Men who stand at a place to guard go back to it after a chase (`keepPlaces` in `kit.js`: groves, elephants, the ring of the Rani, storehouses, villages and line). An order of the player always counts more.
+- **The Elephants of Toramana:** hint, a message at 0:13 and both defeat texts tell the plan. The rule of the three men is told when the first driver climbs down, and "An elephant has stopped" after 5 seconds alone. The second part comes 30 seconds later. "The last elephants will follow by themselves." No dust while the column rests.
+- **Found on the way:** since 7dd7a82 the line that frightens an elephant stood inside a comment, so arrows did nothing. It works again. A last handful of riders could also keep the drivers on their elephants for ever; now the last troop gives up sooner (not on Hard). On Standard the rear guard has 5 lancers (was 7) and King Toramana 6 (was 7).
+- **The Grain of the Empire:** warning, bar and red ring for the great storehouse; a clock for the last attack; the opening they ride at is marked. When four are safe, the fire of the great storehouse no longer ends the battle at once: the Hunas must then be beaten in the town. It stood only 10 seconds after the first fire (900), now 3600 on Standard. The last host waits up to 70 seconds while carts are on the road (not on Hard). Own defeat text.
+- **The Lords Who Would Not:** warning at 60%, led away at 15% (was 35%). No extra loss while more than ten of her men are near, else five seconds after the warning. The groups still to come stand in the goal. The envoy and the waiting lords have their own line. The Home button goes to her own village. The rebel lords who stood wounded and untouchable beside the gate ride away: they were part of the "blue men who do not fight".
+- **Fifteen Days:** three more houses (room for 15 more), and the message says that new houses may be needed. A broken gate is announced. No basket men for a full ditch, which fills at two thirds of the speed. Fresh and tired horsemen are counted apart, with a message at the first tired one. Causeways are named by their place in the picture. The chase never counts backwards. "The walls have held. That is enough." with fewer than 8 horsemen.
+- **The Old Queen:** two victory texts. The old one said "The camp was lost", which cannot be true in a win. The letter has a clock, the two rings are explained, attacks from left and right are told, and the shut road says what to do. Standard a little softer (`HEART` 16, `F3` 0.71).
+- **A Night on the Bare Earth:** when all fires and the elephants are gathered, first light comes 75 seconds later. The leader by the middle fire is told, and "behind the shields" before the attack. The false fire is noticed from 20 steps.
+- **Three Friends and One Enemy:** both halves of the second ally's wish at once, and which ring is the right. In the attack the lines of the allies say so. King Mihirakula's guards are counted instead of his health. The shorter clock is shown when the villages stand empty.
+
+### Not taken, and why
+
+- **The truth text of The Old Queen:** waits for the owner.
+- **The plan `front` (the Rani rides in the first row) now wins at Orugallu.** That follows from the order "no extra loss while more than ten of her men are near". Everybody who reaches her still strikes at her. I think it is right: the Army button takes her along, and a newcomer should not lose for that. The plans `wall` and `idle` still lose.
+- **Names on the rings, a click on a lord's name, colours for each ally, own men only under Army, a hammer under the mouse, clicks on a gate's roof, a field chosen by a click for nothing:** shared code of the page, not of these battles. The texts now say which ring is meant where it matters most.
+- **A broken gate cannot be built again:** no change; the message says that it stays open.
+- **Quiet minutes in Three Friends:** the reviewer calls them clear, only slow. A slow hand needs them.
+- **Riders for the messenger who come from behind the village:** they are the surprise of that battle, and the reviewer calls it exciting.
+- **Battle title "The Elephants of Toramana":** kept as a title; everywhere else he is King Toramana.
 
 ## Open points
 
-1. `orugallu` is still too hard for a slow hand on Standard. The guards' help (13dfd3e) was not enough. Not yet tried: fewer rebels (`FORCE.standard` 1.2, before the village it was 1.0), a stronger Rani, or a slower drain in the first row. A grace of some seconds at each warning was tried and thrown out: with it the wrong plan `front` won 5 of 6. Whatever is changed, `front` must go on losing most games (now 1 of 6 won).
-   Also unclear there: between two groups no enemy is left in the city, and the goal panel does not say that more men are coming or how many times. A line such as "Men from the palace: 5 of 7" would help.
-2. `granaries` by mouse: play three or more. Knobs in `skandagupta.js`: `STOCK`, `HANDS`, `GUARD`, `FIELDS`. Wood and gold cannot be replaced there and nothing says so; Warangal's two mends (fields that sow themselves, a message about the gold) would fit.
-3. `risthal` on Standard, 4 of 6, is the weakest good plan.
+1. `bareearth` on Hard is the weakest good plan (2 of 6).
+2. `granaries` by slow hand: one of four games was lost at 4:56, when the third village storehouse burnt. Knob: `RAIDS.standard`.
+3. The Rani as an old queen by slow hand: one of four games lost in the last half minute.
 4. Figures without a sheet of their own (stand-ins): `prakashadharma`, `yashodharman`, `toramana`, `mihirakula`, `alliedking`, `hunarider`; also `hunaelephant` and `jarcart`, which are ordered. The palisade of Warangal's earth wall also stands in for a picture of its own.
-5. To be recorded again, because the spoken text changed: the stories of `orugallu`, `warangal`, `granaries`, `sondani`; the hints of `warangal` and `bareearth`, if hints are spoken.
+5. To be recorded again: see `RERECORD.md`.
 6. The big lands: battle code keeps the old coordinates. The three villages may move to the new `base`.
 7. The laptop's report `PLAYED-hand-build-rudrama.md` had not appeared on `claude/laptop-reports`.
 

@@ -155,7 +155,8 @@ export const orugallu = {
     const wall = foes.filter((u) => u.wall), gate = g.ents.find((e) => e.kind === 'building' && !e.dead && e.type.startsWith('gate_')); T.wallmen = wall.length;
     if (!T.open) { guard(g, wall, 6); if (T.with >= NEED && far(R, GATE) < 15 && near(g, 0, GATE, 15).length >= 12) { T.open = g.time; if (gate) { g.stand(gate, false); gate.owner = 0; g.stand(gate, true); } say(g, 'Somebody inside has opened the gate. To the gate!'); ping(g, GATE); } return; }
     const f = FRESH[T.fresh]; if (f && g.time > T.open + f[0]) { T.fresh++; const men = [...ranks(g, 'swordsman', 1, CITY.x + 1, CITY.y - 2, many(g, Math.ceil(f[1] / 2)), 5), ...ranks(g, 'spearman', 1, CITY.x + 1, CITY.y + 1, many(g, Math.floor(f[1] / 2)), 5)]; for (const u of men) { u.wall = 1; u.post = { x: INNER.x + 5 + (u.id % 4), y: INNER.y - 3 + (u.id % 7) }; g.cmdMove([u], u.post.x, u.post.y, true); } T.first += men.length; wall.push(...men); say(g, 'More men are running from the palace to the gate!', true); ping(g, CITY); }
-    guard(g, wall, 11); for (const u of wall) if (!u.order) { const foe = near(g, 0, u, 8).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); }
+    homeward(mine(g, 1).filter((u) => u.wall && u.fled && !u.home), spot(79, 47)); // a wounded lord of the rebels rides away and does not stand beside the fight
+    guard(g, wall, 13); for (const u of wall) if (!u.order) { const foe = near(g, 0, u, 11).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); }
     if (T.fresh >= FRESH.length && wall.length <= Math.max(3, T.first * 0.2)) { homeward(wall, spot(79, 47)); if (near(g, 0, INNER, 9).length >= 5) return done('gate', 'victory'); }
   },
 
@@ -324,7 +325,7 @@ export const warangal = {
 const pm = (n) => spot(...plain.marks[n]);
 export const CAMP = { TENT: pm('Tent'), LEFT: spot(47, 64), RIGHT: spot(63, 48), FRONT: spot(63, 64), BLOCK: pm('Block'), ROAD: pm('Road'), VILLAGE: pm('Chandupatla'), FROM: { L: spot(31, 80), R: spot(80, 31), F: spot(82, 83) }, RIDERS: spot(74, 26), HUNTERS: spot(33, 38), AWAY: spot(40, 38) };
 export const EVENING = 500, NEAR = 8.5, GENERAL = 6, LEAST = 10, READY = 150;
-const HEART = { easy: 20, standard: 14.5, hard: 9.6 }, F3 = { easy: 0.55, standard: 0.75, hard: 0.75 }, lot3 = (g, n) => Math.max(1, Math.round(n * F3[g.difficulty])); // HEART: seconds a pressed man holds without her; the gentle knob
+const HEART = { easy: 20, standard: 16, hard: 9.6 }, F3 = { easy: 0.55, standard: 0.71, hard: 0.75 }, lot3 = (g, n) => Math.max(1, Math.round(n * F3[g.difficulty])); // HEART: seconds a pressed man holds without her; the gentle knob
 const WAITS = { x: CAMP.TENT.x - 5, y: CAMP.TENT.y - 5 }, SIDES = { L: 'left', R: 'right', F: 'front' }, POST = { L: CAMP.LEFT, R: CAMP.RIGHT, F: CAMP.FRONT };
 const COMING = [ // second, side, who
   [70, 'F', { spearman: 8, swordsman: 6 }], [110, 'road', { horseman: 8 }], [150, 'L', { swordsman: 8, archer: 5 }], [210, 'R', { spearman: 8, horseman: 5 }], [270, 'F', { swordsman: 8, archer: 6 }], [272, 'L', { spearman: 6 }],
@@ -416,7 +417,7 @@ export const chandupatla = {
 
   ending(g) {
     if (g.over === 'victory' && g.task.stand >= 20) return ['Evening', 'It was evening. The camp still stood, and the messenger was far away. The Rani’s grandson had the kingdom, and he had time.'];
-    if (g.over === 'victory') return ['Evening', 'It was evening. The camp was lost, but the Rani’s grandson had the kingdom, and he had time.'];
+    if (g.over === 'victory') return ['Evening', 'It was evening. Only a few soldiers still stood in the camp, but the Rani’s grandson had the kingdom, and he had time.'];
     if (g.task.end === 'camp') return ['The camp is empty', 'The soldiers ran before it was evening, and nobody stood around the Rani’s tent any more. Keep Rani Rudrama Devi close to the side that is giving way.'];
     return ['The road is shut', 'The messenger did not get through, and Warangal heard the news from Amba-deva. Clear the road first, then hold the camp.'];
   },

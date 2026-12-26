@@ -23,7 +23,7 @@ const FORCE = { easy: 0.72, standard: 0.98, hard: 1 }, lot = (g, n) => Math.max(
 const R = (n) => spot(...plain.marks[n]);
 export const ROAD = ['North', 'Halt1', 'Halt2', 'Halt3', 'Halt4', 'Ford'].map(R), GROVES = ['WestGrove', 'EastGrove', 'NorthGrove', 'SouthGrove'].map(R), HOME = R('Home'), CANE = R('Cane'), NEED = 4;
 const WOOD = 10.5, TENTS = 13, SEE = 16, NEAR = 10, CLOSE = 6, AWAY = 20, FRIGHT = 8, RING = 3.8, PACE = 0.72, LED = 0.55, WITH = 3; // how far a grove reaches; how far the king's camp reaches (the riders do not ride into it); how far the riders see in the open, and among the trees; how near one must stand to an elephant; how fast it walks in the column, and with your men; how many of them must walk beside it
-const HERD = { easy: 6, standard: 6, hard: 6 }, TROOP = { easy: 7, standard: 9, hard: 11 }, LANCES = { easy: 5, standard: 7, hard: 8 }, HALT = { easy: 115, standard: 95, hard: 85 }, TAKE = { easy: 16, standard: 20, hard: 22 }, MORE = { easy: 3, standard: 7, hard: 8 }, SCARE = { easy: 0.9, standard: 1.6, hard: 1.9 };
+const HERD = { easy: 6, standard: 6, hard: 6 }, TROOP = { easy: 7, standard: 9, hard: 11 }, LANCES = { easy: 5, standard: 6, hard: 8 }, HALT = { easy: 115, standard: 95, hard: 85 }, TAKE = { easy: 16, standard: 20, hard: 22 }, MORE = { easy: 3, standard: 5, hard: 8 }, SCARE = { easy: 0.9, standard: 1.6, hard: 1.9 };
 // MORE: lancers of the rear guard who ride up when the first elephant is taken. HERD: his elephants, half in each of the two parts of the column. TROOP: riders in each of the four troops, two with each part: one rides ahead and sees far, one stays beside the elephants. LANCES: the lancers round Toramana. HALT: seconds of rest at each halt. TAKE: seconds a ring must stand round an elephant. SCARE: what one archer's arrows do to an elephant in a second
 const inWood = (u) => GROVES.some((c) => far(u, c) < WOOD), unit = (a, b) => { const d = far(a, b) || 1; return { x: (b.x - a.x) / d, y: (b.y - a.y) / d }; };
 const herd = (g) => g.ents.filter((e) => e.type === 'hunaelephant' && !e.dead), theirs = (g) => herd(g).filter((e) => e.owner === 1 && !e.bolt), taken = (g) => herd(g).filter((e) => e.owner === 0);
@@ -77,7 +77,7 @@ export const risthal = {
     if (!K) return done('king', 'defeat'); if (us.length < 6) return done('spent', 'defeat');
     let E0 = theirs(g); const cols = T.cols, hemmed = (E) => near(g, 0, E, RING).length >= 4;
     if (g.time > 5) once('there', 'There they are. Count the elephants, not the riders.', ROAD[0]);
-    if (g.time > 13) once('trees', 'The riders cannot be caught in the open. Hide the army among the trees, and lure them in with a few horsemen.', GROVES.slice().sort((a, b) => far(a, HOME) - far(b, HOME))[0]);
+    if (g.time > 13) once('trees', 'The riders cannot be caught in the open. Hide the army in a grove, a pale ring on the small map, and lure them in with a few horsemen.', GROVES.slice().sort((a, b) => far(a, HOME) - far(b, HOME))[0]);
     if (T.walks && g.time > T.walks) { T.walks = 0; say(g, 'The elephant walks home by itself as long as three men stay beside it. Leave them where they are.'); }
     keepPlaces(g, us, [...GROVES.map((c) => ({ ...c, r: WOOD })), ...herd(g).filter((E) => !E.home && !E.bolt).map((E) => ({ x: E.x, y: E.y, r: 6 }))], 7); // men who wait among the trees or beside an elephant do not run after the riders
 
@@ -129,7 +129,8 @@ export const risthal = {
     const threat = us.filter((u) => far(u, HOME) >= TENTS && E0.some((E) => far(u, E) < 8)), charge = T.tor === 'charge';
     for (let k = 0; k < T.r.length; k++) {
       const S = T.r[k], men = all.filter((u) => u.troop === k); if (!men.length) { S.s = 'gone'; continue; }
-      if (!charge && men.length <= S.first * 0.4) { for (const u of men) { u.fled = true; u.away = g.time; u.order = null; } S.s = 'gone'; say(g, 'A troop of riders has had enough. It rides away to the north.'); continue; }
+      const last_ = lvl !== 'hard' && T.r[k ^ 1].s === 'gone'; // the last troop beside its elephants gives up sooner: a handful of riders nobody can catch must not stop the drivers for ever
+      if (!charge && men.length <= S.first * (lvl === 'hard' ? 0.4 : last_ ? 0.7 : 0.5)) { for (const u of men) { u.fled = true; u.away = g.time; u.order = null; } S.s = 'gone'; say(g, 'A troop of riders has had enough. It rides away to the north.'); continue; }
       if (charge) continue; const c = mid(men), seen = us.filter((u) => (inWood(u) ? men.some((m) => far(m, u) < CLOSE) : far(u, HOME) < TENTS ? false : far(u, c) < (k % 2 === 0 ? SEE : NEAR))), last = S.s === 'chase' && g.time < S.t + 8 && g.byId.get(S.id), prey = (seen.length ? seen : threat).sort((a, b) => far(a, c) - far(b, c))[0] || (last && !last.dead && last); // whom they have seen ride in among the trees they follow a little longer
       if (S.s === 'chase' && inWood(c) && men.length <= S.n - Math.max(2, Math.ceil(S.n / 3))) { S.s = 'shy'; S.t = g.time + 16; for (const u of men) u.order = null; } // they have run into spears: back to the column, and then again
       if (S.s === 'shy') { if (g.time > S.t) S.s = 'screen'; } else if (prey) { if (S.s !== 'chase') S.n = men.length; if (S.s !== 'chase' && !inWood(prey)) once('fast', 'Their riders are fast. Stay among the trees!', GROVES.slice().sort((a, b) => far(a, prey) - far(b, prey))[0], true); S.s = 'chase'; if (prey !== last || seen.length) { S.t = g.time; S.id = prey.id; } S.x = prey.x; S.y = prey.y; }
