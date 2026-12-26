@@ -17,3 +17,4 @@ Work from the top. An entry is done when its report is on `claude/laptop-reports
    - d) Frame times on the graphics card as in SMOOTH-laptop.md: Panipat (large), Haldighati (medium), open match 188 and 219: old with smooth_a only, against all seven.
    - e) One picture of the whole land and one of the start view for every battle, in contact sheets of about 12 (small JPEG), so that a straight edge, a sharp hook of a river or an empty corner can be found.
    Report in pieces as they are done: `station/wide-final.md`.
+6. `mend4` (after a) and b) of `wide-final`): commit 954b7c0 or later plus `04_mend4_2.patch` alone. All tests of entry 1, above all `campaign`, `played`, `quiet`, `mended` and the new `panels`; then every battle that has a leader who can be wounded: good plan and no orders on Standard, seeds 1 to 3, compared with your report `online`. Report `station/mend4.md`, the verdict in the first line.
