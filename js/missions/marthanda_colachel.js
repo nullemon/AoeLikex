@@ -59,7 +59,7 @@ export const colachel = {
     put(g, 'marthanda', 0, RAJAH.x, RAJAH.y + 1); put(g, 'nair', 0, RAJAH.x - 1, RAJAH.y + 3, 4, 4);
     put(g, 'ramayyan', 0, CAMP.x, CAMP.y + 2); put(g, 'nair', 0, CAMP.x - 4, CAMP.y + 4, 28, 7); put(g, 'nairarcher', 0, CAMP.x - 3, CAMP.y + 9, 16, 8); put(g, 'maravar', 0, CAMP.x + 6, CAMP.y + 3, 8, 4); put(g, 'travgun', 0, CAMP.x + 2, CAMP.y + 12, 4, 4);
     for (const u of mine(g, 0)) if (u.def.hero) { u.maxHp = Math.round(u.maxHp * (g.difficulty === 'easy' ? 1.5 : 1.2)); u.hp = u.maxHp; }
-    g.events.push({ type: 'tour', places: [CAMP, HEART, EAST, SOUTH], stay: true });
+    g.events.push({ type: 'tour', places: [EAST, SOUTH, HEART, CAMP], stay: true });
   },
 
   judge(g) {
@@ -78,6 +78,13 @@ export const colachel = {
       if (u.def.hero || u.type === 'travgun') continue; const o = u.order;
       if (o && o.t === 'move' && !o.auto && o.x !== undefined) u.place = [o.x, o.y];
       else if (u.place && (!o || o.t === 'wait') && Math.hypot(u.x - u.place[0], u.y - u.place[1]) > 5 && !foes.some((v) => !v.fled && far(v, u) < 7)) { g.cmdMove([u], u.place[0], u.place[1], false); once('place', 'The men go back to their place when a fight is over.'); }
+    }
+    if (POSTS[lvl]) for (const u of guns) { // on Easy and Standard a gun that stands in a battery stays there: an order that would take it out, a click on the long roof among them, is not followed. It aims by itself
+      const bat = [EAST, SOUTH].find((p) => far(u, p) < 4.2), o = u.order; if (bat && !o) u.bat = bat;
+      if (!u.bat) continue; const far2 = (x, y) => ![EAST, SOUTH].some((p) => Math.hypot(p.x - x, p.y - y) < 4.2);
+      if (o && (o.t === 'move' || o.t === 'amove') && o.x !== undefined && far2(o.x, o.y)) { u.order = null; u.path = null; once('stay', 'The guns stay in their batteries. From there they reach the fort, and they aim by themselves.', u.bat); }
+      else if (o && o.t === 'attack' && far(u, u.bat) > 4.2) { u.order = null; u.path = null; g.cmdMove([u], u.bat.x, u.bat.y, false); once('stay', 'The guns stay in their batteries. From there they reach the fort, and they aim by themselves.', u.bat); }
+      else if (o && (o.t === 'move' || o.t === 'amove') && o.x !== undefined && !far2(o.x, o.y)) u.bat = [EAST, SOUTH].find((p) => Math.hypot(p.x - o.x, p.y - o.y) < 4.2);
     }
     for (const u of mine(g, 1)) { if (u.yard) still(u); if (u.bastion) { const t = us.filter((v) => far(v, u) < 8).sort((p, q) => far(p, u) - far(q, u))[0]; if (!t) u.order = null; else if (!u.order || u.order.id !== t.id) g.cmdAttack([u], t); } }
 
@@ -136,7 +143,7 @@ export const colachel = {
 
     // ---- the long roof: only the guns count, and each gun only for what one gun can do
     if (T.known) {
-      const gone = !roof || roof.dead, aimed = gone ? [] : guns.filter((u) => u.order && u.order.t === 'attack' && u.order.id === roof.id && far(u, MAG) < 16.6); T.aimed = aimed.length;
+      const gone = !roof || roof.dead, aimed = gone ? [] : guns.filter((u) => u.order && u.order.t === 'attack' && u.order.id === roof.id && far(u, MAG) < 16.6); T.aimed = aimed.length; T.farGuns = guns.filter((u) => far(u, MAG) >= 16.6).length; T.pressed = guns.filter((u) => !aimed.includes(u) && far(u, MAG) < 16.6 && foes.some((v) => far(v, u) < 7)).length;
       if (!gone) for (const u of guns) if (!u.order && far(u, MAG) < 19 && !foes.some((v) => far(v, u) < 7)) g.cmdAttack([u], roof);
       T.allow = Math.min(240, (T.allow || 0) + aimed.length * RATE * dt); const hit = gone ? T.roof : Math.min(Math.max(0, T.roof + 500 - roof.hp), T.allow); T.allow -= hit; T.roof = Math.max(0, T.roof - hit); if (!gone) roof.hp = T.roof + 500; // the picture stands until the mission says it falls
       if (T.roof <= 0) {
@@ -145,6 +152,7 @@ export const colachel = {
         return;
       }
     }
+    for (const u of guns) u.wasIn = [EAST, SOUTH].some((p) => far(u, p) < 5) ? 1 : 0; const inNow = guns.filter((u) => u.wasIn).length; if (guns.length < (T.hadGuns ?? guns.length) && inNow >= (T.hadIn ?? inNow)) T.strayed = (T.strayed || 0) + 1; T.hadIn = inNow; // a gun that is lost outside the batteries is counted
     if (!guns.length) late('guns');
     if (guns.length === 1 && guns.length < T.hadGuns) once('lastgun', 'Only one gun is left. Without guns the long roof stands for ever.', guns[0], true); T.hadGuns = guns.length;
     if (us.length - guns.length < THIN) once('thin', 'The ring is thin. Draw the men together at the guns.', guns[0], true);
@@ -156,14 +164,14 @@ export const colachel = {
   rings(g) {
     const T = g.task, out = [];
     if (T.white || T.blast) return out;
-    if (g.time < 150) out.push({ ...EAST, r: 3.5 }, { ...SOUTH, r: 3.5 }, { ...TRENCH, r: 4.5 });
+    if (g.time < 150 || T.farGuns) out.push({ ...EAST, r: 3.5 }, { ...SOUTH, r: 3.5 }); if (g.time < 150) out.push({ ...TRENCH, r: 4.5 });
     if (T.fish && !T.known) out.push({ ...VILLAGE, r: 4.5 });
     if (T.known) out.push({ ...MAG, r: 2.2 });
     return out;
   },
   tasks(g) {
     const T = g.task, lvl = g.difficulty, K = mine(g, 0, 'marthanda')[0], b = BOATS[T.boat], s = SORTIES[T.sortie], out = [];
-    out.push(T.known ? { text: `Make the fort give up: ${T.aimed} guns are firing at the long roof`, bar: 1 - T.roof / ROOF[lvl], bad: !T.aimed } : T.fish ? 'Make the fort give up: bring Maharaja Marthanda Varma to the fisherman in the village' : 'Make the fort give up: hold the ring until the fishermen speak');
+    out.push(T.known ? { text: `Make the fort give up: ${T.aimed} guns are firing at the long roof${T.farGuns ? `, ${T.farGuns} too far away (bring them into a battery)` : ''}${T.pressed ? `, ${T.pressed} silent with enemies beside them` : ''}`, bar: 1 - T.roof / ROOF[lvl], bad: !T.aimed } : T.fish ? 'Make the fort give up: bring Maharaja Marthanda Varma to the fisherman in the village' : 'Make the fort give up: hold the ring until the fishermen speak');
     out.push({ text: `Let no supplies land from the sea: ${T.landed} of ${LIMIT[lvl]} boats have landed${b ? `. Next boat at the ${b.side === 'e' ? 'dunes' : 'stream'} in ${clock(Math.max(0, b.t - g.time))}` : ''}`, bad: T.landed >= LIMIT[lvl] - 1 && T.landed > 0 });
     out.push({ text: `Keep the Dutch from marching on Padmanabhapuram: ${T.out} of ${OUT[lvl]} are through${!T.known && s ? `. The gate opens in ${clock(Math.max(0, s.t - g.time))}` : ''}`, bad: T.out >= OUT[lvl] - 3 && T.out > 0 });
     out.push({ text: `Maharaja Marthanda Varma${health(K)}`, bar: K ? K.hp / K.maxHp : 0 });
@@ -173,7 +181,7 @@ export const colachel = {
 
   ending(g) {
     if (g.over === 'victory') return ['The fort gives up', 'The fort had given up. The fishermen were putting their boats out again.'];
-    const lost = 'The fort of Colachel still stood. Close the beach first, then look for the right roof.';
-    return [{ king: 'Maharaja Marthanda Varma is wounded and carried away', sea: 'Help has reached the fort from the sea', road: 'The Dutch are on the road to Padmanabhapuram', guns: 'The guns are lost', ships: 'The big ships are back', few: 'Too few are left' }[g.task.end] || 'The fort still stands', lost];
+    const T = g.task, lost = { guns: T.strayed ? 'The guns left their batteries and were lost under the walls of the fort. Leave them in the batteries: from there they reach the long roof.' : 'The guns were taken in their batteries. Keep soldiers beside every gun, and bring the men of the trench there when the Dutch come out at them.', sea: 'Too many boats landed their chests. Keep soldiers at both batteries on the beach, and beat the guard of every boat.', road: 'Too many Dutch soldiers passed the trench. Keep men at the trench before the land gate until the fishermen have spoken.', ships: T.known ? 'The long roof stood too long. Keep every gun in its battery and firing.' : 'The fishermen were never heard. Bring the Maharaja to the fisherman in the village as soon as he asks.', few: 'Too many men fell. Keep away from the walls, and fight at the batteries and the trench.', king: 'The Maharaja stood too near the fighting. Keep him behind the men.' }[T.end] || 'The fort of Colachel still stood. Close the beach first, then look for the right roof.';
+    return [{ king: 'Maharaja Marthanda Varma is wounded and carried away', sea: 'Help has reached the fort from the sea', road: 'The Dutch are on the road to Padmanabhapuram', guns: 'The guns are lost', ships: 'The big ships are back', few: 'Too few are left' }[T.end] || 'The fort still stands', lost];
   },
 };
