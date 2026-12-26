@@ -696,8 +696,6 @@ OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_tru
 OVER=.6 python3 tools/blender/story_durgavati.py render-out/story_draft narrai2_story_2 narrai2_story_3 narrai2_story_4 narrai2_truth_1
 OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft delhi_story_3 delhi_truth_1 delhi_truth_2 delhi_truth_3
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 8,20,32,44,56,68,80,92
-CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 3,15,27,39,51,63,75,87
-CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 2,14,26,38,50,62,74,86
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr14_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr15_story_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr16_story_1
@@ -705,3 +703,20 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr18_story_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr18_truth_4
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr15_truth_3
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 3,15,27,39,51,63,75,87
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 2,14,26,38,50,62,74,86
+OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khatoli_truth_2
+OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_truth_1
+OVER=1.5 python3 tools/blender/story_sanga.py render-out/story gagron_truth_1
+OVER=1.5 python3 tools/blender/story_sanga.py render-out/story bayana_story_3
+OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khanwa_story_2
+OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story bazbahadur_truth_2
+OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai_story_4
+OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai2_story_2
+OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai2_truth_4
+OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story palkhed_truth_2
+OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story jaitpur_truth_1
+OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story delhi_story_3
+OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story bhopal_story_2
+OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_story_1
+OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story sonpet_story_1

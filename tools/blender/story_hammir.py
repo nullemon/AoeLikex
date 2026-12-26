@@ -73,6 +73,9 @@ def cliff(s, o, tone=.2, seed=6): s.rock(o, tone, 4., 7, 60)
 def frame(s, x, y0, y1, w, t=54):
     """A door in the wall: two posts and a lintel, dark behind."""
     s.part(pl.box(x - w / 2 - t - 20, y0 - t, x + w / 2 + t + 20, y0), .18, 3.2, (), .24, 14, deco=lambda: band(s.P, [(x - w / 2 - t, y0 - t / 2), (x + w / 2 + t, y0 - t / 2)], 16, 26, m='leaf')); [s.part(pl.box(x + d * (w / 2 + t / 2) - t / 2, y0, x + d * (w / 2 + t / 2) + t / 2, y1), .14, 3.2, [([(x + d * (w / 2 + t / 2) - 8, y0 + 20), (x + d * (w / 2 + t / 2) - 8, y1 - 10)], [.4, 1.4, .4])], .26, 12) for d in (-1, 1)]
+def opening(s, x, y, w, h, kind, view):
+    """A window with what is seen through it."""
+    m = pl.window(s, x, y, w, h, kind); keep = s.B.cover.copy(); s.B.cover[:] = np.maximum(keep, (~m).astype(np.float32)); view(); s.B.cover[:] = np.where(m, s.B.cover, keep)
 def lowtable(s, x, y, w, h=70): [s.part(pl.box(x + d * w * .42 - 12, y - h + 18, x + d * w * .42 + 12, y), .3, 2.6, (), .2, 6) for d in (-1, 1)]; s.part(pl.box(x - w / 2, y - h, x + w / 2, y - h + 22), .2, 3., [([(x - w * .4, y - h + 10), (x + w * .4, y - h + 12)], [.3, 1.4, .3])], .2, 8)
 def spearman(s, who, at, k, flip=False, **z): return one(s, who, at, k, flip, ((-124, -620), (-150, -740)), ((104, -630), (140, -510)), (('spear', 300, .0), 'open'), (.2, .1), **z)
 def far_(s, ridge, tone=.07): s.pale = .5; RIDGE(s, ridge, tone, 40, 9); s.pale = 1.

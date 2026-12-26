@@ -1,73 +1,73 @@
 {
  "ahmedabad_akbar_story": {
-  "s": 40.82,
+  "s": 41.8,
   "at": [
    0.04,
-   3.54,
-   12.14,
-   24.28,
-   27.8,
-   32.41,
-   38.29
+   4.01,
+   12.61,
+   24.75,
+   28.27,
+   32.88,
+   39.27
   ],
   "say": [
-   "You are Akbar, thirty years old.",
+   "You are Padshah Akbar, thirty years old.",
    "Last winter you won Gujarat, and at Sarnal you nearly lost your life, with only two hundred men around you.",
    "You had hardly come home when the news arrived: the Mirzas, distant cousins of yours, have risen again, and your foster brother Aziz Koka is shut up in Ahmedabad.",
    "An army needs six weeks to get there.",
    "You took your fastest riders and were there in nine days.",
-   "Now the men are hollow-eyed, the horses are thin, and the others are many more than you.",
+   "Now the men have hardly slept, the horses are thin, and the others are many more than you.",
    "But nobody knows that you are here."
   ],
-  "key": "fc9e5395c656"
+  "key": "ddf1b8d0c896"
  },
  "ahmedabad_akbar_truth": {
-  "s": 62.88,
+  "s": 64.09,
   "at": [
    0.04,
    4.59,
-   9.16,
-   15.66,
-   18.79,
-   24.65,
-   28.85,
-   39.66,
-   44.87,
-   52.07,
-   55.29,
-   58.67
+   9.76,
+   16.26,
+   19.4,
+   25.25,
+   29.77,
+   40.59,
+   45.78,
+   53.27,
+   56.5,
+   59.88
   ],
   "say": [
    "What happened on the second of September fifteen seventy-three.",
-   "Akbar rode about six hundred miles to Ahmedabad.",
+   "Padshah Akbar rode about six hundred miles to Ahmedabad.",
    "Some books say nine days, others eleven; an army needed about six weeks.",
    "He was outnumbered, and he won.",
    "Muhammad Husain Mirza and Ikhtiyar-ul-Mulk lost their lives.",
-   "On Akbar's side Saif Khan Koka fell.",
+   "On the Padshah's side Saif Khan Koka fell.",
    "It is told that a man had read in the bones of a sheep that the battle would be won, but would cost one noble his life, and that Saif Khan had asked to be that man.",
    "The horse that lay down is told in a later history of Gujarat.",
-   "After the battle Akbar had a tower made of the heads of the dead, as his ancestors had done.",
+   "After the battle the Padshah had a tower made of the heads of the dead, as his ancestors had done.",
    "That belongs to the story too.",
    "Eleven days later he rode home.",
    "Gujarat, with its ports and its cloth, stayed in his empire."
   ],
-  "key": "3d290cef5f94"
+  "key": "84accfcc27fa"
  },
  "ahmednagar_murad_story": {
-  "s": 35.69,
+  "s": 36.1,
   "at": [
    0.04,
-   4.41,
-   10.38,
-   15.91,
-   19.39,
-   24.58,
-   27.49,
-   31.95
+   4.22,
+   10.8,
+   16.33,
+   19.8,
+   24.99,
+   27.9,
+   32.36
   ],
   "say": [
-   "You are Prince Murad, a son of the emperor Akbar.",
-   "One of the parties in Ahmadnagar called you in, and before you came it was sorry.",
+   "You are Prince Murad, a son of Padshah Akbar.",
+   "One of the parties in Ahmadnagar called you in, and before you came it wished that it had not.",
    "Now the gates are shut, and behind the wall stands Sultana Chand Bibi.",
    "Your generals do not speak to each other.",
    "Your grain is short, and three kingdoms are sending an army to help her.",
@@ -75,7 +75,7 @@
    "Dig under the wall, storm the gap, and show her that you mean it.",
    "And when she offers something, think well before you say no."
   ],
-  "key": "0f79dc9e4de0"
+  "key": "a7261a819af3"
  },
  "ahmednagar_murad_truth": {
   "s": 54.14,
@@ -1000,56 +1000,56 @@
   "key": "727579cbda47"
  },
  "gogunda_amber_story": {
-  "s": 36.23,
+  "s": 36.32,
   "at": [
    0.04,
    3.33,
    9.47,
    12.4,
-   18.92,
-   23.82,
-   27.05,
-   34.29
+   19.02,
+   23.91,
+   27.15,
+   34.38
   ],
   "say": [
    "You are Man Singh of Amber.",
    "You have won the field at Haldighati, and you sit in the town of Maharana Pratap.",
    "It does not feel like winning.",
-   "Your men have put barricades across the streets, because they fear that he will come by night.",
+   "Your men have closed the streets with carts and beams, because they fear that he will come by night.",
    "The people have gone to the hills and have taken their grain with them.",
    "What is left will not last long.",
    "Meet the carts on the roads, but do not leave the town empty, and do not follow his men into the hills.",
    "They want you to follow."
   ],
-  "key": "78096b0c74ba"
+  "key": "b1fabcbb1836"
  },
  "gogunda_amber_truth": {
-  "s": 57.87,
+  "s": 58.99,
   "at": [
    0.04,
    3.99,
    9.33,
-   17.42,
-   23.43,
-   33.29,
-   39.53,
-   43.7,
-   49.53,
-   54.83
+   17.53,
+   23.54,
+   33.4,
+   40.29,
+   44.46,
+   50.65,
+   55.95
   ],
   "say": [
    "What happened in the summer of fifteen seventy-six.",
    "Man Singh took Gogunda within a week of the battle at Haldighati.",
-   "His army was the winner, and yet it sat behind barricades and ran short of grain, because the roads were not safe.",
+   "His army was the winner, and yet it sat behind its barriers and had too little grain, because the roads were not safe.",
    "So we are told by later writers, who quote Badayuni, a man of that army.",
    "The army soon left, and Maharana Pratap came back; the usual date is July fifteen seventy-six, but it is poorly recorded.",
-   "Akbar was not pleased with Man Singh, and for a time he was not welcome at court.",
+   "Padshah Akbar was not pleased with Man Singh, and for a time he was not welcome at court.",
    "How long that lasted, nobody knows for certain.",
-   "In October Akbar set out for Mewar himself, with a much larger army.",
+   "In October the Padshah set out for Mewar himself, with a much larger army.",
    "The fights for the carts in this chapter are our own idea of those weeks.",
    "No chronicle describes them one by one."
   ],
-  "key": "c3acc4459fb3"
+  "key": "3b9e771d3a13"
  },
  "gogunda_story": {
   "s": 29.41,
@@ -1306,20 +1306,20 @@
   "key": "6e4c720eab4f"
  },
  "haldighati_amber_story": {
-  "s": 40.85,
+  "s": 40.81,
   "at": [
    0.04,
-   7.48,
-   13.42,
-   15.98,
-   23.03,
-   26.47,
-   30.33,
-   34.77,
-   37.29
+   7.43,
+   13.38,
+   15.93,
+   22.98,
+   26.41,
+   30.28,
+   34.73,
+   37.25
   ],
   "say": [
-   "You are Man Singh of Amber, twenty-five years old, a Rajput and a general of the emperor Akbar.",
+   "You are Man Singh of Amber, twenty-five years old, a Rajput and a general of Padshah Akbar.",
    "Three years ago you sat with Maharana Pratap and asked him to come to court.",
    "He refused.",
    "Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him.",
@@ -1329,35 +1329,35 @@
    "Do not break against it.",
    "Give ground, keep your reserve, and wait for the drums."
   ],
-  "key": "3489ac2150a0"
+  "key": "6ef056966e1f"
  },
  "haldighati_amber_truth": {
-  "s": 63.03,
+  "s": 63.86,
   "at": [
    0.04,
    4.57,
    11.14,
    14.45,
-   22.08,
-   31.92,
-   36.87,
-   42.4,
-   48.22,
-   56.77
+   22.63,
+   32.47,
+   37.42,
+   43.23,
+   49.04,
+   57.6
   ],
   "say": [
    "What happened on the eighteenth of June fifteen seventy-six.",
    "the first charge of Mewar broke the front and both wings, and many men of the emperor ran.",
    "Madho Singh's reserve held.",
-   "Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Akbar himself was near.",
+   "Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Padshah Akbar himself was near.",
    "Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place.",
    "Man Singh had won the field, but he did not let his men pursue.",
-   "Akbar was angry, and for a time Man Singh was not welcome at court.",
+   "The Padshah was angry, and for a time Man Singh was not welcome at court.",
    "Some say that he spared the Maharana out of respect; nobody knows.",
    "Badayuni, who fought on your side, counts about five hundred dead, and gives the day as the twenty-first of June.",
    "He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
   ],
-  "key": "656162c7edf4"
+  "key": "6b3048575fa1"
  },
  "haldighati_story": {
   "s": 37.67,
@@ -1830,23 +1830,23 @@
   "key": "b3b71da16c0a"
  },
  "kanchi_truth": {
-  "s": 56.37,
+  "s": 56.95,
   "at": [
    0.04,
    3.46,
    7.48,
-   13.91,
-   24.2,
-   32.74,
-   40.96,
-   43.74,
-   46.95,
-   51.55
+   14.5,
+   24.77,
+   33.32,
+   41.53,
+   44.32,
+   47.52,
+   52.13
   ],
   "say": [
    "What happened about three hundred and fifty.",
    "The poem on the pillar names twelve kings of the south.",
-   "It says that Samudragupta captured them and then showed them the favour of setting them free.",
+   "It says that Samrat Samudragupta captured them and then showed them the favour of setting them free.",
    "The kings of this battle are among them: Vishnugopa of Kanchi, Ugrasena of Palakka, Hastivarman of Vengi and Nilaraja of Avamukta.",
    "He could not have ruled lands so far away, and most historians think that the kings kept their thrones and sent him gifts.",
    "Some think that the southern kings stood together against him, and even that he turned back early and his poet covered it up.",
@@ -1855,7 +1855,7 @@
    "That all of them met at Kanchi, on one day, is ours.",
    "The Pallavas ruled in Kanchi for more than five hundred years after him."
   ],
-  "key": "fba80d199b2c"
+  "key": "fb20f7e0d85f"
  },
  "kasahrada_story": {
   "s": 50.94,
@@ -2826,22 +2826,22 @@
   "key": "479f3c42185c"
  },
  "panipat_vanguard_story": {
-  "s": 46.71,
+  "s": 46.8,
   "at": [
    0.04,
    4.83,
-   8.58,
-   13.62,
-   19.9,
-   24.42,
-   29.7,
-   36.49,
-   39.7,
-   43.23
+   8.7,
+   13.74,
+   20.01,
+   24.54,
+   29.82,
+   36.61,
+   39.82,
+   43.33
   ],
   "say": [
    "You are Ali Quli Khan Shaibani, and you lead the vanguard.",
-   "The emperor Akbar is thirteen years old.",
+   "Padshah Akbar is thirteen years old.",
    "He waits eight miles behind you with his guardian Bairam Khan.",
    "Against you comes Samrat Hemchandra Vikramaditya, whom everybody calls Hemu.",
    "He came from a simple house and once sold saltpetre.",
@@ -2851,10 +2851,10 @@
    "You have horses, bows, and a ravine.",
    "His guns are travelling ahead of him, with few guards."
   ],
-  "key": "2dca7d1896c7"
+  "key": "11511d792e55"
  },
  "panipat_vanguard_truth": {
-  "s": 65.93,
+  "s": 67.06,
   "at": [
    0.04,
    4.39,
@@ -2864,9 +2864,9 @@
    25.95,
    29.76,
    34.27,
-   46.79,
-   55.02,
-   63.14
+   47.17,
+   56.15,
+   64.27
   ],
   "say": [
    "What happened on the fifth of November fifteen fifty-six.",
@@ -2876,12 +2876,12 @@
    "His victory was near when an arrow struck him in the eye.",
    "His army saw the empty seat and fled.",
    "He was captured, unconscious, and put to death.",
-   "One writer of the time says that the boy Akbar struck the blow himself, another that he refused to strike a dying man; historians mostly doubt the second story.",
-   "Nobody counted his victories exactly, but even Akbar's own chronicler praised his high spirit and his courage.",
+   "One writer of the time says that the young Padshah struck the blow himself, another that he refused to strike a dying man; historians mostly doubt the second story.",
+   "Nobody counted his victories exactly, but even Padshah Akbar's own chronicler praised his high spirit and his courage.",
    "He had risen from a simple house to the throne of Delhi, and many people in India honour him as a hero to this day.",
    "A memorial stands for him at Panipat."
   ],
-  "key": "32a7de8e9d49"
+  "key": "8a6ca3f1ac0c"
  },
  "pavankhind_story": {
   "s": 36.2,
@@ -3182,19 +3182,19 @@
   "key": "5f37e64497f3"
  },
  "puri_story": {
-  "s": 39.46,
+  "s": 39.83,
   "at": [
    0.04,
-   4.14,
-   10.43,
-   17.21,
-   22.62,
-   25.27,
-   31.57,
-   34.84
+   4.51,
+   10.8,
+   17.58,
+   22.99,
+   25.63,
+   31.93,
+   35.2
   ],
   "say": [
-   "You are Pulakeshin, king of the Chalukyas.",
+   "You are Pulakeshin the Second, king of the Chalukyas.",
    "While you and your uncle fought over the throne, the lords of the coast stopped sending tribute.",
    "They are the Mauryas of the Konkan, and they carry the name of a very old and very great house.",
    "Their town is Puri, and people call it the Fortune of the western sea.",
@@ -3203,26 +3203,26 @@
    "Your ships already wait off the coast.",
    "But a ship needs a landing place, and the landing places belong to Puri."
   ],
-  "key": "0ec2ccbdb3ce"
+  "key": "94ed4be7188b"
  },
  "puri_truth": {
-  "s": 58.22,
+  "s": 58.84,
   "at": [
    0.04,
    3.72,
-   13.64,
-   16.72,
-   22.23,
-   24.77,
-   35.14,
-   39.86,
-   46.66,
-   49.83,
-   55.98
+   14.26,
+   17.34,
+   22.86,
+   25.39,
+   35.76,
+   40.48,
+   47.29,
+   50.45,
+   56.6
   ],
   "say": [
    "What happened about six hundred and fifteen.",
-   "The poem at Aihole says that Pulakeshin besieged Puri with hundreds of ships, and that the sea looked like the sky and the sky like the sea.",
+   "The poem at Aihole says that Pulakeshin the Second besieged Puri with hundreds of ships, and that the sea looked like the sky and the sky like the sea.",
    "It was written by his own poet.",
    "After that nobody hears of the Mauryas of the Konkan as kings again.",
    "The year is not known.",
@@ -3233,55 +3233,55 @@
    "That the headland was cut off at high water, and the march over the fords, are ours.",
    "You have to imagine the ships."
   ],
-  "key": "f20c72e55250"
+  "key": "5422b9412e40"
  },
  "ranthambore_akbar_story": {
-  "s": 41.64,
+  "s": 44.05,
   "at": [
    0.04,
-   5.73,
-   12.65,
-   15.89,
-   21.95,
-   25.2,
-   31.34,
-   34.38,
-   36.41
+   6.43,
+   13.36,
+   16.61,
+   22.65,
+   25.9,
+   32.39,
+   35.45,
+   37.47
   ],
   "say": [
-   "You are Akbar, twenty-six years old, and emperor since you were thirteen.",
+   "You are Padshah Akbar, twenty-six years old, and emperor since you were thirteen.",
    "A year ago you took Chittor, and thousands of country people were killed there by your order.",
    "On this rock everybody knows it.",
    "Now you stand before Ranthambore, which Rao Surjan Hada of Bundi holds.",
    "Nobody climbs these walls.",
-   "But across the gorge lies the hill of Ran, and from there guns can look into the fort.",
+   "But across the deep valley lies the hill of Ran, and from there guns can look into the fort.",
    "There is no road up that hill.",
    "Make one.",
-   "And if Rao Surjan wants to talk, remember Chittor, and let it end differently."
+   "And if Rao Surjan wants to talk, remember how many died at Chittor, and make peace this time."
   ],
-  "key": "65fc6a4b84ff"
+  "key": "91310d2fc989"
  },
  "ranthambore_akbar_truth": {
-  "s": 61.45,
+  "s": 62.46,
   "at": [
    0.04,
    3.07,
-   10.49,
-   16.12,
-   18.75,
-   28.32,
-   39.4,
-   42.54,
-   46.66,
-   53.77,
-   58.52
+   11.12,
+   16.75,
+   19.38,
+   29.33,
+   40.41,
+   43.55,
+   47.67,
+   54.78,
+   59.53
   ],
   "say": [
    "What happened at Ranthambore.",
-   "Akbar lay before the rock from the eighth of February to the twenty-first of March fifteen sixty-nine.",
+   "Padshah Akbar lay before the rock from the eighth of February to the twenty-first of March fifteen sixty-nine.",
    "Covered ways were dug, and guns were brought to the rocks that face the fort.",
    "No wall was stormed.",
-   "Rao Surjan Hada sent his sons Duda and Bhoj, Akbar received them kindly, and then the Rao came himself and gave up the fort.",
+   "Rao Surjan Hada sent his sons Duda and Bhoj, the Padshah received them kindly, and then the Rao came himself and gave up the fort.",
    "The singers of Bundi know a long list of conditions which he made: that he would never have to lay down his arms before the emperor, for example.",
    "Nobody can prove that list.",
    "Rao Surjan was sent home to Bundi with honour.",
@@ -3289,7 +3289,7 @@
    "At Chittor, a year earlier, it had ended in a massacre.",
    "The riders from the gorge are our idea."
   ],
-  "key": "73ada958cdbd"
+  "key": "fd0e3197b24b"
  },
  "ranthambore_story": {
   "s": 37.77,

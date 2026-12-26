@@ -13,7 +13,7 @@ from story_ancient import one, held, clad, onelephant, topknot, turban, shawl, h
 from story_early import furcap, oillamp
 from story_akbar import GR, foot_, end, bank, bread, bundle, cityline
 from story_prithviraj import mounted, saddle, hillfort, sleeper
-from story_hammir import frame, far_, spearman, lowtable, ranthambore
+from story_hammir import frame, far_, spearman, lowtable, ranthambore, opening
 
 
 # ---------------------------------------------------------------- people
@@ -150,7 +150,7 @@ def dholpur_story_2(folder):
     s.pale = .6; [pl.camp(s, y, a, b_, 4, h, seed=5 + i, smoke=0) for i, (y, a, b_, h) in enumerate(((1130, 40, 330, 64), (1090, 620, 900, 54), (1120, 1250, 1610, 64)))]; far_(s, [1020, 1010, 1024, 1006, 1020, 1010, 1024]); GR(s, 1396); foot_(s, (60, 640, 1590)); end(s, folder, 380, 72)
 def dholpur_story_3(folder):
     """Mian Husain hears a noise from the next camp, tilts his head and goes on eating."""
-    s = Scene('dholpur_story_3', 4081); k = 1.12; at = (560, 1340); p = (120, -330); one(s, 'husain', at, k, False, ((-104, -260), (0, -200)), ((140, -270), p), ('open', ('open', lambda: bread(s, (at[0] + (p[0] + 40) * k, at[1] + (p[1] - 12) * k), 40, 1), 0)), (.1, -.5), pose='sit', tilt=-14, seed=4082)
+    s = Scene('dholpur_story_3', 4081); k = 1.12; at = (560, 1340); p = (170, -350); one(s, 'husain', at, k, False, ((-104, -260), (0, -200)), ((150, -250), p), ('open', ('open', lambda: bread(s, (at[0] + (p[0] + 34) * k, at[1] + (p[1] - 40) * k), 40, 1), 0)), (.1, .0), pose='sit', tilt=-14, seed=4082)
     s.pale = 1.; bread(s, (960, 1296), 70); pl.pot(s, 1090, 1320, 44, .3); s.part([(860, 1310, 1), (1200, 1306, 1), (1170, 1340), (890, 1344)], .2, 3., (), .24, 10); pl.carpet(s, 160, 1300, 1330, 1412, .04); s.pale = .7; pl.awning(s, 600, 1300, 1000, 960); s.pale = .6; s.hill([(1140, 1180), (1260, 1060), (1420, 1010), (1560, 1050), (1680, 1130), (1680, 1180)], .16, 3., 16, 6, 5); [pl.smoke_(s, (x, 1040), 420, 5 + i, .24, .2) for i, x in enumerate((1360, 1480))]; far_(s, [1120, 1110, 1124, 1106, 1120, 1110, 1124]); GR(s, 1398); end(s, folder)
 def dholpur_story_4(folder):
     """Maharana Sanga lifts his one arm with the sword, and all his men lift theirs at the same moment."""
@@ -167,9 +167,9 @@ def dholpur_truth_2(folder):
     bank(s, [(-20, 1450, 1), (-20, 1116), (300, 1110), (700, 1124), (900, 1170), (960, 1290), (1080, 1400), (1100, 1450, 1)]); s.pale = .5; s.army(1240, 1080, 1610, 12, 50, .3, flags=2, foot=.3); s.pale = 1.; s.dust(1090, 1270, .34); s.pale = .6; [pl.puffs_(s, (x, 1210), 150, 200, i, .16) for i, x in enumerate((1200, 1460))]; far_(s, [1010, 1000, 1014, 996, 1010, 1000, 1014]); end(s, folder, 380, 74)
 def dholpur_truth_3(folder):
     """Old Daulat Khan folds a letter, and a messenger in a felt cap opens his bag."""
-    s = Scene('dholpur_truth_3', 4121); k = 1.10; at = (470, 1340); c = (at[0] + 96 * k, at[1] - 250 * k); one(s, 'daulat', at, k, False, ((-104, -290), (30, -250)), ((130, -300), (190, -250)), (('open', lambda: s.letter(c, -.05, 1.3), 0), 'open'), (-.1, 2.8), pose='sit', tilt=16, seed=4122); pl.seat(s, 470, 1392, 560, 60, back=False)
+    s = Scene('dholpur_truth_3', 4121); k = 1.10; at = (470, 1340); c = (at[0] + 96 * k, at[1] - 250 * k); one(s, 'daulat', at, k, False, ((-104, -290), (30, -250)), ((130, -300), (190, -250)), (('open', lambda: s.letter(c, -.05, 1.3), 0), 'open'), (-.1, 2.8), pose='sit', sword=False, tilt=16, seed=4122); pl.seat(s, 470, 1392, 560, 60, back=False)
     at = (1200, 1384); k = 1.0; b_ = (at[0] - 130 * k, at[1] - 460 * k); one(s, 'courier', at, k, True, ((-70, -590), (60, -510)), ((130, -600), (190, -510)), ('open', 'open'), (.3, .3), lean=4, tilt=14, seed=4123); s.part([(b_[0] - 80, b_[1] - 30, 1), (b_[0], b_[1] - 14), (b_[0] + 80, b_[1] - 30, 1), (b_[0] + 92, b_[1] + 80), (b_[0] + 60, b_[1] + 116), (b_[0] - 60, b_[1] + 116), (b_[0] - 92, b_[1] + 80)], .34, 3., [([(b_[0] - 76, b_[1] - 4), (b_[0], b_[1] + 12), (b_[0] + 78, b_[1] - 4)], 1.8)], .3, 18)
-    s.pale = .7; pl.window(s, 820, 860, 330, 480, 'cusp', view=lambda: town(s, 680, 960, 800, 90, 5, .08, 4, 2)); s.pale = .6; s.P.b([(40, 1270), (1600, 1266)], [.6, 2.4, .6], dry=.3); s.P.ink(); s.pale = 1.; GR(s, 1398); end(s, folder)
+    s.pale = .7; opening(s, 820, 860, 200, 480, 'cusp', lambda: (town(s, 600, 1040, 850, 100, 5, .08, 4, 2), far_(s, [650, 640, 654, 636, 650, 640, 654]))); s.pale = .6; s.P.b([(40, 1270), (1600, 1266)], [.6, 2.4, .6], dry=.3); s.P.ink(); s.pale = 1.; GR(s, 1398); end(s, folder)
 
 
 # ---------------------------------------------------------------- Gagron
@@ -179,7 +179,7 @@ def gagron_story_1(folder):
     one(s, 'medini', at, k, True, ((-40, -620), (150, -570)), ((130, -620), (220, -640)), (('fist', strap, 5), 'open'), (.0, .1), tilt=6, seed=4133); s.pale = .7; pl.gate(s, 800, 1290, 900, 'maratha', open=1.); pl.wall(s, (-20, 1300), (500, 1290), 560, 560, 9, .16, 'round', 76, 3., 6); pl.wall(s, (1100, 1290), (1660, 1300), 560, 560, 9, .16, 'round', 76, 3., 7); s.pale = 1.; GR(s, 1396); end(s, folder)
 def gagron_story_2(folder):
     """Riders of Gujarat slide from their saddles, and one falls asleep standing, his face on his horse's neck."""
-    s = Scene('gagron_story_2', 4141); one(s, 'gujarati', (800, 1384), .98, True, ((-60, -640), (120, -680)), ((130, -700), (190, -730)), ('open', 'open'), (.0, .0), lean=10, tilt=26, head=dict(face=dict(shut=1, skin=.2)), seed=4142); s.horse((400, 1380), .94, False, legs='stand', tone=.08, seed=6, cloth=True)
+    s = Scene('gagron_story_2', 4141); one(s, 'gujarati', (500, 1384), .94, False, ((-60, -640), (130, -680)), ((130, -700), (200, -730)), ('open', 'open'), (.0, .0), lean=10, tilt=24, head=dict(face=dict(shut=1, skin=.2)), seed=4142); s.horse((400, 1380), .94, False, legs='stand', tone=.08, seed=6, cloth=True)
     s.pale = .9; s.horse((1330, 1350), .72, True, legs='stand', tone=.3, seed=8, cloth=True); one(s, 'gujarati', (1500, 1356), .74, True, ((-60, -660), (60, -720)), ((130, -680), (190, -700)), ('open', 'open'), lean=6, tilt=14, head=dict(tone=.03, moustache='up'), seed=4143); s.pale = .7; [pl.stick(s, (x, 1300), (x + 14, 800), 5, .5) for x in (1010, 1040, 1070)]
     s.pale = .6; pl.water(s, 1130, 1200, 700, 1620, .14, 24); ranthambore(s, 960, 1640, 800, 1130, 30, 7); far_(s, [1060, 1050, 1064, 1046, 1060, 1050, 1064]); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder)
 def gagron_story_3(folder):
@@ -189,7 +189,7 @@ def gagron_story_3(folder):
     s.pale = .6; s.army(1140, 60, 760, 9, 90, .26, flags=1, foot=.4); s.pale = 1.; s.dust(960, 1190, .4); s.dust(860, 1040, .2); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder)
 def gagron_truth_1(folder):
     """Mahmud has one foot in the stirrup and points forward; the old general from Gujarat asks him to wait."""
-    s = Scene('gagron_truth_1', 4161); one(s, 'mahmud', (900, 1384), 1.0, False, ((-104, -620), (-60, -500)), ((140, -700), (270, -720)), ('open', 'point'), (.1, .0), step=1., tilt=-4, lean=-3, seed=4162); s.horse((600, 1384), .94, False, legs='stand', tone=.05, seed=6, cloth=True); one(s, 'gujgeneral', (1400, 1384), .98, True, ((-100, -620), (30, -660)), ((130, -610), (210, -600)), ('open', 'open'), (-.2, -.3), tilt=6, seed=4163)
+    s = Scene('gagron_truth_1', 4161); one(s, 'mahmud', (470, 1384), 1.0, False, ((-104, -620), (-60, -500)), ((140, -700), (270, -720)), ('open', 'point'), (.1, .0), feet=((-60, 0), (120, -240)), tilt=-4, lean=-3, seed=4162); s.horse((560, 1384), .94, False, legs='stand', tone=.05, seed=6, cloth=True); one(s, 'gujgeneral', (1400, 1384), .98, True, ((-100, -620), (30, -660)), ((130, -610), (210, -600)), ('open', 'open'), (-.2, -.3), tilt=6, seed=4163)
     s.pale = .6; s.army(1140, 60, 420, 5, 110, .3, flags=1, foot=0.); s.army(1130, 1000, 1240, 5, 100, .3, foot=0.); far_(s, [1050, 1040, 1054, 1036, 1050, 1040, 1054]); GR(s, 1396); foot_(s, (60, 1150, 1590)); end(s, folder, 360, 75)
 def gagron_truth_2(folder):
     """Mahmud lies in Maharana Sanga's own tent, and Sanga sits on the floor beside him, as low as his guest."""
@@ -246,8 +246,8 @@ def lying(s, who, at, k, seed):
     for dx, dy, t in ((0, 0, .3), (24, -34, .4)): s.part(P((-560 + dx, -50 + dy, 1), (-600 + dx, -66 + dy), (-632 + dx, -110 + dy, 1), (-664 + dx, -104 + dy), (-652 + dx, -40 + dy), (-620 + dx, -2 + dy), (-560 + dx, -4 + dy, 1)), t + .1, ln * .9, (), .3, 8 * k); s.part(P((-380 + dx, -72 + dy, 1), (-470 + dx, -60 + dy), (-566 + dx, -52 + dy, 1), (-566 + dx, -4 + dy, 1), (-460 + dx, 0 + dy), (-380 + dx, 0 + dy, 1)), .12, ln, [(P((-400 + dx, -34 + dy), (-540 + dx, -30 + dy)), [.4, 1.6, .4])], .3, 12 * k)
 def bayana_truth_2(folder):
     """Tired riders lead their horses into the camp, and their officer holds a pole without its flag."""
-    s = Scene('bayana_truth_2', 4241); one(s, 'turani', (960, 1384), 1.02, False, ((-124, -620), (-150, -740)), ((112, -620), (150, -500)), (('fist', lambda: pl.stick(s, (960 - 153 * 1.02 + 10, 1388), (960 - 153 * 1.02 - 16, 330), 7, .4), 6), 'open'), (.2, .1), tilt=16, step=.7, seed=4242); s.pale = .94
-    one(s, 'turani2', (560, 1366), .86, False, ((-120, -620), (-210, -580)), ((112, -620), (140, -500)), ('fist', 'open'), (.1, .1), tilt=20, lean=5, step=.8, seed=4243); s.horse((250, 1360), .74, False, legs='walk', tone=.1, seed=6, cloth=True); s.pale = .7; wagon(s, 1390, 1250, .5); pl.belltent(s, 1230, 1190, 110, 190); pl.belltent(s, 1540, 1180, 120, 200); s.pale = .5; pl.camp(s, 1120, 700, 1610, 6, 60, seed=5, smoke=1); far_(s, [1040, 1030, 1044, 1026, 1040, 1030, 1044]); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder, 320, 78)
+    s = Scene('bayana_truth_2', 4241); one(s, 'turani', (1000, 1384), 1.02, False, ((-124, -620), (-150, -740)), ((112, -620), (150, -500)), (('fist', lambda: pl.stick(s, (1000 - 153 * 1.02 + 10, 1388), (1000 - 153 * 1.02 - 16, 330), 7, .4), 6), 'open'), (.2, .1), tilt=16, step=.7, seed=4242); s.pale = .94
+    one(s, 'turani2', (620, 1366), .86, False, ((-120, -620), (-210, -580)), ((112, -620), (140, -500)), ('fist', 'open'), (.1, .1), tilt=20, lean=5, step=.8, seed=4243); s.horse((160, 1360), .64, False, legs='walk', tone=.1, seed=6, cloth=True); s.pale = .7; wagon(s, 1390, 1250, .5); pl.belltent(s, 1230, 1190, 110, 190); pl.belltent(s, 1540, 1180, 120, 200); s.pale = .5; pl.camp(s, 1120, 700, 1610, 6, 60, seed=5, smoke=1); far_(s, [1040, 1030, 1044, 1026, 1040, 1030, 1044]); GR(s, 1396); foot_(s, (60, 1590)); end(s, folder, 320, 78)
 def cup(s, c, k=1., over=False, broken=False, tone=.1):
     """A small silver cup; over: upside down; broken: a piece is gone."""
     x, y = c; f = -1 if over else 1; P = lambda *q: [(x + a * k, y + f * b_ * k, *z) for a, b_, *z in q]; rim = ((-40, -50, 1), (40, -50, 1)) if not broken else ((-40, -50, 1), (-16, -44), (-6, -14, 1), (10, -34, 1), (22, -10, 1), (40, -46, 1)); s.part(P(*rim, (32, -8), (12, 10), (8, 30), (26, 44, 1), (-26, 44, 1), (-8, 30), (-12, 10), (-32, -8)), tone, 2.8, [(P((-34, -30), (0, -24), (34, -30)), 1.4)], .3, 10 * k)
