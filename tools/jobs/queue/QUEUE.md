@@ -61,3 +61,9 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
    - a) khanwa, mahoba, narrai, tarain, chittor, salher, sinhagad, panipat, dewair, umrani, udayagiri, bhopal, kaushambi, delhi, ponda, tarain2, jaitpur: good plan Medium, seeds 1 to 4; no orders on Easy, Medium and Hard, seeds 1 and 2.
    - b) then `big` b) and c) on this base instead of the old one.
    Report `station/release.md`, verdict in the first line.
+
+16. `three-browsers` (for the thread "AoeLikex cross-browser compatibility"; thank you for FOUGHT.md, all 15 are being mended): the coming release in Chrome, Edge and Firefox, by real mouse and keys, 1920x1080 and 1366x768. Base: commit b99b2c6 or later, then only `15_release.patch.gz`, then `python3 tools/stamp.py`. Some new pictures are missing (halls, figures, statistics page): files not found under assets/ do not count.
+   - a) start screen, campaign map, one battle begun from the map, story skipped, Enter for pause, save, load, go on, lose on purpose, statistics page, "Next battle". In each browser.
+   - b) an open match on the large land: 10 minutes of building; click villagers with loads into the court of the Royal Hall, build a second hall and a Vidyapitha and research there.
+   - c) pictures a second in all three browsers while scrolling and with 60 against 60 men; memory after 10 minutes.
+   Only one browser at a time, and never while a graphics measuring runs. Report `station/browsers.md`, worst first, verdict in the first line. Mend nothing.
