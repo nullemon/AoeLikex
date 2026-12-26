@@ -58,13 +58,12 @@ export const srivijaya = {
 
     // ---- the monasteries
     if (us.some((u) => far(u, HOLY) < HOLYR + 5)) once('nearholy', 'The red ring ahead is the ground of a monastery. Keep every soldier out of it.', HOLY, true);
-    // Soldiers who stray onto the ground of the monastery while fighting turn back by themselves. Only those marched there by order count.
+    // No Chola soldier steps on the ground of the monastery: whoever comes to its edge, by order or in a fight, is turned back, and the player is told.
     for (const u of us) {
-      const d = far(u, HOLY); if (d >= HOLYR) { u.walkedIn = false; continue; }
-      const stepping = u.stepout && g.time - u.stepout < 5; if (!stepping && u.order && u.order.t === 'move') u.walkedIn = true;
-      if (!u.walkedIn && !stepping) { const k = (HOLYR + 2.5) / Math.max(0.5, d); g.cmdMove([u], HOLY.x + (u.x - HOLY.x) * k, HOLY.y + (u.y - HOLY.y) * k); u.stepout = g.time; once('turn', 'Chola soldiers will not fight on the ground of the monastery. They turn back by themselves.', HOLY); }
+      const d = far(u, HOLY); if (d >= HOLYR || (u.stepout && g.time - u.stepout < 4)) continue;
+      const k = (HOLYR + 2.5) / Math.max(0.5, d); g.cmdMove([u], HOLY.x + (u.x - HOLY.x) * k, HOLY.y + (u.y - HOLY.y) * k); u.stepout = g.time;
+      if (!T.turned || g.time > T.turned + 25) { T.turned = g.time; say(g, 'That is the ground of a monastery. Chola soldiers do not set foot on it: they turn back at its edge. Send them round it.', true); ping(g, HOLY); }
     }
-    if (us.some((u) => u.walkedIn && far(u, HOLY) < HOLYR)) { once('holy', 'That is the ground of a monastery. Take your soldiers off it at once!', HOLY, true); T.holy += dt; if (T.holy > 10) return done('holy', 'defeat'); }
 
     // ---- who sees them
     T.post.forEach((W, k) => {
