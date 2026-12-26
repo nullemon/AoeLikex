@@ -1,25 +1,25 @@
 {
  "ahmedabad_akbar_story": {
-  "s": 41.8,
+  "s": 43.58,
   "at": [
    0.04,
-   4.01,
-   12.61,
-   24.75,
-   28.27,
-   32.88,
-   39.27
+   3.78,
+   13.15,
+   25.28,
+   28.77,
+   34.15,
+   41.17
   ],
   "say": [
-   "You are Padshah Akbar, thirty years old.",
-   "Last winter you won Gujarat, and at Sarnal you nearly lost your life, with only two hundred men around you.",
-   "You had hardly come home when the news arrived: the Mirzas, distant cousins of yours, have risen again, and your foster brother Aziz Koka is shut up in Ahmedabad.",
-   "An army needs six weeks to get there.",
-   "You took your fastest riders and were there in nine days.",
-   "Now the men have hardly slept, the horses are thin, and the others are many more than you.",
-   "But nobody knows that you are here."
+   "Padshah Akbar was thirty years old.",
+   "The winter before he had won Gujarat, and at Sarnal he had nearly lost his life, with only two hundred men around him.",
+   "He had hardly come home when the news arrived: the Mirzas, distant cousins of his, had risen again, and his foster brother Aziz Koka was shut up in Ahmedabad.",
+   "An army needed six weeks to get there.",
+   "The Padshah took his fastest riders and was there in nine days.",
+   "Now the men had hardly slept, the horses were thin, and the others were many more than his riders.",
+   "But nobody knew that he was here."
   ],
-  "key": "ddf1b8d0c896"
+  "key": "2d56ad74dc96"
  },
  "ahmedabad_akbar_truth": {
   "s": 64.09,
@@ -54,28 +54,28 @@
   "key": "84accfcc27fa"
  },
  "ahmednagar_murad_story": {
-  "s": 36.13,
+  "s": 38.32,
   "at": [
    0.04,
-   4.22,
-   10.8,
-   16.36,
-   19.84,
-   25.01,
-   27.93,
-   32.39
+   3.93,
+   10.74,
+   16.28,
+   20.22,
+   25.57,
+   28.73,
+   33.92
   ],
   "say": [
-   "You are Prince Murad, a son of Padshah Akbar.",
-   "One of the parties in Ahmadnagar called you in, and before you came it wished that it had not.",
-   "Now the gates are shut, and behind the wall stands Sultana Chand Bibi.",
-   "Your generals do not speak to each other.",
-   "Your grain is short, and three kingdoms are sending an army to help her.",
-   "You cannot starve this fort.",
-   "Dig under the wall, storm the gap, and show her that you mean it.",
-   "And when she offers something, think well before you say no."
+   "Prince Murad was a son of Padshah Akbar.",
+   "One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not.",
+   "Now the gates were shut, and behind the wall stood Sultana Chand Bibi.",
+   "The prince's generals did not speak to each other.",
+   "His grain was short, and three kingdoms were sending an army to help her.",
+   "Nobody could starve this fort.",
+   "Dig under the wall, storm the gap, and show her that the prince means it.",
+   "And when the Sultana offers something, think well before you say no."
   ],
-  "key": "6d4e2da09bed"
+  "key": "426e1840b8d4"
  },
  "ahmednagar_murad_truth": {
   "s": 54.19,
@@ -1000,28 +1000,28 @@
   "key": "727579cbda47"
  },
  "gogunda_amber_story": {
-  "s": 36.32,
+  "s": 37.19,
   "at": [
    0.04,
-   3.33,
-   9.47,
-   12.4,
-   19.02,
-   23.91,
-   27.15,
-   34.38
+   4.58,
+   8.59,
+   11.45,
+   19.01,
+   23.96,
+   27.2,
+   35.37
   ],
   "say": [
-   "You are Man Singh of Amber.",
-   "You have won the field at Haldighati, and you sit in the town of Maharana Pratap.",
-   "It does not feel like winning.",
-   "Your men have closed the streets with carts and beams, because they fear that he will come by night.",
-   "The people have gone to the hills and have taken their grain with them.",
-   "What is left will not last long.",
-   "Meet the carts on the roads, but do not leave the town empty, and do not follow his men into the hills.",
-   "They want you to follow."
+   "Man Singh of Amber had won the field at Haldighati.",
+   "Now he sat in the town of Maharana Pratap.",
+   "It did not feel like winning.",
+   "His men had closed the streets with carts and beams, because they feared that the Maharana would come by night.",
+   "The people had gone to the hills and had taken their grain with them.",
+   "What was left would not last long.",
+   "Meet the carts on the roads, but do not leave the town empty, and do not follow the Maharana's men into the hills.",
+   "They want to be followed."
   ],
-  "key": "b1fabcbb1836"
+  "key": "1799e2eab0df"
  },
  "gogunda_amber_truth": {
   "s": 58.99,
@@ -1306,33 +1306,33 @@
   "key": "7b24d6895a02"
  },
  "haldighati_amber_story": {
-  "s": 40.81,
+  "s": 43.62,
   "at": [
    0.04,
-   7.43,
-   13.38,
-   15.93,
-   22.98,
-   26.41,
-   30.28,
-   34.73,
-   37.25
+   7.22,
+   13.52,
+   16.79,
+   24.33,
+   27.73,
+   32.07,
+   37.33,
+   39.84
   ],
   "say": [
-   "You are Man Singh of Amber, twenty-five years old, a Rajput and a general of Padshah Akbar.",
-   "Three years ago you sat with Maharana Pratap and asked him to come to court.",
-   "He refused.",
-   "Today he stands in the pass of Haldighati with the best riders of Mewar, and you must meet him.",
-   "There are Rajputs in both armies.",
-   "Your men still have to wade through the Banas.",
-   "Then he will come, and his first charge will be terrible.",
+   "Man Singh of Amber was twenty-five years old, a Rajput and a general of Padshah Akbar.",
+   "Three years before he had sat with Maharana Pratap and asked him to come to court.",
+   "The Maharana refused.",
+   "Now he stood in the pass of Haldighati with the best riders of Mewar, and Man Singh had to meet him.",
+   "There were Rajputs in both armies.",
+   "Man Singh's men still had to wade through the Banas.",
+   "Then the Maharana would come, and his first charge would be terrible.",
    "Do not break against it.",
-   "Give ground, keep your reserve, and wait for the drums."
+   "Give ground, keep the reserve, and wait for the drums."
   ],
-  "key": "6ef056966e1f"
+  "key": "cc6724afd125"
  },
  "haldighati_amber_truth": {
-  "s": 63.86,
+  "s": 64.76,
   "at": [
    0.04,
    4.57,
@@ -1343,7 +1343,7 @@
    37.42,
    43.23,
    49.04,
-   57.6
+   58.5
   ],
   "say": [
    "What happened on the eighteenth of June fifteen seventy-six.",
@@ -1354,10 +1354,10 @@
    "Man Singh had won the field, but he did not let his men pursue.",
    "The Padshah was angry, and for a time Man Singh was not welcome at court.",
    "Some say that he spared the Maharana out of respect; nobody knows.",
-   "Badayuni, who fought on your side, counts about five hundred dead, and gives the day as the twenty-first of June.",
+   "Badayuni, who fought on Man Singh's side, counts about five hundred dead, and gives the day as the twenty-first of June.",
    "He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
   ],
-  "key": "6b3048575fa1"
+  "key": "d82ef4b5794b"
  },
  "haldighati_story": {
   "s": 41.89,
@@ -1416,30 +1416,30 @@
   "key": "60caca44ab41"
  },
  "hinduvat_story": {
-  "s": 40.32,
+  "s": 42.51,
   "at": [
    0.04,
-   3.26,
-   8.12,
-   14.52,
-   20.55,
-   26.25,
-   29.52,
-   32.03,
-   35.67
+   4.13,
+   8.99,
+   15.64,
+   21.68,
+   27.41,
+   30.89,
+   33.47,
+   37.1
   ],
   "say": [
-   "You are Hammir Dev Chauhan.",
-   "Muhammad Shah and his brother have come to you with their men.",
-   "They are Mongol soldiers from far away, and they rose against the generals of Delhi.",
-   "Ulugh Khan, the Sultan's brother, asks you as a friendly king to kill them.",
-   "Your ministers think that the kingdom is worth more than a few strangers.",
-   "You have said that they are your guests.",
-   "So now there is war.",
+   "Hammir Dev Chauhan had taken in two guests.",
+   "Muhammad Shah and his brother had come to him with their men.",
+   "They were Mongol soldiers from far away, and they had risen against the generals of Delhi.",
+   "Ulugh Khan, the Sultan's brother, asked him as a friendly king to kill them.",
+   "His ministers thought that the kingdom was worth more than a few strangers.",
+   "The king said that they were his guests.",
+   "So now there was war.",
    "Hold the pass of Hinduvat with them.",
-   "Your general Bhimasimha left the height to fight below, and he is dead."
+   "The king's general Bhimasimha had left the height to fight below, and he was dead."
   ],
-  "key": "dd5419b3307c"
+  "key": "ea1a14c22a74"
  },
  "hinduvat_truth": {
   "s": 52.66,
@@ -2258,34 +2258,34 @@
   "key": "a20afb74b613"
  },
  "lastgate_story": {
-  "s": 42.1,
+  "s": 44.81,
   "at": [
    0.04,
-   3.26,
-   6.58,
-   12.82,
-   17.8,
-   21.67,
-   24.98,
-   29.58,
-   33.38,
-   37.12,
-   39.6
+   3.83,
+   7.12,
+   13.09,
+   18.11,
+   23.67,
+   27.01,
+   31.96,
+   36.21,
+   39.57,
+   42.32
   ],
   "say": [
-   "You are Hammir Dev Chauhan.",
-   "The Sultan himself has come.",
-   "His tents stand on the hill of Ran, and only a gorge lies between him and your wall.",
-   "His men are filling it with bags of sand, one upon another.",
-   "You have burnt the ramp, and they have begun again.",
-   "Inside, little grain is left.",
-   "Two of your generals talk too kindly of the Sultan's camp.",
-   "You have offered to bring your guests to a safe place.",
-   "Muhammad Shah has refused.",
-   "He eats what you eat.",
+   "Hammir Dev Chauhan still held the rock.",
+   "The Sultan himself had come.",
+   "His tents stood on the hill of Ran, and only a gorge lay between him and the wall.",
+   "His men were filling it with bags of sand, one upon another.",
+   "The king's men had burnt the ramp, and the Sultan's men had begun again.",
+   "Inside, little grain was left.",
+   "Two of the king's generals talked too kindly of the Sultan's camp.",
+   "The king had offered to bring his guests to a safe place.",
+   "Muhammad Shah refused.",
+   "He ate what the king ate.",
    "Hold until the great rains come."
   ],
-  "key": "448b7f7afad3"
+  "key": "bb0cc485c526"
  },
  "lastgate_truth": {
   "s": 53.17,
@@ -2826,32 +2826,32 @@
   "key": "e9f9af8060f5"
  },
  "panipat_vanguard_story": {
-  "s": 46.8,
+  "s": 49.32,
   "at": [
    0.04,
-   4.83,
-   8.7,
-   13.74,
-   20.01,
-   24.54,
-   29.82,
-   36.61,
-   39.82,
-   43.33
+   4.89,
+   8.74,
+   13.54,
+   19.87,
+   24.62,
+   29.97,
+   37.24,
+   40.42,
+   44.82
   ],
   "say": [
-   "You are Ali Quli Khan Shaibani, and you lead the vanguard.",
-   "Padshah Akbar is thirteen years old.",
-   "He waits eight miles behind you with his guardian Bairam Khan.",
-   "Against you comes Samrat Hemchandra Vikramaditya, whom everybody calls Hemu.",
-   "He came from a simple house and once sold saltpetre.",
-   "They say that he has won twenty-two battles between Punjab and Bengal.",
-   "Agra emptied before him, a month ago he took Delhi, and he has never lost.",
-   "He has five hundred elephants.",
-   "You have horses, bows, and a ravine.",
-   "His guns are travelling ahead of him, with few guards."
+   "Ali Quli Khan Shaibani led the vanguard of the Mughals.",
+   "Padshah Akbar was fourteen years old.",
+   "He waited eight miles behind with his guardian Bairam Khan.",
+   "Against them came Samrat Hemchandra Vikramaditya, whom everybody called Hemu.",
+   "He came from a simple house and had once sold saltpetre.",
+   "It was said that he had won twenty-two battles between Punjab and Bengal.",
+   "Agra had emptied before him, a month before he had taken Delhi, and he had never lost.",
+   "He had five hundred elephants.",
+   "Ali Quli Khan had horses, bows, and a ravine.",
+   "Samrat Hemu's guns were travelling ahead of him, with few guards."
   ],
-  "key": "11511d792e55"
+  "key": "b36a41ea1ec9"
  },
  "panipat_vanguard_truth": {
   "s": 67.06,
@@ -3232,30 +3232,32 @@
   "key": "5422b9412e40"
  },
  "ranthambore_akbar_story": {
-  "s": 44.05,
+  "s": 44.59,
   "at": [
    0.04,
-   6.43,
-   13.36,
-   16.61,
-   22.65,
-   25.9,
-   32.39,
-   35.45,
-   37.47
+   6.48,
+   13.8,
+   16.99,
+   22.95,
+   26.3,
+   32.68,
+   35.74,
+   37.76,
+   42.17
   ],
   "say": [
-   "You are Padshah Akbar, twenty-six years old, and emperor since you were thirteen.",
-   "A year ago you took Chittor, and thousands of country people were killed there by your order.",
-   "On this rock everybody knows it.",
-   "Now you stand before Ranthambore, which Rao Surjan Hada of Bundi holds.",
-   "Nobody climbs these walls.",
-   "But across the deep valley lies the hill of Ran, and from there guns can look into the fort.",
-   "There is no road up that hill.",
+   "Padshah Akbar was twenty-six years old, and had been emperor since he was thirteen.",
+   "A year before he had taken Chittor, and thousands of country people were killed there by his order.",
+   "On this rock everybody knew it.",
+   "Now he stood before Ranthambore, which Rao Surjan Hada of Bundi held.",
+   "Nobody could climb these walls.",
+   "But across the deep valley lay the hill of Ran, and from there guns could look into the fort.",
+   "There was no road up that hill.",
    "Make one.",
-   "And if Rao Surjan wants to talk, remember how many died at Chittor, and make peace this time."
+   "And if Rao Surjan wants to talk, let there be peace.",
+   "Too many died at Chittor."
   ],
-  "key": "91310d2fc989"
+  "key": "f7d759041089"
  },
  "ranthambore_akbar_truth": {
   "s": 62.46,
@@ -3288,31 +3290,31 @@
   "key": "fd0e3197b24b"
  },
  "ranthambore_story": {
-  "s": 37.77,
+  "s": 38.53,
   "at": [
    0.04,
-   4.42,
-   9.39,
-   18.21,
-   24.0,
-   27.85,
-   31.36,
-   34.78
+   4.25,
+   9.18,
+   18.22,
+   24.01,
+   27.88,
+   31.39,
+   34.82
   ],
   "say": [
-   "You are Hammir Dev Chauhan, king of Ranthambore.",
-   "Your fort stands on a rock, and tigers live in the hills around it.",
-   "Jalaluddin, the Sultan of Delhi, has beaten your general Gurdan Saini in the open and taken the town of Jhain.",
-   "Now he wants the rock too, and he has ordered machines that throw great stones.",
-   "The path is steep, and the machines are heavy.",
+   "Hammir Dev Chauhan was king of Ranthambore.",
+   "His fort stood on a rock, and tigers lived in the hills around it.",
+   "Jalaluddin, the Sultan of Delhi, had beaten the king's general Gurdan Saini in the open and taken the town of Jhain.",
+   "Now he wanted the rock too, and he had ordered machines that throw great stones.",
+   "The path was steep, and the machines were heavy.",
    "From the wall you can only wait for them.",
    "Outside the gate you can burn them.",
-   "He is an old man, and he counts his dead."
+   "The Sultan was an old man, and he counted his dead."
   ],
-  "key": "76b999956043"
+  "key": "9230b67008bd"
  },
  "ranthambore_truth": {
-  "s": 52.26,
+  "s": 52.67,
   "at": [
    0.04,
    4.18,
@@ -3320,9 +3322,9 @@
    18.34,
    22.24,
    32.51,
-   36.78,
-   40.15,
-   49.29
+   37.18,
+   40.55,
+   49.71
   ],
   "say": [
    "What happened in twelve ninety or twelve ninety-one.",
@@ -3330,12 +3332,12 @@
    "In Jhain he admired the fine carvings, and then had the place destroyed; so his own poet tells it.",
    "Then he came before Ranthambore and gave up.",
    "Barani, a historian of Delhi, says that he ordered siege machines, but found after one look that the fort would cost too many of his soldiers.",
-   "That your men ride out with torches is our invention.",
+   "That the king's men ride out with torches is our invention.",
    "The king soon had Jhain back.",
    "In twelve ninety-six the old Sultan was murdered on the orders of Alauddin, his nephew and son-in-law, who took the throne.",
    "Alauddin was a far harder enemy."
   ],
-  "key": "6b8420f9d75a"
+  "key": "af56cf0722b1"
  },
  "saraighat_story": {
   "s": 38.82,
@@ -3498,30 +3500,30 @@
   "key": "99b7418a1a28"
  },
  "stone_story": {
-  "s": 39.53,
+  "s": 39.76,
   "at": [
    0.04,
-   3.26,
-   9.93,
-   17.36,
-   22.41,
-   24.61,
-   29.82,
-   34.4,
-   38.27
+   4.36,
+   11.11,
+   18.57,
+   23.08,
+   27.93,
+   32.5,
+   34.68,
+   38.5
   ],
   "say": [
-   "You are Hammir Dev Chauhan.",
-   "Two armies lie before your walls, one under Ulugh Khan and one under Nusrat Khan.",
-   "Their messenger offered you peace if you paid with gold, elephants and your daughter, or gave up your guests.",
-   "He wanted gold, and you answered that he would get only your sword.",
+   "Hammir Dev Chauhan did not give up his guests.",
+   "Two armies lay before his walls, one under Ulugh Khan and one under Nusrat Khan.",
+   "Their messenger offered him peace if he paid with gold, elephants and his daughter, or gave up his guests.",
+   "The king answered that the Sultan would get only his sword.",
+   "Nusrat Khan rode along the gorge to see how the work went on.",
+   "He was not a man who sent others, and he came too close.",
    "Now look down.",
-   "Nusrat Khan rides along the gorge to see how the work goes on.",
-   "He is not a man who sends others, and he comes too close.",
-   "Your stone throwers need a long time to load.",
+   "The stone throwers need a long time to load.",
    "Aim well."
   ],
-  "key": "fa955e250828"
+  "key": "50de918cfe4b"
  },
  "stone_truth": {
   "s": 50.18,
