@@ -607,3 +607,4 @@ AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ganapati:1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes harsha:3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:7
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:3
