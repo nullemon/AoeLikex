@@ -904,9 +904,9 @@ mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_drawin
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khanwa_story_2
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_gupta.py render-out/story bareearth_truth_3
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr1_truth_2
-mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr16_truth_2
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_south.py render-out/story kanchi_truth_1
-mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai_truth_4
-mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story kalinga_story_3
 mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:5 > render-out/boats3/englishship-5.log 2>&1
 mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:6
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr16_truth_2
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai_truth_4
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story kalinga_story_3

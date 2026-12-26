@@ -535,7 +535,7 @@ mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_prithv
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_drawings.py render-out/story chittor_truth_2
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story diwani_truth_3
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_truth_1
+mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
 CAST=/tmp/introriv39_04 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 32-39
 CAST=/tmp/introriv39_06 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 48-55
 CAST=/tmp/introriv39_13 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 104-111
-mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
