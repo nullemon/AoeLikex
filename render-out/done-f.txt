@@ -510,3 +510,4 @@ CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:0
 OVER=.6 python3 tools/blender/story_durgavati.py render-out/story_draft narrai_truth_2 narrai_truth_3 narrai_truth_4 narrai2_story_1
+OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft jaitpur_truth_3 jaitpur_truth_4 delhi_story_1 delhi_story_2
