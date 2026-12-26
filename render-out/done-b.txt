@@ -690,3 +690,4 @@ OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_sto
 OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft bayana_story_1 bayana_story_2 bayana_story_3 bayana_truth_1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr7_story_3
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_truth_3
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_1
