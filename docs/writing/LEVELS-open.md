@@ -21,6 +21,18 @@ A measurement for the owner. **Nothing in the game was changed.**
 | 4 | Good wins Hard at least 1 in 3, but not always (33 to 99 %) | 12 of 18 (67 %) | met |
 | 5 | Nobody wiped out before minute 15 on Easy or Medium | 0 of 108 matches | met |
 
+## Why the ordinary player is far ahead and does not finish: the practice player, not the game
+
+Checked on Ganges, Medium, seed 1 (21 soldiers against 0 at minute 60, no end). The match was played again with every order counted, and came out the same to the last man (killed 401, lost 310, razed 33). What it shows, per five minutes from minute 20 on:
+
+- **It wants soldiers and its yards stand empty.** It asks to train every two seconds (150 times in five minutes), but only 30 to 45 soldiers are given in each five minutes. **200 to 340 train orders in each five minutes are not given: no hand free.** Of its three yards, 0 to 3 have anything in their queue. Its army stays at 10 to 34 while its own target for a march grows to 50, at 44 to 72 people of 120.
+- **One order buys one soldier.** In the game one Shift-click puts five in the queue (`js/ui.js`, line 143); the practice player spends one of its two orders in three seconds on each single man, and the same orders must also send idle villagers back to work (90 to 270 not given per five minutes) and steer the fight, which comes first. So it can never replace what it loses: it lost 310 men, about as many as it trained.
+- **It hoards wood and runs short of food and gold.** Wood climbs from 900 to 6,800; food stays at 250 to 700 and gold at 50 to 370. It builds farms only when food is under 90 (8 farms the whole match), and sells little at the market.
+- **Its marches are too small to finish.** 10 to 20 men at a time reach the rival's hall, break part of the town (33 buildings by minute 60), and are worn down while the rival, who kept 28 to 33 villagers all match, trains again. To win, every building but farms, walls and watchtowers must fall; 17 were still standing, and it had seen only 3 of them.
+
+**The game's part:** the position is won and the game gives what is needed to finish it. The good player, with five orders in three seconds, won Medium on Ganges 6 of 6 in a median of 22 minutes. A person with the same goods would queue five at a click, build farms with the spare wood, and march with 40. What the game does make long is the ending: every house and storehouse must be razed, and the rival rebuilds while his villagers live. That is a design choice, not a fault, but it is why a player who is "ahead" can still be 15 or more buildings from the end.
+
+**So the ordinary player's low rate on Medium measures the practice player's hand, not the level.** The aim "ordinary wins Medium half to two thirds" cannot be judged with it until it queues several soldiers per order (as Shift does), or until the farm rule follows the spare wood.
 
 ## The nine cells, all complete lands together
 
