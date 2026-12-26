@@ -10,8 +10,8 @@ The words are always those of the recording in assets/voice/stories (assets/stor
 A side is written only when all its drawings are there (tools/story/still.py) and all its recordings; then its number of recordings goes into index.json, and the game shows it."""
 import difflib, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); at = lambda *p: os.path.join(ROOT, *p); read = lambda *p: json.load(open(at(*p))); cut = re.compile(r'[^.!?]+[.!?]+["\u2019\u201d)]*\s*|[^.!?]+$')
-# battle: the chapter in drawings.json, where that has another name. Chapters nr11 to nr18 (The Road from Surat, Salher, Sixty Men, The Lake and the Seven, Ponda, Vellore, Khanderi, The Last Ride) are not in the game yet and have no recording: they get their battle's name here when they have one.
-NAMES = {'purandar': 'nr1', 'pratapgad': 'nr2', 'kolhapur': 'nr3', 'panhala': 'nr4', 'pavankhind': 'nr5', 'chakan': 'nr6', 'umberkhind': 'nr7', 'pune': 'nr8', 'purandar1665': 'nr9', 'sinhagad': 'nr10', 'dindori': 'nr11'}
+# battle: the chapter in drawings.json, where that has another name. Chapters nr14 to nr18 (The Lake and the Seven, Ponda, Vellore, Khanderi, The Last Ride) are not in the game yet and have no recording: they get their battle's name here when they have one.
+NAMES = {'purandar': 'nr1', 'pratapgad': 'nr2', 'kolhapur': 'nr3', 'panhala': 'nr4', 'pavankhind': 'nr5', 'chakan': 'nr6', 'umberkhind': 'nr7', 'pune': 'nr8', 'purandar1665': 'nr9', 'sinhagad': 'nr10', 'dindori': 'nr11', 'salher': 'nr12', 'panhala1673': 'nr13'}
 # the longer tellings: for every recording the drawings in turn, and the words with which the first sentence of each paragraph begins
 LONG = {
     'haldighati': [[('story_1', 'Four times'), ('story_4', 'On the eighteenth of'), ('story_3', 'With him rode Rajputs'), ('story_2', 'On the plain stood')], [('amber_truth_1', 'The first charge'), ('truth_1', 'Then kettledrums were heard')], [('truth_2', 'The Maharana was wounded,'), ('truth_5', 'Maharana Pratap came away')], [('truth_4', 'The field belonged to'), ('truth_3', 'A writer who fought'), ('story_4', 'But Maharana Pratap lived,')]],
