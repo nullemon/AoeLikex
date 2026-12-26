@@ -86,7 +86,7 @@ export function chooser(app) {
     finish(id || current(c).id);
   };
   const finish = (id) => {
-    press(); list.scrollTop = 0; fit(); if (!$('btn-start').disabled) app.ui.fillPics($('battles')); // while the artwork is loading js/title.js does it afterwards
+    press(); list.scrollTop = 0; fit(); if (app.sprites.man) app.ui.fillPics($('battles')); // while the artwork is loading js/title.js does it afterwards
     show(id ? list.querySelector(`[data-chapter="${id}"]`) : list.querySelector('[data-legend][aria-pressed="true"]'));
   };
   open.addEventListener('click', () => { if (legend) legends(); tell(null); });

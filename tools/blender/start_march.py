@@ -221,6 +221,20 @@ def layer(path, name, which, n, fps, fer, root, pos, t0, t1, J, V):
     [os.path.exists(tmp + '%d.png' % q) and os.remove(tmp + '%d.png' % q) for q in (0, 1)]; json.dump(dict(view=view, picture=(W, H), cell=(cw, ch), fps=fps / ev, count=len(at), at=at), open(os.path.join(out, '%s_%s.json' % (name, view)), 'w'))
 
 
+def front(path, which, n):
+    """What stands before the river, white on black, for every picture of the round: men, horses, elephants, flags, bushes, the slope. The page takes it out of the boats under way, so that they pass behind the army.
+    LAYER=front ARMY_ONLY=1 SAMPLES=16 BOX=x0,x1,y0,y1 MARCH=0-1919/1920@24 ... pavilion.py out front:land,road   NEAR: how far from the eye the front ends (metres); NEAR=0 writes the distance itself, 1 = 1000 m."""
+    import time; s = bpy.context.scene; far = float(os.environ.get('NEAR', 0)); m = bpy.data.materials.new('front'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear(); c = N.new('ShaderNodeCameraData'); q = N.new('ShaderNodeMath'); e = N.new('ShaderNodeEmission'); o = N.new('ShaderNodeOutputMaterial')
+    q.operation = 'LESS_THAN' if far else 'DIVIDE'; q.inputs[1].default_value = far or 1000.; L.new(c.outputs['View Distance'], q.inputs[0]); L.new(q.outputs[0], e.inputs[0]); L.new(e.outputs[0], o.inputs[0])
+    for x in list(bpy.data.objects):
+        if x.type == 'LIGHT' or x.type == 'MESH' and any(k.material and k.material.name.startswith(('dust', 'smoke', 'mist')) for k in x.material_slots): x.hide_render = True
+    v = bpy.context.view_layer; v.material_override = m; s.world = None; s.use_nodes = False; s.render.use_compositing = False; s.cycles.use_denoising = False; s.cycles.max_bounces = 0; s.cycles.use_adaptive_sampling = False; s.view_settings.view_transform = 'Raw'; s.view_settings.look = 'None'; s.view_settings.exposure = 0; s.view_settings.gamma = 1; r = s.render.image_settings; r.file_format = 'PNG'; r.color_mode = 'BW'; r.color_depth = '8' if far else '16'
+    for k in which:
+        f = '%s-%04d.png' % (path, k)
+        if os.path.exists(f): continue
+        z = time.time(); stand(k / n % 1); s.render.filepath = f; v.update(); bpy.ops.render.render(write_still=True); print('front', k, round(time.time() - z, 1), 's', flush=True)
+
+
 def march(path):
     """Pictures a to b of the round, MARCH=a-b/n@fps, inside BOX. The river with its moored boats is that of moments(), the boat under sail that of glide() at moment k of SAIL pictures (1920), so k may run past the round of the army."""
     import __main__ as P, time; from mathutils import Matrix, Euler, Vector; q, fps = os.environ['MARCH'].split('@'); q, n = q.split('/'); which = [int(v) for v in q.split(',')] if ',' in q or '-' not in q else range(int(q.split('-')[0]), int(q.split('-')[1]) + 1); n, fps = int(n), float(fps); s = bpy.context.scene; B = [float(v) for v in os.environ.get('BOX', '.13,.89,.46,.59' if P.TALL else '.285,.86,.30,.515').split(',')]
@@ -231,6 +245,7 @@ def march(path):
     if not alone: P.boat(0, 0, 14, 0, 77, True, False, 3); new = [o for o in bpy.data.objects if o not in before]; j = P.BOATS.pop(); j.location = (0, 0, j.location.z); [setattr(o, 'parent', root) for o in new if o.parent is None and o is not root]
     if 1: P.haze(4600., '#9fabbb', '#f0cda2', 220., P.RIVER, 16., .30, .66, focus=6.); V = [q for m in bpy.data.materials if m.use_nodes for q in m.node_tree.nodes if q.name.startswith('moment')]
     fer = ferry(pos, t0 + float(os.environ.get('FERRY_AT', .75)) * (t1 - t0)) if os.environ.get('FERRY', '1') != '0' and not alone else None; s.frame_set(1)
+    if os.environ.get('LAYER') == 'front': return front(path, which, n)
     lay = os.environ.get('LAYER')      # LAYER=ferry or sail: not the window, but that boat alone as see-through pictures (see layer below)
     if lay: return layer(path, lay, which, n, fps, fer, root, pos, t0, t1, J, V)
     for k in which:
