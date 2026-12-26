@@ -67,3 +67,18 @@ the broken spearman still thrusts as hard as the whole one, only his shield hang
 Known: Gupta gold coins show the kings' dress; the coins of the Hunas of India show heads bound long, a moustache and no beard, a band with ribbons (Wikipedia: Gupta Empire, Skandagupta, Alchon Huns). Guessed (ours): all colours and faces, the horses, the belted coats and boots of the Hunas after the usual drawings, the commander without a people, the parasol behind Skandagupta's saddle; stirrups, which neither side had.
 Not liked by the artist: the long heads hardly show at the size of the game, the Hunas are told by coat, bare head and horse cloth; the Huna horses wear the same harness with bells and tassels as Indian horses, which is too rich for them; in the red owner's colour the rust lancer is nearly all red.
 The builders' `hunarider` and `hunaelephant` are not ordered and not made; `skanda` is an older figure.
+
+## Emperor Rajendra Chola's march to the Ganges (about 1022) and raid on Srivijaya (about 1025). Dress: `tools/blender/rajendra.py`
+
+| key | who | sheet | size | PACE | needs |
+|---|---|---|---|---|---|
+| `araiyan` | General Araiyan Rajarajan on foot: long spear, round red and white shield, white cloth, red hip cloth, hair in a knot, gold arm rings | `araiyan.png` | .77 | foot default 5.7 | he fights with a spear, not a sword; `die` shows `hurt` |
+| `fleetcommander` | Commander of the Chola fleet on foot (name not recorded): sea-green cloth, white turban, short beard, sword and shield | `fleetcommander.png` | .76 | 5.7 | `die` shows `hurt` |
+| `sangrama` | King Sangrama Vijayottunggavarman on foot: patterned cloth to the ankle, bare breast, plain pointed gold crown in tiers, sword and shield | `sangrama.png` | .76 | 5.7 | `die` shows `hurt` |
+| `srivijayasoldier` | Srivijayan soldier: spear, long shield, short striped cloth and head cloth in the owner's colour | `srivijayasoldier.png` | .73 | 5.7 | a common soldier with `die` and `rot`; the key is not in data.js yet |
+| `forestbowman` | Bowman of the forest: green hip cloth, hair in a knot, quiver, long bow | `forestbowman.png` | .73 | that of the foot archer | has `die` and `rot` |
+| `mahipala` | King Mahipala, mounted: low crown of gold leaves, orange shoulder cloth, white cloth, sword and shield, white horse | `mahipala.png`, `_2` | rider .79 | 3.9 | `die` shows `hurt` |
+| `indraratha` | King Indraratha on an elephant with a tower: bow, guard and driver in green, green and white sunshade | `indraratha.png`, `_2`, `_3` | .87 | that of `warelephant` | he shoots from the tower; `die` shows `hurt` |
+
+Known: only the names and the wars. Guessed (ours): all dress, colours, faces and arms. King Sangrama's cloth and crown follow the usual descriptions of Javanese and Sumatran sculpture from memory; no source was looked up for them.
+Not liked by the artist: King Mahipala's crown is small at the size of the game; King Indraratha's cloak and turban are in the owner's colour, so green shows only on his men and the sunshade; the forest bowman is dark and his bow is hard to see when he walks.

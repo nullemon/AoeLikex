@@ -134,7 +134,7 @@ def shortblade(ha):
 
 
 pe.OWN = (*pe.OWN, *KIN); ma.SIZES.update(SIZES); ma.JOB = JOB; X.SIZE = SIZES[WHO_]; pe.WHAT = WHO_
-if WHO_ in ve.FOOT_GEAR: X.SW, X.SH, X.SAX, X.SAY = X.fit(268, 200, 130, 130)      # room for the long spear
+if WHO_ in ve.FOOT_GEAR or WHO_ == 'araiyan': X.SW, X.SH, X.SAX, X.SAY = X.fit(268, 200, 130, 130)      # room for the long spear
 gu.ARMS.update(araiyan={'spear': ve.long_spear}, fleetcommander={'sword': ma.khanda()}, sangrama={'sword': ma.khanda(True)}, vijayaditya={'sword': ma.khanda()}, rajarajanarendra={'sword': ma.khanda(True)}, chalukyaspear={'spear': ve.long_spear}, chalukyaspearbroken={'spear': ve.long_spear}, kannaranayaka={'sword': ka.staff}, machayanayaka={'sword': ka.staff}, rajaraja={'sword': ma.khanda()}, cholasailor={'sword': shortblade}, muhammadkhan={'sword': gu.sabre}, krishnadevarayafoot={'sword': ma.khanda()}, figueiredo=gu.ARMS['matchlockman'], virabhadra={'sword': ma.khanda()}, rautaraya={'sword': ma.khanda(True)}, stonecutter={'pick': vi.sledge}, killedar={'sword': gu.sabre}, kondaji={'sword': ma.firangi()}, annajidatto={'sword': gu.sabre}, chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
                devabhata={'sword': ma.khanda(True)}, paranjothi={'sword': ma.khanda(True)}, ratipala={'sword': ma.khanda()}, ranamalla={'sword': ma.khanda(True)}, alauddin={'sword': gu.sabre}, surjanhada={'sword': ma.khanda(True)}, puriking={'sword': ma.khanda(True)})
 
@@ -255,7 +255,7 @@ def men(J, role, sp, pel, hd, gold):
         for z in (.021, -.021): box(.034, .158, .008, (0, 0, z), mat('#7a4522', .6), g)
         for y in (-.040, .040): box(.038, .008, .052, (0, y, 0), mat('#b3341c', .8), g)
         return
-    if role in SKIRTS: c, cut, h = SKIRTS[role]; J['after'] = lambda J, p, *a: ma.skirt(J, p, *a, look=lambda u, q: C(c), cut=cut, hem=h, band=h if role not in ('devabhata',) else c)
+    if role in SKIRTS: c, cut, h = SKIRTS[role]; J['after'] = lambda J, p, *a: ma.skirt(J, p, *a, look=rj.batik if role == 'sangrama' else lambda u, q: C(c), cut=cut, hem=h, band=h if role not in ('devabhata',) else c)
     if role in ('dharavarsha', 'devabhata'): c, cut, h = SKIRTS[role]; J['after'] = robed(c, mail_rows('#4a3c22', '#cfae58') if role == 'dharavarsha' else mail_rows(), cut, .36, h)
     if role == 'killedar':      # mail to the hip over the long coat, steel on the forearms
         c, cut, h = SKIRTS[role]; J['after'] = robed(c, mail_rows(), cut, .34, h); st = mat('#c3ccd0', .32, .45)

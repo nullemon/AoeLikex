@@ -20,6 +20,14 @@ FOOT_GEAR = dict(
     srivijayasoldier=dict(skin='#a8744a', torso='bare', dhoti=edged(weave('stripe', 9, .1, TEAM, '#f4ead0', '#3a2418'), (.014, '#f4ead0'), (.010, '#3a2418')), pleat=(TEAM, '#3a2418'), hem=.205, beard=None, tache='none', hat='wrap', trim='#e0b45a', shins=None, barefoot=True),
     forestbowman=dict(skin='#8a5230', torso='bare', hip=edged('#4f6b2a', (.012, TEAM), (.014, '#3a2a18')), dhoti=edged('#4f6b2a', (.014, TEAM), (.012, '#3a2a18')), nopleat=True, hem=.185, beard=None, tache='up', hat='knot', trim='#d9a640', shins=None, barefoot=True, torque=False, quiver=True))
 SKIRT = dict(sangrama=('#6a2f1a', 1.16, '#e0b45a'))      # his waist cloth reaches the ankle
+
+
+def batik(u, q):
+    """The cloth of King Sangrama: slanting rows of pale gold lozenges on red-brown; u goes round him, q down."""
+    a, b = u * 14 + q * 5, u * 14 - q * 5; x, y = abs(a % 1 - .5), abs(b % 1 - .5)
+    return C('#e0b45a') if x + y < .30 else C('#6a2f1a')
+
+
 GEAR = dict(
     mahipala=dict(skin='#a5683c', torso='bare', dhoti=edged('#f6efdf', (.014, GLD), (.022, '#b3241c'), (.008, GLD)), pleat=('#f6efdf', GLD), hem=.268, beard=None, tache='up', hat=None, trim=GLD, torque=True, beads=True, shins='anklet', baldric=True, dagger=True),
     indrarathaking=dict(skin='#8f5a34', torso='lamellar', cols=('#3f6a3a', '#d8b050'), dhoti=edged('#f4ead0', (.014, GLD), (.022, '#2f6b3a'), (.008, GLD)), pleat=('#f4ead0', GLD), hem=.262, trim=GLD, torque=True, beads=True, cloak=True, shins='greave', beard='short', tache='up', hat='turban'),
