@@ -547,3 +547,4 @@ OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft hinduvat_st
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_story_4
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_story_2
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_4
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain_truth_3
