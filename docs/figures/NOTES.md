@@ -51,3 +51,19 @@ Known: only the names, the houses and the outcome of the wars (Wikipedia: "Sakti
 Satyashraya's high cap is ours (the story asks for a high cap; no likeness of him is known). Stirrups as on every rider of the game, though they are doubtful for the year 1000.
 Not liked by the artist: on the elephant the king's black beard and mail hardly show at the size of the game, the red head cloths and the elephant's cloth carry him; Saktivarman's small crown at the end of the story is not made (he has the gold band throughout);
 the broken spearman still thrusts as hard as the whole one, only his shield hangs and his back is bent; the long spear makes the spearmen's pictures wide (their sheet is larger than that of `spearman`).
+
+## Samrat Skandagupta and Yashodharman against the Hunas (about 455 and 528). Dress: `tools/blender/gupta.py`
+
+| key | who | sheet | size in the sheet | PACE | needs |
+|---|---|---|---|---|---|
+| `skandaprince` | Prince Skandagupta, mounted, young, plain war dress: pale padded coat, hair in a knot with a gold band, no moustache, sword and shield, bay horse | `skandaprince.png` | rider .76 | 3.9 (`art: 'samudragupta'` rides at the same pace) | nothing new; animations as `rajput` (idle, walk, attack, attack2, guard, hurt; `die` shows `hurt`) |
+| `skandagupta` | Samrat Skandagupta, mounted: the dress of Emperor Samudragupta in this game (close coat, cap set with pearls, curls), a red cloak, a white parasol set behind his saddle as the sign of rule, white horse | `skandagupta.png`, `skandagupta_2.png` | rider .81 | 3.9 | nothing new; as above |
+| `enemychief` | Commander of the Enemies, mounted, no people shown: dark mail and dark cloth, plain steel helmet, dark shield, black horse | `enemychief.png` | rider .78 | 3.9 (`art: 'horseman'`) | nothing new; as above. His cloak is in the owner's colour, not dark: the cloak always takes it |
+| `hunachief` | Leader of the Hunas, mounted, sword: pale belted coat with rust dots and gold edges, gold brow band with two ribbons, moustache, dark horse | `hunachief.png`, `hunachief_2.png` | rider .79 | 3.9; his `art` is `ghuridlancer` but the figure strikes with a sword (movements of `rajput`): `range`/`cooldown` may stay | `die` shows `hurt` |
+| `hunaarcher` | Huna Horse Archer: coat of pale felt with edges in the owner's colour, quiver, bow of horn, bare bound head with a brow band, dun horse | `hunaarcher.png`, `hunaarcher_2.png` | rider .75 | that of `ghuridarcher` | nothing new; animations as `ghuridarcher` with `die` (8) and `rot` (5): a common rider, he falls |
+| `hunalancer` | Huna Lancer: rust coat, lance with a small flag in the owner's colour, bay horse | `hunalancer.png`, `hunalancer_2.png` | rider .76 | that of `ghuridlancer` | nothing new; `die` and `rot` are there |
+| `hunaroyal` | Royal rider of the Huna kings' guard: plates of dark bronze over a wine-red coat, cloak, gold brow band with ribbons, dark shield on the back, lance with flag, black horse | `hunaroyal.png`, `hunaroyal_2.png` | rider .78 | that of `ghuridlancer` | nothing new; `die` and `rot` are there |
+
+Known: Gupta gold coins show the kings' dress; the coins of the Hunas of India show heads bound long, a moustache and no beard, a band with ribbons (Wikipedia: Gupta Empire, Skandagupta, Alchon Huns). Guessed (ours): all colours and faces, the horses, the belted coats and boots of the Hunas after the usual drawings, the commander without a people, the parasol behind Skandagupta's saddle; stirrups, which neither side had.
+Not liked by the artist: the long heads hardly show at the size of the game, the Hunas are told by coat, bare head and horse cloth; the Huna horses wear the same harness with bells and tassels as Indian horses, which is too rich for them; in the red owner's colour the rust lancer is nearly all red.
+The builders' `hunarider` and `hunaelephant` are not ordered and not made; `skanda` is an older figure.
