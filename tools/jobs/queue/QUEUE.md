@@ -69,3 +69,5 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
    Only one browser at a time, and never while a graphics measuring runs. Report `station/browsers.md`, worst first, verdict in the first line. Mend nothing.
 
 **The big release is online (a3cc37f, 26 December, 22:08 UTC).** From now on every entry uses the main branch as it is, without 13 and 15: `big` is dropped, `release` a) and b) and `three-browsers` go on with the plain branch, pictures are all there. If something bad is found, push the report at once, so that it can be mended online.
+
+**Every test browser is silent.** The owner hears the laptop. Chrome and Edge: `--mute-audio`; Firefox: preference `media.volume_scale` = `"0.0"`. The game's own volume stays as it is. Only a test of sound itself may be heard, and only after the owner was asked.
