@@ -104,7 +104,7 @@ export const hydaspes = {
     const king = mine(g, 0, 'porus')[0], weak = king && king.hp < king.maxHp * 0.4;
     if (weak && !T.weak) say('King Porus is badly wounded. Pull him out of the fight!', true);
     T.weak = !!weak;
-    if (T.prince && !mine(g, 0, 'prince').length) { T.prince = false; say('The prince has fallen beside his chariot.', true); }
+    if (T.prince && !mine(g, 0, 'prince').length) { T.prince = false; say('The prince is wounded beside his chariot, and his men carry him back.', true); }
     for (const u of mine(g, 0, 'porus')) u.crown = 1; // see hero() in kit.js
     if (!mine(g, 0, 'porus').length) { T.end = 'porus'; g.over = 'defeat'; }
     else if (!g.ents.some((e) => !e.dead && e.owner === 0 && e.type === 'town')) { T.end = 'camp'; g.over = 'defeat'; }
