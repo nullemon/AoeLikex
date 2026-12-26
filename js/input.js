@@ -18,7 +18,7 @@ export class Input {
     c.addEventListener('pointermove', (e) => this.move(e));
     c.addEventListener('pointerup', (e) => this.up(e));
     c.addEventListener('pointercancel', (e) => this.cancel(e));
-    c.addEventListener('contextmenu', (e) => e.preventDefault());
+    window.addEventListener('contextmenu', (e) => { if (this.game) e.preventDefault(); }); // a box may end over the bars
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
       const r = c.getBoundingClientRect();
@@ -153,7 +153,7 @@ export class Input {
     }
     const dx = x - p.x, dy = y - p.y;
     p.x = x; p.y = y;
-    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : 5)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order
+    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : 8)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order
     if (this.pinch) {
       const t = [...this.pointers.values()].filter((q) => q.type === 'touch');
       if (t.length >= 2) {
@@ -167,9 +167,8 @@ export class Input {
     }
     if (!p.moved) return;
     if (p.end && v.placing && v.placing.plan) { v.placing[p.end] = this.tileAt(x, y); this.planLine(); return; }
-    const panning = p.type === 'mouse' ? p.button !== 0 : !v.boxMode;
-    if (panning) { R.cam.x -= dx / R.cam.zoom; R.cam.y -= dy / R.cam.zoom; return; }
-    if (v.placing && p.type === 'mouse') { this.updateGhost(x, y); return; }
+    const panning = !(v.boxMode && p.button === 0) && (p.type !== 'mouse' || p.button !== 2 || v.placing); // the left button held moves the land, the right button held draws the box; after "Select" the left one draws it too
+    if (panning) { R.cam.x -= dx / R.cam.zoom; R.cam.y -= dy / R.cam.zoom; if (v.placing && p.type === 'mouse') this.updateGhost(x, y); return; }
     v.box = { x0: Math.min(p.sx, x), y0: Math.min(p.sy, y), x1: Math.max(p.sx, x), y1: Math.max(p.sy, y) };
   }
   cancel(e) {
@@ -191,7 +190,7 @@ export class Input {
         if (sx >= b.x0 && sx <= b.x1 && sy - 12 * R.cam.zoom >= b.y0 - 14 && sy - 12 * R.cam.zoom <= b.y1 + 14) list.push(o);
       }
       v.box = null;
-      this.setSelection(list, this.shift);
+      if (list.length || p.button !== 2) this.setSelection(list, this.shift); // an empty box of the right button leaves the chosen as they are
       if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
       return;
     }

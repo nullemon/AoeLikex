@@ -396,7 +396,7 @@ export class Sprites {
   }
   // The end of a wall in open ground (tools/blender/wallends.py): whole, battered, broken for a neighbour in the west, east, north or south. Null while loading or when that wall has none.
   wallEnd(key, owner, look, bad) {
-    const m = this.man.buildings[key.replace('wall', 'wall_end')], f = m && this.sheet(m.file) && this.site(m, owner, { 1: 0, 2: 3, 4: 6, 8: 9 }[look & 15] + bad);
+    const m = this.man.buildings[key.replace('wall', 'wall_end')], way = { 1: 0, 2: 3, 4: 6, 8: 9 }[look & 15], f = m && way !== undefined && this.sheet(m.file) && this.site(m, owner, way + bad); // a wall hit before it was ever drawn has no look yet
     return f ? { ...f, file: m.file + look + bad } : null;
   }
   // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.
