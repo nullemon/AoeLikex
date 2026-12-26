@@ -8,7 +8,7 @@ Lead the kings, queens and captains of Indian history. Raise a village, gather r
 
 ## Long description
 
-It is night on the river Jhelum, and Alexander is on the other bank. You are King Porus. Your elephants are waiting.
+It is night on the river Jhelum, and Alexander is on the other bank. King Porus holds this side. His elephants are waiting.
 
 **Age of India** is a real-time strategy game about the history of India. You begin with a few villagers and a hall of timber and thatch. They plant rice, cut wood, break stone and dig iron. You build houses, storehouses, a market and a strong wall, and you train an army.
 
