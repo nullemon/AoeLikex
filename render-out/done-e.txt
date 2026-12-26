@@ -534,3 +534,4 @@ mkdir -p render-out/trumpeter && python3 tools/blender/soldiers.py render-out/tr
 mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/camelgun camelgun:5
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story kondavidu_truth_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_truth_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story diwani_truth_2
