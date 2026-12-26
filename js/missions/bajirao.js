@@ -250,7 +250,7 @@ const DEEP = 17, SURPRISE = 24, LONGEST = 145, FEAST = 285, SHUT = 410; // so fa
 const guns = (p) => Math.min(...TRENCH.map((t) => far(t, p)));
 
 export const delhi = {
-  names: ['Marathas', 'Mughals'], flags: ['peshwa', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
+  names: ['Marathas', 'Mughals'], flags: ['peshwa', 'mughal'], weather: 'fair', folk: true, nobuild: true, notrain: true,
   land: city.with({ starts: [[48, 85], [12, 58]], wells: 0, sights: [['well', 24.5, 44.5], ['well', 33.5, 70.5], ['well', 48.5, 81.5], ['haystack', 48.5, 55.5], ['haystack', 80.5, 58.5], ['fruittree', 28.5, 81.5], ['fruittree', 30.5, 81.5], ['fruittree', 29.5, 79.5]] }),
   story: 'Three of the emperor’s generals are looking for you near Mathura. They are sitting at a feast, because they have heard that you were beaten and ran away. You are Peshwa Bajirao, and you have ridden round them. In front of you lies Delhi. You saw it once as a young man, riding with your father. You could take it. You will not: if you burn Delhi, you get nothing, but if you only frighten it, the emperor may give you Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over.',
   hint: 'Beat the force that comes out of the gate, and be gone before the armies return.',

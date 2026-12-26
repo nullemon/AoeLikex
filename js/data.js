@@ -680,6 +680,30 @@ export const UNITS = {
     brief: 'Royal Tigress of Mahur. She does not fight here.',
     desc: 'Savitribai of Mahur, the Royal Tigress. She leads her family’s soldiers and warned Kartalab Khan.',
   },
+  // the Road from Surat (js/missions/shivaji_road.js)
+  prataprao: {
+    name: 'Prataprao Gujar', art: 'marathahorse', hp: 520, atk: 17, armor: 3, range: 0.7, cooldown: 1.3, speed: 3.9, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'Commander of all the riders. He is quick.',
+    desc: 'Commander of all the riders of Shivaji Maharaj. He strikes, turns away, and strikes again.',
+  },
+  ikhlaskhan: {
+    name: 'Ikhlas Khan', art: 'mughalhorse', hp: 420, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'A young and brave officer. He never waits.',
+    desc: 'A young officer of the emperor, brave and quick to charge. He does not wait for his friends.',
+  },
+  daudkhan: {
+    name: 'Daud Khan Qureshi', art: 'savar', hp: 760, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3, los: 9, pop: 1, hero: true, flees: true,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'The emperor’s general. He has marched all night.',
+    desc: 'General of the emperor. He has marched all night, and he stays with his guns.',
+  },
+  packload: { // nobody strikes at it, and nobody harms the oxen: it is led away, or brought back
+    name: 'Load from Surat', art: 'supplycart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.5, los: 4, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.5, space: 0.6,
+    desc: 'Part of the treasure. It goes on only with riders beside it. Whoever stands alone with it leads it away.',
+  },
   litter: { // nobody strikes at it: it is surrounded
     name: 'Palanquin', art: 'villager', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.34, space: 0.6,
