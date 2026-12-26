@@ -818,3 +818,4 @@ mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anand
 mkdir -p render-out/shivajiraja && python3 tools/blender/maratha.py render-out/shivajiraja shivajiraja:4
 mkdir -p render-out/muhammadkhan && python3 tools/blender/footheroes.py render-out/muhammadkhan muhammadkhan:2
 mkdir -p render-out/story_draft && AGAIN=3 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft satyashraya_story_2
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story kandalur_story_2
