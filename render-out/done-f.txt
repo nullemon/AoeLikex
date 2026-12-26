@@ -530,3 +530,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw r
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khatoli_truth_3
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_truth_2
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story gagron_truth_2
+OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story bazbahadur_truth_3
