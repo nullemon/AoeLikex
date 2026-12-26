@@ -84,3 +84,29 @@ The number of houses is our choice: no source counts them.
 
 ## What may be fought over, and what not
 The fort, its powder house and sheds, the batteries and the beach are fought over. **The church is never a target** and no gun may be aimed at it. In truth the Dutch shot at it on landing, and the powder that blew up in August lay inside it; the game puts the powder under a roof of its own. The village and its people are not a target. The temple of Mandaikadu lies about 3 km down the coast, outside the land.
+
+## As built in the game
+The battle is `js/missions/marthanda_colachel.js`; its practice players are in `tools/tests/marthanda_colachel_play.mjs`.
+
+**Built from the list above:** the wall along the four corners with the land gate and the sea gate (earth and palm trunks: the log fence; nobody storms it and nothing breaks it), the powder house at 63 to 64, 60 to 61 (“The Long Roof”), the rice store beside it at 63, 63, four sheds, the church of the fishermen at 56, 68, the two batteries of Travancore (marks only: 69.5, 74.4 and 72.5, 49.8), the trench before the land gate (a mark at 57.5, 45), the camps at 43, 21 and 37, 12, the fishing village (seven houses at 38 to 47, 80 to 88).
+
+**Not built:** the ditch, the bastions as works of their own, the tank, the mine, the watch towers in the west, the burnt town, the harbour office, the ships. The Maravar camp is left out: the Maravar horsemen stand with the army.
+
+**Ours, not from a source**
+- The whole course of the day: nine boats that come in turn to the dunes (77, 38) and to the mouth of the stream (70.5, 81.5), with sailors who carry chests and soldiers who guard them; three sorties up the road to Padmanabhapuram; sorties at the batteries once the guns have found their target. In truth the siege lasted from June to August, the sea was closed by the monsoon most of the time, and one ship, the *Porca*, lay off the beach in August.
+- That a fisherman tells the Maharaja where the powder lies (the texts say so themselves, under “unsure”). In the game he waits in the village from 4:05, and the Maharaja must go to him.
+- The powder under a roof of its own. In truth it lay in the church. In the game the church is calm: it cannot be chosen as a target, no shot or blast harms it, no way of any soldier leads past it, and it stands 10 tiles from the powder house, whose blast reaches 4.5 tiles.
+- The numbers: 62 men and 4 guns for Travancore; 5 to 12 soldiers with a boat, 7 to 14 in a sortie; three boats may not land (two on Hard), seven soldiers may not get through (ten on Easy, six on Hard); the big ships come back after 12 minutes.
+- Guns on the two landward sides only: the story says that two corners fell when their own guns fired, and we took the two towards the sea.
+- Sailors with chests are never struck: when their guard is beaten they run back to the water. Beaten soldiers fall back into the fort or to their boat. When the powder has gone up, the fort shows white cloth and nobody fights on.
+- The mail boat that the fishermen tip over is only told (after 6:50), not shown.
+- Commander Rijtel and Captain De Lannoy do not appear as figures: Rijtel died a week before the end, and where De Lannoy was is disputed.
+
+**Stand-ins, and what is needed**
+- Boats: there is no picture of a boat. The landing places are marked with bales. Needed: a fishing boat of the coast (a catamaran of tied logs and a plank boat) lying on the sand, and a ship’s boat of the Company.
+- The church of the fishermen is drawn as a tiled brick house. Needed: a small white church of the Malabar coast with a tiled roof and a plain gable, no sign on it that the game would have to invent.
+- The long roof is the thatched storehouse; the rice store is the storehouse of the fourth age. Needed: a long open shed of wood with a roof of palm leaves.
+- The gates are the red stone gates. Needed: a gate of palm trunks in an earth bank (the same as for Varkala).
+- Sand baskets for the batteries and the trench; huts of palm leaves and nets for the fishing village (now brick town houses).
+- A blast and a fire for the powder house: now the two stores simply fall and burn.
+- Figures: `travgun` (a heavy gun of Travancore on a field carriage, crew of Nairs), `dutchsailor` (a sailor of the Company with a chest on his shoulder), `fisherman` (a Mukkuvar fisherman, loin cloth and head cloth, an oar or a net). The soldiers and leaders are those of Varkala.
