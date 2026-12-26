@@ -569,3 +569,12 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Rathore | raa-THOR | ɾɑːʈʰˈoːɾ | राठौड़ |
 | Chundawat | CHOON-daa-vut | ʧˈuːɳɖɑːʋət | चूंडावत |
 | jauhar | JAU-hur | ʤˈɔːhəɾ | जौहर, a word, not a name |
+| Dindori | din-DOH-ree | dɪɳɖˈoːɾiː | दिंडोरी |
+| Vani | VUH-nee | ʋˈʌɳiː | वणी, the town near Dindori |
+| Daud | daa-OOD | dɑːˈuːd | दाऊद |
+| Ikhlas | ikh-LAAS | ɪkʰlˈɑːs | इख़लास |
+| Surat | SOO-rut | sˈuːɾət | सूरत |
+| Prataprao | pruh-taap-RAAW | pɾətɑːpɾˈɑːʋ | प्रतापराव |
+| Gujar | GOO-jur | ɡˈuʤəɾ | गुजर |
+| Nasik | NAA-sik | nˈɑːsɪk | नाशिक |
+| Bhimsen | BHEEM-sayn | bʰˈiːmseːn | भीमसेन |

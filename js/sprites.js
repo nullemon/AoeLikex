@@ -15,12 +15,35 @@ const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one
 const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe', reap: 'reap', carve: 'carve' }; // looping villager work -> frames in the sheet
 // A fallen soldier: seconds after death at which each stage of decay begins, then the fade.
 const FALL = 0.8;
+const TURNED = { 0: 2, 2: 0, 7: 3, 3: 7, 6: 4, 4: 6 }; // the direction that looks like this one in a mirror
 const DYES = ['#c9a24a', '#7d8f4a', '#4f5f86', '#d8cdb4', '#8f4a5c', '#b8703a']; // the cloth of people who belong to no side (js/folk.js), as if they were owners 10 to 15: turmeric, green, indigo, plain cotton, madder, henna
 const ROT = [FALL, 5, 13, 26, 45]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
-export const BONES_FADE = 56, BONES_GONE = 60, OLD_FADE = 10, OLD_GONE = 14;
+export const ROT_BONES = ROT[3], BONES_FADE = 56, BONES_GONE = 60, OLD_FADE = 10, OLD_GONE = 14;
 
 // Memory: how long (seconds) a sheet, a dyed building or a single frame stays after it was last needed, and how much room all single frames may take together.
 const REST = 45, SEEN = LEAN ? 20 : REST, ROOM = LEAN ? 40e6 : 56e6; // seconds: sheets; pictures made from them, which are back at once. Bytes in single frames
+
+// Blood in the pictures of the fallen is made less: the pool shrinks from its edge, darkens and soon dries into the ground.
+const bloody = (v) => { const r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255; return v >>> 24 > 200 && r > 39 && g < 23 && b < 19 && r > 3.5 * Math.max(g, b); };
+const DRY = [[0.62, 235], [0.5, 190], [0.42, 125], [0.4, 80], [0.4, 60]]; // for each stage of ROT: how much of the red is left, how much covers the ground
+function clot(from, to, w, h, stage) {
+  const n = w * h, far = new Int16Array(n), seen = new Uint8Array(n), [red, cover] = DRY[Math.max(0, stage)];
+  const bare = (i) => from[i] >>> 24 <= 200, near = (i, f) => { const x = i % w; if (x) f(i - 1); if (x < w - 1) f(i + 1); if (i >= w) f(i - w); if (i < n - w) f(i + w); };
+  for (let k = 0; k < n; k++) {
+    if (seen[k] || !bloody(from[k])) continue;
+    const spot = [k]; let open = 0, shut = 0; seen[k] = 1;
+    for (let q = 0; q < spot.length; q++) near(spot[q], (j) => { if (bloody(from[j])) { if (!seen[j]) { seen[j] = 1; spot.push(j); } } else if (bare(j)) { open++; far[spot[q]] = 1; } else shut++; });
+    const pool = spot.length >= 120 && open > 12; if (!pool && open < 4 * shut) continue; // red cloth stays as it is
+    let edge = spot.filter((i) => far[i] === 1), deep = 1;
+    while (edge.length) { const next = []; for (const i of edge) near(i, (j) => { if (!far[j] && bloody(from[j])) { far[j] = deep + 1; next.push(j); } }); if (next.length) deep++; edge = next; }
+    const cut = pool ? Math.round(deep * 0.32) : 0;
+    for (const i of spot) {
+      if (far[i] && far[i] <= cut) { to[i] = 0; continue; }
+      const v = from[i], L = (far[i] === cut + 1 ? 0.7 : 1) * red, r = (v & 255) * L, g = 6 + ((v >> 8) & 255) * L + (1 - red) * 12, b = 5 + ((v >> 16) & 255) * L + (1 - red) * 6;
+      to[i] = ((cover << 24) | (Math.min(255, b) << 16) | (Math.min(255, g) << 8) | Math.min(105, r)) >>> 0;
+    }
+  }
+}
 
 export const COLLAPSE = 1.15, RUIN_FADE = 42, RUIN_GONE = 50; // seconds: the fall, then how long the ruin lies there
 
@@ -207,7 +230,7 @@ export class Sprites {
   dyeName(owner, coat) { return (owner === null ? 'plain' : owner >= 0 ? DYES[owner - 10] || PLAYERS[owner].color : 'nobody') + (coat ? '+' : ''); }
   // One frame of a unit in the player's colour (owner null: as it is, without room round it). Only frames in use are kept, so big sheets do not fill a phone's memory.
   // Null while its sheet is on its way.
-  tintFrame(file, owner, sx, sy, sw, sh, pixel, edge) {
+  tintFrame(file, owner, sx, sy, sw, sh, pixel, edge, blood = -1) {
     const place = '|' + sx + ',' + sy, key = file + '|' + owner + place;
     let q = this.frames.get(key);
     if (q) { q.used = q.q.used = this.now; return q.c; }
@@ -218,6 +241,7 @@ export class Sprites {
     const ctx = c.getContext('2d', { willReadFrequently: true }), id = ctx.createImageData(w, h), to = new Uint32Array(id.data.buffer), dye = owner === null ? null : (d) => this.dye(d, owner, coat);
     from.s.lay(to, w, pad, pad, from.mini ? 0 : sx, from.mini ? 0 : sy, sw, sh, this.dyeName(owner, coat), dye);
     if (from.under) this.fillIn(from, place, to, w, pad, sw, sh, owner, dye);
+    if (blood >= 0) { const bare = new Uint32Array(w * h); from.s.lay(bare, w, pad, pad, from.mini ? 0 : sx, from.mini ? 0 : sy, sw, sh, this.dyeName(null), null); clot(bare, to, w, h, blood); } // seen without the players' colours: some are red
     if (edge) this.standOut(ctx, w, h, id); else ctx.putImageData(id, 0, 0);
     q = { c: owner === null ? c : this.finish(c, 0.5 * pixel), used: this.now, q: from };
     this.frames.set(key, q); this.full += w * h * 4;
@@ -281,6 +305,8 @@ export class Sprites {
     if ((m.files || [m.file]).some((f) => (this.sheets.get(f) || {}).bad)) m = this.man.units[(UNITS[type] || {}).cls === 'cav' ? 'horseman' : 'spearman']; // his pictures cannot be had
     let flip = false, d = dir;
     if (!m.dirs.includes(d) && MIRROR[d] !== undefined) { d = MIRROR[d]; flip = true; }
+    const fell = anim === 'die' && u && m.anims.rot && (UNITS[type] || {}).cls === 'cav' ? (u.id * 2654435761) >>> 0 : -1; // horsemen do not all fall alike: up to three ways, and half of them to the other side
+    if (fell >= 0 && (fell >>> 9) & 1 && m.dirs.length === 8) { d = TURNED[d] ?? d; flip = !flip; }
     const row = m.dirs.indexOf(d);
     let name = u && u.left && m.anims.left ? 'left' : anim; // a cart whose oxen have run off
     if (anim === 'die' && m.anims.rot && t >= FALL) name = 'rot';
@@ -299,7 +325,8 @@ export class Sprites {
     else if (name === 'idle' && m.anims.idle3 && !laden && id % 3 && (t > 2 || now < 9)) name = 'idle' + (id % 3 + 1); // men at rest do not all stand alike
     if (u && m.anims.hurt && (name === 'guard' || name.startsWith('idle')) && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
     const own = bow && m.anims.shoot && { fight: 'shoot', guard: 'aim', walk: 'stalk', haul: 'stalk' }[name]; if (own) name = own;
-    const [start, count] = m.anims[name] || m.anims.idle;
+    const way = fell >= 0 && ['', '_a', '_b'][(fell >>> 13) % 3];
+    const [start, count] = (way && m.anims[name + way]) || m.anims[name] || m.anims.idle;
     let f = 0;
     if (name === 'rot') { while (f < count - 1 && t >= ROT[f + 1]) f++; }
     else if (WORK[anim]) f = Math.floor((t / 1.1) * count) % count;
@@ -310,7 +337,7 @@ export class Sprites {
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
-      const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f], img = this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot');
+      const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f], img = this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot', anim === 'die' && m.anims.rot ? (name === 'rot' ? f : 0) : -1);
       return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel, head: laden && (m.heads[start + f] || [])[row], row };
     }
     return { img: this.tint(m.file, owner), sx: (start + f) * m.fw, sy: row * m.fh, sw: m.fw, sh: m.fh, ax: m.ax, ay: m.ay, flip };
@@ -338,7 +365,7 @@ export class Sprites {
     for (let y = 0; y < 20; y++) for (let x = 0; x < 40; x++) {
       const dx = (x - 19.5) / 18, dy = (y - 9.5) / 8.5, a = Math.atan2(dy, dx);
       const r = Math.hypot(dx, dy) / (0.82 + 0.12 * Math.sin(a * 3 + 1) + 0.09 * Math.sin(a * 7));
-      if (r < 1) { ctx.fillStyle = r > 0.86 ? '#5e0a08' : dy < -0.2 && dx < 0.1 ? '#a8140f' : '#8c0f0b'; ctx.fillRect(x, y, 1, 1); }
+      if (r < 1) { ctx.fillStyle = r > 0.86 ? '#350807' : dy < -0.2 && dx < 0.1 ? '#5e120d' : '#4a0d0a'; ctx.fillRect(x, y, 1, 1); }
     }
     return (this.pool = c);
   }
