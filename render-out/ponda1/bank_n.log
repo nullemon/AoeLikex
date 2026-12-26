@@ -1,0 +1,7 @@
+00:45.522  render           | Saved: '/home/user/AoeLikex/render-out/ponda1/_px6172.png'
+00:54.177  render           | Saved: '/home/user/AoeLikex/render-out/ponda1/_px6172.exr'
+01:07.810  render           | Saved: '/home/user/AoeLikex/render-out/ponda1/_px6172.png'
+/home/user/AoeLikex/tools/blender/siegeworks.py:203: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  s = bpy.context.scene; m = bpy.data.materials.new('along'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
+01:10.236  render           | Saved: '/home/user/AoeLikex/render-out/ponda1/_px6172.exr'
+done bank_n (230, 178)
