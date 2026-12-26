@@ -215,6 +215,7 @@ export const itakhuli = {
 
   ending(g) {
     if (g.over === 'victory') return ['Itakhuli is taken', 'Itakhuli was taken, and with it the river. The people of Guwahati could go home.'];
+    if (g.task.end === 'few' && g.task.guns.filter((G) => G.wet || G.taken).length > 3) return ['Too few are left', 'Most of the guns were silent, but too many men fell at the walls. Bring the ladders to one place, go over the wall together, and open the gate from inside.'];
     return { lachit: ['Lachit Borphukan is wounded', 'Lachit Borphukan was wounded, and his guard carried him from the field. The army went back to its camp. Keep him away from the wall until the gate is open.'], ships: ['The ships have come', 'Fresh men came up from the landing before anybody was over the wall. Send the ladders at first light.'] }[g.task.end] || ['The guns still fire', 'The guns of Itakhuli still ruled the river. Bring more water next time, and come by night.'];
   },
 };

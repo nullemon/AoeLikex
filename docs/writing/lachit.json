@@ -71,7 +71,9 @@
    "men hold it",
    "A guard has cried out. The fort stirs in its sleep.",
    "A guard has cried out again. Once more, and the fort is awake.",
-   "Cries of the watch"
+   "Cries of the watch",
+   "Too few are left",
+   "Most of the guns were silent, but too many men fell at the walls. Bring the ladders to one place, go over the wall together, and open the gate from inside."
   ],
   "won": "Itakhuli was taken, and with it the river. The people of Guwahati could go home.",
   "lost": "The guns of Itakhuli still ruled the river. Bring more water next time, and come by night.",
