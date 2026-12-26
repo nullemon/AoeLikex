@@ -734,6 +734,7 @@ mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16
 mkdir -p render-out/startmenu && ZOOM=1.3333 SAMPLES=96 FINE=3 KEEP=/tmp/dhal_keep THREADS=2 python3 tools/blender/start_shields.py render-out/startmenu shadow0
 rm -rf render-out/vidya3/grow_a2 && mkdir -p render-out/vidya3 && python3 tools/blender/grow.py render-out/vidya3 vidya_a2
 mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:1 > render-out/boats3/englishship-1.log 2>&1
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story hotdish_truth_1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story seleucus_truth_2
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story diwani_story_3
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_truth_1
