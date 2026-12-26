@@ -33,7 +33,7 @@ A villager with 10 wood is chosen and sent with the right button into the court 
 | nobody | 12 of 12 |
 | another villager | **0 of 12**: the carrier walks there and keeps the load |
 
-By the code (`command` in `js/input.js`): the person is taken for the target, so the rule for the court of a hall is never asked. The court is where people walk in and out, so it will happen in play. In the ten minutes of building in Chrome 2 loads out of 10 stayed undelivered; that somebody stood there then is likely but was not recorded.
+By the code (`command` in `js/input.js`): the person is taken for the target, so the rule for the court of a hall is never asked. The court is where people walk in and out, so it will happen in play. In the ten minutes of building in Chrome 2 loads out of 12 stayed undelivered; that somebody stood there then is likely but was not recorded.
 
 ## 5. SMALL, all three: a saved game opens with another view
 
