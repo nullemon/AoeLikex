@@ -723,3 +723,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py rende
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story risthal_truth_2
 CAST=/tmp/introriv40_00 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 0-7
 CAST=/tmp/introriv40_07 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 56-63
+CAST=/tmp/introriv40_07 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 56-63
