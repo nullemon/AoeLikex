@@ -44,3 +44,5 @@ ferry 1557 3114 24 s
 ferry 1558 3116 24 s
 exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
 bash: line 1: 13360 Killed                  SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:4 > render-out/boats3/englishship-4.log 2>&1
+exit 137  mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
+bash: line 1: 24644 Killed                  SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft dutchship:1:test > render-out/boats3draft/dutchship-1.log 2>&1
