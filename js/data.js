@@ -82,8 +82,8 @@ export const UNITS = {
   horseman: {
     name: 'Horseman', hp: 75, atk: 8, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
     cls: 'cav', cost: { food: 70, iron: 30 }, time: 18, radius: 0.36, space: 0.60,
-    bonus: { archer: 2, villager: 1.5 },
-    desc: 'Fast raider. Runs down archers.',
+    bonus: { archer: 2, villager: 1.5 }, open: { gun: 1.5 }, // open: only in open matches
+    desc: 'Fast raider. Runs down archers and the men at the engines.',
   },
   chariot: {
     name: 'War Chariot', hp: 95, atk: 8, range: 4.5, cooldown: 1.8, speed: 3.4, los: 7, pop: 2,
@@ -94,7 +94,7 @@ export const UNITS = {
     name: 'War Elephant', hp: 330, atk: 20, armor: 2, range: 0.8, cooldown: 2.2, speed: 1.7, los: 5, pop: 3,
     cls: 'elephant', cost: { food: 180, iron: 80 }, time: 34, radius: 0.62, space: 1.05, splash: 1.0,
     bonus: { building: 2.5 },
-    desc: 'Tramples foot soldiers and breaks walls. Slow and costs a lot.',
+    desc: 'Breaks walls and tramples foot soldiers. Slow and costs a lot.',
   },
   // ---- Age 2
   guardsman: {
@@ -110,8 +110,8 @@ export const UNITS = {
   // ---- Age 3
   rajput: {
     name: 'Rajput Horseman', art: 'horseman', age: 3, hp: 135, atk: 13, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.5, los: 6, pop: 1,
-    cls: 'cav', cost: { food: 90, iron: 60 }, time: 23, radius: 0.36, space: 0.60, bonus: { archer: 1.8, villager: 1.5 },
-    desc: 'Heavy rider with a straight sword. Beats archers and swordsmen. Keep him away from spears.',
+    cls: 'cav', cost: { food: 90, iron: 60 }, time: 23, radius: 0.36, space: 0.60, bonus: { archer: 1.8, villager: 1.5 }, open: { gun: 1.5 },
+    desc: 'Heavy rider with a straight sword. Beats archers, swordsmen and the men at the engines. Keep him away from spears.',
   },
   cholaguard: {
     name: 'Chola Spearman', art: 'guardsman', age: 3, hp: 125, atk: 9, armor: 2, range: 0.7, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
@@ -633,12 +633,18 @@ export const UNITS = {
   mahashila: {
     name: 'Mahashilakantaka', art: 'stonethrower', own: true, unseen: true, age: 2, hp: 170, atk: 30, armor: 2, range: 8.5, cooldown: 8, speed: 0.9, los: 9, pop: 3,
     cls: 'gun', cost: { food: 40, wood: 160, stone: 60 }, time: 40, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.0, bonus: { building: 5 },
-    desc: 'It throws great stones, as the old Jain books tell. Breaks walls slowly. Helpless when the enemy is close.',
+    brief: 'Breaks walls, as the old Jain books tell.', desc: 'Breaks walls with great stones, as the old Jain books tell. Slow, and helpless when the enemy is close.',
+  },
+  // Rathamusala: a heavy cart with maces that turn; men push it from inside, no animal draws it (docs/weapons.md). front: it goes with the first rank
+  rathamusala: {
+    name: 'Rathamusala', art: 'mahashila', own: true, unseen: true, front: true, age: 2, hp: 230, atk: 15, armor: 4, range: 0.7, cooldown: 1.6, speed: 1.6, los: 6, pop: 3,
+    cls: 'gun', cost: { food: 60, wood: 170, iron: 90 }, time: 36, radius: 0.62, space: 1.15, splash: 1.0, bonus: { inf: 1.4 },
+    brief: 'Mows down men on foot, as the old Jain books tell.', desc: 'A heavy cart with turning maces, as the old Jain books tell. Mows down foot soldiers. Slow, poor against walls, and riders bring it down.',
   },
   thrower: {
     name: 'Stone Thrower', art: 'stonethrower', rest: 'mahashila', age: 3, hp: 170, atk: 34, armor: 2, range: 8.5, cooldown: 8, speed: 0.9, los: 9, pop: 3,
     cls: 'gun', cost: { food: 40, wood: 160, stone: 60 }, time: 40, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.0, bonus: { building: 5 },
-    desc: 'Throws heavy stones at walls and houses, far but slowly. Helpless when the enemy is close.',
+    brief: 'Breaks walls from far away, but slowly.', desc: 'Breaks walls and houses with heavy stones, from far away but slowly. Helpless when the enemy is close.',
   },
   // lob: the stone flies high and slowly. Pictures: tools/blender/stonethrower.py
   stonethrower: {
@@ -859,6 +865,11 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
     desc: 'Emperor for nine months. He comes when the battle is over.',
   },
+  surjanhada: {
+    name: 'Rao Surjan Hada', art: 'guardsman', hp: 135, atk: 13, armor: 2, range: 0.6, cooldown: 1.5, speed: 2.4, los: 6, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { archer: 1.8, villager: 1.5 },
+    desc: 'Lord of Bundi. He holds Ranthambore, and nobody harms him here.',
+  },
   duda: {
     name: 'Kunwar Duda', art: 'horseman', unarmed: true, hp: 400, atk: 1, armor: 2, range: 0.6, cooldown: 3, speed: 3.3, los: 7, pop: 1, hero: true, flees: 0.9,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
@@ -917,8 +928,8 @@ export const BUILDINGS = {
   },
   elephantpen: {
     name: 'Elephant Yard', size: 4, hp: 900, cost: { wood: 200, stone: 100 }, time: 50, los: 5, armor: 2,
-    trains: ['elephant', 'warelephant', 'cannon', 'mahashila', 'thrower'],
-    desc: 'War elephants, stone throwers and cannon.',
+    trains: ['elephant', 'warelephant', 'cannon', 'mahashila', 'rathamusala', 'thrower'],
+    desc: 'War elephants, stone throwers and cannon. They break walls.',
   },
   market: {
     name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true,

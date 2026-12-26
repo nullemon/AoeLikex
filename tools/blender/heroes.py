@@ -159,7 +159,7 @@ GEAR.update(
     aliquli=quilted('#2f5f56', '#17352f', '#e8c46a', skin='#cf9e6e', beard='short', tache='droop', hat='helmet', metal='#b9c3c9', spire=True, baldric=True, dagger=True, hem=.300),
     samrathemuking=mailed('#e0901c', '#8e1f2c', mail=pe.MAIL, skin='#a86c42', beard='short', tache='up', grey=True, hat='helmet', metal='#e2b34a', spire=True, torque=True, beads=True, cloak=True, dagger=True), samrathemuguard=mailed('#e6d6ae', '#8e1f2c', skin='#8f5832', beard='short', tache='up', hat='turban'),
     ugrasena=bare_king('#7e1c2e', skin='#9a6238', torso='bare', beard='short', tache='up', hat='turban', cloak=False, baldric=True, dagger=True),      # the kings of the south whom Samudragupta met: their names stand on the pillar at Allahabad, their looks are ours
-    nilarajaking=bare_king('#1f3f8a', skin='#7d4a2b', torso='bare', beard=None, tache='thin', hat='band', cloak=False, shins='anklet', dhoti=edged('#2f5cc4', (.014, GLD), (.022, '#f4ead0'), (.010, GLD)), pleat=('#2f5cc4', '#1f3f8a')), nilarajadriver=dict(skin='#7e4a2a', torso='bare', dhoti=edged('#f4ead0', (.014, '#1f3f8a')), pleat=('#f4ead0', '#1f3f8a'), hem=.255, beard=None, tache='up', hat='wrap', trim=GLD, shins='anklet'),
+    nilarajaking=bare_king('#1f3f8a', skin='#7d4a2b', torso='bare', beard=None, tache='up', hat=None, cloak=False, torque=False, beads=False, shins='anklet', dhoti=edged('#2f5cc4', (.014, GLD), (.022, '#f4ead0'), (.010, GLD)), pleat=('#2f5cc4', '#1f3f8a')), nilarajadriver=dict(skin='#7e4a2a', torso='bare', dhoti=edged('#f4ead0', (.014, '#1f3f8a')), pleat=('#f4ead0', '#1f3f8a'), hem=.255, beard=None, tache='up', hat='wrap', trim=GLD, shins='anklet'),
     hastivarmanking=bare_king('#8e1f16', skin='#80502c', torso='bare', belly=True, beard='full', tache='up', hat='turban', guards=True, dhoti=edged('#c4861c', (.014, GLD), (.024, '#8e1f16'), (.010, GLD)), pleat=('#c4861c', GLD)),
     vishnugopaking=bare_king('#1f3f73', skin='#8f5a34', cols=('#dcd3bd', '#e0b85a'), beard=None, tache='thin', hat='band', dhoti=edged(weave('stripe', 11, .1, '#f6ead0', '#2b5a9a', GLD), (.014, GLD), (.022, '#1f3f73'), (.008, GLD))), vishnugopaguard=bare_king('#2b5a9a', skin='#7a4628', torso='bare', beard='short', tache='up', hat='wrap', cloak=False, beads=False),
     valleykingking=dict(skin='#7a4a2a', torso='bare', dhoti=edged(weave('loz', 12, .046, '#4f6b2a', '#24381a', '#e0b45a'), (.014, GLD), (.022, '#8a4a1c'), (.008, GLD)), pleat=('#4f6b2a', '#d8b050'), hem=.262, beard=None, tache='none', grey=True, hat='band', trim='#b8862c', shawl=True, quiver=True, torque=True, beads=True, shins='anklet'),
@@ -377,14 +377,35 @@ def wound_turban(hd, cloth, stripe, high=.0):
     for y in (1, -1): ball(.0150, gold, hd, (.004, y * .068, -.036), (.8, .6, 1.1), seg=8)
 
 
-def hair_band(hd):
-    """King Nilaraja: long black curls on the shoulders and a thin gold band with one blue stone."""
-    jet, gold, blue = mat('#15100e', .8), mat('#f0b030', .3, .6), mat('#2456c0', .2); ball(.080, jet, hd, (-.010, 0, .048), (1.02, .93, .90), seg=22)
-    for k in range(-5, 6):
-        a = R(180 + k * 21)
-        for j in range(5): ball(.0225 - .0012 * j, jet, hd, ((.076 + .010 * j) * math.cos(a) - .006, (.068 + .012 * j) * math.sin(a), .020 - .034 * j), (1, 1, 1.15), seg=9)
-    tube(ringpts(.090, .080, .050, .008, n=30, cx=-.006), .0120, gold, hd, closed=True, seg=7); ball(.020, gold, hd, (.086, 0, .062), (.5, 1, 1.3), seg=10); ball(.0140, blue, hd, (.095, 0, .062), (.6, 1, 1.25), seg=8)
-    for y in (1, -1): tube([(.010 + .019 * math.cos(a), y * .074, -.034 + .019 * math.sin(a)) for a in (2 * math.pi * k / 14 for k in range(14))], .0062, gold, hd, closed=True, seg=6)
+def knot_crown(hd):
+    """King Nilaraja: the headdress of the carvings of Amaravati and Nagarjunakonda, shape only: the long hair drawn up into a great knot high at the left front, a cloth of white
+    and blue wound round the head and once round the knot, a gold thread beside it, a jewel over the brow. Heavy earrings. No hair hangs down."""
+    jet, jet2, gold, red, cream, blue, pearl = mat('#1d1512', .7), mat('#4a382e', .5), mat('#f0b030', .3, .6), mat('#b0202a', .25), mat('#f6ead0', .8), mat('#2f5cc4', .8), mat('#fdf8ea', .3)
+    ball(.077, jet, hd, (-.010, 0, .046), (1, .92, .86), seg=22)
+    for z, r_, t, m in ((.046, .0190, .016, cream), (.071, .0185, .022, blue), (.093, .0165, .026, cream)): tube([(-.008 + (.088 - (z - .04) * .30) * math.cos(a), (.078 - (z - .04) * .30) * math.sin(a), z + t * math.sin(a)) for a in (2 * math.pi * k / 30 for k in range(30))], r_, m, hd, closed=True, seg=8)
+    n = Vector((.42, .50, .76)).normalized(); c = Vector((.030, .034, .112)); u = n.cross(Vector((0, 0, 1))).normalized(); w = n.cross(u); q = n.to_track_quat('Z', 'Y').to_euler()
+    ball(.066, cream, hd, (-.014, -.004, .084), (1.02, .92, .62), seg=20); tube([(-.082, -.010, .070), (-.050, -.012, .114), (-.004, -.004, .128), (.030, .010, .124)], [.010, .014, .014, .010], blue, hd, seg=8)      # the cloth covers the head behind the knot
+    g = joint(hd, tuple(c)); g.rotation_euler = q      # everything on the knot is built along its own axis
+    ball(.060, jet, g, (0, 0, .046), (1.10, 1.10, .92), seg=20)
+    for k in range(9): a = R(k * 40); tube([(.0655 * math.cos(b) * math.cos(a + b * .55), .0655 * math.cos(b) * math.sin(a + b * .55), .046 + .0545 * math.sin(b)) for b in (-.5 + 1.95 * i / 9 for i in range(10))], .0052, jet2, g, seg=5)      # strands wound up to the top
+    tube(ringpts(.049, .049, .008, n=22), .0165, cream, g, closed=True, seg=8); tube(ringpts(.0665, .0665, .046, .020, n=26), .0095, blue, g, closed=True, seg=7); tube(ringpts(.0575, .0575, .070, .020, n=26), .0050, gold, g, closed=True, seg=6)
+    ball(.0135, gold, g, (0, 0, .102), seg=10)
+    beads([(-.006 + .106 * math.cos(a), .095 * math.sin(a), .034 + .014 * math.sin(a)) for a in (2 * math.pi * k / 40 for k in range(41))], .0075, ('#ffd977', '#fdf8ea'), hd, .017)
+    loft([(0, .005, .016), (.024, .007, .023), (.052, .005, .013), (.074, .002, .002)], gold, hd, loc=(.100, 0, .030), rot=(0, -6, 0), sub=3, seg=12); ball(.0125, red, hd, (.108, 0, .056), (.6, 1, 1.25), seg=10)
+    for y in (1, -1): ball(.0190, gold, hd, (.004, y * .072, -.040), (.75, .6, 1.2), seg=10); ball(.0085, pearl, hd, (.004, y * .076, -.066), seg=8)
+
+
+def bead_strings(sp):
+    """King Nilaraja: three separate strings of beads, the skin showing between them; the longest carries a gold drop."""
+    for z0, z1, r, cols in ((.268, .236, .0095, ('#fdf8ea',)), (.264, .178, .0098, (GLD, GLD, '#b0202a')), (.258, .112, .0095, ('#fdf8ea', '#2456c0'))):
+        beads([on(a, z0 - (z0 - z1) * ((1 + math.cos(R(a) * 1.0)) / 2) ** 2.2 if abs(a) < 180 else z0, .015) for a in range(-150, 151, 10)], r, cols, sp, .0175)
+    gold = mat('#f0b030', .3, .6); ball(.0175, gold, sp, on(0, .092, .017), (.55, 1, 1.3), seg=10); ball(.0085, mat('#b0202a', .25), sp, on(0, .092, .028), (.6, 1, 1.2), seg=8)
+
+
+def shoulder_cloth(sp, pel):
+    """King Nilaraja: a light white cloth with a blue and gold edge over the left shoulder; one end hangs before the breast at the side, the other down the back."""
+    pat = lambda x, d: C('#2f5cc4') if x < .12 or x > .88 else C(GLD) if x < .19 or x > .81 else C('#f6efdc')
+    pe.ribbon([on(a, z, g) for a, z, g in ((52, -.020, .034), (50, .050, .028), (52, .120, .022), (60, .190, .018), (76, .246, .018), (98, .268, .018), (124, .244, .022), (142, .180, .026), (150, .100, .030), (154, .020, .036), (156, -.050, .044))], .088, pat, sp, .013, 3, nx=17)
 
 
 def pallava_crown(hd):
@@ -434,7 +455,7 @@ def dress(J, role, sp, pel, hd):
     if role == 'achyutaking': topknot(hd, '#4a3f8a'); circlet(hd)
     if role == 'nagasena': J['after'] = gu.lance_flag
     if role == 'ugrasena': wound_turban(hd, '#e0a11c', '#7e1c2e'); gold_belt(sp); armlets(J); broad_collar(sp, (GLD, '#fdf8ea'), 2)
-    if role == 'nilarajaking': hair_band(hd); armlets(J); broad_collar(sp, ('#fdf8ea', GLD, '#2456c0'), 3); J['tall'] = 1.12
+    if role == 'nilarajaking': knot_crown(hd); armlets(J); bead_strings(sp); shoulder_cloth(sp, pel); J['tall'] = 1.12
     if role == 'hastivarmanking': wound_turban(hd, '#8e1f16', '#f0b83c'); big_moustache(hd); armlets(J); broad_collar(sp, (GLD, '#b0202a'), 3); J['tall'] = 1.10
     if role == 'vishnugopaking': pallava_crown(hd); armlets(J); J['tall'] = 1.06
     if role == 'valleykingking': forest_hair(hd); armlets(J); broad_collar(sp, ('#b3341c', '#f0d99a', '#2f6b4a'), 3); J['tall'] = 1.06
@@ -645,7 +666,7 @@ if WHO_ in CAR:      # a chariot: his own driver, a pair of his own horses, his 
     X.Mounted = car_rider
 
 
-PLUM = ('bairamkhan', 'mahdi', 'kartalabkhan', 'jagannath', 'kirtipala', 'khanofkara', 'achyuta')      # who wear plum or purple cloth
+PLUM = ('bairamkhan', 'mahdi', 'kartalabkhan', 'jagannath', 'kirtipala', 'khanofkara', 'achyuta', 'husain')      # who wear plum or purple cloth
 
 
 def keep_plum(unpink):
