@@ -594,3 +594,4 @@ mkdir -p render-out/ponda1 && for w in bank_n bank_n_a bank_n_b bank_n_c; do SAM
 mkdir -p render-out/ponda1 && for w in ditch_e_full ditch_e_full_a ditch_e_full_b; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:1
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:6
+mkdir -p render-out/boats2draft && for w in englishship; do SAMPLES=12 FR=0,3,7,14,17 python3 tools/blender/boats.py render-out/boats2draft $w:0 > render-out/boats2draft/$w-0.log 2>&1 || exit 1; done
