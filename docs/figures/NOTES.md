@@ -129,6 +129,12 @@ Remaking `achyutavariyar`: in `kerala.py` and `footheroes.py` he is still called
 - **Guessed, ours:** his face, the grey moustache, the shape of the turban, the cut of the coat, the wooden seat, the white and red sunshade, the red cloth with a gold edge, the driver and the man with the sunshade.
 - No writing, no crescent, no sign of any faith; the seat has closed boards between four posts, no crossed rails.
 
+## The Cart from Jinji (`jinjicart`, `tools/blender/carts2.py`), for the siege of Vellore, 1677 to 1678
+
+Two men pull and two push; no ox, no arms. Load: rice in sacks, dressed stone, round wood, as the text of the game says, and a rolled blanket in the owner's colour. Animations as `jarcart` and `supplycart`: idle, walk (8), and `left` = `die` = the cart standing alone, whole, nobody hurt; no `rot`, since the mission takes the cart away and nobody dies.
+All of its looks are our own guess. For the builder: in `js/data.js` the unit `jinjicart` takes `art: 'jinjicart'` in place of `'supplycart'`; `js/sprites.js` needs a line for it in the table where `supplycart: [0, 0, 74, 100]` stands. The wheel turns 0.75 of a tile's length in one round of `walk`, as with `jarcart`.
+Not so good: seen from straight ahead the load hides the men behind it up to the chest.
+
 ## Tipu Sultan's campaign, 1780 to 1792 (group D)
 
 What is done and what is open: `STATE-2.md`. Source: `docs/writing/tipu/figures.md` (text only; no picture was opened). Dress: `tools/blender/mysore.py`.

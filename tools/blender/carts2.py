@@ -1,6 +1,6 @@
-"""Two loads of the Chola campaigns, about 1020 to 1025, both moved by men and by no beast.
+"""Three loads moved by men and by no beast: two of the Chola campaigns, about 1020 to 1025, and one of the siege of Vellore, 1677 to 1678.
 
-    python3 tools/blender/carts2.py <outdir> <unit>:<dir>            one direction (0-7), every picture; <unit> is jarcart or wargate_rollers
+    python3 tools/blender/carts2.py <outdir> <unit>:<dir>            one direction (0-7), every picture; <unit> is jarcart, wargate_rollers or jinjicart
     python3 tools/blender/carts2.py <outdir> <unit>:<dir>:0,3,9      a few pictures only
     python3 tools/blender/carts2.py <outdir> sheet:<unit>            all eight directions into the game's sheet and its list (assets/sprites)
     python3 tools/blender/carts2.py <outdir> look:<unit>[:<pictures>] what is rendered so far, enlarged and at the size of the game (<outdir>/look_<unit>.png)
@@ -10,6 +10,8 @@ jarcart: the Cart with the Jar. One plain large jar of earthenware for the water
   shaft, two push at the rail behind. Bare chests, short white waist cloths, white head cloths, no arms.
 wargate_rollers: the War Gate on Rollers. The gate of the kings of Srivijaya taken down: its two posts and its beam laid side by side on a sledge, the board of gilded leaves on
   top of them, all lashed with slanting ropes; the sledge runs over logs. Four soldiers without arms haul on two ropes.
+jinjicart: the Cart from Jinji, for the camp of Chhatrapati Shivaji Maharaj's men before Vellore. The same two-wheeled cart with rice in sacks, dressed stone and round wood (that is
+  what the game says it brings), a rolled blanket in the owner's colour on top. Four men of the camp without arms, small turbans, waist cloths to the knee. All of it is our own guess.
 Sets as powderload (guns2.py): idle, walk (8), and 'left' = 'die' = the load standing alone, whole, nobody hurt.
 
 What is known and what is ours. We could not open any book or page while this was made.
@@ -27,12 +29,14 @@ from horse import DYE as D, Kit, METAL, TIMBER, CLOTH
 from people import edged, walk, NW, GLD, CRM
 from guns2 import K_, spoked, STRIDE, WHITE, PI2
 
-UNITS = ('jarcart', 'wargate_rollers')
+UNITS = ('jarcart', 'wargate_rollers', 'jinjicart')
 # ------------------------------------------------------------------ the men
 _plain = lambda skin, **k: {**dict(skin=skin, torso='bare', hip=edged(WHITE, (.014, TEAM)), dhoti=edged(WHITE, (.010, '#c9b27a')), pleat=(WHITE, '#cdbf9e'), hem=.190, beard=None, tache='thin', hat='pagri', cloth='#efe6cf', plain=True,
                                    trim='#c9b27a', barefoot=True), **k}
 _guard = lambda skin, **k: {**pe.GEAR['cholaguard'], 'skin': skin, **k}
+_camp = lambda skin, cloth, **k: _plain(skin, **{**dict(hem=.170, tache='up', cloth=cloth, hip=edged(TEAM, (.014, WHITE))), **k})      # a man of a Maratha camp
 WEAR = dict(jarcart=dict(p1=_plain('#7e4a2a'), p2=_plain('#8a5530', tache='up'), b1=_plain('#70411f', tache='none'), b2=_plain('#85502c')),
+            jinjicart=dict(p1=_camp('#8a5530', '#c9482a'), p2=_camp('#7e4a2a', '#efe6cf', tache='thin'), b1=_camp('#935a34', '#efe6cf', beard='short'), b2=_camp('#85502c', '#d8952c')),
             wargate_rollers=dict(h1=_guard('#8f5630'), h2=_guard('#7e4a2a', beads=False), h3=_guard('#85502c', tache='up'), h4=_guard('#935a34', beads=False, tache='none')))
 for _u, _w in WEAR.items():
     for _k, _g in _w.items(): n_ = _u + '_' + _k; pe.GEAR[n_] = _g; pe.KIN[n_] = 'loader'; pe.OWN = (*pe.OWN, n_); gu.ARMS[n_] = gu.ARMS['loader']      # as the men of guns2: what a loader carries is never shown here
@@ -77,8 +81,9 @@ class JarCart(Load):
     men = (('p1', 1.10, .50, 0, 17, {'R': (1.16, .275, .305)}, 16), ('p2', 1.10, -.50, 4, 17, {'L': (1.16, -.275, .305)}, -20),
            ('b1', -1.03, .21, 2, 24, {'L': (-.63, .30, .40), 'R': (-.63, .12, .40)}, 10), ('b2', -1.03, -.21, 6, 24, {'L': (-.63, -.12, .40), 'R': (-.63, -.30, .40)}, -14))
 
-    def build(self):
-        RW, wy = self.RW, self.wy; c = self.car = joint(self.root, (0, 0, RW)); W, Cc, S = Kit(), Kit(), Kit(); wood, pale, iron = K_('#6e4424'), K_('#94683a'), K_('#3d4247'); rnd_ = random.Random(7)
+    def frame(self):
+        """The bare cart: wheels, bed, rails, shafts, and the two props it stands on when it is left."""
+        RW, wy = self.RW, self.wy; c = self.car = joint(self.root, (0, 0, RW)); W = Kit(); wood, pale, iron = K_('#6e4424'), K_('#94683a'), K_('#3d4247')
         self.wheels = [spoked(c, y, wy, RW, 10, lambda k: wood * (1.08 if (k // 9) % 2 else .92), K_('#4a4e52'), lambda k: pale, wood * .9, iron * 1.3) for y in (1, -1)]
         W.lathe((0, -(wy + .06), 0), (0, 1, 0), [(0, .036, wood), (2 * wy + .12, .036, wood)], 8)
         for k in range(6): y = -.30 + .12 * k; beam(W, (-.58, y, .075), (.58, y, .075), .112, .036, (pale, pale * .85, pale * 1.1)[k % 3])      # the bed
@@ -86,7 +91,12 @@ class JarCart(Load):
             W.tube([(-.58, y * .30, .045), (.58, y * .30, .045), (.95, y * .285, .16), (1.42, y * .275, .30)], .028, wood, 7)      # frame and shaft in one pole
             for x in (-.50, -.17, .17, .50): W.tube([(x, y * .33, .06), (x, y * .365, .27)], .018, wood, 6)      # four stakes, one rail: a fence, no single post under a bar
             W.tube([(-.56, y * .365, .26), (.56, y * .365, .26)], .018, pale, 6); W.tube([(-.58, y * .27, .06), (-.63, y * .27, .42)], .021, wood, 6)
-        W.tube([(1.41, .275, .30), (1.41, -.275, .30)], .023, pale, 7); W.tube([(-.63, .34, .40), (-.63, -.34, .40)], .022, pale, 7); W.make(TIMBER, c)
+        W.tube([(1.41, .275, .30), (1.41, -.275, .30)], .023, pale, 7); W.tube([(-.63, .34, .40), (-.63, -.34, .40)], .022, pale, 7); W.make(TIMBER, c); self.prop = joint(c); Q = Kit()
+        for y in (1, -1): Q.tube([(1.10, y * .28, .20), (1.17, y * .30, -RW)], .021, wood, 6)
+        Q.make(TIMBER, self.prop); return c
+
+    def build(self):
+        c = self.frame(); Cc, S = Kit(), Kit(); rnd_ = random.Random(7)
         # straw under and round the foot of the jar
         straw = [K_(h) for h in ('#a8893c', '#96782f', '#b99a4a', '#8a6c2a')]; z0 = .095
         for k in range(150):
@@ -106,14 +116,34 @@ class JarCart(Load):
             a = PI2 * k / 6; Cc.tube([(.150 * math.cos(a), .150 * math.sin(a), top - .08), (.24 * math.cos(a + .30), .24 * math.sin(a + .30), j0 + .615), (.322 * math.cos(a + .55), .322 * math.sin(a + .55), j0 + .49)], .010, rope, 5)
         for y in (1, -1):      # from the shoulder down to the rails, three a side, slanting the same way
             for x in (-.34, -.02, .30): a = math.atan2(y * .27, x - .10); Cc.tube([(.322 * math.cos(a), .322 * math.sin(a), j0 + .49), ((x + .10) * .5 + x * .5, y * .355, j0 + .30), (x + .14, y * .365, .27)], .010, rope, 5)
-        Cc.make(CLOTH, c); self.prop = joint(c); Q = Kit()
-        for y in (1, -1): Q.tube([(1.10, y * .28, .20), (1.17, y * .30, -RW)], .021, wood, 6)
-        Q.make(TIMBER, self.prop)
+        Cc.make(CLOTH, c)
 
     def moving(self, go, i, alone):
         s = math.sin(4 * math.pi * i / 8) if go else 0; self.car.rotation_euler = (0, R(.7 * s), 0)
         for w in self.wheels: w.rotation_euler = (0, R(self.turn * i / 8) if go else R(12), 0)
         for o in self.prop.children_recursive: o.hide_render = not alone
+
+
+class JinjiCart(JarCart):
+    unit = 'jinjicart'
+
+    def build(self):
+        c = self.frame(); W, G, Cc = Kit(), Kit(), Kit(); z0 = .095; rnd_ = random.Random(3)
+        bark = [K_(h) for h in ('#6b4a2e', '#7a5636', '#5e4028')]; cut = K_('#d0a468')      # round wood along the left side, the sawn ends pale
+        for k, (y, z, e) in enumerate(((.255, .055, .00), (.150, .055, .05), (.050, .055, -.04), (.205, .148, .03), (.100, .148, -.03))):
+            x0, x1, q = -.66 + e, .62 + e, bark[k % 3]; W.lathe((x0, y, z0 + z), (1, 0, 0), [(0, .001, cut), (0, .042, cut), (.003, .052, q), ((x1 - x0) / 2, .056, q * 1.1), (x1 - x0 - .003, .050, q), (x1 - x0, .040, cut), (x1 - x0, .001, cut)], 10)
+        W.make(TIMBER, c); grey = [K_(h) for h in ('#a39d92', '#b3ac9e', '#938d84')]      # dressed stone in front on the right
+        for k, (x, y, z) in enumerate(((.40, -.20, 0), (.16, -.20, 0), (.40, -.06, .0), (.38, -.18, .135), (.15, -.17, .135))): t = rnd_.uniform(-.01, .01); beam(G, (x - .11, y - t, z0 + z + .066), (x + .11, y + t, z0 + z + .066), .165, .128, grey[k % 3])
+        G.make(('#ffffff', .9), c); jute = [K_(h) for h in ('#cdb27c', '#bfa26a', '#d8c08e')]; tie = K_('#7a5a30')      # rice in sacks, stacked behind, each tied at the end that looks back
+        for k, (x, y, z, a, t) in enumerate(((-.30, -.17, .10, 0, .24), (-.32, .15, .30, 4, .24), (-.30, -.16, .29, -5, .24), (.16, .13, .30, 3, .24), (-.20, -.01, .46, 2, .25))):
+            u = Vector((-math.cos(R(a)), math.sin(R(a)), 0)); q = jute[k % 3]
+            W2 = Kit(); W2.lathe((0, 0, 0), (0, 0, 1), [(-t, .001, q), (-t, .06, q), (-t + .03, .125, q), (-t * .4, .150, q), (t * .3, .152, q), (t * .75, .120, q), (t * .95, .045, tie), (t * 1.04, .040, tie), (t * 1.22, .075, q * .9), (t * 1.22, .001, q * .7)], 14)
+            j = joint(c, (x, y, z0 + z)); j.rotation_euler = u.to_track_quat('Z', 'Y').to_euler(); W2.make(CLOTH, j); j.scale = (1, 1, 1)
+        rope = D['cream'] * .62; T = D['team']      # a blanket rolled up across the front of the sacks
+        Cc.lathe((.18, -.30, z0 + .50), (0, 1, 0), [(0, .001, T * .7), (0, .070, T * .8), (.01, .082, T), (.59, .082, T), (.60, .070, T * .8), (.60, .001, T * .7)], 14)
+        for y in (-.17, .17): Cc.tube([(.18 + .088 * math.cos(a), y, z0 + .50 + .088 * math.sin(a)) for a in (PI2 * k / 14 for k in range(14))], .010, rope, 5, closed=True)
+        for x in (-.44, -.10): Cc.tube([(x, -.365, .27), (x + .03, -.33, z0 + .32), (x + .07, -.17, z0 + .60 if x > -.2 else z0 + .59), (x + .11, .15, z0 + .61 if x > -.2 else z0 + .60), (x + .15, .32, z0 + .36), (x + .18, .365, .27)], .011, rope, 5)      # two ropes over all, slanting the same way
+        Cc.make(CLOTH, c)
 
 
 # ------------------------------------------------------------------ the war gate on rollers
@@ -177,7 +207,7 @@ class WarGate(Load):
         for o in self.ropes.children_recursive: o.hide_render = alone
 
 
-CLASS = dict(jarcart=JarCart, wargate_rollers=WarGate); ROOM = dict(jarcart=(330, 290, 160, 198), wargate_rollers=(400, 320, 196, 208))
+CLASS = dict(jarcart=JarCart, wargate_rollers=WarGate, jinjicart=JinjiCart); ROOM = dict(jinjicart=(330, 290, 160, 198), jarcart=(330, 290, 160, 198), wargate_rollers=(400, 320, 196, 208))
 
 
 def ready(unit):
