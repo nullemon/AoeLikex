@@ -205,3 +205,13 @@ All six standing things carry the colour of their side on a flag; the rocket car
 - `rainhut`: in `rises` and `hurts` scaffold and battens are lashed over one another, as with every house of the game.
 
 **Open: `basketboat` and `raft`.** Both are modelled and were test-rendered in direction 0 only (basket boat three pictures, raft one); nothing is in the sheets or the manifest. Layout meant for them, as the river ferry in `boats.py`: units, 8 directions, idle 4, walk 8. To finish: `python3 tools/blender/mysore2.py <out> basketboat:<0..7>`, then `sheet:basketboat`, then `proof:basketboat`; the same with `raft`. On a busy machine about 45 minutes for the basket boat and 80 for the raft, one process. Look first at: the raft in the other directions (the pole of the front man passes before the gun's muzzle in direction 0 and must not read as crossed with it), and its men when it moves (only the picture at rest was seen since they were moved).
+
+## The page of battle statistics: stone figures and signs. Script: `tools/blender/account_signs.py`
+
+In `assets/account/`, clear ground, light from the upper left; all of it is seen on `account-signs-draft.png`.
+
+- `man_a`, `horse_a`, `elephant_a` (red ochre) and `man_b`, `horse_b`, `elephant_b` (lapis blue): the foot soldier with the long shield, the swordsman on horseback and the war elephant of `frieze.py`, after the railing of Bharhut and the gateways of Sanchi, raised from the stone. They look to the right; the lower edge of each picture is the foot line. One scale for all: elephant 160 high, rider 134, man 136 to the tip of his spear. As on those reliefs the men are large beside the beasts.
+- `sign_food`, `wood`, `stone`, `gold`, `people`, `army`, `trained`, `lost`, `beat`, `raised`, `gone`, `razed`, `learned`, `age`, 104 x 104: sunk into the ground, the colour lies in the hollow, a thin lip of light stone runs round it, so they stand on stone and on leaf.
+- Known: dress, long shield, turbans and the elephant with archer and driver stand on the reliefs named. Ours: the signs, the colours rubbed in (the pigments are those of Ajanta: ochres, green earth, lapis, lime, umber) and that each army has one colour.
+
+What I do not like: `gone` is the weakest sign at 40 px (a ruin with a fallen beam); the woman in `people` has her hair before the second man's face.
