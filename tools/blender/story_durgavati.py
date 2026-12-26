@@ -92,7 +92,7 @@ def bazbahadur_truth_4(folder):
 def narrai_story_1(folder):
     """Rani Durgavati counts the men on the square before her palace, and it does not take long."""
     s = Scene('narrai_story_1', 5071); rani(s, (340, 1384), 1.04, far=((130, -640), (250, -620)), hands=('open', 'point'), turns=(.1, .0), tilt=4, seed=5072); s.pale = .92; one(s, 'officer1', (850, 1370), .92, True, tilt=6, seed=5073)
-    for i, (x, y, k, w) in enumerate(((1060, 1330, .56, 'spear'), (1220, 1330, .56, 'bow'), (1380, 1330, .56, 'spear'), (1540, 1330, .56, 'bow'), (1140, 1240, .46, 'bow'), (1290, 1240, .46, 'spear'), (1430, 1240, .46, 'bow'))): s.pale = .92 - .08 * (y < 1300); gonds(s, ((x, y, k, True, w),), 5074 + i)
+    for i, (x, y, k, w) in enumerate(((1045, 1330, .56, 'spear'), (1190, 1330, .56, 'bow'), (1354, 1330, .56, 'spear'), (1492, 1330, .56, 'bow'), (1120, 1240, .46, 'bow'), (1262, 1240, .46, 'spear'), (1424, 1240, .46, 'bow'))): s.pale = .92 - .08 * (y < 1300); j = ((-124, -620), (-150, -765)); one(s, 'gond', (x, y), k, True, j, ((104, -630), (140, -510)), (held(s, (x, y), k, True, j, 560), 'open'), (.0, .1), head=dict(moustache='thin', tone=.03), seed=5074 + i) if w == 'bow' else gonds(s, ((x, y, k, True, w),), 5074 + i)          # the bow stands in the near hand, where the next man does not hide it
     s.pale = .6; pl.wall(s, (900, 1150), (1660, 1150), 170, 170, 5, .14, 'round', 50, 2.8, 4); s.pale = 1.; s.dust(1010, 1100, .24); far_(s, [990, 980, 994, 976, 990, 980, 994]); GR(s, 1398); end(s, folder, 360, 95)
 def narrai_story_2(folder):
     """Old Adhar lifts both hands to ask her to wait, and Rani Durgavati puts on her helmet."""

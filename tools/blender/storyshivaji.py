@@ -386,7 +386,7 @@ def shivaji_nr4_story_1(folder):
 def shivaji_nr4_story_2(folder):
     """Shiva Kashid sits down in the first palanquin and sets the king's turban straight; Shivaji Maharaj lays a hand on his arm."""
     s = Scene('shivaji_nr4_story_2', 402); king(s, (536, 1350), .98, False, 'stand', 5, ((-50, -620), (40, -540)), ((140, -620), (256, -470)), ('fist', 'open'), (.2, .1), face=maharaj(30, 'small'), coat=.16, skirt=.08, pattern=None, sash=0., sword=True, seed=4)
-    inn = lambda s: king(s, (930, 1190), .80, True, 'sit', 0, ((-90, -200), (-150, -74)), ((190, -400), (112, -534)), ('fist', 'open'), (0, -.1), face=maharaj(29, 'plume', .5), seed=8, beads=True)
+    inn = lambda s: king(s, (930, 1190), .80, True, 'sit', 0, ((-90, -200), (-150, -74)), ((196, -404), (88, -500)), ('fist', 'open'), (0, 0), face=maharaj(29, 'plume', .5), seed=8, beads=True)
     pl.litter(s, 960, 1520, 1.30, .08, 0., inside=inn); s.pale = .6; mavala(s, (1480, 1300), .74, True, 'stand', 0, ((30, -590), (50, -470)), ((60, -600), (90, -480)), dress='dhoti', coat=0., seed=7, jewel=False); mavala(s, (1330, 1280), .70, True, 'stand', 0, ((30, -590), (50, -470)), None, dress='dhoti', coat=0., seed=9, moustache='thin', jewel=False)
     s.pale = .5; pl.gate(s, 700, 1230, 620, 'maratha', .8); s.pale = 1.; s.ground(1366, 40, 1600, 12, .4); pl.splashes(s, 1390, 60, 1580, 22); pl.night(s, .34, 1150, None, 0, ((930, 900, 300),)); pl.rain(s, 330, .22); s.save(folder, 1404, 1438)
 def shivaji_nr4_story_3(folder):
