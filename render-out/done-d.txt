@@ -405,3 +405,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaray
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story raichur_truth_1
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/story_krishnadevaraya.py render-out/story udayagiri_story_3
 mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=8,2 python3 tools/blender/boats.py render-out/boatdraft $w:1 > render-out/boatdraft/$w-1.log 2>&1 || exit 1; done
+mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=8 python3 tools/blender/boats.py render-out/boatdraft $w:7 > render-out/boatdraft/$w-7.log 2>&1 || exit 1; done
