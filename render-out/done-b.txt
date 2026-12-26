@@ -687,3 +687,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw r
 OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft ranthambore_story_1 ranthambore_story_2 ranthambore_story_3 ranthambore_truth_1
 OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft lastgate_truth_2 lastgate_truth_3 lastgate_truth_4
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_story_1
+OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft bayana_story_1 bayana_story_2 bayana_story_3 bayana_truth_1
