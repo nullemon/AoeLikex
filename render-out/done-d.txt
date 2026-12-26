@@ -485,3 +485,4 @@ CAST=/tmp/introriv40_11 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story colachel_truth_1
 mkdir -p render-out/lookout && python3 tools/blender/rise.py render-out/lookout lookout_a2
 mkdir -p render-out/gold && python3 tools/blender/stages.py render-out/gold iron3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story bareearth_truth_3
