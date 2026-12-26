@@ -7,6 +7,7 @@ import { AI } from './ai.js';
 import { REGIONS, LINES, regionOf, taleOf, riverFrom } from './regions.js';
 import { AGES, BUILDINGS, PLAYERS, LANDS, REALMS, RES_LABEL, realmTale, costOf, wear } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
+import { LEVEL_NAME, LEVEL_SAYS } from './levels.js';
 import { boast, hacking } from './kingdoms.js';
 import { roar } from './fortworks.js';
 import { Sprites } from './sprites.js';
@@ -193,6 +194,7 @@ const app = {
       if (seen && (ev.type === 'hit' || ev.type === 'shoot')) this.cries.blow(g, ev.type === 'hit' ? ev.from : ev.by);
       switch (ev.type) {
         case 'bleed': if (seen) { const n = R.bits.bleed(ev); if (n) a.play(n, ev.x, ev.y); } break;
+        case 'timber': if (seen) a.play(R.bits.timber(ev), ev.x, ev.y); break;
         case 'hit':
           if (seen && !ev.flesh) a.play(R.bits.strike(g, ev), ev.x, ev.y);
           if (seen && ev.heavy) R.bits.stamp((ev.x + ev.sx * 2) / 3, (ev.y + ev.sy * 2) / 3);
@@ -200,7 +202,7 @@ const app = {
         case 'shoot': if (ev.sound === 'greatgun') roar(a, ev.x, ev.y); else if (seen) a.play(ev.sound || 'shoot', ev.x, ev.y); break;
         case 'hunt': if (seen) a.play('shoot', ev.x, ev.y); break;
         case 'found': case 'fell': if (seen) this.life.voice(ev); break;
-        case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen && ev.wreck) R.bits.wreck(ev.x, ev.y); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' ? 'gunfall' : 'death', ev.x, ev.y); break;
+        case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen && ev.wreck) R.bits.wreck(ev.x, ev.y); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' || ev.cls === 'boat' ? 'gunfall' : 'death', ev.x, ev.y); break;
         case 'collapse':
           if (seen) { R.bits.crumble(ev); a.play('collapse', ev.x, ev.y); }
           break;
@@ -216,7 +218,7 @@ const app = {
           R.ping(ev.x, ev.y, '#f3c95b'); a.play('lookout');
           break;
         }
-        case 'noroom': if (ev.owner === 0) this.ui.toast('No more room inside'); break;
+        case 'noroom': if (ev.owner === 0) this.ui.toast(ev.what ? `No more room inside the ${ev.what}` : 'No more room inside the building'); break;
         case 'spent': this.ui.toast(`${{ wood: 'The trees here are cut down', food: 'The food here is used up', gold: 'The gold here is dug out', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[ev.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. The villagers wait: the Idle button finds them.`, '', 8000, [ev.x, ev.y]); R.ping(ev.x, ev.y, '#f3c95b'); break; // a quiet notice, no sound
         case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
@@ -230,13 +232,15 @@ const app = {
           break;
         }
         case 'learned': if (ev.owner === 0) { const m = IMPROVEMENTS[ev.what]; this.ui.toast(`${m.name}: ${m.does.toLowerCase()} from now on.`, '', 6000); a.play('trained'); } break;
-        case 'farmSpent': if (ev.owner === 0) this.ui.toast('A farm is spent and there is no wood to reseed it'); break;
+        case 'farmSpent': if (ev.owner === 0) this.ui.toast('A rice field is harvested, and there is no wood to sow it again (60)'); break;
         case 'attacked': {
           if (ev.owner !== 0) break; const near = Math.hypot(ev.x - this.trouble[0], ev.y - this.trouble[1]) <= 25, still = g.time - this.struck; if (near) this.struck = g.time;
-          if (ev.owner === 0 && (g.time - this.lastAlarm > 10 || Math.hypot(ev.x - this.trouble[0], ev.y - this.trouble[1]) > 25)) { // silent for ten seconds, unless it is somewhere else
+          this.alarms = (this.alarms || []).filter((q) => g.time - q.t < 40 && g.time >= q.t); const told = this.alarms.some((q) => Math.hypot(ev.x - q.x, ev.y - q.y) <= 25); // each place is named once in 40 seconds, however long the fight there lasts
+          if (ev.owner === 0 && !told) {
             this.lastAlarm = this.music.alarm = g.time;
             this.trouble = [ev.x, ev.y]; this.struck = g.time;
-            this.ui.toast(ev.building ? 'Your buildings are under attack' : 'Your people are under attack', 'bad', 5000, this.trouble);
+            this.alarms.push({ x: ev.x, y: ev.y, t: g.time }); const fresh = this.alarms.filter((q) => g.time - q.t < 8).length; // several places at nearly the same time: one line for all of them
+            this.ui.toast(fresh > 1 ? `You are under attack in ${fresh} places` : ev.building ? 'Your buildings are under attack' : 'Your people are under attack', 'bad', 5000, this.trouble);
             R.ping(ev.x, ev.y, '#ff5a4d');
             if (g.time - this.horn > 8 && (!near || still > 15 || g.time - this.horn > 45)) { a.play('alarm'); this.horn = g.time; } // the conch calls at the first blow; while the same fight goes on, only every 45 seconds
           }
@@ -322,12 +326,16 @@ document.addEventListener('visibilitychange', () => { app.lastT = 0; if (documen
 window.addEventListener('pagehide', () => app.autosave());
 
 // ---- menus
+// what the chosen level means, in one line below the tale: for an open match what the player is given (js/levels.js), for a battle only how strong the enemy is
+const says = () => { const k = app.difficulty; $('foe-says').innerHTML = `<b>${LEVEL_NAME[k]}:</b> ${LEVEL_SAYS[k][app.play ? 1 : 0]}`; for (const o of document.querySelectorAll('[data-diff]')) o.title = LEVEL_SAYS[o.dataset.diff][app.play ? 1 : 0]; };
 for (const b of document.querySelectorAll('[data-diff]')) {
   b.addEventListener('click', () => {
     app.difficulty = b.dataset.diff;
     for (const o of document.querySelectorAll('[data-diff]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+    says();
   });
 }
+$('battles').addEventListener('click', () => setTimeout(says)); says();
 // open match: how wide the land is; colour: worn in battles too. Both are remembered for the next visit.
 const choice = (name, all, set) => {
   const buttons = [...document.querySelectorAll(`[data-${name}]`)], press = (v) => { set(v); for (const o of buttons) o.setAttribute('aria-pressed', +o.dataset[name] === v ? 'true' : 'false'); };
@@ -383,7 +391,7 @@ const ledger = (g) => {
 // Open matches won, by the strength of the enemy: they stand on the first screen.
 const WINS = 'age-of-india-wins', wins = () => { try { return JSON.parse(localStorage.getItem(WINS)) || {}; } catch (e) { return {}; } };
 const note = (level) => { const w = wins(); w[level] = (w[level] || 0) + 1; try { localStorage.setItem(WINS, JSON.stringify(w)); } catch (e) { /* storage unavailable */ } };
-{ const w = wins(), said = ['easy', 'standard', 'hard'].filter((k) => w[k]).map((k) => `${w[k]} ${k}`).join(', '), at = document.querySelector('[data-play=""] span'); if (said) at.lastChild.textContent = `Won: ${said}`; }
+{ const w = wins(), said = ['easy', 'standard', 'hard'].filter((k) => w[k]).map((k) => `${w[k]} ${LEVEL_NAME[k].toLowerCase()}`).join(', '), at = document.querySelector('[data-play=""] span'); if (said) at.lastChild.textContent = `Won: ${said}`; }
 app.saves = savesPanel(app, { freeze: () => freeze(app.game, app.ai), open: (s) => begin(s), close: () => app.showSaves(false) });
 const kept = newest(), clockText = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), many = SLOTS.filter((slot) => look(slot)).length;
 if (kept && many > 1) { // several: the list, with the newest one chosen

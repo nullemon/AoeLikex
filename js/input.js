@@ -1,4 +1,5 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
+import { touches } from './boatview.js';
 import { flora } from './flora.js';
 import { BUILDINGS } from './data.js';
 
@@ -17,7 +18,7 @@ export class Input {
     c.addEventListener('pointermove', (e) => this.move(e));
     c.addEventListener('pointerup', (e) => this.up(e));
     c.addEventListener('pointercancel', (e) => this.cancel(e));
-    c.addEventListener('contextmenu', (e) => e.preventDefault());
+    window.addEventListener('contextmenu', (e) => { if (this.game) e.preventDefault(); }); // a box may end over the bars
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
       const r = c.getBoundingClientRect();
@@ -66,6 +67,7 @@ export class Input {
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.dead || !g.shown(e)) continue;
       const [sx, sy] = R.project(e.x, e.y);
+      if (e.def.boat) { const [wx, wy] = R.pick(px, py); if (touches(e, wx, wy, touch ? 0.35 : 0.15) && sy > by) { by = sy; best = e; } continue; }
       const w = (9 + e.def.radius * 24) * z + pad, h = this.app.sprites.unitTop(e.type) * z;
       if (Math.abs(px - sx) <= w && py >= sy - h - pad && py <= sy + 8 * z + pad && sy > by) { by = sy; best = e; }
     }
@@ -151,7 +153,7 @@ export class Input {
     }
     const dx = x - p.x, dy = y - p.y;
     p.x = x; p.y = y;
-    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : 5)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order
+    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : 8)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order
     if (this.pinch) {
       const t = [...this.pointers.values()].filter((q) => q.type === 'touch');
       if (t.length >= 2) {
@@ -165,9 +167,8 @@ export class Input {
     }
     if (!p.moved) return;
     if (p.end && v.placing && v.placing.plan) { v.placing[p.end] = this.tileAt(x, y); this.planLine(); return; }
-    const panning = p.type === 'mouse' ? p.button !== 0 : !v.boxMode;
-    if (panning) { R.cam.x -= dx / R.cam.zoom; R.cam.y -= dy / R.cam.zoom; return; }
-    if (v.placing && p.type === 'mouse') { this.updateGhost(x, y); return; }
+    const panning = !(v.boxMode && p.button === 0) && (p.type !== 'mouse' || p.button !== 2 || v.placing); // the left button held moves the land, the right button held draws the box; after "Select" the left one draws it too
+    if (panning) { R.cam.x -= dx / R.cam.zoom; R.cam.y -= dy / R.cam.zoom; if (v.placing && p.type === 'mouse') this.updateGhost(x, y); return; }
     v.box = { x0: Math.min(p.sx, x), y0: Math.min(p.sy, y), x1: Math.max(p.sx, x), y1: Math.max(p.sy, y) };
   }
   cancel(e) {
@@ -189,7 +190,7 @@ export class Input {
         if (sx >= b.x0 && sx <= b.x1 && sy - 12 * R.cam.zoom >= b.y0 - 14 && sy - 12 * R.cam.zoom <= b.y1 + 14) list.push(o);
       }
       v.box = null;
-      this.setSelection(list, this.shift);
+      if (list.length || p.button !== 2) this.setSelection(list, this.shift); // an empty box of the right button leaves the chosen as they are
       if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
       return;
     }
@@ -271,7 +272,7 @@ export class Input {
         if (!ent.built || ent.hp < ent.maxHp) g.cmdBuild(vills, ent);
         else if (ent.type === 'farm') {
           const more = vills.length - g.ents.filter((e) => e.type === 'farm' && e.owner === 0 && e.built && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12 && !(g.farmBusy(e) && !vills.some((u) => u.id === e.worker))).length;
-          if (more > 0 && !g.ents.some((e) => e.type === 'berry' && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12)) this.app.ui.toast('One villager works each farm. Build more farms for the others.', 'bad');
+          if (more > 0 && !g.ents.some((e) => e.type === 'berry' && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12)) this.app.ui.toast('One villager works each field. Build more fields for the others.', 'bad');
           g.cmdGather(vills, ent);
         }
         else if (ent.def.dropsite) { for (const u of vills) if (u.carry) { u.order = { t: 'return', then: null }; u.path = null; } else g.cmdMove([u], wx, wy); }
@@ -370,7 +371,7 @@ export class Input {
 
   // Right click or tap on the own hall or a tower: those on foot go in. Villagers who have something to deliver or to mend do that first. False: nobody of these goes in.
   goIn(units, b, mark) {
-    const g = this.game, go = units.filter((u) => g.walksIn(u) && !(u.type === 'villager' && (b.hp < b.maxHp || (u.carry && b.def.dropsite)))), rest = units.filter((u) => !go.includes(u));
+    const g = this.game, go = units.filter((u) => g.walksIn(u, b) && !(u.type === 'villager' && b.def.boat ? 0 : u.type === 'villager' && (b.hp < b.maxHp || (u.carry && b.def.dropsite)))), rest = units.filter((u) => !go.includes(u));
     if (!go.length) return false;
     if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast('No more room inside'); this.app.audio.play('error'); return true; }
     g.cmdEnter(go, b);

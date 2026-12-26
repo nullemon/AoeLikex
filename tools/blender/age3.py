@@ -414,7 +414,7 @@ def house3():
 # ------------------------------------------------------------------ the palace
 def town():
     """Stone palace: a carved plinth with a row of elephants, an open hall of pillars, corner turrets, and an upper storey under a wagon roof."""
-    S = yard(1.94, 1.94, .06); F = .60; X, Y0, Y1 = 1.70, -.86, 1.72; cy, Y = (Y0 + Y1) / 2, (Y1 - Y0) / 2; flat(S, -1.92, 1.92, -1.92, Y0, .05, GRAN, .32)
+    X, GX, GY = H.hallsize(1.70, 1.94); wide = X > 1.9; S = yard(GX, GY, .06); F = .60; Y0, Y1 = -.86, 1.72; cy, Y = (Y0 + Y1) / 2, (Y1 - Y0) / 2; flat(S, .02 - GX, GX - .02, .02 - GY, Y0, .05, GRAN, .32)
     plinth(S, 0, cy, X + .06, Y + .06, .04, F - .04, GRAN, frieze=True); HH = 1.20; top = F + HH
     # inner walls, then the ring of pillars
     wx, wy0 = 1.18, -.14; hy = (Y1 - wy0) / 2; hc = wy0 + hy; S.wall(0, hc, wx, hy, F, top, SAND)
@@ -422,17 +422,17 @@ def town():
     for u in (-.78, .78): screen(S, u, wy0, F + .60, 'S', .34, .44)
     for u in (-.60, .0, .60): screen(S, wx, hc + u, F + .60, 'E', .30, .44)
     for u in (-1.1, -.46, .46, 1.1): pilaster(S, P3('S', 0, wy0), 'S', u, F, top, .09)
-    xs = (-1.58, -1.06, -.54, .54, 1.06, 1.58); ys = [Y0 + .12 + k * (2 * Y - .24) / 5 for k in range(6)]
+    cx_ = X - .12; xs = sorted({-cx_, -1.58, -1.06, -.54, .54, 1.06, 1.58, cx_}); ys = [Y0 + .12 + k * (2 * Y - .24) / 5 for k in range(6)]
     for u in xs: column(S, u, Y0 + .12, F, top - .05, .066)
-    for v in ys[1:]: column(S, 1.58, v, F, top - .05, .066)
-    S.add(0, Y0 + .12, top, 3.3, .14, .10, SAND); S.add(1.58, cy, top, .14, 2 * Y - .1, .10, SAND); S.add(-1.58, cy, top, .14, 2 * Y - .1, .10, SAND)
-    for a, b in ((-1.58, -.60), (.60, 1.58)): seat(S, a, Y0 + .05, b, Y0 + .05, F, .30)
+    for v in ys[1:]: column(S, cx_, v, F, top - .05, .066)
+    S.add(0, Y0 + .12, top, 2 * X - .1, .14, .10, SAND); S.add(cx_, cy, top, .14, 2 * Y - .1, .10, SAND); S.add(-cx_, cy, top, .14, 2 * Y - .1, .10, SAND)
+    for a, b in ((-cx_, -.60), (.60, cx_)): seat(S, a, Y0 + .05, b, Y0 + .05, F, .30)
     seat(S, X - .05, Y0 + .10, X - .05, Y1, F, .30)
     T = eave(S, 0, cy, X, Y, top + .05, .24, .16, kud=.42, r=.055); flat(S, -X, X, Y0, Y1, T, SLAB, .32)
     # parapet, corner turrets, upper storey
     tx, ty = X - .10, Y - .10; S.course(0, cy, tx, ty, [(0, T), (0, T + .05), (.03, T + .06), (.03, T + .09)], SAND, .34)
     merlons(S, (-tx + .5, cy - ty), (tx - .5, cy - ty), T + .08, w=.20, h=.20, t=.09); merlons(S, (tx, cy - ty + .5), (tx, cy + ty - .5), T + .08, w=.20, h=.20, t=.09)
-    for px, py in ((-tx + .24, cy - ty + .24), (tx - .24, cy - ty + .24), (tx - .24, cy + ty - .24)): S.course(px, py, .27, .27, [(0, T), (0, T + .10), (.02, T + .13)], PALE, .27); S.add(px, py, T + .115, .56, .56, .04, SLAB); pavilion(S, px, py, T + .13, .21, .50, .48, SAND)
+    for px, py in ((-tx + .24, cy - ty + .24), (tx - .24, cy - ty + .24), (tx - .24, cy + ty - .24)): pr = .06 if wide else 0; px -= math.copysign(pr, px); py += pr * (1 if py < cy else -1); S.course(px, py, .27 + pr, .27 + pr, [(0, T), (0, T + .10), (.02, T + .13)], PALE, .27); S.add(px, py, T + .115, .56 + 2 * pr, .56 + 2 * pr, .04, SLAB); pavilion(S, px, py, T + .13, .21 + pr, .50 + pr, .48 + pr, SAND)      # in the wide hall the corner turrets are its wings: larger, and further out
     rx, ry, U, uc = .98, .62, .86, cy + .20; plinth(S, 0, uc, rx + .02, ry + .02, T, .20, SAND, top=False); z = T + .18; shell(0, uc, rx, ry, z, z + U); box(2 * rx + .02, 2 * ry + .02, .10, (0, uc, z + .06), KAVI())
     for u in (-.94, -.66, -.22, .22, .66, .94): pilaster(S, P3('S', 0, uc - ry), 'S', u, z, z + U, .075)
     for u in (-.58, .0, .58): pilaster(S, P3('E', rx, uc), 'E', u, z, z + U, .075)
@@ -444,10 +444,10 @@ def town():
     barrel(S, 0, uc, zz, rx - .22, .43, .62, 'x', SLAB, 5, .075)
     # porch over the stairs, its arch facing the street
     pz = T + .02; S.course(0, Y0 + .06, .44, .20, [(0, pz), (0, pz + .06), (.05, pz + .09), (.05, pz + .13)], PALE, .3); S.add(0, Y0 + .06, pz + .06, .86, .38, .12, SAND); barrel(S, 0, Y0 + .08, pz + .12, .24, .38, .48, 'y', SLAB, 1, .06)
-    stairs(S, 0, -1.78, Y0 - .06, .92, F, 6)
+    SW, EX = (1.14, 1.38) if wide else (.92, 1.18); stairs(S, 0, -1.78, Y0 - .06, SW, F, 6)
     for q in (-1, 1):
-        S.course(q * 1.18, -1.46, .24, .34, [(.04, .04), (.04, .12), (0, .15), (0, .24), (.05, .27), (.05, .32)], GRAN, .4); S.add(q * 1.18, -1.46, .20, .46, .66, .22, GRAN); H.elephant(q * 1.18, -1.44, .32, .62, mat('#b8aa98', .8, noise=.14, scale=8))
-        lamp(q * .74, -1.72, .05, .62); bx = q * 1.76; column(S, bx, -1.74, .05, 1.70, .070, '', GRAN); S.lathe(bx, -1.74, 1.70, [(0, .14), (.05, .15), (.07, .09)], PALE, 12); bud(bx, -1.74, 1.77, .10); H.cloth(bx, -1.86, 1.46, .34, .80, tail=.16)
+        S.course(q * EX, -1.46, .24, .34, [(.04, .04), (.04, .12), (0, .15), (0, .24), (.05, .27), (.05, .32)], GRAN, .4); S.add(q * EX, -1.46, .20, .46, .66, .22, GRAN); H.elephant(q * EX, -1.44, .32, .62, mat('#b8aa98', .8, noise=.14, scale=8))
+        lamp(q * (SW / 2 + .28), -1.72, .05, .62); bx = q * min(X + .06, GX - .18); by = .20 - GY; column(S, bx, by, .05, 1.70, .070, '', GRAN); S.lathe(bx, by, 1.70, [(0, .14), (.05, .15), (.07, .09)], PALE, 12); bud(bx, by, 1.77, .10); H.cloth(bx, by - .12, 1.46, .34, .80, tail=.16)
     for u in (-.05, .75): H.cloth(X + .30, u, F + .24, .28, .40, 'y', tail=.12)
     S.done()
 
@@ -606,7 +606,7 @@ def elephantpen():
     D.pot(-1.56, .62, 1.3, '#a8502c'); D.pot(-1.58, .30, 1.0, '#8f4526'); S.done()
 
 
-THINGS = {'town_a3': dict(fn=town, size=4, up=330, side=250, colours=96), 'house_a3': dict(fn=house, size=2, up=200, side=130), 'house2_a3': dict(fn=house2, size=2, up=180, side=130), 'house3_a3': dict(fn=house3, size=2, up=230, side=130),
+THINGS = {'town_a3': dict(fn=town, size=H.HALLTILES, up=330, side=310, colours=96), 'house_a3': dict(fn=house, size=2, up=200, side=130), 'house2_a3': dict(fn=house2, size=2, up=180, side=130), 'house3_a3': dict(fn=house3, size=2, up=230, side=130),
           'storehouse_a3': dict(fn=storehouse, size=2, up=180, side=130), 'tower_a3': dict(fn=tower, size=2, up=280, side=270), 'barracks_a3': dict(fn=barracks, size=3, up=230, side=150), 'range_a3': dict(fn=archery, size=3, up=200, side=130),
           'stable_a3': dict(fn=stable, size=3, up=210, side=130), 'elephantpen_a3': dict(fn=elephantpen, size=4, up=290, side=170, colours=88)}
 if __name__ == '__main__': run(THINGS)

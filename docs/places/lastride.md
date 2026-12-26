@@ -25,3 +25,11 @@ That a load left on the ground draws the guards of a way out from their place, a
 
 ## Left out
 The river Pravara itself, which runs just south of our piece of land. The villages of the valleys: no unarmed people are in this battle. The temple on the fort Patta and the caves below it: nothing sacred is shown here. The oxen that carried the loads are led away and never harmed.
+
+## After the second reader (26 December 2026)
+From `docs/writing/REVIEW-shivaji-last.md`, which names the books and pages.
+- **"Because the fight was there"** (above) should read: because Grant Duff (p. 210) puts the fight near Sangamner. Sabhasad and the Jedhe chronicle name no place; Sarkar took Sangamner out of his later editions and writes "near Jalna". The true story names no place.
+- **The treasure:** Sarkar says that much of it had to be given up; Kincaid and Balkrishna say that it came home. The ending now says "much of the treasure".
+- **The loss:** the printed English letter (Rajapur, 30 December 1679, letter 467) has "above 5000 horse"; Sarkar quotes it as 4,000. The true story says "four or five thousand".
+- **Patta was renamed Vishramgad**, the place of rest, after this ride (Grant Duff p. 210, note).
+- **The month is settled:** a Bombay letter of 29 November 1679 (letter 447) knows him at Patta.

@@ -83,6 +83,7 @@ export const udayagiri = {
 
     // ---- grain on the northern slope
     T.food = Math.max(0, T.food - EATEN[lvl]); if (!T.food) once('empty', 'No smoke from their kitchens today. They are running out of food.', GATE); if (T.food > 78) once('full', 'The fort is filling up with grain. Stop the carriers!', DOOR, true);
+    if (F && g.time > 12 && once('paths', 'Their grain comes up the northern slope by two paths, the gully and the ridge. On each a white ring marks where your men can wait for the carriers.', PATHS[0].watch)) { ping(g, PATHS[1].watch); for (const q of PATHS) ping(g, q.line[0]); }
     if (F && g.time > T.next) {
       T.next = g.time + EVERY[lvl]; T.group++; const both = T.group % 4 === 0, first = (T.group + (g.seed % 2) + (T.group > 4 ? Math.floor(g.rnd() * 2) : 0)) % 2;
       for (const w of both ? [0, 1] : [first]) {
@@ -116,7 +117,7 @@ export const udayagiri = {
   acts(g) { const T = g.task, F = FACES[T.face], idle = F && mine(g, 0, 'stonecutter').filter((u) => !u.fled && far(u, F) > 7 && !(u.order && u.order.t === 'move')).length; return idle ? [{ key: 'on', label: `Stonecutters to rock ${T.face + 1}` }] : []; },
   act(g, key) { const F = FACES[g.task.face]; if (key === 'on' && F) g.cmdMove(mine(g, 0, 'stonecutter').filter((u) => !u.fled), F.foot.x, F.foot.y, false); },
 
-  rings(g) { const T = g.task, F = FACES[T.face], out = []; if (T.fall) out.push({ x: T.fall.x, y: T.fall.y, r: REACH, bad: true }); if (F) out.push({ ...F.foot, r: 2.6 }); else if (!T.out) out.push({ ...GATE, r: 7 }); if (F) for (const p of PATHS) out.push({ ...p.watch, r: 4, bad: mine(g, 1).some((u) => u.sack && !u.home && PATHS[u.way] === p) }); return out; },
+  rings(g) { const T = g.task, F = FACES[T.face], out = []; if (T.fall) out.push({ x: T.fall.x, y: T.fall.y, r: REACH, bad: true }); if (F) out.push({ ...F.foot, r: 2.6 }); else if (!T.out) out.push({ ...GATE, r: 7 }); if (F) for (const p of PATHS) out.push({ ...p.watch, r: 4, bad: mine(g, 1).some((u) => u.sack && !u.home && PATHS[u.way] === p) }, { x: p.line[0].x, y: p.line[0].y, r: 2.5, bad: true, small: 1 }); return out; }, // also where each path begins below: there the carriers come from
   tasks(g) {
     const T = g.task, F = FACES[T.face], cut = mine(g, 0, 'stonecutter').filter((u) => !u.fled), out = [], W = WORK[g.difficulty];
     if (F) { out.push({ text: `Rock ${T.face + 1} of ${FACES.length}: ${Math.round(((T.work || 0) / W) * 100)}%`, bar: (T.work || 0) / W }); const s = by(g, 0, F.foot, REACH + 0.6).filter((u) => u.def.cls === 'inf').length; out.push({ text: `Shields beside them: ${s}, need 6`, bad: s < 6 && T.hands > 0 }); }
@@ -126,13 +127,13 @@ export const udayagiri = {
   },
   risks: (g) => { const K = mine(g, 0, 'krishnadevaraya')[0]; return K ? [alive('Emperor Krishnadevaraya', K)] : []; },
 
-  truth: '<b>What happened at Udayagiri:</b> Emperor Krishnadevaraya lay before the fort for a year or more. The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before. He says that the fort was too strong to be taken except by hunger, and then that it was taken by force. An aunt of the king of Odisha was captured there. She was treated with respect, but she was a prisoner. The emperor brought the image of the deity from the temple on the hill to his capital, and built a new temple for it. Its ruins still stand at Hampi.',
+  truth: '<b>What happened at Udayagiri:</b> Emperor Krishnadevaraya lay before the fort for a year or more. The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before. He says that the fort was too strong to be taken except by hunger, and then that it was taken by force. The king of Odisha’s uncle, Tirumala Rautaraya, commanded the fort and was taken prisoner; a stone at Udayagiri names him. Nuniz speaks of an aunt of the king, who was treated with respect. The emperor brought the image of the deity from the temple on the hill to his capital, and built a new temple for it. Its ruins still stand at Hampi.',
   ending(g) {
     if (g.over === 'victory') return ['The road has reached the gate', 'The road had reached the gate, and the fort was taken. Those inside ate first.'];
-    if (g.task.end === 'grain') return ['The fort is full', 'So much grain had come in by the northern slope that they could laugh at any siege. Put men on both paths, and keep them there.'];
-    if (g.task.end === 'cutters') return ['No stonecutters are left', 'The stonecutters were gone, and the mountain was as steep as before. Give them shields before you give them orders.'];
-    if (g.task.end === 'spent') return ['Too few are left', 'Nobody was left to hold a shield. Let the wounded rest in the camp, and send others in their place.'];
-    return ['The Emperor is wounded and carried away', 'An emperor is not needed where stones fall. Let him watch from below.'];
+    if (g.task.end === 'grain') return ['The fort is full', 'So much grain had come in by the northern slope that they could laugh at any siege. Next time: put men on both paths, and keep them there.'];
+    if (g.task.end === 'cutters') return ['No stonecutters are left', 'The stonecutters were gone, and the mountain was as steep as before. Next time: give them shields before giving them orders.'];
+    if (g.task.end === 'spent') return ['Too few are left', 'Nobody was left to hold a shield. Next time: let the wounded rest in the camp, and send others in their place.'];
+    return ['Emperor Krishnadevaraya is wounded and carried away', 'An emperor is not needed where stones fall. Next time: let him watch from below.'];
   },
 };
 
@@ -149,6 +150,7 @@ const GOLD = { easy: 4, standard: 5, hard: 5 }, STAY = { easy: 240, standard: 20
 // GOLD: chests Timmarasu needs. STAY: seconds the army will stay without news. MORE: seconds a chest buys. CHEST: seconds between two chests. RAID: riders who come for the second chest. OUT: men of the first
 // sortie; GROW: more with each. AGAIN: seconds between two sorties. QUIET: so many on foot may be near the door by night. GUARD: the prince's guard. EXTRA: who joins it when nobody is loud at the barrier. BARRED: seconds the door stays barred after an alarm
 
+const CAMPLOST = 45; // seconds the enemy must hold the camp of Kondavidu before the day is lost
 export const kondavidu = {
   names: ['Vijayanagara', 'Odisha'], flags: ['vijayanagara', 'ganga'], weather: 'fair', nobuild: true, notrain: true, folk: false,
   land: ridge.with({
@@ -195,9 +197,9 @@ export const kondavidu = {
     for (const c of mine(g, 0, 'paychest')) {
       if (c.led) { walk(g, c, POST, 3); if (far(c, POST) < 5 || g.time > c.led + 40) leave(g, c); continue; }
       const own = by(g, 0, c, 6).length, foes = all.filter((u) => !u.fled && far(u, c) < 4.5).length;
-      if (far(c, TENTS) < 5) { leave(g, c); T.gold++; T.left = Math.min(STAY[lvl], T.left + MORE[lvl]); say(g, `A chest has reached the camp: ${T.gold} of ${GOLD[lvl]}.`); for (const u of all) if (u.raid === c.id) u.raid = -1; continue; }
+      if (far(c, TENTS) < 8) { leave(g, c); T.gold++; T.left = Math.min(STAY[lvl], T.left + MORE[lvl]); say(g, `A chest has reached the camp: ${T.gold} of ${GOLD[lvl]}.`); for (const u of all) if (u.raid === c.id) u.raid = -1; continue; }
       if (foes && !own) { c.alone = (c.alone || 0) + 1; if (c.order) g.cmdStop([c]); if (c.alone > 7) { c.led = g.time; T.lost++; say(g, 'A chest is led away to the south. It will pay other soldiers now.', true); ping(g, c); for (const u of all) if (u.raid === c.id) u.raid = -1; } }
-      else { c.alone = 0; if (foes || !own) { if (c.order) g.cmdStop([c]); if (!own && !foes && g.time > (T.wait || 0)) { T.wait = g.time + 30; say(g, 'A chest is waiting on the western road. It goes on only with soldiers beside it.', true); ping(g, c); } } else walk(g, c, TENTS, 3); }
+      else { c.alone = 0; if (foes || !own) { if (c.order) g.cmdStop([c]); if (!own && !foes && g.time > (T.wait || 0)) { T.wait = g.time + 30; say(g, `A chest is waiting ${far(c, TENTS) < 20 ? 'just outside the camp' : 'on the western road'}. It goes on only with soldiers beside it.`, true); ping(g, c); } } else walk(g, c, TENTS, 3); }
     }
     for (const u of all) if (u.raid) { // riders: to the chest; when it is gone, home
       const c = u.raid > 0 && g.byId.get(u.raid); if (!c || c.dead || c.led) { u.fled = true; walk(g, u, POST, 3); u.gone ??= g.time; if (far(u, POST) < 5 || g.time > u.gone + 40) leave(g, u); continue; }
@@ -213,7 +215,7 @@ export const kondavidu = {
     const out = all.filter((u) => u.sortie && !u.fled);
     for (const u of out) { if (T.open) { u.fled = true; u.sortie = 0; u.back = g.time; continue; } if (!u.order) { const foe = by(g, 0, u, 14).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); else if (far(u, TENTS) > 4) g.cmdMove([u], TENTS.x, TENTS.y, true); } }
     for (const u of all) if (u.back) { walk(g, u, { x: WGATE.x + 4, y: WGATE.y }, 2); if (far(u, WGATE) < 6 || g.time > u.back + 40) leave(g, u); }
-    const inCamp = out.filter((u) => far(u, TENTS) < 8).length, ours = by(g, 0, TENTS, 10).length; T.alone = inCamp && ours < inCamp ? T.alone + 1 : 0; if (T.alone === 6) { say(g, 'They are among the tents!', true); ping(g, TENTS); } if (T.alone > 20) return done('camp', 'defeat');
+    const inCamp = out.filter((u) => far(u, TENTS) < 8).length, ours = by(g, 0, TENTS, 10).length; T.alone = inCamp > 2 && ours < inCamp ? T.alone + 1 : Math.max(0, T.alone - 2); if (T.alone === 4) { say(g, 'They are among the tents, and they are more than our men there. Send soldiers back to the camp!', true); ping(g, TENTS); } if (T.alone > CAMPLOST) return done('camp', 'defeat'); // the camp is lost only when three or more of them stand in it, outnumber our men there, and do so for most of a minute
     guard(g, all.filter((u) => u.post && !u.hall && !u.sortie), 5);
 
     // ---- Timmarasu and his purse
@@ -253,7 +255,7 @@ export const kondavidu = {
   tasks(g) {
     const T = g.task, lvl = g.difficulty, out = [], foes = mine(g, 1), n = foes.filter((u) => u.sortie && !u.fled).length;
     if (T.open) return [{ text: `The prince’s guard: ${foes.filter((u) => u.hall && !u.fled).length} men`, bad: true }, 'Take Prince Virabhadra alive'];
-    if (!T.deal) { out.push({ text: `Gold for Timmarasu: ${T.gold} of ${GOLD[lvl]}`, bar: T.gold / GOLD[lvl] }); out.push({ text: `The army stays for ${clock(T.left)}`, bad: T.left < 60 }); const c = mine(g, 0, 'paychest').filter((u) => !u.led).length; if (c) out.push({ text: 'A chest is on the western road', bad: foes.some((u) => u.raid > 0) }); }
+    if (!T.deal) { out.push({ text: `Gold for Timmarasu: ${T.gold} of ${GOLD[lvl]}`, bar: T.gold / GOLD[lvl] }); out.push({ text: `The army stays for ${clock(T.left)}`, bad: T.left < 60 }); const c = mine(g, 0, 'paychest').filter((u) => !u.led).length; if (c) out.push({ text: 'A chest is on its way: ride beside it', bad: foes.some((u) => u.raid > 0) }); } if (T.alone > 3) out.push({ text: 'They hold the camp: drive them out', bar: T.alone / CAMPLOST, bad: true });
     else if (T.step < 4) out.push('Hold the camp. He is asking.');
     else if (g.time < T.dark + 24) out.push('Wait for the dark');
     else { out.push(T.alarm ? { text: `The door is barred: ${clock(T.alarm)}`, bad: true } : { text: `At the door: ${by(g, 0, EAST, AT).length} of ${PARTY}, on foot`, bar: Math.min(1, by(g, 0, EAST, AT).length / PARTY) }); out.push({ text: `Loud at the ditch: ${T.noise || 0}, need ${LOUD}`, bad: (T.noise || 0) < LOUD }); }
@@ -261,14 +263,14 @@ export const kondavidu = {
   },
   risks: (g) => { const K = mine(g, 0, 'krishnadevarayafoot')[0]; return [...(K ? [alive('Emperor Krishnadevaraya', K)] : []), { text: 'Do not lose the camp', bad: g.task.alone > 3 }]; },
 
-  truth: '<b>What happened at Kondavidu:</b> the fort fell in 1515. Nuniz tells of a battle at a river first, and then of two months of siege. He does not know the story of the unguarded eastern gate that Timmarasu found; how old it is we cannot say. Prince Virabhadra was taken prisoner. He never came home: he died at Vijayanagara, and his father heard of it far away. The war went on far to the north. In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back.',
+  truth: '<b>What happened at Kondavidu:</b> the fort fell on 23 June 1515. The door in the east is a later story; no old book that we searched knows it. The stones of the time say that hunger came first, and that the emperor then had wooden platforms built as high as the walls, so that his soldiers climbed in on all sides. They give the credit to Timmarasu. Prince Virabhadra was taken prisoner, and his life was spared. A stone of 1516 names him as governor of a district under the emperor. One account, that of Nuniz, says that he later took his own life; the stones know nothing of it. The war went on far to the north. In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back.',
   ending(g) {
     if (g.over === 'victory') return ['The door in the east', 'Kondavidu was taken, and most of its people slept through the attack. Timmarasu had a little gold left.'];
-    if (g.task.end === 'camp') return ['The camp is lost', 'The camp was lost, and the secret of the eastern gate with it. Hold the ditch first; the door will not run away.'];
-    if (g.task.end === 'door') return ['The door is shut again', 'Those who went in were too few, and nobody came after them. Send enough swords round the hill, and keep the watch looking west.'];
-    if (g.task.end === 'home') return ['The army goes home', 'The men had run against the wall for weeks, and no pay had come. Put riders on the western road, and bring every chest into the camp.'];
-    if (g.task.end === 'spent') return ['Too few are left', 'The wall had won again. Do not send the men against it; hold the ditch, and let Timmarasu ask.'];
-    return ['The Emperor is wounded and carried away', 'The emperor had gone in with the first men. Keep him behind the swords, in the dark as by day.'];
+    if (g.task.end === 'camp') return ['The camp is lost', 'The camp was lost, and the secret of the eastern gate with it. Next time: hold the ditch first; the door will not run away.'];
+    if (g.task.end === 'door') return ['The door is shut again', 'Those who went in were too few, and nobody came after them. Next time: send enough swords round the hill, and keep the watch looking west.'];
+    if (g.task.end === 'home') return ['The army goes home', 'The men had run against the wall for weeks, and no pay had come. Next time: put riders on the western road, and bring every chest into the camp.'];
+    if (g.task.end === 'spent') return ['Too few are left', 'The wall had won again. Next time: do not send the men against it; hold the ditch, and let Timmarasu ask.'];
+    return ['Emperor Krishnadevaraya is wounded and carried away', 'The emperor had gone in with the first men. Next time: keep him behind the swords, in the dark as by day.'];
   },
 };
 
@@ -293,7 +295,7 @@ export const raichur = {
     keep: (x, y) => Math.hypot(x + O - LEAGUER.x, y + O - LEAGUER.y) < 12 || Math.hypot(x + O - GUNS.x, y + O - GUNS.y) < 17 || Math.hypot(x + O - TENT.x, y + O - TENT.y) < 9 || (x > CITY.x0 - 9 && x < CITY.x1 + 6 && y > CITY.y0 - 12 && y < CITY.y1 + 5),
     sights: [['well', 75, 60], ['haystack', 68, 61], ['cart', 66, 55], ['well', 80, 88], ['cart', 37, 24]],
   }),
-  story: 'Two rivers hold the land of Raichur between them, and for two hundred years kings had fought over it. The camp of Emperor Krishnadevaraya lay before the fort. Now Ismail Adil Shah of Bijapur had come over the river Krishna with more cannon than the emperor had ever seen. His men had dug trenches in the open fields. There were Muslims in the emperor’s army and Hindus in the other. This was about land, not about faith. The guns will speak first. After that, they are silent for a long time.',
+  story: 'Two rivers hold the land of Raichur between them, and for two hundred years kings had fought over it. The camp of Emperor Krishnadevaraya lay before the fort. Now Ismail Adil Shah of Bijapur had come over the river Krishna with hundreds of cannon. His men had dug trenches in the open fields. There were Muslims in the emperor’s army, and Portuguese in both. This was about land, not about faith. The guns would speak first. After that they would be silent for a long time.',
   hint: 'Do not send all the men into the first shots of the guns, and charge while the gunners are loading.',
 
   setup(g) {
@@ -319,7 +321,7 @@ export const raichur = {
     for (const u of g.ents) if (u.kind === 'unit' && !u.dead) {
       if (u.gun) called(u, 'Gun of Bijapur', 'One of the great guns of Bijapur. It throws a stone ball far into a crowd, and then its men need a long time to load it again.', { cooldown: LOAD[g.difficulty], range: GUNREACH + 2.5, atk: 30, splash: 2.2, speed: 0.01, hp: 150, los: GUNREACH + 3 });
       else if (u.wall) called(u, 'Archer on the wall', 'He stands behind the stones of the wall of Raichur. Arrows and swords hardly reach him there; a ball from a long gun does.', { range: WALLREACH, armor: 17, hp: 80, atk: g.difficulty === 'hard' ? 4 : 3, los: WALLREACH + 1 });
-      else if (u.long) called(u, 'Portuguese marksman', 'One of twenty men with long guns who came with the horse trader Cristovão de Figueiredo. He is paid for it, and he shoots further than any bow.', { range: LONG, atk: 26, los: LONG + 1, hp: 60 });
+      else if (u.long) called(u, 'Portuguese marksman', 'One of twenty men with long guns who came with the horse trader Cristovão de Figueiredo. He shoots further than any bow.', { range: LONG, atk: 26, los: LONG + 1, hp: 60 });
     }
   },
 
@@ -341,7 +343,7 @@ export const raichur = {
         if (B.aim && g.time >= B.aim) { B.held = 0; B.aim = 0; B.fired = g.time; B.told = 0; T.volleys++; T.last = b; for (const q of mine_) { q.fled = false; q.cooldown = 0; q.scanT = 0; q.order = null; } }
       } else {
         if (!B.told && g.time > B.fired + 1.6) { // the balls have landed
-          B.told = 1; const hit = us.filter((u) => !u.def.hero && !u.fled && far(u, BAT[b]) < GUNREACH + 1 && !(K && far(u, K) < 9)), n = hit.length, long = Math.min(LOAD[lvl] - 4, BREAK[lvl] + n * 0.6); for (const u of hit) { u.fled = true; u.broke = g.time + long; u.order = null; } // a crowd runs longer than a few: fear grows with those who share it
+          B.told = 1; const hit = us.filter((u) => !u.def.hero && !u.fled && far(u, BAT[b]) < GUNREACH + 1 && !(K && far(u, K) < 9)), n = hit.length, long = Math.min(LOAD[lvl] - 4, BREAK[lvl] + n * 0.6); for (const u of hit) { u.fled = true; u.broke = g.time + long; u.order = null; } { const under = us.filter((u) => !u.def.hero && far(u, BAT[b]) < GUNREACH + 1), part = Math.min(0.5, 0.08 + under.length * 0.012); for (const u of under) u.hp = Math.max(u.maxHp * 0.08, u.hp - u.maxHp * part); } // the balls wound as well: a few men in reach lose little, a whole army in one heap loses half its strength at one stroke, also beside the emperor // a crowd runs longer than a few: fear grows with those who share it
           if (!once('volley', 'All the guns at once! The first line is breaking.', BAT[b], true)) say(g, `The ${NAME[b]} guns have fired. ${n ? (n === 1 ? 'One man is' : n + ' men are') + ' running.' : 'Nobody runs.'}`, !!n);
           for (const u of all) if (u.field && u.def.cls === 'cav' && u.type !== 'savar' && !u.fled) { u.charge = g.time; const p = off(BAT[b], -8, 0); g.cmdMove([u], p.x, p.y, true); }
         }
@@ -371,9 +373,10 @@ export const raichur = {
 
     // ---- the fort
     const wall = all.filter((u) => u.wall), long = mine(g, 0).filter((u) => u.long || u.type === 'figueiredo');
+    if (!T.clear) for (const u of long) if (!u.order && !u.fled) { const t = wall.filter((w) => !w.fled && far(w, u) < LONG + 0.6).sort((a, b) => far(a, u) - far(b, u))[0]; if (t) g.cmdAttack([u], t); } // a marksman who stands in reach shoots at the wall without being told: the archers stand behind the stones, where his own eyes did not find them
     if (T.rout && !T.town && g.time > T.rout + 20) { T.town = g.time; put(g, 'figueiredo', 0, LEAGUER.x + 2, LEAGUER.y - 4); for (const u of ranks(g, 'matchlockman', 0, LEAGUER.x + 2, LEAGUER.y - 2, 9, 5)) u.long = 1; for (const u of mine(g, 0)) if (u.kind === 'unit') u.hp = u.maxHp; /* twenty days lie between the battle and this morning */ this.dress(g); once('long', 'Twenty Portuguese with long guns want to see the fort.', LEAGUER); T.ride = g.time + 30; }
     if (T.town) {
-      if (g.time > T.town + 7) once('wall', 'Archers stand on the wall of Raichur. The long guns reach them from further than they can shoot; keep everybody else back.', DOORWAY);
+      if (g.time > T.town + 7) once('wall', 'Archers stand behind the stones of the wall of Raichur. The red ring shows how far their arrows fly. Put the marksmen at its edge: the long guns reach further. Keep everybody else outside.', DOORWAY);
       for (const u of wall) { const gun = long.filter((o) => far(o, u) < WALLREACH - 1.5).sort((a, b) => far(a, u) - far(b, u))[0]; if (gun) { if (u.aim !== gun.id) { u.aim = gun.id; g.cmdAttack([u], gun); } } else if (!u.order) { u.aim = 0; const foe = by(g, 0, u, WALLREACH + 0.5).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); } } // a marksman who comes within bowshot is the first they shoot at
       if (!T.clear && wall.length > ONWALL[lvl] / 4 && g.time > T.ride && T.rides < 3 && long.length) { T.rides++; T.ride = g.time + 38; const list = ranks(g, 'bijapurhorse', 1, DOORWAY.x, DOORWAY.y + 5, RIDE[lvl], 3); for (const u of list) { u.sally = 1; } say(g, 'Horsemen ride out of the gate, straight at the marksmen. Stand before them!', true); ping(g, DOORWAY); }
       for (const u of all) if (u.sally && !u.fled && (!u.order || u.order.t !== 'attack')) { const foe = [...long].sort((a, b) => far(a, u) - far(b, u))[0] || by(g, 0, u, 30)[0]; if (foe) g.cmdAttack([u], foe); }
@@ -398,12 +401,12 @@ export const raichur = {
   },
   risks: (g) => { const K = mine(g, 0, 'krishnadevaraya')[0]; return K ? [alive('Emperor Krishnadevaraya', K)] : []; },
 
-  truth: '<b>What happened at Raichur:</b> the guns broke the first line, and the men fled. The emperor had those who ran struck down by his own soldiers. Then he rode in himself, and the battle turned. More than sixteen thousand of his men died, and far more of Bijapur’s; many drowned in the river, women and boys among them. At last he stopped it and said that people were dying who were not to blame. The fort fell twenty days later, after Portuguese shots had cleared the wall. The city was promised safety. There was robbery all the same, says Nuniz, and later some were punished.',
+  truth: '<b>What happened at Raichur:</b> the guns broke the first line, and the men fled. The emperor had those who ran struck down by his own soldiers. Then he rode in himself, and the battle turned. More than sixteen thousand of his men died, says Nuniz, who did not count the dead of Bijapur; many drowned in the river, women and boys among them. At last he stopped it and said that people were dying who were not to blame. The fort fell twenty days later, after Portuguese shots had cleared the wall. The city was promised safety. There was robbery all the same, says Nuniz, and later some were punished.',
   ending(g) {
-    if (g.over === 'victory') return ['Raichur opens its gate', 'The people of Raichur kept their houses and their goods. The emperor had given his word, and now he had to make his soldiers keep it.'];
-    if (g.task.end === 'few') return ['Too few are left', 'The battle was won, but too few were left to take a city. Draw the fire of the guns with a few men, not with the whole army.'];
-    if (g.task.end === 'wall') return ['The wall has held', 'The archers on the wall had shot down whoever came near. Let the long guns clear the wall first, and keep the horsemen of the fort away from them.'];
-    if (g.task.end === 'king') return ['The Emperor is wounded and carried away', 'The emperor had ridden in before the guns were silent. He turns a battle when he comes at the right moment, not at the first.'];
-    return ['The field belongs to Bijapur', 'The guns had time to load again, and the field belonged to Bijapur. Wait until all the guns have fired, then do not wait at all.'];
+    if (g.over === 'victory') return ['Raichur opens its gate', 'The people of Raichur had been promised their houses and their goods. Now the emperor had to make his soldiers keep his word.'];
+    if (g.task.end === 'few') return ['Too few are left', 'The battle was won, but too few were left to take a city. Next time: draw the fire of the guns with a few men, not with the whole army.'];
+    if (g.task.end === 'wall') return ['The wall has held', 'The archers on the wall had shot down whoever came near. Next time: let the long guns clear the wall first, and keep the horsemen of the fort away from them.'];
+    if (g.task.end === 'king') return ['Emperor Krishnadevaraya is wounded and carried away', 'The emperor had ridden in before the guns were silent. An emperor turns a battle when he comes at the right moment, not at the first.'];
+    return ['The field belongs to Bijapur', 'The guns had time to load again, and the field belonged to Bijapur. Next time: wait until all the guns have fired, then do not wait at all.'];
   },
 };
