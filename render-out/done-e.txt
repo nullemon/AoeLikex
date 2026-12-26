@@ -477,3 +477,4 @@ OVER=1.5 python3 tools/blender/story_hammir.py render-out/story hinduvat_story_1
 OVER=1.5 python3 tools/blender/story_hammir.py render-out/story lastgate_story_4
 OVER=1.5 python3 tools/blender/story_hammir.py render-out/story stone_truth_1
 OVER=1.5 python3 tools/blender/story_hammir.py render-out/story lastgate_truth_2
+OVER=1.5 python3 tools/blender/story_hammir.py render-out/story hinduvat_truth_2
