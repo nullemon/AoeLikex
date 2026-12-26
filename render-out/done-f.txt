@@ -473,3 +473,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/devabhata && python3 tools/blender/footheroes.py render-out/devabhata devabhata:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kirtipala:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nagasena:2
+mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:6
