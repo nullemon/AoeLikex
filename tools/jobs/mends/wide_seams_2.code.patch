@@ -1,0 +1,41 @@
+diff --git a/tools/geo/bigland.py b/tools/geo/bigland.py
+index 4000c40..c499267 100644
+--- a/tools/geo/bigland.py
++++ b/tools/geo/bigland.py
+@@ -76,8 +76,8 @@ class Big(Land):
+                     if free[m] and not done[m] and v < level[m] - 1e-9 and (sink is None or Z.flat[m] > z - sink): level[m] = v; to[m] = k; heapq.heappush(q, (v, l + 1, m))
+         return to, level, order
+     def rim(self): return self.kept & ((np.abs(self.s) >= self.H + 2) | (np.abs(self.d) >= self.W + 2))
+-    def smooth(self, P, hold, wide=2.2):
+-        P = np.array(P, float); Q = np.stack([gaussian_filter(P[:, c], wide, mode='nearest') for c in (0, 1)], 1); t = np.clip(np.arange(len(P)) / 5, 0, 1)[:, None]; Q = P * (1 - t) + Q * t if hold else Q; keep = [0] # it leaves the old end without a jump
++    def smooth(self, P, hold, wide=2.2, ramp=5):
++        P = np.array(P, float); Q = np.stack([gaussian_filter(P[:, c], wide, mode='nearest') for c in (0, 1)], 1); t = np.clip(np.arange(len(P)) / ramp, 0, 1)[:, None]; Q = P * (1 - t) + Q * t if hold else Q; keep = [0] # it leaves the old end without a jump
+         for k in range(1, len(Q) - 1):
+             a, b = Q[keep[-1]], Q[k + 1]; t = np.linalg.norm(b - a) or 1
+             if max(abs((b - a)[0] * (Q[m] - a)[1] - (b - a)[1] * (Q[m] - a)[0]) / t for m in range(keep[-1] + 1, k + 1)) > 0.35: keep.append(k)
+@@ -122,6 +122,16 @@ class Big(Land):
+                 if not (0 <= i < n and 0 <= j < n) or not self.kept[j, i]: continue
+                 block = binary_dilation(self.core, np.ones((3, 3)), int(w / 2 + 1.5))
+                 reach = np.hypot(self.X - p[0], self.Y - p[1]); block &= ~((reach < w + 7) & ~self.core); k0 = int(np.argmin(np.where(self.core | ~self.kept, 1e9, reach))); block.flat[k0] = False # it goes on from the first tile outside
++                back = line[-4:] if end == 'after' else line[:4][::-1]; v = np.array(p, float) - np.mean(np.array(back[:-1], float), 0) if len(back) > 1 else np.zeros(2); lead = [] # first on in its own direction, then where the ground leads: no hook at the edge
++                if np.linalg.norm(v) > 0.5:
++                    v = v / np.linalg.norm(v); goal = 7 + 2 * w
++                    for t in np.arange(0.5, 24, 0.5):
++                        q = (p[0] + v[0] * t, p[1] + v[1] * t); jj, ii = self.spot(q)
++                        if not (0 <= ii < n and 0 <= jj < n) or not self.kept[jj, ii]: lead = []; break
++                        if not self.core[jj, ii]: lead.append(q)
++                        if self.gap[jj, ii] >= goal: break
++                    else: lead = []
++                    if lead: kl = self.spot(lead[-1]); k0 = kl[0] * n + kl[1]; along = self.near([p] + lead) <= w / 2 + 1; block = (block | (self.gap < goal - 1)) & ~along; block.flat[k0] = False # and once out, it does not come back towards the field
+                 rim = np.flatnonzero((self.rim() & ~block).ravel())
+                 if end == 'after':
+                     goals = np.concatenate([rim, np.flatnonzero((taken & ~self.core & ~block).ravel())]); to, level, _ = self.spill(goals, block); k = k0; way = [k]
+@@ -143,7 +153,7 @@ class Big(Land):
+                         while to[k] >= 0: k = int(to[k]); way.append(k)
+                         way = way[::-1]
+                 if len(way) < 4: continue
+-                pts = self.smooth([p] + [self.place(k) for k in way[1:]], True, self.far.get('bend', 2.2 + w / 3)); pts = pts[1:]
++                pts = self.smooth([p] + lead[::2] + [self.place(k) for k in way[1:]], True, max(4.5, self.far.get('bend', 2.2 + w / 3)), 3); pts = pts[1:] # soft bends: the new stretch leaves the old end gently and is smoothed over a longer run
+                 run[end] = pts if end == 'after' else pts[::-1]
+                 taken |= self.near([p] + pts) <= 1.2
+             full = run['before'] + line + run['after']; run['line'] = full; run['width'] = w; run['dry'] = bool(o.get('dry')); run['name'] = o.get('name', ''); self.runs.append(run)

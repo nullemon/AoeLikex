@@ -1,4 +1,4 @@
-**Ready to go in: point 1 of the wide seams, `tools/jobs/mends/wide_seams_1.patch.gz` (the straight seams; the rule alone: `wide_seams_1.code.patch`). Points 2 to 4 are still being worked on.**
+**Ready to go in: points 1 and 2 of the wide seams, `tools/jobs/mends/wide_seams_1.patch.gz` then `wide_seams_2.patch.gz` (the rules alone: `wide_seams_1.code.patch`, `wide_seams_2.code.patch`). Points 3 and 4 are not done (stopped at the owner's word); six river ends of point 2 wait for the owner's decision. State: end of part 5.**
 
 # The really big lands, checked on the laptop (job B)
 
@@ -354,3 +354,60 @@ Results:
 - **New faults:** none seen. I looked at all 64 lands after the mend on contact sheets.
 
 **Not measured:** the frame time of the drawing; easy and hard.
+
+### Point 2: rivers that end in nothing or hook at the edge (ready to go in: the hooks; the rest needs a decision)
+
+**Hand-in.** `tools/jobs/mends/wide_seams_2.patch.gz`, to be put on after `wide_seams_1` (checked: base + `_1` + `_2` applies cleanly). The rule alone is `wide_seams_2.code.patch`, 47 lines in `tools/geo/bigland.py`. With it come all lands written anew and `index.html` stamped again.
+
+**What was measured first.** Every river end in the seven lands, and how far it lies from the edge of the field (steps of the field's grid; under 0 = already beyond the edge):
+
+| Land | River, end | Steps inside the field | Carried on by the tool? |
+|---|---|---|---|
+| pune | Mutha, end | beyond (−2.0) | yes; this was the hook |
+| kanchi | Vegavati, start | beyond (−15.9; the recipe asks for `bend`) | yes; this was the Z |
+| mohi | Banas, start | 9.8 | no |
+| kolhapur | Panchganga, both ends | 15.6 and 13.1 | no |
+| chakan | stream, end | 11.0 | no |
+| dindori | "from Vani", start | 11.5 | no |
+| hotdish | Son, start | 15.4 | no |
+| pune | Nagzhari, end | 13.3 | no |
+
+**1. The hooks (pune, kanchi): mended by rule.**
+- **Cause:** where a river of the field is carried on into the country, the new stretch went straight for the lowest ground from the first tile outside, so it left at a sharp angle (pune: a right angle on the edge; kanchi: a Z just outside it). The smoothing hardly acted at the joint.
+- **Rule:**
+  1. Out of the field, a river first runs on in its own direction until it is 7 + 2 × its width tiles clear of the field.
+  2. After that it may not come back towards the field.
+  3. Only then does it follow the ground, smoothed over a longer run (at least 4.5).
+  4. A river whose end lies along the edge rather than across it keeps the old way.
+- **Before and after** (`lands/mended/p2_rivers_a.jpg`):
+  - pune: the Mutha now runs on past the edge and bends away in a soft S.
+  - kanchi: the Vegavati now leaves the field in its own direction and winds on.
+
+**2. Rivers that end 8 to 16 steps inside the field: not mended. This needs the owner's word.** mohi (Banas), kolhapur (Panchganga), chakan (stream), dindori ("from Vani"), hotdish (Son), and pune's Nagzhari end on the field itself, 8 to 16 steps from its edge (`p2_rivers_b.jpg`, `p2_rivers_c.jpg`: unchanged). To let them run on, water would have to be laid across those last tiles of the field, and that changes the ground the battle is fought on. `wide-seams.md` forbids that ("the old field itself ... never change"), so I left them.
+
+Two ways, if the owner wants them:
+- **(a)** Allow a narrow stream over those few field tiles, and check each of the six battles again.
+- **(b)** Leave them as springs. A stream that rises in a meadow is not wrong in itself; only its blunt end is drawn as if cut.
+
+**Field and checks.**
+- The field and `map.core` are the same in 68 of 69 battles on seeds 1 to 3, and in all 69 for `map.core` and the ground of the field.
+- **The exception is jaitpur:** two of Bangash's camps stand one tile from where they stood (fault 3 below).
+- Compared with point 1, 44 of 64 lands come out exactly the same. No land changes whether it has a base or whether its start is cut off.
+- Battles: every battle with a practice player on the lands that changed, plus pataliputra and hotdish once more, Standard, seeds 1 to 3, base against mended copy. That is 20 battles and 80 runs; none failed. Good plans: 64 of 69 won on both copies. No orders: 2 of 60 on both. No battle differs, jaitpur included, and no saved game came back different.
+
+**3. A fault of the game found on the way (not mended; game code).**
+- **What happens:** `raise` in `js/missions/kit.js` is given fractional places such as `spot(16, 46.4)`. It passes them through `canPlace` and `tileFree` to `map.idx(i, j)`, which does not round them. With j = 142.4 the test reads row 142, **column 244**, about 124 columns away in the country, instead of the tiles under the building.
+- **What it does:** whether such a building of the field stands where the battle asks depends on what stands on an unrelated tile out in the country. Any change of the country can move it.
+- **Here:** in jaitpur the country tile now holds a tree. Camp 636, which should stand at (120, 142.4) and did on the base, now stands at (119, 141.4); camp 637 is likewise one tile off.
+- **The fix:** a `Math.floor` in `raise` or in `canPlace` would mend it. It would itself move such buildings once, so it is for the owner to decide. I have not changed it. I have told the test station.
+
+### Where the seams work stands (stopped here at the owner's word)
+
+| Point | State | Hand-in |
+|---|---|---|
+| 1. Straight seams (dewair, udayagiri, kaushambi, delhi, umrani, bhopal) | **done**: dewair, udayagiri, delhi, bhopal mended; kaushambi better, a faint line left near one corner; umrani mended over two thirds of the top edge | `wide_seams_1` (on the base) |
+| 2. Rivers that end or hook (pune, kanchi, mohi, kolhapur, chakan, dindori, hotdish) | **done as far as allowed**: the hooks of pune and kanchi mended. The six ends that lie 8 to 16 steps inside the field are **not** mended: that needs water on the field, which `wide-seams.md` forbids. The owner's decision is wanted (see above). | `wide_seams_2` (after `_1`) |
+| 3. Ruler-straight water, the cliff, the channel (pataliputra, hotdish, vatapi, panipat1556) | **left.** A rule was tried on the laptop and not checked, so nothing is handed in: rivers that the recipe draws straight beyond the field wander a little out there. What was seen so far: the country part of hotdish's coast and pataliputra's sandbanks bend with it. Vatapi's cliff out in the country comes from the measured heights (the real escarpment at Badami), so by the rule "real geography" I would keep it. Panipat's channel lies wholly on the field. | none |
+| 4. Repeats (villages; tarain's emptiness) | **left.** A rule was tried on the laptop and not checked, so nothing is handed in. Villages in four patterns, 3 to 9 huts, some with a well, threshing floor or hedge. Plain country (tarain, panipat1556) gets dry stream beds, thorn hedges, fields and low rises. | none |
+
+Also left for the owner: the fault of the game in `raise` / `map.idx` (point 2, fault 3), which can move buildings of a field when the country changes.
