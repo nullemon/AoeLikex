@@ -1037,7 +1037,7 @@ export const UNITS = {
     desc: 'Gold and cloth from Jalna, and very slow. Leave it behind, and the pursuers stop to gather it up.',
   },
   jinjicart: {
-    name: 'Cart from Jinji', art: 'supplycart', unarmed: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
+    name: 'Cart from Jinji', art: 'jinjicart', unarmed: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.60, space: 1.1, bonus: {},
     brief: 'Rice, stone and wood for the camp.',
     desc: 'Rice, stone and wood for the camp, and two more men. Do not leave it alone when the enemy is near.',
@@ -1065,7 +1065,7 @@ export const UNITS = {
     desc: 'Part of the treasure. It goes on only with riders beside it. Whoever stands alone with it leads it away.',
   },
   litter: { // nobody strikes at it: it is surrounded
-    name: 'Palanquin', art: 'villager', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
+    name: 'Palanquin', art: 'villager', hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.34, space: 0.6,
     brief: 'Lost if only enemies stand round it.',
     desc: 'Two men carry a closed chair. Nobody sees who is in it. It is lost if only enemies stand round it.',

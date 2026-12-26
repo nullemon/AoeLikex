@@ -12,6 +12,8 @@ const AT = 'assets/start/', STYLE = `
 .startview img,.startview canvas{position:absolute;display:block} .startview img,.startview .birds{left:0;top:0;width:100%;height:100%}
 .startview canvas{opacity:0;transition:opacity .8s} .startview.moves canvas{opacity:1}
 .startview .part{--e:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000),linear-gradient(#0000,#000 3%,#000 97%,#0000);-webkit-mask:var(--e);-webkit-mask-composite:source-in;mask:var(--e);mask-composite:intersect}
+.startview .diya{--e:linear-gradient(90deg,#0000 0%,#0002 8.5%,#0008 17%,#000e 25.5%,#000f 34%,#000f 66%,#000e 74.5%,#0008 83%,#0002 91.5%,#0000 100%),linear-gradient(#0000 0%,#0002 6.5%,#0008 13%,#000e 19.5%,#000f 26%,#000f 70%,#000e 77.5%,#0008 85%,#0002 92.5%,#0000 100%)}
+.startview .lamps{--e:linear-gradient(90deg,#0000 0%,#0002 3.5%,#0008 7%,#000e 10.5%,#000f 14%,#000f 87%,#000e 90.2%,#0008 93.5%,#0002 96.7%,#0000 100%),linear-gradient(#0000 0%,#0002 11%,#0008 22%,#000e 33%,#000f 42%,#000f 86%,#000e 89.5%,#0008 93%,#0002 96.5%,#0000 100%)} /* the light of a flame flickers as far as its window goes: it has to die away before the edge, or the window shows as a box */
 .startview video{position:absolute;width:2px;height:2px;left:0;top:0;opacity:.01}`;
 const picture = async (url) => { const i = new Image(); i.src = stamped(url); await i.decode(); return i; };
 const within = (p, ms) => Promise.race([p, new Promise((ok) => setTimeout(ok, ms))]);

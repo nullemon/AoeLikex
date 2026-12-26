@@ -4,6 +4,8 @@ In the form of `docs/pronunciation.md`: second column for a reader (stressed par
 
 **Written from general knowledge of Urdu, Kannada, Tamil, Marathi and the usual Indian forms. No speaker has checked them.** The first line (Tipu Sultan) has a source: Wikipedia gives Urdu `ʈiːpuː sʊlt̪aːn` and Kannada `ʈipːu sult̪aːn`. The least certain are marked "?" in the note. English and French names are given as their own languages say them; the narrator has no Indian accent and should not put one on them.
 
+**After the review (26 December):** *Annagudi* is said like the village of today, Anaikudi: **AA-nai-koo-dee** (the reviewer's reading; ask a Tamil speaker). *Cheyur* is today's Sevur: **SAY-voor**. *Hari Pant* is said without the family name Phadke (HUR-ee PUNT). New in the truth texts: *Padshah* (PAAD-shaah), *Kalopant* (KAA-loh-punt), *Gajendragad* (guh-JAYN-druh-gud), *Abdul Hakim Khan* (UB-dool huh-KEEM KHAAN), *Galaganatha* (GUL-uh-guh-NAA-thuh, in the place file only).
+
 ## The people of Mysore
 
 | Name | How to say it | Phonemes | Note |
@@ -81,7 +83,7 @@ In the form of `docs/pronunciation.md`: second column for a reader (stressed par
 | Arcot | aar-KOT | ɑːɾkˈɔʈ | English form of Tamil Aarkaadu |
 | Madras | muh-DRAAS | mədɾˈɑːs | |
 | Mahé | maa-HAY | mɑːhˈeː | French harbour on the Malabar coast |
-| Annagudi | UN-nuh-goo-dee | ˈʌɳɳəɡʊɖiː | ? the place itself is not found on a map (see doubts.md) |
+| Annagudi | AA-nai-koo-dee | ˈaːnaikːuɖi | ? the place itself is not found on a map (see doubts.md) |
 | Kumbakonam | koom-buh-KOH-num | kʊmbəkˈoːɳəm | |
 | Kollidam | KOL-li-dum | kˈoɭɭɪɖəm | the river; old books: Coleroon |
 | Thanjavur | tun-JAA-voor | təɲʤˈɑːʋuːɾ | old books: Tanjore |
@@ -113,7 +115,7 @@ In the form of `docs/pronunciation.md`: second column for a reader (stressed par
 | Sathyamangalam | SUT-yuh-MUNG-guh-lum | sˈʌtjəmˌʌŋɡələm | |
 | Bhavani | bhuh-VAA-nee | bʰəʋˈɑːniː | the river |
 | Gajalhatti | guh-jul-HUT-tee | ɡəʤəlhˈʌʈʈiː | the pass |
-| Cheyur | CHAY-yoor | ʧˈeːjuːɾ | |
+| Cheyur | SAY-voor | ˈseːʋuːɾ | |
 | Pondicherry | pon-di-CHER-ee | pɒndɪʧˈɛɾi | English form |
 | Bangalore | BANG-guh-lor | bˈæŋɡəlɔː | English form. Kannada: Bengaluru |
 | Kaveri | KAA-vay-ree | kˈɑːʋeːɾiː | old books: Cauvery |

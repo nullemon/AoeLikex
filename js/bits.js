@@ -5,6 +5,7 @@ import { blast, struck } from './fortworks.js';
 import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
 import { freshJson, freshImage, stamped } from './fresh.js';
+import { patrolOf } from './orders.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
 const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, tracks: 220, shakes: 6 }; // so that big battles stay smooth
@@ -89,7 +90,7 @@ export class Bits {
   // ---------------------------------------------------------------- where things are
   // Is the building's picture solid at this offset (map pixels) from its centre?
   solid(e, dx, dy) {
-    const f = this.sprites.building(e.type, e.owner, e.look ?? e.id, e.style), key = f.file + f.sx + ',' + f.sy; let m = this.masks[key];
+    const f = this.sprites.building(e.type, e.owner, e.look ?? (e.def.line ? 0 : e.id), e.style), key = f.file + f.sx + ',' + f.sy; let m = this.masks[key];
     if (!m) {
       const c = document.createElement('canvas'), w = c.width = Math.ceil(f.sw / 4), h = c.height = Math.ceil(f.sh / 4), x = c.getContext('2d', { willReadFrequently: true });
       x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, w, h); m = this.masks[key] = { w, h, d: x.getImageData(0, 0, w, h).data };
@@ -335,6 +336,8 @@ export class Bits {
     for (const p of this.puffs) add(p, (p.x + p.y) * HH + 1, 'puff');
     for (const f of this.flashes) add(f, (f.x + f.y) * HH + (f.low ? -6 : 9), 'flash');
     for (const e of list) if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) this.stand.push({ o: e.rally, y: (e.rally.x + e.rally.y) * HH, kind: 'flag' });
+    if (view.selected.size && game.vyuhas) { const men = []; for (const id of view.selected) { const e = game.byId.get(id); if (e && e.kind === 'unit' && e.owner === 0 && e.order) men.push(e); } // the points of the chosen soldiers' patrol: a flag on each
+      for (const p of (men.length && patrolOf(game, men)) || []) this.stand.push({ o: p, y: (p.x + p.y) * HH, kind: 'flag' }); }
     this.stand.sort((a, b) => a.y - b.y); this.next = 0; this.time = game.time;
   }
   // Tools at work and feet on the march.
@@ -525,6 +528,13 @@ export class Bits {
   reach(ctx, x, y, r, foe) {
     const f = this.dot(foe), n = Math.round(r * 8);
     for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; this.put(ctx, f, x + Math.cos(a) * r, y + Math.sin(a) * r); }
+  }
+  // The ring of a goal in a battle (the guns, the door, the gate): a garland of the gold studs of the selection cord laid on the ground, two rows, so that it is
+  // seen on grass and on earth alike. A danger or an enemy's ground is dyed red.
+  goal(ctx, x, y, r, bad) {
+    if (!this.cells || !this.field.stud) { this.reach(ctx, x, y, r, bad); return; }
+    const f = bad ? this.metal('stud', 0, '#ff3a2a') : this.cell('stud', 0), n = Math.max(10, Math.round(r * 5.5));
+    for (let row = 0; row < 2; row++) { const q = r + row * 0.24; for (let k = 0; k < n; k++) { const a = ((k + row / 2) / n) * Math.PI * 2; this.put(ctx, f, x + Math.cos(a) * q, y + Math.sin(a) * q); } }
   }
   // One such dot: round on the ground, so twice as wide as high on the screen, with a thin dark edge that keeps it seen on pale earth.
   dot(foe) {

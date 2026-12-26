@@ -876,12 +876,10 @@ mkdir -p render-out/tallgrass && SAMPLES=32 THREADS=4 python3 tools/blender/tall
 mkdir -p render-out/rajaraja && python3 tools/blender/footheroes.py render-out/rajaraja rajaraja:1
 mkdir -p render-out/cholasailor && python3 tools/blender/footheroes.py render-out/cholasailor cholasailor:2
 mkdir -p render-out/chola_b && FR=12,13,14,15,16,17,18,19,20,21,22,23 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_b cholaship:5 > render-out/chola_b/cholaship-5.log 2>&1
-mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:0 > render-out/boats3/englishship-0.log 2>&1
 mkdir -p render-out/chola_a && FR=0,1,2,3,4,5,6,7,8,9,10,11 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_a cholaship:4 > render-out/chola_a/cholaship-4.log 2>&1
 LAYER=ferry EVERY=2 FERRY_END=3280 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=3000-3039/3600@24 python3 tools/blender/pavilion.py render-out/startferry2 march:land,city
 LAYER=ferry EVERY=2 FERRY_END=3280 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=3240-3279/3600@24 python3 tools/blender/pavilion.py render-out/startferry2 march:land,city
 LAYER=ferry EVERY=2 FERRY_END=3280 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=3480-3519/3600@24 python3 tools/blender/pavilion.py render-out/startferry2 march:land,city
-mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:6 > render-out/boats3/englishship-6.log 2>&1
 LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=120-159/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
 LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=360-399/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
 LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=600-639/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
@@ -908,17 +906,21 @@ LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavili
 LAYER=sail EVERY=4 SAIL=8760,0 FERRY=0 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=7680-7759/8760@24 python3 tools/blender/pavilion.py render-out/startsail march:land,city
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=60-79/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=180-199/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=300-319/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=420-439/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=540-559/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=660-679/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=780-799/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=900-919/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1020-1039/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1140-1159/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1260-1279/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1380-1399/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1500-1519/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1620-1639/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1740-1759/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
-ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1860-1879/1920@24 python3 tools/blender/pavilion.py render-out/startround march:land,city,road
+mkdir -p render-out/hallcourt2 && python3 tools/blender/hurt.py render-out/hallcourt2 sabha_fall > render-out/hallcourt2/sabha_fall.log 2>&1
+mkdir -p render-out/hallcourt2 && python3 tools/blender/hurt.py render-out/hallcourt2 sabha_a2_fall > render-out/hallcourt2/sabha_a2_fall.log 2>&1
+mkdir -p render-out/hallcourt2 && python3 tools/blender/hurt.py render-out/hallcourt2 sabha_a3 > render-out/hallcourt2/sabha_a3_hurt.log 2>&1
+mkdir -p render-out/hallcourt2/grow && python3 tools/blender/grow.py render-out/hallcourt2/grow sabha_a3 > render-out/hallcourt2/grow/sabha_a3.log 2>&1
+mkdir -p render-out/hallcourt2 && python3 tools/blender/soak.py render-out/hallcourt2 sabha_a4 > render-out/hallcourt2/sabha_a4_wet.log 2>&1
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:1
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 bachari_h:7
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 kosa_h:5
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 galbat_h:3
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:1
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake:7
+mkdir -p render-out/boats16 && python3 tools/blender/boats.py render-out/boats16 boatwake_big:5
+mkdir -p render-out/startmenu && ALPHA=1 ONLY=stand CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=2560 H=1440 SAMPLES=96 TILE=3x1:0 python3 tools/blender/pavilion.py render-out/startmenu stand:frame,cloth,lamp,table,stand
+mkdir -p render-out/startmenu && ZOOM=2.6667 SAMPLES=160 FINE=5 KEEP=/tmp/dhal_keep THREADS=2 python3 tools/blender/start_shields.py render-out/startmenu shield1
+mkdir -p render-out/vidya2 && python3 tools/blender/hurt.py render-out/vidya2 vidya_a2_fall
+mkdir -p render-out/vidya2/wet && python3 tools/blender/soak.py render-out/vidya2/wet vidya_a3
+mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:0 > render-out/boats3/englishship-0.log 2>&1
+mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:6 > render-out/boats3/englishship-6.log 2>&1

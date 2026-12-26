@@ -17,8 +17,9 @@ function dressTitle(app) {
   $('look-prev').onclick = () => turn(-1); $('look-next').onclick = () => turn(1);
   const kept = $('btn-continue'), said = /^Continue: (.*), (\S+) played$/.exec(kept.textContent);
   if (said) { const small = document.createElement('small'); small.textContent = `${said[1]}, ${said[2]}`; kept.replaceChildren('Continue', small); }
-  const page = (open) => { $('help').hidden = !open; $(open ? 'help-close' : 'btn-help').focus({ focusVisible: false }); };
+  const page = (open) => { $('help').hidden = !open; $(open ? 'help-close' : 'btn-help').focus({ focusVisible: false, preventScroll: true }); if (open) $('help').scrollTop = 0; }; // the page opens at its top, not at the button at its end
   $('btn-help').onclick = () => page(true); $('help-close').onclick = () => page(false);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !app.game && !$('help').hidden && !$('screen-start').classList.contains('view') && $('screen-menu').hidden) page(false); }); // Escape closes it here as in a match
 }
 
 export function titleScene(app) {

@@ -13,7 +13,7 @@ async function way(b, key, refused) { // refused: a browser that keeps nothing
   const [width, height, touch] = SIZES[key]; let errors = 0; console.log(`${width}x${height}${refused ? ', storage refused' : ''}`);
   const c = await b.newContext({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch, deviceScaleFactor: touch ? 2 : 1 });
   await c.route(/\/js\/campaigns\.js(\?|$)/, (r) => r.fulfill({ contentType: 'text/javascript', body: LIST() }));
-  const page = async () => { const p = await c.newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => { errors++; console.log('ERR', e.stack.slice(0, 500)); }); return p; };
+  const page = async () => { const p = await c.newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => { errors++; console.log('ERR', e.stack.slice(0, 500)); }); await p.addInitScript(() => { setInterval(() => { const b = document.querySelector('[data-do="skip"]'); if (b && b.offsetParent) b.click(); }, 500); }); return p; }; // the told stories before and after a chapter (js/story.js) are passed over
   const ready = (p) => p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, {}, { timeout: 90000 });
   const p = await page(), $ = (id) => p.locator('#' + id);
   if (refused) await p.addInitScript(() => { for (const n of ['localStorage', 'sessionStorage']) Object.defineProperty(window, n, { get() { throw new Error('refused'); } }); });
