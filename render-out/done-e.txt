@@ -503,3 +503,4 @@ mkdir -p render-out/wallends1 && for w in wall_end_a4; do python3 tools/blender/
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:0
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:6
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes savar:2
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes marathahorse:4
