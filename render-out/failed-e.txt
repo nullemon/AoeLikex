@@ -4,3 +4,8 @@ picture 53 160.1 s
 picture 54 139.8 s
 Killed
 exit 1  mkdir -p render-out/boats2draft && for w in englishship; do SAMPLES=12 FR=0,3,7,14,17 python3 tools/blender/boats.py render-out/boats2draft $w:0 > render-out/boats2draft/$w-0.log 2>&1 || exit 1; done
+exit 137  CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1248-1257/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
+march 1248 110 s
+14:11.141  render           | Saved: '/home/user/AoeLikex/render-out/startmarch2/march-1249.png'
+march 1249 97 s
+Killed
