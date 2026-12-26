@@ -531,3 +531,4 @@ mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patt
 mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:6
 mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja jaja:4
 mkdir -p render-out/suryaji && python3 tools/blender/footheroes.py render-out/suryaji suryaji:4
+TILE=3x2:3 POINTS=4 W=2560 H=1440 SAMPLES=110 python3 tools/blender/storypage.py render-out/storyfinal2 page
