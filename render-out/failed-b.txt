@@ -84,3 +84,8 @@ picture 89 137.5 s
 Killed
 exit 2  mkdir -p render-out/busts12 && python3 tools/blender/busts.py render-out/busts12 surjanhada > render-out/busts12/surjanhada.log 2>&1
 sh: 1: cannot create render-out/busts12/surjanhada.log: Is a directory
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 6,18,30,42,54,66,78,90
+picture 18 215.2 s
+12:34.618  render           | Saved: '/home/user/AoeLikex/render-out/introfilm36/horses/0030.png.part.png'
+picture 30 211.3 s
+Killed
