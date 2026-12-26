@@ -314,3 +314,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes virama:4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes netaji:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes malharrao:0
