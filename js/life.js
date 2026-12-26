@@ -30,7 +30,8 @@ const KINDS = {
 };
 const FLIERS = { parakeet: { pace: 5.2, high: 2.7, call: 'parakeet' }, kite: { pace: 1.7, high: 5.2, call: 'kite' }, egret: { pace: 2.7, high: 2.6, call: 'egret' }, crow: { pace: 2.9, high: 2.2, call: 'crow' } };
 const TAKES = { cow: 'cow', cow2: 'cow', cow3: 'cow', buffalo: 'buffalo', peafan: 'peafowl', peacocks: 'peafowl' }; // the sights of js/flora.js that come alive here
-const GIRTH = { well: 0.80, cart: 0.86, haystack: 0.78, herostone: 0.42, pillar: 0.5 }; // what people walk round, as far as the eye can tell
+const GIRTH = { well: 0.80, cart: 0.86, haystack: 0.78, herostone: 0.42, pillar: 0.5, pavilion: 0.72, lamp: 0.36 }; // what people walk round, as far as the eye can tell
+const NOTICE = 8, OVER = 60, STEP = 0.6; // tiles from which a fight is noticed; seconds of quiet before they come home; how far from a building they keep, so that nobody stands on its steps
 const FEW = 34, FEWER = 16; // most of them alive near the view, on a wide screen and on a phone
 
 export class Life {
@@ -73,7 +74,7 @@ export class Life {
 
   // ---------------------------------------------------------------- where they live
   begin(game) {
-    this.game = game; this.map = game.map; this.groups = []; this.air = []; this.off = new WeakMap(); this.t = 0; this.fights = []; this.tick = 0; this.flock = any(8, 25); this.nextCall = any(3, 7); this.nextPlace = 0; this.spoke = {}; this.homes = new Map(); this.lookHomes = 0;
+    this.game = game; this.map = game.map; this.groups = []; this.air = []; this.off = new WeakMap(); this.t = 0; this.fights = []; this.hot = new Map(); this.tick = 0; this.flock = any(8, 25); this.nextCall = any(3, 7); this.nextPlace = 0; this.spoke = {}; this.homes = new Map(); this.lookHomes = 0;
     const map = this.map, N = map.size, marks = flora(map).marks, k = (N / 141) ** 2, T = map.terrain; let seat = 0;
     this.solid = marks.filter((m) => GIRTH[m.name] || m.holy).map((m) => ({ x: m.x, y: m.y, r: GIRTH[m.name] || 0.7, m }));
     for (const m of marks) {
@@ -116,9 +117,19 @@ export class Life {
   free(x, y, edge = 0.22) {
     const map = this.map, N = map.size;
     for (const [a, b] of [[0, 0], [edge, 0], [-edge, 0], [0, edge], [0, -edge]]) { const i = Math.floor(x + a), j = Math.floor(y + b); if (!map.inside(i, j)) return false; const k = j * N + i; if (map.block[k] || map.occ[k] || map.terrain[k] === T_WATER || map.terrain[k] === T_FORD) return false; }
+    if (edge >= 0.22 && this.stoep(x, y, STEP)) return false;
     return !this.solid.some((s) => Math.abs(s.x - x) < s.r && Math.abs(s.y - y) < s.r);
   }
-  clear(x0, y0, x1, y1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.3); for (let k = 1; k <= n; k++) if (!this.free(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, 0.15)) return false; return true; }
+  // On the foot of a building: its plinth and steps reach to the edge of its tiles, and an animal is as long as half a tile.
+  stoep(x, y, r) {
+    const map = this.map;
+    for (let j = Math.floor(y - r); j <= Math.floor(y + r); j++) for (let i = Math.floor(x - r); i <= Math.floor(x + r); i++) {
+      const id = map.inside(i, j) && map.occ[j * map.size + i]; if (!id) continue;
+      const e = this.game.byId.get(id); if (e && e.kind === 'building' && !e.def.walkable && Math.hypot(Math.max(i - x, 0, x - i - 1), Math.max(j - y, 0, y - j - 1)) < r) return true;
+    }
+    return false;
+  }
+  clear(x0, y0, x1, y1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.3), out = !this.stoep(x0, y0, 0.35); for (let k = 1; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n; if (!this.free(x, y, 0.15) || (out && this.stoep(x, y, 0.35))) return false; } return true; }
 
   // ---------------------------------------------------------------- what they do
   // The weather in their bones: peacocks dance when the clouds gather, the sign of the monsoon; in the rain fowl, goats and dogs stand about.
@@ -138,7 +149,8 @@ export class Life {
     }
     c.an = what; c.goal = null; c.t = 0; c.turn = 0; c.f = 0; c.left = what === 'lie' ? any(14, 40) : what === 'fan' ? any(9, 18) : what === 'sit' || what === 'graze' || what === 'drink' ? any(6, 14) : what === 'scratch' ? any(2, 4) : what === 'peck' ? any(4, 9) : any(2, 6);
   }
-  go(c, x, y, fast) { c.goal = [x, y]; c.fast = fast; c.an = fast && c.kind === 'hen' ? 'scare' : fast && (c.kind === 'buck' || c.kind === 'doe') ? 'leap' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.trot ? 'trot' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.run ? 'run' : 'walk'; c.t = 0; c.f = 0; c.walked = any(0, 0.3); }
+  go(c, x, y, fast) { c.goal = [x, y]; c.way = null; c.brisk = false; this.gait(c, fast); c.t = 0; c.f = 0; c.walked = any(0, 0.3); }
+  gait(c, fast) { c.fast = fast; c.an = fast && c.kind === 'hen' ? 'scare' : fast && (c.kind === 'buck' || c.kind === 'doe') ? 'leap' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.trot ? 'trot' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.run ? 'run' : 'walk'; }
   face(c, dx, dy) { const d = ((Math.round(-Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; c.dir = d >= 0 ? d : c.dir || 0; } // no way to go: it keeps looking where it looked
   // Away from (x, y): birds of the air rise and are gone for a while, the others run to where it is quiet.
   scare(c, x, y, hard) {
@@ -146,17 +158,80 @@ export class Life {
     const K = KINDS[c.kind];
     if (K.fly) { const a = Math.atan2(c.y - y, c.x - x) + any(-0.6, 0.6); c.gone = any(35, 70); this.air.push({ kind: c.kind, x: c.x, y: c.y, vx: Math.cos(a), vy: Math.sin(a), h: c.rider ? 0.5 : 0.05, up: FLIERS[c.kind].high, t: any(0, 1), life: 14, sheet: c.sheet }); return; }
     const a0 = Math.atan2(c.y - y, c.x - x), long = hard ? any(5, 8) : c.kind === 'buck' || c.kind === 'doe' ? any(6, 9) : any(1.6, 3.2), in_ = !this.free(c.x, c.y, 0.1);
-    for (let t = 0; t < 16; t++) { const a = a0 + (t % 2 ? 1 : -1) * t * 0.19 + any(-0.15, 0.15), d = long * (1 - t * 0.045), gx = c.x + Math.cos(a) * d, gy = c.y + Math.sin(a) * d; if (this.free(gx, gy) && (in_ || this.clear(c.x, c.y, gx, gy))) { this.go(c, gx, gy, true); c.g.calm = this.t + any(14, 26); return; } }
+    for (let t = 0; t < 16; t++) { const a = a0 + (t % 2 ? 1 : -1) * t * 0.19 + any(-0.15, 0.15), d = long * (1 - t * 0.045), gx = c.x + Math.cos(a) * d, gy = c.y + Math.sin(a) * d; if (t < 12 && this.crowd(gx, gy, 1.2)) continue; if (this.free(gx, gy) && (in_ || this.clear(c.x, c.y, gx, gy))) { this.go(c, gx, gy, true); c.g.calm = this.t + any(14, 26); return; } }
   }
   // The yoke of a gun is cut when it is lost on the road: its two oxen run off unharmed and stay on the land with the other cattle.
   unhitch(x, y, dir) {
     if (!this.map || !this.raw.cow_a) return;
     const a = dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), g = { x: x + cx * 4, y: y + cy * 4, all: [], calm: this.t + 12, near: true, passed: this.t };
-    for (const s of [0.26, -0.26]) { const c = this.creature('cow', x + cx * 0.5 - cy * s, y + cy * 0.5 + cx * s, g, { sheet: this.raw.ox ? 'ox' : 'cow_a', dir: (8 - dir) % 8 }); g.all.push(c); c.an = 'stand'; this.scare(c, x - cx - cy * s * -2, y - cy + cx * s * -2, true); }
-    this.groups.push(g); if (this.live) this.live.push(g);
+    for (const s of [0.26, -0.26]) { const c = this.creature('cow', x + cx * 0.5 - cy * s, y + cy * 0.5 + cx * s, g, { sheet: this.raw.ox ? 'ox' : 'cow_a', dir: (8 - dir) % 8 }); g.all.push(c); c.an = 'stand'; }
+    this.groups.push(g); if (this.live) this.live.push(g); g.sure = true;
+    this.noise(x, y); if (!this.leave(g)) for (const c of g.all) this.scare(c, x, y, true);
   }
   // A blow, a shot or something falling down there (js/main.js tells of them).
-  noise(x, y, weight = 1) { this.fights.push([x, y, this.t, weight]); if (this.fights.length > 40) this.fights.shift(); }
+  noise(x, y, weight = 1) { this.fights.push([x, y, this.t, weight]); if (this.fights.length > 40) this.fights.shift(); const k = Math.floor(x / 2) * 1000 + Math.floor(y / 2); this.hot.set(k, [x, y, this.t]); }
+  // How far it is from here to the nearest place where there was fighting in the last so many seconds; 99: nowhere near.
+  war(x, y, age, r = 12) { let d = r; for (const [a, b, t] of this.hot.values()) if (this.t - t < age && Math.abs(a - x) < d && Math.abs(b - y) < d) d = Math.min(d, Math.hypot(a - x, b - y)); return d < r ? d : 99; }
+  crowd(x, y, r) { let n = 0; this.game.forUnitsNear(x, y, r, (u) => { if (!u.dead && u.type !== 'villager' && Math.hypot(u.x - x, u.y - y) < r) n++; }); return n; }
+
+  // A fight near by: the whole group walks off to quiet ground, round the soldiers and not through them, and stays there until it has long been over.
+  // The land around is laid out as a net of tiles; places near blows and soldiers are dear, so that the cheapest way leads out and round.
+  net(x, y) {
+    const R = 24, W = 2 * R + 1, map = this.map, i0 = Math.floor(x) - R, j0 = Math.floor(y) - R, cost = new Float32Array(W * W), far = new Float32Array(W * W).fill(99), hot = [...this.hot.values()].filter((h) => this.t - h[2] < OVER / 2 && Math.abs(h[0] - x) < R + 13 && Math.abs(h[1] - y) < R + 13);
+    const N = map.size, T = map.terrain, shut = [];
+    for (let b = 0; b < W; b++) for (let a = 0; a < W; a++) {
+      const k = b * W + a, i = i0 + a, j = j0 + b, q = j * N + i; if (!map.inside(i, j)) continue; if (map.occ[q]) shut.push([a, b, map.occ[q]]); if (map.block[q] || map.occ[q] || T[q] === T_WATER || T[q] === T_FORD) continue;
+      let d = 99 * 99; for (const h of hot) { const x = h[0] - i - 0.5, y = h[1] - j - 0.5; d = Math.min(d, x * x + y * y); } far[k] = d = Math.sqrt(d);
+      cost[k] = 1 + (d < 2.5 ? 9 : d < 5 ? 4 : d < 7 ? 1.5 : 0);
+    }
+    for (const s of this.solid) { const a = Math.floor(s.x) - i0, b = Math.floor(s.y) - j0; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) if (a + p >= 0 && b + q >= 0 && a + p < W && b + q < W && Math.abs(i0 + a + p + 0.5 - s.x) < s.r + 0.1 && Math.abs(j0 + b + q + 0.5 - s.y) < s.r + 0.1) cost[(b + q) * W + a + p] = 0; }
+    for (const [a, b, id] of shut) { const e = this.game.byId.get(id); if (!e || e.kind !== 'building' || e.def.walkable) continue; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const k = (b + q) * W + a + p; if (a + p >= 0 && b + q >= 0 && a + p < W && b + q < W && cost[k]) cost[k] += 0.4; } } // not close along the walls
+    for (const u of this.game.ents) { if (u.kind !== 'unit' || u.dead || u.type === 'villager') continue; const a = Math.floor(u.x) - i0, b = Math.floor(u.y) - j0; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const k = (b + q) * W + a + p; if (a + p >= 0 && b + q >= 0 && a + p < W && b + q < W && cost[k]) cost[k] += p || q ? 4 : 12; } }
+    return { W, i0, j0, cost, far, at: (px, py) => { const a = Math.floor(px) - i0, b = Math.floor(py) - j0; return a >= 0 && b >= 0 && a < W && b < W ? b * W + a : -1; } };
+  }
+  spreadOut(net, x, y) { // the price of the way from (x, y) to every tile, and from which tile one comes there
+    const { W, cost } = net, n = W * W, d = new Float32Array(n).fill(1e9), from = new Int32Array(n).fill(-1), rings = [[]]; let s = net.at(x, y); if (s < 0) return null;
+    d[s] = 0; rings[0].push(s);
+    for (let r = 0; r < rings.length; r++) for (const k of rings[r] || []) { // the tiles in the order of their price, by tenths
+      if (Math.round(d[k] * 10) !== r) continue; const a = k % W, b = (k - a) / W;
+      for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) {
+        if ((!p && !q) || a + p < 0 || b + q < 0 || a + p >= W || b + q >= W) continue; const m = k + q * W + p; if (!cost[m] || (p && q && (!cost[k + p] || !cost[k + q * W]))) continue;
+        const v = d[k] + cost[m] * (p && q ? 1.414 : 1); if (v < d[m] - 0.01) { d[m] = v; from[m] = k; const t = Math.max(r + 1, Math.round(v * 10)); (rings[t] || (rings[t] = [])).push(m); }
+      }
+    }
+    return { d, from };
+  }
+  leave(g, back) {
+    const all = g.all.filter((c) => !c.gone && !c.rider && c.kind !== 'buffalo'); g.planned = this.t; if (!all.length) return false;
+    const x = all.reduce((n, c) => n + c.x, 0) / all.length, y = all.reduce((n, c) => n + c.y, 0) / all.length, net = this.net(x, y), { W, i0, j0, far, cost } = net; let to = back || null;
+    const k0 = net.at(all[0].x, all[0].y); if (Math.min(...all.map((c) => far[net.at(c.x, c.y)] ?? 99)) > 4) for (let k = 0; k < cost.length; k++) if (far[k] < 3.5) cost[k] = 0; // whoever stands outside it does not go through it; rather he stays
+    for (let k = 0; k < cost.length; k++) if (cost[k] && far[k] < Math.min(far[k0], 7) - 0.7) cost[k] += 25; // nor nearer to it than he is, if there is another way
+    if (!to) { // the nearest good place, twelve tiles from any blow if there is one, with some free ground about it
+      const s = this.spreadOut(net, all[0].x, all[0].y); if (!s) return false; let best = 1e9;
+      for (let b = 2; b < W - 2; b++) for (let a = 2; a < W - 2; a++) {
+        const k = b * W + a; if (s.d[k] > 1e8 || far[k] < Math.max(6, Math.min(far[k0], 90) + 1)) continue; const v = s.d[k] + Math.max(0, 8 - far[k]) * 9 + Math.max(0, 12 - far[k]) * 1.5; if (v >= best) continue;
+        let room = 0; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) if (cost[k + q * W + p] && cost[k + q * W + p] < 4) room++; if (room < 7 || !this.free(i0 + a + 0.5, j0 + b + 0.5)) continue;
+        best = v; to = [i0 + a + 0.5, j0 + b + 0.5];
+      }
+      if (!to) return false;
+    }
+    if (!g.home && !back) g.home = [g.x, g.y];
+    const s = this.spreadOut(net, ...to); if (!s) return false; const taken = []; g.x = to[0]; g.y = to[1]; g.calm = this.t + 12; let went = 0;
+    for (const c of all) {
+      let k = net.at(c.x, c.y); if (k < 0) continue;
+      if (s.d[k] > 1e8) { let b = -1; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const m = k + q * W + p; if (s.d[m] < 1e8 && (b < 0 || s.d[m] < s.d[b])) b = m; } if (b < 0) continue; k = b; } // it stands at the edge of something
+      const pts = []; for (let m = this.free(c.x, c.y, 0.2) ? s.from[k] : k; m >= 0; m = s.from[m]) pts.push([i0 + m % W + 0.5, j0 + Math.floor(m / W) + 0.5, cost[m]]);
+      let end = to; for (let t = 0; t < 20; t++) { const a = any(0, 6.28), r = any(0, 0.6 + 0.09 * t + all.length * 0.14), q = [to[0] + Math.cos(a) * r, to[1] + Math.sin(a) * r]; if (this.free(...q) && taken.every((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) > KINDS[c.kind].herd * 0.75)) { end = q; break; } }
+      taken.push(end); if (pts.length) pts[pts.length - 1] = [...end, 1]; else pts.push([...end, 1]);
+      if (pts[0] && !this.clear(c.x, c.y, pts[0][0], pts[0][1]) && cost[k]) pts.unshift([i0 + k % W + 0.5, j0 + Math.floor(k / W) + 0.5, 99]); // first to the middle of its own tile
+      const way = []; let px = c.x, py = c.y; // straight on wherever nothing stands in the way and no dear ground is crossed
+      for (let n = 0; n < pts.length;) { let m = n; while (m + 1 < pts.length && m - n < 9 && pts[m + 1][2] <= pts[n][2] + 0.5 && this.clear(px, py, pts[m + 1][0], pts[m + 1][1])) m++; way.push([pts[m][0], pts[m][1]]); [px, py] = pts[m]; n = m + 1; }
+      const walked = c.goal ? c.walked : any(0, 0.3); this.go(c, ...way[0], this.war(c.x, c.y, 5, 4.5) < 99); c.walked = walked; c.way = way.slice(1); c.brisk = true; went++;
+    }
+    return went > 0;
+  }
+  // Nobody sees them there: they have gone in time.
+  vanish(g) { if (!this.leave(g)) return; for (const c of g.all) { const e = c.way && c.way.length ? c.way[c.way.length - 1] : c.goal; if (e) { [c.x, c.y] = e; c.goal = c.way = null; c.fast = c.brisk = false; this.rest(c); } } }
   heat(x, y, r) { let n = 0; for (const [a, b, t, w] of this.fights) if (this.t - t < 7 && Math.abs(a - x) < r && Math.abs(b - y) < r) n += w; return n; }
 
   // Once for each picture while the game runs. Only the groups near the view live; the others wait.
@@ -166,7 +241,8 @@ export class Life {
     const R = this.R, z = R.cam.zoom, w = R.vw / 2 / z, h = R.vh / 2 / z, most = R.vw < 900 || R.vh < 480 ? FEWER : FEW; let alive = 0;
     const seen = (x, y, more) => Math.abs((x - y) * HW - R.cam.x) < w + more && Math.abs((x + y) * HH - R.cam.y) < h + more; this.inView = seen;
     if (this.tick <= 0) {
-      this.tick = 0.3; this.fights = this.fights.filter((f) => this.t - f[2] < 8); this.live = [];
+      this.tick = 0.3; this.fights = this.fights.filter((f) => this.t - f[2] < 8); this.live = []; for (const [k, h] of this.hot) if (this.t - h[2] > OVER) this.hot.delete(k);
+      if (this.hot.size) for (const g of this.groups) if (g.sure && !g.near && this.t - (g.planned || -9) > 6 && this.war(g.x, g.y, OVER / 2, NOTICE) < 99) { this.vanish(g); break; } // one group at a time
       if (this.air.length) this.air = this.air.filter((b) => this.raw[b.sheet || b.kind]);
       const cost = []; for (const g of this.groups) { if (!g.sure) this.only(g); const near = g.all.length && seen(g.x, g.y, 170); if (near && !g.near) this.arrive(g); g.near = near; if (near) cost.push([Math.hypot((g.x - g.y) * HW - R.cam.x, (g.x + g.y) * HH - R.cam.y), g]); }
       cost.sort((a, b) => a[0] - b[0]); for (const [, g] of cost) { if (alive + g.all.length > most) continue; alive += g.all.length; this.live.push(g); }
@@ -177,22 +253,32 @@ export class Life {
     this.fly(dt, seen, w, h); this.speak(dt, game, w, h);
   }
   // Coming into view again: they have gone about their day meanwhile.
-  arrive(g) { for (const c of g.all) { if (c.gone && c.gone < 25) c.gone = 0; if (!c.rider && c.kind !== 'buffalo') { if (c.fast || Math.hypot(c.x - g.x, c.y - g.y) > 4 || !this.free(c.x, c.y, 0.1)) for (let t = 0; t < 20; t++) { const a = any(0, 6.28), d = any(0, 1) * (g.roam || KINDS[c.kind].roam), x = g.x + Math.cos(a) * d, y = g.y + Math.sin(a) * d; if (this.free(x, y)) { c.x = x; c.y = y; break; } } this.rest(c); c.left *= Math.random(); } } }
+  arrive(g) { for (const c of g.all) { if (c.way) { c.goal = c.way = null; c.brisk = false; } if (c.gone && c.gone < 25) c.gone = 0; if (!c.rider && c.kind !== 'buffalo') { if (c.fast || Math.hypot(c.x - g.x, c.y - g.y) > 4 || !this.free(c.x, c.y, 0.1)) for (let t = 0; t < 20; t++) { const a = any(0, 6.28), d = any(0, 1) * (g.roam || KINDS[c.kind].roam), x = g.x + Math.cos(a) * d, y = g.y + Math.sin(a) * d; if (this.free(x, y)) { c.x = x; c.y = y; break; } } this.rest(c); c.left *= Math.random(); } } }
   houses(game) {
     const alive = new Set();
     for (const e of game.ents) { if (e.kind !== 'building' || !e.built || e.dead || !e.def.pop || e.type === 'town') continue; alive.add(e.id); if (this.homes.has(e.id)) continue; this.homes.set(e.id, e.id % 3 === 0 ? this.village(e.x, e.y, 1.9, ['hen', 'hen']) : e.id % 5 === 1 ? this.village(e.x, e.y, 2.1, ['dog']) : []); }
     for (const [id, made] of this.homes) if (!alive.has(id)) { for (const g of made) for (const c of g.all) { this.scare(c, g.x, g.y, true); } this.homes.set(id, made); if (made.every((g) => !g.near)) { this.groups = this.groups.filter((g) => !made.includes(g)); this.homes.delete(id); } }
   }
   alarm(g, game) {
-    const war = this.heat(g.x, g.y, 8), first = g.all[0], K = KINDS[first.kind]; if (war > 1) g.calm = Math.max(g.calm, this.t + 12);
+    const first = g.all[0], K = KINDS[first.kind], near = (c) => !c.gone && c.kind !== 'buffalo' && this.war(c.x, c.y, 6, NOTICE) < 99, war = !!this.hot.size && g.all.some(near); if (war) g.calm = Math.max(g.calm, this.t + 12);
+    if (this.hot.size || g.home) {
+      if (war) for (const c of g.all) if (KINDS[c.kind].fly) { const f = this.fights[this.fights.length - 1] || [c.x + 1, c.y]; this.scare(c, f[0], f[1], true); }
+      const going = g.all.some((c) => c.way), old = this.t - (g.planned || -9), there = this.war(g.x, g.y, 6, NOTICE) < 99; // the place they are going to has become a bad one, or there are men in the way
+      const stuck = () => g.all.some((c) => c.way && !c.fast && c.goal && old > 2.5 && this.crowd(c.x + (c.goal[0] - c.x) / 2 / (Math.hypot(c.goal[0] - c.x, c.goal[1] - c.y) || 1), c.y + (c.goal[1] - c.y) / 2 / (Math.hypot(c.goal[0] - c.x, c.goal[1] - c.y) || 1), 0.8));
+      const into = () => g.all.some((c) => c.way && !c.fast && c.goal && this.war(...c.goal, 6, 3) < 99); // the fight has moved into their way
+      if (war && !K.fly && old > 1.5 && (there || !going || into())) this.leave(g); else if (going && stuck()) this.leave(g, [g.x, g.y]);
+      else if (g.home && !going && old > OVER / 2 && this.war(g.home[0], g.home[1], OVER, 10) === 99 && !this.crowd(g.home[0], g.home[1], 3)) { const h = g.home; g.home = null; if (Math.hypot(h[0] - g.x, h[1] - g.y) < 20 && this.free(...h)) this.leave(g, h); }
+      for (const c of g.all) if (c.way) { const f = this.war(c.x, c.y, 5, 4.5) < 99; if (f !== c.fast) { this.gait(c, f); c.t = 0; } }
+    }
     if (first.kind === 'crow' && this.weather && this.weather.rain > 0.3) { g.calm = this.t + 20; for (const c of g.all) this.scare(c, c.x + any(-1, 1), c.y + any(-1, 1), false); return; } // crows go to the trees until it is over
     let worst = null;
     for (const c of g.all) {
       if (c.gone || c.kind === 'buffalo') continue; const shy = KINDS[c.kind].shy; let foe = null, fd = 99, own = false;
-      if (war > 1) { const f = this.fights[this.fights.length - 1]; if (Math.hypot(f[0] - c.x, f[1] - c.y) < 9) this.scare(c, f[0], f[1], true); continue; }
+      if (c.way || (war && !c.rider && !c.goal && !near(c))) continue; // already on its way, or there
       game.forUnitsNear(c.x, c.y, shy, (u) => { if (u.dead) return; const d = Math.hypot(u.x - c.x, u.y - c.y), moving = Math.abs(u.x - u.px) + Math.abs(u.y - u.py) > 1e-4, soft = u.type === 'villager'; if (d < (soft ? Math.min(shy * 0.45, 1.3) : moving ? shy : shy * 0.6) && d < fd) { fd = d; foe = u; own = soft; } });
       if (foe) { worst = c; if (c.kind === 'cow') { if (!own && fd < 1.1 && c.an !== 'lie') this.scare(c, foe.x, foe.y, false); } else if (c.kind === 'dog' && c.an === 'lie' && own) { /* he knows them */ } else this.scare(c, foe.x, foe.y, false); }
       else if (!c.rider && !this.free(c.x, c.y, 0.05) && !c.goal) this.scare(c, c.x + any(-1, 1), c.y + any(-1, 1), true); // something was built here
+      else if (!c.rider && !c.goal && this.stoep(c.x, c.y, STEP - 0.1)) { for (let t = 0; t < 12; t++) { const a = any(0, 6.28), d = any(0.6, 2.2), x = c.x + Math.cos(a) * d, y = c.y + Math.sin(a) * d; if (this.free(x, y) && this.clear(c.x, c.y, x, y)) { this.go(c, x, y, false); break; } } } // off the steps
       else if (!c.goal && !c.rider && this.t > g.calm && Math.hypot(c.x - g.x, c.y - g.y) > (g.roam || K.roam) + 1.2) { for (let t = 0; t < 6; t++) { const x = g.x + any(-1, 1), y = g.y + any(-1, 1); if (this.clear(c.x, c.y, x, y)) { this.go(c, x, y, false); break; } } }
     }
     if (worst && this.t - g.passed > 9) { g.passed = this.t; if (Math.random() < 0.55) this.say(worst, true); } // someone passes by
@@ -203,9 +289,10 @@ export class Life {
     const K = KINDS[c.kind], m = this.man[c.sheet], an = m.anims[c.an] || m.anims.stand || m.anims.lie, n = an[1];
     if (c.rider) { c.x = c.rider.x; c.y = c.rider.y; }
     if (c.goal) {
-      const dx = c.goal[0] - c.x, dy = c.goal[1] - c.y, d = Math.hypot(dx, dy), v = (c.fast ? K.flee : K.pace) * dt;
-      if (d <= v || (!c.fast && c.t > 14)) { c.x += d <= v ? dx : 0; c.y += d <= v ? dy : 0; if (c.fast && c.kind === 'hen') { c.fast = false; } c.goal = null; c.fast = false; this.rest(c); if (c.an === 'lie') { c.an = 'stand'; c.left = 3; } return; }
-      const nx = c.x + dx / d * v, ny = c.y + dy / d * v; if (!this.free(nx, ny, 0.02) && this.free(c.x, c.y, 0.02)) { c.goal = null; c.fast = false; this.rest(c); return; }
+      const dx = c.goal[0] - c.x, dy = c.goal[1] - c.y, d = Math.hypot(dx, dy), v = (c.fast ? K.flee : c.brisk ? Math.min(K.pace * 2.1, K.flee) : K.pace) * dt;
+      if (d <= v && c.way && c.way.length) { c.x = c.goal[0]; c.y = c.goal[1]; c.goal = c.way.shift(); return; }
+      if (d <= v || (!c.fast && !c.way && c.t > 14)) { c.way = null; c.brisk = false; c.x += d <= v ? dx : 0; c.y += d <= v ? dy : 0; if (c.fast && c.kind === 'hen') { c.fast = false; } c.goal = null; c.fast = false; this.rest(c); if (c.an === 'lie') { c.an = 'stand'; c.left = 3; } return; }
+      const nx = c.x + dx / d * v, ny = c.y + dy / d * v; if (!c.way && !this.free(nx, ny, 0.02) && this.free(c.x, c.y, 0.02)) { c.goal = c.way = null; c.fast = c.brisk = false; this.rest(c); return; }
       this.face(c, dx, dy); c.x = nx; c.y = ny; c.walked += v; if (c.an === 'scare' && c.t > 0.9) c.an = 'walk';
       c.f = c.an === 'leap' ? Math.floor(c.walked / (m.leap || 1.9) * n) % n : c.an === 'scare' ? Math.floor(c.t * (n > 2 ? 26 : 11)) % n : Math.floor(c.walked / (m[c.an] || m.stride) * n) % n; return;
     }
