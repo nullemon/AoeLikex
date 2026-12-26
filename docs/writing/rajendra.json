@@ -176,7 +176,9 @@
    "The grain is nearly gone. The nearest village that still has grain is marked on the map.",
    "Buy grain (coins for {n}; only a little / a third / half / two thirds of it fits on the carts now)",
    "Buy grain (coins for {n}; only {n} of it fits on the carts now)",
-   "Grain{n}, coins for {n} {n}"
+   "Grain{n}, coins for {n} {n}",
+   "The carts roll much slower than the men march, and the jar is falling behind. Halt and wait for it!",
+   "The jar is far behind the column: wait for it"
   ],
   "won": "One jar of water stood before the emperor. He asked about the river, and then he asked how many men had come back.",
   "lost": "The column was broken, and the jar lay somewhere on the road. Next time fight less and walk more.",
