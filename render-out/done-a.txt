@@ -612,3 +612,4 @@ mkdir -p render-out/wallends2 && for w in wall_a7; do python3 tools/blender/wall
 mkdir -p render-out/prataprao && python3 tools/blender/heroes.py render-out/prataprao prataprao:5
 mkdir -p render-out/ikhlaskhan && python3 tools/blender/heroes.py render-out/ikhlaskhan ikhlaskhan:3
 mkdir -p render-out/daudkhan && python3 tools/blender/heroes.py render-out/daudkhan daudkhan:1
+mkdir -p render-out/daudkhan && python3 tools/blender/heroes.py render-out/daudkhan daudkhan:7
