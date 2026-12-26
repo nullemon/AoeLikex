@@ -828,3 +828,4 @@ AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft 
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story maski_truth_3
 AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_story_2
 AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_story_1
+mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3draft englishship:1:test > render-out/boats3draft/englishship-1.log 2>&1
