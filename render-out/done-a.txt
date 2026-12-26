@@ -590,3 +590,4 @@ OVER=1.5 python3 tools/blender/story_sanga.py render-out/story gagron_story_3
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_story_4
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story bayana_story_2
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khanwa_story_1
+OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khanwa_truth_4
