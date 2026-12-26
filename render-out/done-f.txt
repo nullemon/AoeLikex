@@ -679,3 +679,4 @@ CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLE
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story colachel_story_3
 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story kayamkulam_story_2
 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1428-1437/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
+CAST=/tmp/introriv40_09 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 72-79
