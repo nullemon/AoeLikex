@@ -507,3 +507,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft khatoli_truth_2 khatoli_truth_3 dholpur_story_1 dholpur_story_2
 OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft khanwa_story_2 khanwa_story_3 khanwa_truth_1 khanwa_truth_2
 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920 SAMPLES=48 ALPHA=1 MOVE=8:0-95/192 BOX=.04,.155,.235,.34 python3 tools/blender/pavilion.py render-out/start3 diya_tall:frame,cloth,lamp,table
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:6
