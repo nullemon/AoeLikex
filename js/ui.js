@@ -385,13 +385,14 @@ export class UI {
       const num = (label, n) => `<span class="num">${label} <b>${typeof n === 'number' ? Math.round(n * 10) / 10 : n}</b></span>`;
       const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? e.style || g.players[e.owner].age : 1;
       html = `<div class="card"><div class="portrait">${pic(e.kind, bld || e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? nameOf(e.type, its) : TREE_NAMES[tree] || d.name)}</h3>`;
-      if (owner) html += `<div class="owner p${e.owner}">${owner}</div>`;
+      const foe = e.owner > 0 && (e.kind === 'unit' || bld); // whose he is and his health share a line, so that his description has as much room as that of our own
+      if (owner) html += foe ? `<div class="side"><div class="owner p${e.owner}">${owner}</div>${stat('health', `${Math.ceil(e.hp)} / ${e.maxHp}`)}</div>` : `<div class="owner p${e.owner}">${owner}</div>`;
       if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of === 1 ? `Follows ${PLAYERS[1].name}` : 'Stray');
       else if (e.kind === 'node') html += stat('left', `${Math.ceil(e.amount)} ${RES_LABEL[e.res].toLowerCase()} left`);
       else {
         const more = bld && e.owner === 0 ? g.aid(e) : 0;
         now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
-        html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` + stat('health', `${Math.ceil(e.hp)} / ${e.maxHp} health`);
+        html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` + (foe ? '' : stat('health', `${Math.ceil(e.hp)} / ${e.maxHp} health`));
         if (!d.sacred && (d.atk || d.armor)) html += `<div class="nums${d.brief ? ' tight' : ''}">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + (e.owner === 0 && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '') + `</div>`;
         if (e.kind === 'unit') {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
@@ -402,12 +403,24 @@ export class UI {
         else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
         else if (d.pop && e.type !== 'town') html += stat('extra', `Room for ${g.houses(e)} people`);
       }
-      if (d.desc && e.type !== 'town' && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc">${esc(d.brief || d.desc)}</p>`;
+      if (d.desc && e.type !== 'town' && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc" title="${esc(d.desc)}">${esc(d.brief || d.desc)}</p>`;
       html += `</div></div>`;
     }
     this.setHtml(this.el.info, html, now);
     const name = this.el.info.querySelector('h3'); // a long name is written smaller, never cut off
     if (name && !name.fit) { name.fit = true; const room = name.clientWidth, need = name.scrollWidth; if (need > room && room) name.style.fontSize = Math.floor(parseFloat(getComputedStyle(name).fontSize) * room / need) + 'px'; }
+    const side = this.el.info.querySelector('.side .owner'); if (side && !side.fit) { side.fit = true; for (let px = 13; px > 10 && side.scrollWidth > side.clientWidth; px--) side.style.fontSize = px + 'px'; }
+    this.fitDesc(this.el.info.querySelector('.desc'));
+  }
+  // The description under the numbers is never cut through a line. All of it if there is room, else a little smaller, else as many whole sentences as fit, and only a long first sentence ends with dots. The tooltip has it all.
+  fitDesc(p) {
+    if (!p || p.fit || !p.offsetParent) return; p.fit = true;
+    const box = p.parentNode; box.title = p.title; p.removeAttribute('title'); const nums = box.querySelector('.nums'), edge = box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).borderBottomWidth);
+    if (nums && nums.lastChild.offsetTop > nums.firstChild.offsetTop) { nums.classList.add('tight'); if (nums.scrollWidth > nums.clientWidth) nums.classList.remove('tight'); } // two rows of numbers become one
+    const room = edge - p.getBoundingClientRect().top, all = p.textContent, parts = all.match(/.+?[.!?](?=\s|$)\s*|.+$/g) || [all];
+    const fits = (px, line) => { const n = Math.floor((room + 1) / line); p.style.fontSize = px + 'px'; p.style.lineHeight = line + 'px'; p.style.webkitLineClamp = 'none'; if (p.offsetHeight <= n * line) return true; p.style.webkitLineClamp = Math.max(1, n); return false; };
+    for (let k = parts.length; k > 0; k--) { p.textContent = parts.slice(0, k).join('').trim(); if (fits(13, 15) || fits(12, 14) || k === 1 && fits(11.5, 14)) return; }
+    p.textContent = all; fits(12, 14); if (room < 13) p.style.display = 'none';
   }
 }
 
