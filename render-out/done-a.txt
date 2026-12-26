@@ -506,3 +506,4 @@ AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1080 H=1920
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes hastivarman:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:4
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes nilaraja:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:0
