@@ -470,3 +470,4 @@ OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft dholpur_trut
 OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft palkhed_story_1 palkhed_story_2 palkhed_story_3 palkhed_truth_1
 OVER=.6 python3 tools/blender/story_durgavati.py render-out/story_draft bazbahadur_story_1 bazbahadur_story_2 bazbahadur_story_3 bazbahadur_truth_1
 OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft bhopal_truth_1 bhopal_truth_2 bhopal_truth_3 bhopal_truth_4
+OVER=1.5 python3 tools/blender/story_hammir.py render-out/story ranthambore_story_1
