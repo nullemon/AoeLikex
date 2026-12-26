@@ -67,16 +67,18 @@ Trees, animals, wells.
 | Relief fleet | from the left edge, water at -11, 82, to the landing 19, 64 | |
 
 ## What may be fought over, and what not
-Fought over: the wall, the gates, the guns, the landing. Never a target: the houses of the town, the tank, **Umananda** (39, 6; for its temple see saraighat.md), the top of **Itakhuli** where the later temple stands (leave a free grove at 34, 32). The people who gave up are led away, not killed, in the game; that most of the garrison died is told in the words after the battle.
+Fought over: the wall, the gates, the guns, the landing. Never a target: the houses of the town, the tank, **Umananda** (39, 6; for its temple see saraighat.md), the top of **Itakhuli**, where the **Sukreswar temple** stands today. It was built about 1744 and was not there in 1667; its place is kept as a grove of trees at 34, 30 to 34, 32, where nobody can walk or fight. The words after the battle say that the temple stands on the hill today. The people who gave up are led away, not killed, in the game; that most of the garrison died is told in the words after the battle.
 
 ## As built in the game (js/missions/lachit_itakhuli.js)
 | Part | Tiles | Note |
 |---|---|---|
 | Wall and gates | as in the plan above | the wall cannot be broken: over it, or through the open land gate |
-| Way up for the night band | foot 31.6, 34.6; top 34.6, 33.5 | on the river side, one man at a time; the grove at 34, 32 stays untouched |
+| Way up for the night band | foot 31.3, 34; top 35.2, 33.8 | on the river side, one man at a time. The grove (three trees at 34, 30 to 34, 32) is closed ground: no gun, ring, post or route lies on it; the nearest gun stands 2.6 tiles away |
 | Water for the pots | bank at 30, 31 | below the wall |
 | Guns | 36.6, 30.8; 39.7, 31.5; 30.8, 37.4; 31, 43.5; 43.4, 34.2; 43.6, 43.8 | two over the river, two to the west, one over the land gate, one over the town; five pots of water silence one. The last is the hardest to reach: round the watch of the land gate, through the yard |
-| Hall of the faujdar, houses, store | 35, 35; 34, 39 and 41, 43; 34, 42 | never fought over; they only stand there |
+| Barracks, houses, store | 36, 36; 34, 39 and 41, 43; 34, 42 | never fought over; they only stand there. A high hall stood at 35, 35 at first: its roofs hid the way up and the top of the wall from the player, so a low barracks took its place |
+| A click on a wall or roof | | the walls and roofs of the fort cannot be attacked, and they cover the ground behind them on the screen: an order given on one of them sends the men to the marked ring it covers, or to the ground just behind it |
+| Lachit Borphukan | | he does not go up a ladder; he comes in by the gate. The guns aim at the ranks before they aim at him |
 | Watch fires | 38, 41; 35, 41 | whoever stands by a fire is seen from afar |
 | Watch | pairs at the three gates; two rounds with a lamp, one along the north and east, one in the yard | the gate watch looks outward and sees little behind it. A guard who has looked long enough cries out; the fort sleeps through two cries (three on Easy), the next wakes it |
 | Ladders | foot 47, 35.5; over the wall at 43, 35.5 | only by day |

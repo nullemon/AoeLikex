@@ -9,14 +9,15 @@ import { far, know, mapped, ping, calm, go } from './pratap_land.js';
 import { begin, tiles, ramparts, march } from './shivaji_land.js';
 import country from '../lands/itakhuli.js';
 
-const M = country.marks, W = country.plan.wall, CAMP = tiles(M['Sarania camp']), LATASIL = tiles(M.Latasil), LANDING = tiles(M.Landing), HALL = tiles([37, 37]);
-const FOOT = tiles([31.6, 34.6]), TOP = tiles([34.6, 33.5]), BANK = tiles([30.2, 31.2]); // where they climb, where they stand when they are up, and where the pots are filled
+const M = country.marks, W = country.plan.wall, CAMP = tiles(M['Sarania camp']), LATASIL = tiles(M.Latasil), LANDING = tiles(M.Landing), HALL = tiles([37.5, 37.5]);
+const FOOT = tiles([31.3, 34]), TOP = tiles([35.2, 33.8]), BANK = tiles([30.2, 31.2]); // where they climb, where they stand when they are up, and where the pots are filled
 const LADDER = tiles([47, 35.5]), OVER = tiles([43.3, 35.5]), GATE = tiles([45.5, 39]), GATE_IN = tiles([43.2, 39]), WEST = tiles([26.5, 41]), READY = tiles([63, 37]);
 const GUNS = [[36.6, 30.8], [39.7, 31.5], [30.8, 37.4], [31, 43.5], [43.4, 34.2], [43.6, 43.8]].map(tiles); // two over the river to the north, two to the west, one over the land gate, one over the town. The number is ours
 const ROUNDS = [[[38.4, 31.2], [42.6, 36], [41.5, 43], [36, 43.4]], [[36.5, 39.2], [40.5, 44], [35, 44.2]]]; // two pairs with a lamp
+const GROVE = [[34, 30], [34, 31], [34, 32]];
 const FIRES = [[38.2, 41.6], [35.4, 41.2]];
 const DAWN = 400, NEED = 5, POUR = 8, FILL = 5, RUNG = 4.5, STEP = 1.0, BAR = 6, REACH = 16, AGAIN = 22, SECOND = 35; // seconds of night; pots to a gun; seconds to pour one, to fill one, for one man up the slope, for one man up a ladder, to open the gate; how far a gun reaches
-const WARY = { easy: 6.5, standard: 4.5, hard: 3.5 }, CRIES = { easy: 3, standard: 2, hard: 2 }, SAILS = 50, LAND = { easy: 150, standard: 120, hard: 105 }, BACK = 0.45, RIDERS = { easy: 0, standard: 2, hard: 3 }, FALL = { easy: 9, standard: 7, hard: 6 }, WAKES = { easy: [0, 4, 40, 85], standard: [0, 4, 32, 70], hard: [0, 4, 26, 56] }, REST = { easy: 11, standard: 9, hard: 8 }; // seconds a guard looks before he cries out; how many cries the fort sleeps through; how long after sunrise the sails are seen, and the ships land; how long a round rests at each corner. FALL: so many men lost to the guns, and the army falls back for AGAIN seconds; WAKES: when the three bodies of the garrison are out of their quarters; SECOND: the second ship after the first
+const WARY = { easy: 6.5, standard: 4.5, hard: 3.5 }, CRIES = { easy: 3, standard: 2, hard: 2 }, SAILS = 50, LAND = { easy: 150, standard: 120, hard: 105 }, BACK = { easy: 0.6, standard: 0.6, hard: 0.45 }, GIVE = { easy: 0.3, standard: 0.3, hard: 0.25 }, RIDERS = { easy: 0, standard: 2, hard: 3 }, FALL = { easy: 9, standard: 7, hard: 6 }, WAKES = { easy: [0, 4, 40, 85], standard: [0, 4, 32, 70], hard: [0, 4, 26, 56] }, REST = { easy: 11, standard: 9, hard: 8 }; // seconds a guard looks before he cries out; how many cries the fort sleeps through; how long after sunrise the sails are seen, and the ships land; how long a round rests at each corner. FALL: so many men lost to the guns, and the army falls back for AGAIN seconds; WAKES: when the three bodies of the garrison are out of their quarters; SECOND: the second ship after the first
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
 export const inFort = (u) => { const x = u.x - O - 0.5, y = u.y - O - 0.5; let c = false; for (let k = 0, j = W.length - 1; k < W.length; j = k++) { const [a, b] = W[k], [p, q] = W[j]; if ((b > y) !== (q > y) && x < a + (p - a) * (y - b) / (q - b)) c = !c; } return c; };
 const WET = ['', 'One gun is full of water. It will not speak tomorrow.', 'Two guns are full of water.', 'Three guns are full of water.', 'Four guns are full of water.', 'Five guns are full of water.', 'All six guns are full of water.'];
@@ -30,15 +31,16 @@ export const itakhuli = {
   names: ['Ahoms', 'Mughals'], flags: ['ahom', 'mughal'], nobuild: true, notrain: true, weather: 'fair', most: 80,
   land: country.with({ starts: [M['Sarania camp'], M.Itakhuli], soil: [0.96, 0.94, 0.78], sights: [['well', 36.5, 41.5], ['pots', 62.5, 14.5], ['campfire', 66.5, 16.5], ['campbales', 86.5, 57.5], ['campspears', 81.5, 60.5], ['campfire', 84.5, 61.5], ['haystack', 51.5, 47.5], ['cart', 47.5, 50.5], ['well', 50.5, 44.5]],
     keep: (x, y) => Math.hypot(x - 37, y - 37) < 13 || Math.hypot(x - M['Sarania camp'][0], y - M['Sarania camp'][1]) < 9 || Math.hypot(x - M.Latasil[0], y - M.Latasil[1]) < 6 || Math.hypot(x - 63, y - 37) < 7 }),
-  story: '<b>Lachit Borphukan</b> was the Ahom king’s new governor of the west. The king gave him a sword with a golden hilt. When Lachit Borphukan’s father was young he was not a free man, and later he commanded an army. Four years before, the Mughals had made the old king give up Guwahati and send his own daughter to them. Now their guns on the hill of Itakhuli ruled the river. An officer called Bagh Hazarika knew a way up in the dark. All that he needed was water.',
+  story: '<b>Lachit Borphukan</b> was the Ahom king’s new governor of the west. The king gave him a sword with a golden hilt. When Lachit Borphukan’s father was young he was not a free man, and later he commanded an army. Nearly five years before, the Mughals had made the old king give up Guwahati and send his own daughter to them. Now their guns on the hill of Itakhuli ruled the river. An officer called Bagh Hazarika knew a way up in the dark. All that he needed was water.',
   hint: 'Send a few men up the hill by night to wet the guns, then storm the fort before enemy ships bring help.',
-  truth: '<b>What happened in November 1667:</b> the Ahoms took Itakhuli by night, after two months of fighting around Guwahati. Most of the Mughal soldiers in the fort were killed. The Mughal governor, Firuz Khan, was chased to the Manas river and captured. An old chronicle says that spies had poured water into the mouths of the guns. It does not name them. That Bagh Hazarika, a Muslim of Assam, did it is told by tradition, and is argued about today. In December the emperor Aurangzeb heard the news. He gave the task of winning Guwahati back to Ram Singh of Amber, who was in disgrace: Shivaji Maharaj had escaped from Agra while in his care.',
+  truth: '<b>What happened in November 1667:</b> the Ahoms took Itakhuli by night, after two months of fighting around Guwahati. Most of the Mughal soldiers in the fort were killed. Assamese chronicles say that the Mughal governor, Firuz Khan, was chased to the Manas river and captured. A Mughal book says that he died fighting. An old chronicle says that spies had poured water into the mouths of the guns. It does not name them. That Bagh Hazarika, a Muslim of Assam, did it is told by tradition, and is argued about today. In December the emperor Aurangzeb heard the news. He gave the task of winning Guwahati back to Raja Ram Singh of Amber, who was in disgrace: Shivaji Maharaj had escaped from Agra while in his care. On the hill of Itakhuli the Sukreswar temple stands today. It was built about 1744, and in 1667 it was not there.',
 
   setup(g) {
     begin(g, { dawn: DAWN, guns: GUNS.map(() => ({ w: 0, p: 0, h: 0 })), seen: 0, loud: 0, day: 0, open: 0, bar: 0, rung: 0, step: 0, over: 0, first: 0, near: [], fallen: 0, again: 0, told: {} }); know(g, country.open);
     clear(g, (e) => (far(e, HALL) < 15 && far(e, TOP) > 1.8) || far(e, CAMP) < 9 || far(e, LATASIL) < 6 || far(e, READY) < 6 || far(e, FOOT) < 4 || far(e, BANK) < 4 || far(e, LADDER) < 5);
+    for (const [x, y] of GROVE) if (g.map.passable(O + x, O + y)) g.addNode('tree', O + x, O + y); // where the Sukreswar temple stands today: trees, and nobody walks or fights there
     ramparts(g, country, 1); for (const e of g.ents) if (e.kind === 'building') { calm(e); if (far(e, GATE) < 3 && e.def.door) e.land = 1; } // nobody hacks at earth and timber: over the wall, or through an open gate
-    calm(raise(g, 'town', 1, O + 35, O + 35)); for (const [type, x, y] of [['house', 34, 39], ['house', 41, 43], ['storehouse', 34, 42]]) calm(raise(g, type, 1, O + x, O + y));
+    calm(raise(g, 'barracks', 1, O + 36, O + 36)); /* low roofs, a little away from the wall: a high hall here hid the way up from whoever looks at the hill */ for (const [type, x, y] of [['house', 34, 39], ['house', 41, 43], ['storehouse', 34, 42]]) calm(raise(g, type, 1, O + x, O + y));
     for (const [x, y] of FIRES) { const b = calm(raise(g, 'beacon', 1, Math.floor(O + x), Math.floor(O + y))); if (b) b.lit = true; }
     for (const [x, y] of [[-3, -5], [3, -5], [-5, 0], [5, 1]]) calm(raise(g, 'camp', 0, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y)); calm(raise(g, 'camp', 0, Math.round(LATASIL.x) + 2, Math.round(LATASIL.y) - 3));
     GUNS.forEach((p, k) => { const [u] = put(g, 'fortgun', 1, p.x, p.y); Object.assign(u, { fled: true, firm: 1, gun: k + 1, dir: [1, 1, 5, 5, 3, 3][k] }); }); // fled: it cannot be broken, only wetted or taken
@@ -67,10 +69,10 @@ export const itakhuli = {
     if (!L) return end('lachit', 'defeat');
     for (const u of mine(g, 0)) if (u.band && u.fled && u.def.hero) { if (once('bagh', 'Bagh Hazarika is wounded and is led away.', u, true)) u.gone = g.time + 4; else if (g.time > u.gone) leave(g, u); }
     if (g.time > 3) once('night', 'Night. The watch fires on the hill are burning low.', HALL);
-    if (g.time > 7) once('how', 'Stand the men with the pots at the foot of the hill. They climb one by one.', FOOT); if (g.time > 20) once('light', 'The ladders for the army will be ready at first light.');
+    if (g.time > 7) once('how', 'Put the men with the pots at the foot of the hill. They climb one by one.', FOOT); if (g.time > 20) once('light', 'The ladders for the army will be ready at first light.');
 
     // ---- the slope on the river side: one man at a time, up or down
-    if (!T.loud && band.some((u) => far(u, FOOT) < 9)) once('slope', 'Bagh Hazarika is on the slope. Quietly now.');
+    if (!T.loud && band.some((u) => far(u, FOOT) < 9)) once('slope', 'Bagh Hazarika is on the slope. Nobody in the fort has heard him.');
     for (const u of band) { if (u.up === 1 && (far(u, TOP) > 2.4 || g.time > u.came + 6)) u.up = 2; if (u.up === -1 && (far(u, FOOT) > 3.6 || g.time > u.came + 6)) u.up = 0; }
     T.rung += dt; if (T.rung > RUNG) {
       const first = (list, at) => list.sort((a, b) => (b.type === 'baghhazarika') - (a.type === 'baghhazarika') || far(a, at) - far(b, at))[0], down = first(band.filter((u) => u.up === 2 && far(u, TOP) < 1.6), TOP), up = first(band.filter((u) => u.up === 0 && far(u, FOOT) < 2.6), FOOT), u = down || up;
@@ -116,7 +118,7 @@ export const itakhuli = {
       }
       // the guns that are dry
       for (const u of guns) {
-        const G = T.guns[u.gun - 1], t = G.wet || G.taken || g.time < T.loud + 5 || (g.time < T.again && g.time > T.again - AGAIN + 1.5) ? null : army.filter((v) => !inFort(v) && far(v, u) < REACH && far(v, u) > 4.5).sort((a, b) => far(a, u) - far(b, u))[0];
+        const G = T.guns[u.gun - 1], t = G.wet || G.taken || g.time < T.loud + 5 || (g.time < T.again && g.time > T.again - AGAIN + 1.5) ? null : army.filter((v) => !inFort(v) && far(v, u) < REACH && far(v, u) > 4.5).sort((a, b) => !!a.def.hero - !!b.def.hero || far(a, u) - far(b, u))[0]; // the ranks first, not the one man in them
         if (!t) { u.order = null; if (G.wet || G.taken) u.cooldown = Math.max(u.cooldown, 1.5); } else if (!u.order || u.order.id !== t.id) { g.cmdAttack([u], t); if (once('fire', 'The dry guns fire from the hill!', u, true)) T.fired = 1; }
       }
       // what the guns cost: after so much the army falls back out of reach, the guns let it go, and it comes again later
@@ -129,7 +131,7 @@ export const itakhuli = {
     }
 
     // ---- ladders at the eastern wall, and the gate from inside
-    const foot = T.day && g.time > T.again ? army.filter((u) => !u.in && far(u, LADDER) < 2.6 && !inFort(u)) : []; if (foot.length) { once('ladders', 'Ladders to the wall!', LADDER); T.loud ||= g.time; }
+    const foot = T.day && g.time > T.again ? army.filter((u) => !u.in && !u.def.hero && far(u, LADDER) < 2.6 && !inFort(u)) : []; // Lachit Borphukan does not go up a ladder: he comes in by the gate if (foot.length) { once('ladders', 'The ladders stand at the eastern wall.', LADDER); T.loud ||= g.time; }
     T.step += dt; if (T.step > STEP && foot.length && !T.open) {
       foot.sort((a, b) => (a.def.hero ? 2 : a.def.projectile ? 1 : 0) - (b.def.hero ? 2 : b.def.projectile ? 1 : 0) || far(a, LADDER) - far(b, LADDER)); T.step = 0;
       for (const u of foot.slice(0, 3)) { const n = (T.over++) % 9, p = g.map.nearestPassable(Math.floor(OVER.x - (n % 3) * 0.99), Math.floor(OVER.y - 1.5 + Math.floor(n / 3) * 1.5)); if (p && inFort({ x: p[0] + 0.5, y: p[1] + 0.5 })) { u.x = p[0] + 0.5; u.y = p[1] + 0.5; u.path = null; u.order = null; u.in = 1; once('in', 'Men are over the wall. Open the land gate from inside!', GATE_IN); } } // three ladders
@@ -152,12 +154,12 @@ export const itakhuli = {
     }
     for (const u of gar) if (u.relief === 1) { if (inFort(u) || u.leg >= 4) { u.relief = 2; u.firm = 1; u.order = null; } else if (!u.order || u.order.t !== 'attack' || !g.byId.get(u.order.id) || far(u, g.byId.get(u.order.id)) > 7) march(g, [u], [[19, 64], [24.6, 51.8], [26.5, 47], [27, 41], [32, 41]], true); }
     const fresh2 = mine(g, 1).filter((u) => u.relief && u.gar && !u.fled), fort = gar.filter((u) => !u.relief);
-    if (T.landed2 && !T.back && fresh2.length <= T.ships * BACK) { T.back = g.time; for (const u of fresh2) { u.out = 2; u.gar = 0; } say(g, 'The men from the ships turn back to the river.'); ping(g, WEST); }
+    if (T.landed2 && !T.back && fresh2.length <= T.ships * BACK[lvl]) { T.back = g.time; for (const u of fresh2) { u.out = 2; u.gar = 0; } say(g, 'The men from the ships turn back to the river.'); ping(g, WEST); }
 
     // ---- the end
     const K = all.find((u) => u.type === 'firuzkhan'); if (K && K.fled && !T.khan) { T.khan = g.time; say(g, 'Firuz Khan is wounded. He rides for the west gate.'); ping(g, K); }
     if (K && K.fled) { K.scanT = 3; if (far(K, LANDING) < 6 || g.time > T.khan + 40) leave(g, K); else go(g, [K], far(K, WEST) < 4 || !inFort(K) ? LANDING : WEST); }
-    T.left = fort.length; if (!T.fell && (T.open || inside.length >= 5) && fort.length <= Math.max(4, T.first * (T.khan ? 0.3 : 0.2))) {
+    T.left = fort.length; if (!T.fell && (T.open || inside.length >= 5) && fort.length <= Math.max(4, T.first * (GIVE[lvl] + (T.khan ? 0.1 : 0)))) {
       T.fell = g.time; for (const u of fort) { u.out = 1; u.gar = 0; } say(g, 'The men of the fort lay down their arms.'); ping(g, HALL); if (!T.landed) T.landAt = Math.min(landAt(g), g.time + 22);
     }
     for (const u of all) if (u.out) { u.fled = true; u.scanT = 3; if (!u.outAt) u.outAt = g.time; if (far(u, LANDING) < 6 || g.time > u.outAt + 45) leave(g, u); else go(g, [u], u.out === 2 || far(u, WEST) < 4 || !inFort(u) ? LANDING : WEST); } // nobody strikes at men who go
@@ -167,11 +169,19 @@ export const itakhuli = {
 
   acts(g) { const T = g.task; return !T.day && g.time > 25 && T.dawn - g.time > 12 && !soldiers(g, 0).some((u) => u.band && inFort(u)) ? [{ key: 'dawn', label: 'Wait for the morning' }] : []; },
   act(g, key) { const T = g.task; if (key === 'dawn' && !T.day && T.dawn - g.time > 12) T.dawn = g.time + 8; },
+  // A click on a wall or a roof of the fort, which nobody can attack, is meant for the ground behind it: the ring whose middle that wall or roof covers, or else the ground just behind it.
+  aim(g, u, x, y) {
+    const T = g.task, m = g.map, b = !T.aiming && m.inside(Math.floor(x), Math.floor(y)) && g.byId.get(m.occ[m.idx(Math.floor(x), Math.floor(y))]); if (u.owner !== 0 || !b || b.kind !== 'building' || b.owner !== 1 || !b.fled || b.dead || b.x !== x || b.y !== y) return false; // only an order to attack it comes with its very middle
+    const h = b.size / 2 + 0.6, covers = (p) => { for (let d = 0; d <= 7; d += 0.25) if (Math.abs(p.x + d - b.x) < h && Math.abs(p.y + d - b.y) < h) return true; return false; };
+    const ring = this.rings(g).filter(covers).sort((p, q) => far(p, u) - far(q, u))[0], spot = ring || [1.4, 2.2, 3].map((d) => ({ x: b.x - d, y: b.y - d })).find((p) => m.passable(Math.floor(p.x), Math.floor(p.y)));
+    if (!spot) return false; T.aiming = 1; g.cmdMove([u], spot.x + (((u.id * 7) % 5) - 2) * 0.4, spot.y + (((u.id * 3) % 5) - 2) * 0.4, false); T.aiming = 0; return true;
+  },
   rings(g) {
     const T = g.task, out = []; if (T.won) return out;
     GUNS.forEach((p, k) => { const G = T.guns[k]; if (!G.wet && !G.taken) out.push({ x: p.x, y: p.y, r: T.day || T.loud ? 1.2 : 2.1, bad: !!T.loud }); });
-    if (!T.loud) { out.push({ ...FOOT, r: 2.6 }); if (mine(g, 0).some((u) => u.pot === 0)) out.push({ ...BANK, r: 2.8 }); if (mine(g, 0).some((u) => u.up === 2)) out.push({ ...TOP, r: 1.6 }); }
+    if (!T.loud) { out.push({ ...FOOT, r: 2.6 }); if (mine(g, 0).some((u) => u.pot === 0)) out.push({ ...BANK, r: 2.8 }); if (mine(g, 0).some((u) => u.up === 2)) out.push({ ...TOP, r: 1.3 }); }
     if (!T.open && T.day) { out.push({ ...LADDER, r: 2.6 }); if (soldiers(g, 0).some(inFort) && T.loud) out.push({ ...GATE_IN, r: 3.4 }); }
+    if (T.landed && !T.back) { const men = mine(g, 1).filter((u) => u.relief && u.gar && !u.fled); if (men.length) out.push({ x: men.reduce((a, u) => a + u.x, 0) / men.length, y: men.reduce((a, u) => a + u.y, 0) / men.length, r: 3.5, bad: true }); } // where the men from the ships are
     return out;
   },
   tasks(g) {
@@ -188,6 +198,6 @@ export const itakhuli = {
 
   ending(g) {
     if (g.over === 'victory') return ['Itakhuli is taken', 'Itakhuli was taken, and with it the river. The people of Guwahati could go home.'];
-    return { lachit: ['Lachit Borphukan is wounded', 'Lachit Borphukan was wounded, and his guard carried him from the field. The army went back to its camp. Keep him away from the wall until the gate is open.'], ships: ['The ships have come', 'Fresh men came up from the landing before anybody was over the wall. Send the ladders at first light.'] }[g.task.end] || ['The guns still speak', 'The guns of Itakhuli still ruled the river. Bring more water next time, and come by night.'];
+    return { lachit: ['Lachit Borphukan is wounded', 'Lachit Borphukan was wounded, and his guard carried him from the field. The army went back to its camp. Keep him away from the wall until the gate is open.'], ships: ['The ships have come', 'Fresh men came up from the landing before anybody was over the wall. Send the ladders at first light.'] }[g.task.end] || ['The guns still fire', 'The guns of Itakhuli still ruled the river. Bring more water next time, and come by night.'];
   },
 };

@@ -57,7 +57,7 @@ Walls: none, but the end of the Ahom line at the lower right.
 | Four Ahom lines | at 73, 58; 74, 60; 77, 61; 78, 64 | the chronicle counts four; the first men wear the white of Brahmins, as a trick |
 | Trenches | 69, 71 to 81, 59, and a second row 82, 77 to 91, 65 | dug by the player; pointed bamboos in them |
 | Lachit's place | 94, 73 | watched from a distance, behind screens |
-| Mughal camp | round 55, 36 | about 12 tents, Ram Singh's red tent, his elephant, drum house |
+| Mughal camp | round 55, 36 | about 12 tents, Raja Ram Singh's red tent, his elephant, drum house |
 | Horse lines | 50, 42 and 63, 39 | |
 | Guns | 54, 45 | three light guns; not told for this day |
 | Boats of the Ahoms | on the water at 89, 89 | "a detachment of Assamese soldiers" stopped riders at the river |
@@ -67,14 +67,15 @@ Walls: none, but the end of the Ahom line at the lower right.
 Everything in this list is **ours**, chosen for the play, unless it says otherwise.
 - **The Ahom line** closes the way at the lower right: a bank from the foot of the ridge (121, 64) to 125, 64 and down to the river at 125, 75, with its gate at 125, 68 to 71. It is drawn with the palisade of the first age until the earth bank has its own picture. Who comes within 4.5 tiles of the gate (123.5, 69.5) is through and safe. Within 7 tiles of the gate the horsemen turn round: the arrow-shot of the bank.
 - **The four lines** stand at the start round 75, 61, facing the camp; Lachit Borphukan on the road behind them at 93, 73 (the chronicle: he watched from a distance).
+- **Digging before the fight is ours.** In Bhuyan's book the first three lines of the Ahoms were broken first, with heavy losses; only then did Lachit Borphukan order trenches to be dug, in the middle of the battle, and those stopped the riders. The game lets the men dig before the horsemen come, so that the player has a plan to make. The words after the battle tell it as the book does.
 - **Seven places for trenches**, three pieces each. Four in a row across the way from the camp (61, 64; 67, 58; 73, 52; 79, 46), two at the mouth of the narrow way (91, 81; 97, 75), one in the narrow way (104, 81). The chronicle tells of trenches with the Ahom lines; where they lay is not told, and the rows of the table above were moved forward so that the first row lies before the lines.
-- **A trench** stops the horses that ride into it for ten seconds and costs each half its strength; a piece holds four to seven horses and is then trodden flat. A horseman whom no trench has stopped strikes half as hard again (the gallop). Both are rules of the game. Bamboo points in the ditches are an Ahom custom reported by the Persian writers (Gait); for this day they are our guess.
+- **A trench** stops the horses that ride into it for ten seconds (six on Standard: with ten the good plan won every time there) and costs each half its strength; a piece holds four to seven horses and is then trodden flat. A horseman whom no trench has stopped strikes half as hard again (the gallop). Both are rules of the game. Bamboo points in the ditches are an Ahom custom reported by the Persian writers (Gait); for this day they are our guess.
 - **The first Mughal force** comes in four bodies, a minute apart, the first led by the rider called Madanavati, the last by Mir Nawab. Four bodies are ours (an echo of the four Ahom lines). Madanavati is hit and carried off, never shown dying; Mir Nawab gives up his sword when the last body is beaten near your men (captured: Bhuyan).
-- **The great charge**: 48 to 70 Rajput horsemen of Amber leave the camp soon after the last body. Raja Ram Singh stays at his tent and is never a target of the plan.
+- **The great charge**: 48 to 70 Rajput horsemen of Amber leave the camp soon after the last body. Raja Ram Singh stays at his tent and is never a target of the plan. In Bhuyan's book he watched the battle from the seat on his elephant; the tent is ours, because no elephant is on this field.
 - **The gate stays shut** until the first force is broken or the great charge has begun: the king's order. Ours.
 - **Sixty of every hundred**: 38 of the 63 on the field. The number is the game's; the chronicles' ten thousand dead are told after the battle.
 - Dadara: five houses, empty, nobody's target. The Mughal camp: eight tents; no guns, no elephant on the field. No boats.
 - Weather: monsoon sky. The rice fields do not slow anybody; that would be right for August and is not built.
 
 ## What may be fought over, and what not
-Fought over: the plain, the trenches, the road home. Never a target: the village, its rice, the hill of the **mounds** (68, 30), which people of today honour as graves: in the game of 1669 there are none yet, only wood.
+Fought over: the plain, the trenches, the road home. Never a target: the village, its rice, the hill of the **mounds** (68, 30), which people of today honour as graves: in the game of 1669 there are none yet, only wood. The tents of the Mughal camp stand at least five tiles from that hill (the nearest at 62, 33), the nearest trench is 28 tiles away, and no order of the battle sends anybody there.

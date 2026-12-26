@@ -53,9 +53,9 @@ export const earthwall = {
     keep: (x, y) => BANK.some((s) => s.tiles.some(([a, b]) => Math.hypot(x - a, y - b) < 4)) || [POST, KEKURI, JURIA, SARAI, CAMP].some((p) => Math.hypot(x + O - p.x, y + O - p.y) < 9),
     sights: [['well', 103.5, 31.5], ['haystack', 95.5, 31.5], ['cart', 107.5, 34.5], ['well', 122.5, 48.5], ['haystack', 128.5, 50.5], ['cart', 118.5, 52.5], ['woodpile', 113.5, 58.5], ['pots', 110.5, 53.5], ['mound', 113.5, 47.5], ['mound', 91.5, 30.5], ['cart', 89.5, 31.5]],
   }),
-  story: 'Raja Ram Singh of Amber was coming up the river with horsemen, guns and twenty-one Rajput chiefs. Lachit Borphukan knew what such riders do on open ground. So there had to be no open ground. Between the hills and the Brahmaputra the people of Assam were raising banks of earth, and the work was not finished. Lachit Borphukan needed more days than he had. So he wrote to Ram Singh. He asked him politely why he had come. While Ram Singh answered, the people carried baskets.',
+  story: 'Raja Ram Singh of Amber was coming up the river with horsemen, guns and twenty-one Rajput chiefs. Lachit Borphukan knew what such riders do on open ground. So he wanted to leave no open ground. Between the hills and the Brahmaputra the people of Assam were raising banks of earth, and the work was not finished. Lachit Borphukan needed more days than he had. So he wrote to Raja Ram Singh. He asked him politely why he had come. While Raja Ram Singh answered, the people carried baskets.',
   hint: 'Close the line of earth banks between the hills and the river, and send letters to win time.',
-  truth: '<b>What happened in 1669:</b> the trick worked. While Ram Singh talked, the Ahoms finished their defences. Then Lachit Borphukan answered that he would rather fight than give up land. For two years Guwahati stayed closed to Ram Singh. The Ahoms came out at night and vanished again, and he complained of “thieves’ affairs”. According to tradition the Borphukan put his own uncle to death, because a bank was not ready, and said: “My uncle is not greater than my country.” One historian says that the chronicles do not have the story. One of them does report the Borphukan’s order that whoever neglected his duty would pay with his life.',
+  truth: '<b>What happened in 1669:</b> the trick worked. While Raja Ram Singh talked, the Ahoms finished their defences. Then Lachit Borphukan answered that he would rather fight than give up land. For two years Guwahati stayed closed to Raja Ram Singh. The Ahoms came out at night and vanished again, and he complained of “thieves’ affairs”. According to tradition the Borphukan put his own uncle to death, because a bank was not ready, and said: “My uncle is not greater than my country.” One historian says that the chronicles do not have the story. One of them does report the Borphukan’s order that whoever neglected his duty would pay with his life.',
 
   setup(g) {
     g.task = { part: 1, left: ARRIVES[g.difficulty], letters: 0, read: 0, gap: BANK.map(() => ({ n: 0, w: 0 })), holes: [], through: 0, said: {}, n: 0 };
@@ -144,12 +144,12 @@ export const earthwall = {
     T.att = { k, t0: g.time, first: all.length }; T.part = n ? 4 : 2; g.events.push({ type: 'land', x: at.x, y: at.y });
     if (w.raja) { const R = mine(g, 1, 'ramsingh')[0]; if (R) { R.x = at.x - 6; R.y = at.y + 6; R.path = null; R.order = null; } }
     if (!n) { for (const u of mine(g, 0, 'horseman')) if (u.letter) leave(g, u); if (T.open) say(g, ARRIVED[k], true); else say(g, 'Raja Ram Singh has arrived. The bank is closed from the hills to the river.'); }
-    say(g, 'They are coming at the bank. Archers up!', true); ping(g, s.at); say(g, n && w.side ? AGAIN[k] : MAKING[k], true);
+    say(g, 'They are coming to the bank. Bring the archers forward.', true); ping(g, s.at); say(g, n && w.side ? AGAIN[k] : MAKING[k], true);
     say(g, 'The people with the baskets go home until it is over.');
   },
   press(g, T, foes) {
     const way = BANK.map((s, k) => s.tiles.findIndex((t, i) => !stands(g, k, i))); // where a section is open or broken through
-    for (const [k, i] of BANK.flatMap((s, k) => s.tiles.map((t, i) => [k, i]))) if (!stands(g, k, i) && T.gap[k].n >= BANK[k].gap.length && !T.holes.some((h) => h[0] === k && h[1] === i)) { T.holes.push([k, i, 0]); const [x, y] = BANK[k].tiles[i]; ping(g, spot(x, y)); say(g, 'They have broken through the bank! Only spears can hold the hole now.', true); }
+    for (const [k, i] of BANK.flatMap((s, k) => s.tiles.map((t, i) => [k, i]))) if (!stands(g, k, i) && T.gap[k].n >= BANK[k].gap.length && !T.holes.some((h) => h[0] === k && h[1] === i)) { T.holes.push([k, i, 0]); const [x, y] = BANK[k].tiles[i]; ping(g, spot(x, y)); if (T.holeSaid !== T.part) { T.holeSaid = T.part; say(g, 'They have broken through the bank! Only spears can hold the hole now.', true); } } // said once in an attack, however many pieces fall
     for (const u of foes) {
       const s = BANK[u.to]; if (u.def.hero) continue;
       if (far(u, s.behind) < 4.5) { leave(g, u); T.through++; if (T.through === 1) { ping(g, s.behind); say(g, 'Horsemen are behind the bank!', true); } continue; }
@@ -163,7 +163,7 @@ export const earthwall = {
   acts(g) { const T = g.task; return T.part === 1 && T.letters < 3 && !T.read && T.left > ROAD ? [{ key: 'letter', label: `Send a letter to Raja Ram Singh (${3 - T.letters} left)` }] : []; },
   act(g, key) {
     const T = g.task; if (key !== 'letter' || T.part !== 1 || T.letters >= 3 || T.read || T.left <= ROAD) return;
-    T.left += GAIN[g.difficulty][T.letters]; T.letters++; T.read = g.time + READS; say(g, 'The letter has gone. Ram Singh is reading it.');
+    T.left += GAIN[g.difficulty][T.letters]; T.letters++; T.read = g.time + READS; say(g, 'A rider has taken the letter to Raja Ram Singh.');
     const out = BANK[2].front, [r] = put(g, 'horseman', 0, out.x - 2, out.y + 2); if (r) { r.fled = true; r.letter = g.time; }
   },
 
@@ -177,21 +177,21 @@ export const earthwall = {
   tasks(g) {
     const T = g.task, name = (s) => s.name[4].toUpperCase() + s.name.slice(5), foes = soldiers(g, 1).filter((u) => u.att).length;
     if (T.part === 1) {
-      const out = [{ text: 'Close every gap in the bank before Ram Singh arrives', bar: T.gap.reduce((a, G) => a + G.n, 0) / BANK.reduce((a, s) => a + s.gap.length, 0) }, { text: `Raja Ram Singh arrives in ${clock(T.left)}`, bad: T.left < 60 }];
+      const out = [{ text: 'Close every gap in the bank before Raja Ram Singh arrives', bar: T.gap.reduce((a, G) => a + G.n, 0) / BANK.reduce((a, s) => a + s.gap.length, 0) }, { text: `Raja Ram Singh arrives in ${clock(T.left)}`, bad: T.left < 60 }];
       BANK.forEach((s, k) => { const G = T.gap[k], n = s.gap.length - G.n; if (n) out.push({ text: `${name(s)}: ${n} open, ${G.hands || 0} of ${HANDS} hands`, bad: !G.hands, bar: (G.n + G.w / WORK[g.difficulty]) / s.gap.length }); });
       out.push(T.read ? { text: 'He is reading the letter', bar: 1 - (T.read - g.time) / READS } : T.left <= ROAD && T.letters < 3 ? { text: 'He is on the march: too late for letters', bad: true } : `Letters left: ${3 - T.letters}`); out.push('Then hold the bank against two attacks'); return out;
     }
     const out = [{ text: 'Then hold the bank against two attacks', bar: (T.part - 2) / 4 + (T.part === 3 ? 0.25 : 0) }];
     if (T.part === 3) { out.push(`They return in ${clock(Math.max(0, T.since + PAUSE - g.time))}`); const n = T.holes.length + BANK.reduce((a, s, k) => a + s.gap.length - T.gap[k].n, 0); if (n) out.push({ text: `Holes in the bank: ${n}`, bad: true }); if (T.worn) out.push(`Pieces to mend: ${T.worn}`); }
     else { out.push({ text: `${T.part === 2 ? 'First' : 'Second'} attack: ${foes} men at ${BANK[T.att.k].name}`, bad: true }); const s = BANK[T.att.k], hp = s.tiles.map((t, i) => piece(g, T.att.k, i)).filter(Boolean), low = hp.length ? Math.min(...hp.map((b) => b.hp / b.maxHp)) : 0; out.push({ text: 'Weakest piece of the bank', bar: low, bad: low < 0.4 }); }
-    if (T.through) out.push({ text: `Enemies behind the bank: ${T.through} of ${DEEP[g.difficulty]}`, bad: true });
+    if (T.through) out.push({ text: `Enemies behind the bank: ${Math.min(T.through, DEEP[g.difficulty])} of ${DEEP[g.difficulty]}`, bad: true });
     return out;
   },
   risks: (g) => [alive('Lachit Borphukan', mine(g, 0, 'lachit')[0])],
 
   ending(g) {
-    const T = g.task; if (g.over === 'victory') return ['The bank holds', 'The line was closed and it had held. Ram Singh had a great army and nowhere to ride.'];
-    if (T.end === 'lachit') return ['Lachit Borphukan is wounded', 'Lachit Borphukan was wounded, and his guard carried him away. Without its commander the line was only a heap of earth. Keep him behind the bank, among the archers.'];
+    const T = g.task; if (g.over === 'victory') return ['The bank holds', 'The line was closed and it had held. Raja Ram Singh had a great army and nowhere to ride.'];
+    if (T.end === 'lachit') return ['Lachit Borphukan is wounded', 'Lachit Borphukan was wounded, and his guards carried him across the river. Without him the line did not hold. Keep him behind the bank, among the archers.'];
     if (T.end === 'few') return ['Too few are left', 'There were too few men left to stand on the bank. Keep them behind it, and let the arrows do the work.'];
     return T.open ? ['The horsemen are through', 'The horsemen came through before the bank was closed. Write sooner, and dig at the widest gap first.'] : ['The bank is broken', 'The horsemen came through a hole in the bank. Put the archers where they attack, and the spears behind the weakest piece.'];
   },
