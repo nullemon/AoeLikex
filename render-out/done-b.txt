@@ -706,3 +706,4 @@ OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_s
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_story_1
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_truth_3
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_truth_2
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 9,21,33,45,57,69,81,93
