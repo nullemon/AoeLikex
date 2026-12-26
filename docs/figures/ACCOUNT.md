@@ -1,6 +1,6 @@
 # The account of a battle: art of the statistics page
 
-Source: `tools/blender/account.py` (people and beasts from `frieze.py`, bench from `carve.py`). Pictures: `assets/account/`.
+Source: `tools/blender/account_frame.py` (people and beasts from `frieze.py`, bench from `carve.py`). Pictures: `assets/account/`.
 `name.webp` has 2 picture pixels for one px of a 1920 x 1080 page, `name_1x.webp` has one. Overview: `account-draft.png`.
 
 | piece | size in px | use |
@@ -17,7 +17,7 @@ The book: seven leaves, one every 120 px. Leaf middles on the page: y 188, 308, 
 Ink that suits the leaf: `#2e1c10` (lampblack), red `#8c2a18`. In the defeat version the leaf is darker: keep the ink dark.
 Order from below: book, small pieces, `shadow`, frame. On a defeat dim the small pieces a little: `filter: brightness(.75) saturate(.9)`.
 
-Make again: render at 2 picture pixels per px (`PX=2`, `K=4` frame, `K=3` book, `K=6` small pieces, `SAMPLES=64`), then `account.py <outdir> pack`, then `draft` for the overview.
+Make again: render at 2 picture pixels per px (`PX=2`, `K=4` frame, `K=3` book, `K=6` small pieces, `SAMPLES=64`), then `account_frame.py <outdir> pack`, then `draft` for the overview.
 
 ## Known
 - Bharhut and Sanchi (about 150 BCE to the 1st century): low and deep relief in sandstone; lotus rounds in the middle of a railing post and half rounds at its ends; wavy lotus creeper with things in its bows; processions with elephants, horsemen, foot soldiers on the coping and the gateway beams.
