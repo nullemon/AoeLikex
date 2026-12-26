@@ -4,7 +4,7 @@
 // The king is taken (never killed), his war gate is taken down piece by piece and laid on rollers, and it moves to the ships only while soldiers walk beside it. From the first alarm the northern
 // fleet is on its way, and the men of the town come with torches for the ships: so a guard stays on the bank. No soldier goes on the ground of the monasteries.
 import land from '../lands/palembang.js';
-import { put, raise, clear, mine, say, soldiers, hunt, leave, station, guard, clock, over } from './kit.js';
+import { put, raise, clear, mend, mine, say, soldiers, hero, hunt, station, guard, clock, over, alive } from './kit.js';
 import { tough } from './shivaji_land.js';
 import { many, far, begin, know, mapped, ping, spot, near, calm, go } from './pratap_land.js';
 
@@ -12,11 +12,11 @@ const M = land.marks, P = (n) => spot(...M[n]);
 export const LANDING = spot(93, 43), START = spot(93, 39), HARBOUR = P('Harbour'), PALACE = P('Palace'), GATE = spot(33, 85), HOLY = P('Seguntang'), QUAY = spot(68, 54), HOLYR = 6.5;
 export const SHIPS = [[84, 45], [88, 44], [92, 44], [97, 44], [101, 43]].map(([x, y]) => spot(x, y)), POSTS = [spot(76, 50), spot(47, 47)], NEED = 3; // POSTS: watch fires on the bank road and on the way round
 const HOUSES = [[-7, -4], [-3, -8], [3, -7], [7, -3], [-8, 2], [-5, 6], [5, -11], [-10, -8]], FAR = 7, WAKES = 10, ESCORT = 4;
-const LIGHT = { easy: 7, standard: 5, hard: 4 }, NIGHT = { easy: 250, standard: 220, hard: 205 }, FLEET = { easy: 350, standard: 300, hard: 300 }, LEAVE = { easy: 120, standard: 105, hard: 100 }, TAKE = { easy: 125, standard: 140, hard: 140 }, EVERY = { easy: 85, standard: 72, hard: 70 }, ARMS = 14, WAKE = 30;
+const LIGHT = { easy: 7, standard: 5, hard: 4 }, NIGHT = { easy: 250, standard: 220, hard: 205 }, FLEET = { easy: 350, standard: 300, hard: 300 }, LEAVE = { easy: 125, standard: 105, hard: 102 }, TAKE = { easy: 125, standard: 140, hard: 140 }, EVERY = { easy: 85, standard: 72, hard: 70 }, ARMS = 14, WAKE = 30;
 // FAR: how far the men at a watch fire see. WAKES: how near the harbour soldiers can pass before it wakes. LIGHT: how long a watch needs to light its fire. NIGHT: when the town gets up by itself. FLEET: from the first alarm until the sails are seen.
 // LEAVE: from then until the river is closed. TAKE: seconds of ten men's work until the gate lies on its rollers. EVERY: seconds between the bands that come for the ships. ARMS: seconds the palace needs to arm. WAKE: until the sleepers are out
-const GUARD = { guardsman: 12, spearman: 10, archer: 8 }, SLEEPERS = { swordsman: 8, spearman: 5, archer: 5 }, ARMED = { elephant: 3, guardsman: 9, archer: 8 }, MILITIA = { spearman: 7, archer: 4 }, TORCHES = { spearman: 4, swordsman: 3, archer: 2 }, BACKERS = { swordsman: 3, spearman: 3, archer: 2 }, MARINES = { swordsman: 9, spearman: 5, archer: 6 }, AMBUSH = { spearman: 6, swordsman: 4, archer: 4 };
-const band = (g, men, at, mark, more = 0) => Object.entries(men).flatMap(([type, n], k) => put(g, type, 1, at.x + (k % 2 ? 2 : -2), at.y + k, many(g, (n + (type === 'elephant' ? 0 : more)) * (g.difficulty === 'hard' ? 0.94 : 1)), type === 'elephant' ? 2 : 5)).map((u) => Object.assign(u, mark));
+const GUARD = { guardsman: 12, spearman: 10, archer: 8 }, SLEEPERS = { swordsman: 8, spearman: 5, archer: 5 }, ARMED = { elephant: 3, guardsman: 9, archer: 8 }, MILITIA = { spearman: 7, archer: 4 }, TORCHES = { spearman: 5, swordsman: 3, archer: 3 }, BACKERS = { swordsman: 4, spearman: 3, archer: 2 }, MARINES = { swordsman: 9, spearman: 5, archer: 6 }, AMBUSH = { spearman: 6, swordsman: 4, archer: 4 };
+const band = (g, men, at, mark, more = 0) => Object.entries(men).flatMap(([type, n], k) => put(g, type, 1, at.x + (k % 2 ? 2 : -2), at.y + k, many(g, (n + (type === 'elephant' ? 0 : more)) * (g.difficulty === 'hard' ? 0.92 : 1)), type === 'elephant' ? 2 : 5)).map((u) => Object.assign(u, mark));
 
 export const srivijaya = {
   places: { LANDING, START, HARBOUR, PALACE, GATE, HOLY, HOLYR, SHIPS, POSTS, NEED, QUAY },
@@ -38,7 +38,7 @@ export const srivijaya = {
     const K = put(g, 'sangrama', 1, GATE.x, GATE.y - 3)[0]; K.umbrella = true; K.maxHp = K.hp = 900; station([K]);
     station(band(g, GUARD, { x: GATE.x, y: GATE.y - 5 }, { pal: 1 }));
     know(g, land.open); mapped(g);
-    put(g, 'cholaguard', 0, START.x - 5, START.y - 2, 22, 8); put(g, 'swordsman', 0, START.x + 4, START.y - 2, 14, 7); put(g, 'archer', 0, START.x, START.y + 1, 16, 8); put(g, 'spearman', 0, START.x - 1, START.y - 6, 8, 6);
+    put(g, 'cholaguard', 0, START.x - 5, START.y - 2, 22, 8); put(g, 'swordsman', 0, START.x + 4, START.y - 2, 14, 7); put(g, 'archer', 0, START.x, START.y + 1, 16, 8); put(g, 'spearman', 0, START.x - 1, START.y - 6, 8, 6); put(g, 'fleetcommander', 0, START.x, START.y + 3);
   },
 
   wake(g, why) { // the town knows that the Cholas are here: the fleet is sent for
@@ -48,9 +48,9 @@ export const srivijaya = {
   },
 
   judge(g) {
-    const T = g.task, lvl = g.difficulty, done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time;
+    const T = g.task, lvl = g.difficulty, done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = soldiers(g, 1), K = mine(g, 1, 'sangrama')[0];
-    if (us.length < 8) return done('few', 'defeat');
+    const C = hero(g, 'fleetcommander', 'The Commander of the Fleet'); if (!C) return done('chief', 'defeat'); if (us.length < 8) return done('few', 'defeat');
     if (g.time > 3) once('bank', 'The ships lie on the bank with nobody in them. Leave a guard here: without them nobody goes home.', LANDING); if (g.time > 14) once('fires', 'Watch fires on the bank road, and the harbour beyond. The way round through the fields is dark.', POSTS[0]);
     if (!T.alarm && us.some((u) => far(u, PALACE) < 34 || far(u, HARBOUR) < 22)) once('asleep', 'The harbour is asleep. To the palace, and leave the monasteries alone!', PALACE);
 
@@ -112,9 +112,9 @@ export const srivijaya = {
     const out = [{ text: `Reach Palembang unseen${T.alarm ? (T.early ? ': the town was warned' : ': done') : ''}`, bad: !!T.early }];
     out.push(T.gate === 'load' ? { text: `Take the king’s jewelled war gate: to the ships, ${T.beside || 0} beside it`, bad: (T.beside || 0) < ESCORT } : T.king === 'taken' ? { text: `Take the king’s jewelled war gate: ${Math.round(T.work * 100)}%, ${T.men || 0} at work`, bar: T.work, bad: (T.men || 0) < ESCORT } : { text: `Take the king’s jewelled war gate: his guard ${guards}` });
     out.push(T.alarm ? { text: `Leave before the northern fleet arrives: ${clock(Math.max(0, T.alarm + FLEET[lvl] + LEAVE[lvl] - g.time))}`, bad: !!T.sails } : `Leave before the northern fleet arrives`);
-    out.push({ text: `Keep the ships: ${T.ships} of ${SHIPS.length}, at least ${NEED}`, bar: T.ships / SHIPS.length, bad: T.ships <= NEED }, { text: 'Keep off the ground of the monasteries', bad: T.holy > 0 }); return out;
+    out.push({ text: `Keep the ships: ${T.ships} of ${SHIPS.length}, at least ${NEED}`, bar: T.ships / SHIPS.length, bad: T.ships <= NEED }, { text: 'Keep off the ground of the monasteries', bad: T.holy > 0 }); { const C = mine(g, 0, 'fleetcommander')[0]; out.push({ text: `Keep the Commander of the Fleet alive${C ? ` (${Math.round((C.hp / C.maxHp) * 100)}%)` : ''}`, bar: C ? C.hp / C.maxHp : 0 }); } return out;
   },
-  risks: (g) => [{ text: `Ships ${g.task.ships} of ${SHIPS.length}`, bad: g.task.ships <= NEED, more: true }],
+  risks: (g) => [...(mine(g, 0, 'fleetcommander')[0] ? [alive('Commander', mine(g, 0, 'fleetcommander')[0])] : []), { text: `Ships ${g.task.ships} of ${SHIPS.length}`, bad: g.task.ships <= NEED, more: true }],
   night: (g) => 0.12 + 0.5 * over(g, -99, NIGHT[g.difficulty] + 60, 150),
 
   ending(g) {
@@ -122,6 +122,7 @@ export const srivijaya = {
     if (g.task.end === 'ships') return ['Too few ships are left', 'The men of Palembang had burnt too many of the Chola ships, and nobody could go home. Leave a strong guard on the bank before the others go to the palace.'];
     if (g.task.end === 'gate') return ['The gate is theirs again', 'The gate lay alone on the road, and the men of Palembang took it back. It moves only while soldiers walk beside it: do not leave it.'];
     if (g.task.end === 'holy') return ['Soldiers among the monks', 'Chola soldiers stood on the ground of a monastery, and that was not what they had come for. Go round it, however short the way across looks.'];
+    if (g.task.end === 'chief') return ['The commander has fallen', 'The Commander of the Fleet lay dead in a foreign town, and nobody else knew the way home through the southern strait. Keep him behind the spears.'];
     if (g.task.end === 'few') return ['Too few are left', 'Too few of the Cholas were left to move the gate. Come unseen: a palace that sleeps has only half its guard.'];
     return ['The river is closed', 'The northern fleet had closed the river, and the Chola ships lay inside. Come unseen, and do not stay.'];
   },

@@ -1228,6 +1228,25 @@ export const UNITS = {
     brief: 'Opens the ranks for an elephant that comes alone.',
     desc: 'In closed ranks his shield turns swords and arrows. He steps aside for an elephant that comes alone and strikes it from the side. An elephant with men on foot beside it breaks his rank for a few moments.',
   },
+  // Two Roads, Maski and Vengi, about 1021 (js/missions/rajendra.js). Stand-in pictures until their own figures are modelled: docs/places/maski.md
+  jayasimha: {
+    name: 'King Jayasimha of the Chalukyas', art: 'horseman', hp: 640, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.35,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'King beyond the river. Wounded, he turns round.',
+    desc: 'King of the Western Chalukyas, who won back his father’s land as far as the river. When he is wounded, he turns round.',
+  },
+  vijayaditya: {
+    name: 'Prince Vijayaditya of Vengi', art: 'guardsman', hp: 460, atk: 14, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.4,
+    cls: 'inf', cost: {}, time: 1, radius: 0.3, space: 0.46,
+    brief: 'The half brother. He holds his father’s town.',
+    desc: 'A son of the old king of Vengi, like his half brother. He holds his father’s town and thinks it is his by right.',
+  },
+  narendra: {
+    name: 'Prince Rajaraja Narendra', art: 'swordsman', hp: 420, atk: 12, armor: 2, range: 0.6, cooldown: 1.5, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.3,
+    cls: 'inf', cost: {}, time: 1, radius: 0.3, space: 0.46,
+    brief: 'The emperor’s nephew. Bring him to the hall alive.',
+    desc: 'Son of the old king of Vengi and of Emperor Rajendra Chola’s sister. Bring him to his father’s hall alive.',
+  },
   sailor: {
     name: 'Sailor of the Fleet', art: 'spearman', hp: 46, atk: 4, range: 0.6, cooldown: 1.7, speed: 2.7, los: 5, pop: 1,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42,
@@ -1240,6 +1259,12 @@ export const UNITS = {
     cls: 'inf', cost: {}, time: 1, radius: 0.32, space: 0.5, bonus: {},
     brief: 'King of Srivijaya. He is taken, not killed.',
     desc: 'King of Srivijaya and lord of the straits. He fights before his own gate. When his guard is beaten he gives up his sword: he is taken, not killed.',
+  },
+  fleetcommander: {
+    name: 'Commander of the Fleet', art: 'cholaguard', hp: 420, atk: 12, armor: 3, range: 0.7, cooldown: 1.5, speed: 2.5, los: 8, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.3, space: 0.46, bonus: { cav: 1.6 },
+    brief: 'He leads the landing. His name is not recorded.',
+    desc: 'The officer of Emperor Rajendra Chola who leads the landing. No inscription gives his name. Without him nobody finds the way home.',
   },
   wargateload: { // nobody strikes at it: it moves only while soldiers walk beside it
     name: 'The War Gate on Rollers', art: 'supplycart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 0.48, los: 4, pop: 0,

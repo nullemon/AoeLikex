@@ -1,0 +1,165 @@
+{
+ "title": "Maski on its river, about 1021, and above it Vengi on the eastern coast",
+ "centre": [
+  15.9695,
+  76.6509
+ ],
+ "km": [
+  6.0,
+  6.92
+ ],
+ "size": [
+  78,
+  90
+ ],
+ "north": 348,
+ "steep": 14,
+ "slope": 7,
+ "pocket": 400,
+ "woods": "hills",
+ "soil": [
+  1.12,
+  0.96,
+  0.74
+ ],
+ "trees": {
+  "edge": 0.1,
+  "hill": 0.1,
+  "slope": 0.08,
+  "plain": 0.015,
+  "forest": 0.4
+ },
+ "upper": {
+  "of": "vengi_hall",
+  "at": -10,
+  "band": 3
+ },
+ "marks": {
+  "Hill": [
+   15.953,
+   76.652
+  ],
+  "Camp": "65,71",
+  "Spare": "85,55",
+  "WestRoad": "118,50",
+  "Jayasimha": "57,53",
+  "Home": "82,112",
+  "FordW": [
+   15.9695,
+   76.639
+  ],
+  "FordE": [
+   15.962,
+   76.664
+  ],
+  "JayW": "38,70",
+  "JayE": "77,35"
+ },
+ "river": [
+  {
+   "name": "Maski",
+   "line": [
+    [
+     15.9725,
+     76.618
+    ],
+    [
+     15.9705,
+     76.636
+    ],
+    [
+     15.9655,
+     76.648
+    ],
+    [
+     15.9625,
+     76.658
+    ],
+    [
+     15.9615,
+     76.67
+    ],
+    [
+     15.958,
+     76.686
+    ]
+   ],
+   "follow": "valley",
+   "width": 2.6,
+   "ford": [
+    "FordW",
+    "FordE"
+   ],
+   "fordwide": 7,
+   "bank": 1.0
+  }
+ ],
+ "road": [
+  {
+   "name": "east",
+   "line": [
+    "Camp",
+    "76,62",
+    "Spare",
+    "WestRoad"
+   ],
+   "clear": 4
+  },
+  {
+   "name": "home",
+   "line": [
+    "Camp",
+    "60,84",
+    "70,100",
+    "Home"
+   ],
+   "clear": 4
+  },
+  {
+   "name": "fordw",
+   "line": [
+    "JayW",
+    "FordW",
+    "Camp"
+   ],
+   "clear": 4
+  },
+  {
+   "name": "forde",
+   "line": [
+    "JayE",
+    "FordE",
+    "Spare"
+   ],
+   "clear": 4
+  }
+ ],
+ "town": [
+  {
+   "at": "Camp",
+   "r": 7
+  },
+  {
+   "at": "Spare",
+   "r": 6
+  },
+  {
+   "at": "WestRoad",
+   "r": 5
+  }
+ ],
+ "field": [
+  {
+   "at": "50,96",
+   "r": 6
+  },
+  {
+   "at": "104,70",
+   "r": 5
+  }
+ ],
+ "starts": [
+  "Camp",
+  "Jayasimha"
+ ]
+}
