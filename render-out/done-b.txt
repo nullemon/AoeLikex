@@ -691,3 +691,4 @@ OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft bayana_story
 mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr7_story_3
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_truth_3
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_1
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 11,23,35,47,59,71,83,95
