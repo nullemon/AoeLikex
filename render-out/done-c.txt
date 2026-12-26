@@ -677,3 +677,4 @@ OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khatoli_story_1
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_truth_3
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_story_1
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story gagron_truth_3
+OVER=1.5 python3 tools/blender/story_sanga.py render-out/story bayana_truth_2
