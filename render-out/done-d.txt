@@ -429,3 +429,4 @@ OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_t
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_truth_1
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft chandupatla_truth_1
 mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:7 > render-out/boats1/$w-7.log 2>&1 || exit 1; done
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:5
