@@ -597,3 +597,4 @@ mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_ch
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story itakhuli_truth_1
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story earthwall_truth_1
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story alaboi_truth_1
+OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_story_3
