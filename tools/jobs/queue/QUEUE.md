@@ -39,3 +39,9 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
    - c) tests `leaders`, `campaign`, `quiet`, `texts`, `levels`, `played`.
    Known: umrani, diwani, raichur, vatapi, gagron, ranthambore_akbar, gogunda_amber, ahmednagar_murad, kondavidu, forestkings and palkhed are still being made easier.
    Report `station/villages.md`, a) first.
+11. `intel-low` (20 minutes, as soon as the picture list of "alien-purrfect-dragon" is through; it needs the graphics cards alone, so stop your node runs for that time and go on with them afterwards): commit 4e5652b or later with `07_smooth_b1.patch`, with and without `12_intel_low.patch` (md5 4129be0ffd7a79155ee7dd40e7aa0056).
+   - a) Intel card: pictures a second standing, scrolling, zooming in and out, and with 60 against 40 men fighting; the longest frames in the second after a zoom ends.
+   - b) NVIDIA card: the same, to see that it does no harm.
+   - c) both cards: pictures at rest at zoom 0.5, 0.7, 1 and 1.15, after 5 seconds of standing still, compared point by point with and without the patch: share of points that differ by more than 8 of 255, and what one sees.
+   - d) memory of the page and of the graphics process after three minutes of zooming, with and without.
+   Report `station/intel-low.md`, verdict in the first line. (The entries of the thread "AoeLikex cross-browser compatibility" on this subject are done; it has another job now.)

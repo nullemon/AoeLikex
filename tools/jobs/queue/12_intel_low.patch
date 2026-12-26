@@ -1,0 +1,93 @@
+diff --git a/js/render.js b/js/render.js
+index 293ab6e..8975fd2 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -209,7 +209,8 @@ export class Renderer {
+     const [jx, jy] = tremble(), ox = this.held(dpr * (this.vw / 2 - this.cam.x * z)) + Math.round(jx * dpr), oy = this.held(dpr * (this.vh / 2 - this.cam.y * z)) + Math.round(jy * dpr), k = dpr * z;
+     ctx.setTransform(k, 0, 0, k, ox, oy);
+     this.k = k; this.ox = ox; this.oy = oy;
+-    ctx.imageSmoothingQuality = 'medium';
++    ctx.imageSmoothingQuality = 'medium'; this.lessen = 0; // milliseconds spent in this frame on pictures kept ready: put(), lesser()
++    if (!this.weak && !LEAN) { this.slowly = this.grip < 1 && dt > 0.035 ? (this.slowly || 0) + 1 : 0; if (this.slowly > 15) this.weak = true; } // weak graphics, found out while zooming; for the rest of the visit
+     ctx.imageSmoothingEnabled = !LOOK.pixel;
+ 
+     // visible part of the map
+@@ -597,17 +598,59 @@ export class Renderer {
+   // picture: nothing jumps when the zoom comes to rest. The rain keeps to smooth() above in every frame: it is final (js/weather.js).
+   blend(dens) { return this.grip < 1 ? this.k / dens < 2.5 : this.smooth(dens); }
+ 
++  // PICTURES READY AT THE SIZE OF THE SCREEN. To show a picture smaller than it is, softly ('medium'), the browser lets the graphics card make smaller copies of it, for every
++  // picture in every frame: on ordinary laptops the game went at 11 to 19 pictures a second instead of 100 (measured on Intel graphics). While the zoom rests a picture is always
++  // shown at the same size and the same fraction of a screen pixel (blit sets it on the grid), so it is made small once, in just that way, and then only copied: what is seen is
++  // the same. Few are made in one frame, the others are drawn as before until their turn comes. All are made anew when the zoom changes.
++  // img.turn: which state of a canvas that is painted anew (js/weather.js, trees in the wind).
++  put(ctx, img, sx, sy, sw, sh, dx, dy, dw, dh) {
++    const k = this.k, m = !LEAN && this.grip >= 1 && ctx === this.ctx && ctx.imageSmoothingEnabled && dw * k < sw && ctx.getTransform();
++    if (!m || m.a !== k || m.d !== k || m.b || m.c || m.e !== this.ox || m.f !== this.oy) { ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; } // only what lies plainly on the map and is made smaller
++    const X = dx * k + this.ox, Y = dy * k + this.oy, x0 = Math.floor(X + 1e-6), y0 = Math.floor(Y + 1e-6), fx = Math.max(0, X - x0), fy = Math.max(0, Y - y0), W = dw * k, H = dh * k;
++    if (this.smallK !== k || this.smallPx > 24e6) { this.smallK = k; this.small = new WeakMap(); this.smallPx = 0; }
++    let all = this.small.get(img); if (!all || all.turn !== img.turn) { all = new Map(); all.turn = img.turn; this.small.set(img, all); }
++    const key = sx + ',' + Math.round(sy * 64) + ',' + sw + ',' + Math.round(sh * 64) + ',' + Math.round(fx * 256) + ',' + Math.round(fy * 256) + ',' + Math.round(H * 16); let c = all.get(key);
++    if (!c) {
++      if (this.lessen > 4) { ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; }
++      const t = performance.now(); c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(fx + W - 1e-6)); c.height = Math.max(1, Math.ceil(fy + H - 1e-6)); this.smallPx += c.width * c.height;
++      const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = ctx.imageSmoothingQuality; g.drawImage(img, sx, sy, sw, sh, fx, fy, W, H); all.set(key, c); this.lessen += Math.max(0.08, performance.now() - t);
++    }
++    ctx.imageSmoothingEnabled = false; ctx.drawImage(c, (x0 - this.ox) / k, (y0 - this.oy) / k, c.width / k, c.height / k); ctx.imageSmoothingEnabled = true;
++  }
++  // HALF-SIZE PICTURES, only for weak graphics (weak, see draw()) and only while the zoom moves, when nothing can be kept ready at the size of the screen: with 'low' the card makes no
++  // copies, but a picture shown at less than half its size then leaves points out and shimmers. So the half (and the quarter) of what is seen from far off is kept, made once.
++  lesser(f, level) {
++    const img = f.img, W = img.naturalWidth || img.width, H = img.naturalHeight || img.height; let sx = f.sx || 0, sy = f.sy || 0, sw = f.sw, sh = f.sh;
++    if (f.cut || W * H <= sw * sh * 4) { sx = sy = 0; sw = W; sh = H; } // a picture of its own; from a large sheet only what is shown
++    const x = Math.max(0, Math.floor(sx / 4) * 4), y = Math.max(0, Math.floor(sy / 4) * 4), w = Math.min(W, Math.ceil((sx + sw) / 4) * 4) - x, h = Math.min(H, Math.ceil((sy + sh) / 4) * 4) - y; if (w < 4 || h < 4) return null;
++    if (!this.less || this.lessPx > 24e6) { this.less = new WeakMap(); this.lessPx = 0; }
++    let all = this.less.get(img); if (!all || all.turn !== img.turn) { all = new Map(); all.turn = img.turn; this.less.set(img, all); }
++    const key = x + y * 16384 + ',' + w + ',' + h; let q = all.get(key);
++    if (!q) { if (this.lessen > 4) return null; q = []; all.set(key, q); }
++    for (let n = q.length; n < level; n++) {
++      if (this.lessen > 4) return null; const t = performance.now(), from = n ? q[n - 1].c : img, c = document.createElement('canvas'), by = 2 << n; c.width = Math.ceil(w / by); c.height = Math.ceil(h / by); const g = c.getContext('2d'); g.imageSmoothingQuality = 'low';
++      if (n) g.drawImage(from, 0, 0, w / 2, h / 2, 0, 0, w / 4, h / 4); else g.drawImage(from, x, y, w, h, 0, 0, w / 2, h / 2);
++      q.push({ c, x, y, by }); this.lessPx += c.width * c.height; this.lessen += Math.max(0.1, performance.now() - t);
++    }
++    return q[level - 1];
++  }
++
+   blit(ctx, f, sx, sy) {
+     if (!f || !f.img) return;
+     if (f.pixel) { // f.pixel sprite pixels per map pixel, placed on the screen's own grid
+       const x = this.onGrid(sx, this.ox), y = this.onGrid(sy, this.oy);
+       const was = ctx.imageSmoothingEnabled;
+       ctx.imageSmoothingEnabled = this.blend(f.pixel);
+-      const p = f.pixel, l = x - f.ax / p, t = y - f.ay / p;
+-      if (f.cut) { // a tree: the crown, and below it the foot with the shadow, without the empty corners between (js/trees.js). The two meet on a line of the screen, so that no seam shows
++      const p = f.pixel, l = x - f.ax / p, t = y - f.ay / p, r = this.k / p;
++      if (this.weak && this.grip < 1 && ctx === this.ctx && ctx.imageSmoothingEnabled && r < 1) { // weak graphics, and the zoom moves
++        const q = r < 0.5 ? this.lesser(f, r > 0.25 ? 1 : 2) : null, by = q ? q.by : 1, X = q ? q.x : 0, Y = q ? q.y : 0, img = q ? q.c : f.img; if (q || r >= 0.5) ctx.imageSmoothingQuality = 'low';
++        if (f.cut) { const [at, a, b, c, d] = f.cut, m = this.onGrid(t + at / p, this.oy), h = (m - t) * p; ctx.drawImage(img, a / by, 0, (b - a) / by, h / by, l + a / p, t, (b - a) / p, m - t); ctx.drawImage(img, c / by, h / by, (d - c) / by, (f.sh - h) / by, l + c / p, m, (d - c) / p, (f.sh - h) / p); }
++        else ctx.drawImage(img, (f.sx - X) / by, (f.sy - Y) / by, f.sw / by, f.sh / by, l, t, f.sw / p, f.sh / p);
++        ctx.imageSmoothingQuality = 'medium';
++      } else if (f.cut) { // a tree: the crown, and below it the foot with the shadow, without the empty corners between (js/trees.js). The two meet on a line of the screen, so that no seam shows
+         const [at, a, b, c, d] = f.cut, m = this.onGrid(t + at / p, this.oy), h = (m - t) * p;
+-        ctx.drawImage(f.img, a, 0, b - a, h, l + a / p, t, (b - a) / p, m - t); ctx.drawImage(f.img, c, h, d - c, f.sh - h, l + c / p, m, (d - c) / p, (f.sh - h) / p);
+-      } else ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, l, t, f.sw / p, f.sh / p);
++        this.put(ctx, f.img, a, 0, b - a, h, l + a / p, t, (b - a) / p, m - t); this.put(ctx, f.img, c, h, d - c, f.sh - h, l + c / p, m, (d - c) / p, (f.sh - h) / p);
++      } else this.put(ctx, f.img, f.sx, f.sy, f.sw, f.sh, l, t, f.sw / p, f.sh / p);
+       ctx.imageSmoothingEnabled = was;
+       return;
+     }
+diff --git a/js/weather.js b/js/weather.js
+index d881e7a..ad17172 100644
+--- a/js/weather.js
++++ b/js/weather.js
+@@ -229,8 +229,8 @@ export class Weather {
+   tree(f, e) {
+     if (this.off || !f || !f.file) return f; if (this.stands && e.sx && e.type === 'tree' && this.cloud > 0.3) this.stands.push([f, e.sx, e.sy]); const force = e.type !== 'tree' || this.wind < 0.32 ? 0 : this.wind < 0.55 ? 1 : this.wind < 0.8 ? 2 : 3, d = Math.round(this.dim * 3); if (!force && !d) return f;
+     const s = this.t * (1.1 + this.wind * 1.5) + e.x * 0.9 + e.y * 0.35, lean = this.still() ? 0 : Math.max(0, Math.round(force * (0.5 + 0.38 * Math.sin(s) + 0.22 * Math.sin(s * 2.3 + e.id)))), key = f.file + lean; let c = this.trees.get(key);
+-    if (!c || c.d !== d) { if (this.made === this.last && c) return { ...f, img: c.img, sw: f.sw + 8 }; if (this.made === this.last) return f; this.made = this.last; c = this.bend(f, lean, d, c && c.img); this.trees.set(key, c); }
+-    return { ...f, img: c.img, sw: f.sw + 8, cut: f.cut && [f.cut[0], f.cut[1], f.cut[2] + 8, f.cut[3], f.cut[4] + 8] };
++    if (!c || c.d !== d) { if (this.made === this.last && c) return { ...f, img: c.img, sw: f.sw + 8 }; if (this.made === this.last) return f; this.made = this.last; c = this.bend(f, lean, d, c && c.img); c.img.turn = (c.img.turn || 0) + 1; this.trees.set(key, c); }
++    /* turn: painted anew on the same canvas (render.js lesser()) */ return { ...f, img: c.img, sw: f.sw + 8, cut: f.cut && [f.cut[0], f.cut[1], f.cut[2] + 8, f.cut[3], f.cut[4] + 8] };
+   }
+   bend(f, lean, d, c = document.createElement('canvas')) {
+     c.width = f.sw + 8; c.height = f.sh; const x = c.getContext('2d'), S = 5; for (let y = 0; y < f.sh; y += S) { const up = Math.max(0, (f.ay - y) / f.ay); x.drawImage(f.img, f.sx, f.sy + y, f.sw, Math.min(S, f.sh - y), Math.round(lean * 1.7 * up ** 1.4), y, f.sw, Math.min(S, f.sh - y)); }
