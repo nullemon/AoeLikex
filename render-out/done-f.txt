@@ -656,3 +656,4 @@ mkdir -p render-out/muhammadkhan && python3 tools/blender/footheroes.py render-o
 mkdir -p render-out/axeman && python3 tools/blender/footheroes.py render-out/axeman axeman:2
 mkdir -p render-out/miner && python3 tools/blender/footheroes.py render-out/miner miner:0
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story kandalur_truth_3
+mkdir -p render-out/miner && python3 tools/blender/footheroes.py render-out/miner miner:6
