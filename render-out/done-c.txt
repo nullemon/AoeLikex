@@ -761,3 +761,4 @@ mkdir -p render-out/boats1 && for w in rivferry swimmer; do for d in 4 5; do SAM
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahmudbahmani:5
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:1
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes timmarasu:2
+mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes stonecutter:5
