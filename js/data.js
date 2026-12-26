@@ -1318,13 +1318,13 @@ export const UNITS = {
     name: 'Emperor Rajaraja Chola', art: 'guardsman', hp: 720, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.2, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.3, space: 0.46, bonus: { cav: 1.6 },
     brief: 'The Chola emperor. The battle is lost with him.',
-    desc: 'The Chola emperor, three years on the throne. If he falls, all is lost. Left in peace, his wounds heal slowly.',
+    desc: 'The Chola emperor, three years on the throne. If he is carried wounded from the field, the day is lost. Left in peace, his wounds heal slowly.',
   },
   rajendra: {
     name: 'Emperor Rajendra Chola', art: 'guardsman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.2, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.3, space: 0.46, bonus: { cav: 1.6 },
     brief: 'The Chola emperor. The battle is lost with him.',
-    desc: 'The Chola emperor, son of Emperor Rajaraja Chola. If he falls, all is lost. Left in peace, his wounds heal slowly.',
+    desc: 'The Chola emperor, son of Emperor Rajaraja Chola. If he is carried wounded from the field, the day is lost. Left in peace, his wounds heal slowly.',
   },
   araiyan: {
     name: 'General Araiyan Rajarajan', art: 'cholaguard', hp: 560, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.3, los: 8, pop: 1, hero: true, flees: 0.05,
