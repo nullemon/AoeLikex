@@ -111,7 +111,7 @@ export const LORDS = [
 const RAIN = { easy: 420, standard: 400, hard: 385 }, WALL = [33, 41, 51, 58];
 
 export const kanchi = {
-  names: ['Guptas', 'Kings of the south'], flags: ['gupta', 'pallava'], weather: 'fair', nobuild: true, notrain: true,
+  names: ['Guptas', 'Kings of the south'], flags: ['gupta', 'pallava'], weather: 'fair', folk: true, nobuild: true, notrain: true,
   land: plain.with({ starts: [AT.Camp, AT.Kanchi], sights: [['well', 43.5, 46.5], ['well', 28.5, 12.5], ['cart', 25.5, 5.5], ['haystack', 60.5, 9.5], ['haystack', 14.5, 57.5], ['cart', 77.5, 21.5], ['banana', 69.5, 72.5]] }),
   story: 'You are <b>Samrat Samudragupta</b>. For months you have marched along the eastern coast, and king after king has bowed. Now you stand before Kanchi, more than a thousand kilometres from home. Prince Vishnugopa holds the city for his young nephew. Three kings have come to help him, and each has his camp outside the walls. Take them alive. Then you must decide what to do with them. A prisoner’s treasure pays for many swords. But his people will want him back, and your road home is long.',
   hint: 'Take the three kings alive, one after another. The whole south is watching what you do with them.',

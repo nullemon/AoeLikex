@@ -71,7 +71,8 @@ CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'M
   { id: 'umberkhind', title: 'Umberkhind', place: 'Maharashtra', year: 'early 1661', part: 'The Storm' },
   { id: 'pune', title: 'A Night in Pune', place: 'Maharashtra', year: '5 April 1663' },
   { id: 'purandar1665', title: 'Purandar Again', place: 'Maharashtra', year: '31 March to 11 June 1665' },
-  { id: 'sinhagad', title: 'Sinhagad', place: 'Maharashtra', year: '4 February 1670' },
+  { id: 'sinhagad', title: 'Sinhagad', place: 'Maharashtra', year: '4 February 1670', part: 'The Crown' },
+  { id: 'dindori', title: 'The Road from Surat', place: 'Maharashtra', year: '17 October 1670' },
 ] });
 CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age: 4, flag: 'peshwa', face: 'unit:bajirao', chapters: [
     { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },

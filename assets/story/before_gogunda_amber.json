@@ -1,0 +1,25 @@
+{
+ "pages": [
+  {
+   "voice": "gogunda_amber_story",
+   "parts": [
+    {
+     "picture": "gogunda_amber_story_1",
+     "text": "You are <b>Man Singh of Amber</b>. You have won the field at Haldighati, and you sit in the town of Maharana Pratap."
+    },
+    {
+     "picture": "gogunda_amber_story_2",
+     "text": "It does not feel like winning. Your men have closed the streets with carts and beams, because they fear that he will come by night."
+    },
+    {
+     "picture": "gogunda_amber_story_3",
+     "text": "The people have gone to the hills and have taken their grain with them. What is left will not last long."
+    },
+    {
+     "picture": "gogunda_amber_story_4",
+     "text": "Meet the carts on the roads, but do not leave the town empty, and do not follow his men into the hills. They want you to follow."
+    }
+   ]
+  }
+ ]
+}
