@@ -4,10 +4,10 @@
   "nr": 1,
   "title": "The Hot Dish",
   "when": "On the road to Pataliputra, about 322 BCE",
-  "story": "You are <b>Chandragupta Maurya</b>. You are young, and nobody can say for certain where you come from. Your teacher Chanakya believes that you can bring down the Nanda king, the richest man in the world. You have gathered soldiers, forest people and men who once fought against Alexander. And because you are young, you have marched straight at the capital. In front of you is Pataliputra. Now the gates open, and the army that comes out does not end. Today you cannot win. You can still lose everything.",
-  "hint": "Do not fight for the city, but bring your men back to the hills by three different roads.",
+  "story": "<b>Chandragupta Maurya</b> wanted to be king. He was young, and nobody can say for certain where he came from. His teacher Chanakya believed that he could bring down the Nanda king, the richest man in the world. He had gathered soldiers, forest people and men who had once fought against Alexander. And because he was young, he marched straight at the capital. In front of him was Pataliputra. Now the gates opened, and the army that came out did not end. This battle cannot be won. Everything can still be lost.",
+  "hint": "Do not fight for the city, but bring the men back to the hills by three different roads.",
   "goals": [
-   "Bring half of your army back to the hills",
+   "Bring half of the army back to the hills",
    "Keep Chandragupta Maurya alive",
    "Keep Chanakya alive"
   ],
@@ -20,8 +20,8 @@
    "Smoke in the forest. A village, and a woman is cooking.",
    "The hills. How many are we?"
   ],
-  "won": "You have lost a battle and kept an army. In the evening Chanakya asks what you have learnt.",
-  "lost": "The army is gone, and with it the men who believed in you. When the gates open, run at once.",
+  "won": "Chandragupta Maurya had lost a battle and kept an army. In the evening Chanakya asked what he had learnt.",
+  "lost": "The army was gone, and with it the men who had believed in Chandragupta Maurya. When the gates open, run at once.",
   "truth": "<b>What happened about 322 BCE:</b> we do not know. No one who was there has left a word. The first defeat is a legend, written down many centuries later. It says that Chandragupta Maurya, on the run, heard a woman scold her child. The child had burnt its fingers in the middle of a hot dish. “You are like the king,” she said. “Eat from the edge!” So he began again, at the borders. It is a good story, and it may even be true. That he was young, that he had little and that he won is told by Greek and Roman writers as well.",
   "sources": [
    "https://en.wikipedia.org/wiki/Chandragupta_Maurya",
@@ -59,7 +59,7 @@
   "nr": 2,
   "title": "From the Edge",
   "when": "Pataliputra, about 321 BCE",
-  "story": "This time you begin at the edge. You are Chandragupta Maurya, and you do not even look at the great city. You take a village, and leave people there who hold it. Then you take the next one. Every village that turns to you sends its grain to your camp and not to King Dhana Nanda. His taxes were high, and few people, we are told, are sorry. In Pataliputra his general Bhaddasala still has the bigger army. But an army has to eat, every day.",
+  "story": "This time Chandragupta Maurya began at the edge. He did not even look at the great city. He took a village, and left people there who held it. Then he took the next one. Every village that turned to him sent its grain to his camp and not to King Dhana Nanda. The king’s taxes were high, and few people, we are told, were sorry. In Pataliputra his general Bhaddasala still had the bigger army. But an army has to eat, every day.",
   "hint": "Take the villages round the city one after another and leave guards in each, before you go near the walls.",
   "goals": [
    "Win six villages round Pataliputra",
@@ -75,8 +75,8 @@
    "Bhaddasala is coming out with all that he has.",
    "The gate of the palace is open. Nobody is to take anything!"
   ],
-  "won": "The palace is yours, and now the people will look at you as they once looked at him. Rule well.",
-  "lost": "The villages were left without guards, and the Nanda king took them back one by one. Hold what you have before you take more.",
+  "won": "The palace was taken, and now the people looked at Chandragupta Maurya as they had once looked at the Nanda king. He had to rule well.",
+  "lost": "The villages were left without guards, and the Nanda king took them back one by one. Hold what is won before you take more.",
   "truth": "<b>What happened at Pataliputra:</b> Samrat Chandragupta Maurya overthrew the Nandas and founded the house of the Mauryas. That much is sure. How he did it is not. A Buddhist book names the general Bhaddasala and counts the dead in numbers that no field could hold. A stage play, written some eight hundred years later, is full of spies, forged letters and poison girls. It has shaped the story ever since. Greek writers say that the last Nanda was not loved, and that people spoke badly of his family. We hear that only from people who had no reason to speak for him.",
   "sources": [
    "https://en.wikipedia.org/wiki/Nanda–Mauryan_War",
@@ -98,7 +98,7 @@
    "The village is lost again. Its grain goes to the city.",
    "The first grain is in the camp. Where there is food, men come to join us.",
    "Bhaddasala is wounded and is led from the field. His men lay down their arms.",
-   "The … is with us. Its men will guard it with you.",
+   "The … is with us. Its men will guard it with us.",
    "His men are marching to the …!",
    "Half of his army is coming out! It is going to the …."
   ],
@@ -106,7 +106,7 @@
    "won": "The palace is open",
    "lost": "The army is gone",
    "lost: he fell": "Chandragupta Maurya has fallen",
-   "lost: villages": "Nobody trusts you any more"
+   "lost: villages": "Nobody trusts him any more"
   }
  },
  {
@@ -114,7 +114,7 @@
   "nr": 3,
   "title": "Five Hundred Elephants",
   "when": "On the Indus, about 305 to 303 BCE",
-  "story": "Seleucus was one of Alexander’s generals. Now he calls himself king, and he wants back what Alexander once held on the Indus. You are Samrat Chandragupta Maurya, and now it is yours. He has crossed the river with soldiers who have marched through half the world. But he has another enemy at home in the west, and he cannot stay long. Every week costs him more than it costs you. Do not destroy him. Show him at three crossings that you are too strong, and then have a tent put up.",
+  "story": "Seleucus was one of Alexander’s generals. Now he called himself king, and he wanted back what Alexander had once held on the Indus. But now it belonged to Samrat Chandragupta Maurya. Seleucus had crossed the river with soldiers who had marched through half the world. But he had another enemy at home in the west, and he could not stay long. Every week cost him more than it cost the Samrat. Do not destroy him. Show him at three crossings that the Samrat is too strong, and then have a tent put up.",
   "hint": "Hold the three crossings with elephants, let his army live, and wait until he sends a messenger.",
   "goals": [
    "Hold three crossings of the Indus",
@@ -130,8 +130,8 @@
    "A messenger from the west has reached his camp. He looks worried.",
    "A white tent on the bank. Seleucus wants to talk."
   ],
-  "won": "Two kings sit at one table. One goes home with elephants, and the other keeps the land.",
-  "lost": "The war has become so bitter that nobody wants to talk. Stop him, but leave him a way home.",
+  "won": "Two kings sat at one table. One went home with elephants, and the other kept the land.",
+  "lost": "The war had become so bitter that nobody wanted to talk. Stop him, but leave him a way home.",
   "truth": "<b>What happened on the Indus:</b> there was a war, and it ended with a treaty. Whether there was a great battle nobody knows. Greek writers say that Seleucus gave up lands in the west and that the families were joined by a marriage. Who married whom they do not tell. In return he received five hundred elephants, and they helped him to win his great battle at home two years later. His envoy Megasthenes lived at Pataliputra and wrote a book about India. Only pieces of it are left. No Indian source mentions the war at all.",
   "sources": [
    "https://en.wikipedia.org/wiki/Seleucid–Mauryan_War",

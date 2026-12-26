@@ -81,7 +81,7 @@ def hull(par, L, beam, sheer, keel=-.34, n=6, seed=1, paint=(), full=2.6, flat=.
     o = K.make(TIMBER, par); W_ = Kit()
     for u in np.arange(-.86, .9, .72 / L * 2): b = beam(u); y0 = b - thick - .01; W_.tube([(X(u), -y0, sheer(u) - .03), (X(u), -y0 * .86, floor + .05), (X(u), y0 * .86, floor + .05), (X(u), y0, sheer(u) - .03)], .020, C('#5a3a22') * tone, 5)
     for q, wide in ((1, .055), (-1, .050)) if post else ():      # stem and stern post close the ends
-        W_.tube([(q * (L / 2 + .012 - .06 * (1 - e)), 0, keel * .1 + (sheer(q) + .05 - keel * .1) * e) for e in np.linspace(0, 1, 7)], [wide + max(0, beam(q) - .055)] * 7, C('#7a5030') * tone, 10)
+        W_.tube([(q * (L / 2 + .012 - .06 * (1 - e)), 0, keel * .1 + (sheer(q) + .05 - keel * .1) * e) for e in np.linspace(0, 1, 7)], [wide + (max(0, beam(q) - .055) if beam(q) < .16 else 0)] * 7, C('#7a5030') * tone, 10)
     W_.make(TIMBER, par); return o
 
 
