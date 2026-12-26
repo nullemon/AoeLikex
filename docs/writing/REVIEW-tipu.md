@@ -1,6 +1,6 @@
 # Review: the plan for Tipu Sultan's campaign
 
-Read on 26 December 2026: `docs/writing/tipu/` on `claude/wizardly-curie-rkbddg` (`920c491`): campaign.md, tipu.json, doubts.md, figures.md, pronunciation.md. **No file of the plan was changed.**
+Read on 26 December 2026: `docs/writing/tipu/` on `claude/wizardly-curie-rkbddg` (`920c491`): campaign.md, tipu.json, doubts.md, figures.md, pronunciation.md. The plan was revised while I read (`9dc8c95`: new goals, Bednore as a spare battle). The review was then compared with the new version; part 2 answers its list “for the second reader” line by line. **No file of the plan was changed.**
 
 **How it was checked.** The plan rests on Wikipedia. This time the old books could be opened (list at the end). They are scanned texts: they were **searched, and the passages about these battles read; they were not read from cover to cover**. "Not found" below means "not found by searching".
 
@@ -8,7 +8,7 @@ Read on 26 December 2026: `docs/writing/tipu/` on `claude/wizardly-curie-rkbddg`
 
 ## The short answer
 
-1. **The basket boats are true. Keep battle 4.** Three books tell it. But the crossing (August) and the empty camp (2 October) are six weeks apart, and the plan plays them as one night.
+1. **The basket boats are true. Build battle 4; Bednore is not needed in its place.** Three books and Kirmani tell it. But the crossing (August) and the empty camp (2 October) are six weeks apart, and the plan plays them as one night.
 2. **Annagudi is found:** about six miles north-east of Kumbakonam, three miles south of the river. Move the land to **11.035 N, 79.427 E**.
 3. **The sentence that flatters him is true** of the battlefield and the first weeks. What came after (Haidar Ali's camp, irons, prison) must stand beside it.
 4. **The sentence that damns him is too simple.** The poisoning of the general was doubted by Colonel Braithwaite, who was a prisoner in the same country. For other officers he did believe in violence.
@@ -194,7 +194,7 @@ Two more causes of the hunger should be named once: the draught cattle died of s
 
 **Confirmed:** Colonel de Cossigny and the French leaving; truce on 2 August; terms agreed on 26 January, fort given up on the 29th or 30th; the terms were kept to the letter (Wilks: "strange to tell"); Colonel Campbell died on 23 March; treaty on 11 March. Two thirds of the garrison were in hospital at the end.
 
-## 10. The afterword
+## 10. The afterword (left out in the new version; only if it comes back)
 
 - **"never took its pay or its protection; no other ruler of his time did as much"**: the first half is right as far as I could find. The second is a judgement, and his father is an answer to it. *Better:* "few rulers of his time resisted so long".
 - **"made the iron rocket a weapon that Europe copied"**: right in outline. His father already had rocket men.
@@ -203,18 +203,94 @@ Two more causes of the hunger should be named once: the draught cattle died of s
 
 ---
 
-# Part 2. Smaller points
+# Part 2. The list "for the second reader" in doubts.md
+
+**Yes** = found in the books. **No** = the books say something else. **Not found** = searched, nothing. The numbers are those of the list.
+
+| Nr | Answer |
+|---|---|
+| 1, 3 | Not followed up: nothing on the screen or in a text rests on them any more |
+| 2 | Not found for Mysore. Men on ropes are the right choice |
+| 4 | **Yes.** The army went ahead the evening before; he himself followed before dawn |
+| 5 | **Yes.** Placed in the night, a few guns at first |
+| 6 | Yes for Colonel Fletcher and the two numbers. Guns: **nine** (Hasan p. 15) |
+| 7 | Three (Hasan, Wilson) or two (Fortescue); by **cannon shot**. See point 8 |
+| 8 | Yes, by the British books; Hasan denies the killing. "Half a day's march": the books say six to nine miles, so rather **two or three hours** |
+| 9, 10 | Not looked at |
+| 11 | **No.** 17 and 18 February. See point 2 |
+| 12 | **Yes, found:** 11.035 N, 79.427 E |
+| 13 | **No.** Not guides: spies who served the Nawab |
+| 14 | Yes, as the Company's count. An eyewitness gives fewer horsemen and 12,000 foot |
+| 15 | The bayonet attack and the stopping: yes. Savoy: not found |
+| 16 | **Yes.** See point 3; the bad end must stand beside it |
+| 17, 18 | **Yes** |
+| 19 | Not followed up |
+| 20 | **Yes.** 23 May; assaults on 4 and 6 July failed |
+| 21 | **Yes.** News on 19 July; truce on 2 August; a market for the garrison |
+| 22 | **Yes** for Colonel de Cossigny. He was at Bednore too (Wilks ii p. 461) |
+| 23 | **Yes**, several times |
+| 24 | **Yes**, 23 March 1784; he was of the 42nd, a Highland regiment |
+| 25 | **About 1,850** after the outwork fell (Wilks ii p. 480). The 2,700 is wrong |
+| 26 | Not followed up |
+| 27 | **Yes, four times.** See point 1 |
+| 28 | **Yes**, but on 1 to 2 October and into an **empty** camp |
+| 29 | Gurhghaut, Kurrucknaut, Guruknath, Ghoynath. Perhaps today's Galaganatha |
+| 30 | **Yes** both |
+| 31 | **Yes** both |
+| 32 | Hari Pant had about 100,000 men in September (Hasan p. 113). Tipu Sultan's number: not found |
+| 33 | **Yes:** Nagara, 13.824 N, 75.033 E (OpenStreetMap) |
+| 34, 35 | Not followed up |
+| 36 | **Yes**; and guns also from the west on the near bank |
+| 37 | Six guns: **yes, of eleven**. Night march: **no**, he marched at eight in the morning |
+| 38 | **Yes** both |
+| 39 | **Yes**, and the cry was false |
+| 40 | Colonel; 556: **yes** |
+| 41 | The hedges: **yes** |
+| 42 | Yes by Wilks; Hasan doubts that he was there |
+| 43 | **No.** The storm spoiled the march; the battle was by day |
+| 44 | **Yes**, about eight miles above the island |
+| 45, 46 | Not found clearly. The British books do give the day to their own foot |
+| 47 | Not found in these words |
+| 48 | Yes: the allies' horsemen robbed villages that Lord Cornwallis had promised to protect (Wilks iii) |
+| 49 | **Yes:** four guns were taken, and the rest got away because the Nizam's horsemen stood in the way (Wilks iii pp. 151–152). **The new goal, to bring the guns off the ridge, is true to history** |
+| 50 | Moon: **yes**. Hedge: yes; what it was made of: not found |
+| 51, 52 | **Yes** |
+| 53 | **Yes.** See point 7 |
+| 54 | The prayer ground: **yes**. Dirom's book has a plan; the scanned text does not show it |
+| 55 | Not found by searching. Dirom says that a hundred guns stood in the camp |
+| 56 | He did not expect it: **yes** |
+| 57 | **Yes:** "about ten" and "about eight"; back in March 1794 |
+| 58 | **Yes** to all three |
+| 59 to 62 | No picture was opened. Lally died in 1791 (Hasan), so he cannot stand in battle 7. Monsieur Vigie led his men there |
+
+## The new goals
+
+- **Battle 5:** "Take four of his **six** guns": he had eleven and lost six. "Drive him from the river" is good and true.
+- **Battle 6:** good and true, see 49.
+- **Battle 7:** the new won text claims nothing false. Bringing guns over the ford is invented, and the plan says so. It is fair.
+- **The truth of battle 7** still has the drawbridge, the five attacks, the hidden way and "forty-seven". See point 7.
+
+## Bednore (`bednore.json`), if it is ever built
+
+| It says | The books |
+|---|---|
+| General Matthews "met it on **open ground** before the town and lost about 500 … within minutes" | **Not found.** Wilks ii p. 461 and Hasan p. 34: the Company's men stood behind the long outer lines of the town. These were stormed in several columns with ladders, and the men went back to the fort in good order, with heavy loss. So the "field" in part two of the play should be **the outer lines** |
+| surrender on 28 April | Hasan: the 28th. Wilks: 3 May |
+| about 1,600 men | Yes, by Wilks. Another letter of the time says more |
+| nothing about a last attack | On the last morning the garrison stormed the Sultan's great battery and was thrown back (Hasan p. 35, from a man who was wounded there). Good for the play |
+| the wall not stormed, the powder taken | Not found. Thirteen batteries, a long bombardment, thirst and fever forced the surrender |
+| the treasure shared out | **Yes** |
+
+# Part 3. Smaller points
 
 - **Haidar Ali's death:** 7 December 1782 (Wilks, Hasan); the plan's "December" is right. A growth on the back, the camp near Chittoor and the hidden death are all confirmed. For a time the body was sent away in a chest like a treasure.
 - **Badami** was taken on 20 May 1786: right. **Adoni** was left on 2 July by Hasan, 11 July by Wikipedia. No text names the day.
 - **Padshah:** he took the title after the peace of 1787, not in 1782 (Hasan p. 8). The plan was right to doubt Wikipedia. "Sultan" was part of his name from birth: also right.
 - **Hari Pant:** the books write only Hari Pant. The family name Phadke was not found in them; it is the usual one, but unproved here.
-- **"Burhan-ud-din is dead"** (heading of a lost battle): he did die there. But all your other lost texts say "wounded and carried from the field". *Better:* "Burhan-ud-din is carried from the field".
 - **figures.md, Haidar Ali:** Wilks iii p. 452 bears it out: tall and robust, a great scarlet turban, eyebrows and moustache shaved. He loved splendid dress, except in the field; so plain white is right for a battle.
 - **pronunciation.md:** *Annagudi* should be said like the village of today, **Anaikudi**: AA-nai-koo-dee. This is my reading; ask a Tamil speaker. For *Cheyur* say **Sevur**, SAY-voor.
-- **Bednore as a battle:** the books give it a full siege of about eighteen days, thirteen batteries and a storm of the town. If you want a hill-fort battle, the material is there. The ending stays as hard as in point 4.
 
-# Part 3. What stays unproved
+# Part 4. What stays unproved
 
 1. That Galaganatha is the ford (my conclusion).
 2. That Lally came from Savoy.
