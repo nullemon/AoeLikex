@@ -413,3 +413,4 @@ OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_story_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_truth_4
 OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_story_2
 OVER=1.5 python3 tools/blender/story_early.py render-out/story vatapi_story_1
+OVER=1.5 python3 tools/blender/story_early.py render-out/story kasahrada_truth_3
