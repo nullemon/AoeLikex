@@ -868,3 +868,4 @@ mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-o
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villager:6
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villagerw:4
 mkdir -p render-out/laden && for d in 4 5; do SAMPLES=12 python3 tools/blender/boats.py render-out/laden bachari_laden:$d > render-out/laden/laden-$d.log 2>&1 || exit 1; done
+ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=10 MARCH=1872-1883/1920@24 python3 tools/blender/pavilion.py render-out/startround_proof march:land,city,road
