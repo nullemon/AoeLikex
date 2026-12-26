@@ -648,3 +648,4 @@ mkdir -p render-out/boats2draft && for w in ghurab; do SAMPLES=12 FR=3 python3 t
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:1
 mkdir -p render-out/bahlolkhan && python3 tools/blender/heroes.py render-out/bahlolkhan bahlolkhan:0
 mkdir -p render-out/bahlolkhan && python3 tools/blender/heroes.py render-out/bahlolkhan bahlolkhan:6
+mkdir -p render-out/hambirrao && python3 tools/blender/heroes.py render-out/hambirrao hambirrao:4
