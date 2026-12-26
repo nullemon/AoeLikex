@@ -123,6 +123,6 @@ export const tarain = {
 
   truth: '<b>What happened in 1191:</b> the Ghurid horsemen were driven back on three sides. The chronicler Minhaj writes that their ruler broke two of Govind Rai’s teeth with a lance and was badly wounded in the arm by a javelin in return. A young soldier led his horse away, or he would have been taken. Prithviraj Chauhan did not ride after him. He turned to win back the fort of Tabarhind instead. A year later Muhammad of Ghor came again with a larger army and won on the same field, and the Chauhan kingdom fell. No reliable numbers survive from either battle.',
   ending(g) {
-    return g.over === 'victory' ? ['The field is won', `The Ghurids ride for the hills. ${g.stats[0].lost} of your men and ${g.stats[1].lost} of theirs are dead.`] : ['Prithviraj Chauhan is wounded and carried away', 'Without its king the Rajput line comes apart, clan by clan.'];
+    return g.over === 'victory' ? ['The field is won', `The Ghurids rode for the hills. ${g.stats[0].lost} men of Ajmer and ${g.stats[1].lost} of theirs were dead.`] : ['Prithviraj Chauhan is wounded and carried away', 'Without its king the Rajput line came apart, clan by clan.'];
   },
 };

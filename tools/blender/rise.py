@@ -31,6 +31,9 @@ if WHAT.startswith('market'):
 if WHAT.startswith('lookout'):
     import lookout as LK
     THINGS.update(LK.THINGS)
+if WHAT.startswith('vidya'):      # the seat of learning (vidya.py)
+    import vidya as VD
+    THINGS.update(VD.THINGS)
 AGE_OF = lambda n: 3 if '_a3' in n or '_a4' in n else 2 if '_a2' in n else 1
 AGEN = AGE_OF(WHAT); A3 = '_a3' in WHAT
 
@@ -100,13 +103,14 @@ def build_model(t): t['fn']()
 # ------------------------------------------------------------------ the finished model, taken to pieces
 LATE = set('pot jar flag pennant banner cloth basket sack heap cot creeper logs quern mat_on_ground spear spear_rack dummy target trestle bow arrow shield hay litter trough lamp awning peacock elephant horse finial bud swags '
            'planks lattice weave wisps lion_pillar small_stupa disc stakes'.split())
-ROOFT = set('straw thatch tiles ridge crest batten hood tiers slabs dome barrel pavilion merlons kudu'.split())
+ROOFT = set('straw thatch tiles ridge crest batten hood tiers slabs dome barrel pavilion merlons kudu wingroof'.split())      # wingroof: the stone roofs of the wings and the stone gate head of the Royal Hall's court (hallcourt.py)
 FRAMET = set('vault canopy hip'.split())
 PLAST = set('plaster shell'.split())
 FLOOR = set('ground earth yard kerb pave flat pebbles'.split())
 if '_a4' in WHAT: LATE |= set('garden cypress basin channel chute hanging scales vat wares wet_cloth grainbin'.split()); ROOFT |= set('chhatri bangla parapet eaves8'.split())
 if '_a4' in WHAT: LATE |= set('drums saddle howdah gunrack matchlock keg board nag spiked_leaf'.split()); ROOFT |= set('chhajja kangura roundmerl'.split())
 if WHAT.startswith('market'): LATE |= set('heap_of spices rolls folded vessel brassware crockery fruit bale scales changer rug sunshade leafshade shade cart dairy curtain basin'.split())
+if WHAT.startswith('vidya'): LATE |= set('scholar circle_of leaves bookstand bookpile sandboard herbs mortar butt bowrack gnomon waterclock globe rug shade curtain basin takhti'.split()); FLOOR |= {'shade_tree'}
 DARKC = {'#1d120b', '#2a1c12', '#33241a', '#2a1d12'}
 
 
@@ -135,6 +139,7 @@ class Parts:
 
     def kind(s, t, lo, hi, col, n):
         e = hi - lo
+        if 'game_tree' in t: return 'floor'      # the living tree of the Vidyapitha (vidya.py) stands there from the first day to the last
         if t & LATE: return 'late'
         if t & PLAST or ('wall' in t and WHAT in ('barracks', 'range', 'storehouse') and n > 8): return 'skin'
         if t & ROOFT: return 'roof'
@@ -403,6 +408,8 @@ SPEC = {'house': dict(wall='wattle', sides='E', flag=(-1.12, -1.24), spots=[(-.7
 
 SPEC.update({'market': dict(room=(-1.20, 1.00, .52, 1.32)), 'market_a2': dict(room=(-1.40, 1.40, .55, 1.40)), 'market_a3': dict(room=(-1.36, 1.36, .52, 1.40), sides='E'), 'market_a4': dict(room=(-1.36, 1.36, .52, 1.40), sides='E', keep=SPEC['house_a4']['keep'])})
 for n_ in ('market', 'market_a2', 'market_a3', 'market_a4'): SPEC[n_]['spots'] = [(.45, -.95), (-.40, -1.15), (1.0, -.10)]      # in the open yard
+SPEC.update({'vidya': dict(room=(-.30, 1.42, .50, 1.38)), 'vidya_a2': dict(room=(-1.40, 1.40, .55, 1.40)), 'vidya_a3': dict(room=(-1.36, 1.36, .52, 1.40), sides='E'), 'vidya_a4': dict(room=(-1.36, 1.36, .52, 1.40), sides='E', keep=SPEC['house_a4']['keep'])})
+for n_ in ('vidya', 'vidya_a2', 'vidya_a3', 'vidya_a4'): SPEC[n_]['spots'] = [(.45, -.95), (-.40, -1.15), (1.0, -.10)]      # in the open court
 SPEC.update({'elephantpen_a4': dict(room=(-1.84, 1.84, .56, 1.84)), 'range_a4': dict(room=(-1.36, .10, .32, 1.36)), 'stable_a4': dict(room=(-1.36, 1.32, .20, 1.36))})
 
 
@@ -411,7 +418,7 @@ SPEC.update({'elephantpen_a4': dict(room=(-1.84, 1.84, .56, 1.84)), 'range_a4': 
 SPEC['lookout'] = dict(lv={2: (.30, 1.20), 3: (.80, 2.36), 4: (1.20, 9)})      # the machan (lookout.py): poles half up, then the whole frame with its floor, then the screen and the roof
 L3 = {'house_a3': (.46, .86, 1.42, 1.72), 'house2_a3': (.50, .92, 1.70, 1.84), 'house3_a3': (.44, .88, 1.31, 1.86), 'storehouse_a3': (.56, .86, 1.24, 0), 'tower_a3': (.60, 1.35, 2.42, 0),
       'barracks_a3': (.50, .92, 1.76, 1.82), 'range_a3': (.46, .84, 1.41, 0), 'stable_a3': (.46, .98, 1.63, 0), 'elephantpen_a3': (.50, 1.10, 2.39, 0), 'gate_x_a3': (.90, 1.50, 1.72 + W.E3, 1.98 + W.E3), 'gate_y_a3': (.90, 1.50, 1.72 + W.E3, 1.98 + W.E3),
-      'town_a3': (.90, 1.36, 2.32, 2.72), 'wonder_a3': (.80, 1.04, 2.88, 3.02), 'market_a3': (.50, .88, 1.49, 1.80)}
+      'town_a3': (.90, 1.36, 2.32, 2.72), 'wonder_a3': (.80, 1.04, 2.88, 3.02), 'market_a3': (.50, .88, 1.49, 1.80), 'vidya_a3': (.50, .88, 1.49, 1.80)}
 L3['sabha_a3'] = L3['town_a3']; SPEC['sabha_a4'] = dict(SPEC['town_a4'])      # the compound of the Royal Hall (hallcourt.py)
 SPEC.update({'range_a3': dict(room=(-1.36, .16, .30, 1.36), spots=[(-.90, -.95), (-.15, -.40), (.95, -.45)]), 'stable_a3': dict(room=(-1.36, 1.30, .22, 1.36), spots=[(-1.05, -1.16), (.05, -1.10), (.88, -.72)]),
              'elephantpen_a3': dict(room=(-1.26, 1.74, .20, 1.80), spots=[(-.85, -1.05), (-.20, -.62), (.10, -1.30)]), 'barracks_a3': dict(room=(-1.30, 1.30, .02, 1.34), spots=[(-.92, -.98), (-.42, -.62), (-.10, -1.05)]),
@@ -535,6 +542,7 @@ def stages(name, ground, t):
         before = set(bpy.data.objects); rnd.setstate(st); [rnd.random() for _ in range(k)]; hw, hf = lv.get(k, (0, 0)); late = sp.get('late', ()); keepx = sp.get('keep')
         if k == 1:
             soil(h, X0, X1, Y0, Y1); pegs(h)
+            if WHAT == 'vidya': VD.game_tree(*VD.TREE)
         else:
             def keep(p):
                 lo, hi, cl = p['lo'], p['hi'], p['cl']; e = hi - lo; wide = np.maximum(e[:, 0], e[:, 1]); thin = np.minimum(e[:, 0], e[:, 1]); post = (wide < .30) & (e[:, 2] > .5); beam = (wide > .5) & (np.sort(e, 1)[:, 1] < .17); mid = (lo + hi) / 2

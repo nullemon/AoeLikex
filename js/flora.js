@@ -113,9 +113,10 @@ export function flora(map) {
   // Buffalo lie in the river, near the bank and away from the fords.
   for (let t = 0, n = 0; t < 900 && n < 6; t++) {
     const i = Math.floor(rnd() * N), j = Math.floor(rnd() * N), k = j * N + i, b = count(wet, i, j, 1);
-    if (T[k] !== T_WATER || b < 6 || count(T.map((q) => (q === T_FORD ? 1 : 0)), i, j, 3)) continue;
+    if (T[k] !== T_WATER || b < (map.land.boats ? 4 : 6) || count(T.map((q) => (q === T_FORD ? 1 : 0)), i, j, 3)) continue;
     let x = 0, y = 0, c = 0; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) if (map.inside(i + p, j + q) && wet[(j + q) * N + i + p]) { x += i + p + 0.5; y += j + q + 0.5; c++; }
     x /= c; y /= c; // well out in the stream
+    if (map.land.boats) { if (b > 7) continue; x = i + 0.5; y = j + 0.5; } // where boats sail (land.boats) they lie in the shallows right under the bank, out of the fairway
     if (Math.min(x, y) > 3 && Math.max(x, y) < N - 3 && !marks.some((m) => Math.hypot(m.x - x, m.y - y) < (m.name === 'buffalo' && n % 2 ? 1.7 : 4))) { marks.push({ name: 'buffalo', x, y }); n++; }
   }
   const holy = sacred(map, seed, marks, fields, { open, home, off, put, lone: (x, y) => seen(x, y) && !count(wood, Math.floor(x), Math.floor(y), 2) });

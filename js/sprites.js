@@ -1,4 +1,5 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player.
+import './boats.js'; // first: so that the boats are among the units when paces and portraits are handed on to those who borrow a picture
 import { loadEffects } from './fx.js';
 import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
 import { PLAYERS, UNITS, BUILDINGS, faceOf } from './data.js';
@@ -54,10 +55,11 @@ function hexRgb(h) {
 
 // walk frames per tile covered, so that feet do not slide over the ground
 const LATER = /^(malik|waterengine|waterjet|beam)/; // fetched only by a match that needs them
-const PACE = { packload: 10.5, camelgun: 10.5, villager: 6.6, villagerw: 6.6, axeman: 6.6, miner: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, mahashila: 5.5, rathamusala: 12.1, supplycart: 9.8 };
+const PACE = { bachari: 2, kosa: 2.2, galbat: 2.2, rivghurab: 1.5, swimmer: 8, packload: 10.5, camelgun: 10.5, villager: 6.6, villagerw: 6.6, axeman: 6.6, miner: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, mahashila: 5.5, rathamusala: 12.1, supplycart: 9.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
+  bachari: [3, 17, 110, 170], kosa: [3, 17, 110, 170], galbat: [3, 20, 185, 260], rivghurab: [3, 5, 274, 340], rivferry: [3, 7, 80, 110], // boats: seen from the side, the middle of the hull with its men
   villager: [0, 1, 41, 27], villagerw: [0, 1, 39, 26], spearman: [0, 1, 47, 30], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
   horseman: [0, 4, 61, 46], chariot: [0, 8, 104, 106], elephant: [0, 5, 90, 80],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
@@ -186,7 +188,7 @@ export class Sprites {
     this.next = now + 1; this.game = game;
     const types = new Set(), wounded = new Set();
     for (const e of game.ents) {
-      if (e.kind === 'unit') types.add(faceOf(e));
+      if (e.kind === 'unit') { types.add(faceOf(e)); if ((e.def.boat || e.swim) && this.man.units.swimmer) types.add('swimmer'); if (e.def.boat) for (const k of [(e.def.art || e.type) + '_laden', (e.def.art || e.type) + '_h']) if (this.man.units[k]) types.add(k); }
       else if (e.kind === 'building') {
         if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else if (q.type.startsWith('age')) this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
         const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[(e.look ?? e.id) % looks.length], grown = (this.man.grows || {})[key];
@@ -337,6 +339,7 @@ export class Sprites {
     else if (name.startsWith('idle') || name === 'guard' || name === 'aim') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / ((times[name] || (name === 'guard' ? 1.2 : 2.8)) * (u && u.def && u.def.cls !== 'villager' ? 0.86 + (id % 7) * 0.05 : 1))) * count) % count; // nobody breathes in step with the others
     else if (name === 'wind') f = Math.min(count - 1, Math.floor((t / times.wind) * count));
     else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
+    else if (name === 'land') f = Math.min(count - 1, Math.floor(t * count)); // a swimmer finds ground and wades out: t from 0 to 1 (js/boatview.js)
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7) + ((id * 0.618) % 1) * count) % count; // each at another point of the step
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
@@ -393,7 +396,7 @@ export class Sprites {
   }
   // The end of a wall in open ground (tools/blender/wallends.py): whole, battered, broken for a neighbour in the west, east, north or south. Null while loading or when that wall has none.
   wallEnd(key, owner, look, bad) {
-    const m = this.man.buildings[key.replace('wall', 'wall_end')], f = m && this.sheet(m.file) && this.site(m, owner, { 1: 0, 2: 3, 4: 6, 8: 9 }[look & 15] + bad);
+    const m = this.man.buildings[key.replace('wall', 'wall_end')], way = { 1: 0, 2: 3, 4: 6, 8: 9 }[look & 15], f = m && way !== undefined && this.sheet(m.file) && this.site(m, owner, way + bad); // a wall hit before it was ever drawn has no look yet
     return f ? { ...f, file: m.file + look + bad } : null;
   }
   // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.

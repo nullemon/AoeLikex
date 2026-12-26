@@ -1,9 +1,9 @@
 // A living village behind the start screen: a small game of its own, played by nobody, drawn until the match begins.
 import { Game } from './game.js';
 
-// With ?view in the address the new start screen stands here instead (js/startmenu.js), from the first moment on; without it nothing of it is even loaded.
-const VIEW = new URLSearchParams(location.search).has('view');
-if (VIEW) import('./startmenu.js').then(({ title }) => { const { app } = window; app.title = title; return title.ready().then(() => { if (!app.intro) title.begin(); }); }).catch((e) => console.warn('start screen', e));
+// The start screen is the pavilion above the river (js/startmenu.js). With ?plain in the address the older one stands here: a living village behind a sheet; the tests may use it.
+const VIEW = !new URLSearchParams(location.search).has('plain');
+if (VIEW) import('./startmenu.js').then(({ title }) => { const { app } = window; app.title = title; return title.ready().then(() => { if (!app.intro) title.begin(); }); }).catch((e) => console.warn('start screen', e)).finally(() => document.documentElement.classList.remove('pavilion'));
 
 const HOMES = [['house', -7, -5], ['house', -4, -6], ['storehouse', 5, -4], ['farm', 4, 1], ['house', -6, 3], ['stable', 0, -7], ['tower', 6, 5], ['barracks', -2, 5]];
 const PEOPLE = [['spearman', 1.5, 4.2], ['spearman', 2.2, 3.6], ['swordsman', 2.4, 5], ['swordsman', 3.1, 4.4], ['archer', 0.6, 5.1], ['horseman', -3.4, 1.2], ['elephant', 3.4, 7]];
