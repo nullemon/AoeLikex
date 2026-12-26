@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "threekings_story",
+   "parts": [
+    {
+     "picture": "threekings_story_1",
+     "text": "You are <b>Samrat Samudragupta</b>. Your father chose you before all others, and not everyone was glad. Now he is dead, and three kings of the plain think that you are weak: Achyuta, Nagasena and Ganapati."
+    },
+    {
+     "picture": "threekings_story_2",
+     "text": "Each has an army about half as large as yours, or larger. Together they are too many."
+    },
+    {
+     "picture": "threekings_story_3",
+     "text": "They come to Kaushambi by three roads, and not on the same day. Meet the first before the second is there."
+    }
+   ]
+  }
+ ]
+}

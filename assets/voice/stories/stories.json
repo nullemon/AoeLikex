@@ -234,32 +234,32 @@
   "key": "49e58a83727f"
  },
  "bayana_truth": {
-  "s": 48.84,
+  "s": 54.33,
   "at": [
    0.04,
    2.86,
    5.53,
-   9.3,
-   12.59,
-   23.04,
-   28.22,
-   32.1,
-   39.01,
-   43.86
+   9.92,
+   13.21,
+   23.46,
+   28.63,
+   32.5,
+   44.5,
+   49.35
   ],
   "say": [
    "What happened at Bayana.",
    "Babur tells it himself.",
-   "The garrison came out too far and was beaten.",
+   "The soldiers of the fort came out too far and were beaten.",
    "His scouts could not get into the fort.",
-   "Later a troop under Abdul Aziz, one thousand to one thousand five hundred men, was surprised near Khanwa and lost its standard.",
+   "Later a troop under Abdul Aziz, one thousand to one thousand five hundred men, was surprised near Khanwa and lost its flag.",
    "His men praised the Rajputs' courage, and fear went through his camp.",
    "Babur gave up wine and had his cups broken.",
-   "In his memoirs he calls this a holy war, and he had his officers swear not to turn back.",
+   "In his memoirs he uses the words of a holy war, to give his tired men courage, and he had his officers swear not to turn back; but Muslims fought on both sides.",
    "Whether Maharana Sanga took the fort is told differently.",
    "He did not attack at once, and Babur used the weeks to chain his carts together."
   ],
-  "key": "ad4f6473db4a"
+  "key": "4ed2cd42100c"
  },
  "bazbahadur_story": {
   "s": 37.6,
@@ -286,36 +286,36 @@
   "key": "53a9c1e636be"
  },
  "bazbahadur_truth": {
-  "s": 54.87,
+  "s": 54.92,
   "at": [
    0.04,
    4.78,
    8.61,
    12.08,
-   18.83,
-   22.03,
-   26.76,
-   33.3,
-   36.97,
-   41.0,
-   45.47,
-   51.83
+   18.58,
+   21.78,
+   26.51,
+   33.03,
+   36.7,
+   40.73,
+   45.2,
+   51.88
   ],
   "say": [
    "What happened between fifteen fifty-five and fifteen sixty.",
    "Rani Durgavati beat Baz Bahadur.",
    "The historian Ferishta tells how.",
-   "Gond foot soldiers held the top of a pass and drew the army of Malwa into an ambush.",
+   "Gond foot soldiers held the top of a pass and drew the army of Malwa into a trap.",
    "The Sultan escaped alone.",
    "Most of the prisoners, Ferishta says, were killed.",
-   "Abul Fazl, court writer of the emperor Akbar, adds that she always won against him.",
+   "Abul Fazl, court writer of Padshah Akbar, adds that she always won against him.",
    "We do not know the exact year or place.",
    "We chose the pass below her fort of Singorgarh.",
    "The village visits and the three attacks are our invention.",
-   "In fifteen sixty-one Akbar's army first drove Baz Bahadur out of Malwa.",
+   "In fifteen sixty-one the Padshah's army first drove Baz Bahadur out of Malwa.",
    "After that the Mughal empire was her neighbour."
   ],
-  "key": "242cb6852a59"
+  "key": "d67701495c7a"
  },
  "bhopal_story": {
   "s": 34.63,
@@ -790,7 +790,7 @@
   "key": "222040eb7b3f"
  },
  "dholpur_story": {
-  "s": 39.3,
+  "s": 39.96,
   "at": [
    0.04,
    3.39,
@@ -798,9 +798,9 @@
    17.52,
    20.65,
    24.74,
-   29.99,
-   34.16,
-   37.6
+   30.65,
+   34.84,
+   38.26
   ],
   "say": [
    "The Sultan wants his revenge.",
@@ -808,12 +808,12 @@
    "He does not trust them, and they do not trust each other.",
    "Look at their camps by Dholpur.",
    "They lie far apart, and each has its own drum.",
-   "When one is attacked, the next will first ask himself whether he is sorry.",
+   "When one is attacked, the next will first ask himself whether he really wants to help.",
    "You have fewer men, one arm and one good leg.",
    "But your men all want the same thing.",
    "Strike quickly."
   ],
-  "key": "9ed5ff298e19"
+  "key": "b9895e9bbca2"
  },
  "dholpur_truth": {
   "s": 45.39,
@@ -1968,20 +1968,20 @@
   "key": "247519546630"
  },
  "khanwa_story": {
-  "s": 36.91,
+  "s": 37.06,
   "at": [
    0.04,
    3.53,
-   10.78,
-   13.64,
-   17.72,
-   21.8,
-   30.36,
-   33.55
+   10.93,
+   13.79,
+   17.87,
+   21.96,
+   30.5,
+   33.71
   ],
   "say": [
    "There they are, behind their wagons.",
-   "Babur has had carts tied together with chains, and between them stand cannon and men with matchlocks.",
+   "Babur has had carts tied together with chains, and between them stand cannon and men with long guns.",
    "You are Maharana Sanga.",
    "They say that you have won eighteen great battles.",
    "You have one eye, one arm and eighty scars.",
@@ -1989,39 +1989,39 @@
    "Do not ride against the wagons.",
    "Break his wings, and come to the guns from behind."
   ],
-  "key": "597dfb9db4c8"
+  "key": "bb77527b760e"
  },
  "khanwa_truth": {
-  "s": 58.79,
+  "s": 61.69,
   "at": [
    0.04,
    2.85,
    4.93,
-   12.29,
-   16.77,
-   22.87,
-   26.85,
-   32.2,
-   36.02,
-   43.26,
-   48.85,
-   55.93
+   12.45,
+   16.92,
+   23.03,
+   27.01,
+   35.1,
+   38.93,
+   46.16,
+   51.75,
+   58.84
   ],
   "say": [
    "What happened at Khanwa.",
    "Babur won.",
-   "Maharana Sanga's horsemen charged for hours, but reserves, cannon and matchlocks broke them.",
+   "Maharana Sanga's horsemen charged for hours, but fresh troops, cannon and long guns broke them.",
    "The Maharana was hit and carried away unconscious.",
    "According to tradition a Jhala chief took his place under the royal umbrella.",
    "Hasan Khan and many chiefs died.",
-   "Babur had a grim monument to his victory made from the dead.",
+   "After the battle Babur had a tower built from the heads of the dead, as some rulers of his homeland did.",
    "Later books say that Silhadi changed sides.",
    "This is doubtful: Babur's own report names Silhadi's son among the Maharana's dead.",
    "The Maharana vowed not to enter Chittor before he had beaten Babur.",
    "He died in fifteen twenty-eight, reportedly poisoned by nobles who wanted no more war.",
    "His grandson was Maharana Pratap."
   ],
-  "key": "534fcd9c3932"
+  "key": "44fe66754d0c"
  },
  "khatoli_story": {
   "s": 37.61,
@@ -2046,7 +2046,7 @@
   "key": "546270e86a5b"
  },
  "khatoli_truth": {
-  "s": 45.82,
+  "s": 47.1,
   "at": [
    0.04,
    2.97,
@@ -2056,7 +2056,7 @@
    24.48,
    30.76,
    34.37,
-   42.43
+   43.72
   ],
   "say": [
    "What happened at Khatoli.",
@@ -2066,10 +2066,10 @@
    "Some say today that it was Ibrahim himself, but the older books we read do not.",
    "The Maharana lost an arm to a sword, and an arrow lamed him for life.",
    "An older book blames a cannonball.",
-   "According to tradition he later sat down on the floor before his nobles, because a maimed man should not be king.",
+   "According to tradition he later sat down on the floor before his nobles, because, he said, a man without an arm should not be king.",
    "They took him by the hand and led him back to the throne."
   ],
-  "key": "149ecdb014b1"
+  "key": "6f8dfbaee6ab"
  },
  "kolhapur_story": {
   "s": 38.33,
@@ -2632,7 +2632,7 @@
   "key": "7af01f79c676"
  },
  "narrai2_truth": {
-  "s": 48.76,
+  "s": 50.9,
   "at": [
    0.04,
    3.04,
@@ -2643,8 +2643,8 @@
    23.91,
    27.67,
    33.5,
-   39.68,
-   45.46
+   41.03,
+   47.59
   ],
   "say": [
    "What happened on the second day.",
@@ -2655,30 +2655,30 @@
    "Two arrows struck Rani Durgavati.",
    "Her faithful Adhar wanted to carry her away.",
    "She refused, and died by her own dagger rather than be captured.",
-   "Two months later her son fell at Chauragarh, where the women died by fire.",
-   "Asaf Khan hid most of the treasure from Akbar, who later made him give it up.",
+   "Two months later her son fell at Chauragarh, where the women chose to die in the fire, the jauhar.",
+   "Asaf Khan hid most of the treasure from Padshah Akbar, who later made him give it up.",
    "A smaller Garha went back to her husband's family."
   ],
-  "key": "adbdeb4e7ecc"
+  "key": "3fd588044ad3"
  },
  "narrai_story": {
-  "s": 42.09,
+  "s": 42.77,
   "at": [
    0.04,
    2.99,
-   8.97,
-   12.73,
-   16.48,
-   21.52,
-   25.11,
-   31.49,
-   35.02,
-   38.24,
-   40.71
+   9.65,
+   13.4,
+   17.15,
+   22.2,
+   25.78,
+   32.16,
+   35.7,
+   38.91,
+   41.38
   ],
   "say": [
    "You are Rani Durgavati.",
-   "Asaf Khan, one of Akbar's governors, has come with ten thousand horsemen.",
+   "Asaf Khan, one of Padshah Akbar's governors, has come with ten thousand horsemen.",
    "At first you had only five hundred men.",
    "Your minister Adhar advised you to wait.",
    "You answered that it is better to die with honour than to live in shame.",
@@ -2689,7 +2689,7 @@
    "Today he has none.",
    "Use today."
   ],
-  "key": "17f4773c0589"
+  "key": "0dab1fbb025d"
  },
  "narrai_truth": {
   "s": 44.94,
