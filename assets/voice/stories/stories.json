@@ -4468,5 +4468,151 @@
    "It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy."
   ],
   "key": "c561001f88b2"
+ },
+ "udayagiri_story": {
+  "s": 36.04,
+  "at": [
+   0.04,
+   5.12,
+   10.15,
+   16.49,
+   20.59,
+   25.17,
+   28.65,
+   32.86
+  ],
+  "say": [
+   "The fort of Udayagiri stands on a mountain near the eastern coast.",
+   "It belonged to the king of Odisha, and ten thousand men held it.",
+   "Only one path led up, so narrow that people had to walk it one behind the other.",
+   "No ladder helped here, and no brave charge.",
+   "But Emperor Krishnadevaraya was before the mountain.",
+   "He had time, and he had stonecutters.",
+   "If there was no road to the gate, he would build one.",
+   "The men above could see every stone that he moved."
+  ],
+  "key": "9737bc0a79c7"
+ },
+ "udayagiri_truth": {
+  "s": 43.78,
+  "at": [
+   0.04,
+   3.04,
+   8.36,
+   17.9,
+   25.4,
+   29.54,
+   33.77,
+   41.33
+  ],
+  "say": [
+   "What happened at Udayagiri.",
+   "Emperor Krishnadevaraya lay before the fort for a year or more.",
+   "The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before.",
+   "He says that the fort was too strong to be taken except by hunger, and then that it was taken by force.",
+   "An aunt of the king of Odisha was captured there.",
+   "She was treated with respect, but she was a prisoner.",
+   "The emperor brought the image of the deity from the temple on the hill to his capital, and built a new temple for it.",
+   "Its ruins still stand at Hampi."
+  ],
+  "key": "24e5ba5650c0"
+ },
+ "kondavidu_story": {
+  "s": 37.79,
+  "at": [
+   0.04,
+   7.25,
+   13.28,
+   17.57,
+   22.12,
+   26.5,
+   28.67,
+   35.53
+  ],
+  "say": [
+   "Behind the hills of Kondavidu sat a son of the king of Odisha, with the best men of his land.",
+   "For weeks the emperor's soldiers had run against the walls, and the walls had won.",
+   "The men were tired, and some already looked towards home.",
+   "Emperor Krishnadevaraya had to find another way.",
+   "His minister Timmarasu had no new cannon for him.",
+   "He had a purse.",
+   "\"Every wall was built by somebody,\" he said, \"and somebody remembers where the small doors are.\"",
+   "Hold the camp while he asks."
+  ],
+  "key": "66546acc06fa"
+ },
+ "kondavidu_truth": {
+  "s": 43.1,
+  "at": [
+   0.04,
+   3.13,
+   7.07,
+   12.87,
+   20.97,
+   24.6,
+   31.51,
+   34.54
+  ],
+  "say": [
+   "What happened at Kondavidu.",
+   "the fort fell in fifteen fifteen.",
+   "Nuniz tells of a battle at a river first, and then of two months of siege.",
+   "He does not know the story of the unguarded eastern gate that Timmarasu found; how old it is we cannot say.",
+   "Prince Virabhadra was taken prisoner.",
+   "He never came home: he died at Vijayanagara, and his father heard of it far away.",
+   "The war went on far to the north.",
+   "In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back."
+  ],
+  "key": "38210f0d9e03"
+ },
+ "raichur_story": {
+  "s": 39.51,
+  "at": [
+   0.04,
+   6.96,
+   11.89,
+   20.8,
+   24.93,
+   29.78,
+   33.38,
+   36.38
+  ],
+  "say": [
+   "Two rivers hold the land of Raichur between them, and for two hundred years kings had fought over it.",
+   "The camp of Emperor Krishnadevaraya lay before the fort.",
+   "Now Ismail Adil Shah of Bijapur had come over the river Krishna with more cannon than the emperor had ever seen.",
+   "His men had dug trenches in the open fields.",
+   "There were Muslims in the emperor's army and Hindus in the other.",
+   "This was about land, not about faith.",
+   "The guns will speak first.",
+   "After that, they are silent for a long time."
+  ],
+  "key": "7c3e5ecc4fed"
+ },
+ "raichur_truth": {
+  "s": 44.72,
+  "at": [
+   0.04,
+   2.82,
+   6.9,
+   11.78,
+   15.62,
+   25.24,
+   30.54,
+   36.8,
+   39.97
+  ],
+  "say": [
+   "What happened at Raichur.",
+   "the guns broke the first line, and the men fled.",
+   "The emperor had those who ran struck down by his own soldiers.",
+   "Then he rode in himself, and the battle turned.",
+   "More than sixteen thousand of his men died, and far more of Bijapur's; many drowned in the river, women and boys among them.",
+   "At last he stopped it and said that people were dying who were not to blame.",
+   "The fort fell twenty days later, after Portuguese shots had cleared the wall.",
+   "The city was promised safety.",
+   "There was robbery all the same, says Nuniz, and later some were punished."
+  ],
+  "key": "42def68691dd"
  }
 }
