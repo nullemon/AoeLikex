@@ -1,0 +1,9 @@
+/home/user/AoeLikex/tools/blender/siegeworks.py:89: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m: m = bpy.data.materials.new('hole'); m.use_nodes = True; N = m.node_tree.nodes; N.clear(); m.node_tree.links.new(N.new('ShaderNodeHoldout').outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
+01:08.514  render           | Saved: '/home/user/AoeLikex/render-out/ponda1/_px13135.png'
+02:09.934  render           | Saved: '/home/user/AoeLikex/render-out/ponda1/_px13135.exr'
+02:31.661  render           | Saved: '/home/user/AoeLikex/render-out/ponda1/_px13135.png'
+/home/user/AoeLikex/tools/blender/siegeworks.py:203: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  s = bpy.context.scene; m = bpy.data.materials.new('along'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
+02:36.464  render           | Saved: '/home/user/AoeLikex/render-out/ponda1/_px13135.exr'
+done ditch_n_a (220, 107)
