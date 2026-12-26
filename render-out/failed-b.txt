@@ -155,3 +155,8 @@ ferry 1634 3268 25 s
 Killed
 exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:6 > render-out/boats3/englishship-6.log 2>&1
 exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:6 > render-out/boats3/englishship-6.log 2>&1
+exit 137  LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=1080-1119/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+08:03.683  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry127061.png'
+08:14.724  render           | Saved: '/home/user/AoeLikex/render-out/startferry/_ferry127060.png'
+ferry 556 1112 23 s
+Killed
