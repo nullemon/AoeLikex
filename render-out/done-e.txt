@@ -672,3 +672,4 @@ LIVE=1 CAST=/tmp/introriv41_12 W=1280 SAMPLES=14 python3 tools/blender/opening_r
 LIVE=1 CAST=/tmp/introriv42_04 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm42 32-39
 LIVE=1 CAST=/tmp/introriv42_05 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm42 40-47
 LIVE=1 CAST=/tmp/introriv42_12 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm42 96-103
+THREADS=2 python3 tools/blender/start_flock.py render-out/startflock3 wide:196-215
