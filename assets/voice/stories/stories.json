@@ -106,28 +106,28 @@
   "key": "09753eabdcf5"
  },
  "ahmednagar_story": {
-  "s": 38.97,
+  "s": 39.94,
   "at": [
    0.04,
-   3.49,
-   9.43,
-   16.26,
-   19.66,
-   28.22,
-   33.49,
-   35.65
+   3.42,
+   9.57,
+   16.51,
+   20.09,
+   29.22,
+   34.47,
+   36.63
   ],
   "say": [
-   "Ahmadnagar has too many kings.",
-   "Four parties each want a different one, and one of them has called in the Mughal army.",
-   "Now it lies around the fort, under Prince Murad, and the man who called it wishes that he had not.",
-   "You are Sultana Chand Bibi.",
-   "You once ruled Bijapur for a king who was too young, and now you hold this fort for a small boy, your brother's grandson.",
-   "The enemy is digging under your wall and filling the holes with powder.",
+   "Ahmadnagar had too many kings.",
+   "Four parties each wanted a different one, and one of them had called in the Mughal army.",
+   "Now it lay around the fort, under Prince Murad, and the man who had called it wished that he had not.",
+   "Sultana Chand Bibi held the fort.",
+   "She had once ruled Bijapur for a king who was too young, and now she held Ahmadnagar for a small boy, her brother's grandson.",
+   "The enemy was digging under the wall and filling the holes with powder.",
    "Find the mines.",
    "And if the wall falls, somebody must stand in the gap."
   ],
-  "key": "68da9106cc61"
+  "key": "6d816e5ebdd0"
  },
  "ahmednagar_truth": {
   "s": 47.75,
@@ -262,28 +262,28 @@
   "key": "4ed2cd42100c"
  },
  "bazbahadur_story": {
-  "s": 37.6,
+  "s": 38.75,
   "at": [
    0.04,
-   6.18,
-   14.76,
-   18.21,
-   24.0,
-   27.47,
-   31.23,
-   34.23
+   6.85,
+   15.68,
+   19.07,
+   24.74,
+   28.18,
+   32.36,
+   35.38
   ],
   "say": [
-   "You are Rani Durgavati, born a Chandel princess and now the Rani of Garha.",
-   "Your husband is dead and your son is still young, so you rule for him over forests, hills and thousands of villages.",
-   "Many of them are Gond villages.",
-   "Baz Bahadur, the new Sultan of Malwa, thinks that this will be easy.",
-   "He is young, and he loves music.",
-   "Your soldiers live at home in their villages.",
-   "They will come if they see you.",
+   "Rani Durgavati was born a Chandel princess, and now she was the Rani of Garha.",
+   "Her husband was dead and her son was still young, so she ruled for him over forests, hills and thousands of villages.",
+   "Many of them were Gond villages.",
+   "Baz Bahadur, the new Sultan of Malwa, thought that this would be easy.",
+   "He was young, and he loved music.",
+   "The Rani's soldiers lived at home in their villages.",
+   "They would come if they saw her.",
    "Ride to them, and bring them to the pass in time."
   ],
-  "key": "53a9c1e636be"
+  "key": "ded35997e9f9"
  },
  "bazbahadur_truth": {
   "s": 54.92,
@@ -2604,32 +2604,32 @@
   "key": "65022ceb88dc"
  },
  "narrai2_story": {
-  "s": 36.11,
+  "s": 37.56,
   "at": [
    0.04,
-   5.1,
-   9.84,
-   12.87,
-   15.62,
-   20.13,
-   25.18,
-   28.67,
-   32.58,
-   34.8
+   5.08,
+   9.49,
+   12.46,
+   15.21,
+   19.77,
+   25.27,
+   28.93,
+   33.53,
+   36.25
   ],
   "say": [
-   "It is evening, and today's victory is only a few hours old.",
-   "You are Rani Durgavati, and your officers sit around you.",
-   "The men are tired, they say.",
-   "Let us wait for the morning.",
-   "You know what the morning will bring, for the cannon are close.",
-   "If you go now, you go in the dark, with only those who will follow you.",
-   "If you wait, all your men will be there.",
-   "But he will have his guns at the mouth of the gorge.",
-   "You are the Rani.",
+   "It was evening, and the day's victory was only a few hours old.",
+   "Rani Durgavati sat with her officers around her.",
+   "\"The men are tired,\" they said.",
+   "\"Let us wait for the morning.\"",
+   "She knew what the morning would bring, for the cannon were close.",
+   "If she went now, she would go in the dark, with only those who would follow her.",
+   "If she waited, all her men would be there.",
+   "But Asaf Khan would have his guns at the mouth of the gorge.",
+   "The Rani had to choose.",
    "Decide."
   ],
-  "key": "7af01f79c676"
+  "key": "d94a79442710"
  },
  "narrai2_truth": {
   "s": 50.9,
@@ -2662,34 +2662,34 @@
   "key": "3fd588044ad3"
  },
  "narrai_story": {
-  "s": 42.77,
+  "s": 44.38,
   "at": [
    0.04,
-   2.99,
-   9.65,
-   13.4,
-   17.15,
-   22.2,
-   25.78,
-   32.16,
-   35.7,
-   38.91,
-   41.38
+   3.67,
+   10.33,
+   14.08,
+   17.74,
+   22.84,
+   26.42,
+   32.73,
+   36.34,
+   40.08,
+   42.75
   ],
   "say": [
-   "You are Rani Durgavati.",
-   "Asaf Khan, one of Padshah Akbar's governors, has come with ten thousand horsemen.",
-   "At first you had only five hundred men.",
-   "Your minister Adhar advised you to wait.",
-   "You answered that it is better to die with honour than to live in shame.",
-   "Now about five thousand have gathered.",
-   "Here at Narrai there are high hills all round, and two rivers, the Gaur and the Narmada.",
-   "The way in is one narrow gorge.",
-   "His cannon are still on the road.",
-   "Today he has none.",
-   "Use today."
+   "Rani Durgavati was in danger.",
+   "Asaf Khan, one of Padshah Akbar's governors, had come with ten thousand horsemen.",
+   "At first she had only five hundred men.",
+   "Her minister Adhar advised her to wait.",
+   "She answered that it is better to die with honour than to live in shame.",
+   "Now about five thousand had gathered.",
+   "Here at Narrai there were high hills all round, and two rivers, the Gaur and the Narmada.",
+   "The way in was one narrow gorge.",
+   "Asaf Khan's cannon were still on the road.",
+   "For one day he had none.",
+   "Use this day."
   ],
-  "key": "0dab1fbb025d"
+  "key": "154d37b79678"
  },
  "narrai_truth": {
   "s": 44.94,
@@ -3452,26 +3452,26 @@
   "key": "a71701c47607"
  },
  "sonpet_story": {
-  "s": 36.39,
+  "s": 35.77,
   "at": [
    0.04,
-   8.22,
-   11.46,
-   18.33,
-   24.97,
-   28.42,
-   33.39
+   8.2,
+   11.15,
+   17.85,
+   24.33,
+   27.78,
+   32.67
   ],
   "say": [
-   "Sultana Chand Bibi has written to Bijapur and Golconda, for the Mughals have taken more than the peace allowed.",
-   "For once everybody has listened.",
-   "You are Suhail Khan, general of Bijapur, and three kingdoms have put their armies under you.",
-   "Across from you stands Rahim, the Khan-i-Khanan, a poet and a dangerous soldier.",
-   "The battle will last longer than the light.",
-   "When it is dark, do not let your men run away to rob the carts.",
-   "If you still have an army in the morning, you win."
+   "Sultana Chand Bibi had written to Bijapur and Golconda, for the Mughals had taken more than the peace allowed.",
+   "For once everybody listened.",
+   "Suhail Khan was the general of Bijapur, and three kingdoms put their armies under him.",
+   "Across from him stood Rahim, the Khan-i-Khanan, a poet and a dangerous soldier.",
+   "The battle would last longer than the light.",
+   "When it is dark, do not let the men run away to rob the carts.",
+   "Whoever still has an army in the morning wins."
   ],
-  "key": "1d3086e397ec"
+  "key": "cdb599053cc1"
  },
  "sonpet_truth": {
   "s": 43.72,

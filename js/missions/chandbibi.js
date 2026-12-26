@@ -28,7 +28,7 @@ const blow = (g, x, y) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + 
 export const ahmednagar = {
   names: ['Ahmadnagar', 'Mughals'], flags: ['ahmadnagar', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
   land: plain.with({ woods: 'plains', wells: 0, starts: [[65, 57], [92, 54]], sights: [['well', 59.5, 56.5], ['well', 69.5, 51.5], ['well', 70.5, 61.5], ['well', 61.5, 64.5], ['cart', 88.5, 60.5], ['cart', 95.5, 49.5], ['haystack', 93.5, 61.5]] }),
-  story: 'Ahmadnagar has too many kings. Four parties each want a different one, and one of them has called in the Mughal army. Now it lies around the fort, under Prince Murad, and the man who called it wishes that he had not. You are <b>Sultana Chand Bibi</b>. You once ruled Bijapur for a king who was too young, and now you hold this fort for a small boy, your brother’s grandson. The enemy is digging under your wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap.',
+  story: 'Ahmadnagar had too many kings. Four parties each wanted a different one, and one of them had called in the Mughal army. Now it lay around the fort, under Prince Murad, and the man who had called it wished that he had not. <b>Sultana Chand Bibi</b> held the fort. She had once ruled Bijapur for a king who was too young, and now she held Ahmadnagar for a small boy, her brother’s grandson. The enemy was digging under the wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap.',
   hint: 'Find the mines before they go off, then hold the gap while the masons build.',
 
   setup(g) {
@@ -50,7 +50,7 @@ export const ahmednagar = {
     const T = g.task, C = hero(g, 'chandbibi', 'Sultana Chand Bibi'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0), men = mine(g, 0), masons = mine(g, 0, 'villager'), foes = soldiers(g, 1), done = (end, over) => { T.end = end; g.over = over; };
     if (!C) return done('queen', 'defeat');
-    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'They are digging under your wall. Send men to the five places and let them listen.'); for (const e of EARS) ping(g, e); }
+    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'They are digging under the wall. Send men to the five places and let them listen.'); for (const e of EARS) ping(g, e); }
 
     if (T.s === 'dig') {
       T.mines.forEach((m, k) => {
@@ -122,7 +122,7 @@ export const ahmednagar = {
   risks: (g) => { const T = g.task; return [T.hold > 0 && { text: `Fort lost in ${Math.ceil(Math.max(0, 22 - T.hold))}`, bad: true, more: true }, alive('Sultana Chand Bibi', mine(g, 0, 'chandbibi')[0]), T.s === 'dig' ? until('Fuse', (T.boom || FUSE) - g.time) : until('Morning', T.t1 + NIGHT - g.time)]; },
 
   truth: '<b>What happened at Ahmadnagar:</b> in February 1596 a mine blew down a piece of wall about 25 metres long. The defenders had emptied two others. The attacks failed, and by dawn the wall stood two metres high again. Ferishta, who lived in the Deccan then, writes that Sultana Chand Bibi stood there in armour, with a veil and a drawn sword. Another writer of the time says that she refused to let elephants be placed before her as a shield. That she fired coins when the shot ran out is tradition. Both sides were hungry, and help was near. In the peace she gave up Berar and kept Ahmadnagar.',
-  ending: (g) => (g.over === 'victory' ? ['The wall stands', 'The sun comes up, and there is a wall where the gap was. Until today they called you Lady. Now even the enemy says Sultana.'] : [g.task.end === 'queen' ? 'Sultana Chand Bibi has fallen' : g.task.end === 'dawn' ? 'It is morning, and the gap is open' : 'They are in the fort', 'The gap stayed open, and the fort is lost. Nobody can say that you were not standing in it.']),
+  ending: (g) => (g.over === 'victory' ? ['The wall stands', 'The sun came up, and there was a wall where the gap had been. Until that day they had called her Lady. Now even the enemy said Sultana.'] : [g.task.end === 'queen' ? 'Sultana Chand Bibi has fallen' : g.task.end === 'dawn' ? 'It is morning, and the gap is open' : 'They are in the fort', 'The gap stayed open, and the fort was lost. Nobody could say that Sultana Chand Bibi had not stood in it.']),
 };
 
 // ================================================================ 2. Sonpet, February 1597. The day is won by the guns. Then it gets dark, and both armies fall apart. For two minutes everybody gathers whom he can find:
@@ -138,7 +138,7 @@ const band = (g, n) => many(g, n * { easy: 1, standard: 0.9, hard: 0.88 }[g.diff
 export const sonpet = {
   names: ['Three Kingdoms', 'Mughals'], flags: ['bijapur', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
   land: river.with({ woods: 'plains', wells: 0, starts: [[68, 60], [54, 34]], sights: [['well', 23.5, 85.5], ['well', 29.5, 94.5], ['cart', 35.5, 44.5], ['cart', 39.5, 41.5], ['cart', 41.5, 44.5], ['cart', 38.5, 47.5], ['haystack', 26.5, 80.5], ['haystack', 80.5, 13.5]] }),
-  story: 'Sultana Chand Bibi has written to Bijapur and Golconda, for the Mughals have taken more than the peace allowed. For once everybody has listened. You are <b>Suhail Khan</b>, general of Bijapur, and three kingdoms have put their armies under you. Across from you stands Rahim, the Khan-i-Khanan, a poet and a dangerous soldier. The battle will last longer than the light. When it is dark, do not let your men run away to rob the carts. If you still have an army in the morning, you win.',
+  story: 'Sultana Chand Bibi had written to Bijapur and Golconda, for the Mughals had taken more than the peace allowed. For once everybody listened. <b>Suhail Khan</b> was the general of Bijapur, and three kingdoms put their armies under him. Across from him stood Rahim, the Khan-i-Khanan, a poet and a dangerous soldier. The battle would last longer than the light. When it is dark, do not let the men run away to rob the carts. Whoever still has an army in the morning wins.',
   hint: 'Win the day, gather your scattered men by torchlight, and break Rahim’s centre in the morning.',
 
   setup(g) {
@@ -164,7 +164,7 @@ export const sonpet = {
 
     for (const u of own) if (u.gun) wear(u, like('cannon', 'great', (d) => ({ atk: d.atk * 1.5, range: d.range + 2, los: d.range + 3, cooldown: d.cooldown * 0.8, splash: 1.5 }))); // eight great pieces in truth, four here
     if (T.s === 'day') {
-      const W = [{ t: 14, from: [38, 54], men: { mughalhorse: 13 }, say: 'Raja Ali Khan of Khandesh and Raja Jagannath ride straight at your guns.' }, { t: 50, from: [64, 29], men: { mughalhorse: 9, mughalbow: 6 }, say: 'The other wing is coming, against Ahmadnagar’s men on the right.' }, { t: 84, from: [46, 44], men: { mughalhorse: 9, swordsman: 7, mughalbow: 5 }, say: 'Rahim sends in whoever he has left.' }];
+      const W = [{ t: 14, from: [38, 54], men: { mughalhorse: 13 }, say: 'Raja Ali Khan of Khandesh and Raja Jagannath ride straight at our guns.' }, { t: 50, from: [64, 29], men: { mughalhorse: 9, mughalbow: 6 }, say: 'The other wing is coming, against Ahmadnagar’s men on the right.' }, { t: 84, from: [46, 44], men: { mughalhorse: 9, swordsman: 7, mughalbow: 5 }, say: 'Rahim sends in whoever he has left.' }];
       const w = W[T.wave]; if (w && g.time > w.t) { T.wave++; let k = 0; for (const type in w.men) for (const u of ranks(g, type, 1, O + w.from[0], O + w.from[1] + 3 * k++, band(g, w.men[type]), 5)) u.storm = T.wave; say(g, w.say, true); ping(g, spot(...w.from)); }
       if (T.said < 1 && g.time > 34) { T.said = 1; say(g, 'The guns have opened a gap in their line!'); ping(g, spot(63, 56)); }
       const to = [SUHAIL, spot(80, 49), spot(62, 62)];
@@ -219,5 +219,5 @@ export const sonpet = {
   risks: (g) => { const T = g.task; return [alive('Suhail Khan', mine(g, 0, 'suhail')[0]), T.s === 'day' ? null : T.s === 'night' ? until('Morning', DUSK + DARK - g.time) : until('Time', T.t2 + 240 - g.time, true), T.s !== 'day' && T.s !== 'night' && atLeast(Math.max(0, soldiers(g, 0).length - 1), 3, true)]; },
 
   truth: '<b>What happened near Sonpet:</b> on the first day Suhail Khan’s guns tore the Mughal line apart. In the dark both sides thought that they had won. Many of Suhail Khan’s men went off with what they had taken. In the morning Rahim beat him with a much smaller force, but was too weak to follow. Abul Fazl writes that understanding a battle is like the blind men and the elephant. In 1600 Sultana Chand Bibi wanted to give up the fort in return for the safety of its people. An officer called it treason, and she was killed. In August the Mughals took Ahmadnagar.',
-  ending: (g) => (g.over === 'victory' ? ['Sonpet', 'At sunrise you still had an army, and Rahim’s line has broken. The three kingdoms have learned what they can do together.'] : [g.task.end === 'king' ? 'Suhail Khan has fallen' : 'The field is lost', 'You are wounded, and your people carry you from the field. The three armies go home on three different roads.']),
+  ending: (g) => (g.over === 'victory' ? ['Sonpet', 'At sunrise Suhail Khan still had an army, and Rahim’s line had broken. The three kingdoms had learned what they could do together.'] : [g.task.end === 'king' ? 'Suhail Khan has fallen' : 'The field is lost', 'Suhail Khan was wounded, and his people carried him from the field. The three armies went home on three different roads.']),
 };
