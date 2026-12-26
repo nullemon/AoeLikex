@@ -695,3 +695,4 @@ mkdir -p render-out/ponda1 && for w in ditch_n ditch_n_a ditch_n_b; do SAMPLES=2
 mkdir -p render-out/hambirrao && python3 tools/blender/heroes.py render-out/hambirrao hambirrao:1
 mkdir -p render-out/bahlolkhan && python3 tools/blender/heroes.py render-out/bahlolkhan bahlolkhan:3
 mkdir -p render-out/hambirrao && python3 tools/blender/heroes.py render-out/hambirrao hambirrao:7
+mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:5
