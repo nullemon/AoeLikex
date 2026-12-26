@@ -312,3 +312,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 AGAIN=2 OVER=1.5 python3 tools/blender/story_early.py render-out/story narmada_story_1
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes udal:6
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes virama:4
