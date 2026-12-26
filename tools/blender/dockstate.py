@@ -37,7 +37,7 @@ def swing(M=None):
 
 def rise():
     import rise as Q
-    Q.THINGS.update(DK.THINGS); Q.LATE |= set('coil net chips adze lantern moor heap banner bale rolls'.split()) | {'hanging'}; Q.FLOOR |= {'bed', 'slip', 'pave'}; HULL = {'hullframe'}; LAY = {1: 'landing', 3: 'landing'}.get(AGE, '')
+    Q.THINGS.update(DK.THINGS); Q.LATE |= set('coil net chips adze lantern heap banner bale rolls'.split()) | {'hanging'}; Q.FLOOR |= {'bed', 'slip', 'pave'}; HULL = {'hullframe'}; LAY = {1: 'landing', 3: 'landing'}.get(AGE, '')
     def keep(k, p, s, lo, hi, cl):
         w = [set(t.split()) for t in p['tag']]; hull = np.array([bool(q & HULL) for q in w]); e = hi - lo; mid = (lo + hi) / 2; X = (mid[:, 0] + 2) / 4
         if hull.any():      # the keel and its posts are laid when the walls begin, the ribs stand while the roof is made; the planks come last
@@ -47,6 +47,8 @@ def rise():
             m = np.array([name in q for q in w])
             if name == 'landing' and m.any(): s = np.where(m, (k > 3) | (k > 1) & (e[:, 2] > 2.2 * np.maximum(e[:, 0], e[:, 1])) | (k > 2) & (mid[:, 0] < .8), s)      # first the posts, then the boards from the bank outward
             elif m.any(): s = np.where(m, k >= first, s)
+        moor = np.array(['moor' in q for q in w]); s = np.where(moor, lo[:, 2] < .1, s)      # the posts in the water are driven first
+        if k == 2: s &= ~np.array([bool(q & {'brick_wall'}) and h > .6 for q, h in zip(w, e[:, 2])])
         if AGE == 4: fine = np.array([bool(q & {'jali', 'arch', 'chhatri', 'bangla'}) for q in w]); s = np.where(fine & (k < 4), False, s)
         return s
     def put(k, c):
