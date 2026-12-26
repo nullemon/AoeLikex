@@ -381,3 +381,4 @@ mkdir -p render-out/shaistakhan && python3 tools/blender/footheroes.py render-ou
 mkdir -p render-out/shaistakhan && python3 tools/blender/footheroes.py render-out/shaistakhan shaistakhan:7
 mkdir -p render-out/alauddin && python3 tools/blender/footheroes.py render-out/alauddin alauddin:5
 mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:3
+mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/ranamalla ranamalla:1
