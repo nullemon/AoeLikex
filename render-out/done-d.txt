@@ -345,3 +345,4 @@ OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_t
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes vishnugopa:5
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_story_2
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr14_truth_1
