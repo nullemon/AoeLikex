@@ -514,3 +514,4 @@ mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/age4_war.py render-o
 mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/bigwall beamdown_y
 mkdir -p render-out/lookout2 && python3 tools/blender/hurt.py render-out/lookout2 lookout_a2_fall
 mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall gate_y
+mkdir -p render-out/lookout2 && python3 tools/blender/hurt.py render-out/lookout2 lookout_a4_fall
