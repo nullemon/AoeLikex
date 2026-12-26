@@ -53,11 +53,12 @@
    "Envoy of the lords in the city",
    "He carries gifts and promises to a lord who has not decided yet.",
    "Lords against the Rani: {n} (with three, all is lost)",
-   "Rani Rudrama Devi is in the first row, and every blade is for her. Take her behind her soldiers!"
+   "Rani Rudrama Devi is in the first row, and every blade is for her. Take her behind her soldiers!",
+   "The Rani’s guards draw her back behind the soldiers. Leave her there while they fight."
   ],
   "won": "The gate was open, and the lords who had shut it were gone. From the next day Rani Rudrama Devi had to rule those who had only watched.",
   "lost": "The gate stayed shut, and the lords who had waited made up their minds against the Rani. Let the lords see the Rani first, and go to the wall after that.",
-  "truth": "<b>What happened about 1262:</b> there was a revolt when Rani Rudrama Devi came to rule, and she was stronger. Inscriptions show it: several lords later called themselves pillars of the kingdom, or punishers of traitors. The rest is a tale. A book of the 17th century says that two half brothers took Warangal, and that she won it back and had them killed. No older source knows any such brothers. In her inscriptions she bears a man’s name and title. She also gave high posts to soldiers who came from no great family.",
+  "truth": "<b>What happened about 1262:</b> there was a revolt when Rani Rudrama Devi came to rule, and she was stronger. Inscriptions point to it: several lords later called themselves pillars of the kingdom, or punishers of traitors. The rest is a tale. A book of the 17th century says that two half brothers took Warangal, and that she won it back and had them killed. No older source knows any such brothers. In her inscriptions she bears a man’s name and title. She also gave high posts to soldiers who came from no great family.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rudrama_Devi"
   ],
@@ -73,12 +74,12 @@
   "id": "warangal",
   "nr": 2,
   "title": "Fifteen Days",
-  "when": "Warangal, about 1268 to 1270",
-  "story": "King Mahadeva of Devagiri stood before Warangal with his horsemen and his elephants. He was used to winning. But Rani Rudrama Devi knew every stone here. Her father had begun the inner wall, and she had made it higher. Outside it she had thrown up a second wall of earth, with a wide ditch full of water. Nobody had tried them yet. Mahadeva could not stay for ever, because his men had to eat. Hold for fifteen days. Then open the gates and see how fast he can ride.",
+  "when": "Warangal, in the 1260s",
+  "story": "King Mahadeva of Devagiri stood before Warangal with his horsemen and his elephants. He was used to winning. But Rani Rudrama Devi knew every stone here. Her father had begun the inner wall, and she had made it higher. Outside it she had thrown up a second wall of earth, with a wide ditch full of water. Nobody had tried them yet. King Mahadeva could not stay for ever, because his men had to eat. Hold for fifteen days. Then open the gates and see how fast he can ride.",
   "hint": "Hold both walls for fifteen days, save your horsemen, and ride out when the enemy has nothing left to eat. This siege is told only in a chronicle written three hundred years later.",
   "goals": [
    "Hold Warangal for fifteen days",
-   "Then drive Mahadeva’s army away",
+   "Then drive King Mahadeva’s army away",
    "Keep Rani Rudrama Devi alive"
   ],
   "messages": [
@@ -96,30 +97,32 @@
    "The ditch in the south is half full. Shoot the men with the baskets!",
    "They have filled the ditch in the south!",
    "The ditch in the south is full. They are coming over it to the wall of earth!",
-   "The ditch in the south is still water. Their storm does not come.",
+   "The ditch in the south is still water. Their attack does not come.",
    "They are between the two walls! Throw them out!",
-   "Too few horsemen are left to follow him far.",
+   "Too few horsemen are left to follow King Mahadeva far.",
    "King Mahadeva’s elephant has turned. He is riding for Devagiri as fast as it will carry him.",
-   "Mahadeva rides home",
+   "King Mahadeva rides home",
    "The Rani is led from the wall",
    "He goes home in good order",
    "Between the walls",
    "Rani Rudrama Devi was wounded and carried into the inner fort. Keep her away from the gates when the elephants come.",
-   "Mahadeva’s army marched home in good order, and it will come again. The Rani’s horsemen were spent too early. Keep them for the last day.",
+   "King Mahadeva’s army marched home in good order, and it will come again. The Rani’s horsemen were spent too early. Keep them for the last day.",
    "The enemy stood between the two walls, and the Rani’s horsemen were spent too early. Keep them for the last day.",
    "Archer of Warangal",
    "He has stood on this wall since it was built, and he knows how far it is to every stone beyond the ditch.",
-   "A hungry soldier of Devagiri on the way home. He would rather walk than fight."
+   "A hungry soldier of Devagiri on the way home. He would rather walk than fight.",
+   "The enemy stood between the two walls. Put the archers on the wall where the enemy comes, and the foot soldiers behind the gate that he attacks.",
+   "King Mahadeva’s army marched home in good order, and it will come again. When the gates open, send every horseman after it at once."
   ],
-  "won": "Mahadeva was riding home, and he was in a hurry. The walls that nobody had tried had been tried.",
+  "won": "King Mahadeva was riding home, and he was in a hurry. Nobody had tried the walls before. Now they had held.",
   "lost": "The enemy stood between the two walls, and the Rani’s horsemen were spent too early. Keep them for the last day.",
-  "truth": "<b>What happened at Warangal:</b> Rani Rudrama Devi beat Mahadeva’s attack back. Inscriptions speak for it, one of them at Bidar, and it seems that she took some of his land as well. The fifteen days, a chase to Devagiri and ten million pieces of gold stand only in the book of the 17th century. It also counts four hundred thousand dead enemies, which cannot be true. Mahadeva’s own writers tell that he won, and that he let her go because he did not like to kill a woman. Both sides wanted the last word. The two walls and the ditch can still be seen.",
+  "truth": "<b>What happened at Warangal:</b> Rani Rudrama Devi beat King Mahadeva’s attack back. Inscriptions speak for it, one of them at Bidar, and it seems that she took some of his land as well. The fifteen days, a chase to Devagiri and ten million pieces of gold stand only in the book of the 17th century. It also counts four hundred thousand dead enemies, which cannot be true. King Mahadeva’s own writers tell that he won, and that he let her go because he did not like to kill a woman. Both sides wanted the last word. The two walls and the ditch can still be seen.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rudrama_Devi"
   ],
   "unsure": [
-   "The year: about 1268 to 1270. Whether there was a siege of Warangal at all: only the Pratapa-charitra says so.",
-   "How far she followed Mahadeva. The inscription at Bidar names one of her commanders; the stone is broken.",
+   "The year: some time in the 1260s. King Mahadeva ruled from 1261 to about 1270. Whether there was a siege of Warangal at all: only the Pratapa-charitra says so.",
+   "How far she followed King Mahadeva. The inscription at Bidar names one of her commanders; the stone is broken.",
    "How far the outer wall and its ditch were finished at that time.",
    "All details of the fighting are invented for the game."
   ]
@@ -129,7 +132,7 @@
   "nr": 3,
   "title": "The Old Queen",
   "when": "Chandupatla, November 1289",
-  "story": "The lord Ambadeva had once called himself a pillar of the Rani’s kingdom. Now he ruled the south as if there were no queen, and every army that she sent came back smaller. Rani Rudrama Devi did not give up. She was old, and nobody would have blamed her for staying at home. Her general Mallikarjuna had asked her to. But the soldiers marched differently when they saw her. So she was here, in the camp near Chandupatla. Her grandson Prataparudra was safe in Warangal. Everything she did that day, she did for him.",
+  "story": "The lord Amba-deva had once called himself a pillar of the Rani’s kingdom. Now he ruled the south as if there were no queen, and every army that she sent came back smaller. Rani Rudrama Devi did not give up. She was old, and nobody would have blamed her for staying at home. Her general Mallikarjuna had asked her to. But the soldiers marched differently when they saw her. So she was here, in the camp near Chandupatla. Her grandson Prataparudra was safe in Warangal. Everything she did that day, she did for him.",
   "hint": "Keep the Rani close to the soldiers so that they stand, and hold until the messenger to her grandson is safely away.",
   "goals": [
    "Hold the camp until evening",
@@ -137,21 +140,21 @@
    "No soldier near the Rani runs away"
   ],
   "messages": [
-   "They are putting up the Rani’s tent on the hill, where everyone can see it.",
+   "They are putting up the Rani’s tent on the rise, where everyone can see it.",
    "Mallikarjuna asks the Rani once more to go. She asks him for his arm instead.",
-   "Dust in the south. That is Ambadeva.",
+   "Dust in the south. That is Amba-deva.",
    "The left side is giving way. Go there, and they will turn round.",
    "The messenger needs an open road. Hold it for him!",
-   "Mallikarjuna has fallen. The men are looking at the Rani.",
-   "The messenger is over the hill. Warangal will know in time.",
-   "Ambadeva’s riders have gone round the camp. They are on the road to Warangal.",
-   "Ambadeva himself is coming, with all his horsemen.",
+   "General Mallikarjuna is wounded. The men are looking at the Rani.",
+   "The messenger is through. Warangal will know in time.",
+   "Amba-deva’s riders have gone round the camp. They are on the road to Warangal.",
+   "Amba-deva himself is coming, with all his horsemen.",
    "The letter to Prataparudra is written. The messenger waits for an open road.",
    "Riders from behind the village! They want the messenger.",
-   "They have seen her. They turn round.",
+   "They have seen the Rani. They turn round and stand.",
    "The men on the road are running. Nobody there can see the Rani.",
    "The right side is giving way. They cannot see the Rani from there.",
-   "The front side is giving way. They cannot see the Rani from there.",
+   "The front is giving way. They cannot see the Rani from there.",
    "The soldiers ran before it was evening, and nobody stood around the Rani’s tent any more. Keep the Rani close to the side that is giving way.",
    "Evening",
    "The camp is empty",
@@ -162,16 +165,16 @@
    "Messenger to Warangal"
   ],
   "won": "It was evening. The camp was lost, but the Rani’s grandson had the kingdom, and he had time.",
-  "lost": "The messenger did not get through, and Warangal heard the news from Ambadeva. Clear the road first, then hold the hill.",
-  "truth": "<b>What happened at Chandupatla:</b> a stone in this village, dated 27 November 1289, says that Rani Rudrama Devi and her general Mallikarjuna are dead. A soldier gave land in their memory. How they died it does not say. Historians think that Ambadeva’s men killed them. His own inscription boasts of beating Mallikarjuna and is silent about her. One historian believes that he was ashamed. She may have been about eighty and probably did not fight herself. Ambadeva had his reasons too: he had built a state of his own and did not mean to give it back. Prataparudra became king.",
+  "lost": "The messenger did not get through, and Warangal heard the news from Amba-deva. Clear the road first, then hold the camp.",
+  "truth": "<b>What happened at Chandupatla:</b> a stone in this village, dated 27 November 1289, says that Rani Rudrama Devi and her general Mallikarjuna had died. A soldier gave land in their memory. How they died it does not say. Historians think that Amba-deva’s men killed them. His own inscription boasts of beating Mallikarjuna and is silent about her. One historian believes that he kept silent because killing an old woman would have shamed him. She may have been about eighty and probably did not fight herself. Amba-deva had his reasons too: he had built a state of his own and did not mean to give it back. Prataparudra became king.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rudrama_Devi"
   ],
   "unsure": [
    "How, where and by whom she was killed. The stone gives only the deaths.",
    "Her age: about eighty, says the historian P. V. P. Sastry; others say about seventy.",
-   "That she was in the camp is thought likely by some historians, not proved.",
-   "The camp on the hill, the messenger and the words are invented for the game.",
+   "That she was in the camp to give the men courage is the thought of the historian P. V. P. Sastry, not proved.",
+   "The camp, the messenger and the words are invented for the game.",
    "Where Prataparudra was on that day is not known."
   ]
  }

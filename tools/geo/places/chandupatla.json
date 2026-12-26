@@ -1,8 +1,8 @@
 {
  "title": "Chandupatla: the camp of the old queen, November 1289",
  "centre": [
-  17.4915,
-  78.98
+  17.1162,
+  79.4293
  ],
  "km": [
   6,
@@ -20,12 +20,8 @@
  "smooth": 40,
  "marks": {
   "Chandupatla": [
-   17.50472,
-   78.98111
-  ],
-  "Hillock": [
-   17.4842,
-   78.9778
+   17.1294,
+   79.4304
   ],
   "Tent": "55, 56",
   "Block": "45, 44",

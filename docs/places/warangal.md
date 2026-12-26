@@ -1,4 +1,4 @@
-# Warangal (Orugallu): the stone wall, the wall of earth and the ditch, about 1268 to 1270
+# Warangal (Orugallu): the stone wall, the wall of earth and the ditch, in the 1260s
 
 Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), cut by `tools/geo/places/warangal.json`. Used by `warangal` (js/missions/rudrama.js). Sketch plan with north, scale and tile numbers: [warangal.jpg](warangal.jpg) (left: the measured ground; right: the land of the game).
 
@@ -15,8 +15,8 @@ North is up and to the right (the land is turned by 45 degrees, so that the gate
 | Stone wall | 11 tiles from the middle | | 1.2 km across: measured size |
 | Wall of earth | 22 tiles from the middle | | 2.4 km across: measured size |
 | Ditch | about 24.6 tiles from the middle | | outside the earth wall; drawn 1.6 tiles wide (true: under one tile) |
-| Camps of King Mahadeva | | 14, 55 (west); 97, 55 (east); 87, 87 (south-east) | invented |
-| Fill | | 72, 72 | invented |
+| Camps of King Mahadeva | | 14, 55 (west); 97, 55 (east); 73, 93 (south) | invented |
+| Where the ditch is filled | | 65, 77 (true south of the fort) | invented |
 
 ## Real
 The place, the size of both walls, the ditch outside the wall of earth, the flat ground. In the measured heights the ring of the earth wall can be seen.
@@ -28,7 +28,7 @@ Both walls are drawn round, with small steps along the grid, and each has four g
 How far the wall of earth and the ditch were finished at that time. Whether Warangal was besieged at all: only the late book says so. Where King Mahadeva camped, where his men tried the ditch, the stone throwers, the filling of the ditch in the south, the elephants at the gates, and the road by which he went home (to the west, where Devagiri lies) are invented for the game.
 
 ## Left out
-The great temple in the middle of the fort and every shrine: not shown, never a target. The third, outermost wall (later). The houses of the town between the walls, except a few.
+The stone wall had a moat of its own; only the ditch outside the wall of earth is drawn. The year is not known: King Mahadeva ruled from 1261 to about 1270, and one historian reads a stone of 1267 as made after his defeat, so we say only "the 1260s". The great temple in the middle of the fort and every shrine: not shown, never a target. The third, outermost wall (later). The houses of the town between the walls, except a few.
 
 ## Needed
 A picture of a wall and gate of earth: the outer wall wears the palisade of the first age for now (`style` 1).

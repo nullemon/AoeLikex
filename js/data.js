@@ -333,14 +333,14 @@ export const UNITS = {
   prakashadharma: {
     name: 'King Prakashadharma', art: 'samudragupta', hp: 720, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'King of Dashapura. If he falls, all is lost.',
-    desc: 'The king of a small land around Dashapura in Malwa. If he falls, all is lost. Rest heals his wounds slowly.',
+    brief: 'King of Dashapura. If he is wounded, the battle is lost.',
+    desc: 'The king of a small land around Dashapura in Malwa. If he is badly wounded, his riders take him away and the battle is lost. Rest heals his wounds slowly.',
   },
   yashodharman: {
     name: 'King Yashodharman', art: 'samudragupta', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'King of Malwa. If he falls, all is lost.',
-    desc: 'King of Malwa, who wrote to three neighbours. If he falls, all is lost. Rest heals his wounds slowly.',
+    brief: 'King of Malwa. If he is wounded, the battle is lost.',
+    desc: 'King of Malwa, who wrote to three neighbours. If he is badly wounded, his riders take him away and the battle is lost. Rest heals his wounds slowly.',
   },
   toramana: {
     name: 'Toramana, King of the Hunas', art: 'companion', hp: 700, atk: 16, armor: 4, range: 0.7, cooldown: 1.5, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.35,
@@ -352,7 +352,7 @@ export const UNITS = {
     name: 'Mihirakula, King of the Hunas', art: 'companion', hp: 760, atk: 17, armor: 4, range: 0.7, cooldown: 1.5, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.3,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
     brief: 'Son of Toramana. Beaten, he bows his head.',
-    desc: 'Son of Toramana. All that is told of him was written by his enemies, or long after his time. When he is beaten, he bows his head.',
+    desc: 'Son of Toramana. Most of what is told of him was written by others, long after his time. When he is beaten, he bows his head.',
   },
   hunarider: {
     name: 'Huna Horse Archer', art: 'ghuridarcher', hp: 78, atk: 5, range: 5, cooldown: 1.8, speed: 3.8, los: 6, pop: 1,
@@ -1333,7 +1333,7 @@ export const UNITS = {
   hunalancer: {
     name: 'Huna Lancer', art: 'ghuridlancer', hp: 120, atk: 12, armor: 2, range: 0.7, cooldown: 1.5, speed: 3.6, los: 7, pop: 1,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.6 },
-    brief: 'Armoured rider. He waits where the others lead you.',
+    brief: 'Armoured rider. He waits where the archers lead those who follow.',
     desc: 'A rider in armour with a long lance. He waits where the archers lead those who follow them. Meet him with spears.',
   },
 };

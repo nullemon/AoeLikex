@@ -44,7 +44,7 @@ export const orugallu = {
   }),
   story: '<b>Rani Rudrama Devi</b> was the daughter of King Ganapati. Her father had no son, so he taught her what a king must know, and he gave her a king’s name: Rudradeva Maharaja. Now he was old, and she ruled. Some of the great lords could not bear it. While she was on the road, they shut the gates of Warangal, her own city, behind her. Other lords had not decided yet. They sat in their halls and waited to see what she would do. Ride to them. Let them look at the Rani.',
   hint: 'Ride from hall to hall, help the lords who hesitate, and go to the city when enough of them are with the Rani.',
-  truth: '<b>What happened about 1262:</b> there was a revolt when Rani Rudrama Devi came to rule, and she was stronger. Inscriptions show it: several lords later called themselves pillars of the kingdom, or punishers of traitors. The rest is a tale. A book of the 17th century says that two half brothers took Warangal, and that she won it back and had them killed. No older source knows any such brothers. In her inscriptions she bears a man’s name and title. She also gave high posts to soldiers who came from no great family.',
+  truth: '<b>What happened about 1262:</b> there was a revolt when Rani Rudrama Devi came to rule, and she was stronger. Inscriptions point to it: several lords later called themselves pillars of the kingdom, or punishers of traitors. The rest is a tale. A book of the 17th century says that two half brothers took Warangal, and that she won it back and had them killed. No older source knows any such brothers. In her inscriptions she bears a man’s name and title. She also gave high posts to soldiers who came from no great family.',
 
   setup(g) {
     begin(g, { l: LORDS.map((c) => ({ s: 'waits', left: c.wait[g.difficulty], seen: 0 })), with: 0, against: 0, said: {}, hunt: 0, fresh: 0 }); for (const p of g.players) p.popCap = 400;
@@ -75,7 +75,9 @@ export const orugallu = {
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; };
     if (!R) return done('rani', 'defeat'); if (us.length < 5) return done('spent', 'defeat');
     for (const u of foes) if (!u.def.hero && far(u, R) < 5 && !us.some((v) => v !== R && far(v, u) < far(R, u) - 0.5)) hunt(g, [u], R, 5); // whoever finds nobody between himself and the Rani goes for her
-    if (!R.fled && foes.some((u) => far(u, R) < 1.6)) { if (!T.said.row) { T.said.row = 1; say(g, 'Rani Rudrama Devi is in the first row, and every blade is for her. Take her behind her soldiers!', true); ping(g, R); } R.hp -= 10 * dt; R.lastHit = g.time; if (R.hp < R.maxHp * 0.35) { R.hp = R.maxHp * 0.35; R.fled = true; still(R); } } // in the first row every blade is for her: her riders will take her away before long
+    { const f = foes.filter((u) => far(u, R) < 4.5).sort((x, y) => far(x, R) - far(y, R))[0], mates = us.filter((v) => v !== R && far(v, R) < 9); // left to herself she is drawn back by her guards; whoever sends her forward again has his will
+      if (lvl === 'easy' && f && !R.fled && mates.length >= 3 && (!R.order || R.order.t !== 'move')) { const mx = mates.reduce((n, v) => n + v.x, 0) / mates.length, my = mates.reduce((n, v) => n + v.y, 0) / mates.length, q = Math.hypot(mx - f.x, my - f.y) || 1; g.cmdMove([R], mx + (mx - f.x) / q * 3, my + (my - f.y) / q * 3, false); if (!T.said.back) { T.said.back = 1; say(g, 'The Rani’s guards draw her back behind the soldiers. Leave her there while they fight.'); } } }
+    if (!R.fled && foes.some((u) => far(u, R) < 1.6)) { if (g.time - (T.row || -99) > 40) { T.row = g.time; T.rows = (T.rows || 0) + 1; say(g, 'Rani Rudrama Devi is in the first row, and every blade is for her. Take her behind her soldiers!', true); ping(g, R); } if (T.rows > 1 || g.time - T.row > 9) { R.hp -= 10 * dt; R.lastHit = g.time; } if (R.hp < R.maxHp * 0.35) { R.hp = R.maxHp * 0.35; R.fled = true; still(R); } } // in the first row every blade is for her: her riders will take her away before long
     if (g.time > 4) once('shut', 'The gates of Warangal are shut. The guards will not say on whose order.', GATE); if (g.time > 16) once('halls', 'Six lords sit in their halls and wait. None of them will wait for ever.', LORDS[0].at);
     for (const u of us) if (u.hp < u.maxHp && !u.path && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.008); // rest heals
 
@@ -180,7 +182,7 @@ const round = (R, cx = 55, cy = 55) => { // a round wall in whole tiles: flat wh
 const four = (R, c = 55) => ({ west: { at: [c - R, c - 2], side: 'w' }, east: { at: [c + R, c - 2], side: 'e' }, north: { at: [c - 2, c - R], side: 'n' }, south: { at: [c - 2, c + R], side: 's' } }); // the four gates of Warangal look to the four winds
 const OUTER = { wall: round(22), gates: four(22) }, STONE = { wall: round(11), gates: four(11) };
 export const SIEGE = { C: C2, WEST: P2(18, 180), EAST: P2(18, 0), SOUTH: P2(18.5, 65), FILL: spot(...fortland.marks.Fill), CAMPS: { W: P2(41, 180), E: P2(42, 0), S: P2(42, 65) }, EXIT: spot(17, 60), OUT: { W: P2(27, 180), E: P2(27, 0) }, WAIT: P2(31, 150) };
-const DAY = 29, DAYS = 15, BETWEEN = 10, GRACE = 25, FILLWORK = { easy: 950, standard: 700, hard: 620 }, CATCH = { easy: 22, standard: 38, hard: 41 }, COLUMN = 52; // seconds to a day; so many of theirs between the walls for so long lose the city; seconds of work by one man to fill the ditch; how many of the army that goes home must be struck down or put to flight; how many go home
+const DAY = 29, DAYS = 15, BETWEEN = 10, WAIT = { easy: 40, standard: 32, hard: 25 }, FILLWORK = { easy: 950, standard: 700, hard: 620 }, CATCH = { easy: 22, standard: 38, hard: 41 }, COLUMN = 52; // seconds to a day; so many of theirs between the walls for so long lose the city; seconds of work by one man to fill the ditch; how many of the army that goes home must be struck down or put to flight; how many go home
 const F2 = { easy: 0.75, standard: 1.22, hard: 1.3 }, lot = (g, n) => Math.max(1, Math.round(n * F2[g.difficulty]));
 const PLAN = [ // day, what, where, who
   [0.7, 'probe', 150, { spearman: 8, archer: 6 }], [2.4, 'stones', 150], [3.8, 'gate', 'W', { spearman: 7, swordsman: 7, archer: 6, elephant: 2 }], [5.6, 'probe', 300, { swordsman: 6, archer: 6 }],
@@ -194,9 +196,9 @@ export const warangal = {
   places: SIEGE,
   names: ['Kakatiyas', 'Seunas of Devagiri'], flags: ['kakatiya', 'yadava'], weather: 'fair', nobuild: true, notrain: true, folk: true, most: 90,
   land: fortland.with({ starts: [[55, 55], fortland.marks.Camp], wells: 0, soil: [1.1, 0.94, 0.78], keep: (x, y) => Math.hypot(x - 55, y - 55) < 31 || Object.values(SIEGE.CAMPS).some((c) => Math.hypot(x + O - c.x, y + O - c.y) < 9), sights: [['pond', 55, 62], ['well', 50, 49], ['herostone', 60, 61], ['cart', 39, 60], ['haystack', 68, 40]] }),
-  story: 'King Mahadeva of Devagiri stood before Warangal with his horsemen and his elephants. He was used to winning. But Rani Rudrama Devi knew every stone here. Her father had begun the inner wall, and she had made it higher. Outside it she had thrown up a second wall of earth, with a wide ditch full of water. Nobody had tried them yet. Mahadeva could not stay for ever, because his men had to eat. Hold for fifteen days. Then open the gates and see how fast he can ride.',
+  story: 'King Mahadeva of Devagiri stood before Warangal with his horsemen and his elephants. He was used to winning. But Rani Rudrama Devi knew every stone here. Her father had begun the inner wall, and she had made it higher. Outside it she had thrown up a second wall of earth, with a wide ditch full of water. Nobody had tried them yet. King Mahadeva could not stay for ever, because his men had to eat. Hold for fifteen days. Then open the gates and see how fast he can ride.',
   hint: 'Hold both walls for fifteen days, save your horsemen, and ride out when the enemy has nothing left to eat. This siege is told only in a chronicle written three hundred years later.',
-  truth: '<b>What happened at Warangal:</b> Rani Rudrama Devi beat Mahadeva’s attack back. Inscriptions speak for it, one of them at Bidar, and it seems that she took some of his land as well. The fifteen days, a chase to Devagiri and ten million pieces of gold stand only in the book of the 17th century. It also counts four hundred thousand dead enemies, which cannot be true. Mahadeva’s own writers tell that he won, and that he let her go because he did not like to kill a woman. Both sides wanted the last word. The two walls and the ditch can still be seen.',
+  truth: '<b>What happened at Warangal:</b> Rani Rudrama Devi beat King Mahadeva’s attack back. Inscriptions speak for it, one of them at Bidar, and it seems that she took some of his land as well. The fifteen days, a chase to Devagiri and ten million pieces of gold stand only in the book of the 17th century. It also counts four hundred thousand dead enemies, which cannot be true. King Mahadeva’s own writers tell that he won, and that he let her go because he did not like to kill a woman. Both sides wanted the last word. The two walls and the ditch can still be seen.',
 
   setup(g) {
     begin(g, { n: 0, parties: 0, fill: 0, in: 0, said: {}, caught: 0, away: 0 }); for (const p of g.players) p.popCap = 400;
@@ -234,7 +236,7 @@ export const warangal = {
           if (what === 'gate') { say(g, `They are coming over the ${where === 'W' ? 'western' : 'eastern'} causeway, with elephants!`, true); ping(g, SIEGE.OUT[where]); }
           if (what === 'fill') { if (!once('fill', 'They are filling the ditch in the south. Archers, there!', SIEGE.FILL, true)) { say(g, 'More men with baskets of earth in the south!', true); ping(g, SIEGE.FILL); } }
           if (what === 'storm') { say(g, 'The ditch in the south is full. They are coming over it to the wall of earth!', true); ping(g, SIEGE.FILL); }
-        } else once('nostorm', 'The ditch in the south is still water. Their storm does not come.', SIEGE.FILL);
+        } else once('nostorm', 'The ditch in the south is still water. Their attack does not come.', SIEGE.FILL);
       }
       if (day >= 10) once('ten', 'Ten days. Their carts come back empty from the villages.');
       const work = []; for (const u of foes) if (u.party) {
@@ -251,13 +253,13 @@ export const warangal = {
       for (const u of foes) if (u.camp && !u.party) { guard(g, [u], 8); if (!u.order) { const foe = near(g, 0, u, 7)[0]; if (foe) g.cmdAttack([u], foe); } }
       // ---- between the two walls
       const inside = foes.filter((u) => far(u, C2) < 20.5).length; T.inside = inside; if (inside) once('in', 'They are between the two walls! Throw them out!', C2, true);
-      T.in = inside >= BETWEEN ? T.in + dt : Math.max(0, T.in - dt * 0.5); if (T.in >= GRACE) return done('between', 'defeat');
+      T.in = inside >= BETWEEN ? T.in + dt : Math.max(0, T.in - dt * 0.5); if (T.in >= WAIT[g.difficulty || 'standard']) return done('between', 'defeat');
       if (day >= DAYS) { // ---- the fifteenth day
         T.chase = g.time; say(g, 'Fifteen days. They are taking down the first tents.'); ping(g, SIEGE.CAMPS.S); T.riders = us.filter((u) => u.def.cls === 'cav' && !u.def.hero).length;
         for (const u of foes) if (!u.def.hero && far(u, C2) > 21) { u.goes = 1; u.party = 0; u.camp = 0; u.order = null; u.from = u.x - u.y > 6 ? 'E' : u.x < C2.x - 20 ? 'W' : 'S'; }
         const have = foes.filter((u) => u.goes).length; for (const [name, n] of [['S', 0.5], ['E', 0.3], ['W', 0.2]]) { const c = SIEGE.CAMPS[name], k = Math.max(0, Math.round((COLUMN - have) * n)); for (const u of [...ranks(g, 'spearman', 1, c.x - 2, c.y - 2, Math.ceil(k * 0.4), 6), ...ranks(g, 'swordsman', 1, c.x - 2, c.y, Math.floor(k * 0.3), 6), ...ranks(g, 'horseman', 1, c.x - 2, c.y + 2, k - Math.ceil(k * 0.4) - Math.floor(k * 0.3), 6)]) { u.goes = 1; u.from = name; } }
         for (const u of mine(g, 1)) if (u.goes) { u.hp = Math.max(1, Math.round(u.hp * 0.55)); u.wait = g.time + 10 + (u.id % 5) * 3; } T.column = mine(g, 1).filter((u) => u.goes).length;
-        if (T.riders < 8) say(g, 'Too few horsemen are left to follow him far.', true);
+        if (T.riders < 8) say(g, 'Too few horsemen are left to follow King Mahadeva far.', true);
       }
       return;
     }
@@ -279,16 +281,18 @@ export const warangal = {
   rings(g) { const T = g.task, out = []; if (T.chase) return [{ ...SIEGE.EXIT, r: 5, bad: true }]; if (T.works || (T.fill > 0 && T.fill < 1)) out.push({ ...SIEGE.FILL, r: 4, bad: true }); return out; },
   tasks(g) {
     const T = g.task, R = mine(g, 0, 'rudrama')[0], riders = soldiers(g, 0).filter((u) => u.def.cls === 'cav' && !u.def.hero).length, lvl = g.difficulty, out = [];
-    if (!T.chase) { out.push({ text: `Hold Warangal for fifteen days: day ${T.day || 1}`, bar: Math.min(1, g.time / (DAY * DAYS)) }); if (T.fill > 0) out.push({ text: T.fill >= 1 ? 'The ditch in the south is filled' : `The ditch in the south: ${Math.round(T.fill * 100)}% filled`, bar: T.fill, bad: true }); if (T.inside) out.push({ text: `Enemies between the walls: ${T.inside} (with ${BETWEEN}, the city falls in ${clock(Math.max(0, GRACE - T.in))})`, bad: true }); out.push({ text: `Horsemen kept for the last day: ${riders}`, bad: riders < 10 }); }
-    else out.push({ text: `Then drive Mahadeva’s army away: ${T.caught} of ${CATCH[lvl]} struck down or put to flight`, bar: Math.min(1, T.caught / CATCH[lvl]) }, { text: `Still on the road: ${T.going ?? T.column}, away: ${T.away}`, bad: true });
+    if (!T.chase) { out.push({ text: `Hold Warangal for fifteen days: day ${T.day || 1}`, bar: Math.min(1, g.time / (DAY * DAYS)) }); if (T.fill > 0) out.push({ text: T.fill >= 1 ? 'The ditch in the south is filled' : `The ditch in the south: ${Math.round(T.fill * 100)}% filled`, bar: T.fill, bad: true }); if (T.inside) out.push({ text: `Enemies between the walls: ${T.inside} (with ${BETWEEN}, the city falls in ${clock(Math.max(0, WAIT[g.difficulty || 'standard'] - T.in))})`, bad: true }); out.push({ text: `Horsemen kept for the last day: ${riders}`, bad: riders < 10 }); }
+    else out.push({ text: `Then drive King Mahadeva’s army away: ${T.caught} of ${CATCH[lvl]} struck down or put to flight`, bar: Math.min(1, T.caught / CATCH[lvl]) }, { text: `Still on the road: ${T.going ?? T.column}, away: ${T.away}`, bad: true });
     out.push({ text: `Keep Rani Rudrama Devi alive${R ? ` (${Math.round((R.hp / R.maxHp) * 100)}%)` : ''}`, bar: R ? R.hp / R.maxHp : 0, bad: !!R && R.hp < R.maxHp * 0.4 }); return out;
   },
   risks: (g) => { const R = mine(g, 0, 'rudrama')[0]; return [R && alive('Rani Rudrama Devi', R), g.task.inside > 0 && { text: `Between the walls ${g.task.inside} of ${BETWEEN}`, bad: true, more: true }]; },
 
   ending(g) {
-    if (g.over === 'victory') return ['Mahadeva rides home', 'Mahadeva was riding home, and he was in a hurry. The walls that nobody had tried had been tried.'];
+    if (g.over === 'victory') return ['King Mahadeva rides home', 'King Mahadeva was riding home, and he was in a hurry. Nobody had tried the walls before. Now they had held.'];
     if (g.task.end === 'rani') return ['The Rani is led from the wall', 'Rani Rudrama Devi was wounded and carried into the inner fort. Keep her away from the gates when the elephants come.'];
-    if (g.task.end === 'away') return ['He goes home in good order', 'Mahadeva’s army marched home in good order, and it will come again. The Rani’s horsemen were spent too early. Keep them for the last day.'];
+    if (g.task.end === 'away' && mine(g, 0).filter((u) => u.def.cls === 'cav' && !u.def.hero).length >= 8) return ['He goes home in good order', 'King Mahadeva’s army marched home in good order, and it will come again. When the gates open, send every horseman after it at once.'];
+    if (g.task.end === 'away') return ['He goes home in good order', 'King Mahadeva’s army marched home in good order, and it will come again. The Rani’s horsemen were spent too early. Keep them for the last day.'];
+    if (mine(g, 0).filter((u) => u.def.cls === 'cav' && !u.def.hero).length >= 8) return ['Between the walls', 'The enemy stood between the two walls. Put the archers on the wall where the enemy comes, and the foot soldiers behind the gate that he attacks.'];
     return ['Between the walls', 'The enemy stood between the two walls, and the Rani’s horsemen were spent too early. Keep them for the last day.'];
   },
 };
@@ -296,25 +300,25 @@ export const warangal = {
 // ================================================================ 3. The Old Queen
 // November 1289, in the camp near Chandupatla. The Rani is old and is carried in her chair; nobody strikes at her, and she strikes at nobody. But the soldiers who can see her stand: whoever
 // fights further than NEAR tiles from her (or from her general Mallikarjuna, who holds them a little less far) loses heart and runs; if she comes to him before he is gone, he turns round.
-// Ambadeva comes from three sides, and his riders shut the road to Warangal: the messenger to her grandson must get through, and the camp must stand until evening.
+// Amba-deva comes from three sides, and his riders shut the road to Warangal: the messenger to her grandson must get through, and the camp must stand until evening.
 const pm = (n) => spot(...plain.marks[n]);
 export const CAMP = { TENT: pm('Tent'), LEFT: spot(47, 64), RIGHT: spot(63, 48), FRONT: spot(63, 64), BLOCK: pm('Block'), ROAD: pm('Road'), VILLAGE: pm('Chandupatla'), FROM: { L: spot(31, 80), R: spot(80, 31), F: spot(82, 83) }, RIDERS: spot(74, 26), HUNTERS: spot(33, 38), AWAY: spot(40, 38) };
 export const EVENING = 500, NEAR = 8.5, GENERAL = 6, LEAST = 10, READY = 150;
-const HEART = { easy: 20, standard: 12, hard: 9.6 }, F3 = { easy: 0.55, standard: 0.75, hard: 0.75 }, lot3 = (g, n) => Math.max(1, Math.round(n * F3[g.difficulty])); // HEART: seconds a pressed man holds without her; the gentle knob
+const HEART = { easy: 20, standard: 13, hard: 9.6 }, F3 = { easy: 0.55, standard: 0.75, hard: 0.75 }, lot3 = (g, n) => Math.max(1, Math.round(n * F3[g.difficulty])); // HEART: seconds a pressed man holds without her; the gentle knob
 const WAITS = { x: CAMP.TENT.x - 5, y: CAMP.TENT.y - 5 }, SIDES = { L: 'left', R: 'right', F: 'front' }, POST = { L: CAMP.LEFT, R: CAMP.RIGHT, F: CAMP.FRONT };
 const COMING = [ // second, side, who
   [70, 'F', { spearman: 8, swordsman: 6 }], [110, 'road', { horseman: 8 }], [150, 'L', { swordsman: 8, archer: 5 }], [210, 'R', { spearman: 8, horseman: 5 }], [270, 'F', { swordsman: 8, archer: 6 }], [272, 'L', { spearman: 6 }],
   [330, 'R', { swordsman: 8, archer: 5 }], [332, 'L', { horseman: 6, swordsman: 4 }], [390, 'F', { spearman: 8, swordsman: 4 }], [392, 'R', { swordsman: 7 }], [394, 'L', { spearman: 7 }], [440, 'F', { horseman: 8, swordsman: 8, ambadeva: 1 }],
 ];
 
-const MSG = ['They are putting up the Rani’s tent on the hill, where everyone can see it.', 'Mallikarjuna asks the Rani once more to go. She asks him for his arm instead.', 'Dust in the south. That is Ambadeva.', 'The left side is giving way. Go there, and they will turn round.', 'The messenger needs an open road. Hold it for him!', 'Mallikarjuna has fallen. The men are looking at the Rani.', 'The messenger is over the hill. Warangal will know in time.'], GOALS = ['Hold the camp until evening', 'Bring the messenger to the road to Warangal', 'No soldier near the Rani runs away'];
+const MSG = ['They are putting up the Rani’s tent on the rise, where everyone can see it.', 'Mallikarjuna asks the Rani once more to go. She asks him for his arm instead.', 'Dust in the south. That is Amba-deva.', 'The left side is giving way. Go there, and they will turn round.', 'The messenger needs an open road. Hold it for him!', 'General Mallikarjuna is wounded. The men are looking at the Rani.', 'The messenger is through. Warangal will know in time.'], GOALS = ['Hold the camp until evening', 'Bring the messenger to the road to Warangal', 'No soldier near the Rani runs away'];
 export const chandupatla = {
   places: CAMP,
-  names: ['Kakatiyas', 'Ambadeva’s men'], flags: ['kakatiya', 'kakatiya'], weather: 'fair', nobuild: true, notrain: true, folk: true, most: 90,
+  names: ['Kakatiyas', 'Amba-deva’s men'], flags: ['kakatiya', 'kakatiya'], weather: 'fair', nobuild: true, notrain: true, folk: true, most: 90,
   land: plain.with({ starts: [plain.marks.Tent, plain.marks.South], wells: 0, soil: [1.08, 0.95, 0.8], sights: [['well', 51, 52], ['cart', 58, 52], ['haystack', 50, 58], ['herostone', 39, 37]] }),
-  story: 'The lord Ambadeva had once called himself a pillar of the Rani’s kingdom. Now he ruled the south as if there were no queen, and every army that she sent came back smaller. Rani Rudrama Devi did not give up. She was old, and nobody would have blamed her for staying at home. Her general Mallikarjuna had asked her to. But the soldiers marched differently when they saw her. So she was here, in the camp near Chandupatla. Her grandson Prataparudra was safe in Warangal. Everything she did that day, she did for him.',
+  story: 'The lord Amba-deva had once called himself a pillar of the Rani’s kingdom. Now he ruled the south as if there were no queen, and every army that she sent came back smaller. Rani Rudrama Devi did not give up. She was old, and nobody would have blamed her for staying at home. Her general Mallikarjuna had asked her to. But the soldiers marched differently when they saw her. So she was here, in the camp near Chandupatla. Her grandson Prataparudra was safe in Warangal. Everything she did that day, she did for him.',
   hint: 'Keep the Rani close to the soldiers so that they stand, and hold until the messenger to her grandson is safely away.',
-  truth: '<b>What happened at Chandupatla:</b> a stone in this village, dated 27 November 1289, says that Rani Rudrama Devi and her general Mallikarjuna are dead. A soldier gave land in their memory. How they died it does not say. Historians think that Ambadeva’s men killed them. His own inscription boasts of beating Mallikarjuna and is silent about her. One historian believes that he was ashamed. She may have been about eighty and probably did not fight herself. Ambadeva had his reasons too: he had built a state of his own and did not mean to give it back. Prataparudra became king.',
+  truth: '<b>What happened at Chandupatla:</b> a stone in this village, dated 27 November 1289, says that Rani Rudrama Devi and her general Mallikarjuna had died. A soldier gave land in their memory. How they died it does not say. Historians think that Amba-deva’s men killed them. His own inscription boasts of beating Mallikarjuna and is silent about her. One historian believes that he kept silent because killing an old woman would have shamed him. She may have been about eighty and probably did not fight herself. Amba-deva had his reasons too: he had built a state of his own and did not mean to give it back. Prataparudra became king.',
 
   setup(g) {
     begin(g, { n: 0, said: {}, gone: 0, back: 0, block: 0, sent: 0, late: 0 }); for (const p of g.players) p.popCap = 400;
@@ -340,12 +344,12 @@ export const chandupatla = {
     const foes = mine(g, 1).filter((u) => !u.fled), us = mine(g, 0).filter((u) => !u.def.hero && u.type !== 'ranimessenger' && u.type !== 'oldrani');
     if (R) { R.fled = true; if (R.order && R.order.t === 'attack') still(R); } // nobody strikes at her, and she strikes at nobody
     if (g.time > 12) once('tent', MSG[0], CAMP.TENT); if (g.time > 30) once('arm', MSG[1], CAMP.TENT); if (g.time > 50) once('dust', MSG[2], CAMP.FROM.F, true);
-    // ---- Ambadeva comes
+    // ---- Amba-deva comes
     const next = COMING[T.n]; if (next && g.time >= next[0]) {
       T.n++; const [, side, who] = next, road = side === 'road', from = road ? CAMP.RIDERS : CAMP.FROM[side]; let row = 0;
       for (const [type, n] of Object.entries(who)) { for (const u of ranks(g, type, 1, from.x, from.y + row, type === 'ambadeva' ? 1 : lot3(g, n), 6)) { u.side = side; if (type === 'ambadeva') u.umbrella = true; } row += 2; }
-      if (road) { say(g, 'Ambadeva’s riders have gone round the camp. They are on the road to Warangal.', true); ping(g, CAMP.BLOCK); }
-      else if (who.ambadeva) { say(g, 'Ambadeva himself is coming, with all his horsemen.', true); ping(g, from); } else ping(g, POST[side]);
+      if (road) { say(g, 'Amba-deva’s riders have gone round the camp. They are on the road to Warangal.', true); ping(g, CAMP.BLOCK); }
+      else if (who.ambadeva) { say(g, 'Amba-deva himself is coming, with all his horsemen.', true); ping(g, from); } else ping(g, POST[side]);
     }
     if (g.time > 200 && g.time - T.late > 75 && !T.sent && foes.some((u) => u.side === 'road')) { T.late = g.time; for (const u of ranks(g, 'horseman', 1, CAMP.RIDERS.x, CAMP.RIDERS.y, lot3(g, 3), 3)) u.side = 'road'; }
     for (const u of foes) {
@@ -367,12 +371,12 @@ export const chandupatla = {
     if (M) T.general = 1; else if (T.general === 1) { T.general = 2; say(g, MSG[5], R, true); }
     let stand = 0; for (const u of us) {
       u.heart ??= 1; const byRani = R && far(u, R) < NEAR, held = byRani || (M && far(u, M) < GENERAL);
-      if (u.ran) { u.fled = true; if (byRani && far(u, CAMP.AWAY) > 3) { u.ran = 0; u.fled = false; u.heart = 0.6; still(u); T.back++; T.gone--; once('turn', 'They have seen her. They turn round.', u); continue; } walk(g, u, CAMP.AWAY, 2); if (far(u, CAMP.AWAY) < 3) leave(g, u); continue; }
+      if (u.ran) { u.fled = true; if (byRani && far(u, CAMP.AWAY) > 3) { u.ran = 0; u.fled = false; u.heart = 0.6; still(u); T.back++; T.gone--; once('turn', 'They have seen the Rani. They turn round and stand.', u); continue; } walk(g, u, CAMP.AWAY, 2); if (far(u, CAMP.AWAY) < 3) leave(g, u); continue; }
       stand++; const pressed = g.time - (u.lastHit || -99) < 4 || foes.some((v) => far(u, v) < 5);
       if (byRani && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 5) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt); // under her eyes they bind their wounds and stand up again
       if (held) u.heart = Math.min(1, u.heart + dt / 6); else if (pressed) u.heart -= (dt / HEART[lvl]) * (u.hp < u.maxHp * 0.5 ? 2 : 1); else u.heart = Math.min(1, u.heart + dt / 25);
       if (u.heart <= 0) { u.ran = g.time; u.fled = true; still(u); T.gone++; const side = far(u, CAMP.BLOCK) < 14 || far(u, CAMP.VILLAGE) < 14 ? 'road' : Object.keys(POST).sort((a, b) => far(u, POST[a]) - far(u, POST[b]))[0];
-        if (side === 'L') once('left', MSG[3], CAMP.LEFT, true); else if (g.time - (T.cry || -99) > 25) { T.cry = g.time; say(g, side === 'road' ? 'The men on the road are running. Nobody there can see the Rani.' : `The ${SIDES[side]} side is giving way. They cannot see the Rani from there.`, true); ping(g, u); } }
+        if (side === 'L') once('left', MSG[3], CAMP.LEFT, true); else if (g.time - (T.cry || -99) > 25) { T.cry = g.time; say(g, side === 'road' ? 'The men on the road are running. Nobody there can see the Rani.' : (side === 'F' ? 'The front is giving way.' : 'The right side is giving way.') + ' They cannot see the Rani from there.', true); ping(g, u); } }
     }
     T.stand = stand; T.waver = us.filter((u) => !u.ran && u.heart < 0.5).length;
     if (stand < LEAST) return done('camp', 'defeat');
@@ -392,6 +396,6 @@ export const chandupatla = {
   ending(g) {
     if (g.over === 'victory') return ['Evening', 'It was evening. The camp was lost, but the Rani’s grandson had the kingdom, and he had time.'];
     if (g.task.end === 'camp') return ['The camp is empty', 'The soldiers ran before it was evening, and nobody stood around the Rani’s tent any more. Keep the Rani close to the side that is giving way.'];
-    return ['The road is shut', 'The messenger did not get through, and Warangal heard the news from Ambadeva. Clear the road first, then hold the hill.'];
+    return ['The road is shut', 'The messenger did not get through, and Warangal heard the news from Amba-deva. Clear the road first, then hold the camp.'];
   },
 };

@@ -8,7 +8,7 @@ North is up. One tile is about 60 m; the land is 6.6 by 7.7 km.
 **Where King Prakashadharma fought Toramana nobody knows.** The only witness is the stone found at Risthal in 1983, and it names no field. So the battle is laid in the open country directly north of the village where the stone was found, on a road that comes down from the north and crosses a small stream on its way to Dashapura (Mandsaur).
 
 ## Sources
-- [Rīsthal inscription](https://en.wikipedia.org/wiki/R%C4%ABsthal_inscription): read. Found 1983 at Risthal, 24.1319 N, 75.3360 E; dated 515; Prakashadharma beat Toramana, took the tusks of his elephants and the women of his house. (The note we were given placed Risthal near 24.02 N; the page says 24.1319 N, and that is used.)
+- [Rīsthal inscription](https://en.wikipedia.org/wiki/R%C4%ABsthal_inscription): read. Found 1983 at Risthal, 24.1319 N, 75.3360 E; dated 515; Prakashadharma beat Toramana, shot down his elephants with arrows at the battle front, had seats made from their tusks for holy men, and took the women of his house. (The note we were given placed Risthal near 24.02 N; the page says 24.1319 N, and that is used.)
 - [Toramana](https://en.wikipedia.org/wiki/Toramana), [Battle of Sondani](https://en.wikipedia.org/wiki/Battle_of_Sondani): read.
 
 ## Coordinates and tiles
@@ -29,7 +29,9 @@ The gently rolling black-soil plain of Malwa, the place of the village, and the 
 The stream is drawn two tiles wide; in truth it is a ditch that is dry for much of the year.
 
 ## Guessed
-The road of the march and its halts, the ford, the four groves with their clearings, the cane field, the king's camp, and what the village looked like about 515. That Toramana came by this road at all.
+The stone itself says that elephants stood at Toramana's battle front and that King Prakashadharma shot them down with arrows; in the game they are taken alive, and that is ours. Only the gold on their foreheads and the course of the fight are invented. That Toramana came to Malwa for the first time is doubtful: a stone at Eran shows that he already ruled eastern Malwa.
+
+The road of the march and its halts, the ford, the four groves with their clearings, the cane field, the king's camp, and what the village looked like about 515. That Toramana came by this road at all. That his column came in two parts, three elephants in each, the second far behind the first and Toramana himself behind the second: this is made for the game, so that there are two fights and not one.
 
 ## Left out
 The fields, wells, tanks and roads of today, and every other village. The stone itself was set up later and is not shown.
