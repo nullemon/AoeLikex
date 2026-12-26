@@ -61,7 +61,7 @@ export function atGate(R, ctx, game, e, t) {
 
 // Only the leader of a side has a flag over him; the others keep their light and their name. Who leads: the highest rank there is on that side now.
 // Several of the same rank all lead, but where they stand close together only the first of them (rank, strength, age) shows it.
-const RANK = { shivaji: 4, shivajirides: 4, pratap: 4, sanga: 4, sangascars: 4, hammira: 4, prithviraj: 4, samudragupta: 4, chandragupta: 4, chandraguptaking: 4, seleucus: 4, bhaddasala: 2, pulakeshin: 4, naiki: 4, bajirao: 4, durgavati: 4, chandbibi: 4, porus: 4, ashoka: 4, alexander: 4, kalingaking: 4,
+const RANK = { shivaji: 4, shivajirides: 4, pratap: 4, sanga: 4, sangascars: 4, hammira: 4, prithviraj: 4, samudragupta: 4, chandragupta: 4, chandraguptaking: 4, seleucus: 4, bhaddasala: 2, krishnadevaraya: 4, mahmudbahmani: 4, yusufadil: 3, pulakeshin: 4, naiki: 4, bajirao: 4, durgavati: 4, chandbibi: 4, porus: 4, ashoka: 4, alexander: 4, kalingaking: 4,
   muizz: 4, harsha: 4, mangalesha: 4, nizam: 4, bazbahadur: 4, alauddin: 4, ibrahimlodi: 4, mahmudkhalji: 4, babur: 4, achyuta: 3, nagasena: 3, ganapati: 3, chhatrasal: 3, murad: 3, ulughkhan: 3, nagarjuna: 2, alha: 2, bangash: 2, birnarayan: 2, khanofkara: 2,
   amarsingh: 2, mansingh: 2, surjanhada: 2, jaimal: 2, tanaji: 2, rustamzaman: 2, kartalabkhan: 2, virama: 2, nusratkhan: 2, humayun: 2, rahim: 2 }, CLOSE = 3, APART = 3.6; // tiles; two numbers, so that a flag does not flicker
 const led = new WeakMap(); // game -> { at, show }

@@ -304,6 +304,31 @@ export const UNITS = {
     brief: 'He watches the other bank for you.',
     desc: 'He has taken people over the Indus all his life. He watches the other bank for you.',
   },
+  // Emperor Krishnadevaraya (js/missions/krishnadevaraya.js)
+  krishnadevaraya: {
+    name: 'Emperor Krishnadevaraya', art: 'rajput', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'You, the new ruler of Vijayanagara. Stay alive.',
+    desc: 'You, the new ruler of Vijayanagara. If you fall, all is lost. Rest, and your wounds heal slowly.',
+  },
+  timmarasu: { // nobody strikes at him
+    name: 'Timmarasu', art: 'villager', unarmed: true, hp: 300, range: 0.5, cooldown: 9, speed: 1.4, los: 6, pop: 0, hero: true,
+    cls: 'villager', cost: {}, time: 1, radius: 0.26, space: 0.42,
+    brief: 'Your old minister. He looks before he speaks.',
+    desc: 'Your old minister, who served two kings before you. He carries a purse and no weapon.',
+  },
+  mahmudbahmani: {
+    name: 'Sultan Mahmud Shah Bahmani', art: 'savar', hp: 800, atk: 9, armor: 3, range: 0.7, cooldown: 1.6, speed: 3, los: 9, pop: 1, hero: true, flees: 0.02, // at the very last he is beyond help, and the battle is lost
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'The Sultan. He must not be killed.',
+    desc: 'The Sultan rules in name, and his lords do as they like. Today he wants to show them that he is still there.',
+  },
+  yusufadil: {
+    name: 'Yusuf Adil Khan of Bijapur', art: 'savar', hp: 680, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 9, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.4 },
+    brief: 'The strongest of the lords. He does not run.',
+    desc: 'The strongest of the lords. He loves music and good books, and he does not run.',
+  },
   achyuta: {
     name: 'King Achyuta', art: 'chariot', hp: 460, atk: 13, armor: 2, range: 4.8, cooldown: 1.6, speed: 2.6, los: 8, pop: 2, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.55, space: 0.95, projectile: 'arrow', bonus: { inf: 1.2 },
@@ -764,6 +789,24 @@ export const UNITS = {
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
     brief: 'He holds Panhala for Bijapur.',
     desc: 'He holds Panhala for Bijapur, and comes out sword in hand when the trumpets sound.',
+  },
+  bahlolkhan: {
+    name: 'Bahlol Khan', art: 'savar', hp: 620, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: true, // he outlived both battles: beaten, he turns back
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'General of Bijapur. His Afghans do not run.',
+    desc: 'General of Bijapur. A hard fighter, and his Afghans stay with him to the last.',
+  },
+  anandrao: {
+    name: 'Anandrao', art: 'marathahorse', hp: 440, atk: 16, armor: 2, range: 0.7, cooldown: 1.3, speed: 4, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'Leads the riders at Prataprao’s side.',
+    desc: 'Leads the riders at Prataprao’s side. Calm when others are not.',
+  },
+  hambirrao: {
+    name: 'Hambirrao Mohite', art: 'marathahorse', hp: 600, atk: 19, armor: 3, range: 0.7, cooldown: 1.3, speed: 4, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'His voice holds the army together.',
+    desc: 'His voice holds the army together. Frightened men take courage near him, and those who run turn round.',
   },
   camelgun: {
     name: 'Camel Gun', art: 'mughalbow', hp: 110, atk: 26, armor: 1, range: 7.5, cooldown: 5, speed: 2.2, los: 9, pop: 2,
