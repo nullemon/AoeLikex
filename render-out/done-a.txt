@@ -742,3 +742,4 @@ mkdir -p render-out/lookout2 && python3 tools/blender/hurt.py render-out/lookout
 mkdir -p render-out/lookout2 && python3 tools/blender/hurt.py render-out/lookout2 lookout_a4
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villager:3
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villagerw:1
+mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villagerw:7
