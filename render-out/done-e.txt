@@ -627,3 +627,4 @@ CAST=/tmp/introriv39_05 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py
 CAST=/tmp/introriv39_12 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 96-103
 CAST=/tmp/introriv39_16 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 128-135
 CAST=/tmp/introriv39_17 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 136-143
+CAST=/tmp/introriv40_04 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm40 32-39
