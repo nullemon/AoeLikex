@@ -20,7 +20,7 @@ const WORKS = [ // what the cousin holds outside the walls
   { name: 'the granary', at: [12, 49], raise: [['storehouse', 9, 45], ['tower', 14, 46], ['house', 8, 50]], men: { spearman: 7, archer: 4 }, won: 'The granary is yours. Your men eat their fill.' },
   { name: 'the horse yard', at: [49, 12], raise: [['stable', 45, 8], ['tower', 46, 14], ['house', 51, 7]], men: { horseman: 5, swordsman: 5 }, won: 'The horse yard is yours, and four riders take fresh horses.' },
 ];
-const DAY = { easy: 660, standard: 600, hard: 570 }, START = { easy: 45, standard: 34, hard: 28 };
+const DAY = { easy: 720, standard: 660, hard: 570 }, START = { easy: 50, standard: 42, hard: 28 };
 export const gudapura = {
   names: ['Prithviraj Chauhan', 'Nagarjuna'], flags: ['chauhan', null], weather: 'fair', nobuild: true, notrain: true, aged: 60, // both sides are Chauhans; the flag of the house flies over its king
   land: plain.with({ // the real ground of Gurugram (tools/geo/places/gudapura.json); that this was Gudapura is likely, not certain, and the plan of the fort is ours
@@ -41,7 +41,7 @@ export const gudapura = {
       for (const [type, n] of Object.entries(w.men)) for (const u of station(put(g, type, 1, O + w.at[0], O + w.at[1], many(g, g.difficulty === 'easy' ? n : n * 0.8), 3))) u.work = k;
     });
     for (const [x, y] of [[13, 52], [17, 50]]) calm(raise(g, 'farm', 1, O + x, O + y));
-    for (const [type, x, y, n, w] of [['swordsman', 32, 40, 7, 4], ['swordsman', 40, 32, 7, 2], ['spearman', 36, 38, 9, 3], ['horseman', 37, 35, 8, 3], ['archer', 32, 41, 6, 6], ['archer', 41, 32, 6, 2]]) station(put(g, type, 1, O + x, O + y, many(g, n), w));
+    for (const [type, x, y, n, w] of [['swordsman', 32, 40, 7, 4], ['swordsman', 40, 32, 7, 2], ['spearman', 36, 38, 9, 3], ['horseman', 37, 35, 8, 3], ['archer', 32, 41, 6, 6], ['archer', 41, 32, 6, 2]]) station(put(g, type, 1, O + x, O + y, many(g, g.difficulty === 'standard' ? n * 0.88 : n), w));
     station([...put(g, 'devabhata', 1, O + 33, O + 36), ...put(g, 'nagarjuna', 1, O + 32, O + 35)]);
     CHIEFS.forEach((c, k) => {
       const own = put(g, c.type, 0, O + c.at[0], O + c.at[1] - 1); let row = 1;

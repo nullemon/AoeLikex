@@ -40,13 +40,14 @@ export const panhala1673 = {
     put(g, 'kondaji', 0, FOOT.x, FOOT.y); for (const u of put(g, 'trumpeter', 0, FOOT.x, FOOT.y + 1, 4, 4)) u.horn = 1; put(g, 'mavala', 0, FOOT.x, FOOT.y + 2, 16, 5);
     g.task.n = soldiers(g, 1).length; mapped(g); hillstone(g); homes(g, [['storehouse', 40, 49], ['cistern', 54, 67], ['house', 60, 47], ['house', 66, 55]], 1);
   },
+  sounds: ['tutari'],
   night: (g) => (g.task.won ? 0.2 : 0.5),
   lights: (g) => [...g.ents.filter((e) => !e.dead && (e.lit || e.type === 'town')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'beacon' ? 3.6 : 2.6 })), ...mine(g, 1).filter((u) => u.lamp).map((u) => ({ x: u.x, y: u.y, r: 2.4 }))],
 
   acts: (g) => { const T = g.task; return !T.won && horns(g).length && !(g.time < T.blown + BREATH && T.blown) ? [{ key: 'trumpets', label: 'Sound the trumpets' }] : []; },
   act(g, key) {
     const T = g.task; if (key !== 'trumpets' || T.won || (T.blown && g.time < T.blown + BREATH)) return; const all = horns(g), ok = good(all), apart = all.every((u) => !all.some((v) => v !== u && far(u, v) < APART)); if (!all.length) return; let out = NARROW[g.difficulty];
-    T.blown = g.time; T.n++; for (const u of all) { ping(g, u); u.from = { x: u.x, y: u.y }; }
+    T.blown = g.time; T.n++; all.forEach((u, k) => { ping(g, u); u.from = { x: u.x, y: u.y }; g.events.push({ type: 'horn', x: u.x, y: u.y, call: k, wait: [0, 0.45, 1, 1.5][k % 4] }); });
     const foes = mine(g, 1), enough = ok.length >= Math.max(2, Math.min(SIDES, all.length)); T.last = [];
     if (!enough) { say(g, all.length > ok.length + 1 && apart ? 'They have heard these trumpets from there before. Change places before you sound them.' : 'Two trumpets in one place frighten nobody. Move apart.', true); for (const u of foes) if (u.is !== 'house' && u.is !== 'out' && all.some((h) => far(u, h) < SOUND)) { u.is = 'hunts'; u.fled = false; u.ready = 0; u.order = null; } T.alarm ||= g.time; return; }
     let ran = 0; for (const u of foes) { if (u.is === 'house') continue; if (ok.some((h) => far(u, h) < SOUND)) { if (u.is === 'out') continue; if (u.is === 'gate') { if (out-- > 0) u.is = 'out'; else continue; } else u.is = 'runs'; u.fled = true; u.order = null; ran++; } else if (u.is === 'sleeps') { u.is = 'wakes'; u.wake = g.time + 12 + (u.id * 37) % 14; } }
@@ -108,13 +109,13 @@ export const panhala1673 = {
 
   tasks(g) {
     const T = g.task, A = mine(g, 0, 'kondaji')[0], K = mine(g, 1, 'killedar')[0], out = [], list = horns(g), ok = good(list).length, n = (is) => mine(g, 1).filter((u) => u.is === is).length;
-    if (T.won) return ['The fort is yours. Annaji Datto is coming in'];
+    if (T.won) return ['Annaji Datto is coming in'];
     if (T.up < 21) out.push({ text: `Up the rock: ${T.up} of 21 men`, bar: T.up / 21 });
-    if (T.up >= 4) out.push(`Trumpeters in a good place: ${ok} of ${list.length}${T.n ? '' : `. Houses they reach: ${T.hears || 0} of ${WARDS.length}`}`);
-    if (T.blown && g.time < T.blown + BREATH) out.push({ text: `The trumpeters draw breath ${clock(T.blown + BREATH - g.time)}`, bar: (g.time - T.blown) / BREATH });
+    if (T.up >= 4) { out.push(`Trumpeters well placed: ${ok} of ${list.length}`); if (!T.n) out.push(`Houses in earshot: ${T.hears || 0} of ${WARDS.length}`); }
+    if (T.blown && g.time < T.blown + BREATH) out.push({ text: `They draw breath: ${clock(T.blown + BREATH - g.time)}`, bar: (g.time - T.blown) / BREATH });
     if (T.seen > 0.4 && !T.alarm) out.push({ text: 'A guard is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true });
-    if (T.alarm) out.push(`Soldiers of the fort: ${T.left ?? T.n}. They give up at ${Math.floor(T.n * 0.16)}`);
-    const scared = n('gate') + n('runs'); if (scared) out.push({ text: `${scared} stand frightened at the gate. Sound the trumpets near them, each from a new place`, bar: Math.max(0, 1 - (g.time - T.blown) / COUNT[g.difficulty]) });
+    if (T.alarm) out.push(`Soldiers of the fort: ${T.left ?? T.n}`, `They give up at ${Math.floor(T.n * 0.16)}`);
+    const scared = n('gate') + n('runs'); if (scared) out.push({ text: `${scared} in fear. Sound again near them`, bar: Math.max(0, 1 - (g.time - T.blown) / COUNT[g.difficulty]) });
     if (T.alarm) out.push(K ? { text: `Defeat the commander${health(K)}`, bar: K.hp / K.maxHp, bad: true } : 'The commander has fallen');
     out.push({ text: `Kondaji Farzand${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
   },

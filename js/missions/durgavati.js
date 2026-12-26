@@ -132,7 +132,7 @@ export const bazbahadur = {
 // all into the valley; at the end of the village she gives the sign, and those who hid in the woods come from four sides. Whoever hurries has the others outside, and they come later in good order.
 export const MOUTH = spot(67.8, 62.6), SIGN = spot(81, 79), PLAIN = spot(50, 53), EVENING = 135, RUSH = [[20, { mughalhorse: 12, swordsman: 10, archer: 5 }], [76, { mughalhorse: 12, spearman: 8, swordsman: 8, archer: 6 }]];
 const slow = {}, at = (type, speed, atk = 1) => (slow[`${type} ${speed} ${atk}`] ||= { ...UNITS[type], speed, atk: UNITS[type].atk * atk });
-const CROWDED = { easy: 0.5, standard: 0.36, hard: 0.29 }, SECOND = { easy: 1, standard: 0.78, hard: 0.62 }; // how hard the riders strike while they are jammed in the gorge (troops stand close, so many of them reach somebody at once); how many come on foot afterwards
+const CROWDED = { easy: 0.5, standard: 0.32, hard: 0.29 }, SECOND = { easy: 1, standard: 0.7, hard: 0.62 }; // how hard the riders strike while they are jammed in the gorge (troops stand close, so many of them reach somebody at once); how many come on foot afterwards
 const TROOPS = 5, SIGHT = 16, EVERY = 5, GUNS = 360, WOODS = [[82, 62], [76, 82], [61, 67], [69, 56.5]], IN = [[72, 63.6], [77, 65], [81.5, 70]].map(([x, y]) => spot(x, y)); // seconds between two troops that ride in; the hidden places
 const NARRAI = [[77, 68], [77, 72], [78, 75], [85, 66], [85, 69], [84, 73]], BARHA = [[47, 51], [51, 49], [55, 51], [49, 59], [53, 60]], CART = [[7.5, 17.1], [21.5, 31.3], [41.5, 46.9], [51.5, 54.9], [62.5, 60.3]].map(([x, y]) => spot(x, y));
 
