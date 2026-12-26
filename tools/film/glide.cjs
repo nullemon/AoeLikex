@@ -29,8 +29,8 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   await p.mouse.move(mx, my);
   for (let i = 0; i < N; i++) {
     const t = i / fps;
-    if (t >= 0.5 && t < 5) { if (!down) { await p.mouse.down({ button: 'right' }); down = true; } mx -= 1.37 * 60 / fps; my -= 0.61 * 60 / fps; await p.mouse.move(mx, my); } // 90 screen pixels a second, never a whole number of pixels
-    else if (down) { await p.mouse.up({ button: 'right' }); down = false; await p.mouse.move(960, 520); }
+    if (t >= 0.5 && t < 5) { if (!down) { await p.mouse.down({ button: 'left' }); down = true; } mx -= 1.37 * 60 / fps; my -= 0.61 * 60 / fps; await p.mouse.move(mx, my); } // 90 screen pixels a second, never a whole number of pixels
+    else if (down) { await p.mouse.up({ button: 'left' }); down = false; await p.mouse.move(960, 520); }
     if (t >= 5.2 && t < 5.9) { if (!key) { await p.keyboard.down('ArrowLeft'); key = true; } } else if (key) { await p.keyboard.up('ArrowLeft'); key = false; }
     for (const [a, d] of [[6.5, -100], [6.8, -100], [7.1, -100], [7.4, -100], [8.5, 100], [8.8, 100], [9.1, 100], [9.4, 100], [9.7, 100], [10, 100], [10.6, -100], [10.9, -100]]) if (t >= a && once('w' + a)) await p.mouse.wheel(0, d);
     if (t >= 11.5 && once('cam')) await p.evaluate(() => { const R = app.renderer; window.z0 = R.cam.zoom; window.c0 = R.pick(R.vw / 2, (R.vh - (R.padBottom || 0) + (R.padTop || 0)) / 2); });
