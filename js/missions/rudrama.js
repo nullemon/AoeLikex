@@ -182,7 +182,7 @@ const round = (R, cx = 55, cy = 55) => { // a round wall in whole tiles: flat wh
 const four = (R, c = 55) => ({ west: { at: [c - R, c - 2], side: 'w' }, east: { at: [c + R, c - 2], side: 'e' }, north: { at: [c - 2, c - R], side: 'n' }, south: { at: [c - 2, c + R], side: 's' } }); // the four gates of Warangal look to the four winds
 const OUTER = { wall: round(22), gates: four(22) }, STONE = { wall: round(11), gates: four(11) };
 export const SIEGE = { C: C2, WEST: P2(18, 180), EAST: P2(18, 0), SOUTH: P2(18.5, 65), FILL: spot(...fortland.marks.Fill), CAMPS: { W: P2(41, 180), E: P2(42, 0), S: P2(42, 65) }, EXIT: spot(17, 60), OUT: { W: P2(27, 180), E: P2(27, 0) }, WAIT: P2(31, 150) };
-const DAY = 29, DAYS = 15, BETWEEN = 10, WAIT = { easy: 45, standard: 40, hard: 25 }, FILLWORK = { easy: 950, standard: 700, hard: 620 }, CATCH = { easy: 22, standard: 33, hard: 41 }, COLUMN = 52; // seconds to a day; so many of theirs between the walls for so long lose the city; seconds of work by one man to fill the ditch; how many of the army that goes home must be struck down or put to flight; how many go home
+const DAY = 29, DAYS = 15, BETWEEN = 10, WAIT = { easy: 38, standard: 40, hard: 25 }, FILLWORK = { easy: 950, standard: 700, hard: 620 }, CATCH = { easy: 22, standard: 33, hard: 41 }, COLUMN = 52; // seconds to a day; so many of theirs between the walls for so long lose the city; seconds of work by one man to fill the ditch; how many of the army that goes home must be struck down or put to flight; how many go home
 const F2 = { easy: 0.75, standard: 1.12, hard: 1.3 }, lot = (g, n) => Math.max(1, Math.round(n * F2[g.difficulty]));
 const PLAN = [ // day, what, where, who
   [0.7, 'probe', 150, { spearman: 8, archer: 6 }], [2.4, 'stones', 150], [3.8, 'gate', 'W', { spearman: 7, swordsman: 7, archer: 6, elephant: 2 }], [5.6, 'probe', 300, { swordsman: 6, archer: 6 }],
@@ -273,7 +273,7 @@ export const warangal = {
     }
     T.caught = T.column - going - T.away; T.going = going;
     if (M && !M.fled) { if (t > 30) walk(g, M, SIEGE.EXIT, 3); if (far(M, SIEGE.EXIT) < 5) leave(g, M); } else if (M) { once('king', 'King Mahadeva’s elephant has turned. He is riding for Devagiri as fast as it will carry him.', M); homeward([M], SIEGE.EXIT); }
-    if (T.caught >= CATCH[lvl]) return done('chased', 'victory'); if (going + T.caught < CATCH[lvl]) return done('away', 'defeat');
+    if (T.caught >= CATCH[lvl] || (M && M.fled && t > 20)) return done('chased', 'victory'); if (going + T.caught < CATCH[lvl]) return done('away', 'victory'); // the walls have held: that is the victory. The chase only decides how he goes home
   },
   dress(g) { for (const u of mine(g, 0)) if (u.def.cls === 'cav' && !UNITS[u.type].hero && g.difficulty !== 'easy') { if (!g.task.chase && far(u, C2) > 24) u.spent = 1; if (u.spent) called(u, UNITS[u.type].name, 'His horse was ridden out beyond the ditch before the last day, and it is tired now.', { speed: UNITS[u.type].speed * 0.5 }); }
     for (const u of mine(g, 0, 'archer')) called(u, 'Archer of Warangal', 'He has stood on this wall since it was built, and he knows how far it is to every stone beyond the ditch.', { range: 7 }); for (const u of mine(g, 1)) if (u.goes && !u.def.hero) called(u, UNITS[u.type].name, 'A hungry soldier of Devagiri on the way home. He would rather walk than fight.', { speed: u.def.cls === 'cav' ? (g.difficulty === 'hard' ? 3.3 : 3.0) : g.difficulty === 'hard' ? 2.75 : 2.45, flees: 0.5 }); },
@@ -289,10 +289,9 @@ export const warangal = {
   risks: (g) => { const R = mine(g, 0, 'rudrama')[0]; return [R && alive('Rani Rudrama Devi', R), g.task.inside > 0 && { text: `Between the walls ${g.task.inside} of ${BETWEEN}`, bad: true, more: true }]; },
 
   ending(g) {
+    if (g.over === 'victory' && g.task.end === 'away') return ['The walls have held', 'The walls had held for fifteen days. King Mahadeva’s army marched home in good order, and it never came again. Fresh horsemen on the last day would have made him hurry.'];
     if (g.over === 'victory') return ['King Mahadeva rides home', 'King Mahadeva was riding home, and he was in a hurry. Nobody had tried the walls before. Now they had held.'];
     if (g.task.end === 'rani') return ['The Rani is led from the wall', 'Rani Rudrama Devi was wounded and carried into the inner fort. Keep her away from the gates when the elephants come.'];
-    if (g.task.end === 'away' && mine(g, 0).filter((u) => u.def.cls === 'cav' && !u.def.hero).length >= 8) return ['He goes home in good order', 'King Mahadeva’s army marched home in good order, and it will come again. When the gates open, send every horseman after it at once.'];
-    if (g.task.end === 'away') return ['He goes home in good order', 'King Mahadeva’s army marched home in good order, and it will come again. The Rani’s horsemen were spent too early. Keep them for the last day.'];
     if (mine(g, 0).filter((u) => u.def.cls === 'cav' && !u.def.hero).length >= 8) return ['Between the walls', 'The enemy stood between the two walls. Put the archers on the wall where the enemy comes, and the foot soldiers behind the gate that he attacks.'];
     return ['Between the walls', 'The enemy stood between the two walls, and the Rani’s horsemen were spent too early. Keep them for the last day.'];
   },
