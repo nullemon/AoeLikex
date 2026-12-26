@@ -154,3 +154,4 @@ ferry 1634 3268 25 s
 08:01.718  render           | Saved: '/home/user/AoeLikex/render-out/startferry2/_ferry110091.png'
 Killed
 exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:6 > render-out/boats3/englishship-6.log 2>&1
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:6 > render-out/boats3/englishship-6.log 2>&1
