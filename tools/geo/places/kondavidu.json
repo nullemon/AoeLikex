@@ -1,0 +1,183 @@
+{
+ "title": "Kondavidu: the fort ridge and the plain north-west of it, 1515",
+ "centre": [
+  16.2608,
+  80.2574
+ ],
+ "km": [
+  6.0,
+  6.92
+ ],
+ "size": [
+  78,
+  90
+ ],
+ "north": 0,
+ "steep": 13,
+ "slope": 7,
+ "narrow": 3,
+ "pocket": 250,
+ "marks": {
+  "Camp": [
+   16.26846,
+   80.24752
+  ],
+  "Ditch": [
+   16.26351,
+   80.25267
+  ],
+  "Front": [
+   16.25945,
+   80.25688
+  ],
+  "Fort": [
+   16.2527,
+   80.2625
+  ],
+  "Door": [
+   16.25108,
+   80.26783
+  ],
+  "Valley": [
+   16.25315,
+   80.27139
+  ],
+  "Mouth": [
+   16.25945,
+   80.27653
+  ],
+  "Round": [
+   16.27027,
+   80.28028
+  ],
+  "Bend": [
+   16.27162,
+   80.26764
+  ],
+  "Village": [
+   16.27522,
+   80.26203
+  ],
+  "West": [
+   16.27252,
+   80.23162
+  ],
+  "Road": [
+   16.27117,
+   80.23817
+  ],
+  "Outpost": [
+   16.24009,
+   80.23957
+  ],
+  "Hall": [
+   16.25045,
+   80.26062
+  ]
+ },
+ "open": [
+  {
+   "area": [
+    [
+     16.24684,
+     80.25407
+    ],
+    [
+     16.24324,
+     80.25829
+    ],
+    [
+     16.25495,
+     80.27092
+    ],
+    [
+     16.259,
+     80.26671
+    ]
+   ]
+  },
+  {
+   "line": [
+    "Ditch",
+    "Front",
+    "Fort"
+   ],
+   "width": 5
+  },
+  {
+   "line": [
+    "Mouth",
+    "Valley",
+    "Door"
+   ],
+   "width": 5
+  },
+  {
+   "at": "Round",
+   "r": 5
+  },
+  {
+   "at": "Bend",
+   "r": 4
+  }
+ ],
+ "road": [
+  {
+   "name": "camp road",
+   "line": [
+    "West",
+    "Camp",
+    "Ditch",
+    "Front"
+   ],
+   "clear": 4
+  },
+  {
+   "name": "round",
+   "line": [
+    "Camp",
+    "Bend",
+    "Round",
+    "Mouth",
+    "Valley",
+    "Door"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "village",
+   "line": [
+    "Camp",
+    "Village",
+    "Bend"
+   ],
+   "clear": 3
+  },
+  {
+   "name": "raid",
+   "line": [
+    "Outpost",
+    "Road"
+   ],
+   "clear": 3
+  }
+ ],
+ "town": [
+  {
+   "at": "Camp",
+   "r": 11
+  },
+  {
+   "at": "Village",
+   "r": 6
+  }
+ ],
+ "woods": "coast",
+ "trees": {
+  "edge": 0.14,
+  "hill": 0.12,
+  "slope": 0.25,
+  "plain": 0.03,
+  "forest": 0.5
+ }
+}

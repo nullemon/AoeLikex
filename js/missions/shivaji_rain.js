@@ -176,7 +176,7 @@ const wet = (g) => { const t = (g.time + 20) % (DRY + WET) - DRY; return Math.ma
 export const chakan = {
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true,
   land: plain.with({ starts: [K.Fort, K.Camp], soil: [0.98, 0.9, 0.82], keep: (x, y) => Math.hypot(x - K.Fort[0], y - K.Fort[1]) < 26 }),
-  story: 'While Shivaji Maharaj was shut in at Panhala, a second enemy came from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, held Pune with a great army. On his road lay Chakan: a small fort on flat ground, with a ditch, a wall and a brave captain. His name was <b>Firangoji Narsala</b>. He had a few hundred men. But it was the rainy season, and wet powder does not burn. Nobody expected him to win. Hold out for as many days as you can.',
+  story: 'While Shivaji Maharaj was shut in at Panhala, a second enemy came from the north. <b>Shaista Khan</b>, the uncle of the emperor Aurangzeb and an experienced governor, held Pune with a great army. On his road lay Chakan: a small fort on flat ground, with a ditch, a wall and a brave captain. His name was <b>Firangoji Narsala</b>. He had a few hundred men. But it was the rainy season, and wet powder does not burn. Nobody expected him to win. He had to hold out for as many days as he could.',
   hint: 'Dust means that they are digging. Put men at the north-east tower to dig too, or build a second wall.',
 
   setup(g) {

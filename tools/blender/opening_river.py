@@ -16,6 +16,8 @@ SECONDS, SUN1 = 6., (17., 4.6)
 SPOT, FACE = (330., 110.), 38.              # where on the river of the start screen the eye floats, and how far it looks to the left of north
 FAR, WIDEST, TOP, LOW = 160., 32., 17., 1.6         # distance of the card; half its width, its upper and its lower edge in degrees
 STAKE = V3(9.2, 2.9, .92); LIFT = 4.0
+CLOSE = os.environ.get('CLOSE')
+LIVE = float(os.environ.get('LIVE', 0))          # LIVE=1: the boat answers the pole (push, glide, slowing), rocks more, makes rings and a wake that show; the far herons glide between beats; a rim of light on her
 
 
 def sm(a, b, x): x = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
@@ -72,12 +74,12 @@ class River:
         X, Y = s.X, s.Y; z = np.zeros(X.shape); step = s.Q * .010
         for k, a, A, p, l in s.w: z += A * np.exp(-(step / l * 2.2) ** 2) * np.sin(k * (X * math.cos(a) + Y * math.sin(a)) - math.sqrt(9.81 * k) * t + p)
         # the wake: feathers of short waves along both arms of the V, and the smooth turned water behind the stern
-        x, y, h, v = s.boat.course(t); c_, s_ = math.cos(h), math.sin(h); u = (X - x) * c_ + (Y - y) * s_; w = -(X - x) * s_ + (Y - y) * c_; b = s.boat.half; d = b - u; m = (d > 0) & (d < 26); arm = abs(w) - .30 - .30 * d; e = np.exp(-(arm / (.12 + .045 * d)) ** 2) * np.exp(-d / 9.) * sm(0, .7, d) * m; z += .016 * e * np.sin(2 * math.pi * (arm * .85 + d * .42) / .46); q = np.exp(-(w / (.35 + .09 * d)) ** 2) * m * sm(2 * b, 2 * b + 1, d) * np.exp(-d / 13); z += .007 * q * np.sin(2 * math.pi * d / .62 + 2 * np.sin(3 * w))
+        x, y, h, v = s.boat.course(t); c_, s_ = math.cos(h), math.sin(h); u = (X - x) * c_ + (Y - y) * s_; w = -(X - x) * s_ + (Y - y) * c_; b = s.boat.half; d = b - u; m = (d > 0) & (d < 26); arm = abs(w) - .30 - .30 * d; e = np.exp(-(arm / (.12 + .045 * d)) ** 2) * np.exp(-d / 9.) * sm(0, .7, d) * m; g = 1 + LIVE * (.3 + 1.1 * max(v - .5, 0)); z += .016 * g * e * np.sin(2 * math.pi * (arm * .85 + d * .42) / .46); q = np.exp(-(w / (.35 + .09 * d)) ** 2) * m * sm(2 * b, 2 * b + 1, d) * np.exp(-d / 13); z += .007 * (1 + .8 * LIVE) * q * np.sin(2 * math.pi * d / .62 + 2 * np.sin(3 * w)); z += LIVE * .020 * v * np.exp(-((u - b - .25) / .55) ** 2 - (w / (.55 + .5 * np.clip(b + .25 - u, 0, 3))) ** 2)      # LIVE: the soft swell the bow pushes ahead of it
         z -= .035 * np.exp(-(u / (b * .95)) ** 4 - (w / .62) ** 4)
         for (rx, ry), t0, big in s.boat.dips(t) + [((STAKE[0], STAKE[1]), LIFT - .05, .9), ((STAKE[0], STAKE[1]), LIFT + .22, .6)]:
             a = t - t0
             if a <= 0 or a > 5: continue
-            r = np.hypot(X - rx, Y - ry); z += .013 * big * np.exp(-((r - .62 * a) / (.10 + .13 * a)) ** 2) * np.sin((r - .62 * a) * 2 * math.pi / (.13 + .05 * a)) * math.exp(-a * .55) * min(1, a * 6)
+            r = np.hypot(X - rx, Y - ry); z += .013 * (1 + .9 * LIVE) * big * np.exp(-((r - .62 * a) / (.10 + .13 * a)) ** 2) * np.sin((r - .62 * a) * 2 * math.pi / (.13 + .05 * a)) * math.exp(-a * .55) * min(1, a * 6)
         r = np.hypot(X - STAKE[0], Y - STAKE[1]); z += .003 * np.exp(-r / .5) * np.sin(26 * r - 7 * t); return np.stack([X, Y, z], -1).reshape(-1, 3)
     def to(s, t): s.o.to(s.at(t), s.at(t + 1 / FPS)); s.t.outputs[0].default_value = t
 
@@ -96,6 +98,32 @@ def seated(OW, w):
     return w
 
 
+def fingers(OW, q, th, name, k):
+    """LIVE: the shapeless hands of a far figure are drawn in to the wrist and real hands of opening_hands.py are bound on, in the colour of the skin."""
+    import opening_hands as OH, opening_people as OP; J = OW.J; q.hk = k * q.size
+    for i, (n, V, F, W, mat, c) in enumerate(q.parts):
+        if n != 'body': continue
+        V = np.array(V, float); srgb = lambda v: '#' + ''.join('%02x' % int(255 * np.clip(1.055 * x ** (1 / 2.4) - .055 if x > .0031308 else 12.92 * x, 0, 1)) for x in v); col = srgb(np.asarray(c)[W[:, J.index('lowL')] > .5].mean(0))
+        for b, sd in (('L', 1), ('R', -1)):
+            w = sm(.25, .7, W[:, J.index('hand' + b)]); o = OP.W0 * (1, sd, 1) + V3(.004, .008 * sd, -.014); V = o + (V - o) * (1 - .86 * w)[:, None]
+            e, w0 = OP.E0 * (1, sd, 1), OP.W0 * (1, sd, 1); ax = (w0 - e) / np.linalg.norm(w0 - e); u = (V - e) @ ax / np.linalg.norm(w0 - e); m_ = e + np.outer((V - e) @ ax, ax); lw = W[:, J.index('low' + b)]
+            if name == 'her': V = m_ + (V - m_) * (1 + .26 * lw * np.clip(np.sin(np.clip(u, 0, 1) * math.pi * .95 + .25), 0, 1))[:, None]      # a forearm that is not a stick beside the upper arm: fuller below the elbow, fine at the wrist
+            else: V = m_ + (V - m_) * (1 - .20 * lw * sm(.45, .08, u) * sm(-.25, .0, u))[:, None]      # his forearm without the ball that stood out at the elbow when the arm is bent
+        if name == 'man': W = OP.smooth_w(F, np.array(W, float), 8)      # the elbow and shoulder bend as one arm, not as a lump
+        q.parts[i] = (n, V.astype(np.float32), F, W, mat, c); q.skins[i] = OW.Skin(V * q.size, W)
+    for b in 'LR': OH.add(th, name + b, col, q.hk)
+    if name == 'her':      # her bangles: round rings of brass that go with the forearm, in place of the far figure's flakes
+        for i, (n, V, F, W, mat, c) in enumerate(q.parts):
+            if n.startswith('bangle'): V = np.array(V, float); V[:] = V.mean(0); q.parts[i] = (n, V.astype(np.float32), F, W, mat, c); q.skins[i] = OW.Skin(V * q.size, W)
+        a = np.linspace(0, 2 * math.pi, 25)
+        for b, sd in (('L', 1), ('R', -1)):
+            e, w0 = OP.E0 * (1, sd, 1), OP.W0 * (1, sd, 1); ax = (w0 - e) / np.linalg.norm(w0 - e); x = np.cross(ax, (1, 0, 0)); x /= np.linalg.norm(x); y = np.cross(ax, x)
+            for j, (f, r) in enumerate(((.13, .0300), (.16, .0308), (.20, .0318))): c0 = w0 - ax * f * .25; th.add('ring%s%d' % (b, j), *__import__('opening_army').tube(np.array([c0 + r * (math.cos(t) * x + math.sin(t) * y) for t in a]) * q.size, .0034, 7), 'brass', '#b8913c', 'her.low' + b, dust=.03)
+def wrist(q, B, sd):
+    """Where the wrist is, and the way the forearm points, in the frame of the pose B."""
+    import opening_people as OP; k = 'L' if sd > 0 else 'R'; M = B['low' + k]; w = (M @ np.append(OP.W0 * (1, sd, 1) * q.size, 1))[:3]; e = (M @ np.append(OP.E0 * (1, sd, 1) * q.size, 1))[:3]; a = w - e; return w, a / np.linalg.norm(a)
+
+
 class Ferry:
     """The boat with its ferryman. A push on the pole every four seconds: plant, walk the weight back, lift, swing forward."""
     half, T = 4.1, 4.0
@@ -110,14 +138,16 @@ class Ferry:
         slab = lambda x0, x1, y0, y1, z0, z1: (np.array([(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], float), np.array([(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]))
         th.add('thwart', *slab(SEAT[0] - .13, SEAT[0] + .13, -1.07, 1.07, SEAT[2] - .045, SEAT[2]), 'wood', '#5a4630', 'boat', dust=.02); th.add('boards', *slab(SEAT[0] + .05, SEAT[0] + .85, -.58, .58, FLOOR - .03, FLOOR), 'wood', '#4e3d2a', 'boat', dust=.02)
         th.add('pot', *OA.tube([(0, 0, q * .66) for q in (0, .012, .05, .10, .15, .19, .215, .235, .255, .268)], [q * .66 for q in (.03, .085, .118, .128, .118, .088, .058, .05, .062, .072)], 18), 'brass', '#7d6230', 'pot', dust=.10)
-        dv, df = OA.tube([(-3.05, 0, 0), (-1.6, 0, 0)], [.36, .66], 4); dv = np.asarray(dv, float); dv[:, 2] = .345 + .07 * np.clip(dv[:, 2], -.2, .2); th.add('deck', dv, df, 'wood', '#5a4630', 'boat', dust=.02); s.T_ = LA.Troupe(s, M, 'ferry')
+        dv, df = OA.tube([(-3.05, 0, 0), (-1.6, 0, 0)], [.36, .66], 4); dv = np.asarray(dv, float); dv[:, 2] = .345 + .07 * np.clip(dv[:, 2], -.2, .2); th.add('deck', dv, df, 'wood', '#5a4630', 'boat', dust=.02)
+        if LIVE: [fingers(OW, q, th, n, z_) for q, n, z_ in ((s.m, 'man', 1.), (s.p, 'her', .94))]
+        s.T_ = LA.Troupe(s, M, 'ferry')
     def static(s): return [dict(name=n + str(i), F=F, mat=m, rest=V, col=c) for i, q in enumerate((s.m, s.p)) for n, V, F, W, m, c in q.parts] + s.th.static()
     def speed(s, t): return .92
     def course(s, t):
         """Middle of the boat, heading and speed: he crosses from the right towards the light; the pushes are felt."""
-        d = .90 * t + .085 * math.sin(2 * math.pi * (t / s.T - .40)); h = R(131); return 13.4 + math.cos(h) * (d - 1.5), -4.6 + math.sin(h) * (d - 1.5), h, .9
+        w = 2 * math.pi * (t / s.T + .72); d = .90 * t + (.085 * math.sin(2 * math.pi * (t / s.T - .40)) if not LIVE else -.245 * math.cos(w - 2.2) - .05 * math.cos(2 * w - 3.3) - .17); h = R(131); v = .9 if not LIVE else .90 + 2 * math.pi / s.T * (.245 * math.sin(w - 2.2) + .10 * math.sin(2 * w - 3.3)); return 13.4 + math.cos(h) * (d - 1.5), -4.6 + math.sin(h) * (d - 1.5), h, v      # LIVE: fastest as the push ends (some 1.4 m/s), slowest as the pole is set again (some .55)
     def frame(s, t):
-        x, y, h, v = s.course(t); return s.OW.move((x, y, .014 * math.sin(1.1 * t))) @ rot('z', math.degrees(h)) @ rot('x', 1.1 * math.sin(1.3 * t + .5) + .9 * math.sin(2 * math.pi * t / s.T)) @ rot('y', -.5 + .35 * math.sin(2 * math.pi * t / s.T + 1))
+        x, y, h, v = s.course(t); w = 2 * math.pi * (t / s.T + .72); g = 1 + LIVE; return s.OW.move((x, y, .014 * g * math.sin(1.1 * t))) @ rot('z', math.degrees(h)) @ rot('x', 1.1 * math.sin(1.3 * t + .5) + .9 * math.sin(2 * math.pi * t / s.T) + LIVE * 1.5 * math.sin(w - .9)) @ rot('y', -.5 + .35 * math.sin(2 * math.pi * t / s.T + 1) - LIVE * (v - .9) * 1.7)      # LIVE: she heels to his side as he leans on the pole, and the bow lifts a little with the push
     def stroke(s, t):
         """In the boat's frame: foot of the pole, middle between the hands, how far the push has gone (0..1), whether the pole stands on the ground."""
         p = (t / s.T + .72) % 1; X = -2.55; push = .56; a, b = V3(X - .15, -1.22, -1.55), V3(X - .15 - .9 * push * s.T, -1.22, -1.55); h0, h1 = V3(X + .30, -.66, 1.72), V3(X + .02, -.64, 1.34)
@@ -133,12 +163,21 @@ class Ferry:
     def at(s, k):
         t = k / FPS; m, OW = s.m, s.OW; z = m.size; K = s.frame(t); f, h, q, down = s.stroke(t); d = h - f; d /= np.linalg.norm(d); foot = V3(-2.55, 0, .38)
         give = .5 - .5 * math.cos(2 * math.pi * (t / s.T + .72)); root = OW.move((-2.55 - .17 * q, -.19 - .05 * q, .38 - .055 * z - .085 * q - .012 * give)) @ about((0, 0, .95 * z), rot('z', -34 - 12 * q), rot('x', 4 + 2 * q), rot('y', 5 + 13 * q)); B = m.spine(root, 9 + 20 * q, -14 - 18 * q, -4 - 7 * q, 24 + 14 * q, 3 + 2 * q); OW.legs(m, B, {1: V3(-2.55 + .30, .05, .38), -1: V3(-2.55 - .30, -.30, .38)}, 16.); OL = h + d * .24, h - d * .20      # knees never locked: he sinks into the push and comes up as the pole swings forward
-        for sd, p, hint in ((-1, OL[0], (-.3, .9, -.5)), (1, OL[1], (-.3, .7, -.6))): m.hand(B, sd, p - .055 * B['chest'][:3, 0] + V3(0, 0, .05), hint)
-        x = np.cross((0, 1, 0), d); x /= np.linalg.norm(x); P = np.eye(4); P[:3, 0], P[:3, 1], P[:3, 2], P[:3, 3] = x, np.cross(d, x), d, f; w = s.p; zz = w.size; lk = smooth((t - 2.0) / 1.3) * (1 - smooth((t - 4.5) / 1.2)); br = math.sin(2 * math.pi * t / 3.4)             # lk: she looks across to the fort once; br: her breath
-        r2 = w.spine(OW.move((0, 0, .09 - .905 * zz)) @ about((0, 0, .95 * zz), rot('y', -5), rot('x', 2.5)), 7 + .8 * br - 2 * lk, -9 * lk + 1.5 * math.sin(.7 * t), 5 - 3 * lk + .6 * br, 16 - 56 * lk + 3 * math.sin(.5 * t + 1), 2 + 1.2 * math.sin(.6 * t + 2)); OW.legs(w, r2, {sd: V3(.40 + .03 * sd, (.085 * sd - .13) * zz, FLOOR - SEAT[2]) for sd in (1, -1)}, 9.)
-        w.hand(r2, 1, rot('z', -TURN)[:3, :3] @ V3(-.12, 1.06 - SEAT[1], .45 - SEAT[2] + .035), (-.8, .6, .1)); w.hand(r2, -1, V3(.225, -.085, .335 + .003 * br), (-.2, .9, -.6)); pot = OW.move((.20, -.02, .140 + .003 * br)) @ rot('x', 4) @ rot('y', -3)      # the pot stands on her lap, her hand on its rim
-        U = K @ OW.move(tuple(SEAT)) @ rot('z', TURN); W_ = [np.asarray(v, float) for v in w.mesh(r2)]; W_[w.veil] = W_[w.veil] + w.loose[:, None] * (.011 * np.sin(2 * math.pi * 1.3 * t - w.rest[:, 2] * 13 + w.rest[:, 1] * 8) + .006 * np.sin(2 * math.pi * 2.1 * t + w.rest[:, 1] * 21))[:, None] * V3(-1, .25, 0)      # the cloth on her back stirs in the morning air
-        V = [np.asarray(v) @ K[:3, :3].T + K[:3, 3] for v in m.mesh(B)] + [v @ U[:3, :3].T + U[:3, 3] for v in W_]; return V + s.th.at(dict(pole=K @ P, boat=K, pot=U @ pot))
+        HP = {}
+        for sd, p, hint in ((-1, OL[0], (-.3, .9, -.5)), (1, OL[1], (-.3, .7, -.6))):
+            m.hand(B, sd, p - .055 * B['chest'][:3, 0] + V3(0, 0, .05), hint)
+            if LIVE:      # the hand closed round the pole: fingers across it, the thumb upward along it, the pole in the hollow of the palm
+                import opening_hands as OH; nm = 'man' + ('L' if sd > 0 else 'R')
+                for _ in range(2): w0, a = wrist(m, B, sd); u = a - d * (a @ d); u /= np.linalg.norm(u); n = np.cross(d, u) * sd; m.hand(B, sd, p - (u * .075 + n * .030) * m.hk, hint)
+                w0, a = wrist(m, B, sd); HP.update({a_: K @ v for a_, v in OH.places(nm, OH.frame(p - (u * .075 + n * .030) * m.hk, u, n, sd), 'grip', m.hk, more=4 * q - 2).items()})
+        x = np.cross((0, 1, 0), d); x /= np.linalg.norm(x); P = np.eye(4); P[:3, 0], P[:3, 1], P[:3, 2], P[:3, 3] = x, np.cross(d, x), d, f; w = s.p; zz = w.size; U = U0 = K @ OW.move(tuple(SEAT)) @ rot('z', TURN); lk = smooth((t - 2.0) / 1.3) * (1 - smooth((t - 4.5) / 1.2)); br = math.sin(2 * math.pi * t / 3.4)             # lk: she looks across to the fort once; br: her breath
+        r2 = w.spine(OW.move((0, 0, .09 - .905 * zz)) @ about((0, 0, .95 * zz), rot('y', -5), rot('x', 2.5)), 7 + .8 * br - 2 * lk - LIVE * 7 * (s.course(t)[3] - .9), -9 * lk + 1.5 * math.sin(.7 * t), 5 - 3 * lk + .6 * br, 16 - 56 * lk + 3 * math.sin(.5 * t + 1), 2 + 1.2 * math.sin(.6 * t + 2) - LIVE * 1.8 * math.sin(2 * math.pi * (t / s.T + .72) - 1.3)); OW.legs(w, r2, {sd: V3(.40 + .03 * sd, (.085 * sd - .13) * zz, FLOOR - SEAT[2]) for sd in (1, -1)}, 9.)      # LIVE: she gives with the boat: back a little as it is pushed on, upright against its heel
+        w.hand(r2, 1, rot('z', -TURN)[:3, :3] @ V3(-.12, 1.06 - SEAT[1], .45 - SEAT[2] + .035), (-.8, .6, .1)); w.hand(r2, -1, V3(.225, -.085, .335 + .003 * br), (-.2, .9, -.6)); pot = OW.move((.20, -.02, .140 + .003 * br)) @ rot('x', 4) @ rot('y', -3)
+        if LIVE:      # her near hand lies over the gunwale, the fingers hanging down its outer side, and shifts a little as the boat moves; the other rests on the rim of the pot
+            import opening_hands as OH; T_ = rot('z', -TURN)[:3, :3]; up = V3(0, 0, 1); sl = .014 * math.sin(2 * math.pi * t / 5.3 + 1) + .02 * (s.course(t)[3] - .9); u = T_ @ V3(.30, .95, -.12); u /= np.linalg.norm(u); g = T_ @ V3(-.12 + sl, 1.105 - SEAT[1], .45 - SEAT[2]) + up * .020 * w.hk - u * .070 * w.hk; w.hand(r2, 1, g, (-.8, .6, .1)); HP.update({a_: U0 @ v for a_, v in OH.places('herL', OH.frame(g, u, -up + u * .25, 1), 'drape', w.hk, more=3 * br + 2 * math.sin(.9 * t)).items()})
+            c = V3(.20, -.02, .140 + .003 * br + .268 * .66); u = V3(.45, .89, -.10); u /= np.linalg.norm(u); g = c + up * .026 * w.hk - u * .062 * w.hk; w.hand(r2, -1, g, (-.2, .9, -.6)); HP.update({a_: U0 @ v for a_, v in OH.places('herR', OH.frame(g, u, -up + u * .12, -1), 'drape', w.hk, more=4 + 1.5 * br).items()})      # the palm over the mouth of the pot, the fingers down over its rim      # the pot stands on her lap, her hand on its rim
+        W_ = [np.asarray(v, float) for v in w.mesh(r2)]; W_[w.veil] = W_[w.veil] + w.loose[:, None] * (.011 * np.sin(2 * math.pi * 1.3 * t - w.rest[:, 2] * 13 + w.rest[:, 1] * 8) + .006 * np.sin(2 * math.pi * 2.1 * t + w.rest[:, 1] * 21))[:, None] * V3(-1, .25, 0)      # the cloth on her back stirs in the morning air
+        V = [np.asarray(v) @ K[:3, :3].T + K[:3, 3] for v in m.mesh(B)] + [v @ U[:3, :3].T + U[:3, 3] for v in W_]; s.spot = {a_[:4]: v[:3, 3] + v[:3, 2] * .06 for a_, v in HP.items() if a_.endswith('palm')}; HP.update({'her.low' + b: U0 @ r2['low' + b] for b in 'LR'} if LIVE else {}); return V + s.th.at(dict(HP, pole=K @ P, boat=K, pot=U @ pot))
     def to(s, k): s.T_.to(k); rail(s.J, (s.frame(k / FPS), s.frame((k + 1) / FPS)))
 
 
@@ -149,8 +188,11 @@ class Heron:
         s.far = far; n = Mat('heron'); c = n.col('c'); t = n.node('BsdfTranslucent', c); n.set(Base_Color=c, Roughness=.75, Sheen_Weight=.1); x = n.N.new('ShaderNodeMixShader'); x.inputs[0].default_value = .22; n.L.new(n.b.outputs[0], x.inputs[1]); n.L.new(t, x.inputs[2]); n.L.new(x.outputs[0], n.o.inputs[0]); s.C = None; V = s.at(0.); s.o = Mover(flat_mesh('heron', V, s.F, n.m, cols=dict(c=s.C)))
     def pose(s, t):
         if s.far:      # one of those that already fly over the river
-            q, ph = s.far; d = V3(math.cos(R(118)), math.sin(R(118)), 0); beat = 2 * math.pi * 2.1 * t + ph; return 9., 1., 0., d, V3(*q) + d * 5.4 * t + V3(0, 0, .05 * math.sin(beat + 2.2) + .12 * math.sin(.7 * t + ph)), 3., beat
+            q, ph = s.far; d = V3(math.cos(R(118)), math.sin(R(118)), 0); beat = 2 * math.pi * 2.1 * t + ph if not LIVE else s.wing(t, ph); return 9., 1., 0., d, V3(*q) + d * 5.4 * t + V3(0, 0, .05 * math.sin(beat + 2.2) + .12 * math.sin(.7 * t + ph)), 3., beat
         a = t - LIFT; go = smooth(a / .55) if a > 0 else 0.; crouch = smooth((t - LIFT + .55) / .38) * (1 - smooth((a + .02) / .16)); d = V3(math.cos(R(-24)), math.sin(R(-24)), 0); u = max(a, 0); run = 1.15 * u ** 1.55 if u < 2 else 1.15 * 2 ** 1.55 + 2.63 * (u - 2); up = .92 * u ** .9 * (1 - math.exp(-u * 5)); beat = 2 * math.pi * 2.25 * a - .4; p = STAKE + V3(0, 0, .52 - .17 * crouch) + d * run + V3(0, 0, up + (.05 * math.sin(beat + 2.2) * go if a > 0 else 0)); pitch = 34 * (1 - go) + (20 * math.exp(-max(a - .5, 0)) + 3) * go; pitch -= 14 * crouch; return a, go, crouch, d, p, pitch, beat
+    def wing(s, t, ph):
+        """The far herons each at their own rate, and after some beats they hold the wings out and glide a moment."""
+        i = ph / 1.3; f = 2.1 * (1 + .11 * math.sin(2.3 * ph + 1)); n = 4 + int(i) % 3; T = n / f + .65 + .12 * i; a = (t + 1.9 * i + .8) % T; b = min(a * f, n); return 2 * math.pi * b + math.pi      # held at pi the wings lie out level, a little raised
     def at(s, t):
         a, go, crouch, d, p, pitch, beat = s.pose(t); Vs, Fs, Cs = [], [], []; k = [0]; grey, dark, white, bill = lin('#8b939a'), lin('#2b2f36'), lin('#c9cbc8'), lin('#b9863a')
         side = np.cross((0, 0, 1), d); M = np.eye(3); th = R(pitch); f = d * math.cos(th) + V3(0, 0, math.sin(th)); up = np.cross(f, side); M = np.stack([f, side, up], 1)
@@ -216,14 +258,26 @@ def stakes():
 
 # ------------------------------------------------------------------ the picture
 def eye_at(t): q = ease(t, -3., 8.5); return look(V3(-1.3 + 1.9 * q, -.75 + 1.0 * q, .74 + .10 * q) + by_hand(t, 51, .014), V3(60., 1.2 + 2.6 * q, 5.4 + .5 * q) + by_hand(t, 52, .16))
+def rim_light():
+    """A narrow warm light from beyond her, as the low sun would touch shoulder and veil, so that she stands out from the mist."""
+    import bpy; l = bpy.data.lights.new('rim', 'SPOT'); l.energy = float(os.environ.get('RIM', 2600)); l.color = (1., .80, .55); l.spot_size = R(9); l.spot_blend = .9; l.shadow_soft_size = .3; o = bpy.data.objects.new('rim', l); bpy.context.scene.collection.objects.link(o); return o
+def rim_to(o, boat, t):
+    from mathutils import Vector; K = boat.frame(t); w = Vector((K @ np.append(SEAT + V3(0, 0, .42), 1))[:3]); e = w + Vector((2.0, 7.0, 3.4)); o.location = e; o.rotation_euler = (w - e).to_track_quat('-Z', 'Y').to_euler()
+
+
 def draw_river(frames):
     import bpy, time, opening_land as LA
     s, cam = scene(sun=SUN1, exposure=float(os.environ.get('EXPOSURE', -1.2)), clouds=1.2, cloudseed=23., power=26.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.glossy_bounces, c_.transmission_bounces, c_.transparent_max_bounces = 5, 2, 2, 1, 40; cam.data.lens = 34; cam.data.clip_start = .3; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.
-    M = LA.stuffs(); far_bank(); boat = Ferry(M); water = River(boat); stakes(); reeds = Reeds(); birds = [Heron()] + [Heron(((58. + 2.2 * i, -11. - 1.9 * i + .5 * (i % 2), 10.2 + .8 * i - .5 * (i == 2)), 1.3 * i)) for i in range(4)]; mist_air(1500.); mist = Mist(); d = os.path.join(OUT, 'river'); os.makedirs(d, exist_ok=True); print('all built', flush=True)
+    M = LA.stuffs(); far_bank(); boat = Ferry(M); water = River(boat); stakes(); reeds = Reeds(); birds = [Heron()] + [Heron(((58. + 2.2 * i, -11. - 1.9 * i + .5 * (i % 2), 10.2 + .8 * i - .5 * (i == 2)), 1.3 * i)) for i in range(4)]; mist_air(1500.); mist = Mist(); rim = rim_light() if LIVE else None; d = os.path.join(OUT, 'river'); os.makedirs(d, exist_ok=True); print('all built', flush=True)
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
         if os.path.exists(p): continue
-        t0 = time.time(); t = f / FPS; rail(cam, (eye_at(t), eye_at(t + 1 / FPS))); cam.data.dof.focus_distance = 12.; water.to(t); boat.to(f); [q.to(t) for q in birds]; reeds.to(t); mist.to(t); s.frame_set(1); c_.seed = f; s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
+        t0 = time.time(); t = f / FPS; rail(cam, (eye_at(t), eye_at(t + 1 / FPS))); cam.data.dof.focus_distance = 12.
+        if CLOSE:      # CLOSE=herL,12: the film's eye turned on one hand (herL herR manL manR) and drawn in twelve times, to judge the hand
+            n_, z_ = CLOSE.split(','); E = [eye_at(t + i / FPS)[:3, 3] for i in (0, 1)]; G = []
+            for i in (0, 1): boat.at(f + i); G.append(np.array(boat.spot[n_]))
+            rail(cam, tuple(look(V3(*e), V3(*g)) for e, g in zip(E, G))); cam.data.lens = 34 * float(z_); cam.data.dof.focus_distance = float(np.linalg.norm(G[0] - E[0])); cam.data.dof.aperture_fstop = 22
+        water.to(t); boat.to(f); rim and rim_to(rim, boat, t); [q.to(t) for q in birds]; reeds.to(t); mist.to(t); s.frame_set(1); c_.seed = f; s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, round(time.time() - t0, 1), 's', flush=True)
 
 
 if __name__ == '__main__':

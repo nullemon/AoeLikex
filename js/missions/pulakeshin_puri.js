@@ -21,8 +21,8 @@ const water = (g, high) => { const m = g.map; if (!!shut.get(m) === high) return
 export const puri = {
   names: ['Chalukyas', 'Mauryas of the Konkan'], flags: ['chalukya', 'konkan'], weather: 'fair', nobuild: true, notrain: true,
   land: coast.with({ starts: [M.Camp, M.Town], sights: [['well', M.Camp[0] - 4.5, M.Camp[1] - 5.5], ['well', M.Town[0] + 1.5, M.Town[1] - 5.5], ['cart', M.Camp[0] + 6.5, M.Camp[1] - 2.5], ['haystack', M.Camp[0] + 9.5, M.Camp[1] + 9.5], ['haystack', M.NorthQuay[0] + 5.5, M.NorthQuay[1] - 6.5]] }),
-  story: 'You are <b>Pulakeshin II</b>, king of the Chalukyas. While you and your uncle fought over the throne, the lords of the coast stopped sending tribute. They are the Mauryas of the Konkan, and they carry the name of a very old and very great house. Their town is Puri, and people call it the Fortune of the western sea. It lies on a headland. Behind it is the sea, and before it is a creek that fills and empties twice a day. Your ships already wait off the coast. But a ship needs a landing place, and the landing places belong to Puri.',
-  hint: 'Cross at low water, all together. Take the western quay, and your ships will land men there. Then win the harbour and the town.',
+  story: '<b>Pulakeshin II</b> was king of the Chalukyas. While he and his uncle fought over the throne, the lords of the coast stopped sending tribute. They were the Mauryas of the Konkan, and they carried the name of a very old and very great house. Their town was Puri, and people called it the Fortune of the western sea. It lay on a headland. Behind it was the sea, and before it was a creek that filled and emptied twice a day. The king’s ships already waited off the coast. But a ship needs a landing place, and the landing places belonged to Puri.',
+  hint: 'Cross at low water, all together. Take the western quay, and the ships will land men there. Then win the harbour and the town.',
 
   setup(g) {
     begin(g, { held: [0, 0, 0], own: [1, 0, 0], ship: [16, 0, 0], said: 0, low: null }); for (const p of g.players) { p.popCap = 260; }
@@ -56,7 +56,7 @@ export const puri = {
     if (w.low !== T.low) {
       if (T.low !== null) say(g, w.low ? 'Low water! The fords are open.' : 'The sea comes back. The fords are closed!', !w.low); T.low = w.low; if (w.low) ping(g, FORDS[0]);
       if (!w.low) for (const u of [...own, ...foes]) { const m = g.map, k = m.idx(Math.floor(u.x), Math.floor(u.y)); if (m.terrain[k] === T_FORD) { let to = null, bd = 99; for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) { const x = Math.floor(u.x) + i, y = Math.floor(u.y) + j, d = Math.hypot(i, j); if (d < bd && m.passable(x, y) && m.terrain[m.idx(x, y)] !== T_FORD) { bd = d; to = [x + 0.5, y + 0.5]; } } if (to) { [u.x, u.y] = to; u.path = null; u.order = null; if (!u.def.hero) u.hp = Math.max(1, u.hp * 0.55); T.swept = (T.swept || 0) + (u.owner ? 0 : 1); } } }
-      if (!w.low && T.swept) { say(g, `The water has swept ${T.swept === 1 ? 'one man' : `${T.swept} men`} off their feet. They crawl to the bank without strength.`, true); T.swept = 0; }
+      if (!w.low && T.swept) { const men = T.swept === 1 ? 'one man' : T.swept + ' men'; say(g, `The water has swept ${men} off their feet. They crawl to the bank without strength.`, true); T.swept = 0; }
     }
     water(g, !w.low); if (w.low && w.left < 11 && !T.warn) { T.warn = 1; say(g, 'The water is rising. Get out of the creek!', true); } if (!w.low) T.warn = 0;
 
@@ -71,7 +71,7 @@ export const puri = {
     // ---- Puri: while the harbour is open, boats from the villages of the coast bring men
     T.boat ||= 70; if (!T.own[2] && !T.lord && g.time > T.boat) { T.boat = g.time + 48; const h = QUAYS[2].at; for (const u of station(tough(ranks(g, g.rnd() < 0.5 ? 'archer' : 'spearman', 1, h.x, h.y, many(g, 7), 4), 1.6))) { u.post = { x: TOWN.x + g.rnd() * 6 - 3, y: TOWN.y - 4 + g.rnd() * 6, k: 0 }; } if (!T.told) { T.told = 1; say(g, 'Fishing boats bring men into the harbour of Puri. That will go on until the harbour is ours.', true); ping(g, h); } }
     const over = own.filter(side), town = foes.filter((u) => u.post && !u.post.k);
-    if (!w.low && over.length > 2 && !T.sally) { T.sally = 1; say(g, 'Horns in Puri! They know that you cannot go back now, and they all come out.', true); ping(g, TOWN); }
+    if (!w.low && over.length > 2 && !T.sally) { T.sally = 1; say(g, 'Horns in Puri! They know that we cannot go back now, and they all come out.', true); ping(g, TOWN); }
     if (w.low && T.sally) T.sally = 0;
     for (const u of foes) {
       if (near(g, 0, u, u.def.hero ? 7 : 10).some(side)) { hunt(g, [u]); continue; }
@@ -87,17 +87,17 @@ export const puri = {
 
   tasks(g) {
     const T = g.task, w = tide(g.time), left = WIND[g.difficulty] - g.time, out = [{ text: w.low ? `Low water, the fords close in ${clock(w.left)}` : `High water, the fords open in ${clock(w.left)}`, bad: w.low && w.left < 11 }];
-    [1, 2].forEach((k) => out.push(T.own[k] ? `The ${QUAYS[k].name} is yours${T.ship[k] ? `, next ship in ${clock(Math.max(0, T.ship[k] - g.time))}` : ''}` : `Take the ${QUAYS[k].name}${T.held[k] ? ` (${Math.round((T.held[k] / TAKE) * 100)}%)` : ''}`));
+    [1, 2].forEach((k) => out.push(T.own[k] ? `The ${QUAYS[k].name} is ours${T.ship[k] ? `, next ship in ${clock(Math.max(0, T.ship[k] - g.time))}` : ''}` : `Take the ${QUAYS[k].name}${T.held[k] ? ` (${Math.round((T.held[k] / TAKE) * 100)}%)` : ''}`));
     out.push(T.lord ? { text: `The lord of Puri sails away in ${clock(Math.max(0, SAIL - (T.sail || 0)))}`, bad: true } : `Beat the lord of Puri${health(mine(g, 1, 'puriking')[0])}`, { text: `The wind turns in ${clock(Math.max(0, left))}`, bad: left < 60 }, `Keep Pulakeshin II alive${health(mine(g, 0, 'pulakeshin')[0])}`); return out;
   },
 
   risks: (g) => { const T = g.task; return T.won ? [] : [alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), T.lord ? until('He sails', SAIL - (T.sail || 0)) : until('Wind turns', WIND[g.difficulty] - g.time)]; },
 
-  truth: '<b>What happened about 615:</b> The poem at Aihole says that Pulakeshin II besieged Puri with hundreds of ships, and that the sea looked like the sky and the sky like the sea. It was written by his own poet. After that nobody hears of the Mauryas of the Konkan as kings again. The year is not known. Nor is the place: many think that Puri was the island of Elephanta near Mumbai, others look for it on Salsette or here, at Rajapuri. We chose Rajapuri because an army can get there on foot. Whether these Mauryas really came from the family of Samrat Ashoka nobody can prove. The creek and the hills are real. That the headland was cut off at high water, and the march over the fords, are ours. You have to imagine the ships.',
+  truth: '<b>What happened about 615:</b> The poem at Aihole says that Pulakeshin II besieged Puri with hundreds of ships, and that the sea looked like the sky and the sky like the sea. It was written by his own poet. After that nobody hears of the Mauryas of the Konkan as kings again. The year is not known. Nor is the place: many think that Puri was the island of Elephanta near Mumbai, others look for it on Salsette or here, at Rajapuri. We chose Rajapuri because an army can get there on foot. Whether these Mauryas really came from the family of Samrat Ashoka nobody can prove. The creek and the hills are real. That the headland was cut off at high water, and the march over the fords, are ours. The ships have to be imagined.',
   ending(g) {
-    if (g.over === 'victory') return ['The Fortune of the western sea', 'The tide comes in and washes the footprints away. In the harbour they are already asking who pays the customs now.'];
+    if (g.over === 'victory') return ['The Fortune of the western sea', 'The tide came in and washed the footprints away. In the harbour they were already asking who would pay the customs now.'];
     if (g.task.end === 'sail') return ['A sail on the horizon', 'The lord of Puri is gone, and with him the treasure of the town. He will be back with other friends.'];
-    return g.task.end === 'king' ? ['Pulakeshin II has fallen', 'You won a throne and lost it at the edge of the sea. The water does not wait for kings.'] : ['The wind has turned', 'One sail after another goes north. Without ships Puri can wait longer than you can.'];
+    return g.task.end === 'king' ? ['Pulakeshin II has fallen', 'He won a throne and lost it at the edge of the sea. The water does not wait for kings.'] : ['The wind has turned', 'One sail after another went north. Without ships Puri could wait longer than the king.'];
   },
 };
 // whether somebody stands on the headland: south and west of the creek
