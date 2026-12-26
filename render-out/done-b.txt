@@ -674,3 +674,4 @@ mkdir -p render-out/ranamalla && python3 tools/blender/footheroes.py render-out/
 mkdir -p render-out/ranapunja && python3 tools/blender/footheroes.py render-out/ranapunja ranapunja:7
 mkdir -p render-out/dharavarsha && python3 tools/blender/footheroes.py render-out/dharavarsha dharavarsha:5
 mkdir -p render-out/kadambavasa && python3 tools/blender/footheroes.py render-out/kadambavasa kadambavasa:3
+mkdir -p render-out/devabhata && python3 tools/blender/footheroes.py render-out/devabhata devabhata:1
