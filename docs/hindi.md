@@ -295,7 +295,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | . Across the river, | । नदी के पार, | the name कोसल follows |
 | is arming. | हथियार जुटा रहा है। | follows the name कोसल |
 | Easy | आसान |  |
-| Standard | सामान्य |  |
+| Medium | मध्यम | the middle level; its key in code is still `standard` |
 | Hard | कठिन |  |
 | Begin | शुरू करें |  |
 | Back | वापस |  |
