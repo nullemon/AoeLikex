@@ -1,0 +1,63 @@
+# Figures: notes for the builders (second figure session: Lachit Borphukan, Maharaja Marthanda Varma)
+
+One line per finished figure: what its entry in `js/data.js` and the rest need. The figure artist changes no `js/` file.
+A unit shows its own figure as soon as `assets/sprites/manifest.json` has an entry under its key; the `art` stand-in in `js/data.js` may stay (it still gives the pace of the walk, see PACE).
+After a merge run `python3 tools/stamp.py` (the figure branch does not run it, so that `index.html` stays untouched here).
+Heroes glow by the game itself (`js/glow.js`: every unit with `hero: true`, gold for the player, copper for the enemy): nothing of it is in the sheets, and nothing is needed but `hero: true`.
+Busts for the bottom of the screen are not made here.
+The other figure session writes its own `docs/figures/NOTES.md` on `claude/figures-1`: when both are merged the two files must be joined (this one has only the two campaigns below).
+
+Make one again: `python3 tools/blender/footheroes.py <out> <key>:<0..7>` (riders: `heroes.py`; guns and the powder cart: `guns2.py`) for each direction, then `... <out> sheet:<key>`, then `python3 tools/figure_sheet.py <key>`.
+Dress, sources, known and guessed: `tools/blender/assam.py` and `tools/blender/kerala.py` (their first lines).
+
+**Sources.** Wikipedia was asked gently, one page at a time. It answered for "Hengdang", "Lachit Borphukan", "Ram Singh I", "Nair", "Marthanda Varma", "Ramayyan Dalawa" and "Battle of Alaboi", and refused (too many requests) before and after; it was not asked in another way. No picture from Wikimedia Commons was opened. Everything else about dress comes from what the story drawings of the two legends already say (`tools/blender/story_lachit.py`, `story_marthanda.py`) and from `docs/campaigns.md`.
+
+## Field works (`tools/blender/works2.py`): bamboo fence, palm stockade with its gate, open ditch with stakes
+
+Pictures are in the manifest; no `js/` file was changed. Proofs: `docs/figures/wall_a8.png`, `wall_a9.png`, `wall_a10.png`, `ditch_x.png`.
+
+| What | Manifest keys | How the game takes it |
+|---|---|---|
+| Bamboo fence on an earth bank (Saraighat) | `wall_a8`, `wall_end_a8`; hurts and falls `wall_a8` | a wall with `e.style = 8` (as 5 is basalt and 7 the felled trees: `looks()` in `js/sprites.js`) |
+| Stockade of palm trunks (Travancore) | `wall_a9`, `wall_end_a9`; hurts and falls `wall_a9` | a wall with `e.style = 9` |
+| Its gate | `gate_x_a9`, `gate_x_open_a9`, `gate_y_a9`, `gate_y_open_a9`; hurts and falls `gate_x_a9`, `gate_y_a9` | a `gate_x` / `gate_y` with `e.style = 9` |
+| Rampart of rammed earth (the Chola wars in the Deccan and Andhra, about 1020) | `wall_a10`, `wall_end_a10`; hurts and falls `wall_a10` | a wall with `e.style = 10`. Its outline is not darkened as on the other walls, so the pieces run on without a seam |
+| Its gate: a timber-lined way through the bank, earth over it | `gate_x_a10`, `gate_x_open_a10`, `gate_y_a10`, `gate_y_open_a10`; hurts and falls `gate_x_a10`, `gate_y_a10` | a `gate_x` / `gate_y` with `e.style = 10` |
+| Open ditch with bamboo stakes, two tiles | `ditch_x`, `ditch_y` with hurts and falls | a building type `ditch_x` / `ditch_y` (or `sight`/art `'ditch_x'`). **Not** `trench_x`: that key is the covered trench of Chittor and was left alone |
+
+Still to do in `js/` (by the builder):
+- `js/wallshade.js` line 7: the tables `HIGH`, `THICK`, `GATE` have no entry for 8 and 9, so these walls and the gate throw no shadow yet. Fitting values: `HIGH 8: 1.3, 9: 1.3, 10: 1.2`, `THICK 8: 0.2, 9: 0.15, 10: 0.5`, `GATE 9: 2.2, 10: 1.85`. The same holds for 10.
+- `js/data.js` line 1263: `names` of `wall` / `gate_x` for 8, 9 and 10, if the panel shall say "Bamboo Fence", "Palm Stockade", "Stockade Gate", "Earth Rampart", "Rampart Gate".
+- `js/render.js` line 701: `/^(bags|trench)/` keeps embers off a ruin; add `ditch`, or the trodden ditch smoulders.
+- A gate in a wall of style 8 has no picture of its own: `looks('gate_x', 8)` falls to the basalt gate (`_a5`). Give such a gate `style = 1` (the bamboo gate) or 9.
+- `js/sprites.js`, `siteSheets`: the pattern `/_a(\d)$/` reads one digit only, so it does not see `_a10`. Harmless as long as style 10 has no `rises`; widen it to `\d+` if stages are ever made.
+- The fallen rampart is a low green mound and the fallen ditch a flat scar: both should stay free of embers and smoke, earth does not burn. `drawEmbers` (`js/render.js` line 701) tests the type only (`bags`, `trench`); for the rampart it would have to know the style of the wall that fell (10).
+- No building stages (`rises`), no moss (`grows`, `wilds`), no wet sheet (`soak.py`): a piece under construction grows out of the ground as other walls without stages do.
+- The ditch joins only in a straight row (`ditch_x` along one side of the map, `ditch_y` along the other); there is no corner piece. The enemy side is -Y for `ditch_x` and +X for `ditch_y` (the two sides nearest the eye); the spoil lies behind.
+
+## Buildings for the Chola campaigns, 1020 to 1025 (`tools/blender/chola2.py`)
+
+Pictures are in the manifest; no `js/` file was changed. Proofs: `docs/figures/<key>.png` (the picture on its plot, its states, and at game size between two buildings the game has already). Made as `coast2.py` makes its houses; `chola2.py` borrows small parts from it (plinth, door, window, steps, palm-leaf roof), so `coast2.py` must stay beside it.
+
+| Key | Plot | Group | Colour of a side | States in the manifest |
+|---|---|---|---|---|
+| `vengihall` | 4 x 4 | buildings | three banners, a flag | hurts (with `burns`), falls, rises, grows |
+| `cholacamp` | 3 x 3 | buildings | hem of the tent, shield rims, a flag | hurts (with `burns`), falls. No rises, no grows: a camp is pitched, not built (`rise.py` puts a scaffold round the tent) |
+| `stilthouse` | 2 x 2 | buildings | a flag | hurts (with `burns`), falls, rises, grows |
+| `wargate`, `wargate_open`, `wargate_y`, `wargate_y_open` | 4 x 1 (`_y`: 1 x 4), as `gate_x` / `gate_y`: the two tiles in the middle are the way through, no floor is drawn there | buildings | a banner on each pier | **none, on purpose**: it is taken down, not broken |
+| `monastery_sumatra` | 6 x 6 | buildings | **none** | **none, on purpose**: it is never a target. `chola2.py` refuses `_hurt`, `_fall`, `_rise`, `_grow` for it |
+| `roadend` | 1 x 1 | decor (use it as `sight`, like `stoneheap`) | none | none |
+
+For the builder:
+- `wargate` is not `gate_x` with a style: it has its own keys, and no `hurts`/`falls`, so a `wargate` that loses health shows nothing and one that is destroyed has no ruin of its own. Take it away by the mission (it is "taken down"), or make it `passive`/unhittable. Unlike the city gates it throws a shadow (it stands free); if it is ever set into a wall the shadow of `wargate_y` falls over the ground before it.
+- The monastery and the road's end carry no magenta at all. The monastery has no flag place.
+- `rises` of hall and house were made by the general rules of `rise.py` (pegs and cords, heaps of material, bamboo scaffolds, ladders); `hurts` by `hurt.py` (a roof stripped to its battens, charred rafters). Lashed scaffolds and battens are bars laid over one another. That is how every building of the game is built and broken; nothing in the finished pictures is made so. If the owner's rule about crossed bars reaches the stages too, these `rises` and `hurts` are simply left out of the manifest.
+- No wet sheet (`soak.py`) was made.
+
+**Known and guessed** (from memory of the common accounts; no outside site was asked for these):
+- *Hall of Vengi.* Known: the Eastern Chalukyas ruled Vengi on the Andhra coast; in these years the Cholas fought there for Rajaraja Narendra. No palace or hall of theirs stands or is described. What stands of their time is temples of stone (Bikkavolu, Draksharama, Samalkot); the plinth of level courses, the eight-sided pillars with square foot and plain bracket, the flat roof of slabs with a sloping eave are taken from the open halls of such buildings, kept plain. The storey of timber and the hipped roof of tiles are ours, to say "the king lives here": no tower, no pot finial, no image, no carving.
+- *Chola camp.* Nothing is known of how a Chola army camped. Cloth over a pole, a lean-to of plaited palm leaves, a rice pot on three stones, spears, hide shields: all ours.
+- *Road's end.* Ours.
+- *War gate.* Known: the Thanjavur inscription of Rajendra Chola I names, among what was taken at Srivijaya in 1025, the arch called Vidyadhara-torana at the "war gate" of the great city, a "jewelled wicket gate" and a "gate of large jewels". Nothing at all is known of their look. Brick piers, red timber, tiled roofs, gilded bands with red, green and blue stones, upright gilded leaves: ours. The ornament is lozenges, bands and leaves only.
+- *Stilt house.* Known: houses on posts with a saddle roof whose ridge is longer than the eaves, over gables that lean out, are carved on Borobudur in Java (9th century) and were built in Sumatra until our days. That the houses of Srivijaya's port in 1025 looked so is a fair guess, no more. Planks, thatch, ladder, jars: ours.
+- *Monastery.* Known: Srivijaya was a famous seat of Buddhist learning (Yijing in the 7th century; Atisha studied there in just these years); brick remains of that world stand at Muara Jambi and Muara Takus in Sumatra, among them plain brick mounds and a tall brick stupa. The court with cells along its sides is the plan of monasteries in India (Nalanda); that the Sumatran ones had it is a guess, and so are the tiled roofs, the hall, the tank, the gate. The mound is bare brick on two square steps: no parasol, no niche, no image, no wheel, no flag, no tree.

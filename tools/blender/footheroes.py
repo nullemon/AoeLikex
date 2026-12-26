@@ -48,6 +48,8 @@ import pixel_art as X, people as pe, mounted as mo, gunpowder as gu
 from core import *
 from people import edged, on, beads, dyed, ringpts, C, CRM, GLD, MAD
 import vijaya as vi, moves_villager as mv
+import assam as am, kerala as ke      # the campaigns of Lachit Borphukan and of Maharaja Marthanda Varma: each file says what is known and what is ours
+LANDS = (am, ke)
 
 GEAR = pe.GEAR; ROBE, PALE = '#1f4a38', '#f4eddc'
 GEAR['chandbibi'] = dict(skin='#c08a5e', torso='mail', mail=pe.MAIL, sleeve=edged(ROBE, (.012, GLD)), long=ROBE, dhoti=ROBE, nopleat=True, hem=.285, beard=None, tache='none', hat='veil', trim=GLD, shins='boot', boot=('#5a2a1c', GLD, ROBE), girdle=True)
@@ -107,15 +109,19 @@ SKIRTS = dict(muhammadkhan=(PINE, 1.02, '#8a2430'), krishnadevarayafoot=('#f8f2e
 for k, (c, cut, _) in SKIRTS.items():
     if cut > .8: GEAR[k]['dhoti'] = c; GEAR[k]['boot'] = (*GEAR[k]['boot'][:2], c)      # what shows below or beside the coat is of the same cloth
 SIZES = {'rajaraja': .77, 'cholasailor': .73, 'krishnadevarayafoot': .76, 'stonecutter': .72, 'axeman': .73, 'miner': .72, 'muhammadkhan': .75, **{k: .75 for k in ('timmarasu', 'figueiredo', 'virabhadra', 'rautaraya', 'killedar', 'suryajikakde', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'forestking', 'puriking', 'chanakya')}, 'chandbibi': .76, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
+for _c in LANDS: GEAR.update(_c.FOOT_GEAR); SIZES.update(_c.FOOT_SIZES)
 WORKERS = {'stonecutter': 'mine', 'axeman': 'attack', 'miner': 'mine'}      # what each does all day
 KIN = dict(rajaraja='swordsman', cholasailor='swordsman', muhammadkhan='swordsman', axeman='villager', miner='villager', krishnadevarayafoot='swordsman', timmarasu='villager', figueiredo='matchlockman', virabhadra='swordsman', rautaraya='swordsman', stonecutter='villager', chanakya='villager', chandbibi='swordsman', tanaji='swordsman', jaimal='swordsman', patta='swordsman', jaja='swordsman', ranapunja='archer', forestking='archer', dharavarsha='archer', kadambavasa='cholaguard', suryajikakde='cholaguard',
            **{k: 'swordsman' for k in ('killedar', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'puriking')})      # whose movements they share
-SPARED = tuple(k for k in KIN if k not in WORKERS and k != 'cholasailor')      # nobody sees them dying: struck, they only reel
+for _c in LANDS: KIN.update(_c.FOOT_KIN)
+FALL = tuple(k for _c in LANDS for k in _c.COMMON)      # common people of the two campaigns: they can fall
+SPARED = tuple(k for k in KIN if k not in WORKERS and k != 'cholasailor' and k not in FALL)      # nobody sees them dying: struck, they only reel
 
 for k, v in KIN.items():
     pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if not (k in SPARED and q[0] in ('die', 'rot'))]
     for table in (pe.TIMES, pe.TWIN):
         if v in table: table[k] = table[v]
+for _c in LANDS: _c.foot_sets(pe, mv)
 pe.SETS['chanakya'] = [('idle', 12, '', lambda i, n: teacher(i, n)), ('walk', pe.NW, '', None), ('hurt', 2, '', lambda i, n: teacher(0, 12, 14 - 6 * i))]; pe.TIMES['chanakya'] = {'idle': 6.4}; pe.TWIN['chanakya'] = {}      # he never lifts a hand against anybody
 pe.SETS['timmarasu'], pe.TIMES['timmarasu'], pe.TWIN['timmarasu'] = pe.SETS['chanakya'], pe.TIMES['chanakya'], {}      # the minister speaks and does not fight
 for who, work in WORKERS.items():      # a worker stands, walks and works: a stonecutter breaks stone with his long hammer
@@ -131,9 +137,12 @@ def shortblade(ha):
 
 
 pe.OWN = (*pe.OWN, *KIN); ma.SIZES.update(SIZES); ma.JOB = JOB; X.SIZE = SIZES[WHO_]; pe.WHAT = WHO_
+for _c in LANDS:
+    if WHO_ in getattr(_c, 'FOOT_ROOM', {}): X.SW, X.SH, X.SAX, X.SAY = X.fit(*_c.FOOT_ROOM[WHO_])
 gu.ARMS.update(rajaraja={'sword': ma.khanda()}, cholasailor={'sword': shortblade}, muhammadkhan={'sword': gu.sabre}, krishnadevarayafoot={'sword': ma.khanda()}, figueiredo=gu.ARMS['matchlockman'], virabhadra={'sword': ma.khanda()}, rautaraya={'sword': ma.khanda(True)}, stonecutter={'pick': vi.sledge}, killedar={'sword': gu.sabre}, kondaji={'sword': ma.firangi()}, annajidatto={'sword': gu.sabre}, chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
                devabhata={'sword': ma.khanda(True)}, paranjothi={'sword': ma.khanda(True)}, ratipala={'sword': ma.khanda()}, ranamalla={'sword': ma.khanda(True)}, alauddin={'sword': gu.sabre}, surjanhada={'sword': ma.khanda(True)}, puriking={'sword': ma.khanda(True)})
 
+for _c in LANDS: gu.ARMS.update(_c.foot_arms(ma, gu))
 
 def teacher(i, n, back=0):
     """Chanakya at rest: he looks about, lifts a hand and makes his point, and lets it sink again."""
@@ -227,7 +236,9 @@ def men(J, role, sp, pel, hd, gold):
     """What each of the men has of his own."""
     if J.get('shield') and KIN[role] == 'swordsman':
         for o in list(J['shield'].children_recursive): bpy.data.objects.remove(o)
-        if role not in ('annajidatto', 'moropant', 'shaistakhan', 'alauddin', 'surjanhada'): ma.dhal(J['shield'], .152)
+        if role not in ('annajidatto', 'moropant', 'shaistakhan', 'alauddin', 'surjanhada', *(k for _c in LANDS for k in _c.FOOT_GEAR)): ma.dhal(J['shield'], .152)
+    for _c in LANDS:
+        if role in _c.FOOT_GEAR: _c.foot(J, role, sp, pel, hd); return
     if role == 'chanakya':
         for q in [o for o in J['root'].children_recursive if o.type == 'MESH' and o.data.materials and o.data.materials[0] == gold]: bpy.data.objects.remove(q)      # no gold on him
         for o in list(hd.children):      # shaved: the common hair and the wrap go
@@ -346,10 +357,11 @@ if __name__ == '__main__':
     elif SHEET:
         X.assemble(WHO_)
         if WHO_ in WORKERS: manifest(lambda m: m['units'][WHO_]['anims'].update(dict.fromkeys(('attack', 'build'), m['units'][WHO_]['anims'][WORKERS[WHO_]])))
+        if 'attack' not in dict((q[0], 1) for q in pe.SETS[WHO_]) and 'tip' in dict((q[0], 1) for q in pe.SETS[WHO_]): manifest(lambda m: m['units'][WHO_]['anims'].update(dict.fromkeys(('attack', 'build'), m['units'][WHO_]['anims']['tip'])))      # a carrier who never strikes: should the game ask, he does his work
         if WHO_ in SPARED: manifest(lambda m: m['units'][WHO_]['anims'].update(die=m['units'][WHO_]['anims']['hurt']))
     else:
         if len(JOB) > 2:
             at = {}; [at.setdefault(f[0], n) for n, f in enumerate(pe.frames_of(WHO_))]
-            os.environ['FR'] = JOB[2] if JOB[2] != 'test' else ','.join(str(n) for n in ((at['idle'], at['walk'] + 2, at[WORKERS[WHO_]] + 3, at[WORKERS[WHO_]] + 7) if WHO_ in WORKERS else (at['idle'], at['walk'] + 2, at['attack'] + 2, at['attack'] + 4)))
+            os.environ['FR'] = JOB[2] if JOB[2] != 'test' else ','.join(str(n) for n in ((at['idle'], at['walk'] + 2, at[WORKERS[WHO_]] + 3, at[WORKERS[WHO_]] + 7) if WHO_ in WORKERS else (at['idle'], at['walk'] + 2, at.get('attack', at.get('tip', at['idle'])) + 2, at.get('attack', at.get('tip', at['idle'])) + 4)))
         X.render_dir(WHO_, int(JOB[1])); print('done', sys.argv[1], ':'.join(JOB))
     if os.path.exists(X.TMP): os.remove(X.TMP)

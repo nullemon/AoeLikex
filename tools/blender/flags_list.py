@@ -104,6 +104,7 @@ def FLAGS_OF(g):
     add('carnatic', 'Arcot', 5, 'ours', 'flame', f.GREEN, (f.rampant, .22, 52, .48, L, dict(c=W, m=f.CREAM)), hem=W, head='ball')
     add('mysore', 'Mysore', 5, 'coins', 'swallow', f.CRIMSON, (f.sun, .33, 50, .7, 0, dict(rays=16, core=f.YELLOW)), hem=G, deco=babri(f), head='leaf', tassels=G)
     add('travancore', 'Travancore', 5, 'ours', 'rect', f.RED, (f.elephant, .5, 50, .66, L, dict(c=W, cloth=G, trim=f.CREAM)), hem=W, head='pot')
+    add('kayamkulam', 'Kayamkulam', 5, 'ours', 'rect', '#176a5c', None, hem=f.OCHRE, head='ball') # two plain colours, sea-green and ochre: no sign of this house is known to us that is not sacred
     add('sivaganga', 'Sivaganga', 5, 'ours', 'pennon', f.DGREEN, (f.swords, .22, 48, .5, 0), hem=f.RED, head='spear')
     add('persia', 'Persia', 5, 'known', 'triangle', f.YELLOW, (f.lionsun, .26, 58, .42, L, dict(sunc=f.RED)), hem=f.RED, head='spear')
     add('durrani', 'Durranis', 5, 'ours', 'triangle', f.BLACK, (f.sword, .24, 50, .5, 0), hem=f.CRIMSON, line=W, head='tug')
