@@ -541,3 +541,4 @@ AGAIN=4 OVER=1.5 python3 tools/blender/story_south.py render-out/story forestkin
 AGAIN=4 OVER=1.5 python3 tools/blender/story_hammir.py render-out/story hinduvat_story_3
 OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft saraighat_story_3
 AGAIN=4 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai2_truth_2
+mkdir -p render-out/boatdraft && for w in rivferry; do for d in 0 3 5; do SAMPLES=12 FR=0,4,8 python3 tools/blender/boats.py render-out/boatdraft $w:$d > render-out/boatdraft/$w-$d.log 2>&1 || exit 1; done; done
