@@ -890,3 +890,4 @@ mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall
 mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall2 gate_y_a4
 mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall2 gate_x_a2_fall
 mkdir -p render-out/bigwall2 && python3 tools/blender/rise.py render-out/bigwall2 gate_y_a2
+mkdir -p render-out/boats3 && for w in rivghurab:5; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
