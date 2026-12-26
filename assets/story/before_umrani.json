@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "umrani_story",
+   "parts": [
+    {
+     "picture": "shivaji_nr14_story_1",
+     "text": "You are <b>Prataprao Gujar</b>, first general of Shivaji Maharaj. For two nights you have ridden in secret, and now your horsemen stand all around <b>Bahlol Khan</b> at Umrani. He is a hard fighter and his Afghans will not run."
+    },
+    {
+     "picture": "shivaji_nr14_story_2",
+     "text": "But you hold the water, and it is April. The sun will fight for you."
+    },
+    {
+     "picture": "shivaji_nr14_story_3",
+     "text": "By evening he will send someone to talk. Think well about your answer. Your king writes sharp letters, and one day you may have to ride with what you decide."
+    }
+   ]
+  }
+ ]
+}

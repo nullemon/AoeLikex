@@ -1,0 +1,185 @@
+// Shivaji Maharaj, The Crown: The Lake and the Seven, Umrani in April 1673 and the pass of Nesari in February 1674. Facts and sources: docs/campaigns.md, section 14; the ground: docs/places/umrani.md.
+// Two battles on one land that has a closed strip between them. First: three waters in a dry stream; the enemy must drink, and so must your own horses, by turns. Then an army without its general: courage, and one voice.
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, station, leave, alive, over } from './kit.js';
+import { far, know, ping, go, near, calm } from './pratap_land.js';
+import { begin, tiles, tough, march } from './shivaji_land.js';
+import country from '../lands/umrani.js';
+
+const M = country.marks, LINE = tiles(M.Line), CAMP = tiles(M.Camp), WATER = [['the west pool', tiles(M.West), 2.2], ['the lake', tiles(M.Tank), 3.6], ['the east pool', tiles(M.East), 2.2]].map(([name, at, r]) => ({ name, ...at, r }));
+const ARMY = tiles(M.Army), PASS = tiles(M.Pass), NORTH = tiles(M.North), ENEMY = tiles(M.Enemy), THROUGH = [M.Enemy, [38, 43], M.Pass, [25, 31], M.Army, M.North], ROUND = [[24, 66], [9, 62], [0, 47], [2, 34], M.North]; // through the pass, and round the western end of the ridge
+const FORCE = { easy: 0.68, standard: 0.92, hard: 0.97 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty]));
+const EVENING = 330, DRINKS = { easy: 26, standard: 18, hard: 15 }; // seconds of sun; when so many of theirs have drunk, the sun fights for nobody any more
+const DRY = 100 / 165, SIP = 13, LOW = 30, AT = 4; // how fast a horse gets thirsty and drinks; below LOW it grows weak; so near the bank it can drink
+const RUSH = [[26, 1, 6], [62, 0, 7], [98, 2, 7], [134, -1, 8], [166, -1, 8], [200, 0, 6], [203, 2, 6], [240, -1, 10], [274, 1, 7], [277, -1, 7]]; // second, which water (-1: the one that is watched least), how many
+const VOICE = 26, HEARD = 13, NEAR = 7.5, BAD = 12; // seconds of breath between two calls; how far they carry; how near Hambirrao gives heart; so many of theirs on the road to Panhala lose the day
+const ADVANCE = [{ t: 6, n: 9 }, { t: 50, n: 12 }, { t: 96, n: 8, west: 6 }, { t: 144, n: 10, west: 6 }, { t: 194, n: 13, khan: 1, west: 5 }];
+const TENTS = [[-4, 3], [1, 5], [5, 2], [6, -3], [2, -6], [-1, 0]];
+const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
+const bank = (w, u) => far(u, w) < w.r + AT, shore = (w, u) => { const d = far(u, w) || 1, k = (w.r + 1.6) / d; return { x: w.x + (u.x - w.x) * k, y: w.y + (u.y - w.y) * k }; }; // the nearest bank
+const nearest = (u, list) => list.reduce((b, v) => (!b || far(u, v) < far(u, b) ? v : b), null);
+const mixed = (g, at, n) => [...put(g, 'bijapurhorse', 1, at.x, at.y, Math.ceil(n * 0.6), 4), ...put(g, 'spearman', 1, at.x + 1, at.y + 2, Math.floor(n * 0.25), 4), ...put(g, 'archer', 1, at.x - 1, at.y + 2, n - Math.ceil(n * 0.6) - Math.floor(n * 0.25), 4)];
+
+export const umrani = {
+  places: { LINE, CAMP, WATER, ARMY, PASS, NORTH, ENEMY, WEST: tiles([0, 47]), bank }, // for the practice players
+  names: ['Marathas', 'Bijapur'], flags: ['maratha', 'bijapur'], nobuild: true, notrain: true, weather: 'fair',
+  land: country.with({ starts: [M.Line, M.Camp], keep: (x, y) => Math.hypot(x - M.Camp[0], y - M.Camp[1]) > 11 && WATER.every((w) => Math.hypot(x + O - w.x, y + O - w.y) > w.r + 5) }),
+  story: 'You are <b>Prataprao Gujar</b>, first general of Shivaji Maharaj. For two nights you have ridden in secret, and now your horsemen stand all around <b>Bahlol Khan</b> at Umrani. He is a hard fighter and his Afghans will not run. But you hold the water, and it is April. The sun will fight for you. By evening he will send someone to talk. Think well about your answer. Your king writes sharp letters, and one day you may have to ride with what you decide.',
+  hint: 'Stand between the enemy and the water, and later keep the army together when its general is gone.',
+  truth: '<b>What happened at Umrani and Nesari:</b> after a long, thirsty day Prataprao let Bahlol Khan go, and Bahlol Khan came back. Chhatrapati Shivaji Maharaj wrote to his general in anger: win, or never show me your face again. In February 1674 Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died. A letter written at Shivaji Maharaj’s court a few weeks later says so. It names Anandrao as the man who rallied the army. Hambirrao became commander only in April; our battle brings him in earlier. Shivaji Maharaj mourned deeply, and Prataprao’s daughter later married his son Rajaram Maharaj. On 6 June 1674 Shivaji Maharaj was crowned at Raigad.',
+
+  setup(g) {
+    begin(g, { part: 1, sun: 0, drank: 0, n: 0 }); know(g, (x, y) => (x + y > 112 ? country.open(x, y) / 2 : 9));
+    clear(g, (e) => far(e, LINE) < 9 || far(e, CAMP) < 11 || far(e, ARMY) < 8 || far(e, PASS) < 5 || far(e, ENEMY) < 7 || WATER.some((w) => far(e, w) < w.r + 4));
+    for (const [x, y] of TENTS) calm(raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
+    put(g, 'prataprao', 0, LINE.x, LINE.y); put(g, 'anandrao', 0, LINE.x + 1, LINE.y - 1); put(g, 'marathahorse', 0, LINE.x - 1, LINE.y - 1, 38, 7);
+    for (const u of mine(g, 0)) { u.wet = 70 + (u.id * 37) % 31; if (u.def.hero) { u.maxHp = Math.round(u.maxHp * 1.5); u.hp = u.maxHp; } }
+    for (const u of station([...put(g, 'bahlolkhan', 1, CAMP.x, CAMP.y), ...put(g, 'bijapurhorse', 1, CAMP.x - 5, CAMP.y - 1, lot(g, 14), 4), ...put(g, 'spearman', 1, CAMP.x - 3, CAMP.y - 5, lot(g, 9), 5), ...put(g, 'matchlockman', 1, CAMP.x - 5, CAMP.y + 4, lot(g, 8), 4), ...put(g, 'elephant', 1, CAMP.x + 3, CAMP.y + 2, 2, 2)])) u.host = 1;
+  },
+
+  judge(g) {
+    tough(g, 1.05); mend(g); const T = g.task, dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 80;
+    const once = (key, text, bad) => { if (!(T.told ??= {})[key]) { T.told[key] = 1; say(g, text, bad); } };
+    if (T.part === 1) this.lake(g, T, dt, once); else if (T.part === 2) this.evening(g, T, dt, once); else this.pass(g, T, dt, once);
+  },
+
+  // ---- the day at the water
+  thirst(g, T, dt, sun = 1) {
+    for (const u of soldiers(g, 0)) {
+      const w = WATER.find((q) => bank(q, u)), fights = g.time - (u.lastHit || -99) < 3; u.wet = Math.max(0, Math.min(100, (u.wet ?? 100) + (w && !fights ? SIP : -DRY * sun) * dt));
+      if (u.wet < LOW && u.hp > u.maxHp * 0.3) u.hp -= u.maxHp * 0.011 * dt * (u.def.hero ? 0.4 : 1); else if (w && !fights && u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.035 * dt);
+      if (u.sent && u.wet > 95) { const b = u.sent; delete u.sent; if (far(u, b) > 2) g.cmdMove([u], b.x, b.y, true); }
+    }
+  },
+  lake(g, T, dt, once) {
+    const P = hero(g, 'prataprao', 'Prataprao Gujar'), us = soldiers(g, 0), foes = soldiers(g, 1), limit = DRINKS[g.difficulty]; T.sun = Math.min(1, g.time / EVENING);
+    if (!P) { T.end = 'prataprao'; g.over = 'defeat'; return; }
+    if (!mine(g, 0, 'anandrao').length) once('anandrao', 'Anandrao is wounded and rides away.', true); for (const u of mine(g, 0, 'anandrao')) if (u.fled) leave(g, u);
+    if (g.time > 3) once('m1', 'Good morning, Bahlol Khan. The water is behind us.'); if (g.time > 15) once('m2', 'Their horses can smell it. Hold the line.');
+    this.thirst(g, T, dt); if (us.filter((u) => u.wet < LOW + 12).length > 4) once('own', 'Our own horses are thirsty too. Let them drink by turns!', true);
+    const next = RUSH[T.n]; if (next && g.time > next[0]) {
+      T.n++; const watch = (w) => us.filter((u) => far(u, w) < 13).length, k = next[1] >= 0 ? next[1] : [0, 1, 2].reduce((a, b) => (watch(WATER[b]) < watch(WATER[a]) ? b : a)), w = WATER[k], from = { x: CAMP.x + (k === 2 ? 1 : k ? -6 : -2), y: CAMP.y + (k === 2 ? -9 : k ? -3 : 8) };
+      ping(g, w); say(g, `They are riding for ${w.name}!`, true); for (const u of mixed(g, from, lot(g, next[2]))) { u.goes = k; u.hp = Math.round(u.maxHp * (1 - 0.08 - 0.5 * T.sun)); }
+    }
+    for (const u of foes) {
+      if (u.host) { this.keeps(g, u, us, 9); continue; }
+      const w = WATER[u.goes ?? 1]; if (u.full) { if (far(u, CAMP) < 8) leave(g, u); else go(g, [u], CAMP); continue; }
+      if (far(u, w) < w.r + 2.6) { u.sips = (u.sips || 0) + dt; if (u.sips >= 4) { u.full = 1; T.drank++; u.order = null; if (T.drank === 1 || T.drank === Math.ceil(limit / 2)) { ping(g, w); say(g, T.drank === 1 ? 'Some of them have reached the water!' : 'Half of them have drunk. Drive them from the water!', true); } } else still(u); continue; }
+      const t = nearest(u, us.filter((v) => far(u, v) < u.def.range + 2.2 && !v.fled)); if (t && (u.id % 3 || far(t, u) < 1.6)) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else go(g, [u], shore(w, u)); // most fight whoever bars the way, the others press on
+    }
+    if (T.drank >= limit) { T.end = 'water'; g.over = 'defeat'; return; } if (us.length < 7) { T.end = 'few'; g.over = 'defeat'; return; }
+    if (g.time > EVENING) {
+      T.part = 2; T.since = g.time; for (const u of foes) if (!u.host) { u.goes = undefined; u.home = 1; u.order = null; }
+      const [r] = put(g, 'bijapurhorse', 1, CAMP.x - 8, CAMP.y); Object.assign(r, { fled: true, envoy: 1 }); T.tent = { x: LINE.x + 3, y: LINE.y + 1 }; say(g, 'Evening. A rider asks to speak to you.'); ping(g, r);
+    }
+  },
+  keeps(g, u, us, r) { // the main army stands at its tents, and beats off whoever comes too near
+    const t = nearest(u, us.filter((v) => far(v, u) < Math.max(u.def.range, 2) + 3 && far(v, CAMP) < 15 || far(v, CAMP) < r));
+    if (t) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else if (far(u, u.post) > 2.5) go(g, [u], u.post); else still(u);
+  },
+
+  // ---- the rider, and what follows
+  evening(g, T, dt, once) {
+    const us = soldiers(g, 0), foes = soldiers(g, 1), r = mine(g, 1).find((u) => u.envoy), P = hero(g, 'prataprao', 'Prataprao Gujar'); this.thirst(g, T, dt, 0.2);
+    if (!P) { T.end = 'prataprao'; g.over = 'defeat'; return; }
+    for (const u of foes) { if (u.home) { if (far(u, CAMP) < 7) leave(g, u); else go(g, [u], CAMP); } else if (u.host && T.choice !== 'fight' && !T.goes) this.keeps(g, u, us, 7); }
+    if (!T.choice) { if (r) { if (far(r, T.tent) > 2) go(g, [r], T.tent); else { if (!T.asks) { T.asks = g.time; say(g, 'He asks for his life and his army’s, and gives his word: never again against your king.'); } still(r); } } if (T.asks && g.time > T.asks + 90) this.act(g, 'truce'); return; }
+    if (r) { if (far(r, CAMP) < 9) leave(g, r); else go(g, [r], CAMP); }
+    if (T.choice === 'truce') { // he rides off to the east
+      const out = tiles([128, 62]); T.goes = 1; for (const u of foes) if (u.host) { u.scanT = 3; if (far(u, out) < 7) leave(g, u); else go(g, [u], out); }
+      if (g.time > T.chosen + 13) once('letter', 'A letter from the king: do not show me your face again until you have won.', true); if (g.time > T.chosen + 24) this.nesari(g, T);
+    } else { // sunset: he breaks through to the lake
+      const w = WATER[1], K = mine(g, 1, 'bahlolkhan')[0], out = tiles([44, 84]);
+      for (const u of foes) if (u.host && !u.home) {
+        u.drunk = (u.drunk || 0) + (far(u, w) < w.r + 4 ? dt : 0); if (u.drunk > 14 || g.time > T.chosen + 95) { u.scanT = 3; if (far(u, out) < 6) { T.off = (T.off || 0) + 1; leave(g, u); } else go(g, [u], out); continue; }
+        const t = nearest(u, us.filter((v) => far(u, v) < u.def.range + 3)); if (t && far(u, w) > w.r + 2) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else go(g, [u], shore(w, u));
+      }
+      if (K && K.fled) { K.scanT = 3; if (far(K, out) < 6) leave(g, K); else go(g, [K], out); }
+      if (us.length < 6) { T.end = 'few'; g.over = 'defeat'; return; }
+      if (!foes.some((u) => u.host) || g.time > T.chosen + 125) { T.broke ??= g.time; once('broke', 'Bahlol Khan has cut his way out. The ground is ours.'); if (g.time > T.broke + 8) once('letter', 'A letter from the king: do not show me your face again until you have won.', true); if (g.time > T.broke + 18) this.nesari(g, T); }
+    }
+  },
+
+  // ---- ten months later
+  nesari(g, T) {
+    const left = soldiers(g, 0).filter((u) => !u.def.hero).length, slain = T.choice === 'fight' ? Math.max(0, T.host - (T.off || 0)) : 0; for (const u of g.ents) if (u.kind === 'unit' && !u.dead) leave(g, u); g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; });
+    T.part = 3; T.t0 = g.time; T.wave = 0; T.gone = 0; T.passed = 0; T.k = T.choice === 'truce' ? 1.08 : Math.max(0.72, 1 - slain * 0.012); // let go in peace he comes with all his strength; after the fight at sunset with less
+    know(g, (x, y) => (x + y < 104 ? country.open(x, y) / 2 : 9)); 
+    put(g, 'hambirrao', 0, ARMY.x, ARMY.y); put(g, 'anandrao', 0, ARMY.x + 2, ARMY.y - 2); put(g, 'marathahorse', 0, ARMY.x + 1, ARMY.y + 1, 16 + Math.min(22, left), 6); put(g, 'mavala', 0, ARMY.x - 3, ARMY.y + 4, 14, 5); put(g, 'archer', 0, ARMY.x + 4, ARMY.y - 5, 8, 4);
+    for (const u of mine(g, 0)) { u.heart = 100; if (u.def.hero) { u.maxHp = Math.round(u.maxHp * 1.6); u.hp = u.maxHp; } }
+    const seven = [...put(g, 'prataprao', 0, ARMY.x + 6, ARMY.y + 3), ...put(g, 'marathahorse', 0, ARMY.x + 6, ARMY.y + 4, 6, 3)]; seven.forEach((u) => Object.assign(u, { fled: true, seven: 1 }));
+    for (const u of station([...put(g, 'bijapurhorse', 1, ENEMY.x - 2, ENEMY.y - 3, 12, 4), ...put(g, 'spearman', 1, ENEMY.x, ENEMY.y + 1, 6, 6)])) u.van = 1;
+    g.events.push({ type: 'tour', places: [ARMY, PASS, ENEMY, ARMY], stay: true }); say(g, 'Nesari, in February. Bahlol Khan has come back.');
+  },
+  pass(g, T, dt, once) {
+    const t = g.time - T.t0, H = hero(g, 'hambirrao', 'Hambirrao Mohite'), P = mine(g, 0, 'prataprao')[0], seven = mine(g, 0).filter((u) => u.seven); let us = soldiers(g, 0).filter((u) => !u.seven); const foes = soldiers(g, 1), van = foes.filter((u) => u.van);
+    if (!H) { T.end = 'hambirrao'; g.over = 'defeat'; return; }
+    if (t > 7) once('ride', 'Prataprao is riding out. Only six men are with him!', true);
+    if (!T.down) { // nobody can call him back
+      if (t > 5) for (const u of seven) { const e = nearest(u, van); if (e && far(u, e) < 5) { if (u !== P) u.fled = false; if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], e); T.met ??= g.time; } else this.ride(g, u); }
+      for (const u of van) { const e = nearest(u, seven.filter((v) => !v.fled)); if (e && far(u, e) < 9) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], e); } else still(u); }
+      if (T.met && (g.time > T.met + 16 || seven.length <= 1)) { for (const u of seven) leave(g, u); T.down = g.time; ping(g, ENEMY); say(g, 'All seven are down. Your army is losing courage.', true); for (const u of us) if (u !== H) u.heart = 22 + (u.id * 53) % 40; }
+      return;
+    }
+    const d = g.time - T.down; if (d > 5) once('voice', 'Hambirrao, they need a voice. Give them yours.');
+    // courage: it goes where the enemy is and Hambirrao is not
+    const all = mine(g, 0).filter((u) => u !== H && u.heart !== undefined); T.mean = 0;
+    for (const u of all) {
+      const close = far(u, H) < NEAR, foe = foes.some((v) => far(u, v) < 8); if (u.runs) {
+        if (far(u, H) < 5.5) { u.runs = 0; u.fled = false; u.heart = 50; u.order = null; continue; }
+        if (far(u, NORTH) < 4) { leave(g, u); T.gone++; continue; } go(g, [u], NORTH); continue;
+      }
+      u.heart = Math.max(0, Math.min(100, u.heart + (close ? 3.2 : foe ? -1.7 : -0.45) * dt)); T.mean += u.heart;
+      if (u.heart <= 0 && u.def.hero) u.heart = 20; else if (u.heart <= 0) { u.runs = 1; u.fled = true; u.order = null; if (!T.told.run) once('run', 'Our men are running! Ride to them, Hambirrao, before they are over the hill.', true); }
+    }
+    us = soldiers(g, 0); T.mean /= Math.max(1, us.length - 1); T.runs = all.filter((u) => u.runs && !u.dead).length;
+    // Bahlol Khan's advance
+    const w = ADVANCE[T.wave]; if (w && d > w.t + 6) {
+      T.wave++; if (T.wave === 1) for (const u of van) { u.van = 0; u.way = 1; }
+      const n = Math.round(lot(g, w.n) * T.k), one = put(g, 'bijapurhorse', 1, ENEMY.x, ENEMY.y + 4, Math.ceil(n * 0.5), 5).concat(put(g, 'spearman', 1, ENEMY.x + 2, ENEMY.y + 7, Math.ceil(n * 0.25), 5), put(g, 'archer', 1, ENEMY.x - 3, ENEMY.y + 6, Math.ceil(n * 0.25), 5)); for (const u of one) u.way = 1;
+      if (w.west) { const at = tiles([24, 66]); for (const u of put(g, 'bijapurhorse', 1, at.x, at.y, Math.round(lot(g, w.west) * T.k), 4)) u.way = 2; ping(g, tiles([9, 62])); say(g, T.wave === 3 ? 'Riders are coming round the western hill!' : 'More riders round the western hill!', true); }
+      if (w.khan) { for (const u of put(g, 'bahlolkhan', 1, ENEMY.x, ENEMY.y + 3)) u.way = 1; ping(g, ENEMY); say(g, 'Bahlol Khan himself is in the pass!', true); } else if (!w.west) { ping(g, ENEMY); say(g, T.wave === 1 ? 'Now they are coming through the pass.' : 'The next body is in the pass.', true); }
+    }
+    for (const u of foes) { if (!u.way || u.fled) continue; if (far(u, NORTH) < 4) { leave(g, u); T.passed++; if (T.passed === 1) once('road', 'Some of them are past us, on the road to Panhala!', true); continue; }
+      const e = nearest(u, us.filter((v) => far(u, v) < u.def.range + 4.5)); if (e) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], e); } else { if (u.order && u.order.t === 'attack') u.order = null; march(g, [u], u.way === 2 ? ROUND : THROUGH, false); } }
+    // a body beaten back gives heart
+    const alive_ = foes.filter((u) => u.way).length; if (T.wave && alive_ <= 3 && T.calm !== T.wave && d > ADVANCE[T.wave - 1].t + 16) { T.calm = T.wave; for (const u of us) if (u.heart !== undefined) u.heart = Math.min(100, u.heart + 18); if (T.wave < ADVANCE.length) say(g, 'They fall back. The men are breathing again.'); }
+    const K = mine(g, 1, 'bahlolkhan')[0]; T.foe = alive_;
+    if (T.wave >= ADVANCE.length && (!K || K.fled || alive_ <= 5)) { g.over = 'victory'; return; }
+    if (us.length < 9) { T.end = 'broken'; g.over = 'defeat'; } else if (T.passed >= BAD) { T.end = 'road'; g.over = 'defeat'; }
+  },
+  ride(g, u) { const way = [M.Army, [25, 31], M.Pass, [38, 43], M.Enemy]; if (u.order && u.order.t === 'attack') return; u.leg ??= 1; while (u.leg < way.length - 1 && far(u, tiles(way[u.leg])) < 3.5) { u.leg++; u.order = null; } if (!u.order) { const p = tiles(way[u.leg]); g.cmdMove([u], p.x, p.y, false); } },
+
+  acts(g) {
+    const T = g.task; if (T.part === 1) { const n = soldiers(g, 0).filter((u) => u.wet < 60 && !u.sent).length; return n ? [{ key: 'drink', label: `Let the thirsty drink (${n})` }] : []; }
+    if (T.part === 2) return T.asks && !T.choice ? [{ key: 'truce', label: 'Let him go on his word' }, { key: 'fight', label: 'No. Let him fight' }] : [];
+    return T.down && !(g.time < T.voice + VOICE) ? [{ key: 'voice', label: 'Give them your voice' }] : [];
+  },
+  act(g, key) {
+    const T = g.task, us = soldiers(g, 0);
+    if (key === 'drink' && T.part === 1) for (const u of us) { if (u.wet < 60 && !u.sent) { const w = nearest(u, WATER), p = shore(w, u); u.sent = { x: u.x, y: u.y }; g.cmdMove([u], p.x, p.y, false); } }
+    if ((key === 'truce' || key === 'fight') && T.part === 2 && T.asks && !T.choice) {
+      T.choice = key; T.chosen = g.time; T.host = soldiers(g, 1).filter((u) => u.host).length;
+      if (key === 'truce') say(g, 'Bahlol Khan gives his word, and his army marches away to the east.'); else { say(g, 'The sun goes down, and he comes with everybody he has!', true); for (const u of soldiers(g, 1)) if (u.host && u.type !== 'bahlolkhan') u.hp = Math.round(u.hp * 0.42); }
+    }
+    if (key === 'voice' && T.part === 3 && T.down && !(g.time < T.voice + VOICE)) {
+      const H = mine(g, 0, 'hambirrao')[0]; if (!H) return; T.voice = g.time; ping(g, H); T.calls = (T.calls || 0) + 1;
+      for (const u of mine(g, 0)) if (u.heart !== undefined && far(u, H) < HEARD) { u.heart = Math.min(100, u.heart + 34); if (u.runs) { u.runs = 0; u.fled = false; u.order = null; } }
+    }
+  },
+
+  tasks(g) {
+    const T = g.task, us = soldiers(g, 0), P = mine(g, 0, 'prataprao')[0], H = mine(g, 0, 'hambirrao')[0], man = (name, u) => ({ text: `${name}${health(u)}`, bar: u ? u.hp / u.maxHp : 0 });
+    if (T.part === 1) return [{ text: `Hold until evening: ${clock(Math.max(0, EVENING - g.time))}`, bar: g.time / EVENING }, { text: `Enemies who drank: ${T.drank} of ${DRINKS[g.difficulty]}`, bar: T.drank / DRINKS[g.difficulty], bad: T.drank > DRINKS[g.difficulty] / 2 }, `Thirsty horses of yours: ${us.filter((u) => u.wet < LOW + 12).length} of ${us.length}`, man('Prataprao Gujar', P)];
+    if (T.part === 2) return [!T.choice ? 'Decide on his truce' : T.choice === 'truce' ? 'Bahlol Khan marches away' : 'Hold the lake at sunset', man('Prataprao Gujar', P)];
+    if (!T.down) return ['Prataprao rides out', man('Hambirrao Mohite', H)];
+    return [`Bodies still to come: ${ADVANCE.length - T.wave}`, { text: 'Courage of the army', bar: (T.mean || 0) / 100, bad: T.mean < 35 }, ...(T.runs ? [{ text: `Men running away: ${T.runs}`, bad: true, bar: T.runs / us.length }] : []), ...(T.passed ? [`Enemies past you: ${T.passed} of ${BAD}`] : []), ...(g.time < T.voice + VOICE ? [{ text: 'He draws breath', bar: (g.time - T.voice) / VOICE }] : []), man('Hambirrao Mohite', H)];
+  },
+  risks: (g) => { const T = g.task; return T.part < 3 ? [alive('Prataprao Gujar', mine(g, 0, 'prataprao')[0])] : [alive('Hambirrao Mohite', mine(g, 0, 'hambirrao')[0]), T.gone > 0 && { text: `Men gone ${T.gone}`, bad: true, more: true }]; },
+  rings(g) { const T = g.task; if (T.part === 1) return WATER.map((w, k) => ({ x: w.x, y: w.y, r: w.r + AT, bad: soldiers(g, 1).some((u) => u.goes === k && !u.full) })); const H = mine(g, 0, 'hambirrao')[0]; return T.part === 3 && T.down && H ? [{ x: H.x, y: H.y, r: NEAR }] : []; },
+  night: (g) => { const T = g.task; return T.part === 1 ? over(g, EVENING - 50, 1e9, 160) * 0.5 : T.part === 2 ? Math.min(0.6, 0.16 + (g.time - T.since) / 240) : 0; },
+
+  ending(g) {
+    const T = g.task; if (g.over === 'victory') return ['Bahlol Khan turns back', 'The army stands, and Bahlol Khan turns back. Seven saddles are empty tonight.'];
+    return { prataprao: ['Prataprao is struck down', 'Nobody holds the line at the water any more, and Bahlol Khan’s horses drink.'], water: ['They have reached the water', 'Bahlol Khan’s horses have drunk. Now the sun fights for nobody, and his army is the stronger one.'], few: ['Too few', 'There are too few riders left to stand between an army and its water.'] }[T.end] || ['The army breaks up', 'Without its general the army has broken up. The road to Panhala lies open to Bahlol Khan.'];
+  },
+};

@@ -1,0 +1,25 @@
+{
+ "pages": [
+  {
+   "voice": "narrai_story",
+   "parts": [
+    {
+     "picture": "narrai_story_1",
+     "text": "You are <b>Rani Durgavati</b>. Asaf Khan, one of Padshah Akbar’s governors, has come with ten thousand horsemen. At first you had only five hundred men."
+    },
+    {
+     "picture": "narrai_story_2",
+     "text": "Your minister Adhar advised you to wait. You answered that it is better to die with honour than to live in shame. Now about five thousand have gathered."
+    },
+    {
+     "picture": "narrai_story_3",
+     "text": "Here at Narrai there are high hills all round, and two rivers, the Gaur and the Narmada. The way in is one narrow gorge."
+    },
+    {
+     "picture": "narrai_story_4",
+     "text": "His cannon are still on the road. Today he has none. Use today."
+    }
+   ]
+  }
+ ]
+}

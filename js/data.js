@@ -765,6 +765,24 @@ export const UNITS = {
     brief: 'He holds Panhala for Bijapur.',
     desc: 'He holds Panhala for Bijapur, and comes out sword in hand when the trumpets sound.',
   },
+  bahlolkhan: {
+    name: 'Bahlol Khan', art: 'savar', hp: 620, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: true, // he outlived both battles: beaten, he turns back
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'General of Bijapur. His Afghans do not run.',
+    desc: 'General of Bijapur. A hard fighter, and his Afghans stay with him to the last.',
+  },
+  anandrao: {
+    name: 'Anandrao', art: 'marathahorse', hp: 440, atk: 16, armor: 2, range: 0.7, cooldown: 1.3, speed: 4, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'Leads the riders at Prataprao’s side.',
+    desc: 'Leads the riders at Prataprao’s side. Calm when others are not.',
+  },
+  hambirrao: {
+    name: 'Hambirrao Mohite', art: 'marathahorse', hp: 600, atk: 19, armor: 3, range: 0.7, cooldown: 1.3, speed: 4, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'His voice holds the army together.',
+    desc: 'His voice holds the army together. Frightened men take courage near him, and those who run turn round.',
+  },
   camelgun: {
     name: 'Camel Gun', art: 'mughalbow', hp: 110, atk: 26, armor: 1, range: 7.5, cooldown: 5, speed: 2.2, los: 9, pop: 2,
     cls: 'archer', cost: {}, time: 1, radius: 0.42, space: 0.75, projectile: 'ball', sound: 'matchlock', bonus: { cav: 1.4 },

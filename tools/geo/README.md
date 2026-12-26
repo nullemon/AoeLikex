@@ -45,6 +45,7 @@ Measured heights become the land of a mission: hills nobody can climb, slopes, v
 | `open`, `shut` | ground that is open or closed whatever the heights say. Shapes: `{"line": [...], "width": 6}`, `{"area": [three or more places]}`, `{"at": place, "r": 5}` |
 | `level` | `{"area": [...], "to": 580, "cut": true}`: the height of ground that has changed since (modern lake, dam, quarry); `cut` only lowers |
 | `river` | `line` in the direction it flows; `width` in tiles: as narrow as the fighting allows, 2 to 3 for a small river, or its bends disappear; `ford` places, `fordwide` (7); `bed`: `"dry"` for a stream without water; `bank` (1.2) |
+| `upper` | `{"of": "nesari", "at": -2, "band": 3}`: above that step down the screen (0 is the middle) lies another place, cut from its own recipe of the same `size` and `km`; a closed strip lies between them. `at()` and `where()` count for the lower place only |
 | `lake` | shapes of standing water, such as a tank |
 | `road` | `line`; `clear`: so many tiles are always open along it |
 | `follow` | for rivers and roads, between the places given: `"valley"` keeps to the lowest ground, `"easy"` to the easiest walking. Without it: straight lines, for a course known from an old map |
