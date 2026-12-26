@@ -28,6 +28,7 @@ export const sinhagad = {
     begin(g, { up: 0, rope: 0, snap: 0, seen: 0, loud: 0, open: 0, said: 0, n: 0, waver: 0 }); know(g, (x, y) => rock.open(x, y) / 2);
     clear(g, (e) => far(e, HALL) < 7 || far(e, GATE) < 6 || far(e, FOOT) < 8 || far(e, TOP) < 5 || far(e, WAIT) < 6 || HUTS.some(([x, y]) => far(e, tiles([x, y])) < 5));
     g.addBuilding('gate_x', 1, O + 67, O + 41, true); for (const x of [65, 66, 71, 72, 73]) if (g.canPlace(1, 'wall', O + x, O + 41, true)) g.addBuilding('wall', 1, O + x, O + 41, true);
+    clear(g, (e) => Math.abs(e.y - O - 41.5) < 1.6 && e.x > O + 57 && e.x < O + 82); for (let x = 58; x < 80; x++) if (g.map.block[g.map.idx(O + x, O + 41)] && !g.map.occ[g.map.idx(O + x, O + 41)]) g.addBuilding('wall', 1, O + x, O + 41, true); // on over the bare rock, where nobody can walk anyway
     for (const e of g.ents) if (e.type === 'gate_x' || e.type === 'wall') { calm(e); e.door = e.type === 'gate_x' ? 1 : 0; }
     calm(raise(g, 'town', 1, Math.round(HALL.x) - 2, Math.round(HALL.y) - 2)).style = 2; calm(raise(g, 'storehouse', 1, O + 53, O + 62)).style = 2;
     HUTS.forEach(([x, y, men], k) => { for (const d of [-3, 1]) { const b = calm(raise(g, 'house', 1, O + x + d, O + y - 3)); if (b) b.style = 2; } for (const [type, n] of Object.entries(men)) for (const u of station(put(g, type, 1, O + x, O + y + (type === 'matchlockman' ? 3 : 1), many(g, n), 4))) u.hut = k + 1; });
