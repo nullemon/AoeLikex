@@ -48,9 +48,10 @@ export const maski = {
 
   judge(g) {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'rajendra', 'Emperor Rajendra Chola'), done = (end, how) => { T.end = end; g.over = how; }, t = g.time; mend(g);
-    lead(g, K); // he does not fight alone: see chola_lead.js
+    lead(g, K); lead(g, mine(g, 0, 'rajarajanarendra')[0]); // he does not fight alone: see chola_lead.js
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = mine(g, 1), N = mine(g, 0, 'rajarajanarendra')[0];
     if (!K) return done('king', 'defeat'); if (!T.throne && (!N || N.fled)) return done('nephew', 'defeat');
+    if (N && !T.throne && N.hp < N.maxHp * 0.65) once('prince', 'Prince Rajaraja Narendra is in danger. Without him Vengi has no king: bring him behind the men!', N, true);
     for (const u of us) if (u.hp < u.maxHp && !u.def.hero && t - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006); // rest heals
     if (t > 3) once('two', 'Two messengers at once, one from the east and one from the west.', CAMP); if (t > 11) once('asks', 'Araiyan Rajarajan has reached Vengi. He asks for the spare troops.', ARAIYAN); if (t > 24 && !T.going && T.where === 'west' && !T.sent) once('button', 'The spare troops wait on the road behind the emperor. One order sends them east.', SPARE);
 
@@ -117,14 +118,14 @@ export const maski = {
     out.push(T.turned ? { text: 'Drive King Jayasimha back over the river: done', bar: 1 } : T.main ? { text: `Drive King Jayasimha back over the river: ${T.south} of his men`, bad: true } : { text: `Drive King Jayasimha back over the river: he crosses in ${clock(Math.max(0, MAIN[lvl] - t))}`, bad: MAIN[lvl] - t < 60 });
     out.push({ text: T.going ? `Spare troops: on the way ${T.going}${T.road.length ? `, ${T.road.length} on the road` : ''}` : `Spare troops: ${T.spare || 0}, ${T.where === 'west' ? 'at the river' : 'at Vengi'}` });
     if (T.past) out.push({ text: `Enemies on the road south: ${T.past} of ${PASTS[g.difficulty]}`, bad: true, bar: T.past / PASTS[g.difficulty] });
-    out.push({ text: `Keep Emperor Rajendra Chola alive${K ? ` (${Math.round((K.hp / K.maxHp) * 100)}%)` : ''}`, bar: K ? K.hp / K.maxHp : 0 }); return out;
+    out.push({ text: `Protect Emperor Rajendra Chola${K ? ` (${Math.round((K.hp / K.maxHp) * 100)}%)` : ''}`, bar: K ? K.hp / K.maxHp : 0 }); return out;
   },
   risks: (g) => { const K = mine(g, 0, 'rajendra')[0], N = mine(g, 0, 'rajarajanarendra')[0]; return [...(K ? [alive('Emperor Rajendra Chola', K)] : []), ...(N && !g.task.throne ? [alive('Prince Rajaraja Narendra', N)] : [])]; },
 
   ending(g) {
     if (g.over === 'victory') return ['Both roads are held', 'The emperor’s nephew was king in Vengi, and King Jayasimha was back beyond the river. Now both roads were quiet.'];
     if (g.task.end === 'king') return ['Emperor Rajendra Chola is wounded', 'Emperor Rajendra Chola was wounded at the ford, and his guards carried him from the field. Now both roads were open to his enemies. Keep him behind your spearmen when King Jayasimha’s whole army crosses.'];
-    if (g.task.end === 'nephew') return ['Vengi is lost', 'One of the two roads was lost, and the other was no use without it. Move the reserve sooner.'];
+    if (g.task.end === 'nephew') return ['Prince Rajaraja Narendra is wounded', 'Prince Rajaraja Narendra was wounded before Vengi and carried away, and there was nobody left to put on its throne. Keep him behind the men until the half brother has left the town.'];
     return ['The river is lost', 'King Jayasimha’s men were on the road south, and nobody stood behind the emperor. The spare troops must be back before the whole army crosses.'];
   },
 };

@@ -9,7 +9,7 @@
   "goals": [
    "Burn ten warships on the beach",
    "Leave the huts of the fishermen alone",
-   "Keep Emperor Rajaraja Chola alive"
+   "Protect Emperor Rajaraja Chola"
   ],
   "messages": [
    "The last hill. Down there is the sea.",
@@ -52,7 +52,7 @@
    "Too few of the Cholas were left to carry a torch. Do not fight the crews for longer than the fire needs.",
    "Too many reached the water",
    "The Chola emperor. The battle is lost with him.",
-   "The Chola emperor, three years on the throne. If he falls, all is lost. Left in peace, his wounds heal slowly.",
+   "The Chola emperor, three years on the throne. If he is carried wounded from the field, the day is lost. Left in peace, his wounds heal slowly.",
    "Sailor of the Fleet",
    "He wants his ship in the water, not a fight.",
    "He sleeps beside his ship and knows every plank of it. He wants it in the water, not a fight.",
@@ -72,10 +72,15 @@
    "The watch fires burned",
    "A watch fire on the hill woke every crew before the Cholas reached the sand, and too many ships were pushed into the water. Next time go through the dark between the fires, and strike at all three beaches together.",
    "The Chola emperor, three years on the throne. If he is carried wounded from the field, the day is lost. Left in peace, his wounds heal slowly.",
-   "Nobody is stopping the crews at {n}. Send men there at once!"
+   "Nobody is stopping the crews at {n}. Send men there at once!",
+   "The crews sleep while it is dark. Bring your men before all three beaches, and strike at all three together.",
+   "To burn a warship, choose men with swords or spears and click on it with the right button. Arrows hardly harm a hull.",
+   "The crews get up at first light, in {n}",
+   "Ships being pushed: {n}, the first is afloat in {n}",
+   "Too many ships reached the water, and there they were stronger than the Cholas. Most of them left from {n}. Next time send men to all three beaches: where nobody comes, the crews push out one ship after another."
   ],
   "won": "The beach was full of smoke, and no warship was left. In the evening the fishermen went out as usual.",
-  "lost": "Too many ships reached the water, and there they were stronger than the Cholas. Next time come earlier and go to the boats first.",
+  "lost": "Too many ships reached the water, and there they were stronger than the Cholas. Most of them left from the western beach. Next time send men to all three beaches: where nobody comes, the crews push out one ship after another.",
   "truth": "<b>What happened at Kandalur Salai:</b> Emperor Rajaraja Chola’s inscriptions praise this victory in one very short sentence: “who destroyed Kandalur Salai”. They say it again and again, and they do not explain it. A stone found in 2009 says more: that he split a ship of the Chera king in two and destroyed boats there. What a salai was is still argued: a roadstead for ships, a hall, a house where Brahmins were fed, or a place where young men learned to fight. Where it lay is argued too. Most scholars put it in today’s Thiruvananthapuram; the game puts it on the bay of Vizhinjam, a little to the south, which is a second opinion. It was his first great victory, and later kings of his house took over the sentence.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rajaraja_I"
@@ -93,10 +98,10 @@
   "nr": 2,
   "title": "The Guest Who Was a King",
   "when": "Vengi, about 1000",
-  "story": "For years a guest had been living at the Chola court. He was Prince Saktivarman, and he should have been king of Vengi. Jata Choda Bhima killed his father, says the family, and took the land. Emperor Rajaraja Chola liked his guest. He liked the thought of a friend on the rich rivers of the north even better. Bhima was a hard fighter, and the people there had got used to him. Bring Saktivarman home. He must arrive alive, and the people must see a king, not a man whom an army has brought along.",
+  "story": "For years a guest had been living at the Chola court. He was Prince Saktivarman, and he should have been king of Vengi. Jata Choda Bhima killed his father, says the family, and took the land. Emperor Rajaraja Chola liked his guest. He liked the thought of a friend on the rich rivers of the north even better. Bhima was a hard fighter, and the people there had got used to him. Now Prince Saktivarman was to go home. He had to arrive safely, and the people had to see a king, not a man whom an army had brought along.",
   "hint": "Let Saktivarman be seen in every village, but keep him behind your soldiers when Bhima attacks.",
   "goals": [
-   "Bring Prince Saktivarman alive to the hall of Vengi",
+   "Bring Prince Saktivarman safely to the hall of Vengi",
    "Win three villages for him",
    "Beat the army of Jata Choda Bhima"
   ],
@@ -176,12 +181,12 @@
   "nr": 3,
   "title": "The River Behind Him",
   "when": "The Tungabhadra, about 1003 to 1008",
-  "story": "North of the river Tungabhadra began the land of King Satyashraya of the Western Chalukyas. Emperor Rajaraja Chola had crossed it. His elephants were the best in the south, and at first nobody could stop them. Now he was far from home, the carts were heavy with what the army had taken, and behind him lay the river. King Satyashraya had gathered his spearmen. They had learnt to open their ranks and let an elephant run through. Show King Satyashraya the strength of the Cholas once. Then bring the men back over the water.",
+  "story": "North of the river Tungabhadra began the land of King Satyashraya of the Western Chalukyas. Emperor Rajaraja Chola had crossed it. His elephants were the best in the south, and at first nobody could stop them. Now he was far from home, the carts were heavy with what the army had taken, and behind him lay the river. King Satyashraya had gathered his spearmen. They had learnt to open their ranks and let an elephant run through. Emperor Rajaraja Chola wanted to show him the strength of the Cholas once. Then the men had to come back over the water.",
   "hint": "Send elephants and foot soldiers together against the spears, then hold the ford until all are across.",
   "goals": [
    "Beat the army of King Satyashraya",
    "Bring half of the army back over the river",
-   "Keep Emperor Rajaraja Chola alive"
+   "Protect Emperor Rajaraja Chola"
   ],
   "messages": [
    "The river is behind us now. Remember the ford.",
@@ -232,7 +237,7 @@
   ],
   "unsure": [
    "How many campaigns there were between 1003 and 1008, and in which of them Rajaraja himself took part.",
-   "The number in the stone is given as 900,000 or 955,000; the inscription names Rajendra as the leader.",
+   "The number in the stone is given as 900,000 or 955,000; the inscription gives a row of titles. The first translator took them for Emperor Rajaraja Chola, others for Prince Rajendra Chola.",
    "How the Chalukya spearmen fought is invented for the game.",
    "Where the armies crossed the river is not known."
   ]

@@ -127,7 +127,7 @@ export class UI {
     box.appendChild(d);
     d.keep = stay >= 9000; const most = innerHeight < 520 ? 1 : innerHeight < 900 ? 2 : 3;
     while (box.children.length > most) ([...box.children].find((c) => !c.keep && c !== d) || box.firstChild).remove();
-    setTimeout(() => d.remove(), stay);
+    const wait = (left) => setTimeout(() => { if (left <= 0) d.remove(); else wait(this.app.paused && this.app.game && !this.app.game.over ? left : left - 200); }, 200); wait(stay); // while the game is paused, its messages stay
   }
 
   // "Show me": the view glides to a place (the renderer's own gliding, js/render.js tour) and a ring opens there.
