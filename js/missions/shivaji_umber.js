@@ -29,7 +29,7 @@ export const umberkhind = {
   setup(g) {
     begin(g, { s: FOOT + 1, sign: 0, heart: 100, held: [0, 0, 0], out: 0, said: 0, truce: 0, n: 0, dead: 0, carts: 0, push: 0, thirst: 0 }); g.players[0].age = 3; know(g, (x, y) => gorge.open(x, y) / 2);
     clear(g, (e) => { for (let s = 0; s < BAR + 4; s += 1.5) if (far(e, along(s)) < 2.6) return true; return far(e, SPRING) < 3 || far(e, BLOCK) < 6; });
-    for (const [x, y] of barrier()) if (g.canPlace(0, 'wall', x, y, true)) { const w = g.addBuilding('wall', 0, x, y, true); w.style = 1; w.maxHp = w.hp = 260; w.log = 1; }
+    for (const [x, y] of barrier()) if (g.canPlace(0, 'wall', x, y, true)) { const w = g.addBuilding('wall', 0, x, y, true); w.style = 7; w.maxHp = w.hp = 260; w.log = 1; }
     PARTS.forEach((men, k) => {
       const at = along(Math.max(1, g.task.s - k * GAP)); for (const [type, n] of Object.entries(men)) for (const u of put(g, type, 1, at.x, at.y, many(g, n), 3)) { u.part = k; u.hp = Math.round(u.maxHp * WEARY); }
       if (k === 2) for (let q = 0; q < 4; q++) { const p = along(g.task.s - k * GAP - 3 + q * 2, q % 2 ? 1 : -1); for (const type of ['supplycart', 'carter']) for (const u of put(g, type, 1, p.x, p.y)) { u.fled = true; u.part = k; u.lag = 3 - q * 2; } }
