@@ -517,3 +517,4 @@ mkdir -p render-out/packload && python3 tools/blender/packox.py render-out/packl
 AGAIN=2 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story delhi_story_2
 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story pataliputra_truth_3
 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story seleucus_truth_3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes chandragupta:2
