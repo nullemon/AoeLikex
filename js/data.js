@@ -1221,6 +1221,19 @@ export const UNITS = {
     brief: 'He wants his ship in the water, not a fight.',
     desc: 'He sleeps beside his ship and knows every plank of it. He wants it in the water, not a fight.',
   },
+  // The War Gate (srivijaya). Stand-ins until their own pictures are there: the guardsman for the king, the supply cart for the gate on its rollers.
+  sangrama: {
+    name: 'King Sangrama Vijayottunggavarman', art: 'guardsman', hp: 520, atk: 13, armor: 3, range: 0.6, cooldown: 1.5, speed: 2.4, los: 8, pop: 1, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.32, space: 0.5, bonus: {},
+    brief: 'King of Srivijaya. He is taken, not killed.',
+    desc: 'King of Srivijaya and lord of the straits. He fights before his own gate. When his guard is beaten he gives up his sword: he is taken, not killed.',
+  },
+  wargateload: { // nobody strikes at it: it moves only while soldiers walk beside it
+    name: 'The War Gate on Rollers', art: 'supplycart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 0.48, los: 4, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.5, space: 0.7,
+    brief: 'Moves only with soldiers beside it.',
+    desc: 'The jewelled gate of the king, taken down and laid on rollers. It moves to the ships only while soldiers walk beside it.',
+  },
 };
 
 export const BUILDINGS = {
@@ -1383,6 +1396,22 @@ BUILDINGS.fisherhut = {
   name: 'Fisherman’s Hut', art: 'house', size: 2, hp: 220, cost: {}, time: 10, los: 2, armor: 1, passive: true,
   brief: 'People who have done nothing sleep here.',
   desc: 'Palm leaves over a frame of bamboo. People who have done nothing sleep here. Leave it alone.',
+};
+// The War Gate (srivijaya, js/missions/rajendra_sea.js). Stand-ins: the covered trench for a ship, the city gate for the war gate, the Great Stupa for a monastery.
+BUILDINGS.cholaship = {
+  name: 'Chola Ship on the Bank', art: 'trench_x', size: 2, hp: 1100, cost: {}, time: 10, los: 3, armor: 1, passive: true,
+  brief: 'Empty, bow on the mud. Without the ships nobody goes home.',
+  desc: 'A sea-going ship of the Chola fleet, its bow on the mud of the river bank and nobody in it. Without the ships nobody goes home.',
+};
+BUILDINGS.wargate = {
+  name: 'Jewelled War Gate', art: 'gate_x', size: 4, w: 4, h: 1, hp: 900, cost: {}, time: 1, los: 3, armor: 9, passive: true,
+  brief: 'It is taken down, not broken.',
+  desc: 'The Vidyadhara Torana, the jewelled gate through which the kings of Srivijaya went to war. It is taken down piece by piece, not broken.',
+};
+BUILDINGS.vihara = {
+  name: 'Monastery', art: 'wonder_a2', size: 6, hp: 4000, cost: {}, time: 1, los: 3, armor: 9, passive: true,
+  brief: 'Nobody touches it.',
+  desc: 'Monks from many countries study here. Nobody touches it, and no soldier has any business on its ground.',
 };
 BUILDINGS.trench_y = { ...BUILDINGS.trench_x };
 BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
