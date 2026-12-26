@@ -488,3 +488,4 @@ mkdir -p render-out/gold && python3 tools/blender/stages.py render-out/gold iron
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story bareearth_truth_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story granaries_truth_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story risthal_truth_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story sondani_truth_3
