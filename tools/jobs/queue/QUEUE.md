@@ -50,3 +50,9 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
    - Write in station/credits.md how long one picture takes, and one line at the end.
 
 **`13_big.patch.gz` (md5 c76e7dc9883b06719da21898859ef676): one patch in place of 04, 07, 08, 09 and 10**, for everybody who mends battles: the coming release as it stands (big lands, statistics page, Royal Hall, Vidyapitha, the battle mends of share A and C) on commit 4b49140 or later: `gzip -dc tools/jobs/queue/13_big.patch.gz | git apply`. Pictures are left out (new ones are missing in the browser, tests in node are not touched by that). Not in it: the villages (11), the map seams.
+
+14. `big` (test station: **the most important entry now**. Stop `villages` after part a), its base is old and a newer patch comes; begin here at once; `intel-low` keeps its quiet time in between): the coming release. Commit f0589cb or later, then `gzip -dc tools/jobs/queue/13_big.patch.gz | git apply`, then `python3 tools/stamp.py`. Pictures of the new halls and figures are missing here; files not found under assets/ do not count.
+   - a) every battle, Medium, seeds 1 to 3: good plan and no orders. Doing nothing must win nowhere. List first what loses more than in `whole` b), then what wins less than 2 of 3, with the reason.
+   - b) the tests `hall_court`, `vidya`, `improve`, `leaders`, `orders`, `panels`, `texts`, `tally`, `campaign`, `quiet`, `played`, `levels`, `siege`, `walls`, `herds`, `mended`, each with enough time.
+   - c) good plan on Easy and Hard, seed 1, every battle: no error, no battle that never ends. Ponda and Kanchi on Hard: seeds 1 to 5.
+   Report `station/big.md` in pieces, a) first; first line: can it go online, yes or no, and what stands against it. The map seams and one more patch with battle mends come on top; only those battles will be tested again.
