@@ -613,14 +613,14 @@ My swordsmen stood about two hundred points from the gate, and the ring is nearl
 **3.12. Small things.**
 - Raichur: "**Twenty** Portuguese with long guns" and the panel says "Marksmen: **10**".
 - Raichur: "loaded, **1 men** in". "Bijapur's line: 1 men". Udayagiri: "1 guards".
-- Raichur: the seven guns that you took disappear soon after, and so does the prize.
+- Raichur: the guns that you took disappear soon after.
 - Raichur: my men run after the enemy into the next ring by themselves.
 - Udayagiri: 7 stonecutters are gone, and the ending says "1 units lost". Also "1 units" itself.
 - Udayagiri, last second: the panel says "Beat the men at the gate", and the message says that nobody lifts a sword.
 
 **What is really good.** Raichur: the volley, the men who run and come back, the clock of the empty guns, the charge
 (`third-raichur-charge.jpg`), and "They are running into the river. Enough! Let them go." Kondavidu: the night, the noise
-at the ditch, "Hooves on the stones! They have heard it", and that a quiet ditch gives the prince 12 guards and not 8.
+at the ditch, "Hooves on the stones! They have heard it", and that every mistake before the door gives the prince more guards.
 Udayagiri: the stones that hit if no shields are there, the road that grows rock by rock (`third-udayagiri-rock-5.jpg`),
 and "The road is wide enough for an elephant now". The true parts at the end are honest about the dead and the robbery.
 
@@ -632,7 +632,7 @@ and "The road is wide enough for an elephant now". The true parts at the end are
 | Udayagiri: the Emperor alone on the grain path | He beat 21 guards, then lost at 3:32, see 3.1 |
 | Kondavidu: the Emperor alone against the western wall | "The attack has failed again. Bring the wounded back." He is unharmed. Good |
 | Kondavidu: 4 horsemen along to the door | Heard at once, the door is barred for 50 seconds. That clock stands still while anybody is near, and nobody says so |
-| Kondavidu: only 9 at the ditch | 12 guards instead of 8, and the fight in the hall was lost |
+| Kondavidu: only 9 at the ditch | 12 guards in the hall instead of 8, for this and for the horsemen before, and the fight there was lost |
 | Raichur: the whole army into the guns | It works well, see 3.3 |
 | Raichur: the Emperor alone into the guns | Lost at 1:20, see 3.1 |
 | Raichur: only waiting | At 2:09 their whole line comes, and at 3:14 it is lost. Right, and there is a clock for it |
@@ -670,7 +670,7 @@ the points where I was held up or where it looks cheap.
    to search. Every message with a place should have a button "Show me", and the small map a blinking mark with a sign
    (sack, chest, gun, door).
 2. **The goal panel can be folded by accident.** One click beside the button folds it, and shields, sacks and stonecutters
-   are gone. In their place stands the Emperor's health. It cost me a battle. Give it a small arrow, and let only the
+   are gone. In their place stands the Emperor's health. It cost me about a minute and a half. Give it a small arrow, and let only the
    arrow fold it. Picture: `third-udayagiri-panel-folded.jpg`.
 3. **The troop buttons jump.** When the last spearman is gone, the swordsmen move to his place. In the fight I pressed
    the wrong one. Keep every kind in its place and make an empty one dark.
