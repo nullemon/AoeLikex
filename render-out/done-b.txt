@@ -738,3 +738,4 @@ mkdir -p render-out/wallends1 && for w in wall_end_a2; do python3 tools/blender/
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes marathahorse:1
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes rajput:3
 mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes savar:5
+mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes marathahorse:7
