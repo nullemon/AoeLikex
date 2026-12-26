@@ -1202,6 +1202,37 @@ export const UNITS = {
     brief: 'The emperor’s general. He leads where the emperor is not.',
     desc: 'The general who led the Chola army to the Ganges. He leads where the emperor is not.',
   },
+  // A Jar of Water, the march to the Ganges (js/missions/rajendra_ganges.js). Stand-in pictures: docs/places/ganges.md
+  jarcart: {
+    name: 'Cart with the Jar', sight: 'cart', unarmed: true, hp: 200, range: 0.5, cooldown: 9, speed: 0.75, los: 4, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.60, space: 1.1,
+    brief: 'It follows the general. Never leave it alone.',
+    desc: 'One plain jar for the water of the Ganges, packed in straw. The cart follows the general. An enemy who finds it alone takes it.',
+  },
+  graincart: {
+    name: 'Grain Cart', sight: 'cart', unarmed: true, hp: 200, range: 0.5, cooldown: 9, speed: 0.75, los: 4, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.60, space: 1.1,
+    brief: 'Food for the column. It follows the jar.',
+    desc: 'Rice for the column. It rolls behind the cart with the jar. An enemy who finds it alone takes it, and the men go hungry sooner.',
+  },
+  forestbowman: {
+    name: 'Bowman of the Forest', art: 'archer', hp: 44, atk: 6, range: 6.2, cooldown: 1.9, speed: 2.7, los: 8, pop: 1,
+    cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.42, projectile: 'arrow', bonus: { inf: 1.2 },
+    brief: 'This is his forest. He wants the carts, not a battle.',
+    desc: 'He was born in this forest, and nobody asked him whether an army may pass. He wants the carts, not a battle.',
+  },
+  indraratha: {
+    name: 'King Indraratha', art: 'warelephant', hp: 900, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.7, los: 8, pop: 3, hero: true, flees: 0.3,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
+    brief: 'King of the land on the Mahanadi. He guards his ford.',
+    desc: 'King of the Somavamsi house on the Mahanadi. He stands at his own ford with his own elephants, and he did not begin this.',
+  },
+  mahipala: {
+    name: 'King Mahipala of Bengal', art: 'horseman', hp: 620, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'King of the Palas. He has won back his father’s land.',
+    desc: 'King of the Pala house, who has won back much of the land his fathers lost. He camps between the road and the great river.',
+  },
   sailor: {
     name: 'Sailor of the Fleet', art: 'spearman', hp: 46, atk: 4, range: 0.6, cooldown: 1.7, speed: 2.7, los: 5, pop: 1,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42,
