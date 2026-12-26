@@ -16,18 +16,19 @@ const GUNS = [[36.6, 30.8], [39.7, 31.5], [30.8, 37.4], [31, 43.5], [43.4, 34.2]
 const ROUNDS = [[[38.4, 31.2], [42.6, 36], [41.5, 43], [36, 43.4]], [[36.5, 39.2], [40.5, 44], [35, 44.2]]]; // two pairs with a lamp
 const GROVE = [[34, 30], [34, 31], [34, 32]];
 const FIRES = [[38.2, 41.6], [35.4, 41.2]];
-const DAWN = 400, NEED = 5, POUR = 8, FILL = 5, RUNG = 4.5, STEP = 1.0, BAR = 6, REACH = 16, AGAIN = 22, SECOND = 35; // seconds of night; pots to a gun; seconds to pour one, to fill one, for one man up the slope, for one man up a ladder, to open the gate; how far a gun reaches
-const WARY = { easy: 6.5, standard: 4.5, hard: 3.5 }, CRIES = { easy: 3, standard: 2, hard: 2 }, SAILS = 50, LAND = { easy: 150, standard: 120, hard: 105 }, BACK = { easy: 0.6, standard: 0.6, hard: 0.45 }, GIVE = { easy: 0.3, standard: 0.3, hard: 0.25 }, RIDERS = { easy: 0, standard: 2, hard: 3 }, FALL = { easy: 9, standard: 7, hard: 6 }, WAKES = { easy: [0, 4, 40, 85], standard: [0, 4, 32, 70], hard: [0, 4, 26, 56] }, REST = { easy: 11, standard: 9, hard: 8 }; // seconds a guard looks before he cries out; how many cries the fort sleeps through; how long after sunrise the sails are seen, and the ships land; how long a round rests at each corner. FALL: so many men lost to the guns, and the army falls back for AGAIN seconds; WAKES: when the three bodies of the garrison are out of their quarters; SECOND: the second ship after the first
+const DAWN = 400, POTS = { easy: 3, standard: 3, hard: 5 }, POUR = 8, FILL = 5, RUNG = 4.5, STEP = 1.0, BAR = 6, REACH = 16, AGAIN = 22, SECOND = 35; // seconds of night; pots to a gun; seconds to pour one, to fill one, for one man up the slope, for one man up a ladder, to open the gate; how far a gun reaches
+const WARY = { easy: 9, standard: 7, hard: 3.5 }, CRIES = { easy: 4, standard: 3, hard: 2 }, SAILS = 50, LAND = { easy: 200, standard: 170, hard: 105 }, BACK = { easy: 0.6, standard: 0.6, hard: 0.45 }, GIVE = { easy: 0.3, standard: 0.3, hard: 0.25 }, RIDERS = { easy: 0, standard: 2, hard: 3 }, FALL = { easy: 5, standard: 5, hard: 6 }, WAKES = { easy: [0, 4, 40, 85], standard: [0, 4, 32, 70], hard: [0, 4, 26, 56] }, REST = { easy: 13, standard: 12, hard: 8 }; // seconds a guard looks before he cries out; how many cries the fort sleeps through; how long after sunrise the sails are seen, and the ships land; how long a round rests at each corner. FALL: so many men lost to the guns, and the army falls back for AGAIN seconds; WAKES: when the three bodies of the garrison are out of their quarters; SECOND: the second ship after the first
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
 export const inFort = (u) => { const x = u.x - O - 0.5, y = u.y - O - 0.5; let c = false; for (let k = 0, j = W.length - 1; k < W.length; j = k++) { const [a, b] = W[k], [p, q] = W[j]; if ((b > y) !== (q > y) && x < a + (p - a) * (y - b) / (q - b)) c = !c; } return c; };
 const WET = ['', 'One gun is full of water. It will not speak tomorrow.', 'Two guns are full of water.', 'Three guns are full of water.', 'Four guns are full of water.', 'Five guns are full of water.', 'All six guns are full of water.'];
 const DRY = ['', 'One gun is dry and will fire at whoever comes near. Keep the army out of reach until the land gate is open.', 'Two guns are dry and will fire at whoever comes near. Keep the army out of reach until the land gate is open.', 'Three guns are dry and will fire at whoever comes near. Keep the army out of reach until the land gate is open.',
   'Four guns are dry and will fire at whoever comes near. Keep the army out of reach until the land gate is open.', 'Five guns are dry and will fire at whoever comes near. Keep the army out of reach until the land gate is open.', 'All six guns are dry and will fire at whoever comes near. Keep the army out of reach until the land gate is open.'];
 
-const FORCE = { easy: 0.72, standard: 1, hard: 1 }, some = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty])); // Hard has the same men as Standard and less time: a storm swings on small numbers, seconds are gentler
+const FORCE = { easy: 0.72, standard: 0.9, hard: 1 }, some = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty])); // Hard has the same men as Standard and less time: a storm swings on small numbers, seconds are gentler
+const TOUGH = { easy: 0.4, standard: 0.5, hard: 1 }; // so much of every wound reaches Lachit Borphukan: a slow hand does not lose the day by one arrow
 const landAt = (g) => g.task.landAt || g.task.dawn + LAND[g.difficulty]; // the ships come sooner when the fort has fallen
 export const itakhuli = {
-  places: { ROUNDS: ROUNDS.map((r) => r.map(tiles)), CAMP, LATASIL, LANDING, HALL, FOOT, TOP, BANK, LADDER, OVER, GATE_IN, WEST_IN: tiles([34.5, 40.8]), READY, GUNS, FIRES: FIRES.map(tiles), REST, NEED, inFort }, // for the practice players
+  places: { ROUNDS: ROUNDS.map((r) => r.map(tiles)), CAMP, LATASIL, LANDING, HALL, FOOT, TOP, BANK, LADDER, OVER, GATE_IN, WEST_IN: tiles([34.5, 40.8]), READY, GUNS, FIRES: FIRES.map(tiles), REST, POTS, inFort }, // for the practice players
   names: ['Ahoms', 'Mughals'], flags: ['ahom', 'mughal'], nobuild: true, notrain: true, weather: 'fair', most: 80,
   land: country.with({ starts: [M['Sarania camp'], M.Itakhuli], soil: [0.96, 0.94, 0.78], sights: [['well', 36.5, 41.5], ['pots', 62.5, 14.5], ['campfire', 66.5, 16.5], ['campbales', 86.5, 57.5], ['campspears', 81.5, 60.5], ['campfire', 84.5, 61.5], ['haystack', 51.5, 47.5], ['cart', 47.5, 50.5], ['well', 50.5, 44.5]],
     keep: (x, y) => Math.hypot(x - 37, y - 37) < 13 || Math.hypot(x - M['Sarania camp'][0], y - M['Sarania camp'][1]) < 9 || Math.hypot(x - M.Latasil[0], y - M.Latasil[1]) < 6 || Math.hypot(x - 63, y - 37) < 7 }),
@@ -67,9 +68,10 @@ export const itakhuli = {
     const us = soldiers(g, 0), band = us.filter((u) => u.band), army = us.filter((u) => !u.band), all = mine(g, 1), gar = all.filter((u) => u.gar && !u.fled), guns = all.filter((u) => u.gun).sort((a, b) => a.gun - b.gun), inside = us.filter(inFort);
     if (T.won) { for (const u of all) if (!u.gun) { u.fled = true; if (far(u, LANDING) < 6 || g.time > T.won + 30) leave(g, u); else go(g, [u], far(u, WEST) < 4 || !inFort(u) ? LANDING : WEST); } if (g.time > T.won + 5) end('', 'victory'); return; }
     if (!L) return end('lachit', 'defeat');
+    if (L.hp < (T.lhp ?? L.hp)) L.hp = T.lhp - (T.lhp - L.hp) * TOUGH[lvl]; T.lhp = L.hp;
     for (const u of mine(g, 0)) if (u.band && u.fled && u.def.hero) { if (once('bagh', 'Bagh Hazarika is wounded and is led away.', u, true)) u.gone = g.time + 4; else if (g.time > u.gone) leave(g, u); }
     if (g.time > 3) once('night', 'Night. The watch fires on the hill are burning low.', HALL);
-    if (g.time > 7) once('how', 'Put the men with the pots at the foot of the hill. They climb one by one.', FOOT); if (g.time > 20) once('light', 'The ladders for the army will be ready at first light.');
+    if (g.time > 7) once('how', 'Put the men with the pots at the foot of the hill. They climb one by one.', FOOT); if (g.time > 20) once('light', 'The ladders for the army will be ready at first light.'); if (band.some((u) => u.up === 2)) once('tip', 'Send the men with full pots to a gun while the lamp of the round is far away. In the dark nobody sees them. Near a fire or a lamp they are seen.', GUNS[0]);
 
     // ---- the slope on the river side: one man at a time, up or down
     if (!T.loud && band.some((u) => far(u, FOOT) < 9)) once('slope', 'Bagh Hazarika is on the slope. Nobody in the fort has heard him.');
@@ -81,11 +83,19 @@ export const itakhuli = {
 
     // ---- pots and guns
     const awake = gar.filter((u) => !u.sleeps), full = band.filter((u) => u.pot);
+    if (!T.day && !T.loud) for (const u of band) { // an empty pot finds its own way: down the slope, to the water, and back to the foot. Where the full pots go is the player's order
+      const idle = !u.order || u.order.t === 'wait'; if (u.pot === 0) u.own = 1;
+      if (!u.own || !idle) continue;
+      if (u.pot === 0 && u.up === 2 && far(u, TOP) > 1.2) { g.cmdMove([u], TOP.x, TOP.y, false); once('self', 'Men whose pots are empty go down to the water by themselves and come back to the foot of the hill.'); }
+      else if (u.pot === 0 && u.up === 0 && far(u, BANK) > 2) g.cmdMove([u], BANK.x + (u.id % 3) * 0.5 - 0.5, BANK.y, false);
+      else if (u.pot === 1 && u.up === 0) { if (far(u, FOOT) > 2) g.cmdMove([u], FOOT.x, FOOT.y, false); else u.own = 0; }
+      else if (u.pot === 1) u.own = 0;
+    }
     for (const u of band) if (u.pot === 0 && far(u, BANK) < 2.8) { u.fill = (u.fill || 0) + dt; if (u.fill > FILL) { u.pot = 1; u.fill = 0; } }
     if (!T.day && band.some((u) => u.pot === 0) && !full.length) once('empty', 'The pots are empty. There is water at the bank below the wall.', BANK);
     let fresh = 0; GUNS.forEach((p, k) => {
       const G = T.guns[k]; if (G.wet || G.taken) return; const watched = awake.some((u) => far(u, p) < 2.8), by = full.filter((u) => far(u, p) < 2.1 && inFort(u));
-      if (!T.day && !watched && by.length) { G.p += dt * Math.min(2, by.length); if (G.p >= POUR) { G.p = 0; by[0].pot = 0; G.w++; if (G.w >= NEED) { G.wet = 1; fresh++; ping(g, p); } } } else G.p = 0;
+      if (!T.day && !watched && by.length) { G.p += dt * Math.min(2, by.length); if (G.p >= POUR) { G.p = 0; by[0].pot = 0; G.w++; if (G.w >= POTS[lvl]) { G.wet = 1; fresh++; ping(g, p); } } } else G.p = 0;
       const mine_ = army.filter((u) => far(u, p) < 2.6).length, theirs = gar.some((u) => far(u, p) < 2.8); G.h = mine_ >= 2 && !theirs ? G.h + dt : 0; if (G.h > 3) { G.taken = 1; say(g, 'A gun is taken. It is silent now.'); ping(g, p); }
     });
     const wet = T.guns.filter((G) => G.wet).length, silent = T.guns.filter((G) => G.wet || G.taken).length;
@@ -112,7 +122,7 @@ export const itakhuli = {
     if (T.loud) {
       for (const u of gar) if (u.sleeps && g.time > T.loud + WAKES[lvl][u.sleeps] + ((u.id * 37) % 100) / 100 * 5) { u.sleeps = 0; u.order = null; } else if (u.sleeps && (us.some((v) => far(v, u) < 2.2) || u.lastHit && g.time - u.lastHit < 2)) { u.sleeps = 0; u.order = null; } else if (u.sleeps) still(u); // nobody is struck in his sleep
       for (const u of gar) {
-        if (u.sleeps || u.relief === 1) continue; u.post = u.day; if (u.order && u.order.t === 'attack' && !u.order.auto) continue;
+        if (u.sleeps || u.relief === 1 || u.sally) continue; u.post = u.day; if (u.order && u.order.t === 'attack' && !u.order.auto) continue;
         const t = inside.filter((v) => far(v, u) < (T.open || inside.length >= 10 ? 22 : u.hold ? 6 : 14)).sort((a, b) => far(a, u) - far(b, u))[0];
         if (t) g.cmdAttack([u], t); else if (far(u, u.post) > (u.order && u.order.t === 'attack' ? 9 : 2.2) && (!u.order || u.order.t !== 'move')) g.cmdMove([u], u.post.x, u.post.y, false);
       }
@@ -153,8 +163,8 @@ export const itakhuli = {
       for (const u of men) { u.gar = 1; u.relief = 1; u.day = { x: O + 34 + (u.id % 5), y: O + 40 + (u.id % 3) }; } T.ships += men.length; ping(g, LANDING); say(g, 'A second ship lands its men. They follow the first to the west gate.', true);
     }
     for (const u of gar) if (u.relief === 1) { if (inFort(u) || u.leg >= 4) { u.relief = 2; u.firm = 1; u.order = null; } else if (!u.order || u.order.t !== 'attack' || !g.byId.get(u.order.id) || far(u, g.byId.get(u.order.id)) > 7) march(g, [u], [[19, 64], [24.6, 51.8], [26.5, 47], [27, 41], [32, 41]], true); }
-    if (T.fell && T.landed2 && g.time > T.landed2 + 20 && !T.back && Math.floor(g.time) % 4 === 0 && Math.floor(g.time - dt) % 4 !== 0) { // the fort has given up: the men from the ships do not wait in it, they go for whoever is left
-      const ours = mine(g, 0).filter((u) => !u.fled && u.type !== 'potbearer'); for (const u of gar) if (u.relief === 2 && (!u.order || u.order.t !== 'attack') && ours.length) { u.firm = 0; const t = ours.reduce((b, v) => (far(u, v) < far(u, b) ? v : b)); g.cmdMove([u], t.x, t.y, true); }
+    if (T.landed2 && g.time > T.landed2 + (T.fell ? 20 : 45) && !T.back && Math.floor(g.time) % 4 === 0 && Math.floor(g.time - dt) % 4 !== 0) { // help has come: nobody waits behind the wall any more. The men from the ships, and with them whoever still holds the fort, go for the army that is left, so that the day ends one way or the other
+      const ours = mine(g, 0).filter((u) => !u.fled && u.type !== 'potbearer'); for (const u of gar) if ((u.relief === 2 || (!u.relief && !u.gun && !T.fell)) && (!u.order || u.order.t !== 'attack') && ours.length) { u.firm = 0; u.sleeps = 0; u.sally = 1; const t = ours.reduce((b, v) => (far(u, v) < far(u, b) ? v : b)); g.cmdMove([u], t.x, t.y, true); }
     }
     const fresh2 = mine(g, 1).filter((u) => u.relief && u.gar && !u.fled), fort = gar.filter((u) => !u.relief);
     if (T.landed2 && !T.back && fresh2.length <= T.ships * BACK[lvl]) { T.back = g.time; for (const u of fresh2) { u.out = 2; u.gar = 0; } say(g, 'The men from the ships turn back to the river.'); ping(g, WEST); }
@@ -193,7 +203,7 @@ export const itakhuli = {
     out.push(T.told.sails && !T.landed ? { text: `Be inside before enemy ships bring help: ${clock(Math.max(0, landAt(g) - g.time))}`, bad: landAt(g) - g.time < 60 } : T.landed ? { text: `Beat back the men from the ships: ${mine(g, 1).filter((u) => u.relief && u.gar).length}`, bad: !T.back, done: !!T.back } : 'Be inside before enemy ships bring help');
     out.push({ text: `Keep Lachit Borphukan alive${health(L)}`, bar: L ? L.hp / L.maxHp : 0 });
     out.push({ text: `Silent guns: ${silent} of ${GUNS.length}`, bar: silent / GUNS.length, bad: !!T.day && silent < 3 });
-    if (!T.day) { if (!T.loud) { const G = T.guns.find((q) => q.w && !q.wet); out.push(`Pots: ${pots.filter((u) => u.pot).length} full, ${pots.filter((u) => !u.pot).length} empty${G ? `. In the gun: ${G.w} of ${NEED}` : ''}`); if (T.seen > 0.5) out.push({ text: 'A guard is looking', bar: Math.min(1, T.seen / WARY[lvl]), bad: true }); if (T.cries) out.push({ text: `Cries of the watch: ${T.cries} of ${CRIES[lvl] + 1}`, bad: true }); } out.push(`Morning in ${clock(Math.max(0, T.dawn - g.time))}`); }
+    if (!T.day) { if (!T.loud) { const G = T.guns.find((q) => q.w && !q.wet); out.push(`Pots: ${pots.filter((u) => u.pot).length} full, ${pots.filter((u) => !u.pot).length} empty${G ? `. In the gun: ${G.w} of ${POTS[g.difficulty]}` : ''}`); if (T.seen > 0.5) out.push({ text: 'A guard is looking', bar: Math.min(1, T.seen / WARY[lvl]), bad: true }); if (T.cries) out.push({ text: `Cries of the watch: ${T.cries} of ${CRIES[lvl] + 1}`, bad: true }); } out.push(`Morning in ${clock(Math.max(0, T.dawn - g.time))}`); }
     else if (!T.open) out.push(soldiers(g, 0).some(inFort) ? { text: 'Open the land gate from inside', bar: T.bar / BAR } : 'Ladders to the eastern wall');
     return out;
   },
