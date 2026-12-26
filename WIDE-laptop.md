@@ -1,3 +1,5 @@
+**Ready to go in: point 1 of the wide seams, `tools/jobs/mends/wide_seams_1.patch.gz` (the straight seams; the rule alone: `wide_seams_1.code.patch`). Points 2 to 4 are still being worked on.**
+
 # The really big lands, checked on the laptop (job B)
 
 Branch `claude/wizardly-curie-rkbddg` at 6eb9b0b. Two copies side by side: **plain** (the branch as it is) and **wide** (the branch with `tools/jobs/wide_1`, `wide_1b`, `wide_2`, `wide_3`, `wide_4` put on in that order with `git apply`; `smooth_a` not used). The patched game is not committed anywhere.
@@ -292,3 +294,63 @@ Results:
 **Start views.** All 69 open with the land drawn, the goals and the hint on screen, and the fog round the army as intended. Night and rain battles are dark as intended: hydaspes, tarain, tarain2, narrai2, panhala, panhala1673, sinhagad, pavankhind. I saw nothing wrong in them on the sheets. They were not looked at at full size.
 
 **Not done:** pictures of the open match lands (161 / 188 / 219); the measures of the station, which are the test station's part (`station/wide-final.md`).
+
+## Part 5: the seams mended (`tools/jobs/wide-seams.md`)
+
+**Base.** `claude/wizardly-curie-rkbddg` at **713e0bd** (the newest), then `04_mend4_2.patch`, `08_wide_joined.patch.gz` (unpacked), `09_wide_mend.patch`, then `python3 tools/stamp.py`. All applied cleanly, in a clone with `core.autocrlf=false`. Every patch handed in here is made against exactly this base and applies to it cleanly (checked with `git apply --check`).
+
+**How the land maker was run on this laptop.**
+- **Python:** Python 3.13 with numpy and scipy, from the Blender environment that was already on the laptop. Nothing was installed.
+- **Heights:** the public elevation tiles that `tools/geo/heights.py` fetches, kept in a cache outside the repository (`GEO_CACHE`).
+- **Two settings, no code change:** `PYTHONUTF8=1`, because Windows otherwise reads some files in its old code page and `delhi` fails. After each run, Windows line ends were turned back into Unix ones.
+- **Reproducible:** with these settings the unchanged `bigland.py` writes the same land file again for every land.
+
+### Point 1: straight seams (ready to go in)
+
+**Hand-in.**
+- `tools/jobs/mends/wide_seams_1.code.patch`: the rule only, `tools/geo/bigland.py`, 34 lines in, 7 out.
+- `tools/jobs/mends/wide_seams_1.patch.gz`: the same rule, plus all 64 battle lands written anew with it (`js/lands/*.js`, the generated part of `docs/places/*.md`), plus `index.html` stamped again. It is large only because each land's `far` line is one long line of data.
+
+**What caused the seams.** All in `tools/geo/bigland.py`:
+- **dewair, kaushambi, delhi:** rock and wood of the field went on into the country for only 1 to 14 tiles, in a band parallel to the edge, so the straight line moved out instead of going away. In dewair even that was mostly kept off by a track that runs along the edge, beside the wood.
+- **udayagiri:** rock of the country, from the measured slopes, ran right up to a field edge that is open grass.
+- **umrani:** the dark bank along the top is the closed ring of `apart`. The field holds two places 160 km apart, and the ring keeps them apart. It hugged the edge of the other place.
+- **bhopal:** a lake drawn as a polygon kept its straight sides out in the country, because the land's recipe did not ask for `shore`.
+
+**The rule (`melt` in `bigland.py`).**
+1. **Field rock goes on into the country.** Next to the edge the country takes the field's own kind, so the seam itself is continuous. Beyond that, rock of the field goes on 3 to 7 tiles in broad lobes with a ragged rim, but only in front of rock on the field. It grows only into open country that lies in pieces of 4,000 tiles or more.
+2. **Field wood goes on into the country.** It goes on 6 to 16 tiles in lobes, up to a track but not over it, and not into villages or the base.
+3. **Country rock and wood stop short of open field.** Where they meet open field they stop in a thin uneven rim, 2 to 6 tiles. A pocket of rock taken away that would join the field to open country is shut again, so no new way is made.
+4. **Further out the country is exactly as it was.**
+5. **Lakes:** a lake that reaches more than 30 tiles out of the field gets `shore` 4 unless its recipe says otherwise. This is the same code as before, now on by default.
+6. **`apart` ring:** it becomes rock country in lobes, 5 to 18 tiles. The other place's ground runs 2 to 16 tiles into the country before the rock begins, but always at least 2 tiles inside the rock, and not at all near the player's place. The ring is taken only where it opens nothing to the player. On a land with little open country, it is also taken only if it closes little of it; otherwise the old ring stays. The step that cuts ways (`joined`) still sees the old ring.
+
+**Three things tried and left out, because they changed play:**
+- Rock growing 6 to 16 tiles everywhere: ponda lost 3 of its 5 villages.
+- Taking country rock away near open field without the pocket check: sinhagad's start, which is cut off from the country, was joined to it.
+- A shrinking of the closed edge that the recipes draw: this also opened sinhagad.
+
+**Before and after** (the same picture as in part 4, the edge of the field dotted red; `lands/mended/p1_seams_a.jpg`, `p1_seams_b.jpg`; whole lands in `lands/mended/before/` and `after/`):
+- **dewair: mended.** The thick wood runs on past the right and the lower edge of the field and ends in an uneven edge out in the country.
+- **udayagiri: mended.** The rocky wood west of the field ends some tiles before the field, unevenly, and no longer on its edge.
+- **delhi: mended.** The rocky ground north of the river runs on above the top edge of the field and past its corner, with an uneven edge.
+- **bhopal: mended.** The lake out in the country has a natural shore instead of a rectangle. A small step in the north shore where it meets the field is left.
+- **kaushambi: better, not gone.** The rock south of the river runs a few tiles past the edge of the field with an uneven edge. Near the corner of the field a faint line can still be made out at the scale of the whole land.
+- **umrani: two thirds mended.** Over the left two thirds of the top edge the bank of rock now lies out in the country and bends away from the field. Over the right third it still runs along the edge, because there the ring lies near the player's own place, where it must start at the field.
+
+**Checks (all measured).**
+- **The field: identical.** `map.core` and everything on the field are the same in all 69 battles, seeds 1 to 3: every tile of `map.core`, the ground of the field (`terrain`, `variant`, `block`), and every man, house, tree and rock on it (script `driver/wide_same.mjs` on the laptop). Only the country differs.
+- **The country.** Compared with the unchanged tool on the same base, all 64 lands:
+  - 29 come out exactly the same;
+  - none changes whether it has a base, nor whether its start is cut off;
+  - closed rock round the field changes by 3 points or less, except umrani, 5 % → 13 %, which is the ring;
+  - wood changes by 2 points or less;
+  - 4 lands have villages of other sizes, and ponda has 4 villages instead of 5.
+- **Tests.** `land`, `campaign`, `regions` and `levels` give the same result on the base and on the mended copy. `campaign`, `regions` and `levels` pass. `land` reports two faults, word for word the same on the base: itakhuli and kayamkulam, lands of the paused campaigns that this mend does not touch.
+- **Battles:** every battle with a practice player, Standard, seeds 1 to 3, base against mended copy, 268 runs, none failed. A saved game came back the same in every run: the runner saves in the middle, loads, and goes on.
+  - **Good plans:** won 209 of 222 runs on both copies.
+  - **No orders:** won 3 of 201 on the base, 4 on the mended copy. The one more is tarain2, seed 2. Played again on seeds 4 to 13: no win with no orders on either copy, so over 13 seeds 0 against 1, which I take for chance.
+  - dewair with no orders still never ends, as on the base (part 2).
+- **New faults:** none seen. I looked at all 64 lands after the mend on contact sheets.
+
+**Not measured:** the frame time of the drawing; easy and hard.

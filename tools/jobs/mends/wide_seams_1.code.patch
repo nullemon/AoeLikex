@@ -1,0 +1,95 @@
+diff --git a/tools/geo/bigland.py b/tools/geo/bigland.py
+index 7c44a5f..4000c40 100644
+--- a/tools/geo/bigland.py
++++ b/tools/geo/bigland.py
+@@ -33,7 +33,7 @@ class Big(Land):
+         so, do = self.X + self.Y - 2 * self.mid, self.D; self.so = so; self.core = (np.abs(so) <= C['H']) & (np.abs(d) <= C['W']) & (np.abs(so) + np.abs(d) <= C['H'] + C['W'] - 6) # the field of the battle, without its four outermost corners, which land.py closes
+         m = C['N']; K = np.array(list(C['kind'])).reshape(m, m); Z = np.array(C['high'], float).reshape(m, m); self.CK = np.full((n, n), '#'); self.CZ = np.zeros((n, n))
+         a = slice(max(0, MOVE), min(n, MOVE + m)); b = slice(0, a.stop - a.start); self.CK[a, a] = K[b, b]; self.CZ[a, a] = Z[b, b]; self.edge = self.core & binary_dilation(~self.core)
+-        self.outer = self.ins & ~self.core; self.gap, (q, k) = distance_transform_edt(~self.core, return_indices=True); self.last = self.CK[q, k] # what lies on the field where it is nearest
++        self.outer = self.ins & ~self.core; self.gap, (q, k) = distance_transform_edt(~self.core, return_indices=True); self.gap_at = (q, k); self.last = self.CK[q, k] # what lies on the field where it is nearest
+     def spot(self, p): return int(math.floor(p[1] + O)), int(math.floor(p[0] + O)) # place -> j, i
+     def place(self, k): return (float(self.X.flat[k]), float(self.Y.flat[k]))
+ 
+@@ -82,6 +82,16 @@ class Big(Land):
+             a, b = Q[keep[-1]], Q[k + 1]; t = np.linalg.norm(b - a) or 1
+             if max(abs((b - a)[0] * (Q[m] - a)[1] - (b - a)[1] * (Q[m] - a)[0]) / t for m in range(keep[-1] + 1, k + 1)) > 0.35: keep.append(k)
+         return [tuple(Q[k]) for k in keep] + [tuple(Q[-1])]
++    def melt(self, mine, inner, seed, grow=(6, 10), cut=(2, 4), sigma=4, allow=None, flat=(3, 4)): # allow: where it may grow its full depth; elsewhere only flat[0] to flat[0] + flat[1] tiles
++        """Where field and country meet, no straight line. Ground of one kind on the field (`inner`) goes on into the country in broad lobes, grow[0] to grow[0] + grow[1] tiles deep,
++        but only in front of that kind on the field; the same kind in the country (`mine`) stops short of the field where the field is not of it, in a thin uneven rim (cut).
++        Farther out the country stays exactly as it was. Gives (what there is now, what was added, what was taken away)."""
++        n = self.N; rnd = np.random.default_rng(seed); u = gaussian_filter(rnd.standard_normal((n, n)), 8); u = 1 / (1 + np.exp(-1.6 * u / u.std())) # 0 to 1, slowly along the edge
++        reach = lambda r: np.exp(-(self.gap / (r[0] + r[1] * u)) ** 2) # 1 on the first tile outside, nothing beyond
++        cnt = gaussian_filter(self.core.astype(float), sigma); share = gaussian_filter((inner & self.core).astype(float), sigma) / np.maximum(cnt, 1e-6) # how much of the field nearby is of that kind
++        g = gaussian_filter(rnd.standard_normal((n, n)), 1.6); g = 0.12 * g / g.std(); front = inner[self.gap_at] # the nearest tile of the field is of that kind
++        add = self.outer & front & (reach(grow) * share > 0.35 + g) & ~mine & ((True if allow is None else allow) | ((reach(flat) * share > 0.35 + g) if sum(flat) else False)); take = self.outer & ~front & (reach(cut) * (1 - share) > 0.45 + g) & mine
++        return (mine | add) & ~take, add, take
+     def leaves(self, p, near=8): # does a line that ends here go on beyond the old field? (steps to its edge)
+         so, d = p[0] + p[1] - 2 * self.mid, p[0] - p[1]; return min(self.C['H'] - abs(so), self.C['W'] - abs(d)) < near
+     def trim(self, line): # where the line last lies on the old field, and where it goes on
+@@ -161,8 +171,9 @@ class Big(Land):
+         if old[self.outer].mean() > 0.4: # the recipe closes everything but its fort: the country is judged by its slope instead
+             s = max(12.0, float(np.quantile(self.T[self.outer], 0.62))); steep = self.T > s; self.gentle = s * 0.6; notes.append(f'open up to {s:.0f} degrees'); old &= self.gap < 3
+         f = gaussian_filter(np.random.default_rng(23).standard_normal((n, n)), 2.5); old &= self.gap < 6 + 3 * f / f.std() # what a recipe closed was meant for the field; it does not end like a cut cake
+-        steep |= old
+-        for o in far.get('shut', []): steep |= self.shape(o)
++        steep |= old; shut = np.zeros_like(steep)
++        for o in far.get('shut', []): shut |= self.shape(o)
++        steep |= shut
+         opened = np.zeros_like(steep)
+         for o in R.get('open', []) + far.get('open', []): opened |= self.shape(o)
+         water, ford, bank = [np.zeros_like(steep) for _ in range(3)]
+@@ -172,7 +183,8 @@ class Big(Land):
+             else: bank |= bed
+         for o in R.get('lake', []) + far.get('lake', []):
+             m = self.shape(o)
+-            if far.get('shore'): m &= self.core | (distance_transform_edt(m) > np.clip(self.gap / 4, 0, 1) * np.clip(far['shore'] * (1 + 0.8 * f / f.std()), 0, 3 * far['shore'])) # the straight side of a polygon, drawn for the field, becomes a shore
++            sh = far.get('shore', 4 if (m & self.outer).sum() > 30 else 0) # a lake that reaches out of the field gets a shore out there unless the recipe says otherwise
++            if sh: m &= self.core | (distance_transform_edt(m) > np.clip(self.gap / 4, 0, 1) * np.clip(sh * (1 + 0.8 * f / f.std()), 0, 3 * sh)) # the straight side of a polygon, drawn for the field, becomes a shore
+             water |= m
+         sea = far.get('sea'); wetrim = self.edge & (self.CK == '~') & (self.CZ < 3)
+         if sea is None: sea = wetrim.sum() > 25 and (self.Z[self.rim()] < 0.4).sum() > 60
+@@ -190,13 +202,26 @@ class Big(Land):
+             bank |= binary_dilation(water, np.ones((3, 3)), 1) & ~water & ~self.core
+         water = np.where(self.core, self.CK == '~', water); fords0 = {r['of']: bool(((self.CK == '=') & self.core & r['bed']).any()) for r in self.runs}
+         # rock that the recipe drew on the field for the sake of the battle does not stop at its edge like a cut cake
+-        steep |= self.outer & (self.last == '#') & (self.gap < np.clip(5.5 + 3 * f / f.std(), 1, 14))
++        free = self.outer & self.kept & ~steep & ~water; lab, c = label(free); big = np.isin(lab, np.flatnonzero(np.bincount(lab.ravel()) >= 4000)) & (lab > 0) # open country in large pieces: a small one is never made smaller, so that none falls under the size at which joined() shuts it
++        rock, _, take = self.melt(steep, self.CK == '#', 41, grow=(3, 4), allow=big, flat=(0, 0)) # rock of the field goes on 3 to 7 tiles in lobes: enough that its edge is no line, little enough that it closes no country that was open # rock of the field goes on into the country, and rock of the country stops short of open field, both with an uneven edge
++        lab, c = label(take, np.ones((3, 3))) # but no way is made by it: a pocket of rock taken away that would join the field to open country is shut again
++        if c: bad = np.unique(lab[binary_dilation(self.outer & self.kept & ~steep & ~water, np.ones((3, 3))) & (lab > 0)]); rock |= np.isin(lab, bad[bad > 0])
++        steep = rock | shut | (self.outer & (self.last == '#') & (self.gap < np.clip(5.5 + 3 * f / f.std(), 1, 14))) # what was shut before stays shut: no new way anywhere
+         steep &= ~(opened | water | bank); narrow = R.get('narrow', 3)
+         walk = np.where(self.core, ~np.isin(self.CK, ['#', '~']), self.kept & ~steep & ~water)
+         open3 = binary_opening(walk, np.ones((narrow, narrow))) if narrow > 1 else walk; walk = np.where(self.core, walk, open3 | (walk & (opened | bank)))
+         if far.get('apart'): # two places of the battle that no way joins: the country belongs to the side where the player begins, the other keeps its old edge
+             parts, c = label(walk & self.core); j, i = self.spot((C['battles'] or [C])[0]['starts'][0]); own = parts[np.unravel_index(np.argmin(np.where(walk & self.core, np.hypot(self.J - j, self.I - i), 1e9)), walk.shape)]
+-            f = gaussian_filter(np.random.default_rng(29).standard_normal((n, n)), 1.8); away = distance_transform_edt(~((parts > 0) & (parts != own))); ring = (away < np.clip(5 + 2.2 * f / f.std(), 2.5, 12)) & ~self.core; self.foreign = away < 2; walk &= ~ring; steep |= ring; self.ring = ring
++            f = gaussian_filter(np.random.default_rng(29).standard_normal((n, n)), 1.8); u = gaussian_filter(np.random.default_rng(31).standard_normal((n, n)), 8); u = 1 / (1 + np.exp(-1.6 * u / u.std())) # broad lobes, so that the ring is rock country round the other place and not a band along its edge
++            away = distance_transform_edt(~((parts > 0) & (parts != own))); mine_ = distance_transform_edt(~(parts == own)); v = gaussian_filter(np.random.default_rng(37).standard_normal((n, n)), 7); v = 1 / (1 + np.exp(-1.6 * v / v.std()))
++            inner = np.minimum(2 + 14 * v, np.maximum(0, (mine_ - 8) / 3)) # the ground of the other place runs out a few tiles before the rock begins, so that its edge is no line of rock; where the two places come near each other the ring starts at the field, and stays shut
++            whole = (away < inner + np.clip(5 + 9 * u + 2.2 * f / f.std(), 3, 18)) & ~self.core; deep = distance_transform_edt(whole | ((parts > 0) & (parts != own))) # the ground that the ring holds in, and how far each tile lies from beyond it
++            strip = (away < inner) & (deep > 2.5) & ~self.core; ring = whole & ~strip; self.foreign = (away < 2) | strip # the open strip lies at least two tiles inside the rock all round: the ring cannot leak
++            old = (away < np.clip(5 + 2.2 * f / f.std(), 2.5, 12)) & ~self.core; k0 = np.unravel_index(np.argmin(np.where(walk & self.core, np.hypot(self.J - j, self.I - i), 1e9)), walk.shape)
++            reach = lambda r: (lambda p: int((p == p[k0]).sum()))(label(walk & ~r & self.ins)[0]) # how much ground the player can reach from where he begins
++            room = lambda r: int((walk & ~r & self.outer).sum()) # open country left
++            if reach(ring) > reach(old) * 1.005 or (room(old) < 6000 and room(ring) < room(old) * 0.97): ring = old; self.foreign = away < 2; self.notes.append('apart: the old ring kept') # the softer ring is taken only where it opens nothing to the player and closes little of the country
++            walk &= ~ring; steep |= ring; self.ring = old # the cutting of ways (joined) sees the same ring as before, so that it opens nothing new
+         # ---- roads: every road that leaves the old field goes on to the edge
+         self.roads = []; rim = self.rim(); G = self.graph(walk, water); used = []
+         for name, line in zip([''] * 99, C['roads']):
+@@ -310,10 +335,12 @@ class Big(Land):
+                 k = int(rnd.choice(ks)); self.ore.append([kind, round(float(self.X.flat[k]) - 0.5), round(float(self.Y.flat[k]) - 0.5), 5 if kind != 'berry' else 7])
+         # ---- woods in drifts
+         share_ = far.get('woods', {'plains': 0.12, 'aravalli': 0.16, 'hills': 0.2, 'coast': 0.2, 'sahyadri': 0.26, 'south': 0.18, 'ganga': 0.16}.get(R.get('woods'), 0.17)); f = gaussian_filter(rnd.standard_normal((n, n)), 5); f = f / f.std() + 0.6 * (lambda g: g / g.std())(gaussian_filter(rnd.standard_normal((n, n)), 2.2))
+-        fringe = out & (self.last == 'f') & (self.gap < np.clip(4 + 2.5 * f, 0, 12)) & ~binary_dilation(busy, np.ones((3, 3)), 1); self.wood |= fringe; self.wood_kept |= fringe
+         land_ = self.outer & walk & ~self.water & ~self.ford & ~self.bank; ok = land_ & ~binary_dilation(busy, np.ones((3, 3)), 1) & (self.near_ore() > 3); f = np.where(ok, f - 0.8 * np.clip(1 - self.gap / 6, 0, 1), -9)
+         if ok.any(): self.wood |= f > np.quantile(f[land_], 1 - share_)
+         self.wood &= ok | self.wood_kept
++        # the woods of the field go on into the country, up to a track but not over it, and country woods thin out before open field: no straight line where they meet
++        may = land_ & ~binary_dilation(self.bare | self.town, np.ones((3, 3)), 1) & (road >= 1.5) & (self.near_ore() > 3)
++        self.wood = (self.melt(self.wood, self.CK == 'f', 43)[0] & (may | ~self.outer)) | self.wood_kept
+         self.main = main
+     def near_ore(self):
+         d = np.full((self.N, self.N), 1e9)
