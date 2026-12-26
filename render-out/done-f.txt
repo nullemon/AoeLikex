@@ -726,3 +726,4 @@ mkdir -p render-out/bigwall2 && python3 tools/blender/rise.py render-out/bigwall
 mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall2 gate_x_fall
 mkdir -p render-out/bigwall2 && python3 tools/blender/rise.py render-out/bigwall2 gate_y_a4
 mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall2 gate_y_a4_fall
+mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall2 wall_a4
