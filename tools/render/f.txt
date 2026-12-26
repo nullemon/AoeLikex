@@ -486,10 +486,6 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 OVER=.6 python3 tools/blender/story_durgavati.py render-out/story_draft narrai_truth_2 narrai_truth_3 narrai_truth_4 narrai2_story_1
 OVER=.6 python3 tools/blender/story_bajirao.py render-out/story_draft jaitpur_truth_3 jaitpur_truth_4 delhi_story_1 delhi_story_2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes durgavati:0
-CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 1,13,25,37,49,61,73,85
-CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 7,19,31,43,55,67,79,91
-CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 5,17,29,41,53,65,77,89
-CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 10,22,34,46,58,70,82,94
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_truth_1
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ranthambore_akbar_story_3
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmedabad_akbar_story_1
@@ -498,7 +494,14 @@ OVER=1.5 python3 tools/blender/story_akbar.py render-out/story gogunda_amber_tru
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_story_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr11_story_1
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr11_truth_4
-mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr12_story_3
-mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr13_story_3
-OVER=1.5 python3 tools/blender/story_hammir.py render-out/story ranthambore_truth_1
-OVER=1.5 python3 tools/blender/story_hammir.py render-out/story hinduvat_truth_1
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 1,13,25,37,49,61,73,85
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 7,19,31,43,55,67,79,91
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 5,17,29,41,53,65,77,89
+CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 10,22,34,46,58,70,82,94
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr14_story_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr14_truth_4
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr15_truth_1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr16_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr17_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr18_story_3
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr17_truth_3
