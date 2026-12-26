@@ -1,0 +1,25 @@
+{
+ "pages": [
+  {
+   "voice": "lastgate_story",
+   "parts": [
+    {
+     "picture": "lastgate_story_1",
+     "text": "You are <b>Hammir Dev Chauhan</b>. The Sultan himself has come. His tents stand on the hill of Ran, and only a gorge lies between him and your wall."
+    },
+    {
+     "picture": "lastgate_story_2",
+     "text": "His men are filling it with bags of sand, one upon another. You have burnt the ramp, and they have begun again."
+    },
+    {
+     "picture": "lastgate_story_3",
+     "text": "Inside, little grain is left. Two of your generals talk too kindly of the Sultan’s camp."
+    },
+    {
+     "picture": "lastgate_story_4",
+     "text": "You have offered to bring your guests to a safe place. Muhammad Shah has refused. He eats what you eat. Hold until the great rains come."
+    }
+   ]
+  }
+ ]
+}

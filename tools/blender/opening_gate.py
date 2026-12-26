@@ -1,9 +1,8 @@
-"""Shot 3 of the opening film: the gate of a market town in the morning. The crowd draws aside, and out of the dark passage an elephant steps into the sun, on the beat of the drum.
+"""Shot 3 of the opening film: the gate of a market town in the morning. The square is empty, and out of the dark passage an elephant steps into the sun, on the beat of the drum.
 
-    CAST=<dir> python3 tools/blender/opening_gate.py move                    works out elephant and pennants once (tools/film/gate.npz)
+    CAST=<dir> python3 tools/blender/opening_gate.py move                    works out elephant and pennants once (tools/film/gate25.npz)
     python3 tools/blender/opening_gate.py freeze                            builds the town behind the wall with city.py and keeps it (tools/film/gatetown.blend)
     CAST=<dir> W=1280 SAMPLES=14 python3 tools/blender/opening_gate.py draw <out> 0-5      pictures <out>/gate/0000.png ... (144 in all)
-    python3 tools/blender/opening_gate.py check                             feet, distances and the moment of the step, in numbers
 
 Built after the town gates of Gujarat, Malwa and Bundelkhand: brick under old limewash, a stone foot, a hanging gallery of carved timber, shops against the wall. The town and the fort above it are those of city.py.
 The street runs along X, the gate stands at x = 0 and looks towards +X; the sun stands at +Y.
@@ -13,12 +12,11 @@ if __name__ == '__main__' and len(sys.argv) < 2: sys.exit(__doc__)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ARG = sys.argv[1:]; sys.argv = ['opening_film', 'draw', ARG[1] if len(ARG) > 1 else '.', 'gate', ARG[2] if len(ARG) > 2 else '0']
 from opening_film import *
-import opening_palace as PA, opening_fort as FO, opening_army as OA, opening_people as OP, opening_women as OW
+import opening_palace as PA, opening_fort as FO, opening_army as OA
 from opening_fort import blocks, noisy, sm, sheet
 SECONDS, N = 6., 144
 SUN3 = (58., 11.5)                                             # bearing and height of the morning sun
 STEP = 2.0                                                    # the moment at which the front foot comes down in the light (12.0 of the film)
-EDGE = .60                                                    # where the shadow ends on the ground under that foot
 TOWER = (1.434, 8.2, 3.4)                                      # the round tower that throws the shadow: middle and radius
 ARCH, SPRING = 2.25, 2.95                                     # half the width of the passage, height at which the arch begins
 BEAM = (14.1, 7.0)                                           # the gap beside the tower that lets one beam through: its far end, and the floor of the house built over it
@@ -49,103 +47,6 @@ def bull3(): return Calm(WALK4, .02, CAST, Dress(), OC.Wind((-.9, -.5, 0), .35, 
 
 
 # ------------------------------------------------------------------ cloth and paint
-def ridge(p):
-    """Flat cloth between narrow creases; each crease has its own depth and width, some are missing."""
-    q = p / math.pi; i = np.round(q); h = lambda k: np.modf(np.abs(np.sin(i * 12.9898 + k) * 43758.5453))[0]; w = .13 + .20 * h(1.); u = np.clip(np.abs(q - i) / w, 0, 1); return -(1 - u * u * (3 - 2 * u)) * np.clip(1.5 * h(4.) - .15, 0, 1.2) + .10 * np.sin(2 * p + 6 * h(9.) * 0)
-def drape(m, col, edge):
-    """The head cloth as one thin sheet: lies on the crown, falls free from the widest place, spreads over the shoulders and hangs down the back in folds that open towards the hem."""
-    h = OW.HEADC; cell = .012; ax, P = OP.grid((-.40, -.46, .70), (.36, .46, 1.86), cell); lo = np.array([a[0] for a in ax]); D = OP.flesh(P, .05); f = smin(D['chest'] - .016, np.maximum(D['up'] - .012, abs(P[1]) - .26), .05); f = smin(f, D['neck'], .05); f = np.minimum(f, smin(egg(P, h + V3(-.022, 0, .022), (.112, .094, .102)), egg(P, h + V3(-.115, 0, -.02), (.050, .056, .052)), .03)); f = np.minimum(f, D['waist'] - .02); f = np.broadcast_to(f, [len(a) for a in ax]).astype(np.float32); nu, nv = 150, 120; u, v = np.linspace(-1, 1, nu), np.linspace(0, 1, nv); o = h + V3(-.03, 0, .02); R0 = np.linspace(.02, .40, 96); g = np.random.RandomState(m.seed + 3); a1, a2 = g.uniform(0, 6.28, 2); out = np.zeros((nu, nv, 3)); nd = 34; zl = .93 + .035 * np.sin(2.2 * u + a1)
-    H_ = np.linspace(0, 1, nv - nd); far = np.zeros((nu, nv)); prev = np.zeros(nu)
-    for j in range(nv):
-        if j < nd: ph = R(4 + 86 * j / (nd - 1)); z = np.full(nu, o[2]); el = math.cos(ph); fl = math.sin(ph)
-        else: z = o[2] + (zl - o[2]) * H_[j - nd]; el, fl = 0., 1.
-        open_ = np.interp(z, [.9, 1.15, 1.32, 1.44, 1.52, 1.75], [66, 74, 88, 104, 112, 112]) if j >= nd else np.full(nu, 112.); th = math.pi + u * np.radians(open_); dx, dy = np.cos(th) * fl, np.sin(th) * fl; q = np.stack([o[0] + dx[:, None] * R0, o[1] + dy[:, None] * R0, z[:, None] + el * R0], -1); d = trilinear(f, lo, cell, q.reshape(-1, 3)).reshape(nu, -1); hit = np.where((d < 0).any(1), R0[len(R0) - 1 - np.argmax((d < 0)[:, ::-1], 1)], 0.)
-        if j >= nd: k = np.convolve(np.pad(hit, 6, 'edge'), np.ones(13) / 13, 'valid'); hit = np.maximum(hit, k); hit = np.maximum(hit, prev - .0022)      # cloth does not follow the hollow of the neck
-        prev = hit; free = np.clip((j - nd * .7) / (nv - nd * .7), 0, 1); am = .003 + .020 * free ** .8; ang = u * 1.95; wob = .5 * np.sin(3.1 * free + a2) + .35 * np.sin(5 * ang + a1); e = ridge(ang * 8.5 + wob + 1.2 * np.sin(2 * ang + a2)) * am + .45 * am * np.sin(ang * 5.3 + a1 + 1.6 * free); rr = hit + .010 + am * .9 + e; out[:, j] = np.stack([o[0] + dx * rr, o[1] + dy * rr, z + el * rr], -1); far[:, j] = e / am
-    V = out.reshape(-1, 3); c = np.repeat(col[None], len(V), 0) * (1 + .38 * np.clip(far.ravel(), -1, .2))[:, None]; b = np.zeros((nu, nv), bool); b[:4] = b[-4:] = True; b[:, -5:-1] = True; b[:, -8:-7] = True; c[b.ravel()] = edge * .9; a = np.clip((V[:, 2] - 1.40) / .13, 0, 1); a = a * a * (3 - 2 * a); e = np.clip((V[:, 2] - .98) / .16, 0, 1); w = np.zeros((len(V), len(OP.J)), np.float32); w[:, OP.J.index('head')] = a; w[:, OP.J.index('chest')] = (1 - a) * e; w[:, OP.J.index('waist')] = (1 - a) * (1 - e); return ('veil', V.astype(np.float32), OC.grid_faces(nu, nv), w, 'shade', np.clip(c, 0, 1))
-# the nearest people wear cloth that was worked out over their walking bodies (tools/film/gatecloth.npz): seed of the man: how high the hanging coat begins, shoulder wrap or not
-SEWN = {41: (1.085, True), 44: (1.085, True), 45: (1.085, False), 47: (1.085, False), 53: (1.085, False)}; RING, WRAP = 132, (61, 31)
-class Shape:
-    """The body in its sleeves, as the thing a wrap lies on."""
-    def __init__(s, m): s.size = m.size; i = [k for k, q in enumerate(m.parts) if q[0] in ('body', 'coat_')]; s.parts = [('body%d' % k, *m.parts[k][1:]) for k in i]; s.skins = [m.skins[k] for k in i]
-    def whole(s): return s
-    def mesh(s, B): Ms = [B[j] for j in OP.J]; return [k(Ms) for k in s.skins]
-def coat_cut(m):
-    """The hanging part of a coat as flat cloth: rows from the chest (or the belt) to the hem, a little longer than the body above the belt, wider at the hem, gathered unevenly."""
-    top = SEWN[m.seed][0]; hem = m.hem; g = np.random.RandomState(m.seed); a = np.arange(RING) * 2 * math.pi / RING; belt = 1.045; up = max(int(round((top - belt) / .027)), 1); dn = int(round((belt - hem) / .027)); z = np.r_[np.linspace(top, belt, up + 1), np.linspace(belt, hem, dn + 1)[1:]]; zz = [.60, 1.00, 1.10, 1.25, 1.38, 1.47]; f = np.clip((belt - z) / (belt - hem), 0, 1); ry = np.interp(np.maximum(z, 1.0), zz, [.205, .162, .158, .178, .186, .120]) + .070 * f; rx = np.interp(np.maximum(z, 1.0), zz, [.165, .118, .116, .124, .116, .080]) + .075 * f; puff = .030 * np.sin(math.pi * np.clip((z - belt) / max(top - belt, .05), 0, 1)) * (up > 2); e = 2 / 2.5; c, s_ = np.cos(a), np.sin(a); ox, oy = np.sign(c) * np.abs(c) ** e, np.sign(s_) * np.abs(s_) ** e
-    w = sum(g.uniform(.5, 1.) * np.sin(k * a + g.uniform(0, 6.28)) for k in (9, 11, 14, 17)) / 2.2; am = .004 + .022 * f ** .7; k = 1 + puff / .15; P = np.stack([np.outer(ox, rx * k + am) + np.outer(w * c, am) + .004, np.outer(oy, ry * k + am) + np.outer(w * s_, am), np.repeat(z[None], RING, 0)], -1); return P, up
-def sew():
-    """Once: lets the coats and wraps fall and walk along for the length of the scene."""
-    k_ = sys.argv; sys.argv = ['x', 'none', '.']; import opening_village as OV; sys.argv = k_; OV.SECONDS = SECONDS; only = ARG[2].split(',') if len(ARG) > 2 else None; D = dict(unpack('gatecloth')) if only else {}
-    global _sewn; _sewn = {}      # nobody wears the old ones meanwhile
-    for n, q in crowd().items():
-        m = q.m
-        if m.seed not in SEWN or (only and n not in only): continue
-        z = m.size; t0 = -1.9; G = move((float(q.c[0](t0)), float(q.c[1](t0)), 0)) @ rot('z', q.head(t0)); I_ = np.linalg.inv(G); pose = lambda t: {j: I_ @ v for j, v in q.pose(max(t, t0)).items()}; back = lambda A: A @ G[:3, :3].T + G[:3, 3]
-        P, up = coat_cut(m); NW = P.shape[1]; P = P.reshape(-1, 3) * z; c = OC.Cloth(P, .55 / len(P)); I = c.sheet(RING, NW, 0., 3e-3, .5)
-        for step, soft in ((1, 0.), (2, .5)):
-            for h in range(step): c.link(I[RING - step + h], I[h], soft)
-        e = np.stack([I[-1, :-1], I[0, :-1], I[0, 1:], I[-1, 1:]], 1); c.quads = np.concatenate([c.quads, e]); c.w = np.maximum(np.bincount(c.quads.ravel(), minlength=c.n), 1); a, b = I[:, 0], I[:, up]; pins = {'chest' if up > 2 else 'waist': (a, P[a]), 'pelvis': (b, P[b])}
-        if up > 2: bp = P[b].copy(); bp[:, 2] += .030 * z; pins['pelvis'] = (b, bp)      # drawn up through the belt: it bags over it
-        c.pin(np.r_[a, b]); c.drag = 1.; low = I[:, up:].ravel(); c.leash(low, np.repeat(b, NW - up), 1.01); D[n + '_coat'] = back(OV.worn(c, pose, 0., pins, lambda B, P: OV.bodies(B, P, OV.LOWER + OV.BODY[2:4], z, .010), OC.Wind((-.5, .25, 0), .5, m.seed), 60))
-        if SEWN[m.seed][1]: D[n + '_wrap'] = back(OV.wrap_(m.shape, pose, 0.))
-        print(n, 'sewn', flush=True)
-    pack('gatecloth', D)
-_sewn = None
-def sewn(name):
-    global _sewn
-    if _sewn is None: f = os.path.join(FILM, 'gatecloth.npz'); _sewn = unpack('gatecloth') if os.path.exists(f) else {}
-    return _sewn.get(name)
-class Hung:
-    """Those cloths on their wearer, drawn with a finer mesh."""
-    def __init__(s, name, m):
-        s.L = []; P, up = coat_cut(m); col, edge = m.dyes; g = np.random.RandomState(m.seed + 5)
-        for key, ring in (('_coat', True), ('_wrap', False)):
-            Q = sewn(name + key)
-            if Q is None: continue
-            nu, nv = (RING, P.shape[1]) if ring else WRAP; F, sh = s.fine(Q[0], nu, nv, ring), None; nU, nV = F.shape[:2]; fc = OC.grid_faces(nU, nV)
-            if ring: rest = s.fine(P.reshape(-1, 3), nu, nv, True); c = np.repeat(col[None], nU * nV, 0).reshape(nU, nV, 3); c[:, -2:] = edge * .8; c[:, -5:-4] = c[:, -5:-4] * .5 + edge * .4
-            else: a, b = np.meshgrid(np.linspace(-.92, .92, nU), np.linspace(0, .84, nV), indexing='ij'); rest = np.stack([-.2 * np.cos(a / .2), -.2 * np.sin(a / .2), 1.5 - b], -1); c = np.repeat(m.wrap[None], nU * nV, 0).reshape(nU, nV, 3); d = np.minimum(np.minimum(a + .92, .92 - a), .84 - b); q = (d < .016) | ((d > .030) & (d < .040)); c[q] = c[q] * .35 + edge * .6
-            c = c.reshape(-1, 3) * (1 + .22 * (speck(rest.reshape(-1, 3) + m.seed, 2.2) - .5))[:, None]; s.L.append((name + key, dict(name=key, F=fc, mat='woven' if hasattr(m, 'woven') and not (ring and SEWN[m.seed][1]) else 'cloth', rest=rest.reshape(-1, 3).astype(np.float32), col=np.clip(c, 0, 1)), nu, nv, ring))
-    def fine(s, Q, nu, nv, ring):
-        Q = np.asarray(Q, float).reshape(nu, nv, 3)
-        if not ring: return OC.finer(Q, nu, nv, 3)
-        w = 4; R_ = OC.finer(np.concatenate([Q[-w:], Q, Q[:w + 1]]), nu + 2 * w + 1, nv, 2); return R_[2 * w:2 * (w + nu) + 1]
-    def static(s): return [q[1] for q in s.L]
-    def at(s, k): return [s.fine(sewn(n)[min(max(k, 0), N + 1)], nu, nv, ring).reshape(-1, 3) for n, _, nu, nv, ring in s.L]
-LEGS = ('#8f8168', '#5c352c', '#454a52', '#857658', '#6c573a', '#978a70')
-def garb(m, k=1.):
-    """Clothes that hang: pleats below the belt, cloth that bags over it, folds pulled from the shoulder, rings at elbow, wrist, knee and ankle. In the shape itself, with darker valleys, worn hems and uneven dye."""
-    if hasattr(m, 'garbed'): return m
-    if m.seed in (41, 45): m.woven = True
-    m.garbed = True; P = []; g = np.random.RandomState(m.seed + 7); a1, a2, a3 = g.uniform(0, 6.28, 3); edge = lin(('#7a2a1c', '#b98a3a', '#2f3f5a', '#c9b78e')[g.randint(4)]); leg = lin(LEGS[g.randint(len(LEGS))])
-    hem = min([float(np.min(q[1][:, 2])) for q in m.parts if q[0] in ('coat_', 'tunic', 'lower')] or [9.])
-    if m.seed in SEWN:
-        m.shape = Shape(m); m.hem = hem - .02; m.dyes = (np.median(np.asarray(next(q for q in m.parts if q[0] == 'coat_')[5], float), 0), edge); m.wrap = next((np.median(np.asarray(q[5], float), 0) for q in m.parts if q[0] == 'shawl'), None); cut = SEWN[m.seed][0]; m.parts = [q for q in m.parts if q[0] != 'shawl']
-    over = [q[1][:, 2].min() for q in m.parts if q[0] == 'shawl']
-    for n, V, F, W, mat, c in m.parts:
-        if n == 'veil': P.append(drape(m, np.median(np.asarray(c, float), 0), edge)); continue
-        if mat not in ('cloth', 'quilt') or n in ('turban', 'tail') or n.startswith(('sash', 'edge')):
-            if n.startswith(('sash', 'edge')): V = np.asarray(V, float); d = V * [1, 1, 0]; V = (V + d / (np.linalg.norm(d, axis=1, keepdims=True) + 1e-9) * (.024 if n[0] == 's' else .012)).astype(np.float32)
-            P.append((n, V, F, W, mat, c)); continue
-        V = np.asarray(V, float); x, y, z = V.T; q = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, 3]] - V[F[:, 1]]); N = np.zeros_like(V); [np.add.at(N, F[:, j], q) for j in range(4)]; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12; N[:, 2] *= .4; w = speck(V + m.seed, 3.2); t = np.arctan2(y, x + 1e-6); bell = lambda v, a, b: np.exp(-((v - a) / b) ** 2); f, sh, c = 0 * x, 0 * x, np.array(c, float)
-        def fold(p, amp): nonlocal f, sh; e = ridge(p); f = f + (e + .55) * amp; sh = sh + np.minimum(e, 0) * np.minimum(amp / .008, 1.2)
-        low = np.clip((1.0 - z) / .42, 0, 1) ** .8; arm = np.clip((np.abs(y) - .19) / .03, 0, 1) * (z > .88); a = np.clip((np.abs(y) - .178) / .31, 0, 1.1)
-        if n in ('coat_', 'tunic', 'lower'):
-            fold(t * 5.5 + 1.5 * np.sin(2 * t + a1) + 2.2 * w + .9 * z, .021 * low * (1 - arm)); fold(t * 8.5 + 1.2 * np.sin(3 * t + a3) + 2 * w + a2, .009 * (bell(z, 1.115, .045) + bell(z, .975, .04)) * (1 - arm)); f += .016 * bell(z, 1.125, .045) * (1 - arm); fold((z + (.75 + .3 * np.sin(a1)) * np.abs(y - .05 * np.sin(a3)) + .25 * x) * 24 + 5 * w, .0060 * bell(z, 1.29, .12) * (1 - arm)); ta = np.arctan2(x, z - 1.4 + .75 * np.abs(y)); fold(a * 27 + 1.8 * np.sin(ta + a3) + .9 * np.sin(2 * ta + a1) + 7 * w, arm * (.0012 + .0060 * bell(a, .52, .13) + .0048 * bell(a, .98, .12) + .004 * bell(a, .05, .10))); lo = z.min(); dn = np.clip((lo + .24 - z) / .24, 0, 1) * (1 - arm); rd = np.stack([np.cos(t), np.sin(t), 0 * t], 1); flare = dn ** 1.6 * (.016 + .013 * np.sin(3 * t + a2) + .006 * np.sin(7 * t + a1)); V = V + rd * flare[:, None]; f *= 1 - .4 * (z < lo + .012)
-            if over: cov = np.clip((z - over[0] - .19) / .06, 0, 1) * (np.abs(y) < .37); f = f * (1 - cov) - .020 * cov
-            b = (z < lo + .026) & (arm < .5); c[b] = edge * .8; b = (z > lo + .044) & (z < lo + .058) & (arm < .5); c[b] = c[b] * .4 + edge * .5; c *= (1 - .25 * np.clip((lo + .22 - z) / .22, 0, 1))[:, None]
-        elif n == 'legs': c = leg * (c.mean(1) / c.mean())[:, None]; tl = np.arctan2(y - np.sign(y) * .098, x); sg = np.sign(y); fold(z * 34 + 2.2 * np.sin(tl + a1 + sg) + 1.2 * np.sin(2 * tl + a2) + 7 * w, .001 + .008 * bell(z, .47, .07) + .010 * bell(z, .19, .055)); fold(tl * 2.2 + 9 * z * sg + 4 * w + a3, .006 * bell(z, .60, .22) + .005 * bell(z, .32, .10)); f += .009 * bell(z, .34, .15) - .012 * bell(z, .135, .02); f -= .002 + .035 * np.clip((z - hem - .03) / .08, 0, 1); F = F[z[F].max(1) < hem + .20]
-        elif n == 'skirt': md = np.median(c[z > .4], 0); b = np.clip((.40 - z) / .05, 0, 1)[:, None]; c = c * (1 - b) + md * b; b = np.clip(1.6 - np.abs(z - .150) / .010, 0, 1) + np.clip(1.4 - np.abs(z - .215) / .006, 0, 1); b = np.clip(b, 0, 1)[:, None] * .8; c = c * (1 - b) + lin('#c79a48') * b; fold(t * 8 + 1.5 * np.sin(3 * t + a1) + 2.2 * w, .013 * low)
-        elif n == 'shawl': d = np.clip((1.62 - z) / .25, .18, 1); fold(t * 3.4 + 2.2 * z + 1.1 * np.sin(t + a2) + 1.5 * w, .012 * d); f = f + .030 * np.clip((1.17 - z) / .06, 0, 1); lo = z.min(); b = np.abs(((z - lo) / .030) % 2 - .5) < .22; b &= z < lo + .20; c[b] = c[b] * .45 + edge * .5
-        elif n == 'bodice': fold((z - .8 * np.abs(y)) * 30 + 4 * w, .008 * bell(z, 1.20, .07) * np.clip((np.abs(y) - .05) / .06, 0, 1)); fold((z + .5 * np.abs(y)) * 40 + 5 * w, .004)
-        else: fold(t * 9 + 4 * w + 12 * z, .004)
-        if n in ('coat_', 'tunic'):      # a standing collar with its edge
-            ax, G_ = OP.grid((-.22, -.24, 1.38), (.18, .24, 1.56), .011); D = OP.flesh(G_, .5); h = smin(D['chest'], D['neck'], .05); h = np.maximum(np.maximum(h - .017, abs(G_[1]) - .105), np.maximum(1.41 - G_[2], G_[2] - 1.492 + .28 * np.clip(G_[0] + .02, 0, .14))); v_, k_ = nets(OP.closed(np.broadcast_to(h, [len(q_) for q_ in ax])), np.array([q_[0] for q_ in ax]), .011); wc = np.zeros((len(v_), len(OP.J)), np.float32); up = np.clip((v_[:, 2] - 1.44) / .06, 0, 1) * .5; wc[:, OP.J.index('chest')] = 1 - up; wc[:, OP.J.index('neck')] = up; cc = np.repeat(np.median(c, 0)[None], len(v_), 0); cc[v_[:, 2] > 1.478 - .28 * np.clip(v_[:, 0] + .02, 0, .14)] = edge * .8; P.append(('collar', v_.astype(np.float32), k_, wc, 'cloth', cc))
-        c = np.clip(c * (1 + .42 * np.clip(sh, -1.3, 0))[:, None] * (1 + .30 * (speck(V + 2 * m.seed, 2.1) - .5))[:, None], 0, 1); P.append((n, (V + N * f[:, None] * k).astype(np.float32), F, W, mat, c))
-    if m.seed in SEWN: P = [(n, V, (F[~((np.abs(V[F][..., 1]) < .222) & (V[F][..., 2] < cut - .012)).any(1)] if n == 'coat_' else F), W, q, c) for n, V, F, W, q, c in P if not n.startswith('edge') and not (n == 'collar' and SEWN[m.seed][1])]; P = [(n, V, (F[~((np.abs(V[F][..., 1]) < .27) & (V[F][..., 2] > hem + .13) & (V[F][..., 2] < 1.03)).all(1)] if n in ('body', 'legs') else F), W, q, c) for n, V, F, W, q, c in P]
-    if hasattr(m, 'woven'): P = [(n, V, F, W, 'woven' if n in ('coat_', 'collar', 'shawl') else q, c) for n, V, F, W, q, c in P]
-    m.parts = P; m.skins = [Skin(V * m.size, W) for _, V, F, W, _, _ in P]; return m
 
 
 FACE = (-.50, .50, .55, 3.25)      # the front of head and trunk that the painter covers: y from, to, z from, to
@@ -210,78 +111,10 @@ def paint_face(b, art):
         c.objects.link(q); P = np.zeros(3 * len(q.data.vertices), np.float32); q.data.attributes['rest'].data.foreach_get('vector', P); P = P.reshape(-1, 3); sd = np.sign(P[:, 1].mean()) if abs(P[:, 1].mean()) > .05 else np.sign(np.array([v.co[1] for v in q.data.vertices]).mean()); P = P - P.mean(0); d = np.array((.52, sd * .85, -.08)); put(q, 'ir', np.arccos(np.clip(P @ (d / np.linalg.norm(d)) / .043, -1, 1)))
 
 
-# ------------------------------------------------------------------ people who walk where they want to
-class Person:
-    """Somebody with a way of their own: keys (moment, x, y), turn (moment, bearing in degrees). Every step is planned beforehand: a foot that stands, stands; it is lifted only to go somewhere else."""
-    def __init__(s, man, keys, turn=None, T=1.08, carry=None, th=None, at=None, look=None, lean=3., z=0., seed=0, sit=None):
-        from scipy.interpolate import PchipInterpolator as Pc
-        garb(man)
-        s.m, s.th, s.fix, s.carry, s.T, s.z, s.lean, s.sit = man, th, at or {}, carry or {}, T, z, lean, sit; g = s.g = np.random.RandomState(900 + seed); s.w = g.uniform(0, 6.28, 8); K = np.array(keys, float); K = np.r_[[K[0] - [9, 0, 0]], K, [K[-1] + [9, 0, 0]]] if len(K) > 1 else np.r_[[K[0] - [9, 0, 0]], [K[0] + [20, 0, 0]]]; s.c = [Pc(K[:, 0], K[:, k]) for k in (1, 2)]
-        Q = np.array(turn, float); Q[:, 1] = np.degrees(np.unwrap(np.radians(Q[:, 1]))); s.q = Q; s.see = look; s.steps = {}
-        duty = .62; f0 = g.rand()
-        for sd, off in ((1, 0.), (-1, .5)):
-            L, prev = [], None
-            for n in range(-4, int((SECONDS + 3) / T) + 3):
-                t0 = (n + off + f0) * T; tm = t0 + .5 * duty * T; h = R(s.head(tm)); p = np.array([s.c[0](tm), s.c[1](tm)]) + .088 * man.size * sd * np.array((-math.sin(h), math.cos(h))) + g.normal(size=2) * .008; a = math.degrees(h) + sd * 7
-                if prev is not None and np.hypot(*(p - prev[0])) < .075 and abs(a - prev[1]) < 11: p, a = prev
-                L.append((t0, p, a)); prev = (p, a)
-            s.steps[sd] = L
-    def head(s, t):
-        q = s.q; k = np.searchsorted(q[:, 0], t); 
-        if k == 0: return q[0, 1]
-        if k == len(q): return q[-1, 1]
-        u = (t - q[k - 1, 0]) / (q[k, 0] - q[k - 1, 0]); return q[k - 1, 1] + (q[k, 1] - q[k - 1, 1]) * u * u * (3 - 2 * u)
-    def foot(s, sd, t):
-        """Place on the ground, bearing, lift, pitch, share of the weight."""
-        L, duty = s.steps[sd], .62 * s.T; i = max(j for j, q in enumerate(L[:-1]) if q[0] <= t); t0, p, a = L[i]; _, p2, a2 = L[i + 1]; far = np.hypot(*(p2 - p)); moved = far > 1e-6 or abs(a2 - a) > 1e-6; ah = V3(math.cos(R(a)), math.sin(R(a)), 0)[:2]; go = lambda b, c, h: float(np.clip(((c - b) @ np.array((math.cos(R(h)), math.sin(R(h))))) / .62, -.25, 1.1)); was = go(L[i - 1][1], p, a) if i else 0.; will = go(p, p2, a2)
-        if t < t0 + duty: w = (t - t0) / duty; return p, a, 0., -17 * max(was, 0) * (1 - smooth(w / .14)) + 40 * max(will, 0) * smooth((w - .62) / .38) ** 1.4, 1. if .12 < w < .88 or not moved else .5
-        if not moved: return p, a, 0., 0., 1.
-        w = (t - t0 - duty) / (s.T - duty); q = smooth(w ** .9); up = max(will, 0); return p + (p2 - p) * q, a + (a2 - a) * q, (.030 + .035 * min(far / .6, 1)) * math.sin(math.pi * w), 40 * up + 13 * up * math.sin(min(w * 4, 1) * math.pi) - (57 * up) * smooth(w / .85), 0.
-    def pose(s, t):
-        m = s.m; z = m.size; w = s.w; h = s.head(t); x, y = float(s.c[0](t)), float(s.c[1](t)); e = .06; v = np.array([float(c(t + e) - c(t - e)) / (2 * e) for c in s.c]); sp = np.hypot(*v); k = min(sp / 1., 1.15); F = {sd: s.foot(sd, t) for sd in (1, -1)}; ld = F[1][4] - F[-1][4]; f0 = s.steps[1][0][0]; ph = (t - f0) / s.T; c = lambda f, q: math.cos(2 * math.pi * f * (ph - q)); side = V3(-math.sin(R(h)), math.cos(R(h)), 0); idle = 1 - min(k * 2, 1)
-        off = side * (.020 * c(1, .30) * min(k * 2, 1) + .022 * math.sin(.62 * t + w[0]) * idle); r = move(V3(x, y, s.z - .028 * z + .016 * k * c(2, .13)) + off) @ rot('z', h) @ about((0, 0, .95 * z), rot('z', -4.5 * k * c(1, 0) + 3 * idle * math.sin(.4 * t + w[1])), rot('x', 2.4 * k * c(1, .32) + 2.0 * idle * math.sin(.62 * t + w[0])), rot('y', 2 + 2 * k)); A = {}
-        for sd in (1, -1):
-            p, a, up, pitch, _ = F[sd]; el = .115 * z if pitch > 0 else -.062 * z; cc, ss = math.cos(R(pitch)), math.sin(R(pitch)); d = V3(math.cos(R(a)), math.sin(R(a)), 0); f = move(V3(p[0], p[1], s.z + up) + d * (el - el * cc) + V3(0, 0, el * ss)) @ rot('z', a) @ rot('y', pitch); an = V3(OP.A0[0], OP.A0[1] * sd, OP.A0[2]) * z; F0 = f @ move(-V3(0, an[1], 0)); A[sd] = (F0, (F0 @ np.append(an, 1))[:3])
-        L = .990 * (np.linalg.norm(OP.K0 - OP.H0) + np.linalg.norm(OP.A0 - OP.K0)) * z
-        for _ in range(5):      # the body sinks as far as the longer leg asks for
-            low = 0.
-            for sd in (1, -1):
-                hp_ = (r @ np.append(V3(OP.H0[0], OP.H0[1] * sd, OP.H0[2]) * z, 1))[:3]; d = A[sd][1] - hp_; fl = L * L - d[0] ** 2 - d[1] ** 2
-                if fl > 0: low = max(low, -d[2] - math.sqrt(fl))
-            if low < 1e-4: break
-            r = move((0, 0, -low)) @ r
-        yaw, nod = 0., 0.
-        if s.see: g_ = s.see(t); q = V3(*g_[0]) - V3(x, y, s.z + 1.6 * z); yaw = ((math.degrees(math.atan2(q[1], q[0])) - h + 180) % 360 - 180); yaw = float(np.clip(yaw, -78, 78)) * g_[1]; nod = float(np.clip(-math.degrees(math.atan2(q[2], np.hypot(q[0], q[1]))), -28, 20)) * g_[1]
-        look_ = yaw + 5 * math.sin(.7 * t + w[2]) + 3 * math.sin(1.3 * t + w[3]); tw = 8 * k * c(1, 0) + .22 * yaw; B = m.spine(r, s.lean + 3 * k + 1.2 * math.sin(.9 * t + w[4]), tw, nod * .8 + 2 * math.sin(.8 * t + w[5]), look_ - .22 * yaw)
-        for K_, sd in (('L', 1), ('R', -1)):
-            q = lambda u: V3(u[0], u[1] * sd, u[2]); F0, an = A[sd]; f = R(F[sd][1]); hint = V3(math.cos(f), math.sin(f), 0); lw = m.limb(B, B['pelvis'], q(OP.H0), q(OP.K0), q(OP.A0), an, hint, ('thigh' + K_, 'shin' + K_)); F0 = F0.copy(); F0[:3, 3] += lw - an; B['foot' + K_] = F0; s.slip = max(getattr(s, 'slip', 0), float(np.linalg.norm(lw - an)))
-        C = B['chest']; pt = lambda u: (C @ np.append(np.array(u, float) * z, 1))[:3]
-        for sd in (1, -1):
-            q = s.carry.get(sd)
-            if callable(q): q = q(t)
-            if q is None: sw = -sd * c(1, .04) * k; q = ((.03 + .17 * sw + .015 * math.sin(1.1 * t + w[6]), sd * .265, .855 + .05 * abs(sw)), (-1, .25, -.1))
-            m.hand(B, sd, pt(q[0]), *q[1:])
-        return B
-    kid = hung = None
-    def ride(s, B, t):
-        """The little one sits on the shoulders, legs in front, one hand on the turban, the other shows the elephant."""
-        z, k = s.m.size, s.kid.size; S = B['chest'] @ move((-.112 * z, 0, 1.470 * z - .875 * k)) @ about((0, 0, .95 * k), rot('z', 4 * math.sin(.9 * t)), rot('y', -4 + 3 * math.sin(1.7 * t + 1))); h = (B['head'] @ np.append(V3(.07, .02, 1.72) * z, 1))[:3]; q = float(sm(1.8, 2.4, t)); C = lambda *v: OA.put(S, V3(*v) * k); g_ = s.see(t); return s.kid.sit(S, 66, 82, 6, 0, 2, 12 * math.sin(.8 * t), {1: h, -1: (1 - q) * C(.32, -.10, 1.15) + q * C(.50, -.24, 1.50 + .03 * math.sin(6 * t))})
-    def static(s): return [dict(name=n, F=F, mat=q, rest=V, col=c) for m_ in ([s.m] + ([s.kid] if s.kid else [])) for n, V, F, W_, q, c in m_.parts] + (s.hung.static() if s.hung else []) + (s.th.static() if s.th else [])
-    def at(s, k):
-        t = k / FPS; B = s.sit(s, t) if s.sit else s.pose(t); out = s.m.mesh(B)
-        if s.kid: out = out + s.kid.mesh(s.ride(B, t))
-        if s.hung: out = out + s.hung.at(k)
-        if s.th: out = out + s.th.at({n: f(s, B, t) for n, f in s.fix.items()})
-        return out
+# ------------------------------------------------------------------ where the elephant is; pots and baskets
 
 
 def head_of(t): return np.array((WALK3.x0 + WALK3.v * (t - WALK3.t0) + 1.9, 0., 2.5))
-def notice(t0, dt=.7, most=.9): return lambda t: (head_of(t), most * float(sm(t0, t0 + dt, t)))
-def on_chest(p, turn=None): return lambda s, B, t: B['chest'] @ move(V3(*p) * s.m.size) @ (turn if turn is not None else np.eye(4))
-def on_head(s, B, t):
-    """What is carried on the head stays level, whatever the neck does."""
-    M = np.eye(4); M[:3, 3] = (B['head'] @ np.append(V3(-.012, 0, 1.745) * s.m.size, 1))[:3]; h = R(s.head(t)); M[:3, :3] = rot('z', math.degrees(h))[:3, :3]; return M @ rot('x', 1.3 * math.sin(2.9 * t + s.w[7])) @ rot('y', 1.1 * math.sin(2.3 * t))
-def staff_at(up, foot=None): return lambda s, B, t: s.m.grip(B, -1, up)
 
 
 def lathe(prof, seg=30):
@@ -300,82 +133,9 @@ def fine(P, n=70):
     """A drawn outline made round: many points along the same curve."""
     from scipy.interpolate import PchipInterpolator as Pc
     P = np.array(P, float); l = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; return [tuple(q) for q in Pc(l, P)(np.linspace(0, l[-1], n))]
-def shawl(m, col, low=1.02, edge='#b98a3a', cell=.018):
-    """A cloth round the shoulders, in long folds."""
-    ax, P = OP.grid((-.30, -.46, .80), (.30, .46, 1.56), cell); D = OP.flesh(P, .4); X, Y, Z = P; lo = np.array([a[0] for a in ax]); M_ = [X, abs(Y), Z]
-    back = egg(P, (-.012, 0, 1.24), (.118, .172, .235)); slope = cone(M_, (-.015, .03, 1.475), (-.010, .20, 1.375), .052, .050); f = smin(smin(D['chest'] + .008, back, .06), slope, .06); f = smin(f, np.maximum(D['up'] + .012, abs(Y) - .32), .05); f = smin(f, D['neck'] - .008, .05); f = smin(f, D['waist'], .06);      # a calm back; the cloth slopes from the neck over the shoulder
-    turn = np.arctan2(Y, X + 1e-6); f = f - .020 - .016 * np.clip((1.36 - Z) * 5, 0, 1) - .012 * np.clip((1.25 - Z) * 5, 0, 1) - .007 * np.sin(turn * 11 + 5 * Z) * np.clip((1.40 - Z) * 5, 0, 1); f = np.maximum(f, np.maximum(low + .05 * np.sin(turn * 2 + 1) - .10 * (X < 0) - Z, Z - 1.50 + .10 * np.clip(X, 0, .2))); V, F = nets(OP.closed(np.broadcast_to(f, [len(a) for a in ax])), lo, cell)
-    d = np.abs(V[:, 1]); a = np.clip((d - .19) / .09, 0, 1) * np.clip((1.42 - V[:, 2]) / .08, 0, 1); w = np.zeros((len(V), len(OP.J)), np.float32); e = np.clip((V[:, 2] - 1.02) / .16, 0, 1); w[:, OP.J.index('chest')] = (1 - .55 * a) * e; w[:, OP.J.index('waist')] = (1 - .55 * a) * (1 - e); i = V[:, 1] > 0; w[i, OP.J.index('upL')] = .55 * a[i]; w[~i, OP.J.index('upR')] = .55 * a[~i]; c = np.repeat(lin(col)[None], len(V), 0) * (1 + .16 * (speck(V + m.seed, 8.) - .5))[:, None]; b = V[:, 2] < low + .05 * np.sin(np.arctan2(V[:, 1], V[:, 0]) * 2 + 1) - .10 * (V[:, 0] < 0) + .035; c[b] = lin(edge) * .8; q = ('shawl', V.astype(np.float32), F, w, 'cloth', c); m.parts.append(q); m.skins.append(Skin(q[1] * m.size, w)); return m
-def child(seed, size=.60, coat='#a8472a'):
-    """A small one: the head larger for the body, no beard."""
-    m = OP.Man('mahout', seed, .020, coat=coat); h = OP.J.index('head'); c = V3(0, 0, 1.50); P = []
-    for q in m.parts:
-        if q[0] in ('beard', 'moustache', 'turban', 'tail'): continue
-        V = q[1].astype(float)
-        if q[0] == 'head':      # short black hair, uneven at the edge
-            u = V - OP.HEADC; e = u / (np.linalg.norm(u, axis=1, keepdims=True) + 1e-9); rag = .012 * np.sin(e[:, 1] * 31) + .010 * np.sin(e[:, 2] * 23 + e[:, 0] * 17); cap = (u[:, 2] > .042 + rag - .9 * np.clip(.030 - u[:, 0], 0, .10)) & (u[:, 2] > -.055 + rag); F_ = q[2][cap[q[2]].all(1)]; H_ = V + e * (.016 + .004 * np.sin(e[:, 1:2] * 60 + 4 * e[:, :1]) + .003 * np.sin(e[:, 2:3] * 45)); k = q[3][:, h][:, None]; P.append(('hair', (H_ + (H_ - c) * .30 * k).astype(np.float32), F_, q[3], 'hair', np.repeat(lin('#15100c')[None], len(V), 0)))
-        k = q[3][:, h][:, None]; P.append((q[0], (V + (V - c) * .30 * k).astype(np.float32), *q[2:]))
-    m.parts = P; m.size = size; m.skins = [Skin(V * size, W) for _, V, F, W, _, _ in P]; return m
-FOLD = {1: ((.215, -.09, 1.17), (-.3, 1, -.5)), -1: ((.235, .07, 1.12), (-.3, 1, -.5))}; CLASP = {sd: ((.235, .035 * sd, 1.02 - .02 * sd), (-.5, 1, -.3)) for sd in (1, -1)}
-HIP = lambda sd: ((.055, .205 * sd, 1.045), (-.45, 1, .0)); BROW = ((.150, -.13, 1.585), (.0, 1, -.1)); CHIN = ((.150, .03, 1.43), (-.2, .8, -.7))
-
-
-def crowd():
-    """Who is there: no two dressed or moving alike, nobody with idle arms; close groups that open."""
-    L = {}; g = np.random.RandomState(5); Man, Woman = OP.Man, OW.Woman; W = lambda t: float(sm(2.3, 2.9, t) * sm(4.9, 4.2, t))      # one of them greets the riders
-    def one(name, *a, **k): L[name] = Person(*a, seed=len(L) * 7 + 3, **k)
-    # in front of the eye, from behind, in the shade: they draw apart
-    one('near1', shawl(Man('mahout', 41, .011, coat='#39404a'), '#4a2a2c', .98, cell=.012), [(.0, 9.05, -2.35), (.25, 9.04, -2.40), (1.6, 8.85, -3.73)], [(.0, 178), (.8, 222), (2.0, 170)], T=.98, carry={1: CLASP[1], -1: ((.20, -.10, 1.24), (-.3, .9, -.6))}, look=notice(-1., .5, .8))
-    T = OA.Things(); basket(T, 'head', .25, .15, ('#c8741c', '#d08a26', '#b9651a'), .09, 3, .043); one('near2', Woman(4, .011, ('#5c2420', '#26313f', '#8c5a28')), [(.0, 8.65, -1.45), (.15, 8.65, -1.42), (2.1, 8.75, .85), (3.6, 8.4, 2.9)], [(0, 172), (.65, 82), (3., 96)], T=.98, carry={1: ((.05, .27, 1.70), (-.2, 1, .1)), -1: HIP(-1)}, th=T, at=dict(head=on_head), look=notice(-1., .5, .75))
-    one('near3', shawl(Man('mahout', 44, .012, coat='#5a4a38'), '#2f3f4c', 1.0, cell=.013), [(.0, 8.0, -2.15), (.2, 8.0, -2.2), (1.7, 7.35, -3.62)], [(.0, 184), (.8, 250), (2.0, 172)], T=1.0, carry=FOLD, look=notice(-.5))
-    one('near4', Man('mahout', 45, .012, coat='#6a3a2a'), [(.0, 9.2, -.85), (.1, 9.2, -.8), (1.5, 9.35, .75), (3., 9.9, 2.6)], [(.0, 176), (.6, 88), (3., 76)], T=.94, carry={1: HIP(1), -1: ((.17, -.16, 1.28), (-.3, .9, -.6))}, look=notice(-1., .5, .7))
-    # in the elephant's way
-    T = OA.Things(); V, F = OA.solid(lambda P: ((abs(P[0]) / .33) ** 2.6 + (abs(P[1]) / .17) ** 2.6 + (abs(P[2]) / .15) ** 2.6) ** (1 / 2.6) * .15 - .15 + .004 * np.sin(30 * P[0] + 9 * P[2]), (-.40, -.24, -.22), (.40, .24, .22), .016); T.add('sack', V, F, 'cloth', '#a8916a', 'back', dust=.2); one('bearer', Man('mahout', 47, .018, coat='#6f7f86'), [(.0, 6.3, -.95), (.1, 6.27, -1.0), (1.6, 5.45, -2.55)], [(.0, 185), (.7, 262), (1.5, 240), (2.5, 165)], T=.96, lean=5., carry={1: ((.16, .27, 1.60), (.1, 1, -.5)), -1: HIP(-1)}, th=T, at=dict(back=on_chest((-.02, .285, 1.60), rot('y', -6))), look=notice(.2))
-    T = OA.Things(); P, F = lathe(fine([(0, .06), (0, .10), (.04, .145), (.12, .172), (.19, .158), (.245, .10), (.275, .070), (.315, .074), (.335, .098), (.340, .094), (.318, .066), (.29, .055)]), 96); T.add('pot', P + [0, 0, .03], F, 'brass', '#a5702e', 'head', dust=.10); a = np.linspace(0, 6.283, 25); T.add('ring', *OA.tube(np.stack([.07 * np.cos(a), .07 * np.sin(a), 0 * a + .018], 1), .022, 8), 'cloth', '#8a2a1c', 'head'); one('water', Woman(5, .018, ('#33506a', '#7a2230', '#cdb27a')), [(-.6, 4.75, -1.70), (0., 5.3, -1.95), (1.9, 7.0, -2.75), (2.2, 7.05, -2.80)], [(-.5, -22), (1.6, -26), (2.7, 60), (3.3, 130)], T=1.06, carry={-1: ((.03, -.25, 1.72), (-.2, 1, .1)), 1: ((.10, .20, .98), (-.6, .9, -.2))}, th=T, at=dict(head=on_head), look=notice(2.0))
-    f_ = Man('mahout', 53, .018, coat='#9c7434'); one('father', f_, [(.0, 5.3, .35), (.1, 5.3, .4), (1.6, 4.95, 1.95)], [(.0, 150), (.6, 98), (1.4, 112), (2.3, 200)], T=.94, carry={sd: ((.155, .125 * sd, 1.27), (-.3, 1, -.6)) for sd in (1, -1)}, look=notice(.0, .7, .8)); L['father'].kid = garb(child(130))
-    one('talk1', shawl(Man('mahout', 56, .018, coat='#b7a884'), '#7a3028'), [(.0, 4.0, .85), (.1, 4.0, .9), (1.5, 3.35, 2.65)], [(.0, 60), (.7, 105), (1.4, 112), (2.4, 200)], T=.94, carry=FOLD, look=notice(.0))
-    one('talk2', Man('bearer', 58, .018), [(.0, 4.7, 1.5), (.1, 4.7, 1.52), (1.5, 4.2, 2.65)], [(.0, 235), (.6, 130), (1.2, 100), (2.2, 198)], T=.98, look=notice(-.2), carry={1: HIP(1), -1: lambda t: (tuple(V3(.20, -.10, 1.08) * (1 - W(t)) + V3(.30, -.34, 1.66 + .02 * math.sin(7 * t)) * W(t)), tuple(V3(-.4, .9, -.4) * (1 - W(t)) + V3(-.2, .9, -.6) * W(t)))})
-    T = OA.Things(); basket(T, 'arm', .19, .16, '#7a8a3a', .07, 5, .03); one('basketwoman', Woman(6, .018, ('#a8621f', '#53202c', '#8c2f26')), [(.0, 5.9, .55), (.1, 5.95, .6), (1.7, 5.85, 2.35)], [(0., 190), (.6, 100), (1.6, 110), (2.6, 195)], T=1.0, carry={1: ((.17, .30, 1.02), (-.6, .8, -.4)), -1: ((.17, .10, 1.12), (-.4, .9, -.5))}, th=T, at=dict(arm=on_chest((.10, .285, .90))), look=notice(.1))
-    # the group on the left, close together
-    T = OA.Things(); T.add('stick', *OA.tube([(0, 0, -1.0), (0, .006, -.4), (0, 0, .22), (.03, 0, .27), (.07, 0, .26)], [.013, .014, .013, .013, .012], 8), 'wood', '#5a3a20', 'spear'); one('old', shawl(Man('mahout', 63, .018, coat='#c2b490'), '#8a7a5c', .92), [(.0, 3.7, -1.55), (.1, 3.7, -1.58), (1.7, 3.55, -2.50)], [(.0, 170), (.8, 230), (1.7, 170), (2.6, 140)], T=1.1, lean=11., carry={-1: ((.30, -.20, 1.05), (-.5, .8, -.6)), 1: CLASP[1]}, th=T, at=dict(spear=staff_at((.05, 0, 1))), look=notice(.3))
-    one('mother', Woman(9, .018, ('#8a3a5a', '#3a3a52', '#b9852f')), [(.0, 3.1, -1.9), (.15, 3.1, -1.95), (1.6, 2.95, -3.05)], [(0, 120), (.8, 215), (1.7, 160), (2.6, 125)], T=1.0, carry={1: ((.20, .10, 1.10), (-.4, .9, -.5)), -1: CHIN}, look=notice(.2)); kid = child(133, .66, '#3f6a5e'); L['boy'] = Person(kid, [(.0, 4.5, -1.45), (.05, 4.5, -1.5), (1.0, 4.4, -2.30)], [(.0, 190), (.5, 250), (1.2, 180), (2., 150)], T=.72, carry={1: ((.20, .12, 1.18), (-.4, .9, -.5)), -1: lambda t: (tuple(V3(.20, -.10, 1.1) * (1 - Q(t)) + V3(.42, -.16, 1.42) * Q(t)), (-.3, .9, -.6))}, look=notice(-.2), seed=77); Q = lambda t: float(sm(1.4, 1.9, t) * sm(4.4, 3.8, t))      # the boy points
-    one('merchant', shawl(Man('mahout', 77, .018, coat='#a7553a'), '#c0a468', 1.05), [(0., 2.35, -2.95), (.5, 2.35, -2.95), (1.5, 2.2, -3.45)], [(0., 300), (.9, 250), (1.7, 140)], look=notice(.5), carry={1: HIP(1), -1: BROW})
-    one('friend', Man('mahout', 86, .018, coat='#55664e'), [(0., 4.9, -3.35)], [(0, 200), (1.2, 170)], look=notice(.1), carry=FOLD); one('friend2', shawl(Man('mahout', 88, .018, coat='#8a7a60'), '#35506a', .96), [(0., 4.35, -3.75)], [(0, 170), (1.4, 160)], look=notice(.35), carry=CLASP); one('friend3', Woman(12, .018, ('#6a7a3a', '#6e2430', '#a8432a')), [(0., 5.45, -3.95)], [(0, 180), (1.4, 165)], look=notice(.6), carry={1: CLASP[1], -1: CHIN})
-    # the guards of the gate and the keeper who walks beside the animal
-    for i, (x, y, sd_, h) in enumerate(((.95, -3.0, 61, 6), (.75, 3.15, 66, -8))): T = OA.Things(); OA.spear(T, 'spear', 2.45, g, 1.06); one('guard%d' % i, Man('spear', sd_, .022), [(0, x, y)], [(0, h), (.6 + i * .4, h), (1.8 + i * .4, h + (22, -14)[i])], carry={-1: ((.27, -.27, 1.10), (-.5, .8, -.6)), 1: HIP(1)}, th=T, at=dict(spear=staff_at((.03, -.02, 1))), look=notice(-3., .5, .55))
-    T = OA.Things(); T.add('staff', *OA.tube([(0, 0, -1.02), (0, .004, -.3), (0, 0, .45)], [.013, .014, .012], 8), 'wood', '#5a3a20', 'spear'); v = WALK3.v; one('keeper', Man('mahout', 72, .022), [(t, WALK3.x0 + v * (t + .5) + 1.35, -1.40) for t in np.arange(-1., 8., 1.)], [(0, 0), (3, -3)], T=1.12, carry={-1: ((.27, -.24, .98), (-.6, .7, -.4))}, th=T, at=dict(spear=staff_at((.10, -.04, 1))), look=lambda t: (head_of(t), .35 + .25 * math.sin(.9 * t)))
-    # at the shops
-    one('buyer', Woman(7, .022, ('#5a6b3c', '#8a2a2a', '#c9b78e')), [(0, 3.35, -5.15)], [(0., 262), (1., 262), (2.0, 330)], look=notice(.8, .8, .9), carry={1: ((.24, .12, 1.06), (-.5, .7, -.7)), -1: HIP(-1)})
-    one('seller', Man('mahout', 81, .022, coat='#cdbf9f'), [(0, 3.4, -6.75)], [(0, 88)], sit=lambda s, t: seated(s, t, (3.4, -6.80, .42), 80))
-    # by the tower and up in the gallery
-    one('tower1', shawl(Man('mahout', 95, .022, coat='#7f8d74'), '#6a2430'), [(0, 3.95, 3.65)], [(0, 200)], look=notice(-.5, .6, .8), carry=FOLD); one('tower2', Woman(10, .022, ('#2f4660', '#8c2a2a', '#c9b78e')), [(0, 4.95, 3.15)], [(0, 190), (1.4, 200)], look=notice(.4), carry=CLASP)
-    sill = {1: ((.34, .20, 1.02), (-.4, .8, -.5)), -1: ((.34, -.16, 1.00), (-.4, .8, -.5))}
-    for i, (y, wm, sd_) in enumerate(((-2.35, 1, 11), (-1.45, 0, 91), (.75, 0, 92), (1.45, 1, 13))): one('gallery%d' % i, Woman(sd_, .022, OW.DRESS[(i * 2 + 1) % 4]) if wm else Man('mahout', sd_, .022, coat='#c4b490'), [(0, 1.0, y)], [(0, 4 - 5 * i)], z=GALLERY + .07, lean=13., carry=sill, look=notice(-3., .5, .7))
-    for n, q in L.items():
-        if q.m.seed in SEWN and sewn(n + '_coat') is not None: q.hung = Hung(n, q.m)
-    return L
-
-
-def seated(s, t, at, h):
-    """Cross-legged on a board, the hands at the goods, then resting while everybody looks."""
-    z = s.m.size; q = float(sm(.6, 1.6, t)); M = move(at) @ rot('z', h) @ move((0, 0, -.86 * z)); g = s.see; hd = {sd: (M @ np.append(V3(.42 - .10 * q + .05 * (1 - q) * math.sin(3.1 * t + sd), .16 * sd, 1.02 + .06 * (1 - q) * math.sin(2.3 * t + 2 * sd)) * z, 1))[:3] for sd in (1, -1)}; B = s.m.sit(M, 84, 118, 8 + 6 * (1 - q), 4 * math.sin(.8 * t), 12 - 14 * q, (10 + 40 * q) * -1 + 5 * math.sin(.7 * t), hd); return B
 
 
 # ------------------------------------------------------------------ on the elephant's back
-class Court(OA.Howdah):
-    """The seat without drums and shields: a merchant of the town on cushions, behind him a servant with a sunshade; the mahout at the neck."""
-    def __init__(s, rec, J_):
-        super().__init__(rec, J_, 0); T = s.T; gone = {'shield', 'rim', 'boss', 'bowl', 'skin', 'lace', 'shaft', 'blade', 'tuft', 'stick'}; T.p = [q for q in T.p if q[0]['name'] not in gone]; s.shp = {}; s.men = [OP.Man('mahout', 303, .013, coat='#2f5a50'), OP.Man('mahout', 311, .014, coat='#7e2a20')]; [garb(q) for q in s.men]
-        for k, (x, y, a) in enumerate(((-.05, .33, 90), (-.05, -.33, 90), (-.38, .0, 0))): V, F = OA.solid(lambda P: ((abs(P[0]) / .30) ** 4 + ((P[1] ** 2 + P[2] ** 2) / .11 ** 2) ** 2) ** .25 * .11 - .11, (-.36, -.16, -.16), (.36, .16, .16), .018); V = V @ rot('z', 0 if a == 90 else 90)[:3, :3].T; T.add('bolster', V + [x, y, .235], F, 'cloth', ('#8a2a1c', '#2f4a5c', '#a8782a')[k], 'seat', dust=.06)
-        for sy in (1, -1): x, q = np.meshgrid(np.linspace(-.80, .80, 60), np.linspace(0, 1, 10), indexing='ij'); V = np.stack([x, sy * (.545 + .012 * np.sin(x * 26) * q), .40 - .62 * q - .03 * np.abs(np.sin(x * 12)) * q], -1); T.add('side', V.reshape(-1, 3), OC.grid_faces(60, 10), 'cloth', '#8c2a1e', 'seat', dust=.05); c = T.p[-1][0]['col'].reshape(60, 10, 3); c[:, 8:] = lin('#c4953c'); c[:, 1:2] = lin('#c4953c')
-        y, q = np.meshgrid(np.linspace(-.54, .54, 44), np.linspace(0, 1, 10), indexing='ij'); V = np.stack([.795 + .012 * np.sin(y * 26) * q, y, .40 - .58 * q - .03 * np.abs(np.sin(y * 12)) * q], -1); T.add('side', V.reshape(-1, 3), OC.grid_faces(44, 10), 'cloth', '#8c2a1e', 'seat', dust=.05); c = T.p[-1][0]['col'].reshape(44, 10, 3); c[:, 8:] = lin('#c4953c'); c[:, 1:2] = lin('#c4953c')
-        z = np.linspace(-1.0, 1.02, 12); T.add('pole', *OA.tube(np.stack([0 * z, 0 * z, z], 1), .014, 8), 'wood', '#7a4a24', 'shade'); n, m = 97, 12; a = np.linspace(0, 2 * math.pi, n); q = np.linspace(0, 1, m); A, Q = np.meshgrid(a, q); rib = np.abs(np.sin(A * 6)); rr = .86 * Q * (1 - .045 * rib * Q); zz = 1.04 - .34 * Q ** 2.1 - .035 * rib * Q; P = np.stack([rr * np.cos(A), rr * np.sin(A), zz], -1); i = np.arange(n * m).reshape(m, n); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); T.add('canopy', P.reshape(-1, 3), F, 'shade', '#d8c39a', 'shade', dust=.05); c = T.p[-1][0]['col'].reshape(m, n, 3); c[7:9] = lin('#8a241a'); c[-1:] = lin('#8a241a')
-        e = P[-1]; d = np.linspace(0, 1, 5); V = (e[None] * (1 + .0 * d[:, None, None]) + np.stack([0 * d, 0 * d, -d], 1)[:, None] * (.10 + .035 * np.abs(np.sin(a * 24)))[None, :, None]); i = np.arange(n * 5).reshape(5, n); T.add('valance', V.reshape(-1, 3), np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4), 'shade', '#8a241a', 'shade', dust=.04); T.add('knob', *(lambda P: (P[0] + [0, 0, 1.03], P[1]))(OA.turned([(0, .02), (.02, .03), (.05, .032), (.08, .012), (.13, .001)], 14)), 'brass', '#a07a35', 'shade')
-    def at(s, k):
-        t = k / FPS; S = s.M[k]; P = lambda *v: OA.put(S, V3(*v)); w = s.w; so = lambda f, i: math.sin(f * t + w[i]); a, b = s.men; tilt = lambda k_, i: math.degrees(math.asin(np.clip(s.M[max(min(k_, len(s.M) - 1), 0)][2, 1 if i == 0 else 0], -1, 1))) * (1 if i == 0 else -1); give = lambda k_, i: float(np.clip(-1.35 * tilt(k_ - 5, i), -6, 6)); out, pl = [], {'seat': S}
-        z = a.size; A = S @ move((.12 + .010 * so(3.1, 0), 0, .17 - .86 * z)) @ about((0, 0, .95 * z), rot('z', -6 + 4 * so(.5, 1)), rot('x', -2.5 * so(3.14, 0))); Ma = a.sit(A, 82, 112, 2 + 2 * so(1.2, 2) + 2 * give(k, 1), 4 * so(.7, 3), 4 + 2 * so(1.1, 4), -16 + 14 * so(.55, 5), {1: OA.put(A, V3(.36, .25, .98) * z), -1: OA.put(A, V3(.34, -.24, .98) * z)}, side=1.4 * give(k, 0)); out += a.mesh(Ma)
-        z = b.size; G = S @ move((-.52 + .010 * so(3.1, 4), -.10, .13 - .36 * z)) @ about((0, 0, .95 * z), rot('z', -8 + 4 * so(.5, 2)), rot('x', -4 * so(3.14, 5))); Mb = b.sit(G, 24, 66, 3 + 2 * so(1.6, 1) + 2.5 * give(k - 3, 1), 5 * so(.9, 0), 2 + 2 * so(1.3, 2), 6 + 14 * so(.55, 4), {-1: OA.put(G, V3(.31, -.060, 1.12) * z), 1: OA.put(G, V3(.33, .050, 1.34) * z)}, side=1.8 * give(k - 3, 0)); out += b.mesh(Mb); g1, g2 = b.grip(Mb, 1), b.grip(Mb, -1); pl['shade'] = b.grip(Mb, 1, (g1[:3, 3] - g2[:3, 3]) * [.55, .5, 1] + V3(.05, 0, .1))
-        nk = s.rec[k][s.k.index('neck')]; z = s.mah.size; Nk = nk @ move((1.10, 0, 2.69 - .905 * z)) @ about((0, 0, .95 * z), rot('y', 4)); Mm = s.mah.sit(Nk, 46, 66, 8 + 3 * math.sin(2 * math.pi * t + .6), 3 * so(3.14, 0), 6 + 2.5 * math.sin(2 * math.pi * t + 1.4), 8 + 10 * so(.7, 2), {1: OA.put(Nk, V3(.34, .16, .98) * z), -1: OA.put(Nk, V3(.36, -.17, 1.00) * z)}); out += s.mah.mesh(Mm); pl['ankus'] = s.mah.grip(Mm, -1, V3(-.22, -.30, 1)); return out + s.T.at(pl)
 
 
 class Closed(OA.Howdah):
@@ -425,7 +185,7 @@ def shade(M):
     m = Mat('shade'); c = m.col('c'); m.set(Base_Color=c, Roughness=.85); tr = m.node('BsdfTranslucent', m.mix(1., c, '#ffe6bb', 'MULTIPLY')); q = m.N.new('ShaderNodeMixShader'); q.inputs[0].default_value = .5; m.L.new(m.b.outputs[0], q.inputs[1]); m.L.new(tr, q.inputs[2]); m.L.new(q.outputs[0], m.o.inputs[0]); M['shade'] = m.m
     m = Mat('drawn'); c, rs = m.col('c'), m.attr('rest'); wv = m.noise(m.v('MULTIPLY', rs, (260., 260., 420.)), 1., 3, .6); m.set(Base_Color=m.v('SCALE', c, m.map(wv, .35, .65, .50, .68)), Roughness=.88, Specular_IOR_Level=.2, Normal=m.bump(wv, .0008, .8)); M['drawn'] = m.m      # heavier cloth, no light through it
 def woven(M):
-    """Country cloth of the nearest people: thick threads, fine stripes of a lighter yarn, a little irregular."""
+    """Country cloth: thick threads, fine stripes of a lighter yarn, a little irregular."""
     m = Mat('woven'); c, rs = m.col('c'), m.attr('rest'); x = m.node('SeparateXYZ', m.v('ADD', rs, m.v('SCALE', m.noise(rs, 7., 3, out=1), .012))).node.outputs; an = m.f('MULTIPLY', m.f('ARCTAN2', x[1], x[0]), 15.); u = m.f('ABSOLUTE', m.f('SUBTRACT', m.f('FRACT', an), .5)); st = m.f('ADD', m.map(u, .035, .06, 1., 0.), m.f('MULTIPLY', m.map(m.f('ABSOLUTE', m.f('SUBTRACT', u, .15)), .012, .025, 1., 0.), .6)); wa, wb = m.noise(m.v('MULTIPLY', rs, (330., 330., 10.)), 1., 3, .6), m.noise(m.v('MULTIPLY', rs, (22., 22., 390.)), 1., 3, .6); wv = m.f('ADD', m.f('MULTIPLY', wa, .5), m.f('MULTIPLY', wb, .5)); dye = m.noise(rs, 5., 5, .65); base = m.v('SCALE', c, m.f('MULTIPLY', m.map(wv, .38, .62, .80, 1.15), m.map(dye, .3, .7, .82, 1.12))); base = m.mix(m.f('MULTIPLY', st, m.map(m.noise(rs, 9., 4, .7), .38, .62, .05, .34)), base, '#b8a07c'); m.set(Base_Color=base, Roughness=.92, Sheen_Weight=.22, Sheen_Roughness=.4, Normal=m.bump(wv, .0011, 1.)); M['woven'] = m.m
 def linen(M):
     """Everyday cotton: finer than the soldiers' cloth, it is seen from near."""
@@ -695,41 +455,9 @@ def draw_gate(frames):
         q = os.path.join(tmp, 'd%d.vdb' % f); 'dust' in lean or dust.to(t, q); a, b_ = eye_at(t), eye_at(t + 1 / FPS); rail(cam, (a, b_)); cam.data.dof.focus_distance = float(np.linalg.norm(a[:3, 3] - (head_of(t) - [.5, 0, 0]))); s.frame_set(1); c_.seed = f; s.render.filepath = p + '.part.png'; shoot(p); os.path.exists(q) and os.remove(q); print('picture', f, round(time.time() - t0, 1), 's', 'peak GB', round(__import__('resource').getrusage(0).ru_maxrss / 1e6, 2), flush=True)
 
 
-def look_at(names, frame=int(os.environ.get('AT', 60))):
-    """Some of the people alone in the same light, to judge their clothes."""
-    import bpy, opening_land as LA
-    s, cam = scene(sun=SUN3, exposure=-.72, power=135.); s.view_settings.white_balance_temperature = 6300; M = LA.stuffs(); shade(M); linen(M); C = crowd(); flat_mesh('floor', [(-90, -90, 0), (90, -90, 0), (90, 90, 0), (-90, 90, 0)], [(0, 1, 2, 3)], plain('floor', '#8f7a60')); w = 1.15 * len(names); s.render.resolution_x, s.render.resolution_y = 420 * len(names), 760; cam.data.lens = 50; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 24
-    for i, n in enumerate(names):
-        p = C[n]; t = frame / FPS; x, y = float(p.c[0](t)), float(p.c[1](t)); T_ = LA.Troupe(p, M, n); T_.to(frame)
-        for o in T_.ob: o.location = (-x, -y - (len(names) - 1) * .55 + i * 1.1, 0)
-    rail(cam, (look((4.6, -1.2, 1.2), (0, 0, .98)),) * 2); s.frame_set(1); s.render.filepath = os.path.join(OUT, 'people.png'); bpy.ops.render.render(write_still=True)
-
-
-def check():
-    """Numbers instead of eyes: does a standing foot move, do people touch each other or the elephant, where is the front foot at the beat."""
-    C = crowd(); a, b = WALK3.foot('FL', STEP - .04), WALK3.foot('FL', STEP + .06); cx, cy, r = TOWER; az = R(SUN3[0]); y = b[0][1]; print('front foot at the beat: x %.2f lift %.3f, then %.3f; edge of the shadow there %.2f' % (b[0][0], a[0][2], b[0][2], (cx * math.sin(az) - cy * math.cos(az) + r + y * math.cos(az)) / math.sin(az)))
-    for n, p in C.items():
-        if p.sit: continue
-        for k in range(0, 145, 2): p.pose(k / FPS)
-        print('%-12s leg short by %.1f mm' % (n, p.slip * 1000))
-    N_ = list(C)
-    for i, n in enumerate(N_):
-        for m in N_[i + 1:]:
-            if abs(C[n].z - C[m].z) > 1: continue
-            D = [(math.hypot(*(float(C[n].c[k](t)) - float(C[m].c[k](t)) for k in (0, 1))), t) for t in np.arange(0, 6.1, .1)]; d = min(D)
-            if d[0] < .85: print('near:', n, m, '%.2f m at %.1f s' % d)
-        if C[n].z: continue
-        for t in np.arange(0, 6.1, .1):      # the animal as a box from tail to tusks
-            x, y = float(C[n].c[0](t)), float(C[n].c[1](t)); h = head_of(t)[0]; dx = max(h - 4.2 - x, x - h - 1.1, 0); dy = max(abs(y) - .95, 0)
-            if math.hypot(dx, dy) < .38: print('elephant touches', n, 'at %.1f' % t, '%.2f %.2f' % (x, y)); break
-
-
 if __name__ == '__main__':
     if ARG[0] == 'move': record()
     elif ARG[0] == 'freeze': freeze()
-    elif ARG[0] == 'sew': sew()
-    elif ARG[0] == 'check': check()
-    elif ARG[0] == 'people': look_at(ARG[2].split(','))
     else:
         L = []
         for q in ARG[2].split(','): a, _, z = q.partition('-'); L += range(int(a), int(z or a) + 1)

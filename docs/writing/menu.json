@@ -4,7 +4,7 @@
   "hi": "उन्होंने अजनबियों को शरण दी, और सुल्तान उन्हें लेने आ गए। चट्टान को थामे रखें।",
   "chapters": {
    "ranthambore": {
-    "en": "Burn the great machines before they reach your rock.",
+    "en": "Burn the great machines before they reach the rock.",
     "hi": "बड़े यंत्रों को चट्टान तक पहुँचने से पहले जला दें।"
    },
    "hinduvat": {
@@ -74,7 +74,7 @@
     "hi": "सुरंगें ढूँढें। सूरज निकलने से पहले दरार भर दें।"
    },
    "sonpet": {
-    "en": "Find your men in the dark before the enemy finds his.",
+    "en": "Gather the men in the dark before the enemy gathers his.",
     "hi": "अँधेरे में अपने सैनिक जुटाएँ, दुश्मन से पहले।"
    }
   }
@@ -92,12 +92,12 @@
     "hi": "विनम्र पत्र लिखते रहें, और जितना जल्दी हो सके बाँध बनाएँ।"
    },
    "alaboi": {
-    "en": "The king orders a bad battle. Bring your men home.",
+    "en": "The king orders a bad battle. Bring the men home.",
     "hi": "राजा ने ग़लत लड़ाई का हुक्म दिया है। अपने लोगों को घर लाएँ।"
    },
    "saraighat": {
-    "en": "You are ill, your boats are fleeing. Turn them round.",
-    "hi": "आप बीमार हैं, नावें भाग रही हैं। उन्हें लौटा लाएँ।"
+    "en": "He is ill, and the boats are fleeing. Turn them round.",
+    "hi": "वे बीमार हैं, नावें भाग रही हैं। उन्हें लौटा लाएँ।"
    }
   }
  },
@@ -136,8 +136,8 @@
     "hi": "समुद्र तट घेर लें, और पता करें कि चावल कहाँ रखा है।"
    },
    "kayamkulam": {
-    "en": "A former enemy teaches your men to fire as one.",
-    "hi": "कल का दुश्मन आपके सैनिकों को एक साथ गोली चलाना सिखाता है।"
+    "en": "A former enemy teaches the men to fire as one.",
+    "hi": "कल का दुश्मन सैनिकों को एक साथ गोली चलाना सिखाता है।"
    }
   }
  },
@@ -158,7 +158,7 @@
     "hi": "दीवार बहुत मज़बूत है। किसी को दूसरा दरवाज़ा पता है।"
    },
    "raichur": {
-    "en": "Stand the first volley, then charge.",
+    "en": "Stand firm when the guns fire, then charge.",
     "hi": "तोपों की पहली बौछार झेलें, फिर धावा बोलें।"
    }
   }
@@ -186,7 +186,7 @@
   "hi": "पिता ने उन्हें राजा का नाम दिया। अब उन्हें दिखाना है कि वे उसके योग्य हैं।",
   "chapters": {
    "orugallu": {
-    "en": "Your own city is shut. Win the lords, then the gate.",
+    "en": "Her own city is shut. Win the lords, then the gate.",
     "hi": "अपना ही नगर बंद है। पहले सरदारों को जीतें, फिर फाटक।"
    },
    "warangal": {
@@ -194,8 +194,8 @@
     "hi": "दो दीवारें, एक खाई, पंद्रह दिन। डटे रहें!"
    },
    "chandupatla": {
-    "en": "You are old, but they stand because you are there.",
-    "hi": "आप बूढ़ी हैं, पर सैनिक आपको देखकर डटे रहते हैं।"
+    "en": "She is old, but they stand because she is there.",
+    "hi": "वे बूढ़ी हैं, पर सैनिक उन्हें देखकर डटे रहते हैं।"
    }
   }
  },
@@ -204,12 +204,12 @@
   "hi": "रेत पर खड़ा बेड़ा जलाएँ, एक राजा को घर पहुँचाएँ, और समय पर लौटें।",
   "chapters": {
    "kandalur": {
-    "en": "At sea you would lose. Burn the ships on the beach.",
-    "hi": "समुद्र में आप हार जाएँगे। जहाज़ तट पर ही जला दें।"
+    "en": "At sea he would lose. Burn the ships on the beach.",
+    "hi": "समुद्र में वे हार जाते। जहाज़ तट पर ही जला दें।"
    },
    "saktivarman": {
-    "en": "Your guest has lost his kingdom. Take him home.",
-    "hi": "आपके मेहमान का राज्य छिन गया है। उन्हें घर पहुँचाएँ।"
+    "en": "A guest has lost his kingdom. Take him home.",
+    "hi": "एक मेहमान का राज्य छिन गया है। उन्हें घर पहुँचाएँ।"
    },
    "satyashraya": {
     "en": "Winning is easy. Now get back over the river.",
@@ -222,15 +222,15 @@
   "hi": "कोई नहीं जानता था कि वे कहाँ से आए। गाँव-गाँव जीतकर उन्होंने साम्राज्य बनाया।",
   "chapters": {
    "hotdish": {
-    "en": "You marched straight at the capital. Now run!",
-    "hi": "आप सीधे राजधानी पर चढ़ आए। अब भागें!"
+    "en": "They marched straight at the capital. Now run!",
+    "hi": "वे सीधे राजधानी पर चढ़ आए। अब भागें!"
    },
    "pataliputra": {
     "en": "Eat from the edge: first the villages, then the city.",
     "hi": "किनारे से शुरू करें: पहले गाँव, फिर नगर।"
    },
    "seleucus": {
-    "en": "Show him your elephants until he would rather talk.",
+    "en": "Show him the elephants until he would rather talk.",
     "hi": "उन्हें अपने हाथी दिखाएँ, जब तक वे बात करने न आएँ।"
    }
   }
@@ -240,8 +240,8 @@
   "hi": "हारकर वे नंगी ज़मीन पर सोए। सुबह उठकर उन्होंने साम्राज्य बचाया।",
   "chapters": {
    "bareearth": {
-    "en": "Your army is scattered. Find the campfires.",
-    "hi": "आपकी सेना बिखर गई है। अलाव ढूँढें।"
+    "en": "The army is scattered. Find the campfires.",
+    "hi": "सेना बिखर गई है। अलाव ढूँढें।"
    },
    "granaries": {
     "en": "Do not chase the riders. Guard the grain.",

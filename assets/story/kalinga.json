@@ -1,20 +1,56 @@
 {
-  "pages": [
+ "pages": [
+  {
+   "voice": "kalinga_1",
+   "text": "More than two thousand years ago, most of India belonged to one empire, that of the Mauryas. But on the eastern coast lay a land that did not: Kalinga. In the eighth year after his crowning, about 261 before Christ, Samrat Ashoka marched against it. By the river Daya, people believe, the armies met. That is likely, but not proven.",
+   "parts": [
     {
-      "picture": "kalinga_1",
-      "text": "More than two thousand years ago, most of India belonged to one empire, that of the Mauryas. But on the eastern coast lay a land that did not: Kalinga. In the eighth year after his crowning, about 261 before Christ, Samrat Ashoka marched against it. By the river Daya, people believe, the armies met. That is likely, but not proven."
+     "picture": "kalinga_story_1",
+     "text": "More than two thousand years ago, most of India belonged to one empire, that of the Mauryas."
     },
     {
-      "picture": "kalinga_2",
-      "text": "Of the battle itself nobody has told us anything. No name of a general of Kalinga has come down to us, no song and no picture. We know only what it cost, and we know it from the victor. A hundred thousand were killed there, he says, a hundred and fifty thousand were carried off, and many more died afterwards."
-    },
-    {
-      "picture": "kalinga_3",
-      "text": "Such numbers may be too round. But no king before him, as far as we know, had ever had such words cut into stone. He writes that the killing, the dying and the carrying away of people weigh heavily on his mind. He, whom the inscription calls Beloved-of-the-Gods, feels deep remorse for having conquered the Kalingas."
-    },
-    {
-      "picture": "kalinga_4",
-      "text": "These words stand on rocks in other parts of the empire. In Kalinga itself, on the rock of Dhauli with its stone elephant, they were left out. There Samrat Ashoka had something else written for his officers: all men are my children. He kept the land that he had taken, and he kept his army. But we know of no other war of conquest that he made."
+     "picture": "kalinga_story_2",
+     "text": "But on the eastern coast lay a land that did not: Kalinga. In the eighth year after his crowning, about 261 before Christ, Samrat Ashoka marched against it. By the river Daya, people believe, the armies met. That is likely, but not proven."
     }
-  ]
+   ]
+  },
+  {
+   "voice": "kalinga_2",
+   "text": "Of the battle itself nobody has told us anything. No name of a general of Kalinga has come down to us, no song and no picture. We know only what it cost, and we know it from the victor. A hundred thousand were killed there, he says, a hundred and fifty thousand were carried off, and many more died afterwards.",
+   "parts": [
+    {
+     "picture": "kalinga_truth_1",
+     "text": "Of the battle itself nobody has told us anything. No name of a general of Kalinga has come down to us, no song and no picture. We know only what it cost, and we know it from the victor. A hundred thousand were killed there, he says, a hundred and fifty thousand were carried off, and many more died afterwards."
+    }
+   ]
+  },
+  {
+   "voice": "kalinga_3",
+   "text": "Such numbers may be too round. But no king before him, as far as we know, had ever had such words cut into stone. He writes that the killing, the dying and the carrying away of people weigh heavily on his mind. He, whom the inscription calls Beloved-of-the-Gods, feels deep remorse for having conquered the Kalingas.",
+   "parts": [
+    {
+     "picture": "kalinga_story_3",
+     "text": "Such numbers may be too round. But no king before him, as far as we know, had ever had such words cut into stone."
+    },
+    {
+     "picture": "kalinga_truth_2",
+     "text": "He writes that the killing, the dying and the carrying away of people weigh heavily on his mind. He, whom the inscription calls Beloved-of-the-Gods, feels deep remorse for having conquered the Kalingas."
+    }
+   ]
+  },
+  {
+   "voice": "kalinga_4",
+   "text": "These words stand on rocks in other parts of the empire. In Kalinga itself, on the rock of Dhauli with its stone elephant, they were left out. There Samrat Ashoka had something else written for his officers: all men are my children. He kept the land that he had taken, and he kept his army. But we know of no other war of conquest that he made.",
+   "parts": [
+    {
+     "picture": "kalinga_long_1",
+     "text": "These words stand on rocks in other parts of the empire. In Kalinga itself, on the rock of Dhauli with its stone elephant, they were left out."
+    },
+    {
+     "picture": "kalinga_truth_3",
+     "text": "There Samrat Ashoka had something else written for his officers: all men are my children. He kept the land that he had taken, and he kept his army. But we know of no other war of conquest that he made."
+    }
+   ]
+  }
+ ]
 }

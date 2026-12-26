@@ -53,7 +53,7 @@ def fan(B, b, o, rad, span, n, tone, lit=1., cup=.10, flop=.05, split=.55):
     m = b + u * r * split + n_ * cup * rad; e = b + u * r + n_ * cup * rad * .8 - Z * flop * NP([U(.3, 1.6) for _ in range(n)])[:, None]; rid = n_ * hw * .55; c = col(tone); B0 = np.repeat(b[None], n, 0)
     for sg in (-1, 1):
         nr = unit(np.cross(u, w * hw + rid * sg * -1)); l = (light(nr, .60, .50) * lit)[:, None] * NP([U(.86, 1.12) for _ in range(n)])[:, None]
-        B.add(np.stack([B0, m + rid, m + w * hw * sg, B0], 1), np.stack([c * l * .74, c * l, c * l * .82, c * l * .74], 1)); B.add(np.stack([m + rid, e, e, m + w * hw * sg], 1), np.stack([c * l, c * l * 1.12, c * l * 1.12, c * l * .85], 1))
+        B.add(np.stack([B0, m + rid, m + w * hw * sg, B0], 1), np.stack([c * l * .84, c * l, c * l * .84, c * l * .84], 1)); B.add(np.stack([m + rid, e, e, m + w * hw * sg], 1), np.stack([c * l, c * l * 1.02, c * l * 1.02, c * l * .85], 1))
 
 
 def blades(B, P, D, n, L, wide, tones, droop=.5, open_=1., mid=None, warm='#b8b04c', lit=1., jitter=.03, under=.45, vary=.16):
@@ -88,25 +88,35 @@ def palmyra1(base, h, lean=(0, 0), r=.115, heads=30, skirt=9, fruit=8, belly=.0,
         ms = [mat(c, .95) for c in ('#6d5a40', '#84704f', '#54462f')]; z = h * (1 - stubs); k = 0
         while z < h * .97: a = k * 2.39996; i = z / h * (len(P) - 1); c = NP([np.interp(i, range(len(P)), P[:, j]) for j in range(3)]); d = NP([math.cos(a), math.sin(a), 0]); q = np.interp(i, range(len(P)), R_); [rod(tuple(c + d * q * .9 + s), tuple(c + d * (q + .10) + s * 2.4 + Z * .13), .022, ms[k % 3], r2=.010, seg=5) for s in (NP([-d[1], d[0], 0]) * .018, NP([d[1], -d[0], 0]) * .018)]; z += .028; k += 1
     top = P[-1]; B = Blades(); st, od = mat('#8b9052', .75), mat('#7d6540', .9); G = ('#5e7a44', '#526c3d', '#6d8650', '#7b9160'); Dr = ('#9c8054', '#876b46', '#a88d60', '#725838')
-    E = [90 - 118 * (k + .5) / heads for k in range(heads)] + [U(-72, -46) for _ in range(skirt)]
-    snapped = set(rnd.sample(range(heads // 4, heads), broken)); blow = at(wind if wind is not None else U(0, 360), 1); q_ = [U(0, 360) for _ in range(2)]      # storms: some stalks are snapped and hang, on two sides the crown is thin, and all of it leans with the wind
-    for k, e in enumerate(E):
-        old = e < -40; a = k * 137.5 + U(-14, 14); el = e + U(-7, 7); o = NP([math.cos(R(a)) * math.cos(R(el)), math.sin(R(a)) * math.cos(R(el)), math.sin(R(el))]); thin = any(abs((a - x + 180) % 360 - 180) < 24 for x in q_) and not old; ln = U(.22, .34) if old else U(.30, .66) * (1 if e < 60 else .75) * (.62 if thin else 1); snap = k in snapped; o = unit(o + blow * .16) if not old else o; o0 = o; b = top + o * ln - Z * (.14 if old else .05 * (e < 10)); o = unit(o * .35 - Z) if snap else o; rod(tuple(top), tuple(b), .016, od if old else st, r2=.012, seg=5); yellow = not old and e < -12 and rnd.random() < .5
-        fan(B, b, unit(o - Z * (.5 if old else .12)), rad * U(.74, 1.12) * (.72 if old else .8 if snap or thin else 1), 60 if old else 62 if snap else U(92, 128) * full, 17 if old else 24, rnd.choice(Dr) if old else mix(rnd.choice(G), '#9c8a58', .45) if yellow else rnd.choice(G), (.62 if old else .80 + .34 * max(0, math.sin(R(el)))) * U(.9, 1.1), U(.04, .14), .10 if old else .03)
+    # The crown is laid out as the viewer sees it. Few flat half-round fans on stalks one can see, all pointing outwards from one centre, uneven in size and tilt; none lies face-on in the middle: many overlapping ones curl into a snail.
+    rt = unit(np.cross(Z, EYEN)); up = np.cross(EYEN, rt); mid = top + up * .10; blow = 0 if wind is None else (1 if math.cos(R(wind - 45)) > 0 else -1); back = heads - heads // 2
+    def leaf(g_, stalk, q, tone, lit, depth, span, n, stk, fl):
+        o = rt * math.cos(R(g_)) + up * math.sin(R(g_)); b = mid + o * stalk + EYEN * depth; tilt = U(-32, 32); s_ = np.cross(o, EYEN); s_ = unit(s_ * math.cos(R(tilt)) + EYEN * math.sin(R(tilt))); g = np.radians(np.linspace(-span, span, n))[:, None]
+        rod(tuple(top + EYEN * depth * .4), tuple(b), .017, stk, r2=.013, seg=5); u = o * np.cos(g) + s_ * np.sin(g); w = s_ * np.cos(g) - o * np.sin(g); nm_ = unit(np.cross(o, s_)); nm_ = nm_ * (1 if nm_ @ EYEN > 0 else -1); r = q * NP([U(.90, 1.05) for _ in range(n)])[:, None]; hw = q * math.radians(span) / n
+        m = b + u * r * .56; e = b + u * r - Z * fl * NP([U(.3, 1.5) for _ in range(n)])[:, None]; B0 = np.repeat(b[None], n, 0); c = col(tone)
+        for sg in (-1, 1):      # folded: one flank of every fold is a little darker
+            l = (lit * (1.06 if sg > 0 else .86) * NP([U(.92, 1.06) for _ in range(n)]))[:, None]; rid = nm_ * hw * .3
+            B.add(np.stack([B0, m + rid, m + w * hw * sg, B0], 1), np.stack([c * l * .80, c * l * .95, c * l * .90, c * l * .80], 1)); B.add(np.stack([m + rid, e, e, m + w * hw * sg], 1), np.stack([c * l * .97, c * l * 1.05, c * l * 1.05, c * l * .92], 1))
+    for k in range(skirt): leaf(U(222, 318), U(.10, .24), rad * U(.62, .92), rnd.choice(Dr), U(.48, .68), U(-.12, .10), U(26, 40), 9, od, .10)      # the dead ones hang straw brown under it
+    for ring, n_ in ((0, back), (1, heads - back)):      # those behind reach further out and are darker, those before are shorter
+        turn = U(0, 360)
+        for k in range(n_):
+            g_ = (-62 + 304 * (k + .5) / n_ + U(-9, 9)) if ring == 0 else (-50 + 280 * (k + .5) / n_ + U(-12, 12)); high = math.sin(R(g_)); g_ += blow * 7 * math.cos(R(g_ - 90)); left_ = math.cos(R(g_ - 125)); torn = rnd.random() < broken * .035; q = rad * U(.60, 1.14) * (.72 if torn else 1) * (1 if ring == 0 else .86)
+            leaf(g_, min(U(.20, .56), .56 if rad > .5 else .37) if ring == 0 else U(.10, .20), q, mix(rnd.choice(G), '#9c8a58', .5) if high < -.3 and rnd.random() < .5 else rnd.choice(G), (.70 if ring == 0 else .96) + .20 * left_ + U(-.09, .07), -.16 if ring == 0 else .16, U(66, 88) * full * (.7 if torn else 1), 15, st, .04)
     B.done(); nm = [mat(c, .4) for c in ('#35261a', '#4a3420', '#2c1f18')]
     for k in range(fruit): a = k * 1.1 + U(-.2, .2); q = U(.13, .21); o = ball(.062 * U(.9, 1.1), nm[k % 3], None, (top[0] + q * math.cos(a), top[1] + q * math.sin(a), top[2] - U(.06, .24)), (1, 1, .92), seg=10); FRUIT.append(o.name)
     return P
 
 
-def palmyra_1(): palmyra1((0, 0), 4.2, (.10, .05), .112, 31, 8, 11, .10, wind=30, broken=4); grass(12, .20, .45, EARTH)
+def palmyra_1(): palmyra1((0, 0), 4.2, (.10, .05), .112, 17, 9, 11, .10, rad=.52, wind=30, broken=4); grass(12, .20, .45, EARTH)
 def palmyra_2():
     """A young one that still wears its leaf feet and a thick dead skirt, with a seedling beside it."""
-    palmyra1((0, 0), 2.35, (-.05, .02), .15, 30, 20, 0, 0, .86, .56, wind=200, broken=2); B = Blades(); p = at(-20, .62)
+    palmyra1((0, 0), 2.35, (-.05, .02), .15, 16, 14, 0, 0, .86, .56, wind=200, broken=2); B = Blades(); p = at(-20, .62)
     for k in range(6): a = k * 63 + U(-12, 12); el = U(38, 80); o = NP([math.cos(R(a)) * math.cos(R(el)), math.sin(R(a)) * math.cos(R(el)), math.sin(R(el))]); b = p + o * U(.18, .32); rod(tuple(p), tuple(b), .010, mat('#8b9052', .7), r2=.007, seg=5); fan(B, b, o, U(.24, .32), 75, 13, rnd.choice(('#6b8a44', '#7d9a50')), 1.05, .1)
     B.done(); grass(16, .24, .6, EARTH)
 def palmyra_3():
     """Two from one field edge: a tall one the wind has bent, a shorter one with its crown half gone."""
-    a, b = at(228, .30), at(40, .34); palmyra1(a[:2], 4.7, tuple(at(222, .55)[:2]), .105, 24, 4, 7, 0, 0, .46, tuple(at(222, .10)[:2]), wind=222, broken=5); palmyra1(b[:2], 3.15, tuple(at(30, .22)[:2]), .12, 17, 14, 0, .12, 0, .48); grass(9, .16, .34, EARTH, c=a[:2]); grass(9, .16, .34, EARTH, c=b[:2])
+    a, b = at(228, .30), at(40, .34); palmyra1(a[:2], 4.7, tuple(at(222, .55)[:2]), .105, 15, 5, 7, 0, 0, .48, tuple(at(222, .10)[:2]), wind=222, broken=5); palmyra1(b[:2], 3.15, tuple(at(30, .22)[:2]), .12, 12, 10, 0, .12, 0, .48); grass(9, .16, .34, EARTH, c=a[:2]); grass(9, .16, .34, EARTH, c=b[:2])
 
 
 def date1(base, h, lean=(0, 0), r=.10, heads=40, L=1.0, fruit=4, cuts=0, dead=7, sway=(0, 0), stubs=True):
@@ -448,4 +458,35 @@ for n_, f_ in list(globals().items()):
     if len(k_) == 2 and k_[1].isdigit() and callable(f_) and k_[0] != 'tree':
         if k_[0] in SIZES: u_, s_ = UP_.get(n_, SIZES[k_[0]]); KINDS[n_] = dict(N_, fn=f_, up=u_, side=s_, seed=SEED.get(n_, 7 + int(k_[1])))
         else: KINDS[n_] = dict(LOW, fn=small(f_, SHRINK.get(k_[0], 1)), up=110, side=170, seed=SEED.get(n_, 7 + int(k_[1])))
-if __name__ == '__main__': run(KINDS)
+
+
+# ------------------------------------------------------------------ the last step: as the game gets them
+# The ground of the game is browner and duller than a lawn. (light, strength of colour) of the leaves, measured against the older trees: there greens have a strength of about .5 and a light of 65 to 105.
+CALM = dict(bananas=(.74, .92), ferns=(.66, .90), areca=(.84, .93), coconut=(.88, .93), palmyra=(.80, 1.22), datepalm=(.92, 1.05), sapling=(.88, .92), bamboo=(.92, .86), chir=(1.28, .92), tallgrass=(1.05, .86), climber=(1.08, 1.), bush=(1., .95), deodar=(1., 1.05), hollowtree=(.92, .95), fallentree=(.95, .85))
+STAY = ('ferns', 'bush', 'tallgrass', 'sapling', 'fallentree')      # small enough: all others are shrunk as the trees of trees.py are
+
+
+def fit(n): return 1 if n.split('_')[0] in STAY else tr.FIT
+def settled(rgb, n, solid):
+    """The last colour step; the same for a whole plant and for its felling sheet. Only leaves change, not bark, fruit and dry leaves."""
+    x = rgb.astype(np.float32); light_, strong = CALM.get(n.split('_')[0], (1, 1)); leaf = np.clip((x[..., 1] - x[..., 0] * .96) / 8, 0, 1) * np.clip((x[..., 1] - x[..., 2]) / 8, 0, 1)
+    y = x * light_; m = (y @ NP([.3, .59, .11]))[..., None]; y = m + (y - m) * strong; w = (leaf * solid)[..., None]; return np.clip(x * (1 - w) + y * w, 0, 255)
+def finish(j):
+    """Name, group, entry and picture of a finished plant."""
+    d = json.load(open(j)); n = os.path.basename(j)[:-5]; e = dict(d['entry']); a = np.array(Image.open(j[:-4] + 'png').convert('RGBA')); s = a[..., 3] == 255; a[s, :3] = np.round(settled(a[..., :3], n, s))[s]
+    if fit(n) != 1: a, e['ax'], e['ay'] = tr.fitted(a, e['ax'], e['ay'], fit(n)); e['h'], e['w'] = a.shape[:2]; a = tr.few(a)
+    return n, 'nodes', e, Image.fromarray(a)
+def install():
+    from kit import manifest, plant_file
+    done = []
+    def edit(m):
+        got = []
+        for n in KINDS:
+            j = os.path.join(OUT, n + '.json')
+            if os.path.exists(j): got.append(finish(j))
+        names = [plant_file(m, g, n) for n, g, _, _ in got]      # every name is looked at before the first file is written
+        for (n, g, e, im), f in zip(got, names): e['file'] = f; save_png(im, os.path.join(SPR, f)); m.setdefault(g, {})[n] = e; done.append(n)
+    manifest(edit); print('installed', len(done), 'missing', [n for n in KINDS if n not in done])
+
+
+if __name__ == '__main__': install() if WHAT == 'install' else run(KINDS)

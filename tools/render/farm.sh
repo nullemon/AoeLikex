@@ -22,6 +22,6 @@ work() {
     [ -z "$DRY" ] && save
   done
 }
-for d in $(grep -o 'render-out/[^ ]*' "$LIST" | sort -u); do mkdir -p $d; done
+for d in $(grep -o 'render-out/[^ ]*' "$LIST" | sort -u | grep -vE "[.](log|png|jpg|json|txt|mp4)$"); do mkdir -p $d; done
 for k in $(seq "${WORKERS:-3}"); do work $k & done; wait
 echo "LIST $L FINISHED: $(wc -l < $DONE) done, $(grep -c '^exit' $FAIL) failures noted"

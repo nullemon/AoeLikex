@@ -2,7 +2,7 @@
 // What is new here: every man of yours has breath. Riding and fighting use it up, rest and food bring it back; whoever is out of breath is slow and strikes weakly.
 import { UNITS } from '../data.js';
 import ground from '../lands/tarain.js';
-import { O, put, raise, mend, mine, clock, say, soldiers, health, hero, hunt, leave } from './kit.js';
+import { O, put, raise, mend, mine, clock, say, soldiers, health, hero, hunt, leave, alive, atLeast } from './kit.js';
 import { many, far, slant, begin, know, mapped, ping, near, go, spot, beacon } from './pratap_land.js';
 
 const TENTS = [ // where they sleep, who comes out, and their words when they do
@@ -62,7 +62,7 @@ export const tarain2 = {
       if (T.woke[k]) return; const b = g.ents.find((e) => e.tent === k && !e.dead), at = b || spot(...slant(...t.at)), called = P && far(P, at) < 5.5 && g.time > 12, hit = !b || b.hp < b.maxHp * 0.6;
       if (!called && !hit && g.time < 62 + k * 7) return;
       T.woke[k] = 1; const out = Object.entries(t.men).flatMap(([type, n]) => put(g, type, 0, at.x + (k === 6 ? -3 : 1), at.y + 2, n, type === 'elephant' ? 2 : 4));
-      for (const u of out) { u.group = k; u.breath = called ? 90 : 72; if (!b) u.hp = Math.round(u.maxHp * 0.6); g.cmdMove([u], u.x, u.y, false); }
+      for (const u of out) { u.group = k; u.breath = called ? 90 : 60; if (!called) u.hp = Math.round(u.maxHp * (b ? 0.75 : 0.6)); g.cmdMove([u], u.x, u.y, false); }
       if (T.woke.every((q) => q)) say(g, 'The whole camp is awake. Draw them together round Prithviraj Chauhan: inside the ring they close their shields.'); else if (called && !T.told) { T.told = 1; say(g, `Your voice wakes ${t.name}. They come out with their belts still open. On to the next tent!`); } else if (!called) say(g, `The noise has woken ${t.name}, late and in disorder.`, true);
     });
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'It is the hour before dawn. The fires over there burn quietly.'); }
@@ -156,8 +156,9 @@ export const tarain2 = {
     out.push({ text: `Breath of your army${T.eat && g.time < T.eat ? ': they are eating' : ''}`, bar: T.mean ?? 0.9, bad: (T.mean ?? 1) < 0.45 }, asleep ? `Your men: ${men}` : `Your men: ${men}. With fewer than ${Math.ceil(T.all * 0.15)} you lose`, `Keep Prithviraj Chauhan alive${health(P)}`);
     return out;
   },
+  risks: (g) => { const T = g.task, asleep = T.woke.some((q) => !q); return T.broken ? [] : [alive('Prithviraj Chauhan', mine(g, 0, 'prithviraj')[0]), asleep ? { text: `Men ${soldiers(g, 0).length}` } : atLeast(soldiers(g, 0).length, Math.ceil(T.all * 0.15)), { text: `Breath ${Math.round((T.mean ?? 0.9) * 100)}%`, bad: (T.mean ?? 1) < 0.45 }]; },
 
-  truth: '<b>What happened in 1192:</b> this battle was lost. Muhammad of Ghor let fires burn in an empty camp and attacked before sunrise. His mounted archers shot and gave way until Prithviraj Chauhan’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed. Prithviraj was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six. That he shot Muhammad of Ghor with an arrow, blind and guided by a poet’s voice, is a legend; Muhammad of Ghor lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed. Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.',
+  truth: '<b>What happened in 1192:</b> this battle was lost. Muhammad of Ghor let fires burn in an empty camp and attacked before sunrise. His mounted archers shot and gave way until Prithviraj Chauhan’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed. Prithviraj Chauhan was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six. That he shot Muhammad of Ghor with an arrow, blind and guided by a poet’s voice, is a legend; Muhammad of Ghor lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed. Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.',
   ending(g) {
     if (g.over === 'victory') return g.task.dusk ? ['The line still stands', `It is evening, and nobody has run. ${g.stats[0].lost} of your men are dead. The riders of Ghor go home.`] : ['He is wounded again', `Muhammad of Ghor is wounded at Tarain for the second time. ${g.stats[1].lost} of his men and ${g.stats[0].lost} of yours are dead.`];
     return g.task.end === 'spent' ? ['The line is broken', 'They were not weaker than his riders. They were tired. By evening nobody stands beside the king any more.'] : ['Prithviraj Chauhan has fallen', 'His horse stands alone beside the dry stream. The road to Delhi and Ajmer is open.'];

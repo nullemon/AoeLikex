@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "ranthambore_story",
+   "parts": [
+    {
+     "picture": "ranthambore_story_1",
+     "text": "You are <b>Hammir Dev Chauhan</b>, king of Ranthambore. Your fort stands on a rock, and tigers live in the hills around it."
+    },
+    {
+     "picture": "ranthambore_story_2",
+     "text": "Jalaluddin, the Sultan of Delhi, has beaten your general Gurdan Saini in the open and taken the town of Jhain. Now he wants the rock too, and he has ordered machines that throw great stones."
+    },
+    {
+     "picture": "ranthambore_story_3",
+     "text": "The path is steep, and the machines are heavy. From the wall you can only wait for them. Outside the gate you can burn them. He is an old man, and he counts his dead."
+    }
+   ]
+  }
+ ]
+}

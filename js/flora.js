@@ -2,7 +2,7 @@
 // Only for the eye. The rules know trees as wood and nothing else, no way is blocked, and a map with the same seed always looks the same,
 // saved games included: nothing here draws from the map's own random numbers.
 import { T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
-import { grow } from './grove.js';
+import { grow, holyOnes } from './grove.js';
 
 // Pictures: tree0.png, tree1.png ... tools/blender/scenery.py makes them.
 const SAL = 0, BANYAN = 1, PALMYRA = 2, MANGO = 3, SAL2 = 4, BANYAN2 = 5, BAMBOO = 6, BAMBOO2 = 7, PEEPAL = 8, NEEM = 9, PALASH = 10, DATE = 11, COCONUT = 12, ASHOKA = 13, PALASH2 = 14;
@@ -33,7 +33,7 @@ function drift(seed, wide) {
   };
 }
 
-// Kept with the map: { tree: number of its picture (js/grove.js, PICS) per tile, under: what grows at the feet of the trees, used: the pictures needed, marks: [{ name, x, y, still }], fields: [{ x, y, w, h }] }
+// Kept with the map: { tree: number of its picture (js/grove.js, PICS) per tile, under: what grows at the feet of the trees, used: the pictures needed, marks: [{ name, x, y, still }], fields: [{ x, y, w, h, crop, cut, at, turn }] }
 export function flora(map) {
   if (map.flora) return map.flora;
   const N = map.size, T = map.terrain, tree = new Uint8Array(N * N), wood = new Uint8Array(N * N), full = new Uint8Array(N * N);
@@ -53,14 +53,6 @@ export function flora(map) {
     if (t === COCONUT && map.land.inland) t = PALMYRA; // none so far from the sea
     tree[k] = t;
   }
-  // Now and then an old peepal with a seat round it, where a wood opens to the road.
-  const old = [];
-  for (const o of map.nodes) {
-    if (o.type !== 'tree' || old.length > 6) continue;
-    const { i, j } = o;
-    if (count(full, i, j, 1) <= 2 && !count(wet, i, j, 2) && map.starts.every((s) => Math.hypot(s.x - i, s.y - j) > 6) && old.every((p) => Math.hypot(p.i - i, p.j - j) > 13)) { tree[j * N + i] = PEEPAL; old.push(o); }
-  }
-
   // The sights. `open`: the ground there is free, dry and not under anything.
   const marks = [], fields = [], taken = map.steep ? Uint8Array.from(full, (v, k) => v || map.steep[k]) : Uint8Array.from(full), open = (x, y, r) => {
     if (map.land.keep && map.land.keep(x - map.off, y - map.off)) return false; // the battle wants this ground for itself
@@ -88,19 +80,28 @@ export function flora(map) {
       break;
     } }
   }
-  // Fields left to rest for a season, a short walk from each hall.
+  // No plough goes over rock: neither beside a steep slope nor among crags and in the scrub of dry hills.
+  const rocky = (x, y, w, h) => {
+    let held = 0; const crags = !map.relief && (map.land.rock || ['hills', 'aravalli'].includes(map.land.woods));
+    for (let j = y - 2; j < y + h + 2; j++) for (let i = x - 2; i < x + w + 2; i++) { if (!map.inside(i, j)) continue; const k = j * N + i; if ((map.steep && map.steep[k]) || (map.relief && map.relief[k] > 0.55)) return true; if (crags) held += map.land.rock ? map.land.rock(i + 0.5, j + 0.5) > 0.4 : full[k]; }
+    return held > (w + 4) * (h + 4) * 0.12;
+  };
+  // Every field its own outline (cut: 0 whole, 1 a corner off, 2 a corner left out, 3 one side slanting; at: which corner), its own way of the plough (turn)
+  // and its own state (crop: 0 ploughed, 1 stubble after the harvest, 2 young green). Only stubble has a stack beside it.
+  const field = (x, y, w, h) => { const q = Math.imul(x * 7349 + y * 9151 + seed, 2654435761) >>> 0, n = fields.length, f = { x, y, w, h, crop: (n + ((seed >>> 3) & 3)) % 3, cut: (n + (q >>> 9) % 2 + (seed >>> 7 & 3)) & 3, at: q >>> 13 & 3, turn: q >>> 17 & 1 }; if (f.crop === 2 && map.land.dry) f.crop = 0; fields.push(f); return f; };
+  // Fields a short walk from each hall.
   for (const s of map.starts) for (let t = 0, n = 0; t < 260 && n < 2; t++) {
     const w = 5 - (t > 90) - (t > 170), h = 4 - (t > 130), a = rnd() * 6.283, d = 8 + rnd() * 7, x = Math.round(s.x + Math.cos(a) * d - w / 2), y = Math.round(s.y + Math.sin(a) * d - h / 2);
     let ok = true;
     for (let b = -1; b <= h && ok; b++) for (let c = -1; c <= w && ok; c++) ok = map.inside(x + c, y + b) && !(map.land.keep && map.land.keep(x + c - map.off, y + b - map.off)) && !taken[(y + b) * N + x + c] && !wet[(y + b) * N + x + c] && Math.max(Math.abs(x + c - s.x), Math.abs(y + b - s.y)) > 5;
-    if (!ok) continue;
-    fields.push({ x, y, w, h }); n++;
+    if (!ok || rocky(x, y, w, h)) continue;
+    const f = field(x, y, w, h); n++;
     for (let b = 0; b < h; b++) for (let c = 0; c < w; c++) taken[(y + b) * N + x + c] = 1;
-    if (map.inside(x + w, y) && !taken[y * N + x + w]) put('haystack', x + w + 0.45, y + 0.5, 0, true);
+    if (f.crop === 1 && map.inside(x + w, y) && !taken[y * N + x + w]) put('haystack', x + w + 0.45, y + 0.5, 0, true);
   }
-  for (const [x, y, w, h] of map.land.plots || []) fields.push({ x: x + map.off, y: y + map.off, w, h }); // real fields
+  for (const [x, y, w, h] of map.land.plots || []) if (!rocky(x + map.off, y + map.off, w, h)) field(x + map.off, y + map.off, w, h); // real fields
   const STILL = new Set(['well', 'cart', 'haystack', 'herostone', 'pond', 'lamp', 'log1']);
-  for (const [name, x, y] of map.land.sights || []) put(name, x + map.off, y + map.off, name === 'pond' ? 2 : 0, STILL.has(name)); // what a battle has set out by hand
+  for (const [name, x, y] of map.land.sights || []) put(name, x + map.off, y + map.off, name === 'pond' || name.startsWith('kund') ? 2 : 0, STILL.has(name) || name.startsWith('kund')); // what a battle has set out by hand
   if (!map.land.real) place('pond', 2, 2, 17, 99, 14, true, by(wet, 5, 0, 0));
   place('peafan', 4, 1, 8, 45, 9, false, shade);
   place('well', map.land.wells ?? 4, 1, 8, 40, 12, true, edge); // a battle about thirst has none but its own
@@ -117,7 +118,38 @@ export function flora(map) {
     x /= c; y /= c; // well out in the stream
     if (Math.min(x, y) > 3 && Math.max(x, y) < N - 3 && !marks.some((m) => Math.hypot(m.x - x, m.y - y) < (m.name === 'buffalo' && n % 2 ? 1.7 : 4))) { marks.push({ name: 'buffalo', x, y }); n++; }
   }
-  marks.sort((a, b) => a.x + a.y - b.x - b.y);
-  map.flora = { ...grow(map, tree, old, seed), marks, fields };
+  const holy = sacred(map, seed, marks, fields, { open, home, off, put, lone: (x, y) => seen(x, y) && !count(wood, Math.floor(x), Math.floor(y), 2) });
+  marks.sort((a, b) => a.x + a.y - b.x - b.y); const all = grow(map, tree, seed);
+  map.flora = { ...all, used: [...new Set([...all.used, ...holy])], marks, fields };
   return map.flora;
+}
+
+// Pipal, banyan and khejri are holy to many people, so nobody fells them. They are sights, not wood: old single trees by a well, near a village, along a road, at a field.
+// Nobody can choose, cut or burn them, or build over them. Own chance, so that everything else stays where it was. Gives the names of the pictures.
+const DRY = new Set(['dry', 'hills', 'aravalli', 'plains', 'deccan']), COLD = new Set(['snow']);
+function sacred(map, seed, marks, fields, { open, home, off, put, lone }) {
+  const L = map.land, N = map.size, names = new Set(); if (COLD.has(L.woods)) return names;
+  const rnd = mulberry32(seed ^ 0x3a7d), dry = DRY.has(L.woods), mine = [], far = (x, y) => mine.every((m) => Math.hypot(m.x - x, m.y - y) > 9);
+  const own = Object.fromEntries(['banyan', 'peepal', 'khejri'].map((k) => { const all = holyOnes(k); const n = all.length ? all[Math.floor(rnd() * all.length)] : null; return [k, k === 'peepal' && rnd() < 0.5 && all.includes('peepal_1') ? 'peepal_1' : n]; })); // peepal_1 has the round brick seat of a village; // one of each kind on a map, so that few pictures are fetched
+  // The middle of every road, a point each half tile: the trees stand beside it, so that an army has its way.
+  const way = []; for (const r of L.roads || []) { const l = (r.line || r).filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])); for (let q = 1; q < l.length; q++) { const [a, b] = l[q - 1], [c, d] = l[q], n = Math.ceil(Math.hypot(c - a, d - b) * 2) || 1; for (let t = 0; t < n; t++) way.push([a + ((c - a) * t) / n + map.off, b + ((d - b) * t) / n + map.off]); } }
+  const beside = (x, y) => way.every(([a, b]) => Math.hypot(a - x, b - y) > 3);
+  const plant = (kinds, x, y) => {
+    x = Math.floor(x) + 0.5; y = Math.floor(y) + 0.5; const name = own[kinds[Math.floor(rnd() * kinds.length)]];
+    if (!name || home(x, y) < 7.5 || !far(x, y) || !open(x, y, 1) || !lone(x, y) || !beside(x, y)) return false; // never at the edge of a wood, where it might be taken for one of its trees
+    put(name, x, y, 1, true); const m = marks[marks.length - 1]; m.holy = true; mine.push(m); names.add(name); return true;
+  };
+  const shady = dry ? ['peepal', 'peepal', 'banyan'] : ['banyan', 'peepal'], thorn = dry ? ['khejri'] : shady;
+  for (const w of marks.filter((m) => m.name === 'well')) if (rnd() < 0.7) for (const [a, b] of [[-3, 0], [0, -3], [-3, 1], [1, -3], [-3, -2]]) if (plant(shady, w.x + a, w.y + b)) break; // behind it, so that the well is seen
+  for (const s of map.starts) for (let t = 0; t < 60; t++) { const a = rnd() * 6.283, d = 8 + rnd() * 6, x = s.x + Math.cos(a) * d, y = s.y + Math.sin(a) * d; if (off(x, y) > 2.5 && plant(shady, x, y)) break; }
+  for (let t = 0, n = 0; way.length && t < 120 && n < 2; t++) { const [x, y] = way[Math.floor(rnd() * way.length)], a = rnd() * 6.283; if (plant(shady, x + Math.cos(a) * 3.8, y + Math.sin(a) * 3.8)) n++; }
+  let n = 0; for (const f of fields) if (n < 3) for (const [x, y] of [[f.x - 1.5, f.y - 1.5], [f.x + f.w + 1.5, f.y - 1.5], [f.x - 1.5, f.y + f.h + 1.5]]) if (rnd() < 0.7 && plant(thorn, x, y)) { n++; break; }
+  if (dry) for (let t = 0, k = 0; t < 200 && k < 3; t++) if (plant(['khejri'], 4 + rnd() * (N - 8), 4 + rnd() * (N - 8))) k++; // the lonely tree of the dry country
+  return names;
+}
+// Where a battle, or a game kept before, has set something of its own, the old tree was never there. only: do so for these tiles too. Gives the tiles.
+export function makeRoom(map, taken, only) {
+  const F = flora(map), N = map.size, gone = [];
+  F.marks = F.marks.filter((m) => { if (!m.holy) return true; const i = Math.floor(m.x), j = Math.floor(m.y), k = j * N + i; if (!(only && only.includes(k)) && !map.occ[k] && !taken(m)) return true; map.setBlock(i, j, 1, 0, false); gone.push(k); return false; });
+  return gone;
 }

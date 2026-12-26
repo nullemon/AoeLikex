@@ -1,4 +1,5 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
+import { flora } from './flora.js';
 import { BUILDINGS } from './data.js';
 
 
@@ -81,7 +82,8 @@ export class Input {
       const i = Math.floor(wx), j = Math.floor(wy);
       if (!g.map.inside(i, j)) continue;
       const e = g.byId.get(g.map.occ[g.map.idx(i, j)]);
-      if (!e || e.dead || !g.shown(e)) continue;
+      if (!e) { const m = flora(g.map).marks.find((o) => o.holy && Math.floor(o.x) === i && Math.floor(o.y) === j); if (m && dy <= this.app.sprites.man.nodes[m.name].ay * 0.4) return null; continue; } // an old holy tree: nobody chooses it, nor what stands behind it
+      if (e.dead || !g.shown(e)) continue;
       let tall = 8;
       if (e.kind === 'node') tall = this.app.sprites.tallness(e) * 0.8;
       else if (e.built && !e.def.walkable) tall = this.app.sprites.tallness(e) - e.size * 9;
@@ -108,7 +110,7 @@ export class Input {
     if (!add) s.clear();
     for (const e of list) s.add(e.id);
     this.app.ui.dirty = true;
-    if (list.length && list[0].owner === 0) { this.app.audio.play('select'); this.app.cries.answer(this.game, list, 'ask'); }
+    if (list.length && list[0].owner === 0) { this.app.audio.play(list[0].def.turns && list[0].built ? 'greatram' : 'select'); this.app.cries.answer(this.game, list, 'ask'); }
   }
   selectSameType(e) {
     const R = this.app.renderer, list = [];

@@ -2,7 +2,7 @@
 // Marathas and Muslims stand on both sides. Shivaji is never seen dying: if he falls he is carried off, and the battle is lost.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast } from './kit.js';
 import { force, many, far, know, mapped, wounded, ping, calm, go, spot } from './pratap_land.js';
-import { NAMES, FLAGS, begin, tiles, ramparts } from './shivaji_land.js';
+import { NAMES, FLAGS, begin, tiles, ramparts, hillstone, homes, tough } from './shivaji_land.js';
 import javli from '../lands/pratapgad.js';
 
 export { purandar, kolhapur } from './shivaji_hills.js';
@@ -10,6 +10,10 @@ export { purandar1665 } from './shivaji_storm.js';
 export { pune } from './shivaji_pune.js';
 export { umberkhind } from './shivaji_umber.js';
 export { sinhagad } from './shivaji_sinha.js';
+export { panhala1673 } from './shivaji_sixty.js';
+export { umrani } from './shivaji_umrani.js';
+export { salher } from './shivaji_salher.js';
+export { dindori } from './shivaji_road.js';
 export { panhala, pavankhind, chakan } from './shivaji_rain.js';
 
 // ================================================================ Pratapgad, 10 November 1659
@@ -27,7 +31,7 @@ const QUARTERS = [
 ];
 const ESCORT = tiles([64, 65.4]), RESERVE = 145; // where the escort waits; seconds after the gun until the reserve is in the valley
 const WATCH = [[-8, 1], [10, 0], [2, -9], [-1, 8]]; // pairs of sentries round the camp: awake
-const COMING = { easy: 0.7, standard: 1.3, hard: 1.5 }; // how strong the reserve is
+const COMING = { easy: 0.7, standard: 1.4, hard: 1.2 }; // how strong the reserve is
 const SLEEP = { easy: 66, standard: 48, hard: 41 }, SECRET = 240; // seconds until they have formed up after the gun; seconds until the news comes down without it
 const sides = (at, men) => { // are they pressed from two sides? the widest gap between the directions their enemies come from is then less than 220 degrees
   const a = men.map((u) => Math.atan2(u.y - at.y, u.x - at.x)).sort((p, q) => p - q); if (a.length < 4) return false;
@@ -36,8 +40,8 @@ const sides = (at, men) => { // are they pressed from two sides? the widest gap 
 
 export const pratapgad = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
-  land: javli.with({ woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
-  story: 'You are <b>Shivaji Maharaj</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad. Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet. Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for one gun from the fort. Place them well, then give the sign.',
+  land: javli.with({ sights: [['well', 14.5, 58.5], ['haystack', 5.5, 52.5], ['haystack', 22.5, 53.4], ['cart', 19.5, 58.6], ['neem_1', 27.5, 54.5], ['mango_2', 3.4, 60.4], ['peepal_2', 13.5, 52.6], ['tuft1', 24.5, 57.5], ['tuft2', 7.5, 60.5], ['flowerA', 26.4, 57.4], ['tuft1', 17.4, 53.4], ['shrub', 29.2, 52.3], ['tuft2', 2.4, 56.4]], woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
+  story: 'You are <b>Shivaji Maharaj</b>. Afzal Khan, one of the best generals of Bijapur, came into these hills to end your small kingdom. You asked for a meeting under the fort of Pratapgad. Now he is dead, and you are not. Who struck first will be argued about for centuries. Down in the valley his army is resting. It has heard nothing yet. Your men lie hidden in the forest, and among them is Kanhoji Jedhe, whom Bijapur had called to its own side. They wait for the signal gun of the fort. Place them well, then give the sign.',
   hint: 'Move your hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.',
 
   setup(g) {
@@ -49,21 +53,24 @@ export const pratapgad = {
     QUARTERS.slice(0, 5).forEach((q, k) => { const at = k < 4 ? { x: CAMP.x + q.x, y: CAMP.y + q.y } : ESCORT; for (const [type, n] of Object.entries(q.men)) for (const u of station(put(g, type, 1, at.x, at.y + (type === 'spearman' ? 2 : 0), type === 'elephant' || type === 'cannon' ? n : many(g, n), 6))) { u.quarter = k; g.task.quarters[k].n++; } });
     const f = put(g, 'fazlkhan', 1, CAMP.x - 2, CAMP.y + 1)[0]; f.quarter = 0; station([f]);
     for (const [x, y] of WATCH) for (const u of station(put(g, 'spearman', 1, CAMP.x + x, CAMP.y + y, 2, 2))) u.watch = 1;
-    put(g, 'shivaji', 0, HALF.x, HALF.y); put(g, 'mavala', 0, HALF.x, HALF.y + 1, 10, 4);
+    put(g, 'shivaji', 0, HALF.x, HALF.y); put(g, 'pattabaz', 0, HALF.x, HALF.y + 1, 4, 4); put(g, 'mavala', 0, HALF.x, HALF.y + 2, 6, 4); // the ten men of his guard: Jiva Mahala, one of them, is said to have fought with the gauntlet sword that day
     for (let k = 0; k < 5; k++) { const w = WOODS[k % WOODS.length]; for (const u of put(g, 'mavala', 0, w.x, w.y, 9, 5)) u.band = k; }
     put(g, 'kanhoji', 0, WOODS[0].x, WOODS[0].y); put(g, 'moropant', 0, WOODS[1 % WOODS.length].x, WOODS[1 % WOODS.length].y);
+    hillstone(g); homes(g, [['cistern', 19, 54], ['storehouse', 3, 57], ['house', 14, 55], ['house', 5, 54], ['house', 24, 54]]);
   },
 
   judge(g) {
+    tough(g, 1.1);
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), foes = soldiers(g, 1), us = soldiers(g, 0), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are cooking. Place your bands round them, but do not let the guards see you. Then fire the gun.'); }
+    if (!T.shown && !T.gun && g.time > 6) { T.shown = g.time; g.events.push({ type: 'tour', places: [0, 4, 3, 1, 2].map((k) => { const b = us.filter((u) => u.band === k); return { x: b.reduce((a, u) => a + u.x, 0) / b.length, y: b.reduce((a, u) => a + u.y, 0) / b.length }; }).filter((q) => q.x > 0) }); } // the trees hide the five bands: the view goes to each of them once
 
     // before the sign: they rest, your men lie still
     if (!T.gun) {
       for (const u of us) if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; }
       for (const u of foes) if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; }
       const near = us.filter((u) => foes.some((v) => far(u, v) < (v.watch ? 4 : 3.2)));
-      T.seen = Math.max(0, T.seen + (near.length ? dt : -dt)); if (near.length && !T.warned) { T.warned = 1; say(g, 'Too close! A sentry is looking this way. Back into the trees!', true); ping(g, near[0]); }
+      T.seen = Math.max(0, T.seen + (near.length ? dt : -dt)); if (near.length && !T.warned) { T.warned = 1; say(g, 'Too close! A guard is looking this way. Back into the trees!', true); ping(g, near[0]); }
       const hurt = g.ents.some((u) => u.kind === 'unit' && u.lastHit);
       if (T.seen > 4 || hurt || g.time > SECRET) {
         T.gun = g.time; T.woke = g.time + (hurt || T.seen > 4 ? 6 : 1); T.plain = 1;
@@ -75,7 +82,7 @@ export const pratapgad = {
     const asleep = T.gun && g.time < T.woke;
     if (asleep) for (const u of foes) if (u.quarter < 4 && (u.type === 'elephant' || g.time < T.gun + 5 + ((u.id * 37) % 100) / 100 * (T.woke - T.gun - 5))) { u.path = null; u.order = { t: 'wait', left: 1.6 }; } // one after the other finds his weapon; the elephants stand chained until the end, for one blow of theirs hits everybody close by
     if (T.gun && !T.reserve && g.time > T.gun + RESERVE) {
-      T.reserve = g.time; for (const [type, n] of Object.entries(QUARTERS[5].men)) for (const u of put(g, type, 1, AWAY.x, AWAY.y, Math.round(n * COMING[g.difficulty]), 4)) { u.quarter = 5; T.quarters[5].n++; } ping(g, AWAY); say(g, 'More enemies come down the road from Wai! They want Shivaji Maharaj. Take him back to the fort and protect him.', true);
+      T.reserve = g.time; for (const [type, n] of Object.entries(QUARTERS[5].men)) for (const u of put(g, type, 1, AWAY.x, AWAY.y, Math.round(n * COMING[g.difficulty]), 4)) { u.quarter = 5; T.quarters[5].n++; } ping(g, AWAY); say(g, 'More enemies come down the road from Wai! They want the Maharaj. Take him back to the fort and protect him.', true);
     }
     if (T.gun && !asleep && !T.up) { T.up = 1; if (T.quarters.some((q) => !q.broken)) say(g, 'The surprise is over. The rest of them stand ready under Fazl Khan.', true); }
     T.quarters.forEach((q, k) => {
@@ -88,7 +95,7 @@ export const pratapgad = {
       say(g, k === 3 ? 'The drivers make their elephants kneel. They are yours!' : `${def.name[0].toUpperCase()}${def.name.slice(1)} ${k === 0 || k === 2 ? 'are' : 'is'} beaten${q.ring ? ' from two sides' : ''}. ${men.length > 1 ? 'They throw down their weapons. Let them go.' : ''}`);
       ping(g, at);
     });
-    if (T.gun && g.time > T.gun + RESERVE + 25 && !T.rode) { // the horse was told to wait for the outcome of the meeting, and came late
+    if (T.gun && g.time > T.gun + RESERVE - 13 && !T.rode) { // the horse was told to wait for the outcome of the meeting, and came late
       T.rode = 1; const [x, y] = [tiles(P.Ambenali).x, tiles(P.Ambenali).y]; put(g, 'netaji', 0, x, y); put(g, 'marathahorse', 0, x, y + 1, 9, 3); ping(g, { x, y });
       say(g, 'Netaji Palkar’s riders have come up the western pass. They are here to help you.');
     }
@@ -113,16 +120,17 @@ export const pratapgad = {
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivaji')[0], out = [];
-    if (!T.gun) { out.push('Place your five bands round the camp, then fire the gun', { text: `The news will come down by itself in ${clock(SECRET - g.time)}`, bar: g.time / SECRET, bad: true }); if (T.seen > 0.5) out.push({ text: 'A sentry is looking this way', bar: Math.min(1, T.seen / 4), bad: true }); }
+    if (!T.gun) { out.push('Place your five bands round the camp, then fire the gun', { text: `The news will come down by itself in ${clock(SECRET - g.time)}`, bar: g.time / SECRET, bad: true }); if (T.seen > 0.5) out.push({ text: 'A guard is looking this way', bar: Math.min(1, T.seen / 4), bad: true }); }
     else {
       out.push(`Beat the four parts of the camp: ${T.quarters.slice(0, 4).filter((q) => q.broken).length} of 4`);
-      if (!T.quarters[4].broken) out.push('Afzal Khan’s escort climbs towards Shivaji Maharaj'); if (T.reserve ? !T.quarters[5].broken : true) out.push(T.reserve ? 'Drive off the reserve from Wai' : { text: `The reserve from Wai is on the road: ${clock(T.gun + RESERVE - g.time)}`, bar: (g.time - T.gun) / RESERVE, bad: true });
-      if (g.time < T.woke) out.push({ text: `Surprise: ${clock(T.woke - g.time)}`, bar: (T.woke - g.time) / (SLEEP[g.difficulty] || 60) }); else out.push('Attack each part of the camp from two sides: it gives up sooner');
+      if (!T.quarters[4].broken) out.push('Afzal Khan’s escort climbs towards the Maharaj'); if (T.reserve ? !T.quarters[5].broken : true) out.push(T.reserve ? 'Drive off the reserve from Wai' : { text: `The reserve from Wai is on the road: ${clock(T.gun + RESERVE - g.time)}`, bar: (g.time - T.gun) / RESERVE, bad: true });
+      if (g.time < T.woke) out.push({ text: `Surprise: ${clock(T.woke - g.time)}`, bar: (T.woke - g.time) / (SLEEP[g.difficulty] || 60) }); else if (T.quarters.slice(0, 4).some((q) => !q.broken)) out.push('Attack each part of the camp from two sides: it gives up sooner');
       if (T.spared) out.push(`Gave up and were let go: ${T.spared}`);
     }
     out.push({ text: `Keep Shivaji Maharaj alive${health(S)}`, bar: S ? S.hp / S.maxHp : 0 });
     return out;
   },
+  rings: (g) => (g.task.shown && !g.task.gun && g.time < g.task.shown + 13 ? [0, 1, 2, 3, 4].flatMap((k) => { const b = soldiers(g, 0).filter((u) => u.band === k); return b.length ? [{ x: b.reduce((q, u) => q + u.x, 0) / b.length, y: b.reduce((q, u) => q + u.y, 0) / b.length, r: 3.2 }] : []; }) : []),
   risks: (g) => [alive('Shivaji Maharaj', mine(g, 0, 'shivaji')[0]), atLeast(soldiers(g, 0).length, 5, true)],
 
   truth: '<b>What happened on 10 November 1659:</b> Chhatrapati Shivaji Maharaj and Afzal Khan met below Pratapgad, and Afzal Khan was killed. There are two versions of how. The Maratha accounts say that he embraced Shivaji Maharaj and stabbed him, and that the Maharaj, who wore mail under his coat, struck back. The Mughal historian Khafi Khan says that the Maharaj came with false humility and struck first. Neither account is neutral. Then came the signal, and men hidden in the forest fell upon the army of Bijapur near the village of Par. An English letter of the time speaks of about 3,000 dead. Later books give higher numbers for both sides. Elephants, horses, guns and treasure were taken. Fazl Khan, the son of Afzal Khan, escaped. Those who gave up are reported to have been fed, given money and sent home. Marathas fought on both sides that day. Afzal Khan is buried near the fort, and his tomb still stands there. The ground itself had been won in a darker way: Shivaji Maharaj had taken this valley, Javli, in 1656 from its lord Chandrarao More, who was killed. The historian Jadunath Sarkar writes that it was done by treachery.',

@@ -5,18 +5,21 @@ import { paintGround, wearGround, groundDensity, raised, rockOf, FLAT } from './
 import { freshImage } from './fresh.js';
 import { LEAN } from './sheets.js';
 import { drawSurface, drawShore } from './water.js';
+import { drawTide } from './tide.js';
+import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
-import { fire, smoke, burst, plume, holeFire } from './fx.js';
+import { engines, doused, tremble, hangs } from './fortworks.js';
+import { fire, smoke, burst, cloud, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
 import { Behind } from './behind.js';
 import { Weathering } from './weathering.js';
-import { atHall, atHero, leads } from './flags.js';
+import { atHall, atGate, atHero, leads } from './flags.js';
 import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
 import { TowerMen } from './towermen.js';
 import { wallShade, Apart } from './wallshade.js';
-import { COLLAPSE, RUIN_FADE, RUIN_GONE, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
+import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 
 const CATCH = [0.58, 0.49, 0.38, 0.29, 0.19]; // the part of its health at which each fire on a building catches
@@ -28,6 +31,8 @@ export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx
 export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
 
 const COARSE = 230; // a phone keeps no more coarse pieces of the ground than this (126 MB): a wide land has nearly 400
+const YARD = ['banana', 'banana', 'banana', 'pots', 'pots', 'woodpile', 'woodpile', 'bed', 'bed', '', '', ''], YARDS = { bed: [[-0.75, 0.12], [0.12, -0.72]], any: [[-0.12, 0.05], [0.14, -0.35]] }; // beside a house: at its left or its right corner
+
 export class Renderer {
   constructor(canvas, minimap, sprites) {
     this.canvas = canvas;
@@ -63,7 +68,7 @@ export class Renderer {
     this.N = game.map.size;
     this.fog.width = this.fog.height = this.N + 4;
     this.miniBase.width = this.miniBase.height = this.N;
-    this.fogVersion = -1; this.miniT = 0;
+    this.fogVersion = -1; this.told = null; this.miniT = 0;
   }
 
   resize() {
@@ -121,6 +126,20 @@ export class Renderer {
     const from = this.zoomTo || this.cam.zoom, to = steps ? from * 1.35 ** steps : this.homeZoom();
     this.zoomTo = Math.max(this.zoomMin(), Math.min(ZOOM_MAX, to));
   }
+  // Show the player some places, one after another, and come back. Any touch, key or movement of the view ends it at once. places: [{ x, y }] in tiles
+  tour(places, stay) { // stay: the view does not go back to where it was
+    const home = { x: this.cam.x, y: this.cam.y }, stops = places.map((p) => { const [x, y] = toScreen(p.x, p.y); return { x, y: y + ((this.padBottom || 0) - (this.padTop || 0)) / 2 / this.cam.zoom, at: p }; });
+    this.way = { stops: stay ? stops : [...stops, home], n: 0, t: 0, from: home, x: this.cam.x, y: this.cam.y, ping: true };
+    const stop = () => { this.way = null; for (const k of ['pointerdown', 'keydown', 'wheel']) removeEventListener(k, stop, true); }; for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, stop, true);
+  }
+  travel(dt) {
+    const w = this.way, GO = 1.1, STAY = 1; if (!w) return;
+    if (Math.abs(this.cam.x - w.x) + Math.abs(this.cam.y - w.y) > 1) { this.way = null; return; } // the player moves the view himself
+    w.t += Math.min(dt, 0.1); const s = w.stops[w.n], k = Math.min(1, w.t / GO), e = k * k * (3 - 2 * k);
+    this.cam.x = w.from.x + (s.x - w.from.x) * e; this.cam.y = w.from.y + (s.y - w.from.y) * e; this.clampCam(); w.x = this.cam.x; w.y = this.cam.y;
+    if (s.at && k === 1 && w.ping) { w.ping = false; this.ping(s.at.x, s.at.y, '#ffd23c'); }
+    if (w.t > GO + (s.at ? STAY : 0)) { w.n++; w.t = 0; w.ping = true; w.from = { x: this.cam.x, y: this.cam.y }; if (w.n >= w.stops.length) this.way = null; }
+  }
   glideZoom(dt) {
     if (!this.zoomTo) return;
     const f = this.zoomTo / this.cam.zoom, near = Math.abs(f - 1) < 0.004;
@@ -158,12 +177,12 @@ export class Renderer {
     const ctx = this.ctx, z = this.cam.zoom, dpr = this.dpr, map = game.map;
     this.game = game; this.fit(game);
     this.sprites.ages = game.players.map((p) => p.age); this.sprites.attend(game); this.sprites.trees = flora(map).tree; this.sprites.across = map.size; this.sprites.crag = map.land && map.land.crag;
-    this.glideZoom(dt);
+    this.glideZoom(dt); this.travel(dt);
     this.clampCam();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = 'rgb(8,10,8)';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    const ox = dpr * (this.vw / 2 - this.cam.x * z), oy = dpr * (this.vh / 2 - this.cam.y * z), k = dpr * z;
+    const [jx, jy] = tremble(), ox = dpr * (this.vw / 2 - this.cam.x * z) + Math.round(jx * dpr), oy = dpr * (this.vh / 2 - this.cam.y * z) + Math.round(jy * dpr), k = dpr * z;
     ctx.setTransform(k, 0, 0, k, ox, oy);
     this.k = k; this.ox = ox; this.oy = oy;
     ctx.imageSmoothingQuality = 'medium';
@@ -176,6 +195,7 @@ export class Renderer {
     this.wear(game);
     this.drawTerrain(ctx, map, left, right, top, bottom);
     drawShore(ctx, this.sprites.raw['../ground/rapids.png'], map, game.time, k, ox, oy, this.shores);
+    drawTide(ctx, this.sprites.raw['../ground/water.png'], game, k, ox, oy);
     const weather = this.weather; if (weather) weather.under(ctx, game, left, right, top, bottom); // cloud shadows, wet earth, puddles, splashes
 
     this.weathering.update(game);
@@ -214,28 +234,31 @@ export class Renderer {
     for (const e of ground) this.drawBuilding(ctx, e, view);
     for (const r of heaps) this.drawRuin(ctx, r);
     this.bits.update(game, list, alpha, dt, view);
-    wallShade(ctx, list, (e) => this.joins(game, e.tx, e.ty, e.owner), (e) => e.style || this.sprites.ages[e.owner] || 1);
+    wallShade(ctx, list, (e) => this.wallLook(game, e), (e) => e.style || this.sprites.ages[e.owner] || 1);
     this.apart.ground(this, ctx, list);
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
     if (this.life) this.life.shadows(ctx, game);
+    const aged = this.crowded(game);
     for (const c of game.corpses) {
-      const bones = this.sprites.decays(c.type), fade = bones ? BONES_FADE : OLD_FADE, gone = bones ? BONES_GONE : OLD_GONE;
-      if (c.t >= gone || !game.visibleAt(c.x, c.y)) continue;
-      const f = this.sprites.unitFrame(faceOf(c), c.owner, c.dir, 'die', c.t);
-      const [sx, sy] = toScreen(c.x, c.y);
-      if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my) continue;
-      ctx.globalAlpha = c.t > fade ? 1 - (c.t - fade) / (gone - fade) : 1;
-      if (!bones) {
-        const p = this.sprites.bloodPool(), g = Math.min(1, Math.max(0, c.t - 0.3) / 2) * UNITS[c.type].radius * 3.2;
+      const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), A = this.sprites.man.units[c.type]?.anims, carried = !!A?.hurt && A.die?.[0] === A.hurt[0], fade = bones ? BONES_FADE : carried ? 0.5 : OLD_FADE, gone = bones ? BONES_GONE : carried ? 1.6 : OLD_GONE; // carried: a hero has no picture of a fall, only of the blow; he fades away at once and does not stand there over his blood
+      const t = c.t + (aged.get(c) || 0);
+      if (t >= gone || !game.visibleAt(c.x, c.y)) continue;
+      const f = this.sprites.unitFrame(faceOf(c), c.owner, c.dir, 'die', wet ? Math.min(c.t, 0.79) : t, undefined, c); // in the river nobody turns to earth and bones: the water takes him (an elephant already when it falls on the bank: half of it lies in the river)
+      const [sx, sy] = toScreen(c.x, c.y), engine = UNITS[c.type].cls === 'gun', wreck = engine && !game.mission && (UNITS[c.type].lob || UNITS[c.type].front); // a machine does not bleed, and one of wood is gone in its dust
+      if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my || (wreck && c.t > 0.9)) continue;
+      ctx.globalAlpha = wreck ? 1 - c.t / 0.9 : t > fade ? 1 - (t - fade) / (gone - fade) : 1;
+      if (!bones && !carried && !wet && !engine) {
+        const p = this.sprites.bloodPool(), g = Math.min(1, Math.max(0, c.t - 0.3) / 2) * UNITS[c.type].radius * 2.2, whole = ctx.globalAlpha;
+        ctx.globalAlpha = whole * Math.max(0.3, 0.9 - 0.06 * t);
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(p, sx - 20 * g, sy - 10 * g, 40 * g, 20 * g);
+        ctx.drawImage(p, sx - 20 * g, sy - 10 * g, 40 * g, 20 * g); ctx.globalAlpha = whole;
         ctx.imageSmoothingEnabled = !LOOK.pixel;
       }
       this.blit(ctx, f, sx, sy);
       ctx.globalAlpha = 1;
     }
-    groundLight(ctx, list, game.time);
+    groundLight(this, ctx, list, game.time);
     for (const e of list) if (view.selected.has(e.id)) this.ring(ctx, e, e.owner === 0 ? '#ffffff' : e.owner < 0 ? '#ffe9a8' : '#ff5a4d');
     if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) this.ring(ctx, view.hover, '#ffffff', 0.45);
     for (const m of view.markers) {
@@ -274,7 +297,7 @@ export class Renderer {
     }
 
     // sprites in depth order
-    const sights = this.sights(game, list, left - 90, right + 90, top - 20, bottom + 110); let seen = 0, burnt = 0; const wait = []; // heroes with people in front of them
+    this.old = []; const sights = this.sights(game, list, left - 90, right + 90, top - 20, bottom + 110); let seen = 0, burnt = 0; const wait = []; // heroes with people in front of them
     heaps.sort((a, b) => a.z - b.z);
     for (const e of list) {
       while (seen < sights.length && sights[seen].sy <= e.z) this.sight(ctx, sights[seen++], game.time);
@@ -283,7 +306,7 @@ export class Renderer {
       this.bits.upTo(ctx, e.z);
       if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, game.speedOf(e), e, game.time);
-        if (e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
+        if (f && e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
         this.blit(ctx, f, e.sx, e.sy);
         this.bits.load(ctx, e, f);
@@ -313,7 +336,7 @@ export class Renderer {
       if (p >= 1) continue;
       if (f.type === 'dust') {
         burst(ctx, sx, sy, f.r, p, f.x);
-      }
+      } else if (f.type === 'cloud') cloud(ctx, sx, sy, f.r, p, f.tone, f.alpha);
     }
     this.effects = this.effects.filter((f) => f.t < f.life);
 
@@ -393,19 +416,26 @@ export class Renderer {
       if (sx > left && sx < right && sy > top && sy < bottom && map.inside(i, j) && !map.occ[j * N + i]) out.push({ name, sx, sy, still, own: x * 7.3 + y * 3.1 });
     };
     for (const m of flora(map).marks) if (!FLAT.has(m.name) && !(this.life && this.life.takes(m.name))) add(m.name, m.x, m.y, m.still);
-    for (const e of list) if (e.kind === 'building' && e.built && e.def.pop && e.type !== 'town' && e.id % 5 < 3 && map.terrain[Math.min(N - 1, e.ty + e.size) * N + Math.max(0, e.tx - 1)] < T_WATER) add('banana', e.tx - 0.12, e.ty + e.size + 0.05, true);
+    for (const e of list) if (e.kind === 'building' && e.built && e.type === 'house') { // one house in four has bananas, others pots, wood, a bed of vegetables or nothing: always the same at the same place
+      const h = Math.imul(e.tx * 73 + e.ty * 179 + 11, 2654435761) >>> 8, name = YARD[h % YARD.length], s = e.size, [x, y] = (YARDS[name] || YARDS.any)[(h >> 9) % 2]; if (!name) continue;
+      const a = e.tx + (x < 0 ? x : s + x), b = e.ty + (y < 0 ? y : s + y); if (map.inside(Math.floor(a), Math.floor(b)) && map.terrain[Math.floor(b) * N + Math.floor(a)] < T_WATER) add(name, a, b, true);
+    }
     for (const u of flora(map).under) { // at the feet of a tree, as long as it stands
       const sx = (u.x - u.y) * HW, sy = (u.x + u.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !map.occ[u.j * N + u.i]) continue;
-      const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay } });
+      const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay, cut: (TREES[PICS[u.k]] || {}).cut } });
     }
+    engines(this, game, list, out, CATCH);
     if (this.life) this.life.sights(game, left, right, top, bottom, out);
+    if (this.folk) this.folk.sights(game, left, right, top, bottom, out);
     return out.sort((a, b) => a.sy - b.sy);
   }
   sight(ctx, s, time) {
+    if (s.paint) { s.paint(ctx); return; } // js/fortworks.js
     if (s.f) { this.blit(ctx, s.f, s.sx, s.sy - (s.up || 0)); return; } // an animal: js/life.js
-    const all = this.sprites.man.decor, turn = !s.still && Math.floor(time / 2.6 + s.own) % 4 === 0, m = (turn && all[s.name + '_b']) || all[s.name];
-    if (!m) return; const f = { img: this.sprites.raw[m.file], file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
-    this.blit(ctx, this.weather ? this.weather.tree(f, { type: s.name === 'banana' ? 'tree' : '', id: 0, x: s.own, y: 0 }) : f, s.sx, s.sy);
+    const all = this.sprites.man.decor, turn = !s.still && Math.floor(time / 2.6 + s.own) % 4 === 0, m = (turn && all[s.name + '_b']) || all[s.name] || this.sprites.man.nodes[s.name];
+    if (!m || !this.sprites.raw[m.file]) return; const f = { img: this.sprites.raw[m.file], file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay, cut: (TREES[s.name] || {}).cut };
+    const tree = m === this.sprites.man.nodes[s.name]; if (tree) this.old.push({ kind: 'sight', f, sx: s.sx, sy: s.sy, z: s.sy }); // js/behind.js
+    this.blit(ctx, this.weather ? this.weather.tree(f, { type: tree || s.name === 'banana' ? 'tree' : '', id: 0, x: s.own, y: 0, sx: tree ? s.sx : 0, sy: s.sy }) : f, s.sx, s.sy);
   }
 
   // Bare earth, tracks and paving spread around the buildings the player knows of; only the pieces they touch are painted again.
@@ -482,7 +512,11 @@ export class Renderer {
       const x = (Math.round(sx * this.k + this.ox) - this.ox) / this.k, y = (Math.round(sy * this.k + this.oy) - this.oy) / this.k;
       const was = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = this.smooth(f.pixel);
-      ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.ax / f.pixel, y - f.ay / f.pixel, f.sw / f.pixel, f.sh / f.pixel);
+      const p = f.pixel, l = x - f.ax / p, t = y - f.ay / p;
+      if (f.cut) { // a tree: the crown, and below it the foot with the shadow, without the empty corners between (js/trees.js). The two meet on a line of the screen, so that no seam shows
+        const [at, a, b, c, d] = f.cut, m = (Math.round((t + at / p) * this.k + this.oy) - this.oy) / this.k, h = (m - t) * p;
+        ctx.drawImage(f.img, a, 0, b - a, h, l + a / p, t, (b - a) / p, m - t); ctx.drawImage(f.img, c, h, d - c, f.sh - h, l + c / p, m, (d - c) / p, (f.sh - h) / p);
+      } else ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, l, t, f.sw / p, f.sh / p);
       ctx.imageSmoothingEnabled = was;
       return;
     }
@@ -502,6 +536,16 @@ export class Renderer {
     for (const [bit, x, y] of [[1, i - 1, j], [2, i + 1, j], [4, i, j - 1], [8, i, j + 1]]) if (game.wallAt(x, y, owner) || (more && more.has(y * this.N + x))) m |= bit;
     return m;
   }
+  // A wall that stops in open ground runs out in steps (+16): it has one neighbour, and before its free end is no building (at the corners neither: there the next wall
+  // stands aslant), no water, no rock face (a single boulder holds nothing) and not the edge of the land.
+  wallLook(game, e) {
+    const m = this.joins(game, e.tx, e.ty, e.owner); if (e.style === 7) return m + 16 * ((e.tx * 7 + e.ty * 11 + ((e.tx * e.ty) >> 2)) % 3); // the barrier of felled trees has three pictures of every piece
+    if (!e.built || !(m === 1 || m === 2 || m === 4 || m === 8)) return m;
+    const map = game.map, X = (m === 1) - (m === 2), Y = (m === 4) - (m === 8), at = (a, b) => [e.tx + X * a + Y * b, e.ty + Y * a + X * b]; // a: tiles ahead, b: to the side
+    const built = ([i, j]) => { const o = map.inside(i, j) && map.occ[map.idx(i, j)] && game.byId.get(map.occ[map.idx(i, j)]); return o && o.kind === 'building' && !o.dead; }, rock = ([i, j]) => !map.inside(i, j) || (map.steep && map.steep[map.idx(i, j)]);
+    const held = !map.inside(...at(1, 0)) || map.terrain[map.idx(...at(1, 0))] === T_WATER || [0, 1, -1].some((b) => built(at(1, b))) || [[1, 0], [1, 1], [1, -1], [2, 0]].every(([a, b]) => rock(at(a, b)));
+    return held ? m : m + 16;
+  }
   // The leaves stand open while somebody of its own side is near.
   gateOpen(game, e) {
     let near = false;
@@ -509,18 +553,20 @@ export class Renderer {
     return near;
   }
   drawStrip(ctx, s) {
-    const e = s.e, f = this.suffered(e, 0, s.open) || this.sprites.building(e.type + (s.open ? '_open' : ''), e.owner), p = f.pixel, alongX = e.w > e.h, q = alongX ? s.n - 2.5 : 1.5 - s.n; // left edge, in half tiles from the middle
+    const e = s.e, f = this.suffered(e, 0, s.open) || this.sprites.building(e.type + (s.open ? '_open' : ''), e.owner, 0, e.style), p = f.pixel, alongX = e.w > e.h, q = alongX ? s.n - 2.5 : 1.5 - s.n; // left edge, in half tiles from the middle
     const first = alongX ? s.n === 0 : s.n === 3, last = alongX ? s.n === 3 : s.n === 0;
     const x0 = first ? 0 : Math.max(0, Math.round(f.ax + q * HW * p)), x1 = last ? f.sw : Math.min(f.sw, Math.round(f.ax + (q + 1) * HW * p) + 1);
     if (x1 > x0) { this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); this.weathering.draw(ctx, e, 0, f, s.open, [first ? 0 : x0, last ? Infinity : x1]); if (this.weather) this.weather.soak(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); }
+    hangs(this, ctx, e, f, x0, x1, first, last);
     if (s.n !== 3) return;
     if (this.weather) this.weather.shed(ctx, e, f);
+    if (this.game) atGate(this, ctx, this.game, e, this.game.time + (this.weather ? this.weather.flap || 0 : 0));
     if (e.hp < e.maxHp) this.mending(ctx, e, performance.now() / 1000);
     this.burn(ctx, e);
   }
 
   drawBuilding(ctx, e, view) {
-    const sp = this.sprites, look = e.def.line && this.game ? (e.look = this.joins(this.game, e.tx, e.ty, e.owner)) : e.id;
+    const sp = this.sprites, look = e.def.line && this.game ? (e.look = this.wallLook(this.game, e)) : e.def.turns ? (e.look = e.dir ?? 1) : e.look ?? e.id;
     if (e.def.door && e.built) return; // in strips
     const now = performance.now() / 1000; let w = this.sites.get(e);
     if (!e.built) {
@@ -576,7 +622,7 @@ export class Renderer {
   // Trampled and burnt patches lie over the crop, whatever its season.
   scorch(ctx, e) { const f = this.suffered(e, e.id); if (f) this.blit(ctx, f, e.sx, e.sy); this.burn(ctx, e); }
   changing(e, now) { const h = this.harm.get(e); return !!h && now - h.at < 0.35; }
-  puff(e) { if (!e.def.line) this.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.1, r: e.size * 15 }); }
+  puff(e) { if (!e.def.line) this.addEffect({ type: 'cloud', x: e.x, y: e.y, life: 1.5, r: e.size * 15, tone: this.bits.tone(e), alpha: 0.8 }); }
   // A little scaffolding for as long as somebody works on the damage.
   mending(ctx, e, now) {
     let w = this.sites.get(e);
@@ -587,6 +633,16 @@ export class Renderer {
     const f = this.sprites.mend(e);
     if (f) { ctx.globalAlpha = Math.min(1, (w.mend - now) / 0.4); this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; }
   }
+  // Where many have fallen on one spot only the last few lie there as they fell: for the older ones time runs faster, to the bones and away. Returns how many seconds each is ahead. For the eye only; the game's own list is left alone.
+  crowded(game) {
+    const ahead = (this.ahead ||= new WeakMap()), full = new Map(), dt = Math.max(0, Math.min(0.5, game.time - (this.crowdAt ?? game.time))); this.crowdAt = game.time;
+    for (let i = game.corpses.length - 1; i >= 0; i--) {
+      const c = game.corpses[i], k = Math.floor(c.x / 2) * 4096 + Math.floor(c.y / 2), n = full.get(k) || 0, big = UNITS[c.type].radius;
+      if (n >= 3 && c.t > 1) ahead.set(c, (ahead.get(c) || 0) + dt * (n >= 6 ? 25 : 8)); // three horses or eight men
+      if (c.t + (ahead.get(c) || 0) < ROT_BONES) full.set(k, n + (big > 0.7 ? 2 : big > 0.35 ? 1 : 0.4));
+    }
+    return ahead;
+  }
   burn(ctx, e) {
     const hurt = e.hp / e.maxHp;
     if (e.type === 'farm') { // low flames in the crop
@@ -594,8 +650,8 @@ export class Renderer {
       return;
     }
     if (hurt < 0.66 && !e.def.walkable) { // smoke first, then one fire after the other; each stays where it has caught and grows there
-      const t = performance.now() / 1000, spots = this.sprites.fires(e, e.def.line ? 0 : e.id) || [[0, -this.sprites.tallness(e) * 0.6, 0.8]], wet = 1 + 0.3 * (this.weather?.rain || 0); // a fire in the rain smokes more
-      const on = spots.slice(0, e.def.line ? 1 : 5).map(([x, y, size], k) => ({ x: e.sx + x, y: e.sy + y, size, s: e.id * 7 + k * 3, grow: (CATCH[k] - hurt) / 0.14 })).filter((f) => f.grow > 0);
+      const t = performance.now() / 1000, spots = this.sprites.fires(e, e.def.line ? 0 : e.look ?? e.id) || [[0, -this.sprites.tallness(e) * 0.6, 0.8]], wet = 1 + 0.3 * (this.weather?.rain || 0); // a fire in the rain smokes more
+      const on = spots.slice(0, e.def.line ? 1 : 5).map(([x, y, size], k) => ({ x: e.sx + x, y: e.sy + y, size: size * doused(e, k), s: e.id * 7 + k * 3, grow: (CATCH[k] - hurt) / 0.14 })).filter((f) => f.grow > 0);
       if (!e.def.line) this.burning.set(e.x + ',' + e.y, { spots, n: on.length }); // its ruin burns on below the same places
       if (!on.length) smoke(ctx, e.sx + spots[0][0], e.sy + spots[0][1], 0.7 * wet, t, e.id * 7, 0.65);
       for (const f of on.sort((a, b) => a.y - b.y)) { const g = Math.min(1, f.grow); smoke(ctx, f.x, f.y - 12 - 10 * g, (0.75 + 0.55 * g) * f.size * wet, t, f.s, 0.7 + 0.3 * g); holeFire(ctx, f.x, f.y, f.size, g, t, f.s); }
@@ -629,7 +685,10 @@ export class Renderer {
 
   drawRuin(ctx, r) {
     const f = this.sprites.ruin(r);
-    if (!f) return;
+    if (!f) { // a tent or a cart leaves no walls, only a black place in the grass; a heap of sandbags leaves nothing
+      if (r.type !== 'camp' && r.type !== 'wagon') return; const w = r.size * 20, a = 0.5 * Math.min(1, r.t) * Math.max(0, Math.min(1, (RUIN_GONE - r.t) / 12));
+      ctx.save(); ctx.translate(r.sx, r.sy); ctx.scale(1, 0.5); const q = ctx.createRadialGradient(0, 0, w * 0.2, 0, 0, w); q.addColorStop(0, `rgba(24,18,14,${a})`); q.addColorStop(0.6, `rgba(30,24,18,${a * 0.7})`); q.addColorStop(1, 'rgba(30,24,18,0)'); ctx.fillStyle = q; ctx.fillRect(-w, -w, w * 2, w * 2); ctx.restore(); return;
+    }
     const left = ctx.globalAlpha = r.t > RUIN_FADE ? Math.max(0, 1 - (r.t - RUIN_FADE) / (RUIN_GONE - RUIN_FADE)) : 1;
     this.blit(ctx, f, r.sx, r.sy);
     this.weathering.ruin(ctx, r, left);
@@ -638,6 +697,8 @@ export class Renderer {
 
   // The heap burns out, then only smoulders.
   drawEmbers(ctx, r) {
+    if (/^(bags|trench)/.test(r.type)) return;
+    if (r.type === 'camp') { const t = performance.now() / 1000, left = 1 - r.t / 12; for (const [x, y, z] of [[-13, 2, 0.7], [9, -4, 0.8], [2, 8, 0.6]]) { if (r.t < 24) smoke(ctx, r.sx + x, r.sy + y - 4, 0.6, t, r.look + x, 0.6 * (1 - r.t / 24), r.t < 10 ? 'smoke' : 'ash'); if (left > 0) fire(ctx, r.sx + x, r.sy + y, z * (0.35 + 0.65 * left), t, r.look + x); } return; } // canvas burns down on the spot
     const t = performance.now() / 1000, was = this.burning.get(r.x + ',' + r.y), n = Math.max(1 + r.size, was ? was.n : 0);
     for (let k = 0; k < n; k++) {
       const s = r.look * 5 + k * 3, at = was && k < was.n && was.spots[k], long = r.w && r.w !== r.h, q = Math.sin(s * 2.4) * 1.6 /* along a gate */, x = r.sx + (at ? Math.max(-r.size * 15, Math.min(r.size * 15, at[0])) : long ? (r.w > r.h ? q : -q) * HW : Math.sin(s * 2.4) * r.size * (r.type === 'farm' ? 11 : 17)), y = r.sy + (long ? q * HH : Math.sin(s * 1.3) * r.size * 7) - 3, left = 1 - r.t / (10 + 8 * Math.abs(Math.sin(s)));
@@ -646,12 +707,29 @@ export class Renderer {
     }
   }
 
+  // Rock, water and thick wood that nobody can enter, with seen land all round: no black hole stays in the middle of it.
+  round(map, explored) {
+    const N = this.N, told = new Uint8Array(N * N), done = new Uint8Array(N * N), trees = this.closed && this.closed.map === map ? this.closed.set : (this.closed = { map, set: new Set(map.nodes.filter((o) => o.type === 'tree').map((o) => o.j * N + o.i)) }).set;
+    const shut = (k) => (map.steep && map.steep[k]) || (map.out && map.out[k]) || map.terrain[k] === T_WATER || trees.has(k);
+    for (let s = 0; s < N * N; s++) {
+      if (done[s] || explored[s] || !shut(s)) continue;
+      const list = [s]; let sound = true, within = 0; done[s] = 1;
+      for (let n = 0; n < list.length; n++) {
+        const k = list[n], i = k % N; if (!(map.out && map.out[k])) within++;
+        for (const q of [i ? k - 1 : -1, i < N - 1 ? k + 1 : -1, k - N, k + N]) { if (q < 0 || q >= N * N || explored[q] || done[q]) continue; if (!shut(q)) { sound = false; continue; } done[q] = 1; list.push(q); }
+      }
+      if (sound && within < 400) for (const k of list) told[k] = 1;
+    }
+    return told;
+  }
+
   updateFog(game) {
     this.fogVersion = game.fogVersion;
     const N = this.N, p = game.players[0];
     const id = this.fogCtx.createImageData(N, N), d = id.data;
     const a = new Float32Array(N * N);
-    for (let n = 0; n < N * N; n++) { const q = game.map.near[n]; a[n] = p.visible[q] ? 0 : p.explored[q] ? 105 : 255; } // beyond the edge as at the edge
+    const told = this.told = this.round(game.map, p.explored);
+    for (let n = 0; n < N * N; n++) { const q = game.map.near[n]; a[n] = p.visible[q] ? 0 : p.explored[q] || told[q] ? 105 : 255; } // beyond the edge as at the edge
     // soften the edge: average each tile with its neighbours
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       let sum = 0, cnt = 0;
@@ -678,7 +756,7 @@ export class Renderer {
     for (let q = 0; q < N * N; q++) {
       const n = map.near[q], t = map.terrain[n];
       let c = t === T_DIRT && map.land.soil ? col[t].map((v, m) => v * map.land.soil[m]) : col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
-      if (!p.explored[n]) continue; // the bare cloth shows
+      if (!p.explored[n] && !(this.told && this.told[n])) continue; // the bare cloth shows
       {
         const occ = map.occ[n], hill = map.steep && t !== T_WATER && t !== T_FORD; // real country: js/lands.js
         if (hill && map.steep[n]) c = rock; else if (hill && map.relief[n] > 0.4) c = c.map((v, m) => (v + rock[m]) / 2);

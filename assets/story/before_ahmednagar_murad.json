@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "ahmednagar_murad_story",
+   "parts": [
+    {
+     "picture": "ahmednagar_murad_story_1",
+     "text": "You are <b>Prince Murad</b>, a son of Padshah Akbar. One of the parties in Ahmadnagar called you in, and before you came it wished that it had not."
+    },
+    {
+     "picture": "ahmednagar_murad_story_2",
+     "text": "Now the gates are shut, and behind the wall stands Sultana Chand Bibi. Your generals do not speak to each other. Your grain is short, and three kingdoms are sending an army to help her."
+    },
+    {
+     "picture": "ahmednagar_murad_story_3",
+     "text": "You cannot starve this fort. Dig under the wall, storm the gap, and show her that you mean it. And when she offers something, think well before you say no."
+    }
+   ]
+  }
+ ]
+}

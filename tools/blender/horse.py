@@ -510,9 +510,9 @@ def quilt(x, h, e, t):
     D = DYE; k = (abs((x + h) / .034 % 1 - .5) > .36) | (abs((x - h) / .034 % 1 - .5) > .36); return weave(e, t, ((.012, D['madder']),), pick(k, D['tan'] * .6, D['cream']))
 
 
-def yoke_cloth(x, h, e, t):
-    D = DYE; w = (h - abs(((x + 9) / .12) % 1 - .5) * .10) / .135 % 1; field = pick(w < .58, D['team'], pick(w < .70, D['gold'], pick(w < .88, D['deep'], D['gold'])))
-    return weave(e, t, ((.014, D['gold']), (.040, zig(D['saffron'], D['teal'], .040)), (.011, D['gold']), (.026, bars(D['cream'], D['madder'], .030))), field)
+def yoke_cloth(x, h, e, t):      # plain in the owner's colour, small gold lozenges far apart: the stepped figures it had looked like hooks at the size of the game
+    D = DYE; u, v = ((x - .03) / .13) % 1 - .5, (h / .15) % 1 - .5; field = pick(abs(u) + abs(v) < .16, D['gold'], D['team'])
+    return weave(e, t, ((.014, D['gold']), (.040, zig(D['saffron'], D['teal'], .040)), (.011, D['gold']), (.026, bars(D['cream'], D['madder'], .030)), (.008, D['gold'])), field)
 
 
 def rajput_cloth(x, h, e, t):      # gold flowers on the owner's colour, inside saffron points

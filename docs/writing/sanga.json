@@ -4,7 +4,7 @@
   "nr": 1,
   "title": "Khatoli",
   "when": "Khatoli, on the border of Haraoti, 1517",
-  "story": "You are <b>Maharana Sangram Singh</b>, called Sanga, ruler of Mewar. You lost an eye long ago, in a quarrel with your own brothers over who should rule. Now Ibrahim Lodi, the new Sultan of Delhi, has heard that you are taking land on his border, and he comes himself with his army. His nobles are Afghans and good riders. So are your Rajputs. There is no wall here and no river to hide behind. Meet him in the open field, and stay in the saddle, whatever happens to you.",
+  "story": "<b>Maharana Sangram Singh</b>, called Sanga, was the ruler of Mewar. He had lost an eye long ago, in a quarrel with his own brothers over who should rule. Now Ibrahim Lodi, the new Sultan of Delhi, had heard that the Maharana was taking land on his border, and he came himself with his army. His nobles were Afghans and good riders. So were the Maharana’s Rajputs. There was no wall here and no river to hide behind. Meet the Sultan in the open field, and keep the line together, whatever happens to the Maharana.",
   "hint": "Break the Sultan’s horsemen in the open field and keep Maharana Sanga alive.",
   "goals": [
    "Drive Ibrahim Lodi from the battlefield",
@@ -18,9 +18,9 @@
    "An arrow in the leg. From now on the Maharana stays on his horse.",
    "The Sultan’s banner is turning back!"
   ],
-  "won": "Ibrahim Lodi leaves the field, and his army follows him. You have paid for this day with an arm and a leg, and you still sit upright.",
-  "lost": "The Maharana has fallen, and Mewar’s horsemen scatter. The road to Chittor lies open to the Sultan.",
-  "truth": "<b>What happened at Khatoli:</b> Maharana Sanga won. After about five hours, it is said, the army of Delhi fled, and the Sultan with it. A Lodi prince was captured and, it is told, set free for a ransom. Some say today that it was Ibrahim himself, but the older books we read do not. The Maharana lost an arm to a sword, and an arrow lamed him for life. An older book blames a cannonball. According to tradition he later sat down on the floor before his nobles, because a maimed man should not be king. They took him by the hand and led him back to the throne.",
+  "won": "Ibrahim Lodi left the field, and his army followed him. The Maharana had paid for this day with an arm and a leg, and he still sat upright.",
+  "lost": "The Maharana had fallen, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan.",
+  "truth": "<b>What happened at Khatoli:</b> Maharana Sanga won. After about five hours, it is said, the army of Delhi fled, and the Sultan with it. A Lodi prince was captured and, it is told, set free for a ransom. Some say today that it was Ibrahim himself, but the older books we read do not. The Maharana lost an arm to a sword, and an arrow lamed him for life. An older book blames a cannonball. According to tradition he later sat down on the floor before his nobles, because, he said, a man without an arm should not be king. They took him by the hand and led him back to the throne.",
   "sources": [
    "https://en.wikipedia.org/wiki/Rana_Sanga",
    "https://archive.org/download/maharanasangahin00sardrich/maharanasangahin00sardrich_djvu.txt",
@@ -39,7 +39,7 @@
   "nr": 2,
   "title": "Dholpur",
   "when": "Dholpur, 1518 or 1519",
-  "story": "The Sultan wants his revenge. He has sent his most famous generals against you, Mian Makhan, Mian Husain and Mian Maruf among them, and that is his mistake. He does not trust them, and they do not trust each other. Look at their camps by Dholpur. They lie far apart, and each has its own drum. When one is attacked, the next will first ask himself whether he is sorry. You have fewer men, one arm and one good leg. But your men all want the same thing. Strike quickly.",
+  "story": "The Sultan wanted his revenge. He sent his most famous generals against Maharana Sanga, Mian Makhan, Mian Husain and Mian Maruf among them, and that was his mistake. He did not trust them, and they did not trust each other. Their camps lay by Dholpur. They stood far apart, and each had its own drum. When one was attacked, the next would first ask himself whether he really wanted to help. The Maharana had fewer men, one arm and one good leg. But his men all wanted the same thing. Strike quickly.",
   "hint": "Beat the three camps one after another, before the next general makes up his mind to help.",
   "goals": [
    "Break all three enemy camps",
@@ -53,8 +53,8 @@
    "One general stands aside with his men and only watches.",
    "The last camp is packing its tents. After them!"
   ],
-  "won": "The three camps are empty, and the road towards Bayana is full of riders going home. Mewar’s border now runs close to Agra.",
-  "lost": "The generals have joined their forces after all. Together they were too many for you.",
+  "won": "The three camps were empty, and the road towards Bayana was full of riders going home. Mewar’s border now ran close to Agra.",
+  "lost": "The generals had joined their forces after all. Together they were too many for the men of Mewar.",
   "truth": "<b>What happened at Dholpur:</b> the army of Delhi was beaten again and chased as far as Bayana. The year is given as 1518 or 1519. An Afghan history says that Mian Husain left his own side before the battle and only looked on. The same book claims that he later surprised the Rajputs and beat them, but other histories do not mention it. Babur too writes that Ibrahim’s nobles turned against him at Dholpur. One of them, Daulat Khan of Lahore, later asked the ruler of Kabul for help. That ruler was Babur. The three separate camps are our invention.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Dholpur",
@@ -72,7 +72,7 @@
   "nr": 3,
   "title": "Gagron",
   "when": "Gagron in Malwa, 1519",
-  "story": "The Rajput chief Medini Rai once saved the throne of Mahmud, Sultan of Malwa. Then Mahmud grew afraid of his helper and brought in an army from Gujarat to drive him out. Medini Rai has come to you. Now the Sultan marches on Gagron, with horsemen from Gujarat beside him. They have ridden far, and they are tired. Do not let them rest. But Mahmud fights in the front line. Take him alive. You are Maharana Sanga, and you do not kill a king who can no longer fight.",
+  "story": "The Rajput chief Medini Rai had once saved the throne of Mahmud, Sultan of Malwa. Then Mahmud grew afraid of his helper and brought in an army from Gujarat to drive him out. Medini Rai came to Maharana Sanga for help. Now the Sultan marched on Gagron, with horsemen from Gujarat beside him. They had ridden far, and they were tired. Do not let them rest. But Mahmud fights in the front line. Take him alive. Maharana Sanga did not kill a king who could no longer fight.",
   "hint": "Beat down the Sultan’s guard, then ride to him with Maharana Sanga himself and take him alive.",
   "goals": [
    "Capture Sultan Mahmud alive",
@@ -87,8 +87,8 @@
    "He is wounded and still fighting. Nobody is to strike him down.",
    "Bring the Maharana to him. A king should yield to a king."
   ],
-  "won": "Mahmud is your prisoner, and he is alive. You have him carried to your own tent, and his wounds are dressed.",
-  "lost": "This was not the day you wanted. A dead king leaves a feud behind, and a dead Maharana leaves Mewar without a head.",
+  "won": "Mahmud was a prisoner, and he was alive. The Maharana had him carried to his own tent, and his wounds were dressed.",
+  "lost": "This was not the day that the Maharana wanted. A dead king leaves a feud behind, and a dead Maharana leaves Mewar without a head.",
   "truth": "<b>What happened at Gagron:</b> Maharana Sanga won. Mahmud attacked at once with tired men, against the advice of the general from Gujarat. At the end he charged with only ten riders, and was taken covered with wounds. The Maharana took him to his own tent, had him nursed, and brought him to Chittor. After some months, most say three or six, he sent him home with an escort. Mahmud gave up his crown cap and golden belt and, it is said, a son as hostage. A history from Gujarat thinks that the Maharana was so gentle because he feared the neighbouring sultans. Others praised him. He kept a large part of Malwa.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Gagron",
@@ -109,8 +109,8 @@
   "nr": 4,
   "title": "Bayana",
   "when": "Bayana, south-west of Agra, February 1527",
-  "story": "Babur, the ruler of Kabul, has beaten the Sultan of Delhi at Panipat. Many thought that he would take the treasure and go home. He is staying. Now the fight for Hindustan is between him and you, <b>Maharana Sanga</b>. Hasan Khan of Mewat has joined you, and so has Prince Mahmud Lodi, the dead Sultan’s brother. So Afghans and Rajputs share one camp. Babur’s men sit in the fort of Bayana, and riders are on the way to help them. Keep the riders away from the walls.",
-  "hint": "Watch the four roads for dust, and beat the riders before they reach the garrison.",
+  "story": "Babur, the ruler of Kabul, had beaten the Sultan of Delhi at Panipat. Many thought that he would take the treasure and go home. He stayed. Now the fight for Hindustan was between him and <b>Maharana Sanga</b>. Hasan Khan of Mewat had joined the Maharana, and so had Prince Mahmud Lodi, the dead Sultan’s brother. So Afghans and Rajputs shared one camp. Babur’s men sat in the fort of Bayana, and riders were on the way to help them. Keep the riders away from the walls.",
+  "hint": "Watch the four roads for dust, and beat the riders before they reach the soldiers in the fort.",
   "goals": [
    "Do not let the riders reach the fort",
    "Beat the soldiers of the fort when they come out",
@@ -124,9 +124,9 @@
    "More dust, on the Agra road. This time it is many horses.",
    "Their banner is taken. They are riding back to Babur."
   ],
-  "won": "No help has reached Bayana, and the garrison has had enough. In Babur’s camp they now speak of your horsemen in low voices.",
-  "lost": "The riders and the garrison have met under the walls. Now Babur has an open door to the west.",
-  "truth": "<b>What happened at Bayana:</b> Babur tells it himself. The garrison came out too far and was beaten. His scouts could not get into the fort. Later a troop under Abdul Aziz, 1,000 to 1,500 men, was surprised near Khanwa and lost its standard. His men praised the Rajputs’ courage, and fear went through his camp. Babur gave up wine and had his cups broken. In his memoirs he calls this a holy war, and he had his officers swear not to turn back. Whether Maharana Sanga took the fort is told differently. He did not attack at once, and Babur used the weeks to chain his carts together.",
+  "won": "No help had reached Bayana, and the soldiers in the fort gave up. In Babur’s camp they now spoke of the Maharana’s horsemen in low voices.",
+  "lost": "The riders had reached the soldiers of the fort, under the walls. Now Babur had an open door to the west.",
+  "truth": "<b>What happened at Bayana:</b> Babur tells it himself. The soldiers of the fort came out too far and were beaten. His scouts could not get into the fort. Later a troop under Abdul Aziz, 1,000 to 1,500 men, was surprised near Khanwa and lost its flag. His men praised the Rajputs’ courage, and fear went through his camp. Babur gave up wine and had his cups broken. In his memoirs he uses the words of a holy war, to give his tired men courage, and he had his officers swear not to turn back; but Muslims fought on both sides. Whether Maharana Sanga took the fort is told differently. He did not attack at once, and Babur used the weeks to chain his carts together.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Bayana",
    "https://en.wikipedia.org/wiki/Rana_Sanga",
@@ -146,7 +146,7 @@
   "nr": 5,
   "title": "Khanwa",
   "when": "Khanwa, west of Agra, 16 or 17 March 1527",
-  "story": "There they are, behind their wagons. Babur has had carts tied together with chains, and between them stand cannon and men with matchlocks. You are <b>Maharana Sanga</b>. They say that you have won eighteen great battles. You have one eye, one arm and eighty scars. Behind you stand the princes of Rajasthan, the men of Hasan Khan of Mewat, and the Afghans of Mahmud Lodi. Do not ride against the wagons. Break his wings, and come to the guns from behind.",
+  "story": "There they were, behind their wagons. Babur had had carts tied together with chains, and between them stood cannon and men with long guns. Against him stood <b>Maharana Sanga</b>. It was said that he had won eighteen great battles. He had one eye, one arm and eighty scars. Behind him stood the princes of Rajasthan, the men of Hasan Khan of Mewat, and the Afghans of Mahmud Lodi. Do not ride against the wagons. Break Babur’s wings, and come to the guns from behind.",
   "hint": "Stay away from the front of the wagons, break one wing and take the guns from behind.",
   "goals": [
    "Break one of Babur’s wings",
@@ -156,15 +156,15 @@
   "messages": [
    "Chains between the carts. No horse will get through there.",
    "The first charge has shaken his right wing!",
-   "Riders at your side. They want to get behind you.",
+   "Riders at our side. They want to get behind us.",
    "Silhadi’s men on the right are hesitating. Nobody knows why.",
    "The Maharana is hit! A noble takes his place under the royal umbrella.",
    "The carts are moving forward, and the guns with them.",
    "One wing is breaking. Now turn on the guns!"
   ],
-  "won": "The guns are silent, and Babur’s banner is moving back towards Agra. Nobody had thought that the wagons could be beaten.",
-  "lost": "The Maharana is carried from the field, and the guns go on firing. Without him the great army falls apart.",
-  "truth": "<b>What happened at Khanwa:</b> Babur won. Maharana Sanga’s horsemen charged for hours, but reserves, cannon and matchlocks broke them. The Maharana was hit and carried away unconscious. According to tradition a Jhala chief took his place under the royal umbrella. Hasan Khan and many chiefs died. Babur had a grim monument to his victory made from the dead. Later books say that Silhadi changed sides. This is doubtful: Babur’s own report names Silhadi’s son among the Maharana’s dead. The Maharana vowed not to enter Chittor before he had beaten Babur. He died in 1528, reportedly poisoned by nobles who wanted no more war. His grandson was Maharana Pratap.",
+  "won": "The guns were silent, and Babur’s banner moved back towards Agra. Nobody had thought that the wagons could be beaten.",
+  "lost": "The Maharana was carried from the field, and the guns went on firing. Without him the great army fell apart.",
+  "truth": "<b>What happened at Khanwa:</b> Babur won. Maharana Sanga’s horsemen charged for hours, but fresh troops, cannon and long guns broke them. The Maharana was hit and carried away unconscious. According to tradition a Jhala chief took his place under the royal umbrella. Hasan Khan and many chiefs died. After the battle Babur had a tower built from the heads of the dead, as some rulers of his homeland did. Later books say that Silhadi changed sides. This is doubtful: Babur’s own report names Silhadi’s son among the Maharana’s dead. The Maharana vowed not to enter Chittor before he had beaten Babur. He died in 1528, reportedly poisoned by nobles who wanted no more war. His grandson was Maharana Pratap.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Khanwa",
    "https://en.wikipedia.org/wiki/Rana_Sanga",

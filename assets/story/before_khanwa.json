@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "khanwa_story",
+   "parts": [
+    {
+     "picture": "khanwa_story_1",
+     "text": "There they are, behind their wagons. Babur has had carts tied together with chains, and between them stand cannon and men with long guns."
+    },
+    {
+     "picture": "khanwa_story_2",
+     "text": "You are <b>Maharana Sanga</b>. They say that you have won eighteen great battles. You have one eye, one arm and eighty scars."
+    },
+    {
+     "picture": "khanwa_story_3",
+     "text": "Behind you stand the princes of Rajasthan, the men of Hasan Khan of Mewat, and the Afghans of Mahmud Lodi. Do not ride against the wagons. Break his wings, and come to the guns from behind."
+    }
+   ]
+  }
+ ]
+}

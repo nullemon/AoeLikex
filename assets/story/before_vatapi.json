@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "vatapi_story",
+   "parts": [
+    {
+     "picture": "vatapi_story_1",
+     "text": "You are <b>Pulakeshin II</b>, and you have been king for more than thirty years. You once drove the Pallavas back to the walls of Kanchi. Then you marched there again, and three times they threw you back."
+    },
+    {
+     "picture": "vatapi_story_2",
+     "text": "Now they have followed you home. Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left. The town lies at the mouth of a narrow valley between two rocky hills, and behind it is the lake."
+    },
+    {
+     "picture": "vatapi_story_3",
+     "text": "Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night your men know the paths, and his do not."
+    }
+   ]
+  }
+ ]
+}

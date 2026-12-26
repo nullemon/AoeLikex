@@ -17,9 +17,9 @@ export const PLAY = {
     if (mode === 'order') { storm(me.filter((u) => u !== P)); return; }
     if (mode === 'alone') { storm([...own, P]); return; }
     if (P.hp < P.maxHp * 0.45) P.weak = 1; else if (P.hp > P.maxHp * 0.7) P.weak = 0;
-    const hurt = P.weak && nearest(P, foes) && far(nearest(P, foes), P) < 8;
     const sortie = foes.find((u) => u.sortie), aim = T.aim ?? (sortie ? sortie.sortie - 1 : undefined);
-    if (hurt) { const f = nearest(P, foes); flee(g, P, { x: P.x * 2 - f.x, y: P.y * 2 - f.y }); }
+    // a badly hurt king rides to the nearest tents and is bound up there; those who are loyal fight on
+    const hurt = P.weak; if (hurt) flee(g, P, nearest(P, [S(36, 64), S(64, 36), S(61, 63)]));
     if (aim !== undefined && live.includes(aim) && !T.g[aim].loyal) { const at = T.g[aim]; if (!hurt) flee(g, P, { x: at.x + 1.5, y: at.y + 2.5 }); send(g, own, at); for (const k of live) if (T.g[k].loyal) send(g, of(k), at); return; }
     if (sortie && far(sortie, P) < 14) { if (!hurt) { send(g, own, sortie); } return; }
     // whoever is hurt goes back to the tents, as long as somebody he obeys tells him to

@@ -4,7 +4,7 @@ import JAVLI from '../../js/lands/pratapgad.js';
 import TABLE from '../../js/lands/panhala.js';
 import GORGE from '../../js/lands/pavankhind.js';
 import HILL from '../../js/lands/purandar.js';
-export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'], pune: ['quiet'], umberkhind: ['trap'], sinhagad: ['gate'] }, BAD = { purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'], pune: ['idle', 'cruel', 'rush'], umberkhind: ['idle', 'charge', 'early'], sinhagad: ['idle', 'fort'] };
+export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'], pune: ['quiet'], umberkhind: ['trap'], sinhagad: ['gate'], dindori: ['three'], salher: ['lure'], panhala1673: ['sound'], umrani: ['truce', 'sunset'] }, BAD = { umrani: ['idle', 'camp', 'mute'], purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'], pune: ['idle', 'cruel', 'rush'], umberkhind: ['idle', 'charge', 'early'], sinhagad: ['idle', 'fort'], dindori: ['idle', 'front', 'guns'], salher: ['idle', 'charge', 'foot'], panhala1673: ['idle', 'fight', 'together'] };
 const O = 29, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = ([x, y]) => ({ x: x + O, y: y + O });
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
@@ -25,6 +25,67 @@ export const PLAY = {
       const p = L.stand(home(u)), t = nearest(u, foes.filter((v) => far(v, p) < 7)); if (u === P && P.hp < P.maxHp * 0.5) { const q = L.stand(3); if (far(u, q) > 2 && u.order?.t !== 'move') g.cmdMove([u], q.x, q.y, false); continue; }
       if (t) { if (free(u)) g.cmdAttack([u], t); } else if (far(u, p) > 3 && (free(u) || u.order.t === 'attack')) g.cmdMove([u], p.x - 1 + u.id % 3, p.y - 1 + (u.id >> 2) % 3, false);
     }
+  },
+  // three: a third of the riders beside each part of the train, a few free ones with Shivaji Maharaj help where it is attacked and bring loads back; front: everybody stays at the head of the train; guns: straight at the camp of the guns; idle: nothing
+  dindori(g, mode, me) {
+    const T = g.task, L = file.dindori.places, P = one(g, 'shivajirides'), foes = men(g, 1), loads = g.ents.filter((e) => e.type === 'packload' && !e.dead); if (mode === 'idle' || !P) return;
+    if (mode === 'guns') { for (const u of me) if (free(u)) g.cmdMove([u], L.GUNS.x, L.GUNS.y, true); return; }
+    if (mode === 'front') { const k = [0, 1, 2].find((q) => T.moves[q] >= 0), c = L.part(T, k ?? 0); for (const u of me) { if (!free(u)) continue; const t = nearest(u, foes.filter((v) => far(v, c) < 9)); if (t) g.cmdAttack([u], t); else if (far(u, c) > 6) g.cmdMove([u], c.x, c.y, false); } return; }
+    const riders = me.filter((u) => u !== P), left = [0, 1, 2].filter((k) => T.moves[k] >= 0), led = loads.filter((v) => v.led);
+    riders.forEach((u, n) => {
+      const roam = n % 4 === 3 || u.type === 'prataprao' && n % 2, k = left[n % left.length] ?? 0, c = L.part(T, k), thief = led.length && roam ? g.byId.get(nearest(u, led).led) : null, hit = [0, 1, 2].find((q) => T.moves[q] === 2);
+      if (thief && far(thief, L.GUNS) > 11) { if (!u.order || u.order.id !== thief.id) g.cmdAttack([u], thief); return; }
+      const post = roam && hit !== undefined ? L.part(T, hit) : c, t = nearest(u, foes.filter((v) => !v.gun && far(v, post) < 10)); if (t && free(u)) g.cmdAttack([u], t); else if (!t && far(u, post) > 8 && (free(u) || u.order.t === 'attack' || Math.hypot(u.order.x - post.x, u.order.y - post.y) > 5)) g.cmdMove([u], post.x, post.y, false);
+    });
+    P.away = P.hp < P.maxHp * (P.away ? 0.8 : 0.55) ? 1 : 0; const c = P.away ? L.along(L.HILLS - 1) : L.part(T, left[Math.floor(left.length / 2)] ?? 0); if (far(P, c) > 6 && (P.away ? !P.order || P.order.t !== 'move' : free(P))) g.cmdMove([P], c.x, c.y, false);
+  },
+  // sound: the four trumpeters go to four sides, the others hide with Kondaji near the rock; all blow together, then they close in on the gate; fight: swords only; together: all in one body, trumpets too; idle: nothing
+  panhala1673(g, mode, me) {
+    const T = g.task, L = file.panhala1673.places, up = me.filter((u) => u.up), foes = men(g, 1), A = one(g, 'kondaji'), act = file.panhala1673; if (mode === 'idle' || !A) return; if (T.up < 21 || T.won) return;
+    const horn = up.filter((u) => u.horn), rest = up.filter((u) => !u.horn), can = act.acts(g).length;
+    if (mode !== 'sound') { if (mode === 'together' && can && T.up > 20) act.act(g, 'trumpets'); for (const u of up) { if (mode === 'together' && u.horn) { if (far(u, A) > 2) g.cmdMove([u], A.x, A.y, false); continue; } if (free(u)) { const t = nearest(u, foes.filter((v) => v.is !== 'out')); if (t) g.cmdAttack([u], t); } } return; }
+    const spots = T.n && T.n % 2 === 0 ? [S([32, 57]), S([47, 58]), S([46, 72]), S([29, 70])] : T.n ? [S([38, 58]), S([47, 65]), S([39, 73]), S([30, 63])] : [S([37, 58]), S([50, 43]), S([65, 57]), S([54, 73])], way = [[S([51, 45]), S([42, 49])], [], [S([64, 48])], [S([64, 48]), S([70, 57]), S([66, 68])]], bad = foes.filter((v) => v.is === 'watch');
+    horn.slice(0, 4).forEach((u, k) => { u.step ??= 0; const row = T.n ? [spots[k]] : [...way[k], spots[k]], p = row[Math.min(u.step, row.length - 1)]; if (!T.n && far(u, p) < 2.5 && u.step < row.length - 1) u.step++; if (!T.alarm) { const v = nearest(u, bad), d = v ? far(u, v) : 99; if (d < 9.5) { const x = u.x + (u.x - v.x) / d * 4, y = u.y + (u.y - v.y) / d * 4; if (d < 7.5) g.cmdMove([u], x, y, false); else g.cmdStop([u]); return; } } if (far(u, p) > 1.5 && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - p.x, u.order.y - p.y) > 2)) g.cmdMove([u], p.x, p.y, false); });
+    const there = horn.slice(0, 4).filter((u, k) => far(u, spots[k]) < 3).length; if (can && (there >= Math.min(4, horn.length) && L.good(horn).length >= 3 || (T.alarm && L.good(horn).length >= 3) || (T.n && T.left > 0 && L.good(horn).length >= 3 && horn.some((u) => far(u, L.INSIDE) < 12)))) act.act(g, 'trumpets');
+    if (T.alarm) for (const u of rest) if (free(u)) { const t = nearest(u, foes.filter((v) => ['house', 'hunts'].includes(v.is) && (far(v, A) < 13 || v.is === 'hunts' && far(v, A) < 18))); if (t) g.cmdAttack([u], t); else if (u !== A && far(u, A) > 5) g.cmdMove([u], A.x, A.y, false); else if (u === A && T.duel) { const v = nearest(u, foes.filter((q) => q.is === 'hunts')); if (v) g.cmdAttack([u], v); } }
+  },
+  // lure: the riders show themselves, run to the west and south-west until the enemy's horses are tired, and ride back round them; the foot goes for the camp at the same time; charge: everybody straight at the camp; foot: only Moropant's men, the riders wait; idle: nothing
+  // truce: a third of the riders at each water, help for the one they ride at, drinks by turns, lets him go; then holds the pass round Hambirrao with a few at the western hill, and calls whenever he has breath; sunset: the same, but no truce; camp: everybody at the enemy's tents; mute: as truce, but Hambirrao stays behind and is silent; idle: nothing
+  umrani(g, mode, me) {
+    const T = g.task, L = file.umrani.places, foes = men(g, 1); if (mode === 'idle') return;
+    if (T.part === 2) { if (T.asks && !T.choice) file.umrani.act(g, mode === 'sunset' ? 'fight' : 'truce'); for (const u of me) { const w = L.WATER[1], t = T.choice === 'fight' && nearest(u, foes.filter((v) => far(v, w) < 14)); if (t) { if (free(u)) g.cmdAttack([u], t); } else if (free(u) && far(u, w) > 8) g.cmdMove([u], w.x + 3, w.y + 2, false); } return; }
+    if (T.part === 1) {
+      if (mode === 'camp') { for (const u of me) if (free(u)) g.cmdMove([u], L.CAMP.x, L.CAMP.y, true); return; }
+      const goes = [0, 1, 2].map((k) => foes.filter((v) => v.goes === k && !v.full).length), busy = goes.map((n, k) => k).filter((k) => goes[k]); if (!busy.length) file.umrani.act(g, 'drink');
+      for (const u of me) {
+        const own = u.id % 3, k = busy.length && !goes[own] && u.id % 2 ? busy[u.id % busy.length] : busy.length === 3 || goes[own] ? own : busy.length && u.id % 2 ? busy[0] : own, w = L.WATER[k];
+        if (u.def.hero && u.hp < u.maxHp * 0.45) { const q = L.WATER[0]; if (free(u) || u.order.t === 'attack') g.cmdMove([u], q.x - 3, q.y + 2, false); continue; }
+        const t = nearest(u, foes.filter((v) => v.goes === k && !v.full && far(v, w) < 14)); if (t) { if (free(u) || u.order.t === 'move') g.cmdAttack([u], t); } else if (far(u, w) > w.r + 4 && (free(u) || u.order.t === 'attack' || k !== own)) { const c = L.CAMP, d = far(c, w), q = w.r + 2.5; g.cmdMove([u], w.x + (c.x - w.x) / d * q - 1 + u.id % 3, w.y + (c.y - w.y) / d * q - 1 + (u.id >> 2) % 3, false); }
+      } return;
+    }
+    if (!T.down) { for (const u of me) if (free(u) && !u.seven && far(u, L.PASS) > 12) g.cmdMove([u], L.PASS.x - 7 + u.id % 4, L.PASS.y - 3 + (u.id >> 2) % 4, false); return; }
+    const H = one(g, 'hambirrao'), hold = { x: L.PASS.x - 6, y: L.PASS.y - 2 }; if (!H) return;
+    if (mode !== 'mute' && me.some((u) => u.heart < 60)) file.umrani.act(g, 'voice');
+    for (const u of me) {
+      if (u === H) { if (mode === 'mute') { if (far(u, L.NORTH) > 8) g.cmdMove([u], L.NORTH.x + 3, L.NORTH.y + 1, false); continue; } const run = g.ents.find((v) => v.runs && !v.dead && far(v, H) < 22), t = nearest(u, foes.filter((v) => far(v, u) < 5)); if (u.hp < u.maxHp * 0.4) { if (far(u, L.ARMY) > 3) g.cmdMove([u], L.ARMY.x, L.ARMY.y, false); } else if (run) g.cmdMove([u], run.x, run.y, false); else if (t) { if (free(u)) g.cmdAttack([u], t); } else if (far(u, hold) > 3) g.cmdMove([u], hold.x, hold.y, false); continue; }
+      const slip = u.id % 3 === 0 && nearest(L.NORTH, foes.filter((v) => far(v, L.NORTH) < far(L.ARMY, L.NORTH) + 6)); if (slip) { if (free(u) || u.order.t === 'move') g.cmdAttack([u], slip); continue; }
+      const west = foes.some((v) => v.way === 2) && u.id % 3 === 0, p = west ? { x: L.WEST.x + 4, y: L.WEST.y - 7 } : hold, t = nearest(u, foes.filter((v) => far(v, p) < 11 || far(v, u) < 4)); if (t) { if (free(u) || u.order.t === 'move') g.cmdAttack([u], t); } else if (far(u, p) > 5 && (free(u) || u.order.t === 'attack')) g.cmdMove([u], p.x - 2 + u.id % 4, p.y - 2 + (u.id >> 2) % 4, false);
+    }
+  },
+  salher(g, mode, me) {
+    const T = g.task, L = file.salher.places, foes = men(g, 1), horse = foes.filter((u) => u.horse), ride = me.filter((u) => u.band === 1), foot = me.filter((u) => u.band === 2); if (mode === 'idle') return;
+    if (mode === 'lure') { const weak = me.filter((u) => u.def.hero && u.hp < u.maxHp * (u.away ? 0.85 : T.shock ? 0.5 : 0.75)); for (const u of me) if (u.def.hero) u.away = weak.includes(u) ? 1 : 0; for (const u of weak) if (!u.order || u.order.t !== 'move') { const p = T.won ? L.CAMP : u.band === 1 ? L.WEST : L.EAST; if (far(u, p) > 3) g.cmdMove([u], p.x, p.y, false); } for (const list of [ride, foot]) for (const u of weak) if (list.includes(u)) list.splice(list.indexOf(u), 1); me = me.filter((u) => !weak.includes(u)); }
+    const storm = (list) => { for (const u of list) if (free(u)) { const t = nearest(u, foes.filter((v) => !v.runs && far(v, L.CAMP) < 20)); if (t && far(u, L.CAMP) < 16) g.cmdAttack([u], t); else g.cmdMove([u], L.CAMP.x - 2 + u.id % 5, L.CAMP.y - 2 + (u.id >> 2) % 5, false); } };
+    if (T.won && !T.path) { for (const u of me) if (free(u)) { const t = nearest(u, foes.filter((v) => !v.runs && far(v, L.CAMP) < 14)); if (t) g.cmdAttack([u], t); else if (far(u, L.CAMP) > 7) g.cmdMove([u], L.CAMP.x - 2 + u.id % 5, L.CAMP.y - 2 + (u.id >> 2) % 5, false); } return; }
+    if (T.won) { for (const u of me) if (free(u)) { const t = nearest(u, foes.filter((v) => v.below)); if (t && far(u, L.PATH) < 16) g.cmdAttack([u], t); else g.cmdMove([u], L.PATH.x + 6, L.PATH.y + 8, false); } return; }
+    if (mode === 'charge') { storm(me); return; } if (mode === 'foot') { storm(foot); return; }
+    const lines = [[-8, 7], [8, 8], [-8, -8]], next = T.H.findIndex((h, k) => h.is === 'camp' && horse.some((u) => u.horse === k + 1)), chase = T.H.some((h) => h.is === 'chase');
+    if (!T.shock && !T.hit && !T.stormed) {
+      const row = [S([46, 74]), L.WEST, L.FAR]; if (chase) { if (!T.running) for (const u of ride) u.step = 0; T.running = 1; for (const u of ride) { if (far(u, row[u.step]) < 5 && u.step < 2) u.step++; const p = row[u.step]; if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - p.x, u.order.y - p.y) > 3) g.cmdMove([u], p.x - 1 + u.id % 3, p.y - 1 + (u.id >> 2) % 3, false); } return; }
+      if (T.running) { T.running = 0; T.rested = g.time + 6; for (const u of ride) { u.order = null; u.path = null; } } if (g.time < (T.rested || 0)) { for (const u of ride) if (free(u)) g.cmdMove([u], L.WEST.x, L.WEST.y, false); return; }
+      if (next >= 0) { for (const u of ride) if (free(u)) g.cmdMove([u], L.CAMP.x + lines[next][0] * 1.3, L.CAMP.y + lines[next][1] * 1.3, false); return; }
+    }
+    if (!T.stormed) { T.stormed = 1; for (const u of me) { u.order = null; u.path = null; } } storm(me);
   },
   // gate: gathers on top until the rope breaks, goes along the northern edge to the gate, opens it, then both brothers against Uday Bhan; fort: at the nearest enemy as soon as he is up; idle: nothing (the men at the rope climb by themselves)
   sinhagad(g, mode, me) {
@@ -131,14 +192,14 @@ export const PLAY = {
   // sides: two bands on each quarter, from two sides; quick: gun at once, everybody at the nearest enemy; idle: nothing; seen: into the open before the gun; alone: Shivaji and his ten only
   pratapgad(g, mode, me) {
     const T = g.task, C = S(JAVLI.marks.Camp), P = one(g, 'shivaji'); if (mode === 'idle' || !P) return;
-    const bands = me.filter((u) => u.band !== undefined || ['kanhoji', 'moropant', 'netaji', 'marathahorse'].includes(u.type)), ten = me.filter((u) => u.band === undefined && u.type === 'mavala'), foes = men(g, 1);
+    const bands = me.filter((u) => u.band !== undefined || ['kanhoji', 'moropant', 'netaji', 'marathahorse'].includes(u.type)), ten = me.filter((u) => u.band === undefined && ['mavala', 'pattabaz'].includes(u.type)), foes = men(g, 1);
     if (mode === 'seen') { if (g.time < 60) { for (const u of me) if (free(u)) g.cmdMove([u], C.x, C.y, false); return; } }
     else if (!T.gun) { if (g.time > (mode === 'sides' ? 20 : 5)) file.pratapgad.act(g, 'gun'); return; }
     if (mode === 'alone') { const t = nearest(P, foes); if (t) for (const u of [P, ...ten]) if (free(u)) g.cmdAttack([u], t); return; }
     if (mode === 'sides') { // the quarters one after another, everybody at the same one from where he stands
       const k = [2, 0, 1, 3, 5].find((n) => !T.quarters[n].broken), aim = foes.filter((u) => u.quarter === k); if (P.hp < P.maxHp * 0.45 || T.quarters.slice(0, 4).every((q) => q.broken)) { g.cmdMove([P], ...Object.values(S(JAVLI.marks.Meeting)), false); }
       if (T.quarters.slice(0, 5).every((q) => q.broken) && (!T.reserve || g.time < T.reserve + 12)) { for (const u of me) if (u !== P && far(u, C) > 6 && (free(u) || u.order.t === 'attack')) g.cmdMove([u], C.x - 4 + u.id % 6, C.y + 3 + u.id % 4, false); return; } // one crowd at the camp before the horse arrives
-      for (const u of me) if (u !== P || (P.hp > P.maxHp * 0.6 && !T.quarters.slice(0, 4).every((q) => q.broken))) { if (free(u) || (u.order.t === 'attack' && u.order.auto)) { const kin = u.type === 'shivaji' || (u.type === 'mavala' && u.band === undefined), t = nearest(u, u.band === 0 || kin ? foes.filter((v) => v.quarter === 4).concat(T.quarters[4].broken ? aim : []) : aim.length ? aim : foes) || nearest(u, foes); if (t) g.cmdAttack([u], t); } }
+      for (const u of me) if (u !== P || (P.hp > P.maxHp * 0.6 && !T.quarters.slice(0, 4).every((q) => q.broken))) { if (free(u) || (u.order.t === 'attack' && u.order.auto)) { const kin = u.type === 'shivaji' || (['mavala', 'pattabaz'].includes(u.type) && u.band === undefined), t = nearest(u, u.band === 0 || kin ? foes.filter((v) => v.quarter === 4).concat(T.quarters[4].broken ? aim : []) : aim.length ? aim : foes) || nearest(u, foes); if (t) g.cmdAttack([u], t); } }
       return;
     }
     for (const u of me) if (free(u)) { const t = nearest(u, foes); if (t) g.cmdAttack([u], t); }

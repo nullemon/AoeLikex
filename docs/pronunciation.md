@@ -270,7 +270,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Padmanabhapuram | pud-muh-NAA-buh-poo-rum | pədmənˈɑːbʰəpʊɾˌʌm |  |
 | Padmanabha | pud-muh-NAA-buh | pədmənˈɑːbʰə | the deity of the great temple |
 | Trivandrum | tri-VUN-drum | tɾɪʋˈʌndɾəm | the English form |
-| Udayagiri | oo-duh-yuh-GI-ri | ʊdəjəɡˈɪɾɪ | the fort in Travancore |
+| Udayagiri | oo-duh-yuh-GI-ri | ˌʊdʌjəɡˈɪɾiː | the fort in Travancore |
 | Chanda | CHUN-daa | ʧˈʌndɑː |  |
 | Sahib | SAA-hib | sˈɑːhɪb |  |
 | Sahib’s | SAA-hibz | sˈɑːhɪbz |  |
@@ -286,12 +286,12 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Rijtel | RAI-tul | ɾˈəjtəl | Dutch *ij* |
 | Lachit | LAA-sit | lˈɑːsɪt | लाचित; in Assam the ch is said like s. Not sure which form the owner wants; the Hindi way would be LAA-chit |
 | Lachit’s | LAA-sits | lˈɑːsɪts | as above |
-| Borphukan | bor-PHOO-kun | bɔːɾpʰˈuːkən | বৰফুকন, a title |
+| Borphukan | bor-PHOO-kun | bˌɔːɾpʰˈuːkˌɔːn | বৰফুকন, a title |
 | Ahom | AA-hohm | ˈɑːhoːm | आहोम |
 | Ahoms | AA-hohmz | ˈɑːhoːmz |  |
 | Assam | uh-SAAM | əsˈɑːm | असम; the usual English form |
-| Assamese | uh-saa-MEEZ | əsɑːmˈiːz | English word |
-| Guwahati | goo-waa-HAA-tee | ɡʊʋɑːhˈɑːʈiː | गुवाहाटी |
+| Assamese | uh-saa-MEEZ | ˌæsəmˈiz | English word |
+| Guwahati | goo-waa-HAA-tee | ɡˌʊwəhˈɑːtiː | गुवाहाटी |
 | Itakhuli | ee-taa-KHOO-lee | iːtɑːkʰˈuːliː | not sure |
 | Bagh Hazarika | BAAGH huh-ZAA-ri-kaa | bˈɑːɡʰ həzˈɑːɾɪkɑː | बाघ हज़ारिका |
 | Firuz | fee-ROOZ | fiːɾˈuːz | फ़िरोज़ |
@@ -304,13 +304,13 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Alaboi | uh-LAA-boy | əlˈɑːbɔj | আলাবৈ; not sure |
 | Madanavati | muh-dun-aa-WUH-tee | mədənˈɑːʋətiː | मदनावती; not sure |
 | Mir Nawab | MEER nuh-WAAB | mˈiːɾ nəʋˈɑːb | मीर नवाब |
-| Atan Burhagohain | aa-TUN boo-raa-goh-HAAIN | ɑːtˈʌn bʊɾɑːɡoːhˈɑ̃ːɪ | a title; the first name is not sure |
+| Atan Burhagohain | aa-TUN boo-raa-goh-HAAIN | ˌɑːtˈʌn bˌuːɾɑːɡoːhˈɑːiː | a title; the first name is not sure |
 | Saraighat | suh-raai-GHAAT | səɾɑːɪɡʰˈɑːʈ | सराईघाट |
 | Andharubali | aan-dhaa-roo-BAA-lee | ɑːndʰɑːɾuːbˈɑːliː | not sure |
 | Aswakranta | ush-wuh-KRAAN-taa | əʃʋəkɾˈɑːntɑː | अश्वक्रान्ता |
 | Gargaon | gur-GAAWN | ɡəɾɡˈɑ̃ːʋ | গড়গাঁও, the Ahom capital |
 | Dadara | duh-DUH-raa | dədˈʌɾɑː | a village; not sure |
-| Persian | PUR-zhun | pˈʌɾʃən | English word; may be left to the model |
+| Persian | PUR-zhun | pˈɜɹʒən | English word; may be left to the model |
 | Sanga | SAAN-gaa | sˈɑːŋɡɑː | साँगा; the first vowel is a little nasal |
 | Sanga’s | SAAN-gaaz | sˈɑːŋɡɑːz |  |
 | Rana’s | RAA-naaz | ɾˈɑːɳɑːz |  |
@@ -353,8 +353,8 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Berar | bay-RAAR | beːɾˈɑːɾ | बेरार; the same as in Bajirao’s list |
 | Deccan | DEK-un | dˈɛkən | the usual English form; Hindi दक्कन |
 | Sonpet | SOHN-payt | sˈoːnpeːʈ | सोनपेठ; not sure how long the second vowel is |
-| Godavari | goh-DAA-vuh-ree | ɡoːdˈɑːʋəɾiː | गोदावरी |
-| Golconda | gohl-KOHN-daa | ɡoːlkˈoːɳɖɑː | गोलकोंडा |
+| Godavari | goh-DAA-vuh-ree | ɡˌOdˈɑːʋʌɾiː | गोदावरी |
+| Golconda | gohl-KOHN-daa | ɡoːlkˈoːndɑː | गोलकोंडा |
 | Suhail | soo-HAYL | sʊhˈɛːl | सुहैल |
 | Rahim | ruh-HEEM | ɾəhˈiːm | रहीम |
 | Rahim’s | ruh-HEEMZ | ɾəhˈiːmz |  |
@@ -421,20 +421,20 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Krishnadevaraya | krish-nuh-day-vuh-RAA-yuh | kɾɪʃnədeːʋəɾˈɑːjə | कृष्णदेवराय |
 | Vijayanagara | vi-juh-yuh-NUH-guh-ruh | ʋɪʤəjənˈʌɡəɾə | विजयनगर; the south says every short a |
 | Timmarasu | tim-muh-RUH-soo | tɪmməɾˈʌsʊ | तिम्मरसु; not sure where the stress lies |
-| Bidar | BEE-dur | bˈiːdəɾ | बीदर |
+| Bidar | BEE-dur | bˈiːdˌʌɾ | बीदर |
 | Diwani | dee-WAA-nee | diːʋˈɑːniː | दीवानी; not sure, the place is not known today |
-| Kovilkonda | koh-vil-KON-daa | koːʋɪlkˈoɳɖɑː | कोविलकोंडा |
+| Kovilkonda | koh-vil-KON-daa | koːʋɪlkˈoːndɑː | कोविलकोंडा |
 | Yusuf | YOO-suf | jˈuːsʊf | यूसुफ़ |
 | Adil | AA-dil | ˈɑːdɪl | आदिल |
 | Bijapur’s | bee-JAA-poors | biːʤˈɑːpʊɾz | बीजापुर |
-| Odisha | oh-DI-shaa | oːɖˈɪʃɑː | ओडिशा |
+| Odisha | oh-DI-shaa | oːdˈɪʃɑː | ओडिशा |
 | Nuniz | noo-NEEZ | nuːnˈiːz | a Portuguese name, today Nunes; not sure how it was said then |
 | Portuguese | por-chuh-GEEZ | pˌɔːɹʧəɡˈiːz | the English word |
 | Krishna | KRISH-nuh | kɾˈɪʃnə | कृष्णा; here the river |
 | Hampi | HUM-pi | hˈʌmpɪ | हंपी |
 | Kondavidu | kon-duh-VEE-doo | koɳɖəʋˈiːɖʊ | कोंडवीडु |
 | Virabhadra | vee-ruh-BHUD-ruh | ʋiːɾəbʰˈʌdɾə | वीरभद्र |
-| Raichur | RAA-i-choor | ɾˈɑːɪʧuːɾ | रायचूर |
+| Raichur | RAI-choor | ɾˈIʧˌuɾ | रायचूर |
 | Ismail | is-maa-EEL | ɪsmɑːˈiːl | इस्माईल |
 | Hindus | HIN-dooz | hˈɪnduːz | हिंदू |
 | Muslims | MOOS-limz | mˈʊslɪmz | मुस्लिम; with s, not z |
@@ -443,8 +443,8 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Chola | CHOH-luh | ʧˈoːlə | चोल; in Tamil the l is a sound of its own, between r and l |
 | Cholas | CHOH-luz | ʧˈoːləz | चोल |
 | Vengi | VAYN-gee | ʋˈeːŋɡiː | वेंगी |
-| Jayasimha | juh-yuh-SIM-huh | ʤəjəsˈɪmhə | जयसिंह |
-| Jayasimha’s | juh-yuh-SIM-huz | ʤəjəsˈɪmhəz | जयसिंह |
+| Jayasimha | juh-yuh-SIM-huh | ʤˌʌjʌsˈɪmhʌ | जयसिंह |
+| Jayasimha’s | juh-yuh-SIM-huz | ʤˌʌjʌsˈɪmhʌz | जयसिंह |
 | Araiyan Rajarajan | uh-RI-yun raa-juh-RAA-jun | əɾˈIjən ɾɑːʤəɾˈɑːʤən | अरैयन राजराजन; Tamil, not sure |
 | Rajaraja | raa-juh-RAA-juh | ɾɑːʤəɾˈɑːʤə | राजराज |
 | Narendra | nuh-RAYN-druh | nəɾˈeːndɾə | नरेंद्र |
@@ -452,14 +452,14 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Tungabhadra | toong-guh-BHUD-raa | tʊŋɡəbʰˈʌdɾɑː | तुंगभद्रा |
 | Ganges | GAN-jeez | ɡˈænʤiːz | the English word; in Hindi गंगा |
 | Mahipala | muh-hee-PAA-luh | məhiːpˈɑːlə | महीपाल |
-| Thiruvalangadu | ti-roo-vaa-lung-GAA-doo | tɪɾʊʋɑːləŋɡˈɑːɖʊ | तिरुवालंगाडु; Tamil, not sure |
-| Gangaikonda Cholapuram | gung-GI-kon-duh choh-luh-POO-rum | ɡəŋɡˈIkoɳɖə ʧoːləpˈʊɾəm | गंगैकोंड चोलपुरम |
+| Thiruvalangadu | ti-roo-vaa-lung-GAA-doo | tˌɪɾuːʋɑːlʌŋɡˈɑːduː | तिरुवालंगाडु; Tamil, not sure |
+| Gangaikonda Cholapuram | gung-GI-kon-duh choh-luh-POO-rum | ɡˌʌŋɡIkˈoːndɑː ʧˌoːləpˈʊɾʌm | गंगैकोंड चोलपुरम |
 | Srivijaya | shree-vi-JUH-yuh | ʃɾiːʋɪʤˈʌjə | श्रीविजय; the Indian way; in Indonesia sree-wi-JAA-yaa |
 | Sangrama | sung-GRAA-muh | səŋɡɾˈɑːmə | संग्राम |
 | Sumatra | soo-MAA-truh | sʊmˈɑːtɾə | सुमात्रा |
 | Palembang | paa-lem-BAANG | pɑːlɛmbˈɑːŋ | पालेमबांग; not sure of the stress |
 | Barus | BAA-roos | bˈɑːɾʊs | बारुस; not sure |
-| Thanjavur | tun-JAA-voor | tənʤˈɑːʋuːɾ | तंजावुर |
+| Thanjavur | tun-JAA-voor | tˌʌnʤɑːʋˈuɾ | तंजावुर |
 | Tamil | TUH-mil | tˈʌmɪl | तमिल |
 | Tanaji | taa-NAA-jee | tɑːnˈɑːʤiː | तानाजी |
 | Malusare | maa-loo-suh-RAY | mɑːlʊsəɾˈeː | मालुसरे |
@@ -481,12 +481,12 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Prataparudra | pruh-taa-puh-ROOD-ruh | pɾətɑːpəɾˈʊdɾə | प्रतापरुद्र |
 | Chandupatla | chun-doo-PUT-laa | ʧəndʊpˈʌʈlɑː | चंदुपटला; Telugu, not sure |
 | Rajaraja’s | raa-juh-RAA-juz | ɾɑːʤəɾˈɑːʤəz | राजराज |
-| Kandalur Salai | KAAN-duh-loor SAA-lI | kˈɑːndəluːɾ sˈɑːlI | कांदलूर शालै; Tamil, not sure |
+| Kandalur Salai | KAAN-duh-loor SAA-lI | kˌɑːndʌlˈuɾ sˈɑːlI | कांदलूर शालै; Tamil, not sure |
 | Kerala | KAY-ruh-luh | kˈeːɾələ | केरल |
 | Cheras | CHAY-ruz | ʧˈeːɾəz | चेर |
 | Pandyas | PAAN-dyuz | pˈɑːɳɖjəz | पांड्य |
-| Saktivarman | shuk-ti-VUR-mun | ʃəktɪʋˈʌɾmən | शक्तिवर्मन |
-| Jata Choda | JUH-taa CHOH-duh | ʤˈʌʈɑː ʧˈoːɖə | जटा चोड; not sure |
+| Saktivarman | shuk-ti-VUR-mun | ʃˌʌktiːʋˈʌɾmˌʌn | शक्तिवर्मन |
+| Jata Choda | JUH-taa CHOH-duh | ʤˈʌtɑː ʧˈoːdɑː | जटा चोड; not sure |
 | Kundavai | koon-duh-VI | kʊndəʋˈI | कुंदवै |
 | Satyashraya | sut-YAASH-ruh-yuh | sətjˈɑːʃɾəjə | सत्याश्रय |
 | Satyashraya’s | sut-YAASH-ruh-yuz | sətjˈɑːʃɾəjəz | सत्याश्रय |
@@ -537,3 +537,68 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Bundi | BOON-dee | bˈuːndiː | बूँदी |
 | Bhoj | BHOHJ | bʰˈoːʤ | भोज |
 | Duda | DOO-daa | dˈuːdɑː | दूदा |
+| Bairam | bay-RAAM | bɛːɾˈɑːm | बैराम |
+| Hemu | HAY-moo | hˈeːmuː | हेमू |
+| Quli | KOO-lee | kˈʊliː | क़ुली |
+| Shaibani | shay-BAA-nee | ʃɛːbˈɑːniː | शैबानी |
+| Hemchandra | haym-CHUN-druh | heːmʧˈʌndɾə | हेमचन्द्र |
+| Mirzas | MEER-zaaz | mˈiːɾzɑːz |  |
+| Ahmedabad | EH-mud-aa-BAAD | ˌɛhmədɑːbˈɑːd | अहमदाबाद; before h the first a is said like a short e in Hindi |
+| Koka | KOH-kaa | kˈOkɑː | कोका, "foster brother"; with the pure long o it was heard as "Kolkha" |
+| Ikhtiyar-ul-Mulk | ikh-tee-YAAR ool MOOLK | ɪkʰtɪjˈɑːɾ ʊl mˈʊlk | इख़्तियार-उल-मुल्क |
+| Saif | SAIF | sˈɛːf | सैफ़; nearly like "safe" |
+| Sarnal | sur-NAAL | səɾnˈɑːl | सरनाल |
+| Sabarmati | saa-bur-MUH-tee | sˌɑːbəɾmˈʌtiː | साबरमती |
+| Fatehpur Sikri | fuh-TAY-poor SEEK-ree | fətˈeːhpʊɾ sˈiːkɾiː | फ़तेहपुर सीकरी |
+| Bhagwant | BHUG-wunt | bʰˈʌɡʋənt | भगवन्त |
+| Vishnugopa | vish-noo-GOH-puh | ʋɪʃnʊɡˈoːpə | विष्णुगोप |
+| Ugrasena | oog-ruh-SAY-nuh | ʊɡɾəsˈeːnə | उग्रसेन |
+| Palakka | paa-LUK-kuh | pɑːlˈʌkkə | पालक्क |
+| Hastivarman | hus-ti-VUR-mun | həstɪʋˈʌɾmən | हस्तिवर्मन् |
+| Nilaraja | nee-luh-RAA-juh | niːləɾˈɑːʤə | नीलराज |
+| Avamukta | uh-vuh-MOOK-tuh | əʋəmˈʊktə | अवमुक्त |
+| Dabhala | duh-BHAA-laa | dəbʰˈɑːlɑː | डभाला |
+| Khoh | KHOH | kʰˈoː | खोह |
+| Konkan | KOHN-kun | kˈOŋkən | कोंकण; a plain n at the end, or it is lost |
+| Puri | POO-ree | pˈʊɾiː | पुरी; here the old town on the west coast |
+| Elephanta | el-i-FAN-tuh | ˌɛləfˈæntə | English name of the island Gharapuri |
+| Salsette | sal-SET | sælsˈɛt | English name of the island Sashti |
+| Rajapuri | RAA-juh-poo-ree | ɾˈɑːʤəpʊɾiː | राजापुरी |
+| Rajmata | raaj-MAA-taa | ɾɑːʤmˈɑːtɑː | राजमाता, mother of the king |
+| Padshah | paad-SHAAH | pɑːdʃˈɑːh | पादशाह, emperor |
+| Rathore | raa-THOR | ɾɑːʈʰˈoːɾ | राठौड़ |
+| Chundawat | CHOON-daa-vut | ʧˈuːɳɖɑːʋət | चूंडावत |
+| jauhar | JAU-hur | ʤˈɔːhəɾ | जौहर, a word, not a name |
+| Dindori | din-DOH-ree | dɪɳɖˈoːɾiː | दिंडोरी |
+| Vani | VUH-nee | ʋˈʌɳiː | वणी, the town near Dindori |
+| Daud | daa-OOD | dɑːˈuːd | दाऊद |
+| Ikhlas | ikh-LAAS | ɪkʰlˈɑːs | इख़लास |
+| Surat | SOO-rut | sˈuːɾət | सूरत |
+| Prataprao | pruh-taap-RAAW | pɾətɑːpɾˈɑːʋ | प्रतापराव |
+| Gujar | GOO-jur | ɡˈuʤəɾ | गुजर |
+| Nasik | NAA-sik | nˈɑːsɪk | नाशिक |
+| Bhimsen | BHEEM-sayn | bʰˈiːmseːn | भीमसेन |
+| Salher | SAAL-hayr | sˈɑːlheːɾ | साल्हेर |
+| Mulher | MOOL-hayr | mˈʊlheːɾ | मुल्हेर |
+| Moropant | moh-roh-PUNT | moːɾoːpˈʌnt | मोरोपंत |
+| Pingle | PING-lay | pˈɪŋɡleː | पिंगळे |
+| Kakde | KAA-kuh-day | kˈɑːkəɖeː | काकडे |
+| Chandawat | chun-DAA-vut | ʧəndˈɑːʋət | चंदावत; not the Chundawat of Mewar's Patta |
+| Kondaji | kohn-DAA-jee | koːndˈɑːʤiː | कोंडाजी |
+| Farzand | far-ZUND | fˌɑɾzˈʌnd | फर्जंद |
+| Annaji | un-NAA-jee | əɳɳˈɑːʤiː | अण्णाजी |
+| Datto | DUT-toh | dˈʌttoː | दत्तो |
+| Nagoji | naa-GOH-jee | nɑːɡˈoːʤiː | नागोजी |
+| Pandit | PUN-dit | pˈʌɳɖɪt | पंडित |
+| Bahlol | buh-LOHL | bˌʌhlˈoːl | बहलोल |
+| Sultana | sool-TAA-naa | sʊltˈɑːnɑː | सुल्ताना |
+| Umrani | oom-RAA-nee | ʊmɾˈɑːɳiː | उमराणी |
+| Nesari | NAY-suh-ree | nˈeːsˌʌɾiː | नेसरी |
+| Anandrao | aa-nund-RAAW | ɑːnəndɾˈɑːʋ | आनंदराव |
+| Hambirrao | hum-beer-RAAW | hʌmbiːɾɾˈɑːʋ | हंबीरराव |
+| Rajaram | raa-jaa-RAAM | ɾɑːʤɑːɾˈɑːm | राजाराम |
+| Raigad | RAAY-gud | ɾˈɑːjɡəɖ | रायगड |
+| Ponda | PHOHN-daa | pʰˈoːndɑː | फोंडा; p with a breath, not f |
+| Goa | GOH-aa | ɡˈoːɑː | गोवा |
+| Himalaya | hi-MAA-luh-yuh | hɪmˈɑːləjə | हिमालय |
+| Kashmir | kush-MEER | kəʃmˈiːɾ | कश्मीर |

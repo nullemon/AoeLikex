@@ -10,14 +10,22 @@ export const CAMPAIGNS = [
   { id: 'porus', legend: 'King Porus', house: 'Paurava', age: 1, flag: 'paurava', face: 'unit:elephant', chapters: [
     { id: 'hydaspes', title: 'The Hydaspes', place: 'Punjab', year: 'May 326 BCE' },
   ] },
+  { id: 'chandragupta', legend: 'Samrat Chandragupta Maurya', house: 'Maurya', age: 2, flag: 'maurya', face: 'unit:chandraguptaking', chapters: [
+    { id: 'hotdish', title: 'The Hot Dish', place: 'Bihar', year: 'about 322 BCE' },
+    { id: 'pataliputra', title: 'From the Edge', place: 'Bihar', year: 'about 321 BCE' },
+    { id: 'seleucus', title: 'Five Hundred Elephants', place: 'Punjab', year: '305 to 303 BCE' },
+  ] },
   { id: 'ashoka', legend: 'Samrat Ashoka', house: 'Maurya', age: 2, flag: 'maurya', face: 'unit:guardsman', chapters: [
     { id: 'kalinga', title: 'Kalinga', place: 'Odisha', year: 'about 261 BCE' },
   ] },
   { id: 'samudragupta', legend: 'Samrat Samudragupta', house: 'Gupta', age: 2, flag: 'gupta', face: 'unit:horseman', chapters: [
     { id: 'threekings', title: 'Three Kings', place: 'Uttar Pradesh', year: 'about 340 CE' },
+    { id: 'forestkings', title: 'The Kings of the Forest', place: 'Madhya Pradesh', year: 'about 345 CE' },
+    { id: 'kanchi', title: 'Kanchi', place: 'Tamil Nadu', year: 'about 350 CE' },
   ] },
   { id: 'pulakeshin', legend: 'Pulakeshin II', house: 'Chalukya', age: 3, flag: 'chalukya', face: 'unit:horseman', chapters: [
     { id: 'uncle', title: 'The Uncle', place: 'Andhra Pradesh', year: 'about 610 CE' },
+    { id: 'puri', title: 'Puri of the Western Sea', place: 'Maharashtra', year: 'about 615 CE' },
     { id: 'narmada', title: 'The Narmada', place: 'Madhya Pradesh', year: 'winter 618 CE' },
     { id: 'vatapi', title: 'Vatapi', place: 'Karnataka', year: '642 CE' },
   ] },
@@ -35,6 +43,9 @@ export const CAMPAIGNS = [
     { id: 'hinduvat', title: 'The Guests', place: 'Rajasthan', year: 'about 1300' },
     { id: 'stone', title: 'The Stone', place: 'Rajasthan', year: '1300 to 1301' },
     { id: 'lastgate', title: 'The Last Gate', place: 'Rajasthan', year: 'July 1301' },
+  ] },
+  { id: 'krishnadevaraya', legend: 'Emperor Krishnadevaraya', house: 'Vijayanagara', age: 4, flag: 'vijayanagara', face: 'unit:krishnadevaraya', chapters: [
+    { id: 'diwani', title: 'The First Year', place: 'Telangana', year: '1509' },
   ] },
   { id: 'sanga', legend: 'Maharana Sanga', house: 'Mewar', age: 3, flag: 'mewar', face: 'unit:rajput', chapters: [
     { id: 'khatoli', title: 'Khatoli', place: 'Rajasthan', year: '1517' },
@@ -68,7 +79,11 @@ CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'M
   { id: 'umberkhind', title: 'Umberkhind', place: 'Maharashtra', year: 'early 1661', part: 'The Storm' },
   { id: 'pune', title: 'A Night in Pune', place: 'Maharashtra', year: '5 April 1663' },
   { id: 'purandar1665', title: 'Purandar Again', place: 'Maharashtra', year: '31 March to 11 June 1665' },
-  { id: 'sinhagad', title: 'Sinhagad', place: 'Maharashtra', year: '4 February 1670' },
+  { id: 'sinhagad', title: 'Sinhagad', place: 'Maharashtra', year: '4 February 1670', part: 'The Crown' },
+  { id: 'dindori', title: 'The Road from Surat', place: 'Maharashtra', year: '17 October 1670' },
+  { id: 'salher', title: 'Salher', place: 'Maharashtra', year: 'early 1672' },
+  { id: 'panhala1673', title: 'Sixty Men', place: 'Maharashtra', year: '6 March 1673' },
+  { id: 'umrani', title: 'The Lake and the Seven', place: 'Karnataka border', year: 'April 1673 and February 1674' },
 ] });
 CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age: 4, flag: 'peshwa', face: 'unit:bajirao', chapters: [
     { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },
@@ -76,15 +91,16 @@ CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age:
     { id: 'delhi', title: 'Before Delhi', place: 'Delhi', year: '1737' },
     { id: 'bhopal', title: 'Bhopal', place: 'Madhya Pradesh', year: '1737' },
   ] });
-// Not in the menu yet: shown only at the address ?chandbibi, until she has a figure of her own.
-if (/[?&]chandbibi\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'chandbibi', legend: 'Sultana Chand Bibi', house: 'Ahmadnagar', age: 4, flag: 'ahmadnagar', face: 'unit:chandbibi', chapters: [
-  { id: 'ahmednagar', title: 'The Breach', place: 'Maharashtra', year: 'February 1596' },
+CAMPAIGNS.push({ id: 'chandbibi', legend: 'Sultana Chand Bibi', house: 'Ahmadnagar', age: 4, flag: 'ahmadnagar', face: 'unit:chandbibi', chapters: [
+  { id: 'ahmednagar', title: 'The Gap in the Wall', place: 'Maharashtra', year: 'February 1596' },
   { id: 'sonpet', title: 'Sonpet', place: 'Maharashtra', year: 'February 1597' },
 ] });
 
-// The other side of battles we already have (docs/campaigns.md, section 4a). Shown only at the address ?akbar, until its figures exist.
-if (/[?&]akbar\b/.test(globalThis.location?.search || '')) CAMPAIGNS.push({ id: 'akbar', legend: 'Padshah Akbar', house: 'Mughals', age: 4, flag: 'mughal', face: 'unit:mughalhorse', chapters: [
+// The other side of battles we already have (docs/campaigns.md, section 4a)
+CAMPAIGNS.push({ id: 'akbar', legend: 'Padshah Akbar', house: 'Mughals', age: 4, flag: 'mughal', face: 'unit:akbar', chapters: [
+  { id: 'panipat_vanguard', title: 'Panipat: The Vanguard', place: 'Haryana', year: '5 November 1556' },
   { id: 'ranthambore_akbar', title: 'Ranthambore: The Guns of Ran', place: 'Rajasthan', year: 'February to March 1569' },
+  { id: 'ahmedabad_akbar', title: 'The Ride to Gujarat', place: 'Gujarat', year: '2 September 1573' },
   { id: 'haldighati_amber', title: 'Haldighati: Man Singh', place: 'Rajasthan', year: '18 June 1576' },
   { id: 'gogunda_amber', title: 'Gogunda: The Hungry Winner', place: 'Rajasthan', year: 'Summer 1576' },
   { id: 'ahmednagar_murad', title: 'Ahmadnagar: Prince Murad', place: 'Maharashtra', year: 'Winter 1595–1596' },

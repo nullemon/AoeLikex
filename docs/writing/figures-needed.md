@@ -149,6 +149,19 @@ There are no picture pages for them yet, so nearly every look here is our own de
 | Seleucus | `seleucus` | horse | About 53, broad, clean shaven, headband. Bronze armour, purple cloak. | coins and a bronze head said to be his (from memory) | `alexander` |
 | Bhaddasala | `pataliputra` | elephant | About 50, black moustache, turban, broad belt. | name only, in the Milindapanha; look guessed | `warelephant` |
 
+## Samrat Samudragupta (about 345 to 350) and Pulakeshin II at Puri (about 615)
+| Name (type in js/data.js) | Chapters | Moves | Look | Source or guessed | Stand-in |
+|---|---|---|---|---|---|
+| Four kings of the forest (`forestking`) | `forestkings` | foot | About 40, strong, proud. Hip cloth and leather belt, long bow, broad necklace of beads, one feather or flower in the tied hair. A king, not a wild man. | no names, no picture known; guessed | `archer` |
+| King of the Long Valley (`valleyking`) | `forestkings` | elephant | About 65, white moustache, calm. The same dress in richer cloth, bow, elephant without a big seat. | guessed | `warelephant` |
+| King Ugrasena of Palakka (`ugrasena`) | `kanchi` | horse | About 45. Hip cloth, broad gold belt, turban, sword. | name on the pillar; look guessed | `horseman` |
+| King Nilaraja of Avamukta (`nilaraja`) | `kanchi` | chariot | About 30, bow, thin gold band in the hair. | name on the pillar; look guessed | `chariot` |
+| King Hastivarman of Vengi (`hastivarman`) | `kanchi` | elephant | About 50, heavy, armlets, spear. | name on the pillar; look guessed | `elephant` |
+| Prince Vishnugopa of Kanchi (`vishnugopa`) | `kanchi` | elephant | About 35, slim, tall narrow crown of a Pallava prince, bow. | name on the pillar; crown after later Pallava carvings (from memory) | `warelephant` |
+| Lord of Puri (`puriking`) | `puri` | foot | About 50, sun-browned, hip cloth and shoulder cloth, pearls, straight sword and round shield. | no name, no picture known; guessed | `swordsman` |
+
+Samrat Samudragupta and Pulakeshin II still ride as `horseman`. None of these figures needs a picture of dying: they give themselves up.
+
 ## Skandagupta (about 455 to 457)
 | Name | Chapters | Moves | Look | Source or guessed | Stand-in |
 |---|---|---|---|---|---|

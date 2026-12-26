@@ -13,7 +13,7 @@ from opening_film import *
 from opening_people import grid, closed
 SECONDS, SLOPE = 6., R(6.5); TAN = math.tan(SLOPE); TILT = rot('y', -math.degrees(SLOPE)); STRIKE = 4.0
 GATE = 45.                                                     # where the gate stands on the ramp
-RIDERS = [(2, -5.4, .9, 0., 'torch'), (0, -9.2, 2.3, .13, None), (4, -13.2, -.1, .31, 'torch'), (1, -18.5, 1.7, .22, 'flag'), (3, 12., 1.2, .05, 'torch'), (5, 17.5, -.7, .4, None)]      # seed, start, side, moment of the stride, what they carry
+RIDERS = [(2, -9.3, .9, 0., 'torch'), (0, -13.2, 2.3, .13, None), (4, -17.2, -.1, .31, 'torch'), (1, -22.5, 1.7, .22, 'flag'), (3, 8.5, 1.2, .05, 'torch'), (5, 14., -.7, .4, None)]      # seed, start, side, moment of the stride, what they carry
 HILL, TURN = V3(232., 94., 9.), math.radians(-68.)             # the great fort: its middle, and how it is turned towards the eye
 
 
@@ -197,7 +197,7 @@ def troop(kept=None):
     import opening_army as OA, opening_land as LA
     L = []
     for i, (sd, x, y, t0, what) in enumerate(RIDERS):
-        r = OA.Rider(sd, x, y, .5 * (1 + .012 * ((i * 5) % 4)), 2.30, t0=-t0, cache=CAST, n=int(SECONDS * FPS), wind=OC.Wind((-2.2, -2.2, -.4), .4, 60 + i), flag=LA.FLAGS[1][0] - .5 if what == 'flag' else None, lance=what is None, kept=None if kept is None else kept['hair%d' % i].astype(float))
+        r = OA.Rider(sd, x, y, *((lambda T: (T, 5.95 * T))(.52 * (1 + .022 * ((i * 5) % 4)))), t0=-t0, cache=CAST, n=int(SECONDS * FPS), wind=OC.Wind((-2.2, -2.2, -.4), .4, 60 + i), flag=LA.FLAGS[1][0] - .5 if what == 'flag' else None, lance=what is None, kept=None if kept is None else kept['hair%d' % i].astype(float))
         if what == 'torch': r.th.add('shaft', *OA.tube(np.array([(0, 0, -.35), (0, 0, .1), (.005, 0, .5)]), [.017, .016, .018], 8), 'wood', '#3a2413', 'spear'); r.th.add('head', *OA.tube(np.array([(0, 0, .44), (0, 0, .47), (0, 0, .58), (0, 0, .62)]), [.02, .045, .05, .02], 10), 'cloth', '#15100c', 'spear')
         L.append(r)
     return L

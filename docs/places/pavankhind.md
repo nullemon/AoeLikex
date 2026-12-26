@@ -26,7 +26,7 @@ The valley and its stream, which comes down a narrow cleft in the north-west and
 The cleft is said to be less than five metres wide. One tile is 35 m, so six tiles are many times too wide: otherwise nobody could fight there.
 
 ## Guessed
-That this cleft is the one of 1660. It lies about one kilometre from the position in Wikipedia, which itself is rounded. The second narrow place behind it and the small open ground between them are formed after the valley but widened. That the stream here is the Kasari's source follows the description, not a map.
+That this cleft is the one of 1660. It lies about one kilometre from the position in Wikipedia, which itself is rounded. The second narrow place behind it and the small open ground between them are formed after the valley but widened. That the stream here is the Kasari's source follows the description, not a map. The two rows of black rock that close the pass on both sides are ours too (`ROCKS` in js/missions/shivaji_rain.js): walls of rock are told of, their shape and height are not known, and the relief of the game shows the southern one too flat.
 
 ## Left out
 The memorial and its steps, roads. All other valleys that really open here are closed, so that there is no way round.

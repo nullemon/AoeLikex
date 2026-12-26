@@ -15,12 +15,13 @@ export const IMPROVEMENTS = {
   armour: { name: 'Elephant Armour', short: 'Elephants 15% tougher', at: 'elephantpen', age: 3, cost: { food: 250, iron: 150 }, time: 60, does: 'Elephants have 15% more health', desc: 'Plates on brow and trunk protect the elephants.' },
   carriage: { name: 'Stronger Cannon Wheels', short: 'Cannon 10% farther', at: 'elephantpen', age: 4, cost: { wood: 200, iron: 200 }, time: 60, does: 'Cannon shoot 10% farther', desc: 'Strong wheels and a strong frame keep the cannon steady.' },
   // unseen: nobody can buy it before its pictures are there
-  beam: { name: 'Falling Beam', short: 'Gates strike back', at: 'gate_x', age: 2, unseen: true, cost: { food: 50, wood: 150 }, time: 40, does: 'A beam falls on enemies at your gates, then it must be raised again', desc: 'The Arthashastra, an old book on statecraft, tells of it.' },
-  waterengine: { name: 'Water Engine', short: 'Puts out fires', at: 'town', age: 2, unseen: true, cost: { wood: 150, iron: 75 }, time: 45, does: 'Fires in your buildings are put out when nobody attacks them', desc: 'The Arthashastra, an old book on statecraft, tells of it.' },
+  beam: { name: 'Falling Beam', short: 'Gates strike back', at: 'gate_x', age: 2, cost: { food: 50, wood: 150 }, time: 40, does: 'A beam falls on enemies at your gates, then it must be raised again', desc: 'The Arthashastra, an old book on statecraft, tells of it.' },
+  waterengine: { name: 'Water Engine', short: 'Puts out fires', at: 'town', age: 2, cost: { wood: 150, iron: 75 }, time: 45, does: 'Fires in your buildings are put out when nobody attacks them', desc: 'The Arthashastra, an old book on statecraft, tells of it.' },
 };
 for (const k in IMPROVEMENTS) IMPROVEMENTS[k].pop = 0;
 
-const has = (p, k) => !!(p && p.known && p.known.includes(k)), foot = (d) => d.cls === 'inf' || d.cls === 'archer';
+export const has = (p, k) => !!(p && p.known && p.known.includes(k));
+const foot = (d) => d.cls === 'inf' || d.cls === 'archer';
 export const fieldFood = (p, food) => (has(p, 'plough') ? Math.round(food * 1.15) : food);
 export const pace = (p, res) => ((res === 'wood' && has(p, 'axe')) || ((res === 'stone' || res === 'iron') && has(p, 'chisels')) ? 1.15 : 1);
 export const load = (p, n) => (has(p, 'cart') ? Math.round(n * 1.2) : n);
@@ -43,7 +44,7 @@ export function beam(game, b) {
   for (const v of under.sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y) || p.id - q.id).slice(0, BEAM.hits)) game.damage({ atk: BEAM.force }, b.owner, b, v);
   game.events.push({ type: 'beam', id: b.id, x: b.x, y: b.y });
 }
-// The water engine: ten seconds after the last blow the fire of a building goes out and the worst is mended. Flames show below 55 %, smoke below 70 %.
+// The water engine: ten seconds after the last blow the fire of a building goes out and the worst is mended. Flames show below 55 %, smoke below 70 %. b.wet: it is at work (js/fortworks.js shows it).
 export const WATER = { wait: 10, upTo: 0.72, pace: 0.012 };
 export function quench(game, b, dt) {
   if (b.hp >= b.maxHp * WATER.upTo || b.def.line || !has(game.players[b.owner], 'waterengine') || game.time - (b.lastHit ?? -99) < WATER.wait) { b.wet = false; return; }

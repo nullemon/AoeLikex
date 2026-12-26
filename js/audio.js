@@ -150,15 +150,17 @@ export function record(name, v) {
 const LEVEL = {
   sword: { db: -20.5 }, spear: { db: -23 }, sabre: { db: -21.5 }, cut: { db: -24 }, stab: { db: -25 }, shield: { db: -22.5 }, axe: { db: -24, of: 'chop' }, shoot: { db: -27, gap: 70 },
   arrowhit: { db: -26 }, arrowshield: { db: -26.5 }, arrowwall: { db: -28 }, arrowground: { db: -35, same: 2 }, ricochet: { db: -28, same: 2 }, ramrod: { db: -32, same: 2 },
-  matchlock: { db: -17, same: 4 }, cannon: { db: -12.5 }, ballstone: { db: -17 }, ballearth: { db: -21 }, ramming: { db: -26 }, gunfall: { db: -18, same: 2 },
+  matchlock: { db: -17, same: 4 }, cannon: { db: -12.5 }, greatgun: { db: -11, gap: 300, kind: 'big', same: 2, of: 'cannon', deep: 0.6 }, beamfall: { db: -17, gap: 300, kind: 'big', same: 2, of: 'ram', deep: 0.75 }, greatram: { db: -25, gap: 300, kind: 'big', same: 1, of: 'ramming', deep: 0.7 }, ballstone: { db: -17 }, ballearth: { db: -21 }, ramming: { db: -26 }, gunfall: { db: -18, same: 2 },
   tusk: { db: -20 }, ram: { db: -20 }, charge: { db: -25, gap: 900, same: 2 }, horsefall: { db: -21, same: 2 }, elephantfall: { db: -16, same: 2 }, collapse: { db: -15, same: 2 }, treefall: { db: -20, same: 2 }, creak: { db: -32, gap: 1500, same: 1 },
   chop: { db: -29 }, pick: { db: -31 }, pickiron: { db: -30.5 }, hoe: { db: -36 }, hammer: { db: -31 }, pluck: { db: -39 }, built: { db: -21, same: 1 }, bell: { db: -20, same: 1 }, death: { db: -24 }, ballhit: { db: -26 },
+  // of: made from the takes of another sound; deep: played so much slower and lower
   // more: a call is given again this many times (least, most) with so many seconds from one to the next
   cow: { db: -31 }, buffalo: { db: -32 }, goat: { db: -31 }, sheep: { db: -31 }, deer: { db: -29 }, hen: { db: -35 }, cock: { db: -30 }, langur: { db: -31 }, egret: { db: -35 }, kite: { db: -31 }, bulbul: { db: -32 },
   peacock: { db: -30, more: [0, 2, 1.1] }, bark: { db: -30, more: [0, 2, 0.5] }, parakeet: { db: -33, more: [0, 1, 0.9] }, crow: { db: -32, more: [0, 2, 0.95] }, koel: { db: -30, more: [1, 2, 1.7] }, dove: { db: -33, more: [1, 2, 1.25] }, frog: { db: -36, more: [1, 3, 0.8] },
   horse_snort: { db: -32, gap: 1500, kind: 'beast' }, horse_neigh: { db: -25, gap: 3000, kind: 'beast' }, elephant_trumpet: { db: -22, gap: 5000, kind: 'beast' }, elephant_rumble: { db: -30, gap: 6000, kind: 'beast' },
   click: { db: -33, gap: 40, kind: 'sign' }, select: { db: -37, gap: 40, kind: 'sign', of: 'click' }, order: { db: -34, gap: 60, kind: 'sign', of: 'click' }, place: { db: -28, gap: 60, kind: 'sign', of: 'hammer' },
   error: { db: -30, gap: 200, kind: 'sign' }, trained: { db: -25, gap: 900, kind: 'sign', same: 1 }, alarm: { db: -12.5, gap: 4000, kind: 'sign', same: 1 }, coins: { db: -28, gap: 80, kind: 'sign' },
+  tutari: { db: -18, gap: 0, kind: 'sign', same: 4, carry: 0.45 }, // the trumpets of Sixty Men: four calls, one for each man; carry: how quickly it fades with the way, a horn far less than a blow
   gate_open: { db: -29, gap: 700, kind: 'sign', same: 2 }, gate_close: { db: -27, gap: 700, kind: 'sign', same: 2 }, thunder: { db: -22, gap: 2500, kind: 'sign', same: 2 }, thunder_near: { db: -21, gap: 2500, kind: 'sign', same: 1 },
 };
 // The background of a place, rounds of 20 s or more. db: how loud when the view is full of it (mean, on the same scale); dull: nothing above this pitch (Hz), so that voices stay a murmur without words;
@@ -217,10 +219,10 @@ export class Audio {
   }
 
   // ---- fetching. Everything of a match but the animals; those in a fight first.
-  prepare() {
-    this.wanted = true; if (!this.ctx || this.muted) return;
+  prepare(more = this.more || []) { // more: sounds that only this battle needs
+    this.more = more; this.wanted = true; if (!this.ctx || this.muted) return;
     const order = ['sign', 'work', 'fight', 'big', 'beast'], kind = (n) => LEVEL[n].kind || SOUNDS[n].kind;
-    for (const k of order) for (const n in LEVEL) if (kind(n) === k && !n.startsWith('thunder')) this.want(n);
+    for (const k of order) for (const n in LEVEL) if (kind(n) === k && !n.startsWith('thunder') && (n !== 'tutari' || more.includes(n))) this.want(n);
     if (!this.spun) { this.spun = true; const todo = Object.keys(LEVEL).filter((n) => !TAKES[LEVEL[n].of || n] && kind(n) !== 'wild'), next = () => { const n = todo.shift(); if (!n) return; this.tape(n); setTimeout(next, 150); }; setTimeout(next, 1500); } // what exists only in code
   }
   want(name) { const n = (LEVEL[name] && LEVEL[name].of) || name; if (this.asked[n] || !TAKES[n] || !this.ctx) return; this.asked[n] = 1; this.takes[n] = []; this.queue.push(...TAKES[n].map((_, k) => [n, k])); const soon = (e) => (e[0].startsWith('thunder') ? -1 : e[1]); this.queue.sort((p, q) => soon(p) - soon(q)); /* one take of everything, then the second of everything */ Promise.resolve().then(() => this.pump()); }
@@ -254,9 +256,9 @@ export class Audio {
   // After a take was heard: another one that is not there is fetched back, so that the next time differs.
   spare(n) { const lost = TAKES[n].map((_, k) => k).filter((k) => !this.takes[n][k] && this.files.has(`${FILES}${n}_${k + 1}.mp3`)); if (lost.length) this.back(n, lost[Math.floor(Math.random() * lost.length)]).catch(() => {}); }
   // One of the takes, never the same twice running: { b, gain }. null: there is none yet.
-  pick(name) {
+  pick(name, take) {
     const n = LEVEL[name].of || name, all = this.takes[n] || [], some = all.map((_, k) => k).filter((k) => all[k] && (k !== this.before[n] || all.filter(Boolean).length < 2)); if (!some.length) return null;
-    const k = this.before[n] = some[Math.floor(Math.random() * some.length)], [db, peak] = TAKES[n][k]; this.used[n + k] = this.ctx.currentTime; return { b: all[k], gain: Math.min(gainOf(LEVEL[name].db - db), gainOf(-1 - peak)) };
+    const k = this.before[n] = all[take] ? take : some[Math.floor(Math.random() * some.length)], [db, peak] = TAKES[n][k]; this.used[n + k] = this.ctx.currentTime; return { b: all[k], gain: Math.min(gainOf(LEVEL[name].db - db), gainOf(-1 - peak)) };
   }
 
   // ---- what is made in code
@@ -276,23 +278,23 @@ export class Audio {
   }
 
   // Something heard on the map at (x, y), or a signal without a place. Things off the screen are faint, those far away silent; the more there is to hear, the quieter each.
-  sound(name, x, y, soft = 1) {
+  sound(name, x, y, soft = 1, take) { // take: this one of its recordings and no other
     const s = SOUNDS[name] || {}, L = LEVEL[name], kind = L.kind || s.kind, wild = kind === 'wild', c = this.ctx, now = c.currentTime, mine = strength(this.vol[partOf(name, kind)]); let vol = soft, pan = 0; if (!mine) return;
     this.want(name); const n = L.of || name;
     if (this.gone[n]) { if (this.gone[n] === true) { this.gone[n] = 1; this.back(n, Math.floor(Math.random() * TAKES[n].length)).then(() => { delete this.gone[n]; this.sound(name, x, y, soft); }, () => { this.gone[n] = true; }); } return; } // put away: it is heard as soon as it is back
     if (now - (this.last[name] ?? -9) < (L.gap || s.gap) / 1000 * (0.7 + Math.random() * 0.6)) return;
     if (x !== undefined && this.ear) {
       const [h, v, near] = this.ear(x, y), far = Math.max(0, Math.hypot(h, v) - 0.75);
-      vol *= Math.exp(-far * (wild ? 3 : 1.9)) * (wild ? near * near : near); pan = Math.max(-0.7, Math.min(0.7, h * 0.6));
+      vol *= Math.exp(-far * (L.carry || (wild ? 3 : 1.9))) * (wild ? near * near : near); pan = Math.max(-0.7, Math.min(0.7, h * 0.6));
       if (L.db + 20 * Math.log10(vol) < (wild ? -54 : -48)) return;
     }
     const live = (k) => (this.on[k] = (this.on[k] || []).filter((e) => e > now)), on = live(kind), same = live('=' + name), all = live('*');
     if (on.length >= MOST[kind] || same.length >= (L.same || 3) || all.length >= ALL) return;
-    let t = this.pick(name); const real = !!t;
+    let t = this.pick(name, take); const real = !!t;
     if (!t) { if (!s.make || (wild && TAKES[name] && this.asked[name] !== 2)) return; const m = this.tape(name); t = { b: m[Math.floor(Math.random() * m.length)], gain: s.vol }; } // an animal keeps silent until it has its voice
     vol *= (name === 'alarm' ? 1 : 0.86 + Math.random() * 0.26) / Math.sqrt(1 + on.length * 0.45 + (kind === 'work' || wild ? live('fight').length * 0.8 : 0));
     this.last[name] = now; vol *= mine;
-    const rate = () => (name === 'alarm' ? 1 : !real ? (name === 'built' || name === 'bell' ? 1 : wild ? 0.94 + Math.random() * 0.12 : 0.9 + Math.random() * 0.22) : kind === 'sign' ? 0.98 + Math.random() * 0.04 : wild || kind === 'beast' ? 0.96 + Math.random() * 0.08 : 0.94 + Math.random() * 0.12);
+    const rate = () => (L.deep || 1) * (name === 'alarm' ? 1 : !real ? (name === 'built' || name === 'bell' ? 1 : wild ? 0.94 + Math.random() * 0.12 : 0.9 + Math.random() * 0.22) : kind === 'sign' ? 0.98 + Math.random() * 0.04 : wild || kind === 'beast' ? 0.96 + Math.random() * 0.08 : 0.94 + Math.random() * 0.12);
     const to = wild ? this.wild : name === 'alarm' ? this.out : this.fx; /* the alarm stands over the fight, like the voices */ let out = to; if (name.startsWith('thunder')) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = -3; f.frequency.value = 160 + 700 * soft * soft; f.connect(to); out = f; } /* the farther, the duller */ else if (c.createStereoPanner && pan) { out = c.createStereoPanner(); out.pan.value = pan; out.connect(to); }
     const again = L.more && real ? L.more[0] + Math.floor(Math.random() * (L.more[1] - L.more[0] + 1)) : 0, tone = rate(); let at = now, end = now;
     for (let i = 0; i <= again; i++) {
@@ -326,9 +328,9 @@ export class Audio {
   }
   hush() { this.place(Object.fromEntries(Object.keys(this.beds).map((n) => [n, 0]))); } // the match is over
 
-  play(name, x, y, soft) { // soft: 0 to 1, for something that is far away without having a place
+  play(name, x, y, soft, take) { // soft: 0 to 1, for something that is far away without having a place
     if (!this.ctx || this.muted) return;
-    const L = LEVEL[name]; if (L && ((SOUNDS[name] && SOUNDS[name].make) || this.gone[L.of || name] || (this.takes[L.of || name] || []).some(Boolean))) { this.sound(name, x, y, soft); return; }
+    const L = LEVEL[name]; if (L && ((SOUNDS[name] && SOUNDS[name].make) || this.gone[L.of || name] || (this.takes[L.of || name] || []).some(Boolean))) { this.sound(name, x, y, soft, take); return; }
     if (L) this.want(name);
     const now = performance.now();
     if (name === 'select' && now - (this.last.blip || 0) < 40) return;

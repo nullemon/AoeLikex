@@ -3,7 +3,7 @@
 // Whoever is thirsty rides slowly and strikes weakly; whoever of them reaches the river unhindered drinks, for all of them.
 import { UNITS } from '../data.js';
 import country from '../lands/kasahrada.js';
-import { O, put, raise, mend, mine, clock, say, soldiers, lives, health, hero, hunt, station } from './kit.js';
+import { O, put, raise, mend, mine, clock, say, soldiers, lives, health, hero, hunt, station, alive, atLeast, until } from './kit.js';
 import { many, far, begin, know, mapped, ping, near, go, spot, calm, groves } from './pratap_land.js';
 
 const M = country.marks, at = (name, dx = 0, dy = 0) => spot(M[name][0] + dx, M[name][1] + dy);
@@ -62,15 +62,9 @@ export const kasahrada = {
 
     // the army of Ghor on the road
     const h = HOST[T.came], from = T.shut ? REAR : NORTH;
-    if (h && g.time > h.t) { for (const [type, n] of Object.entries(h.men)) for (const u of put(g, type, 1, from.x, from.y, type === 'muizz' ? 1 : many(g, T.shut ? n * 1.4 : g.difficulty === 'hard' && T.came ? n * 0.9 : n), 4)) { if (!T.came) u.van = 1; if (T.shut) { u.back = 1; g.cmdMove([u], NARROW.x, NARROW.y, true); } } T.came++; say(g, h.say, true); ping(g, REAR); }
+    if (h && g.time > h.t) { for (const [type, n] of Object.entries(h.men)) for (const u of put(g, type, 1, from.x, from.y, type === 'muizz' ? 1 : many(g, T.shut ? n * 1.4 : T.came ? n * ({ standard: 0.8, hard: 0.76 }[g.difficulty] || 1) : n), 4)) { if (!T.came) u.van = 1; if (T.shut) { u.back = 1; g.cmdMove([u], NARROW.x, NARROW.y, true); } } T.came++; say(g, h.say, true); ping(g, REAR); }
     if (!T.shut && T.came === HOST.length && g.time > IN + BAND * (T.bands + 1) && T.bands < BANDS) { T.bands++; put(g, 'ghuridlancer', 1, NORTH.x, NORTH.y, many(g, 6), 4); put(g, 'ghuridarcher', 1, NORTH.x, NORTH.y, many(g, 4), 4); T.dry = Math.max(0.1, T.dry - 0.2); say(g, 'More riders with full water-skins come down the road from the north. The narrow way is still open!', true); ping(g, REAR); }
     if (T.said === 1 && g.time > IN) { T.said = 2; if (!T.shut) { say(g, 'Their whole army is through the narrow way. Now the lord of Abu can close it behind them!'); ping(g, NARROW); } }
-
-    // her own people do not stand and watch when the queen is struck: whoever is near and has nothing to do goes at them
-    if (Q && g.time - (Q.lastHit || -99) < 2 && g.time > (T.guard || 0)) {
-      T.guard = g.time + 1; const by = near(g, 1, Q, 7).sort((a, b) => far(a, Q) - far(b, Q)), free = soldiers(g, 0).filter((u) => u !== Q && !u.order && !u.lock && !u.firm && far(u, Q) < CIRCLE && (u.lord === undefined || T.met[u.lord])).sort((a, b) => far(a, Q) - far(b, Q)).slice(0, 14);
-      if (by.length) free.forEach((u, k) => g.cmdAttack([u], by[k % by.length]));
-    }
 
     // thirst
     const foes = soldiers(g, 1), wet = foes.filter((u) => WATER.some((w) => far(w, u) < 3.4) && !near(g, 0, u, 4).length), lock = mine(g, 0).some((u) => u.lock && lives(u)), was = state(T.dry);
@@ -118,11 +112,12 @@ export const kasahrada = {
     LORDS.forEach((l, k) => { if (!T.met[k]) out.push(`Show the king to ${l.name}`); });
     if (T.came) out.push({ text: 'Their thirst', bar: T.dry });
     if (!T.came) out.push(`They will be here in ${clock(Math.max(0, HOST[0].t - g.time))}`); else if (!T.shut) out.push(T.came < HOST.length || g.time < IN ? 'Let them all come through the narrow way' : { text: 'Close the narrow way behind them', bad: true }); else out.push(lock ? 'Dharavarsha holds the narrow way' : { text: 'The narrow way is open again', bad: true });
-    out.push('Keep them from the river', G ? `Wound Muhammad of Ghor${health(G)}` : 'Beat the army of Ghor', `Keep the queen and the child safe${health(Q)}`);
+    out.push('Keep them from the river', G ? `Wound Muhammad of Ghor${health(G)}` : 'Beat the army of Ghor', `Keep Rani Naiki Devi and the child safe${health(Q)}`);
     return out;
   },
+  risks: (g) => { const T = g.task, n = soldiers(g, 0).filter((u) => u.lord === undefined || T.met[u.lord]).length; return [T.alone > 0 && { text: `They drink: ${Math.ceil(Math.max(0, 30 - T.alone))} left`, bad: true, more: true }, alive('Rani Naiki Devi', mine(g, 0, 'naiki')[0]), atLeast(n, 5, true), !T.came && until('They come', HOST[0].t - g.time)]; },
 
-  truth: '<b>What happened in 1178:</b> The army of Ghor was beaten so badly that Muhammad never again came by this road. That is sure: the writers of his own side say it. An inscription of the Chauhans praises Kirtipala for beating the Turks at Kasahrada, and one of the next king says that even a woman could defeat them. It is also sure that the king was a child. Whether his mother led the battle herself we do not know. The tale of the queen with her son in her lap was written down more than a century later. So was the tale that the lord of Abu let the enemy into a pass and closed it behind him. But she was regent, and somebody made the decisions. Some historians place the battle a little later, under his brother Bhima, because the writers of Ghor name him. Mularaja died soon afterwards, still young, and what became of her nobody has written down. Muhammad turned north instead, to the Punjab, and from there to Tarain. In 1197 his general Aybak won a battle near the same place and plundered the capital of Gujarat.',
+  truth: '<b>What happened in 1178:</b> The army of Ghor was beaten so badly that Muhammad never again came by this road. That is sure: the writers of his own side say it. An inscription of the Chauhans praises Kirtipala for beating the Turks at Kasahrada, and one of the next king says that even a woman could defeat them. It is also sure that the king was a child. Whether his mother led the battle herself we do not know. The tale of the queen with her son in her lap was written down more than a century later. So was the tale that the lord of Abu let the enemy into a pass and closed it behind him. But she ruled for her son, and somebody had to decide. Some historians place the battle a little later, under his brother Bhima, because the writers of Ghor name him. Mularaja died soon afterwards, still young, and what became of her nobody has written down. Muhammad turned north instead, to the Punjab, and from there to Tarain. In 1197 his general Aybak won a battle near the same place and plundered the capital of Gujarat.',
   ending(g) {
     const e = g.task.end;
     if (g.over === 'victory') return e === 'wounded' ? ['He turns back', 'Muhammad of Ghor is wounded, and his men carry him north. “Is it over?” asks the child on the elephant.'] : ['The army of Ghor is broken', 'What is left of it rides north, back into the dry land it came from.'];

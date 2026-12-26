@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "purandar_story",
+   "parts": [
+    {
+     "picture": "shivaji_nr1_story_1",
+     "text": "You are <b>Shivaji Maharaj</b>. You are about eighteen, and you hold forts that belong to the Sultan of Bijapur. Now your father sits in the Sultan’s prison, and an army climbs towards you at Purandar."
+    },
+    {
+     "picture": "shivaji_nr1_story_2",
+     "text": "You have few men. They are farmers of these hills, called Mavale, and they know how to walk on rock. The path has three bends, and above each lies a heap of stones."
+    },
+    {
+     "picture": "shivaji_nr1_story_3",
+     "text": "Do not go down to meet them. Let them come up tired."
+    }
+   ]
+  }
+ ]
+}

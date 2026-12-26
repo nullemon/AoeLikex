@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "gogunda_story",
+   "parts": [
+    {
+     "picture": "gogunda_story_1",
+     "text": "The field is lost, and strangers sit in your house at Gogunda. They have closed the streets with carts and beams, for fear that you will come by night. Let them wait."
+    },
+    {
+     "picture": "gogunda_story_2",
+     "text": "There is little grain in the town, and every sack must come over the hills. You know each path, and the Bhils know each tree."
+    },
+    {
+     "picture": "gogunda_story_3",
+     "text": "Do not attack the town. Take the roads away from it, and the army will have to leave."
+    }
+   ]
+  }
+ ]
+}

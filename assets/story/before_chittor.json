@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "chittor_story",
+   "parts": [
+    {
+     "picture": "chittor_story_1",
+     "text": "It is the winter of 1567. Padshah Akbar has come to Chittor with guns, miners and a very large army."
+    },
+    {
+     "picture": "chittor_story_2",
+     "text": "Prince Pratap, the future Maharana, is not here. His father, Maharana Udai Singh, has gone to the hills, so that Mewar will still have a king if the fort falls."
+    },
+    {
+     "picture": "chittor_story_3",
+     "text": "The fort is left to two captains, Jaimal Rathore and Patta Chundawat. By day the guns open the wall. By night you can close it again. Hold Chittor."
+    }
+   ]
+  }
+ ]
+}

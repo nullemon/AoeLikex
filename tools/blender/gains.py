@@ -134,7 +134,31 @@ def carriage():
     wheel(p, (-.08, -.28, .42), .6, 8)
 
 
-GAINS = {'plough': (plough, 2.35, .52), 'axe': (axe, 2.35, .52), 'cart': (cart, 2.4, .47), 'chisels': (chisels, 2.3, .5), 'wootz': (wootz, 2.35, .5), 'coat': (coat, 2.25, .52), 'strings': (strings, 2.35, .5), 'stirrups': (stirrups, 2.15, .47), 'armour': (armour, 2.4, .5), 'carriage': (carriage, 2.45, .5)}
+def waterengine():
+    """The vat with its pump, and the jet that puts out a fire."""
+    p = flat((-14, 14, 0)); w = wood(TEAK_L); dk = wood(TEAK_D); gold = bronze(BRONZE_L); blue = mat('#5fb4dc', .15, 0, .1, 6); pale = mat('#d8f0fa', .2, 0, .1, 6)
+    rod((-.3, -.98, 0), (-.3, -.1, 0), .56, w, p, r2=.64, seg=26)
+    for k in range(9): a = math.pi * (k + .5) / 9; rod((-.3 - .57 * math.cos(a), -.98, .57 * math.sin(a)), (-.3 - .65 * math.cos(a), -.1, .65 * math.sin(a)), .018, dk, p, seg=6)
+    for y, r in ((-.82, .60), (-.3, .65)): rod((-.3, y - .05, 0), (-.3, y + .05, 0), r, dark(), p, seg=26)
+    rod((-.3, -.12, 0), (-.3, -.06, 0), .57, blue, p, seg=26); rod((-.3, -.1, .1), (-.3, .5, .1), .13, gold, p, seg=16); ball(.16, gold, p, (-.3, .52, .1), seg=14)
+    rod((-.98, .3, .26), (.2, .78, .26), .055, ash(), p, seg=10); rod((-.98, .3, 0), (-.98, .3, .5), .05, ash(), p, seg=8)       # the lever two men work
+    sp = [V(q) for q in spline([(-.3, .46, .12), (-.02, .62, .14), (.26, .56, .14)], 5)]; tube(sp, .085, gold, p, 12); rod((.22, .575, .14), (.34, .53, .14), .12, gold, p, seg=14)
+    jet = [V(q) for q in spline([(.34, .53, .14), (.66, .36, .14), (.86, -.1, .14), (.94, -.6, .14)], 5)]; tube(jet, .085, pale, p, 10)
+    for x, y, r in ((.94, -.74, .13), (.76, -.82, .09), (1.08, -.8, .1), (.66, -.62, .06), (1.12, -.56, .06), (.94, -.94, .08), (1.02, -.2, .05)): ball(r, blue if r < .1 else pale, p, (x, y, .16), seg=12)
+
+
+def beam():
+    """The heavy beam with its iron spikes, falling from its ropes."""
+    p = flat((-14, 14, -20)); w = wood(TEAK_L); ir = dark()
+    rod((-1.0, 0, 0), (1.0, 0, 0), .27, w, p, r2=.25, seg=22); rod((1.0, 0, 0), (1.015, 0, 0), .2, wood(TEAK_D), p, seg=22)
+    for x in (-.88, -.32, .32, .88): rod((x - .055, 0, 0), (x + .055, 0, 0), .295, ir, p, seg=22)
+    for x in (-.6, 0, .6):
+        for a in (-90, -38, -142): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); rod((x, .24 * s, .24 * c), (x, .62 * s, .62 * c), .075, bronze(BRONZE_L), p, r2=.008, seg=10)
+    rope = mat('#d8b878', .9, .2, 0, 30)
+    for x in (-.55, .55): [rod((x + e - .03, 0, 0), (x + e + .03, 0, 0), .30, rope, p, seg=18) for e in (-.05, .03)]; tube([V(q) for q in spline([(x, .26, .1), (x + .07, .55, .1), (x - .06, .8, .1), (x + .02, 1.05, .1)], 5)], .045, rope, p, 10)
+
+
+GAINS = {'plough': (plough, 2.35, .52), 'axe': (axe, 2.35, .52), 'cart': (cart, 2.4, .47), 'chisels': (chisels, 2.3, .5), 'wootz': (wootz, 2.35, .5), 'coat': (coat, 2.25, .52), 'strings': (strings, 2.35, .5), 'stirrups': (stirrups, 2.15, .47), 'armour': (armour, 2.4, .5), 'carriage': (carriage, 2.45, .5), 'waterengine': (waterengine, 2.35, .5), 'beam': (beam, 2.45, .5)}
 
 if __name__ == '__main__':
     ICONS.update(GAINS)

@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "kalinga_story",
+   "parts": [
+    {
+     "picture": "kalinga_story_1",
+     "text": "The empire of the Mauryas reaches from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> has kept its freedom. You are <b>Samrat Ashoka</b>, in the eighth year of your reign, and you have come to take it."
+    },
+    {
+     "picture": "kalinga_story_2",
+     "text": "The army is camped by the Daya river. Behind the wall on the far bank, a whole people is waiting for you."
+    },
+    {
+     "picture": "kalinga_story_3",
+     "text": "No writer of the time says where the battle was. This is the land around Dhauli, where the Samrat’s words were later cut into the rock, and the old city whose walls still stand near it."
+    }
+   ]
+  }
+ ]
+}

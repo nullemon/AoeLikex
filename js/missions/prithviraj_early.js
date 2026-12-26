@@ -1,7 +1,7 @@
 // The first two chapters of Prithviraj Chauhan: The Cousin (about 1180) and Mahoba (about 1182). Facts and sources: docs/campaigns.md, "Prithviraj".
 import plain from '../lands/gudapura.js';
 import ground from '../lands/mahoba.js';
-import { O, put, raise, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort } from './kit.js';
+import { O, put, raise, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, atLeast } from './kit.js';
 import { many, far, slant, off, begin, know, mapped, ping, near, go, spot, beacon } from './pratap_land.js';
 
 const names = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0] || '');
@@ -20,7 +20,7 @@ const WORKS = [ // what the cousin holds outside the walls
   { name: 'the granary', at: [12, 49], raise: [['storehouse', 9, 45], ['tower', 14, 46], ['house', 8, 50]], men: { spearman: 7, archer: 4 }, won: 'The granary is yours. Your men eat their fill.' },
   { name: 'the horse yard', at: [49, 12], raise: [['stable', 45, 8], ['tower', 46, 14], ['house', 51, 7]], men: { horseman: 5, swordsman: 5 }, won: 'The horse yard is yours, and four riders take fresh horses.' },
 ];
-const DAY = { easy: 660, standard: 600, hard: 570 }, START = { easy: 45, standard: 34, hard: 28 };
+const DAY = { easy: 720, standard: 660, hard: 570 }, START = { easy: 50, standard: 42, hard: 28 };
 export const gudapura = {
   names: ['Prithviraj Chauhan', 'Nagarjuna'], flags: ['chauhan', null], weather: 'fair', nobuild: true, notrain: true, aged: 60, // both sides are Chauhans; the flag of the house flies over its king
   land: plain.with({ // the real ground of Gurugram (tools/geo/places/gudapura.json); that this was Gudapura is likely, not certain, and the plan of the fort is ours
@@ -41,7 +41,7 @@ export const gudapura = {
       for (const [type, n] of Object.entries(w.men)) for (const u of station(put(g, type, 1, O + w.at[0], O + w.at[1], many(g, g.difficulty === 'easy' ? n : n * 0.8), 3))) u.work = k;
     });
     for (const [x, y] of [[13, 52], [17, 50]]) calm(raise(g, 'farm', 1, O + x, O + y));
-    for (const [type, x, y, n, w] of [['swordsman', 32, 40, 7, 4], ['swordsman', 40, 32, 7, 2], ['spearman', 36, 38, 9, 3], ['horseman', 37, 35, 8, 3], ['archer', 32, 41, 6, 6], ['archer', 41, 32, 6, 2]]) station(put(g, type, 1, O + x, O + y, many(g, n), w));
+    for (const [type, x, y, n, w] of [['swordsman', 32, 40, 7, 4], ['swordsman', 40, 32, 7, 2], ['spearman', 36, 38, 9, 3], ['horseman', 37, 35, 8, 3], ['archer', 32, 41, 6, 6], ['archer', 41, 32, 6, 2]]) station(put(g, type, 1, O + x, O + y, many(g, g.difficulty === 'standard' ? n * 0.88 : n), w));
     station([...put(g, 'devabhata', 1, O + 33, O + 36), ...put(g, 'nagarjuna', 1, O + 32, O + 35)]);
     CHIEFS.forEach((c, k) => {
       const own = put(g, c.type, 0, O + c.at[0], O + c.at[1] - 1); let row = 1;
@@ -159,8 +159,9 @@ export const gudapura = {
     out.push(`Keep Prithviraj Chauhan alive${health(P)}`);
     return out;
   },
+  risks: (g) => { const T = g.task; return T.won ? [] : [alive('Prithviraj Chauhan', mine(g, 0, 'prithviraj')[0]), { text: `Chiefs gone ${T.g.filter((q) => q.gone).length} of ${T.g.length}`, bad: T.g.some((q) => q.gone) }, ...CHIEFS.map((c, k) => !T.g[k].gone && !T.g[k].loyal && T.g[k].trust < 25 && { text: `${c.name} loses trust`, bad: true })]; },
 
-  truth: '<b>What happened about 1180:</b> Prithviraj took the fort. His cousin Nagarjuna escaped and is not heard of again; his wife, his mother and his followers were captured. Devabhata, who held on, lost. The only account is a poem written at Prithviraj’s own court. It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer. Kadambavasa, Bhuvanaikamalla and Skanda are real names from his reign. That they were here, and had to be won over, is our idea. Nobody knows for certain where Gudapura lay; some think of Gurgaon. So the first deed we know of him was a war inside his own family.',
+  truth: '<b>What happened about 1180:</b> Prithviraj Chauhan took the fort. His cousin Nagarjuna escaped and is not heard of again; his wife, his mother and his followers were captured. Devabhata, who held on, lost. The only account is a poem written at the king’s own court. It is proud of cruel things: it tells of the heads of the defeated hung over the gate of Ajmer. Kadambavasa, Bhuvanaikamalla and Skanda are real names from his reign. That they were here, and had to be won over, is our idea. Nobody knows for certain where Gudapura lay; some think of Gurgaon. So the first deed we know of him was a war inside his own family.',
   ending(g) {
     if (g.over === 'victory') { const n = CHIEFS.filter((c, k) => g.task.g[k].loyal).map((c) => c.name); return ['Gudapura is yours', n.length ? `${names(n)} ${n.length > 1 ? 'trust' : 'trusts'} you now. Your cousin has fled to the north.` : 'The fort has fallen, but the commanders ride home in silence. They have obeyed you. They do not yet trust you.']; }
     return g.task.end === 'alone' ? ['You are alone', 'One after another they have gone home. A king whom nobody follows is only a boy on a horse.'] : ['Prithviraj Chauhan has fallen', 'Your cousin has the throne that he wanted, and the three commanders bow to the new king.'];
@@ -321,8 +322,9 @@ export const mahoba = {
       ...(shut.length ? [`Robbed: ${names(shut)}`] : []), `Keep Prithviraj Chauhan alive${health(P)}`];
     return [{ text: `Home to the west: ${T.safe} of ${T.need} men`, bar: Math.min(1, T.safe / T.need) }, T.king ? 'Prithviraj Chauhan is safe' : `Bring Prithviraj Chauhan home${health(P)}`, shut.length ? `Closed: ${names(shut)}` : 'Every village lets you pass', `Riders behind you: ${mine(g, 1).filter((u) => u.line === 3).length}. Still out: ${men.length}`];
   },
+  risks: (g) => { const T = g.task, n = mine(g, 0).length; return [T.king ? { text: 'Prithviraj Chauhan is safe' } : alive('Prithviraj Chauhan', mine(g, 0, 'prithviraj')[0]), T.won ? atLeast(T.safe + n, T.need, true) : atLeast(n, 5, true)]; },
 
-  truth: '<b>What happened in 1182 or 1183:</b> Prithviraj Chauhan’s inscriptions at Madanpur say that he laid the Chandela land waste. That means villages, not only armies, and it was worse than in our game. He did not keep the land. Paramardi was still king ten years after Prithviraj was dead. Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them. In the ballad Udal dies in this war. The lakes, the ridge and the hill lie here as they do today, and the lakes are older than this war. The villages carry names from Paramardi’s inscriptions, but how the raid went, road by road, nobody knows. What it certainly did was to make one more neighbour an enemy. When the army of Ghor came a few years later, the great kings of the north did not all stand together.',
+  truth: '<b>What happened in 1182 or 1183:</b> Prithviraj Chauhan’s inscriptions at Madanpur say that he laid the Chandela land waste. That means villages, not only armies, and it was worse than in our game. As far as we know, he did not keep the land. Paramardi was still king ten years after Prithviraj Chauhan was dead. Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them. In the ballad Udal dies in this war. The lakes, the ridge and the hill lie here as they do today, and the lakes are older than this war. The villages carry names from Paramardi’s inscriptions, but how the raid went, road by road, nobody knows. What it certainly did was to make one more neighbour an enemy. When the army of Ghor came a few years later, the great kings of the north did not all stand together.',
   ending(g) {
     const T = g.task, robbed = T.v.filter((q) => q === 1 || q === 3).length;
     if (g.over === 'victory') return ['Home again', `${T.safe} of your ${T.all} men came back. ${robbed ? 'The villages will not forget that you robbed them.' : 'The villages will not forget that you paid them.'}`];

@@ -1,0 +1,17 @@
+{
+ "pages": [
+  {
+   "voice": "hydaspes_story",
+   "parts": [
+    {
+     "picture": "hydaspes_story_1",
+     "text": "Alexander of Macedon has come over the mountains, and most kings on his road have bowed. You are <b>King Porus</b> of the Pauravas. You hold the east bank of the Hydaspes, today’s Jhelum, with elephants and chariots."
+    },
+    {
+     "picture": "hydaspes_story_2",
+     "text": "The river is high and a storm is breaking. His camp fires burn across from yours, but a night’s march upstream the river bends round a wooded headland, with an island before it. Nobody knows today exactly where this was: the land here is the one around Jalalpur and Haranpur, which many hold to be the place and others doubt."
+    }
+   ]
+  }
+ ]
+}

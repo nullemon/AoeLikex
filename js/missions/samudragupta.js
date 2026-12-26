@@ -6,6 +6,7 @@ import plain from '../lands/kaushambi.js';
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
 
+export { forestkings, kanchi, KINGS as FOREST, KHOH, LORDS, FIELD as OPEN, CAMP as SOUTHCAMP, GATE as KANCHIGATE } from './samudragupta_far.js'; // chapters 2 and 3
 const K = plain.marks, place = (name, dx = 0, dy = 0) => spot(K[name][0] + dx, K[name][1] + dy);
 export const CITY = place('City'), FIELD = spot(30, 60), CAMP = spot(48, 66); // the middle of the city; where the three want to meet; where your army stands at first
 const W = { n: 59, e: 32, w: 60, s: 79 }; // the wall: the northern side is x = n, the eastern y = e, the western y = w; the southern follows the high bank of the Yamuna
@@ -112,7 +113,7 @@ export const threekings = {
     out.push(`Keep Samrat Samudragupta alive${health(P)}`); return out;
   },
 
-  truth: '<b>What happened about 340:</b> A poem cut into a stone pillar says that he uprooted these kings alone, and in a moment. It was written by Harishena, a man of his own court, so it praises him. It does not say where they fought. That it was Kaushambi, and that they came by three roads, is a guess. The size of the armies is ours too. The same poem says that his body was covered with the scars of a hundred wounds, and calls him a poet and a musician. The pillar is Ashoka’s, six centuries older than the poem. Most think that it first stood in Kaushambi. Today it stands at Prayagraj.',
+  truth: '<b>What happened in the first years of his reign, perhaps about 340:</b> A poem cut into a stone pillar says that he uprooted these kings alone, and in a moment. It was written by Harishena, a man of his own court, so it praises him. It does not say where they fought, and of the third name only the end can still be read. That it was Kaushambi, and that they came by three roads, is a guess. The size of the armies is ours too. The same poem says that his body was covered with the scars of a hundred wounds, and calls him a poet and a musician. The pillar is Samrat Ashoka’s, six centuries older than the poem. Most think that it first stood in Kaushambi. Today it stands at Prayagraj.',
   ending(g) {
     if (g.over === 'victory') return ['Three roads, three victories', 'Each came alone, and each went home alone. The plain knows now whom your father chose.'];
     return g.task.end === 'king' ? ['Samrat Samudragupta has fallen', 'Your father chose you, and nobody after you. The three kings divide the plain.'] : ['Kaushambi is taken', 'You were outside, and the gate was open. Now you stand before your own walls.'];

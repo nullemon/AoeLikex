@@ -7,6 +7,7 @@ import { openSheet, LEAN } from './sheets.js';
 import { flora } from './flora.js';
 import { PICS, aside, clearView } from './grove.js';
 import { TREES } from './trees.js';
+import { barred } from './kingdoms.js';
 import { freshJson, freshImage, fresh, stamped } from './fresh.js';
 
 const BASE = 'assets/sprites/';
@@ -14,11 +15,35 @@ const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one
 const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe', reap: 'reap', carve: 'carve' }; // looping villager work -> frames in the sheet
 // A fallen soldier: seconds after death at which each stage of decay begins, then the fade.
 const FALL = 0.8;
-const ROT = [FALL, 5, 10, 15, 22]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
-export const BONES_FADE = 32, BONES_GONE = 36, OLD_FADE = 10, OLD_GONE = 14;
+const TURNED = { 0: 2, 2: 0, 7: 3, 3: 7, 6: 4, 4: 6 }; // the direction that looks like this one in a mirror
+const DYES = ['#c9a24a', '#7d8f4a', '#4f5f86', '#d8cdb4', '#8f4a5c', '#b8703a']; // the cloth of people who belong to no side (js/folk.js), as if they were owners 10 to 15: turmeric, green, indigo, plain cotton, madder, henna
+const ROT = [FALL, 5, 13, 26, 45]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
+export const ROT_BONES = ROT[3], BONES_FADE = 56, BONES_GONE = 60, OLD_FADE = 10, OLD_GONE = 14;
 
 // Memory: how long (seconds) a sheet, a dyed building or a single frame stays after it was last needed, and how much room all single frames may take together.
 const REST = 45, SEEN = LEAN ? 20 : REST, ROOM = LEAN ? 40e6 : 56e6; // seconds: sheets; pictures made from them, which are back at once. Bytes in single frames
+
+// Blood in the pictures of the fallen is made less: the pool shrinks from its edge, darkens and soon dries into the ground.
+const bloody = (v) => { const r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255; return v >>> 24 > 200 && r > 39 && g < 23 && b < 19 && r > 3.5 * Math.max(g, b); };
+const DRY = [[0.62, 235], [0.5, 190], [0.42, 125], [0.4, 80], [0.4, 60]]; // for each stage of ROT: how much of the red is left, how much covers the ground
+function clot(from, to, w, h, stage) {
+  const n = w * h, far = new Int16Array(n), seen = new Uint8Array(n), [red, cover] = DRY[Math.max(0, stage)];
+  const bare = (i) => from[i] >>> 24 <= 200, near = (i, f) => { const x = i % w; if (x) f(i - 1); if (x < w - 1) f(i + 1); if (i >= w) f(i - w); if (i < n - w) f(i + w); };
+  for (let k = 0; k < n; k++) {
+    if (seen[k] || !bloody(from[k])) continue;
+    const spot = [k]; let open = 0, shut = 0; seen[k] = 1;
+    for (let q = 0; q < spot.length; q++) near(spot[q], (j) => { if (bloody(from[j])) { if (!seen[j]) { seen[j] = 1; spot.push(j); } } else if (bare(j)) { open++; far[spot[q]] = 1; } else shut++; });
+    const pool = spot.length >= 120 && open > 12; if (!pool && open < 4 * shut) continue; // red cloth stays as it is
+    let edge = spot.filter((i) => far[i] === 1), deep = 1;
+    while (edge.length) { const next = []; for (const i of edge) near(i, (j) => { if (!far[j] && bloody(from[j])) { far[j] = deep + 1; next.push(j); } }); if (next.length) deep++; edge = next; }
+    const cut = pool ? Math.round(deep * 0.32) : 0;
+    for (const i of spot) {
+      if (far[i] && far[i] <= cut) { to[i] = 0; continue; }
+      const v = from[i], L = (far[i] === cut + 1 ? 0.7 : 1) * red, r = (v & 255) * L, g = 6 + ((v >> 8) & 255) * L + (1 - red) * 12, b = 5 + ((v >> 16) & 255) * L + (1 - red) * 6;
+      to[i] = ((cover << 24) | (Math.min(255, b) << 16) | (Math.min(255, g) << 8) | Math.min(105, r)) >>> 0;
+    }
+  }
+}
 
 export const COLLAPSE = 1.15, RUIN_FADE = 42, RUIN_GONE = 50; // seconds: the fall, then how long the ruin lies there
 
@@ -28,7 +53,8 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const PACE = { villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, supplycart: 9.8 };
+const LATER = /^(malik|waterengine|waterjet|beam)/; // fetched only by a match that needs them
+const PACE = { packload: 10.5, camelgun: 10.5, villager: 6.6, villagerw: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, mahashila: 5.5, rathamusala: 12.1, supplycart: 9.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
@@ -37,15 +63,15 @@ const CROPS = {
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 5, 104, 94], naiki: [2, 2, 101, 40],
   rajput: [2, -3, 62, 46], cholaguard: [0, 1, 54, 34], ghuridarcher: [2, -2, 57, 42], ghuridlancer: [2, -2, 57, 42], prithviraj: [2, 0, 88, 54],
-  supplycart: [0, 0, 74, 100], stonethrower: [0, 0, 84, 92],
+  supplycart: [0, 0, 74, 100], stonethrower: [0, 0, 84, 92], mahashila: [0, 0, 86, 90], rathamusala: [0, 2, 80, 84],
   mavala: [0, 1, 48, 31], shivaji: [0, 1, 48, 32], bajiprabhu: [0, 1, 49, 32], marathahorse: [0, 4, 66, 48], shivajirides: [0, 4, 62, 46], fazlkhan: [0, 4, 66, 48], murarbaji: [0, 1, 49, 32], litter: [0, 0, 54, 70],
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
 };
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
 
-const BUSTS = new Set(['ashoka', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
-  'abdulaziz', 'achyuta', 'amarsingh', 'babur', 'bajirao', 'bazbahadur', 'bhuvanaika', 'devabhata', 'ganapati', 'govindrai', 'hakimkhan', 'harsha', 'humayun', 'husain', 'jagannath', 'kalingaking', 'khanofkara', 'mahdi', 'mahmudkhalji', 'malharrao', 'mansingh', 'muhammadshah', 'muizz', 'mujahidbeg', 'murad', 'nagarjuna', 'nagasena', 'nizam', 'paranjothi', 'patta', 'rahim', 'ramshah', 'ranapunja', 'ranojishinde', 'ratipala', 'skanda', 'suhail', 'suryaji', 'tanaji', 'virama']);
+const BUSTS = new Set(['krishnadevaraya', 'krishnadevarayafoot', 'timmarasu', 'mahmudbahmani', 'yusufadil', 'ismailadil', 'virabhadra', 'rautaraya', 'figueiredo', 'prataprao', 'ikhlaskhan', 'daudkhan', 'suryajikakde', 'kondaji', 'annajidatto', 'chandragupta', 'chandraguptaking', 'chanakya', 'bhaddasala', 'seleucus', 'surjanhada', 'shaistakhan', 'ranamalla', 'duda', 'akbarboy', 'bhoj', 'akbar', 'bairamkhan', 'samrathemu', 'aliquli', 'rustamzaman', 'ashoka', 'alexander', 'udal', 'kadambavasa', 'jhala', 'bhamashah', 'jaimal', 'alauddin', 'ulughkhan', 'ibrahimlodi', 'medini', 'asafkhan', 'mangalesha', 'ajja', 'alha', 'bajiprabhu', 'dharavarsha', 'dilerkhan', 'farmuli', 'fazlkhan', 'firangoji', 'jaja', 'kanhoji', 'kartalabkhan', 'kelhana', 'kirtipala', 'makhan', 'maruf', 'naiki', 'nusratkhan', 'raibagan', 'udaybhan', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides',
+  'abdulaziz', 'achyuta', 'amarsingh', 'babur', 'bajirao', 'bazbahadur', 'bhuvanaika', 'devabhata', 'ganapati', 'govindrai', 'hakimkhan', 'harsha', 'humayun', 'husain', 'jagannath', 'kalingaking', 'khanofkara', 'mahdi', 'mahmudkhalji', 'malharrao', 'mansingh', 'muhammadshah', 'muizz', 'mujahidbeg', 'murad', 'nagarjuna', 'nagasena', 'nilaraja', 'nizam', 'paranjothi', 'patta', 'rahim', 'ramshah', 'ranapunja', 'ranojishinde', 'ratipala', 'skanda', 'suhail', 'suryaji', 'tanaji', 'virama']);
 export class Sprites {
   constructor() {
     this.man = null;
@@ -57,7 +83,7 @@ export class Sprites {
     this.frames = new Map(); // file|owner|place in the sheet -> { c: canvas, used, q: its sheet }
     this.full = 0; // bytes in frames
     this.now = 0; this.next = 0; // seconds, by the clock on the wall
-    this.icons = new Map();
+    this.icons = new Map(); this.around = {};
     this.ages = [1, 1]; // the age each side has reached decides how its buildings look
   }
 
@@ -77,8 +103,8 @@ export class Sprites {
     }
     const files = new Set(), pictures = new Set(), trained = new Set(Object.values(BUILDINGS).flatMap((b) => b.trains || []));
     for (const k of ['villager', 'villagerw', 'spearman', 'swordsman', 'archer', 'horseman', 'elephant']) for (const f of this.sheetsOf(k)) files.add(f); // the village behind the first screen, and whoever a match begins with
-    for (const k in this.man.buildings) files.add(this.man.buildings[k].file);
-    const pins = [...Object.values(this.man.buildings), this.man.decor.umbrella].filter(Boolean).map((m) => m.file); for (const f of pins) files.add(f);
+    const usual = Object.keys(this.man.buildings).filter((k) => !LATER.test(k)).map((k) => this.man.buildings[k]); for (const m of usual) files.add(m.file);
+    const pins = [...usual, this.man.decor.umbrella].filter(Boolean).map((m) => m.file); for (const f of pins) files.add(f);
     for (const group of ['nodes', 'decor']) for (const k in this.man[group]) if (!TREES[k]) pictures.add(this.man[group][k].file);
     for (const k of [...GROUND_FILES, ...GROUND_SHEETS]) pictures.add('../ground/' + k + '.png');
     let done = 0; const all = files.size + pictures.size, step = () => { onProgress && onProgress(++done / all); };
@@ -100,7 +126,7 @@ export class Sprites {
     ctx.putImageData(id, 0, 0);
   }
   dye(d, owner, coat) { // d: colours, four numbers each
-    const [tr, tg, tb] = owner >= 0 ? hexRgb(PLAYERS[owner].color) : [150, 150, 150];
+    const [tr, tg, tb] = owner >= 0 ? hexRgb(DYES[owner - 10] || PLAYERS[owner].color) : [150, 150, 150];
     for (let n = 0; n < d.length; n += 4) {
       if (d[n + 3] < 8) continue;
       const r = d[n], g = d[n + 1], b = d[n + 2], m = r > b ? r : b;
@@ -135,9 +161,12 @@ export class Sprites {
     return q.s ? q : null;
   }
   need(type) { let all = true; for (const f of this.sheetsOf(type)) if (!this.sheet(f)) all = false; return all; }
+  // Can he be drawn now, in every pose? (Those whose pictures cannot be had are drawn as somebody else.)
+  there(type) { return this.sheetsOf(type).every((f) => { const q = this.sheets.get(f); return q && (q.s || q.bad); }); }
   // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise.
   prepare(game) {
     const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), wait = [...files].filter((f) => !this.sheet(f));
+    if (game.players.some((p) => !barred({ players: [p], ents: [], mission: game.mission }, 0, 'malik'))) for (const k in this.man.buildings) if (k.startsWith('malik')) { files.add(this.man.buildings[k].file); wait.push(this.man.buildings[k].file); this.open(this.man.buildings[k].file, true); }
     if (game.time < 1) clearView(flora(game.map), game.map, game.ents.filter((e) => e.kind === 'unit'));
     const trees = this.wood(game.map); return wait.length || trees ? Promise.all([...wait.map((f) => this.open(f)), trees]) : null;
   }
@@ -160,7 +189,7 @@ export class Sprites {
       if (e.kind === 'unit') types.add(faceOf(e));
       else if (e.kind === 'building') {
         if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else if (q.type.startsWith('age')) this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
-        const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[e.id % looks.length], grown = (this.man.grows || {})[key];
+        const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[(e.look ?? e.id) % looks.length], grown = (this.man.grows || {})[key];
         if (grown && this.sheets.has(grown.file)) this.sheet(grown.file);
         if (e.hp < e.maxHp * 0.9 && e.built) wounded.add(key);
       }
@@ -198,10 +227,10 @@ export class Sprites {
     this.tinted.set(key, (q = { c: this.finish(c, pixel ? 0.5 * pixel : 1), used: this.now }));
     return q.c;
   }
-  dyeName(owner, coat) { return (owner === null ? 'plain' : owner >= 0 ? PLAYERS[owner].color : 'nobody') + (coat ? '+' : ''); }
+  dyeName(owner, coat) { return (owner === null ? 'plain' : owner >= 0 ? DYES[owner - 10] || PLAYERS[owner].color : 'nobody') + (coat ? '+' : ''); }
   // One frame of a unit in the player's colour (owner null: as it is, without room round it). Only frames in use are kept, so big sheets do not fill a phone's memory.
   // Null while its sheet is on its way.
-  tintFrame(file, owner, sx, sy, sw, sh, pixel, edge) {
+  tintFrame(file, owner, sx, sy, sw, sh, pixel, edge, blood = -1) {
     const place = '|' + sx + ',' + sy, key = file + '|' + owner + place;
     let q = this.frames.get(key);
     if (q) { q.used = q.q.used = this.now; return q.c; }
@@ -212,6 +241,7 @@ export class Sprites {
     const ctx = c.getContext('2d', { willReadFrequently: true }), id = ctx.createImageData(w, h), to = new Uint32Array(id.data.buffer), dye = owner === null ? null : (d) => this.dye(d, owner, coat);
     from.s.lay(to, w, pad, pad, from.mini ? 0 : sx, from.mini ? 0 : sy, sw, sh, this.dyeName(owner, coat), dye);
     if (from.under) this.fillIn(from, place, to, w, pad, sw, sh, owner, dye);
+    if (blood >= 0) { const bare = new Uint32Array(w * h); from.s.lay(bare, w, pad, pad, from.mini ? 0 : sx, from.mini ? 0 : sy, sw, sh, this.dyeName(null), null); clot(bare, to, w, h, blood); } // seen without the players' colours: some are red
     if (edge) this.standOut(ctx, w, h, id); else ctx.putImageData(id, 0, 0);
     q = { c: owner === null ? c : this.finish(c, 0.5 * pixel), used: this.now, q: from };
     this.frames.set(key, q); this.full += w * h * 4;
@@ -274,7 +304,13 @@ export class Sprites {
     if (bow && !m.anims.shoot) m = this.man.units.archer; // until the villagers' own pictures of it are there
     if ((m.files || [m.file]).some((f) => (this.sheets.get(f) || {}).bad)) m = this.man.units[(UNITS[type] || {}).cls === 'cav' ? 'horseman' : 'spearman']; // his pictures cannot be had
     let flip = false, d = dir;
+    if (u && anim === 'idle' && t > 1.5 && u.def && !u.def.hero && !u.machine) { // a troop that waits is no parade: some stand turned a little, and a man on foot looks round now and then (only the picture)
+      const foot = u.def.cls === 'inf' || u.def.cls === 'archer', k = (u.id * 31 + (foot ? Math.floor(now / (8 + (u.id % 6)) + u.id * 0.37) * 17 : 0)) % 11;
+      if ((foot || u.def.cls === 'cav') && k < 4) d = (d + (k % 2 ? 1 : 7)) % 8;
+    }
     if (!m.dirs.includes(d) && MIRROR[d] !== undefined) { d = MIRROR[d]; flip = true; }
+    const fell = anim === 'die' && u && m.anims.rot && (UNITS[type] || {}).cls === 'cav' ? (u.id * 2654435761) >>> 0 : -1; // horsemen do not all fall alike: up to three ways, and half of them to the other side
+    if (fell >= 0 && (fell >>> 9) & 1 && m.dirs.length === 8) { d = TURNED[d] ?? d; flip = !flip; }
     const row = m.dirs.indexOf(d);
     let name = u && u.left && m.anims.left ? 'left' : anim; // a cart whose oxen have run off
     if (anim === 'die' && m.anims.rot && t >= FALL) name = 'rot';
@@ -293,18 +329,19 @@ export class Sprites {
     else if (name === 'idle' && m.anims.idle3 && !laden && id % 3 && (t > 2 || now < 9)) name = 'idle' + (id % 3 + 1); // men at rest do not all stand alike
     if (u && m.anims.hurt && (name === 'guard' || name.startsWith('idle')) && u.lastHit && now - u.lastHit < (times.hurt || 0.35)) { name = 'hurt'; t = now - u.lastHit; }
     const own = bow && m.anims.shoot && { fight: 'shoot', guard: 'aim', walk: 'stalk', haul: 'stalk' }[name]; if (own) name = own;
-    const [start, count] = m.anims[name] || m.anims.idle;
+    const way = fell >= 0 && ['', '_a', '_b'][(fell >>> 13) % 3];
+    const [start, count] = (way && m.anims[name + way]) || m.anims[name] || m.anims.idle;
     let f = 0;
     if (name === 'rot') { while (f < count - 1 && t >= ROT[f + 1]) f++; }
     else if (WORK[anim]) f = Math.floor((t / 1.1) * count) % count;
-    else if (name.startsWith('idle') || name === 'guard' || name === 'aim') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / (times[name] || (name === 'guard' ? 1.2 : 2.8))) * count) % count;
+    else if (name.startsWith('idle') || name === 'guard' || name === 'aim') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / ((times[name] || (name === 'guard' ? 1.2 : 2.8)) * (u && u.def && u.def.cls !== 'villager' ? 0.86 + (id % 7) * 0.05 : 1))) * count) % count; // nobody breathes in step with the others
     else if (name === 'wind') f = Math.min(count - 1, Math.floor((t / times.wind) * count));
     else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
     else if (anim === 'walk') f = Math.floor(t * speed * (PACE[type] || 5.7) + ((id * 0.618) % 1) * count) % count; // each at another point of the step
     else if (anim === 'attack') f = Math.min(count - 1, Math.floor((t / (times[name] || 0.55)) * count));
     else if (anim === 'die') f = Math.min(count - 1, Math.floor((t / (m.anims.rot ? FALL : 0.5)) * count));
     if (m.frames) { // trimmed frames packed in an atlas, drawn pixel for pixel
-      const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f], img = this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot');
+      const [sx, sy, sw, sh, ax, ay, part] = m.frames[row * (m.frames.length / m.dirs.length) + start + f], img = this.tintFrame(part ? m.files[part] : m.file, owner, sx, sy, sw, sh, m.pixel, name !== 'rot', anim === 'die' && m.anims.rot ? (name === 'rot' ? f : 0) : -1);
       return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel, head: laden && (m.heads[start + f] || [])[row], row };
     }
     return { img: this.tint(m.file, owner), sx: (start + f) * m.fw, sy: row * m.fh, sw: m.fw, sh: m.fh, ax: m.ax, ay: m.ay, flip };
@@ -332,25 +369,32 @@ export class Sprites {
     for (let y = 0; y < 20; y++) for (let x = 0; x < 40; x++) {
       const dx = (x - 19.5) / 18, dy = (y - 9.5) / 8.5, a = Math.atan2(dy, dx);
       const r = Math.hypot(dx, dy) / (0.82 + 0.12 * Math.sin(a * 3 + 1) + 0.09 * Math.sin(a * 7));
-      if (r < 1) { ctx.fillStyle = r > 0.86 ? '#5e0a08' : dy < -0.2 && dx < 0.1 ? '#a8140f' : '#8c0f0b'; ctx.fillRect(x, y, 1, 1); }
+      if (r < 1) { ctx.fillStyle = r > 0.86 ? '#350807' : dy < -0.2 && dx < 0.1 ? '#5e120d' : '#4a0d0a'; ctx.fillRect(x, y, 1, 1); }
     }
     return (this.pool = c);
   }
   // The pictures a building can have: its several looks (house, house2, house3) in the style of the age (house_a2), or the older style if there is none.
   looks(type, age) {
-    const all = [type, type + 2, type + 3];
+    if (this.man.buildings[type + 0]) return this.around[type] ||= [0, 1, 2, 3, 4, 5, 6, 7].map((k) => type + k); // the great gun: one for each way it looks
+    const all = [type, type + 2, type + 3, type + 4];
     for (let a = age; a > 1; a--) { const l = all.map((k) => k + '_a' + a).filter((k) => this.man.buildings[k]); if (l.length) return l; }
     const l = all.filter((k) => this.man.buildings[k]);
     return l.length ? l : [Object.keys(this.man.buildings).find((k) => k.startsWith(type + '_a')) || 'tower'];
   }
   building(type, owner, variant = 0, age = this.ages[owner] || 1) {
     const looks = this.looks(type, age);
+    const end = type === 'wall' && variant > 15 && this.wallEnd(looks[0], owner, variant, 0); if (end) return end;
     const m = this.man.buildings[looks[variant % looks.length]], img = this.tint(m.file, owner, m.pixel);
     if (m.frames) { // a wall: one picture for each way its neighbours can stand (1: west, 2: east, 4: north, 8: south, added up)
       const [sx, sy, sw, sh, ax, ay] = m.frames[variant % m.frames.length];
       return { img, file: m.file, pixel: m.pixel, sx, sy, sw, sh, ax, ay };
     }
     return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay };
+  }
+  // The end of a wall in open ground (tools/blender/wallends.py): whole, battered, broken for a neighbour in the west, east, north or south. Null while loading or when that wall has none.
+  wallEnd(key, owner, look, bad) {
+    const m = this.man.buildings[key.replace('wall', 'wall_end')], f = m && this.sheet(m.file) && this.site(m, owner, { 1: 0, 2: 3, 4: 6, 8: 9 }[look & 15] + bad);
+    return f ? { ...f, file: m.file + look + bad } : null;
   }
   // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.
   ruin(r) {
@@ -363,8 +407,8 @@ export class Sprites {
   // A building that has suffered (tools/blender/hurt.py): bad is 1 for battered, 2 for broken; ways: how the neighbours of a wall stand.
   // Null while the picture is loading or when there is none: then the whole building is shown.
   hurt(e, variant, bad, open = false) {
-    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], m = this.hurtSheet(key);
-    if (!m) return null;
+    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], end = e.type === 'wall' && variant > 15 && this.wallEnd(key, e.owner, variant, bad); if (end) return end;
+    const m = this.hurtSheet(key); if (!m) return null;
     const n = m.frames.length;
     return this.site(m, e.owner, e.type === 'farm' ? bad - 1 : m.per ? (variant % (n / m.per)) * m.per + bad - 1 : bad - 1 + (open && n > 2 ? 2 : 0));
   }
@@ -427,7 +471,7 @@ export class Sprites {
     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n, m.frames.length - 1)], img = this.tintFrame(m.file, owner, sx, sy, sw, sh, m.pixel);
     return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel };
   }
-  treeKind(e) { const k = this.trees && e.tx !== undefined ? this.trees[e.ty * this.across + e.tx] : e.variant; return this.raw[(this.man.nodes[PICS[k]] || {}).file] ? k : e.variant; } // js/grove.js
+  treeKind(e) { const k = this.trees && e.tx !== undefined ? this.trees[e.ty * this.across + e.tx] : e.variant; return this.raw[(this.man.nodes[PICS[k]] || {}).file] ? k : [1, 5, 8].includes(e.variant) ? 9 : e.variant; } // js/grove.js
   // Rocks and fruit bushes stand in clusters, and each has three looks (stone, stone2, stone3), so that a row is not one picture again and again.
   nodeName(e) {
     if (e.type === 'tree') return PICS[this.treeKind(e)];
@@ -440,7 +484,7 @@ export class Sprites {
     let img = this.raw[m.file]; const off = e.type === 'tree' && e.tx !== undefined ? aside(e.tx, e.ty) : null; // a little beside the middle of its tile
     if (LOOK.outline) { const key = 'o|' + m.file; let q = this.tinted.get(key); if (!q) this.tinted.set(key, (q = { c: this.finish(img, m.pixel ? 0.5 * m.pixel : 1) })); q.used = this.now; img = q.c; }
     if (e.type === 'stone' && this.crag === 'basalt' && img) img = this.basalt(img, m.file);
-    return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax - (off ? off[0] * m.pixel : 0), ay: m.ay - (off ? off[1] * m.pixel : 0) };
+    return { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax - (off ? off[0] * m.pixel : 0), ay: m.ay - (off ? off[1] * m.pixel : 0), cut: LOOK.outline || !TREES[m.file.slice(0, -4)] ? null : TREES[m.file.slice(0, -4)].cut };
   }
 
   // In the Sahyadri every rock is black basalt: the pale one is darkened there.

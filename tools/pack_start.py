@@ -36,6 +36,15 @@ def soft(h, w, n=9):
     r = lambda m: np.clip(np.minimum(np.arange(m) + .5, m - np.arange(m) - .5) / n, 0, 1); q = np.minimum(r(h)[:, None], r(w)[None]); return (q * q * (3 - 2 * q))[..., None].astype(np.float32)
 
 
+def fits(g, F, x, y):
+    """Blender cuts a window off to whole pixels, now and then one further than glide.json says; then the houses behind the boat would jump. So: the place, at most one pixel away, where the window fits the still picture best."""
+    h, w = g.shape[:2]; e = {}
+    for a, b in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+        q = F[y + b:y + b + h, x + a:x + a + w]
+        if q.shape == g.shape: e[x + a, y + b] = float(np.minimum(np.abs(q - g), 12).mean())
+    return min(e, key=e.get) if e else (x, y)
+
+
 def view(t):
     W, H = SIZE[t]; far, near = (os.path.join(D, n + t + '.png') for n in ('far', 'near')); n = NAME[t]
     gone = [os.path.basename(f) for f in (far, near) if not os.path.exists(f)]; river = files('river' + t); rounds = {k: files(k + t) for k in ('lamps', 'diya')}; boat = files('glide' + t)
@@ -54,20 +63,23 @@ def view(t):
     fw += fw % 2; fh += fh % 2; count = len(at) if at else len(river); assert count % len(river) == 0, (count, len(river)); [print(n, k, 'has', len(q), 'of', len(river)) for k, q in rounds.items() if len(q) != len(river)]
     x, y, w, h = parts[0][1:]; near_ = N[y:y + h, x:x + w]; base = F[y:y + h, x:x + w]; edge = soft(rh, rw); film = [f for k in ('webm', 'mp4') for f in [os.path.join(OUT, n + '.' + k)]]
     raw = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (fw, fh), '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
-    pipe = [subprocess.Popen(raw + q + [f], stdin=subprocess.PIPE) for q, f in ((['-c:v', 'libvpx-vp9', '-crf', '30', '-b:v', '0', '-row-mt', '1', '-cpu-used', '2', '-g', '240'], film[0]), (['-c:v', 'libx264', '-crf', '21', '-preset', 'slow', '-g', '240', '-movflags', '+faststart'], film[1]))]
+    # Usual settings save on quiet water: it stands for some pictures, then jumps. These keep the small ripples going evenly; the mp4 does it best, so the page asks for it first. Only one key picture (-g): each further one makes the still houses twitch.
+    pipe = [subprocess.Popen(raw + q + [f], stdin=subprocess.PIPE) for q, f in ((['-c:v', 'libvpx-vp9', '-crf', '18', '-b:v', '0', '-lag-in-frames', '0', '-row-mt', '1', '-cpu-used', '2', '-g', '9999'], film[0]), (['-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-bf', '0', '-x264-params', 'mbtree=0:deadzone-inter=6:deadzone-intra=6:ipratio=1.1', '-g', '9999', '-movflags', '+faststart'], film[1]))]
     keep = [pix(Image.open(f).convert('RGB')) for f in river]; small = {}
     for k in ('lamps', 'diya'):
         if rounds[k]: _, a, b, c, d = next(p for p in parts if p[0] == k); small[k] = [over(F[b:b + d, a:a + c], pix(Image.open(f).convert('RGBA'))) for f in rounds[k]]
+    moved = 0
     for k in range(count):
         q = base.copy(); r = keep[k % len(river)]; yy, xx = ry - y, rx - x; q[yy:yy + rh, xx:xx + rw] = q[yy:yy + rh, xx:xx + rw] * (1 - edge) + r * edge
         if at and k in boat:
-            g = pix(Image.open(boat[k]).convert('RGB')); e = soft(*g.shape[:2]); a, b = at[k][0] - x, at[k][1] - y; q[b:b + g.shape[0], a:a + g.shape[1]] = q[b:b + g.shape[0], a:a + g.shape[1]] * (1 - e) + g * e
+            g = pix(Image.open(boat[k]).convert('RGB')); e = soft(*g.shape[:2]); a, b = fits(g, F, *at[k]); moved += (a, b) != tuple(at[k]); a -= x; b -= y; q[b:b + g.shape[0], a:a + g.shape[1]] = q[b:b + g.shape[0], a:a + g.shape[1]] * (1 - e) + g * e
         out = np.zeros((fh, fw, 3), np.float32); out[:h, :w] = over(q, near_)
         for (name, _, _, c, d), (a, b) in zip(parts[1:], put[1:]): out[b:b + d, a:a + c] = small[name][k % len(small[name])]
         z = np.clip(out + .5, 0, 255).astype(np.uint8).tobytes(); [p.stdin.write(z) for p in pipe]
     for p in pipe:
         p.stdin.close()
         if p.wait(): sys.exit('ffmpeg failed')
+    moved and print(n, 'boat:', moved, 'windows laid one pixel aside')
     print(n, 'film %dx%d' % (fw, fh), count / FPS, 's', *('%s %d kB' % (os.path.basename(f), os.path.getsize(f) // 1024) for f in sorted(glob.glob(os.path.join(OUT, n + '*')))))
     return dict(size=[still.width, still.height], film=[fw, fh], seconds=count / FPS, parts=[dict(name=p[0], cut=[*q, p[3], p[4]], at=[round(p[1] / W, 5), round(p[2] / H, 5), round(p[3] / W, 5), round(p[4] / H, 5)]) for p, q in zip(parts, put)])
 

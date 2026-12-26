@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "hotdish_story",
+   "parts": [
+    {
+     "picture": "hotdish_story_1",
+     "text": "You are <b>Chandragupta Maurya</b>. You are young, and nobody can say for certain where you come from. Your teacher Chanakya believes that you can bring down the Nanda king, the richest man in the world."
+    },
+    {
+     "picture": "hotdish_story_2",
+     "text": "You have gathered soldiers, forest people and men who once fought against Alexander. And because you are young, you have marched straight at the capital."
+    },
+    {
+     "picture": "hotdish_story_3",
+     "text": "In front of you is Pataliputra. Now the gates open, and the army that comes out does not end. Today you cannot win. You can still lose everything."
+    }
+   ]
+  }
+ ]
+}

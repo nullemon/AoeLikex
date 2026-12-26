@@ -1,7 +1,7 @@
 // Shivaji, The Storm: Umberkhind, early 1661. A long column in a waterless gorge. Facts and sources: docs/campaigns.md, section 6; the ground: docs/places/umberkhind.md.
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, leave, alive, atLeast, until } from './kit.js';
 import { many, far, know, ping, go, near, calm } from './pratap_land.js';
-import { begin, tiles } from './shivaji_land.js';
+import { begin, tiles, tough } from './shivaji_land.js';
 import gorge from '../lands/umberkhind.js';
 
 // The way of the column, measured from its beginning at the edge of the plateau: along(s) is the place after s tiles, d tiles to the left of it.
@@ -22,26 +22,27 @@ export const umberkhind = {
   places: { BLOCK, SPRING, TAIL, inside, stand: (k) => [along(BAR + 2), SPRING, TAIL, along(BAR + 9)][k] }, // for the practice players
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
   land: gorge.with({ woods: 'hills', starts: [M.Mouth, M.Foot], soil: [1.05, 0.9, 0.78], keep: () => true }),
-  story: 'Shaista Khan has sent an army down to the coast, and it has taken the small path through the forest so that nobody should see it. You have seen it. <b>Kartalab Khan</b> leads it. With him rides <b>Rai Bagan</b>, the Royal Tigress, a widow who commands her family’s troops and who has warned him about these woods. They are many times more than you. But the gorge is narrow, the stream is dry, and there is only one pool. You are <b>Shivaji Maharaj</b>. You need not kill this army. You only have to make it understand where it is.',
+  story: 'Shaista Khan has sent an army down to the coast, and it has taken the small path through the forest so that nobody should see it. You have seen it. <b>Kartalab Khan</b> leads it. With him rides <b>Rai Bagan</b>, the Royal Tigress, a widow who commands her family’s troops and who has warned him about these woods. They are many times more than you. But the gorge is a narrow valley between steep walls, the stream is dry, and there is only one pool. You are <b>Shivaji Maharaj</b>. You need not kill this army. You only have to make it understand where it is.',
   hint: 'Wait until the whole army is in the gorge. Then hold three places: the barrier, the pool and the way back.',
-  truth: '<b>What happened at Umberkhind:</b> Kartalab Khan was caught on the forest path between the hills and the coast. On the advice of Rai Bagan, it is told, he asked for terms, and Chhatrapati Shivaji Maharaj let the army go and kept its goods. Most accounts name 2 or 3 February 1661, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later. The story rests above all on a poem written at Shivaji Maharaj’s own court. The numbers differ widely: about 20,000 against a thousand or fewer is what the winning side and later writers say. The first edition of Jadunath Sarkar’s great book does not mention the battle; a later one does. How many died, nobody knows. Rai Bagan was Savitribai of Mahur, and her title means royal tigress; the emperor is said to have given it to her. That she and Kartalab Khan spoke of a lion’s forest is in the poem. The barrier, the one pool and the drums are ours.',
+  truth: '<b>What happened at Umberkhind:</b> Kartalab Khan was caught on the forest path between the hills and the coast. On the advice of Rai Bagan, it is told, he asked for peace, and Chhatrapati Shivaji Maharaj let the army go and kept its goods. Most accounts name 2 or 3 February 1661, some the middle of January, and one old chronicle sets a fight with Rai Bagan here ten years later. The story rests above all on a poem written at Shivaji Maharaj’s own court. The numbers differ widely: about 20,000 against a thousand or fewer is what the winning side and later writers say. The first edition of Jadunath Sarkar’s great book does not mention the battle; a later one does. How many died, nobody knows. Rai Bagan was Savitribai of Mahur, and her title means royal tigress; the emperor is said to have given it to her. That she and Kartalab Khan spoke of a lion’s forest is in the poem. The barrier, the one pool and the drums are ours.',
 
   setup(g) {
     begin(g, { s: FOOT + 1, sign: 0, heart: 100, held: [0, 0, 0], out: 0, said: 0, truce: 0, n: 0, dead: 0, carts: 0, push: 0, thirst: 0 }); g.players[0].age = 3; know(g, (x, y) => gorge.open(x, y) / 2);
     clear(g, (e) => { for (let s = 0; s < BAR + 4; s += 1.5) if (far(e, along(s)) < 2.6) return true; return far(e, SPRING) < 3 || far(e, BLOCK) < 6; });
-    for (const [x, y] of barrier()) if (g.canPlace(0, 'wall', x, y, true)) { const w = g.addBuilding('wall', 0, x, y, true); w.style = 1; w.maxHp = w.hp = 260; w.log = 1; }
+    for (const [x, y] of barrier()) if (g.canPlace(0, 'wall', x, y, true)) { const w = g.addBuilding('wall', 0, x, y, true); w.style = 7; w.maxHp = w.hp = 260; w.log = 1; }
     PARTS.forEach((men, k) => {
       const at = along(Math.max(1, g.task.s - k * GAP)); for (const [type, n] of Object.entries(men)) for (const u of put(g, type, 1, at.x, at.y, many(g, n), 3)) { u.part = k; u.hp = Math.round(u.maxHp * WEARY); }
       if (k === 2) for (let q = 0; q < 4; q++) { const p = along(g.task.s - k * GAP - 3 + q * 2, q % 2 ? 1 : -1); for (const type of ['supplycart', 'carter']) for (const u of put(g, type, 1, p.x, p.y)) { u.fled = true; u.part = k; u.lag = 3 - q * 2; } }
       if (k === 4) { put(g, 'kartalabkhan', 1, at.x, at.y)[0].part = k; const [r] = put(g, 'raibagan', 1, at.x + 1, at.y); r.part = k; r.fled = true; }
     });
     const band = (k, p, type, n) => { for (const u of put(g, type, 0, p.x, p.y, n, 4)) u.band = k; };
-    put(g, 'shivaji', 0, along(BAR + 3).x, along(BAR + 3).y); band(1, along(BAR + 4, 2), 'mavala', 12); band(1, along(BAR + 5, -3), 'archer', 7);
+    put(g, 'shivaji', 0, along(BAR + 3).x, along(BAR + 3).y); { const p = along(BAR + 4, 2); band(1, p, 'pattabaz', 4); band(1, { x: p.x, y: p.y + 1 }, 'mavala', 8); } band(1, along(BAR + 5, -3), 'archer', 7);
     band(2, along(BAR - 13, 9), 'mavala', 10); band(3, along(BAR - 16, -9), 'mavala', 10); band(4, tiles([66, 38]), 'mavala', 12); band(4, tiles([66, 41]), 'archer', 5); band(3, along(BAR - 11, -9), 'archer', 7);
     g.task.n = soldiers(g, 0).length; g.task.m = soldiers(g, 1).length;
   },
 
   judge(g) {
+    tough(g, 1.15);
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 70; mend(g);
     const lady = mine(g, 1, 'raibagan')[0], train = mine(g, 1).filter((u) => u.type === 'supplycart' || u.type === 'carter');
     if (!S) { T.end = 'fallen'; g.over = 'defeat'; return; }
@@ -67,7 +68,7 @@ export const umberkhind = {
     mines.forEach((v, k) => { if (v !== T.held[k]) { T.held[k] = v; ping(g, [BLOCK, SPRING, TAIL][k]); say(g, v ? ['The barrier is held.', 'The pool is yours. They will have to fight for every sip.', 'The way back is shut. Now they are in the trap.'][k] : ['Too few men at the barrier!', 'They are at the pool, and drinking!', 'The way back is open again!'][k], !v); } });
     const parts = [0, 1, 2, 3, 4].filter((k) => foes.some((u) => u.part === k && g.time - (u.lastHit || -99) < 5)).length, sum = mines[0] + mines[1] + mines[2];
     T.thirst = mines[1] ? Math.min(60, T.thirst + dt) : Math.max(0, T.thirst - dt * 2);
-    let drain = [0, 0.16, 0.42, 0.72][sum] + (parts > 2 ? 0.14 : 0) + (T.thirst > 40 ? 0.2 : 0); drain *= 0.3 + 0.14 * T.inn; if (!sum) drain = -0.35; // whoever is still up on the path knows that help is near
+    let drain = [0, 0.16, 0.42, 0.72][sum] + (parts > 2 ? 0.14 : 0) + (T.thirst > 40 ? 0.2 : 0); drain *= Math.max(0.08, (T.inn - 1) * 0.25); if (!sum) drain = -0.35; // whoever is still up on the path knows that help is near
     const fallen = T.m - T.out - foes.length; drain = drain * dt + Math.max(0, fallen - T.dead) * 0.3; T.dead = Math.max(T.dead, fallen);
     for (const c of train) if (c.type === 'supplycart' && !c.taken && us.some((u) => far(u, c) < 2.2) && !foes.some((u) => far(u, c) < 4)) { c.taken = 1; T.carts++; drain += 3; ping(g, c); if (T.carts < 2) say(g, 'A cart is yours. The drivers run into the forest, and nobody runs after them.'); for (const d of train) if (d.type === 'carter' && far(d, c) < 5 && !d.off) { d.off = 1; break; } }
     for (const d of train) { if (d.off) { const p = along(FOOT - 6); if (far(d, p) < 3) leave(g, d); else go(g, [d], p); } else still(d); }

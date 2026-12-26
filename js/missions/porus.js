@@ -1,5 +1,5 @@
 // The campaign of Porus. Facts and sources: docs/eras.md and docs/campaigns.md.
-import { O, put, raise, mend, mine, clock } from './kit.js';
+import { O, put, raise, mend, mine, clock, alive } from './kit.js';
 import { rich } from './riches.js';
 import country from '../lands/hydaspes.js';
 
@@ -105,6 +105,7 @@ export const hydaspes = {
     if (weak && !T.weak) say('King Porus is badly wounded. Pull him out of the fight!', true);
     T.weak = !!weak;
     if (T.prince && !mine(g, 0, 'prince').length) { T.prince = false; say('The prince has fallen beside his chariot.', true); }
+    for (const u of mine(g, 0, 'porus')) u.crown = 1; // see hero() in kit.js
     if (!mine(g, 0, 'porus').length) { T.end = 'porus'; g.over = 'defeat'; }
     else if (!g.ents.some((e) => !e.dead && e.owner === 0 && e.type === 'town')) { T.end = 'camp'; g.over = 'defeat'; }
     else if (T.last && mine(g, 1).filter((u) => !u.fled).length <= 2) g.over = 'victory';
@@ -118,10 +119,11 @@ export const hydaspes = {
       w ? `Next crossing in ${clock(Math.max(0, w.t - g.time))}` : `Break the last attack: ${left} left`,
     ];
   },
+  risks: (g) => { const w = LANDINGS[g.task.next]; return [alive('Royal Hall', g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town')), w && { text: `Next crossing ${clock(Math.max(0, w.t - g.time))}` }]; },
   // How dark and wet it is, 0 to 1: the storm of the crossing blows over in the first minutes.
   storm(g) { return Math.max(0, Math.min(1, (260 - g.time) / 120)); },
 
-  truth: '<b>What happened in 326 BCE:</b> King Porus lost the battle, but not his kingdom. His son was among the dead, his chariots bogged down in the wet clay. He himself fought on from his elephant until he was wounded in the shoulder. Asked how he wished to be treated, he answered: in a kingly way. Alexander gave him back his realm and added a larger country to it. The Greek writers who tell us this wrote centuries later, and their numbers disagree. Where it was is disputed too: the headland at Jalalpur and the crossing at Haranpur, a night’s march apart, fit the story well, but the river has moved since, and some look for the place nearer to the town of Jhelum.',
+  truth: '<b>What happened in 326 BCE:</b> King Porus lost the battle, but not his kingdom. His son was among the dead, and his chariots had stuck fast in the wet mud. He himself fought on from his elephant until he was wounded in the shoulder. Asked how he wished to be treated, he answered: in a kingly way. Alexander gave him back his realm and added a larger country to it. The Greek writers who tell us this wrote centuries later, and their numbers disagree. Where it was is disputed too: the headland at Jalalpur and the crossing at Haranpur, a night’s march apart, fit the story well, but the river has moved since, and some look for the place nearer to the town of Jhelum.',
   ending(g) {
     if (g.over === 'victory') return ['The bank is held', 'Alexander’s last crossing has failed. He sends a man to ask for peace, one king to another.'];
     return g.task.end === 'camp' ? ['The camp is lost', 'Macedonian pikes stand around the Royal Hall.'] : ['King Porus has fallen', 'The great elephant sinks to its knees, and the line breaks.'];

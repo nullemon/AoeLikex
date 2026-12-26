@@ -4,7 +4,7 @@
   "nr": 1,
   "title": "The Elephants of Toramana",
   "when": "Malwa, about 515",
-  "story": "You are <b>King Prakashadharma</b>, ruler of a small land around Dashapura in Malwa. Nobody expects much from you. Toramana, king of the Hunas, has beaten far greater rulers, and half of the north obeys him. Now he is coming to you. He has learnt to love what Indian kings love: at the head of his army walk war elephants, with gold on their foreheads. You have looked at them for a long time. An elephant does not ask who its king is. It listens to the man on its neck.",
+  "story": "<b>King Prakashadharma</b> was the ruler of a small land around Dashapura in Malwa. Nobody expected much from him. Toramana, king of the Hunas, had beaten far greater rulers, and half of the north obeyed him. Now he was coming to Malwa. He had learnt to love what Indian kings love: at the head of his army walked war elephants, with gold on their foreheads. King Prakashadharma had looked at them for a long time. An elephant does not ask who its king is. It listens to the man on its neck.",
   "hint": "Drive the riders away from the elephants first, then surround the elephants and lead them home alive.",
   "goals": [
    "Capture four of Toramana’s elephants alive",
@@ -20,8 +20,8 @@
    "Four elephants. They are eating our sugar cane.",
    "Toramana is leaving. He looks back once."
   ],
-  "won": "Toramana is gone, and his elephants are standing in your river and splashing. Now everybody knows where Malwa is.",
-  "lost": "Toramana has kept his elephants, and you have lost your army. Get the riders away first, and be patient.",
+  "won": "Toramana was gone, and his elephants were standing in the river of Malwa and splashing. Now everybody knew where Malwa was.",
+  "lost": "Toramana had kept his elephants, and the king had lost his army. Get the riders away first, and be patient.",
   "truth": "<b>What happened about 515:</b> for a long time nobody knew. In 1983 a stone was found at Risthal, near Mandsaur. It says that King Prakashadharma beat Toramana and made his title of a great king an empty word. It also speaks of captured elephants, from whose tusks he had seats made as gifts. We tell that here, and leave it out of the game. Toramana was no mere robber: coins and other stones show him as a king with governors and scribes. Until that stone was found, the man who beat him was only a name.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Sondani",
@@ -41,25 +41,25 @@
   "nr": 2,
   "title": "Three Friends and One Enemy",
   "when": "Malwa, about 528",
-  "story": "Toramana’s son Mihirakula has come back with more riders than his father ever had. Alone you cannot stop him. You are <b>King Yashodharman</b> of Malwa, and you have written to three neighbours. All three have come, and each of them wants something. One wants his villages guarded. One wants the place of honour on the right. The third wants to go home before the rains. If you forget one of them, he will leave in the middle of the battle. Remember all three, and then look to the enemy.",
+  "story": "Toramana’s son Mihirakula had come back with more riders than his father ever had. Malwa alone could not stop him. <b>King Yashodharman</b> of Malwa had written to three neighbours. All three had come, and each of them wanted something. One wanted his villages guarded. One wanted the place of honour on the right. The third wanted to go home before the rains. If one of them was forgotten, he would leave in the middle of the battle. Remember all three, and then look to the enemy.",
   "hint": "Give each ally what he asked for before the battle, and keep Mihirakula busy until all three attack together.",
   "goals": [
-   "Keep three allies on your side",
+   "Keep three allies on King Yashodharman’s side",
    "Drive Mihirakula from Malwa",
    "Keep King Yashodharman alive"
   ],
   "messages": [
    "Three camps beside ours, with three different flags.",
    "The first ally asks: who is guarding my villages?",
-   "The second is standing on the left. He is looking at you angrily.",
+   "The second is standing on the left. He is looking at the king angrily.",
    "Clouds in the west. The third ally is packing already. Hurry!",
    "Mihirakula’s riders are coming. Hold the line!",
    "All three are ready. Now, together!",
    "Mihirakula is bowing his head. Let him go."
   ],
-  "won": "Mihirakula has bowed before you. By evening your three friends are already arguing about who did the most.",
-  "lost": "An ally has gone home, and through the gap came the riders. Ask each of them what he wants, and do not forget it.",
-  "truth": "<b>What happened about 528:</b> two tall stone pillars at Sondani, near Mandsaur, say that Mihirakula had to bow his head before King Yashodharman. They say much more: that he ruled from the Himalaya to the sea. That is surely too much. After some ten years nothing more is heard of his empire. The Chinese traveller Xuanzang, a hundred years later, gives the victory to another king, Baladitya, whose mother asked him to spare the prisoner. Mihirakula went to Kashmir and ruled there. Books call him cruel. They were all written by people who had suffered from him, or who had heard of it.",
+  "won": "Mihirakula had bowed before King Yashodharman. By evening the king’s three friends were already arguing about who had done the most.",
+  "lost": "An ally had gone home, and through the gap came the riders. Ask each of them what he wants, and do not forget it.",
+  "truth": "<b>What happened about 528:</b> two tall stone pillars at Sondani, near Mandsaur, say that Mihirakula had to bow his head before King Yashodharman. They say much more: that he ruled from the Himalaya to the sea. That is surely too much. After some ten years nothing more is heard of his empire. The Chinese traveller Xuanzang, a hundred years later, gives the victory to another king, Baladitya, whose mother asked him to spare the prisoner. Mihirakula went to Kashmir and ruled there. Books call him cruel. They were all written by his enemies, or long after his time.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Sondani",
    "https://en.wikipedia.org/wiki/Yashodharman"

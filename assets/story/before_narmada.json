@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "narmada_story",
+   "parts": [
+    {
+     "picture": "narmada_story_1",
+     "text": "You are <b>Pulakeshin II</b>, king of the Chalukyas and lord of the Deccan. North of you rules Samrat Harsha. Many kings have bowed to him, and now he comes for the south."
+    },
+    {
+     "picture": "narmada_story_2",
+     "text": "Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada. He has more men than you, and he can choose his road. But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths."
+    },
+    {
+     "picture": "narmada_story_3",
+     "text": "Leave a few men at every pass, and keep the rest together where they can reach all three. And do not believe every cloud of dust."
+    }
+   ]
+  }
+ ]
+}

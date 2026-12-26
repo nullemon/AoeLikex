@@ -1,5 +1,7 @@
 // The light of the great men: a narrow golden line round the figure of a hero and a faint light on the ground under him, breathing slowly.
 // A leader of the enemy has the same in dim copper. Both lie behind the figure, so that its picture and its shadow stay as they are.
+import { faceOf } from './data.js';
+
 const RIM = 7, BREATH = 3.2; // width of the line in pixels of the picture; seconds of one breath
 const LIGHTS = {
   gold: { rim: [[255, 240, 165, 255], [255, 222, 105, 250], [255, 200, 70, 190], [255, 190, 60, 130], [255, 180, 50, 85], [255, 175, 45, 48], [255, 170, 40, 20]], ground: '255,214,105', deep: 0.9 },
@@ -36,9 +38,9 @@ function poolOf(light) {
 
 const breath = (e, time) => 0.9 + 0.1 * Math.sin((time / BREATH + e.id * 0.37) * Math.PI * 2);
 
-// On the ground, before anybody is drawn.
-export function groundLight(ctx, list, time) {
-  for (const e of list) if (shines(e)) {
+// On the ground, before anybody is drawn. A hero who has just come and whose pictures are still being unpacked has no light yet: never a glow without its man.
+export function groundLight(R, ctx, list, time) {
+  for (const e of list) if (shines(e) && R.sprites.there(faceOf(e))) {
     const light = lightOf(e), r = (24 + e.def.radius * 26) * (0.97 + 0.03 * breath(e, time));
     ctx.globalAlpha = LIGHTS[light].deep * breath(e, time);
     ctx.drawImage(poolOf(light), e.sx - r, e.sy - r / 2, r * 2, r);

@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "hinduvat_story",
+   "parts": [
+    {
+     "picture": "hinduvat_story_1",
+     "text": "You are <b>Hammir Dev Chauhan</b>. Muhammad Shah and his brother have come to you with their men. They are Mongol soldiers from far away, and they rose against the generals of Delhi. Ulugh Khan, the Sultan’s brother, asks you as a friendly king to kill them."
+    },
+    {
+     "picture": "hinduvat_story_2",
+     "text": "Your ministers think that the kingdom is worth more than a few strangers. You have said that they are your guests. So now there is war."
+    },
+    {
+     "picture": "hinduvat_story_3",
+     "text": "Hold the pass of Hinduvat with them. Your general Bhimasimha left the height to fight below, and he is dead."
+    }
+   ]
+  }
+ ]
+}

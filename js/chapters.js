@@ -54,6 +54,16 @@ export function chooser(app) {
   const go = (d) => { const s = size(); list.scrollTo({ top: (Math.round(list.scrollTop / s) + d * Math.max(1, Math.round((list.clientHeight + 4) / s))) * s }); };
   $('legend-back').onclick = () => go(-1); $('legend-on').onclick = () => go(1);
   list.addEventListener('scroll', count); new ResizeObserver(fit).observe($('battles'));
+  // The text beside the list: only whole lines are shown, and an arrow where it goes on below. Nothing else on the sheet moves for it.
+  const lede = $('start-lede'), below = document.createElement('button'); below.type = 'button'; below.id = 'lede-on'; below.hidden = true; below.setAttribute('aria-label', 'Read on'); lede.parentNode.append(below);
+  const lineOf = () => parseFloat(getComputedStyle(lede).lineHeight) || 20;
+  const read = () => {
+    const h = lede.clientHeight, l = lineOf(), t = lede.scrollTop, long = h > 0 && lede.scrollHeight > h + 3, more = long && t + h < lede.scrollHeight - 3, rest = (x) => { const r = x % l; return r < 1 || l - r < 1 ? 0 : r; };
+    below.hidden = !more; lede.classList.toggle('long', long); if (!long) return;
+    for (const [k, v] of [['--a', (t > 3 && rest(t) ? l - rest(t) : 0) + 'px'], ['--b', (more ? rest(t + h) : 0) + 'px'], ['--above', t > 3 ? 0.35 : 1], ['--below', more ? 0.35 : 1]]) lede.style.setProperty(k, v);
+  };
+  below.onclick = () => { const l = lineOf(), to = Math.round(lede.scrollTop / l) + Math.max(1, Math.floor(lede.clientHeight / l) - 2); lede.scrollTo({ top: to * l, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  lede.addEventListener('scroll', read); new ResizeObserver(read).observe(lede); new MutationObserver(read).observe(lede, { childList: true, characterData: true, subtree: true });
   const show = (b) => { if (b && b.offsetTop + b.offsetHeight > list.scrollTop + list.clientHeight || b && b.offsetTop < list.scrollTop) list.scrollTop = b.offsetTop; };
 
   const legends = () => {
@@ -85,7 +95,7 @@ export function chooser(app) {
   let from = null; try { from = sessionStorage.getItem(BACK); sessionStorage.removeItem(BACK); } catch (e) { /* storage unavailable */ }
   const at = from && find(from);
   if (at) { const id = isOpen(at.campaign, at.n) ? (following(from) && won(from) && !won(following(from).id) ? following(from).id : from) : current(at.campaign).id; chapters(at.campaign, id); tell(id); }
-  document.fonts.ready.then(fit);
+  document.fonts.ready.then(() => { fit(); read(); });
 }
 
 // Called when the menu is left for: the battle one was in.

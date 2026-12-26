@@ -4,7 +4,7 @@ import { TILE_W, TILE_H } from './data.js';
 import { LEAN } from './sheets.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, DX = 0.28, DY = -0.60; // how far a shadow reaches for each tile of height, along the two sides of the map
-const HIGH = { 1: 1.25, 2: 1.5, 3: 1.6, 4: 1.7 }, THICK = { 1: 0.2, 2: 0.4, 3: 0.43, 4: 0.43 }, GATE = { 1: 1.9, 2: 2.1, 3: 2.05 }; // by age; the gate of the fourth age has its shadow in the picture
+const HIGH = { 1: 1.25, 2: 1.5, 3: 1.6, 4: 1.7, 5: 1.6, 7: 1.0 }, THICK = { 1: 0.2, 2: 0.4, 3: 0.43, 4: 0.43, 5: 0.43, 7: 0.3 }, GATE = { 1: 1.9, 2: 2.1, 3: 2.05 }; // by age; the gate of the fourth age has its shadow in the picture
 
 // one block x0..x1, y0..y1 of height h: its foot and all the ground behind it that lies in the dark, always wound the same way round, so that blocks may overlap
 function block(ctx, x0, y0, x1, y1, h) {
@@ -12,7 +12,7 @@ function block(ctx, x0, y0, x1, y1, h) {
   to(x0, y1, true); to(x1, y1); to(x1 + a, y1 + b); to(x1 + a, y0 + b); to(x0 + a, y0 + b); to(x0, y0); ctx.closePath();
 }
 
-// ways(e): how the neighbours of a piece of wall stand (1 west, 2 east, 4 north, 8 south, added up); age(e): the style it is built in
+// ways(e): how the neighbours of a piece of wall stand (1 west, 2 east, 4 north, 8 south, added up; 16 more: it ends there in open ground); age(e): the style it is built in
 export function wallShade(ctx, list, ways, age) {
   const all = list.filter((e) => e.kind === 'building' && !e.dead && (e.type === 'wall' || e.def.door));
   if (!all.length) return;
@@ -22,7 +22,11 @@ export function wallShade(ctx, list, ways, age) {
     for (const e of all) {
       const y = age(e), grown = e.built ? 1 : 0.15 + 0.85 * (e.progress || 0);
       if (e.type === 'wall') {
-        const m = ways(e), t = (THICK[y] || 0.4) + more, h = HIGH[y] * grown + more, x = e.x, z = e.y;
+        const m = ways(e) & (y === 7 ? 15 : 31), t = (THICK[y] || 0.4) + more, h = HIGH[y] * grown + more, x = e.x, z = e.y;
+        if (m & 16) { // it runs out in steps
+          for (const [to, k] of [[-0.12, 1], [0.12, 0.62], [t, 0.28]]) if (m & 3) block(ctx, m & 1 ? x - 0.5 : x - to, z - t, m & 1 ? x + to : x + 0.5, z + t, h * k); else block(ctx, x - t, m & 4 ? z - 0.5 : z - to, x + t, m & 4 ? z + to : z + 0.5, h * k);
+          continue;
+        }
         if (m & 3 || !(m & 12)) block(ctx, m & 1 ? x - 0.5 : x - t, z - t, m & 2 ? x + 0.5 : x + t, z + t, h);
         if (m & 12) block(ctx, x - t, m & 4 ? z - 0.5 : z - t, x + t, m & 8 ? z + 0.5 : z + t, h);
       } else if (GATE[y] && e.built) { // (the pictures of its building site have their own)

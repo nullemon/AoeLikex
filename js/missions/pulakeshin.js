@@ -4,8 +4,9 @@
 import { UNITS } from '../data.js';
 import country from '../lands/narmada.js';
 import ravine from '../lands/vatapi.js';
+export { puri } from './pulakeshin_puri.js';
 export { uncle, VILLAGES, STORE, TENTS } from './pulakeshin_early.js';
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, lives, health, hero, hunt, leave } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, lives, health, hero, hunt, leave, alive, atLeast, until } from './kit.js';
 import { many, far, begin, know, mapped, ping, near, go, spot, calm, cheer, groves } from './pratap_land.js';
 
 const M = country.marks, at = (name, dx = 0, dy = 0) => spot(M[name][0] + dx, M[name][1] + dy);
@@ -25,20 +26,20 @@ const DAYS = [
 const fewer = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.91 : n); // at Vatapi the hard level is hard enough
 const ALLOWED = { easy: 16, standard: 11, hard: 11 };
 
-// The town on the river: rows of houses along two lanes down to the bank, the market in the middle
-const MAHISHMATI = [['house', 37, 64], ['house', 40, 63], ['house', 43, 63], ['house', 46, 63], ['house', 49, 61], ['storehouse', 49, 64], ['house', 37, 67], ['market', 40, 66], ['house', 46, 66], ['house', 37, 70], ['house', 40, 70], ['house', 43, 72], ['house', 46, 69], ['house', 37, 73], ['house', 40, 73]];
+// The town on the river: rows of houses along a street, a second one that crosses it and goes down to the bank, and the market at the corner
+const MAHISHMATI = [['house', 35, 65], ['house', 38, 65], ['house', 41, 65], ['house', 45, 65], ['house', 48, 65], ['house', 38, 61], ['house', 41, 61], ['house', 45, 61], ['house', 49, 61], ['house', 38, 69], ['house', 41, 69], ['market', 45, 69], ['storehouse', 49, 70], ['house', 38, 73], ['house', 41, 73]];
 
 // Elephants in the pass
 const steep = {}, clumsy = (type) => (steep[type] ||= { ...UNITS[type], name: UNITS[type].hero ? UNITS[type].name : `${UNITS[type].name}, on the steep path`, atk: UNITS[type].atk * 0.5, armor: -4, cooldown: UNITS[type].cooldown * 1.4, speed: UNITS[type].speed * 0.7 });
 const listed = (men) => { const n = Object.entries(men).filter(([k]) => k !== 'harsha').reduce((s, [, m]) => s + m, 0); return men.harsha ? 'Harsha himself, with elephants and his guard' : men.elephant ? 'elephants, and men on foot around them' : n < 6 ? 'only a few riders, dragging branches behind them. It is a trick' : men.horseman ? 'many riders' : 'a column of spears and bows'; };
 
 export const narmada = {
-  names: ['Chalukyas', 'Harsha'], flags: ['chalukya', 'harsha'], weather: 'fair', nobuild: true, notrain: true,
+  names: ['Chalukyas', 'Harsha'], flags: ['chalukya', 'harsha'], weather: 'fair', nobuild: true, notrain: true, folk: true,
   land: country.with({
     woods: 'hills', starts: [M.Camp, M.TopM], soil: [0.98, 0.94, 0.88], grow: groves(country),
-    sights: [['cart', M.Camp[0] + 3.5, M.Camp[1] - 5.5], ['cow2', M.Camp[0] + 5.1, M.Camp[1] - 4.4], ['well', 44.5, 66.5], ['haystack', 43.5, 69.5], ['peafan', 56.5, 47.5]],
+    sights: [['cart', M.Camp[0] + 3.5, M.Camp[1] - 5.5], ['cow2', M.Camp[0] + 5.1, M.Camp[1] - 4.4], ['well', 43.9, 67.9], ['haystack', 35.4, 70.6], ['peafan', 56.5, 47.5]],
   }),
-  story: 'You are <b>Pulakeshin II</b>, king of the Chalukyas and lord of the Deccan. North of you rules Harsha. Many kings have bowed to him, and now he comes for the south. Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada. He has more men than you, and he can choose his road. But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths. Leave a few men at every pass, and keep the rest together where they can reach all three. And do not believe every cloud of dust.',
+  story: 'You are <b>Pulakeshin II</b>, king of the Chalukyas and lord of the Deccan. North of you rules Samrat Harsha. Many kings have bowed to him, and now he comes for the south. Between his army and yours stand the Vindhya hills, and three passes lead through them down to the river Narmada. He has more men than you, and he can choose his road. But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths. Leave a few men at every pass, and keep the rest together where they can reach all three. And do not believe every cloud of dust.',
   hint: 'Keep a few men at each pass to see who is coming. Meet the real attacks on the steep path.',
 
   setup(g) {
@@ -101,8 +102,9 @@ export const narmada = {
     if (H) out.push(`Turn Harsha back${health(H)}`); out.push(`Keep Pulakeshin II alive${health(P)}`);
     return out;
   },
+  risks: (g) => { const T = g.task, most = ALLOWED[g.difficulty]; return [{ text: `Over the river ${T.over} of ${most}`, bad: T.over > most * 0.6 }, alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), atLeast(soldiers(g, 0).length, 6, true)]; },
 
-  truth: '<b>What happened on the Narmada:</b> Harsha, the most powerful king of the north, came as far as the river and had to turn back. Pulakeshin’s own poet Ravikirti wrote it on a wall at Aihole: Harsha’s elephants fell, and his joy melted away in fear. It is a play on words, for the name Harsha means joy. That is the poem of a winner. But the pilgrim Xuanzang, who was Harsha’s guest and admired him, also writes that he could not subdue the people of Maharashtra. Harsha’s own poet says nothing of it. Where on the river it happened nobody knows, and the year is disputed: some say the winter of 618, others about 612. The poem can also be read to say that Pulakeshin then tried to cross the hills himself, and could not. One reading of the pilgrim’s words even has Harsha win a second battle. In the end the river stayed the border between them. The place at Maheshwar and the three passes are ours.',
+  truth: '<b>What happened on the Narmada:</b> Samrat Harsha, the most powerful king of the north, came as far as the river and had to turn back. Pulakeshin II’s own poet Ravikirti wrote it on a wall at Aihole: Harsha’s elephants fell, and his joy melted away in fear. It is a play on words, for the name Harsha means joy. That is the poem of a winner. But the pilgrim Xuanzang, who was Harsha’s guest and admired him, also writes that he could not subdue the people of Maharashtra. Harsha’s own poet says nothing of it. Where on the river it happened nobody knows, and the year is disputed: some say the winter of 618, others about 612. The poem can also be read to say that Pulakeshin II then tried to cross the hills himself, and could not. One reading of the pilgrim’s words even has Harsha win a second battle. In the end the river stayed the border between them. The place at Maheshwar and the three passes are ours.',
   ending(g) {
     const e = g.task.end;
     if (g.over === 'victory') return ['Harsha turns back', 'His elephants lie on the steep paths, and the greatest king of the north goes home. This river is the border.'];
@@ -111,7 +113,7 @@ export const narmada = {
 };
 
 // ================================================================ Vatapi, 642
-// The real ground, docs/places/vatapi.md: the town at the mouth of a ravine between two rocky hills, the lake behind it. What is new here: whoever stands on a hill shoots further, down into the streets;
+// The real ground, docs/places/vatapi.md: the town at the mouth of a narrow valley between two rocky hills, the lake behind it. What is new here: whoever stands on a hill shoots further, down into the streets;
 // each hill has a way up from the town and another from behind. By day they come, by night you go: a fire on the road sees far, but none burns below the southern hill.
 const V = ravine.marks, here = (name, dx = 0, dy = 0) => spot(V[name][0] + dx, V[name][1] + dy);
 export const HILLS = [{ name: 'the northern hill', top: spot(30.5, 27), back: spot(32, 22.5), foot: here('NorthBack'), r: 6 }, { name: 'the southern hill', top: spot(50, 33.5), back: spot(52, 39), foot: here('SouthFoot'), r: 6 }];
@@ -125,7 +127,8 @@ const VATAPI = [
   ['market', 25, 37], ['house', 29, 36], ['house', 32, 36], ['house', 26, 34], ['house', 22, 38], ['house', 22, 35], ['storehouse', 19, 37], // under the northern hill
   ['tower', 28, 27], ['tower', 48, 36], ['tower', 52, 30], // the fort on the hills
 ];
-const WALLS = [[22, 49, 28, 49], [37, 49, 43, 49], [29, 22, 30, 22], [33, 22, 34, 22], [26, 28, 26, 31], [27, 31, 31, 31], [49, 39, 50, 39], [53, 39, 54, 39], [46, 36, 47, 37], [47, 29, 53, 29]]; // the town wall towards the plain; on each hill a run of wall along the edge, and one with a gap across the way up from behind
+const WALLS = [[22, 49, 28, 49], [37, 49, 43, 49], [29, 22, 30, 22], [33, 22, 34, 22], [26, 28, 26, 31], [27, 31, 31, 31], [49, 39, 50, 39], [53, 39, 54, 39], [46, 29, 53, 29]]; // the town wall towards the plain; on each hill a run of wall along the edge, and one with a gap across the way up from behind
+const ROCKS = [[24, 22, 28, 22], [35, 22, 39, 22], [23, 31, 28, 31], [44, 29, 58, 29], [43, 39, 58, 39]]; // from there the walls run on over the bare rock, where nobody can walk
 const DUSK = 350, NIGHT = 150, GRACE = 16, STREETS = 26, FIRESEES = 10;
 // By day. to: 0 the northern hill, 1 the southern hill, 2 the town
 const BLOWS = [
@@ -140,9 +143,9 @@ const swift = { ...UNITS.paranjothi, speed: 4.4 }; // warned in time, he is brou
 const night = (g) => g.time > DUSK;
 
 export const vatapi = {
-  names: ['Chalukyas', 'Pallavas'], flags: ['chalukya', 'pallava'], weather: 'fair', nobuild: true, notrain: true,
+  names: ['Chalukyas', 'Pallavas'], flags: ['chalukya', 'pallava'], weather: 'fair', folk: true, nobuild: true, notrain: true,
   land: ravine.with({ woods: 'hills', wells: 0, starts: [V.Town, V.Camp], soil: [1.05, 0.93, 0.84], grow: groves(ravine), sights: [['well', 29.5, 40.5], ['cart', 36.5, 41.5], ['cow2', 19.5, 41.5], ['haystack', 18.5, 43.5], ['haystack', 17.5, 40.5], ['peafan', 41.5, 34.5]] }),
-  story: 'You are <b>Pulakeshin II</b>, and you have been king for more than thirty years. You once humbled the Pallavas before Kanchi. Then you marched there again, and three times they threw you back. Now they have followed you home. Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left. The town lies at the mouth of a ravine between two rocky hills, and behind it is the lake. Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night your men know the paths, and his do not.',
+  story: 'You are <b>Pulakeshin II</b>, and you have been king for more than thirty years. You once drove the Pallavas back to the walls of Kanchi. Then you marched there again, and three times they threw you back. Now they have followed you home. Their general Paranjothi stands on the plain before Vatapi, your capital, with more men than you have left. The town lies at the mouth of a narrow valley between two rocky hills, and behind it is the lake. Whoever holds the hills looks down into the streets. Hold both hills and the town until dark. At night your men know the paths, and his do not.',
   hint: 'Archers shoot further from the hills. Hold both. After dark, go down from the southern hill to his camp.',
 
   setup(g) {
@@ -150,6 +153,8 @@ export const vatapi = {
     clear(g, (e) => HILLS.some((h) => far(e, h.top) < 4 || far(e, h.back) < 2.5) || (far(e, TOWN) < 12 && e.x > O + 18) || far(e, CAMP) < 6 || FIRES.some((f) => far(e, f) < 3));
     for (const [k, x, y] of VATAPI) calm(raise(g, k, 0, O + x, O + y));
     for (const [x, y, x1, y1] of WALLS) for (let j = y; j <= y1; j++) for (let i = x; i <= x1; i++) if (g.canPlace(0, 'wall', O + i, O + j, true)) calm(g.addBuilding('wall', 0, O + i, O + j, true));
+    const rocks = ROCKS.flatMap(([x, y, x1]) => Array.from({ length: x1 - x + 1 }, (_, i) => [O + x + i, O + y])).filter(([x, y]) => { const e = g.byId.get(g.map.occ[g.map.idx(x, y)]); return g.map.block[g.map.idx(x, y)] && (!e || e.kind === 'node'); });
+    clear(g, (e) => rocks.some(([x, y]) => Math.abs(e.x - x - 0.5) < 1.2 && Math.abs(e.y - y - 0.5) < 1.2)); for (const [x, y] of rocks) calm(g.addBuilding('wall', 0, x, y, true));
     for (const [dx, dy] of [[-3, 1], [2, -3], [3, 2], [-1, 5], [-5, -3]]) { const b = calm(raise(g, 'camp', 1, Math.floor(CAMP.x + dx), Math.floor(CAMP.y + dy))); if (b) b.seen = true; }
     for (const h of HILLS) { put(g, 'spearman', 0, h.top.x, h.top.y - 2, 7, 4); put(g, 'archer', 0, h.top.x, h.top.y + 1, 7, 4); }
     const P = put(g, 'pulakeshin', 0, TOWN.x, TOWN.y)[0]; P.umbrella = true;
@@ -228,8 +233,9 @@ export const vatapi = {
     HILLS.forEach((h, k) => { const name = h.name[0].toUpperCase() + h.name.slice(1); if (T.held[k]) out.push({ text: `${name} is lost. Take it back`, bad: true }); else if (T.lost[k] > 0) out.push({ text: `${name}: nobody of yours is there. ${left(k)}`, bad: true }); else if (!night(g)) out.push(`${name} is yours`); });
     out.push(`Keep Pulakeshin II alive${health(P)}`); return out;
   },
+  risks: (g) => { const T = g.task; return [alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), { text: `Hills lost ${T.held[0] + T.held[1]} of 2`, bad: T.held[0] + T.held[1] > 0 }, night(g) && until('Light', DUSK + NIGHT - g.time)]; },
 
-  truth: '<b>What happened in 642:</b> Vatapi fell. The Pallava king Narasimha took the name “Taker of Vatapi”, and an inscription of his is still to be seen in the town. Pulakeshin is not heard of again. He is presumed to have died in the battle, but no record of the time that we know tells how. Later tales say that the town was burnt to the ground; we do not know. The Pallavas held it for about twelve years. Then Pulakeshin’s son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until 753. Both houses fought each other for generations, and both were great builders: the caves of Badami are the work of the Chalukyas, and the stone monuments of Mamallapuram that of the Pallavas. In his first war before Kanchi both sides claimed the victory. The night attack in this game is ours.',
+  truth: '<b>What happened in 642:</b> Vatapi fell. The Pallava king Narasimha took the name “Taker of Vatapi”, and an inscription of his is still to be seen in the town. Pulakeshin II is not heard of again. He is presumed to have died in the battle, but no record of the time that we know tells how. Later tales say that the town was burnt to the ground; we do not know. The Pallavas held it for about twelve years. Then Pulakeshin II’s son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until 753. Both houses fought each other for generations, and both were great builders: the caves of Badami are the work of the Chalukyas, and the stone monuments of Mamallapuram that of the Pallavas. In his first war before Kanchi both sides claimed the victory. The night attack in this game is ours.',
   ending(g) {
     const e = g.task.end;
     if (g.over === 'victory') return ['Vatapi stands', 'Paranjothi is driven from his camp in the dark. Without him his army goes back to the south.'];

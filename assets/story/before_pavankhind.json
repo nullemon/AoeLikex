@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "pavankhind_story",
+   "parts": [
+    {
+     "picture": "shivaji_nr5_story_1",
+     "text": "You are <b>Bajiprabhu Deshpande</b>. Shivaji Maharaj has been on the road all night, and the men of Bijapur are close behind. Here the way to Vishalgad runs between two walls of rock, so narrow that a few men can close it."
+    },
+    {
+     "picture": "shivaji_nr5_story_2",
+     "text": "The Maharaj did not want to leave you. You told him to go. When he is safe in the fort, its guns will fire."
+    },
+    {
+     "picture": "shivaji_nr5_story_3",
+     "text": "Until then nobody passes. There will be more of them than you can count. You need not count them."
+    }
+   ]
+  }
+ ]
+}

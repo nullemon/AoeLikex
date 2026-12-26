@@ -80,10 +80,10 @@ SMALL = dict(a='ɐ', an='an', the='ðə', to='tə', of='əv', his='hɪz', her='h
     but='bʌt', who='huː', would='wʊd', could='kʊd', will='wɪl', their='ðɛː', for_='fɔː', and_='ənd', whom='hˈuːm', us='ʌs', B='bˌiː', C='sˌiː', E='ˈiː', live='lˈɪv', read='ɹˈiːd', close='klˈQz',
     lay='lˈA', miners='mˈInəz', bowed='bˈWd', envoys='ˈɛnvˌYz', faster='fˈɑːstə', oldest='ˈQldɪst', war='wˈɔːɾ', source='sˈɔːɾs', today='ʈʊdˈA', bow='bˈW', bows='bˈWz', eighteenth='AtˈiːnT'.replace('T', 'θ'))
 # riders: with one d it is heard as "writers"
-US = dict(her='hɜɹ', there='ðɛɹ', their='ðɛɹ', war='wˈɔɹ', source='sˈɔɹs', today='tədˈA', faster='fˈæstəɹ', oldest='ˈOldəst', miners='mˈInəɹz', envoys='ˈɑnvˌYz', but='bʌt', an='ən', have='hæv', has='hæz', that='ðæt', been='bɪn', rider='ɹˈIddəɹ', riders='ɹˈIddəɹz'); US['for'] = 'fɔɹ'
+US = dict(lived='lˈɪvd', tales='tˈAlz', her='hɜɹ', there='ðɛɹ', their='ðɛɹ', war='wˈɔɹ', source='sˈɔɹs', today='tədˈA', faster='fˈæstəɹ', oldest='ˈOldəst', miners='mˈInəɹz', envoys='ˈɑnvˌYz', but='bʌt', an='ən', have='hæv', has='hæz', that='ðæt', been='bɪn', rider='ɹˈIddəɹ', riders='ɹˈIddəɹz', saltpetre='sˌɔltpˈitəɹ'); US['for'] = 'fɔɹ'
 SMALL['for'] = SMALL.pop('for_'); SMALL['and'] = SMALL.pop('and_')
 # words with two readings, and single places that a listener misheard: sentence with these words, sounds in it, better sounds
-MEND = [('spear and bow', 'bˈW', 'bˈO'), ('too close', 'klˈOz', 'klˈOs'), ('close behind', 'klˈOz', 'klˈOs'), ('cannon are close', 'klˈOz', 'klˈOs'), ('be read to say', 'ɹˈid', 'ɹˈɛd'), ('of his name read', 'ɹˈid', 'ɹˈɛd'), ('used to ', 'jˈuzd', 'jˈust')]
+MEND = [('horses, bows', 'bˈWz', 'bˈOz'), ('spear and bow', 'bˈW', 'bˈO'), ('too close', 'klˈOz', 'klˈOs'), ('close behind', 'klˈOz', 'klˈOs'), ('cannon are close', 'klˈOz', 'klˈOs'), ('be read to say', 'ɹˈid', 'ɹˈɛd'), ('of his name read', 'ɹˈid', 'ɹˈɛd'), ('had read in', 'ɹˈid', 'ɹˈɛd'), ('still be read', 'ɹˈid', 'ɹˈɛd'), ('used to ', 'jˈuzd', 'jˈust')]
 VOICED = 'bdɡvðzʒʤmnŋlɹwjəɪʊaeiouɑɔɛʌɒɜːAIOQWYᵊ'
 
 
@@ -279,13 +279,15 @@ def alone():
 def texts():
     js = "const o={};for(const f of process.argv.slice(1)){const m=await import(f);for(const[k,c]of Object.entries(m))if(c&&typeof c==='object')for(const p of['story','truth'])if(typeof c[p]==='string')o[k+'_'+p]=c[p]}console.log(JSON.stringify(o))"
     out = json.loads(subprocess.run(['node', '--input-type=module', '-e', js, *sorted(glob.glob(os.path.join(ROOT, 'js', 'missions', '*.js')))], capture_output=True, text=True, check=True).stdout)
+    if os.environ.get('TELL_ALSO'): out = {**json.load(open(os.environ['TELL_ALSO'], encoding='utf8')), **out}  # a file {key: text}: chapters whose js/missions are ready but not in this folder yet
     for f in sorted(glob.glob(os.path.join(ROOT, 'docs', 'writing', '*.json'))):  # chapters that are written but not built yet; once a chapter is in js/missions, its text there counts
         J = json.load(open(f, encoding='utf8'))
         for c in J if isinstance(J, list) else []:
             for p in ('story', 'truth'):
                 if c.get('id') and c.get('nr') and isinstance(c.get(p), str): out.setdefault(f"{c['id']}_{p}", c[p])
     for f in sorted(glob.glob(os.path.join(ROOT, 'assets', 'story', '*.json'))):
-        for n, p in enumerate(json.load(open(f, encoding='utf8')).get('pages', []), 1): out[f'{os.path.basename(f)[:-5]}_{n}'] = p['text']
+        for n, p in enumerate(json.load(open(f, encoding='utf8')).get('pages', []), 1):
+            if 'text' in p: out[f'{os.path.basename(f)[:-5]}_{n}'] = p['text']          # pages without it (before_<battle>.json) are read by <chapter>_story and _truth
     return out
 
 

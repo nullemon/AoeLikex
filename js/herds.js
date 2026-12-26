@@ -48,6 +48,17 @@ export class Herds {
     place(['chital', 'hind', 'hind', 'hind'], 24, 32);
   }
   free(i, j) { const m = this.g.map, k = j * m.size + i; return m.inside(i, j) && !m.block[k] && !m.occ[k] && m.terrain[k] !== T_WATER && m.terrain[k] !== T_FORD; }
+  // Not on the foot of a building: its plinth and steps reach to the edge of its tiles, and an animal is as long as half a tile.
+  roomy(x, y, r = 0.6) {
+    const m = this.g.map;
+    for (let j = Math.floor(y - r); j <= Math.floor(y + r); j++) for (let i = Math.floor(x - r); i <= Math.floor(x + r); i++) {
+      const id = m.inside(i, j) && m.occ[m.idx(i, j)], b = id && this.g.byId.get(id);
+      if (b && b.kind === 'building' && !b.def.walkable && Math.hypot(Math.max(i - x, 0, x - i - 1), Math.max(j - y, 0, y - j - 1)) < r) return false;
+    }
+    return true;
+  }
+  // The nearest man who has been struck in the last seconds, if a fight is so near.
+  fight(e, r = 8) { const g = this.g; let u = null, fd = r; g.forUnitsNear(e.x, e.y, r, (v) => { if (v.lastHit === undefined || g.time - v.lastHit > 4) return; const d = far(v, e); if (d < fd) { fd = d; u = v; } }); return u; }
   add(type, x, y, herd, hx, hy) {
     const def = BEASTS[type], e = this.g.add({ kind: 'beast', type, def, owner: -1, x, y, px: x, py: y, hx, hy, herd, hp: def.hp, amount: def.amount, body: false, of: -1, lead: 0, turns: 0, dir: 0, an: 'graze', t: 0, left: 0, walked: 0, look: 0, calm: 0, path: null, pathI: 0, fast: false });
     e.dir = Math.floor(this.luck(e) * 8); e.left = 1 + this.luck(e) * 5; e.look = this.luck(e) * 0.3;
@@ -77,7 +88,7 @@ export class Herds {
   rest(e) {
     const r = this.luck(e), v = this.luck(e) * Math.PI * 2, d = this.luck(e) * e.def.roam;
     e.path = null; e.fast = false; e.t = 0; e.an = r < 0.6 ? 'graze' : 'stand'; e.left = r < 0.6 ? 5 + d * 3 : 2 + d;
-    if (r > 0.8) { const x = e.hx + Math.cos(v) * d, y = e.hy + Math.sin(v) * d; if (Math.hypot(x - e.x, y - e.y) > 0.5 && this.straight(e, x, y)) this.go(e, [{ x, y }], false); }
+    if (r > 0.8 && !(e.calm > this.g.time)) { const x = e.hx + Math.cos(v) * d, y = e.hy + Math.sin(v) * d; if (Math.hypot(x - e.x, y - e.y) > 0.5 && this.roomy(x, y) && this.straight(e, x, y)) this.go(e, [{ x, y }], false); }
     else if (r > 0.72) e.dir = (e.dir + (r > 0.76 ? 1 : 7)) % 8;
   }
   go(e, path, fast) { if (!path.length) return; e.path = path; e.pathI = 0; e.fast = fast; e.an = fast ? 'run' : 'walk'; e.t = 0; }
@@ -107,13 +118,14 @@ export class Herds {
     this.clear(e);
     let foe = null, fd = e.def.shy;
     this.g.forUnitsNear(e.x, e.y, fd, (u) => { const d = far(u, e); if (!u.dead && d < fd) { fd = d; foe = u; } });
+    if (!foe) foe = this.fight(e);
     if (foe) { if (!e.fast) this.scare(e, foe.x, foe.y); }
     else if (!e.path && this.g.time > e.calm && Math.hypot(e.x - e.hx, e.y - e.hy) > e.def.roam + 1) { const p = this.g.map.findPath(e.x, e.y, { x: e.hx + this.luck(e) - 0.5, y: e.hy + this.luck(e) - 0.5 }); if (this.g.map.reached) this.go(e, p, false); else { e.hx = e.x; e.hy = e.y; } }
   }
   scare(e, x, y, alone) {
     let best = null, bv = -1e9; const a0 = Math.atan2(e.y - y, e.x - x), long = 5.5 + this.luck(e) * 2;
     for (let n = 0; n < 16; n++) { // away from him, but not for ever farther from home
-      const w = n * Math.PI / 8, d = long * (n % 2 ? 0.8 : 1), gx = e.x + Math.cos(w) * d, gy = e.y + Math.sin(w) * d, v = Math.cos(w - a0) * 6 - Math.max(0, Math.hypot(gx - e.hx, gy - e.hy) - 7) * 1.1 + this.luck(e);
+      const w = n * Math.PI / 8, d = long * (n % 2 ? 0.8 : 1), gx = e.x + Math.cos(w) * d, gy = e.y + Math.sin(w) * d, v = Math.cos(w - a0) * 6 - Math.max(0, Math.hypot(gx - e.hx, gy - e.hy) - 7) * 1.1 - (this.roomy(gx, gy) ? 0 : 6) + this.luck(e);
       if (v > bv && this.straight(e, gx, gy)) { bv = v; best = { x: gx, y: gy }; }
     }
     if (best) this.go(e, [best], true);
@@ -127,7 +139,10 @@ export class Herds {
     let own = false, foe = null, fd = FIND;
     g.forUnitsNear(e.x, e.y, FIND + 1.6, (u) => { const d = far(u, e); if (u.dead || u.fled) return; if (u.owner === e.of) own = true; else if (d < fd) { fd = d; foe = u; } });
     if (foe && !own) { e.of = foe.owner; e.lead = foe.id; e.path = null; e.t = 0; e.left = 1; g.events.push({ type: 'found', owner: e.of, x: e.x, y: e.y }); }
-    if (e.of < 0 || e.hold > g.time) return;
+    if (e.hold > g.time) return;
+    const war = this.fight(e);
+    if (war && (this.quiet(e, war) || e.calm > g.time)) return;
+    if (e.of < 0) return;
     const hall = this.hall(e.of, e.x, e.y), u = g.byId.get(e.lead);
     if (hall && far(hall, e) < HOME) { if (e.lead) { e.lead = 0; this.pen(e, hall); } return; }
     if (u && !u.dead && u.order && u.anim === 'walk' && far(u, e) < 11) { // after its finder, a little to one side
@@ -139,8 +154,14 @@ export class Herds {
       if (!g.map.reached) { e.path = null; e.an = 'stand'; e.calm = g.time + 6; }
     }
   }
+  // Men fight near by: it walks off, but not far from its hall, and waits until it is over.
+  quiet(e, war) {
+    const g = this.g, hall = e.of >= 0 && this.hall(e.of, e.x, e.y), was = far(war, e); if (e.path && e.fast && e.calm > g.time) return true; let best = null, bv = was + 1;
+    for (let n = 0; n < 16; n++) { const w = n * Math.PI / 8, d = n % 2 ? 3.2 : 5, x = e.x + Math.cos(w) * d, y = e.y + Math.sin(w) * d, v = Math.min(10, Math.hypot(x - war.x, y - war.y)) - (hall ? Math.max(0, Math.hypot(x - hall.x, y - hall.y) - 9) * 1.5 : 0) + this.luck(e) * 0.3; if (v > bv && this.roomy(x, y) && this.straight(e, x, y)) { bv = v; best = { x, y }; } }
+    e.calm = g.time + 10; if (!best) return false; e.hx = best.x; e.hy = best.y; this.go(e, [best], true); return true;
+  }
   pen(e, hall) { // its place on the grass round the hall
-    for (let n = 0; n < 24; n++) { const w = this.luck(e) * Math.PI * 2, r = 3.6 + this.luck(e) * 1.6, x = hall.x + Math.cos(w) * r, y = hall.y + Math.sin(w) * r; if (Math.hypot(x - e.x, y - e.y) > 6 || !this.straight(e, x, y)) continue; e.hx = x; e.hy = y; this.go(e, [{ x, y }], true); return; }
+    for (let n = 0; n < 24; n++) { const w = this.luck(e) * Math.PI * 2, r = 3.6 + this.luck(e) * 1.6, x = hall.x + Math.cos(w) * r, y = hall.y + Math.sin(w) * r; if (Math.hypot(x - e.x, y - e.y) > 6 || !this.roomy(x, y) || !this.straight(e, x, y)) continue; e.hx = x; e.hy = y; this.go(e, [{ x, y }], true); return; }
     e.hx = e.x; e.hy = e.y; this.stop(e);
   }
 

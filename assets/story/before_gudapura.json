@@ -1,0 +1,25 @@
+{
+ "pages": [
+  {
+   "voice": "gudapura_story",
+   "parts": [
+    {
+     "picture": "gudapura_story_1",
+     "text": "You are <b>Prithviraj Chauhan</b>, about fourteen years old. You have been king since you were eleven, but your mother and her ministers ruled for you."
+    },
+    {
+     "picture": "gudapura_story_2",
+     "text": "Now you rule alone, and your cousin Nagarjuna wants to see whether you can. He has taken the fort of Gudapura and calls himself lord there."
+    },
+    {
+     "picture": "gudapura_story_3",
+     "text": "Three commanders have come with their men. They look at you more than at the fort."
+    },
+    {
+     "picture": "gudapura_story_4",
+     "text": "Stay near them, and they will fight. Win their trust, and they will follow you anywhere."
+    }
+   ]
+  }
+ ]
+}
