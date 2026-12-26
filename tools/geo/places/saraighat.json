@@ -209,7 +209,7 @@
   },
   {
    "name": "Umananda south channel",
-   "width": 5.9,
+   "width": 7.4,
    "bank": 1,
    "line": [
     [
@@ -236,6 +236,24 @@
      26.189,
      91.737
     ]
+   ]
+  },
+  {
+   "name": "Umananda, below the rock",
+   "width": 9.0,
+   "bank": 1,
+   "line": [
+    "82.0, 30.0",
+    "77.0, 37.0"
+   ]
+  },
+  {
+   "name": "Umananda, above the rock",
+   "width": 7.0,
+   "bank": 1,
+   "line": [
+    "88.6, 16.0",
+    "86.6, 20.6"
    ]
   },
   {
@@ -315,8 +333,9 @@
    "bank": 0.5,
    "fordwide": 4.1,
    "line": [
-    "80.2, 4.6",
-    "97.7, 22"
+    "76.0, 7.4",
+    "84.4, 11.6",
+    "95.0, 16.9"
    ],
    "ford": [
     "80.2, 4.6",

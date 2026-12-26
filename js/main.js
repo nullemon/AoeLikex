@@ -193,6 +193,7 @@ const app = {
       if (seen && (ev.type === 'hit' || ev.type === 'shoot')) this.cries.blow(g, ev.type === 'hit' ? ev.from : ev.by);
       switch (ev.type) {
         case 'bleed': if (seen) { const n = R.bits.bleed(ev); if (n) a.play(n, ev.x, ev.y); } break;
+        case 'timber': if (seen) a.play(R.bits.timber(ev), ev.x, ev.y); break;
         case 'hit':
           if (seen && !ev.flesh) a.play(R.bits.strike(g, ev), ev.x, ev.y);
           if (seen && ev.heavy) R.bits.stamp((ev.x + ev.sx * 2) / 3, (ev.y + ev.sy * 2) / 3);
@@ -200,7 +201,7 @@ const app = {
         case 'shoot': if (ev.sound === 'greatgun') roar(a, ev.x, ev.y); else if (seen) a.play(ev.sound || 'shoot', ev.x, ev.y); break;
         case 'hunt': if (seen) a.play('shoot', ev.x, ev.y); break;
         case 'found': case 'fell': if (seen) this.life.voice(ev); break;
-        case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen && ev.wreck) R.bits.wreck(ev.x, ev.y); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' ? 'gunfall' : 'death', ev.x, ev.y); break;
+        case 'death': if (ev.drawn) this.life.unhitch(ev.x, ev.y, ev.dir); if (seen && ev.wreck) R.bits.wreck(ev.x, ev.y); if (seen) a.play(ev.cls === 'elephant' ? 'elephantfall' : ev.cls === 'cav' || ev.cls === 'chariot' ? 'horsefall' : ev.cls === 'gun' || ev.cls === 'boat' ? 'gunfall' : 'death', ev.x, ev.y); break;
         case 'collapse':
           if (seen) { R.bits.crumble(ev); a.play('collapse', ev.x, ev.y); }
           break;

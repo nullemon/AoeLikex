@@ -325,6 +325,7 @@ export class UI {
         btn('stance', firm ? 1 : 0, ico(firm ? 'hold' : 'pursue'), firm ? 'Hold ground' : 'Pursue', firm ? 'They stand and strike what comes near. Press: they run after the enemy again.' : 'They run after the enemy. Press: they hold their ground.', 'plate' + (firm ? ' on' : ''));
         hint = hint || (v.amove ? 'Attack-move: choose where to march.' : 'Soldiers: choose where to march, or an enemy to attack.');
       }
+      if (units.some((u) => u.def.boat && u.guests && u.guests.length)) btn('out', '', ico('out'), 'Go ashore', 'The men on board step onto the bank. Or send the boat to a place on land.', 'plate on');
       if (!narrow) shelter();
       btn('stop', '', ico('stop'), 'Stop', 'Stop what they are doing (X)', 'plate');
       btn('delete', '', ico('dismiss'), 'Dismiss', 'Remove the selected units (Delete)', 'plate danger');

@@ -10,6 +10,7 @@ import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
 import { engines, doused, tremble, hangs } from './fortworks.js';
+import { wakes, swimmer, goingDown, downFor, hull } from './boatview.js';
 import { fire, smoke, burst, cloud, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
@@ -258,8 +259,9 @@ export class Renderer {
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
     if (this.life) this.life.shadows(ctx, game);
-    const aged = this.crowded(game);
+    const aged = this.crowded(game); wakes(this, ctx, game, list);
     for (const c of game.corpses) {
+      if (UNITS[c.type].boat) { if (c.t < downFor && game.visibleAt(c.x, c.y)) goingDown(this, ctx, game, c); continue; }
       const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), A = this.sprites.man.units[c.type]?.anims, carried = !!A?.hurt && A.die?.[0] === A.hurt[0], fade = bones ? BONES_FADE : carried ? 0.5 : OLD_FADE, gone = bones ? BONES_GONE : carried ? 1.6 : OLD_GONE; // carried: a hero has no picture of a fall, only of the blow; he fades away at once and does not stand there over his blood
       const t = c.t + (aged.get(c) || 0);
       if (t >= gone || !game.visibleAt(c.x, c.y)) continue;
@@ -323,7 +325,9 @@ export class Renderer {
       while (burnt < heaps.length && heaps[burnt].z <= e.z) this.drawEmbers(ctx, heaps[burnt++]); // the fire of a ruin stays behind the house in front of it
       shineThrough(this, ctx, wait, e.z, game.time);
       this.bits.upTo(ctx, e.z);
-      if (e.kind === 'unit') {
+      if (e.kind === 'unit' && e.swim) swimmer(this, ctx, e, game.time);
+      else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
+      else if (e.kind === 'unit') {
         const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, game.speedOf(e), e, game.time);
         if (f && e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
