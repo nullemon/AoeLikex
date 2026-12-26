@@ -414,7 +414,7 @@ SPEC.update({'market': dict(room=(-1.20, 1.00, .52, 1.32)), 'market_a2': dict(ro
 for n_ in ('market', 'market_a2', 'market_a3', 'market_a4'): SPEC[n_]['spots'] = [(.45, -.95), (-.40, -1.15), (1.0, -.10)]      # in the open yard
 SPEC.update({'vidya': dict(room=(-.30, 1.42, .50, 1.38)), 'vidya_a2': dict(room=(-1.40, 1.40, .55, 1.40)), 'vidya_a3': dict(room=(-1.36, 1.36, .52, 1.40), sides='E'), 'vidya_a4': dict(room=(-1.36, 1.36, .52, 1.40), sides='E', keep=SPEC['house_a4']['keep'])})
 for n_ in ('vidya', 'vidya_a2', 'vidya_a3', 'vidya_a4'): SPEC[n_]['spots'] = [(.45, -.95), (-.40, -1.15), (1.0, -.10)]      # in the open court
-SPEC.update({'mill': dict(room=(-.22, .90, .10, .88)), 'mill_a2': dict(room=(-.92, .90, .12, .88)), 'mill_a3': dict(room=(-.93, .92, .18, .88), sides='E'), 'mill_a4': dict(room=(-.86, .90, .16, .88), sides='E', keep=SPEC['house_a4']['keep'])})
+SPEC.update({'mill': dict(room=(-.22, .90, .10, .88)), 'mill_a2': dict(room=(-.92, .90, .12, .88)), 'mill_a3': dict(room=(-.93, .92, .18, .88), sides='E'), 'mill_a4': dict(room=(-.86, .90, .16, .88), sides='E', keep=lambda k, p, s, *_: s & np.array([k > 3 or not {'jali', 'arch', 'airhole'} & set(t.split()) or (k == 3 and not {'jali', 'airhole'} & set(t.split())) for t in p['tag']]))})
 for n_ in ('mill', 'mill_a2', 'mill_a3', 'mill_a4'): SPEC[n_]['spots'] = [(-.55, -.60), (.15, -.70), (.72, -.45)]      # on the threshing floor
 SPEC.update({'elephantpen_a4': dict(room=(-1.84, 1.84, .56, 1.84)), 'range_a4': dict(room=(-1.36, .10, .32, 1.36)), 'stable_a4': dict(room=(-1.36, 1.32, .20, 1.36))})
 

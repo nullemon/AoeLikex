@@ -101,6 +101,12 @@ def scoop(x, y, z=.02, rot=0):
     J = M.turned((x, y, z), (0, 0, rot)); rod((0, 0, .02), (.44, 0, .05), .016, M.wood(3), J, seg=6); box(.17, .15, .018, (-.07, 0, .012), M.wood(1), J)
 
 
+def airhole(x, y, r, a, z=.98):
+    """A barred opening in a frame of marble, high up in a round wall."""
+    c, d = math.cos(R(a)), math.sin(R(a)); w = mat('#e6dfd3', .6); box(.05, .22, .30, (x + r * c, y + r * d, z), w, rot=(0, 0, a)); box(.05, .15, .22, (x + (r + .012) * c, y + (r + .012) * d, z), T4.DARK(), rot=(0, 0, a))
+    for e in (-1, 0, 1): box(.055, .014, .22, (x + (r + .02) * c - e * .045 * d, y + (r + .02) * d + e * .045 * c, z), w, rot=(0, 0, a))
+
+
 LIMED, KAVI_, TREAD = ['#d6bd93', '#cfb488', '#dcc59d', '#d2b98f'], ['#b4532f', '#a94b2a', '#bc5c36'], ['#c9ae82', '#c0a478', '#d1b88e']
 
 
@@ -190,7 +196,7 @@ def mill_a4():
     gx, gy, r = -.50, .38, .36; S.lathe(gx, gy, .02, [(0, r + .10), (.05, r + .10), (.10, r + .05), (.16, r + .05)], MARB, 32)
     for k in range(7): S.lathe(gx, gy, .18 + k * .145, [(0, r + .01), (.137, r + .01)], RED, 32, .97 + .06 * (k % 2))
     for v in (.62, 1.16): S.lathe(gx, gy, v, [(0, r + .035), (.045, r + .035)], MARB, 32)
-    for a in (-82, -22, -145):      # blind arches and air holes round the drum
+    for a in (-82, -22, -145): airhole(gx, gy, r, a)
         c, d = math.cos(R(a)), math.sin(R(a)); box(.05, .22, .30, (gx + (r + .0) * c, gy + (r + .0) * d, .98), mat('#e6dfd3', .6), rot=(0, 0, a)); box(.05, .15, .22, (gx + (r + .012) * c, gy + (r + .012) * d, .98), T4.DARK(), rot=(0, 0, a)); [box(.055, .014, .22, (gx + (r + .02) * c - e * .045 * d, gy + (r + .02) * d + e * .045 * c, .98), mat('#e6dfd3', .6), rot=(0, 0, a)) for e in (-1, 0, 1)]
     a = -40; c, d = math.cos(R(a)), math.sin(R(a)); box(.06, .30, .40, (gx + (r + .0) * c, gy + (r + .0) * d, .38), mat('#e6dfd3', .6), rot=(0, 0, a)); box(.07, .21, .32, (gx + (r + .012) * c, gy + (r + .012) * d, .35), mat('#6a3f27', .8, noise=.2, scale=14), rot=(0, 0, a))
     T4.eaves8(S, gx, gy, 1.24, r + .0, .15, 16, ROSE, MARB); T4.dome(S, gx, gy, 1.22, r * .98, .34, ROSE, 18, .05, None, False, None, petals=False)

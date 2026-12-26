@@ -704,3 +704,9 @@ mkdir -p render-out/mill && python3 tools/blender/mill.py render-out/mill mill_a
 mkdir -p render-out/mill && python3 tools/blender/mill.py render-out/mill mill_a4
 mkdir -p render-out/mill && python3 tools/blender/rise.py render-out/mill mill_a2
 mkdir -p render-out/mill && python3 tools/blender/rise.py render-out/mill mill_a4
+mkdir -p render-out/mill2 && python3 tools/blender/hurt.py render-out/mill2 mill_fall
+mkdir -p render-out/mill2 && python3 tools/blender/hurt.py render-out/mill2 mill_a4_fall
+mkdir -p render-out/mill2/wet && python3 tools/blender/soak.py render-out/mill2/wet mill
+mkdir -p render-out/mill2/wet && python3 tools/blender/soak.py render-out/mill2/wet mill_a2
+mkdir -p render-out/mill2/wet && python3 tools/blender/soak.py render-out/mill2/wet mill_a3
+mkdir -p render-out/mill2/wet && python3 tools/blender/soak.py render-out/mill2/wet mill_a4
