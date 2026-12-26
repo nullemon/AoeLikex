@@ -655,3 +655,4 @@ OVER=1.5 python3 tools/blender/story_hammir.py render-out/story lastgate_truth_1
 OVER=1.5 python3 tools/blender/story_hammir.py render-out/story stone_truth_2
 OVER=1.5 python3 tools/blender/story_hammir.py render-out/story lastgate_truth_3
 OVER=1.5 python3 tools/blender/story_hammir.py render-out/story lastgate_truth_4
+OVER=1.5 python3 tools/blender/story_hammir.py render-out/story hinduvat_truth_3
