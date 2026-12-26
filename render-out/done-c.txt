@@ -823,3 +823,4 @@ mkdir -p render-out/boats3 && for w in kosa:2 kosa:3; do SAMPLES=12 python3 tool
 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story orugallu_story_1
 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story warangal_story_1
 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story chandupatla_story_1
+OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story chandupatla_truth_4
