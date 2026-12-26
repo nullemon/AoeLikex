@@ -861,3 +861,4 @@ mkdir -p render-out/bigwall && python3 tools/blender/wallends.py render-out/bigw
 mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/bigwall beammid_x
 mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall wall
 AGAIN=2 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story chandupatla_truth_3
+mkdir -p render-out/lookout2 && python3 tools/blender/hurt.py render-out/lookout2 lookout
