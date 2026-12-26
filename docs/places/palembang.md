@@ -42,5 +42,6 @@ Stand-ins are used and marked in `js/data.js`:
 - **The War Gate on Rollers** (`wargateload`; now the supply cart): the same gate lying in pieces on a sledge of logs.
 - **Monastery** (`vihara`, 6 by 6 tiles; now the Great Stupa): a Buddhist monastery of brick with a stupa, Sumatran style.
 - **King Sangrama Vijayottunggavarman** (`sangrama`; now the guardsman): on foot, a Malay king in a jewelled headdress and silk waist cloth, with a kris or sword. He gives up his sword; no picture of his death is needed.
+- **Commander of the Fleet** (`fleetcommander`; now the Chola guardsman): a Chola sea officer on foot, no name is recorded. He is in the battle because no source says that the emperor sailed himself.
 - **Soldiers of Srivijaya**: now the common spearmen, swordsmen, archers and guardsmen under the Srivijaya flag.
 - Houses of the town on posts over the water (now the common houses).
