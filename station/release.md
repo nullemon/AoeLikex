@@ -1,4 +1,4 @@
-# Good so far, nothing that must be mended online at once: with the good plan on Medium each of the 17 battles is won at least 3 times out of 4, Khanwa 4 of 4. Still running: no orders on three levels, the 16 tests, Easy and Hard.
+# TO MEND ONLINE: two battles are won by doing nothing. Three Kings on Easy 6 of 6 times (new with the update), Second Tarain on Easy 4 of 6 and on Medium 1 of 6. The good plans are well: each of the 17 battles is won at least 3 times out of 4 on Medium. Two tests fail that passed before the update, both harmless for play: `quiet`, `levels`. Easy and Hard still to come.
 
 Tested: `claude/wizardly-curie-rkbddg` at `ad2d8c0`, the branch as it is, no patch. In the rules of the game this is the same as what is online (a3cc37f): only notes for the jobs came after it. 27 December 2026.
 
@@ -36,6 +36,28 @@ Tested: `claude/wizardly-curie-rkbddg` at `ad2d8c0`, the branch as it is, no pat
 - **Better than in `whole` b)** (there six seeds): umrani `truce` 3 of 6, khanwa 4 of 6. In `big`, just before the last mends, khanwa was won only 1 time out of 3.
 - **khanwa is now won after about a minute and a half** (1:34 usual). Whether that counts as fought fully is for `FOUGHT.md`; it was not looked at here.
 
+## Won without one order
+
+The 17 battles, no orders at all, Easy, Medium and Hard, seeds 1 and 2; for the two that were won, seeds 3 to 6 as well.
+
+| Battle | Level | Won without orders | Before the update (`51945b0`), seeds 1 to 3 | How it ends |
+|---|---|---|---|---|
+| threekings | **Easy** | **6 of 6** | 0 of 3 | won at 5:24 to 6:23, once at 16:46 |
+| threekings | Medium, Hard | 0 of 2 each | not played | lost |
+| tarain2 | **Easy** | **4 of 6** (1, 2, 5, 6) | 1 of 3 | mostly by itself: the king's guard wounds Muhammad of Ghor, see below |
+| tarain2 | **Medium** | **1 of 6** (2) | 0 of 3 | the same; in `whole` b) 0 of 6 |
+| tarain2 | Hard | 0 of 2 | not played | lost |
+
+All other 15 battles: 0 of 2 on every level, none without an end.
+The rules of both battles (`js/missions/samudragupta.js`, `prithviraj_last.js`) are the same as in `whole`; the land of tarain has changed since then. The cause was not looked for.
+**tarain2 is a matter of chance:** the enemy rides into the king's guard, and either Prithviraj Chauhan or Muhammad of Ghor is wounded first, usually between 7:30 and 8:30. Once the sun went down while the army still stood, which is a victory too (`EVENING`). The table is from runs that are saved and loaded at 3:20; without that, seeds 1 and 6 on Easy and seed 2 on Medium are lost, seeds 2 and 5 on Easy are still won.
+**threekings on Easy** ends the way a real victory does ("Ganapati is beaten, and his army goes home"), only without the player.
+
 ## A small trap in the code, harmless today
 
 `raise` in `js/missions/kit.js` hands positions that are no whole tile on to `canPlace`, and `map.idx(i, j)` then reads a tile far away in the country. Found by the thread "age-of-india-7a", checked here on the last patch before going online (`15_release.patch.gz`, same rules): on Medium, seed 1, it happens in hotdish (3 questions) and jaitpur (7), and all ten get the same answer as with whole tiles. But any later change of the country could move a building there by a tile. Rounding in `raise` would end it.
+
+## b) The tests, first findings
+
+- **`quiet` fails always** (twice, once alone): "no animal stands on the foot of a building", 1193 of 109257 looks; allowed are 2 in a thousand. **New:** at `51945b0` 8 of 110792. It is the open match at the first hall, in both ages. The Royal Hall has a new court since then, so perhaps the animals still go by its old plot; that is a guess.
+- **`levels` fails always** (twice, once alone): "nobody stands in a rock", on ganges, mewar and kaveri, seeds 1 and 3. **New:** passes at `51945b0`. Looked at for seed 3 on a smaller land: one spearman of the player starts on a tile that counts as closed. He walks off normally when he is sent, so a player will hardly notice.
