@@ -628,3 +628,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes bhuvanaika:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes jagannath:4
+mkdir -p render-out/busts12 && python3 tools/blender/busts.py render-out/busts12 surjanhada > render-out/busts12/surjanhada.log 2>&1
