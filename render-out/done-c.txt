@@ -821,3 +821,4 @@ mkdir -p render-out/boats3 && for w in galbat:3; do SAMPLES=12 python3 tools/ble
 CAST=/tmp/introriv39_03 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 24-31
 mkdir -p render-out/boats3 && for w in kosa:2 kosa:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story orugallu_story_1
+OVER=1.5 python3 tools/blender/story_rudrama.py render-out/story warangal_story_1
