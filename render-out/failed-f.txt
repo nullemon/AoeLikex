@@ -8,3 +8,8 @@ picture 13 218.5 s
 13:23.285  render           | Saved: '/home/user/AoeLikex/render-out/introfilm36/horses/0025.png.part.png'
 picture 25 220.2 s
 Killed
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 5,17,29,41,53,65,77,89
+  s.m = bpy.data.materials.new(name); s.m.use_nodes = True; s.t = s.m.node_tree; s.N, s.L = s.t.nodes, s.t.links; s.b = next(k for k in s.N if k.type == 'BSDF_PRINCIPLED'); s.o = next(k for k in s.N if k.type == 'OUTPUT_MATERIAL')
+08:19.671  render           | Saved: '/home/user/AoeLikex/render-out/introfilm36/horses/0005.png.part.png'
+picture 5 317.5 s
+Killed
