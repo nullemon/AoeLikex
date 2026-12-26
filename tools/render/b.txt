@@ -1,5 +1,3 @@
-mkdir -p render-out/lookout && python3 tools/blender/lookout.py render-out/lookout lookout_a3
-mkdir -p render-out/gold && python3 tools/blender/scenery.py render-out/gold iron2
 mkdir -p render-out/ponda1 && for w in bank_e bank_e_a bank_e_b bank_e_c; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/bahlolkhan && python3 tools/blender/heroes.py render-out/bahlolkhan bahlolkhan:4
 mkdir -p render-out/hambirrao && python3 tools/blender/heroes.py render-out/hambirrao hambirrao:2
@@ -817,6 +815,8 @@ mkdir -p render-out/boats3draft && SAMPLES=12 python3 tools/blender/boats.py ren
 mkdir -p render-out/boats3 && for w in galbat:2; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/boats3 && for w in kosa:0 kosa:1; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/boats3 && for w in rivghurab:0; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
+mkdir -p render-out/lookout && python3 tools/blender/lookout.py render-out/lookout lookout_a3
+mkdir -p render-out/gold && python3 tools/blender/scenery.py render-out/gold iron2
 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1268-1277/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1318-1327/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
 THREADS=2 python3 tools/blender/start_flock.py render-out/startflock2 wide:108-146
