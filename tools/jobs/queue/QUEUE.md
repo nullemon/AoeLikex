@@ -2,7 +2,7 @@
 
 Work from the top. An entry is done when its report is on `claude/laptop-reports` in `station/<name>.md`. New entries are added here at the end. The owner has decided: first the game as it is gets polished, the new campaigns come later.
 
-Order from 18:00 UTC on 26 December: `wide-final`, `mend4`, `online-battles`, `refilm`. Lachit, Rudrama and Chola are paused: do not test them.
+Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-drawing`; `online-battles` only if nothing else is left. Lachit, Rudrama and Chola are paused: do not test them.
 
 1. `online` (done): the branch as it is at the moment (no patch). All tests. This is the yardstick for the others.
 2. `orders2`: tested in the cloud and going online; nothing to do here.
@@ -19,7 +19,11 @@ Order from 18:00 UTC on 26 December: `wide-final`, `mend4`, `online-battles`, `r
    - d) Frame times on the graphics card as in SMOOTH-laptop.md: Panipat (large), Haldighati (medium), open match 188 and 219: old with smooth_a only, against all seven.
    - e) (NOT here: the thread "Git commit signing and push access" does this part, with the same archive, report `WIDE-laptop.md` part 4.) One picture of the whole land and one of the start view for every battle, in contact sheets of about 12 (small JPEG), so that a straight edge, a sharp hook of a river or an empty corner can be found.
    Report in pieces as they are done: `station/wide-final.md`.
-6. `mend4` (after a) and b) of `wide-final`): commit 954b7c0 or later plus `04_mend4_2.patch` alone. All tests of entry 1, above all `campaign`, `played`, `quiet`, `mended` and the new `panels`; then every battle that has a leader who can be wounded: good plan and no orders on Standard, seeds 1 to 3, compared with your report `online`. Report `station/mend4.md`, the verdict in the first line.
+6. `next` (takes the place of `mend4`; **the most important entry once `wide-final` a) to c) is done**; it may begin as soon as processors are free): the coming release exactly as it will go online. Commit cd9ecd6 or later (it holds the clearer panel and the army orders), then `git apply 04_mend4_2.patch`, then `gzip -d` and `git apply` `08_wide_joined.patch.gz` (the seven wide patches joined for this base; if only the version numbers in index.html clash: `git apply --exclude=index.html`, then in index.html data-size 100 -> 161, 128 -> 188, 152 -> 219; then `python3 tools/stamp.py`).
+   - a) every test of entry 1 and also `orders`, `panels`, `mended`.
+   - b) every battle, Standard, seeds 1 to 3: good plan and no orders, compared with `online` and `wide-final`. What was measured in `wide-final` with the same result need not be told again: only what is different.
+   - c) 5 minutes in the browser: open match (large) and one large battle, with saving, loading and going on. No error in the console.
+   Report `station/next.md`; first line: can it go online, yes or no, and what stands against it.
 7. `smooth-b1` (15 minutes; for the thread that measured SMOOTH-laptop.md, right after `wide-final` d); it needs the graphics card alone): commit 4231790 or later, with and without `07_smooth_b1.patch` (js/render.js, js/ground.js, js/bits.js). The first zoom out as in part 1 of that report, and scrolling begun at once after loading, on the NVIDIA card. Wanted: how many frames over 50 ms, the longest, and the name of the function behind each one that is left over 50 ms. Also look at one hilly land (Haldighati) while it is painted for the first time: holes, seams, flashes? And whether hooves still raise dust in heavy rain once the ground is wet (they should not).
 8. `intel-drawing` (10 minutes, same thread, nothing else running): `node tools/film/smooth_intel.cjs <address of the branch as it is> 3 4`, with CHROME=1 for the installed Chrome and ARGS for the arguments that choose the Intel card. The first line prints the card's name: it must say Intel. The page swaps one way of drawing at a time; the game's files are not changed. Put the whole print into the report.
    Reports `station/smooth-b1.md` and `station/intel-drawing.md`, the verdict in the first line.
