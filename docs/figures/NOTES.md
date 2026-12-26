@@ -257,3 +257,10 @@ The son, to be told from his father at a glance: wine-red silk with gold lines, 
 - Ours: all of the building. No sign of any faith on it; the curls on the ridge ends are plain.
 
 What I do not like: when all has come down one flag pole still leans at the right edge of the terrace.
+
+## Sailor of the Fleet (`cholasailor`, `tools/blender/footheroes.py`)
+
+A seaman of the Chola fleet: red head cloth, short blue and white cloth, sword and round shield, a coil of coir rope over one shoulder. Size .73, with `die` and `rot`. Proof: `cholasailor.png`.
+
+- Known: the Cholas sent a fleet to Srivijaya about 1025 (inscription at Thanjavur). Of the dress of its seamen no picture is known.
+- Ours: all of the dress; it follows what men of the coast wear in later pictures: a short cloth, a bare chest, a cloth round the head.
