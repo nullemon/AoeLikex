@@ -1,0 +1,5 @@
+/home/user/AoeLikex/tools/blender/boats.py:169: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new('hole'); m.use_nodes = True; N = m.node_tree.nodes; N.clear(); m.node_tree.links.new(N.new('ShaderNodeHoldout').outputs[0], N.new('ShaderNodeOutputMaterial').inputs[0])
+00:28.795  render           | Saved: '/home/user/AoeLikex/render-out/boats1/_px1030.png'
+00:52.063  render           | Saved: '/home/user/AoeLikex/render-out/boats1/_px1030.exr'
+01:03.573  render           | Saved: '/home/user/AoeLikex/render-out/boats1/_px1030.png'
