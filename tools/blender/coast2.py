@@ -3,6 +3,7 @@
     python3 tools/blender/coast2.py <outdir> <name>          writes <name>.png, .json and a preview <name>_view.png
     python3 tools/blender/coast2.py <outdir> <name>_hurt     the two damaged states (tools/blender/hurt.py does it; manifest group "hurts")
     python3 tools/blender/coast2.py <outdir> <name>_fall     burning down to what is left (manifest group "falls")
+    python3 tools/blender/coast2.py <outdir> <name>_rise     the stages of building, <name>_grow the moss of the years (rise.py, grow.py), if wanted
     python3 tools/blender/kit.py <outdir> install            copies them into the game
     python3 tools/blender/coast2.py <outdir> burns           where the hurt ones burn (as tools/fireplaces.py finds it), written through the lock
     python3 tools/blender/coast2.py <outdir> proofs          docs/figures/<name>.png from the installed pictures
@@ -25,7 +26,7 @@ upright bars only, door leaves no battens, ladders are steps between two cheeks,
 """
 import sys, os
 if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
-ASK = sys.argv[2]; PART = next((k for k in ('_hurt', '_fall') if ASK.endswith(k)), ''); NAME = ASK[:len(ASK) - len(PART)] if PART else ASK; sys.argv[2] = NAME
+ASK = sys.argv[2]; PART = next((k for k in ('_hurt', '_fall', '_rise', '_grow') if ASK.endswith(k)), ''); NAME = ASK[:len(ASK) - len(PART)] if PART else ASK; sys.argv[2] = NAME
 from kit import *
 import core as pa
 import houses as D, bld_hall as H, age2 as T2, bld_military as M
@@ -44,8 +45,17 @@ def gloom(): return mat('#1d120b', 1)
 def plinth(x0, x1, y0, y1, z, cols=LATERITE, bl=.21):
     """A low platform of cut blocks; only the two sides that are seen are laid block by block."""
     B = H.Blocks(); n = max(1, round(z / .095)); box(x1 - x0 - .12, y1 - y0 - .12, z - .01, ((x0 + x1) / 2, (y0 + y1) / 2, (z - .01) / 2), mat(cols[3], .95, noise=.2, scale=8))
-    H.bricks(B, x0, y0 + .055, x1, y0 + .055, 0, n, bl, z / n, .11, cols); H.bricks(B, x1 - .055, y0, x1 - .055, y1, 0, n, bl, z / n, .11, cols)
-    H.bricks(B, x0 + .055, y0, x0 + .055, y1, 0, 1, bl * 2, z, .11, cols); H.bricks(B, x0, y1 - .055, x1, y1 - .055, 0, 1, bl * 2, z, .11, cols); B.done()
+    H.bricks(B, x0, y0 + .055, x1 - .11, y0 + .055, 0, n, bl, z / n, .11, cols); H.bricks(B, x1 - .055, y0, x1 - .055, y1, 0, n, bl, z / n, .11, cols)      # no two rows share a corner
+    H.bricks(B, x0 + .055, y0 + .11, x0 + .055, y1 - .11, 0, 1, bl * 2, z, .11, cols); H.bricks(B, x0, y1 - .055, x1 - .11, y1 - .055, 0, 1, bl * 2, z, .11, cols); B.done()
+
+
+def limewash(at, L, Hh, holes=None, seed=1, foot=.24, base=WHITEW):
+    """A smooth whitewashed wall as a fine grid: a little uneven, grey where rain runs down, damp at the foot. at and holes as in houses.plaster."""
+    nu, nz = int(L / .015), int(Hh / .015); u, z = np.meshgrid(np.linspace(0, L, nu + 1), np.linspace(0, Hh, nz + 1)); big, fine = D.fbm(u, z, 1.6, seed), D.fbm(u, z, 9, seed + 1)
+    C = np.ones((*u.shape, 3)) * lin(base) * (1 + .05 * big + .03 * fine)[..., None]; C *= 1 - .12 * np.clip(D.fbm(u * 9, z * .5, 2, seed + 3), 0, 1)[..., None]
+    t = np.clip((foot * (1 + .5 * D.fbm(u, z, 4, seed + 7)) - z) / foot, 0, 1)[..., None]; C *= 1 - t * np.array((.30, .33, .40))
+    P = at(u.ravel(), z.ravel(), (.002 * fine).ravel()); w = nu + 1
+    return mesh(P, [(j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i) for j in range(nz) for i in range(nu) if holes is None or not holes(u[j, i], z[j, i])], mat('#ffffff', .95, vcol=True), cols=C.reshape(-1, 3))
 
 
 def upright(x, y, z0, z1, r=.042, m=None):
@@ -132,6 +142,11 @@ def net(pts, sag, n=22, m=8, col='#5e5138', r=.0075, floats=3):
     for i in range(1, n, floats): ball(.022, mat('#c9a66a', .8), None, tuple(f(i / n, 0) + Vector((0, 0, .004))), (1.3, 1.3, 1), seg=6)
 
 
+def ridge(pts, r, m):
+    """A roll along a ridge or a hip; it belongs to the roof and goes with it."""
+    return tube([Vector(p) for p in pts], r, m)
+
+
 # ------------------------------------------------------------------ the house of the Malabar coast
 def keralaroof(cx, cy, ex, ey, rl, z0, z1, qg=.68, sag=.05, thatched=False):
     """A steep hipped roof whose ridge ends in two small gablets: the hips at the ends stop at qg of the height, a little upright gable closes the rest."""
@@ -141,13 +156,13 @@ def keralaroof(cx, cy, ex, ey, rl, z0, z1, qg=.68, sag=.05, thatched=False):
     def end(s):
         return lambda q, t: Vector((cx + s * (ex + (rl - ex) * q), cy - s * ey * (1 - q * qg) * (1 - 2 * t), Z(q * qg)))
     for at, wide in ((long(-1), True), (end(1), False), (long(1), True), (end(-1), False)):
-        if thatched: D.thatch(at, 5 if wide else 4, .10, seed=3 if wide else 7, grey=.55, rows=5, eave=.08)
+        if thatched: D.thatch(at, 5 if wide else 4, .10, seed=3 if wide else 7, grey=.85, rows=5, eave=.08)
         else: T2.tiles(at, 9 if wide else 6, thick=.04)
     m = mat('#8f4f3a', .85, noise=.2, scale=20) if not thatched else mat('#a58a50', .95, noise=.3, scale=26)
     if not thatched:
         for sx in (-1, 1):
-            for sy in (-1, 1): tube([Vector((cx + sx * (ex + (rl - ex) * i / 8), cy + sy * ey * (1 - qg * i / 8), Z(qg * i / 8) + .028)) for i in range(9)], .032, m)
-        tube([Vector((cx - rl - over, cy, z1 + .03)), Vector((cx + rl + over, cy, z1 + .03))], .042, m)
+            for sy in (-1, 1): ridge([Vector((cx + sx * (ex + (rl - ex) * i / 8), cy + sy * ey * (1 - qg * i / 8), Z(qg * i / 8) + .028)) for i in range(9)], .032, m)
+        ridge([Vector((cx - rl - over, cy, z1 + .03)), Vector((cx + rl + over, cy, z1 + .03))], .042, m)
     else: D.ridge([Vector((cx + (rl + over) * (k / 4 - 1), cy, z1 + .05)) for k in range(9)], .07, 4)
     wy, zg = ey * (1 - qg), Z(qg)
     for s in (-1, 1):      # the gablets: dark boards, upright slats
@@ -160,7 +175,7 @@ def keralahouse(thatched=False):
     x0, x1, y0, y1, zf, zt = -.66, .62, -.30, .66, .20, 1.48; L, Dp = x1 - x0, y1 - y0; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; yp = -.82
     D.ground(1.10, 1.08, .0, -.03); plinth(x0 - .08, x1 + .08, yp - .09, y1 + .06, zf)
     box(L + .10, y0 - yp + .12, .014, (cx, (yp + y0) / 2 - .01, zf + .005), mat('#5f5048', .8, noise=.15, scale=6))      # the smooth dark floor of the veranda
-    box(L - .03, Dp - .03, zt - zf, (cx, cy, (zf + zt) / 2), mat('#2a1d12', 1))
+    box(L - .03, Dp - .03, zt - zf, (cx, cy, (zf + zt) / 2), mat('#8a4a32', 1, noise=.25, scale=9))      # the laterite under the whitewash: seen only where the wall is broken
     red = LATERITE[0]
     D.plaster(D.flat((x0, y0, zf), (1, 0, 0), (0, -1, 0)), L, zt - zf, WHITEW, D.line(0, L, .19, red), [D.crack(.30, .9, 7)], foot=.22, dado=(.17, red), seed=3, shade=.16, tex=.7)
     D.plaster(D.flat((x1, y0, zf), (0, 1, 0), (1, 0, 0)), Dp, zt - zf, WHITEW, D.line(0, Dp, .19, red), [D.crack(.72, .95, 6)], foot=.22, dado=(.17, red), seed=8, shade=.22, tex=.7)
@@ -251,13 +266,14 @@ def ahomhall():
     box(.04, .40, 1.02, (hx + .012, wy0 + dy, zp + .51), gloom())
     for s in (-1, 1): box(.08, .06, 1.02, (hx + .03, wy0 + dy + s * .235, zp + .51), timber(2))
     # the porch: open, two posts at its end, a low mat towards the yard
-    for y in (wy0, wy1): rod((X1 - .07, y, zp), (X1 - .07, y, zt - .16), .050, timber(1), r2=.045, seg=9)
     B = H.Blocks(); matting(B, (hx + .08, wy0, 0), (X1 - .13, wy0, 0), zp, zp + .34); B.done()
     stair(X1, wy0 + dy, zp, .62)
     # the roof
     rcx, rhx, rhy, bow, rl, z0, z1 = (X0 + X1) / 2, (X1 - X0) / 2 - .02, (Y1 - Y0) / 2 + .30, .40, 1.12, zt - .20, zt + 1.14
     at = bowroof(rcx, cy, rhx, rhy, bow, rl, z0, z1)
-    D.thatch(at, 5, .11, closed=True, seed=5, grey=.25, patches=[(.40, .12, .12, .03), (.66, .30, .10, .025)])
+    S = [at(q, t) for q in np.linspace(0, .6, 25) for t in np.linspace(.25, .55, 160)]
+    for y in (wy0, wy1): p = min(S, key=lambda p: (p.x - X1 + .07) ** 2 + (p.y - y) ** 2); rod((X1 - .07, y, zp), (X1 - .07, y, p.z - .03), .050, timber(1), r2=.045, seg=9)      # the two posts of the porch reach the roof where it is lifted
+    D.thatch(at, 5, .11, closed=True, seed=5, grey=.42, patches=[(.40, .12, .12, .03), (.66, .30, .10, .025)])
     D.ridge([Vector((rcx + rl * 1.04 * (k / 5 - 1), cy, z1 + .10 * (1 - (k / 5 - 1) ** 2) + .05)) for k in range(11)], .075, 6)
     # the gable under the lifted end: matting up to the roof, set back
     zr = lambda y: z0 + (z1 + .08 - z0) * (1 - abs(y - cy) / rhy) - .10
@@ -265,13 +281,13 @@ def ahomhall():
     # the yard: jars of water, baskets, bamboo laid by, paddy drying on a mat, the banner of the side
     pot(1.70, -.52, 1.25, '#8a452a'); pot(1.50, -.72, 1.0, '#7a3c26'); pot(1.74, -.82, .8, '#96502e'); basket(1.05, -1.30, .16, .16, '#d9b866'); basket(.74, -1.42, .13, .13, '#8a6a3c')
     bamboos(-.70, -1.30, 1.5, 9, 4); D.mat_on_ground(.05, -1.38, .62, .40, 8); D.heap(.05, -1.38, .20, .035, ['#d9b866', '#c9a650', '#e0c478'], 90, .016, .03)
-    flag(1.72, -1.52, 2.15, .58, .38)
+    flag(1.86, 1.30, 2.5, .58, .38)
 
 
 # ------------------------------------------------------------------ the Long Roof
 def powderhouse():
     """A long open shed: posts, a roof of plaited palm leaves, kegs and sacks on boards below."""
-    wood = timber(); cy = .04; hx, hy, ze, zr = .88, .44, 1.12, 1.78; ex, ey = hx + .14, hy + .17; zl = ze - (zr - ze) * (ey - hy) / hy      # eaves below the beam
+    wood = timber(); cy = .04; hx, hy, ze, zr = .90, .36, 1.12, 1.64; ex, ey = hx + .14, hy + .17; zl = ze - (zr - ze) * (ey - hy) / hy      # eaves below the beam
     D.ground(1.08, 1.04, .0, -.02, .04)
     B = H.Blocks()
     for k in range(9): B.add(-.84 + .21 * k, cy, .035, .19, 2 * hy - .10, .05, ['#8a6a44', '#7a5c3a', '#96744c'])      # boards to keep the powder off the ground
@@ -285,36 +301,36 @@ def powderhouse():
     rod((-ex + .04, cy, zr - .02), (ex - .04, cy, zr - .02), .034, wood, seg=8)
     def slope(s): return lambda q, t: Vector(((-ex + 2 * ex * t) * -s, cy + s * ey * (1 - q), zl + .045 + (zr + .03 - zl) * q - .03 * math.sin(math.pi * q)))
     cadjan(slope(-1), 7, seed=1); cadjan(slope(1), 7, seed=2)
-    tube([(-ex - .02 + (2 * ex + .04) * i / 10, cy, zr + .075 + .008 * math.sin(i * 2.3)) for i in range(11)], .050, mat('#8a7648', .95, noise=.35, scale=26, grain=(.4, 4, 4)))
+    ridge([(-ex - .02 + (2 * ex + .04) * i / 10, cy, zr + .075 + .008 * math.sin(i * 2.3)) for i in range(11)], .050, mat('#8a7648', .95, noise=.35, scale=26, grain=(.4, 4, 4)))
     # the powder: kegs standing in rows and lying two high at the open end, sacks, a tub of water
-    for i, x in enumerate((-.72, -.44, -.16)):
-        for j, y in enumerate((-.22, .08)): keg(x + U(-.01, .01), cy + y + U(-.01, .01), 1.05, .06, None, i + j)
-    for i, y in enumerate((-.29, .0, .29)): keg(.64, cy + y, 1.1, .06, 90, i)
-    for i, y in enumerate((-.145, .145)): keg(.64, cy + y, 1.1, .06 + .245, 90, i + 1)
-    sack(.20, cy - .22, .06, 12, .95, 0); sack(.22, cy + .06, .06, -8, .95, 1); sack(.21, cy - .08, .17, 30, .9, 2); sack(-.44, cy + .32, .06, 80, .9, 1)
+    for i, x in enumerate((-.74, -.46, -.18)):
+        for j, y in enumerate((-.15, .15)): keg(x + U(-.01, .01), cy + y + U(-.01, .01), 1.05, .06, None, i + j)
+    for i, y in enumerate((-.15, .15)): keg(.66, cy + y, 1.1, .06, 90, i)
+    keg(.66, cy, 1.1, .06 + .245, 90, 2)
+    sack(.22, cy - .14, .06, 12, .95, 0); sack(.24, cy + .12, .06, -8, .95, 1); sack(.23, cy - .02, .17, 30, .9, 2)
     keg(.52, -.84, 1.15, .012, None, 2); keg(.80, -.74, 1.15, .012, 20, 0); sack(.16, -.82, .01, -20, .95, 2)
     loft([(0, .13, .13), (.17, .15, .15)], mat('#6b4a2e', .8, noise=.3, scale=12), None, (-.84, -.80, .01), seg=14, sub=1); ball(.135, mat('#3d5a66', .25), None, (-.84, -.80, .165), (1, 1, .06), seg=12)
-    flag(-.98, .86, 1.9, .44, .28)
+    flag(1.0, .86, 1.9, .44, .28)
 
 
 # ------------------------------------------------------------------ the chapel of the fishermen
 def fisherchurch():
     """A small whitewashed chapel: a tiled roof, a gable front with a plain arched door, a round opening and a small bell in an arched opening above. No cross anywhere."""
     x0, x1, y0, y1, zf, zt, zr = -.80, .52, -.40, .48, .10, 1.26, 1.86; L, W = x1 - x0, y1 - y0; cy = (y0 + y1) / 2; white = mat(WHITEW, .95, noise=.08, scale=5)
-    D.ground(1.06, 1.02, .0, -.02, .04); plinth(x0 - .06, x1 + .20, y0 - .08, y1 + .08, zf, ['#b8a98e', '#a99a80', '#c4b69c', '#9c8e76'], .26)
+    D.ground(1.06, 1.02, .0, -.02, .04); plinth(x0 - .06, x1 + .20, y0 - .13, y1 + .13, zf, ['#b8a98e', '#a99a80', '#c4b69c', '#9c8e76'], .26)
     box(L - .03, W - .03, zt - zf, ((x0 + x1) / 2, cy, (zf + zt) / 2), mat('#2a1d12', 1))
     # the long wall we see: two plain arched windows
     def holes(u, z): return any(abs(u - c) < .10 and (.46 < z < .80 or (z >= .80 and (u - c) ** 2 + (z - .80) ** 2 < .01)) for c in (.36, .92))
-    D.plaster(D.flat((x0, y0, zf), (1, 0, 0), (0, -1, 0)), L, zt - zf, WHITEW, (), [D.crack(.64, 1.0, 7)], foot=.26, seed=4, holes=holes, shade=.14, tex=.6)
+    limewash(D.flat((x0, y0, zf), (1, 0, 0), (0, -1, 0)), L, zt - zf, holes, 4)
     for c in (.36, .92): box(.26, .06, .035, (x0 + c, y0 - .02, zf + .445), mat('#d9d2c0', .9))
     box(.04, W, zt - zf, (x0, cy, (zf + zt) / 2), white); box(L, .04, zt - zf, ((x0 + x1) / 2, y1, (zf + zt) / 2), white)
     # the roof of tiles; it ends behind the front
-    hy = W / 2 + .13; ze = zt - .10
+    hy = W / 2 + .10; ze = zt - .08
     def slope(s): return lambda q, t: Vector((x0 - .10 + (L + .08) * (t if s < 0 else 1 - t), cy + s * hy * (1 - q), ze + (zr - ze) * q))
-    T2.tiles(slope(-1), 7, thick=.04); T2.tiles(slope(1), 7, thick=.04); tube([(x0 - .11, cy, zr + .025), (x1 - .03, cy, zr + .025)], .036, mat('#8f4f3a', .85, noise=.2, scale=20))
+    T2.tiles(slope(-1), 7, thick=.04); T2.tiles(slope(1), 7, thick=.04); ridge([(x0 - .11, cy, zr + .025), (x1 - .03, cy, zr + .025)], .036, mat('#8f4f3a', .85, noise=.2, scale=20))
     mesh([(x0 - .02, y0, zt - .02), (x0 - .02, y1, zt - .02), (x0 - .02, cy, zr - .03)], [(0, 1, 2)], white, smooth=False)
     # the front: one sheet of plaster, cut to its gable and its openings
-    F0, FW, c = y0 - .07, W + .14, (W + .14) / 2; sh, pk, pr = 1.34 - zf, 2.00 - zf, .16; bz = 2.36 - zf      # shoulder, peak, half width of the bell pier, middle of its round head
+    F0, FW, c = y0 - .12, W + .24, (W + .24) / 2; sh, pk, pr = 1.34 - zf, 2.00 - zf, .16; bz = 2.36 - zf      # shoulder, peak, half width of the bell pier, middle of its round head
     def top(u):
         d = abs(u - c)
         return bz + math.sqrt(pr * pr - d * d) if d < pr else sh + (pk - sh) * (1 - (d - pr) / (c - pr)) ** 1.25
@@ -324,7 +340,7 @@ def fisherchurch():
         if d < .17 and (z < .86 or d * d + (z - .86) ** 2 < .17 ** 2): return True      # the door
         if d * d + (z - (1.50 - zf)) ** 2 < .085 ** 2: return True                         # a round opening over it
         return d < .085 and (bz - .14 < z < bz or (z >= bz and d * d + (z - bz) ** 2 < .085 ** 2))      # where the bell hangs
-    for dx in (0, -.09): D.plaster(D.flat((x1 + dx, F0, zf), (0, 1, 0), (1, 0, 0)), FW, bz + pr + .02, WHITEW, (), [D.crack(.30, 1.1, 6)] if not dx else (), foot=.26, seed=6 + int(dx * 100), holes=cut, shade=0, tex=.6)
+    for dx in (0, -.09): limewash(D.flat((x1 + dx, F0, zf), (0, 1, 0), (1, 0, 0)), FW, bz + pr + .02, cut, 6 if not dx else 15)
     yc = F0 + c
     edge = [(x1 - .045, F0 + u, zf + top(u) + .004) for u in np.linspace(.0, FW, 60)]; tube(edge, .050, white, seg=6)      # the thickness of the front, as a rounded coping
     for u in (0, FW): box(.09, .012, sh + .004, (x1 - .045, F0 + u, zf + sh / 2), white)
@@ -335,9 +351,8 @@ def fisherchurch():
         for k in range(2): box(.082, .024, .84, (.043 + .084 * k, 0, .42), mat(['#6f4a2a', '#7d5632'][k], .8, noise=.25, scale=12, grain=(3, 3, .4)), j)
     bronze = mat('#b98a3c', .45, .6); loft([(0, .058, .058), (.03, .050, .050), (.075, .036, .036), (.10, .020, .020)], bronze, None, (x1 - .045, yc, zf + bz - .115), seg=10, sub=3); rod((x1 - .045, yc, zf + bz - .02), (x1 - .045, yc, zf + bz + .06), .008, gloom(), seg=5)
     steps(x1 + .20, yc, 'y', 1, .46, 2, zf)
-    # by the wall: a bench, a paddle, a jar of water
+    # by the wall: a bench, a jar of water
     box(.62, .13, .03, (-.20, y0 - .34, .23), timber(1)); box(.07, .11, .22, (-.44, y0 - .34, .11), timber()); box(.07, .11, .22, (.04, y0 - .34, .11), timber())
-    g = joint(None, (-.72, y0 - .03, 0)); g.rotation_euler = (R(9), R(-80), R(90)); rod((0, 0, 0), (1.0, 0, 0), .018, timber(1), g); box(.26, .11, .016, (1.12, 0, 0), timber(1), g)
     pot(.34, y0 - .30, .95, '#9a4a2a')
 
 
@@ -389,16 +404,47 @@ def burns(names):
     pa.manifest(edit); print(got)
 
 
+def proofs():
+    """docs/figures/<name>.png: the picture as packed (two sprite pixels to one of the map), its damaged states and what is left; below, at the size of the game, beside a house, a hall and a swordsman."""
+    from PIL import ImageDraw
+    sys.argv = sys.argv[:1]; sys.path.insert(0, os.path.join(pa.ROOT, 'tools')); import fireplaces as FP
+    Mf = FP.M; G = (98, 128, 58, 255); out = os.path.join(pa.ROOT, 'docs', 'figures'); cut = lambda f, r: (Image.open(os.path.join(SPR, f)).convert('RGBA').crop((r[0], r[1], r[0] + r[2], r[1] + r[3])), r[4], r[5])
+    def whole(k): e = Mf['buildings'].get(k) or Mf['decor'][k]; return cut(e['file'], [0, 0, e['w'], e['h'], e['ax'], e['ay']])
+    u = Mf['units']['swordsman']; man = cut(u['file'], u['frames'][30])
+    def row(items, k, gap=14):
+        """items: (image, ax, ay, tiles or 0, label); k: enlargement. All stand on one line."""
+        up = max(ay for _, _, ay, _, _ in items); down = max(im.height - ay for im, _, ay, _, _ in items); W = sum(im.width for im, *_ in items) + gap * (len(items) + 1); v = Image.new('RGBA', (W, up + down + 30), G); d = ImageDraw.Draw(v); x = gap
+        for im, ax, ay, n, label in items:
+            if n: n *= 2; d.polygon([(x + ax, up + 14 - 16 * n), (x + ax + 32 * n, up + 14), (x + ax, up + 14 + 16 * n), (x + ax - 32 * n, up + 14)], outline=(170, 190, 110, 255))
+            v.alpha_composite(colours(im), (x, up + 14 - ay)); x += im.width + gap
+        v = v.resize((int(v.width * k), int(v.height * k)), Image.NEAREST if k >= 1 else Image.BOX); d = ImageDraw.Draw(v); x = gap
+        for im, ax, ay, n, label in items: d.text((int(x * k) + 2, 2), label, fill=(240, 240, 220, 255)); x += im.width + gap
+        return v
+    for k, t in THINGS.items():
+        if k not in Mf['buildings'] and k not in Mf.get('decor', {}): continue
+        n = t.get('size', 1); top = [(*whole(k), n, k)]
+        if k in Mf.get('hurts', {}):
+            for i, lab in enumerate(('battered', 'broken')): a, ax, ay, _ = FP.whole(k, i); top.append((Image.fromarray(a.astype(np.uint8)), ax, ay, 0, lab))
+        if k in Mf.get('falls', {}): e = Mf['falls'][k]; top.append((*cut(e['file'], e['frames'][-1]), 0, 'what is left'))
+        near = ('house', 'town') if k == 'ahomhall' else ('house_a4', 'town_a4'); low = [(*whole(near[0]), 0, near[0]), (*whole(k), n, k + ', as in the game'), (*man, 0, ''), (*whole(near[1]), 0, near[1])]
+        a, b = row(top, 2 if t.get('group') == 'decor' else 1), row(low, .5); v = Image.new('RGBA', (max(a.width, b.width), a.height + b.height + 6), G); v.alpha_composite(a); v.alpha_composite(b, (0, a.height + 6)); v.convert('RGB').save(os.path.join(out, k + '.png')); print('proof', k, v.size)
+
+
 if __name__ == '__main__':
     if NAME == 'burns': burns(SUFFER)
     elif NAME == 'proofs': proofs()
     elif PART:
         if NAME not in SUFFER: sys.exit(NAME + ' has no damaged or fallen picture')
         import rise as Q
-        Q.THINGS.update(THINGS); Q.LATE |= set('keg coil bamboos stair flap steps'.split()); Q.ROOFT |= {'cadjan'}; sys.argv[2] = ASK if PART == '_fall' else NAME
+        Q.THINGS.update(THINGS); Q.LATE |= set('keg coil bamboos stair flap steps'.split()); Q.ROOFT |= {'cadjan'}; Q.PLAST |= {'limewash'}; sys.argv[2] = ASK if PART == '_fall' else NAME
+        if PART == '_rise':      # the flag stands where the finished house has it; laterite for the raw walls of the house, wattle and poles for the others
+            Q.SPEC[NAME] = dict(flag={'ahomhall': (1.86, 1.30), 'powderhouse': (1.0, .86)}.get(NAME, (.96, .84)), **({} if NAME.startswith('kerala') else dict(wall='wattle')))
+            if NAME.startswith('kerala'): Q.RAW[1] = LATERITE
+            Q.run_rise(); sys.exit()
         import hurt as HU, ruin
         ruin.KEEP.update(KEEP)
         if NAME in ('ahomhall', 'powderhouse'): HU.WOOD = True      # posts, mats and boards: no bricks to fall
         else: HU.RAWS[1] = LATERITE + [WHITEW, '#d9d2c0']; HU.DUST[1] = '#8a5a44'
-        HU.run_hurt()
+        if PART == '_grow': import grow; grow.run_grow()
+        else: HU.run_hurt()
     else: run(THINGS)
