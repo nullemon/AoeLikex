@@ -3,3 +3,8 @@ town 822638 faces
 08:24.345  render           | Saved: '/home/user/AoeLikex/render-out/start2/steps-0120.png'
 moment 120 410 s
 Killed
+exit 137  CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 1,13,25,37,49,61,73,85
+picture 13 218.5 s
+13:23.285  render           | Saved: '/home/user/AoeLikex/render-out/introfilm36/horses/0025.png.part.png'
+picture 25 220.2 s
+Killed
