@@ -17,7 +17,7 @@ const LIGHT = { easy: 7, standard: 5, hard: 4 }, NIGHT = { easy: 250, standard: 
 // FAR: how far the men at a watch fire see. WAKES: how near the harbour soldiers can pass before it wakes. LIGHT: how long a watch needs to light its fire. NIGHT: when the town gets up by itself. FLEET: from the first alarm until the sails are seen.
 // LEAVE: from then until the river is closed. TAKE: seconds of ten men's work until the gate lies on its rollers. EVERY: seconds between the bands that come for the ships. ARMS: seconds the palace needs to arm. WAKE: until the sleepers are out
 const GUARD = { guardsman: 12, spearman: 10, archer: 8 }, SLEEPERS = { swordsman: 8, spearman: 5, archer: 5 }, ARMED = { elephant: 3, guardsman: 9, archer: 8 }, MILITIA = { spearman: 7, archer: 4 }, TORCHES = { spearman: 5, swordsman: 3, archer: 3 }, BACKERS = { swordsman: 4, spearman: 3, archer: 2 }, MARINES = { swordsman: 9, spearman: 5, archer: 6 }, AMBUSH = { spearman: 6, swordsman: 4, archer: 4 };
-const band = (g, men, at, mark, more = 0) => Object.entries(men).flatMap(([type, n], k) => put(g, type, 1, at.x + (k % 2 ? 2 : -2), at.y + k, many(g, (n + (type === 'elephant' ? 0 : more)) * (g.difficulty === 'hard' ? 0.929 : g.difficulty === 'standard' ? 0.85 : 1)), type === 'elephant' ? 2 : 5)).map((u) => Object.assign(u, mark));
+const band = (g, men, at, mark, more = 0) => Object.entries(men).flatMap(([type, n], k) => put(g, type, 1, at.x + (k % 2 ? 2 : -2), at.y + k, many(g, (n + (type === 'elephant' ? 0 : more)) * (g.difficulty === 'hard' ? 0.9 : g.difficulty === 'standard' ? 0.85 : 1)), type === 'elephant' ? 2 : 5)).map((u) => Object.assign(u, mark));
 
 export const srivijaya = {
   places: { LANDING, START, HARBOUR, PALACE, GATE, HOLY, HOLYR, SHIPS, POSTS, NEED, QUAY },

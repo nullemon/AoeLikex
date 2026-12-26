@@ -41,7 +41,7 @@ export const saktivarman = {
   },
 
   judge(g) {
-    const T = g.task, lvl = g.difficulty, S = hero(g, 'saktivarman', 'Prince Saktivarman'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g); tough(g, 1.39);
+    const T = g.task, lvl = g.difficulty, S = hero(g, 'saktivarman', 'Prince Saktivarman'), done = (end, how) => { T.end = end; g.over = how; }, dt = g.time - (T.at ?? g.time); T.at = g.time; mend(g); tough(g, 1.35);
     lead(g, S); // he does not fight alone: see chola_lead.js
     if (S) { const by = soldiers(g, 0).filter((u) => u !== S && far(u, S) < 3.5).length; T.cover = by >= COVER; if (T.cover && T.shp !== undefined && S.hp < T.shp) S.hp += (T.shp - S.hp) * 0.5; T.shp = S.hp; } // with enough of his men close round him, half of what is aimed at him is caught by their shields
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = soldiers(g, 1), host = foes.filter((u) => u.host);
@@ -102,7 +102,7 @@ export const saktivarman = {
       if (T.won >= WANT && !T.hall) { // he sits in the hall, and Bhima comes once more with all he can still gather
         T.hall = g.time; T.rash = 0; const all = T.won >= VILLAGES.length; say(g, 'Prince Saktivarman sits in his father’s hall. But Bhima has gathered his men once more, and they are coming for the hall!', true);
         if (all) say(g, 'All four villages stand by their king. Fewer men follow Bhima now.'); const k = all ? 0.7 : 1;
-        for (const [n, p] of FROM.map(([x, y], n) => [n, { x: HALL.x + x, y: HALL.y + y }])) for (const [type, m] of Object.entries(RETURN[n])) for (const u of put(g, type, 1, p.x, p.y, type === 'bhima' ? 1 : many(g, m * k * (g.difficulty === 'hard' ? 0.75 : 1)), 5)) { u.again = n + 1; } ping(g, { x: HALL.x - 19, y: HALL.y + 6 });
+        for (const [n, p] of FROM.map(([x, y], n) => [n, { x: HALL.x + x, y: HALL.y + y }])) for (const [type, m] of Object.entries(RETURN[n])) for (const u of put(g, type, 1, p.x, p.y, type === 'bhima' ? 1 : many(g, m * k * (g.difficulty === 'hard' ? 1.65 : 1)), 5)) { u.again = n + 1; } ping(g, { x: HALL.x - 19, y: HALL.y + 6 });
         T.again = soldiers(g, 1).filter((u) => u.again).length;
       }
       if (T.won < WANT) once('few', `The hall stands open, but three villages must know Saktivarman first. So far: ${T.won}.`, HALL, true);

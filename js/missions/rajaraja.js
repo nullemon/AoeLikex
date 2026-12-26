@@ -17,9 +17,11 @@ BEACHES.forEach((b, k) => { const all = BERTHS.filter((q) => q.k === k), d = all
 export const BOATS = [59, 64, 69, 74].map((d) => at(shore(d) - 3, d)), HUTS = [[57, 13], [63, 16], [69, 13], [74, 17], [60, 22], [66, 24], [72, 23]].map(([d, up]) => at(shore(d) - up, d)), VILLAGE = at(shore(66) - 10, 66);
 export const START = at(-74, -8), HILL = at(-40, -22), POSTS = [at(-12, -46), at(-14, -4), at(-12, 40)], GAPS = [at(-13, -70), at(-13, -25), at(-13, 18)]; // watch fires on the last hill, and the dark ground between them
 const FLEET = BERTHS.length, WANT = 10, LOST = FLEET - WANT + 1; // so many at sea, and ten can no longer burn
-const DAY = { easy: 270, standard: 240, hard: 225 }, SPREAD = { easy: 26, standard: 14, hard: 11 }, PUSH = { easy: 460, standard: 390, hard: 378 }, CREW = 4, AGAIN = { easy: 16, standard: 11, hard: 9 }, MOST = { easy: 6, standard: 8, hard: 9 };
+const DAY = { easy: 330, standard: 300, hard: 225 }, SPREAD = { easy: 30, standard: 22, hard: 11 }, PUSH = { easy: 1800, standard: 1500, hard: 378 }, CREW = 4, AGAIN = { easy: 24, standard: 18, hard: 9 }, MOST = { easy: 5, standard: 6, hard: 9 };
 // DAY: when the crews get up by themselves. SPREAD: seconds until the noise wakes the next beach. PUSH: seconds of one man's pushing until a ship floats (four men: a quarter of it). AGAIN: until another man comes out of the hut for one who fell. MOST: men a hut holds
-const CATCH = 0.58, BURNS = { easy: 75, standard: 85, hard: 90 }, DOUSE = { easy: 70, standard: 52, hard: 46 }, BACK = 38, GARRISON = { horseman: 7 }, LINES = [{ at: GAPS[1], men: { swordsman: 6, spearman: 6 } }, { at: HILL, men: { spearman: 7, archer: 7 } }, { at: at(-58, -14), men: { swordsman: 7, archer: 5, spearman: 3 } }], // three lines of the garrison on the way back to the hill, and riders behind
+const FREE = { easy: 9, standard: 14, hard: 1 }; // so much faster the crews push while no Chola soldier is at their beach
+const CATCHES = { easy: 0.78, standard: 0.74, hard: 0.58 }, // a hull catches fire when so much of it is left: below Hard a few blows less are needed, for a hand that gives its orders slowly
+   BURNS = { easy: 40, standard: 45, hard: 90 }, DOUSE = { easy: 200, standard: 150, hard: 46 }, BACK = 38, GARRISON = { horseman: 7 }, LINES = [{ at: GAPS[1], men: { swordsman: 6, spearman: 6 } }, { at: HILL, men: { spearman: 7, archer: 7 } }, { at: at(-58, -14), men: { swordsman: 7, archer: 5, spearman: 3 } }], // three lines of the garrison on the way back to the hill, and riders behind
    SEES = 6.5, FAR = 7, LIGHT = { easy: 9, standard: 6, hard: 5 }; // DOUSE: seconds of one man's work until a fire is out. FAR: how far the men at a watch fire see. LIGHT: how long they need to set it burning // below this part of its health a ship is on fire and burns down by itself in so many seconds; so long until the men of a ship that got away wade ashore; how far a watchman sees in the dark
 const STAND = [[-1.9, -0.3], [-0.3, -1.9], [-1.8, 1.0], [1.0, -1.8]]; // where four men put their shoulders to a hull, on the side of the land
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
@@ -82,8 +84,8 @@ export const kandalur = {
     T.s.forEach((S, i) => {
       if (S.state !== 'beach' && S.state !== 'lit') return; const q = BERTHS[i], b = g.byId.get(S.id);
       if (!b || b.dead) { S.state = 'burnt'; T.burnt++; if (T.burnt < WANT) say(g, `A warship has burnt down. That makes ${T.burnt} of ${WANT}.`); return; }
-      if (S.state === 'beach' && b.hp < b.maxHp * CATCH) { S.state = 'lit'; T.lit++; if (once('first', T.post.some((W) => W.lit) ? 'The first ship burns.' : 'The first ship burns. Now they are awake.', b)) this.wake(g, q.k); }
-      if (S.state === 'lit') { b.hp -= b.maxHp * CATCH / BURNS[lvl] * dt; if (b.hp <= 0) { g.kill(b); return; } }
+      if (S.state === 'beach' && b.hp < b.maxHp * CATCHES[lvl]) { S.state = 'lit'; T.lit++; if (once('first', T.post.some((W) => W.lit) ? 'The first ship burns.' : 'The first ship burns. Now they are awake.', b)) this.wake(g, q.k); }
+      if (S.state === 'lit') { b.hp -= b.maxHp * CATCHES[lvl] / BURNS[lvl] * dt; if (b.hp <= 0) { g.kill(b); return; } }
       if (!T.awake[q.k]) return;
       const crew = foes.filter((u) => u.ship === i); // men come out of the hut, and another for each who falls
       if (crew.length < CREW && S.men < MOST[lvl] && g.time > S.next) { const [u] = put(g, 'sailor', 1, q.hut.x + 1.5, q.hut.y + 1.5); if (u) { u.ship = i; u.beach = q.k; u.at = S.men % CREW; S.men++; } S.next = g.time + (S.men < CREW ? 1.2 : AGAIN[lvl]); }
@@ -91,8 +93,8 @@ export const kandalur = {
         const p = { x: q.x + STAND[u.at][0], y: q.y + STAND[u.at][1] }, hit = g.time - (u.lastHit || -99) < 3, foe = hit && near(g, 0, u, 2.6).sort((a, c) => far(a, u) - far(c, u))[0];
         if (foe) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], foe); } else if (far(u, p) > 1.1) { if (!u.order || u.order.t !== 'move') g.cmdMove([u], p.x, p.y, false); } else { still(u); if (!hit) n++; }
       }
-      if (n && S.state === 'lit') { S.wet += n * dt; once('sand', 'They are throwing wet sand on the fire. Keep them away from the burning ships!', b, true); if (S.wet >= DOUSE[lvl]) { S.state = 'beach'; S.wet = 0; T.lit--; b.hp = b.maxHp * (CATCH + 0.06); say(g, 'A fire is out. Set that ship on fire again.', true); ping(g, b); } return; }
-      if (n) { S.out += n * dt; pushed++; if (S.out > PUSH[lvl] * 0.3) once('push', 'They are pushing boats into the water. Stop them!', b, true); }
+      if (n && S.state === 'lit') { S.wet += n * dt; once('sand', 'They are throwing wet sand on the fire. Keep them away from the burning ships!', b, true); if (S.wet >= DOUSE[lvl]) { S.state = 'beach'; S.wet = 0; T.lit--; b.hp = b.maxHp * (CATCHES[lvl] + 0.06); say(g, 'A fire is out. Set that ship on fire again.', true); ping(g, b); } return; }
+      if (n) { if (near(g, 0, BEACHES[q.k].at, 19).length) (T.seenat ??= [-99, -99, -99])[q.k] = g.time; const free = g.time > Math.max(T.awake[q.k], T.seenat ? T.seenat[q.k] : -99) + 15; S.out += n * dt * (free ? FREE[lvl] : 1); if (free && lvl !== 'hard') once(`free${q.k}`, `Nobody is stopping the crews at ${BEACHES[q.k].name}. Send men there at once!`, b, true); pushed++; if (S.out > PUSH[lvl] * 0.3) once('push', 'They are pushing boats into the water. Stop them!', b, true); }
       if (S.out >= PUSH[lvl]) { // afloat: the hull is gone from the sand, and its men with it
         S.state = 'out'; T.out++; g.stand(b, false); b.dead = true; for (const u of crew) leave(g, u); T.back.push({ t: g.time + BACK, i }); ping(g, q.sea);
         if (T.out === 2) say(g, 'Two ships are in the water. Their men are coming back to fight.', true); else say(g, T.out === 1 ? 'One ship is in the water!' : `${T.out} ships are in the water!`, true);

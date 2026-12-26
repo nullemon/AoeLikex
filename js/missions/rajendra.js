@@ -12,7 +12,7 @@ const M = land.marks, at = (name, dx = 0, dy = 0) => spot(M[name][0] + dx, M[nam
 export const CAMP = at('Camp'), SPARE = at('Spare'), WESTROAD = at('WestRoad'), HOME = at('Home'), FORDS = [at('FordW'), at('FordE')], NORTH = [at('JayW'), at('JayE')], POSTS = [at('FordW', 4, 3), at('FordE', 1, 5)]; // POSTS: where a few men stand behind each ford
 export const ARAIYAN = at('Araiyan'), EASTROAD = at('EastRoad'), VENGI = at('Vengi'), AWAY = at('Away'), GATE = at('Vengi', 0, 9), HALL = at('Vengi', 0, -3);
 const WALL = { x0: 14, y0: 14, x1: 30, y1: 28 }, ROADS = { west: WESTROAD, east: EASTROAD };
-const TRAVEL = { easy: 45, standard: 52, hard: 55 }, SORTIE = { easy: 330, standard: 290, hard: 275 }, MAIN = { easy: 400, standard: 380, hard: 370 }, AGAIN = 80, LATER = 25, MORE = { easy: 1, standard: 1, hard: 1.16 }, PAST = 10;
+const TRAVEL = { easy: 45, standard: 52, hard: 55 }, SORTIE = { easy: 330, standard: 290, hard: 275 }, MAIN = { easy: 400, standard: 380, hard: 370 }, AGAIN = 80, LATER = { easy: 45, standard: 40, hard: 25 }, MORE = { easy: 0.85, standard: 1.05, hard: 1.16 }, PASTS = { easy: 16, standard: 14, hard: 10 };
 // TRAVEL: seconds on the road between the two fields. SORTIE: when the half brother comes out of Vengi with all his men. MAIN: when King Jayasimha crosses with his whole army, and LATER seconds after the western ford the eastern one, AGAIN seconds later his second body. PAST: so many of his men on the road south lose the day
 const PROBES = [{ t: 75, k: 1, n: 8 }, { t: 150, k: 0, n: 10 }, { t: 225, k: 1, n: 8 }, { t: 228, k: 0, n: 8 }], HOST = [[18, 16, 3], [13, 11, 0]]; // HOST: the whole army and its second body: men at the western ford, at the eastern, horsemen with each // which ford, how many
 const body = (g, p, n, wide = 5, best = 0) => { const a = Math.round(n * best), b = Math.ceil((n - a) * 0.4), c = Math.floor((n - a) * 0.35); return [...put(g, 'guardsman', 1, p.x + 2, p.y + 1, a, wide), ...put(g, 'spearman', 1, p.x, p.y, b, wide), ...put(g, 'swordsman', 1, p.x + 1, p.y - 2, c, wide), ...put(g, 'archer', 1, p.x - 1, p.y - 4, n - a - b - c, wide)]; }; // best: the share of picked guards
@@ -84,8 +84,8 @@ export const maski = {
     const p = PROBES[T.wave]; if (p && t > p.t) { T.wave++; const men = body(g, NORTH[p.k], many(g, p.n)); for (const u of men) { u.way = p.k; u.probe = T.wave; } T.w[T.wave] = men.length; if (!once('dust', 'Dust beyond the river. King Jayasimha is testing the fords.', FORDS[p.k], true)) { say(g, `They are testing the ${p.k ? 'eastern' : 'western'} ford again.`, true); ping(g, FORDS[p.k]); } }
     if (t > MAIN[lvl] - 45) once('soon', 'All the dust is coming together beyond the river. King Jayasimha is bringing his whole army.', NORTH[1], true);
     const cross = (k, row) => { ping(g, FORDS[k]); for (const u of [...body(g, NORTH[k], many(g, HOST[row][k] * MORE[g.difficulty]), 5, 0.2), ...put(g, 'horseman', 1, NORTH[k].x, NORTH[k].y - 5, row ? 0 : many(g, HOST[0][2]), 3)]) { u.way = k; u.host = 1; T.host++; } };
-    if (!T.main && t > MAIN[lvl]) { T.main = t; T.host = 0; say(g, 'King Jayasimha is crossing with everybody he has, at the western ford first!', true); cross(0, 0); }
-    if (T.main && !T.east && t > T.main + LATER) { T.east = t; say(g, 'And now at the eastern ford. King Jayasimha himself rides there.', true); cross(1, 0); for (const u of put(g, 'jayasimha', 1, NORTH[1].x, NORTH[1].y - 3)) { u.way = 1; u.host = 1; u.umbrella = true; T.host++; } }
+    if (!T.main && t > MAIN[lvl]) { T.main = t; T.host = 0; say(g, 'King Jayasimha is crossing with everybody he has, at the western ford first! The eastern ford comes next.', true); cross(0, 0); }
+    if (T.main && !T.east && t > T.main + LATER[lvl]) { T.east = t; say(g, 'And now at the eastern ford. King Jayasimha himself rides there.', true); cross(1, 0); for (const u of put(g, 'jayasimha', 1, NORTH[1].x, NORTH[1].y - 3)) { u.way = 1; u.host = 1; u.umbrella = true; T.host++; } }
     if (T.main && !T.second && t > T.main + AGAIN) { T.second = t; say(g, 'A second band is coming down to the fords.', true); cross(0, 1); cross(1, 1); }
     const river = mine(g, 1).filter((u) => u.way !== undefined);
     for (const u of river) {
@@ -102,7 +102,7 @@ export const maski = {
     }
     T.south = river.filter((u) => !u.back).length;
 
-    if (T.past >= PAST) return done('river', 'defeat');
+    if (T.past >= PASTS[lvl]) return done('river', 'defeat');
     if (T.turned && T.throne) return done('both', 'victory');
   },
 
@@ -115,7 +115,7 @@ export const maski = {
     const out = [T.throne ? { text: 'Put Emperor Rajendra Chola’s nephew on the throne of Vengi: done', bar: 1 } : T.left ? { text: 'Put Emperor Rajendra Chola’s nephew on the throne of Vengi: bring him to the hall' } : { text: `Put Emperor Rajendra Chola’s nephew on the throne of Vengi: ${town} defenders${t < SORTIE[lvl] ? `, they come out in ${clock(SORTIE[lvl] - t)}` : ''}`, bad: t > SORTIE[lvl] - 60 }];
     out.push(T.turned ? { text: 'Drive King Jayasimha back over the river: done', bar: 1 } : T.main ? { text: `Drive King Jayasimha back over the river: ${T.south} of his men`, bad: true } : { text: `Drive King Jayasimha back over the river: he crosses in ${clock(Math.max(0, MAIN[lvl] - t))}`, bad: MAIN[lvl] - t < 60 });
     out.push({ text: T.going ? `Spare troops: on the way ${T.going}${T.road.length ? `, ${T.road.length} on the road` : ''}` : `Spare troops: ${T.spare || 0}, ${T.where === 'west' ? 'at the river' : 'at Vengi'}` });
-    if (T.past) out.push({ text: `Enemies on the road south: ${T.past} of ${PAST}`, bad: true, bar: T.past / PAST });
+    if (T.past) out.push({ text: `Enemies on the road south: ${T.past} of ${PASTS[g.difficulty]}`, bad: true, bar: T.past / PASTS[g.difficulty] });
     out.push({ text: `Keep Emperor Rajendra Chola alive${K ? ` (${Math.round((K.hp / K.maxHp) * 100)}%)` : ''}`, bar: K ? K.hp / K.maxHp : 0 }); return out;
   },
   risks: (g) => { const K = mine(g, 0, 'rajendra')[0], N = mine(g, 0, 'rajarajanarendra')[0]; return [...(K ? [alive('Emperor Rajendra Chola', K)] : []), ...(N && !g.task.throne ? [alive('Prince Rajaraja Narendra', N)] : [])]; },
