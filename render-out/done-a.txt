@@ -771,3 +771,4 @@ mkdir -p render-out/rajaraja && python3 tools/blender/footheroes.py render-out/r
 mkdir -p render-out/bigwall2 && python3 tools/blender/hurt.py render-out/bigwall2 wall_a3
 mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall2 gate_y_a3_fall
 mkdir -p render-out/tallgrass && SAMPLES=32 THREADS=4 python3 tools/blender/tallgrass.py render-out/tallgrass kans 3
+mkdir -p render-out/tallgrass && SAMPLES=32 THREADS=4 python3 tools/blender/tallgrass.py render-out/tallgrass meadow 4
