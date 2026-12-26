@@ -268,6 +268,42 @@ export const UNITS = {
     brief: 'You, chosen as king by your father. Stay alive.',
     desc: 'You. Your father chose you as king. If you fall, all is lost. Rest, and your wounds heal slowly.',
   },
+  chandragupta: {
+    name: 'Chandragupta Maurya', art: 'rajput', hp: 700, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'You, the pupil of Chanakya. Stay alive.',
+    desc: 'You. Nobody can say for certain where you come from. If you fall, all is lost. Rest, and your wounds heal slowly.',
+  },
+  chanakya: { // nobody strikes at him: he is surrounded
+    name: 'Chanakya', art: 'villager', unarmed: true, hp: 300, range: 0.5, cooldown: 9, speed: 1.35, los: 6, pop: 0, hero: true,
+    cls: 'villager', cost: {}, time: 1, radius: 0.26, space: 0.42,
+    brief: 'Your teacher. Never leave him behind.',
+    desc: 'Your teacher, also called Kautilya. A great book on the art of ruling bears his name. He carries no weapon.',
+  },
+  bhaddasala: {
+    name: 'Bhaddasala', art: 'chariot', hp: 900, atk: 13, armor: 3, range: 4.5, cooldown: 1.9, speed: 3.1, los: 9, pop: 2, hero: true, flees: 0.2,
+    cls: 'chariot', cost: {}, time: 1, radius: 0.62, space: 1.5, bonus: { inf: 1.3 },
+    brief: 'The general of the Nandas.',
+    desc: 'General of the Nandas. One old book names him and nothing more. He serves his king to the end.',
+  },
+  chandraguptaking: {
+    name: 'Samrat Chandragupta Maurya', art: 'elephant', hp: 950, atk: 20, armor: 4, range: 0.8, cooldown: 2, speed: 1.9, los: 9, pop: 3, hero: true, flees: 0.02,
+    cls: 'elephant', cost: {}, time: 1, radius: 0.72, space: 1.9, bonus: {},
+    brief: 'You. Only you can make peace.',
+    desc: 'You, now lord of nearly the whole north. Only you can make peace. Rest, and your wounds heal slowly.',
+  },
+  seleucus: {
+    name: 'King Seleucus', art: 'companion', hp: 600, atk: 14, armor: 4, range: 0.7, cooldown: 1.5, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.4,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'Once a general of Alexander, now a king.',
+    desc: 'Once a general of Alexander, now a king. He fights hard, and he knows when to stop.',
+  },
+  ferryman: { // looks over the river for you; nobody strikes at him
+    name: 'Ferryman', art: 'villager', unarmed: true, hp: 60, range: 0.5, cooldown: 9, speed: 2.2, los: 21, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.26, space: 0.42,
+    brief: 'He watches the other bank for you.',
+    desc: 'He has taken people over the Indus all his life. He watches the other bank for you.',
+  },
   achyuta: {
     name: 'King Achyuta', art: 'chariot', hp: 460, atk: 13, armor: 2, range: 4.8, cooldown: 1.6, speed: 2.6, los: 8, pop: 2, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.55, space: 0.95, projectile: 'arrow', bonus: { inf: 1.2 },

@@ -25,15 +25,34 @@
   "truth": "<b>What happened about 322 BCE:</b> we do not know. No one who was there has left a word. The first defeat is a legend, written down many centuries later. It says that Chandragupta Maurya, on the run, heard a woman scold her child. The child had burnt its fingers in the middle of a hot dish. “You are like the king,” she said. “Eat from the edge!” So he began again, at the borders. It is a good story, and it may even be true. That he was young, that he had little and that he won is told by Greek and Roman writers as well.",
   "sources": [
    "https://en.wikipedia.org/wiki/Chandragupta_Maurya",
-   "https://en.wikipedia.org/wiki/Nanda–Mauryan_War"
+   "https://en.wikipedia.org/wiki/Nanda–Mauryan_War",
+   "https://www.livehistoryindia.com/story/people/chandragupta-maurya-emperor-to-ascetic-324-297-bce",
+   "https://en.wikipedia.org/wiki/Dhana_Nanda"
   ],
   "unsure": [
    "Everything about a first attack that failed. It stands in Buddhist and Jain books of a much later time.",
    "The year: 323 to 319 BCE, and some historians think of a time ten years later.",
    "Whether Chanakya lived as the books tell it.",
    "Where Chandragupta came from.",
-   "The legend of the hot dish is told here from memory; it was not on the pages that we read."
-  ]
+   "The legend of the hot dish: the Buddhist chronicle of Sri Lanka and its commentary, and Jain books, tell it in different ways (bread or porridge; who listened). We saw it only as extracts in a search engine."
+  ],
+  "more messages": [
+   "Now the whole army is outside. It is coming!",
+   "Chariots on the …!",
+   "Trackers! They are looking into the wood on the ….",
+   "Half of the chariots ride back to the river to water the horses.",
+   "All the chariots are at the river now. Go!",
+   "The horses have drunk. The chariots are coming again!",
+   "He is on the horse, behind the rider. “You are late,” he says.",
+   "They are all round Chanakya!",
+   "Her child has burnt its fingers. “You are like the king,” she says. “Eat from the edge!”"
+  ],
+  "headings": {
+   "won": "Away, and alive",
+   "lost": "The army is gone",
+   "lost: he fell": "Chandragupta Maurya has fallen",
+   "lost: Chanakya taken": "Chanakya is a prisoner"
+  }
  },
  {
   "id": "pataliputra",
@@ -69,8 +88,26 @@
    "Bhaddasala is named only in the Milindapanha.",
    "What became of the last Nanda king: killed, or allowed to leave.",
    "The age of the play Mudrarakshasa: between 300 and 700, so six hundred to a thousand years after the war.",
-   "The six villages are invented for the game. What happens in the play is told from memory."
-  ]
+   "The six villages are invented for the game. What happens in the play is told from memory.",
+   "That a lost village makes the others afraid, and how often you may lose one, are rules of the game."
+  ],
+  "more messages": [
+   "The Nanda soldiers are gone. Now sit down with the people. It takes a while before they trust us.",
+   "Nobody guards the …!",
+   "Another village is lost. If it happens once more, nobody will open the door to us.",
+   "The village is lost again. Its grain goes to the city.",
+   "The first grain is in the camp. Where there is food, men come to join us.",
+   "Bhaddasala is wounded and is led from the field. His men lay down their arms.",
+   "The … is with us. Its men will guard it with you.",
+   "His men are marching to the …!",
+   "Half of his army is coming out! It is going to the …."
+  ],
+  "headings": {
+   "won": "The palace is open",
+   "lost": "The army is gone",
+   "lost: he fell": "Chandragupta Maurya has fallen",
+   "lost: villages": "Nobody trusts you any more"
+  }
  },
  {
   "id": "seleucus",
@@ -105,7 +142,35 @@
    "Which lands Seleucus gave up: parts of today’s Afghanistan and Balochistan; how much is disputed.",
    "Who married whom.",
    "The three crossings are invented for the game.",
-   "The battle at home is Ipsus, 301 BCE."
-  ]
+   "The battle at home is Ipsus, 301 BCE.",
+   "The upper crossing stands for the old ferry at Hund, the lower for the narrows at Attock. The feint, the two columns and the counting of elephants are invented."
+  ],
+  "more messages": [
+   "The elephants are tired. A tired one frightens nobody. Let them stand and drink.",
+   "He is trying the …. We have less than half a minute.",
+   "They are marching to the …!",
+   "Two columns are marching to the … and the …!",
+   "The ferrymen say: they have all their baggage with them.",
+   "The ferrymen say: their baggage is still in the camp. That is strange.",
+   "The ferrymen say: only the column to the … has its baggage with it.",
+   "They turn! It was a trick. They are going to the …!",
+   "Now he tries all three at once. Divide the elephants!",
+   "They are leaving the ….",
+   "They see too few of us at the …. They are coming over!",
+   "He holds the …. Drive him back, or show him the elephants!",
+   "We stand on his bank. Come back, or this will never end!",
+   "Too many have died. Another fight like this, and nobody will want to talk.",
+   "He has stopped. There are too many soldiers at the tent. Send them away."
+  ],
+  "headings": {
+   "won": "A treaty on the Indus",
+   "lost": "Nobody wants to talk",
+   "lost: a crossing": "He is over the river",
+   "lost: he fell": "The Samrat has fallen"
+  },
+  "other lost": {
+   "a crossing": "His whole army is coming over the Indus. Send elephants to every crossing before his men are there.",
+   "he fell": "Without him there is nobody who could make peace. Keep him behind the elephants."
+  }
  }
 ]

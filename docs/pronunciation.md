@@ -584,10 +584,10 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Pingle | PING-lay | pˈɪŋɡleː | पिंगळे |
 | Kakde | KAA-kuh-day | kˈɑːkəɖeː | काकडे |
 | Chandawat | chun-DAA-vut | ʧəndˈɑːʋət | चंदावत; not the Chundawat of Mewar's Patta |
-| Kondaji | kohn-DAA-jee | koːɳɖˈɑːʤiː | कोंडाजी |
-| Farzand | fur-ZUND | fəɾzˈʌnd | फर्जंद |
+| Kondaji | kohn-DAA-jee | koːndˈɑːʤiː | कोंडाजी |
+| Farzand | far-ZUND | fˌɑɾzˈʌnd | फर्जंद |
 | Annaji | un-NAA-jee | əɳɳˈɑːʤiː | अण्णाजी |
 | Datto | DUT-toh | dˈʌttoː | दत्तो |
 | Nagoji | naa-GOH-jee | nɑːɡˈoːʤiː | नागोजी |
 | Pandit | PUN-dit | pˈʌɳɖɪt | पंडित |
-| Bahlol | buh-LOHL | bəhlˈoːl | बहलोल |
+| Bahlol | buh-LOHL | bˌʌhlˈoːl | बहलोल |
