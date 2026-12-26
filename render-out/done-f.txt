@@ -501,3 +501,4 @@ OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain_truth
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_story_4
 mkdir -p render-out/paranjothi && python3 tools/blender/footheroes.py render-out/paranjothi paranjothi:0
 mkdir -p render-out/sangascars && python3 tools/blender/mewar.py render-out/sangascars sangascars:2
+mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:6
