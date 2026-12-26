@@ -3906,28 +3906,28 @@
   "key": "f0cb343c8229"
  },
  "uncle_story": {
-  "s": 40.98,
+  "s": 42.53,
   "at": [
    0.04,
    8.47,
    12.29,
    18.0,
-   22.37,
-   27.77,
-   33.53,
-   37.88
+   22.98,
+   28.92,
+   34.68,
+   39.57
   ],
   "say": [
    "Pulakeshin the Second was a child when his father died, and his father's brother Mangalesha took the throne.",
    "Only until the boy is grown, people said.",
    "Now he was grown, and Mangalesha wanted to give the throne to his own son.",
-   "So Pulakeshin left Vatapi with a few friends.",
-   "His uncle had the great army, and it carried Pulakeshin's own flag.",
+   "So Pulakeshin the Second left Vatapi with a few friends.",
+   "His uncle had the great army, and it carried Pulakeshin the Second's own flag.",
    "But an army must eat, and the uncle's men took their grain from the villages.",
-   "Pulakeshin had a store of grain and a few carts.",
-   "The villages will follow the one who feeds them."
+   "Pulakeshin the Second had a store of grain and a few carts.",
+   "The villages would follow the one who fed them."
   ],
-  "key": "d6ba4aa42379"
+  "key": "eb0aecaa3224"
  },
  "uncle_truth": {
   "s": 65.73,
@@ -4444,22 +4444,24 @@
   "key": "c794f07862d5"
  },
  "diwani_truth": {
-  "s": 46.97,
+  "s": 54.24,
   "at": [
    0.04,
    3.23,
    6.95,
    10.43,
-   15.64,
-   20.59,
-   29.03,
-   34.38,
-   40.64
+   17.71,
+   22.91,
+   27.86,
+   36.3,
+   41.65,
+   47.91
   ],
   "say": [
    "What happened in fifteen oh nine.",
    "the armies met at a place called Diwani.",
    "Nobody knows today where it was.",
+   "The lords fought side by side that day, as one army; the five separate camps are ours.",
    "Sultan Mahmud was wounded, and his lords took him back.",
    "The new emperor followed them and won again near Kovilkonda.",
    "Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later.",
@@ -4467,7 +4469,7 @@
    "Emperor Krishnadevaraya later helped him back to his throne and took a title from it.",
    "It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy."
   ],
-  "key": "c561001f88b2"
+  "key": "7b04f58e5f04"
  },
  "udayagiri_story": {
   "s": 36.04,
@@ -4494,28 +4496,28 @@
   "key": "9737bc0a79c7"
  },
  "udayagiri_truth": {
-  "s": 43.78,
+  "s": 50.1,
   "at": [
    0.04,
    3.04,
    8.36,
    17.9,
    25.4,
-   29.54,
-   33.77,
-   41.33
+   34.91,
+   40.1,
+   47.65
   ],
   "say": [
    "What happened at Udayagiri.",
    "Emperor Krishnadevaraya lay before the fort for a year or more.",
    "The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before.",
    "He says that the fort was too strong to be taken except by hunger, and then that it was taken by force.",
-   "An aunt of the king of Odisha was captured there.",
-   "She was treated with respect, but she was a prisoner.",
+   "The king of Odisha's uncle, Tirumala Rautaraya, commanded the fort and was taken prisoner; a stone at Udayagiri names him.",
+   "Nuniz speaks of an aunt of the king, who was treated with respect.",
    "The emperor brought the image of the deity from the temple on the hill to his capital, and built a new temple for it.",
    "Its ruins still stand at Hampi."
   ],
-  "key": "24e5ba5650c0"
+  "key": "bd2c8e660ff8"
  },
  "kondavidu_story": {
   "s": 37.79,
@@ -4542,78 +4544,82 @@
   "key": "66546acc06fa"
  },
  "kondavidu_truth": {
-  "s": 43.1,
+  "s": 59.45,
   "at": [
    0.04,
    3.13,
-   7.07,
-   12.87,
-   20.97,
-   24.6,
-   31.51,
-   34.54
+   8.26,
+   14.3,
+   25.99,
+   29.39,
+   34.43,
+   40.82,
+   47.86,
+   50.89
   ],
   "say": [
    "What happened at Kondavidu.",
-   "the fort fell in fifteen fifteen.",
-   "Nuniz tells of a battle at a river first, and then of two months of siege.",
-   "He does not know the story of the unguarded eastern gate that Timmarasu found; how old it is we cannot say.",
-   "Prince Virabhadra was taken prisoner.",
-   "He never came home: he died at Vijayanagara, and his father heard of it far away.",
+   "the fort fell on the twenty-third of June fifteen fifteen.",
+   "The door in the east is a later story; no old book that we searched knows it.",
+   "The stones of the time say that hunger came first, and that the emperor then had wooden platforms built as high as the walls, so that his soldiers climbed in on all sides.",
+   "They give the credit to Timmarasu.",
+   "Prince Virabhadra was taken prisoner, and his life was spared.",
+   "A stone of fifteen sixteen names him as governor of a district under the emperor.",
+   "One account, that of Nuniz, says that he later took his own life; the stones know nothing of it.",
    "The war went on far to the north.",
    "In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back."
   ],
-  "key": "38210f0d9e03"
+  "key": "5f57627a6cde"
  },
  "raichur_story": {
-  "s": 39.51,
+  "s": 38.16,
   "at": [
    0.04,
    6.96,
    11.89,
-   20.8,
-   24.93,
-   29.78,
-   33.38,
-   36.38
+   19.26,
+   23.4,
+   28.41,
+   32.01,
+   35.02
   ],
   "say": [
    "Two rivers hold the land of Raichur between them, and for two hundred years kings had fought over it.",
    "The camp of Emperor Krishnadevaraya lay before the fort.",
-   "Now Ismail Adil Shah of Bijapur had come over the river Krishna with more cannon than the emperor had ever seen.",
+   "Now Ismail Adil Shah of Bijapur had come over the river Krishna with hundreds of cannon.",
    "His men had dug trenches in the open fields.",
-   "There were Muslims in the emperor's army and Hindus in the other.",
+   "There were Muslims in the emperor's army, and Portuguese in both.",
    "This was about land, not about faith.",
-   "The guns will speak first.",
-   "After that, they are silent for a long time."
+   "The guns would speak first.",
+   "After that they would be silent for a long time."
   ],
-  "key": "7c3e5ecc4fed"
+  "key": "28a57f6245f5"
  },
  "raichur_truth": {
-  "s": 44.72,
+  "s": 46.28,
   "at": [
    0.04,
    2.82,
    6.9,
    11.78,
    15.62,
-   25.24,
-   30.54,
-   36.8,
-   39.97
+   26.8,
+   32.1,
+   38.36,
+   41.52
   ],
   "say": [
    "What happened at Raichur.",
    "the guns broke the first line, and the men fled.",
    "The emperor had those who ran struck down by his own soldiers.",
    "Then he rode in himself, and the battle turned.",
-   "More than sixteen thousand of his men died, and far more of Bijapur's; many drowned in the river, women and boys among them.",
+   "More than sixteen thousand of his men died, says Nuniz, who did not count the dead of Bijapur; many drowned in the river, women and boys among them.",
    "At last he stopped it and said that people were dying who were not to blame.",
    "The fort fell twenty days later, after Portuguese shots had cleared the wall.",
    "The city was promised safety.",
    "There was robbery all the same, says Nuniz, and later some were punished."
   ],
-  "key": "42def68691dd"
+  "key": "50135f82b2e1"
  },
  "ponda_story": {
   "s": 40.55,
@@ -4640,59 +4646,65 @@
   "key": "891766c3d55a"
  },
  "ponda_truth": {
-  "s": 50.98,
+  "s": 65.11,
   "at": [
    0.04,
    2.85,
    9.34,
    12.45,
-   16.99,
-   26.62,
-   33.08,
-   35.66,
-   43.49,
-   47.03
+   17.07,
+   21.78,
+   31.41,
+   37.87,
+   43.7,
+   46.28,
+   50.25,
+   57.61,
+   61.15
   ],
   "say": [
    "What happened at Ponda.",
    "the fort fell after about a month, probably in early May sixteen seventy-five.",
    "Muhammad Khan fought well.",
-   "He stopped all four mines that were dug under his walls.",
+   "He stopped the first four mines that were dug under his walls.",
+   "The Maratha chronicle says that a later one opened the fort.",
    "The Portuguese in Goa promised to stay out of it, but secretly sent ten boats with food, which Chhatrapati Shivaji Maharaj caught.",
-   "Bahlol Khan could not pass the road, because it was blocked with felled trees and guarded.",
+   "Bahlol Khan did not come through: the road was blocked with felled trees and guarded.",
+   "The English at Karwar heard that he had also been given a large sum of gold.",
    "The end was cruel.",
-   "Nearly everyone in the fort was killed; only Muhammad Khan and four or five others were spared.",
+   "Nearly everyone in the fort was killed.",
+   "Muhammad Khan saved himself and four or five others by promising to hand over the other forts.",
    "In our battle men who give up may live.",
    "By the end of May the coast to the south was the Maharaj's."
   ],
-  "key": "73ba9097d87e"
+  "key": "c6c3f648a0a1"
  },
  "vellore_story": {
-  "s": 37.94,
+  "s": 38.19,
   "at": [
    0.04,
    7.53,
-   12.68,
-   16.38,
-   23.34,
-   27.01,
-   32.33,
-   35.66
+   13.07,
+   16.76,
+   23.72,
+   27.39,
+   32.71,
+   36.05
   ],
   "say": [
    "Narahari Rudra was an officer of Chhatrapati Shivaji Maharaj, and he was very far from home.",
-   "The great fort of Jinji had opened its gates, and the king rode on.",
+   "The great fort of Jinji had opened its gates, and the Maharaj rode on.",
    "He left Narahari Rudra the hard one.",
    "Vellore stood behind a wide ditch full of deep water, with crocodiles in it, so people said.",
    "Abdullah Khan did not mean to give it up.",
    "But there were two hills beside it, and from there guns could reach the fort.",
    "Build there, and feed the camp.",
-   "This will take more than a year."
+   "It would take more than a year."
   ],
-  "key": "8709700df3da"
+  "key": "1bf663cf9378"
  },
  "vellore_truth": {
-  "s": 55.4,
+  "s": 63.29,
   "at": [
    0.04,
    2.83,
@@ -4700,10 +4712,11 @@
    13.66,
    17.93,
    25.25,
-   30.11,
-   36.52,
-   42.85,
-   52.68
+   31.87,
+   38.29,
+   44.41,
+   50.74,
+   60.58
   ],
   "say": [
    "What happened at Vellore.",
@@ -4711,13 +4724,14 @@
    "Chhatrapati Shivaji Maharaj left after a few weeks, and about seven thousand men stayed.",
    "Guns stood on two hills, named Sajra and Gojra.",
    "Abdullah Khan, an officer of African descent, had some two thousand three hundred men at first.",
-   "Hunger and sickness left him three hundred, and no help came.",
+   "Hunger and sickness left him three hundred, and the few men sent to help him were beaten on the road.",
    "He gave up in July or August sixteen seventy-eight for a promise of money and land.",
+   "The English at Madras wrote that only half of the money was paid, and that he left.",
    "English merchants praised his courage, and wrote how the war stripped the country of its money.",
    "In sixteen eighty-nine the Maharaj's son Rajaram Maharaj found refuge in Jinji, and the fort held out until sixteen ninety-eight.",
    "The farms in our battle are invented."
   ],
-  "key": "89e052ab399d"
+  "key": "4efb6f68e8c5"
  },
  "lastride_story": {
   "s": 41.28,
@@ -4746,33 +4760,35 @@
   "key": "b91312e37072"
  },
  "lastride_truth": {
-  "s": 59.02,
+  "s": 66.81,
   "at": [
    0.04,
    2.96,
-   14.76,
-   18.2,
-   23.38,
-   30.42,
-   34.11,
-   39.14,
-   43.83,
-   46.87,
-   52.58
+   15.27,
+   18.72,
+   23.9,
+   30.95,
+   34.63,
+   40.16,
+   44.85,
+   51.62,
+   54.66,
+   60.37
   ],
   "say": [
    "What happened after Jalna.",
-   "Chhatrapati Shivaji Maharaj's men had taken the wealth of the town for four days, even from people who had fled to the garden of a Muslim saint, Sayyid Jan Muhammad.",
+   "Chhatrapati Shivaji Maharaj's men had taken the wealth of the town for three or four days, even from people who had fled to the garden of a Muslim saint, Sayyid Jan Muhammad.",
    "On the way home Ranmast Khan struck.",
    "Sidhoji Nimbalkar held him for three days and was killed.",
    "Kesari Singh, an officer of the emperor, is said to have sent the Maharaj a secret warning.",
    "Bahirji led the army out by a hidden path.",
-   "English merchants heard that four thousand horsemen were lost.",
+   "English merchants heard that four or five thousand horsemen were lost.",
    "The oldest Maratha chronicle makes it sound better.",
+   "At Patta he rested, and he gave the fort a new name: Vishramgad, the place of rest.",
    "It was his last campaign.",
    "He died of an illness at Raigad in early April sixteen eighty.",
    "In sixteen eighty-one the emperor Aurangzeb came south himself and never went home again."
   ],
-  "key": "5e1d764c7704"
+  "key": "d357a84efa2d"
  }
 }

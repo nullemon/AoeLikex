@@ -99,7 +99,7 @@ export const narmada = {
     for (const q of T.dust.filter((k) => k.told && !k.out).sort((a, b) => worth(b) - worth(a))) out.push({ text: q.seen ? `${PASSES[q.pass].name[0].toUpperCase() + PASSES[q.pass].name.slice(1)}: ${listed(q.men).split(',')[0]}` : `Dust behind ${PASSES[q.pass].name}`, bad: true });
     if (!out.length) out.push(d ? `Watch the passes: ${clock(Math.max(0, d.t - g.time))}` : 'Drive Harsha’s last men back');
     out.push({ text: `Over the river: ${T.over} of ${ALLOWED[g.difficulty]}`, bar: T.over / ALLOWED[g.difficulty], bad: true });
-    if (H) out.push(`Turn Harsha back${health(H)}`); out.push(`Keep Pulakeshin II alive${health(P)}`);
+    if (H) out.push(`Turn Samrat Harsha back${health(H)}`); out.push(`Keep Pulakeshin II alive${health(P)}`);
     return out;
   },
   risks: (g) => { const T = g.task, most = ALLOWED[g.difficulty]; return [{ text: `Over the river ${T.over} of ${most}`, bad: T.over > most * 0.6 }, alive('Pulakeshin II', mine(g, 0, 'pulakeshin')[0]), atLeast(soldiers(g, 0).length, 6, true)]; },
@@ -107,8 +107,8 @@ export const narmada = {
   truth: '<b>What happened on the Narmada:</b> Samrat Harsha, the most powerful king of the north, came as far as the river and had to turn back. Pulakeshin II’s own poet Ravikirti wrote it on a wall at Aihole: Harsha’s elephants fell, and his joy melted away in fear. It is a play on words, for the name Harsha means joy. That is the poem of a winner. But the pilgrim Xuanzang, who was Harsha’s guest and admired him, also writes that he could not subdue the people of Maharashtra. Harsha’s own poet says nothing of it. Where on the river it happened nobody knows, and the year is disputed: some say the winter of 618, others about 612. The poem can also be read to say that Pulakeshin II then tried to cross the hills himself, and could not. One reading of the pilgrim’s words even has Harsha win a second battle. In the end the river stayed the border between them. The place at Maheshwar and the three passes are ours.',
   ending(g) {
     const e = g.task.end;
-    if (g.over === 'victory') return ['Harsha turns back', 'His elephants lie on the steep paths, and the greatest king of the north goes home. This river is the border.'];
-    return e === 'over' ? ['They are in the south', 'Too many have crossed the river. The villages of the Deccan have nobody left to protect them.'] : e === 'king' ? ['Pulakeshin II is wounded and carried away', 'Without him every lord of the Deccan makes his own peace with Harsha.'] : ['The passes are open', 'There is nobody left to guard them.'];
+    if (g.over === 'victory') return ['Samrat Harsha turns back', 'His elephants lay on the steep paths, and the greatest king of the north went home. This river was the border.'];
+    return e === 'over' ? ['They are in the south', 'Too many had crossed the river. The villages of the Deccan had nobody left to protect them.'] : e === 'king' ? ['Pulakeshin II is wounded and carried away', 'Without him every lord of the Deccan made his own peace with Samrat Harsha.'] : ['The passes are open', 'There was nobody left to guard them.'];
   },
 };
 
@@ -239,6 +239,6 @@ export const vatapi = {
   ending(g) {
     const e = g.task.end;
     if (g.over === 'victory') return ['One more night', 'The hills were held until dark, and in the night Paranjothi was driven from his camp. Vatapi had won one more night.'];
-    return e === 'king' ? ['Pulakeshin II is wounded and carried away', 'More than thirty years he was king. Without him the town cannot hold.'] : e === 'town' ? ['They are in the town', 'The hills still stand, but there is nothing left to guard between them.'] : e === 'hills' ? ['Both hills are lost', 'Their arrows fall into every street. Vatapi cannot be held.'] : ['It gets light', 'In the night new men have come up from the south. The plain is full of them, and the town is shut in.'];
+    return e === 'king' ? ['Pulakeshin II is wounded and carried away', 'He had been king for more than thirty years. Without him the town could not hold.'] : e === 'town' ? ['They are in the town', 'The hills still stood, but there was nothing left to guard between them.'] : e === 'hills' ? ['Both hills are lost', 'Their arrows fell into every street. Vatapi could not be held.'] : ['It gets light', 'In the night new men had come up from the south. The plain was full of them, and the town was shut in.'];
   },
 };
