@@ -756,3 +756,4 @@ OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_truth_
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_truth_2
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_truth_3
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_truth_3
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:2
