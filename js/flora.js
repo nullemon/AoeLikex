@@ -33,7 +33,7 @@ function drift(seed, wide) {
   };
 }
 
-// Kept with the map: { tree: number of its picture (js/grove.js, PICS) per tile, under: what grows at the feet of the trees, used: the pictures needed, marks: [{ name, x, y, still }], fields: [{ x, y, w, h }] }
+// Kept with the map: { tree: number of its picture (js/grove.js, PICS) per tile, under: what grows at the feet of the trees, used: the pictures needed, marks: [{ name, x, y, still }], fields: [{ x, y, w, h, crop, cut, at, turn }] }
 export function flora(map) {
   if (map.flora) return map.flora;
   const N = map.size, T = map.terrain, tree = new Uint8Array(N * N), wood = new Uint8Array(N * N), full = new Uint8Array(N * N);
@@ -80,17 +80,26 @@ export function flora(map) {
       break;
     } }
   }
-  // Fields left to rest for a season, a short walk from each hall.
+  // No plough goes over rock: neither beside a steep slope nor among crags and in the scrub of dry hills.
+  const rocky = (x, y, w, h) => {
+    let held = 0; const crags = !map.relief && (map.land.rock || ['hills', 'aravalli'].includes(map.land.woods));
+    for (let j = y - 2; j < y + h + 2; j++) for (let i = x - 2; i < x + w + 2; i++) { if (!map.inside(i, j)) continue; const k = j * N + i; if ((map.steep && map.steep[k]) || (map.relief && map.relief[k] > 0.55)) return true; if (crags) held += map.land.rock ? map.land.rock(i + 0.5, j + 0.5) > 0.4 : full[k]; }
+    return held > (w + 4) * (h + 4) * 0.12;
+  };
+  // Every field its own outline (cut: 0 whole, 1 a corner off, 2 a corner left out, 3 one side slanting; at: which corner), its own way of the plough (turn)
+  // and its own state (crop: 0 ploughed, 1 stubble after the harvest, 2 young green). Only stubble has a stack beside it.
+  const field = (x, y, w, h) => { const q = Math.imul(x * 7349 + y * 9151 + seed, 2654435761) >>> 0, n = fields.length, f = { x, y, w, h, crop: (n + ((seed >>> 3) & 3)) % 3, cut: (n + (q >>> 9) % 2 + (seed >>> 7 & 3)) & 3, at: q >>> 13 & 3, turn: q >>> 17 & 1 }; if (f.crop === 2 && map.land.dry) f.crop = 0; fields.push(f); return f; };
+  // Fields a short walk from each hall.
   for (const s of map.starts) for (let t = 0, n = 0; t < 260 && n < 2; t++) {
     const w = 5 - (t > 90) - (t > 170), h = 4 - (t > 130), a = rnd() * 6.283, d = 8 + rnd() * 7, x = Math.round(s.x + Math.cos(a) * d - w / 2), y = Math.round(s.y + Math.sin(a) * d - h / 2);
     let ok = true;
     for (let b = -1; b <= h && ok; b++) for (let c = -1; c <= w && ok; c++) ok = map.inside(x + c, y + b) && !(map.land.keep && map.land.keep(x + c - map.off, y + b - map.off)) && !taken[(y + b) * N + x + c] && !wet[(y + b) * N + x + c] && Math.max(Math.abs(x + c - s.x), Math.abs(y + b - s.y)) > 5;
-    if (!ok) continue;
-    fields.push({ x, y, w, h }); n++;
+    if (!ok || rocky(x, y, w, h)) continue;
+    const f = field(x, y, w, h); n++;
     for (let b = 0; b < h; b++) for (let c = 0; c < w; c++) taken[(y + b) * N + x + c] = 1;
-    if (map.inside(x + w, y) && !taken[y * N + x + w]) put('haystack', x + w + 0.45, y + 0.5, 0, true);
+    if (f.crop === 1 && map.inside(x + w, y) && !taken[y * N + x + w]) put('haystack', x + w + 0.45, y + 0.5, 0, true);
   }
-  for (const [x, y, w, h] of map.land.plots || []) fields.push({ x: x + map.off, y: y + map.off, w, h }); // real fields
+  for (const [x, y, w, h] of map.land.plots || []) if (!rocky(x + map.off, y + map.off, w, h)) field(x + map.off, y + map.off, w, h); // real fields
   const STILL = new Set(['well', 'cart', 'haystack', 'herostone', 'pond', 'lamp', 'log1']);
   for (const [name, x, y] of map.land.sights || []) put(name, x + map.off, y + map.off, name === 'pond' || name.startsWith('kund') ? 2 : 0, STILL.has(name) || name.startsWith('kund')); // what a battle has set out by hand
   if (!map.land.real) place('pond', 2, 2, 17, 99, 14, true, by(wet, 5, 0, 0));
