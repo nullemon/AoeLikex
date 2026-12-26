@@ -49,6 +49,7 @@ export const CAMPAIGNS = [
   { id: 'rudrama', legend: 'Rani Rudrama Devi', house: 'Kakatiya', age: 3, flag: 'kakatiya', face: 'unit:rudrama', chapters: [
     { id: 'orugallu', title: 'The Lords Who Would Not', place: 'Telangana', year: 'about 1262' },
     { id: 'warangal', title: 'Fifteen Days', place: 'Telangana', year: 'about 1268 to 1270' },
+    { id: 'chandupatla', title: 'The Old Queen', place: 'Telangana', year: 'November 1289' },
   ] },
   { id: 'hammir', legend: 'Hammir Dev Chauhan', house: 'Chauhan', age: 3, flag: 'chauhan', face: 'unit:rajput', chapters: [
     { id: 'ranthambore', title: 'The First Siege', place: 'Rajasthan', year: 'spring 1291' },

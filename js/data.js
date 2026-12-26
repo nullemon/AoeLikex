@@ -525,6 +525,18 @@ export const UNITS = {
     brief: 'King of the Seunas. He is used to winning.',
     desc: 'King of the Seunas of Devagiri. He is used to winning. His own poets say that he did not like to make war on a woman.',
   },
+  oldrani: { // Rani Rudrama Devi in her last year (js/missions/rudrama.js, chandupatla): carried in her chair; nobody strikes at her
+    name: 'Rani Rudrama Devi', art: 'litter', hp: 300, atk: 1, range: 0.5, cooldown: 9, speed: 2.1, los: 9, pop: 0, hero: true,
+    cls: 'inf', cost: {}, time: 1, radius: 0.34, space: 0.6,
+    brief: 'The old Rani. Soldiers who can see her do not run.',
+    desc: 'She has ruled for more than a quarter of a century and is carried in her chair now. She does not fight. But the soldiers who can see her stand where they are.',
+  },
+  ranimessenger: {
+    name: 'Messenger to Warangal', art: 'horseman', hp: 170, atk: 4, armor: 1, range: 0.7, cooldown: 1.6, speed: 2.9, los: 8, pop: 0,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'He carries the Rani’s letter to her grandson.',
+    desc: 'A rider with one letter, for Prataparudra in Warangal. His horse is tired and he is no fighter. He must reach the road in the north.',
+  },
   // Peshwa Bajirao and those who ride with and against him: js/missions/bajirao.js. Stand-ins until they have figures of their own (docs/writing/figures-needed.md).
   bajirao: {
     name: 'Peshwa Bajirao', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 4.2, los: 22, pop: 1, hero: true, flees: 0.05,

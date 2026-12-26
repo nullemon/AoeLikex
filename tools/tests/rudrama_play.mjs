@@ -2,7 +2,8 @@
 // orugallu: halls (from hall to hall in a good order, the village first when it burns, rest after a fight, the Rani behind her men, then all to the gate), wall (straight before the gate, and wait there), front (halls, but the Rani rides in the first row and nobody rests), idle.
 import * as file from '../../js/missions/rudrama.js';
 // warangal: walls (archers behind the wall where they come, foot soldiers behind the gate that is attacked, the horsemen wait for the last day), sally (the same, but the horsemen ride out at everything), idle.
-export const GOOD = { orugallu: ['halls'], warangal: ['walls'] }, BAD = { orugallu: ['wall', 'front', 'idle'], warangal: ['sally', 'idle'] };
+// chandupatla: queen (the Rani goes to the side that is pressed, her general to the next one; horsemen and guardsmen clear the road with him, the messenger rides behind them), tent (the same, but the Rani stays in her tent), noroad (the Rani goes where she is needed, but nobody clears the road), idle.
+export const GOOD = { orugallu: ['halls'], warangal: ['walls'], chandupatla: ['queen'] }, BAD = { orugallu: ['wall', 'front', 'idle'], warangal: ['sally', 'idle'], chandupatla: ['tent', 'noroad', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const flee = (g, us, to, slack = 2) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3.5)); if (w.length) g.cmdMove(w, to.x, to.y, false); };
 const march = (g, us, to, slack = 4) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 5))); if (w.length) g.cmdMove(w, to.x, to.y, true); };
@@ -34,5 +35,22 @@ export const PLAY = {
     const groups = {}; for (const u of threat) (groups[u.party] ||= []).push(u); const list = Object.values(groups).sort((a, b) => b.length - a.length), main = list[0], a = ang(mid(main)), gate = main[0].what === 'gate';
     flee(g, bows, at(gate ? 18.5 : 20.6, a), 2); flee(g, foot, at(gate ? 15.5 : 16, a), 3);
     if (mode === 'sally') { const t = mid(main); march(g, horse, t, 3); } else flee(g, horse, { x: S.C.x, y: S.C.y + 14 }, 6);
+  },
+  chandupatla(g, mode) {
+    if (mode === 'idle') return; const T = g.task, P = file.chandupatla.places, all = g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner === 0), foes = men(g, 1);
+    const R = all.find((u) => u.type === 'oldrani'), M = all.find((u) => u.type === 'mallikarjuna'), Q = all.find((u) => u.type === 'ranimessenger'), body = all.filter((u) => !u.fled && !u.def.hero && u !== Q);
+    const POST = { L: P.LEFT, R: P.RIGHT, F: P.FRONT }; for (const u of body) u.grp ??= u.def.cls === 'cav' || u.type === 'guardsman' ? 'X' : Object.keys(POST).sort((a, b) => far(u, POST[a]) - far(u, POST[b]))[0];
+    const press = Object.fromEntries(Object.keys(POST).map((k) => [k, foes.filter((v) => far(v, POST[k]) < 13 && v.side !== 'road' && v.side !== 'hunt').length])), order = Object.keys(POST).sort((a, b) => press[b] - press[a]);
+    const X = body.filter((u) => u.grp === 'X'), onroad = mode !== 'noroad' && !T.sent && g.time > 112, block = foes.filter((v) => (v.side === 'road' || v.side === 'hunt'));
+    for (const k of Object.keys(POST)) march(g, body.filter((u) => u.grp === k), POST[k], 3.5);
+    const behind = (k) => ({ x: POST[k].x + (P.TENT.x - POST[k].x) * 0.3, y: POST[k].y + (P.TENT.y - POST[k].y) * 0.3 });
+    if (R && mode !== 'tent') { const a = order[0], b = order[1]; let to = P.TENT; if (press[a]) { to = behind(a); if (press[b] > press[a] * 0.5 && far(POST[a], POST[b]) < 15) to = { x: (POST[a].x + POST[b].x) / 2 - (POST[a].x + POST[b].x - 2 * P.TENT.x) * 0.12, y: (POST[a].y + POST[b].y) / 2 - (POST[a].y + POST[b].y - 2 * P.TENT.y) * 0.12 }; } flee(g, [R], to, 1.5); }
+    if (onroad) {
+      const lead = block.sort((a, b) => far(a, Q || P.BLOCK) - far(b, Q || P.BLOCK))[0], at = lead && far(lead, P.BLOCK) < 30 ? lead : P.BLOCK;
+      const open = g.time > file.READY && !block.some((v) => far(v, Q) < 16 || far(v, P.BLOCK) < 10);
+      if (Q) { if (T.rode || open) { const guard = X.length ? mid(X) : Q; if (far(Q, guard) < 7 || !X.length || far(Q, P.ROAD) < 8) flee(g, [Q], P.ROAD, 1); else flee(g, [Q], guard, 2); } }
+      const goal = Q && T.rode ? (lead && far(lead, Q) < 14 ? lead : { x: Q.x + (P.ROAD.x - Q.x) * 0.25, y: Q.y + (P.ROAD.y - Q.y) * 0.25 }) : at;
+      march(g, X, goal, 3); if (M) march(g, [M], X.length ? goal : P.TENT, 3);
+    } else { march(g, X, press[order[0]] ? behind(order[0]) : P.TENT, 4); if (M) { const k = mode === 'tent' ? null : R && press[order[1]] && far(R, POST[order[1]]) > 8 ? order[1] : press[order[0]] && R && far(R, POST[order[0]]) > 8 ? order[0] : null; march(g, [M], k ? POST[k] : P.TENT, 3); } }
   },
 };

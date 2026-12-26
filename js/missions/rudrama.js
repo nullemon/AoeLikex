@@ -6,8 +6,9 @@
 import { UNITS } from '../data.js';
 import country from '../lands/orugallu.js';
 import fortland from '../lands/warangal.js';
+import plain from '../lands/chandupatla.js';
 import { T_FORD } from '../map.js';
-import { O, put, raise, clear, mend, mine, say, soldiers, hero, guard, station, leave, alive, clock, hunt } from './kit.js';
+import { O, put, raise, clear, mend, mine, say, soldiers, hero, guard, station, leave, alive, clock, hunt, until } from './kit.js';
 import { far, begin, know, mapped, ping, spot, near, calm } from './pratap_land.js';
 import { ramparts, homes } from './shivaji_land.js';
 
@@ -286,5 +287,107 @@ export const warangal = {
     if (g.task.end === 'rani') return ['The Rani is led from the wall', 'Rani Rudrama Devi was wounded and carried into the inner fort. Keep her away from the gates when the elephants come.'];
     if (g.task.end === 'away') return ['He goes home in good order', 'Mahadeva’s army marched home in good order, and it will come again. The Rani’s horsemen were spent too early. Keep them for the last day.'];
     return ['Between the walls', 'The enemy stood between the two walls, and the Rani’s horsemen were spent too early. Keep them for the last day.'];
+  },
+};
+
+// ================================================================ 3. The Old Queen
+// November 1289, in the camp near Chandupatla. The Rani is old and is carried in her chair; nobody strikes at her, and she strikes at nobody. But the soldiers who can see her stand: whoever
+// fights further than NEAR tiles from her (or from her general Mallikarjuna, who holds them a little less far) loses heart and runs; if she comes to him before he is gone, he turns round.
+// Ambadeva comes from three sides, and his riders shut the road to Warangal: the messenger to her grandson must get through, and the camp must stand until evening.
+const pm = (n) => spot(...plain.marks[n]);
+export const CAMP = { TENT: pm('Tent'), LEFT: spot(47, 64), RIGHT: spot(63, 48), FRONT: spot(63, 64), BLOCK: pm('Block'), ROAD: pm('Road'), VILLAGE: pm('Chandupatla'), FROM: { L: spot(31, 80), R: spot(80, 31), F: spot(82, 83) }, RIDERS: spot(74, 26), HUNTERS: spot(33, 38), AWAY: spot(40, 38) };
+export const EVENING = 500, NEAR = 8.5, GENERAL = 6, LEAST = 10, READY = 150;
+const HEART = { easy: 20, standard: 12, hard: 10 }, F3 = { easy: 0.55, standard: 0.75, hard: 0.81 }, lot3 = (g, n) => Math.max(1, Math.round(n * F3[g.difficulty]));
+const SIDES = { L: 'left', R: 'right', F: 'front' }, POST = { L: CAMP.LEFT, R: CAMP.RIGHT, F: CAMP.FRONT };
+const COMING = [ // second, side, who
+  [70, 'F', { spearman: 8, swordsman: 6 }], [110, 'road', { horseman: 8 }], [150, 'L', { swordsman: 8, archer: 5 }], [210, 'R', { spearman: 8, horseman: 5 }], [270, 'F', { swordsman: 8, archer: 6 }], [272, 'L', { spearman: 6 }],
+  [330, 'R', { swordsman: 8, archer: 5 }], [332, 'L', { horseman: 6, swordsman: 4 }], [390, 'F', { spearman: 8, swordsman: 4 }], [392, 'R', { swordsman: 7 }], [394, 'L', { spearman: 7 }], [440, 'F', { horseman: 8, swordsman: 8, ambadeva: 1 }],
+];
+
+const MSG = ['They are putting up the Rani’s tent on the hill, where everyone can see it.', 'Mallikarjuna asks the Rani once more to go. She asks him for his arm instead.', 'Dust in the south. That is Ambadeva.', 'The left side is giving way. Go there, and they will turn round.', 'The messenger needs an open road. Hold it for him!', 'Mallikarjuna has fallen. The men are looking at the Rani.', 'The messenger is over the hill. Warangal will know in time.'], GOALS = ['Hold the camp until evening', 'Bring the messenger to the road to Warangal', 'No soldier near the queen runs away'];
+export const chandupatla = {
+  places: CAMP,
+  names: ['Kakatiyas', 'Ambadeva’s men'], flags: ['kakatiya', 'kakatiya'], weather: 'fair', nobuild: true, notrain: true, folk: true, most: 90,
+  land: plain.with({ starts: [plain.marks.Tent, plain.marks.South], wells: 0, soil: [1.08, 0.95, 0.8], sights: [['well', 51, 52], ['cart', 58, 52], ['haystack', 50, 58], ['herostone', 39, 37]] }),
+  story: 'The lord Ambadeva had once called himself a pillar of the Rani’s kingdom. Now he ruled the south as if there were no queen, and every army that she sent came back smaller. Rani Rudrama Devi did not give up. She was old, and nobody would have blamed her for staying at home. Her general Mallikarjuna had asked her to. But the soldiers marched differently when they saw her. So she was here, in the camp near Chandupatla. Her grandson Prataparudra was safe in Warangal. Everything she did that day, she did for him.',
+  hint: 'Keep the Rani close to the soldiers so that they stand, and hold until the messenger to her grandson is safely away.',
+  truth: '<b>What happened at Chandupatla:</b> a stone in this village, dated 27 November 1289, says that Rani Rudrama Devi and her general Mallikarjuna are dead. A soldier gave land in their memory. How they died it does not say. Historians think that Ambadeva’s men killed them. His own inscription boasts of beating Mallikarjuna and is silent about her. One historian believes that he was ashamed. She may have been about eighty and probably did not fight herself. Ambadeva had his reasons too: he had built a state of his own and did not mean to give it back. Prataparudra became king.',
+
+  setup(g) {
+    begin(g, { n: 0, said: {}, gone: 0, back: 0, block: 0, sent: 0, late: 0 }); for (const p of g.players) p.popCap = 400;
+    clear(g, (e) => far(e, CAMP.TENT) < 15 || far(e, CAMP.BLOCK) < 6);
+    for (const [x, y] of [[-3, -3], [2, -4], [-5, 1], [4, 2], [-1, 4]]) calm(raise(g, 'camp', 0, Math.floor(CAMP.TENT.x) + x, Math.floor(CAMP.TENT.y) + y));
+    homes(g, [['house', 36, 33], ['house', 39, 32], ['house', 35, 37], ['storehouse', 40, 36]], 0); for (const b of g.ents) if (b.kind === 'building') { calm(b); b.seen = true; }
+    know(g, plain.open); mapped(g);
+    const R = put(g, 'oldrani', 0, CAMP.TENT.x, CAMP.TENT.y)[0]; R.umbrella = true; R.fled = true;
+    put(g, 'mallikarjuna', 0, CAMP.TENT.x + 2, CAMP.TENT.y + 1); const Q = put(g, 'ranimessenger', 0, CAMP.TENT.x - 2, CAMP.TENT.y - 2)[0]; Q.fled = true;
+    for (const [k, p] of Object.entries(POST)) { const big = k === 'F'; for (const u of [...ranks(g, 'spearman', 0, p.x, p.y, big ? 8 : 6, 8), ...ranks(g, 'swordsman', 0, p.x - 1, p.y - 1, big ? 6 : 4, 6), ...ranks(g, 'archer', 0, p.x - 2.2, p.y - 2.2, big ? 6 : 5, 6)]) u.heart = 1; }
+    for (const u of [...ranks(g, 'guardsman', 0, CAMP.TENT.x - 3, CAMP.TENT.y + 2, 6, 3), ...ranks(g, 'horseman', 0, CAMP.TENT.x + 3, CAMP.TENT.y - 3, 8, 4)]) u.heart = 1;
+    this.dress(g); g.events.push({ type: 'tour', places: [CAMP.TENT, CAMP.FRONT, CAMP.BLOCK, CAMP.TENT] });
+  },
+  dress(g) {
+    for (const u of mine(g, 0, 'mallikarjuna')) called(u, 'Mallikarjuna-nayaka', 'The Rani’s general. He asked her to stay at home. Men who fight beside him do not run.', { flees: 0 });
+    for (const u of mine(g, 1, 'ambadeva')) called(u, 'Amba-deva', UNITS.ambadeva.desc, { flees: 0.35 });
+  },
+
+  judge(g) {
+    const T = g.task, lvl = g.difficulty, dt = g.time - (T.at ?? g.time); T.at = g.time; this.dress(g);
+    const R = mine(g, 0, 'oldrani')[0], M = mine(g, 0, 'mallikarjuna')[0], Q = mine(g, 0, 'ranimessenger')[0], done = (end, over) => { T.end = end; g.over = over; };
+    const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; };
+    const foes = mine(g, 1).filter((u) => !u.fled), us = mine(g, 0).filter((u) => !u.def.hero && u.type !== 'ranimessenger' && u.type !== 'oldrani');
+    if (R) { R.fled = true; if (R.order && R.order.t === 'attack') still(R); } // nobody strikes at her, and she strikes at nobody
+    if (g.time > 12) once('tent', MSG[0], CAMP.TENT); if (g.time > 30) once('arm', MSG[1], CAMP.TENT); if (g.time > 50) once('dust', MSG[2], CAMP.FROM.F, true);
+    // ---- Ambadeva comes
+    const next = COMING[T.n]; if (next && g.time >= next[0]) {
+      T.n++; const [, side, who] = next, road = side === 'road', from = road ? CAMP.RIDERS : CAMP.FROM[side]; let row = 0;
+      for (const [type, n] of Object.entries(who)) { for (const u of ranks(g, type, 1, from.x, from.y + row, type === 'ambadeva' ? 1 : lot3(g, n), 6)) { u.side = side; if (type === 'ambadeva') u.umbrella = true; } row += 2; }
+      if (road) { say(g, 'Ambadeva’s riders have gone round the camp. They are on the road to Warangal.', true); ping(g, CAMP.BLOCK); }
+      else if (who.ambadeva) { say(g, 'Ambadeva himself is coming, with all his horsemen.', true); ping(g, from); } else ping(g, POST[side]);
+    }
+    if (g.time > 200 && g.time - T.late > 75 && !T.sent && foes.some((u) => u.side === 'road')) { T.late = g.time; for (const u of ranks(g, 'horseman', 1, CAMP.RIDERS.x, CAMP.RIDERS.y, lot3(g, 3), 3)) u.side = 'road'; }
+    for (const u of foes) {
+      if (u.side === 'road' && !T.sent) { if (!u.at) { walk(g, u, CAMP.BLOCK, 3); if (far(u, CAMP.BLOCK) < 4) { u.at = 1; station([u]); u.post = { x: CAMP.BLOCK.x + ((u.id % 5) - 2), y: CAMP.BLOCK.y + ((u.id % 3) - 1) }; } } else if (Q && !Q.fled && far(u, Q) < 13) hunt(g, [u], Q, 13); else { guard(g, [u], 8); if (!u.order) { const v = near(g, 0, u, 7)[0]; if (v) g.cmdAttack([u], v); } } }
+      else if (u.side === 'hunt' && Q && !Q.fled) hunt(g, [u], Q, 40);
+      else hunt(g, [u]);
+    }
+    T.block = foes.filter((u) => u.side === 'road' && far(u, CAMP.BLOCK) < 12).length;
+    // ---- the messenger
+    if (Q) {
+      const out = far(Q, CAMP.TENT) > 10; if (!T.sent) Q.fled = !out;
+      if (g.time > READY) once('letter', 'The letter to Prataparudra is written. The messenger waits for an open road.', CAMP.ROAD);
+      if (out && !T.rode) { T.rode = g.time; say(g, MSG[4]); ping(g, CAMP.ROAD); }
+      if (T.rode && !T.trap && far(Q, CAMP.BLOCK) < 7) { T.trap = 1; say(g, 'Riders from behind the village! They want the messenger.', true); ping(g, CAMP.HUNTERS); for (const u of ranks(g, 'horseman', 1, CAMP.HUNTERS.x, CAMP.HUNTERS.y, lot3(g, 7), 4)) u.side = 'hunt'; }
+      if (!T.sent && far(Q, CAMP.ROAD) < 4) { T.sent = g.time; say(g, MSG[6]); leave(g, Q); for (const u of foes) if (u.side === 'hunt' || u.side === 'road') u.side = 'L'; }
+    } else if (!T.sent) return done('road', 'defeat');
+    // ---- who stands, who runs
+    if (M) T.general = 1; else if (T.general === 1) { T.general = 2; say(g, MSG[5], R, true); }
+    let stand = 0; for (const u of us) {
+      u.heart ??= 1; const byRani = R && far(u, R) < NEAR, held = byRani || (M && far(u, M) < GENERAL);
+      if (u.ran) { u.fled = true; if (byRani && far(u, CAMP.AWAY) > 3) { u.ran = 0; u.fled = false; u.heart = 0.6; still(u); T.back++; T.gone--; once('turn', 'They have seen her. They turn round.', u); continue; } walk(g, u, CAMP.AWAY, 2); if (far(u, CAMP.AWAY) < 3) leave(g, u); continue; }
+      stand++; const pressed = g.time - (u.lastHit || -99) < 4 || foes.some((v) => far(u, v) < 5);
+      if (byRani && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 5) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt); // under her eyes they bind their wounds and stand up again
+      if (held) u.heart = Math.min(1, u.heart + dt / 6); else if (pressed) u.heart -= (dt / HEART[lvl]) * (u.hp < u.maxHp * 0.5 ? 2 : 1); else u.heart = Math.min(1, u.heart + dt / 25);
+      if (u.heart <= 0) { u.ran = g.time; u.fled = true; still(u); T.gone++; const side = far(u, CAMP.BLOCK) < 14 || far(u, CAMP.VILLAGE) < 14 ? 'road' : Object.keys(POST).sort((a, b) => far(u, POST[a]) - far(u, POST[b]))[0];
+        if (side === 'L') once('left', MSG[3], CAMP.LEFT, true); else if (g.time - (T.cry || -99) > 25) { T.cry = g.time; say(g, side === 'road' ? 'The men on the road are running. Nobody there can see the Rani.' : `The ${SIDES[side]} side is giving way. They cannot see the Rani from there.`, true); ping(g, u); } }
+    }
+    T.stand = stand; T.waver = us.filter((u) => !u.ran && u.heart < 0.5).length;
+    if (stand < LEAST) return done('camp', 'defeat');
+    if (g.time >= EVENING) return T.sent ? done('evening', 'victory') : done('road', 'defeat');
+  },
+
+  night: (g) => Math.max(0, Math.min(0.6, ((g.time - EVENING * 0.7) / (EVENING * 0.3)) * 0.6)),
+  rings(g) { const T = g.task, R = mine(g, 0, 'oldrani')[0], M = mine(g, 0, 'mallikarjuna')[0], out = []; if (R) out.push({ x: R.x, y: R.y, r: NEAR }); if (M) out.push({ x: M.x, y: M.y, r: GENERAL }); if (!T.sent && g.time > READY) out.push({ ...CAMP.ROAD, r: 4 }); if (!T.sent && T.block) out.push({ ...CAMP.BLOCK, r: 5, bad: true }); return out; },
+  tasks(g) {
+    const T = g.task, out = [{ text: `${GOALS[0]}: ${clock(Math.max(0, EVENING - g.time))}`, bar: Math.min(1, g.time / EVENING) }];
+    out.push(T.sent ? `${GOALS[1]}: he is away` : { text: `${GOALS[1]}${T.block ? `: ${T.block} riders hold it` : g.time > READY ? ': the road is open' : ''}`, bad: T.block > 0 });
+    out.push({ text: `${GOALS[2]}: ${T.stand ?? 0} stand (least ${LEAST}), ${T.gone} have run`, bad: T.waver > 0 || (T.stand ?? 99) < LEAST * 2 });
+    if (T.waver) out.push({ text: `Losing heart far from her: ${T.waver}`, bad: true }); return out;
+  },
+  risks: (g) => [g.task.waver > 0 && { text: `Losing heart ${g.task.waver}`, bad: true, more: true }, !g.task.sent && until('Evening', EVENING - g.time)],
+
+  ending(g) {
+    if (g.over === 'victory') return ['Evening', 'It was evening. The camp was lost, but the Rani’s grandson had the kingdom, and he had time.'];
+    if (g.task.end === 'camp') return ['The camp is empty', 'The soldiers ran before it was evening, and nobody stood around the Rani’s tent any more. Keep the Rani close to the side that is giving way.'];
+    return ['The road is shut', 'The messenger did not get through, and Warangal heard the news from Ambadeva. Clear the road first, then hold the hill.'];
   },
 };

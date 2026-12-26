@@ -1,0 +1,117 @@
+{
+ "title": "Chandupatla: the camp of the old queen, November 1289",
+ "centre": [
+  17.4915,
+  78.98
+ ],
+ "km": [
+  6,
+  7
+ ],
+ "size": [
+  78,
+  90
+ ],
+ "north": 0,
+ "steep": 15,
+ "slope": 8,
+ "narrow": 1,
+ "pocket": 60,
+ "smooth": 40,
+ "marks": {
+  "Chandupatla": [
+   17.50472,
+   78.98111
+  ],
+  "Hillock": [
+   17.4842,
+   78.9778
+  ],
+  "Tent": "55, 56",
+  "Block": "45, 44",
+  "Road": "36, 20",
+  "South": "84, 84",
+  "West": "36, 88",
+  "East": "88, 38"
+ },
+ "road": [
+  {
+   "name": "warangal",
+   "line": [
+    "Tent",
+    "Block",
+    "Chandupatla",
+    "Road"
+   ],
+   "clear": 4
+  },
+  {
+   "name": "south",
+   "line": [
+    "South",
+    "Tent"
+   ],
+   "clear": 3
+  }
+ ],
+ "town": [
+  {
+   "at": "Tent",
+   "r": 13
+  },
+  {
+   "at": "Chandupatla",
+   "r": 6
+  }
+ ],
+ "open": [
+  {
+   "at": "55, 56",
+   "r": 40
+  }
+ ],
+ "field": [
+  {
+   "at": "30, 40",
+   "r": 5
+  },
+  {
+   "at": "48, 30",
+   "r": 4
+  },
+  {
+   "at": "70, 36",
+   "r": 4
+  },
+  {
+   "at": "34, 62",
+   "r": 4
+  }
+ ],
+ "forest": [
+  {
+   "at": "22, 62",
+   "r": 5
+  },
+  {
+   "at": "66, 22",
+   "r": 5
+  },
+  {
+   "at": "90, 62",
+   "r": 4
+  }
+ ],
+ "woods": "plains",
+ "trees": {
+  "edge": 0.2,
+  "hill": 0.2,
+  "slope": 0.3,
+  "plain": 0.02,
+  "forest": 0.5
+ },
+ "starts": [
+  "Tent",
+  "South"
+ ]
+}
