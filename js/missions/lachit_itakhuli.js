@@ -69,6 +69,10 @@ export const itakhuli = {
     if (T.won) { for (const u of all) if (!u.gun) { u.fled = true; if (far(u, LANDING) < 6 || g.time > T.won + 30) leave(g, u); else go(g, [u], far(u, WEST) < 4 || !inFort(u) ? LANDING : WEST); } if (g.time > T.won + 5) end('', 'victory'); return; }
     if (!L) return end('lachit', 'defeat');
     if (L.hp < (T.lhp ?? L.hp)) L.hp = T.lhp - (T.lhp - L.hp) * TOUGH[lvl]; T.lhp = L.hp;
+    for (const u of mine(g, 0, 'potbearer')) { // a man with a water pot never bleeds and falls like a soldier: struck, he drops the pot and runs. He takes no further part
+      if (!u.fled && u.hp < u.maxHp) { u.hp = u.maxHp; u.pot = -1; u.fled = true; u.ran = g.time; if (inFort(u) || u.up) { const q = g.map.nearestPassable(Math.floor(FOOT.x) - 1, Math.floor(FOOT.y)); if (q) { u.x = q[0] + 0.5; u.y = q[1] + 0.5; u.path = null; } } u.up = 0; u.order = null; once('struck', 'A man with a pot is struck. He drops it and runs down the hill.', u, true); }
+      if (u.ran) { u.hp = u.maxHp; if (far(u, LATASIL) > 3 && (!u.order || u.order.t !== 'move' || far(u.order, LATASIL) > 3)) g.cmdMove([u], LATASIL.x, LATASIL.y, false); }
+    }
     for (const u of mine(g, 0)) if (u.band && u.fled && u.def.hero) { if (once('bagh', 'Bagh Hazarika is wounded and is led away.', u, true)) u.gone = g.time + 4; else if (g.time > u.gone) leave(g, u); }
     if (g.time > 3) once('night', 'Night. The watch fires on the hill are burning low.', HALL);
     if (g.time > 7) once('how', 'Put the men with the pots at the foot of the hill. They climb one by one.', FOOT); if (g.time > 20) once('light', 'The ladders for the army will be ready at first light.'); if (band.some((u) => u.up === 2)) once('tip', 'Send the men with full pots to a gun while the lamp of the round is far away. In the dark nobody sees them. Near a fire or a lamp they are seen.', GUNS[0]);
@@ -198,7 +202,7 @@ export const itakhuli = {
     return out;
   },
   tasks(g) {
-    const T = g.task, lvl = g.difficulty, L = mine(g, 0, 'lachit')[0], silent = T.guns.filter((G) => G.wet || G.taken).length, pots = mine(g, 0, 'potbearer'), out = [];
+    const T = g.task, lvl = g.difficulty, L = mine(g, 0, 'lachit')[0], silent = T.guns.filter((G) => G.wet || G.taken).length, pots = mine(g, 0, 'potbearer').filter((u) => !u.ran), out = [];
     out.push(T.fell ? { text: 'Take the fort of Itakhuli', done: true } : { text: T.loud ? `Take the fort of Itakhuli: ${T.left ?? T.first} men hold it` : 'Take the fort of Itakhuli', bar: T.loud ? 1 - (T.left ?? T.first) / T.first : 0 });
     out.push(T.told.sails && !T.landed ? { text: `Be inside before enemy ships bring help: ${clock(Math.max(0, landAt(g) - g.time))}`, bad: landAt(g) - g.time < 60 } : T.landed ? { text: `Beat back the men from the ships: ${mine(g, 1).filter((u) => u.relief && u.gar).length}`, bad: !T.back, done: !!T.back } : 'Be inside before enemy ships bring help');
     out.push({ text: `Keep Lachit Borphukan alive${health(L)}`, bar: L ? L.hp / L.maxHp : 0 });
