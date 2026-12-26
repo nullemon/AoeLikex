@@ -61,16 +61,16 @@ const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStar
     G.cmdTrain = (b, t) => { out.push({ k: 'train', ids: [b.id], x: b.x, y: b.y, t }); }; G.placeBuilding = (o, t, x, y, us) => { out.push({ k: 'place', ids: pt(us || []), t, x, y }); return {}; };
     const caught = (key) => { if (key) out.push({ k: 'act', key }); }; const had = []; for (const m of new Set([M, window.FILE])) if (m) { had.push([m, Object.getOwnPropertyDescriptor(m, 'act')]); m.act = (q, key) => caught(key); }
     try { robot.PLAY[id](G, mode, robot.men(g, 0)); } finally { for (const [m, d] of had) if (d) Object.defineProperty(m, 'act', d); else delete m.act; }
-    const list = []; for (const o of out) { const s = o.k === 'move' && list.find((q) => q.k === 'move' && q.fight === o.fight && Math.hypot(q.x - o.x, q.y - o.y) < 4) || o.k === 'hit' && list.find((q) => q.k === 'hit' && q.target === o.target); if (s) s.ids.push(...o.ids); else list.push(o); }
+    const list = []; for (const o of out) { const s = o.k === 'move' && list.find((q) => q.k === 'move' && q.fight === o.fight && Math.hypot(q.x - o.x, q.y - o.y) < 4) || o.k === 'hit' && list.find((q) => q.k === 'hit' && (q.target === o.target || (q.fight && o.fight && Math.hypot(q.x - o.x, q.y - o.y) < 6))); /* neighbours are one target: a hand sends a troop, not one man after another */ if (s) s.ids.push(...o.ids); else list.push(o); }
     return list.sort((a, b) => (b.k === 'act') - (a.k === 'act') || b.ids?.length - a.ids?.length);
   }, [id, mode]);
   await p.evaluate(async ([who, id]) => { const f = await import(`/js/missions/${who}.js`); window.FILE = f[id]; }, [who, id]);
   await frame(); await shot('00_start'); console.log('HINT', await p.evaluate(() => app.game.mission.hint)); console.log('PANEL', await tasks()); await pass(8); // eight seconds to read
   while (!over) {
     let t; const list = await think(); if (!list.length) { t = await pass(); if (t > LIMIT) break; continue; }
-    for (const o of list.slice(0, 3)) {
+    for (const o of list.slice(0, 4)) {
       if (over) break;
-      if (o.k === 'act') { if (!(await mark(`#tasks button[data-do="${o.key}"]`))) direct['no button ' + o.key] = (direct['no button ' + o.key] || 0) + 1; await pass(); break; }
+      if (o.k === 'act') { if (!(await mark(`#tasks button[data-do="${o.key}"]`))) direct['no button ' + o.key] = (direct['no button ' + o.key] || 0) + 1; continue; }
       if (o.k === 'train') { const s = await at(o.x, o.y); if (!inView(s)) await look(o.x, o.y); for (const up of [70, 45, 15]) { if (await p.evaluate((i) => app.view.selected.has(i), o.ids[0])) break; const n = await at(o.x, o.y), z = await p.evaluate(() => app.renderer.cam.zoom); await p.mouse.click(n[0], n[1] - up * z); clicks++; await frame(); await pass(); } /* men stand before it: the roof is free */ if (!(await mark(`button[data-act="train"][data-arg="${o.t}"]`))) direct['train ' + o.t] = (direct['train ' + o.t] || 0) + 1; continue; }
       if (!(await choose(o.ids))) { direct.unchosen = (direct.unchosen || 0) + 1; await pass(); continue; }
       if (o.k === 'stop') { await mark('button[data-act="stop"]'); continue; }
