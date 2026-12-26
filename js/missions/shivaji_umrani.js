@@ -69,7 +69,7 @@ export const umrani = {
     if (T.drank >= limit) { T.end = 'water'; g.over = 'defeat'; return; } if (us.length < 7) { T.end = 'few'; g.over = 'defeat'; return; }
     if (g.time > EVENING) {
       T.part = 2; T.since = g.time; for (const u of foes) if (!u.host) { u.goes = undefined; u.home = 1; u.order = null; }
-      const [r] = put(g, 'bijapurhorse', 1, CAMP.x - 8, CAMP.y); Object.assign(r, { fled: true, envoy: 1 }); T.tent = { x: LINE.x + 3, y: LINE.y + 1 }; say(g, 'Evening. A rider asks to speak to Prataprao.'); ping(g, r);
+      const [r] = put(g, 'bijapurhorse', 1, CAMP.x - 8, CAMP.y); Object.assign(r, { fled: true, envoy: 1 }); T.tent = { x: LINE.x + 3, y: LINE.y + 1 }; say(g, 'Evening. A rider asks to speak to Prataprao Gujar.'); ping(g, r);
     }
   },
   keeps(g, u, us, r) { // the main army stands at its tents, and beats off whoever comes too near
@@ -113,11 +113,11 @@ export const umrani = {
   pass(g, T, dt, once) {
     const t = g.time - T.t0, H = hero(g, 'hambirrao', 'Hambirrao Mohite'), P = mine(g, 0, 'prataprao')[0], seven = mine(g, 0).filter((u) => u.seven); let us = soldiers(g, 0).filter((u) => !u.seven); const foes = soldiers(g, 1), van = foes.filter((u) => u.van);
     if (!H) { T.end = 'hambirrao'; g.over = 'defeat'; return; }
-    if (t > 7) once('ride', 'Prataprao is riding out. Only six men are with him!', true);
+    if (t > 7) once('ride', 'Prataprao Gujar is riding out. Only six men are with him!', true);
     if (!T.down) { // nobody can call him back
       if (t > 5) for (const u of seven) { const e = nearest(u, van); if (e && far(u, e) < 5) { if (u !== P) u.fled = false; if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], e); T.met ??= g.time; } else this.ride(g, u); }
       for (const u of van) { const e = nearest(u, seven.filter((v) => !v.fled)); if (e && far(u, e) < 9) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], e); } else still(u); }
-      if (T.met && (g.time > T.met + 16 || seven.length <= 1)) { for (const u of seven) leave(g, u); T.down = g.time; ping(g, ENEMY); say(g, 'All seven are down. The army is losing courage.', true); for (const u of us) if (u !== H) u.heart = 22 + (u.id * 53) % 40; }
+      if (T.met && (g.time > T.met + 16 || seven.length <= 1)) { for (const u of seven) leave(g, u); T.down = g.time; ping(g, ENEMY); say(g, 'All seven are wounded and carried away. The army is losing courage.', true); for (const u of us) if (u !== H) u.heart = 22 + (u.id * 53) % 40; }
       return;
     }
     const d = g.time - T.down; if (d > 5) once('voice', 'The men need a voice. Bring Hambirrao Mohite to them.');
@@ -171,7 +171,7 @@ export const umrani = {
     const T = g.task, us = soldiers(g, 0), P = mine(g, 0, 'prataprao')[0], H = mine(g, 0, 'hambirrao')[0], man = (name, u) => ({ text: `${name}${health(u)}`, bar: u ? u.hp / u.maxHp : 0 });
     if (T.part === 1) return [{ text: `Hold until evening: ${clock(Math.max(0, EVENING - g.time))}`, bar: g.time / EVENING }, { text: `Enemies who drank: ${T.drank} of ${DRINKS[g.difficulty]}`, bar: T.drank / DRINKS[g.difficulty], bad: T.drank > DRINKS[g.difficulty] / 2 }, `Thirsty horses of yours: ${us.filter((u) => u.wet < LOW + 12).length} of ${us.length}`, man('Prataprao Gujar', P)];
     if (T.part === 2) return [!T.choice ? 'Decide on his truce' : T.choice === 'truce' ? 'Bahlol Khan marches away' : 'Hold the lake at sunset', man('Prataprao Gujar', P)];
-    if (!T.down) return ['Prataprao rides out', man('Hambirrao Mohite', H)];
+    if (!T.down) return ['Prataprao Gujar rides out', man('Hambirrao Mohite', H)];
     return [`Bodies still to come: ${ADVANCE.length - T.wave}`, { text: 'Courage of the army', bar: (T.mean || 0) / 100, bad: T.mean < 35 }, ...(T.runs ? [{ text: `Men running away: ${T.runs}`, bad: true, bar: T.runs / us.length }] : []), ...(T.passed ? [`Enemies past our line: ${T.passed} of ${BAD}`] : []), ...(g.time < T.voice + VOICE ? [{ text: 'He draws breath', bar: (g.time - T.voice) / VOICE }] : []), man('Hambirrao Mohite', H)];
   },
   risks: (g) => { const T = g.task; return T.part < 3 ? [alive('Prataprao Gujar', mine(g, 0, 'prataprao')[0])] : [alive('Hambirrao Mohite', mine(g, 0, 'hambirrao')[0]), T.gone > 0 && { text: `Men gone ${T.gone}`, bad: true, more: true }]; },
@@ -179,7 +179,7 @@ export const umrani = {
   night: (g) => { const T = g.task; return T.part === 1 ? over(g, EVENING - 50, 1e9, 160) * 0.5 : T.part === 2 ? Math.min(0.6, 0.16 + (g.time - T.since) / 240) : 0; },
 
   ending(g) {
-    const T = g.task; if (g.over === 'victory') return ['Bahlol Khan turns back', 'The army stood, and Bahlol Khan turned back. Seven saddles were empty that night.'];
-    return { prataprao: ['Prataprao is wounded and carried away', 'Nobody holds the line at the water any more, and Bahlol Khan’s horses drink.'], water: ['They have reached the water', 'Bahlol Khan’s horses have drunk. Now the sun fights for nobody, and his army is the stronger one.'], few: ['Too few', 'There are too few riders left to stand between an army and its water.'] }[T.end] || ['The army breaks up', 'Without its general the army had broken up. The road to Panhala lay open to Bahlol Khan.'];
+    const T = g.task; if (g.over === 'victory') return ['Bahlol Khan turns back', 'The army stood, and Bahlol Khan turned back. The road to Panhala stayed shut to him.'];
+    return { prataprao: ['Prataprao Gujar is wounded and carried away', 'Nobody held the line at the water any more, and Bahlol Khan’s horses drank.'], water: ['They have reached the water', 'Bahlol Khan’s horses had drunk. Now the sun fought for nobody, and his army was the stronger one.'], few: ['Too few', 'There were too few riders left to stand between an army and its water.'] }[T.end] || ['The army breaks up', 'Without its general the army had broken up. The road to Panhala lay open to Bahlol Khan.'];
   },
 };

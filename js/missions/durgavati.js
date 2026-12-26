@@ -83,6 +83,7 @@ export const bazbahadur = {
     if (T.s === 'up' && last && !T.shut && up.filter((u) => far(u, PASS) < 13).length > up.length * 0.3) {
       T.shut = 1; const n = T.seen.filter((v) => v >= 1).length; say(g, 'They are in the pass now. Close it behind them!'); ping(g, ROAD[1]);
       if (n) for (const [x, y] of [[25, 61], [37, 71]]) for (const u of [...put(g, 'swordsman', 0, O + x, O + y, n * 2, 4), ...put(g, 'gondarcher', 0, O + x, O + y - 1, n * 2, 4)]) { T.all++; g.cmdMove([u], ROAD[2].x, ROAD[2].y, true); }
+      own = soldiers(g, 0); // the helpers count among the living at once
     }
     if (T.s === 'up' && (hp < T.hp * (last ? 0.22 : 0.3) || (last && !sultan) || (sultan && sultan.fled))) {
       T.s = last ? 'won' : 'run'; T.t0 = g.time; T.t = Math.max(COMES[T.wave] || 0, g.time + 45); for (const u of foes) { u.fled = true; u.order = null; }
@@ -123,7 +124,7 @@ export const bazbahadur = {
   truth: '<b>What happened between 1555 and 1560:</b> Rani Durgavati beat Baz Bahadur. The historian Ferishta tells how. Gond foot soldiers held the top of a pass and drew the army of Malwa into a trap. The Sultan escaped alone. Most of the prisoners, Ferishta says, were killed. Abul Fazl, court writer of Padshah Akbar, adds that she always won against him. We do not know the exact year or place. We chose the pass below her fort of Singorgarh. The village visits and the three attacks are our invention. In 1561 the Padshah’s army first drove Baz Bahadur out of Malwa. After that the Mughal empire was her neighbour.',
   ending(g) {
     if (g.over === 'victory') return ['The pass is held', 'The pass was held, and the army of Malwa was gone. In the villages they told this story for a long time.'];
-    return [{ rani: 'The Rani must leave the field', men: 'Too many are lost' }[g.task.end] || 'The pass is lost', 'The pass was open, and the riders of Malwa were in the valley. Too few had stood with the Rani in the pass.'];
+    return [{ rani: 'Rani Durgavati must leave the field', men: 'Too many are lost' }[g.task.end] || 'The pass is lost', 'The pass was open, and the riders of Malwa were in the valley. Too few had stood with the Rani in the pass.'];
   },
 };
 
@@ -227,7 +228,7 @@ export const narrai = {
   truth: '<b>What happened at Narrai on the first day:</b> Rani Durgavati won. Abul Fazl, court writer on the other side, tells it like this. She rode her elephant in armour and told her men not to hurry. “Let the enemy come into the gorge,” she said, “then we fall on them.” About 300 Mughal soldiers died, and she chased the rest out of the valley. That evening she wanted to attack their camp by night. In the morning, she said, Asaf Khan would close the pass with his cannon. None of her officers agreed, and she gave way. The writer had no reason to make her look wise.',
   ending(g) {
     if (g.over === 'victory') return ['The valley is free', 'The valley was empty, and the enemy was outside it again. The cannon were still on the road, and the evening belonged to the Rani.'];
-    return [{ rani: 'The Rani must leave the field', guns: 'The cannon are here', mouth: 'The mouth of the gorge is lost' }[g.task.end] || 'The valley is lost', 'The horsemen held the valley, and now the cannon were coming too. The way out was closed.'];
+    return [{ rani: 'Rani Durgavati must leave the field', guns: 'The cannon are here', mouth: 'The mouth of the gorge is lost' }[g.task.end] || 'The valley is lost', 'The horsemen held the valley, and now the cannon were coming too. The way out was closed.'];
   },
 };
 
@@ -373,6 +374,6 @@ export const narrai2 = {
   truth: '<b>What happened on the second day:</b> they waited, and in the morning the cannon stood at the pass. Three times her son Bir Narayan drove the enemy back. Then he was wounded and led away, and many went with him. About 300 men stayed. Two arrows struck Rani Durgavati. Her faithful Adhar wanted to carry her away. She refused, and died by her own dagger rather than be captured. Two months later her son fell at Chauragarh, where the women chose to die in the fire, the jauhar. Asaf Khan hid most of the treasure from Padshah Akbar, who later made him give it up. A smaller Garha went back to her husband’s family.',
   ending(g) {
     if (g.over === 'victory') return [g.task.end === 'night' ? 'The cannon never arrived' : 'The cannon are silent', 'The three cannon were silent, and the gorge still belonged to Rani Durgavati. That evening nobody in the council said a word about caution.'];
-    return [g.task.end === 'rani' ? 'The Rani must leave the field' : 'The gorge is lost', 'The gorge belonged to the cannon, and Rani Durgavati was led wounded from the field on her elephant.'];
+    return [g.task.end === 'rani' ? 'Rani Durgavati must leave the field' : 'The gorge is lost', 'The gorge belonged to the cannon, and Rani Durgavati was led wounded from the field on her elephant.'];
   },
 };

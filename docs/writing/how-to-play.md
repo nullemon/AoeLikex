@@ -10,6 +10,8 @@ You lead a kingdom in old India. Begin with a few villagers, build a town, train
 
 Build a Storehouse close by, so that nobody has to walk far.
 
+**Rice fields** give food when the fruit near your hall is eaten. A field costs 60 wood. One villager works each field, so build one field for every villager who is to farm. When a field is harvested it is sown again by itself for another 60 wood: with wood in the stores your fields never run out.
+
 **2. Build houses.** Each house gives room for more people. When there is no room left, you cannot train anybody.
 
 Build together: two villagers need half the time, and four villagers are four times as fast.
@@ -37,6 +39,16 @@ Put a Watchtower far out, where the enemy may come from, and an Archer Tower bes
 
 **6. Win.** Pull down all the buildings of your neighbour; fields, walls and Watchtowers do not count. Or, from the Nagar Age on, build the great monument of your age and keep it standing for eight minutes.
 
+**Easy, Medium, Hard.** You choose one before an open match.
+
+- **Easy:** you begin with more goods (400 food, 400 wood, 250 stone, 150 gold) and six villagers. The fruit, stone and gold near your hall hold half as much again, one more rock of gold and one of stone stand in sight of your hall, deer graze close by, and your fields hold a quarter more. Your rival is gentle: he builds slowly and comes late, with a few men.
+- **Medium:** the usual start (250 food, 250 wood, 150 stone, four villagers). Your rival grows as you do. He visits twice with a small troop before his armies come.
+- **Hard:** the same start as on Medium. Your rival builds fast, walls his town and comes early with a large army.
+
+On every level your rival plays by your rules: the same prices, the same times, the same start, and no goods as a gift. He knows where your town lies, as you know where his lies. With good play every level can be won.
+
+In a campaign battle the three levels only change how strong the enemy is.
+
 **Campaigns.** Here you fight famous battles of India beside great leaders. Read the story first. Then follow the goals on the screen, because each battle has its own rules. At the end you read what really happened, and what is only told.
 
 **Sacred animals and trees.** Cows, oxen, buffaloes, peacocks, langurs and blackbuck are never harmed. Pipal, banyan and khejri trees are never cut. The game does not let anybody do it, so you cannot do it by mistake.
@@ -47,6 +59,7 @@ Put a Watchtower far out, where the enemy may come from, and an Archer Tower bes
 
 Notes for whoever builds this in (not for the player):
 
+- **Levels and fields** (26 December): what each level gives is `GIFT` in `js/levels.js`, how the rival plays is `LEVELS` in `js/ai.js`; `tools/tests/levels.mjs` checks the numbers of this page.
 - **Checked against** commit `5d1381d` on `claude/wizardly-curie-rkbddg` (`js/data.js`, `js/game.js`, `js/improve.js`): limits of people, both towers, build times, the word Gold.
 - **Gold** is now the word in the game too. Only its key in the code is still `iron`.
 - **The horn** sounds once, and again only after 40 seconds without an enemy in sight. Villagers and animals do not set it off.

@@ -1,5 +1,6 @@
 // The small moving things: arrows, chips, sparks, hoof dust, blood, rally flag, order marks, selection rings, health bars and carried loads.
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
+import { hoop, splash } from './boatview.js';
 import { blast, struck } from './fortworks.js';
 import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
@@ -19,7 +20,7 @@ const WAY = { 0: 0, 1: 1, 3: 2, 4: 3, 5: 4 }; // directions drawn by tools/blend
 const HOW = { powder: [1.5, 1.62, 1.75], soot: [1.12, 1.2, 1.28], water: [1.05, 1.3, 1.7], stone: [0.95, 1.08, 1.3], saw: [1.12, 1.04, 0.72], ore: [0.98, 0.7, 0.52], soil: [0.74, 0.68, 0.6] }; // colours of dust
 const TWO = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 // Guns: how far ahead of the man and how high the muzzle is, how long after the shot the rammer is heard, how many clouds of smoke.
-const GUNS = { matchlockman: { far: 0.82, up: 0.70, ram: 1.5, sound: 'ramrod', smoke: 3 }, cannon: { far: 0.66, up: 0.60, ram: 2.0, sound: 'ramming', smoke: 9, big: true }, malik: { far: 1.36, up: 1.83, ram: 3.5, sound: 'greatram', big: true } };
+const GUNS = { bachari: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, kosa: { far: 2.1, up: 0.62, ram: 1.6, sound: 'ramming', smoke: 5, big: true }, galbat: { far: 2.6, up: 0.75, ram: 1.6, sound: 'ramming', smoke: 7, big: true }, rivghurab: { far: 1.1, up: 0.9, ram: 1.8, sound: 'ramming', smoke: 12, big: true }, matchlockman: { far: 0.82, up: 0.70, ram: 1.5, sound: 'ramrod', smoke: 3 }, cannon: { far: 0.66, up: 0.60, ram: 2.0, sound: 'ramming', smoke: 9, big: true }, malik: { far: 1.36, up: 1.83, ram: 3.5, sound: 'greatram', big: true } };
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
 export class Bits {
@@ -197,6 +198,13 @@ export class Bits {
     }
   }
   // A machine of wood breaks down: dust, and what is left of it flies about.
+  // A boat is hit: splinters fly, never blood. Returns what is heard.
+  timber(ev) {
+    const a = ev.sx === undefined ? rand(0, TWO) : Math.atan2(ev.sy - ev.y, ev.sx - ev.x), b = this.R.game && this.R.game.byId.get(ev.id), l = b ? b.def.long * 0.3 * rand(-1, 1) : 0, c = b ? b.dir * Math.PI / 4 : 0, x = ev.x + Math.cos(c) * l, y = ev.y + Math.sin(c) * l;
+    this.spray(['splint', 'wood', 'splint'], ev.ball ? 12 : 2, x, y, 0.5, a, ev.ball ? 1.5 : 0.7, 1.2); if (!ev.ball) return 'arrowwall';
+    for (let k = 0; k < 3; k++) this.puff(x + rand(-0.4, 0.4), y + rand(-0.4, 0.4), 0.9, k ? 'saw' : 'water', !k);
+    if (b && this.R.game) { const side = b.def.beam / 2 + 0.5, w = Math.random() < 0.5 ? 1 : -1; splash(x - Math.sin(c) * side * w, y + Math.cos(c) * side * w, this.R.game.time); } return 'ram';
+  }
   wreck(x, y) {
     this.R.addEffect({ type: 'cloud', x, y, life: 2, r: 34, tone: 'earth' }); if (!this.cells) return;
     for (let k = 0; k < 16; k++) this.chip(k % 3 ? 'wood' : 'splint', x + rand(-0.5, 0.5), y + rand(-0.5, 0.5), rand(0.3, 1.5), rand(0, TWO), rand(0.4, 1.6), rand(0.3, 2.2));
@@ -242,7 +250,7 @@ export class Bits {
   // Powder smoke rolls from the muzzle, lies there and thins out; flame lights the ground before a cannon and the shot shakes it.
   fired(p, u, g) {
     if (u.def.turns) { blast(this, u); this.soon.push({ t: g.ram, u, sound: g.sound }); return; } // the great gun
-    const a = u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), x = u.x + cx * g.far, y = u.y + cy * g.far;
+    const a = u.def.arc === 4 ? Math.atan2(p.ty - u.y, p.tx - u.x) : u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), x = u.x + cx * g.far, y = u.y + cy * g.far;
     for (let k = 0; k < g.smoke; k++) {
       const v = rand(0.3, 1) * (g.big ? 2.6 : 1.5), s = rand(-0.45, 0.45) * (g.big ? 1.3 : 0.8);
       this.puff(x + cx * rand(0, 0.25), y + cy * rand(0, 0.25), g.big ? 0.92 : 0.85, k % 3 ? 'powder' : 'soot', g.big || k === 0, { z: g.up - 0.12, vz: rand(0.05, 0.22), vx: cx * v - cy * s, vy: cy * v + cx * s, life: rand(1.3, g.big ? 2.8 : 2.0) });
@@ -347,7 +355,7 @@ export class Bits {
   // Feet, hooves and wheels: dust that trails behind them, thick on bare earth and thin on grass, prints where the ground is bare.
   tread(game, u, s) {
     const go = Math.hypot(u.x - s.x, u.y - s.y); s.x = u.x; s.y = u.y;
-    if (go > 1) return;
+    if (go > 1 || u.def.boat) return; if (u.swim) { if (Math.random() < go * 1.2) this.puff(u.x, u.y, 0.4, 'water'); return; }
     s.d += go; s.w += go; s.run = (s.run || 0) + go;
     const cls = u.def.cls, big = cls === 'elephant', wheels = cls === 'chariot' || cls === 'gun', horse = cls === 'cav', step = big ? 0.42 : wheels ? 0.34 : horse ? 0.4 : 0.55, print = wheels ? 0.4 : 0.5;
     if (s.w < print && s.d < step) return;
@@ -498,7 +506,7 @@ export class Bits {
   }
 
   ring(ctx, e, color, alpha = 1) {
-    if (!this.cells) return;
+    if (!this.cells) return; if (e.kind === 'unit' && e.def.boat) { hoop(this.R, ctx, e, color, alpha); return; }
     let f;
     if (e.kind === 'unit' || e.kind === 'beast') { let n = 0; for (let k = 1; k < 4; k++) if (Math.abs(RINGS[k] - e.def.radius) < Math.abs(RINGS[n] - e.def.radius)) n = k; f = this.metal('ring', n, color); }
     else if (e.w || e.size > 4) { this.plot(ctx, e, color, alpha); return; }

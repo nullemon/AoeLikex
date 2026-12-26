@@ -126,6 +126,6 @@ export const dindori = {
 
   ending(g) {
     const T = g.task; if (g.over === 'victory') return ['The road home', 'The last loads disappeared among the hills, and Daud Khan was too tired to follow. The road home was open.'];
-    return T.end === 'fallen' ? ['Shivaji Maharaj is wounded and carried away', 'His riders carry him away, and nobody thinks of the loads any more.'] : T.end === 'evening' ? ['Night falls on the road', 'By evening the train had not reached the hills, and in the dark nobody could guard it. Keep riders beside every part of the train, so that it never stands still.'] : ['The road is closed', 'The train was broken up and the road was closed. The forts had to wait for their money.'];
+    return T.end === 'fallen' ? ['Shivaji Maharaj is wounded and carried away', 'His riders carried him away, and nobody thought of the loads any more.'] : T.end === 'evening' ? ['Night falls on the road', 'By evening the train had not reached the hills, and in the dark nobody could guard it. Next time: keep riders beside every part of the train, so that it never stands still.'] : ['The road is closed', 'The train was broken up and the road was closed. The forts had to wait for their money.'];
   },
 };
