@@ -6,7 +6,7 @@ const DARK = 200; // sprites: the body is solid, its shadow is not
 export class Behind {
   constructor(renderer) { this.R = renderer; this.lines = new WeakMap(); this.sheets = [0, 1].map(() => document.createElement('canvas').getContext('2d')); }
 
-  // The rim of a figure, one pixel wide, and a faint body inside it.
+  // The rim of a figure, one pixel pale and one pixel dark, and a faint body inside it.
   line(f) {
     let all = this.lines.get(f.img); if (!all) this.lines.set(f.img, (all = new Map()));
     const key = f.sx + ',' + f.sy; let c = all.get(key); if (c) return c;
@@ -16,7 +16,8 @@ export class Behind {
     const px = x.getImageData(0, 0, w, h), d = px.data, solid = new Uint8Array(w * h); for (let k = 0; k < w * h; k++) solid[k] = d[k * 4 + 3] > DARK ? 1 : 0;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const k = j * w + i, rim = !solid[k] && ((i && solid[k - 1]) || (i < w - 1 && solid[k + 1]) || (j && solid[k - w]) || (j < h - 1 && solid[k + w]));
-      d[k * 4] = 255; d[k * 4 + 1] = 250; d[k * 4 + 2] = 232; d[k * 4 + 3] = rim ? 235 : solid[k] ? 70 : 0;
+      const edge = solid[k] && !(solid[k - 1] && solid[k + 1] && solid[k - w] && solid[k + w]), c = edge ? [255, 250, 232, 255] : rim ? [18, 9, 4, 250] : solid[k] ? [34, 18, 9, 150] : [0, 0, 0, 0];
+      for (let n = 0; n < 4; n++) d[k * 4 + n] = c[n]; // a pale line with a dark one round it and a dark body: seen on pale granite and on black basalt alike
     }
     x.putImageData(px, 0, 0); all.set(key, c); return c;
   }

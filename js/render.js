@@ -1,5 +1,5 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
-import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf } from './data.js';
+import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf, costOf, resWord } from './data.js';
 import { LOOK } from './looks.js';
 import { paintGround, wearGround, groundDensity, raised, rockOf, FLAT } from './ground.js';
 import { freshImage } from './fresh.js';
@@ -167,7 +167,8 @@ export class Renderer {
   harm = new WeakMap(); // damaged buildings: how each looked when last drawn
   sites = new WeakMap(); // buildings on their way up or being mended: what was last drawn
   addEffect(e) { this.effects.push({ ...e, t: 0 }); }
-  ping(x, y, color) { this.pings.push({ x, y, color, t: 0 }); }
+  // A mark on the small map. stay: seconds; one that stays longer than the usual four blinks, larger, so that the place a message speaks of is found (js/ui.js toast).
+  ping(x, y, color, stay = 4) { const old = stay > 4 && this.pings.find((q) => q.stay > 4 && Math.hypot(q.x - x, q.y - y) < 2); if (old) { old.t = 0; old.color = color; return; } this.pings.push({ x, y, color, t: 0, stay }); }
 
   // The royal umbrella over whoever carries it now (js/missions/pratap.js), swaying a little as he rides.
   umbrella(ctx, e, t) {
@@ -281,14 +282,14 @@ export class Renderer {
     }
     groundLight(this, ctx, list, game.time);
     for (const e of list) if (view.selected.has(e.id)) this.ring(ctx, e, e.owner === 0 ? '#ffffff' : e.owner < 0 ? '#ffe9a8' : '#ff5a4d');
-    if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) this.ring(ctx, view.hover, '#ffffff', 0.45);
+    if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) { const foe = view.hover.owner > 0 && !view.hover.fled && (view.hover.kind === 'unit' || view.hover.kind === 'building'); this.ring(ctx, view.hover, foe ? '#ff5a4d' : '#ffffff', foe ? 1 : 0.45); } // an enemy under the pointer stands in a red ring: in some battles both sides wear the same cloth
     for (const m of view.markers) {
       this.bits.mark(ctx, m, list);
     }
     // how far the chosen towers shoot, and the one about to be placed
     for (const e of list) if (e.kind === 'building' && e.built && e.def.atk && !e.dead && view.selected.has(e.id)) this.bits.reach(ctx, e.x, e.y, reachOf(e.type, game.players[e.owner].age) + e.size / 2, e.owner !== 0);
     if (view.placing && BUILDINGS[view.placing.type].atk) { const p = view.placing, h = BUILDINGS[p.type].size / 2; this.bits.reach(ctx, p.tx + h, p.ty + h, reachOf(p.type, game.players[0].age) + h, !p.ok); }
-    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) this.bits.reach(ctx, q.x, q.y, q.r, q.bad); // a circle a battle wants seen, such as how far the voice of the king carries
+    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) this.bits.goal(ctx, q.x, q.y, q.r, q.bad); // a circle a battle wants seen, such as how far the voice of the king carries
     // the way to the rally flags of selected buildings
     for (const e of list) if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) this.bits.trail(ctx, e.sx, e.sy, ...toScreen(e.rally.x, e.rally.y));
 
@@ -412,6 +413,7 @@ export class Renderer {
     // screen-space overlays
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (view.placing && view.placing.plan && view.placing.a) this.priceTag(ctx, game, view.placing);
+    else if (view.placing && !view.placing.plan && this.refusal(game, view.placing)) { const p = view.placing, d = BUILDINGS[p.type]; this.tag(ctx, game, this.refusal(game, p), [], p.tx + (d.w || d.size) / 2, p.ty + (d.h || d.size) / 2, true); }
     if (view.box) {
       const b = view.box;
       this.bits.frame(ctx, Math.round(Math.min(b.x0, b.x1)), Math.round(Math.min(b.y0, b.y1)), Math.round(Math.abs(b.x1 - b.x0)), Math.round(Math.abs(b.y1 - b.y0)));
@@ -688,21 +690,29 @@ export class Renderer {
 
   // What the row of wall under the pointer would cost, beside its far end.
   priceTag(ctx, game, pl) {
-    const { n, cost } = pl.plan, [x, y] = this.project(pl.b[0] + 0.5, pl.b[1] + 0.5);
-    const poor = !game.canAfford(0, cost);
+    const { n, cost } = pl.plan;
+    this.tag(ctx, game, n ? n + (n > 1 ? ' pieces: ' : ' piece: ') : 'Nothing to build here', n ? Object.entries(cost) : [], pl.b[0] + 0.5, pl.b[1] + 0.5, !n);
+  }
+  // Why the building in the hand cannot stand where it is held, in words, or null. Wood and rock in the middle of seen land (told) are named, not called unknown.
+  refusal(game, pl) { return !pl.ok ? game.whyNot(0, pl.type, pl.tx, pl.ty, this.told) : game.canAfford(0, costOf(pl.type, game.players[0].age)) ? null : 'Not enough ' + resWord(game.missing(0, costOf(pl.type, game.players[0].age))); }
+  // Words, and goods with their pictures, on a small tablet over a place of the map.
+  tag(ctx, game, head, goods, tx, ty, bad) {
+    const big = this.grown || 1, [x, y] = this.project(tx, ty).map((v) => v / big), vw = this.vw / big, vh = this.vh / big, poor = goods.some(([k, v]) => game.players[0].res[k] < v);
     const slab = this.bits.art('tablet' + (this.sprites.ages[0] || 1) + '.webp');
     if (!slab) return;
+    ctx.save(); ctx.scale(big, big); // as large as the stone round the land (app.fit in js/main.js)
     ctx.font = '600 15px "Bharat Text", sans-serif'; ctx.textBaseline = 'middle'; ctx.imageSmoothingEnabled = true;
-    const goods = Object.entries(cost), head = n ? n + (n > 1 ? ' pieces: ' : ' piece: ') : 'Nothing to build here', wide = (t) => ctx.measureText(t).width, w = Math.max(70, goods.reduce((q, [, v]) => q + wide(v) + 26, wide(head) + 28));
-    const px = Math.max(4, Math.min(this.vw - w - 4, x - w / 2)), py = Math.max((this.padTop || 0) + 10, Math.min(this.vh - (this.padBottom || 0) - 96, y - 66 * this.cam.zoom - 36));
+    const wide = (t) => ctx.measureText(t).width, pad = goods.length ? 15 : 20, w = Math.max(70, goods.reduce((q, [, v]) => q + wide(v) + 26, wide(head) + (goods.length ? 28 : 40)));
+    const px = Math.max(4, Math.min(vw - w - 4, x - w / 2)), py = Math.max((this.padTop || 0) / big + 10, Math.min(vh - (this.padBottom || 0) / big - 96, y - 66 * this.cam.zoom / big - 36));
     for (let at = 13; at < w - 13; at += 50) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) { const n = Math.min(50, w - 13 - at); ctx.drawImage(slab, 26, sy, n * 2, sh, px + at, py + dy, n, dh); }
     for (const [sx, dx] of [[0, 0], [126, w - 13]]) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) ctx.drawImage(slab, sx, sy, 26, sh, px + dx, py + dy, 13, dh); // a small tablet
-    ctx.fillStyle = n ? '#f6dfb8' : '#ff9d78'; ctx.fillText(head, px + 15, py + 21.5);
-    let at = px + 15 + wide(head);
-    for (const [k, v] of n ? goods : []) {
+    ctx.fillStyle = bad ? '#ff9d78' : '#f6dfb8'; ctx.fillText(head, px + pad, py + 21.5);
+    let at = px + pad + wide(head);
+    for (const [k, v] of goods) {
       const icon = this.bits.art(`g_${k}_s.webp`); ctx.fillStyle = poor && game.players[0].res[k] < v ? '#ff9d78' : '#f6dfb8'; ctx.fillText(v, at, py + 21.5); at += wide(v) + 2;
       if (icon) ctx.drawImage(icon, at, py + 11, 20, 20); at += 24;
     }
+    ctx.restore();
   }
 
   ablaze(ctx, e) { // blaze: 0 to 1
@@ -758,17 +768,13 @@ export class Renderer {
     const a = new Float32Array(N * N);
     const told = this.told = this.round(game.map, p.explored);
     for (let n = 0; n < N * N; n++) { const q = game.map.near[n]; a[n] = p.visible[q] ? 0 : p.explored[q] || told[q] ? 105 : 255; } // beyond the edge as at the edge
-    // soften the edge: average each tile with its neighbours
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      let sum = 0, cnt = 0;
-      for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
-        const ii = i + x, jj = j + y;
-        if (ii < 0 || jj < 0 || ii >= N || jj >= N) continue;
-        const w = x === 0 && y === 0 ? 4 : x === 0 || y === 0 ? 2 : 1;
-        sum += a[jj * N + ii] * w; cnt += w;
-      }
-      const n = (j * N + i) * 4;
-      d[n] = 8; d[n + 1] = 10; d[n + 2] = 8; d[n + 3] = sum / cnt;
+    // The edge is soft on the seen side only, over two tiles: ground nobody has seen is dark, for nothing can be built there. dim: how light the seen tiles near by are; dark: how much unseen land is near.
+    const W = [1, 4, 6, 4, 1], row = new Float32Array(N * N), rowW = new Float32Array(N * N), sum = (from, k, step, at) => { let v = 0; for (let q = -2; q <= 2; q++) { const p = Math.max(0, Math.min(N - 1, at + q)); v += from[k + (p - at) * step] * W[q + 2]; } return v / 16; };
+    const none = new Float32Array(N * N), dim = new Float32Array(N * N); for (let k = 0; k < N * N; k++) { none[k] = a[k] === 255 ? 1 : 0; dim[k] = none[k] ? 0 : a[k]; }
+    for (let k = 0; k < N * N; k++) { row[k] = sum(none, k, 1, k % N); rowW[k] = sum(dim, k, 1, k % N); }
+    for (let k = 0; k < N * N; k++) {
+      const j = (k / N) | 0, dark = none[k] ? 1 : sum(row, k, N, j), light = dark < 1 ? Math.min(105, sum(rowW, k, N, j) / (1 - dark)) : 0, t = Math.min(1, dark * 2.2);
+      d[k * 4] = 8; d[k * 4 + 1] = 10; d[k * 4 + 2] = 8; d[k * 4 + 3] = light + (255 - light) * t;
     }
     this.fogCtx.fillStyle = 'rgb(8,10,8)'; this.fogCtx.fillRect(0, 0, N + 4, N + 4); this.fogCtx.putImageData(id, 2, 2);
   }
@@ -831,8 +837,8 @@ export class Renderer {
     // what the player sees now, inside a gold wire
     const [ax, ay] = this.pick(0, 0), [zx, zy] = this.pick(this.vw, this.vh), fx = cx + (ax - ay) * kx, fy = top + (ax + ay) * ky;
     bits.frame(ctx, fx, fy, cx + (zx - zy) * kx - fx, top + (zx + zy) * ky - fy, 'wire');
-    for (const pg of this.pings) { pg.t += 0.2; const f = bits.metal('m_ping', Math.floor(pg.t * 5) % 4, pg.color), [x, y] = at(pg), q = u * 0.55; ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.sw * q / 2, y - f.sh * q / 2, f.sw * q, f.sh * q); }
-    this.pings = this.pings.filter((pg) => pg.t < 4);
+    for (const pg of this.pings) { pg.t += 0.2; const long = pg.stay > 4; if (long && pg.t > 4 && Math.floor(pg.t * 2.5) % 3 === 2) continue; const f = bits.metal('m_ping', Math.floor(pg.t * 5) % 4, pg.color), [x, y] = at(pg), q = u * (long ? 0.85 : 0.55); ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.sw * q / 2, y - f.sh * q / 2, f.sw * q, f.sh * q); }
+    this.pings = this.pings.filter((pg) => pg.t < (pg.stay || 4));
   }
   // minimap CSS px -> world tile coordinates
   miniPick(px, py) {

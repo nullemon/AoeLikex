@@ -71,11 +71,11 @@ const app = {
     this.renderer.resize(); this.renderer.fit(this.game);
     this.lastAlarm = this.toldFull = this.struck = this.horn = -99; this.trouble = [-99, -99]; this.music.begin(this.game); this.audio.prepare(this.game.mission?.sounds); this.around.begin(); this.weather.begin(this.game);
     const R = this.renderer;
-    R.cam.zoom = R.homeZoom(); R.zoomTo = null;
+    R.cam.zoom = this.keepZoom || R.homeZoom(); R.zoomTo = this.keepZoom = null;
     R.bits.hear = (name, x, y) => this.audio.play(name, x, y);
     this.audio.ear = (x, y) => { const [sx, sy] = toScreen(x, y), z = R.cam.zoom; return [(sx - R.cam.x) * z * 2 / R.vw, (sy - R.cam.y) * z * 2 / R.vh, Math.min(1, 0.45 + 0.55 * z)]; };
     R.bits.clear(); this.cries.begin(); this.life.begin(this.game);
-    this.renderer.padBottom = $('panel').offsetHeight || 0; this.renderer.padTop = $('top').offsetHeight || 0;
+    this.fit();
     const king = mission && this.game.ents.find((e) => e.owner === 0 && e.def.hero);
     if (king) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
     this.ui.dirty = true;
@@ -147,7 +147,15 @@ const app = {
   showKeys(on) {
     const at = $('menu-keys'), tale = at.querySelector('.tale');
     if (on && !tale.children.length) tale.append(...[...document.querySelectorAll('#help dl')].map((d) => d.cloneNode(true)));
-    at.hidden = !on; document.querySelector('#screen-menu > .sheet').hidden = on;
+    at.hidden = !on; document.querySelector('#screen-menu > .sheet').hidden = on; if (on) tale.scrollTop = 0; // it opens at its top
+  },
+  // How large the stone round the land is drawn. It is made for a window of 1536 by 864 and grows with a larger one as one piece (CSS zoom on #hud and on the sheets of the
+  // menus, css/game.css --ui), so that buttons and letters keep their size in the hand on a great screen; "Text: large" in the menu adds a fifth. Phones keep their own layout.
+  fit() {
+    const w = innerWidth, h = innerHeight, phone = w <= 560 || h <= 520, k = phone ? 1 : Math.min(Math.max(1, Math.min(2, w / 1536, h / 864)) * (this.large ? 1.2 : 1), Math.max(1, w / 1100));
+    this.scale = Math.round(k * 20) / 20; document.documentElement.style.setProperty('--ui', this.scale);
+    const high = (id) => $(id).getBoundingClientRect().height || 0; this.renderer.padBottom = high('panel'); this.renderer.padTop = high('top'); this.renderer.grown = this.scale; // in pixels of the screen, as the renderer counts
+    if (this.ui) this.ui.dirty = true;
   },
   togglePause() {
     if (!this.game || this.game.over || this.hold) return; // hold: the curtain is still down; when it rises it takes the menu away
@@ -224,7 +232,8 @@ const app = {
         }
         case 'noroom': if (ev.owner === 0) this.ui.toast(ev.what ? `No more room inside the ${ev.what}` : 'No more room inside the building'); break;
         case 'spent': this.ui.toast(`${{ wood: 'The trees here are cut down', food: 'The food here is used up', gold: 'The gold here is dug out', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[ev.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. The villagers wait: the Idle button finds them.`, '', 8000, [ev.x, ev.y]); R.ping(ev.x, ev.y, '#f3c95b'); break; // a quiet notice, no sound
-        case 'say': this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000); if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
+        // a battle that marks a place together with its words (ping, a wave that lands) gives the message its "Show me"
+        case 'say': { const next = g.events.slice(g.events.indexOf(ev) + 1).find((q) => q.type === 'say' || q.type === 'land'); this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000, ev.at || (next && next.type === 'land' ? [next.x, next.y] : null)); } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
         case 'horn': setTimeout(() => { if (this.game === g && !this.paused) a.play('tutari', ev.x, ev.y, 1, ev.call % 4); }, ev.wait * 1000); break; // a trumpeter on his spot
         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;
@@ -323,7 +332,7 @@ app.folk = app.renderer.folk = new Folk(app.renderer, app.life);
 app.weather = app.renderer.weather = app.life.weather = new Weather(app.renderer);
 app.ui = new UI(app);
 app.input = new Input(app);
-window.addEventListener('resize', () => app.renderer.resize());
+window.addEventListener('resize', () => { app.fit(); app.renderer.resize(); });
 new ResizeObserver(() => app.renderer.resize()).observe($('app'));
 document.addEventListener('visibilitychange', () => { app.lastT = 0; if (document.hidden) app.autosave(); const c = app.audio.ctx; if (c) document.hidden ? c.suspend() : c.resume(); });
 window.addEventListener('pagehide', () => app.autosave());
@@ -347,7 +356,7 @@ const choice = (name, all, set) => {
   for (const b of buttons) b.addEventListener('click', () => { press(+b.dataset[name]); try { localStorage.setItem('age-of-india-' + name, b.dataset[name]); } catch (e) { /* storage unavailable */ } });
 };
 choice('size', LANDS, (v) => { app.size = v; });
-choice('colour', [0, 1, 2, 3, 4, 5, 6, 7], (v) => { app.cloth = v; if (!app.game) app.dress(v); });
+choice('colour', [0, 1, 2, 3, 4, 5, 6, 7], (v) => { app.cloth = v; $('dye-name').textContent = document.querySelector(`[data-colour="${v}"]`).title; if (!app.game) app.dress(v); }); // the name of the colour stands beside the flags
 const tale = () => { if (!app.play) [$('start-eyebrow').textContent, $('start-lede').innerHTML] = app.lot.place ? taleOf(app.lot.place, app.startAge) : realmTale(app.startAge, boast); };
 app.draw(); app.tale = tale; tale();
 for (const b of document.querySelectorAll('[data-age]')) { // open match: the age both kingdoms start in
@@ -418,13 +427,18 @@ $('look').addEventListener('change', (ev) => {
   app.renderer.chunkMap = null;
   app.renderer.resize();
 });
-$('btn-again').addEventListener('click', () => begin());
-$('btn-restart').addEventListener('click', () => begin());
+const anew = () => { app.keepZoom = app.renderer.zoomTo || app.renderer.cam.zoom; begin(); }; // the same land once more, seen from as near or as far as before
+$('btn-again').addEventListener('click', anew);
+$('btn-restart').addEventListener('click', anew);
 // how fast the time runs, in open matches and battles alike
 const PACES = [[1, 'normal'], [1.5, 'fast'], [2, 'very fast']], pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
 pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); });
 const full = $('btn-full'), root = document.documentElement, showFull = () => { full.textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; };
 full.disabled = !root.requestFullscreen; full.addEventListener('click', () => { (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); }); document.addEventListener('fullscreenchange', showFull);
+try { app.large = localStorage.getItem('age-of-india-text') === 'large'; } catch (e) { /* storage unavailable */ }
+const letters = $('btn-text'), showText = () => { letters.textContent = app.large ? 'Text: large' : 'Text: normal'; };
+letters.addEventListener('click', () => { app.large = !app.large; try { localStorage.setItem('age-of-india-text', app.large ? 'large' : 'normal'); } catch (e) { /* storage unavailable */ } showText(); app.fit(); app.renderer.resize(); });
+showText(); app.fit();
 $('btn-keys').addEventListener('click', () => app.showKeys(true)); $('btn-keys-back').addEventListener('click', () => app.showKeys(false));
 $('btn-resume').addEventListener('click', () => app.togglePause());
 const mute = $('btn-mute');

@@ -221,12 +221,12 @@ export class Game {
     return true;
   }
   // In words, for the player: what stands in the way of a building here.
-  whyNot(owner, type, tx, ty) {
+  whyNot(owner, type, tx, ty, told) { // told: unseen ground whose nature is plain, since all round it is seen (js/render.js round)
     const def = BUILDINGS[type], map = this.map, w = def.w || def.size, h = def.h || def.size, bad = new Set();
     for (let j = ty; j < ty + h; j++) for (let i = tx; i < tx + w; i++) {
       if (this.tileFree(owner, def, i, j)) continue;
       const e = map.inside(i, j) && this.byId.get(map.occ[map.idx(i, j)]);
-      bad.add(!map.inside(i, j) ? 'The land ends here' : owner === 0 && !this.players[0].explored[map.idx(i, j)] ? 'Nobody has been there yet. Send somebody to look first' : map.terrain[map.idx(i, j)] >= T_WATER ? 'Nobody can build on water'
+      bad.add(!map.inside(i, j) ? 'The land ends here' : owner === 0 && !this.players[0].explored[map.idx(i, j)] && !(told && told[map.idx(i, j)]) ? 'Nobody has been there yet. Send somebody to look first' : map.terrain[map.idx(i, j)] >= T_WATER ? 'Nobody can build on water'
         : !e ? 'Something stands in the way' : e.kind === 'building' ? 'Another building stands there' : e.type === 'tree' ? 'Trees stand in the way' : e.type === 'berry' ? 'A fruit grove stands in the way' : 'Rocks stand in the way');
     }
     return [...bad][0] || 'Nobody can build there';

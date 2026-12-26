@@ -13,9 +13,9 @@ import { LINES } from './regions.js';
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
 // Names on buttons have room for one line.
-const BRIEF = { 'Chola Spearman': 'Chola', Swordsman: 'Swords', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai' };
+const BRIEF = { 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai' };
 const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
-const brief = (name) => BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name);
+const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
 const clock = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 // Why no more people come, in one plain sentence: houses are missing, or the age holds no more.
@@ -27,6 +27,11 @@ export function roomText(g) {
   if (most < POP_CAP) return `The ${age} can hold ${most} people. The Great Capital at the Royal Hall holds ${POP_CAP}.`;
   return `Your kingdom holds ${most} people, as many as there can be.`;
 }
+// The weapon a kind of soldier is known by, shown large on its button (pictures: tools/blender/arms.py). Villagers, carriers and carts have none.
+const ARMS = { spearman: 'spear', phalangite: 'spear', cholaguard: 'spear', kadambavasa: 'spear', matchlockman: 'gun', camelgun: 'gun', figueiredo: 'gun', trumpeter: '', rathamusala: '' };
+// The weapon of a kind of soldier. A king or lord has none: he is known by the umbrella over his button.
+export const armOf = (t) => { const d = UNITS[t]; if (!d || d.unarmed || d.hero) return ''; if (t in ARMS) return ARMS[t]; const far = d.range > 1.5; return { inf: 'sword', archer: 'bow', cav: far ? 'bow' : 'lance', chariot: 'bow', elephant: far ? 'bow' : 'goad', gun: 'cannon' }[d.cls] || ''; };
+const armTag = (t) => { const a = armOf(t); return a ? `<i class="arm" style="background-image:url(${stamped(`assets/ui/w_${a}.png`)})"></i>` : ''; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // The stone of an age, fetched before it is needed.
@@ -46,6 +51,7 @@ export class UI {
     this.dirty = true;
     this.sig = '';
     this.t = 0;
+    this.news = [];
     this.el = { info: $('info'), cmds: $('cmds'), hint: $('hint'), toasts: $('toasts'), clock: $('clock'), pop: $('pop') };
     this.resEl = {};
     for (const r of RES) this.resEl[r] = $('res-' + r);
@@ -61,8 +67,8 @@ export class UI {
       const touch = matchMedia('(hover: none)').matches, letter = touch ? '' : LETTERS[[...this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')].indexOf(b)];
       this.tell(b.dataset.hint, b.querySelector('.cost'), touch ? 5000 : 0);
       if (letter) { const s = document.createElement('small'); s.textContent = `Key ${letter.toUpperCase()}`; this.el.hint.append(' ', s); }
-      const h = this.el.hint, half = h.offsetWidth / 2 + 6, at = b.getBoundingClientRect(); // over the button it speaks of
-      h.style.left = Math.max(half, Math.min(innerWidth - half, at.left + at.width / 2)) + 'px';
+      const h = this.el.hint, half = h.offsetWidth / 2 + 6, at = b.getBoundingClientRect(), z = app.scale || 1; // over the button it speaks of; the bar may be enlarged (app.fit in js/main.js)
+      h.style.left = Math.max(half, Math.min(innerWidth / z - half, (at.left + at.width / 2) / z)) + 'px';
     };
     this.el.cmds.addEventListener('pointerover', showHint);
     this.el.cmds.addEventListener('focusin', showHint);
@@ -70,7 +76,10 @@ export class UI {
     const quiet = () => this.tell(app.view.placing ? this.defaultHint : ''); // while a building is placed the advice stays
     this.el.cmds.addEventListener('pointerout', quiet);
     this.el.cmds.addEventListener('focusout', quiet);
-    $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over) g.mission.act(g, b.dataset.do); this.dirty = true; return; } this.brief = !this.brief; this.dirty = true; });
+    $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over) g.mission.act(g, b.dataset.do); this.dirty = true; return; } if (e.target.closest('.fold')) this.brief = !this.brief; else if (this.brief) this.brief = false; else return; this.dirty = true; }); // only the small arrow folds the goals; a touch anywhere opens them again
+    $('tasks').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.fold')) { e.preventDefault(); e.stopPropagation(); this.brief = !this.brief; this.dirty = true; } });
+    $('btn-news').addEventListener('click', () => this.showNews($('news').hidden));
+    $('news').addEventListener('click', (e) => { const r = e.target.closest('[data-n]'), m = r && this.news[+r.dataset.n]; if (m && m.at) { this.showNews(false); this.show(m.at); } });
     this.el.info.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (b) this.act(b.dataset.act, b.dataset.arg);
@@ -109,14 +118,29 @@ export class UI {
   toast(text, kind = '', stay = 3200, at = null) {
     const box = this.el.toasts;
     const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
+    if (stay >= 5000 || at) this.keep(text, kind, at);
     const d = document.createElement('div');
     d.className = 'toast ' + kind;
     d.textContent = text;
-    if (at) { d.at = at; d.classList.add('go'); d.addEventListener('click', () => { this.app.renderer.centerOn(...d.at); d.remove(); }); } // a click goes to the place it speaks of
+    if (at) { d.at = at; d.classList.add('go'); d.title = 'Show me the place'; d.addEventListener('click', () => { this.show(d.at); d.remove(); }); this.app.renderer.ping(at[0], at[1], kind === 'bad' ? '#ff5a4d' : '#f3c95b', 12); } // an eye stands on it: a click glides to the place it speaks of, and the small map blinks there
     box.appendChild(d);
     d.keep = stay >= 9000; const most = innerHeight < 520 ? 1 : innerHeight < 900 ? 2 : 3;
     while (box.children.length > most) ([...box.children].find((c) => !c.keep && c !== d) || box.firstChild).remove();
     setTimeout(() => d.remove(), stay);
+  }
+
+  // "Show me": the view glides to a place (the renderer's own gliding, js/render.js tour) and a ring opens there.
+  show(at) { this.app.renderer.tour([{ x: at[0], y: at[1] }], true); }
+  // The last five messages can be read again: the News button on the lintel opens the list. Those that speak of a place lead there.
+  keep(text, kind, at) {
+    const g = this.app.game, last = this.news[this.news.length - 1]; if (!g) return;
+    if (last && last.text === text) { last.t = g.time; if (at) last.at = at; } else this.news.push({ text, kind, at, t: g.time });
+    while (this.news.length > 5) this.news.shift();
+    if (!$('news').hidden) this.showNews(true);
+  }
+  showNews(on) {
+    const box = $('news'); box.hidden = !on; $('btn-news').setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) return;
+    box.innerHTML = this.news.length ? this.news.map((m, n) => `<p class="${m.kind}${m.at ? ' go' : ''}" data-n="${n}"${m.at ? ' title="Show me the place"' : ''}><time>${clock(m.t)}</time>${esc(m.text)}</p>`).reverse().join('') : '<p>No messages yet.</p>';
   }
 
   // The letters of the buttons for building and training, in the order they stand.
@@ -189,7 +213,7 @@ export class UI {
     this.t = 0.2;
     const app = this.app, g = app.game, p = g.players[0];
     for (const r of RES) this.resEl[r].textContent = Math.floor(p.res[r]);
-    if (this.of !== g) { this.of = g; this.age = p.age; $('herald').hidden = true; this.pointNorth(g.map.north); }
+    if (this.of !== g) { this.of = g; this.age = p.age; this.news = []; this.slots = new Set(); this.showNews(false); $('herald').hidden = true; this.pointNorth(g.map.north); }
     if (p.age > this.age) { this.age = p.age; this.herald(p.age); }
     const trim = String(p.age);
     if (document.body.dataset.trim !== trim) document.body.dataset.trim = trim;
@@ -216,7 +240,8 @@ export class UI {
     $('btn-box').classList.toggle('on', app.view.boxMode);
     if (this.brief === undefined) this.brief = innerHeight < 520 || innerWidth < 560; // on a phone the first task only; a tap opens the rest
     if (g.mission) { // the words change every second, the buttons must stay as they are, or nobody could press them
-      const box = $('tasks'); if (!box.querySelector('.does')) { box.innerHTML = '<div class="asks"></div><div class="does"></div>'; box.sig = null; }
+      const box = $('tasks'); if (!box.querySelector('.does')) { box.innerHTML = '<div class="asks"></div><i class="fold" role="button" tabindex="0"></i><div class="does"></div>'; box.sig = null; }
+      if (box.classList.contains('brief') !== !!this.brief) { box.classList.toggle('brief', !!this.brief); const f = box.querySelector('.fold'); f.title = this.brief ? 'Show all goals' : 'Fold the goals'; f.setAttribute('aria-label', f.title); }
       this.setHtml(box.firstChild, `<b>${g.mission.title}</b>` + this.taskLines(g), {});
       this.setHtml(box.lastChild, ((g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" data-do="${a.key}">${esc(a.label)}</button>`).join(''), {});
     }
@@ -300,8 +325,8 @@ export class UI {
       const pl = v.placing, name = nameOf(pl.type, age), touch = matchMedia('(pointer: coarse)').matches;
       if (pl.plan) {
         hint = touch ? (pl.a ? `Tap where the ${name} ends, or drag either end. Then press the hammer.` : `Tap where the ${name} begins.`)
-          : pl.a ? `Click where the ${name} ends. Right-click starts over.` : `Click where the ${name} begins, or press and drag along the row. Right-click when you are done.`;
-      } else hint = 'Choose where to build the ' + name + (touch ? ': tap the map, then press the hammer.' : ': click the map. Right-click cancels.') + (BUILDINGS[pl.type].door ? (touch ? '' : ' R turns it.') : '');
+          : pl.a ? `Click where the ${name} ends. Right-click starts over.` : `Click where the ${name} begins, or press and drag along the row. Right-click or Escape when you are done.`;
+      } else hint = touch ? 'Choose where to build the ' + name + ': tap the map, then press the hammer.' : 'Click the ground for the ' + name + '. Right-click or Escape puts it away.' + (BUILDINGS[pl.type].door ? ' R turns it.' : '');
       if (!pl.plan || touch) btn('place', '', ico('build'), 'Build here', 'Build the ' + name + ' at the marked spot', pl.ok ? 'plate go' : 'plate poor');
       if (BUILDINGS[pl.type].door) btn('turn', '', pic('building', pl.type === 'gate_x' ? 'gate_y' : 'gate_x'), 'Turn', 'Turn the gate the other way (R)', 'plate');
       btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');
@@ -367,16 +392,24 @@ export class UI {
     }
     if (!first && !v.placing) { // nothing selected: the people at a glance, each a way to call them
       const count = {}, jobs = { food: ['Food', 'gathering food'], wood: ['Wood', 'cutting wood'], stone: ['Stone', 'breaking stone'], iron: ['Gold', 'digging gold'], build: ['Building', 'at a building site'], about: ['On the way', 'on the move'] };
-      for (const e of g.ents) { const f = this.folk(e); if (f) count[f] = (count[f] || 0) + 1; }
+      const hp = {}, full = {}, slots = this.slots || (this.slots = new Set());
+      for (const e of g.ents) { const f = this.folk(e); if (f) { count[f] = (count[f] || 0) + 1; hp[f] = (hp[f] || 0) + Math.max(0, e.hp); full[f] = (full[f] || 0) + e.maxHp; slots.add(f); } }
+      // Every kind keeps its place for the whole match, in one fixed order. A kind of which nobody is left stays where it was, dark, so that no other button moves under the pointer.
       for (const t of [...(innerHeight < 521 || innerWidth < 561 ? [] : Object.keys(jobs)), ...Object.keys(UNITS)]) { // on a phone only the soldiers; those without work have a button of their own
-        if (!count[t]) continue;
-        const job = jobs[t]; vals['n' + t] = count[t];
-        btns.push(`<button class="cmd folk${job && t !== 'about' ? ' plate' : ''}${UNITS[t]?.hero ? ' royal' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}" aria-label="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}">` +
-          (job && t !== 'about' ? ico(t) : pic('unit', job ? 'villager' : t)) + `<span>${job ? job[0] : esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`);
+        if (!slots.has(t) || (jobs[t] && !count[t])) continue; // the work of villagers changes all the time: those buttons come and go as before
+        const job = jobs[t], n = count[t] || 0, well = n ? Math.round(hp[t] / full[t] * 100) : 0; vals['n' + t] = n; if (!job) vals['h' + t] = well;
+        const say = n ? `Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}` : `No ${esc(UNITS[t].name)} is in the field`;
+        btns.push(`<button class="cmd folk${job && t !== 'about' ? ' plate' : ''}${UNITS[t]?.hero ? ' royal' : ''}${n ? '' : ' none'}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">` +
+          (job && t !== 'about' ? ico(t) : pic('unit', job ? 'villager' : t)) + (job ? '' : armTag(t) + `<div class="hp ${well < 30 ? 'low' : well < 60 ? 'mid' : ''}"><i data-v="h${t}"></i></div>`) + `<span>${job ? job[0] : esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`);
       }
     }
     if (hint !== this.defaultHint) { this.defaultHint = hint; this.tell(hint, null, v.placing || (first && first.popBlocked) ? 0 : 4500); this.el.hint.classList.toggle('warn-text', !!(first && first.popBlocked)); }
     this.setHtml(this.el.cmds, btns.join(''), vals);
+    for (const n of this.el.cmds.querySelectorAll('.cmd > span')) { // the name under a button is written smaller rather than cut off
+      if (n.fit || !n.firstChild || n.firstChild.nodeType !== 3 || !n.clientWidth) continue; n.fit = true;
+      const r = document.createRange(); r.selectNodeContents(n.firstChild); const need = r.getBoundingClientRect().width / (app.scale || 1), room = n.clientWidth - 1;
+      if (need > room) n.style.fontSize = Math.max(8, Math.floor(parseFloat(getComputedStyle(n).fontSize) * room / need * 10) / 10) + 'px';
+    }
 
     // ---- selection info
     let html = '';
@@ -394,7 +427,7 @@ export class UI {
       for (const e of sel) if (!lone.includes(e)) by[e.type] = (by[e.type] || 0) + 1;
       html = `<div class="group">` + lone.map((e, k) =>
         `<button class="chip one${sel.includes(e) ? ' on' : ''}" type="button" data-act="one" data-arg="${e.id}" title="${esc(e.def.name)} ${k + 1}: choose only this one. With Shift: this one too">${pic('unit', faceOf(e))}<b>${k + 1}</b></button>`).join('') + Object.entries(by).map(([t, n]) =>
-        `<button class="chip${UNITS[t]?.hero ? ' royal' : ''}" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || (BUILDINGS[t] ? nameOf(t, age) : t))}. With Shift: leave them out">${pic(first.kind, t)}<b>${n}</b></button>`).join('') +
+        `<button class="chip${UNITS[t]?.hero ? ' royal' : ''}" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || (BUILDINGS[t] ? nameOf(t, age) : t))}. With Shift: leave them out">${pic(first.kind, t)}${first.kind === 'unit' ? armTag(t) : ''}<b>${n}</b></button>`).join('') +
         `</div><p class="muted">${sel.length} selected</p>`;
     } else {
       const e = first, d = e.def;
@@ -440,10 +473,10 @@ export class UI {
   // The description under the numbers is never cut through a line. All of it if there is room, else a little smaller, else as many whole sentences as fit, and only a long first sentence ends with dots. The tooltip has it all.
   fitDesc(p) {
     if (!p || p.fit || !p.offsetParent) return; p.fit = true;
-    const box = p.parentNode; box.title = p.title; p.removeAttribute('title'); const nums = box.querySelector('.nums:not(.side)'), edge = box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).borderBottomWidth);
+    const box = p.parentNode; box.title = p.title; p.removeAttribute('title'); const nums = box.querySelector('.nums:not(.side)'), z = this.app.scale || 1, edge = box.getBoundingClientRect().bottom / z - parseFloat(getComputedStyle(box).borderBottomWidth); // lengths of the page are those of the enlarged bar divided by its scale
     if (nums && nums.lastChild.offsetTop > nums.firstChild.offsetTop) { nums.classList.add('tight'); if (nums.scrollWidth > nums.clientWidth) nums.classList.add('least'); if (nums.scrollWidth > nums.clientWidth) for (const n of nums.children) n.firstChild.data = n.firstChild.data.replace('Attack', 'Att.').replace('Armour', 'Arm.'); for (let px = 11; px > 10 && nums.scrollWidth > nums.clientWidth; px -= 0.5) nums.style.fontSize = px + 'px'; }
     const by = box.querySelector('.side.nums'), word = by && by.querySelector('.word'); if (word && by.scrollWidth > by.clientWidth) { word.remove(); if (by.scrollWidth > by.clientWidth) by.classList.add('least'); } // the bar above says what the figures are // two rows of numbers become one
-    const room = edge - p.getBoundingClientRect().top, all = p.textContent, parts = all.match(/.+?[.!?](?=\s|$)\s*|.+$/g) || [all];
+    const room = edge - p.getBoundingClientRect().top / z, all = p.textContent, parts = all.match(/.+?[.!?](?=\s|$)\s*|.+$/g) || [all];
     const fits = (px, line, close = 0) => { const n = Math.floor((room + 1) / line); p.style.fontSize = px + 'px'; p.style.letterSpacing = close ? -close + 'px' : ''; p.style.marginRight = close ? '-6px' : ''; p.style.lineHeight = line + 'px'; p.style.webkitLineClamp = 'none'; if (p.offsetHeight <= n * line) return true; p.style.webkitLineClamp = Math.max(1, n); return false; };
     for (let k = parts.length; k > 0; k--) { p.textContent = parts.slice(0, k).join('').trim(); if (fits(13, 15) || fits(13, 15, 0.25) || fits(12.5, 15, 0.25) || fits(12, 14) || fits(12, 14, 0.25) || (k === 1 || k === parts.length) && fits(11.5, 14, 0.25)) return; }
     p.textContent = all; fits(12, 14); if (room < 13) p.style.display = 'none';

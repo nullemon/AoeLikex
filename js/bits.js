@@ -526,6 +526,13 @@ export class Bits {
     const f = this.dot(foe), n = Math.round(r * 8);
     for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; this.put(ctx, f, x + Math.cos(a) * r, y + Math.sin(a) * r); }
   }
+  // The ring of a goal in a battle (the guns, the door, the gate): a garland of the gold studs of the selection cord laid on the ground, two rows, so that it is
+  // seen on grass and on earth alike. A danger or an enemy's ground is dyed red.
+  goal(ctx, x, y, r, bad) {
+    if (!this.cells || !this.field.stud) { this.reach(ctx, x, y, r, bad); return; }
+    const f = bad ? this.metal('stud', 0, '#ff3a2a') : this.cell('stud', 0), n = Math.max(10, Math.round(r * 5.5));
+    for (let row = 0; row < 2; row++) { const q = r + row * 0.24; for (let k = 0; k < n; k++) { const a = ((k + row / 2) / n) * Math.PI * 2; this.put(ctx, f, x + Math.cos(a) * q, y + Math.sin(a) * q); } }
+  }
   // One such dot: round on the ground, so twice as wide as high on the screen, with a thin dark edge that keeps it seen on pale earth.
   dot(foe) {
     const all = this.dots || (this.dots = []); if (all[+foe]) return all[+foe];

@@ -213,7 +213,7 @@ export class Input {
     const ent = this.entityAt(p.x, p.y, touch);
     if (v.gather) { v.gather = false; this.app.ui.dirty = true; this.command(p.x, p.y, ent); return; }
     if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
-    if (!touch && v.amove && this.ownUnits().length) { this.command(p.x, p.y, ent && ent.owner > 0 ? ent : null); return; } // after Q the left button sends them too
+    if (v.amove && this.ownUnits().length) { this.command(p.x, p.y, ent && ent.owner > 0 ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
     if (touch) this.tap(p.x, p.y, ent); else this.click(ent, e.ctrlKey || e.metaKey);
   }
 
@@ -362,7 +362,7 @@ export class Input {
       return;
     }
     const res = this.game.placeBuilding(0, pl.type, pl.tx, pl.ty, builders);
-    if (typeof res === 'string') { this.app.ui.toast(res); this.app.audio.play('error'); return; }
+    if (typeof res === 'string') { if (!this.app.renderer.refusal(this.game, pl)) this.app.ui.toast(res); this.app.audio.play('error'); return; } // it stays in the hand for a better place; why not stands over it (js/render.js), and the way out in the advice below
     this.app.audio.play('place'); this.app.cries.answer(this.game, builders || [], 'work');
     if (!this.shift) this.stopPlacing();
     else pl.ok = false;
