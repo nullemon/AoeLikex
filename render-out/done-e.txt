@@ -677,3 +677,4 @@ THREADS=2 python3 tools/blender/start_flock.py render-out/startflock3 wide:136-1
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=10 MARCH=1884-1895/1920@24 python3 tools/blender/pavilion.py render-out/startround_proof march:land,city,road
 ARMY_ONLY=1 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=10 MARCH=36-47/1920@24 python3 tools/blender/pavilion.py render-out/startround_proof march:land,city,road
 LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=2880-2919/3120@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+mkdir -p render-out/chola_b && FR=12,13,14,15,16,17,18,19,20,21,22,23 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_b cholaship:2 > render-out/chola_b/cholaship-2.log 2>&1
