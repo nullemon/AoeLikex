@@ -782,3 +782,4 @@ OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkul
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 92-95
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:2
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 28-31
+mkdir -p render-out/boats2draft && for w in galbat; do SAMPLES=12 FR=6 python3 tools/blender/boats.py render-out/boats2draft $w:3 > render-out/boats2draft/$w-3.log 2>&1 || exit 1; done
