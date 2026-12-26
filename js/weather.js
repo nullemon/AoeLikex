@@ -210,7 +210,7 @@ export class Weather {
     if (this.off || this.run < 0.03 || !this.cells || !this.cells.bead || !f) return; const w = this.film(f), R = this.R; if (!w || R.k < 0.35) return;
     const t = this.still() ? 0.4 : this.t, C = this.cells.bead, all = w.m.runs, step = Math.max(R.cam.zoom < 0.6 ? 3 : 1, Math.round(1 / this.q)), // every house keeps some when there must be fewer
       slow = this.rain < 0.05 ? 1 + (1 - this.run) * 2.5 : 1, was = ctx.imageSmoothingEnabled, threads = this.run > 0.7 && this.rain > 0.55 ? 1 + e.id % 2 : 0; ctx.imageSmoothingEnabled = R.smooth(PX);
-    const V = this.view, X = (x) => (Math.round(x * R.k + R.ox) - R.ox) / R.k, Y = (y) => (Math.round(y * R.k + R.oy) - R.oy) / R.k; // on the screen's own grid, so that a small drop stays sharp
+    const V = this.view, X = (x) => R.onGrid(x, R.ox), Y = (y) => R.onGrid(y, R.oy); // on the screen's own grid, so that a small drop stays sharp
     const drop = (x, y, high, u, size) => { const c = C[u < 0.07 ? 0 : u < 0.17 ? Math.min(1, size) : size], z = GO * u * u; if (z < high) ctx.drawImage(this.img, c[0], c[1], c[2], c[3], X(x - c[4] / PX), Y(y + z - c[5] / PX), c[2] / PX, c[3] / PX); };
     for (let n = 0; n < all.length; n += step) {
       if (this.shedN > 900) break; const [px, py, long] = all[n], own = chance(e.id, n), x = e.sx + px / PX, y = e.sy + py / PX, high = long / PX, fall = Math.sqrt(high / GO);
