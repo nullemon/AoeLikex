@@ -639,3 +639,4 @@ mkdir -p render-out/boats2draft && for w in ghurab; do SAMPLES=12 FR=0,3,7,14,17
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:7
 AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:4
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_truth_3
+OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_story_1
