@@ -698,3 +698,4 @@ OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_stor
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_truth_5
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 6,18,30,42,54,66,78,90
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:1
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_story_1
