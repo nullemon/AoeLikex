@@ -409,3 +409,4 @@ OVER=.6 python3 tools/blender/story_prithviraj.py render-out/story_draft gudapur
 OVER=.6 python3 tools/blender/story_prithviraj.py render-out/story_draft tarain2_story_3 tarain2_story_4 tarain2_truth_1 tarain2_truth_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_story_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr10_truth_2
+OVER=1.5 python3 tools/blender/story_early.py render-out/story uncle_story_2
