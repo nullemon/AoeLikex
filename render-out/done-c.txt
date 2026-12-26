@@ -772,3 +772,4 @@ mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/her
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft kandalur_truth_3
 mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:4 > render-out/boats1/$w-4.log 2>&1 || exit 1; done
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft maski_truth_3
+mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft srivijaya_truth_1
