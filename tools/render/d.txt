@@ -415,12 +415,12 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py rende
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story maski_story_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story srivijaya_story_3
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 20-23
-mkdir -p render-out/ponda1 && for w in ditch_n_full ditch_n_full_a ditch_n_full_b; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
-mkdir -p render-out/ponda1 && for w in bank_n1 bank_n1_a bank_n1_b bank_n1_c; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 40-43
 CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 64-67
-CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 84-87
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_story_4
+mkdir -p render-out/ponda1 && for w in ditch_n_full ditch_n_full_a ditch_n_full_b; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/ponda1 && for w in bank_n1 bank_n1_a bank_n1_b bank_n1_c; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
+CAST=$(mktemp -d) W=1280 SAMPLES=14 python3 tools/blender/opening_film.py draw render-out/introfilm38 elephant 84-87
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft colachel_story_3
 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkulam_story_2
 mkdir -p render-out/boats2draft && for w in kosa; do SAMPLES=12 FR=6 python3 tools/blender/boats.py render-out/boats2draft $w:6 > render-out/boats2draft/$w-6.log 2>&1 || exit 1; done
@@ -439,3 +439,8 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py rende
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story ganges_story_2
 AGAIN=2 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_truth_1
 AGAIN=2 OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft varkala_truth_3
+mkdir -p render-out/boats3 && for w in kosa:2 kosa:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in galbat:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in rivghurab:1; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in rivghurab:7; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
+mkdir -p render-out/boats3 && for w in ghurab:5; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/${w/:/-}.log 2>&1 || exit 1; done
