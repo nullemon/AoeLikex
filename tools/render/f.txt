@@ -659,6 +659,15 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py rende
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story sondani_truth_2
 THREADS=2 python3 tools/blender/start_flock.py render-out/startflock2 wide:161-173 # again
 mkdir -p render-out/boats2draft && python3 tools/blender/boats.py render-out/boats2draft wake > render-out/boats2draft/wake.log 2>&1
+mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_x_open
+mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_y_open_a2
+mkdir -p render-out/bigwall && python3 tools/blender/age4_war.py render-out/bigwall gate_x_open_a4
+mkdir -p render-out/bigwall && python3 tools/blender/basalt_gate.py render-out/bigwall gate_y_open_a5
+mkdir -p render-out/bigwall && python3 tools/blender/wallends.py render-out/bigwall wall_end_a2
+mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall gate_y_a2
+mkdir -p render-out/bigwall && python3 tools/blender/hurt.py render-out/bigwall gate_y_a5_fall
+mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/bigwall beamup_y
+mkdir -p render-out/bigwall && python3 tools/blender/siegeworks.py render-out/bigwall ladder_n
 mkdir -p render-out/boats3 && for w in rivghurab:3; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
 mkdir -p render-out/chola_b && FR=12,13,14,15,16,17,18,19,20,21,22,23 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_b cholaship:0 > render-out/chola_b/cholaship-0.log 2>&1
 mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:1 > render-out/boats3/englishship-1.log 2>&1

@@ -455,6 +455,14 @@ mkdir -p render-out/laden && for d in 6 7; do SAMPLES=12 python3 tools/blender/b
 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1418-1427/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
 CAST=/tmp/introriv39_04 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 32-39
 CAST=/tmp/introriv39_06 W=1280 SAMPLES=14 python3 tools/blender/opening_river.py draw render-out/introfilm39 48-55
+mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_x_open_a2
+mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_y_open_a3
+mkdir -p render-out/bigwall && python3 tools/blender/basalt_gate.py render-out/bigwall gate_x_open_a5
+mkdir -p render-out/bigwall && python3 tools/blender/age4_war.py render-out/bigwall wall_a4
+mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall gate_y
+mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/age4_war.py render-out/bigwall gate_y_a4
+mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/age4_war.py render-out/bigwall wall_a4
+mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/bigwall beamdown_y
 mkdir -p render-out/lookout2 && python3 tools/blender/hurt.py render-out/lookout2 lookout_a2_fall
 mkdir -p render-out/lookout2 && python3 tools/blender/hurt.py render-out/lookout2 lookout_a4_fall
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villager:4

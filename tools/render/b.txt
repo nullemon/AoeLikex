@@ -839,6 +839,14 @@ mkdir -p render-out/boats3 && for w in rivghurab:6; do SAMPLES=12 python3 tools/
 mkdir -p render-out/lookout2 && python3 tools/blender/hurt.py render-out/lookout2 lookout_fall
 mkdir -p render-out/lookout2 && python3 tools/blender/hurt.py render-out/lookout2 lookout_a3_fall
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villager:1
+mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_x_a2
+mkdir -p render-out/bigwall && python3 tools/blender/walls.py render-out/bigwall gate_y_a3
+mkdir -p render-out/bigwall && python3 tools/blender/basalt_gate.py render-out/bigwall gate_x_a5
+mkdir -p render-out/bigwall && python3 tools/blender/age2.py render-out/bigwall wall_a2
+mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/walls.py render-out/bigwall gate_x
+mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/age4_war.py render-out/bigwall gate_x_a4
+mkdir -p render-out/bigwall && FALL=1 python3 tools/blender/age2.py render-out/bigwall wall_a2
+mkdir -p render-out/bigwall && python3 tools/blender/fortworks.py render-out/bigwall beamdown_x
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villager:7
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villagerw:5
 mkdir -p render-out/boats3 && for w in ghurab:4; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 $w > render-out/boats3/$(echo $w | tr : -).log 2>&1 || exit 1; done
