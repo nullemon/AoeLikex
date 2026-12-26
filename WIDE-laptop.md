@@ -232,3 +232,63 @@ Results:
 **Goals that can no longer be reached:** none found. Every battle that ended on the old land ended on the big land too, with the same kinds of ending. The one battle with no ending (dewair with no orders) has none on the old land either (part 2).
 
 **Not measured:** people shut in by buildings put up during play, and battles without a practice player (hydaspes, kalinga) during play. For those two only the walking check (a) was done. Nothing was seen on the drawn land in this part: that is part 4.
+
+## Part 4: the pictures of every land, in their final sizes
+
+**A different copy from parts 1 to 3.** Parts 1 to 3 were measured on the first wide patches (`wide_1` to `wide_4`). The pictures were taken from the **final** patches in `tools/jobs/queue/03_wide_final.tar.gz`, as the owner asked:
+- I cloned the branch with `core.autocrlf=false`, put it on commit **c872075**, and applied the seven patches with `git apply` in the order of their numbers (`1-smooth_a`, `2-bigland_1`, `3-bigland-zoom`, `4-bigland_2`, `5-bigland_3`, `6-bigland_4`, `7-bigland_open`). All seven applied cleanly.
+- **Why not the head of the branch:** on the head (55bac17) `1-smooth_a` does not apply. Commit 47f8119 ("Smoother ground…") already holds a renewed version of it, not the same change; the stable patch-id differs. c872075 has the same game files as 954b7c0, which the queue names as the base; the commits in between change only the queue. The archive is the same file at c872075 and at the head.
+- The land sizes match the queue: **21 small lands of 25,864 tiles, 36 medium of 35,216, 7 large of 47,808**, so 64 lands for the 69 battles. Battles that share a land were drawn once: tarain2, ranthambore_akbar, haldighati_amber, gogunda_amber and ahmednagar_murad.
+- In every land the old field is framed by new country on all four sides. This was measured from `map.core`, not judged by eye.
+
+**How the pictures were taken.**
+- **Whole land:** `node tools/jobs/bigpic.cjs http://localhost:<port> <battle> <file> whole` for one battle of each land, made into a JPEG 1900 px wide, quality 85.
+- **Start view:** `bigpic.cjs ... play` for each of the 69 battles, 1920 x 1080, the moment the battle opens.
+- **Playwright:** the copy already on the laptop (`browsers/harness/node_modules`), through `NODE_PATH`; nothing was installed.
+- **No page errors** in any of the 133 runs.
+- **Files:**
+  - `lands/<land>.jpg`: the whole lands;
+  - `lands/sheets/lands_01..06.jpg`: contact sheets of 12, with the size of each land;
+  - `lands/sheets/start_01..06.jpg`: the start views, 12 a sheet;
+  - `lands/faults/crops_1..5.jpg`: crops at full size of the places named below. In these crops only, the edge of the old field is dotted in red. The plain pictures carry no marks.
+
+**How they were looked at.** Every whole land was looked at with the edge of the field marked, four lands at a time. Every place listed below was then looked at again at full size (the crops). What is called a seam below lies on the marked edge of the field. The start views were looked at on the contact sheets only.
+
+### What looks wrong, worst first
+
+1. **Straight seams: ground or wood of the old field stops dead on the edge of the field.** The new country does not carry it on, so a ruler line shows that the old field shows through.
+   - **dewair**: the thick wood north of the villages is cut off by a straight line down the right edge of the field and another along its lower edge (`faults/crops_1`, top right).
+   - **udayagiri**: the rocky wood in the west stops in a straight line down the left edge of the field, with a straight lower edge at the field's corner (`crops_1`, bottom right).
+   - **kaushambi**: the rocky ground south of the river ends in a straight line down the right edge of the field (`crops_3`, top left).
+   - **delhi**: the rocky ground north of the river ends along the top edge of the field and follows its rounded corner exactly (`crops_5`, bottom right).
+   - **umrani**: a dark bank runs dead straight along the whole top edge of the field, from corner to corner (`crops_1`, bottom left).
+   - **bhopal**: the part of the lake that lies in the new country is a rectangle, with a straight north shore and a straight west shore. Its north shore jumps where it meets the field (`crops_1`, top left).
+2. **Rivers and streams of the old field end in nothing, or hook sharply at the edge of the field, instead of running on into the country.** On the old land they ran to its edge. Now they stop a few tiles inside the field, or are joined to the country's river by a sharp bend.
+   - **pune**: the river turns at a right angle on the right edge of the field (`crops_2`, bottom left).
+   - **kanchi**: the river makes a Z-bend on the left edge of the field, where the country's river is joined on (`crops_2`, top right).
+   - **mohi**: the river ends in a U just inside the left edge of the field (`crops_4`, top left).
+   - **kolhapur**: the stream begins in nothing just inside the left edge (`crops_4`, top right). I think its eastern end also stops short of the right edge; I saw that only on the sheet.
+   - **chakan**: the stream ends in nothing a little short of the right edge of the field (`crops_2`, top left).
+   - **dindori**: the northern branch begins in nothing just inside the left edge (`crops_5`, top left).
+   - **hotdish**: the upper channel begins in nothing just inside the left edge (`crops_3`, bottom left).
+3. **Water with ruler-straight edges and sharp corners.**
+   - **pataliputra**: the sandbanks in the great river are straight lines with sharp corners, and they run on in the same way into the new country (`crops_3`, bottom right).
+   - **hotdish**: the sea coast runs as one long straight diagonal across the whole land. I saw this only on the sheet, not at full size.
+4. **Smaller things.**
+   - **vatapi**: the rocky hill east of the town ends in one long straight cliff. It runs on across the edge of the field, so it is not a seam, but it looks drawn with a ruler (`crops_3`, top right).
+   - **lastride**: two dead-straight rows of the same tree on the old field (`crops_5`, bottom left).
+   - **panipat1556**: a short straight channel on the field with blunt ends at both sides (`crops_5`, top right).
+   - **Repeats:**
+     - The invented villages look the same in every land: five to eight of the same huts in a ring or a cluster, often four to six villages per land.
+     - **tarain** (large) is a plain of grass with the same round woods and the same ring villages again and again. It is the emptiest-looking land.
+   - **hydaspes** (large) is drawn in the dark light of its storm. In the whole picture the new country can hardly be read. This is the battle's weather, not a fault of the land, but it makes this land impossible to judge from the picture.
+5. **No fault seen:**
+   - roads into rock or water;
+   - land that ends in a black or empty corner;
+   - two kinds of ground meeting in a straight line anywhere other than the places above.
+
+   In most lands (for example ahmedabad1573, chittor, haldighati, narmada, palkhed, raichur, seleucus, sonpet) the field cannot be told from the new country at all, and the rivers run from edge to edge.
+
+**Start views.** All 69 open with the land drawn, the goals and the hint on screen, and the fog round the army as intended. Night and rain battles are dark as intended: hydaspes, tarain, tarain2, narrai2, panhala, panhala1673, sinhagad, pavankhind. I saw nothing wrong in them on the sheets. They were not looked at at full size.
+
+**Not done:** pictures of the open match lands (161 / 188 / 219); the measures of the station, which are the test station's part (`station/wide-final.md`).
