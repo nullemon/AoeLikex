@@ -364,3 +364,6 @@ mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/her
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes chanakya:6
 AGAIN=3 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story gagron_truth_1
 AGAIN=3 OVER=1.5 python3 tools/blender/story_bajirao.py render-out/story bhopal_truth_4
+mkdir -p render-out/killedar && python3 tools/blender/footheroes.py render-out/killedar killedar:5
+mkdir -p render-out/trumpeter && python3 tools/blender/soldiers.py render-out/trumpeter trumpeter:3
+mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/camelgun camelgun:1
