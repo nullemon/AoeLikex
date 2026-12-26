@@ -5,6 +5,7 @@ import { blast, struck } from './fortworks.js';
 import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
 import { freshJson, freshImage, stamped } from './fresh.js';
+import { patrolOf } from './orders.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
 const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, tracks: 220, shakes: 6 }; // so that big battles stay smooth
@@ -335,6 +336,8 @@ export class Bits {
     for (const p of this.puffs) add(p, (p.x + p.y) * HH + 1, 'puff');
     for (const f of this.flashes) add(f, (f.x + f.y) * HH + (f.low ? -6 : 9), 'flash');
     for (const e of list) if (e.kind === 'building' && e.owner === 0 && e.rally && view.selected.has(e.id)) this.stand.push({ o: e.rally, y: (e.rally.x + e.rally.y) * HH, kind: 'flag' });
+    if (view.selected.size && game.vyuhas) { const men = []; for (const id of view.selected) { const e = game.byId.get(id); if (e && e.kind === 'unit' && e.owner === 0 && e.order) men.push(e); } // the points of the chosen soldiers' patrol: a flag on each
+      for (const p of (men.length && patrolOf(game, men)) || []) this.stand.push({ o: p, y: (p.x + p.y) * HH, kind: 'flag' }); }
     this.stand.sort((a, b) => a.y - b.y); this.next = 0; this.time = game.time;
   }
   // Tools at work and feet on the march.

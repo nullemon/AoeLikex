@@ -11,6 +11,7 @@ import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region } from './regions.js';
 import { level, ease } from './levels.js';
+import * as orders from './orders.js';
 
 const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
 const CELL = 3; // spatial hash cell size in tiles
@@ -316,6 +317,13 @@ export class Game {
     });
   }
   speedOf(u) { return (u.order && u.order.pace) || u.def.speed; }
+  // The orders of js/orders.js: a march in formation, the formation itself, guarding, a patrol, the pace of a march, lying in wait. Only the player's hand gives them; battles and the computer use cmdMove as ever.
+  cmdMarch(units, x, y, opt) { return orders.march(this, units, x, y, opt); }
+  cmdForm(units, kind) { orders.form(this, units, kind); }
+  cmdGuard(units, target) { orders.guard(this, units, target); }
+  cmdPatrol(units, pts, add) { orders.patrol(this, units, pts, add); }
+  cmdPace(units, rush) { orders.pace(this, units, rush); }
+  cmdLie(units, on) { orders.lie(this, units, on); }
   // Where each of a troop is to stand: in rows with gaps, face to the way they came along, the middle of the troop on the spot that was pointed at.
   // Men on foot in front, elephants, chariots and horsemen behind them, then archers and guns; a row holds men of one kind, unless only a few are left of it.
   // Only ground that can be reached from that spot is used, and not much farther round than straight: nobody stands behind a wall or across a river. Gives a map: unit -> { x, y, look }.
@@ -486,11 +494,12 @@ export class Game {
   }
   // The enemy he goes for by himself.
   foeFor(u) {
+    if (u.vyuha && orders.lying(u)) return null; // he lies in wait
     if (this.tied(u) && u.stay && !u.order) { const t = this.findEnemyNear(u, Math.min(u.def.los, range(this.players[u.owner], u.def) + LEASH + 2)); return t && this.within(u, t) && (!u.firm || this.dist(u, t) <= range(this.players[u.owner], u.def) + 0.05) ? t : null; }
     if (!u.firm) return this.mission || u.def.projectile || u.def.cls === 'villager' ? this.findEnemyNear(u, u.def.los) : this.freeFoe(u, u.def.los);
     const far = range(this.players[u.owner], u.def), t = this.findEnemyNear(u, far + 1.5); return t && this.dist(u, t) <= far + 0.05 ? t : null;
   }
-  cmdStop(units) { for (const u of units) { u.order = null; u.stay = null; u.path = null; } }
+  cmdStop(units) { for (const u of units) { u.order = null; u.stay = null; u.path = null; if (u.vyuha) delete u.vyuha.rank; } }
   cmdTrain(b, type) {
     const def = queued(type), p = this.players[b.owner];
     if (!b.built) return 'Not built yet';
@@ -607,6 +616,7 @@ export class Game {
       this.grid[gy * this.gridW + gx].push(e);
       if (!this.mission && e.order && e.order.t === 'attack' && !e.def.projectile) this.beset.set(e.order.id, (this.beset.get(e.order.id) || 0) + 1);
     }
+    if (this.vyuhas) orders.stepBodies(this, dt);
     const list = this.ents;
     for (let n = 0, len = list.length; n < len; n++) {
       const e = list[n];
@@ -719,7 +729,7 @@ export class Game {
           u.scanT = 0.5;
           if (this.outside(u)) return; // he had stopped where something is being built
           const t = this.foeFor(u);
-          if (t) { u.order = { t: 'attack', id: t.id, auto: true }; u.path = null; if (u.stay) u.stay.tried = 0; } else if (!this.homeward(u)) this.recover(u, 0.5);
+          if (t) { u.order = { t: 'attack', id: t.id, auto: true }; u.path = null; if (u.stay) u.stay.tried = 0; } else if (u.vyuha && u.vyuha.rank && orders.toRank(this, u)) return; else if (!this.homeward(u)) this.recover(u, 0.5);
         }
       }
       return;
@@ -745,9 +755,11 @@ export class Game {
           this.pathTo(u, o);
           if (u.short && this.breach(u, o, { x: o.x, y: o.y })) return;
         }
-        if (this.walk(u, dt, { x: o.x, y: o.y })) { const barred = u.short && this.breach(u, o, { x: o.x, y: o.y }); if (!barred) { u.order = o.then || null; u.path = null; if (!u.order && o.look !== undefined) this.lookTo(u, o.look); } }
+        if (this.walk(u, dt, { x: o.x, y: o.y })) { const barred = u.short && this.breach(u, o, { x: o.x, y: o.y }); if (!barred && o.round && orders.roundNext(this, u, o)) break; if (!barred) { u.order = o.then || null; u.path = null; if (!u.order && o.look !== undefined) this.lookTo(u, o.look); } }
         break;
       }
+      case 'form': orders.marchStep(this, u, o, dt); break;
+      case 'guard': orders.guardStep(this, u, o, dt); break;
       case 'attack': this.doAttack(u, o, dt); break;
       case 'gather': this.doGather(u, o, dt); break;
       case 'board': goAboard(this, u, o, dt); break;
@@ -764,6 +776,7 @@ export class Game {
       u.order = o.resume || null; u.path = null;
       return;
     }
+    if (o.resume && o.resume.t === 'guard' && orders.leash(this, u, o, t)) return; // a guard does not leave his charge far behind
     if (u.def.boat) { battle(this, u, o, dt, t, range(this.players[u.owner], u.def)); return; }
     if (o.breach && (u.lookT = (u.lookT || 2 + (u.id % 5) * 0.4) - dt) <= 0) { // once there is a hole somewhere, through it
       u.lookT = 3;
@@ -1058,7 +1071,8 @@ export class Game {
     if (b.rally) {
       const t = b.rally.id ? this.byId.get(b.rally.id) : null;
       const more = type === 'villager' && b.rally.res && (!t || t.dead) ? this.findNode(b.rally.x, b.rally.y, b.rally.res, 12, u) : null; // the grove he was meant for is used up: the next one
-      if (more) this.cmdGather([u], more);
+      if (t && t.kind === 'unit' && orders.joins(this, u, t)) { b.rally.x = t.x; b.rally.y = t.y; }
+      else if (more) this.cmdGather([u], more);
       else if (t && !t.dead && (t.res || t.kind === 'beast') && type === 'villager') this.cmdGather([u], t);
       else if (type === 'villager' || b.owner || this.mission) this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager');
       else { const s = this.placeInRow(u, b.rally.x, b.rally.y); this.cmdMove([u], s.x, s.y, true); }
@@ -1162,6 +1176,7 @@ export class Game {
       return;
     }
     if (!src || src.dead) return;
+    if (t.warded || t.vyuha) orders.struck(this, t, src);
     if (t.kind === 'unit' && t.def.cls === 'villager') { this.flee(t, src); if (t.owner) this.forUnitsNear(t.x, t.y, 5, (v) => { if (v !== t && v.type === 'villager' && v.owner === t.owner && !v.dead && !v.housed && Math.hypot(v.x - t.x, v.y - t.y) < 5) this.flee(v, src); }); } // the rival's run in together
     // fight back, and call idle friends nearby
     const lord = t.kind === 'unit' && t.owner === 0 && !!t.def.hero && !!src && src.kind === 'unit'; // the player's leader is struck: his men within 15 steps who have nothing to do come and fight for him, and are not called back half way

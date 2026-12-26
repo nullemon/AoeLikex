@@ -12,7 +12,7 @@ import { boast, hacking } from './kingdoms.js';
 import { roar } from './fortworks.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
-import { Input } from './input.js';
+import { Input, MOST } from './input.js';
 import { UI, savesPanel, titleOf, roomText } from './ui.js';
 import { Audio } from './audio.js';
 import { Music } from './music.js';
@@ -33,7 +33,7 @@ const STEP = 1 / 30;
 
 const app = {
   game: null, ai: null, paused: true, difficulty: 'standard', play: null, startAge: 1, size: 128, cloth: 0, speed: 1,
-  view: { selected: new Set(), hover: null, markers: [], placing: null, box: null, boxMode: false, amove: false, gather: false },
+  view: { selected: new Set(), hover: null, markers: [], placing: null, box: null, boxMode: false, amove: false, gather: false, mode: null, front: null, drawFront: false }, // mode: 'guard' or 'patrol' while the next click says whom or where; front: a front being drawn with the right button
   sprites: new Sprites(),
   audio: new Audio(),
   idleIndex: 0,
@@ -62,7 +62,7 @@ const app = {
     $('tasks').hidden = !mission;
     this.view.selected.clear();
     this.view.placing = null; this.view.box = null; this.view.markers.length = 0;
-    this.view.amove = this.view.gather = this.view.boxMode = false;
+    this.view.amove = this.view.gather = this.view.boxMode = false; this.view.mode = this.view.front = null; this.view.drawFront = false;
     this.paused = false;
     this.acc = 0;
     const wait = this.hold = this.sprites.prepare(this.game), open = () => { if (this.hold !== wait) return; this.hold = null; for (const id of ['screen-start', 'screen-end', 'screen-next', 'screen-menu']) $(id).hidden = true; };
@@ -121,7 +121,12 @@ const app = {
   selectArmy() {
     const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead); // keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
     if (!army.length) { this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
-    this.input.setSelection(army);
+    // More than can go at once: each press takes the next, the nearest first, until all had their turn or a minute has gone by.
+    const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 60000 ? army.filter((e) => !r.had.has(e.id)) : army;
+    const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
+    const part = this.input.few(rest, false, true); for (const e of part) had.add(e.id); this.round = { game: this.game, t: now, had };
+    if (part.length < army.length) this.ui.toast(`${part.length} of ${army.length} soldiers. Press again for the next`);
+    this.input.setSelection(part);
   },
   // Asked twice, so that a slip of the finger costs nobody his life.
   deleteSelected() {
@@ -457,7 +462,10 @@ if (window.FILM) { app.intro = new Intro(app); $('btn-intro').hidden = false; $(
 
 chooser(app);
 document.querySelector('[data-play=""]').addEventListener('click', tale);
-app.sprites.load((p) => { $('load-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
+let slow = 0, failed = false; const lost = () => { clearTimeout(slow); $('loading').classList.add('lost'); }, hope = () => { if (failed) return; clearTimeout(slow); $('loading').classList.remove('lost'); slow = setTimeout(lost, 60000); }; // a line and a button that loads again: a file did not arrive, or nothing at all has for a minute
+hope();
+app.sprites.load((p) => { hope(); $('load-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
+  clearTimeout(slow);
   $('loading').hidden = true;
   $('btn-start').disabled = false;
   $('btn-start').textContent = 'Begin';
@@ -465,7 +473,7 @@ app.sprites.load((p) => { $('load-bar').style.width = Math.round(p * 100) + '%';
   requestAnimationFrame((t) => app.frame(t));
   titleScene(app);
 }).catch((err) => {
-  $('loading').textContent = 'The artwork could not be loaded (' + err.message + '). Reload the page to try again.';
+  failed = true; console.warn(err); lost();
 });
 
 window.app = app; // handy for debugging from the console

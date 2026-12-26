@@ -9,6 +9,7 @@ import { NAMES as TREE_NAMES } from './grove.js';
 import { PLACES, SLOTS, look, store, forget, fetchSlot } from './save.js';
 import { find } from './campaigns.js';
 import { LINES } from './regions.js';
+import { FORMS, formOf } from './orders.js';
 
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
@@ -65,17 +66,16 @@ export class UI {
       const b = e.target.closest('button[data-hint]');
       if (!b) return;
       const touch = matchMedia('(hover: none)').matches, letter = touch ? '' : LETTERS[[...this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')].indexOf(b)];
-      this.tell(b.dataset.hint, b.querySelector('.cost'), touch ? 5000 : 0);
-      if (letter) { const s = document.createElement('small'); s.textContent = `Key ${letter.toUpperCase()}`; this.el.hint.append(' ', s); }
+      this.tell(b.dataset.hint, b.querySelector('.cost'), touch ? 5000 : 0, b.dataset.name);
+      const key = letter || (touch ? '' : b.dataset.key) || '';
+      if (key) { const s = document.createElement('small'); s.textContent = `Key ${key.toUpperCase()}`; this.el.hint.append(' ', s); }
       const h = this.el.hint, half = h.offsetWidth / 2 + 6, at = b.getBoundingClientRect(), z = app.scale || 1; // over the button it speaks of; the bar may be enlarged (app.fit in js/main.js)
       h.style.left = Math.max(half, Math.min(innerWidth / z - half, (at.left + at.width / 2) / z)) + 'px';
     };
-    this.el.cmds.addEventListener('pointerover', showHint);
-    this.el.cmds.addEventListener('focusin', showHint);
+    for (const el of [this.el.cmds, this.el.info]) { el.addEventListener('pointerover', showHint); el.addEventListener('focusin', showHint); }
     this.el.cmds.addEventListener('wheel', (e) => { this.el.cmds.scrollLeft += e.deltaY; }, { passive: true });
     const quiet = () => this.tell(app.view.placing ? this.defaultHint : ''); // while a building is placed the advice stays
-    this.el.cmds.addEventListener('pointerout', quiet);
-    this.el.cmds.addEventListener('focusout', quiet);
+    for (const el of [this.el.cmds, this.el.info]) { el.addEventListener('pointerout', quiet); el.addEventListener('focusout', quiet); }
     $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over) g.mission.act(g, b.dataset.do); this.dirty = true; return; } if (e.target.closest('.fold')) this.brief = !this.brief; else if (this.brief) this.brief = false; else return; this.dirty = true; }); // only the small arrow folds the goals; a touch anywhere opens them again
     $('tasks').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.fold')) { e.preventDefault(); e.stopPropagation(); this.brief = !this.brief; this.dirty = true; } });
     $('btn-news').addEventListener('click', () => this.showNews($('news').hidden));
@@ -95,11 +95,12 @@ export class UI {
   }
 
   // The slip above the panel. What a button does stays while the pointer is on it; advice goes away by itself.
-  tell(text, cost = null, stay = 0) {
+  tell(text, cost = null, stay = 0, label = '') { // label: the name of an order, written before what it does
     const h = this.el.hint, [, name, rest] = /^([^(.:]+)\(.*?\)\. ?(.*)$/.exec(cost ? text : '') || [, '', text];
     clearTimeout(this.quiet); h.style.left = '';
     h.textContent = rest;
     if (name) { const b = document.createElement('b'); b.textContent = name; h.prepend(b, cost.cloneNode(true)); }
+    else if (label) { const b = document.createElement('b'), same = text.startsWith(label); b.textContent = label; h.textContent = same ? text.slice(label.length) : ' ' + text; h.prepend(b); }
     if (stay) this.quiet = setTimeout(() => { h.textContent = ''; }, stay);
   }
   // A new age is a great day: its name is hung up over the town for a moment.
@@ -174,12 +175,17 @@ export class UI {
     } else if (act === 'cancel') {
       const b = sel[0];
       if (b && b.kind === 'building') g.cmdCancel(b, +arg);
-    } else if (act === 'stop') g.cmdStop(inp.ownUnits());
+    } else if (act === 'stop') { g.cmdStop(inp.ownUnits()); app.view.mode = null; }
     else if (act === 'stance') { g.cmdStance(inp.ownUnits(), !+arg); app.audio.play('click'); }
     else if (act === 'inside') { const men = inp.ownUnits().filter((u) => g.walksIn(u)); if (g.cmdEnter(men)) app.audio.play('order'); else { this.toast('No more room inside'); app.audio.play('error'); } }
     else if (act === 'out') { for (const b of sel) if (b.owner === 0 && b.guests) g.cmdOut(b); if (sel[0].type === 'town') g.allClear(0); app.audio.play('click'); }
     else if (act === 'bell') { if (g.ring(0)) app.audio.play('bell'); else { this.toast('No more room inside'); app.audio.play('error'); } }
-    else if (act === 'amove') app.view.amove = !app.view.amove;
+    else if (act === 'amove') { app.view.amove = !app.view.amove; app.view.mode = null; }
+    else if (act === 'guard' || act === 'patrol') { app.view.mode = app.view.mode === act ? null : act; app.view.amove = false; app.audio.play('click'); } // the next click says whom or where
+    else if (act === 'front') { app.view.drawFront = arg === 'on' ? true : !app.view.drawFront; app.view.mode = null; if (arg !== 'on') app.audio.play('click'); } // the next drag of the right button draws the front
+    else if (act === 'form') { const men = inp.ownUnits(); g.cmdForm(men, arg || null); app.audio.play('click'); if (arg && men.length > 1) app.cries.answer(g, men, 'go'); }
+    else if (act === 'pace') { const men = inp.ownUnits().filter((u) => u.type !== 'villager'); g.cmdPace(men, !men.every((u) => u.vyuha && u.vyuha.rush)); app.audio.play('click'); }
+    else if (act === 'lie') { const men = inp.ownUnits().filter((u) => u.type !== 'villager'); g.cmdLie(men, !men.every((u) => u.vyuha && u.vyuha.lie)); app.audio.play('click'); }
     else if (act === 'gather') app.view.gather = !app.view.gather;
     else if (act === 'delete') { if (performance.now() - (this.called || 0) > 700) app.deleteSelected(); } // a double tap that called people must not send them away
     else if (act === 'place') inp.place();
@@ -187,10 +193,37 @@ export class UI {
     else if (act === 'turn') inp.turnPlacing();
     else if (act === 'deselect') inp.setSelection([]);
     else if (act === 'home') app.goHome();
-    else if (act === 'folk') { this.called = performance.now(); inp.setSelection(g.ents.filter((e) => this.folk(e) === arg)); }
+    else if (act === 'folk') { this.called = performance.now(); this.pickKind(arg, sel, inp); }
     else if (act === 'one') { const e = g.byId.get(+arg); if (e && !e.dead) inp.setSelection(inp.shift || inp.ctrl ? [...sel.filter((q) => q !== e), ...(sel.includes(e) ? [] : [e])] : [e]); } // one man who has a picture of his own; with Shift or Ctrl: this one too, or not this one
     else if (act === 'only') inp.setSelection(sel.filter((e) => (e.type === arg) !== !!(inp.shift || inp.ctrl))); // with Shift or Ctrl: all but these
     this.dirty = true;
+  }
+
+  fitNames(box) {
+    for (const n of box.querySelectorAll('.cmd > span')) { // the name under a button is written smaller rather than cut off
+      if (n.fit || !n.firstChild || n.firstChild.nodeType !== 3 || !n.clientWidth) continue; n.fit = true;
+      const r = document.createRange(); r.selectNodeContents(n.firstChild); const need = r.getBoundingClientRect().width / (this.app.scale || 1), room = n.clientWidth - 1;
+      if (need > room) n.style.fontSize = Math.max(8, Math.floor(parseFloat(getComputedStyle(n).fontSize) * room / need * 10) / 10) + 'px';
+    }
+  }
+  // A press on a kind in the panel on the left (kinds() below). Of several chosen kinds: only this one; else everybody of this kind. With Shift or Ctrl: these too, or without them.
+  pickKind(arg, sel, inp) {
+    const all = this.app.game.ents.filter((e) => this.folk(e) === arg || (arg === 'villager' && e.type === arg && this.folk(e))), own = inp.ownUnits(), here = own.filter((e) => e.type === arg);
+    const men = inp.shift || inp.ctrl ? (here.length ? own.filter((e) => e.type !== arg) : [...own, ...all]) : here.length && here.length < own.length ? here : all;
+    inp.setSelection(men); this.byKind = men.map((e) => e.id).join();
+  }
+  // On a computer the kinds of soldiers stand in the panel on the left and nowhere else, whether anybody is chosen or not; orders stand in the middle.
+  // A kind keeps the place it got when it was first seen, so nothing moves under the pointer; one of which nobody is left stays there, dark. A phone has no room for this: there they share the row of buttons.
+  kinds(sel, now, pic) {
+    const g = this.app.game, n = {}, hp = {}, full = {}, chosen = {}, slots = this.kindSlots || (this.kindSlots = new Set());
+    for (const e of g.ents) if (this.folk(e)) { const t = e.type; n[t] = (n[t] || 0) + 1; hp[t] = (hp[t] || 0) + Math.max(0, e.hp); full[t] = (full[t] || 0) + e.maxHp; }
+    for (const t of ['villager', ...Object.keys(UNITS)]) if (n[t]) slots.add(t);
+    for (const e of sel) chosen[e.type] = (chosen[e.type] || 0) + 1;
+    return '<div id="kinds">' + [...slots].map((t) => {
+      const many = n[t] || 0, well = many ? Math.round(hp[t] / full[t] * 100) : 0, name = esc(UNITS[t].name), say = !many ? `No ${name} is in the field` : `${chosen[t] && Object.keys(chosen).length > 1 ? `Keep only the chosen: ${name}` : `Select every ${name}`}. With Shift: ${chosen[t] ? 'leave them out' : 'these too'}`;
+      now['n' + t] = chosen[t] || many; now['h' + t] = well;
+      return `<button class="cmd folk${UNITS[t].hero ? ' royal' : ''}${many ? '' : ' none'}${chosen[t] ? ' on' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">${pic('unit', t)}${t === 'villager' ? '' : armTag(t)}<div class="hp ${well < 30 ? 'low' : well < 60 ? 'mid' : ''}"><i data-v="h${t}"></i></div><span>${esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`;
+    }).join('') + '</div>';
   }
 
   // What one of the player's people is counted as when nothing is selected: villagers by their work, soldiers by their kind.
@@ -213,7 +246,7 @@ export class UI {
     this.t = 0.2;
     const app = this.app, g = app.game, p = g.players[0];
     for (const r of RES) this.resEl[r].textContent = Math.floor(p.res[r]);
-    if (this.of !== g) { this.of = g; this.age = p.age; this.news = []; this.slots = new Set(); this.showNews(false); $('herald').hidden = true; this.pointNorth(g.map.north); }
+    if (this.of !== g) { this.of = g; this.age = p.age; this.news = []; this.slots = new Set(); this.kindSlots = null; this.byKind = null; this.showNews(false); $('herald').hidden = true; this.pointNorth(g.map.north); }
     if (p.age > this.age) { this.age = p.age; this.herald(p.age); }
     const trim = String(p.age);
     if (document.body.dataset.trim !== trim) document.body.dataset.trim = trim;
@@ -221,7 +254,7 @@ export class UI {
     $('hud').classList.toggle('march', !!(g.mission && g.mission.nobuild && g.mission.notrain) || !g.ents.some((e) => e.owner === 0 && !e.dead && (e.kind === 'building' || e.type === 'villager'))); // an army without a town
     $('hud').classList.toggle('bare', !!(g.mission && g.mission.nobuild) && RES.every((r) => !p.res[r])); // masons, but nothing to pay with
     const v = app.view, over = v.hover, own = app.input.ownUnits();
-    const cur = v.placing ? 'build' : own.length && ((over && over.owner === 1 && !over.fled) || v.amove) ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => u.type === 'villager') ? 'gather' : '';
+    const cur = v.placing ? 'build' : own.length && ((over && over.owner === 1 && !over.fled && !v.mode) || v.amove || v.mode === 'patrol') ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => u.type === 'villager') ? 'gather' : '';
     if (app.renderer.canvas.dataset.cur !== cur) app.renderer.canvas.dataset.cur = cur;
     this.el.pop.textContent = p.pop + '/' + p.popCap;
     this.el.pop.parentElement.classList.toggle('warn', p.pop >= p.popCap);
@@ -317,9 +350,9 @@ export class UI {
     // ---- command buttons
     const btns = [], vals = {};
     const btn = (act, arg, img, label, hint, cls = '', cost = null) =>
-      btns.push(`<button class="cmd ${cls}${cost && !UNITS[arg] && Object.keys(cost).length > 2 ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}" type="button" data-act="${act}" data-arg="${arg || ''}" data-hint="${esc(hint)}" aria-label="${esc(hint)}">` +
+      btns.push(`<button class="cmd ${cls}${cost && !UNITS[arg] && Object.keys(cost).length > 2 ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}" type="button" data-act="${act}" data-arg="${arg || ''}" data-name="${esc(label)}" data-hint="${esc(hint)}" aria-label="${esc(hint.startsWith(label) ? hint : label + '. ' + hint)}">` +
         img + `<span>${esc(cost && Object.keys(cost).length < 3 ? brief(label) : label)}${cost ? costTag(cost, g.players[0].res) : ''}</span></button>`);
-    let hint = '';
+    let hint = ''; const roomy = innerWidth > 900 && innerHeight > 520; // the kinds have their panel on the left
     const age = g.players[0].age;
     if (v.placing) {
       const pl = v.placing, name = nameOf(pl.type, age), touch = matchMedia('(pointer: coarse)').matches;
@@ -346,9 +379,22 @@ export class UI {
       }
       if (units.some((u) => u.type !== 'villager')) {
         btn('amove', '', ico('amove'), 'Attack-move', 'March to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
-        const firm = units.every((u) => u.type === 'villager' || u.firm); // the button shows how they fight now
-        btn('stance', firm ? 1 : 0, ico(firm ? 'hold' : 'pursue'), firm ? 'Hold ground' : 'Pursue', firm ? 'They stand and strike what comes near. Press: they run after the enemy again.' : 'They run after the enemy. Press: they hold their ground.', 'plate' + (firm ? ' on' : ''));
-        hint = hint || (v.amove ? 'Attack-move: choose where to march.' : 'Soldiers: choose where to march, or an enemy to attack.');
+        const firm = units.every((u) => u.type === 'villager' || u.firm); // one name for the button, always; it is lit while they do so
+        btn('stance', firm ? 1 : 0, ico('hold'), 'Hold ground', firm ? 'They stand and strike what comes near. Press: they run after the enemy again.' : 'They stay where they are, strike what comes near and run after nobody.', 'plate' + (firm ? ' on' : ''));
+        // the orders of js/orders.js. Their keys work while no villager is among the chosen, whose letters build.
+        const men = units.filter((u) => u.type !== 'villager'), keys = men.length === units.length, order = (act, arg, icon, label, text, key, on) => { btn(act, arg, ico(icon), label, text, 'plate' + (on ? ' on' : '')); if (keys) btns[btns.length - 1] = btns[btns.length - 1].replace('<button ', `<button data-key="${key}" `); };
+        order('guard', '', 'guard', 'Guard', 'Guard: then click one of your own people, a building or a place. They go with it, strike who strikes it or comes near, and return to it. A right click on one of your own does the same.', 'g', v.mode === 'guard');
+        order('patrol', '', 'patrol', 'Patrol', 'Patrol: then click a place. They go to and fro between here and there and fight what they meet. With Shift: more places.', 't', v.mode === 'patrol');
+        const wait = men.every((u) => u.vyuha && u.vyuha.lie), rush = men.every((u) => u.vyuha && u.vyuha.rush);
+        order('lie', '', 'wait', 'Lie in wait', wait ? 'They lie in wait and strike nobody until one of them is struck. Press: they fight as ever.' : 'Lie in wait: they strike nobody until one of them is struck. They are not hidden.', 'z', wait);
+        if (men.length > 1) {
+          order('pace', '', rush ? 'rush' : 'together', rush ? 'Own speed' : 'March together', rush ? 'Each goes at his own speed: the fast arrive first. Press: they march together.' : 'They march together at the pace of the slowest. Press: each goes at his own speed.', 'm', rush);
+          const now = men.every((u) => formOf(u) === formOf(men[0])) ? formOf(men[0]) : undefined;
+          order('form', '', 'f_free', 'As they stand', 'No formation: they go as a crowd and stand in plain rows.', 'n', now === null);
+          for (const [k, f] of Object.entries(FORMS)) order('form', k, 'f_' + k, f.plain, `${f.name}, the ${f.plain.toLowerCase()}. ${f.hint} They keep it on the march.`, f.key, now === k);
+          order('front', '', 'front', 'Draw the front', 'Draw the front: press this, then hold the right button and draw a line where they are to stand. That is the place, the breadth and the facing: drawn from left to right they look away from you. Holding Alt while you draw does the same. Without it the right button draws the box that selects.', 'f', !!v.drawFront);
+        }
+        hint = hint || (v.drawFront ? 'Draw the front: hold the right button and draw the line they are to stand on.' : v.mode === 'guard' ? 'Guard: click one of your own people, a building or a place.' : v.mode === 'patrol' ? 'Patrol: click where they are to go and come back from.' : v.amove ? 'Attack-move: choose where to march.' : 'Soldiers: choose where to march, or an enemy to attack.');
       }
       if (units.some((u) => u.def.boat && u.guests && u.guests.length)) btn('out', '', ico('out'), 'Go ashore', 'The men on board step onto the bank. Or send the boat to a place on land.', 'plate on');
       if (!narrow) shelter();
@@ -396,7 +442,7 @@ export class UI {
       for (const e of g.ents) { const f = this.folk(e); if (f) { count[f] = (count[f] || 0) + 1; hp[f] = (hp[f] || 0) + Math.max(0, e.hp); full[f] = (full[f] || 0) + e.maxHp; slots.add(f); } }
       // Every kind keeps its place for the whole match, in one fixed order. A kind of which nobody is left stays where it was, dark, so that no other button moves under the pointer.
       for (const t of [...(innerHeight < 521 || innerWidth < 561 ? [] : Object.keys(jobs)), ...Object.keys(UNITS)]) { // on a phone only the soldiers; those without work have a button of their own
-        if (!slots.has(t) || (jobs[t] && !count[t])) continue; // the work of villagers changes all the time: those buttons come and go as before
+        if (!slots.has(t) || (jobs[t] && !count[t]) || (roomy && !jobs[t])) continue; // the work of villagers changes all the time: those buttons come and go as before
         const job = jobs[t], n = count[t] || 0, well = n ? Math.round(hp[t] / full[t] * 100) : 0; vals['n' + t] = n; if (!job) vals['h' + t] = well;
         const say = n ? `Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}` : `No ${esc(UNITS[t].name)} is in the field`;
         btns.push(`<button class="cmd folk${job && t !== 'about' ? ' plate' : ''}${UNITS[t]?.hero ? ' royal' : ''}${n ? '' : ' none'}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">` +
@@ -404,17 +450,14 @@ export class UI {
       }
     }
     if (hint !== this.defaultHint) { this.defaultHint = hint; this.tell(hint, null, v.placing || (first && first.popBlocked) ? 0 : 4500); this.el.hint.classList.toggle('warn-text', !!(first && first.popBlocked)); }
-    this.setHtml(this.el.cmds, btns.join(''), vals);
-    for (const n of this.el.cmds.querySelectorAll('.cmd > span')) { // the name under a button is written smaller rather than cut off
-      if (n.fit || !n.firstChild || n.firstChild.nodeType !== 3 || !n.clientWidth) continue; n.fit = true;
-      const r = document.createRange(); r.selectNodeContents(n.firstChild); const need = r.getBoundingClientRect().width / (app.scale || 1), room = n.clientWidth - 1;
-      if (need > room) n.style.fontSize = Math.max(8, Math.floor(parseFloat(getComputedStyle(n).fontSize) * room / need * 10) / 10) + 'px';
-    }
+    this.setHtml(this.el.cmds, btns.join(''), vals); this.fitNames(this.el.cmds);
 
     // ---- selection info
     let html = '';
     const now = {};
-    if (!first && !v.placing) {
+    const soldiers = roomy && !first && g.ents.some((e) => { const f = this.folk(e); return f && e.type !== 'villager'; }) || this.kindSlots?.size > 1;
+    if (roomy && ((!first && !v.placing && soldiers) || (first && first.kind === 'unit' && first.owner === 0 && !sel.some((e) => e.single) && (sel.length > 1 || this.byKind === String(first.id))))) html = this.kinds(sel, now, pic);
+    else if (!first && !v.placing) {
       const men = g.ents.flatMap((e) => (e.owner === 0 && e.guests ? [e, ...e.guests] : [e])).filter((e) => this.folk(e)), work = men.filter((e) => e.type === 'villager').length, king = men.find((e) => e.def.hero), a = AGES[age], hall = g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead);
       const many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; now.work = many(work, 'villager'); now.men = many(men.length - work, 'soldier');
       html = `<div class="card realm"><button class="portrait" type="button" data-act="${hall ? 'home' : 'folk'}" data-arg="${king ? king.type : ''}" aria-label="${hall ? 'Go to the Royal Hall' : 'Select the king'}">${hall || !king ? pic('building', 'town') : pic('unit', king.type)}</button>` +
@@ -464,7 +507,7 @@ export class UI {
       if (d.desc && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc" title="${esc(shut || d.desc)}">${esc(shut || d.brief || d.desc)}</p>`;
       html += `</div></div>`;
     }
-    this.setHtml(this.el.info, html, now);
+    this.setHtml(this.el.info, html, now); this.fitNames(this.el.info);
     const name = this.el.info.querySelector('h3'); // a long name is written smaller, never cut off
     if (name && !name.fit) { name.fit = true; const room = name.clientWidth, need = name.scrollWidth; if (need > room && room) name.style.fontSize = Math.floor(parseFloat(getComputedStyle(name).fontSize) * room / need) + 'px'; }
     const side = this.el.info.querySelector('.side .owner'); if (side && !side.fit) { side.fit = true; for (let px = 13; px > 10 && side.scrollWidth > side.clientWidth; px--) side.style.fontSize = px + 'px'; }

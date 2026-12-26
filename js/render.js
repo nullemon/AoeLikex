@@ -22,6 +22,7 @@ import { TowerMen } from './towermen.js';
 import { wallShade, Apart } from './wallshade.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
+import { wardsOf } from './orders.js';
 
 const CATCH = [0.58, 0.49, 0.38, 0.29, 0.19]; // the part of its health at which each fire on a building catches
 const HW = TILE_W / 2, HH = TILE_H / 2;
@@ -286,6 +287,10 @@ export class Renderer {
     for (const m of view.markers) {
       this.bits.mark(ctx, m, list);
     }
+    // whom or what the chosen soldiers guard: a quiet golden ring; the front that is being drawn with the right button: a white dot for every man
+    if (view.selected.size) { const men = []; for (const id of view.selected) { const e = game.byId.get(id); if (e && e.kind === 'unit' && e.owner === 0 && e.order) men.push(e); }
+      if (men.length) for (const w of wardsOf(game, men)) { if (w.spot) this.bits.reach(ctx, w.x, w.y, 0.8, false); else if (w.sx !== undefined && list.includes(w)) this.ring(ctx, w, '#ffc94a', 0.85); } }
+    if (view.front) { const f = this.bits.dot(false); for (const s of view.front.spots) this.bits.put(ctx, f, s.x, s.y); }
     // how far the chosen towers shoot, and the one about to be placed
     for (const e of list) if (e.kind === 'building' && e.built && e.def.atk && !e.dead && view.selected.has(e.id)) this.bits.reach(ctx, e.x, e.y, reachOf(e.type, game.players[e.owner].age) + e.size / 2, e.owner !== 0);
     if (view.placing && BUILDINGS[view.placing.type].atk) { const p = view.placing, h = BUILDINGS[p.type].size / 2; this.bits.reach(ctx, p.tx + h, p.ty + h, reachOf(p.type, game.players[0].age) + h, !p.ok); }
