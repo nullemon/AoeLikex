@@ -831,7 +831,7 @@ def draw(what, frames):
     if not os.path.exists(art): brow_art(art)
     s, cam = scene(sun=sun, exposure=float(os.environ.get('EXPOSURE', -.62)), clouds=.7, cloudseed=8., power=27.); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces = 4, 2, 10
     if hasattr(c_, 'volume_biased'): c_.volume_biased = True; c_.volume_step_rate = 1.6; cam.data.lens = 52; cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 13.; cam.data.dof.aperture_fstop = 4.; b = bull_for(what); b.rec = rec; b.dress.c = None; v = b.walk.v
-    b.dress.state = lambda: rec[0]['dress']; u, w = np.meshgrid(np.linspace(0, 1, b.dress.nu), np.linspace(0, 1, b.dress.nv), indexing='ij'); b.dress.uv = np.stack([u.ravel(), w.ravel()], 1); T = Tusker(b, rug, art); M = LA.stuffs(); crew = LA.Troupe(OA.Howdah([r['B'] for r in rec], b.J), M, 'crew')
+    b.dress.state = lambda: rec[0]['dress']; u, w = np.meshgrid(np.linspace(0, 1, b.dress.nu), np.linspace(0, 1, b.dress.nv), indexing='ij'); b.dress.uv = np.stack([u.ravel(), w.ravel()], 1); T = Tusker(b, rug, art); M = LA.stuffs(); import opening_dress as OD; crew = LA.Troupe(OA.Howdah([r['B'] for r in rec], b.J, dress=.0075), OD.stuffs(dict(M)), 'crew')
     ground(-10, 14, -14, 14, .05); g = np.random.RandomState(6); spots = []
     while len(spots) < 1900:
         x, y = g.uniform(-9, 14), g.uniform(-9.5, 16)
