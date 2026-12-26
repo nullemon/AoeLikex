@@ -446,3 +446,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft lastgate_story_2 lastgate_story_3 lastgate_story_4 lastgate_truth_1
 mkdir -p render-out/ajja && python3 tools/blender/mewar.py render-out/ajja ajja:0
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_story_3
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_story_1
