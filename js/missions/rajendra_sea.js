@@ -11,7 +11,7 @@ import { lead } from './chola_lead.js';
 
 const M = land.marks, P = (n) => spot(...M[n]);
 export const LANDING = spot(93, 43), START = spot(93, 39), HARBOUR = P('Harbour'), PALACE = P('Palace'), GATE = spot(33, 85), HOLY = P('Seguntang'), QUAY = spot(68, 54), HOLYR = 6.5;
-export const SHIPS = [[84, 45], [88, 44], [92, 44], [97, 44], [101, 43]].map(([x, y]) => spot(x, y)), POSTS = [spot(76, 50), spot(47, 47)], NEED = 3; // POSTS: watch fires on the bank road and on the way round
+export const SHIPS = [[84, 45], [88, 44], [92, 44], [97, 44], [101, 43]].map(([x, y]) => spot(x, y)), POSTS = [spot(76, 50), spot(47, 47)], DARK = [spot(60, 24), spot(30, 36), spot(27, 68)], NEED = 3; // POSTS: watch fires on the bank road and on the way round
 const HOUSES = [[-7, -4], [-3, -8], [3, -7], [7, -3], [-8, 2], [-5, 6], [5, -11], [-10, -8]], FAR = 7, WAKES = 10, ESCORT = 4;
 const LIGHT = { easy: 7, standard: 5, hard: 4 }, NIGHT = { easy: 250, standard: 220, hard: 205 }, FLEET = { easy: 350, standard: 300, hard: 300 }, LEAVE = { easy: 125, standard: 105, hard: 105 }, TAKE = { easy: 125, standard: 140, hard: 140 }, EVERY = { easy: 85, standard: 72, hard: 70 }, ARMS = 14, WAKE = 30;
 // FAR: how far the men at a watch fire see. WAKES: how near the harbour soldiers can pass before it wakes. LIGHT: how long a watch needs to light its fire. NIGHT: when the town gets up by itself. FLEET: from the first alarm until the sails are seen.
@@ -53,7 +53,7 @@ export const srivijaya = {
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), foes = soldiers(g, 1), K = mine(g, 1, 'sangrama')[0];
     const C = hero(g, 'fleetcommander', 'The Commander of the Fleet'); if (!C) return done('chief', 'defeat'); if (us.length < 8) return done('few', 'defeat');
     lead(g, C); // he does not fight alone: see chola_lead.js
-    if (g.time > 3) once('bank', 'The ships lie on the bank with nobody in them. Leave a guard here: without them nobody goes home.', LANDING); if (g.time > 8 && once('fires', 'Watch fires on the bank road, and the harbour beyond. The way round through the fields is dark.', POSTS[0])) { ping(g, POSTS[1]); ping(g, spot(58, 35)); };
+    if (g.time > 3) once('bank', 'The ships lie on the bank with nobody in them. Leave a guard here: without them nobody goes home.', LANDING); if (g.time > 8 && once('fires', 'Watch fires on the bank road, and the harbour beyond. The way round through the fields is dark.', POSTS[0])) ping(g, POSTS[1]); if (g.time > 14 && !T.alarm && once('dark', 'The dark way is marked with three rings: far to the north round both fires and the harbour, then down to the palace from behind.', DARK[0])) { ping(g, DARK[1]); ping(g, DARK[2]); }
     if (!T.alarm && us.some((u) => far(u, PALACE) < 34 || far(u, HARBOUR) < 22)) once('asleep', 'The harbour is asleep. To the palace, and leave the monasteries alone!', PALACE);
 
     // ---- the monasteries
@@ -108,7 +108,7 @@ export const srivijaya = {
     if (T.sails && g.time > T.sails + LEAVE[lvl]) return done('fleet', 'defeat');
   },
 
-  rings(g) { const T = g.task, out = [{ ...HOLY, r: HOLYR, bad: true }]; if (!T.alarm) { T.post.forEach((W, k) => { if (mine(g, 1).some((u) => u.post_ === k)) out.push({ ...POSTS[k], r: FAR, bad: !!W.seen }); }); out.push({ ...HARBOUR, r: WAKES }); } if (T.gate === 'load') out.push({ ...LANDING, r: 6 }); else if (T.king === 'taken') out.push({ ...GATE, r: 5 }); return out; },
+  rings(g) { const T = g.task, out = [{ ...HOLY, r: HOLYR, bad: true }]; if (!T.alarm) { T.post.forEach((W, k) => { if (mine(g, 1).some((u) => u.post_ === k)) out.push({ ...POSTS[k], r: FAR, bad: !!W.seen }); }); out.push({ ...HARBOUR, r: WAKES }); for (const d of DARK) out.push({ ...d, r: 2.2 }); } if (T.gate === 'load') out.push({ ...LANDING, r: 6 }); else if (T.king === 'taken') out.push({ ...GATE, r: 5 }); return out; },
   tasks(g) {
     const T = g.task, lvl = g.difficulty, guards = soldiers(g, 1).filter((u) => u.pal).length;
     const out = [{ text: `Reach Palembang unseen${T.alarm ? (T.early ? ': the town was warned' : ': done') : ''}`, bad: !!T.early }];
