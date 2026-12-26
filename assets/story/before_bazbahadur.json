@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "bazbahadur_story",
+   "parts": [
+    {
+     "picture": "bazbahadur_story_1",
+     "text": "You are <b>Rani Durgavati</b>, born a Chandel princess and now the Rani of Garha. Your husband is dead and your son is still young, so you rule for him over forests, hills and thousands of villages. Many of them are Gond villages."
+    },
+    {
+     "picture": "bazbahadur_story_2",
+     "text": "Baz Bahadur, the new Sultan of Malwa, thinks that this will be easy. He is young, and he loves music."
+    },
+    {
+     "picture": "bazbahadur_story_3",
+     "text": "Your soldiers live at home in their villages. They will come if they see you. Ride to them, and bring them to the pass in time."
+    }
+   ]
+  }
+ ]
+}

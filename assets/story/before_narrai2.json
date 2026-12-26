@@ -1,0 +1,25 @@
+{
+ "pages": [
+  {
+   "voice": "narrai2_story",
+   "parts": [
+    {
+     "picture": "narrai2_story_1",
+     "text": "It is evening, and today’s victory is only a few hours old. You are <b>Rani Durgavati</b>, and your officers sit around you."
+    },
+    {
+     "picture": "narrai2_story_2",
+     "text": "The men are tired, they say. Let us wait for the morning. You know what the morning will bring, for the cannon are close."
+    },
+    {
+     "picture": "narrai2_story_3",
+     "text": "If you go now, you go in the dark, with only those who will follow you. If you wait, all your men will be there. But he will have his guns at the mouth of the gorge."
+    },
+    {
+     "picture": "narrai2_story_4",
+     "text": "You are the Rani. Decide."
+    }
+   ]
+  }
+ ]
+}
