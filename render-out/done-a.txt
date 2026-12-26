@@ -573,3 +573,4 @@ OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ahmednagar_murad_
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr13_truth_3
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr12_truth_3
 OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft gagron_truth_1 gagron_truth_2 gagron_truth_3 gagron_truth_4
+OVER=.6 python3 tools/blender/story_durgavati.py render-out/story_draft narrai_story_2 narrai_story_3 narrai_story_4 narrai_truth_1
