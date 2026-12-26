@@ -854,6 +854,90 @@ export const UNITS = {
     brief: 'His voice holds the army together.',
     desc: 'His voice holds the army together. Frightened men take courage near him, and those who run turn round.',
   },
+  shivajiraja: {
+    name: 'Chhatrapati Shivaji Maharaj', art: 'shivaji', hp: 760, atk: 19, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    brief: 'The crowned king. If he is carried from the field, all is lost.',
+    desc: 'A crowned king since last summer. If he is carried from the field, all is lost. His wounds heal slowly away from the fight.',
+  },
+  muhammadkhan: {
+    name: 'Muhammad Khan', art: 'guardsman', hp: 520, atk: 17, armor: 4, range: 0.6, cooldown: 1.3, speed: 2.6, los: 8, pop: 1, hero: true, flees: true, // he was spared
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
+    brief: 'He holds Ponda for Bijapur, and holds it well.',
+    desc: 'Commander of Ponda for Bijapur. He knows where men dig, and he is always at the wall that is in danger.',
+  },
+  axeman: {
+    name: 'Man with an Axe', art: 'mavala', hp: 60, atk: 7, armor: 0, range: 0.5, cooldown: 1.5, speed: 3, los: 6, pop: 1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
+    brief: 'Cuts wood, and closes a road with trees.',
+    desc: 'Cuts wood in the forest by himself when he stands there. On the mountain road he fells trees across the way.',
+  },
+  narahari: {
+    name: 'Narahari Rudra', art: 'annajidatto', hp: 460, atk: 15, armor: 2, range: 0.6, cooldown: 1.2, speed: 2.7, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { cav: 1.3 },
+    brief: 'He was left behind to take Vellore.',
+    desc: 'The officer whom Chhatrapati Shivaji Maharaj left behind with some thousand men to take Vellore. If he is carried from the field, the siege is over.',
+  },
+  abdullahkhan: {
+    name: 'Abdullah Khan', art: 'guardsman', hp: 600, atk: 16, armor: 4, range: 0.6, cooldown: 1.3, speed: 2.4, los: 8, pop: 1, hero: true, flees: 0.1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
+    brief: 'He holds Vellore for Bijapur.',
+    desc: 'He holds Vellore for Bijapur, behind his deep ditch. He waits for help that does not come.',
+  },
+  shivajiraider: {
+    name: 'Chhatrapati Shivaji Maharaj', art: 'shivajirides', hp: 760, atk: 19, armor: 3, range: 0.7, cooldown: 1.3, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'The king on horseback. If he is carried from the field, all is lost.',
+    desc: 'The king on horseback, on his last campaign. If he is carried from the field, all is lost.',
+  },
+  bahirji: {
+    name: 'Bahirji Naik', art: 'marathahorse', hp: 380, atk: 13, armor: 2, range: 0.6, cooldown: 1.2, speed: 4.2, los: 13, pop: 1, hero: true, flees: 0.05,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.6 },
+    brief: 'The chief scout. He sees far and finds the paths.',
+    desc: 'Chief scout of Chhatrapati Shivaji Maharaj. He sees farther than all the others. Let him stand where a path is hidden, and he finds it.',
+  },
+  tiredrider: {
+    name: 'Tired Rider', art: 'marathahorse', hp: 84, atk: 10, range: 0.6, cooldown: 1.4, speed: 2.2, los: 7, pop: 1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8, gun: 2 },
+    brief: 'His horse has gone for days. It is slow now.',
+    desc: 'He has been in the saddle for days, and his horse is slow now. The horses of the enemy are fresh: do not try to outrun them.',
+  },
+  sidhoji: {
+    name: 'Sidhoji Nimbalkar', art: 'marathahorse', hp: 520, atk: 17, armor: 3, range: 0.7, cooldown: 1.3, speed: 3.9, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'He holds the rear against Ranmast Khan.',
+    desc: 'He has turned his men round to hold Ranmast Khan, so that the others can ride on.',
+  },
+  ranmastkhan: {
+    name: 'Ranmast Khan', art: 'savar', hp: 620, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 8, pop: 1, hero: true, flees: 0.1,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'He follows the column for the emperor.',
+    desc: 'An officer of Padshah Aurangzeb. He follows the track of the oxen and does not give up.',
+  },
+  jalnaload: {
+    name: 'Load from Jalna', art: 'supplycart', unarmed: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 0.36, los: 4, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.36, space: 0.6, bonus: {},
+    brief: 'Slow. Leave it behind, and they stop for it.',
+    desc: 'Gold and cloth from Jalna, and very slow. Leave it behind, and the pursuers stop to gather it up.',
+  },
+  jinjicart: {
+    name: 'Cart from Jinji', art: 'supplycart', unarmed: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.60, space: 1.1, bonus: {},
+    brief: 'Rice, stone and wood for the camp.',
+    desc: 'Rice, stone and wood for the camp, and two more men. Do not leave it alone when the enemy is near.',
+  },
+  grainbearer: { // he carries food into a besieged fort by night; nobody strikes him, he is caught
+    name: 'Grain for Vellore', art: 'villager', unarmed: true, hp: 60, atk: 0, range: 0.5, cooldown: 9, speed: 2.1, los: 4, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
+    brief: 'Catch him before he reaches the gate.',
+    desc: 'He carries a sack of rice to the fort by night. Come close to him, and the rice is yours.',
+  },
+  miner: {
+    name: 'Miner', art: 'mavala', hp: 66, atk: 6, armor: 0, range: 0.5, cooldown: 1.5, speed: 2.7, los: 6, pop: 1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
+    brief: 'Digs, raises a bank, fills the ditch.',
+    desc: 'Works by himself where he stands before the wall: he digs, raises a bank of earth and fills the ditch.',
+  },
   camelgun: {
     name: 'Camel Gun', art: 'mughalbow', hp: 110, atk: 26, armor: 1, range: 7.5, cooldown: 5, speed: 2.2, los: 9, pop: 2,
     cls: 'archer', cost: {}, time: 1, radius: 0.42, space: 0.75, projectile: 'ball', sound: 'matchlock', bonus: { cav: 1.4 },
@@ -1387,6 +1471,18 @@ export const BUILDINGS = {
 export const BATTLE_TIME = { town: 90, house: 16, storehouse: 22, farm: 14, barracks: 35, range: 35, stable: 40, elephantpen: 50, market: 30, tower: 35, malik: 100, gate_x: 30, gate_y: 30 };
 BUILDINGS.trench_y = { ...BUILDINGS.trench_x };
 BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
+// What a siege leaves before a wall (Ponda): ladders, a dry ditch, a bank of earth. _e: the wall runs along y and is climbed from the side of the larger x; _n: along x, from the smaller y. _a and _b: the closed ends of a row.
+{
+  const piece = (id, name, size, walkable, brief) => { BUILDINGS[id] = { name, sight: id, size, hp: 300, cost: {}, time: 10, los: 1, armor: 9, passive: true, walkable, brief, desc: brief }; };
+  for (const w of ['e', 'n']) {
+    piece(`ladder_${w}`, 'Ladder', 1, true, 'One man after the other climbs up here.'); piece(`ladder_${w}_fall`, 'Broken Ladder', 1, true, 'It was thrown down from the wall.');
+    for (const end of ['', '_a', '_b', '_c']) { // _c: a middle piece without baskets and spades
+      if (end !== '_c') { piece(`ditch_${w}${end}`, 'Ditch', 2, true, 'A dry ditch. No ladder stands in it before it is filled.'); piece(`ditch_${w}_full${end}`, 'Filled Ditch', 2, true, 'Filled with branches and earth. The way to the wall is open.'); }
+      piece(`bank_${w}1${end}`, 'Bank of Earth', 2, true, 'The miners have only just begun.'); piece(`bank_${w}2${end}`, 'Bank of Earth', 2, false, 'It grows. It reaches to the waist.'); piece(`bank_${w}${end}`, 'Bank of Earth', 2, false, 'Behind it nobody on the wall can see you.');
+    }
+  }
+  piece('ladder_burnt', 'Burnt Ladder', 1, true, 'They came out by night and burned it.');
+}
 for (const table of [UNITS, BUILDINGS]) for (const d of Object.values(table)) if (d.brief) Object.defineProperty(d, 'brief', { enumerable: false }); // brief: the desc in two short lines, for the panel. A mission that copies a unit and gives it its own desc does not take the brief along.
 export const nameOf = (type, age) => (BUILDINGS[type].names && BUILDINGS[type].names[age]) || BUILDINGS[type].name;
 export const costOf = (type, age) => (BUILDINGS[type].costs && BUILDINGS[type].costs[age]) || BUILDINGS[type].cost;
