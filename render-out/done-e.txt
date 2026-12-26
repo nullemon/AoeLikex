@@ -651,3 +651,4 @@ mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-o
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villagerw:0
 AGAIN=2 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story varkala_truth_3
 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1298-1307/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story bareearth_story_2
