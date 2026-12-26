@@ -7,10 +7,14 @@ export const TILE_W = 64;
 export const TILE_H = 32;
 export const MAP_SIZE = 72; // of the battles; an open match can be on wider land
 export const LANDS = [100, 128, 152]; // small, medium, large (72, 100 and 128 until 25 December; saved games of those sizes still open)
-export const POP_CAP = 120; // people of one side in an open match; a battle says `most` if it wants another number than 60
+export const POP_CAP = 250; // the most people one side can ever have in an open match
+// How many people a kingdom can hold in each age of an open match, and with the Great Capital (js/improve.js). Houses and the Royal Hall give the room.
+// A battle says `most` if it wants another number than 60.
+export const POP_AGE = { 1: 100, 2: 125, 3: 150, 4: 200 };
 
 export const RES = ['food', 'wood', 'stone', 'iron'];
-export const RES_LABEL = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Iron' };
+export const RES_LABEL = { food: 'Food', wood: 'Wood', stone: 'Stone', iron: 'Gold' }; // the fourth is gold for the player; its key in code and in saved games stays `iron`
+export const resWord = (k) => (RES_LABEL[k] || k).toLowerCase();
 
 // The ages, and what it takes to reach each. An advance stands in the Royal Hall's queue like a unit, under the key 'age2'.
 export const AGES = {
@@ -60,7 +64,7 @@ export const UNITS = {
     name: 'Villager', hp: 30, atk: 3, range: 0.5, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
     cls: 'villager', cost: { food: 50 }, time: 12, radius: 0.28, /* room it keeps from others */ space: 0.34,
     brief: 'Gathers goods, builds and repairs.',
-    desc: 'Gathers food, wood, stone and iron. Builds and repairs.',
+    desc: 'Gathers food, wood, stone and gold. Builds and repairs.',
   },
   spearman: {
     name: 'Spearman', hp: 55, atk: 5, range: 0.6, cooldown: 1.6, speed: 2.3, los: 5, pop: 1,
@@ -1187,62 +1191,68 @@ export const UNITS = {
 
 export const BUILDINGS = {
   town: {
-    name: 'Royal Hall', size: 4, room: 15, hp: 1600, cost: { wood: 300, stone: 200 }, time: 90, los: 9,
+    name: 'Royal Hall', size: 4, room: 15, hp: 1600, cost: { wood: 300, stone: 200 }, time: 150, los: 9,
     pop: 10, pops: { 2: 15, 3: 20, 4: 20 }, dropsite: true, trains: ['villager'], atk: 6, range: 6, cooldown: 2, armor: 3, reach: { 3: 6.5, 4: 7 }, volley: { 2: 2, 3: 2, 4: 3 },
     brief: 'The heart of your kingdom. Trains villagers.',
     desc: 'The heart of your kingdom. Trains villagers, and they can bring everything here.',
   },
   house: {
-    name: 'House', size: 2, hp: 250, cost: { wood: 30 }, time: 16, los: 3, pop: 5, /* larger families in larger houses, by age */ pops: { 2: 7, 3: 9, 4: 10 }, armor: 1,
+    name: 'House', size: 2, hp: 250, cost: { wood: 30 }, time: 25, los: 3, pop: 5, /* larger families in larger houses, by age */ pops: { 2: 7, 3: 9, 4: 10 }, armor: 1,
     brief: 'Room for more people, and more in each new age.',
     desc: 'Room for more people: 5 in the first age, 7, 9 and 10 in the later ones.',
   },
   storehouse: {
-    name: 'Storehouse', size: 2, hp: 350, cost: { wood: 80 }, time: 22, los: 4, dropsite: true, armor: 1,
+    name: 'Storehouse', size: 2, hp: 350, cost: { wood: 80 }, time: 30, los: 4, dropsite: true, armor: 1,
     brief: 'Villagers bring goods here. Build it near trees.',
-    desc: 'Villagers bring wood, stone, iron and food here. Build it near trees and stone.',
+    desc: 'Villagers bring wood, stone, gold and food here. Build it near trees and stone.',
   },
   farm: {
-    name: 'Rice Field', size: 3, hp: 120, cost: { wood: 60 }, time: 14, los: 2, walkable: true, food: 400,
+    name: 'Rice Field', size: 3, hp: 120, cost: { wood: 60 }, time: 20, los: 2, walkable: true, food: 400,
     brief: 'One villager harvests rice until it is used up.',
     desc: 'One villager harvests rice here until the field is used up.',
   },
   barracks: {
-    name: 'Barracks', size: 3, hp: 700, cost: { wood: 150 }, time: 35, los: 5, armor: 2,
+    name: 'Barracks', size: 3, hp: 700, cost: { wood: 150 }, time: 50, los: 5, armor: 2,
     trains: ['spearman', 'swordsman', 'guardsman', 'cholaguard', 'matchlockman', 'khandait', 'pattabaz'],
     desc: 'Trains foot soldiers.',
   },
   range: {
-    name: 'Archery Yard', size: 3, hp: 650, cost: { wood: 150, stone: 30 }, time: 35, los: 5, armor: 2,
+    name: 'Archery Yard', size: 3, hp: 650, cost: { wood: 150, stone: 30 }, time: 50, los: 5, armor: 2,
     trains: ['archer', 'longbowman'],
     desc: 'Trains archers.',
   },
   stable: {
-    name: 'Stable', size: 3, hp: 700, cost: { wood: 180, stone: 50 }, time: 40, los: 5, armor: 2,
+    name: 'Stable', size: 3, hp: 700, cost: { wood: 180, stone: 50 }, time: 55, los: 5, armor: 2,
     trains: ['horseman', 'chariot', 'rajput', 'savar'],
     brief: 'Trains horsemen, and chariots in the early ages.',
     desc: 'Trains horsemen, and war chariots before the Kila Age.',
   },
   elephantpen: {
-    name: 'Elephant Yard', size: 4, hp: 900, cost: { wood: 200, stone: 100 }, time: 50, los: 5, armor: 2,
+    name: 'Elephant Yard', size: 4, hp: 900, cost: { wood: 200, stone: 100 }, time: 70, los: 5, armor: 2,
     trains: ['elephant', 'warelephant', 'cannon', 'mahashila', 'rathamusala', 'thrower'],
     brief: 'Elephants and cannon to break walls.',
     desc: 'War elephants, stone throwers and cannon. They break walls.',
   },
   market: {
-    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true,
+    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, size: 3, hp: 450, cost: { wood: 120 }, time: 40, los: 5, armor: 1, trades: true,
     brief: 'Sell what you can spare. Buy what you lack.',
     desc: 'Sell what you have too much of and buy what you lack.',
   },
   tower: {
-    name: 'Watchtower', size: 2, room: 5, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
+    name: 'Archer Tower', size: 2, room: 5, hp: 500, cost: { wood: 50, stone: 120 }, time: 70, los: 9, armor: 3,
     atk: 7, range: 7, cooldown: 1.8, reach: { 2: 7.5, 3: 8, 4: 9 }, volley: { 2: 2, 3: 2, 4: 3 },
     brief: 'Shoots arrows at enemies inside the ring.',
     desc: 'Shoots arrows at every enemy inside the ring. Each new age brings more archers, who shoot further.',
   },
+  // It only sees. lowly: soldiers and the rival's waves turn to it last, and it does not keep a beaten kingdom alive. watch: it tells its owner when enemies come into sight (js/game.js, lookouts).
+  lookout: {
+    name: 'Watchtower', size: 1, hp: 90, cost: { wood: 25 }, time: 10, los: 12.5, lowly: true, watch: true,
+    brief: 'Sees far and warns you. It cannot shoot.',
+    desc: 'A man on a high platform sees far and warns you when enemies come near. It cannot shoot, is built in a moment and is easily broken.',
+  },
   // own: only some kingdoms build it (js/kingdoms.js); only: one in the whole match, for the first who builds it; turns: it is aimed and fired by js/fortworks.js, which holds for soldiers and machines, never buildings
   malik: {
-    name: 'Malik-e-Maidan', size: 3, age: 4, own: true, only: true, turns: true, hp: 700, cost: { wood: 150, stone: 300, iron: 350 }, time: 100, los: 12, armor: 5,
+    name: 'Malik-e-Maidan', size: 3, age: 4, own: true, only: true, turns: true, hp: 700, cost: { wood: 150, stone: 300, iron: 350 }, time: 140, los: 12, armor: 5,
     atk: 80, range: 12, cooldown: 18, projectile: 'ball', sound: 'greatgun', splash: 2.1, bonus: { gun: 2, elephant: 1.6 },
     brief: 'Shoots far, loads slowly.', // on the panel, where one line is left
     desc: 'The great gun cast at Ahmadnagar in 1549. Fires far into crowds and at machines, but turns and loads very slowly, cannot be moved, and cannot hit who stands close.',
@@ -1258,7 +1268,7 @@ export const BUILDINGS = {
   // w, h: tiles along the two sides of the map, where a building is not square. door: which of them the owner's people can walk through
   gate_x: {
     name: 'City Gate', names: { 1: 'Bamboo Gate', 3: 'Granite Gate', 4: 'Red Fort Gate' }, size: 4, w: 4, h: 1, door: [1, 2], hp: 900, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
-    cost: { wood: 50, stone: 60 }, costs: { 1: { wood: 60 }, 3: { wood: 40, stone: 100 }, 4: { wood: 40, stone: 130 } }, time: 30, los: 3, armor: 4, armors: { 1: 2 }, passive: true,
+    cost: { wood: 50, stone: 60 }, costs: { 1: { wood: 60 }, 3: { wood: 40, stone: 100 }, 4: { wood: 40, stone: 130 } }, time: 40, los: 3, armor: 4, armors: { 1: 2 }, passive: true,
     brief: 'Opens for your people. Enemies must break it.',
     desc: 'Opens for your own people. Enemies must break it. You can put it into a wall.',
   },
@@ -1330,6 +1340,9 @@ export const BUILDINGS = {
     desc: 'Keep it standing for eight minutes and you win. Enemy soldiers close to it stop the clock.',
   },
 };
+// How long one worker builds, in seconds. Two workers take half the time, four a quarter, and so on, for everything (doBuild in js/game.js).
+// The battles of the campaigns were balanced with the older, shorter times and keep them: BATTLE_TIME.
+export const BATTLE_TIME = { town: 90, house: 16, storehouse: 22, farm: 14, barracks: 35, range: 35, stable: 40, elephantpen: 50, market: 30, tower: 35, malik: 100, gate_x: 30, gate_y: 30 };
 BUILDINGS.trench_y = { ...BUILDINGS.trench_x };
 BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
 for (const table of [UNITS, BUILDINGS]) for (const d of Object.values(table)) if (d.brief) Object.defineProperty(d, 'brief', { enumerable: false }); // brief: the desc in two short lines, for the panel. A mission that copies a unit and gives it its own desc does not take the brief along.
@@ -1342,7 +1355,7 @@ export const volleyOf = (type, age) => (BUILDINGS[type].volley && BUILDINGS[type
 export const popOf = (type, age) => (BUILDINGS[type].pops && BUILDINGS[type].pops[age]) || BUILDINGS[type].pop || 0; // how many people it has room for (open matches)
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
-export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 'range', 'stable', 'elephantpen', 'tower', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
+export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'barracks', 'range', 'stable', 'elephantpen', 'lookout', 'tower', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;
@@ -1353,7 +1366,7 @@ export const NODES = {
   tree: { name: 'Sal Tree', res: 'wood', amount: 100, blocks: true },
   berry: { name: 'Fruit Grove', res: 'food', amount: 200, blocks: true },
   stone: { name: 'Stone Quarry', res: 'stone', amount: 350, blocks: true },
-  iron: { name: 'Iron Ore', res: 'iron', amount: 600, blocks: true },
+  iron: { name: 'Gold Rock', res: 'iron', amount: 600, blocks: true },
 };
 
 export const GATHER_RATE = { food: 0.85, wood: 0.75, stone: 0.65, iron: 0.65 };
