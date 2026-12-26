@@ -894,3 +894,4 @@ mkdir -p render-out/boats3 && for w in rivghurab:5; do SAMPLES=12 python3 tools/
 mkdir -p render-out/tallgrass && SAMPLES=32 THREADS=4 python3 tools/blender/tallgrass.py render-out/tallgrass kans 2
 mkdir -p render-out/tallgrass && SAMPLES=32 THREADS=4 python3 tools/blender/tallgrass.py render-out/tallgrass meadow 3
 mkdir -p render-out/tallgrass && SAMPLES=32 THREADS=4 python3 tools/blender/tallgrass.py render-out/tallgrass straw 4
+mkdir -p render-out/rajaraja && python3 tools/blender/footheroes.py render-out/rajaraja rajaraja:1
