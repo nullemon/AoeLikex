@@ -1,0 +1,6 @@
+C:\Users\Admin\Downloads\Age of India\AoeLikex\tools\blender\hallcourt.py:284: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new('part_' + tag); m.use_nodes = True; N = m.node_tree.nodes; N.clear(); o, e = N.new('ShaderNodeOutputMaterial'), N.new('ShaderNodeEmission'); e.inputs[0].default_value = (*c, 1); m.node_tree.links.new(e.outputs[0], o.inputs[0]); mats[tag] = m
+00:01.672  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+aoi_gpu: rendering on OPTIX ['NVIDIA GeForce RTX 4060 Laptop GPU']
+00:04.813  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt_mend\_px53644.png'
+done sabha_a3_front (597, 385)
