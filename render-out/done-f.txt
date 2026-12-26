@@ -552,3 +552,4 @@ mkdir -p render-out/heroes && python3 tools/blender/fallen.py render-out/heroes 
 mkdir -p render-out/ikhlaskhan && python3 tools/blender/heroes.py render-out/ikhlaskhan ikhlaskhan:2
 mkdir -p render-out/prataprao && python3 tools/blender/heroes.py render-out/prataprao prataprao:4
 mkdir -p render-out/daudkhan && python3 tools/blender/heroes.py render-out/daudkhan daudkhan:0
+mkdir -p render-out/daudkhan && python3 tools/blender/heroes.py render-out/daudkhan daudkhan:6
