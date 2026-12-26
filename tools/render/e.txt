@@ -608,9 +608,6 @@ mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-o
 mkdir -p render-out/gold_villager && python3 tools/blender/pixel_art.py render-out/gold_villager villagerw:6
 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1398-1407/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
 THREADS=2 python3 tools/blender/start_flock.py render-out/startflock2 wide:186-221
-mkdir -p render-out/chola_a && FR=0,1,2,3,4,5,6,7,8,9,10,11 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_a cholaship:1 > render-out/chola_a/cholaship-1.log 2>&1
-mkdir -p render-out/chola_b && FR=12,13,14,15,16,17,18,19,20,21,22,23 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_b cholaship:2 > render-out/chola_b/cholaship-2.log 2>&1
-mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:3 > render-out/boats3/englishship-3.log 2>&1
 mkdir -p render-out/rajaraja && python3 tools/blender/footheroes.py render-out/rajaraja rajaraja:4
 mkdir -p render-out/cholasailor && python3 tools/blender/footheroes.py render-out/cholasailor cholasailor:5
 AGAIN=2 OVER=1.5 python3 tools/blender/story_marthanda.py render-out/story varkala_truth_3
@@ -618,3 +615,7 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py rende
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story granaries_story_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story risthal_story_2
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_gupta.py render-out/story sondani_story_2
+CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1361-1367/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road # again
+mkdir -p render-out/chola_a && FR=0,1,2,3,4,5,6,7,8,9,10,11 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_a cholaship:1 > render-out/chola_a/cholaship-1.log 2>&1
+mkdir -p render-out/chola_b && FR=12,13,14,15,16,17,18,19,20,21,22,23 SAMPLES=12 python3 tools/blender/boats.py render-out/chola_b cholaship:2 > render-out/chola_b/cholaship-2.log 2>&1
+mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:3 > render-out/boats3/englishship-3.log 2>&1
