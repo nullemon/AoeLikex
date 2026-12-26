@@ -189,7 +189,36 @@ def ferry(pos, t):
     """The ferry of the opening film (opening_river.Ferry with LIVE: the boatman who really poles, the woman on the thwart, their hands) set on this river: it crosses at the place t of the course, .9 m a second, at picture 1344 it is in mid-stream."""
     import __main__ as P; from mathutils import Matrix; keep_ = list(sys.argv); os.environ.setdefault('LIVE', '1'); sys.argv = [keep_[0], 'draw', keep_[1] if len(keep_) > 1 else '.', 'river', '0']
     import opening_river as OR, opening_land as LA; sys.argv = keep_; before = set(bpy.data.objects); f = OR.Ferry(LA.stuffs()); p, d = pos(t), pos(t + 6) - pos(t - 6); a = math.atan2(-d[0], d[1]); x0, y0, h, _ = f.course(1344 / 24)
-    root = P.joint(None, (0, 0, 0)); root.matrix_world = Matrix.Translation((p[0], p[1], P.RIVER + .02)) @ Matrix.Rotation(a - h, 4, 'Z') @ Matrix.Translation((-x0, -y0, 0)); [setattr(o, 'parent', root) for o in bpy.data.objects if o not in before and o.parent is None and o is not root]; return f
+    root = P.joint(None, (0, 0, 0)); o_ = float(os.environ.get('FERRY_SIDE', -16.)) * np.array((d[1], -d[0])) / np.hypot(*d); root.matrix_world = Matrix.Translation((p[0] + o_[0], p[1] + o_[1], P.RIVER + .02)) @ Matrix.Rotation(a - h, 4, 'Z') @ Matrix.Translation((-x0, -y0, 0)); [setattr(o, 'parent', root) for o in bpy.data.objects if o not in before and o.parent is None and o is not root]; return f
+
+
+def layer(path, name, which, n, fps, fer, root, pos, t0, t1, J, V):
+    """One boat under way as a layer of its own for the page (as the birds are): each picture is rendered twice in a small window that goes with the boat, with it and without it, and what differs is kept:
+    the boat, its people, its reflection and its wake, see-through elsewhere; where a tree or a moored boat stands before it nothing differs, so it passes behind them by itself.
+    LAYER=ferry MARCH=0-1919/1920@24 EVERY=2 ... pavilion.py out march:land,city   writes out/<name>_wide-NNNN.png (NNNN counts the pictures drawn) and out/<name>_wide.json for tools/pack_flock.py."""
+    import __main__ as P, json, time; from PIL import Image; from scipy import ndimage as ND; from bpy_extras.object_utils import world_to_camera_view as seen; from mathutils import Matrix, Euler, Vector
+    s = bpy.context.scene; r = s.render; W, H = r.resolution_x, r.resolution_y; ev = int(os.environ.get('EVERY', 2)); ks = [k for k in which if k % ev == 0]; out = os.path.dirname(path); view = 'tall' if P.TALL else 'wide'; cw, ch = (112, 88) if name == 'ferry' else (112, 168)
+    kids = lambda o: [o] + [q for c in o.children for q in kids(c)]; isf = name == 'ferry'; mine, other = (kids(fer.J.parent), kids(root)) if isf else (kids(root), kids(fer.J.parent) if fer else []); at = []; tmp = os.path.join(out, '_%s%d' % (name, os.getpid())); r.image_settings.file_format = 'PNG'
+    for o in other: o.hide_render = True      # the other boat is never in these pictures
+    for i, k in enumerate(range(0, n, ev)):
+        us = P.sail(k); v = (k / fps / P.ROUND) % 1; w = TAU * v; t = t0 + (t1 - t0) * us; p, d = pos(t), pos(t + 6) - pos(t - 6); side = np.array((d[1], -d[0])) / np.hypot(*d) * (14 + 9 * math.sin(us * 5)); w2 = TAU * k / fps
+        kf = k if k <= 2880 else 2880 + 72 * (1 - math.exp(-(k - 2880) / 72))      # after two minutes the ferry is across: it runs out and lies at the far landing
+        if isf: x, y, h, _ = fer.course(kf / 24); c = fer.J.parent.matrix_world @ Vector((x, y, .6))
+        else: c = Vector((p[0] + side[0], p[1] + side[1], P.RIVER + 2.2))
+        q = seen(s, s.camera, c); x0, y0 = round(q.x * W - cw / 2), round((1 - q.y) * H - ch * .42); at.append((x0, y0)); f = os.path.join(out, '%s_%s-%04d.png' % (name, view, i))
+        if k not in ks or os.path.exists(f) or x0 < 0 or y0 < 0 or x0 + cw > W or y0 + ch > H: continue
+        z = time.time(); r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0 / W, (x0 + cw) / W, 1 - (y0 + ch) / H, 1 - y0 / H
+        for q_ in V: q_.outputs[0].default_value = v
+        for b, e, h0, hh in J: b.rotation_euler = (e[0] + R(2.8) * math.sin(3 * w + hh), e[1] + R(1.2) * math.sin(2 * w + hh * 2), e[2] + R(.8) * math.sin(w + hh)); b.location.z = h0 + .06 * math.sin(2 * w + hh * 1.7)
+        if isf: fer.to(kf)
+        else: root.matrix_world = Matrix.Translation((p[0] + side[0], p[1] + side[1], .03 * math.sin(w2 / 2.6))) @ Euler((R(1.4) * math.sin(w2 / 3.7), R(.7) * math.sin(w2 / 2.9), math.atan2(d[1], d[0]))).to_matrix().to_4x4()
+        pic = []
+        for on in (1, 0):
+            for o in mine: o.hide_render = not on
+            P.wake_at(p[0] + side[0], p[1] + side[1], math.atan2(d[1], d[0]), float(on and not isf)); bpy.context.view_layer.update(); r.filepath = tmp + '%d.png' % on; bpy.ops.render.render(write_still=True); pic.append(np.asarray(Image.open(r.filepath).convert('RGB'), float) / 255)
+        df = np.abs(pic[0] - pic[1]).max(2); a = np.clip((ND.gaussian_filter(df, .7) - .012) / .05, 0, 1); a = np.maximum(a, np.clip((ND.gaussian_filter(a, 1.6) - .25) * 2, 0, 1) * (df > .004)); Image.fromarray((np.dstack([pic[0], a]) * 255 + .5).astype(np.uint8)).save(f); print(name, i, k, round(time.time() - z), 's', flush=True)
+    for o in mine: o.hide_render = False
+    [os.path.exists(tmp + '%d.png' % q) and os.remove(tmp + '%d.png' % q) for q in (0, 1)]; json.dump(dict(view=view, picture=(W, H), cell=(cw, ch), fps=fps / ev, count=len(at), at=at), open(os.path.join(out, '%s_%s.json' % (name, view)), 'w'))
 
 
 def march(path):
@@ -201,7 +230,9 @@ def march(path):
     before = set(bpy.data.objects); root = P.joint(None, (0, 0, 0))
     if not alone: P.boat(0, 0, 14, 0, 77, True, False, 3); new = [o for o in bpy.data.objects if o not in before]; j = P.BOATS.pop(); j.location = (0, 0, j.location.z); [setattr(o, 'parent', root) for o in new if o.parent is None and o is not root]
     if 1: P.haze(4600., '#9fabbb', '#f0cda2', 220., P.RIVER, 16., .30, .66, focus=6.); V = [q for m in bpy.data.materials if m.use_nodes for q in m.node_tree.nodes if q.name.startswith('moment')]
-    fer = ferry(pos, t0 + float(os.environ.get('FERRY_AT', .80)) * (t1 - t0)) if os.environ.get('FERRY', '1') != '0' and not alone else None; s.frame_set(1)
+    fer = ferry(pos, t0 + float(os.environ.get('FERRY_AT', .75)) * (t1 - t0)) if os.environ.get('FERRY', '1') != '0' and not alone else None; s.frame_set(1)
+    lay = os.environ.get('LAYER')      # LAYER=ferry or sail: not the window, but that boat alone as see-through pictures (see layer below)
+    if lay: return layer(path, lay, which, n, fps, fer, root, pos, t0, t1, J, V)
     for k in which:
         f = '%s-%04d.png' % (path, k)
         if os.path.exists(f): continue

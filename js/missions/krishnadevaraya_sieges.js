@@ -132,7 +132,7 @@ export const udayagiri = {
     if (g.task.end === 'grain') return ['The fort is full', 'So much grain had come in by the northern slope that they could laugh at any siege. Put men on both paths, and keep them there.'];
     if (g.task.end === 'cutters') return ['No stonecutters are left', 'The stonecutters were gone, and the mountain was as steep as before. Give them shields before you give them orders.'];
     if (g.task.end === 'spent') return ['Too few are left', 'Nobody was left to hold a shield. Let the wounded rest in the camp, and send others in their place.'];
-    return ['The Emperor has fallen', 'An emperor is not needed where stones fall. Let him watch from below.'];
+    return ['The Emperor is wounded and carried away', 'An emperor is not needed where stones fall. Let him watch from below.'];
   },
 };
 
@@ -268,7 +268,7 @@ export const kondavidu = {
     if (g.task.end === 'door') return ['The door is shut again', 'Those who went in were too few, and nobody came after them. Send enough swords round the hill, and keep the watch looking west.'];
     if (g.task.end === 'home') return ['The army goes home', 'The men had run against the wall for weeks, and no pay had come. Put riders on the western road, and bring every chest into the camp.'];
     if (g.task.end === 'spent') return ['Too few are left', 'The wall had won again. Do not send the men against it; hold the ditch, and let Timmarasu ask.'];
-    return ['The Emperor has fallen', 'The emperor had gone in with the first men. Keep him behind the swords, in the dark as by day.'];
+    return ['The Emperor is wounded and carried away', 'The emperor had gone in with the first men. Keep him behind the swords, in the dark as by day.'];
   },
 };
 
@@ -403,7 +403,7 @@ export const raichur = {
     if (g.over === 'victory') return ['Raichur opens its gate', 'The people of Raichur kept their houses and their goods. The emperor had given his word, and now he had to make his soldiers keep it.'];
     if (g.task.end === 'few') return ['Too few are left', 'The battle was won, but too few were left to take a city. Draw the fire of the guns with a few men, not with the whole army.'];
     if (g.task.end === 'wall') return ['The wall has held', 'The archers on the wall had shot down whoever came near. Let the long guns clear the wall first, and keep the horsemen of the fort away from them.'];
-    if (g.task.end === 'king') return ['The Emperor has fallen', 'The emperor had ridden in before the guns were silent. He turns a battle when he comes at the right moment, not at the first.'];
+    if (g.task.end === 'king') return ['The Emperor is wounded and carried away', 'The emperor had ridden in before the guns were silent. He turns a battle when he comes at the right moment, not at the first.'];
     return ['The field belongs to Bijapur', 'The guns had time to load again, and the field belonged to Bijapur. Wait until all the guns have fired, then do not wait at all.'];
   },
 };

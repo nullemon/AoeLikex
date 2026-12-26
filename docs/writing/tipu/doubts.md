@@ -2,6 +2,95 @@
 
 Weakest first. A second reader should start here and check the numbers against the pages named. "(m)" everywhere in these files means: from memory of a book that could not be opened today.
 
+## FOR THE SECOND READER: every fact that rests on memory, in one list
+
+Each line below is marked **(m)** in `campaign.md` or `figures.md`, or "from memory" in the `unsure` lists of `tipu.json` and `bednore.json`. None was checked against a book or a page in this work. Books meant: Wilks, *Historical Sketches of the South of India*; Dirom, *Narrative of the Campaign in India* (1793); Fortescue; Grant Duff; Mohibbul Hasan, *History of Tipu Sultan*. **Bold** = the text for the screen or the idea of a battle depends on it.
+
+**All battles**
+1. Mysore's guns were drawn by oxen of a strong breed kept by Nawab Haidar Ali and Tipu Sultan (later called Amrit Mahal), and moved faster than the Company's. (Not shown and not in any text since the revision.)
+2. Elephants were used to push or draw heavy guns in Indian armies of the time, Mysore's among them. **Asked to check: not confirmed.** Wikipedia has it only for Lord Cornwallis in 1791. Nothing in the plan rests on it.
+3. At Pollilur and Sathyamangalam the Company lost guns because its draught cattle were shot. (Not shown, not told.)
+
+**1 Pollilur**
+4. **Nawab Haidar Ali slipped away from before Sir Hector Munro unnoticed.**
+5. **Tipu Sultan's guns were posted hidden beside the road before the column came.**
+6. Colonel Fletcher joined the day before with the picked companies; about 2,800 men with Colonel Baillie and about 1,000 with Colonel Fletcher; ten guns.
+7. Two powder carts blew up (Wikipedia: ammunition stores, "thought to have been" by a rocket; other books: a cannon ball).
+8. **French officers, Monsieur Lally among them, stopped the killing**; **the prisoners were chained**; "half a day's march" to Sir Hector Munro.
+9. A dry watercourse with banks high enough to hide men.
+10. In the wall painting at Daria Daulat Bagh the Nawab and his son ride elephants; the wall was repainted more than once.
+
+**2 Annagudi**
+11. **The dates 16 to 18 February and the twenty-six hours** (Wikipedia: 18 February only).
+12. Where it was: "near Kumbakonam, on the Kollidam" (Wikipedia: "near Tanjore"). The point 11.00 N 79.40 E is a guess.
+13. **The guides misled Colonel Braithwaite.**
+14. Tipu Sultan's force: 10,000 horse, 10,000 foot, 20 guns, 400 Europeans (the Company's count). (Colonel Braithwaite's numbers are from Wikipedia.)
+15. **Monsieur Lally was from Savoy; his Europeans broke the square; the French officers stopped the killing.**
+16. **Tipu Sultan had the wounded cared for ("Company writers, no friends of his, say so").** Strong and flattering; must be found in Wilks or Mill before it is kept.
+17. The prisoners were freed in 1784.
+18. **Nawab Haidar Ali's death was hidden by his ministers (Purnaiya and Krishna Rao); the camp was near Chittoor.**
+
+**3 Mangalore**
+19. The fort: Portuguese in origin, laterite, near the old harbour where the Gurupura and the Netravati meet behind a sand spit; taken down after the siege.
+20. **An outwork on a hill about a mile off fell in the first days; assaults failed.**
+21. **News of the peace in Europe in July; truce on 2 August 1783; its terms (a market for the garrison).**
+22. **Colonel de Cossigny led the French and took them away**; 300 to 600 French; Monsieur Lally was there.
+23. "Ships came and sailed away again."
+24. Colonel Campbell died on 23 March 1784 ("weeks later"); he was of a Highland regiment; Highland companies were at Pollilur and Mangalore.
+25. Garrison about 1,900 in all by other books; Tipu Sultan's host 60,000 horse, 30,000 foot, 100 guns by Fortescue.
+26. Churches and temples of the town in 1783: the Rosary church near the fort, Milagres, mosques at the harbour, Mangaladevi and Kadri temples farther off.
+
+**4 The Tungabhadra (build only if line 27 is confirmed)**
+27. **He crossed the Tungabhadra in flood, in August 1786, in basket boats and on rafts, which the allies thought impossible.** The whole battle.
+28. **The night attack in several columns that lost their way; the guns opening at daybreak.**
+29. The ford's name (not remembered); basket boats carry eight to twelve men.
+30. Hari Pant Phadke had Tukoji Rao Holkar with him; **Nawab Abdul Hakim Khan fled with the Marathas.**
+31. **Kalopant of Nargund had been promised safety.** Burhan-ud-din led the siege of Nargund in 1785.
+32. All strengths of both sides.
+
+**Bednore (the replacement)**
+33. Where it lies: Nagara, about 13.82 N 75.03 E; about 60 km from the sea, above the Hosangadi pass.
+34. The fort is the Keladi kings' fort on a low hill beside a tank, with the town below; walls stand in part.
+35. Temples of the Keladi time and a mosque in the town.
+(Everything else in that battle is from Wikipedia's one page.)
+
+**5 Sathyamangalam**
+36. **Colonel Floyd's cavalry fought first, on the morning of 13 September; the Sultan's guns fired from across the Bhavani all day.**
+37. **The night march; six guns left behind in all.**
+38. **Burhan-ud-din was killed near Cheyur and was his brother-in-law.**
+39. **He drew off because word came that General Medows was near** (Wikipedia: reinforcements "rescued them").
+40. John Floyd was a lieutenant-colonel of cavalry (Wikipedia: "Captain"); the Company's loss 556.
+41. Thorn hedges round the fields that stop horse; a fort on the north bank and a ford by the town.
+42. **At the Travancore lines he was "nearly lost in the ditch".**
+
+**6 Arakere**
+43. **Lord Cornwallis made his flank march by night in a thunderstorm.**
+44. The ford he wanted, at Kannambadi, about 15 km above the island.
+45. Sayyid Sahib and Qamar-ud-din Khan led the horse.
+46. Strengths: Lord Cornwallis about 20,000 with 10,000 to 15,000 of the Nizam's horse; the Company's books give the day to their own infantry.
+47. **The country people were "sent away with their herds".**
+48. Maratha plunder of villages other than Sringeri.
+49. The Company claimed a few guns taken on the ridge (our goal assumes his guns came off).
+
+**7 The Bound Hedge**
+50. **The moon was bright; the hedge was of thorn, bamboo and prickly plants.**
+51. The columns: about 8,700 men, no guns; the Company lost 535, Mysore about 4,000.
+52. **"Thousands of his soldiers went home"** that night and after.
+53. **Where he was: his tent by a redoubt in the camp; he rode to the island as the centre broke** (Wikipedia: "from his position in the fort").
+54. **The six redoubts, their names and places (Dirom's map, not seen), one of them at a walled prayer ground ("Eadgah redoubt"); which two covered the fords.**
+55. **The Company took about 80 guns in the camp** (our goal lets him save eight).
+56. "Nobody in the camp thought that an army would attack such a place by night."
+57. The princes were eight and ten (Wikipedia: seven and eleven) and came back in 1794.
+58. **The town was plundered on the night of 4 May 1799**, and Colonel Wellesley stopped it the next day; **the family was sent to Vellore**; the child king was five.
+
+**Figures**
+59. What every reference picture shows (none was opened): tiger-head muzzles and striped barrels; the dress in the Pollilur painting.
+60. Monsieur Lally: from Savoy, in Mysore's service from the 1770s to the 1790s; his company of Europeans and men of mixed descent.
+61. That Colonel Braithwaite and Colonel Floyd were later generals; that portraits exist; Nawab Haidar Ali's looks ("heavy, one eye with a cast").
+62. Dress of the Company's cavalry (blue or red short jacket, helmet).
+
+---
+
 ## A. The weakest points
 
 **1. Only one source was read: English Wikipedia, and it is thin here.** archive.org is closed to this session (the request was refused by the network settings; it was not tried another way). So Wilks, Kirmani, Mohibbul Hasan, Fortescue, Wilson's *History of the Madras Army*, Dirom, Beatson and Grant Duff were **not** opened. Wikipedia's pages on six of the seven battles are stubs of four to ten sentences. Everything that makes the battles playable (hours, order of events, the ground in detail, most strengths) is therefore from memory. I believe the outlines; I would not stake a number on them. **Before any text is recorded, somebody must open Hasan's *History of Tipu Sultan* and Wilks.**
@@ -20,7 +109,7 @@ Weakest first. A second reader should start here and check the numbers against t
 
 **8. The raised drawbridge.** Wikipedia says he raised it against the mixed crowd of his own men and the enemy, and "left many of his troops at the mercy of the British". My truth text says only "the Sultan had the drawbridge raised". This is the least kind true fact of that night and I have stated it without softening and without the consequence. A second reader may want the consequence added.
 
-**9. The afterword is mine.** It is not asked for in the model files. It weighs his record in 200 words. Every half-sentence can be attacked from one side or the other. The sentence "no other ruler of his time did as much" (resisting the Company without ever taking its protection) is a judgement: Nawab Haidar Ali, the Marathas until 1803 and the Sikhs until 1849 can be set against it. It can be cut; then the last truth text carries the end alone, which it can.
+**9. (Settled.) The afterword is cut**, by the owner's decision of 26 December: the truth texts say what happened, and we add no judgement. Nothing in the files now weighs his record as a whole.
 
 **10. His title.** The task says "Tipu Sultan", and the texts use that every time, with "the Sultan" after the first mention from 1783 on. But "Sultan" was part of his given name from birth (Wikipedia: named after a saint, Tipu Mastan Aulia), so in battles 1 and 2 "the Sultan" would be wrong and I avoided it; there he is only "Tipu Sultan" or "he", never "the prince", because I am not sure what he was called in his father's army (by memory, "Tipu Sahib"). From 1786 or 1787 he styled himself Padshah (m); Wikipedia puts "Badshah" already at December 1782, which I doubt. The texts never call him Padshah or king.
 
@@ -56,11 +145,11 @@ Battle 7: the bright moon; thorn and bamboo; "thousands of his soldiers went hom
 
 ## D. Choices the owner's rules forced
 
-**D1. The campaign stops seven years before his life does.** The last playable battle is the night of 6 February 1792. The war of 1799 (Seedaseer, Mallavelly, Sultanpet Tope, the storm) is not played. This costs the campaign its most famous rocket fight (Sultanpet Tope, where rockets and musketry threw back a night attack) and the only battles in which he was truly cornered. I think the rule is right for him: his death is the one thing every player knows, and a game that lets you "win" 4 May 1799 would be worse than one that does not show it. But the campaign therefore **ends on a lost battle and a hard peace**, and the true end is one paragraph of text. If the owner wants a brighter last battle, end with battle 6 (the retreat of Lord Cornwallis, 1791) and tell 1792 and 1799 together; the texts would need one more paragraph.
+**D1. The campaign stops seven years before his life does (confirmed by the owner, 26 December).** The last playable battle is the night of 6 February 1792. The war of 1799 (Seedaseer, Mallavelly, Sultanpet Tope, the storm) is not played. This costs the campaign its most famous rocket fight and the only battles in which he was truly cornered. It ends on a battle that history lost. By the owner's rule of the same day the player reaches a goal there (the army and guns on the island at dawn) and wins on screen, and the truth text then says that the battle and the war were lost and what the peace cost. See D13.
 
 **D2. How his death is told.** "He fought at the northern wall among his men and was killed there, forty-seven years old. He was buried the next day beside his father." No wound, no body, no finder, no gate scene; the lost-battle texts never say he fell, only "wounded and carried from the field". The well-known saying about the tiger and the sheep is left out (speech; and Wikipedia gives no source for it). That he refused to leave is kept: it is how his end is remembered, and Wikipedia has it.
 
-**D3. The oxen.** Told in campaign.md. The honest weak point: at Pollilur and Sathyamangalam the Company lost guns because its draught cattle were shot (m). The game shows carts unyoked and teams that trot away; the truth texts say only "guns were left behind". That is silence about a true thing, to keep the rule. It is written here so that nobody thinks it was overlooked.
+**D3. The oxen (changed by the main session, 26 December).** No ox is shown with any gun in any battle: a gun can be struck. Guns stand in place or are hauled by their crews on ropes. This is true for short distances and untrue for the march: Mysore's guns were ox-drawn and were known for it (m). The check for elephants found nothing for Mysore (see the list at the top). The second weak point stays: at Pollilur and Sathyamangalam the Company lost guns because its draught cattle were shot (m). The game shows no cattle at all, and the truth texts say only "guns were left behind". That is silence about a true thing, to keep the rule.
 
 **D4. Holy ground on the land of battle 7.** One of the six redoubts was at a walled prayer ground (the "Eadgah redoubt" of the Company's accounts, m), and it was stormed with loss. The game moves the redoubt 200 m, renames it, and keeps the prayer ground as free ground. The family tomb on the island was used as a camp and hospital by the Company's army in 1792 (m); the land ends at the river so that it never comes into play. The truth text does not mention either. On the land of battle 6 the top of Karighatta hill, which has a temple, is ringed off; in truth the hill was fought over in 1791 and 1792.
 
@@ -80,14 +169,19 @@ Battle 7: the bright moon; thorn and bamboo; "thousands of his soldiers went hom
 
 **D12. No speech.** No quoted words in any text for the screen. The one near-quote is "by the Governor-General's own count", which reports a number.
 
+**D13. Winning on screen what history lost (owner's rule, 26 December).** Three battles are touched. *Sathyamangalam:* the goal (drive Colonel Floyd from the river, take four of six guns) is close to what happened; "four taken" rounds up, since by memory six were left behind and not all taken in fight. Burhan-ud-din no longer has to live for a win: the first plan let the player "do better than history" there, and the won text would then have had to be silent on a death the truth text tells. *Arakere:* the goal (army and guns under the fort, messengers stopped, the enemy gone) is the true outcome of the eleven days, pressed into one battle. That all guns came off the ridge is assumed; by memory the Company claimed a few. *The Bound Hedge:* the weakest of the three. The fort was not entered and his army stood on the island next day, that is true. But "eight guns brought over" and "two forts by the river held until daylight" are better than the night was: by memory most of the camp's guns were taken, and the forts that held out were not all by the river. The won text therefore names the goal and adds "The camp beyond the hedge was gone", and the first words of the truth are "the battle was lost". A reader who knows Dirom may still call the win generous. The honest alternative, if it is wanted: make the goal only "keep one ford open and bring thirty groups over", with no guns in it.
+
+**D14. Bednore as replacement.** It was first left out because its end is the hardest thing in his record of that war: an agreement he held to be broken, and officers who died in his prison. Played to the marching-out and told in full afterwards, it can stand, on the same footing as Annagudi. It must not be given a won text that praises his keeping of his word: ours says only that the garrison "marched out with the honours of war".
+
 ## E. Doubts about the play
 
 - **Seven battles may be one too many of the same enemy.** Five of seven are against the Company's squares. The ideas differ, the pictures do not. Battle 4 is the only change of enemy, and it is the weakest in the sources.
+- **Three battles are won by holding and bringing off** (3, 6, 7), and since the revision 6 and 7 both have "haul the guns away" in them. If that plays alike twice, take the guns out of 7 (see D13).
 - **Three battles are "win by not losing"** (3, 6, 7). Battle 3 has a long quiet part by design. If the truce plays dull, cut it to: breach, the French leave, hold the river mouth for four minutes.
 - **The rocket may be weak fun**: a weapon that misses is hard to like. It must *look* and *sound* frightening, and the "shaken" mark over a square must be unmistakable, or players will leave the rocket men at home. Its numbers (12 tiles, 2-tile scatter, 8 seconds) are guesses for a first test.
 - **Rockets that turn back** on their own men are true to the weapon (blades made them "very unstable") but may feel unfair. Keep the chance small and say it in the hint.
 - **Battle 2's second task** (stop your own men) needs the game to let units keep striking for a moment against the player's will. That is a new rule in `js/game.js` territory, which builders are told not to touch. An honest alternative inside the kit: after the cloth, the square's figures become "unarmed people" (rule 5: the battle is lost if the player's men kill them), and units with an attack order on them simply carry it out unless re-ordered.
-- **Battle 6 asks the player to retreat on purpose.** Players who hold the ridge to the last man will lose and feel cheated unless the opening message and the goal list say very clearly that the ridge is to be given up.
+- **Battle 6 asks the player to retreat on purpose.** The goal list now says so in its first two lines ("while the guns are brought off", "back under the fort in good order"). Whether hauling guns by hand is play or a chore is not known until it is tried.
 - **Battle 7's "men who slip away"** takes soldiers from the player for something he did not do wrong at that spot. It is history (m), and it is the reason he lost; it may still feel like a punishment. Show them walking off with their muskets, not vanishing.
 - **Scale.** One figure stands for 60 to 500 men, different in each battle. The place files must say so.
 - **Length.** Each is planned for 8 to 11 minutes. Battle 3 will be the hardest to keep under 11.

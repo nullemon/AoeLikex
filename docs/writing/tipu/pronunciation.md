@@ -128,3 +128,7 @@ In the form of `docs/pronunciation.md`: second column for a reader (stressed par
 | Vellore | vel-LOR | ʋɛlˈoːɾ | |
 | Devanahalli | DAY-vuh-nuh-HUL-lee | dˈeːʋənəhˌʌɭɭiː | where he was born |
 | Nedumkotta | NED-oom-KOT-tuh | nˈɛɖʊmkˌoːʈʈə | the Travancore lines |
+| Haidarnagar | HAY-dur-NUG-ur | hˈɛːdəɾnˌʌɡəɾ | Nawab Haidar Ali's name for Bednore; in bednore.json only |
+| Nagara | NUG-uh-ruh | nˈʌɡəɾə | today's name of Bednore |
+| Keladi | KEL-uh-dee | kˈeɭədi | the kings who built the fort of Bednore; place file only |
+| Chitradurga | CHIT-ruh-DOOR-guh | tʃˈɪtɾədˌʊɾɡə | hill fort where the younger officers were held; in bednore.json only |

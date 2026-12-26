@@ -97,7 +97,7 @@ export const puri = {
   ending(g) {
     if (g.over === 'victory') return ['The Fortune of the western sea', 'The tide came in and washed the footprints away. In the harbour they were already asking who would pay the customs now.'];
     if (g.task.end === 'sail') return ['A sail on the horizon', 'The lord of Puri is gone, and with him the treasure of the town. He will be back with other friends.'];
-    return g.task.end === 'king' ? ['Pulakeshin II has fallen', 'He won a throne and lost it at the edge of the sea. The water does not wait for kings.'] : ['The wind has turned', 'One sail after another went north. Without ships Puri could wait longer than the king.'];
+    return g.task.end === 'king' ? ['Pulakeshin II is wounded and carried away', 'He won a throne and lost it at the edge of the sea. The water does not wait for kings.'] : ['The wind has turned', 'One sail after another went north. Without ships Puri could wait longer than the king.'];
   },
 };
 // whether somebody stands on the headland: south and west of the creek
