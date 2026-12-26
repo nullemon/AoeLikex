@@ -270,7 +270,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Padmanabhapuram | pud-muh-NAA-buh-poo-rum | pədmənˈɑːbʰəpʊɾˌʌm |  |
 | Padmanabha | pud-muh-NAA-buh | pədmənˈɑːbʰə | the deity of the great temple |
 | Trivandrum | tri-VUN-drum | tɾɪʋˈʌndɾəm | the English form |
-| Udayagiri | oo-duh-yuh-GI-ri | ʊdəjəɡˈɪɾɪ | the fort in Travancore |
+| Udayagiri | oo-duh-yuh-GI-ri | ˌʊdʌjəɡˈɪɾiː | the fort in Travancore |
 | Chanda | CHUN-daa | ʧˈʌndɑː |  |
 | Sahib | SAA-hib | sˈɑːhɪb |  |
 | Sahib’s | SAA-hibz | sˈɑːhɪbz |  |
@@ -354,7 +354,7 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Deccan | DEK-un | dˈɛkən | the usual English form; Hindi दक्कन |
 | Sonpet | SOHN-payt | sˈoːnpeːʈ | सोनपेठ; not sure how long the second vowel is |
 | Godavari | goh-DAA-vuh-ree | ɡoːdˈɑːʋəɾiː | गोदावरी |
-| Golconda | gohl-KOHN-daa | ɡoːlkˈoːɳɖɑː | गोलकोंडा |
+| Golconda | gohl-KOHN-daa | ɡoːlkˈoːndɑː | गोलकोंडा |
 | Suhail | soo-HAYL | sʊhˈɛːl | सुहैल |
 | Rahim | ruh-HEEM | ɾəhˈiːm | रहीम |
 | Rahim’s | ruh-HEEMZ | ɾəhˈiːmz |  |
@@ -421,20 +421,20 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Krishnadevaraya | krish-nuh-day-vuh-RAA-yuh | kɾɪʃnədeːʋəɾˈɑːjə | कृष्णदेवराय |
 | Vijayanagara | vi-juh-yuh-NUH-guh-ruh | ʋɪʤəjənˈʌɡəɾə | विजयनगर; the south says every short a |
 | Timmarasu | tim-muh-RUH-soo | tɪmməɾˈʌsʊ | तिम्मरसु; not sure where the stress lies |
-| Bidar | BEE-dur | bˈiːdəɾ | बीदर |
+| Bidar | BEE-dur | bˈiːdˌʌɾ | बीदर |
 | Diwani | dee-WAA-nee | diːʋˈɑːniː | दीवानी; not sure, the place is not known today |
-| Kovilkonda | koh-vil-KON-daa | koːʋɪlkˈoɳɖɑː | कोविलकोंडा |
+| Kovilkonda | koh-vil-KON-daa | koːʋɪlkˈoːndɑː | कोविलकोंडा |
 | Yusuf | YOO-suf | jˈuːsʊf | यूसुफ़ |
 | Adil | AA-dil | ˈɑːdɪl | आदिल |
 | Bijapur’s | bee-JAA-poors | biːʤˈɑːpʊɾz | बीजापुर |
-| Odisha | oh-DI-shaa | oːɖˈɪʃɑː | ओडिशा |
+| Odisha | oh-DI-shaa | oːdˈɪʃɑː | ओडिशा |
 | Nuniz | noo-NEEZ | nuːnˈiːz | a Portuguese name, today Nunes; not sure how it was said then |
 | Portuguese | por-chuh-GEEZ | pˌɔːɹʧəɡˈiːz | the English word |
 | Krishna | KRISH-nuh | kɾˈɪʃnə | कृष्णा; here the river |
 | Hampi | HUM-pi | hˈʌmpɪ | हंपी |
 | Kondavidu | kon-duh-VEE-doo | koɳɖəʋˈiːɖʊ | कोंडवीडु |
 | Virabhadra | vee-ruh-BHUD-ruh | ʋiːɾəbʰˈʌdɾə | वीरभद्र |
-| Raichur | RAA-i-choor | ɾˈɑːɪʧuːɾ | रायचूर |
+| Raichur | RAI-choor | ɾˈIʧˌuɾ | रायचूर |
 | Ismail | is-maa-EEL | ɪsmɑːˈiːl | इस्माईल |
 | Hindus | HIN-dooz | hˈɪnduːz | हिंदू |
 | Muslims | MOOS-limz | mˈʊslɪmz | मुस्लिम; with s, not z |
@@ -591,3 +591,14 @@ The third column is in the signs of the speech model (IPA; `I` is the vowel of "
 | Nagoji | naa-GOH-jee | nɑːɡˈoːʤiː | नागोजी |
 | Pandit | PUN-dit | pˈʌɳɖɪt | पंडित |
 | Bahlol | buh-LOHL | bˌʌhlˈoːl | बहलोल |
+| Sultana | sool-TAA-naa | sʊltˈɑːnɑː | सुल्ताना |
+| Umrani | oom-RAA-nee | ʊmɾˈɑːɳiː | उमराणी |
+| Nesari | NAY-suh-ree | nˈeːsˌʌɾiː | नेसरी |
+| Anandrao | aa-nund-RAAW | ɑːnəndɾˈɑːʋ | आनंदराव |
+| Hambirrao | hum-beer-RAAW | hʌmbiːɾɾˈɑːʋ | हंबीरराव |
+| Rajaram | raa-jaa-RAAM | ɾɑːʤɑːɾˈɑːm | राजाराम |
+| Raigad | RAAY-gud | ɾˈɑːjɡəɖ | रायगड |
+| Ponda | PHOHN-daa | pʰˈoːndɑː | फोंडा; p with a breath, not f |
+| Goa | GOH-aa | ɡˈoːɑː | गोवा |
+| Himalaya | hi-MAA-luh-yuh | hɪmˈɑːləjə | हिमालय |
+| Kashmir | kush-MEER | kəʃmˈiːɾ | कश्मीर |
