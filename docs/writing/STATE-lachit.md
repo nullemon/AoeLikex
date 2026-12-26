@@ -6,7 +6,7 @@ Written 26 December 2026, when the new campaigns were set to "Coming soon". Bran
 
 | Battle | Mission file | Good plan on Standard (practice player) | Good plan on Hard | Slow mouse hand on Standard |
 |---|---|---|---|---|
-| Itakhuli | `js/missions/lachit_itakhuli.js` | 3 of 3 | 3 of 3 | first try lost (8:21); two more games running when this was written |
+| Itakhuli | `js/missions/lachit_itakhuli.js` | 3 of 3 | 3 of 3 | won 1 of 3: lost 8:21, won 10:05, lost 7:41 |
 | The Wall of Earth | `js/missions/lachit_earthwall.js` | 3 of 3 | 1 of 3 | won, 10:48, first try |
 | Alaboi | `js/missions/lachit_alaboi.js` | 3 of 3 | 2 of 3 | won, 10:42 |
 | Varkala | `js/missions/marthanda_varkala.js` | 3 of 3 | 2 of 3 | won twice, 8:11 and 8:10 (defeat sheets changed since, no rule) |
@@ -23,7 +23,7 @@ Texts: `docs/writing/lachit.json`, `docs/writing/marthanda.json`. What is known,
 
 ## Open points
 
-1. **Itakhuli** is the least safe of the six for a slow hand. With only two guns wet by morning, the dry guns broke the storm three times.
+1. **Itakhuli** is the least safe of the six for a slow hand. It won one game of three, with two guns wet by morning in each. The four dry guns broke the storm again and again; once too few men were left, once Lachit Borphukan was badly wounded. That keeps the rule "a win within three tries", but only just. If it is eased, begin with the night: the hand wets two guns in six and a half minutes, while the practice player, who wins, goes for all six before the morning.
 2. **Wrong plans that win on Standard:** Alaboi "run" 3 of 3 (going home as soon as the gate opens); Kayamkulam "storm" 3 of 3; Varkala "careless" 7 of 12. The Wall of Earth: an army simply left behind the bank now holds it, which is wanted.
 3. **Alaboi** says "first attack" everywhere, but the given text after the battle still says "first charge".
 4. **Itakhuli:** a pot man struck by one blow of 48 or more would still fall before the rule saves him. Nobody in the battle strikes that hard today.
