@@ -46,7 +46,8 @@ Buildings do not animate, so one view is enough. Ask for: **"isometric view from
 | `range.png` | Archery Yard | 3×3 | Open yard with straw targets, bow racks, small thatched shelter, magenta banner. |
 | `stable.png` | Stable | 3×3 | Open-fronted timber stalls with thatch roof, hay, water trough, fence rail. |
 | `elephantpen.png` | Elephant Stockade | 4×4 | Heavy log stockade with a tall gate, thatched shelter, fodder pile. |
-| `tower.png` | Watchtower | 2×2 | Tall timber lookout platform on a low brick base, thatch cap, ladder, magenta flag. |
+| `lookout.png` | Watchtower | 1×1 | Slim and tall, only sees: bamboo machan with a ladder, thatch cone, magenta pennant (`tools/blender/lookout.py`, four ages). |
+| `tower.png` | Archer Tower | 2×2 | Tall timber lookout platform on a low brick base, thatch cap, ladder, magenta flag. |
 
 ## Scenery: one isometric view each
 

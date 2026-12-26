@@ -67,7 +67,7 @@ export class Rampart {
     let bx0 = town.tx, by0 = town.ty, bx1 = town.tx + 4, by1 = town.ty + 4;
     for (const b of blds) {
       const d = Math.max(Math.abs(b.x - town.x), Math.abs(b.y - town.y));
-      if (b.def.passive || d > (b.type === 'storehouse' ? 9 : b.def.walkable ? 11 : this.roomy ? 27 : 15)) continue;
+      if (b.def.passive || b.def.lowly || d > (b.type === 'storehouse' ? 9 : b.def.walkable ? 11 : this.roomy ? 27 : 15)) continue;
       bx0 = Math.min(bx0, b.tx); by0 = Math.min(by0, b.ty); bx1 = Math.max(bx1, b.tx + b.size); by1 = Math.max(by1, b.ty + b.size);
     }
     // how many pieces, and how many tiles that cannot be built on, lie before each tile of a row or column
@@ -154,7 +154,7 @@ export class Rampart {
     let all = 0, lost = 0;
     for (const [k, w] of ends) { all += w; if (!seen[k]) lost += w; }
     if (lost > all * 0.08) return false;
-    return !g.ents.some((e) => e.owner === this.owner && !e.dead && !e.def.passive && !seen[key(Math.floor(e.x), Math.floor(e.y))] && !this.on(r, Math.floor(e.x), Math.floor(e.y)));
+    return !g.ents.some((e) => e.owner === this.owner && !e.dead && !e.def.passive && !e.def.lowly && !seen[key(Math.floor(e.x), Math.floor(e.y))] && !this.on(r, Math.floor(e.x), Math.floor(e.y)));
   }
 
   // New buildings keep off the line of the wall, the lane beside it and the ground before the gates.

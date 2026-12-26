@@ -7,7 +7,7 @@ export const IMPROVEMENTS = {
   plough: { name: 'Iron Ploughshare', short: '15% more from fields', at: 'storehouse', age: 1, cost: { food: 100, wood: 75 }, time: 30, does: 'Fields give 15% more food', desc: 'An iron tip opens the soil deeper.' },
   axe: { name: 'Iron Axe', short: 'Wood 15% faster', at: 'storehouse', age: 1, cost: { food: 100, stone: 50 }, time: 30, does: 'Wood is cut 15% faster', desc: 'A good edge fells a tree sooner.' },
   cart: { name: 'Two-Ox Cart', short: 'Loads 20% bigger', at: 'storehouse', age: 2, cost: { food: 150, wood: 125 }, time: 40, does: 'Villagers bring home 20% more', desc: 'Two oxen under one yoke draw the load home.' },
-  chisels: { name: 'Steel Chisels', short: 'Stone, iron 15% faster', at: 'storehouse', age: 2, cost: { food: 150, wood: 100 }, time: 40, does: 'Stone and iron come 15% faster', desc: 'Hard steel splits rock and ore.' },
+  chisels: { name: 'Steel Chisels', short: 'Stone, gold 15% faster', at: 'storehouse', age: 2, cost: { food: 150, wood: 100 }, time: 40, does: 'Stone and gold come 15% faster', desc: 'Hard steel splits rock and ore.' },
   wootz: { name: 'Wootz Blades', short: 'Blades 15% sharper', at: 'barracks', age: 2, cost: { food: 150, iron: 125 }, time: 45, does: 'Foot soldiers strike 15% harder', desc: 'Swords and spears of wootz, the hard Indian steel that was famous in many countries.' },
   coat: { name: 'Quilted Coats', short: 'On foot 15% tougher', at: 'barracks', age: 3, cost: { food: 200, wood: 100 }, time: 50, does: 'Foot soldiers and archers have 15% more health', desc: 'Thick stitched cotton stops many a cut.' },
   strings: { name: 'Stronger Bow Strings', short: 'Arrows 15% harder', at: 'range', age: 2, cost: { food: 125, wood: 125 }, time: 45, does: 'Arrows of soldiers hit 15% harder', desc: 'Well twisted strings, for all soldiers who shoot arrows.' },
@@ -17,6 +17,8 @@ export const IMPROVEMENTS = {
   // unseen: nobody can buy it before its pictures are there
   beam: { name: 'Falling Beam', short: 'Gates strike back', at: 'gate_x', age: 2, cost: { food: 50, wood: 150 }, time: 40, does: 'A beam falls on enemies at your gates, then it must be raised again', desc: 'The Arthashastra, an old book on statecraft, tells of it.' },
   waterengine: { name: 'Water Engine', short: 'Puts out fires', at: 'town', age: 2, cost: { wood: 150, iron: 75 }, time: 45, does: 'Fires in your buildings are put out when nobody attacks them', desc: 'The Arthashastra, an old book on statecraft, tells of it.' },
+  // the last step of the kingdom: from the 200 people of the Shahi Age to 250 (POP_CAP in js/data.js). Houses must still give the room.
+  capital: { name: 'Great Capital', short: 'Up to 250 people', at: 'town', age: 4, cost: { food: 1500, wood: 1000, stone: 800, iron: 400 }, time: 120, does: 'Your kingdom can hold 250 people', desc: 'Streets, wells and granaries for a great city. Build more houses to fill it.' },
 };
 for (const k in IMPROVEMENTS) IMPROVEMENTS[k].pop = 0;
 
@@ -63,6 +65,7 @@ export function learn(game, owner, k) {
   const all = game.ents.flatMap((e) => (e.owner !== owner || e.dead ? [] : e.kind === 'unit' ? [e] : e.guests || [])), was = all.map((u) => health(p, u.def));
   (p.known ||= []).push(k);
   all.forEach((u, n) => { const up = health(p, u.def) / was[n]; if (up !== 1) { u.maxHp = Math.round(u.maxHp * up); u.hp *= up; } });
+  if (k === 'capital') game.recomputePopCap(owner);
   if (k === 'plough') for (const e of game.ents) if (e.kind === 'building' && e.owner === owner && e.def.food && !e.dead) e.amount = fieldFood(p, e.amount);
   game.events.push({ type: 'learned', owner, what: k });
 }
@@ -73,7 +76,7 @@ export function wish(game, blds, army, spare) {
   const n = {}; for (const u of army) { const c = u.def.projectile === 'arrow' ? 'archer' : u.def.cls; n[c] = (n[c] || 0) + 1; if (c !== u.def.cls) n[u.def.cls] = (n[u.def.cls] || 0) + 1; }
   const fields = blds.filter((b) => b.type === 'farm' && b.built).length; let best = null;
   for (const b of blds) if (b.built && !b.queue.length) for (const k of offers(game, b)) {
-    if (k === 'beam' ? game.time < 700 : k === 'waterengine' ? !blds.some((e) => e.hp < e.maxHp * 0.7) : k === 'plough' ? fields < 3 : FOR[k] && (n[FOR[k][0]] || 0) < FOR[k][1]) continue;
+    if (k === 'beam' ? game.time < 700 : k === 'waterengine' ? !blds.some((e) => e.hp < e.maxHp * 0.7) : k === 'capital' ? game.players[b.owner].popCap < game.popMostOf(b.owner) - 5 : k === 'plough' ? fields < 3 : FOR[k] && (n[FOR[k][0]] || 0) < FOR[k][1]) continue;
     if (Object.entries(IMPROVEMENTS[k].cost).every(([r, c]) => spare(r) >= c)) { if (!best || IMPROVEMENTS[k].age < IMPROVEMENTS[best.k].age) best = { b, k }; }
   }
   return best;
