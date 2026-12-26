@@ -528,3 +528,4 @@ mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py rend
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr17_truth_3
 CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw render-out/introfilm36 horses 7,19,31,43,55,67,79,91
 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story khatoli_truth_3
+OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_truth_2
