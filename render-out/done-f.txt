@@ -498,3 +498,4 @@ OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_tru
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_truth_2
 AGAIN=1 CAST=/tmp/pavilion_cast KEEP=/tmp/pavilion_keep3 THREADS=2 W=1440 H=2560 SAMPLES=96 TILE=2x3:4 python3 tools/blender/pavilion.py render-out/start3b far_tall:land,city,road
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain_truth_1
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_story_4
