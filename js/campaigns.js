@@ -29,6 +29,9 @@ export const CAMPAIGNS = [
     { id: 'narmada', title: 'The Narmada', place: 'Madhya Pradesh', year: 'winter 618 CE' },
     { id: 'vatapi', title: 'Vatapi', place: 'Karnataka', year: '642 CE' },
   ] },
+  { id: 'rajaraja', legend: 'Emperor Rajaraja Chola', house: 'Chola', age: 3, flag: 'chola', face: 'unit:rajaraja', chapters: [
+    { id: 'kandalur', title: 'Boats on the Sand', place: 'Kerala', year: 'about 988 CE' },
+  ] },
   { id: 'naiki', legend: 'Rani Naiki Devi', house: 'Chaulukya', age: 3, flag: 'chaulukya', face: 'unit:naiki', chapters: [
     { id: 'kasahrada', title: 'Kasahrada', place: 'Mount Abu', year: '1178 CE' },
   ] },

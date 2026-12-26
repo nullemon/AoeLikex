@@ -1183,6 +1183,19 @@ export const UNITS = {
     brief: 'Unarmed. He is paid to drive. Let him run.',
     desc: 'Unarmed. He is paid to drive, not to die. Let him run.',
   },
+  // The campaigns of the Chola emperors (js/missions/rajaraja.js, rajendra.js). Stand-in pictures until their own figures are modelled: docs/places/kandalur.md
+  rajaraja: {
+    name: 'Emperor Rajaraja Chola', art: 'guardsman', hp: 720, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 2.5, los: 8, pop: 1, hero: true, flees: 0.02,
+    cls: 'inf', cost: {}, time: 1, radius: 0.3, space: 0.46, bonus: { cav: 1.6 },
+    brief: 'The Chola emperor. The battle is lost with him.',
+    desc: 'The Chola emperor, three years on the throne. If he falls, all is lost. Left in peace, his wounds heal slowly.',
+  },
+  sailor: {
+    name: 'Sailor of the Fleet', art: 'spearman', hp: 46, atk: 4, range: 0.6, cooldown: 1.7, speed: 2.7, los: 5, pop: 1,
+    cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42,
+    brief: 'He wants his ship in the water, not a fight.',
+    desc: 'He sleeps beside his ship and knows every plank of it. He wants it in the water, not a fight.',
+  },
 };
 
 export const BUILDINGS = {
@@ -1329,6 +1342,22 @@ export const BUILDINGS = {
     brief: 'Keep enemies away from it long enough to win.',
     desc: 'Keep it standing for eight minutes and you win. Enemy soldiers close to it stop the clock.',
   },
+};
+// only in battles: ships drawn up on a beach, empty, with nobody in them (js/missions/rajaraja.js). art: a picture of another building that stands in until their own is modelled
+BUILDINGS.warship = {
+  name: 'Warship on the Sand', art: 'trench_x', size: 2, hp: 1300, cost: {}, time: 10, los: 2, armor: 1, passive: true,
+  brief: 'High and dry. Set it on fire before it floats.',
+  desc: 'A warship of the southern kings, drawn up on the sand with no crew in it. Set it on fire before its men can push it into the water.',
+};
+BUILDINGS.fishingboat = {
+  name: 'Fishing Boat', sight: 'log1', size: 1, hp: 160, cost: {}, time: 10, los: 1, armor: 1, passive: true,
+  brief: 'It belongs to a fisherman. Leave it alone.',
+  desc: 'A hollowed trunk with a net in it. It belongs to a fisherman, who has done nothing. Leave it alone.',
+};
+BUILDINGS.fisherhut = {
+  name: 'Fisherman’s Hut', art: 'house', size: 2, hp: 220, cost: {}, time: 10, los: 2, armor: 1, passive: true,
+  brief: 'People who have done nothing sleep here.',
+  desc: 'Palm leaves over a frame of bamboo. People who have done nothing sleep here. Leave it alone.',
 };
 BUILDINGS.trench_y = { ...BUILDINGS.trench_x };
 BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
