@@ -700,3 +700,4 @@ CAST=$(mktemp -d) W=1280 SAMPLES=28 python3 tools/blender/opening_film.py draw r
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes valleyking:1
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_story_1
 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_truth_3
+OVER=1.5 python3 tools/blender/story_akbar.py render-out/story ranthambore_akbar_truth_2
