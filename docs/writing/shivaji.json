@@ -430,7 +430,14 @@
    "The train has stopped. It will not move without riders beside it.",
    "Do not ride at the guns. They cannot follow us.",
    "One load has been led away. Bring it back!",
-   "The first loads are in the hills. Keep going."
+   "The first loads are in the hills. Keep going.",
+   "Ikhlas Khan is wounded. His friends lead him away.",
+   "The load is ours again. It goes back to the train.",
+   "They are turning back. Their horses can do no more. Let them go!",
+   "The pass is narrow. Hold them off until the last load is through!",
+   "The riders who brought the first loads home are coming back to you.",
+   "Daud Khan is coming himself, with everyone who has kept up with him. Turn and meet him!",
+   "Daud Khan has been wounded. His men bring him back to the guns."
   ],
   "won": "The last loads disappear among the hills, and Daud Khan is too tired to follow. The road home is open.",
   "lost": "The train is broken up and the road is closed. The forts will have to wait for their money.",
