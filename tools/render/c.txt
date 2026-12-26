@@ -733,12 +733,12 @@ OVER=1.5 python3 tools/blender/story_lachit.py render-out/story alaboi_truth_3
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_truth_4
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_truth_2
 OVER=1.5 python3 tools/blender/story_lachit.py render-out/story saraighat_truth_1
-mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:4 > render-out/boats1/$w-4.log 2>&1 || exit 1; done
 mkdir -p render-out/boats1 && for w in rivferry swimmer; do for d in 4 5; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:$d > render-out/boats1/$w-$d.log 2>&1 || exit 1; done; done
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft orugallu_truth_3
 OVER=.6 python3 tools/blender/story_rudrama.py render-out/story_draft warangal_truth_3
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes krishnadevaraya:2
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes mahmudbahmani:5
+mkdir -p render-out/boats1 && for w in bachari; do SAMPLES=12 python3 tools/blender/boats.py render-out/boats1 $w:4 > render-out/boats1/$w-4.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes timmarasu:2
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes stonecutter:5
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes rautaraya:1
@@ -766,3 +766,7 @@ mkdir -p render-out/boats2draft && for w in englishship; do SAMPLES=12 FR=3 pyth
 mkdir -p render-out/boats2draft && for w in englishship; do SAMPLES=12 FR=3 python3 tools/blender/boats.py render-out/boats2draft $w:1 > render-out/boats2draft/$w-1.log 2>&1 || exit 1; done
 mkdir -p render-out/boats2draft && for w in englishship; do SAMPLES=12 FR=3 python3 tools/blender/boats.py render-out/boats2draft $w:6 > render-out/boats2draft/$w-6.log 2>&1 || exit 1; done
 mkdir -p render-out/boats2draft && for w in rivghurab; do SAMPLES=12 FR=3 python3 tools/blender/boats.py render-out/boats2draft $w:1 > render-out/boats2draft/$w-1.log 2>&1 || exit 1; done
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:7
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:4
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:3
+AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:5
