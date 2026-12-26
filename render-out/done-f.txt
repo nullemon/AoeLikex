@@ -561,3 +561,4 @@ OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story hotdish_st
 mkdir -p render-out/packload && python3 tools/blender/packox.py render-out/packload packload:4
 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story pataliputra_story_1
 OVER=1.5 python3 tools/blender/story_chandragupta.py render-out/story seleucus_story_1
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr16_truth_1
