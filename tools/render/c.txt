@@ -700,3 +700,9 @@ AGAIN=3 OVER=1.5 python3 tools/blender/story_sanga.py render-out/story dholpur_s
 AGAIN=3 OVER=1.5 python3 tools/blender/story_durgavati.py render-out/story narrai_truth_1
 AGAIN=3 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_story_3
 AGAIN=3 OVER=1.5 python3 tools/blender/story_chandbibi.py render-out/story ahmednagar_truth_3
+mkdir -p render-out/killedar && python3 tools/blender/footheroes.py render-out/killedar killedar:0
+mkdir -p render-out/killedar && python3 tools/blender/footheroes.py render-out/killedar killedar:6
+mkdir -p render-out/trumpeter && python3 tools/blender/soldiers.py render-out/trumpeter trumpeter:4
+mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/camelgun camelgun:2
+mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/camelgun camelgun:7
+mkdir -p render-out/camelgun && python3 tools/blender/camelgun.py render-out/camelgun camelgun:6
