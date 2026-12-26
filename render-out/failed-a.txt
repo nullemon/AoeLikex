@@ -73,3 +73,4 @@ exit 1  mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji
     def to(s, p): return s.o + np.asarray(p, float) @ s.M.T * s.k
                                ~~~~~~~~~~~~~~~~~~~~~^~~~~~~
 ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 3)
+exit 137  mkdir -p render-out/boats3 && SAMPLES=12 python3 tools/blender/boats.py render-out/boats3 englishship:2 > render-out/boats3/englishship-2.log 2>&1
