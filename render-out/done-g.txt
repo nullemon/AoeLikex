@@ -1,1 +1,2 @@
 mkdir -p render-out/hallcourt_proof && python3 tools/blender/hallcourt.py render-out/hallcourt_proof sabha_a3 > render-out/hallcourt_proof/sabha_a3.log 2>&1
+mkdir -p render-out/hallcourt && python3 tools/blender/hallcourt.py render-out/hallcourt sabha > render-out/hallcourt/sabha.log 2>&1
