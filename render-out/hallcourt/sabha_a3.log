@@ -1,0 +1,7 @@
+00:09.953  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+aoi_gpu: rendering on OPTIX ['NVIDIA GeForce RTX 4060 Laptop GPU']
+01:22.969  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px8164.png'
+05:18.578  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px8164.exr'
+09:55.485  render           | Saved: 'C:\Users\Admin\Downloads\Age of India\AoeLikex\render-out\hallcourt\_px8164.png'
+CLIPPED at the frame edge (258, 285, 1138, 972) of (1448, 972) - raise side= or up=
+done sabha_a3 (880, 687)
