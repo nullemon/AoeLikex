@@ -838,3 +838,7 @@ mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_gu
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_gupta.py render-out/story_draft granaries_truth_2
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_gupta.py render-out/story_draft risthal_truth_2
 mkdir -p render-out/story_draft && FAST=1 OVER=.8 python3 tools/blender/story_gupta.py render-out/story_draft sondani_truth_2
+CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1268-1277/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
+CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1318-1327/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
+THREADS=2 python3 tools/blender/start_flock.py render-out/startflock2 wide:108-146
+CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=32 MARCH=1408-1417/1920@24 python3 tools/blender/pavilion.py render-out/startmarch2 march:land,city,road
