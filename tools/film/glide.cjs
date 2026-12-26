@@ -7,7 +7,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 (async () => {
   const [at, film, fps = 60, secs = 14] = process.argv.slice(2), E = process.env, dir = E.FILM_KEEP, FROM = +(E.FILM_FROM || 0), TO = +(E.FILM_TO || 1e9), [P0, P1] = (E.FILM_PART || '0,1e9').split(',').map(Number); if (dir) fs.mkdirSync(dir, { recursive: true });
-  const ff = film && spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'medium', '-crf', process.env.FILM_CRF || '15', '-bf', '0', '-maxrate', '60M', '-bufsize', '120M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', film], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = film && spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'medium', '-crf', '16', '-maxrate', '20M', '-bufsize', '40M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', film], { stdio: ['pipe', 'inherit', 'inherit'] });
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('pageerror', (e) => console.log('ERR', e.stack.slice(0, 400)));
   await p.addInitScript(() => { try { localStorage.setItem('aoi-muted', '1'); } catch (e) { /* no storage */ } });
   await p.goto(at + '/?seed=7', { timeout: 170000 }); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, {}, { timeout: 170000 });
@@ -35,8 +35,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
     for (const [a, d] of [[6.5, -100], [6.8, -100], [7.1, -100], [7.4, -100], [8.5, 100], [8.8, 100], [9.1, 100], [9.4, 100], [9.7, 100], [10, 100], [10.6, -100], [10.9, -100]]) if (t >= a && once('w' + a)) await p.mouse.wheel(0, d);
     if (t >= 11.5 && once('cam')) await p.evaluate(() => { const R = app.renderer; window.z0 = R.cam.zoom; window.c0 = R.pick(R.vw / 2, (R.vh - (R.padBottom || 0) + (R.padTop || 0)) / 2); });
     await p.evaluate(([ms, u]) => { if (u >= 0) window.camera(Math.min(1, u)); window.next(ms); }, [ms, t >= 11.5 ? (t - 11.5) / Math.max(0.5, secs - 11.6) : -1]);
-    if (t >= P1) break;
-    if (t < P0) continue; // FILM_PART=<from>,<to> in seconds: only this part becomes a film (a slow machine films in parts, joined afterwards without loss)
+    if (t < P0 || t >= P1) continue; // FILM_PART=<from>,<to> in seconds: only this part becomes a film (a slow machine films in parts, joined afterwards without loss)
     const png = await p.screenshot({ type: 'png' }); if (ff && !ff.stdin.write(png)) await new Promise((go) => ff.stdin.once('drain', go));
     if (dir && t >= FROM && t < TO) fs.writeFileSync(path.join(dir, String(shots++).padStart(5, '0') + '.png'), png);
     if (i % 120 === 0) console.log(i, 'of', N, Math.round((Date.now() - T0) / 1000) + 's');
