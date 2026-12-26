@@ -294,9 +294,9 @@ def annagudi_story_3(folder):
     s.pale = .9; hauled(s, 1010, 1330, .6, False, ('gunner', 'gunner2'), 12124, gap=230); s.pale = .55; squarefar(s, 1120, 1180, 1620, 56, 2, .42); s.dust(1076, 1140, .26); s.army(1150, 20, 300, 7, 60, .4, flags=1, foot=.7); s.pale = .5; palms(s, ((700, 0, 300, .1), (1010, 4, 250, -.1)), 1100); s.pale = 1.; far_(s, [1050, 1042, 1054, 1036, 1050, 1042, 1052]); GR(s, 1398); foot_(s, (60, 1590)); end(s, folder, 300, 123)
 def annagudi_truth_1(folder):
     """Night. Sepoys of the square, grey with tiredness, stand with their bayonets outwards; one passes his water bottle to the next. Horsemen turn away in the dark."""
-    s = Scene('annagudi_truth_1', 12131); pl.fire(s, (800, 1398), .42); shoulder(s, 'sepoy', (560, 1384), .94, True, 12132, low=True, lean=4, tilt=10); a1 = (940, 1384); f = ((130, -620), (250, -590)); c = G(a1, .94, False, f)
+    s = Scene('annagudi_truth_1', 12131); pl.fire(s, (1120, 1400), .7); shoulder(s, 'sepoy', (560, 1384), .94, True, 12132, low=True, lean=4, tilt=10); a1 = (940, 1384); f = ((130, -620), (250, -590)); c = G(a1, .94, False, f)
     one(s, 'sepoy2', a1, .94, False, ((-104, -620), (-60, -500)), f, ('open', ('fist', lambda: skinbag(s, (c[0] + 60, c[1] + 4), .42, .2), 5)), (.1, .0), tilt=12, sword=False, seed=12133); one(s, 'sepoy3', (1300, 1384), .92, True, ((-104, -620), (-60, -500)), ((130, -620), (240, -600)), ('open', 'open'), (.1, .4), tilt=14, sword=False, seed=12134); s.pale = .9; ordered(s, 'redcoat2', (1540, 1360), .84, True, 12135, tilt=16)
-    s.pale = .6; lancers(s, ((250, 1200, .32, True, 'walk'), (90, 1180, .28, True, 'walk')), 12136); s.pale = 1.; s.glow(1250, 1100, 120, .5); GR(s, 1400); foot_(s, (40, 1600)); s.night(.44, 1110, None, 30, ((1250, 1100, 150),)); s.save(folder, 1404, 1438)
+    s.pale = .6; lancers(s, ((250, 1200, .32, True, 'walk'), (90, 1180, .28, True, 'walk')), 12136); s.pale = 1.; pl.glow(s, (1120, 1340), 240); GR(s, 1400); foot_(s, (40, 1600)); s.night(.44, 1110, None, 30, ((1120, 1300, 240),)); s.save(folder, 1404, 1438)
 def annagudi_truth_2(folder):
     """Tipu Sultan has got down from his horse; at his sign a soldier of Mysore gives water to Colonel Braithwaite, who sits by the trail of a gun. Muskets lie in a row on the ground."""
     s = Scene('annagudi_truth_2', 12141); tipu(s, (400, 1384), 1.02, False, far=((140, -640), (280, -590)), hands=('open', 'open'), turns=(.1, .3), seed=12142); a1 = (800, 1384); f = ((140, -560), (260, -470)); c = G(a1, .92, False, f)
@@ -450,7 +450,7 @@ def sathyamangalam_truth_2(folder):
 def sathyamangalam_truth_3(folder):
     """Tipu Sultan sits his horse on the shore at Pondicherry and looks out at an empty sea; a French officer beside him opens his empty hands."""
     s = Scene('sathyamangalam_truth_3', 12451); rides(s, (500, 1384), 1.0, False, old=True, seed=12452); one(s, 'lally', (1080, 1384), .92, True, ((-110, -600), (-200, -500)), ((120, -600), (230, -500)), ('open', 'open'), (-.4, -.4), tilt=10, head=dict(face=dict(nose=-.1, jaw=.6, mature=.1, skin=-.6)), seed=12453)
-    s.pale = .6; pl.hull(s, 1380, 1150, 150, 20, .8, .8, .3, 3, 2.6); palms(s, ((1560, 0, 460, .12),), 1230); pl.waves(s, 1250, 30, 1610, 28, 5, 80, .7); s.pale = 1.; GR(s, 1400); foot_(s, (60, 1590)); end(s, folder, 300, 155)
+    s.pale = .6; pl.hull(s, 1380, 1150, 150, 20, .8, .8, .3, 3, 2.6); palms(s, ((1560, 0, 460, .12),), 1230); pl.waves(s, 1250, 30, 1610, 28, 3, 70, .7); s.pale = 1.; GR(s, 1400); foot_(s, (60, 1590)); end(s, folder, 300, 155)
 def sathyamangalam_truth_4(folder):
     """People of Malabar, a family with bundles and a child, walk up to the long wall of Travancore, and a Nair guard at its gate lets them through."""
     s = Scene('sathyamangalam_truth_4', 12461); a1 = (330, 1384); one(s, 'ryot2', a1, .98, False, ((-150, -760), (-70, -890)), ((112, -620), (150, -500)), ('open', 'open'), (.0, .0), step=1.2, seed=12462); bundle(s, a1[0] + 16, a1[1] - 905 * .98, 70)
@@ -539,7 +539,7 @@ def boundhedge_truth_1(folder):
     s = Scene('boundhedge_truth_1', 12631)
     for i, (x, y, k) in enumerate(((760, 1520, 1.0), (1280, 1470, .8), (250, 1450, .74))):
         s.pale = 1. - .08 * i; yw = y - 190 * k
-        within(s, s.y < yw + 5 * np.sin(s.x / 21.), (lambda: rides(s, (x, y), k, False, old=True, legs='gallop', seed=12632)) if i == 0 else (lambda: lancers(s, ((x, y, k, False, 'gallop'),), 12634 + 3 * i)))
+        within(s, s.y < yw + 5 * np.sin(s.x / 21.), (lambda: rides(s, (x, y), k, False, old=True, legs='gallop', sash=.0, seed=12632)) if i == 0 else (lambda: lancers(s, ((x, y, k, False, 'gallop'),), 12634 + 3 * i)))
         [pl.b(s, [(x - a * k, yw + q_ * k + 6), (x - a * .4 * k, yw + q_ * k - 6), (x + a * .3 * k, yw + q_ * k + 7), (x + a * k, yw + q_ * k)], [.4, 3.4 - q_ / 27, .5], dry=.4, tone=.8) for q_, a in ((0, 420), (26, 500), (54, 380))]; pl.lay(s); pl.splashes(s, yw + 10, x - 300 * k, x + 400 * k, 16)
     s.pale = .8; pl.water(s, 1150, 1436, 20, 1640, .2, 80); s.pale = .5; tents(s, ((200, 1120, 70, 110), (420, 1116, 60, 100), (1100, 1120, 70, 110)), 1.); thornhedge(s, 1130, 560, 1000, 60, 6); s.pale = 1.; [s.glow(x, 1080, r, .7) for x, r in ((300, 120), (1040, 90))]; pl.night(s, .46, 1120, (1330, 240, 54), 36, ((300, 1080, 150), (1040, 1080, 120))); s.save(folder, 1410, 1440)
 def boundhedge_truth_2(folder):
