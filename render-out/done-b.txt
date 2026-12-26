@@ -884,3 +884,4 @@ THREADS=2 python3 tools/blender/start_flock.py render-out/startflock3 wide:76-95
 mkdir -p render-out/bigwall2 && python3 tools/blender/hurt.py render-out/bigwall2 gate_y_a3
 mkdir -p render-out/bigwall2 && python3 tools/blender/rise.py render-out/bigwall2 wall_a2
 mkdir -p render-out/bigwall2 && python3 tools/blender/hurt.py render-out/bigwall2 wall_a4
+mkdir -p render-out/bigwall2 && python3 tools/blender/soak.py render-out/bigwall2 gate_y
