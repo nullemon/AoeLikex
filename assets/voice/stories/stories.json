@@ -4426,5 +4426,53 @@
    "On the sixth of June sixteen seventy-four Shivaji Maharaj was crowned at Raigad."
   ],
   "key": "e77f81c3913a"
+ },
+ "diwani_story": {
+  "s": 33.99,
+  "at": [
+   0.04,
+   5.78,
+   13.37,
+   16.58,
+   23.71,
+   28.16,
+   31.4
+  ],
+  "say": [
+   "You are Emperor Krishnadevaraya, and you have ruled for only a few months.",
+   "The Sultan of Bidar has called his lords together, and they are riding south as they do almost every year.",
+   "But it is no longer one army.",
+   "The Sultan rules in name, and each lord has his own land, his own camp and his own plans.",
+   "Your old minister Timmarasu has looked at their tents.",
+   "\"Do not fight five men,\" he says.",
+   "\"Fight one man, five times.\""
+  ],
+  "key": "467b5405e269"
+ },
+ "diwani_truth": {
+  "s": 46.81,
+  "at": [
+   0.04,
+   3.23,
+   6.95,
+   10.43,
+   15.64,
+   20.42,
+   28.87,
+   34.22,
+   40.48
+  ],
+  "say": [
+   "What happened in fifteen oh nine.",
+   "the armies met at a place called Diwani.",
+   "Nobody knows today where it was.",
+   "Sultan Mahmud was wounded, and his lords took him back.",
+   "The new king followed them and won again near Kovilkonda.",
+   "Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later.",
+   "Mahmud was a ruler without power, held by his own ministers.",
+   "Emperor Krishnadevaraya later helped him back to his throne and took a title from it.",
+   "It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy."
+  ],
+  "key": "e35f1bd69737"
  }
 }

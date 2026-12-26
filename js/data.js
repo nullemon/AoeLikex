@@ -304,6 +304,31 @@ export const UNITS = {
     brief: 'He watches the other bank for you.',
     desc: 'He has taken people over the Indus all his life. He watches the other bank for you.',
   },
+  // Emperor Krishnadevaraya (js/missions/krishnadevaraya.js)
+  krishnadevaraya: {
+    name: 'Emperor Krishnadevaraya', art: 'rajput', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'You, the new ruler of Vijayanagara. Stay alive.',
+    desc: 'You, the new ruler of Vijayanagara. If you fall, all is lost. Rest, and your wounds heal slowly.',
+  },
+  timmarasu: { // nobody strikes at him
+    name: 'Timmarasu', art: 'villager', unarmed: true, hp: 300, range: 0.5, cooldown: 9, speed: 1.4, los: 6, pop: 0, hero: true,
+    cls: 'villager', cost: {}, time: 1, radius: 0.26, space: 0.42,
+    brief: 'Your old minister. He looks before he speaks.',
+    desc: 'Your old minister, who served two kings before you. He carries a purse and no weapon.',
+  },
+  mahmudbahmani: {
+    name: 'Sultan Mahmud Shah Bahmani', art: 'savar', hp: 800, atk: 9, armor: 3, range: 0.7, cooldown: 1.6, speed: 3, los: 9, pop: 1, hero: true, flees: 0.02, // at the very last he is beyond help, and the battle is lost
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
+    brief: 'The Sultan. He must not be killed.',
+    desc: 'The Sultan rules in name, and his lords do as they like. Today he wants to show them that he is still there.',
+  },
+  yusufadil: {
+    name: 'Yusuf Adil Khan of Bijapur', art: 'savar', hp: 680, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 9, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.4 },
+    brief: 'The strongest of the lords. He does not run.',
+    desc: 'The strongest of the lords. He loves music and good books, and he does not run.',
+  },
   achyuta: {
     name: 'King Achyuta', art: 'chariot', hp: 460, atk: 13, armor: 2, range: 4.8, cooldown: 1.6, speed: 2.6, los: 8, pop: 2, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.55, space: 0.95, projectile: 'arrow', bonus: { inf: 1.2 },

@@ -406,6 +406,8 @@ mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/her
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes rautaraya:2
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes virabhadra:5
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes krishnadevarayafoot:1
+mkdir -p render-out/ponda1 && for w in ditch_n_full ditch_n_full_a ditch_n_full_b; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
+mkdir -p render-out/ponda1 && for w in bank_n1 bank_n1_a bank_n1_b bank_n1_c; do SAMPLES=24 python3 tools/blender/siegeworks.py render-out/ponda1 $w > render-out/ponda1/$w.log 2>&1 || exit 1; done
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes krishnadevarayafoot:6
 mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/heroes figueiredo:2
 mkdir -p render-out/story_draft && AGAIN=2 FAST=1 OVER=.8 python3 tools/blender/story_chola.py render-out/story_draft kandalur_truth_1
@@ -424,5 +426,12 @@ OVER=.6 python3 tools/blender/story_marthanda.py render-out/story_draft kayamkul
 mkdir -p render-out/boats2draft && for w in kosa; do SAMPLES=12 FR=6 python3 tools/blender/boats.py render-out/boats2draft $w:6 > render-out/boats2draft/$w-6.log 2>&1 || exit 1; done
 mkdir -p render-out/boats2draft && for w in ghurab; do SAMPLES=12 FR=3 python3 tools/blender/boats.py render-out/boats2draft $w:1 > render-out/boats2draft/$w-1.log 2>&1 || exit 1; done
 mkdir -p render-out/boats2draft && for w in rivghurab; do SAMPLES=12 FR=3 python3 tools/blender/boats.py render-out/boats2draft $w:6 > render-out/boats2draft/$w-6.log 2>&1 || exit 1; done
-AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes yusufadil:3
-AGAIN=2 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ismailadil:0
+mkdir -p render-out/bahlolkhan && python3 tools/blender/heroes.py render-out/bahlolkhan bahlolkhan:5
+mkdir -p render-out/hambirrao && python3 tools/blender/heroes.py render-out/hambirrao hambirrao:3
+mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:1
+mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:7
+mkdir -p render-out/shivajiraja && python3 tools/blender/maratha.py render-out/shivajiraja shivajiraja:5
+mkdir -p render-out/muhammadkhan && python3 tools/blender/footheroes.py render-out/muhammadkhan muhammadkhan:3
+mkdir -p render-out/axeman && python3 tools/blender/footheroes.py render-out/axeman axeman:1
+mkdir -p render-out/axeman && python3 tools/blender/footheroes.py render-out/axeman axeman:7
+mkdir -p render-out/miner && python3 tools/blender/footheroes.py render-out/miner miner:5
