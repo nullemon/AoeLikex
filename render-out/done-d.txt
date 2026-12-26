@@ -329,3 +329,4 @@ OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft dholpur_stor
 OVER=.6 python3 tools/blender/story_sanga.py render-out/story_draft khanwa_truth_3 khanwa_truth_4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes alha:6
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes samudragupta:4
+OVER=.6 python3 tools/blender/story_durgavati.py render-out/story_draft narrai2_truth_2 narrai2_truth_3 narrai2_truth_4
