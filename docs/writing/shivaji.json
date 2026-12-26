@@ -343,7 +343,7 @@
    "The White Tower is falling. Back to the next wall!",
    "Seven hundred men stand ready with Murarbaji Deshpande. Choose the hour.",
    "Diler Khan calls out. He offers Murarbaji Deshpande his life and a high post.",
-   "Our captain is dead. We are as brave as he was. Hold!",
+   "Our captain is wounded. We are as brave as he is. Hold!",
    "A messenger from the Maharaj. The guns are silent."
   ],
   "won": "The upper fort still stood, and Mirza Raja Jai Singh had to bargain for what he could not take. Its men had given the Maharaj a better peace.",
@@ -373,7 +373,7 @@
   "title": "Sinhagad",
   "when": "Fort Kondhana near Pune, night of 4 February 1670",
   "story": "<b>Tanaji Malusare</b> had been a companion of Shivaji Maharaj since their young days. The treaty of 1665 had cost the Maharaj 23 forts. Now he wanted them back, and Kondhana above Pune was one of the strongest. Bare rock stood around it like a second wall. Inside commanded <b>Uday Bhan</b>, a Rajput, with many more men. Tanaji Malusare would go up by rope in the dark. His brother <b>Suryaji</b> waited below the gate with the rest. Reach the gate and let him in.",
-  "hint": "Climb the ropes quietly and keep away from the lamps. Then open the gate from inside for Suryaji.",
+  "hint": "Climb the ropes quietly and keep away from the lamps. Then open the gate from inside for Suryaji Malusare.",
   "goals": [
    "Bring Tanaji Malusare’s climbers up the ropes",
    "Open the gate from inside",
@@ -385,8 +385,8 @@
    "A guard has heard us. Now there is no way back.",
    "The rope has broken! Those who are up must fight alone.",
    "Torches everywhere. Uday Bhan is calling his men.",
-   "The gate is open! Bring Suryaji and his men in!",
-   "Tanaji Malusare is down. Bring Suryaji to the men, or they will run."
+   "The gate is open! Bring Suryaji Malusare and his men in!",
+   "Tanaji Malusare is wounded and carried back. Bring Suryaji Malusare to the men, or they will run."
   ],
   "won": "The gate was taken, and Kondhana belonged to Shivaji Maharaj again.",
   "lost": "Both brothers were wounded, and the ropes hung empty in the dark. Kondhana stayed with the emperor’s men.",
@@ -453,7 +453,7 @@
    "The date 17 October comes from the Jedhe chronology, through Sarkar."
   ],
   "other lost": {
-   "evening": "By evening the train had not reached the hills, and in the dark nobody could guard it. Keep riders beside every part of the train, so that it never stands still."
+   "evening": "By evening the train had not reached the hills, and in the dark nobody could guard it. Next time: keep riders beside every part of the train, so that it never stands still."
   }
  },
  {
@@ -461,7 +461,7 @@
   "title": "Salher",
   "when": "Fort Salher in Baglan, about 1 February 1672",
   "story": "Salher was the highest hill fort of Shivaji Maharaj, and a large army of the emperor lay around it. Food was running short inside. The Maharaj had written to two men. Both of them were on the way. <b>Prataprao Gujar</b> was bringing the horsemen, and <b>Moropant Pingle</b>, who was the Maharaj’s first minister as well as a soldier, was bringing the foot soldiers. Neither was strong enough alone. Ikhlas Khan’s riders were brave and quick to give chase. Let Prataprao turn away. Then come together at the camp, both at the same moment.",
-  "hint": "Let Prataprao draw the enemy riders away, then strike the camp with both armies at once.",
+  "hint": "Let Prataprao Gujar draw the enemy riders away, then strike the camp with both armies at once.",
   "goals": [
    "Take the siege camp below Salher",
    "The fort must not fall",
@@ -471,7 +471,7 @@
    "From the wall: smoke in the west. Our riders are coming!",
    "Let Prataprao Gujar ride up, strike, and turn away.",
    "They are following. Let them come far.",
-   "Moropant’s foot soldiers are in the trees. The camp is almost empty.",
+   "Moropant Pingle’s foot soldiers are in the trees. The camp is almost empty.",
    "Now, both together!",
    "Suryaji Kakde is wounded and carried away. The guns on the camels are still firing.",
    "Ikhlas Khan is taken. Treat him with respect.",
@@ -524,7 +524,7 @@
    "They are running to the gate. They think we are an army.",
    "Two trumpets in one place frighten nobody. Move them apart until their small rings do not touch.",
    "The commander has come out with his sword drawn. Send Kondaji Farzand’s swordsmen against him and his guard: trumpeters cannot fight.",
-   "Dawn. Light the signal for Annaji.",
+   "Dawn. Light the signal for Annaji Datto.",
    "A guard is looking this way. Out of the light!",
    "A guard cries out. The nearest houses are waking up! Sound the trumpets before they can count us.",
    "A man of ours has picked up the trumpet.",
@@ -535,7 +535,7 @@
    "They have heard these trumpets from there before. Walk each one out of his red ring before you sound them."
   ],
   "won": "When the sun came up, the soldiers of the fort saw how few men had come. By then the gates were taken.",
-  "lost": "Somebody inside kept calm and counted the sixty. Panhala closed its gates again. Keep the trumpeters apart and away from the fighting, send the swordsmen against those who come out to fight, and sound the trumpets again before the frightened men can count.",
+  "lost": "Somebody inside kept calm and counted the sixty. Panhala closed its gates again. Next time: keep the trumpeters apart and away from the fighting, send the swordsmen against those who come out to fight, and sound the trumpets again before the frightened men can count.",
   "truth": "<b>What happened at Panhala:</b> Kondaji Farzand and sixty chosen men climbed the hill in the dark, each helping the next by the hand. At the top they blew their trumpets on different sides and charged. Kondaji killed the commander, the chief clerk Nagoji Pandit fled, and by day the fort was full of Shivaji Maharaj’s soldiers. Officials were beaten until they showed where money was hidden. Much of this comes from a poem of the time. Another old source says that some soldiers of the fort had agreed to help before. The Maharaj came about ten days later and stayed a month. Bijapur sent its general Bahlol Khan to win the fort back.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt"
@@ -545,8 +545,8 @@
    "The size of the garrison is not given in our source."
   ],
   "other lost": {
-   "Kondaji Farzand": "Without him nobody knew the way back to the rock, and Panhala closed its gates again. Keep him behind his men until the commander comes out.",
-   "morning": "By daylight everybody could count the sixty, and Panhala closed its gates again. Sound the trumpets again as soon as the men have breath."
+   "Kondaji Farzand": "Without him nobody knew the way back to the rock, and Panhala closed its gates again. Next time: keep him behind his men until the commander comes out.",
+   "morning": "By daylight everybody could count the sixty, and Panhala closed its gates again. Next time: sound the trumpets again as soon as the men have breath."
   },
   "headings": {
    "won": "Panhala is taken",
@@ -579,10 +579,10 @@
   "messages": [
    "Morning. Bahlol Khan wakes, and the Marathas stand between him and the water.",
    "Their horses can smell it. Hold the line.",
-   "Evening. A rider asks to speak to Prataprao.",
+   "Evening. A rider asks to speak to Prataprao Gujar.",
    "A letter from the Maharaj to Prataprao Gujar: “Do not show me your face again until you have won.”",
-   "Prataprao is riding out. Only six men are with him!",
-   "All seven are down. The army is losing courage.",
+   "Prataprao Gujar is riding out. Only six men are with him!",
+   "All seven are wounded and carried away. The army is losing courage.",
    "The men need a voice. Bring Hambirrao Mohite to them.",
    "Anandrao is wounded and rides away.",
    "Our own horses are thirsty too. Let them drink by turns!",
@@ -605,7 +605,7 @@
    "They are riding for the west pool!",
    "They are riding for the east pool!"
   ],
-  "won": "The army stood, and Bahlol Khan turned back. Seven saddles were empty that night.",
+  "won": "The army stood, and Bahlol Khan turned back. The road to Panhala stayed shut to him.",
   "lost": "Without its general the army had broken up. The road to Panhala lay open to Bahlol Khan.",
   "truth": "<b>What happened at Umrani and Nesari:</b> after a long, thirsty day Prataprao Gujar let Bahlol Khan go, and Bahlol Khan came back. Shivaji Maharaj wrote to his general in anger: win, or never show me your face again. In February 1674 Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died. A letter written at Shivaji Maharaj’s court a few weeks later says so. It names Anandrao as the man who rallied the army. Hambirrao became commander only in April; our battle brings him in earlier. Shivaji Maharaj mourned deeply, and Prataprao’s daughter later married his son Rajaram Maharaj. On 6 June 1674 Shivaji Maharaj was crowned at Raigad.",
   "sources": [
@@ -690,7 +690,7 @@
    "Make Abdullah Khan give up Vellore"
   ],
   "messages": [
-   "The king has gone south. The siege is ours now.",
+   "Chhatrapati Shivaji Maharaj has gone south. The siege is ours now.",
    "The first tower on Sajra stands. They have seen it too.",
    "Grain for ten days. Where are the carts?",
    "They are coming out by night! Guard the fields!",
@@ -710,7 +710,7 @@
    "Caught! Their rice goes to the camp kitchen.",
    "Grain has come into Vellore."
   ],
-  "won": "Abdullah Khan marched out with honour, and the gate over the deep water opened. Narahari Rudra had waited longer than the fort could hold out.",
+  "won": "Abdullah Khan gave up the fort, and the gate over the deep water opened. Narahari Rudra had waited longer than the fort could hold out.",
   "lost": "The camp was empty, and the hills belonged to the birds again. Vellore still stood in its water.",
   "truth": "<b>What happened at Vellore:</b> the siege lasted about fourteen months. Chhatrapati Shivaji Maharaj left after a few weeks, and about 7,000 men stayed. Guns stood on two hills, named Sajra and Gojra. Abdullah Khan, an officer of African descent, had some 2,300 men at first. Hunger and sickness left him 300, and no help came. He gave up in July or August 1678 for a promise of money and land. English merchants praised his courage, and wrote how the war stripped the country of its money. In 1689 the Maharaj’s son Rajaram Maharaj found refuge in Jinji, and the fort held out until 1698. The farms in our battle are invented.",
   "sources": [
@@ -792,8 +792,8 @@
    "The gate stays shut while their riders are at our heels!",
    "Six riders go back to Sidhoji. He can hold a little longer."
   ],
-  "won": "The gate of Patta closed behind Chhatrapati Shivaji Maharaj. The treasure was lost, and the kingdom was kept.",
-  "lost": "The ring had closed, and there was no path left. Bahirji searched the hills until morning.",
+  "won": "The gate of Patta closed behind Chhatrapati Shivaji Maharaj. Much of the treasure was lost, and the kingdom was kept.",
+  "lost": "The ring had closed, and there was no path left. Bahirji Naik searched the hills until morning.",
   "truth": "<b>What happened after Jalna:</b> Chhatrapati Shivaji Maharaj’s men had taken the wealth of the town for four days, even from people who had fled to the garden of a Muslim saint, Sayyid Jan Muhammad. On the way home Ranmast Khan struck. Sidhoji Nimbalkar held him for three days and was killed. Kesari Singh, an officer of the emperor, is said to have sent the Maharaj a secret warning. Bahirji led the army out by a hidden path. English merchants heard that 4,000 horsemen were lost. The oldest Maratha chronicle makes it sound better. It was his last campaign. He died of an illness at Raigad in early April 1680. In 1681 the emperor Aurangzeb came south himself and never went home again.",
   "sources": [
    "https://archive.org/download/in.ernet.dli.2015.526911/2015.526911.Shivaji-And_djvu.txt",

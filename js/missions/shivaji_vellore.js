@@ -41,7 +41,7 @@ export const vellore = {
   judge(g) {
     tough(g, 1.05); mend(g); const T = g.task, P = g.players[0], R = P.res, N = hero(g, 'narahari', 'Narahari Rudra'), us = soldiers(g, 0).filter((u) => !u.def.unarmed), folk = mine(g, 0, 'villager'), foes = soldiers(g, 1).filter((u) => !u.def.unarmed), dt = g.time - (T.at ?? g.time); T.at = g.time; P.popCap = 90;
     const once = (key, text, bad) => { if (!(T.told ??= {})[key]) { T.told[key] = 1; say(g, text, bad); } }, end = (why) => { T.end = why; g.over = 'defeat'; }, store = g.byId.get(T.store);
-    if (!N) return end('hero'); if (!store || store.dead) return end('store'); if (g.time > 3) once('start', "The king has gone south. The siege is ours now.");
+    if (!N) return end('hero'); if (!store || store.dead) return end('store'); if (g.time > 3) once('start', "Chhatrapati Shivaji Maharaj has gone south. The siege is ours now.");
     for (const u of mine(g, 1)) if (u.town) { u.scanT = 3; if (!T.won) u.order = { t: 'wait', left: 1.6 }; }
     if (T.won) { for (const u of mine(g, 1)) if (u.town) { if (far(u, GATE) < 40 && !u.outside) { const q = g.map.nearestPassable(Math.floor(GATE.x + u.id % 3), Math.floor(GATE.y + (u.id >> 2) % 3)); if (q) { u.x = q[0] + 0.5; u.y = q[1] + 0.5; } u.outside = 1; u.path = null; u.order = null; } go(g, [u], NORTH); } if (g.time > T.won + 9) g.over = 'victory'; return; }
 
@@ -103,7 +103,7 @@ export const vellore = {
   rings: (g) => (g.task.won ? [] : HILLS.map((h, k) => ({ x: h.x, y: h.y, r: TOP, bad: !g.task.guns[k] }))),
 
   ending(g) {
-    const T = g.task; if (g.over === 'victory') return ['Vellore gave up', "Abdullah Khan marched out with honour, and the gate over the deep water opened. Narahari Rudra had waited longer than the fort could hold out."];
-    return { hero: ['Narahari Rudra is wounded and carried away', 'Nobody was left who could hold the camp together. Vellore still stood in its water.'], store: ['The storehouse burns', 'The rice for a whole army burned. Without it nobody could stay. Vellore still stood in its water.'], long: ['Too long', 'After twenty months the king called his men home. Vellore still stood in its water.'] }[T.end] || ['The camp is empty', "The camp was empty, and the hills belonged to the birds again. Vellore still stood in its water."];
+    const T = g.task; if (g.over === 'victory') return ['Vellore gave up', "Abdullah Khan gave up the fort, and the gate over the deep water opened. Narahari Rudra had waited longer than the fort could hold out."];
+    return { hero: ['Narahari Rudra is wounded and carried away', 'Nobody was left who could hold the camp together. Vellore still stood in its water.'], store: ['The storehouse burns', 'The rice for a whole army burned. Without it nobody could stay. Vellore still stood in its water.'], long: ['Too long', 'After twenty months Chhatrapati Shivaji Maharaj called his men home. Vellore still stood in its water.'] }[T.end] || ['The camp is empty', "The camp was empty, and the hills belonged to the birds again. Vellore still stood in its water."];
   },
 };

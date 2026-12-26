@@ -38,7 +38,7 @@ export const diwani = {
     sights: [['well', 73, 101], ['haystack', 76, 104], ['cart', 98, 72], ['well', 101, 70]],
   }),
   story: '<b>Emperor Krishnadevaraya</b> had ruled for only a few months. The Sultan of Bidar had called his lords together, and they were riding south as they did almost every year. But it was no longer one army. The Sultan ruled in name, and each lord had his own land, his own camp and his own plans. The emperor’s old minister Timmarasu had looked at their tents. “Do not fight five men,” he said. “Fight one man, five times.”',
-  hint: 'Beat the lords one after another while they still wait for each other, and do not let the Sultan be killed.',
+  hint: 'Beat the lords one after another while they still wait for each other, and keep the Sultan alive.',
 
   setup(g) {
     begin(g, { c: CAMPS.map(() => ({ state: 'camp', first: 0, hear: 0, t: 0 })), left: ARGUE[g.difficulty], watch: 60, beaten: 0, riders: 0, said: {}, sultan: 0, back: 0, came: 0 }); for (const p of g.players) { p.age = 4; p.popCap = 400; }
@@ -113,7 +113,7 @@ export const diwani = {
     if (S && !T.sultan && open(T.c[2]) && T.c[2].state === 'fight') { T.sultan = 1; S.fled = false; S.post = null; once('rides', 'The Sultan himself is riding out. Take care whom you strike!', S, true); }
     if (S && T.sultan === 1) {
       if (!S.order) { const foe = near(g, 0, S, 26).sort((a, b) => far(a, S) - far(b, S))[0]; if (foe && T.c[2].state === 'fight') g.cmdAttack([S], foe); else walk(g, S, CAMPS[2].at, 5); }
-      if (S.hp < S.maxHp * 0.5 || S.fled) { T.sultan = 2; T.hurt = g.time; say(g, 'The Sultan is down! Take the men back from him, or he will die!', true); ping(g, S); }
+      if (S.hp < S.maxHp * 0.5 || S.fled) { T.sultan = 2; T.hurt = g.time; say(g, 'The Sultan is down! Take the men back from him, or he is lost!', true); ping(g, S); }
     }
     if (T.sultan === 2) { if (!S || S.dead || S.fled) { T.dead = 1; return; } S.order = null; S.path = null; if (g.time > T.hurt + CARE[lvl] || !near(g, 0, S, 4).length) { T.sultan = 3; S.fled = true; S.home = g.time; once('carried', 'The Sultan is wounded. His men are carrying him away.', S); for (const u of of(2)) if (!u.lord && u.id % 2) { u.home = g.time; u.fled = true; } } }
     if (T.sultan === 1 && !S) { T.dead = 1; return; }
@@ -152,9 +152,9 @@ export const diwani = {
   truth: '<b>What happened in 1509:</b> the armies met at a place called Diwani. Nobody knows today where it was. Sultan Mahmud was wounded, and his lords took him back. The new emperor followed them and won again near Kovilkonda. Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later. Mahmud was a ruler without power, held by his own ministers. Emperor Krishnadevaraya later helped him back to his throne and took a title from it. It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy.',
   ending(g) {
     if (g.over === 'victory') return ['The lords go home', 'The lords went home, each by his own road. The Sultan was alive, and he would need a friend.'];
-    if (g.task.end === 'joined') return ['Five have become one', 'The five armies had found each other, and the border villages were open to them. Strike sooner, while they still argue.'];
-    if (g.task.end === 'sultan') return ['The Sultan is wounded', 'Now all his lords have the same reason to fight. When he falls from his horse, take the men back at once.'];
-    if (g.task.end === 'spent') return ['Too few are left', 'Five times one man is still five men. Let your soldiers rest between the camps, and keep the letters off the roads.'];
-    return ['The Emperor is wounded and carried away', 'The emperor had ruled for only a few months. Keep him behind the spearmen, and let the horsemen ride ahead.'];
+    if (g.task.end === 'joined') return ['Five have become one', 'The five armies had found each other, and the border villages were open to them. Next time: strike sooner, while they still argue.'];
+    if (g.task.end === 'sultan') return ['The Sultan is wounded', 'Now all his lords had the same reason to fight. Next time: when he falls from his horse, take the men back at once.'];
+    if (g.task.end === 'spent') return ['Too few are left', 'Five times one man is still five men. Next time: let the soldiers rest between the camps, and keep the letters off the roads.'];
+    return ['Emperor Krishnadevaraya is wounded and carried away', 'The emperor had ruled for only a few months. Next time: keep him behind the spearmen, and let the horsemen ride ahead.'];
   },
 };

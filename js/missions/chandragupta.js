@@ -145,9 +145,9 @@ export const hotdish = {
   truth: '<b>What happened about 322 BCE:</b> we do not know. No one who was there has left a word. The first defeat is a legend, written down many centuries later. It says that Chandragupta Maurya, on the run, heard a woman scold her child. The child had burnt its fingers in the middle of a hot dish. “You are like the king,” she said. “Eat from the edge!” So he began again, at the borders. It is a good story, and it may even be true. That he was young, that he had little and that he won is told by Greek and Roman writers as well.',
   ending(g) {
     if (g.over === 'victory') return ['Away, and alive', 'Chandragupta Maurya had lost a battle and kept an army. In the evening Chanakya asked what he had learnt.'];
-    if (g.task.end === 'king') return ['Chandragupta Maurya is wounded and carried away', 'Without Chandragupta Maurya nobody marched against the Nanda king again. Keep him inside the trees while the chariots hunt.'];
-    if (g.task.end === 'teacher') return ['Chanakya is a prisoner', 'The soldiers of the king had caught the teacher, and with him the plan. Send a rider to him as soon as he falls behind.'];
-    return ['The army is gone', 'The army was gone, and with it the men who had believed in Chandragupta Maurya. Go from wood to wood, and only while the horses of the chariots drink.'];
+    if (g.task.end === 'king') return ['Chandragupta Maurya is wounded and carried away', 'Without Chandragupta Maurya nobody marched against the Nanda king again. Next time: keep him inside the trees while the chariots hunt.'];
+    if (g.task.end === 'teacher') return ['Chanakya is a prisoner', 'The soldiers of the king had caught the teacher, and with him the plan. Next time: send a rider to him as soon as he lags behind.'];
+    return ['The army is gone', 'The army was gone, and with it the men who had believed in Chandragupta Maurya. Next time: go from wood to wood, and only while the horses of the chariots drink.'];
   },
 };
 
@@ -266,7 +266,7 @@ export const pataliputra = {
   truth: '<b>What happened at Pataliputra:</b> Samrat Chandragupta Maurya overthrew the Nandas and founded the house of the Mauryas. That much is sure. How he did it is not. A Buddhist book names the general Bhaddasala and counts the dead in numbers that no field could hold. A stage play, written some eight hundred years later, is full of spies, forged letters and poison girls. It has shaped the story ever since. Greek writers say that the last Nanda was not loved, and that people spoke badly of his family. We hear that only from people who had no reason to speak for him.',
   ending(g) {
     if (g.over === 'victory') return ['The palace is open', 'The palace was taken, and now the people looked at Chandragupta Maurya as they had once looked at the Nanda king. He had to rule well.'];
-    return [{ king: 'Chandragupta Maurya is wounded and carried away', villages: 'Nobody trusts him any more' }[g.task.end] || 'The army is gone', { king: 'Without Chandragupta Maurya the villages went back to the Nanda king. Keep him behind his soldiers when Bhaddasala comes out.', villages: 'The villages were left without guards, and the Nanda king took them back one by one. Hold what is won before you take more.' }[g.task.end] || 'Too few men were left to hold a single village. Do not meet the army of Bhaddasala before hunger has thinned it.'];
+    return [{ king: 'Chandragupta Maurya is wounded and carried away', villages: 'Nobody trusts him any more' }[g.task.end] || 'The army is gone', { king: 'Without Chandragupta Maurya the villages went back to the Nanda king. Next time: keep him behind his soldiers when Bhaddasala comes out.', villages: 'The villages were left without guards, and the Nanda king took them back one by one. Next time: hold what is won before taking more.' }[g.task.end] || 'Too few men were left to hold a single village. Next time: do not meet the army of Bhaddasala before hunger has thinned it.'];
   },
 };
 
@@ -378,8 +378,8 @@ export const seleucus = {
   truth: '<b>What happened on the Indus:</b> there was a war, and it ended with a treaty. Whether there was a great battle nobody knows. Greek writers say that Seleucus gave up lands in the west and that the families were joined by a marriage. Who married whom they do not tell. In return he received five hundred elephants, and they helped him to win his great battle at home two years later. His envoy Megasthenes lived at Pataliputra and wrote a book about India. Only pieces of it are left. No Indian source mentions the war at all.',
   ending(g) {
     if (g.over === 'victory') return ['A treaty on the Indus', 'Two kings sat at one table. One went home with elephants, and the other kept the land.'];
-    if (g.task.end === 'bitter') return ['Nobody wants to talk', 'The war had become so bitter that nobody wanted to talk. Stop him, but leave him a way home.'];
-    if (g.task.end === 'crossing') return ['He is over the river', 'His whole army is coming over the Indus. Send elephants to every crossing before his men are there.'];
-    return ['The Samrat is wounded and carried away', 'Without him there was nobody who could make peace. Keep him behind the elephants.'];
+    if (g.task.end === 'bitter') return ['Nobody wants to talk', 'The war had become so bitter that nobody wanted to talk. Next time: stop him, but leave him a way home.'];
+    if (g.task.end === 'crossing') return ['He is over the river', 'His whole army was coming over the Indus. Next time: send elephants to every crossing before his men are there.'];
+    return ['Samrat Chandragupta Maurya is wounded and carried away', 'Without him there was nobody who could make peace. Next time: keep him behind the elephants.'];
   },
 };
