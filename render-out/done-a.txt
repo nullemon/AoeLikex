@@ -545,3 +545,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ramshah:0
 OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft hinduvat_story_3 hinduvat_truth_1 hinduvat_truth_2 hinduvat_truth_3
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_story_4
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_story_2
