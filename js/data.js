@@ -990,7 +990,7 @@ export const UNITS = {
     name: 'Lachit Borphukan', art: 'guardsman', hp: 700, atk: 18, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.6, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: he is never seen dying
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
     brief: 'The Ahom king’s governor of the west.',
-    desc: 'The Ahom king’s governor of the west and commander of his army. If he is wounded, the battle is lost. Wounds heal slowly away from the fight.',
+    desc: 'The Ahom king’s governor of the west and commander of his army. If he is struck down, he is carried away, and the battle is lost. Wounds heal slowly away from the fight.',
   },
   // ---- itakhuli (js/missions/lachit_itakhuli.js)
   baghhazarika: {
@@ -1059,8 +1059,8 @@ export const UNITS = {
   marthanda: {
     name: 'Maharaja Marthanda Varma', art: 'guardsman', hp: 700, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.5, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: he is never seen dying
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.5 },
-    brief: 'Ruler of Travancore. If he is wounded, the battle is lost.',
-    desc: 'Ruler of Travancore, on foot among his Nairs, with sword and shield. If he is wounded, his guard carries him away, and the battle is lost.',
+    brief: 'Ruler of Travancore. If he is struck down, the battle is lost.',
+    desc: 'Ruler of Travancore, on foot among his Nairs, with sword and shield. If he is struck down, his guard carries him away, and the battle is lost.',
   },
   ramayyan: {
     name: 'Ramayyan Dalawa', art: 'swordsman', hp: 520, atk: 15, armor: 2, range: 0.6, cooldown: 1.4, speed: 2.7, los: 8, pop: 1, hero: true, flees: 0.02,
