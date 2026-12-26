@@ -814,3 +814,4 @@ mkdir -p render-out/heroes && python3 tools/blender/footheroes.py render-out/her
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/story_chola.py render-out/story saktivarman_truth_1
 mkdir -p render-out/hambirrao && python3 tools/blender/heroes.py render-out/hambirrao hambirrao:2
 mkdir -p render-out/bahlolkhan && python3 tools/blender/heroes.py render-out/bahlolkhan bahlolkhan:4
+mkdir -p render-out/anandrao && python3 tools/blender/heroes.py render-out/anandrao anandrao:0
