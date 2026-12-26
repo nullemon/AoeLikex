@@ -615,3 +615,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story gudapura_truth_1
 OVER=.6 python3 tools/blender/story_hammir.py render-out/story_draft stone_story_1 stone_story_2 stone_story_3 stone_story_4
 OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story mahoba_story_3
+OVER=1.5 python3 tools/blender/story_prithviraj.py render-out/story tarain2_story_1
