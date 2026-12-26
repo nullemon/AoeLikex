@@ -893,7 +893,7 @@ This part is about the pictures only, not about the battles.
 - The faces and clothes of Timmarasu, Prince Virabhadra, the Sultans and the soldiers.
 - The dress of the Portuguese (flat cap or steel hat, short breeches, hose) follows the general fashion of about 1520, not a picture of these men.
 
-# Rajaraja Chola and Rajendra Chola
+# Emperor Rajaraja Chola and Emperor Rajendra Chola
 
 ## How they are drawn in the story pictures (`kandalur`, `saktivarman`, `satyashraya`, `maski`, `ganges`, `srivijaya`)
 
@@ -917,6 +917,35 @@ This part is about the pictures only, not about the battles.
 - The short cloth and knot of hair of the soldiers, and the saffron of sash and band.
 - The Chola ships: planked, high at both ends, one broad sail. The ships of Srivijaya: three-legged mast and tilted sail, without side floats.
 - Sangrama's stepped crown, the houses on posts with roofs that rise at both ends, and the look of the gate with its jewels.
+
+# Lachit Borphukan
+
+## How they are drawn in the story pictures (`itakhuli`, `earthwall`, `alaboi`, `saraighat`)
+
+This part is about the pictures only, not about the battles.
+
+- **From a source:** the dress of the Ahoms (a cloth round the hips, one over the shoulder, one round the head, bare feet) follows the Persian report on the war of 1662. The boats follow [our list of boats](../boats.md): the Ahom war boat has one levelled plank at the bow.
+- **Ours:** all faces. No likeness of Lachit Borphukan from his life is known to us; the moustache is that of today's popular pictures. The round war cap, the tall caps of king and ministers, the gatehouse, the earth bank with its bamboo points and the saffron shoulder cloth are guessed. The Mughal river ships are ours in form; only their size and their guns are told.
+
+# Rani Rudrama Devi
+
+## How they are drawn in the story pictures (`orugallu`, `warangal`, `chandupatla`)
+
+This part is about the pictures only, not about the battles.
+
+- **From memory, still to be checked:** two stones at Bollikunta, Telangana, are said to show her, one of them on a horse. We have **not had a picture of them in front of us** while drawing, and nobody can say whether they are a likeness.
+- **Ours:** all faces, those of Ganapati, Mahadeva, Mallikarjuna, Ambadeva and Prataparudra too. Her knot of hair with a band, the short coat, the long cloth, the shawl and the straight sword are a guess at a king's dress worn by a queen. The dress of soldiers and lords, the pillars of the hall and the look of walls and gate are guessed as well.
+
+# Maharaja Marthanda Varma
+
+## How they are drawn in the story pictures (`varkala`, `colachel`, `kayamkulam`)
+
+This part is about the pictures only, not about the battles.
+
+- **From a source:** Nair soldiers bare to the waist, with a white cloth, a knot of hair, sword and round shield, after the words of Canter Visscher (about 1717 to 1723). The short coats, bare feet and straw hats of the king's guards are told by a member of De Lannoy's family.
+- **From memory, still to be checked:** the dress of the Dutch of about 1740: three-cornered hat, knee-long coat with buttons, breeches, white cross belt.
+- **Ours:** all faces. No likeness of Marthanda Varma from his life is known to us; the picture in Shungoonny Menon's book of 1878 was printed 120 years after his death. No likeness of Achyuta Variyar, Rijtel or the governor is known to us, and De Lannoy's face is ours too. The fort of Colachel is guessed from the words "earth, brick and palm trunks".
+- The powder of Colachel lay in the church. The pictures show only a cloud of smoke far off, and no church.
 
 # Sources with short names
 
