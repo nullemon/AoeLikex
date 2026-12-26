@@ -1,0 +1,25 @@
+{
+ "pages": [
+  {
+   "voice": "panipat_vanguard_story",
+   "parts": [
+    {
+     "picture": "panipat_vanguard_story_1",
+     "text": "You are <b>Ali Quli Khan Shaibani</b>, and you lead the vanguard. Padshah Akbar is thirteen years old. He waits eight miles behind you with his guardian Bairam Khan."
+    },
+    {
+     "picture": "panipat_vanguard_story_2",
+     "text": "Against you comes Samrat Hemchandra Vikramaditya, whom everybody calls Hemu. He came from a simple house and once sold saltpetre."
+    },
+    {
+     "picture": "panipat_vanguard_story_3",
+     "text": "They say that he has won twenty-two battles between Punjab and Bengal. Agra emptied before him, a month ago he took Delhi, and he has never lost."
+    },
+    {
+     "picture": "panipat_vanguard_story_4",
+     "text": "He has five hundred elephants. You have horses, bows, and a ravine. His guns are travelling ahead of him, with few guards."
+    }
+   ]
+  }
+ ]
+}
