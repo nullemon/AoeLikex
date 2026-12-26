@@ -701,3 +701,4 @@ mkdir -p render-out/muhammadkhan && python3 tools/blender/footheroes.py render-o
 mkdir -p render-out/muhammadkhan && python3 tools/blender/footheroes.py render-out/muhammadkhan muhammadkhan:7
 mkdir -p render-out/axeman && python3 tools/blender/footheroes.py render-out/axeman axeman:5
 mkdir -p render-out/miner && python3 tools/blender/footheroes.py render-out/miner miner:3
+mkdir -p render-out/miner && python3 tools/blender/footheroes.py render-out/miner miner:4
