@@ -3,13 +3,14 @@
 // a name (key) and keeps it in g.task[key]; two blocks of one battle need two names. Side 0 is always the player, on the Indian side.
 
 import { shape } from '../map.js';
+import { UNITS } from '../data.js';
 
 export const O = (shape(72, true).N - 72) / 2; // the fields are laid out on a square of 72 tiles, which lies in the middle of the land: add O to every fixed position
 
 export const put = (g, type, owner, x, y, n = 1, wide = 4) => {
   const out = [];
   for (let k = 0; k < n; k++) {
-    const step = type === 'elephant' || type === 'chariot' ? 1.9 : 1, p = g.map.nearestPassable(Math.floor(x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * step), Math.floor(y + Math.floor(k / wide) * step));
+    const room = UNITS[type].space, step = room > 0.9 ? 2.3 : room > 0.55 ? 1.3 : 1, p = g.map.nearestPassable(Math.floor(x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * step), Math.floor(y + Math.floor(k / wide) * step));
     if (p) out.push(g.addUnit(type, owner, p[0] + 0.5, p[1] + 0.5));
   }
   return out;
@@ -146,7 +147,7 @@ export function retreat(g, key, { to, r = 4, need = 1, who = [] }) {
 export function hero(g, type, name) {
   const u = mine(g, 0, type).find(lives) || null, weak = !!u && u.hp < u.maxHp * 0.4, T = note(g, 'hero:' + type, { weak: false });
   if (weak && !T.weak) say(g, `${name} is badly wounded. Out of the fight, quickly!`, true);
-  T.weak = weak;
+  T.weak = weak; if (u) u.crown = 1; // the battle is lost with him: left alone he stays near his place (js/game.js, tied)
   return u;
 }
 // What can lose the battle, in few words, for risks(g) of a battle: the phone shows these under its first task. more: tasks(g) does not say it, so the computer shows it too. bad: near now

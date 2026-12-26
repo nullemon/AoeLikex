@@ -102,12 +102,7 @@ export const tarain = {
     }
     if (T.broken) for (const u of mine(g, 1)) if (!u.order || (u.x < O + 13 && u.y < O + 13)) { u.dead = true; g.players[1].pop -= u.def.pop; }
 
-    if (king) { // left to himself he shoots from where he stands and does not ride alone at the whole enemy: only the player sends him forward
-      const o = king.order, off = king.post ? Math.hypot(king.x - king.post.x, king.y - king.post.y) : 0;
-      if (o && !o.auto && !o.home) king.post = null; else if (!king.post) king.post = { x: king.x, y: king.y };
-      else if ((o && o.auto && off > 4) || (!o && off > 1.5)) { g.cmdMove([king], king.post.x, king.post.y, false); if (king.order) king.order.home = 1; }
-    }
-
+    if (king) king.crown = 1; // see hero() in kit.js
     mend(g);
     const weak = king && king.hp < king.maxHp * 0.4;
     if (weak && !T.weak) say('Prithviraj Chauhan is badly wounded. Pull him out of the fight!', true);

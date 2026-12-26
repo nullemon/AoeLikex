@@ -301,8 +301,9 @@ export const lasthunt = {
     begin(g, { at: 0, smoke: 0, patience: 1, lost: 0, moves: 0, cols: SWEEP.map((n) => ({ to: n, wait: -40, n: 0 })), said: 0, posts: HOLDS.map(() => ({ n: 0 })) });
     g.players[1].age = 4; g.players[0].res.food = { easy: 280, hard: 320 }[g.difficulty] || 200; know(g, forest.open); pitch(g);
     const at = spot(...GLADES[0].at); for (const u of put(g, 'villager', 0, at.x - 1, at.y - 3, 5, 5)) u.fled = true;
-    put(g, 'pratap', 0, at.x + 3, at.y + 1); put(g, 'amarsingh', 0, at.x + 3, at.y + 3); put(g, 'mewarhorse', 0, at.x + 1, at.y + 4, 7, 3); put(g, 'bhil', 0, at.x - 3, at.y + 3, 6, 3);
-    SWEEP.forEach((n, k) => { const p = spot(...GLADES[n].at); for (const [type, m] of [...(k === 1 ? [['jagannath', 1]] : []), ...COLUMN]) for (const u of put(g, type, 1, p.x, p.y, type === 'jagannath' ? 1 : many(g, m), 3)) { u.col = k; g.task.cols[k].n++; } });
+    for (const u of put(g, 'pratap', 0, at.x + 3, at.y + 1)) if (g.difficulty === 'hard') u.hp = u.maxHp = Math.round(u.maxHp * 1.25); // his few men stand looser now, and on Hard everybody goes for him
+    put(g, 'amarsingh', 0, at.x + 3, at.y + 3); put(g, 'mewarhorse', 0, at.x + 1, at.y + 4, 7, 3); put(g, 'bhil', 0, at.x - 3, at.y + 3, 6, 3);
+    SWEEP.forEach((n, k) => { const p = spot(...GLADES[n].at); for (const [type, m] of [...(k === 1 ? [['jagannath', 1]] : []), ...COLUMN]) for (const u of put(g, type, 1, p.x, p.y, type === 'jagannath' ? 1 : many(g, g.difficulty === 'hard' ? m * 0.88 : m), 3)) { u.col = k; g.task.cols[k].n++; } });
     HOLDS.forEach((h, k) => {
       const [x, y] = h.at.map(Math.round); raise(g, 'tower', 1, O + x - 3, O + y - 3); raise(g, 'house', 1, O + x + 1, O + y - 4); raise(g, 'storehouse', 1, O + x - 4, O + y + 1);
       for (const u of station([...put(g, 'swordsman', 1, O + x + 1, O + y + 1, many(g, 9), 3), ...put(g, 'matchlockman', 1, O + x - 1, O + y, many(g, 7), 3), ...put(g, 'mughalhorse', 1, O + x + 2, O + y + 3, many(g, 5), 3)])) { u.hold = k; g.task.posts[k].n++; }

@@ -40,6 +40,7 @@ import maratha as ma      # it readies the picture for a rider; from it: look()
 import pixel_art as X, people as pe, mounted as mo, gunpowder as gu, moves_horse as mh, moves_elephant as me, horse, elephant, bury as bu
 from core import *
 from people import edged, on, beads, dyed, ringpts, weave, C, CRM, GLD, MAD, SAF
+import vijaya as vi      # what the people of Emperor Krishnadevaraya's campaign wear
 
 SIZES = {'prataprao': .78, 'ikhlaskhan': .77, 'daudkhan': .78, 'pratap': .80, 'samudragupta': .82, 'pulakeshin': .82, 'hammira': .81, 'muizz': .80, 'jhala': .78, 'hakimkhan': .77, 'udal': .77, 'virama': .77, 'muhammadshah': .76, 'ulughkhan': .77, 'nusratkhan': .78, 'bajirao': .80, 'netaji': .78, 'malharrao': .78, 'ranojishinde': .78, 'dilerkhan': .78, 'kartalabkhan': .77, 'mujahidbeg': .77, 'nagarjuna': .77, 'skanda': .78, 'amarsingh': .78, 'bhamashah': .77, 'mangalesha': .78, 'nagasena': .78, 'kirtipala': .77, 'kelhana': .77, 'raibagan': .77, 'jagannath': .78, 'ramshah': .78, 'bazbahadur': .78, 'birnarayan': .76, 'asafkhan': .77, 'bangash': .77, 'qaimkhan': .77, 'mirhasankhan': .77, 'shivsingh': .77, 'makhan': .77, 'farmuli': .77, 'maruf': .77, 'husain': .77, 'medini': .77, 'abdulaziz': .77, 'humayun': .77, 'mahdi': .77, 'murad': .77, 'suhail': .77, 'rahim': .77, 'akbar': .79, 'akbarboy': .77, 'bairamkhan': .78, 'duda': .77, 'bhoj': .77, 'aliquli': .77, 'samrathemu': .87, 'ugrasena': .78, 'nilaraja': .79, 'hastivarman': .87, 'vishnugopa': .86, 'valleyking': .86, 'kalingaking': .86, 'prince': .78, 'achyuta': .80, 'nizam': .86, 'khanofkara': .85, 'ganapati': .86, 'bhuvanaika': .86, 'durgavati': .86, 'harsha': .86, 'alha': .86, 'govindrai': .85, 'porus': .90, 'mansingh': .86, 'chandragupta': .78, 'chandraguptaking': .88, 'bhaddasala': .80, 'seleucus': .79}; ROOM = {'chandraguptaking': (400, 424, 190, 320), 'bhaddasala': (400, 424, 196, 300), 'nilaraja': (400, 424, 196, 300), 'hastivarman': (390, 400, 186, 296), 'vishnugopa': (400, 424, 190, 320), 'valleyking': (390, 400, 186, 296), 'samrathemu': (400, 460, 190, 356), 'prince': (400, 424, 196, 300), 'achyuta': (400, 424, 196, 300), 'kalingaking': (400, 410, 190, 306), 'nizam': (400, 410, 190, 306), 'khanofkara': (390, 390, 186, 286), 'ganapati': (390, 400, 186, 296), 'bhuvanaika': (400, 410, 190, 306), 'durgavati': (390, 400, 186, 296), 'harsha': (400, 410, 190, 306), 'alha': (390, 390, 186, 286), 'govindrai': (390, 390, 186, 286), 'mansingh': (400, 410, 190, 306), 'porus': (400, 400, 190, 300)}      # width and height of the picture, and where in it he stands, if he needs more than a soldier
 KIN = dict(chandragupta='rajput', chandraguptaking='elephant', bhaddasala='chariot', seleucus='companion', prataprao='savar', ikhlaskhan='ghuridlancer', daudkhan='rajput', pratap='savar', samudragupta='rajput', pulakeshin='rajput', hammira='rajput', muizz='ghuridlancer', porus='elephant', mansingh='warelephant', jhala='rajput', hakimkhan='ghuridlancer', udal='rajput', virama='rajput', muhammadshah='ghuridarcher', ulughkhan='ghuridlancer', nusratkhan='savar', harsha='warelephant', alha='elephant', govindrai='elephant', bajirao='savar', durgavati='warelephant', netaji='savar', malharrao='savar', ranojishinde='savar', dilerkhan='ghuridarcher', kartalabkhan='savar', mujahidbeg='ghuridlancer', nagarjuna='rajput', skanda='rajput',
@@ -191,6 +192,18 @@ BACK = ('ikhlaskhan', 'qaimkhan', 'makhan', 'farmuli', 'maruf', 'husain', 'abdul
 PLUME = dict(prataprao='#fdf8ea', daudkhan='#16161c', akbarboy='#16161c', bairamkhan='#16161c', mirhasankhan='#fdf8ea', murad='#fdf8ea', rahim='#16161c', bangash='#16161c', amarsingh='#fdf8ea', bazbahadur='#16161c', mangalesha='#fdf8ea', nizamking='#16161c', jagannath='#16161c')
 UNARMED = ('raibagan', 'akbarboy', 'duda', 'bhoj'); LOW = {'akbarboy': .86, 'bhoj': .96}      # who carries no weapon; who is not grown up yet
 TEAMS = {'chandraguptaking': ('#efe4c8', '#6e1a2c', '#d8a02c'), 'hastivarman': ('#c4861c', '#5a1d12', '#8e1f16'), 'vishnugopa': ('#efe6d0', '#1f3f73', '#2b5a9a'), 'valleyking': ('#4f6b2a', '#4a2a16', '#b8862c'), 'samrathemu': ('#8e1f2c', '#4a1018', '#e8a02c'), 'kalingaking': ('#1c5a78', '#123a52', '#d8a02c'), 'nizam': ('#1f5a3a', '#6e1620', '#d8a02c'), 'khanofkara': ('#5a3a7a', '#2c1a44', '#b3241c'), 'ganapati': ('#8e1f16', '#3a1216', '#d8981f'), 'bhuvanaika': ('#b0521c', '#5a1d12', '#1f5c5e')}
+# --- the campaign of Emperor Krishnadevaraya: sources and what is ours stand in vijaya.py
+GOLDY, TURQ, NIGHTB, SEAG = '#e6b22e', '#1c8f8a', '#1d2747', '#1f6f7a'
+GEAR.update(
+    krishnadevaraya=vi.EMPEROR,
+    mahmudbahmani=court(stars(12, GOLDY, '#fff3c4'), TURQ, skin='#c9976a', beard='short', tache='thin', hat=None, torque=True, beads=True, cloak=True, dagger=True),
+    yusufadil=plated(NIGHTB, ('#59646d', '#a9b5bc'), GLD, skin='#c89468', beard='full', tache='droop', grey=True, hat=None, baldric=True, dagger=True),
+    ismailadilking=mailed(stars(12, SEAG), '#f6efdf', mail=pe.MAILG, skin='#c58f62', beard='short', tache='thin', hat=None, torque=True, dagger=True),
+    ismailadilguard=mailed('#e6d6ae', skin='#a87048', beard='short', tache='droop', hat='helmet', metal='#aeb9bf', spire=True),
+    ismailadildriver=dict(skin='#7e4a2a', torso='bare', dhoti=edged(SEAG, (.014, GLD)), pleat=(SEAG, GLD), hem=.255, beard=None, tache='up', hat='wrap', trim=GLD, shins='anklet'))
+KIN.update(krishnadevaraya='rajput', mahmudbahmani='savar', yusufadil='savar', ismailadil='warelephant'); SIZES.update(krishnadevaraya=.80, mahmudbahmani=.79, yusufadil=.78, ismailadil=.82)
+COATS.update(krishnadevaraya='#ece4d4', mahmudbahmani='#c78d3c', yusufadil='#201c1e'); CLOTHS.update(krishnadevaraya=steppe_cloth('madder', 'gold'), mahmudbahmani=steppe_cloth('teal', 'gold'), yusufadil=steppe_cloth('indigo', 'gold'))
+ROOM.update(ismailadil=(400, 420, 190, 316), krishnadevaraya=(330, 306, 158, 208), mahmudbahmani=(330, 312, 158, 214)); SABRES = (*SABRES, 'mahmudbahmani', 'yusufadil'); TEAMS['ismailadil'] = ('#1f6f7a', '#123a44', '#d8a02c')
 for _k in ('harsha', 'alha', 'govindrai', 'durgavati', *TEAMS):
     _a = 'spearman' if _k in ('alha', 'govindrai', 'ganapati', 'hastivarman', 'chandraguptaking') else 'archer'; CREW[_k] = {'villager': [_k + 'driver'], _a: [_k + 'king', _k + 'guard'][:2 if _a == 'archer' and _k != 'valleyking' else 1]}
     for _t, _l in CREW[_k].items():
@@ -211,7 +224,7 @@ pe.GREEKS = mo.GREEKS = (*pe.GREEKS, 'seleucus'); X.GREY = (*X.GREY, *GREYS); ma
 if WHO_ in ROOM: X.SW, X.SH, X.SAX, X.SAY = X.fit(*ROOM[WHO_])
 if WHO_ in GREYS: horse.GREY = GREYS[WHO_]
 _Beast, _Jumbo = horse.Beast, elephant.Beast; horse.Beast = lambda kind, coat, *a, **k: _Beast(kind, GREYS.get(WHO_) or COATS[WHO_], *a, **k); horse.riding_cloth = CLOTHS.get(WHO_, horse.riding_cloth)
-if WHO_ in ('muizz', 'nusratkhan', 'asafkhan', 'suhail', 'daudkhan'):      # his horse wears steel: plates over quilting, the neck and face covered
+if WHO_ in ('muizz', 'nusratkhan', 'asafkhan', 'suhail', 'daudkhan', 'yusufadil'):      # his horse wears steel: plates over quilting, the neck and face covered
     _first = mo.Mounted.__init__
     def armoured(M, kind):
         b = horse.Beast; horse.Beast = lambda *a, **k: (lambda q: (gu.bard(q), q)[1])(b(*a, **k)); _first(M, kind); horse.Beast = b
@@ -219,7 +232,7 @@ if WHO_ in ('muizz', 'nusratkhan', 'asafkhan', 'suhail', 'daudkhan'):      # his
 if WHO_ == 'porus': elephant.TEAL, elephant.INDIGO = '#7e1c1e', '#3a1216'      # his elephant's cloth is wine red
 if WHO_ == 'mansingh': elephant.TEAL, elephant.INDIGO, elephant.MADDER = '#24513c', '#17352a', '#8d9aa3'      # green cloth with steel
 if WHO_ in ('harsha', 'alha', 'govindrai', 'durgavati', *TEAMS): elephant.TEAL, elephant.INDIGO, elephant.MADDER = {**TEAMS, 'harsha': ('#6a2460', '#f0e2c0', '#a8327a'), 'alha': ('#d06a18', '#5a1d12', '#8e1f16'), 'govindrai': ('#1f4a72', '#16304c', '#b3241c'), 'durgavati': ('#efe6d0', '#9c1c24', '#2f6b4a')}[WHO_]
-HIDES = dict(chandraguptaking='#77706a', porus='#5f5751', mansingh='#6d645c', harsha='#857c72', alha='#6a625a', govindrai='#716860', durgavati='#7b736b', nizam='#79716a', khanofkara='#6a635c', ganapati='#5c544e', bhuvanaika='#746b63', samrathemu='#5a524c', kalingaking='#6b645e', hastivarman='#544c47', vishnugopa='#827970', valleyking='#665c50'); elephant.Beast = lambda kind, coat, *a, **k: _Jumbo(kind, HIDES.get(WHO_, coat), *a, **k)
+HIDES = dict(ismailadil='#6f665e', chandraguptaking='#77706a', porus='#5f5751', mansingh='#6d645c', harsha='#857c72', alha='#6a625a', govindrai='#716860', durgavati='#7b736b', nizam='#79716a', khanofkara='#6a635c', ganapati='#5c544e', bhuvanaika='#746b63', samrathemu='#5a524c', kalingaking='#6b645e', hastivarman='#544c47', vishnugopa='#827970', valleyking='#665c50'); elephant.Beast = lambda kind, coat, *a, **k: _Jumbo(kind, HIDES.get(WHO_, coat), *a, **k)
 
 
 def khanda(ha):
@@ -263,7 +276,7 @@ def great_lance(ha):
     return g
 
 
-REST = dict(samudragupta=((-.02, -.34, .84), (-.42, -.46, 1)), **{k: ((.12, -.37, .76), (.20, -.36, 1)) for k in ('akbar', 'akbarboy', 'bairamkhan', 'daudkhan', 'duda', 'bhoj', 'shivsingh', 'medini', 'pulakeshin', 'hammira', 'jhala', 'udal', 'virama', 'nagarjuna', 'skanda', 'chandragupta', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'raibagan', 'ramshah', 'birnarayan', 'ugrasena')})
+REST = dict(samudragupta=((-.02, -.34, .84), (-.42, -.46, 1)), **{k: ((.12, -.37, .76), (.20, -.36, 1)) for k in ('akbar', 'akbarboy', 'bairamkhan', 'daudkhan', 'duda', 'bhoj', 'shivsingh', 'medini', 'pulakeshin', 'hammira', 'jhala', 'udal', 'virama', 'nagarjuna', 'skanda', 'chandragupta', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'raibagan', 'ramshah', 'birnarayan', 'ugrasena', 'krishnadevaraya')})
 if WHO_ in REST:      # at rest the axe leans on the shoulder and a sword points outwards, so that neither hides the face
     u_, _a = mh.UNIT[WHO_], dict(zip(('oR', 'ax'), REST[WHO_])); mh.UNIT[WHO_] = (lambda **k: u_[0](**{**_a, **k}), *u_[1:4], {**u_[4], **_a}, u_[5])
 
@@ -283,7 +296,7 @@ def larger(f, k):
     return g
 
 
-gu.ARMS.update(chandragupta={'sword': larger(broad_blade, 1.10)}, seleucus={'spear': gu.lance}, pratap={'spear': great_lance, 'sabre': gu.sabre}, samudragupta={'sword': larger(battle_axe, 1.18)}, pulakeshin={'sword': larger(broad_blade, 1.18)}, hammira={'sword': larger(khanda, 1.14)}, muizz={'spear': gu.lance}, jhala={'sword': khanda}, udal={'sword': khanda}, virama={'sword': khanda}, hakimkhan={'spear': gu.lance}, ulughkhan={'spear': gu.lance}, nusratkhan={'spear': gu.lance, 'sabre': gu.sabre}, bajirao={'spear': great_lance, 'sabre': gu.sabre}, **{k: {'spear': gu.lance, 'sabre': gu.sabre} for k in SABRES if k not in ('nusratkhan', 'bajirao')}, **{k: {'spear': gu.lance} for k in BACK}, **{k: {'sword': khanda} for k in ('shivsingh', 'medini', 'nagarjuna', 'skanda', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'ramshah', 'birnarayan', 'ugrasena')}, akbar={'sword': larger(gu.sabre, 1.12)}, bairamkhan={'sword': mace}, daudkhan={'sword': mace}, **{k: {'sword': lambda ha: joint(ha, (0, 0, 0))} for k in UNARMED}, mujahidbeg={'spear': gu.lance}, nagasena={'spear': gu.lance})
+gu.ARMS.update(krishnadevaraya={'sword': larger(khanda, 1.12)}, chandragupta={'sword': larger(broad_blade, 1.10)}, seleucus={'spear': gu.lance}, pratap={'spear': great_lance, 'sabre': gu.sabre}, samudragupta={'sword': larger(battle_axe, 1.18)}, pulakeshin={'sword': larger(broad_blade, 1.18)}, hammira={'sword': larger(khanda, 1.14)}, muizz={'spear': gu.lance}, jhala={'sword': khanda}, udal={'sword': khanda}, virama={'sword': khanda}, hakimkhan={'spear': gu.lance}, ulughkhan={'spear': gu.lance}, nusratkhan={'spear': gu.lance, 'sabre': gu.sabre}, bajirao={'spear': great_lance, 'sabre': gu.sabre}, **{k: {'spear': gu.lance, 'sabre': gu.sabre} for k in SABRES if k not in ('nusratkhan', 'bajirao')}, **{k: {'spear': gu.lance} for k in BACK}, **{k: {'sword': khanda} for k in ('shivsingh', 'medini', 'nagarjuna', 'skanda', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'ramshah', 'birnarayan', 'ugrasena')}, akbar={'sword': larger(gu.sabre, 1.12)}, bairamkhan={'sword': mace}, daudkhan={'sword': mace}, **{k: {'sword': lambda ha: joint(ha, (0, 0, 0))} for k in UNARMED}, mujahidbeg={'spear': gu.lance}, nagasena={'spear': gu.lance})
 
 
 def breastplate(sp):
@@ -526,7 +539,11 @@ def dress(J, role, sp, pel, hd):
         for y in (1, -1): ball(.0205, gold, hd, (.004, y * .072, -.038), (.7, .6, 1.2), seg=10)
     if role == 'bhaddasalaking': bare_headed(hd); bharhut_turban(hd, '#3f5a2a', '#e0b45a', 1.25); big_moustache(hd); gold_belt(sp); J['tall'] = 1.10
     if role in PLUME: tube([(.060, .006, .100), (.062, .006, .150), (.046, .006, .200), (.008, .006, .236), (-.040, .006, .240)], [.007, .017, .024, .021, .005], mat(PLUME[role], .7), hd, seg=9); ball(.018, gold, hd, (.070, .006, .098), seg=10)
+    if role == 'ismailadilking': vi.bare(hd); vi.deccan_turban(hd, '#b3241c', '#fbf6ea', plume='#fdf8ea'); vi.sash(pel, '#b3241c'); J['tall'] = 1.08
     if role not in KIN and role != 'samrathemuking': return
+    if role == 'krishnadevaraya': vi.emperor(J, sp, pel, hd, big_moustache)
+    if role == 'mahmudbahmani': vi.bare(hd); vi.sultan_turban(hd); vi.sash(pel, TURQ)
+    if role == 'yusufadil': vi.bare(hd); vi.deccan_turban(hd, '#a3201c', '#f3ead4', peak=.250); vi.sash(pel, '#a3201c')
     if role in LOW: J['tall'] = LOW[role]
     if role == 'pratap':
         wound_helmet(hd, FIRE, '#ffd977'); big_moustache(hd); pearl = mat('#fdf8ea', .3)
@@ -693,6 +710,7 @@ if WHO_ in ELE:
         if kind == 'harsha': rings_of_gold(b); M.tail = (sunshade(1.54, .37, 'white', 'cream'), Vector((-.62, 0, 1.70)))
         if kind == 'durgavati': rings_of_gold(b); M.tail = (sunshade(1.52, .36), Vector((-.66, 0, 1.70)))
         if kind in ('nizam', 'bhuvanaika', 'kalingaking', 'samrathemu'): rings_of_gold(b); M.tail = (sunshade(2.02 if kind == 'samrathemu' else 1.57, .41 if kind == 'samrathemu' else .36, *{'nizam': ('leaf', 'leaf'), 'bhuvanaika': ('turmeric', 'madder'), 'kalingaking': ('teal', 'white'), 'samrathemu': ('turmeric', 'white')}[kind]), Vector((-.40 if kind == 'samrathemu' else -.66, 0, 1.70)))
+        if kind == 'ismailadil': rings_of_gold(b); steel_plates(b); M.tail = (sunshade(1.74, .37, 'teal', 'cream', False), Vector((-.66, 0, 1.70)))
         if kind == 'khanofkara': rings_of_gold(b); steel_plates(b)
         if kind == 'samrathemu': steel_plates(b); trunk_plates(b)
         if kind == 'chandraguptaking': rings_of_gold(b, True); M.extra = (sunshade(1.50, .42, 'white', 'cream'), Vector((-.60, 0, 1.55)), None, (0, 0, 0))
