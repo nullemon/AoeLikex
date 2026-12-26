@@ -408,3 +408,4 @@ mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=8,2 python3 
 mkdir -p render-out/boatdraft && for w in bachari; do SAMPLES=12 FR=8 python3 tools/blender/boats.py render-out/boatdraft $w:7 > render-out/boatdraft/$w-7.log 2>&1 || exit 1; done
 AGAIN=4 OVER=1.5 python3 tools/blender/story_ancient.py render-out/story kalinga_story_1
 AGAIN=4 OVER=1.5 python3 tools/blender/story_akbar.py render-out/story panipat_vanguard_truth_1
+OVER=.6 python3 tools/blender/story_lachit.py render-out/story_draft saraighat_story_2
