@@ -2,7 +2,7 @@
 
 Measured on 27 December 2026 with commit 6eb9b0b of `claude/wizardly-curie-rkbddg`. Three copies: `old` (the branch as it is), `smooth` (`smooth_a.patch`), `wide` (`smooth_a`, `wide_1`, `wide_1b`, `wide_2`, `wide_3`, `wide_4`). All patches went on without a conflict.
 
-The computer: Intel Core Ultra 9 185H, 64 GB, NVIDIA GeForce RTX 4060 Laptop, on mains power, screen of 120 pictures a second. Installed Chrome, 1920x1080, **without a visible window**, drawing on the NVIDIA card. Other work (Blender among it) ran on the processor the whole time; I did not touch it. "Load" is all processors together during the step, my own test included.
+The computer: Intel Core Ultra 9 185H, 64 GB, NVIDIA GeForce RTX 4060 Laptop, on mains power, screen of 240 pictures a second (a frame can be as short as 4.2 ms). Installed Chrome, 1920x1080, **without a visible window**, drawing on the NVIDIA card. Other work (Blender among it) ran on the processor the whole time; I did not touch it. "Load" is all processors together during the step, my own test included.
 
 ## 1. `old` against `smooth` in a large town
 
@@ -97,3 +97,97 @@ Frame times of every run:
 - Not measured: how long new ground stays coarse in `smooth` when the view moves fast into land that was never painted. In these pictures all pieces had time to be finished.
 
 ![old on the left, smooth on the right, at three zooms](smooth-shots/old-left-smooth-right.jpg)
+
+## 3. `smooth` against `wide` in Panipat: The Vanguard
+
+**In short:** the wide land scrolls well, but not quite as evenly. With the arrow keys, `wide` had 1, 7 and 7 frames over 50 ms in its three runs (the longest 58 to 113 ms); `smooth` had 0, 1 and 0. The memory grows little: after a walk over the whole land the page and the graphics process together held about 0.1 GB more than `smooth`.
+
+| All three runs, `smooth` → `wide` | Frames per second (middle run) | Slowest 5% over (middle run) | Frames over 50 ms |
+|---|---|---|---|
+| First zoom out | 38 → 63 | 67 → 29 ms | 23 of 452 → 11 of 685 |
+| Standing still | 203 → 92 | 8 → 17 ms | 0 of 2939 → 0 of 1718 |
+| Arrow keys | 141 → 100 | 13 → 17 ms | 1 of 4060 → 15 of 3258 |
+| Edge of the window | 114 → 104 | 13 → 17 ms | 0 of 3237 → 8 of 2708 |
+| Zooming in and out | 125 → 87 | 13 → 17 ms | 5 of 2776 → 0 of 2307 |
+| The army on the march | 101 → 83 | 17 → 17 ms | 0 of 2166 → 2 of 1555 |
+| Men walking and fighting | 37 → 35 | 54 → 42 ms | 49 of 1405 → 36 of 961 |
+
+- **Pair 1 is unfair to `wide`:** the load was 45% to 51% for `smooth` and rose from 38% to 91% while `wide` ran. In pairs 2 and 3 both had 91%, so those two compare best, though on a very busy computer.
+- **The first zoom out does not compare the same thing.** `wide` allows at most a third of its land in the window, so it stops at zoom 0.68; `smooth` goes out to 0.47 and has to draw about twice the area. `smooth` stopped for up to 717 ms here, `wide` for up to 446 ms.
+- "Zooming in and out" has the same difference.
+- The army: 59 of ours sent at the 59 enemies. They met after about 7 seconds, and the view was put on the place where they met.
+- In run 3 of `smooth` one frame took 712 ms while zooming in and out. It came once in six runs; I do not know why.
+
+**Why `wide` works more while nothing moves.** I counted the ground pieces painted while the view stood still (one run each):
+
+| | While the land is painted in the background | How long that takes | Afterwards |
+|---|---|---|---|
+| `smooth` | 5.7 to 6.4 ms of own work in a middle frame | about 11 seconds, up to 259 coarse pieces | 2 ms |
+| `wide` | 7.5 to 8.5 ms | about 18 seconds, up to 400 pieces (its limit) | 3.5 to 4 ms |
+
+What remains at the end, 2 ms against 3.8, is not the painting. `wide` has 2044 things on the land and `smooth` 326; whether that is the reason was not measured.
+
+**Memory after the view had been over the whole land** (two runs each; rows from edge to edge at 2600 screen pixels a second; the load was 90% to 91%):
+
+| | `smooth` | `wide` |
+|---|---|---|
+| Land that the view can cover | 3322 x 2117 map pixels | 6778 x 4101 |
+| The game's own data, before → after | 314 → 323 MB | 323 → 324 MB |
+| Ground pieces kept, before → after | 115 to 132 → 316 | 106 to 110 → 454 |
+| Those pieces, reckoned from their size | 137 to 147 → 254 MB | 124 to 126 → 338 MB |
+| Page (renderer), before → after | 770 → 825 MB | 808 → 917 MB |
+| Page at its most, while moving | 849 MB | 989 MB |
+| Graphics process, before → after | 993 → 1094 MB | 949 → 1099 MB |
+| Graphics process at its most | 1155 MB | 1273 MB |
+| Frames over 50 ms on the way | 13 and 15 of about 970 | 88 and 76 of about 1900 |
+
+- Page and graphics process are the private memory that Windows reports. Eight seconds after the walk both had fallen again (`wide`: 825 and 981 MB).
+- The memory on the card itself is not given: other programs used the card at the same time, and the total rose by several GB without my doing.
+- This walk is about three times as fast as the arrow keys. At that speed 4 to 5 in 100 frames of `wide` were over 50 ms.
+
+Frame times of every run:
+
+| | Run | Frames per second | Middle frame | Slowest 5% over | Slowest 1% over | Longest | Over 50 ms | Load |
+|---|---|---|---|---|---|---|---|---|
+| **first zoom out** | smooth 1 | 85 | 8.3 ms | 16.7 | 150.1 | 237.5 | 4 of 244 | 50% |
+|  | wide 1 | 119.8 | 8.3 ms | 12.5 | 20.8 | 24.9 | 0 of 323 | 47% |
+|  | smooth 2 | 37.7 | 12.5 ms | 66.7 | 287.5 | 641.6 | 8 of 125 | 91% |
+|  | wide 2 | 62.7 | 12.5 ms | 29.2 | 141.7 | 266.7 | 6 of 197 | 91% |
+|  | smooth 3 | 21.8 | 16.6 ms | 287.5 | 716.9 | 716.9 | 11 of 83 | 91% |
+|  | wide 3 | 51.4 | 12.5 ms | 37.5 | 179.1 | 445.9 | 5 of 165 | 91% |
+| **standing still** | smooth 1 | 239.8 | 4.2 ms | 4.3 | 4.3 | 8.4 | 0 of 1203 | 49% |
+|  | wide 1 | 160.4 | 4.3 ms | 8.4 | 12.5 | 16.7 | 0 of 802 | 38% |
+|  | smooth 2 | 202.9 | 4.2 ms | 8.4 | 8.4 | 29.1 | 0 of 1018 | 91% |
+|  | wide 2 | 90.9 | 8.5 ms | 16.7 | 20.8 | 25 | 0 of 456 | 91% |
+|  | smooth 3 | 143.5 | 8.2 ms | 12.5 | 16.7 | 33.4 | 0 of 718 | 91% |
+|  | wide 3 | 91.9 | 8.4 ms | 16.7 | 20.9 | 33.3 | 0 of 460 | 91% |
+| **arrow keys** | smooth 1 | 176.2 | 4.2 ms | 8.4 | 12.6 | 37.5 | 0 of 1633 | 47% |
+|  | wide 1 | 150.8 | 8.2 ms | 12.4 | 12.6 | 58.2 | 1 of 1397 | 58% |
+|  | smooth 2 | 140.5 | 8.3 ms | 12.5 | 16.7 | 54.2 | 1 of 1304 | 91% |
+|  | wide 2 | 99.8 | 8.4 ms | 16.7 | 41.7 | 108.2 | 7 of 932 | 91% |
+|  | smooth 3 | 120.6 | 8.3 ms | 12.6 | 20.9 | 45.8 | 0 of 1123 | 91% |
+|  | wide 3 | 99.5 | 8.4 ms | 16.7 | 41.7 | 112.5 | 7 of 929 | 90% |
+| **edge of the window** | smooth 1 | 173.7 | 4.2 ms | 8.4 | 12.5 | 20.9 | 0 of 1399 | 48% |
+|  | wide 1 | 128 | 8.3 ms | 12.5 | 16.7 | 70.6 | 2 of 1032 | 88% |
+|  | smooth 2 | 114.2 | 8.3 ms | 16.6 | 20.9 | 33.4 | 0 of 920 | 91% |
+|  | wide 2 | 102.2 | 8.4 ms | 16.7 | 29.2 | 108.3 | 3 of 832 | 91% |
+|  | smooth 3 | 114.2 | 8.3 ms | 12.6 | 16.8 | 41.7 | 0 of 918 | 91% |
+|  | wide 3 | 103.8 | 8.4 ms | 16.7 | 29.1 | 95.8 | 3 of 844 | 91% |
+| **zooming in and out** | smooth 1 | 190.5 | 4.2 ms | 8.4 | 8.5 | 16.6 | 0 of 1270 | 45% |
+|  | wide 1 | 162.7 | 4.2 ms | 12.4 | 12.6 | 20.7 | 0 of 1110 | 89% |
+|  | smooth 2 | 124.6 | 8.3 ms | 12.6 | 16.7 | 33.3 | 0 of 847 | 91% |
+|  | wide 2 | 86.9 | 12.4 ms | 16.7 | 20.9 | 25.1 | 0 of 611 | 91% |
+|  | smooth 3 | 82.6 | 8.4 ms | 20.8 | 41.7 | 712.4 | 5 of 659 | 91% |
+|  | wide 3 | 83.8 | 12.5 ms | 16.8 | 20.9 | 29.2 | 0 of 586 | 91% |
+| **the army on the march** | smooth 1 | 165.9 | 4.2 ms | 8.4 | 12.5 | 29.1 | 0 of 998 | 51% |
+|  | wide 1 | 101.3 | 8.4 ms | 16.6 | 20.9 | 45.8 | 0 of 608 | 90% |
+|  | smooth 2 | 101 | 8.4 ms | 16.6 | 20.8 | 37.4 | 0 of 607 | 91% |
+|  | wide 2 | 83.3 | 12.5 ms | 16.7 | 25 | 45.8 | 0 of 500 | 91% |
+|  | smooth 3 | 93.5 | 8.4 ms | 16.8 | 25 | 50 | 0 of 561 | 91% |
+|  | wide 3 | 74.4 | 12.5 ms | 20.9 | 29.2 | 58.3 | 2 of 447 | 91% |
+| **men walking and fighting** | smooth 1 | 86.4 | 8.4 ms | 20.8 | 29.1 | 137.5 | 1 of 778 | 49% |
+|  | wide 1 | 41.9 | 21 ms | 41.7 | 58.2 | 83.4 | 7 of 377 | 91% |
+|  | smooth 2 | 37.3 | 25 ms | 54.2 | 79.2 | 91.6 | 20 of 336 | 91% |
+|  | wide 2 | 35.2 | 29.1 ms | 41.7 | 50 | 66.7 | 3 of 317 | 91% |
+|  | smooth 3 | 32.3 | 29.2 ms | 62.5 | 79.1 | 87.4 | 28 of 291 | 91% |
+|  | wide 3 | 29.7 | 33.3 ms | 58.4 | 70.9 | 83.3 | 26 of 267 | 91% |
