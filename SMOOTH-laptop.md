@@ -191,3 +191,65 @@ Frame times of every run:
 |  | wide 2 | 35.2 | 29.1 ms | 41.7 | 50 | 66.7 | 3 of 317 | 91% |
 |  | smooth 3 | 32.3 | 29.2 ms | 62.5 | 79.1 | 87.4 | 28 of 291 | 91% |
 |  | wide 3 | 29.7 | 33.3 ms | 58.4 | 70.9 | 83.3 | 26 of 267 | 91% |
+
+## 4. Where the time goes while scrolling (`smooth`)
+
+**What to mend next, in this order:**
+
+1. **Never paint more than one or two whole ground pieces in one frame.** `paint()` in `js/render.js:498` paints a piece at once wherever there would be a hole. In the first zoom out this happened for up to 19 pieces in one frame, and those frames took up to 552 ms, nearly all of it ground. That is the half-second stop of part 1. For a hole, something cheap for a moment would do: one flat colour, or a very coarse picture of the whole land made while loading.
+2. **Make `groundWork` cheaper** (`js/ground.js:342`): 28% of all time on the NVIDIA card, by far the largest item. It reckons every point of the ground one by one. A worker (a second thread) would take it out of the frames altogether.
+3. **Fewer single pictures per frame.** About 1050 are drawn in every frame of the town, from some 530 small canvases and 34 image files. This matters most on the Intel graphics.
+
+These are proposals from the measurements; none was tried. Everything here is `smooth_a.patch` on 6eb9b0b. The branch has had a renewed smoothing since (47f8119), which was not measured.
+
+### The 15 functions that take the most time, NVIDIA
+
+Ten seconds with the arrow keys over the large town, shortly after loading, so new ground is being painted. Middle of two runs (they agree within about 1 point), load 91% and 87%. The share is of all time, with the browser functions that each one calls directly.
+
+| | Function | File and line | Share | Of that |
+|---|---|---|---|---|
+| 1 | `groundWork` | js/ground.js:342 | 28.5% | nearly all its own reckoning |
+| 2 | `blit` | js/render.js:581 | 13.1% | `drawImage` 12.3% |
+| 3 | `draw` | js/render.js:193 | 3.7% | |
+| 4 | `step` | js/render.js:491 | 3.2% | |
+| 5 | `groundSheet` | js/render.js:550 | 2.1% | `drawImage` 1.7% |
+| 6 | `survey` | js/ground.js:287 | 1.8% | |
+| 7 | `tintFrame` | js/sprites.js:235 | 1.6% | |
+| 8 | `tick` | js/game.js:597 | 1.4% | |
+| 9 | `drawTerrain` | js/render.js:476 | 1.1% | |
+| 10 | `bumps` | js/ground.js:36 | 1.1% | |
+| 11 | a nameless function | js/ground.js:347 | 0.9% | |
+| 12 | a nameless function | js/ground.js:457 | 0.8% | |
+| 13 | `frame` | js/main.js:284 | 0.8% | |
+| 14 | `between` | js/ground.js:335 | 0.8% | |
+| 15 | `drawBuilding` | js/render.js:640 | 0.8% | |
+
+- With everything it calls, `drawTerrain` takes 43% of all time, and `paint` (whole pieces at once) 15% to 18%.
+- The dearest lines of `groundWork`, in a third run: 432 (the colours of a point, 20% of the function), 398 (grass or bare earth, 11%), 357 (the fields of a row, 11%), 370 (grain and wobble, 9%).
+- With the profile running, 1 in 100 frames took over 154 and 188 ms. In part 1 there were none over 50 ms while scrolling, because those runs zoomed and waited first. So a player who scrolls at once after loading will feel some jerks.
+
+### Intel graphics: drawing, reading back, or our own code?
+
+**Mostly handing the drawings to the card. Not reading back, and only partly our own code.**
+
+- The browser's graphics process was busy 95% of the time, and 8.7 of 10 seconds went into one step, the flush that hands the drawings over: about 13 to 16 ms each, against 0.2 ms on the NVIDIA card. Meanwhile our own code was idle for 33% to 37% of the time (NVIDIA: 1%).
+- Reading back (`getImageData`) took 2.4% and 7.5% of the time in the two runs. It comes from `take` (js/weathering.js:108) and, in one run, `dyed` (js/bits.js:71).
+- Largest of our own functions: `groundWork` 21%, `blit` 4.4%, `step` 2.3%, `take` 1.9%, `draw` 1.8%; all others below that.
+
+Then one kind of drawing was left out at a time, after all ground was painted (two rounds each, frames per second):
+
+| Left out | Intel | NVIDIA |
+|---|---|---|
+| nothing | 7.0, 6.8 | 63, 63 |
+| pictures from the small canvases (about 310 a frame) | 11.5, 12.3 | 79, 27 (disturbed) |
+| pictures from image files (about 750 a frame) | 5.7, 9.2 | 88, 86 |
+| the ground sheet | 6.2, 7.9 | 62, 63 |
+| fog | 6.5, 7.7 | 65, 64 |
+| filled areas | 5.5, 8.3 | 65, 70 |
+| all pictures | 11.2, 18.0 | 118, 111 |
+| everything (nothing is drawn) | 240, 240 | 240, 237 |
+| instead: ground drawn piece by piece, as in `old` | 3.1, 4.0 | 61, 64 |
+
+- On the Intel graphics **the many small canvases cost the most of what I could separate**; large pictures (ground sheet, fog) hardly count. The ground as one sheet, new in `smooth`, about doubles the speed there.
+- **Part of the cause stays open:** without any pictures it still made only 11 to 18 frames a second. What is left then (shapes, shadows, writing, the small map) was not separated.
+- The Intel numbers swing by up to a half from round to round. The load was 90%, and the Intel card also drew the desktop and other browser windows. The NVIDIA card was shared with Blender during parts of this evening.
