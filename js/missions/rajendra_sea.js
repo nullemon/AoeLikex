@@ -13,11 +13,11 @@ const M = land.marks, P = (n) => spot(...M[n]);
 export const LANDING = spot(93, 43), START = spot(93, 39), HARBOUR = P('Harbour'), PALACE = P('Palace'), GATE = spot(33, 85), HOLY = P('Seguntang'), QUAY = spot(68, 54), HOLYR = 6.5;
 export const SHIPS = [[84, 45], [88, 44], [92, 44], [97, 44], [101, 43]].map(([x, y]) => spot(x, y)), POSTS = [spot(76, 50), spot(47, 47)], DARK = [spot(60, 24), spot(30, 36), spot(27, 68)], NEED = 3; // POSTS: watch fires on the bank road and on the way round
 const HOUSES = [[-7, -4], [-3, -8], [3, -7], [7, -3], [-8, 2], [-5, 6], [5, -11], [-10, -8]], FAR = 7, WAKES = 10, ESCORT = 4;
-const LIGHT = { easy: 7, standard: 5, hard: 4 }, NIGHT = { easy: 250, standard: 220, hard: 205 }, FLEET = { easy: 350, standard: 300, hard: 300 }, LEAVE = { easy: 125, standard: 105, hard: 105 }, TAKE = { easy: 125, standard: 140, hard: 140 }, EVERY = { easy: 85, standard: 72, hard: 70 }, ARMS = 14, WAKE = 30;
+const LIGHT = { easy: 7, standard: 5, hard: 4 }, NIGHT = { easy: 250, standard: 220, hard: 205 }, FLEET = { easy: 350, standard: 300, hard: 300 }, LEAVE = { easy: 125, standard: 105, hard: 105 }, TAKE = { easy: 125, standard: 140, hard: 140 }, EVERY = { easy: 85, standard: 72, hard: 64 }, ARMS = 14, WAKE = 30;
 // FAR: how far the men at a watch fire see. WAKES: how near the harbour soldiers can pass before it wakes. LIGHT: how long a watch needs to light its fire. NIGHT: when the town gets up by itself. FLEET: from the first alarm until the sails are seen.
 // LEAVE: from then until the river is closed. TAKE: seconds of ten men's work until the gate lies on its rollers. EVERY: seconds between the bands that come for the ships. ARMS: seconds the palace needs to arm. WAKE: until the sleepers are out
 const GUARD = { guardsman: 12, spearman: 10, archer: 8 }, SLEEPERS = { swordsman: 8, spearman: 5, archer: 5 }, ARMED = { elephant: 3, guardsman: 9, archer: 8 }, MILITIA = { spearman: 7, archer: 4 }, TORCHES = { spearman: 5, swordsman: 3, archer: 3 }, BACKERS = { swordsman: 4, spearman: 3, archer: 2 }, MARINES = { swordsman: 9, spearman: 5, archer: 6 }, AMBUSH = { spearman: 6, swordsman: 4, archer: 4 };
-const band = (g, men, at, mark, more = 0) => Object.entries(men).flatMap(([type, n], k) => put(g, type, 1, at.x + (k % 2 ? 2 : -2), at.y + k, many(g, (n + (type === 'elephant' ? 0 : more)) * (g.difficulty === 'hard' ? 0.91 : g.difficulty === 'standard' ? 0.85 : 1)), type === 'elephant' ? 2 : 5)).map((u) => Object.assign(u, mark));
+const band = (g, men, at, mark, more = 0) => Object.entries(men).flatMap(([type, n], k) => put(g, type, 1, at.x + (k % 2 ? 2 : -2), at.y + k, many(g, (n + (type === 'elephant' ? 0 : more)) * (g.difficulty === 'hard' ? 0.929 : g.difficulty === 'standard' ? 0.85 : 1)), type === 'elephant' ? 2 : 5)).map((u) => Object.assign(u, mark));
 
 export const srivijaya = {
   places: { LANDING, START, HARBOUR, PALACE, GATE, HOLY, HOLYR, SHIPS, POSTS, NEED, QUAY },
@@ -111,6 +111,7 @@ export const srivijaya = {
     if (T.alarm && !T.sails && g.time > T.alarm + EVERY[lvl] * (T.raids + 1)) { T.raids++; band(g, TORCHES, { x: QUAY.x + 3, y: QUAY.y - 6 }, { torch: 1 }, Math.floor((T.raids - 1) / 2)); once('raid', 'Men with torches are running along the bank towards the ships.', HARBOUR, true); }
     if (T.alarm && !T.sails && g.time > T.alarm + FLEET[lvl]) { T.sails = g.time; say(g, 'Sails in the north! Everybody back to the ships.', true); ping(g, LANDING); band(g, MARINES, { x: QUAY.x, y: QUAY.y - 3 }, { marine: 1 }); }
     { const r = foes.filter((u) => u.torch || (u.marine && !L)), busy = r.filter((u) => near(g, 0, u, 6).length); hunt(g, busy); for (const u of r) if (!busy.includes(u)) { const b = ships.slice().sort((a, c) => far(a, u) - far(c, u))[0]; if (b && (!u.order || u.order.t !== 'attack' || u.order.id !== b.id)) g.cmdAttack([u], b); } }
+    { const at = foes.filter((u) => (u.torch || u.marine) && ships.some((b) => far(b, u) < 9)); if (at.length) for (const u of us) if (!u.order && !u.def.hero && far(u, LANDING) < 18) { const f = at.slice().sort((a, c) => far(a, u) - far(c, u))[0]; g.cmdAttack([u], f); } } // a guard left at the ships does its work by itself
     if (L) { const m = foes.filter((u) => u.marine); hunt(g, m, L, 30); }
     if (T.sails && g.time > T.sails + LEAVE[lvl]) return done('fleet', 'defeat');
   },
