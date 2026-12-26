@@ -579,3 +579,4 @@ mkdir -p render-out/jaimal && python3 tools/blender/footheroes.py render-out/jai
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes ugrasena:6
 mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja jaja:1
 mkdir -p render-out/patta && python3 tools/blender/footheroes.py render-out/patta patta:3
+mkdir -p render-out/jaja && python3 tools/blender/footheroes.py render-out/jaja jaja:7
