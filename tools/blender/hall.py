@@ -569,14 +569,15 @@ def g_stone():
 
 
 def g_iron():
-    """Two bars of iron and a third across them, the upper edges bright."""
-    st = [mat(c, .3, .25, .1, 7, .2) for c in ('#46647f', '#6485a3')]; lit = mat('#cfe2f2', .3, .1, .05, 7, .1)
-    for (x, y, z), rz, L, m in (((0, -.4, 0), 0, 1.5, st[0]), ((0, .38, 0), 0, 1.5, st[0]), ((0, 0, .42), 90, 1.4, st[1])):
-        a, b, h = .34, .2, .42; o = mesh([(s * L / 2 * k, q * w, zz) for zz, w, k in ((0, a, 1), (h, b, .88)) for s, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m, None, (x, y, z), (0, 0, rz), smooth=False)
-        c, d = math.cos(R(rz)), math.sin(R(rz)); P = lambda u, v: (x + u * c - v * d, y + u * d + v * c, z + h); u = L / 2 * .88; [rod(P(*q0), P(*q1), .035, lit, seg=6) for q0, q1 in (((-u, -b), (u, -b)), ((-u, -b), (-u, b)), ((u, -b), (u, b)))]
+    """Gold (the key stays `iron`): a small heap of nuggets as they come out of the rock, large and rounded, bright on top. No coin, no bar, no sign."""
+    g = random.Random(11); cols = [mat(c, .32, .35, .12, 9, .25) for c in ('#f0aa14', '#ffc928', '#e09a10')]; lit = mat('#ffe680', .25, .2, .05, 7, .1)
+    for k, (x, y, z, r) in enumerate(((-.50, -.34, .26, .40), (.10, -.52, .25, .38), (.58, -.12, .27, .40), (.30, .44, .26, .38), (-.34, .34, .27, .40), (-.02, -.04, .62, .40), (.34, -.02, .60, .30), (-.30, -.06, .58, .28), (.04, .08, .96, .30))):
+        ball(r, cols[k % 3], None, (x, y, z), (1.12, .92, .80 + .12 * g.random()), (g.uniform(-25, 25), g.uniform(-25, 25), g.uniform(0, 180)), seg=7)
+        ball(r * .34, lit, None, (x - r * .22, y - r * .30, z + r * .52), (1.3, 1, .45), (0, 0, g.uniform(0, 180)), seg=6)
+    for x, y, r in ((-.80, -.66, .13), (.74, -.66, .15), (.84, .34, .11)): ball(r, cols[1], None, (x, y, r * .8), (1.1, .9, .8), seg=6)
 
 
-GOODS = {'food': (g_food, 1.82, .5), 'wood': (g_wood, 1.95, .72), 'stone': (g_stone, 1.72, .62), 'iron': (g_iron, 1.95, .62)}
+GOODS = {'food': (g_food, 1.82, .5), 'wood': (g_wood, 1.95, .72), 'stone': (g_stone, 1.72, .62), 'iron': (g_iron, 1.80, .60)}
 def good(name):
     def make(_):
         fn, across, gy = GOODS[name]; pa.INK = .5

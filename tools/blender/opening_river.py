@@ -82,6 +82,20 @@ class River:
     def to(s, t): s.o.to(s.at(t), s.at(t + 1 / FPS)); s.t.outputs[0].default_value = t
 
 
+SEAT, FLOOR, TURN = V3(.50, .75, .34), -.13, -30.          # in the boat: where she sits (top of the thwart, towards the side we see), and the boards under her feet
+def seated(OW, w):
+    """A woman of opening_women.py made to sit: her cloth goes with thighs and shins altogether, as wound cloth does, not as a skirt that hangs. Notes which part is the head cloth and how loose each of its points is."""
+    J = OW.J
+    for i, (n, V, F, W, mat, c) in enumerate(w.parts):
+        if n == 'skirt':
+            V = np.array(V); V[:, :2] *= (1 - .42 * sm(.62, .12, V[:, 2]))[:, None]                # wound close about the legs: a wide hem would stand out through the planks
+            a = sm(-.20, .20, V[:, 1]); th = sm(1.0, .86, V[:, 2]); sh = sm(.56, .42, V[:, 2]); W = np.zeros((len(V), len(J)), np.float32)
+            for b, q in (('L', a), ('R', 1 - a)): W[:, J.index('thigh' + b)] = th * (1 - sh) * q; W[:, J.index('shin' + b)] = th * sh * q
+            W[:, 0] = 1 - W.sum(1); w.parts[i] = (n, V, F, W, mat, c); w.skins[i] = OW.Skin(V * w.size, W)
+        if n == 'veil': w.veil = i; w.rest = np.asarray(V, float); w.loose = sm(1.38, 1.02, V[:, 2]) * sm(.0, -.09, V[:, 0])
+    return w
+
+
 class Ferry:
     """The boat with its ferryman. A push on the pole every four seconds: plant, walk the weight back, lift, swing forward."""
     half, T = 4.1, 4.0
@@ -91,7 +105,11 @@ class Ferry:
         from mathutils import Matrix; s.J = bpy.data.objects.new('boat', None); bpy.context.scene.collection.objects.link(s.J)
         spars = [o for o in b.objects if len(o.data.vertices) == 20 and max((o.matrix_world @ v.co).x for v in o.data.vertices) > 2.5]; spars += [o for o in b.objects if len(o.data.vertices) == 8 and min((o.matrix_world @ v.co).x for v in o.data.vertices) < -3.1]; b.objects = [o for o in b.objects if o not in spars]      # loose oars and boards that stood out through the planks
         for o in b.objects: bpy.context.scene.collection.objects.link(o); m = o.matrix_world.copy(); o.parent = s.J; o.matrix_basis = m
-        s.m, s.p = OW.Man('mahout', 5, .012), OW.Woman(2); L = 5.2; z = np.linspace(0, L, 40); g = np.random.RandomState(2); th = OA.Things(); r = .021 + .0035 * (np.abs(((z / .34) % 1) - .5) > .44); th.add('pole', *OA.tube(np.stack([.012 * np.sin(z * 1.3), .01 * np.sin(z * 2.1), z], 1), r, 10), 'wood', '#8a7444', 'pole', dust=.02); s.th = th
+        s.m, s.p = OW.Man('mahout', 5, .012), seated(OW, OW.Woman(2, dress=('#8a2b20', '#6a2226', '#8a2b20'))); L = 5.2; z = np.linspace(0, L, 40); g = np.random.RandomState(2); th = OA.Things(); r = .021 + .0035 * (np.abs(((z / .34) % 1) - .5) > .44); th.add('pole', *OA.tube(np.stack([.012 * np.sin(z * 1.3), .01 * np.sin(z * 2.1), z], 1), r, 10), 'wood', '#8a7444', 'pole', dust=.02); s.th = th
+        # the thwart she sits on, the boards under her feet, and the brass pot on her lap
+        slab = lambda x0, x1, y0, y1, z0, z1: (np.array([(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], float), np.array([(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]))
+        th.add('thwart', *slab(SEAT[0] - .13, SEAT[0] + .13, -1.07, 1.07, SEAT[2] - .045, SEAT[2]), 'wood', '#5a4630', 'boat', dust=.02); th.add('boards', *slab(SEAT[0] + .05, SEAT[0] + .85, -.58, .58, FLOOR - .03, FLOOR), 'wood', '#4e3d2a', 'boat', dust=.02)
+        th.add('pot', *OA.tube([(0, 0, q * .66) for q in (0, .012, .05, .10, .15, .19, .215, .235, .255, .268)], [q * .66 for q in (.03, .085, .118, .128, .118, .088, .058, .05, .062, .072)], 18), 'brass', '#7d6230', 'pot', dust=.10)
         dv, df = OA.tube([(-3.05, 0, 0), (-1.6, 0, 0)], [.36, .66], 4); dv = np.asarray(dv, float); dv[:, 2] = .345 + .07 * np.clip(dv[:, 2], -.2, .2); th.add('deck', dv, df, 'wood', '#5a4630', 'boat', dust=.02); s.T_ = LA.Troupe(s, M, 'ferry')
     def static(s): return [dict(name=n + str(i), F=F, mat=m, rest=V, col=c) for i, q in enumerate((s.m, s.p)) for n, V, F, W, m, c in q.parts] + s.th.static()
     def speed(s, t): return .92
@@ -114,10 +132,13 @@ class Ferry:
         return L
     def at(s, k):
         t = k / FPS; m, OW = s.m, s.OW; z = m.size; K = s.frame(t); f, h, q, down = s.stroke(t); d = h - f; d /= np.linalg.norm(d); foot = V3(-2.55, 0, .38)
-        root = OW.move((-2.55 - .10 * q, -.17 - .03 * q, .38 - .035 * z - .045 * q)) @ about((0, 0, .95 * z), rot('z', -34 - 10 * q), rot('x', 4), rot('y', 4 + 10 * q)); B = m.spine(root, 8 + 17 * q, -14 - 16 * q, -4 - 6 * q, 24 + 14 * q, 3); OW.legs(m, B, {1: V3(-2.55 + .24, .02, .38), -1: V3(-2.55 - .22, -.27, .38)}, 14.); OL = h + d * .24, h - d * .20
+        give = .5 - .5 * math.cos(2 * math.pi * (t / s.T + .72)); root = OW.move((-2.55 - .17 * q, -.19 - .05 * q, .38 - .055 * z - .085 * q - .012 * give)) @ about((0, 0, .95 * z), rot('z', -34 - 12 * q), rot('x', 4 + 2 * q), rot('y', 5 + 13 * q)); B = m.spine(root, 9 + 20 * q, -14 - 18 * q, -4 - 7 * q, 24 + 14 * q, 3 + 2 * q); OW.legs(m, B, {1: V3(-2.55 + .30, .05, .38), -1: V3(-2.55 - .30, -.30, .38)}, 16.); OL = h + d * .24, h - d * .20      # knees never locked: he sinks into the push and comes up as the pole swings forward
         for sd, p, hint in ((-1, OL[0], (-.3, .9, -.5)), (1, OL[1], (-.3, .7, -.6))): m.hand(B, sd, p - .055 * B['chest'][:3, 0] + V3(0, 0, .05), hint)
-        x = np.cross((0, 1, 0), d); x /= np.linalg.norm(x); P = np.eye(4); P[:3, 0], P[:3, 1], P[:3, 2], P[:3, 3] = x, np.cross(d, x), d, f; w = s.p; r2 = OW.squat(w, t * .35, 1); r2.update(w.spine(r2['pelvis'] @ about((0, 0, .95 * w.size), rot('y', -10)), 7 + 1.5 * math.sin(.8 * t), 5, 3, -20 + 12 * math.sin(.55 * t + 1))); OW.legs(w, r2, {sd: V3(.10, .13 * sd * w.size, 0) for sd in (1, -1)}, 12.); lap = {1: V3(.24, .10, .58), -1: V3(.27, -.05, .55)}; [w.hand(r2, sd, v * w.size, (-.5, .15, -1.)) for sd, v in lap.items()]
-        U = K @ OW.move((.55, .05, .34)) @ rot('z', 14); V = [np.asarray(v) @ K[:3, :3].T + K[:3, 3] for v in m.mesh(B)] + [np.asarray(v) @ U[:3, :3].T + U[:3, 3] for v in w.mesh(r2)]; return V + s.th.at(dict(pole=K @ P, boat=K))
+        x = np.cross((0, 1, 0), d); x /= np.linalg.norm(x); P = np.eye(4); P[:3, 0], P[:3, 1], P[:3, 2], P[:3, 3] = x, np.cross(d, x), d, f; w = s.p; zz = w.size; lk = smooth((t - 2.0) / 1.3) * (1 - smooth((t - 4.5) / 1.2)); br = math.sin(2 * math.pi * t / 3.4)             # lk: she looks across to the fort once; br: her breath
+        r2 = w.spine(OW.move((0, 0, .09 - .905 * zz)) @ about((0, 0, .95 * zz), rot('y', -5), rot('x', 2.5)), 7 + .8 * br - 2 * lk, -9 * lk + 1.5 * math.sin(.7 * t), 5 - 3 * lk + .6 * br, 16 - 56 * lk + 3 * math.sin(.5 * t + 1), 2 + 1.2 * math.sin(.6 * t + 2)); OW.legs(w, r2, {sd: V3(.40 + .03 * sd, (.085 * sd - .13) * zz, FLOOR - SEAT[2]) for sd in (1, -1)}, 9.)
+        w.hand(r2, 1, rot('z', -TURN)[:3, :3] @ V3(-.12, 1.06 - SEAT[1], .45 - SEAT[2] + .035), (-.8, .6, .1)); w.hand(r2, -1, V3(.225, -.085, .335 + .003 * br), (-.2, .9, -.6)); pot = OW.move((.20, -.02, .140 + .003 * br)) @ rot('x', 4) @ rot('y', -3)      # the pot stands on her lap, her hand on its rim
+        U = K @ OW.move(tuple(SEAT)) @ rot('z', TURN); W_ = [np.asarray(v, float) for v in w.mesh(r2)]; W_[w.veil] = W_[w.veil] + w.loose[:, None] * (.011 * np.sin(2 * math.pi * 1.3 * t - w.rest[:, 2] * 13 + w.rest[:, 1] * 8) + .006 * np.sin(2 * math.pi * 2.1 * t + w.rest[:, 1] * 21))[:, None] * V3(-1, .25, 0)      # the cloth on her back stirs in the morning air
+        V = [np.asarray(v) @ K[:3, :3].T + K[:3, 3] for v in m.mesh(B)] + [v @ U[:3, :3].T + U[:3, 3] for v in W_]; return V + s.th.at(dict(pole=K @ P, boat=K, pot=U @ pot))
     def to(s, k): s.T_.to(k); rail(s.J, (s.frame(k / FPS), s.frame((k + 1) / FPS)))
 
 

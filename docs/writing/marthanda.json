@@ -4,7 +4,7 @@
   "nr": 1,
   "title": "The Lost Winter",
   "when": "Kollam and Varkala, November 1739 to February 1740",
-  "story": "The Dutch bought pepper on this coast and wanted to say what it cost. <b>Maharaja Marthanda Varma</b>, ruler of Travancore, stood in their way. He no longer listened to them, and he had taken the lands of small rulers who sold to them. Their governor threatened to invade him. The Maharaja answered that he was thinking of invading Europe himself. Now Dutch soldiers were marching from Kollam, with Kollam and Kayamkulam beside them. And word came that the horsemen of Chanda Sahib were at his southern border. He had one army. Divide it well.",
+  "story": "The Dutch bought pepper on this coast and wanted to say what it cost. <b>Maharaja Marthanda Varma</b>, ruler of Travancore, stood in their way. He no longer listened to them, and he had taken the lands of small rulers who sold to them. Their governor threatened to invade him. The Maharaja answered that he was thinking of invading Europe himself. Now Dutch soldiers were marching from Kollam, with the armies of Kollam and Kayamkulam beside them. And word came that the horsemen of Chanda Sahib were at his southern border. He had one army. Divide it well.",
   "hint": "Hold the wooden fort at Varkala with half the men while the others ride south and come back.",
   "goals": [
    "Hold the wooden fort of Varkala",
@@ -45,7 +45,7 @@
   ],
   "won": "Both borders had held with one army. Now the Dutch had to wait for ships, and Travancore could breathe.",
   "lost": "One army was not enough for two borders this time. Send men south sooner, and bring them back faster.",
-  "truth": "<b>What happened that winter:</b> it went badly. On 12 November 1739 a hand grenade blew up the powder store near Kollam, and the Travancore army fled. It dug in on the hill of Varkala, but Chanda Sahib was coming in the south, and by 22 December the hill was given up. In February 1740 the Dutch forced the river at Attingal, but not the palace behind it. A Dutch diary says that of Kollam’s 8,000 men fewer than 800 stayed. Then the Dutch waited for more soldiers, and few came. His neighbours had reason to fear the king: he had put to death many great nobles, forty-two by one account.",
+  "truth": "<b>What happened that winter:</b> it went badly. On 12 November 1739 a hand grenade blew up the powder store near Kollam, and the Travancore army fled. It dug in on the hill of Varkala, but Chanda Sahib was coming in the south, and by 22 December the hill was given up. In February 1740 the Dutch forced the river at Attingal, but not the palace behind it. A Dutch diary says that of Kollam’s 8,000 men fewer than 800 stayed. Then the Dutch waited for more soldiers, and few came. His neighbours had reason to fear Maharaja Marthanda Varma: he had put to death many great nobles, forty-two by one account.",
   "sources": [
    "https://en.wikipedia.org/wiki/Travancore–Dutch_War",
    "https://en.wikipedia.org/wiki/Marthanda_Varma",
@@ -77,7 +77,7 @@
   ],
   "messages": [
    "The Dutch ships have sailed. Close the ring.",
-   "A fisherman wants to speak to the king.",
+   "A fisherman wants to speak to the Maharaja.",
    "A mail boat! The fishermen have tipped it over.",
    "“The powder is under the long roof, beside the rice.”",
    "The church on the beach belongs to the fishermen. No gun may point at it.",
@@ -101,7 +101,7 @@
    "Sails far out. The big ships of the Company are coming back."
   ],
   "won": "The fort had given up. The fishermen were putting their boats out again.",
-  "lost": "The fort still stood, or help had reached it from the sea. Close the beach first, then look for the right roof.",
+  "lost": "The fort of Colachel still stood. Close the beach first, then look for the right roof.",
   "truth": "<b>What happened at Colachel:</b> the siege cost Travancore thousands of men. Rijtel died on 2 August. On the 9th a shot hit the gunpowder that the Dutch had stored in the church, and their food burnt. In our battle the powder lies under a roof of its own, and the church is never a target. On the 12th the Dutch signed. India remembers the 10th. They were promised a free march, and made prisoners. Books and paintings show the captain De Lannoy surrendering here. A historian of his name read the Dutch papers: he had deserted at Kanyakumari on 2 August, and himself called on the fort to give up. He served Travancore until he died in 1777. In local tales fishermen set up oars on the beach to look like an army.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Colachel",
@@ -170,7 +170,7 @@
   ],
   "won": "Kayamkulam had yielded. Now its people belonged to Travancore, and they had to be treated well.",
   "lost": "Courage alone was not enough. Give De Lannoy more time with the men before they go north.",
-  "truth": "<b>What happened from 1742 to 1747:</b> the attack on Kollam failed, and Travancore reportedly lost 6,000 men. In September 1742 its ruler made peace and promised to pay money to the king. The war came back. De Lannoy drilled the king’s guard, and in 1747 he brought guns against Kollam. On 10 October the lines fell after half a year, and Achyuta Variyar died defending them. In 1753 the Dutch promised to help none of the king’s enemies. He had made one state out of many, by force, bribes and prisons, and the old ruling families paid for it. In 1750 he dedicated his kingdom to Padmanabha, the deity of the great temple at Trivandrum.",
+  "truth": "<b>What happened from 1742 to 1747:</b> the attack on Kollam failed, and Travancore reportedly lost 6,000 men. In September 1742 its ruler made peace and promised to pay money to Maharaja Marthanda Varma. The war came back. De Lannoy drilled the Maharaja’s guard, and in 1747 he brought guns against Kollam. On 10 October the lines fell after half a year, and Achyuta Variyar died defending them. In 1753 the Dutch promised to help none of the Maharaja’s enemies. The Maharaja had made one state out of many, by force, bribes and prisons, and the old ruling families paid for it. In 1750 he dedicated his kingdom to Padmanabha, the deity of the great temple at Trivandrum.",
   "sources": [
    "https://en.wikipedia.org/wiki/Travancore–Dutch_War",
    "https://en.wikipedia.org/wiki/Marthanda_Varma",

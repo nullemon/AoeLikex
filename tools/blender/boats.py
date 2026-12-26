@@ -14,7 +14,8 @@ Paddlers are one or two figures put into every pose once and then set down in al
 """
 import sys, os
 if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
-JOB = sys.argv[2].split(':'); sys.argv[2] = 'savar:0'
+JOB = sys.argv[2].split(':')
+if __name__ == '__main__': sys.argv[2] = 'savar:0'
 import pixel_art as px, core, people as pe, gunpowder as gu
 from core import *
 from horse import DYE as D, Kit, CLOTH, METAL, TIMBER
@@ -32,8 +33,9 @@ pe.GEAR['ferryman'] = {**pe.GEAR['paddler'], 'skin': '#8f5630', 'hip': E_('#efe6
 sailor = lambda skin, cloth_, sash, hat: {**pe.GEAR['paddler'], 'skin': skin, 'torso': 'tunic', 'coat': E_(cloth_, (.012, sash)), 'skirt': E_(cloth_, (.012, sash)), 'sleeve': E_(cloth_, (.010, sash)), 'dhoti': E_('#b7a884', (.012, '#5d3a1c')), 'pleat': ('#b7a884', '#8f8060'), 'trim': hat}
 pe.GEAR['sailor'] = sailor('#8f5630', '#c9bc98', '#6a2015', '#a5502a'); pe.GEAR['sailorb'] = {**pe.GEAR['paddler'], 'skin': '#80492a', 'hip': E_('#8a7a56', (.014, '#5d3a1c')), 'dhoti': E_('#8a7a56', (.012, '#5d3a1c')), 'trim': '#b9ac8a'}
 pe.GEAR['sailorm'] = sailor('#a8683c', '#4a5f62', '#c9bc98', '#c9bc98'); pe.GEAR['sailormb'] = sailor('#94582f', '#a89a78', '#33424a', '#4a5f62'); pe.GEAR['steererm'] = {**sailor('#a8683c', '#d5cbb0', '#33424a', '#6d2a1e'), 'beard': 'full'}
+pe.GEAR['dutch'] = {**sailor('#c9966c', '#6a5a3c', '#c9bc98', '#2a2420'), 'dhoti': E_('#5c5444', (.012, '#33291f')), 'tache': 'thin'}; pe.GEAR['dutchb'] = {**sailor('#c58f64', '#3f4f58', '#b7a884', '#5c3a22'), 'dhoti': E_('#8d8468', (.012, '#5c4a30')), 'beard': 'full'}
 pe.GEAR['english'] = {**sailor('#c9966c', '#5c6468', '#c9bc98', '#33291f'), 'dhoti': E_('#a89a78', (.012, '#5c4a30')), 'tache': 'none'}; pe.GEAR['englishb'] = {**sailor('#c58f64', '#7a4a34', '#c9bc98', '#33291f'), 'dhoti': E_('#8d8468', (.012, '#5c4a30')), 'beard': 'short'}
-for k in ('paddler', 'paddlerb', 'steerer', 'ferryman', 'sailor', 'sailorb', 'sailorm', 'sailormb', 'steererm', 'english', 'englishb'): pe.OWN = (*pe.OWN, k); pe.KIN[k] = 'villager'
+for k in ('paddler', 'paddlerb', 'steerer', 'ferryman', 'sailor', 'sailorb', 'sailorm', 'sailormb', 'steererm', 'english', 'englishb', 'dutch', 'dutchb'): pe.OWN = (*pe.OWN, k); pe.KIN[k] = 'villager'
 
 
 class Crew:
@@ -81,8 +83,8 @@ def hull(par, L, beam, sheer, keel=-.34, n=6, seed=1, paint=(), full=2.6, flat=.
     o = K.make(TIMBER, par); W_ = Kit()
     for u in np.arange(-.86, .9, .72 / L * 2): b = beam(u); y0 = b - thick - .01; W_.tube([(X(u), -y0, sheer(u) - .03), (X(u), -y0 * .86, floor + .05), (X(u), y0 * .86, floor + .05), (X(u), y0, sheer(u) - .03)], .020, C('#5a3a22') * tone, 5)
     for q, wide in ((1, .055), (-1, .050)) if post else ():      # stem and stern post close the ends
-        W_.tube([(q * (L / 2 + .012 - .06 * (1 - e)), 0, keel * .1 + (sheer(q) + .05 - keel * .1) * e) for e in np.linspace(0, 1, 7)], [wide + max(0, beam(q) - .055)] * 7, C('#7a5030') * tone, 10)
-    W_.make(TIMBER, par); return o
+        W_.tube([(q * (L / 2 + .012 - .06 * (1 - e)), 0, keel * .1 + (sheer(q) + .05 - keel * .1) * e) for e in np.linspace(0, 1, 7)], [wide + (max(0, beam(q) - .055) if beam(q) < .16 else 0)] * 7, C('#7a5030') * tone, 10)
+    hull.inner = W_.make(TIMBER, par); return o
 
 
 def transom(par, x, beam, sheer, keel=-.34, col='#6b4327', tone=1., flat=0., low=0.):
@@ -275,19 +277,75 @@ class Ferry(Boat):
         s.foam(t, .5 if go else 0, .8); bpy.context.view_layer.update()
 
 
+class Laden(Bachari):
+    """The same boat carrying soldiers over the water: seven men sit close on the bottom boards between the paddlers, their shields beside them."""
+    def build(s):
+        Bachari.build(s); c = Crew('swordsman'); s.crews.append(c); arms = [o for j in c.J.get('items', {}).values() for o in (j, *j.children_recursive)]; c.mine = [o for o in c.mine if o not in arms]; [setattr(o, 'hide_render', True) for o in arms]      # the swords stay in their sheaths
+    def men(s, anim, i, n, t, M, F):
+        Bachari.men(s, anim, i, n, t, M, F); c = s.crews[4]; w = math.sin(PI2 * t)
+        c.seat(pe.P(hL=(74, 10), hR=(74, -10), kL=96, kR=96, sp=10 + 2 * w, head=-4, hy=6 * w, aL=(30, 8, 0), aR=(30, 8, 0), eL=58, eR=58), 0)
+        c.set([M @ Matrix.Translation((x, .03 * (-1) ** k, .19)) @ Matrix.Rotation(R((7, -9, 4, -6, 10, -5, 6)[k]), 4, 'Z') for k, x in enumerate((1.34, .86, .38, -.10, -.58, -1.06, -1.50))])
+
+
 class Swimmer(Boat):
     """One who has jumped and swims to the bank: head, shoulders and arms over the water."""
-    L = 1.
+    L = 1.; DEEP, OUT = -.64, -.16
     def beam(s, u): return .24
     def build(s): s.crews = [Crew('paddler')]
     def pose(s, anim, i, n, d):
+        if anim == 'idle':      # treading water: upright, the water at his shoulders, the hands sculling
+            s.tidy(); t = i / n; M = s.rock(d, t, 2, 1, .025 * math.sin(PI2 * t)); c = s.crews[0]; J = c.J; w = math.sin(PI2 * t); J_ = Matrix.Translation((0, 0, s.DEEP)) @ Matrix.Rotation(R(10), 4, 'Y') @ Matrix.Translation((0, 0, -.34))
+            pe.apply(J, pe.P(hL=(10 + 14 * w, 8), hR=(10 - 14 * w, 8), kL=30 - 12 * w, kR=30 + 12 * w, sp=4, head=-8, hy=0), 0, 'idle', 0, '', seat=J_)
+            for sd, q in (('L', 1), ('R', -1)): pe.reach(J, sd, Vector((.20 + .07 * w * q, q * (.30 + .06 * w), .0)), Vector((-.3, q, -.5)))
+            c.set([M]); g = random.Random(i); s.loose += blobs(s.root, [((.30 * math.cos(a), .32 * math.sin(a), .006), g.uniform(.020, .034), .3) for a in np.arange(.2, 6.2, .7) if g.random() < .6]); bpy.context.view_layer.update(); return
+        if anim == 'land':      # he finds the ground and wades out: rising out of the water step by step
+            s.tidy(); t = i / (n - 1); M = s.rock(d, 0, 0, 0, 0); c = s.crews[0]; J = c.J; w = math.sin(PI2 * i / 4); J_ = Matrix.Translation((-.30 * (1 - t), 0, s.DEEP + (s.OUT - s.DEEP) * t)) @ Matrix.Rotation(R(34 * (1 - t) ** 1.5 + 6), 4, 'Y') @ Matrix.Translation((0, 0, -.34))
+            pe.apply(J, pe.P(hL=(6 + 26 * w, 4), hR=(6 - 26 * w, 4), kL=14 + 22 * max(0, w), kR=14 + 22 * max(0, -w), sp=6, head=-6 - 20 * (1 - t), hy=0, aL=(-22 * w, 10, 0), aR=(22 * w, 10, 0), eL=24, eR=24), 0, 'idle', 0, '', seat=J_)
+            c.set([M]); g = random.Random(i); s.loose += blobs(s.root, [((.10 + .26 * math.cos(a), .24 * math.sin(a), .006), g.uniform(.022, .040), .3) for a in np.arange(.3, 6.2, .6) if g.random() < .7] + [((-.30 - .10 * k, g.uniform(-.08, .08), .006), g.uniform(.02, .04), .4) for k in range(3)]); bpy.context.view_layer.update(); return
         s.tidy(); t = i / n; M = s.rock(d, t, 4, 2, .03 * math.sin(PI2 * 2 * t)); c = s.crews[0]; J = c.J; J_ = Matrix.Translation((-.62, 0, -.41)) @ Matrix.Rotation(R(52), 4, 'Y') @ Matrix.Translation((0, 0, -.34)); pe.apply(J, pe.P(hL=(8 + 12 * math.sin(PI2 * t), 6), hR=(8 - 12 * math.sin(PI2 * t), 6), kL=20, kR=20, sp=0, head=-52, hy=0), 0, 'idle', 0, '', seat=J_)
         for sd, q, f in (('L', 1, 0), ('R', -1, .5)): k = (t + f) % 1; a = PI2 * k; pe.reach(J, sd, Vector((.10 + .44 * math.cos(a), q * (.22 + .10 * max(0, -math.sin(a))), .02 + .30 * max(0, math.sin(a)) - .10 * max(0, -math.sin(a)))), Vector((-.2, q, .5)))
         c.set([M]); g = random.Random(i); s.loose += blobs(s.root, [((.02 + .30 * math.cos(a) - .16 * (a > 3.1), .26 * math.sin(a), .006), g.uniform(.022, .040), .3) for a in np.arange(.4, 6.2, .5) if g.random() < .75] + [((-.45 - .12 * k, g.uniform(-.10, .10), .006), g.uniform(.03, .055), .4) for k in range(5)]); bpy.context.view_layer.update()
 
 
-def wake(out):
-    """What a boat leaves behind on the water, for eight directions and six pictures: two long arms from the bow and the churned strip astern. Painted, not rendered: seen straight on the water."""
+class Flotsam(Boat):
+    """What drifts where a boat was lost, in four kinds (the four pictures of 'idle'): planks, a mat, a paddle, cane shields, a jar. Nobody in the water."""
+    L = 2.
+    def beam(s, u): return .5
+    def build(s): s.crews = []
+    def pose(s, anim, i, n, d):
+        s.tidy(); s.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); g = random.Random(11 + i); J = s.root; out = s.loose.append; P = []
+        def lay(o, x, y, a, tip=0): o.location = (x, y, .012); o.rotation_euler = (R(tip), R(g.uniform(-4, 4)), R(a)); P.extend(((x + g.uniform(-.2, .2), y + g.uniform(-.2, .2), .005), g.uniform(.018, .034), .3) for _ in range(3))
+        for k in range(g.randint(3, 5)): j = joint(J); out(j); out(plank(j, (-g.uniform(.22, .50), 0, 0), (g.uniform(.22, .50), 0, 0), g.uniform(.09, .14), .03, g.choice(('#6a2015', '#7a5636', '#5a4026', '#86622a')), k + 7 * i)); lay(j, g.uniform(-.75, .75), g.uniform(-.55, .55), g.uniform(0, 180))
+        if i % 2 == 0:      # a mat of the awning, half under water
+            j = joint(J); out(j); out(cloth(j, lambda u, v: Vector(((u - .5) * .62, (v - .5) * .44, .010 * math.sin(u * 9) - .016 * v)), 8, 6, '#8f8262', 5, edge='#5c4c2a', seed=i)); lay(j, g.uniform(-.4, .4), g.uniform(-.3, .3), g.uniform(0, 180))
+        for k in range((2, 1, 3, 1)[i]):      # round shields of cane, bottom up or top up
+            j = joint(J); out(j); cane = mat(('#b48a4a', '#9a7038')[k % 2], .8, noise=.3, scale=30); out(ball(.16, cane, j, (0, 0, 0), (1, 1, .22), seg=16)); [out(tube(pe.ringpts(r, r, .030 - r * .06, n=20), .010, mat('#6e4a22', .8), j, closed=True, seg=5)) for r in (.06, .11, .155)]; out(ball(.03, mat('#3a2a1e', .5), j, (0, 0, .034), seg=8)); lay(j, g.uniform(-.8, .8), g.uniform(-.6, .6), 0)
+        if i in (1, 3): j = joint(J); out(j); out(rod((-.55, 0, 0), (.30, 0, 0), .016, mat('#7a5636', .7), j, seg=7)); out(plank(j, (.28, 0, 0), (.62, 0, 0), .12, .016, '#6a2015', 3)); lay(j, g.uniform(-.5, .5), g.uniform(-.5, .5), g.uniform(0, 180))      # a paddle
+        if i == 2: j = joint(J); out(j); out(ball(.11, mat('#8a452a', .7), j, (0, 0, 0), (1, 1, 1.1), seg=14)); out(tube(pe.ringpts(.05, .05, .10, n=14), .014, mat('#8a452a', .7), j, closed=True, seg=6)); lay(j, g.uniform(-.6, .6), g.uniform(-.4, .4), 0, 62)      # a jar, afloat on its side
+        s.loose += blobs(s.root, P); bpy.context.view_layer.update()
+
+
+class Splash(Boat):
+    """A ball falls into the water: a column goes up, breaks and falls; a ring runs outward (eight pictures of 'attack')."""
+    L = 1.
+    def beam(s, u): return .3
+    def build(s): s.crews = []
+    def pose(s, anim, i, n, d):
+        s.tidy(); s.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); g = random.Random(5 + i); t = i / (n - 1); up = math.sin(math.pi * min(1, t / .62)) ** .8; H = 1.25 * up; P = []
+        for k in range(int(46 * up) + 2):      # the column: thick below, torn above
+            z = H * g.random() ** .8; r = (.16 - .10 * z / max(H, .01)) * (1 + .5 * t); a = g.uniform(0, PI2); q = g.uniform(0, r); P.append(((q * math.cos(a), q * math.sin(a), z + .02), g.uniform(.035, .075) * (1.15 - .5 * z / max(H, .01)), 1.6))
+        for k in range(int(26 * min(1, t * 2.2) * (1.15 - t))):      # drops thrown out and falling
+            a = g.uniform(0, PI2); q = (.15 + .55 * g.random()) * min(1, t * 1.6); z = max(.01, (.9 * g.random()) * math.sin(math.pi * min(1, t * 1.25))); P.append(((q * math.cos(a), q * math.sin(a), z), g.uniform(.014, .030), 1.3))
+        R_ = .12 + .78 * t
+        for k in range(34):      # the ring
+            a = PI2 * k / 34 + g.uniform(-.05, .05)
+            if g.random() < 1.05 - .55 * t: P.append(((R_ * math.cos(a), R_ * math.sin(a), .006), g.uniform(.020, .040) * (1.2 - .5 * t), .3))
+        s.loose += blobs(s.root, P); bpy.context.view_layer.update()
+
+
+def wake(out, name='boatwake', long=6.3 * .75, coarse=1):
+    """What a boat leaves behind on the water, for eight directions and six pictures: two arms that open from the bow at about twenty degrees and run on to one and a half lengths astern, bright on their inner edge,
+    and the churned strip astern. Painted, not rendered: seen straight on the water. long: the length of the boat in tiles (boatwake_big: a ship of seven)."""
     rs = np.random.default_rng(5); N = 6; per = 3.2      # after so many tiles of water the pattern comes again
     def noise(nx, ny):
         a = rs.random((ny, nx))
@@ -295,19 +353,19 @@ def wake(out):
             x = (x % 1) * nx; y = (y % 1) * ny; i, j = np.floor(x).astype(int), np.floor(y).astype(int); u, v = x - i, y - j; u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v); q = lambda b, c: a[b % ny, c % nx]
             return (q(j, i) * (1 - u) + q(j, i + 1) * u) * (1 - v) + (q(j + 1, i) * (1 - u) + q(j + 1, i + 1) * u) * v
         return f
-    A, B, F = noise(20, 40), noise(48, 90), []; W, H = 1000, 520; yy, xx = np.mgrid[0:H, 0:W]; r = (xx - W / 2 + .5) / PPU / .70711; up_ = (H / 2 - yy - .5) / PPU / .35355; X, Y = (r - up_) / 2, (r + up_) / 2; half = 6.3 * .75 / 2
+    A, B, F = noise(20, 40), noise(48, 90), []; W, H = int(360 * long / coarse), int(190 * long / coarse); far = (2.5 if coarse == 1 else 2.0) * long; yy, xx = np.mgrid[0:H, 0:W]; r = (xx - W / 2 + .5) * coarse / PPU / .70711; up_ = (H / 2 - yy - .5) * coarse / PPU / .35355; X, Y = (r - up_) / 2, (r + up_) / 2; half = long / 2
     for d in range(8):
         c, s = math.cos(R(45 * d)), math.sin(R(45 * d)); x, y = X * c - Y * s, X * s + Y * c      # into the frame of the boat, prow to +x
         for i in range(N):
             ast = half - x; m = x + per * i / N; n1, n2 = A(m / per, (y + 4) / 8), B(m / per, (y + 4) / 8); n = .55 * n1 + .45 * n2
-            arm = .22 + .20 * np.clip(ast, 0, 9) ** .90; wide = .045 + .050 * np.clip(ast, 0, 9); arms = np.exp(-((np.abs(y) - arm) / wide) ** 2) * np.clip(ast * 2, 0, 1) * np.clip(1.15 - ast / 6.6, 0, 1); behind = -half - x + .25; churn = np.exp(-(y / (.24 + .07 * np.clip(behind, 0, 9))) ** 2) * np.clip(behind * 3, 0, 1) * np.clip(1 - behind / 2.9, 0, 1) ** .8
-            v = np.maximum(arms * (.74 - .05 * np.clip(ast, 0, 6)), churn * .86) * (.35 + 1.15 * n); im = np.zeros((H, W, 4), np.uint8); im[v > .40] = (150, 184, 184, 96); im[v > .54] = (188, 212, 208, 150); im[v > .70] = (226, 238, 232, 205); im[(v > .22) & (v <= .30) & (arms > churn)] = (16, 40, 44, 60); F.append(Image.fromarray(im))
+            ac = np.clip(ast, 0, 99); arm = .20 + .36 * ac ** .94; wide = .050 + .040 * ac; e = (np.abs(y) - arm) / wide; arms = np.exp(-np.where(e < 0, e / 1.9, e) ** 2) * (1 + .35 * np.exp(-((e + .7) / .6) ** 2)) * np.clip(ast * 2, 0, 1) * np.clip(1.12 - ast / far, 0, 1) ** .8; behind = -half - x + .25; churn = np.exp(-(y / (.24 + .07 * np.clip(behind, 0, 9))) ** 2) * np.clip(behind * 3, 0, 1) * np.clip(1 - behind / 2.9, 0, 1) ** .8
+            v = np.maximum(arms * (.80 - .028 * np.clip(ast, 0, 9)), churn * .90) * (.35 + 1.15 * n); im = np.zeros((H, W, 4), np.uint8); im[v > .40] = (150, 184, 184, 96); im[v > .54] = (188, 212, 208, 150); im[v > .70] = (226, 238, 232, 205); F.append(Image.fromarray(im))
     cut, x, y, row, pos = [], 0, 0, 0, []
     for im in F:
         b = im.getchannel('A').getbbox(); q = im.crop(b)
         if x + q.width > 2048: x, y, row = 0, y + row + 1, 0
         pos.append([x, y, q.width, q.height, W // 2 - b[0], H // 2 - b[1]]); cut.append(q); x += q.width + 1; row = max(row, q.height)
-    a = Image.new('RGBA', (max(p[0] + p[2] for p in pos), y + row)); [a.paste(q, p[:2]) for q, p in zip(cut, pos)]; save_png(a, os.path.join(out, 'boatwake.png')); json.dump({'group': 'fx', 'entry': {'file': 'boatwake.png', 'pixel': DENS, 'dirs': 8, 'per': N, 'frames': pos}}, open(os.path.join(out, 'boatwake.json'), 'w')); print('boatwake', a.size)
+    a = Image.new('RGBA', (max(p[0] + p[2] for p in pos), y + row)); [a.paste(q, p[:2]) for q, p in zip(cut, pos)]; save_png(a, os.path.join(out, name + '.png')); json.dump({'group': 'fx', 'entry': {'file': name + '.png', 'pixel': DENS * coarse, 'dirs': 8, 'per': N, 'frames': pos}}, open(os.path.join(out, name + '.json'), 'w')); print(name, a.size)
 
 
 class Kosa(Bachari):
@@ -388,7 +446,7 @@ class Galbat(Ship):
         else: [setattr(o, 'hide_render', True) for r_ in s.oars for g in r_ for o in g.children]
         s.foam(t, 1 if go else 0, 1.2); bpy.context.view_layer.update()
     def shooter(s, M, anim, i, n, spots):
-        a, c, it, keys = next(q for q in px.SETS['matchlockman'] if q[0] == ('attack' if anim == 'attack' else 'idle')); k = min(c - 1, i * c // n) if anim == 'attack' else i % c; m = s.crews[3]; m.stand(pe.frame_pose('matchlockman', a, k, c, keys), a, k, it); m.set([M @ Matrix.Translation(q[:3]) @ Matrix.Rotation(R(q[3]), 4, 'Z') for q in spots])
+        who = getattr(s, 'SHOT', 'matchlockman'); a, c, it, keys = next(q for q in px.SETS[who] if q[0] == ('attack' if anim == 'attack' else 'idle')); k = min(c - 1, i * c // n) if anim == 'attack' else i % c; m = s.crews[3]; m.stand(pe.frame_pose(who, a, k, c, keys), a, k, it); m.set([M @ Matrix.Translation(q[:3]) @ Matrix.Rotation(R(q[3]), 4, 'Z') for q in spots])
 
 
 class Ghurab(Galbat):
@@ -426,12 +484,12 @@ class Nawab(Ghurab): PAINT = ('#33424a', '#3b2a1e', '#7c6a48'); MOGUL = True
 
 class English(Ghurab):
     """An English ship of about 1679, of the kind the Company sent before Khanderi: three masts, square sails on two of them, a lateen aft; a high stern with windows, one row of guns. The ensign is plain stripes."""
-    L = 11.6; SINK, HEEL = 4.2, 64
+    L = 11.6; SINK, HEEL = 4.2, 64; PAINT = ('#2a2420', '#8a6a34', '#2a2420', '#8a6a34', '#33291f'); MEN = ('english', 'englishb'); SAIL = '#c9bfa6'
     def beam(s, u): return 1.42 * (1 - (max(0, u - .30) / .70) ** 2.6 * .93) if u > 0 else 1.42 * (1 - .30 * (-u) ** 2.2)
     def sheer(s, u): return 1.62 + (.42 * u ** 2 if u > 0 else 0) + (.55 if u > .62 else .95 if u < -.72 else .50 if u < -.38 else 0)
     def wl(s, u): return s.beam(u) * .90
     def build(s):
-        J = s.hullj; X = s.L / 2; s.guns = []; hull(J, s.L, s.beam, s.sheer, keel=-.7, n=13, seed=41, floor=1.18, flat=.6, paint=('#2a2420', '#8a6a34', '#2a2420', '#8a6a34', '#33291f'), tone=.8); transom(J, -X, s.beam(-1), s.sheer(-1), flat=.6, tone=.8); s.crews = [Crew('english'), Crew('englishb'), Crew('english'), Crew('matchlockman', False)]; dark = mat('#3d2a1c', .8, noise=.3, scale=12); och = mat('#8a6a34', .6, .2, noise=.2)
+        J = s.hullj; X = s.L / 2; s.guns = []; hull(J, s.L, s.beam, s.sheer, keel=-.7, n=13, seed=41, floor=1.18, flat=.6, paint=s.PAINT, tone=.8); transom(J, -X, s.beam(-1), s.sheer(-1), flat=.6, tone=.8); s.crews = [Crew(s.MEN[0]), Crew(s.MEN[1]), Crew(s.MEN[0]), Crew('matchlockman', False)]; dark = mat('#3d2a1c', .8, noise=.3, scale=12); och = mat('#8a6a34', .6, .2, noise=.2)
         for z in (.52, 1.40):
             for q in (1, -1): K = Kit(); K.tube([(u * X, q * (s.beam(u) * (.93 if z < 1 else .995) + .035), z + .30 * u * u) for u in np.linspace(-1, .97, 50)], .045, C('#1f1814'), 6); K.make(TIMBER, J)
         for q in (1, -1):
@@ -450,7 +508,7 @@ class English(Ghurab):
         for k, (h, l, h0, l0) in enumerate(spars):
             c = Vector((x + .14, 0, h)); rod(c - D_ * l, c, .025, w, J, r2=.050, seg=8); rod(c, c + D_ * l, .050, w, J, r2=.025, seg=8); L += [(c + D_ * l * q, Vector((x + .05, 0, h + .75 * (1 if k else .9)))) for q in (1, -1)]
             if furl: n = 24; tube([c + D_ * l * (-.92 + 1.84 * i / n) + ahead * .06 + up_ * (.03 - .015 * math.sin(i * 2)) for i in range(n + 1)], [.05 + .075 * max(0., math.sin(math.pi * i / n)) ** .5 * (1 + .2 * math.sin(i * 2.7)) for i in range(n + 1)], mat('#b8ab8c', .95, noise=.25, scale=20), J, seg=10); continue
-            f = lambda u, v, c=c, l=l, h=h, h0=h0, l0=l0: c + D_ * ((u * 2 - 1) * (l * .94 * (1 - v) + l0 * v)) - up_ * ((h - h0) * v - .10 * (h - h0) * v * (1 - (2 * u - 1) ** 2)) + ahead * (.06 + (h - h0) * (.26 + .02 * math.sin(PI2 * t)) * math.sin(math.pi * min(1, v * .86 + .02)) * (1 - .55 * (2 * u - 1) ** 2)); cloth(J, f, 44, 30, '#c9bfa6', 8, seed=seed + k)
+            f = lambda u, v, c=c, l=l, h=h, h0=h0, l0=l0: c + D_ * ((u * 2 - 1) * (l * .94 * (1 - v) + l0 * v)) - up_ * ((h - h0) * v - .10 * (h - h0) * v * (1 - (2 * u - 1) ** 2)) + ahead * (.06 + (h - h0) * (.26 + .02 * math.sin(PI2 * t)) * math.sin(math.pi * min(1, v * .86 + .02)) * (1 - .55 * (2 * u - 1) ** 2)); cloth(J, f, 44, 30, s.SAIL, 8, seed=seed + k)
         return Vector((x + .07, 0, H)), Vector((x, 0, H * .58)), L
     def pose(s, anim, i, n, d):
         t = i / n; M, w, k = s.under_way(d, anim, i, n, t); lost = anim == 'die' and i > 1; furl = anim == 'idle'; before = set(bpy.data.objects); J = s.mastj; X = s.L / 2; R_ = []
@@ -466,11 +524,67 @@ class English(Ghurab):
         s.foam(t, .7 if anim == 'walk' else 0, 2.); bpy.context.view_layer.update()
 
 
-BOATS = dict(bachari=Bachari, rivferry=Ferry, swimmer=Swimmer, kosa=Kosa, galbat=Galbat, ghurab=Ghurab, rivghurab=Nawab, englishship=English)
-px.SETS['bachari'] = px.SETS['kosa'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 8, '', None), ('die', 8, '', None)]; px.SETS['swimmer'] = [('walk', 8, '', None)]; px.SETS['rivferry'] = [('idle', 4, '', None), ('walk', 8, '', None)]; px.SETS['galbat'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
-px.SETS['ghurab'] = px.SETS['rivghurab'] = px.SETS['englishship'] = [('idle', 2, '', None), ('walk', 4, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
-TEST = dict(bachari='0,6,14,23', rivferry='0,6', swimmer='0,2,4,6', kosa='0,8', galbat='0,6', ghurab='0,2', rivghurab='0,2', englishship='0,2'); FRAME = dict(bachari=(420, 330, 210, 215), rivferry=(330, 290, 165, 185), swimmer=(120, 100, 60, 60), kosa=(420, 330, 210, 215), galbat=(540, 460, 270, 310), ghurab=(760, 640, 380, 440), rivghurab=(760, 640, 380, 440), englishship=(1120, 860, 560, 610))
-if __name__ == '__main__' and JOB[0] == 'wake': wake(OUT)
+class Dutch(English):
+    """A ship of the Dutch company, as lay off Colachel in 1741: the sister of the English one, shorter and fuller in the bows, the upper works green over ochre, sails of browner cloth. The ensign is plain stripes."""
+    L = 10.4; PAINT = ('#2f4a3a', '#8a6a34', '#2f4a3a', '#2a2420', '#33291f'); MEN = ('dutch', 'dutchb'); SAIL = '#b9a888'
+    def beam(s, u): return 1.46 * (1 - (max(0, u - .46) / .54) ** 3.0 * .90) if u > 0 else 1.46 * (1 - .34 * (-u) ** 2.2)
+
+
+class Chola(Galbat):
+    """A sea-going ship of the Coromandel coast in the time of the Cholas (kalam). Nothing of their ships is left in pictures: ours has what is known of the coast before and after them:
+    planks sewn with coir and no iron, both ends alike and high, no deck but a stage at each end, two masts with tall square sails (coins of the coast, the painting at Ajanta), an oar on each quarter to steer, archers and no guns."""
+    L = 8.0; ROWS = [1.55, .95, -.55, -1.15, -1.75]; SINK, HEEL = 2.0, 52; SHOT = 'archer'
+    def beam(s, u): return .92 * max(0., 1 - abs(u) ** 2.5) ** .70 + .05
+    def sheer(s, u): return .74 + .78 * abs(u) ** 3.2
+    def wl(s, u): return s.beam(u) * .84
+    def build(s): s.crews = [Crew('paddler'), Crew('paddlerb'), Crew('steerer'), Crew('archer', False)]; s.fit(); s.oars = [[s.oar(s.hullj) for _ in s.ROWS] for _ in (1, -1)]
+    def fit(s, flag=True):
+        """The hull and all that is fast to it (also for the ship drawn up on the sand: tools/blender/coast.py)."""
+        J = s.hullj; X = s.L / 2; s.guns = []; keel = -.45; s.shell = hull(J, s.L, s.beam, s.sheer, keel=keel, n=8, seed=51, floor=.30, paint=('#5a2418',), tone=.92); s.lining = hull.inner; dark = mat('#4c3322', .8, noise=.3, scale=12)
+        K = Kit(); n = 8      # the seams: coir cord over a wadding, light against the oiled planks
+        for q in (1, -1):
+            for k in (3, 4, 5, 6, 7):
+                e = k / n; a = e * math.pi / 2; pts = [(u * X, q * (s.beam(u) * math.sin(a) ** .75 + .036), keel * (1 - abs(u) ** 6) + (s.sheer(u) - keel * (1 - abs(u) ** 6)) * (1 - math.cos(a))) for u in np.linspace(-.97, .97, 150)]
+                [K.tube(pts[j:j + 2], .014, C('#c4ae78') * (.8 + .3 * (j % 4 == 0)), 4) for j in range(0, 148, 2)]
+        s.seams = K.make(CLOTH, J)
+        for q in (1, -1):      # stem and stern alike: a high post that curls a little inboard
+            tube([(q * (X - .25), 0, s.sheer(.93) - .30), (q * (X + .02), 0, s.sheer(1) - .02), (q * (X + .10), 0, s.sheer(1) + .42), (q * (X + .02), 0, s.sheer(1) + .78), (q * (X - .10), 0, s.sheer(1) + .92)], [.085, .080, .066, .050, .034], mat('#5a3a24', .75, noise=.3, scale=14), J, seg=10); ball(.062, mat('#86622a', .55, .3), J, (q * (X - .13), 0, s.sheer(1) + .95), seg=10)
+        K = Kit(); g = random.Random(5)      # a stage of split bamboo at each end, the hold open between them
+        for a, b, m, z in ((2.25, 3.62, 30, .92), (-3.62, -2.35, 28, .98)): K.rows([[Vector((x, t * (s.beam(2 * x / s.L) - .05), z)) for t in np.linspace(-1, 1, 11)] for x in np.linspace(a, b, m)], [[C('#a88a58') * (.66 if j % 2 else 1.05) * g.uniform(.9, 1.1)] * 11 for j in range(m)], closed=False)
+        K.make(TIMBER, J); [box(.05, 2 * s.beam(2 * x / s.L) - .10, .62, (x, 0, z - .31), dark, J) for x, z in ((2.25, .92), (-2.35, .98))]
+        for x in s.ROWS: plank(J, (x, -s.beam(2 * x / s.L) + .03, .58), (x, s.beam(2 * x / s.L) - .03, .58), .18, .05, '#7a5636', int(x * 9))
+        for x in (.25, -2.30, 2.20): plank(J, (x, -s.beam(2 * x / s.L) - .10, s.sheer(2 * x / s.L) + .02), (x, s.beam(2 * x / s.L) + .10, s.sheer(2 * x / s.L) + .02), .14, .09, '#5c3f28', int(x * 7))      # beams that come through the sides
+        s.mastj = joint(J)
+        for q in (1, -1):      # the two oars that steer, lashed to the quarters
+            o = paddle(J, 2.9); a = Vector((-2.55, q * (s.beam(-.64) + .10), 1.30)); b = Vector((-3.75, q * (s.beam(-.9) + .42), -.55)); o.matrix_basis = Matrix.Translation(a) @ (b - a).normalized().to_track_quat('X', 'Z').to_matrix().to_4x4()
+        for x, y, r in ((.75, .42, .17), (.80, -.30, .15), (.42, .05, .16), (-.20, .40, .14)): loft([(0, r * .5, r * .5), (r * .7, r, r), (r * 1.4, r * .8, r * .8), (r * 1.7, r * .42, r * .42), (r * 1.9, r * .58, r * .58)], mat('#8a452a', .8, noise=.25, scale=18), J, loc=(x, y, .30), seg=14)      # jars of water and oil
+        for x, y, a in ((-.05, -.36, 10), (.30, -.42, -14)): box(.42, .30, .26, (x, y, .45), mat('#9a8050', .95, noise=.3, scale=30), J, (0, 0, a), .03)
+        if flag: s.flag = pennant(J, (-X + .25, 0, 3.10), 1.5, .44); rod((-X + .30, 0, 1.0), (-X + .25, 0, 3.34), .028, dark, J, r2=.016)
+    def sail(s, J, x, h, half, z0, t, furl, seed):
+        """A pole mast and one tall sail of matting on a yard."""
+        wood = mat('#6b4a2e', .75, noise=.3, scale=12); top = Vector((x, 0, z0 + h)); rod((x, 0, z0), top, .085, wood, J, r2=.050, seg=12); a = R(s.lee * (52 - 42 * s.run)); D_ = Vector((math.sin(a), math.cos(a), 0)); ahead = Vector((math.cos(a), -math.sin(a), 0)); up_ = Vector((0, 0, 1)); c = top - up_ * .30 + ahead * .09
+        rod(c - D_ * half, c, .026, wood, J, r2=.046, seg=8); rod(c, c + D_ * half, .046, wood, J, r2=.026, seg=8); foot = z0 + .95; drop = c.z - foot
+        if furl: n = 24; tube([c + D_ * half * (-.92 + 1.84 * i / n) + ahead * .06 - up_ * (.06 + .015 * math.sin(i * 2)) for i in range(n + 1)], [.05 + .07 * max(0., math.sin(math.pi * i / n)) ** .5 * (1 + .2 * math.sin(i * 2.7)) for i in range(n + 1)], mat('#a8935e', .95, noise=.25, scale=20), J, seg=10)
+        else:
+            f = lambda u, v: c + D_ * ((u * 2 - 1) * half * (.95 - .04 * v)) - up_ * (drop * v - .06 * drop * v * (1 - (2 * u - 1) ** 2)) + ahead * (.06 + drop * (.17 + .015 * math.sin(PI2 * t)) * math.sin(math.pi * min(1, v * .9 + .02)) * (1 - .5 * (2 * u - 1) ** 2))
+            cloth(J, f, 36, 40, '#b3a27a', 11, edge='#7c6638', band='#46506c', seed=seed); rod(f(0, 1), f(1, 1), .030, wood, J, seg=6)
+        return top, c, [(c + D_ * half * q, Vector((x - 1.5, q * .5, z0 + .5))) for q in (1, -1)]
+    def pose(s, anim, i, n, d):
+        t = i / n; M, w, k = s.under_way(d, anim, i, n, t); lost = anim == 'die' and i > 1; go = anim == 'walk'; furl = anim == 'idle'; before = set(bpy.data.objects); a = s.sail(s.mastj, .95, 4.7, 1.25, .3, t, furl, 3); b = s.sail(s.mastj, -1.55 + .9, 3.7, 1.0, .3, t + .3, furl, 9) if False else s.sail(s.mastj, -2.05, 3.6, 1.0, .9, t + .3, furl, 9)
+        ropes(s.mastj, [(m[0], (x + e, q * (s.beam(2 * (x + e) / s.L) - .03), s.sheer(2 * (x + e) / s.L))) for m, x in ((a, .95), (b, -2.05)) for e in (-.3, .45) for q in (1, -1)] + a[2] + b[2] + [(a[0], (s.L / 2 - .1, 0, s.sheer(1) + .3)), (b[0], (.9, 0, 3.4))], .010); s.loose += [o for o in bpy.data.objects if o not in before and o not in s.loose]
+        s.flag(t * (2 if go else 1), w + Vector((-.45 if go else 0, 0, 0)))
+        if not lost:
+            s.rowers(M, t if go else None, t); s.helm(M, 2, (-2.85, 0, .99)); s.shooter(M, anim, i, n, [(2.75, .22, .93, 0), (3.15, -.20, .93, 0), (-3.2, .05, .99, 0)])
+        else: [setattr(o, 'hide_render', True) for r_ in s.oars for g in r_ for o in g.children]
+        s.foam(t, 1 if go else 0, 1.5); bpy.context.view_layer.update()
+
+
+BOATS = dict(bachari_laden=Laden, flotsam=Flotsam, watersplash=Splash, dutchship=Dutch, cholaship=Chola, bachari=Bachari, rivferry=Ferry, swimmer=Swimmer, kosa=Kosa, galbat=Galbat, ghurab=Ghurab, rivghurab=Nawab, englishship=English)
+px.SETS['bachari'] = px.SETS['kosa'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 8, '', None), ('die', 8, '', None)]; px.SETS['swimmer'] = [('walk', 8, '', None), ('idle', 4, '', None), ('land', 6, '', None)]; px.SETS['flotsam'] = [('idle', 4, '', None)]; px.SETS['bachari_laden'] = [('idle', 4, '', None), ('walk', 8, '', None)]; px.SETS['watersplash'] = [('attack', 8, '', None)]; px.SETS['rivferry'] = [('idle', 4, '', None), ('walk', 8, '', None)]; px.SETS['galbat'] = [('idle', 4, '', None), ('walk', 8, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
+px.SETS['cholaship'] = [('idle', 2, '', None), ('walk', 8, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
+px.SETS['ghurab'] = px.SETS['rivghurab'] = px.SETS['englishship'] = px.SETS['dutchship'] = [('idle', 2, '', None), ('walk', 4, '', None), ('attack', 6, '', None), ('die', 8, '', None)]
+TEST = dict(bachari_laden='0,6', flotsam='0,1,2,3', watersplash='1,3,5,7', cholaship='0,2,12,21', dutchship='0,2', bachari='0,6,14,23', rivferry='0,6', swimmer='8,10,12,15,17', kosa='0,8', galbat='0,6', ghurab='0,2', rivghurab='0,2', englishship='0,2'); FRAME = dict(bachari_laden=(420, 330, 210, 215), flotsam=(260, 180, 130, 100), watersplash=(240, 260, 120, 190), cholaship=(760, 640, 380, 440), dutchship=(1120, 860, 560, 610), bachari=(420, 330, 210, 215), rivferry=(330, 290, 165, 185), swimmer=(120, 100, 60, 60), kosa=(420, 330, 210, 215), galbat=(540, 460, 270, 310), ghurab=(760, 640, 380, 440), rivghurab=(760, 640, 380, 440), englishship=(1120, 860, 560, 610))
+if __name__ == '__main__' and JOB[0] == 'wake': wake(OUT, *(('boatwake_big', 7., 2) if JOB[1:2] == ['big'] else ()))      # the big one at half the sharpness: its sheet would else be four times as large
 elif __name__ == '__main__':
     kind = JOB[1] if JOB[0] == 'sheet' else JOB[0]; px.MOUNTED = (*px.MOUNTED, kind); px.Mounted = BOATS[kind]; px.SIZE = .75; px.SW, px.SH, px.SAX, px.SAY = core.fit(*FRAME[kind])
     if JOB[0] == 'sheet': px.assemble(kind)

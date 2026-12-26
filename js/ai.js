@@ -13,15 +13,15 @@ import { onWay } from './regions.js';
 // raid: how many horsemen go after villagers, and from when. nerve: a wave turns back when fewer than this part of it is left.
 // mercy: until then it lets a weak enemy live. A wave goes home when it has pulled down two buildings or been in the town for a minute and a half.
 // At any time it then sends no more than the wave, and an enemy without soldiers is given time to recover.
-// late: from then on, in the third age or later, it lets its kingdom grow: waves up to waveLate, moreHands villagers, people in all. Before that it stays at 60 people, as in the battles.
+// late: from then on, in the third age or later, it lets its kingdom grow: waves up to waveLate, moreHands villagers, people in all (never more than its age holds, popMostOf in js/game.js). Before that it stays at 60 people, as in the battles.
 // last (Easy: very late, or its saved-up army falls on a beginner who is still alive): from then on it wants an end in an open match: every soldier goes, more follow as soon as there are ten, nobody turns back, and the places where the enemy raises his men come first.
 // pack (Standard): from the third age on, in an open match, it does not set out with fewer than so many, so that armies meet and not one small party after another; its wall then gets fewer hands, only while a dozen soldiers stand, no villagers of its own for stone, and no more than wallMost pieces, and wood that lies unused becomes more fields and food.
 // soft (Standard): the beginning of an open match, until `until`. It pays only the visits listed: from when, and with how many at least and at most. Such a troop goes home when half of it is lost,
 // or when it has done what a mild rival comes for (enough below). No riders hunt villagers yet, and no more than `army` soldiers are raised.
 const LEVELS = {
   easy: { think: 2.2, villagers: 14, firstAttack: 810, wave: 4, waveGrow: 1, waveMax: 12, rest: 240, mercy: 1500, raid: 0, raidAt: 0, nerve: 0, spare: 2, age2: 960, age3: 1400, age4: 1900, walls: 0, masons: 0, menders: 1, wonder: 2400, gains: 1230, gainRest: 200, gainMen: 4, late: 1800, last: 3600, waveLate: 15, moreHands: 14, people: 60 },
-  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700, gains: 480, gainRest: 80, late: 1200, last: 1500, waveLate: 42, moreHands: 32, people: 85, pack: 19, wallMost: 45, soft: { until: 1110, army: 12, visits: [[560, 5, 7], [830, 8, 10]] } },
-  hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500, gains: 330, gainRest: 45, late: 900, last: 1350, waveLate: 60, moreHands: 48, people: 120 },
+  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700, gains: 480, gainRest: 80, late: 1200, last: 1500, waveLate: 42, moreHands: 32, people: 100, pack: 19, wallMost: 45, soft: { until: 1110, army: 12, visits: [[560, 5, 7], [830, 8, 10]] } },
+  hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500, gains: 330, gainRest: 45, late: 900, last: 1350, waveLate: 60, moreHands: 48, people: 160 },
 };
 // what an army is made of when nothing is known about the enemy
 const MIX = { spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45, longbowman: 0.9, khandait: 1.3, pattabaz: 1.3, mahashila: 0.3, thrower: 0.3 };
@@ -53,7 +53,7 @@ export class AI {
   get pack() { return !this.g.mission && this.cfg.pack && this.g.players[this.owner].age >= 3 ? this.cfg.pack : 0; }
   get waveMost() { return this.great ? this.cfg.waveLate : this.cfg.waveMax; }
   get hands() { return this.great ? this.cfg.moreHands : this.cfg.villagers; }
-  get people() { return Math.min(this.g.popMost, this.great ? this.cfg.people : 60); }
+  get people() { return Math.min(this.g.popMostOf(this.owner), this.great ? this.cfg.people : 60); }
   // everything needed to carry on after loading a saved game
   save() {
     const o = {};
@@ -160,10 +160,12 @@ export class AI {
       ['market', !g.mission && !BUILDINGS.market.unseen && n('market') < 1 && vc >= 13 && (t > 540 || ['stone', 'iron', 'wood'].some((r) => this.gone(r)))],
       ['age' + next, t > this.cfg['age' + next] && g.readyToAdvance(this.owner) && !g.advancing(this.owner) && !['stone', 'iron'].some((r) => p.res[r] < AGES[next].cost[r] && this.lost(r))],
       ['barracks', this.pack && p.res.wood > 700 && n('barracks') < 3 && vc >= 16],
+      ['lookout', !g.mission && n('lookout') < 1 && t > 300 && vc >= 10], // a watchtower at the edge of the town, on the side of the enemy
       ['tower', n('tower') < 1 && t > 420],
       ['elephantpen', n('elephantpen') < 1 && vc >= 13 && t > 420],
       ['barracks', n('barracks') < 2 && t > 660 && vc >= 16],
       ['tower', n('tower') < 3 && t > 780],
+      ['lookout', !g.mission && n('lookout') < 2 && t > 700 && vc >= 14], // and one on the flank
       ['malik', t > 1100 && vc >= 24 && soldiers >= 8 && !barred(g, this.owner, 'malik') && !['stone', 'iron'].some((r) => p.res[r] < price('malik')[r] && this.lost(r))], // it saves for it late, when the town is large and an army stands
       ['storehouse', !g.mission && n('storehouse') < 5 && vc >= 14 && t > 600 && !!this.farOre(town, blds)],
       ['wonder', this.strong(vc)],
@@ -367,8 +369,8 @@ export class AI {
   press(idle) {
     if (!idle.length) return;
     const g = this.g, rams = idle.filter((u) => u.def.bonus?.building), rest = idle.filter((u) => !u.def.bonus?.building);
-    if (rams.length) { const b = this.nearest(rams[0], (e) => e.kind === 'building' && e.type !== 'farm' && !e.def.passive, (e) => (this.final && e.def.trains && e.built ? -9 : 0)); if (b) g.cmdAttack(rams, b); }
-    if (rest.length) { const t = this.nearest(rest[0], (e) => e.type !== 'farm' && !e.def.passive, (e) => (e.kind === 'unit' ? 0 : 4)); if (t) g.cmdMove(rest, t.x, t.y, true); }
+    if (rams.length) { const b = this.nearest(rams[0], (e) => e.kind === 'building' && e.type !== 'farm' && !e.def.passive, (e) => (this.final && e.def.trains && e.built ? -9 : e.def.lowly ? 30 : 0)); if (b) g.cmdAttack(rams, b); }
+    if (rest.length) { const t = this.nearest(rest[0], (e) => e.type !== 'farm' && !e.def.passive, (e) => (e.kind === 'unit' ? 0 : e.def.lowly ? 30 : 4)); if (t) g.cmdMove(rest, t.x, t.y, true); }
   }
 
   threat(blds, vills) {
@@ -465,12 +467,26 @@ export class AI {
     }
     return best;
   }
+  // Where it would put a building of this kind now: [tx, ty], or null if there is no room.
+  spot(type, town) {
+    const plan = this.g.map.land.towns && Math.hypot(town.x - this.g.map.starts[this.owner].x, town.y - this.g.map.starts[this.owner].y) < 3 && type !== 'wonder' && type !== 'town' && type !== 'lookout' && this.g.map.land.towns[this.owner];
+    return type === 'lookout' ? this.outlook(town) : (plan && this.laid(plan, type)) || (type === 'wonder' ? this.site(type, town.x, town.y, 7, 24) : this.site(type, town.x, town.y, type === 'farm' ? 3 : 5))
+      || (type === 'house' && !this.g.mission ? this.site(type, town.x, town.y, 17, 30, false) : null); // a great kingdom needs twenty houses and more: the last ones stand before the town
+  }
   build(type, town, vills) {
-    const plan = this.g.map.land.towns && Math.hypot(town.x - this.g.map.starts[this.owner].x, town.y - this.g.map.starts[this.owner].y) < 3 && type !== 'wonder' && type !== 'town' && this.g.map.land.towns[this.owner];
-    const at = (plan && this.laid(plan, type)) || (type === 'wonder' ? this.site(type, town.x, town.y, 7, 24) : this.site(type, town.x, town.y, type === 'farm' ? 3 : 5));
+    const at = this.spot(type, town);
     if (!at) { this.full[type] = this.g.time; return; }
-    const v = this.builder(vills, at[0], at[1]);
-    if (v) this.g.placeBuilding(this.owner, type, at[0], at[1], [v]);
+    // One worker alone takes the whole time: the larger the work, the more hands it sends, so that a barracks stands as soon as it used to.
+    const crew = [], want = this.g.mission ? 1 : Math.min(4, Math.ceil(BUILDINGS[type].time / 40), Math.max(1, Math.floor(vills.length / 4)));
+    while (crew.length < want) { const v = this.builder(vills.filter((q) => !crew.includes(q)), at[0], at[1]); if (!v) break; crew.push(v); }
+    if (crew.length) this.g.placeBuilding(this.owner, type, at[0], at[1], crew);
+  }
+  // Where a watchtower stands: at the edge of the town, the first towards the enemy, the second on the flank.
+  outlook(town) {
+    const g = this.g, s = town, o = g.map.starts[1 - this.owner], second = g.ents.some((e) => e.owner === this.owner && e.type === 'lookout' && !e.dead);
+    const a = Math.atan2(o.y - s.y, o.x - s.x) + (second ? (this.owner ? 1.7 : -1.7) : 0), far = this.yard ? 19 : 15;
+    for (const r of [far, far - 3, far + 3, far - 6]) for (const turn of r < far - 3 ? [0] : [0, 0.45, -0.45]) { const at = this.site('lookout', s.x + Math.cos(a + turn) * r, s.y + Math.sin(a + turn) * r, 0, 3, false); if (at) return at; }
+    return null;
   }
   buildStore(town, vills, res, there) {
     const g = this.g;
