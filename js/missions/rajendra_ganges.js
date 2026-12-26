@@ -56,7 +56,7 @@ export const ganges = {
     for (const c of carts) {
       const thieves = foes.filter((u) => !u.fled && far(u, c) < 2.6).length, own = near(g, 0, c, 5).length; c.alone = thieves && !own ? c.alone + dt : Math.max(0, c.alone - dt);
       if (c.alone > 0.5 && c === jar && (!T.cried || g.time > T.cried + 20)) { T.cried = g.time; say(g, 'Men of the forest are at the jar, and nobody guards it. Send soldiers back to it at once!', true); ping(g, c); }
-      if (c.alone >= (c === jar ? ALONE * 2.4 : ALONE)) { if (c === jar) return done('jar', 'defeat'); leave(g, c); T.lost++; T.grain = Math.max(0, T.grain - 35); say(g, 'A grain cart is gone. The men will be hungry sooner.', true); ping(g, c); }
+      if (c.alone >= (c === jar ? ALONE * 3.2 : ALONE)) { if (c === jar) return done('jar', 'defeat'); leave(g, c); T.lost++; T.grain = Math.max(0, T.grain - 35); say(g, 'A grain cart is gone. The men will be hungry sooner.', true); ping(g, c); }
     }
 
     // ---- bread
