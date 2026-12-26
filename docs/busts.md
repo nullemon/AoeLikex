@@ -38,8 +38,14 @@ Made in Blender by our own scripts (tools/blender/portrait.py for the heads, too
 | Samrat Hemu, Bairam Khan, Ali Quli Khan, Duda and Bhoj | Not searched for yet | Faces ours; colours as their figures in the game |
 | Suhail Khan | None known to us | About 45, no beard, African features, as docs/writing/figures-needed.md gives him (Ferishta; an African family is likely, not proved); white turban of the Deccan, ours |
 | Rao Surjan Hada of Bundi | None of his time known to us | Face ours; maroon turban, teal coat, gold and pearls as his figure in the game |
+| Emperor Krishnadevaraya | Yes: the bronze at Tirumala that bears his name, not looked at, only remembered; Paes saw him about 1520 and tells of a man of middle height, rather stout, in white with roses of gold and a cap of brocade (quoted at second hand; we could not open the book) | About 42, broad face, moustache, no beard; the tall round-topped cap. Face ours, no picture was copied |
+| Timmarasu | Not checked | About 68, white moustache, the same cap low and plain, white cloth; no gold collar, no religious sign. All ours |
+| Sultan Mahmud Shah Bahmani | None known to us | About 39 in 1509 (born about 1470); face and dress ours |
+| Yusuf Adil Khan | A painting made about 1680, not of his time and not used | About 59 in 1509 (born 1450); face and dress ours |
+| Ismail Adil Shah | None of his time known to us | About 22 at Raichur (born 1498); face and dress ours |
+| Prince Virabhadra, Tirumala Rautaraya, Cristovao de Figueiredo | None known to us | Faces and ages ours; Figueiredo in a steel hat and striped doublet of about 1520, from memory |
 | All others | None known to us | Faces ours; dress as their figures in the game wear it, so that one knows them again |
 
 ## Headgear
 
-So that no two men share one hat, `headgear` in tools/blender/busts.py makes twelve kinds, given out by court and time: the tight turban of the Deccan with a gold band, a pointed quilted cap in a roll of cloth, the loose Afghan turban round a cone, the fluted cap of the Timurids, the wide Maratha turban, the high wound turban of the Rajputs, a twisted roll with the hair seen above it, a very large round turban, and four helmets. All of these forms are ours, in the general manner of the time and from memory; none is copied from one picture.
+So that no two men share one hat, `headgear` in tools/blender/busts.py makes fourteen kinds, given out by court and time: the tight turban of the Deccan with a gold band, a pointed quilted cap in a roll of cloth, the loose Afghan turban round a cone, the fluted cap of the Timurids, the wide Maratha turban, the high wound turban of the Rajputs, a twisted roll with the hair seen above it, a very large round turban, the tall cap of Vijayanagara, and five helmets. All of these forms are ours, in the general manner of the time and from memory; none is copied from one picture.
