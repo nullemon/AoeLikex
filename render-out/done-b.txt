@@ -659,3 +659,4 @@ mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes 
 OVER=.6 python3 tools/blender/story_prithviraj.py render-out/story_draft mahoba_truth_1 mahoba_truth_2 mahoba_truth_3 mahoba_truth_4
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:0
 mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes kelhana:2
+mkdir -p render-out/heroes && python3 tools/blender/heroes.py render-out/heroes raibagan:6
