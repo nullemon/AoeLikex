@@ -728,3 +728,4 @@ mkdir -p render-out/bigwall2 && python3 tools/blender/rise.py render-out/bigwall
 mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall2 gate_y_a4_fall
 mkdir -p render-out/bigwall2 && python3 tools/blender/grow.py render-out/bigwall2 wall_a4
 LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=800-839/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
+LAYER=ferry EVERY=2 CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 SAMPLES=24 MARCH=1040-1079/2880@24 python3 tools/blender/pavilion.py render-out/startferry march:land,city
