@@ -459,3 +459,4 @@ OVER=1.5 python3 tools/blender/story_south.py render-out/story puri_truth_3
 OVER=.6 python3 tools/blender/story_prithviraj.py render-out/story_draft mahoba_story_1 mahoba_story_2 mahoba_story_3 mahoba_story_4
 mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_story_1
 mkdir -p render-out/ratipala && python3 tools/blender/footheroes.py render-out/ratipala ratipala:1
+mkdir -p render-out/story && OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr9_truth_3
