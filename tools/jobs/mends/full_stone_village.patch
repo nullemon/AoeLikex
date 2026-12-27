@@ -1,0 +1,138 @@
+diff --git a/docs/places/stone.md b/docs/places/stone.md
+index c7e44eb..cbe34c2 100644
+--- a/docs/places/stone.md
++++ b/docs/places/stone.md
+@@ -46,6 +46,8 @@ Firishta: Hammira came out and beat Ulugh Khan. The poem: the rains made Ulugh K
+ ## In the game
+ The fort as in ranthambore.md, here with 18 houses, five towers and three stone throwers: behind the gate, at the south-west wall (it reaches the mound) and at the south wall (it reaches the dead tree). The mound lies at tile 32, 62, against the outer corner of the wall, not at 36, 64: there the gorge would have been barred. It grows in three pictures. The gorge beside it stays about two tiles wide.
+ 
++The sally has three parts: the camp of Ulugh Khan (59, 33), his riders who have found their horses, and a last stand on the road to Jhain (84, 72) with the men of Nusrat Khan beside him. Later writers tell that Hammir Dev Chauhan came out and drove him back to Jhain; the last stand and its place are ours. In a battle with a village the men who were trained in the fort hold their places like the garrison. Help comes to Ulugh Khan before the stone has fallen only when he is attacked in his own camp.
++
+ ## Left out
+ As in 1291. The hill of Ran is closed in this chapter.
+ 
+diff --git a/docs/writing/hammir.json b/docs/writing/hammir.json
+index de05c81..c6c6964 100644
+--- a/docs/writing/hammir.json
++++ b/docs/writing/hammir.json
+@@ -101,7 +101,10 @@
+    "They are building a mound against the wall. Do not forget it.",
+    "He is hit! They carry him to his tent.",
+    "No drums in the camp today. They are mourning.",
+-   "Open the gates! Ulugh Khan is falling back towards Jhain."
++   "Ulugh Khan is falling back towards Jhain.",
++   "The king’s lords stand ready with all their men. Now everybody rides out, and down to the camp of Ulugh Khan.",
++   "Ulugh Khan’s riders have found their horses. Stand together!",
++   "Ulugh Khan gives up his camp. On the road to Jhain he gathers his men and those of Nusrat Khan once more. After him!"
+   ],
+   "won": "Nusrat Khan was dead, and Ulugh Khan had gone back to Jhain. For a while the valley below the rock was empty.",
+   "lost": "The hall had fallen while the stones were still in the air. Two armies were too many for one wall.",
+diff --git a/js/missions/hammir.js b/js/missions/hammir.js
+index c3d631f..4a10c60 100644
+--- a/js/missions/hammir.js
++++ b/js/missions/hammir.js
+@@ -263,7 +263,8 @@ export const hinduvat = {
+ const RIM3 = [[28, 54], [34, 54], [34, 51], [43, 51], [43, 49], [72, 49], [72, 52], [80, 52], [80, 63], [43, 63], [43, 60], [32, 60], [32, 58], [28, 58]]; export const GATE3 = spot(49, 49.5), HALL3 = spot(51, 56);
+ export const HEAP = spot(32.5, 62.5), KHAN = spot(58.7, 31), NUSRAT = spot(8.8, 56.6), ROUND = [[8.8, 56.6], [17.5, 56.3], [22, 60], [28, 63.6], [36, 64.2], [43.5, 65.3], [53.2, 66.3], [62.9, 67.4]].map(([x, y]) => spot(x, y)), TREE = ROUND.length - 1;
+ export const REACH = 17, LOAD = { easy: 13, standard: 16, hard: 19 }, SPEED3 = 6.5, within3 = inside(RIM3); // how far a stone flies; seconds of loading; tiles a second in the air
+-const FULL = 270, BUILDERS = 12, SPOIL = 17, HOUR = 110; // seconds until twelve men have built the mound; what one stone takes from it, in hundredths; how long both camps mourn
++export const JHAIN3 = spot(84, 72); // the road to Jhain, where Ulugh Khan stands once more
++const FULL = 360, BUILDERS = 12, SPOIL = 17, HOUR = 135, FIRST = 340, HELP3 = { easy: 1.3, standard: 1.25, hard: 0.9 }; // seconds until twelve men have built the mound; what one stone takes from it, in hundredths; how long both camps mourn; FIRST: when Nusrat Khan rides out for the first time; HELP3: how many of the king's lords and men ride out with him
+ const FORT3 = { rim: RIM3, within: within3, gate: GATE3, door: [47, 49], hall: [49, 54], watch: [51, 50], towers: [[78, 53], [29, 55], [40, 60], [73, 61], [48, 61]], town: [
+   ['barracks', 56, 50], ['barracks', 60, 50], ['stable', 68, 53], ['storehouse', 56, 58], ['storehouse', 59, 58], ['market', 42, 55],
+   ['house', 36, 52], ['house', 39, 52], ['house', 30, 55], ['house', 36, 58], ['house', 45, 58], ['house', 64, 61], ['house', 67, 61], ['house', 75, 61], ['house', 77, 57], ['house', 72, 53], ['house', 75, 53], ['house', 64, 50],
+@@ -307,7 +308,7 @@ export const stone = {
+     for (const u of put(g, 'delhihorse', 1, NUSRAT.x + 2, NUSRAT.y, 3)) u.escort = 1;
+     for (const u of put(g, 'spearman', 1, HEAP.x - 5, HEAP.y, BUILDERS >> 1, 3)) u.digs = 1;
+     if (!g.canPlace(1, 'bags1', O + 31, O + 61, true)) console.warn('no place for the mound');
+-    know(g, siege.open); mapped(g); for (const p of g.players) p.popCap = 140;
++    know(g, siege.open); mapped(g); for (const p of g.players) p.popCap = 170; g.task.rest = FIRST;
+   },
+ 
+   aim(g, u, x, y) { // called for every order: true when the man at the ropes has understood it
+@@ -323,6 +324,8 @@ export const stone = {
+ 
+     { const k = g.map.idx(O + 30, O + 64); if (g.map.block[k]) g.map.block[k] = 0; } // a path past the mound: without it the mound shuts the only road, and he would ride round the whole mountain and past your gate
+ 
++    for (const u of arms) if (!mourn && !T.late && u.firm === undefined) u.firm = true; // the men who were trained in the fort hold their places like the others
++
+     // stones that have fallen
+     for (const s of T.stones) if (g.time >= s.t) {
+       s.done = 1; if (far(s, HEAP) < 2.7) { const was = T.mound; T.mound = Math.max(0, T.mound - SPOIL); if (was > 5 && !T.heap) { T.heap = 1; say(g, 'That was the mound: earth and wood roll down into the gorge.'); } continue; }
+@@ -349,11 +352,26 @@ export const stone = {
+     if (N && N.fled) { const d = at('nusratkhan', 1.3); if (N.def !== d) N.def = d; if (far(N, NUSRAT) < 5) leave(g, N); else go(N, NUSRAT, 1, false); }
+     if (T.s === 'hit' && g.time > T.t0 + 9) {
+       T.s = 'mourn'; T.t0 = g.time; say(g, 'No drums in the camp today. They are mourning.'); ping(g, KHAN); for (const u of all) if (u.storms || u.digs || u.climbs) { u.camp = u.storms ? 1 : 2; u.storms = u.digs = u.climbs = 0; const P = u.camp === 1 ? KHAN : NUSRAT; u.post = { x: P.x + (u.id % 7) - 3, y: P.y + 4 + (u.id % 5) }; u.order = null; }
+-      T.open = g.time + 7;
++      T.open = g.time + 12; const n = HELP3[g.difficulty]; ranks(g, 'rajput', 0, O + 58, O + 51.5, Math.round(16 * n), 8); ranks(g, 'horseman', 0, O + 66, O + 51.5, Math.round(10 * n), 5); ranks(g, 'spearman', 0, O + 52, O + 58, Math.round(12 * n), 6);
++    }
++    if (U && !mourn && (U.fled || U.hp < U.maxHp * 0.65)) { U.fled = false; U.hp = U.maxHp; if (g.time > (T.help || 0) && far(U, KHAN) < 9 && arms.filter((u) => far(u, KHAN) < 14).length > 3) { T.help = g.time + 18; for (const u of put(g, 'delhihorse', 1, KHAN.x + 1, KHAN.y - 3, many(g, 24), 7)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } say(g, 'Nusrat Khan sends him help. Two armies at once are too many. First the stone!', true); } }
++    if (T.open && g.time > T.open) { T.open = 0; say(g, 'The king’s lords stand ready with all their men. Now everybody rides out, and down to the camp of Ulugh Khan.'); }
++    for (const u of arms) if (mourn && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 7) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.015 * dt); // a breath on the way
++    // Ulugh Khan gives way when his camp is beaten, and stands once more on the road to Jhain, with Nusrat Khan's men beside him
++    const tents = all.filter((u) => u.camp === 1 && u !== U && !u.fled); if (mourn && T.woken) T.host = Math.max(T.host || 0, tents.length);
++    if (U && mourn && !T.road && !T.late) {
++      if (T.woken && !T.mounted && tents.length < T.host * 0.55) { T.mounted = g.time; for (const [type, n, dx] of [['delhihorse', 12, 3], ['spearman', 8, -5], ['delhibow', 6, 8]]) for (const u of ranks(g, type, 1, KHAN.x + dx, KHAN.y - 5, many(g, n), 4)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } say(g, 'Ulugh Khan’s riders have found their horses. Stand together!', true); }
++      else if (T.mounted && g.time > T.mounted + 8 && tents.length <= T.host * 0.35) {
++        T.road = g.time; T.t0 = g.time; U.fled = false; U.hp = Math.max(U.hp, U.maxHp * 0.6); for (const u of ranks(g, 'delhihorse', 1, JHAIN3.x, JHAIN3.y + 7, many(g, 8), 4)) u.camp = 1;
++        for (const u of all.concat(mine(g, 1))) if (u.camp && !u.fled) { u.camp = 1; u.post = { x: JHAIN3.x + (u.id % 5) - 2, y: JHAIN3.y + (u.id % 6) - 1 }; u.order = null; u.path = null; } U.post = { x: JHAIN3.x, y: JHAIN3.y + 3 };
++        cheer(g, 0.35); T.last = mine(g, 1).filter((u) => u.camp && !u.def.hero).length; say(g, 'Ulugh Khan gives up his camp. On the road to Jhain he gathers his men and those of Nusrat Khan once more. After him!'); ping(g, JHAIN3);
++      } else { U.fled = false; U.hp = Math.max(U.hp, U.maxHp * 0.6); }
+     }
+-    if (U && !U.fled && !mourn && U.hp < U.maxHp * 0.65) { U.hp = U.maxHp; if (g.time > (T.help || 0)) { T.help = g.time + 18; for (const u of put(g, 'delhihorse', 1, KHAN.x + 1, KHAN.y - 3, many(g, 24), 7)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } say(g, 'Nusrat Khan sends him help. Two armies at once are too many. First the stone!', true); } }
+-    if (T.open && g.time > T.open) { T.open = 0; say(g, 'Now everybody rides out, and down to the camp of Ulugh Khan.'); }
+-    if (mourn && g.time > T.t0 + HOUR && !T.late) { T.late = 1; T.next = g.time + 3; T.wave = 5; say(g, 'The mourning is over. Ulugh Khan leads both armies now, and they are coming.', true); }
++    if (U && T.road && !T.late && (tents.length > T.last * 0.35 || g.time < T.road + 15)) { U.fled = false; U.hp = Math.max(U.hp, U.maxHp * 0.5); }
++    if (U && T.late) { const n = all.filter((u) => !u.def.hero && !u.fled).length; T.both = Math.max(T.both || 0, n); if (n > T.both * 0.35) { U.fled = false; U.hp = Math.max(U.hp, U.maxHp * 0.5); } } // both armies have to be beaten then
++    const away = T.road && g.time < T.road + 40; // on the way there nobody turns round
++
++    if (mourn && g.time > T.t0 + HOUR + (T.road ? 60 : T.woken ? 40 : 0) && !T.late) { T.late = 1; T.next = g.time + 3; T.wave = 5; say(g, 'The mourning is over. Ulugh Khan leads both armies now, and they are coming.', true); }
+ 
+     if (mourn && !T.woken && arms.filter((u) => far(u, KHAN) < 13).length > 5) { T.woken = 1; for (const [type, n, dx] of [['swordsman', 14, 5], ['archer', 8, 8], ['delhihorse', 6, -6]]) for (const u of ranks(g, type, 1, KHAN.x + dx, KHAN.y - 3, many(g, n), 5)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } say(g, 'They run out of their tents and look for their arms.'); }
+ 
+@@ -368,11 +386,11 @@ export const stone = {
+     }
+     heap(g, 'pile', T.mound < 4 ? 0 : T.mound < 40 ? 1 : T.mound < 80 ? 2 : 3, 31, 61);
+     // Ulugh Khan tries the gate
+-    if ((war || T.late) && g.time > T.next && all.filter((u) => u.storms).length < (T.late ? 60 : 34)) { const k = T.wave++; T.next = g.time + 62; for (const [type, n] of Object.entries(k > 4 ? { swordsman: 18, spearman: 12, archer: 12, delhihorse: 10 } : { swordsman: 8 + 2 * k, spearman: 6 + 2 * k, archer: 5 + k })) for (const u of put(g, type, 1, KHAN.x - 4, KHAN.y + 5, many(g, n), 5)) u.storms = 1; if (k < 2 || k > 4) { say(g, 'Ulugh Khan’s men are coming up the path to the gate.', true); ping(g, GATE3); } }
++    if ((war || T.late) && g.time > T.next && all.filter((u) => u.storms).length < (T.late ? 60 : 34)) { const k = T.late ? 5 : Math.min(4, T.wave++); T.next = g.time + 62; for (const [type, n] of Object.entries(k > 4 ? { swordsman: 18, spearman: 12, archer: 12, delhihorse: 10 } : { swordsman: 8 + 2 * Math.min(k, 2), spearman: 6 + 2 * Math.min(k, 2), archer: 5 + Math.min(k, 2) })) for (const u of put(g, type, 1, KHAN.x - 4, KHAN.y + 5, many(g, n), 5)) u.storms = 1; if (k < 2 || k > 4) { say(g, 'Ulugh Khan’s men are coming up the path to the gate.', true); ping(g, GATE3); } }
+ 
+     for (const u of all) {
+       if (u.type === 'nusratkhan') continue; barred(g, u, gate, within3); const close = arms.some((o) => far(o, u) < (within3(o) !== within3(u) && gate ? 5 : 8));
+-      if (u.camp) { const d = mourn && !T.late && u.type !== 'ulughkhan' ? sad(u.type) : UNITS[u.type]; if (u.def !== d) u.def = d; if (u.fled) { if (u.y > O + 86) leave(g, u); else go(u, spot(84.5, 88), 3, false); } else if (out.some((o) => far(o, u) < 11)) hunt(g, [u]); else if (T.late && u.type !== 'ulughkhan' && u.id % 3) { u.camp = 0; u.storms = 1; } else if (!u.order && far(u, u.post) > 2.5) go(u, u.post, 2, false); continue; }
++      if (u.camp) { const d = mourn && !T.late && u.type !== 'ulughkhan' ? sad(u.type) : UNITS[u.type]; if (u.def !== d) u.def = d; if (u.fled) { if (u.y > O + 86) leave(g, u); else go(u, spot(84.5, 88), 3, false); } else if (away && far(u, u.post) > 6) go(u, u.post, 3, false); else if (u === U && !mourn && !T.late && far(u, u.post) > 7) { if (!u.order || u.order.t === 'attack') g.cmdMove([u], u.post.x, u.post.y, false); } else if (out.some((o) => far(o, u) < 11)) hunt(g, [u]); else if (T.late && u.type !== 'ulughkhan' && u.id % 3) { u.camp = 0; u.storms = 1; } else if (!u.order && far(u, u.post) > 2.5) go(u, u.post, 2, false); continue; }
+       if (u.escort) { if (N && !N.fled) { if (out.some((o) => far(o, u) < 6)) hunt(g, [u]); else go(u, { x: N.x - 1.6 * T.way, y: N.y }, 2.4, false); } else if (far(u, NUSRAT) < 6) leave(g, u); else go(u, NUSRAT, 3, false); continue; }
+       if (u.digs) { if (out.some((o) => far(o, u) < 6)) hunt(g, [u]); else { const a = u.id * 2.4; go(u, { x: HEAP.x - 2.6 + Math.cos(a) * 1.3, y: HEAP.y + Math.sin(a) * 1.2 }, 1.8, false); } continue; }
+       if (u.climbs && !within3(u)) { if (T.mound < 82) { u.climbs = 0; u.digs = 1; } else if (far(u, HEAP) < 3.4) { u.x = O + 33 + (u.id % 4); u.y = O + 58.4; u.px = u.x; u.py = u.y; u.order = null; u.path = null; } else go(u, { x: HEAP.x - 2.6, y: HEAP.y }, 1, false); continue; }
+@@ -381,15 +399,15 @@ export const stone = {
+ 
+     const done = (end, over) => { T.end = end; g.over = over; };
+     if (!H) return done('king', 'defeat'); if (!hall) return done('hall', 'defeat');
+-    if (!U || U.fled) { T.won = (T.won || 0) + dt; if (T.won <= dt) say(g, 'Ulugh Khan is falling back towards Jhain.'); if (T.won > 5) return done('won', 'victory'); }
++    if (!U || U.fled) { T.won = (T.won || 0) + dt; if (T.won <= dt) { say(g, 'Ulugh Khan is falling back towards Jhain.'); for (const u of all) { u.fled = true; u.order = null; if (!u.camp) u.camp = 1; } } if (T.won > 5) return done('won', 'victory'); }
+   },
+ 
+-  rings(g) { const T = g.task, out = T.stones.map((s) => ({ x: s.x, y: s.y, r: 1.7, bad: true })); if (T.s === 'ride') out.push({ x: ROUND[TREE].x, y: ROUND[TREE].y, r: 1.4 }); return out; },
++  rings(g) { const T = g.task, out = T.stones.map((s) => ({ x: s.x, y: s.y, r: 1.7, bad: true })); if (T.s === 'ride') out.push({ x: ROUND[TREE].x, y: ROUND[TREE].y, r: 1.4 }); if (T.road && !T.late) out.push({ x: JHAIN3.x, y: JHAIN3.y, r: 5, bad: true }); return out; },
+ 
+   tasks(g) {
+     const T = g.task, gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && !b.dead), U = mine(g, 1, 'ulughkhan')[0], out = [];
+-    out.push(T.s === 'ride' ? `Hit Nusrat Khan with a stone: ${T.leg ? (T.way > 0 ? 'he rides out' : 'he rides home') : 'he is in his camp'}` : `Drive Ulugh Khan’s army away${health(U)}`);
+-    if (T.s === 'mourn' && !T.late) out.push(`Time to ride out: ${Math.ceil(Math.max(0, T.t0 + HOUR - g.time))}`);
++    out.push(T.s === 'ride' ? `Hit Nusrat Khan with a stone: ${T.leg ? (T.way > 0 ? 'he rides out' : 'he rides home') : 'he is in his camp'}` : T.road || T.late ? `Drive Ulugh Khan away${health(U)}` : T.s === 'hit' ? 'Nusrat Khan is hit' : 'Beat the men in the camp of Ulugh Khan');
++    if (T.s === 'mourn' && !T.late) out.push(`Time to ride out: ${Math.ceil(Math.max(0, T.t0 + HOUR + (T.road ? 60 : T.woken ? 40 : 0) - g.time))}`);
+     if (T.s === 'ride') { for (const u of mine(g, 0, 'stonethrower')) if (u.mine > 1) out.push(`${u.mine < 3 ? 'Western' : 'Southern'} thrower: ${u.load > g.time ? `loading, ${Math.ceil(u.load - g.time)}` : 'ready'}`); out.push({ text: `The mound: ${Math.round(T.mound)}%`, bad: T.mound > 60 }); }
+     out.push(gate ? `The gate holds${gate.hp < gate.maxHp ? health(gate) : ''}` : { text: 'The gate is broken', bad: true }, `Keep the hall standing${hall && hall.hp < hall.maxHp ? health(hall) : ''}`, `Keep Hammir Dev Chauhan safe${health(mine(g, 0, 'hammira')[0])}`); return out;
+   },
+diff --git a/tools/tests/hammir_play.mjs b/tools/tests/hammir_play.mjs
+index aebce6d..6c9f454 100644
+--- a/tools/tests/hammir_play.mjs
++++ b/tools/tests/hammir_play.mjs
+@@ -39,6 +39,7 @@ export const PLAY = {
+       else if (south && N && T.leg === 7 && T.way > 0) { const eta = far(N, tree) / 2.5, fly = far(u, tree) / file.SPEED3; if (eta < fly && eta > fly - 1.6) g.cmdMove([u], tree.x, tree.y, false); }
+     }
+     const out = mode === 'sally' || (mode !== 'late' && T.s === 'mourn' && !T.late);
++    const U = men(g, 1).find((u) => u.type === 'ulughkhan'); if (out && T.road) { const van = army.filter((u) => far(u, file.JHAIN3) < 14).length; for (const u of army) if (u.weak) flee(g, u, u.home); else if (u !== H || van > 12) march(g, [u], U && van > 8 ? U : file.JHAIN3, 3); return; } // after him, down the road to Jhain
+     if (out) { const bend = { x: O + 53, y: O + 42 }; if (!T.gone && T.s === 'mourn') T.gone = g.time; const van = army.filter((u) => far(u, file.KHAN) < 13).length; for (const u of army) if (u.weak) flee(g, u, u.home); else if (T.gone && g.time < T.gone + 14) march(g, [u], bend, 4); else if (u !== H || van > 12) march(g, [u], file.KHAN, 3); else march(g, [u], bend, 4); return; }
+     const inside = men(g, 1).filter(file.within3);
+     for (const u of army) if (inside.length && u !== H) march(g, [u], inside[0], 2); else if (!gate && u !== H) march(g, [u], { x: file.GATE3.x, y: file.GATE3.y + 2 }, 5); else if (!file.within3(u)) flee(g, u, u.home);

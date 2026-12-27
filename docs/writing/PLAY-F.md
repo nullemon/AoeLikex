@@ -34,7 +34,7 @@ Base: `claude/wizardly-curie-rkbddg` (f0589cb) + `tools/jobs/queue/13_big.patch.
 **Raichur (`raichur`).** Ismail Adil Shah's own wound no longer sends his army home. When the guns are taken, three lines still stand before his tents, and the emperor's second line comes up. More archers on the wall and one more ride out of the gate. A little rest after each battery.
 
 ## On the village release (6552f60, 27 December)
-These are the numbers that count now. The patches for `khatoli`, `hinduvat` and `stone` are already in the release. The other six go on it, each alone or all in this order: `bazbahadur`, `dholpur`, `bayana`, `khanwa`, `udayagiri`, `raichur`. All six together were measured. The first table above is the old measurement without villages.
+These are the numbers that count now. The patches for `khatoli` and `hinduvat` are already in the release. The Stone stands there in its old short form (about 3 minutes); for it use `full_stone_village.patch`, not `full_stone.patch`. The other six go on it, each alone or all in this order: `bazbahadur`, `dholpur`, `bayana`, `khanwa`, `udayagiri`, `raichur`. All six together were measured. The first table above is the old measurement without villages.
 
 Length is that of the battle itself, after the time of building (about 6:20 on Medium). "Before" is without my patch; for all but Khanwa it was measured without villages.
 
@@ -46,6 +46,11 @@ Length is that of the battle itself, after the time of building (about 6:20 on M
 | khanwa | 1:29 to 1:47 | 7:53 to 10:35 | 6 of 6 | 4 of 4, 8:09 to 10:37 | 3 of 3 / 6 of 6 | lost | 218 of 218 |
 | udayagiri | 7:58 to 8:17 (with villages; slow hand 0 of 4) | 8:33 to 9:19 | 6 of 6 | 4 of 4, 9:26 to 9:51 | 1 of 1 / 3 of 4 | lost | 144 of 144 |
 | raichur | 3:51 to 6:37 | 5:46 to 10:43 | 6 of 6 | 4 of 4, 6:26 to 7:33 | 2 of 2 / 4 of 4 | lost | 154 of 159 |
+| stone | 2:39 to 3:14 (release); full form with village: 0 of 4 | 8:06 to 8:22 | 6 of 6 | 4 of 4, 7:44 to 8:31 | 2 of 2 / 4 of 4 | lost | 306 of 307 |
+
+All patches of this table also go on 32825ed, where The Stone was measured. Once more there, one seed each: `khatoli` 8:11 and slow hand 8:25, `hinduvat` 8:06 and 8:12, all won.
+
+**The Stone with the village (`stone`).** It could not be won because men trained in the fort ran down after the enemy and wounded Ulugh Khan away from his camp; each time 24 riders came to help him. Now these men hold their places like the garrison, Ulugh Khan stays in his camp until the stone has fallen, and help comes only when he is attacked there. The guard stays at 0.95. Two weaker plans win on Medium as well, one seed each: riding out at once (many losses) and never riding out.
 
 **Khanwa (`khanwa`).** Babur's wound alone no longer ends the battle. He sends fresh troops to the wing that gives way, as his memoirs tell: three times to the wing that is attacked first, twice to the other. New men of the princes come up as well. When the guns are silent, his household troops stand before the tents in three lines. The Maharana is hit at the latest after 140 seconds (72 before), and each success gives the army more time. Riding straight at Babur and attacking the front of the wagons both lose (2 of 2 each). The practice player now walks back to the guns when it was driven far away.
 
