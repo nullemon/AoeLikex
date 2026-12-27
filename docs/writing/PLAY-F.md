@@ -72,6 +72,6 @@ Mended:
 
 Nothing to mend: no line is cut off, the end pages fit, nobody stands in water. Hydaspes, Kalinga and The Last Gate are clean apart from the names and the countdown. In Hydaspes and Kalinga the enemy's ground is black until somebody has been there; that is meant so.
 
-After the change, Medium: good plan and slow hand won every run of the seven battles on 1359d28 (Khanwa 8:10 to 10:27, Baz Bahadur 8:46 to 8:52, Dholpur 4:38 to 6:11, Bayana 7:57 to 8:00, Udayagiri 9:07 to 9:43, Raichur 7:09 to 7:33, The Stone 8:04 to 8:14). Before that, on 32825ed, one slow hand of four lost Udayagiri. Doing nothing lost every battle. Hard with the good plan, on 32825ed: 4 of 4 everywhere but Baz Bahadur, 2 of 4.
+After the change, Medium: good plan and slow hand won every run of the seven battles on 1359d28 (Khanwa 8:10 to 10:27, Baz Bahadur 8:46 to 8:52, Dholpur 4:38 to 6:11, Bayana 7:57 to 8:00, Udayagiri 9:07 to 9:43, Raichur 7:09 to 7:33, The Stone 8:04 to 8:14). Before that, on 32825ed, one slow hand of four lost Udayagiri. Doing nothing lost every battle. Hard with the good plan, on 32825ed: 4 of 4 everywhere but Baz Bahadur, 2 of 4. Baz Bahadur was measured again on 1359d28: 6 of 8 with the men walking in, 8 of 8 without. Hard has become a little harder there, because the men of the villages and those who close the pass arrive some seconds later.
 
 `played.mjs` had been taught the village online already; one check still looked for "Man Singh" without "Raja" and is mended in the same patch.
