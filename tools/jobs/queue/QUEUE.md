@@ -202,3 +202,9 @@ Order from 19:05 UTC on 26 December: `wide-final`, `next`, `smooth-b1`, `intel-d
    - a) first half of the campaigns (Teaser): `good` on Hard, seeds 1 2: pataliputra, kalinga, uncle, vatapi, udayagiri, kondavidu, puri, kasahrada, tarain2, lastgate, raichur, khanwa. Second half (Rain clip): `slow` on Medium and `good` on Hard, seed 1: lasthunt, pratapgad, panhala, vellore, umrani, purandar, purandar1665, sinhagad, chittor, gogunda, kumbhalgarh, chakan, palkhed, dindori, salher, ahmednagar, ranthambore_akbar, ahmednagar_murad.
    - b) then every other battle, once: `slow` on Medium, seed 1.
    `LIMIT=6600 node tools/tests/village.mjs <battle> <level> <hand> <seed>`. Report `station/v81.md`, one table, no long texts.
+34. `v82` (**the last big run; takes the place of 33**; "Teaser shots recording" plays the first half of the campaigns, "Rain clip filming" the second half; use as many processors as the laptop can spare, push the table every 10 minutes). Version 82 as it is online. Clear only your own older test folders first if space is short.
+   - a) every battle `good` on Hard, seeds 1 2 3. Wanted: which are lost more than once, which do not end by minute 110.
+   - b) every battle `slow` on Easy, seed 1, and `slow` on Medium, seed 3.
+   - c) every battle `idle` on Medium, seed 1: doing nothing must never win.
+   - d) Teaser only, when its part of a) to c) is done: Single Player in the browser by hand, 20 minutes on Easy and 20 on Medium, mouse only: everything that confuses, sticks, jerks or looks wrong, the worst first, with small pictures (`station/hand82.md`).
+   `LIMIT=6600 node tools/tests/village.mjs <battle> <level> <hand> <seed>`. Reports `station/v82.md` and `station/v82_2.md`, one table each, no long texts.
