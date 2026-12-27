@@ -20,6 +20,8 @@ All eight directions of these seven lay finished on the branches `claude/render-
 
 ## B. New figures
 
+Finished: `husainmirza`, `chhatrasal`, `shahbazkhan`, `jalaluddin`, `ikhtiyar` (entries: `standins_new.json`, look sheet: `render-out/standins/new.png`, code: `standins.patch`). Not drawn to the end: `azizkoka`, `dewaircommander`, `ramya`, `shadikhan`; dress and portraits are ready, one takes about 15 minutes: `python3 tools/blender/heroes.py <out> <unit>:<direction 0 to 7>`, then `sheet:<unit>`. Until then they show the Afghan rider with their own portrait.
+
 Dress and what is known: `tools/blender/standins.py`.
 
 | Unit | Who | Where | Until now |
