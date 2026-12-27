@@ -1,5 +1,5 @@
 diff --git a/js/missions/chandbibi.js b/js/missions/chandbibi.js
-index d0352f5..b9434e8 100644
+index ce3644b..7c2faaa 100644
 --- a/js/missions/chandbibi.js
 +++ b/js/missions/chandbibi.js
 @@ -132,7 +132,7 @@ export const ahmednagar = {
