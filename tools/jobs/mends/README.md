@@ -133,7 +133,7 @@ New file `js/missions/chief.js` (needs its stamp).
 - **(c)** A house with the leader inside stands at least about 260 / 190 / 120 seconds (Easy / Medium / Hard) from full health; before, on Medium, 19 to 102 seconds. A message with an eye button at the first blow and again below 45 of 100. When it falls he comes out on the side with the fewest enemies and goes a few steps on.
 - **(d), (e)** A house of the land, or a tent, says why nobody can go in, and names the nearest open house with an eye button.
 - **(f)** Alone and wounded he stepped back in circles for minutes, with riders behind him. Now this ends after about 12 steps without a soldier of his near. Enemies who stand beside a lone leader for 14 seconds attack him, or the house he is in. Khatoli without an army: 522 seconds to the end before, 104 now.
-- **Tested.** Slow player on Medium, 56 battles: 50 won with seed 1. The six others end the same way without this patch, checked with seeds 1 to 3 (Kanchi, The Uncle, Bayana, Purandar 1665 and Jaitpur are won with seeds 2 and 3). **"Haldighati: Raja Man Singh" is lost by the slow player on Medium with all three seeds, with and without the patch: not mended here.** Khatoli, Khanwa, Narrai, Ahmadnagar: 3 of 3 each. In the browser at 1366 and 1920 no fault.
+- **Tested.** Slow player on Medium, 56 battles: 50 won with seed 1. The six others end the same way without this patch, checked with seeds 1 to 3 (Kanchi, The Uncle, Bayana, Purandar 1665 and Jaitpur are won with seeds 2 and 3). "Haldighati: Raja Man Singh" was lost with all three: `mansingh_stand.patch`. Khatoli, Khanwa, Narrai, Ahmadnagar: 3 of 3 each. In the browser at 1366 and 1920 no fault.
 
 ### `single_end.patch`: Single Player with two and three rivals
 
@@ -141,3 +141,7 @@ New file `js/missions/chief.js` (needs its stamp).
 - Statistics: the small figures of the third and fourth kingdom had each other's colour.
 - Statistics: sites that were only marked out counted as lost ("17 raised, 89 lost"). No longer.
 - Looked at and left: nothing on the screen says which colour belongs to which kingdom until one of its buildings or men is seen.
+
+### `mansingh_stand.patch`: "Haldighati: Raja Man Singh", the last stand before the pass
+
+The slow player lost it on Medium with seeds 1 to 3: the last line of Mewar came back almost whole and struck 1.3 times as hard on every level. Now strength 1.0 / 1.1 / 1.3 and health at least 0.65 / 0.7 / 0.9 (Easy / Medium / Hard; Hard as before). Slow on Medium 3 of 3 won, slow on Easy 3 of 3, good on Medium and Hard 3 of 3 each, doing nothing lost 6 of 6.
