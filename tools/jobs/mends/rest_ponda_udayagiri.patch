@@ -1,0 +1,48 @@
+diff --git a/js/missions/krishnadevaraya_sieges.js b/js/missions/krishnadevaraya_sieges.js
+index b2a2471d..6c3d9f55 100644
+--- a/js/missions/krishnadevaraya_sieges.js
++++ b/js/missions/krishnadevaraya_sieges.js
+@@ -128,7 +128,7 @@ export const udayagiri = {
+     const T = g.task, F = FACES[T.face], cut = mine(g, 0, 'stonecutter').filter((u) => !u.fled), out = [], W = WORK[g.difficulty];
+     if (F) { out.push({ text: `Rock ${T.face + 1} of ${FACES.length}: ${Math.round(((T.work || 0) / W) * 100)}%`, bar: (T.work || 0) / W }); const s = by(g, 0, F.foot, REACH + 0.6).filter((u) => u.def.cls === 'inf').length; out.push({ text: `Spearmen and swordsmen beside them: ${s}, need 6`, bad: s < 6 && T.hands > 0 }); }
+     else out.push(T.out ? g.over === 'victory' ? 'The gate is open' : { text: T.uncle ? 'Beat Tirumala Rautaraya and his last men at the gate' : 'Beat the men at the gate', bad: true } : 'Bring the army to the gate');
+-    out.push({ text: `Food in the fort: ${Math.round(T.food)}%`, bar: T.food / 100, bad: T.food > 75 }); if (F) out.push({ text: `Stonecutters: ${cut.length}, least ${CUTTERS / 2}`, bad: cut.length < CUTTERS / 2 + 3 });
++    out.push({ text: `Food in the fort: ${Math.round(T.food)}%`, bar: T.food / 100, bad: T.food > 75 }); if (F) { const near = cut.filter((u) => far(u, F) < 7).length; out.push({ text: `Stonecutters: ${cut.length}, at the rock: ${near}. Least ${CUTTERS / 2}`, bad: !near || cut.length < CUTTERS / 2 + 3 }); }
+     if (F) PATHS.forEach((p, w) => { const n = mine(g, 1).filter((u) => u.gang && u.way === w && !u.home), s = n.filter((u) => u.sack).length; if (s) out.push({ text: `${w ? 'Ridge' : 'Gully'} path: ${s} sack${s > 1 ? 's' : ''}, ${n.length - s} guard${n.length - s === 1 ? '' : 's'}`, bad: true }); }); return out;
+   },
+   risks: (g) => { const K = mine(g, 0, 'krishnadevaraya')[0]; const T = g.task, F = FACES[T.face], n = mine(g, 0, 'stonecutter').filter((u) => !u.fled).length; return [K && alive('Emperor Krishnadevaraya', K), F && { text: `Stonecutters ${n}, least ${CUTTERS / 2}`, bad: n < CUTTERS / 2 + 3 }, { text: `Food in the fort ${Math.round(T.food)}%`, bad: T.food > 75 }]; },
+diff --git a/js/missions/shivaji_ponda.js b/js/missions/shivaji_ponda.js
+index 5126fb02..a1832e6b 100644
+--- a/js/missions/shivaji_ponda.js
++++ b/js/missions/shivaji_ponda.js
+@@ -167,7 +167,7 @@ export const ponda = {
+     const T = g.task, S = mine(g, 0, 'shivajiraja')[0], out = [], up = T.S.reduce((a, s) => a + s.up, 0), made = T.ladders + (T.queue || 0) + (T.making ? 1 : 0);
+     if (T.won) return ['Ponda is taken'];
+     out.push(`Wood: ${Math.floor(T.wood)}, men cutting: ${T.cutters || 0}`, `Ladders: ${up ? `${up} on the wall, ` : ''}${made} ready`);
+-    SITES.forEach((p, k) => { const s = T.S[k]; if (s.step > 2) out.push(`Way to the ${p.name} wall is ready`); else if (!k || s.part || s.step > 1) out.push({ text: `${['Mine', `Bank (${BANK} wood)`, `Filling the ditch (${FILL} wood)`][s.step]} at the ${p.name} wall`, bar: s.part }); });
++    SITES.forEach((p, k) => { const s = T.S[k]; if (s.step > 2) out.push(`Way to the ${p.name} wall is ready`); else if (k && !s.part && s.step < 2) out.push(`Or the ${p.name} wall: no mine needed, only a bank (${BANK} wood)`); else out.push({ text: `${['Mine', `Bank (${BANK} wood)`, `Filling the ditch (${FILL} wood)`][s.step]} at the ${p.name} wall`, bar: s.part }); });
+     const closed = T.B.filter((b) => b.level && !b.gone).length; out.push(`Mountain road: ${closed ? `${closed} of 3 closed` : 'open'}. A barrier takes ${BLOCK} wood`); if (T.S.some((s) => s.step > 2) && !up) out.push(made < LEAST ? `“Ladders forward!” needs ${LEAST} ladders` : 'Soldiers on foot to the ditch, then “Ladders forward!”');
+     if (T.army) { const b = T.B[T.hewn]; out.push(b ? { text: `They cut through in ${clock(b.left)}`, bar: 1 - b.left / HEW[g.difficulty], bad: true } : { text: 'Bahlol Khan is on the march', bad: true, bar: Math.max(0, 1 - (T.near || 90) / 90) }); } else if (g.time > 105) out.push(`Bahlol Khan here in ${clock(COMES[g.difficulty] - g.time)}`);
+     if (T.over) out.push(`Soldiers of the fort: ${T.left}`); out.push({ text: 'Chhatrapati Shivaji Maharaj', bar: S ? S.hp / S.maxHp : 0 }); return out;
+diff --git a/js/nexttime.js b/js/nexttime.js
+index 60ee0962..8aaacc87 100644
+--- a/js/nexttime.js
++++ b/js/nexttime.js
+@@ -34,7 +34,7 @@ const TIPS = {
+   lastgate: { king: 'keep Hammir Dev Chauhan at the hall, behind Muhammad Shah and his men.', hall: 'throw stones at the ramp from the beginning, and send men to the western tower to burn it when it is near. Three men with oil stop the tunnel.' },
+   // Emperor Krishnadevaraya
+   diwani: { king: stay('Emperor Krishnadevaraya'), sultan: 'when Sultan Mahmud is down, select all the men near him and lead them away at once.', spent: 'strike only one camp at a time, and let the men rest in the own camp before the next one.', joined: 'put three horsemen into each white ring on the roads. They stop the letters, and the lords do not agree so soon.' },
+-  udayagiri: { king: 'keep Emperor Krishnadevaraya down in the camp, far from the wall.', spent: 'do not stand below the wall without need. Let the wounded rest at the foot of the road.', cutters: 'send at least six spearmen or swordsmen with the stonecutters. The button “Shields to rock” does it.', grain: 'put some soldiers on each of the two white rings on the northern slope. There the carriers with the grain come past.' },
++  udayagiri: { king: 'keep Emperor Krishnadevaraya down in the camp, far from the wall.', spent: 'do not stand below the wall without need. Let the wounded rest at the foot of the road.', cutters: 'send at least six spearmen or swordsmen with the stonecutters. The button “Shields to rock” does it.', grain: 'soldiers on each of the two white rings on the northern slope stop the grain. The button “Stonecutters to rock” keeps the work going.' },
+   kondavidu: { king: 'keep Emperor Krishnadevaraya in the camp, far from the wall.', spent: 'do not attack the western gate. Hold the ditch and wait for the way through the eastern door.', home: 'press the button for the guard of the chests: riders and spearmen bring the gold on the western road into the camp sooner.', camp: 'leave spearmen among the tents when others go out. They must be more than the enemy there.', door: 'send at least eight men on foot round the hill by night, and when they are inside press “Send more men round the hill”.' },
+   raichur: { king: 'keep Emperor Krishnadevaraya outside the red rings until the guns have fired.', spent: 'send only a few men into the ring of the guns. When these have fired, charge with everybody while they are loading.', few: 'keep more men back in the battle on the field. At the gate of Raichur many must stand, and the goals say how many.', wall: 'put the men with long guns at the edge of the red ring, and spearmen before them against the horsemen from the gate.' },
+   // Maharana Sanga
+@@ -78,7 +78,7 @@ const TIPS = {
+   salher: { prataprao: 'let Prataprao Gujar strike and turn away at once. He draws the riders after him, he does not fight them alone.', moropant: 'keep Moropant Pingle in the trees until the camp is almost empty.', hunger: 'strike the camp as soon as its riders follow Prataprao Gujar. After that load the rice and open the path to the gate.', beaten: 'strike with both armies at once, while the horses that followed Prataprao Gujar are tired.' },
+   panhala1673: { kondaji: 'send the swordsmen with Kondaji Farzand against the commander, never Kondaji Farzand alone.', counted: 'move the trumpeters out of their red rings before they sound again. While the enemy is afraid, nobody counts the men.', dawn: 'spread the trumpeters so that the white rings cover many houses, and sound the trumpets early.' },
+   umrani: { prataprao: stay('Prataprao Gujar'), water: 'keep the army between the enemy and the water, and go at once to the place that they ride for.', few: 'let the thirsty horses drink by turns: the button for it stands beside the goals.', hambirrao: 'keep Hambirrao Mohite a little behind the line. From there his voice reaches the men too.', broken: 'bring Hambirrao Mohite close to the men who run, and press “Let Hambirrao Mohite call out to them”.', road: 'leave some riders behind the pass. They stop those who come round the western hill.' },
+-  ponda: { king: 'keep Chhatrapati Shivaji Maharaj behind the bank of earth, away from the wall.', late: 'close the mountain road with trees early. Each of the three barriers holds up Bahlol Khan.', few: 'wait until four ladders are ready and many soldiers stand at the ditch. Only then press “Ladders forward!”.' },
++  ponda: { king: 'keep Chhatrapati Shivaji Maharaj behind the bank of earth, away from the wall.', late: 'close the mountain road with trees early. Each of the three barriers holds up Bahlol Khan.', few: 'have four ladders and many soldiers at the ditch before “Ladders forward!”. The north wall needs no mine, so it is ready sooner.' },
+   vellore: { hero: 'keep Narahari Rudra in the camp, far from the gate and the wall.', store: 'leave soldiers beside the storehouse, also when others go to the hills.', hunger: 'sow more rice fields first, and send some soldiers along the road to meet the carts.', long: 'build the towers on both hills by night from the beginning. The guns there break the strength of Vellore.' },
+   lastride: { king: 'when the pursuers come close, press “Leave the last load”. Keep Chhatrapati Shivaji Maharaj in front, behind Bahirji Naik.', few: 'do not turn round to fight. Leave loads behind and ride on: ten riders must reach Patta with the Maharaj.' },
+   // Peshwa Bajirao

@@ -5,8 +5,23 @@ import * as dish from '../../js/missions/chandragupta.js';
 import { PLAY as B4 } from './bajirao_play.mjs';
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), foesOf = (g) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === 1), mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length });
 const go = (g, us, to, fight = false, slack = 5) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t === 'attack' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 5)); if (us.length && w.length > us.length * 0.3) g.cmdMove(us, to.x, to.y, fight); };
+import * as sanga from '../../js/missions/sanga.js';
+import * as pondaFile from '../../js/missions/shivaji_ponda.js';
+import { PLAY as BS } from './shivaji_play.mjs';
 const O = file.CAMP.x - 58.5, at = (x, y) => ({ x: x + O, y: y + O }), mind = new WeakMap(), of = (g) => { if (!mind.has(g)) mind.set(g, { leg: 0, troop: {} }); return mind.get(g); };
 export const PLAY = {
+  // dholpur: the whole army is sent at the first camp itself, not towards it in steps; the camp broken, at the next; the Maharana follows behind the men
+  dholpur(g, mode, me) {
+    if (mode === 'idle') return; const T = g.task, S = me.find((u) => u.type === 'sanga'), army = me.filter((u) => u !== S), foes = foesOf(g).filter((u) => !u.watch); if (!army.length) return; const m = mid(army);
+    const R = foes.filter((u) => u.rear), here = foes.filter((u) => far(u, m) < 14), k = T.camps.findIndex((c) => c.s === 'fight') >= 0 ? T.camps.findIndex((c) => c.s === 'fight') : T.camps.findIndex((c) => c.s !== 'gone');
+    const to = T.rear ? (R.length ? mid(R) : sanga.REAR) : here.length > 3 ? mid(here) : sanga.CAMPS[k] || sanga.REAR; go(g, army, to, true, 6); if (S) go(g, [S], { x: m.x - (to.x - m.x) / (far(to, m) || 1) * 9, y: m.y - (to.y - m.y) / (far(to, m) || 1) * 9 }, false, 5);
+  },
+  // ponda: as "Next time" says after a defeat: the soldiers stay out of reach of the walls until four ladders are ready, then all go to the ditch, and only then the ladders go forward
+  ponda(g, mode, me) {
+    if (mode === 'idle') return; BS.ponda(g, 'both', me.filter((u) => u.type === 'axeman' || u.type === 'miner')); /* village, axemen and miners as there */ if (g.task.village.t0 === null) return; const T = g.task, L = pondaFile.ponda.places, at = L.SITES[0].foot, F = me.filter((u) => u.type !== 'axeman' && u.type !== 'miner' && u.def.cls !== 'cav'), up = T.S[0].up, S = F.find((u) => u.type === 'shivajiraja'), men = F.filter((u) => u !== S);
+    if (T.ladders >= 4 || up) { go(g, men.filter((u) => !L.inYard(u)), at, false, 5); if (T.ladders && (up || men.filter((u) => far(u, at) < 7).length > men.length * 0.6)) pondaFile.ponda.act(g, 'climb'); if (S) go(g, [S], { x: at.x + 13, y: at.y + 1 }, false, 4); return; }
+    const foes = foesOf(g).filter((u) => u.sally); if (foes.length) go(g, [...men, ...me.filter((u) => u.def.cls === 'cav')], mid(foes), true, 5); else go(g, F, { x: at.x + 13, y: at.y + 1 }, false, 5);
+  },
   // palkhed: Peshwa Bajirao rides from place to place and goes on while the Nizam is still well away; the riders wait far off; then one troop at each water place
   palkhed(g, mode, me) {
     if (mode === 'idle') return; const T = g.task, P = me.find((u) => u.type === 'bajirao'), army = me.filter((u) => u !== P), M = of(g); if (!P) return;
@@ -57,5 +72,6 @@ export const PLAY = {
   },
 };
 PLAY.seleucus = withVillage(PLAY.seleucus, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 });
+PLAY.dholpur = withVillage(PLAY.dholpur, { build: ['barracks', 'range', 'stable'], train: { spearman: 3, swordsman: 2, archer: 2, mewarhorse: 2, rajput: 1 }, villagers: 12 }); // opens with a village
 PLAY.palkhed = withVillage(PLAY.palkhed, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
 PLAY.bhopal = withVillage(PLAY.bhopal, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
