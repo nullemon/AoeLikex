@@ -150,9 +150,9 @@ Full 20 minutes on the state before, 10 battles, slow hand: 19 of 20 with the ev
 
 # Ninth round, 27 December: an early attack on the camp, and The Stone
 
-`early_stone.patch`, on top of camps17 and village_life.
+`early_stone.patch`, on Version 75 (29ea2905). That version has camps17 as it was before the hint "Leave some men in the village", so the hint is in this patch too.
 
-**Early attack.** Whoever strikes the camp in the first eight minutes finds the first of the four troops back at once instead of after 40 seconds. Army after 4 minutes of building, only for the camp, one game each: of eight battles 3 won. The same seven that were also played before (all but Udayagiri): 6 won before, 3 now. Small numbers.
+**Early attack.** Whoever strikes the camp in the first eight minutes finds the first of the four troops back at once instead of after 40 seconds. Army after 4 minutes of building, only for the camp, one game each: of eight battles 3 won. Seven of them were also played before with the same army and the same troops (all but Udayagiri): 7 won before, 3 now.
 
 **The Stone.** The slow hand on Medium won 8 of 8 when it began early, but 7 of 10 after the full building time, because the sally failed. On Easy and Medium more lords and men now ride out with the king (1.6 instead of 1.25 on Medium, 1.3 on Easy), and both camps mourn 35 seconds longer. After that 11 of 12 with the full time; no orders 0 of 2. Hard is as it was.
 
@@ -161,3 +161,5 @@ Full 20 minutes on the state before, 10 battles, slow hand: 19 of 20 with the ev
 - Hard, good plan, short building time, 3 seeds: every battle won at least once; Chittor and Dewair 1 of 3, the vanguard of Panipat 2 of 3, all others 3 of 3. With 15 minutes, 6 seeds: Chittor 5 of 6, Dewair 6 of 6.
 - Seleucus: slow hand on Medium 3 of 3, Hard 3 of 3.
 - Easy at The Stone was played before the help above.
+
+Played again on Version 75 with the patch: The Stone, slow hand, full time, 8 of 8 (no orders 0 of 1); early attack 3 of 8, as before; Chittor, Kumbhalgarh and Seleucus, slow hand, 1 of 1 each. The other numbers of this round come from the state before, 33ec1575 with camps17 and village_life.

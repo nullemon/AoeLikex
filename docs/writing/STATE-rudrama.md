@@ -114,4 +114,4 @@ Seventeen battles (Maharana Pratap, Hammir Dev Chauhan, Akbar) with a village an
 
 `camps17.patch` and `village_life.patch` in tools/jobs/mends, in this order, on the main branch at 33af1470; `docs/writing/PLAY-V.md`, "Eighth round". Open: an army is large after four minutes already; mouse games by hand.
 
-Then `early_stone.patch` on top of the two (PLAY-V.md, "Ninth round").
+Then `early_stone.patch` on Version 75, which has the two already (PLAY-V.md, "Ninth round").

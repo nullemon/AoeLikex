@@ -1,5 +1,5 @@
 diff --git a/js/missions/foecamp.js b/js/missions/foecamp.js
-index b1231707..9607b4b3 100644
+index ed72ae85..9607b4b3 100644
 --- a/js/missions/foecamp.js
 +++ b/js/missions/foecamp.js
 @@ -55,6 +55,7 @@ function lay(g, K, hall) {
@@ -10,8 +10,16 @@ index b1231707..9607b4b3 100644
  const NEAR = 24, WIDE = 30, QUIET = 20; // the camp is in danger when six soldiers of the player are so near it and the main house has been struck (many a battle leads past the camp: that alone is no attack); so far out its own men go to meet them; seconds without them until the danger is over
  
  // The camp is attacked: its guard leaves the tents together, and half of the enemy's soldiers who are on the way or waiting turn back to defend it. Until the danger is over they take no orders from the
-@@ -77,7 +78,7 @@ function alone(g, F) {
- }
+@@ -69,9 +70,15 @@ function back(g, F) {
+ const fights = (g, u) => g.time - (u.lastHit ?? -99) < 5 || (u.order && u.order.t === 'attack');
+ const orders = (g, us, to) => { g.calling = 1; try { for (const u of us) { const f = to(u); if (!f) continue; if (f.id) { if (!u.order || u.order.t !== 'attack' || u.order.id !== f.id) g.cmdAttack([u], f); } else if (far(u, f) > 7 && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - f.x, u.order.y - f.y) > 6)) g.cmdMove([u], f.x + (u.id % 5) - 2, f.y + (u.id % 4) - 1, true); } } finally { g.calling = 0; } };
+ const nearest = (u, l) => l.reduce((m, e) => (!m || far(e, u) < far(m, u) ? e : m), null);
++// Everybody has marched to the camp and nobody is left at home: said once in a battle, while they are still on the way.
++function alone(g, F) {
++  const home = g.ents.find((e) => e.kind === 'building' && e.owner === 0 && e.type === 'town' && !e.dead && !e.fled); if (!home) return;
++  const army = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled && !e.housed && e.type !== 'villager' && !e.def.unarmed), out = army.filter((e) => far(e, F.at) < far(e, home));
++  if (army.length > 9 && out.length > army.length * 0.85 && army.filter((e) => far(e, F.at) < NEAR + 16).length > army.length / 3) { F.alone = 1; say(g, 'Nearly all soldiers are on the way to the camp. Leave some men in the village.', false, home); }
++}
  function defend(g, F, men, begun) {
    const foes = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled && !e.housed && e.type !== 'villager' && !e.def.unarmed && far(e, F.at) < WIDE), close = foes.filter((e) => far(e, F.at) < (F.own ? 13 : NEAR)).length, hall = g.byId.get(F.hall), hit = g.time - (hall?.lastHit ?? -99) < 3, came = g.ents.filter((e) => e.called && !e.dead && !e.fled);
 -  if (begun && close > 5 && (hit || F.alarm)) { if (!F.alarm) say(g, 'The camp of the enemy calls for help. Some of his soldiers turn back to it.', false, F.at); F.alarm = F.until = g.time; if (F.more === undefined) { F.more = TROOPS[g.difficulty] || 4; F.due = g.time + SOON; } }
@@ -19,6 +27,14 @@ index b1231707..9607b4b3 100644
    if (F.more > 0 && (F.alarm || F.down) && g.time > F.due) { F.more--; F.due = g.time + EACH; const at = back(g, F); F.men.forEach((type, k) => { for (const u of put(g, type, 1, at.x, at.y, Math.ceil(((TROOP[g.difficulty] || 11) - k) / F.men.length), 4)) { u.base = 1; u.post = { x: F.at.x + (u.id % 7) - 3, y: F.at.y + (u.id % 4) }; } }); say(g, F.more ? 'A troop of the enemy comes back to defend the camp. More are on the way.' : 'The last troop of the enemy comes back to defend the camp.', true, at); }
    if (!F.alarm) return false;
    if (g.time - F.until > QUIET && !(F.down && F.more > 0)) { F.alarm = 0; for (const u of g.ents) if (u.asked) u.asked = 0; for (const u of came) { u.called = 0; u.order = null; u.path = null; } return false; }
+@@ -126,6 +133,7 @@ export function tend(g, K, begun, left) {
+   }
+   for (const u of crew) if (!u.order) { const n = g.ents.filter((e) => e.kind === 'node' && !e.dead && !e.def?.wet && far(e, F.at) < 22).sort((a, b) => far(a, u) - far(b, u))[u.id % 5]; if (n) g.cmdGather([u], n); }
+   if (!defend(g, F, men, begun)) guard(g, men, 12);
++  if (begun && !F.alone) alone(g, F);
+   F.stock = (F.stock ?? 0) + crew.length / CREW / (AGAIN[g.difficulty] || 60); // all the workers together bring in as much as is trained; when they are gone, only what lies in store is left
+   if (begun && stands && F.stock >= 1 && men.length < F.n && !men.concat(hall).some((e) => g.time - (e.lastHit ?? -99) < 10)) { F.new++; if (F.new >= (AGAIN[g.difficulty] || 60)) { F.new = 0; F.stock--; const [u] = put(g, F.men[g.nextId % F.men.length], 1, F.at.x, F.at.y); if (u) { u.base = 1; u.post = { x: u.x, y: u.y }; } } }
+   if (!stands && !F.down) { F.down = 1; say(g, men.length ? 'Their main house has fallen. The guard still fights!' : crew.length ? 'Their main house has fallen. Only the workers are left.' : 'Their main house has fallen.', false, F.at); }
 diff --git a/js/missions/hammir.js b/js/missions/hammir.js
 index 5182d8c9..9453b44e 100644
 --- a/js/missions/hammir.js
@@ -50,3 +66,26 @@ index 5182d8c9..9453b44e 100644
      if (T.s === 'ride') { for (const u of mine(g, 0, 'stonethrower')) if (u.mine > 1) out.push(`${u.mine < 3 ? 'Western' : 'Southern'} thrower: ${u.load > g.time ? `loading, ${Math.ceil(u.load - g.time)}` : 'ready'}`); out.push({ text: `The mound: ${Math.round(T.mound)}%`, bad: T.mound > 60 }); }
      out.push(gate ? `The gate holds${gate.hp < gate.maxHp ? health(gate) : ''}` : { text: 'The gate is broken', bad: true }, `Keep the hall standing${hall && hall.hp < hall.maxHp ? health(hall) : ''}`, `Keep Hammir Dev Chauhan safe${health(mine(g, 0, 'hammira')[0])}`); return out;
    },
+diff --git a/tools/tests/storm_camp.mjs b/tools/tests/storm_camp.mjs
+index 071ff365..43e832fb 100644
+--- a/tools/tests/storm_camp.mjs
++++ b/tools/tests/storm_camp.mjs
+@@ -6,9 +6,9 @@ const [id, level = 'standard', ...rest] = process.argv.slice(2); await summon(id
+ for (const f of [`${legend}_play.mjs`, ...readdirSync(new URL('.', import.meta.url)).filter((q) => q.endsWith('_play.mjs') && !['village_play.mjs', 'levels_play.mjs'].includes(q))]) { try { const m = await import(`./${f}`); if (m.PLAY && m.PLAY[id]) { robot = m; break; } } catch { /* another legend */ } }
+ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), READY = +(process.env.READY || { easy: 1500, standard: 1150, hard: 850 }[level]);
+ for (const seed of rest.length ? rest : ['1']) {
+-  const g = new Game({ seed: +seed, difficulty: level, mission: id }); let n = 0, down = 0, set = 0, most = 0, near = 999, help = 0, first = 0;
++  const g = new Game({ seed: +seed, difficulty: level, mission: id }); let n = 0, down = 0, set = 0, most = 0, near = 999, help = 0, first = 0, hint = 0;
+   while (!g.over && g.time < 3600) {
+-    g.tick(1 / 30); g.events.length = 0; if (++n % 45) continue;
++    g.tick(1 / 30); hint += g.events.filter((e) => e.type === 'say' && /Leave some men/.test(e.text)).length; g.events.length = 0; if (++n % 45) continue;
+     const men = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled), F = g.task.foe, hall = F && g.byId.get(F.hall), wait = g.task.village && g.task.village.t0 === null; if (F && F.down && !down) down = g.time;
+     if (wait && g.time < READY) { robot.PLAY[id](g, robot.GOOD[id][0], men); continue; } if (wait) { g.mission.act(g, 'village'); set = g.time; }
+     const army = men.filter((u) => u.type !== 'villager' && !(u.def.unarmed)); most = Math.max(most, army.length); if (!F) break; near = Math.min(near, ...army.map((u) => far(u, F.at))); help = Math.max(help, g.ents.filter((e) => e.called && !e.dead).length); if (near < 24 && !first) first = g.time;
+@@ -16,5 +16,5 @@ for (const seed of rest.length ? rest : ['1']) {
+     for (const u of army) { if (u.def.hero && u.hp < u.maxHp * 0.5) { if (!u.order) { const h = g.ents.find((e) => e.owner === 0 && ['town', 'camp'].includes(e.type) && !e.dead); if (h) g.cmdMove([u], h.x, h.y + 4, false); } continue; } if (u.order && u.order.t === 'attack') continue; if (far(u, F.at) > 14 && !F.down) { if (!u.order) g.cmdMove([u], F.at.x + (u.id % 7) - 3, F.at.y + (u.id % 4), true); } else if (base.length) g.cmdAttack([u], base.reduce((m, e) => (far(e, u) < far(m, u) ? e : m))); else if (hall && !hall.dead) g.cmdAttack([u], hall); }
+   }
+   const by = g.task.yield ? (g.task.foe.down && !g.ents.some((e) => e.base && !e.dead && !e.fled && e.kind === 'unit') ? 'camp' : 'king') : g.task.end || '';
+-  console.log(`storm ${id} ${level} ${seed}: ${g.over || 'no end'} by ${by}, ${(g.time / 60).toFixed(1)} min in all, ${((g.time - set) / 60).toFixed(1)} after setting out, ${first ? ((g.time - first) / 60).toFixed(1) : '-'} at the camp, army ${most}, helpers ${help}, main house fell ${down ? Math.round(down) : 'never'}, lost ${g.stats[0].lost}/${g.stats[1].lost}`);
++  console.log(`storm ${id} ${level} ${seed}: ${g.over || 'no end'} by ${by}, ${(g.time / 60).toFixed(1)} min in all, ${((g.time - set) / 60).toFixed(1)} after setting out, ${first ? ((g.time - first) / 60).toFixed(1) : '-'} at the camp, army ${most}, helpers ${help}, hint ${hint}x, main house fell ${down ? Math.round(down) : 'never'}, lost ${g.stats[0].lost}/${g.stats[1].lost}`);
+ }
