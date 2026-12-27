@@ -15,6 +15,7 @@ export const strength = (v) => v * v;
 // Which bar a sound of the game belongs to.
 export const partOf = (name, kind) => (name === 'alarm' ? 'alarm' : name === 'death' ? 'cries' : /^(thunder|rain)/.test(name) ? 'sky' : kind === 'wild' ? 'wild' : kind === 'fight' || kind === 'big' || kind === 'beast' ? 'fight' : 'work');
 
+import { PIECES } from './music.js';
 export function volumePanel(app, box) {
   const show = {}, set = (k, v) => {
     v = Math.round(Math.max(0, Math.min(1, v)) * 10) / 10; if (v === app.audio.vol[k]) return;
@@ -32,5 +33,11 @@ export function volumePanel(app, box) {
     bar.addEventListener('keydown', (e) => { const d = { ArrowLeft: -0.1, ArrowDown: -0.1, ArrowRight: 0.1, ArrowUp: 0.1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); set(k, app.audio.vol[k] + d); } });
     box.append(row); show[k]();
   }
+  // Which piece is played: an arrow on each side of its name. Whoever goes through them hears each at once.
+  const row = document.createElement('div'), step = (d) => { const n = PIECES.findIndex(([k]) => k === app.music.pick); app.audio.start(); app.music.choose(PIECES[(n + d + PIECES.length) % PIECES.length][0]); show.piece(); };
+  row.className = 'loud piece'; row.innerHTML = '<span>Music piece</span><button type="button" class="arrow back" aria-label="The piece before"></button><b class="name" role="status"></b><button type="button" class="arrow" aria-label="The next piece"></button><b class="of"></b>';
+  row.querySelector('.back').addEventListener('click', () => step(-1)); row.querySelector('.arrow:not(.back)').addEventListener('click', () => step(1));
+  show.piece = () => { const n = Math.max(0, PIECES.findIndex(([k]) => k === app.music.pick)); row.querySelector('.name').textContent = PIECES[n][1]; row.querySelector('.of').textContent = n || ''; };
+  box.append(row); show.piece();
   return () => { for (const k in show) show[k](); };
 }
