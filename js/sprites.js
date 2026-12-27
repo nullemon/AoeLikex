@@ -69,7 +69,7 @@ const PACE = { bachari: 2, kosa: 2.2, galbat: 2.2, rivghurab: 1.5, swimmer: 8, p
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
   bachari: [2, -2, 96, 155], kosa: [2, -2, 96, 155], galbat: [2, 3, 138, 210], rivghurab: [2, -6, 225, 285], fisher: [2, 5, 78, 112], rivferry: [3, 7, 80, 110], // boats: seen aslant, most of the hull with its men
-  villager: [0, 1, 41, 27], villagerw: [0, 1, 39, 26], spearman: [0, 1, 47, 30], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
+  villager: [0, 1, 41, 27], villagerw: [0, 1, 39, 26], spearman: [0, 1, 47, 30], robber: [0, 1, 46, 31], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
   scout: [0, 4, 61, 46], horseman: [0, 4, 61, 46], chariot: [0, 8, 104, 106], elephant: [0, 5, 90, 80],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 5, 104, 94], naiki: [2, 2, 101, 40],

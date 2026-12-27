@@ -78,7 +78,7 @@ export const UNITS = {
     desc: 'Patti, a foot soldier. Cheap. Strong against horses, chariots and elephants, weak against swords and arrows.',
   },
   robber: { // only in First Steps (js/missions/firststeps.js): runs away before he is badly hurt
-    name: 'Robber', art: 'spearman', hp: 40, atk: 1, range: 0.6, cooldown: 1.8, speed: 2.6, los: 5, pop: 1, flees: 0.4,
+    name: 'Robber', hp: 40, atk: 1, range: 0.6, cooldown: 1.8, speed: 2.6, los: 5, pop: 1, flees: 0.4,
     cls: 'inf', cost: { food: 40 }, time: 13, radius: 0.28, space: 0.42,
     brief: 'Runs away when beaten.',
     desc: 'One of a few robbers who sit in an old camp. Runs away when beaten.',

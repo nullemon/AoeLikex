@@ -33,6 +33,7 @@ const TREES = [0, 4, 9, 13, 2, 0, 4, 9, 13, 2, 3];
 const TOWN = 34; // so far from the hall reaches the town that idle soldiers guard in an open match
 const LEASH = 4, ROAM = 10, STEP = 6; // steps a leader of the player goes from his place by himself; and his men, in a battle: whoever has no order goes no further after an enemy, and then back
 export const WALK = 0.8; // everybody on land goes a little slower than the figures in js/data.js say (the owner's wish, 27 December: calmer steps); boats, carts and heavy engines as they were
+export const PLENTY = 600; // so much of one good in store: whoever finds no more of it goes to other work (js/tidings.js)
 export class Game {
   static wide = 0.68; // men stand closer than when the reach of cannon balls and elephants (`splash`) was measured: the reach shrinks with it, so that a blow still meets as many of them
   static room = 0.72; // how far soldiers of one side stand apart, in parts of the sum of their `space` (js/data.js): shoulder to shoulder, as the owner wishes
@@ -1007,8 +1008,9 @@ export class Game {
     if (gone) {
       t = this.findNode(o.x, o.y, o.res, 16, u) || (u.owner === 0 && this.otherNode(u, o, 26)); // the player's people go a little further before they give up
       if (!t) {
-        this.idles(u, 'spent', o.res);
-        u.order = u.carry && u.carry.n >= 1 ? { t: 'return', then: null } : null;
+        const other = u.owner === 0 && this.players[0].res[o.res] >= PLENTY ? this.nearWork(u) : null, go = other && other.res !== o.res ? { t: 'gather', id: other.id, res: other.res, x: other.x, y: other.y } : null; // much of it is in store: he takes other work near by himself
+        this.idles(u, go ? 'other' : 'spent', o.res, go && go.res);
+        u.order = u.carry && u.carry.n >= 1 ? { t: 'return', then: go } : go;
         u.path = null;
         return;
       }
@@ -1070,7 +1072,7 @@ export class Game {
     return null;
   }
   // One of the player's villagers stops for a reason of the land and not because he was told to: js/tidings.js gathers these into one message.
-  idles(u, why, res) { if (u.owner === 0) this.events.push({ type: 'idles', id: u.id, why, res, x: u.x, y: u.y }); }
+  idles(u, why, res, to) { if (u.owner === 0) this.events.push({ type: 'idles', id: u.id, why, res, to, x: u.x, y: u.y }); }
   exhaust(t) {
     if (t.kind === 'building') {
       // farm: reseed automatically if the owner can pay

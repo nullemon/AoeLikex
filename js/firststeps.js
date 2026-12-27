@@ -11,6 +11,7 @@ const button = (text, onclick, cls = 'plain') => Object.assign(document.createEl
 
 export class FirstSteps {
   constructor(app, begin) { // begin: starts app.play (js/main.js)
+    addEventListener('pointerup', (e) => { if (e.target === app.input?.canvas) this.put = app.view.placing; }); // the place of a building was touched: right or not
     this.app = app; this.begin = begin; document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: stamped('css/firststeps.css') }));
     const b = button('Play your first steps', () => this.play(), 'primary'); b.id = 'btn-first'; const foot = document.createElement('div'); foot.id = 'help-foot'; $('help-close').before(foot); foot.append(b, $('help-close'));
     this.offer(); this.arrive();
@@ -36,6 +37,8 @@ export class FirstSteps {
     if (!g.mission?.lesson) return; const { app } = this, T = g.task, M = g.mission, { cam } = app.renderer, all = [...app.view.selected].map((id) => g.byId.get(id)).filter(Boolean);
     if (this.of !== g) { this.of = g; this.from = [cam.x, cam.y]; this.at = T.at; this.lit = null; }
     if (g.over) { this.light(''); return; }
+    const many = (type) => all.filter((e) => e.type === type && e.owner === 0 && !e.dead).length, pl = app.view.placing, h = { villager: many('villager'), spearman: many('spearman'), town: many('town'), barracks: many('barracks'), men: all.filter((e) => e.type === 'spearman').map((e) => e.id), box: !!app.view.boxMode, plan: pl ? pl.type : '', put: !!pl && this.put === pl, fits: !!pl && pl.ok }, was = g.hand; // what the player holds just now: the words of the task follow it
+    document.getElementById('hud').classList.add('lesson'); g.hand = h; if (!was || Object.keys(h).some((k) => String(h[k]) !== String(was[k]))) app.ui.dirty = true;
     if (Math.hypot(cam.x - this.from[0], cam.y - this.from[1]) > 260) M.tick(g, 'look');
     if (all.some((e) => e.type === 'villager' && e.owner === 0)) M.tick(g, 'pick');
     if (all.filter((e) => e.type === 'spearman' && e.owner === 0).length >= 3) M.tick(g, 'box');
@@ -45,7 +48,7 @@ export class FirstSteps {
     this.light(app.paused ? '' : M.press(g));
   }
   light(which) { // the panel is written anew all the time, so the light is put on again where it is missing
-    const b = which && document.querySelector(which); if (this.lit !== b) { this.lit?.classList.remove('glows'); this.lit = b || null; } if (b && !b.classList.contains('glows')) b.classList.add('glows');
+    const b = which && document.querySelector(which); if (this.lit !== b) { this.lit?.classList.remove('glows'); this.lit = b || null; } if (b && !b.classList.contains('glows')) { b.classList.add('glows'); if (this.near !== which) { this.near = which; b.scrollIntoView({ block: 'nearest', inline: 'center' }); } } if (!which) this.near = ''; // on a phone the row of buttons may have to be moved
   }
   finish(g) {
     const page = $('screen-end'), [title, line] = g.mission.ending(g), stack = page.querySelector('.stack'); keep(KEY, g.task.end); forgetMatch(g); this.light('');

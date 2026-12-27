@@ -46,13 +46,6 @@ VIEWS = {      # the backgrounds in tools/blender/story_*.py: place, bearing, wi
     'hydaspes_2': (32.640, 73.430, 330, 70),        # from the south bank over the river to the last spur of the Salt Range
     'hydaspes_4': (32.600, 73.400, 330, 70),        # from the plain of Porus back to the river and the Salt Range
     'mahoba_4': (25.2895, 79.8755, 315, 70),        # from the wall on the ridge to the north-west
-    'ranthambore_1': (25.905, 76.465, 60, 70),      # from the plain north-west of Jhain (Chhan) to the ridges beside the valley
-    'ranthambore_3': (26.0300, 76.4700, 235, 70),   # from the lake to the rock of Ranthambore
-    'ranthambore_4': (26.0232, 76.4565, 0, 80),     # from the north wall of the fort over the ridges
-    'hinduvat_3': (26.0985, 76.5030, 325, 80),      # from the hillside by the pass (our choice) out over the camp
-    'hinduvat_4': (26.1080, 76.4930, 190, 80),      # from the foot of the hills back to them
-    'stone_2': (26.0230, 76.4570, 60, 80),          # from the wall over the lake in the north-east
-    'lastgate_1': (26.0205, 76.4460, 60, 80),       # from the hill of Ran over the gorge to the rock
     'chittor_4': (24.897, 74.622, 95, 80),          # from the west, beyond the Gambhiri, at the winding road
 }
 if __name__ == '__main__':

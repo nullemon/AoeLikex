@@ -548,11 +548,6 @@ def camel(i=0, sit=False, load='bales', cloth='#a5241a', scale=.70):
         rows.append(r); cols.append(q)
     K.rows(rows, cols, closed=False)
     for x_ in X[1::2]: T.tassel((x_, -(np.interp(x_, [-.62, .44], [.31, .345]) + .012 + (.14 if sit else 0)), .985 + dz), .09, .018, gold, cream)
-    if load == 'water':      # skins full of water, two on each side, tied at the neck
-        for x_, r_ in ((-.34, .24), (.18, .23)):
-            hide_, dk = np.array(lin('#6b3f22')), np.array(lin('#3c2212')); K.lathe((x_, -.50, 1.86 + dz), (.10, -.05, -1), [(0, .001, dk), (.0, .045, dk), (.05, .055, dk), (.10, .11, hide_), (.22, r_ * .92, hide_), (.40, r_ * 1.08, hide_ * 1.15), (.56, r_ * .98, hide_), (.68, r_ * .62, hide_ * .8), (.73, .001, dk)], 24)
-            W.tube([(x_, -.50, 1.82 + dz), (x_ + .02, -.28, 1.98 + dz), (x_, 0, 2.12 + dz)], .016, cream, 6)
-        W.tube([(-.50, -.24, 1.90 + dz), (.34, -.24, 1.90 + dz)], .022, D['wood'], 8)
     if load == 'bales':      # two bales of cloth and grain on each side, roped to a wooden frame
         for x_, c1, c2, r_ in ((-.36, '#d8c296', '#a88a56', .20), (.16, '#b9924e', '#80602e', .22)):
             a, d = np.array(lin(c1)), np.array(lin(c2)); K.lathe((x_ - .25, -.52, 1.42 + dz), (1, 0, 0), [(0, .001, d), (.0, r_ * .55, d), (.03, r_ * .9, a), (.10, r_ * 1.02, a), (.15, r_ * .94, d), (.17, r_ * .94, d), (.22, r_ * 1.04, a), (.29, r_ * 1.04, a), (.34, r_ * .94, d), (.36, r_ * .94, d), (.41, r_ * 1.02, a), (.48, r_ * .9, a), (.51, r_ * .55, d), (.51, .001, d)], 24)
@@ -751,86 +746,3 @@ def chiseling(i=0):
     def tools(J):
         j = joint(); K = horse.Kit(); D = horse.DYE; h = J['handL'].matrix_world.translation; K.tube([Vector((h.x - .05, h.y - .05, h.z)), Vector((h.x + .17, h.y - .05, h.z + .01))], .014, np.array(lin('#5a5a60')), 7); r = J['handR'].matrix_world.translation; a = Vector((math.sin(.9 - 1.1 * u), 0, math.cos(.9 - 1.1 * u))); K.tube([r - a * .05, r + a * .16], .013, D['wood'], 7); n = Vector((a.z, 0, -a.x)); K.lathe(r + a * .17 - n * .06, n, [(0, .001, D['wood']), (0, .045, D['wood']), (.12, .045, D['wood']), (.12, .001, D['wood'])], 14); K.make(horse.TIMBER, j)
     return man('villager', pose, gear='mason', also=lambda J: (no_peg(J), tools(J)))
-
-
-# ------------------------------------------------------------------ Hammira of Ranthambore, 1291 to 1301
-# No picture of these men from their own time is known. Hammira's side: bare or lightly clad men with tied hair, after memorial stones in general; Delhi: long coats and small turbans, guessed after the Jami al-tawarikh.
-GEAR['hammira'] = dict(GEAR['mahout'], skin='#a86538', hip=edged(weave('dot', 10, .040, '#f3ead2', GLD), (.014, GLD), (.010, RED)), dhoti=edged('#f6ead0', (.012, GLD), (.020, RED), (.008, GLD)), pleat=('#f6ead0', GLD), beard=None, tache='up', grey=False, hat='band', trim=GLD, shawl=True, beads=True, torque=True)
-GEAR['hammira2'] = dict(GEAR['hammira'], hip=edged(weave('dot', 10, .040, '#e08a24', '#f6d48a'), (.014, GLD)), dhoti=edged('#e8942c', (.012, GLD), (.020, '#a8401a'), (.008, GLD)), pleat=('#e8942c', GLD))      # the last morning: saffron
-GEAR['virama'] = dict(GEAR['hammira'], hip=edged('#2c5a86', (.014, GLD)), dhoti=edged('#e9d9b0', (.012, GLD), (.020, '#2c5a86'), (.008, GLD)), pleat=('#e9d9b0', '#2c5a86'), hat='knot', shawl=False, tache='droop')
-GEAR['jaja'] = dict(GEAR['minister'], hip=edged('#8a4a24', (.014, GLD)), hat='wrap', trim='#e9dcbc', torque=False)
-GEAR['ranfoot'] = dict(GEAR['spearman'], dhoti=edged('#e9d9b0', (.014, RED), (.012, GLD)), pleat=('#e9d9b0', RED), hat='knot', trim=GLD)
-GEAR['jalal'] = dict(GEAR['home'], coat=edged('#f1e8d2', (.012, '#8a6a3a')), skirt=edged('#f1e8d2', (.012, '#8a6a3a')), sleeve=edged('#f1e8d2', (.012, '#8a6a3a')), long=edged('#f1e8d2', (.018, '#8a6a3a')), dhoti=edged('#f1e8d2', (.012, '#8a6a3a')), cloth='#f6f0e0', beard='full', grey=True, tache='droop')
-def robed(c, trim_, wound='#efe4c8', **q): return dict(GEAR['home'], **{**dict(coat=edged(c, (.012, trim_)), skirt=edged(c, (.012, trim_)), sleeve=edged(c, (.012, trim_), (.014, GLD)), long=edged(c, (.018, trim_)), dhoti=edged(c, (.012, trim_)), cloth=wound), **q})
-GEAR['poet'] = robed('#2f6a5c', GLD, beard='short'); GEAR['officer'] = robed('#7a2a3a', GLD, beard='full'); GEAR['envoy'] = robed('#3c5486', GLD, '#f6f0e0', beard='full'); GEAR['porter'] = robed('#b08a58', '#6a4a2a', '#d9c49a', beard='short')
-GEAR['alauddin'] = robed(weave('loz', 12, .046, '#7e2320', '#5a1410', GLD), GLD, '#f2e2b4', beard='full', tache='up'); GEAR['nusrat'] = dict(GEAR['muizz'], long='#4a3a22', metal='#aab4b8')
-GEAR['guest'] = dict(GEAR['khalji'], tache='droop', beard='point', pouch=True)      # Muhammad Shah the Mongol: felt cap with fur, coat closed at the side
-
-STAND = dict(gL=(.08, .07, 0), gR=(-.06, -.07, 0), tL=10, tR=20)
-ARMS = dict(
-    rest=dict(aR=(6, 12, -12), eR=26, aL=(6, 12, -12), eL=26),
-    show=dict(armR=1, oR=(.34, -.16, .84), vR=(-.4, -.9, -.5), aL=(6, 14, -12), eL=30),      # one hand says: this is so
-    stop=dict(armR=1, oR=(.32, -.14, 1.00), vR=(-.4, -.9, -.6), aL=(4, 14, -12), eL=24),      # a raised hand ends the talk
-    touch=dict(armR=1, oR=(.42, -.10, .98), vR=(-.4, -.9, -.6), aL=(6, 12, -12), eL=24),
-    fold=dict(armR=1, armL=1, oR=(.20, .05, .76), vR=(-.4, -1, -.3), oL=(.20, -.05, .72), vL=(-.4, 1, -.3)),
-    heart=dict(armR=1, oR=(.17, -.02, .84), vR=(-.4, -1, -.4), aL=(6, 12, -12), eL=24),
-    before=dict(armR=1, oR=(.27, -.09, .72), vR=(-.5, -.9, -.4), armL=1, oL=(.27, .07, .70), vL=(-.5, .9, -.4)),
-    behind=dict(armR=1, oR=(-.14, -.05, .60), vR=(-1, -.8, 0), armL=1, oL=(-.14, .03, .62), vL=(-1, .8, 0)),
-    stone=dict(armL=1, oL=(.34, .13, .70), vL=(-.5, .9, -.3), aR=(4, 12, -12), eR=24),      # a hand on the wall
-    ahead=dict(armR=1, oR=(.44, -.12, .92), vR=(-.4, -.9, -.6), aL=(6, 12, -12), eL=24),
-    shield=dict(armR=1, armL=1, oR=(.36, -.10, .80), vR=(-.4, -.9, -.5), oL=(.36, .10, .80), vL=(-.4, .9, -.5)),
-    wide=dict(armR=1, armL=1, oR=(.20, -.42, .86), vR=(-.3, -.9, -.4), oL=(.20, .42, .86), vL=(-.3, .9, -.4)))
-
-
-def stands(i=0, gear='hammira', arms='rest', kind='villager', sp=2, head=0, team='#a5241a', breath=0., holds=None, step=None, **more):
-    """Somebody who stands and does one plain thing with his arms (ARMS). holds(J) puts something into his hands; nobody carries weapons here unless he is an archer or a spearman of the game."""
-    q = breath * math.sin(2 * math.pi * i / 4); pose = P(foot=1, sp=sp + q, head=head - q, **{**STAND, **(step or {}), **ARMS[arms], **more})
-    def also(J):
-        for n, k in J['items'].items(): hidden(k)
-        if J.get('shield') and hasattr(J['shield'], 'children_recursive'): hidden(J['shield'])
-        if holds: bpy.context.view_layer.update(); globals()['hold_' + holds](J)
-    return man(kind, pose, team, gear, also=also)
-
-
-def hand(J, n='R'): return J['hand' + n].matrix_world.translation
-def hold_letter(J): h = hand(J); q = box(.030, .16, .26, h + Vector((.05, .0, .05)), mat('#efe2bc', .9)); q.rotation_euler = (0, -.35, 0)
-def hold_roll(J): h = hand(J); j = joint(); K = horse.Kit(); a = h + Vector((.0, -.11, .02)); c = np.array(lin('#efe2bc')); K.tube([a, a + Vector((.10, .20, .06))], .030, c, 10); K.tube([a + Vector((.045, .09, .027)), a + Vector((.055, .11, .033))], .034, np.array(lin('#a5241a')), 10); K.make(horse.CLOTH, j)
-def hold_tablet(J): h = hand(J, 'L'); q = box(.20, .28, .022, h + Vector((.10, -.05, .03)), mat('#e6d2a0', .9)); q.rotation_euler = (0, -.5, 0); r = hand(J); j = joint(); K = horse.Kit(); K.tube([r + Vector((.02, 0, -.03)), r + Vector((.0, -.02, .12))], .007, np.array(lin('#3a2414')), 6); K.make(horse.TIMBER, j)
-def hold_keys(J):
-    j = joint(); K = horse.Kit(); h = hand(J) + Vector((.045, -.03, -.02)); c = np.array(lin('#b9b4a4')); K.tube([h + Vector((0, .045 * math.cos(t), .045 * math.sin(t))) for t in np.linspace(0, 6.28, 14)], .009, c, 6)
-    for k in range(4): a = h + Vector((.004 * k, -.03 + .02 * k, -.045)); K.tube([a, a + Vector((0, -.02 + .015 * k, -.13))], .009, c, 6); K.tube([a + Vector((0, -.02 + .015 * k, -.13)), a + Vector((0, .015 + .015 * k, -.125))], .009, c, 6)
-    K.make(horse.METAL, j)
-def hold_lamp(J):
-    j = joint(); B, K = horse.Kit(), horse.Kit(); D = horse.DYE; p = hand(J) + Vector((.06, 0, .02)); B.lathe(p, (0, 0, 1), [(-.02, .001, D['gold']), (-.02, .025, D['gold']), (.0, .055, D['gold']), (.035, .070, D['gold']), (.040, .062, D['gold']), (.02, .001, D['gold'])], 20); B.make(horse.METAL, j); carved_flame(p + Vector((.04, 0, .04)), .15, .030)
-def hold_stool(J):
-    """A round stool of cane held up like a shield; one arrow sticks in its seat."""
-    j = joint(); K, W = horse.Kit(), horse.Kit(); D = horse.DYE; p = hand(J) + Vector((.10, .10, .10)); c, d = np.array(lin('#b98a4c')), np.array(lin('#7a5228')); K.lathe(p, (1, 0, .10), [(-.03, .001, d), (-.03, .24, d), (.0, .265, c), (.05, .265, c), (.07, .24, c), (.072, .12, np.array(lin('#d8b276'))), (.074, .001, np.array(lin('#d8b276')))], 26); K.make(horse.CLOTH, j)
-    for y, z in ((.16, .16), (-.16, .16), (.16, -.16), (-.16, -.16)): W.tube([p + Vector((-.02, y, z)), p + Vector((-.36, y * 1.15, z * 1.15))], .020, d, 7)
-    W.tube([p + Vector((.05, .0, .06)), p + Vector((.52, -.02, .13))], .011, np.array(lin('#8a5a30')), 6); W.make(horse.TIMBER, j)
-    for a in (0, 2.1, 4.2): q = p + Vector((.44, -.02, .118)); K2 = horse.Kit(); K2.tube([q, q + Vector((.03, .045 * math.cos(a), .045 * math.sin(a))), q + Vector((.10, .04 * math.cos(a), .04 * math.sin(a)))], .010, np.array(lin('#e8dcc0')), 5); K2.make(horse.CLOTH, j)
-def hold_whip(J): h = hand(J); j = joint(); K = horse.Kit(); K.tube([h - Vector((.05, 0, .03)), h + Vector((.20, 0, .10)), h + Vector((.46, 0, .16))], .010, np.array(lin('#4a2a16')), 6); K.make(horse.TIMBER, j)
-def hold_bag(J): h = (hand(J) + hand(J, 'L')) / 2; ball(.17, mat('#c8ac7a', .95), None, h + Vector((.06, 0, .06)), (1.15, .9, .75), seg=14); ball(.045, mat('#8a6a40', .95), None, h + Vector((.20, -.04, .14)), seg=8)
-def hold_basket(J):
-    h = (hand(J) + hand(J, 'L')) / 2; j = joint(); K = horse.Kit(); c, d = np.array(lin('#a8783c')), np.array(lin('#6b4722')); e = np.array(lin('#8a6238')); K.lathe(h + Vector((.05, 0, -.05)), (0, 0, 1), [(0, .001, d), (0, .11, d), (.05, .145, c), (.09, .155, d), (.13, .175, c), (.15, .18, d), (.16, .165, d), (.20, .11, e), (.23, .001, e)], 20); K.make(horse.CLOTH, j)
-def hold_board(J): h = hand(J); q = box(.03, .34, .24, h + Vector((.04, .05, .04)), mat('#e2cf9e', .9)); q.rotation_euler = (0, -.5, 0)
-
-
-def engine(i=0, anim='idle', at=0, team='#8a1a22'):
-    """The stone thrower of the game seen from its side (stonethrower.py): a guess at how such machines looked about 1300."""
-    import stonethrower
-    before = set(bpy.data.objects); people.WHAT = 'cannon'; t = stonethrower.machine()(); t.pose(anim, at, 1, 0); bpy.context.view_layer.update(); new = everything(before); f = bake(new, team, .5, .45, 'engine')
-    for o in new: bpy.data.objects.remove(o)
-    return f
-
-
-def heron(i=0, c='#eef0ea'):
-    """A white heron on one leg at the water."""
-    before = set(bpy.data.objects); j = joint(); K = horse.Kit(); w, y, d = np.array(lin(c)), np.array(lin('#d8a030')), np.array(lin('#4a4a40')); K.tube([(-.22, 0, .52), (-.06, 0, .58), (.08, 0, .62), (.13, 0, .68)], [.010, .085, .075, .035], w, 12); K.tube([(.12, 0, .66), (.16, 0, .78), (.09, 0, .88), (.13, 0, .98), (.17, 0, 1.00)], [.034, .024, .020, .024, .028], w, 10); K.tube([(.18, 0, 1.0), (.34, 0, .975)], [.018, .003], y, 7)
-    K.tube([(-.02, 0, .52), (.0, 0, .27), (-.01, 0, .02), (.07, 0, .0)], .009, d, 6); K.tube([(-.04, -.03, .52), (.08, -.03, .38), (-.02, -.03, .30)], .009, d, 6); K.make(horse.CLOTH, j); bpy.context.view_layer.update(); new = everything(before); f = bake(new, '#ffffff', .6, .2, 'heron')
-    for o in new: bpy.data.objects.remove(o)
-    return f
-
-
-def dismounted(M):
-    """A rider who carries no weapon in his hand and only looks."""
-    unarmed(M, -3, -8)
