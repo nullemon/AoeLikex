@@ -25,7 +25,7 @@ const LAND = rich(country, {
   },
 });
 const MUSTER = { barracks: ['spearman', 'swordsman', 'spearman', 'guardsman'], range: ['archer'], stable: ['horseman', 'chariot'], elephantpen: ['elephant', 'warelephant'] };
-const SALLY = 200; // seconds between the sallies of the garrison
+const SALLY = { easy: 260, standard: 200, hard: 200 }; // seconds between the sallies of the garrison
 
 // how strong the city is. A siege is hard enough by itself, so Hard adds less here, and its sallies are no bigger than on Standard
 const SIEGE = { easy: 0.65, standard: 1, hard: 1.1 };
@@ -46,6 +46,7 @@ const spotOf = (T, k) => { const at = STANDS[k].at || T.breach; return { x: X + 
 export const kalinga = {
   quiet: true, names: ['Maurya', 'Kalinga'], flags: ['maurya', 'kalinga'], weather: 'fair', land: LAND, // the season is not known; armies marched after the rains
   story: 'The empire of the Mauryas reached from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> had kept its freedom. <b>Samrat Ashoka</b> had come to take it, in the eighth year of his reign. The army camped by the Daya river. Behind the wall on the far bank, a whole people was waiting for him. No writer of the time says where the battle was. This is the land around Dhauli, where the Samrat’s words were later cut into the rock, and the old city whose walls still stand near it.',
+  most: 80, // room for so many people, as in the other battles that open with a village
   lastAge: 2, // 326 and 261 BCE: no granite forts, no Rajputs, no matchlocks
   hint: 'First gather, train soldiers and build elephants. Then cross the river, break a gate and bring down the Royal Hall. The north and east gates have fewer guards.',
 
@@ -104,7 +105,7 @@ export const kalinga = {
     // a sally against the camp
     if (T.stand !== undefined && mine(g, 0).some((u) => u.type !== 'villager' && into(u))) T.sallyAt = Math.max(T.sallyAt, g.time + 60); // nobody leaves the city while there is fighting in its streets
     if (g.time > T.sallyAt && camp) {
-      T.sallyAt = g.time + SALLY; T.sallies++;
+      T.sallyAt = g.time + (SALLY[g.difficulty] || 200); T.sallies++;
       const go = garrison.filter((u) => u.post && u.stand === undefined && !u.def.hero && (!u.order || u.order.t === 'move')).sort((a, b) => b.id - a.id).slice(0, Math.round((5 + 2 * Math.min(3, T.sallies) + 5 * Math.max(0, T.sallies - 6)) * Math.min(1, hard)));
       if (go.length > 3) { for (const u of go) u.post = null; T.sent = go.map((u) => u.id); g.cmdMove(go, camp.x - 1, camp.y - 9, true); say('The men of Kalinga are coming out against the camp!', true); }
     }
@@ -124,6 +125,8 @@ export const kalinga = {
       if (!k.told) { k.told = g.time; g.cmdMove([k], X + 21, Y - 4, false); say('The king of Kalinga is wounded, and his men lead his elephant away through the streets.'); }
       if (Math.hypot(k.x - X - 21, k.y - Y + 4) < 4 || g.time - k.told > 20) { k.dead = true; g.players[1].pop -= k.def.pop; }
     }
+    // nobody shall wait for ever: when enough soldiers stand ready and none of them is on the way to the city, a word says so, and again every three minutes
+    const ready = mine(g, 0).filter((u) => u.type !== 'villager' && !u.fled && !u.def.hero), away = ready.some((u) => into(u, 12)); if (away || ready.length < 28) T.idle = g.time; else if (g.time > (T.idle || 0) + 60 && g.time > (T.urged || 0) + 180) { T.urged = g.time; const at = T.stand !== undefined && T.stand < STANDS.length ? spotOf(T, T.stand) : { x: X + 15, y: Y + END }; tell(g, `${ready.length} soldiers stand ready, and that is enough. Leave ten beside Samrat Ashoka and march ${T.stand > 0 && T.stand < STANDS.length ? `to ${STANDS[T.stand].name}` : 'on the city'} with all the others.`, false, at); }
     mend(g);
     const king = hero(g, 'ashoka', 'Samrat Ashoka');
     if (!king) { T.end = 'king'; g.over = 'defeat'; } else if (!camp) { T.end = 'camp'; g.over = 'defeat'; } else if (!hall) { T.fell = g.time; g.events.push({ type: 'tour', places: [{ x: X + HALL[0] + 2, y: Y + HALL[1] + 2 }], stay: true }); for (const e of g.ents) if (!e.dead && e.owner === 1) { e.fled = true; e.order = null; e.path = null; if (e.kind === 'building') e.cooldown = 1e9; } for (const u of mine(g, 0)) { u.order = null; u.path = null; } }
@@ -147,10 +150,11 @@ export const kalinga = {
       if (T.stand && g.difficulty !== 'hard') for (const u of own) if (!u.def.hero && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 5) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.02); // in the lull their wounds are bound
       if (g.time < T.standAt || (T.stand && !own.some((u) => into(u)))) return; // they wait until somebody is in the city
       T.up = 1; T.more = 0; const doors = (S.from || [[T.breach[0] - 5, T.breach[1]], [T.breach[0] + 5, T.breach[1]]]).map(([x, y]) => ({ x: X + Math.max(3, Math.min(END - 3, x)), y: Y + Math.max(3, Math.min(END - 3, y)) })); T.doors = doors;
-      come(S.men, T.stand ? [at] : doors, !T.stand); if (T.stand === 0) for (const u of mine(g, 1)) if (u.post && !u.def.hero && u.stand === undefined && Math.hypot(u.x - at.x, u.y - at.y) < 8) u.stand = 0; // the guard of this gate belongs to them
+      come(S.men, T.stand ? [at] : doors, !T.stand); if (T.stand === 0) for (const u of mine(g, 1)) if (u.post && !u.def.hero && u.stand === undefined && Math.hypot(u.x - at.x, u.y - at.y) < 8) { u.stand = 0; u.post = { x: at.x + (u.id % 5) - 2, y: at.y + (u.id % 3) - 1 }; } // the guard of this gate belongs to them
       T.whole = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled).length; tell(g, S.say, true, at); return;
     }
-    const left = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled).length; T.left = left;
+    const last = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled), left = last.length; T.left = left;
+    if (left <= 3) { const near = own.filter((u) => into(u)); for (const u of last) if (near.length && !(u.order && u.order.t === 'attack')) { const v = near.reduce((a, b) => (Math.hypot(a.x - u.x, a.y - u.y) < Math.hypot(b.x - u.x, b.y - u.y) ? a : b)); u.post = { x: v.x, y: v.y }; g.cmdMove([u], v.x, v.y, true); } } // the last ones do not hide: nobody has to look for them
     if (!T.more && left <= T.whole * 0.4) { T.more = 1; come(S.more, T.doors, true); T.left = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled).length; T.whole = T.left; tell(g, S.next, true, at); return; }
     if (T.more && left === 0) {
       T.stand++; T.up = 0; T.standAt = g.time + (LULL[g.difficulty] || 40); tell(g, S.won, false, T.stand < STANDS.length ? spotOf(T, T.stand) : hall);
@@ -167,7 +171,7 @@ export const kalinga = {
       ...STANDS.flatMap((S, k) => { const T = g.task; if (T.stand === undefined || k > T.stand) return []; const name = S.name.replace(/^the /, 'The ').replace(/^The R/, 'Before the R'); return [k < T.stand ? { text: `${name}: quiet`, done: true } : T.up ? { text: `${name}: ${T.left ?? T.whole} still stand`, bar: 1 - (T.left ?? T.whole) / Math.max(1, T.whole) } : `Gather your men, then go to ${S.name}`]; }),
       `Bring down the Royal Hall of Kalinga${hall && hall.hp < hall.maxHp ? ` (${Math.ceil((hall.hp / hall.maxHp) * 100)}%)` : ''}`,
       `Keep Samrat Ashoka safe${health(king)}`,
-      ...(g.time > 170 ? [`They come out against the camp in ${clock(Math.max(0, g.task.sallyAt - g.time))}`] : []),
+      ...(g.time > 170 && !(g.task.stand !== undefined && (mine(g, 0).some((u) => u.type !== 'villager' && into(u)) || mine(g, 1).filter((u) => u.post && u.stand === undefined && !u.def.hero).length < 4)) ? [`They come out against the camp in ${clock(Math.max(0, g.task.sallyAt - g.time))}`] : []),
       `The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`,
     ];
   },
