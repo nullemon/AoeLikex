@@ -1,9 +1,13 @@
 diff --git a/js/tidings.js b/js/tidings.js
-index 5c24d65b..1c9a1a6c 100644
+index 5c24d65b..a91090f6 100644
 --- a/js/tidings.js
 +++ b/js/tidings.js
-@@ -29,7 +29,7 @@ const pals = (g) => { const l = (g.players || []).slice(1).map((p) => p.id).filt
+@@ -27,9 +27,11 @@ export const strong = (g, side) => g.ents.filter((e) => e.kind === 'building' &&
+ const foes = (g) => (g.fallen ? g.against[0].filter((o) => !g.fallen[o]) : [1]), called = (list) => row(list.map((o) => PLAYERS[o].name)); // the kingdoms still to be beaten: one, or up to three in Single Player
+ const pals = (g) => { const l = (g.players || []).slice(1).map((p) => p.id).filter((o) => g.foe && !g.foe(0, o)); return l.length ? `${called(l)} ${l.length > 1 ? 'stand' : 'stands'} with you.` : ''; };
  
++const stalls = (g) => !BUILDINGS.market.unseen && (BUILDINGS.market.age || 1) <= g.players[0].age; // may he build a Market already?
++
  export class Tidings {
    constructor(app) { this.app = app; }
 -  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.dryT = 360; }
@@ -11,15 +15,29 @@ index 5c24d65b..1c9a1a6c 100644
  
    // The goal of an open match, where a battle shows its goals.
    goal(g) {
-@@ -104,6 +104,11 @@ export class Tidings {
+@@ -100,10 +102,15 @@ export class Tidings {
+         const NAME = { iron: 'gold', stone: 'stone' }, rocks = dry.map((r) => [NAME[r], g.ents.filter((e) => e.kind === 'node' && e.res === r && !e.dead && Math.hypot(e.x - hall.x, e.y - hall.y) < 30).sort((a, b) => Math.hypot(a.x - hall.x, a.y - hall.y) - Math.hypot(b.x - hall.x, b.y - hall.y))[0]]), there = rocks.filter(([, e]) => e), both = dry.length > 1;
+         if (there.length || !g.hasMarket(0)) {
+           this.dryT += 480; const at = there[0] && there[0][1];
+-          this.say(g, `Nobody gathers ${both ? 'gold or stone' : NAME[k]}, and ${p.age < g.lastAge ? 'the next age' : 'your town'} needs ${both ? 'both' : 'it'}. ${there.length ? `Send ${row(there.map(([name, e], n) => `${n ? 'two' : 'three villagers'} to the ${name} rocks ${whereabouts(g, e.x, e.y)}`))}.` : p.age < BUILDINGS.market.age && !g.mission ? 'Send a Scout out to find some.' : `A Market sells ${both ? 'them' : NAME[k]}: build one.`}`, '', at ? [at.x, at.y] : null, true, 9000);
++          this.say(g, `Nobody gathers ${both ? 'gold or stone' : NAME[k]}, and ${p.age < g.lastAge ? 'the next age' : 'your town'} needs ${both ? 'both' : 'it'}. ${there.length ? `Send ${row(there.map(([name, e], n) => `${n ? 'two' : 'three villagers'} to the ${name} rocks ${whereabouts(g, e.x, e.y)}`))}.` : p.age < BUILDINGS.market.age && !g.mission ? 'Send a Scout out to find some.' : (stalls(g) ? `A Market sells ${both ? 'them' : NAME[k]}: build one.` : 'Send somebody to look for more.')}`, '', at ? [at.x, at.y] : null, true, 9000);
          }
        }
      }
 +    // Much of one good and hardly any of another: a newcomer lets it lie, for nothing tells him that it can be changed. Twice at most.
 +    if (t >= this.heapT && this.heapT < 1400) {
 +      const kinds = ['food', 'wood', 'stone', 'iron'], much = kinds.reduce((a, r) => (p.res[r] > p.res[a] ? r : a)), few = kinds.reduce((a, r) => (p.res[r] < p.res[a] ? r : a)), name = (r) => (r === 'iron' ? 'gold' : r), hall = own.some((b) => b.type === 'town' && b.built);
-+      if (p.res[much] > 1200 && p.res[few] < 250 && hall && !BUILDINGS.market.unseen) { this.heapT = t + 480; const m = own.find((b) => b.def.trades && b.built); if (m || !own.some((b) => b.def.trades)) this.say(g, `Much ${name(much)} is in store, and little ${name(few)}. ${m ? 'The Market changes' : 'Build a Market: it changes'} one for the other.`, '', m ? [m.x, m.y] : null, true, 9000); }
++      if (p.res[much] > 1200 && p.res[few] < 250 && hall ) { this.heapT = t + 480; const m = own.find((b) => b.def.trades && b.built); if (m || !own.some((b) => b.def.trades)) this.say(g, `Much ${name(much)} is in store, and little ${name(few)}. ${m ? 'The Market changes one for the other.' : stalls(g) ? 'Build a Market: it changes one for the other.' : `Send some villagers from ${name(much)} to ${name(few)}.`}`, '', m ? [m.x, m.y] : null, true, 9000); }
 +    }
      // Whoever is sent at a building with the right button strikes that and nobody else until it falls, even when he is struck himself. Said once, when four are being hurt like this.
      if (!this.blind) { let n = 0, at = null; for (const u of soldiers) { const o = u.order, b = o && o.t === 'attack' && !o.auto && !o.resume && g.byId.get(o.id); if (b && b.kind === 'building' && u.lastHit && t - u.lastHit < 2) { n++; at = u; } } if (n > 3) { this.blind = true; this.say(g, 'Your soldiers strike the building and do not fight back. Press Attack (Q) and click the ground beside it: then they fight whoever comes.', 'bad', [at.x, at.y], true, 9000); } }
      this.fell = this.fell.filter((q) => t - q.t < 90); const n = this.fell.length; if (n < 6) return;
+@@ -142,7 +149,7 @@ export class Tidings {
+       if (all.length) {
+         this.idleT = t; const n = all.length, last = all[all.length - 1], who = n > 1 ? `${n} villagers` : 'A villager', wait = n > 1 ? 'wait' : 'waits', u = g.byId.get(last.id), why = all.every((e) => e.why === last.why) ? last.why : '';
+         const farm = last.res === 'food' && !(g.mission && (g.mission.nobuild || (g.mission.builds && !g.mission.builds.includes('farm'))));
+-        const text = why === 'spent' ? `${{ wood: 'The trees here are cut down', food: 'The food here is used up', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[last.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. ${who} ${wait}: the Idle button finds them.${farm ? ' Build Rice Fields for more food.' : ''}${last.res === 'iron' && !g.mission && !BUILDINGS.market.unseen ? (g.hasMarket(0) ? ' The Market sells gold.' : ' A Market sells gold: build one.') : ''}`
++        const text = why === 'spent' ? `${{ wood: 'The trees here are cut down', food: 'The food here is used up', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[last.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. ${who} ${wait}: the Idle button finds them.${farm ? ' Build Rice Fields for more food.' : ''}${last.res === 'iron' && !g.mission && !BUILDINGS.market.unseen ? (g.hasMarket(0) ? ' The Market sells gold.' : stalls(g) ? ' A Market sells gold: build one.' : '') : ''}`
+           : why === 'done' ? `The building is finished. ${who} ${wait} for new work: the Idle button finds them.`
+           : why === 'way' || why === 'build' ? `${who} ${n > 1 ? 'find' : 'finds'} no way to the work and ${wait}: the Idle button finds them.` : `${who} have stopped work and wait: the Idle button finds them.`;
+         this.say(g, n > 1 ? text : text.replace('finds them', 'leads there'), '', [u.x, u.y], true, 8000);
