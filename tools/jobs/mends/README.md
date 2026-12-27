@@ -72,3 +72,14 @@ Before = wits.patch alone, 15 matches each (seed 1). After = 18 matches each (se
 | builder | | 1 or 2 stone throwers in most marches from 15 min |
 
 Weak spots: against the ordinary player the elephant lord brought elephants in only 1 of 3 matches of seed 2; once he was beaten in 19.2 minutes without a single march. The even one on Mewar is still beaten in about 19 to 20 minutes.
+
+### `camp_ahmednagar.patch` (base 98127b82 + camp_delhi)
+
+The camp of Prince Murad by Bhingar, east of the fort, where docs/places/ahmednagar.md puts the prince's big camp (before, the automatic place lay far to the south). Also the Hindi line for Delhi's new hint; no Hindi speaker has read it. Jaitpur needs no change: its camp stands at 13, 125 and there is a way to it (the test that found none had taken the fort's own gate for shut).
+
+| | Ahmadnagar | Jaitpur |
+|---|---|---|
+| Medium, slow | 3 of 3 | 2 of 3 |
+| Hard, good | 3 of 3 | 2 of 3 |
+| Easy, slow | 1 of 1 | 1 of 1 |
+| nobody plays (Easy, Medium, Hard) | lost, 3 of 3 | lost, 3 of 3 |

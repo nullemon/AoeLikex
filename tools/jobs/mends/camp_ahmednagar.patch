@@ -1,0 +1,26 @@
+diff --git a/docs/hindi-legends.md b/docs/hindi-legends.md
+index 15481068..ebfe1f92 100644
+--- a/docs/hindi-legends.md
++++ b/docs/hindi-legends.md
+@@ -547,7 +547,7 @@ The player is आप; Bajirao, his captains, King Shahu and the dead Raja Shiv S
+ | Before Delhi | दिल्ली के सामने | title |
+ | Delhi, end of March 1737 | दिल्ली, मार्च 1737 के आख़िरी दिन | when |
+ | Three of the emperor’s generals were looking for Peshwa Bajirao near Mathura. They were sitting at a feast, because they had heard that he was beaten and had run away. But he had ridden round them. In front of him lay Delhi. He had seen it once as a young man, riding with his father. He could have taken it. He did not want to: if he burnt Delhi, he would get nothing, but if he only frightened it, the emperor might give him Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over. | बादशाह के तीन सेनापति मथुरा के पास पेशवा बाजीराव को ढूँढ रहे थे। वे दावत में बैठे थे, क्योंकि उन्होंने सुना था कि पेशवा हारकर भाग गए। पर पेशवा उनकी बग़ल से निकल आए थे। उनके सामने दिल्ली थी। जवानी में उन्होंने इसे एक बार देखा था, जब वे अपने पिता के साथ आए थे। वे इसे ले सकते थे। पर वे यह नहीं चाहते थे: अगर वे दिल्ली जलाते तो कुछ नहीं मिलता, पर उसे केवल डराते तो शायद बादशाह उन्हें मालवा दे देते। द्वार से जो भी निकले, उसे हराइए। फिर दावत ख़त्म होने से पहले निकल जाइए। | story |
+-| Beat the force that comes out of the gate, and be gone before the armies return. | द्वार से निकलने वाली सेना को हराएँ, और बाक़ी सेनाओं के लौटने से पहले चले जाएँ। | hint |
++| Gather, build and train soldiers first. Then beat the force that comes out of the gate, and be gone before the armies return. | पहले अन्न और लकड़ी जुटाएँ, इमारतें बनाएँ और सैनिक तैयार करें। फिर द्वार से निकलने वाली सेना को हराएँ, और बाक़ी सेनाओं के लौटने से पहले चले जाएँ। | hint |
+ | Beat the force of Mir Hasan Khan outside the city | नगर के बाहर मीर हसन ख़ान की सेना को हराएँ | goal |
+ | Send no man through the city gate | नगर के द्वार के अंदर एक भी सैनिक न भेजें | goal |
+ | Bring Bajirao away before the armies close in | सेनाओं के पास आने से पहले बाजीराव को निकाल ले जाएँ | goal |
+diff --git a/js/missions/chandbibi.js b/js/missions/chandbibi.js
+index ce3644b2..46b0c27d 100644
+--- a/js/missions/chandbibi.js
++++ b/js/missions/chandbibi.js
+@@ -30,7 +30,7 @@ const blow = (g, x, y) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O +
+ 
+ export const ahmednagar = {
+   names: ['Ahmadnagar', 'Mughals'], flags: ['ahmadnagar', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
+-  village: { hall: 'own', folk: [], guard: 0.6, most: 90, foe: 'The storming party', raises: { town: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], range: ['archer'] } },
++  village: { hall: 'own', folk: [], guard: 0.6, most: 90, foe: 'The storming party', camp: { at: [118, 47], name: 'the camp of Prince Murad' }, raises: { town: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], range: ['archer'] } },
+   land: plain.with({ woods: 'plains', wells: 0, starts: [[65, 57], [92, 54]], sights: [['well', 59.5, 56.5], ['well', 69.5, 51.5], ['well', 70.5, 61.5], ['well', 61.5, 64.5], ['cart', 88.5, 60.5], ['cart', 95.5, 49.5], ['haystack', 93.5, 61.5]] }),
+   story: 'Ahmadnagar had too many kings. Four parties each wanted a different one, and one of them had called in the Mughal army. Now it lay around the fort, under Prince Murad, and the man who had called it wished that he had not. <b>Sultana Chand Bibi</b> held the fort. She had once ruled Bijapur for a king who was too young, and now she held Ahmadnagar for a small boy, her brother’s grandson. The enemy was digging under the wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap.',
+   hint: 'Gather, build and train soldiers first. Find the mines before they go off, then hold the gap while the masons build.',
