@@ -98,7 +98,8 @@ export function guard(g, units, reach = 9) {
 }
 
 // Off the field without a count of the dead: they withdrew, ran off or went home.
-export const leave = (g, u) => { u.dead = true; g.players[u.owner].pop -= u.def.pop; };
+const went = (g, u) => { const l = u.owner === 0 && (g.task.leaders || []).find((q) => q.id === u.id); if (l && !l.out) l.away = 1; }; // the page of statistics must not say of somebody who came home that they were carried away
+export const leave = (g, u) => { went(g, u); u.dead = true; g.players[u.owner].pop -= u.def.pop; };
 
 // ---------------------------------------------------------------- goals
 // HOLD OUT for secs seconds. With a spot the clock runs only while your men stand within r of it, and the place is lost when the enemy has had it alone for grace seconds.
@@ -142,7 +143,7 @@ export function taken(g, key, f, { by = 0, secs = 10 } = {}) {
 // RETREAT IN ORDER: whoever of your soldiers comes within r of the way out leaves the field and is safe. need: how many must get away. who: types that must be among them.
 export function retreat(g, key, { to, r = 4, need = 1, who = [] }) {
   const T = note(g, key, { safe: 0, names: [] });
-  for (const u of soldiers(g, 0)) if (far(u, to) < r) { u.dead = true; g.players[0].pop -= u.def.pop; T.safe++; if (u.def.hero) T.names.push(u.type); }
+  for (const u of soldiers(g, 0)) if (far(u, to) < r) { leave(g, u); T.safe++; if (u.def.hero) T.names.push(u.type); }
   const left = soldiers(g, 0), all = who.every((w) => T.names.includes(w));
   return { safe: T.safe, left: left.length, done: T.safe >= need && all, lost: T.safe + left.length < need || who.some((w) => !T.names.includes(w) && !left.some((u) => u.type === w)) };
 }

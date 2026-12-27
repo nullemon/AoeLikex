@@ -1,5 +1,5 @@
 // The campaign of Ashoka. Facts and sources: docs/eras.md and docs/campaigns.md.
-import { O, put, raise, mend, mine, alive, hero, health } from './kit.js';
+import { O, put, raise, mend, mine, alive, hero, health, clock } from './kit.js';
 import { rich } from './riches.js';
 import country from '../lands/kalinga.js';
 
@@ -120,6 +120,7 @@ export const kalinga = {
     return [
       `Bring down the Royal Hall of Kalinga${hall && hall.hp < hall.maxHp ? ` (${Math.ceil((hall.hp / hall.maxHp) * 100)}%)` : ''}`,
       `Keep Samrat Ashoka safe${health(king)}`,
+      ...(g.time > 170 ? [`They come out against the camp in ${clock(Math.max(0, g.task.sallyAt - g.time))}`] : []),
       `The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`,
     ];
   },

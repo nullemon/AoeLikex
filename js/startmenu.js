@@ -64,6 +64,6 @@ export const title = {
   ready: () => set ||= Promise.all([sheet, view.ready(), document.fonts?.load("25px 'Bharat Title'").catch(() => {})]).then(() => { hang(); host.classList.add('there'); }),
   begin: () => title.ready().then(() => {
     const { app } = globalThis; on = true; menu.inert = false; hang(); view.begin(); if (app && !app.game && !app.music.want && app.audio.ctx?.state === 'running') app.music.play('title'); // before the first touch js/main.js waits for it
-    if (app && !app.game && app.play && !came && matchMedia('(min-width: 901px) and (min-height: 521px)').matches) { const { campaign } = find(app.play), id = (won(app.play) && following(app.play)?.id) || app.play; map().then((m) => m.open(campaign, id)).catch(() => {}); } came = true; // back from a battle: the map, where the next one appears
+    if (app && !app.game && app.play && !came && matchMedia('(min-width: 901px) and (min-height: 521px)').matches) { const { campaign } = find(app.play), id = (won(app.play) && following(app.play)?.id) || app.play; map().then((m) => (won(app.play) && winsOf(campaign) === campaign.chapters.length ? m.open() : m.open(campaign, id))).catch(() => {}); } came = true; // back from a battle: the map, where the next one appears; after the last one all the legends
   }),
 };

@@ -61,6 +61,7 @@ export const hotdish = {
     if (T.said < 1 && g.time > 24) { T.said = 1; say(g, 'The gates are opening. Count them, if you can.', true); ping(g, DOORS[1]); }
     if (T.said < 2 && g.time > 40) { T.said = 2; say(g, 'Elephants, a whole row of them. This was a mistake.', true); }
     if (T.said < 3 && g.time > 52) { T.said = 3; say(g, 'Back! Not on one road, on all three.'); for (const r of ROADS) ping(g, r.woods[0]); }
+    if (!T.behind && g.time > 34 && C && far(C, FIELD) < 8 && !(C.path && C.path.length) && us.filter((u) => far(u, FIELD) > 14).length > us.length * 0.4) { T.behind = 1; say(g, 'Chandragupta Maurya and Chanakya are still at the gates. Click his picture, and then a wood.', true, C); ping(g, C); } // the button Army and a frame leave him out
     if (!T.hides && g.time > 56 && us.some((u) => u.hid)) { T.hides = 1; say(g, `A wood hides ${ROOM[lvl]} men from the chariots. It does not hide them from the soldiers on foot, who come later.`); }
 
     // ---- the host. It comes out of three gates and does not end; more of it goes where more of you are. It walks slowly and goes through everything.
@@ -121,7 +122,7 @@ export const hotdish = {
     if (T.smoke > 0 && g.time > T.smoke + 6) { T.smoke = -1; say(g, 'Her child has burnt its fingers. “You are like the king,” she says. “Eat from the edge!”'); }
 
     // ---- into the hills
-    for (const u of [...us, ...(K ? [K] : [])]) if (ROADS.some((r) => far(u, r.end) < (u === K ? 6 : 4.5))) { if (u.type !== 'chanakya') T.safe++; if (u.def.hero) T.names.push(u.type); u.off = 1; u.dead = true; g.players[0].pop -= u.def.pop; if (!T.hills) { T.hills = 1; say(g, 'The hills. How many are we?'); } }
+    for (const u of [...us, ...(K ? [K] : [])]) if (ROADS.some((r) => far(u, r.end) < (u === K ? 6 : 4.5))) { if (u.type !== 'chanakya') T.safe++; if (u.def.hero) T.names.push(u.type); u.off = 1; leave(g, u); if (!T.hills) { T.hills = 1; say(g, 'The hills. How many are we?'); } }
     const left = us.filter((u) => !u.dead).length, both = T.names.includes('chandragupta') && T.names.includes('chanakya');
     if (!C && !T.names.includes('chandragupta')) return done('king', 'defeat');
     if (T.safe >= T.need && both) return done('won', 'victory');
@@ -132,10 +133,10 @@ export const hotdish = {
 
   tasks(g) {
     const T = g.task, us = soldiers(g, 0), K = mine(g, 0, 'chanakya')[0], out = [{ text: `In the hills: ${T.safe} of ${T.need}`, bar: Math.min(1, T.safe / T.need) }];
-    ROADS.forEach((r, k) => { const on = us.filter((u) => u.road === k), n = on.filter((u) => !u.hid).length, full = on.filter((u) => !u.hid && !u.path && WOODS.some((w) => far(u, w) < WOOD)).length, here = T.troop.some((q) => q.on === k), tired = on.filter((u) => u.tire > 14).length > on.length / 3; if (on.length) out.push({ text: `${['West', 'Middle', 'East'][k]}: ${on.length} men, ${n} open${full ? ', the wood is full' : here && n ? ', hunted' : tired ? ', tired' : ', rested'}`, bad: here && n > 0 }); });
+    ROADS.forEach((r, k) => { const on = us.filter((u) => u.road === k), n = on.filter((u) => !u.hid).length, full = on.filter((u) => !u.hid && !u.path && WOODS.some((w) => far(u, w) < WOOD)).length, here = T.troop.some((q) => q.on === k), tired = on.filter((u) => u.tire > 14).length > on.length / 3; if (on.length) out.push({ text: `${['West', 'Middle', 'East'][k]}: ${on.length} men, ${n} in sight${full ? ', the wood is full' : here && n ? ', hunted' : tired ? ', tired' : ', rested'}`, bad: here && n > 0 }); });
     if (T.out) { const dry = T.troop.filter((q) => q.dry), back = Math.max(0, Math.round(Math.min(...T.troop.map((q) => q.till)) - g.time)), wait = Math.max(0, Math.round(Math.max(...T.troop.map((q) => (!q.dry ? q.till - g.time : q.till - g.time <= LATE ? q.till - g.time + HUNT[g.difficulty] : 0)))));
       if (dry.length === 2) out.push({ text: `Chariots drink for ${back} s: run to the next wood`, bar: back / (WATER[g.difficulty] - LATE) }, `The run takes about ${LEG} s. Whoever is late stays`); else out.push({ text: `Chariots hunt, ${dry.length ? 'half' : 'all'} of them: stay hidden ${wait} s`, bad: true }, `Then run: ${WATER[g.difficulty] - LATE} s. The way takes ${LEG} s`);
-    } else if (g.time > 24) out.push(`Go to the first woods. Each hides ${ROOM[g.difficulty]} men`);
+    } else out.push(`Go to the first woods. Each hides ${ROOM[g.difficulty]} men`);
     if (T.off) out.push({ text: 'Their foot soldiers search every wood', bad: true });
     if (T.names.includes('chanakya')) out.push('Chanakya is safe'); else out.push(K && T.lag >= 2 && !K.with ? { text: 'A rider must fetch Chanakya', bad: true } : 'Bring Chanakya to the hills');
     out.push(T.names.includes('chandragupta') ? 'Chandragupta Maurya is safe in the hills' : 'Bring Chandragupta Maurya to the hills'); return out;
