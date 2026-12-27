@@ -166,3 +166,20 @@ Patches `kalinga_full`, `full_ahmedabad_akbar`, `full_panhala1673`, `full_pune` 
 **Checked.** Each battle saved and loaded again and again while it was played: all four still won. `campaign`, `texts` (0 faults), `saves` and `quiet` are well. Kalinga, Sixty Men and Pune were looked at on the screen, Gujarat was not.
 
 **To know.** Some wrong plans win now and then: in Gujarat Padshah Akbar riding ahead alone (1 of 2, as before), at Sixty Men on Easy fighting without trumpets (1 of 1). A Kalinga army that is beaten in the city needs six to eight minutes to be raised again; that is where the long games come from.
+
+### Kalinga once more, on c1f4a63 (27 December)
+
+`kalinga_full.patch` is cut anew on c1f4a63, where `first_kalinga` is online; the other three fit there unchanged. It takes in what the newcomer's games showed (`PLAY-FIRST.md`):
+- Room for 80 people (was 60). On Easy the sallies come every 260 s (was 200).
+- When 28 soldiers stand ready and none is near the city for a minute, a message says so and shows the place: "35 soldiers stand ready, and that is enough. Leave ten beside Samrat Ashoka and march on the city with all the others." It comes again every three minutes, and between the stands it names the next one.
+- **A trap in my first version, found with a player who waits:** in 2 of 24 games the last man of the first stand waited at his old post outside the ring, and the battle was open for 45 minutes. Now the guard of the gate comes to the ring, and the last three always come at the attacker.
+- The goal "They come out against the camp in ..." is hidden while there is fighting in the city, for then nobody comes out.
+
+| Won | Medium | Easy | Hard |
+|---|---|---|---|
+| Slow hand (Hard: quick hand), first plan | 6 of 6, 8 to 16 minutes | 3 of 3, 8 | 6 of 6, 8 to 17 |
+| Slow hand who marches only when the message comes | 6 of 6, 9 to 11 | 6 of 6, 9 | 6 of 6, 10 to 17 |
+| Slow hand who marches after a minute with too few | 6 of 6, 12 to 16 | 6 of 6, 7 to 12 | 6 of 6, 12 to 18 |
+| Doing nothing, one seed | loses, 25 | loses, 35 | loses, 20 |
+
+None of these games stayed open. Not measured: an army with more than 60 people, for the practice player never raises more. A player who uses the new room will find the battle easier than these numbers say.
