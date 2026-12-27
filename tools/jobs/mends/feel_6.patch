@@ -1,0 +1,25 @@
+diff --git a/js/tidings.js b/js/tidings.js
+index 5c24d65b..1c9a1a6c 100644
+--- a/js/tidings.js
++++ b/js/tidings.js
+@@ -29,7 +29,7 @@ const pals = (g) => { const l = (g.players || []).slice(1).map((p) => p.id).filt
+ 
+ export class Tidings {
+   constructor(app) { this.app = app; }
+-  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.dryT = 360; }
++  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.dryT = 360; this.heapT = 420; }
+ 
+   // The goal of an open match, where a battle shows its goals.
+   goal(g) {
+@@ -104,6 +104,11 @@ export class Tidings {
+         }
+       }
+     }
++    // Much of one good and hardly any of another: a newcomer lets it lie, for nothing tells him that it can be changed. Twice at most.
++    if (t >= this.heapT && this.heapT < 1400) {
++      const kinds = ['food', 'wood', 'stone', 'iron'], much = kinds.reduce((a, r) => (p.res[r] > p.res[a] ? r : a)), few = kinds.reduce((a, r) => (p.res[r] < p.res[a] ? r : a)), name = (r) => (r === 'iron' ? 'gold' : r), hall = own.some((b) => b.type === 'town' && b.built);
++      if (p.res[much] > 1200 && p.res[few] < 250 && hall && !BUILDINGS.market.unseen) { this.heapT = t + 480; const m = own.find((b) => b.def.trades && b.built); if (m || !own.some((b) => b.def.trades)) this.say(g, `Much ${name(much)} is in store, and little ${name(few)}. ${m ? 'The Market changes' : 'Build a Market: it changes'} one for the other.`, '', m ? [m.x, m.y] : null, true, 9000); }
++    }
+     // Whoever is sent at a building with the right button strikes that and nobody else until it falls, even when he is struck himself. Said once, when four are being hurt like this.
+     if (!this.blind) { let n = 0, at = null; for (const u of soldiers) { const o = u.order, b = o && o.t === 'attack' && !o.auto && !o.resume && g.byId.get(o.id); if (b && b.kind === 'building' && u.lastHit && t - u.lastHit < 2) { n++; at = u; } } if (n > 3) { this.blind = true; this.say(g, 'Your soldiers strike the building and do not fight back. Press Attack (Q) and click the ground beside it: then they fight whoever comes.', 'bad', [at.x, at.y], true, 9000); } }
+     this.fell = this.fell.filter((q) => t - q.t < 90); const n = this.fell.length; if (n < 6) return;

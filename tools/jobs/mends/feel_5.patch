@@ -1,0 +1,13 @@
+diff --git a/js/tidings.js b/js/tidings.js
+index 5e7e7d22..bcd9f5c6 100644
+--- a/js/tidings.js
++++ b/js/tidings.js
+@@ -63,7 +63,7 @@ export class Tidings {
+     const t = g.time;
+     if (ev.type === 'idles') (this.idle ||= { t, all: new Map() }).all.set(ev.id, ev);
+     else if (ev.type === 'collapse' && ev.what && !ev.sent) {
+-      if (ev.owner > 0 && ev.what === 'town' && !g.mission && g.foe(0, ev.owner)) this.hall = { t, x: ev.x, y: ev.y, of: ev.owner };
++      if (ev.owner > 0 && ev.what === 'town' && ev.built && !g.mission && g.foe(0, ev.owner)) /* a hall that is only being built again is no new victory */ this.hall = { t, x: ev.x, y: ev.y, of: ev.owner };
+       if (ev.owner !== 0 || (g.mission && ev.by !== 1)) return;
+       const d = BUILDINGS[ev.what]; if (d.line) { if (t - this.wallT > 40) { this.wallT = t; this.say(g, 'The enemy has broken a hole into the wall', 'bad', [ev.x, ev.y], true); } return; }
+       if (ev.what === 'town') { this.ownHall = { t, x: ev.x, y: ev.y, name: nameOf('town', ev.age) }; if (!g.mission) return; }

@@ -1,9 +1,9 @@
 diff --git a/js/ui.js b/js/ui.js
-index 39387b31..08f430bb 100644
+index 923a7c6c..ace23eb4 100644
 --- a/js/ui.js
 +++ b/js/ui.js
-@@ -469,10 +469,11 @@ export class UI {
-           btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
+@@ -485,10 +485,11 @@ export class UI {
+           btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? (g.mission && a.then) || a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
          }
          this.improvements(g, first, btns);
 -        hint = first.def.wharf ? 'Point at the water to set where new boats go: a shoal, and they fish there.' : 'Point at the map to set where new units gather.';
