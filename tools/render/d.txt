@@ -584,3 +584,14 @@ mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dockstate.py render-ou
 mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dockstate.py render-out/dock hurt:dock_a2_r > render-out/dock/dock_a2_r_hurt.log 2>&1
 mkdir -p render-out/dockwet && AGAIN=2 python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a3_u > render-out/dockwet/dock_a3_u.log 2>&1
 mkdir -p render-out/dockwet && AGAIN=2 python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a3_r > render-out/dockwet/dock_a3_r.log 2>&1
+mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 MOVE=8:144-155/192 SAMPLES=28 python3 tools/blender/credits.py render-out/credits steps
+mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 MOVE=8:72-83/192 SAMPLES=28 python3 tools/blender/credits.py render-out/credits steps
+mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 MOVE=8:0-11/192 SAMPLES=28 python3 tools/blender/credits.py render-out/credits steps
+mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 FRAMES=504-515@24 SAMPLES=24 python3 tools/blender/credits.py render-out/credits walk
+mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 FRAMES=432-443@24 SAMPLES=24 python3 tools/blender/credits.py render-out/credits walk
+mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 FRAMES=360-371@24 SAMPLES=24 python3 tools/blender/credits.py render-out/credits walk
+mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 FRAMES=288-299@24 SAMPLES=24 python3 tools/blender/credits.py render-out/credits walk
+mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 FRAMES=216-227@24 SAMPLES=24 python3 tools/blender/credits.py render-out/credits walk
+mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 FRAMES=144-155@24 SAMPLES=24 python3 tools/blender/credits.py render-out/credits walk
+mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 FRAMES=72-83@24 SAMPLES=24 python3 tools/blender/credits.py render-out/credits walk
+mkdir -p render-out/credits && CAST=/tmp/pavilion_cast2 KEEP=/tmp/pavilion_keep3 THREADS=2 W=1920 H=1080 FRAMES=0-11@24 SAMPLES=24 python3 tools/blender/credits.py render-out/credits walk
