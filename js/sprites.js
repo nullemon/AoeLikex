@@ -9,6 +9,7 @@ import { flora } from './flora.js';
 import { PICS, aside, clearView } from './grove.js';
 import { TREES } from './trees.js';
 import { barred } from './kingdoms.js';
+import { FACES, navigable } from './dock.js';
 import { freshJson, freshImage, fresh, stamped } from './fresh.js';
 
 const BASE = 'assets/sprites/';
@@ -16,6 +17,7 @@ const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one
 const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe', reap: 'reap', carve: 'carve' }; // looping villager work -> frames in the sheet
 // A fallen soldier: seconds after death at which each stage of decay begins, then the fade.
 const FALL = 0.8;
+const NET = [1.4, 2.6, 1.8]; // seconds in which a net is cast, lies, and is hauled in
 const TURNED = { 0: 2, 2: 0, 7: 3, 3: 7, 6: 4, 4: 6 }; // the direction that looks like this one in a mirror
 const DYES = ['#c9a24a', '#7d8f4a', '#4f5f86', '#d8cdb4', '#8f4a5c', '#b8703a']; // the cloth of people who belong to no side (js/folk.js), as if they were owners 10 to 15: turmeric, green, indigo, plain cotton, madder, henna
 const ROT = [FALL, 5, 13, 26, 45]; // blood pool, bigger pool, discoloured body, bones in rags, bare skeleton
@@ -54,12 +56,12 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
-const LATER = /^(malik|waterengine|waterjet|beam)/; // fetched only by a match that needs them
+const LATER = /^(malik|waterengine|waterjet|beam|dock)/; // fetched only by a match that needs them
 const PACE = { bachari: 2, kosa: 2.2, galbat: 2.2, rivghurab: 1.5, swimmer: 8, packload: 10.5, jalnaload: 10.5, camelgun: 10.5, villager: 6.6, villagerw: 6.6, axeman: 6.6, miner: 6.6, elephant: 6.3, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, mahashila: 5.5, rathamusala: 12.1, supplycart: 9.8, jinjicart: 9.8 };
 
 // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
 const CROPS = {
-  bachari: [3, 17, 110, 170], kosa: [3, 17, 110, 170], galbat: [3, 20, 185, 260], rivghurab: [3, 5, 274, 340], rivferry: [3, 7, 80, 110], // boats: seen from the side, the middle of the hull with its men
+  bachari: [2, -2, 96, 155], kosa: [2, -2, 96, 155], galbat: [2, 3, 138, 210], rivghurab: [2, -6, 225, 285], fisher: [2, 5, 78, 112], rivferry: [3, 7, 80, 110], // boats: seen aslant, most of the hull with its men
   villager: [0, 1, 41, 27], villagerw: [0, 1, 39, 26], spearman: [0, 1, 47, 30], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
   horseman: [0, 4, 61, 46], chariot: [0, 8, 104, 106], elephant: [0, 5, 90, 80],
   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
@@ -101,7 +103,7 @@ export class Sprites {
     }
     UNITS.cannon.unseen = !this.man.units.cannon; // nobody trains one before its pictures are there
     BUILDINGS.vidya.unseen = !this.man.buildings.vidya; // nor builds the Vidyapitha, the computer neither (js/ai.js)
-    for (const k in UNITS) if (UNITS[k].own) UNITS[k].unseen = !this.man.units[k];
+    for (const k in UNITS) if (UNITS[k].own) UNITS[k].unseen = !this.man.units[k]; else if (UNITS[k].fleet) UNITS[k].unseen = !this.man.units[k] && !this.man.units[UNITS[k].art]; // nor builds a boat that has none
     // things of the battles whose own pictures are not there yet borrow a still one from the sights of the land
     const D = this.man.decor, still = (m) => ({ file: m.file, pixel: m.pixel, dirs: [0, 1, 2, 3, 4, 5, 6, 7], anims: { idle: [0, 1] }, frames: Array(8).fill([0, 0, m.w, m.h, m.ax, m.ay]), top: 40 });
     for (const k in UNITS) if (!this.man.units[k] && !this.man.units[UNITS[k].art] && D[UNITS[k].sight]) this.man.units[k] = still(D[UNITS[k].sight]);
@@ -112,7 +114,7 @@ export class Sprites {
       const m = this.man.units[k], d = (CROPS[k] || CROPS.villager)[0], f = m.frames && m.frames[m.dirs.indexOf(d) * (m.frames.length / m.dirs.length) + m.anims.idle[0]];
       if (f) { const file = this.fileOf(m, f), all = this.faces.get(file) || []; all.push(f.slice(0, 4)); this.faces.set(file, all); }
     }
-    const files = new Set(), pictures = new Set(), trained = new Set(Object.values(BUILDINGS).flatMap((b) => b.trains || []));
+    const files = new Set(), pictures = new Set(), trained = new Set(Object.values(BUILDINGS).flatMap((b) => (b.wharf ? [] : b.trains || [])));
     for (const k of ['villager', 'villagerw', 'spearman', 'swordsman', 'archer', 'horseman', 'elephant']) for (const f of this.sheetsOf(k)) files.add(f); // the village behind the first screen, and whoever a match begins with
     const usual = Object.keys(this.man.buildings).filter((k) => !LATER.test(k)).map((k) => this.man.buildings[k]); for (const m of usual) files.add(m.file);
     const pins = [...usual, this.man.decor.umbrella].filter(Boolean).map((m) => m.file); for (const f of pins) files.add(f);
@@ -178,6 +180,7 @@ export class Sprites {
   prepare(game) {
     const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), wait = [...files].filter((f) => !this.sheet(f));
     if (game.players.some((p) => !barred({ players: [p], ents: [], mission: game.mission }, 0, 'malik'))) for (const k in this.man.buildings) if (k.startsWith('malik')) { files.add(this.man.buildings[k].file); wait.push(this.man.buildings[k].file); this.open(this.man.buildings[k].file, true); }
+    const river = navigable(game); for (const k in this.man.buildings) if (k.startsWith('dock')) { const f = this.man.buildings[k].file, q = this.sheets.get(f); if (!river) { if (q) q.pin = false; continue; } if (!q || !q.s) wait.push(f); this.open(f, true); } // the Boat Yard: only for a land with a river for boats
     if (game.time < 1) clearView(flora(game.map), game.map, game.ents.filter((e) => e.kind === 'unit'));
     const trees = this.wood(game.map); return wait.length || trees ? Promise.all([...wait.map((f) => this.open(f)), trees]) : null;
   }
@@ -187,7 +190,7 @@ export class Sprites {
     const wait = [...want].filter((f) => !this.raw[f]); return wait.length ? Promise.all(wait.map((f) => freshImage(BASE + f).then((img) => { this.raw[f] = img; }).catch(() => {}))) : null;
   }
   // Before a battle: whoever may come into it later is brought from the server, so that nobody has to be waited for.
-  muster() { return (this.called ||= Promise.all([...new Set(Object.keys(UNITS).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f)).map((f) => fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}))).then(() => { this.mustered = true; })); }
+  muster() { return (this.called ||= Promise.all([...new Set(Object.keys(UNITS).filter((k) => !UNITS[k].fleet).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f)).map((f) => fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}))).then(() => { this.mustered = true; })); }
   // What a building may soon have to look like when it is struck: its fall.
   fall(e) { const looks = this.looks(e.type, e.style || (this.ages[e.owner] || 1)), m = (this.man.falls || {})[looks[(e.look ?? e.id) % looks.length]]; if (m) this.sheet(m.file); }
   // Called for every picture of the game; once a second it looks round for what is needed and puts away what is not.
@@ -197,7 +200,7 @@ export class Sprites {
     this.next = now + 1; this.game = game;
     const types = new Set(), wounded = new Set();
     for (const e of game.ents) {
-      if (e.kind === 'unit') { types.add(faceOf(e)); if ((e.def.boat || e.swim) && this.man.units.swimmer) types.add('swimmer'); if (e.def.boat) for (const k of [(e.def.art || e.type) + '_laden', (e.def.art || e.type) + '_h']) if (this.man.units[k]) types.add(k); }
+      if (e.kind === 'unit') { types.add(faceOf(e)); if ((e.def.boat || e.swim) && this.man.units.swimmer) types.add('swimmer'); if (e.def.boat) for (const k of [e.type, e.def.art].flatMap((t) => (t ? [t + '_laden', t + '_h', t + '_hurt'] : []))) if (this.man.units[k]) types.add(k); }
       else if (e.kind === 'building') {
         if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else if (q.type.startsWith('age')) this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
         const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[(e.look ?? e.id) % looks.length], grown = (this.man.grows || {})[key];
@@ -325,6 +328,7 @@ export class Sprites {
     if (!m.dirs.includes(d) && MIRROR[d] !== undefined) { d = MIRROR[d]; flip = true; }
     const fell = anim === 'die' && u && m.anims.rot && (UNITS[type] || {}).cls === 'cav' ? (u.id * 2654435761) >>> 0 : -1; // horsemen do not all fall alike: up to three ways, and half of them to the other side
     if (fell >= 0 && (fell >>> 9) & 1 && m.dirs.length === 8) { d = TURNED[d] ?? d; flip = !flip; }
+    if (anim === 'net') { const [c, w, h] = NET; t %= c + w + h; if (!m.anims.cast || !m.anims.haul) anim = 'idle'; else if (t < c + w) { anim = 'cast'; t = Math.min(t, c * 0.99); } else { anim = 'haul'; t -= c + w; } } // a fishing boat: the net is cast, lies in the water, and comes in full
     const row = m.dirs.indexOf(d);
     let name = u && u.left && m.anims.left ? 'left' : anim; // a cart whose oxen have run off, a pack horse that is left behind
     if (anim === 'die' && m.anims.rot && t >= FALL) name = 'rot';
@@ -349,6 +353,7 @@ export class Sprites {
     if (name === 'rot') { while (f < count - 1 && t >= ROT[f + 1]) f++; }
     else if (WORK[anim]) f = Math.floor((t / 1.1) * count) % count;
     else if (name.startsWith('idle') || name === 'guard' || name === 'aim') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / ((times[name] || (name === 'guard' ? 1.2 : 2.8)) * (u && u.def && u.def.cls !== 'villager' ? 0.86 + (id % 7) * 0.05 : 1))) * count) % count; // nobody breathes in step with the others
+    else if (name === 'cast' || name === 'haul') f = Math.min(count - 1, Math.floor((t / NET[name === 'cast' ? 0 : 2]) * count));
     else if (name === 'wind') f = Math.min(count - 1, Math.floor((t / times.wind) * count));
     else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
     else if (name === 'land') f = Math.min(count - 1, Math.floor(t * count)); // a swimmer finds ground and wades out: t from 0 to 1 (js/boatview.js)
@@ -390,6 +395,9 @@ export class Sprites {
   }
   // The pictures a building can have: its several looks (house, house2, house3) in the style of the age (house_a2), or the older style if there is none.
   looks(type, age) {
+    if (BUILDINGS[type] && BUILDINGS[type].wharf) { // one picture for each way it looks out over the water (js/dock.js), in the style of the age; until they are there the hut of the fishermen
+      const B = this.man.buildings; return this.around[type + age] ||= FACES.map((f) => { for (const g of [f, '']) for (let a = age; a > 0; a--) { const n = a > 1 ? '_a' + a : '', k = [type + g + n, type + n + g].find((q) => B[q]); if (k) return k; } return B.fisherhut ? 'fisherhut' : 'tower'; });
+    }
     if (this.man.buildings[type + 0]) return this.around[type] ||= [0, 1, 2, 3, 4, 5, 6, 7].map((k) => type + k); // the great gun: one for each way it looks
     const all = [type, type + 2, type + 3, type + 4];
     for (let a = age; a > 1; a--) { const l = all.map((k) => k + '_a' + a).filter((k) => this.man.buildings[k]); if (l.length) return l; }
@@ -458,8 +466,8 @@ export class Sprites {
   }
   // Pictures of the building site (tools/blender/rise.py): those of the ages now reached are at hand, and of one that is about to begin.
   siteSheets(age) {
-    const all = this.man.rises || {}, old = (k) => (k.match(/_a(\d)$/) || [0, 1])[1];
-    for (const k in all) if (+old(k) === age || k.startsWith('mend')) this.sheet(all[k].file);
+    const all = this.man.rises || {}, old = (k) => (k.match(/_a(\d)(_[lur])?$/) || [0, 1])[1], dry = !this.game || !navigable(this.game);
+    for (const k in all) if ((+old(k) === age && !(dry && k.startsWith('dock'))) || k.startsWith('mend')) this.sheet(all[k].file);
   }
   fetchRise(m) { return !!this.sheet(m.file); }
   // How far a building has come, as the number of a picture: -1 while its pictures are still loading.
@@ -558,7 +566,8 @@ export class Sprites {
     const k = S / w, ground = this.raw['../ground/' + (kind === 'unit' ? 'drygrass' : 'grass') + '.png'];
     if (ground) ctx.drawImage(ground, 40, 40, S * 1.6, S * 1.6, 0, 0, S, S);
     let g = ctx.createRadialGradient(S * 0.42, S * 0.4, S * 0.1, S * 0.5, S * 0.5, S * 0.78);
-    if (kind === 'unit') { g.addColorStop(0, 'rgba(206,188,128,0.94)'); g.addColorStop(0.55, 'rgba(120,112,62,0.92)'); g.addColorStop(1, 'rgba(38,34,18,0.95)'); }
+    if (kind === 'unit' && UNITS[type] && UNITS[type].boat) { g.addColorStop(0, 'rgba(132,178,186,0.94)'); g.addColorStop(0.55, 'rgba(62,112,126,0.92)'); g.addColorStop(1, 'rgba(16,38,50,0.95)'); } // on the water
+    else if (kind === 'unit') { g.addColorStop(0, 'rgba(206,188,128,0.94)'); g.addColorStop(0.55, 'rgba(120,112,62,0.92)'); g.addColorStop(1, 'rgba(38,34,18,0.95)'); }
     else { g.addColorStop(0, 'rgba(255,236,170,0.28)'); g.addColorStop(0.5, 'rgba(90,80,30,0.12)'); g.addColorStop(1, 'rgba(16,14,6,0.72)'); }
     ctx.fillStyle = g; ctx.fillRect(0, 0, S, T);
     // enlarge by a whole number first, then reduce, so that every pixel of the sprite stays the same size

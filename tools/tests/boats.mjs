@@ -40,7 +40,9 @@ const NORTH = [83, 15], SOUTH = [76, 45], near = (u, [x, y], d) => Math.hypot(u.
 const through = (g, us, from) => { const half = new Set(); const north = new Map(us.map((u) => [u, u.y - O < CUT.shut[1][0]])); return { half, stays: (u) => { return north.get(u) === u.goal.y - O < CUT.shut[1][0]; }, step: () => { for (const u of us) { const x = u.x - O, y = u.y - O; if (CUT.arm(x, y)) half.add(u); } } }; };
 // Through: it has come by way of the arm, or its place lies on this side because the other pool was full; and it has finished. At its place: no farther from it than its own length and a third.
 const passed = (u, arm) => !u.order && (arm.half.has(u) || arm.stays(u)), home = (u) => Math.hypot(u.x - u.goal.x, u.y - u.goal.y) < u.def.long * 1.3;
+const ONLY = +process.env.PART, skip = () => ONLY && ++skip.n !== ONLY; skip.n = 0; // PART=1 to 10: only that one of the ten crossings, for a crowded machine
 const cross = (name, what, n, groups) => {
+  if (skip()) return;
   const g = begin(false), all = groups.map(([owner, from, to, share]) => { const us = launch(g, kinds(share, what), owner, ...from); return { us, to, arm: through(g, us) }; });
   for (const { us, to } of all) { g.cmdMove(us, to[0] + O, to[1] + O); }
   const r = run(g, name, 400, () => { for (const a of all) a.arm.step(); return false; });
@@ -73,6 +75,7 @@ cross('12 of four kinds down', 'mixed', 12, [[0, NORTH, SOUTH, 12]]);
 cross('12 of four kinds up', 'mixed', 12, [[0, SOUTH, NORTH, 12]]);
 // the land as it is, where the battle was fought: the broad river between Amrajuri, Aswakranta and Itakhuli
 const broad = (name, what, groups) => {
+  if (skip()) return;
   const g = begin(true), all = groups.map(([owner, from, to, n]) => ({ us: launch(g, kinds(n, what), owner, ...from), to })), us = all.flatMap((a) => a.us); for (const { us, to } of all) g.cmdMove(us, to[0] + O, to[1] + O);
   const r = run(g, name, 400, () => false), done = us.filter((u) => !u.order).length, placed = us.filter(home).length; check(done === us.length && placed >= us.length * 0.8 && !r.land && !r.ford, `${name}: ${done} of ${us.length} have arrived, ${placed} at their own places; ${say(r)}`);
 };
@@ -80,6 +83,7 @@ const WEST = [56, 70], EAST = [72, 42];
 broad('12 war boats up the broad river', 'bachari', [[0, WEST, EAST, 12]]);
 broad('12 of four kinds down the broad river', 'mixed', [[0, EAST, WEST, 12]]);
 broad('10 against 10 in the broad river', 'mixed', [[0, EAST, WEST, 10], [1, WEST, EAST, 10]]);
+if (ONLY) { console.log(bad ? bad + ' FAULTS' : 'all well'); process.exit(bad ? 1 : 0); }
 }
 { // the land as it is, with the bridge of boats: the arm is a blind end. Eight go in, and out again past each other
   const g = begin(true), m = g.map, us = launch(g, kinds(8, 'bachari'), 0, ...SOUTH); g.cmdMove(us, 88.5 + O, 24 + O); const a = run(g, 'in', 200, () => false); const inside = us.filter((u) => u.y - O < 36 && u.x - O > 80 && home(u)).length;

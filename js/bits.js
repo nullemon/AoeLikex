@@ -6,6 +6,7 @@ import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
 import { freshJson, freshImage, stamped } from './fresh.js';
 import { patrolOf } from './orders.js';
+import { yardTile, facing } from './dock.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
 const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, tracks: 220, shakes: 6 }; // so that big battles stay smooth
@@ -493,7 +494,7 @@ export class Bits {
   }
   // What a villager has gathered: on his head as he walks home.
   load(ctx, u, f) {
-    if (!f || !this.cells || !u.carry || u.carry.n < 1 || (u.anim !== 'walk' && u.anim !== 'idle' && u.anim !== 'guard')) return;
+    if (!f || !this.cells || !u.carry || u.def.boat || u.carry.n < 1 || (u.anim !== 'walk' && u.anim !== 'idle' && u.anim !== 'guard')) return;
     if (f.row !== undefined && this.sprites.man.units[faceOf(u)].heads) { // the load was modelled with him: it lies on his crown, and his hand goes before or behind it
       if (!f.head) return;
       const [dx, dy, front] = f.head, p = f.pixel, l = this.sprites.headLoad(u, f.row), x = u.sx + dx / p, y = u.sy + dy / p; if (!l) return;
@@ -572,11 +573,11 @@ const p = (k + go) / n; this.R.blit(ctx, this.cell('marigold', 0), x0 + (x1 - x0
     const def = BUILDINGS[pl.type], w = def.w || size, h = def.h || size;
     const sx = (pl.tx - pl.ty + (w - h) / 2) * HW, sy = (pl.tx + pl.ty + (w + h) / 2) * HH, seen = game.players[0].explored, map = game.map, bad = [];
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const x = pl.tx + i, y = pl.ty + j, ok = def.door ? game.tileFree(0, def, x, y) : map.areaFree(x, y, 1) && seen[map.idx(x, y)];
+      const x = pl.tx + i, y = pl.ty + j, ok = def.wharf ? pl.ok || (yardTile(game, x, y) && facing(map, pl.tx, pl.ty) >= 0) : def.door ? game.tileFree(0, def, x, y) : map.areaFree(x, y, 1) && seen[map.idx(x, y)];
       if (ok) this.flour(ctx, pl.ok ? 'tile_ok' : 'tile_meh', x, y); else bad.push([x, y]);
     }
     this.ring(ctx, { kind: 'building', size, w: def.w, h: def.h, sx, sy }, pl.ok ? '#8df07a' : '#ff6a55');
-    ctx.globalAlpha = 0.88; this.R.blit(ctx, this.washed(pl.type, pl.ok, 0), sx, sy); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.88; this.R.blit(ctx, this.washed(pl.type, pl.ok, def.wharf ? Math.max(0, facing(map, pl.tx, pl.ty)) : 0), sx, sy); ctx.globalAlpha = 1;
     for (const [x, y] of bad) this.flour(ctx, 'tile_no', x, y); // over the picture, so that it is seen what is in the way
   }
   // The plot is drawn out on the ground in coloured flour, as thresholds are.

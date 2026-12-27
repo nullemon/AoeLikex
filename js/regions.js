@@ -7,6 +7,7 @@ import { relief, round } from './lands.js';
 import { boast } from './kingdoms.js';
 import { mulberry32, shape, T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 import { Town, sightsOf } from './towns.js';
+import { broaden, dig } from './dock.js';
 
 // tale, by the age the match begins in: heading, text, your side, the other side. woods, soil, inland, arid: how it looks (js/flora.js, js/ground.js).
 // The land and the powers are real, the match on it is not history, and the text says so.
@@ -108,6 +109,7 @@ export function region(key, area, age = 1, saved = 0) { // saved: the stamp of a
   const G = groundOf(key, area), R = REGIONS[key], { W, H, N } = shape(area, false), near = APART[area], w = near ? near * 0.656 : W, h = near ? near * 0.7625 : H, at = ([u, v]) => [(v * h + N + u * w) / 2, (v * h + N - u * w) / 2], wide = w / 84, old = !!saved && saved === stampOf(key, area, OLD) + age;
   const rivers = G.rivers.map((r) => ({ name: r.name, dry: !!r.dry, width: Math.max(r.dry ? 1.6 : 2.6, r.width * (0.35 + 0.65 * wide)), line: r.line.map(at), ford: r.ford.map(at) }));
   const land = { key: swap ? key + '~' : key, open: true, real: true, W, H, N, north: 0, age, title: R.tale[age][0], names: turned(R.tale[age].slice(2)), woods: R.woods, soil: R.soil, inland: R.inland, trees: { edge: 0.4, hill: 0.3, ...R.trees }, stamp: old ? saved : stampOf(key, area) + age, old, near, w, h, starts: turned(G.starts).map(at), rivers, highways: G.roads.map((r) => r.line.map(at)), marks: Object.fromEntries(Object.entries(G.marks).map(([k, v]) => [k, at(v)])), sights: [], roads: [] };
+  broaden(land, key, area, saved); // the great rivers in their full breadth, for boats
   land.lay = (map, seed) => lay(map, seed, land);
   return land;
 }
@@ -241,6 +243,7 @@ function lay(map, seed, land) {
   if (R.plots !== 0) { land.plots = []; const busy = new Set(map.nodes.map((o) => o.j * N + o.i)); for (let t = 0; t < 900 && land.plots.length < 14 * times; t++) { const w = 4 + Math.floor(rnd() * 2), h = 3 + Math.floor(rnd() * 2), i = Math.floor(rnd() * N), j = Math.floor(rnd() * N); let ok = true; for (let b = -1; b <= h && ok; b++) for (let a = -1; a <= w && ok; a++) { const k = (j + b) * N + i + a; ok = map.inside(i + a, j + b) && kind[k] === 'a' && !used[k] && !busy.has(k); } if (!ok) continue; land.plots.push([i, j, w, h]); for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) used[(j + b) * N + i + a] = 1; } }
   // ---- bare earth: ploughland, trodden ground, scrub
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; if (T[k] === T_GRASS && ((!old && land.towns.some((t) => t.trodden(i + 0.5, j + 0.5))) || (kind[k] === '^' && bump(i, j, 4) > 0.42) || (kind[k] === 'a' && bump(i, j, 3) > 0.7) || (kind[k] === '.' && bump(i, j + 50, 6) > 0.68) || starts.some((s) => Math.hypot(s.x - i, s.y - j) < 5.2 - rnd()) || (land.hamlets && land.hamlets.some((h) => Math.hypot(h.x - i, h.y - j) < 6 + bump(i, j, 3) * 4)))) T[k] = T_DIRT; }
+  dig(map, land, { kind, shores, track, near }); // a backwater of the river for the side that lies farther from it: js/dock.js
   land.sights = [...sightsOf(map, land), ...(land.hamlets || []).map((h) => ['well', h.x + 0.5, h.y + 0.5])];
   land.read = () => ({ kind, high }); relief(land, map);
   for (let k = 0; k < n; k++) if (map.steep[k] && !map.out[k]) map.block[k]++;

@@ -2,6 +2,8 @@
 import { touches } from './boatview.js';
 import { flora } from './flora.js';
 import { courtOf, yardAt } from './court.js';
+import { shoalAt } from './dock.js';
+import { fishWord } from './dockview.js';
 import { enter } from './pause.js';
 import { BUILDINGS, takes } from './data.js';
 import { FORMS, formOf, placesAt, fresh } from './orders.js';
@@ -83,7 +85,7 @@ export class Input {
       const [sx, sy] = R.project(e.x, e.y), h = e.body ? 16 : e.def.family === 'deer' ? 46 : 32;
       if (Math.abs(px - sx) <= 19 * z + pad && py >= sy - h * z - pad && py <= sy + 7 * z + pad && sy > by) { by = sy; best = e; }
     }
-    if (best) return best;
+    if (best) return best; const fish = shoalAt(g, ...R.pick(px, py)); if (fish) return fish;
     for (let dy = 240; dy >= 0; dy -= 12) { // roofs and treetops rise above the ground they stand on
       const [wx, wy] = R.pick(px, py + dy * z);
       const i = Math.floor(wx), j = Math.floor(wy);
@@ -316,6 +318,7 @@ export class Input {
     const yard = hall || ent && ent.plan && ent.owner === 0 && yardAt(this.app.sprites, R, g, px, py); // the open court of the own hall is ground like any other; only those who bring or mend something mean the hall
     if (yard && !units.some((u) => u.type === 'villager' && (u.carry || ent.hp < ent.maxHp))) ent = null;
     if (ent && !yard && ent.owner === 0 && g.shelters(ent) && this.goIn(units, ent, mark)) return;
+    if (!v.amove && fishWord(this, units, ent)) { mark(ent.x, ent.y, '#ffd35a'); this.app.audio.play('order'); return; } // js/dockview.js
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
     if (ent && ent.owner > 0 && !ent.fled) {

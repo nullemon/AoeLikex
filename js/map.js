@@ -205,10 +205,10 @@ export class GameMap {
     for (const [name, x, y] of this.land.sights || []) { const m = /^kund([xy]?)_/.exec(name); if (!m) continue; const a = x + this.off, b = y + this.off, w = m[1] === 'x' ? 4 : m[1] ? 2 : 3, h = m[1] === 'y' ? 4 : m[1] ? 2 : 3; dry(a, b, 3.4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = Math.floor(a - w / 2 + 0.01) + i, q = Math.floor(b - h / 2 + 0.01) + j; this.setBlock(p, q, 1, 0, true); this.tank.add(this.idx(p, q)); } }
   }
   setBlock(tx, ty, size, id, on) {
-    this.trails = this.deep = null; // ways may have opened or closed
+    this.trails = null; // ways may have opened or closed
     for (let j = ty; j < ty + size; j++) for (let i = tx; i < tx + size; i++) {
       if (!this.inside(i, j)) continue;
-      const k = this.idx(i, j);
+      const k = this.idx(i, j); if (this.terrain[k] === T_WATER) this.deep = null; // the water for boats is measured anew only when something changed in it
       if (on) { this.block[k]++; this.occ[k] = id; }
       else { if (this.block[k] > 0) this.block[k]--; if (this.occ[k] === id) this.occ[k] = 0; }
     }

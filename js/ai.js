@@ -6,6 +6,7 @@ import { wishStudy, begin } from './vidya.js';
 import { Rampart } from './rampart.js';
 import { LOT, offOf } from './market.js';
 import { onWay } from './regions.js';
+import { helm, raiseYard, wantsYard } from './dock.js';
 
 // spare: soldiers it keeps beyond the size of its next wave.
 // rest: seconds between two waves (60 where nothing is said).
@@ -75,7 +76,7 @@ export class AI {
     const mine = g.ents.filter((e) => e.owner === me && !e.dead);
     const units = mine.filter((e) => e.kind === 'unit');
     const vills = units.filter((u) => u.type === 'villager');
-    const army = units.filter((u) => u.type !== 'villager');
+    const army = units.filter((u) => u.type !== 'villager' && !u.def.boat); // its boats go their own way: js/dock.js
     const blds = mine.filter((e) => e.kind === 'building');
     const town = blds.find((b) => b.type === 'town' && b.built) || blds.find((b) => b.built && !b.def.passive);
     if (!town) return;
@@ -97,6 +98,7 @@ export class AI {
     this.trade(goal, p);
     if (goal && g.canAfford(me, due(goal))) {
       if (goal === 'storehouse') this.buildStore(town, vills, blds.some((b) => b.type === 'storehouse') ? 'iron' : 'wood', blds.filter((b) => b.type === 'storehouse').length > 1 ? this.farOre(town, blds) : null);
+      else if (goal === 'dock') raiseYard(this, vills);
       else if (!BUILDINGS[goal]) g.cmdTrain(town, goal);
       else this.build(goal, town, vills);
     }
@@ -105,11 +107,12 @@ export class AI {
     if (!threat && !this.final && g.time > this.cfg.gains && g.time > (this.nextGain || 0) && army.length >= (this.cfg.gainMen || 6)) this.improve(blds, army, keep, p);
     if (!threat && !this.final && g.time > this.cfg.learnAt && g.time > (this.nextStudy || 0) && army.length >= 4) this.study(blds, keep, p, units);
     this.train(blds, army, keep, p);
+    if (!g.mission) helm(this, blds, army, goal && (goal.startsWith('age') || goal === 'wonder') ? price(goal) : {}, !!threat || ['house', 'town', 'barracks'].includes(goal));
 
     // --- defence: everyone at home responds to an attack on the base
     if (threat) {
       for (const u of army) {
-        if (this.attackers.has(u.id)) continue;
+        if (this.attackers.has(u.id) || (threat.def.boat && !u.def.projectile)) continue; // nobody wades out to a boat
         if (!u.order || u.order.t === 'move') { u.order = { t: 'attack', id: threat.id, auto: true }; u.path = null; }
       }
     }
@@ -163,6 +166,7 @@ export class AI {
       ['storehouse', n('storehouse') < 2 && vc >= 12],
       ['stable', n('stable') < 1 && vc >= 14 && soldiers >= 4],
       ['market', !g.mission && !BUILDINGS.market.unseen && n('market') < 1 && vc >= 13 && (t > 540 || ['stone', 'iron', 'wood'].some((r) => this.gone(r)))],
+      ['dock', !g.mission && wantsYard(this, blds, vc, soldiers)], // js/dock.js
       ['age' + next, t > this.cfg['age' + next] && g.readyToAdvance(this.owner) && !g.advancing(this.owner) && !['stone', 'iron'].some((r) => p.res[r] < AGES[next].cost[r] && this.lost(r))],
       ['vidya', !g.mission && !BUILDINGS.vidya.unseen && n('vidya') < 1 && t > this.cfg.learnAt && vc >= 14 && soldiers >= 4], // the seat of learning, once the town stands and a few soldiers guard it
       ['barracks', this.pack && p.res.wood > 700 && n('barracks') < 3 && vc >= 16],
@@ -213,7 +217,7 @@ export class AI {
     const have = {}; let total = 1;
     for (const u of army) { have[u.type] = (have[u.type] || 0) + 1; total++; }
     for (const b of blds) for (const q of b.queue) if (mix[q.type]) { have[q.type] = (have[q.type] || 0) + 1; total++; }
-    const makers = blds.filter((b) => b.built && b.def.trains && b.type !== 'town'), can = new Set(makers.flatMap((b) => g.trains(b)).filter((k) => UNITS[k].atk && UNITS[k].cls !== 'villager'));
+    const makers = blds.filter((b) => b.built && b.def.trains && b.type !== 'town' && !b.def.wharf), can = new Set(makers.flatMap((b) => g.trains(b)).filter((k) => UNITS[k].atk && UNITS[k].cls !== 'villager'));
     for (const k of can) if (mix[k] === undefined) mix[k] = this.worth(k, part); // a kind this list does not know yet
     if (can.has('guardsman')) mix.swordsman = 0.3; // the better man for the same iron
     if (can.has('rajput')) mix.horseman = 0.4; // enough for raids
@@ -381,7 +385,7 @@ export class AI {
     if (!idle.length) return;
     const g = this.g, rams = idle.filter((u) => u.def.bonus?.building), rest = idle.filter((u) => !u.def.bonus?.building);
     if (rams.length) { const b = this.nearest(rams[0], (e) => e.kind === 'building' && e.type !== 'farm' && !e.def.passive, (e) => (this.final && e.def.trains && e.built ? -9 : e.def.lowly ? 30 : 0)); if (b) g.cmdAttack(rams, b); }
-    if (rest.length) { const t = this.nearest(rest[0], (e) => e.type !== 'farm' && !e.def.passive, (e) => (e.kind === 'unit' ? 0 : e.def.lowly ? 30 : 4)); if (t) g.cmdMove(rest, t.x, t.y, true); }
+    if (rest.length) { const t = this.nearest(rest[0], (e) => e.type !== 'farm' && !e.def.passive && !e.def.boat, (e) => (e.kind === 'unit' ? 0 : e.def.lowly ? 30 : 4)); if (t) g.cmdMove(rest, t.x, t.y, true); }
   }
 
   threat(blds, vills) {

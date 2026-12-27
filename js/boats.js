@@ -166,9 +166,11 @@ export function board(g, units, b) {
   const x = go.reduce((s, u) => s + u.x, 0) / go.length, y = go.reduce((s, u) => s + u.y, 0) / go.length; if (!b.order && !go.some((u) => off(b, u.x, u.y) < 6 && ground(g, b.x, b.y, u.owner, 3))) g.cmdMove([b], x, y);
   return go.length;
 }
+// Over the planks of a Boat Yard of their own: he stands at it on the land, the boat lies before it.
+const planks = (g, u, b) => g.active.some((w) => w.def.wharf && w.owner === u.owner && w.built && !w.dead && g.dist(u, w) < 1.5 && g.dist(b, w) < 3.5);
 export function goAboard(g, u, o, dt) {
   const b = g.byId.get(o.id); if (!b || !boards(u, b) || (b.guests || []).length >= b.def.room) { if (b && !b.dead) g.events.push({ type: 'noroom', owner: u.owner }); u.order = null; u.path = null; return; }
-  if (off(b, u.x, u.y) <= GRASP) { u.housed = true; u.order = u.path = u.swing = null; (b.guests = b.guests || []).push(u); return; }
+  if (off(b, u.x, u.y) <= GRASP || planks(g, u, b)) { u.housed = true; u.order = u.path = u.swing = null; (b.guests = b.guests || []).push(u); return; }
   if ((u.repathT -= dt) <= 0) { u.repathT = 1 + g.rnd() * 0.5; let best = null, bd = 1e9; for (const [x, y] of points(b)) { const p = ground(g, x, y, u.owner, 14), d = p && Math.hypot(p.x - x, p.y - y) * 3 + Math.hypot(p.x - u.x, p.y - u.y) * 0.2; if (p && d < bd) { bd = d; best = p; } } if (best && Math.hypot(best.x - u.x, best.y - u.y) > 0.4) g.pathTo(u, best); }
   if (u.path && u.pathI < u.path.length) { g.setAnim(u, 'walk'); if (g.follow(u, dt)) u.path = null; } else g.setAnim(u, 'idle'); // he waits on the bank for it
 }

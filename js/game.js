@@ -6,6 +6,7 @@ import { realmsOf, mayTrain, barred } from './kingdoms.js';
 import { serve } from './fortworks.js';
 import { MISSIONS } from './campaigns.js';
 import { LOT, stall, deal, settle, priceOf } from './market.js';
+import { cmdFish, facing, fishing, launch, mendBoats, navigable, stock, yardBar } from './dock.js';
 import { via, sail, apart, turnTo, lies, off, bow, reaches, battle, founder, paddle, boards, board, goAboard, land } from './boats.js'; import { GameMap, T_WATER, T_FORD, mulberry32 } from './map.js';
 import { pitch } from './camps.js';
 import { settle as villageOf } from './missions/village.js';
@@ -80,7 +81,7 @@ export class Game {
     ease(this, herds); if (!this.mission) inSight(this); // Easy: more in the stores and near the hall
     this.cleared = makeRoom(this.map, (m) => this.ents.some((e) => e.kind === 'unit' && m.x - e.x > -1.5 && m.y - e.y > -1.5 && m.x - e.x < 4 && m.y - e.y < 4)); // no crown before those who stand here from the start
     if (!this.mission && herds) this.herds.settle(); // deer and sheep, in open matches only
-    if (!this.mission) this.lore();
+    if (!this.mission) { stock(this); this.lore(); } // shoals of fish: js/dock.js
     this.updateFog();
   }
   // What everybody in a town knows without having gone there: where the nearest gold rock and the nearest quarry are. The ground round each
@@ -126,6 +127,7 @@ export class Game {
   }
   // Marks the ground a building or tree stands on as taken, or free again.
   stand(e, on) {
+    if (e.def.wet) return; // a shoal of fish: boats go over it
     const map = this.map, w = e.w || e.size, h = e.plan ? e.plan.length : e.h || e.size;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const x = e.tx + i, y = e.ty + j;
@@ -153,6 +155,7 @@ export class Game {
     if (def.w) { e.w = w; e.h = h; }
     if (def.plan) { e.look = alone ? 1 : 0; if (!alone) e.plan = def.plan; }
     if (def.sacred) { e.style = this.players[owner].age; e.count = def.count; } // stays as it was begun, whatever age follows
+    if (def.wharf) e.look = Math.max(0, facing(this.map, tx, ty)); // which way it looks out over the water
     this.stand(e, true);
     if (built) this.recomputePopCap(owner);
     return e;
@@ -263,13 +266,13 @@ export class Game {
   }
   canPlace(owner, type, tx, ty, unseen = false, alone = unseen) { // alone: the Royal Hall without its court, on its old plot. A battle that is laid out (unseen) names the corner of the hall itself, see addBuilding
     if (alone && BUILDINGS[type].plan) { for (let j = ty; j < ty + 4; j++) for (let i = tx; i < tx + 4; i++) if (!this.tileFree(owner, BUILDINGS[type], i, j, unseen)) return false; return true; }
-    const def = BUILDINGS[type], w = def.w || def.size, h = def.plan ? def.plan.length : def.h || def.size;
+    const def = BUILDINGS[type], w = def.w || def.size, h = def.plan ? def.plan.length : def.h || def.size; if (def.wharf) return !yardBar(this, owner, tx, ty);
     for (let j = ty; j < ty + h; j++) for (let i = tx; i < tx + w; i++) if (!(def.plan && def.plan[j - ty][i - tx] === ' ') && !this.tileFree(owner, def, i, j, unseen)) return false;
     return true;
   }
   // In words, for the player: what stands in the way of a building here.
   whyNot(owner, type, tx, ty, told) { // told: unseen ground whose nature is plain, since all round it is seen (js/render.js round)
-    const def = BUILDINGS[type], map = this.map, w = def.w || def.size, h = def.plan ? def.plan.length : def.h || def.size, bad = new Set();
+    const def = BUILDINGS[type], map = this.map, w = def.w || def.size, h = def.plan ? def.plan.length : def.h || def.size, bad = new Set(); if (def.wharf) return yardBar(this, owner, tx, ty) || 'Nobody can build there';
     for (let j = ty; j < ty + h; j++) for (let i = tx; i < tx + w; i++) {
       if ((def.plan && def.plan[j - ty][i - tx] === ' ') || this.tileFree(owner, def, i, j)) continue;
       const e = map.inside(i, j) && this.byId.get(map.occ[map.idx(i, j)]);
@@ -430,6 +433,7 @@ export class Game {
     for (const u of units) { if (this.mission && this.mission.aim && this.mission.aim(this, u, target.x, target.y)) continue; u.order = { t: 'attack', id: target.id }; u.path = null; u.repathT = 0; }
   }
   cmdGather(units, node) {
+    if (node.def.wet) { cmdFish(this, units, node); return; }
     const beast = this.herds.fair(node) && node.def.family; // the only animals people may take
     if (!beast && node.kind !== 'node' && node.kind !== 'building') return;
     for (const u of units) {
@@ -455,7 +459,7 @@ export class Game {
   shelterFor(u, going = null, far = 1e9) {
     let best = null, bd = 1e9;
     for (const b of this.active) {
-      if (b.owner !== u.owner || !this.shelters(b) || (b.guests ? b.guests.length : 0) + ((going && going.get(b.id)) || 0) >= b.def.room) continue;
+      if (b.owner !== u.owner || b.def.boat || !this.shelters(b) || (b.guests ? b.guests.length : 0) + ((going && going.get(b.id)) || 0) >= b.def.room) continue;
       const d = this.dist(u, b); if (d < far && d + (b.def.atk ? 0 : 4) < bd) { bd = d + (b.def.atk ? 0 : 4); best = b; }
     }
     return best;
@@ -569,6 +573,7 @@ export class Game {
   // The enemy he goes for by himself.
   foeFor(u) { return this.meant(u, this.foeNear(u)); }
   foeNear(u) {
+    if (u.def.fishes) return null; // it has no weapon
     if (u.vyuha && orders.lying(u)) return null; // he lies in wait
     if (this.tied(u) && u.stay && !u.order) { const t = this.findEnemyNear(u, Math.min(sight(this.players[u.owner], u.def), this.leash(u) + 2)); return t && this.within(u, t) && (!u.firm || this.steps(u) || this.dist(u, t) <= range(this.players[u.owner], u.def) + 0.05) ? t : null; }
     if (!u.firm) return this.mission || u.def.projectile || u.def.cls === 'villager' ? this.findEnemyNear(u, sight(this.players[u.owner], u.def)) : this.freeFoe(u, u.def.los);
@@ -640,7 +645,7 @@ export class Game {
   get lastAge() { return (this.mission && (this.mission.lastAge || (this.mission.village && this.players[0].age))) || AGE_MAX; } // no battle outgrows its own time
   readyToAdvance(owner) {
     if (this.players[owner].age >= this.lastAge) return false;
-    const has = new Set(this.active.filter((e) => e.kind === 'building' && e.owner === owner && e.built && !e.dead && e.def.trains && e.type !== 'town').map((e) => e.type));
+    const has = new Set(this.active.filter((e) => e.kind === 'building' && e.owner === owner && e.built && !e.dead && e.def.trains && e.type !== 'town' && !e.def.wharf).map((e) => e.type));
     return has.has('barracks') && has.size >= 2;
   }
   enterAge(owner, age) {
@@ -659,7 +664,7 @@ export class Game {
   placeBuilding(owner, type, tx, ty, builders) {
     const def = BUILDINGS[type], cost = this.costFor(owner, type);
     if ((def.age || 1) > this.players[owner].age) return 'Only from the ' + AGES[def.age].name + ' on';
-    const bar = barred(this, owner, type); if (bar) return bar;
+    const bar = barred(this, owner, type); if (bar) return bar; if (def.wharf && !navigable(this)) return this.mission ? 'Not in this battle' : 'No water here is broad enough for boats';
     if (this.mission && (def.sacred || (def.studies && !this.mission.learns) || (this.mission.builds && !this.mission.builds.includes(type)))) return 'Not in this battle'; // builds: what may be built in this battle; without it everything
     if (def.one && this.ents.some((e) => e.kind === 'building' && e.type === type && e.owner === owner && !e.dead)) return `You already have a ${def.name}`;
     if (def.sacred && this.wonderOf(owner)) return 'You already have a wonder';
@@ -702,6 +707,7 @@ export class Game {
       else if (e.kind === 'building') this.updateBuilding(e, dt);
       else if (e.kind === 'beast') this.herds.step(e, dt);
     }
+    if (!this.mission) mendBoats(this, dt);
     this.separate();
     this.updateProjectiles(dt);
     for (const c of this.corpses) c.t += dt;
@@ -849,6 +855,7 @@ export class Game {
       case 'guard': orders.guardStep(this, u, o, dt); break;
       case 'attack': this.doAttack(u, o, dt); break;
       case 'gather': this.doGather(u, o, dt); break;
+      case 'fish': fishing(this, u, o, dt); break;
       case 'board': goAboard(this, u, o, dt); break;
       case 'land': land(this, u, o.x, o.y); u.order = null; break;
       case 'enter': this.doEnter(u, o, dt); break;
@@ -1064,7 +1071,7 @@ export class Game {
   nearestAnyNode(x, y, maxD) {
     let best = null, bd = maxD;
     for (const e of this.ents) {
-      if (e.kind !== 'node' || e.dead) continue;
+      if (e.kind !== 'node' || e.dead || e.def.wet) continue;
       const d = Math.hypot(e.x - x, e.y - y);
       if (d < bd) { bd = d; best = e; }
     }
@@ -1163,6 +1170,7 @@ export class Game {
     return best;
   }
   spawn(b, type) {
+    if (b.def.wharf) { const u = launch(this, b, type); trained(this, u); return u; }
     // pick the free tile around the footprint closest to the rally point (or the front)
     const { x: tx, y: ty } = this.front(b);
     let best = null, bd = 1e9;
@@ -1341,7 +1349,7 @@ export class Game {
       for (let n = e.queue.length - 1; n >= 0; n--) this.cmdCancel(e, n);
       if (e.studies) dropAll(this, e); // what was being studied stops; the cost comes back like that of a queue
       this.recomputePopCap(e.owner); if (e.type === 'town' && e.built) this.hallFell(e.owner);
-      if ((e.type !== 'farm' || e.amount > 0) && !e.def.sacred && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, owner: e.owner, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, look: e.def.turns ? e.dir ?? 1 : e.def.plan ? e.look ?? e.id : e.id, age: e.style || this.players[e.owner].age, t: 0 });
+      if ((e.type !== 'farm' || e.amount > 0) && !e.def.sacred && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, owner: e.owner, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, look: e.def.turns ? e.dir ?? 1 : e.def.plan || e.def.wharf ? e.look ?? e.id : e.id, age: e.style || this.players[e.owner].age, t: 0 });
       if (e.type !== 'farm') this.events.push({ type: 'collapse', what: e.type, id: e.id, age: e.style || this.players[e.owner]?.age, built: !!e.built, sent: !!e.sent, by, x: e.x, y: e.y, owner: e.owner, size: e.w ? 2 : e.size });
     } else {
       this.stand(e, false);

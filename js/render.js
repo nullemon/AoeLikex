@@ -11,6 +11,7 @@ import { flora } from './flora.js';
 import { PICS } from './grove.js';
 import { engines, doused, tremble, hangs } from './fortworks.js';
 import { wakes, swimmer, goingDown, downFor, hull } from './boatview.js';
+import { shoal } from './dockview.js';
 import { fire, smoke, burst, cloud, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
 import { Using } from './using.js';
@@ -323,7 +324,7 @@ export class Renderer {
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
     if (this.life) this.life.shadows(ctx, game);
-    const aged = this.crowded(game); wakes(this, ctx, game, list);
+    const aged = this.crowded(game); for (const e of list) if (e.def && e.def.wet) shoal(this, ctx, e, game.time); wakes(this, ctx, game, list);
     for (const c of game.corpses) {
       if (UNITS[c.type].boat) { if (c.t < downFor && game.visibleAt(c.x, c.y)) goingDown(this, ctx, game, c); continue; }
       const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), A = this.sprites.man.units[c.type]?.anims, carried = !!A?.hurt && A.die?.[0] === A.hurt[0], fade = bones ? BONES_FADE : carried ? 0.5 : OLD_FADE, gone = bones ? BONES_GONE : carried ? 1.6 : OLD_GONE; // carried: a hero has no picture of a fall, only of the blow; he fades away at once and does not stand there over his blood
@@ -409,6 +410,7 @@ export class Renderer {
       else if (e.kind === 'strip') this.drawStrip(ctx, e);
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
       else if (e.kind === 'beast') { const f = this.life && this.life.picture(e); if (f) this.blit(ctx, f, e.sx, e.sy); } // deer and sheep: js/herds.js
+      else if (e.def.wet) continue; // a shoal lies under everything that floats: js/dockview.js
       else if (!this.using.draw(ctx, e, game.time)) this.blit(ctx, weather ? weather.tree(this.sprites.node(e), e) : this.sprites.node(e), e.sx, e.sy);
     }
 
@@ -1024,7 +1026,7 @@ export class Renderer {
     if (!bits.cells) return;
     // Plain marks, read at a glance: goods small, buildings square, people round, each side in its own colour, a star for a wonder.
     const u = Math.max(0.8, Math.min(1.5, this.mw / 260));
-    const goods = { berry: '#ff9a2e', stone: '#f4efe2', iron: '#ffd23e' };
+    const goods = { berry: '#ff9a2e', stone: '#f4efe2', iron: '#ffd23e', shoal: '#7fe3ff' };
     for (const e of game.ents) {
       if (e.kind !== 'node' || !goods[e.type] || !p.explored[Math.floor(e.y) * N + Math.floor(e.x)]) continue;
       const [x, y] = at(e); ctx.fillStyle = goods[e.type]; ctx.fillRect(x - u * 0.6, y - u * 0.6, u * 1.2, u * 1.2);

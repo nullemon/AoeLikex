@@ -25,12 +25,13 @@ export function wakes(R, ctx, game, list, dt) {
 // eight directions exist (<type>_h, for the boats most used) the one between is shown for a moment; where not, the new picture comes up through the old one.
 const TURN = 0.26, between = (a, b) => ((b - a + 8) % 8 === 1 ? a : (a - b + 8) % 8 === 1 ? b : -1);
 export function hull(R, ctx, game, e) {
-  const S = R.sprites, U = S.man.units, plain = e.anim === 'walk' || e.anim === 'idle', kin = e.def.art || e.type, laden = plain && e.guests && e.guests.length && U[kin + '_laden'] && S.there(kin + '_laden'), face = laden ? kin + '_laden' : e.type;
+  const S = R.sprites, U = S.man.units, plain = e.anim === 'walk' || e.anim === 'idle', own = U[e.type + '_laden'] || U[e.type + '_hurt'] || !e.def.art ? e.type : e.def.art, more = (k) => plain && U[own + k] && S.there(own + k) && own + k;
+  const hurt = e.hp < e.maxHp / 2 && more('_hurt'), laden = !hurt && ((e.guests && e.guests.length) || (e.carry && e.carry.n >= e.def.holds / 2)) && more('_laden'), kin = own, face = hurt || laden || e.type; // under half its health: torn sail, broken boards (<type>_hurt, where there is one)
   let q = last.get(e); if (!q) last.set(e, (q = { x: e.x, y: e.y, t: game.time, v: 0, way: 0 })); if (q.dir === undefined) q.dir = e.dir;
   if (q.dir !== e.dir) { q.from = q.dir; q.dir = e.dir; q.at = game.time; }
   const pic = (type, dir) => S.unitFrame(type, e.owner, dir, e.anim, e.animT, game.speedOf(e), e, game.time), since = q.from === undefined ? 9 : game.time - q.at, f = pic(face, e.dir);
   if (since >= 0 && since < TURN && plain) {
-    const k = between(q.from, e.dir), mid = !laden && k >= 0 && U[kin + '_h'] && S.there(kin + '_h') && pic(kin + '_h', k);
+    const k = between(q.from, e.dir), mid = !laden && !hurt && k >= 0 && U[kin + '_h'] && S.there(kin + '_h') && pic(kin + '_h', k);
     if (mid) { R.blit(ctx, mid, e.sx, e.sy); return f; }
     const old = pic(face, q.from), p = since / TURN; if (old) { R.blit(ctx, old, e.sx, e.sy); ctx.globalAlpha = p * p * (3 - 2 * p); R.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; return f; }
   }
