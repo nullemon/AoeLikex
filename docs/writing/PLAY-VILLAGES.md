@@ -2,7 +2,7 @@
 
 Khatoli, The Guests and Umrani were played with patch 20 on the newest version. By then the update was online, so everything from Diwani on was played on the newest online version (32825ed3) without the patch. The files of the points V1 to V11 were the same in it, so those points still stood. Medium, mouse and keyboard only, a slow hand: one order takes two to three seconds. Screen 1366 x 768. Up to three tries for each battle. The Stone was left out.
 
-This report grows after each battle. Points of PLAY-NEW.md and PLAY-BIG.md are not repeated.
+The report is complete: six battles and one open match. Points of PLAY-NEW.md and PLAY-BIG.md are not repeated.
 
 ## Results so far
 
@@ -14,6 +14,7 @@ This report grows after each battle. Points of PLAY-NEW.md and PLAY-BIG.md are n
 | Diwani, The First Year | won | 3 | 8:09 lost, 11:14 lost, 15:07 won | yes, at once | right |
 | Mahoba | won, but first counted as lost (V12) | 2 | 12:39 lost, 18:14 "never set out", from the saved game 19:02 won | yes, at once | right |
 | The Kings of the Forest | won | 2 | 13:46 lost, 12:14 won | yes, at once | right |
+| Open match, Kalinga against Utkala, all settings as offered, Medium | **won** | 1 | 33:56 | - | right |
 
 ## The worst points first
 
@@ -113,6 +114,18 @@ In this battle the army lives on "Grain for 3:55", and when it is gone the battl
 
 ![2280 food at the top, grain for 14 seconds at the left](played/vil-kings-grain.jpg)
 
+### V18. Open match: "Idle" finds the villagers only one at a time
+When a grove or a quarry is used up, all its people stop at once. At 13:48 the message said that 13 villagers had stopped work, and at 14:07 the button showed 15. Each press chooses one of them, and the next press the next. With a slow hand I needed until 19:15 to get them all back to work: five minutes in which up to a third of my people stood still. I helped myself by drawing a box around them, but they often stand among the houses, and then one catches working people too.
+**Better:** a second press, or a double click, on "Idle" chooses all who wait near the first one. "Army" already works like that, for 60 at a time.
+
+![15 villagers wait. The button chooses one](played/vil-open-idle.jpg)
+
+### V19. Open match: the end comes earlier than the panel says
+The panel says "Destroy all buildings of Utkala" to the last second. The match ended while two stores of Utkala still stood untouched, because the last of its people had fallen. The rule is good, nobody wants to hunt for an empty barn. The page explains it too: "Nobody is left to fight for Utkala." But the panel should name it, for example: "Destroy all buildings of Utkala, or leave nobody to fight for it."
+**Small:** on the same page Utkala has trained 113 soldiers and lost 114. For Kalinga it says 104 trained, but the kinds in the row below make 105.
+
+![33:49, seven seconds before the victory: two stores of Utkala still stand](played/vil-open-last.jpg)
+
 ### V15. Mahoba: villagers count as soldiers
 The panel says "Men left: 74. At least 5 must stay", but the army has 50. The other 24 are villagers and others who never march. So the number says nothing about the danger. For the way home it says "At least 23 must stay", and 19 of the 58 are villagers in the village.
 **Better:** count only those who march.
@@ -164,3 +177,39 @@ In my first try the army stood on the south shore of the lake, close to the town
 - **Every promised enemy?** Yes. All four kings had their men, the great king had 53, and at the end "the last men of the valley" really came down from the hills and fought.
 - **Tries:** two. The first was lost at 13:46 for want of grain (V17). In the second I sent the army to the first ring *before* the march began, and went from king to king without a rest. That saved almost three minutes: 12:14, with 1:36 of grain left. It is allowed, and it is a fine thing to find out, but only somebody who has lost once will find it.
 - **After the defeat:** the page says that the sacks are empty. That is clear. The advice is only right for somebody with few kings (V17).
+
+## The open match
+"The coast of Kalinga, 400 BCE", Kalinga against Utkala, all settings as the game offers them, Medium. **Won at the first try, after 33:56.**
+
+![The page of victory](played/vil-open-victory.jpg)
+
+**How it went**
+
+| Time | |
+|---|---|
+| 6:35 | Nagar Age reached |
+| 10:10 | first attack of Utkala, small. Ten soldiers beat it off, one villager fell |
+| 14:23 and 15:41 | two more attacks. My 18 soldiers became 13, the tower burned |
+| 14:32 | Kila Age reached. Utkala followed at 16:51 |
+| 19:44 | the big attack, with chariots, elephants and archers. The tower in the north-east fell, about twenty soldiers too. It was close |
+| 24:13 | Utkala reached the Shahi Age. I never did |
+| 24:42 | the last attack was stopped before my houses |
+| 26:05 | I went out myself with 55 soldiers, five of them elephants |
+| 28:55 | inside the town, round the open end of the wall |
+| 31:14 | the Royal Hall of Utkala fell |
+| 32:05 | "Only 6 buildings of Utkala are left" |
+| 33:56 | victory |
+
+**How it was won.** 35 villagers, 104 soldiers in all, 77 of them lost. Food was always short and wood was always left over. Selling wood in the Market and buying food with it was what made the second army possible. Eight elephants did the work in the enemy's town; only one of them fell.
+
+**What is good and should stay**
+- The attacks grow step by step. Each one could just be beaten off, and none came out of nowhere.
+- "Only 6 buildings of Utkala are left: destroy them to win", with blue squares on the dark map. That took away the long search at the end.
+- "The Royal Hall of Utkala is destroyed. Destroy the other buildings too: only then is the match won." It came at the right moment.
+- "The food here is used up... 10 villagers wait... Build Rice Fields" says what happened and what to do.
+- "No soldiers are chosen, but the Barracks. New people would walk to the enemy and gather there. Right click again if you want that." This saved me from a real mistake.
+- 34 minutes, and I never had to wait for anything.
+
+**What a slow hand notices**
+- The idle villagers (V18). This was the only thing that really cost me something.
+- For the first 26 minutes I did not know where Utkala was. Its men always came from the north, that was the only sign. For Medium one line after the first attack would help: "The scouts followed them: they came from the north."
