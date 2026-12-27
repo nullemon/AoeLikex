@@ -1,0 +1,78 @@
+diff --git a/js/missions/ashoka.js b/js/missions/ashoka.js
+index b8a0a12..c5a7a97 100644
+--- a/js/missions/ashoka.js
++++ b/js/missions/ashoka.js
+@@ -92,7 +92,7 @@ export const kalinga = {
+     this.stands(g, T, hall, say);
+ 
+     // new men for the city, from each building that still stands
+-    if (g.time > T.raiseAt && T.stand === undefined) { // once the streets are fought for, those who can still fight are in the three stands
++    if (g.time > T.raiseAt && (T.stand === undefined || g.time > Math.max(T.fought || 0, T.standAt || 0) + 540)) { // once the streets are fought for, those who can still fight are in the three stands; but whoever does not come back for nine minutes finds new men on the way against his camp
+       T.raiseAt = g.time + 30 / hard;
+       if (garrison.length < 30 * hard + 6 * Math.max(0, T.sallies - 6)) for (const b of g.ents.filter((e) => !e.dead && e.owner === 1 && MUSTER[e.type])) {
+         const kinds = MUSTER[b.type];
+@@ -103,7 +103,8 @@ export const kalinga = {
+       T.raised++;
+     }
+     // a sally against the camp
+-    if (T.stand !== undefined && mine(g, 0).some((u) => u.type !== 'villager' && into(u))) T.sallyAt = Math.max(T.sallyAt, g.time + 60); // nobody leaves the city while there is fighting in its streets
++    if (g.ents.some((u) => u.kind === 'unit' && !u.dead && u.type !== 'villager' && u.lastHit && g.time - u.lastHit < 3 && into(u))) T.fought = g.time; // when the streets were last fought in
++    if (T.stand !== undefined && g.time < (T.fought || 0) + 120 && mine(g, 0).some((u) => u.type !== 'villager' && into(u))) T.sallyAt = Math.max(T.sallyAt, g.time + 60); // nobody leaves the city while there is fighting in its streets
+     if (g.time > T.sallyAt && camp) {
+       T.sallyAt = g.time + (SALLY[g.difficulty] || 200); T.sallies++;
+       const go = garrison.filter((u) => u.post && u.stand === undefined && !u.def.hero && (!u.order || u.order.t === 'move')).sort((a, b) => b.id - a.id).slice(0, Math.round((5 + 2 * Math.min(3, T.sallies) + 5 * Math.max(0, T.sallies - 6)) * Math.min(1, hard)));
+@@ -154,6 +155,7 @@ export const kalinga = {
+       T.whole = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled).length; tell(g, S.say, true, at); return;
+     }
+     const last = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled), left = last.length; T.left = left;
++    if (g.time > Math.max(T.fought || 0, T.standAt || 0) + 80) { const near = own.filter((u) => into(u)); if (near.length) { if (T.goes !== T.stand) { T.goes = T.stand; tell(g, 'They have waited long enough. The people of the city come out against your army!', true, at); } for (const u of last) if (!(u.order && u.order.t === 'attack')) { const v = near.reduce((a, b) => (Math.hypot(a.x - u.x, a.y - u.y) < Math.hypot(b.x - u.x, b.y - u.y) ? a : b)); u.post = { x: v.x, y: v.y }; g.cmdMove([u], v.x, v.y, true); } } } // an army that only stands in the city is attacked: the battle does not stay open
+     if (left <= 3) { const near = own.filter((u) => into(u)); for (const u of last) if (near.length && !(u.order && u.order.t === 'attack')) { const v = near.reduce((a, b) => (Math.hypot(a.x - u.x, a.y - u.y) < Math.hypot(b.x - u.x, b.y - u.y) ? a : b)); u.post = { x: v.x, y: v.y }; g.cmdMove([u], v.x, v.y, true); } } // the last ones do not hide: nobody has to look for them
+     if (!T.more && left <= T.whole * 0.4) { T.more = 1; come(S.more, T.doors, true); T.left = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled).length; T.whole = T.left; tell(g, S.next, true, at); return; }
+     if (T.more && left === 0) {
+diff --git a/js/missions/pratap_sieges.js b/js/missions/pratap_sieges.js
+index be0041e..8149873 100644
+--- a/js/missions/pratap_sieges.js
++++ b/js/missions/pratap_sieges.js
+@@ -300,7 +300,7 @@ const isFruit = (x, y) => GLADES.some(({ at: [a, b] }) => FRUIT.some(([i, j]) =>
+ const COLUMN = [['rajput', 2], ['mughalhorse', 2], ['matchlockman', 2]], SWEEP = [2, 4, 5], OUT = spot(...forest.marks.Out);
+ 
+ // When both towns are free the soldiers of the smaller posts come once more. That he took back Mohi, Mandal and dozens of small posts is told; that their men gathered before Udaipur is ours.
+-const RALLY = [[{ mughalhorse: 5, swordsman: 6 }, 'The soldiers of the small posts have gathered on the plain. They want Udaipur back. Meet them before the town!'], [{ swordsman: 7, spearman: 5, matchlockman: 3 }, 'The men from Mohi and Mandal come behind them, on foot. These are the last!']], RALLIES = { easy: 0.8, standard: 1, hard: 0.95 }, RESTS = 28;
++const RALLY = [[{ mughalhorse: 5, swordsman: 6 }, 'The soldiers of the small posts have gathered on the plain. They want Udaipur back. Meet them before the town!'], [{ swordsman: 7, spearman: 5, matchlockman: 3 }, 'The men from Mohi and Mandal come behind them, on foot. These are the last!']], RALLIES = { easy: 0.8, standard: 1, hard: 0.95 }, RESTS = 28, WAITS = 170; // WAITS: seconds until the soldiers of a town that nobody attacks come out themselves
+ 
+ export const lasthunt = {
+   names: NAMES, flags: FLAGS, weather: 'haze', nobuild: true,
+@@ -384,8 +384,10 @@ export const lasthunt = {
+     }
+ 
+     // the two posts
++    // when nobody comes to take the towns, their soldiers come out and look for the Maharana, first those of Gogunda: the battle does not stay open
++    if (T.home && !T.free) { const k = [1, 0].find((n) => !T.posts[n].taken), q = T.posts[k], busy = foes.some((u) => u.hold !== undefined && u.lastHit && g.time - u.lastHit < 20); if (busy) T.still = g.time; else if (q && !q.out && g.time > Math.max(T.home, T.still || 0, ...T.posts.map((o) => o.taken || 0)) + WAITS) { q.out = g.time; for (const u of foes) if (u.hold === k) u.post = null; const h = spot(...HOLDS[k].at); ping(g, h); say(g, `Nobody has come to ${HOLDS[k].name}. Now its soldiers march out and look for the Maharana!`, true, h); } }
+     T.posts.forEach((p, k) => {
+-      if (p.taken) return; const men = foes.filter((u) => u.hold === k), h = spot(...HOLDS[k].at); guard(g, men, T.home ? 10 : 4.5);
++      if (p.taken) return; const men = foes.filter((u) => u.hold === k), h = spot(...HOLDS[k].at); if (p.out) { const w = P || soldiers(g, 0)[0]; for (const u of men) if (!u.order && w) { if (far(u, w) > 12) g.cmdMove([u], w.x + (u.id % 5) - 2, w.y + (u.id % 3) - 1, true); else hunt(g, [u]); } } else guard(g, men, T.home ? 10 : 4.5);
+       if (men.length > Math.max(1, p.n * 0.25)) return;
+       p.taken = g.time; for (const u of men) { u.post = null; u.fled = true; u.away = g.time + 12; }
+       for (const b of g.ents) if (b.kind === 'building' && b.owner === 1 && !b.dead && b.def.atk && far(b, h) < 12) g.kill(b);
+diff --git a/js/missions/shivaji_sixty.js b/js/missions/shivaji_sixty.js
+index b264a89..967339a 100644
+--- a/js/missions/shivaji_sixty.js
++++ b/js/missions/shivaji_sixty.js
+@@ -44,7 +44,7 @@ export const panhala1673 = {
+     for (const u of station(put(g, 'spearman', 1, INSIDE.x + 1, INSIDE.y + 1, many(g, 4), 4))) u.is = 'watch';
+     for (const u of station([...put(g, 'killedar', 1, HALL.x + 2, HALL.y + 2), ...put(g, 'guardsman', 1, HALL.x + 2, HALL.y + 3, many(g, 6), 4)])) u.is = 'house';
+     put(g, 'kondaji', 0, FOOT.x, FOOT.y); for (const u of put(g, 'trumpeter', 0, FOOT.x, FOOT.y + 1, 4, 4)) u.horn = u.single = 1; put(g, 'mavala', 0, FOOT.x, FOOT.y + 2, 16, 5);
+-    for (const u of soldiers(g, 0)) { u.maxHp = Math.round(u.maxHp * ({ easy: 1.35, hard: 1.2 }[g.difficulty] || 1)); u.hp = u.maxHp; } // sixty chosen men: on Easy and Hard they hold out longer
++    for (const u of soldiers(g, 0)) { u.maxHp = Math.round(u.maxHp * ({ easy: 1.35, standard: 1.25, hard: 1.35 }[g.difficulty] || 1)); u.hp = u.maxHp; } // sixty chosen men: they hold out longer than other men
+     g.task.n = soldiers(g, 1).length; mapped(g); hillstone(g); homes(g, [['storehouse', 40, 49], ['cistern', 54, 67], ['house', 60, 47], ['house', 66, 55]], 1);
+   },
+   sounds: ['tutari'],
+@@ -95,7 +95,7 @@ export const panhala1673 = {
+       else if (u.is === 'sleeps') { if (T.alarm && foes.some((v) => v.lastHit && g.time - v.lastHit < 2 && far(u, v) < (T.n ? 11 : 60))) { u.is = 'wakes'; u.wake = g.time + 3 + (u.id * 37) % 7; } else still(u); } // steel is heard far in the night
+       else if (u.is === 'wakes') { if (g.time > u.wake) { u.is = 'hunts'; u.order = null; } else still(u); }
+       else if (u.is === 'runs') { u.scanT = 3; if (far(u, INSIDE) < 5) { u.is = 'gate'; u.order = null; } else go(g, [u], { x: INSIDE.x + (u.id % 7) - 3, y: INSIDE.y + (u.id % 3) }); }
+-      else if (u.is === 'gate') { still(u); if (quiet > COUNT[g.difficulty]) { u.is = 'hunts'; u.fled = false; u.ready = 0; u.order = null; once('count', 'Somebody at the gate has counted us! They are coming back. Sound the trumpets again.', true); } }
++      else if (u.is === 'gate') { still(u); if (quiet > COUNT[g.difficulty] + (u.id % 4) * ({ easy: 24, standard: 24 }[g.difficulty] || 14)) { /* not all in the same second: first the boldest */ u.is = 'hunts'; u.fled = false; u.ready = 0; u.order = null; once('count', 'Somebody at the gate has counted us! They are coming back. Sound the trumpets again.', true); } }
+       else if (u.is === 'out') { T.open ||= g.time; u.scanT = 3; if (far(u, OUT) < 3.5) leave(g, u); else go(g, [u], OUT); }
+       else if (u.is === 'house') { if (!T.hall || g.time < T.hall) still(u); else { if (K) once('house', 'The commander has come out with his sword drawn. Send Kondaji Farzand’s swordsmen against him and his guard: trumpeters cannot fight.', true, K); hunt(g, [u], A.up ? A : null, 40); } }
+     }
