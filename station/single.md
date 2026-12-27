@@ -1,14 +1,33 @@
-# Works, but MEDIUM IS TOO EASY: the slow newcomer wins 57 of 60 matches on Medium and never loses one (3 still open after 60 minutes). That is 95%, more than the 9 of 10 the queue names as the limit. Everything else asked in points 1, 3 and 4 is as wanted.
+# NOT AS WANTED on three points: Medium is far too easy, nothing lies between Medium and Hard, and on Medium the rival never grows beyond 38 people. Everything else tested is as wanted.
 
-First part (points 1, 3 and 4), 27 December 2026. `claude/wizardly-curie-rkbddg` at `a65a7d3` as it is, without a patch (the three are merged). 136 jobs, no crash. Running now: points 2, 5, 6, 7 and the walls; then 8 and 9.
+27 December 2026. `claude/wizardly-curie-rkbddg` at `a65a7d3` (Version 65) as it is, without a patch. 225 jobs, no crash. The branch has newer settings for Medium since (`js/rivals.js` in 70fc12e and later) and `levels.patch` is announced (entry 28): **these are the numbers BEFORE those changes.**
 
-- **Medium is hardly harder than Easy for the newcomer.** Usual minute of the win 33.5 on Medium and 34.2 on Easy. On Easy 60 of 60 are won. The settings are `CALM` and `follow` in `js/rivals.js`.
-- **Wanted and kept:** on Medium at least one win in three seeds for every character and land (it is always two or three); on Easy at least two in three (always three); first blow on Medium never before minute 8.7 (wanted: not before 7).
-- **Doing nothing never wins,** on any level (15 matches, Ganges, seed 1).
-- **Not asked, but odd:** on Medium the rival does not finish somebody who does nothing: 4 of 5 such matches were still open after 60 minutes, though the rival had 26 to 32 people. On Easy he won all five, by minute 30 to 38; on Hard by minute 9 to 15. So Medium looks weaker than Easy there.
-- Point 1 `quick`: all 12 lines begin with `ok`.
+1. **Medium is too easy.** The slow newcomer wins 57 of 60 (3 open after 60 minutes, none lost), the ordinary player 15 of 15, usually at minute 19 (9 of the 15 before minute 20). Alone against two or three opponents (`against`, "meant to be hard") the newcomer still wins 12 of 12.
+2. **Between Medium and Hard there is a cliff.** The same ordinary player wins 15 of 15 on Medium and 0 of 15 on Hard (lost at minute 16 to 37). Wanted: some on Hard.
+3. **On Medium the rival stays tiny.** Its most people in a whole match: 28 to 36 against the newcomer, 29 to 38 against the ordinary player; on Hard 62 to 157. Left alone to grow for 80 minutes (`grow`), it stops at 33 (limit 100) and 36 (limits 200 and 300); wanted was about 85 of 100. Cause as I read it, not proved by a change: `follow` in `js/rivals.js` (`part: 0.62, least: 26`) ties its people to those of the player (`js/ai.js`, `people`). In `grow` two computers on Medium therefore wait for each other; but the matches above show the same with a player.
+4. **On Medium the rival does not finish somebody who does nothing:** 4 of 5 still open after 60 minutes. On Easy (minute 30 to 38) and Hard (minute 9 to 15) it wins all.
 
-Not tested so far: other limits than 200, other lands than Mewar, Punjab, Godavari and Kaveri (idle: Ganges), more than one opponent, and a real person's hand: the newcomer is the slow practice player of `tools/tests/single.mjs`.
+**As wanted:** point 1 `quick`, 12 lines ok; point 2 `lands`, no BAD line; first blow on Medium never before minute 8.6; on Easy 60 of 60 won; nobody wins by doing nothing; `blows at friends 0` in all 40 matches with several kingdoms; Hard grows to 100 of 100, 184 to 197 of 200, 270 to 290 of 300.
+
+**Matches with several kingdoms (newcomer; lands Punjab and Tungabhadra on Medium, Kaveri on Hard)**
+
+| Form | Level | Kingdoms | Won | Lost | Open after 60 | Minutes of the win |
+|---|---|---|---|---|---|---|
+| each for itself (`all`) | Medium | 3 | 6 of 6 | 0 | 0 | 38 to 51 |
+| each for itself (`all`) | Medium | 4 | 4 of 6 | 0 | 2 (Punjab, seeds 1 and 3) | 48 to 60 |
+| with an ally (`teams`) | Medium | 3 | 6 of 6 | 0 | 0 | 24 to 35 |
+| with an ally (`teams`) | Medium | 4 | 6 of 6 | 0 | 0 | 39 to 53 |
+| all against the player (`against`) | Medium | 3 | 6 of 6 | 0 | 0 | 39 to 56 |
+| all against the player (`against`) | Medium | 4 | 6 of 6 | 0 | 0 | 45 to 57 |
+| each for itself | Hard | 3, 4 | 0 of 2 | 2 | 0 | - |
+| with an ally | Hard | 3, 4 | 2 of 2 | 0 | 0 | 19, 32 |
+
+On how often matches against two at once stay open: none of 6; with three opponents, each for itself, 2 of 6.
+
+**Two Hard computers left alone:** none reached 80 minutes, every one ended by minute 35 to 47, 8 of 9 by the Wonder.
+
+**Not run yet:** walls (running), point 8 (time of one step with 300 people a side; needs a quiet laptop) and point 9 (`same`). `idle` with one land and one seed only; `ordinary` only on Narmada.
+
 
 ## The slow newcomer: 120 matches
 
@@ -45,7 +64,25 @@ Won of three seeds, by land:
 | horse | 3 of 3 | 3 of 3 | 3 of 3 | 2 of 3 |
 | elephant | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
 
-Not won: even Medium kaveri 1: open at 60 (rival's people 14); horse Medium kaveri 1: open at 60 (rival's people 23); builder Medium mewar 2: open at 60 (rival's people 8)
+Not won: even standard kaveri 1: open at 60 (rival's people 14); horse standard kaveri 1: open at 60 (rival's people 23); builder standard mewar 2: open at 60 (rival's people 8)
+
+## The ordinary player (Narmada): 30 matches
+
+| Rival | Level | won | lost | open | usual minute of the win (from, to) | first blow, earliest |
+|---|---|---|---|---|---|---|
+| even | Medium | 3 of 3 | 0 | 0 | 17.4 (15.6, 18.9) | 9.9 |
+| raider | Medium | 3 of 3 | 0 | 0 | 27.6 (27.4, 29.4) | 8.6 |
+| builder | Medium | 3 of 3 | 0 | 0 | 18.5 (17.7, 22.9) | 11.3 |
+| horse | Medium | 3 of 3 | 0 | 0 | 19.7 (18.5, 28.2) | 9.7 |
+| elephant | Medium | 3 of 3 | 0 | 0 | 17.2 (17, 22.9) | 10.9 |
+| **all** | Medium | 15 of 15 | 0 | 0 | 18.9 (15.6, 29.4) | 8.6 |
+| even | Hard | 0 of 3 | 3 | 0 | - | 7.5 |
+| raider | Hard | 0 of 3 | 3 | 0 | - | 5.6 |
+| builder | Hard | 0 of 3 | 3 | 0 | - | 11.3 |
+| horse | Hard | 0 of 3 | 3 | 0 | - | 7.5 |
+| elephant | Hard | 0 of 3 | 3 | 0 | - | 9.7 |
+| **all** | Hard | 0 of 15 | 15 | 0 | - | 5.6 |
+Not won: even hard narmada 2: lost at 26.5 (rival's people 126); even hard narmada 1: lost at 28.8 (rival's people 134); even hard narmada 3: lost at 29.4 (rival's people 130); raider hard narmada 3: lost at 15.8 (rival's people 59); raider hard narmada 1: lost at 35.3 (rival's people 138); raider hard narmada 2: lost at 36.5 (rival's people 157); builder hard narmada 1: lost at 25 (rival's people 150); horse hard narmada 1: lost at 25.9 (rival's people 140); builder hard narmada 3: lost at 28.1 (rival's people 127); builder hard narmada 2: lost at 30.8 (rival's people 130); elephant hard narmada 1: lost at 26.7 (rival's people 140); horse hard narmada 2: lost at 29.7 (rival's people 135); horse hard narmada 3: lost at 31.7 (rival's people 121); elephant hard narmada 3: lost at 27.2 (rival's people 118); elephant hard narmada 2: lost at 27.6 (rival's people 134)
 
 ## Nobody gives an order: 15 matches
 
@@ -69,4 +106,4 @@ Not won: even Medium kaveri 1: open at 60 (rival's people 14); horse Medium kave
 | horse | Hard | 0 of 1 | 1 | 0 | - | 7.8 |
 | elephant | Hard | 0 of 1 | 1 | 0 | - | 10 |
 | **all** | Hard | 0 of 5 | 5 | 0 | - | 6.5 |
-Not won: even Medium ganges 1: open at 60 (rival's people 27); builder Medium ganges 1: open at 60 (rival's people 27); horse Medium ganges 1: open at 60 (rival's people 26); elephant Medium ganges 1: open at 60 (rival's people 32)
+Not won: even standard ganges 1: open at 60 (rival's people 27); builder standard ganges 1: open at 60 (rival's people 27); horse standard ganges 1: open at 60 (rival's people 26); elephant standard ganges 1: open at 60 (rival's people 32)
