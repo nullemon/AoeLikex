@@ -1,0 +1,249 @@
+diff --git a/js/missions/durgavati.js b/js/missions/durgavati.js
+index e6e7e79d..8facd59f 100644
+--- a/js/missions/durgavati.js
++++ b/js/missions/durgavati.js
+@@ -6,7 +6,7 @@ import { T_FORD } from '../map.js';
+ import hills from '../lands/bazbahadur.js';
+ import valley from '../lands/narrai.js';
+ import gorge from '../lands/narrai2.js';
+-import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock, alive, atLeast, until, led } from './kit.js';
++import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock, alive, atLeast, until, led, manned, unmanned } from './kit.js';
+ import { many, far, begin, know, mapped, ping, spot, calm, off } from './pratap_land.js';
+ 
+ const NAMES = ['Garha', 'Malwa'], FLAGS = ['gondwana', 'malwa'];
+@@ -231,7 +231,7 @@ export const narrai = {
+       for (const u of own) { const d = u.type !== 'durgavati' && far(u, MOUTH) < 8 ? onHeight(u.type) : UNITS[u.type]; if (u.def !== d) u.def = d; } // where it is narrow, only a few of them can fight at a time
+       const theirs = foes.some((u) => !u.fled && far(u, MOUTH) < 6), ours = own.some((u) => far(u, MOUTH) < 9); T.alone = theirs && !ours ? (T.alone || 0) + dt : 0;
+       if (T.alone > ALONE) return done('mouth', 'defeat');
+-      if (g.time > T.held + EVENING) return done('won', 'victory');
++      if (manned(g, foes.filter((u) => u.back && !u.fled)) && g.time > T.held + EVENING) return done('won', 'victory'); if (g.time > T.held + EVENING) unmanned(g, 'the gorge');
+     } else if (g.time > GUNS[g.difficulty]) return done('guns', 'defeat');
+     if (own.length < 6) return done('men', 'defeat');
+   },
+diff --git a/js/missions/hammir.js b/js/missions/hammir.js
+index 60d526f6..7751204b 100644
+--- a/js/missions/hammir.js
++++ b/js/missions/hammir.js
+@@ -6,7 +6,7 @@ import rock from '../lands/ranthambore.js';
+ import hills from '../lands/hinduvat.js';
+ import siege from '../lands/stone.js';
+ import ran from '../lands/lastgate.js';
+-import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock } from './kit.js';
++import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock, manned, unmanned } from './kit.js';
+ import { T_DIRT, T_WATER, T_FORD } from '../map.js';
+ import { cheer, many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
+ 
+@@ -532,7 +532,7 @@ export const lastgate = {
+ 
+     const done = (end, over) => { T.end = end; g.over = over; };
+     if (!H) return done('king', 'defeat'); if (!hall) return done('hall', 'defeat');
+-    if (T.wet && g.time > T.wet + 7) return done('won', 'victory');
++    const held = manned(g, foes.filter((u) => u.storms)); if (T.wet && g.time > T.wet + 7) { if (held) return done('won', 'victory'); unmanned(g, 'the gate'); }
+   },
+ 
+   rings(g) {
+diff --git a/js/missions/kit.js b/js/missions/kit.js
+index b6782fbd..aeafcbaa 100644
+--- a/js/missions/kit.js
++++ b/js/missions/kit.js
+@@ -38,6 +38,12 @@ export const led = (g) => (g.task.led ||= mine(g, 0).some((u) => u.order && u.or
+ export const say = (g, text, bad, at) => g.events.push({ type: 'say', text, bad, x: at?.x, y: at?.y }); // at: the place it speaks of; a click on the message or the space key leads there
+ export const outside = (u) => !u.housed; // whoever is inside a house (js/game.js, stays) lives and counts, but holds no place, digs nothing and reaches nothing
+ export const lives = (u) => u && !u.dead && !u.fled;
++// A place that has to be held until an hour has come is not held from inside the houses. Asked in every step: false as long as more than two in five sit inside, and for 20 seconds after that, while there is still an enemy who came for the place.
++export function manned(g, foes) {
++  const T = g.task, men = soldiers(g, 0); if (men.filter((u) => u.housed).length > men.length * 0.4) T.sat = g.time;
++  return T.sat === undefined || !foes.length || (g.time > T.sat + 20 && (!T.sitting || foes.length < men.length)); // sitting: they sat there when the hour came; then the enemy must be driven back first
++}
++export function unmanned(g, what) { if (!(g.time < (g.task.sitting || 0))) { g.task.sitting = g.time + 45; say(g, `The men sit in the houses, and nobody holds ${what}. Bring them out!`, true); } }
+ export const soldiers = (g, o) => mine(g, o).filter((u) => u.type !== 'villager' && !u.fled);
+ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+ const note = (g, key, first) => ((g.task ??= {})[key] ??= { t0: g.time, ...first });
+diff --git a/js/missions/pratap_sieges.js b/js/missions/pratap_sieges.js
+index 6a521520..14332273 100644
+--- a/js/missions/pratap_sieges.js
++++ b/js/missions/pratap_sieges.js
+@@ -1,6 +1,6 @@
+ // Three chapters of Maharana Pratap: Chittor (1), Kumbhalgarh (5) and The Last Hunt (7). Facts and sources: docs/campaigns.md, section 5. The others are in pratap.js.
+ // In all of them people without arms (masons, families, drivers) are never a target, and oxen run off unharmed.
+-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, hold, retreat, alive, atLeast } from './kit.js';
++import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, hold, retreat, alive, atLeast, manned, unmanned } from './kit.js';
+ import plateau from '../lands/chittor.js';
+ import ridges from '../lands/kumbhalgarh.js';
+ import forest from '../lands/lasthunt.js';
+@@ -108,7 +108,7 @@ export const chittor = {
+       ping(g, at); say(g, `Men are gathering at the ${TRENCHES[k].name} trench. They will attack the wall.`, true);
+     }
+     const storm = foes.filter((u) => u.storm);
+-    if (S.dark) for (const u of storm) { const at = spot(...TRENCHES[u.id % 2].mouth); if (far(u, at) < 7) leave(g, u); else if (!near(g, 0, u, 3).length) go(g, [u], at); } else hunt(g, storm);
++    const held = manned(g, storm); if (S.dark && !held) { unmanned(g, 'the wall'); hunt(g, storm); } else if (S.dark) for (const u of storm) { const at = spot(...TRENCHES[u.id % 2].mouth); if (far(u, at) < 7) leave(g, u); else if (!near(g, 0, u, 3).length) go(g, [u], at); } else hunt(g, storm);
+     // whoever goes out by day meets the horsemen of the camp
+     const bold = soldiers(g, 0).filter((u) => fromFort(u) > 8);
+     if (!S.dark && bold.length > 3 && g.time > (T.ride || 0)) {
+@@ -137,7 +137,7 @@ export const chittor = {
+     if (H.lost && !T.end) T.end = 'hall';
+     if (!hall) T.end = 'hall';
+     if (S.n >= NIGHTS && !T.ever) T.end = 'hall'; // nobody was ever sent to mend the wall: it is not held by luck
+-    if (T.end === 'hall') g.over = 'defeat'; else if (!J && !P) { T.end = 'captains'; g.over = 'defeat'; } else if (S.n >= NIGHTS) g.over = 'victory';
++    if (T.end === 'hall') g.over = 'defeat'; else if (!J && !P) { T.end = 'captains'; g.over = 'defeat'; } else if (S.n >= NIGHTS && held) g.over = 'victory';
+   },
+ 
+   tasks(g) {
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index 1de5712e..20d45ade 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -271,6 +271,9 @@ export const gagron = {
+     const T = g.task, S = hero(g, 'sanga', 'Maharana Sanga'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
+     const own = soldiers(g, 0), foes = soldiers(g, 1), M = foes.find((u) => u.lord), done = (end, over) => { T.end = end; g.over = over; };
+     if (!M) return done('dead', 'defeat'); if (!S) return done('king', 'defeat');
++    if (T.s !== 'alone' && !g.ents.some((b) => b.kind === 'building' && b.owner === 0 && !b.dead && !b.fled && b.def.trains) && T.fell === g.stats[1].lost) { // the village is gone and nobody strikes back: he would only be hunted round and round
++      T.none = (T.none || 0) + dt; if (T.none > (own.length < 2 ? 30 : 150) && !T.nobody) { T.nobody = T.none; say(g, own.length < 2 ? 'Maharana Sanga has no soldiers left.' : 'The village has fallen, and nobody strikes back. Attack them, or the day is lost!', true); } if (T.nobody && T.none > T.nobody + 90) return done('men', 'defeat');
++    } else { T.none = T.nobody = 0; T.fell = g.stats[1].lost; }
+     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'They have only just arrived, and their horses are still wet. Attack them now, before they have rested.'); ping(g, MAHMUD); }
+     if (T.said < 2 && g.time > 22) { T.said = 2; say(g, 'The general from Gujarat wants to wait. The Sultan does not.'); }
+ 
+@@ -338,7 +341,7 @@ export const gagron = {
+   },
+ 
+   truth: '<b>What happened at Gagron:</b> Maharana Sanga won. Mahmud attacked at once with tired men, against the advice of the general from Gujarat. At the end he charged with only ten riders, and was taken covered with wounds. The Maharana took him to his own tent, had him nursed, and brought him to Chittor. After some months, most say three or six, he sent him home with an escort. Mahmud gave up his crown cap and golden belt and, it is said, a son as hostage. A history from Gujarat thinks that the Maharana was so gentle because he feared the neighbouring sultans. Others praised him. He kept a large part of Malwa.',
+-  ending: (g) => (g.over === 'victory' ? ['Gagron', 'Sultan Mahmud was a prisoner, and he was alive. The Maharana had him carried to his own tent, and his wounds were dressed.'] : [g.task.end === 'dead' ? 'Sultan Mahmud is wounded' : 'Maharana Sanga is wounded and carried away', 'This was not the day that the Maharana wanted. A king struck down leaves a feud behind, and a wounded Maharana leaves Mewar without its leader.']),
++  ending: (g) => (g.over === 'victory' ? ['Gagron', 'Sultan Mahmud was a prisoner, and he was alive. The Maharana had him carried to his own tent, and his wounds were dressed.'] : g.task.end === 'men' ? ['The day is lost', 'The village had fallen, and nobody struck back. The Maharana rode home to Chittor, and Sultan Mahmud kept the field.'] : [g.task.end === 'dead' ? 'Sultan Mahmud is wounded' : 'Maharana Sanga is wounded and carried away', 'This was not the day that the Maharana wanted. A king struck down leaves a feud behind, and a wounded Maharana leaves Mewar without its leader.']),
+ };
+ 
+ // ================================================================ 4. Bayana, February 1527. Two enemies who must not meet: the garrison in the fort, and Babur's riders on the roads. All you see of them is dust.
+diff --git a/js/missions/shivaji_hills.js b/js/missions/shivaji_hills.js
+index e1effc1e..2c042e2e 100644
+--- a/js/missions/shivaji_hills.js
++++ b/js/missions/shivaji_hills.js
+@@ -13,6 +13,8 @@ const TENTS = [[-4, -3], [4, -4], [-4, 5]];
+ const REACH = 6.6, onBend = (g, h) => soldiers(g, 1).filter((u) => far(u, h.bend) < REACH).length; // how far the stones of a heap strike round its bend, and how many soldiers stand there
+ 
+ const FULL = { easy: 1, standard: 1.25, hard: 1.12 }; // how full the attacks are: without the stones they must be too much for him
++const DAYLIGHT = 600; // seconds after the last attack until it is evening: by then their camp must be burnt
++
+ export const purandar = {
+   HEAPS, // for the practice players
+   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
+@@ -69,10 +71,13 @@ export const purandar = {
+     if (last) for (const b of g.ents) if (b.type === 'camp' && !b.dead) { // a torch needs a quiet moment
+       const by = near(g, 0, b, 4).length && !near(g, 1, b, 5).length; b.fire = by ? (b.fire || 0) + dt : 0; if (b.fire > 4) { b.fled = false; g.kill(b); T.burnt++; ping(g, b); if (T.burnt < TENTS.length) say(g, 'The tent burns.'); }
+     }
++    if (last && T.burnt < TENTS.length) { // the camp has to be burnt before it is evening: whoever stays on the hill, or in the houses, leaves it to them
++      T.last ||= g.time; const left = T.last + DAYLIGHT - g.time; if (!T.late && left < DAYLIGHT / 2) { T.late = 1; say(g, 'It will be evening in five minutes. Burn their camp before that, or they stay at the foot of the hill.', true); ping(g, CAMP); } else if (T.late === 1 && left < 60) { T.late = 2; say(g, 'One minute more, then it is evening, and their camp still stands!', true); }
++    }
+     const alone = near(g, 1, FORT, 5).length && !near(g, 0, FORT, 7).length; T.held = alone ? T.held + dt : 0;
+     if (alone && !T.warned) { T.warned = 1; say(g, 'They are in the fort! Drive them out!', true); } else if (!alone) T.warned = 0;
+     mend(g);
+-    if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.held > 20) { T.end = 'fort'; g.over = 'defeat'; } else if (us.length < 4) { T.end = 'spent'; g.over = 'defeat'; } else if (T.burnt >= TENTS.length) { T.end = 'burnt'; g.over = 'victory'; }
++    if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.held > 20) { T.end = 'fort'; g.over = 'defeat'; } else if (us.length < 4) { T.end = 'spent'; g.over = 'defeat'; } else if (T.burnt >= TENTS.length) { T.end = 'burnt'; g.over = 'victory'; } else if (T.last && g.time > T.last + DAYLIGHT) { T.end = 'evening'; g.over = 'defeat'; }
+   },
+   acts(g) { return HEAPS.flatMap((h, k) => (g.task.heaps[k] && near(g, 0, h.at, 3).length ? [{ key: 'heap' + k, label: `Stones on the ${h.name} bend: ${onBend(g, h)} there` }] : [])); },
+   rings: (g) => HEAPS.flatMap((h, k) => (g.task.heaps[k] ? [{ x: h.bend.x, y: h.bend.y, r: REACH, bad: onBend(g, h) > 7 }] : [])), // where the stones of each heap strike: red when the bend is full
+@@ -86,7 +91,7 @@ export const purandar = {
+ 
+   tasks(g) {
+     const T = g.task, S = mine(g, 0, 'shivaji')[0], out = [], left = T.heaps.filter(Boolean).length, last = T.wave === WAVES.length && T.beaten;
+-    if (last) out.push(`Burn the camp at the foot of the hill: ${T.burnt} of ${TENTS.length} tents`, 'Men beside a tent set it on fire', 'It takes 4 s, with no enemy near');
++    if (last) out.push(`Burn the camp at the foot of the hill: ${T.burnt} of ${TENTS.length} tents`, 'Men beside a tent set it on fire', 'It takes 4 s, with no enemy near', { text: `Evening in ${clock(Math.max(0, (T.last ?? g.time) + DAYLIGHT - g.time))}`, bad: T.late > 0 });
+     else if (left && T.wave && !T.beaten) { const full = HEAPS.map((h, k) => (T.heaps[k] ? onBend(g, h) : 0)), k = full.indexOf(Math.max(...full)); if (full[k]) out.push({ text: `Soldiers on the ${HEAPS[k].name} bend: ${full[k]}`, bad: full[k] > 7 }); }
+     else { out.push({ text: `Beat back the attacks: ${T.wave - (T.beaten || !T.wave ? 0 : 1)} of ${WAVES.length}`, bar: (T.wave - (T.beaten || !T.wave ? 0 : 1)) / WAVES.length }); if (!T.wave || T.beaten) out.push(`The next attack in ${clock(Math.max(0, T.next - g.time))}`); out.push(left ? `Heaps of stones left: ${left}. Each works once` : 'The stones are used up'); const alone = HEAPS.filter((h, k) => T.heaps[k] && !near(g, 0, h.at, 3).length).length; if (alone) out.push({ text: alone === 1 ? 'One heap has nobody beside it: send a man there' : `${alone} heaps have nobody beside them: send a man to each`, bar: 1, bad: true }); }
+     if (T.held) out.push({ text: 'They hold the fort!', bar: T.held / 20, bad: true });
+@@ -97,7 +102,7 @@ export const purandar = {
+   truth: '<b>What happened at Purandar in 1648:</b> while Shivaji Maharaj’s father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar. It could not drive Shivaji Maharaj out. So the poet of his own court tells it. How the fight went, hour by hour, is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours. How the Maharaj had got Purandar is told in more than one way: one story says that three brothers who kept the fort were quarrelling, and that he was called in, locked up all three and kept the place himself. Two later chronicles say that he gave the younger brothers land elsewhere. Why his father was arrested is disputed. The chronicles of Bijapur say that he had disobeyed orders in the south. A Maratha book written more than a hundred and fifty years later says that it was because of his son.',
+   ending(g) {
+     if (g.over === 'victory') return ['Purandar is held', `Their camp was empty. ${g.stats[0].lost} of the Maharaj’s men were dead. The others carried new stones up the hill.`];
+-    return { fort: ['Purandar is lost', 'Bijapur’s flag went up over the gate. The Maharaj slipped away over the rocks with those who could still walk.'], spent: ['The path is open', 'Too few men were left to close it.'] }[g.task.end] || ['Shivaji Maharaj is wounded and carried away', 'His men carried him away over the rocks. Without him nobody held the path.'];
++    return { fort: ['Purandar is lost', 'Bijapur’s flag went up over the gate. The Maharaj slipped away over the rocks with those who could still walk.'], spent: ['The path is open', 'Too few men were left to close it.'], evening: ['Their camp still stands', 'All three attacks were beaten, but nobody went down the hill. In the evening the soldiers of Bijapur sat round their fires as before.'] }[g.task.end] || ['Shivaji Maharaj is wounded and carried away', 'His men carried him away over the rocks. Without him nobody held the path.'];
+   },
+ };
+ 
+diff --git a/js/missions/shivaji_rain.js b/js/missions/shivaji_rain.js
+index 43b2cb7c..1c013716 100644
+--- a/js/missions/shivaji_rain.js
++++ b/js/missions/shivaji_rain.js
+@@ -1,5 +1,5 @@
+ // Shivaji, chapters 4 to 6: Out of Panhala, The Pass and Chakan, all in the rains of 1660. Facts and sources: docs/campaigns.md, section 6.
+-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast, until } from './kit.js';
++import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast, until, manned, unmanned } from './kit.js';
+ import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
+ import { NAMES, FLAGS, begin, tiles, ramparts, hillstone, homes, march, quarter, tough } from './shivaji_land.js';
+ import { UNITS } from '../data.js';
+@@ -286,7 +286,7 @@ export const chakan = {
+     hunt(g, foes.filter((u) => u.storm)); guard(g, foes.filter((u) => u.post && u.type !== 'siegegun'), 8);
+ 
+     const alone = near(g, 1, HEART, 6).length > 2 && !near(g, 0, HEART, 8).length; T.lost = alone ? T.lost + dt : 0; mend(g);
+-    if (!F) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.lost > 15) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < T.n / 4) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = 'held'; g.over = 'victory'; }
++    if (!F) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.lost > 15) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < T.n / 4) { T.end = 'spent'; g.over = 'defeat'; } else if (manned(g, foes.filter((u) => u.storm)) && g.time > END) { T.end = 'held'; g.over = 'victory'; } else if (g.time > END) unmanned(g, 'the fort');
+   },
+   acts(g) { const T = g.task; return !T.inner && !T.blown && T.told && near(g, 0, TOWER, 6).length >= 4 ? [{ key: 'inner', label: 'Build a second wall' }] : []; },
+   act(g, key) { const T = g.task; if (key !== 'inner' || T.inner || T.blown || near(g, 0, TOWER, 6).length < 4) return; T.inner = 'work'; say(g, 'Your men tear down two houses and drag the beams behind the tower. Leave them there until it is done.'); },
+diff --git a/js/missions/shivaji_storm.js b/js/missions/shivaji_storm.js
+index 7e2a565a..6601a735 100644
+--- a/js/missions/shivaji_storm.js
++++ b/js/missions/shivaji_storm.js
+@@ -1,5 +1,5 @@
+ // Shivaji, the second part: The Storm. Purandar once more (1665). Facts and sources: docs/campaigns.md, section 6.
+-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, alive, atLeast } from './kit.js';
++import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, alive, atLeast, manned, unmanned } from './kit.js';
+ import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
+ import { begin, tiles, ramparts, hillstone, homes, tough } from './shivaji_land.js';
+ import hill from '../lands/purandar1665.js';
+@@ -100,7 +100,7 @@ export const purandar1665 = {
+ 
+     if (!B && !T.alone) { T.alone = g.time; say(g, 'Murarbaji Deshpande is wounded and carried away. Nobody opens the gate. The soldiers of the fort fight on without him.', true); }
+     const theirs = near(g, 1, FORT, 5).length > 2 && !near(g, 0, FORT, 7).length; T.lost = theirs ? T.lost + dt : 0; mend(g);
+-    if (T.lost > 12) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < least(g)) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = T.alone ? 'without' : 'terms'; g.over = 'victory'; }
++    if (T.lost > 12) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < least(g)) { T.end = 'spent'; g.over = 'defeat'; } else if (manned(g, foes.filter((u) => u.storm)) && g.time > END) { T.end = T.alone ? 'without' : 'terms'; g.over = 'victory'; } else if (g.time > END) unmanned(g, 'the fort');
+   },
+ 
+   acts(g) { const T = g.task, B = mine(g, 0, 'murarbaji')[0]; return !T.sortie && T.set && B && near(g, 0, B, 8).length >= 13 ? [{ key: 'sortie', label: 'The great attack' }] : []; },
+diff --git a/js/nexttime.js b/js/nexttime.js
+index 1fc2ec7a..289bfe76 100644
+--- a/js/nexttime.js
++++ b/js/nexttime.js
+@@ -41,7 +41,7 @@ const TIPS = {
+   // Maharana Sanga
+   khatoli: { king: (g) => (g.task.wave > 3 ? 'when the Sultan himself comes, keep Maharana Sanga a little behind the line. Let the whole army rest at the banner before that, and let nobody ride out alone.' : stay('Maharana Sanga')) },
+   dholpur: { king: stay('Maharana Sanga'), joined: 'strike the first camp at once, and go on to the next before its drum wakes up. When the generals have agreed, they come together.' },
+-  gagron: { dead: 'when Sultan Mahmud stands alone, lead all the men out of the ring and send only Maharana Sanga to him.', king: `${stay('Maharana Sanga')} He rides to the Sultan only at the end.` },
++  gagron: { dead: 'when Sultan Mahmud stands alone, lead all the men out of the ring and send only Maharana Sanga to him.', king: `${stay('Maharana Sanga')} He rides to the Sultan only at the end.`, men: 'attack while they are still tired, and keep training soldiers.' },
+   bayana: { king: stay('Maharana Sanga'), in: 'keep the horsemen in the middle, between the four roads, and send them at once to the road where dust rises.' },
+   khanwa: { king: 'keep Maharana Sanga behind the spearmen, and away from the front of the wagons.', noble: 'keep Raj Rana Ajja of the Jhalas behind the spearmen and out of reach of the guns.', time: 'beat one wing with the whole army first. Then ride round the wagons and take the guns from behind.' },
+   // Rani Durgavati
+@@ -65,7 +65,7 @@ const TIPS = {
+   dewair: { fallen: stay('Maharana Pratap'), prince: stay('Prince Amar Singh'), late: 'ride on to the next post as soon as one is taken. Put riders beside its beacon first.' },
+   lasthunt: { fallen: stay('Maharana Pratap'), camp: 'press “Move camp” while the smoke is still thin, before a column turns towards the tents.' },
+   // Chhatrapati Shivaji Maharaj
+-  purandar: { fallen: 'keep Shivaji Maharaj at the top, inside the fort.', fort: 'leave spearmen in the fort when others go down the hill.', spent: 'leave one man beside each heap of stones, and roll it down when the bend below is full of soldiers. The others stay at the top.' },
++  purandar: { fallen: 'keep Shivaji Maharaj at the top, inside the fort.', fort: 'leave spearmen in the fort when others go down the hill.', spent: 'leave one man beside each heap of stones, and roll it down when the bend below is full of soldiers. The others stay at the top.', evening: 'after the third attack lead everybody down the hill, and put men beside each tent.' },
+   pratapgad: { fallen: 'leave some men with Shivaji Maharaj. When the enemies from Wai climb the path, take him back into the fort.', spent: 'bring all five bands to different sides of the camp first, and only then press “Fire the signal gun”.' },
+   kolhapur: { fallen: 'keep Shivaji Maharaj away from the elephants in the centre, and ride at the wings.', spent: 'strike a wing from the side, ride away at once, and let the horses rest before the next charge.', evening: 'begin with the wings early, one straight after the other. A beaten wing forms again after a minute.' },
+   panhala: { caught: (g) => (g.task.road ? 'on the road to Vishalgad let the palanquin of Shivaji Maharaj wait behind the soldiers until they have beaten the riders.' : 'send the palanquin of Shiva Kashid out by the western gate first, and Shivaji Maharaj only when the riders follow it. Keep his soldiers round him with Guard.'), dawn: 'bring Shivaji Maharaj out as soon as the riders follow the other palanquin, and go on whenever it pours.' },
+diff --git a/tools/tests/lasthide.mjs b/tools/tests/lasthide.mjs
+new file mode 100644
+index 00000000..843fa745
+--- /dev/null
++++ b/tools/tests/lasthide.mjs
+@@ -0,0 +1,21 @@
++// node tools/tests/lasthide.mjs <battle> [easy|standard|hard] [seconds] [seed]: a battle is played well until so many seconds (default 90) before its victory. From there on everybody goes into the houses, and nothing else is done.
++// Beside it the same with nobody going in and no order given (stand). in: must not be won where the field has to be held until an hour has come. LIMIT=<seconds> (default 3600), READY=<seconds>.
++import { readdirSync } from 'node:fs';
++import { Game } from '../../js/game.js';
++import { summon, find } from '../../js/campaigns.js';
++const [id, difficulty = 'standard', secs = '90', seed = '1'] = process.argv.slice(2), LIMIT = +(process.env.LIMIT || 3600); await summon(id);
++let robot = null; for (const f of [`${find(id).campaign.id}_play.mjs`, ...readdirSync(new URL('.', import.meta.url)).filter((q) => q.endsWith('_play.mjs') && q !== 'village_play.mjs' && q !== 'levels_play.mjs')]) { try { const m = await import(`./${f}`); if (m.PLAY && m.PLAY[id]) { robot = m; break; } } catch { /* not this one */ } }
++const men = (g) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === 0);
++function play(until, then) {
++  const g = new Game({ seed: +seed, difficulty, mission: id }); let n = 0;
++  while (!g.over && g.time < LIMIT) {
++    g.tick(1 / 30); g.events.length = 0; n++;
++    if (g.time < until) { if (n % 45 === 0) robot.PLAY[id](g, robot.GOOD[id][0], robot.men ? robot.men(g, 0) : men(g)); if (g.task.village && g.task.village.t0 === null && g.time > (+process.env.READY || { easy: 500, standard: 370, hard: 280 }[difficulty])) g.mission.act(g, 'village'); }
++    else if (then === 'in' && n % 150 === 0) g.cmdEnter(men(g).filter((u) => !u.housed && g.walksIn(u) && !(u.order && u.order.t === 'enter')));
++  }
++  return g;
++}
++const foes = (g) => g.ents.filter((e) => e.kind === 'unit' && e.owner === 1 && !e.dead && !e.fled && !e.base); const say = (g) => `${g.over || 'NO END'} ${g.task.end || ''} ${(g.time / 60).toFixed(1)} min, men ${men(g).length}, inside ${men(g).filter((u) => u.housed).length}, foes ${foes(g).length}, ${g.stats[1].lost} dead`;
++const a = play(1e9), W = a.time; if (a.over !== 'victory') { console.log(id, difficulty, 'the good player:', say(a)); process.exit(0); }
++if (!a.ents.some((e) => e.kind === 'building' && e.owner === 0 && a.shelters(e) && e.def.room)) { console.log(id, difficulty, 'no house of its own at the end'); process.exit(0); }
++const stand = play(W - +secs, 'stand'), hid = play(W - +secs, 'in'); console.log(id, difficulty, hid.over === 'victory' ? 'WON INSIDE' : 'ok', '| good:', say(a), '| stand:', say(stand), '| in:', say(hid));

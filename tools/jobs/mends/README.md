@@ -20,3 +20,14 @@ Made against the coming release: `claude/wizardly-curie-rkbddg` (9c3d40c) with `
 
 ## Into the houses
 - `inside.patch` (base 634f2d57): in campaign battles too a right click on an own finished house, hall or tower, or the button Go inside, sends people in, the leader as well, also when he rides. Come out brings them out. In a battle those inside stay on the list of people with the number of their house, so no battle ever thinks that its leader is gone; they hold no place and reach nothing from there. Test: tools/tests/inside.mjs.
+
+### `inside_2.patch` (base 03f3b1a9)
+
+- A place that has to be held until an hour has come (Chakan, Purandar 1665, Chittor, the gorge of Narrai, the last gate of Ranthambore) is not held from inside the houses: `manned()` and `unmanned()` in js/missions/kit.js. While more than two in five sit inside and an enemy of the attack is still there, the hour does not end the battle, and a message says why. At Chittor the attackers do not go home in the evening then.
+- Purandar: after the third attack their camp must be burnt within ten minutes. A line in the panel and two messages say so.
+- Gagron: when the village is gone and nobody strikes back for some minutes, a message comes, and then the day is lost. Before, the Sultan hunted the Maharana round and round without end.
+- `tools/tests/lasthide.mjs <battle> <level> <seconds>`: a battle played well, and for the last seconds everybody goes inside.
+
+### `camp_delhi.patch` (draft)
+
+The village for "Before Delhi" and the place of the enemy's camp beside the road to Mathura. Only three runs on Medium: good and slow won, idle lost. The end of Mir Hasan Khan does not end the battle, because three more armies are on the way.
