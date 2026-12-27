@@ -1,0 +1,69 @@
+diff --git a/docs/places/lasthunt.md b/docs/places/lasthunt.md
+index 3ff7bff..b1811bd 100644
+--- a/docs/places/lasthunt.md
++++ b/docs/places/lasthunt.md
+@@ -39,6 +39,9 @@ The lake of Jaisamand at Dhebar (from 1685), the lakes of Udaipur in their prese
+ ## Free
+ Fruit, trees, the houses at the two posts.
+ 
++## The last fight (27 December)
++Told: Mohi, Mandal and dozens of small posts were taken back. Ours: that their soldiers gathered once more before Udaipur, and the men of Udaipur who join.
++
+ ## The wide country
+ Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 120 by 138 km at the scale of the field. Cut by `python3 tools/geo/bigland.py lasthunt`; how it works: [bigland.md](bigland.md).
+ - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+diff --git a/js/missions/pratap_sieges.js b/js/missions/pratap_sieges.js
+index fe9e0a3..c21cd1c 100644
+--- a/js/missions/pratap_sieges.js
++++ b/js/missions/pratap_sieges.js
+@@ -295,6 +295,9 @@ const FRUIT = [[-4.5, -1.5], [-3.5, -3.5], [-1.5, -4.5], [3.5, -4]], SMOKE = { e
+ const isFruit = (x, y) => GLADES.some(({ at: [a, b] }) => FRUIT.some(([i, j]) => Math.floor(a + i) + 0.5 === x && Math.floor(b + j) + 0.5 === y));
+ const COLUMN = [['rajput', 2], ['mughalhorse', 2], ['matchlockman', 2]], SWEEP = [2, 4, 5], OUT = spot(...forest.marks.Out);
+ 
++// When both towns are free the soldiers of the smaller posts come once more. That he took back Mohi, Mandal and dozens of small posts is told; that their men gathered before Udaipur is ours.
++const RALLY = [[{ mughalhorse: 5, swordsman: 6 }, 'The soldiers of the small posts have gathered on the plain. They want Udaipur back. Meet them before the town!'], [{ swordsman: 7, spearman: 5, matchlockman: 3 }, 'The men from Mohi and Mandal come behind them, on foot. These are the last!']], RALLIES = { easy: 0.8, standard: 1, hard: 0.95 }, RESTS = 28;
++
+ export const lasthunt = {
+   names: NAMES, flags: FLAGS, weather: 'haze', nobuild: true,
+   land: forest.with({ woods: 'hills', starts: [GLADES[0].at, MIDST], keep: () => true, trees: { edge: 0.2, hill: 0.16, plain: 0.03 }, grow(x, y, rnd) { return isFruit(x, y) ? 'berry' : forest.grow.call(this, x, y, rnd); } }),
+@@ -387,8 +390,17 @@ export const lasthunt = {
+     for (const u of mine(g, 1)) if (u.away) { if (g.time > u.away) leave(g, u); else if (!u.order) g.cmdMove([u], O + MIDST[0], O + MIDST[1], false); }
+ 
+     mend(g); wounded(g);
+-    if (!P) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.lost >= (g.difficulty === 'easy' ? 4 : 3)) { T.end = 'camp'; g.over = 'defeat'; } else if (T.home && T.posts.every((p) => p.taken)) g.over = 'victory';
++    if (!P) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.lost >= (g.difficulty === 'easy' ? 4 : 3)) { T.end = 'camp'; g.over = 'defeat'; } else if (T.home && T.posts.every((p) => p.taken)) this.rally(g);
++  },
++  rally(g) { // the last fight, before Udaipur
++    const T = g.task, U = spot(...HOLDS[0].at), foes = soldiers(g, 1).filter((u) => u.rally), at = { x: U.x + 9, y: U.y - 11 }, own = soldiers(g, 0); if (!T.free) { T.free = g.time; T.rally = 0; const men = [...put(g, 'swordsman', 0, U.x, U.y + 3, 5, 3), ...put(g, 'bhil', 0, U.x - 2, U.y + 3, 4, 2)]; ping(g, U); say(g, `Both towns are free. ${men.length} men of Udaipur join you. Come to the town and rest, for riders have been seen on the plain.`, false, U); }
++    const wait = Math.max(0, T.free + RESTS + 12 - g.time); if (!T.rally) { for (const u of own) if (u.hp < u.maxHp && g.time - (u.lastHit || -99) > 5) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.025); T.rallyIn = wait; if (wait) return; }
++    const few = foes.length <= (T.rallied || 0) * 0.3;
++    if (T.rally < RALLY.length && (!T.rally || few || g.time > T.rallyAt + 70)) { const [men, words] = RALLY[T.rally]; for (const [type, n] of Object.entries(men)) for (const u of put(g, type, 1, at.x, at.y, many(g, n * RALLIES[g.difficulty]), 5)) u.rally = 1; T.rally++; T.rallyAt = g.time; T.rallied = mine(g, 1).filter((u) => u.rally && !u.fled).length; ping(g, at); say(g, words, true, at); return; }
++    for (const u of foes) if (!u.order) { const v = own.filter((q) => far(q, u) < 12).sort((a, b) => far(a, u) - far(b, u))[0] || (foes.length < 4 && own.sort((a, b) => far(a, u) - far(b, u))[0]); if (v) g.cmdAttack([u], v); else if (far(u, U) > 5) g.cmdMove([u], U.x + (u.id % 5) - 2, U.y + (u.id % 3) - 1, true); else { const w = own.sort((a, b) => far(a, u) - far(b, u))[0]; if (w) g.cmdMove([u], w.x, w.y, true); } } // nobody waits in the town for ever: they look for the Maharana
++    if (T.rally >= RALLY.length && few && g.time > T.rallyAt + 5) { for (const u of foes) u.fled = true; g.over = 'victory'; }
+   },
++  rings: (g) => (g.task.free ? [{ ...spot(...HOLDS[0].at), r: 6 }] : []),
+   acts(g) {
+     const T = g.task; if (T.home || T.move || !g.byId.get(T.camp)) return [];
+     return [5, 1].map((d) => (T.at + d) % 6).map((n) => ({ key: 'to' + n, label: `Move camp: ${GLADES[n].name}` }));
+@@ -403,7 +415,8 @@ export const lasthunt = {
+ 
+   tasks(g) {
+     const T = g.task, P = mine(g, 0, 'pratap')[0], camp = g.byId.get(T.camp), foes = soldiers(g, 1).filter((u) => u.col !== undefined), here = spot(...GLADES[T.at].at), d = foes.reduce((m, u) => Math.min(m, far(u, here)), 99), out = [];
+-    if (T.home) out.push({ text: `Take back the posts: ${T.posts.map((p, k) => `${HOLDS[k].name} ${p.taken ? 'is free' : 'holds'}`).join(', ')}`, bar: T.posts.filter((p) => p.taken).length / 2 });
++    if (T.free) { const n = soldiers(g, 1).filter((u) => u.rally).length; out.push(T.rally ? { text: `Hold Udaipur: ${n} still fight`, bar: 1 - n / Math.max(1, T.rallied) } : `Gather at Udaipur. They come in ${clock(T.rallyIn || 0)}`); }
++    else if (T.home) out.push({ text: `Take back the posts: ${T.posts.map((p, k) => `${HOLDS[k].name} ${p.taken ? 'is free' : 'holds'}`).join(', ')}`, bar: T.posts.filter((p) => p.taken).length / 2 });
+     else {
+       out.push(camp ? { text: T.after ? 'They have seen the smoke: move!' : `Smoke of the camp${d < 99 ? `. Nearest column: ${Math.round(d)} steps` : ''}`, bar: T.smoke, bad: true } : `On the way to ${GLADES[T.at].name}`);
+       out.push({ text: 'Patience of Jagannath Kachhwaha', bar: T.patience, bad: true });
+diff --git a/tools/tests/pratap_play.mjs b/tools/tests/pratap_play.mjs
+index 2845ca8..7348fed 100644
+--- a/tools/tests/pratap_play.mjs
++++ b/tools/tests/pratap_play.mjs
+@@ -128,6 +128,7 @@ export const PLAY = {
+       for (const u of me) { if (foe && !(u.def.hero && u.hp < u.maxHp * 0.6)) { if (!u.order || u.order.t === 'move') g.cmdMove([u], foe.x, foe.y, true); } else if (foe && u.def.hero && far(foe, u) < 9) { const back = me.filter((v) => v !== u && far(v, u) < 25).sort((a, b) => far(b, foe) - far(a, foe))[0]; flee(g, u, back && far(back, foe) > far(u, foe) + 1 ? back : { x: u.x * 2 - foe.x, y: u.y * 2 - foe.y }); } else if (u === P && far(u, here) > 6 && slowest) { if (far(u, slowest) > 4) flee(g, u, slowest); } /* he rides with his men, not ahead of them */ else if (far(u, here) > 6) flee(g, u, { x: here.x + 2, y: here.y + 2 }); }
+       return;
+     }
++    if (T.free) { const U = S(...HILLS.marks.Udaipur), R = foes.filter((u) => u.rally); for (const u of me) { if (u.def.hero && u.hp < u.maxHp * 0.5) { flee(g, u, { x: U.x - 4, y: U.y + 5 }); continue; } const t = R.length && nearest(u, R); if (t && far(t, U) < 14) march(g, [u], t, 1); else if (far(u, U) > 5) flee(g, u, U); } return; } // the last fight
+     if (me.length < 16 && g.time < T.home + 45) return; const p = T.posts.findIndex((q) => !q.taken), at = S(...HILLS.marks[p > 0 ? 'Gogunda' : 'Udaipur']);
+     for (const u of me) if (u.def.hero && u.hp < u.maxHp * 0.5) flee(g, u, here); else march(g, [u], nearest(at, foes.filter((q) => q.hold === p)) || at, 1);
+   },

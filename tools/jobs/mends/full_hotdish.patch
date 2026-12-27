@@ -1,0 +1,152 @@
+diff --git a/docs/places/hotdish.md b/docs/places/hotdish.md
+index 39c4efe..304aa0b 100644
+--- a/docs/places/hotdish.md
++++ b/docs/places/hotdish.md
+@@ -34,6 +34,9 @@ Three roads, three fords, nine woods, three villages, three gates in one side of
+ ## Left out
+ The far bank of the Ganges. The caves of Barabar are later, from the time of Ashoka. Old Rajgir with its stone wall and its holy places is not shown.
+ 
++## The two fights (27 December)
++Ours, not in the legend: the three bodies of the vanguard before the gates, and the riders who stand across each road at the foot of the hills. The legend says only that he attacked the centre and was beaten.
++
+ ## The wide country
+ Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 95 by 106 km at the scale of the field. Cut by `python3 tools/geo/bigland.py hotdish`; how it works: [bigland.md](bigland.md).
+ - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+diff --git a/js/missions/chandragupta.js b/js/missions/chandragupta.js
+index 0845540..eb5e2a7 100644
+--- a/js/missions/chandragupta.js
++++ b/js/missions/chandragupta.js
+@@ -25,7 +25,10 @@ export const WOOD = 6, ROOM = { easy: 34, standard: 28, hard: 26 }; // how far a
+ const CITY = { x0: 26, y0: 2, x1: 57, y1: 15, gates: [31, 41, 51] }, DOORS = CITY.gates.map((x) => spot(x + 2, 18.5)), WOODS = ROADS.flatMap((r) => r.woods), FIELD = spot(43, 25), DRINK = spot(44, 36); // DRINK: where the horses of the chariots are watered
+ const CARS = { easy: [2, 1], standard: [7, 3], hard: [8, 5] }, HOST = { easy: 0.45, standard: 0.55, hard: 0.6 }, MARCH = 1.05, COMES = { easy: 140, standard: 125, hard: 115 }, STARTS = { easy: 200, standard: 195, hard: 180 }; // chariots and riders in each of two troops; how fast the host walks; how fast tired men walk; when the chariots come out; when the host sets out
+ const HUNT = { easy: 62, standard: 78, hard: 92 }, FIRST = { easy: 40, standard: 46, hard: 56 }, WATER = { easy: 72, standard: 60, hard: 48 }, LATE = 14, LEG = 30, // FIRST: the first hunt is short, so that nobody sits four minutes in the first wood; LATE: the second troop rides and drinks so much later; LEG: about so many seconds a rested man needs from one wood to the next (said in the tasks)
+-   TRACK = { easy: 4, standard: 10, hard: 16 }, BREATH = { easy: 34, standard: 29, hard: 27 }; // how long the chariots stay out; how long their horses drink; how many men search a wood; how long a man can walk before he is tired
++   TRACK = { easy: 4, standard: 7, hard: 9 }, BREATH = { easy: 34, standard: 29, hard: 27 }; // how long the chariots stay out; how long their horses drink; how many men search a wood; how long a man can walk before he is tired
++// Two fights that the legend does not tell, and they are ours: at first the vanguard of the king, before the army sees what stands behind it; at last his riders, who have gone round and stand across the ways into the hills
++const VAN = [[{ spearman: 9, swordsman: 8 }, 'Their vanguard comes out! Stand together before the gates and beat it.'], [{ swordsman: 9, horseman: 6, archer: 5 }, 'More of them, with riders and bows. Hold together!'], [{ spearman: 10, swordsman: 10 }, 'A third body, and the drums inside do not stop.']], VANS = { easy: 0.8, standard: 0.88, hard: 0.88 }, BAR = { easy: 0.22, standard: 0.26, hard: 0.26 }; // BAR: so many of them for each man on that road
++const OUTS = { easy: 80, standard: 78, hard: 78 }; // before that no chariot comes out: tired men need so long to the first wood
+ const SHARP = { easy: 1, standard: 2.3, hard: 3 }, keen = {}, swiftDef = (g, type) => (keen[type + g.difficulty] ||= { ...UNITS[type], atk: UNITS[type].atk * SHARP[g.difficulty], speed: 3.8 }); // the best chariots of the king
+ const roadOf = (u) => { const d = ROADS.map((r) => off(u.x - O, u.y - O, r.line)); return d.indexOf(Math.min(...d)); };
+ const wooded = (x, y) => WOODS.some((w) => { const d = Math.hypot(x + O - w.x, y + O - w.y); return d > 3.1 && d < WOOD + 0.8; }), glade = (x, y) => WOODS.some((w) => Math.hypot(x + O - w.x, y + O - w.y) <= 3.1);
+@@ -57,20 +60,28 @@ export const hotdish = {
+ 
+   judge(g) {
+     const T = g.task, C = hero(g, 'chandragupta', 'Chandragupta Maurya'), K = mine(g, 0, 'chanakya')[0], lvl = g.difficulty, done = (end, over) => { T.end = end; g.over = over; }; mend(g);
+-    const us = hide(g), foes = soldiers(g, 1); for (const u of us) { const c = u.hid && !foes.some((o) => !o.swift && far(o, u) < 5), rest = u.hid && !u.path; u.tire = Math.max(0, Math.min(BREATH[lvl] + 8, (u.tire || 0) + (u.path ? 1 : u.hid ? -0.42 : -0.15))); if (rest && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 6) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.008); const d = roadDef(u.type, c, u.tire > BREATH[lvl]); if (u.def !== d) u.def = d; } // among the trees the arrows of the chariots do little
++    const us = hide(g), foes = soldiers(g, 1), now = T.back ? g.time - T.back + 14 : 0; for (const u of us) { const c = u.hid && !foes.some((o) => !o.swift && far(o, u) < 5), rest = u.hid && !u.path; u.tire = Math.max(0, Math.min(BREATH[lvl] + 8, (u.tire || 0) + (u.path ? 1 : u.hid ? -0.42 : -0.15))); if (rest && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 6) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * ({ easy: 0.014, standard: 0.014 }[lvl] || 0.011)); const d = roadDef(u.type, c, u.tire > BREATH[lvl]); if (u.def !== d) u.def = d; } // among the trees the arrows of the chariots do little
+     if (T.said < 1 && g.time > 24) { T.said = 1; say(g, 'The gates are opening. Count them, if you can.', true); ping(g, DOORS[1]); }
+-    if (T.said < 2 && g.time > 40) { T.said = 2; say(g, 'Elephants, a whole row of them. This was a mistake.', true); }
+-    if (T.said < 3 && g.time > 52) { T.said = 3; say(g, 'Back! Not on one road, on all three.'); for (const r of ROADS) ping(g, r.woods[0]); }
+-    if (!T.behind && g.time > 34 && C && far(C, FIELD) < 8 && !(C.path && C.path.length) && us.filter((u) => far(u, FIELD) > 14).length > us.length * 0.4) { T.behind = 1; say(g, 'Chandragupta Maurya and Chanakya are still at the gates. Click his picture, and then a wood.', true, C); ping(g, C); } // the button Army and a frame leave him out
+-    if (!T.hides && g.time > 56 && us.some((u) => u.hid)) { T.hides = 1; say(g, `A wood hides ${ROOM[lvl]} men from the chariots. It does not hide them from the soldiers on foot, who come later.`); }
++    if (T.said < 2 && now > 15) { T.said = 2; say(g, 'The vanguard is beaten, and behind it the army of the king comes out. Elephants, a whole row of them! This was a mistake.', true); }
++    if (T.said < 3 && now > 23) { T.said = 3; say(g, 'Back! Not on one road, on all three.'); for (const r of ROADS) ping(g, r.woods[0]); }
++    if (!T.behind && now > 30 && C && far(C, FIELD) < 8 && !(C.path && C.path.length) && us.filter((u) => far(u, FIELD) > 14).length > us.length * 0.4) { T.behind = 1; say(g, 'Chandragupta Maurya and Chanakya are still at the gates. Click his picture, and then a wood.', true, C); ping(g, C); } // the button Army and a frame leave him out
++    if (!T.hides && now > 56 && us.some((u) => u.hid)) { T.hides = 1; say(g, `A wood hides ${ROOM[lvl]} men from the chariots. It does not hide them from the soldiers on foot, who come later.`); }
++
++    // ---- the vanguard: the retreat begins when it is beaten
++    if (!T.back && g.time > 28) {
++      const V = foes.filter((u) => u.van), few = V.length <= (T.vans || 0) * 0.25;
++      if ((T.van || 0) < VAN.length && (!T.van || few || g.time > T.vanAt + 70)) { const [men, words] = VAN[T.van || 0]; let k = 0; for (const [type, n] of Object.entries(men)) for (let m = Math.round(n * VANS[lvl]); m > 0; m--) { const D = DOORS[k++ % 3]; for (const u of put(g, type, 1, D.x + (k % 4) - 1.5, D.y, 1)) u.van = 1; } T.van = (T.van || 0) + 1; T.vanAt = g.time; T.vans = mine(g, 1).filter((u) => u.van && !u.fled).length; say(g, words, true); ping(g, DOORS[1]); }
++      else if (T.van >= VAN.length && (few || g.time > T.vanAt + 90)) { T.back = g.time; T.need = Math.ceil(soldiers(g, 0).length * (lvl === 'hard' ? 0.5 : 0.42)); } // the vanguard has cost some already
++    }
++    hunt(g, foes.filter((u) => u.van));
+ 
+     // ---- the host. It comes out of three gates and does not end; more of it goes where more of you are. It walks slowly and goes through everything.
+     const count = [0, 0, 0]; for (const u of us) { count[u.road = roadOf(u)]++; u.dust = u.hid ? 0 : (u.dust || 0) + 1; }
+-    if (g.time > T.next && g.time > 38 && foes.length < 130) {
+-      const first = !T.next; T.next = g.time + (g.time < STARTS[lvl] ? 22 : 12);
+-      ROADS.forEach((r, k) => { const n = first ? 12 : Math.round(3 + 9 * count[k] / Math.max(1, us.length)), D = first || g.time > STARTS[lvl] ? DOORS[k] : { x: DOORS[k].x + (T.next % 3) * 2 - 2, y: DOORS[k].y - 1 }, men = [...ranks(g, 'spearman', 1, D.x, D.y, many(g, n >> 1), 5), ...ranks(g, 'swordsman', 1, D.x, D.y + 2, many(g, n - (n >> 1)), 5), ...(first || T.next % 27 < 9 ? put(g, 'elephant', 1, D.x, D.y + 1, first ? 2 : 1, 2) : []), ...(first ? ranks(g, 'archer', 1, D.x, D.y - 1, many(g, 5), 5) : [])]; for (const u of men) { u.host = k; u.leg = 1; if (g.time < STARTS[lvl]) u.fled = true; } });
++    if (g.time > T.next && now > 14 && foes.length < 130) {
++      const first = !T.next; T.next = g.time + (now < STARTS[lvl] ? 22 : 12);
++      ROADS.forEach((r, k) => { const n = first ? 12 : Math.round(3 + 9 * count[k] / Math.max(1, us.length)), D = first || now > STARTS[lvl] ? DOORS[k] : { x: DOORS[k].x + (T.next % 3) * 2 - 2, y: DOORS[k].y - 1 }, men = [...ranks(g, 'spearman', 1, D.x, D.y, many(g, n >> 1), 5), ...ranks(g, 'swordsman', 1, D.x, D.y + 2, many(g, n - (n >> 1)), 5), ...(first || T.next % 27 < 9 ? put(g, 'elephant', 1, D.x, D.y + 1, first ? 2 : 1, 2) : []), ...(first ? ranks(g, 'archer', 1, D.x, D.y - 1, many(g, 5), 5) : [])]; for (const u of men) { u.host = k; u.leg = 1; if (now < STARTS[lvl]) u.fled = true; } });
+     }
+-    if (g.time > STARTS[lvl] && !T.off) { T.off = 1; for (const u of mine(g, 1)) if (u.host !== undefined) u.fled = false; say(g, 'Now the whole army is outside. It is coming!', true); ping(g, DOORS[1]); }
++    if (now > STARTS[lvl] && !T.off) { T.off = 1; for (const u of mine(g, 1)) if (u.host !== undefined) u.fled = false; say(g, 'Now the whole army is outside. It is coming!', true); ping(g, DOORS[1]); }
+     const halt = g.time % 30 > 9; // they march a little and wait for the elephants
+     for (const u of foes) if (u.host !== undefined && T.off) {
+       const near = us.some((o) => far(o, u) < 5); pace(u, near ? 0.7 : HOST[lvl]);
+@@ -80,8 +91,9 @@ export const hotdish = {
+     }
+ 
+     // ---- two troops of chariots and riders: each goes to a road where many men are in the open, both to the same one only when most of the army is there, and never into the trees
+-    const [cars, ride] = CARS[lvl], all = foes.filter((u) => u.swift), open = us.filter((u) => u.dust > (all.some((c) => far(c, u) < 20) ? 0 : 4) && !DOORS.some((d) => far(d, u) < 6)), bring = (type, n, t) => { for (const u of ranks(g, type, 1, DOORS[t * 2].x, DOORS[t * 2].y + (type === 'chariot' ? 0 : 4), n, 4)) { u.swift = 1; u.troop = t; } };
+-    if (!T.out && (g.time > COMES[lvl] || (g.time > 62 && us.filter((u) => u.hid).length >= us.length * 0.75) || (g.time > 62 && us.some((u) => u.def.cls !== 'cav' && far(u, DOORS[1]) > 26 && !ROADS.some((q) => far(u, q.woods[0]) < 11) && far(u, ROADS[u.road].end) < far(ROADS[u.road].woods[0], ROADS[u.road].end))))) { // whoever goes on past the first woods brings them out sooner
++    const [cars, ride] = CARS[lvl], all = foes.filter((u) => u.swift), open = us.filter((u) => u.dust > (all.some((c) => far(c, u) < 20) ? 0 : 4) && !DOORS.some((d) => far(d, u) < 6) && far(u, ROADS[u.road].end) > 10), // among the rocks at the foot of the hills no chariot can drive
++      bring = (type, n, t) => { for (const u of ranks(g, type, 1, DOORS[t * 2].x, DOORS[t * 2].y + (type === 'chariot' ? 0 : 4), n, 4)) { u.swift = 1; u.troop = t; } };
++    if (!T.out && (now > COMES[lvl] || (now > OUTS[lvl] && us.filter((u) => u.hid).length >= us.length * 0.75) || (now > OUTS[lvl] && us.some((u) => u.def.cls !== 'cav' && far(u, DOORS[1]) > 26 && !ROADS.some((q) => far(u, q.woods[0]) < 11) && far(u, ROADS[u.road].end) < far(ROADS[u.road].woods[0], ROADS[u.road].end))))) { // whoever goes on past the first woods brings them out sooner
+       T.out = 1; T.hunt = g.time; T.troop.forEach((q, t) => { q.till = g.time + FIRST[lvl] + t * LATE; }); T.more = g.time + 14; for (const t of [0, 1]) { bring('chariot', cars, t); bring('horseman', ride, t); } say(g, 'Their chariots are fast on the plain. Get into the trees!', true); ping(g, DOORS[0]); ping(g, DOORS[2]); }
+     if (T.out) for (const t of [0, 1]) {
+       const swift = mine(g, 1).filter((u) => u.swift && u.troop === t && !u.fled), Q = T.troop[t], other = T.troop[1 - t]; if (g.time > T.more + t) { if (t) T.more = g.time + 14; if (swift.length < cars + ride) bring(swift.filter((q) => q.type === 'chariot').length < cars ? 'chariot' : 'horseman', 1, t); } if (!swift.length) { Q.on = -1; continue; }
+@@ -110,19 +122,32 @@ export const hotdish = {
+     // ---- Chanakya walks beside his pupil until he falls behind. Then somebody on a horse must fetch him, and he follows that rider.
+     if (K) {
+       let W = g.byId.get(K.with); if (W && (W.dead || W.off)) { W = null; K.with = 0; }
+-      if (T.lag === 0 && g.time > 62 && ((C && far(C, K) > 7) || g.time > 240)) { T.lag = 1; K.with = 0; W = null; K.order = null; T.lagged = g.time; }
++      if (T.lag === 0 && now > 62 && ((C && far(C, K) > 7) || now > 240)) { T.lag = 1; K.with = 0; W = null; K.order = null; T.lagged = g.time; }
+       if (T.lag === 1 && g.time > T.lagged + 1) { T.lag = 2; say(g, 'Chanakya has fallen behind. Somebody fetch him!', true); ping(g, K); }
+       if (T.lag >= 2 && !W) { const r = us.filter((u) => u.def.cls === 'cav' && far(u, K) < 2.4).sort((a, b) => far(a, K) - far(b, K))[0]; if (r) { K.with = r.id; W = r; if (!T.met) { T.met = 1; say(g, 'He is on the horse, behind the rider. “You are late,” he says.'); } } }
+       pace(K, W && T.lag >= 2 ? 3.9 : T.lag ? 0 : 2.6); if (W) walk(g, K, W, 1.2);
+-      const by = foes.filter((u) => far(u, K) < 2.2).length, own = us.filter((u) => far(u, K) < 4.5).length; T.grip = by && own < 2 ? T.grip + 1 : 0;
++      const by = T.back ? foes.filter((u) => far(u, K) < 2.2).length : 0, own = us.filter((u) => far(u, K) < 4.5).length; T.grip = by && own < 2 ? T.grip + 1 : 0;
+       if (T.grip === 1) { say(g, 'They are all round Chanakya!', true); ping(g, K); }
+       if (T.grip > 6) return done('teacher', 'defeat');
+     }
+     if (C && !T.smoke && ROADS.some((r) => far(C, r.woods[2]) < 9)) { T.smoke = g.time; say(g, 'Smoke in the forest. A village, and a woman is cooking.'); ping(g, C); for (const u of us) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.3); }
+     if (T.smoke > 0 && g.time > T.smoke + 6) { T.smoke = -1; say(g, 'Her child has burnt its fingers. “You are like the king,” she says. “Eat from the edge!”'); }
+ 
++    // ---- the riders of the king stand across each way into the hills
++    if (T.back) ROADS.forEach((r, k) => {
++      T.bar ??= [0, 0, 0]; const on = us.filter((u) => u.road === k && far(u, r.woods[2]) < WOOD);
++      if (!T.bar[k] && on.length > 3) {
++        const n = Math.max(4, Math.round(count[k] * BAR[lvl])), b = { x: r.end.x + (r.woods[2].x - r.end.x) * 0.12, y: r.end.y + (r.woods[2].y - r.end.y) * 0.12 }, men = station([...ranks(g, 'horseman', 1, b.x, b.y, n >> 1, 5), ...ranks(g, 'swordsman', 1, b.x, b.y - 1, n - (n >> 1), 5)]); for (const u of men) u.bar = k + 1; T.bar[k] = men.length;
++        say(g, `Riders of the king have gone round the woods. They stand across the ${r.name.toLowerCase()}, before the hills. Rest among the trees, then break through together!`, true); ping(g, b);
++      }
++    });
++    { const B = mine(g, 1).filter((u) => u.bar && !u.fled); /* asked anew: those who came in this second are not in foes */ for (const u of B) if (!u.order && us.some((o) => far(o, u) < 7)) hunt(g, [u]); guard(g, B, 8);
++      ROADS.forEach((r, k) => { const M = B.filter((u) => u.bar === k + 1); if (T.bar && T.bar[k] > 0 && M.length <= T.bar[k] * 0.3) { T.bar[k] = -1; for (const u of M) { u.fled = true; u.gone = 1; g.cmdMove([u], u.x + 9, u.y - 14, false); } say(g, `The ${r.name.toLowerCase()} is open. Up into the hills!`); ping(g, r.end); } });
++      for (const u of mine(g, 1)) if (u.gone && (!u.order || ++u.gone > 14)) leave(g, u); }
++    const shut = (k) => !(T.bar && T.bar[k] < 0);
++
+     // ---- into the hills
+-    for (const u of [...us, ...(K ? [K] : [])]) if (ROADS.some((r) => far(u, r.end) < (u === K ? 6 : 4.5))) { if (u.type !== 'chanakya') T.safe++; if (u.def.hero) T.names.push(u.type); u.off = 1; leave(g, u); if (!T.hills) { T.hills = 1; say(g, 'The hills. How many are we?'); } }
++    for (const u of [...us, ...(K ? [K] : [])]) if (ROADS.some((r, k) => far(u, r.end) < (u === K ? 6 : 4.5) && !shut(k))) { if (u.type !== 'chanakya') T.safe++; if (u.def.hero) T.names.push(u.type); u.off = 1; leave(g, u); if (!T.hills) { T.hills = 1; say(g, 'The hills. How many are we?'); } }
+     const left = us.filter((u) => !u.dead).length, both = T.names.includes('chandragupta') && T.names.includes('chanakya');
+     if (!C && !T.names.includes('chandragupta')) return done('king', 'defeat');
+     if (T.safe >= T.need && both) return done('won', 'victory');
+@@ -132,11 +157,13 @@ export const hotdish = {
+   rings: (g) => [...WOODS.map((w) => ({ x: w.x, y: w.y, r: WOOD })), ...ROADS.map((r) => ({ x: r.end.x, y: r.end.y, r: 4 }))],
+ 
+   tasks(g) {
+-    const T = g.task, us = soldiers(g, 0), K = mine(g, 0, 'chanakya')[0], out = [{ text: `In the hills: ${T.safe} of ${T.need}`, bar: Math.min(1, T.safe / T.need) }];
++    const T = g.task, us = soldiers(g, 0), K = mine(g, 0, 'chanakya')[0]; if (!T.back) { const n = soldiers(g, 1).filter((u) => u.van).length; return [T.van ? { text: `Beat their vanguard: ${n} still fight`, bar: 1 - n / Math.max(1, T.vans) } : 'Stand together before the gates', `Your men: ${us.length}`, 'Keep Chandragupta Maurya safe']; }
++    const out = [{ text: `In the hills: ${T.safe} of ${T.need}`, bar: Math.min(1, T.safe / T.need) }];
+     ROADS.forEach((r, k) => { const on = us.filter((u) => u.road === k), n = on.filter((u) => !u.hid).length, full = on.filter((u) => !u.hid && !u.path && WOODS.some((w) => far(u, w) < WOOD)).length, here = T.troop.some((q) => q.on === k), tired = on.filter((u) => u.tire > 14).length > on.length / 3; if (on.length) out.push({ text: `${['West', 'Middle', 'East'][k]}: ${on.length} men, ${n} in sight${full ? ', the wood is full' : here && n ? ', hunted' : tired ? ', tired' : ', rested'}`, bad: here && n > 0 }); });
+     if (T.out) { const dry = T.troop.filter((q) => q.dry), back = Math.max(0, Math.round(Math.min(...T.troop.map((q) => q.till)) - g.time)), wait = Math.max(0, Math.round(Math.max(...T.troop.map((q) => (!q.dry ? q.till - g.time : q.till - g.time <= LATE ? q.till - g.time + HUNT[g.difficulty] : 0)))));
+       if (dry.length === 2) out.push({ text: `Chariots drink for ${back} s: run to the next wood`, bar: back / (WATER[g.difficulty] - LATE) }, `The run takes about ${LEG} s. Whoever is late stays`); else out.push({ text: `Chariots hunt, ${dry.length ? 'half' : 'all'} of them: stay hidden ${wait} s`, bad: true }, `Then run: ${WATER[g.difficulty] - LATE} s. The way takes ${LEG} s`);
+     } else out.push(`Go to the first woods. Each hides ${ROOM[g.difficulty]} men`);
++    ROADS.forEach((r, k) => { const n = T.bar && T.bar[k] > 0 ? soldiers(g, 1).filter((u) => u.bar === k + 1).length : 0; if (n) out.push({ text: `${n} stand across the ${r.name.toLowerCase()}`, bad: true }); });
+     if (T.off) out.push({ text: 'Their foot soldiers search every wood', bad: true });
+     if (T.names.includes('chanakya')) out.push('Chanakya is safe'); else out.push(K && T.lag >= 2 && !K.with ? { text: 'A rider must fetch Chanakya', bad: true } : 'Bring Chanakya to the hills');
+     out.push(T.names.includes('chandragupta') ? 'Chandragupta Maurya is safe in the hills' : 'Bring Chandragupta Maurya to the hills'); return out;
+diff --git a/tools/tests/chandragupta_play.mjs b/tools/tests/chandragupta_play.mjs
+index 6cca2a1..4c873ec 100644
+--- a/tools/tests/chandragupta_play.mjs
++++ b/tools/tests/chandragupta_play.mjs
+@@ -13,6 +13,7 @@ export const PLAY = {
+   hotdish(g, mode, me) {
+     if (mode === 'idle') return; if (game !== g && g.time < 5) step = [0, 0, 0]; game = g; const T = g.task, foes = men(g, 1), swift = foes.filter((u) => u.swift), host = foes.filter((u) => !u.swift), R = file.ROADS;
+     if (mode === 'fight') { const w = me.filter((u) => !u.order); if (w.length) g.cmdMove(w, 72, 45, true); return; }
++    if (!T.back) { const C = me.find((u) => u.type === 'chandragupta'); for (const u of me) if (u !== C && (!u.order || u.order.t === 'move')) { const t = foes.filter((f) => f.van).sort((a, b) => far(a, u) - far(b, u))[0]; if (t && far(t, u) < 14) g.cmdAttack([u], t); } return; } // first the vanguard
+     const K = g.ents.find((u) => u.type === 'chanakya' && !u.dead), foot = me.filter((u) => u.def.cls !== 'cav'), horse = me.filter((u) => u.def.cls === 'cav'), C = horse.find((u) => u.type === 'chandragupta');
+     let rider = null; if (K && T.lag >= 2 && !K.with) { rider = horse.filter((u) => u !== C).sort((a, b) => far(a, K) - far(b, K))[0] || C; if (rider) flee(g, [rider], K, 0.8); }
+     for (let k = 0; k < 3; k++) {
+@@ -20,7 +21,7 @@ export const PLAY = {
+       const line = [...R[k].woods, R[k].end], here = mid(us), last = step[k] ? line[step[k] - 1] : null, next = line[Math.min(3, step[k])];
+       if (!last) { flee(g, us, next); if (us.filter((u) => far(u, next) < 6).length > us.length * 0.8) step[k] = 1; continue; }
+       const away = (p) => Math.min(99, ...swift.map((u) => far(u, p))), on = T.troop.some((q) => q.on === k), there = us.filter((u) => far(u, last) < 6).length > us.length * 0.75, press = host.some((u) => !u.track && far(u, last) < 7), rested = us.filter((u) => (u.tire || 0) > 14).length < us.length * 0.3, dry = T.out && T.troop.every((q) => q.dry) && T.troop.every((q) => q.till - g.time > 14), clear = mode === 'run' || (rested && dry) || (rested && T.out && !on && away(last) > 30 && away(next) > 30);
+-      if (there && (press || clear) && step[k] < 4) { step[k]++; flee(g, us, line[Math.min(3, step[k] - 1)], 1); } else flee(g, us, last, step[k] === 4 ? 1 : 4);
++      if (there && (press || clear) && step[k] < 4) { step[k]++; flee(g, us, line[Math.min(3, step[k] - 1)], 1); } else if (step[k] === 4) { const B = foes.filter((u) => u.bar === k + 1); for (const u of us) { const t = B.sort((a, b) => far(a, u) - far(b, u))[0]; if (t && u !== C && far(t, u) < 11) { if (!u.order || u.order.t === 'move') g.cmdAttack([u], t); } else if (u !== C || !B.length) flee(g, [u], last, 1); else flee(g, [u], line[2], 4); } } else flee(g, us, last, 4);
+     }
+   },
+   pataliputra(g, mode, me) {

@@ -1,0 +1,132 @@
+diff --git a/tools/tests/shivaji_play.mjs b/tools/tests/shivaji_play.mjs
+index 7b787b7..a9964b8 100644
+--- a/tools/tests/shivaji_play.mjs
++++ b/tools/tests/shivaji_play.mjs
+@@ -18,6 +18,7 @@ export const PLAY = {
+   // lure: Bahirji rides ahead and finds the paths; before each guarded way out the first load is left for the guards, and the column goes on while they pack it; the last load is left when the pursuers are near; fight: never leaves a load; light: leaves all at once and gallops; road: over the known passes, leaving nothing; idle: nothing
+   lastride(g, mode, me) {
+     const T = g.task, L = file.lastride.places, act = (k) => file.lastride.act(g, k), foes = men(g, 1), P = me.find((u) => u.type === 'shivajiraider'), B = me.find((u) => u.type === 'bahirji'), W = me.filter((u) => u.type === 'jalnaload'), F = me.filter((u) => !W.includes(u) && u !== P && u !== B); if (mode === 'idle' || !P) return;
++    if (!T.go || T.barred) { const C = foes.filter((u) => u.charge); for (const u of F) if (!u.rear && (free(u) || u.order.t === 'move')) { const t = nearest(u, C); if (t) g.cmdAttack([u], t); } if (T.barred && far(P, L.Patta) > 4 && free(P)) g.cmdMove([P], L.Patta.x, L.Patta.y, false); return; } // the two fights
+     const way = mode === 'road' ? [[L.Pass1], [L.Exit1], [L.Pass2], [L.Exit2], [L.Patta]] : [[L.Rest1], [L.Look1, 0], [L.Exit1], [L.Rest2], [L.Look2, 1], [L.Exit2], [L.Patta]]; T.bot ??= 0; if (mode === 'light') W.forEach(() => act('last'));
+     const send = (u, p, r = 3) => { if (far(u, p) > r && (free(u) || u.order.t === 'attack' && mode !== 'fight' || Math.hypot(u.order.x - p.x, u.order.y - p.y) > r)) g.cmdMove([u], p.x + (r > 3 ? u.id % 5 - 2 : 0), p.y + (r > 3 ? (u.id >> 2) % 5 - 2 : 0), false); };
+     const [goal, door = -1] = way[T.bot], column = [P, ...W], front = W.reduce((a, v) => (!a || far(v, goal) < far(a, goal) ? v : a), null), guards = foes.filter((v) => !v.hunts && [1, 3, 4].includes(v.post));
+diff --git a/docs/places/lastride.md b/docs/places/lastride.md
+index df93cdb..4d787d7 100644
+--- a/docs/places/lastride.md
++++ b/docs/places/lastride.md
+@@ -34,6 +34,9 @@ From `docs/writing/REVIEW-shivaji-last.md`, which names the books and pages.
+ - **Patta was renamed Vishramgad**, the place of rest, after this ride (Grant Duff p. 210, note).
+ - **The month is settled:** a Bombay letter of 29 November 1679 (letter 447) knows him at Patta.
+ 
++## The two fights (27 December)
++Told: Ranmast Khan struck the rear of the column, and Sidhoji Nimbalkar turned to face him. Ours: that the riders of the Maharaj struck beside him twice before they rode on, that some of his riders went with them, and the fight before the gate, where the horsemen of Patta come down to help.
++
+ ## The wide country
+ Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 33 by 38 km at the scale of the field. Cut by `python3 tools/geo/bigland.py lastride`; how it works: [bigland.md](bigland.md).
+ - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+diff --git a/js/missions/shivaji_last.js b/js/missions/shivaji_last.js
+index f5daaa4..546c1f3 100644
+--- a/js/missions/shivaji_last.js
++++ b/js/missions/shivaji_last.js
+@@ -1,6 +1,6 @@
+ // Shivaji Maharaj, The Far Roads: The Last Ride, November 1679. What can you leave behind? Every load is slow, and every load left on the ground holds the pursuers up. Facts and sources: docs/campaigns.md, section 18; the ground: docs/places/lastride.md.
+ // Two chains of hills lie across the way. The known passes are watched; the hidden ones Bahirji Naik has to find. The loads go on pack horses; the horses are never harmed: they are led away.
+-import { O, put, raise, clear, mend, mine, clock, say, soldiers, hero, leave, alive } from './kit.js';
++import { O, put, raise, clear, mend, hunt, mine, clock, say, soldiers, hero, leave, alive } from './kit.js';
+ import { far, know, ping, go, calm, many } from './pratap_land.js';
+ import { begin, tiles, tough } from './shivaji_land.js';
+ import country from '../lands/lastride.js';
+@@ -10,8 +10,10 @@ const before = (road, d) => { const R = country.road(road), E = R[R.length - 1];
+ const back = (road, d) => { const R = country.road(road); let k = R.length - 1, left = d; while (k > 0) { const L = Math.hypot(R[k][0] - R[k - 1][0], R[k][1] - R[k - 1][1]); if (L >= left) return tiles([R[k][0] + (R[k - 1][0] - R[k][0]) * left / L, R[k][1] + (R[k - 1][1] - R[k][1]) * left / L]); left -= L; k--; } return tiles(R[0]); }; // exactly so many tiles back along a road from its end // where Bahirji stands and looks, on this side of the thorns
+ const on = (road, d) => { const R = country.road(road); let k = 0, left = d; while (k < R.length - 1) { const L = Math.hypot(R[k][0] - R[k + 1][0], R[k][1] - R[k + 1][1]); if (L >= left) return tiles([R[k][0] + (R[k + 1][0] - R[k][0]) * left / L, R[k][1] + (R[k + 1][1] - R[k][1]) * left / L]); left -= L; k++; } return tiles(R[R.length - 1]); }; // so many tiles along a road from its beginning
+ const LOADS = 8, RIDERS = 26, HOME = 7.5, NEED = 10, NEAR = 5; // how near the fort one is safe; how many must come with him; how near a hidden path Bahirji searches
+-const FIND = { easy: 34, standard: 42, hard: 45 }, HOLDS = { easy: 230, standard: 210, hard: 160 }, MORE = 45, REAR = 6; // seconds: to find a path, for Sidhoji to hold; what six riders more win for him
++const FIND = { easy: 34, standard: 42, hard: 45 }, HOLDS = { easy: 250, standard: 230, hard: 165 }, MORE = 45, REAR = 6; // seconds: to find a path, for Sidhoji to hold; what six riders more win for him
+ const PACE = { easy: 0.6, standard: 0.7, hard: 0.75 }, SEES = 8, SCENT = 16, TAKES = 60, PACKS = 28; // how fast the pursuers follow the track; how far one sees at night; from how far they come for a load; seconds the pursuers need to gather it up, and the guards of a way out to pack it and carry it off
++// Two fights. That Ranmast Khan fell on the rear and that Sidhoji Nimbalkar turned to face him is told; that the others struck once beside him, and that riders came round the hill before the gate of Patta, is ours.
++const CHARGE = [[10, 'Ranmast Khan’s riders fall on the rear of the column! Turn round and stand beside Sidhoji Nimbalkar.'], [10, 'They come a second time, from the side. Keep them away from the loads!']], CHARGES = { easy: 0.8, standard: 0.9, hard: 0.75 }, ROUND = { easy: 8, standard: 10, hard: 8 }, HELP = 14; // ROUND: who comes round the hill at the end; HELP: riders of the fort
+ const NIGHTFALL = 170, DAWN = 16;
+ // The guards: where, how many. They stand a little beside the way out of each hidden path. A load left before them is worth more to them than their post: they pack it and carry it off to the pass they came from (BACK), and are gone. The last ones come only when the ring closes.
+ const POSTS = [[P.Pass1, 14], [back('east', 6), 18], [on('gap', 21), 14], [back('gap', 6), 18], [{ x: (P.Exit2.x + P.Patta.x) / 2 - 4, y: (P.Exit2.y + P.Patta.y) / 2 - 4 }, 0]], RING = 120, CLOSES = 14, BACK = { 1: 0, 3: 2, 4: 3 };
+@@ -34,18 +36,27 @@ export const lastride = {
+     DOORS.forEach((d, k) => { for (const [x, y] of hedge(g, d)) { const e = g.addNode('tree', x, y); if (e) g.task.ids[k].push(e.id); } });
+     for (const [x, y] of [[-3, -3], [-4, 1], [0, -5]]) { const b = calm(raise(g, 'house', 0, Math.round(P.Patta.x) + x, Math.round(P.Patta.y) + y)); if (b) b.style = 5; } const lamp = raise(g, 'beacon', 0, Math.round(P.Patta.x) - 1, Math.round(P.Patta.y) - 3); if (lamp) { lamp.fled = true; g.task.lamp = lamp.id; }
+     put(g, 'shivajiraider', 0, P.Start.x - 3, P.Start.y + 2); put(g, 'bahirji', 0, P.Start.x - 6, P.Start.y + 5); put(g, 'tiredrider', 0, P.Start.x - 2, P.Start.y + 5, RIDERS + (g.difficulty === 'hard' ? 0 : 8), 7); put(g, 'jalnaload', 0, P.Start.x + 1, P.Start.y - 1, LOADS, 4);
+-    for (const u of [...put(g, 'sidhoji', 0, P.Start.x + 5, P.Start.y - 4), ...put(g, 'marathahorse', 0, P.Start.x + 6, P.Start.y - 3, 10, 5)]) { u.fled = true; u.rear = 1; }
++    for (const u of [...put(g, 'sidhoji', 0, P.Start.x + 5, P.Start.y - 4), ...put(g, 'marathahorse', 0, P.Start.x + 6, P.Start.y - 3, 16, 8)]) { u.rear = 1; if (u.type !== 'sidhoji') u.hp = u.maxHp = Math.round(u.maxHp * 1.5); } // his men are fresh: they bear the brunt
+     POSTS.forEach(([p, n], k) => { if (n) for (const u of put(g, 'mughalhorse', 1, p.x, p.y, many(g, n), 4)) { u.post = k; } });
+   },
+   night: (g) => { const s = g.time % NIGHTFALL; return 0.85 * Math.min(1, Math.max(0.15, s < DAWN ? 0.15 : (s - DAWN) / 8), Math.max(0.15, (NIGHTFALL - s) / 8)); },
+   lights: (g) => (g.task.near ? [{ x: P.Patta.x - 0.5, y: P.Patta.y - 2.5, r: 6 }] : []),
+ 
+   judge(g) {
+-    tough(g, 1.05); mend(g); const T = g.task, S = hero(g, 'shivajiraider', 'Chhatrapati Shivaji Maharaj'), us = soldiers(g, 0).filter((u) => !u.def.unarmed), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time;
++    tough(g, 1.05); mend(g); const T = g.task, S = hero(g, 'shivajiraider', 'Chhatrapati Shivaji Maharaj'), us = soldiers(g, 0).filter((u) => !u.def.unarmed && !u.rear), all = soldiers(g, 1), foes = all.filter((u) => !u.charge), dt = g.time - (T.at ?? g.time); T.at = g.time;
+     const once = (key, text, bad) => { if (!(T.told ??= {})[key]) { T.told[key] = 1; say(g, text, bad); } };
+     if (!S) { T.end = 'king'; g.over = 'defeat'; return; } if (us.length < NEED + 1) { T.end = 'few'; g.over = 'defeat'; return; }
+-    if (g.time > 3) once('start', "Sidhoji Nimbalkar holds them. He says: ride on."); if (T.won) { if (g.time > T.won + 5) g.over = 'victory'; return; }
+-    for (const u of mine(g, 0)) if (u.rear) { u.scanT = 3; if (far(u, P.Start) > 24 || g.time > 40) leave(g, u); else go(g, [u], { x: P.Start.x + 2, y: P.Start.y - 22 }); } // back to the fight, over the edge of the picture
++    // ---- first the attack on the rear: whoever rides beside Sidhoji Nimbalkar beats it off with him
++    const chargers = all.filter((u) => u.charge); hunt(g, chargers);
++    if (!T.go) {
++      T.charge ||= 0; const few = chargers.length <= (T.chargers || 0) * 0.25, Q = CHARGE[T.charge]; for (const u of mine(g, 0)) if (u.rear) { u.hp = Math.max(u.hp, u.maxHp * (u.type === 'sidhoji' ? 0.5 : 0)); if (!u.order && chargers.length) { g.cmdAttack([u], nearest(u, chargers)); if (u.order) u.order.own = 1; } }
++      if (Q && g.time > 7 && (!T.charge || few && (T.calm ||= g.time) + 9 < g.time || g.time > T.chargeAt + 60)) { const [n, words] = Q, x = P.Start.x + (T.charge ? 15 : 5), y = P.Start.y - (T.charge ? 5 : 16); for (const u of put(g, 'mughalhorse', 1, x, y, many(g, n * CHARGES[g.difficulty]), 5)) u.charge = 1; T.charge++; T.chargeAt = g.time; T.calm = 0; T.chargers = mine(g, 1).filter((u) => u.charge && !u.fled).length; say(g, words, true, { x, y }); ping(g, { x, y }); }
++      else if (!Q && (few || g.time > T.chargeAt + 80)) { T.go = g.time; for (const u of chargers) { u.fled = true; u.charge = 0; u.flown = g.time; g.cmdMove([u], P.Start.x + 2, P.Start.y - 22, false); } const own = us.length, spare = mine(g, 0, 'marathahorse').filter((u) => u.rear).slice(0, Math.max(0, Math.min(10, RIDERS + (g.difficulty === 'hard' ? 2 : 9) - own))); for (const u of spare) { u.rear = 0; u.order = null; } for (const u of mine(g, 0)) if (u.rear) u.fled = true; if (spare.length > 1) say(g, `${spare.length} of his fresh riders come with you.`); }
++    }
++    if (T.go && !foes.some((v) => far(v, S) < 14)) for (const u of us) if (u.hp < u.maxHp && g.time - (u.lastHit || -99) > 6) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt); // on the way they bind their wounds
++    for (const u of mine(g, 1)) if (u.flown && g.time > u.flown + 14) leave(g, u);
++    if (T.go) once('start', "Sidhoji Nimbalkar holds them. He says: ride on."); if (T.won) { if (g.time > T.won + 5) g.over = 'victory'; return; }
++    if (T.go) for (const u of mine(g, 0)) if (u.rear) { u.scanT = 3; if (far(u, P.Start) > 24 || g.time > T.go + 36) leave(g, u); else go(g, [u], { x: P.Start.x + 2, y: P.Start.y - 22 }); } // back to the fight, over the edge of the picture
+ 
+     // ---- Bahirji looks for the hidden paths
+     const B = mine(g, 0, 'bahirji').find((u) => !u.fled); LOOK.forEach((d, k) => {
+@@ -54,7 +65,7 @@ export const lastride = {
+     });
+ 
+     // ---- the loads
+-    const L = loads(g), packers = mine(g, 1).filter((v) => v.busy); if (g.time > 45 && L.length > 4) once('slow', "The loads are slowing us down. Drop one, and they will stop for it.");
++    const L = loads(g), packers = mine(g, 1).filter((v) => v.busy); if (T.go && g.time > T.go + 42 && L.length > 4) once('slow', "The loads are slowing us down. Drop one, and they will stop for it.");
+     for (const u of L) if (foes.some((v) => far(v, u) < 2.5) && !us.some((v) => far(v, u) < 5)) { this.drop(g, u); once('lost', 'They have caught one of the loads.', true); }
+     for (const u of mine(g, 0, 'jalnaload')) if (u.left_) { u.order = { t: 'wait', left: 1.6 }; u.path = null; const guards = packers.filter((v) => v.busy === u.id && far(v, u) < 4), by = foes.filter((v) => far(v, u) < 4).length + guards.length; if (by >= 2 || guards.length) u.taken = (u.taken || 0) + dt * (guards.some((v) => !v.hunts) ? TAKES / PACKS : 1); if (u.taken > TAKES) { leave(g, u); if (guards.some((v) => !v.hunts)) { ping(g, u); say(g, 'They are carrying the load off to their pass. The way out is free.'); } } }
+     const bait = mine(g, 0, 'jalnaload').filter((u) => u.left_);
+@@ -66,8 +77,8 @@ export const lastride = {
+ 
+     // ---- who follows the track
+     const rear = [...L, S].reduce((a, u) => (!a || far(u, P.Patta) > far(a, P.Patta) ? u : a), null), last = T.trail[T.trail.length - 1]; if (!last || Math.hypot(last[0] - rear.x, last[1] - rear.y) > 2.5) T.trail.push([Math.round(rear.x * 10) / 10, Math.round(rear.y * 10) / 10]);
+-    T.holds = Math.max(0, T.holds - dt); if (!T.holds && !T.after) { T.after = 1; T.hunt = 0; say(g, "No more news from the rear guard.", true); }
+-    const hunters = mine(g, 1).filter((u) => u.hunts); if (T.after && g.time > T.hunt && hunters.length < 4) { T.waves = (T.waves || 0) + 1; T.hunt = g.time + 60; if (T.waves > 1) say(g, 'New riders from Aurangabad are on the track!', true); const [x, y] = T.trail[Math.floor(T.track)] || [P.Start.x, P.Start.y]; for (const u of [...(T.waves === 1 ? put(g, 'ranmastkhan', 1, x, y) : []), ...put(g, 'mughalhorse', 1, x, y, many(g, 15), 4)]) u.hunts = 1; }
++    if (T.go) T.holds = Math.max(0, T.holds - dt); if (!T.holds && !T.after) { T.after = 1; T.hunt = 0; say(g, "No more news from the rear guard.", true); }
++    const hunters = mine(g, 1).filter((u) => u.hunts); if (T.after && g.time > T.hunt && hunters.length < 4 && !(T.near && T.waves)) { T.waves = (T.waves || 0) + 1; T.hunt = g.time + 60; if (T.waves > 1) say(g, 'New riders from Aurangabad are on the track!', true); const [x, y] = T.trail[Math.floor(T.track)] || [P.Start.x, P.Start.y]; for (const u of [...(T.waves === 1 ? put(g, 'ranmastkhan', 1, x, y) : []), ...put(g, 'mughalhorse', 1, x, y, many(g, 15), 4)]) u.hunts = 1; }
+     const pack = hunters, busy = pack.some((u) => u.busy || bait.some((b) => far(u, b) < 8)); if (pack.length && !busy) { T.step = (T.step || 0) + PACE[g.difficulty] * dt; while (T.track < T.trail.length - 1) { const [a, b] = [T.trail[T.track], T.trail[T.track + 1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (T.step < d) break; T.step -= d; T.track++; } } T.gap = pack.length ? pack.reduce((a, u) => Math.min(a, far(u, rear)), 999) : 0;
+     if (pack.some((u) => us.some((v) => far(u, v) < 12))) once('here', 'Ranmast Khan’s riders are right behind the column!', true);
+ 
+@@ -82,12 +93,18 @@ export const lastride = {
+     // ---- the ring closes, and the lights of Patta
+     if (!T.ring && (far(S, P.Rest2) < 7 && T.found[0] >= 1 || T.found[1] > 0)) { T.ring = g.time; say(g, "A secret message from Kesari Singh: go now, before they close the ring."); } if (T.ring && !T.shut && g.time > T.ring + RING + ({ easy: 90, standard: 50 }[g.difficulty] || 0)) { T.shut = 1; ping(g, POSTS[4][0]); say(g, 'The ring is closing before Patta!', true); for (const u of put(g, 'mughalhorse', 1, POSTS[4][0].x, POSTS[4][0].y - 3, many(g, CLOSES), 4)) u.post = 4; }
+     if (g.time > NIGHTFALL * 2) once('third', "Third night. Nobody sleeps. Keep walking."); if (far(S, P.Patta) < 24 && !T.near) { T.near = 1; const b = g.byId.get(T.lamp); if (b) b.lit = 1; ping(g, P.Patta); say(g, "Lights on the hill. That is Patta!"); }
++    // ---- before the gate: riders have come round the hill, and those of the fort come down to help
++    if (T.near && !T.round && far(S, P.Patta) < 22) {
++      T.round = g.time; const n = Math.max(5, many(g, ROUND[g.difficulty]) - foes.filter((u) => u.post === 4).length); T.shut = T.shut || 1; const at = { x: P.Patta.x + 10, y: P.Patta.y + 3 }; for (const u of put(g, 'mughalhorse', 1, at.x, at.y, n, 5)) u.charge = 1; T.rounds = mine(g, 1).filter((u) => u.charge && !u.fled).length; put(g, 'marathahorse', 0, P.Patta.x, P.Patta.y + 2, HELP, 4);
++      ping(g, at); say(g, 'Riders have come round the hill! The gate cannot open while they are here. The horsemen of Patta come down to help you. Now fight!', true, at);
++    }
++    T.barred = T.round ? mine(g, 1).filter((u) => u.charge && !u.fled).length : 0; const open = T.round && T.barred <= T.rounds * 0.25 && g.time > T.round + 5; if (open) for (const u of chargers) { u.fled = true; u.charge = 0; u.flown = g.time; g.cmdMove([u], u.x + 14, u.y + 8, false); }
+     const safe = us.filter((u) => u !== S && far(u, P.Patta) < HOME + 3).length; T.safe = safe; if (far(S, P.Patta) < HOME && safe >= NEED && foes.some((v) => far(v, S) < 11)) once('heels', 'The gate stays shut while their riders are at our heels!', true);
+-    if (far(S, P.Patta) < HOME && safe >= NEED && !foes.some((v) => far(v, S) < 11)) { T.won = g.time; T.saved = L.filter((u) => far(u, P.Patta) < 14).length; ping(g, P.Patta); }
++    if (T.round && (open || T.barred === 0) && g.time > T.round + 5 && far(S, P.Patta) < HOME && safe >= NEED && !all.some((v) => !v.fled && far(v, S) < 11)) { T.won = g.time; T.saved = L.filter((u) => far(u, P.Patta) < 14).length; ping(g, P.Patta); }
+   },
+   drop(g, u) { u.left_ = 1; u.left = 1; u.fled = true; u.order = { t: 'wait', left: 1.6 }; u.path = null; g.task.dropped++; ping(g, u); },
+ 
+-  acts(g) { const T = g.task, n = loads(g).length; if (T.won) return []; return [...(n ? [{ key: 'last', label: 'Leave the last load' }] : []), ...(n > 1 ? [{ key: 'first', label: 'Leave the first load' }] : []), ...(T.holds > 0 && T.rear < 2 ? [{ key: 'rear', label: 'Send 6 riders to Sidhoji Nimbalkar' }] : [])]; },
++  acts(g) { const T = g.task, n = loads(g).length; if (T.won || !T.go) return []; return [...(n ? [{ key: 'last', label: 'Leave the last load' }] : []), ...(n > 1 ? [{ key: 'first', label: 'Leave the first load' }] : []), ...(T.holds > 0 && T.rear < 2 ? [{ key: 'rear', label: 'Send 6 riders to Sidhoji Nimbalkar' }] : [])]; },
+   act(g, key) {
+     const T = g.task; if (T.won) return; const L = loads(g);
+     if (key === 'last' || key === 'first') { const w = key === 'last' ? 1 : -1, u = L.reduce((a, v) => (!a || w * (this.way(v) - this.way(a)) > 0 ? v : a), null); if (u) this.drop(g, u); }
+@@ -99,6 +116,8 @@ export const lastride = {
+ 
+   tasks(g) {
+     const T = g.task, S = mine(g, 0, 'shivajiraider')[0], n = loads(g).length, k = T.found[0] < 1 ? 0 : 1, out = []; if (T.won) return ['The riders have reached Patta'];
++    if (!T.go) { const m = soldiers(g, 1).filter((u) => u.charge).length; return [T.charge ? { text: `Beat Ranmast Khan’s riders: ${m} still fight`, bar: 1 - m / Math.max(1, T.chargers) } : 'Stand by Sidhoji Nimbalkar. They are coming', `Loads: ${loads(g).length}`, { text: 'Chhatrapati Shivaji Maharaj', bar: S ? S.hp / S.maxHp : 0 }]; }
++    if (T.barred) out.push({ text: `Fight before the gate: ${T.barred} riders are left`, bar: 1 - T.barred / Math.max(1, T.rounds), bad: true });
+     if (T.holds > 0) out.push({ text: `Sidhoji Nimbalkar holds them: ${clock(T.holds)}`, bar: Math.min(1, T.holds / HOLDS[g.difficulty]) }); else out.push(T.gap ? { text: `Ranmast Khan: ${Math.round(T.gap)} steps behind`, bar: Math.max(0, 1 - T.gap / 60), bad: true } : 'Nobody is on the track now');
+     if (T.found[k] < 1) out.push({ text: `Bahirji Naik looks for the ${k ? 'second' : 'first'} path`, bar: T.found[k] }); else out.push('Both hidden paths are found'); if (T.ring && !T.shut) out.push({ text: `The ring closes in ${clock(T.ring + RING + 60 * (g.difficulty === 'easy') - g.time)}`, bad: true });
+     out.push(`Loads: ${n} kept, ${T.dropped} left behind`, `Riders: ${soldiers(g, 0).filter((u) => u.type === 'tiredrider').length}`, { text: 'Chhatrapati Shivaji Maharaj', bar: S ? S.hp / S.maxHp : 0 }); return out;

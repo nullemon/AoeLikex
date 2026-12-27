@@ -183,3 +183,30 @@ Patches `kalinga_full`, `full_ahmedabad_akbar`, `full_panhala1673`, `full_pune` 
 | Doing nothing, one seed | loses, 25 | loses, 35 | loses, 20 |
 
 None of these games stayed open. Not measured: an army with more than 60 people, for the practice player never raises more. A player who uses the new room will find the battle easier than these numbers say.
+
+## Four more battles fought longer: The Hot Dish, Sinhagad, The Last Ride, The Last Hunt (27 December)
+
+Patches `full_hotdish`, `full_sinhagad`, `full_lastride`, `full_lasthunt` in `tools/jobs/mends/`, cut on 3fe2e8d. Each goes on alone and in any order on 4c5b338, too. They also mark in `docs/places/` what is told and what is ours.
+
+| Won, and minutes | Medium, slow | Easy, slow | Hard, good plan | Doing nothing |
+|---|---|---|---|---|
+| The Hot Dish | 10 of 12, 6 to 6.5 (was 12 of 12, 5) | 3 of 3, 6 | 11 of 12, 6 to 6.5 (was 6 of 12) | loses on all three |
+| Sinhagad | 6 of 6, 7 to 8.5 (was 6 to 7) | 3 of 3, 7 | 6 of 6, 7 | loses on all three |
+| The Last Ride | 11 of 12, 7 to 11 (was 10 of 12) | 6 of 6, 8 to 10 | 10 of 12, 6 to 8 (was 10 of 12) | loses on all three |
+| The Last Hunt | 5 of 6, 8 to 9 (was 7 to 8) | 3 of 3, 6 to 8.5 | 6 of 6, 8 to 9 | loses on all three |
+
+**The Hot Dish.** At first three bodies of the vanguard, one after the other, before the army of the king shows itself. At the end his riders stand across each road into the hills. Only the host with its elephants is still to be fled from. On Easy and Medium 42 percent of those who are alive when the retreat begins must get away, on Hard half of them. (Before: half of all.) The Hard figure was measured before the last change, which touches only Easy and Medium.
+
+**Sinhagad.** When Uday Bhan is beaten men still hold the horse lines, and then the southern gate, each with help from the side and a lull between. Morning comes after 16 minutes (was 14).
+
+**The Last Ride.** On Hard one could win without a single blow (3 of 9 games before). Now the riders stand twice beside Sidhoji Nimbalkar before they ride on, and fight once more before the gate of Patta, with help from the fort. Some of his fresh riders come along, and he holds a little longer.
+
+**The Last Hunt.** When both towns are free the soldiers of the small posts come twice to take Udaipur back. This also closes the side door of `FOUGHT.md`: who took the towns early won in the second in which Jagannath Kachhwaha went home.
+
+**Sixty Men on Easy without trumpets** is no side door: 6 of 6 games of the two wrong plans were won, but 82 or 83 enemies fell in each, and all three returns to the gate were fought. Nothing changed.
+
+**A fault found on a picture.** In my first version of The Hot Dish the riders before the hills came and were counted as beaten in the same second. The numbers above are from after the mend.
+
+**Checked.** Saved and loaded all the time while playing: The Hot Dish 7 of 8 won, The Last Hunt 7 of 8 (the same as before), Sinhagad and The Last Ride 1 of 1. `campaign`, `texts` (0 faults), `saves`, `quiet`, `mended` are well. All four and The Ride to Gujarat were looked at on the screen; the riders before the hills in The Hot Dish were not looked at again after the mend. No story, hint or afterword was changed.
+
+**To know.** On Easy, The Last Ride can be won in 4 minutes by leaving every load at once (before, that lost). The two fights are fought then as well.
