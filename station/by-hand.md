@@ -75,3 +75,64 @@ Sections are added after each battle. The worst things stand first in each.
 ![](by-hand/khatoli_0084.jpg) ![](by-hand/khatoli_0106.jpg)
 ![](by-hand/khatoli_0137.jpg) ![](by-hand/khatoli_0016.jpg)
 
+## 2. Chittor (Maharana Pratap, chapter 1), Medium, try 1
+
+**Lost** at game minute 17:00: "The fort is lost". About 45 real minutes, 6 of them loading.
+
+**Haldighati waits.** Haldighati (chapter 2) opens only after Chittor is won. Opening it by editing the saved progress would not be a player's hands, so it is played only if Chittor is won by hand. A second try at Chittor follows in the same browser profile.
+
+**Steps.**
+- **Village (0:12 to 10:00):** fruit and stone, about 11 villagers, 2 rice fields; swordsmen and matchlock men; a stable at 8:42, a scout and 2 Rajputs.
+- **Scout:** Auto at 11:15, and again at 13:59; dead by 14:28.
+- **King in and out:** Rao Jaimal went into a building at 7:37 and came out at 7:57.
+- **Enemy:** the camp was found at 12:26 just east of the fort, and attacked at 13:59. Its main house fell by 14:50, with "1 still there".
+- **Night 1:** 15:33.
+- **End:** defeat at 17:00.
+
+**Complaints, worst first.**
+1. **The masons cannot be found, and the night is over in a minute.**
+   - At nightfall the goal says "The masons wait: send them to a gap", and the hint "Night falls. Send the masons to a gap in the wall".
+   - The unit panel has no masons: villagers, archers, the two captains, scout, swordsmen, matchlock men, Rajputs (`chittor_0060.jpg`, checked by me).
+   - The night showed "Morning in 0:47" at 15:33, so the wall stayed open: 3 pieces, then 5.
+   - The defeat sheet's advice blames exactly this: "Send the masons to a gap as soon as night falls."
+2. **The real goals stay hidden through the 14 minutes of building.**
+   - Until about 14:28 the box shows only "Gather, build and train soldiers". The hint about masons and five nights flashed once at the start.
+   - Then everything comes at once: nights, trenches, the open wall, "Keep a captain safe" (`chittor_0057.jpg`).
+   - The player had spent the quiet time on rice fields and a stable, not on the wall.
+3. **The loss comes without warning.** At 16:32 there were 49 people; at 17:00, 14 (`chittor_0064.jpg`), and the Defeat sheet came while orders were being given (`chittor_0065.jpg`). Nothing said that the heart of the fort was being lost, and there was no countdown. Lost in all: 41 soldiers and 18 villagers.
+4. **Attacking the enemy's camp feels like a trap.**
+   - The camp, about 2 km east of the fort, had no guards; its main house burnt by 14:50.
+   - Then the goal "nobody of their camp is left (1 still there)" could not be met: the last one was not found.
+   - Meanwhile Imperial horsemen came through the wall and burnt houses. Nothing warned that leaving the fort was a bad idea.
+5. **Villagers stand at the wall for 9 minutes.** Sent to trees seen behind the inner wall, they walked to the wall and stood there from 2:41 to 11:36, with no "cannot reach" (`chittor_0050.jpg`); the idle count rose to 17. New villagers also stayed idle by the hall although a gathering point was set on the fruit grove.
+6. **One villager stuck at the pond** (4:15 to 4:41): Idle chose the same man again and again; he moved only when given a building to build.
+7. **"Demolish" slides under "Come out"** right after it is pressed (7:57, `chittor_0040.jpg`). The same was found at Khatoli.
+8. **The scout.**
+   - On Auto he was dead within about 3 minutes, noticed only from "Scout 0" in the panel.
+   - "Army" also chooses the scout, which takes him off Auto.
+   - The Auto tooltip has two different texts ("looks for dark country. Press: he stops" and "keeps away from arrows, and comes home"); "Press: he stops" is unclear.
+9. **"Go inside" goes into the nearest building, whatever it is.** A captain meant for a house went into an Archer Tower; the player cannot choose.
+10. **Menus and texts.**
+    - Clicking the word "Campaigns" only lights it up; only the shield above it works.
+    - On the map of legends "Rani Naiki Devi" sits on Maharana Pratap's helmet, and the names crowd together (`menu_0006.jpg`).
+    - The battle's story is cut at the right edge ("Akbar ha", "a ve", `chittor_0006.jpg`).
+    - The first click on Begin opens the story and Begin then moves down.
+    - The build bar is cut at the right ("St", "Dist").
+    - The army's order buttons and "Come out" first showed as empty black squares.
+    - Locked battles are only faint dotted circles without names. Only a click tells that one is Haldighati and that it is closed ("Haldighati, 18 June 1576. Win battle 1 to open it.", `menu_0009.jpg`).
+11. **Loading is long and silent:** about 5 real minutes with a lamp on a map, then a second lamp after the story's Skip.
+12. **The camera zooms out very little:** the widest view shows only part of the fort, so the attacks were hard to follow.
+13. **The land south of the fort is large and empty:** grass and a few trees (12:08).
+
+**What went well.**
+- The menus, the intro, the map of legends, the story book, and the fort, camp and night light.
+- Clear building panels; tooltips give cost and key.
+- "Go inside" and "Come out" work, with a clear message ("is inside, and gets well there").
+- The captains' health bars at the top right.
+- Clear alerts ("The enemy has broken a hole into the wall").
+- The statistics and the "Next time" advice.
+
+![](by-hand/chittor_0060.jpg) ![](by-hand/chittor_0057.jpg)
+![](by-hand/chittor_0064.jpg) ![](by-hand/chittor_0050.jpg)
+![](by-hand/chittor_0006.jpg) ![](by-hand/menu_0009.jpg)
+
