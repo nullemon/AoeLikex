@@ -83,3 +83,30 @@ Base: main branch at b035dfdf, where the nine battles of the second round are on
 Diwani on Medium with a slow hand: 3 of 3; doing nothing on Hard: 0 of 2.
 
 Gagron: the message said "ten riders", on Hard they are seven. Now "a few riders" (`words_gagron.patch`; the message is not in docs/writing).
+
+# Fourth round, 27 December: Chakan, side doors, short fights
+
+Patches cut at 22f188a7, proved all together on 668c9229 (Gagron and the last general tests: patches on 668c9229, games on 22f188a7). `slow` = slow hand on Medium. Won of played:
+
+| Battle | Before | After | What changed |
+|---|---|---|---|
+| Chakan (`mouse_chakan`) | Easy, no orders **won 3 of 4**; Hard 4 of 8 | Easy, no orders 0 of 6; slow 8 of 8; Hard 7 of 8; by mouse 11 of 12 | More men in the gap on Easy after the mine. Men who stand idle before the wall come in; a warning before the horsemen ride, and fewer riders for a few who strayed |
+| Ahmednagar | everybody in one crowd won (2 of 2) | crowd 0 of 3; slow 6 of 6; Hard 4 of 4; by mouse 3 of 3 | An eighth storm, and with a crowd in the hole the masons cannot work |
+| Ahmednagar, Murad | fight about 5 minutes with the good plan | slow 5 of 6 and 3 of 3; Hard 6 of 6; staying in the gap 0 of 2; by mouse 2 of 2 | Abhang Khan and Shah Ali try to break through to the fort at night |
+| Gagron | fight about 3 minutes | slow 6 of 6; Hard 6 of 6; kill, crowd, late 0 of 2 each; by mouse 3 of 3 | The rest of the army of Malwa comes up the road in three tired bodies |
+| Sonpet | the capture of one man ended it | slow 5 of 5; Hard 4 of 4 | His riders shield Khan-i-Khanan Abdur Rahim until most are beaten |
+| Palkhed | | slow 3 of 3; Hard 3 of 4 | Won only when the last party is beaten too |
+| Bhopal | Hard 1 of 4 | Hard 6 of 6; slow 3 of 3; storm and charge lose | Fewer raiders on Hard; the Nizam does not fall while his camp has courage |
+| Panipat, vanguard | Hard 1 of 4 | Hard 6 of 6; slow 3 of 3; front and rush lose | The arrow only after the guard is thinned; on Hard Hemu sets out 20 seconds later |
+| Umberkhind | | slow 2 of 2; Hard 4 of 4 | No terms before the fourth turn |
+
+Salher 4 of 5, Ponda 4 of 5, From the Edge 4 of 5, Panipat vanguard 4 of 5 with a slow hand (seeds 1 to 5) before any change: all over 2 of 3.
+
+Doors that were closed already in the code: From the Edge, Kanchi, Bayana, Dholpur, Mohi, Jaitpur, Pavankhind, Sinhagad, Kings of the Forest.
+
+**Still open**
+- **Diwani** without riders on the roads still wins on Medium (3 of 3). A third way was tried (more letters read, the lords agree sooner): no effect, taken out. The fight itself is now about 8 minutes.
+- **Chakan**, running out at the guns: 5 of 8 (2 of 6 before, on fewer seeds). It costs far more men now, but it is not closed. A stricter rule closed it to 3 of 8 and made the good plan by mouse lose half its games, so it was not kept.
+- **Length of the fight without the village**: Gagron 4.7 to 7.6 minutes, Murad 5.6 (good plan) to 9; both still under 8 for a good hand. Ahmednagar about 8.
+- One mouse run differs from the next with the same seed: below about 10 games such a number says little.
+- `siege.mjs` has one fault on the main branch itself at 668c9229 ("four horsemen bring it down": the cart now beats them); the same without these patches, and it was well at 22f188a7.

@@ -101,3 +101,7 @@ What must stay: no cart and no ox can be struck, villagers of `granaries` are un
 ## 27 December, second round
 
 Nine battles proved again on the main branch at 1359d288 and handed in as `tools/jobs/mends/full_<battle>.patch`; numbers and what is still open: `docs/writing/PLAY-V.md`, "Second round". Open: Diwani without riders on the roads and the crowd at Ahmednagar still win on Medium; the Army button trap waits for a decision of the main session.
+
+## 27 December, fourth round
+
+Eight patches `tools/jobs/mends/side_<battle>.patch` and `mouse_chakan.patch`; numbers and what is still open (Diwani without watched roads, running out at Chakan, length at Gagron and Murad): `docs/writing/PLAY-V.md`, "Fourth round".

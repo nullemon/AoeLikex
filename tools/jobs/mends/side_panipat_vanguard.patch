@@ -1,0 +1,30 @@
+diff --git a/docs/writing/akbar.json b/docs/writing/akbar.json
+index 2b46d1c9..56fbf56c 100644
+--- a/docs/writing/akbar.json
++++ b/docs/writing/akbar.json
+@@ -30,6 +30,7 @@
+    "His centre stands at the edge of the ravine and cannot cross it.",
+    "He leads the centre round the ravine. If he gets through here, nothing stands between him and the young Padshah!",
+    "He strikes back again and again. His men are shouting that the day is theirs, and it nearly is.",
++   "His men stand close round him. Ride at them!",
+    "An arrow out of the crowd strikes Samrat Hemu in the eye. Nobody knows who shot it. He sinks down in his seat, his men no longer see him, and the whole army turns."
+   ],
+   "won": "The field was quiet. Ali Quli Khan had looked for a man who had never lost, and it was an arrow that found him.",
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index 81c6dc14..00d4bac7 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -617,11 +617,11 @@ export const panipat_vanguard = {
+     }
+     guard(g, core, T.open ? 15 : 9);
+     if (T.open && H) {
+-      if (T.open + (g.difficulty === 'hard' ? 52 : 62) < g.time && !T.march) { T.march = 1; for (const u of core) u.post = { x: O + 76 + (u.post.x - H.post.x) * 0.6, y: O + 40 + (u.post.y - H.post.y) * 0.6 }; words('He leads the centre round the ravine. If he gets through here, nothing stands between him and the young Padshah!', true); }
++      if (T.open + (g.difficulty === 'hard' ? 72 : 62) < g.time && !T.march) { T.march = 1; for (const u of core) u.post = { x: O + 76 + (u.post.x - H.post.x) * 0.6, y: O + 40 + (u.post.y - H.post.y) * 0.6 }; words('He leads the centre round the ravine. If he gets through here, nothing stands between him and the young Padshah!', true); }
+       if (T.march && far(H, RIGHTEND) < 8 && !T.on) { T.on = 1; for (const u of core) u.post = { x: REARROAD.x + 10 + (u.post.x - H.post.x) * 0.6, y: REARROAD.y + 9 + (u.post.y - H.post.y) * 0.6 }; }
+       if (T.on && far(H, REARROAD) < 17) return done('road', 'defeat');
+       T.behind = own.filter((u) => far(u, H) < 9).length;
+-      if (T.behind >= 8) T.close += dt; else T.close = Math.max(0, T.close - dt * 0.3);
++      T.core0 ||= core.length; const thick = core.length > T.core0 * 0.8; if (T.behind >= 8 && !(thick && T.close > 6)) T.close += dt; else if (T.behind >= 8) { if (!T.press) { T.press = 1; words('His men stand close round him. Ride at them!'); } } else T.close = Math.max(0, T.close - dt * 0.3);
+       if (T.close > 6 && !T.nearly) { T.nearly = 1; words('He strikes back again and again. His men are shouting that the day is theirs, and it nearly is.', true); }
+     }
+     if (T.open && (!H || H.fled || T.close >= CLOSE)) {

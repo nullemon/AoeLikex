@@ -1,0 +1,29 @@
+diff --git a/docs/writing/chandbibi.json b/docs/writing/chandbibi.json
+index 1d85bc23..ab0c2880 100644
+--- a/docs/writing/chandbibi.json
++++ b/docs/writing/chandbibi.json
+@@ -64,7 +64,8 @@
+    "Drums in the dark. Theirs or ours?",
+    "They are aiming at the light. Away from the torch!",
+    "Another troop has found its way to your torches.",
+-   "The first light. There stands Khan-i-Khanan Abdur Rahim, and he has gathered men too."
++   "The first light. There stands Khan-i-Khanan Abdur Rahim, and he has gathered men too.",
++   "His riders close round Khan-i-Khanan Abdur Rahim. Break them first."
+   ],
+   "won": "The first day belonged to Suhail Khan’s guns. At sunrise his scattered men stood together again and drove the centre of Khan-i-Khanan Abdur Rahim back. The three kingdoms had learned what they could do together.",
+   "lost": "Suhail Khan was wounded, and his people carried him from the field. The three armies went home on three different roads.",
+diff --git a/js/missions/chandbibi.js b/js/missions/chandbibi.js
+index c5bf8318..f52625fa 100644
+--- a/js/missions/chandbibi.js
++++ b/js/missions/chandbibi.js
+@@ -201,8 +201,9 @@ export const sonpet = {
+       }
+     } else {
+       for (const u of foes) { const close = own.some((o) => far(o, u) < 10); if (close) hunt(g, [u]); else if (g.time > T.wait) go(u, S, 5, true); }
++      T.morn ||= foes.length; if (R && foes.length > T.morn * 0.65) { R.fled = false; if (R.hp < R.maxHp * 0.5) { R.hp = R.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His riders close round Khan-i-Khanan Abdur Rahim. Break them first.', true); } } } // he does not go while his men still stand
+       if (!R || R.fled) { T.won ||= g.time; for (const u of foes) { u.fled = true; u.gone = 1; u.order = null; } if (g.time > T.won + 4) return done('won', 'victory'); }
+-      if (own.filter((u) => u !== S).length < 3) return done('few', 'defeat'); if (g.time > T.t2 + 240) return done('late', 'defeat');
++      if (own.filter((u) => u !== S).length < 3) return done('few', 'defeat'); if (g.time > T.t2 + 270) return done('late', 'defeat');
+     }
+     for (const u of g.ents) if (u.gone && !u.dead && u.kind === 'unit') { const at = u.owner ? spot(28, 22) : spot(84, 84); if (far(u, at) < 6) leave(g, u); else if (!u.order) g.cmdMove([u], at.x, at.y, false); }
+   },

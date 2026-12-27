@@ -1,0 +1,13 @@
+diff --git a/js/missions/bajirao.js b/js/missions/bajirao.js
+index 93b1e859..dbdac71a 100644
+--- a/js/missions/bajirao.js
++++ b/js/missions/bajirao.js
+@@ -90,7 +90,7 @@ export const palkhed = {
+         say(g, final ? `He tries with all his strength to reach ${WATER[list[0]].name}!` : list.length > 1 ? `Two parties leave the camp: to ${WATER[list[0]].name} and to ${WATER[list[1]].name}.` : `Men with water bags leave the camp. They go to ${WATER[list[0]].name}.`, true);
+       }
+       if (T.home >= 4 || g.time > T.t + LAST) return done('water', 'defeat');
+-      if (left <= 0) return done('won', 'victory');
++      if (left <= 0 && T.break && !all.some((u) => u.run >= 50 && !u.fled && !u.dead)) return done('won', 'victory'); // his last great attempt must be over
+     }
+ 
+     // ---- the men
