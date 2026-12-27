@@ -90,7 +90,7 @@ export const palkhed = {
         say(g, final ? `He tries with all his strength to reach ${WATER[list[0]].name}!` : list.length > 1 ? `Two parties leave the camp: to ${WATER[list[0]].name} and to ${WATER[list[1]].name}.` : `Men with water bags leave the camp. They go to ${WATER[list[0]].name}.`, true);
       }
       if (T.home >= 4 || g.time > T.t + LAST) return done('water', 'defeat');
-      if (left <= 0) return done('won', 'victory');
+      if (left <= 0 && T.break && !all.some((u) => u.run >= 50 && !u.fled && !u.dead)) return done('won', 'victory'); // his last great attempt must be over
     }
 
     // ---- the men
@@ -450,11 +450,11 @@ export const bhopal = {
       const way = [[34, 48], [30, 38], [26, 26], [21, 13], [21, 5]].map(([x, y]) => spot(x, y)), to = way[Math.min(T.leg, 4)], d = far(T.C, to), round = own.filter((u) => { const r = far(u, T.C); return r > 8 && r < NIZAMS.WIDE; }).length, push = Math.min(1, round / 22);
       const hard = g.difficulty === 'hard', s = STEP * ({ standard: 0.8, hard: 1.3 }[g.difficulty] || 1) * (1 - 0.45 * push) * dt; /* on Hard he marches faster, keeps his courage longer and sends his riders out more often */ if (d < 1) T.leg++; else { T.C.x += ((to.x - T.C.x) / d) * s; T.C.y += ((to.y - T.C.y) / d) * s; }
       const inside = own.filter((u) => far(u, T.C) < 8).length; if (inside > 4) { T.heart = Math.min(T.full, T.heart + 0.01 * dt); if (!(g.time < T.fool + 14)) { T.fool = g.time; say(g, 'Inside the small ring their guns are strong, and every attack gives them courage. Come out, between the two rings!', true); } }
-      T.push = push; T.heart -= dt * (0.0008 + 0.0062 * push) * (hard ? 0.93 : 1);
+      T.push = push; T.heart -= dt * (0.0008 + 0.0062 * push) * (hard ? 1.1 : 1);
       if (push < 0.3) { T.alone = (T.alone || 0) + dt; if (T.alone > 9 && !(g.time < (T.fool || -99) + 14)) { T.alone = 0; say(g, 'He marches as he likes. Close in round him, between the two rings!', true); ping(g, T.C); } } else T.alone = 0;
-      if (g.time > T.charge) { T.charge = g.time + (hard ? 36 : 38); const prey = own.reduce((b, o) => (!b || far(o, T.C) < far(b, T.C) ? o : b), null), a = Math.atan2(prey.y - T.C.y, prey.x - T.C.x); for (const u of ranks(g, 'nizamhorse', 1, T.C.x + Math.cos(a) * 5, T.C.y + Math.sin(a) * 5, many(g, hard ? 7 : 6), 3)) u.raid = 1; say(g, 'Riders come out between his cannon. Draw them away and meet them out of reach of the guns.'); }
+      if (g.time > T.charge) { T.charge = g.time + (hard ? 36 : 38); const prey = own.reduce((b, o) => (!b || far(o, T.C) < far(b, T.C) ? o : b), null), a = Math.atan2(prey.y - T.C.y, prey.x - T.C.x); for (const u of ranks(g, 'nizamhorse', 1, T.C.x + Math.cos(a) * 5, T.C.y + Math.sin(a) * 5, many(g, hard ? 5 : 6), 3)) u.raid = 1; say(g, 'Riders come out between his cannon. Draw them away and meet them out of reach of the guns.'); }
       if (far(T.C, GOAL) < 3) return done('gone', 'defeat');
-      const N = soldiers(g, 1).find((u) => u.type === 'nizam'); if (N && g.difficulty === 'standard') N.hp = N.maxHp; /* on Medium the riders hold out longer, but riding at the guns is still no way to win */ if (T.heart <= 0 || !N) { T.phase = 'back'; T.b = g.time; say(g, 'He is turning back to the town. It will not be long.'); ping(g, T.C); }
+      const N = soldiers(g, 1).find((u) => u.type === 'nizam'); if (N && g.difficulty === 'standard') N.hp = N.maxHp; else if (N && T.heart > T.full * 0.4) { N.fled = false; N.hp = Math.max(N.hp, N.maxHp * 0.5); } /* on Medium the riders hold out longer, but riding at the guns is still no way to win */ if (T.heart <= 0 || !N) { T.phase = 'back'; T.b = g.time; say(g, 'He is turning back to the town. It will not be long.'); ping(g, T.C); }
     }
     if (T.phase === 'back' && g.time > T.b + 12) return done('won', 'victory');
     if (T.came >= LIMIT[g.difficulty]) return done('fed', 'defeat');

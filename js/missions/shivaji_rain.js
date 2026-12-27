@@ -273,11 +273,13 @@ export const chakan = {
     for (const u of us) if (u.order?.auto && !u.def.projectile && (u.x > C + 48 || u.y < C + 12)) g.cmdMove([u], DOOR.x - 3 - u.id % 3, DOOR.y - 2 + u.id % 5, false); // nobody runs after them of his own accord
     // whoever goes out meets the horsemen of the great camp
     const bold = us.filter((u) => u.x > C + 53 || u.y < C + 8 || u.y > C + 36 || u.x < C + 24);
-    T.bold = bold.length > 5 ? (T.bold || 0) + dt : 0; if (T.bold > 4 && g.time > (T.ride || 0)) { T.ride = g.time + 35; for (const u of put(g, 'mughalhorse', 1, C + 60, C + 8, many(g, 14), 5)) u.storm = 1; ping(g, { x: C + 60, y: C + 8 }); say(g, 'Horsemen ride out of the camp! The open ground is theirs. Back behind the wall!', true); }
+    for (const u of bold) if (!u.order) g.cmdMove([u], DOOR.x - 4 - u.id % 4, DOOR.y - 3 + u.id % 7, false); // whoever stands idle before the wall comes in by himself
+    const east = g.time < 90 && bold.filter((u) => u.x > C + 53).length > 5; /* while the guns are brought up, riders cover them */ T.bold = bold.length > 5 && (g.time > 60 || east) ? (T.bold || 0) + dt : 0; const calm_ = (T.rode || 0) > 1 || east ? 4 : g.difficulty === 'hard' ? 10 : 16; /* the first two times there is time to turn back, but not for those who run at the guns */ if (calm_ > 4 && T.bold > 2 && g.time > (T.ride || 0) && !(g.time < T.saw + 30)) { T.saw = g.time; say(g, 'In the great camp they are saddling their horses. Back behind the wall, before they come!', true); }
+    if (T.bold > calm_ && g.time > (T.ride || 0)) { T.ride = g.time + 35; if (east) T.ran = 1; /* they have seen how few stay on the wall, and storm it with more men */ T.rode = (T.rode || 0) + 1; for (const u of put(g, 'mughalhorse', 1, C + 60, C + 8, many(g, (east || g.difficulty === 'hard' ? 14 : 8) + 10 * Math.max(0, T.rode - 2)), 5)) u.storm = 1; ping(g, { x: C + 60, y: C + 8 }); say(g, 'Horsemen ride out of the camp! The open ground is theirs. Back behind the wall!', true); }
 
     // the storming parties
     if (g.time > T.next && g.time < END - 25) {
-      const gap = T.blown || g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead).length < 60, n = 6 + T.wave * 0.6 + (T.blown ? 4 : 0), at = cell(T.blown || T.wave % 2 ? [54, 4] : [59, 24]); T.wave++; T.next = g.time + (T.blown ? 48 : 62);
+      const gap = T.blown || g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead).length < 60, n = (6 + T.wave * 0.6) * (g.difficulty !== 'standard' ? 1 : T.ran ? 1.6 : 0.85) + (T.blown ? (g.difficulty === 'easy' ? 9 : 4) : 0), at = cell(T.blown || T.wave % 2 ? [54, 4] : [59, 24]); T.wave++; T.next = g.time + (T.blown ? 48 : 62);
       for (const [type, share] of [['swordsman', 0.62], ['spearman', 0.2], ['matchlockman', 0.18]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
       ping(g, at); say(g, T.blown ? 'They come into the gap!' : gap ? 'Their soldiers run for the broken wall.' : 'Their soldiers come for the gate, with axes and beams.', true);
     }

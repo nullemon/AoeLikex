@@ -73,7 +73,7 @@ export const umberkhind = {
     const fallen = T.m - T.out - foes.length; drain = drain * dt + Math.max(0, fallen - T.dead) * 0.3; T.dead = Math.max(T.dead, fallen);
     for (const c of train) if (c.type === 'supplycart' && !c.taken && us.some((u) => far(u, c) < 2.2) && !foes.some((u) => far(u, c) < 4)) { c.taken = 1; T.carts++; drain += 3; ping(g, c); if (T.carts < 2) say(g, 'A cart is ours. The drivers run into the forest, and nobody runs after them.'); for (const d of train) if (d.type === 'carter' && far(d, c) < 5 && !d.off) { d.off = 1; break; } }
     for (const d of train) { if (d.off) { const p = along(FOOT - 6); if (far(d, p) < 3) leave(g, d); else go(g, [d], p); } else still(d); }
-    T.heart = Math.max(0, Math.min(100, T.heart - drain * (drain > 0 ? HARD[g.difficulty] || 1 : 1)));
+    T.heart = Math.max((T.turn || 0) < 4 ? 8 : 0, Math.min(100, T.heart - drain * (drain > 0 ? HARD[g.difficulty] || 1 : 1)));
     if (T.heart < 50 && !T.word) { T.word = 1; if (lady) ping(g, lady); say(g, 'Rai Bagan says to Kartalab Khan: “You have led us into a lion’s forest. I told you so.”'); }
     if (T.heart <= 0) { T.truce = g.time; for (const u of [...us, ...foes]) { u.order = null; u.path = null; } if (lady) ping(g, lady); say(g, 'The drums over there fall silent. Rai Bagan comes riding alone, with a white cloth. She asks for peace.'); return; }
 

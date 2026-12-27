@@ -86,9 +86,9 @@ export class Person extends AI {
   }
   // only what his own eyes have shown him
   nearest(from, test, extra = () => 0) {
-    const g = this.real, vis = g.players[0].visible, N = g.map.size; let best = null, bd = 1e9;
+    const g = this.real, vis = g.players[0].visible, N = g.map.size, foe = this.foe; let best = null, bd = 1e9;
     for (const e of g.ents) {
-      if (e.dead || e.owner !== 1 || !test(e)) continue;
+      if (e.dead || e.owner !== foe || !test(e)) continue;
       if (e.kind === 'building' ? !e.seen : !vis[Math.floor(e.y) * N + Math.floor(e.x)]) continue;
       const d = Math.hypot(e.x - from.x, e.y - from.y) + extra(e);
       if (d < bd) { bd = d; best = e; }
@@ -98,7 +98,8 @@ export class Person extends AI {
   // nothing in sight: on towards the other town, and when that is gone, round it in widening rings, as somebody does who looks for the last house
   press(idle) {
     if (!idle.length) return;
-    const g = this.real, o = g.map.starts[1], seen = this.nearest(idle[0], (e) => e.type !== 'farm' && !e.def.passive);
+    const g = this.real, o = g.map.starts[this.foe]; if (this.after !== this.foe) { this.after = this.foe; this.sought = 0; } // the next rival, once one has fallen
+    const seen = this.nearest(idle[0], (e) => e.type !== 'farm' && !e.def.passive);
     if (seen) return super.press(idle);
     const c = idle[0], at = Math.hypot(c.x - o.x, c.y - o.y) > 9 && !this.sought ? o : (() => { this.sought = (this.sought || 0) + 1; const k = this.sought, a = k * 1.1, r = 8 + k * 1.6; return { x: Math.max(3, Math.min(g.map.size - 4, o.x + Math.cos(a) * r)), y: Math.max(3, Math.min(g.map.size - 4, o.y + Math.sin(a) * r)) }; })();
     this.g.cmdMove(idle, at.x, at.y, true);

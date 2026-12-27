@@ -20,12 +20,12 @@ export const within = (u) => { const x = u.x - O - 0.5, y = u.y - O - 0.5; let c
 export const EARS = [[74.3, 48.7], [74.4, 58.4], [72.2, 61.6], [69.4, 66.4], [66, 47.2]].map(([x, y]) => spot(x, y)); // where one can put an ear to the ground
 const CELLS = [51, 56, 52, 55, 53, 54]; // the gap in the wall at x = 77, in the order in which it is closed: from both ends to the middle
 export const GAP = spot(77.5, 54), COURT = spot(73.4, 54), PALACE = spot(65, 57);
-const MURAD = spot(92, 54), FUSE = 128, NIGHT = 400, HEARS = 4, EMPTY = 14, NEEDS = 4, NEAR = 8, HOLDERS = 8; // when the powder is lit; how long the night is; seconds to hear and to empty, and by how many; how near she has to be; so many of them inside, and the fort is lost
+const MURAD = spot(92, 54), FUSE = 128, NIGHT = 500, HEARS = 4, EMPTY = 14, NEEDS = 4, NEAR = 8, HOLDERS = 8; // when the powder is lit; how long the night is; seconds to hear and to empty, and by how many; how near she has to be; so many of them inside, and the fort is lost
 const REST = { easy: 1.15, standard: 1.25, hard: 1.2 }; // how much more time lies between two storms
 const BREAKS = { easy: 34, standard: 30, hard: 26 }; // so many seconds may too many of them stand inside before the fort is lost
 const STORM = { easy: 0.8, standard: 0.8, hard: 0.85 }; // how many come in a storm
 const PACE = { easy: 22, standard: 29, hard: 30 }; // seconds until there is stone and clay for the next piece
-const WAVES = [{ t: 16, swordsman: 9, spearman: 5 }, { t: 52, swordsman: 8, archer: 7 }, { t: 92, spearman: 10, matchlockman: 6, swordsman: 5 }, { t: 134, swordsman: 13, archer: 7 }, { t: 178, spearman: 9, swordsman: 9, matchlockman: 6 }, { t: 222, swordsman: 15, spearman: 8, archer: 7 }, { t: 262, swordsman: 12, spearman: 8 }];
+const WAVES = [{ t: 16, swordsman: 9, spearman: 5 }, { t: 52, swordsman: 8, archer: 7 }, { t: 92, spearman: 10, matchlockman: 6, swordsman: 5 }, { t: 134, swordsman: 13, archer: 7 }, { t: 178, spearman: 9, swordsman: 9, matchlockman: 6 }, { t: 222, swordsman: 15, spearman: 8, archer: 7 }, { t: 262, swordsman: 12, spearman: 8 }, { t: 312, swordsman: 11, spearman: 7, archer: 5 }];
 const blow = (g, x, y) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); if (b && b.type === 'wall') g.kill(b); for (const u of soldiers(g, 0)) if (far(u, spot(x + 0.5, y + 0.5)) < 1.8) u.hp = Math.max(1, u.hp - 30); };
 
 export const ahmednagar = {
@@ -86,7 +86,7 @@ export const ahmednagar = {
     if (g.time > T.next && begun.length < 2) {
       const c = T.cells.find((q) => !at(q)); // the next hole
       if (c && (T.wave >= WAVES.length || T.cells.filter((q) => !at(q)).length > 1)) { // the last hole is closed only when the last storm has come
-        const p = spot(c[0] + 0.5, c[1] + 0.5), crowd = (foes.some((u) => far(u, p) < 7) ? men.concat(foes) : foes).filter((u) => far(u, p) < 1.3).length; /* when no enemy is near, the men step aside by themselves */
+        const p = spot(c[0] + 0.5, c[1] + 0.5), crowd = (foes.some((u) => far(u, p) < 7) || men.filter((u) => far(u, p) < 2.2).length > 11 ? men.concat(foes) : foes).filter((u) => far(u, p) < 1.3).length; /* when no enemy is near, the men step aside by themselves, if they are not too many */
         if (crowd > 1) { if (g.time > (T.told || 0)) { T.told = g.time + 25; say(g, 'Make room for the masons. They need stones and clay.', true); } } else { const b = g.addBuilding('wall', 0, O + c[0], O + c[1], false); if (b) { g.stepAside([b]); T.next = g.time + PACE[g.difficulty]; begun.push(b); } }
       }
     }
@@ -201,8 +201,9 @@ export const sonpet = {
       }
     } else {
       for (const u of foes) { const close = own.some((o) => far(o, u) < 10); if (close) hunt(g, [u]); else if (g.time > T.wait) go(u, S, 5, true); }
+      T.morn ||= foes.length; if (R && foes.length > T.morn * 0.65) { R.fled = false; if (R.hp < R.maxHp * 0.5) { R.hp = R.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His riders close round Khan-i-Khanan Abdur Rahim. Break them first.', true); } } } // he does not go while his men still stand
       if (!R || R.fled) { T.won ||= g.time; for (const u of foes) { u.fled = true; u.gone = 1; u.order = null; } if (g.time > T.won + 4) return done('won', 'victory'); }
-      if (own.filter((u) => u !== S).length < 3) return done('few', 'defeat'); if (g.time > T.t2 + 240) return done('late', 'defeat');
+      if (own.filter((u) => u !== S).length < 3) return done('few', 'defeat'); if (g.time > T.t2 + 270) return done('late', 'defeat');
     }
     for (const u of g.ents) if (u.gone && !u.dead && u.kind === 'unit') { const at = u.owner ? spot(28, 22) : spot(84, 84); if (far(u, at) < 6) leave(g, u); else if (!u.order) g.cmdMove([u], at.x, at.y, false); }
   },
