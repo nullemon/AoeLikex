@@ -109,7 +109,7 @@ Open match, Easy, first age, the widest land, normal speed, 1920x1080, mouse and
 - **The rows of the two graphics cards must not be compared as browsers.**
 - **`?draw=old` or not:** no clear difference in Edge and Firefox. In Chrome the plain rows are lower in the town, but they were the very first of the evening and the two rounds of one row differ by as much. One run each does not settle it.
 - Slowest 5% of the pictures while scrolling at 1920x1080: Chrome and Edge on NVIDIA 9 to 17 ms and more, Firefox 42 to 50, Chrome on Intel 62 to 75.
-- **By the way:** on the start screen Firefox gave only 19 to 21 pictures a second in all five runs, Chrome on Intel 94, Chrome and Edge on NVIDIA 154 to 192. Read once per run, for 2 seconds, about 8 seconds after loading.
+- **By the way:** on the start screen Firefox gave only 19 to 21 pictures a second in all four runs, Chrome on Intel 94, Chrome and Edge on NVIDIA 154 to 192. Read once per run, for 2 seconds, about 8 seconds after loading.
 - Chrome and Edge were told by a switch which card to take. Which one they take by themselves was not looked at.
 - The view was moved by the script on a fixed path, not by the mouse. The armies were set up by a script.
 - Not measured: Firefox on the NVIDIA card, Edge on Intel, Chrome on Intel with `?draw=old`.
