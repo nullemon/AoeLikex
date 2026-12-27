@@ -68,3 +68,18 @@ Won of played, village first. "Slow": one order in 4 to 5 seconds. "Mouse": real
 Still open: at **Diwani** the plan without riders on the roads wins on Medium (3 of 3). Two ways of making it dearer were tried; both cost the good plan on Hard and did not stop it, so they were taken out. At **Ahmednagar** everybody in one crowd wins too (2 of 2). `played.mjs` has one fault, at Haldighati, on the base without these patches as well.
 
 **A trap in the game itself, not mended:** the Army button (`selectArmy` in `js/main.js`) takes at most 60. With more than 60 soldiers a second press within a minute chooses only the rest, sometimes a single man, and the order that follows goes to him alone. A player who presses it again after ten seconds means everybody. Proposal: give the rest only within about 3 seconds of the first press.
+
+# Third round, 27 December: Hard, measured on the newest state
+
+Base: main branch at b035dfdf, where the nine battles of the second round are online. Good plan on Hard, won of played:
+
+| Battle | Before | After | What was wrong |
+|---|---|---|---|
+| Diwani | 5 of 8 | **6 of 6** | Too few men were left for the last fight at Kovilkonda. Now more men come from the villages after each lord, a letter that gets through calls in 6 men (was 8) and takes away 24 seconds (was 28), and 5 swordsmen and 5 archers wait below the fort (was 8 and 8). Only Hard is changed. Patch `hard_diwani.patch` |
+| Kings of the Forest | 11 of 12 | no patch | The two lost games were on an older state. A hardier Samrat was tried: it made the wrong plan `front` win 4 of 4 (1 of 2 before), so it was taken out. Medium slow 3 of 3, idle 0 of 2 (measured with that change, which touches Hard only) |
+| Ahmednagar, Murad | 8 of 8 | no patch | |
+| Umrani 5 of 6, Vatapi 5 of 6, Gagron 6 of 6, Ahmednagar 6 of 6, Gogunda of Man Singh 6 of 6 | | no patch | |
+
+Diwani on Medium with a slow hand: 3 of 3; doing nothing on Hard: 0 of 2.
+
+Gagron: the message said "ten riders", on Hard they are seven. Now "a few riders" (`words_gagron.patch`; the message is not in docs/writing).

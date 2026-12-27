@@ -1,0 +1,22 @@
+diff --git a/js/missions/krishnadevaraya.js b/js/missions/krishnadevaraya.js
+index 51ac49b5..f19dbea1 100644
+--- a/js/missions/krishnadevaraya.js
++++ b/js/missions/krishnadevaraya.js
+@@ -26,7 +26,7 @@ export const CAMPS = [
+ export const ROADS = [[0, 2, at(16, 24)], [0, 4, at(6, 60)], [1, 2, at(17, -34)], [1, 3, at(6, -62)], [2, 3, at(-10, -34)], [2, 4, at(-13, 16)]].map(([a, b, post]) => ({ a, b, post })); // between two camps, and where one can wait for a rider
+ export const HOME = mark('Home'), FOOT = mark('Foot'), QUIET = 60;
+ const FORT = { x0: 24, y0: 0, x1: 39, y1: 11 }, GATE = spot(30, 13.5);
+-const ARGUE = { easy: 185, standard: 170, hard: 150 }, WATCH = { easy: 60, standard: 80, hard: 80 }, HEARD = { easy: 15, standard: 22, hard: 28 }, THINKS = { easy: 26, standard: 16, hard: 10 }, FAST = { easy: 2.5, standard: 2.8, hard: 3.1 }, CARE = { easy: 5, standard: 50, hard: 12 }, BEARS = { easy: 30, standard: 42, hard: 0 }, HELP = { easy: 0.35, standard: 0.45, hard: 0.5 }, WALL = { easy: 3, standard: 4, hard: 8 }, CALLS = { easy: 3, standard: 4, hard: 8 };
++const ARGUE = { easy: 185, standard: 170, hard: 165 }, WATCH = { easy: 60, standard: 80, hard: 80 }, HEARD = { easy: 15, standard: 22, hard: 24 }, THINKS = { easy: 26, standard: 16, hard: 10 }, FAST = { easy: 2.5, standard: 2.8, hard: 3.1 }, CARE = { easy: 5, standard: 50, hard: 12 }, BEARS = { easy: 30, standard: 42, hard: 0 }, HELP = { easy: 0.35, standard: 0.45, hard: 0.5 }, WALL = { easy: 3, standard: 4, hard: 5 }, CALLS = { easy: 3, standard: 4, hard: 6 };
+ // WALL: swordsmen and archers who wait below the fort. WATCH: how long all of them are on their guard after a camp has fallen. ARGUE: seconds after that until the lords agree. HEARD: what a rider who comes through takes away. THINKS: how long a lord thinks about it. CALLS: how many men a lord calls in when he has read a letter. CARE: how long the wounded Sultan lies among the swords. BEARS: so many seconds at least he can bear it, time to take the men back from him
+ const open = (c) => c.state === 'camp' || c.state === 'fight';
+ 
+@@ -102,7 +102,7 @@ export const diwani = {
+         else if (c.state === 'camp') say(g, `${C.short} has thought about it. It is too late, and he stays.`);
+       }
+       if (k !== 2 && (men.length <= Math.max(3, c.first * 0.3) || (!lord && men.length < c.first * 0.55))) {
+-        over(k, `${C.short} is going home with those who are left.`); T.watch = g.time + WATCH[lvl]; T.left = ARGUE[lvl]; cheer(g, 0.1); const n = { easy: 13, standard: 14, hard: 11 }[lvl] + (T.stopped || 0) * 2; if (T.stopped) say(g, `The villages have heard that no answer came. ${T.stopped > 1 ? T.stopped + ' letters were' : 'One letter was'} stopped, and more men come.`); T.stopped = 0; ranks(g, 'spearman', 0, HOME.x - 3, HOME.y - 3, n, 6); ranks(g, 'archer', 0, HOME.x - 3, HOME.y - 1, n - 2, 6); say(g, 'Men from the villages have come to the camp. They want to join us.'); if (live().length > 1) say(g, 'The other lords are on their guard now. Rest, until they quarrel again.');
++        over(k, `${C.short} is going home with those who are left.`); T.watch = g.time + WATCH[lvl]; T.left = ARGUE[lvl]; cheer(g, 0.1); const n = { easy: 13, standard: 14, hard: 16 }[lvl] + (T.stopped || 0) * 2; if (T.stopped) say(g, `The villages have heard that no answer came. ${T.stopped > 1 ? T.stopped + ' letters were' : 'One letter was'} stopped, and more men come.`); T.stopped = 0; ranks(g, 'spearman', 0, HOME.x - 3, HOME.y - 3, n, 6); ranks(g, 'archer', 0, HOME.x - 3, HOME.y - 1, n - 2, 6); say(g, 'Men from the villages have come to the camp. They want to join us.'); if (live().length > 1) say(g, 'The other lords are on their guard now. Rest, until they quarrel again.');
+       }
+     });
+     // ---- one lord has had enough: the farthest from the fighting, once two are beaten

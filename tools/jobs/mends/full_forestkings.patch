@@ -1,0 +1,13 @@
+diff --git a/js/missions/samudragupta_far.js b/js/missions/samudragupta_far.js
+index 3561e6e6..9cbfe9c8 100644
+--- a/js/missions/samudragupta_far.js
++++ b/js/missions/samudragupta_far.js
+@@ -39,7 +39,7 @@ export const forestkings = {
+     for (const [x, y] of [[-7, -5], [-3, -8], [3, -8], [7, -4], [6, 4]]) calm(raise(g, 'camp', 0, Math.floor(KHOH.x) + x, Math.floor(KHOH.y) + y));
+     KINGS.forEach((q, k) => { for (const [x, y] of k === GREAT ? [[-6, -3], [-5, 3], [2, 5], [-2, -7], [6, 4], [-9, 1]] : [[-5, -2], [3, 4], [-3, 4], [4, -4]]) { const b = calm(raise(g, k === 2 && x === 3 ? 'elephantpen' : 'house', 1, Math.floor(q.at.x) + x, Math.floor(q.at.y) + y)); if (b) b.k = k; } });
+     mapped(g);
+-    const S = put(g, 'samudragupta', 0, KHOH.x, KHOH.y)[0]; S.umbrella = true;
++    const S = put(g, 'samudragupta', 0, KHOH.x, KHOH.y)[0]; S.umbrella = true; if (g.difficulty === 'hard') tough(S, 1.2);
+     tough([...ranks(g, 'guardsman', 0, KHOH.x, KHOH.y + 2, 6, 6), ...ranks(g, 'swordsman', 0, KHOH.x, KHOH.y + 4, 10, 5), ...ranks(g, 'spearman', 0, KHOH.x - 7, KHOH.y + 2, 8, 4), ...ranks(g, 'archer', 0, KHOH.x, KHOH.y + 7.5, 8, 4), ...ranks(g, 'horseman', 0, KHOH.x + 7, KHOH.y + 1, 6, 3)], { easy: 1.8, standard: 1.6, hard: 1.35 }[g.difficulty]);
+     KINGS.forEach((q, k) => {
+       const lord = put(g, k === GREAT ? 'valleyking' : 'forestking', 1, q.at.x, q.at.y)[0]; lord.lord = 1; if (k === GREAT) lord.umbrella = true; lord.prize = 1; const us = [];
