@@ -3,7 +3,7 @@
 Every playable battle of the campaign map was played to its end in the real page (Chromium, 1920 x 1080, Standard, seed 1), by the practice player of `tools/tests/`,
 with time run forward. Looked at: five seconds after the start, the first blow, the thick of the fight, one second after a building fell, and the end page.
 While it played, a second eye counted men inside houses, walls or water, men who walked backwards and men who slid without a step.
-Game state: 351226df; the mends are cut and tested on bf23d16c. All battles were won; no page error, no missing picture.
+Game state: 351226df; the mends are cut and tested on 0eccc5b2. All battles were won; no page error, no missing picture.
 
 ## Mends (in `tools/jobs/mends/`, each with its test)
 
@@ -11,6 +11,9 @@ Game state: 351226df; the mends are cut and tested on bf23d16c. All battles were
 |---|---|---|---|
 | `look_names.patch` | Names of three words were cut off at the bottom of the lords' buttons (19 of 138 names at 1920 x 1080): Hakim Khan Sur, The Jhala Chief, Prince Amar Singh, Hammir Dev Chauhan, Rani Naiki Devi, Kelhana of Nadol, Son of King Porus. The litters said "Kashid" and "Maharaj": now Shiva Kashid and Shivaji Maharaj. Two buttons beside each other were both called "Archer": now Bhil and Gond, and Dandpatta. | everywhere (`look/names.jpg`: before, after) | `PORT=8123 node tools/tests/names.cjs` |
 | `look_places.patch` | 1. Whoever had been told to stand and wait stayed where a building was begun, and at last stood inside it (Hammir Dev Chauhan in the archery yard, a whole troop at Chakan). They now walk off, and wait on. 2. Sinhagad: eight guards stood in the water tank; the tank has moved. 3. Sinhagad: a fire basket behind a house looked like a burning roof. 4. The gold of a new village lay straight behind the hall and looked like a heap on its roof. | The Stone, Chakan, Sinhagad, Dewair, Salher and nine others (`look/sinhagad.jpg`, `look/gold.jpg`: before, after) | `node tools/tests/aside.mjs` (all battles) |
+| `look_opening.patch` | Kalinga opened on a black picture: it leant towards the enemy's gate far off in unknown country, and the own town lay in the corner (21 % of the picture was land; every other battle has at least 60 %). A goal in unknown land no longer draws the picture; then the town is seen with the army. | Kalinga (`look/opening_shelter.jpg`, above) | `PORT=8123 node tools/tests/opening.cjs` |
+| `look_shelter.patch` + `assets/sprites/pavilion_g.png` (needs its line in the manifest, on this branch) | The small stone shelter in the fort of Ranthambore was the one made for the platform of the river steps: it stood askew to all houses and its shadow was a hard square, cut off at the lower edge. A second picture stands on flat ground, in line with the houses, with its whole shadow. Soldiers walked through it; it now stands in the way like a well. | The First Siege, The Stone, The Last Gate, Ranthambore of Padshah Akbar (`look/opening_shelter.jpg`, below) | `PORT=8123 node tools/tests/opening.cjs`, `village.mjs` on the four battles: won |
+| `look_tanks.patch` | Where a stepped tank was set over an old pool, a dark rim of painted water showed behind its stones (all nine tanks). | the same four battles (`look/tank.jpg`: before, after) | `node tools/tests/tanks.mjs` |
 | `assets/sprites/pattabaz.png`, `tools/blender/soldiers.py` (on this branch, no patch) | The Dandpatta swordsman wore a fixed dark blue coat, and in Purandar he fights an enemy whose colour is blue. His coat now has the colour of his player. Only the palette is changed, not one pixel of the drawing; the Blender source says the same. | Purandar (`look/purandar_coats.jpg`: the men with yellow turbans are ours) | looked at on the sheet in eight directions |
 
 ## Battle by battle
@@ -37,6 +40,26 @@ Game state: 351226df; the mends are cut and tested on bf23d16c. All battles were
 | The Second Day | nothing | |
 | Kasahrada | names cut; two buttons called "Archer" | yes |
 | The Hydaspes | names cut | yes |
+| From the Edge (Pataliputra) | a message lies for a moment over the label of a place | |
+| Kalinga | opens on black ground | yes |
+| Three Kings | nothing | |
+| Kings of the Forest | a name cut | yes |
+| Puri of the Western Sea | nothing | |
+| The Narmada | "Harsha comes in ..." without his title: mended meanwhile in the game itself | |
+| The Cousin (Gudapura) | the shadow of a tower's head lies apart from the foot of the tower | doubt 9 |
+| First Tarain | nothing | |
+| The First Siege (Ranthambore) | square shadow of the shelter; dark rim round the tanks; name cut | yes |
+| The Guests (Hinduvat) | the flag of Ulugh Khan | doubt 10 |
+| The Last Gate | dark rim round the tanks; name cut; "0 of / 3" broken over two lines | yes; the line: doubt 11 |
+| The Eastern Gate | nothing | |
+| Raichur | nothing | |
+| Khatoli | "Ibrahim Lodi" without his title: mended meanwhile in the game itself | |
+| Dholpur | nothing | |
+| Gagron | "Mahmud Khalji" without his title: mended meanwhile in the game itself | |
+| Bayana | "comes in / 6:27" broken over two lines | doubt 11 |
+| Khanwa | "Ajja of the Jhalas" cut | yes |
+| Chittor | nothing | |
+| Gogunda | nothing | |
 
 ## Doubts: a fault or a look? Not changed
 
@@ -48,3 +71,7 @@ Game state: 351226df; the mends are cut and tested on bf23d16c. All battles were
 6. End pages: the truth texts name some people without a title (Man Singh, Asaf Khan, Muhammad of Ghor). They are recorded by the narrator, so nothing was touched. "Nusrat Khan was dead" stands in the won line of The Stone.
 7. One of the three boulders (`stone2`) has a flat, level top edge. Two side by side look like a cut through the picture. It is modelled so.
 8. The ground, and the puddles in the rain, are coarse or have a straight edge for about a second when the picture jumps far. They are pieces that are still being painted; after that they are clean.
+
+9. Towers: the shadow of the broad head is a dark ellipse some way off, and the thin shadow of the shaft between the two is hardly seen, so that it looks like a hole in the ground (clearest at The Cousin).
+10. The flag of the Khaljis carries two crossed swords (also Bundela and Sivaganga). It is an approved flag of `docs/flags.md`; is it too near to a cross?
+11. The panel at the upper left breaks "0 of 3" or "in 6:27" so that a single number stands alone on the next line. A space that does not break would keep them together.

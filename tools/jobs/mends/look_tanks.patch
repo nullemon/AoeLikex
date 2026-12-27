@@ -1,0 +1,33 @@
+diff --git a/js/map.js b/js/map.js
+index 22036f76..f419a812 100644
+--- a/js/map.js
++++ b/js/map.js
+@@ -201,7 +201,8 @@ export class GameMap {
+ 
+   // Stepped tanks that a battle has set out (land.sights): stone all round, where the old maps show a pool. The pool goes, and people walk round the tank.
+   tanks() {
+-    this.tank = new Set(); const N = this.size, dry = (x, y, r) => { for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) if (this.inside(i, j) && this.terrain[j * N + i] >= T_WATER) this.terrain[j * N + i] = T_DIRT; }; this.deep = null;
++    this.tank = new Set(); const N = this.size, dry = (x, y, r) => { for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) if (this.inside(i, j) && this.terrain[j * N + i] >= T_WATER) this.terrain[j * N + i] = T_DIRT;
++      if (this.wash) for (let j = Math.floor(y - r) - 2; j <= y + r + 2; j++) for (let i = Math.floor(x - r) - 2; i <= x + r + 2; i++) if (this.inside(i, j) && ![-1, 0, 1].some((b) => [-1, 0, 1].some((a) => this.terrain[(j + b) * N + i + a] >= T_WATER))) this.wash[j * N + i] = 0; }; this.deep = null; // and the painted edge of the pool with it, else a dark rim shows behind the stones
+     for (const [name, x, y] of this.land.sights || []) { const m = /^kund([xy]?)_/.exec(name); if (!m) continue; const a = x + this.off, b = y + this.off, w = m[1] === 'x' ? 4 : m[1] ? 2 : 3, h = m[1] === 'y' ? 4 : m[1] ? 2 : 3; dry(a, b, 3.4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = Math.floor(a - w / 2 + 0.01) + i, q = Math.floor(b - h / 2 + 0.01) + j; this.setBlock(p, q, 1, 0, true); this.tank.add(this.idx(p, q)); } }
+   }
+   setBlock(tx, ty, size, id, on) {
+diff --git a/tools/tests/tanks.mjs b/tools/tests/tanks.mjs
+new file mode 100644
+index 00000000..80d6ef1b
+--- /dev/null
++++ b/tools/tests/tanks.mjs
+@@ -0,0 +1,13 @@
++// node tools/tests/tanks.mjs: where a battle sets a stepped tank over an old pool (land.sights, kund_*), no painted water is left round its stones.
++import { Game } from '../../js/game.js'; import { summon, CAMPAIGNS } from '../../js/campaigns.js';
++let bad = 0, n = 0;
++for (const id of CAMPAIGNS.flatMap((c) => c.chapters.map((m) => m.id))) {
++  let g; try { await summon(id); g = new Game({ seed: 1, difficulty: 'standard', mission: id }); } catch (e) { continue; } // coming soon
++  const m = g.map, N = m.size; if (!m.wash) continue;
++  for (const [name, x, y] of m.land.sights || []) {
++    if (!name.startsWith('kund')) continue; let wet = 0; n++;
++    for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) { const i = Math.floor(x + m.off) + a, j = Math.floor(y + m.off) + b; let near = false; for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) if (m.terrain[(j + q) * N + i + p] >= 2) near = true; if (!near && m.wash[j * N + i] > 0.05) wet++; }
++    if (wet) { bad++; console.log(`  FAULT ${id}: ${name} at ${x}, ${y}: ${wet} tiles of painted water with no water near them`); }
++  }
++}
++console.log(`${n} tanks, ${bad} faults`); if (bad) process.exitCode = 1;

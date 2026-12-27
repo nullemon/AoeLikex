@@ -1,8 +1,8 @@
 diff --git a/js/game.js b/js/game.js
-index a94425f8..d2ad4c05 100644
+index 77a7dca3..0d556225 100644
 --- a/js/game.js
 +++ b/js/game.js
-@@ -337,7 +337,7 @@ export class Game {
+@@ -357,7 +357,7 @@ export class Game {
    // Out of a place where something is being built. Returns true if he has to go.
    outside(u) {
      const i = Math.floor(u.x), j = Math.floor(u.y), at = u.order;
@@ -34,10 +34,10 @@ index c6239059..ff1d4b01 100644
    night: () => 0.5,
    lights: (g) => [...g.ents.filter((e) => !e.dead && (e.lit || e.type === 'town')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'beacon' ? 3.6 : 2.6 })), ...mine(g, 1).filter((u) => u.lamp).map((u) => ({ x: u.x, y: u.y, r: 2.4 }))],
 diff --git a/js/missions/village.js b/js/missions/village.js
-index ec3813ee..20c2a05e 100644
+index dffd5a7a..d7159dd9 100644
 --- a/js/missions/village.js
 +++ b/js/missions/village.js
-@@ -97,7 +97,8 @@ function found(g, all) {
+@@ -98,7 +98,8 @@ function found(g, all) {
    if (home) for (const b of g.ents) if (b.kind === 'building' && b.owner === 0 && b.fled && !b.def.line && !b.def.passive && far(b, home) < 16) { delete b.fled; b.cooldown = 0; b.seen = true; } // the hall and the houses that were only looked at come to life
    if (K.hall !== false && !home) { const b = raise(g, K.hall && K.hall !== 'own' ? K.hall : 'town', 0, Math.round(at.x) - 2, Math.round(at.y) - 2); if (b) b.seen = true; }
    for (const [type, dx, dy] of K.yards || (home ? [] : base ? TOWN : [['house', 5, -1], ['house', 5, 2]])) { const b = raise(g, type, 0, Math.round(at.x) + dx, Math.round(at.y) + dy); if (b) b.seen = true; }

@@ -1,0 +1,92 @@
+diff --git a/js/game.js b/js/game.js
+index 77a7dca3..0d556225 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -23,7 +23,7 @@ import * as room from './room.js';
+ const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
+ const CELL = 3; // spatial hash cell size in tiles
+ const QUEUE_MAX = 8;
+-const SOLID = new Set(['well', 'cart', 'pillar']); // the sights of js/flora.js that stand in the way
++const SOLID = new Set(['well', 'cart', 'pillar', 'pavilion_g']); // the sights of js/flora.js that stand in the way
+ 
+ // which tree pictures a forest is made of: sal (0, 4), neem (9), ashoka (13), palmyra palm (2), mango (3). Never banyan, pipal or khejri: nobody cuts those (js/flora.js, sacred)
+ const TREES = [0, 4, 9, 13, 2, 0, 4, 9, 13, 2, 3];
+diff --git a/js/life.js b/js/life.js
+index d234a10e..34e5da03 100644
+--- a/js/life.js
++++ b/js/life.js
+@@ -31,7 +31,7 @@ const KINDS = {
+ const FLIERS = { parakeet: { pace: 5.2, high: 2.7, call: 'parakeet' }, kite: { pace: 1.7, high: 5.2, call: 'kite' }, egret: { pace: 2.7, high: 2.6, call: 'egret' }, crow: { pace: 2.9, high: 2.2, call: 'crow' } };
+ const TAKES = { cow: 'cow', cow2: 'cow', cow3: 'cow', buffalo: 'buffalo', peafan: 'peafowl', peacocks: 'peafowl' }; // the sights of js/flora.js that come alive here
+ export const WILD = { langur: ['langur', 'langur', 'langur'], buck: ['buck', 'doe', 'doe'], goat: ['goat', 'goat', 'goat', 'goat'] };
+-const GIRTH = { well: 0.80, cart: 0.86, haystack: 0.78, herostone: 0.42, pillar: 0.5, pavilion: 0.72, lamp: 0.36 }; // what people walk round, as far as the eye can tell
++const GIRTH = { well: 0.80, cart: 0.86, haystack: 0.78, herostone: 0.42, pillar: 0.5, pavilion: 0.72, pavilion_g: 0.72, lamp: 0.36 }; // what people walk round, as far as the eye can tell
+ const NOTICE = 8, OVER = 60, STEP = 0.6; // tiles from which a fight is noticed; seconds of quiet before they come home; how far from a building they keep, so that nobody stands on its steps
+ const FEW = 34, FEWER = 16; // most of them alive near the view, on a wide screen and on a phone
+ 
+diff --git a/js/missions/hammir.js b/js/missions/hammir.js
+index a676adc7..d3aac8ff 100644
+--- a/js/missions/hammir.js
++++ b/js/missions/hammir.js
+@@ -46,7 +46,7 @@ const SAID = ['One machine burns. The whole valley can see it.', 'The second one
+ export const ranthambore = {
+   names: NAMES, flags: FLAGS, weather: 'fair', folk: true, nobuild: true, notrain: true,
+   village: { hall: 'own', folk: [], guard: 0.6, keep: ['stonethrower'], most: 90, foe: 'The army of Delhi', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['horseman', 'rajput'] } },
+-  land: rock.with({ woods: 'hills', wells: 0, starts: [[42, 50], [74, 80]], sights: [['pavilion', 36.5, 53.5], ['well', 55.5, 56.5], ['cart', 50.5, 56.6], ['haystack', 61.8, 55.4], ['haystack', 80.6, 74.5], ['kund_sand', 51.5, 54.5], ['kund_sand', 64.5, 55.5], ['kund_sand', 42.5, 56.5], ['cart', 80.4, 78.8]] }),
++  land: rock.with({ woods: 'hills', wells: 0, starts: [[42, 50], [74, 80]], sights: [['pavilion_g', 36.5, 53.5], ['well', 55.5, 56.5], ['cart', 50.5, 56.6], ['haystack', 61.8, 55.4], ['haystack', 80.6, 74.5], ['kund_sand', 51.5, 54.5], ['kund_sand', 64.5, 55.5], ['kund_sand', 42.5, 56.5], ['cart', 80.4, 78.8]] }),
+   story: '<b>Hammir Dev Chauhan</b> was king of Ranthambore. His fort stood on a rock, and tigers lived in the hills around it. Jalaluddin, the Sultan of Delhi, had beaten the king’s general Gurdan Saini in the open and taken the town of Jhain. Now he wanted the rock too, and he had ordered machines that throw great stones. The path was steep, and the machines were heavy. From the wall his men could only wait for them. Outside the gate they could burn them. The Sultan was an old man, and he counted his dead.',
+   hint: 'Gather, build and train soldiers first. Ride out and burn the three stone throwers while they are still on the steep path.',
+ 
+@@ -290,7 +290,7 @@ export const stone = {
+   names: NAMES, flags: FLAGS, weather: 'fair', nobuild: true, notrain: true,
+   walkin: true,
+   village: { hall: 'own', folk: [], guard: 0.95, keep: ['stonethrower', 'mongolguest'], most: 95, foe: 'The army of Delhi', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['horseman', 'rajput'] } },
+-  land: siege.with({ woods: 'hills', wells: 0, starts: [[51, 55.2], [58.7, 33]], sights: [['pavilion', 47.5, 54.5], ['well', 62.5, 57.5], ['cart', 58.5, 60.6], ['haystack', 70.5, 56.4], ['cart', 10.5, 60.5]] }),
++  land: siege.with({ woods: 'hills', wells: 0, starts: [[51, 55.2], [58.7, 33]], sights: [['pavilion_g', 47.5, 54.5], ['well', 62.5, 57.5], ['cart', 58.5, 60.6], ['haystack', 70.5, 56.4], ['cart', 10.5, 60.5]] }),
+   story: '<b>Hammir Dev Chauhan</b> did not give up his guests. Two armies lay before his walls, one under Ulugh Khan and one under Nusrat Khan. Their messenger offered him peace if he paid with gold, elephants and his daughter, or gave up his guests. The king answered that the Sultan would get only his sword. Nusrat Khan rode along the gorge to see how the work went on. He was not a man who sent others, and he came too close. Now look down. The stone throwers need a long time to load. Aim well.',
+   hint: 'Gather, build and train soldiers first. Watch the path of Nusrat Khan, aim at the place where he will be, and ride out as soon as he falls.',
+ 
+@@ -439,7 +439,7 @@ export const lastgate = {
+   names: NAMES, flags: FLAGS, weather: 'fair', folk: true, nobuild: true, notrain: true,
+   village: { hall: 'own', folk: [], guard: 0.6, keep: ['stonethrower', 'mongolguest'], most: 95, foe: 'Sultan Alauddin Khalji', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['rajput'] } },
+   storm: (g) => { const T = g.task || {}; return T.rainAt ? Math.max(0, Math.min(1, (g.time - T.rainAt + 40) / 45)) : 0; },
+-  land: ran.with({ woods: 'hills', wells: 0, starts: [[58.4, 49.4], [47.2, 80.8]], sights: [['pavilion', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 47.6], ['cart', 14.2, 54.6], ['haystack', 7.5, 47.5], ['haystack', 52.5, 78.5], ...TANKS4] }),
++  land: ran.with({ woods: 'hills', wells: 0, starts: [[58.4, 49.4], [47.2, 80.8]], sights: [['pavilion_g', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 47.6], ['cart', 14.2, 54.6], ['haystack', 7.5, 47.5], ['haystack', 52.5, 78.5], ...TANKS4] }),
+   story: '<b>Hammir Dev Chauhan</b> still held the rock. The Sultan himself had come. His tents stood on the hill of Ran, and only a gorge lay between him and the wall. His men were filling it with bags of sand, one upon another. The king’s men had burnt the ramp, and the Sultan’s men had begun again. Inside, little grain was left. Two of the king’s generals talked too kindly of the Sultan’s camp. The king had offered to bring his guests to a safe place. Muhammad Shah refused. He ate what the king ate. Hold until the great rains come.',
+   hint: 'Gather, build and train soldiers first. Destroy the ramp when it nears the wall, save grain, and do not give the best men to generals you doubt.',
+ 
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index 33f5b51d..2cd3b271 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -423,7 +423,7 @@ const WORK = 30, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58,
+ export const ranthambore_akbar = {
+   names: ['Mughals', 'Hadas of Bundi'], flags: ['mughal', 'chauhan'], weather: 'fair', folk: true, nobuild: true, notrain: true,
+   village: { hall: 'camp', guard: 0.6, most: 100, comes: 'The siege begins', near: 'The camps are pitched. One minute more.', here: 'The camps are pitched, and the siege begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
+-  land: ran.with({ woods: 'hills', wells: 0, starts: [[14, 53], [58.4, 49.4]], sights: [['pavilion', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 45.6], ['haystack', 7.5, 47.5], ['kund_sand', 59.5, 53.5], ['kund_sand', 68.5, 51.5], ['kund_sand', 84.5, 52.5]] }),
++  land: ran.with({ woods: 'hills', wells: 0, starts: [[14, 53], [58.4, 49.4]], sights: [['pavilion_g', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 45.6], ['haystack', 7.5, 47.5], ['kund_sand', 59.5, 53.5], ['kund_sand', 68.5, 51.5], ['kund_sand', 84.5, 52.5]] }),
+   story: '<b>Padshah Akbar</b> was twenty-six years old, and had been emperor since he was thirteen. A year before he had taken Chittor, and thousands of country people were killed there by his order. On this rock everybody knew it. Now he stood before Ranthambore, which Rao Surjan Hada of Bundi held. Nobody could climb these walls. But across the deep valley lay the hill of Ran, and from there guns could look into the fort. There was no road up that hill. Make one. And if Rao Surjan wants to talk, let there be peace. Too many died at Chittor.',
+   hint: 'Gather, build and train soldiers first. Clear the way up the hill, guard the guns, and keep the men back from the edge. Receive his sons when they come.',
+ 
+diff --git a/tools/blender/landmarks.py b/tools/blender/landmarks.py
+index f310e9d1..c0682631 100644
+--- a/tools/blender/landmarks.py
++++ b/tools/blender/landmarks.py
+@@ -336,8 +336,16 @@ def banana():
+     ball(.045, mat('#7a2f3c', .5), None, (.17, -.21, .78), (1, 1, 1.6), seg=9); tufts(GREEN, (14, .13, .12, (.45, .15)), (14, .14, .13, (-.42, .12)))
+ 
+ 
++def shelter():
++    """The same open shelter on flat ground, in line with the houses: in a fort or a town (sight 'pavilion_g'). The one above stands on the platform of the river steps, and its shadow falls below it."""
++    global TOP, AL, DN, block
++    keep = TOP, AL, DN, block; TOP, AL, DN = 0, Vector((1, 0, 0)), Vector((0, -1, 0))
++    def block(u, d, w, dep, z0, z1, col, rough=.92): return box(w, dep, z1 - z0, (u, -d, (z0 + z1) / 2), mat(col, rough, noise=.30, scale=9, bump=.6), jitter=.004)
++    pavilion(); TOP, AL, DN, block = keep
++
++
+ T = dict(group='decor', side=110, up=130, colours=48)
+-KIND = dict(well=dict(fn=well), ghat=dict(fn=ghat, side=260, up=KIND_UP, colours=64), pavilion=dict(fn=pavilion, up=170), lamp=dict(fn=lamp), pond=dict(fn=pond, side=170), cart=dict(fn=cart, side=170), haystack=dict(fn=haystack), herostone=dict(fn=herostone), pillar=dict(fn=pillar, up=250), cow=dict(fn=cow), cow_b=dict(fn=lambda: cow(True)), cow2=dict(fn=cow2), cow2_b=dict(fn=lambda: cow2(True)), cow3=dict(fn=cow3), cow3_b=dict(fn=lambda: cow3(True)),
++KIND = dict(well=dict(fn=well), ghat=dict(fn=ghat, side=260, up=KIND_UP, colours=64), pavilion=dict(fn=pavilion, up=170), pavilion_g=dict(fn=shelter, up=170, side=140), lamp=dict(fn=lamp), pond=dict(fn=pond, side=170), cart=dict(fn=cart, side=170), haystack=dict(fn=haystack), herostone=dict(fn=herostone), pillar=dict(fn=pillar, up=250), cow=dict(fn=cow), cow_b=dict(fn=lambda: cow(True)), cow2=dict(fn=cow2), cow2_b=dict(fn=lambda: cow2(True)), cow3=dict(fn=cow3), cow3_b=dict(fn=lambda: cow3(True)),
+             peafan=dict(fn=lambda: peacocks(False, True), up=150), peafan_b=dict(fn=lambda: peacocks(True, True), up=150),
+             buffalo=dict(fn=buffalo, flat=True), buffalo_b=dict(fn=lambda: buffalo(True), flat=True), peacocks=dict(fn=peacocks, side=200), peacocks_b=dict(fn=lambda: peacocks(True), side=200), banana=dict(fn=banana, up=170))
+ if __name__ == '__main__': run({k: dict(T, **v) for k, v in KIND.items()})
