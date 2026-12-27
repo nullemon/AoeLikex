@@ -1,6 +1,6 @@
 # By hand (queue entry 25, `by-hand`)
 
-**Game:** `claude/wizardly-curie-rkbddg` at **a65a7d3** (27 December), as it is. The big lands are in it ("Version 65"; QUEUE.md line 186: do not apply the large patches again).
+**Game:** `claude/wizardly-curie-rkbddg` at **a65a7d3** (27 December), as it is. The big lands are in it (QUEUE.md line 186: do not apply the large patches again). Its pause menu reads "Version 70, 27 December", not the "Version 65" that line 186 names: the branch had moved on.
 - **`inside.patch`** from `claude/build-lachit` was applied with `git apply --3way`. It applied with one conflict in `js/missions/kit.js`: the patch adds `export const outside = ...`, and the branch already has exactly that line. The branch's version was kept, so `inside.patch` adds nothing there. Nothing else was changed.
 - **Tests:** `tools/tests/inside.mjs` "all right"; `tools/tests/campaign.mjs` "all well".
 
@@ -255,6 +255,59 @@ Sections are added after each battle. The worst things stand first in each.
 ![](by-hand/gudapura_0094.jpg) ![](by-hand/gudapura_0098.jpg)
 ![](by-hand/gudapura_0085.jpg) ![](by-hand/gudapura_0145.jpg)
 ![](by-hand/gudapura_0056.jpg) ![](by-hand/gudapura_0126.jpg)
+
+## 5. Chittor (Maharana Pratap, chapter 1), Medium, try 2
+
+**Won** at game minute 30:30: "Five nights held", both captains unhurt. About 55 real minutes, 8.5 of them loading.
+
+The player was told only what the first try had shown on the screen: the late goals, the masons, the danger of leaving the fort. They used the game's own pause four or five times, at nightfall and to read How to Play.
+
+**Steps.**
+- **Village:** from 0:19, matchlock men from 7:06, bazaar trades at 8:19 and 14:05, a storehouse outside the east gate at 11:00, houses and an archer tower from 18:05.
+- **Scout:** trained at 7:28, Auto at 11:39; it reported "done" at 12:03.
+- **King in and out:** Rao Jaimal into a house at 13:20, out at 13:37.
+- **Enemy:** the game reported the camp at 10:04, but it was not attacked, on purpose this time, to keep the fort.
+- **Nights:** 21:20, 23:40, 25:39, 27:33 and 29:39. Villagers mended the wall on night 4.
+
+**Complaints, worst first.**
+1. **Nothing says that the masons are the villagers.**
+   - "The masons wait: send them to a gap" (night 1, 21:46, `chittor2_0147.jpg`, checked by me): there is no mason in the unit list, the Royal Hall, the build list, How to Play or any tooltip.
+   - Found by chance on night 4: villagers sent to a piece of wall started mending, the red line went, and "Open in the wall" fell from 26 to 7 (`chittor2_0169.jpg`).
+   - On night 5 villagers walked to a gap and stood idle there; the line stayed red, with 16 gaps (`chittor2_0179.jpg`).
+2. **Nights and days are far too short for what they ask:** about 50 to 60 seconds each. Night 1 showed "Morning in 0:26" just after dusk.
+3. **The victory text does not match the game.** It says "Five nights, and every morning the wall stood again ... had closed every gap that the miners opened" (`chittor2_0186.jpg`, checked by me). Yet 16 pieces were open on the last night, and "Nobody mended the wall in the night" came on day 4. Lasting five nights wins, so the masons' task feels pointless.
+4. **Villagers outside the wall die without a warning.**
+   - The enemy's gun and blue soldiers had stood peacefully beside the woodcutters for minutes.
+   - When the countdown ended (20:20) people fell from 86 to 64, and villagers from 29 to 6–9.
+   - No "villagers under attack" came, and the unit list is hidden while a building is chosen, so they could not be called back.
+5. **"Come out" becomes "Demolish" under the pointer** (13:37 and 25:39, `chittor2_0159.jpg`, "Tear it down? Press again."). This is the fourth battle with it; here the "Press again" check saved the house once.
+   - "Go inside" sent a captain into the nearest archer tower, which was then set on fire.
+6. **An order to a gap sends the army out of the fort:** the soldiers spread outside the wall, and Rao Patta ended beside the enemy's trench and gun at 64% (22:39 to 23:46, `chittor2_0153.jpg`). There is no clear way to "stand in the gaps".
+7. **The unit list and pictures are hard to use.**
+   - A picture clicked while a building is chosen gives "No soldiers are chosen, but the Barracks…".
+   - A double click on Idle also moves the view, so the next right click hit the Royal Hall and put the villagers inside.
+8. **The build menu and the army's orders are cut behind the small map:** the 4th column ("St…", "Dis…", "Go i…") is hidden (`chittor2_0085.jpg`). Some order buttons first showed as blank tiles.
+9. **The scout's Auto ends at once:** "has seen the whole land" about 20 seconds after Auto. The camp had already been "found by the scouts" at 10:04 without any scouting.
+10. **The real goals stay hidden for 20 minutes:** until 20:20 only "Gather, build and train soldiers" (`chittor2_0144.jpg`). The one clue is in the News at 0:00: "Train men from the stores of the fort… by night let the masons close them". "Stores of the fort" means nothing the player could find.
+11. **A stale tooltip** ("Matchlock Man, 20 seconds. Click to cancel.") stayed over the stable's panel from 15:12 to 15:41.
+12. **Smaller things.**
+    - The chapter's text is cut at the right edge, and the names on the map of legends overlap.
+    - Building near the hall is very tight: three tries gave "Something stands in the way" or "Trees stand in the way".
+    - On the northern way, gates stand alone in open woods without a wall.
+    - "The army is ready" looks like a status line, but starts the war early ("Begin now, 18:41 early?").
+13. **Loading took about 8.5 real minutes** with only the lamp, and a story page broke in.
+
+**What went well.**
+- The fort reads well: towers, gates, trenches crawling towards the wall.
+- The alerts are clear and honest ("Smoke at the end of the eastern trench: gunpowder! Get your men away from the wall there!").
+- The bazaar: 390 gold became 1,325.
+- The goals box counts clearly ("Night 4 of 5", "Morning in 0:51", the captains' health).
+- Captains heal in a house (46% to 100%).
+- The pause menu; rich end pages and statistics.
+
+![](by-hand/chittor2_0147.jpg) ![](by-hand/chittor2_0186.jpg)
+![](by-hand/chittor2_0169.jpg) ![](by-hand/chittor2_0179.jpg)
+![](by-hand/chittor2_0153.jpg) ![](by-hand/chittor2_0085.jpg)
 
 # By hand, Version 75, as somebody who sees it for the first time (queue entry 30)
 
