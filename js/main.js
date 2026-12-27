@@ -1,6 +1,5 @@
 // Entry point: loads art, starts a match, runs the game loop and the menus.
 import { volumePanel } from './volume.js';
-import { licences } from './licences.js';
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { rivalsOf } from './ai.js';
@@ -178,7 +177,7 @@ const app = {
     this.ui.dirty = true;
   },
   // The pages of the menu, also in the middle of a match.
-  showSound(on) { front(this, !on); $('menu-sound').hidden = !on; $('menu-licences').hidden = true; },
+  showSound(on) { front(this, !on); $('menu-sound').hidden = !on; },
   showSaves(on, text) { front(this, !on); this.saves.show(on, text); if (!this.game) $('screen-menu').hidden = !on; }, // also over the first screen
   showKeys(on) {
     $('menu-keys').hidden = !on; front(this, !on); if (on) this.how.show('first'); // How to Play, js/howto.js
@@ -491,7 +490,7 @@ const showMute = () => { mute.textContent = app.audio.muted ? 'Sound: off' : 'So
 mute.addEventListener('click', () => { app.audio.setMuted(!app.audio.muted); app.music.refresh(); showMute(); });
 showMute();
 if (app.music.muted) app.audio.vol.music = 0; // switched off in an earlier version
-volumePanel(app, $('menu-sound').querySelector('.tale')); licences($('screen-menu'));
+volumePanel(app, $('menu-sound').querySelector('.tale'));
 $('btn-volume').addEventListener('click', () => { app.audio.start(); app.showSound(true); }); $('btn-sound-back').addEventListener('click', () => app.showSound(false));
 const sky = $('btn-weather'), showSky = () => { sky.textContent = app.weather.off ? 'Weather: off' : 'Weather: on'; };
 sky.addEventListener('click', () => { app.weather.set(app.weather.off); showSky(); });

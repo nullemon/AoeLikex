@@ -1,7 +1,7 @@
 /* The map of the campaigns (js/campmap.js). --u: one point of a sheet of 1920 x 1080. Loaded by js/startmenu.js when the map is first opened. */
 .campmap { position: absolute; inset: 0; overflow: hidden; z-index: 1; background: #1a0e08; opacity: 0; transition: opacity .35s; --ink: #2b150a; --ochre: #7e1c0e; --sheet: #e9d3a4; }
 .cm-there .campmap { opacity: 1; }
-.cm-open > :is(h1, #boards, #title-licences) { display: none; } .view.cm-open::before { opacity: 0; }
+.cm-open > :is(h1, #boards) { display: none; } .view.cm-open::before { opacity: 0; }
 .cm-paper { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: calc(var(--u) * 1920 * 1.2); max-width: none; height: auto; pointer-events: none; }
 @media (min-aspect-ratio: 206/100) { .cm-paper { -webkit-mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); mask: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); } }
 .cm-stage { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 1920); height: calc(var(--u) * 1080); margin: calc(var(--u) * -540) 0 0 calc(var(--u) * -960); } /* no transform, no z-index: the ink has to reach the paper below */

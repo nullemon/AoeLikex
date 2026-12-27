@@ -33,6 +33,7 @@ export function toScreen(x, y) { return [(x - y) * HW, (x + y) * HH]; }
 export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx / HW) / 2]; }
 
 const OLD = typeof location !== 'undefined' && /[?&]draw=old\b/.test(location.search); // ?draw=old in the address, for comparing: no pictures kept ready (put()), no single picture while the zoom moves (rigid())
+const KEEP = typeof location !== 'undefined' && /[?&]draw=kept\b/.test(location.search); // ?draw=kept: pictures kept ready from the first moment, for comparing; without it only where the graphics are slow (judge())
 export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
 const WIDEST = 24; // tiles from the left to the right edge of the window at the farthest zoom, a quarter of a small land, about as in the great games of this kind (the owner, 27 December: 41 were too many)
 
@@ -198,10 +199,11 @@ export class Renderer {
     if (!turning) { if (!r) return null; r.on = false; r.fade += dt > 0 ? dt / 0.1 : 1; if (r.fade >= 1 || !r.k) { this.rig = null; return null; } return r; }
     if (this.zoomWas === undefined) return null;
     const far = this.weak ? 0.66 : 0.5, begun = !r || !r.on; let anew = begun;
-    if (begun) { const c = (this.rigC ||= document.createElement('canvas')); r = this.rig = { c, g: c.getContext('2d', { alpha: false }), z: this.zoomWas, ground: null, k: 0 }; }
-    if (z / r.z < far || z / r.z > 2) { r.z = z; r.ground = null; anew = true; } // (the sheet is as small again as it can be: a large one would show a wide piece of the land at once, whose ground is not painted yet)
-    const by = Math.min(1, z / r.z), W = Math.ceil((this.canvas.width / by + 6) / 128) * 128, H = Math.ceil((this.canvas.height / by + 6) / 128) * 128;
-    if (anew ? r.c.width !== W || r.c.height !== H : r.c.width < W || r.c.height < H) { r.c.width = anew ? W : Math.max(W, r.c.width); r.c.height = anew ? H : Math.max(H, r.c.height); r.ground = null; }
+    if (begun) { const c = (this.rigC ||= document.createElement('canvas')); r = this.rig = { c, g: c.getContext('2d', { alpha: false }), z: this.zoomWas, ground: this.rigG || null, k: 0 }; }
+    if (z / r.z < far || z / r.z > 2) { r.z = z; anew = true; } // (the sheet is as small again as it can be: a large one would show a wide piece of the land at once, whose ground is not painted yet)
+    // The sheet takes the size it will need at the end of this movement, and grows in few large steps: every new size is a new sheet and two for its ground, which halted the picture for up to a second.
+    const need = 1 / Math.min(1, Math.max(far, Math.min(z, this.zoomTo || z) / r.z)), by = 1 / [1, 1.25, 1.52, 2].find((q) => q >= need - 1e-6 || q === 2), W = Math.ceil((this.canvas.width / by + 6) / 128) * 128, H = Math.ceil((this.canvas.height / by + 6) / 128) * 128;
+    if (anew ? r.c.width !== W || r.c.height !== H : r.c.width < W || r.c.height < H) { r.c.width = anew ? W : Math.max(W, r.c.width); r.c.height = anew ? H : Math.max(H, r.c.height); }
     r.on = true; r.fade = 0; return r;
   }
 
@@ -253,6 +255,14 @@ export class Renderer {
     });
     ctx.restore();
   }
+  // Are pictures kept ready at the size of the screen (put())? On weak graphics they double the pictures a second, on strong ones they cost some (measured on both cards of one laptop,
+  // 27 December 2026). So it is tried out: where the game goes slower than 36 pictures a second while the view does not zoom, they are kept, and if that helps nothing, no longer.
+  judge(dt, zooming) {
+    if (LEAN || OLD) return; if (KEEP || this.weak) { this.ready = this.judged = true; return; } if (this.judged || !(dt > 0) || dt > 0.5) return;
+    const q = (this.trial ||= { n: 0, t: 0, was: 0, wait: 0.6 }); if (zooming) { q.n = q.t = 0; return; } if (q.wait > 0) { q.wait -= dt; return; }
+    q.n++; q.t += dt; if (q.t < 0.8) return; const mean = q.t / q.n; q.n = q.t = 0;
+    if (!this.ready) { if (mean > 0.028) { this.ready = true; q.was = mean; q.wait = 1; } } else { this.judged = true; this.ready = mean < q.was * 0.9; if (!this.ready) this.small = this.smallK = null; }
+  }
   draw(game, view, alpha, dt) {
     if (this.lent) { const q = this.lent; this.ctx = q.ctx; this.canvas = q.canvas; this.vw = q.vw; this.vh = q.vh; this.cam.zoom = q.z; this.sheet = q.sheet; this.rig = this.lent = null; } // an error in the middle of the last frame: never go on drawing on the sheet instead of the screen
     let ctx = this.ctx; const dpr = this.dpr, map = game.map;
@@ -272,12 +282,14 @@ export class Renderer {
     ctx.setTransform(k, 0, 0, k, ox, oy);
     this.k = k; this.ox = ox; this.oy = oy;
     ctx.imageSmoothingQuality = 'medium'; this.lessen = 0; // milliseconds spent in this frame on pictures kept ready: put(), lesser()
+    this.judge(dt, turning || this.grip < 1);
     if (!this.weak && !LEAN && !OLD) { this.slowly = turning && dt > 0.035 ? (this.slowly || 0) + 1 : 0; if (this.slowly > 15) this.weak = true; } // weak graphics, found out while zooming; for the rest of the visit
     ctx.imageSmoothingEnabled = !LOOK.pixel;
 
     // visible part of the map
-    let left = this.cam.x - this.vw / 2 / z, right = this.cam.x + this.vw / 2 / z;
-    let top = this.cam.y - this.vh / 2 / z, bottom = this.cam.y + this.vh / 2 / z;
+    const seenW = real ? real.vw / real.z + 4 : this.vw / z, seenH = real ? real.vh / real.z + 4 : this.vh / z; // on the larger sheet of a zoom only what the screen will show of it
+    let left = this.cam.x - seenW / 2, right = this.cam.x + seenW / 2;
+    let top = this.cam.y - seenH / 2, bottom = this.cam.y + seenH / 2;
     drawSurface(ctx, this.sprites.raw['../ground/water.png'], map, game.time, left, right, top, bottom);
     this.wear(game);
     this.drawTerrain(ctx, map, left, right, top, bottom, dt);
@@ -291,7 +303,7 @@ export class Renderer {
     const list = [], ground = [];
     const mx = 140, my = 200;
     for (const e of game.ents) {
-      if (e.dead) continue;
+      if (e.dead || e.housed) continue;
       let x = e.x, y = e.y;
       if (e.kind === 'unit' || e.kind === 'beast') { x = e.px + (e.x - e.px) * alpha; y = e.py + (e.y - e.py) * alpha; }
       const sx = (x - y) * HW, sy = (x + y) * HH;
@@ -302,6 +314,7 @@ export class Renderer {
       const o = e.kind === 'unit' && this.life && this.life.aside(e, x, y, dt); if (o) { e.sx += (o.x - o.y) * HW; e.sy = e.z = sy + (o.x + o.y) * HH; } // round a well, a cart, a cow
       if (e.plan) e.z = depthOf(e); else if (e.kind === 'unit') e.yard = courtOf(game, x, y); // the Royal Hall with its court: js/court.js
       if (e.kind === 'building' && e.def.walkable) ground.push(e); else list.push(e);
+      if (e.type === 'town' && e.kind === 'building' && e.built) list.push({ kind: 'mast', e, sx, z: Math.max(e.z + 0.01, e.sy + (e.plan ? TILE_W / 2 + 2 : 2)) }); // the flag stands before whoever is behind its foot
       if (e.kind === 'building' && e.def.door && e.built) { // a gate is long: it is drawn in strips, one for each tile
         const open = this.gateOpen(game, e);
         for (let n = 0; n < 4; n++) list.push({ kind: 'strip', e, n, open, sx, z: (e.tx + e.ty + n + 1) * HH });
@@ -377,7 +390,7 @@ export class Renderer {
     if (LOOK.shadow) {
       ctx.globalAlpha = LOOK.shadow;
       for (const e of list) {
-        if (e.kind === 'unit' || e.kind === 'beast' || e.kind === 'ruin' || e.kind === 'strip' || (e.kind === 'building' && !e.built)) continue;
+        if (e.kind === 'unit' || e.kind === 'beast' || e.kind === 'ruin' || e.kind === 'strip' || e.kind === 'mast' || (e.kind === 'building' && !e.built)) continue;
         const f = e.kind === 'building' ? this.sprites.building(e.type, e.owner, e.id) : this.sprites.node(e);
         if (!f || f.pixel) continue; // its shadow is part of the sprite
         const base = e.kind === 'building' ? f.sh - e.size * 16 : f.ay; // sprite row that touches the ground
@@ -410,7 +423,8 @@ export class Renderer {
         this.bits.load(ctx, e, f);
         if (e.umbrella) this.umbrella(ctx, e, game.time);
         if (e.blaze) this.ablaze(ctx, e); // a machine of wood that has been set on fire
-      } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); if (e.blaze) this.ablaze(ctx, e); if (e.type === 'town' && e.built) atHall(this, ctx, game, e, game.time + (weather ? weather.flap : 0)); }
+      } else if (e.kind === 'building') { this.drawBuilding(ctx, e, view); this.bits.inWall(ctx, e); if (e.blaze) this.ablaze(ctx, e);  }
+      else if (e.kind === 'mast') atHall(this, ctx, game, e.e, game.time + (weather ? weather.flap : 0));
       else if (e.kind === 'strip') this.drawStrip(ctx, e);
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
       else if (e.kind === 'beast') { const f = this.life && this.life.picture(e); if (f) this.blit(ctx, f, e.sx, e.sy); } // deer and sheep: js/herds.js
@@ -441,7 +455,7 @@ export class Renderer {
 
     if (rig) { // the map and all that stands and goes on it is drawn: now it is set on the screen as ONE picture, at the size the zoom has at this moment
       if (real) {
-        rig.k = k; rig.ox = ox; rig.oy = oy; rig.ground = this.sheet;
+        rig.k = k; rig.ox = ox; rig.oy = oy; rig.ground = this.rigG = this.sheet;
         this.ctx = ctx = real.ctx; this.canvas = real.canvas; this.vw = real.vw; this.vh = real.vh; this.cam.zoom = z = real.z; this.sheet = real.sheet; this.grip = 0; this.lent = null;
         k = dpr * z; ox = dpr * (this.vw / 2 - this.cam.x * z) + Math.round(jx * dpr); oy = dpr * (this.vh / 2 - this.cam.y * z) + Math.round(jy * dpr); this.k = k; this.ox = ox; this.oy = oy;
         left = this.cam.x - this.vw / 2 / z; right = this.cam.x + this.vw / 2 / z; top = this.cam.y - this.vh / 2 / z; bottom = this.cam.y + this.vh / 2 / z;
@@ -489,7 +503,7 @@ export class Renderer {
     // health bars over the fog; in a great host only those of the wounded, so that one sees the men and who is hurt (the rings show who is chosen)
     const host = view.selected.size > 24;
     for (const e of list) {
-      if (e.kind === 'node' || e.kind === 'beast' || e.kind === 'ruin' || e.kind === 'strip') continue;
+      if (e.kind === 'node' || e.kind === 'beast' || e.kind === 'ruin' || e.kind === 'strip' || e.kind === 'mast') continue;
       const sel = view.selected.has(e.id);
       if (!sel && !(e.hp < e.maxHp && e.lastHit && game.time - e.lastHit < 5) && !(e.kind === 'building' && !e.built)) continue;
       if (host && sel && e.kind === 'unit' && e.hp >= e.maxHp && e.breath === undefined) continue;
@@ -690,7 +704,7 @@ export class Renderer {
   // the same. Few are made in one frame, the others are drawn as before until their turn comes. All are made anew when the zoom changes.
   // img.turn: which state of a canvas that is painted anew (js/weather.js, trees in the wind); below 0: painted anew all the time, never kept (js/court.js).
   put(ctx, img, sx, sy, sw, sh, dx, dy, dw, dh) {
-    const k = this.k, m = !LEAN && !OLD && !(img.turn < 0) && this.grip >= 1 && ctx === this.ctx && ctx.imageSmoothingEnabled && dw * k < sw && ctx.getTransform();
+    const k = this.k, m = this.ready && !(img.turn < 0) && this.grip >= 1 && ctx === this.ctx && ctx.imageSmoothingEnabled && dw * k < sw && ctx.getTransform();
     const off = (u, v) => Math.abs(u - v) > 1e-3; // (the canvas keeps its numbers less exactly than k: 0.7 comes back as 0.69999999)
     if (!m || off(m.a, k) || off(m.d, k) || m.b || m.c || off(m.e, this.ox) || off(m.f, this.oy)) { ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; } // only what lies plainly on the map and is made smaller
     const X = dx * k + this.ox, Y = dy * k + this.oy, x0 = Math.floor(X + 1e-6), y0 = Math.floor(Y + 1e-6), fx = Math.max(0, X - x0), fy = Math.max(0, Y - y0), W = dw * k, H = dh * k;
@@ -698,7 +712,8 @@ export class Renderer {
     let all = this.small.get(img); if (!all || all.turn !== img.turn) { all = new Map(); all.turn = img.turn; this.small.set(img, all); }
     const key = sx + ',' + Math.round(sy * 64) + ',' + sw + ',' + Math.round(sh * 64) + ',' + Math.round(fx * 256) + ',' + Math.round(fy * 256) + ',' + Math.round(H * 16); let c = all.get(key);
     if (!c) {
-      if (this.lessen > 4) { ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; }
+      if (this.lessen > (this.lent ? 1.2 : 4)) { // while the zoom moves only a few in a frame: hundreds of new pictures at once halted the graphics card
+         ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; }
       const t = performance.now(); c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(fx + W - 1e-6)); c.height = Math.max(1, Math.ceil(fy + H - 1e-6)); this.smallPx += c.width * c.height;
       const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = ctx.imageSmoothingQuality; g.drawImage(img, sx, sy, sw, sh, fx, fy, W, H); all.set(key, c); this.lessen += Math.max(0.08, performance.now() - t);
     }
@@ -1035,7 +1050,7 @@ export class Renderer {
       if (e.kind !== 'node' || !goods[e.type] || !p.explored[Math.floor(e.y) * N + Math.floor(e.x)]) continue;
       const [x, y] = at(e); ctx.fillStyle = goods[e.type]; ctx.fillRect(x - u * 0.6, y - u * 0.6, u * 1.2, u * 1.2);
     }
-    const seen = game.ents.filter((e) => e.owner >= 0 && !e.dead && (e.kind === 'unit' || e.kind === 'building') && game.shown(e));
+    const seen = game.ents.filter((e) => e.owner >= 0 && !e.dead && !e.housed && (e.kind === 'unit' || e.kind === 'building') && game.shown(e));
     for (const pass of ['building', 'unit']) for (const edge of [true, false]) for (const e of seen) { // the dark edge of all first, so that crowds stay one shape
       if (e.kind !== pass || e.def.sacred || (edge && e.def.line)) continue;
       const [x, y] = at(e), r = u * (pass === 'unit' ? e.def.hero ? 2.3 : 1.5 : e.type === 'town' ? 3.4 : e.def.line ? 0.9 : e.def.walkable ? 1.3 : 2.2) + (edge ? 0.8 : 0);

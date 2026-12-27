@@ -47,8 +47,6 @@
   .view .order .tale { font-size: 13.5px; line-height: 17px; } .view .tale .when { margin: 0; font-size: 18px; } .view #start-lede { max-height: 17vh; } .view .ages .cmd { height: 58px; } .view .ages .cmd span { font-size: 15px; line-height: 16px; } .view .lands button { height: 32px; } .view .dyes button { height: 36px; } .view .foes button { height: 38px; } .view #btn-start { height: 44px; } .view :is(#btn-help, #btn-continue, .teller) { min-height: 36px; height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .view *, .view::before { transition: none !important; } }
-#title-licences { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: 0; z-index: 1; padding: 10px 6px 6px; border: 0; background: none; font: 400 13px/14px 'Bharat Text', sans-serif; color: #ecd9b8; text-shadow: 0 1px 2px #000, 0 0 5px #000; } #title-licences:is(:hover, :focus-visible) { text-decoration: underline; }
-@media (max-width: 900px), (max-height: 520px) { .view.open #title-licences { display: none; } } @media (max-width: 560px), (max-height: 520px) { #title-licences { padding: 5px 4px 4px; font-size: 12.5px; z-index: 3; } }
 
 /* the great piece on a wide screen: two pillars with a beam, a crimson hanging, shields and boards, one with the picture behind it. --u is one point of a picture 1920 wide; the picture lies in the left upper corner, so that
    the pillars keep their place at the table. Pictures: tools/blender/start_menu.py, start_shields.py, tools/pack_menu.py */
@@ -75,7 +73,6 @@
   #boards button:is([data-board="open"], [data-board="legends"]):focus-visible { outline: none; } #boards button:is([data-board="open"], [data-board="legends"]):focus-visible span { outline: 2px solid #ffc25a; outline-offset: 1px; } #boards button:focus-visible .shield { filter: brightness(1.2); }
   #boards button[aria-expanded="true"] { filter: none; } #boards button[aria-expanded="true"] .shield { filter: brightness(1.22); } #boards button:active .shield { filter: brightness(.88); scale: .994; } #boards button:is([data-board="open"], [data-board="legends"]):active { filter: none; }
   .view > .court { left: calc(524 * var(--u)); top: max(16px, calc(100 * var(--u))); max-height: calc(100% - max(32px, 116 * var(--u))); width: min(748px, calc(100% - 524 * var(--u) - 16px)); }
-  #title-licences { left: calc(258 * var(--u)); right: auto; translate: -50% 0; bottom: auto; top: calc(768 * var(--u)); padding: 0 8px; font: 400 max(11.5px, calc(15 * var(--u)))/calc(16 * var(--u)) var(--display); z-index: 3; }
 }
 @keyframes hang { from { rotate: -.45deg; } to { rotate: .45deg; } }
 @media (prefers-reduced-motion: reduce) { #boards i { animation: none !important; } }

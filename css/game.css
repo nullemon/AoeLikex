@@ -516,3 +516,4 @@ kbd { display: inline-block; min-width: 28px; margin: 1px 2px 1px 0; padding: 0 
 @media (hover: hover) { .study:not(.age, .needs, .full, .runs):hover > .cmd:not(.poor) { border-image-source: var(--tile-h); } .study:hover b { color: var(--amber); } }
 .study:active > .cmd:not(.poor) { border-image-source: var(--tile-p); }
 @media (max-width: 1100px), (max-height: 620px) { #studies { grid-template-columns: minmax(0, 1fr); height: 244px; } #studies .lore { display: none; } #studies .board { grid-template-columns: repeat(5, 200px); } body.learning #hint { bottom: calc(var(--hud-h) + 250px); } }
+#version { grid-column: 1 / -1; margin: 6px 0 0; text-align: center; font-size: 13px; opacity: 0.7; }
