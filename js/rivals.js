@@ -18,7 +18,7 @@ const HOW = {
     hard: { firstAttack: 270, wave: 8, waveGrow: 3, waveMax: 26, rest: 45, raid: 5, raidAt: 330, waveLate: 42 },
   },
   builder: {
-    easy: { firstAttack: 1200, wave: 7, waveGrow: 2, walls: 900, masons: 1, towers: 4, towerAt: 380, wallMost: 45 },
+    easy: { firstAttack: 1200, wave: 5, waveGrow: 1, walls: 900, masons: 1, towers: 4, towerAt: 380, wallMost: 45 },
     standard: { walls: 720, masons: 3, wallMost: 70, towers: 5, towerAt: 420, raid: 0, pack: 24, rest: 270, waveMax: 18, waveLate: 34, soft: { until: 1200, army: 14, visits: [[900, 7, 9]] } },
     hard: { firstAttack: 760, wave: 32, waveMax: 46, walls: 400, masons: 5, towers: 9, towerAt: 260, raid: 0, waveLate: 75 },
   },
@@ -32,9 +32,10 @@ const HOW = {
   },
 };
 // Medium must be won by somebody who gives one order in three seconds. So in Single Player a wave goes home again when it has done its work (mercy, as on Easy) for the first
-// half hour, and it wants an end only after seventy minutes. follow: from that second on it is no larger than this part of the player's people (the whole of it once the player
+// half hour, and it wants an end only after an hour. tire: from then on, against a player with fewer than 70 people, it raises nobody in the place of its dead, mends nothing and builds only
+// what it needs, on Easy too: or a slow player would run against its towers for ever (js/ai.js tired). If the match is still open after the hour it grows again and comes with all it has. follow: from that second on it is no larger than this part of the player's people (the whole of it once the player
 // has 140), but always `least`; pace: seconds between two soldiers against a player of up to 40 people, fewer against a larger one: it grows as the player does, up to the limit. Whoever does nothing is still beaten.
-const CALM = { standard: { follow: { from: 600, part: 0.62, least: 26, pace: 24 }, wonder: 4200, mercy: 2400, late: 1800, last: 4200, walls: 1080, masons: 2, towers: 1, think: 1.6, rest: 180, waveMax: 14, waveLate: 24, spare: 6, age2: 840, age3: 1620, age4: 2520, gains: 900, gainRest: 170, villagers: 18, pack: 12 } };
+const CALM = { easy: { tire: 1800 }, standard: { follow: { from: 600, part: 0.62, least: 26, pace: 24 }, wonder: 4200, mercy: 2400, late: 1800, tire: 1800, last: 3600, walls: 1080, masons: 2, towers: 1, think: 1.6, rest: 180, waveMax: 14, waveLate: 24, spare: 6, age2: 840, age3: 1620, age4: 2520, gains: 900, gainRest: 170, villagers: 18, pack: 12 } };
 // How large its kingdom becomes where the people limit was chosen (rules.limit): the part of the limit it fills in the end, villagers beyond its usual number, soldiers it keeps beyond a wave.
 // On Medium it grows on for half an hour: from half of the limit, a hundredth part more in every minute.
 const FILL = { easy: [0.34, 0, 4, 0, 0.34], standard: [0.32, 0.03, 8, 0.012, 0.88], hard: [0.96, 0.10, 99, 0, 0.96] };
