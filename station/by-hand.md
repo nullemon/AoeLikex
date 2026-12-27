@@ -298,3 +298,65 @@ The bell is strong: 16 villagers in the hall, all attackers dead. But then they 
 - Purandar's end says at once why: "Too few men were left to close it".
 
 **Not done:** normal speed for the battles, other window sizes, a touch screen, sound.
+## 4. Gudapura (Prithviraj Chauhan, chapter 1), Medium
+
+**Won** at game minute 25:46. The real time was not measured; loading took about 5 to 6 real minutes.
+
+**Steps.**
+- **Village:** stable at 4:43, archery yard at 8:09, barracks at about 8:48, elephant yard at 12:27; houses, rice fields, and a bazaar at 19:42 to buy food.
+- **Scout:** Auto at 6:45. He came back at 9:22 having found nothing; pressed again, he found the camp at 10:22.
+- **King in and out:** into the Royal Hall at 11:11, out at 11:18.
+- **Enemy:** "Begin now" at 14:13. The attack on the camp began at about 15:41, and its main hall fell at about 16:57.
+- **The fort:** found by chance at 18:28. The elephants broke the Granite Gate between 23:51 and 24:27. Devabhata was beaten, and the battle was won at 25:46.
+
+**Complaints, worst first.**
+1. **"Waits for the king" appears only when the fighting starts, and it cost most of the army.**
+   - After "Begin now" the goals suddenly say that three commanders wait for the king.
+   - The army and the king went to the enemy's camp. Then: "The men of General Skanda look round for the king, and stay where they are. Bring him to them first." The same came for Bhuvanaikamalla (15:41, `gudapura_0094.jpg`, checked by me).
+   - So part of the army stood while the rest fought. General Skanda was dead within about 2 minutes, and the army fell from 53 to 14 (`gudapura_0098.jpg`).
+   - Nothing shows where each commander is or which soldiers are "his men". The bars under the commanders' lines have no label.
+2. **Units cannot be found on the map.**
+   - Clicking or double-clicking a commander's or the scout's picture does not move the view to him; only the king's own picture at the top right does. Space jumps to the Royal Hall.
+   - The eye button on "Minister Kadambavasa is under attack" did not move the view either.
+   - The red circle on the small map was the only clue, and it sometimes showed another place.
+   - Bhuvanaikamalla was never found; his bar stayed red to the end.
+3. **The goals box covers about a quarter of the battlefield.** From 14:13 it is nine lines tall and hides soldiers, tents and fighting (`gudapura_0085.jpg`). An elephant yard was placed partly under it.
+4. **The scout's Auto says something untrue:** "The scout has seen the whole land and is back" at 9:22, before he had found the camp (`gudapura_0056.jpg`). The same text was seen at Khatoli and Palkhed. There is no scout at the start; he comes only from a stable.
+5. **The broken gate is not ticked off, and the army walked away from it.**
+   - A hint said Nagarjuna "rides out by the north gate". The order to go into the fort then made the army and elephants march off along the wall, towards another gate.
+   - The elephants needed an order of their own to hit the gate.
+   - When the gate fell (24:27), "Break a gate of Gudapura with the elephants" was not marked done, and was then simply replaced by "Beat Devabhata before the hall" (`gudapura_0145.jpg`, checked by me: the line still stands at 24:27 with the gate in pieces).
+6. **Clicks land on the wrong thing.**
+   - A group's picture clicked while a building is chosen hits the building's panel.
+   - The king's picture at the top right covers land where buildings go, and a click meant to place a bazaar hit it.
+   - "Ring bell" appears under the pointer right after "Come out" in the Royal Hall, so a double click empties the village (`gudapura_0068.jpg`). This is the same kind of trap as "Come out" and "Demolish".
+   - Escape does not clear a selection.
+7. **Texts.**
+   - "Select every Prithviraj Chauhan / every Minister Kadambavasa. With Shift: leave them out" on a single hero's picture.
+   - "The army is ready" has no tooltip.
+   - People stop at 85 ("as many as there can be") with no warning before more houses are built.
+   - One building has three names: "Bazaar" in the panel, "Stone Bazaar" when placing, "Market" on the land. Another: "Archery" against "Archery Yard".
+   - The order bar is cut at the right ("Dis…", "St…").
+   - The chapter's text runs past the right edge.
+   - Prithviraj's and Hammir Dev's names overlap on the map of legends.
+8. **Food ran out with no warning:** it stopped at 210 to 260 while wood piled up to 2,800. Only the bazaar helped.
+9. **Story pages turn before the text has finished typing** ("…looked at the young king mo"). The page about Devabhata in the ending was missed.
+10. **On the land.**
+    - Dotted lines of gold dots loop round the base and the fields, unexplained.
+    - A villager stood hidden in a dense palm forest, seen only by his ring.
+    - The small map shows hardly anything until the scout finds the camp.
+11. **The statistics look odd for a win:** soldiers beaten 48 by the player against 63 by the enemy, and the enemy's "Buildings raised" reads "0, 4 lost" (`gudapura_0155.jpg`).
+
+**What went well.**
+- The art: rain, burning tents and gates, the walled fort (`gudapura_0126.jpg`).
+- The ending story and the "What happened about 1180" sheet.
+- Short, helpful hints ("Nobody can build on water", "No room for more people. Build houses.").
+- Clear "Go inside" and "Come out".
+- The bazaar as a rescue.
+- The countdown ("Nagarjuna Chauhan comes in 19:32") and the choice "Begin now, 6:21 early?".
+- Live goal lines ("Minister Kadambavasa follows the king anywhere", "(10 still there)").
+
+![](by-hand/gudapura_0094.jpg) ![](by-hand/gudapura_0098.jpg)
+![](by-hand/gudapura_0085.jpg) ![](by-hand/gudapura_0145.jpg)
+![](by-hand/gudapura_0056.jpg) ![](by-hand/gudapura_0126.jpg)
+
