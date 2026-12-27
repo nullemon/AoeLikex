@@ -1,4 +1,4 @@
-// OPEN=<land> EYE=1 MOST=1200 SHOTS=<folder> node tools/tests/first_hand.cjs open first20_play.mjs <newcomer|ordinary|good>: twenty minutes of Single Player; EYE writes down what annoys (first20_eye.js) and takes a picture every half minute.
+// OPEN=<land> SIZE=<161|188|219> EYE=1 MOST=1200 SHOTS=<folder> node tools/tests/first_hand.cjs open first20_play.mjs <newcomer|ordinary|good>: twenty minutes of Single Player; EYE writes down what annoys (first20_eye.js) and takes a picture every half minute.
 // SHOTS=<folder> PORT=8123 LEVEL=easy SEED=1 [WAIT=1.7] [THINK=2] node tools/tests/first_hand.cjs <campaign> <practice file> <plan>: the first battle of a campaign, as somebody meets it who has just come to the game, by real mouse events only:
 // the board Campaigns, the map, the legend, the level, Begin, the story page, the battle with its village, the end page, the true story, the statistics, "Next time" or "Next battle", the map with the battle that has opened, and that battle chosen.
 // What is wanted comes from the practice player (its plan, not its speed); the hand does it with clicks, one thing at a time: chooses villagers and gives them work, builds, trains, and leads the army as tools/tests/slow_hand.cjs does. Every click costs WAIT seconds of the battle, every new thought THINK.
@@ -26,6 +26,7 @@ const { chromium } = require('playwright'), path = require('path');
   let id = 'open';
   if (E.OPEN) { // Single Player by mouse: OPEN=<land> (js/regions.js), the plan is the kind of player
     await press('[data-board="open"]', 'the board Single Player', 1200); await press('#where .battle', 'the land', 700); const n = await p.evaluate(async (l) => (await import(performance.getEntriesByType('resource').map((r) => r.name).find((n) => /\/js\/regions\.js/.test(n)))).NAMES.indexOf(l) + 2, E.OPEN); await press(`#choices .battle:nth-child(${n})`, 'the land ' + E.OPEN, 600);
+    if (E.SIZE) await press(`[data-size="${E.SIZE}"]`, 'the size', 300);
     await press(`[data-diff="${LEVEL}"]`, 'the level', 300); await shoot('b_panel'); note(`asked: ${await p.evaluate(() => JSON.stringify(app.single.ask))}, ${await p.evaluate(() => app.difficulty)}`); await press('#btn-start', 'Begin', 200); await p.waitForFunction(() => app.game && !app.hold && !app.story.on && document.getElementById('screen-start').hidden, null, { timeout: 120000 }); await p.waitForTimeout(2500);
   } else {
   await press('[data-board=legends]', 'the board Campaigns', 500); await p.waitForSelector('.cm-there', { timeout: 30000 }).catch(() => wrong('the map does not open')); await p.waitForTimeout(1300); if (E.FULL) await shoot('a_map');

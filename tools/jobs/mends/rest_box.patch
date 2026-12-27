@@ -1,0 +1,32 @@
+diff --git a/js/input.js b/js/input.js
+index 8c3c3b71..691dc779 100644
+--- a/js/input.js
++++ b/js/input.js
+@@ -229,6 +229,7 @@ export class Input {
+         if (sx >= b.x0 && sx <= b.x1 && sy - 12 * R.cam.zoom >= b.y0 - 14 && sy - 12 * R.cam.zoom <= b.y1 + 14) list.push(o);
+       }
+       v.box = null;
++      const men = list.filter((e) => !this.game.ruler(e) && e.type !== 'villager'), chief = men.length && list.find((e) => this.game.ruler(e)); if (chief) { list.splice(0, list.length, ...list.filter((e) => e !== chief)); this.app.stays(chief); } // a box round the army leaves the main character out, as the Army button does; a box round the leader alone takes the leader
+       this.setSelection(list, this.shift);
+       if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
+       return;
+diff --git a/js/main.js b/js/main.js
+index 18a221b1..ac26fa2f 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -149,11 +149,14 @@ const app = {
+     this.input.setSelection([u]);
+     if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
+   },
++  stays(chief) { // said once in a battle, when the army is chosen and the main character is left out
++    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = this.game.task.leaders.find((l) => l.id === chief.id).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
++  },
+   selectArmy() {
+     const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
+     const chief = this.game.ents.find((e) => !e.dead && this.game.ruler(e));
+     if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
+-    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = this.game.task.leaders.find((l) => l.id === chief.id).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
++    this.stays(chief);
+     // More than can go at once: each press takes the next, the nearest first, until all had their turn. Only directly after each other: after ten seconds, or when anything else was pressed (js/ui.js), it begins again with the nearest.
+     const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 10000 ? army.filter((e) => !r.had.has(e.id)) : army;
+     const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
