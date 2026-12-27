@@ -1,0 +1,202 @@
+diff --git a/css/firststeps.css b/css/firststeps.css
+index f107a53..b55281e 100644
+--- a/css/firststeps.css
++++ b/css/firststeps.css
+@@ -6,5 +6,6 @@
+ #first-offer { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: auto; padding: 8px 10px; color: var(--light); text-shadow: var(--cut); font-size: 15.5px; line-height: 20px; border: 8px solid transparent; border-image: var(--sunk) 16 fill / 8px stretch; }
+ #first-offer p { grid-column: 1 / -1; margin: 0 0 2px; } #first-offer button { min-height: 44px; padding: 0 14px; } #rivals.many #first-offer { display: none; }
+ #screen-end[data-kind="lesson"] :is([hidden], .leafs) { display: none !important; }
++#hud.lesson.placing #tasks .does button { pointer-events: auto; opacity: 1; } /* in the lesson Skip is always there */
+ #first-next p { margin: 0 0 8px; text-align: center; }
+ @media (min-width: 900px) and (min-height: 521px) { #first-next { position: absolute; left: calc(340 * var(--p)); width: calc(1240 * var(--p)); top: calc(257 * var(--p)); display: grid; grid-auto-rows: calc(119.6 * var(--p)); align-items: center; } #first-next p { margin: 0; color: var(--lamp); font-size: calc(27 * var(--p)); line-height: calc(36 * var(--p)); } #screen-end[data-end="left"] > .sheet.letter::after { background: none; } }
+diff --git a/js/data.js b/js/data.js
+index 492ef63..e38225c 100644
+--- a/js/data.js
++++ b/js/data.js
+@@ -78,7 +78,7 @@ export const UNITS = {
+     desc: 'Patti, a foot soldier. Cheap. Strong against horses, chariots and elephants, weak against swords and arrows.',
+   },
+   robber: { // only in First Steps (js/missions/firststeps.js): runs away before he is badly hurt
+-    name: 'Robber', art: 'spearman', hp: 40, atk: 1, range: 0.6, cooldown: 1.8, speed: 2.6, los: 5, pop: 1, flees: 0.4,
++    name: 'Robber', hp: 40, atk: 1, range: 0.6, cooldown: 1.8, speed: 2.6, los: 5, pop: 1, flees: 0.4,
+     cls: 'inf', cost: { food: 40 }, time: 13, radius: 0.28, space: 0.42,
+     brief: 'Runs away when beaten.',
+     desc: 'One of a few robbers who sit in an old camp. Runs away when beaten.',
+diff --git a/js/firststeps.js b/js/firststeps.js
+index e8d5ad2..ccfd554 100644
+--- a/js/firststeps.js
++++ b/js/firststeps.js
+@@ -11,6 +11,7 @@ const button = (text, onclick, cls = 'plain') => Object.assign(document.createEl
+ 
+ export class FirstSteps {
+   constructor(app, begin) { // begin: starts app.play (js/main.js)
++    addEventListener('pointerup', (e) => { if (e.target === app.input?.canvas) this.put = app.view.placing; }); // the place of a building was touched: right or not
+     this.app = app; this.begin = begin; document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: stamped('css/firststeps.css') }));
+     const b = button('Play your first steps', () => this.play(), 'primary'); b.id = 'btn-first'; const foot = document.createElement('div'); foot.id = 'help-foot'; $('help-close').before(foot); foot.append(b, $('help-close'));
+     this.offer(); this.arrive();
+@@ -36,6 +37,8 @@ export class FirstSteps {
+     if (!g.mission?.lesson) return; const { app } = this, T = g.task, M = g.mission, { cam } = app.renderer, all = [...app.view.selected].map((id) => g.byId.get(id)).filter(Boolean);
+     if (this.of !== g) { this.of = g; this.from = [cam.x, cam.y]; this.at = T.at; this.lit = null; }
+     if (g.over) { this.light(''); return; }
++    const many = (type) => all.filter((e) => e.type === type && e.owner === 0 && !e.dead).length, pl = app.view.placing, h = { villager: many('villager'), spearman: many('spearman'), town: many('town'), barracks: many('barracks'), men: all.filter((e) => e.type === 'spearman').map((e) => e.id), box: !!app.view.boxMode, plan: pl ? pl.type : '', put: !!pl && this.put === pl, fits: !!pl && pl.ok }, was = g.hand; // what the player holds just now: the words of the task follow it
++    document.getElementById('hud').classList.add('lesson'); g.hand = h; if (!was || Object.keys(h).some((k) => String(h[k]) !== String(was[k]))) app.ui.dirty = true;
+     if (Math.hypot(cam.x - this.from[0], cam.y - this.from[1]) > 260) M.tick(g, 'look');
+     if (all.some((e) => e.type === 'villager' && e.owner === 0)) M.tick(g, 'pick');
+     if (all.filter((e) => e.type === 'spearman' && e.owner === 0).length >= 3) M.tick(g, 'box');
+@@ -45,7 +48,7 @@ export class FirstSteps {
+     this.light(app.paused ? '' : M.press(g));
+   }
+   light(which) { // the panel is written anew all the time, so the light is put on again where it is missing
+-    const b = which && document.querySelector(which); if (this.lit !== b) { this.lit?.classList.remove('glows'); this.lit = b || null; } if (b && !b.classList.contains('glows')) b.classList.add('glows');
++    const b = which && document.querySelector(which); if (this.lit !== b) { this.lit?.classList.remove('glows'); this.lit = b || null; } if (b && !b.classList.contains('glows')) { b.classList.add('glows'); if (this.near !== which) { this.near = which; b.scrollIntoView({ block: 'nearest', inline: 'center' }); } } if (!which) this.near = ''; // on a phone the row of buttons may have to be moved
+   }
+   finish(g) {
+     const page = $('screen-end'), [title, line] = g.mission.ending(g), stack = page.querySelector('.stack'); keep(KEY, g.task.end); forgetMatch(g); this.light('');
+diff --git a/js/missions/firststeps.js b/js/missions/firststeps.js
+index 0dad6e2..116c563 100644
+--- a/js/missions/firststeps.js
++++ b/js/missions/firststeps.js
+@@ -11,34 +11,50 @@ const folk = (g) => mine(g, 0, 'villager'), spears = (g) => mine(g, 0, 'spearman
+ const own = (g, type, built) => g.ents.find((e) => e.kind === 'building' && e.type === type && e.owner === 0 && !e.dead && e.id !== g.task.old && (!built || e.built));
+ const working = (g, b) => folk(g).some((u) => u.order && u.order.t === 'build' && u.order.id === b.id);
+ const tree = (g, type) => { const h = (type === 'berry' && own(g, 'mill')) || hall(g) || g.task.home; let best = null, bd = 1e9; for (const e of g.ents) if (e.type === type && e.kind === 'node' && !e.dead) { const d = far(e, h) + (type === 'tree' && e.x + e.y < h.x + h.y + 2 ? 14 : 0); /* not one that hides behind the hall */ if (d < bd) { bd = d; best = e; } } return best; };
++const task = (u) => (u.order && u.order.t === 'return' ? u.order.then : u.order), cutter = (g) => folk(g).find((u) => { const o = task(u); return o && o.t === 'gather' && o.res === 'wood'; });
++const distant = (g, u) => far(task(u).x !== undefined ? task(u) : u, hall(g) || g.task.home) > 24;
+ const around = (e, r) => (e ? [{ x: e.x, y: e.y, r }] : []);
+ const group = (all) => { // one ring round those who stand together near the first of them
+   const l = all.filter((u) => far(u, all[0]) < 7); if (!l.length) return []; const c = { x: l.reduce((n, u) => n + u.x, 0) / l.length, y: l.reduce((n, u) => n + u.y, 0) / l.length }; return around(c, Math.max(...l.map((u) => far(u, c))) + 1.1);
+ };
+ const know = (g, x, y, r) => { const N = g.map.size, ex = g.players[0].explored; for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) if (g.map.inside(i, j) && Math.hypot(i - x, j - y) <= r) ex[j * N + i] = 1; g.fogVersion = (g.fogVersion || 0) + 1; };
++// What the player has in the hand just now, told by js/firststeps.js with every picture: g.hand = { villager, spearman, town, barracks: how many are chosen, men: the spearmen among them, box: Select is pressed, plan: the building that is being placed,
++// put: its place was touched, fits: it can stand there }. It belongs to the screen and is not saved; without a screen everything counts as chosen.
++const has = (g, type, n = 1) => !g.hand || (g.hand[type] || 0) >= n, plan = (g, type) => (g.hand && g.hand.plan === type ? g.hand : null);
++const pickOne = (t) => `Choose a villager first: ${t ? 'tap' : 'click'} one in the ring.`, pickMen = (t) => (t ? 'Choose the spearmen first: press Select, then drag over them.' : 'Choose the spearmen first: draw a box round them.');
++const busy = (g) => spears(g).some((u) => foes(g).some((f) => far(u, f) < 4)), near = (g, u) => far(u, g.task.post) < 4 || far(u, g.task.camp) < 8;
++const left = (g) => spears(g).filter((u) => !near(g, u) && !(u.order && u.order.t === 'move' && far(u.order, g.task.post) < 9)); // those who have not been sent to the ring yet
++const chosen = (g, l) => !g.hand || l.some((u) => g.hand.men.includes(u.id)), select = (g, l) => (g.hand && !chosen(g, l) && !g.hand.box && touch() ? '#btn-box' : ''); // is one of these in the hand?
+ // Building goes in two parts: begin it, and wait until it stands.
+ const site = (type, ready) => ({
+-  text: (g, t) => { const b = own(g, type), n = nameOf(type, 1).toLowerCase(); return !b ? `Choose a villager, press ${nameOf(type, 1)}, then ${t ? 'tap' : 'click'} the ground inside the ring${t ? ' and press the hammer' : ''}.` : working(g, b) ? `The villager is building the ${n}. More villagers build it faster.` : `Choose a villager and ${t ? 'tap' : 'right click'} the ${n} that was begun.`; },
+-  rings: (g) => { const b = own(g, type); return b ? around(b, BUILDINGS[type].size * 0.9) : around(g.task[type], BUILDINGS[type].size * 0.9); },
++  text: (g, t) => {
++    const b = own(g, type), n = nameOf(type, 1).toLowerCase(), p = plan(g, type), hit = t ? 'tap' : 'click';
++    if (b) return working(g, b) ? `The villager is building the ${n}. More villagers build it faster.` : has(g, 'villager') ? `Now ${t ? 'tap' : 'right click'} the ${n} that was begun: the villager goes on building.` : pickOne(t);
++    if (!has(g, 'villager')) return pickOne(t); if (!g.hand) return `Press ${nameOf(type, 1)}, then ${hit} the ground inside the ring.`; if (!p) return `Press ${nameOf(type, 1)}: its button glows below.`;
++    return p.put && !p.fits ? `The ${n} cannot stand there. Please ${hit} the ground inside the ring.` : p.put && t ? 'Good. Now press the hammer to build here.' : `Now ${hit} the ground inside the ring.`;
++  },
++  rings: (g) => { const b = own(g, type); return !has(g, 'villager') && !(b && working(g, b)) ? group(folk(g)) : around(b || g.task[type], BUILDINGS[type].size * 0.9); },
+   bar: (g) => { const b = own(g, type); return b && !b.built ? b.progress : undefined; }, need: (g) => (own(g, type) ? null : BUILDINGS[type].cost),
+-  press: (g) => (own(g, type) ? '' : `#panel [data-act="build"][data-arg="${type}"]`), done: (g) => !!own(g, type, true),
++  press: (g, t) => { const p = plan(g, type); return own(g, type) ? '' : !p ? `#panel [data-act="build"][data-arg="${type}"]` : t && p.put && p.fits ? '#panel [data-act="place"]' : ''; }, done: (g) => !!own(g, type, true),
+   help: (g) => { const s = g.task[type], b = own(g, type); if (b) { b.built = true; b.progress = 1; b.hp = b.maxHp; g.recomputePopCap(0); } else raise(g, type, 0, s.x - 1, s.y - 1); },
+ });
+ // text(g, touch), rings(g), press(g): the button that glows, done(g): asked once a second (without it the screen says so), need(g): goods that must be there, help(g): what Skip does for the player
+ export const STEPS = [
+-  { key: 'look', text: (g, t) => (t ? 'Look round the land: drag it with a finger.' : 'Look round the land: move the pointer to the edge of the screen.') },
++  { key: 'look', text: (g, t) => (t ? 'Look round the land: drag it with a finger.' : 'Look round the land: move the pointer to the edge of the screen, or press the arrow keys.') },
+   { key: 'pick', text: (g, t) => `Choose a villager: ${t ? 'tap' : 'click'} one of the people in the ring.`, rings: (g) => group(folk(g)) },
+-  { key: 'fruit', text: (g, t) => `Now ${t ? 'tap' : 'right click'} the fruit in the ring: the villager who is chosen gathers food.`, rings: (g) => around(tree(g, 'berry'), 1.6), done: (g) => folk(g).some((u) => u.order && u.order.t === 'gather' && u.order.res === 'food') },
+-  { key: 'villager', text: (g, t) => (hall(g)?.queue.length ? 'A new villager is on the way. The bar shows how long it takes.' : `${t ? 'Tap' : 'Click'} the ${nameOf('town', 1)}, then press Villager.`), rings: (g) => around(hall(g), 3.6), press: () => '#panel [data-act="train"][data-arg="villager"]', need: (g) => (hall(g)?.queue.length ? null : UNITS.villager.cost),
++  { key: 'fruit', text: (g, t) => (has(g, 'villager') ? `Now ${t ? 'tap' : 'right click'} the fruit in the ring: the villager who is chosen gathers food.` : pickOne(t)), rings: (g) => (has(g, 'villager') ? around(tree(g, 'berry'), 1.6) : group(folk(g))), done: (g) => folk(g).some((u) => u.order && u.order.t === 'gather' && u.order.res === 'food') },
++  { key: 'villager', text: (g, t) => (hall(g)?.queue.length ? 'A new villager is on the way. The bar shows how long it takes.' : g.hand && has(g, 'town') ? 'Press Villager: its button glows below.' : `${t ? 'Tap' : 'Click'} the ${nameOf('town', 1)}, then press Villager.`), rings: (g) => around(hall(g), 3.6), press: () => '#panel [data-act="train"][data-arg="villager"]', need: (g) => (hall(g)?.queue.length ? null : UNITS.villager.cost),
+     bar: (g) => { const q = hall(g)?.queue[0]; return q ? Math.min(1, (q.t || 0) / (q.time || UNITS.villager.time)) : undefined; }, done: (g) => g.task.born > 0, help: (g) => { const h = hall(g); put(g, 'villager', 0, h.x + 1, h.y + 5); } },
+   { key: 'house', ...site('house') },
+-  { key: 'wood', text: (g, t) => `Choose a villager and ${t ? 'tap' : 'right click'} a tree: wood is needed for every building.`, rings: (g) => around(tree(g, 'tree'), 1.8), bar: (g) => (g.players[0].got.wood > 0 || g.task.cut ? Math.min(1, g.players[0].got.wood / WOOD) : undefined), done: (g) => g.players[0].got.wood >= WOOD },
++  { key: 'wood', text: (g, t) => { const u = cutter(g), hit = t ? 'tap' : 'right click'; return u ? (distant(g, u) ? (has(g, 'villager') ? `That tree is far away. It is quicker to ${hit} the one in the ring.` : `That tree is far away. ${pickOne(t).replace(' first', '')} Then ${hit} a nearer tree.`) : 'The villager cuts wood and carries it home. Wood is needed for every building.') : has(g, 'villager') ? `Now ${hit} the tree in the ring: wood is needed for every building.` : pickOne(t); },
++    rings: (g) => (has(g, 'villager') || (cutter(g) && !distant(g, cutter(g))) ? around(tree(g, 'tree'), 1.8) : group(folk(g))), bar: (g) => (g.players[0].got.wood > 0 || g.task.cut ? Math.min(1, g.players[0].got.wood / WOOD) : undefined), done: (g) => g.players[0].got.wood >= WOOD },
+   { key: 'barracks', ...site('barracks') },
+-  { key: 'spearmen', text: (g, t) => `${t ? 'Tap' : 'Click'} the Barracks and train three spearmen: ${Math.min(MEN, spears(g).length)} of ${MEN}.`, rings: (g) => around(own(g, 'barracks', true), 2.8), press: (g) => (spears(g).length + (own(g, 'barracks', true)?.queue.length || 0) < MEN ? '#panel [data-act="train"][data-arg="spearman"]' : ''),
++  { key: 'spearmen', text: (g, t) => { const n = spears(g).length, q = own(g, 'barracks', true)?.queue.length || 0, so = `${Math.min(MEN, n)} of ${MEN}.`; return n + q >= MEN ? `The spearmen are being trained: ${so}` : g.hand && has(g, 'barracks') ? `Press Spearman ${q || n ? 'again' : 'three times'}: ${so}` : `${t ? 'Tap' : 'Click'} the Barracks and train three spearmen: ${so}`; }, rings: (g) => around(own(g, 'barracks', true), 2.8), press: (g) => (spears(g).length + (own(g, 'barracks', true)?.queue.length || 0) < MEN ? '#panel [data-act="train"][data-arg="spearman"]' : ''),
+     need: (g) => (spears(g).length + (own(g, 'barracks', true)?.queue.length || 0) < MEN ? UNITS.spearman.cost : null), done: (g) => spears(g).length >= MEN, help: (g) => { const b = own(g, 'barracks', true) || g.task.barracks; put(g, 'spearman', 0, b.x, b.y + 3, Math.max(0, MEN - spears(g).length)); } },
+-  { key: 'box', text: (g, t) => (t ? 'Press Select, then drag over the three spearmen: that chooses them all.' : 'Hold the left button and draw a box round the three spearmen.'), rings: (g) => group(spears(g)), press: (g, t) => (t ? '#btn-box' : '') },
+-  { key: 'send', text: (g, t) => `${t ? 'Tap' : 'Right click'} the ground in the ring outside the village: the spearmen march there.`, rings: (g) => around(g.task.post, 3), done: (g) => spears(g).filter((u) => far(u, g.task.post) < 4 || far(u, g.task.camp) < 8).length >= Math.min(2, spears(g).length || 9), begin: (g) => say(g, 'A robbers’ camp has been found near the village.', false, g.task.post) },
+-  { key: 'camp', text: (g, t) => `${t ? 'Tap' : 'Right click'} a robber: the spearmen drive the robbers away. ${foes(g).length} left.`, rings: (g) => around(g.task.camp, 5).map((q) => ({ ...q, bad: true })), done: (g) => !foes(g).length, help: (g) => { for (const u of foes(g)) u.fled = true; } },
++  { key: 'box', text: (g, t) => { const n = g.hand?.spearman || 0; return n && n < MEN ? `Not all three are chosen yet. ${t ? 'Press Select and drag' : 'Draw the box'} once more, a little larger.` : t ? (g.hand?.box ? 'Now drag over the three spearmen with a finger.' : 'Press Select, then drag over the three spearmen: that chooses them all.') : 'Hold the left button and draw a box round the three spearmen.'; }, rings: (g) => group(spears(g)), press: (g, t) => (t && !g.hand?.box ? '#btn-box' : '') },
++  { key: 'send', text: (g, t) => { const l = left(g), all = spears(g).length; return !l.length ? 'The spearmen are on their way. Look round while they march.' : !chosen(g, l) ? (l.length < all ? `Not all of them have been sent. Choose the others: ${t ? 'press Select, then drag over them.' : 'draw a box round them.'}` : pickMen(t)) : `${t ? 'Tap' : 'Right click'} the ground in the ring outside the village: the spearmen march there.`; },
++    rings: (g) => { const l = left(g); return l.length && !chosen(g, l) ? group(l) : around(g.task.post, 3); }, press: (g) => (left(g).length ? select(g, left(g)) : ''), done: (g) => spears(g).filter((u) => near(g, u)).length >= Math.min(2, spears(g).length || 9), begin: (g) => say(g, 'A robbers’ camp has been found near the village.', false, g.task.post) },
++  { key: 'camp', text: (g, t) => (chosen(g, spears(g)) || busy(g) ? `${t ? 'Tap' : 'Right click'} a robber: the spearmen drive the robbers away. ${foes(g).length} left.` : pickMen(t)), rings: (g) => (chosen(g, spears(g)) || busy(g) ? around(g.task.camp, 5).map((q) => ({ ...q, bad: true })) : group(spears(g))), press: (g) => (busy(g) ? '' : select(g, spears(g))), done: (g) => !foes(g).length, help: (g) => { for (const u of foes(g)) u.fled = true; } },
+ ];
+ export const now = (g) => STEPS.find((s) => !g.task.did[s.key]);
+ 
+diff --git a/js/sprites.js b/js/sprites.js
+index 5ffd13e..7540e54 100644
+--- a/js/sprites.js
++++ b/js/sprites.js
+@@ -62,7 +62,7 @@ const PACE = { bachari: 2, kosa: 2.2, galbat: 2.2, rivghurab: 1.5, swimmer: 8, p
+ // Portraits: direction, then centre, top and size of the square cut from the picture, in map pixels from the feet
+ const CROPS = {
+   bachari: [2, -2, 96, 155], kosa: [2, -2, 96, 155], galbat: [2, 3, 138, 210], rivghurab: [2, -6, 225, 285], fisher: [2, 5, 78, 112], rivferry: [3, 7, 80, 110], // boats: seen aslant, most of the hull with its men
+-  villager: [0, 1, 41, 27], villagerw: [0, 1, 39, 26], spearman: [0, 1, 47, 30], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
++  villager: [0, 1, 41, 27], villagerw: [0, 1, 39, 26], spearman: [0, 1, 47, 30], robber: [0, 1, 46, 31], swordsman: [0, 1, 46, 30], archer: [0, 1, 47, 30],
+   scout: [0, 4, 61, 46], horseman: [0, 4, 61, 46], chariot: [0, 8, 104, 106], elephant: [0, 5, 90, 80],
+   phalangite: [0, 1, 50, 32], companion: [0, 4, 80, 58], alexander: [0, 4, 82, 58],
+   guardsman: [0, 1, 50, 32], ashoka: [2, 5, 76, 44], warelephant: [0, 5, 104, 94], naiki: [2, 2, 101, 40],
+diff --git a/js/ui.js b/js/ui.js
+index 4cf2417..40e49f4 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -89,7 +89,7 @@ export class UI {
+     const quiet = () => this.tell(app.view.placing ? this.defaultHint : ''); // while a building is placed the advice stays
+     for (const el of [this.el.cmds, this.el.info]) { el.addEventListener('pointerout', quiet); el.addEventListener('focusout', quiet); }
+     this.passOn(this.el.toasts); this.passOn($('tasks'));
+-    $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over && !app.view.placing && (!g.mission.sure || g.mission.sure(g, b.dataset.do))) g.mission.act(g, b.dataset.do); this.dirty = true; return; } if (e.target.closest('.fold')) this.brief = !this.brief; else if (this.brief) this.brief = false; else return; this.dirty = true; }); // only the small arrow folds the goals; a touch anywhere opens them again
++    $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over && (!app.view.placing || (g.mission.lesson && !app.input.stopPlacing())) && (!g.mission.sure || g.mission.sure(g, b.dataset.do))) g.mission.act(g, b.dataset.do); this.dirty = true; return; } if (e.target.closest('.fold')) this.brief = !this.brief; else if (this.brief) this.brief = false; else return; this.dirty = true; }); // only the small arrow folds the goals; a touch anywhere opens them again
+     $('tasks').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.fold')) { e.preventDefault(); e.stopPropagation(); this.brief = !this.brief; this.dirty = true; } });
+     $('btn-news').addEventListener('click', () => this.showNews($('news').hidden));
+     $('news').addEventListener('click', (e) => { const r = e.target.closest('[data-n]'), m = r && this.news[+r.dataset.n]; if (m && m.at) { this.showNews(false); this.show(m.at); } });
+diff --git a/tools/tests/first_steps.cjs b/tools/tests/first_steps.cjs
+index 63a9f24..20ffe94 100644
+--- a/tools/tests/first_steps.cjs
++++ b/tools/tests/first_steps.cjs
+@@ -1,5 +1,5 @@
+-// PORT=8123 [SHOTS=<folder>] [SIZE=1366, 1920 or 390] node tools/tests/first_steps.cjs: First Steps (js/firststeps.js, js/missions/firststeps.js) played to its end with the real mouse on the real page, as somebody
+-// does it who reads one task after the other: he clicks what lies in the ring and presses what glows. Then: skipping, leaving and going on, the slip to a newcomer, and the finger on a phone.
++// PORT=8123 [SHOTS=<folder>] [SIZE=1366, 1920, slow, 390 or 844] [PACE=<seconds>] node tools/tests/first_steps.cjs: First Steps (js/firststeps.js, js/missions/firststeps.js) played to its end with the real mouse on the real page, as somebody
++// does it who reads one task after the other: he clicks what lies in the ring and presses what glows. Then: skipping, leaving and going on, the slip to a newcomer, and a slow newcomer who errs at every task, with the mouse and with a finger on a phone held upright and lying.
+ const { chromium } = require('playwright'), URL_ = `http://localhost:${process.env.PORT || 8123}/?seed=7`, SHOTS = process.env.SHOTS;
+ let bad = 0; const ok = (what, yes, more = '') => { console.log(`${yes ? '  ok   ' : '  BAD  '}${what}${yes ? '' : '  ' + more}`); if (!yes) bad++; };
+ (async () => {
+@@ -49,10 +49,38 @@ let bad = 0; const ok = (what, yes, more = '') => { console.log(`${yes ? '  ok
+     for (let k = 0; k < 12 && !(await p.did('camp')); k++) { await p.click('#tasks [data-do=skip]').catch(() => {}); await p.waitForTimeout(500); } await p.waitForFunction(() => !document.getElementById('screen-end').hidden, null, { timeout: 30000 }); ok('skipping every task reaches the end too', true); await p.waitForTimeout(900);
+     await p.click('#screen-end button:has-text("Campaigns")'); await p.waitForTimeout(800); await p.ready(); await p.waitForTimeout(3000); ok('Campaigns opens the map', await p.evaluate(() => !!document.querySelector('.cm-there'))); ok('no fault on the page', !p.wrong.length, p.wrong.join('\n')); await p.context().close();
+   }
+-  if (!process.env.SIZE || process.env.SIZE === '390') {
+-    console.log('390 x 844, by finger'); const p = await page(390, 844, { hasTouch: true, isMobile: true }); await p.evaluate(() => document.querySelector('[data-board=open]').click()); await p.waitForTimeout(600); await p.tap('#first-offer button'); await p.runs(); await p.snap('1look'); ok('the words are for the finger', /drag it with a finger/.test(await p.says()), await p.says());
+-    await p.tap('#tasks [data-do=skip]'); await p.waitForTimeout(400); const tap = async (w, n) => { const q = await p.at(w, n); if (q) await p.touchscreen.tap(...q); await p.waitForTimeout(500); }; await tap('villager'); ok('a tap chooses', await p.till('pick', 5)); await tap('ring'); ok('a tap in the ring: food', await p.till('fruit', 8), await p.says()); await p.snap('2pick');
+-    for (let k = 0; k < 5; k++) { await p.tap('#tasks [data-do=skip]'); await p.waitForTimeout(700); } ok('Select glows for the box', await p.evaluate(() => document.querySelector('.glows')?.id === 'btn-box'), await p.says()); await p.snap('6box'); ok('no fault on the page', !p.wrong.length, p.wrong.join('\n'));
+-  }
++  // Somebody who has never played: he knows nothing but the words, the ring and the light, takes his time (PACE: seconds between two actions, 4 to 6 without it) and errs at every task, once each.
++  const newcomer = async (w, h, touch) => {
++    console.log(`${w} x ${h}, a slow newcomer${touch ? ' with a finger' : ''} who errs at every task`); const p = await page(w, h, touch ? { hasTouch: true, isMobile: true } : {}), cdp = touch && await p.context().newCDPSession(p); const name = `${touch ? 'touch' : 'slow'}-`;
++    const wait = () => p.waitForTimeout(process.env.PACE ? process.env.PACE * 1000 : 4000 + Math.random() * 2000), at = (k) => p.evaluate((q) => app.game && !app.game.task.did[q], k);
++    const hit = async (q, right) => { if (!q) return false; if (touch) await p.touchscreen.tap(...q); else await p.mouse.click(...q, right ? { button: 'right' } : {}); await p.waitForTimeout(500); return true; };
++    const drag = async (x0, y0, x1, y1) => { if (!touch) { await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x1, y1, { steps: 6 }); await p.mouse.up(); } else { const s = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await s('touchStart', x0, y0); for (let k = 1; k <= 6; k++) { await s('touchMove', x0 + (x1 - x0) * k / 6, y0 + (y1 - y0) * k / 6); await p.waitForTimeout(40); } await s('touchEnd'); } await p.waitForTimeout(400); };
++    const free = (kind) => p.evaluate((kind) => { const g = app.game, R = app.renderer, m = g.map, c = document.querySelector('canvas'); let best = null, low = 1e9; for (let y = 70; y < innerHeight - R.padBottom - 20; y += 14) for (let x = 20; x < innerWidth - 20; x += 14) { if (document.elementFromPoint(x, y) !== app.input.canvas) continue; const [a, b] = R.pick(x, y), i = Math.floor(a), j = Math.floor(b); if (!m.inside(i, j) || (kind !== 'tree' && app.input.entityAt(x, y, true))) continue; // a place in sight: open ground, one where no house can stand, or the tree that is farthest off
++      const e = kind === 'tree' ? app.input.entityAt(x, y, true) : null, d = Math.hypot(a - g.task.home.x, b - g.task.home.y); if (kind === 'tree' ? !e || e.type !== 'tree' : kind === 'bad' ? g.canPlace(0, 'house', i - 1, j - 1) : !m.areaFree(i - 1, j - 1, 3)) continue; const v = kind === 'tree' ? -d : d; if (v < low) { low = v; best = [x, y]; } } return best; }, kind);
++    const round = async (n = 9, grow = 34) => { const q = await p.evaluate((n) => { const g = app.game, r = g.mission.rings(g)[0], all = g.ents.filter((e) => e.type === 'spearman' && !e.dead), at = all.filter((e) => Math.hypot(e.x - r.x, e.y - r.y) < r.r + 1), s = (at.length ? at : all).slice(0, n); /* those in the ring */ app.renderer.centerOn(s[0].x, s[0].y); const l = s.map((e) => app.renderer.project(e.x, e.y)); return [Math.min(...l.map((v) => v[0])), Math.min(...l.map((v) => v[1])) - 14, Math.max(...l.map((v) => v[0])), Math.max(...l.map((v) => v[1]))]; }, n); await drag(q[0] - grow, q[1] - grow, q[2] + grow, q[3] + grow * 0.6); };
++    const glow = async () => { const e = await p.$('.glows'); if (!e) return false; const r = await e.boundingBox(), seen = r && await p.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.glows'), [r.x + r.width / 2, r.y + r.height / 2]); if (!seen) { ok('what glows can be pressed', false, await e.evaluate((q) => q.dataset.arg || q.id || q.dataset.act)); await p.snap(name + 'hidden'); return false; } return hit([r.x + r.width / 2, r.y + r.height / 2]); };
++    const act = async (say) => { // what somebody does who reads only this
++      const where = p.locator('#tasks [data-do=where]'); if (/^Look round/.test(say)) return touch ? drag(w * 0.6, h * 0.55, w * 0.2, h * 0.35) : p.mouse.move(w - 1, h * 0.4, { steps: 4 }).then(() => p.waitForTimeout(1200)).then(() => p.mouse.move(w / 2, h / 2));
++      if (/on the way|is building|being trained|cuts wood|on their way|run away/.test(say)) return null; if (await where.isVisible()) return where.click().then(() => p.waitForTimeout(1500));
++      if (/^Choose a villager/.test(say)) return hit(await p.at('villager')); if (/^(Choose the spearmen|Hold the left|Now drag|Not all|Press Select)/.test(say)) { await glow(); return round(); }
++      if (await glow()) return null; if (/^(Click|Tap) the Barracks/.test(say)) return hit(await p.at('barracks')); if (/^(Click|Tap) the .*then press Villager/.test(say)) return hit(await p.at('town'));
++      if (/a robber/.test(say)) return hit(await p.at('robber'), true); if (/tree|far away/.test(say)) return hit(await p.at('tree'), true); return hit(await p.at('ring'), /right click/i.test(say)); };
++    const lose = async () => { if (!touch) return hit(await free('open')); await p.evaluate(() => app.input.setSelection([])); }; // the choice is lost
++    const errs = { // when that task is there; true: done, go on
++      fruit: [lose], villager: [async () => { await hit(await p.at('town')); await hit(await free('open'), true); }], house: [lose, async (say) => { if (!/ground inside/.test(say)) return false; await hit(await free('bad')); await p.snap(name + 'bad'); const s = await p.says(); ok('a wrong place is explained', /cannot stand there/.test(s), s); }],
++      wood: [async (say) => { if (!/^Now/.test(say)) return false; const c = await p.evaluate(() => { const g = app.game, t = g.ents.filter((e) => e.type === 'tree' && !e.dead && Math.hypot(e.x - g.task.home.x, e.y - g.task.home.y) > 26).sort((a, b) => Math.hypot(a.x - g.task.home.x, a.y - g.task.home.y) - Math.hypot(b.x - g.task.home.x, b.y - g.task.home.y))[0]; app.renderer.centerOn(t.x, t.y); return !!t; }); await p.waitForTimeout(400); await hit(await free('tree'), true); await p.waitForTimeout(500); const s = await p.says(); ok('a tree too far away is told of', c && /far away|cuts wood/.test(s), s); }, lose],
++      barracks: [async (say) => { if (!/ground inside/.test(say)) return false; await p.locator('#tasks [data-do=skip]').isVisible().then((v) => ok('Skip is there with a building in the hand', v)); if (!touch) await p.keyboard.press('Escape'); }, async (say) => { if (!/is building/.test(say)) return false; await p.evaluate(() => { const g = app.game, b = g.ents.find((e) => e.type === 'barracks'); g.cmdMove(g.ents.filter((u) => u.order?.t === 'build'), g.task.home.x, g.task.home.y + 6, false); app.input.setSelection([]); }); }],
++      spearmen: [async (say) => { if (!/again|on the way/.test(say)) return false; await lose(); }], box: [async () => { if (touch) await p.tap('#btn-box'); await p.evaluate(() => app.input.setSelection([app.game.ents.find((e) => e.type === 'spearman' && !e.dead)])); await p.waitForTimeout(400); const s = await p.says(); ok('one of three is not all', /Not all three/.test(s), s); }],
++      send: [lose, async (say) => { if (/^Choose/.test(say)) return false; await p.evaluate(() => { const g = app.game, s = g.ents.find((e) => e.type === 'spearman' && !e.dead); app.input.setSelection([s]); g.cmdMove([s], g.task.post.x, g.task.post.y, false); }); await p.waitForTimeout(400); const s = await p.says(); ok('one alone is not enough', /^Not all of them have been sent/.test(s), s); }],
++      camp: [lose, async (say) => { if (/^Choose/.test(say)) return false; await p.evaluate(() => { const g = app.game; g.cmdMove(g.ents.filter((e) => e.type === 'spearman' && !e.dead), g.task.home.x, g.task.home.y + 6, false); }); }] };
++    if (touch) await p.evaluate(() => document.querySelector('[data-board=open]').click()); else await p.click('[data-board=open]'); await p.waitForTimeout(600); await p.locator('#first-offer button').first().click(); await p.runs(); const t0 = await p.evaluate(() => app.game.time);
++    if (touch) ok('the words are for the finger', /drag it with a finger/.test(await p.says()), await p.says()); const steps = ['look', 'pick', 'fruit', 'villager', 'house', 'wood', 'barracks', 'spearmen', 'box', 'send', 'camp']; let far = 0;
++    for (const k of steps) { let n = 0, said = '', tries = []; await p.snap(name + k); const todo = errs[k] || []; while (await at(k) && n++ < 45) { await wait(); if (!(await at(k))) break; said = await p.says(); tries.push(said); if (todo.length && (await todo[0](said)) !== false) { todo.shift(); continue; } await act(said); }
++      if (process.env.LOUD) console.log(k, n, [...new Set(tries)]); const did = !(await at(k)); ok(`${k}: done after ${n} looks at the screen`, did, said); if (!did) { await p.snap(name + 'stuck'); break; } far++; }
++    ok('a newcomer comes to the end', far === steps.length && await p.waitForFunction(() => !document.getElementById('screen-end').hidden, null, { timeout: 30000 }).then(() => true, () => false)); await p.waitForTimeout(900); await p.snap(name + 'end'); const end = await p.evaluate(() => [app.game.time, app.game.stats.map((s) => s.lost).join()]);
++    ok('nobody died', end[1] === '0,0', end[1]); console.log(`       ${Math.round((end[0] - t0) / 6) / 10} minutes of play`); ok('no fault on the page', !p.wrong.length, p.wrong.join('\n')); await p.context().close();
++  };
++  if (!process.env.SIZE || process.env.SIZE === 'slow') await newcomer(1366, 768, false);
++  for (const [w, h] of [[390, 844], [844, 390]]) if (!process.env.SIZE || +process.env.SIZE === w) await newcomer(w, h, true);
+   console.log(bad ? `${bad} BAD` : 'first steps: all well'); await b.close(); process.exit(bad ? 1 : 0);
+ })();
