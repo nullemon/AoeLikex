@@ -148,7 +148,7 @@ With `burning_tower.patch`, Medium. The good plan, one run each: 68 of 69 battle
 | Chittor, The Last Gate, `stone` | 3 of 3 each | the same to the second |
 | **Kumbhalgarh** | **0 of 3** (284, 247, 381 s) | **0 of 3**, the same to the second |
 
-Kumbhalgarh is lost by the slow hand with or without the patch, and no tower burns there in those runs. The good plan wins it. Nothing was changed: is it too hard for a slow player on Medium?
+Kumbhalgarh is lost by the slow hand with or without the patch, and no tower burns there in those runs. **Corrected:** this says nothing about how hard it is. The slow hand plays a plain attack, but the battle is about holding the wall and leaving by night; both right plans win 6 of 6. A newcomer lost it because the words were unclear, and won it at the first try when they were mended (`docs/writing/PLAY-NOVILLAGE.md`). It was not made easier.
 
 ## Doubts: a fault or a look? Not changed
 

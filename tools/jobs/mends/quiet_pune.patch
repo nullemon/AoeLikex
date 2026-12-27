@@ -1,5 +1,5 @@
 diff --git a/js/missions/shivaji_pune.js b/js/missions/shivaji_pune.js
-index 31d5375c..c3803593 100644
+index 31d5375c..cbc0a3ed 100644
 --- a/js/missions/shivaji_pune.js
 +++ b/js/missions/shivaji_pune.js
 @@ -7,7 +7,7 @@ import town from '../lands/pune.js';
@@ -7,20 +7,31 @@ index 31d5375c..c3803593 100644
  const P = O + 19, at = (x, y) => ({ x: P + x, y: P + y }); // the land is larger than the usual field: the town keeps its own count of tiles, 19 further in
  // The house and its court, square to the compass. North is y smaller.
 -const COURT = { x0: 24, y0: 29, x1: 40, y1: 44 }, DOOR = 30, KITCHEN = at(30.5, 28), HOLE = [30, 29], WINDOW = [[40, 36], [40, 37]], ROOMS = at(30.5, 31.5), YARD = at(30, 41), BED = at(38, 37), EXIT = at(-8, 64), CAMP = tiles(town.marks.Camp), SQUARE = at(51.5, 26);
-+const COURT = { x0: 24, y0: 29, x1: 40, y1: 44 }, DOOR = 30, KITCHEN = at(30.5, 28), HOLE = [30, 29], WINDOW = [[40, 36], [40, 37]], ROOMS = at(30.5, 31.5), YARD = at(30, 41), BED = at(38, 37), EXIT = at(-8, 64), AWAIT = at(30.5, 22), EAST = at(42, 37), CAMP = tiles(town.marks.Camp), SQUARE = at(51.5, 26);
++const COURT = { x0: 24, y0: 29, x1: 40, y1: 44 }, DOOR = 30, KITCHEN = at(30.5, 28), HOLE = [30, 29], WINDOW = [[40, 36], [40, 37]], ROOMS = at(30.5, 31.5), YARD = at(30, 41), BED = at(38, 37), EXIT = at(-8, 64), AWAIT = at(30.5, 22), CAMP = tiles(town.marks.Camp), SQUARE = at(51.5, 26);
  const LANES = [[30.5, 27], [21.5, 25.5], [10, 34], [1, 46], [-8, 64]]; // the way home by the small lanes along the river
  const nextLane = (u) => { let k = LANES.length - 1; while (k > 0 && !(u.y > at(...LANES[k - 1]).y - 1 && u.x < at(...LANES[k - 1]).x + 2.5)) k--; return k; }; // the first corner that still lies ahead
  const inCourt = (u) => u.x > P + COURT.x0 + 1 && u.x < P + COURT.x1 && u.y > P + COURT.y0 + 1 && u.y < P + COURT.y1;
-@@ -65,7 +65,7 @@ export const pune = {
+@@ -29,6 +29,10 @@ const folk = (g, role) => mine(g, 1, 'villager').filter((u) => u.role === role);
+ const clearView = (g, a, b) => { const n = Math.ceil(far(a, b) * 2); for (let k = 1; k < n; k++) { const x = a.x + (b.x - a.x) * k / n, y = a.y + (b.y - a.y) * k / n; if (g.map.occ[g.map.idx(Math.floor(x), Math.floor(y))]) return false; } return true; }; // houses and walls stand in the way
+ const lit = (g, u) => lampsOf(g).some((l) => far(u, l) < 3.4) || mine(g, 1).some((v) => v.lamp && far(u, v) < 2.6);
+ 
++// until the alarm: how far every watchman near our men sees (one ring for two who walk together)
++const watchers = (g) => { const T = g.task, us = soldiers(g, 0); if (T.loud || T.woke) return []; return mine(g, 1).filter((u) => u.watch && !u.fled && us.some((v) => far(u, v) < 15)).sort((a, b) => (b.lamp || 0) - (a.lamp || 0)).filter((u, k, l) => l.findIndex((v) => far(u, v) < 3) === k).map((u) => ({ x: u.x, y: u.y, r: u.lamp ? 4 : 2.8, bad: true, name: 'The watch' })); };
++const foesAhead = (g) => { const S = mine(g, 0, 'shivaji')[0]; return S && mine(g, 1).some((u) => u.shut && !u.fled && far(u, S) < 22); };
++
+ export const pune = {
+   doors: (g) => DOORS.map(([x, y], k) => ({ ...at(x, y), done: ((g.task.doors || [])[k] || 0) >= SEARCH })), // for the practice players
+   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
+@@ -65,7 +69,7 @@ export const pune = {
      const watch = mine(g, 1).filter((u) => u.watch && (!u.fled || u.far)), guests = folk(g, 'wedding'), rooms = folk(g, 'house'), K = mine(g, 1, 'shaistakhan')[0];
      for (const u of foes) if (u.def.los > 4) u.def = dim(u.type);
      if (T.woke && !T.struck) among(g, S, 'Shivaji Maharaj');
 -    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Your first men walk with the wedding by themselves. Lead the two other bands to the back of the house.'); }
-+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Your first men walk with the wedding by themselves. Lead the two other bands to the back of the house: they wait at the ring until midnight.', false, us.find((u) => u.band === 3)); for (const k of [2, 3]) { const u = us.find((q) => q.band === k); if (u) ping(g, u); } }
++    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Your first men walk with the wedding by themselves. Lead the two other bands to the back of the house: they wait at the ring until midnight. Keep out of the red rings: so far the watch can see.', false, us.find((u) => u.band === 3)); for (const k of [2, 3]) { const u = us.find((q) => q.band === k); if (u) ping(g, u); } }
  
      // the wedding goes to the square, and at midnight everybody goes home
      if (guests.length) {
-@@ -74,7 +74,7 @@ export const pune = {
+@@ -74,7 +78,7 @@ export const pune = {
        us.forEach((u, k) => { // your men walk along of their own accord, until you send them elsewhere
          if (far(u, head) > 8 || !(!u.order || u.order.t === 'wait' || u.order.auto || u.order.along)) return; const x = q.x + (k % 4) - 1.5, y = q.y + (Math.floor(k / 4) % 4) - 1.5; if (!u.order?.along || Math.hypot(u.order.x - x, u.order.y - y) > 1) { g.cmdMove([u], x, y, false); if (u.order) u.order.along = 1; }
        });
@@ -29,7 +40,7 @@ index 31d5375c..c3803593 100644
      }
  
      // the lamps of the streets
-@@ -82,9 +82,9 @@ export const pune = {
+@@ -82,9 +86,9 @@ export const pune = {
  
      // does the watch see anybody?
      if (!T.loud) {
@@ -41,14 +52,14 @@ index 31d5375c..c3803593 100644
        for (const w of watch) { if (w.hp < w.maxHp) w.cry = (w.cry || 0) + dt; if (w.cry > 3.5) T.seen = 9; }
        if (T.seen > WARY[g.difficulty]) { T.loud = g.time; ping(g, eye || S || SQUARE); say(g, T.woke ? 'The watch has heard it. Now the drums call the camp!' : 'The watch cries out! Drums in the camp. Now it is a race for the house.', true); }
        for (const u of watch) if (u.round !== undefined) { const r = ROUNDS[u.round], p = at(...r[u.leg]); if (far(u, p) < 1.6) u.leg = (u.leg + 1) % r.length; if (!u.order || u.order.t !== 'move') { const q = at(...r[u.leg]); g.cmdMove([u], q.x, q.y, false); } } else { if (far(u, u.post) > 2 && !u.order) g.cmdMove([u], u.post.x, u.post.y, false); still(u); }
-@@ -94,11 +94,12 @@ export const pune = {
+@@ -94,11 +98,12 @@ export const pune = {
      // the bricked-up window
      const old = g.ents.find((e) => e.old && !e.dead);
      if (old) {
 -      const n = T.dark ? us.filter((u) => far(u, KITCHEN) < 2.6).length : 0; if (n >= 3) { if (!T.brick) say(g, 'Brick by brick, and no noise. If a watchman comes by, step back into the lane.'); T.brick += dt; }
 -      if (T.brick > BREAK) { g.kill(old); ping(g, KITCHEN); say(g, 'The old window is open. Behind it is the kitchen, and people are asleep there. Wait for all three bands before you go in.'); }
-+      const n = T.dark ? us.filter((u) => far(u, KITCHEN) < 2.6).length : 0; if (n >= 3) { if (!T.brick && !T.loud) say(g, 'Brick by brick, and no noise. If a watchman comes by, step back north, away from the wall.'); T.brick += dt; }
-+      if (T.brick > BREAK) { g.kill(old); ping(g, KITCHEN); say(g, 'The old window is open. Behind it is the kitchen, and people are asleep there. Wait for all three bands, also the Maharaj’s own. Inside, press “Let them go” first.'); }
++      const n = T.dark ? us.filter((u) => far(u, KITCHEN) < 2.6).length : 0; if (n >= 3) { if (!T.brick && !T.loud) say(g, 'Brick by brick, and no noise. The watch comes past here again and again. When it comes, step back north, away from the wall, and go on when it has gone by.'); T.brick += dt; }
++      if (T.brick > BREAK) { g.kill(old); T.opened = g.time; ping(g, KITCHEN); say(g, T.seen > 0 ? 'The old window is open, and it stays open. But the watch is here: step back first, and go in when it has gone by.' : 'The old window is open. Behind it is the kitchen, and people are asleep there. Wait for all three bands, also the Maharaj’s own. Inside, press “Let them go” first.'); }
      }
      if (!T.woke && (us.some(inCourt) || T.loud)) {
 -      T.woke = g.time; T.hush = T.loud ? 0 : 1; ping(g, ROOMS); // hush: nobody outside has heard anything yet. Then they fight from room to room: the guards, those who come with the son of the Khan, and then the Khan say(g, us.some(inCourt) ? 'Women and servants start up from their sleep. Nobody here has a weapon. Let them out before the guards come!' : 'The house is awake. The guards run to their weapons.', true);
@@ -57,8 +68,12 @@ index 31d5375c..c3803593 100644
      }
      const hush = T.hush && T.woke && !T.loud; for (const u of mine(g, 1)) if (u.watch && !!u.far !== !!hush && (hush ? !u.fled : true)) { u.fled = !!hush; u.far = hush ? 1 : 0; if (!hush) u.order = null; } // as long as the watch outside has heard nothing, none of our men goes for it by himself
      if (T.woke) {
-@@ -121,8 +122,10 @@ export const pune = {
-       if (T.free) { if (old) continue; const away = at(29.5, 17), p = u.y > P + COURT.y0 + 0.2 ? at(30.5, 27.5) : away; if (far(u, away) < 3) leave(g, u); else go(g, [u], p); if (far(u, p) < 1.6 && u.y < P + COURT.y0) go(g, [u], away); } else if (T.woke && !old && g.time > T.woke + 9) go(g, [u], YARD); // nobody told them anything: they run into the court, among the blades
+@@ -118,11 +123,13 @@ export const pune = {
+ 
+     // the people of the house: they go when they are told, and nobody may come to harm among them
+     for (const u of rooms) {
+-      if (T.free) { if (old) continue; const away = at(29.5, 17), p = u.y > P + COURT.y0 + 0.2 ? at(30.5, 27.5) : away; if (far(u, away) < 3) leave(g, u); else go(g, [u], p); if (far(u, p) < 1.6 && u.y < P + COURT.y0) go(g, [u], away); } else if (T.woke && !old && g.time > T.woke + 9) go(g, [u], YARD); // nobody told them anything: they run into the court, among the blades
++      if (T.free) { if (old) continue; const away = at(29.5, 17), p = u.y > P + COURT.y0 + 0.2 ? at(30.5, 27.5) : away; if (far(u, away) < 3) leave(g, u); else go(g, [u], p); if (far(u, p) < 1.6 && u.y < P + COURT.y0) go(g, [u], away); } else if (T.woke && !old && g.time > Math.max(T.woke, T.opened || 0) + (g.difficulty === 'hard' ? 9 : 24)) go(g, [u], YARD); // nobody told them anything: they run into the court, among the blades
        else still(u);
      }
 -    const danger = !old && rooms.length && [...us, ...foes].some((u) => u.anim === 'attack' && ((!T.free && inCourt(u)) || rooms.some((r) => far(u, r) < (T.free ? 2 : 7)))); if (danger) { T.hurt += dt; if (!T.cry) { T.cry = 1; ping(g, rooms[0]); say(g, 'Blades in the dark, and unarmed people between them! Let them out!', true); } } // nobody has let them go: then every fight in the house is a fight among them
@@ -70,30 +85,54 @@ index 31d5375c..c3803593 100644
  
      // Shaista Khan
      if (T.woke && !T.khan && (T.hush ? T.son && ((g.time > T.son + 12 && soldiers(g, 1).filter((u) => u.house).length <= T.guards * 0.4) || g.time > T.son + 80) : g.time > T.woke + UP[g.difficulty] - 6)) {
-@@ -168,25 +171,25 @@ export const pune = {
+@@ -148,7 +155,7 @@ export const pune = {
+       if (T.struck && !T.cut && g.time > T.loud + 9) { // riders go round the town to shut the road
+         T.cut = 1; const p = at(12, 68); for (const u of put(g, 'mughalhorse', 1, p.x, p.y, many(g, 9), 4)) u.bar = 1; ping(g, p); say(g, 'Horsemen are closing the main street in the west. Use the small lanes by the river!', true);
+       }
+-      if (T.struck && !T.lane && S && nextLane(S) >= 3) { T.lane = 1; const p = at(0, 53); for (const [type, n] of Object.entries(LANE)) for (const u of put(g, type, 1, p.x, p.y, many(g, n), 3)) u.shut = 1; ping(g, p); say(g, 'The watch of the last houses stands across the lane. Through them, all together!', true); }
++      if (T.struck && !T.lane && S && nextLane(S) >= 3) { T.lane = 1; const p = at(0, 53); for (const [type, n] of Object.entries(LANE)) for (const u of put(g, type, 1, p.x, p.y, many(g, n), 3)) u.shut = 1; ping(g, p); say(g, 'The watch of the last houses stands across the lane. Strike them down, all together, and then go on!', true); }
+       hunt(g, foes.filter((u) => u.shut), null);
+       for (const u of foes) if (u.bar) { const t = us.find((v) => far(u, v) < (lit(g, v) ? 8 : 5)), p = at(12 + u.id % 4, 50 + u.id % 3); if (t) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], t); } else if (far(u, p) > 2.5) go(g, [u], p); }
+       const seekers = foes.filter((u) => u.camp || u.watch || (u.house && T.struck)), known = us.find((u) => seekers.some((v) => far(u, v) < (lit(g, u) ? 8 : 5) && clearView(g, v, u))); if (known) T.last = { x: known.x, y: known.y, t: g.time };
+@@ -160,7 +167,7 @@ export const pune = {
+     if (T.struck && g.time > (T.tail || 0)) {
+       T.tail = g.time + 0.7; if (!T.told && g.time > T.struck + 3) { T.told = 1; say(g, 'Everybody near the Maharaj goes with him now. Lead him home by the marked lanes.'); }
+       const free = us.filter((u) => u !== S && (!u.order || u.order.auto || u.order.tail || u.order.t === 'wait')), walks = S && S.order && S.order.t === 'move';
+-      if (S) { for (const u of free) { const d = far(u, S); if (d < 22 && (d > 6 || (walks && d > 1.8))) { g.cmdMove([u], S.x + (u.id % 3 - 1) * 0.8, S.y + (u.id % 2 ? 0.8 : -0.4), false); if (u.order) u.order.tail = 1; } } }
++      if (S) { for (const u of free) { if (foes.some((v) => far(u, v) < 3.5)) continue; const d = far(u, S); if (d < 22 && (d > 6 || (walks && d > 1.8))) { g.cmdMove([u], S.x + (u.id % 3 - 1) * 0.8, S.y + (u.id % 2 ? 0.8 : -0.4), false); if (u.order) u.order.tail = 1; } } }
+       else if (T.king) for (const u of free) if (!u.order || !u.path) { const p = at(...LANES[nextLane(u)]); g.cmdMove([u], p.x, p.y, false); if (u.order) u.order.tail = 1; }
+     }
+     if (T.struck) for (const u of us) if (far(u, EXIT) < 4) { leave(g, u); T.home++; T.last2 = g.time; if (u.type === 'shivaji') { T.king = 1; say(g, 'The Maharaj is out of the town. Horses are waiting in the dark.'); } }
+@@ -168,25 +175,28 @@ export const pune = {
      if (!S && !T.king) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.king && T.home >= need + 1 && (!left || g.time > T.last2 + 14)) { T.end = 'home'; g.over = 'victory'; } else if (left + T.home < need + 1) { T.end = 'few'; g.over = 'defeat'; } else if (g.time > MORNING) { T.end = 'morning'; g.over = 'defeat'; }
    },
  
 -  rings(g) { const T = g.task, S = mine(g, 0, 'shivaji')[0]; if (T.hush && !T.son && T.doors && g.time > T.woke + 9) return DOORS.flatMap(([x, y], k) => (T.doors[k] >= SEARCH ? [] : [{ ...at(x, y), r: 2.7, name: 'Search here' }])); if (!T.struck) return []; const k = S ? nextLane(S) : LANES.length - 1, p = at(...LANES[k]); return [{ x: p.x, y: p.y, r: k === LANES.length - 1 ? 4 : 2.4, name: k === LANES.length - 1 ? 'Out of the town' : 'By this lane' }]; },
-+  rings(g) { const T = g.task, S = mine(g, 0, 'shivaji')[0]; if (T.hush && !T.son && T.doors && g.time > T.woke + 9) return DOORS.flatMap(([x, y], k) => (T.doors[k] >= SEARCH ? [] : [{ ...at(x, y), r: 2.7, name: 'Search here' }])); if (!T.struck) return T.khan ? [{ x: EAST.x, y: EAST.y, r: 2.2, name: 'The east window' }] : T.woke ? [] : T.dark ? [{ x: KITCHEN.x, y: KITCHEN.y - 0.4, r: 2.4, name: 'The old window' }] : [{ x: AWAIT.x, y: AWAIT.y, r: 2.4, name: 'Wait here' }]; const k = S ? nextLane(S) : LANES.length - 1, p = at(...LANES[k]); return [{ x: p.x, y: p.y, r: k === LANES.length - 1 ? 4 : 2.4, name: k === LANES.length - 1 ? 'Out of the town' : 'By this lane' }]; },
-   acts(g) { const T = g.task, old = g.ents.some((e) => e.old && !e.dead), r = folk(g, 'house'); return T.woke && !T.free && !old && r.length && mine(g, 0).some((u) => r.some((v) => far(u, v) < 6)) ? [{ key: 'free', label: 'Let them go' }] : []; },
+-  acts(g) { const T = g.task, old = g.ents.some((e) => e.old && !e.dead), r = folk(g, 'house'); return T.woke && !T.free && !old && r.length && mine(g, 0).some((u) => r.some((v) => far(u, v) < 6)) ? [{ key: 'free', label: 'Let them go' }] : []; },
++  rings(g) { return [...pune.goals(g), ...watchers(g)]; },
++  goals(g) { const T = g.task, S = mine(g, 0, 'shivaji')[0]; if (T.hush && !T.son && T.doors && g.time > T.woke + 9) return DOORS.flatMap(([x, y], k) => (T.doors[k] >= SEARCH ? [] : [{ ...at(x, y), r: 2.7, name: 'Search here' }])); if (!T.struck) return T.khan ? [{ x: BED.x, y: BED.y, r: 2.4, name: 'Shaista Khan’s room' }] : T.woke ? [] : T.dark ? [{ x: KITCHEN.x, y: KITCHEN.y - 1.6, r: 2, name: 'The old window' }] : [{ x: AWAIT.x, y: AWAIT.y, r: 2.4, name: 'Wait here' }]; const k = S ? nextLane(S) : LANES.length - 1, p = at(...LANES[k]); return [{ x: p.x, y: p.y, r: k === LANES.length - 1 ? 4 : 2.4, name: k === LANES.length - 1 ? 'Out of the town' : 'By this lane' }]; },
++  acts(g) { const T = g.task, old = g.ents.some((e) => e.old && !e.dead), r = folk(g, 'house'); return T.woke && !T.free && !old && r.length && mine(g, 0).some((u) => inCourt(u) || r.some((v) => far(u, v) < 6)) ? [{ key: 'free', label: 'Let them go' }] : []; },
    act(g, key) { if (key !== 'free' || !pune.acts(g).length) return; g.task.free = g.time; say(g, '“Out with you, through the kitchen, and nobody will touch you.” They run.'); },
  
    tasks(g) {
      const T = g.task, S = mine(g, 0, 'shivaji')[0], need = LEAST[g.difficulty], out = [], rooms = folk(g, 'house').length;
-     if (T.struck) out.push(`Out of the town by the road to the south-west: ${T.home} are out, you need the Maharaj and ${need} men`);
+-    if (T.struck) out.push(`Out of the town by the road to the south-west: ${T.home} are out, you need the Maharaj and ${need} men`);
 -    else if (T.khan) out.push('Reach Shaista Khan before he is out of the town');
 -    else if (T.woke) { const n = soldiers(g, 1).filter((u) => u.house).length; out.push(T.hush ? (T.son ? { text: `The son of the Khan and his men: ${n} still fight`, bar: Math.max(0, 1 - n / Math.max(1, T.guards || n)) } : { text: `Search the rooms: ${(T.doors || []).filter((d) => d >= SEARCH).length} of 3 doors, three men at each${n ? `. ${n} guards still fight` : ''}`, bar: (T.doors || [0]).reduce((s, d) => s + Math.min(d, SEARCH), 0) / SEARCH / 3 }) : 'The guards are up. Find Shaista Khan'); }
 -    else if (T.dark && !g.ents.some((e) => e.old && !e.dead)) out.push('The old window is open. Bring all three bands to it, then go in');
 -    else if (T.dark) out.push({ text: T.brick ? 'Open the old window in the kitchen wall' : 'Bring at least three men to the kitchen wall, north of the house', bar: Math.min(1, T.brick / BREAK) });
 -    else out.push('Bring the two other bands to the lane north of the house, out of the light', { text: `Stay with the wedding until midnight: ${clock(Math.max(0, MIDNIGHT - g.time))}`, bar: Math.min(1, g.time / MIDNIGHT) });
-+    else if (T.khan) out.push('Reach Shaista Khan at the east window, before he is out of the town');
-+    else if (T.woke) { if (rooms && !T.free && !g.ents.some((e) => e.old && !e.dead)) out.push('Go to the servants and press “Let them go”'); const n = soldiers(g, 1).filter((u) => u.house).length; out.push(T.hush ? (T.son ? { text: `The son of the Khan and his men: ${n} still fight`, bar: Math.max(0, 1 - n / Math.max(1, T.guards || n)) } : { text: `Search the rooms: ${(T.doors || []).filter((d) => d >= SEARCH).length} of 3 doors, three men at each${n ? `. ${n} guards still fight` : ''}`, bar: (T.doors || [0]).reduce((s, d) => s + Math.min(d, SEARCH), 0) / SEARCH / 3 }) : 'The guards are up. Find Shaista Khan in the east of the house'); }
++    if (T.woke && rooms && !T.free && !T.struck && !g.ents.some((e) => e.old && !e.dead)) out.push({ text: pune.acts(g).length ? 'First the unarmed people: press “Let them go”, the button below' : 'First the unarmed people: go in to them through the old window, then press “Let them go”', bad: true });
++    if (T.struck && foesAhead(g)) out.push('The watch stands across the lane: strike them down, all together, then go on');
++    if (T.struck) out.push(`Out of the town by the marked lanes to the south-west: ${T.home} are out, you need the Maharaj and ${need} men`);
++    else if (T.khan) out.push('Reach Shaista Khan in his room, before he is out of the town');
++    else if (T.woke) { const n = soldiers(g, 1).filter((u) => u.house).length; out.push(T.hush ? (T.son ? { text: `The son of the Khan and his men: ${n} still fight`, bar: Math.max(0, 1 - n / Math.max(1, T.guards || n)) } : { text: `Search the rooms: ${(T.doors || []).filter((d) => d >= SEARCH).length} of 3 doors, three men at each${n ? `. ${n} ${n > 1 ? 'guards still fight' : 'guard still fights'}` : ''}`, bar: (T.doors || [0]).reduce((s, d) => s + Math.min(d, SEARCH), 0) / SEARCH / 3 }) : 'The guards are up. Find Shaista Khan in the east of the house'); }
 +    else if (T.dark && !g.ents.some((e) => e.old && !e.dead)) out.push('The old window is open. Bring all three bands to it, also the Maharaj’s, then go in');
 +    else if (T.dark) out.push({ text: T.brick ? 'Open the old window in the kitchen wall' : 'Bring all three bands to the old window, north of the house', bar: Math.min(1, T.brick / BREAK) });
 +    else out.push(`Bring the two other bands to the ring north of the house: ${soldiers(g, 0).filter((u) => u.band > 1 && far(u, AWAIT) < 5).length} of ${soldiers(g, 0).filter((u) => u.band > 1).length} are there`, { text: `Stay with the wedding until midnight: ${clock(Math.max(0, MIDNIGHT - g.time))}`, bar: Math.min(1, g.time / MIDNIGHT) });
      if (!T.loud && T.seen > 0) out.push({ text: 'A watchman is looking at our men', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true });
-     if (rooms && T.woke) out.push(`${rooms} unarmed people are in the house. No harm may come to them`);
+-    if (rooms && T.woke) out.push(`${rooms} unarmed people are in the house. No harm may come to them`);
++    if (rooms && T.woke) out.push(T.free ? `${rooms} unarmed people are still running out` : `${rooms} unarmed people are in the house. No harm may come to them`);
      if (T.loud && !T.struck) out.push('The camp is awake'); out.push(`Your men: ${soldiers(g, 0).length + T.home}. You need at least ${need + 1}`, { text: `Shivaji Maharaj${health(S)}`, bar: S ? S.hp / S.maxHp : T.king ? 1 : 0 }); return out;
    },
    risks(g) {
