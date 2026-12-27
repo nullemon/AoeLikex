@@ -1,0 +1,13 @@
+diff --git a/js/missions/prithviraj.js b/js/missions/prithviraj.js
+index 50ed6756..92dfb8df 100644
+--- a/js/missions/prithviraj.js
++++ b/js/missions/prithviraj.js
+@@ -67,7 +67,7 @@ export const tarain = {
+ 
+     // his guard keeps the worst from him until most of his men are down
+     const guarded = left > T.total * (T.rush ? 0.12 : 0.4); // who charges too early meets them all, and nobody leaves the ruler's side
+-    if (sultan && (guarded || !T.led || !(T.back || T.rush)) && !sultan.fled && sultan.hp < sultan.maxHp * 0.5) { sultan.hp = sultan.maxHp * 0.5; if (guarded && !T.shield) { T.shield = true; say('His guard closes around Sultan Muhammad of Ghor. Thin out his army first.'); } }
++    if (sultan && (guarded || !T.led || !(T.back || T.rush)) && !T.broken && (sultan.fled || sultan.hp < sultan.maxHp * 0.5)) { sultan.fled = false; sultan.hp = sultan.maxHp * 0.5; if (guarded && !T.shield) { T.shield = true; say('His guard closes around Sultan Muhammad of Ghor. Thin out his army first.'); } }
+     if (T.shield === true && !guarded) { T.shield = 2; say('His guard is beaten. Now go for Sultan Muhammad of Ghor!'); }
+     // then he rides back over the stream to gather his men. Whoever only stands and waits gets a new line of riders every time, each larger than the last
+     if (sultan && !sultan.fled && !T.broken && (!T.rush || !T.led) && !guarded && !T.back && T.stage > 3 && sultan.hp <= sultan.maxHp * 0.5) { T.back = g.time; T.turns = (T.turns || 0) + 1; for (const u of foes) { u.order = null; g.cmdMove([u], GHUR.x + (u.id % 5) - 2, GHUR.y + (u.id % 4) - 2, false); } say('Sultan Muhammad of Ghor rides back over the stream to gather his men. After him with your riders, before new ones reach him!', true); g.events.push({ type: 'land', x: GHUR.x, y: GHUR.y }); }

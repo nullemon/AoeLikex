@@ -1,0 +1,16 @@
+diff --git a/js/missions/samudragupta_far.js b/js/missions/samudragupta_far.js
+index 3561e6e6..0595eb65 100644
+--- a/js/missions/samudragupta_far.js
++++ b/js/missions/samudragupta_far.js
+@@ -159,8 +159,9 @@ export const kanchi = {
+     if (!T.said && g.time > 3) { T.said = 1; say(g, 'King Ugrasena camps in the east, by the great tank. King Hastivarman is in the west with his elephants, and King Nilaraja south of the river.'); ping(g, LORDS[0].at); }
+     if (left < 90 && !T.dark) { T.dark = 1; say(g, 'Clouds over the sea. When the rivers rise, we cannot go home!', true); }
+ 
+-    // ---- Vishnugopa is taken: the end
+-    if (V && T.out && V.fled && T.k.every((s) => s > 1) && (T.coast || 0) > 1) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'Prince Vishnugopa gets down and gives the Samrat his sword. The Samrat looks at it, and he gives it back.'); return; }
++    // ---- Vishnugopa is taken: the end. Before that most of the men who came out with him must be beaten
++    const city = foes.filter((u) => u.city && u !== V).length; if (T.out) T.city = Math.max(T.city || 0, city); if (V && T.out && city > T.city * 0.5 && (V.fled || V.hp < V.maxHp * 0.55)) { V.fled = false; V.hp = V.maxHp * 0.55; }
++    if (V && T.out && V.fled && T.k.every((s) => s > 1) && (T.coast || 0) > 1 && T.news && g.time > T.news + 1) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'Prince Vishnugopa gets down and gives the Samrat his sword. The Samrat looks at it, and he gives it back.'); return; }
+ 
+     // ---- the three kings: 0 in his camp, 1 fights, 2 taken, 3 set free, 4 kept, 5 fetched by his own people
+     LORDS.forEach((q, k) => {

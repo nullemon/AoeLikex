@@ -1,0 +1,25 @@
+diff --git a/docs/writing/akbar.json b/docs/writing/akbar.json
+index 64d6217d..755f67fd 100644
+--- a/docs/writing/akbar.json
++++ b/docs/writing/akbar.json
+@@ -142,6 +142,7 @@
+    "Their horses are wet and slow. Now is the time for the drums!",
+    "Our wounded are running for the river. The drums could call them back, but only when the charge is tired.",
+    "Mihtar Khan has waited long enough. The rear guard rides forward, but without drums.",
++   "The charge has lost its breath at last. Nobody runs for the river any more.",
+    "Their wounded ride back to the pass, bind their wounds and come again. Only the drums can end this.",
+    "Arrows from the rocks! The Bhils sit on both sides of the pass. Bring those men back.",
+    "Maharana Pratap is wounded, and his men lead him away. A Jhala chief has taken the royal umbrella. He gathers the others before the pass, so that his lord can get away.",
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index 646525aa..382c06bf 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -98,7 +98,7 @@ export const haldighati_amber = {
+     // the rear guard: with the drums, or by itself when it is late
+     const come = (n) => { T.rear = g.time; for (const u of [...ranks(g, 'mughalhorse', 0, REAR.x, REAR.y, n, 5), ...ranks(g, 'mughalbow', 0, REAR.x + 1, REAR.y - 4, 5, 5)]) tough(u, MAIL[g.difficulty]); ping(g, REAR); };
+     if (T.beat && !T.rear) come(10);
+-    if (!T.rear && T.go && g.time > T.go + LATE) { T.beat = T.turn = g.time; come(10); say(g, 'Mihtar Khan has waited long enough. The rear guard rides forward, but without drums.'); }
++    if (!T.turn && T.go && g.time > T.go + LATE) { const been = T.rear; T.beat = T.turn = g.time; if (!been) come(10); say(g, been ? 'The charge has lost its breath at last. Nobody runs for the river any more.' : 'Mihtar Khan has waited long enough. The rear guard rides forward, but without drums.'); } // also when the drums were beaten too early and nobody believed them
+ 
+     // until the drums have done their work, their wounded gather at the pass and come again
+     for (const u of mine(g, 1)) {

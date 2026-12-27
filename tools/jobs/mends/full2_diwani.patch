@@ -1,0 +1,14 @@
+diff --git a/js/missions/krishnadevaraya.js b/js/missions/krishnadevaraya.js
+index 4b7c22ee..d3d717a3 100644
+--- a/js/missions/krishnadevaraya.js
++++ b/js/missions/krishnadevaraya.js
+@@ -101,7 +101,8 @@ export const diwani = {
+         const to = c.help; c.hear = 0; if (open(T.c[to]) && T.c[to].state === 'fight' && c.state === 'camp') { const go = men.filter((u) => !u.lord).sort((a, b) => a.id - b.id).filter((u, n, l) => n < l.length * (c.whole ? 0.9 : HELP[lvl])); c.whole = 0; for (const u of go) { u.from = u.aid ? u.from : k; u.own = u.aid ? u.own : u.post; u.camp = to; u.aid = 1; u.post = { x: CAMPS[to].at.x + (u.id % 5) - 2, y: CAMPS[to].at.y + (u.id % 3) }; g.cmdMove([u], u.post.x, u.post.y, true); } c.first -= go.length; T.c[to].first += go.length; say(g, `${C.short} is sending ${go.length} men to help. Be quick!`, true); ping(g, C.at); }
+         else if (c.state === 'camp') say(g, `${C.short} has thought about it. It is too late, and he stays.`);
+       }
+-      if (k !== 2 && (men.length <= Math.max(3, c.first * 0.3) || (!lord && men.length < c.first * 0.55))) {
++      const out = soldiers(g, 1).filter((u) => u.aid && u.from === k && u.camp !== k).length; // those who are helping a neighbour have not gone home
++      if (k !== 2 && !out && (men.length <= Math.max(3, c.first * 0.3) || (!lord && men.length < c.first * 0.55))) {
+         over(k, `${C.short} is going home with those who are left.`); T.watch = g.time + WATCH[lvl]; T.left = ARGUE[lvl]; cheer(g, 0.1); const n = { easy: 13, standard: 14, hard: 16 }[lvl] + (T.stopped || 0) * 2; if (T.stopped) say(g, `The villages have heard that no answer came. ${T.stopped > 1 ? T.stopped + ' letters were' : 'One letter was'} stopped, and more men come.`); T.stopped = 0; ranks(g, 'spearman', 0, HOME.x - 3, HOME.y - 3, n, 6); ranks(g, 'archer', 0, HOME.x - 3, HOME.y - 1, n - 2, 6); say(g, 'Men from the villages have come to the camp. They want to join us.'); if (live().length > 1) say(g, 'The other lords are on their guard now. Rest, until they quarrel again.');
+       }
+     });

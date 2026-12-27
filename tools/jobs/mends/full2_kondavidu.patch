@@ -1,0 +1,13 @@
+diff --git a/js/missions/krishnadevaraya_sieges.js b/js/missions/krishnadevaraya_sieges.js
+index b2a2471d..a01adaf0 100644
+--- a/js/missions/krishnadevaraya_sieges.js
++++ b/js/missions/krishnadevaraya_sieges.js
+@@ -256,7 +256,7 @@ export const kondavidu = {
+         const list = ranks(g, 'guardsman', 1, EGATE.x - 3, EGATE.y, Math.round(EXTRA[lvl] * 0.7), 3); for (const u of list) { u.hall = 1; u.post = { x: u.x, y: u.y }; } T.hall += list.length;
+       } else if (night && close.filter((u) => far(u, EAST) < AT).length >= PARTY) {
+         T.open = g.time; for (const b of g.ents) if (b.door && !b.dead) { g.stand(b, false); b.dead = true; } once('open', 'The eastern gate is open! Quietly, one after another.', EAST);
+-        if (g.time < T.rang + 25) { T.sleep = 1; say(g, 'All eyes are on the noise in the west, and the guard at the hall is still asleep. Go in now, before they have put on their armour!'); } else { say(g, 'Nobody is loud at the ditch tonight, and the watch has looked east. More men stand at the hall.', true); const list = ranks(g, 'guardsman', 1, HALL.x - 4, HALL.y + 5, EXTRA[lvl], 5); for (const u of list) { u.hall = 1; u.post = { x: u.x, y: u.y }; } T.hall += list.length; }
++        T.hall = all.filter((u) => u.hall).length; /* those who stand there now */ if (g.time < T.rang + 25) { T.sleep = 1; say(g, 'All eyes are on the noise in the west, and the guard at the hall is still asleep. Go in now, before they have put on their armour!'); } else { say(g, 'Nobody is loud at the ditch tonight, and the watch has looked east. More men stand at the hall.', true); const list = ranks(g, 'guardsman', 1, HALL.x - 4, HALL.y + 5, EXTRA[lvl], 5); for (const u of list) { u.hall = 1; u.post = { x: u.x, y: u.y }; } T.hall += list.length; }
+       }
+     }
+     if (T.open) {

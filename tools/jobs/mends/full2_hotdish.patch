@@ -1,0 +1,27 @@
+diff --git a/docs/writing/chandragupta.json b/docs/writing/chandragupta.json
+index e3d7f026..721dd90c 100644
+--- a/docs/writing/chandragupta.json
++++ b/docs/writing/chandragupta.json
+@@ -44,6 +44,7 @@
+    "All the chariots are at the river now. Go!",
+    "The horses have drunk. The chariots are coming again!",
+    "He is on the horse, behind the rider. “You are late,” he says.",
++   "He walks between two soldiers. “You are late,” he says.",
+    "They are all round Chanakya!",
+    "Her child has burnt its fingers. “You are like the king,” she says. “Eat from the edge!”",
+    "A wood hides … men from the chariots. It does not hide them from the soldiers on foot, who come later.",
+diff --git a/js/missions/chandragupta.js b/js/missions/chandragupta.js
+index 0845540d..40e5fe0d 100644
+--- a/js/missions/chandragupta.js
++++ b/js/missions/chandragupta.js
+@@ -112,8 +112,8 @@ export const hotdish = {
+       let W = g.byId.get(K.with); if (W && (W.dead || W.off)) { W = null; K.with = 0; }
+       if (T.lag === 0 && g.time > 62 && ((C && far(C, K) > 7) || g.time > 240)) { T.lag = 1; K.with = 0; W = null; K.order = null; T.lagged = g.time; }
+       if (T.lag === 1 && g.time > T.lagged + 1) { T.lag = 2; say(g, 'Chanakya has fallen behind. Somebody fetch him!', true); ping(g, K); }
+-      if (T.lag >= 2 && !W) { const r = us.filter((u) => u.def.cls === 'cav' && far(u, K) < 2.4).sort((a, b) => far(a, K) - far(b, K))[0]; if (r) { K.with = r.id; W = r; if (!T.met) { T.met = 1; say(g, 'He is on the horse, behind the rider. “You are late,” he says.'); } } }
+-      pace(K, W && T.lag >= 2 ? 3.9 : T.lag ? 0 : 2.6); if (W) walk(g, K, W, 1.2);
++      if (T.lag >= 2 && !W) { const horse = us.some((u) => u.def.cls === 'cav'), r = us.filter((u) => (u.def.cls === 'cav' || !horse) /* with no rider left, anybody may fetch him */ && far(u, K) < 2.4).sort((a, b) => far(a, K) - far(b, K))[0]; if (r) { K.with = r.id; W = r; if (!T.met) { T.met = 1; say(g, horse ? 'He is on the horse, behind the rider. “You are late,” he says.' : 'He walks between two soldiers. “You are late,” he says.'); } } }
++      pace(K, W && T.lag >= 2 ? (W.def.cls === 'cav' ? 3.9 : 2.6) : T.lag ? 0 : 2.6); if (W) walk(g, K, W, 1.2);
+       const by = foes.filter((u) => far(u, K) < 2.2).length, own = us.filter((u) => far(u, K) < 4.5).length; T.grip = by && own < 2 ? T.grip + 1 : 0;
+       if (T.grip === 1) { say(g, 'They are all round Chanakya!', true); ping(g, K); }
+       if (T.grip > 6) return done('teacher', 'defeat');

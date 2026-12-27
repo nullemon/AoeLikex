@@ -1,0 +1,13 @@
+diff --git a/js/missions/durgavati.js b/js/missions/durgavati.js
+index 77dfe460..e6a4159f 100644
+--- a/js/missions/durgavati.js
++++ b/js/missions/durgavati.js
+@@ -189,7 +189,7 @@ export const narrai = {
+     if (T.sign && !T.late && T.in < TROOPS && g.time > T.sign + 24) { T.late = 1; for (let k = T.in; k < TROOPS; k++) for (const u of ranks(g, 'mughalhorse', 1, PLAIN.x + 2, PLAIN.y - 4 + k * 1.9, Math.max(3, 15 - many(g, 12)), 6)) u.troop = k; say(g, 'Not all of them had followed. The others come now, in good order!', true); ping(g, MOUTH); }
+ 
+     const own = soldiers(g, 0); let ways = 14; const go = (u, p, slack, attack) => { if (far(u, p) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - p.x, u.order.y - p.y) > 3)) && --ways >= 0) g.cmdMove([u], p.x, p.y, attack); };
+-    if (!T.rout && T.sign && riders.length < T.riders * 0.3) { T.rout = g.time; for (const u of riders) { u.fled = true; u.order = null; } say(g, 'They are turning. After them, out of the gorge!'); ping(g, MOUTH); }
++    if (!T.rout && T.sign && (T.in >= TROOPS || T.late) && riders.length < T.riders * 0.3) { T.rout = g.time; for (const u of riders) { u.fled = true; u.order = null; } say(g, 'They are turning. After them, out of the gorge!'); ping(g, MOUTH); }
+     if (T.sign && T.said < 4 && riders.length < T.riders * 0.6) { T.said = 4; say(g, 'The first riders are already looking for the way back.'); }
+     for (const u of mine(g, 0)) if (u.fled && u !== R) { if (far(u, SIGN) < 6) leave(g, u); else go(u, SIGN, 3, false); }
+     for (const u of foes) {

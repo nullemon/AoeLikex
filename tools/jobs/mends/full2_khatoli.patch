@@ -1,0 +1,13 @@
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index 2e5f37dc..c003db66 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -84,7 +84,7 @@ export const khatoli = {
+       if (w === 4) for (const u of foes) if (u.guard) u.wave = 4;
+       say(g, ['', 'His Afghan riders come straight at the Maharana’s banner.', 'Riders on both wings! Hold the middle too.', 'Now their foot soldiers come, a long line with bows behind it.', 'The Sultan himself is moving, with elephants and all he has left.'][w], true); ping(g, w < 4 ? AFGHANS : IBRAHIM);
+     }
+-    if (I && !I.fled && !T.won && (T.wave < 4 || !sent || left > T.n * 0.3)) I.hp = Math.max(I.hp, I.maxHp * 0.6); // as long as his army stands round him the Sultan is not driven off
++    if (I && !T.won && (T.wave < 4 || !sent || left > T.n * 0.3) && (I.fled || I.hp < I.maxHp * 0.6)) I.fled = false, I.hp = Math.max(I.hp, I.maxHp * 0.6); // as long as his army stands round him the Sultan is not driven off
+     if (T.more && g.time > T.more) { T.more = 0; say(g, 'Fresh men of Mewar have come up behind the banner.'); }
+     if (I && T.wave > 3 && !led(g)) { // the line of Mewar has not had one word: the Sultan is not driven off by men who only stand there
+       I.fled = false; I.hp = Math.max(I.hp, I.maxHp * 0.6); if (g.time > T.t0 + 60 + (T.extra || 0) * 45) { T.extra = (T.extra || 0) + 1; for (const u of ranks(g, 'lodihorse', 1, AFGHANS.x, AFGHANS.y - 3, count(g, 10 + 4 * T.extra), 5)) { u.wave = 4; u.side = 0; } say(g, 'The line of Mewar only waits, and the Sultan calls up more riders. Give the word, and drive him off!', true); ping(g, AFGHANS); }

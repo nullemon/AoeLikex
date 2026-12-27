@@ -1,0 +1,13 @@
+diff --git a/js/missions/krishnadevaraya_sieges.js b/js/missions/krishnadevaraya_sieges.js
+index b2a2471d..0643eea3 100644
+--- a/js/missions/krishnadevaraya_sieges.js
++++ b/js/missions/krishnadevaraya_sieges.js
+@@ -62,7 +62,7 @@ export const udayagiri = {
+       const on = cut.filter((u) => far(u, F) < 7), rocks = g.ents.filter((e) => e.kind === 'node' && e.face === T.face + 1 && !e.dead); let hands = 0;
+       for (const u of on) {
+         if (u.carry) u.carry = null; const o = u.order; if (o && o.t === 'move') continue;
+-        const r = rocks.slice().sort((a, b) => far(a, u) + (a.id * u.id % 5) * 0.3 - far(b, u) - (b.id * u.id % 5) * 0.3)[0]; if (!r) continue; r.amount = 350;
++        const r = rocks.slice().sort((a, b) => far(a, u) + (a.id * u.id % 5) * 0.3 - far(b, u) - (b.id * u.id % 5) * 0.3)[0]; if (!r) { if (far(u, F) < 4.6 && !u.path) hands++; continue; } /* the villagers have carried off its stones: what is left is smoothed */ r.amount = 350;
+         if (!o || o.t !== 'gather' || !rocks.some((e) => e.id === o.id)) { u.order = { t: 'gather', id: r.id, res: 'stone', x: r.x, y: r.y }; u.path = null; } if (far(u, F) < 4.6 && !u.path) hands++;
+       }
+       T.hands = hands; const big = T.face >= 4 ? us.filter((u) => u.type === 'elephant' && far(u, F) < 6).length : 0; T.work = (T.work || 0) + hands + big * 3 + (K && far(K, F) < 7 ? hands * 0.2 : 0);

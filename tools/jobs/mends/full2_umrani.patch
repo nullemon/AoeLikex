@@ -1,0 +1,13 @@
+diff --git a/js/missions/shivaji_umrani.js b/js/missions/shivaji_umrani.js
+index 0135fbdc..17976e59 100644
+--- a/js/missions/shivaji_umrani.js
++++ b/js/missions/shivaji_umrani.js
+@@ -102,7 +102,7 @@ export const umrani = {
+     const us = soldiers(g, 0), foes = soldiers(g, 1), r = mine(g, 1).find((u) => u.envoy), P = hero(g, 'prataprao', 'Prataprao Gujar'); this.thirst(g, T, dt, 0.2);
+     if (!P) { T.end = 'prataprao'; g.over = 'defeat'; return; }
+     for (const u of foes) { if (u.home) { if (far(u, CAMP) < 7) leave(g, u); else go(g, [u], CAMP); } else if (u.host && T.choice !== 'fight' && !T.goes) this.keeps(g, u, us, 7); }
+-    if (!T.choice) { if (r) { if (far(r, T.tent) > 2) go(g, [r], T.tent); else { if (!T.asks) { T.asks = g.time; say(g, 'He asks for his life and his army’s, and gives his word: never again against the Maharaj.'); } still(r); } } if (T.asks && g.time > T.asks + 90) this.act(g, 'truce'); return; }
++    if (!T.choice) { if (r) { if (far(r, T.tent) > 2 && g.time < T.since + 60) go(g, [r], T.tent); else { if (!T.asks) { T.asks = g.time; say(g, 'He asks for his life and his army’s, and gives his word: never again against the Maharaj.'); } still(r); } } if (T.asks && g.time > T.asks + 90) this.act(g, 'truce'); return; }
+     if (r) { if (far(r, CAMP) < 9) leave(g, r); else go(g, [r], CAMP); }
+     if (T.choice === 'truce') { // he rides off to the east
+       const out = tiles([128, 62]); T.goes = 1; for (const u of foes) if (u.host) { u.scanT = 3; if (far(u, out) < 7) leave(g, u); else go(g, [u], out); }

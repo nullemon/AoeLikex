@@ -1,0 +1,13 @@
+diff --git a/js/missions/samudragupta_far.js b/js/missions/samudragupta_far.js
+index 3561e6e6..53765c58 100644
+--- a/js/missions/samudragupta_far.js
++++ b/js/missions/samudragupta_far.js
+@@ -64,7 +64,7 @@ export const forestkings = {
+     const foes = soldiers(g, 1);
+     // the great king: his men stand before him until every king who hurries to him is there and most of them are beaten. When he is first hard pressed, the last men of the valley come down from the hills
+     const old = mine(g, 1).find((u) => u.lord && u.k === GREAT); if (old && !T.won) {
+-      const his = foes.filter((u) => !u.lord && (u.k === GREAT || (T.drums && T.k[u.k] < 2))), way = T.drums && foes.some((u) => u.k !== GREAT && T.k[u.k] < 2 && far(u, KINGS[GREAT].at) > 16); T.his = Math.max(T.his || 0, his.length);
++      const his = foes.filter((u) => !u.lord && (u.k === GREAT || (T.drums && T.k[u.k] < 2))), way = T.drums && (foes.some((u) => u.k !== GREAT && T.k[u.k] < 2 && far(u, KINGS[GREAT].at) > 16) || (g.time < T.drums + 60 && mine(g, 1).some((u) => u.off))); T.his = Math.max(T.his || 0, his.length);
+       T.shield = !T.last || g.time < T.last + 20 || way || his.length > T.his * LEFT[g.difficulty];
+       old.behind = T.shield && !!T.last && old.hp <= old.maxHp * 0.51; if (T.shield && (old.fled || old.hp < old.maxHp * 0.5)) { old.fled = false; old.hp = old.maxHp * 0.5; if (!T.last) { T.last = g.time; const from = KINGS[GREAT].at, more = [...ranks(g, 'spearman', 1, from.x - 4, from.y - 6, many(g, g.difficulty === 'hard' ? 9 : 7), 5), ...ranks(g, 'archer', 1, from.x + 4, from.y - 6, many(g, g.difficulty === 'hard' ? 6 : 5), 5)]; tough(more, 1.2); for (const u of station(more)) u.k = GREAT; say(g, 'The guard closes around the great king, and the last men of the valley come down from the hills. Beat them first!', true); ping(g, from); } }
+     }

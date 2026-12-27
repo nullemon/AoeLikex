@@ -1,0 +1,13 @@
+diff --git a/js/missions/chandragupta.js b/js/missions/chandragupta.js
+index 0845540d..afe4ffc6 100644
+--- a/js/missions/chandragupta.js
++++ b/js/missions/chandragupta.js
+@@ -247,7 +247,7 @@ export const pataliputra = {
+       else { guard(g, host.filter((u) => !u.raid), 14); const close = host.filter((u) => !u.raid && us.some((o) => far(o, u) < 12)); if (close.length) hunt(g, host.filter((u) => !u.raid && us.some((o) => far(o, POST) < 20))); }
+       for (const u of host) if (u.raid && !u.order) { const at = VILLAGES[u.raid - 1].at, o = us.find((q) => far(q, u) < 8); if (o) g.cmdAttack([u], o); else if (far(u, at) > 4) g.cmdMove([u], at.x + (u.id % 5) - 2, at.y + (u.id % 3), true); }
+       guard(g, foes.filter((u) => !u.host && u.post), 9);
+-      if (T.out && host.length < T.first * (B ? 0.14 : 0.35)) {
++      if (T.out && soldiers(g, 1).filter((u) => u.host).length < T.first * (B ? 0.14 : 0.35)) {
+         T.won = g.time; once('beaten', 'General Bhaddasala is wounded and is led from the field. His men lay down their arms.', POST); for (const u of soldiers(g, 1)) leave(g, u); for (const e of g.ents) if (!e.dead && e.type === 'gate_x') { g.stand(e, false); e.dead = true; }
+         once('gate', 'The gate of the palace is open. Nobody is to take anything!', PALACE);
+       }
