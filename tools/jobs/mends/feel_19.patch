@@ -1,0 +1,46 @@
+diff --git a/js/game.js b/js/game.js
+index 6722b016..84533711 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -35,6 +35,7 @@ const CHASE = 13; // so many steps the guards of the town run after somebody who
+ const TOWN = 34; // so far from the hall reaches the town that idle soldiers guard in an open match
+ const LEASH = 4, ROAM = 10, STEP = 6; // steps a leader of the player goes from his place by himself; and his men, in a battle: whoever has no order goes no further after an enemy, and then back
+ export const WALK = 0.8; // everybody on land goes a little slower than the figures in js/data.js say (the owner's wish, 27 December: calmer steps); boats, carts and heavy engines as they were
++export const PLENTY = 600; // so much of a good in store: whoever finds no more of it takes other work by himself; with less the player is called, for he has to decide where it shall come from
+ export class Game {
+   static wide = 0.68; // men stand closer than when the reach of cannon balls and elephants (`splash`) was measured: the reach shrinks with it, so that a blow still meets as many of them
+   static room = 0.72; // how far soldiers of one side stand apart, in parts of the sum of their `space` (js/data.js): shoulder to shoulder, as the owner wishes
+@@ -1015,7 +1016,7 @@ export class Game {
+     if (gone) {
+       t = this.findNode(o.x, o.y, o.res, 16, u) || (u.owner === 0 && this.otherNode(u, o, 20)); // the player's people go a little further before they give up
+       if (!t) {
+-        const other = this.nearWork(u, 14), go = other && { t: 'gather', id: other.id, res: other.res, x: other.x, y: other.y }; // then to the good of which least is in store, and only then he stands
++        const other = u.owner === 0 && this.players[0].res[o.res] >= PLENTY ? this.nearWork(u, 14) : null, go = other && { t: 'gather', id: other.id, res: other.res, x: other.x, y: other.y }; // then to the good of which least is in store, and only then he stands
+         this.idles(u, go ? 'other' : 'spent', o.res, go && go.res);
+         u.order = u.carry && u.carry.n >= 1 ? { t: 'return', then: go } : go;
+         u.path = null;
+@@ -1154,7 +1155,8 @@ export class Game {
+   // For a builder of the player who had no work before (new, or called from idleness): of what lies within twelve steps, the good of which least is in store. Not in the middle of a battle: there he stays where he was sent.
+   nearWork(u, far = 12) {
+     if (u.owner !== 0 || (this.mission && !(this.task?.village?.t0 === null))) return null;
+-    const have = this.players[0].res; let best = null, low = Infinity;
++    const have = { ...this.players[0].res }; let best = null, low = Infinity;
++    for (const v of this.active) if (v.type === 'villager' && v.owner === 0 && !v.dead && v !== u) { const r = v.order && (v.order.res || (v.order.then && v.order.then.res)); if (r in have) have[r] += 80; } // so that not all go to the same
+     for (const [res, more] of [['food', 0], ['wood', 0], ['iron', 200], ['stone', 300]]) { if (have[res] + more >= low) continue; const n = this.findNode(u.x, u.y, res, far, u); if (n && this.exploredAt(n.x, n.y)) { best = n; low = have[res] + more; } } // food and wood first
+     return best;
+   }
+diff --git a/js/tidings.js b/js/tidings.js
+index d671d775..1e7f16e5 100644
+--- a/js/tidings.js
++++ b/js/tidings.js
+@@ -146,8 +146,8 @@ export class Tidings {
+       if (t < 440) this.say(g, `${called(foes(g))} ${foes(g).length > 1 ? 'are' : 'is'} training soldiers. ${has('barracks') ? `Train soldiers too${has('lookout') ? '' : ', and build a Watchtower'}.` : 'Build a Barracks and train soldiers too.'}`, '', null, true, 9000);
+     }
+     if (this.shift && t - this.shift.t > 5) { // what they gathered is used up, and they have gone to other work by themselves (js/game.js, nearWork): it stands in the News, nobody is called
+-      const all = [...this.shift.all.values()], n = all.length, e = all[n - 1], res = (k) => (k === 'iron' ? 'gold' : k), farm = e.res === 'food' && g.players[0].res.food < 600 && !(g.mission && (g.mission.nobuild || (g.mission.builds && !g.mission.builds.includes('farm')))); this.shift = null;
+-      this.app.ui.keep(`No more ${res(e.res)} is near. ${n > 1 ? `${n} villagers have` : 'A villager has'} gone to other work: ${row([...new Set(all.map((q) => res(q.to)))])}.${farm ? ' Rice Fields give more food.' : ''}`, '', [e.x, e.y], true);
++      const all = [...this.shift.all.values()], n = all.length, e = all[n - 1], res = (k) => (k === 'iron' ? 'gold' : k); this.shift = null;
++      this.app.ui.keep(`No more ${res(e.res)} is near, and much is in store. ${n > 1 ? `${n} villagers have` : 'A villager has'} gone to other work: ${row([...new Set(all.map((q) => res(q.to)))])}.`, '', [e.x, e.y], true);
+     }
+     if (this.idle && t - this.idle.t > 3 && t - this.idleT > 20) {
+       const free = (e) => { const u = g.byId.get(e.id); return u && !u.dead && !u.housed && (!u.order || (u.order.t === 'return' && !u.order.then)); }, all = [...this.idle.all.values()].filter(free); this.idle = null;

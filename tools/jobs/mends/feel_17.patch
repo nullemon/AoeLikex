@@ -1,0 +1,15 @@
+diff --git a/js/tidings.js b/js/tidings.js
+index 8d1e1e3e..d671d775 100644
+--- a/js/tidings.js
++++ b/js/tidings.js
+@@ -82,8 +82,8 @@ export class Tidings {
+   army(g) {
+     const t = g.time; if (g.mission || t < this.lookT) return; this.lookT = t + 1;
+     if (this.ownHall && t - this.ownHall.t > 1) {
+-      const h = this.ownHall, n = g.ents.some((e) => e.owner === 0 && e.type === 'villager' && !e.dead); this.ownHall = null;
+-      if (!g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead)) this.say(g, `Your ${h.name} is lost.${n ? ' Let the villagers build a new one.' : ''}`, 'bad', [h.x, h.y], true, 9000); else this.say(g, `A ${h.name} is lost`, 'bad', [h.x, h.y], true);
++      const h = this.ownHall; this.ownHall = null;
++      if (g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead)) /* the last one: js/game.js has said it, with the price of a new one */ this.say(g, `A ${h.name} is lost`, 'bad', [h.x, h.y], true);
+     }
+     // Three places are left, those in training counted: said once, and again only when houses have made more room since. A house takes its time, and "No room" comes too late for it.
+     const p = g.players[0], own = g.ents.filter((e) => e.owner === 0 && e.kind === 'building' && !e.dead), room = p.popCap - p.pop - own.reduce((n, b) => n + b.queue.reduce((m, q) => m + (UNITS[q.type] ? UNITS[q.type].pop || 1 : 0), 0), 0);
