@@ -1,0 +1,25 @@
+diff --git a/js/game.js b/js/game.js
+index 2cf714e6..a44f6276 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -906,6 +906,7 @@ export class Game {
+       u.order = o.resume || null; u.path = null;
+       return;
+     }
++    if (o.from && Math.hypot(u.x - o.from.x, u.y - o.from.y) > 7) { u.order = o.resume; u.path = null; return; } // he does not run after him: back to the building
+     if (o.resume && o.resume.t === 'guard' && orders.leash(this, u, o, t)) return; // a guard does not leave his charge far behind
+     if (u.def.boat) { battle(this, u, o, dt, t, range(this.players[u.owner], u.def)); return; }
+     if (o.breach && (u.lookT = (u.lookT || 2 + (u.id % 5) * 0.4) - dt) <= 0) { // once there is a hole somewhere, through it
+@@ -1371,6 +1372,12 @@ export class Game {
+       }
+     };
+     if (t.kind === 'unit') respond(t);
++    // Sent at a building, and somebody who stands near strikes one of them: he and those beside him answer first, and then go on with the building. Elephants and engines are not put off their work. Open matches only.
++    const answer = (v) => {
++      const o = v.order; if (!o || o.t !== 'attack' || o.auto || o.resume || v.dead || v.owner !== t.owner || !['inf', 'archer', 'cav', 'chariot'].includes(v.def.cls) || this.byId.get(o.id)?.kind !== 'building' || this.dist(v, src) > Math.max(4, range(this.players[v.owner], v.def))) return;
++      v.order = { t: 'attack', id: src.id, resume: o, from: { x: v.x, y: v.y } }; v.path = null;
++    };
++    if (!this.mission && t.owner === 0 && t.kind === 'unit' && src.kind === 'unit' && src.def.atk > 0) this.forUnitsNear(t.x, t.y, 5, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < 5) answer(v); });
+     const call = home ? 2 * TOWN : lord ? 15 : wide ? 17 : t.kind === 'building' || t.def.cls === 'villager' ? 10 : t.def.hero ? 8.5 : 6; // a cry from the houses carries farther, and nobody stands and watches when the leader is struck
+     this.forUnitsNear(t.x, t.y, call, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < call && (!home || Math.hypot(v.x - t.x, v.y - t.y) < 17 || this.inTown(v, TOWN))) respond(v); });
+   }
