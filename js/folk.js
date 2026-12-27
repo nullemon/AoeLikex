@@ -105,7 +105,7 @@ export class Folk {
   // Blows or shots near by. In a town of the player also the enemy's soldiers who come this way; elsewhere people know him and fear only the fight.
   danger(c, game) {
     if (this.life.heat(c.x, c.y, 8) > 1) return true; if (c.home.owner) return false; let foe = false;
-    game.forUnitsNear(c.x, c.y, 5, (u) => { if (!u.dead && u.owner === 1 && !u.fled) foe = true; }); return foe;
+    game.forUnitsNear(c.x, c.y, 5, (u) => { if (!u.dead && game.foe(0, u.owner) && !u.fled) foe = true; }); return foe;
   }
 
   // ---------------------------------------------------------------- drawing: they stand among the other sights of the land, so that whoever is in front hides whoever is behind

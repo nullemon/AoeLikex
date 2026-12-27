@@ -50,7 +50,7 @@ function course(map, land, { kind, shores, track, near }, ring, fair) { // true:
     for (const [k, w] of tiles) { m.terrain[k] = w ? 2 : 1; if (wood[k]) m.block[k] = 0; } return map.starts.map((h) => { const b = banks({ map: m }, h, 70)[0]; if (b) sites.push([b[1] + 2, b[2] + 2]); return b ? b[0] + 1 : 70; }); };
   const quiet = () => { land.calm = (x, y) => sites.some(([a, b]) => Math.hypot(a - x, b - y) < 13) || (land.arm && land.arm.line.some(([a, b]) => Math.hypot(a - x, b - y) < land.arm.half + 3)); return true; }; // js/flora.js: the buffalo lie elsewhere
   const odds = (w) => Math.max(...w) / Math.min(...w), was = measure([]); if (odds(was) <= EVEN || Math.min(...was) >= 70) return quiet();
-  const poor = was[0] > was[1] ? 0 : 1, s = map.starts[poor], goal = Math.min(...was), gap = new Float32Array(n).fill(HOLD);
+  const poor = was.length > 2 ? was.indexOf(Math.max(...was)) : was[0] > was[1] ? 0 : 1, s = map.starts[poor], goal = Math.min(...was), gap = new Float32Array(n).fill(HOLD);
   const hold = (i, j) => { for (let b = -HOLD; b <= HOLD; b++) for (let a = -HOLD; a <= HOLD; a++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < N && y < N) gap[y * N + x] = Math.min(gap[y * N + x], Math.hypot(a, b)); } };
   for (const [i, j] of grown) hold(i, j);
   for (let k = 0; k < n; k++) { const i = k % N, j = (k - i) / N; if (Math.hypot(i - s.x, j - s.y) < 62 && (track[k] < 1 || kind[k] === '#' || kind[k] === '=' || !map.inside(i, j) || land.towns.some((t) => t.holds(i + 0.5, j + 0.5)))) hold(i, j); }
@@ -284,7 +284,7 @@ function steer(ai, war, fleet, yard, home) {
   const free = whole.filter((u) => !u.order || u.order.t !== 'attack'); if (!free.length) return;
   if (struck && !(struck.def.fleet && !struck.def.fishes)) { for (const u of free) if (Math.hypot(u.x - struck.x, u.y - struck.y) > 7 && !(u.order && u.order.help === struck.id)) { const q = struck === yard ? home : struck; g.cmdMove([u], q.x, q.y, true); if (u.order) u.order.help = struck.id; } return; }
   const prey = (u) => { let best = null, bd = 45; for (const id in ai.known) { const e = g.byId.get(+id); if (!e || e.dead || !e.def.boat || waterOf(g, e.x, e.y) !== home.of) continue; const d = Math.hypot(e.x - u.x, e.y - u.y); if ((e.def.fishes || whole.length > 1) && d < bd) { bd = d; best = e; } }
-    if (!best && whole.length > 1) best = g.active.find((e) => e.def.wharf && e.owner === 1 - me && !e.dead && Math.hypot(e.x - u.x, e.y - u.y) < 14) || null; return best; };
+    if (!best && whole.length > 1) best = g.active.find((e) => e.def.wharf && g.foe(me, e.owner) && !e.dead && Math.hypot(e.x - u.x, e.y - u.y) < 14) || null; return best; };
   for (const u of free) { const t = prey(u); if (t) g.cmdAttack([u], t);
     else if (!u.order) { const near = g.ents.filter((e) => e.def.wet && !e.dead && Math.hypot(e.x - home.x, e.y - home.y) < 26 && waterOf(g, e.x, e.y) === home.of), to = near.length && Math.hypot(u.x - home.x, u.y - home.y) < 8 ? near[(u.id + Math.floor(g.time / 20)) % near.length] : home; if (Math.hypot(u.x - to.x, u.y - to.y) > 5) g.cmdMove([u], to.x, to.y, true); } }
 }

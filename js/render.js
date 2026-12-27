@@ -237,7 +237,7 @@ export class Renderer {
   }
   // A royal streamer over the heads of kings and princes, so that they are found in a crowd.
   pennant(ctx, e, t) {
-    if (this.bits.cells) this.blit(ctx, this.bits.dyed('streamer', Math.floor(t * 9) % 8, e.owner ? 'foe' : 'team'), e.sx, e.sy - this.sprites.unitTop(e.type) + 16);
+    if (this.bits.cells) this.blit(ctx, this.bits.dyed('streamer', Math.floor(t * 9) % 8, e.owner ? (e.owner > 1 ? 'side' + e.owner : 'foe') : 'team'), e.sx, e.sy - this.sprites.unitTop(e.type) + 16);
   }
   // Torches, hearths and beacons in a dark battle: each lights a round of ground, a little unsteadily. all: [{ x, y, r }] in tiles
   lights(ctx, all, dark, t) {
@@ -302,7 +302,7 @@ export class Renderer {
       if (e.kind === 'building' && e.def.door && e.built) { // a gate is long: it is drawn in strips, one for each tile
         const open = this.gateOpen(game, e);
         for (let n = 0; n < 4; n++) list.push({ kind: 'strip', e, n, open, sx, z: (e.tx + e.ty + n + 1) * HH });
-      } else if (e.kind === 'unit' && map.inside(Math.floor(x), Math.floor(y)) && map.side[map.idx(Math.floor(x), Math.floor(y))] > 4) { // in the gateway: behind the front of the gate
+      } else if (e.kind === 'unit' && map.inside(Math.floor(x), Math.floor(y)) && map.side[map.idx(Math.floor(x), Math.floor(y))] > 8) { // in the gateway: behind the front of the gate
         const g = game.byId.get(map.occ[map.idx(Math.floor(x), Math.floor(y))]);
         if (g) e.z = (g.tx + g.ty + 1) * HH - 0.5;
       }
@@ -346,7 +346,7 @@ export class Renderer {
     }
     groundLight(this, ctx, list, game.time);
     for (const e of list) if (view.selected.has(e.id)) this.ring(ctx, e, e.owner === 0 ? '#ffffff' : e.owner < 0 ? '#ffe9a8' : '#ff5a4d');
-    if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) { const foe = view.hover.owner > 0 && !view.hover.fled && (view.hover.kind === 'unit' || view.hover.kind === 'building'); this.ring(ctx, view.hover, foe ? '#ff5a4d' : '#ffffff', foe ? 1 : 0.45); } // an enemy under the pointer stands in a red ring: in some battles both sides wear the same cloth
+    if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) { const foe = game.foe(0, view.hover.owner) && !view.hover.fled && (view.hover.kind === 'unit' || view.hover.kind === 'building'); this.ring(ctx, view.hover, foe ? '#ff5a4d' : '#ffffff', foe ? 1 : 0.45); } // an enemy under the pointer stands in a red ring: in some battles both sides wear the same cloth
     for (const m of view.markers) {
       this.bits.mark(ctx, m, list);
     }

@@ -597,9 +597,9 @@ export function guardStep(g, u, o, dt) {
 function threat(g, u, o, w) {
   if (lying(u)) return null;
   const far = range(g.players[u.owner], u.def);
-  if (w && w.hitBy) { const s = g.byId.get(w.hitBy.id); if (s && !s.dead && !s.fled && s.owner !== u.owner && g.time - w.hitBy.at < 6 && Math.hypot(s.x - o.x, s.y - o.y) < LEASH + 4 + (u.def.projectile ? far : 0)) return s; }
+  if (w && w.hitBy) { const s = g.byId.get(w.hitBy.id); if (s && !s.dead && !s.fled && g.foe(s.owner, u.owner) && g.time - w.hitBy.at < 6 && Math.hypot(s.x - o.x, s.y - o.y) < LEASH + 4 + (u.def.projectile ? far : 0)) return s; }
   let best = null, low = 1e9;
-  g.forUnitsNear(o.x, o.y, NEAR + 2, (v) => { if (v.owner === u.owner || v.dead || v.fled || v.def.unarmed) return; const d = Math.hypot(v.x - o.x, v.y - o.y); if (d <= NEAR + (w && w.size ? w.size / 2 : 0) && d < low) { low = d; best = v; } });
+  g.forUnitsNear(o.x, o.y, NEAR + 2, (v) => { if (!g.foe(v.owner, u.owner) || v.dead || v.fled || v.def.unarmed) return; const d = Math.hypot(v.x - o.x, v.y - o.y); if (d <= NEAR + (w && w.size ? w.size / 2 : 0) && d < low) { low = d; best = v; } });
   if (best) return best;
   const t = g.findEnemyNear(u, Math.max(far + 0.6, 1.6), true); // and whoever comes at the guard himself
   return t && !t.def.unarmed ? t : null;

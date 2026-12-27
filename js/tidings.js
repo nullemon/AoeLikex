@@ -1,6 +1,6 @@
 // What a player who looks elsewhere must be told: the goal of an open match, the fall of the rival's hall, villagers who stop, buildings and soldiers that are lost.
 // Things that happen close together are gathered into one message; in the News every lost building has a line of its own.
-import { BUILDINGS, UNITS, PLAYERS, nameOf } from './data.js';
+import { BUILDINGS, UNITS, PLAYERS, nameOf, proper } from './data.js';
 import { NAMES as TREE_NAMES } from './grove.js';
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1), an = (s) => (/^[AEIOaeiou]/.test(s) ? 'an ' : 'a ') + s;
@@ -20,19 +20,22 @@ export function whereabouts(g, x, y) {
 // The buildings that keep a side alive: the rule of Game.checkVictory.
 export const strong = (g, side) => g.ents.filter((e) => e.kind === 'building' && e.owner === side && !e.dead && e.type !== 'farm' && !e.def.passive && !e.def.lowly);
 
+const foes = (g) => (g.fallen ? g.against[0].filter((o) => !g.fallen[o]) : [1]), called = (list) => row(list.map((o) => PLAYERS[o].name)); // the kingdoms still to be beaten: one, or up to three in Single Player
+const pals = (g) => { const l = (g.players || []).slice(1).map((p) => p.id).filter((o) => g.foe && !g.foe(0, o)); return l.length ? `${called(l)} ${l.length > 1 ? 'stand' : 'stands'} with you.` : ''; };
+
 export class Tidings {
   constructor(app) { this.app = app; }
   begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = false; }
 
   // The goal of an open match, where a battle shows its goals.
   goal(g) {
-    const foe = PLAYERS[1].name, left = strong(g, 1), few = g.stats[0].razed > 0 && (left.length <= 5 || (left.every((e) => e.told) && !left.some((e) => e.type === 'town')));
-    return { title: 'The goal', lines: [`Destroy all buildings of ${foe}.`, few ? `${left.length} ${left.length === 1 ? 'is' : 'are'} left.` : 'Fields, walls and watchtowers do not count.'] };
+    const all = foes(g), foe = called(all), friends = pals(g), left = all.flatMap((o) => strong(g, o)), few = g.stats[0].razed > 0 && (left.length <= 5 || (left.every((e) => e.told) && !left.some((e) => e.type === 'town')));
+    return { title: 'The goal', lines: [proper(`Destroy all buildings of ${foe}.`), few ? `${left.length} ${left.length === 1 ? 'is' : 'are'} left.` : 'Fields, walls and watchtowers do not count.', ...(friends ? [proper(friends)] : [])] };
   }
   // The first words of an open match: the goal, and then the first step.
   first(g, touch) {
-    const foe = PLAYERS[1].name;
-    return `${g.map.land.open ? '' : `${foe} lies across the river. `}Destroy all buildings of ${foe} to win. First ${touch ? 'tap a villager, then tap' : 'click a villager, then right-click'} a fruit grove or a tree. Build houses, then a Barracks.`;
+    const foe = called(foes(g)), friends = pals(g);
+    return proper(`${g.map.land.open || g.sides > 2 ? '' : `${foe} lies across the river. `}${friends && friends + ' '}Destroy all buildings of ${foe} to win. First ${touch ? 'tap a villager, then tap' : 'click a villager, then right-click'} a fruit grove or a tree. Build houses, then a Barracks.`);
   }
   // The name of what lies under a mouse that has rested for a moment; nothing over the land itself, over what is chosen, or while something is being placed or drawn.
   rest(app) {
@@ -56,7 +59,7 @@ export class Tidings {
     const t = g.time;
     if (ev.type === 'idles') (this.idle ||= { t, all: new Map() }).all.set(ev.id, ev);
     else if (ev.type === 'collapse' && ev.what && !ev.sent) {
-      if (ev.owner === 1 && ev.what === 'town' && !g.mission) this.hall = { t, x: ev.x, y: ev.y };
+      if (ev.owner > 0 && ev.what === 'town' && !g.mission && g.foe(0, ev.owner)) this.hall = { t, x: ev.x, y: ev.y, of: ev.owner };
       if (ev.owner !== 0 || (g.mission && ev.by !== 1)) return;
       const d = BUILDINGS[ev.what]; if (d.line) { if (t - this.wallT > 40) { this.wallT = t; this.say(g, 'The enemy has broken a hole into the wall', 'bad', [ev.x, ev.y], true); } return; }
       if (ev.what === 'town') { this.ownHall = { t, x: ev.x, y: ev.y, name: nameOf('town', ev.age) }; if (!g.mission) return; }
@@ -65,7 +68,7 @@ export class Tidings {
   }
   // A battle speaks for itself: what one of its messages has just told is not told again.
   told(g, name) { const w = name.split(' ').pop().toLowerCase(); return !!g.mission && this.app.ui.news.some((m) => !m.ours && Math.abs(m.t - g.time) < 5 && !/under attack/.test(m.text) && m.text.toLowerCase().includes(w)); }
-  say(g, text, kind, at, keep, stay = 7000) { const ui = this.app.ui; if (keep) ui.keep(text, kind, at, true); ui.toast(text, kind, stay, at, true); }
+  say(g, text, kind, at, keep, stay = 7000) { const ui = this.app.ui; text = proper(text); if (keep) ui.keep(text, kind, at, true); ui.toast(text, kind, stay, at, true); }
 
   hear(g, list) { try { for (const ev of list) this.event(g, ev); this.tick(g); } catch (e) { if (!this.fault) console.error('tidings', this.fault = e); } }
   // An army that is beaten far from the eye, the own hall, and the last people: once a second, in open matches.
@@ -82,8 +85,8 @@ export class Tidings {
     this.fell = this.fell.filter((q) => t - q.t < 90); const n = this.fell.length; if (n < 6) return;
     const q = this.fell[n - 1], near = (o) => Math.hypot(o.x - q.x, o.y - q.y) < 22, fell = this.fell.filter(near), left = soldiers.filter(near).length, was = fell.length + left;
     if (fell.length < 6 || left > was / 4 || (left && t - q.t < 4)) return; // only when the fight is over
-    this.fell = []; this.dead = null; this.deadT = t; const foe = g.ents.some((e) => e.kind === 'building' && e.owner === 1 && !e.dead && e.seen && Math.hypot(e.x - q.x, e.y - q.y) < 24), home = whereabouts(g, q.x, q.y);
-    this.say(g, `Your army${foe ? ` before ${PLAYERS[1].name}` : home ? ' ' + home : ''} is beaten, ${left ? `${left} of ${was} ${left > 1 ? 'are' : 'is'} left` : `nobody of ${was} is left`}`, 'bad', [q.x, q.y], true, 9000);
+    this.fell = []; this.dead = null; this.deadT = t; const foe = g.ents.find((e) => e.kind === 'building' && e.owner > 0 && g.foe(0, e.owner) && !e.dead && e.seen && Math.hypot(e.x - q.x, e.y - q.y) < 24), home = whereabouts(g, q.x, q.y);
+    this.say(g, `Your army${foe ? ` before ${PLAYERS[foe.owner].name}` : home ? ' ' + home : ''} is beaten, ${left ? `${left} of ${was} ${left > 1 ? 'are' : 'is'} left` : `nobody of ${was} is left`}`, 'bad', [q.x, q.y], true, 9000);
   }
   tick(g) {
     if (this.of !== g) this.begin(g);
@@ -98,12 +101,12 @@ export class Tidings {
       }
     }
     if (this.hall && t - this.hall.t > 1.5) {
-      const h = this.hall, left = strong(g, 1), foe = PLAYERS[1].name; this.hall = null;
-      if (left.length && !left.some((e) => e.type === 'town')) this.say(g, `The ${nameOf('town', g.players[1].age)} of ${foe} is destroyed. Destroy the other buildings of ${foe} too: only then is the match won.${g.ents.some((e) => e.owner === 1 && e.type === 'villager' && !e.dead) ? ' Its villagers may build a new hall.' : ''}`, '', [h.x, h.y], true, 9000);
+      const h = this.hall, left = strong(g, h.of), foe = PLAYERS[h.of].name; this.hall = null;
+      if (left.length && !left.some((e) => e.type === 'town')) this.say(g, `The ${nameOf('town', g.players[h.of].age)} of ${foe} is destroyed. Destroy the other buildings of ${foe} too: only then is ${foes(g).length > 1 ? 'it beaten' : 'the match won'}.${g.ents.some((e) => e.owner === h.of && e.type === 'villager' && !e.dead) ? ' Its villagers may build a new hall.' : ''}`, '', [h.x, h.y], true, 9000);
     }
     if (!g.mission && g.difficulty === 'standard' && !this.warned && t >= 420) { // the first visit on Medium comes after nine minutes (js/ai.js, soft)
       this.warned = true; const has = (k) => g.ents.some((e) => e.owner === 0 && e.type === k && !e.dead);
-      if (t < 440) this.say(g, `${PLAYERS[1].name} is training soldiers. ${has('barracks') ? `Train soldiers too${has('lookout') ? '' : ', and build a Watchtower'}.` : 'Build a Barracks and train soldiers too.'}`, '', null, true, 9000);
+      if (t < 440) this.say(g, `${called(foes(g))} ${foes(g).length > 1 ? 'are' : 'is'} training soldiers. ${has('barracks') ? `Train soldiers too${has('lookout') ? '' : ', and build a Watchtower'}.` : 'Build a Barracks and train soldiers too.'}`, '', null, true, 9000);
     }
     if (this.idle && t - this.idle.t > 3 && t - this.idleT > 20) {
       const free = (e) => { const u = g.byId.get(e.id); return u && !u.dead && !u.housed && (!u.order || (u.order.t === 'return' && !u.order.then)); }, all = [...this.idle.all.values()].filter(free); this.idle = null;

@@ -76,7 +76,7 @@ export class Bits {
     f = this.cell(name, n);
     const c = document.createElement('canvas'), x = c.getContext('2d');
     c.width = f.sw; c.height = f.sh; x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh);
-    if (how === 'team' || how === 'foe') this.sprites.recolour(x, f.sw, f.sh, how === 'foe' ? 1 : 0);
+    if (how === 'team' || how === 'foe' || /^side/.test(how)) this.sprites.recolour(x, f.sw, f.sh, how === 'foe' ? 1 : how === 'team' ? 0 : +how[4]);
     else if (how === 'shadow') { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0c100a'; x.fillRect(0, 0, f.sw, f.sh); }
     else {
       const id = x.getImageData(0, 0, f.sw, f.sh), d = id.data;

@@ -8,7 +8,7 @@ const LIGHTS = {
   copper: { rim: [[238, 138, 84, 250], [222, 116, 62, 220], [204, 100, 50, 140], [190, 90, 44, 75], [180, 84, 42, 35]], ground: '214,104,52', deep: 0.62 },
 };
 const rims = { gold: new WeakMap(), copper: new WeakMap() }, pools = {}; // the lines, one for each picture of a figure and gone with it
-const lightOf = (e) => e.owner === 1 ? 'copper' : 'gold';
+const lightOf = (e) => e.owner > 0 ? 'copper' : 'gold';
 export const shines = (e) => e.kind === 'unit' && e.def.hero && !e.dead;
 
 function rimOf(img, light) {

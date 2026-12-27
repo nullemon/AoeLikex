@@ -51,7 +51,7 @@ export class Input {
       if (send || v.amove || v.gather) {
         if (!this.game || app.paused) return;
         const r = mini.getBoundingClientRect(), [x, y] = app.renderer.miniPick(e.clientX - r.left, e.clientY - r.top), i = Math.floor(x), j = Math.floor(y);
-        const e0 = this.game.map.inside(i, j) && this.game.byId.get(this.game.map.occ[this.game.map.idx(i, j)]), foe = e0 && e0.owner === 1 && this.game.shown(e0) ? e0 : null;
+        const e0 = this.game.map.inside(i, j) && this.game.byId.get(this.game.map.occ[this.game.map.idx(i, j)]), foe = e0 && this.game.foe(0, e0.owner) && this.game.shown(e0) ? e0 : null;
         this.command(...app.renderer.project(x, y), foe); v.gather = false; app.ui.dirty = true;
         return;
       }
@@ -251,7 +251,7 @@ export class Input {
     const ent = this.entityAt(p.x, p.y, touch);
     if (v.gather) { v.gather = false; this.app.ui.dirty = true; this.command(p.x, p.y, ent); return; }
     if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
-    if ((v.amove || v.mode) && this.ownUnits().length) { this.command(p.x, p.y, v.mode ? ent : ent && ent.owner > 0 ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
+    if ((v.amove || v.mode) && this.ownUnits().length) { this.command(p.x, p.y, v.mode ? ent : ent && this.game.foe(0, ent.owner) ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
     if (touch) this.tap(p.x, p.y, ent); else this.click(ent, e.ctrlKey || e.metaKey);
   }
 
@@ -302,8 +302,8 @@ export class Input {
     if (!units.length) {
       const blds = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.trains);
       if (!blds.length || !g.map.inside(Math.floor(wx), Math.floor(wy))) return;
-      const foe = ent && ent.owner > 0 && !ent.fled, tx = ent ? ent.x : wx, ty = ent ? ent.y : wy, now = performance.now(), old = this.rallied;
-      const risky = foe || g.ents.some((e) => e.owner > 0 && !e.dead && !e.fled && e.def.atk !== undefined && Math.hypot(e.x - tx, e.y - ty) < 11);
+      const foe = ent && ent.owner >= 0 && g.foe(0, ent.owner) && !ent.fled, tx = ent ? ent.x : wx, ty = ent ? ent.y : wy, now = performance.now(), old = this.rallied;
+      const risky = foe || g.ents.some((e) => e.owner > 0 && g.foe(0, e.owner) && !e.dead && !e.fled && e.def.atk !== undefined && Math.hypot(e.x - tx, e.y - ty) < 11);
       if (risky && !(old && now - old.t < 6000 && Math.hypot(old.x - tx, old.y - ty) < 5)) { // meant for soldiers most of the time: it is asked, not done
         this.rallied = { x: tx, y: ty, t: now }; this.app.audio.play('error');
         this.app.ui.toast(`No soldiers are chosen, but the ${blds[0].def.name}. New people would walk to the enemy and gather there. Right click again if you want that.`, 'bad', 6000); return;
@@ -321,7 +321,7 @@ export class Input {
     if (!v.amove && fishWord(this, units, ent)) { mark(ent.x, ent.y, '#ffd35a'); this.app.audio.play('order'); return; } // js/dockview.js
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
-    if (ent && ent.owner > 0 && !ent.fled) {
+    if (ent && g.foe(0, ent.owner) && !ent.fled) {
       const far = v.amove ? army.filter((u) => Math.hypot(u.x - ent.x, u.y - ent.y) > 12) : []; // those a long way off march there together, fight what they meet, and then go for it
       if (far.length > 1) { g.cmdMove(far, ent.x, ent.y, true, false, true); for (const u of far) if (u.order) u.order.then = { t: 'attack', id: ent.id }; }
       g.cmdAttack(far.length > 1 ? units.filter((u) => !far.includes(u)) : units, ent);

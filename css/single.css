@@ -1,0 +1,38 @@
+/* The panel of Single Player (js/singleview.js). It uses the plates, tiles and sheets of css/game.css. Shown while the open match is what will be played. */
+#rivals, #choices, #rules, #where { display: none; }
+.view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) { 
+  & #battles { display: none; } & #rivals { display: flex; } & #choices:not([hidden]) { display: flex; } & :is(#rules, #where) { display: flex; }
+}
+#rivals { flex-direction: column; gap: 6px; min-height: 0; }
+#rivals .battle, #where .battle, #choices .battle { min-height: 60px; } :is(#rivals, #where, #choices) .battle img { width: 50px; height: 50px; background: #1c1008; } :is(#rivals, #where, #choices) .battle span { min-width: 0; font-size: 13.5px; line-height: 16px; } :is(#rivals, #where, #choices) .battle b { font-size: 18px; line-height: 21px; }
+:is(#rivals, #where, #choices) img.flag, #rivals img.flat, #choices img[src*="/dye"] { object-fit: contain; }
+.foe { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; position: relative; } #rivals:not(.many) .foe { grid-template-columns: minmax(0, 1fr); gap: 6px; } .foe .row { grid-column: 1 / -1; margin-top: 3px; }
+.row.pick { display: flex; align-items: center; gap: 4px; } .row.pick > span { flex: none; padding: 0 8px; height: 38px; font: 400 17px/22px var(--display); color: var(--light); border: 8px solid transparent; border-image: var(--sunk) 16 fill / 8px stretch; } .row.pick > span:empty { display: none; }
+.row.pick button { flex: 1; min-width: 0; height: 40px; padding: 0 2px; font: 400 17px/20px var(--display); white-space: nowrap; }
+#rules { flex-wrap: wrap; gap: 6px 10px; } #rules .row { flex: 1 1 0; } #rules .row + .row { flex: 0 1 auto; } #rules .row + .row { flex: 1.25 1 0; } #rules .row + .row button { flex: 1 1 auto; } #rules .row button { font-size: 16px; } #rules .warn { flex: 1 0 100%; margin: -1px 2px; font-size: 14px; line-height: 17px; color: #3a1c10; font-weight: 600; }
+#choices { position: absolute; inset: 0; z-index: 3; flex-direction: column; gap: 8px; padding: 8px 10px; background: var(--wall) 0 0 / 128px 83px; } #choices[hidden] { display: none; }
+#choices h2 { margin: 0; align-self: center; padding: 0 22px; font: 400 21px/24px var(--display); color: var(--amber); border: 8px solid transparent; border-image: var(--sunk) 16 fill / 8px stretch; }
+#choices .grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 60px; gap: 6px; align-content: start; } #choices .grid.broad { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 74px; } #choices .broad .battle b { font-size: 20px; line-height: 23px; } #choices .broad .battle span { font-size: 15px; line-height: 18px; } #choices .broad .battle img { width: 64px; height: 64px; }
+#choices .plain { align-self: center; min-width: 220px; }
+@media (min-width: 901px) and (min-height: 521px) {
+  .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court { width: min(1010px, calc(100% - 370px)); grid-template-columns: minmax(0, 436px) minmax(0, 1fr); }
+  .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) { & .order .tale { min-height: 112px; } & .ages .cmd { height: 92px; } & #foe-says { margin-top: auto; } }
+}
+@media (max-width: 900px), (max-height: 520px) { .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court { display: flex; flex-direction: column; overflow-y: auto; } .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) .order { flex: none; } #rivals { flex: none; } #choices { position: fixed; } #choices .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } #choices .grid.broad { grid-template-columns: 1fr; } }
+@media (min-width: 901px) and (min-height: 900px) { .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court { height: min(790px, calc(100% - 162px)); } }
+@media (min-width: 901px) and (min-height: 780px) and (max-height: 899px) { .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court { height: auto; grid-template-rows: minmax(0, 1fr); padding-bottom: 6px; &::after { display: none; } } }
+@media (min-width: 901px) and (min-height: 750px) { .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) .order .tale { min-height: 134px; } }
+.stand { display: flex; flex-direction: column; gap: 2px; } .stand button { flex: 1; min-height: 0; height: auto; padding: 0 2px; font: 400 14.5px/16px var(--display); color: var(--pale); border: 6px solid transparent; border-image: var(--plate) 22 fill / 8px round; background: none; cursor: pointer; } .stand button[aria-pressed="true"] { border-image-source: var(--plate-on); color: var(--amber); } .foe:has(.stand) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 54px; } .foe:has(.stand) .battle { height: 60px; } .foe:has(.stand) .battle img { width: 38px; } .foe:has(.stand) .battle b { font-size: 14.5px; letter-spacing: 0; } .foe .battle :is(b, span) { white-space: nowrap; }
+#size-say { display: none; } .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) #size-say { display: block; }
+@media (min-width: 901px) and (min-height: 521px) {
+  .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) .lay { grid-template-columns: auto minmax(0, 1fr); gap: 7px 14px; margin: 4px 0 6px; align-items: center; & .lands { grid-row: 2; grid-column: 1; } & .dyes { grid-row: 2; grid-column: 2; } & #size-say { grid-row: 1; grid-column: 1; justify-self: start; } & .dye-say:not(#size-say) { grid-row: 1; grid-column: 2; } }
+  #choices .grid.broad { grid-auto-rows: minmax(110px, 178px); align-content: stretch; } #choices .broad .battle img { width: auto; height: calc(100% - 4px); aspect-ratio: 1; } #choices .broad .battle b { font-size: 25px; line-height: 30px; } #choices .broad .battle span { font-size: 17px; line-height: 21px; }
+}
+@media (min-width: 901px) and (min-height: 521px) { #choices .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } #choices .three .battle b { font-size: 20px; line-height: 24px; } #choices .three .battle span { font-size: 15.5px; line-height: 19px; } }
+@media (max-width: 560px) { .foe:has(.stand) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 46px; } .foe:has(.stand) .battle img { width: 26px; height: 26px; } .foe:has(.stand) .battle b { font-size: 13px; line-height: 15px; } .foe:has(.stand) .battle span { font-size: 12px; line-height: 14px; } .foe:has(.stand) .battle b { white-space: normal; line-height: 13px; } .foe:has(.stand) .battle > span { max-height: 41px; overflow: hidden; } }
+@media (max-width: 900px), (max-height: 520px) { .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) #size-say { display: none; } }
+/* beside the great piece of the start screen (css/start.css): not over the right edge of the window */
+@media (min-width: 901px) and (min-height: 521px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 24/10) { .view:has([data-play=""][aria-pressed="true"]):where(:not(:has(#help:not([hidden])))) > .court { width: min(1010px, calc(100% - 524 * var(--u) - 16px)); } }
+.row.pick button:disabled { color: #a99f86; filter: grayscale(1) brightness(.75); cursor: default; }
+#rules p.warn { color: #ffe2a8; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.view:has([data-play=""][aria-pressed="true"]) .lands button:disabled { filter: grayscale(1) brightness(.6); cursor: default; }

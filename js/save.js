@@ -2,7 +2,7 @@
 import { UNITS, BUILDINGS, NODES, PLAYERS } from './data.js';
 import { makeRoom } from './flora.js';
 import { Game } from './game.js';
-import { AI } from './ai.js';
+import { rivalsOf } from './ai.js';
 import { BEASTS } from './herds.js';
 import { tally } from './tally.js';
 import { FAR } from './bigland.js';
@@ -29,6 +29,7 @@ export function freeze(game, ai) {
   return JSON.stringify({
     v: VERSION, court: !!BUILDINGS.town.plan, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null, vyuhas: game.vyuhas,
     time: game.time, damp: game.damp, cleared: game.cleared, gone: goneOf(game), nextId: game.nextId, stats: game.stats, eye: game.eye, tally: game.tally, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins,
+    rules: game.rules || undefined, fallen: game.fallen.some(Boolean) ? game.fallen : undefined, own: game.map.land.own, // Single Player; own: a map of the player's own (js/ownmap.js)
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, known: p.known, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? short(v) : v));
 }
@@ -48,13 +49,14 @@ export function thaw(text) {
   }
   game.cleared = [...(s.cleared || []), ...makeRoom(game.map, (m) => !s.cleared && s.ents.some((e) => e.kind === 'unit' && Math.abs(e.x - m.x) < 1 && Math.abs(e.y - m.y) < 1), s.cleared)].filter((k, n, a) => a.indexOf(k) === n); // an older game knows nothing of the old trees
   for (const k of ['time', 'damp', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
+  if (s.fallen) game.fallen = s.fallen;
   game.task = s.task; if (s.vyuhas) game.vyuhas = s.vyuhas; game.match = matchOf(s); game.groups = s.groups || {}; game.eye = s.eye;
   s.players.forEach((p, n) => { const q = game.players[n]; q.age = p.age || 1; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; if (p.market) q.market = p.market; if (p.got) q.got = p.got; if (p.known) q.known = p.known; unpack(p.explored, q.explored); });
   game.tally = s.tally || tally(game); // an older saved game: counted from here on
-  if (!game.mission) for (const o of [0, 1]) game.recomputePopCap(o); // houses of an older save may have had less room
+  if (!game.mission) for (const p of game.players) game.recomputePopCap(p.id); // houses of an older save may have had less room
   game.updateFog();
   let ai = null;
-  if (s.ai) { ai = new AI(game, 1); ai.restore(s.ai); }
+  if (s.ai) { ai = rivalsOf(game); ai.restore(s.ai); }
   return { game, ai, cloth: s.cloth || [0, 1] };
 }
 

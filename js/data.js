@@ -46,6 +46,7 @@ export const realmTale = (age, more = () => '') => { const [head, text, you, foe
 export const PLAYERS = [
   { id: 0, cloth: 0, name: REALMS[1][2], color: '#c8372d', dark: '#7d1f18', light: '#f0a49c' },
   { id: 1, cloth: 1, name: REALMS[1][3], color: '#2f6fb5', dark: '#1b4272', light: '#a5c8ee' },
+  { id: 2, cloth: 2, name: '', color: '#e8b21c' }, { id: 3, cloth: 3, name: '', color: '#3f9a3c' }, // only in Single Player against several
 ];
 
 // the cloth a side can wear
@@ -53,9 +54,12 @@ export const COLOURS = [
   { name: 'Vermilion', color: '#c8372d' }, { name: 'Indigo', color: '#2f6fb5' }, { name: 'Turmeric', color: '#e8b21c' }, { name: 'Leaf', color: '#3f9a3c' },
   { name: 'Jasmine', color: '#ece6d8' }, { name: 'Plum', color: '#8a3f9c' }, { name: 'Peacock', color: '#17a3a0' }, { name: 'Marigold', color: '#ee7a1c' },
 ];
-// mine: number of the player's colour. The other side wears indigo, or vermilion against indigo and peacock.
-export function wear(mine, foe = mine === 1 || mine === 6 ? 0 : 1) {
-  [mine, foe].forEach((c, n) => { PLAYERS[n].cloth = c; PLAYERS[n].color = COLOURS[c].color; });
+// mine: number of the player's colour. The other side wears indigo, or vermilion against indigo and peacock; further sides whatever is not easily taken for one of these.
+const ALIKE = [[0, 7], [1, 6], [2, 7]];
+export const clothsOf = (mine) => { const out = [mine]; for (const c of [1, 0, 2, 3, 5, 4, 6, 7]) if (out.length < 4 && !out.includes(c) && !ALIKE.some((p) => p.includes(c) && p.some((q) => q !== c && out.includes(q)))) out.push(c); return out; };
+export function wear(...asked) { // the colours of the sides; those not given follow from the first
+  const all = asked.filter((c, n) => COLOURS[c] && asked.indexOf(c) === n); for (const c of [...clothsOf(asked[0]), 4, 5, 6, 7]) if (all.length < 4 && !all.includes(c)) all.push(c);
+  all.forEach((c, n) => { PLAYERS[n].cloth = c; PLAYERS[n].color = COLOURS[c].color; });
 }
 
 // classes: inf, archer, cav, chariot, elephant, gun, villager, building
@@ -1553,3 +1557,5 @@ court(true);
 export const GATHER_RATE = { food: 0.85, wood: 0.75, stone: 0.65, iron: 0.65 };
 export const CARRY_MAX = 10;
 export const START_RES = { food: 250, wood: 250, stone: 150, iron: 0 };
+// a kingdom's name inside a sentence: "the Mughal Empire", but "Mewar"
+export const proper = (text) => text.replace(/(^|[.!?] )Mughal Empire\b/g, '$1The Mughal Empire').replace(/(?<![Tt]he )\bMughal Empire\b/g, 'the Mughal Empire');

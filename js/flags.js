@@ -24,6 +24,7 @@ export function flagOf(game, owner) {
   if (!list || owner < 0) return null;
   const m = game.mission, key = m && m.flags && m.flags[owner];
   if (key) return list[key] ? key : null;
+  if (game.rules && game.rules.flags) return list[game.rules.flags[owner]] ? game.rules.flags[owner] : null; // Single Player
   return keys[plain(m ? (m.names || [])[owner] : (PLAYERS[owner] || {}).name)] || null;
 }
 

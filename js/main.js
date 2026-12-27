@@ -3,13 +3,13 @@ import { volumePanel } from './volume.js';
 import { licences } from './licences.js';
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
-import { AI } from './ai.js';
-import { REGIONS, LINES, regionOf, taleOf, riverFrom } from './regions.js';
-import { AGES, BUILDINGS, PLAYERS, LANDS, REALMS, realmTale, costOf, wear } from './data.js';
+import { rivalsOf } from './ai.js';
+import { REGIONS, LINES, regionOf, riverFrom } from './regions.js';
+import { AGES, BUILDINGS, PLAYERS, LANDS, costOf, wear, proper } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
 import { STUDIES } from './vidya.js';
 import { LEVEL_NAME, LEVEL_SAYS } from './levels.js';
-import { boast, hacking } from './kingdoms.js';
+import { hacking } from './kingdoms.js';
 import { roar } from './fortworks.js';
 import { Sprites } from './sprites.js';
 import { Renderer, toScreen } from './render.js';
@@ -25,6 +25,8 @@ import { Weather } from './weather.js';
 import { nextTime } from './nexttime.js';
 import { statistics, leaf, endpage } from './endpage.js';
 import { Story } from './story.js';
+import { SingleView } from './singleview.js';
+import { RIVALS } from './rivals.js';
 import { titleScene } from './title.js';
 import { Intro } from './intro.js';
 import { MISSIONS, summon, find } from './campaigns.js';
@@ -39,7 +41,7 @@ const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(locat
 const STEP = 1 / 30;
 
 const app = {
-  game: null, ai: null, paused: true, difficulty: 'standard', play: null, startAge: 1, size: 188, cloth: 0, speed: 1,
+  game: null, ai: null, paused: true, difficulty: 'standard', play: null, again: null, startAge: 1, size: 188, cloth: 0, speed: 1,
   view: { selected: new Set(), hover: null, markers: [], placing: null, box: null, boxMode: false, amove: false, gather: false, mode: null, front: null, drawFront: false }, // mode: 'guard' or 'patrol' while the next click says whom or where; front: a front being drawn with the right button
   sprites: new Sprites(),
   audio: new Audio(),
@@ -52,8 +54,15 @@ const app = {
     while (!asked && regionOf(seed) === last) seed++; // never the same land twice running
     this.lot = { seed, place: REGIONS[ASKED] ? ASKED : ASKED === 'old' ? null : regionOf(seed) };
   },
+  // Single Player with one of the player's own maps chosen (js/ownmap.js).
+  playOwn(id) { document.querySelector('[data-board="open"]')?.click(); this.single.own(id); },
+  // The dice for what was left on Random in the panel of Single Player.
+  deal() {
+    let last = null; try { last = localStorage.getItem('age-of-india-land'); } catch (e) { /* storage unavailable */ }
+    return { seed: this.lot.seed, ...this.single.deal(this.lot.seed, new URLSearchParams(location.search).get('seed') ? null : last) };
+  },
   start(saved) {
-    const { seed, place } = this.lot;
+    const { seed, place, rules, own, map } = saved || this.play ? this.lot : this.again ? { seed: this.lot.seed, place: null, ...this.again } : this.deal(); this.again = null; // again: "Start again" on an own map, the same map and kingdoms
     if (saved) {
       const back = thaw(saved.text);
       this.game = back.game; this.ai = back.ai; this.dress(...back.cloth);
@@ -61,10 +70,10 @@ const app = {
       if (!this.play) { this.startAge = this.game.began; if (LANDS.includes(this.game.map.area)) this.size = this.game.map.area; } // what "Start again" begins anew
     } else {
       this.dress(this.cloth);
-      this.game = new Game({ seed, size: this.size, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge, herds: this.life.herds, place: this.play ? null : place }); if (!this.play) { try { if (place) localStorage.setItem('age-of-india-land', place); } catch (e) { /* storage unavailable */ } this.draw(); } // the next match, another land
-      this.ai = this.play ? null : new AI(this.game, 1); // the enemy of a battle follows the battle's own plan
+      this.game = new Game({ seed, size: this.size, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge, herds: this.life.herds, place: this.play ? null : place, rules: this.play ? null : rules, ownMap: (!this.play && (map || (own && this.single.maps.ownMap(own)))) || undefined }); if (!this.play) { try { if (place) localStorage.setItem('age-of-india-land', place); } catch (e) { /* storage unavailable */ } this.draw(); } // the next match, another land
+      this.ai = this.play ? null : rivalsOf(this.game); // the enemy of a battle follows the battle's own plan
     }
-    const mission = this.game.mission; (this.game.map.land.names || (REALMS[this.game.began] || REALMS[1]).slice(2)).forEach((name, n) => { if (!mission) PLAYERS[n].name = name; });
+    const mission = this.game.mission; if (!mission) this.game.players.forEach((p, n) => { PLAYERS[n].name = p.realm; });
     this.savedAt = performance.now() - 52000; this.fromSave = !!saved; // the first save after eight seconds: what has to go for it is told while somebody is there to read it
     $('tasks').hidden = !mission;
     this.view.selected.clear();
@@ -104,9 +113,9 @@ const app = {
     if (on) { at.hidden = false; at.classList.remove('gone'); document.activeElement?.blur(); } else if (!at.hidden) { at.classList.add('gone'); this.lift = setTimeout(() => { at.hidden = true; }, 520); }
   },
   // The two sides put on their colours; pictures dyed in other ones are thrown away.
-  dress(mine, foe) {
+  dress(...cloths) {
     const was = PLAYERS.map((p) => p.color).join();
-    wear(mine, foe);
+    wear(...cloths);
     if (was === PLAYERS.map((p) => p.color).join()) return;
     this.sprites.tinted.clear(); this.sprites.frames.clear(); this.sprites.icons.clear(); this.renderer.bits.made.clear();
   },
@@ -277,7 +286,7 @@ const app = {
         case 'tour': R.tour(ev.places, ev.stay); break;
         case 'age': {
           const who = (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[ev.owner];
-          this.ui.toast(ev.owner === 0 ? `A new age begins: ${AGES[ev.age].name}. ${AGES[ev.age].news}` : `${who} has entered the ${AGES[ev.age].name}.`, ev.owner === 0 ? '' : 'bad', 7000);
+          this.ui.toast(ev.owner === 0 ? `A new age begins: ${AGES[ev.age].name}. ${AGES[ev.age].news}` : `${who} has entered the ${AGES[ev.age].name}.`, ev.owner === 0 || !g.foe(0, ev.owner) ? '' : 'bad', 7000);
           if (ev.owner === 0) { this.music.sign('age_' + ['', 'gram', 'nagar', 'kila', 'shahi'][ev.age]).then((heard) => { if (!heard) a.play('victory'); }); for (const e of g.ents) if (e.kind === 'building' && e.owner === 0 && !e.def.walkable) R.addEffect({ type: 'dust', x: e.x, y: e.y, life: 1.6, r: e.size * 20 }); }
           break;
         }
@@ -301,23 +310,24 @@ const app = {
   },
   finish() {
     const g = this.game, won = g.over === 'victory';
-    const [us, them] = PLAYERS.map((p) => p.name), real = g.map.land.open;
+    const many = g.sides > 2, us = PLAYERS[0].name, them = many ? listOf((won ? g.against[0] : g.against[0].filter((o) => !g.fallen[o])).map((o) => PLAYERS[o].name)) : PLAYERS[1].name, real = g.map.land.open;
     const stands = (o) => g.ents.some((e) => e.kind === 'building' && e.owner === o && !e.dead && !e.def.walkable && !e.def.passive && !e.def.lowly);
-    $('end-title').textContent = won ? `${them} has fallen` : `${us} has fallen`;
+    $('end-title').textContent = won ? (many ? `${us} has won` : `${them} has fallen`) : `${us} has fallen`;
     $('end-text').textContent = won
-      ? `${stands(1) ? `Nobody is left to fight for ${them}` : `Every stronghold of ${them} is in ruins`}. ${us} now commands ${real ? 'all this land' : 'both banks of the river'}.`
-      : `${stands(0) ? 'Nobody is left to fight for you' : 'Your last building has been destroyed'}. ${them} rules the ${real ? 'land' : 'plain'}, for now.`;
+      ? many ? `${them} have fallen. ${us} now commands all this land${g.against[0].length < g.sides - 1 ? ', together with ' + listOf(g.players.slice(1).filter((p) => !g.foe(0, p.id)).map((p) => p.realm)) : ''}.` : `${stands(1) ? `Nobody is left to fight for ${them}` : `Every stronghold of ${them} is in ruins`}. ${us} now commands ${real ? 'all this land' : 'both banks of the river'}.`
+      : `${stands(0) ? 'Nobody is left to fight for you' : 'Your last building has been destroyed'}. ${them} ${many && g.against[0].filter((o) => !g.fallen[o]).length > 1 ? 'still hold' : 'rules'} the ${real ? 'land' : 'plain'}, for now.`;
     const quiet = won && !!(g.mission && g.mission.quiet); $('screen-end').classList.toggle('quiet', quiet); // a victory nobody cheers: no golden word, no garlands, and the dead of both sides are counted together
     if (g.wonderWon) {
-      $('end-title').textContent = won ? 'Your wonder stands' : `The wonder of ${them} stands`;
-      $('end-text').textContent = won ? `Eight minutes, and nobody could take the ground around it. ${them} lays down its arms before a work that will outlast you both.` : `Its count ran out before you could take the ground around it. The ${real ? 'land' : 'plain'} belongs to ${them}.`;
+      $('end-title').textContent = won ? 'Your wonder stands' : `The wonder of ${PLAYERS[g.winner || 1].name} stands`;
+      $('end-text').textContent = won ? `Eight minutes, and nobody could take the ground around it. ${many ? 'The others lay down their' : them + ' lays down its'} arms before a work that will outlast you both.` : `Its count ran out before you could take the ground around it. The ${real ? 'land' : 'plain'} belongs to ${PLAYERS[g.winner || 1].name}.`;
     }
+    if (g.rules) { $('end-text').textContent = proper($('end-text').textContent); $('end-title').textContent = proper($('end-title').textContent); }
     const told = g.mission && g.mission.ending(g), gone = / (is|are) wounded and carried away$/; if (told && !won && gone.test(told[0])) { told[0] = told[0].replace(gone, ' $1 badly wounded and carried away'); told[1] = 'The battle is lost. ' + told[1]; }
     if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1].replace(/\s*Next time: [^]*$/, ''); /* the line of js/nexttime.js stands below */ $('end-history').innerHTML = g.mission.truth; }
     const tip = nextTime(g), truth = $('btn-truth'); $('end-why').innerHTML = tip && '<b>Next time:</b> '; $('end-why').append(tip); $('end-why').hidden = !tip; // js/nexttime.js: what to try, by what the battle was lost by
     $('end-history').hidden = !told || !won; truth.hidden = !told || won; // after a defeat the long history waits behind its button
     truth.onclick = () => { truth.hidden = true; $('end-history').hidden = false; this.story.tell($('end-history'), g.mission.id + '_truth'); };
-    $('screen-end').dataset.kind = g.mission ? 'battle' : 'open'; $('end-title').classList.toggle('long', $('end-title').textContent.length > 26); statistics(this, g, told && told[0]); leaf('day'); if (!g.mission && won) note(this.difficulty);
+    $('screen-end').dataset.kind = g.mission ? 'battle' : 'open'; $('end-title').classList.toggle('long', $('end-title').textContent.length > 26); statistics(this, g, told && told[0]); if (g.rules) $('end-tally').querySelector('.head p').textContent += manners(g); leaf('day'); if (!g.mission && won) note(this.difficulty);
     forgetMatch(g); afterBattle(this, won, begin);
     $('screen-end').classList.toggle('lost', !won);
     const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story page first, then the sheet with the numbers
@@ -389,12 +399,12 @@ const choice = (name, all, set) => {
   for (const b of buttons) b.addEventListener('click', () => { press(+b.dataset[name]); try { localStorage.setItem('age-of-india-' + name, b.dataset[name]); } catch (e) { /* storage unavailable */ } });
 };
 choice('size', LANDS, (v) => { app.size = v; });
-choice('colour', [0, 1, 2, 3, 4, 5, 6, 7], (v) => { app.cloth = v; $('dye-name').textContent = document.querySelector(`[data-colour="${v}"]`).title; if (!app.game) app.dress(v); }); // the name of the colour stands beside the flags
-const tale = () => { if (!app.play) [$('start-eyebrow').textContent, $('start-lede').innerHTML] = app.lot.place ? taleOf(app.lot.place, app.startAge) : realmTale(app.startAge, boast); };
-app.draw(); app.tale = tale; tale();
+choice('colour', [0, 1, 2, 3, 4, 5, 6, 7], (v) => { app.cloth = v; $('dye-name').textContent = document.querySelector(`[data-colour="${v}"]`).title; if (!app.game) app.dress(v); if (app.single) app.single.draw(); }); // the name of the colour stands beside the flags
+const tale = () => { if (!app.play) [$('start-eyebrow').textContent, $('start-lede').innerHTML] = app.single.tale(); };
+app.draw(); app.single = new SingleView(app, REGIONS[ASKED] ? ASKED : ASKED === 'old' ? 'plain' : null); app.tale = tale; tale();
 for (const b of document.querySelectorAll('[data-age]')) { // open match: the age both kingdoms start in
   b.addEventListener('click', () => {
-    app.startAge = +b.dataset.age; tale();
+    app.startAge = +b.dataset.age; app.single.changed();
     for (const o of document.querySelectorAll('[data-age]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
   });
 }
@@ -427,6 +437,9 @@ const lay = (saved) => {
   }
   app.renderer.resize();
 };
+// Only now it is said which character chance had given to the rivals.
+const manners = (g) => g.rules.ways.slice(1, g.players.length).map((w, n) => ` \u00b7 ${PLAYERS[n + 1].name}: ${(RIVALS[w] || RIVALS.even).name}`).join('');
+const listOf = (names) => (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0] || '');
 // Open matches won, by the strength of the enemy: they stand on the first screen.
 const WINS = 'age-of-india-wins', wins = () => { try { return JSON.parse(localStorage.getItem(WINS)) || {}; } catch (e) { return {}; } };
 const note = (level) => { const w = wins(); w[level] = (w[level] || 0) + 1; try { localStorage.setItem(WINS, JSON.stringify(w)); } catch (e) { /* storage unavailable */ } };
@@ -437,7 +450,7 @@ if (kept && many > 1 && !matchMedia('(min-width: 901px) and (min-height: 521px)'
   const small = document.createElement('small'); small.textContent = `${many} saved games`; $('btn-continue').replaceChildren('Continue', small);
   $('btn-continue').addEventListener('click', () => { app.audio.start(); app.showSaves(true); });
 } else if (kept) {
-  $('btn-continue').textContent = `Continue: ${kept.mission ? titleOf(kept) : 'Open match'}, ${clockText(kept.time)} played`;
+  $('btn-continue').textContent = `Continue: ${kept.mission ? titleOf(kept) : 'Single Player'}, ${clockText(kept.time)} played`;
   $('btn-continue').addEventListener('click', () => begin(fetchSlot(kept.slot) || kept));
 } else if (outdated()) { // no crash and no silence: say why there is nothing to go on with
   $('btn-continue').textContent = 'Your last game is from an older version'; $('btn-continue').disabled = true;
@@ -457,7 +470,7 @@ $('look').addEventListener('change', (ev) => {
 });
 const showLook = () => { $('btn-look').textContent = 'Look: ' + LOOK.name; }; showLook(); // how the land is painted; it changes behind the menu at once
 $('btn-look').addEventListener('click', () => { const s = $('look'); s.selectedIndex = (s.selectedIndex + 1) % s.length; s.dispatchEvent(new Event('change')); });
-const anew = () => { app.keepZoom = app.renderer.zoomTo || app.renderer.cam.zoom; begin(); }; // the same land once more, seen from as near or as far as before
+const anew = () => { const { land } = app.game.map; app.again = land.own ? { map: land.own, rules: app.game.rules } : null; app.keepZoom = app.renderer.zoomTo || app.renderer.cam.zoom; begin(); }; // the same land once more, seen from as near or as far as before
 $('btn-again').addEventListener('click', anew);
 $('btn-restart').addEventListener('click', () => { app.autosave(); anew(); }); // as it stands now it is kept until the new game is a minute old
 // how fast the time runs, in open matches and battles alike

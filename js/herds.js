@@ -25,6 +25,7 @@ export class Herds {
   // ------------------------------------------------------------ where they live
   // The same for both sides: every animal has its twin at the mirrored place, as the trees and quarries have.
   settle() {
+    if (this.g.map.land.graze) { this.g.map.land.graze(this.g); return; } // an own map says itself where they live
     const g = this.g, map = g.map, N = map.size, rnd = mulberry32(g.seed * 31 + 17), [a, b] = map.starts, twin = (x, y) => [N - x, N - y];
     const open = (x, y) => { const i = Math.floor(x), j = Math.floor(y); for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (!this.free(i + u, j + v)) return false; return true; };
     const way = (s, x, y) => { map.findPath(s.x + 4.5, s.y + 4.5, { x, y }, -1); return map.reached; }, taken = [];
@@ -46,6 +47,12 @@ export class Herds {
     place(['sheep_a', 'sheep_b'], 18, 25);
     place(['chital', 'hind', 'hind', 'hind'], 14, 18);
     place(['chital', 'hind', 'hind', 'hind'], 24, 32);
+    // a third and a fourth kingdom: the same animals just as far from their halls
+    for (const s of map.starts.slice(2, g.sides)) for (const [types, from, to] of [[['sheep_a', 'sheep_a'], 5.5, 7], [['sheep_b', 'sheep_a'], 9.5, 12], [['sheep_a', 'sheep_b'], 18, 25], [['chital', 'hind', 'hind', 'hind'], 14, 18]]) for (let t = 0; t < 400; t++) {
+      const w = rnd() * Math.PI * 2, d = from + rnd() * (to - from), x = s.x + 0.5 + Math.cos(w) * d, y = s.y + 0.5 + Math.sin(w) * d;
+      if (!open(x, y) || map.starts.some((o) => o !== s && Math.hypot(x - o.x, y - o.y) < d + 8) || taken.some((q) => Math.hypot(q[0] - x, q[1] - y) < 5) || !way(s, x, y)) continue;
+      taken.push([x, y]); const herd = g.nextId; types.forEach((type, n) => { const v = rnd() * 6.283, r = n ? 0.7 + rnd() * 0.8 : 0, px = x + Math.cos(v) * r, py = y + Math.sin(v) * r; this.add(type, ...(this.free(Math.floor(px), Math.floor(py)) ? [px, py] : [x, y]), herd, x, y); }); break;
+    }
   }
   free(i, j) { const m = this.g.map, k = j * m.size + i; return m.inside(i, j) && !m.block[k] && !m.occ[k] && m.terrain[k] !== T_WATER && m.terrain[k] !== T_FORD; }
   // Not on the foot of a building: its plinth and steps reach to the edge of its tiles, and an animal is as long as half a tile.
@@ -234,7 +241,7 @@ export class Herds {
   near(u, family, reach, x = u.x, y = u.y, test = null) {
     let best = null, bd = 1e9;
     for (const e of this.g.ents) {
-      if (e.kind !== 'beast' || e.dead || e.amount <= 0 || e.def.family !== family || (family === 'sheep' && e.of === 1 - u.owner) || Math.hypot(e.x - x, e.y - y) > reach || (test && !test(e))) continue;
+      if (e.kind !== 'beast' || e.dead || e.amount <= 0 || e.def.family !== family || (family === 'sheep' && e.of >= 0 && e.of !== u.owner) || Math.hypot(e.x - x, e.y - y) > reach || (test && !test(e))) continue;
       const d = far(u, e) - (e.body ? 40 : 0);
       if (d < bd) { bd = d; best = e; }
     }

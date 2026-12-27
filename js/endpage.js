@@ -18,9 +18,9 @@ const arm = (type) => (SPEAR.includes(type) ? ['spear', 'Spears'] : GUNS.include
 // One plain line: which side was the stronger one at the end, and since when. Nothing when nobody was.
 export function stronger(names, lines, step, from, time) {
   const N = Math.min(...lines.map((l) => l.length)), lead = (i) => { const v = lines.map((l) => l[i]), m = Math.max(...v), rest = Math.max(...v.filter((_, n) => n !== v.indexOf(m))); return m > 0 && m > rest * 1.1 ? v.indexOf(m) : -1; };
-  let i = N - 1; const w = lead(i); if (w < 0) return N && lines.some((l) => l[i] > 0) ? 'Both armies were equally strong at the end' : '';
+  let i = N - 1; const w = lead(i); if (w < 0) return N && lines.some((l) => l[i] > 0) ? lines.length > 2 ? 'No army was clearly the strongest at the end' : 'Both armies were equally strong at the end' : '';
   let since = i; for (; i >= 0; i--) { const q = lead(i); if (q === w) since = i; else if (q >= 0) break; }
-  return `The stronger army from ${i < 0 || since === 0 ? 'the beginning' : clock(Math.min(time, from + since * step))} on: ${names[w]}`;
+  return `The ${lines.length > 2 ? 'strongest' : 'stronger'} army from ${since === 0 || (i < 0 && lines.length < 3) ? 'the beginning' : clock(Math.min(time, from + since * step))} on: ${names[w]}`;
 }
 
 // The pigments of the page, one for each side: red ochre, lapis, green earth, yellow ochre.
@@ -56,7 +56,7 @@ export function frieze(lines, slots = 11) { // for each side `slots` times { f: 
   return lines.map((l) => Array.from({ length: slots }, (_, k) => { const a = Math.floor(k * N / slots), part = l.slice(a, Math.max(a + 1, Math.floor((k + 1) * N / slots))), f = part.reduce((q, v) => q + v, 0) / Math.max(1, part.length) / top; return { f, kind: f <= 0.02 ? null : f > 0.66 ? 'elephant' : f > 0.33 ? 'horse' : 'man' }; }));
 }
 const fine = () => (innerWidth > 1920 || devicePixelRatio > 1 ? '_2x' : ''); // the larger picture where it can be seen
-const relief = (kind, n, style = '') => `<img class="side${n}" src="${stamped(`assets/${NAME}/${kind}_${n % 2 ? 'b' : 'a'}${fine()}.webp`)}" alt=""${style && ` style="${style}"`}>`;
+const relief = (kind, n, style = '') => `<img class="side${n}" src="${stamped(`assets/${NAME}/${kind}_${n === 1 ? 'b' : 'a'}${fine()}.webp`)}" alt=""${style && ` style="${style}"`}>`;
 function strength(A) {
   const span = Math.max(1, A.time - A.from), marks = A.battle ? [] : A.ages.flatMap((l, n) => l.filter((q) => q[1] > A.from).map(([age, t]) => ({ n, age, x: (t - A.from) / span * 100 }))).sort((a, b) => a.x - b.x);
   marks.forEach((m, k) => { m.x = Math.max(m.x, k ? marks[k - 1].x + 4 : 9); }); for (let k = marks.length - 1, x = 91; k >= 0; k--, x -= 4) marks[k].x = Math.min(marks[k].x, x); // never one on the other

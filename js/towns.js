@@ -13,7 +13,7 @@ const END = 21.5, WIDE = 11.5, SQUARE = [2, 12, 5], DRILL = [13, 21.5, 8]; // th
 export class Town {
   constructor(map, land, owner) {
     this.map = map; this.land = land; this.old = !!land.old; this.front = this.old ? FRONT : END; const s = map.starts[owner]; this.x = s.x; this.y = s.y; this.owner = owner; this.age = land.age;
-    const w = land.way, q = w[owner ? Math.max(0, w.length - 13) : Math.min(w.length - 1, 12)], dx = q[0] - s.x, dy = q[1] - s.y; // where the road leaves
+    const other = land.ways && owner > 1, w = other ? land.ways[owner + '-0'] : land.way, q = w[owner && !other ? Math.max(0, w.length - 13) : Math.min(w.length - 1, 12)], dx = q[0] - s.x, dy = q[1] - s.y; // where the road leaves
     this.f = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]; this.c = [-this.f[1], this.f[0]]; this.angle = Math.atan2(this.f[1], this.f[0]);
   }
   local(x, y) { x -= this.x; y -= this.y; return [x * this.f[0] + y * this.f[1], x * this.c[0] + y * this.c[1]]; }

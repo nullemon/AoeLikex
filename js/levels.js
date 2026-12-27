@@ -53,7 +53,7 @@ export function outfit(game, p, s) {
   if (at) game.addBuilding('mill', p, at[0], at[1], true);
   const gate = (e) => e.y > s.y + 3.5 && e.y < s.y + 7.5 && Math.abs(e.x - s.x) < 2.5 ? 1 : 0;
   // fruit, stone and gold: what lies farther away than `near` comes closer, on the side where it lay
-  for (const [type, want] of Object.entries(START.goods)) {
+  for (const [type, want] of map.land.own ? [] : Object.entries(START.goods)) { // on an own map they stay where its maker put them
     const good = (e) => far(e) <= START.near + 0.7 && !gate(e), all = nodes(type), have = all.filter(good).length, rest = all.filter((e) => !good(e)).sort((a, b) => gate(b) - gate(a)); if (have >= want && !(rest[0] && gate(rest[0]))) continue; // what stands before the gateway goes first
     const c = rest[0] || { x: hall.x + 1, y: hall.y + (type === 'iron' ? -1 : 1) }, a = Math.atan2(c.y - hall.y, c.x - hall.x), gone = new Set();
     const rocks = Object.keys(START.goods).filter((k) => k !== type).flatMap((k) => nodes(k).filter((e) => far(e) < 14)); // not a single heap with the others

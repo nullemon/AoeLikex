@@ -35,7 +35,7 @@ export class GameMap {
     this.variant = new Uint8Array(n);
     this.block = new Uint8Array(n); // number of blockers on the tile
     this.occ = new Int32Array(n); // entity id standing on the tile (building or node), 0 if none
-    this.side = new Uint8Array(n); // whose building blocks the tile: owner + 1, and 4 more where it is a gate its owner can walk through
+    this.side = new Uint8Array(n); // whose building blocks the tile: owner + 1, and 8 more where it is a gate its owner can walk through
     // A* scratch
     this._g = new Float32Array(n);
     this._parent = new Int32Array(n);
@@ -43,7 +43,7 @@ export class GameMap {
     this._closed = new Uint32Array(n);
     this._run = 0;
     this.nodes = [];
-    this.starts = [];
+    this.starts = []; this.pals = null; // pals: who stands with whom, only where there are teams (js/game.js)
     this.out = new Uint8Array(n); // 1 beyond the edge of the land
     this.near = new Int32Array(n); // the tile itself, or the nearest one on the land
     for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
@@ -63,7 +63,7 @@ export class GameMap {
     if (i < 0 || j < 0 || i >= this.size || j >= this.size) return false;
     const k = j * this.size + i;
     if (who >= 100) return this.afloat[k] >= (who >= 200 ? 2 : 1);
-    return this.terrain[k] !== T_WATER && (this.block[k] === 0 || this.side[k] === who + 5);
+    return this.terrain[k] !== T_WATER && (this.block[k] === 0 || this.side[k] === who + 9 || (this.pals !== null && who >= 0 && this.side[k] > 8 && this.pals[who][this.side[k] - 9]));
   }
   // Where a boat floats: 1 with water all round the tile, 2 with water two tiles wide all round it, 0 elsewhere (land, fords, rocks, a bridge of boats, the shallows along the bank).
   // Made when first asked for, and anew when something was set into the water. A battle that lays or takes away a bridge itself sets map.deep = null.
@@ -274,7 +274,7 @@ export class GameMap {
     const round = this.seek(sx, sy, goal, who, breach, false); return this.reached ? round : way;
   }
   seek(sx, sy, goal, who, breach, tight) {
-    const N = this.size, core = tight ? this.core : null, foe = (k) => breach && this.side[k] > 0 && (this.side[k] & 3) !== who + 1;
+    const N = this.size, core = tight ? this.core : null, foe = (k) => breach && this.side[k] > 0 && (this.side[k] & 7) !== who + 1 && !(this.pals && who >= 0 && this.pals[who][(this.side[k] & 7) - 1]);
     const open = (i, j) => (!core || core[j * N + i]) && (this.passable(i, j, who) || (breach && this.inside(i, j) && foe(j * N + i)));
     let si = Math.floor(sx), sj = Math.floor(sy);
     this.reached = false;

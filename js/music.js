@@ -168,11 +168,11 @@ export class Music {
   mood(g) {
     const n = [0, 0], mine = [], foes = [];
     for (const e of g.ents) {
-      if (e.dead || (e.owner !== 0 && e.owner !== 1)) continue;
-      if (e.kind === 'unit' && e.type !== 'villager') { n[e.owner] += 1; (e.owner ? foes : mine).push(e); } else if (e.kind === 'building' && e.built && !e.def.line) { n[e.owner] += 2; if (!e.owner) mine.push(e); }
+      if (e.dead || !(e.owner >= 0)) continue; const o = g.foe(0, e.owner) ? 1 : 0;
+      if (e.kind === 'unit' && e.type !== 'villager') { n[o] += 1; (o ? foes : mine).push(e); } else if (e.kind === 'building' && e.built && !e.def.line) { n[o] += 2; if (!o) mine.push(e); }
     }
     for (const o of [0, 1]) this.peak[o] = Math.max(this.peak[o], n[o]);
-    const fading = [0, 1].some((o) => this.peak[o] >= 12 && n[o] < this.peak[o] * 0.35), wonder = [0, 1].some((o) => { const w = g.wonderOf(o); return w && w.built && w.count < 120; });
+    const fading = [0, 1].some((o) => this.peak[o] >= 12 && n[o] < this.peak[o] * 0.35), wonder = g.players.some((_, o) => { const w = g.wonderOf(o); return w && w.built && w.count < 120; });
     const hot = this.now && WAR.has(this.now.name) ? this.heat > 1.5 : this.heat > 7;
     if (hot) return fading || wonder ? 'last' : 'battle';
     if (wonder) return 'last';

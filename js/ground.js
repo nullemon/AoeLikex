@@ -89,7 +89,7 @@ export function groundFields(map) {
   if (map.ground) return map.ground;
   noise = noise || makeNoise();
   const N = map.size, T = map.terrain, n = N * N, field = () => new Float32Array(n), F = { wet: field(), ford: field(), dirt: field(), wood: field(), worn: field(), shore: field(), decor: [], rapids: [], halls: [], lanes: [], laneOf: new Map(), fields: flora(map).fields };
-  const trees = field(), taken = new Uint8Array(n);
+  const trees = map.litter ? Float32Array.from(map.litter) : field(), taken = new Uint8Array(n); // litter: forest floor without trees (js/ownmap.js)
   for (const o of map.nodes) { taken[o.j * N + o.i] = 1; if (o.type === 'tree' && !(map.battle && !map.occ[o.j * N + o.i])) trees[o.j * N + o.i] = 1; } // a battle clears some of them away
   for (let k = 0; k < n; k++) { F.wet[k] = T[k] === T_WATER || T[k] === T_FORD ? 1 : 0; F.ford[k] = T[k] === T_FORD ? 1 : 0; }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -484,7 +484,7 @@ function heave(map, F) { // what each tile gives: closed (0..1), how high the hi
     const k = t & 1 ? n - 1 - (j * N + i) : j * N + i; if (!shut[k]) continue; const x = k % N;
     foot[k] = (foot[x ? k - 1 : k] + foot[x < N - 1 ? k + 1 : k] + foot[k >= N ? k - N : k] + foot[k < n - N ? k + N : k]) / 4;
   }
-  let most = 1; for (let k = 0; k < n; k++) if (shut[k]) { tall[k] = Math.max(0, map.high[k] - foot[k]); most = Math.max(most, tall[k]); }
+  let most = map.land.peak || 1; for (let k = 0; k < n; k++) if (shut[k]) { tall[k] = Math.max(0, map.high[k] - foot[k]); most = Math.max(most, tall[k]); }
   const deep = Float32Array.from(shut); // how far inside the hill, in tiles: the middle of a large hill stands highest
   for (let t = 1; t < 9; t++) { const was = Float32Array.from(deep); for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const k = j * N + i; if (was[k] === t && was[k - 1] >= t && was[k + 1] >= t && was[k - N] >= t && was[k + N] >= t) deep[k] = t + 1; } }
   for (let k = 0; k < n; k++) tall[k] = shut[k] ? ((tall[k] / most) ** 0.8 * 0.45 + Math.min(1, (deep[k] - 1) / 6) * 0.55) * (TOP - CLIFF) : 0;
@@ -595,3 +595,5 @@ function* raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
   }
   bench = mine; return { done: done.slice(), dim: dim.slice() };
 }
+export const again = (e) => ups.delete(e); // a tree whose hill has changed
+export { heave, scatter, roads, byTile, SHELF }; // for the map builder (js/mapmaker.js), which reckons anew only the land round a change

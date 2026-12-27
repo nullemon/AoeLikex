@@ -54,7 +54,7 @@ export class Rampart {
   }
   // The tiles of the rim that part the town from the enemy's land. Where nature already does it, nothing is needed.
   needed(r) {
-    const g = this.g, N = g.map.size, me = g.map.starts[this.owner], foe = g.map.starts[1 - this.owner], shut = (i, j) => this.on(r, i, j) || this.nature(i, j);
+    const g = this.g, N = g.map.size, me = g.map.starts[this.owner], foe = g.map.starts[g.rival(this.owner)], shut = (i, j) => this.on(r, i, j) || this.nature(i, j);
     const inner = this.flood([me.x, me.y], shut), outer = this.flood([foe.x, foe.y], shut), next = (set, i, j) => ROUND.some(([a, b]) => { const x = i + a, y = j + b; return x >= 0 && y >= 0 && x < N && y < N && set[y * N + x]; });
     return this.rim(r).filter(([i, j]) => !this.nature(i, j) && next(inner, i, j) && next(outer, i, j));
   }
@@ -99,9 +99,9 @@ export class Rampart {
   }
   // Where the people go: from the hall to all goods around, to the storehouses outside and to the enemy. A tree of shortest ways, walked backwards.
   ways(town) {
-    const g = this.g, map = g.map, N = map.size, me = map.starts[this.owner], foe = map.starts[1 - this.owner], back = new Int32Array(N * N).fill(-1), start = me.y * N + me.x, list = [start], own = this.owner + 1;
+    const g = this.g, map = g.map, N = map.size, me = map.starts[this.owner], foe = map.starts[g.rival(this.owner)], back = new Int32Array(N * N).fill(-1), start = me.y * N + me.x, list = [start], own = this.owner + 1;
     back[start] = start;
-    const free = (x, y, k) => !this.nature(x, y) && (!map.block[k] || (map.side[k] & 3) !== own || (x >= town.tx && x < town.tx + 4 && y >= town.ty && y < town.ty + 4));
+    const free = (x, y, k) => !this.nature(x, y) && (!map.block[k] || (map.side[k] & 7) !== own || (x >= town.tx && x < town.tx + 4 && y >= town.ty && y < town.ty + 4));
     for (let n = 0; n < list.length; n++) {
       const k = list[n], i = k % N, j = (k - i) / N;
       for (const [a, b] of n % 2 ? NEXT : TXEN) { const x = i + a, y = j + b, q = y * N + x; if (x < 0 || y < 0 || x >= N || y >= N || back[q] >= 0 || !free(x, y, q)) continue; back[q] = k; list.push(q); }
@@ -204,8 +204,9 @@ export class Rampart {
     }
     this.short = missing || gaps.length ? gaps.length * (one.stone || 0) + missing * 60 : 0;
     this.shut = !gaps.length && !missing;
+    const few = !missing && gaps.length <= 6; // a hole of a few pieces does not wait until the next age is paid
     if (calm && gaps.length && (!missing || open >= 2)) for (const [i, j] of gaps) {
-      if (going >= 10 || !pays(one)) break;
+      if (going >= 10 || !(pays(one) || (few && Object.keys(one).every((r) => res[r] >= one[r])))) break;
       const made = g.placeBuilding(me, 'wall', i, j, []);
       if (made.id) { mine.push(made); going++; }
     }
@@ -225,7 +226,7 @@ export class Rampart {
   // Whoever is shut in or out without a gate is let through: the piece of wall beside him that lets him reach the town comes down again.
   free(vills) {
     const g = this.g, map = g.map, N = map.size, me = map.starts[this.owner], own = this.owner;
-    const seen = this.flood([me.x, me.y], (i, j, k) => !map.passable(i, j, own) && (map.side[k] & 3) !== own + 1 || !!g.wallAt(i, j, own, true));
+    const seen = this.flood([me.x, me.y], (i, j, k) => !map.passable(i, j, own) && (map.side[k] & 7) !== own + 1 || !!g.wallAt(i, j, own, true));
     for (const v of vills) {
       const i = Math.floor(v.x), j = Math.floor(v.y);
       if (seen[j * N + i] || ROUND.some(([a, b]) => map.inside(i + a, j + b) && seen[(j + b) * N + i + a])) { v.lost = 0; continue; }
