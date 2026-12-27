@@ -194,13 +194,13 @@ In my first try the army stood on the south shore of the lake, close to the town
 | 19:44 | the big attack, with chariots, elephants and archers. The tower in the north-east fell, about twenty soldiers too. It was close |
 | 24:13 | Utkala reached the Shahi Age. I never did |
 | 24:42 | the last attack was stopped before my houses |
-| 26:05 | I went out myself with 55 soldiers, five of them elephants |
+| 26:05 | I went out myself with 55 soldiers, four of them elephants, and more came after |
 | 28:55 | inside the town, round the open end of the wall |
 | 31:14 | the Royal Hall of Utkala fell |
 | 32:05 | "Only 6 buildings of Utkala are left" |
 | 33:56 | victory |
 
-**How it was won.** 35 villagers, 104 soldiers in all, 77 of them lost. Food was always short and wood was always left over. Selling wood in the Market and buying food with it was what made the second army possible. Eight elephants did the work in the enemy's town; only one of them fell.
+**How it was won.** 35 villagers, 104 soldiers in all, 77 of them lost. Food was always short and wood was always left over. Selling wood in the Market and buying food with it was what made the second army possible. Nine elephants did the work in the enemy's town; only one of them fell.
 
 **What is good and should stay**
 - The attacks grow step by step. Each one could just be beaten off, and none came out of nowhere.
