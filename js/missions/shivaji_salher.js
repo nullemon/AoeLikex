@@ -65,6 +65,7 @@ export const salher = {
 
     // ---- the emperor's horse: it cannot see anybody run away
     const hunters = (list, prey, reach) => { for (const u of list) { if (u.order && u.order.t === 'attack' && !g.byId.get(u.order.id)?.dead && far(u, g.byId.get(u.order.id) || u) < reach) continue; const t = prey.filter((v) => far(u, v) < reach).sort((a, b) => far(u, a) - far(u, b))[0]; if (t) g.cmdAttack([u], t); else if (prey.length) { const v = prey.reduce((a, b) => (far(u, b) < far(u, a) ? b : a)); go(g, [u], v); } } };
+    T.H.forEach((h, k) => { if (!horse.some((u) => u.horse === k + 1)) h.is = 'gone'; }); // nobody is left of them
     for (const { h, k, list, C } of bodies) {
       const away = far(C, CAMP), L = LINES[k];
       if (h.is === 'camp') {
