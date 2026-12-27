@@ -1,0 +1,8 @@
+pud1  300 pictures  3840x2160  287 s  419 MB  {"wet":0.08,"pool":0,"run":0.15,"sky":[1,0.49,0.18,0],"people":32,"folk":22,"carry":24}
+pud4  540 pictures  3840x2160  493 s  1466 MB  {"wet":1,"pool":0.69,"run":0.85,"sky":[1,0.58,0.85,0.24],"people":32,"folk":22,"carry":25}
+wide  660 pictures  3840x2160  638 s  2661 MB  {"wet":0,"pool":0,"run":0,"sky":[0.93,0.75,0,0],"people":32,"folk":22,"carry":24}
+pud2  300 pictures  3840x2160  582 s  414 MB  {"wet":0.83,"pool":0.06,"run":0.43,"sky":[1,0.45,0.48,0],"people":32,"folk":22,"carry":28}
+heavy  600 pictures  3840x2160  1243 s  1733 MB  {"wet":1,"pool":0.83,"run":0.85,"sky":[1,0.57,0.85,0.26],"people":32,"folk":22,"carry":26}
+drops  600 pictures  3840x2160  1274 s  1771 MB  {"wet":0.03,"pool":0,"run":0.11,"sky":[1,0.53,0.15,0],"people":32,"folk":22,"carry":27}
+pud3  300 pictures  3840x2160  28799 s  425 MB  {"wet":1,"pool":0.24,"run":0.69,"sky":[1,0.54,0.72,0.12],"people":32,"folk":22,"carry":27}
+clear  840 pictures  3840x2160  29912 s  3120 MB  {"wet":0.23,"pool":0.63,"run":0,"sky":[0.27,0.2,0,0],"people":32,"folk":22,"carry":28}

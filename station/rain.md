@@ -1,4 +1,40 @@
-stills ready
+film ready (one question: the three voices are louder than "soft", see below)
+
+# rain, part 2 (27 December)
+
+**The finished 4K film, on the laptop only:** `C:\Users\Admin\Downloads\Age of India\rain\film\rain\rain-4k.mp4`
+
+- 3840x2160, 60 pictures a second, 58.2 seconds, 440 MB, about 60 Mbit a second. The eight lossless shots (12 GB) lie in the same folder. All stays until the owner says it may go.
+- Here in station/rain: rain.mp4 (1920x1080, 60 a second, 90.7 MB), rain-small.mp4 (1280x720, 22.1 MB), rain-sheet.jpg, shots.txt. All three films decode without an error.
+- Commit: c8459137, nothing in the game or in the film scripts changed. NVIDIA card, Chrome hidden and muted, as in part 1.
+- Filmed in three and then four lanes side by side (0.8 to 2.2 s a picture in each).
+- clear and pud3 were held from 08:18 to 16:10 because the battery was nearly empty (the laptop slept in between), and then went on. The pictures before and after that point were compared: no jump, nothing missing. The long times in shots.txt come from this.
+
+## Looked at
+
+Every picture of every shot was compared with the one before it by a program, and pictures from every shot, all dissolves and the title were looked at. Nobody has watched the film running.
+
+- No jump inside a shot was measured. The larger steps in heavy are the lightning. In the pud shots the light changes by one brightness level now and then: not visible.
+- pud4 is still for two seconds, then comes nearer softly. At 2.2 the water looks better than at 2.8 in the still.
+- clear grows lighter: mean brightness 82 at 3 s, 94 at the end (the dry beginning: about 89 in the still).
+- In the pictures looked at, no one walks through a house.
+
+## Seen, not mended
+
+- Felled tree: in drops a tree is gone at about 0.8 s of the shot (10.4 s in the film), inside the dissolve. Dust of felled trees at about 11.5 s.
+- The first picture of most shots shows ripe fields, afterwards they are green; in clear the roofs are bright and grow wet within 0.4 s. Both lie at the very start of a dissolve and hardly show.
+- Fields change from bare to green within wide.
+
+## Sound
+
+- Whole film: -20.1 LUFS, true peak -3.6 dB. Both as wanted.
+- **The voices are not soft by measure.** The three calls at 13, 21 and 52 s reach -11 to -12 LUFS (momentary); the sound around them lies at about -18 to -30. The one at 21 s stands out most. They are the loudest moments of the film, louder than the thunder. If that is not wanted: lower the voices in rain_scene.js (`vol.cries`, now x .4), make only the sound of drops, pud1 and clear again (SOUND=1, no filming), and cut again (AGAIN=1).
+- The thunder has no shock by measure (about -18 LUFS at the most in heavy). No click was seen in the sample steps.
+- Nobody has listened.
+
+---
+
+Part 1 said: stills ready
 
 # rain, part 1 (27 December)
 
