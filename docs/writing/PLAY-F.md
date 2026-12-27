@@ -95,3 +95,13 @@ Khanwa: the way was not what cost the victories. On 71ab86b without the later ri
 Slow hand of `village.mjs`, Medium, on b035dfd: Khanwa 10 of 10; Dholpur, Bayana, Baz Bahadur, Raichur, The Stone 3 of 3 each. Udayagiri with the plan "buttons", on 71ab86b: 10 of 10. The Stone is the tightest of them: one more run with my timing tool was lost.
 
 Tried and not needed: the player's own men walk in with a plain march instead of a march that attacks (Khanwa 9 of 10, no gain).
+
+## Rivers leave the old land in soft bends: seams3 (27 December, on 22f188a and 766b217)
+
+`tools/jobs/mends/seams3.patch.gz`: 34 lands, `tools/geo/bigland.py`, three notes in docs/places. Without index.html: stamp afterwards.
+
+- Checked by numbers for the 39 battles whose land changes: nobody and nothing stands in new water, both sides still reach each other, the way between them is at most one tile different. Some fords far outside the field are gone (Seleucus 8 to 5, Narmada and Diwani 5 to 3, Narrai, Mohi and Kanchi one each); those of the battles stay.
+- Looked at on a drawing of every land, before and after: none lost its river. Pavankhind, where the stream is narrower than a tile, also in the page: it flows through.
+- Slow hand, Medium, seeds 1 and 2, before and after: 36 of 39 battles win all four runs. Kalinga wins seed 1 and is not over after 30 minutes with seed 2, both before and after. Delhi is lost after 5.7 minutes in all four, so not through the river.
+- **Left out: Haldighati** (both battles stand on it). On the side of Amber the slow hand wins 10 of 10 on the old land and 8 of 10 on the new, with more men lost. Whoever runs bigland.py for it again gets the new river.
+- `regions.mjs` has one fault with and without this patch: mewar 161, age 3, seed 194: a spearman is shut in.
