@@ -38,3 +38,33 @@ Hard has its old figures in every battle; only at Gagron men who have stepped ba
 - **Practice plans changed** (in the patches): at Gagron and Diwani all men step back to one place, as a player does with one click; before, each man got a place of his own, which a slow hand needs a dozen orders for.
 - **Checks on the mended base:** campaign, texts (0 faults), quiet and siege are well. `played.mjs` has 9 faults, on the base without my patches as well (four at Haldighati, three at Purandar, two at Chittor): most likely that test does not wait until the village is over. I left it alone.
 - Story, hint and truth are unchanged, nothing has to be recorded again. One new message and one new line of the goals, both at Ahmednagar.
+
+# Second round, 27 December: fought fully, Hard, whole troops
+
+Base: `claude/wizardly-curie-rkbddg` at 1359d288. One patch for each battle: `tools/jobs/mends/full_<battle>.patch`. Each applies alone, and all nine apply together. They stand in place of the older `village_*.patch`, which are online already. No patch for Raichur: another session has fought it fully meanwhile, and that version stays.
+
+Won of played, village first. "Slow": one order in 4 to 5 seconds. "Mouse": real clicks in the browser, Medium, last version of each battle.
+
+| Battle | Medium, slow | Hard, good plan | Idle | Mouse | Length with the village (Medium) |
+|---|---|---|---|---|---|
+| Umrani | 4 of 4 | 6 of 6 | 0 | 5 of 7 | 19 min |
+| Ahmednagar | 5 of 7 | 7 of 7 | 0 | 4 of 5 | 13 |
+| Gogunda, Man Singh | 4 of 4 | 4 of 4 | 0 | 6 of 6 | 14 |
+| Gogunda, Maharana Pratap | 7 of 7 | 6 of 6 | 0 | 2 of 2 | 15 |
+| Diwani | 9 of 9 | 6 of 9 | 0 | 2 of 2 | 15 |
+| Vatapi | 7 of 7 | 7 of 7 | 0 | 2 of 2 | 15 |
+| Gagron | 3 of 3 | 9 of 9 | 0 | 2 of 2 | 12 |
+| Ranthambore | 7 of 7 | 7 of 7 | 0 | 2 of 2 | 15 |
+| Ahmednagar, Murad | 4 of 4 | 5 of 6 | 0 | 2 of 2 | 14 |
+
+- **Umrani.** Orders to whole troops are enough: whoever has been posted at a water guards all of its shore, drinks by turns and comes back (not on Hard). Two new plans prove it: `whole` (a third at each water, nothing more) 4 of 4, `chase` (everybody to the water called last) 3 of 3. Prataprao Gujar rides back by himself when he is hurt. At Nesari tired riders come back after each body that is beaten, if Hambirrao Mohite has called. Riding at the camp now loses always (his whole army is in the saddle behind the tents); keeping silent wins 1 of 6. By mouse one loss was the robot driving the whole army round the three waters without a look at the calls; the other was a real one, at the last body but one.
+- **Gogunda, Maharana Pratap.** Whoever attacks the town has the whole army of Man Singh against him: 0 of 3 on Medium, 0 of 2 on Easy, 0 of 1 on Hard, and by mouse 0 of 1.
+- **Gogunda, Man Singh.** Eight carts, victory only when the riders behind the column are beaten. For the slow hand: men who stand idle outside come home, a robbed store loses half of what it did, a cart brings more. All five wrong plans lose.
+- **Ahmednagar.** Fewer in a storm and more time between two; the last hole closes only after the last storm.
+- **Ahmednagar, Murad.** A storm that is spent now gives the fort courage: staying in the gap loses 3 of 3 (won before).
+- **Gagron.** The horsemen of Gujarat come to the side of the Sultan as a third stage.
+- **Fought fully?** The fight itself (without the village) is still under 8 minutes at Gagron (about 3, a surprise attack), and about 5 to 7 at Ahmednagar and in part of the games at Murad and Diwani.
+
+Still open: at **Diwani** the plan without riders on the roads wins on Medium (4 of 4). Two ways of making it dearer were tried; both cost the good plan on Hard and did not stop it, so they were taken out. At **Ahmednagar** everybody in one crowd wins too (2 of 2). `played.mjs` has one fault, at Haldighati, on the base without these patches as well.
+
+**A trap in the game itself, not mended:** the Army button (`selectArmy` in `js/main.js`) takes at most 60. With more than 60 soldiers a second press within a minute chooses only the rest, sometimes a single man, and the order that follows goes to him alone. A player who presses it again after ten seconds means everybody. Proposal: give the rest only within about 3 seconds of the first press.

@@ -1,0 +1,31 @@
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index 78e7c4cd..7b792568 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -418,7 +418,7 @@ export const ahmednagar_murad = {
+ // Once the guns speak the fort answers, wherever many men stand close together at the edge. Rao Surjan Hada loses heart slowly; then he sends his two sons. To receive them as guests is the victory.
+ export const VALE = spot(12, 52), HILL = spot(48, 80), EDGE = 73.5; // the lower camp; the camp on the hill of Ran; nearer to the fort than this line its guns reach everybody
+ export const BLOCKS = [[19.5, 58.5], [27, 64.2], [35, 68], [42, 72.5]].map(([x, y]) => spot(x, y)), BATTERY = [[40.5, 70.5], [46.5, 70.5], [52.5, 71]].map(([x, y]) => spot(x, y)); // where the way is closed; where the guns are to stand
+-const WORK = 30, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58, 92, 126, 160, 194, 228], HEATS = { easy: 450, standard: 420, hard: 330 }, heat = (g) => HEATS[g.difficulty] || 420, GORGE = spot(35, 57.6), DOORS = [GORGE, spot(58, 62)], SHAKE = { easy: 0.36, standard: 0.29, hard: 0.27 }; // seconds of work for a block, and by how many men; pace of a gun; when the guns set out and when riders come; when the hot season ends it; where they come out; what one gun takes from his heart in a second
++const WORK = 38, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58, 92, 128, 166, 206, 248, 292, 336, 380], HEATS = { easy: 640, standard: 610, hard: 510 }, heat = (g) => HEATS[g.difficulty] || 610, GORGE = spot(35, 57.6), DOORS = [GORGE, spot(58, 62)], SHAKE = { easy: 0.2, standard: 0.15, hard: 0.2 }; // seconds of work for a block, and by how many men; pace of a gun; when the guns set out and when riders come; when the hot season ends it; where they come out; what one gun takes from his heart in a second
+ 
+ export const ranthambore_akbar = {
+   names: ['Mughals', 'Hadas of Bundi'], flags: ['mughal', 'chauhan'], weather: 'fair', folk: true, nobuild: true, notrain: true,
+@@ -437,7 +437,7 @@ export const ranthambore_akbar = {
+     for (const [x, y] of [[5, 47], [9, 45], [5, 52], [8, 57], [13, 59]]) calm(raise(g, 'camp', 0, O + x, O + y)); for (const [x, y] of [[43, 84], [48, 86], [53, 84], [56, 80]]) calm(raise(g, 'camp', 0, O + x, O + y));
+     const A = put(g, 'akbar', 0, VALE.x - 1, VALE.y)[0]; A.umbrella = true;
+     ranks(g, 'swordsman', 0, O + 14, O + 49, 16, 8); ranks(g, 'spearman', 0, O + 15, O + 54, 14, 7); ranks(g, 'matchlockman', 0, O + 15, O + 57.5, 14, 7); ranks(g, 'mughalhorse', 0, O + 22, O + 49, 12, 3); ranks(g, 'mughalbow', 0, O + 20, O + 53, 8, 4);
+-    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, { easy: 1.4, standard: 1.7, hard: 1.77 }[g.difficulty]);
++    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, { easy: 1.55, standard: 1.7, hard: 2.05 }[g.difficulty]);
+     const R = put(g, 'surjanhada', 1, O + 63.2, O + 51.6)[0]; R.fled = true; R.umbrella = true; for (const [type, x, y, n] of [['swordsman', 68, 54, 8], ['archer', 74, 53, 8], ['rajput', 70, 47, 8]]) for (const u of ranks(g, type, 1, O + x, O + y, n, 4)) u.fled = true; // the watch on the rock, out of reach
+     know(g, ran.open); mapped(g); g.task.all = soldiers(g, 0).length; for (const p of g.players) p.popCap = 200;
+   },
+@@ -487,7 +487,7 @@ export const ranthambore_akbar = {
+ 
+     // ---- they come out of the gorge
+     if (T.sally < SALLY.length && !T.offer && g.time > SALLY[T.sally]) {
+-      const n = T.sally++, D = DOORS[n % 2], list = [...ranks(g, 'rajput', 1, D.x, D.y, many(g, 11 + n * 1.5), 5), ...ranks(g, 'archer', 1, D.x + 3, D.y + 1.5, many(g, 6 + n * 0.6), 4)]; for (const u of list) u.band = n + 1; T.size = list.length;
++      const n = T.sally++, D = DOORS[n % 2], list = [...ranks(g, 'rajput', 1, D.x, D.y, many(g, 11 + Math.min(n, 6) * 1.5), 5), ...ranks(g, 'archer', 1, D.x + 3, D.y + 1.5, many(g, 6 + Math.min(n, 6) * 0.6), 4)]; for (const u of list) u.band = n + 1; T.size = list.length;
+       words(n ? ['Riders from the gorge again!', 'They come once more. The Hadas do not wait behind their wall.', 'Riders in the gorge!'][n % 3] : 'Riders of the Hadas come out of the gorge. They want our workers!', true); ping(g, D);
+     }
+     const goals = T.guns.map((G) => G.id && G.s === 2 && g.byId.get(G.id)).filter(Boolean), prize = k >= 0 && !goals.length ? BLOCKS[k] : goals.length ? goals[Math.floor(g.time / 40) % goals.length] : HILL;

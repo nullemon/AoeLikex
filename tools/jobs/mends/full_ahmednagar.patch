@@ -1,0 +1,55 @@
+diff --git a/js/missions/chandbibi.js b/js/missions/chandbibi.js
+index 5cd55399..bc0a547a 100644
+--- a/js/missions/chandbibi.js
++++ b/js/missions/chandbibi.js
+@@ -20,7 +20,10 @@ export const within = (u) => { const x = u.x - O - 0.5, y = u.y - O - 0.5; let c
+ export const EARS = [[74.3, 48.7], [74.4, 58.4], [72.2, 61.6], [69.4, 66.4], [66, 47.2]].map(([x, y]) => spot(x, y)); // where one can put an ear to the ground
+ const CELLS = [51, 56, 52, 55, 53, 54]; // the gap in the wall at x = 77, in the order in which it is closed: from both ends to the middle
+ export const GAP = spot(77.5, 54), COURT = spot(73.4, 54), PALACE = spot(65, 57);
+-const MURAD = spot(92, 54), FUSE = 128, NIGHT = 300, HEARS = 4, EMPTY = 14, NEEDS = 4, NEAR = 8, HOLDERS = 8; // when the powder is lit; how long the night is; seconds to hear and to empty, and by how many; how near she has to be; so many of them inside, and the fort is lost
++const MURAD = spot(92, 54), FUSE = 128, NIGHT = 400, HEARS = 4, EMPTY = 14, NEEDS = 4, NEAR = 8, HOLDERS = 8; // when the powder is lit; how long the night is; seconds to hear and to empty, and by how many; how near she has to be; so many of them inside, and the fort is lost
++const REST = { easy: 1.15, standard: 1.25, hard: 1.2 }; // how much more time lies between two storms
++const BREAKS = { easy: 34, standard: 30, hard: 26 }; // so many seconds may too many of them stand inside before the fort is lost
++const STORM = { easy: 0.8, standard: 0.8, hard: 0.85 }; // how many come in a storm
+ const PACE = { easy: 22, standard: 29, hard: 30 }; // seconds until there is stone and clay for the next piece
+ const WAVES = [{ t: 16, swordsman: 9, spearman: 5 }, { t: 52, swordsman: 8, archer: 7 }, { t: 92, spearman: 10, matchlockman: 6, swordsman: 5 }, { t: 134, swordsman: 13, archer: 7 }, { t: 178, spearman: 9, swordsman: 9, matchlockman: 6 }, { t: 222, swordsman: 15, spearman: 8, archer: 7 }, { t: 262, swordsman: 12, spearman: 8 }];
+ const blow = (g, x, y) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); if (b && b.type === 'wall') g.kill(b); for (const u of soldiers(g, 0)) if (far(u, spot(x + 0.5, y + 0.5)) < 1.8) u.hp = Math.max(1, u.hp - 30); };
+@@ -82,16 +85,16 @@ export const ahmednagar = {
+     T.up = up.length;
+     if (g.time > T.next && begun.length < 2) {
+       const c = T.cells.find((q) => !at(q)); // the next hole
+-      if (c) {
+-        const p = spot(c[0] + 0.5, c[1] + 0.5), crowd = men.concat(foes).filter((u) => far(u, p) < 1.3).length;
++      if (c && (T.wave >= WAVES.length || T.cells.filter((q) => !at(q)).length > 1)) { // the last hole is closed only when the last storm has come
++        const p = spot(c[0] + 0.5, c[1] + 0.5), crowd = (foes.some((u) => far(u, p) < 7) ? men.concat(foes) : foes).filter((u) => far(u, p) < 1.3).length; /* when no enemy is near, the men step aside by themselves */
+         if (crowd > 1) { if (g.time > (T.told || 0)) { T.told = g.time + 25; say(g, 'Make room for the masons. They need stones and clay.', true); } } else { const b = g.addBuilding('wall', 0, O + c[0], O + c[1], false); if (b) { g.stepAside([b]); T.next = g.time + PACE[g.difficulty]; begun.push(b); } }
+       }
+     }
+     for (const u of masons) if (begun.length && (!u.order || (u.order.t === 'build' && !begun.some((b) => b.id === u.order.id)))) { const b = begun.reduce((m, e) => (far(e, u) < far(m, u) ? e : m)); if (far(u, b) < 16) g.cmdBuild([u], b); }
+-    if (!T.high && T.up >= T.cells.length - 2) { T.high = 1; say(g, 'It is getting light. The wall is as high as a man!'); }
++    if (!T.high && T.up >= T.cells.length - 2 && T.wave >= WAVES.length - 1) { T.high = 1; say(g, 'It is getting light. The wall is as high as a man!'); }
+ 
+     // they come over the ditch where it has been filled
+-    const w = WAVES[T.wave]; if (w && t > w.t) { T.wave++; let k = 0; for (const type of ['swordsman', 'spearman', 'archer', 'matchlockman']) if (w[type]) for (const u of ranks(g, type, 1, MURAD.x - 5, MURAD.y - 2 + 3 * k++, band(g, w[type]), 5)) u.storm = 1; if (T.wave > 1) say(g, T.wave === WAVES.length ? 'The last storm before the morning!' : 'They are coming over the filled ditch again.', true); ping(g, spot(83, 53)); }
++    const w = WAVES[T.wave]; if (w && t > w.t * REST[g.difficulty]) { T.wave++; let k = 0; for (const type of ['swordsman', 'spearman', 'archer', 'matchlockman']) if (w[type]) for (const u of ranks(g, type, 1, MURAD.x - 5, MURAD.y - 2 + 3 * k++, band(g, w[type] * STORM[g.difficulty]), 5)) u.storm = 1; if (T.wave > 1) say(g, T.wave === WAVES.length ? 'The last storm before the morning!' : 'They are coming over the filled ditch again.', true); ping(g, spot(83, 53)); }
+     if (!T.help && t > 118) { T.help = 1; for (const u of ranks(g, 'swordsman', 0, O + 58, O + 57, 10, 2)) g.cmdMove([u], COURT.x - 2, COURT.y, true); say(g, 'Raja Ali Khan of Khandesh serves the Mughals and looks the other way. Friends have slipped into the fort.'); ping(g, spot(56, 57)); }
+     const go = walker(g), inside = foes.filter(within), hole = T.cells.some((c) => !at(c)); T.in = inside.length;
+     for (const u of foes) {
+@@ -100,7 +103,7 @@ export const ahmednagar = {
+       if (close) hunt(g, [u]); else if (within(u)) go(u, COURT, 3, true); else { const b = begun[0]; if (b && far(u, GAP) < 5 && !u.def.projectile) { if (!u.order) g.cmdAttack([u], b); } else go(u, hole ? spot(76, 54) : GAP, 2, true); }
+     }
+     if (T.in >= HOLDERS) { T.hold = (T.hold || 0) + dt; if (!T.alarm) { T.alarm = 1; say(g, 'They are through the gap! Drive them out!', true); } } else { T.hold = Math.max(0, (T.hold || 0) - dt * 2); if (!T.in) T.alarm = 0; }
+-    if (T.hold > 22) return done('in', 'defeat');
++    if (T.hold > BREAKS[g.difficulty]) return done('in', 'defeat');
+     if (T.up === T.cells.length) { T.won ||= g.time; for (const u of foes) if (u.storm && !within(u)) { u.fled = true; g.cmdMove([u], MURAD.x + 4, MURAD.y, false); } if (g.time > T.won + 6 && !T.in) return done('won', 'victory'); } else T.won = 0;
+     if (t > NIGHT + 8) return done('dawn', 'defeat');
+   },
+@@ -120,7 +123,7 @@ export const ahmednagar = {
+     }
+     out.push(`Keep Sultana Chand Bibi safe${health(C)}`); return out;
+   },
+-  risks: (g) => { const T = g.task; return [T.hold > 0 && { text: `Fort lost in ${Math.ceil(Math.max(0, 22 - T.hold))}`, bad: true, more: true }, alive('Sultana Chand Bibi', mine(g, 0, 'chandbibi')[0]), T.s === 'dig' ? until('Fuse', (T.boom || FUSE) - g.time) : until('Morning', T.t1 + NIGHT - g.time)]; },
++  risks: (g) => { const T = g.task; return [T.hold > 0 && { text: `Fort lost in ${Math.ceil(Math.max(0, BREAKS[g.difficulty] - T.hold))}`, bad: true, more: true }, alive('Sultana Chand Bibi', mine(g, 0, 'chandbibi')[0]), T.s === 'dig' ? until('Fuse', (T.boom || FUSE) - g.time) : until('Morning', T.t1 + NIGHT - g.time)]; },
+ 
+   truth: '<b>What happened at Ahmadnagar:</b> in February 1596 a mine blew down a piece of wall about 25 metres long. The defenders had emptied two others. The attacks failed, and by dawn the wall stood two metres high again. Ferishta, who lived in the Deccan then, writes that Sultana Chand Bibi stood there in armour, with a veil and a drawn sword. Another writer of the time says that she refused to let elephants be placed before her as a shield. That she fired coins when the shot ran out is tradition. Both sides were hungry, and help was near. In the peace she gave up Berar and kept Ahmadnagar.',
+   ending: (g) => (g.over === 'victory' ? ['The wall stands', 'The sun came up, and there was a wall where the gap had been. Until that day they had called her Lady. Now even the enemy said Sultana.'] : [g.task.end === 'queen' ? 'Sultana Chand Bibi is wounded and carried away' : g.task.end === 'dawn' ? 'It is morning, and the gap is open' : 'They are in the fort', 'The gap stayed open, and the fort was lost. Nobody could say that Sultana Chand Bibi had not stood in it.']),

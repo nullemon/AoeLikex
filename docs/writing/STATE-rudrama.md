@@ -96,3 +96,8 @@ The slow hand used to drop every order to the old Rani and to her messenger, bec
 4. One game by mouse: start `python3 -m http.server 8123`, then `SEED=1 SPEED=1.5 SHOTS=<folder> node tools/tests/mouse_play.cjs <battle> <plan>`; for the other two legends add `ROBOT=skandagupta_play.mjs` or `ROBOT=yashodharman_play.mjs`. Three games side by side take 15 to 20 minutes.
 
 What must stay: no cart and no ox can be struck, villagers of `granaries` are untouchable, Rani Rudrama Devi is never shown being killed, no text says "you" or "your" outside speech, and the texts in the code and in the JSON files are the same word for word.
+
+
+## 27 December, second round
+
+Nine battles proved again on the main branch at 1359d288 and handed in as `tools/jobs/mends/full_<battle>.patch`; numbers and what is still open: `docs/writing/PLAY-V.md`, "Second round". Open: Diwani without riders on the roads and the crowd at Ahmednagar still win on Medium; the Army button trap waits for a decision of the main session.
