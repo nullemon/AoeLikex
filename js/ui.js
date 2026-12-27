@@ -24,6 +24,7 @@ const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman:
 const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
 // Where the villager's menu is too wide for the bar, these stand together behind one button, the first group first.
 const FOLDS = [['guard', ['lookout', 'tower', 'malik', 'wall', 'gate_x'], 'Defence', 'Defence: towers, walls and gates.'], ['royal', ['town', 'wonder'], 'Royal', 'Royal works: the Royal Hall and the great temple of your age.']];
+const EMPTY = '<i class="cmd" style="visibility:hidden" aria-hidden="true"></i>'; // a place in the bar that is kept free
 const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
 const clock = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
@@ -188,27 +189,33 @@ export class UI {
     return true;
   }
 
-  // The villager's menu where the bar has no room for every building: a group of them behind one button, and a way back.
+  // The villager's menu where the bar has no room for every building: a group of them behind one button. An open group lies over its neighbours, and its way back stands where its button stood: no building ever has a second place.
   fold(btns, [from, to], group) {
     const arg = (h) => /data-arg="([^"]*)"/.exec(h)[1], wide = (h) => (/class="cmd[^"]* wide\b/.test(h) ? 2 : 1), sum = (list) => list.reduce((n, h) => n + wide(h), 0);
-    let build = btns.slice(from, to);
+    const M = this.menu; let build = btns.slice(from, to);
     this.lettered = build.map(arg);
-    const box = this.el.cmds, css = getComputedStyle(box), gap = parseFloat(css.columnGap) || 0, col = parseFloat((css.gridAutoColumns.match(/[\d.]+/) || [])[0]);
-    if (!box.clientWidth || !col) return;
-    const room = Math.floor((box.clientWidth + gap) / (col + gap)) * css.gridTemplateRows.split(' ').length;
-    let need = sum(btns), open = null;
-    for (const [key, kinds, label, says] of FOLDS) {
-      if (need <= room) break;
-      const inside = build.filter((h) => kinds.includes(arg(h)));
-      if (inside.length < 2) continue;
-      need -= sum(inside) - 1;
-      if (this.open === key) open = inside;
-      const first = build.indexOf(inside[0]);
-      build = build.filter((h) => !inside.includes(h));
-      build.splice(first, 0, group(key, label, says, arg(inside[inside.length > 2 ? 1 : 0])));
+    if (!M.shut) { // which groups are needed is settled once, when the villagers are chosen
+      const box = this.el.cmds, css = getComputedStyle(box), gap = parseFloat(css.columnGap) || 0, col = parseFloat((css.gridAutoColumns.match(/[\d.]+/) || [])[0]);
+      if (!box.clientWidth || !col) return;
+      const room = Math.floor((box.clientWidth + gap) / (col + gap)) * css.gridTemplateRows.split(' ').length;
+      let need = sum(btns); M.shut = [];
+      for (const [key, kinds] of FOLDS) { const inside = build.filter((h) => kinds.includes(arg(h))); if (need > room && inside.length > 1) { need -= sum(inside) - 1; M.shut.push(key); } }
     }
-    if (!open) this.open = null;
-    btns.splice(from, to - from, ...(open ? [...open, group('', 'Back', 'Back to all buildings.')] : build));
+    let at = -1, open = null;
+    for (const [key, kinds, label, says] of FOLDS) {
+      if (!M.shut.includes(key)) continue;
+      const inside = build.filter((h) => kinds.includes(arg(h))), first = build.indexOf(inside[0]), it = group(key, label, says, arg(inside[inside.length > 2 ? 1 : 0]));
+      build = build.filter((h) => !inside.includes(h)); build.splice(first, 0, it);
+      if (this.open === key) { at = it; open = inside; }
+    }
+    if (open) {
+      let a = build.indexOf(at), z = a + 1, spare = -sum(open); const back = group('', 'Back', 'Close this group.');
+      while (spare < 0 && a > 0) spare += wide(build[--a]);
+      while (spare < 0 && z < build.length) spare += wide(build[z++]);
+      const after = sum(build.slice(build.indexOf(at) + 1, z)), late = []; for (let n = 0; n < after && open.length > 1;) { late.unshift(open.pop()); n += wide(late[0]); }
+      build.splice(a, z - a, ...Array(Math.max(0, spare)).fill(EMPTY), ...open, back, ...late);
+    } else this.open = null;
+    btns.splice(from, to - from, ...build);
   }
 
   act(act, arg) {
@@ -454,7 +461,7 @@ export class UI {
     // ---- command buttons
     const btns = [], vals = {};
     let menu = null; this.lettered = null;
-    const who = sel.map((e) => e.id).join(); if (who !== this.openFor) { this.openFor = who; this.open = null; }
+    const who = sel.map((e) => e.id).join(); if (who !== this.openFor) { this.openFor = who; this.open = null; } const barFor = `${who} ${innerWidth} ${innerHeight}`; if (this.menu?.of !== barFor) this.menu = { of: barFor, all: new Map(), shut: null }; // all: the buildings in the order of their places, and whether each is a wide button
     const btn = (act, arg, img, label, hint, cls = '', cost = null, lock = '') =>
       btns.push(`<button class="cmd ${cls}${cost && (AGES[arg.slice(3)] || cost.food > 999) ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}"${lock ? ' aria-disabled="true"' : ''} type="button" data-act="${act}" data-arg="${arg || ''}" data-name="${esc(label)}" data-hint="${esc(hint)}" aria-label="${esc(hint.startsWith(label) ? hint : label + '. ' + hint)}">` +
         img + `<span>${esc(cost && !AGES[arg.slice(3)] ? brief(label) : label)}${lock ? `<em class="lock">${lock}</em>` : ''}${cost ? costTag(cost, g.players[0].res) : ''}</span></button>`);
@@ -471,17 +478,18 @@ export class UI {
       btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');
     } else if (mine && first.kind === 'unit') {
       const units = sel.filter((e) => e.kind === 'unit');
-      const shelter = () => { if (units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && !b.def.boat && g.shelters(b))) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall, tower or house. A right click on one does the same. There they get well. From a hall or tower more arrows fly.', 'plate'); };
-      const narrow = innerWidth < 561; if (narrow) shelter(); // on an upright phone it is seen without a swipe
+      const shelter = () => { const on = units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && !b.def.boat && g.shelters(b)); if (on) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall, tower or house. A right click on one does the same. There they get well. From a hall or tower more arrows fly.', 'plate'); return on; };
+      const narrow = innerWidth < 561, M = this.menu; if (narrow && M.front !== false) { M.front = shelter() || !!M.front; if (M.front && !btns.length) btns.push(EMPTY); } // on an upright phone it is seen without a swipe, and what stands behind it stays where it is
       if (units.every((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) { // with soldiers among them the orders of the army stand here: both have no room beside each other
         const homeless = g.homes() && !g.active.some((e) => e.type === 'town' && e.owner === 0 && !e.dead); // his hall has fallen: a new one stands first
         const start = btns.length;
-        for (const t of homeless ? ['town', ...BUILD_MENU.filter((k) => k !== 'town')] : BUILD_MENU) {
+        const places = this.menu.all, order = homeless ? ['town', ...BUILD_MENU.filter((k) => k !== 'town')] : BUILD_MENU; // whatever opens later comes at the end, and nothing changes its place
+        for (const t of [...places.keys(), ...order.filter((k) => !places.has(k))]) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = g.costFor(0, t);
-          if ((g.mission && g.mission.builds && !g.mission.builds.includes(t) && t !== 'town') || (ageOf(d, g.mission) > age && (g.mission || !soon(d))) || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (d.wharf && !navigable(g)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) continue;
+          if ((g.mission && g.mission.builds && !g.mission.builds.includes(t) && t !== 'town') || (ageOf(d, g.mission) > age && (g.mission || !soon(d))) || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (d.wharf && !navigable(g)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) { if (places.has(t)) btns.push(EMPTY.replace('cmd', places.get(t) ? 'cmd wide' : 'cmd').replace('<i ', `<i data-arg="${t}" `)); continue; }
           const gone = taken(g, 0, t); // it cannot be built now: the button says why
-          if (gone) { btns.push(`<button class="cmd wide poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${broad(t, age)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
-          const shut = soon(d); btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, (shut ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0) ? ' glows' : ''), cost, shut);
+          if (gone) { if (!places.has(t)) places.set(t, true); btns.push(`<button class="cmd${places.get(t) ? ' wide' : ''} poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${places.get(t) ? broad(t, age) : pic('building', t)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
+          const shut = soon(d); btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, (shut ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0) ? ' glows' : ''), cost, shut); if (!places.has(t)) places.set(t, cost.food > 999);
         }
         menu = [start, btns.length];
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
@@ -507,7 +515,7 @@ export class UI {
         hint = hint || (v.drawFront ? 'Draw the front: hold the right button and draw the line they are to stand on.' : v.mode === 'guard' ? 'Guard: click one of your own people, a building or a place.' : v.mode === 'patrol' ? 'Patrol: click where they are to go and come back from.' : v.amove ? 'Attack-move: choose where to march.' : (matchMedia('(pointer: coarse)').matches ? 'Soldiers: tap where to march, or an enemy to attack.' : 'Soldiers: right click where to march, or on an enemy to attack.') + (men.length < units.length ? ' To build, choose villagers alone.' : ''));
       }
       if (units.some((u) => u.def.boat && u.guests && u.guests.length)) btn('out', '', ico('out'), 'Go ashore', 'The men on board step onto the bank. Or send the boat to a place on land.', 'plate on');
-      if (!narrow) shelter();
+      if (!narrow || !M.front) shelter();
       btn('stop', '', ico('stop'), 'Stop', 'Stop what they are doing (X)', 'plate');
       btn('delete', '', ico('dismiss'), 'Dismiss', 'Remove the selected units (Delete)', 'plate danger');
       if (menu && roomy) this.fold(btns, menu, (key, label, says, kind) => { btn('group', key, key ? pic('building', kind) : ico('cancel'), label, says, key ? 'more' : 'plate'); return btns.pop(); });

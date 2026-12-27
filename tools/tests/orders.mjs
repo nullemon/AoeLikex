@@ -9,7 +9,7 @@ const MIX = [['spearman', 20], ['swordsman', 12], ['archer', 14], ['horseman', 8
 const KINDS = Object.keys(FORMS);
 
 // A game with a bare field of w by h tiles; gives the game and the corner of the field.
-function fieldGame(w, h, seed = 3) {
+function fieldGame(w, h, seed = 1) {
   const g = new Game({ seed, size: 128, herds: false }), N = g.map.size; let best = null, low = 1e9; for (const m of g.ents.filter((e) => e.type === 'mill')) g.kill(m); g.ents = g.ents.filter((e) => !e.dead); // its fields were measured before there was a mill
   for (let j = 4; j < N - h - 4; j += 3) for (let i = 4; i < N - w - 4; i += 3) {
     let bad = 0;

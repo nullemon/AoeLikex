@@ -50,20 +50,21 @@ export function arrive(g, u, far) {
 }
 
 // He has come to a tree, a rock or a building and can work: true, as soon as he stands on ground of his own there. Until then he walks on to it.
-export function atWork(g, u, o, t, dt) {
+export function atWork(g, u, o, t, dt, rows = 1, reach = 0.48) {
   if (o.at === t.id) return true;
   if (o.spot && o.spot.of !== t.id) o.spot = null;
-  if (!o.spot) { o.spot = free(g, u, u.x, u.y) ? null : round(g, u, t); if (!o.spot) { o.at = t.id; return true; } g.pathTo(u, { ...o.spot }); if (u.short) { o.spot = null; o.at = t.id; return true; } u.place = { ...o.spot }; }
+  if (!o.spot) { o.spot = free(g, u, u.x, u.y) ? null : round(g, u, t, rows, reach); if (!o.spot) { o.at = t.id; return true; } g.pathTo(u, { ...o.spot }); if (u.short) { o.spot = null; o.at = t.id; return true; } u.place = { ...o.spot }; }
   if (!g.walk(u, dt, o.spot)) return false;
   o.spot = null; o.at = t.id; return true;
 }
-// Free ground round a thing, near enough to work at it: the shortest way round from where he is.
-function round(g, u, t) {
-  const w = (t.w || t.size || 1) / 2 + 0.36, h = (t.h || t.size || 1) / 2 + 0.36, all = 4 * (w + h), who = via(u), list = taken(g, u, t.x, t.y, Math.max(w, h)); let best = null, low = 1e9;
-  for (const part of [1, 0.75]) {
+// Free ground round a thing, near enough to work at it: the shortest way round from where he is. rows: with so many rows behind each other, for soldiers who break a house; the first that has room is taken.
+function round(g, u, t, rows, reach) {
+  const who = via(u), wide = (t.w || t.size || 1) / 2, high = (t.h || t.size || 1) / 2, first = Math.max(0.36, rows > 1 ? u.def.radius : 0), step = apart(g, u, u) * SNUG, list = taken(g, u, t.x, t.y, Math.max(wide, high) + first + step * (rows - 1)); let best = null, low = 1e9;
+  for (const part of rows > 1 ? [1, 0.75, 0.5] : [1, 0.75]) for (let row = 0; row < rows; row++) {
+    const w = wide + first + row * step, h = high + first + row * step, all = 4 * (w + h);
     for (let s = 0, n = Math.ceil(all / 0.18); s < n; s++) {
       let k = (s / n) * all, x, y; if (k < 2 * w) { x = k - w; y = -h; } else if ((k -= 2 * w) < 2 * h) { x = w; y = k - h; } else if ((k -= 2 * h) < 2 * w) { x = w - k; y = h; } else { x = -w; y = h - (k - 2 * w); }
-      x += t.x; y += t.y; const c = Math.hypot(x - u.x, y - u.y); if (c < low && g.map.passableAt(x, y, who) && g.dist({ ...u, x, y }, t) <= 0.48 && open(list, x, y, part)) { low = c; best = { x, y, of: t.id }; }
+      x += t.x; y += t.y; const c = Math.hypot(x - u.x, y - u.y); if (c < low && g.map.passableAt(x, y, who) && g.dist({ ...u, x, y }, t) <= reach && open(list, x, y, part)) { low = c; best = { x, y, of: t.id }; }
     }
     if (best) return best;
   }

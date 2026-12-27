@@ -55,6 +55,7 @@ export function frieze(lines, slots = 11) { // for each side `slots` times { f: 
   const top = Math.max(1, ...lines.flat()), N = Math.max(...lines.map((l) => l.length));
   return lines.map((l) => Array.from({ length: slots }, (_, k) => { const a = Math.floor(k * N / slots), part = l.slice(a, Math.max(a + 1, Math.floor((k + 1) * N / slots))), f = part.reduce((q, v) => q + v, 0) / Math.max(1, part.length) / top; return { f, kind: f <= 0.02 ? null : f > 0.66 ? 'elephant' : f > 0.33 ? 'horse' : 'man' }; }));
 }
+const SIZES = 'A man stands for a weak army, a horse for a middling one, an elephant for a strong one. The figures do not count men, horses or elephants.'; // the hover text of the frieze
 const fine = () => (innerWidth > 1920 || devicePixelRatio > 1 ? '_2x' : ''); // the larger picture where it can be seen
 // css/end.css gives side2 the green and side3 the yellow; the names (INKS) are yellow for the third side and green for the fourth.
 const relief = (kind, n, style = '') => `<img class="side${[0, 1, 3, 2][n] ?? n}" src="${stamped(`assets/${NAME}/${kind}_${n === 1 ? 'b' : 'a'}${fine()}.webp`)}" alt=""${style && ` style="${style}"`}>`;
@@ -62,7 +63,7 @@ function strength(A) {
   const span = Math.max(1, A.time - A.from), marks = A.battle ? [] : A.ages.flatMap((l, n) => l.filter((q) => q[1] > A.from).map(([age, t]) => ({ n, age, x: (t - A.from) / span * 100 }))).sort((a, b) => a.x - b.x);
   marks.forEach((m, k) => { m.x = Math.max(m.x, k ? marks[k - 1].x + 4 : 9); }); for (let k = marks.length - 1, x = 91; k >= 0; k--, x -= 4) marks[k].x = Math.min(marks[k].x, x); // never one on the other
   const time = `<div class="hours"><i>${clock(A.from)}</i>${marks.map((m) => `<b style="left:${m.x.toFixed(1)}%;color:${ink(m.n)}" title="${esc(A.names[m.n])}: ${AGES[m.age].name}">${AGES[m.age].roman}</b>`).join('')}<i>${clock(A.time)}</i></div>`;
-  return frieze(A.curves.might).map((l, n) => { const top = Math.max(...l.map((q) => q.f)); return `<div class="march">${l.map((q) => `<span${q.f === top && l.some((o) => o.f < top) ? ` class="most" title="${esc(A.names[n])} was strongest here"` : ''}>${q.kind ? relief(q.kind, n, `--tall:${TALL[q.kind]};--f:${(0.8 + 0.2 * q.f).toFixed(2)}`) : ''}</span>`).join('')}</div>`; }).join(time);
+  return frieze(A.curves.might).map((l, n) => { const top = Math.max(...l.map((q) => q.f)); return `<div class="march">${l.map((q) => `<span${q.f === top && l.some((o) => o.f < top) ? ` class="most" title="The army of ${esc(A.names[n])} was strongest here. ${SIZES}"` : ''}>${q.kind ? relief(q.kind, n, `--tall:${TALL[q.kind]};--f:${(0.8 + 0.2 * q.f).toFixed(2)}`) : ''}</span>`).join('')}</div>`; }).join(time);
 }
 
 // The figure of an arm.
@@ -84,7 +85,7 @@ export function statistics(app, g, reached) {
   const lead = A.leaders.slice(0, 2).map((l) => `<div class="leader"><img data-pic="unit:${l.type}:0" alt=""><p><b>${esc(l.name)}</b><span>${l.out ? 'Badly wounded and carried away' : l.now >= 0.995 ? ((l.low ?? 1) < 0.9 ? 'Wounded, and well again' : 'Came through unhurt') : l.now >= 0.6 ? 'Lightly wounded' : l.now >= 0.3 ? 'Wounded' : 'Badly wounded, but still on the field'}</span></p></div>`).join('');
   const about = [`Time ${clock(A.time)}`, `Level ${LEVEL_NAME[g.difficulty] || ''}`, A.from > 5 ? `Counted from ${clock(A.from)} on, goods from the beginning: the match was saved by an earlier version of the game` : null].filter(Boolean).map(esc).join(' \u00b7 ');
   const words = stronger(A.names, A.curves.might, A.step, A.from, A.time);
-  const might = words ? `<section class="row strength"><h4 class="over">Strength of the armies</h4>${who()}<div class="frieze" role="img" aria-label="Strength of the armies over time. ${esc(words)}">${strength(A)}</div><p class="words">${esc(words)}</p></section>` : '';
+  const might = words ? `<section class="row strength"><h4 class="over">Strength of the armies</h4>${who()}<div class="frieze" role="img" title="From the beginning on the left to the end on the right. ${SIZES}" aria-label="Strength of the armies over time. ${esc(words)}">${strength(A)}</div><p class="words">${esc(words)}</p></section>` : '';
   const quiet = g.mission && g.mission.quiet && g.over === 'victory' ? `<section class="dead"><h3>The dead on both sides</h3><p>${many(g.tally.sides.reduce((n, q) => n + sum(q.lost), 0))}</p></section>` : ''; // Kalinga: nothing is weighed against anything there
   const at = $('end-tally'); at.dataset.sides = A.names.length;
   at.innerHTML = `<section class="head">${g.mission ? `<div><h3>${esc(g.mission.title)}</h3>${reached && reached !== g.mission.title ? `<p>${esc(reached)}</p>` : ''}<p>${about}</p></div>${lead ? `<div class="leaders">${lead}</div>` : ''}` : `<p>${about}</p>`}</section>${quiet || figures.join('') + kinds + might}`;

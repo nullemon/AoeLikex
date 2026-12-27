@@ -45,13 +45,24 @@ export function goOn(g, V, title, won, K = {}) {
   const many = fighters(g).filter((u) => !g.visibleAt(u.x, u.y)), keep = Math.round(Math.max(P.least * 1.5, strong(g) * P.camp * 1.5)); if (many.length > keep) { // sure of the country, he sends a part of his army home: a player who has just lost his own can come back
     for (const u of many.slice(keep)) leave(g, u); g.ents = g.ents.filter((e) => { if (e.dead && e.kind === 'unit') g.byId.delete(e.id); return !(e.dead && e.kind === 'unit'); }); }
   for (const u of g.active) if (u.owner === 1 && u.kind === 'unit' && !u.dead && !u.fled && !u.base) { // whoever is left of him goes back to the nearest camp, without fighting on the way
-    if (u.type === 'villager' || u.def.boat || u.def.passive) continue; const C = S.camps.reduce((b, c) => (!b || far(c.at, u) < far(b.at, u) ? c : b), null); u.order = null; u.path = null; delete u.post; u.called = 0; if (u.def.hero && C) { u.base = C.base; u.post = { x: C.at.x, y: C.at.y }; } if (C) g.cmdMove([u], C.at.x + (u.id % 9) - 4, C.at.y + (u.id % 6), false);
+    if (u.type === 'villager' || u.def.boat || u.def.passive) continue; const C = S.camps.reduce((b, c) => (!b || far(c.at, u) < far(b.at, u) ? c : b), null); u.order = null; u.path = null; delete u.post; u.called = 0; if (u.def.hero && C) lodge(u, C); if (C) g.cmdMove([u], C.at.x + (u.id % 9) - 4, C.at.y + (u.id % 6), false);
   }
   unbar(g, h, S); toHall(g); for (const r in GIFT) g.players[0].res[r] += Math.round(GIFT[r] * (won ? 1 : 0.7) * (P.gift || 1)); // so that nobody stands there without a way to go on
   if (won) say(g, `${news(why, title)}The field is yours, and the first battle is won! But the enemy falls back to his camps and will come again.`);
   else say(g, `${title}. But the war is not lost: the fight goes on.`, true);
   say(g, S.all ? `He holds ${S.all === 1 ? 'one camp' : `${S.all} camps`} in this country. Break the main house of every camp. His next attack comes in ${clock(P.rest)}: build and train now.` : `In ${clock(P.rest)} he attacks. Build and train soldiers, and drive all of them off.`, false, S.camps[0] && S.camps[0].at);
   for (const C of S.camps) { show(g, C.at); ping(g, C.at); }
+}
+// A leader of the enemy lives in this camp from now on. firm: he keeps his place beside the main house and rides at nobody who is far off, or he would go to and fro without end; when the camp is in danger he fights with the others.
+function lodge(u, C) { u.base = C.base; u.post = { x: C.at.x, y: C.at.y }; u.firm = 1; }
+// Whoever is wounded or was beaten in the first battle goes home, to the nearest camp, and leaves the field there or as soon as nobody sees it. Guns, carts and all that a battle has set down stay.
+function rout(g, S) {
+  let n = 0; for (const u of g.active) {
+    if (u.kind !== 'unit' || u.owner !== 1 || !u.fled || u.dead || u.housed || u.prize || u.machine || u.def.unarmed || u.def.boat || !['inf', 'archer', 'cav'].includes(u.def.cls)) continue;
+    const C = S.camps.filter((c) => !c.fell).sort((a, b) => far(a.at, u) - far(b.at, u))[0];
+    if (!g.visibleAt(u.x, u.y) || (C && far(C.at, u) < 5)) { leave(g, u); g.byId.delete(u.id); n++; } else if (!u.order && C) g.cmdMove([u], C.at.x, C.at.y, false);
+  }
+  if (n) g.ents = g.ents.filter((e) => !(e.dead && e.kind === 'unit' && e.fled && e.owner === 1));
 }
 // Walls that were given up in the first battle cannot be struck any more, and a camp may lie behind them: their gates stand open now. Is there still no way to a camp, he mans the walls again, and they can be broken.
 function unbar(g, h, S) {
@@ -81,7 +92,7 @@ export function war(g, V) {
     if (!g.ents.some((e) => e.kind === 'node' && e.res === 'iron' && !e.dead && far(e, h) < 32)) { p.res.iron += 260; say(g, 'Merchants of the country bring 260 gold for the defence of the village.', false, h); } }
   for (const C of S.camps) if (!C.fell) { if (C.base > 1 ? !keepPost(g, C) : !stands(g, C)) fall(g, S, C); }
   if (S.second && g.time > S.second) second(g, S, h || to0(g));
-  relief(g, S);
+  relief(g, S); rout(g, S);
   if (worn(g) < 0.9 && !S.worn) { S.worn = 1; say(g, 'The scouts say: the enemy is running short of men and food. His camps are weaker now. This is the time to strike!'); }
   const refill = Math.round((P.least + P.camp * strong(g)) * worn(g)); if (F0(g)) F0(g).n = refill; for (const C of S.camps) C.n = Math.round(refill * (1 + 0.33 * (S.army - 1))); // whoever has lost his army finds the camps weaker, too: no new men take the places of those who fell there
   if (worn(g) < 0.9 && Math.floor(g.time) % 12 === 0) for (const C of S.camps) if (!C.fell) { const men = g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.hero), u = men.length > C.n && men.find((e) => !g.visibleAt(e.x, e.y)); if (u) { leave(g, u); g.byId.delete(u.id); g.ents = g.ents.filter((e) => e !== u); } } // and some of his men go home by night
@@ -120,7 +131,7 @@ function second(g, S, h) {
 // The main house is down: the camp is taken. Its people run to the next one, and nobody has to be searched for.
 function fall(g, S, C) {
   C.fell = 1; S.fell++; const next = S.camps.filter((c) => !c.fell).sort((a, b) => far(a.at, C.at) - far(b.at, C.at))[0], P = plan(g);
-  for (const u of g.active) if (u.base === C.base && u.kind === 'unit' && !u.dead) { if (!next || u.type === 'villager') { leave(g, u); continue; } u.base = 0; delete u.post; u.order = null; u.path = null; g.cmdMove([u], next.at.x + (u.id % 7) - 3, next.at.y + (u.id % 5), false); }
+  for (const u of g.active) if (u.base === C.base && u.kind === 'unit' && !u.dead) { if (!next || u.type === 'villager') { leave(g, u); continue; } u.base = 0; delete u.post; if (u.def.hero) lodge(u, next); u.order = null; u.path = null; g.cmdMove([u], next.at.x + (u.id % 7) - 3, next.at.y + (u.id % 5), false); }
   g.ents = g.ents.filter((e) => { if (e.dead && e.kind === 'unit' && e.base === C.base) g.byId.delete(e.id); return !(e.dead && e.kind === 'unit' && e.base === C.base); });
   const booty = { food: 300, wood: 300, stone: 100, iron: 250 }; for (const r in booty) g.players[0].res[r] += booty[r]; if (!next) { if (g.time < LONG && S.army < ARMIES) { S.second = g.time + BREAK; say(g, `${big(C.name)} has fallen! Its stores are yours. But the scouts see the ${NTH[S.army + 1]} army of the enemy on its way: it is here in ${clock(BREAK)}. Build and train.`, false, C.at); } return; }
   S.next = Math.max(S.next, g.time + P.gap * 0.6); S.wave += 1; // he is angry: the next attack is larger

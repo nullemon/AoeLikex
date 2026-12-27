@@ -1,5 +1,5 @@
 // Entry point: loads art, starts a match, runs the game loop and the menus.
-import { hoard, SIGNS } from './fresh.js';
+import { hoard, SIGNS, later, owe, flow } from './fresh.js';
 import { kindOf } from './sprites.js';
 import { volumePanel } from './volume.js';
 import { Game } from './game.js';
@@ -28,7 +28,7 @@ import { statistics, leaf, endpage } from './endpage.js';
 import { Story } from './story.js';
 import { SingleView } from './singleview.js';
 import { RIVALS } from './rivals.js';
-import { titleScene } from './title.js';
+import { titleScene, stands } from './title.js';
 import { Intro } from './intro.js';
 import { MISSIONS, summon, find } from './campaigns.js';
 import { chooser, comeBack, afterBattle, letGo, goneText, plateWord } from './chapters.js';
@@ -444,9 +444,12 @@ const begin = (saved) => {
     app.told.add(app.play); app.audio.start(); app.sprites.busy = false; app.sprites.bring(find(app.play)?.campaign.id); app.story.play(['before_' + app.play]).then((r) => (r === 'back' ? (app.cover(false), app.told.delete(app.play), app.retell()) : begin(saved))); return; // Back: the sheet with the battles again
   }
   app.audio.start(); const mine = app.laying = {}; // the laying out keeps the computer busy: first the lamp must be on the screen
-  const go = () => { if (app.laying !== mine) return; app.laying = null; try { lay(saved); } catch (e) { app.cover(false); throw e; } };
+  const now = () => { if (app.laying !== mine) return; app.laying = null; try { lay(saved); } catch (e) { app.cover(false); throw e; } };
+  let gone = false; const go = () => { if (gone || app.laying !== mine) return; gone = true; const land = app.sprites.land((n, all) => { if (app.laying === mine) app.far('The land is being laid out.', n, all); }); if (land) land.then(now, (e) => { if (app.laying === mine) { app.laying = null; unmade(e); } }); else now(); }; // who presses early waits here for what follows behind the start screen
   requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 400); // the second for a page nobody looks at
 };
+// A picture that every match needs could not be had: back to the start screen, with the line and the button that load again.
+const unmade = (e) => { console.warn(e); app.cover(false); app.saves.say?.('The battle could not be fetched. Try again.'); $('loading').hidden = false; $('loading').classList.add('lost'); };
 app.first = new FirstSteps(app, () => begin());
 const lay = (saved) => {
   const before = app.game;
@@ -523,14 +526,15 @@ chooser(app); endpage();
 document.querySelector('[data-play=""]').addEventListener('click', tale);
 let slow = 0, failed = false; const lost = () => { clearTimeout(slow); $('loading').classList.add('lost'); }, hope = () => { if (failed) return; clearTimeout(slow); $('loading').classList.remove('lost'); slow = setTimeout(lost, 60000); }; // a line and a button that loads again: a file did not arrive, or nothing at all has for a minute
 hope();
-hoard(SIGNS); app.sprites.load((p) => { hope(); $('load-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
+for (const url of SIGNS) owe(later(5, () => hoard([url]))); const plain = new URLSearchParams(location.search).has('plain'); // ?plain: the older start screen, a village that needs everything at once
+app.sprites.load((p) => { hope(); $('load-bar').style.width = Math.round(p * 100) + '%'; }).then(() => (plain ? app.sprites.land() : 0)).then(() => {
   clearTimeout(slow);
   $('loading').hidden = true;
   $('btn-start').disabled = $('btn-on').disabled = false;
   $('btn-start').textContent = plateWord();
   $('btn-continue').hidden = !kept && !$('btn-continue').textContent;
   requestAnimationFrame((t) => app.frame(t));
-  titleScene(app);
+  titleScene(app); stands.then(() => flow(3)); // now the rest, quietly
 }).catch((err) => {
   failed = true; console.warn(err); lost();
 });

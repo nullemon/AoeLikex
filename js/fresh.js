@@ -14,11 +14,25 @@ async function get(url, n, more) {
   return r;
 }
 export const fresh = (url, more) => again((n) => get(url, n, more)); // more: { priority: 'low' } for what can wait
-export const freshJson = (url) => again((n) => get(url, n).then((r) => r.json()));
-export const freshBytes = (url) => again((n) => get(url, n).then((r) => r.arrayBuffer()));
-export const freshImage = (url) => again((n) => picture(url, n));
-async function picture(url, n) {
-  const at = URL.createObjectURL(await (await get(url, n)).blob());
+export const freshJson = (url, more) => again((n) => get(url, n, more).then((r) => r.json()));
+export const freshBytes = (url, more) => again((n) => get(url, n, more).then((r) => r.arrayBuffer()));
+export const freshImage = (url, more) => again((n) => picture(url, n, more));
+// The line behind the start screen: what only a match needs. Nothing in it is fetched before the start screen stands (flow, js/main.js); then a few at a time, by their turn: 1 the ground, 2 the houses of the
+// first age, rocks and trees, 3 villagers, 4 animals, grass, weather and small things, 5 the houses of later ages and the signs on the buttons. Whoever begins a match earlier waits behind the lamp until all of
+// it is there, and then it comes faster (laid): a match without the sheet of the sheep would have no sheep in it, not even later.
+const line = [], owed = []; let wide = 0, busy = 0, asked = 0, come = 0, heard = null;
+const pull = () => { while (busy < wide && line.length) { let k = 0; for (let n = 1; n < line.length; n++) if (line[n].turn < line[k].turn) k = n; const q = line.splice(k, 1)[0]; busy++; q.run(wide > 4 ? undefined : { priority: 'low' }).then(q.ok, q.no).finally(() => { busy--; come++; heard?.(come, asked); pull(); }); } };
+export const later = (turn, run) => new Promise((ok, no) => { asked++; line.push({ turn, run: async (more) => run(more), ok, no }); pull(); });
+export const owe = (p) => { owed.push(p); return p; }; // a match waits for this too
+export const flow = (n) => { wide = Math.max(wide, n); pull(); };
+export const lain = () => Promise.allSettled(owed); // all of it has come, or could not be had
+// The same in a hurry. told(ready, all): how far it is. Fails when nothing at all has come for a minute.
+export async function laid(told) {
+  let slow = 0, no; const stuck = new Promise((_, bad) => { no = bad; }), hope = () => { clearTimeout(slow); slow = setTimeout(() => no(new Error('Nothing comes any more')), 60000); };
+  heard = (n, all) => { hope(); told?.(n, all); }; hope(); if (come < asked) told?.(come, asked); flow(8); try { await Promise.race([lain(), stuck]); } finally { clearTimeout(slow); heard = null; wide = 3; }
+}
+async function picture(url, n, more) {
+  const at = URL.createObjectURL(await (await get(url, n, more)).blob());
   try { return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Could not load ' + url)); i.src = at; }); } finally { URL.revokeObjectURL(at); }
 }
 

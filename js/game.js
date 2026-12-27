@@ -37,7 +37,7 @@ const TOWN = 34; // so far from the hall reaches the town that idle soldiers gua
 const LEASH = 4, ROAM = 10, STEP = 6; // steps a leader of the player goes from his place by himself; and his men, in a battle: whoever has no order goes no further after an enemy, and then back
 export const WALK = 0.8; // everybody on land goes a little slower than the figures in js/data.js say (the owner's wish, 27 December: calmer steps); boats, carts and heavy engines as they were
 export const PLENTY = 600; // so much of a good in store: whoever finds no more of it takes other work by himself; with less the player is called, for he has to decide where it shall come from
-const BUSY = 15000; // so many tiles are searched for ways in one step before whoever is still to set out waits for the next one: a large troop sent off at once is spread over a few steps
+const BUSY = 5000; // so much is searched for ways in one step, counted in tiles (js/map.js work), before whoever is still to set out waits for the next one: a large troop sent off at once is spread over a few steps
 export class Game {
   static wide = 0.68; // men stand closer than when the reach of cannon balls and elephants (`splash`) was measured: the reach shrinks with it, so that a blow still meets as many of them
   static room = 0.72; // how far soldiers of one side stand apart, in parts of the sum of their `space` (js/data.js): shoulder to shoulder, as the owner wishes
@@ -832,6 +832,7 @@ export class Game {
   walk(u, dt, goal, refresh) {
     const o = u.order;
     if (o && o.hold > 0) { o.hold -= dt; this.setAnim(u, 'idle'); return false; } // nowhere to go just now: do not search for a way every moment
+    if (!u.path && this.map.work > BUSY) return false; // he sets out a blink later
     if (!u.path || refresh) this.pathTo(u, goal);
     this.setAnim(u, 'walk');
     const end = this.follow(u, dt);
@@ -995,7 +996,9 @@ export class Game {
     }
     const d = this.dist(u, t), far = range(this.players[u.owner], u.def);
     const duel = t.kind === 'unit' && u.def.cls !== 'villager' && !u.firm && !u.machine && !o.breach, stands = !u.path && (u.anim === 'attack' || u.anim === 'guard');
-    if (d <= far + (stands ? 0.3 : 0.05) && (!duel || stands || this.roomAt(u, u.x, u.y, u.berth && u.berth.tight ? 0.6 : u.def.projectile || t.path ? 0.8 : 0.9, true) || (o.tight && u.def.projectile))) { // who has begun to fight stays where he is, though the other moves a little
+    const press = t.kind === 'building' && !t.def.line && !t.def.door && !u.def.projectile && !u.machine && !u.firm && !o.breach; // round a house or a tent everybody stands on ground of his own, up to three rows deep, and strikes from there: nobody on top of another
+    if (press && (o.spot || (d <= far + 0.05 && o.at !== t.id)) && !room.atWork(this, u, o, t, dt, 3, far + 0.9)) return;
+    if (d <= (press && o.at === t.id ? far + 0.95 : far + (stands ? 0.3 : 0.05)) && (!duel || stands || this.roomAt(u, u.x, u.y, u.berth && u.berth.tight ? 0.6 : u.def.projectile || t.path ? 0.8 : 0.9, true) || (o.tight && u.def.projectile))) { // who has begun to fight stays where he is, though the other moves a little
       u.path = null;
       this.face(u, t.x - u.x, t.y - u.y);
       if (u.cooldown <= 0) {
@@ -1038,7 +1041,7 @@ export class Game {
     }
     u.berth = null;
     if (u.short && u.repathT > 0 && u.path && u.pathI >= u.path.length && !(o.hold > 0) && !t.path) { this.setAnim(u, 'idle'); this.face(u, t.x - u.x, t.y - u.y); return; } // he stands at the end of a way that leads no further: a pause before he looks again
-    if (!(o.hold > 0) && (u.repathT <= 0 || !u.path || u.pathI >= u.path.length)) {
+    if (!(o.hold > 0) && (u.repathT <= 0 || !u.path || u.pathI >= u.path.length) && !(this.map.work > BUSY)) {
       u.repathT = 0.5 + this.rnd() * 0.4;
       if (o.breach) { // others crowd round the same spot: any piece of the wall within reach will do
         const r = Math.ceil(u.def.range), i = Math.floor(u.x), j = Math.floor(u.y);

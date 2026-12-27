@@ -97,8 +97,8 @@ async function trace(url) {
   return new Sheet(w, h, points, w, 0, new Uint8ClampedArray(list.buffer));
 }
 
-export async function openSheet(url) {
-  const file = await freshBytes(url); let s = null;
+export async function openSheet(url, more) {
+  const file = await freshBytes(url, more); let s = null;
   try { s = await unpack(file); } catch (e) { /* then the browser's own way */ }
   return s || trace(url);
 }

@@ -2,7 +2,7 @@
 // Pictures: tools/blender/tower_men.py. The men are drawn over the tower, each without what the tower hides of him.
 // Nothing here changes the game: when they draw is read from the tower's own cooldown.
 import { TILE_W, TILE_H, PLAYERS, volleyOf, reachOf } from './data.js';
-import { freshJson, freshImage } from './fresh.js';
+import { freshJson, freshImage, later, owe } from './fresh.js';
 import { muzzle } from './fortworks.js';
 
 const BASE = 'assets/sprites/', HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2;
@@ -24,8 +24,8 @@ export class TowerMen {
   constructor(sprites) {
     this.sprites = sprites; this.m = null; this.state = new WeakMap(); this.made = new Map();
     if (typeof Image === 'undefined') return;
-    Promise.all([freshJson(BASE + 'towermen.json'), freshImage(BASE + 'towerfront.png'), sprites.open('towermen.png', true)])
-      .then(([m, front]) => { this.front = front; this.m = m; }).catch(() => { /* the towers shoot on without them */ });
+    owe(Promise.all([later(4, (more) => freshJson(BASE + 'towermen.json', more)), later(4, (more) => freshImage(BASE + 'towerfront.png', more)), later(4, (more) => sprites.open('towermen.png', true, more))])
+      .then(([m, front]) => { this.front = front; this.m = m; }).catch(() => { /* the towers shoot on without them */ }));
   }
   ageOf(e) { return Math.min(4, this.sprites.ages[e.owner] || 1); }
   harm(e) { const part = e.hp / e.maxHp; return part < 0.33 ? 2 : part < 0.66 ? 1 : 0; }

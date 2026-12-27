@@ -156,10 +156,11 @@ export class Maker {
 
   // ------------------------------------------------------------ a map is laid on the table
   async region(key, size) {
-    this.app.cover(true); this.close(); await new Promise((ok) => setTimeout(ok, 60)); let s; try { const g = new Game({ seed: 1 + Math.floor(Math.random() * 1e6), size, place: key }); s = O.fromGame(g.map, key, g.ents); s.name = COUNTRY[key] || 'My map'; } catch (e) { console.error(e); this.app.cover(false); this.ask('That did not work', 'Please try again.', ['Good', () => this.show()]); return; } await this.begin(s);
+    this.app.cover(true); this.close(); await new Promise((ok) => setTimeout(ok, 60)); let s; try { await this.land(); const g = new Game({ seed: 1 + Math.floor(Math.random() * 1e6), size, place: key }); s = O.fromGame(g.map, key, g.ents); s.name = COUNTRY[key] || 'My map'; } catch (e) { console.error(e); this.app.cover(false); this.ask('That did not work', 'Please try again.', ['Good', () => this.show()]); return; } await this.begin(s);
   }
+  land() { return this.app.sprites.land((n, all) => this.app.far('The land is being laid out.', n, all)); } // whoever opens the builder at once waits for the pictures that follow behind the start screen (js/sprites.js)
   async begin(S, id = null) {
-    const { app, R } = this; app.cover(true); this.close(); cancelAnimationFrame(this.raf); await new Promise((ok) => setTimeout(ok, 60)); this.lend();
+    const { app, R } = this; app.cover(true); this.close(); cancelAnimationFrame(this.raf); await new Promise((ok) => setTimeout(ok, 60)); try { await this.land(); } catch (e) { console.error(e); app.cover(false); this.ask('That did not work', 'Please try again.', ['Good', () => { if (!this.S) this.show(); }]); return; } this.lend();
     this.S = S; this.id = id; this.changed = false; this.past = []; this.future = []; this.wet.clear(); this.stroke = null; this.box.classList.add('on'); document.body.dataset.trim = 1;
     const G = this.G = new Game({ ownMap: O.write(S), saved: { luck: 1 } }), map = G.map; for (const o of map.nodes) G.addNode(o.type, o.i, o.j); G.revealAll(); G.players[0].visible.fill(1); G.fogVersion = (G.fogVersion || 0) + 1; // the whole land in full daylight
      map.land.roads = S.roads; map.land.read = null; this.lives = JSON.stringify([S.sights, S.herds]); this.herds();

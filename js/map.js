@@ -24,6 +24,7 @@ export function shape(size, battle) {
 const HERD = 1.05; // tiles round an animal that lies in the water which boats keep clear of
 export class GameMap {
   constructor(area, seed, land, battle = false, alone = false) { // alone: the field of a battle without the country round it, for js/bigland.js
+    this.work = 0;
     if (typeof land === 'string') { if (!LANDS[land]) throw new Error(`the land ${land} has not been fetched: import js/lands/${land}.js first`); land = LANDS[land]; }
     const far = !alone && land && land.real && (land.far || (battle && land.bare)), { W, H, N: size } = far ? far : land && land.real ? land : shape(area, battle); // bare: a land that has not been given its wide country yet // real country brings its own measures: js/lands.js
     this.land = land || {}; this.area = area; this.battle = battle; this.W = W; this.H = H;
@@ -259,9 +260,9 @@ export class GameMap {
       const t = s / steps, x = x0 + dx * t, y = y0 + dy * t;
       // check a small cross so paths do not shave building corners
       if (!this.passableAt(x, y, who) || !this.passableAt(x + 0.22, y, who) || !this.passableAt(x - 0.22, y, who) ||
-          !this.passableAt(x, y + 0.22, who) || !this.passableAt(x, y - 0.22, who)) return false;
+          !this.passableAt(x, y + 0.22, who) || !this.passableAt(x, y - 0.22, who)) { this.work += s / 6; return false; }
     }
-    return true;
+    this.work += steps / 6; return true; // work: what the search for ways has cost in this step, counted in searched tiles (BUSY in js/game.js)
   }
 
   // A* from world point (sx, sy). Goal is either a world point {x, y} or a rectangle
@@ -360,7 +361,7 @@ export class GameMap {
       if (west) step(k - 1, k, i - 1, j, 1); if (east) step(k + 1, k, i + 1, j, 1);
       if (south) { if (west && open(i - 1, j + 1)) step(k + N - 1, k, i - 1, j + 1, 1.414); step(k + N, k, i, j + 1, 1); if (east && open(i + 1, j + 1)) step(k + N + 1, k, i + 1, j + 1, 1.414); }
     }
-    this.work = (this.work || 0) + expanded; this.reached = found >= 0;
+    this.work += expanded; this.reached = found >= 0;
     if (breach) {
       let first = 0;
       if (found >= 0) for (let k = found; k !== -1; k = parent[k]) if (!this.passable(k % N, Math.floor(k / N), who)) first = this.occ[k];
@@ -382,7 +383,7 @@ export class GameMap {
     const N = this.size, key = `${who}${tight ? 't' : ''}${foe ? 'b' : ''}`, now = this.now, at = this.changed || 0; let a = (this.zones ??= new Map()).get(key);
     if (a && now >= a.t && now - a.t < 20 && (a.at === at || (now > a.t && now - a.t < 0.3))) return a.tiles;
     if (!a) this.zones.set(key, a = { tiles: new Uint16Array(N * N) });
-    a.t = now; a.at = at; const L = a.tiles, core = tight ? this.core : null, row = this._row ??= new Int32Array(N * N), { terrain, block, side } = this, deep = who >= 100 ? this.afloat : null, least = who >= 200 ? 2 : 1, simple = !deep && !this.pals, out = this.out; let n = 0;
+    a.t = now; a.at = at; this.work += N * N / 30; const L = a.tiles, core = tight ? this.core : null, row = this._row ??= new Int32Array(N * N), { terrain, block, side } = this, deep = who >= 100 ? this.afloat : null, least = who >= 200 ? 2 : 1, simple = !deep && !this.pals, out = this.out; let n = 0;
     for (let k = 0; k < N * N; k++) { // 65535: open ground without a number yet
       const yes = simple ? (terrain[k] !== T_WATER && (block[k] === 0 || side[k] === who + 9)) || (!!foe && side[k] > 0 && !out[k] && (side[k] & 7) !== who + 1) : deep ? deep[k] >= least : this.passable(k % N, (k / N) | 0, who) || (!!foe && !this.out[k] && !!foe(k)); L[k] = yes && (!core || core[k]) ? 65535 : 0;
     }

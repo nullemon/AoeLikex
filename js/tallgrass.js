@@ -9,7 +9,7 @@ import { TILE_W, TILE_H } from './data.js';
 import { T_GRASS, T_WATER, T_FORD } from './map.js';
 import { flora } from './flora.js';
 import { groundFields, within, FLAT } from './ground.js';
-import { freshJson, freshImage } from './fresh.js';
+import { freshJson, freshImage, later, owe } from './fresh.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/';
 export const KANS = 0, MEADOW = 1, STRAW = 2, KINDS = ['kans', 'meadow', 'straw'];
@@ -140,7 +140,7 @@ export class TallGrass {
   constructor(renderer) {
     this.R = renderer; this.man = null; this.img = [null, null, null]; this.wet = [null, null, null]; this.small = [null, null, null]; this.sized = [null, null, null]; this.map = null; this.blown = 0; this.slow = 16; this.rich = 1; // rich: 1 all of it, down to 0.4 where pictures take long (like the rain, js/weather.js).
     // box: six numbers a picture: x, y, w, h in the sheet, and where the foot of the clump is in it
-    freshJson(BASE + 'grassland.json').then((m) => Promise.all(KINDS.map((k, n) => (m.kinds[k] ? freshImage(BASE + m.kinds[k].file).then((i) => { this.img[n] = i; }) : null))).then(() => { this.vars = KINDS.map((k) => (m.kinds[k] ? m.kinds[k].variants : 1)); this.box = KINDS.map((k) => Int16Array.from((m.kinds[k] && m.kinds[k].cells) || [])); this.man = m; })).catch(() => {}); // without its pictures there is simply no tall grass
+    owe(later(1, (more) => freshJson(BASE + 'grassland.json', more)).then((m) => Promise.all(KINDS.map((k, n) => (m.kinds[k] ? later(4, (more) => freshImage(BASE + m.kinds[k].file, more)).then((i) => { this.img[n] = i; }) : null))).then(() => { this.vars = KINDS.map((k) => (m.kinds[k] ? m.kinds[k].variants : 1)); this.box = KINDS.map((k) => Int16Array.from((m.kinds[k] && m.kinds[k].cells) || [])); this.man = m; })).catch(() => {})); // without its pictures there is simply no tall grass
   }
   get ready() { return !!this.man; }
   fit(game) {

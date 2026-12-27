@@ -5,7 +5,7 @@ import { hoop, splash } from './boatview.js';
 import { blast, struck } from './fortworks.js';
 import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
 import { T_DIRT, T_WATER } from './map.js';
-import { freshJson, freshImage, stamped } from './fresh.js';
+import { freshJson, freshImage, stamped, later, owe } from './fresh.js';
 import { patrolOf } from './orders.js';
 import { yardTile, facing } from './dock.js';
 
@@ -31,8 +31,8 @@ export class Bits {
     this.R = renderer; this.sprites = sprites; this.cells = null; this.made = new Map(); this.masks = {};
     this.hear = () => {}; // (name of a sound, x, y): js/main.js connects it to js/audio.js
     this.clear();
-    Promise.all([freshJson(BASE + 'bits.json'), freshJson('assets/ui/field.json'), freshImage(BASE + 'bits.png'), freshImage('assets/ui/field.png')])
-      .then(([cells, field, img, marks]) => { this.img = img; this.marks = marks; this.field = field; this.cells = { ...cells, ...field }; }).catch(() => { /* the game plays on without them */ });
+    owe(Promise.all([[freshJson, BASE + 'bits.json'], [freshJson, 'assets/ui/field.json'], [freshImage, BASE + 'bits.png'], [freshImage, 'assets/ui/field.png']].map(([get, url]) => later(4, (more) => get(url, more))))
+      .then(([cells, field, img, marks]) => { this.img = img; this.marks = marks; this.field = field; this.cells = { ...cells, ...field }; }).catch(() => { /* the game plays on without them */ }));
   }
   clear() { this.chips = []; this.puffs = []; this.splats = []; this.stuck = []; this.flashes = []; this.tracks = []; this.shakes = []; this.stand = []; this.soon = []; this.fly = new Map(); this.seen = new WeakMap(); }
 

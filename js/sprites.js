@@ -11,7 +11,7 @@ import { TREES } from './trees.js';
 import { barred } from './kingdoms.js';
 import { NEEDS } from './needs.js';
 import { FACES, navigable } from './dock.js';
-import { freshJson, freshImage, fresh, stamped, pic, hoard } from './fresh.js';
+import { freshJson, freshImage, fresh, stamped, pic, hoard, later, owe, lain, laid } from './fresh.js';
 
 // What a building is drawn as: a house of the enemy's camp may be drawn as a tent (js/missions/foecamp.js), and then whole, hurt, burning and fallen as that tent.
 export const kindOf = (e) => (!e.pitched || (!ROYAL && tentCourt(e)) ? e.type : typeof e.pitched === 'string' ? e.pitched : 'camp');
@@ -64,6 +64,7 @@ function hexRgb(h) {
 }
 
 // walk frames per tile covered, so that feet do not slide over the ground
+const SOON = ['spearman', 'archer', 'horseman', 'elephant']; // whoever a match often begins with, or trains first
 const LATER = /^(malik|waterengine|waterjet|beam|dock)/; // fetched only by a match that needs them
 const PACE = { bachari: 2, kosa: 2.2, galbat: 2.2, rivghurab: 1.5, swimmer: 8, packload: 10.5, trader: 9, hunter: 6.6, mastersmith: 6.6, jalnaload: 10.5, camelgun: 10.5, villager: 6.6, villagerw: 6.6, axeman: 6.6, miner: 6.6, elephant: 6.3, scout: 4.1, horseman: 3.9, marathahorse: 3.9, shivajirides: 3.9, fazlkhan: 3.9, chariot: 3.9, companion: 3.9, alexander: 3.9, ashoka: 3.9, warelephant: 6.3, naiki: 6.3, kalingaking: 6.3, porus: 6.3, rajput: 3.9, ghuridarcher: 3.9, ghuridlancer: 3.9, prithviraj: 3.9, savar: 3.9, cannon: 10.05, mahashila: 5.5, rathamusala: 12.1, supplycart: 9.8, jinjicart: 9.8 };
 
@@ -124,23 +125,41 @@ export class Sprites {
       const m = this.man.units[k], d = (CROPS[k] || CROPS.villager)[0], f = m.frames && m.frames[m.dirs.indexOf(d) * (m.frames.length / m.dirs.length) + m.anims.idle[0]];
       if (f) { const file = this.fileOf(m, f), all = this.faces.get(file) || []; all.push(f.slice(0, 4)); this.faces.set(file, all); }
     }
-    const files = new Set(), pictures = new Set(), trained = new Set(Object.values(BUILDINGS).flatMap((b) => (b.wharf ? [] : b.trains || [])));
-    for (const k of ['villager', 'villagerw', 'spearman', 'swordsman', 'archer', 'horseman', 'elephant']) for (const f of this.sheetsOf(k)) files.add(f); // the village behind the first screen, and whoever a match begins with
-    const usual = Object.keys(this.man.buildings).filter((k) => !LATER.test(k)).map((k) => this.man.buildings[k]); for (const m of usual) files.add(m.file);
-    const pins = [...usual, this.man.decor.umbrella].filter(Boolean).map((m) => m.file); for (const f of pins) files.add(f);
-    for (const group of ['nodes', 'decor']) for (const k in this.man[group]) if (!TREES[k]) pictures.add(this.man[group][k].file);
-    for (const k of [...GROUND_FILES, ...GROUND_SHEETS]) pictures.add('../ground/' + k + '.png');
-    let done = 0; const all = files.size + pictures.size, step = () => { onProgress && onProgress(++done / all); };
-    await Promise.all([...[...pictures].map((f) => freshImage(BASE + f).then((img) => { this.raw[f] = img; step(); })), ...[...files].map((f) => this.open(f, pins.includes(f)).then((q) => { if (!q) throw new Error('Could not load ' + f); step(); }))]);
-    // The portraits of all others that can be trained follow while the title screen is up, one after the other; their sheets are put away again until somebody trains one.
-    this.rest = (async () => {
+    // The start screen itself needs the pictures on its own plates and the grass under them. All else that belongs to every match follows behind it (js/fresh.js, the line).
+    const trained = new Set(Object.values(BUILDINGS).flatMap((b) => (b.wharf ? [] : b.trains || []))), usual = Object.keys(this.man.buildings).filter((k) => !LATER.test(k)), small = typeof matchMedia === 'function' && !matchMedia('(min-width: 901px) and (min-height: 521px)').matches; // small: there the list of the battles shows an elephant, on a wide screen it is never seen
+    const soil = (k) => '../ground/' + k + '.png', first = new Set(['grass', 'drygrass'].map(soil)), plates = new Set();
+    for (const i of document.querySelectorAll('#screen-start img[data-pic]')) { const [kind, type, owner, age] = i.dataset.pic.split(':'); if (kind === 'building') plates.add(this.man.buildings[this.looks(type, +age || this.ages[owner] || 1)[0]].file); else if (kind === 'unit' && small && !BUSTS.has(type)) plates.add(this.faceFile(type)); }
+    const pictures = new Map([...GROUND_FILES, ...GROUND_SHEETS].map((k) => [soil(k), 1])), files = new Map(); // file -> its turn
+    for (const group of ['nodes', 'decor']) for (const k in this.man[group]) if (!TREES[k] && !pictures.has(this.man[group][k].file)) pictures.set(this.man[group][k].file, 2);
+    for (const k of usual) { const f = this.man.buildings[k].file; files.set(f, Math.min(files.get(f) || 9, /_a\d/.test(k) ? 5 : 2)); } if (this.man.decor.umbrella) files.set(this.man.decor.umbrella.file, 5);
+    this.pins = [...files.keys()]; for (const k of ['villager', 'villagerw', 'swordsman']) for (const f of this.sheetsOf(k)) files.set(f, 3); // the swordsman: his face is on the button Army
+    this.must = [...pictures.keys()]; // without these no match can be drawn
+    const image = (f, more) => freshImage(BASE + f, more).then((img) => { this.raw[f] = img; });
+    let done = 0; const all = first.size + plates.size, step = () => { onProgress && onProgress(++done / all); };
+    await Promise.all([...[...first].map((f) => image(f).then(step)), ...[...plates].map((f) => this.open(f, this.pins.includes(f)).then((q) => { if (!q) throw new Error('Could not load ' + f); step(); }))]);
+    for (const [f, turn] of pictures) if (!first.has(f)) owe(later(turn, (more) => image(f, more)).catch(() => {})); // js/fresh.js has asked three times; whoever begins a match asks once more (land)
+    for (const [f, turn] of files) if (!plates.has(f)) owe(later(turn, (more) => this.open(f, this.pins.includes(f), more)));
+    // Then the soldiers a match may begin with, and the portraits of all others that can be trained, one after the other; the sheets of these are put away again until somebody trains one.
+    this.rest = lain().then(async () => {
+      this.calmed = true; loadEffects(BASE, this.man.effects);
+      for (const k of SOON) for (const f of this.sheetsOf(k)) { await this.calm(); await this.open(f, false, { priority: 'low' }); }
       for (const k of trained) for (const f of this.sheetsOf(k)) if (await this.calm(), !this.sheets.has(f)) { if (this.faces.has(f)) { await this.open(f); const q = this.sheets.get(f); if (q && !q.asked) this.sheets.delete(f); } else await fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}); }
       this.whole = true;
-    })();
-    loadEffects(BASE, this.man.effects);
-    setGroundImages(Object.fromEntries(GROUND_FILES.map((k) => [k, this.raw['../ground/' + k + '.png']])));
-    for (const k of GROUND_FILES) if (!/^(dry)?grass$/.test(k)) delete this.raw['../ground/' + k + '.png']; // js/ground.js has its own copy; the grass is also the ground of the buttons
+    });
   }
+  // Before a match or the map builder begins: everything that every land needs is there. Null when it is, otherwise a promise; told(ready, all): how far it is. Fails when a picture cannot be had.
+  land(told) {
+    if (this.landed) return null;
+    return this.landing ||= (async () => {
+      await laid(told); const gone = this.pins.filter((f) => !(this.sheets.get(f) || {}).s);
+      await Promise.all([...this.must.filter((f) => !this.raw[f]).map((f) => freshImage(BASE + f).then((img) => { this.raw[f] = img; })), ...gone.map((f) => { if ((this.sheets.get(f) || {}).bad) this.sheets.delete(f); return this.open(f, true).then((q) => { if (!q) throw new Error('Could not load ' + f); }); })]);
+      setGroundImages(Object.fromEntries(GROUND_FILES.map((k) => [k, this.raw['../ground/' + k + '.png']])));
+      for (const k of GROUND_FILES) if (!/^(dry)?grass$/.test(k)) delete this.raw['../ground/' + k + '.png']; // js/ground.js has its own copy; the grass is also the ground of the buttons
+      this.landed = true;
+    })().finally(() => { this.landing = null; });
+  }
+  // The file from which the portrait of somebody is cut.
+  faceFile(type) { const m = this.man.units[type], f = m.frames && m.frames[m.dirs.indexOf((CROPS[type] || CROPS.villager)[0]) * (m.frames.length / m.dirs.length) + m.anims.idle[0]]; return f ? this.fileOf(m, f) : m.file || m.files[0]; }
 
   // coat: also dye the turquoise coat of the spearmen, or both sides would look alike
   recolour(ctx, w, h, owner, coat) {
@@ -166,11 +185,11 @@ export class Sprites {
   fileOf(m, f) { return f[6] ? m.files[f[6]] : m.file; }
   sheetsOf(type) { const m = this.man.units[type]; return m ? m.files || [m.file] : []; }
   // Have a sheet unpacked. Gives its entry once it is there, null if it cannot be had (it is tried again after a while).
-  open(file, pin) {
+  open(file, pin, more) {
     this.now = performance.now() / 1000; let q = this.sheets.get(file);
     if (q && !(q.bad && this.now > q.bad + 5)) { q.used = this.now; if (pin) q.pin = true; return q.come; }
     q = { s: null, used: this.now, pin }; this.sheets.set(file, q);
-    q.come = openSheet(BASE + file).then((s) => {
+    q.come = openSheet(BASE + file, more).then((s) => {
       for (const [x, y, w, h] of this.faces.get(file) || []) if (!this.minis.has(file + '|' + x + ',' + y)) this.minis.set(file + '|' + x + ',' + y, { s: s.part(x, y, w, h), mini: true });
       q.s = s; q.used = this.now; return q;
     }).catch(() => { q.bad = this.now || 0.001; return null; });
@@ -209,6 +228,7 @@ export class Sprites {
   // Whoever may come into the battles of this campaign later (js/needs.js) is brought from the server while the story is told and while the game is being played, quietly, three at a time,
   // so that he is there when he comes. (Once all the figures of the game were fetched before the first battle: 270 MB, minutes behind the lamp.) Who is not in the list is fetched when he comes.
   async bring(campaign) {
+    await lain(); // first what every battle needs
     const asked = this.had ||= new Set(), files = [...new Set((NEEDS[campaign] || []).filter((k) => UNITS[k]).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f) && !asked.has(f)); for (const f of files) asked.add(f);
     let next = 0; const work = async () => { while (next < files.length) { const f = files[next++]; await this.calm(); if (!this.sheets.has(f)) await fresh(BASE + f, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => { asked.delete(f); }); } };
     await Promise.all([work(), work(), work()]);
@@ -554,7 +574,8 @@ export class Sprites {
   // A portrait asked for before its sheet was there: it is put in its places on the page as soon as it can be cut.
   portrait(type) {
     this.awaited ||= new Set(); if (this.awaited.has(type)) return; this.awaited.add(type);
-    Promise.all(this.sheetsOf(type).map((f) => this.open(f))).then(() => { this.awaited.delete(type); for (const i of document.querySelectorAll(`img[data-pic^="unit:${type}:"]`)) if (!i.getAttribute('src')) i.src = this.icon(...i.dataset.pic.split(':')); });
+    const f = this.faceFile(type), seen = [...document.querySelectorAll(`img[data-pic^="unit:${type}:"]`)].some((i) => i.checkVisibility?.() ?? true);
+    (this.calmed || this.landed ? this.open(f) : later(seen ? 0 : 6, (more) => this.open(f, false, more))).then(() => { this.awaited.delete(type); for (const i of document.querySelectorAll(`img[data-pic^="unit:${type}:"]`)) if (!i.getAttribute('src')) i.src = this.icon(...i.dataset.pic.split(':')); });
   }
   // Square picture for buttons and the selection panel: people from the waist up, buildings on their own ground.
   beast() { return null; }

@@ -3,7 +3,7 @@ import { freshImage } from './fresh.js';
 let sheets = {};
 let halo = null;
 
-// effects: the `effects` part of the sprite manifest. The pictures arrive a little after the game starts; until then nothing is drawn.
+// effects: the `effects` part of the sprite manifest. The pictures arrive a little after those of the land (js/sprites.js); until then nothing is drawn.
 export function loadEffects(base, effects) {
   for (const k in effects || {}) freshImage(base + effects[k].file).then((img) => { sheets[k] = { ...effects[k], img }; }, () => { /* without it */ });
 }

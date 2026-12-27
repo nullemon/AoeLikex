@@ -5,7 +5,7 @@ import { TILE_W, TILE_H } from './data.js';
 import { T_WATER, T_FORD, T_GRASS } from './map.js';
 import { flora } from './flora.js';
 import { BEASTS } from './herds.js';
-import { freshJson } from './fresh.js';
+import { freshJson, later, owe } from './fresh.js';
 import { LEAN } from './sheets.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', TALL = 39.2; // map pixels for one tile of height
@@ -38,7 +38,7 @@ const FEW = 34, FEWER = 16; // most of them alive near the view, on a wide scree
 export class Life {
   constructor(renderer, audio) {
     this.R = renderer; this.audio = audio; this.man = null; this.raw = {}; this.dark = new WeakMap(); this.groups = []; this.air = []; this.off = new WeakMap();
-    freshJson(BASE + 'life.json').then((m) => Promise.all(Object.keys(m).map((n) => renderer.sprites.open('life_' + n + '.png', !LEAN).then((q) => { if (q) this.raw[n] = true; }))).then(() => { this.man = m; renderer.sprites.wild = (game) => this.sheets(game); renderer.sprites.beast = (type) => { const s = BEASTS[type] && BEASTS[type].sheet; return s && this.man[s] && this.raw[s] ? this.cell(s, 'stand', 0, 0) : null; }; })).catch(() => { /* the land stays still without them */ });
+    owe(later(1, (more) => freshJson(BASE + 'life.json', more)).then((m) => Promise.all(Object.keys(m).map((n) => later(4, (more) => renderer.sprites.open('life_' + n + '.png', !LEAN, more)).then((q) => { if (q) this.raw[n] = true; }))).then(() => { this.man = m; renderer.sprites.wild = (game) => this.sheets(game); renderer.sprites.beast = (type) => { const s = BEASTS[type] && BEASTS[type].sheet; return s && this.man[s] && this.raw[s] ? this.cell(s, 'stand', 0, 0) : null; }; })).catch(() => { /* the land stays still without them */ }));
   }
   get ready() { return !!this.man; }
   // The sheets of all animals there are in this match.
