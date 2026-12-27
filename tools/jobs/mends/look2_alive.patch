@@ -1,0 +1,13 @@
+diff --git a/js/missions/durgavati.js b/js/missions/durgavati.js
+index 3c3233f0..77dfe460 100644
+--- a/js/missions/durgavati.js
++++ b/js/missions/durgavati.js
+@@ -127,7 +127,7 @@ export const bazbahadur = {
+     if (T.alone > 0) out.push({ text: `They hold the pass: ${Math.ceil(ALONE - T.alone)}`, bad: true });
+     out.push(T.s === 'up' ? { text: `Beat back attack ${T.wave} of 3 at the pass`, bad: true } : T.s === 'won' ? 'The pass is held' : `Attack ${T.wave + 1} of 3 at the pass in ${clock(Math.max(0, T.t - g.time))}`);
+     const here = T.seen.findIndex((v) => v > 0 && v < 1); if (here >= 0) out.push({ text: 'The men of the village are fetching their weapons', bar: T.seen[here] });
+-    out.push({ text: `Villages visited: ${n} of 4`, bar: n / 4 }, { text: `Alive: ${T.all - T.lost} of ${T.all}. Keep over half`, bar: 1 - T.lost / T.all }, `Keep Rani Durgavati safe${health(R)}`); return out;
++    out.push({ text: `Villages visited: ${n} of 4`, bar: n / 4 }, { text: `Alive: ${T.all - T.lost}. At least ${Math.ceil(T.all / 2)} must live`, bar: Math.min(1, 1 - T.lost / T.all) }, `Keep Rani Durgavati safe${health(R)}`); return out;
+   },
+   risks: (g) => { const T = g.task; return [T.alone > 0 && { text: `Pass lost in ${Math.ceil(ALONE - T.alone)}`, bad: true }, alive('Rani Durgavati', mine(g, 0, 'durgavati')[0]), atLeast(T.all - T.lost, Math.ceil(T.all / 2))]; },
+ 

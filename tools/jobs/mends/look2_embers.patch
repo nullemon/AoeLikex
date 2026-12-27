@@ -1,0 +1,62 @@
+diff --git a/js/room.js b/js/room.js
+index 3c1c5289..248db1fd 100644
+--- a/js/room.js
++++ b/js/room.js
+@@ -85,6 +85,16 @@ export function stepAside(g, u) {
+   u.calm = g.time + (p ? 1.5 : 3); if (!p) return;
+   u.aside = { x: p.x, y: p.y, t: o ? o.t : '', dir: u.dir }; u.place = p;
+ }
++// Where a house has just come down it burns: whoever stands in it with nothing to do walks out of it to the nearest free ground. Nobody is held up by it, and nobody is shut in: it can be walked over as before.
++const HOT = 20; // seconds
++export function outOf(g, r) {
++  if (r.t > HOT) return; const w = (r.w || r.size) / 2, h = (r.h || r.size) / 2, inside = (x, y, by) => Math.abs(x - r.x) < w + by && Math.abs(y - r.y) < h + by;
++  g.forUnitsNear(r.x, r.y, Math.max(w, h) + 1, (u) => {
++    if (u.dead || u.def.boat || u.aside || u.path || u.order || u.firm || u.swing || u.calm > g.time || !inside(u.x, u.y, 0)) return;
++    const p = beside(g, u, u.x, u.y, Math.max(w, h) + 2.5, (x, y) => !inside(x, y, 0.25) && !g.ruins.some((q) => q !== r && q.t < HOT && Math.abs(x - q.x) < (q.w || q.size) / 2 && Math.abs(y - q.y) < (q.h || q.size) / 2)); u.calm = g.time + (p ? 1.5 : 3); if (!p) return;
++    u.aside = { x: p.x, y: p.y, t: '', dir: u.dir }; u.place = p;
++  });
++}
+ // One moment of that step. False when it is over, or he has something else to do.
+ export function stepOn(g, u, dt) {
+   const s = u.aside, dx = s.x - u.x, dy = s.y - u.y, d = Math.hypot(dx, dy), go = g.quick(u) * dt;
+diff --git a/js/game.js b/js/game.js
+index 737cc1c9..9c775af5 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -732,7 +732,7 @@ export class Game {
+     this.updateProjectiles(dt);
+     for (const c of this.corpses) c.t += dt;
+     while (this.corpses.length && (this.corpses[0].t > 60 || this.corpses.length > 120)) this.corpses.shift();
+-    for (const r of this.ruins) r.t += dt;
++    for (const r of this.ruins) { if (Math.floor(r.t) !== Math.floor(r.t + dt) && r.type !== 'farm') room.outOf(this, r); r.t += dt; }
+     if (this.ruins.length && this.ruins[0].t > 50) this.ruins.shift();
+     if (this.ents.some((e) => e.dead || e.housed)) { // housed: he has gone in
+       this.ents = this.ents.filter((e) => { if (e.dead || e.housed) this.byId.delete(e.id); return !e.dead && !e.housed; });
+@@ -1413,7 +1413,7 @@ export class Game {
+     const map = this.map, grid = this.grid, W = this.gridW, all = [], was = [], boats = [], tight = []; let big = 0; // big: the room of the largest who is here: nobody has to look farther (0.3: so much have they moved since the grid was made)
+     const engaged = (u) => !u.path && (u.swing || u.anim === 'attack' || u.anim === 'guard') && u.order && u.order.t === 'attack';
+     for (const cell of grid) for (const u of cell) if (u.def.boat) { if (!u.dead) boats.push(u); } else if (!u.dead) {
+-      was.push(u.wx || 0, u.wy || 0); u.wx = u.wy = u.bend = u.slack = 0; u.still = engaged(u) ? 0 : u.path ? 1 : 0.3; all.push(u); if (u.def.space > big) big = u.def.space; if (u.anim === 'walk') u.since = this.time; else if (u.place) u.place = null;
++      was.push(u.wx || 0, u.wy || 0); u.wx = u.wy = u.bend = u.slack = 0; u.still = engaged(u) || (!u.path && (u.def.cls === 'gun' || u.def.sight === 'cart')) ? 0 : u.path ? 1 : 0.3; all.push(u); if (u.def.space > big) big = u.def.space; if (u.anim === 'walk') u.since = this.time; else if (u.place) u.place = null;
+     }
+     for (const cell of grid) for (let a = 0; a < cell.length; a++) {
+       const u = cell[a]; if (u.dead || u.def.boat) continue;
+diff --git a/tools/tests/embers.mjs b/tools/tests/embers.mjs
+new file mode 100644
+index 00000000..0a6bef5f
+--- /dev/null
++++ b/tools/tests/embers.mjs
+@@ -0,0 +1,13 @@
++// node tools/tests/embers.mjs: whoever stands idle in a house that has just come down walks out of it on his own feet; who is ordered through it goes through; and nobody pushes a gun or a cart that stands.
++import { Game } from '../../js/game.js';
++let bad = 0; const tell = (ok, what) => { if (!ok) bad++; console.log(ok ? '  ok   ' : '  FAULT', what); };
++const g = new Game({ seed: 3, difficulty: 'standard' }), hall = g.ents.find((e) => e.kind === 'building' && e.owner === 0), M = g.map; let X, Y;
++seek: for (let r = 7; r < 30; r++) for (let a = 0; a < 40; a++) { X = Math.round(hall.x + Math.cos(a / 6.4) * r); Y = Math.round(hall.y + Math.sin(a / 6.4) * r); let ok = true; for (let j = -8; j <= 8 && ok; j++) for (let i = -8; i <= 8; i++) if (!M.passable(X + i, Y + j)) { ok = false; break; } if (ok) break seek; }
++const run = (s, f) => { for (let k = 0; k < s * 30; k++) { g.tick(1 / 30); if (f) f(k); } }, inside = (u) => Math.abs(u.x - X) < 1.5 && Math.abs(u.y - Y) < 1.5;
++const men = []; for (let k = 0; k < 9; k++) men.push(g.addUnit(k % 3 ? 'swordsman' : 'horseman', 0, X - 1 + (k % 3), Y - 1 + Math.floor(k / 3)));
++g.ruins.push({ kind: 'ruin', type: 'barracks', owner: 1, x: X, y: Y, size: 3, look: 1, age: 2, t: 0 });
++const old = new Map(); let slid = 0; run(8, () => { for (const u of men) { const q = old.get(u.id); if (q && u.anim !== 'walk' && q[2] !== 'walk' && Math.hypot(u.x - q[0], u.y - q[1]) > 0.01) slid++; old.set(u.id, [u.x, u.y, u.anim]); } });
++tell(!men.some(inside), `after eight seconds ${men.filter(inside).length} of 9 stand in the embers`); tell(!slid, `slid without a step: ${slid}`);
++g.cmdMove([men[1]], X, Y, false); let through = false; run(6, () => { through ||= inside(men[1]); }); tell(through, 'an order leads into it as before');
++const c = g.addUnit('cannon', 0, X + 5, Y), at = [c.x, c.y]; for (let k = 0; k < 4; k++) { const e = g.addUnit('elephant', 1, c.x + 0.3 + k * 0.2, c.y + 0.2); e.fled = true; } run(4); tell(Math.hypot(c.x - at[0], c.y - at[1]) < 0.02, `a gun that stands has moved ${Math.hypot(c.x - at[0], c.y - at[1]).toFixed(2)} tiles`);
++console.log(bad ? `${bad} faults` : 'all well'); process.exitCode = bad ? 1 : 0;

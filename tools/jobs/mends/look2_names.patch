@@ -1,0 +1,13 @@
+diff --git a/js/ui.js b/js/ui.js
+index 7149b262..59479e2f 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -17,7 +17,7 @@ import { navigable } from './dock.js';
+ const $ = (id) => document.getElementById(id);
+ const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
+ // Names on buttons have room for one line.
+-const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
++const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta', 'Cart from Jinji': 'Cart', 'Load from Jalna': 'Loads', 'Load from Surat': 'Loads' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
+ const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
+ const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
+ const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;

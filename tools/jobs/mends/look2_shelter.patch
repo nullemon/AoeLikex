@@ -1,5 +1,5 @@
 diff --git a/js/game.js b/js/game.js
-index 77a7dca3..0d556225 100644
+index 737cc1c9..9c775af5 100644
 --- a/js/game.js
 +++ b/js/game.js
 @@ -23,7 +23,7 @@ import * as room from './room.js';
@@ -56,10 +56,10 @@ index a676adc7..d3aac8ff 100644
    hint: 'Gather, build and train soldiers first. Destroy the ramp when it nears the wall, save grain, and do not give the best men to generals you doubt.',
  
 diff --git a/js/missions/akbar.js b/js/missions/akbar.js
-index 33f5b51d..422f32b5 100644
+index 4b13a1b0..81c6dc14 100644
 --- a/js/missions/akbar.js
 +++ b/js/missions/akbar.js
-@@ -423,7 +423,7 @@ const WORK = 30, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58,
+@@ -429,7 +429,7 @@ const WORK = 38, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58,
  export const ranthambore_akbar = {
    names: ['Mughals', 'Hadas of Bundi'], flags: ['mughal', 'chauhan'], weather: 'fair', folk: true, nobuild: true, notrain: true,
    village: { hall: 'camp', guard: 0.6, most: 100, comes: 'The siege begins', near: 'The camps are pitched. One minute more.', here: 'The camps are pitched, and the siege begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
