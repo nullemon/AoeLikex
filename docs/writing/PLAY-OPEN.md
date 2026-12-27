@@ -21,6 +21,22 @@ What a newcomer does not understand, cannot find or cannot do in time. Worst fir
 
 No match was lost. Easy with two opponents was started and stopped before its end, so there is no result for it.
 
+## Third round, on 1811140e (Lachit's balance)
+
+The same slow hand, one match for each line. Every match was played to its end, and all four were won.
+
+| Level | Land, rival | Before | Now | Marches of the rivals |
+|---|---|---|---|---|
+| Medium | Mewar, raider (seed 1) | not decided at 45:01 | **won 19:35** | 8:02 3 men, 10:22 4, 12:41 5, 17:26 4 |
+| Easy | Mewar, three opponents (horse, even, raider; seed 1) | not played | **won 24:43** | 11:05 3, 13:31 4, 13:31 4, 13:53 4, 16:46 5, 17:37 5 |
+| Easy | Odisha, two opponents (builder, elephant; seed 4) | no result | **won 27:47** | 17:11 4, 21:05 5, 25:09 6 |
+| Easy | Mewar, two opponents (builder, horse; seed 1) | no result | **won 54:26** | 13:36 4, 17:33 5, 22:35 6, 28:33 7, 32:38 8, 36:38 9, later 5 to 6 |
+
+- **The first try of the three Easy matches hung, and that was the hand and not the game.** After the first rival had fallen it still searched on that rival's side. The page said the right thing all the time: "Matsya lies west of the Royal Hall." The hand now reads the line again; I stopped those three matches undecided after more than 50 minutes and played them anew.
+- **The long match, 54:26.** The hand marched on to the second rival with the 26 men left from the first town, and all 26 fell there between 20:09 and 21:29, against 14 soldiers in the town. From 22:03 to 28:00 it had no soldier at all, with 3000 to 4500 food in store, and then waited with 33 to 36 men because it wanted 38. That is mostly the hand. The rest is a question of strength: on Easy the builder sent 4, 5, 6, 7, 8 and 9 men while the player had none, and burnt a Barracks and a House.
+- **A proposal, nothing changed:** on Easy a rival sends no march larger than the last one while the player has fewer than about 8 soldiers.
+- **Matches come to an end now.** From the fall of the last Royal Hall to the victory it took 1:24, 1:26, 2:43 and 2:45.
+
 ## What goes wrong, worst first
 
 1. **Nothing could be gathered by mouse.** A right click on fruit, trees, stone or gold gave no order. Mended and online. `tools/tests/clicks.cjs` now guards it, with all other common orders.
