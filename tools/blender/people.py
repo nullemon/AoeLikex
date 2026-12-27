@@ -183,7 +183,7 @@ def soldier(kind='swordsman', crew=False):
     foot = mat(G['boot'][0], .6) if has('boot') else mat('#%02x%02x%02x' % tuple(int(int(G['skin'][i:i + 2], 16) * .80) for i in (1, 3, 5)), .8)
     shade = mat('#7c4526', .8); T = TEAM; TD = TEAM + '*.45'
     team = mat(TEAM, .8); teamd = mat('#9c009c', .9); gold = mat('#f0b030', .3, .6); bronze = mat('#c4843a', .35, .5); steel = mat('#d2e4cc', .4, .15); red = mat('#a5281a', .4); gem = mat('#1fa39a', .2)
-    leather = mat(LEA, .7); tan = mat('#a56a35', .7); dark = mat('#32190c', .8); hair = mat('#8d867c' if has('grey') else '#1a110d', .6); cream = mat(CRM, .85); trim = mat(G['trim'], .7)
+    leather = mat(LEA, .7); tan = mat('#a56a35', .7); dark = mat('#32190c', .8); hair = mat(G['grey'] if isinstance(G.get('grey'), str) else '#8d867c' if has('grey') else '#1a110d', .6); cream = mat(CRM, .85); trim = mat(G['trim'], .7)
     J = {}; rags = []
     root = J['root'] = joint(); body = J['body'] = joint(root)
     pel = J['pel'] = joint(body, (0, 0, HIPZ)); sp = J['spine'] = joint(pel, (0, 0, .05))

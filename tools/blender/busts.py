@@ -528,6 +528,17 @@ CAST.update(
     virabhadra=who('hair', 'young', 'none', '#a86c42', 24, '#1f6a72', 'quilt', '#7fb7b4', None, curl=.4, tache=.5, parts=(wound_knot, does(circlet, 4.8, 10.3, 'jade'), tq, does(rings, 1.7, .32)), paints=dict(blue='#8e1f16', linen='#e6b02a'), **{**TALLER, 'z': 1.648, 'high': .43}),
     rautaraya=who('turban', 'hard', 'full', '#8a5230', 62, '#a5835a', 'plates', '#4a3826', '#c98a24', red='#7a2a1c', grey='grey', curl=.2, parts=(does(torque, .8, stones='ruby'), rings)),
     figueiredo=who('helm', 'lean', 'full', '#d9a27a', 38, '#6a1f22', 'quilt', '#d8a24a', None, curl=.3, redness=.5, metal='#7d878d'))
+# leaders who were played by an ordinary soldier's picture: dress as tools/blender/standins.py, every face ours
+CAST.update(
+    husainmirza=who('helm', 'steppe', 'short', '#cf9e6e', 30, '#b98a3a', 'plates', '#6a4a1a', None, red='#f1e6cc', metal='#c89a3a', curl=.0, tache=.5, parts=(tr,)),
+    ikhtiyar=who('turban', 'broad', 'full', '#a8703f', 56, '#c08a24', 'quilt', '#7a5210', None, red='#f1e6cc', grey='grey', curl=.3),
+    azizkoka=who('flat', 'soft', 'none', '#c9976a', 31, '#7fb4a8', red='#fbf6ea', curl=.1, tache=.6, parts=(does(pearls, 1),)),
+    ramya=who('turban', 'hard', 'none', '#9a6238', 40, '#d8861c', red='#d8861c', mail=True, curl=.9, parts=(tq, rings)),
+    shadikhan=who('turban', 'proud', 'full', '#b98052', 44, '#4c5a50', 'plates', '#2a352d', None, red='#d8c498', curl=.0),
+    shahbazkhan=who('flat', 'lean', 'long', '#bd8558', 48, '#2f6a4c', 'dots', '#e0b85a', None, red='#f1e8d2', curl=.1, parts=(one,)),
+    dewaircommander=who('helm', 'hard', 'short', '#b98052', 38, '#3f5f86', red='#e8a02c', mail=True, curl=.4, parts=(tr,)),
+    jalaluddin=who('turban', 'lean', 'long', '#c4946a', 70, '#2a4664', robe='#8a5a2c', red='#fbf6ea', grey='old', curl=.0, low=True, parts=(tq,)),
+    chhatrasal=who('flat', 'proud', 'long', '#b0784a', 78, '#f4f0e2', red='#e07a1c', grey='old', curl=.6, tache=1.2, parts=(tq, does(pearls, 1), rings)))
 # So that a row of them is not one man with many turbans: what sets each of these apart, over his kind of face. turn: how far the head looks aside.
 for k_, v_ in dict(
         birnarayan=dict(age=19, wide=.94, jaw=.78, chin=.86, nose=.90, lip=1.25, beard=0., tache=.12, full=0., turn=20, brow=.8, skin='#b97f52', dark=1.),

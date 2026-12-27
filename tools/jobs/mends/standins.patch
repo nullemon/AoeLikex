@@ -1,0 +1,181 @@
+diff --git a/js/data.js b/js/data.js
+index 492ef638..add4e5de 100644
+--- a/js/data.js
++++ b/js/data.js
+@@ -1377,6 +1377,55 @@ export const UNITS = {
+     brief: 'Rao Surjan Hada’s younger son, unarmed.',
+     desc: 'Younger son of Rao Surjan Hada of Bundi. He has come without weapons, and nobody harms him.',
+   },
++  // leaders who were played by an ordinary soldier's picture until they had their own (tools/blender/standins.py)
++  husainmirza: {
++    name: 'Muhammad Husain Mirza', art: 'lodihorse', hp: 900, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
++    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
++    brief: 'Leader of the Mirzas. He looks for the Padshah.',
++    desc: 'He comes from the house of Timur, as the Padshah does. He wanted Gujarat for himself and his brothers, and he fights well.',
++  },
++  ikhtiyar: {
++    name: 'Ikhtiyar-ul-Mulk', art: 'lodihorse', hp: 900, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
++    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
++    brief: 'A noble of the old sultans of Gujarat.',
++    desc: 'A noble of the old sultans of Gujarat. He does not want to serve a new lord.',
++  },
++  azizkoka: {
++    name: 'Mirza Aziz Koka', art: 'lodihorse', hp: 520, atk: 16, armor: 3, range: 0.6, cooldown: 1.5, speed: 3.4, los: 6, pop: 1, hero: true, flees: 0.25,
++    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.7 },
++    brief: 'He has held the city for weeks.',
++    desc: 'Padshah Akbar’s foster brother. He has held the city for weeks.',
++  },
++  ramya: {
++    name: 'Ramya', art: 'lodihorse', hp: 480, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
++    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
++    brief: 'He leads a wing of Samrat Hemu.',
++    desc: 'He leads a wing of Samrat Hemu.',
++  },
++  shadikhan: {
++    name: 'Shadi Khan Kakar', art: 'lodihorse', hp: 480, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
++    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
++    brief: 'He leads a wing of Samrat Hemu.',
++    desc: 'He leads a wing of Samrat Hemu.',
++  },
++  shahbazkhan: {
++    name: 'Shahbaz Khan', art: 'lodihorse', hp: 700, atk: 14, armor: 4, range: 0.7, cooldown: 1.5, speed: 3.2, los: 8, pop: 1, hero: true, flees: 0.4,
++    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
++    brief: 'He commands the siege.',
++    desc: 'Padshah Akbar’s general before Kumbhalgarh. He does not go home when the season turns.',
++  },
++  dewaircommander: {
++    name: 'Commander of the Post', art: 'lodihorse', hp: 420, atk: 14, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.3,
++    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
++    brief: 'He holds the last post in the valley.',
++    desc: 'He holds the post at the village of Dewair. The books do not agree about his name.',
++  },
++  jalaluddin: {
++    name: 'Sultan Jalaluddin Khalji', short: 'Sultan Jalaluddin', art: 'lodihorse', hp: 900, atk: 8, armor: 5, range: 0.7, cooldown: 1.8, speed: 2.6, los: 8, pop: 1, hero: true, flees: 0.6,
++    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
++    brief: 'Sultan of Delhi, about seventy years old.',
++    desc: 'Sultan of Delhi, about seventy years old. He counts what a fort would cost him.',
++  },
+   // unarmed: belongs to no fight. Such people and things are also set to fled, so that nobody can strike them. sight: the still picture that stands in for them.
+   supplycart: {
+     name: 'Enemy Grain Cart', sight: 'cart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 0.8, los: 3, pop: 0,
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index a468fc31..abfffca2 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -549,9 +549,9 @@ export const ranthambore_akbar = {
+ const { marks: PM } = field;
+ export const POST = spot(50, 38), PARK = spot(...PM.Guns), KING = spot(...PM.Hemu), REARROAD = spot(...PM.Rear), LEFTEND = spot(23, 50), RIGHTEND = spot(77, 38); // behind the ravine; his guns; where he stands; the road to the camp of Akbar; the two ends of the ravine
+ const TAKEN = 78, BREATHE = 26, CLOSE = 28, OFFMAP = spot(116, 66); // until then his guns can be taken; seconds a fresh elephant charge lasts; seconds at his back until the arrow; the road to Delhi
+-const WINGS = [{ name: 'Ramya', at: PM.HemuLeft, by: LEFTEND }, { name: 'Shadi Khan Kakar', at: PM.HemuRight, by: RIGHTEND }];
++const WINGS = [{ who: 'ramya', name: 'Ramya', at: PM.HemuLeft, by: LEFTEND }, { who: 'shadikhan', name: 'Shadi Khan Kakar', at: PM.HemuRight, by: RIGHTEND }];
+ 
+-const wingOf = (g, k) => { const W = WINGS[k]; const at = spot(...W.at), lead = ranks(g, 'lodihorse', 1, at.x, at.y - 3, 1, 1)[0]; lead.def = like('lodihorse', W.name, () => ({ name: W.name, hp: 480, atk: 16, armor: 3, flees: 0.3, desc: 'He leads a wing of Samrat Hemu.' })); lead.hp = lead.maxHp = 480; lead.lead = 1; for (const u of station([lead, ...ranks(g, 'elephant', 1, at.x, at.y, many(g, 6), 6), ...ranks(g, 'lodihorse', 1, at.x, at.y + 4, many(g, 18), 6)])) { u.wing = k + 1; if (!u.lead) tough(u, u.type === 'elephant' ? 1.7 : 1.4); } }; // a wing forms up
++const wingOf = (g, k) => { const W = WINGS[k]; const at = spot(...W.at), lead = put(g, W.who, 1, at.x, at.y - 3)[0]; lead.lead = 1; for (const u of station([lead, ...ranks(g, 'elephant', 1, at.x, at.y, many(g, 6), 6), ...ranks(g, 'lodihorse', 1, at.x, at.y + 4, many(g, 18), 6)])) { u.wing = k + 1; if (!u.lead) tough(u, u.type === 'elephant' ? 1.7 : 1.4); } }; // a wing forms up
+ 
+ export const panipat_vanguard = {
+   names: ['The vanguard', 'Samrat Hemu'], flags: ['mughal', 'none'], weather: 'fair', nobuild: true, notrain: true,
+@@ -689,9 +689,9 @@ export const ahmedabad_akbar = {
+     const A = put(g, 'akbar', 0, BANK.x, BANK.y)[0]; A.umbrella = true; tough(A, 1.35); this.riders(g, 15, 0);
+     const own = (us, body) => { for (const u of station(us)) { u.body = body; if (!u.def.hero) tough(u, g.difficulty === 'hard' ? 1.8 : 1.5); } };
+     own([...ranks(g, 'lodihorse', 1, NORTHCAMP.x, NORTHCAMP.y, many(g, 9), 3), ...ranks(g, 'archer', 1, NORTHCAMP.x - 5, NORTHCAMP.y + 2, many(g, 9), 3), ...ranks(g, 'swordsman', 1, NORTHCAMP.x - 3, NORTHCAMP.y - 5, many(g, 9), 3)], 1);
+-    const lord_ = (name, at, words) => { const u = ranks(g, 'lodihorse', 1, at.x, at.y, 1, 1)[0]; u.def = like('lodihorse', name, () => ({ name, hp: 900, atk: 17, armor: 3, flees: 0.3, desc: words })); u.hp = u.maxHp = 900; u.lead = 1; return u; };
+-    own([lord_('Muhammad Husain Mirza', MIRZA, 'He comes from the house of Timur, as the Padshah does. He wanted Gujarat for himself and his brothers, and he fights well.'), ...ranks(g, 'lodihorse', 1, MIRZA.x, MIRZA.y + 3, many(g, 30), 8), ...ranks(g, 'mughalbow', 1, MIRZA.x + 1, MIRZA.y - 4, many(g, 10), 5)], 2); for (const u of soldiers(g, 1)) if (u.lead && u.body === 2) u.umbrella = true;
+-    own([lord_('Ikhtiyar-ul-Mulk', IKH, 'A noble of the old sultans of Gujarat. He does not want to serve a new lord.'), ...ranks(g, 'lodihorse', 1, IKH.x, IKH.y + 3, many(g, 16), 6), ...ranks(g, 'swordsman', 1, IKH.x, IKH.y - 3, many(g, 18), 6), ...ranks(g, 'archer', 1, IKH.x - 4, IKH.y, many(g, 10), 3)], 3);
++    const lord_ = (who, at) => { const u = put(g, who, 1, at.x, at.y)[0]; u.lead = 1; return u; };
++    own([lord_('husainmirza', MIRZA), ...ranks(g, 'lodihorse', 1, MIRZA.x, MIRZA.y + 3, many(g, 30), 8), ...ranks(g, 'mughalbow', 1, MIRZA.x + 1, MIRZA.y - 4, many(g, 10), 5)], 2); for (const u of soldiers(g, 1)) if (u.lead && u.body === 2) u.umbrella = true;
++    own([lord_('ikhtiyar', IKH), ...ranks(g, 'lodihorse', 1, IKH.x, IKH.y + 3, many(g, 16), 6), ...ranks(g, 'swordsman', 1, IKH.x, IKH.y - 3, many(g, 18), 6), ...ranks(g, 'archer', 1, IKH.x - 4, IKH.y, many(g, 10), 3)], 3);
+     own([...ranks(g, 'lodihorse', 1, EASTCAMP.x, EASTCAMP.y + 1, many(g, 18), 6), ...ranks(g, 'mughalbow', 1, EASTCAMP.x, EASTCAMP.y - 4, many(g, 7), 4)], 4);
+     g.task.all = soldiers(g, 1).length; for (const p of g.players) p.popCap = 240;
+   },
+@@ -725,7 +725,7 @@ export const ahmedabad_akbar = {
+ 
+     // ---- the trumpets: the city hears them
+     if (T.blown && !T.koka && g.time > T.blown + 7) {
+-      T.koka = 1; const at = spot(56, 79), K = ranks(g, 'mughalhorse', 0, at.x, at.y, 1, 1)[0]; K.def = like('mughalhorse', 'koka', () => ({ name: 'Mirza Aziz Koka', hp: 520, atk: 16, armor: 3, flees: 0.25, desc: 'Padshah Akbar’s foster brother. He has held the city for weeks.' })); K.hp = K.maxHp = 520;
++      T.koka = 1; const at = spot(56, 79), K = put(g, 'azizkoka', 0, at.x, at.y)[0];
+       const us = [...ranks(g, 'mughalhorse', 0, at.x + 1, at.y + 3, 7, 4), ...ranks(g, 'spearman', 0, at.x + 1, at.y - 3, 8, 4), ...ranks(g, 'mughalbow', 0, at.x - 1, at.y + 6, 5, 5)]; for (const u of us) tough(u, 1.5); g.cmdMove([K, ...us], NORTHCAMP.x, NORTHCAMP.y, true);
+       words('The Delhi Gate opens! Mirza Aziz Koka comes out with the men of the city. They thought that nobody would come.'); ping(g, GATE);
+     }
+diff --git a/js/missions/hammir.js b/js/missions/hammir.js
+index bbfe0041..212eab40 100644
+--- a/js/missions/hammir.js
++++ b/js/missions/hammir.js
+@@ -58,6 +58,7 @@ export const ranthambore = {
+     ranks(g, 'swordsman', 0, O + 40, O + 52, 12, 3); ranks(g, 'spearman', 0, O + 33, O + 53.6, 12, 6, 1.3); ranks(g, 'archer', 0, O + 48, O + 53, 6, 2); ranks(g, 'archer', 0, O + 44, O + 48.6, 6, 6, 1.2);
+     for (const u of put(g, 'stonethrower', 0, O + 46, O + 49.6)) { u.keeps = 1; u.dir = 3; }
+     for (const u of [...ranks(g, 'delhihorse', 1, TENTS.x + 1, TENTS.y - 2, many(g, 6), 3), ...ranks(g, 'spearman', 1, TENTS.x + 1, TENTS.y + 3.5, many(g, 12), 4, 1.3), ...ranks(g, 'archer', 1, TENTS.x - 1, TENTS.y - 5, many(g, 10), 5, 1.3)]) { u.camp = 1; u.post = { x: u.x, y: u.y }; }
++    const old = put(g, 'jalaluddin', 1, TENTS.x - 2, TENTS.y + 1)[0]; old.camp = 1; old.post = { x: old.x, y: old.y }; old.dir = 3; old.umbrella = true; // the Sultan looks up at the rock from among his tents
+     know(g, rock.open); mapped(g); for (const p of g.players) p.popCap = 140;
+   },
+ 
+@@ -109,11 +110,14 @@ export const ranthambore = {
+     if (T.alarm && !T.ride && g.time > T.alarm + 13) { T.ride = 1; T.rode = g.time; for (const u of put(g, 'delhihorse', 1, O + 73, O + 72, many(g, RIDERS), 3)) u.rides = 1; say(g, 'Their horsemen are coming up behind. Back inside, quickly!', true); ping(g, SPUR); }
+     const foes = soldiers(g, 1).filter((u) => !u.machine), troop = foes.filter((u) => u.rides); if (T.ride && ((g.time > T.rode + 5 && !troop.length && !near) || (g.time > T.rode + 34 && out.length > 5))) { T.ride = 0; T.alarm = out.length > 5 ? g.time - 9 : 0; } // the next troop comes when somebody goes out again, or stays out too long
+ 
++    const old = mine(g, 1, 'jalaluddin')[0]; if (old && old.fled) { leave(g, old); say(g, 'Sultan Jalaluddin Khalji is wounded and is led into his tent. His men stay.'); }
++
+     let ways = 9;
+     const go = (u, x, y, slack, attack) => { if (Math.hypot(u.x - x, u.y - y) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - x, u.order.y - y) > 4)) && --ways >= 0) g.cmdMove([u], x, y, attack); };
+     const home = (u) => { if (far(u, TENTS) < 10) leave(g, u); else go(u, TENTS.x, TENTS.y - 7, 3, false); };
+     for (const u of foes) {
+       barred(g, u, gate, within); const m = u.mach >= 0 ? T.mach[u.mach] : null, M = m && m.s < 4 && g.byId.get(m.id), close = own.some((o) => far(o, u) < (within(o) && gate ? 4 : 7)), slow = M && !close && far(u, M) < 5 && m.s === 1, d = slow ? at(u.type, Math.max(0.5, M.def.speed * 1.5)) : UNITS[u.type]; if (u.def !== d) u.def = d;
++      if (u.type === 'jalaluddin') continue; // he does not ride at anybody himself
+       if (u.camp) { if (own.some((o) => far(o, u) < 11)) hunt(g, [u]); else if (!u.order && far(u, u.post) > 2) g.cmdMove([u], u.post.x, u.post.y, false); continue; }
+       if (close && (!M || far(u, M) < 9 || (u.order && u.order.t === 'attack'))) { if (u.order && u.order.t === 'move') u.order = null; if (gate && !out.some((o) => far(o, u) < 9)) { if (u.order && u.order.t === 'attack') u.order = null; } else hunt(g, [u]); if (u.order || !M) continue; }
+       if (u.rides) { const prey = out.reduce((b, o) => (!b || far(o, u) < far(b, u) ? o : b), null); if (prey) go(u, prey.x, prey.y, 2, far(prey, u) < 9); else if (gate) home(u); else go(u, HALL.x - 4, HALL.y, 3, true); continue; }
+diff --git a/js/missions/pratap.js b/js/missions/pratap.js
+index 226551ad..f38fbb3e 100644
+--- a/js/missions/pratap.js
++++ b/js/missions/pratap.js
+@@ -396,7 +396,7 @@ export const dewair = {
+     POSTS.forEach(([x, y], k) => {
+       const b = beacon(g, x + (k === 1 ? 3 : k === 3 ? 2 : 4), y - (k === 1 ? -3 : 3)); b.beacon = k; g.task.posts[k].fire = b.id;
+       raise(g, 'house', 1, O + Math.round(x) - 4, O + Math.round(y) - 4); if (k) raise(g, 'tower', 1, O + Math.round(x) - (k === 2 ? 0 : 3), O + Math.round(y) + 3); if (k === 3) { raise(g, 'barracks', 1, O + Math.round(x) + 3, O + Math.round(y) + 1); raise(g, 'stable', 1, O + Math.round(x) - 1, O + Math.round(y) - 7); for (const [i, j] of [[6, -5], [9, -3], [10, 1], [8, 5], [6, -10]]) calm(raise(g, 'house', 1, O + Math.round(x) + i, O + Math.round(y) + j)); } // the village of Dewair, on the far side of the post
+-      man(g, k, 1);
++      man(g, k, 1); if (k === 3) for (const u of station(put(g, 'dewaircommander', 1, O + x + 1, O + y + 2))) u.at = 3; // he fights with his men and counts as one of them only while he does
+     });
+     const [x, y] = START.map((v) => v + O - 1);
+     put(g, 'pratap', 0, x + 2, y - 1); put(g, 'amarsingh', 0, x + 3, y + 1); put(g, 'rajput', 0, x, y - 1, 7, 3); put(g, 'horseman', 0, x + 1, y + 2, 6, 3); put(g, 'bhil', 0, x - 1, y, 8, 3); put(g, 'swordsman', 0, x + 4, y, 6, 3); mapped(g);
+@@ -436,6 +436,7 @@ export const dewair = {
+       }
+     });
+     for (const u of mine(g, 1)) {
++      if (u.fled && !u.home && u.type === 'dewaircommander') { u.home = g.time + 12; say(g, 'Their commander is wounded. He leaves the post.'); }
+       if (u.home) { if (g.time > u.home) leave(g, u); else if (!u.order) { g.cmdMove([u], O + EDGE[0], O + EDGE[1], false); } }
+       if (u.news && !u.dead) { const way = [...LINKS[u.news - 1], POSTS[u.news]], to = spot(...way[u.leg]); if (far(u, to) < 5 && ++u.leg >= way.length) { u.at = u.news; station([u]); u.news = 0; warn(g, u.at); } else if (!u.order || u.order.t === 'attack') go(g, [u], spot(...way[Math.min(u.leg, way.length - 1)])); }
+     }
+diff --git a/js/missions/pratap_sieges.js b/js/missions/pratap_sieges.js
+index c544626a..de657350 100644
+--- a/js/missions/pratap_sieges.js
++++ b/js/missions/pratap_sieges.js
+@@ -204,7 +204,7 @@ export const kumbhalgarh = {
+     put(g, 'pratap', 0, O + 74, O + 44); put(g, 'swordsman', 0, O + 80, O + 39, 7, 2); put(g, 'archer', 0, O + 80, O + 46, 6, 2); put(g, 'swordsman', 0, O + 68, O + 54, 4, 4); put(g, 'bhil', 0, O + 63, O + 54, 6, 4); put(g, 'rajput', 0, O + 59, O + 41, 6, 2); g.cmdStance(soldiers(g, 0), 1); // the garrison holds its ground: nobody runs out through the gates at the guns by himself
+     CANNONS.forEach(([x, y], k) => { const all = [...put(g, 'siegegun', 1, O + x, O + y), ...put(g, 'swordsman', 1, O + x + 2, O + y + 2, many(g, 4), 2), ...put(g, 'matchlockman', 1, O + x + 3, O + y - 1, 2, 1)]; station(all); all[0].dir = k ? 6 : 4; });
+     WATCH.forEach(([x, y], k) => { for (const u of station([...put(g, 'mughalhorse', 1, O + x, O + y, many(g, 5), 3), ...put(g, 'matchlockman', 1, O + x + 1, O + y + 1, many(g, 4), 2)])) u.eye = k; });
+-    raise(g, 'camp', 1, O + 102, O + 40); raise(g, 'camp', 1, O + 86, O + 71); know(g, ridges.open); mapped(g);
++    station(put(g, 'shahbazkhan', 1, O + 101, O + 43))[0].dir = 4; raise(g, 'camp', 1, O + 102, O + 40); raise(g, 'camp', 1, O + 86, O + 71); know(g, ridges.open); mapped(g);
+   },
+   night: (g) => dusk(g, LIGHT, DARK),
+   lights: (g) => (sun(g, LIGHT, DARK).dark ? [...g.ents.filter((e) => (e.lit || e.type === 'camp') && !e.dead).map((e) => ({ x: e.x, y: e.y, r: 3.6 }))] : []),
+@@ -259,6 +259,8 @@ export const kumbhalgarh = {
+     hunt(g, foes.filter((u) => u.chase), P && !within(P) ? P : null, 40);
+     guard(g, foes.filter((u) => u.post && u.type !== 'siegegun'), known ? 16 : 9);
+ 
++    const khan = mine(g, 1, 'shahbazkhan')[0]; if (khan && khan.fled) { leave(g, khan); say(g, 'Shahbaz Khan is wounded and is led back to his camp. His officers go on with the siege.'); }
++
+     // those who come through
+     if (P && !T.gone && far(P, spot(...REFUGE)) < 5) { T.gone = 1; say(g, 'Maharana Pratap is in the western hills. Mewar has its Maharana. Bring the others after him!'); }
+     const R = retreat(g, 'safe', { to: spot(...REFUGE), r: 4.5, need: NEED + 1, who: ['pratap'] }); T.through = R.safe;
+diff --git a/js/sprites.js b/js/sprites.js
+index 4ee7c170..7be056d0 100644
+--- a/js/sprites.js
++++ b/js/sprites.js
+@@ -83,7 +83,7 @@ const CROPS = {
+ for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
+ for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
+ 
+-const BUSTS = new Set(['krishnadevaraya', 'krishnadevarayafoot', 'timmarasu', 'mahmudbahmani', 'yusufadil', 'ismailadil', 'virabhadra', 'rautaraya', 'figueiredo', 'prataprao', 'ikhlaskhan', 'daudkhan', 'suryajikakde', 'kondaji', 'annajidatto', 'chandragupta', 'chandraguptaking', 'chanakya', 'bhaddasala', 'seleucus', 'surjanhada', 'shaistakhan', 'ranamalla', 'duda', 'akbarboy', 'bhoj', 'akbar', 'bairamkhan', 'samrathemu', 'aliquli', 'rustamzaman', 'ashoka', 'alexander', 'udal', 'kadambavasa', 'jhala', 'bhamashah', 'jaimal', 'alauddin', 'ulughkhan', 'ibrahimlodi', 'medini', 'asafkhan', 'mangalesha', 'ajja', 'alha', 'bajiprabhu', 'dharavarsha', 'dilerkhan', 'farmuli', 'fazlkhan', 'firangoji', 'jaja', 'kanhoji', 'kartalabkhan', 'kelhana', 'kirtipala', 'makhan', 'maruf', 'naiki', 'nusratkhan', 'raibagan', 'udaybhan', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides', 'shivajiraja', 'hambirrao', 'anandrao', 'bahlolkhan', 'muhammadkhan',
++const BUSTS = new Set(['husainmirza', 'ikhtiyar', 'azizkoka', 'ramya', 'shadikhan', 'shahbazkhan', 'dewaircommander', 'jalaluddin', 'chhatrasal', 'krishnadevaraya', 'krishnadevarayafoot', 'timmarasu', 'mahmudbahmani', 'yusufadil', 'ismailadil', 'virabhadra', 'rautaraya', 'figueiredo', 'prataprao', 'ikhlaskhan', 'daudkhan', 'suryajikakde', 'kondaji', 'annajidatto', 'chandragupta', 'chandraguptaking', 'chanakya', 'bhaddasala', 'seleucus', 'surjanhada', 'shaistakhan', 'ranamalla', 'duda', 'akbarboy', 'bhoj', 'akbar', 'bairamkhan', 'samrathemu', 'aliquli', 'rustamzaman', 'ashoka', 'alexander', 'udal', 'kadambavasa', 'jhala', 'bhamashah', 'jaimal', 'alauddin', 'ulughkhan', 'ibrahimlodi', 'medini', 'asafkhan', 'mangalesha', 'ajja', 'alha', 'bajiprabhu', 'dharavarsha', 'dilerkhan', 'farmuli', 'fazlkhan', 'firangoji', 'jaja', 'kanhoji', 'kartalabkhan', 'kelhana', 'kirtipala', 'makhan', 'maruf', 'naiki', 'nusratkhan', 'raibagan', 'udaybhan', 'birnarayan', 'hasankhan', 'moropant', 'murarbaji', 'netaji', 'prince', 'porus', 'samudragupta', 'pulakeshin', 'prithviraj', 'hammira', 'pratap', 'sanga', 'durgavati', 'chandbibi', 'shivaji', 'shivajirides', 'shivajiraja', 'hambirrao', 'anandrao', 'bahlolkhan', 'muhammadkhan',
+   'abdulaziz', 'achyuta', 'amarsingh', 'babur', 'bajirao', 'bazbahadur', 'bhuvanaika', 'devabhata', 'ganapati', 'govindrai', 'hakimkhan', 'harsha', 'humayun', 'husain', 'jagannath', 'kalingaking', 'khanofkara', 'mahdi', 'mahmudkhalji', 'malharrao', 'mansingh', 'muhammadshah', 'muizz', 'mujahidbeg', 'murad', 'nagarjuna', 'nagasena', 'nilaraja', 'nizam', 'paranjothi', 'patta', 'rahim', 'ramshah', 'ranapunja', 'ranojishinde', 'ratipala', 'skanda', 'suhail', 'suryaji', 'tanaji', 'virama']);
+ export class Sprites {
+   constructor() {
