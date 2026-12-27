@@ -29,7 +29,7 @@ const pals = (g) => { const l = (g.players || []).slice(1).map((p) => p.id).filt
 
 export class Tidings {
   constructor(app) { this.app = app; }
-  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = false; this.beats = this.soon = 0; }
+  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = false; this.beats = this.soon = 0; this.dryT = 360; }
 
   // The goal of an open match, where a battle shows its goals.
   goal(g) {
@@ -89,6 +89,17 @@ export class Tidings {
     for (const e of g.ents) { if (e.owner !== 0 || e.dead) continue; if (e.guests) all += e.guests.length; if (e.kind !== 'unit') continue; all++; last = e; if (e.def.cls !== 'villager' && !e.def.unarmed) soldiers.push(e); }
     this.most = Math.max(this.most, all); if (all > 6) this.few = false;
     if (this.most > 7 && all < 4 && all && !this.few) { this.few = true; this.say(g, all > 1 ? `Only ${all} of your people are left` : 'Only one of your people is left', 'bad', last && [last.x, last.y], true, 9000); }
+    // Gold and stone do not come by themselves, and a newcomer who only cuts wood stays in the first age for ever. Said from the sixth minute on when hardly any is left and nobody digs, twice at most.
+    if (t >= this.dryT && this.dryT < 1200) {
+      const hall = own.find((b) => b.type === 'town' && b.built), dry = hall && all > 8 ? ['iron', 'stone'].filter((r) => p.res[r] < 60 && !g.ents.some((u) => u.owner === 0 && !u.dead && u.type === 'villager' && ((u.order && (u.order.res === r || (u.order.then && u.order.then.res === r))) || (u.carry && u.carry.res === r)))) : [], k = dry[0];
+      if (k) {
+        const NAME = { iron: 'gold', stone: 'stone' }, rocks = dry.map((r) => [NAME[r], g.ents.filter((e) => e.kind === 'node' && e.res === r && !e.dead && Math.hypot(e.x - hall.x, e.y - hall.y) < 30).sort((a, b) => Math.hypot(a.x - hall.x, a.y - hall.y) - Math.hypot(b.x - hall.x, b.y - hall.y))[0]]), there = rocks.filter(([, e]) => e), both = dry.length > 1;
+        if (there.length || !g.hasMarket(0)) {
+          this.dryT += 480; const at = there[0] && there[0][1];
+          this.say(g, `Nobody gathers ${both ? 'gold or stone' : NAME[k]}, and ${p.age < g.lastAge ? 'the next age' : 'your town'} needs ${both ? 'both' : 'it'}. ${there.length ? `Send ${row(there.map(([name, e], n) => `${n ? 'two' : 'three villagers'} to the ${name} rocks ${whereabouts(g, e.x, e.y)}`))}.` : `A Market sells ${both ? 'them' : NAME[k]}: build one.`}`, '', at ? [at.x, at.y] : null, true, 9000);
+        }
+      }
+    }
     // Whoever is sent at a building with the right button strikes that and nobody else until it falls, even when he is struck himself. Said once, when four are being hurt like this.
     if (!this.blind) { let n = 0, at = null; for (const u of soldiers) { const o = u.order, b = o && o.t === 'attack' && !o.auto && !o.resume && g.byId.get(o.id); if (b && b.kind === 'building' && u.lastHit && t - u.lastHit < 2) { n++; at = u; } } if (n > 3) { this.blind = true; this.say(g, 'Your soldiers strike the building and do not fight back. Press Attack (Q) and click the ground beside it: then they fight whoever comes.', 'bad', [at.x, at.y], true, 9000); } }
     this.fell = this.fell.filter((q) => t - q.t < 90); const n = this.fell.length; if (n < 6) return;

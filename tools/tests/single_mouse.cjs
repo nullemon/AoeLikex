@@ -1,7 +1,7 @@
 // A match by mouse from the first screen (serve the game on port 8123): node tools/tests/single_mouse.cjs <folder for the pictures>
 const {chromium}=require('playwright');(async()=>{const out=process.argv[2];const b=await chromium.launch();let bad=0;const ok=(w,y,m='')=>{console.log((y?'ok   ':'BAD  ')+w+' '+m);if(!y)bad++;};try{
 const p=await b.newPage({viewport:{width:1366,height:768}});p.setDefaultTimeout(60000);let errs=0;p.on('pageerror',e=>{errs++;console.log('ERR',e.stack.slice(0,500))});
-await p.goto('http://localhost:8123/?seed=7');await p.waitForFunction(()=>document.getElementById('btn-start')&&!document.getElementById('btn-start').disabled&&document.querySelector('.view.there'));
+await p.goto('http://127.0.0.1:'+(process.env.PORT||8123)+'/?seed=7');await p.waitForFunction(()=>document.getElementById('btn-start')&&!document.getElementById('btn-start').disabled&&document.querySelector('.view.there'));
 await p.click('[data-board="open"]');await p.waitForTimeout(900);
 await p.click('#where .battle');await p.click('#choices .battle:has-text("Punjab")');
 await p.click('#rivals > .battle');await p.click('#choices .battle:has-text("Madra")');

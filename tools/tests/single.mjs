@@ -1,6 +1,6 @@
 // Single Player (js/single.js, js/rivals.js). Run from the root of the game:
 //   node tools/tests/single.mjs                                              the quick checks, about a minute: lists, dice, limits, stores, saving
-//   node tools/tests/single.mjs play <level> <way|even> <limit> <land> <seed ...>   the newcomer of levels_play.mjs against one character     (KIND=ordinary SIZE=188 MINUTES=60)
+//   node tools/tests/single.mjs play <level> <way|even> <limit> <land> <seed ...>   the newcomer of levels_play.mjs against one character     (KIND=ordinary SIZE=188 MINUTES=60 AGE=1 RICH=)
 //   node tools/tests/single.mjs idle <level> <way|even> <limit> <land> <seed ...>   nobody gives an order: it must never be won
 //   node tools/tests/single.mjs grow <level> <way|even> <limit> <land> <seed ...>   two computers: people every five minutes, and why they stop growing
 //   node tools/tests/single.mjs own                                           two and four kingdoms on a map of the player's own
@@ -29,7 +29,7 @@ if (!mode) {
 } else if (mode === 'play' || mode === 'idle' || mode === 'grow') {
   const [level, way, limit, land, ...seeds] = rest, { Person } = mode === 'play' ? await import('./levels_play.mjs') : {}, kind = process.env.KIND || 'newcomer', T = 60 * +(process.env.MINUTES || 60), dt = 1 / 20;
   for (const seed of seeds.map(Number)) {
-    const g = new Game({ seed, size, difficulty: level, place: land, rules: rulesOf(land, limit, [way]) }), a = [new AI(g, 1), ...(mode === 'play' ? [new Person(g, kind)] : mode === 'grow' ? [new AI(g, 0)] : [])], t0 = Date.now(), line = []; let first = 0, waves = 0, last = 0, most = 0, n = 0; const sent = {};
+    const age = +(process.env.AGE || 1), rich = !!process.env.RICH, g = new Game({ seed, size, difficulty: level, place: land, age, rules: rulesOf(land, limit, [way], { age, rich }) }), a = [new AI(g, 1), ...(mode === 'play' ? [new Person(g, kind)] : mode === 'grow' ? [new AI(g, 0)] : [])], t0 = Date.now(), line = []; let first = 0, waves = 0, last = 0, most = 0, n = 0; const sent = {};
     if (mode === 'play') { // a tree shut in by others: he clicks it three times and then takes another, as anybody would
       const tried = new Map(), shut = new Set(), gather = g.cmdGather, find = g.findNode;
       g.cmdGather = function (us, t, ...r) { if (us[0] && us[0].owner === 0 && t) { const k = us[0].id + ' ' + t.id, n = (tried.get(k) || 0) + 1; tried.set(k, n); if (n > 2 && t.kind === 'node') shut.add(t); } return gather.call(g, us, t, ...r); };

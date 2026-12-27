@@ -12,11 +12,13 @@ import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; im
 // last: from then on he wants an end, as somebody does who sees that he is ahead (newcomer from minute 35, ordinary 25, good 20). The rest as LEVELS in js/ai.js.
 export const KINDS = {
   // one order every three seconds; follows the first hint (houses, then a barracks) late; a tower only when he has been attacked for a while; no counters, improvements, market or walls
-  newcomer: { hand: 1 / 3, think: 3, villagers: 16, houseLate: 25, war: 240, tower: 1, towerAt: 900, firstAttack: 900, wave: 14, waveGrow: 2, waveMax: 24, rest: 150, raid: 0, raidAt: 0, nerve: 0, spare: 6, age2: 840, age3: 1500, age4: 2300, walls: 0, masons: 0, menders: 1, wonder: 1e9, gains: 1e9, gainRest: 300, late: 1500, last: 2100, waveLate: 30, moreHands: 22, people: 90, market: 0 },
+  newcomer: { digs: 370, hand: 1 / 3, think: 3, villagers: 16, houseLate: 25, war: 240, tower: 1, towerAt: 900, firstAttack: 900, wave: 14, waveGrow: 2, waveMax: 24, rest: 150, raid: 0, raidAt: 0, nerve: 0, spare: 6, age2: 840, age3: 1500, age4: 2300, walls: 0, masons: 0, menders: 1, wonder: 1e9, gains: 1e9, gainRest: 300, late: 1500, last: 2100, waveLate: 30, moreHands: 22, people: 90, market: 0 },
   // two orders in three seconds; houses a little late; barracks in the third minute, all three yards, two towers, improvements and market; trains against what has attacked him; no walls, no scout
-  ordinary: { hand: 2 / 3, think: 2, villagers: 24, houseLate: 6, war: 150, tower: 2, towerAt: 420, firstAttack: 600, wave: 16, waveGrow: 4, waveMax: 34, rest: 90, raid: 0, raidAt: 0, nerve: 0.3, spare: 8, age2: 560, age3: 900, age4: 1400, walls: 0, masons: 0, menders: 2, wonder: 1e9, gains: 600, gainRest: 90, late: 1000, last: 1500, waveLate: 50, moreHands: 36, people: 140, market: 1, counters: 1 },
+  ordinary: { digs: 240, hand: 2 / 3, think: 2, villagers: 24, houseLate: 6, war: 150, tower: 2, towerAt: 420, firstAttack: 600, wave: 16, waveGrow: 4, waveMax: 34, rest: 90, raid: 0, raidAt: 0, nerve: 0.3, spare: 8, age2: 560, age3: 900, age4: 1400, walls: 0, masons: 0, menders: 2, wonder: 1e9, gains: 600, gainRest: 90, late: 1000, last: 1500, waveLate: 50, moreHands: 36, people: 140, market: 1, counters: 1 },
   // five orders in three seconds; houses in time; barracks at once, scout, towers, a wall from the seventh minute, every improvement, ages as soon as they can be paid; goes home when a march fails
-  good: { hand: 5 / 3, think: 0.8, villagers: 36, houseLate: 0, war: 90, tower: 3, towerAt: 300, firstAttack: 480, wave: 22, waveGrow: 5, waveMax: 44, rest: 45, raid: 0, raidAt: 0, nerve: 0.4, spare: 99, age2: 380, age3: 640, age4: 960, walls: 420, masons: 4, menders: 3, wonder: 1e9, gains: 300, gainRest: 40, late: 780, last: 1200, waveLate: 80, moreHands: 60, people: 200, market: 1, counters: 1, scout: 1 },
+  // an order a second: a good player who is not quick; no scout, no wall
+  able: { digs: 200, hand: 1, think: 1.3, villagers: 30, houseLate: 0, war: 110, tower: 2, towerAt: 360, firstAttack: 540, wave: 20, waveGrow: 5, waveMax: 40, rest: 60, raid: 0, raidAt: 0, nerve: 0.35, spare: 30, age2: 460, age3: 760, age4: 1150, walls: 0, masons: 0, menders: 2, wonder: 1e9, gains: 420, gainRest: 60, late: 880, last: 1320, waveLate: 64, moreHands: 48, people: 170, market: 1, counters: 1 },
+  good: { digs: 170, hand: 5 / 3, think: 0.8, villagers: 36, houseLate: 0, war: 90, tower: 3, towerAt: 300, firstAttack: 480, wave: 22, waveGrow: 5, waveMax: 44, rest: 45, raid: 0, raidAt: 0, nerve: 0.4, spare: 99, age2: 380, age3: 640, age4: 960, walls: 420, masons: 4, menders: 3, wonder: 1e9, gains: 300, gainRest: 40, late: 780, last: 1200, waveLate: 80, moreHands: 60, people: 200, market: 1, counters: 1, scout: 1 },
 };
 const LIMITED = new Set(['cmdTrain', 'cmdGather', 'cmdBuild', 'placeBuilding', 'cmdMove', 'cmdAttack', 'cmdTrade', 'cmdOut', 'cmdEnter']);
 const price = (goal) => (BUILDINGS[goal] || AGES[goal.slice(3)]).cost;
@@ -52,6 +54,16 @@ export class Person extends AI {
       if (u) { this.g.cmdMove([u], s.x + (o.x - s.x) * 0.84, s.y + (o.y - s.y) * 0.84, false); this.scouted = 1; }
     }
     super.update(dt);
+  }
+  // digs: from then on he sends villagers to gold and stone when it runs out and nobody digs (the newcomer because the game tells him to, js/tidings.js). The computer's own way moves only people who stand idle.
+  assign(vills, blds, town, pending, goal) {
+    const g = this.real, p = g.players[0], at = (v) => v.order && (v.order.res || (v.order.then && v.order.then.res)), many = this.q.hand < 1 ? 3 : 5;
+    if (g.time > this.q.digs && vills.length > 8) for (const r of ['iron', 'stone']) {
+      const n = vills.filter((v) => at(v) === r).length; if (p.res[r] >= (this.q.hand < 1 ? 60 : 150) || n >= (r === 'iron' ? many : many - 1) || (this.digging !== r && n)) continue;
+      const v = vills.filter((q) => ['wood', 'food'].includes(at(q)) && !(q.carry && q.carry.n > 4)).sort((a, b) => p.res[at(b)] - p.res[at(a)])[0], node = v && g.findNode(town.x, town.y, r, 30, v);
+      if (node && this.g.cmdGather([v], node) !== 'no hand free') this.digging = r; break;
+    }
+    super.assign(vills, blds, town, pending, goal);
   }
   // what he thinks of next
   goal(town, blds, pending, vc, soldiers) {
