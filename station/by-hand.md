@@ -136,3 +136,58 @@ Sections are added after each battle. The worst things stand first in each.
 ![](by-hand/chittor_0064.jpg) ![](by-hand/chittor_0050.jpg)
 ![](by-hand/chittor_0006.jpg) ![](by-hand/menu_0009.jpg)
 
+## 3. Palkhed (Peshwa Bajirao, chapter 1), Medium
+
+**Lost** at game minute 14:49: "The Nizam has found water". No soldier died on either side. About 29 real minutes, 4.5 of them loading.
+
+**Steps.**
+- **Village (0:55 to 10:00):** 5 villagers, barracks (1:49), stable (2:38), archery yard (5:24), 3 houses; about 16 Maratha horsemen.
+- **Scout:** trained at 4:05, Auto at 5:09.
+- **King in and out:** the Peshwa went into a house at 6:33 and came out at 7:37.
+- **Enemy:** the camp was found at 10:23. "The army is ready" was pressed at 10:54 and took effect at 12:16. The goal is to lure the Nizam, not to storm the camp, so there was no attack.
+- **End:** the Nizam marched at 13:16, and the Peshwa rode towards him from 14:07, too late.
+
+**Complaints, worst first.**
+1. **The chase is lost in about 90 seconds, and its counter appears only in the last picture.**
+   - 13:16: "Nizam Asaf Jah has seen the Peshwa's banner, and his army is on the road", while the Peshwa still stands in his own village far away (`palkhed_0053.jpg`).
+   - 13:35: "He does not see the banner" appears.
+   - 13:48: "The Nizam has had enough of this chase. He turns to the river!" (`palkhed_0055.jpg`, checked by me).
+   - 14:49: a new line, "Nizam to the river: 0 steps", and the game ends in the same picture (`palkhed_0058.jpg`, checked by me).
+   - No count runs down that a player could react to. The hint says the Nizam sets out "when Peshwa Bajirao rides, or in about a minute", so a player who looks round for that minute has already lost.
+   - The tool's slow hand (13 to 20 game seconds per order) made this worse, but the Nizam set out before the Peshwa had moved at all.
+2. **There is no "Palkhed" and no "wide ring" to be seen.**
+   - The goal is "Lead Nizam Asaf Jah to Palkhed", and the hint says to "ride before it, inside the wide ring".
+   - No place is marked or named Palkhed, neither on the land nor on the small map.
+   - The small map shows a faint white ellipse and once a red circle, both unexplained. Looking at the ellipse showed only fields (`palkhed_0051.jpg`).
+   - The player cannot tell where to ride or how near is near enough.
+3. **The defeat begins with the history of a victory**, as at Khatoli: the story book types "On 6 March he signed a peace…", and only after Skip comes "Defeat" (`palkhed_0060.jpg`). The player believed for 30 seconds that he had won.
+4. **"Begin now, … early?" re-arms silently.**
+   - After "The army is ready" the button asks "Begin now, 9:52 early?" (`palkhed_0046.jpg`).
+   - A click about 15 game seconds later did nothing, and three more single clicks did nothing; only two clicks within one second worked.
+   - A player who reads the question before answering thinks the button is broken. About 1.5 game minutes were lost here.
+5. **"Come out" turns into "Demolish" on the same place** (7:37, `palkhed_0035.jpg`). This is the third battle where it happens.
+6. **The Peshwa and the army are hard to handle.**
+   - The note "Peshwa Bajirao does not go with the army… Click the picture of Peshwa Bajirao" comes only after the order is given, costing time in the chase.
+   - Clicking his picture while he was in a house chose the house.
+   - The army of 34 to 40 horsemen started outside the village, off screen, with nothing pointing to it.
+7. **The scout's news is out of order:** "The scout has seen the whole land and is back" at 5:28, then "The scouts have found their camp" at 10:22.
+8. **Smaller things.**
+   - Prithviraj's and Hammir Dev's names overlap on the map of legends, which first shows only names on black for a few seconds.
+   - The chapter's text is cut at the right edge ("Pune,", "H…").
+   - Loading was about 4.5 minutes of a lamp, once broken by a story page. The battle then ran 38 seconds before it could be seen.
+   - "The army is ready" has no tooltip.
+   - The building time never says why more soldiers would matter.
+   - The small icon by "Palkhed" folds the goals box away.
+
+**What went well.**
+- The handsome, readable village and clear tooltips ("Another building stands there").
+- Quick building with a clear red and green ghost.
+- "Go inside" (the house shows "Inside 1/5").
+- The scout's Auto ran without help.
+- The News log; the fair "Next time" advice and the statistics.
+- The enemy camp looks good.
+
+![](by-hand/palkhed_0055.jpg) ![](by-hand/palkhed_0058.jpg)
+![](by-hand/palkhed_0053.jpg) ![](by-hand/palkhed_0051.jpg)
+![](by-hand/palkhed_0046.jpg) ![](by-hand/palkhed_0060.jpg)
+
