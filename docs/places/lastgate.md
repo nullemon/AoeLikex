@@ -93,8 +93,8 @@ Trees and rocks. The chapter runs from dry heat to rain: the land is cut greener
 Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 7.8 by 9.0 km at the scale of the field. Cut by `python3 tools/geo/bigland.py lastgate`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 9 small villages, which have no names because they are invented.
 - **Room for a base for `lastgate`:** 25 by 25 tiles round 99, -19; 85 tiles to walk from where the player begins, 121 from the enemy.
 - **Room for a base for `ranthambore_akbar`:** 25 by 25 tiles round -18, 85; 45 tiles to walk from where the player begins, 91 from the enemy. 23 of the 625 tiles were too steep and have been levelled.
-- **Room for the enemy's camp for `lastgate`:** 25 by 25 tiles round 46, -38; 61 steps on foot from the player's hall, 95 from where he begins.
+- **Room for the enemy's camp for `lastgate`:** 25 by 25 tiles round 45, -38; 62 steps on foot from the player's hall, 95 from where he begins.
 - **Room for the enemy's camp for `ranthambore_akbar`:** 25 by 25 tiles round -65, 49; 87 steps on foot from the player's hall, 132 from where he begins.

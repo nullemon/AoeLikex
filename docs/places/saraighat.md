@@ -83,5 +83,6 @@ Fought over: the ships, the sand of Andharubali, the bank, the gatehouse. Never 
 Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 14.3 by 16.6 km at the scale of the field. Cut by `python3 tools/geo/bigland.py saraighat`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** the course of Brahmaputra and Pandu reach and Umananda south channel and Umananda, above the rock and bridge of boats outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
-- **Room for a base:** 25 by 25 tiles round 111, 113; 86 tiles to walk from where the player begins, 133 from the enemy. 95 of the 625 tiles were too steep and have been levelled.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 6 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 160, 60; 86 tiles to walk from where the player begins, 158 from the enemy. 79 of the 625 tiles were too steep and have been levelled.
+- **Room for the enemy's camp:** 25 by 25 tiles round 111, 116; 80 steps on foot from the player's hall, 89 from where he begins.

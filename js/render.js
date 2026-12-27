@@ -261,7 +261,11 @@ export class Renderer {
     if (LEAN || OLD) return; if (KEEP || this.weak) { this.ready = this.judged = true; return; } if (this.judged || !(dt > 0) || dt > 0.5) return;
     const q = (this.trial ||= { n: 0, t: 0, was: 0, wait: 0.6 }); if (zooming) { q.n = q.t = 0; return; } if (q.wait > 0) { q.wait -= dt; return; }
     q.n++; q.t += dt; if (q.t < 0.8) return; const mean = q.t / q.n; q.n = q.t = 0;
-    if (!this.ready) { if (mean > 0.028) { this.ready = true; q.was = mean; q.wait = 1; } } else { this.judged = true; this.ready = mean < q.was * 0.9; if (!this.ready) this.small = this.smallK = null; }
+    // One stutter (another program, two hundred men at once) says nothing: it has to be slow three times running, and it has to be slow again when the kept pictures are taken away.
+    if (!q.with) { q.slow = mean > 0.028 ? (q.slow || 0) + 1 : 0; if (q.slow < 3) return; q.was = mean; q.with = 1; this.ready = true; q.wait = 1; }
+    else if (q.with === 1) { this.ready = false; q.wait = 0.5; if (mean < q.was * 0.9) { q.kept = mean; q.with = 2; } else { this.judged = true; this.small = this.smallK = null; } }
+    else if (mean > 0.028) { this.judged = true; this.ready = q.kept < mean * 0.9; if (!this.ready) this.small = this.smallK = null; }
+    else { q.with = q.slow = 0; q.wait = 3; this.small = this.smallK = null; } // it is quick without them after all
   }
   draw(game, view, alpha, dt) {
     if (this.lent) { const q = this.lent; this.ctx = q.ctx; this.canvas = q.canvas; this.vw = q.vw; this.vh = q.vh; this.cam.zoom = q.z; this.sheet = q.sheet; this.rig = this.lent = null; } // an error in the middle of the last frame: never go on drawing on the sheet instead of the screen

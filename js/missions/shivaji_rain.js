@@ -1,5 +1,5 @@
 // Shivaji, chapters 4 to 6: Out of Panhala, The Pass and Chakan, all in the rains of 1660. Facts and sources: docs/campaigns.md, section 6.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast, until } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast, until, manned, unmanned } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
 import { NAMES, FLAGS, begin, tiles, ramparts, hillstone, homes, march, quarter, tough } from './shivaji_land.js';
 import { UNITS } from '../data.js';
@@ -286,7 +286,7 @@ export const chakan = {
     hunt(g, foes.filter((u) => u.storm)); guard(g, foes.filter((u) => u.post && u.type !== 'siegegun'), 8);
 
     const alone = near(g, 1, HEART, 6).length > 2 && !near(g, 0, HEART, 8).length; T.lost = alone ? T.lost + dt : 0; mend(g);
-    if (!F) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.lost > 15) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < T.n / 4) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = 'held'; g.over = 'victory'; }
+    if (!F) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.lost > 15) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < T.n / 4) { T.end = 'spent'; g.over = 'defeat'; } else if (manned(g, foes.filter((u) => u.storm)) && g.time > END) { T.end = 'held'; g.over = 'victory'; } else if (g.time > END) unmanned(g, 'the fort');
   },
   acts(g) { const T = g.task; return !T.inner && !T.blown && T.told && near(g, 0, TOWER, 6).length >= 4 ? [{ key: 'inner', label: 'Build a second wall' }] : []; },
   act(g, key) { const T = g.task; if (key !== 'inner' || T.inner || T.blown || near(g, 0, TOWER, 6).length < 4) return; T.inner = 'work'; say(g, 'Your men tear down two houses and drag the beams behind the tower. Leave them there until it is done.'); },

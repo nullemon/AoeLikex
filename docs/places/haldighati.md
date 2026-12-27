@@ -38,8 +38,8 @@ Three groups stand in front, and Man Singh with the centre behind them. The Sayy
 Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 15.2 by 17.4 km at the scale of the field. Cut by `python3 tools/geo/bigland.py haldighati`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** the course of Banas outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
 - **Room for a base for `haldighati`:** 25 by 25 tiles round -4, 78; 52 tiles to walk from where the player begins, 107 from the enemy.
 - **Room for a base for `haldighati_amber`:** 25 by 25 tiles round 33, -39; 25 tiles to walk from where the player begins, 95 from the enemy.
 - **Room for the enemy's camp for `haldighati`:** 25 by 25 tiles round 1, -22; 108 steps on foot from the player's hall, 90 from where he begins.
-- **Room for the enemy's camp for `haldighati_amber`:** 25 by 25 tiles round 85, -40; 61 steps on foot from the player's hall, 76 from where he begins.
+- **Room for the enemy's camp for `haldighati_amber`:** 25 by 25 tiles round 89, -39; 65 steps on foot from the player's hall, 80 from where he begins.

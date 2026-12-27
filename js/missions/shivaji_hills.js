@@ -13,6 +13,8 @@ const TENTS = [[-4, -3], [4, -4], [-4, 5]];
 const REACH = 6.6, onBend = (g, h) => soldiers(g, 1).filter((u) => far(u, h.bend) < REACH).length; // how far the stones of a heap strike round its bend, and how many soldiers stand there
 
 const FULL = { easy: 1, standard: 1.25, hard: 1.12 }; // how full the attacks are: without the stones they must be too much for him
+const DAYLIGHT = 600; // seconds after the last attack until it is evening: by then their camp must be burnt
+
 export const purandar = {
   HEAPS, // for the practice players
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
@@ -69,10 +71,13 @@ export const purandar = {
     if (last) for (const b of g.ents) if (b.type === 'camp' && !b.dead) { // a torch needs a quiet moment
       const by = near(g, 0, b, 4).length && !near(g, 1, b, 5).length; b.fire = by ? (b.fire || 0) + dt : 0; if (b.fire > 4) { b.fled = false; g.kill(b); T.burnt++; ping(g, b); if (T.burnt < TENTS.length) say(g, 'The tent burns.'); }
     }
+    if (last && T.burnt < TENTS.length) { // the camp has to be burnt before it is evening: whoever stays on the hill, or in the houses, leaves it to them
+      T.last ||= g.time; const left = T.last + DAYLIGHT - g.time; if (!T.late && left < DAYLIGHT / 2) { T.late = 1; say(g, 'It will be evening in five minutes. Burn their camp before that, or they stay at the foot of the hill.', true); ping(g, CAMP); } else if (T.late === 1 && left < 60) { T.late = 2; say(g, 'One minute more, then it is evening, and their camp still stands!', true); }
+    }
     const alone = near(g, 1, FORT, 5).length && !near(g, 0, FORT, 7).length; T.held = alone ? T.held + dt : 0;
     if (alone && !T.warned) { T.warned = 1; say(g, 'They are in the fort! Drive them out!', true); } else if (!alone) T.warned = 0;
     mend(g);
-    if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.held > 20) { T.end = 'fort'; g.over = 'defeat'; } else if (us.length < 4) { T.end = 'spent'; g.over = 'defeat'; } else if (T.burnt >= TENTS.length) { T.end = 'burnt'; g.over = 'victory'; }
+    if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.held > 20) { T.end = 'fort'; g.over = 'defeat'; } else if (us.length < 4) { T.end = 'spent'; g.over = 'defeat'; } else if (T.burnt >= TENTS.length) { T.end = 'burnt'; g.over = 'victory'; } else if (T.last && g.time > T.last + DAYLIGHT) { T.end = 'evening'; g.over = 'defeat'; }
   },
   acts(g) { return HEAPS.flatMap((h, k) => (g.task.heaps[k] && near(g, 0, h.at, 3).length ? [{ key: 'heap' + k, label: `Stones on the ${h.name} bend: ${onBend(g, h)} there` }] : [])); },
   rings: (g) => HEAPS.flatMap((h, k) => (g.task.heaps[k] ? [{ x: h.bend.x, y: h.bend.y, r: REACH, bad: onBend(g, h) > 7 }] : [])), // where the stones of each heap strike: red when the bend is full
@@ -86,7 +91,7 @@ export const purandar = {
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivaji')[0], out = [], left = T.heaps.filter(Boolean).length, last = T.wave === WAVES.length && T.beaten;
-    if (last) out.push(`Burn the camp at the foot of the hill: ${T.burnt} of ${TENTS.length} tents`, 'Men beside a tent set it on fire', 'It takes 4 s, with no enemy near');
+    if (last) out.push(`Burn the camp at the foot of the hill: ${T.burnt} of ${TENTS.length} tents`, 'Men beside a tent set it on fire', 'It takes 4 s, with no enemy near', { text: `Evening in ${clock(Math.max(0, (T.last ?? g.time) + DAYLIGHT - g.time))}`, bad: T.late > 0 });
     else if (left && T.wave && !T.beaten) { const full = HEAPS.map((h, k) => (T.heaps[k] ? onBend(g, h) : 0)), k = full.indexOf(Math.max(...full)); if (full[k]) out.push({ text: `Soldiers on the ${HEAPS[k].name} bend: ${full[k]}`, bad: full[k] > 7 }); }
     else { out.push({ text: `Beat back the attacks: ${T.wave - (T.beaten || !T.wave ? 0 : 1)} of ${WAVES.length}`, bar: (T.wave - (T.beaten || !T.wave ? 0 : 1)) / WAVES.length }); if (!T.wave || T.beaten) out.push(`The next attack in ${clock(Math.max(0, T.next - g.time))}`); out.push(left ? `Heaps of stones left: ${left}. Each works once` : 'The stones are used up'); const alone = HEAPS.filter((h, k) => T.heaps[k] && !near(g, 0, h.at, 3).length).length; if (alone) out.push({ text: alone === 1 ? 'One heap has nobody beside it: send a man there' : `${alone} heaps have nobody beside them: send a man to each`, bar: 1, bad: true }); }
     if (T.held) out.push({ text: 'They hold the fort!', bar: T.held / 20, bad: true });
@@ -97,7 +102,7 @@ export const purandar = {
   truth: '<b>What happened at Purandar in 1648:</b> while Shivaji Maharaj’s father Shahaji Raje was a prisoner, Bijapur sent an army to win back Purandar. It could not drive Shivaji Maharaj out. So the poet of his own court tells it. How the fight went, hour by hour, is told only in later Marathi tales, with names and brave deeds that we cannot check; the stones, the three attacks and the burning camp are ours. How the Maharaj had got Purandar is told in more than one way: one story says that three brothers who kept the fort were quarrelling, and that he was called in, locked up all three and kept the place himself. Two later chronicles say that he gave the younger brothers land elsewhere. Why his father was arrested is disputed. The chronicles of Bijapur say that he had disobeyed orders in the south. A Maratha book written more than a hundred and fifty years later says that it was because of his son.',
   ending(g) {
     if (g.over === 'victory') return ['Purandar is held', `Their camp was empty. ${g.stats[0].lost} of the Maharaj’s men were dead. The others carried new stones up the hill.`];
-    return { fort: ['Purandar is lost', 'Bijapur’s flag went up over the gate. The Maharaj slipped away over the rocks with those who could still walk.'], spent: ['The path is open', 'Too few men were left to close it.'] }[g.task.end] || ['Shivaji Maharaj is wounded and carried away', 'His men carried him away over the rocks. Without him nobody held the path.'];
+    return { fort: ['Purandar is lost', 'Bijapur’s flag went up over the gate. The Maharaj slipped away over the rocks with those who could still walk.'], spent: ['The path is open', 'Too few men were left to close it.'], evening: ['Their camp still stands', 'All three attacks were beaten, but nobody went down the hill. In the evening the soldiers of Bijapur sat round their fires as before.'] }[g.task.end] || ['Shivaji Maharaj is wounded and carried away', 'His men carried him away over the rocks. Without him nobody held the path.'];
   },
 };
 

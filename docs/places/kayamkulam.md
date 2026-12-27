@@ -80,5 +80,6 @@ The lines, the batteries, the open field. The palace is not stormed: Kayamkulam 
 Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 42 by 18.1 km at the scale of the field. Cut by `python3 tools/geo/bigland.py kayamkulam`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed; the sea. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** the course of west arm outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 6 small villages, which have no names because they are invented.
 - **Room for a base:** 25 by 25 tiles round 62, -38; 55 tiles to walk from where the player begins, 88 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round -2, -1; 79 steps on foot from the player's hall, 88 from where he begins.

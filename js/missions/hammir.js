@@ -6,7 +6,7 @@ import rock from '../lands/ranthambore.js';
 import hills from '../lands/hinduvat.js';
 import siege from '../lands/stone.js';
 import ran from '../lands/lastgate.js';
-import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock } from './kit.js';
+import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock, manned, unmanned } from './kit.js';
 import { T_DIRT, T_WATER, T_FORD } from '../map.js';
 import { cheer, many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
 
@@ -533,7 +533,7 @@ export const lastgate = {
 
     const done = (end, over) => { T.end = end; g.over = over; };
     if (!H) return done('king', 'defeat'); if (!hall) return done('hall', 'defeat');
-    if (T.wet && g.time > T.wet + 7) return done('won', 'victory');
+    const held = manned(g, foes.filter((u) => u.storms)); if (T.wet && g.time > T.wet + 7) { if (held) return done('won', 'victory'); unmanned(g, 'the gate'); }
   },
 
   rings(g) {

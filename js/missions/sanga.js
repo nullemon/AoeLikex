@@ -271,6 +271,9 @@ export const gagron = {
     const T = g.task, S = hero(g, 'sanga', 'Maharana Sanga'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0), foes = soldiers(g, 1), M = foes.find((u) => u.lord), done = (end, over) => { T.end = end; g.over = over; };
     if (!M) return done('dead', 'defeat'); if (!S) return done('king', 'defeat');
+    if (T.s !== 'alone' && !g.ents.some((b) => b.kind === 'building' && b.owner === 0 && !b.dead && !b.fled && b.def.trains) && T.fell === g.stats[1].lost) { // the village is gone and nobody strikes back: he would only be hunted round and round
+      T.none = (T.none || 0) + dt; if (T.none > (own.length < 2 ? 30 : 150) && !T.nobody) { T.nobody = T.none; say(g, own.length < 2 ? 'Maharana Sanga has no soldiers left.' : 'The village has fallen, and nobody strikes back. Attack them, or the day is lost!', true); } if (T.nobody && T.none > T.nobody + 90) return done('men', 'defeat');
+    } else { T.none = T.nobody = 0; T.fell = g.stats[1].lost; }
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'They have only just arrived, and their horses are still wet. Attack them now, before they have rested.'); ping(g, MAHMUD); }
     if (T.said < 2 && g.time > 22) { T.said = 2; say(g, 'The general from Gujarat wants to wait. The Sultan does not.'); }
 
@@ -338,7 +341,7 @@ export const gagron = {
   },
 
   truth: '<b>What happened at Gagron:</b> Maharana Sanga won. Mahmud attacked at once with tired men, against the advice of the general from Gujarat. At the end he charged with only ten riders, and was taken covered with wounds. The Maharana took him to his own tent, had him nursed, and brought him to Chittor. After some months, most say three or six, he sent him home with an escort. Mahmud gave up his crown cap and golden belt and, it is said, a son as hostage. A history from Gujarat thinks that the Maharana was so gentle because he feared the neighbouring sultans. Others praised him. He kept a large part of Malwa.',
-  ending: (g) => (g.over === 'victory' ? ['Gagron', 'Sultan Mahmud was a prisoner, and he was alive. The Maharana had him carried to his own tent, and his wounds were dressed.'] : [g.task.end === 'dead' ? 'Sultan Mahmud is wounded' : 'Maharana Sanga is wounded and carried away', 'This was not the day that the Maharana wanted. A king struck down leaves a feud behind, and a wounded Maharana leaves Mewar without its leader.']),
+  ending: (g) => (g.over === 'victory' ? ['Gagron', 'Sultan Mahmud was a prisoner, and he was alive. The Maharana had him carried to his own tent, and his wounds were dressed.'] : g.task.end === 'men' ? ['The day is lost', 'The village had fallen, and nobody struck back. The Maharana rode home to Chittor, and Sultan Mahmud kept the field.'] : [g.task.end === 'dead' ? 'Sultan Mahmud is wounded' : 'Maharana Sanga is wounded and carried away', 'This was not the day that the Maharana wanted. A king struck down leaves a feud behind, and a wounded Maharana leaves Mewar without its leader.']),
 };
 
 // ================================================================ 4. Bayana, February 1527. Two enemies who must not meet: the garrison in the fort, and Babur's riders on the roads. All you see of them is dust.

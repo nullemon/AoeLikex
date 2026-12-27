@@ -370,7 +370,93 @@ class Big(Land):
         # the woods of the field go on into the country, up to a track but not over it, and country woods thin out before open field: no straight line where they meet
         may = land_ & ~binary_dilation(self.bare | self.town, np.ones((3, 3)), 1) & (road >= 1.5) & (self.near_ore() > 3)
         self.wood = (self.melt(self.wood, self.CK == 'f', 43)[0] & (may | ~self.outer)) | self.wood_kept
-        self.main = main
+        self.main = main; self.way(main, good, wet, road, W2, have, sides, steps)
+    # -------------------------------------------------------------- life on the way
+    def way(self, main, good, wet, road, W2, have, sides, steps):
+        """The wide country between the village and the camp gets places to find: hamlets, halts, water tanks, grazing, an old broken post, a ferry, and stone, gold and fruit a third and two thirds
+        of the way. Only for the eye and the stores; nothing of it fights, and it keeps off the roads. Own row of chance, after everything else: the rest of the land stays as it was. "way": false in a recipe: none."""
+        far, n = self.far, self.N; self.places = []
+        if far.get('way') is False or self.cut or not self.foes: return
+        rnd = np.random.default_rng(int.from_bytes(self.C['name'].encode()[:8], 'big') + 977); kind = self.R.get('woods')
+        (bid, (own, foe)) = sides[0]; hall = far.get('hall') or next((B['at'] for B in self.bases if B['slot'] == 0), own); h = steps(hall); f = steps(self.foes[0]['at'])
+        total = float(h[self.spot(self.foes[0]['at'])]); h, f = [np.where(np.isfinite(v), v, 1e4) for v in (h, f)]; detour = h + f - total
+        free = good & ~self.bare & ~self.town; room = uniform_filter(free.astype(float), 9, mode='constant'); small = uniform_filter(free.astype(float), 5, mode='constant'); inland = np.minimum(self.W - np.abs(self.d), self.H - np.abs(self.s))
+        seen = np.full((n, n), 1e9); near = lambda x, y: np.hypot(self.X - x, self.Y - y)
+        for u in [v['at'] for v in self.villages]: seen = np.minimum(seen, near(*u))
+        for u in [b['at'] for b in self.bases + self.foes]: seen = np.minimum(seen, near(*u) - 8)
+        def spot(ok, want=1.0, gap=17): # the emptiest good place, the nearer the way from hall to camp the better
+            ok = ok & (seen > gap) & (inland > 7) & (self.gap > 5) & (road > 3) & (self.near_ore() > 5)
+            if not ok.any(): return None
+            val = np.where(ok, np.minimum(seen, 36) - want * 0.45 * np.clip(detour, 0, 70) + rnd.random((n, n)) * 5, -1e9); j, i = np.unravel_index(np.argmax(val), val.shape); return int(i - O), int(j - O), j, i
+        def take(x, y, r=4.5):
+            nonlocal seen; seen = np.minimum(seen, near(x, y)); self.wood &= ~(near(x, y) < r) | self.wood_kept
+        def thing(name, x, y, a, b): self.sights.append([name, x + a + 0.5, y + b + 0.5])
+        def lay(x, y, parts):
+            for name, a, b in parts:
+                j, i = y + b + O, x + a + O
+                if free[j, i]: thing(name, x, y, a, b)
+        dry = kind in ('hills', 'aravalli', 'plains', 'deccan', 'dry', None); tank = 'pond'
+        def hamlet():
+            p = spot(room > 0.93, 1.0, 19)
+            if not p: return False
+            x, y, j, i = p; huts = []
+            for a, b in ((-4, -3), (0, -5), (4, -3), (-5, 2), (4, 3)):
+                if len(huts) < 3 + int(rnd.integers(0, 2)) and free[y + b + O - 1:y + b + O + 3, x + a + O - 1:x + a + O + 3].all(): huts.append([x + a, y + b, int(rnd.integers(0, 24))])
+            if len(huts) < 2: take(x, y); return True
+            self.huts += huts; self.villages.append({'at': (x + 0.5, y + 0.5), 'huts': len(huts)}); self.town |= near(x, y) < 6.5; lay(x, y, [('well', 0, 0), ('haystack', 2, 5), ('cart', -2, 5)]); k = 0
+            for a, b in ((8, -2), (-12, -2), (-2, 8), (-2, -12), (7, 6), (-11, 6), (7, -9), (-11, -9)):
+                if k < 2 and free[y + b + O - 1:y + b + O + 5, x + a + O - 1:x + a + O + 6].all(): self.plots.append([x + a, y + b, 5, 4]); k += 1; self.wood[y + b + O - 1:y + b + O + 5, x + a + O - 1:x + a + O + 6] = False
+            ks = {self.spot(q)[0] * n + self.spot(q)[1] for q in have if 0 <= self.spot(q)[0] < n and 0 <= self.spot(q)[1] < n and main[self.spot(q)]}
+            if ks:
+                way, _ = self.walkto(W2, (x, y + 2), list(ks))
+                if 6 < len(way) < 70 and not any(self.core.flat[k_] and not good.flat[k_] for k_ in way[:3]): l = self.smooth([self.place(k_) for k_ in way], False); self.roads.append(l)
+            take(x, y, 7); return True
+        def halt(): # where carts stop for the night
+            p = spot(room > 0.9, 2.0)
+            if not p: return False
+            x, y = p[:2]; lay(x, y, [('pavilion', 0, 0), ('well', -4, 1), ('cart', 3, 2), ('cart', 4, -1), ('campfire', -1, 3), ('wares3', 1, 2), ('campbales', 2, -2), ('pots', -2, 1)]); take(x, y); return True
+        def water(): # a stepped stone tank with lotus (the kunds would have to be shut to feet by the game, as on the field; a recipe cannot)
+            p = spot(room > 0.95)
+            if not p: return False
+            x, y = p[:2]; lay(x, y, [(tank, 0, 0), ('pavilion', -5, -1), ('pots', 3, 1), ('holy', 1, -5), ('buffalo' if not dry else 'peafan', 4, 4)]); take(x, y, 6); return True
+        def tree(): # a great old tree with a seat under it
+            p = spot(small > 0.9)
+            if not p: return False
+            x, y = p[:2]; lay(x, y, [('holy', 0, 0), ('pots', 2, 1), ('well', -3, 3), ('cow', 3, 3), ('peacocks', -3, -3)]); take(x, y, 6); return True
+        def graze(): # cattle on the grass (nobody's to take) and a herd of deer and sheep near by
+            p = spot(room > 0.9)
+            if not p: return False
+            x, y = p[:2]; lay(x, y, [('cow', 0, 0), ('cow3', 3, 1), ('cow2', -2, 3), ('cow', 1, -3), ('cow3', -3, -2), ('haystack', 5, -3)]); self.herds.append([x + 9.5, y - 5.5]); take(x, y); return True
+        def post(): # where a watch once stood: tumbled stone and timber, and a memorial stone
+            p = spot(small > 0.9, 0.6)
+            if not p: return False
+            x, y = p[:2]; lay(x, y, [('stoneheap_rolled', 0, 0), ('rocks2', 2, 0), ('rocks1', -1, 2), ('log1', 1, 2), ('rocks1', -2, -1), ('herostone', 3, -2), ('shrub', -3, 1)]); take(x, y); return True
+        def ferry(): # a boat drawn up where one crosses
+            parts, c = label(self.water, np.ones((3, 3))); size = np.bincount(parts.ravel()); size[0] = 0; big = (size[parts] >= 120) # a river or a lake, no village tank
+            bank = self.bank & self.outer & main & ~self.water & ~self.ford & binary_dilation(big, np.ones((3, 3)), 2)
+            ok = bank & (seen > 14) & (inland > 7)
+            if not ok.any(): return False
+            val = np.where(ok, -0.3 * np.clip(detour, 0, 150) - 0.5 * np.minimum(np.abs(road - 4), 30) + rnd.random((n, n)) * 4, -1e9); j, i = np.unravel_index(np.argmax(val), val.shape); x, y = int(i - O), int(j - O)
+            thing('fishingboat', x, y, 0, 0)
+            for name, rr in (('campbales', 3), ('pots', 2), ('campfire', 4), ('log1', 3)):
+                c = np.argwhere(free & (np.abs(near(x, y) - rr) < 0.8))
+                if len(c): b_, a_ = c[int(rnd.integers(len(c)))]; thing(name, int(a_ - O), int(b_ - O), 0, 0)
+            take(x, y); return True
+        # stone, gold and fruit a third and two thirds of the way, a little to one side: a scout who goes there finds them
+        for share, kinds in ((0.33, ('berry', 'stone')), (0.66, ('iron', 'berry'))):
+            for kind_ in kinds:
+                p = spot(free & (np.abs(h - share * total) < 9) & (detour > 4) & (detour < 45) & (small > 0.8), 0.6, 9)
+                if not p: p = spot(free & (np.abs(h - share * total) < 18) & (detour < 80) & (small > 0.7), 0.6, 6)
+                if not p: p = spot(free & (np.abs(h - share * total) < 30) & (detour < 200) & (small > 0.6), 0.2, 3) if total < 1e4 else None
+                if not p: p = spot(free & (np.abs(h - share * total) < 60) & (small > 0.6), 0.2, 3)
+                if p: self.ore.append([kind_, p[0], p[1], 7 if kind_ == 'berry' else 5]); self.places.append(kind_); take(p[0], p[1], 2.5)
+        count = {'small': 5, 'medium': 7, 'large': 9, 'huge': 10, 'vast': 12}[far.get('size', 'medium')]; kinds = [hamlet, water, halt, graze, tree, post, hamlet, graze, water, halt, hamlet, tree]
+        if self.runs: kinds.insert(2, ferry)
+        for make in kinds[:count]:
+            if make(): self.places.append(make.__name__)
+        road2 = np.full((n, n), 1e9)
+        for l in self.roads: road2 = np.minimum(road2, self.near(l))
+        self.roaddist = road2
     def near_ore(self):
         d = np.full((self.N, self.N), 1e9)
         for _, x, y, _n in self.ore: d = np.minimum(d, np.hypot(self.X - x - 0.5, self.Y - y - 0.5))
@@ -500,6 +586,8 @@ class Big(Land):
         for l in self.C['roads']: e.line([at(p) for p in l], fill=(150, 40, 20, 230), width=2)
         c = [(s * self.C['W'], t * self.C['H']) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]; e.line([((d / self.W + 1) * w / 2, ((s + 2 * self.mid - 2 * m2) / self.H + 1) * h / 2) for d, s in c], fill=(255, 255, 255, 190), width=2)
         for x_, y_, _ in self.huts: a, b = at((x_ + 0.0, y_ + 0.0)); e.rectangle([a - 4, b - 3, a + 4, b + 3], fill=(120, 40, 20))
+        for name_, x_, y_ in self.sights:
+            a, b = at((x_, y_)); e.rectangle([a - 2, b - 2, a + 2, b + 2], fill={'cow': '#fff', 'cow2': '#fff', 'cow3': '#fff', 'fishingboat': '#f80', 'pond': '#0ef', 'kund_sand': '#0ef', 'kund_basalt': '#0ef', 'holy': '#0f4', 'pavilion': '#f0f'}.get(name_, '#222'))
         for k, x_, y_, m in self.ore: a, b = at((x_, y_)); e.ellipse([a - 4, b - 4, a + 4, b + 4], fill={'stone': '#eee', 'iron': '#ffd000', 'berry': '#e03070'}[k])
         for B in self.bases + [{**F, 'half': 12} for F in self.foes]: e.line([at((B['at'][0] + u, B['at'][1] + v)) for u, v in [(a * B['half'], b * B['half']) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]], fill=(255, 40, 40), width=3)
         for b in self.C['battles'][:1]:
@@ -532,6 +620,6 @@ def dense(l):
 def main(name):
     C = json.loads(subprocess.run(['node', f'{HERE}/core.mjs', name], capture_output=True, text=True, check=True).stdout); R = json.load(open(f'{HERE}/places/{name}.json')); R['name'] = name
     B = Big(R, C); B.make(); path = B.write(); doc(B); B.look(f'{CACHE}/big-{name}.png'); o = B.outer; share = lambda c: round(100 * float((B.K[o] == c).mean()))
-    print(f"{name}: seam {np.median(B.seam):.1f}/{B.seam.max():.0f} m; round the field # {share('#')} ^ {share('^')} f {share('f')} ~ {share('~')} %, villages {[v['huts'] for v in B.villages]}, bases {B.bases}, foes {B.foes}, {os.path.getsize(path) // 1024} KB; {'; '.join(B.notes)}", flush=True)
+    print(f"{name}: way {getattr(B, 'places', [])}"); print(f"{name}: seam {np.median(B.seam):.1f}/{B.seam.max():.0f} m; round the field # {share('#')} ^ {share('^')} f {share('f')} ~ {share('~')} %, villages {[v['huts'] for v in B.villages]}, bases {B.bases}, foes {B.foes}, {os.path.getsize(path) // 1024} KB; {'; '.join(B.notes)}", flush=True)
 if __name__ == '__main__':
     for n in sys.argv[1:]: main(n)

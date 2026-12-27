@@ -38,6 +38,12 @@ export const led = (g) => (g.task.led ||= mine(g, 0).some((u) => u.order && u.or
 export const say = (g, text, bad, at) => g.events.push({ type: 'say', text, bad, x: at?.x, y: at?.y }); // at: the place it speaks of; a click on the message or the space key leads there
 export const outside = (u) => !u.housed; // whoever is inside a house (js/game.js, stays) lives and counts, but holds no place, digs nothing and reaches nothing
 export const lives = (u) => u && !u.dead && !u.fled;
+// A place that has to be held until an hour has come is not held from inside the houses. Asked in every step: false as long as more than two in five sit inside, and for 20 seconds after that, while there is still an enemy who came for the place.
+export function manned(g, foes) {
+  const T = g.task, men = soldiers(g, 0); if (men.filter((u) => u.housed).length > men.length * 0.4) T.sat = g.time;
+  return T.sat === undefined || !foes.length || (g.time > T.sat + 20 && (!T.sitting || foes.length < men.length)); // sitting: they sat there when the hour came; then the enemy must be driven back first
+}
+export function unmanned(g, what) { if (!(g.time < (g.task.sitting || 0))) { g.task.sitting = g.time + 45; say(g, `The men sit in the houses, and nobody holds ${what}. Bring them out!`, true); } }
 export const soldiers = (g, o) => mine(g, o).filter((u) => u.type !== 'villager' && !u.fled);
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const note = (g, key, first) => ((g.task ??= {})[key] ??= { t0: g.time, ...first });

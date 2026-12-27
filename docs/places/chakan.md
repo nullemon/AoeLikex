@@ -45,6 +45,6 @@ Trees, fields, wells, the course of the roads.
 Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 6.8 by 7.8 km at the scale of the field. Cut by `python3 tools/geo/bigland.py chakan`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
 - **Room for a base:** 25 by 25 tiles round 138, 38; 85 tiles to walk from where the player begins, 93 from the enemy.
 - **Room for the enemy's camp:** 25 by 25 tiles round 94, -26; 82 steps on foot from the player's hall, 85 from where he begins.

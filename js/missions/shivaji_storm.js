@@ -1,5 +1,5 @@
 // Shivaji, the second part: The Storm. Purandar once more (1665). Facts and sources: docs/campaigns.md, section 6.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, alive, atLeast } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, alive, atLeast, manned, unmanned } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
 import { begin, tiles, ramparts, hillstone, homes, tough } from './shivaji_land.js';
 import hill from '../lands/purandar1665.js';
@@ -100,7 +100,7 @@ export const purandar1665 = {
 
     if (!B && !T.alone) { T.alone = g.time; say(g, 'Murarbaji Deshpande is wounded and carried away. Nobody opens the gate. The soldiers of the fort fight on without him.', true); }
     const theirs = near(g, 1, FORT, 5).length > 2 && !near(g, 0, FORT, 7).length; T.lost = theirs ? T.lost + dt : 0; mend(g);
-    if (T.lost > 12) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < least(g)) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > END) { T.end = T.alone ? 'without' : 'terms'; g.over = 'victory'; }
+    if (T.lost > 12) { T.end = 'heart'; g.over = 'defeat'; } else if (us.length < least(g)) { T.end = 'spent'; g.over = 'defeat'; } else if (manned(g, foes.filter((u) => u.storm)) && g.time > END) { T.end = T.alone ? 'without' : 'terms'; g.over = 'victory'; } else if (g.time > END) unmanned(g, 'the fort');
   },
 
   acts(g) { const T = g.task, B = mine(g, 0, 'murarbaji')[0]; return !T.sortie && T.set && B && near(g, 0, B, 8).length >= 13 ? [{ key: 'sortie', label: 'The great attack' }] : []; },

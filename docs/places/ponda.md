@@ -35,6 +35,6 @@ From `docs/writing/REVIEW-shivaji-last.md`, which names the books and pages (*En
 Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 12.9 by 14.7 km at the scale of the field. Cut by `python3 tools/geo/bigland.py ponda`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
 - **Room for a base:** 25 by 25 tiles round 71, 152; 74 tiles to walk from where the player begins, 88 from the enemy.
-- **Room for the enemy's camp:** 25 by 25 tiles round -8, 116; 112 steps on foot from the player's hall, 76 from where he begins.
+- **Room for the enemy's camp:** 25 by 25 tiles round 15, 143; 67 steps on foot from the player's hall, 108 from where he begins.

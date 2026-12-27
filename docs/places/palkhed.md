@@ -84,6 +84,6 @@ Fought over: the river bank, the roads, the camps, the guns, grain carts. **Neve
 Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 25 by 29 km at the scale of the field. Cut by `python3 tools/geo/bigland.py palkhed`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** the course of Shivna and southern nullah outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
 - **Room for a base:** 25 by 25 tiles round 93, 130; 74 tiles to walk from where the player begins, 82 from the enemy.
 - **Room for the enemy's camp:** 25 by 25 tiles round 159, 95; 80 steps on foot from the player's hall, 70 from where he begins.

@@ -6,7 +6,7 @@ import { T_FORD } from '../map.js';
 import hills from '../lands/bazbahadur.js';
 import valley from '../lands/narrai.js';
 import gorge from '../lands/narrai2.js';
-import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock, alive, atLeast, until, led } from './kit.js';
+import { O, put, raise, clear, mend, mine, say, soldiers, health, hero, hunt, leave, clock, alive, atLeast, until, led, manned, unmanned } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm, off } from './pratap_land.js';
 
 const NAMES = ['Garha', 'Malwa'], FLAGS = ['gondwana', 'malwa'];
@@ -231,7 +231,7 @@ export const narrai = {
       for (const u of own) { const d = u.type !== 'durgavati' && far(u, MOUTH) < 8 ? onHeight(u.type) : UNITS[u.type]; if (u.def !== d) u.def = d; } // where it is narrow, only a few of them can fight at a time
       const theirs = foes.some((u) => !u.fled && far(u, MOUTH) < 6), ours = own.some((u) => far(u, MOUTH) < 9); T.alone = theirs && !ours ? (T.alone || 0) + dt : 0;
       if (T.alone > ALONE) return done('mouth', 'defeat');
-      if (g.time > T.held + EVENING) return done('won', 'victory');
+      if (manned(g, foes.filter((u) => u.back && !u.fled)) && g.time > T.held + EVENING) return done('won', 'victory'); if (g.time > T.held + EVENING) unmanned(g, 'the gorge');
     } else if (g.time > GUNS[g.difficulty]) return done('guns', 'defeat');
     if (own.length < 6) return done('men', 'defeat');
   },

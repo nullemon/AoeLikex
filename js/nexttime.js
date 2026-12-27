@@ -41,7 +41,7 @@ const TIPS = {
   // Maharana Sanga
   khatoli: { king: (g) => (g.task.wave > 3 ? 'when the Sultan himself comes, keep Maharana Sanga a little behind the line. Let the whole army rest at the banner before that, and let nobody ride out alone.' : stay('Maharana Sanga')) },
   dholpur: { king: stay('Maharana Sanga'), joined: 'strike the first camp at once, and go on to the next before its drum wakes up. When the generals have agreed, they come together.' },
-  gagron: { dead: 'when Sultan Mahmud stands alone, lead all the men out of the ring and send only Maharana Sanga to him.', king: `${stay('Maharana Sanga')} He rides to the Sultan only at the end.` },
+  gagron: { dead: 'when Sultan Mahmud stands alone, lead all the men out of the ring and send only Maharana Sanga to him.', king: `${stay('Maharana Sanga')} He rides to the Sultan only at the end.`, men: 'attack while they are still tired, and keep training soldiers.' },
   bayana: { king: stay('Maharana Sanga'), in: 'keep the horsemen in the middle, between the four roads, and send them at once to the road where dust rises.' },
   khanwa: { king: 'keep Maharana Sanga behind the spearmen, and away from the front of the wagons.', noble: 'keep Raj Rana Ajja of the Jhalas behind the spearmen and out of reach of the guns.', time: 'beat one wing with the whole army first. Then ride round the wagons and take the guns from behind.' },
   // Rani Durgavati
@@ -65,7 +65,7 @@ const TIPS = {
   dewair: { fallen: stay('Maharana Pratap'), prince: stay('Prince Amar Singh'), late: 'ride on to the next post as soon as one is taken. Put riders beside its beacon first.' },
   lasthunt: { fallen: stay('Maharana Pratap'), camp: 'press “Move camp” while the smoke is still thin, before a column turns towards the tents.' },
   // Chhatrapati Shivaji Maharaj
-  purandar: { fallen: 'keep Shivaji Maharaj at the top, inside the fort.', fort: 'leave spearmen in the fort when others go down the hill.', spent: 'leave one man beside each heap of stones, and roll it down when the bend below is full of soldiers. The others stay at the top.' },
+  purandar: { fallen: 'keep Shivaji Maharaj at the top, inside the fort.', fort: 'leave spearmen in the fort when others go down the hill.', spent: 'leave one man beside each heap of stones, and roll it down when the bend below is full of soldiers. The others stay at the top.', evening: 'after the third attack lead everybody down the hill, and put men beside each tent.' },
   pratapgad: { fallen: 'leave some men with Shivaji Maharaj. When the enemies from Wai climb the path, take him back into the fort.', spent: 'bring all five bands to different sides of the camp first, and only then press “Fire the signal gun”.' },
   kolhapur: { fallen: 'keep Shivaji Maharaj away from the elephants in the centre, and ride at the wings.', spent: 'strike a wing from the side, ride away at once, and let the horses rest before the next charge.', evening: 'begin with the wings early, one straight after the other. A beaten wing forms again after a minute.' },
   panhala: { caught: (g) => (g.task.road ? 'on the road to Vishalgad let the palanquin of Shivaji Maharaj wait behind the soldiers until they have beaten the riders.' : 'send the palanquin of Shiva Kashid out by the western gate first, and Shivaji Maharaj only when the riders follow it. Keep his soldiers round him with Guard.'), dawn: 'bring Shivaji Maharaj out as soon as the riders follow the other palanquin, and go on whenever it pours.' },

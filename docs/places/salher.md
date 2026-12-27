@@ -27,6 +27,6 @@ Temples and shrines on the hill: nobody fights at a holy place here. North of th
 Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 14.8 by 17.0 km at the scale of the field. Cut by `python3 tools/geo/bigland.py salher`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
 - **Room for a base:** 25 by 25 tiles round -16, 108; 52 tiles to walk from where the player begins, 99 from the enemy. 10 of the 625 tiles were too steep and have been levelled.
 - **Room for the enemy's camp:** 25 by 25 tiles round -47, 50; 71 steps on foot from the player's hall, 105 from where he begins.

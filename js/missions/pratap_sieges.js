@@ -1,6 +1,6 @@
 // Three chapters of Maharana Pratap: Chittor (1), Kumbhalgarh (5) and The Last Hunt (7). Facts and sources: docs/campaigns.md, section 5. The others are in pratap.js.
 // In all of them people without arms (masons, families, drivers) are never a target, and oxen run off unharmed.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, hold, retreat, alive, atLeast } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, inside, hold, retreat, alive, atLeast, manned, unmanned } from './kit.js';
 import plateau from '../lands/chittor.js';
 import ridges from '../lands/kumbhalgarh.js';
 import forest from '../lands/lasthunt.js';
@@ -108,7 +108,7 @@ export const chittor = {
       ping(g, at); say(g, `Men are gathering at the ${TRENCHES[k].name} trench. They will attack the wall.`, true);
     }
     const storm = foes.filter((u) => u.storm);
-    if (S.dark) for (const u of storm) { const at = spot(...TRENCHES[u.id % 2].mouth); if (far(u, at) < 7) leave(g, u); else if (!near(g, 0, u, 3).length) go(g, [u], at); } else hunt(g, storm);
+    const held = manned(g, storm); if (S.dark && !held) { unmanned(g, 'the wall'); hunt(g, storm); } else if (S.dark) for (const u of storm) { const at = spot(...TRENCHES[u.id % 2].mouth); if (far(u, at) < 7) leave(g, u); else if (!near(g, 0, u, 3).length) go(g, [u], at); } else hunt(g, storm);
     // whoever goes out by day meets the horsemen of the camp
     const bold = soldiers(g, 0).filter((u) => fromFort(u) > 8);
     if (!S.dark && bold.length > 3 && g.time > (T.ride || 0)) {
@@ -137,7 +137,7 @@ export const chittor = {
     if (H.lost && !T.end) T.end = 'hall';
     if (!hall) T.end = 'hall';
     if (S.n >= NIGHTS && !T.ever) T.end = 'hall'; // nobody was ever sent to mend the wall: it is not held by luck
-    if (T.end === 'hall') g.over = 'defeat'; else if (!J && !P) { T.end = 'captains'; g.over = 'defeat'; } else if (S.n >= NIGHTS) g.over = 'victory';
+    if (T.end === 'hall') g.over = 'defeat'; else if (!J && !P) { T.end = 'captains'; g.over = 'defeat'; } else if (S.n >= NIGHTS && held) g.over = 'victory';
   },
 
   tasks(g) {
