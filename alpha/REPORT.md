@@ -14,6 +14,8 @@ Played as a new player on version 75 (`29ea2905`), in a hidden, silent Chrome wi
 | Hydaspes | Medium | won | about 20 minutes |
 | Haldighati | Medium | lost | about 16:30 |
 | Single Player, one rival (Andhra) | Easy | won | 34:25 |
+| Pratapgad | Medium | won | 12:57 |
+| First Tarain | Medium | won, just | 12:25 |
 
 <!--BATTLES-->
 
@@ -106,3 +108,64 @@ I attacked three times. The first two armies were lost. The third, with elephant
 - Each new age makes the whole town new, first brick, then granite. This is the finest moment of the match.
 - Elephants feel strong. When they came, everything fell.
 - The last page is beautiful and full of facts.
+
+## Pratapgad: won, after 12:57
+
+**Where I did not know what to do**
+- **7:03 to 9:13: two minutes with nothing to do.** All four parts of the camp were beaten ("4 of 4"). The panel says that the enemy gives up "when their main house falls and nobody of their camp is left". There are four tents, and only one has a name when I point at it: "Camp". I sent 40 men there with a right click. They stood on top of the tent for half a minute and did nothing. Is that the main house? Can it be broken? Better: if it cannot be broken, leave the sentence out. If it can, show its health and let the men strike it.
+
+  ![8:03: 40 men stand on the "Camp" and do nothing](pratap-tent.jpg)
+- **The hidden bands.** The panel asks me to "place your five bands round the camp". Two of them were easy to find, but I did not know where the others were, or whether they stood well already. I fired the gun without placing any, and it went very well. So a player does not learn whether placing them matters. Better: five signs on the small map, and "3 of 5 stand well".
+
+**What was wrong or unfair**
+- **2:11: hardly any room for a Barracks.** The first thing the game asks for is "Build a barracks". Inside the fort I got only "Rocks stand in the way" and "Another building stands there". In the end I built it outside the gate, in the forest. Better: leave one clear place inside.
+
+  ![2:11: no room inside the walls](pratap-room.jpg)
+- **6:05: "The drivers make their elephants kneel. They are ours!"** One elephant stood in the camp to the end, but it never appeared among my soldiers, and I could not use it. Better: give it to the player, or say "They will carry the goods home".
+
+**Words and signs**
+- On the last page, **the picture of Shivaji Maharaj is made of coarse squares**, beside very fine wood and stone work. It was the same with Prithviraj Chauhan. The small picture is simply shown too large.
+
+  ![The picture on the last page](pratap-portrait.jpg)
+- On the same page the words "What happened" are wider than their button.
+
+  ![The words touch the edge](pratap-button.jpg)
+- From 4:58 on, the panel at the upper left has eleven lines and covers part of the field.
+
+**What was good**
+- The best battle of the six. The gun, the men running out of the forest, 80 seconds of surprise: exciting and clear.
+- "They throw down their weapons. Let them go." A noble touch.
+- "Too few men are with the Maharaj. He goes back to the gate of the fort." Here the leader looks after himself. Haldighati needs exactly this.
+- The last page gives both versions of the meeting, and is honest about them.
+
+## First Tarain: won, after 12:25, with luck
+
+I had 46 men against 22 riders, lost nearly all of them in half a minute, and still won. I do not feel that I earned it.
+
+**What was wrong or unfair**
+- **7:05 to 7:46: hold the line, and watch Govind Rai being shot.** The game says "Hold the line here ... whoever goes forward now fights alone." At the same time Govind Rai of Delhi stands alone in front, and eight horse archers shoot at him. Forty men and six archers stand behind him and do nothing. After 33 seconds he is gone. Better: put him behind the line at the start, or let the archers shoot back by themselves.
+
+  ![7:29: the elephant in front is being shot, nobody helps](tarain-elephant.jpg)
+- **8:05 to 8:38: the punishment is too hard.** I went forward to help him. "The line went forward too early!" A second line of riders came, and of 46 soldiers 9 were left. The message about it came when it was already done. Better: one warning when the first men step forward ("Come back, or they will ride round you"), and only then the second line.
+
+  ![8:38: 9 soldiers left](tarain-lost.jpg)
+- **8:49 to 9:16: Prithviraj Chauhan falls from 100% to 41%** while I train new men in the village. He stood alone on the field, without a guard. The first warning I saw came at 41%.
+- **9:56 to 12:25: Sultan Muhammad of Ghor rides round and round in my village** with four riders, burns houses, and my men on foot cannot catch him. In the end my new spearmen met him by chance, and the battle was won. A ruler with four riders would not stay. Better: let him ride away when he has so few men, or stand and fight.
+
+**Words and signs**
+- **9:41:** pointing at the picture of Prithviraj Chauhan shows "**Select every Prithviraj Chauhan.** With Shift: leave them out". There is only one. For leaders: "Choose Prithviraj Chauhan".
+
+  ![9:41: "Select every Prithviraj Chauhan"](tarain-every.jpg)
+- **7:51:** "Click the picture of Prithviraj Chauhan to choose that one alone." Better: "... to choose him alone."
+- **9:56:** the name of the Sultan lies on top of the text of the panel.
+
+  ![9:56: two texts on top of each other](tarain-label.jpg)
+- On the last page, "Strength of the armies" shows seven blue elephants for the Ghurids. They had no elephants, as the row above says. If the elephant only means "very strong", another sign is needed.
+
+  ![The last page: no elephants, and seven elephants](tarain-page.jpg)
+
+**What was good**
+- "Horns behind us: the last of the clans have reached the field." This gave me hope at the right moment.
+- "Two riders of the enemy look at the village from afar. Whoever reaches them learns where their camp is." A good small task for the waiting time.
+- Villagers of the country join by themselves.
+- The story after the battle, with the lance and the javelin, is short and good.
