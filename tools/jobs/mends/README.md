@@ -30,4 +30,4 @@ Made against the coming release: `claude/wizardly-curie-rkbddg` (9c3d40c) with `
 
 ### `camp_delhi.patch` (draft, base 03f3b1a9)
 
-The village for "Before Delhi" and the place of the enemy's camp beside the road to Mathura. Only three runs on Medium: good and slow won, idle lost. The end of Mir Hasan Khan does not end the battle, because three more armies are on the way.
+The village for "Before Delhi" and the place of the enemy's camp beside the road to Mathura. Only three runs on Medium: good won, slow and idle lost. So it still needs work. The end of Mir Hasan Khan does not end the battle, because three more armies are on the way.
