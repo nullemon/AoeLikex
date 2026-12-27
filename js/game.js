@@ -920,6 +920,7 @@ export class Game {
       u.order = o.resume || null; u.path = null;
       return;
     }
+    if (o.from && Math.hypot(u.x - o.from.x, u.y - o.from.y) > 7) { u.order = o.resume; u.path = null; return; } // he does not run after him: back to the building
     if (o.resume && o.resume.t === 'guard' && orders.leash(this, u, o, t)) return; // a guard does not leave his charge far behind
     if (u.def.boat) { battle(this, u, o, dt, t, range(this.players[u.owner], u.def)); return; }
     if (o.breach && (u.lookT = (u.lookT || 2 + (u.id % 5) * 0.4) - dt) <= 0) { // once there is a hole somewhere, through it
@@ -1114,7 +1115,8 @@ export class Game {
       // nothing left to build: go and gather near a storehouse or grove just built
       const res = b.type === 'farm' ? 'food' : null;
       const near = b.def.takes ? this.findNode(b.x, b.y, b.def.takes, 7, u) : b.def.dropsite ? this.nearestAnyNode(b.x, b.y, 7) : res ? this.findNode(b.x, b.y, res, 8, u) : null;
-      u.order = near ? { t: 'gather', id: near.id, res: near.res, x: near.x, y: near.y } : o.then || null;
+      const work = near || o.then ? near : this.nearWork(u);
+      u.order = work ? { t: 'gather', id: work.id, res: work.res, x: work.x, y: work.y } : o.then || null;
       if (!u.order) this.idles(u, 'done');
       return;
     }
@@ -1139,6 +1141,13 @@ export class Game {
       return;
     }
     if (this.walk(u, dt, this.rect(b))) { u.path = null; if (u.short && (o.fail = (o.fail || 0) + 1) > 8) { u.order = o.then || null; if (!u.order) this.idles(u, 'build'); } }
+  }
+  // For a builder of the player who had no work before (new, or called from idleness): of what lies within twelve steps, the good of which least is in store. Not in the middle of a battle: there he stays where he was sent.
+  nearWork(u) {
+    if (u.owner !== 0 || (this.mission && !(this.task?.village?.t0 === null))) return null;
+    const have = this.players[0].res; let best = null, low = Infinity;
+    for (const [res, more] of [['food', 0], ['wood', 0], ['iron', 200], ['stone', 300]]) { if (have[res] + more >= low) continue; const n = this.findNode(u.x, u.y, res, 12, u); if (n && this.exploredAt(n.x, n.y)) { best = n; low = have[res] + more; } } // food and wood first
+    return best;
   }
   nearestAnyNode(x, y, maxD) {
     let best = null, bd = maxD;
@@ -1386,6 +1395,12 @@ export class Game {
       }
     };
     if (t.kind === 'unit') respond(t);
+    // Sent at a building, and somebody who stands near strikes one of them: he and those beside him answer first, and then go on with the building. Elephants and engines are not put off their work. Open matches only.
+    const answer = (v) => {
+      const o = v.order; if (!o || o.t !== 'attack' || o.auto || o.resume || v.dead || v.owner !== t.owner || !['inf', 'archer', 'cav', 'chariot'].includes(v.def.cls) || this.byId.get(o.id)?.kind !== 'building' || this.dist(v, src) > Math.max(4, range(this.players[v.owner], v.def))) return;
+      v.order = { t: 'attack', id: src.id, resume: o, from: { x: v.x, y: v.y } }; v.path = null;
+    };
+    if (!this.mission && t.owner === 0 && t.kind === 'unit' && src.kind === 'unit' && src.def.atk > 0) this.forUnitsNear(t.x, t.y, 5, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < 5) answer(v); });
     const call = home ? 2 * TOWN : lord ? 15 : wide ? 17 : t.kind === 'building' || t.def.cls === 'villager' ? 10 : t.def.hero ? 8.5 : 6; // a cry from the houses carries farther, and nobody stands and watches when the leader is struck
     this.forUnitsNear(t.x, t.y, call, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < call && (!home || Math.hypot(v.x - t.x, v.y - t.y) < 17 || this.inTown(v, TOWN))) respond(v); });
   }

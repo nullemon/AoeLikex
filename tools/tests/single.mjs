@@ -29,7 +29,7 @@ if (!mode) {
 } else if (mode === 'play' || mode === 'idle' || mode === 'grow') {
   const [level, way, limit, land, ...seeds] = rest, { Person } = mode === 'play' ? await import('./levels_play.mjs') : {}, kind = process.env.KIND || 'newcomer', T = 60 * +(process.env.MINUTES || 60), dt = 1 / 20;
   for (const seed of seeds.map(Number)) {
-    const age = +(process.env.AGE || 1), rich = !!process.env.RICH, g = new Game({ seed, size, difficulty: level, place: land, age, rules: rulesOf(land, limit, [way], { age, rich }) }), a = [new AI(g, 1), ...(mode === 'play' ? [new Person(g, kind)] : mode === 'grow' ? [new AI(g, 0)] : [])], t0 = Date.now(), line = []; let first = 0, waves = 0, last = 0, most = 0, n = 0; const sent = {};
+    const age = +(process.env.AGE || 1), rich = !!process.env.RICH, g = new Game({ seed, size, difficulty: level, place: land, age, rules: rulesOf(land, limit, [way], { age, rich }) }), a = [new AI(g, 1), ...(mode === 'play' ? [new Person(g, kind)] : mode === 'grow' ? [new AI(g, 0)] : [])], t0 = Date.now(), line = []; let first = 0, waves = 0, last = 0, most = 0, n = 0; const up = [];
     if (mode === 'play') { // a tree shut in by others: he clicks it three times and then takes another, as anybody would
       const tried = new Map(), shut = new Set(), gather = g.cmdGather, find = g.findNode;
       g.cmdGather = function (us, t, ...r) { if (us[0] && us[0].owner === 0 && t) { const k = us[0].id + ' ' + t.id, n = (tried.get(k) || 0) + 1; tried.set(k, n); if (n > 2 && t.kind === 'node') shut.add(t); } return gather.call(g, us, t, ...r); };
@@ -38,14 +38,15 @@ if (!mode) {
     if (mode === 'grow') a[1].cfg = { ...a[1].cfg, firstAttack: 1e9, last: 1e9, raid: 0, soft: null, nerve: 0.5 }, a[0].cfg = { ...a[0].cfg, firstAttack: 1e9, last: 1e9, raid: 0, soft: null }; // they are left alone to grow
     while (g.time < T && !g.over) {
       g.tick(dt); for (const x of a) x.update(dt); g.events.length = 0;
-      if (a[0].attackers.size && a[0].lastAttack !== last) { last = a[0].lastAttack; waves++; line.push(`${min(g.time)}:${a[0].attackers.size}`); }
+      if (a[0].attackers.size && a[0].lastAttack !== last) { last = a[0].lastAttack; waves++; const w = {}; for (const id of a[0].attackers) { const t = g.byId.get(id)?.type; w[t] = (w[t] || 0) + 1; } line.push(`${min(g.time)}:${a[0].attackers.size} ${Object.entries(w).map(([t, k]) => `${k} ${t}`).join(', ')}`); }
+      while (g.players[1].age > up.length + age) up.push(min(g.time));
       if (!first && n % 20 === 0 && g.ents.some((e) => e.owner === 0 && e.lastHit)) first = g.time;
       if (++n % 6000 === 0 && mode === 'grow') line.push(`${min(g.time)} min ${g.players.map((p, o) => `${p.pop}/${p.popCap}(${g.popMostOf(o)}, wants ${a[1 - o].people}, ${count(g, o)})`).join(' ')}`);
       most = Math.max(most, g.players[1].pop);
       if (process.env.LOUD && n % 6000 === 0) console.log(`  ${way} ${seed} ${min(g.time)} min: villagers and soldiers ${count(g, 0)} against ${count(g, 1)}, lost ${g.stats.map((s) => s.lost)}, razed ${g.stats.map((s) => s.razed)}, ages ${g.players.map((p) => p.age)}`);
     }
     const kinds = {}; for (const e of g.ents) if (e.owner === 1 && e.kind === 'unit' && e.type !== 'villager') kinds[e.type] = (kinds[e.type] || 0) + 1;
-    console.log(`${mode} ${level} ${way} ${limit} ${land} seed ${seed}: ${g.over === 'victory' ? 'won' : g.over === 'defeat' ? 'lost' : 'open'}${g.wonderWon ? ' by the Wonder' : ''} at ${min(g.time)} min; ages ${g.players.map((p) => p.age)}; people ${g.players.map((p) => p.pop)}, the rival's most ${most}; first struck ${min(first)}; marches ${waves}; ${JSON.stringify(kinds)}; ${line.join(' | ')}; ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    console.log(`${mode} ${level} ${way} ${limit} ${land} seed ${seed}: ${g.over === 'victory' ? 'won' : g.over === 'defeat' ? 'lost' : 'open'}${g.wonderWon ? ' by the Wonder' : ''} at ${min(g.time)} min; ages ${g.players.map((p) => p.age)}${up.length ? `, the rival's at ${up.join(' and ')}` : ''}; people ${g.players.map((p) => p.pop)}, the rival's most ${most}; first struck ${min(first)}; marches ${waves}; ${JSON.stringify(kinds)}; ${line.join(' | ')}; ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
 } else if (mode === 'many') { // many <level> <land> <kingdoms> <all|teams|against> <seed ...>: 3 or 4 kingdoms, all led by the computer or (KIND=newcomer) with a practice player as the first
   const [level, land, sides, how, ...seeds] = rest, n = +sides, T = 60 * +(process.env.MINUTES || 60), dt = 1 / 20, { rivalsOf } = await import('../../js/ai.js'), kind = process.env.KIND, { Person } = kind ? await import('./levels_play.mjs') : {};

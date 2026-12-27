@@ -304,7 +304,7 @@ export const stone = {
     ranks(g, 'rajput', 0, O + 64, O + 54, 8, 4); ranks(g, 'horseman', 0, O + 64, O + 57.5, 6, 3); ranks(g, 'mongolguest', 0, O + 71, O + 57.4, 6, 3);
     ranks(g, 'swordsman', 0, O + 46, O + 52.4, 14, 5); ranks(g, 'spearman', 0, O + 38, O + 56, 12, 6, 1.3); ranks(g, 'archer', 0, O + 52, O + 52.6, 6, 3, 1.2); ranks(g, 'archer', 0, O + 40, O + 54.6, 8, 8, 1.2);
     for (const u of soldiers(g, 0)) u.firm = true; // they stay where they are put, or they would run round the whole rock after somebody they see below
-    for (const [x, y, d] of [[54, 51.4, 5], [44.8, 61.6, 3], [70.8, 61.4, 3]]) for (const u of put(g, 'stonethrower', 0, O + x, O + y)) { u.keeps = 1; u.dir = d; u.mine = y < 52 ? 1 : x < 56 ? 2 : 3; u.post = { x: u.x, y: u.y }; u.load = 0; u.scanT = 1e9; u.def = own3(); }
+    for (const [x, y, d] of [[54, 51.4, 5], [44.8, 61.6, 3], [70.8, 61.4, 3]]) for (const u of put(g, 'stonethrower', 0, O + x, O + y)) { u.keeps = 1; u.firm = true; u.dir = d; u.mine = y < 52 ? 1 : x < 56 ? 2 : 3; u.post = { x: u.x, y: u.y }; u.load = 0; u.scanT = 1e9; u.def = own3(); }
     for (const [who, P, men] of [['ulughkhan', KHAN, { delhihorse: 14, spearman: 20, archer: 14 }], ['nusratkhan', NUSRAT, { spearman: 8, archer: 6 }]]) {
       const H = put(g, who, 1, P.x, P.y + 1)[0]; H.camp = 1; H.post = { x: H.x, y: H.y }; if (who === 'ulughkhan') H.hp = H.maxHp = 1500;
       Object.entries(men).forEach(([type, n], k) => { for (const u of ranks(g, type, 1, P.x + [0, 3, -3][k], P.y + 3 + k * 1.2, many(g, n), 4)) { u.camp = who === 'ulughkhan' ? 1 : 2; u.post = { x: u.x, y: u.y }; } });
@@ -456,7 +456,7 @@ export const lastgate = {
     ranks(g, 'swordsman', 0, O + 65, O + 47.4, 12, 6); ranks(g, 'archer', 0, O + 42, O + 51.6, 12, 4, 1.3); ranks(g, 'spearman', 0, O + 57.4, O + 45.4, 8, 2);
     for (const [who, type, x, y] of [['ratipala', 'swordsman', 72, 48.6], ['ranamalla', 'spearman', 77, 52]]) { for (const u of [...put(g, who, 0, O + x, O + y - 1.6), ...ranks(g, type, 0, O + x, O + y, 8, 4)]) u.gen = who; }
     for (const u of soldiers(g, 0)) u.firm = true;
-    for (const [x, y, d] of [[57, 47.6, 5], [49.4, 53.6, 3], [68.4, 54.4, 3]]) for (const u of put(g, 'stonethrower', 0, O + x, O + y)) { u.keeps = 1; u.dir = d; u.mine = y < 52 ? 1 : x < 56 ? 2 : 3; u.post = { x: u.x, y: u.y }; u.load = 0; u.scanT = 1e9; u.def = own3(); }
+    for (const [x, y, d] of [[57, 47.6, 5], [49.4, 53.6, 3], [68.4, 54.4, 3]]) for (const u of put(g, 'stonethrower', 0, O + x, O + y)) { u.keeps = 1; u.firm = true; u.dir = d; u.mine = y < 52 ? 1 : x < 56 ? 2 : 3; u.post = { x: u.x, y: u.y }; u.load = 0; u.scanT = 1e9; u.def = own3(); }
     const post = (list) => { for (const u of list) { u.camp = 1; u.post = { x: u.x, y: u.y }; } };
     post(put(g, 'alauddin', 1, RAN.x + 1, RAN.y + 1)); post(ranks(g, 'guardsman', 1, RAN.x, RAN.y - 3, many(g, 10), 5)); post(ranks(g, 'delhihorse', 1, RAN.x + 7, RAN.y - 6, many(g, 12), 4)); post(ranks(g, 'archer', 1, RAN.x - 4, RAN.y - 6, many(g, 12), 6));
     post(ranks(g, 'delhihorse', 1, LOWER.x + 2, LOWER.y - 1, many(g, 5), 3)); post(ranks(g, 'spearman', 1, LOWER.x + 2, LOWER.y + 2, many(g, 8), 4));

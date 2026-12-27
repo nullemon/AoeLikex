@@ -182,7 +182,7 @@ export class Input {
     }
     const dx = x - p.x, dy = y - p.y;
     p.x = x; p.y = y;
-    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : 6)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order
+    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : this.view.placing || this.view.boxMode ? 6 : 14)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order, and a left click stays a click and does not become a tiny empty box
     if (this.pinch) {
       const t = [...this.pointers.values()].filter((q) => q.type === 'touch');
       if (t.length >= 2) {
@@ -254,22 +254,21 @@ export class Input {
     if (v.gather) { v.gather = false; this.app.ui.dirty = true; this.command(p.x, p.y, ent); return; }
     if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
     if ((v.amove || v.mode) && this.ownUnits().length) { this.command(p.x, p.y, v.mode ? ent : ent && ent.owner >= 0 && this.game.foe(0, ent.owner) ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
-    if (touch) this.tap(p.x, p.y, ent); else this.click(ent, e.ctrlKey || e.metaKey);
+    if (touch) this.tap(p.x, p.y, ent); else this.click(ent, e.ctrlKey || e.metaKey, p.x, p.y);
   }
 
-  click(ent, all) {
-    const now = performance.now();
+  // The second click of a double click: soon after the first, on one of the same kind and at the same place. Two people chosen quickly one after the other are no double click.
+  again(ent, x, y, soon, near) { const l = this.lastTap, now = performance.now(), yes = l.type === ent.type && now - l.t < soon && (l.id === ent.id || Math.hypot(x - l.x, y - l.y) < near); this.lastTap = { t: yes ? 0 : now, type: ent.type, id: ent.id, x, y }; return yes; }
+  click(ent, all, x = 0, y = 0) {
     if (!ent) { if (!this.shift) this.setSelection([]); return; }
     if (this.shift && ent.kind === 'unit' && this.view.selected.has(ent.id)) { this.view.selected.delete(ent.id); this.app.ui.dirty = true; return; } // Shift takes one out again
-    if (ent.owner === 0 && (all || (this.lastTap.type === ent.type && now - this.lastTap.t < 350))) { this.selectSameType(ent); return; }
-    this.lastTap = { t: now, type: ent.type };
+    if (ent.owner === 0 && (all || this.again(ent, x, y, 350, 10))) { this.selectSameType(ent); return; }
     this.setSelection([ent], this.shift && ent.owner === 0 && this.ownUnits().length > 0 && ent.kind === 'unit');
   }
   tap(x, y, ent) {
-    const now = performance.now(), units = this.ownUnits(), sel = this.selectedEnts();
+    const units = this.ownUnits(), sel = this.selectedEnts();
     if (ent && ent.owner === 0) {
-      if (this.lastTap.type === ent.type && now - this.lastTap.t < 380) { this.selectSameType(ent); return; }
-      this.lastTap = { t: now, type: ent.type };
+      if (this.again(ent, x, y, 380, 30)) { this.selectSameType(ent); return; }
       const vill = units.some((u) => u.type === 'villager');
       const needsWork = ent.kind === 'building' && (!ent.built || ent.hp < ent.maxHp || ent.type === 'farm' || units.some((u) => u.carry && takes(ent.def, u.carry.res)));
       if (vill && needsWork && !this.view.selected.has(ent.id)) { this.command(x, y, ent); return; }

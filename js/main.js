@@ -307,7 +307,8 @@ const app = {
             this.lastAlarm = this.music.alarm = g.time;
             this.trouble = [ev.x, ev.y]; this.struck = g.time;
             this.alarms.push({ x: ev.x, y: ev.y, t: g.time }); const fresh = this.alarms.filter((q) => g.time - q.t < 8).length; // several places at nearly the same time: one line for all of them
-            this.ui.toast(fresh > 1 ? `You are under attack in ${fresh} places` : this.tidings.attacked(g, ev), 'bad', 7000, this.trouble);
+            const [sx, sy] = R.project(ev.x, ev.y), sees = !ev.building && sx > 60 && sx < R.vw - 60 && sy > (R.padTop || 0) + 60 && sy < R.vh - (R.padBottom || 0) - 40, words = fresh > 1 ? `You are under attack in ${fresh} places` : this.tidings.attacked(g, ev);
+            if (sees && fresh < 2) this.ui.keep(words, 'bad', this.trouble); else this.ui.toast(words, 'bad', 7000, this.trouble); // whoever looks at the fight is not told of it: it stands in the News
             R.ping(ev.x, ev.y, '#ff5a4d');
             if (g.time - this.horn > 8 && (!near || still > 15 || g.time - this.horn > 45)) { a.play('alarm'); this.horn = g.time; } // the conch calls at the first blow; while the same fight goes on, only every 45 seconds
           }

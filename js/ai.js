@@ -9,6 +9,7 @@ import { onWay } from './regions.js';
 import { helm, raiseYard, wantsYard } from './dock.js';
 import { manner } from './rivals.js';
 import { sideOf } from './tidings.js';
+import { wits, hopeless } from './wits.js';
 
 // spare: soldiers it keeps beyond the size of its next wave.
 // rest: seconds between two waves (60 where nothing is said).
@@ -351,7 +352,7 @@ export class AI {
       } else {
         const cx = wave.reduce((a, u) => a + u.x, 0) / wave.length, cy = wave.reduce((a, u) => a + u.y, 0) / wave.length, foes = [];
         g.forUnitsNear(cx, cy, 10, (v) => { if (g.foe(v.owner, me) && !v.dead) foes.push(v); });
-        if (!final && (this.small ? wave.length <= this.sent / 2 : wave.length < this.sent * cfg.nerve && this.power(foes) > this.power(wave) * 1.3)) {
+        if (!final && (this.small ? wave.length <= this.sent / 2 : wave.length < this.sent * cfg.nerve && this.power(foes) > this.power(wave) * 1.3) || hopeless(this, wave)) {
           g.cmdMove(wave, toward(0.12).x, toward(0.12).y, false); // beaten: save the rest for the next wave
           this.attackers.clear(); this.lastAttack = g.time;
         } else if ((mild || this.small) && this.enough(wave, o)) {
@@ -359,6 +360,8 @@ export class AI {
         } else this.press(this.seize(wave));
       }
     }
+
+    wits(this, army, [...this.attackers].map((id) => g.byId.get(id)), o, toward(0.12)); // js/wits.js: how the men are led
 
     // horsemen slip round the fighting and hunt villagers at work
     const riders = home.filter((u) => u.type === 'horseman');

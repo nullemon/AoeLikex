@@ -485,10 +485,11 @@ export class UI {
           btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? (g.mission && a.then) || a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
         }
         this.improvements(g, first, btns);
-        hint = first.def.wharf ? 'Point at the water to set where new boats go: a shoal, and they fish there.' : 'Point at the map to set where new units gather.';
+        const trains = g.trains(first).length > 0; // the tents of an army and the halls of some battles train nobody: no gathering point there
+        if (trains) hint = first.def.wharf ? 'Point at the water to set where new boats go: a shoal, and they fish there.' : 'Point at the map to set where new units gather.';
         this.queue(first, sel, btns, vals);
         if (first.popBlocked && first.queue.length && sel.length === 1) hint = roomText(g);
-        btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));
+        if (trains) btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));
       }
       if (first.built && !first.def.trains && !first.def.sacred) { this.improvements(g, first, btns); this.queue(first, sel, btns, vals); }
       if (first.built && first.def.studies) hint = 'Choose what the scholars study. Many studies can run side by side.';

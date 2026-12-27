@@ -11,7 +11,7 @@ export const army = (me) => me.filter((u) => u.type !== 'villager' && !(u.def.un
 
 export function econ(g, plan = {}) {
   const p = g.players[0], all = g.ents.filter((e) => e.owner === 0 && !e.dead), vills = plan.folk === false ? [] : all.filter((e) => e.kind === 'unit' && e.type === 'villager'), blds = all.filter((e) => e.kind === 'building' && !e.fled);
-  const hall = blds.find((b) => b.built && (b.type === 'town' || b.type === 'camp')); if (!hall) return;
+  const halls = blds.filter((b) => b.built && (b.type === 'town' || b.type === 'camp')), hall = halls.find((b) => g.trains(b).includes('villager')) || halls[0]; /* the tents of the army are camps, too */ if (!hall) return;
   const count = (t) => blds.filter((b) => b.type === t).length, pay = (c) => g.canAfford(0, c);
   // the people of the country: somebody walks over to them
   const folk = all.filter((u) => u.type === 'countryfolk'); if (folk.length && vills.length && !vills.some((v) => v.fetch)) { const f = folk[0], v = vills.reduce((b, q) => (far(q, f) < far(b, f) ? q : b)); v.fetch = 1; g.cmdMove([v], f.x + 1, f.y + 1, false); }
