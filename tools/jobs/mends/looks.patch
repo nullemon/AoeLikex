@@ -1,16 +1,7 @@
 diff --git a/js/data.js b/js/data.js
-index b83b8db..4eb7a5a 100644
+index 811d1bd..e9ce37d 100644
 --- a/js/data.js
 +++ b/js/data.js
-@@ -176,7 +176,7 @@ export const UNITS = {
-     desc: 'King of the Pauravas, on his elephant. If he is carried from the field, the battle is lost. His wounds heal slowly when he is out of the fight.',
-   },
-   prince: {
--    name: 'Son of King Porus', art: 'chariot', hp: 210, atk: 11, armor: 1, range: 4.8, cooldown: 1.7, speed: 3.4, los: 8, pop: 2, hero: true,
-+    name: 'Son of King Porus', short: 'Porus’s son', art: 'chariot', hp: 210, atk: 11, armor: 1, range: 4.8, cooldown: 1.7, speed: 3.4, los: 8, pop: 2, hero: true,
-     cls: 'chariot', cost: {}, time: 1, radius: 0.46, space: 0.95, projectile: 'arrow',
-     brief: 'Son of King Porus. He leads the chariots.',
-     desc: 'Leads the chariots that watch the upper ford. His name is not recorded.',
 @@ -358,7 +358,7 @@ export const UNITS = {
      desc: 'Son of King Prataparudra of Odisha. His father is fighting on three borders at once, and has given him the best men he had.',
    },
@@ -82,7 +73,7 @@ index 0000000..ceb8394
 +  return start === undefined ? [] : search(start, hidden, n).map((k) => [k % N, Math.floor(k / N)]);
 +}
 diff --git a/js/missions/durgavati.js b/js/missions/durgavati.js
-index e103130..c3ee7b3 100644
+index bafab88..d63c5dd 100644
 --- a/js/missions/durgavati.js
 +++ b/js/missions/durgavati.js
 @@ -37,6 +37,7 @@ const COMES = [90, 242, 410], LATER = 42, ATTACK = [ // when; who comes up the r

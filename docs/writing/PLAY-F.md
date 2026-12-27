@@ -61,17 +61,27 @@ On the release with all six patches: `campaign`, `leaders`, `mended`, `texts` al
 
 ## The look in the browser (27 December, on 1359d28)
 
-All nine battles were played by the practice player in the page at 1920x1080 and photographed: the village, the enemy's coming, each new line, the end page (`tools/tests/looks.cjs`). `tools/tests/seen.mjs` lists every group that appears in sight of the player and everybody who stands where nobody can walk. The patch is `tools/jobs/mends/looks.patch`, for the release 1359d28; the seven battles themselves are online already.
+All nine battles were played by the practice player in the page at 1920x1080 and photographed: the village, the enemy's coming, each new line, the end page (`tools/tests/looks.cjs`). `tools/tests/seen.mjs` lists every group that appears in sight of the player and everybody who stands where nobody can walk. The patch is `tools/jobs/mends/looks.patch`, now renewed for the release 64cf6d4; the seven battles themselves are online already.
 
 Mended:
 
 - **New men came out of nothing** in all seven battles (up to twenty at once, some among the player's own men). Now they step out of tents or houses close by, or start at the nearest place nobody sees and walk in. One file does it, `js/missions/arrive.js`; a battle asks for it with `walkin: true`. Left as they were: Ajja, who takes the Maharana's place at once; the Portuguese at Raichur, who are there "twenty days later"; the men who come out of the mine at The Last Gate.
 - **Hammir Dev Chauhan stood inside a building** the player had put on the spot where he waited. While the village is built, men now step aside.
 - **Lines that were hard to read**: Dholpur showed bare numbers ("Farmuli thinks: 64"), now "Farmuli may come in 1:04" and "Mian Maruf leaves in 0:28"; at the end "The road to Bayana is free", not "0 men". Khanwa: "1 man", and "The army keeps heart for 3:26" on one line; after the victory "Babur’s household troops are beaten". Baz Bahadur: "Villages visited: 2 of 4" and "Alive: 85 of 148. Keep over half", each on one line. The Stone and The Last Gate count down in minutes and seconds.
-- **Long names on the small cards** (three lines, over the edge): Ajja Jhala, Figueiredo, Hammir Dev, Porus’s son. The full names stay everywhere else.
+- **Long names on the small cards** (three lines, over the edge): Ajja Jhala, Figueiredo, Hammir Dev (the son of King Porus has a short name in the release already). The full names stay everywhere else.
 
 Nothing to mend: no line is cut off, the end pages fit, nobody stands in water. Hydaspes, Kalinga and The Last Gate are clean apart from the names and the countdown. In Hydaspes and Kalinga the enemy's ground is black until somebody has been there; that is meant so.
 
 After the change, Medium: good plan and slow hand won every run of the seven battles on 1359d28 (Khanwa 8:10 to 10:27, Baz Bahadur 8:46 to 8:52, Dholpur 4:38 to 6:11, Bayana 7:57 to 8:00, Udayagiri 9:07 to 9:43, Raichur 7:09 to 7:33, The Stone 8:04 to 8:14). Before that, on 32825ed, one slow hand of four lost Udayagiri. Doing nothing lost every battle. Hard with the good plan, on 32825ed: 4 of 4 everywhere but Baz Bahadur, 2 of 4. Baz Bahadur was measured again on 1359d28: 6 of 8 with the men walking in, 8 of 8 without. Hard has become a little harder there, because the men of the villages and those who close the pass arrive some seconds later.
 
 `played.mjs` had been taught the village online already; one check still looked for "Man Singh" without "Raja" and is mended in the same patch.
+
+## The slow hand of village.mjs (27 December, on 64cf6d4)
+
+Why the numbers differed: `full.mjs` lets the slow hand at Udayagiri press the two buttons of the battle ("Shields to rock", "Stonecutters to rock"); `village.mjs` let it move the shields and the stonecutters by hand, a plan for a quick hand. An order arrives every four to five seconds, so the stonecutters stood under the stones before the shields were there. Baz Bahadur was lost with the older guard of the village; with `guard: 1`, online now, it is won.
+
+`tools/jobs/mends/udayagiri_slow.patch` puts the plan "buttons" into the practice player and into the table SLOW. Nothing in the game is changed. Udayagiri, Medium, slow hand: 8 of 9 (before 1 of 3); Easy 3 of 3; "buttons" with a quick hand on Hard 3 of 3; doing nothing loses on Easy and Medium, and the bad plans still lose. A slow player who does not use the buttons still loses often.
+
+Slow hand, Medium, seeds 1 2 3, `village.mjs`: on the release alone Baz Bahadur, Dholpur, Bayana, Khanwa and Raichur 3 of 3. With both patches Baz Bahadur, Dholpur, Bayana, Raichur, The Stone and Udayagiri 3 of 3, Khanwa 2 of 3.
+
+`played.mjs` has one fault on 64cf6d4 without any of these patches: The Pass on Easy is not lost without an order within 116 seconds.
