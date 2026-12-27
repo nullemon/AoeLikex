@@ -74,7 +74,7 @@ Not touched: on Hard the good plan is beaten twice already at 3:55 and 4:32. On 
 
 - With its camp it takes 10:01 to 12:48, and everyone who is promised comes and fights: both wings twice, the last squadron, the centre. No new stage.
 - **Mended:** without orders two of two games on Medium did not end within 25 minutes. Now it gets dark 16 minutes after the battle begins, with a warning three minutes before.
-- Good plan, Medium 6 of 6, Easy 2 of 2, Hard 2 of 4. Mouse **2 of 2** (11:24, 11:53). No orders: lost on every level, 22:41 at the latest where it was measured.
+- Good plan, Medium 6 of 6, Easy 2 of 2, Hard 2 of 4. Mouse **2 of 2** (11:24, 11:53). No orders: always lost, at the latest at 22:41 on Medium and 25:04 on Easy.
 
 ## A Night in Pune: short but right, left as it is
 
