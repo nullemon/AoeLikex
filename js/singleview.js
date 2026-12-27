@@ -50,7 +50,7 @@ export class SingleView {
   }
   row(name, all, now, press, label) {
     const r = make('div', { className: 'row pick' }, make('span', { textContent: name })); r.setAttribute('role', 'group'); r.setAttribute('aria-label', name);
-    for (const v of all) { const b = make('button', { type: 'button', textContent: label ? label(v) : v, onclick: () => press(v) }); b.setAttribute('aria-pressed', v === now); if (name === 'Opponents' && v > this.most) { b.disabled = true; b.title = this.ask.own ? 'This map has no hall for them' : 'Only on a medium or a large land'; } r.append(b); } return r;
+    for (const v of all) { const b = make('button', { type: 'button', textContent: label ? label(v) : v, onclick: () => press(v) }); b.setAttribute('aria-pressed', v === now); if (name === 'Other kingdoms' && v > this.most) { b.disabled = true; b.title = this.ask.own ? 'This map has no hall for them' : 'Only on a medium or a large land'; } r.append(b); } return r;
   }
   kingdom(name) { return (this.ask.own || !this.ask.land ? kingdomsOf(null, this.age) : kingdomsOf(this.ask.land, this.age)).find((k) => k.name === name); }
   draw() {
@@ -59,21 +59,21 @@ export class SingleView {
     const king = (name, n, say, set) => { const k = name && this.kingdom(name); return this.plate(face(name, n), name || 'Random', k ? `${say}, ${k.seat}` : say, () => this.choose(say, this.kings(name, set), name), say); };
     const foes = a.foes.map((f, n) => {
       const w = f.way && RIVALS[f.way], box = make('div', { className: 'foe' }, king(f.name, n + 1, f.ally && a.teams && a.foes.length > 1 ? 'Ally' : 'Opponent', (v) => { f.name = v; }),
-        this.plate(w ? w.pic + ':' + (n + 1) : 'building:town:' + (n + 1) + ':' + this.age, w ? w.name : 'Random', w ? (a.foes.length > 1 ? 'Character' : w.says) : 'Any character', () => this.choose('Character', [[null, 'Random', 'Shown only after the match.', 'building:town:1:' + this.age], ...WAYS.map((k) => [k, RIVALS[k].name, RIVALS[k].says, RIVALS[k].pic + ':1'])].map((q) => [...q, (v) => { f.way = v; }]), f.way, true), 'Character'));
-      if (a.teams && a.foes.length > 1) { // a small switch beside him: for or against
-        const turn = (v) => { f.ally = v; if (a.foes.every((q) => q.ally)) a.foes.find((q) => q !== f).ally = false; this.changed(); }, sw = make('div', { className: 'stand' }); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Side');
-        for (const [v, word] of [[false, 'Foe'], [true, 'Ally']]) { const b = make('button', { type: 'button', textContent: word, title: v ? 'Stands with you' : 'Stands against you', onclick: () => turn(v) }); b.setAttribute('aria-pressed', v === !!f.ally); sw.append(b); } box.append(sw);
+        this.plate(w ? w.pic + ':' + (n + 1) : 'building:town:' + (n + 1) + ':' + this.age, w ? w.name : 'Random', w ? (a.foes.length > 1 ? 'Character' : w.says) : a.foes.length > 1 && innerWidth <= 560 ? 'Any kind' : 'Any character', () => this.choose('Character', [[null, 'Random', 'Shown only after the match.', 'building:town:1:' + this.age], ...WAYS.map((k) => [k, RIVALS[k].name, RIVALS[k].says, RIVALS[k].pic + ':1'])].map((q) => [...q, (v) => { f.way = v; }]), f.way, true), 'Character'));
+      if (a.foes.length > 1) { // a small switch beside him: for or against. Whoever takes an ally has two teams; where each stands alone, all are foes
+        const turn = (v) => { if (!a.teams) { if (!v) return; for (const q of a.foes) q.ally = false; a.teams = true; } f.ally = v; if (a.foes.every((q) => q.ally)) a.foes.find((q) => q !== f).ally = false; this.changed(); }, sw = make('div', { className: 'stand' }); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Side');
+        for (const [v, word] of [[false, 'Foe'], [true, 'Ally']]) { const b = make('button', { type: 'button', textContent: word, title: v ? 'Stands with you' : 'Stands against you', onclick: () => turn(v) }); b.setAttribute('aria-pressed', v === !!(a.teams && f.ally)); sw.append(b); } box.append(sw);
       }
       return box;
     });
     this.side.replaceChildren(king(a.mine, 0, 'Your kingdom', (v) => { a.mine = v; }),
-      ...(MOST > 1 ? [this.row('Opponents', Array.from({ length: MOST }, (_, n) => n + 1), a.foes.length, (n) => { while (a.foes.length > n) a.foes.pop(); while (a.foes.length < n) a.foes.push({ name: null, way: null, ally: false }); if (a.foes.every((q) => q.ally)) a.foes[0].ally = false; this.changed(); })] : []),
+      ...(MOST > 1 ? [this.row('Other kingdoms', Array.from({ length: MOST }, (_, n) => n + 1), a.foes.length, (n) => { while (a.foes.length > n) a.foes.pop(); while (a.foes.length < n) a.foes.push({ name: null, way: null, ally: false }); if (a.foes.every((q) => q.ally)) a.foes[0].ally = false; this.changed(); })] : []),
       ...foes, ...(a.foes.length > 1 ? [this.row('', [false, true], a.teams, (v) => { a.teams = v; if (v && !a.foes.some((f) => f.ally) && a.foes.length === 3) a.foes[0].ally = true; this.changed(); }, (v) => (v ? 'Two teams' : 'Each alone'))] : []));
     this.side.classList.toggle('many', a.foes.length > 1);
     const own = a.own && this.maps && this.maps.ownMaps().find((m) => m.id === a.own);
     this.land.replaceChildren(this.plate(own ? own.picture : a.land ? viewOf(a.land) : anyLand(), own ? own.name : a.land ? LAND[a.land] || 'The old plain' : 'Random land', own ? 'Your own map' : a.land ? ((s) => s && s[0].toUpperCase() + s.slice(1))((LINES[a.land] || '').split(': ')[1] || '') : 'One of eight regions', () => this.choose('Land', this.lands(), a.own || a.land, 'three'), 'Land'));
     this.rules.replaceChildren(this.row('People', LIMITS, a.limit, (v) => { a.limit = v; this.changed(); }), this.row('Stores', Object.keys(STORES), a.stores, (v) => { a.stores = v; this.changed(); }, (v) => ({ normal: 'Normal', rich: 'Rich' })[v]));
-    if (a.foes.length === this.most && this.most < MOST) this.rules.append(make('p', { className: 'warn', textContent: `${a.own ? 'This map' : 'The small land'} has room for ${['', 'one opponent', 'two opponents'][this.most]}.` }));
+    if (a.foes.length === this.most && this.most < MOST) this.rules.append(make('p', { className: 'warn', textContent: `${a.own ? 'This map' : 'The small land'} has room for ${['', 'one other kingdom', 'two other kingdoms'][this.most]}.` }));
     else if (a.limit > 200 || a.limit * (a.foes.length + 1) > 600) this.rules.append(make('p', { className: 'warn', textContent: 'Many people: a slower computer may run less smoothly.' }));
   }
   kings(now, set) {

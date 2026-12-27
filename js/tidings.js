@@ -14,9 +14,9 @@ const sums = (names) => { const n = new Map(); for (const k of names) n.set(k, (
 export function whereabouts(g, x, y) {
   const hall = g.ents.find((e) => e.kind === 'building' && e.type === 'town' && e.owner === 0 && !e.dead); if (!hall) return '';
   const dx = x - hall.x, dy = y - hall.y, name = nameOf('town', g.players[0].age); if (Math.hypot(dx, dy) < 7) return `beside the ${name}`;
-  const turn = Math.atan2(dx + dy, dx - dy) * 180 / Math.PI + 90 - (Number.isFinite(g.map.north) ? g.map.north : 0); // clockwise from north
-  return `${['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(turn / 45) % 8) + 8) % 8]} of the ${name}`;
+  return `${wind(g, dx, dy)} of the ${name}`;
 }
+const wind = (g, dx, dy) => { const turn = Math.atan2(dx + dy, dx - dy) * 180 / Math.PI + 90 - (Number.isFinite(g.map.north) ? g.map.north : 0); return ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(turn / 45) % 8) + 8) % 8]; }; // clockwise from north
 // The side alone, 'north-west'; '' where there is no hall to count from.
 export const sideOf = (g, x, y) => { const w = whereabouts(g, x, y); return / of the /.test(w) ? w.split(' of the ')[0] : ''; };
 // Where the kingdoms lie that must still be beaten, as long as none of their buildings has been seen: the side only, the place must be found. A newcomer marched about for five minutes and more before he found the other town.
@@ -29,7 +29,7 @@ const pals = (g) => { const l = (g.players || []).slice(1).map((p) => p.id).filt
 
 export class Tidings {
   constructor(app) { this.app = app; }
-  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = false; this.beats = 0; }
+  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = false; this.beats = this.soon = 0; }
 
   // The goal of an open match, where a battle shows its goals.
   goal(g) {
@@ -82,6 +82,9 @@ export class Tidings {
       const h = this.ownHall, n = g.ents.some((e) => e.owner === 0 && e.type === 'villager' && !e.dead); this.ownHall = null;
       if (!g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead)) this.say(g, `Your ${h.name} is lost.${n ? ' Let the villagers build a new one.' : ''}`, 'bad', [h.x, h.y], true, 9000); else this.say(g, `A ${h.name} is lost`, 'bad', [h.x, h.y], true);
     }
+    // Three places are left, those in training counted: said once, and again only when houses have made more room since. A house takes its time, and "No room" comes too late for it.
+    const p = g.players[0], own = g.ents.filter((e) => e.owner === 0 && e.kind === 'building' && !e.dead), room = p.popCap - p.pop - own.reduce((n, b) => n + b.queue.reduce((m, q) => m + (UNITS[q.type] ? UNITS[q.type].pop || 1 : 0), 0), 0);
+    if (room <= 3 && p.popCap > p.pop && p.popCap > this.soon && p.popCap < g.popMostOf(0)) { this.soon = p.popCap; if (!own.some((b) => !b.built && b.def.pop)) this.say(g, 'Soon no room for more people. Build a house.', '', null, false); }
     let all = 0, last = null; const soldiers = [];
     for (const e of g.ents) { if (e.owner !== 0 || e.dead) continue; if (e.guests) all += e.guests.length; if (e.kind !== 'unit') continue; all++; last = e; if (e.def.cls !== 'villager' && !e.def.unarmed) soldiers.push(e); }
     this.most = Math.max(this.most, all); if (all > 6) this.few = false;
@@ -109,7 +112,11 @@ export class Tidings {
     }
     if (this.hall && t - this.hall.t > 1.5) {
       const h = this.hall, left = strong(g, h.of), foe = PLAYERS[h.of].name; this.hall = null;
-      if (left.length && !left.some((e) => e.type === 'town')) this.say(g, `The ${nameOf('town', g.players[h.of].age)} of ${foe} is destroyed. Destroy the other buildings of ${foe} too: only then is ${foes(g).length > 1 ? 'it beaten' : 'the match won'}.${g.ents.some((e) => e.owner === h.of && e.type === 'villager' && !e.dead) ? ' Its villagers may build a new hall.' : ''}`, '', [h.x, h.y], true, 9000);
+      if (left.length && !left.some((e) => e.type === 'town')) { // now is the time: whoever waits finds the town built up again
+        const dx = left.reduce((n, e) => n + e.x - h.x, 0) / left.length, dy = left.reduce((n, e) => n + e.y - h.y, 0) / left.length, near = left.reduce((a, e) => (Math.hypot(e.x - h.x - dx, e.y - h.y - dy) < Math.hypot(a.x - h.x - dx, a.y - h.y - dy) ? e : a));
+        const where = Math.hypot(dx, dy) < 4 ? 'around the hall' : `${left.length > 2 ? 'mostly ' : ''}${wind(g, dx, dy)} of the hall`, one = left.length === 1, back = g.ents.some((e) => e.owner === h.of && e.type === 'villager' && !e.dead);
+        this.say(g, `The ${nameOf('town', g.players[h.of].age)} of ${foe} is destroyed. Strike now${back ? ', before its villagers build it again' : ''}: ${one ? 'one more building stands' : 'its other buildings stand'} ${where}. When ${one ? 'it falls' : 'they fall'} too, ${foes(g).length > 1 ? `${foe} is beaten` : 'the match is won'}.`, '', [near.x, near.y], true, 9000);
+      }
     }
     if (!g.mission && g.difficulty === 'standard' && !this.warned && t >= 420) { // the first visit on Medium comes after nine minutes (js/ai.js, soft)
       this.warned = true; const has = (k) => g.ents.some((e) => e.owner === 0 && e.type === k && !e.dead);
