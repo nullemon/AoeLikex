@@ -139,3 +139,30 @@ In every victory both forces of the city were beaten first. It stays short, unde
 An army that marches early wins in about six minutes. That is under the eight we aim at, and I have not made it longer.
 
 **Shut in at the start (`shutin.patch`).** The spearman was first placed well. Then `inSight` (`js/levels.js`), which moves people out from behind trees, took the nearest open place without asking whether a way leads out of it. Now it takes only places that can be reached from the hall. Over 378 open matches (every region, three sizes): 3 with somebody shut in before, none now, and nobody hidden. `regions.mjs`, `levels.mjs`, `newstart.mjs`, `saves.mjs`, `campaign.mjs`, `texts.mjs` and `tallgrass.mjs` are well.
+
+## Four battles fought longer: Kalinga, Gujarat, Sixty Men, Pune (27 December)
+
+Patches `kalinga_full`, `full_ahmedabad_akbar`, `full_panhala1673`, `full_pune` in `tools/jobs/mends/`, cut on 1811140e with `shutin`, `kalinga_end` and `delhi2`. Each goes on alone, and in any order.
+
+**Which ones.** Every battle was timed anew on that state, Medium, good plan, two seeds. The shortest: Pune 3.4 minutes, Delhi 4.0 (stays, as decided), Sixty Men 4.2, The Ride to Gujarat 4.2, The Hot Dish 4.5, Sinhagad 5.5, The Last Ride 6.5, The Last Hunt 7.3, Vellore 7.5, Out of Panhala 7.6, The Road from Surat 7.9. All others take 8 or more, with their village where they have one. None of the three taken is in Rudrama's lists.
+
+| Won, and minutes | Medium, slow | Easy, slow | Hard, good plan | Doing nothing |
+|---|---|---|---|---|
+| Kalinga | 8 of 8, 9 to 14 | 3 of 3, 8 | 6 of 6, 8 to 17 | loses on all three |
+| The Ride to Gujarat | 6 of 6, 8.5 (was 4 to 5) | 3 of 3, 7 to 8 | 6 of 6, 7 | loses on all three |
+| Sixty Men | 5 of 6, 9.5 to 11 (was 6 to 8) | 6 of 6, 7 to 9 (was 4 of 6) | 4 of 6, 8 to 9 (was 3 of 6) | loses on all three |
+| A Night in Pune | 8 of 8, 5 (was 4) | 3 of 3, 5 | 6 of 6, 4.5 | loses on all three |
+
+**Kalinga.** After the gate the people of the city stand three times: in the streets by the wall, in the market, before the Royal Hall. Each time more come out of the side streets when most are down. Between them is a lull in which wounds heal (not on Hard) and fresh men come from the camp. As long as one stand is left nobody can strike the hall, and nobody is shot from it either: at first the hall and the towers shot a whole army down while it could not strike back. It works through the northern and eastern gates, too. The sallies grow after the sixth, so the battle does not hang open any more: doing nothing on Easy had no end after 30 minutes and now loses after 32. Hard, seed 3, which had no end, is won in 14 minutes; the patient plan had waited for an army that it could no longer raise.
+
+**The Ride to Gujarat.** The four bodies came almost at once. Now they come one after the other, with a lull before each, if the surprise succeeded and the city was called. The Mirza's riders come back twice at the end. Whoever wakes the camps too early still has them all at once.
+
+**Sixty Men.** When the fort is taken it grows light, and those who ran out see how few had come. They come back to the gate three times, until Annaji Datto is up. No guns among them: one man with a matchlock outside the shut gate had shot everybody inside, and nobody could get at him. On Easy and Hard the sixty are a little hardier.
+
+**A Night in Pune.** If they came in quietly, the watch outside hears nothing until the Khan is found. Three doors to search, with guards behind two of them; then the son of the Khan with his men; then the Khan. On the way home the last watch stands across the lane. It stays under eight minutes: it was a raid that was over quickly.
+
+**What is told and what is ours.** Told: heavy losses at Kalinga; that the Khan's son was among the first to come to his father's help (a search confirmed it on popular pages; the old book itself could not be opened from here). The son is not shown as a person of his own, and nobody says in the battle what became of him; the afterword does. Ours: the three stands at Kalinga, the order of the bodies in Gujarat and those who come back, the return to the gate of Panhala, the doors in Pune and the watch across the lane. Stories, hints and afterwords are unchanged, so nothing has to be recorded again.
+
+**Checked.** Each battle saved and loaded again and again while it was played: all four still won. `campaign`, `texts` (0 faults), `saves` and `quiet` are well. Kalinga, Sixty Men and Pune were looked at on the screen, Gujarat was not.
+
+**To know.** Some wrong plans win now and then: in Gujarat Padshah Akbar riding ahead alone (1 of 2, as before), at Sixty Men on Easy fighting without trumpets (1 of 1). A Kalinga army that is beaten in the city needs six to eight minutes to be raised again; that is where the long games come from.

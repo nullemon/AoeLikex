@@ -1,0 +1,48 @@
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index 81c6dc1..2c3ae85 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -657,7 +657,7 @@ export const panipat_vanguard = {
+ // Then Muhammad Husain Mirza looks for the man under the umbrella, and Ikhtiyar-ul-Mulk comes with those who watched the city, and the Fuladi Afghans from the east.
+ const { marks: SM } = sabar;
+ export const BANK = spot(...SM.Arrival), WADE = spot(...SM.Ford), NORTHCAMP = spot(...SM.CampNorth), MIRZA = spot(...SM.Mirza), IKH = spot(...SM.Ikhtiyar), EASTCAMP = spot(...SM.CampEast), GATE = spot(54, 79); // where he arrives; the ford; the camp before the city; the prince; the men on the far side of the city; the Afghans of the house of Fuladi; before the Delhi Gate
+-const WAKE = 92, UNREADY = 36, LASTS = 330, ARRIVE = [[13, 11], [27, 10], [44, 10], [66, 9]]; // when their scouts have seen everything; how long men without order need; how long the city holds; when the next riders come, and how many
++const PAUSE = 42, WAKE = 92, UNREADY = 36, LASTS = 330, ARRIVE = [[13, 11], [27, 10], [44, 10], [66, 9]]; // a lull between two bodies; when their scouts have seen everything; how long men without order need; how long the city holds; when the next riders come, and how many
+ const CITY = [[17, 94], [17, 85], [22, 85], [22, 79], [28, 79], [28, 75], [34, 75], [34, 71], [43, 71], [43, 73], [49, 73], [49, 75], [52, 75], [52, 85], [54, 85], [54, 91], [57, 91], [57, 101], [55, 101], [55, 107], [50, 107], [50, 113], /* on the wide lands the wall goes all round; before, it ended where the field ended */ [50, 115], [42, 115], [42, 112], [34, 112], [34, 108], [28, 108], [28, 102], [25, 102], [25, 97], [20, 97], [20, 94], [17, 94]];
+ 
+ export const ahmedabad_akbar = {
+@@ -723,14 +723,23 @@ export const ahmedabad_akbar = {
+       const north = on(1), prince = on(2), last = on(3), east = on(4); hunt(g, north, null, 40);
+       if (t > (T.sharp ? 4 : 20) && !T.two) { T.two = 1; words('Muhammad Husain Mirza has seen the umbrella. He rides straight at the Padshah!', true); ping(g, MIRZA); }
+       if (T.two) { hunt(g, prince.filter((u) => u.id % 3 === 0 || u.lead), A, 60); hunt(g, prince.filter((u) => !(u.id % 3 === 0 || u.lead)), null, 60); } else guard(g, prince, 9);
+-      if (!T.four && t > (T.koka ? 74 : 40)) { T.four = 1; words('Afghan riders of the house of Fuladi come from the east. They have found their horses now.', true); ping(g, EASTCAMP); }
++      // Whoever has surprised them and called the city meets one body after the other; otherwise all come at once. The order is ours.
++      const calmly = T.koka && !T.sharp, early = north.length + prince.length; T.early = Math.max(T.early || 0, early);
++      const lull = (key, text) => { if (!T[key]) { T[key] = T.pause = g.time; words(text); } return g.time > T[key] + PAUSE; }; // true when it is over
++      if (calmly && T.pause && g.time < T.pause + PAUSE) for (const u of own) if (!u.def.hero && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 5) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.016 * dt);
++      if (!T.four && t > (calmly ? 60 : 40) && (!calmly || ((early < Math.max(5, T.early * 0.15) || t > 200) && lull('rest1', 'The road to the Delhi Gate is free. The first camps are empty. Gather the riders round the Padshah before the others find their horses.')))) { T.four = 1; words('Afghan riders of the house of Fuladi come from the east. They have found their horses now.', true); ping(g, EASTCAMP); }
+       if (T.four) { for (const u of east) if (near(g, 0, u, 14).length) hunt(g, [u]); else { if (u.order && u.order.t === 'attack') u.order = null; go(g, [u], A); } } else guard(g, east, 9);
+-      if (!T.three && t > (T.koka && !T.sharp ? 156 : 46)) { T.three = 1; T.held = 1; words(T.koka ? 'Ikhtiyar-ul-Mulk leaves the far side of the city and comes with fresh men.' : 'Ikhtiyar-ul-Mulk sees that the gate stays shut. He comes with every man he has!', true); ping(g, IKH); }
++      if (!T.three && (calmly ? T.four && (early + east.length <= Math.max(6, T.all * 0.1) || t > 420) && lull('rest2', 'It grows quiet. Many get down from their horses and lie in the grass. Bind the wounds and stay together: nobody has seen Ikhtiyar-ul-Mulk yet.') : t > 46)) { T.three = 1; T.held = 1; words(T.koka ? 'Dust in the south! Ikhtiyar-ul-Mulk comes round the city with fresh men. Into the saddle!' : 'Ikhtiyar-ul-Mulk sees that the gate stays shut. He comes with every man he has!', true); ping(g, IKH); }
+       if (T.three) { for (const u of last) if (near(g, 0, u, 14).length) hunt(g, [u]); else { if (u.order && u.order.t === 'attack') u.order = null; go(g, [u], A); } } else guard(g, last, 9);
++      if (calmly && T.three && (T.back || 0) < 2 && last.length + on(5).length < (T.back ? 5 : many(g, 45) * 0.12) && lull('rest' + (3 + (T.back || 0)), T.back ? 'They ride off again. Not everybody has gone home yet: keep together.' : 'The men of Ikhtiyar-ul-Mulk ride away. But there is new dust in the east. Gather the riders once more.')) {
++        T.back = (T.back || 0) + 1; T.lastBack = g.time; const at = T.back === 1 ? EASTCAMP : MIRZA, n = (k) => Math.max(1, Math.round(many(g, k) * (g.difficulty === 'hard' ? 0.6 : 1))); for (const u of [...ranks(g, 'lodihorse', 1, at.x, at.y - 2, n(T.back === 1 ? 16 : 20), 6), ...ranks(g, 'mughalbow', 1, at.x, at.y - 7, n(6), 5)]) { u.body = 5; tough(u, 1.5); }
++        words(T.back === 1 ? 'Riders of the Mirza who had fled have found one another again. They come back from the east!' : 'The last of them come once more, from the north. They want to get their lord back.', true); ping(g, at);
++      }
++      if (T.back) for (const u of on(5)) if (near(g, 0, u, 14).length) hunt(g, [u]); else { if (u.order && u.order.t === 'attack') u.order = null; go(g, [u], A); }
+       const M = prince.find((u) => u.lead); if (!T.caught && T.two && !M) { T.caught = 1; words('Muhammad Husain Mirza is wounded, and his horse can go no farther. They bring him before the Padshah.'); for (const u of prince) if (u.hp < u.maxHp * 0.5) { u.fled = u.away = true; u.order = null; } }
+       for (const u of mine(g, 1)) if (u.lead && u.fled && !u.away) leave(g, u);
+       const I = last.find((u) => u.lead); if (T.three && !T.fell && !I) { T.fell = 1; words('Ikhtiyar-ul-Mulk is struck from his horse. His men look round for him.'); }
+-      if (T.three && (foes.length < T.all * 0.1 || (T.caught && T.fell && foes.length < T.all * 0.3))) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = u.away = true; u.order = null; } words('They turn and ride away to the east. Ahmedabad is free.'); }
++      if (T.three && ((T.back > 1 && g.time > T.lastBack + 3) || !calmly) && on(5).length < 6 && (foes.length < T.all * 0.1 || (T.caught && T.fell && foes.length < T.all * 0.3))) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = u.away = true; u.order = null; } words('They turn and ride away to the east. Ahmedabad is free.'); }
+     } else guard(g, foes, 9);
+ 
+     T.city = Math.max(0, 1 - g.time / LASTS); if (g.time > LASTS * 0.6 && !T.koka && !T.weak) { T.weak = 1; words('There is little bread left in the city. Mirza Aziz Koka cannot hold it much longer.', true); }
+@@ -746,6 +755,7 @@ export const ahmedabad_akbar = {
+     if (T.won) return ['Ahmedabad is free'];
+     if (!T.woke) out.push({ text: `Riders here: ${T.got} of ${15 + ARRIVE.reduce((a, r) => a + r[1], 0)}`, bar: T.got / 55 }, { text: 'Nobody knows that the Padshah is here', bar: Math.max(0, 1 - g.time / WAKE), bad: g.time > WAKE * 0.6 });
+     else out.push({ text: 'Beat the besiegers', bar: Math.min(1, left / T.all), bad: true });
++    if (T.pause && g.time < T.pause + PAUSE) out.push({ text: 'Gather round the Padshah and rest', bar: Math.min(1, (g.time - T.pause) / PAUSE) });
+     if (!T.koka) out.push({ text: T.woke ? 'The city does not know yet that help is here' : 'The city still holds', bar: T.city });
+     out.push({ text: `Keep Padshah Akbar safe${health(A)}`, bar: strength(A) }); return out;
+   },
