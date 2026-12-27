@@ -83,3 +83,36 @@ The camp of Prince Murad by Bhingar, east of the fort, where docs/places/ahmedna
 | Hard, good | 3 of 3 | 2 of 3 |
 | Easy, slow | 1 of 1 | 1 of 1 |
 | nobody plays (Easy, Medium, Hard) | lost, 3 of 3 | lost, 3 of 3 |
+
+### `rivals_3.patch` (on top of rivals_2, fits 33ec1575)
+
+**Medium, one rival.** 30 matches each (three lands, two seeds, five characters).
+
+| | rivals_2 | rivals_3 |
+|---|---|---|
+| newcomer won | 17 of 18, 41.9 min | 30 of 30, 34.7 min |
+| ordinary won | 18 of 18, 34.2 min | 30 of 30, 33.5 min |
+| elephant lord marches with elephants against the ordinary player | 1 of 3 matches (seed 2) | 6 of 6 |
+| the even one falls to the ordinary player | from 20.3 min | from 27.5 min (Mewar, 4 seeds: from 24.3) |
+| longest match | open at 100 min | 56.4 min |
+
+The shortest win of the ordinary player is now against the raider: 20.4 minutes on Mewar.
+
+**Giving up.** A computer's kingdom that has clearly lost says "... can fight no more. Its people ask for peace." and is gone 20 seconds later: when its hall has fallen and at most 8 people are left (after minute 20), or after minute 65 with less than half the people of its strongest enemy. On every level; never the player's own kingdom. After 65 minutes a rival on Easy and Medium also puts more people into its army. This is no hard limit: two equal kingdoms could still go past 75 minutes. None did in the last runs (longest 74.7).
+
+**Two and three rivals, newcomer, five lands each.** all = everybody against everybody, against = all against the player.
+
+| | won | average length of a win |
+|---|---|---|
+| Medium, two rivals, all / against | 5 of 5 / 4 of 5 | 44 / 41 min |
+| Medium, three rivals, all / against | 5 of 5 / 5 of 5 | 50 / 49 min |
+| Easy, two rivals, all / against | 5 of 5 / 5 of 5 | 41 / 42 min |
+| Easy, three rivals, all / against, before the mend | 3 of 5 / 1 of 5 | 59 / 45 min |
+| Easy, three rivals, all / against, now | 4 of 5 / 5 of 5 | 49 / 52 min |
+
+- They do fight each other, in a ring: the first marches against the second, the second against the third, the last against the player. They rarely destroy each other; nearly always the player ends them.
+- Easy was harder than Medium against three, because nothing kept each of them small. Now each stays smaller there: three quarters with two rivals, a little over half with three.
+- Step times on a quiet machine (only the rules and the computer players, no drawing): usually 0.8 to 0.9 ms, one in a thousand 7 to 13 ms, the longest 30 to 72 ms. With four matches running at once the longest was 100 ms.
+- Nobody plays: lost in all 10 matches with several rivals, and in all 7 with one.
+
+Easy and Hard with one rival: 13 matches each before and after, the same winners; losers end up to a minute and a half sooner, and the longest on Hard ends at 74.1 instead of 77.2 minutes. 68 of the 69 battles are the same in their first 120 seconds; the other is Ahmadnagar, whose camp was moved.
