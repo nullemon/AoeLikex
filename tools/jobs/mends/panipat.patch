@@ -1,0 +1,33 @@
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index 0b39d243..055f15fe 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -548,6 +548,7 @@ export const ranthambore_akbar = {
+ // Last the ride round to his back. Nobody can defeat him: a chance arrow does it, as it is told. He is led away, and the battle is over. His death is not shown and is no goal.
+ const { marks: PM } = field;
+ export const POST = spot(50, 38), PARK = spot(...PM.Guns), KING = spot(...PM.Hemu), REARROAD = spot(...PM.Rear), LEFTEND = spot(23, 50), RIGHTEND = spot(77, 38); // behind the ravine; his guns; where he stands; the road to the camp of Akbar; the two ends of the ravine
++const PATIENT = { easy: 55, standard: 40, hard: 25 }, RIDE = { easy: 60, standard: 60, hard: 30 }; // a wing nobody meets: seconds until it rides on, and until it is at the camp of Akbar. The warning comes after 8: whoever is away has time to come back
+ const TAKEN = 78, BREATHE = 26, CLOSE = 28, OFFMAP = spot(116, 66); // until then his guns can be taken; seconds a fresh elephant charge lasts; seconds at his back until the arrow; the road to Delhi
+ const WINGS = [{ name: 'Ramya', at: PM.HemuLeft, by: LEFTEND }, { name: 'Shadi Khan Kakar', at: PM.HemuRight, by: RIGHTEND }];
+ 
+@@ -613,9 +614,9 @@ export const panipat_vanguard = {
+       if (men.some((u) => u.past && far(u, POST) < 6 && !near(g, 0, u, 14).length)) w.idle = (w.idle || 0) + dt; // nobody meets them: they ride on
+       else if (!w.on) w.idle = Math.max(0, (w.idle || 0) - dt);
+       if (w.idle > 8 && !w.near) { w.near = 1; words(`Nobody stands before ${W.name}. Send men to the white ring, or he rides on to the camp of the Padshah!`, true); ping(g, POST); }
+-      if (w.idle > 25 && !w.on) { w.on = g.time; words(`${W.name} rides for the camp of the Padshah! Catch him on the road behind the army, within half a minute.`, true); ping(g, REARROAD); }
++      if (w.idle > PATIENT[g.difficulty] && !w.on) { w.on = g.time; words(`${W.name} rides for the camp of the Padshah! Catch him on the road behind the army, within ${RIDE[g.difficulty] > 30 ? 'a minute' : 'half a minute'}.`, true); ping(g, REARROAD); }
+       if (w.on && men.some((u) => near(g, 0, u, 9).length)) { w.on = 0; w.idle = 0; w.near = 0; words(`${W.name} has turned to fight.`); } // caught: he must fight where he is
+-      if (w.on && g.time > w.on + 30 && men.some((u) => far(u, REARROAD) < 15)) return done('road', 'defeat');
++      if (w.on && g.time > w.on + RIDE[g.difficulty] && men.some((u) => far(u, REARROAD) < 15)) return done('road', 'defeat');
+       if (men.length <= w.n * (lead ? 0.3 : 0.45)) { w.s = 2; T.beaten = (T.beaten || 0) + 1; for (const u of men.concat(mine(g, 1).filter((q) => q.wing === k + 1))) { u.fled = u.away = true; u.order = null; } words(`${W.name} is beaten, and his wing turns back. ${T.beaten < 2 ? 'The other one is still there.' : 'But Samrat Hemu does not turn back.'}`); }
+     });
+ 
+@@ -631,7 +632,7 @@ export const panipat_vanguard = {
+     guard(g, core, T.open ? 15 : 9);
+     if (T.open && H) {
+       if (T.open + (g.difficulty === 'hard' ? 72 : 62) < g.time && !T.march) { T.march = 1; for (const u of core) u.post = { x: O + 76 + (u.post.x - H.post.x) * 0.6, y: O + 40 + (u.post.y - H.post.y) * 0.6 }; words('He leads the centre round the ravine. If he gets through here, nothing stands between him and the young Padshah!', true); }
+-      if (T.march && far(H, RIGHTEND) < 8 && !T.on) { T.on = 1; for (const u of core) u.post = { x: REARROAD.x + 10 + (u.post.x - H.post.x) * 0.6, y: REARROAD.y + 9 + (u.post.y - H.post.y) * 0.6 }; }
++      if (T.march && far(H, RIGHTEND) < 8 && !T.on) { T.on = 1; words('He is round the end of the ravine, and rides for the camp of the Padshah! Everybody back to the road behind the army!', true, REARROAD); ping(g, REARROAD); for (const u of core) u.post = { x: REARROAD.x + 10 + (u.post.x - H.post.x) * 0.6, y: REARROAD.y + 9 + (u.post.y - H.post.y) * 0.6 }; }
+       if (T.on && far(H, REARROAD) < 17) return done('road', 'defeat');
+       T.behind = own.filter((u) => far(u, H) < 9).length;
+       T.core0 ||= core.length; const thick = core.length > T.core0 * 0.8; if (T.behind >= 8 && !(thick && T.close > 6)) T.close += dt; else if (T.behind >= 8) { if (!T.press) { T.press = 1; words('His men stand close round him. Ride at them!'); } } else T.close = Math.max(0, T.close - dt * 0.3);
