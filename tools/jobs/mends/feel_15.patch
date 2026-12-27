@@ -66,7 +66,7 @@ index 2e4ea6e8..06cc6d75 100644
  // It is finished: from now on it holds for everybody of this side, also for those who are already there or stand inside a building.
  export function learn(game, owner, k) {
 diff --git a/js/missions/village.js b/js/missions/village.js
-index 290a5108..c8ff1c4e 100644
+index 57db0ef2..4f7a468b 100644
 --- a/js/missions/village.js
 +++ b/js/missions/village.js
 @@ -34,6 +34,7 @@ import { walkIn } from './arrive.js';
@@ -77,16 +77,27 @@ index 290a5108..c8ff1c4e 100644
  
  // A place for something in a land that names none: open ground, near `from` tiles away from `p`, not towards the enemy, to which there is a way that is not long; for a hall (wood) with trees near.
  function place(g, p, from, to, room, wood) {
-@@ -84,13 +85,23 @@ function swell(g, came, times) {
-   const V = g.task.village; if (!(times > 1)) return;
+@@ -82,20 +83,33 @@ function thin(g, units, share, keep) { // every kind for itself, evenly along th
+ const OWN = new Set(['id', 'x', 'y', 'px', 'py', 'path', 'pathI', 'goal', 'swing', 'carry', 'cooldown', 'scanT', 'repathT', 'lastHit', 'anim', 'animT', 'tx', 'ty', 'sx', 'sy', 'z', 'wx', 'wy', 'dead']);
+ // A man who is one of a kind gets none: he stands for himself in the battle's notes (by his number), has a name, leads, carries a letter, or is an engine. A twin of him would stand about with nobody's orders, or bar the path to the first one.
+ const numbers = (o, out = new Set()) => { if (typeof o === 'number') out.add(o); else if (o && typeof o === 'object') for (const k in o) numbers(o[k], out); return out; };
++const notes = (g) => { const out = new Set(); for (const k in g.task) if (k !== 'village') numbers(g.task[k], out); return out; }; // not the village's own notes: its counters are numbers of the newest men
++const alone = (u, noted) => noted.has(u.id) || !!u.name || !!u.lord || !!u.machine || u.def.cls === 'gun' || !!(u.rider && typeof u.rider === 'object');
+ export function swell(g, came, times) {
+   const V = g.task.village; if (!(times > 1) || !came.length) return;
+-  const noted = new Set(); for (const k in g.task) if (k !== 'village') numbers(g.task[k], noted); // not the village's own notes: its counters are numbers of the newest men
++  const noted = notes(g);
    for (const u of came) {
      if (u.owner !== 1 || u.dead || u.fled || u.def.hero || u.def.unarmed) continue;
--    for (V.more = (V.more || 0) + times - 1; V.more >= 1; V.more--) {
+     V.more = (V.more || 0) + times - 1; // the extra man is still to come: the next ordinary one gets him
+-    if (noted.has(u.id) || u.name || u.lord || u.machine || u.def.cls === 'gun' || (u.rider && typeof u.rider === 'object')) continue;
+-    for (; V.more >= 1; V.more--) {
 -      const [c] = put(g, u.type, 1, u.x + (g.nextId % 3) - 1, u.y + (g.nextId % 2 ? 1 : -1)); if (!c) continue;
 -      for (const k in u) if (!OWN.has(k)) c[k] = k !== 'def' && u[k] && typeof u[k] === 'object' ? JSON.parse(JSON.stringify(u[k])) : u[k];
 -      if (c.post) { const p = { x: u.post.x + c.x - u.x, y: u.post.y + c.y - u.y }; c.post = far(u, u.post) < 3 ? { x: c.x, y: c.y } : g.map.passableAt(p.x, p.y) ? { ...c.post, ...p } : c.post; } // beside his comrade, also when that one is on his way to a far place: else he stands for ever where he came from
 -    }
-+    for (V.more = (V.more || 0) + times - 1; V.more >= 1; V.more--) mate(g, u);
++    if (alone(u, noted)) continue;
++    for (; V.more >= 1; V.more--) mate(g, u);
    }
  }
 +function mate(g, u) { // one more man like him, beside him, with the same orders
@@ -99,14 +110,15 @@ index 290a5108..c8ff1c4e 100644
 +function answer(g, came) {
 +  const V = g.task.village; if (V.t0 === null || V.answer === 0) return;
 +  if (V.answer === undefined) { if ((g.players[0].known || []).length < 2) return; V.answer = SQUAD * (EXTRA[g.difficulty] || 0); V.answerT = g.time; }
-+  const men = (l) => l.filter((u) => u.owner === 1 && !u.dead && !u.fled && !u.def.hero && !u.def.unarmed && u.type !== 'villager'); let list = men(came);
++  const noted = came.length || g.time - V.answerT > 180 ? notes(g) : null; if (!noted) return;
++  const men = (l) => l.filter((u) => u.owner === 1 && !u.dead && !u.fled && !u.def.hero && !u.def.unarmed && u.type !== 'villager' && !alone(u, noted)); let list = men(came);
 +  if (!list.length && g.time - V.answerT > 180) { const at = g.task.foe && g.task.foe.at; list = men(soldiers(g, 1)); if (at) list.sort((a, b) => far(a, at) - far(b, at)); list = list.slice(0, SQUAD); }
 +  for (let k = 0; list.length && V.answer > 0; k++) { mate(g, list[k % list.length]); V.answer--; }
 +}
  const times = (g, K) => Math.max(1, K[g.difficulty] && K[g.difficulty].foes || (K.foes || 1) * rulesOf(g).force);
  
  function found(g, all) {
-@@ -161,7 +172,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+@@ -166,7 +180,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
    out.judge = (g) => {
      const V = g.task.village; if (!V) return m.judge(g); // a game saved before the battle had a village
      for (const u of g.active) if (u.owner === 0 && u.kind === 'unit' && u.id >= (V.last || 0) && !u.dead && !u.def.unarmed && u.type !== 'villager') { // men who have been trained since the last look
@@ -115,7 +127,7 @@ index 290a5108..c8ff1c4e 100644
      }
      if (V.camp) for (const b of g.active) if (b.kind === 'building' && b.owner === 0 && b.def.trains && !b.fled && !b.dead && b.type !== 'town' && b.type !== 'camp' && !b.sent) { b.sent = 1; if (!b.rally) { g.cmdRally(b, V.camp.x, V.camp.y); b.rally.auto = 1; } }
      try { return look(g, V); } finally { V.last = g.nextId; }
-@@ -171,10 +182,10 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+@@ -176,10 +190,10 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
      if (V.t0 === null) {
        peace(g); const left = V.grace - g.time; if (K.heed) led(g); if (K.tip && !V.tip && g.time > 25) { V.tip = 1; say(g, K.tip); }
        if (left <= 0 || g.active.filter((u) => u.kind === 'unit' && u.type !== 'villager' && u.lastHit !== undefined && g.time - u.lastHit < 8 && !u.dead).length > 3 || lords(g).length < (V.lords ??= lords(g).length) || lords(g).some((u) => u.hp < u.maxHp * 0.6 && g.time - (u.lastHit ?? -99) < 8)) begin(g, K, false, left > 0); // blows have fallen, or a leader is wounded: nobody waits any longer, and the battle's own rules look after him
@@ -129,7 +141,7 @@ index 290a5108..c8ff1c4e 100644
      if (gift < 1 && came.length) { for (const u of came) { V.cut += gift; if (V.cut >= 1) V.cut -= 1; else leave(g, u); } g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; }); }
      if (!g.over && (g.task.yield = yields(g, Q0))) { g.over = 'victory'; g.task.end = 'yield'; }
 diff --git a/js/ui.js b/js/ui.js
-index 6ec59f7f..c39a008e 100644
+index 04221f7a..31e56702 100644
 --- a/js/ui.js
 +++ b/js/ui.js
 @@ -5,7 +5,7 @@ import { stamped } from './fresh.js';
@@ -141,7 +153,7 @@ index 6ec59f7f..c39a008e 100644
  import { STUDIES, ROWS, MOST, stateOf, running, begin, drop, timeOf, slits, plate } from './vidya.js';
  import { barred, taken } from './kingdoms.js';
  import { NAMES as TREE_NAMES } from './grove.js';
-@@ -199,7 +199,7 @@ export class UI {
+@@ -226,7 +226,7 @@ export class UI {
        blds.sort((a, b) => a.queue.length - b.queue.length);
        let err = g.cmdTrain(blds[0], arg);
        for (let n = 1; n < 5 && !err && inp.shift && UNITS[arg]; n++) { blds.sort((a, b) => a.queue.length - b.queue.length); if (g.cmdTrain(blds[0], arg)) break; } // with Shift five at once, or as many as can be paid
@@ -150,7 +162,7 @@ index 6ec59f7f..c39a008e 100644
        if (!err && UNITS[arg] && g.players[0].pop + (UNITS[arg].pop || 1) > g.players[0].popCap) this.toast(roomText(g), '', 6000); // said at once, not only when the man is ready and cannot come out
      } else if (act === 'sell' || act === 'buy') {
        const err = g.cmdTrade(0, act, arg);
-@@ -355,7 +355,7 @@ export class UI {
+@@ -382,7 +382,7 @@ export class UI {
    // What can be bought here once for the whole side (js/improve.js): picture, and in words what it does.
    improvements(g, b, btns) {
      for (const k of offers(g, b)) {
