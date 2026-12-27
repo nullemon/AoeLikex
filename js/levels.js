@@ -19,14 +19,21 @@ export const giftOf = (game) => (!game.mission && GIFT[game.difficulty]) || null
 // Besides its hall, a soldier and the houses of its town (js/towns.js): seven villagers, a mill beside the hall, and within `near` tiles of the hall fruit, stone and gold,
 // so many pieces of each. The land lays these out farther away on wide maps: then the nearest pieces are moved in, so that nobody has more than before.
 export const START = { hands: 7, near: 9.5, goods: { berry: 6, stone: 4, iron: 4 } };
+// How many steps it is on foot from i, j to every tile near it; for the side `who` its own gates are open.
+export function onFoot(map, i0, j0, most = 26, who = -1) {
+  const steps = new Map([[map.idx(i0, j0), 0]]), row = [[i0, j0]];
+  for (let q = 0; q < row.length; q++) { const [i, j] = row[q], n = steps.get(map.idx(i, j)) + 1; if (n < most) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = map.idx(i + a, j + b); if (map.inside(i + a, j + b) && !steps.has(k) && map.passable(i + a, j + b, who)) { steps.set(k, n); row.push([i + a, j + b]); } } }
+  return steps;
+}
+// Tells how much of the two tiles by two whose middle is x, y stands behind trees and houses, which would hide it: 0 to 3.
+export function cover(game) {
+  const map = game.map, tall = new Set(); for (const e of game.ents) if (e.type === 'tree') tall.add(map.idx(e.tx, e.ty)); else if (e.kind === 'building') for (let k = 0, z = e.def.size || 2; k < z * z; k++) tall.add(map.idx(e.tx + k % z, e.ty + Math.floor(k / z)));
+  return (x, y) => { let n = 0; for (let k = 0; k < 3; k++) for (const [a, b] of [[0, 0], [1, 0], [0, 1]]) if (tall.has(map.idx(x + k + a, y + k + b))) n += (3 - k) / 6; return n; };
+}
 // Called once for each side p when a new open match is laid out, after its hall, four villagers and houses stand; s: its place in map.starts.
 export function outfit(game, p, s) {
   const map = game.map, town = map.land.towns && map.land.towns[p], hall = { x: s.x, y: s.y + 0.5 }, far = (e) => Math.hypot(e.x - hall.x, e.y - hall.y);
-  const steps = new Map(), row = [[s.x - 1, s.y + 5]]; steps.set(map.idx(...row[0]), 0); // on foot from the gateway
-  for (let q = 0; q < row.length; q++) { const [i, j] = row[q], n = steps.get(map.idx(i, j)) + 1; if (n < 26) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = map.idx(i + a, j + b); if (map.inside(i + a, j + b) && !steps.has(k) && map.passable(i + a, j + b)) { steps.set(k, n); row.push([i + a, j + b]); } } }
-  // how much of the two tiles by two that end at x, y stands behind trees and houses, which would hide it: 0 to 3
-  const tall = new Set(); for (const e of game.ents) if (e.type === 'tree') tall.add(map.idx(e.tx, e.ty)); else if (e.kind === 'building') for (let k = 0, z = e.def.size || 2; k < z * z; k++) tall.add(map.idx(e.tx + k % z, e.ty + Math.floor(k / z)));
-  const hid = (x, y) => { let n = 0; for (let k = 0; k < 3; k++) for (const [a, b] of [[0, 0], [1, 0], [0, 1]]) if (tall.has(map.idx(x + k + a, y + k + b))) n += (3 - k) / 6; return n; };
+  const steps = onFoot(map, s.x - 1, s.y + 5), hid = cover(game); // on foot from the gateway
   // Two by two tiles near the hall: free ground with a lane round it, reached on foot without a long way round, not before the gateway, not hidden behind the hall, not on a street.
   // worth: the less the better. strict 0: a street and a narrow place will do.
   const spot = (worth, from, to) => {
@@ -106,6 +113,50 @@ export function inSight(game) {
       low = d; best = [i + 0.5, j + 0.5];
     }
     if (best) { [u.x, u.y] = best; u.px = u.x; u.py = u.y; }
+  }
+}
+
+// ------------------------------------------------------------ the same for a battle of the campaigns that begins with a hall or a camp and at least HANDS villagers
+// A mill beside it, and within `near` tiles of it fruit, stone and gold. Nothing is added: what lies farther away is moved in. One rule for all battles; a battle names nothing.
+// Never on a road, before a gate, close to a wall, on a place that the land names or shows (marks, sights), where somebody stands, or near the enemy.
+export const HOME = { hands: 6, near: 11.5, goods: { berry: 6, stone: 4, iron: 4 } };
+export function homestead(game, hands, keep = []) {
+  const map = game.map, L = map.land, folk = game.ents.filter((e) => e.type === 'villager' && e.owner === 0 && !e.dead); if (hands < HOME.hands || !folk.length) return;
+  const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), hall = game.ents.filter((e) => (e.type === 'town' || e.type === 'camp') && e.owner === 0 && !e.dead && !e.fled).sort((a, b) => gap(a, folk[0]) - gap(b, folk[0]))[0]; if (!hall) return;
+  const W = hall.w || hall.size, H = hall.h || hall.size, front = map.nearestPassable(Math.floor(hall.x), hall.ty + H, 6), far = (e) => gap(e, hall); if (!front) return;
+  const steps = onFoot(map, front[0], front[1], 30), out = onFoot(map, front[0], front[1], 26, 0), hid = cover(game), foes = game.ents.filter((e) => e.owner === 1 && !e.dead && !e.fled && far(e) < 45);
+  const spots = [...Object.values(L.marks || {}).map((p) => [p[0], p[1], 3.5]), ...(L.sights || []).map((p) => [p[1], p[2], 2.5])].map(([x, y, r]) => ({ x: x + map.off, y: y + map.off, r })).concat(keep, game.ents.filter((e) => e.kind === 'building' && (e.def.door || e.def.line)).map((e) => ({ x: e.x, y: e.y, r: e.def.door ? 5 : 2.5 }))).filter((p) => Number.isFinite(p.x + p.y) && far(p) > 5);
+  const ways = (L.roads || []).flatMap((w) => { const l = (w.line || w).filter((p) => Array.isArray(p)); return l.slice(1).map((q, k) => [l[k][0] + map.off, l[k][1] + map.off, q[0] + map.off, q[1] + map.off]); });
+  const offWay = (x, y, [a, b, c, d]) => { const l = (c - a) ** 2 + (d - b) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / l)); return Math.hypot(x - a - t * (c - a), y - b - t * (d - b)); };
+  const spot = (worth, from, to) => {
+    const R = Math.ceil(to) + 1, hx = Math.floor(hall.x), hy = Math.floor(hall.y);
+    for (const lane of [1, 0]) {
+      let best = null, low = 1e9;
+      for (let j = hy - R; j <= hy + R; j++) for (let i = hx - R; i <= hx + R; i++) {
+        const p = { x: i + 1, y: j + 1 }, x = p.x - hall.x, y = p.y - hall.y, d = Math.hypot(x, y); if (d < from || d > to || !map.areaFree(i - lane, j - lane, 2 + 2 * lane)) continue;
+        if ((y > 0 && y < H / 2 + 6 && Math.abs(x) < W / 2 + 1) || (x + y < 0 && Math.abs(x - y) < W)) continue; // before the door, or behind the hall
+        if (map.steep && [0, 1, 2, 3].some((k) => map.steep[map.idx(i + (k & 1), j + (k >> 1))])) continue;
+        if (![[0, -1], [1, -1], [0, 2], [1, 2], [-1, 0], [-1, 1], [2, 0], [2, 1]].some(([a, b]) => steps.get(map.idx(i + a, j + b)) <= d * 1.42 + (lane ? 9 : 14))) continue;
+        if (ways.some((w) => offWay(p.x, p.y, w) < 2.6) || spots.some((q) => gap(p, q) < q.r) || foes.some((e) => gap(p, e) < 14) || game.ents.some((e) => e.kind === 'unit' && Math.abs(e.x - p.x) < 1.6 && Math.abs(e.y - p.y) < 1.6)) continue;
+        const v = worth(p.x, p.y, d) + (L.keep && L.keep(p.x - map.off, p.y - map.off) ? 3 : 0); if (v < low) { low = v; best = [i, j]; }
+      }
+      if (best) return best;
+    }
+    return null;
+  };
+  const nodes = (type) => game.ents.filter((e) => e.kind === 'node' && e.type === type && !e.dead).sort((a, b) => far(a) - far(b)), know = (x, y) => { const N = map.size, seen = game.players[0].explored; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (map.inside(x + a, y + b)) seen[(y + b) * N + x + a] = 1; };
+  if (!game.ents.some((e) => e.type === 'mill' && e.owner === 0 && !e.dead)) {
+    const fruit = nodes('berry')[0], f = fruit && far(fruit) < 16 ? fruit : hall, at = spot((x, y, d) => d * 0.6 + Math.hypot(x - f.x, y - f.y) * 0.6 + hid(x, y) * 9, W / 2 + 2, 9) || spot((x, y, d) => d, W / 2 + 2, 14);
+    if (at) { game.addBuilding('mill', 0, at[0], at[1], true).seen = true; know(...at); }
+  }
+  for (const [type, want] of Object.entries(HOME.goods)) {
+    const all = nodes(type), free = all.filter((e) => far(e) <= HOME.near + 0.7 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => out.has(map.idx(e.tx + a, e.ty + b)))), near = all.filter((e) => far(e) <= HOME.near + 0.7 && free.some((q) => gap(e, q) < 2.3)), have = near.length, rest = all.filter((e) => !near.includes(e) && !foes.some((q) => gap(q, e) < 12)), gone = new Set(); if (have >= want || !rest.length) continue;
+    const a = Math.atan2(rest[0].y - hall.y, rest[0].x - hall.x), others = Object.keys(HOME.goods).filter((k) => k !== type).flatMap((k) => nodes(k).filter((e) => far(e) < 16));
+    for (let left = Math.min(want - have, rest.length), m = 0; left > 0; left -= 4) {
+      const worth = (x, y, d) => { const t = Math.atan2(y - hall.y, x - hall.x) - a; return Math.abs(d - W / 2 - 5.5) + Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) * 2.2 + (others.some((e) => Math.hypot(e.x - x, e.y - y) < 4.2) ? 4 : 0) + hid(x, y) * 3; }, q = spot(worth, W / 2 + 3, HOME.near) || spot(worth, W / 2 + 3, HOME.near + 3); if (!q) break; // a crowded fort: a little farther
+      for (let k = 0; k < Math.min(4, left); k++) { const old = rest[m++]; game.kill(old); game.byId.delete(old.id); gone.add(old); game.addNode(type, q[0] + (k & 1), q[1] + (k >> 1)); } know(...q);
+    }
+    if (gone.size) game.ents = game.ents.filter((e) => !gone.has(e));
   }
 }
 

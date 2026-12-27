@@ -1,4 +1,4 @@
-// node tools/tests/newstart.mjs [start <first> <last>|shelter|hall]: with what an open match begins (js/levels.js START), who goes into halls, towers and houses and comes out
+// node tools/tests/newstart.mjs [start <first> <last>|shelter|hall|battles <first> <last>]: with what an open match begins (js/levels.js START), who goes into halls, towers and houses and comes out
 // when they fall, and a new Royal Hall for a kingdom that has lost everything. start: every region, size and side, from region <first> to <last> (0 to 8), about five seconds a land.
 import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; import { freeze, thaw } from '../../js/save.js'; import { BUILDINGS, NEW_HALL } from '../../js/data.js'; import { NAMES } from '../../js/regions.js'; import { GIFT } from '../../js/levels.js';
 let bad = 0; const ok = (what, yes, more = '') => { console.log((yes ? 'ok   ' : 'BAD  ') + what + (more ? '  (' + more + ')' : '')); if (!yes) bad++; };
@@ -67,5 +67,22 @@ if (part === 'all' || part === 'hall') for (const [hands, res] of [[2, 0], [5, 0
   ok(`${hands} villagers and empty stores: the match goes on, a new Royal Hall stands`, lives && built && g.players[0].popCap >= 10, `paid at ${Math.round(t0)} s, stands at ${Math.round(built)} s; told: ${said}`);
   if (built) { g.players[0].res.food = 50; ok('and it trains villagers', !g.cmdTrain(of(g, 0, 'town')[0], 'villager')); }
   for (const e of of(g, 0)) g.kill(e); run(g, 2); ok('with nobody and nothing left the match is lost', g.over === 'defeat');
+}
+// battles: every battle of the campaigns that begins with a hall or a camp and at least HOME.hands villagers has a mill and fruit, stone and gold near it (js/levels.js, homestead),
+// and none of it stands on a road, before a gate, on a named place or on somebody's feet. battles 0 22, 23 45, 46 68: a third each, about a minute.
+if (part === 'battles') {
+  const { CAMPAIGNS, summon } = await import('../../js/campaigns.js'), { HOME, onFoot } = await import('../../js/levels.js'), all = CAMPAIGNS.flatMap((c) => c.chapters.map((h) => h.id)), WITHOUT = ['vellore'], LESS = { ranthambore: 'stone' }; // Vellore: how the camp is fed is the battle itself. Ranthambhor: the fort is so full that no heap of stone finds room; it lies close behind the north wall
+  for (const id of all.slice(+first, +(process.argv[4] ?? all.length) + 1)) {
+    await summon(id); const g = new Game({ seed: 2, difficulty: 'standard', mission: id }), v = of(g, 0, 'villager').filter((u) => !u.fled), hall = of(g, 0).filter((e) => (e.type === 'town' || e.type === 'camp') && !e.fled).sort((a, b) => (v.length ? far(a, v[0]) - far(b, v[0]) : 0))[0]; if (!hall || v.length < HOME.hands || WITHOUT.includes(id)) continue;
+    const L = g.map.land, off = g.map.off, wrong = [], mill = of(g, 0, 'mill')[0], p = g.map.nearestPassable(Math.floor(hall.x), hall.ty + (hall.h || hall.size), 6), steps = onFoot(g.map, p[0], p[1], 30, 0), reach = (e, z) => { for (let k = 0; k < z; k++) for (const [a, b] of [[-1, k], [z, k], [k, -1], [k, z]]) if (steps.has(g.map.idx(e.tx + a, e.ty + b))) return true; return false; };
+    if (!mill) wrong.push('no mill'); else {
+      if (far(mill, hall) > 15) wrong.push(`mill ${far(mill, hall).toFixed(0)} tiles away`); if (!reach(mill, 2)) wrong.push('no way to the mill');
+      for (const w of L.roads || []) { const l = (w.line || w).filter(Array.isArray); l.slice(1).forEach((q, k) => { for (let s = 0; s <= 1; s += 0.02) if (Math.hypot(l[k][0] + (q[0] - l[k][0]) * s + off - mill.x, l[k][1] + (q[1] - l[k][1]) * s + off - mill.y) < 1.4) { wrong.push('mill on a road'); s = 2; } }); }
+      if (g.ents.some((e) => e.def && e.def.door && far(e, mill) < 4)) wrong.push('mill before a gate'); for (const [n, q] of Object.entries(L.marks || {})) if (Math.hypot(q[0] + off - mill.x, q[1] + off - mill.y) < 2.2) wrong.push('mill on ' + n);
+    }
+    for (const type of Object.keys(HOME.goods)) if (LESS[id] !== type && g.ents.filter((e) => e.kind === 'node' && e.type === type && far(e, hall) <= 15.5 && reach(e, 1)).length < 1) wrong.push('no ' + (type === 'iron' ? 'gold' : type) + ' near');
+    if (men(g, 0).some((u) => !u.def.boat && !g.map.passableAt(u.x, u.y, u.owner))) wrong.push('somebody stands in a wall');
+    ok(`${id}: a mill, fruit, stone and gold near the hall`, !wrong.length, wrong.join(', '));
+  }
 }
 console.log(bad ? `${bad} wrong` : 'all fine'); process.exit(bad ? 1 : 0);

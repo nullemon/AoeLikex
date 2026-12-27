@@ -30,7 +30,7 @@
 import { O, put, raise, mine, soldiers, clock, say, leave } from './kit.js';
 import { walkIn } from './arrive.js';
 import { BUILDINGS } from '../data.js';
-import { rulesOf, stockOf, quietOf } from '../levels.js';
+import { rulesOf, stockOf, quietOf, homestead } from '../levels.js';
 
 // A place for something in a land that names none: open ground, near `from` tiles away from `p`, not towards the enemy, to which there is a way that is not long; for a hall (wood) with trees near.
 function place(g, p, from, to, room, wood) {
@@ -107,6 +107,7 @@ function found(g, all) {
   Object.assign(p.res, { food: 0, wood: 0, stone: 0, iron: 0 }, stockOf(g, K.res || { food: 800, wood: 500 + (K.hall !== false && g.ents.filter((e) => e.type === 'tree' && !e.dead && far(e, at) < 16).length < 8 ? 500 : 0), stone: 100, iron: 200 })); // where no wood stands near, more lies in the yard
   const N = g.map.size; for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) if (g.map.inside(Math.floor(at.x) + i, Math.floor(at.y) + j)) p.explored[(Math.floor(at.y) + j) * N + Math.floor(at.x) + i] = 1;
   const field = K.field ? { x: O + K.field[0], y: O + K.field[1] } : mid;
+  homestead(g, mine(g, 0, 'villager').filter((u) => !u.fled).length - (K.villagers !== 0 ? rulesOf(g).hands : 0), [{ ...field, r: 5 }]); // a mill, and fruit, stone and gold near the hall: one rule for all battles, js/levels.js
   g.task.village = { t0: null, grace: quietOf(g, K.grace ?? QUIET) + Math.round(far(at, field) / PACE), told: 0, cut: 0, room: 0 };
   g.recomputePopCap(0); g.task.village.room = Math.max(0, p.pop + ROOM - p.popCap); g.recomputePopCap(0);
   if (base && !home) g.task.village.camp = { x: field.x, y: field.y }; // the town lies away from the field: whoever is trained walks to the army by himself, unless the player sets another place

@@ -14,7 +14,7 @@ import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region, waysOf } from './regions.js'; import { PART, STORES } from './single.js';
 import { ownLand, settle as settleOwn } from './ownmap.js';
-import { level, ease, inSight, outfit } from './levels.js';
+import { level, ease, inSight, outfit, homestead } from './levels.js';
 import { tally, joined, trained, aged, traded, raised, gone, count } from './tally.js';
 import { FAR, herds as country, held, stray } from './bigland.js';
 import * as orders from './orders.js';
@@ -77,7 +77,7 @@ export class Game {
     if (saved) return; // js/save.js puts everything back
     for (const nd of this.map.nodes) if (!nd.far) { this.nextId += nd.skip || 0; this.addNode(nd.type, nd.i, nd.j); }
     this.nextId += this.map.skip || 0; this.plantFar(); country(this);
-    if (this.mission) { this.mission.setup(this); pitch(this); }
+    if (this.mission) { this.mission.setup(this); if (!(this.task && this.task.village)) homestead(this, this.ents.filter((e) => e.type === 'villager' && e.owner === 0 && !e.dead && !e.fled).length); pitch(this); }
     else this.map.starts.slice(0, sides).forEach((s, p) => {
       const hall = this.addBuilding('town', p, s.x - 2, s.y - 2, true);
       const spots = hall.plan ? [[4, -1], [4, 1], [-1, 4], [0, 4], [4, 4]] : [[3, -1], [3, 1], [-1, 3], [1, 3], [3, 3]]; // with a court: beside the right wing and before the gateway
@@ -1008,7 +1008,7 @@ export class Game {
       o.fail = (o.fail || 0) + 1;
       if (o.fail < (u.short ? 2 : 3)) return;
       (o.no ||= []).push(t.id); o.fail = 0;
-      const alt = o.no.length < 9 && (this.otherNode(u, o, 14) || this.otherNode(u, o, 26)); // not one of those he has tried in vain
+      const alt = o.no.length < 9 && (this.openNode(u, o) || this.otherNode(u, o, 14) || this.otherNode(u, o, 26)); // not one of those he has tried in vain
       if (alt) { o.id = alt.id; o.x = alt.x; o.y = alt.y; return; }
       this.idles(u, 'way');
       u.order = u.carry && u.carry.n >= 1 ? { t: 'return', then: null } : null;
@@ -1022,6 +1022,23 @@ export class Game {
       const d = Math.hypot(e.x - u.x, e.y - u.y); if (d < bd) { bd = d; best = e; }
     }
     return best;
+  }
+  // The nearest of its kind to which there is a way on foot and a free side to stand at: in a thick wood the nearest trees are closed in by others.
+  openNode(u, o) {
+    const M = this.map, N = M.size, start = Math.floor(u.y) * N + Math.floor(u.x), seen = new Set([start]), row = [start], sides = [1, -1, N, -N];
+    for (let q = 0; q < row.length && q < 5000; q++) {
+      const k = row[q], i = k % N, j = (k - i) / N; let full = false;
+      for (const s of sides) {
+        const a = i + (s === 1) - (s === -1), b = j + (s === N) - (s === -N); if (!M.inside(a, b)) continue;
+        const e = this.byId.get(M.occ[b * N + a]);
+        if (e && e.kind === 'node' && !e.dead && e.res === o.res && !full && !(o.no && o.no.includes(e.id)) && !(u.owner === 0 && !this.exploredAt(e.x, e.y))) {
+          this.forUnitsNear(i + 0.5, j + 0.5, 0.6, (v) => { if (v !== u && !v.dead && !v.path && Math.hypot(v.x - i - 0.5, v.y - j - 0.5) < 0.5) full = true; });
+          if (!full) return e;
+        }
+        if (!seen.has(k + s) && M.passable(a, b, u.owner)) { seen.add(k + s); row.push(k + s); }
+      }
+    }
+    return null;
   }
   // One of the player's villagers stops for a reason of the land and not because he was told to: js/tidings.js gathers these into one message.
   idles(u, why, res) { if (u.owner === 0) this.events.push({ type: 'idles', id: u.id, why, res, x: u.x, y: u.y }); }

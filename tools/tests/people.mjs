@@ -115,4 +115,15 @@ if (!AIPART) { // no shown text names the key `iron` as a resource: the selling 
   ok('gold: no notice speaks of iron as what is gathered (' + (words.join('; ') || 'none') + ')', !words.length);
   ok('gold: no sentence puts the key of a resource into its words (' + (raw.join('; ') || 'none') + ')', !raw.length);
 }
+if (!AIPART) { // a wood with fruit in front of it, open only from behind: whoever is sent to a tree that is closed in walks round and takes the nearest free one, and nobody gives up
+  for (const hands of [1, 4]) {
+    const g = new Game({ size: 100, seed: 2, herds: false }), M = g.map, s = M.starts[0], X = Math.round(s.x) + 9, Y = Math.round(s.y) + 9; let gave = 0;
+    for (const e of g.ents) if (e.kind === 'node' && e.x > X - 5 && e.x < X + 16 && e.y > Y - 5 && e.y < Y + 16) g.kill(e); g.ents = g.ents.filter((e) => !e.dead);
+    for (let j = -4; j < 15; j++) for (let i = -4; i < 15; i++) { const k = M.idx(X + i, Y + j); M.terrain[k] = 0; M.block[k] = 0; g.players[0].explored[k] = 1; }
+    for (let j = 0; j < 11; j++) for (let i = 0; i < 9; i++) g.addNode(i === 0 || j === 0 || j === 10 ? 'berry' : 'tree', X + i, Y + j);
+    const mid = g.ents.find((e) => e.type === 'tree' && e.tx === X + 1 && e.ty === Y + 5), v = Array.from({ length: hands }, (_, k) => g.addUnit('villager', 0, X - 1.5, Y + 4 + k * 0.7)), done = new Set();
+    g.cmdGather(v, mid); for (let k = 0; k < 60 * 30; k++) { g.tick(1 / 30); for (const e of g.events) if (e.type === 'idles') gave++; g.events.length = 0; for (const u of v) if (u.carry && u.carry.res === 'wood' && u.carry.n > 0) done.add(u.id); }
+    ok(`a tree closed in by fruit and other trees: ${done.size} of ${hands} cut a free one within 60 s, ${gave} gave up`, done.size === hands && !gave);
+  }
+}
 console.log(bad ? bad + ' BAD' : 'all well'); process.exit(bad ? 1 : 0);

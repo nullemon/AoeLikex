@@ -171,8 +171,8 @@ if (want('boats')) {
   }
   { // into battle, and with the guns of the enemy silent again they go on
     const { g, fx, fy } = sea(64, 30, 0), us = fleet(g, fx + 5, fy + 7, FLEET, 0, false), foes = fleet(g, fx + 38, fy + 10, [['kosa', 5]], 1, false); for (const f of foes) f.dir = 4;
-    g.cmdForm(us, 'line'); run(g, 30); g.cmdMarch(us, fx + 50, fy + 15, { amove: true }); run(g, 150, () => foes.every((f) => f.dead)); const left = us.filter((u) => !u.dead);
-    check(foes.every((f) => f.dead) && left.length > 5, `the enemy's boats are beaten (${foes.filter((f) => !f.dead).length} left, ${left.length} of ours)`); const done = run(g, 100, () => left.every((u) => !u.order)), c = left.reduce((s, u) => s + u.x / left.length, 0);
+    g.cmdForm(us, 'line'); run(g, 30); g.cmdMarch(us, fx + 50, fy + 15, { amove: true }); run(g, 150, () => foes.every((f) => f.dead)); let left = us.filter((u) => !u.dead);
+    check(foes.every((f) => f.dead) && left.length > 5, `the enemy's boats are beaten (${foes.filter((f) => !f.dead).length} left, ${left.length} of ours)`); const done = run(g, 100, () => left.every((u) => u.dead || !u.order)); left = left.filter((u) => !u.dead); const c = left.reduce((s, u) => s + u.x / left.length, 0); // a ball that was still in the air can sink one more
     console.log(`  battle: ${left.length} of ${us.length} left, then on to the place: ${(c - fx).toFixed(1)} of 50`); check(done && Math.abs(c - fx - 50) < 6, `and they go on to the place (${left.filter((u) => u.order).length} busy, ${(c - fx).toFixed(1)})`); check(!dry(g, left), 'nobody on land');
   }
   { // patrol in a column; an escort for a great ship; saved half way
