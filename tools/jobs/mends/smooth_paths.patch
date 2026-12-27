@@ -1,173 +1,72 @@
 diff --git a/js/game.js b/js/game.js
-index 69f5c953..683e59d7 100644
+index b096f8b8..7506215c 100644
 --- a/js/game.js
 +++ b/js/game.js
-@@ -37,6 +37,7 @@ const TOWN = 34; // so far from the hall reaches the town that idle soldiers gua
+@@ -37,7 +37,7 @@ const TOWN = 34; // so far from the hall reaches the town that idle soldiers gua
  const LEASH = 4, ROAM = 10, STEP = 6; // steps a leader of the player goes from his place by himself; and his men, in a battle: whoever has no order goes no further after an enemy, and then back
  export const WALK = 0.8; // everybody on land goes a little slower than the figures in js/data.js say (the owner's wish, 27 December: calmer steps); boats, carts and heavy engines as they were
  export const PLENTY = 600; // so much of a good in store: whoever finds no more of it takes other work by himself; with less the player is called, for he has to decide where it shall come from
-+const WORK = 20000; // how much searching for ways one step may hold (js/map.js work), about 3 thousandths of a second
+-const BUSY = 15000; // so many tiles are searched for ways in one step before whoever is still to set out waits for the next one: a large troop sent off at once is spread over a few steps
++const BUSY = 5000; // so much is searched for ways in one step, counted in tiles (js/map.js work), before whoever is still to set out waits for the next one: a large troop sent off at once is spread over a few steps
  export class Game {
    static wide = 0.68; // men stand closer than when the reach of cannon balls and elephants (`splash`) was measured: the reach shrinks with it, so that a blow still meets as many of them
    static room = 0.72; // how far soldiers of one side stand apart, in parts of the sum of their `space` (js/data.js): shoulder to shoulder, as the owner wishes
-@@ -391,9 +392,10 @@ export class Game {
-       if (last && (last.t === 'move' || last.t === 'amove')) { last.then = { t: attackMove ? 'amove' : 'move', x: s.x, y: s.y, pace, look: s.look }; return; }
-       u.order = { t: attackMove ? 'amove' : 'move', x: s.x, y: s.y }; if (pace) u.order.pace = pace; if (s.look !== undefined) u.order.look = s.look;
-       if (u.def.boat && u.guests && u.guests.length && this.map.dry(x, y)) u.order.then = { t: 'land', x, y }; // sent to a place on land: his men go ashore there
--      this.pathTo(u, { x: s.x, y: s.y });
-+      if (this.busy) u.due = 1; else this.pathTo(u, { x: s.x, y: s.y }); // a great troop: the last ones look for their way in the next steps
-     });
-   }
-+  get busy() { return this.map.work > WORK; } // enough ways looked for in this step: whoever has none yet waits for the next one, a thirtieth of a second
-   quick(u) { return u.def.speed * stride(this.players[u.owner], u.def) * (u.def.boat || u.def.speed < 1.4 ? 1 : WALK); } // on open ground, with what has been studied (js/vidya.js)
-   speedOf(u) { return (u.order && u.order.pace) || this.quick(u); }
-   // The orders of js/orders.js: a march in formation, the formation itself, guarding, a patrol, the pace of a march, lying in wait. Only the player's hand gives them; battles and the computer use cmdMove as ever.
-@@ -742,7 +744,7 @@ export class Game {
-   // ------------------------------------------------------------ simulation step
-   tick(dt) {
-     if (this.over) return;
--    this.time += dt;
-+    this.time += dt; this.map.now = this.time; this.map.work = 0;
-     for (const p of this.players) settle(p, dt);
-     for (const c of this.grid) c.length = 0;
-     this.beset.clear();
-@@ -788,7 +790,7 @@ export class Game {
-   }
-   lookTo(u, dir) { if (u.def.boat) u.bound = dir; else u.dir = dir; } // a boat needs its time to come round
-   pathTo(u, goal) {
--    u.goal = goal; u.place = null; this.map.now = this.time;
-+    u.goal = goal; u.place = null;
-     u.path = this.map.findPath(u.x, u.y, goal, via(u));
-     u.pathI = 0;
-     u.short = !this.map.reached; // the way ends before the goal
-@@ -828,7 +830,8 @@ export class Game {
+@@ -831,6 +831,7 @@ export class Game {
    walk(u, dt, goal, refresh) {
      const o = u.order;
      if (o && o.hold > 0) { o.hold -= dt; this.setAnim(u, 'idle'); return false; } // nowhere to go just now: do not search for a way every moment
--    if (!u.path || refresh) this.pathTo(u, goal);
-+    if (this.busy && !u.path) { this.setAnim(u, 'idle'); return false; } // his turn comes in the next step
-+    if (!u.path || (refresh && !this.busy)) this.pathTo(u, goal);
++    if (!u.path && this.map.work > BUSY) return false; // he sets out a blink later
+     if (!u.path || refresh) this.pathTo(u, goal);
      this.setAnim(u, 'walk');
      const end = this.follow(u, dt);
-     if (end && u.short && o) o.hold = 1.2;
-@@ -929,6 +932,11 @@ export class Game {
-       }
-       return;
-     }
-+    if ((o.t === 'move' || o.t === 'amove') && (u.due || !u.path)) {
-+      if (this.busy) { if (u.path && u.pathI < u.path.length) this.follow(u, dt); else this.setAnim(u, 'idle'); return; } // he goes on as he went, until his turn comes
-+      if (u.due) this.pathTo(u, { x: o.x, y: o.y });
-+    }
-+    u.due = 0;
-     switch (o.t) {
-       case 'move':
-         if (!u.path) this.pathTo(u, { x: o.x, y: o.y });
-@@ -1031,7 +1039,8 @@ export class Game {
+@@ -1037,7 +1038,7 @@ export class Game {
      }
      u.berth = null;
      if (u.short && u.repathT > 0 && u.path && u.pathI >= u.path.length && !(o.hold > 0) && !t.path) { this.setAnim(u, 'idle'); this.face(u, t.x - u.x, t.y - u.y); return; } // he stands at the end of a way that leads no further: a pause before he looks again
 -    if (!(o.hold > 0) && (u.repathT <= 0 || !u.path || u.pathI >= u.path.length)) {
-+    const on = u.path && u.pathI < u.path.length; if (this.busy && !on && !(o.hold > 0)) { this.setAnim(u, 'idle'); return; }
-+    if (!(o.hold > 0) && !this.busy && (u.repathT <= 0 || !on)) {
++    if (!(o.hold > 0) && (u.repathT <= 0 || !u.path || u.pathI >= u.path.length) && !(this.map.work > BUSY)) {
        u.repathT = 0.5 + this.rnd() * 0.4;
        if (o.breach) { // others crowd round the same spot: any piece of the wall within reach will do
          const r = Math.ceil(u.def.range), i = Math.floor(u.x), j = Math.floor(u.y);
 diff --git a/js/map.js b/js/map.js
-index fff32d5f..aa5085b9 100644
+index 47fb21ce..7c65e65b 100644
 --- a/js/map.js
 +++ b/js/map.js
-@@ -22,6 +22,7 @@ export function shape(size, battle) {
- }
- 
+@@ -24,6 +24,7 @@ export function shape(size, battle) {
  const HERD = 1.05; // tiles round an animal that lies in the water which boats keep clear of
-+const LONG = 600; // tiles looked at, from which on a search counts as long
  export class GameMap {
    constructor(area, seed, land, battle = false, alone = false) { // alone: the field of a battle without the country round it, for js/bigland.js
++    this.work = 0;
      if (typeof land === 'string') { if (!LANDS[land]) throw new Error(`the land ${land} has not been fetched: import js/lands/${land}.js first`); land = LANDS[land]; }
-@@ -41,7 +42,7 @@ export class GameMap {
-     this._parent = new Int32Array(n);
-     this._stamp = new Uint32Array(n);
-     this._closed = new Uint32Array(n);
--    this._run = this.now = 0; // now: the clock of the game (js/game.js pathTo)
-+    this._run = this.now = this.work = 0; // now: the clock of the game (js/game.js pathTo)
-     this.nodes = [];
-     this.starts = []; this.pals = null; // pals: who stands with whom, only where there are teams (js/game.js)
-     this.out = new Uint8Array(n); // 1 beyond the edge of the land
-@@ -206,7 +207,7 @@ export class GameMap {
-     for (const [name, x, y] of this.land.sights || []) { const m = /^kund([xy]?)_/.exec(name); if (!m) continue; const a = x + this.off, b = y + this.off, w = m[1] === 'x' ? 4 : m[1] ? 2 : 3, h = m[1] === 'y' ? 4 : m[1] ? 2 : 3; dry(a, b, 3.4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = Math.floor(a - w / 2 + 0.01) + i, q = Math.floor(b - h / 2 + 0.01) + j; this.setBlock(p, q, 1, 0, true); this.tank.add(this.idx(p, q)); } }
-   }
-   setBlock(tx, ty, size, id, on) {
--    this.trails = this.vain = null; // ways may have opened or closed
-+    this.trails = this.vain = this.lands = null; // ways may have opened or closed
-     for (let j = ty; j < ty + size; j++) for (let i = tx; i < tx + size; i++) {
-       if (!this.inside(i, j)) continue;
-       const k = this.idx(i, j); if (this.terrain[k] === T_WATER) this.deep = null; // the water for boats is measured anew only when something changed in it
-@@ -253,14 +254,14 @@ export class GameMap {
- 
-   lineClear(x0, y0, x1, y1, who) {
-     const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
--    const steps = Math.ceil(len / 0.2);
--    for (let s = 1; s < steps; s++) {
-+    const steps = Math.ceil(len / 0.2); let s = 1;
-+    for (; s < steps; s++) {
+     const far = !alone && land && land.real && (land.far || (battle && land.bare)), { W, H, N: size } = far ? far : land && land.real ? land : shape(area, battle); // bare: a land that has not been given its wide country yet // real country brings its own measures: js/lands.js
+     this.land = land || {}; this.area = area; this.battle = battle; this.W = W; this.H = H;
+@@ -259,9 +260,9 @@ export class GameMap {
        const t = s / steps, x = x0 + dx * t, y = y0 + dy * t;
        // check a small cross so paths do not shave building corners
        if (!this.passableAt(x, y, who) || !this.passableAt(x + 0.22, y, who) || !this.passableAt(x - 0.22, y, who) ||
 -          !this.passableAt(x, y + 0.22, who) || !this.passableAt(x, y - 0.22, who)) return false;
-+          !this.passableAt(x, y + 0.22, who) || !this.passableAt(x, y - 0.22, who)) { this.work += s; return false; }
++          !this.passableAt(x, y + 0.22, who) || !this.passableAt(x, y - 0.22, who)) { this.work += s / 6; return false; }
      }
 -    return true;
-+    this.work += s; return true;
++    this.work += steps / 6; return true; // work: what the search for ways has cost in this step, counted in searched tiles (BUSY in js/game.js)
    }
  
    // A* from world point (sx, sy). Goal is either a world point {x, y} or a rectangle
-@@ -274,6 +275,23 @@ export class GameMap {
-     const way = this.seek(sx, sy, goal, who, breach, true); if (this.reached || breach || (who >= 0 && who % 100)) return way;
-     const round = this.seek(sx, sy, goal, who, breach, false); return this.reached ? round : way;
-   }
-+  // All tiles that can be walked to from tile k (1 in the list), as people walk: round a corner only where both sides are free. Far cheaper than a search for a way that does not exist.
-+  // Asked again within the same step of the game, by comrades on the same ground, it is not reckoned anew.
-+  landOf(k, who, tight) {
-+    const old = this.lands && this.lands.find((q) => q.t === this.now && q.who === who && q.tight === tight && q.on[k]); if (old) return old.on;
-+    const N = this.size, n = N * N, { terrain, block, side, out } = this, core = tight ? this.core : null, wet = who >= 100 ? this.afloat : null, least = who >= 200 ? 2 : 1, on = new Uint8Array(n), list = this._list ??= new Int32Array(n);
-+    const pals = this.pals && who >= 0 && who < 100 ? this.pals[who] : null, free = (q) => (!core || core[q]) && (wet ? wet[q] >= least : terrain[q] !== T_WATER && (block[q] === 0 || side[q] === who + 9 || (pals !== null && side[q] > 8 && pals[side[q] - 9])));
-+    let m = 1; on[k] = 1; list[0] = k;
-+    for (let a = 0; a < m; a++) {
-+      const q = list[a], i = q % N;
-+      if (i < N - 1 && !on[q + 1] && free(q + 1)) { on[q + 1] = 1; list[m++] = q + 1; }
-+      if (i > 0 && !on[q - 1] && free(q - 1)) { on[q - 1] = 1; list[m++] = q - 1; }
-+      if (q + N < n && !on[q + N] && free(q + N)) { on[q + N] = 1; list[m++] = q + N; }
-+      if (q >= N && !on[q - N] && free(q - N)) { on[q - N] = 1; list[m++] = q - N; }
-+    }
-+    (this.lands ??= []).unshift({ t: this.now, who, tight, on }); this.lands.length = Math.min(3, this.lands.length); this.work += m / 3;
-+    return on;
-+  }
-   seek(sx, sy, goal, who, breach, tight) {
-     const N = this.size, core = tight ? this.core : null, foe = (k) => breach && this.side[k] > 0 && (this.side[k] & 7) !== who + 1 && !(this.pals && who >= 0 && this.pals[who][(this.side[k] & 7) - 1]);
-     let si = Math.floor(sx), sj = Math.floor(sy);
-@@ -350,6 +368,16 @@ export class GameMap {
-       if (hk === 0) { found = k; break; }
-       if (hk < bestH) { bestH = hk; bestK = k; }
-       if (++expanded > most) break;
-+      if (expanded === LONG && !breach) { // a long search: is there a way at all? If not, straight to the place nearest to the goal
-+        const on = this.landOf(sk, who, tight); let any = false; for (let y = ry0; y <= ry1 && !any; y++) for (let x = rx0; x <= rx1; x++) if (x >= 0 && y >= 0 && x < N && y < N && on[y * N + x]) { any = true; break; }
-+        if (!any) {
-+          let best = -1, bh = 1e9, bd = 1e9; for (let q = 1; q <= bh && q < N; q++) for (let y = ry0 - q; y <= ry1 + q; y++) for (let x = rx0 - q, whole = y === ry0 - q || y === ry1 + q; x <= rx1 + q; x += whole ? 1 : rx1 - rx0 + 2 * q) {
-+            if (x < 0 || y < 0 || x >= N || y >= N || !on[y * N + x]) continue; const far = h(x, y), d = Math.hypot(x - si, y - sj); if (far < bh - 1e-6 || (far < bh + 1e-6 && d < bd)) { best = y * N + x; bh = far; bd = d; }
-+          }
-+          if (best < 0) return []; const end = { x: best % N + 0.5, y: Math.floor(best / N) + 0.5 }, way = this.seek(sx, sy, end, who, null, tight); this.reached = false;
-+          (this.vain ??= []).unshift({ who, tight, sx, sy, x: rx0, y: ry0, x1: rx1, y1: ry1, end, t: this.now }); this.vain.length = Math.min(8, this.vain.length); return way;
-+        }
-+      }
-       const west = open(i - 1, j), east = open(i + 1, j), north = open(i, j - 1), south = open(i, j + 1);
-       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-         if (di && dj ? !(di < 0 ? west : east) || !(dj < 0 ? north : south) : di ? !(di < 0 ? west : east) : dj ? !(dj < 0 ? north : south) : true) continue;
-@@ -362,7 +390,7 @@ export class GameMap {
-         }
-       }
+@@ -360,7 +361,7 @@ export class GameMap {
+       if (west) step(k - 1, k, i - 1, j, 1); if (east) step(k + 1, k, i + 1, j, 1);
+       if (south) { if (west && open(i - 1, j + 1)) step(k + N - 1, k, i - 1, j + 1, 1.414); step(k + N, k, i, j + 1, 1); if (east && open(i + 1, j + 1)) step(k + N + 1, k, i + 1, j + 1, 1.414); }
      }
--    this.reached = found >= 0;
-+    this.reached = found >= 0; this.work += expanded * 6;
+-    this.work = (this.work || 0) + expanded; this.reached = found >= 0;
++    this.work += expanded; this.reached = found >= 0;
      if (breach) {
        let first = 0;
        if (found >= 0) for (let k = found; k !== -1; k = parent[k]) if (!this.passable(k % N, Math.floor(k / N), who)) first = this.occ[k];
+@@ -382,7 +383,7 @@ export class GameMap {
+     const N = this.size, key = `${who}${tight ? 't' : ''}${foe ? 'b' : ''}`, now = this.now, at = this.changed || 0; let a = (this.zones ??= new Map()).get(key);
+     if (a && now >= a.t && now - a.t < 20 && (a.at === at || (now > a.t && now - a.t < 0.3))) return a.tiles;
+     if (!a) this.zones.set(key, a = { tiles: new Uint16Array(N * N) });
+-    a.t = now; a.at = at; const L = a.tiles, core = tight ? this.core : null, row = this._row ??= new Int32Array(N * N), { terrain, block, side } = this, deep = who >= 100 ? this.afloat : null, least = who >= 200 ? 2 : 1, simple = !deep && !this.pals, out = this.out; let n = 0;
++    a.t = now; a.at = at; this.work += N * N / 30; const L = a.tiles, core = tight ? this.core : null, row = this._row ??= new Int32Array(N * N), { terrain, block, side } = this, deep = who >= 100 ? this.afloat : null, least = who >= 200 ? 2 : 1, simple = !deep && !this.pals, out = this.out; let n = 0;
+     for (let k = 0; k < N * N; k++) { // 65535: open ground without a number yet
+       const yes = simple ? (terrain[k] !== T_WATER && (block[k] === 0 || side[k] === who + 9)) || (!!foe && side[k] > 0 && !out[k] && (side[k] & 7) !== who + 1) : deep ? deep[k] >= least : this.passable(k % N, (k / N) | 0, who) || (!!foe && !this.out[k] && !!foe(k)); L[k] = yes && (!core || core[k]) ? 65535 : 0;
+     }
