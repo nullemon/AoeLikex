@@ -116,3 +116,9 @@ The shortest win of the ordinary player is now against the raider: 20.4 minutes 
 - Nobody plays: lost in all 10 matches with several rivals, and in all 7 with one.
 
 Easy and Hard with one rival: 13 matches each before and after, the same winners; losers end up to a minute and a half sooner, and the longest on Hard ends at 74.1 instead of 77.2 minutes. 68 of the 69 battles are the same in their first 120 seconds; the other is Ahmadnagar, whose camp was moved.
+
+### `hindi_hints.patch` (on top of camp_ahmednagar.patch)
+
+Every hint of a battle has its Hindi row again: 22 rows changed (17 in docs/hindi-legends.md, 5 in docs/hindi.md), 46 new ones in a section of their own in docs/hindi-legends.md. No Hindi speaker has read them. Documents only; no voice is touched.
+
+**No voice is silent or wrong.** Recordings are found by the battle's name, not by the English text, and no hint was ever recorded. All 245 texts that are spoken (stories, sheets) are word for word the sentences that were recorded, and every recording has its file.
