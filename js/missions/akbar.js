@@ -33,7 +33,7 @@ const step = (T) => Math.ceil(Math.max(0, T.breath) / 20); // 5 fresh, 0 spent
 
 export const haldighati_amber = {
   names: ['Amber and the emperor', 'Mewar'], flags: ['mughal', 'mewar'], weather: 'hot', nobuild: true, notrain: true,
-  village: { hall: 'camp', guard: 0.6, most: 110, comes: 'The army crosses the river', near: 'The first light. One minute more.', here: 'It is time to cross the Banas.', raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
+  village: { hall: 'camp', guard: 0.6, most: 110, comes: 'The army crosses the river', near: 'The first light. One minute more.', here: 'It is time to cross the Banas.', camp: { at: [-4, 78] }, /* on the side of Mewar, behind the hills: the land's own place is for the battle seen from the other side, and lies beside this army */ raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
   land: khamnor.with({ woods: 'hills', starts: [AT.Molela, AT.Mouth], soil: [1.12, 1.12, 0.52] }),
   story: '<b>Man Singh of Amber</b> was twenty-five years old, a Rajput and a general of Padshah Akbar. Three years before he had sat with Maharana Pratap and asked him to come to court. The Maharana refused. Now he stood in the pass of Haldighati with the best riders of Mewar, and Man Singh had to meet him. There were Rajputs in both armies. Man Singh’s men still had to wade through the Banas. Then the Maharana would come, and his first charge would be terrible. Do not break against it. Give ground, keep the reserve, and wait for the drums.',
   hint: 'Gather, build and train soldiers first. Draw the charge onto the open plain. When it is tired, beat the drums.',
@@ -354,7 +354,7 @@ export const ahmednagar_murad = {
 
     if (T.s === 'dig') {
       T.heads.forEach((h, k) => {
-        if (h.done || T.boom) return; h.n = own.filter((u) => far(u, HEADS[k]) < 3 && !u.def.hero).length; if (h.n >= DIGGERS && !near(g, 1, HEADS[k], 4).length) h.dug += dt * Math.min(1.25, h.n / 8);
+        if (h.done || T.boom) return; h.n = own.filter((u) => far(u, HEADS[k]) < 3 && !u.def.hero && !u.housed).length; if (h.n >= DIGGERS && !near(g, 1, HEADS[k], 4).length) h.dug += dt * Math.min(1.25, h.n / 8);
         if (h.dug >= DIG) { h.done = g.time; T.ready = (T.ready || 0) + 1; ping(g, HEADS[k]); if (T.ready < 3) { T.lost = Math.max(g.time, T.lost || 0) + 6; words('This tunnel reaches the wall. Bring the powder!'); } else { T.boom = g.time + 9; words('The third one is loaded. The prince does not want to wait for the other generals. Light it! Everybody back!'); } }
       });
       if (T.found < Math.min(2, T.ready || 0) && g.time > T.lost) { T.lost = g.time + 5; T.found++; words(T.found === 1 ? 'They have found it! Somebody in there put an ear to the ground and carried our powder away.' : 'The second one is empty too. They hear every spade. Quickly, the third!', true); }
@@ -368,7 +368,7 @@ export const ahmednagar_murad = {
     }
 
     // ---- the storm
-    const t = g.time - T.t1, men = own.filter((u) => within(u) || far(u, BREACH) < 4.5), n = men.length; T.men = n;
+    const t = g.time - T.t1, men = own.filter((u) => !u.housed && (within(u) || far(u, BREACH) < 4.5)), n = men.length; T.men = n;
     if (n) { if (T.off >= RESTED) { T.dash = 0; T.storms++; T.guard = 0; } T.off = 0; T.dash += dt; } else T.off += dt;
     const fresh = T.dash < FRESH[g.difficulty]; if (n && T.dash > FRESH[g.difficulty] - 9 && T.called !== T.storms) { T.called = T.storms; words('The men are growing tired. Call them back to the camp now.'); }
     if (n >= 8) T.will = Math.max(0, Math.min(100, T.will + dt * (fresh ? WILL[g.difficulty] || WILL.standard : g.difficulty === 'easy' ? 0.1 : -0.2))); /* a storm that is spent only gives her courage */ else if (T.will < 100) T.will = Math.max(0, T.will - dt * 0.12);

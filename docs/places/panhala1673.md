@@ -26,8 +26,8 @@ Shrines and tombs on the hill: nobody fights at a holy place here. The beating o
 `tools/tests/land.mjs` knows that the foot of the rock and the fort above are two places on purpose.
 
 ## The wide country
-Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 3.5 by 4.0 km at the scale of the field. Cut by `python3 tools/geo/bigland.py panhala1673`; how it works: [bigland.md](bigland.md).
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 5.0 by 5.7 km at the scale of the field. Cut by `python3 tools/geo/bigland.py panhala1673`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 2 small villages, which have no names because they are invented.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
 - **No room for a base:** the player begins on a place that no way joins to the country.

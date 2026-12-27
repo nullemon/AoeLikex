@@ -33,7 +33,7 @@ const HOW = {
 };
 // shy (Easy): against a player with fewer soldiers than this its next march is no larger than the last.
 // Medium must be won by somebody who gives one order in three seconds. So in Single Player a wave goes home again when it has done its work (mercy, as on Easy) for the first
-// half hour, and it wants an end only after an hour. tire: from then on, against a player with fewer than 70 people, it raises nobody in the place of its dead, mends nothing and builds only
+// half hour, and it wants an end only after an hour. tire: from then on, against a player with 10 to 69 people, it raises nobody in the place of its dead, mends nothing and builds only
 // what it needs, on Easy too: or a slow player would run against its towers for ever (js/ai.js tired). If the match is still open after the hour it grows again and comes with all it has. follow: from that second on it is no larger than this part of the player's people (the whole of it once the player
 // has 140), but always `least`; pace: seconds between two soldiers against a player of up to 40 people, fewer against a larger one: it grows as the player does, up to the limit. Whoever does nothing is still beaten.
 const CALM = { easy: { tire: 1800, shy: 8 }, standard: { follow: { from: 600, part: 0.62, least: 26, pace: 24 }, wonder: 4200, mercy: 2400, late: 1800, tire: 1800, last: 3600, walls: 1080, masons: 2, towers: 1, think: 1.6, rest: 180, waveMax: 14, waveLate: 24, spare: 6, age2: 840, age3: 1620, age4: 2520, gains: 900, gainRest: 170, villagers: 18, pack: 12 } };

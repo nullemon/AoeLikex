@@ -352,7 +352,7 @@ export class Game {
   stepAside(blds) {
     const ids = new Set(blds.map((b) => b.id));
     for (const u of this.active) {
-      if (u.kind !== 'unit' || u.dead || (u.order && u.anim === 'walk') || !this.map.inside(Math.floor(u.x), Math.floor(u.y)) || !ids.has(this.map.occ[this.map.idx(Math.floor(u.x), Math.floor(u.y))])) continue;
+      if (u.kind !== 'unit' || u.dead || u.housed || (u.order && u.anim === 'walk') || !this.map.inside(Math.floor(u.x), Math.floor(u.y)) || !ids.has(this.map.occ[this.map.idx(Math.floor(u.x), Math.floor(u.y))])) continue;
       this.outside(u);
     }
   }
@@ -473,10 +473,21 @@ export class Game {
     }
   }
   // ------------------------------------------------------------ shelter: people on foot inside a hall, a tower or a house
-  // Those inside are in b.guests and nowhere else: nobody sees, meets or strikes them. They still count among the people. Open matches only:
-  // the battles count their men in g.ents, and who is inside is not there.
-  walksIn(u, b) { if (b && b.def.boat) return boards(u, b); return !this.mission && !u.def.hero && ['villager', 'inf', 'archer'].includes(u.def.cls); }
-  shelters(b) { if (b.def.boat) return !b.dead; return !this.mission && b.kind === 'building' && !!b.def.room && b.built && !b.dead; }
+  // Those inside are in b.guests: nobody sees, meets or strikes them, and they still count among the people. In an open match they are nowhere else (housed: true).
+  // The battles look for their people in g.ents, and so does everything that asks for a leader: there those inside, and every leader, stay on the list with the number of
+  // their house (housed: 17), so nobody ever thinks that they have fallen or gone. They stand on no square of the grid, so nobody meets them; who is after them goes for the house.
+  // A leader who rides leaves the horse or the elephant at the door.
+  walksIn(u, b) { if (b && b.def.boat) return boards(u, b); return (!!u.def.hero || ['villager', 'inf', 'archer'].includes(u.def.cls)) && !u.fled && !u.swim && !u.climb && !u.def.boat; }
+  shelters(b) { if (b.def.boat) return !b.dead; return b.kind === 'building' && !!b.def.room && b.built && !b.dead && !b.fled; } // fled: a house of the story, that only stands there
+  stays(u) { return !!this.mission || !!u.def.hero; }
+  // Who is inside and still on the list: gets well there (updateBuilding), and comes out when an order reaches him, when the battle takes him away or sets him elsewhere, or when the house is no more.
+  indoors(u) {
+    if (u.order && (u.order.auto || u.order.own)) u.order = null; // only a real order: not what somebody does by himself, nor the waiting while a village is built (js/missions/village.js)
+    const b = this.byId.get(u.housed), o = u.order, moved = Math.hypot(u.x - u.px, u.y - u.py) > 0.01;
+    if (b && !b.dead && this.shelters(b) && b.owner === u.owner && !o && !u.fled && !moved) return;
+    if (b && !b.dead && !moved) { this.cmdOut(b, (v) => v === u); if (o) u.order = o; }
+    else { if (b && b.guests) b.guests = b.guests.filter((v) => v !== u); delete u.housed; delete u.then; delete u.bell; }
+  }
   // The nearest hall, tower or house with a free place; a house, from which nobody shoots, only when it is clearly nearer. going: how many are on their way to each already.
   shelterFor(u, going = null, far = 1e9) {
     let best = null, bd = 1e9;
@@ -500,7 +511,7 @@ export class Game {
     return n;
   }
   // The bell of the hall: every villager into the nearest hall, tower or house.
-  ring(owner) { return this.cmdEnter(this.active.filter((e) => e.type === 'villager' && e.owner === owner && !e.dead && !(e.order && e.order.t === 'enter')), null, true); }
+  ring(owner) { return this.cmdEnter(this.active.filter((e) => e.type === 'villager' && e.owner === owner && !e.dead && !e.housed && !(e.order && e.order.t === 'enter')), null, true); }
   rung(owner) { return this.active.some((e) => e.owner === owner && !e.dead && ((e.kind === 'unit' && e.order && e.order.t === 'enter' && e.order.bell) || (e.guests && e.guests.some((u) => u.bell)))); }
   // All clear: whom the bell called comes out again and goes back to work.
   allClear(owner) {
@@ -557,7 +568,7 @@ export class Game {
       u.path = null;
       if (this.dist(u, at) > (u.short ? 0.6 : 2.4)) { if ((o.tries = (o.tries || 0) + 1) > 3) u.order = o.then || null; return; } // no way in
     }
-    u.housed = true; u.order = null; u.path = null; u.swing = null; if (o.then) u.then = o.then; if (o.bell) u.bell = 1;
+    u.housed = this.stays(u) ? b.id : true; u.order = null; u.path = null; u.swing = null; this.setAnim(u, 'idle'); u.px = u.x; u.py = u.y; this.events.push({ type: 'inside', id: u.id, at: b.id, owner: u.owner }); if (o.then) u.then = o.then; if (o.bell) u.bell = 1;
     (b.guests = b.guests || []).push(u);
   }
   // A tower that burns badly is left by its own archers and by whoever is inside. They go up again once it is mended to half. Who is sent in after that by the player's own order stays, and shoots.
@@ -725,7 +736,7 @@ export class Game {
     for (const c of this.grid) c.length = 0;
     this.beset.clear();
     for (const e of this.active) {
-      if (e.kind !== 'unit' || e.dead) continue;
+      if (e.kind !== 'unit' || e.dead || e.housed) continue;
       const gx = Math.min(this.gridW - 1, Math.max(0, Math.floor(e.x / CELL)));
       const gy = Math.min(this.gridW - 1, Math.max(0, Math.floor(e.y / CELL)));
       this.grid[gy * this.gridW + gx].push(e);
@@ -747,8 +758,8 @@ export class Game {
     while (this.corpses.length && (this.corpses[0].t > 60 || this.corpses.length > 120)) this.corpses.shift();
     for (const r of this.ruins) { if (Math.floor(r.t) !== Math.floor(r.t + dt) && r.type !== 'farm') room.outOf(this, r); r.t += dt; }
     if (this.ruins.length && this.ruins[0].t > 50) this.ruins.shift();
-    if (this.ents.some((e) => e.dead || e.housed)) { // housed: he has gone in
-      this.ents = this.ents.filter((e) => { if (e.dead || e.housed) this.byId.delete(e.id); return !e.dead && !e.housed; });
+    if (this.ents.some((e) => e.dead || e.housed === true)) { // housed: he has gone in
+      this.ents = this.ents.filter((e) => { const off = e.dead || e.housed === true; if (off) this.byId.delete(e.id); return !off; });
     }
     this.fogT -= dt;
     if (this.fogT <= 0) { this.fogT = 0.25; this.updateFog(); }
@@ -831,6 +842,7 @@ export class Game {
 
   updateUnit(u, dt) {
     if (u.swim) { paddle(this, u, dt); return; }
+    if (u.housed) { this.indoors(u); u.px = u.x; u.py = u.y; return; }
     u.px = u.x; u.py = u.y;
     if (u.climb) { this.climb(u, dt); return; }
     u.cooldown -= dt; u.animT += dt;
@@ -901,7 +913,7 @@ export class Game {
   }
 
   doAttack(u, o, dt) {
-    const t = this.byId.get(o.id);
+    let t = this.byId.get(o.id); if (t && t.housed) { const b = this.byId.get(t.housed); if (b && b.kind === 'building') { o.id = b.id; t = b; u.path = null; } } // he has gone inside: then for the house
     if (!t || t.dead || t.fled || !this.foe(t.owner, u.owner)) {
       u.order = o.resume || null; u.path = null;
       return;
@@ -1140,6 +1152,7 @@ export class Game {
     if (!b.built) return;
     if (b.def.sacred) { this.guard(b, dt); return; }
     if (!this.mission) { if (b.def.door) beam(this, b); else quench(this, b, dt); }
+    if (b.guests && b.guests.some((u) => u.dead)) b.guests = b.guests.filter((u) => !u.dead); // whom a battle has taken off the field
     if (b.guests) for (const u of b.guests) if (u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt);
     if (b.type === 'tower') this.leaveFire(b);
     if (b.queue.length) {

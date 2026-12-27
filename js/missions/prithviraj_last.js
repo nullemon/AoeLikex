@@ -2,7 +2,7 @@
 // What is new here: every man of yours has breath. Riding and fighting use it up, rest and food bring it back; whoever is out of breath is slow and strikes weakly.
 import { UNITS } from '../data.js';
 import ground from '../lands/tarain.js';
-import { O, put, raise, mend, mine, clock, say, soldiers, health, hero, hunt, leave, alive, atLeast } from './kit.js';
+import { O, put, raise, mend, mine, clock, say, soldiers, health, hero, hunt, leave, alive, atLeast, outside } from './kit.js';
 import { many, far, slant, begin, know, mapped, ping, near, go, spot, beacon } from './pratap_land.js';
 
 const TENTS = [ // where they sleep, who comes out, and their words when they do
@@ -69,7 +69,7 @@ export const tarain2 = {
   judge(g) {
     const T = g.task, P = hero(g, 'prithviraj', 'Prithviraj Chauhan'), foes = soldiers(g, 1), own = soldiers(g, 0), dt = g.time - (T.now ?? g.time), M = mine(g, 1, 'muizz')[0]; T.now = g.time;
 
-    const fresh = own.filter((u) => u.order && !u.order.auto && !u.order.own && !u.order.seen && !u.order.resume); if (fresh.some((u) => u.met)) T.words = (T.words || 0) + 1; for (const u of fresh) u.order.seen = 1; for (const u of own) u.met = 1; // one click is one order, however many men it goes to
+    const fresh = own.filter((u) => u.order && u.order.t !== 'enter' && !u.order.auto && !u.order.own && !u.order.seen && !u.order.resume); if (fresh.some((u) => u.met)) T.words = (T.words || 0) + 1; for (const u of fresh) u.order.seen = 1; for (const u of own) u.met = 1; // one click is one order, however many men it goes to
     if (!ledBy(T) && !T.broken && g.time > (T.mute || 0) + 140 && P) { T.mute = g.time; say(g, 'The men look to Prithviraj Chauhan and hear no word. Give them orders: without his word they will not stand until evening.', true, P); }
 
     // the camp wakes up: when the king rides by, when a tent is hit, or late, by itself
@@ -146,7 +146,8 @@ export const tarain2 = {
     if (T.shield === 1 && !guarded) { T.shield = 2; say(g, 'His guard is beaten. Now go for Sultan Muhammad of Ghor!'); }
     if (M && M.fled && !T.broken) { T.broken = g.time; say(g, 'Sultan Muhammad of Ghor is wounded again, on the same field! His riders close round him.'); for (const u of mine(g, 1)) { u.fled = true; } }
     if (!T.broken && g.time > EVENING && !ledBy(T)) { T.end = 'word'; g.over = 'defeat'; return; }
-    if (!T.broken && g.time > EVENING) { T.broken = g.time; T.dusk = 1; say(g, 'The sun is down, and the army still stands. Sultan Muhammad of Ghor has no fresh men left, and he turns back.'); for (const u of mine(g, 1)) u.fled = true; }
+    if (!T.broken && g.time > EVENING && own.filter(outside).length < own.length / 2) { if (!T.indoors) { T.indoors = 1; say(g, 'The sun is down, but the men sit in the houses, and nobody holds the field. Bring them out!', true); } } // it is not won from a house
+    else if (!T.broken && g.time > EVENING) { T.broken = g.time; T.dusk = 1; say(g, 'The sun is down, and the army still stands. Sultan Muhammad of Ghor has no fresh men left, and he turns back.'); for (const u of mine(g, 1)) u.fled = true; }
     if (T.broken) for (const u of mine(g, 1)) { const out = spot(...slant(8, 0)); if (far(u, out) < 9) leave(g, u); else go(g, [u], out); }
 
     mend(g); for (const u of mine(g, 0)) if (u.fled && u.def.hero) { if (!u.gone) { u.gone = g.time + 9; say(g, 'Govind Rai is badly hurt. His driver leads the elephant out of the fight.', true); bid(g, [u], HEARTH.x + 9, HEARTH.y + 9, false); } else if (g.time > u.gone) leave(g, u); }

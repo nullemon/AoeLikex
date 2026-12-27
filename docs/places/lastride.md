@@ -38,8 +38,9 @@ From `docs/writing/REVIEW-shivaji-last.md`, which names the books and pages.
 Told: Ranmast Khan struck the rear of the column, and Sidhoji Nimbalkar turned to face him. Ours: that the riders of the Maharaj struck beside him twice before they rode on, that some of his riders went with them, and the fight before the gate, where the horsemen of Patta come down to help.
 
 ## The wide country
-Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 33 by 38 km at the scale of the field. Cut by `python3 tools/geo/bigland.py lastride`; how it works: [bigland.md](bigland.md).
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 47 by 54 km at the scale of the field. Cut by `python3 tools/geo/bigland.py lastride`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 4 small villages, which have no names because they are invented.
-- **Room for a base:** 17 by 17 tiles round 145, 58; 28 tiles to walk from where the player begins, 139 from the enemy.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 147, 58; 30 tiles to walk from where the player begins, 141 from the enemy. 17 of the 625 tiles were too steep and have been levelled.
+- **Room for the enemy's camp:** 25 by 25 tiles round 117, -4; 74 steps on foot from the player's hall, 89 from where he begins.

@@ -64,7 +64,7 @@ export const gudapura = {
       const G = T.g[k]; if (G.gone) return;
       const men = mine(g, 0).filter((u) => u.chief === k && !u.fled), lead = men.find((u) => u.type === c.type) || men[0];
       if (!men.length) { G.gone = 1; say(g, `Nobody is left of the men of ${c.name}.`, true); return; }
-      const led = P && far(P, lead) < CIRCLE, fight = men.some((u) => g.time - (u.lastHit || -99) < 3 || (u.order && u.order.t === 'attack' && u.anim === 'attack'));
+      const led = P && !P.housed && far(P, lead) < CIRCLE, fight = men.some((u) => g.time - (u.lastHit || -99) < 3 || (u.order && u.order.t === 'attack' && u.anim === 'attack'));
       G.x = lead.x; G.y = lead.y; G.near = !!led;
       if (led) G.led = g.time;
       if (!G.loyal && !T.won) {
@@ -239,7 +239,7 @@ export const mahoba = {
     if (T.stage === 1 && T.u && !line(0).length) T.quiet ||= g.time;
     if (T.stage === 1 && T.u && (T.quiet || g.time > (T.wait1 ||= g.time + 40))) { T.stage = 2; T.lake = g.time; ping(g, LAKE); say(g, 'Now lead Prithviraj Chauhan to Kirat Sagar and hold the shore, so that your men can drink. Stay on the side away from the town: too near the wall, all Mahoba comes out.'); }
     if (T.stage === 2) {
-      if (P && far(P, LAKE) < SHORE) { T.rest += dt; for (const u of own) if (far(u, LAKE) < SHORE && !(g.time - (u.lastHit || -9) < 4)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006 * dt); }
+      if (P && !P.housed && far(P, LAKE) < SHORE) { T.rest += dt; for (const u of own) if (far(u, LAKE) < SHORE && !(g.time - (u.lastHit || -9) < 4)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006 * dt); }
       if (T.rest > 60 && !T.more) {
         T.more = 1; const [a, b] = START2, fresh = [...put(g, 'bhuvanaika', 0, O + a + 2, O + b), ...put(g, 'elephant', 0, O + a, O + b + 2), ...put(g, 'spearman', 0, O + a + 2, O + b + 4, 8, 4), ...put(g, 'swordsman', 0, O + a + 3, O + b - 3, 6, 3), ...put(g, 'archer', 0, O + a, O + b - 2, 7, 3)]; T.all += fresh.length;
         g.cmdMove(fresh, LAKE.x + 1, LAKE.y - 9, false); ping(g, spot(a, b)); say(g, 'Bhuvanaikamalla is here with the elephants and more foot soldiers. They are going to the lake.');

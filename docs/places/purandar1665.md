@@ -22,8 +22,9 @@ The temples, the cantonment, the statue and everything later. The southern and w
 The wall was made longer than before (18 by 10 of the old tiles), so that eighty men can stand in the yard and be seen; a rule of the game.
 
 ## The wide country
-Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 5.7 by 6.6 km at the scale of the field. Cut by `python3 tools/geo/bigland.py purandar1665`; how it works: [bigland.md](bigland.md).
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 8.2 by 9.4 km at the scale of the field. Cut by `python3 tools/geo/bigland.py purandar1665`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 4 small villages, which have no names because they are invented.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Room for the enemy's camp:** 25 by 25 tiles round 73, -27; 117 steps on foot from the player's hall, 117 from where he begins.
 - **No room for a base:** there is no level ground of 17 by 17 tiles within 90 steps of the player that is not nearer to the enemy.

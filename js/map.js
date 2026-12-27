@@ -13,11 +13,11 @@ export function mulberry32(a) {
   };
 }
 
-// The land is an upright rectangle on the screen, W tiles to each side of the middle and H up and down, set slantwise into a square grid of W + H tiles. The lands of the battles are small, medium or large, but all in the grid of the large one (310 tiles), so that one number (O in js/missions/kit.js) serves all.
+// The land is an upright rectangle on the screen, W tiles to each side of the middle and H up and down, set slantwise into a square grid of W + H tiles. The lands of the battles are small, medium or large, but all in one grid of 350 tiles, so that one number (O in js/missions/kit.js) serves all.
 // size: tiles along the side of a square of the same area. A battle keeps the measures of its field, with more land around it (js/bigland.js).
-export const MOVE = 71; // how far the field of a battle, laid out in a grid of its own, lies inside the large land
+export const MOVE = 91; // how far the field of a battle, laid out in a grid of its own, lies inside the large land
 export function shape(size, battle) {
-  const H = battle ? 144 : Math.round(size * 0.7625), W = battle ? 128 : Math.round(size * 0.656);
+  const H = battle ? 164 : Math.round(size * 0.7625), W = battle ? 148 : Math.round(size * 0.656);
   return { W, H, N: W + H };
 }
 

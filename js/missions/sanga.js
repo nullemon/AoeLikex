@@ -307,7 +307,7 @@ export const gagron = {
     if (fresh > 3 && !T.woke) { T.woke = 1; say(g, 'Their horses are dry and fed. Now it is a rested army.', true); }
 
     // once he stands alone, nobody goes for him by himself; whoever is still inside the ring strikes on
-    const ring = own.filter((u) => u !== S && far(u, M) < RING), by = far(S, M) < RING; T.in = away ? ring.length : 0;
+    const ring = own.filter((u) => u !== S && far(u, M) < RING), by = far(S, M) < RING && !S.housed; T.in = away ? ring.length : 0;
     wear(S, away && far(S, M) < 9 ? like('sanga', 'mild', (d) => ({ face: 'sangascars', atk: 0.01, armor: d.armor + 6, desc: 'Maharana of Mewar. He does not strike a king who can no longer fight.' })) : sangaNow(2));
     if (away) {
       for (const u of own) if (u.order && u.order.t === 'attack' && u.order.id === M.id && u !== S && (u.def.projectile || far(u, M) > RING)) { u.order = null; u.path = null; }

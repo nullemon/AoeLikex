@@ -304,5 +304,5 @@
   78,
   90
  ],
-  "far": {"size": "small"}
+  "far": {"hall": [80, 39], "size": "huge"}
 }

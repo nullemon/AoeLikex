@@ -300,7 +300,7 @@ export class UI {
     let idle = 0, army = 0;
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.owner !== 0 || e.dead) continue;
-      if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled) && !e.keeps && !e.def.fishes && !g.ruler(e)) army++;
+      if (e.housed) continue; if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled) && !e.keeps && !e.def.fishes && !g.ruler(e)) army++;
     }
     $('idle-count').textContent = idle;
     $('btn-idle').classList.toggle('alert', idle > 0);
@@ -431,7 +431,7 @@ export class UI {
       btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');
     } else if (mine && first.kind === 'unit') {
       const units = sel.filter((e) => e.kind === 'unit');
-      const shelter = () => { if (units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && !b.def.boat && g.shelters(b))) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall, tower or house. There they get well. From a hall or tower more arrows fly.', 'plate'); };
+      const shelter = () => { if (units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && !b.def.boat && g.shelters(b))) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall, tower or house. A right click on one does the same. There they get well. From a hall or tower more arrows fly.', 'plate'); };
       const narrow = innerWidth < 561; if (narrow) shelter(); // on an upright phone it is seen without a swipe
       if (units.every((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) { // with soldiers among them the orders of the army stand here: both have no room beside each other
         const homeless = !g.mission && !g.active.some((e) => e.type === 'town' && e.owner === 0 && !e.dead); // his hall has fallen: a new one stands first
@@ -488,7 +488,7 @@ export class UI {
       if (first.built && !first.def.trains && !first.def.sacred) { this.improvements(g, first, btns); this.queue(first, sel, btns, vals); }
       if (first.built && first.def.studies) hint = 'Choose what the scholars study. Many studies can run side by side.';
       if (g.shelters(first)) {
-        if (sel.some((b) => b.guests && b.guests.length) || (first.type === 'town' && g.rung(0))) btn('out', '', ico('out'), 'Come out', first.type === 'town' ? 'Everybody comes out and goes back to work' : 'Everybody comes out', 'plate on');
+        if (sel.some((b) => b.guests && b.guests.length) || (first.type === 'town' && g.rung(0))) btn('out', '', ico('out'), 'Come out', first.type === 'town' ? 'Everybody comes out and goes back to work' : 'Everybody inside comes out', 'plate on');
         else if (first.type === 'town') btn('bell', '', ico('bell'), 'Ring bell', 'All villagers hurry into the nearest hall, tower or house', 'plate');
       }
       if (first.built && first.def.trades) { // above what can be sold, below what can be bought; on a low screen side by side
@@ -528,7 +528,7 @@ export class UI {
     const soldiers = roomy && !first && g.ents.some((e) => { const f = this.folk(e); return f && e.type !== 'villager'; }) || this.kindSlots?.size > 1;
     if (roomy && ((!first && !v.placing && soldiers) || (first && first.kind === 'unit' && first.owner === 0 && !sel.some((e) => e.single) && (sel.length > 1 || this.byKind === String(first.id))))) html = this.kinds(sel, now, pic);
     else if (!first && !v.placing) {
-      const men = g.ents.flatMap((e) => (e.owner === 0 && e.guests ? [e, ...e.guests] : [e])).filter((e) => this.folk(e)), work = men.filter((e) => e.type === 'villager').length, king = men.find((e) => e.def.hero), a = AGES[age], hall = g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead);
+      const men = g.ents.flatMap((e) => (e.owner === 0 && e.guests ? [e, ...e.guests.filter((u) => u.housed === true)] : [e])).filter((e) => this.folk(e)), work = men.filter((e) => e.type === 'villager').length, king = men.find((e) => e.def.hero), a = AGES[age], hall = g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead);
       const many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; now.work = many(work, 'villager'); now.men = many(men.length - work, 'soldier');
       html = `<div class="card realm"><button class="portrait" type="button" data-act="${hall ? 'home' : 'folk'}" data-arg="${king ? king.type : ''}" aria-label="${hall ? 'Go to the Royal Hall' : 'Select the king'}">${hall || !king ? pic('building', 'town') : pic('unit', king.type)}</button>` +
         `<div class="meta"><h3>${esc((g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[0])}</h3><div class="stat">${a.name}</div>${work ? '<div class="stat" data-v="work"></div>' : ''}<div class="stat" data-v="men"></div></div></div>`;

@@ -6,7 +6,7 @@
 //   height(x, y): metres above the sea       open(x, y): below 0 where one can walk, else how many tiles inside the hill (as know() in pratap_land.js wants it)
 //   north: where north points on the screen, degrees clockwise from the top. metres: to a tile, on average. across, down: which km got how much room.
 const O = 29, RIM = 3, CODE = Array.from({ length: 92 }, (_, n) => String.fromCharCode(35 + n)).filter((c) => !"\\`'".includes(c)), SIGN = new Map(CODE.map((c, n) => [c, n]));
-const MOVE = 71, GRID = 310; // js/map.js; GRID: the grid of a wide land, whatever its size
+const MOVE = 91, GRID = 350; // js/map.js; GRID: the grid of a wide land, whatever its size
 export const LANDS = {}; // those that have been fetched, by name
 
 const hash = (i, j) => { let h = Math.imul(i * 374761393 + j * 668265263, 1274126177); h ^= h >>> 15; return ((Math.imul(h, 1103515245) ^ (h >>> 13)) >>> 0) / 4294967296; };
@@ -55,7 +55,7 @@ export function real(data) {
   const kind = (x, y) => read().kind[tile(x, y)], shut = (x, y) => kind(x, y) === '#';
   const roads = data.roads.map((r) => r.line), byName = (list, name) => { const r = list.find((q) => q.name === name) || (name === undefined && list[0]); if (!r) throw new Error(`${data.name} has no "${name}"`); return r.line; };
   const base = {
-    ...data, N, real: true, roads, trees: data.trees || {}, read, within, bare, ...(data.far ? { stamp: (data.stamp ^ data.far.stamp) >>> 0 } : null),
+    ...data, N, real: true, roads, trees: data.trees || {}, read, within, bare, stamp: (data.stamp ^ (data.far ? data.far.stamp : 0) ^ GRID) >>> 0, // GRID: in a saved game every place counts from its corner
     narrow(f) { const was = alone; alone = true; try { return f(); } finally { alone = was; } }, // f() sees only the field of the battle
     onField: (x, y) => within(Math.floor(x + O), Math.floor(y + O)),
     at(lat, lon) { const e = (lon - centre[1]) * kx, n = (lat - centre[0]) * ky, d = along(e * ca + n * sa, across.km, across.at), s = along(e * sa - n * ca, down.km, down.at); return [(s + d) / 2 + mid, (s - d) / 2 + mid]; },
@@ -85,7 +85,8 @@ export function real(data) {
 const SIGNS = { A: '.', B: '^', C: '#', D: '~', E: '=', F: 'd', G: 'f', H: 'a', I: 't' };
 function country(data, F, small, within) {
   const { W, H, N } = F, M = small.N, kind = new Array(N * N).fill('#'), high = new Float32Array(N * N), [p, q, cell] = F.grid || [0, 0, 1], net = Float32Array.from({ length: p * q }, (_, n) => F.low + F.step * (SIGN.get(F.high[2 * n]) * CODE.length + SIGN.get(F.high[2 * n + 1])));
-  const kept = (i, j) => Math.abs(i + j + 1 - N) <= H + RIM && Math.abs(i - j) <= W + RIM, core = (i, j) => i >= MOVE && j >= MOVE && i < MOVE + M && j < MOVE + M && within(i - MOVE, j - MOVE);
+  const e = (N - (F.of || 310)) / 2; // of: the grid the country was cut in (310 at first); what lay beyond its edge was never stored
+  const kept = (i, j) => Math.abs(i + j + 1 - N) <= H + RIM && Math.abs(i - j) <= W + RIM && i >= e && j >= e && i < N - e && j < N - e, core = (i, j) => i >= MOVE && j >= MOVE && i < MOVE + M && j < MOVE + M && within(i - MOVE, j - MOVE);
   const lie = (i, j) => { const x = Math.max(0, Math.min(p - 1.001, (i - j + W + cell) / cell)), y = Math.max(0, Math.min(q - 1.001, (i + j + 1 - N + H + cell) / cell)), a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; return (net[b * p + a] * (1 - u) + net[b * p + a + 1] * u) * (1 - v) + (net[(b + 1) * p + a] * (1 - u) + net[(b + 1) * p + a + 1] * u) * v; };
   if (F.none) { // rock all round the field
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const s = Math.max(4 - H, Math.min(H - 4, i + j + 1 - N)), d = Math.max(4 - W, Math.min(W - 4, i - j)), x = (s + d + N - 1) >> 1, y = (s - d + N - 1) >> 1, m = (Math.max(0, y - MOVE)) * M + Math.max(0, x - MOVE), k = j * N + i; high[k] = small.high[m]; if (core(i, j)) { const q = (j - MOVE) * M + i - MOVE; kind[k] = small.kind[q]; high[k] = small.high[q]; } }

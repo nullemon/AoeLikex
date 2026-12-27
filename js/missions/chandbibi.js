@@ -58,7 +58,7 @@ export const ahmednagar = {
 
     if (T.s === 'dig') {
       T.mines.forEach((m, k) => {
-        const here = men.filter((u) => far(u, EARS[k]) < 2.6); if (m.done) return;
+        const here = men.filter((u) => far(u, EARS[k]) < 2.6 && !u.housed); if (m.done) return;
         if (!m.heard) { m.ear = here.some((u) => !u.order || u.order.t !== 'move') ? m.ear + dt : 0; if (m.ear >= HEARS) { m.heard = 1; if (m.dug) { say(g, 'Put your ear to the ground. Somebody is digging there.', true); ping(g, EARS[k]); } else { m.done = 2; say(g, 'Nothing to hear here. Try the next place.'); } } return; }
         const n = here.length; if (n >= NEEDS) m.out += dt * Math.min(1.6, n / 6); if (m.out < EMPTY) return;
         m.done = 1; T.found++; ping(g, EARS[k]); if (T.found > 1) { T.boom = g.time + 14; say(g, 'The second one too! But the third is lit. Everybody away from the wall!', true); } else say(g, 'The powder is out of the first mine. Fill it with earth and stones!');

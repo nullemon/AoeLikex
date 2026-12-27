@@ -429,7 +429,7 @@ export const bhopal = {
     }
 
     // ---- grass: carry it off before his horses eat it
-    GRASS.forEach((p, k) => { if (T.grass[k] >= 0 && own.filter((u) => far(u, p) < 4).length > 3) { T.grass[k] += dt; if (T.grass[k] > 8) { T.grass[k] = -1; T.food = Math.max(0, T.food - 0.09); const left = T.grass.filter((v) => v >= 0).length; say(g, left ? 'Your men tie the grass behind their saddles. His horses will not have it.' : 'No grass left. His elephants and horses are hungry.'); } } });
+    GRASS.forEach((p, k) => { if (T.grass[k] >= 0 && own.filter((u) => far(u, p) < 4 && !u.housed).length > 3) { T.grass[k] += dt; if (T.grass[k] > 8) { T.grass[k] = -1; T.food = Math.max(0, T.food - 0.09); const left = T.grass.filter((v) => v >= 0).length; say(g, left ? 'Your men tie the grass behind their saddles. His horses will not have it.' : 'No grass left. His elephants and horses are hungry.'); } } });
 
     // ---- the sharp fight, and the march
     if (T.phase === 'shut') {

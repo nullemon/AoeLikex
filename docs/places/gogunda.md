@@ -38,9 +38,11 @@ Reservoirs, today's town and highway.
 Trees, fields, the place of each house, the hidden path round the basin.
 
 ## The wide country
-Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 14.3 by 16.6 km at the scale of the field. Cut by `python3 tools/geo/bigland.py gogunda`; how it works: [bigland.md](bigland.md).
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 17.5 by 20 km at the scale of the field. Cut by `python3 tools/geo/bigland.py gogunda`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 2 small villages, which have no names because they are invented.
-- **Room for a base for `gogunda`:** 17 by 17 tiles round 114, 101; 28 tiles to walk from where the player begins, 78 from the enemy.
-- **Room for a base for `gogunda_amber`:** 25 by 25 tiles round -3, -6; 85 tiles to walk from where the player begins, 133 from the enemy. 50 of the 625 tiles were too steep and have been levelled.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 3 small villages, which have no names because they are invented.
+- **Room for a base for `gogunda`:** 25 by 25 tiles round 119, 131; 60 tiles to walk from where the player begins, 108 from the enemy. 48 of the 625 tiles were too steep and have been levelled.
+- **Room for a base for `gogunda_amber`:** 25 by 25 tiles round -3, -6; 85 tiles to walk from where the player begins, 133 from the enemy. 40 of the 625 tiles were too steep and have been levelled.
+- **Room for the enemy's camp for `gogunda`:** 25 by 25 tiles round 20, 120; 159 steps on foot from the player's hall, 100 from where he begins.
+- **Room for the enemy's camp for `gogunda_amber`:** 25 by 25 tiles round -62, 45; 80 steps on foot from the player's hall, 127 from where he begins.

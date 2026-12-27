@@ -144,5 +144,5 @@
   "plain": 0.012,
   "forest": 0.4
  },
-  "far": {"bend": 7}
+  "far": {"size": "huge", "bend": 7}
 }

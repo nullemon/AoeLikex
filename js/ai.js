@@ -57,8 +57,9 @@ export class AI {
   get final() { return !this.g.mission && this.g.time > this.cfg.last && !this.g.wonderOf(this.owner); }
   get soft() { return !this.g.mission && this.cfg.soft && this.g.time < this.cfg.soft.until && !this.target() ? this.cfg.soft : null; }
   // Single Player, Easy and Medium (tire in js/rivals.js): it no longer makes good what it loses, against a small kingdom from a certain time on, or once its hall has fallen (hall 2; until a quarter of an hour after `last`).
-  get tired() { return !!this.cfg.tire && ((this.hall === 2 && this.g.time < this.cfg.last + 900) || (!this.final && this.g.time > this.cfg.tire && this.g.players[0].pop < 70)); }
+  get tired() { return !!this.cfg.tire && ((this.hall === 2 && this.g.time < this.cfg.last + 900) || (!this.final && this.g.time > this.cfg.tire && this.g.players[0].pop < 70 && this.g.players[0].pop > 9)); }
   get pack() { return !this.g.mission && this.cfg.pack && this.g.players[this.owner].age >= 3 ? this.cfg.pack : 0; }
+  get long() { return !!this.g.rules && this.g.time > 2400; } // Single Player after forty minutes, on every level: it builds up the places that raise soldiers again, or thousands would lie unused beside one barracks and nobody would win
   get waveMost() { return this.great ? this.cfg.waveLate : this.cfg.waveMax; }
   get hands() { const most = this.hall === 2 && this.tired ? 8 : this.great ? this.cfg.moreHands : this.cfg.villagers; return this.cfg.follow && this.g.time > this.cfg.follow.from ? Math.min(most, Math.max(14, Math.round(this.people * 0.6))) : most; }
   get people() {
@@ -97,11 +98,12 @@ export class AI {
     // --- one thing to save for at a time; soldiers are paid from what is left over
     const threat = this.threat(blds, vills);
     const due = (k) => (BUILDINGS[k] ? g.costFor(me, k) : price(k));
-    let goal = this.goal(town, blds, pending, vills.length, army.length); if (this.final && !NEEDED.has(goal) && !(this.pack && RAISES.has(goal))) goal = null; // all it has goes into soldiers now
+    let goal = this.goal(town, blds, pending, vills.length, army.length); if (this.final && !NEEDED.has(goal) && !((this.pack || this.long) && RAISES.has(goal))) goal = null; // all it has goes into soldiers now
     // a wonder is paid from plenty: while the army is thin, or the enemy's own wonder stands, soldiers come first
     const keep = goal && !threat && !this.final && army.length >= (goal === 'wonder' ? this.host() : 3) && !this.target() ? { ...due(goal) } : {};
     if (!g.mission && !this.final && p.age >= 2 && g.time > this.cfg.wonder * 0.6 && !g.wonderOf(me) && army.length >= 6) keep.iron = Math.max(keep.iron || 0, price('wonder').iron); // the ore runs out: the wonder's part is laid by in time
 
+    if (g.rules && p.pop >= g.popMostOf(me) && town.queue.length > 1 && town.queue[0].type === 'villager' && town.queue.some((q) => q.type.startsWith('age'))) g.cmdCancel(town, 0); // the kingdom is full: whoever can no longer be raised must not hold up the new age
     if (vills.length + inside < this.hands && town.type === 'town' && town.queue.length < 2) g.cmdTrain(town, 'villager');
     this.assign(vills, blds, town, pending, goal);
     this.saving = goal === 'wonder'; // then it stays at home and does not wear itself out in small raids
@@ -193,7 +195,7 @@ export class AI {
       ['storehouse', !g.mission && n('storehouse') < 5 && vc >= 14 && t > 600 && !!this.farOre(town, blds)],
       ['wonder', this.strong(vc)],
     ];
-    const w = want.find(([k, yes]) => yes && (!this.pack || !this.final || NEEDED.has(k) || RAISES.has(k)) && (!this.tired || NEEDED.has(k)) && !busy(k) && !(this.full[k] > t - 45)); // where there was no room for it, it goes on with the next thing for a while
+    const w = want.find(([k, yes]) => yes && (!(this.pack || this.long) || !this.final || NEEDED.has(k) || RAISES.has(k)) && (!this.tired || NEEDED.has(k)) && !busy(k) && !(this.full[k] > t - 45)); // where there was no room for it, it goes on with the next thing for a while
     return w ? w[0] : null;
   }
 

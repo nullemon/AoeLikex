@@ -2,6 +2,7 @@
 // The field is laid out first, exactly as if it were alone (`old`, a GameMap of its own measures with its own row of chance), and then set into the large land, MOVE tiles from its corner:
 // the same ground, trees, wells and places tile for tile. Round it comes what tools/geo/bigland.py has cut from the measured heights and written into js/lands/<name>.js as `far`.
 //   map.core[k]   1 where the field of the battle lies          map.base   open level ground for the player's village, { x, y } on this map (land.base, without O)
+//   map.foe    the same for the enemy's camp (land.foe)
 // Trees and rocks out there have numbers from FAR on, so that everything of the battle keeps its own (js/game.js), and a saved game holds only those that were touched (js/save.js).
 import { T_GRASS, T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
 import { relief, clearings } from './lands.js';
@@ -17,12 +18,13 @@ export function wide(map, seed, make) {
   const old = L.narrow(() => { const m = make(); m.tanks(); flora(m); return m; }), M = old.size;
   map.old = { W: old.W, H: old.H, N: M }; map.core = new Uint8Array(n); map.fords = []; map.starts = old.starts.map((s) => ({ x: s.x + MOVE, y: s.y + MOVE }));
   const { kind } = L.read();
-  for (let k = 0; k < n; k++) map.variant[k] = Math.floor(rnd() * 256);
+  const e = (N - 310) / 2; for (let k = 0; k < n; k++) map.variant[k] = Math.imul(k + seed, 2654435761) >>> 24; // the middle 310 by 310 is drawn as it was before the grid grew, so that the country of a land stays the same
+  for (let j = 0; j < 310; j++) for (let i = 0; i < 310; i++) map.variant[(j + e) * N + i + e] = Math.floor(rnd() * 256);
   for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) if (L.within(i, j)) { const q = j * M + i, k = (j + MOVE) * N + i + MOVE; map.core[k] = 1; map.variant[k] = old.variant[q]; T[k] = old.terrain[q]; }
   // ---- what grows and lies outside
   const at = (v) => v + 0.5 - off, free = new Uint8Array(n), shut = (x, y, w, h = w) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (map.inside(i, j)) free[j * N + i] = 1; }; // free: no tree may stand there
   for (const line of far.roads) for (let q = 1; q < line.length; q++) { const [a, b] = line[q - 1], [c, d] = line[q], l = Math.hypot(c - a, d - b) || 1; for (let s = 0; s <= l; s += 0.5) shut(Math.floor(a + (c - a) * s / l + off - 1), Math.floor(b + (d - b) * s / l + off - 1), 3); }
-  for (const p of [L.base, L.base2]) if (p) { const h = p[2] || 12; shut(p[0] + off - h, p[1] + off - h, 2 * h + 1); }
+  for (const p of [L.base, L.base2, L.foe, L.foe2]) if (p) { const h = p[2] || 12; shut(p[0] + off - h, p[1] + off - h, 2 * h + 1); }
   for (const [x, y] of far.huts) shut(x + off - 1, y + off - 1, 4 + HUT);
   for (const [, x, y] of far.sights) shut(Math.floor(x + off) - 1, Math.floor(y + off) - 1, 4);
   for (const [x, y, w, h] of far.plots) shut(x + off - 1, y + off - 1, w + 2, h + 2);
@@ -37,6 +39,7 @@ export function wide(map, seed, make) {
   relief(map.land, map); clearings(map, map.core);
   for (let k = 0; k < n; k++) if (map.steep[k] && !map.out[k]) map.block[k]++; // stays when the tree on it is felled
   if (L.base) map.base = { x: L.base[0] + off, y: L.base[1] + off, half: L.base[2] || 12 };
+  if (L.foe) map.foe = { x: L.foe[0] + off, y: L.foe[1] + off, half: 12 };
   sights(map, old, far, rnd);
 }
 

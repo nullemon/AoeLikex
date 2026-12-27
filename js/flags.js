@@ -69,7 +69,7 @@ const led = new WeakMap(); // game -> { at, show }
 export function leads(game, e) {
   let L = led.get(game);
   if (!L || L.at !== game.time) {
-    const old = L ? L.show : new Set(), show = new Set(), rank = (u) => RANK[u.type] || 1, top = {}, all = game.ents.filter((u) => u.kind === 'unit' && u.def.hero && !u.dead);
+    const old = L ? L.show : new Set(), show = new Set(), rank = (u) => RANK[u.type] || 1, top = {}, all = game.ents.filter((u) => u.kind === 'unit' && u.def.hero && !u.dead && !u.housed);
     for (const u of all) top[u.owner] = Math.max(top[u.owner] || 0, rank(u));
     const kept = [];
     for (const u of all.filter((q) => rank(q) === top[q.owner]).sort((a, b) => b.maxHp - a.maxHp || a.id - b.id))

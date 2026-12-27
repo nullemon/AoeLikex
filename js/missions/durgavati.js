@@ -178,7 +178,7 @@ export const narrai = {
     if (T.said < 3 && g.time > GUNS[g.difficulty] - 130) { T.said = 3; say(g, 'Far off, a slow line of dust. Those are the cannon.', true); const c = guns[0]; if (c) ping(g, c); }
 
     // they come in while they see her
-    if (R && !T.sign) {
+    if (R && !R.housed && !T.sign) { // inside a house nobody sees her
       if (riders.some((u) => far(u, R) < SIGHT)) { T.seen = g.time; T.look += dt; }
       if (g.time - T.seen < 2 && T.in < TROOPS && T.look > T.in * EVERY) { if (!T.in++) say(g, 'They follow. Step back slowly with the Rani, but stay in their sight, until all of them are in.'); if (T.in === TROOPS) say(g, 'All of them are following now. Lead the Rani into the ring at the end of the village: that is the sign!', false, SIGN); for (const u of riders) if (u.troop === T.in - 1) u.order = null; }
       if (T.in && T.led && far(R, SIGN) < 4) {

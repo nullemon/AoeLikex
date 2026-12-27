@@ -248,5 +248,5 @@
   "Ropes",
   "Fort"
  ],
-  "far": {"size": "small",  "apart": true }
+  "far": {"size": "huge",  "apart": true }
 }

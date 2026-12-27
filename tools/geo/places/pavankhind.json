@@ -49,5 +49,5 @@
  ],
  "town": [],
  "starts": ["Pass", "Army"],
-  "far": {"size": "small", "base": false}
+  "far": {"size": "huge"}
 }

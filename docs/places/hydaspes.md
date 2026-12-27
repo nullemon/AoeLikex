@@ -51,8 +51,9 @@ Picture: [hydaspes.jpg](hydaspes.jpg) (north arrow, scale). x and y count on the
 The scouts report the feint opposite the camp and the movement by the island. If no elephant, nor Porus, stays within 30 tiles of the ford or the hall, Craterus crosses early with some of his men, as he had been ordered; they are then missing from his last landing. The old map had the landing upstream on the wrong side.
 
 ## The wide country
-Since 26 December the field of the battle lies, unchanged, inside a large land of 47,808 tiles, about 74 by 71 km at the scale of the field. Cut by `python3 tools/geo/bigland.py hydaspes`; how it works: [bigland.md](bigland.md).
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 79 by 75 km at the scale of the field. Cut by `python3 tools/geo/bigland.py hydaspes`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** the course of Hydaspes and second channel outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 7 small villages, which have no names because they are invented.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
 - **Room for a base:** 25 by 25 tiles round 71, 92; 31 tiles to walk from where the player begins, 75 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round -11, 71; 101 steps on foot from the player's hall, 71 from where he begins.

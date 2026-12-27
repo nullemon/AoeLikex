@@ -22,5 +22,6 @@
   { "name": "east", "line": ["City", "EastGate", [25.3445, 81.3930], [25.347, 81.402]], "clear": 4 }
  ],
  "town": [{ "area": ["NW", "NE", "SE", "SW"] }],
- "woods": "plains"
+ "woods": "plains",
+  "far": {"size": "huge"}
 }

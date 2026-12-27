@@ -2,7 +2,7 @@
 # The field in js/lands/<name>.js stays tile for tile as it is. Round it comes the real country from the same recipe (tools/geo/places/<name>.json), the same measured heights
 # and the same scale, cut small, medium or large (SIZES): rivers, roads and the coast run on, and there are woods, fields, small villages, stone, gold, fruit, and level room for a base.
 # Writes the part `far` of js/lands/<name>.js and a picture <cache>/big-<name>.png. Run it again after land.py. How it is used: js/bigland.js, docs/places/bigland.md
-# In a recipe, all of it optional: "far": { "size": "small" | "medium" | "large" (medium when it is not said), "base": place, "base2": place, "half": 6 (a smaller square for them), "shore": 4 (the straight sides of a drawn sea or lake become a shore), "course": {"river:start": [places]} (its way out there drawn by hand), "bend": 7 (softer bends of a river where it leaves the field), "woods": 0.16, "villages": 6, "sea": true, "ends": ["river:start"], "steep": 18, "open": [shapes], "shut": [shapes], "nofords": true, "note": "..." }
+# In a recipe, all of it optional: "far": { "size": "small" | "medium" | "large" | "huge" | "vast" (medium when it is not said; battles: huge, Chittor vast), "base": place, "base2": place, "hall": [x, y] (where the village of the battle stands, for the camp), "half": 6 (a smaller square for them), "shore": 4 (the straight sides of a drawn sea or lake become a shore), "course": {"river:start": [places]} (its way out there drawn by hand), "bend": 7 (softer bends of a river where it leaves the field), "woods": 0.16, "villages": 6, "sea": true, "ends": ["river:start"], "steep": 18, "open": [shapes], "shut": [shapes], "nofords": true, "note": "..." }
 import heapq, json, math, os, re, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -14,9 +14,9 @@ from land import Land, HERE, ROOT
 from heights import CACHE
 from draw import font
 
-SMALL, MOVE, GRID = 29, 71, 310         # the corner of the 72-tile square in the old grid; how far the old grid lies inside the new one (js/map.js)
+SMALL, MOVE, GRID = 29, 91, 350         # the corner of the 72-tile square in the old grid; how far the old grid lies inside the new one (js/map.js)
 O = SMALL + MOVE
-SIZES = {'small': (106, 122), 'medium': (124, 142), 'large': (144, 166)} # 25,864, 35,216 and 47,808 tiles, all in one grid of 310
+SIZES = {'small': (106, 122), 'medium': (124, 142), 'large': (144, 166), 'huge': (152, 174), 'vast': (162, 188)} # 25,864, 35,216, 47,808, 52,896 and 60,912 tiles, all in one grid of 350
 RIM, CELL = 3, 4              # tiles beyond the edge whose ground is kept; steps between two heights that are kept
 CODE = [chr(c) for c in range(35, 127) if c not in (92, 96, 39)]
 AROUND = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)]
@@ -287,6 +287,7 @@ class Big(Land):
     def settle(self, main, walk):
         R, far, C, n = self.R, self.far, self.C, self.N; rnd = np.random.default_rng(int.from_bytes(C['name'].encode()[:6], 'big')); out = self.outer & main & ~self.water & ~self.ford & ~self.bank
         self.wood_kept = np.zeros((n, n), bool); good = out & self.level; self.wood = np.zeros((n, n), bool); self.bare = np.zeros((n, n), bool); self.town = np.zeros((n, n), bool); self.plots, self.huts, self.sights, self.ore, self.villages, self.bases, self.lakes, self.herds = [], [], [], [], [], [], [], []
+        self.foes = []
         road = np.full((n, n), 1e9)
         for l in self.roads + [r for r in C['roads']]: road = np.minimum(road, self.near(l))
         wet = distance_transform_edt(~(self.water | (self.core & (self.CK == '~')))); inland = np.minimum(self.W - np.abs(self.d), self.H - np.abs(self.s))
@@ -316,19 +317,36 @@ class Big(Land):
             else: self.notes.append(f'no place for a base within 90 steps ({bid})'); continue
             p = (float(i - O), float(j - O)); sq = (np.abs(self.I - i) <= half) & (np.abs(self.J - j) <= half); share_ = float((good & sq).sum() / sq.sum()); made = sq & ~walk & ~self.water & ~self.core
             walk[made] = True; main |= made; good |= sq & self.outer & ~self.water; self.bare |= sq; self.bases.append({'at': p, 'half': half, 'slot': q, 'way': round(float(a[j, i])), 'foe': round(float(b[j, i])), 'level': round(share_, 2), 'made': int(made.sum()), 'water': round(float(wet[j, i])), 'for': bid})
+        # ---- the enemy's camp: a level open square of 24 by 24 outside the field, on his side, 60 to 110 steps on foot from the player's hall (his base, or else where he begins)
+        for q, (bid, (own, foe)) in enumerate(sides):
+            if self.cut: break
+            hall = (q == 0 and far.get('hall')) or next((B['at'] for B in self.bases if B['slot'] == q), own); h, a, b = steps(hall), steps(own), steps(foe) # hall: where the battle really builds its village, if that is not the base
+            h, a, b = [np.where(np.isfinite(v), v, 1e6) for v in (h, a, b)]; apart_ = np.ones((n, n), bool)
+            for u in [x['at'] for x in self.bases + self.foes]: apart_ &= np.hypot(self.X - u[0], self.Y - u[1]) > 36
+            apart_ &= np.hypot(self.X - hall[0], self.Y - hall[1]) > 56 # and never nearer the hall than that in a straight line
+            for need, side, both, lo, hi in ((0.97, True, True, 62, 108), (0.9, True, True, 62, 108), (0.9, True, False, 62, 108), (0.8, False, True, 60, 110), (0.8, False, False, 60, 110), (0.6, False, False, 56, 100), (0.35, False, False, 56, 100), (0.2, False, False, 56, 100), (0.0, False, False, 56, 110), (0.6, False, False, 56, 170), (0.2, False, False, 56, 170), (0.0, False, False, 56, 170), (0.6, False, False, 56, 150), (0.35, False, False, 56, 220)):
+                fits = share(good & (inland > 2), 25); ok = (share(self.outer & (inland > 2) & ~self.water & ~self.ford, 25) > 0.985) & (fits >= need) & (h >= lo) & (h <= hi) & apart_ & main
+                if side: ok &= b < a
+                if hi not in (150, 220): ok &= np.hypot(self.X - hall[0], self.Y - hall[1]) <= 100 # never far off in a straight line, though the way may wind
+                if both: ok &= (a >= 60) & (a <= 110)
+                if ok.any(): break
+            if not ok.any(): self.notes.append(f'NO PLACE FOR THE ENEMY CAMP ({bid})'); continue
+            value = np.where(ok, np.abs(h - 80) * 0.5 + np.minimum(b, 400) * 0.4 + (1 - fits) * 80 + np.maximum(0, wet - 26) * 0.3, np.inf); j, i = np.unravel_index(np.argmin(value), value.shape)
+            p = (float(i - O), float(j - O)); sq = (np.abs(self.I - i) <= 12) & (np.abs(self.J - j) <= 12); share_ = float((good & sq).sum() / sq.sum()); made = sq & ~walk & ~self.water & ~self.core
+            walk[made] = True; main |= made; good |= sq & self.outer & ~self.water; self.bare |= sq; self.foes.append({'at': p, 'slot': q, 'hall': round(float(h[j, i])), 'start': round(float(a[j, i])), 'level': round(share_, 2), 'made': int(made.sum()), 'for': bid})
         for q, B in enumerate(self.bases): self.supply(B, good & ~self.bare, main, rnd, wet, 2 if q else 1)
         # ---- small villages of the time, by a road or water, well apart
-        want = far.get('villages', {'small': 4, 'medium': 5, 'large': 7}[far.get('size', 'medium')]); flat = share(good, 15); taken = np.zeros((n, n)); starts = [p for _, s in sides for p in s]
+        want = far.get('villages', {'small': 4, 'medium': 5, 'large': 7, 'huge': 8, 'vast': 9}[far.get('size', 'medium')]); flat = share(good, 15); taken = np.zeros((n, n)); starts = [p for _, s in sides for p in s]
         for v in range(want * 3):
             if len(self.villages) >= want: break
             val = np.where((flat > 0.9 if v < want else flat > 0.7) & (inland > 12) & (self.gap > 9), np.minimum(road, 20) * 0.5 + np.minimum(wet, 24) * 0.25 + rnd.random((n, n)) * 9, np.inf)
             for u in [x['at'] for x in self.villages]: val += np.where(np.hypot(self.X - u[0], self.Y - u[1]) < 34, np.inf, 0)
-            for u in [x['at'] for x in self.bases]: val += np.where(np.hypot(self.X - u[0], self.Y - u[1]) < 27, np.inf, 0)
+            for u in [x['at'] for x in self.bases + self.foes]: val += np.where(np.hypot(self.X - u[0], self.Y - u[1]) < 27, np.inf, 0)
             if not np.isfinite(val).any(): break
             j, i = np.unravel_index(np.argmin(val), val.shape); self.village((float(i - O) + 0.5, float(j - O) + 0.5), good & ~self.bare, rnd, wet[j, i])
         # ---- a track from every village and base to the nearest road or to the field
         have = [q for l in self.roads for q in dense(l)] + [tuple(q) for l in C['roads'] for q in dense(l)]; W2 = self.graph(walk, self.water); self.tracks = []
-        for p in [b['at'] for b in self.bases] + [v['at'] for v in self.villages]:
+        for p in [b['at'] for b in self.bases + self.foes] + [v['at'] for v in self.villages]:
             ks = {self.spot(q)[0] * n + self.spot(q)[1] for q in have if 0 <= self.spot(q)[0] < n and 0 <= self.spot(q)[1] < n and main[self.spot(q)]} or {int(k) for k in np.flatnonzero((self.edge & main).ravel())}
             if not ks: continue
             way, _ = self.walkto(W2, p, list(ks))
@@ -338,7 +356,8 @@ class Big(Land):
         self.roaddist = road
         # ---- stone, gold and fruit over the country
         busy = self.bare | self.town | (road < 3)
-        for kind, count in (('stone', 7), ('iron', 7), ('berry', 9)):
+        more = {'huge': 4, 'vast': 6}.get(far.get('size'), 0)
+        for kind, count in (('stone', 7 + more), ('iron', 7 + more), ('berry', 9 + more)):
             for _ in range(count):
                 ok = out & (inland > 6) & (self.gap > 3) & ~binary_dilation(busy, np.ones((3, 3)), 2) & (self.near_ore() > 13); ks = np.flatnonzero(ok.ravel())
                 if not len(ks): break
@@ -406,6 +425,41 @@ class Big(Land):
         for v in self.villages:
             if v['huts']: K[(np.hypot(self.X - v['at'][0], self.Y - v['at'][1]) + gaussian_filter(np.random.default_rng(5).standard_normal(K.shape), 1) * 5 < 6.5) & (K != 'a')] = 't'
         K[self.roaddist < 0.8] = np.where(K[self.roaddist < 0.8] == 'f', '.', K[self.roaddist < 0.8]); K[self.bank] = 'd'; K[~walk & ~self.water & ~self.ford] = '#'; K[self.water] = '~'; K[self.ford] = '='; self.K = np.where(self.core, self.CK, K)
+        self.mend_roads()
+
+    def mend_roads(self):
+        """No road is drawn over open water or over rock outside the field: it is led round, and where no short way round is, it ends before the bank or the foot of the rock."""
+        shut = np.isin(self.K, ['#', '~']) & ~self.core & self.kept; walk = ~np.isin(self.K, ['#', '~']) & self.kept
+        n = self.N; out = []; mended = cut = 0; idx = np.arange(n * n).reshape(n, n); rows, cols, cost = [], [], [] # open tiles only, and no step past a corner of rock
+        for dj, di in ((0, 1), (1, 0), (1, 1), (1, -1)):
+            a = (slice(0, n - dj), slice(max(0, -di), n - max(0, di))); b = (slice(dj, n), slice(max(0, di), n - max(0, -di))); ok = walk[a] & walk[b]
+            if di and dj: ok &= walk[(a[0], b[1])] & walk[(b[0], a[1])]
+            rows.append(idx[a][ok]); cols.append(idx[b][ok]); cost.append(np.full(int(ok.sum()), math.hypot(di, dj)))
+        G = coo_matrix((np.concatenate(cost), (np.concatenate(rows), np.concatenate(cols))), (n * n, n * n)).tocsr()
+        tile = lambda p: (min(n - 1, max(0, int(math.floor(p[1] + O)))), min(n - 1, max(0, int(math.floor(p[0] + O)))))
+        for line in self.roads:
+            P = [tuple(line[0])]
+            for a, b in zip(line, line[1:]):
+                m = max(1, int(math.ceil(math.dist(a, b) * 2))); P += [(a[0] + (b[0] - a[0]) * s / m, a[1] + (b[1] - a[1]) * s / m) for s in range(1, m + 1)]
+            bad = [bool(shut[tile(p)]) for p in P]
+            if not any(bad): out.append(line); continue
+            part = []; k = 0
+            while k < len(P):
+                if not bad[k]: part.append(P[k]); k += 1; continue
+                e = k
+                while e < len(P) and bad[e]: e += 1
+                if part and e < len(P):
+                    j, i = tile(P[e]); way, dist = self.walkto(G, part[-1], [j * n + i])
+                    straight = math.dist(part[-1], P[e])
+                    if np.isfinite(dist) and len(way) <= 3 * straight + 40:
+                        part += [self.place(q) for q in way[1:-1]]; k = e; mended += 1; continue
+                if len(part) > 4: out.append(part[::2] + ([part[-1]] if (len(part) - 1) % 2 else []))
+                part = []; k = e; cut += 1
+            if len(part) > 4: out.append(part[::2] + ([part[-1]] if (len(part) - 1) % 2 else []))
+        self.roads = out
+        for l in out:
+            for p in l: j, i = tile(p); self.K[j, i] = '.' if self.K[j, i] == 'f' and not self.core[j, i] else self.K[j, i]
+        if mended or cut: self.notes.append(f'roads led round water or rock {mended} times, ended there {cut} times')
 
     # -------------------------------------------------------------- the part `far` of the land file
     def text(self):
@@ -424,13 +478,14 @@ class Big(Land):
         ds, ss = np.arange(-self.W - CELL, self.W + CELL + 1, CELL), np.arange(-self.H - CELL, self.H + CELL + 1, CELL); dd, sm = np.meshgrid(ds, ss); i, j = (sm + self.N - 1 + dd) / 2, (sm + self.N - 1 - dd) / 2; Zf = gaussian_filter(self.Z, 0.8)
         # the grid is taken where there is ground; beyond the edge as at the edge
         sm2, dd2 = np.clip(sm, -self.H - RIM, self.H + RIM), np.clip(dd, -self.W - RIM, self.W + RIM); i, j = (sm2 + self.N - 1 + dd2) / 2, (sm2 + self.N - 1 - dd2) / 2; H = map_coordinates(Zf, [j, i], order=1, mode='nearest'); lo, hi = float(H.min()), float(H.max()); q = len(CODE); st = (hi - lo) / (q * q - 1) or 1; v = np.round((H - lo) / st).astype(int)
-        data = {'W': self.W, 'H': self.H, 'grid': [len(ds), len(ss), CELL], 'low': round(lo, 2), 'step': round(st, 5), 'rivers': [{'of': r['of'], 'before': r1(r['before']), 'after': r1(r['after']), **({'line': r1(r['cut'])} if 'cut' in r else {})} for r in self.runs if r['before'] or r['after']], 'roads': [r1(l) for l in self.roads if len(l) > 1], 'plots': self.plots, 'huts': self.huts, 'sights': self.sights, 'ore': self.ore, 'herds': self.herds, 'villages': [[round(c, 1) for c in v['at']] for v in self.villages if v['huts']]}
+        data = {'W': self.W, 'H': self.H, 'of': GRID, 'grid': [len(ds), len(ss), CELL], 'low': round(lo, 2), 'step': round(st, 5), 'rivers': [{'of': r['of'], 'before': r1(r['before']), 'after': r1(r['after']), **({'line': r1(r['cut'])} if 'cut' in r else {})} for r in self.runs if r['before'] or r['after']], 'roads': [r1(l) for l in self.roads if len(l) > 1], 'plots': self.plots, 'huts': self.huts, 'sights': self.sights, 'ore': self.ore, 'herds': self.herds, 'villages': [[round(c, 1) for c in v['at']] for v in self.villages if v['huts']]}
         text = json.dumps(data, separators=(',', ':'))[:-1] + ",\"ground\":\"" + ground + "\",\"high\":" + json.dumps(''.join(CODE[a // q] + CODE[a % q] for a in v.ravel())) + '}'; stamp = 0
         for ch in text: stamp = (stamp * 31 + ord(ch)) & 0xffffffff
         bases = [f"  base{'2' if B['slot'] else ''}: [{B['at'][0]:g}, {B['at'][1]:g}{'' if B['half'] == 12 else ', ' + str(B['half'])}],\n" for B in self.bases]
+        bases += [f"  foe{'2' if F['slot'] else ''}: [{F['at'][0]:g}, {F['at'][1]:g}],\n" for F in self.foes]
         return ''.join(bases) + '  far: ' + text[:-1] + f',"stamp":{stamp}' + '},\n'
     def write(self):
-        path = f"{ROOT}/js/lands/{self.C['name']}.js"; t = open(path).read(); t = re.sub(r"^  (base|base2|far): .*\n", '', t, flags=re.M); t = re.sub(r"^// base: .*\n", '', t, flags=re.M)
+        path = f"{ROOT}/js/lands/{self.C['name']}.js"; t = open(path).read(); t = re.sub(r"^  (base|base2|foe|foe2|far): .*\n", '', t, flags=re.M); t = re.sub(r"^// base: .*\n", '', t, flags=re.M)
         t = t.replace('import { real }', '// base: open level ground outside the field of the battle. far: the country round it, made by `python3 tools/geo/bigland.py ' + self.C['name'] + '`. The field itself is not touched by it.\nimport { real }', 1)
         assert "\n  ground: '" in t; t = t.replace("\n  ground: '", '\n' + self.text() + "  ground: '", 1)
         with open(path + '.new', 'w') as f: f.write(t)
@@ -446,7 +501,7 @@ class Big(Land):
         c = [(s * self.C['W'], t * self.C['H']) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]; e.line([((d / self.W + 1) * w / 2, ((s + 2 * self.mid - 2 * m2) / self.H + 1) * h / 2) for d, s in c], fill=(255, 255, 255, 190), width=2)
         for x_, y_, _ in self.huts: a, b = at((x_ + 0.0, y_ + 0.0)); e.rectangle([a - 4, b - 3, a + 4, b + 3], fill=(120, 40, 20))
         for k, x_, y_, m in self.ore: a, b = at((x_, y_)); e.ellipse([a - 4, b - 4, a + 4, b + 4], fill={'stone': '#eee', 'iron': '#ffd000', 'berry': '#e03070'}[k])
-        for B in self.bases: e.line([at((B['at'][0] + u, B['at'][1] + v)) for u, v in [(a * B['half'], b * B['half']) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]], fill=(255, 40, 40), width=3)
+        for B in self.bases + [{**F, 'half': 12} for F in self.foes]: e.line([at((B['at'][0] + u, B['at'][1] + v)) for u, v in [(a * B['half'], b * B['half']) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]], fill=(255, 40, 40), width=3)
         for b in self.C['battles'][:1]:
             for p, f in zip(b['starts'], ('#2060ff', '#ff3020')): a, c_ = at(p); e.ellipse([a - 6, c_ - 6, a + 6, c_ + 6], fill=f, outline='#fff')
         e.text((8, 6), f"{self.C['name']}: {2 * self.W * self.H} tiles", fill='#fff', font=font(16), stroke_width=2, stroke_fill='#000'); im.save(out)
@@ -462,6 +517,7 @@ def doc(B):
         '- **Ours:** woods, fields, wells, stone, gold, fruit, and the ' + (f"{sum(1 for v in B.villages if v['huts'])} small villages, which have no names because they are invented." if any(v['huts'] for v in B.villages) else 'tracks. There is no level room for a village.')]
     for k, b in enumerate(B.bases):
         side = f" for `{b['for']}`" if len(B.bases) > 1 else ''; lines.append(f"- **Room for a base{side}:** {2 * b['half'] + 1} by {2 * b['half'] + 1} tiles round {b['at'][0]:g}, {b['at'][1]:g}; {b['way']} tiles to walk from where the player begins, {b['foe']} from the enemy." + (f" {b['made']} of the {(2 * b['half'] + 1) ** 2} tiles were too steep and have been levelled." if b['made'] > 5 else '') )
+    for F in B.foes: lines.append(f"- **Room for the enemy's camp{' for `' + F['for'] + '`' if len(B.foes) > 1 else ''}:** 25 by 25 tiles round {F['at'][0]:g}, {F['at'][1]:g}; {F['hall']} steps on foot from the player's hall, {F['start']} from where he begins.")
     if not B.bases: lines.append('- **No room for a base:** ' + ('the player begins on a place that no way joins to the country.' if B.cut else 'the battle is a last stand or a siege, and a village makes no sense in it.' if far.get('base') is False else 'there is no level ground of 17 by 17 tiles within 90 steps of the player that is not nearer to the enemy.'))
     if far.get('note'): lines.append('- ' + far['note'])
     with open(path, 'w') as f: f.write(t + '\n'.join(lines) + '\n')
@@ -476,6 +532,6 @@ def dense(l):
 def main(name):
     C = json.loads(subprocess.run(['node', f'{HERE}/core.mjs', name], capture_output=True, text=True, check=True).stdout); R = json.load(open(f'{HERE}/places/{name}.json')); R['name'] = name
     B = Big(R, C); B.make(); path = B.write(); doc(B); B.look(f'{CACHE}/big-{name}.png'); o = B.outer; share = lambda c: round(100 * float((B.K[o] == c).mean()))
-    print(f"{name}: seam {np.median(B.seam):.1f}/{B.seam.max():.0f} m; round the field # {share('#')} ^ {share('^')} f {share('f')} ~ {share('~')} %, villages {[v['huts'] for v in B.villages]}, bases {B.bases}, {os.path.getsize(path) // 1024} KB; {'; '.join(B.notes)}", flush=True)
+    print(f"{name}: seam {np.median(B.seam):.1f}/{B.seam.max():.0f} m; round the field # {share('#')} ^ {share('^')} f {share('f')} ~ {share('~')} %, villages {[v['huts'] for v in B.villages]}, bases {B.bases}, foes {B.foes}, {os.path.getsize(path) // 1024} KB; {'; '.join(B.notes)}", flush=True)
 if __name__ == '__main__':
     for n in sys.argv[1:]: main(n)

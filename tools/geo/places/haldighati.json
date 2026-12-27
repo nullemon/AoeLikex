@@ -10,5 +10,6 @@
     { "name": "to Molela", "line": ["Mouth", [24.9095, 73.7085], "Rakt Talai", [24.9250, 73.7185], [24.9290, 73.7180], "Molela"], "follow": "easy", "clear": 3 }
   ],
   "river": [{ "name": "Banas", "line": [[24.9205, 73.6733], [24.9120, 73.7055], [24.9300, 73.7195], [24.9280, 73.7400]], "follow": "valley", "width": 3, "ford": [[24.9120, 73.7045], [24.9172, 73.6900], [24.9280, 73.7170], [24.9290, 73.7320]], "fordwide": 9 }],
-  "town": [{ "at": "Khamnor", "r": 4 }, { "at": "Molela", "r": 5 }]
+  "town": [{ "at": "Khamnor", "r": 4 }, { "at": "Molela", "r": 5 }],
+  "far": {"size": "huge"}
 }

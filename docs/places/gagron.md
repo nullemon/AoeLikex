@@ -75,8 +75,9 @@ The battle is `gagron` in `js/missions/sanga.js`. The one idea: the enemy king m
 - Ours: the second line by the tents, the friends of Medini Rai who ride up, and the ring.
 
 ## The wide country
-Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 6.7 by 7.7 km at the scale of the field. Cut by `python3 tools/geo/bigland.py gagron`; how it works: [bigland.md](bigland.md).
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 8.2 by 9.5 km at the scale of the field. Cut by `python3 tools/geo/bigland.py gagron`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** the course of Ahu and Kali Sindh outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
-- **Room for a base:** 25 by 25 tiles round -38, 62; 56 tiles to walk from where the player begins, 116 from the enemy.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round -8, 92; 31 tiles to walk from where the player begins, 73 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round 58, 148; 89 steps on foot from the player's hall, 95 from where he begins.

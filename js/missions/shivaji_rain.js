@@ -254,7 +254,7 @@ export const chakan = {
     }
 
     // the gallery under the tower
-    const span = DIG[g.difficulty] || 125, by = near(g, 0, TOWER, 4.5).filter((u) => u.x < TOWER.x + 1.5).length;
+    const span = DIG[g.difficulty] || 125, by = near(g, 0, TOWER, 4.5).filter((u) => u.x < TOWER.x + 1.5 && !u.housed).length;
     if (!T.blown && g.time > 70) {
       if (!T.dig) { T.told = 0; T.dig = 0.01; } T.dig += dt / span; const at = { x: SHAFT.x + (TOWER.x - SHAFT.x) * Math.min(1, T.dig), y: SHAFT.y + (TOWER.y - SHAFT.y) * Math.min(1, T.dig) };
       if (g.time > (T.puff || 0)) { T.puff = g.time + 7; g.events.push({ type: 'collapse', x: at.x, y: at.y, owner: 1, size: 1 }); }

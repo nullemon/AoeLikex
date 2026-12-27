@@ -42,8 +42,9 @@ The roads and houses of today, reservoirs. The granaries and other buildings are
 Trees, fields, animals.
 
 ## The wide country
-Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 6.8 by 7.8 km at the scale of the field. Cut by `python3 tools/geo/bigland.py panhala`; how it works: [bigland.md](bigland.md).
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 9.7 by 11.2 km at the scale of the field. Cut by `python3 tools/geo/bigland.py panhala`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 4 small villages, which have no names because they are invented.
-- **No room for a base:** there is no level ground of 17 by 17 tiles within 90 steps of the player that is not nearer to the enemy.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 9, -12; 89 tiles to walk from where the player begins, 125 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round 76, -24; 109 steps on foot from the player's hall, 99 from where he begins.

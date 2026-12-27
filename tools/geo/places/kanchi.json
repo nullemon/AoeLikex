@@ -30,5 +30,5 @@
  "smooth": 60,
  "size": [78, 90],
  "pocket": 300,
-  "far": {"bend": 6}
+  "far": {"size": "huge", "bend": 6}
 }

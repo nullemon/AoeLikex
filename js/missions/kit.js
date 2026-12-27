@@ -34,8 +34,9 @@ export const mine = (g, o, type) => g.ents.filter((e) => !e.dead && !e.base && e
 export const clock = (s) => (s < 0 ? '0:00' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
 // Has the player ever given his men an order? Men who fight by themselves do not count (order.auto), nor villagers, nor those whom the battle itself sends about (late). Some battles are not won before.
 // A battle that uses this asks it at the top of judge(g), in every step from the beginning: an order that has been carried out is not seen any more.
-export const led = (g) => (g.task.led ||= mine(g, 0).some((u) => u.order && !u.order.auto && !u.order.own && !u.late && !u.fled && u.type !== 'villager') ? 1 : 0);
+export const led = (g) => (g.task.led ||= mine(g, 0).some((u) => u.order && u.order.t !== 'enter' && !u.order.auto && !u.order.own && !u.late && !u.fled && u.type !== 'villager') ? 1 : 0);
 export const say = (g, text, bad, at) => g.events.push({ type: 'say', text, bad, x: at?.x, y: at?.y }); // at: the place it speaks of; a click on the message or the space key leads there
+export const outside = (u) => !u.housed; // whoever is inside a house (js/game.js, stays) lives and counts, but holds no place, digs nothing and reaches nothing
 export const lives = (u) => u && !u.dead && !u.fled;
 export const soldiers = (g, o) => mine(g, o).filter((u) => u.type !== 'villager' && !u.fled);
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -75,6 +76,7 @@ export function ambush(g, key, { spot, r = 6, from = [spot], men, say: words, ow
 // Those without an order go for whatever is nearest: soldiers first, then people, then buildings.
 // want: somebody they would rather have than the nearest, as long as he is within so many tiles; for him they even leave the man they are fighting, if he is not at arm's length.
 export function hunt(g, units, want = null, within = 16) {
+  if (want && want.housed) want = g.byId.get(want.housed); // gone inside: they go for the house
   for (const u of units) {
     if (u.fled || u.dead) continue;
     if (want && !want.dead && far(u, want) < within) {
@@ -84,7 +86,7 @@ export function hunt(g, units, want = null, within = 16) {
     }
     if (u.order) continue;
     let best = null, bd = 1e9;
-    for (const e of g.ents) if (!e.dead && e.owner === 1 - u.owner && e.type !== 'farm' && !e.fled) { const d = far(e, u) + (e.kind === 'unit' ? (e.type === 'villager' ? 5 : 0) : 7); if (d < bd) { bd = d; best = e; } }
+    for (const e of g.ents) if (!e.dead && e.owner === 1 - u.owner && e.type !== 'farm' && !e.fled && !e.housed) { const d = far(e, u) + (e.kind === 'unit' ? (e.type === 'villager' ? 5 : 0) : 7); if (d < bd) { bd = d; best = e; } }
     if (best) { if (bd > 14) g.cmdMove([u], best.x, best.y, true); else g.cmdAttack([u], best); }
   }
 }
@@ -105,15 +107,15 @@ export const leave = (g, u) => { went(g, u); u.dead = true; g.players[u.owner].p
 // ---------------------------------------------------------------- goals
 // HOLD OUT for secs seconds. With a spot the clock runs only while your men stand within r of it, and the place is lost when the enemy has had it alone for grace seconds.
 export function hold(g, key, { secs, spot, r = 7, grace = 20 }) {
-  const T = note(g, key, { left: secs, gone: 0 }), dt = passed(g, T), own = !spot || soldiers(g, 0).some((u) => far(u, spot) < r), foe = !!spot && soldiers(g, 1).some((u) => far(u, spot) < r);
-  if (own) { T.left = Math.max(0, T.left - dt); T.gone = 0; } else if (foe) T.gone += dt;
+  const T = note(g, key, { left: secs, gone: 0 }), dt = passed(g, T), near = spot ? soldiers(g, 0).filter((u) => far(u, spot) < r) : [], own = !spot || near.some(outside), foe = !!spot && soldiers(g, 1).some((u) => far(u, spot) < r);
+  if (own) { T.left = Math.max(0, T.left - dt); T.gone = 0; } else if (near.length) T.gone = 0; /* they sit in a house there: nothing is won and nothing is lost */ else if (foe) T.gone += dt;
   return { left: T.left, held: own, done: T.left <= 0, lost: T.gone >= grace };
 }
 
 // BRING SOMEBODY to a place. who: his type. Gives { unit, left, done, lost }: left is the way still to go, in tiles.
 export function escort(g, key, { who, to, r = 4 }) {
   const T = note(g, key, { done: false }), unit = mine(g, 0, who).find(lives) || null, left = unit ? Math.max(0, far(unit, to) - r) : 0;
-  if (unit && left === 0) T.done = true;
+  if (unit && left === 0 && outside(unit)) T.done = true;
   return { unit, left, done: T.done, lost: !T.done && !unit };
 }
 
@@ -136,7 +138,7 @@ export function fort(g, { x0, y0, x1, y1, owner = 1, gates = [], open = false, t
 export const inside = (f, u) => u.x > f.x0 + 1 && u.y > f.y0 + 1 && u.x < f.x1 && u.y < f.y1;
 // TAKE A FORT: soldiers of side by stand in it for secs seconds and no enemy soldier is left inside. (Or end the battle when its hall falls, as at Kalinga.)
 export function taken(g, key, f, { by = 0, secs = 10 } = {}) {
-  const T = note(g, key, { held: 0 }), dt = passed(g, T), won = soldiers(g, by).some((u) => inside(f, u)), foes = soldiers(g, 1 - by).filter((u) => inside(f, u)).length;
+  const T = note(g, key, { held: 0 }), dt = passed(g, T), won = soldiers(g, by).some((u) => outside(u) && inside(f, u)), foes = soldiers(g, 1 - by).filter((u) => inside(f, u)).length;
   T.held = won && !foes ? T.held + dt : 0;
   return { foes, held: T.held, done: T.held >= secs };
 }
@@ -144,7 +146,7 @@ export function taken(g, key, f, { by = 0, secs = 10 } = {}) {
 // RETREAT IN ORDER: whoever of your soldiers comes within r of the way out leaves the field and is safe. need: how many must get away. who: types that must be among them.
 export function retreat(g, key, { to, r = 4, need = 1, who = [] }) {
   const T = note(g, key, { safe: 0, names: [] });
-  for (const u of soldiers(g, 0)) if (far(u, to) < r) { leave(g, u); T.safe++; if (u.def.hero) T.names.push(u.type); }
+  for (const u of soldiers(g, 0)) if (outside(u) && far(u, to) < r) { leave(g, u); T.safe++; if (u.def.hero) T.names.push(u.type); }
   const left = soldiers(g, 0), all = who.every((w) => T.names.includes(w));
   return { safe: T.safe, left: left.length, done: T.safe >= need && all, lost: T.safe + left.length < need || who.some((w) => !T.names.includes(w) && !left.some((u) => u.type === w)) };
 }

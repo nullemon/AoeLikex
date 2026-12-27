@@ -127,7 +127,7 @@ export const chittor = {
       cheer(g, 0.012);
       // the torches show whoever stands beside the gap to a marksman in the trench
       for (const u of [J, P]) if (u) {
-        const lit = open.some((b) => far(b, u) < 5) && S.t > 8; T.glare[u.type] = lit ? (T.glare[u.type] || 0) + dt : 0;
+        const lit = !u.housed && open.some((b) => far(b, u) < 5) && S.t > 8; T.glare[u.type] = lit ? (T.glare[u.type] || 0) + dt : 0;
         if (lit && !T.warned) { T.warned = 1; say(g, `The torches light up ${u.def.name}, and a marksman lies in the trench. Take the captains away from the gap!`, true); }
         if (T.glare[u.type] > 7) { T.glare[u.type] = 1; const from = TRENCHES.map((t) => spot(...t.head)).sort((a, b) => far(a, u) - far(b, u))[0]; g.shoot({ kind: 'building', id: 0, owner: 1, x: from.x + 3, y: from.y + 3 }, u, { projectile: 'ball', sound: 'matchlock', atk: 230 }); ping(g, u); say(g, `A shot out of the dark hits ${u.def.name}!`, true); }
       }

@@ -115,13 +115,13 @@ export class Input {
     const out = [];
     for (const id of this.view.selected) {
       const e = this.game.byId.get(id);
-      if (e && !e.dead && e.kind === 'unit' && e.owner === 0 && !(e.def.unarmed && e.fled && (e.driver || e.cart || e.guest || e.type === 'cannon'))) out.push(e); // not those who find their own way: Akbar's carts with their drivers, his rolling guns, his guests
+      if (e && !e.dead && !e.housed && e.kind === 'unit' && e.owner === 0 && !(e.def.unarmed && e.fled && (e.driver || e.cart || e.guest || e.type === 'cannon'))) out.push(e); // not those who find their own way: Akbar's carts with their drivers, his rolling guns, his guests
     }
     return out;
   }
   selectedEnts() {
     const out = [];
-    for (const id of this.view.selected) { const e = this.game.byId.get(id); if (e && !e.dead) out.push(e); }
+    for (const id of this.view.selected) { const e = this.game.byId.get(id); if (e && !e.dead && !e.housed) out.push(e); }
     return out;
   }
   // At most MOST of one's own people are chosen, and so sent, at once: of more the nearest to the middle of the view. With add, those chosen already stay and count. Says so, unless quiet.
@@ -134,6 +134,7 @@ export class Input {
     return list.filter((e) => !own(e) || keep.has(e));
   }
   setSelection(list, add) {
+    if (list.some((e) => e.housed)) { const out = list.filter((e) => !e.housed); list = out.length || add ? out : [...new Set(list.map((e) => this.game.byId.get(e.housed)))].filter(Boolean).slice(0, 1); } // who is inside is chosen with his house: there stands the button that brings him out
     const s = this.view.selected; list = this.few(list, add);
     this.view.gather = false; this.view.mode = null; this.view.drawFront = false; this.view.placing = null; // the plan of a house belongs to those who were chosen before
     if (!add) s.clear();
@@ -318,7 +319,7 @@ export class Input {
     const past = !front && ent && ent.kind === 'unit' && ent.owner === 0 && ent.hp >= ent.maxHp && units.every((u) => u.type === 'villager') && units.some((u) => u.carry) && courtOf(g, ent.x, ent.y), hall = past && past.owner === 0 ? past : null; if (hall) ent = hall; // villagers with a load mean the hall, not whoever stands in its court
     const yard = hall || ent && ent.plan && ent.owner === 0 && yardAt(this.app.sprites, R, g, px, py); // the open court of the own hall is ground like any other; only those who bring or mend something mean the hall
     if (yard && !units.some((u) => u.type === 'villager' && (u.carry || ent.hp < ent.maxHp))) ent = null;
-    if (ent && !yard && ent.owner === 0 && g.shelters(ent) && this.goIn(units, ent, mark)) return;
+    if (ent && !yard && ent.owner === 0 && ent.def.room && this.goIn(units, ent, mark)) return;
     if (!v.amove && fishWord(this, units, ent)) { mark(ent.x, ent.y, '#ffd35a'); this.app.audio.play('order'); return; } // js/dockview.js
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
@@ -440,7 +441,8 @@ export class Input {
   // Right click or tap on the own hall, a tower or a house: those on foot go in. Villagers who have something to deliver or to mend do that first. False: nobody of these goes in.
   goIn(units, b, mark) {
     const g = this.game, go = units.filter((u) => g.walksIn(u, b) && !(u.type === 'villager' && b.def.boat ? 0 : u.type === 'villager' && (b.hp < b.maxHp || (u.carry && takes(b.def, u.carry.res))))), rest = units.filter((u) => !go.includes(u));
-    if (!go.length) return false;
+    if (!go.length || (!b.fled && !g.shelters(b))) return false;
+    if (b.fled) { this.app.ui.toast('This house belongs to the story of the battle. Nobody goes in here.', '', 6000); return false; } // they walk up to it
     if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast(`No more room inside the ${nameOf(b.type, b.style)}`); this.app.audio.play('error'); return true; }
     g.cmdEnter(go, b);
     for (const u of rest) {

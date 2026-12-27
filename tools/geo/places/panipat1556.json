@@ -31,5 +31,5 @@
  "smooth": 60,
  "size": [78, 90],
  "pocket": 418,
-  "far": {"size": "large"}
+  "far": {"size": "huge"}
 }

@@ -32,6 +32,7 @@ import { MISSIONS, summon, find } from './campaigns.js';
 import { chooser, comeBack, afterBattle, letGo, goneText, plateWord } from './chapters.js';
 import { Tidings } from './tidings.js';
 import { Leaders } from './leader.js';
+import { rankOf } from './missions/kit.js';
 import { pausePanel, front } from './pause.js';
 import { freeze, thaw, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
 import { howto } from './howto.js';
@@ -137,7 +138,7 @@ const app = {
     if (town && choose && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
   },
   nextIdle(all) { // all: everybody without work. A second press directly after the first (js/ui.js forgets the first when anything else is pressed): all who wait near the first one
-    const idle = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type === 'villager' && !e.order && !e.dead);
+    const idle = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type === 'villager' && !e.order && !e.dead && !e.housed);
     if (!idle.length) { this.ui.toast('No idle villagers'); return; }
     const now = performance.now(), first = !all && this.idleAt && now - this.idleAt.t < 3000 && idle.find((e) => e.id === this.idleAt.id), off = (e) => Math.hypot(e.x - first.x, e.y - first.y); this.idleAt = null;
     const some = first ? idle.filter((e) => off(e) < 16).sort((a, b) => off(a) - off(b)).slice(0, MOST) : idle.slice(0, MOST);
@@ -147,7 +148,7 @@ const app = {
     if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
   },
   selectArmy() {
-    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
+    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
     const chief = this.game.ents.find((e) => !e.dead && this.game.ruler(e));
     if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
     if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = this.game.task.leaders.find((l) => l.id === chief.id).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
@@ -274,6 +275,11 @@ const app = {
           this.toldSeen = g.time;
           this.ui.toast(ev.n > 1 ? `A watchtower sees ${ev.n > 5 ? 'many' : ev.n} enemy soldiers` : 'A watchtower sees an enemy soldier', '', 6000, [ev.x, ev.y]);
           R.ping(ev.x, ev.y, '#f3c95b'); a.play('lookout');
+          break;
+        }
+        case 'inside': { // the last of those who were chosen has gone in: the house is chosen now, with the button that brings them out
+          const s = this.view.selected; if (ev.owner !== 0 || !s.delete(ev.id)) break; if (!s.size) s.add(ev.at); this.ui.dirty = true;
+          const u = g.byId.get(ev.id); if (u && u.def.hero) this.ui.toast(`${u.def.name} is inside, and gets well there. Press Come out to bring ${rankOf(u.def.name)} out again.`, '', 7000, [u.x, u.y]);
           break;
         }
         case 'noroom': if (ev.owner === 0) this.ui.toast(ev.what ? `No more room inside the ${ev.what}` : 'No more room inside the building'); break;

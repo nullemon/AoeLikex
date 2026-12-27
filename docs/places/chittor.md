@@ -52,9 +52,10 @@ Fateh Prakash palace, today's palace of Padmini, the lower town (mostly after 15
 Where trees stand, and the exact place of each house.
 
 ## The wide country
-Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 9.8 by 11.4 km at the scale of the field. Cut by `python3 tools/geo/bigland.py chittor`; how it works: [bigland.md](bigland.md).
+Since 26 December the field of the battle lies, unchanged, inside a vast land of 60,912 tiles, about 15.0 by 17.5 km at the scale of the field. Cut by `python3 tools/geo/bigland.py chittor`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** the course of Gambhiri and Berach outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 4 small villages, which have no names because they are invented.
-- **No room for a base:** the battle is a last stand or a siege, and a village makes no sense in it.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 9 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 11, -14; 70 tiles to walk from where the player begins, 91 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round 101, 1; 96 steps on foot from the player's hall, 71 from where he begins.
 - South of the field the river is drawn by hand, along the foot of the hill: a guess, not measured.

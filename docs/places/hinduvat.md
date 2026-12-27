@@ -67,8 +67,9 @@ No town, no fort. The number of tents and houses is ours.
 The post, the breastworks, the camp with its fence, tents and baggage may be fought over. The village, its well and its people are not a target. No temple or shrine is known here, and none is shown. The women in the camp are not shown; the text tells what the poem says of them.
 
 ## The wide country
-Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 10.5 by 12.1 km at the scale of the field. Cut by `python3 tools/geo/bigland.py hinduvat`; how it works: [bigland.md](bigland.md).
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 12.9 by 14.9 km at the scale of the field. Cut by `python3 tools/geo/bigland.py hinduvat`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
-- **Room for a base:** 17 by 17 tiles round 120, 22; 70 tiles to walk from where the player begins, 126 from the enemy.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 130, 20; 80 tiles to walk from where the player begins, 137 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round 190, 62; 86 steps on foot from the player's hall, 152 from where he begins.

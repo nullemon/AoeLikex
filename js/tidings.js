@@ -29,7 +29,7 @@ const pals = (g) => { const l = (g.players || []).slice(1).map((p) => p.id).filt
 
 export class Tidings {
   constructor(app) { this.app = app; }
-  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = false; this.beats = this.soon = 0; this.dryT = 360; }
+  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.dryT = 360; }
 
   // The goal of an open match, where a battle shows its goals.
   goal(g) {
@@ -86,9 +86,13 @@ export class Tidings {
     const p = g.players[0], own = g.ents.filter((e) => e.owner === 0 && e.kind === 'building' && !e.dead), room = p.popCap - p.pop - own.reduce((n, b) => n + b.queue.reduce((m, q) => m + (UNITS[q.type] ? UNITS[q.type].pop || 1 : 0), 0), 0);
     if (room <= 3 && p.popCap > p.pop && p.popCap > this.soon && p.popCap < g.popMostOf(0)) { this.soon = p.popCap; if (!own.some((b) => !b.built && b.def.pop)) this.say(g, 'Soon no room for more people. Build a house.', '', null, false); }
     let all = 0, last = null; const soldiers = [];
-    for (const e of g.ents) { if (e.owner !== 0 || e.dead) continue; if (e.guests) all += e.guests.length; if (e.kind !== 'unit') continue; all++; last = e; if (e.def.cls !== 'villager' && !e.def.unarmed) soldiers.push(e); }
+    for (const e of g.ents) { if (e.owner !== 0 || e.dead) continue; if (e.guests) all += e.guests.filter((u) => u.housed === true).length; if (e.kind !== 'unit') continue; all++; last = e; if (e.def.cls !== 'villager' && !e.def.unarmed) soldiers.push(e); }
     this.most = Math.max(this.most, all); if (all > 6) this.few = false;
     if (this.most > 7 && all < 4 && all && !this.few) { this.few = true; this.say(g, all > 1 ? `Only ${all} of your people are left` : 'Only one of your people is left', 'bad', last && [last.x, last.y], true, 9000); }
+    // A new age that stands in the queue behind villagers for whom there is no room would wait for ever. Said once each time.
+    const stuck = own.find((b) => { const n = b.queue.findIndex((q) => q.type.startsWith('age')), u = n > 0 && UNITS[b.queue[0].type]; return u && p.pop + (u.pop || 1) > p.popCap; });
+    if (stuck && !this.behind) { const n = stuck.queue.findIndex((q) => q.type.startsWith('age')); this.say(g, `The new age waits behind ${n > 1 ? `${['two', 'three', 'four'][n - 2] || n} villagers` : 'a villager'}, and there is no room for ${n > 1 ? 'them' : 'one more'}. ${p.popCap < g.popMostOf(0) ? `Build a house, or take ${n > 1 ? 'them' : 'the villager'} out of the queue` : `Take ${n > 1 ? 'them' : 'the villager'} out of the queue`}: choose the ${nameOf('town', p.age)} and click ${n > 1 ? 'their pictures' : 'the picture'}.`, '', [stuck.x, stuck.y], true, 9000); }
+    this.behind = !!stuck;
     // Gold and stone do not come by themselves, and a newcomer who only cuts wood stays in the first age for ever. Said from the sixth minute on when hardly any is left and nobody digs, twice at most.
     if (t >= this.dryT && this.dryT < 1200) {
       const hall = own.find((b) => b.type === 'town' && b.built), dry = hall && all > 8 ? ['iron', 'stone'].filter((r) => p.res[r] < 60 && !g.ents.some((u) => u.owner === 0 && !u.dead && u.type === 'villager' && ((u.order && (u.order.res === r || (u.order.then && u.order.then.res === r))) || (u.carry && u.carry.res === r)))) : [], k = dry[0];

@@ -32,8 +32,9 @@ From `docs/writing/REVIEW-shivaji-last.md`, which names the books and pages (*En
 - **"Destroyed by the Portuguese in 1549"** (above, from Wikipedia) was not found: Pissurlencar, *Portuguese-Mahratta Relations*, pp. 73–74, has the fort burnt in 1547 and pulled down in December 1556, and built again both times.
 
 ## The wide country
-Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 10.5 by 12.0 km at the scale of the field. Cut by `python3 tools/geo/bigland.py ponda`; how it works: [bigland.md](bigland.md).
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 12.9 by 14.7 km at the scale of the field. Cut by `python3 tools/geo/bigland.py ponda`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
-- **Ours:** woods, fields, wells, stone, gold, fruit, and the 4 small villages, which have no names because they are invented.
-- **Room for a base:** 25 by 25 tiles round 71, 153; 75 tiles to walk from where the player begins, 89 from the enemy.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 71, 152; 74 tiles to walk from where the player begins, 88 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round -8, 116; 112 steps on foot from the player's hall, 76 from where he begins.

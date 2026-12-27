@@ -66,7 +66,7 @@ export function offers(game, b) {
 // It is finished: from now on it holds for everybody of this side, also for those who are already there or stand inside a building.
 export function learn(game, owner, k) {
   const p = game.players[owner]; if (has(p, k)) return;
-  const all = game.ents.flatMap((e) => (e.owner !== owner || e.dead ? [] : e.kind === 'unit' ? [e] : e.guests || [])), was = all.map((u) => health(p, u.def));
+  const all = game.ents.flatMap((e) => (e.owner !== owner || e.dead ? [] : e.kind === 'unit' ? [e] : (e.guests || []).filter((u) => u.housed === true))), was = all.map((u) => health(p, u.def));
   const walls = game.ents.filter((e) => e.kind === 'building' && e.owner === owner && !e.dead), stood = walls.map((b) => sturdy(p, b.def)); // js/vidya.js: fortification
   (p.known ||= []).push(k);
   walls.forEach((b, n) => { const up = sturdy(p, b.def) / stood[n]; if (up !== 1) { b.maxHp = Math.round(b.maxHp * up); b.hp *= up; } });

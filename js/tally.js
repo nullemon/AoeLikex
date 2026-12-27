@@ -38,7 +38,7 @@ export function count(g, last) {
   const T = g.tally; if (!T) return;
   const men = T.sides.map(() => 0), folk = T.sides.map(() => 0), sum_ = T.sides.map(() => 0), mark = g.time >= T.next || last;
   const see = (u) => { if (u.owner < 0 || u.dead || !T.sides[u.owner]) return; if (soldier(u)) { if (!u.fled) { men[u.owner]++; if (mark) sum_[u.owner] += might(u); } } else if (u.def.cls === 'villager' && !u.def.goods && !u.def.hero) folk[u.owner]++; }; // goods: a palanquin is no villager, and neither is Chanakya
-  for (const e of g.active) if (e.kind === 'unit') see(e); else if (e.guests) for (const u of e.guests) see(u);
+  for (const e of g.active) if (e.kind === 'unit') see(e); else if (e.guests) for (const u of e.guests) if (u.housed === true) see(u); // the others are on the list
   T.sides.forEach((s, n) => { s.army = Math.max(s.army, men[n]); s.folk = Math.max(s.folk, folk[n]); s.most = Math.max(s.most, men[n] + folk[n]); });
   if (!mark) return;
   T.next = g.time + T.step; T.sides.forEach((s, n) => { s.people.push(men[n] + folk[n]); s.men.push(men[n]); (s.might ||= s.men.slice(1).map(() => 0)).push(Math.round(sum_[n] * 10) / 10); });
