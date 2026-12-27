@@ -28,7 +28,7 @@ On how often matches against two at once stay open: none of 6; with three oppone
 
 **Two Hard computers left alone:** none reached 80 minutes, every one ended by minute 35 to 47, 8 of 9 by the Wonder.
 
-**Not run yet:** point 8 (time of one step with 300 people a side; needs a quiet laptop) and point 9 (`same`). `idle` with one land and one seed only; `ordinary` only on Narmada.
+**Points 8 and 9:** at the end of this page. `idle` with one land and one seed only; `ordinary` only on Narmada.
 
 
 ## The slow newcomer: 120 matches
@@ -109,3 +109,23 @@ Not won: even hard narmada 2: lost at 26.5 (rival's people 126); even hard narma
 | elephant | Hard | 0 of 1 | 1 | 0 | - | 10 |
 | **all** | Hard | 0 of 5 | 5 | 0 | - | 6.5 |
 Not won: even standard ganges 1: open at 60 (rival's people 27); builder standard ganges 1: open at 60 (rival's people 27); horse standard ganges 1: open at 60 (rival's people 26); elephant standard ganges 1: open at 60 (rival's people 32)
+
+## Points 8 and 9, added on 28 December
+
+**Point 8 `speed`: good.** 300 people a side, land 219, nothing else computing, three runs of each version in turn; milliseconds for one step, middle / 95 of 100 (range of the three runs):
+
+| | Version 65 (`a65a7d3`) | Version 76 (`6e9edd8`) |
+|---|---|---|
+| all at work | 2.2 to 2.6 / 4.5 to 7.1 | 2.5 to 2.7 / 4.9 to 5.6 |
+| one group of 60 of each side on the way | 2.4 to 2.9 / 3.7 to 4.3 | 2.5 to 2.8 / 4.1 to 5.1 |
+| all groups to one place | 3.0 to 3.3 / 4.7 to 5.3 | 3.0 to 3.2 / 5.0 to 5.6 |
+| all in one fight | 6.7 to 7.4 / 12.5 to 13.5 | 7.2 to 7.6 / 13.3 to 14.1 |
+
+The longest single step was 53 to 58 ms, on both versions and in each run, while all were at work. Version 76 is at most a few tenths of a millisecond slower, about as much as the runs differ among themselves.
+
+**Point 9 `same`: the battles are the same, 5 of 18 open matches are not; one line is the cause.** Compared: the commit that brought Single Player in (`0eccc5b`) with the one before it (`6fcecef`).
+
+- `single_course.mjs`, 240 seconds: all 69 battles the same, line by line.
+- `single_open.mjs`, 900 seconds: 13 of 18 matches the same. Different: Ganges, Kaveri and Narmada on Medium, Mewar and the old land on Hard. It repeats exactly.
+- Cause: `gap` in `js/ai.js` ("a hole in the rampart: stone before anything else", from `ai_wall`). It works in open matches without the new rules, too. With this line switched off in a copy, all five are the same as before again.
+- It matters only for matches saved before Single Player came, and there the computer closes a hole in its wall sooner. If that is meant, nothing is to be done.
