@@ -497,7 +497,7 @@ sky.addEventListener('click', () => { app.weather.set(app.weather.off); showSky(
 showSky();
 
 // the opening film; window.FILM at the top of index.html switches it on
-if (window.FILM) { app.intro = new Intro(app); $('btn-intro').hidden = false; $('btn-intro').addEventListener('click', () => app.intro.play()); }
+if (window.FILM) { app.intro = new Intro(app); $('btn-intro').hidden = false; $('btn-intro').addEventListener('click', () => app.intro.play()); app.credits = new Intro(app, 'assets/film/credits', 'Credits'); }
 
 chooser(app); endpage();
 document.querySelector('[data-play=""]').addEventListener('click', tale);
