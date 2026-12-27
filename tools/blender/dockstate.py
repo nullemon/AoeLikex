@@ -15,6 +15,7 @@ AGE = int(BASE[-1]) if '_a' in BASE else 1; sys.argv[2] = BASE + ('_fall' if JOB
 import numpy as np
 from kit import *
 import core as pa, dock as DK
+DK.BACK = SIDE in ('u', 'r')
 from mathutils import Matrix
 TURN = {'': np.eye(3), '_l': np.array([[0, -1, 0], [-1, 0, 0], [0, 0, 1.]]), '_u': np.diag([-1., 1, 1]), '_r': np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1.]])}['_' + SIDE if SIDE else '']
 SHED = {1: (-1.90, -.10, .62, 1.90), 2: (-1.86, -.18, .66, 1.82), 3: (-1.88, -.16, .74, 1.82), 4: (-1.94, -.64, .70, 1.82)}[AGE]      # the roofed part, plain dock

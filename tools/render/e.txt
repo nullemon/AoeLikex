@@ -736,13 +736,15 @@ mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock r
 mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a3_r > render-out/dock/dock_a3_r_rise.log 2>&1
 mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a4_l > render-out/dock/dock_a4_l_rise.log 2>&1
 mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a4_r > render-out/dock/dock_a4_r_rise.log 2>&1
+mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dock.py render-out/dock dock_a3_u > render-out/dock/dock_a3_u.log 2>&1
+mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dock.py render-out/dock dock_a4_r > render-out/dock/dock_a4_r.log 2>&1
+mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dockstate.py render-out/dock rise:dock_a3_u > render-out/dock/dock_a3_u_rise.log 2>&1
+mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dockstate.py render-out/dock rise:dock_a4_r > render-out/dock/dock_a4_r_rise.log 2>&1
+mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dockstate.py render-out/dock fall:dock_a3_u > render-out/dock/dock_a3_u_fall.log 2>&1
+mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dockstate.py render-out/dock fall:dock_a4_r > render-out/dock/dock_a4_r_fall.log 2>&1
 mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_u > render-out/dock/dock_u_hurt.log 2>&1
 mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a2_l > render-out/dock/dock_a2_l_hurt.log 2>&1
 mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a3 > render-out/dock/dock_a3_hurt.log 2>&1
-mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a3_r > render-out/dock/dock_a3_r_hurt.log 2>&1
-mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock hurt:dock_a4_u > render-out/dock/dock_a4_u_hurt.log 2>&1
 mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_u > render-out/dockwet/dock_u.log 2>&1
 mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a2_l > render-out/dockwet/dock_a2_l.log 2>&1
 mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a3 > render-out/dockwet/dock_a3.log 2>&1
-mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a3_r > render-out/dockwet/dock_a3_r.log 2>&1
-mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a4_u > render-out/dockwet/dock_a4_u.log 2>&1

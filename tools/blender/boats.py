@@ -494,7 +494,9 @@ class Galbat(Ship):
                 c.set([M @ Matrix.Translation((x, q * (s.beam(2 * x / s.L) - .36), .37)) @ T for a, x in P])
                 for a, x in P:
                     at = Vector((x, q * (s.beam(2 * x / s.L) - .36), .37)) + piv; s.oars[b][a].matrix_basis = Matrix.Translation(at) @ D_.to_track_quat('X', 'Z').to_matrix().to_4x4(); [setattr(o, 'hide_render', False) for o in s.oars[b][a].children]
-                    if wet: w = s.root.matrix_world.inverted() @ (M @ (at + D_ * 1.8)); g = random.Random(a * 5 + int(k * 9)); s.loose += blobs(s.root, [((w.x + g.uniform(-.12, .08), w.y + g.uniform(-.08, .08), .01), g.uniform(.03, .05), .4) for _ in range(5)])
+                    if wet:      # the splash is where the oar enters the water, not over its blade
+                        p0, p1 = s.root.matrix_world.inverted() @ (M @ (at - D_ * .5)), s.root.matrix_world.inverted() @ (M @ (at + D_ * 1.9)); g = random.Random(a * 5 + int(k * 9))
+                        if p0.z > 0 > p1.z: w = p0.lerp(p1, p0.z / (p0.z - p1.z)); s.loose += blobs(s.root, [((w.x + g.uniform(-.10, .10), w.y + g.uniform(-.08, .08), .01), g.uniform(.03, .05), .4) for _ in range(5)])
     def pose(s, anim, i, n, d):
         t = i / n; M, w, k = s.under_way(d, anim, i, n, t); lost = anim == 'die' and i > 1; before = set(bpy.data.objects); s.lateen(s.mastj, .35, 3.9, 4.9, anim != 'walk' and anim != 'die', t, 3, z0=.2, rake=9); s.loose += [o for o in bpy.data.objects if o not in before and o not in s.loose]
         s.flag(t * (2 if anim == 'walk' else 1), w + Vector((-.45 if anim == 'walk' else 0, 0, 0))); s.fire(lambda k_, q, x: anim == 'attack' and i == 2 + (k_ % 2)); go = anim == 'walk'
