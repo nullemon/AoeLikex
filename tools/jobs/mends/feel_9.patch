@@ -1,28 +1,23 @@
 diff --git a/js/game.js b/js/game.js
-index c56f4031..159783fd 100644
+index c56f4031..5139075c 100644
 --- a/js/game.js
 +++ b/js/game.js
-@@ -33,6 +33,7 @@ const TREES = [0, 4, 9, 13, 2, 0, 4, 9, 13, 2, 3];
- const TOWN = 34; // so far from the hall reaches the town that idle soldiers guard in an open match
- const LEASH = 4, ROAM = 10, STEP = 6; // steps a leader of the player goes from his place by himself; and his men, in a battle: whoever has no order goes no further after an enemy, and then back
- export const WALK = 0.8; // everybody on land goes a little slower than the figures in js/data.js say (the owner's wish, 27 December: calmer steps); boats, carts and heavy engines as they were
-+export const PLENTY = 600; // so much of one good in store: whoever finds no more of it goes to other work (js/tidings.js)
- export class Game {
-   static wide = 0.68; // men stand closer than when the reach of cannon balls and elephants (`splash`) was measured: the reach shrinks with it, so that a blow still meets as many of them
-   static room = 0.72; // how far soldiers of one side stand apart, in parts of the sum of their `space` (js/data.js): shoulder to shoulder, as the owner wishes
-@@ -1007,8 +1008,9 @@ export class Game {
+@@ -1005,10 +1005,11 @@ export class Game {
+     let t = this.byId.get(o.id);
+     const gone = !t || t.dead || t.amount <= 0 || (t.kind === 'building' && (!t.built || (t.worker && t.worker !== u.id && this.farmBusy(t))));
      if (gone) {
-       t = this.findNode(o.x, o.y, o.res, 16, u) || (u.owner === 0 && this.otherNode(u, o, 26)); // the player's people go a little further before they give up
+-      t = this.findNode(o.x, o.y, o.res, 16, u) || (u.owner === 0 && this.otherNode(u, o, 26)); // the player's people go a little further before they give up
++      t = this.findNode(o.x, o.y, o.res, 16, u) || (u.owner === 0 && this.otherNode(u, o, 20)); // the player's people go a little further before they give up
        if (!t) {
 -        this.idles(u, 'spent', o.res);
 -        u.order = u.carry && u.carry.n >= 1 ? { t: 'return', then: null } : null;
-+        const other = u.owner === 0 && this.players[0].res[o.res] >= PLENTY ? this.nearWork(u) : null, go = other && other.res !== o.res ? { t: 'gather', id: other.id, res: other.res, x: other.x, y: other.y } : null; // much of it is in store: he takes other work near by himself
++        const other = this.nearWork(u, 14), go = other && { t: 'gather', id: other.id, res: other.res, x: other.x, y: other.y }; // then to the good of which least is in store, and only then he stands
 +        this.idles(u, go ? 'other' : 'spent', o.res, go && go.res);
 +        u.order = u.carry && u.carry.n >= 1 ? { t: 'return', then: go } : go;
          u.path = null;
          return;
        }
-@@ -1070,7 +1072,7 @@ export class Game {
+@@ -1070,7 +1071,7 @@ export class Game {
      return null;
    }
    // One of the player's villagers stops for a reason of the land and not because he was told to: js/tidings.js gathers these into one message.
@@ -31,28 +26,33 @@ index c56f4031..159783fd 100644
    exhaust(t) {
      if (t.kind === 'building') {
        // farm: reseed automatically if the owner can pay
+@@ -1143,10 +1144,10 @@ export class Game {
+     if (this.walk(u, dt, this.rect(b))) { u.path = null; if (u.short && (o.fail = (o.fail || 0) + 1) > 8) { u.order = o.then || null; if (!u.order) this.idles(u, 'build'); } }
+   }
+   // For a builder of the player who had no work before (new, or called from idleness): of what lies within twelve steps, the good of which least is in store. Not in the middle of a battle: there he stays where he was sent.
+-  nearWork(u) {
++  nearWork(u, far = 12) {
+     if (u.owner !== 0 || (this.mission && !(this.task?.village?.t0 === null))) return null;
+     const have = this.players[0].res; let best = null, low = Infinity;
+-    for (const [res, more] of [['food', 0], ['wood', 0], ['iron', 200], ['stone', 300]]) { if (have[res] + more >= low) continue; const n = this.findNode(u.x, u.y, res, 12, u); if (n && this.exploredAt(n.x, n.y)) { best = n; low = have[res] + more; } } // food and wood first
++    for (const [res, more] of [['food', 0], ['wood', 0], ['iron', 200], ['stone', 300]]) { if (have[res] + more >= low) continue; const n = this.findNode(u.x, u.y, res, far, u); if (n && this.exploredAt(n.x, n.y)) { best = n; low = have[res] + more; } } // food and wood first
+     return best;
+   }
+   nearestAnyNode(x, y, maxD) {
 diff --git a/js/tidings.js b/js/tidings.js
-index a91090f6..249e5b51 100644
+index a91090f6..8d1e1e3e 100644
 --- a/js/tidings.js
 +++ b/js/tidings.js
-@@ -2,6 +2,7 @@
- // Things that happen close together are gathered into one message; in the News every lost building has a line of its own.
- import { BUILDINGS, UNITS, PLAYERS, nameOf, proper } from './data.js';
- import { NAMES as TREE_NAMES } from './grove.js';
-+import { PLENTY } from './game.js';
- 
- const cap = (s) => s[0].toUpperCase() + s.slice(1), an = (s) => (/^[AEIOaeiou]/.test(s) ? 'an ' : 'a ') + s;
- // Spearman: Spearmen, Archer: Archers, Barracks: Barracks, Horseman of Malwa: Horsemen of Malwa.
-@@ -31,7 +32,7 @@ const stalls = (g) => !BUILDINGS.market.unseen && (BUILDINGS.market.age || 1) <=
+@@ -31,7 +31,7 @@ const stalls = (g) => !BUILDINGS.market.unseen && (BUILDINGS.market.age || 1) <=
  
  export class Tidings {
    constructor(app) { this.app = app; }
 -  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.dryT = 360; this.heapT = 420; }
-+  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.shift = null; this.idleT = this.shiftT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.dryT = 360; this.heapT = 420; }
++  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.shift = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.dryT = 360; this.heapT = 420; }
  
    // The goal of an open match, where a battle shows its goals.
    goal(g) {
-@@ -63,7 +64,8 @@ export class Tidings {
+@@ -63,7 +63,8 @@ export class Tidings {
    event(g, ev) {
      if (this.of !== g) this.begin(g);
      const t = g.time;
@@ -62,20 +62,14 @@ index a91090f6..249e5b51 100644
      else if (ev.type === 'collapse' && ev.what && !ev.sent) {
        if (ev.owner > 0 && ev.what === 'town' && ev.built && !g.mission && g.foe(0, ev.owner)) /* a hall that is only being built again is no new victory */ this.hall = { t, x: ev.x, y: ev.y, of: ev.owner };
        if (ev.owner !== 0 || (g.mission && ev.by !== 1)) return;
-@@ -144,11 +146,15 @@ export class Tidings {
+@@ -144,6 +145,10 @@ export class Tidings {
        this.warned = true; const has = (k) => g.ents.some((e) => e.owner === 0 && e.type === k && !e.dead);
        if (t < 440) this.say(g, `${called(foes(g))} ${foes(g).length > 1 ? 'are' : 'is'} training soldiers. ${has('barracks') ? `Train soldiers too${has('lookout') ? '' : ', and build a Watchtower'}.` : 'Build a Barracks and train soldiers too.'}`, '', null, true, 9000);
      }
-+    if (this.shift && t - this.shift.t > 3 && t - this.shiftT > 20) { // whose good is used up here while much of it is in store: they have gone to other work by themselves (js/game.js, PLENTY)
-+      const all = [...this.shift.all.values()], n = all.length, e = all[n - 1], res = (k) => (k === 'iron' ? 'gold' : k); this.shift = null; this.shiftT = t;
-+      this.say(g, `No more ${res(e.res)} is near, and much is in store. ${n > 1 ? `${n} villagers go` : 'A villager goes'} to other work: ${row([...new Set(all.map((q) => res(q.to)))])}.`, '', [e.x, e.y], true, 8000);
++    if (this.shift && t - this.shift.t > 5) { // what they gathered is used up, and they have gone to other work by themselves (js/game.js, nearWork): it stands in the News, nobody is called
++      const all = [...this.shift.all.values()], n = all.length, e = all[n - 1], res = (k) => (k === 'iron' ? 'gold' : k), farm = e.res === 'food' && g.players[0].res.food < 600 && !(g.mission && (g.mission.nobuild || (g.mission.builds && !g.mission.builds.includes('farm')))); this.shift = null;
++      this.app.ui.keep(`No more ${res(e.res)} is near. ${n > 1 ? `${n} villagers have` : 'A villager has'} gone to other work: ${row([...new Set(all.map((q) => res(q.to)))])}.${farm ? ' Rice Fields give more food.' : ''}`, '', [e.x, e.y], true);
 +    }
      if (this.idle && t - this.idle.t > 3 && t - this.idleT > 20) {
        const free = (e) => { const u = g.byId.get(e.id); return u && !u.dead && !u.housed && (!u.order || (u.order.t === 'return' && !u.order.then)); }, all = [...this.idle.all.values()].filter(free); this.idle = null;
        if (all.length) {
-         this.idleT = t; const n = all.length, last = all[all.length - 1], who = n > 1 ? `${n} villagers` : 'A villager', wait = n > 1 ? 'wait' : 'waits', u = g.byId.get(last.id), why = all.every((e) => e.why === last.why) ? last.why : '';
--        const farm = last.res === 'food' && !(g.mission && (g.mission.nobuild || (g.mission.builds && !g.mission.builds.includes('farm'))));
-+        const farm = last.res === 'food' && g.players[0].res.food < PLENTY && !(g.mission && (g.mission.nobuild || (g.mission.builds && !g.mission.builds.includes('farm'))));
-         const text = why === 'spent' ? `${{ wood: 'The trees here are cut down', food: 'The food here is used up', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[last.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. ${who} ${wait}: the Idle button finds them.${farm ? ' Build Rice Fields for more food.' : ''}${last.res === 'iron' && !g.mission && !BUILDINGS.market.unseen ? (g.hasMarket(0) ? ' The Market sells gold.' : stalls(g) ? ' A Market sells gold: build one.' : '') : ''}`
-           : why === 'done' ? `The building is finished. ${who} ${wait} for new work: the Idle button finds them.`
-           : why === 'way' || why === 'build' ? `${who} ${n > 1 ? 'find' : 'finds'} no way to the work and ${wait}: the Idle button finds them.` : `${who} have stopped work and wait: the Idle button finds them.`;

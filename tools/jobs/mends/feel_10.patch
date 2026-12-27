@@ -1,0 +1,25 @@
+diff --git a/js/ai.js b/js/ai.js
+index 8a623620..f123b44a 100644
+--- a/js/ai.js
++++ b/js/ai.js
+@@ -167,13 +167,19 @@ export class AI {
+     }
+   }
+ 
++  // Nobody lays the first stone of a new hall under the eyes of an army: only when no enemy soldier was within 16 steps for 20 seconds. Open matches only.
++  quietAt(at) {
++    const g = this.g; if (g.mission) return true;
++    let near = false; g.forUnitsNear(at.x, at.y, 16, (v) => { if (!near && !v.dead && !v.fled && v.def.atk > 0 && v.def.cls !== 'villager' && g.foe(v.owner, this.owner) && Math.hypot(v.x - at.x, v.y - at.y) <= 16) near = true; });
++    if (near || this.sawT === undefined) this.sawT = near ? g.time : -99; return g.time - this.sawT > 20;
++  }
+   // The next building worth having, or null.
+   goal(town, blds, pending, vc, soldiers) {
+     const g = this.g, p = g.players[this.owner], t = g.time;
+     const n = (k) => blds.filter((b) => b.type === k).length, busy = (k) => pending.some((b) => b.type === k), next = p.age + 1;
+     const open = (k) => !BUILDINGS[k] || ageOf(BUILDINGS[k], g.mission) <= p.age, first = this.cfg.first && !open(this.cfg.first) ? null : this.cfg.first; // what belongs to a later age is passed over, so that it never waits for it
+     const want = [
+-      ['town', !blds.some((b) => b.type === 'town')],
++      ['town', !blds.some((b) => b.type === 'town') && this.quietAt(town)],
+       ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < this.people],
+       ['storehouse', n('storehouse') < 1 && vc >= 7],
+       ['barracks', n('barracks') < 1 && vc >= 8],

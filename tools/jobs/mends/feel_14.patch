@@ -1,0 +1,27 @@
+diff --git a/js/ui.js b/js/ui.js
+index 94c81c49..6ec59f7f 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -138,14 +138,18 @@ export class UI {
+     const box = this.el.toasts; if (stay >= 5000) stay = Math.max(stay, 4000 + 350 * text.split(/\s+/).length); // long enough to be read slowly
+     const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
+     if (!told && (stay >= 5000 || at)) this.keep(text, kind, at);
++    // Two lines at once: a third waits until there is room, at most twelve seconds. An answer to a click comes at once, and an alarm takes the place of a plain line.
++    const most = innerHeight < 520 ? 1 : 2, now = performance.now(), wait = (this.later ||= []);
++    if (most > 1 && box.children.length >= most && stay >= 4500 && !(kind === 'bad' && [...box.children].some((c) => !c.classList.contains('bad') && !c.keep))) { if (!wait.some((q) => q.text === text)) wait.push({ text, kind, stay, at, t: now, g: this.app.game }); if (wait.length > 3) wait.shift(); return; }
++    const gone = (d) => { if (!d.isConnected) return; d.remove(); let q; while ((q = wait.shift())) if (q.g === this.app.game && performance.now() - q.t < 12000) { this.toast(q.text, q.kind, q.stay, q.at, true); break; } };
+     const d = document.createElement('div');
+     d.className = 'toast ' + kind;
+     d.textContent = text;
+-    if (at) { d.at = at; d.classList.add('go'); d.title = 'Show me the place'; d.addEventListener('click', () => { this.show(d.at); d.remove(); }); this.app.renderer.ping(at[0], at[1], kind === 'bad' ? '#ff5a4d' : '#f3c95b', 12); } // an eye stands on it: a click glides to the place it speaks of, and the small map blinks there
++    if (at) { d.at = at; d.classList.add('go'); d.title = 'Show me the place'; d.addEventListener('click', () => { this.show(d.at); gone(d); }); this.app.renderer.ping(at[0], at[1], kind === 'bad' ? '#ff5a4d' : '#f3c95b', 12); } // an eye stands on it: a click glides to the place it speaks of, and the small map blinks there
+     box.appendChild(d);
+-    d.keep = stay >= 9000; const most = innerHeight < 520 ? 1 : innerHeight < 900 ? 2 : 3;
+-    while (box.children.length > most) ([...box.children].find((c) => !c.keep && c !== d) || box.firstChild).remove();
+-    setTimeout(() => d.remove(), stay);
++    d.keep = stay >= 9000;
++    while (box.children.length > most) ([...box.children].find((c) => !c.keep && c !== d && !(kind === 'bad' && c.classList.contains('bad'))) || [...box.children].find((c) => !c.keep && c !== d) || box.firstChild).remove();
++    setTimeout(() => gone(d), stay);
+   }
+ 
+   // A box that begins on a message or on the goals is meant for the land: as soon as the mouse moves with a button held, the press is handed to the land where it began. A short click stays with the message.

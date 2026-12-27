@@ -1,6 +1,6 @@
 # The first twenty minutes, looked at strictly
 
-What annoys or bores a player of the great games of this kind, worst first. Eleven points are mended: the first ten are online (98127b82), the eleventh is `feel_9.patch`. Six more are proposals.
+What annoys or bores a player of the great games of this kind, worst first. Eleven points are mended: the first ten are online (98127b82), the eleventh is `feel_9.patch`. The proposals are built too, see below.
 
 **How it was played.** By real mouse events, silent, with a picture every half minute: seventeen matches of Single Player up to 20 minutes (Mewar, Kaveri, Odisha and Punjab, Easy and Medium, a newcomer and a good player), and the building time of two battles (Kolhapur on Medium, Kanchi on Easy). The newcomer clicks once in 1.7 seconds, the good player about twice a second. What they decide comes from the practice players (`levels_play.mjs`), so this shows how the game feels to a hand and not what a person would think of. `tools/tests/first20_eye.js` counts once a second: villagers without work, blows without an answer, men who run far, lines on the screen. The first eight matches were on 3e68cb7e (four with the first mends), the next four on a65a7d3e with the first ten mends except the last wording of point 6, and five on the widest land (219), the last of them with point 11 too.
 
@@ -26,16 +26,33 @@ What annoys or bores a player of the great games of this kind, worst first. Elev
 
 10. **Tents and halls that train nobody offered a gathering point.** The button is gone there. `ease_tents.patch` (js/ui.js).
 
-11. **A used-up grove left up to 14 villagers standing, and the advice was wrong.** Odisha, wide land, newcomer, 10:02: 13 of 17 stand idle, 2,990 food and 40 wood lie in store, and the game says "Build Rice Fields for more food", which nobody can pay with 40 wood. Now, when 600 or more of that good are in store, they go to the nearest other work and the player is told: "No more food is near, and much is in store. 13 villagers go to other work: wood." The same match again: nobody idle from minute 4 to 16. With little food in store they wait and are named, as before. `feel_9.patch` (js/game.js, js/tidings.js), test `used_up.mjs`. ![](look20/6_thirteen_idle.jpg)
+11. **A used-up grove left up to 14 villagers standing, and the advice was wrong.** Odisha, wide land, newcomer, 10:02: 13 of 17 stand idle, 2,990 food and 40 wood lie in store, and the game says "Build Rice Fields for more food", which nobody can pay with 40 wood. Now they go to other work by themselves, and one line stands in the News. The same match with a first form of this mend: nobody idle from minute 4 to 16. `feel_9.patch` (js/game.js, js/tidings.js), test `used_up.mjs`. ![](look20/6_thirteen_idle.jpg)
 
-## Proposals, nothing changed
+## The proposals, now built
 
-1. **Something to do in the long building time.** The army is full after 7 to 10 of 20 minutes. Best, I think: offer the improvements of the open matches in the battles too, so that the heaps can be spent. It makes the player stronger and needs new trials. Otherwise a higher limit of people, or a shorter time.
-2. **The rival builds his hall again in the middle of the fight,** and it falls again and again. He should wait until no soldiers of the player stand near (js/ai.js).
-3. **Defenders run 18 to 20 steps after raiders who are already leaving.** They come back by themselves. 12 to 14 steps would be enough.
-4. **The newcomer stands without room for 200 to 300 of 1,200 seconds.** The message comes in time. The House button could shine while there is no room.
-5. **Two wordings for the limit of 60** (js/main.js and js/input.js). One is enough.
-6. **Three lines on the screen at once** for 30 to 110 seconds of a match. That is bearable, but two would be calmer.
+Each is one small patch in tools/jobs/mends, to be applied in this order.
+
+| Patch | What the player gains | Test |
+|---|---|---|
+| `feel_9` | A used-up grove or heap leaves nobody standing. The villagers go to the same good within 20 steps, else to the good of which least is in store within 14. One line in the News | `used_up.mjs`: 16 of 16 |
+| `feel_10` | The rival no longer builds his hall again before the player's eyes: only when no soldier was within 16 steps for 20 seconds | no test of its own |
+| `feel_11` | The guards of the town come back after 13 steps when the raiders ride away; it was 27 to 29 | `chase.mjs`: 8 of 8 lands |
+| `feel_12` | The House button shines softly while there is no room | `two_lines.cjs` |
+| `feel_13` | One wording for the limit of 60 | |
+| `feel_14` | Two lines at once, the third waits. An answer to a click comes at once, an alarm takes the place of a plain line. What waited more than 12 seconds stands only in the News, if it belongs there | `two_lines.cjs` |
+| `feel_15` | Improvements in the battles with a village, so that the heaps can be spent while waiting: half as dear again, four at most | `battle_gains.mjs` |
+| `feel_16` | The last hidden houses are shown on the small map also when the rival has begun a new hall somewhere | `last_houses.mjs` |
+
+**The enemy's answer to the improvements** (`feel_15`): as soon as two are bought, six more men come on Medium and twelve on Hard. A battle does not know which wave is its last, so they come with his next men. If none come for three minutes, they stand near his camp. Falling Beam, Water Engine and Great Capital are not offered, because they do nothing in a battle.
+
+Six battles (Tarain, Khatoli, Kolhapur, Vatapi, Haldighati, Palkhed), seeds 1 to 4, practice players who buy weapons and coats when the army stands:
+
+| Player and level | Won without | Won with | Own fallen | Enemies fallen |
+|---|---|---|---|---|
+| slow, Medium | 24 of 24 | 24 of 24 | 45, now 39 | 88, now 96 |
+| good, Hard | 22 of 24 | 23 of 24 | 63, now 63 | 102, now 112 |
+
+In Kolhapur and Palkhed only the stable trains, so the practice player buys one improvement and the enemy does not answer.
 
 ## Looked at and found good
 

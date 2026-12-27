@@ -1,0 +1,13 @@
+diff --git a/js/game.js b/js/game.js
+index d79cf8fb..2d140d45 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -1582,7 +1582,7 @@ export class Game {
+   }
+   // The rival's hall is down and only a few of the buildings are left that keep the kingdom alive: the country people tell where they stand, so that nobody searches for them in the dark.
+   showLast(o) {
+-    const own = this.ents.filter((e) => e.kind === 'building' && e.owner === o && !e.dead), whose = PLAYERS[o].name; if (own.some((e) => e.type === 'town')) return;
++    const own = this.ents.filter((e) => e.kind === 'building' && e.owner === o && !e.dead), whose = PLAYERS[o].name; if (own.some((e) => e.type === 'town' && e.built)) return; // a new one that is only begun does not hide the others
+     const last = own.filter((e) => e.type !== 'farm' && !e.def.passive && !e.def.lowly), fresh = last.filter((e) => !e.told); if (last.length > 6 || !fresh.length) return;
+     const P = this.players[0], N = this.map.size; for (const e of fresh) { e.told = 1; e.seen = true; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const x = Math.floor(e.x) + i, y = Math.floor(e.y) + j; if (this.map.inside(x, y)) P.explored[y * N + x] = 1; } this.events.push({ type: 'land', x: e.x, y: e.y }); }
+     this.events.push({ type: 'say', text: proper(last.length > 1 ? `Only ${last.length} buildings of ${whose} are left: destroy them${this.sides > 2 ? '' : ' to win'}. Country people show where they stand: they are on the small map.` : `Only one building of ${whose} is left: destroy it${this.sides > 2 ? '' : ' to win'}. Country people show where: it is on the small map.`), x: fresh[0].x, y: fresh[0].y });

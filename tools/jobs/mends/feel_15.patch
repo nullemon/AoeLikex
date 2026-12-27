@@ -1,0 +1,182 @@
+diff --git a/js/game.js b/js/game.js
+index 793a0f97..d79cf8fb 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -1,6 +1,6 @@
+ // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
+ import { SABHA, UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_AGE, POP_CAP, BATTLE_TIME, MAP_SIZE, resWord, takes, NEW_HALL, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, ageOf, hpOf, popOf, armorOf, reachOf, volleyOf, proper } from './data.js';
+-import { IMPROVEMENTS, has, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
++import { IMPROVEMENTS, costNow, has, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
+ import { sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending, studied, dropAll } from './vidya.js';
+ import { realmsOf, mayTrain, barred } from './kingdoms.js';
+ import { ride } from './scout.js';
+@@ -636,9 +636,9 @@ export class Game {
+     else if (p.age >= this.lastAge) return 'This battle belongs to its own age';
+     else if (this.advancing(b.owner)) return 'The new age is already on its way';
+     else if (!this.readyToAdvance(b.owner)) return 'First build a Barracks and one more building that trains soldiers';
+-    const miss = this.missing(b.owner, def.cost);
++    const cost = IMPROVEMENTS[type] ? costNow(this, type) : def.cost, miss = this.missing(b.owner, cost);
+     if (miss) return 'Not enough ' + resWord(miss);
+-    this.pay(b.owner, def.cost);
++    this.pay(b.owner, cost);
+     b.queue.push({ type, t: 0 });
+     return null;
+   }
+@@ -705,7 +705,7 @@ export class Game {
+   cmdCancel(b, idx) {
+     const q = b.queue[idx];
+     if (!q) return;
+-    this.pay(b.owner, queued(q.type).cost, 1);
++    this.pay(b.owner, IMPROVEMENTS[q.type] ? costNow(this, q.type) : queued(q.type).cost, 1);
+     b.queue.splice(idx, 1);
+   }
+   placeBuilding(owner, type, tx, ty, builders) {
+diff --git a/js/improve.js b/js/improve.js
+index 2e4ea6e8..06cc6d75 100644
+--- a/js/improve.js
++++ b/js/improve.js
+@@ -1,5 +1,5 @@
+-// Improvements that can be bought in buildings, once each, for the whole side: what they are, and what they change. Open matches only; the battles of the
+-// campaign keep their balance. What each rests on is told in docs/improvements.md, the pictures come from tools/blender/gains.py (assets/ui/i_<key>.png).
++// Improvements that can be bought in buildings, once each, for the whole side: what they are, and what they change. In the battles of the campaign only the
++// player has them, where a village is built: at most FEW, for half as much again (costNow), and the enemy brings more men for it (js/missions/village.js). What each rests on is told in docs/improvements.md, the pictures come from tools/blender/gains.py (assets/ui/i_<key>.png).
+ // An improvement stands in the queue of its building like a soldier. Which ones a side has is in player.known (js/save.js keeps it).
+ 
+ import { learned } from './tally.js';
+@@ -57,12 +57,17 @@ export function quench(game, b, dt) {
+   b.wet = true; b.hp = Math.min(b.maxHp * WATER.upTo, b.hp + b.maxHp * WATER.pace * dt);
+ }
+ 
+-// What building b offers now: not in a battle of the campaign, not twice, and not while it is being made somewhere.
++// The price now: in a battle of the campaign half as much again.
++export const costNow = (game, k) => (game.mission ? Object.fromEntries(Object.entries(IMPROVEMENTS[k].cost).map(([r, n]) => [r, Math.round(n * 0.3) * 5])) : IMPROVEMENTS[k].cost);
++export const FEW = 4; const NOT = ['capital', 'beam', 'waterengine']; // these do nothing in a battle of the campaign
++const making = (game, owner) => game.ents.reduce((n, e) => n + (e.kind === 'building' && e.owner === owner && !e.dead ? e.queue.filter((q) => IMPROVEMENTS[q.type]).length : 0), 0);
++// What building b offers now: in a battle of the campaign only with a village (see above), not twice, and not while it is being made somewhere.
+ // later: what the next age brings here, for the menu.
+ export function offers(game, b, later = false) {
+-  if (game.mission || !b.built) return [];
+-  const p = game.players[b.owner], under = (k) => game.ents.some((e) => e.kind === 'building' && e.owner === b.owner && !e.dead && e.queue.some((q) => q.type === k));
+-  return Object.keys(IMPROVEMENTS).filter((k) => !IMPROVEMENTS[k].unseen && !(IMPROVEMENTS[k].free && game.rules) && (IMPROVEMENTS[k].at === b.type || (IMPROVEMENTS[k].at === 'gate_x' && b.def.door)) && (later ? IMPROVEMENTS[k].age === p.age + 1 : IMPROVEMENTS[k].age <= p.age) && !has(p, k) && !under(k));
++  if (!b.built) return []; const p = game.players[b.owner];
++  if (game.mission && (later || b.owner !== 0 || b.fled || !(game.task && game.task.village) || (p.known || []).length + making(game, 0) >= FEW)) return [];
++  const under = (k) => game.ents.some((e) => e.kind === 'building' && e.owner === b.owner && !e.dead && e.queue.some((q) => q.type === k));
++  return Object.keys(IMPROVEMENTS).filter((k) => !IMPROVEMENTS[k].unseen && !(game.mission && NOT.includes(k)) && !(IMPROVEMENTS[k].free && game.rules) && (IMPROVEMENTS[k].at === b.type || (IMPROVEMENTS[k].at === 'gate_x' && b.def.door)) && (later ? IMPROVEMENTS[k].age === p.age + 1 : IMPROVEMENTS[k].age <= p.age) && !has(p, k) && !under(k));
+ }
+ // It is finished: from now on it holds for everybody of this side, also for those who are already there or stand inside a building.
+ export function learn(game, owner, k) {
+diff --git a/js/missions/village.js b/js/missions/village.js
+index 290a5108..c8ff1c4e 100644
+--- a/js/missions/village.js
++++ b/js/missions/village.js
+@@ -34,6 +34,7 @@ import { walkIn } from './arrive.js';
+ import { BUILDINGS } from '../data.js';
+ import { pitch, tend, yields, wayOut, giveUp } from './foecamp.js';
+ import { rulesOf, stockOf, quietOf, homestead } from '../levels.js';
++import { health } from '../improve.js';
+ 
+ // A place for something in a land that names none: open ground, near `from` tiles away from `p`, not towards the enemy, to which there is a way that is not long; for a hall (wood) with trees near.
+ function place(g, p, from, to, room, wood) {
+@@ -84,13 +85,23 @@ function swell(g, came, times) {
+   const V = g.task.village; if (!(times > 1)) return;
+   for (const u of came) {
+     if (u.owner !== 1 || u.dead || u.fled || u.def.hero || u.def.unarmed) continue;
+-    for (V.more = (V.more || 0) + times - 1; V.more >= 1; V.more--) {
+-      const [c] = put(g, u.type, 1, u.x + (g.nextId % 3) - 1, u.y + (g.nextId % 2 ? 1 : -1)); if (!c) continue;
+-      for (const k in u) if (!OWN.has(k)) c[k] = k !== 'def' && u[k] && typeof u[k] === 'object' ? JSON.parse(JSON.stringify(u[k])) : u[k];
+-      if (c.post) { const p = { x: u.post.x + c.x - u.x, y: u.post.y + c.y - u.y }; c.post = far(u, u.post) < 3 ? { x: c.x, y: c.y } : g.map.passableAt(p.x, p.y) ? { ...c.post, ...p } : c.post; } // beside his comrade, also when that one is on his way to a far place: else he stands for ever where he came from
+-    }
++    for (V.more = (V.more || 0) + times - 1; V.more >= 1; V.more--) mate(g, u);
+   }
+ }
++function mate(g, u) { // one more man like him, beside him, with the same orders
++  const [c] = put(g, u.type, 1, u.x + (g.nextId % 3) - 1, u.y + (g.nextId % 2 ? 1 : -1)); if (!c) return;
++  for (const k in u) if (!OWN.has(k)) c[k] = k !== 'def' && u[k] && typeof u[k] === 'object' ? JSON.parse(JSON.stringify(u[k])) : u[k];
++  if (c.post) { const p = { x: u.post.x + c.x - u.x, y: u.post.y + c.y - u.y }; c.post = far(u, u.post) < 3 ? { x: c.x, y: c.y } : g.map.passableAt(p.x, p.y) ? { ...c.post, ...p } : c.post; } // beside his comrade, also when that one is on his way to a far place: else he stands for ever where he came from
++}
++// Two improvements bought: the enemy brings more, too: one squad on Medium, two on Hard. They come with his next men; if none come for three minutes, they stand with those who are nearest to his camp.
++const SQUAD = 6, EXTRA = { standard: 1, hard: 2 };
++function answer(g, came) {
++  const V = g.task.village; if (V.t0 === null || V.answer === 0) return;
++  if (V.answer === undefined) { if ((g.players[0].known || []).length < 2) return; V.answer = SQUAD * (EXTRA[g.difficulty] || 0); V.answerT = g.time; }
++  const men = (l) => l.filter((u) => u.owner === 1 && !u.dead && !u.fled && !u.def.hero && !u.def.unarmed && u.type !== 'villager'); let list = men(came);
++  if (!list.length && g.time - V.answerT > 180) { const at = g.task.foe && g.task.foe.at; list = men(soldiers(g, 1)); if (at) list.sort((a, b) => far(a, at) - far(b, at)); list = list.slice(0, SQUAD); }
++  for (let k = 0; list.length && V.answer > 0; k++) { mate(g, list[k % list.length]); V.answer--; }
++}
+ const times = (g, K) => Math.max(1, K[g.difficulty] && K[g.difficulty].foes || (K.foes || 1) * rulesOf(g).force);
+ 
+ function found(g, all) {
+@@ -161,7 +172,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+   out.judge = (g) => {
+     const V = g.task.village; if (!V) return m.judge(g); // a game saved before the battle had a village
+     for (const u of g.active) if (u.owner === 0 && u.kind === 'unit' && u.id >= (V.last || 0) && !u.dead && !u.def.unarmed && u.type !== 'villager') { // men who have been trained since the last look
+-      if (V.last && g.task.muster) { V.all = (V.all || 0) + (GROW[g.difficulty] || 1); if (V.all >= 1) { V.all--; g.task.all++; } } const k = V.last && ((V.like || {})[u.type] || (V.like || {}).any); if (k > 1 && !u.def.hero && u.maxHp === u.def.hp) u.hp = u.maxHp = Math.round(u.maxHp * k); // as hardy as the men the battle was written with
++      if (V.last && g.task.muster) { V.all = (V.all || 0) + (GROW[g.difficulty] || 1); if (V.all >= 1) { V.all--; g.task.all++; } } const k = V.last && ((V.like || {})[u.type] || (V.like || {}).any); if (k > 1 && !u.def.hero && u.maxHp === Math.round(u.def.hp * health(g.players[0], u.def))) u.hp = u.maxHp = Math.round(u.maxHp * k); // as hardy as the men the battle was written with
+     }
+     if (V.camp) for (const b of g.active) if (b.kind === 'building' && b.owner === 0 && b.def.trains && !b.fled && !b.dead && b.type !== 'town' && b.type !== 'camp' && !b.sent) { b.sent = 1; if (!b.rally) { g.cmdRally(b, V.camp.x, V.camp.y); b.rally.auto = 1; } }
+     try { return look(g, V); } finally { V.last = g.nextId; }
+@@ -171,10 +182,10 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+     if (V.t0 === null) {
+       peace(g); const left = V.grace - g.time; if (K.heed) led(g); if (K.tip && !V.tip && g.time > 25) { V.tip = 1; say(g, K.tip); }
+       if (left <= 0 || g.active.filter((u) => u.kind === 'unit' && u.type !== 'villager' && u.lastHit !== undefined && g.time - u.lastHit < 8 && !u.dead).length > 3 || lords(g).length < (V.lords ??= lords(g).length) || lords(g).some((u) => u.hp < u.maxHp * 0.6 && g.time - (u.lastHit ?? -99) < 8)) begin(g, K, false, left > 0); // blows have fallen, or a leader is wounded: nobody waits any longer, and the battle's own rules look after him
+-      else { if (!V.full && left > 90 && g.players[0].pop >= g.popMostOf(0)) { V.full = 1; say(g, 'The army is as large as it can be. Whoever does not want to wait presses “The army is ready”.'); } // else he sits there for ten minutes and does not know that nothing more will come
++      else { if (!V.full && left > 90 && g.players[0].pop >= g.popMostOf(0)) { V.full = 1; say(g, 'The army is as large as it can be. Buy improvements for it in the buildings, or press “The army is ready”.'); } // else he sits there for ten minutes and does not know that nothing more will come
+         if (V.told < 1 && g.time > 2) { V.told = 1; const yard = Object.keys(out.raises || { barracks: 1 }).find((t) => t !== 'town' && t !== 'camp'), has = !yard || g.active.some((e) => e.kind === 'building' && e.owner === 0 && !e.fled && e.type === yard); say(g, `The villagers are at work. ${has ? '' : `Build a ${BUILDINGS[yard].name.toLowerCase()}. `}Train soldiers, and build houses for them. Keep the army at home: the battle begins as soon as it attacks.`); } if (V.told < 2 && left < 60) { V.told = 2; say(g, K.near || `${K.foe || 'The enemy'} is near. One minute more.`, true); } return; }
+     }
+-    const first = g.nextId; under(g, () => m.judge(g), true); g.recomputePopCap(0); /* some battles set the room every second */ swell(g, g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first), times(g, K)); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
++    const first = g.nextId; under(g, () => m.judge(g), true); g.recomputePopCap(0); /* some battles set the room every second */ const fresh = g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first); swell(g, fresh, times(g, K)); answer(g, fresh); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
+     const Q = own(g, K), gift = Q.gift ?? 0.7, came = soldiers(g, 0).filter((u) => u.id >= first && !u.def.hero && !u.def.unarmed && !(K.keep || []).includes(u.type)); // men the battle itself brings: fewer of them, the others have to be trained
+     if (gift < 1 && came.length) { for (const u of came) { V.cut += gift; if (V.cut >= 1) V.cut -= 1; else leave(g, u); } g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; }); }
+     if (!g.over && (g.task.yield = yields(g, Q0))) { g.over = 'victory'; g.task.end = 'yield'; }
+diff --git a/js/ui.js b/js/ui.js
+index 6ec59f7f..c39a008e 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -5,7 +5,7 @@ import { stamped } from './fresh.js';
+ import { LOOK } from './looks.js';
+ import { LOT, priceOf, feeOf } from './market.js';
+ import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, resWord, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, ageOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
+-import { IMPROVEMENTS, offers, range } from './improve.js';
++import { IMPROVEMENTS, costNow, offers, range } from './improve.js';
+ import { STUDIES, ROWS, MOST, stateOf, running, begin, drop, timeOf, slits, plate } from './vidya.js';
+ import { barred, taken } from './kingdoms.js';
+ import { NAMES as TREE_NAMES } from './grove.js';
+@@ -199,7 +199,7 @@ export class UI {
+       blds.sort((a, b) => a.queue.length - b.queue.length);
+       let err = g.cmdTrain(blds[0], arg);
+       for (let n = 1; n < 5 && !err && inp.shift && UNITS[arg]; n++) { blds.sort((a, b) => a.queue.length - b.queue.length); if (g.cmdTrain(blds[0], arg)) break; } // with Shift five at once, or as many as can be paid
+-      if (err) { const what = queued(arg); this.toast(this.lack(what.cost, what.name) || err); app.audio.play('error'); } else app.audio.play('click');
++      if (err) { const what = queued(arg); this.toast(this.lack(IMPROVEMENTS[arg] ? costNow(g, arg) : what.cost, what.name) || err); app.audio.play('error'); } else app.audio.play('click');
+       if (!err && UNITS[arg] && g.players[0].pop + (UNITS[arg].pop || 1) > g.players[0].popCap) this.toast(roomText(g), '', 6000); // said at once, not only when the man is ready and cannot come out
+     } else if (act === 'sell' || act === 'buy') {
+       const err = g.cmdTrade(0, act, arg);
+@@ -355,7 +355,7 @@ export class UI {
+   // What can be bought here once for the whole side (js/improve.js): picture, and in words what it does.
+   improvements(g, b, btns) {
+     for (const k of offers(g, b)) {
+-      const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
++      const m = { ...IMPROVEMENTS[k], cost: costNow(g, k) }, say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
+       btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}${costTag(m.cost, g.players[0].res)}</b></button>`);
+     }
+     for (const k of offers(g, b, true)) { const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). Opens in the ${AGES[m.age].name}. ${m.does}.`); btns.push(`<button class="cmd gain poor shut" type="button" aria-disabled="true" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}<em class="lock">${AGES[m.age].name}</em>${costTag(m.cost, g.players[0].res)}</b></button>`); }
+diff --git a/tools/tests/village_play.mjs b/tools/tests/village_play.mjs
+index 6ee56a18..d4dbafc8 100644
+--- a/tools/tests/village_play.mjs
++++ b/tools/tests/village_play.mjs
+@@ -5,6 +5,7 @@
+ //   folk: false: nobody gathers or builds, only the yards train (a fort with stores and masons, as at Chittor).
+ //   ready: with so many soldiers the army is called ready before the time of grace is over (default: it waits for the time). hold: where the new soldiers wait, { x, y } in tiles.
+ import { BUILDINGS, UNITS } from '../../js/data.js';
++import { offers, costNow } from '../../js/improve.js';
+ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+ export const waiting = (g) => !!(g.task && g.task.village && g.task.village.t0 === null);
+ export const army = (me) => me.filter((u) => u.type !== 'villager' && !(u.def.unarmed && u.fled));
+@@ -27,6 +28,8 @@ export function econ(g, plan = {}) {
+   // soldiers: the kind that is furthest behind its share. Not before the yards stand, or the wood for them is eaten up.
+   const train = plan.train || { spearman: 1 }, have = {}; for (const u of all) if (u.kind === 'unit') have[u.type] = (have[u.type] || 0) + 1; for (const b of blds) for (const q of b.queue) have[q.type] = (have[q.type] || 0) + 1;
+   if (!next || g.time > 150) for (const b of blds) { if (!b.built || b === hall || b.queue.length > 1 || p.pop + blds.reduce((s, q) => s + q.queue.length, 0) >= p.popCap) continue; const t = g.trains(b).filter((k) => train[k] && pay(UNITS[k].cost)).sort((x, y) => (have[x] || 0) / train[x] - (have[y] || 0) / train[y])[0]; if (t && !g.cmdTrain(b, t)) have[t] = (have[t] || 0) + 1; }
++  // improvements for what lies in store: the weapons of those who are there first, and only when the army stands. IMPROVE=0: without, to compare
++  if (globalThis.process?.env?.IMPROVE !== '0' && waiting(g) && !next && p.pop >= most * 0.8) for (const b of blds) { if (!b.built || b.queue.length) continue; const k = offers(g, b).filter((q) => ['wootz', 'strings', 'coat', 'stirrups', 'armour'].includes(q) && pay(costNow(g, q)))[0]; if (k) { g.cmdTrain(b, k); break; } }
+   // those without work
+   const tally = { food: 0, wood: 0, stone: 0, iron: 0 }; for (const v of vills) { const o = v.order && (v.order.t === 'gather' ? v.order : v.order.then); if (o && o.res) tally[o.res]++; }
+   const share = plan.share || { food: 0.55, wood: 0.27, iron: 0.18, stone: 0 };
