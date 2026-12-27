@@ -32,7 +32,7 @@
 
 - **Memory:** the game's own data stay the same from minute 5 to 30 (256 → 247 and 330 → 344 MB). The page grows by 140 to 200 MB, nearly all of it by minute 8, then stays level. The graphics process grows by 400 to 590 MB; it was read only at minutes 5 and 30, so I cannot say whether that growth had stopped.
 - **Not slower with time as such:** the open match on NVIDIA slows down somewhat (battle 25 → 32, town 10 → 22). Chittor is faster at minute 30 than at minute 5 on both cards. I did not find out why; the place of the fighting is not the same at both moments.
-- **Intel:** at 200 a side more than half of the time per picture is not the game's own work but waiting (see below).
+- **Intel:** in the slow pictures of both games the page most often waits (`(idle)`, see below); how much of a usual picture is waiting was not measured.
 
 ## What stands behind the pictures over 50 ms
 
@@ -50,7 +50,7 @@ The first cause is what took the largest part of that one picture. `(idle)`: the
 2. **`getImageData` on Intel at Chittor:** 50 to 90 ms at a stroke, reading a picture back from the card: `take` in `js/weathering.js:109` (called by `torn`, damaged walls with growth) and `ground` in `js/bits.js:418` (through `dyed`, line 74, and `dried`, line 441). On NVIDIA 6 to 17 ms.
 3. **Clearing up memory:** 16 to 30 ms on NVIDIA, up to 147 ms on Intel.
 4. **`roomAt`, `separate`, `berthAt` in `js/game.js`** (men making room for each other): together 20 to 40 ms in the worst pictures of the large battle.
-5. `judge` at Chittor through `clear`/`mine` in `js/missions/kit.js:33`: 20 to 30 ms now and then at minute 30. **Careful:** the battle had ended by then (minute 8) and I kept it open, so a real player may never meet this.
+5. `judge` at Chittor through `mine` in `js/missions/kit.js:33`: 20 to 30 ms now and then at minute 30. **Careful:** the battle had ended by then (minute 8) and I kept it open, so a real player may never meet this.
 
 ## How it was measured, and what is not certain
 
