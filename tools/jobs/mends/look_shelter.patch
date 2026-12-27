@@ -56,7 +56,7 @@ index a676adc7..d3aac8ff 100644
    hint: 'Gather, build and train soldiers first. Destroy the ramp when it nears the wall, save grain, and do not give the best men to generals you doubt.',
  
 diff --git a/js/missions/akbar.js b/js/missions/akbar.js
-index 33f5b51d..2cd3b271 100644
+index 33f5b51d..422f32b5 100644
 --- a/js/missions/akbar.js
 +++ b/js/missions/akbar.js
 @@ -423,7 +423,7 @@ const WORK = 30, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58,

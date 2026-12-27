@@ -13,6 +13,7 @@ Game state: 351226df; the mends are cut and tested on 0eccc5b2. All battles were
 | `look_places.patch` | 1. Whoever had been told to stand and wait stayed where a building was begun, and at last stood inside it (Hammir Dev Chauhan in the archery yard, a whole troop at Chakan). They now walk off, and wait on. 2. Sinhagad: eight guards stood in the water tank; the tank has moved. 3. Sinhagad: a fire basket behind a house looked like a burning roof. 4. The gold of a new village lay straight behind the hall and looked like a heap on its roof. | The Stone, Chakan, Sinhagad, Dewair, Salher and nine others (`look/sinhagad.jpg`, `look/gold.jpg`: before, after) | `node tools/tests/aside.mjs` (all battles) |
 | `look_opening.patch` | Kalinga opened on a black picture: it leant towards the enemy's gate far off in unknown country, and the own town lay in the corner (21 % of the picture was land; every other battle has at least 60 %). A goal in unknown land no longer draws the picture; then the town is seen with the army. | Kalinga (`look/opening_shelter.jpg`, above) | `PORT=8123 node tools/tests/opening.cjs` |
 | `look_shelter.patch` + `assets/sprites/pavilion_g.png` (needs its line in the manifest, on this branch) | The small stone shelter in the fort of Ranthambore was the one made for the platform of the river steps: it stood askew to all houses and its shadow was a hard square, cut off at the lower edge. A second picture stands on flat ground, in line with the houses, with its whole shadow. Soldiers walked through it; it now stands in the way like a well. | The First Siege, The Stone, The Last Gate, Ranthambore of Padshah Akbar (`look/opening_shelter.jpg`, below) | `PORT=8123 node tools/tests/opening.cjs`, `village.mjs` on the four battles: won |
+| `look_ends.patch` | The end page counted the dead from the men of the first hour; whoever trained more read "-3 of the riders were dead". | Panipat: The Vanguard (`look/minus.jpg`) | `node tools/tests/ends.mjs` (the end page of every battle but Pune), village.mjs panipat_vanguard |
 | `look_sights.patch` | Six wells, carts and haystacks stood in a house or in the water (Pune: a well half in a storehouse and half in the stream). At Vellore the stone lay in lines one above the other and looked like three pillars; it is one heap now. | Pune, Vellore, The Hot Dish, The Eastern Gate, Chittor, Diwani, Udayagiri (`look/sights.jpg`: before, after) | `node tools/tests/sights.mjs` (all battles, 1802 things) |
 | `look_tanks.patch` | Where a stepped tank was set over an old pool, a dark rim of painted water showed behind its stones (all nine tanks). | the same four battles (`look/tank.jpg`: before, after) | `node tools/tests/tanks.mjs` |
 | `assets/sprites/pattabaz.png`, `tools/blender/soldiers.py` (on this branch, no patch) | The Dandpatta swordsman wore a fixed dark blue coat, and in Purandar he fights an enemy whose colour is blue. His coat now has the colour of his player. Only the palette is changed, not one pixel of the drawing; the Blender source says the same. | Purandar (`look/purandar_coats.jpg`: the men with yellow turbans are ours) | looked at on the sheet in eight directions |
@@ -71,6 +72,16 @@ Game state: 351226df; the mends are cut and tested on 0eccc5b2. All battles were
 | Sixty Men | nothing | |
 | Vellore | stone in pillars; a button called "Jinji" | yes ("Cart") |
 | The Last Ride | a button called "Jalna" | yes ("Loads") |
+| Before Delhi | "Malhar Rao Holkar" cut | yes |
+| Bhopal | "Malhar Rao Holkar" cut | yes |
+| The Gap in the Wall | "Sultana Chand Bibi" cut | yes |
+| Sonpet | nothing | |
+| Panipat: The Vanguard | "-3 of the riders were dead"; "Ali Quli Khan Shaibani" cut | yes |
+| Ranthambore: The Guns of Ran | nothing (the oxen are led away before the riders come) | |
+| The Ride to Gujarat | nothing | |
+| Haldighati: Raja Man Singh | "Raja Man Singh of Amber" cut | yes |
+| Gogunda: The Hungry Winner | the same | yes |
+| Ahmadnagar: Prince Murad | nothing | |
 
 ## Doubts: a fault or a look? Not changed
 
@@ -86,3 +97,5 @@ Game state: 351226df; the mends are cut and tested on 0eccc5b2. All battles were
 9. Towers: the shadow of the broad head is a dark ellipse some way off, and the thin shadow of the shaft between the two is hardly seen, so that it looks like a hole in the ground (clearest at The Cousin).
 10. The flag of the Khaljis carries two crossed swords (also Bundela and Sivaganga). It is an approved flag of `docs/flags.md`; is it too near to a cross?
 11. The panel at the upper left breaks "0 of 3" or "in 6:27" so that a single number stands alone on the next line. A space that does not break would keep them together.
+12. The small face at the upper right is a whole little figure instead of a face for Narahari Rudra (Vellore) and Chhatrapati Shivaji Maharaj (The Last Ride). Every other lord has a face.
+13. Haldighati: Raja Man Singh: Rajputs ride on both sides in nearly the same dress, and in the thick of the fight only the blue and red saddle cloths tell them apart. Badayuni writes that it was so on the day; for a player it is hard.

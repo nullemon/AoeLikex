@@ -1,0 +1,34 @@
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index 33f5b51d..422f32b5 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -639,7 +639,7 @@ export const panipat_vanguard = {
+ 
+   truth: '<b>What happened on 5 November 1556:</b> Ali Quli Khan had taken the guns before the battle. The elephants of Samrat Hemu drove back both wings, and a deep ravine saved the centre. The riders came round to his back, and still he led one attack after another. His victory was near when an arrow struck him in the eye. His army saw the empty seat and fled. He was captured, unconscious, and put to death. One writer of the time says that the young Padshah struck the blow himself, another that he refused to strike a dying man; historians mostly doubt the second story. Nobody counted his victories exactly, but even Padshah Akbar’s own chronicler praised his high spirit and his courage. He had risen from a simple house to the throne of Delhi, and many people in India honour him as a hero to this day. A memorial stands for him at Panipat.',
+   ending(g) {
+-    const T = g.task, lost = T.all - soldiers(g, 0).filter((u) => !u.guest).length;
++    const T = g.task, lost = g.stats[0].lost; // who came later is not in T.all
+     if (g.over === 'victory') return ['The field is quiet', `${lost} of the riders were dead. Ali Quli Khan looked for a man who had never lost, and it was an arrow that found him. The road to Delhi was open. Nobody there said that it had been easy.`];
+     return { hero: ['Ali Quli Khan is wounded and carried away', 'The vanguard looked for its leader and did not find him. Samrat Hemu had won his twenty-third battle.'], road: ['He is through', 'Samrat Hemu rode north, and only eight miles lay between him and the young Padshah. It was his twenty-third victory.'] }[T.end] || ['The vanguard is broken', 'The elephants had gone over everything that stood before them. It was the twenty-third victory of Samrat Hemu.'];
+   },
+diff --git a/tools/tests/ends.mjs b/tools/tests/ends.mjs
+new file mode 100644
+index 00000000..2bc71c5a
+--- /dev/null
++++ b/tools/tests/ends.mjs
+@@ -0,0 +1,15 @@
++// node tools/tests/ends.mjs: the page after every battle, won with more men than it began with, says no number below nought and no empty word.
++import { Game } from '../../js/game.js';
++import { summon, CAMPAIGNS } from '../../js/campaigns.js';
++let bad = 0, n = 0;
++for (const id of CAMPAIGNS.flatMap((c) => c.chapters.map((m) => m.id))) {
++  if (id === 'pune') continue; /* counts who came home, and here nobody has walked yet */ await summon(id); const g = new Game({ seed: 1, difficulty: 'standard', mission: id }); g.told = true;
++  for (let k = 0; k < 90; k++) g.tick(1 / 30);
++  if (g.task && g.task.village) { // more men are trained while the battle runs: also those are counted
++    g.mission.act(g, 'village'); for (let k = 0; k < 40; k++) g.tick(1 / 30);
++    const at = g.active.find((u) => u.kind === 'unit' && u.owner === 0); for (let k = 0; k < 40; k++) g.addUnit('swordsman', 0, at.x, at.y);
++  }
++  g.over = 'victory'; let text; try { text = g.mission.ending(g).join(' '); } catch (e) { text = `undefined: ${e.message}`; }
++  n++; if (/(^|\s)-\d|NaN|undefined|null/.test(text)) { bad++; console.log(`  FAULT ${id}: ${text.slice(0, 160)}`); }
++}
++console.log(`${n} pages, ${bad} faults`); process.exitCode = bad ? 1 : 0;
