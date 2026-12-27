@@ -112,4 +112,4 @@ Seventeen battles (Maharana Pratap, Hammir Dev Chauhan, Akbar) with a village an
 
 ## 27 December, eighth round
 
-`camps17.patch` and `village_life.patch` in tools/jobs/mends, in this order, on the main branch at 22b5e40f; `docs/writing/PLAY-V.md`, "Eighth round". Open: an army is large after four minutes already; mouse games by hand.
+`camps17.patch` and `village_life.patch` in tools/jobs/mends, in this order, on the main branch at 33af1470; `docs/writing/PLAY-V.md`, "Eighth round". Open: an army is large after four minutes already; mouse games by hand.

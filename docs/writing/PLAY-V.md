@@ -141,3 +141,9 @@ Two patches in tools/jobs/mends, on the main branch at 22b5e40f: first `camps17.
 
 **Measured** on 22b5e40f with both patches: the 17 battles and Khatoli, Salher, Puri, slow hand on Medium, 2 seeds: 40 of 40. No orders, 6 battles: never won. Hard with 15 minutes, good plan, 6 seeds: Narrai, Khatoli, Pataliputra, Gudapura 6 of 6 each.
 Full 20 minutes on the state before, 10 battles, slow hand: 19 of 20 with the events; the loss was The Stone.
+
+**Addition, on 33af1470.** Both patches cut anew. New in camps17: when nearly all soldiers march to the camp, one hint, once in a battle: "Nearly all soldiers are on the way to the camp. Leave some men in the village." Measured with both patches:
+- the other 41 village battles, slow hand on Medium, 2 seeds: 82 of 82
+- Easy, 10 battles, 1 seed: slow hand 10 of 10; full army that goes only for the camp 9 of 10, about 4 minutes from setting out. The one lost is the vanguard of Panipat, where the road is lost meanwhile.
+- Medium, only for the camp, with the hint (the practice player does not follow it): Haldighati and The Stone won, Chittor and Ranthambore lost.
+- Events at Seleucus, 4 games: no faults.
