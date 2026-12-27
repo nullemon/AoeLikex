@@ -115,3 +115,15 @@ Doors that were closed already in the code: From the Edge, Kanchi, Bayana, Dholp
 
 - **Diwani** (`side_diwani`, Medium only): the first quarrel lasts one minute longer, a letter that gets through then takes away 12 seconds (was 22), and the word about the white rings comes 10 seconds earlier. Slow hand 5 of 6, good 3 of 3, no orders 0 of 2, by mouse 4 of 6 (with the minute alone 2 of 3). The plan without riders on the roads still wins, as before.
 - **Salher** (`mouse_salher`): a fault. When a whole body of the emperor's riders was beaten to the last man during the chase, it stayed "in the chase" for ever; the practice player rode on before nobody until the food was gone. Slow hand 6 of 8 before, 10 of 10 after, Hard 4 of 4, no orders 0 of 1, charge 0 of 2, foot 0 of 1, by mouse 3 of 3.
+
+# Seventh round, 27 December: a village and the enemy's camp in 17 battles
+
+`camp_<battle>.patch` in tools/jobs/mends, on top of the main branch at 867176b8; `camp_players.patch` teaches the practice players of Kumbhalgarh, The Last Hunt and The Ride to Gujarat to build. Each applies alone and all together.
+
+- **New villages:** Kumbhalgarh (in the fort), The Last Hunt (the camp in the hills), The Ride to Gujarat (the first halt). The other fourteen had one.
+- **Where the enemy lives:** Chittor the great camp east of the fort, with Padshah Akbar in it; Haldighati the camp at Molela; Gogunda and Ranthambore (Akbar) the hall inside the town or fort; Panipat south of Samrat Hemu's guns (beside them the captured guns shot the main house down in half a minute); Ahmadnagar (Murad) the camp of the Deccan armies, in the west.
+- **Who has no figure yet**, so that only the main house ends it: Shahbaz Khan (Kumbhalgarh), the commander at Dewair, Sultan Jalaluddin Khalji (Ranthambore), Rao Surjan Hada (never beaten in the field), the Mirzas (Gujarat). At Ahmadnagar nobody's fall ends it: Sultana Chand Bibi is not to be hunted.
+- **Two faults found and mended:** Hammir's three sieges took the enemy's new main house for their own hall, so a lost hall was never noticed and a game without orders went on for ever. And at Ranthambore a stone thrower could stand still for ever when its own men stood in the bend.
+- **Measured** (early start, main branch, 2 seeds): slow hand 32 of 34. Full 20 minutes, good plan: 17 of 17. No orders: never won (one game each). Hard: at least one win in each; Dewair and Hinduvat 2 of 4 after the leaders were given more endurance there.
+- **Weakest:** the slow hand at Ahmadnagar (Murad), 6 of 8, and at Panipat 3 of 5, with the camps where they stand now (some seeds twice).
+- `tools/tests/storm_camp.mjs` builds for the full time and then goes only for the enemy's camp: 10 of 17 are won that way, often within a minute or two of the start. Seven are lost by it: Chittor, Gogunda, Hammir's first three, Haldighati (Man Singh) and Ranthambore (Akbar). One game each.

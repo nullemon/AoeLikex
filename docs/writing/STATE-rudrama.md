@@ -105,3 +105,7 @@ Nine battles proved again on the main branch at 1359d288 and handed in as `tools
 ## 27 December, fourth round
 
 Eight patches `tools/jobs/mends/side_<battle>.patch` and `mouse_chakan.patch`; numbers and what is still open (Diwani without watched roads, running out at Chakan, length at Gagron and Murad): `docs/writing/PLAY-V.md`, "Fourth round".
+
+## 27 December, seventh round
+
+Seventeen battles (Maharana Pratap, Hammir Dev Chauhan, Akbar) with a village and the enemy's camp: `tools/jobs/mends/camp_<battle>.patch`; `docs/writing/PLAY-V.md`, "Seventh round". Open: Hard measured anew for Narrai, Khatoli, Pataliputra (with rest_pataliputra) and Gudapura, now that the time to build is longer.
