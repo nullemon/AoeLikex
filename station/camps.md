@@ -2,7 +2,7 @@ camps, round1: running: 525 of 660 games played
 
 # Every battle with the enemy's camp (entry 24)
 
-- Commit a65a7d3, the branch as it is (the big lands are in it, "Version 65"), no patch. Nothing mended here. Written 27/12/2026, 21:54:03.
+- Commit a65a7d3, the branch as it is (the big lands are in it, "Version 65"), no patch. Nothing mended here. Written 27/12/2026, 22:14:14.
 - 55 battles with a village. Each: Medium slow 4 games, Easy slow 2, Hard good 4, Medium idle 2. Each game in a process of its own, no browser, 20 minutes of computing at most.
 - The clock of a game goes to 50 minutes here (LIMIT=3000; the test's own limit of 30 would hide the battles that take longer than 40). "No end" = nobody had won by then.
 - "ms" is the mean time of one step (a game's computing time divided by its steps of 1/30 s, start included), with 8 games side by side and other work on the laptop: only for comparing battles. The test shows no slowest step.
