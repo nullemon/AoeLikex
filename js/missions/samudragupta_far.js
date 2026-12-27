@@ -75,7 +75,7 @@ export const forestkings = {
       if (T.k[k] < 2 && (lord.fled || tired)) { // he is wounded and yields
         if (k === GREAT) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'The old king of the Long Valley lays his bow on the ground before the Samrat. Then he offers him water.'); return; }
         T.k[k] = 2; T.grain += tired ? BRINGS * 0.6 : BRINGS; for (const u of [lord, ...folk]) { delete u.spared; delete u.prize; u.owner = 0; g.players[1].pop -= u.def.pop; g.players[0].pop += u.def.pop; free(u); u.post = null; u.hp = Math.max(u.hp, u.maxHp * (u.lord ? 0.6 : 0.75)); }
-        for (const b of g.ents) if (b.kind === 'building' && b.k === k) b.owner = 0; for (const u of soldiers(g, 0)) if (u.order && u.order.t === 'attack') u.order = null;
+        for (const b of g.active) if (b.kind === 'building' && b.k === k) b.owner = 0; for (const u of soldiers(g, 0)) if (u.order && u.order.t === 'attack') u.order = null;
         if (k === 0) cheer(g, 0.5); else cheer(g, 0.15); say(g, tired ? `Many of his men are dead. The ${q.name} bows, but he brings only a little grain. Next time go for him, not for his men.` : `The ${q.name} bows, and ${folk.length} men come over to us. ${q.gift}`); ping(g, lord); return;
       }
       if (T.k[k] < 2 && few) { T.k[k] = 3; say(g, `Too many of his men are dead. The ${q.name} will not serve the Samrat now. He goes to the great king in the Long Valley.`, true); for (const u of [lord, ...folk]) { delete u.spared; u.fled = true; u.off = 1; } }
@@ -141,7 +141,7 @@ export const kanchi = {
   setup(g) {
     begin(g, { k: LORDS.map(() => 0), when: LORDS.map(() => 0), wave: LORDS.map(() => 0), said: 0 }); for (const p of g.players) { p.age = 2; p.popCap = 260; }
     know(g, plain.open); clear(g, (e) => [CAMP, FIELD, ...LORDS.map((q) => q.at)].some((p) => far(e, p) < 8));
-    fort(g, { x0: O + WALL[0], y0: O + WALL[1], x1: O + WALL[2], y1: O + WALL[3], gates: [['n', 6], ['e', 8]] }); for (const b of g.ents) if (b.kind === 'building') { if (b.type.startsWith('gate')) { b.gate = 1; if (b.type === 'gate_x') b.hp = b.maxHp = { easy: 900, standard: 2600, hard: 3200 }[g.difficulty]; else calm(b); } else calm(b); }
+    fort(g, { x0: O + WALL[0], y0: O + WALL[1], x1: O + WALL[2], y1: O + WALL[3], gates: [['n', 6], ['e', 8]] }); for (const b of g.active) if (b.kind === 'building') { if (b.type.startsWith('gate')) { b.gate = 1; if (b.type === 'gate_x') b.hp = b.maxHp = { easy: 900, standard: 2600, hard: 3200 }[g.difficulty]; else calm(b); } else calm(b); }
     for (const [k, x, y] of [['town', 44, 50], ['market', 36, 50], ['barracks', 45, 43], ['storehouse', 36, 55], ['house', 35, 43], ['house', 35, 46], ['house', 47, 48], ['house', 40, 55]]) calm(raise(g, k, 1, O + x, O + y));
     for (const [at, o, list] of [[CAMP, 0, [[-7, -3], [-4, -7], [2, -7], [6, -4], [7, 2]]], ...LORDS.map((q) => [q.at, 1, [[5, -3], [5, 3], [0, 6], [-5, 4]]])]) for (const [x, y] of list) calm(raise(g, 'camp', o, Math.floor(at.x) + x, Math.floor(at.y) + y)); mapped(g);
     const S = put(g, 'samudragupta', 0, CAMP.x, CAMP.y)[0]; S.umbrella = true;

@@ -51,7 +51,7 @@ export const hotdish = {
     fort(g, { x0: O + CITY.x0, y0: O + CITY.y0, x1: O + CITY.x1, y1: O + CITY.y1, gates: CITY.gates.map((x) => ['s', x - CITY.x0]) });
     for (const [k, x, y] of [['town', 40, 4], ['market', 34, 9], ['barracks', 48, 5], ['elephantpen', 53, 5], ['storehouse', 29, 5], ['house', 34, 4], ['house', 36, 6], ['house', 45, 11], ['house', 29, 10], ['house', 38, 11], ['house', 46, 4], ['house', 54, 10], ['house', 49, 10], ['house', 32, 4]]) raise(g, k, 1, O + x, O + y);
     for (const r of ROADS) for (const [x, y] of r.huts) raise(g, 'house', 1, O + x, O + y);
-    for (const b of g.ents) if (b.kind === 'building') calm(b); know(g, plain.open); mapped(g); clear(g, (e) => far(e, FIELD) < 9 || WOODS.some((w) => far(e, w) < 3.1));
+    for (const b of g.active) if (b.kind === 'building') calm(b); know(g, plain.open); mapped(g); clear(g, (e) => far(e, FIELD) < 9 || WOODS.some((w) => far(e, w) < 3.1));
     const C = put(g, 'chandragupta', 0, FIELD.x, FIELD.y - 1)[0]; C.umbrella = true; const K = put(g, 'chanakya', 0, FIELD.x + 1.5, FIELD.y - 0.5)[0]; K.fled = true; K.with = C.id;
     ranks(g, 'swordsman', 0, FIELD.x, FIELD.y - 5, 18, 9); ranks(g, 'spearman', 0, FIELD.x - 9, FIELD.y - 3, 18, 6, 1.4); ranks(g, 'archer', 0, FIELD.x + 9, FIELD.y - 3, 12, 6, 1.4); ranks(g, 'longbowman', 0, FIELD.x + 9, FIELD.y, 12, 6, 1.4); ranks(g, 'horseman', 0, FIELD.x - 1, FIELD.y + 3, 11, 6);
     for (const u of soldiers(g, 0)) if (!u.def.hero) u.firm = 1; // they do not run out of a wood after the first chariot
@@ -192,7 +192,7 @@ export const CAMP = spot(56, 74); export { PALACE, POST };
 const REST = { easy: 330, standard: 250, hard: 220 }, RAID = { easy: 72, standard: 66, hard: 64 }, TALKS = { easy: 16, standard: 30, hard: 30 }, EATS = 0.55, CART = 5, NEAR = 7.5; // how long he lets you be when nothing happens (counted from the last village); seconds between two of his troops; how long you talk with a village before it turns; bread a second; bread in a cart; how far a village reaches
 const TRUST = { easy: 6, standard: 5, hard: 5 }; // so many villages may be lost again before nobody opens the door to you
 const small = (name) => name.replace(/^[A-Z]/, (c) => c.toLowerCase()), aimOf = (T) => T.v.map((v, i) => i).filter((i) => T.v[i].mine).sort((a, b) => far(VILLAGES[a].at, POST) - far(VILLAGES[b].at, POST))[0]; // where the whole army goes
-const flag = (g, v, owner) => { for (const b of g.ents) if (b.kind === 'building' && !b.dead && b.type === 'house' && b.owner !== owner && far(b, v.at) < 10) { g.stand(b, false); b.owner = owner; g.stand(b, true); } }; // the houses show whose village it is
+const flag = (g, v, owner) => { for (const b of g.active) if (b.kind === 'building' && !b.dead && b.type === 'house' && b.owner !== owner && far(b, v.at) < 10) { g.stand(b, false); b.owner = owner; g.stand(b, true); } }; // the houses show whose village it is
 const hutsAt = [[-5, -4], [-1, -6], [4, -5], [5, 2], [-6, 2], [1, 5]];
 
 export const pataliputra = {
@@ -212,7 +212,7 @@ export const pataliputra = {
     fort(g, { x0: O + WALLS.x0, y0: O + WALLS.y0, x1: O + WALLS.x1, y1: O + WALLS.y1, gates: [['s', WALLS.gate - WALLS.x0]] });
     for (const [k, x, y] of [['town', 38, 2], ['market', 31, 7], ['barracks', 46, 3], ['elephantpen', 52, 3], ['storehouse', 26, 3], ['house', 31, 2], ['house', 34, 3], ['house', 27, 8], ['house', 46, 8], ['house', 50, 8], ['house', 54, 8], ['house', 23, 8], ['house', 43, 2]]) raise(g, k, 1, O + x, O + y);
     for (const v of VILLAGES) for (const [x, y] of hutsAt) raise(g, 'house', 1, Math.floor(v.at.x) + x, Math.floor(v.at.y) + y);
-    for (const b of g.ents) if (b.kind === 'building') calm(b);
+    for (const b of g.active) if (b.kind === 'building') calm(b);
     for (const [x, y] of [[-8, -4], [-8, 1], [7, -5], [8, 0], [5, 6], [-4, 7]]) calm(raise(g, 'camp', 0, Math.floor(CAMP.x) + x, Math.floor(CAMP.y) + y));
     know(g, edge.open); mapped(g); clear(g, (e) => far(e, CAMP) < 8 || far(e, POST) < 9 || VILLAGES.some((v) => far(e, v.at) < 6));
     const C = put(g, 'chandragupta', 0, CAMP.x, CAMP.y)[0]; C.umbrella = true; const K = put(g, 'chanakya', 0, CAMP.x - 3, CAMP.y + 3)[0]; K.fled = true;

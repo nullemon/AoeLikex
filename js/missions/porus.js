@@ -65,7 +65,7 @@ export const hydaspes = {
     const s = SCOUTS[T.told];
     if (s && g.time > s.t) { T.told++; say(s.say); if (s.look) g.events.push({ type: 'land', x: s.look.x, y: s.look.y }); }
     const hall = g.map.starts[0], near = (e, p) => Math.hypot(e.x - p.x, e.y - p.y) < 30;
-    if (!T.early && g.time > 200 && g.time < 560 && !g.ents.some((e) => !e.dead && e.owner === 0 && (e.type === 'elephant' || e.type === 'porus') && (near(e, OPPOSITE) || near(e, hall)))) {
+    if (!T.early && g.time > 200 && g.time < 560 && !g.active.some((e) => !e.dead && e.owner === 0 && (e.type === 'elephant' || e.type === 'porus') && (near(e, OPPOSITE) || near(e, hall)))) {
       T.early = true;
       for (const type in EARLY) put(g, type, 1, OPPOSITE.x, OPPOSITE.y, Math.max(1, Math.round(EARLY[type] * (HARD[g.difficulty] || 1))), 5);
       say('No elephant is left near the camp, and General Craterus has seen it. His first men are in the water!', true);
@@ -97,7 +97,7 @@ export const hydaspes = {
     mend(g);
 
     // everyone without an order goes for whatever of yours is nearest
-    const idle = mine(g, 1).filter((u) => !u.order && !u.fled), foes = g.ents.filter((e) => !e.dead && e.owner === 0 && e.type !== 'farm');
+    const idle = mine(g, 1).filter((u) => !u.order && !u.fled), foes = g.active.filter((e) => !e.dead && e.owner === 0 && e.type !== 'farm');
     for (const u of idle) {
       let best = null, bd = 1e9;
       for (const e of foes) { const d = Math.hypot(e.x - u.x, e.y - u.y) + (e.kind === 'unit' ? (e.type === 'villager' ? 5 : 0) : 7); if (d < bd) { bd = d; best = e; } }
@@ -107,7 +107,7 @@ export const hydaspes = {
     const king = hero(g, 'porus', 'King Porus');
     if (T.prince && !mine(g, 0, 'prince').length) { T.prince = false; say('The prince is wounded beside his chariot, and his men carry him back.', true); }
     if (!king) { T.end = 'porus'; g.over = 'defeat'; }
-    else if (!g.ents.some((e) => !e.dead && e.owner === 0 && e.type === 'town')) { T.end = 'camp'; g.over = 'defeat'; }
+    else if (!g.active.some((e) => !e.dead && e.owner === 0 && e.type === 'town')) { T.end = 'camp'; g.over = 'defeat'; }
     else if (T.last && mine(g, 1).filter((u) => !u.fled).length <= 2) g.over = 'victory';
   },
 
@@ -119,7 +119,7 @@ export const hydaspes = {
       w ? { text: `Next crossing in ${clock(Math.max(0, w.t - g.time))}${w.last && T.boats ? ', in front of the camp' : ''}`, bad: !!(w.last && T.boats) } : `Break the last attack: ${left} left`,
     ];
   },
-  risks: (g) => { const w = LANDINGS[g.task.next]; return [alive('Royal Hall', g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town')), w && { text: `Next crossing ${clock(Math.max(0, w.t - g.time))}` }]; },
+  risks: (g) => { const w = LANDINGS[g.task.next]; return [alive('Royal Hall', g.active.find((e) => !e.dead && e.owner === 0 && e.type === 'town')), w && { text: `Next crossing ${clock(Math.max(0, w.t - g.time))}` }]; },
   rings(g) { const T = g.task, w = LANDINGS[Math.max(0, T.next - 1)], at = T.next && mine(g, 1).some((u) => !u.fled) ? w.at : null; return [[UPSTREAM, 'Upper ford'], [MIDDLE, 'Middle ford'], [OPPOSITE, 'Ford at the camp']].map(([p, name]) => ({ x: p.x, y: p.y, r: 3, name, bad: p === at || (!!T.boats && p === OPPOSITE) })); },
   // How dark and wet it is, 0 to 1: the storm of the crossing blows over in the first minutes.
   storm(g) { return Math.max(0, Math.min(1, (260 - g.time) / 120)); },

@@ -9,7 +9,7 @@ const FEW = 4, WAIT = { easy: 40, standard: 70, hard: 90 }, SENDS = { easy: 1, s
 const strikes = (u) => !u.def.projectile && u.def.cls !== 'elephant' && u.def.cls !== 'gun';
 const free = (u) => !u.order || u.order.t === 'amove' || u.order.t === 'wait' || u.order.auto;
 const seen = (ai, u, r) => { const g = ai.g, out = []; g.forUnitsNear(u.x, u.y, r, (v) => { if (g.foe(v.owner, ai.owner) && !v.dead && !v.fled && !v.housed && far(u, v) <= r) out.push(v); }); return out; };
-const shooting = (ai) => ai.g.ents.filter((b) => b.kind === 'building' && b.built && !b.dead && b.def.atk && b.def.range && ai.g.foe(b.owner, ai.owner));
+const shooting = (ai) => ai.g.active.filter((b) => b.kind === 'building' && b.built && !b.dead && b.def.atk && b.def.range && ai.g.foe(b.owner, ai.owner));
 const under = (b, u, more = 0) => far(b, u) < b.def.range + (b.size || 2) / 2 + more;
 
 // Clearly too weak: those who stand against it, with the halls and towers that reach it, are worth more than twice as much.

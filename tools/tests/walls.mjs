@@ -20,7 +20,7 @@ for (const seed of seeds.length ? seeds : [1, 2, 3, 4]) {
     if (++n % 150 === 0) {
       if (!planned && ai.walls.ring) { planned = g.time; const seen = seenFrom(1); before = g.ents.filter((e) => e.kind === 'node' && e.res !== 'wood' && Math.hypot(e.x - s[1].x, e.y - s[1].y) < 26 && near(seen, e)).map((e) => e.id); }
       if (!shut && ai.walls.shut) shut = g.time;
-      if (shut) { const seen = seenFrom(1); for (const v of mine((e) => e.kind === 'unit')) { const ok = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => seen[Math.floor(v.y + b) * N + Math.floor(v.x + a)]); lockedFor.set(v.id, ok ? 0 : (lockedFor.get(v.id) || 0) + 5); most = Math.max(most, lockedFor.get(v.id)); } }
+      if (shut) { const seen = seenFrom(1); for (const v of mine((e) => e.kind === 'unit' && !e.def.boat)) { const ok = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => seen[Math.floor(v.y + b) * N + Math.floor(v.x + a)]); lockedFor.set(v.id, ok ? 0 : (lockedFor.get(v.id) || 0) + 5); most = Math.max(most, lockedFor.get(v.id)); } }
       for (const v of mine((e) => e.type === 'villager')) { people++; if (!v.order) idle++; }
     } } };
   step(2400, () => shut && g.time > shut + 240);

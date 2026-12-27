@@ -63,6 +63,6 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
   }
   await summon('pavankhind'); const g = new Game({ seed: 3, difficulty: 'easy', mission: 'pavankhind' }), us = men(g, 0), east = Math.max(...us.map((u) => u.x)); run(g, 6);
   ok('The Pass: the men have halted behind the pass and hold their ground', us.every((u) => u.firm) && /stands open/.test(lines(g)), lines(g)); for (let k = 0; k < 120 && !g.over; k++) run(g, 10); // until it is over
-  ok('The Pass: without an order nobody goes forward, and it is lost (Easy)', g.over === 'defeat' && Math.max(...men(g, 0).map((u) => u.x)) < east + 3, `${g.over}, ${g.task.end}, after ${Math.round(g.time)} s`);
+  ok('The Pass: without an order nobody goes forward, and it is not won (Easy)', g.over !== 'victory' && Math.max(...men(g, 0).map((u) => u.x)) < east + 3, `${g.over}, ${g.task.end}, after ${Math.round(g.time)} s`);
 }
 console.log(bad ? `${bad} faults` : 'all well'); process.exit(bad ? 1 : 0);

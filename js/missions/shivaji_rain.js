@@ -240,7 +240,7 @@ export const chakan = {
     GUNS.forEach(([x, y], k) => { const all = [...put(g, 'siegegun', 1, C + x, C + y), ...put(g, 'swordsman', 1, C + x + 2, C + y + 1, many(g, 3), 2), ...put(g, 'matchlockman', 1, C + x + 2, C + y - 1, many(g, 2), 2)]; station(all); all[0].dir = 4; });
     for (const [x, y] of [[-3, -2], [2, -3], [4, 2], [-5, 3]]) calm(raise(g, 'camp', 1, Math.round(LAGER.x) + x, Math.round(LAGER.y) + y));
     put(g, 'firangoji', 0, HEART.x + 3, HEART.y); put(g, 'mavala', 0, DOOR.x - 4, DOOR.y - 1, 14, 3); put(g, 'mavala', 0, TOWER.x - 5, TOWER.y + 6, 10, 3); put(g, 'matchlockman', 0, DOOR.x - 3, DOOR.y - 5, 10, 2); put(g, 'archer', 0, DOOR.x - 3, DOOR.y + 4, 8, 2);
-    g.task.n = soldiers(g, 0).length; for (const b of g.ents) if (b.kind === 'building') b.seen = true;
+    g.task.n = soldiers(g, 0).length; for (const b of g.active) if (b.kind === 'building') b.seen = true;
   },
   storm: wet,
 
@@ -252,7 +252,7 @@ export const chakan = {
 
     for (const u of foes) if (u.type === 'siegegun') { // each works at one piece of wall until it falls
       if (rain) { u.order = null; continue; } const t = u.order && u.order.t === 'attack' && g.byId.get(u.order.id); if (t && !t.dead && t.kind === 'building') continue;
-      let best = null, bd = u.def.range; for (const w of g.ents) if (w.owner === 0 && !w.dead && w.kind === 'building' && (w.type === 'wall' || w.def.door) && NEAR.some((p) => far(w, cell(p)) < 5)) { const d = g.dist(u, w); if (d < bd) { bd = d; best = w; } }
+      let best = null, bd = u.def.range; for (const w of g.active) if (w.owner === 0 && !w.dead && w.kind === 'building' && (w.type === 'wall' || w.def.door) && NEAR.some((p) => far(w, cell(p)) < 5)) { const d = g.dist(u, w); if (d < bd) { bd = d; best = w; } }
       if (best) g.cmdAttack([u], best); else g.cmdStop([u]);
     }
 
@@ -266,7 +266,7 @@ export const chakan = {
       if (T.dig > 0.86 && !T.fuse) { T.fuse = 1; say(g, 'It is quiet under the ground. They have stopped digging. Away from the tower!', true); ping(g, TOWER); }
       if (T.dig < 0.5) T.fuse = 0;
       if (T.dig >= 1) {
-        T.blown = g.time; for (const w of g.ents) if (w.owner === 0 && !w.dead && w.type === 'wall' && far(w, TOWER) < 3.6 && !INNER.some(([x, y]) => Math.floor(w.x) === C + x && Math.floor(w.y) === C + y)) g.kill(w);
+        T.blown = g.time; for (const w of g.active) if (w.owner === 0 && !w.dead && w.type === 'wall' && far(w, TOWER) < 3.6 && !INNER.some(([x, y]) => Math.floor(w.x) === C + x && Math.floor(w.y) === C + y)) g.kill(w);
         for (const u of us) if (far(u, TOWER) < 4) g.damage({ atk: 85, cls: 'gun' }, 1, null, u); g.events.push({ type: 'collapse', x: TOWER.x, y: TOWER.y, owner: 0, size: 4 }); ping(g, TOWER); say(g, 'The earth rises, and the tower with it! The corner of the fort lies open. Into the gap!', true); T.next = g.time + 4;
       }
     }
@@ -282,7 +282,7 @@ export const chakan = {
 
     // the storming parties
     if (g.time > T.next && g.time < END - 25) {
-      const gap = T.blown || g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead).length < 60, n = (6 + T.wave * 0.6) * (g.difficulty !== 'standard' ? 1 : T.ran ? 1.6 : 0.85) + (T.blown ? (g.difficulty === 'easy' ? 9 : 4) : 0), at = cell(T.blown || T.wave % 2 ? [54, 4] : [59, 24]); T.wave++; T.next = g.time + (T.blown ? 48 : 62);
+      const gap = T.blown || g.active.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead).length < 60, n = (6 + T.wave * 0.6) * (g.difficulty !== 'standard' ? 1 : T.ran ? 1.6 : 0.85) + (T.blown ? (g.difficulty === 'easy' ? 9 : 4) : 0), at = cell(T.blown || T.wave % 2 ? [54, 4] : [59, 24]); T.wave++; T.next = g.time + (T.blown ? 48 : 62);
       for (const [type, share] of [['swordsman', 0.62], ['spearman', 0.2], ['matchlockman', 0.18]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
       ping(g, at); say(g, T.blown ? 'They come into the gap!' : gap ? 'Their soldiers run for the broken wall.' : 'Their soldiers come for the gate, with axes and beams.', true);
     }

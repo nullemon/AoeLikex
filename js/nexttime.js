@@ -1,3 +1,4 @@
+import { free, advice } from './missions/goon.js';
 // After a defeat one line on the last page: "Next time: ...", chosen by what the battle was lost by (g.task.end, set in js/missions/). For every battle and every end that can come; tools/tests/nexttime.mjs
 // looks that none is without a line. A tip says what to do, where and with which button. Of a leader it speaks by name, never as "you".
 // A tip may be a function of g where the same end has several causes.
@@ -107,7 +108,7 @@ const OPEN = {
 export const causes = (id) => Object.keys(id ? TIPS[id] || {} : OPEN);
 const big = (s) => s[0].toUpperCase() + s.slice(1);
 export function nextTime(g) { // without the words "Next time:"
-  if (g.over !== 'defeat') return '';
+  if (g.over !== 'defeat') return ''; if (free(g) || g.task?.end === 'nobody') return big(advice(g));
   const own = g.mission && TIPS[g.mission.id], tip = g.mission ? own && (own[g.task.end] || Object.values(own)[0]) : OPEN[g.wonderWon ? 'wonder' : g.time < 720 ? 'early' : 'late'];
   return tip ? big(typeof tip === 'function' ? tip(g) : tip) : '';
 }

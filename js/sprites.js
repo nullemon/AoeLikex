@@ -10,7 +10,7 @@ import { PICS, aside, clearView } from './grove.js';
 import { TREES } from './trees.js';
 import { barred } from './kingdoms.js';
 import { FACES, navigable } from './dock.js';
-import { freshJson, freshImage, fresh, stamped } from './fresh.js';
+import { freshJson, freshImage, fresh, stamped, pic, hoard } from './fresh.js';
 
 // What a building is drawn as: a house of the enemy's camp may be drawn as a tent (js/missions/foecamp.js), and then whole, hurt, burning and fallen as that tent.
 export const kindOf = (e) => (!e.pitched || (!ROYAL && tentCourt(e)) ? e.type : typeof e.pitched === 'string' ? e.pitched : 'camp');
@@ -182,6 +182,8 @@ export class Sprites {
     q.used = this.now; q.asked = true;
     return q.s ? q : null;
   }
+  // The portraits of the leaders of this battle lie ready before anybody asks for them.
+  portraits(game) { return hoard([...new Set(game.ents.filter((e) => e.kind === 'unit' && BUSTS.has(e.type)).map((e) => `assets/busts/${e.type}.png`))]); }
   need(type) { let all = true; for (const f of this.sheetsOf(type)) if (!this.sheet(f)) all = false; return all; }
   // Can he be drawn now, in every pose? (Those whose pictures cannot be had are drawn as somebody else.)
   there(type) { return this.sheetsOf(type).every((f) => { const q = this.sheets.get(f); return q && (q.s || q.bad); }); }
@@ -362,7 +364,7 @@ export class Sprites {
     if (name === 'rot') { while (f < count - 1 && t >= ROT[f + 1]) f++; }
     else if (WORK[anim]) f = Math.floor((t / 1.1) * count) % count;
     else if (name.startsWith('idle') || name === 'guard' || name === 'aim') f = laden && name === 'idle' ? 0 : Math.floor(((t + id * 1.7) / ((times[name] || (name === 'guard' ? 1.2 : 2.8)) * (u && u.def && u.def.cls !== 'villager' ? 0.86 + (id % 7) * 0.05 : 1))) * count) % count; // nobody breathes in step with the others
-    else if (name === 'cast' || name === 'haul') f = Math.min(count - 1, Math.floor((t / NET[name === 'cast' ? 0 : 2]) * count));
+    else if ((name === 'cast' || name === 'haul') && anim !== 'walk') f = Math.min(count - 1, Math.floor((t / NET[name === 'cast' ? 0 : 2]) * count));
     else if (name === 'wind') f = Math.min(count - 1, Math.floor((t / times.wind) * count));
     else if (name === 'hurt') f = Math.min(count - 1, Math.floor((t / (times.hurt || 0.35)) * count));
     else if (name === 'land') f = Math.min(count - 1, Math.floor(t * count)); // a swimmer finds ground and wades out: t from 0 to 1 (js/boatview.js)
@@ -546,7 +548,7 @@ export class Sprites {
   // Square picture for buttons and the selection panel: people from the waist up, buildings on their own ground.
   beast() { return null; }
   icon(kind, type, owner = 0, age = this.ages[owner] || 1, wide = '') {
-    if (type === 'sangascars') type = 'sanga'; if (kind === 'unit' && BUSTS.has(type)) return stamped('assets/busts/' + type + '.png'); // the leaders have a portrait of their own (tools/blender/busts.py)
+    if (type === 'sangascars') type = 'sanga'; if (kind === 'unit' && BUSTS.has(type)) return pic('assets/busts/' + type + '.png'); // the leaders have a portrait of their own (tools/blender/busts.py)
     const key = kind + type + owner + (kind === 'building' ? 'a' + age : '') + wide;
     if (this.icons.has(key)) return this.icons.get(key);
     const S = wide ? 272 : 120, T = wide ? 88 : S, c = document.createElement('canvas'); // wide: a view across, for a button two tiles long

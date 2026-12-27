@@ -82,7 +82,7 @@ export const kalinga = {
   judge(g) {
     if (g.task.fell) { if (g.time > g.task.fell + 8) g.over = 'victory'; return; } // the hall burns, and nobody says a word
     const T = g.task, hard = SIEGE[g.difficulty] || 1, say = (text, bad) => g.events.push({ type: 'say', text, bad });
-    const camp = g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'), hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town' && !e.base);
+    const camp = g.active.find((e) => !e.dead && e.owner === 0 && e.type === 'town'), hall = g.active.find((e) => !e.dead && e.owner === 1 && e.type === 'town' && !e.base);
     const garrison = mine(g, 1).filter((u) => u.type !== 'villager' && !u.fled);
     if (!T.met && g.time > 4) { T.met = 1; say('Kalinga lies across the river, at the upper right. Every side has two gates, and those near the camp are guarded.'); }
     if (!T.wise && g.time > 25) { T.wise = 1; say('The city is stronger than this army. Let the villagers gather first, and train elephants for the gates.'); }
@@ -94,7 +94,7 @@ export const kalinga = {
     // new men for the city, from each building that still stands
     if (g.time > T.raiseAt && (T.stand === undefined || g.time > Math.max(T.fought || 0, T.standAt || 0) + 540)) { // once the streets are fought for, those who can still fight are in the three stands; but whoever does not come back for nine minutes finds new men on the way against his camp
       T.raiseAt = g.time + 30 / hard;
-      if (garrison.length < 30 * hard + 6 * Math.max(0, T.sallies - 6)) for (const b of g.ents.filter((e) => !e.dead && e.owner === 1 && MUSTER[e.type])) {
+      if (garrison.length < 30 * hard + 6 * Math.max(0, T.sallies - 6)) for (const b of g.active.filter((e) => !e.dead && e.owner === 1 && MUSTER[e.type])) {
         const kinds = MUSTER[b.type];
         if (b.type !== 'barracks' && T.raised % 3 !== { range: 0, stable: 1, elephantpen: 2 }[b.type]) continue;
         const u = g.spawn(b, kinds[Math.floor(T.raised / (b.type === 'barracks' ? 1 : 3)) % kinds.length]);
@@ -103,7 +103,7 @@ export const kalinga = {
       T.raised++;
     }
     // a sally against the camp
-    if (g.ents.some((u) => u.kind === 'unit' && !u.dead && u.type !== 'villager' && u.lastHit && g.time - u.lastHit < 3 && into(u))) T.fought = g.time; // when the streets were last fought in
+    if (g.active.some((u) => u.kind === 'unit' && !u.dead && u.type !== 'villager' && u.lastHit && g.time - u.lastHit < 3 && into(u))) T.fought = g.time; // when the streets were last fought in
     if (T.stand !== undefined && g.time < (T.fought || 0) + 120 && mine(g, 0).some((u) => u.type !== 'villager' && into(u))) T.sallyAt = Math.max(T.sallyAt, g.time + 60); // nobody leaves the city while there is fighting in its streets
     if (g.time > T.sallyAt && camp) {
       T.sallyAt = g.time + (SALLY[g.difficulty] || 200); T.sallies++;
@@ -143,7 +143,7 @@ export const kalinga = {
       T.breach = [Math.round(c[0] + ((mid - c[0]) / in_) * Math.max(0, Math.min(6, in_ - 5))), Math.round(c[1] + ((mid - c[1]) / in_) * Math.max(0, Math.min(6, in_ - 5)))]; T.stand = 0; T.standAt = g.time + 6;
     }
     const S = STANDS[T.stand]; hall.behind = !!S;
-    for (const b of g.ents) if (b.owner === 1 && !b.dead && (b === hall || (T.stand > 0 && b.type === 'tower'))) b.cooldown = 1e9; // their bowmen have come down into the streets: nobody is shot from a hall that he may not strike
+    for (const b of g.active) if (b.owner === 1 && !b.dead && (b === hall || (T.stand > 0 && b.type === 'tower'))) b.cooldown = 1e9; // their bowmen have come down into the streets: nobody is shot from a hall that he may not strike
     if (!S) return; const at = spotOf(T, T.stand);
     if (T.near !== T.stand && T.stand < 2 && !(g.time < T.standAt + 8) && own.some((u) => Math.hypot(u.x - hall.x, u.y - hall.y) < 6)) { T.near = T.stand; tell(g, `Nobody can take the Royal Hall while the people of the city still fight. First go to ${S.name}.`, false, at); }
     const come = (men, places, ring) => { let k = 0; for (const [type, n] of Object.entries(men)) for (let m = Math.max(1, Math.round(n * force)); m > 0; m--) { const q = places[k++ % places.length], [u] = put(g, type, 1, q.x, q.y); if (u) { u.stand = T.stand; u.post = { x: at.x + (k % 6) - 2.5, y: at.y + (Math.floor(k / 6) % 3) - 1 }; if (ring) g.cmdMove([u], u.post.x, u.post.y, true); } } };
@@ -160,15 +160,15 @@ export const kalinga = {
     if (!T.more && left <= T.whole * 0.4) { T.more = 1; come(S.more, T.doors, true); T.left = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled).length; T.whole = T.left; tell(g, S.next, true, at); return; }
     if (T.more && left === 0) {
       T.stand++; T.up = 0; T.standAt = g.time + (LULL[g.difficulty] || 40); tell(g, S.won, false, T.stand < STANDS.length ? spotOf(T, T.stand) : hall);
-      const camp = g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'), n = Math.min(FRESH[g.difficulty] || 0, Math.max(0, 34 - own.length)); // fresh men from the camp
+      const camp = g.active.find((e) => !e.dead && e.owner === 0 && e.type === 'town'), n = Math.min(FRESH[g.difficulty] || 0, Math.max(0, 34 - own.length)); // fresh men from the camp
       if (camp && n > 1 && T.stand < STANDS.length) { const from = { x: camp.x, y: camp.y - 8 }, men = [...put(g, 'spearman', 0, from.x, from.y, Math.ceil(n * 0.4)), ...put(g, 'swordsman', 0, from.x, from.y + 2, Math.round(n * 0.3)), ...put(g, 'archer', 0, from.x, from.y - 2, Math.floor(n * 0.3))]; const to = { x: X + T.breach[0], y: Y + T.breach[1] }; for (const u of men) { g.cmdMove([u], to.x, to.y, true); if (u.order) u.order.own = 1; } say(`${men.length} fresh men are on their way from the camp to the gate.`); }
     }
   },
-  rings: (g) => { const T = g.task, H = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town'); if (T.fell) return []; return T.stand === undefined || T.stand >= STANDS.length ? (H ? [{ x: H.x, y: H.y, r: 5, bad: true, name: 'Royal Hall' }] : []) : [{ ...spotOf(T, T.stand), r: 5, bad: !!T.up }]; },
+  rings: (g) => { const T = g.task, H = g.active.find((e) => !e.dead && e.owner === 1 && e.type === 'town'); if (T.fell) return []; return T.stand === undefined || T.stand >= STANDS.length ? (H ? [{ x: H.x, y: H.y, r: 5, bad: true, name: 'Royal Hall' }] : []) : [{ ...spotOf(T, T.stand), r: 5, bad: !!T.up }]; },
 
   tasks(g) {
     if (g.task.fell) return [`The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`];
-    const hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town' && !e.base), king = mine(g, 0, 'ashoka')[0];
+    const hall = g.active.find((e) => !e.dead && e.owner === 1 && e.type === 'town' && !e.base), king = mine(g, 0, 'ashoka')[0];
     return [
       ...STANDS.flatMap((S, k) => { const T = g.task; if (T.stand === undefined || k > T.stand) return []; const name = S.name.replace(/^the /, 'The ').replace(/^The R/, 'Before the R'); return [k < T.stand ? { text: `${name}: quiet`, done: true } : T.up ? { text: `${name}: ${T.left ?? T.whole} still stand`, bar: 1 - (T.left ?? T.whole) / Math.max(1, T.whole) } : `Gather your men, then go to ${S.name}`]; }),
       `Bring down the Royal Hall of Kalinga${hall && hall.hp < hall.maxHp ? ` (${Math.ceil((hall.hp / hall.maxHp) * 100)}%)` : ''}`,
@@ -177,7 +177,7 @@ export const kalinga = {
       `The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`,
     ];
   },
-  risks: (g) => { const C = g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'); return [alive('Samrat Ashoka', mine(g, 0, 'ashoka')[0]), alive('The Royal Hall', C)]; },
+  risks: (g) => { const C = g.active.find((e) => !e.dead && e.owner === 0 && e.type === 'town'); return [alive('Samrat Ashoka', mine(g, 0, 'ashoka')[0]), alive('The Royal Hall', C)]; },
 
   truth: `<b>What happened about 261 BCE:</b> Samrat Ashoka conquered Kalinga. In his 13th rock edict he had the cost cut into stone: 150,000 people carried off, 100,000 killed, and many more who died afterwards. Such round figures are disputed. What followed is rarer in a king’s inscription: “Beloved-of-the-Gods”, as he calls himself, “feels deep remorse for having conquered the Kalingas.” After it the empire stopped growing by war, though he kept a large army. The battlefield is presumed, not proven, to lie by the Daya river near Dhauli. The walled city now called Sisupalgarh stood nearby, and people went on living in it after the war.`,
   ending(g) {

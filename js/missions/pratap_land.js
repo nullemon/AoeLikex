@@ -27,7 +27,7 @@ export const begin = (g, task) => {
 };
 // Land the men of Mewar have known since they were children: it is on the map from the start, though not who stands on it now.
 export const know = (g, open) => { const N = g.map.size, seen = g.players[0].explored; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (g.map.inside(i, j) && (g.map.core || /* on the wide lands the hills of the old field too: dark, they lay like a black wedge in a known country */ open(i + 0.5 - O, j + 0.5 - O) < 3.5)) seen[j * N + i] = 1; };
-export const mapped = (g) => { for (const b of g.ents) if (b.kind === 'building') b.seen = true; }; // where their houses and walls are, any herdsman can tell
+export const mapped = (g) => { for (const b of g.active) if (b.kind === 'building') b.seen = true; }; // where their houses and walls are, any herdsman can tell
 export const cheer = (g, part) => { for (const u of soldiers(g, 0)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * part); }; // rest and food
 export const wounded = (g) => { // those who outlived the battle in truth do not die in it here: they are led away
   for (const u of mine(g, 0)) if (u.fled && u.def.hero && u.type !== 'pratap' && u.type !== 'amarsingh') { if (!u.gone) { u.gone = g.time + 4; say(g, `${u.def.name} is wounded and is led away.`); } else if (g.time > u.gone) leave(g, u); }

@@ -82,7 +82,7 @@ if (!AIPART) {
   const g2 = fresh(), s2 = g2.map.starts[0], c = { x: (s2.x + g2.map.starts[1].x) / 2, y: (s2.y + g2.map.starts[1].y) / 2 }, lk = put(g2, 'lookout', 0, c.x, c.y), hs = put(g2, 'house', 0, c.x + 5, c.y), man = g2.addUnit('swordsman', 1, lk.x + 1.5, lk.y + 0.2);
   ok('a soldier beside a watchtower and a house further off picks the house', g2.findEnemyNear(man, man.def.los) === hs); hs.dead = true; ok('and the watchtower when nothing else is there', g2.findEnemyNear(man, man.def.los) === lk);
   // a kingdom of watchtowers alone is beaten
-  const g3 = fresh(); for (const e of g3.ents) if (e.owner === 1 && e.kind !== 'node') e.dead = true; g3.ents = g3.ents.filter((e) => !e.dead); g3.players[1].pop = 0; put(g3, 'lookout', 1, g3.map.starts[1].x, g3.map.starts[1].y); g3.checkVictory(); ok('watchtowers alone do not keep a kingdom alive', g3.over === 'victory');
+  const g3 = fresh(); for (const e of g3.ents) if (e.owner === 1 && e.kind !== 'node') e.dead = true; g3.ents = g3.ents.filter((e) => !e.dead); g3.players[1].pop = 0; g3.again = 3; /* without a new town: js/again.js */ put(g3, 'lookout', 1, g3.map.starts[1].x, g3.map.starts[1].y); g3.checkVictory(); ok('watchtowers alone do not keep a kingdom alive', g3.over === 'victory');
 }
 // ---------------------------------------------------------------- the computer: houses for its people, a watchtower at the edge of its town
 if (AIPART) {

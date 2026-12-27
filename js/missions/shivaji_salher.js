@@ -29,7 +29,7 @@ export const salher = {
     // the wall across the ridge, with the gate of the fort; the rest is rock
     const gy = Math.round(M.Gate[1]) + 1; clear(g, (e) => (Math.abs(e.y - O - gy) < 2 && Math.abs(e.x - O - M.Gate[0]) < 9) || Math.hypot(e.x - O - M.Gate[0] - 1, e.y - O - gy - 3) < 4.5);
     if (g.canPlace(0, 'gate_x', O + Math.round(M.Gate[0]) - 2, O + gy, true)) g.addBuilding('gate_x', 0, O + Math.round(M.Gate[0]) - 2, O + gy, true); for (const d of [-1, 1]) for (let k = 0; k < 9; k++) { const x = Math.round(M.Gate[0]) + (d < 0 ? -3 - k : 2 + k); if (valley.open(x + 0.5, gy + 0.5) > 0.6 || !g.canPlace(0, 'wall', O + x, O + gy, true)) break; g.addBuilding('wall', 0, O + x, O + gy, true); } // on both sides as far as the rock
-    for (const e of g.ents) if (e.kind === 'building') calm(e); const at = [Math.round(FORT.x), Math.round(FORT.y)]; const hall = calm(raise(g, 'town', 0, at[0] - 2, at[1] - 3)); if (hall) hall.style = 2; const store = calm(raise(g, 'storehouse', 0, at[0] - 4, at[1] + 2)); if (store) store.style = 2;
+    for (const e of g.active) if (e.kind === 'building') calm(e); const at = [Math.round(FORT.x), Math.round(FORT.y)]; const hall = calm(raise(g, 'town', 0, at[0] - 2, at[1] - 3)); if (hall) hall.style = 2; const store = calm(raise(g, 'storehouse', 0, at[0] - 4, at[1] + 2)); if (store) store.style = 2;
     for (const [x, y] of TENTS) calm(raise(g, 'camp', 1, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
 
     const lead = (list, band) => { for (const u of list) u.band = band; return list; };

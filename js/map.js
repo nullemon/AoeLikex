@@ -76,6 +76,7 @@ export class GameMap {
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; if (out[k] > 1 && !lies(i, j, 3.6)) out[k] = 1; if (out[k] && !lies(i, j, 2.3)) out[k] = 0; } // a corner in which no boat could lie, whichever way it turns, is no water for boats
     return out;
   }
+  shifted() { this.trails = this.holes = null; this.changed = (this.changed || 0) + 1; } // whoever changes terrain or block by himself says so: ways may have opened or closed
   dry(x, y) { const i = Math.floor(x), j = Math.floor(y); return this.inside(i, j) && this.terrain[j * this.size + i] !== T_WATER; } // land or ford: no place for a hull
   aground(x, y) { const i = Math.floor(x), j = Math.floor(y); return this.inside(i, j) && (this.terrain[j * this.size + i] !== T_WATER || !!(this.afloat && this.shoal[j * this.size + i])); } // the same, and where animals lie in the water
   passableAt(x, y, who) { return this.passable(Math.floor(x), Math.floor(y), who); }
@@ -206,7 +207,7 @@ export class GameMap {
     for (const [name, x, y] of this.land.sights || []) { const m = /^kund([xy]?)_/.exec(name); if (!m) continue; const a = x + this.off, b = y + this.off, w = m[1] === 'x' ? 4 : m[1] ? 2 : 3, h = m[1] === 'y' ? 4 : m[1] ? 2 : 3; dry(a, b, 3.4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = Math.floor(a - w / 2 + 0.01) + i, q = Math.floor(b - h / 2 + 0.01) + j; this.setBlock(p, q, 1, 0, true); this.tank.add(this.idx(p, q)); } }
   }
   setBlock(tx, ty, size, id, on) {
-    this.trails = this.vain = null; // ways may have opened or closed
+    this.shifted();
     for (let j = ty; j < ty + size; j++) for (let i = tx; i < tx + size; i++) {
       if (!this.inside(i, j)) continue;
       const k = this.idx(i, j); if (this.terrain[k] === T_WATER) this.deep = null; // the water for boats is measured anew only when something changed in it
@@ -305,44 +306,48 @@ export class GameMap {
     if (exact && !breach && this.lineClear(sx, sy, exact.x, exact.y, who)) { this.reached = true; return [exact]; } // straight on: nothing to search
     const band = this.steep && !breach && exact ? this.join(sx, sy, exact, who, tight) : null;
     if (band) return this.pull(sx, sy, band, who);
-    if (!breach) for (const q of this.vain || []) if (q.who === who && q.tight === tight && q.x === rx0 && q.y === ry0 && q.x1 === rx1 && q.y1 === ry1 && this.now - q.t < 3 && Math.hypot(q.sx - sx, q.sy - sy) < 12 && this.lineClear(sx, sy, q.sx, q.sy, who)) { // a comrade has just searched the whole land for this and found no way in: straight to the place nearest to it, where he goes too
-      const way = this.seek(sx, sy, q.end, who, null, tight); this.reached = false; return way;
+    // Is there a way at all? The areas of the land know it at once, for the whole troop. If not, he goes to the place nearest to the goal that can be reached.
+    const area = this.areas(who, tight, breach ? foe : null), home = area[sj * N + si]; let there = false;
+    for (let j = Math.max(0, ry0); j <= ry1 && j < N && !there; j++) for (let i = Math.max(0, rx0); i <= rx1 && i < N; i++) if (area[j * N + i] === home) { there = true; break; }
+    if (!there && home) {
+      if (breach) return 0;
+      const end = this.nearestIn(area, home, rx0, ry0, rx1, ry1, si, sj); if (!end) return [];
+      const way = this.seek(sx, sy, { x: end[0] + 0.5, y: end[1] + 0.5 }, who, null, tight); this.reached = false; return way;
     }
+    const part = breach && exact ? this.areas(who, tight, null)[ry0 * N + rx0] : 0; // on which side of the walls the goal lies
+    if (breach) for (const q of this.holes || []) if (q.who === who && q.tight === tight && q.home === home && (exact && q.exact ? Math.hypot(q.x - rx0, q.y - ry0) < 6 && q.part === part : q.x === rx0 && q.y === ry0 && q.x1 === rx1 && q.y1 === ry1) && Math.abs(this.now - q.t) < 3 && Math.hypot(q.sx - sx, q.sy - sy) < 6) { this.reached = q.reached; return q.first; } // a comrade beside him has just looked for the weakest place
     const run = ++this._run, g = this._g, parent = this._parent, stamp = this._stamp, closed = this._closed;
-    const heap = [], hf = [], most = this.steep ? Math.max(7000, 1.6 * (tight ? this.old.W * this.old.H : this.W * this.H)) : 7000; // round real hills the way can be long
+    const most = this.steep ? Math.max(7000, 1.6 * (tight ? this.old.W * this.old.H : this.W * this.H)) : 7000; // round real hills the way can be long
     const known = this._known ??= new Int32Array(N * N), open = (i, j) => { // each tile is asked about by all its neighbours, but looked at only once
       if (i < 0 || j < 0 || i >= N || j >= N) return false; const k = j * N + i, was = known[k]; if (was === run) return true; if (was === -run) return false;
       const yes = (!core || !!core[k]) && (this.passable(i, j, who) || (!!breach && this.inside(i, j) && !!foe(k))); known[k] = yes ? run : -run; return yes;
     };
+    let heap = this._heap ??= new Int32Array(4096), hf = this._hf ??= new Float64Array(4096), len = 0;
     const push = (k, f) => {
-      let n = heap.length; heap.push(k); hf.push(f);
-      while (n > 0) {
-        const p = (n - 1) >> 1;
-        if (hf[p] <= f) break;
-        heap[n] = heap[p]; hf[n] = hf[p]; n = p;
-      }
+      if (len === heap.length) { const a = new Int32Array(len * 2), b = new Float64Array(len * 2); a.set(heap); b.set(hf); heap = this._heap = a; hf = this._hf = b; }
+      let n = len++;
+      while (n > 0) { const p = (n - 1) >> 1; if (hf[p] <= f) break; heap[n] = heap[p]; hf[n] = hf[p]; n = p; }
       heap[n] = k; hf[n] = f;
     };
     const pop = () => {
-      const top = heap[0], lk = heap.pop(), lf = hf.pop(), len = heap.length;
+      const top = heap[0], lk = heap[--len], lf = hf[len];
       if (len > 0) {
         let n = 0;
-        for (;;) {
-          let c = 2 * n + 1;
-          if (c >= len) break;
-          if (c + 1 < len && hf[c + 1] < hf[c]) c++;
-          if (hf[c] >= lf) break;
-          heap[n] = heap[c]; hf[n] = hf[c]; n = c;
-        }
+        for (;;) { let c = 2 * n + 1; if (c >= len) break; if (c + 1 < len && hf[c + 1] < hf[c]) c++; if (hf[c] >= lf) break; heap[n] = heap[c]; hf[n] = hf[c]; n = c; }
         heap[n] = lk; hf[n] = lf;
       }
       return top;
+    };
+    const step = (nk, k, i, j, by) => { // onto a neighbour
+      if (closed[nk] === run) return;
+      const ng = g[k] + by + (breach && !this.passable(i, j, who) ? breach(this.occ[nk]) : 0);
+      if (stamp[nk] !== run || ng < g[nk]) { g[nk] = ng; parent[nk] = k; stamp[nk] = run; push(nk, ng + h(i, j)); }
     };
     const sk = sj * N + si;
     g[sk] = 0; parent[sk] = -1; stamp[sk] = run;
     push(sk, h(si, sj));
     let bestK = sk, bestH = h(si, sj), found = -1, expanded = 0;
-    while (heap.length) {
+    while (len) {
       const k = pop();
       if (closed[k] === run) continue;
       closed[k] = run;
@@ -351,21 +356,15 @@ export class GameMap {
       if (hk < bestH) { bestH = hk; bestK = k; }
       if (++expanded > most) break;
       const west = open(i - 1, j), east = open(i + 1, j), north = open(i, j - 1), south = open(i, j + 1);
-      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-        if (di && dj ? !(di < 0 ? west : east) || !(dj < 0 ? north : south) : di ? !(di < 0 ? west : east) : dj ? !(dj < 0 ? north : south) : true) continue;
-        const ni = i + di, nj = j + dj, nk = nj * N + ni;
-        if (closed[nk] === run || (di && dj && !open(ni, nj))) continue;
-        const ng = g[k] + (di && dj ? 1.414 : 1) + (breach && !this.passable(ni, nj, who) ? breach(this.occ[nk]) : 0);
-        if (stamp[nk] !== run || ng < g[nk]) {
-          g[nk] = ng; parent[nk] = k; stamp[nk] = run;
-          push(nk, ng + h(ni, nj));
-        }
-      }
+      if (north) { if (west && open(i - 1, j - 1)) step(k - N - 1, k, i - 1, j - 1, 1.414); step(k - N, k, i, j - 1, 1); if (east && open(i + 1, j - 1)) step(k - N + 1, k, i + 1, j - 1, 1.414); }
+      if (west) step(k - 1, k, i - 1, j, 1); if (east) step(k + 1, k, i + 1, j, 1);
+      if (south) { if (west && open(i - 1, j + 1)) step(k + N - 1, k, i - 1, j + 1, 1.414); step(k + N, k, i, j + 1, 1); if (east && open(i + 1, j + 1)) step(k + N + 1, k, i + 1, j + 1, 1.414); }
     }
-    this.reached = found >= 0;
+    this.work = (this.work || 0) + expanded; this.reached = found >= 0;
     if (breach) {
       let first = 0;
       if (found >= 0) for (let k = found; k !== -1; k = parent[k]) if (!this.passable(k % N, Math.floor(k / N), who)) first = this.occ[k];
+      (this.holes ??= []).unshift({ who, tight, sx, sy, home, part, exact: !!exact, x: rx0, y: ry0, x1: rx1, y1: ry1, first, reached: this.reached, t: this.now }); this.holes.length = Math.min(12, this.holes.length);
       return first;
     }
     const end = found >= 0 ? found : bestK;
@@ -373,9 +372,32 @@ export class GameMap {
     for (let k = end; k !== -1; k = parent[k]) pts.push({ x: (k % N) + 0.5, y: Math.floor(k / N) + 0.5 });
     pts.reverse();
     if (found >= 0 && exact) pts[pts.length - 1] = exact;
-    if (found < 0 && expanded > 1500) { (this.vain ??= []).unshift({ who, tight, sx, sy, x: rx0, y: ry0, x1: rx1, y1: ry1, end: pts[pts.length - 1], t: this.now }); this.vain.length = Math.min(8, this.vain.length); }
     if (this.steep && exact && pts.length > 12) { (this.trails ??= []).unshift({ who, tight, pts, x: exact.x, y: exact.y, all: found >= 0 }); this.trails.length = Math.min(6, this.trails.length); }
     return this.pull(sx, sy, pts, who);
+  }
+  // The connected areas of the land for one side (who): every tile that can be walked on has the number of its area, from 1 on; from one tile to another there is a way only if the numbers are the same.
+  // Laid out when first asked for, and anew when something was set up or fell (setBlock counts it in `changed`), at most three times a second.
+  // foe: buildings of the other side count as open ground (for whoever breaks through).
+  areas(who, tight, foe) {
+    const N = this.size, key = `${who}${tight ? 't' : ''}${foe ? 'b' : ''}`, now = this.now, at = this.changed || 0; let a = (this.zones ??= new Map()).get(key);
+    if (a && now >= a.t && now - a.t < 20 && (a.at === at || (now > a.t && now - a.t < 0.3))) return a.tiles;
+    if (!a) this.zones.set(key, a = { tiles: new Uint16Array(N * N) });
+    a.t = now; a.at = at; const L = a.tiles, core = tight ? this.core : null, row = this._row ??= new Int32Array(N * N), { terrain, block, side } = this, deep = who >= 100 ? this.afloat : null, least = who >= 200 ? 2 : 1, simple = !deep && !this.pals, out = this.out; let n = 0;
+    for (let k = 0; k < N * N; k++) { // 65535: open ground without a number yet
+      const yes = simple ? (terrain[k] !== T_WATER && (block[k] === 0 || side[k] === who + 9)) || (!!foe && side[k] > 0 && !out[k] && (side[k] & 7) !== who + 1) : deep ? deep[k] >= least : this.passable(k % N, (k / N) | 0, who) || (!!foe && !this.out[k] && !!foe(k)); L[k] = yes && (!core || core[k]) ? 65535 : 0;
+    }
+    for (let s = 0; s < N * N; s++) {
+      if (L[s] !== 65535) continue; if (n < 65534) n++; let q = 0, end = 1; row[0] = s; L[s] = n;
+      while (q < end) { const k = row[q++], i = k % N; if (i > 0 && L[k - 1] === 65535) { L[k - 1] = n; row[end++] = k - 1; } if (i < N - 1 && L[k + 1] === 65535) { L[k + 1] = n; row[end++] = k + 1; } if (k >= N && L[k - N] === 65535) { L[k - N] = n; row[end++] = k - N; } if (k + N < N * N && L[k + N] === 65535) { L[k + N] = n; row[end++] = k + N; } }
+    }
+    return L;
+  }
+  // The tile of that area nearest to a rectangle, and among equals the one nearest to (si, sj). The same for everybody who asks within a few seconds from the same area.
+  nearestIn(area, home, x0, y0, x1, y1, si, sj) {
+    const N = this.size; let best = null, low = 1e9, near = 1e9;
+    const look = (i, j) => { if (i < 0 || j < 0 || i >= N || j >= N || area[j * N + i] !== home) return; const dx = i < x0 ? x0 - i : i > x1 ? i - x1 : 0, dy = j < y0 ? y0 - j : j > y1 ? j - y1 : 0, d = Math.max(dx, dy) + 0.414 * Math.min(dx, dy); if (d > low) return; const e = Math.hypot(i - si, j - sj); if (d < low || e < near) { low = d; near = e; best = [i, j]; } };
+    for (let r = 1; r < N && r <= low; r++) { for (let i = x0 - r; i <= x1 + r; i++) { look(i, y0 - r); look(i, y1 + r); } for (let j = y0 - r + 1; j < y1 + r; j++) { look(x0 - r, j); look(x1 + r, j); } }
+    return best;
   }
   // In hill country a troop goes round by the same pass: whoever starts and ends close to somebody who has just found his way follows him, instead of searching the hills again.
   // Gives the way as a list of tiles, or null. (The six last ways are remembered until something is built or falls.)

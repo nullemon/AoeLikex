@@ -33,7 +33,7 @@ export const purandar1665 = {
     });
     put(g, 'murarbaji', 0, GATE.x, GATE.y + 2); put(g, 'mavala', 0, GATE.x, GATE.y + 3, 22, 6); put(g, 'archer', 0, GATE.x - 5, GATE.y + 2, 6, 3); put(g, 'matchlockman', 0, GATE.x + 3, GATE.y + 2, 6, 3);
     for (const u of [...put(g, 'mavala', 0, HEART.x - 1, HEART.y - 1, 10, 5), ...put(g, 'archer', 0, HEART.x - 1, HEART.y + 1, 4, 4)]) u.vajra = 1;
-    g.task.n = soldiers(g, 0).length; g.task.wall = g.ents.filter((e) => e.type === 'wall' && e.y > O + 73).length; mapped(g);
+    g.task.n = soldiers(g, 0).length; g.task.wall = g.active.filter((e) => e.type === 'wall' && e.y > O + 73).length; mapped(g);
     hillstone(g); homes(g, [['cistern', 47, 87], ['house', 47, 81], ['house', 62, 88], ['house', 65, 87]]);
   },
 
@@ -64,7 +64,7 @@ export const purandar1665 = {
       if (u.nail > NAILING) { u.nailed = g.time + DUMB; u.nail = 0; T.nails = (T.nails || 0) + 1; if (T.nails === 2) { T.next = Math.max(T.next, g.time + 85); } ping(g, u); fresh++; }
       if (nailed || by) { u.order = null; u.cooldown = Math.max(u.cooldown, 1.5); continue; }
       const t = u.order && u.order.t === 'attack' && g.byId.get(u.order.id); if (t && !t.dead && t.kind === 'building') continue;
-      let best = null, bd = u.def.range; for (const w of g.ents) if (w.owner === 0 && !w.dead && !(w.fled && T.small === 0 && w.y < SMALL.y1 + 2) && w.kind === 'building' && (w.type === 'wall' || w.def.door) && (T.small ? w.y < SMALL.y0 + 1.5 : NEAR.some((p) => far(w, cell(p)) < 3.5))) { const d = g.dist(u, w); if (d < bd) { bd = d; best = w; } }
+      let best = null, bd = u.def.range; for (const w of g.active) if (w.owner === 0 && !w.dead && !(w.fled && T.small === 0 && w.y < SMALL.y1 + 2) && w.kind === 'building' && (w.type === 'wall' || w.def.door) && (T.small ? w.y < SMALL.y0 + 1.5 : NEAR.some((p) => far(w, cell(p)) < 3.5))) { const d = g.dist(u, w); if (d < bd) { bd = d; best = w; } }
       if (best) g.cmdAttack([u], best); else g.cmdStop([u]);
     }
     if (fresh) { const n = guns.filter((v) => v.nailed > g.time).length; say(g, n > 2 ? 'No gun can fire now! For a while nobody will attack. Back behind the wall!' : n > 1 ? 'The second gun cannot fire now! For a while they will not dare to attack.' : 'A nail in the small hole where it is lit, and the gun cannot fire!'); }
@@ -84,13 +84,13 @@ export const purandar1665 = {
 
     // the storms
     if (g.time > T.next && g.time < END - 28) {
-      const gaps = Math.max(0, T.wall - g.ents.filter((e) => e.type === 'wall' && !e.dead && e.owner === 0 && e.y > O + 73).length); // the more of the wall lies in the ditch, the more men can come at once
+      const gaps = Math.max(0, T.wall - g.active.filter((e) => e.type === 'wall' && !e.dead && e.owner === 0 && e.y > O + 73).length); // the more of the wall lies in the ditch, the more men can come at once
       const help = !T.small && !T.help && g.time > END * 0.6, n = T.small ? 6 + T.wave * 2.4 : (g.difficulty === 'hard' ? 4.6 : 5.1) + (T.sortie || g.time < END * 0.5 ? 0 : 3) + gaps * ({ easy: 2.8, hard: 1.3 }[g.difficulty] || 1.35), at = T.small ? cell([53, 6]) : SADDLE; T.next = g.time + (T.small ? 34 : 58); // nobody has troubled their guns: more men are free for the storm
       if (help) { T.help = 1; say(g, 'The Maharaj’s riders came in the night but could not reach us. The enemy is tired, and nobody attacks today.'); }
       else {
         T.wave++; for (const [type, share] of [['swordsman', 0.6], ['spearman', 0.2], ['matchlockman', 0.2]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
         if (T.sortie) for (const u of guns) if (crew(u) < 2) for (const v of put(g, 'swordsman', 1, at.x, at.y, many(g, 2), 2)) { v.crew = u.gun; v.post = { x: u.post.x - 1 + v.id % 3, y: u.post.y - 1.5 }; }
-        ping(g, at); say(g, T.small ? 'They climb towards Vajragad!' : g.ents.some((e) => e.type === 'wall' && !e.dead && e.owner === 0 && NEAR.some((p) => far(e, cell(p)) < 1)) ? 'Their soldiers come along the ridge to the wall.' : 'They come into the gap!', true);
+        ping(g, at); say(g, T.small ? 'They climb towards Vajragad!' : g.active.some((e) => e.type === 'wall' && !e.dead && e.owner === 0 && NEAR.some((p) => far(e, cell(p)) < 1)) ? 'Their soldiers come along the ridge to the wall.' : 'They come into the gap!', true);
       }
     }
     const small = T.small && us.find((u) => inside(SMALL, u)); hunt(g, foes.filter((u) => u.storm), small || null, 14); guard(g, foes.filter((u) => (u.crew || u.guard) && !dazed), 8);

@@ -6,12 +6,12 @@ const HOMES = new Set(['camp', 'house', 'barracks', 'stable', 'range']), far = (
 
 export function walkIn(g, first, how) {
   if (g.over) return; const H = how === true ? {} : how, vis = g.players[0].visible, N = g.map.size, at = (u) => Math.floor(u.y) * N + Math.floor(u.x);
-  const fresh = g.ents.filter((u) => u.kind === 'unit' && u.id >= first && !u.dead && !u.fled && u.type !== 'villager' && !(H.skip || []).includes(u.type)); if (!fresh.some((u) => vis[at(u)] === 1)) return;
-  const taken = new Set(), foes = g.ents.filter((u) => u.kind === 'unit' && !u.dead && u.id < first && u.type !== 'villager');
+  const fresh = g.active.filter((u) => u.kind === 'unit' && u.id >= first && !u.dead && !u.fled && u.type !== 'villager' && !(H.skip || []).includes(u.type)); if (!fresh.some((u) => vis[at(u)] === 1)) return;
+  const taken = new Set(), foes = g.active.filter((u) => u.kind === 'unit' && !u.dead && u.id < first && u.type !== 'villager');
   for (const side of [0, 1]) for (const group of [...heaps(fresh.filter((u) => u.owner === side && !big(u))), ...heaps(fresh.filter((u) => u.owner === side && big(u)))]) {
     const mid = { x: group.reduce((s, u) => s + u.x, 0) / group.length, y: group.reduce((s, u) => s + u.y, 0) / group.length }; if (!group.some((u) => vis[at(u)] === 1)) continue;
     // out of the tents and houses beside them, as long as no enemy stands among these
-    const homes = big(group[0]) ? [] : g.ents.filter((b) => b.kind === 'building' && !b.dead && b.built && HOMES.has(b.type) && (b.owner === side || b.calm) && far(b, mid) < (H.tents ?? 9) && !foes.some((u) => u.owner !== side && far(u, b) < 6)).sort((a, b) => far(a, mid) - far(b, mid)).slice(0, 4);
+    const homes = big(group[0]) ? [] : g.active.filter((b) => b.kind === 'building' && !b.dead && b.built && HOMES.has(b.type) && (b.owner === side || b.calm) && far(b, mid) < (H.tents ?? 9) && !foes.some((u) => u.owner !== side && far(u, b) < 6)).sort((a, b) => far(a, mid) - far(b, mid)).slice(0, 4);
     const free = (i, j, k) => g.map.passable(i, j, side) && !taken.has(k); let spots = [];
     if (homes.length) {
       const rings = homes.map((b) => { const r = Math.ceil(b.size / 2) + 1, list = []; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) >= r - 1) { const x = Math.floor(b.x) + i, y = Math.floor(b.y) + j; if (free(x, y, y * N + x)) list.push([x, y]); } return list; });

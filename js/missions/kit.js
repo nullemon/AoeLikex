@@ -28,9 +28,9 @@ export const clear = (g, away) => { // open ground where the battle needs it
   g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; });
 };
 export const mend = (g) => { // heroes of the player recover when left alone
-  for (const u of g.ents) if (u.def.hero && !u.dead && u.owner === 0 && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + 2);
+  for (const u of g.active) if (u.def.hero && !u.dead && u.owner === 0 && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + 2);
 };
-export const mine = (g, o, type) => g.ents.filter((e) => !e.dead && !e.base && e.kind === 'unit' && e.owner === o && (!type || e.type === type)); // base: the people of the enemy's camp (js/missions/foecamp.js), whom no battle counts
+export const mine = (g, o, type) => g.active.filter((e) => !e.dead && !e.base && e.kind === 'unit' && e.owner === o && (!type || e.type === type)); // base: the people of the enemy's camp (js/missions/foecamp.js), whom no battle counts
 export const clock = (s) => (s < 0 ? '0:00' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
 // Has the player ever given his men an order? Men who fight by themselves do not count (order.auto), nor villagers, nor those whom the battle itself sends about (late). Some battles are not won before.
 // A battle that uses this asks it at the top of judge(g), in every step from the beginning: an order that has been carried out is not seen any more.
@@ -162,11 +162,16 @@ export function retreat(g, key, { to, r = 4, need = 1, who = [] }) {
 export const strength = (u) => { if (!u) return 0; const low = u.def.flees === true ? 0.25 : u.def.flees || 0; return Math.max(0, (u.hp / u.maxHp - low) / (1 - low)); };
 // A wounded leader without an order steps back from whoever is near: a few steps to open ground on the side of their own men, at most WAY from where they stood. An order to attack, to march or to go somewhere is obeyed.
 const NEAR = 7, WAY = 13, WORN = 12; // WORN: so many times without one soldier of their own near
+// Nobody of their own men is near a wounded leader: he or she goes back to the village without being told, where the houses and the people are.
+function goHome(g, u) {
+  if (!g.task.village) return false; const h = g.ents.find((e) => e.kind === 'building' && e.owner === 0 && e.type === 'town' && !e.dead && !e.fled); if (!h || far(h, u) < 14 || far(h, u) > 90) return false;
+  u.order = { t: 'move', x: h.x, y: h.y + 4.5, auto: true }; u.path = null; u.swing = null; u.stay = { x: h.x, y: h.y + 4.5 }; say(g, `${u.def.name} stands alone and goes back to the village.`, true, u); return true;
+}
 function stepBack(g, u) {
   const o = u.order; if (u.def.boat || u.swim || u.housed || (o && !o.auto)) { u.ground = null; return; }
-  const from = u.ground ||= { x: u.x, y: u.y }, foes = g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner !== u.owner && e.def.atk > 0 && (!e.fled || e.def.cls === 'gun') && far(e, u) < Math.max(NEAR, e.def.range + 1.5)), least = (p) => foes.reduce((a, e) => Math.min(a, far(e, p)), 14);
+  const from = u.ground ||= { x: u.x, y: u.y }, foes = g.active.filter((e) => e.kind === 'unit' && !e.dead && e.owner !== u.owner && e.def.atk > 0 && (!e.fled || e.def.cls === 'gun') && far(e, u) < Math.max(NEAR, e.def.range + 1.5)), least = (p) => foes.reduce((a, e) => Math.min(a, far(e, p)), 14);
   if (!foes.length || (o && o.t === 'move' && least(o) > 5)) return;
-  const own = mine(g, 0).filter((e) => e !== u && e.def.cls !== 'villager' && far(e, u) < 22); if (own.some((e) => !e.def.hero)) u.worn = 0; else if ((u.worn = (u.worn || 0) + 1) > WORN) return; // nobody is left to fall back on: not for ever round and round
+  const own = mine(g, 0).filter((e) => e !== u && e.def.cls !== 'villager' && far(e, u) < 22); if (own.some((e) => !e.def.hero)) u.worn = 0; else if (goHome(g, u)) return; else if ((u.worn = (u.worn || 0) + 1) > WORN) return; // nobody is left to fall back on: not for ever round and round
   const mid = own.length ? { x: own.reduce((a, e) => a + e.x, 0) / own.length, y: own.reduce((a, e) => a + e.y, 0) / own.length } : u, worth = (p) => least(p) - far(p, mid) * 0.3;
   let best = null, most = worth(u) + 1; for (const r of [8, 5]) for (let k = 0; k < 16; k++) { const p = { x: u.x + Math.cos(k * Math.PI / 8) * r, y: u.y + Math.sin(k * Math.PI / 8) * r }; if (far(p, from) > WAY || !g.map.passableAt(p.x, p.y) || !g.map.lineClear(u.x, u.y, p.x, p.y)) continue; const w = worth(p); if (w > most) { most = w; best = p; } }
   if (best) { u.order = { t: 'move', x: best.x, y: best.y, auto: true }; u.path = null; u.swing = null; u.stay = { ...best }; }
@@ -177,7 +182,7 @@ export const rankOf = (name) => { const w = name.split(' '), r = RANKS.find((q) 
 // Notes a leader of the player for the small picture with the bar of life (js/leader.js) and for the last page. u: him or her now, or null.
 export function lead(g, type, name, u) {
   const all = (g.task.leaders ||= []), l = all.find((q) => q.type === type) || (all.push({ type, name, id: 0, now: 1 }), all.at(-1));
-  l.name = name; if (u) { l.id = u.id; l.now = strength(u); l.out = 0; } else if (!l.away) { l.now = 0; l.out = 1; } // away: carried off by the plan of the battle, not beaten
+  l.name = name; if (u) { l.id = u.id; l.now = strength(u); l.low = Math.min(l.low ?? 1, l.now); l.out = 0; } else if (!l.away) { l.now = 0; l.out = 1; } // away: carried off by the plan of the battle, not beaten
   return l;
 }
 // The two signs before it is too late, at 60 and at 30 of 100, each with a ring on the ground and the small map. soft: the battle can go on without this leader. Gives true while the leader is wounded.
@@ -190,7 +195,7 @@ export function signs(g, type, name, u, soft) {
 // The leader of the campaign: the two signs, and wounded, a leader steps back without being told. Gives the leader, or null when the battle has lost them.
 export function hero(g, type, name, soft) {
   const u = mine(g, 0, type).find(lives) || null; if (u) u.crown = 1; // left alone the leader stays near one place (js/game.js, tied)
-  if (signs(g, type, name, u, soft)) stepBack(g, u); else if (u) u.ground = null; return u;
+  if (signs(g, type, name, u, soft)) stepBack(g, u); else if (u) { u.ground = null; if (strength(u) < 0.85 && (!u.order || u.order.auto) && !u.housed && !u.def.boat && !u.swim && g.time - (u.lastHit ?? -99) < 5 && !mine(g, 0).some((e) => e !== u && !e.def.hero && e.type !== 'villager' && far(e, u) < 14)) goHome(g, u); } return u;
 }
 // What can lose the battle, in few words, for risks(g) of a battle: the phone shows these under its first task. more: tasks(g) does not say it, so the computer shows it too. bad: near now
 export const alive = (name, u) => u && { text: `${name} ${Math.ceil((u.def.hero ? strength(u) : u.hp / u.maxHp) * 100)}%`, bad: (u.def.hero ? strength(u) : u.hp / u.maxHp) < 0.6 };

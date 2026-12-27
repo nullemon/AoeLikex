@@ -121,7 +121,7 @@ export const umrani = {
 
   // ---- ten months later
   nesari(g, T) {
-    const left = soldiers(g, 0).filter((u) => !u.def.hero).length, slain = T.choice === 'fight' ? Math.max(0, T.host - (T.off || 0)) : 0; for (const u of g.ents) if (u.kind === 'unit' && !u.dead) leave(g, u); g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; });
+    const left = soldiers(g, 0).filter((u) => !u.def.hero).length, slain = T.choice === 'fight' ? Math.max(0, T.host - (T.off || 0)) : 0; for (const u of g.active) if (u.kind === 'unit' && !u.dead) leave(g, u); g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; });
     T.part = 3; T.t0 = g.time; T.wave = 0; T.gone = 0; T.passed = 0; T.k = T.choice === 'truce' ? 1.08 : Math.max(0.72, 1 - slain * 0.012); // let go in peace he comes with all his strength; after the fight at sunset with less
     know(g, (x, y) => (x + y < 104 ? country.open(x, y) / 2 : 9)); 
     put(g, 'hambirrao', 0, ARMY.x, ARMY.y); put(g, 'anandrao', 0, ARMY.x + 2, ARMY.y - 2); put(g, 'marathahorse', 0, ARMY.x + 1, ARMY.y + 1, 16 + Math.min(22, left), 6); put(g, 'mavala', 0, ARMY.x - 3, ARMY.y + 4, g.difficulty === 'hard' ? 17 : 14, 5); put(g, 'archer', 0, ARMY.x + 4, ARMY.y - 5, 8, 4);

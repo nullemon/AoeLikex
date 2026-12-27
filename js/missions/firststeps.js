@@ -7,8 +7,8 @@ import { BUILDINGS, UNITS, nameOf } from '../data.js';
 
 const LAND = 'godavari', SIZE = 161, MEN = 3, WOOD = 10, ROBBERS = 4;
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), touch = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const folk = (g) => mine(g, 0, 'villager'), spears = (g) => mine(g, 0, 'spearman'), foes = (g) => mine(g, 1).filter((u) => !u.fled), hall = (g) => g.ents.find((e) => e.type === 'town' && e.owner === 0 && !e.dead);
-const own = (g, type, built) => g.ents.find((e) => e.kind === 'building' && e.type === type && e.owner === 0 && !e.dead && e.id !== g.task.old && (!built || e.built));
+const folk = (g) => mine(g, 0, 'villager'), spears = (g) => mine(g, 0, 'spearman'), foes = (g) => mine(g, 1).filter((u) => !u.fled), hall = (g) => g.active.find((e) => e.type === 'town' && e.owner === 0 && !e.dead);
+const own = (g, type, built) => g.active.find((e) => e.kind === 'building' && e.type === type && e.owner === 0 && !e.dead && e.id !== g.task.old && (!built || e.built));
 const working = (g, b) => folk(g).some((u) => u.order && u.order.t === 'build' && u.order.id === b.id);
 const tree = (g, type) => { const h = (type === 'berry' && own(g, 'mill')) || hall(g) || g.task.home; let best = null, bd = 1e9; for (const e of g.ents) if (e.type === type && e.kind === 'node' && !e.dead) { const d = far(e, h) + (type === 'tree' && e.x + e.y < h.x + h.y + 2 ? 14 : 0); /* not one that hides behind the hall */ if (d < bd) { bd = d; best = e; } } return best; };
 const task = (u) => (u.order && u.order.t === 'return' ? u.order.then : u.order), cutter = (g) => folk(g).find((u) => { const o = task(u); return o && o.t === 'gather' && o.res === 'wood'; });
@@ -100,7 +100,7 @@ const tick = (g, key) => { if (g.task.did[key]) return; g.task.did[key] = 1; g.t
 // The way to the camp is known, and who sits there.
 function see(g) {
   const T = g.task; for (let k = 0; k <= 12; k++) know(g, T.home.x + (T.camp.x - T.home.x) * k / 12, T.home.y + (T.camp.y - T.home.y) * k / 12, 5); know(g, T.camp.x, T.camp.y, 8);
-  for (const e of g.ents) if (e.owner === 1) { e.known = true; e.seen = true; }
+  for (const e of g.active) if (e.owner === 1) { e.known = true; e.seen = true; }
 }
 
 export const firststeps = {

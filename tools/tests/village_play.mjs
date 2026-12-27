@@ -43,9 +43,29 @@ export function econ(g, plan = {}) {
   }
 }
 
+// The war after the battle (js/missions/goon.js), played as an ordinary player would: villagers at work, soldiers gather beside the hall, and when there are enough of them all go to the nearest camp
+// that still stands, strike its main house, and come home when only a few are left. A leader stays at home.
+export function withWar(g) {
+  const S = g.task.village.free, W = S.robot ||= { go: 0 }, all = g.ents.filter((e) => e.owner === 0 && !e.dead), has = new Set(all.filter((e) => e.kind === 'building' && !e.fled).map((e) => e.type)), raises = g.mission.raises || {};
+  const hall = all.find((e) => e.type === 'town' && !e.fled) || all.find((e) => e.kind === 'building' && !e.fled); if (!hall) return;
+  if (!all.some((e) => e.type === 'town' && !e.fled)) { const v = all.filter((e) => e.type === 'villager'); if (v.length && g.canAfford(0, g.costFor(0, 'town'))) for (let r = 0, ok = false; r < 14 && !ok; r++) for (let k = 0; k < 12 && !ok; k++) { const x = Math.round(v[0].x + Math.cos(k * 0.52) * r) - 2, y = Math.round(v[0].y + Math.sin(k * 0.52) * r) - 2; if (g.canPlace(0, 'town', x, y)) ok = !g.placeBuilding(0, 'town', x, y, v) || true; } }
+  const yards = ['barracks', 'range', 'stable', 'elephantpen'].filter((t) => has.has(t) || !g.mission.raises || (raises[t] && raises[t].length)), train = {}; for (const b of all) if (b.kind === 'building' && b.built && b !== hall) for (const t of g.trains(b)) if (t !== 'villager' && t !== 'scout') train[t] = BUILDINGS[b.type] === BUILDINGS.barracks ? 2 : 1;
+  econ(g, { build: [...yards.slice(0, 2), ...yards.slice(0, 1), 'farm', 'farm', 'farm', 'farm', 'tower', 'farm', 'farm'], train, villagers: 24, share: { food: 0.5, wood: 0.25, iron: 0.2, stone: 0.05 } });
+  const men = all.filter((e) => e.kind === 'unit' && !e.fled && e.type !== 'villager' && !e.def.unarmed && !e.def.hero && !e.housed && !e.def.boat && e.def.cls !== 'gun'), camps = S.camps.filter((C) => !C.fell), C = camps[0], foe = g.ents.find((e) => e.owner === 1 && e.kind === 'unit' && !e.dead && !e.fled && far(e, hall) < 22);
+  const guard = C ? g.ents.filter((e) => e.owner === 1 && e.kind === 'unit' && !e.dead && e.type !== 'villager' && far(e, C.at) < 20).length : 0, need = Math.min(44, g.popMostOf(0) * 0.46, guard * 2 + 8); if (W.go && men.length < Math.min(9, guard + 1)) W.go = 0;
+  if (!W.go && men.length >= need && !foe && C) W.go = 1; // twice as many as the guard will do
+  if (W.go && C) { // first the guard, all together, and only then the house: whoever strikes a house does not fight back
+    const h = g.byId.get(C.hall); if (!h || h.dead) return; const near = men.filter((u) => far(u, C.at) < 22), foes = g.ents.filter((e) => e.owner === 1 && e.kind === 'unit' && !e.dead && !e.fled && e.type !== 'villager' && far(e, C.at) < 18), at = foes[0];
+    if (at) { const free = near.filter((u) => !u.order || (u.order.t === 'attack' && u.order.id === h.id)); if (free.length) g.cmdMove(free, at.x, at.y, true); } else { const free = near.filter((u) => !u.order || u.order.id !== h.id); if (free.length) g.cmdAttack(free, h); }
+    const way = men.filter((u) => !u.order && !near.includes(u)); if (way.length) g.cmdMove(way, C.at.x, C.at.y, true); return;
+  }
+  for (const u of men) if (!u.order) { if (foe) g.cmdMove([u], foe.x, foe.y, true); else if (far(u, hall) > 15) g.cmdMove([u], hall.x + (u.id % 8) - 4, hall.y + 6, true); }
+}
+
 export const withVillage = (play, plan = {}) => (g, mode, me) => {
   if (!g.task || !g.task.village) return play(g, mode, me);
   if (mode === 'idle') return;
+  if (g.task.village.free) return withWar(g);
   econ(g, plan); let men = army(me);
   if (plan.hold) { // new soldiers go to the place of muster first, and belong to the army when they are there
     const at = typeof plan.hold === 'function' ? plan.hold(g) : plan.hold;
@@ -68,7 +88,7 @@ export function slowly(g, play, hand) {
     if (f === 'placeBuilding') { wish.push({ f, key: `p${a[1]}`, a: a.slice(0, 4), us: ids(a[4] || []) }); return ''; }
     if (f === 'cmdRally' || f === 'cmdOut') { wish.push({ f, key: `r${a[0].id}`, b: a[0].id, a: a.slice(1) }); return undefined; }
     const [us, ...more] = a, to = f === 'cmdMove' ? null : more[0] && more[0].id ? more[0] : null, spot = f === 'cmdMove' ? { x: more[0], y: more[1] } : to || { x: 0, y: 0 };
-    const vill = us.length && us.every((u) => u.type === 'villager'), fight = !vill && (f === 'cmdAttack' || (f === 'cmdMove' && more[2]));
+    const vill = us.length && us.every((u) => u.type === 'villager'), fight = !vill && ((f === 'cmdAttack' && to.kind !== 'building') || (f === 'cmdMove' && more[2]));
     const near = wish.find((w) => w.vill === vill && w.us && w.spot && (fight ? w.fight && far(w.spot, spot) < 10 : w.f === f && !w.fight && far(w.spot, spot) < (f === 'cmdMove' ? 5 : 3)));
     if (near) near.us.push(...ids(us)); else wish.push(fight ? { f: 'cmdMove', us: ids(us), a: [spot.x, spot.y, true], spot, vill, fight } : { f, us: ids(us), a: more, to: to && to.id, spot, vill }); // many men against many enemies: they are sent there together
     return undefined;

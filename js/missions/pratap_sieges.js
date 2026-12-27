@@ -21,7 +21,7 @@ function batter(g, dark) {
     const t = u.order && u.order.t === 'attack' && g.byId.get(u.order.id);
     if (t && !t.dead && t.kind === 'building') continue;
     let best = null, bd = u.def.range;
-    for (const w of g.ents) if (w.owner === 0 && !w.dead && w.kind === 'building' && w.built && (w.type === 'wall' || w.def.door)) { const d = g.dist(u, w) - (w.hp < w.maxHp ? 1.5 : 0); if (g.dist(u, w) < u.def.range && d < bd) { bd = d; best = w; } }
+    for (const w of g.active) if (w.owner === 0 && !w.dead && w.kind === 'building' && w.built && (w.type === 'wall' || w.def.door)) { const d = g.dist(u, w) - (w.hp < w.maxHp ? 1.5 : 0); if (g.dist(u, w) < u.def.range && d < bd) { bd = d; best = w; } }
     if (best) g.cmdAttack([u], best); else g.cmdStop([u]);
   }
   return guns;
@@ -77,7 +77,7 @@ export const chittor = {
     know(g, (x, y) => (fromFort({ x: x + O, y: y + O }) < 12 ? 0 : 9)); mapped(g); for (const p of g.players) p.popCap = 60;
   },
   night: (g) => dusk(g, DAY, NIGHT),
-  lights: (g) => (sun(g, DAY, NIGHT).dark ? g.ents.filter((e) => e.owner === 0 && !e.dead && ((e.type === 'villager' && e.anim === 'build') || e.type === 'town')).concat(g.ents.filter((e) => e.type === 'camp')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'villager' ? 2.6 : 3.4 })) : []),
+  lights: (g) => (sun(g, DAY, NIGHT).dark ? g.active.filter((e) => e.owner === 0 && !e.dead && ((e.type === 'villager' && e.anim === 'build') || e.type === 'town')).concat(g.active.filter((e) => e.type === 'camp')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'villager' ? 2.6 : 3.4 })) : []),
 
   judge(g) {
     const T = g.task, S = sun(g, DAY, NIGHT), dt = g.time - (T.now ?? g.time), J = hero(g, 'jaimal', 'Rao Jaimal Rathore', true), P = hero(g, 'patta', 'Rao Patta Chundawat', true), foes = soldiers(g, 1), masons = mine(g, 0, 'villager').filter((u) => u.mason), folk = mine(g, 0, 'villager'); T.now = g.time; g.players[0].popCap = 60;
@@ -124,7 +124,7 @@ export const chittor = {
     // the masons: by night every gap is begun again, and those without work go to the nearest
     if (S.dark) {
       for (const [x, y] of RAMPART) if (!g.map.occ[g.map.idx(O + x, O + y)] && g.canPlace(0, 'wall', O + x, O + y)) g.addBuilding('wall', 0, O + x, O + y, false);
-      const open = g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead && !e.built), torn = g.ents.filter((e) => e.kind === 'building' && e.owner === 0 && !e.dead && e.built && e.hp < e.maxHp * 0.7);
+      const open = g.active.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead && !e.built), torn = g.active.filter((e) => e.kind === 'building' && e.owner === 0 && !e.dead && e.built && e.hp < e.maxHp * 0.7);
       if (!T.sent && folk.some((u) => u.order && (u.order.t === 'build' || u.order.t === 'repair') && !u.order.own)) { T.sent = T.ever = 1; say(g, 'The masons light their torches and go to the wall.'); } // the repair is the player's deed: without his word the gaps stay open
       if (T.sent) for (const u of masons) if (!u.order || u.order.t !== 'build') { const list = open.length ? open : torn, b = list.reduce((m, e) => (!m || far(e, u) < far(m, u) ? e : m), null); if (b && !(u.order && u.order.t === 'move')) { g.cmdBuild([u], b); if (u.order) u.order.own = 1; } }
       cheer(g, 0.012);
@@ -153,7 +153,7 @@ export const chittor = {
     const up = [J && !J.fled && `Rao Jaimal Rathore${health(J)}`, P && !P.fled && `Rao Patta Chundawat${health(P)}`].filter(Boolean).join(', '); out.push(up ? `Keep a captain safe: ${up}` : 'Both captains are wounded');
     return out;
   },
-  risks: (g) => [alive('Rao Jaimal Rathore', mine(g, 0, 'jaimal')[0]), alive('Rao Patta Chundawat', mine(g, 0, 'patta')[0]), alive('Hall', g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'))].filter(Boolean),
+  risks: (g) => [alive('Rao Jaimal Rathore', mine(g, 0, 'jaimal')[0]), alive('Rao Patta Chundawat', mine(g, 0, 'patta')[0]), alive('Hall', g.active.find((e) => !e.dead && e.owner === 0 && e.type === 'town'))].filter(Boolean),
 
   truth: '<b>What happened at Chittor:</b> the fort held for four months, from October 1567 to February 1568. The miners opened the wall, and the defenders closed it again. On the evening of 22 February Jaimal Rathore was watching over the masons by torchlight when Padshah Akbar himself, by the account of his own court, shot him from a trench. Some say that he died at once, others that he was carried into the last fight next morning. The women of the fort chose to die in the fire, the jauhar, rather than be captured. In the last fight an elephant struck Patta Chundawat down, and he was brought to the Padshah still breathing. He died soon after. Then about 30,000 people were killed, most of them not soldiers. It was told later that the Padshah set up statues of Jaimal and Patta at Agra. Some call this an honour, others an insult, and some doubt that the statues showed these two. Where Prince Pratap was during the siege, we could not find out. Four years later he became Maharana of a Mewar without Chittor.',
   ending(g) {
@@ -161,7 +161,7 @@ export const chittor = {
     return g.task.end === 'hall' ? ['The fort is lost', 'They were in the heart of the fort, and there was nobody left to drive them out.'] : ['Both captains are wounded and carried away', 'Both captains were carried from the wall, and nobody was left to say where the next gap must be closed.'];
   },
 };
-const mine0 = (g, type) => g.ents.find((e) => e.kind === 'building' && e.owner === 0 && e.type === type && !e.dead);
+const mine0 = (g, type) => g.active.find((e) => e.kind === 'building' && e.owner === 0 && e.type === type && !e.dead);
 // the next piece of a trench, or the first one that is missing
 function dig(g, k) {
   const def = TRENCHES[k], t = g.task.trench[k]; let n = t.ids.findIndex((id) => !id); if (n < 0) n = t.ids.length; if (n >= def.long) return false;
@@ -174,7 +174,7 @@ function gun(g, k) {
   station(all); all[0].dir = k === 2 ? 2 : 4;
 }
 function blast(g, at) {
-  for (const w of g.ents) if (w.owner === 0 && !w.dead && w.kind === 'building' && (w.type === 'wall' || w.def.door) && g.dist({ kind: 'unit', x: at.x, y: at.y, def: { radius: 0 } }, w) < 2) g.kill(w);
+  for (const w of g.active) if (w.owner === 0 && !w.dead && w.kind === 'building' && (w.type === 'wall' || w.def.door) && g.dist({ kind: 'unit', x: at.x, y: at.y, def: { radius: 0 } }, w) < 2) g.kill(w);
   for (const u of soldiers(g, 0)) if (far(u, at) < 3.2) g.damage({ atk: 90, projectile: 'ball', cls: 'gun' }, 1, null, u);
   g.events.push({ type: 'collapse', x: at.x, y: at.y, owner: 0, size: 3 }, { type: 'land', x: at.x, y: at.y });
 }
@@ -399,7 +399,7 @@ export const lasthunt = {
       if (p.taken) return; const men = foes.filter((u) => u.hold === k), h = spot(...HOLDS[k].at); if (p.out) { const w = P || soldiers(g, 0)[0]; for (const u of men) if (!u.order && w) { if (far(u, w) > 12) g.cmdMove([u], w.x + (u.id % 5) - 2, w.y + (u.id % 3) - 1, true); else hunt(g, [u]); } } else guard(g, men, T.home ? 10 : 4.5);
       if (men.length > Math.max(1, p.n * 0.25)) return;
       p.taken = g.time; for (const u of men) { u.post = null; u.fled = true; u.away = g.time + 12; }
-      for (const b of g.ents) if (b.kind === 'building' && b.owner === 1 && !b.dead && b.def.atk && far(b, h) < 12) g.kill(b);
+      for (const b of g.active) if (b.kind === 'building' && b.owner === 1 && !b.dead && b.def.atk && far(b, h) < 12) g.kill(b);
       if (!T.home) T.patience -= 0.1; cheer(g, 0.5); say(g, `${HOLDS[k].name} is free again.${men.length ? ' Its last soldiers put down their weapons and go home.' : ''}`);
     });
     for (const u of mine(g, 1)) if (u.away) { if (g.time > u.away) leave(g, u); else if (!u.order) g.cmdMove([u], O + MIDST[0], O + MIDST[1], false); }

@@ -12,12 +12,12 @@ export function ride(g) {
     if (!u.roams || u.dead) continue; (u.rode ||= {})[cell(u.x, u.y)] = 1; const o = u.order; if (o && !o.scout) { if (o.auto) { u.order = null; u.path = null; } else { u.roams = 0; continue; } } // the player has sent him somewhere himself
     const bad = known(g, u).filter((e) => Math.hypot(e.x - u.x, e.y - u.y) < 10), hurt = bad.length > 0 && (g.time - (u.lastHit ?? -99) < 1.5 || !(o && o.flight) && bad.some((e) => { const d = Math.hypot(e.x - u.x, e.y - u.y); return d < 9 && (!o || Math.hypot(e.x - o.x, e.y - o.y) < d || d < 6); })); if (o && !hurt) continue; if (hurt && u.aim) { u.shun.push(u.aim); u.aim = null; }
     const to = hurt ? away(g, u) : next(g, u); // hurt: he is struck, or rides towards somebody who could
-    if (!to) { const hall = g.ents.find((e) => e.owner === u.owner && !e.dead && !e.fled && (e.type === 'town' || e.type === 'camp')); if (u.homing || !hall) { u.roams = 0; if (!u.owner) g.events.push({ type: 'say', text: 'The scout has ridden round the whole land and is back.', x: u.x, y: u.y }); continue; } u.homing = 1; send(g, u, hall.x, hall.y + 5); continue; }
+    if (!to) { const hall = g.active.find((e) => e.owner === u.owner && !e.dead && !e.fled && (e.type === 'town' || e.type === 'camp')); if (u.homing || !hall) { u.roams = 0; if (!u.owner) g.events.push({ type: 'say', text: 'The scout has ridden round the whole land and is back.', x: u.x, y: u.y }); continue; } u.homing = 1; send(g, u, hall.x, hall.y + 5); continue; }
     send(g, u, to.x, to.y); if (hurt && u.order) u.order.flight = 1;
   }
 }
 function send(g, u, x, y) { g.cmdMove([u], x, y, false); if (u.order) u.order.scout = 1; }
-const known = (g, u) => g.ents.filter((e) => e.owner > 0 && g.foe(u.owner, e.owner) && !e.dead && !e.fled && (e.kind === 'building' ? e.seen && (e.def.atk > 0 || e.type === 'tower') : e.kind === 'unit' && e.type !== 'villager' && e.def.atk && g.visibleAt(e.x, e.y)));
+const known = (g, u) => g.active.filter((e) => e.owner > 0 && g.foe(u.owner, e.owner) && !e.dead && !e.fled && (e.kind === 'building' ? e.seen && (e.def.atk > 0 || e.type === 'tower') : e.kind === 'unit' && e.type !== 'villager' && e.def.atk && g.visibleAt(e.x, e.y)));
 function away(g, u) {
   const near = known(g, u).filter((e) => Math.hypot(e.x - u.x, e.y - u.y) < 12); if (!near.length) return next(g, u);
   const x = near.reduce((s, e) => s + e.x, 0) / near.length, y = near.reduce((s, e) => s + e.y, 0) / near.length, d = Math.hypot(u.x - x, u.y - y) || 1, p = g.map.nearestPassable(Math.floor(u.x + (u.x - x) / d * 12), Math.floor(u.y + (u.y - y) / d * 12), 8); return p && { x: p[0] + 0.5, y: p[1] + 0.5 };

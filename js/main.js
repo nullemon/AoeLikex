@@ -1,4 +1,5 @@
 // Entry point: loads art, starts a match, runs the game loop and the menus.
+import { hoard, SIGNS } from './fresh.js';
 import { kindOf } from './sprites.js';
 import { volumePanel } from './volume.js';
 import { Game } from './game.js';
@@ -83,7 +84,7 @@ const app = {
     this.view.amove = this.view.gather = this.view.boxMode = false; this.view.mode = this.view.front = null; this.view.drawFront = false;
     this.paused = false;
     this.acc = 0;
-    const wait = this.hold = this.sprites.prepare(this.game), open = () => { if (this.hold !== wait) return; this.hold = null; for (const id of ['screen-start', 'screen-end', 'screen-next', 'screen-menu']) $(id).hidden = true; };
+    this.sprites.portraits(this.game); const wait = this.hold = this.sprites.prepare(this.game), open = () => { if (this.hold !== wait) return; this.hold = null; for (const id of ['screen-start', 'screen-end', 'screen-next', 'screen-menu']) $(id).hidden = true; };
     if (wait) wait.then(open); else open(); // the curtain stays down for the moment it takes to unpack the pictures of those who stand there
     $('hud').hidden = false;
     this.renderer.resize(); this.renderer.fit(this.game);
@@ -139,6 +140,10 @@ const app = {
     if (town) this.renderer.centerOn(town.x, town.y);
     if (town && choose && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
   },
+  goTo(men) { // the view goes to them: there where most of them stand together
+    let best = null, most = 0; const step = Math.max(1, Math.floor(men.length / 60)); for (let k = 0; k < men.length; k += step) { const n = men.filter((e) => Math.hypot(e.x - men[k].x, e.y - men[k].y) < 9).length; if (n > most) { most = n; best = men[k]; } }
+    if (best) this.renderer.centerOn(best.x, best.y);
+  },
   nextIdle(all) { // all: everybody without work. A second press directly after the first (js/ui.js forgets the first when anything else is pressed): all who wait near the first one
     const idle = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type === 'villager' && !e.order && !e.dead && !e.housed);
     if (!idle.length) { this.ui.toast('No idle villagers'); return; }
@@ -150,7 +155,7 @@ const app = {
     if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
   },
   apart(chief) { // said once in a battle, when the army is chosen and the main character is left out
-    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = (this.game.task.leaders?.find((l) => l.id === chief.id) || { name: chief.def.name }).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
+    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = (this.game.task.leaders?.find((l) => l.id === chief.id) || { name: chief.def.name }).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. A click on the picture of ${who} gives you the leader alone.`, '', 9000); }
   },
   selectArmy() {
     const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
@@ -521,7 +526,7 @@ chooser(app); endpage();
 document.querySelector('[data-play=""]').addEventListener('click', tale);
 let slow = 0, failed = false; const lost = () => { clearTimeout(slow); $('loading').classList.add('lost'); }, hope = () => { if (failed) return; clearTimeout(slow); $('loading').classList.remove('lost'); slow = setTimeout(lost, 60000); }; // a line and a button that loads again: a file did not arrive, or nothing at all has for a minute
 hope();
-app.sprites.load((p) => { hope(); $('load-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
+hoard(SIGNS); app.sprites.load((p) => { hope(); $('load-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
   clearTimeout(slow);
   $('loading').hidden = true;
   $('btn-start').disabled = $('btn-on').disabled = false;

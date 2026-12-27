@@ -37,7 +37,7 @@ export const panhala1673 = {
     begin(g, { up: 0, hand: 0, seen: 0, blown: 0, n: 0 }); know(g, (x, y) => hill.open(x, y) / 2);
     clear(g, (e) => far(e, HALL) < 7 || far(e, FOOT) < 5 || far(e, TOP) < 4 || far(e, INSIDE) < 5 || WARDS.some((w) => far(e, tiles(w)) < 5) || Math.abs(e.y - O - 77.5) < 2);
     const x0 = Math.round(M.Gate[0]) - 2, y0 = 77; g.addBuilding('gate_x', 1, O + x0, O + y0, true); for (let x = 14; x < 54; x++) if ((x < x0 || x > x0 + 3) && hill.open(x + 0.5, y0 + 0.5) < 1.5 && g.canPlace(1, 'wall', O + x, O + y0, true)) g.addBuilding('wall', 1, O + x, O + y0, true);
-    for (const e of g.ents) if (e.kind === 'building') { calm(e); e.door = e.type === 'gate_x' ? 1 : 0; }
+    for (const e of g.active) if (e.kind === 'building') { calm(e); e.door = e.type === 'gate_x' ? 1 : 0; }
     const hall = calm(raise(g, 'town', 1, Math.round(HALL.x) - 2, Math.round(HALL.y) - 3)); if (hall) hall.style = 2;
     WARDS.forEach((w, k) => { const p = tiles(w); for (const [dx, dy] of [[-3, -3], [1, -3], [-3, 1]]) { const b = calm(raise(g, 'house', 1, Math.round(p.x) + dx, Math.round(p.y) + dy)); if (b) b.style = 2; } for (const [type, n] of Object.entries(MEN[k])) for (const u of station(put(g, type, 1, p.x + 1, p.y + (type === 'swordsman' ? 1 : 3), many(g, n), 4))) { u.ward = k + 1; u.is = 'sleeps'; } });
     for (const [x, y] of LAMPS) { const b = calm(raise(g, 'beacon', 1, O + x, O + y)); if (b) b.lit = true; }

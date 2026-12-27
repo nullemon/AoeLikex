@@ -17,6 +17,7 @@ import { Bits } from './bits.js';
 import { Using } from './using.js';
 import { Behind } from './behind.js';
 import { Weathering } from './weathering.js';
+import { Hearth } from './hearth.js';
 import { atHall, atGate, atHero, leads } from './flags.js';
 import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
 import { TowerMen } from './towermen.js';
@@ -64,6 +65,7 @@ export class Renderer {
     this.effects = [];
     this.using = new Using(this, sprites); // trees felled, rock broken, fields reaped
     this.weathering = new Weathering(this, sprites); // moss and algae on what has stood a while
+    this.hearth = new Hearth(this, sprites); // lantern light indoors while it rains
     this.burning = new Map(); // where the fires of a hurt building are, for its ruin
     this.behind = new Behind(this); // the outline of chosen people behind trees and houses
     this.men = new TowerMen(sprites); // the archers on the archer towers
@@ -530,7 +532,8 @@ export class Renderer {
 
     // screen-space overlays
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y); if (x > 0 && x < this.vw && y > 0) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
+    if (!((this.aimT = (this.aimT || 0) + 1) % 30) || !this.panel) { const b = document.getElementById('tasks'), r = b && !b.hidden && b.getBoundingClientRect(); this.panel = r && r.width ? r : { left: 0, right: 0, top: 0, bottom: 0 }; } const P = this.panel; // no name over the text of the goals
+    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y), top = y - q.r * 1.414 * HH * z - 13; if (x > 0 && x < this.vw && y > 0 && !(x > P.left - 70 && x < P.right + 70 && top > P.top - 12 && top < P.bottom + 12)) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
     if (view.placing && view.placing.plan && view.placing.a) this.priceTag(ctx, game, view.placing);
     else if (view.placing && !view.placing.plan && this.refusal(game, view.placing)) { const p = view.placing, d = BUILDINGS[p.type]; this.tag(ctx, game, this.refusal(game, p), [], p.tx + (d.w || d.size) / 2, p.ty + (d.h || d.size) / 2, true); }
     if (view.name) this.word(ctx, view.name, view.nameX, view.nameY - 20 * (this.grown || 1), 15, false, 4, this.vw - 4); // under a resting mouse: what this is (js/tidings.js)
@@ -848,7 +851,7 @@ export class Renderer {
     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
     const pic = (e.type !== 'farm' && this.suffered(e, look)) || (e.pitched && sp.building(kindOf(e), e.owner, look, e.style)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
     this.blit(ctx, e.def.line || e.def.walkable || !this.game ? pic : this.apart.solid(this.game, e, pic, now), e.sx, e.sy);
-    if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } } // wet by the rain, which runs off the eaves
+    if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } this.hearth.draw(ctx, e, look, this.weather); } // wet by the rain, which runs off the eaves
     if (e.lit) { const t = now, top = this.sprites.tallness(e) * 0.72; smoke(ctx, e.sx, e.sy - top - 10, 1.5, t, e.id, 1); smoke(ctx, e.sx + 4, e.sy - top - 34, 1.9, t, e.id + 5, 0.8); fire(ctx, e.sx, e.sy - top, 1.35, t, e.id); } // a beacon that burns
     if (e.smokes) { const t = now; for (let n = 0; n < 1 + e.smokes * 5; n++) smoke(ctx, e.sx + 20 + n * n * 1.5, e.sy + 4 - n * 32, 1.3 + n * 0.55, t, e.id + n * 3, 1 - n * 0.12); } // the hearth of a camp: the longer it stands, the further its smoke is seen
     if (e.type === 'farm') { this.scorch(ctx, e); return; }

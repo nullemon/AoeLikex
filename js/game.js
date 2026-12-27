@@ -1,7 +1,7 @@
 // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
 import { SABHA, UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_AGE, POP_CAP, BATTLE_TIME, MAP_SIZE, resWord, takes, NEW_HALL, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, ageOf, hpOf, popOf, armorOf, reachOf, volleyOf, proper } from './data.js';
 import { IMPROVEMENTS, costNow, has, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
-import { swift } from './missions/village_life.js';
+import { swift } from './missions/village_life.js'; import { again } from './again.js';
 import { sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending, studied, dropAll } from './vidya.js';
 import { realmsOf, mayTrain, barred } from './kingdoms.js';
 import { ride } from './scout.js';
@@ -37,6 +37,7 @@ const TOWN = 34; // so far from the hall reaches the town that idle soldiers gua
 const LEASH = 4, ROAM = 10, STEP = 6; // steps a leader of the player goes from his place by himself; and his men, in a battle: whoever has no order goes no further after an enemy, and then back
 export const WALK = 0.8; // everybody on land goes a little slower than the figures in js/data.js say (the owner's wish, 27 December: calmer steps); boats, carts and heavy engines as they were
 export const PLENTY = 600; // so much of a good in store: whoever finds no more of it takes other work by himself; with less the player is called, for he has to decide where it shall come from
+const BUSY = 15000; // so many tiles are searched for ways in one step before whoever is still to set out waits for the next one: a large troop sent off at once is spread over a few steps
 export class Game {
   static wide = 0.68; // men stand closer than when the reach of cannon balls and elephants (`splash`) was measured: the reach shrinks with it, so that a blow still meets as many of them
   static room = 0.72; // how far soldiers of one side stand apart, in parts of the sum of their `space` (js/data.js): shoulder to shoulder, as the owner wishes
@@ -104,7 +105,7 @@ export class Game {
   lore() {
     const N = this.map.size;
     this.players.forEach((p, n) => {
-      const h = this.ents.find((e) => e.type === 'town' && e.owner === n), ex = p.explored; if (!h || !ex) return;
+      const h = this.active.find((e) => e.type === 'town' && e.owner === n), ex = p.explored; if (!h || !ex) return;
       const know = (x, y, r) => { for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) if (this.map.inside(i, j) && Math.hypot(i + 0.5 - x, j + 0.5 - y) <= r + 0.5) ex[j * N + i] = 1; };
       for (const type of ['iron', 'stone']) {
         let best = null, bd = 1e9; for (const e of this.ents) if (e.kind === 'node' && e.type === type) { const d = Math.hypot(e.x - h.x, e.y - h.y); if (d < bd) { bd = d; best = e; } }
@@ -198,7 +199,7 @@ export class Game {
   }
   recomputePopCap(owner) {
     let cap = (!owner && this.task && this.task.village && this.task.village.room) || 0; // room: for the men who stand there at the start of a battle with a village
-    for (const e of this.ents) if (e.kind === 'building' && e.owner === owner && !e.fled && e.built && !e.dead) cap += this.houses(e);
+    for (const e of this.active) if (e.kind === 'building' && e.owner === owner && !e.fled && e.built && !e.dead) cap += this.houses(e);
     this.players[owner].popCap = Math.min(this.popMostOf(owner), cap);
   }
   // The most people a side can have. A battle keeps the 60 it was made for unless it says `most`. An open match: by the age, and all there can be with the Great Capital.
@@ -275,7 +276,8 @@ export class Game {
     return best;
   }
   // What a building costs this side now: a kingdom without a Royal Hall gets its new one cheaper (open matches).
-  costFor(owner, type) { return type === 'town' && !this.mission && !this.active.some((e) => e.type === 'town' && e.owner === owner && !e.dead) ? NEW_HALL : costOf(type, this.players[owner].age); }
+  costFor(owner, type) { return type === 'town' && this.homes() && !this.active.some((e) => e.type === 'town' && e.owner === owner && !e.dead) ? NEW_HALL : costOf(type, this.players[owner].age); }
+  homes() { return !this.mission || (!!this.task?.village && !this.mission.nobuild); } // may a fallen Royal Hall be built again here?
   canAfford(owner, cost) {
     const r = this.players[owner].res;
     for (const k in cost) if (r[k] < cost[k]) return false;
@@ -303,7 +305,7 @@ export class Game {
       if ((def.plan && def.plan[j - ty][i - tx] === ' ') || this.tileFree(owner, def, i, j)) continue;
       const e = map.inside(i, j) && this.byId.get(map.occ[map.idx(i, j)]);
       bad.add(!map.inside(i, j) ? 'The land ends here' : owner === 0 && !this.players[0].explored[map.idx(i, j)] && !(told && told[map.idx(i, j)]) ? 'Nobody has been there yet. Send somebody to look first' : map.terrain[map.idx(i, j)] >= T_WATER ? 'Nobody can build on water'
-        : !e ? 'Something stands in the way' : e.kind === 'building' ? 'Another building stands there' : e.type === 'tree' ? 'Trees stand in the way' : e.type === 'berry' ? 'A fruit grove stands in the way' : 'Rocks stand in the way');
+        : !e ? 'The ground is not free here. Try a little beside it' : e.kind === 'building' ? 'Another building stands there' : e.type === 'tree' ? 'Trees stand in the way' : e.type === 'berry' ? 'A fruit grove stands in the way' : 'Rocks stand in the way');
     }
     return [...bad][0] || 'Nobody can build there';
   }
@@ -391,7 +393,7 @@ export class Game {
       if (last && (last.t === 'move' || last.t === 'amove')) { last.then = { t: attackMove ? 'amove' : 'move', x: s.x, y: s.y, pace, look: s.look }; return; }
       u.order = { t: attackMove ? 'amove' : 'move', x: s.x, y: s.y }; if (pace) u.order.pace = pace; if (s.look !== undefined) u.order.look = s.look;
       if (u.def.boat && u.guests && u.guests.length && this.map.dry(x, y)) u.order.then = { t: 'land', x, y }; // sent to a place on land: his men go ashore there
-      this.pathTo(u, { x: s.x, y: s.y });
+      if (this.map.work > BUSY) u.path = null; else this.pathTo(u, { x: s.x, y: s.y });
     });
   }
   quick(u) { return u.def.speed * stride(this.players[u.owner], u.def) * (u.def.boat || u.def.speed < 1.4 ? 1 : WALK); } // on open ground, with what has been studied (js/vidya.js)
@@ -653,7 +655,7 @@ export class Game {
   // What belongs to this building but to a later age (open matches): the menu shows it, dimmed, with the name of that age.
   shut(b) { const age = this.players[b.owner].age; return this.mission ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && ageOf(UNITS[t]) > age); }
   // what this building can train in its owner's age
-  trains(b) { if (this.mission && this.mission.raises && !this.mission.notrain) { const own = (this.mission.raises[b.type] || []).filter((t) => UNITS[t]); return b.type === 'stable' && own.length && !own.includes('scout') ? ['scout', ...own] : own; /* every stable has scouts */ } return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && ageOf(UNITS[t], this.mission) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
+  trains(b) { if (this.mission && this.mission.raises && !this.mission.notrain) { const own = (this.mission.raises[b.type] || []).filter((t) => UNITS[t]); if (b.type === 'town' && !own.includes('villager') && this.task?.village) return ['villager', ...own]; return b.type === 'stable' && own.length && !own.includes('scout') ? ['scout', ...own] : own; /* every stable has scouts */ } return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && ageOf(UNITS[t], this.mission) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
   // The nearest enemy round whom there is still room: about three men on foot can get at one, four at an elephant. So a fight spreads out into a line.
   // Only in open matches: the battles are balanced without it.
   freeFoe(u, far) {
@@ -720,8 +722,8 @@ export class Game {
     const def = BUILDINGS[type], cost = this.costFor(owner, type);
     if (ageOf(def, this.mission) > this.players[owner].age) return 'Opens in the ' + AGES[ageOf(def, this.mission)].name;
     const bar = barred(this, owner, type); if (bar) return bar; if (def.wharf && !navigable(this)) return this.mission ? 'Not in this battle' : 'No water here is broad enough for boats';
-    if (this.mission && (def.sacred || (def.studies && !this.mission.learns) || (this.mission.builds && !this.mission.builds.includes(type)))) return 'Not in this battle'; // builds: what may be built in this battle; without it everything
-    if (def.one && this.ents.some((e) => e.kind === 'building' && e.type === type && e.owner === owner && !e.dead)) return `You already have a ${def.name}`;
+    if (this.mission && (def.sacred || (def.studies && !this.mission.learns) || (this.mission.builds && type !== 'town' && !this.mission.builds.includes(type)))) return 'Not in this battle'; // builds: what may be built in this battle; without it everything
+    if (def.one && this.active.some((e) => e.kind === 'building' && e.type === type && e.owner === owner && !e.dead)) return `You already have a ${def.name}`;
     if (def.sacred && this.wonderOf(owner)) return 'You already have a wonder';
     if (!this.canPlace(owner, type, tx, ty)) return this.whyNot(owner, type, tx, ty);
     const miss = this.missing(owner, cost);
@@ -742,7 +744,7 @@ export class Game {
   // ------------------------------------------------------------ simulation step
   tick(dt) {
     if (this.over) return;
-    this.time += dt;
+    this.time += dt; this.map.now = this.time; this.map.work = 0;
     for (const p of this.players) settle(p, dt);
     for (const c of this.grid) c.length = 0;
     this.beset.clear();
@@ -769,9 +771,9 @@ export class Game {
     while (this.corpses.length && (this.corpses[0].t > 60 || this.corpses.length > 120)) this.corpses.shift();
     for (const r of this.ruins) { if (Math.floor(r.t) !== Math.floor(r.t + dt) && r.type !== 'farm') room.outOf(this, r); r.t += dt; }
     if (this.ruins.length && this.ruins[0].t > 50) this.ruins.shift();
-    if (this.ents.some((e) => e.dead || e.housed === true)) { // housed: he has gone in
-      this.ents = this.ents.filter((e) => { const off = e.dead || e.housed === true; if (off) this.byId.delete(e.id); return !off; });
-    }
+    const out = (e) => e.dead || e.housed === true; let sweep = this.active.some(out); // housed: he has gone in
+    if (!sweep && (this.sweepT = (this.sweepT || 0) - dt) <= 0) { this.sweepT = 0.3; sweep = this.ents.some(out); } // trees and rocks, thousands of them, are looked through three times a second, or as soon as one is felled (kill)
+    if (sweep) this.ents = this.ents.filter((e) => { const off = out(e); if (off) this.byId.delete(e.id); return !off; });
     this.fogT -= dt;
     if (this.fogT <= 0) { this.fogT = 0.25; this.updateFog(); }
     this.watchT = (this.watchT || 0) - dt;
@@ -837,6 +839,7 @@ export class Game {
   // A soldier with no way to his goal turns on the wall, gate or house that bars it. Returns true if there is one.
   breach(u, o, goal) {
     if (u.def.cls === 'villager' || u.def.boat) return false;
+    if (this.map.work > BUSY) return true; // the next moment is early enough to ask
     let b = null; // where others are at work already he helps them
     this.forUnitsNear(u.x, u.y, 7, (v) => { const w = v.owner === u.owner && v !== u && !v.dead && v.order && v.order.t === 'attack' && v.order.breach && this.byId.get(v.order.id); if (w && !w.dead && !b) b = w; });
     b = b || this.byId.get(this.map.findPath(u.x, u.y, goal, via(u), (id) => { const w = this.byId.get(id); return w ? 4 + (w.hp / 60) * (w.def.sacred || w.fled ? 99 : 1) : 4; })); // the weakest place, if it is not too far round
@@ -931,6 +934,7 @@ export class Game {
     }
     switch (o.t) {
       case 'move':
+        if (!u.path && this.map.work > BUSY) return; // he sets out a blink later
         if (!u.path) this.pathTo(u, { x: o.x, y: o.y });
         this.setAnim(u, 'walk');
         if (this.follow(u, dt)) { u.order = o.then || null; u.path = null; if (!u.order && o.look !== undefined) this.lookTo(u, o.look); }
@@ -946,6 +950,7 @@ export class Game {
           const t = this.foeFor(u);
           if (t) { u.order = { t: 'attack', id: t.id, resume: o }; u.path = null; return; }
         }
+        if (!u.path && this.map.work > BUSY) return;
         if (!u.path) {
           this.pathTo(u, o);
           if (u.short && this.breach(u, o, { x: o.x, y: o.y })) return;
@@ -1486,7 +1491,7 @@ export class Game {
   kill(e, by = -1) { // by: the side whose doing it is
     if (e.dead) return;
     if (e.kind === 'unit' && e.def.hero && !e.sent) { this.carry(e); return; }
-    e.dead = true; gone(this, e, by);
+    e.dead = true; this.sweepT = 0; gone(this, e, by);
     if (e.kind === 'unit') {
       this.players[e.owner].pop -= e.def.pop;
       this.stats[e.owner].lost++;
@@ -1506,7 +1511,7 @@ export class Game {
 
   // The hall is lost, the match is not: his villagers can build a new one, and he is told so.
   hallFell(owner) {
-    if (owner || this.mission || this.active.some((b) => b.type === 'town' && b.owner === owner && !b.dead)) return;
+    if (owner || !this.homes() || this.active.some((b) => b.type === 'town' && b.owner === owner && !b.dead)) return;
     const hands = this.active.some((u) => u.type === 'villager' && u.owner === owner && !u.dead), c = NEW_HALL;
     this.events.push({ type: 'say', text: hands ? `Your Royal Hall has fallen. Your villagers can build a new one: ${c.wood} wood, ${c.stone} stone.` : 'Your Royal Hall has fallen, and you have no villager to build a new one.', bad: true });
   }
@@ -1622,12 +1627,12 @@ export class Game {
     for (const p of this.players) if (alive[p.id] && !p.pop && this.deserted(p.id)) alive[p.id] = false;
     if (this.sides > 2) for (const o of this.against.keys()) if (!alive[o] && !this.fallen[o]) this.fall(o); // one fewer, and the match goes on
     if (!alive[0]) this.over = 'defeat';
-    else if (!this.against[0].some((o) => alive[o])) this.over = 'victory';
+    else if (!this.against[0].some((o) => alive[o])) { if (!again(this)) this.over = 'victory'; } // js/again.js: not before a long round is over
     else for (const o of this.against[0]) if (alive[o]) this.showLast(o);
   }
   // A kingdom of several has lost its last stronghold: whoever is left of its people lays down his arms and goes, and its fields and walls lie open.
   fall(o) {
-    this.fallen[o] = true; if (!o) return;
+    this.fallen[o] = true; if (!o) return; this.lastFell = o;
     for (const e of [...this.active]) if (e.owner === o && e.kind === 'building' && !e.dead) this.kill(e);
     for (const e of this.ents) if (e.owner === o && e.kind === 'unit') e.dead = true;
     this.players[o].pop = 0; this.events.push({ type: 'say', text: proper(`${this.players[o].realm} has fallen.`), bad: !this.foe(0, o) });

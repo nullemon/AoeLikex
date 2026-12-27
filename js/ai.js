@@ -105,7 +105,7 @@ export class AI {
     if (this.t > 0) return;
     this.t = this.cfg.think;
     const g = this.g, me = this.owner, p = g.players[me]; if (this.yield(p)) return;
-    const mine = g.ents.filter((e) => e.owner === me && !e.dead);
+    const mine = g.active.filter((e) => e.owner === me && !e.dead);
     const units = mine.filter((e) => e.kind === 'unit');
     const vills = units.filter((u) => u.type === 'villager');
     const army = units.filter((u) => u.type !== 'villager' && !u.def.boat); // its boats go their own way: js/dock.js
@@ -235,7 +235,7 @@ export class AI {
     const g = this.g, me = this.owner, p = g.players[me];
     if (g.mission || p.age < BUILDINGS.wonder.age || g.time < this.cfg.wonder || vc < this.cfg.villagers * 0.7 || g.wonderOf(me) || g.advancing(me)) return false;
     if (Object.keys(price('wonder')).some((r) => p.res[r] < price('wonder')[r] && this.lost(r))) return false;
-    const army = g.ents.filter((e) => e.owner === me && e.kind === 'unit' && !e.dead && e.type !== 'villager'), foes = Object.values(this.known).filter((k) => k !== 'villager').length;
+    const army = g.active.filter((e) => e.owner === me && e.kind === 'unit' && !e.dead && e.type !== 'villager'), foes = Object.values(this.known).filter((k) => k !== 'villager').length;
     return army.length >= this.host() && army.length >= foes;
   }
   // the army it wants to have before it thinks of a wonder
@@ -364,7 +364,7 @@ export class AI {
     const need = herd ? cfg.herd : visit ? (g.time > visit[0] ? visit[1] : 1e9) : pack && !mark && !own ? (still > 420 ? 15 : pack) : mark ? (late ? 3 : Math.min(many, cfg.waveMax)) : own ? 99 : beaten && !this.saving && !this.rebuffed ? Math.min(6, this.wave) : final ? Math.min(full, g.time - this.lastAttack > 200 ? 18 : 32) : full; // its own wonder is not left alone
     if (this.attackers.size < Math.max(1, this.sent * 0.35) && (g.time > cfg.firstAttack || mark) && home.length >= need && g.time - this.lastAttack > (late ? 25 : cfg.rest || 60)) {
       if (herd) this.herded = true; this.lastAttack = g.time; this.phase = 'gather'; this.phaseT = g.time; this.sent = home.length; this.attackers.clear();
-      if (!cfg.shy || g.ents.filter((e) => e.owner === this.foe && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.boat).length >= cfg.shy) this.wave = Math.min(this.waveMost, this.wave + cfg.waveGrow); // shy: js/rivals.js
+      if (!cfg.shy || g.active.filter((e) => e.owner === this.foe && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.boat).length >= cfg.shy) this.wave = Math.min(this.waveMost, this.wave + cfg.waveGrow); // shy: js/rivals.js
       const stay = visit ? Math.max(0, home.length - visit[2] - this.answers(0.2)) : final ? 0 : cfg.mercy && !mark ? home.length - need : mark || !cfg.nerve ? 0 : Math.max(0, Math.min(6, home.length - need)), kin = (u) => (cfg.kin && cfg.likes[u.type] > 2 ? 0 : 1), go = [...home].sort((a, b) => kin(a) - kin(b) || a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
       this.sent = go.length; this.since = 0; this.razed = g.stats[me].razed; // since: when the first of them reached the town
       if (g.rules && this.foe0 && (visit || !this.warned)) { this.warned = true; g.events.push({ type: 'say', text: proper(`Soldiers of ${g.players[me].realm} are on the march to your town${sideOf(g, s.x, s.y) ? ` from the ${sideOf(g, s.x, s.y)}` : ''}. Keep spearmen near the hall.`), bad: true }); } // nobody is surprised at the first knock
@@ -568,7 +568,7 @@ export class AI {
   }
   // Where a watchtower stands: at the edge of the town, the first towards the enemy, the second on the flank.
   outlook(town) {
-    const g = this.g, s = town, o = g.map.starts[this.foe], second = g.ents.some((e) => e.owner === this.owner && e.type === 'lookout' && !e.dead);
+    const g = this.g, s = town, o = g.map.starts[this.foe], second = g.active.some((e) => e.owner === this.owner && e.type === 'lookout' && !e.dead);
     const a = Math.atan2(o.y - s.y, o.x - s.x) + (second ? (this.owner ? 1.7 : -1.7) : 0), far = this.yard ? 19 : 15;
     for (const r of [far, far - 3, far + 3, far - 6]) for (const turn of r < far - 3 ? [0] : [0, 0.45, -0.45]) { const at = this.site('lookout', s.x + Math.cos(a + turn) * r, s.y + Math.sin(a + turn) * r, 0, 3, false); if (at) return at; }
     return null;

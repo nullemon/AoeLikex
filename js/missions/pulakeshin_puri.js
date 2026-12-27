@@ -22,7 +22,7 @@ const RELIEF = [ // who comes to the lord of Puri after the harbour is lost; whe
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat();
 const tough = (us, k) => { for (const u of us) if (!u.def.hero) { u.maxHp = Math.round(u.maxHp * k); u.hp = u.maxHp; } return us; }, MINE = { easy: 1.9, standard: 2.6, hard: 2.65 };
 const shut = new WeakMap(); // which land has its fords under deep water now; a loaded game begins with open ones
-const water = (g, high) => { const m = g.map; if (!!shut.get(m) === high) return; shut.set(m, high); for (let k = 0; k < m.terrain.length; k++) if (m.terrain[k] === T_FORD) m.block[k] = high ? m.block[k] + 1 : Math.max(0, m.block[k] - 1); };
+const water = (g, high) => { const m = g.map; if (!!shut.get(m) === high) return; shut.set(m, high); for (let k = 0; k < m.terrain.length; k++) if (m.terrain[k] === T_FORD) m.block[k] = high ? m.block[k] + 1 : Math.max(0, m.block[k] - 1); m.shifted(); };
 
 export const puri = {
   names: ['Chalukyas', 'Mauryas of the Konkan'], flags: ['chalukya', 'konkan'], weather: 'fair', nobuild: true, notrain: true,

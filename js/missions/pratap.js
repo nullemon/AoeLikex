@@ -75,7 +75,7 @@ export const haldighati = {
         b.state = 2; const n = T.bodies.filter((q) => q.state === 2).length;
         say(g, `The men of Mewar have broken ${def.name}! ${men.length > 1 ? 'What is left of it runs.' : ''}`);
         for (const u of men) { u.rout = true; u.fled = true; } // nobody can catch them
-        if (n === 3) { T.beat = g.time + REST; say(g, 'Their whole front is running! Gather your men while there is time.'); }
+        if (n === 3) { T.beat = g.time + REST; say(g, 'Their whole front is running! But not everybody runs: call your men back to the pass and gather them there.'); }
       }
     });
     if (T.beat && !T.firm && g.time > T.beat) { // one body of their army did not run that day
@@ -397,7 +397,7 @@ export const dewair = {
     POSTS.forEach(([x, y], k) => {
       const b = beacon(g, x + (k === 1 ? 3 : k === 3 ? 2 : 4), y - (k === 1 ? -3 : 3)); b.beacon = k; g.task.posts[k].fire = b.id;
       raise(g, 'house', 1, O + Math.round(x) - 4, O + Math.round(y) - 4); if (k) raise(g, 'tower', 1, O + Math.round(x) - (k === 2 ? 0 : 3), O + Math.round(y) + 3); if (k === 3) { raise(g, 'barracks', 1, O + Math.round(x) + 3, O + Math.round(y) + 1); raise(g, 'stable', 1, O + Math.round(x) - 1, O + Math.round(y) - 7); for (const [i, j] of [[6, -5], [9, -3], [10, 1], [8, 5], [6, -10]]) calm(raise(g, 'house', 1, O + Math.round(x) + i, O + Math.round(y) + j)); } // the village of Dewair, on the far side of the post
-      man(g, k, 1); if (k === 3) for (const u of station(put(g, 'dewaircommander', 1, O + x + 1, O + y + 2))) u.at = 3; // he fights with his men and counts as one of them only while he does
+      man(g, k, 1); if (k === 3) { const c = station(put(g, 'dewaircommander', 1, O + x + 1, O + y + 2))[0], u = mine(g, 1).find((u) => u.at === 3 && u !== c); c.at = 3; if (u) { c.hp = c.maxHp = u.maxHp; leave(g, u); } } // he takes the place of one of his men and is no stronger than he, so that the post stays as it was
     });
     const [x, y] = START.map((v) => v + O - 1);
     put(g, 'pratap', 0, x + 2, y - 1); put(g, 'amarsingh', 0, x + 3, y + 1); put(g, 'rajput', 0, x, y - 1, 7, 3); put(g, 'horseman', 0, x + 1, y + 2, 6, 3); put(g, 'bhil', 0, x - 1, y, 8, 3); put(g, 'swordsman', 0, x + 4, y, 6, 3); if (g.difficulty === 'hard') for (const u of mine(g, 0)) if (u.def.hero) u.hp = u.maxHp = Math.round(u.maxHp * 1.6); mapped(g);
@@ -432,7 +432,7 @@ export const dewair = {
       }
       if (p.alert && !men.length) {
         p.taken = T.mark = g.time; T.late = 0; T.at = T.posts.filter((q) => q.taken).length; cheer(g, 0.5); put(g, 'rajput', 0, at.x, at.y, T.at < 4 ? 3 : 6); /* men of the valley */ p.call = 0; if (!fire.lit) T.quiet = (T.quiet || 0) + 1;
-        for (const b of g.ents) if (b.kind === 'building' && b.owner === 1 && !b.dead && b.def.atk && far(b, at) < 12) g.kill(b); // they pull the tower down
+        for (const b of g.active) if (b.kind === 'building' && b.owner === 1 && !b.dead && b.def.atk && far(b, at) < 12) g.kill(b); // they pull the tower down
         if (T.at < 4) say(g, `Post ${k + 1} is taken${fire.lit ? '' : ', and no fire was lit'}. Three riders of the valley join us. On to the next!`);
       }
     });

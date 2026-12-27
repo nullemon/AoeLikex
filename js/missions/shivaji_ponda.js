@@ -17,7 +17,7 @@ const row = (k, what) => [0, 1, 2, 3].map((n) => { const end = n === 0 ? '_a' : 
 const lay = (g, k, what, kind) => { // in place of what lay there of the same kind; whoever stands in the way steps back
   for (const e of g.ents) if (e.piece === kind + k && !e.dead) { g.stand(e, false); e.dead = true; }
   for (const [type, x, y] of row(k, what)) { const e = g.addBuilding(type, 0, x, y, true); calm(e); e.seen = true; e.piece = kind + k; }
-  for (const u of g.ents) if (u.kind === 'unit' && !u.dead && !g.map.passable(Math.floor(u.x), Math.floor(u.y))) { const q = g.map.nearestPassable(Math.floor(u.x + (k ? 0 : 2)), Math.floor(u.y - (k ? 2 : 0))); if (q) { u.x = q[0] + 0.5; u.y = q[1] + 0.5; u.path = null; } }
+  for (const u of g.active) if (u.kind === 'unit' && !u.dead && !g.map.passable(Math.floor(u.x), Math.floor(u.y))) { const q = g.map.nearestPassable(Math.floor(u.x + (k ? 0 : 2)), Math.floor(u.y - (k ? 2 : 0))); if (q) { u.x = q[0] + 0.5; u.y = q[1] + 0.5; u.path = null; } }
 };
 const rungs = (g, S) => S.forEach((s, k) => { // as many ladders at the wall as T.S says; one that was thrown down lies there
   const have = g.ents.filter((e) => e.piece === 'ladder' + k && !e.dead); while (have.length > s.up) { const e = have.pop(); g.stand(e, false); e.dead = true; const f = g.addBuilding(`ladder_${SITES[k].w}_fall`, 0, e.tx, e.ty, true); calm(f); f.seen = true; f.piece = 'fallen' + k; }
@@ -48,7 +48,7 @@ export const ponda = {
   setup(g) {
     begin(g, { wood: 75, ladders: 0, B: SPOTS.map(() => ({ part: g.difficulty === 'standard' ? 0.35 : 0, /* on Medium some trunks lie there already: a slow hand can close the road once before Bahlol Khan comes */ left: 0 })), S: SITES.map((s, k) => ({ step: k ? 1 : 0, part: 0, up: 0, lost: 0 })), thrown: 0 }); know(g, (x, y) => country.open(x, y) / 2);
     clear(g, (e) => far(e, CAMP) < 9 || SPOTS.some((s) => far(e, s) < 6) || SITES.some((s) => far(e, s.foot) < 9) || far(e, GATE) < 6 || far(e, GHAT) < 7);
-    fort(g, { x0: O + X0, y0: O + Y0, x1: O + X1, y1: O + Y1, owner: 1, gates: [['e', 2]] }); for (const e of g.ents) if (e.kind === 'building') { calm(e); e.seen = true; } SITES.forEach((p, k) => lay(g, k, `ditch_${p.w}`, 'ditch'));
+    fort(g, { x0: O + X0, y0: O + Y0, x1: O + X1, y1: O + Y1, owner: 1, gates: [['e', 2]] }); for (const e of g.active) if (e.kind === 'building') { calm(e); e.seen = true; } SITES.forEach((p, k) => lay(g, k, `ditch_${p.w}`, 'ditch'));
     homes(g, [['town', 21, 79], ['storehouse', 20, 85], ['house', 26, 87], ['house', 29, 87], ['cistern', 26, 81]], 1);
     for (const [x, y] of [[-4, 4], [1, 6], [5, 3], [6, -2], [-1, 1]]) calm(raise(g, 'camp', 0, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
     put(g, 'shivajiraja', 0, CAMP.x - 3, CAMP.y - 3); put(g, 'mavala', 0, CAMP.x - 5, CAMP.y - 4, g.difficulty === 'hard' ? 48 : 52, 7); put(g, 'archer', 0, CAMP.x - 7, CAMP.y + 2, 10, 5); put(g, 'marathahorse', 0, CAMP.x + 3, CAMP.y - 7, 8, 4);
@@ -82,7 +82,7 @@ export const ponda = {
       const want = Math.min(BLOCK * (1 - b.part), hands * 0.17 * dt, T.wood); if (want < 0.01) { once('nowood' + Math.floor(g.time / 60), 'There is no wood left for the road.', true); return; } T.wood -= want; b.part += want / BLOCK;
       if (b.part > 0.98) {
         b.part = 0; b.level = level + 1; b.left = HEW[g.difficulty]; ping(g, p); { for (const [x, y] of p.row) if (g.canPlace(0, 'wall', O + x, O + y, true)) { const w = calm(g.addBuilding('wall', 0, O + x, O + y, true)); w.style = 7; w.log = k + 1; w.seen = true; g.stand(w, false); w.lane = 1; g.stand(w, true); } } // our own men climb over the trunks
-        for (const u of g.ents) if (u.kind === 'unit' && !u.dead && !g.map.passable(Math.floor(u.x), Math.floor(u.y))) { const q = g.map.nearestPassable(Math.floor(u.x - 2), Math.floor(u.y + 2)); if (q) { u.x = q[0] + 0.5; u.y = q[1] + 0.5; u.path = null; } }
+        for (const u of g.active) if (u.kind === 'unit' && !u.dead && !g.map.passable(Math.floor(u.x), Math.floor(u.y))) { const q = g.map.nearestPassable(Math.floor(u.x - 2), Math.floor(u.y + 2)); if (q) { u.x = q[0] + 0.5; u.y = q[1] + 0.5; u.path = null; } }
         say(g, 'The road is closed with trees. That buys us time. Our own men can climb over them.');
       }
     });

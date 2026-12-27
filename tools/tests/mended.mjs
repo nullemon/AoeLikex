@@ -81,13 +81,13 @@ await part('still', async () => { // the weak battles: helps added for a good pl
   for (const id of ['narrai', 'khanwa', 'mahoba', 'jaitpur']) { const g = await opens(id, 'easy', 1); run(g, 2700); ok(`${id} on Easy: without one order it is not won`, g.over !== 'victory', `${g.over} ${g.task.end || ''} ${Math.round(g.time)}`); }
 });
 await part('word', async () => { // Second Tarain: an army that never hears an order does not hold until evening
-  const g = await battle('tarain2', 'easy', 2); run(g, 600); ok('Second Tarain on Easy: without one order it is lost', g.over === 'defeat' && !g.task.words && !g.task.calls, `${g.over} ${g.task.end} ${g.task.words || 0}`); ok('Second Tarain: and it is said in time', said(/hear no word/));
+  const g = await battle('tarain2', 'easy', 2); run(g, 600); ok('Second Tarain on Easy: without one order it is not won', g.over !== 'victory' && !g.task.words && !g.task.calls, `${g.over} ${g.task.end} ${g.task.words || 0}`); ok('Second Tarain: and it is said in time', said(/hear no word/));
   const h = await opens('tarain2'); run(h, 5); const all = () => men(h, 0).filter((u) => u.type !== 'villager'), P = () => men(h, 0, 'prithviraj')[0], call = () => { h.cmdMove(all(), P().x + 6, P().y, false); run(h, 2); }; call(); h.cmdMove(all(), P().x + 40, P().y, false); h.mission.act(h, 'village'); run(h, 2); ok('Second Tarain: orders from the time of the village do not count', !h.task.words, h.task.words);
   h.cmdMove(all(), P().x - 6, P().y, false); run(h, 2); call(); call(); ok('Second Tarain: three orders in the battle are three, however many men they go to', h.task.words === 3, h.task.words);
 });
-await part('idle', async () => { // who gives no order does not win, and every battle comes to an end
-  for (const [id, seed] of [['tarain', 1], ['tarain', 2], ['khatoli', 2], ['narrai2', 2], ['chittor', 2], ['chittor', 5], ['salher', 1], ['dewair', 1]]) { const g = await opens(id, 'standard', seed); run(g, 2700); // the village may take 20 minutes and more: by minute 45 it is over
-    ok(`${id}: without one order it is lost`, g.over === 'defeat', `${g.over} ${g.task.end || ''} after ${Math.round(g.time)} s`); }
+await part('idle', async () => { // who gives no order does not win; it need not be lost by then: js/missions/goon.js
+  for (const [id, seed] of [['tarain', 1], ['tarain', 2], ['khatoli', 2], ['narrai2', 2], ['chittor', 2], ['chittor', 5], ['salher', 1], ['dewair', 1]]) { const g = await opens(id, 'standard', seed); run(g, 2700); 
+    ok(`${id}: without one order it is not won`, g.over !== 'victory', `${g.over} ${g.task.end || ''} after ${Math.round(g.time)} s`); }
 });
 await part('khanwa', async () => { const g = await battle('khanwa'); run(g, 3); men(g, 0, 'sanga')[0].hp = 60; g.time = 71; run(g, 8); const A = men(g, 0, 'ajja')[0]; ok('Khanwa: the noble who takes the signs stands under the umbrella', !!A && A.umbrella === true); });
 await part('kasahrada', async () => { const g = await battle('kasahrada', 'standard', 1); run(g, 197); g.mission.act(g, 'shut'); run(g, 25); const L = men(g, 0).filter((u) => u.lock); ok('Kasahrada: the men in the narrow way stay in it', L.length > 9 && L.every((u) => u.firm), `${L.length} of 19`); });

@@ -41,10 +41,10 @@ function choose(g, K, c) {
   let h = 2166136261; for (const ch of String(g.missionId)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   const name = all[(h >>> 7) % all.length]; return [name, name === 'river' ? water.turn : name === 'height' ? rock.turn : 0];
 }
-function lay(g, K, hall) {
+function lay(g, K, hall, base = 1) {
   const [name, turn] = choose(g, K, hall), L = LAYOUTS[name], dress = [];
   const at = ([x, y]) => { for (let q = 0; q < turn; q++) [x, y] = [-y, x]; if (Math.abs(x) < 6 && y > 3 && y < 12) y = -y; return { x: hall.x + x, y: hall.y + y }; }; // the way out of the door stays free
-  const put1 = (type, p) => { const q = at(p), s = BUILDINGS[type].size; const b = raise(g, type, 1, q.x - s / 2, q.y - s / 2); if (b) b.base = 1; return b; };
+  const put1 = (type, p) => { const q = at(p), s = BUILDINGS[type].size; const b = raise(g, type, 1, q.x - s / 2, q.y - s / 2); if (b) b.base = base; return b; };
   const cloth = WHITE.has(g.mission?.flags?.[1]) ? '_white' : '_ochre';
   if (L.tents && hall.type === 'town') hall.pitched = 'tentcourt' + cloth; // the main house too: a royal tent court on the Royal Hall's plot, on the Royal Hall's plot, court and all
   L.h.forEach((p, k) => { const b = put1('house', p); if (b && L.tents) b.pitched = (k === L.lord ? 'tentlord' : k === L.mess ? 'tentmess' : k % 2 ? 'tentsmall2' : 'tentsmall') + cloth; });
@@ -54,7 +54,7 @@ function lay(g, K, hall) {
 }
 const ping = (g, at) => g.events.push({ type: 'land', x: at.x, y: at.y });
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const list = (g) => g.ents.filter((e) => e.base && !e.dead && !e.fled);
+const list = (g) => g.ents.filter((e) => e.base === 1 && !e.dead && !e.fled); // base 2 and more: the camps of the war afterwards (js/missions/goon.js)
 const EARLY = 480; // whoever comes to the camp in the first eight minutes finds the first of the troops still close by: it is back at once
 const NEAR = 24, WIDE = 30, QUIET = 20; // the camp is in danger when six soldiers of the player are so near it and the main house has been struck (many a battle leads past the camp: that alone is no attack); so far out its own men go to meet them; seconds without them until the danger is over
 
@@ -90,32 +90,55 @@ const helpers = (g) => g.ents.filter((e) => e.called && !e.dead && !e.fled && fa
 
 // FROM: tiles from the player's hall at the least; R: room round it; clear: from anybody of the player's.
 // Open level ground on the enemy's side, far from the player's people, to which a way leads.
-function place(g, home, FROM = 55, R = 8, clear = 42) {
-  const map = g.map, mine = g.ents.filter((e) => e.owner === 0 && !e.dead && (e.kind === 'unit' || (e.kind === 'building' && !e.def.line))), foes = g.ents.filter((e) => e.owner === 1 && !e.dead && !e.def.passive), s = map.starts[1];
+function place(g, home, FROM = 55, R = 8, clear = 42, others = [], from = home, level = 0.8, apart0 = 38) { // from: the way is looked for from there. level: how much of the ground must be free. others: camps that stand already, and are kept apart
+  const map = g.map, mine = g.active.filter((e) => e.owner === 0 && !e.dead && (e.kind === 'unit' || (e.kind === 'building' && !e.def.line))), foes = g.active.filter((e) => e.owner === 1 && !e.dead && !e.def.passive), s = map.starts[1];
   const f = foes.length ? { x: foes.reduce((n, e) => n + e.x, 0) / foes.length, y: foes.reduce((n, e) => n + e.y, 0) / foes.length } : s || { x: map.size - home.x, y: map.size - home.y }, all = [];
   const L = map.land, apart = [...Object.values(L.marks || {}), ...(L.sights || []).map((p) => [p[1], p[2]])].filter((p) => Number.isFinite(p[0] + p[1])).map((p) => ({ x: p[0] + map.off, y: p[1] + map.off }));
   for (let y = R; y < map.size - R; y += 3) for (let x = R; x < map.size - R; x += 3) {
-    if (!map.inside(x, y) || !map.passable(x, y)) continue; const c = { x, y }, d = far(c, home); if (d < FROM || mine.some((e) => far(e, c) < clear)) continue;
+    if (!map.inside(x, y) || !map.passable(x, y)) continue; const c = { x, y }, d = far(c, home); if (d < FROM || others.some((o) => far(o, c) < apart0) || mine.some((e) => far(e, c) < clear)) continue;
     let free = 0, n = 0, gone = false; for (let b = -R; b <= R && !gone; b += 2) for (let a = -R; a <= R; a += 2) { if (!map.inside(x + a, y + b)) { gone = true; break; } const i = map.idx(x + a, y + b); n++; if (map.passable(x + a, y + b) && !(map.steep && map.steep[i]) && !map.occ[i]) free++; }
-    if (gone || free < n * 0.8) continue;
+    if (gone || free < n * level) continue;
     all.push([free / n * 24 - far(c, f) * 0.45 - Math.max(0, d - 100) * 0.4 - (apart.some((p) => far(p, c) < 7) ? 8 : 0), c]);
   }
   all.sort((a, b) => b[0] - a[0]);
-  const tried = []; for (const [, c] of all) { if (tried.some((q) => far(q, c) < 9)) continue; tried.push(c); if (tried.length > 14) break; map.findPath(home.x, home.y, { x: c.x + 0.5, y: c.y + 0.5 }); if (map.reached) return c; }
+  const tried = []; for (const [, c] of all) { if (tried.some((q) => far(q, c) < 9)) continue; tried.push(c); if (tried.length > 14) break; map.findPath(from.x, from.y, { x: c.x + 0.5, y: c.y + 0.5 }); if (map.reached) return c; }
   return null;
 }
 
 export function pitch(g, K, home) { // home: the player's hall
-  const C = K.camp; if (C === false || !home) return; const map = g.map, own = C?.hall === 'own' && g.ents.find((e) => e.kind === 'building' && e.owner === 1 && e.type === 'town' && !e.dead), named = C?.at || map.land.foe;
+  const C = K.camp; if (C === false || !home) return; const map = g.map, own = C?.hall === 'own' && g.active.find((e) => e.kind === 'building' && e.owner === 1 && e.type === 'town' && !e.dead), named = C?.at || map.land.foe;
   const at = own ? { x: own.x, y: own.y } : named ? { x: O + named[0], y: O + named[1] } : place(g, home) || place(g, home, 42, 6, 30); if (!at) return;
-  const type = C?.hall && C.hall !== 'own' ? C.hall : 'town', kinds = C?.men || [...new Set(g.ents.filter((e) => e.kind === 'unit' && e.owner === 1 && !e.dead && !e.def.hero && !e.def.unarmed && !e.def.boat && ['inf', 'archer'].includes(e.def.cls)).map((e) => e.type))].slice(0, 3);
+  const type = C?.hall && C.hall !== 'own' ? C.hall : 'town', kinds = C?.men || [...new Set(g.active.filter((e) => e.kind === 'unit' && e.owner === 1 && !e.dead && !e.def.hero && !e.def.unarmed && !e.def.boat && ['inf', 'archer'].includes(e.def.cls)).map((e) => e.type))].slice(0, 3);
   const hall = own || raise(g, type, 1, Math.round(at.x) - 2, Math.round(at.y) - 2); if (!hall) return; const mark = (e) => { if (e) e.base = 1; return e; }; mark(hall);
   const camp = own ? null : lay(g, K, hall);
   const door = { x: hall.x, y: hall.y + (hall.h || hall.size || 4) / 2 + 2 };
   for (const u of put(g, 'villager', 1, door.x + 1, door.y + 1, CREW, 4)) mark(u);
   const n = Math.max(3, Math.round((C?.guard ?? GUARD) * (SHARE[g.difficulty] || 1))), men = kinds.length ? kinds : ['spearman', 'archer'];
   for (let k = 0; k < n; k++) { const a = k / n * 6.283, [u] = put(g, men[k % men.length], 1, door.x + Math.cos(a) * 5, door.y + 1 + Math.sin(a) * 4); if (u) { mark(u); if (k < 2 && hall.pitched && hall.plan) { u.x = hall.tx + (k ? 4.5 : 1.5); u.y = hall.ty + 4.5; } u.post = { x: u.x, y: u.y }; } }
-  g.task.foe = { hall: hall.id, at: { x: door.x, y: door.y }, n, men, new: 0, stock: STOCK[g.difficulty] || 6, kings: [], found: 0, name: C?.name || 'their camp', layout: camp?.name, dress: camp?.dress, own: own ? 1 : 0 };
+  const riders = [...new Set(g.ents.filter((e) => e.kind === 'unit' && e.owner === 1 && !e.dead && !e.def.hero && !e.def.unarmed && !e.machine && ['cav', 'elephant'].includes(e.def.cls)).map((e) => e.type))].slice(0, 3);
+  g.task.foe = { riders, hall: hall.id, at: { x: door.x, y: door.y }, n, men, new: 0, stock: STOCK[g.difficulty] || 6, kings: [], found: 0, name: C?.name || 'their camp', layout: camp?.name, dress: camp?.dress, own: own ? 1 : 0 };
+}
+
+const work = (g, crew, at) => { for (const u of crew) if (!u.order) { const n = g.ents.filter((e) => e.kind === 'node' && !e.dead && !e.def?.wet && far(e, at) < 22).sort((a, b) => far(a, u) - far(b, u))[u.id % 5]; if (n) g.cmdGather([u], n); } };
+// One more camp, for the war after the battle: on ground the player does not see just now. base: 2 and more. Gives its notes, or null when there is no room in this country.
+export function outpost(g, K, base, home, others, men, n, walls = 2) { // n: men of the guard; walls: how much harder the main house is than usual
+  const from = g.task.foe?.at || others[0] || home, at = place(g, home, 50, 8, 34, others, from) || place(g, home, 40, 7, 26, others, from) || place(g, home, 32, 6, 22, others, from, 0.62, 26); if (!at) return null;
+  const hall = raise(g, 'town', 1, Math.round(at.x) - 2, Math.round(at.y) - 2); if (!hall) return null; hall.base = base;
+  const camp = lay(g, { ...K, camp: null }, hall, base), door = { x: hall.x, y: hall.y + (hall.h || hall.size || 4) / 2 + 2 }; hall.maxHp = hall.hp = Math.round(hall.maxHp * walls);
+  for (const u of put(g, 'villager', 1, door.x + 1, door.y + 1, 5, 4)) u.base = base;
+  for (let k = 0; k < n; k++) { const a = k / n * 6.283, [u] = put(g, men[k % men.length], 1, door.x + Math.cos(a) * 5, door.y + 1 + Math.sin(a) * 4); if (u) { u.base = base; u.post = { x: u.x, y: u.y }; } }
+  if (g.task.foe) (g.task.foe.dress ||= []).push(...camp.dress);
+  return { base, hall: hall.id, at: { x: door.x, y: door.y }, n, men, new: 0, stock: STOCK[g.difficulty] || 6 };
+}
+// Once a second for such a camp: its people work, its guard keeps its place and goes for whoever comes near, and new men are trained as in the main camp.
+export function keepPost(g, C) {
+  const all = g.ents.filter((e) => e.base === C.base && !e.dead && !e.fled && e.kind === 'unit'), crew = all.filter((e) => e.type === 'villager'), men = all.filter((e) => e.type !== 'villager'), hall = g.byId.get(C.hall);
+  if (!hall || hall.dead) return false; work(g, crew, C.at);
+  const foes = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled && !e.housed && !e.def.unarmed && far(e, C.at) < WIDE), hit = g.time - (hall.lastHit ?? -99) < 4, near = foes.filter((e) => far(e, C.at) < NEAR).length;
+  if (near > 5 || (hit && near)) { orders(g, men, (u) => nearest(u, foes)); C.alarm = g.time; } else guard(g, men, 12);
+  C.stock += crew.length / 5 / (AGAIN[g.difficulty] || 60);
+  if (C.stock >= 1 && men.length < C.n && !men.concat(hall).some((e) => g.time - (e.lastHit ?? -99) < 10) && ++C.new >= (AGAIN[g.difficulty] || 60) / 2) { C.new = 0; C.stock--; const [u] = put(g, C.men[g.nextId % C.men.length], 1, C.at.x, C.at.y); if (u) { u.base = C.base; u.post = { x: u.x, y: u.y }; } }
+  return true;
 }
 
 const KING = (g, K) => { const F = g.task.foe, one = K.camp && K.camp.king; if (one) return one; return F ? F.kings : []; };
@@ -129,9 +152,9 @@ export function tend(g, K, begun, left) {
   const all = list(g), hall = g.byId.get(F.hall), stands = hall && !hall.dead, crew = all.filter((e) => e.type === 'villager'), men = all.filter((e) => e.kind === 'unit' && e.type !== 'villager');
   if (!F.found && (begun || left < K.half || F.early)) { // the scouts are back
     F.found = 1; const N = g.map.size, X = Math.floor(F.at.x), Y = Math.floor(F.at.y), seen = g.players[0].explored; for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) if (g.map.inside(X + i, Y + j) && i * i + j * j < 86) seen[(Y + j) * N + X + i] = 1;
-    for (const e of all) if (e.kind === 'building') e.seen = true; ping(g, F.at); say(g, `The scouts have found ${F.name}. If its main house falls and its people are beaten, the enemy gives up.`, false, F.at);
+    for (const e of all) if (e.kind === 'building') e.seen = true; ping(g, F.at); say(g, `The scouts have found ${F.name}. It is strong: first win the battle here.`, false, F.at);
   }
-  for (const u of crew) if (!u.order) { const n = g.ents.filter((e) => e.kind === 'node' && !e.dead && !e.def?.wet && far(e, F.at) < 22).sort((a, b) => far(a, u) - far(b, u))[u.id % 5]; if (n) g.cmdGather([u], n); }
+  work(g, crew, F.at);
   if (!defend(g, F, men, begun)) guard(g, men, 12);
   if (begun && !F.alone) alone(g, F);
   F.stock = (F.stock ?? 0) + crew.length / CREW / (AGAIN[g.difficulty] || 60); // all the workers together bring in as much as is trained; when they are gone, only what lies in store is left
@@ -144,8 +167,11 @@ export function yields(g, K) { // 'king', 'camp' or nothing
   return F.down && !list(g).some((e) => e.kind === 'unit') && !helpers(g).length && !(F.more > 0) ? 'camp' : ''; // the owner's rule: the main house and everybody of the camp, with those who came to help it
 }
 export function wayOut(g, K) { // the line under the goals
-  const F = g.task.foe; if (!F) return null; const names = kingOf(g, K), left = F.down ? list(g).filter((e) => e.kind === 'unit').length + helpers(g).length : 0, house = F.down ? `nobody of their camp is left (${left} still there${F.more > 0 ? `, ${F.more} ${F.more > 1 ? 'troops' : 'troop'} on the way back` : ''})` : 'their main house falls and nobody of their camp is left';
-  return `They give up when ${names.length ? `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} are` : `${names[0]} is`} badly wounded, or when ` : ''}${house}`;
+  const F = g.task.foe; if (!F) return null; const names = kingOf(g, K);
+  return `Then comes the war for their camps${names.length ? `. It begins at once when ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} are` : `${names[0]} is`} badly wounded` : ''}`;
+}
+export function yielded(g, K) { // the same in one short line, when the war goes on
+  const names = KING(g, K).map((t) => UNITS[t]?.name).filter(Boolean); return g.task.yield === 'king' && names.length ? `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} were` : `${names[0]} was`} badly wounded and carried away` : 'The main camp of the enemy has fallen';
 }
 export function giveUp(g, K) { // the words of the last page
   const by = g.task.yield, names = KING(g, K).map((t) => UNITS[t]?.name).filter(Boolean);

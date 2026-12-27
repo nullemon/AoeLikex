@@ -79,7 +79,7 @@ export const pratapgad = {
       for (const u of foes) if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; }
       const near = us.filter((u) => foes.some((v) => far(u, v) < (v.watch ? 4 : 3.2)));
       T.seen = Math.max(0, T.seen + (near.length ? dt : -dt)); if (near.length && !T.warned) { T.warned = 1; say(g, 'Too close! A guard is looking this way. Back into the trees!', true); ping(g, near[0]); }
-      const hurt = g.ents.some((u) => u.kind === 'unit' && u.lastHit);
+      const hurt = g.active.some((u) => u.kind === 'unit' && u.lastHit);
       if (T.seen > 4 || hurt || g.time > SECRET) {
         T.gun = g.time; T.woke = g.time + (hurt || T.seen > 4 ? 6 : 1); T.plain = 1;
         say(g, g.time > SECRET && !hurt ? 'A man has run down with the news: Afzal Khan is dead! The camp is taking up arms.' : 'They have seen our men! Drums beat in the camp. There will be no surprise now.', true);

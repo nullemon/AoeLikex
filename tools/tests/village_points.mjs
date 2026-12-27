@@ -16,7 +16,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | '), gon
   const g = await open('mahoba'); g.mission.act(g, 'village'); run(g, 2); const m = men(g, 0); g.cmdMove(m, m[0].x + 6, m[0].y, false); run(g, 8); for (const u of men(g, 0)) u.order = null; ok('V12 an early order is remembered', g.task.led === 1);
   g.task.village.t0 -= 730; run(g, 2); ok('V12 the army that has set out is not told otherwise', g.over !== 'defeat' && !heard(/has not moved/), g.task.end || '');
   const h = await open('mahoba'); run(h, 5); const l = men(h, 0); h.cmdMove(l, l[0].x + 5, l[0].y, false); run(h, 12); for (const u of men(h, 0)) u.order = null; h.mission.act(h, 'village'); run(h, 2); ok('V12 an order while the village is built counts too', h.task.led === 1);
-  const n = await open('mahoba'); n.mission.act(n, 'village'); n.task.village.t0 -= 721; run(n, 3); ok('V12 without one order the raid is over', n.over === 'defeat' && n.task.end === 'still');
+  const n = await open('mahoba'); n.mission.act(n, 'village'); n.task.village.t0 -= 721; run(n, 3); ok('V12 without one order the raid is not won: the war for the camps comes', n.over === null && n.task.village.free && n.task.village.free.why === 'still', `${n.over} ${n.task.end}`);
   // V15: villagers are not soldiers
   const v = await open('mahoba'); v.mission.act(v, 'village'); run(v, 2); const text = v.mission.risks(v).map((r) => r && r.text).join(' | '); ok('V15 only those who march are counted', text.includes(`Men left: ${v.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner === 0 && !['villager', 'countryfolk'].includes(e.type)).length}.`), text);
 }

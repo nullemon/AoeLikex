@@ -350,7 +350,7 @@ export const narrai2 = {
       for (const u of own) if (u.hp < u.maxHp && g.time - (u.lastHit || -99) > 7 && far(u, VILLAGE) < 12) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.035 * dt);
     }
     if (day && D > RIVER && !g.map.risen) { // the ford is under deep water. Kept on the map and not in the task, so that it is done again after loading
-      g.map.risen = 1; for (let y = 71; y < 82; y++) for (let x = 60; x < 75; x++) { const i = Math.floor(O + x), j = Math.floor(O + y); if (g.map.terrain[j * g.map.size + i] === T_FORD && !g.ents.some((e) => e.kind === 'unit' && !e.dead && Math.floor(e.x) === i && Math.floor(e.y) === j)) g.map.block[j * g.map.size + i]++; }
+      g.map.risen = 1; for (let y = 71; y < 82; y++) for (let x = 60; x < 75; x++) { const i = Math.floor(O + x), j = Math.floor(O + y); if (g.map.terrain[j * g.map.size + i] === T_FORD && !g.active.some((e) => e.kind === 'unit' && !e.dead && Math.floor(e.x) === i && Math.floor(e.y) === j)) g.map.block[j * g.map.size + i]++; } g.map.shifted();
     }
 
     for (const u of mine(g, 0)) if (u.fled && u !== R && u.type === 'ledelephant') { if (far(u, spot(63, 72)) < 5) leave(g, u); else go(u, spot(63, 72), 3, false); }

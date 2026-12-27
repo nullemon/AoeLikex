@@ -26,7 +26,7 @@ export const tarain = {
     clear(g, (e) => Math.abs(e.x - e.y) < 21 && e.x + e.y > 34 + 2 * O && e.x + e.y < 108 + 2 * O);
     for (const [k, x, y] of [['house', 37, -3], ['house', 41, -4], ['house', 44, 0], ['house', 36, 2], ['storehouse', 42, 4]]) { const b = raise(g, k, 0, O + x, O + y); if (b) b.fled = true; } // the village of Taraori: nobody attacks it
     const f = FIELD, k = GHUR, n = (q) => Math.max(1, Math.round(q * (GHURIDS[g.difficulty] || 1)));
-    { const back = g.difficulty === 'hard' ? 1 : 6; put(g, 'prithviraj', 0, f.x + back, f.y + back); } /* he stands behind his men */ put(g, 'govindrai', 0, f.x - 3, f.y - 3);
+    { const back = g.difficulty === 'hard' ? 1 : 6; put(g, 'prithviraj', 0, f.x + back, f.y + back); } /* he stands behind his men */ put(g, 'govindrai', 0, f.x + 1, f.y + 2); /* and Govind Rai stands inside the line, not alone before it */
     put(g, 'elephant', 0, f.x + 1, f.y - 6); put(g, 'elephant', 0, f.x - 6, f.y + 1); put(g, 'warelephant', 0, f.x + 4, f.y + 4);
     put(g, 'spearman', 0, f.x + 2, f.y - 3, 6); put(g, 'spearman', 0, f.x - 3, f.y + 2, 6); put(g, 'swordsman', 0, f.x, f.y, 6, 3);
     put(g, 'archer', 0, f.x + 4, f.y, 6, 3); put(g, 'archer', 0, f.x, f.y + 4, 6, 3);
@@ -57,7 +57,8 @@ export const tarain = {
     }
     const line = men.filter((u) => u.type !== 'villager'); if (!T.led && (line.some((u) => u.holds) || led(g))) T.led = 1; // the king's men have had an order
     // most of the king's men are over the stream bed before the Ghurids have charged: they do not wait their turn, but close in from all sides
-    if (!T.rush && T.stage < 3 && g.time < 110 && T.led && line.filter((u) => u.x + u.y < FIELD.x + FIELD.y - 20).length > line.length * 0.4) {
+    const over = (q) => line.filter((u) => u.x + u.y < FIELD.x + FIELD.y - q).length; if (!T.warned && !T.rush && T.stage < 3 && g.time < 110 && T.led && over(11) > line.length * 0.2) { T.warned = g.time; say('Back into the line! Whoever goes over the stream bed now is ridden round from both sides.', true); }
+    if (!T.rush && T.stage < 3 && g.time < 110 && T.led && T.warned && g.time > T.warned + 9 && over(20) > line.length * 0.4) {
       T.rush = true; T.stage = 4; say('The line went forward too early! The other clans are not here yet, and the enemy comes from both sides.', true);
     }
     // before the first order the men stand where they are and strike only who comes to them

@@ -39,7 +39,7 @@ export const udayagiri = {
     for (const [x, y] of [[92, 74], [96, 76], [91, 80], [95, 82], [99, 79]]) calm(raise(g, 'house', 0, O + x, O + y));
     fort(g, { x0: O + TOP.x0, y0: O + TOP.y0, x1: O + TOP.x1, y1: O + TOP.y1, gates: [['s', 4], ['e', 3]] });
     for (const [k, x, y] of [['tower', 25, 27], ['tower', 32, 27], ['tower', 36, 17], ['barracks', 33, 22], ['storehouse', 29, 18], ['house', 25, 18], ['house', 26, 23], ['house', 33, 17]]) raise(g, k, 1, O + x, O + y);
-    for (const b of g.ents) if (b.kind === 'building') calm(b); know(g, hill.open); mapped(g);
+    for (const b of g.active) if (b.kind === 'building') calm(b); know(g, hill.open); mapped(g);
     clear(g, (e) => far(e, CAMP) < 11 || far(e, START) < 5 || WAY.some((a, k) => k && [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].some((t) => far(e, along(WAY[k - 1], a, t)) < 3.4)) || PATHS.some((p) => p.line.some((a, k) => k && [0, 0.2, 0.4, 0.6, 0.8, 1].some((t) => far(e, along(p.line[k - 1], a, t)) < 3))));
     FACES.forEach((f, k) => { for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) { const x = Math.floor(f.x) + i, y = Math.floor(f.y) + j, dx = x + 0.5 - f.x, dy = y + 0.5 - f.y; if (Math.abs(dx * f.n.x + dy * f.n.y) < 1.15 && Math.abs(dx * f.n.y - dy * f.n.x) < 5 && g.map.passable(x, y)) g.addNode('stone', x, y).face = k + 1; } });
     const K = put(g, 'krishnadevaraya', 0, CAMP.x + 1, CAMP.y - 1)[0]; K.umbrella = true;
@@ -176,7 +176,7 @@ export const kondavidu = {
     for (const [x, y] of [[-3, -2], [1, -3], [-2, 2], [3, 1], [0, 4]]) calm(raise(g, 'house', 0, Math.floor(HAMLET.x) + x, Math.floor(HAMLET.y) + y));
     fort(g, { x0: O + KEEP.x0, y0: O + KEEP.y0, x1: O + KEEP.x1, y1: O + KEEP.y1, gates: [['w', 14], ['e', 11]] });
     for (const [k, x, y] of [['tower', 70, 53], ['tower', 70, 61], ['town', 73, 65], ['barracks', 72, 47], ['storehouse', 77, 45], ['house', 71, 51], ['house', 78, 50], ['house', 72, 73], ['house', 77, 72], ['house', 75, 76]]) raise(g, k, 1, O + x, O + y);
-    for (const b of g.ents) if (b.kind === 'building') { calm(b); if (b.type.startsWith('gate') && far(b, EGATE) < 4) b.door = 1; } know(g, ridge.open); mapped(g);
+    for (const b of g.active) if (b.kind === 'building') { calm(b); if (b.type.startsWith('gate') && far(b, EGATE) < 4) b.door = 1; } know(g, ridge.open); mapped(g);
     for (let y = -9; y <= 9; y++) if (Math.abs(y) > 2) { const x = Math.floor(DITCH.x), j = Math.floor(DITCH.y) + y; if (g.canPlace(0, 'wall', x, j, true)) { const w = g.addBuilding('wall', 0, x, j, true); w.style = 7; calm(w); } } // the barrier along the ditch, with a way through in the middle
     clear(g, (e) => far(e, TENTS) < 12 || far(e, DITCH) < 8 || far(e, FRONT) < 6 || far(e, HAMLET) < 6 || [[WEST, TENTS], [TENTS, DITCH], [DITCH, FRONT], [TENTS, BEND], [BEND, ROUND], [ROUND, MOUTH], [MOUTH, VALE], [VALE, EAST], [POST, ROADS]].some(([a, b]) => [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].some((t) => far(e, along(a, b, t)) < 3.2)));
     const K = put(g, 'krishnadevarayafoot', 0, TENTS.x, TENTS.y - 1)[0]; K.umbrella = true; const M = put(g, 'timmarasu', 0, TENTS.x - 3, TENTS.y + 2)[0]; M.fled = true;
@@ -186,7 +186,7 @@ export const kondavidu = {
     const P = put(g, 'virabhadra', 1, HALL.x + 1, HALL.y + 4)[0]; P.fled = true; P.umbrella = true; station([P]); for (const u of station(ranks(g, 'guardsman', 1, HALL.x + 1, HALL.y + 6, GUARD[g.difficulty], 7))) u.hall = 1; g.task.hall = GUARD[g.difficulty]; this.dress(g);
   },
   dress(g) {
-    for (const u of g.ents) if (u.kind === 'unit' && !u.dead) { if (u.old) called(u, 'Old man of Kondavidu', 'He carried stones for this wall when he was young. He knows where the masons went in and out.', { unarmed: true }); /* unarmed: he is no worker of the camp, and the bar below does not count him */ else if (u.raid) called(u, 'Rider from the southern fort', 'He rides for the king of Odisha, from the small fort on the next hill. He wants the chest, not a fight.'); }
+    for (const u of g.active) if (u.kind === 'unit' && !u.dead) { if (u.old) called(u, 'Old man of Kondavidu', 'He carried stones for this wall when he was young. He knows where the masons went in and out.', { unarmed: true }); /* unarmed: he is no worker of the camp, and the bar below does not count him */ else if (u.raid) called(u, 'Rider from the southern fort', 'He rides for the king of Odisha, from the small fort on the next hill. He wants the chest, not a fight.'); }
   },
 
   judge(g) {
@@ -338,7 +338,7 @@ export const raichur = {
     fort(g, { x0: O + CITY.x0, y0: O + CITY.y0, x1: O + CITY.x1, y1: O + CITY.y1, gates: [['n', 6], ['s', 6]] });
     for (const [k, x, y] of [['town', 6, 6], ['market', 11, 9], ['storehouse', 2, 9], ['barracks', 12, 2], ['house', 2, 3], ['house', 1, 6], ['house', 12, 6], ['house', 1, 12], ['house', 10, 12], ['house', 13, 12], ['tower', 3, 1], ['tower', 12, -1]]) raise(g, k, 1, O + CITY.x0 + x, O + CITY.y0 + y);
     for (const [a, d, n] of BATS) for (let k = 0; k < n; k++) { const p = off(GUNS, a - 3.2, d + (k - (n - 1) / 2) * 3.1), t = Math.abs(SIDE.x) > Math.abs(SIDE.y) ? 'trench_x' : 'trench_y', x = Math.floor(p.x), y = Math.floor(p.y); clear(g, (e) => e.x > x && e.x < x + 2 && e.y > y && e.y < y + 2); if (g.canPlace(1, t, x, y, true)) g.addBuilding(t, 1, x, y, true); } // the trenches before the guns
-    for (const b of g.ents) if (b.kind === 'building') calm(b); know(g, doab.open); mapped(g);
+    for (const b of g.active) if (b.kind === 'building') calm(b); know(g, doab.open); mapped(g);
     clear(g, (e) => far(e, LEAGUER) < 11 || far(e, GUNS) < 16 || far(e, TENT) < 8 || far(e, FIELD) < 8 || far(e, DOORWAY) < 9 || [[LEAGUER, FIELD], [FIELD, LINE], [TENT, FORD], [LEAGUER, DOORWAY]].some(([a, b]) => [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].some((t) => far(e, along(a, b, t)) < 4)));
     const K = put(g, 'krishnadevaraya', 0, LEAGUER.x, LEAGUER.y - 1)[0]; K.umbrella = true;
     ranks(g, 'spearman', 0, LEAGUER.x - 8, LEAGUER.y - 7, 20, 10); ranks(g, 'swordsman', 0, LEAGUER.x - 8, LEAGUER.y - 3, 20, 10); ranks(g, 'archer', 0, LEAGUER.x - 7, LEAGUER.y + 1, 16, 8); ranks(g, 'horseman', 0, LEAGUER.x + 3, LEAGUER.y + 3, 14, 7); ranks(g, 'elephant', 0, LEAGUER.x - 6, LEAGUER.y + 6, 4, 4);
@@ -351,7 +351,7 @@ export const raichur = {
     this.dress(g);
   },
   dress(g) {
-    for (const u of g.ents) if (u.kind === 'unit' && !u.dead) {
+    for (const u of g.active) if (u.kind === 'unit' && !u.dead) {
       if (u.gun) called(u, 'Gun of Bijapur', 'One of the great guns of Bijapur. It throws a stone ball far into a crowd, and then its men need a long time to load it again.', { cooldown: LOAD[g.difficulty], range: GUNREACH + 2.5, atk: 30, splash: 2.2, speed: 0.01, hp: 150, los: GUNREACH + 3 });
       else if (u.wall) called(u, 'Archer on the wall', 'He stands behind the stones of the wall of Raichur. Arrows and swords hardly reach him there; a ball from a long gun does.', { range: WALLREACH, armor: 17, hp: 80, atk: 3, los: WALLREACH + 1 });
       else if (u.long) called(u, 'Portuguese marksman', 'One of twenty men with long guns who came with the horse trader Cristovão de Figueiredo. He shoots further than any bow.', { range: LONG, atk: 26, los: LONG + 1, hp: 60 });

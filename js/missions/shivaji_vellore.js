@@ -14,7 +14,7 @@ const WANT = 1 / 1700, SHOT = 1 / 1050, SMUGGLED = 0.035; // how fast the fort r
 const CART = { food: 70, stone: 80, wood: 40 }, EVERY = 72, HUNGER = 70, FIELDS = [[-12, -3], [-8, -7], [-12, -7], [8, -6], [12, -4], [-8, -11]]; // tiles to the right and down, from the camp
 const ROAD = country.road('jinji'), PATH = [...country.road('north').slice(0, -1), [X1 + 5.5, 66]];
 const at = (d, s) => ({ x: CAMP.x + (s + d) / 2 * 1.4, y: CAMP.y + (s - d) / 2 * 1.4 }), dark = (t) => { const s = t % (DAY + NIGHT) - DAY; return s < 0 ? 0 : Math.min(1, s / 5, (NIGHT - s) / 5); };
-const nearest = (u, list) => list.reduce((b, v) => (!b || far(u, v) < far(u, b) ? v : b), null), works = (g, h, built) => g.ents.filter((e) => e.type === 'tower' && e.owner === 0 && !e.dead && !!e.built === built && far(e, h) < TOP);
+const nearest = (u, list) => list.reduce((b, v) => (!b || far(u, v) < far(u, b) ? v : b), null), works = (g, h, built) => g.active.filter((e) => e.type === 'tower' && e.owner === 0 && !e.dead && !!e.built === built && far(e, h) < TOP);
 const UNDER = { ...BUILDINGS.tower.cost };
 const month = (g) => (g.difficulty === 'easy' ? 60 : g.difficulty === 'hard' ? 62 : MONTH); // on Easy the king waits longer: twenty longer months
 const BALL = { ...UNITS.cannon, atk: 13, bonus: { building: 3 }, splash: 0.7 }, OURS = { ...UNITS.cannon, atk: 0, splash: 0 };
@@ -32,7 +32,7 @@ export const vellore = {
   setup(g) {
     begin(g, { left: 1, guns: [0, 0], load: 0, theirs: 0, night: 0, hunger: 0, cart: 12 }); know(g, (x, y) => country.open(x, y) / 2); Object.assign(g.players[0].res, { food: { easy: 700, standard: 600, hard: 380 }[g.difficulty], wood: 330, stone: 260 });
     clear(g, (e) => far(e, CAMP) < 7 || HILLS.some((h) => far(e, h) < TOP) || far(e, GATE) < 9 || FIELDS.some((f) => far(e, at(...f)) < 3.2));
-    fort(g, { x0: O + X0, y0: O + Y0, x1: O + X1, y1: O + Y1, owner: 1, gates: [['e', 7]] }); for (const e of g.ents) if (e.kind === 'building') { calm(e); e.seen = true; }
+    fort(g, { x0: O + X0, y0: O + Y0, x1: O + X1, y1: O + Y1, owner: 1, gates: [['e', 7]] }); for (const e of g.active) if (e.kind === 'building') { calm(e); e.seen = true; }
     homes(g, [['town', 18, 64], ['storehouse', 24, 59], ['storehouse', 27, 59], ['house', 17, 71], ['house', 21, 71], ['house', 24, 71], ['cistern', 19, 60]], 1);
     const store = raise(g, 'storehouse', 0, Math.round(CAMP.x) - 1, Math.round(CAMP.y) - 1); g.task.store = store.id; for (const [x, y] of [[-6, 1], [-3, 5], [3, 4], [5, -1], [1, -6]]) calm(raise(g, 'camp', 0, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
     const fields = FIELDS.map((f) => { const p = at(...f); return raise(g, 'farm', 0, Math.round(p.x) - 1, Math.round(p.y) - 1); }).filter(Boolean), rock = tiles(country.at(12.9112, 79.1412)); let n = 0; for (let r = 0; r < 9 && n < 9; r++) for (let j = -r; j <= r && n < 9; j++) for (let i = -r; i <= r && n < 9; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && g.map.areaFree(Math.floor(rock.x) + i, Math.floor(rock.y) + j, 1) && country.open(rock.x + i - O, rock.y + j - O) < 0) { g.addNode('stone', Math.floor(rock.x) + i, Math.floor(rock.y) + j); n++; }
@@ -90,7 +90,7 @@ export const vellore = {
     for (const u of foes) {
       if (!u.aim) continue; if (day && u.aim !== 'home' && u.aim !== 'north') u.aim = 'home'; const t = nearest(u, us.concat(folk).filter((v) => far(v, u) < (u.aim === 'home' ? 3 : 6))); if (t) { if (!u.order || u.order.t !== 'attack' || g.byId.get(u.order.id)?.kind === 'building') g.cmdAttack([u], t); continue; }
       if (u.aim === 'home') { if (far(u, GATE) < 3) leave(g, u); else { if (u.order && u.order.t !== 'move') u.order = null; go(g, [u], GATE); } continue; } if (u.aim === 'north') { if (far(u, GATE) < 4) leave(g, u); else march(g, [u], PATH, false); continue; }
-      const p = goal[u.aim], b = nearest(u, g.ents.filter((e) => e.kind === 'building' && e.owner === 0 && !e.dead && e.type === prey[u.aim] && far(e, u) < 14)); if (b) { if (!u.order || u.order.t !== 'attack' || g.byId.get(u.order.id)?.dead) g.cmdAttack([u], b); } else { if (u.order && u.order.t !== 'move') u.order = null; if (far(u, p) > 3) go(g, [u], p); else u.aim = 'home'; }
+      const p = goal[u.aim], b = nearest(u, g.active.filter((e) => e.kind === 'building' && e.owner === 0 && !e.dead && e.type === prey[u.aim] && far(e, u) < 14)); if (b) { if (!u.order || u.order.t !== 'attack' || g.byId.get(u.order.id)?.dead) g.cmdAttack([u], b); } else { if (u.order && u.order.t !== 'move') u.order = null; if (far(u, p) > 3) go(g, [u], p); else u.aim = 'home'; }
     }
 
     // ---- Abdullah Khan gives up

@@ -2,7 +2,7 @@
 import { kindOf, royalTent } from './sprites.js';
 import { firstLine } from './missions/first_line.js';
 import { roam, roams } from './scout.js';
-import { stamped } from './fresh.js';
+import { stamped, pic as kept } from './fresh.js';
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, resWord, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, ageOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
@@ -104,6 +104,7 @@ export class UI {
     $('goods').addEventListener('click', (e) => { const r = e.target.closest('.res'); if (r) this.tell(r.title, null, 4000); });
     $('btn-idle').addEventListener('click', (e) => app.nextIdle(e.shiftKey));
     $('btn-army').addEventListener('click', () => app.selectArmy());
+    $('btn-army').addEventListener('dblclick', () => app.goTo(app.input.selectedEnts())); // twice: to where they are
     // Only a second press directly after the first means "the others": whoever has done anything else in between begins again.
     const other = (army, idle) => { if (!army) app.round = null; if (!idle) app.idleAt = null; };
     addEventListener('pointerdown', (e) => { const on = (q) => !!(e.target.closest && e.target.closest(q)); other(on('#btn-army'), on('#btn-idle')); }, true);
@@ -279,6 +280,7 @@ export class UI {
     const all = this.app.game.ents.filter((e) => this.folk(e) === arg || (arg === 'villager' && e.type === arg && this.folk(e))), own = inp.ownUnits(), here = own.filter((e) => e.type === arg);
     const men = inp.shift || inp.ctrl ? (here.length ? own.filter((e) => e.type !== arg) : [...own, ...all]) : here.length && here.length < own.length ? here : all;
     inp.setSelection(men); this.byKind = men.map((e) => e.id).join();
+    const now = performance.now(), twice = this.lastKind && this.lastKind.k === arg && now - this.lastKind.t < 450; this.lastKind = { k: arg, t: now }; if (twice && !inp.shift && !inp.ctrl) this.app.goTo(all.filter((e) => !e.housed)); // a double click: to the place where they are
   }
   // On a computer the kinds of soldiers stand in the panel on the left and nowhere else, whether anybody is chosen or not; orders stand in the middle.
   // A kind keeps the place it got when it was first seen, so nothing moves under the pointer; one of which nobody is left stays there, dark. A phone has no room for this: there they share the row of buttons.
@@ -384,9 +386,9 @@ export class UI {
   improvements(g, b, btns) {
     for (const k of offers(g, b)) {
       const m = { ...IMPROVEMENTS[k], cost: costNow(g, k) }, say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
-      btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}${costTag(m.cost, g.players[0].res)}</b></button>`);
+      btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${kept(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}${costTag(m.cost, g.players[0].res)}</b></button>`);
     }
-    for (const k of offers(g, b, true)) { const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). Opens in the ${AGES[m.age].name}. ${m.does}.`); btns.push(`<button class="cmd gain poor shut" type="button" aria-disabled="true" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}<em class="lock">${AGES[m.age].name}</em>${costTag(m.cost, g.players[0].res)}</b></button>`); }
+    for (const k of offers(g, b, true)) { const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). Opens in the ${AGES[m.age].name}. ${m.does}.`); btns.push(`<button class="cmd gain poor shut" type="button" aria-disabled="true" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${kept(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}<em class="lock">${AGES[m.age].name}</em>${costTag(m.cost, g.players[0].res)}</b></button>`); }
   }
   // The board of studies of the Vidyapitha b (null: shut): a strip of carved stone above the bar, one column for each subject. Each study is a stone tile with its picture and its name beside it.
   // Its tile is lit while it is studied, with a strip that fills; a small inlaid mark when it is known; dim while it waits for an age or for another study (pointing at it says why).
@@ -407,7 +409,7 @@ export class UI {
       else if (st.state === 'runs') { vals['t' + k] = clock(st.left); vals['p' + k] = Math.round(st.part * 100); line = `<span class="bar"><i data-v="p${k}"></i></span><em class="runs" data-v="t${k}"></em>`; }
       else if (st.state === 'age') line = `<em class="lock">${AGES[s.age].name}</em>`;
       else if (st.state === 'needs') line = `<em class="lock">After ${esc(STUDIES[s.needs].name)}</em>`;
-      return `<button class="study ${st.state}${poor ? ' poor' : ''}" type="button" data-act="${st.state === 'runs' ? 'unstudy' : 'study'}" data-arg="${k}" aria-label="${esc(s.name + '. ' + s.does)}"><span class="cmd${st.state === 'runs' ? ' on' : poor || st.state === 'age' || st.state === 'needs' || st.state === 'full' ? ' poor' : ''}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""></span><span class="what"><b>${esc(s.name)}</b>${line}</span></button>`;
+      return `<button class="study ${st.state}${poor ? ' poor' : ''}" type="button" data-act="${st.state === 'runs' ? 'unstudy' : 'study'}" data-arg="${k}" aria-label="${esc(s.name + '. ' + s.does)}"><span class="cmd${st.state === 'runs' ? ' on' : poor || st.state === 'age' || st.state === 'needs' || st.state === 'full' ? ' poor' : ''}"><img src="${kept(`assets/ui/i_${k}.png`)}" alt=""></span><span class="what"><b>${esc(s.name)}</b>${line}</span></button>`;
     };
     this.setHtml(box.lastChild, ROWS.map((r) => `<div class="col"><div class="sub"><b>${esc(r.name)}</b> <span>${esc(r.says)}</span></div>${Object.keys(STUDIES).filter((k) => STUDIES[k].row === r.key).map(one).join('')}</div>`).join(''), vals);
   }
@@ -423,7 +425,7 @@ export class UI {
     btns.push('<div class="queue">' + first.queue.map((q, n) => {
       const what = queued(q.type), name = esc(what.name), kind = q.type;
       vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100; if (n === 0) vals.qt = clock(what.time - q.t);
-      const img = UNITS[kind] ? `<img data-pic="unit:${kind}:0" alt="">` : IMPROVEMENTS[kind] ? `<img src="${stamped(`assets/ui/i_${kind}.png`)}" alt="">` : `<img data-pic="building:town:0:${kind.slice(3)}" alt="">`;
+      const img = UNITS[kind] ? `<img data-pic="unit:${kind}:0" alt="">` : IMPROVEMENTS[kind] ? `<img src="${kept(`assets/ui/i_${kind}.png`)}" alt="">` : `<img data-pic="building:town:0:${kind.slice(3)}" alt="">`;
       return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="${name}, ${Math.round(what.time)} seconds. Click to cancel." title="${name}, ${Math.round(what.time)} seconds. Click to cancel.">${img}<i data-v="q${n}"></i>${n === 0 ? '<b class="left" data-v="qt"></b>' : ''}</button>`;
     }).join('') + '</div>');
   }
@@ -448,7 +450,7 @@ export class UI {
     const look = LOOK.key + app.sprites.ages;
     if (this.look !== look) { this.look = look; this.fillPics($('quick')); }
     const pic = (kind, type, owner = 0) => `<img data-pic="${kind}:${type}:${owner}" alt="">`, broad = (type, at) => `<img data-pic="building:${type}:0:${at}:wide" alt="">`;
-    const ico = (name) => `<img src="${stamped('assets/ui/' + (/^(food|wood|stone|iron)$/.test(name) ? `g_${name}_l.webp` : name === 'dismiss' ? 'g_dismiss.webp' : `i_${name}.png`))}" alt="">`;
+    const ico = (name) => `<img src="${kept('assets/ui/' + (/^(food|wood|stone|iron)$/.test(name) ? `g_${name}_l.webp` : name === 'dismiss' ? 'g_dismiss.webp' : `i_${name}.png`))}" alt="">`;
     // ---- command buttons
     const btns = [], vals = {};
     let menu = null; this.lettered = null;
@@ -472,11 +474,11 @@ export class UI {
       const shelter = () => { if (units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && !b.def.boat && g.shelters(b))) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall, tower or house. A right click on one does the same. There they get well. From a hall or tower more arrows fly.', 'plate'); };
       const narrow = innerWidth < 561; if (narrow) shelter(); // on an upright phone it is seen without a swipe
       if (units.every((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) { // with soldiers among them the orders of the army stand here: both have no room beside each other
-        const homeless = !g.mission && !g.active.some((e) => e.type === 'town' && e.owner === 0 && !e.dead); // his hall has fallen: a new one stands first
+        const homeless = g.homes() && !g.active.some((e) => e.type === 'town' && e.owner === 0 && !e.dead); // his hall has fallen: a new one stands first
         const start = btns.length;
         for (const t of homeless ? ['town', ...BUILD_MENU.filter((k) => k !== 'town')] : BUILD_MENU) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = g.costFor(0, t);
-          if ((g.mission && g.mission.builds && !g.mission.builds.includes(t)) || (ageOf(d, g.mission) > age && (g.mission || !soon(d))) || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (d.wharf && !navigable(g)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) continue;
+          if ((g.mission && g.mission.builds && !g.mission.builds.includes(t) && t !== 'town') || (ageOf(d, g.mission) > age && (g.mission || !soon(d))) || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (d.wharf && !navigable(g)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) continue;
           const gone = taken(g, 0, t); // it cannot be built now: the button says why
           if (gone) { btns.push(`<button class="cmd wide poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${broad(t, age)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
           const shut = soon(d); btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, (shut ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0) ? ' glows' : ''), cost, shut);
@@ -544,7 +546,7 @@ export class UI {
         if (low) for (const way of ['sell', 'buy']) { btns.push(say(way)); for (const r of RES) one(way, r); }
         else { btns.push(say('sell'), say('buy')); for (const r of RES) { one('sell', r); one('buy', r); } }
         vals.purse = p.market.purse;
-        btns.push(`<div class="deal purse"><img src="${stamped('assets/ui/i_pana.png')}" alt="">Panas<b data-v="purse"></b></div>`);
+        btns.push(`<div class="deal purse"><img src="${kept('assets/ui/i_pana.png')}" alt="">Panas<b data-v="purse"></b></div>`);
         hint = `Sell goods for panas, silver coins, and buy other goods with them. The dealers keep ${feeOf(p)} in a hundred.`;
       }
       if (!(first.def.sacred && first.built)) btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');

@@ -403,7 +403,7 @@ export const ahmednagar_murad = {
   },
 
   acts: (g) => { const T = g.task; return T.offer && !T.peace && !T.late ? [{ key: 'peace', label: 'Accept the peace' }] : []; },
-  act(g, key) { const T = g.task; if (key !== 'peace' || !T.offer || T.late || T.peace) return; T.peace = g.time; for (const u of g.ents) if (u.kind === 'unit' && !u.dead && u.type !== 'chandbibi') { u.fled = true; u.order = null; } say(g, 'The drums are silent. On both sides men put down their weapons and ask for water.'); },
+  act(g, key) { const T = g.task; if (key !== 'peace' || !T.offer || T.late || T.peace) return; T.peace = g.time; for (const u of g.active) if (u.kind === 'unit' && !u.dead && u.type !== 'chandbibi') { u.fled = true; u.order = null; } say(g, 'The drums are silent. On both sides men put down their weapons and ask for water.'); },
 
   night: (g) => { const T = g.task || {}; return T.t1 ? Math.max(0, Math.min(0.9, (g.time - T.t1) / 25)) : 0; },
   lights: (g) => [{ x: BREACH.x - 4, y: BREACH.y - 3.6, r: 5 }, { x: BREACH.x - 4, y: BREACH.y + 3.8, r: 5 }, { x: BREACH.x + 6, y: BREACH.y, r: 4 }, { x: O + 65, y: O + 57, r: 5 }, ...g.ents.filter((e) => e.type === 'camp' && !e.dead).map((e) => ({ x: e.x, y: e.y, r: 2.8 }))],
@@ -490,7 +490,7 @@ export const ranthambore_akbar = {
         if (far(c, to) < (G.leg < BLOCKS.length ? 1.8 + (shut ? 2 + n * 1.6 : 0) : 0.9)) { if (shut) { if (c.order) g.cmdStop([c]); return; } if (++G.leg >= row.length) { G.s = 2; g.cmdStop([c]); c.dir = 5; G.load = 3; T.stand = (T.stand || 0) + 1; T.next ||= g.time + 14; words(['The first gun stands at the edge. Now they hear us.', 'The second gun is in its place.', 'All three guns are in their places.'][T.stand - 1]); ping(g, c); return; } c.order = null; }
         const at = row[G.leg]; if (!c.order) g.cmdMove([c], at.x, at.y, false);
       } else if (G.nail) { if (!foe.length && men) G.nail = Math.max(0, G.nail - dt); if (!G.nail) words('The gun is clean again.'); } else if (foe.length && !men) { G.wait = (G.wait || 0) + dt; if (G.wait > 4) { G.nail = 20; G.wait = 0; words('They have put a nail into the small hole where a gun is lit. Send men to clear it!', true); ping(g, c); } } else {
-        G.wait = 0; T.heart = Math.max(0, T.heart - dt * (SHAKE[g.difficulty] || SHAKE.standard)); G.load -= dt; if (G.load <= 0) { G.load = 7 + n; const goal = g.ents.filter((e) => e.kind === 'building' && e.owner === 1 && (e.type === 'wall' || e.type === 'tower') && e.y > O + 52 && e.x > O + 33 && e.x < O + 70); if (goal.length) g.shoot(c, goal[Math.floor(g.rnd() * goal.length)], UNITS.cannon); }
+        G.wait = 0; T.heart = Math.max(0, T.heart - dt * (SHAKE[g.difficulty] || SHAKE.standard)); G.load -= dt; if (G.load <= 0) { G.load = 7 + n; const goal = g.active.filter((e) => e.kind === 'building' && e.owner === 1 && (e.type === 'wall' || e.type === 'tower') && e.y > O + 52 && e.x > O + 33 && e.x < O + 70); if (goal.length) g.shoot(c, goal[Math.floor(g.rnd() * goal.length)], UNITS.cannon); }
       }
     });
 
@@ -498,7 +498,7 @@ export const ranthambore_akbar = {
     if (T.next && !T.offer && g.time > T.next) {
       if (!T.mark) { const edge = own.filter((u) => u.y < O + EDGE && u.y > O + 64), n = (u) => edge.filter((q) => far(q, u) < 2.6).length, best = edge.reduce((b, u) => (!b || n(u) > n(b) ? u : b), null); if (best && n(best) > 3) { T.mark = { x: best.x, y: best.y, at: g.time + 4.5 }; if (!T.told) { T.told = 1; words('The guns of the fort are aiming at the ring. Away from there!', true); } } else T.next = g.time + 3; }
       else if (g.time > T.mark.at) {
-        const m = T.mark, tower = g.ents.find((e) => e.type === 'tower' && e.owner === 1); if (tower) g.shoot({ x: O + 48, y: O + 55, kind: 'building', owner: 1, id: tower.id }, { x: m.x, y: m.y, id: -1 }, { ...UNITS.cannon, atk: 0 });
+        const m = T.mark, tower = g.active.find((e) => e.type === 'tower' && e.owner === 1); if (tower) g.shoot({ x: O + 48, y: O + 55, kind: 'building', owner: 1, id: tower.id }, { x: m.x, y: m.y, id: -1 }, { ...UNITS.cannon, atk: 0 });
         for (const u of own) { const d = far(u, m); if (d < 2.8) { u.hp -= u.def.hero ? 40 : d < 1.3 ? 110 : 70; if (u.hp <= 0) { if (u.def.hero || d >= 1.3) u.hp = 1; else g.kill(u); } } }
         T.mark = null; T.next = g.time + 12;
       }
@@ -522,7 +522,7 @@ export const ranthambore_akbar = {
   },
 
   acts: (g) => { const T = g.task; return T.here && !T.gone && !T.peace ? [{ key: 'guests', label: 'Receive them as guests' }] : []; },
-  act(g, key) { const T = g.task; if (key !== 'guests' || !T.here || T.gone || T.peace) return; T.peace = g.time; for (const u of g.ents) if (u.kind === 'unit' && !u.dead) { u.fled = true; u.order = null; } say(g, 'The Padshah gives them robes of honour and sends them home. Their father will come down himself, with his sword at his side.'); },
+  act(g, key) { const T = g.task; if (key !== 'guests' || !T.here || T.gone || T.peace) return; T.peace = g.time; for (const u of g.active) if (u.kind === 'unit' && !u.dead) { u.fled = true; u.order = null; } say(g, 'The Padshah gives them robes of honour and sends them home. Their father will come down himself, with his sword at his side.'); },
 
   rings: (g) => { const T = g.task; if (T.offer) return []; const k = T.blocks.findIndex((b) => b < 1); return [...(k >= 0 ? [{ x: BLOCKS[k].x, y: BLOCKS[k].y, r: 3.4 }] : []), ...(T.mark ? [{ x: T.mark.x, y: T.mark.y, r: 2.8, bad: true }] : [])]; },
 

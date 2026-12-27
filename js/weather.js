@@ -269,6 +269,7 @@ export class Weather {
       }
       ctx.imageSmoothingEnabled = was; ctx.globalAlpha = 1;
     }
+    if (this.dim > 0.02) { ctx.globalAlpha = 0.115 * Math.min(1, this.dim); ctx.fillStyle = '#0c1220'; ctx.fillRect(left, top, w, h); ctx.globalAlpha = 1; } // rain about a fifth darker than a dry day: chosen by the owner, 27 December 2026 (number 2)
     if (this.light > 0.01) { ctx.globalAlpha = 0.09 * this.light; ctx.fillStyle = '#cfdcf4'; ctx.fillRect(left, top, w, h); ctx.globalAlpha = 1; } // far lightning, over everything, never hard
     // the dark of a battle that begins in a stormy night
     const m = game.mission, k = m && m.storm ? clamp(m.storm(game)) : 0; if (k > 0) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = k * 0.36; ctx.fillStyle = '#566a9a'; ctx.fillRect(left, top, w, h); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }

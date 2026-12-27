@@ -5,6 +5,13 @@ import { Game } from '../../js/game.js';
 import { CAMPAIGNS, summon } from '../../js/campaigns.js';
 import { freeze, thaw } from '../../js/save.js';
 const [which = 'all', part = 'parts', difficulty = 'standard', seed = '1'] = process.argv.slice(2), LIMIT = +(process.env.LIMIT || 3600);
+if (which === 'all') { // several battles side by side, else it takes more than four minutes
+  const { spawn } = await import('node:child_process'), { cpus } = await import('node:os'), left = CAMPAIGNS.flatMap((c) => c.chapters.map((q) => q.id)); let wrong = 0;
+  await Promise.all(Array.from({ length: Math.max(2, cpus().length) }, async () => {
+    while (left.length) { const id = left.shift(), out = await new Promise((done) => { let t = ''; const p = spawn(process.execPath, [process.argv[1], id, part, difficulty, seed]); p.stdout.on('data', (d) => t += d); p.stderr.on('data', (d) => t += d); p.on('close', (code) => { wrong += !!code; done(t); }); }); process.stdout.write(out.replace(/^(all right|\d+ wrong)\n/m, '')); }
+  }));
+  console.log(wrong ? `${wrong} wrong` : 'all right'); process.exit(wrong ? 1 : 0);
+}
 const ids = which === 'all' ? CAMPAIGNS.flatMap((c) => c.chapters.map((q) => q.id)) : which.split(','); let bad = 0;
 const run = (g, secs, until = () => false) => { const end = g.time + secs; while (g.time < end && !g.over && !until()) { g.tick(1 / 30); g.events.length = 0; } };
 const men = (g) => g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled), homes = (g) => g.ents.filter((e) => e.kind === 'building' && e.owner === 0 && g.shelters(e) && e.def.room);

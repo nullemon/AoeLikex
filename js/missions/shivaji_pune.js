@@ -24,7 +24,7 @@ const DOORS = [[27.5, 33], [37.5, 32], [27.5, 41]], SEARCH = 13, BEHIND = { swor
 const WARY = { easy: 6, standard: 4.5, hard: 3.5 }; // seconds a watchman looks before he cries out
 const short = {}, dim = (type) => (short[type] ||= { ...UNITS[type], los: Math.min(UNITS[type].los, 4), atk: UNITS[type].atk * 0.75 }); // in the night nobody sees far, or strikes as well as by day
 const still = (u) => { if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
-const lampsOf = (g) => g.ents.filter((e) => e.type === 'beacon' && e.lit);
+const lampsOf = (g) => g.active.filter((e) => e.type === 'beacon' && e.lit);
 const folk = (g, role) => mine(g, 1, 'villager').filter((u) => u.role === role);
 const clearView = (g, a, b) => { const n = Math.ceil(far(a, b) * 2); for (let k = 1; k < n; k++) { const x = a.x + (b.x - a.x) * k / n, y = a.y + (b.y - a.y) * k / n; if (g.map.occ[g.map.idx(Math.floor(x), Math.floor(y))]) return false; } return true; }; // houses and walls stand in the way
 const lit = (g, u) => lampsOf(g).some((l) => far(u, l) < 3.4) || mine(g, 1).some((v) => v.lamp && far(u, v) < 2.6);
@@ -35,7 +35,7 @@ const foesAhead = (g) => { const S = mine(g, 0, 'shivaji')[0]; return S && mine(
 
 export const pune = {
   doors: (g) => DOORS.map(([x, y], k) => ({ ...at(x, y), done: ((g.task.doors || [])[k] || 0) >= SEARCH })), // for the practice players
-  names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
+  names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, final: ['unarmed', 'whole'], /* js/missions/goon.js */ weather: 'fair',
   land: town.with({ woods: 'plains', starts: [[28, 67], town.marks.Camp], soil: [1.04, 0.9, 0.78], keep: () => true, sights: [['well', 74.5, 44.5], ['cart', 66.5, 41.5], ['cart', 33.5, 41.5], ['haystack', 31.5, 53.5], ['haystack', 66.5, 79.5]] }),
   story: '<b>Shivaji Maharaj</b> knew every lane of Pune. An army had once torn the town down to the ground, and he was a boy when it was built up again, and with it the red house where he lived with his mother, Rajmata Jijabai. Now <b>Shaista Khan</b>, uncle of the emperor Aurangzeb, slept in that house, and his army was camped outside the town. Nobody could beat that army in the field. But that night there was a wedding, and the guests had leave to go through the streets with lamps and drums. Shivaji Maharaj walked among them. Two more bands had come in, some as labourers, some in the dress of the Khan’s own soldiers. They had come for the Khan, not for his household.',
   hint: 'Stay with the wedding until midnight. Then open the old kitchen window. Let the servants out before you fight.',

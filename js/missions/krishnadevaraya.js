@@ -47,7 +47,7 @@ export const diwani = {
     CAMPS.forEach((c, k) => { for (const [x, y] of [[-9, -6], [-5, -10], [2, -10], [-10, 1], [-7, 7], [8, -6]]) calm(raise(g, 'camp', 1, Math.floor(c.at.x) + x, Math.floor(c.at.y) + y)); });
     for (const [x, y] of [[70, 98], [74, 96], [78, 100], [72, 105], [96, 74], [101, 73], [98, 78], [104, 76]]) calm(raise(g, 'house', 0, O + x, O + y));
     fort(g, { x0: O + FORT.x0, y0: O + FORT.y0, x1: O + FORT.x1, y1: O + FORT.y1, gates: [['s', 4]] }); for (const [k, x, y] of [['tower', 26, 9], ['tower', 34, 9], ['house', 26, 2], ['storehouse', 35, 2], ['barracks', 35, 6]]) raise(g, k, 1, O + x, O + y);
-    for (const b of g.ents) if (b.kind === 'building') calm(b); know(g, plain.open); mapped(g); clear(g, (e) => far(e, HOME) < 9 || CAMPS.some((c) => far(e, c.at) < 8) || far(e, FOOT) < 8);
+    for (const b of g.active) if (b.kind === 'building') calm(b); know(g, plain.open); mapped(g); clear(g, (e) => far(e, HOME) < 9 || CAMPS.some((c) => far(e, c.at) < 8) || far(e, FOOT) < 8);
     const K = put(g, 'krishnadevaraya', 0, HOME.x, HOME.y - 2)[0]; K.umbrella = true; const M = put(g, 'timmarasu', 0, HOME.x + 5, HOME.y - 3)[0]; M.fled = true;
     ranks(g, 'spearman', 0, HOME.x - 7, HOME.y - 5, 16, 8); ranks(g, 'swordsman', 0, HOME.x + 2, HOME.y - 8, 16, 8); ranks(g, 'archer', 0, HOME.x - 7, HOME.y, 16, 8); ranks(g, 'horseman', 0, HOME.x + 1, HOME.y + 2, 18, 9); ranks(g, 'elephant', 0, HOME.x - 7, HOME.y + 5, 3, 3);
     CAMPS.forEach((c, k) => {

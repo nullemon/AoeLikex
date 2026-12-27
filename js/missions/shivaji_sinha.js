@@ -143,7 +143,7 @@ export const sinhagad = {
 
     if (!T.none && !T.open && g.time > 60 && !us.some((u) => u.up || u.band === 1)) { T.none = g.time; T.waver = 0; ping(g, INSIDE); say(g, 'Nobody is left on the rock to open the gate. Suryaji Malusare leads his men back down the path.', true); }
     if (!A && !B) { T.end = 'brothers'; g.over = 'defeat'; }
-    else if (T.duel && T.open && T.line > LAST.length) { if (!T.won) { T.won = g.time; for (const u of foes) { u.fled = true; u.order = null; } const hut = g.ents.filter((e) => e.type === 'house' && !e.dead).sort((a, b) => far(a, tiles(LAST[0].at)) - far(b, tiles(LAST[0].at)))[0]; if (hut) { hut.hp = hut.maxHp * 0.3; ping(g, hut); } say(g, 'The rest lay down their arms. On the hill a hut is burning, so that the Maharaj can see it.'); } else if (g.time > T.won + 7) { T.end = 'won'; g.over = 'victory'; } }
+    else if (T.duel && T.open && T.line > LAST.length) { if (!T.won) { T.won = g.time; for (const u of foes) { u.fled = true; u.order = null; } const hut = g.active.filter((e) => e.type === 'house' && !e.dead).sort((a, b) => far(a, tiles(LAST[0].at)) - far(b, tiles(LAST[0].at)))[0]; if (hut) { hut.hp = hut.maxHp * 0.3; ping(g, hut); } say(g, 'The rest lay down their arms. On the hill a hut is burning, so that the Maharaj can see it.'); } else if (g.time > T.won + 7) { T.end = 'won'; g.over = 'victory'; } }
     else if (us.length < 6 || (T.none && g.time > T.none + 7)) { T.end = 'spent'; g.over = 'defeat'; } else if (g.time > DAWN) { T.end = 'dawn'; g.over = 'defeat'; }
   },
 

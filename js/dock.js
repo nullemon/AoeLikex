@@ -73,7 +73,7 @@ function course(map, land, { kind, shores, track, near }, ring, fair) { // true:
   for (const c of found.sort((a, b) => a.cost - b.cost)) { if (tried.length >= 10 || least <= 1.2) break; if (tried.some((t) => Math.hypot(t.end[0] - c.end[0], t.end[1] - c.end[1]) < 5)) continue; tried.push(c); const v = odds(measure(tilesOf(c)[0])); if (v < least - 0.05) { least = v; best = c; } }
   if (!best || least > fair) return false; const [tiles, off] = tilesOf(best), gone = new Set();
   for (let k = 0; k < n; k++) if (off[k] < best.half + 3 && kind[k] !== '=') shores[k] = Math.min(shores[k], off[k] - best.half);
-  for (const [k, w] of tiles) { kind[k] = w ? '~' : 'd'; map.terrain[k] = w ? 2 : 1; if (wood[k]) gone.add(k); }
+  for (const [k, w] of tiles) { kind[k] = w ? '~' : 'd'; map.terrain[k] = w ? 2 : 1; if (wood[k]) gone.add(k); } if (map.shifted) map.shifted();
   map.nodes = map.nodes.filter((o) => !gone.has(o.j * N + o.i)); land.arm = best;
   if (land.plots) land.plots = land.plots.filter(([i, j, w, h]) => { for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if ('~d'.includes(kind[(j + b) * N + i + a])) return false; return true; });
   measure([]); return quiet();
@@ -148,9 +148,10 @@ function banks(g, s, most) {
   const map = g.map, N = map.size, d = new Float32Array(N * N).fill(-1), row = [], out = [];
   for (let j = s.y - 6; j <= s.y + 6; j++) for (let i = s.x - 6; i <= s.x + 6; i++) if (map.inside(i, j) && map.passable(i, j) && Math.hypot(i - s.x, j - s.y) <= 6) { d[j * N + i] = 0; row.push(j * N + i); }
   for (const k of row) { if (d[k] >= most) break; const i = k % N, j = (k - i) / N; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = k + b * N + a; if (d[m] >= 0 || !map.passable(i + a, j + b)) continue; d[m] = d[k] + 0.85; row.push(m); } } // about as far as he walks, slantwise too
-  const wet = waters(map).of, near = new Set();
-  for (const k of row) { const i = k % N, j = (k - i) / N; let by = false; for (let b = -4; b <= 4 && !by; b += 2) for (let a = -4; a <= 4 && !by; a += 2) if (map.inside(i + a, j + b) && wet[(j + b) * N + i + a]) by = true; if (!by) continue; for (let b = -3; b <= 0; b++) for (let a = -3; a <= 0; a++) near.add((j + b) * N + i + a); }
-  for (const s of near) { const tx = s % N, ty = (s - tx) / N; let far = 1e9; for (let j = -1; j <= SIZE; j++) for (let i = -1; i <= SIZE; i++) { const k = (ty + j) * N + tx + i; if (d[k] >= 0) far = Math.min(far, d[k]); } if (far > most) continue; const w = plot(map, tx, ty); if (typeof w === 'number') out.push([far, tx, ty, w]); }
+  const wet = waters(map).of, near = new Set(), sure = waters(map).plots ||= new Map(); // plots: what the land by itself says of each plot, looked at once for as long as the water stays as it is
+  let by = waters(map).by; if (!by) { by = waters(map).by = new Uint8Array(N * N); for (let k = 0; k < N * N; k++) if (wet[k]) { const i = k % N, j = (k - i) / N; for (let b = -4; b <= 4; b += 2) for (let a = -4; a <= 4; a += 2) if (i + a >= 0 && i + a < N && j + b >= 0 && j + b < N) by[(j + b) * N + i + a] = 1; } }
+  for (const k of row) { if (!by[k]) continue; const i = k % N, j = (k - i) / N; for (let b = -3; b <= 0; b++) for (let a = -3; a <= 0; a++) near.add((j + b) * N + i + a); }
+  for (const s of near) { const tx = s % N, ty = (s - tx) / N; let far = 1e9; for (let j = -1; j <= SIZE; j++) for (let i = -1; i <= SIZE; i++) { const k = (ty + j) * N + tx + i; if (d[k] >= 0) far = Math.min(far, d[k]); } if (far > most) continue; let w = sure.get(s); if (w === undefined) sure.set(s, w = plot(map, tx, ty)); if (typeof w === 'number') out.push([far, tx, ty, w]); }
   return out.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
 }
 export const banksOf = banks; // for the tests
@@ -261,8 +262,10 @@ const helmOf = (g) => HELM[g.difficulty] || HELM.standard;
 export function wantsYard(ai, blds, villagers, soldiers) {
   const g = ai.g; return g.time > helmOf(g).from && !ai.final && villagers >= 12 && soldiers >= 4 && g.players[ai.owner].age >= 2 && !blds.some((b) => b.def.wharf) && blds.some((b) => b.type === 'barracks' && b.built) && navigable(g);
 }
+const found = new WeakMap();
 export function raiseYard(ai, vills) {
-  const g = ai.g, me = ai.owner, at = banks(g, g.map.starts[me], 65).slice(0, 400).find(([, x, y]) => !yardBar(g, me, x, y)), v = at && ai.builder(vills, at[1] + 2, at[2] + 2);
+  const g = ai.g, me = ai.owner; let list = found.get(ai); if (!list || g.time - list.t > 8) { found.set(ai, { t: g.time, all: banks(g, g.map.starts[me], 65).slice(0, 400) }); return; } // first the banks are looked at, and at the next thought a plot is taken: both at once would halt the game for a moment
+  found.delete(ai); const at = list.all.find(([, x, y]) => !yardBar(g, me, x, y)), v = at && ai.builder(vills, at[1] + 2, at[2] + 2);
   if (v) g.placeBuilding(me, 'dock', at[1], at[2], [v]); else ai.full.dock = g.time + 240; // no room: it asks again in five minutes
 }
 export function helm(ai, blds, army, keep, busy) {
