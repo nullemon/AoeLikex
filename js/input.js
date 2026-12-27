@@ -5,7 +5,7 @@ import { courtOf, yardAt } from './court.js';
 import { shoalAt } from './dock.js';
 import { fishWord } from './dockview.js';
 import { enter } from './pause.js';
-import { BUILDINGS, takes } from './data.js';
+import { BUILDINGS, takes, nameOf } from './data.js';
 import { FORMS, formOf, placesAt, fresh } from './orders.js';
 
 const ORDER_KEYS = { g: 'guard', t: 'patrol', z: 'lie', m: 'pace', n: 'form:', f: 'front:on' }; for (const [k, f] of Object.entries(FORMS)) ORDER_KEYS[f.key] = 'form:' + k; // the keys of the army's orders (js/ui.js shows them)
@@ -440,7 +440,7 @@ export class Input {
   goIn(units, b, mark) {
     const g = this.game, go = units.filter((u) => g.walksIn(u, b) && !(u.type === 'villager' && b.def.boat ? 0 : u.type === 'villager' && (b.hp < b.maxHp || (u.carry && takes(b.def, u.carry.res))))), rest = units.filter((u) => !go.includes(u));
     if (!go.length) return false;
-    if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast('No more room inside'); this.app.audio.play('error'); return true; }
+    if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast(`No more room inside the ${nameOf(b.type, b.style)}`); this.app.audio.play('error'); return true; }
     g.cmdEnter(go, b);
     for (const u of rest) {
       if (u.type !== 'villager') g.cmdMove([u], b.x, b.y);

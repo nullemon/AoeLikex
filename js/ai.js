@@ -8,6 +8,7 @@ import { LOT, offOf } from './market.js';
 import { onWay } from './regions.js';
 import { helm, raiseYard, wantsYard } from './dock.js';
 import { manner } from './rivals.js';
+import { sideOf } from './tidings.js';
 
 // spare: soldiers it keeps beyond the size of its next wave.
 // rest: seconds between two waves (60 where nothing is said).
@@ -322,7 +323,7 @@ export class AI {
       this.wave = Math.min(this.waveMost, this.wave + cfg.waveGrow);
       const stay = visit ? Math.max(0, home.length - visit[2]) : final ? 0 : cfg.mercy && !mark ? home.length - need : mark || !cfg.nerve ? 0 : Math.max(0, Math.min(6, home.length - need)), go = [...home].sort((a, b) => a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
       this.sent = go.length; this.since = 0; this.razed = g.stats[me].razed; // since: when the first of them reached the town
-      if (g.rules && this.foe0 && (visit || !this.warned)) { this.warned = true; g.events.push({ type: 'say', text: proper(`Soldiers of ${g.players[me].realm} are on the march to your town. Keep spearmen near the hall.`), bad: true }); } // nobody is surprised at the first knock
+      if (g.rules && this.foe0 && (visit || !this.warned)) { this.warned = true; g.events.push({ type: 'say', text: proper(`Soldiers of ${g.players[me].realm} are on the march to your town${sideOf(g, s.x, s.y) ? ` from the ${sideOf(g, s.x, s.y)}` : ''}. Keep spearmen near the hall.`), bad: true }); } // nobody is surprised at the first knock
       if (visit) this.visits = (this.visits || 0) + 1;
       this.small = !!visit; this.rebuffed = !visit && !mark && go.length < full; // a small raid is tried once; if its men do not come back, the next one waits for the whole wave
       for (const u of go) this.attackers.add(u.id);

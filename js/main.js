@@ -331,7 +331,7 @@ const app = {
     forgetMatch(g); afterBattle(this, won, begin);
     $('screen-end').classList.toggle('lost', !won);
     const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story page first, then the sheet with the numbers
-    const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; $('screen-end').hidden = false; tale.hidden = !heard; if (g.mission && won) this.story.tell($('end-history'), g.mission.id + '_truth'); };
+    const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; const page = $('screen-end'); if (page.hidden) { page.style.pointerEvents = 'none'; setTimeout(() => { page.style.pointerEvents = ''; }, 1200); } page.hidden = false; /* its buttons lie where he was just training soldiers: a click that was already on its way must not leave the match */ tale.hidden = !heard; if (g.mission && won) this.story.tell($('end-history'), g.mission.id + '_truth'); };
     after.then(sheet); tale.hidden = true; tale.onclick = () => { $('screen-end').hidden = true; this.story.play([g.mission.id]).then(() => sheet(true)); };
     this.audio.hush();
     if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else if (g.mission) this.music.ending(won, g.mission.id); else this.music.play(won ? 'victory' : 'defeat');

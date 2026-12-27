@@ -17,6 +17,10 @@ export function whereabouts(g, x, y) {
   const turn = Math.atan2(dx + dy, dx - dy) * 180 / Math.PI + 90 - (Number.isFinite(g.map.north) ? g.map.north : 0); // clockwise from north
   return `${['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(turn / 45) % 8) + 8) % 8]} of the ${name}`;
 }
+// The side alone, 'north-west'; '' where there is no hall to count from.
+export const sideOf = (g, x, y) => { const w = whereabouts(g, x, y); return / of the /.test(w) ? w.split(' of the ')[0] : ''; };
+// Where the kingdoms lie that must still be beaten, as long as none of their buildings has been seen: the side only, the place must be found. A newcomer marched about for five minutes and more before he found the other town.
+const lies = (g) => { const by = foes(g).filter((o) => g.map.starts[o] && !g.ents.some((e) => e.kind === 'building' && e.owner === o && e.seen && !e.dead)).map((o) => [PLAYERS[o].name, sideOf(g, g.map.starts[o].x, g.map.starts[o].y)]).filter(([, w]) => w); return by.length ? `${row(by.map(([name, w], n) => `${name} ${n ? '' : 'lies '}${w}`))}${by.length > 1 ? '' : ` of the ${nameOf('town', g.players[0].age)}`}.${Math.abs(g.map.north || 0) > 12 ? ' The compass beside the small map shows north.' : ''}` : ''; };
 // The buildings that keep a side alive: the rule of Game.checkVictory.
 export const strong = (g, side) => g.ents.filter((e) => e.kind === 'building' && e.owner === side && !e.dead && e.type !== 'farm' && !e.def.passive && !e.def.lowly);
 
@@ -25,12 +29,12 @@ const pals = (g) => { const l = (g.players || []).slice(1).map((p) => p.id).filt
 
 export class Tidings {
   constructor(app) { this.app = app; }
-  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = false; }
+  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = false; this.beats = 0; }
 
   // The goal of an open match, where a battle shows its goals.
   goal(g) {
     const all = foes(g), foe = called(all), friends = pals(g), left = all.flatMap((o) => strong(g, o)), few = g.stats[0].razed > 0 && (left.length <= 5 || (left.every((e) => e.told) && !left.some((e) => e.type === 'town')));
-    return { title: 'The goal', lines: [proper(`Destroy all buildings of ${foe}.`), few ? `${left.length} ${left.length === 1 ? 'is' : 'are'} left.` : 'Fields, walls and watchtowers do not count.', ...(friends ? [proper(friends)] : [])] };
+    return { title: 'The goal', lines: [proper(`Destroy all buildings of ${foe}.`), few ? `${left.length} ${left.length === 1 ? 'is' : 'are'} left.` : 'Fields, walls and watchtowers do not count.', ...(friends ? [proper(friends)] : []), ...((where) => (where ? [proper(where)] : []))(lies(g))] };
   }
   // The first words of an open match: the goal, and then the first step.
   first(g, touch) {
@@ -82,11 +86,14 @@ export class Tidings {
     for (const e of g.ents) { if (e.owner !== 0 || e.dead) continue; if (e.guests) all += e.guests.length; if (e.kind !== 'unit') continue; all++; last = e; if (e.def.cls !== 'villager' && !e.def.unarmed) soldiers.push(e); }
     this.most = Math.max(this.most, all); if (all > 6) this.few = false;
     if (this.most > 7 && all < 4 && all && !this.few) { this.few = true; this.say(g, all > 1 ? `Only ${all} of your people are left` : 'Only one of your people is left', 'bad', last && [last.x, last.y], true, 9000); }
+    // Whoever is sent at a building with the right button strikes that and nobody else until it falls, even when he is struck himself. Said once, when four are being hurt like this.
+    if (!this.blind) { let n = 0, at = null; for (const u of soldiers) { const o = u.order, b = o && o.t === 'attack' && !o.auto && !o.resume && g.byId.get(o.id); if (b && b.kind === 'building' && u.lastHit && t - u.lastHit < 2) { n++; at = u; } } if (n > 3) { this.blind = true; this.say(g, 'Your soldiers strike the building and do not fight back. Press Attack (Q) and click the ground beside it: then they fight whoever comes.', 'bad', [at.x, at.y], true, 9000); } }
     this.fell = this.fell.filter((q) => t - q.t < 90); const n = this.fell.length; if (n < 6) return;
     const q = this.fell[n - 1], near = (o) => Math.hypot(o.x - q.x, o.y - q.y) < 22, fell = this.fell.filter(near), left = soldiers.filter(near).length, was = fell.length + left;
     if (fell.length < 6 || left > was / 4 || (left && t - q.t < 4)) return; // only when the fight is over
     this.fell = []; this.dead = null; this.deadT = t; const foe = g.ents.find((e) => e.kind === 'building' && e.owner > 0 && g.foe(0, e.owner) && !e.dead && e.seen && Math.hypot(e.x - q.x, e.y - q.y) < 24), home = whereabouts(g, q.x, q.y);
-    this.say(g, `Your army${foe ? ` before ${PLAYERS[foe.owner].name}` : home ? ' ' + home : ''} is beaten, ${left ? `${left} of ${was} ${left > 1 ? 'are' : 'is'} left` : `nobody of ${was} is left`}`, 'bad', [q.x, q.y], true, 9000);
+    this.say(g, `Your army${foe ? ` before ${PLAYERS[foe.owner].name}` : home ? ' ' + home : ''} is beaten, ${left ? `${left} of ${was} ${left > 1 ? 'are' : 'is'} left` : `nobody of ${was} is left`}${foe ? (this.beats ? '. Elephants break buildings: take some along' : '. Gather a larger army before the next march') : ''}`, 'bad', [q.x, q.y], true, 9000);
+    if (foe) this.beats++;
   }
   tick(g) {
     if (this.of !== g) this.begin(g);
@@ -113,7 +120,7 @@ export class Tidings {
       if (all.length) {
         this.idleT = t; const n = all.length, last = all[all.length - 1], who = n > 1 ? `${n} villagers` : 'A villager', wait = n > 1 ? 'wait' : 'waits', u = g.byId.get(last.id), why = all.every((e) => e.why === last.why) ? last.why : '';
         const farm = last.res === 'food' && !(g.mission && (g.mission.nobuild || (g.mission.builds && !g.mission.builds.includes('farm'))));
-        const text = why === 'spent' ? `${{ wood: 'The trees here are cut down', food: 'The food here is used up', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[last.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. ${who} ${wait}: the Idle button finds them.${farm ? ' Build Rice Fields for more food.' : ''}`
+        const text = why === 'spent' ? `${{ wood: 'The trees here are cut down', food: 'The food here is used up', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[last.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. ${who} ${wait}: the Idle button finds them.${farm ? ' Build Rice Fields for more food.' : ''}${last.res === 'iron' && !g.mission && !BUILDINGS.market.unseen ? (g.hasMarket(0) ? ' The Market sells gold.' : ' A Market sells gold: build one.') : ''}`
           : why === 'done' ? `The building is finished. ${who} ${wait} for new work: the Idle button finds them.`
           : why === 'way' || why === 'build' ? `${who} ${n > 1 ? 'find' : 'finds'} no way to the work and ${wait}: the Idle button finds them.` : `${who} have stopped work and wait: the Idle button finds them.`;
         this.say(g, n > 1 ? text : text.replace('finds them', 'leads there'), '', [u.x, u.y], true, 8000);
