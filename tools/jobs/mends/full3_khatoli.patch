@@ -1,0 +1,23 @@
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index da6db851..0bbc9f93 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -11,7 +11,7 @@ import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, l
+ import { cheer, many, far, begin, know, mapped, ping, spot, calm } from './pratap_land.js';
+ 
+ const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' ? 2.6 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat(); // rows with room between the men
+-const count = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.86 : n); // where the hard level is hard enough
++const count = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.8 : n); // where the hard level is hard enough
+ const made = new Map(), like = (type, key, change) => { const k = type + ':' + key; if (!made.has(k)) made.set(k, { ...UNITS[type], ...change(UNITS[type]) }); return made.get(k); }; // the same man, stronger or weaker for a while
+ const wear = (u, d) => { if (u.def !== d) u.def = d; };
+ const tents = (g, o, list) => { for (const [x, y] of list) calm(raise(g, 'camp', o, Math.floor(O + x), Math.floor(O + y))); };
+@@ -84,7 +84,8 @@ export const khatoli = {
+       if (w === 4) for (const u of foes) if (u.guard) u.wave = 4;
+       say(g, ['', 'His Afghan riders come straight at the Maharana’s banner.', 'Riders on both wings! Hold the middle too.', 'Now their foot soldiers come, a long line with bows behind it.', 'The Sultan himself is moving, with elephants and all he has left.'][w], true); ping(g, w < 4 ? AFGHANS : IBRAHIM);
+     }
+-    if (I && !T.won && (T.wave < 4 || !sent || left > T.n * 0.3) && (I.fled || I.hp < I.maxHp * 0.6)) I.fled = false, I.hp = Math.max(I.hp, I.maxHp * 0.6); // as long as his army stands round him the Sultan is not driven off
++    const ride = T.wave > 3 && sent && g.time < T.tl + 50 && !riders.some((u) => u.wave === 4 && u.side && u.lastHit > T.tl); // his last riders are still on their way round the wings
++    if (I && !T.won && (T.wave < 4 || !sent || ride || left > T.n * 0.3) && (I.fled || I.hp < I.maxHp * 0.6)) I.fled = false, I.hp = Math.max(I.hp, I.maxHp * 0.6); // as long as his army stands round him the Sultan is not driven off
+     if (T.more && g.time > T.more) { T.more = 0; say(g, 'Fresh men of Mewar have come up behind the banner.'); }
+     if (I && T.wave > 3 && !led(g)) { // the line of Mewar has not had one word: the Sultan is not driven off by men who only stand there
+       I.fled = false; I.hp = Math.max(I.hp, I.maxHp * 0.6); if (g.time > T.t0 + 60 + (T.extra || 0) * 45) { T.extra = (T.extra || 0) + 1; for (const u of ranks(g, 'lodihorse', 1, AFGHANS.x, AFGHANS.y - 3, count(g, 10 + 4 * T.extra), 5)) { u.wave = 4; u.side = 0; } say(g, 'The line of Mewar only waits, and the Sultan calls up more riders. Give the word, and drive him off!', true); ping(g, AFGHANS); }

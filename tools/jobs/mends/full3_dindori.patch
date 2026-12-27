@@ -1,0 +1,22 @@
+diff --git a/js/missions/shivaji_road.js b/js/missions/shivaji_road.js
+index 0b16cb8c..6df497a7 100644
+--- a/js/missions/shivaji_road.js
++++ b/js/missions/shivaji_road.js
+@@ -22,7 +22,7 @@ const BANDS = [
+   { t: 34, part: 0, from: EAST, men: { ikhlaskhan: 1, mughalhorse: 9 } }, { t: 88, part: 2, from: NORTH, men: { mughalhorse: 10 } }, { t: 134, part: 1, from: EAST, men: { mughalhorse: 7, mughalbow: 4 } },
+   { t: 184, part: 2, from: NORTH, men: { mughalhorse: 8, spearman: 5 } }, { t: 226, part: 0, from: EAST, men: { mughalhorse: 11 } }, { t: 270, part: 1, from: EAST, men: { mughalhorse: 8, mughalbow: 5 } }, { t: 318, part: 2, from: NORTH, men: { mughalhorse: 12 } },
+ ];
+-const AGAIN = 50, FORCE = { easy: 0.58, standard: 0.74, hard: 0.98 }; // after those, one band more every so many seconds
++const NIGH = 12, AGAIN = 50, FORCE = { easy: 0.58, standard: 0.74, hard: 0.98 }; // after those, one band more every so many seconds
+ const middle = (T, k) => T.s[k] - LONG * 0.42, place = (T, u) => along(T.s[u.part] - Math.floor(u.slot / 2) * 2.1, u.slot % 2 ? 1 : -1);
+ 
+ export const dindori = {
+@@ -93,7 +93,7 @@ export const dindori = {
+     }
+     const daud = mine(g, 1, 'daudkhan')[0]; if (daud && daud.fled) { once('daud', 'Daud Khan has been wounded. His men bring him back to the guns.'); if (far(daud, GUNS) < 4) leave(g, daud); else go(g, [daud], GUNS); }
+     const band = BANDS[T.n] || { t: BANDS[BANDS.length - 1].t + (T.n - BANDS.length + 1) * AGAIN, part: [1, 2, 0, 2][T.n % 4], from: T.n % 2 ? EAST : NORTH, men: { mughalhorse: T.stand ? 7 : 9, mughalbow: T.stand ? 2 : 3 } };
+-    if (g.time > band.t * LATER[g.difficulty] && foes.length < 70 && !(g.time < T.quiet)) {
++    if (g.time > band.t * LATER[g.difficulty] && foes.length < 70 && !(g.time < T.quiet) && !loads.every((v) => far(v, along(HILLS)) < NIGH)) { // when the last loads are at the pass, whoever set out now would come too late
+       T.n++; if (T.stand) T.quiet = g.time + 70; ping(g, band.from); for (const [type, n] of Object.entries(band.men)) for (const u of put(g, type, 1, band.from.x, band.from.y, type === 'ikhlaskhan' ? 1 : Math.max(2, Math.round(n * FORCE[g.difficulty])), 4)) { u.aim = band.part; u.home = band.from; u.band = T.n; u.hp = Math.round(u.maxHp * (u.def.hero ? 1 : WEARY)); }
+       if (T.n === 1) say(g, 'Young Ikhlas Khan is charging without waiting for his friends!', true); else if (T.n === 2) say(g, 'Let Prataprao Gujar turn round and hold the rear.', true); else if (T.moves[band.part] >= 0) say(g, `Riders are coming! ${NAME[band.part]} is in danger.`, true, along(middle(T, band.part)));
+     }

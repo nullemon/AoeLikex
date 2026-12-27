@@ -1,0 +1,22 @@
+diff --git a/js/missions/pratap_sieges.js b/js/missions/pratap_sieges.js
+index 5704a07b..be0041ed 100644
+--- a/js/missions/pratap_sieges.js
++++ b/js/missions/pratap_sieges.js
+@@ -178,7 +178,7 @@ function blast(g, at) {
+ const LIGHT = 60, DARK = 46, REFUGE = [8, 29], NEED = 10, GAP = spot(43, 34); // GAP: where the horsemen enter the forest
+ // The real ridges, docs/places/kumbhalgarh.md: north to the upper right. The palace stands on the highest ridge in the west; there the forest falls away to Marwar.
+ const LOOP = [[21, 26, 60, 78], [27, 35, 54, 82], [36, 48, 49, 83], [49, 56, 49, 81]], POLS = [['gate_y', 49, 41], ['gate_x', 58, 56], ['gate_y', 83, 42]], WALL = ringOf(LOOP, POLS), inLoop = isIn(LOOP); // western gate, Ram Pol, Vijay Pol
+-const WATCH = [[34, 43], [33, 23], [23, 36], [14, 20]], EYES = { easy: 7, standard: 9, hard: 10 }; // the pickets, in the order in which they are called to the wall; how many men must be seen on the ramparts
++const WATCH = [[34, 43], [33, 23], [23, 36], [14, 20]], EYES = { easy: 7, standard: 9, hard: 9 }; // the pickets, in the order in which they are called to the wall; how many men must be seen on the ramparts
+ const SEEN = [[78, 43], [64, 51]], CANNONS = [[92, 41], [68, 65]], STORM = [[100, 49], [78, 72]];
+ // The houses, docs/places/kumbhalgarh.md: all on the lower ground east of the palace, on terraces above the water, with streets four tiles wide.
+ // Free stay the square between the cistern and Vijay Pol (69 to 80, 36 to 47), the ground behind the eastern and the southern wall and the way to the western gate.
+@@ -246,7 +246,7 @@ export const kumbhalgarh = {
+     batter(g, S.dark); const late = g.time > 6 * (LIGHT + DARK);
+     if ((!S.dark && T.wave < S.n + (S.t > 18 ? 1 : 0)) || (late && g.time > (T.next || 0)) || (known && !T.rush)) {
+       T.wave = Math.max(T.wave + 1, S.n); T.next = g.time + 45; if (known) T.rush = 1;
+-      const at = spot(...STORM[T.wave % 2]), n = 4 + Math.min(7, S.n) * 1.1 + (late || known ? 8 : 0);
++      const at = spot(...STORM[T.wave % 2]), n = (4 + Math.min(7, S.n) * 1.1 + (late || known ? 8 : 0)) * (g.difficulty === 'hard' ? 0.65 : 1);
+       for (const [type, share] of [['swordsman', 0.6], ['matchlockman', 0.2], ['savar', 0.2]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
+       ping(g, at); say(g, late ? 'Shahbaz Khan sends everything he has against the wall.' : 'A storming party comes up the slope.', true);
+     }

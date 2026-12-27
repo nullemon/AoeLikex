@@ -1,0 +1,13 @@
+diff --git a/js/missions/village.js b/js/missions/village.js
+index 09d26d4e..e11275d8 100644
+--- a/js/missions/village.js
++++ b/js/missions/village.js
+@@ -84,7 +84,7 @@ function swell(g, came, times) {
+     for (V.more = (V.more || 0) + times - 1; V.more >= 1; V.more--) {
+       const [c] = put(g, u.type, 1, u.x + (g.nextId % 3) - 1, u.y + (g.nextId % 2 ? 1 : -1)); if (!c) continue;
+       for (const k in u) if (!OWN.has(k)) c[k] = k !== 'def' && u[k] && typeof u[k] === 'object' ? JSON.parse(JSON.stringify(u[k])) : u[k];
+-      if (c.post) c.post = { x: c.x, y: c.y };
++      if (c.post) { const p = { x: u.post.x + c.x - u.x, y: u.post.y + c.y - u.y }; c.post = far(u, u.post) < 3 ? { x: c.x, y: c.y } : g.map.passableAt(p.x, p.y) ? { ...c.post, ...p } : c.post; } // beside his comrade, also when that one is on his way to a far place: else he stands for ever where he came from
+     }
+   }
+ }

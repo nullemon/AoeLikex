@@ -1,0 +1,13 @@
+diff --git a/js/missions/pulakeshin_puri.js b/js/missions/pulakeshin_puri.js
+index be96b086..9f2502e4 100644
+--- a/js/missions/pulakeshin_puri.js
++++ b/js/missions/pulakeshin_puri.js
+@@ -33,7 +33,7 @@ export const puri = {
+     QUAYS.forEach((q, k) => { for (const [t, x, y] of [['storehouse', -3, 3], ['house', 3, 3]]) calm(raise(g, t, k ? 1 : 0, Math.floor(q.at.x) + x, Math.floor(q.at.y) + y)); }); mapped(g);
+     const P = put(g, 'pulakeshin', 0, CAMP.x, CAMP.y)[0]; P.umbrella = true;
+     tough([...ranks(g, 'guardsman', 0, CAMP.x, CAMP.y + 2, 6, 6), ...ranks(g, 'swordsman', 0, CAMP.x, CAMP.y + 4, 14, 7), ...ranks(g, 'spearman', 0, CAMP.x - 9, CAMP.y + 3, 8, 4), ...ranks(g, 'archer', 0, CAMP.x, CAMP.y + 7.5, 12, 6), ...ranks(g, 'horseman', 0, CAMP.x + 9, CAMP.y + 4, 6, 3)], MINE[g.difficulty]);
+-    const post = (us, k) => { for (const u of station(tough(us, { easy: 1.4, standard: 2.15, hard: 1.9 }[g.difficulty]))) u.post.k = k; };
++    const post = (us, k) => { for (const u of station(tough(us, { easy: 1.4, standard: 2.15, hard: 1.75 }[g.difficulty]))) u.post.k = k; };
+     post([...ranks(g, 'spearman', 1, QUAYS[1].at.x, QUAYS[1].at.y - 2, many(g, 8), 4), ...ranks(g, 'archer', 1, QUAYS[1].at.x, QUAYS[1].at.y + 1, many(g, 7), 4)], 1);
+     post([...ranks(g, 'spearman', 1, QUAYS[2].at.x, QUAYS[2].at.y - 3, many(g, 11), 4), ...ranks(g, 'archer', 1, QUAYS[2].at.x, QUAYS[2].at.y, many(g, 10), 4)], 2);
+     post([...put(g, 'puriking', 1, TOWN.x, TOWN.y), ...ranks(g, 'guardsman', 1, TOWN.x, TOWN.y - 2, many(g, 8), 8), ...ranks(g, 'swordsman', 1, TOWN.x + 3, TOWN.y - 5, many(g, 18), 6), ...ranks(g, 'spearman', 1, TOWN.x - 3, TOWN.y + 2, many(g, 18), 6), ...ranks(g, 'archer', 1, TOWN.x + 2, TOWN.y - 7.5, many(g, 18), 7)], 0); const K = mine(g, 1, 'puriking')[0]; K.umbrella = true; K.hp = K.maxHp = Math.round(K.maxHp * { easy: 1, standard: 1.6, hard: 1.7 }[g.difficulty]);
