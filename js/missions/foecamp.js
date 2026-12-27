@@ -22,13 +22,13 @@ export const LAYOUTS = {
   // one long side of houses, the carts drawn up in a line across from it
   road: { tents: 1, lord: 0, mess: 4, h: [[6, -9.5], [6, -6], [6, -3], [6, 0], [6, 3]], s: [-7, 1], t: [-7, -9], d: [['cart', -6, -7.5], ['horseline', -6, -4], ['haystack', -8.5, -3], ['cart', -6, 5], ['woodpile', -8, 4], ['cookplace', -5, 3], ['cookplace', -4.5, -8], ['armsrack', -4.5, 6], ['armsrack', 4.5, 6], ['pots', 4, -1.5]] },
   // a crescent of houses close together, their backs to the rock
-  height: { turns: 1, h: [[-7, -2], [-6, -6], [0, -7], [6, -6], [7, -2]], s: [-3, -7], t: [9, 8], d: [['woodpile', -4.5, -4], ['woodpile', 3.5, -5], ['cookplace', -5, 1], ['cookplace', 5, 1], ['armsrack', 0, -5], ['armsrack', -8, 2], ['armsrack', 8, 2]] },
+  height: { turns: 1, tents: 1, lord: 2, mess: 3, h: [[-7, -2], [-6, -6], [0, -8], [6, -6], [7, -2]], s: [-3, -7], t: [9, 8], d: [['woodpile', -4.5, -4], ['woodpile', 3.5, -5], ['cookplace', -5, 1], ['cookplace', 5, 1], ['armsrack', 0, -5], ['armsrack', -8, 2], ['armsrack', 8, 2]] },
   // an old village taken over: two crooked clusters and one house apart, a well on the open side, cattle and hay
   village: { h: [[-6, -6], [-8.5, -3.5], [6, -7], [8.5, -5], [-9, 6]], s: [-3, -8], t: [9, 3], d: [['well', -7, 1.5], ['cow', -9, 1], ['buffalo', 7, -1], ['cow2', 8.5, -0.5], ['haystack', -10.5, -6], ['haystack', 3.5, -8.5], ['woodpile', -7, 8], ['pots', -5, -3.5], ['pots', 5, -5], ['cookplace', -5, 5], ['armsrack', 5, 6]] },
   // a king's camp: a wide straight street of houses that leads to the main house
   square: { tents: 1, lord: 4, mess: 1, h: [[-7, 2], [7, 2], [-7, 6], [7, 6], [0, -7.5]], s: [-7, 10], t: [7, 10], d: [['armsrack', -4.5, 4], ['armsrack', 4.5, 4], ['armsrack', -4.5, 8], ['armsrack', 4.5, 8], ['horseline', -6.5, -4.5], ['haystack', 7, -5], ['cookplace', -5.5, -0.8], ['cookplace', 5.5, -0.8], ['campbales', 0, -5]] },
   // by the water: the stores, bales and carts along the bank, the houses drawn back on both sides
-  river: { turns: 1, h: [[-8, -1], [-8, 2.5], [8, -1], [8, 2.5], [-8, 6]], s: [0, -7.5], t: [9, -7], d: [['campbales', -5.5, -8], ['campbales', -3.5, -8], ['campbales', 3.5, -8], ['campbales', 5.5, -8], ['cart', -7, -6], ['cart', 4.5, -5], ['cookplace', -5.5, 1], ['woodpile', 5.5, 3], ['armsrack', -5, 6], ['armsrack', 5, 6]] },
+  river: { turns: 1, tents: 1, lord: 4, mess: 2, h: [[-8, -1], [-8, 2.5], [8, -1], [8, 2.5], [-8, 6.5]], s: [0, -7.5], t: [9, -7], d: [['campbales', -5.5, -8], ['campbales', -3.5, -8], ['campbales', 3.5, -8], ['campbales', 5.5, -8], ['cart', -7, -6], ['cart', 4.5, -5], ['cookplace', -5.5, 1], ['woodpile', 5.5, 3], ['armsrack', -5, 6], ['armsrack', 5, 6]] },
 };
 const RIDERS = new Set(['mughal', 'timurid', 'ghurid', 'lodi', 'seleucid', 'macedon', 'bijapur', 'ahmadnagar', 'gujarat', 'hyderabad', 'bahmani', 'malwa']); // armies that come from far and live in tents
 const WHITE = new Set([...RIDERS]), PITCHED = new Set(['horseline', 'cookplace', 'armsrack']); // white canvas for the armies from far, ochre for the rest; these pictures come in both
@@ -47,6 +47,7 @@ function lay(g, K, hall) {
   const put1 = (type, p) => { const q = at(p), s = BUILDINGS[type].size; const b = raise(g, type, 1, q.x - s / 2, q.y - s / 2); if (b) b.base = 1; return b; };
   const cloth = WHITE.has(g.mission?.flags?.[1]) ? '_white' : '_ochre';
   L.h.forEach((p, k) => { const b = put1('house', p); if (b && L.tents) b.pitched = (k === L.lord ? 'tentlord' : k === L.mess ? 'tentmess' : k % 2 ? 'tentsmall2' : 'tentsmall') + cloth; });
+  if (L.tents && hall.type === 'town') hall.pitched = 'tentcourt' + cloth; // the main house too: a royal tent court on the Royal Hall's plot, drawn once its pictures are there (js/sprites.js)
   put1('storehouse', L.s); put1('tower', L.t);
   for (const [what, x, y] of L.d) { const q = at([x, y]); if (g.map.inside(Math.floor(q.x), Math.floor(q.y)) && g.map.passable(Math.floor(q.x), Math.floor(q.y))) dress.push([PITCHED.has(what) ? what + cloth : what, Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]); }
   return { name, dress };

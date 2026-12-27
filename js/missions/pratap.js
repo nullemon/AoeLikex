@@ -492,7 +492,7 @@ function warn(g, k) {
 }
 
 // On Hard the men of Mewar can bear less in the four battles that a good plan nearly always wins: so much of their health is left. Heroes are as they were.
-for (const [m, part] of [[gogunda, 0.82], [mohi, 0.95], [kumbhalgarh, 0.82], [lasthunt, 0.82]]) {
+for (const [m, part] of [[gogunda, 0.82], [mohi, 0.95], [kumbhalgarh, 0.95], [lasthunt, 0.82]]) {
   const setup = m.setup;
   m.setup = function (g) { setup.call(this, g); if (g.difficulty === 'hard') for (const u of soldiers(g, 0)) if (!u.def.hero) u.hp = u.maxHp = Math.round(u.maxHp * part); };
 }

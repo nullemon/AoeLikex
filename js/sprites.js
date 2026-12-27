@@ -12,6 +12,13 @@ import { barred } from './kingdoms.js';
 import { FACES, navigable } from './dock.js';
 import { freshJson, freshImage, fresh, stamped } from './fresh.js';
 
+// What a building is drawn as: a house of the enemy's camp may be drawn as a tent (js/missions/foecamp.js), and then whole, hurt, burning and fallen as that tent.
+export const kindOf = (e) => (!e.pitched || (!ROYAL && tentCourt(e)) ? e.type : typeof e.pitched === 'string' ? e.pitched : 'camp');
+// The royal tent court stands in the Royal Hall's place in a marching army's camp: the same plot and rules, other pictures. Until they are there, the hall of stone stands.
+const tentCourt = (e) => String(e.pitched).startsWith('tentcourt');
+let ROYAL = false;
+export const royalTent = (e) => !!e.pitched && ROYAL && tentCourt(e);
+
 const BASE = 'assets/sprites/';
 const MIRROR = { 0: 2, 7: 3, 6: 4 }; // directions drawn by flipping another one (older sheets only)
 const WORK = { chop: 'attack', mine: 'mine', forage: 'forage', build: 'build', hoe: 'hoe', reap: 'reap', carve: 'carve' }; // looping villager work -> frames in the sheet
@@ -97,6 +104,7 @@ export class Sprites {
     // The Royal Hall with its court (SABHA in js/data.js) has pictures of its own, "sabha". As long as they are not all there, the hall keeps its old plot.
     // When they are, they become the first look of the hall, and the old pictures its second: the look of a hall that stands alone (look 1).
     const AGES_ = ['', '_a2', '_a3', '_a4'], sabha = AGES_.every((a) => this.man.buildings['sabha' + a]); court(sabha);
+    ROYAL = !!(this.man.buildings.tentcourt_white && this.man.buildings.tentcourt_ochre);
     if (sabha) for (const g of ['buildings', 'falls', 'hurts', 'rises', 'grows', 'wilds']) for (const a of AGES_) {
       const G = this.man[g] || {}; if (G['town' + a]) G['town2' + a] = G['town' + a];
       if (G['sabha' + a]) G['town' + a] = G['sabha' + a]; else delete G['town' + a];
@@ -192,7 +200,7 @@ export class Sprites {
   // Before a battle: whoever may come into it later is brought from the server, so that nobody has to be waited for.
   muster() { return (this.called ||= Promise.all([...new Set(Object.keys(UNITS).filter((k) => !UNITS[k].fleet).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f)).map((f) => fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}))).then(() => { this.mustered = true; })); }
   // What a building may soon have to look like when it is struck: its fall.
-  fall(e) { const looks = this.looks(e.type, e.style || (this.ages[e.owner] || 1)), m = (this.man.falls || {})[looks[(e.look ?? e.id) % looks.length]]; if (m) this.sheet(m.file); }
+  fall(e) { const looks = this.looks(kindOf(e), e.style || (this.ages[e.owner] || 1)), m = (this.man.falls || {})[looks[(e.look ?? e.id) % looks.length]]; if (m) this.sheet(m.file); }
   // Called for every picture of the game; once a second it looks round for what is needed and puts away what is not.
   attend(game) {
     const now = this.now = performance.now() / 1000;
@@ -203,7 +211,7 @@ export class Sprites {
       if (e.kind === 'unit') { types.add(faceOf(e)); if ((e.def.boat || e.swim) && this.man.units.swimmer) types.add('swimmer'); if (e.def.boat) for (const k of [e.type, e.def.art].flatMap((t) => (t ? [t + '_laden', t + '_h', t + '_hurt'] : []))) if (this.man.units[k]) types.add(k); }
       else if (e.kind === 'building') {
         if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else if (q.type.startsWith('age')) this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
-        const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[(e.look ?? e.id) % looks.length], grown = (this.man.grows || {})[key];
+        const looks = this.looks(kindOf(e), e.style || this.ages[e.owner] || 1), key = looks[(e.look ?? e.id) % looks.length], grown = (this.man.grows || {})[key];
         if (grown && this.sheets.has(grown.file)) this.sheet(grown.file);
         if (e.hp < e.maxHp * 0.9 && e.built) wounded.add(key);
       }
@@ -377,7 +385,7 @@ export class Sprites {
   unitTop(type) { const m = this.man.units[type]; return m.top || m.ay / 2 - 2; }
   // height of a building or resource above its centre
   tallness(e) {
-    const f = e.kind === 'building' ? this.building(e.type, e.owner, e.look ?? e.id, e.style) : this.node(e);
+    const f = e.kind === 'building' ? this.building(kindOf(e), e.owner, e.look ?? e.id, e.style) : this.node(e);
     return f.pixel ? f.ay / f.pixel : f.ay / 2;
   }
   // Pool of blood for units whose sheets have none of their own.
@@ -421,7 +429,7 @@ export class Sprites {
   }
   // Stage of a building's collapse; the last one is the ruin that stays. Null while the picture is still loading.
   ruin(r) {
-    const looks = this.looks(r.type, r.age || 1), m = (this.man.falls || {})[looks[r.look % looks.length]];
+    const looks = this.looks(kindOf(r), r.age || 1), m = (this.man.falls || {})[looks[r.look % looks.length]];
     if (!m || !this.sheet(m.file)) return null;
     const n = m.frames.length, from = n === 6 && (this.man.hurts || {})[looks[r.look % looks.length]] ? 1 : 0; // the first picture shows it all but whole: it was already broken
     const [sx, sy, sw, sh, ax, ay] = m.frames[Math.min(n - 1, from + Math.floor((r.t / COLLAPSE) * (n - from)))], img = this.tintFrame(m.file, r.owner, sx, sy, sw, sh, m.pixel);
@@ -430,7 +438,7 @@ export class Sprites {
   // A building that has suffered (tools/blender/hurt.py): bad is 1 for battered, 2 for broken; ways: how the neighbours of a wall stand.
   // Null while the picture is loading or when there is none: then the whole building is shown.
   hurt(e, variant, bad, open = false) {
-    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], end = e.type === 'wall' && variant > 15 && this.wallEnd(key, e.owner, variant, bad); if (end) return end;
+    const looks = this.looks(kindOf(e), e.style || this.ages[e.owner] || 1), key = looks[variant % looks.length], end = e.type === 'wall' && variant > 15 && this.wallEnd(key, e.owner, variant, bad); if (end) return end;
     const m = this.hurtSheet(key); if (!m) return null;
     const n = m.frames.length;
     return this.site(m, e.owner, e.type === 'farm' ? bad - 1 : m.per ? (variant % (n / m.per)) * m.per + bad - 1 : bad - 1 + (open && n > 2 ? 2 : 0));
@@ -461,7 +469,7 @@ export class Sprites {
   // Where a hurt building burns, in map pixels from its foot: [x, y, size] in the order in which the fires catch. Every place is solid roof or
   // wall in the battered and in the broken picture (tools/fireplaces.py), so a fire that has caught can stay where it is. Null when nothing is known.
   fires(e, variant) {
-    const looks = this.looks(e.type, e.style || this.ages[e.owner] || 1), m = (this.man.hurts || {})[looks[variant % looks.length]];
+    const looks = this.looks(kindOf(e), e.style || this.ages[e.owner] || 1), m = (this.man.hurts || {})[looks[variant % looks.length]];
     return (m && m.burns && m.burns.length && m.burns) || null;
   }
   // Pictures of the building site (tools/blender/rise.py): those of the ages now reached are at hand, and of one that is about to begin.

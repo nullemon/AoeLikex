@@ -1,5 +1,6 @@
 // The small moving things: arrows, chips, sparks, hoof dust, blood, rally flag, order marks, selection rings, health bars and carried loads.
 // Pictures come from tools/blender/bits.py and, for the marks on the field, tools/blender/field.py. Only looks live here: nothing in this file changes the game.
+import { kindOf } from './sprites.js';
 import { hoop, splash } from './boatview.js';
 import { blast, struck } from './fortworks.js';
 import { TILE_W, TILE_H, UNITS, BUILDINGS, faceOf } from './data.js';
@@ -185,9 +186,10 @@ export class Bits {
     for (let k = 0; k < 5; k++) { const q = len * rand(0.45, 1.15), s = rand(-0.5, 0.5); this.chip('leaf', x + cx * q - cy * s, y + cy * q + cx * s, rand(0.2, 0.7), rand(0, TWO), 0.3, rand(0.2, 0.7), { drift: true, g: 1.8, spin: rand(-6, 6) }); }
   }
   // The colour of a building's dust.
-  tone(b) { return this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 ? 'stone' : WALLS[b.type] && !['house', 'storehouse', 'mill'].includes(b.type) ? 'earth' : 'straw'; }
+  tone(b) { return kindOf(b) !== b.type ? 'straw' : this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 ? 'stone' : WALLS[b.type] && !['house', 'storehouse', 'mill'].includes(b.type) ? 'earth' : 'straw'; }
   // A building comes down (event `collapse`): its dust runs out over the ground, and bricks and beams fall from it while it sinks.
   crumble(ev) {
+    if (kindOf({ type: ev.what, pitched: ev.tent }) !== ev.what) { this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 1.6, r: ev.size * 20, tone: 'earth', alpha: 0.7 }); return; } // a tent sinks together: cloth and dust, nothing flies
     const b = { type: ev.what, owner: ev.owner }, what = this.stuff(b), solid = this.tone(b) === 'stone', half = ev.size * 0.4;
     this.R.addEffect({ type: 'cloud', x: ev.x, y: ev.y, life: 2.5, r: ev.size * 36, tone: this.tone(b) });
     if (!this.cells) return;
@@ -218,7 +220,7 @@ export class Bits {
     else if (hard ? Math.random() < 0.7 : Math.random() < 0.12) this.spark(p.x, p.y, z);
     return ev.heavy ? 'ram' : hard ? 'pick' : 'axe';
   }
-  stuff(b) { return this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 && !WALLS[b.type] ? ['stone', 'flake', 'pebble'] : WALLS[b.type] || ['wood', 'splint', 'straw', 'brick']; }
+  stuff(b) { if (kindOf(b) !== b.type) return ['straw', 'wood', 'splint']; return this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 && !WALLS[b.type] ? ['stone', 'flake', 'pebble'] : WALLS[b.type] || ['wood', 'splint', 'straw', 'brick']; }
   // A villager's tool lands at (x, y). back: the direction he stands in; t: what he works on.
   stroke(kind, x, y, back, t) {
     if (kind === 'chop') { // chips of three kinds fly back towards him, now and then a leaf comes down

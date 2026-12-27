@@ -5,6 +5,7 @@
 // hall, whole, hurt, wet or grown over; while it is being built or falls nothing is cut.
 import { TILE_W, TILE_H } from './data.js';
 import { freshImage } from './fresh.js';
+import { kindOf, royalTent } from './sprites.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/', masks = new Map();
 let pad = null;
@@ -38,8 +39,9 @@ export function courtOf(game, x, y) {
 // Order of drawing: a hall with a court comes before everybody who can stand in it.
 export const depthOf = (b) => (b.tx + b.ty + 5) * HH - 1;
 // The picture f of somebody who stands at (sx, sy) on the map, depth z, in the court of b: without what the front parts of the hall hide.
+const nameFor = (b, age) => (royalTent(b) ? kindOf(b) : 'sabha' + (age > 1 ? '_a' + age : ''));
 export function inCourt(sprites, f, sx, sy, z, b, age) {
-  const q = f && f.img && !f.flip && !f.cut && front(sprites, 'sabha' + (age > 1 ? '_a' + age : '')); if (!q) return f;
+  const q = f && f.img && !f.flip && !f.cut && front(sprites, nameFor(b, age)); if (!q) return f;
   const hide = q.parts.filter((p) => (b.tx + b.ty + p.z) * HH > z); if (!hide.length) return f;
   if (!pad) { pad = document.createElement('canvas'); pad.turn = -1; } /* painted anew for every man: never kept (js/render.js put()) */ if (pad.width < f.sw || pad.height < f.sh) { pad.width = Math.max(pad.width, f.sw); pad.height = Math.max(pad.height, f.sh); }
   const g = pad.getContext('2d'), pu = f.pixel || 2, pm = q.m.pixel, s = pu / pm; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, pad.width, pad.height);
@@ -51,7 +53,7 @@ export function inCourt(sprites, f, sx, sy, z, b, age) {
 // Does the pointer (px, py) lie on the open floor of a court? Not where the right wing is seen before it: that is the hall itself (js/input.js). The gateway and the stands do not count: one looks through them into the court.
 export function yardAt(sprites, R, game, px, py) {
   const b = courtOf(game, ...R.pick(px, py)); if (!b) return false;
-  const age = b.style || sprites.ages[b.owner] || 1, q = front(sprites, 'sabha' + (age > 1 ? '_a' + age : '')); if (!q) return true;
+  const age = b.style || sprites.ages[b.owner] || 1, q = front(sprites, nameFor(b, age)); if (!q) return true;
   const [sx, sy] = R.project(b.x, b.y), k = q.m.pixel / R.cam.zoom, x = Math.round(q.m.ax + (px - sx) * k), y = Math.round(q.m.ay + (py - sy) * k);
   return !q.parts.some((p) => p.wing && p.c.getContext('2d').getImageData(x, y, 1, 1).data[3]);
 }

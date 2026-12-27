@@ -16,6 +16,7 @@ const ROAD = country.road('jinji'), PATH = [...country.road('north').slice(0, -1
 const at = (d, s) => ({ x: CAMP.x + (s + d) / 2 * 1.4, y: CAMP.y + (s - d) / 2 * 1.4 }), dark = (t) => { const s = t % (DAY + NIGHT) - DAY; return s < 0 ? 0 : Math.min(1, s / 5, (NIGHT - s) / 5); };
 const nearest = (u, list) => list.reduce((b, v) => (!b || far(u, v) < far(u, b) ? v : b), null), works = (g, h, built) => g.ents.filter((e) => e.type === 'tower' && e.owner === 0 && !e.dead && !!e.built === built && far(e, h) < TOP);
 const UNDER = { ...BUILDINGS.tower.cost };
+const month = (g) => (g.difficulty === 'easy' ? 60 : MONTH); // on Easy the king waits longer: twenty longer months
 const BALL = { ...UNITS.cannon, atk: 13, bonus: { building: 3 }, splash: 0.7 }, OURS = { ...UNITS.cannon, atk: 0, splash: 0 };
 
 export const vellore = {
@@ -50,7 +51,7 @@ export const vellore = {
     // ---- the camp eats
     R.food = Math.max(0, R.food - (us.length + folk.length) * EATS[g.difficulty] * dt); if (g.time > 30 && R.food < 80 && R.food > 0 && !(g.time < T.ten)) { T.ten = g.time + 120; say(g, 'Grain for ten days. Where are the carts?', true); }
     if (R.food < 1) { T.hunger += dt; once('hungry' + Math.floor(g.time / 60), 'There is nothing left to eat. Men are leaving!', true); T.go = (T.go || 0) + dt; if (T.go > 4) { T.go = 0; const u = us.filter((v) => v !== N && v.type !== 'cannon').pop(); if (u) leave(g, u); } } else T.hunger = Math.max(0, T.hunger - dt / 2);
-    if (T.hunger > HUNGER || us.length < 5) return end('hunger'); if (g.time > LAST * MONTH && !T.asks) return end('long');
+    if (T.hunger > HUNGER || us.length < 5) return end('hunger'); if (g.time > LAST * month(g) && !T.asks) return end('long');
 
     // ---- the carts from Jinji
     if (g.time > T.cart) { T.cart += EVERY; put(g, 'jinjicart', 0, SOUTH.x, SOUTH.y); }
@@ -99,7 +100,7 @@ export const vellore = {
 
   tasks(g) {
     const T = g.task, N = mine(g, 0, 'narahari')[0], food = g.players[0].res.food, out = [], round = g.time % (DAY + NIGHT); if (T.won) return ['Vellore is taken']; if (T.asks) return ['Abdullah Khan asks for terms', 'Press the button and answer him'];
-    out.push(`Month ${Math.min(LAST, 1 + Math.floor(g.time / MONTH))} of the siege`, { text: food < 1 ? 'Nothing left to eat' : `Grain in the camp: ${Math.floor(food)}`, bar: Math.min(1, food / 300), bad: food < 80 });
+    out.push(`Month ${Math.min(LAST, 1 + Math.floor(g.time / month(g)))} of the siege`, { text: food < 1 ? 'Nothing left to eat' : `Grain in the camp: ${Math.floor(food)}`, bar: Math.min(1, food / 300), bad: food < 80 });
     HILLS.forEach((h, k) => { const n = works(g, h, true).length; out.push(n < TOWERS ? `${h.name}: ${n} of ${TOWERS} towers` : `${h.name}: ${T.guns[k]} of ${GUNS} guns fire`); });
     out.push({ text: `Strength of Vellore: ${Math.ceil(100 * T.left)}%`, bar: T.left }, round < DAY ? `Night in ${clock(DAY - round)}. Towers are built by night` : { text: `Light in ${clock(DAY + NIGHT - round)}: build the towers now`, bad: true }, { text: 'Narahari Rudra', bar: N ? N.hp / N.maxHp : 0 }); return out;
   },

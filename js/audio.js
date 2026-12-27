@@ -100,6 +100,8 @@ export const SOUNDS = {
   pluck: { len: 0.16, vol: 0.10, gap: 140, kind: 'work', make(d, r) { rush(d, r, 0, 0.05, 0.6, 1800, 6000, 0.02); rush(d, r, 0.06, 0.05, 0.4, 2200, 7000, 0.01); } },
   creak: { len: 0.9, vol: 0.4, gap: 200, kind: 'big', make(d, r) { let t = 0; const f = between(r, 330, 420); while (t < 0.8) { ring(d, t, wood(f * (1 + t * 0.25), 0.02), 0.16 + 0.34 * t); t += between(r, 0.8, 1.2) * (0.034 - 0.026 * t); } crackle(d, r, 0.45, 0.4, 14, 0.25); } },
   treefall: { len: 1.2, vol: 0.6, gap: 200, kind: 'big', make(d, r) { rush(d, r, 0, 0.5, 0.45, 900, 5000, 0.05); thud(d, 0.03, 85, 40, 0.32, 0.9); rush(d, r, 0.03, 0.16, 0.7, 90, 800); crackle(d, r, 0.02, 0.5, 26, 0.3, 500, 2600); thud(d, 0.24, 75, 45, 0.16, 0.35); } },
+  // a tent comes down: a pole or two crack, the cloth flaps and sighs out of the air, one soft landing
+  clothfall: { len: 1.5, vol: 0.6, gap: 300, kind: 'big', make(d, r) { crackle(d, r, 0, 0.25, 5, 0.3, 500, 2200); rush(d, r, 0.02, 0.55, 0.9, 250, 2400, 0.12); for (const t of [0.12, 0.27, 0.45]) rush(d, r, t, 0.09, 0.55, 400, 3200, 0.02); rush(d, r, 0.55, 0.7, 0.6, 90, 900, 0.05); thud(d, 0.6, 110, 55, 0.18, 0.45); } },
   collapse: { len: 1.9, vol: 0.8, gap: 300, kind: 'big', make(d, r) { rush(d, r, 0, 1.4, 1.1, 50, 420, 0.08); rush(d, r, 0.1, 1.1, 0.25, 700, 3500, 0.2); for (let k = 0; k < 9; k++) thud(d, 0.9 * r() ** 1.3, between(r, 60, 120), 38, between(r, 0.12, 0.35), between(r, 0.25, 0.7)); crackle(d, r, 0, 1.1, 46, 0.3, 300, 1900); } },
   built: { len: 2.0, vol: 0.5, gap: 300, kind: 'big', make(d, r) { ring(d, 0, wood(520, 0.06), 0.4); const f = 587; ring(d, 0.14, [[f * 0.5, 0.35, 1.3], [f, 1, 1.5], [f * 1.19, 0.45, 1.0], [f * 1.5, 0.3, 0.8], [f * 2, 0.55, 0.9], [f * 2.74, 0.25, 0.5], [f * 4.1, 0.15, 0.3]], 0.26); rush(d, r, 0.14, 0.02, 0.2, 2000, 7000); } }, // the last peg, then a brass temple bell
   bell: { len: 4.2, vol: 0.5, gap: 1500, kind: 'sign', make(d, r) { for (let k = 0; k < 4; k++) { const f = 349 * (1 + (k % 2) * 0.004), t = 0.02 + k * 0.62, a = 0.2 * (k % 2 ? 0.8 : 1); ring(d, t, [[f * 0.5, 0.5, 1.5], [f, 1, 1.2], [f * 1.2, 0.5, 0.9], [f * 1.5, 0.3, 0.7], [f * 2, 0.6, 0.7], [f * 2.67, 0.25, 0.4], [f * 4.05, 0.14, 0.2]], a); rush(d, r, t, 0.015, 0.12, 1500, 5000); } } }, // the bell of the hall: every villager inside
@@ -136,7 +138,7 @@ export function placeTape(name) {
   p.make(d, r); if (d.length > n) for (let i = 0; i < lap; i++) { const u = i / lap; d[i] = d[i] * Math.sqrt(u) + d[n + i] * Math.sqrt(1 - u); }
   const o = d.slice(0, n); let e = 0; for (const x of o) e += x * x; e = Math.sqrt(e / n) || 1; const k = (name === 'crickets' ? 0.12 : 0.2) / e; for (let i = 0; i < n; i++) o[i] = Math.max(-1, Math.min(1, o[i] * k)); return o;
 }
-const VARIANTS = { koel: 2, cock: 2, built: 1, bell: 1, collapse: 2, treefall: 2, creak: 2, elephantfall: 1, horsefall: 2, cannon: 3, gunfall: 1, ramming: 2 };
+const VARIANTS = { koel: 2, cock: 2, built: 1, bell: 1, collapse: 2, clothfall: 2, treefall: 2, creak: 2, elephantfall: 1, horsefall: 2, cannon: 3, gunfall: 1, ramming: 2 };
 export function record(name, v) {
   let a = (name.length * 7919 + name.charCodeAt(0) * 104729 + v * 1299709) >>> 0; const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const s = SOUNDS[name], d = new Float32Array(Math.ceil(s.len * SR)); s.make(d, r);
@@ -151,7 +153,7 @@ const LEVEL = {
   sword: { db: -20.5 }, spear: { db: -23 }, sabre: { db: -21.5 }, cut: { db: -24 }, stab: { db: -25 }, shield: { db: -22.5 }, axe: { db: -24, of: 'chop' }, shoot: { db: -27, gap: 70 },
   arrowhit: { db: -26 }, arrowshield: { db: -26.5 }, arrowwall: { db: -28 }, arrowground: { db: -35, same: 2 }, ricochet: { db: -28, same: 2 }, ramrod: { db: -32, same: 2 },
   matchlock: { db: -17, same: 4 }, cannon: { db: -12.5 }, greatgun: { db: -11, gap: 300, kind: 'big', same: 2, of: 'cannon', deep: 0.6 }, beamfall: { db: -17, gap: 300, kind: 'big', same: 2, of: 'ram', deep: 0.75 }, greatram: { db: -25, gap: 300, kind: 'big', same: 1, of: 'ramming', deep: 0.7 }, ballstone: { db: -17 }, ballearth: { db: -21 }, ramming: { db: -26 }, gunfall: { db: -18, same: 2 },
-  tusk: { db: -20 }, ram: { db: -20 }, charge: { db: -25, gap: 900, same: 2 }, horsefall: { db: -21, same: 2 }, elephantfall: { db: -16, same: 2 }, collapse: { db: -15, same: 2 }, treefall: { db: -20, same: 2 }, creak: { db: -32, gap: 1500, same: 1 },
+  tusk: { db: -20 }, ram: { db: -20 }, charge: { db: -25, gap: 900, same: 2 }, horsefall: { db: -21, same: 2 }, elephantfall: { db: -16, same: 2 }, collapse: { db: -15, same: 2 }, clothfall: { db: -18, same: 2 }, treefall: { db: -20, same: 2 }, creak: { db: -32, gap: 1500, same: 1 },
   chop: { db: -29 }, pick: { db: -31 }, pickiron: { db: -30.5 }, hoe: { db: -36 }, hammer: { db: -31 }, pluck: { db: -39 }, built: { db: -21, same: 1 }, bell: { db: -20, same: 1 }, death: { db: -24 }, ballhit: { db: -26 },
   // of: made from the takes of another sound; deep: played so much slower and lower
   // more: a call is given again this many times (least, most) with so many seconds from one to the next

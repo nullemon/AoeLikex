@@ -1,4 +1,5 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
+import { kindOf, royalTent } from './sprites.js';
 import { roam, roams } from './scout.js';
 import { stamped } from './fresh.js';
 import { LOOK } from './looks.js';
@@ -320,7 +321,7 @@ export class UI {
     else { // the goal of an open match, and under it a finished wonder: its clock is on the screen for both sides
       const all = g.ents.filter((e) => e.def.sacred && e.built && !e.dead), clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), box = $('tasks'), goal = app.tidings.goal(g); box.hidden = false;
       if (box.classList.contains('brief') !== !!this.brief) box.classList.toggle('brief', !!this.brief); const say = this.brief ? 'Show the whole goal' : 'Fold the goal';
-      this.setHtml(box, `<b>${goal.title}</b>${goal.lines.slice(0, this.brief ? 1 : 9).map((t) => `<p>${esc(t)}</p>`).join('')}${all.map((e, n) => `<b>${nameOf(e.type, e.style)} of ${PLAYERS[e.owner].name}</b><span data-v="w${n}"></span>`).join('')}<i class="fold" role="button" tabindex="0" title="${say}" aria-label="${say}"></i>`,
+      this.setHtml(box, `<b>${goal.title}</b>${goal.lines.slice(0, this.brief ? 1 : 9).map((t) => `<p>${esc(t)}</p>`).join('')}${all.map((e, n) => `<b>${royalTent(e) ? 'Royal Tent' : nameOf(e.type, e.style)} of ${PLAYERS[e.owner].name}</b><span data-v="w${n}"></span>`).join('')}<i class="fold" role="button" tabindex="0" title="${say}" aria-label="${say}"></i>`,
         Object.fromEntries(all.map((e, n) => ['w' + n, e.held ? `Stopped at ${clock(e.count)}: ${e.owner && g.sides < 3 ? 'your' : 'enemy'} soldiers hold the ground` : `${e.owner ? PLAYERS[e.owner].name + ' wins' : 'You win'} in ${clock(Math.ceil(e.count))}`])));
     }
     this.renderPanels();
@@ -552,7 +553,7 @@ export class UI {
       const stat = (k, text) => { now[k] = text; return `<div class="stat ${k}" data-v="${k}"></div>`; };
       const num = (label, n) => `<span class="num">${label} <b>${typeof n === 'number' ? Math.round(n * 10) / 10 : n}</b></span>`;
       const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? e.style || g.players[e.owner].age : 1;
-      html = `<div class="card"><div class="portrait">${d.wet ? ico('shoal') : pic(e.kind, bld || e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? nameOf(e.type, its) : TREE_NAMES[tree] || d.name)}</h3>`;
+      html = `<div class="card"><div class="portrait">${d.wet ? ico('shoal') : pic(e.kind, bld ? kindOf(e) : e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? (royalTent(e) ? 'Royal Tent' : nameOf(e.type, its)) : TREE_NAMES[tree] || d.name)}</h3>`;
       const foe = e.owner > 0 && (e.kind === 'unit' || bld); // whose he is and his health share a line, so that his description has as much room as that of our own
       if (owner) html += foe ? `<div class="side"><div class="owner p${e.owner}">${owner}</div>${stat('health', `${Math.ceil(e.hp)} / ${e.maxHp}`)}</div>` : `<div class="owner p${e.owner}">${owner}</div>`;
       if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of > 0 ? `Follows ${PLAYERS[e.of].name}` : 'Stray');

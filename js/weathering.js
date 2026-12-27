@@ -2,6 +2,7 @@
 // Only for the eye: the rules never ask for it. A building carries `clean`, the moment it was last clean, and `lush`, how fast things grow where it
 // stands; both are saved with it, and the clock they are told by (game.damp, seconds, running faster in the wet) as well. Everything else follows
 // from its number and its place, so a loaded game looks as it did. Mending or a new age of its side makes a building clean again.
+import { kindOf } from './sprites.js';
 import { T_DIRT, T_WATER, T_FORD } from './map.js';
 
 // seconds after which each of the four steps begins to show, and how long it takes to come
@@ -79,7 +80,7 @@ export class Weathering {
     if (k) this.lay(ctx, e, m, at + k - 1, f, whole, cut);
     if (more > 0.02) { ctx.globalAlpha = was * more; this.lay(ctx, e, m, at + k, f, whole, cut); ctx.globalAlpha = was; }
   }
-  key(e, look) { const l = this.sprites.looks(e.type, e.style || this.sprites.ages[e.owner] || 1); return l[look % l.length]; }
+  key(e, look) { const l = this.sprites.looks(kindOf(e), e.style || this.sprites.ages[e.owner] || 1); return l[look % l.length]; }
   lay(ctx, e, m, n, f, whole, cut) {
     let p = this.frame(m, n); if (!p) return;
     if (f.img !== whole.img && !(p = this.torn(m, n, p, f, whole))) return;
@@ -119,7 +120,7 @@ export class Weathering {
   // A ruin is swallowed by green before it goes. alpha: how much of the ruin itself is left to see
   ruin(ctx, r, alpha) {
     if (!this.on || r.t < RUIN[0]) return;
-    const looks = this.sprites.looks(r.type, r.age || 1), key = looks[r.look % looks.length], m = this.sheet('wilds', key);
+    const looks = this.sprites.looks(kindOf(r), r.age || 1), key = looks[r.look % looks.length], m = this.sheet('wilds', key);
     if (!m || !this.fits(m, this.sprites.man.falls[key], true)) return;
     let k = RUIN.length - 1; while (r.t < RUIN[k]) k--;
     const p = Math.min(1, (r.t - RUIN[k]) / RUIN_IN);

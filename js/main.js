@@ -1,4 +1,5 @@
 // Entry point: loads art, starts a match, runs the game loop and the menus.
+import { kindOf } from './sprites.js';
 import { volumePanel } from './volume.js';
 import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
@@ -264,7 +265,7 @@ const app = {
           setTimeout(() => { if (this.game === g && !g.over && ![...document.querySelectorAll('#toasts .toast')].some((q) => last.some((w) => w.length > 3 && q.textContent.includes(w)))) this.ui.toast(`${ev.name} is badly wounded and carried away`, own ? 'bad' : '', 7000, [ev.x, ev.y]); }, 1600); break;
         }
         case 'collapse':
-          if (seen) { R.bits.crumble(ev); a.play('collapse', ev.x, ev.y); }
+          if (seen) { R.bits.crumble(ev); a.play(kindOf({ type: ev.what, pitched: ev.tent }) !== ev.what ? 'clothfall' : 'collapse', ev.x, ev.y); }
           break;
         case 'built': if (ev.owner === 0) { a.play('built', ev.x, ev.y); this.ui.dirty = true; } break;
         case 'trained': if (ev.owner === 0) a.play('trained'); break;
