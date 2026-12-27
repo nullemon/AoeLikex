@@ -98,7 +98,7 @@ Tried and not needed: the player's own men walk in with a plain march instead of
 
 ## Rivers leave the old land in soft bends: seams3 (27 December, on 22f188a and 766b217)
 
-`tools/jobs/mends/seams3.patch.gz`: 34 lands, `tools/geo/bigland.py`, three notes in docs/places. Without index.html: stamp afterwards.
+`tools/jobs/mends/seams3.patch.gz`: 35 lands, `tools/geo/bigland.py`, one line in `js/tallgrass.js` (a clump at 103.99999999 was stored as 104 and stood on bare earth), three notes in docs/places. Without index.html: stamp afterwards.
 
 - Checked by numbers for the 39 battles whose land changes: nobody and nothing stands in new water, both sides still reach each other, the way between them is at most one tile different. Some fords far outside the field are gone (Seleucus 8 to 5, Narmada and Diwani 5 to 3, Narrai, Mohi and Kanchi one each); those of the battles stay.
 - Looked at on a drawing of every land, before and after: none lost its river. Pavankhind, where the stream is narrower than a tile, also in the page: it flows through.
