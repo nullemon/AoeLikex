@@ -32,13 +32,23 @@ export const PLAY = {
     const foes = foesOf(g).filter((u) => !u.swift && !u.track);
     for (let k = 0; k < 3; k++) { const us = me.filter((u) => troop(u) === k), line = [...dish.ROADS[k].woods, dish.ROADS[k].end]; if (!us.length) continue; if (M.at[k] < 3 && g.time > 90 && foes.filter((u) => far(u, line[M.at[k]]) < 7).length > 3 && !(g.time < (M.fled ||= [])[k] + 20)) { M.at[k]++; M.fled[k] = g.time; } go(g, us, line[M.at[k]], false, M.at[k] === 3 ? 2 : 4.5); }
   },
-  // seleucus: elephants and men are shared out over the three crossings once; when one column comes, the nearest troop goes to help; the Samrat waits behind the middle one, and goes to the tent alone
+  // seleucus: a troop is whoever stands together at a crossing. At first one after another goes to the emptiest crossing; when one or two crossings are named (by the ferrymen or by the goals), the
+  // elephants of the crossing that is not named go to the weaker of them. The Samrat stays in the camp, and goes to the tent alone
   seleucus(g, mode, me) {
-    if (mode === 'idle') return; const T = g.task, M = of(g), C = me.find((u) => u.type === 'chandraguptaking'), army = me.filter((u) => u !== C); M.n ||= {};
-    if (T.tent) { if (C) go(g, [C], dish.TENT, false, 2); return; }
-    for (const u of army) { const el = u.type === 'elephant'; if (M.troop[u.id] === undefined) { M.n[el] = (M.n[el] ?? -1) + 1; M.troop[u.id] = M.n[el] % 3; } }
-    const named = T.cols.filter((q) => q.phase !== 'gone' && q.phase !== 'back'), one = named.length === 1 ? named[0].to : -1; // one column: the troop of the nearest crossing without an enemy comes to help
-    const help = one < 0 ? -1 : one === 1 ? 0 : 1; dish.CROSS.forEach((c, k) => { const us = army.filter((u) => M.troop[u.id] === k); go(g, us, k === help ? dish.CROSS[one].near : c.near, false, 5.5); }); if (C) { const m = dish.CROSS[1].near; go(g, [C], { x: m.x + 8, y: m.y + 6 }, false, 4); }
+    if (mode === 'idle') return; const T = g.task, M = of(g), C = me.find((u) => u.type === 'chandraguptaking'), army = me.filter((u) => u !== C), X = dish.CROSS;
+    if (T.tent) { if (C) go(g, [C], dish.TENT, false, 2); go(g, army, dish.HOME, false, 9); return; } // only six may stand at the tent
+    // the Samrat stays in the camp
+    const spot = (u) => { const to = u.order && u.order.t === 'move' ? u.order : u; return X.findIndex((c) => far(to, c.near) < 9); }, el = (u) => u.type === 'elephant', at = X.map((c, k) => army.filter((u) => spot(u) === k)), worth = (k) => at[k].reduce((n, u) => n + (el(u) ? (u.weary ? 2 : 4) : 0.5), 0);
+    const cols = T.cols.filter((q) => q.phase !== 'gone' && q.phase !== 'back'), named = cols.length ? cols.map((q) => q.to) : T.tell || [], loose = army.filter((u) => spot(u) < 0 && !(u.order && u.order.t === 'attack'));
+    if (loose.length) { // those who stand together: elephants for themselves, men for themselves
+      const lead = loose.find(el) || loose[0], us = loose.filter((u) => el(u) === el(lead) && far(u, lead) < 12), part = el(lead) ? us.slice(0, 3) : us.slice(0, Math.max(8, Math.ceil(us.length / 3))), k = [0, 1, 2].sort((a, b) => worth(a) - worth(b))[0]; go(g, part, X[k].near, false, 5); return;
+    }
+    if (named.length && named.length < 3 && g.time > (M.next || 0)) {
+      const els = (k) => at[k].filter(el).length, weak = [...named].sort((a, b) => Math.min(2, els(a)) - Math.min(2, els(b)) || worth(a) - worth(b))[0], rest = [0, 1, 2].filter((k) => !named.includes(k) && at[k].some(el)).sort((a, b) => far(X[a].near, X[weak].near) - far(X[b].near, X[weak].near))[0];
+      if (rest !== undefined && (els(weak) < 2 || worth(weak) < dish.need(g, Math.max(0, cols.length ? T.step : T.step + 1)) + 4)) { M.next = g.time + 12; go(g, at[rest].filter(el), X[weak].near, false, 5); }
+    }
+    if (named.length < 3 && T.step !== 5 || g.time < (M.next || 0) - 11) { const el3 = (k) => at[k].filter(el), few = named.find((k) => el3(k).length < 2), many = [0, 1, 2].sort((a, b) => el3(b).length - el3(a).length)[0]; if (few !== undefined && el3(many).length > 4 && g.time > (M.split || 0)) { M.split = g.time + 14; go(g, el3(many).slice(0, 3), X[few].near, false, 5); } } // five or six stand together and none where he comes: three of them go
+    if (T.step === 5 && !T.cols.length || named.length === 3) { const full = [0, 1, 2].sort((a, b) => at[b].filter(el).length - at[a].filter(el).length), few = full[2]; if (at[few].filter(el).length < 2 && at[full[0]].filter(el).length > 3 && g.time > (M.last || 0)) { M.last = g.time + 9; go(g, at[full[0]].filter(el).slice(0, 3), X[few].near, false, 5); } } // the last try goes for all three
   },
 };
 PLAY.seleucus = withVillage(PLAY.seleucus, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 });

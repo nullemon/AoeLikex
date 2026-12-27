@@ -45,3 +45,20 @@ Base: claude/wizardly-curie-rkbddg 3009ef91 with 20_villages2.patch. Each patch 
 - kanchi: the two new kings use the picture of the King of the Forest.
 
 **Changed text:** the ending of kanchi says "Six kings go home" instead of "Four kings go home".
+
+# Third round: The Ring Around the Ring and Five Hundred Elephants
+
+Same method. These numbers replace those of the second round for the two battles; the patches replace the earlier ones of the same name.
+
+| Battle | Mouse, Medium, seeds 1 to 6 | Won at | Good plan Easy / Medium / Hard | No orders |
+|---|---|---|---|---|
+| jaitpur | 4 of 6 (2 of 3 in seeds 1 to 3) | 10:26-14:07 | 2 of 2 / 3 of 3 / 4 of 4 | lost on all three |
+| seleucus | 5 of 6 (2 of 3 in seeds 1 to 3) | 19:14-20:52 | 1 of 1 / 3 of 3 / 3 of 3 | lost on all three |
+
+- **jaitpur:** on Medium the son comes 30 s later, the rains 90 s later, and Bangash sends men every 76 s instead of 54; on Easy 15 s, 30 s and 62 s. Men who ride too near the camp are warned, and on Medium the camp hurts them less. A whole army (more than 34 men) before the earth wall meets much harder resistance. Cause of the easy win of `heap`: it rode through the camp with everybody and killed the garrison within half a minute. It now loses 3 of 3 on Medium and on Hard, but still wins on Easy.
+- `blind` still wins on Medium (2 of 3) and Easy: it holds all four roads as it should, and the troop on the road to Kulpahar stands in the son's way.
+- **seleucus:** on Easy and Medium the ferrymen say about 30 s ahead where he will try next, with a mark on the map, a red ring and a line in the goals. The goals said "strength 18 of 15" although two elephants were missing; they now name the elephants. He looks 26 to 28 s before he comes over (14 before), with a message and a countdown. Medium asks for less strength and forgives more dead. A held crossing may be won back for 62 s. Soldiers who crowd the tent go home by themselves after 40 s: before, the battle could stand still there for ever.
+- **The simple plan was rewritten too.** The old one dealt the soldiers out by number, so that the mouse kept catching men of other troops. The new one moves whoever stands together, sends elephants where the battle asks for them, and leaves the Samrat in the camp. With the old plan and the first of these mends it still lost.
+- `chase` still wins seleucus.
+
+**Kanchi:** the ending is not spoken. The narrator has only `kanchi_story` and `kanchi_truth`, and the texts for him hold no ending. "Six kings go home" stays.

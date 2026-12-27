@@ -1,13 +1,14 @@
 diff --git a/js/missions/bajirao.js b/js/missions/bajirao.js
-index 3b16c664..bb78aaa8 100644
+index 3b16c664..00e723b9 100644
 --- a/js/missions/bajirao.js
 +++ b/js/missions/bajirao.js
 @@ -140,11 +140,12 @@ export const POSTS = [
    { name: 'the northern road', at: spot(14, 24), from: [[21, 6], [14, 24]] }, { name: 'the road to Kulpahar', at: spot(42, 26), from: [[45, -14], [45, 9], [42, 26], [30, 40]] },
    { name: 'the road to Nowgong', at: spot(49, 68), from: [[63, 112], [62, 95], [49, 68], [32, 55]] }, { name: 'the western road', at: spot(24, 76), from: [[31, 106], [26, 88], [24, 76]] },
  ];
+-const NEED = 5, NEAR = 6.5, FAST = 175, SIEGE = 165, SONS = 180, PATIENCE = 510; // men at a post; seconds with every road shut until he gives in; how long the fort holds out; when the son comes; the rains
 +const JOINS = { easy: 40, standard: 16, hard: 14 }; // seconds that Qaim Khan has to stand in his father’s camp until the two armies are one
- const NEED = 5, NEAR = 6.5, FAST = 175, SIEGE = 165, SONS = 180, PATIENCE = 510; // men at a post; seconds with every road shut until he gives in; how long the fort holds out; when the son comes; the rains
++const NEED = 5, NEAR = 6.5, FAST = 175, SIEGE = 165, SONS = { easy: 195, standard: 210, hard: 180 }, PATIENCE = { easy: 540, standard: 600, hard: 510 }, SALLY = { easy: 62, standard: 76, hard: 54 }, DUG = 2; // men at a post; seconds with every road shut until he gives in; how long the fort holds out; when the son comes; the rains; seconds between two sorties; how much harder the camp fights behind its earth wall while it still has bread
  
  export const jaitpur = {
    names: ['Marathas', 'Mughals'], flags: ['peshwa', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
@@ -16,15 +17,18 @@ index 3b16c664..bb78aaa8 100644
    land: tal.with({ starts: [[80, 101], [16, 46.4]], wells: 0, sights: [['well', 36.5, 52.5], ['well', 43.5, 42.5], ['market', 41, 47.5], ['haystack', 28.5, 60.5], ['haystack', 46.5, 78.5], ['shrine', 47.5, 56.5]] }),
    story: 'An old man had written to Peshwa Bajirao. As a youth Maharaja Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free. Now he was almost eighty, and the emperor’s general Muhammad Khan Bangash had shut him in at Jaitpur. He wrote that he was like the elephant that the crocodile caught by the leg. “Come, Peshwa Bajirao,” the letter said, “and save my honour.” It was far, and nobody expected the Peshwa on the eastern road. Close a ring around Bangash. He has a brave son who will come to help him.',
    hint: 'Gather, build and train soldiers first. Shut Bangash in from outside, free Maharaja Chhatrasal, and be ready when the son comes with fresh troops.',
-@@ -190,13 +191,17 @@ export const jaitpur = {
+@@ -189,14 +190,18 @@ export const jaitpur = {
+     }
  
      // ---- the son
-     if (g.time > SONS && !T.son) {
+-    if (g.time > SONS && !T.son) {
 -      T.son = 1; const s = SON[0]; put(g, 'qaimkhan', 1, s.x, s.y + 2).forEach((u) => { u.son = 1; }); for (const u of [...ranks(g, 'mughalhorse', 1, s.x, s.y - 2, many(g, 15), 5), ...ranks(g, 'warelephant', 1, s.x, s.y + 4, g.difficulty === 'easy' ? 1 : 2, 2), ...ranks(g, 'swordsman', 1, s.x, s.y + 7, many(g, 6), 4)]) u.son = 1;
++    if (g.time > SONS[g.difficulty] && !T.son) {
 +      T.son = 1; const s = SON[0]; put(g, 'qaimkhan', 1, s.x, s.y + 2).forEach((u) => { u.son = 1; }); for (const u of [...ranks(g, 'mughalhorse', 1, s.x, s.y - 2, many(g, { easy: 15, standard: 11, hard: 11 }[g.difficulty]), 5), ...ranks(g, 'warelephant', 1, s.x, s.y + 4, g.difficulty === 'hard' ? 2 : 1, 2), ...ranks(g, 'swordsman', 1, s.x, s.y + 7, many(g, g.difficulty === 'easy' ? 6 : 4), 4)]) u.son = 1;
        say(g, 'Riders in the north! Qaim Khan is coming to help his father.', true); ping(g, SON[2]);
      }
-     if (T.son === 1 && T.said < 5 && g.time > SONS + 8) { T.said = 5; say(g, 'Part of the ring must turn round. Choose who stays.'); ping(g, POSTS[1].at); }
+-    if (T.son === 1 && T.said < 5 && g.time > SONS + 8) { T.said = 5; say(g, 'Part of the ring must turn round. Choose who stays.'); ping(g, POSTS[1].at); }
++    if (T.son === 1 && T.said < 5 && g.time > SONS[g.difficulty] + 8) { T.said = 5; say(g, 'Part of the ring must turn round. Choose who stays.'); ping(g, POSTS[1].at); }
 +    const QK = mine(g, 1, 'qaimkhan')[0], his = soldiers(g, 1).filter((u) => u.son && u !== QK).length; if (T.son === 1 && QK && his > (T.many || 0) * 0.6 && (QK.fled || QK.hp < QK.maxHp * 0.55)) { QK.fled = false; QK.hp = QK.maxHp * 0.55; if (!T.shield) { T.shield = 1; say(g, 'His riders close round Qaim Khan. Break them first.'); } }
      const son = soldiers(g, 1).filter((u) => u.son), Q = son.find((u) => u.type === 'qaimkhan'); if (T.son === 1) {
        T.many ||= son.length; if (!Q || son.length < T.many * 0.52) { T.son = 2; T.back = g.time; say(g, 'Qaim Khan is going back.'); say(g, 'In the camp of Bangash they have seen it. They lose hope.'); T.join = g.time + 12; for (const u of son) { u.fled = true; u.order = null; u.def = at(u.type, 3.2); } }
@@ -36,3 +40,47 @@ index 3b16c664..bb78aaa8 100644
      }
  
      // ---- carts and sorties
+@@ -205,13 +210,14 @@ export const jaitpur = {
+       say(g, `Grain carts for Bangash are on ${W.name}.`, true); ping(g, W.at);
+     }
+     const camp = foes.filter((u) => u.camp && !u.def.hero); if (g.time > T.sally && camp.length > 12) {
+-      const held = POSTS.map((p, k) => k).filter((k) => T.held[k]), k = T.son === 1 ? 1 : held.length ? held.sort((a, b) => own.filter((u) => far(u, POSTS[a].at) < NEAR).length - own.filter((u) => far(u, POSTS[b].at) < NEAR).length)[0] : T.m % 4; T.m++; T.sally = g.time + 54;
++      const held = POSTS.map((p, k) => k).filter((k) => T.held[k]), k = T.son === 1 ? 1 : held.length ? held.sort((a, b) => own.filter((u) => far(u, POSTS[a].at) < NEAR).length - own.filter((u) => far(u, POSTS[b].at) < NEAR).length)[0] : T.m % 4; T.m++; T.sally = g.time + SALLY[g.difficulty];
+       for (const u of camp.sort((a, b) => far(a, POSTS[k].at) - far(b, POSTS[k].at)).filter((u) => u.type !== 'matchlockman').slice(0, many(g, 5) + Math.min(2, T.m >> 1))) { u.camp = 0; u.post = { ...POSTS[k].at }; }
+       say(g, `Bangash sends men against ${POSTS[k].name}.`, true); ping(g, POSTS[k].at);
+     }
+ 
+     // ---- the men
+-    const weak = 1 - 0.45 * T.hunger;
++    const weak = 1 - 0.45 * T.hunger, close = own.filter((u) => far(u, BANGASH) < 14).length, storm = close > 34; // a whole army before the earth wall; a troop that only rides past is not worth his powder
++    if (close > 3 && g.time > (T.past || 0)) { T.past = g.time + 45; say(g, storm ? 'His camp has an earth wall and many guns. Do not storm it: close the roads, and hunger does it.' : 'Too near the camp of Bangash! Ride round it in a wide circle.', true); }
+     for (const u of mine(g, 1)) {
+       if (u.type === 'supplycart' || u.type === 'carter') {
+         const way = POSTS[u.road].from, last = u.leg >= way.length, to = last ? BANGASH : { x: O + way[u.leg][0], y: O + way[u.leg][1] }; if (u.gone) { if (far(u, { x: O + way[0][0], y: O + way[0][1] }) < 4 || g.time > u.gone + 40) leave(g, u); continue; }
+@@ -219,7 +225,7 @@ export const jaitpur = {
+         if (far(u, to) < 2.5) { if (last) { leave(g, u); if (u.type === 'supplycart') { T.carts++; T.hunger = Math.max(0, T.hunger - 0.07); if (!(g.time < T.fed + 6)) { T.fed = g.time; say(g, 'Grain has reached the camp of Bangash!', true); } } } else u.leg++; } else { const d = at(u.type, 1.7); if (u.def !== d) u.def = d; go(u, to, 1.5, false); } continue;
+       }
+       if (u.fled) { if (u.son) { if (far(u, SON[0]) < 5 || g.time > T.back + 45) leave(g, u); else go(u, SON[0], 3, false); } continue; }
+-      if (u.camp) { const p = { x: BANGASH.x + u.ox, y: BANGASH.y + u.oy }, d = at(u.type, UNITS[u.type].speed, weak); if (u.def !== d) u.def = d; if (far(u, BANGASH) > 12 || !near(u, 6.5)) { if (u.order && u.order.t === 'attack' && far(u, BANGASH) > 12) u.order = null; go(u, p, 2, false); } else { if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); } continue; }
++      if (u.camp) { const p = { x: BANGASH.x + u.ox, y: BANGASH.y + u.oy }, d = at(u.type, UNITS[u.type].speed, weak * (storm ? 1 + DUG * Math.max(0, 1 - T.hunger * 1.3) : g.difficulty === 'standard' ? 0.7 : 1)); if (u.def !== d) u.def = d; if (far(u, BANGASH) > 12 || !near(u, 6.5)) { if (u.order && u.order.t === 'attack' && far(u, BANGASH) > 12) u.order = null; go(u, p, 2, false); } else { if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); } continue; }
+       if (u.siege && !T.free) { const d = at(u.type, UNITS[u.type].speed, 0.6); if (u.def !== d) u.def = d; } // they look the other way, at the fort
+       if (near(u, 8)) { if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); continue; }
+       if (u.son || u.road >= 0) { const way = u.son ? SON : POSTS[u.road].from.map(([x, y]) => ({ x: O + x, y: O + y })); u.leg ||= 0; const to = way[u.leg] || BANGASH; if (far(u, to) < 4) u.leg++; else { const d = at(u.type, 1.7); if (u.def !== d) u.def = d; go(u, to, 2, false); } if (u.road >= 0 && far(u, BANGASH) < 9) { u.road = -1; u.camp = 1; u.ox = (u.id % 7) - 3; u.oy = (u.id % 5) - 2; } continue; }
+@@ -232,7 +238,7 @@ export const jaitpur = {
+     if (T.son === 2 && camp.length < 9 && !T.empty) { T.empty = 1; T.hunger = Math.max(T.hunger, 0.9); say(g, 'Hardly anybody is left in the camp of Bangash. He asks for peace.'); }
+     if (T.empty) T.hunger = Math.min(1, T.hunger + dt / 25);
+     if (T.free && T.son === 2 && T.hunger >= 1) return done('won', 'victory');
+-    if (g.time > PATIENCE) return done('time', 'defeat');
++    if (g.time > PATIENCE[g.difficulty]) return done('time', 'defeat');
+   },
+ 
+   rings: (g) => POSTS.map((p, k) => ({ x: p.at.x, y: p.at.y, r: NEAR - 1, good: !!g.task.held[k] })).concat(g.task.free ? [] : [{ x: FORTGATE.x, y: FORTGATE.y, r: 6 }]),
+@@ -244,7 +250,7 @@ export const jaitpur = {
+     if (T.son === 1) out.push({ text: 'Stop Qaim Khan before he reaches his father', bad: true }); else if (T.son === 2) out.push({ text: 'Qaim Khan is beaten', done: true });
+     out.push(`Keep Peshwa Bajirao safe${health(mine(g, 0, 'bajirao')[0])}`); return out;
+   },
+-  risks: (g) => { const T = g.task; return [!T.free && { text: `Fort ${Math.max(0, Math.round(T.fort * 100))}%`, bad: T.fort < 0.35 }, T.son === 1 && { text: 'Stop Qaim Khan!', bad: true }, alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), until('Rains', PATIENCE - g.time, true), atLeast(soldiers(g, 0).length, 6, true)]; },
++  risks: (g) => { const T = g.task; return [!T.free && { text: `Fort ${Math.max(0, Math.round(T.fort * 100))}%`, bad: T.fort < 0.35 }, T.son === 1 && { text: 'Stop Qaim Khan!', bad: true }, alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), until('Rains', PATIENCE[g.difficulty] - g.time, true), atLeast(soldiers(g, 0).length, 6, true)]; },
+ 
+   truth: '<b>What happened in 1729:</b> Maharaja Chhatrasal had already lost Jaitpur, but he got away and met Peshwa Bajirao in March. In the game he must still be freed. Together they shut in Bangash. His son Qaim Khan came with fresh troops and was beaten. Then Bangash held Jaitpur for months while his men starved. In May the Peshwa went home before the rains. The Maharaja kept up the siege, and in August let Bangash go, who promised never to attack Bundelkhand again and kept his word. The Maharaja gave the Peshwa about a third of his lands. And Mastani came to live with the Peshwa; by most accounts she was the Maharaja’s daughter, and her mother was a Muslim. The Peshwa’s family never accepted her.',
+   ending(g) {
