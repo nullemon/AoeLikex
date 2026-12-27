@@ -154,7 +154,7 @@ const app = {
     if (now - this.sure.t < 300) return; // a double click is one press
     this.sure = null;
     for (const e of all) {
-      if (e.kind === 'building' && !e.built) { const cost = costOf(e.type, this.game.players[0].age), back = {}; for (const k in cost) back[k] = Math.floor(cost[k] * (1 - e.progress)); this.game.pay(0, back, 1); } // what was not yet used comes back
+      if (e.kind === 'building' && !e.built) { const cost = e.paid || costOf(e.type, this.game.players[0].age), back = {}; for (const k in cost) back[k] = Math.floor(cost[k] * (1 - e.progress)); this.game.pay(0, back, 1); } // what was not yet used comes back
       e.sent = true; this.game.kill(e);
     }
     this.view.selected.clear();

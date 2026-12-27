@@ -1,5 +1,5 @@
 // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
-import { SABHA, UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_AGE, POP_CAP, BATTLE_TIME, MAP_SIZE, resWord, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, hpOf, popOf, armorOf, reachOf, volleyOf } from './data.js';
+import { SABHA, UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_AGE, POP_CAP, BATTLE_TIME, MAP_SIZE, resWord, takes, NEW_HALL, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, hpOf, popOf, armorOf, reachOf, volleyOf } from './data.js';
 import { IMPROVEMENTS, has, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
 import { sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending, studied, dropAll } from './vidya.js';
 import { realmsOf, mayTrain, barred } from './kingdoms.js';
@@ -12,7 +12,7 @@ import { settle as villageOf } from './missions/village.js';
 import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region } from './regions.js';
-import { level, ease, inSight } from './levels.js';
+import { level, ease, inSight, outfit } from './levels.js';
 import { tally, joined, trained, aged, traded, raised, gone, count } from './tally.js';
 import { FAR, herds as country, held, stray } from './bigland.js';
 import * as orders from './orders.js';
@@ -75,6 +75,7 @@ export class Game {
       for (let k = 0; k < 4; k++) Object.assign(this.addUnit('villager', p, s.x + spots[k][0] + 0.5, s.y + spots[k][1] + 0.5), { dir: [0, 7, 3, 1][k] });
       const [i, j] = this.map.nearestPassable(s.x + spots[4][0], s.y + spots[4][1]) || [s.x + spots[4][0], s.y + spots[4][1]]; this.addUnit('spearman', p, i + 0.5, j + 0.5); // a fruit grove may stand there
       if (this.map.land.towns) this.map.land.towns[p].settle(this);
+      outfit(this, p, s); // the mill, three more villagers, fruit, stone and gold near the hall: js/levels.js
     });
     ease(this, herds); if (!this.mission) inSight(this); // Easy: more in the stores and near the hall
     this.cleared = makeRoom(this.map, (m) => this.ents.some((e) => e.kind === 'unit' && m.x - e.x > -1.5 && m.y - e.y > -1.5 && m.x - e.x < 4 && m.y - e.y < 4)); // no crown before those who stand here from the start
@@ -238,12 +239,14 @@ export class Game {
   nearestDropsite(u) {
     let best = null, bd = 1e9;
     for (const b of this.active) {
-      if (b.kind !== 'building' || b.dead || b.owner !== u.owner || !b.built || !b.def.dropsite) continue;
+      if (b.kind !== 'building' || b.dead || b.owner !== u.owner || !b.built || !takes(b.def, u.carry && u.carry.res)) continue;
       const d = Math.hypot(b.x - u.x, b.y - u.y);
       if (d < bd) { bd = d; best = b; }
     }
     return best;
   }
+  // What a building costs this side now: a kingdom without a Royal Hall gets its new one cheaper (open matches).
+  costFor(owner, type) { return type === 'town' && !this.mission && !this.active.some((e) => e.type === 'town' && e.owner === owner && !e.dead) ? NEW_HALL : costOf(type, this.players[owner].age); }
   canAfford(owner, cost) {
     const r = this.players[owner].res;
     for (const k in cost) if (r[k] < cost[k]) return false;
@@ -443,16 +446,17 @@ export class Game {
       u.path = null;
     }
   }
-  // ------------------------------------------------------------ shelter: people on foot inside a hall or tower
-  // Those inside are in b.guests and nowhere else: nobody sees, meets or strikes them. They still count among the people. Open matches only.
+  // ------------------------------------------------------------ shelter: people on foot inside a hall, a tower or a house
+  // Those inside are in b.guests and nowhere else: nobody sees, meets or strikes them. They still count among the people. Open matches only:
+  // the battles count their men in g.ents, and who is inside is not there.
   walksIn(u, b) { if (b && b.def.boat) return boards(u, b); return !this.mission && !u.def.hero && ['villager', 'inf', 'archer'].includes(u.def.cls); }
   shelters(b) { if (b.def.boat) return !b.dead; return !this.mission && b.kind === 'building' && !!b.def.room && b.built && !b.dead; }
-  // The nearest hall or tower with a free place. going: how many are on their way to each already.
+  // The nearest hall, tower or house with a free place; a house, from which nobody shoots, only when it is clearly nearer. going: how many are on their way to each already.
   shelterFor(u, going = null, far = 1e9) {
-    let best = null, bd = far;
-    for (const b of this.ents) {
+    let best = null, bd = 1e9;
+    for (const b of this.active) {
       if (b.owner !== u.owner || !this.shelters(b) || (b.guests ? b.guests.length : 0) + ((going && going.get(b.id)) || 0) >= b.def.room) continue;
-      const d = this.dist(u, b); if (d < bd) { bd = d; best = b; }
+      const d = this.dist(u, b); if (d < far && d + (b.def.atk ? 0 : 4) < bd) { bd = d + (b.def.atk ? 0 : 4); best = b; }
     }
     return best;
   }
@@ -469,7 +473,7 @@ export class Game {
     }
     return n;
   }
-  // The bell of the hall: every villager into the nearest hall or tower.
+  // The bell of the hall: every villager into the nearest hall, tower or house.
   ring(owner) { return this.cmdEnter(this.active.filter((e) => e.type === 'villager' && e.owner === owner && !e.dead && !(e.order && e.order.t === 'enter')), null, true); }
   rung(owner) { return this.active.some((e) => e.owner === owner && !e.dead && ((e.kind === 'unit' && e.order && e.order.t === 'enter' && e.order.bell) || (e.guests && e.guests.some((u) => u.bell)))); }
   // All clear: whom the bell called comes out again and goes back to work.
@@ -488,8 +492,9 @@ export class Game {
       if (i > b.tx - r && i < b.tx + b.size + r - 1 && j > b.ty - r && j < b.ty + b.size + r - 1) continue; // the ring of this distance only
       if (side ? side.has(this.map.idx(i, j)) : this.map.passable(i, j)) spots.push([i + 0.5, j + 0.5]);
     }
-    spots.sort((p, q) => Math.hypot(p[0] - tx, p[1] - ty) - Math.hypot(q[0] - tx, q[1] - ty));
-    if (!spots.length) for (let j = 0; j < b.size; j++) for (let i = 0; i < b.size; i++) spots.push([b.tx + i + 0.5, b.ty + j + 0.5]); // the house fell: they stand where it was
+    if (!b.dead) spots.sort((p, q) => Math.hypot(p[0] - tx, p[1] - ty) - Math.hypot(q[0] - tx, q[1] - ty));
+    if (b.dead) spots.push(...this.roundRuin(b, out.length));
+    if (!spots.length) spots.push([b.x, b.y]);
     out.forEach((u, n) => {
       const [x, y] = spots[n % spots.length], k = Math.floor(n / spots.length) * 0.15;
       u.x = u.px = x + k; u.y = u.py = y + k; u.order = u.then || null; u.path = null; u.swing = null; u.anim = 'idle'; u.animT = 0;
@@ -497,6 +502,17 @@ export class Game {
       if (this.byId.get(u.id) !== u) { this.ents.push(u); this.byId.set(u.id, u); } // else he went in this very moment and is still on the list
     });
     return out.length;
+  }
+  // The house fell: they stand round its ruin, as near as there is room, only where one can walk to from where it stood. So nobody comes out behind a wall, in water or in a rock.
+  roundRuin(b, n) {
+    const map = this.map, w = b.w || b.size, h = b.h || b.size, seen = new Set(), row = [], round = [], on = [], add = (i, j) => { const k = map.idx(i, j); if (!seen.has(k) && map.passable(i, j)) { seen.add(k); row.push([i, j]); } };
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!b.plan || b.plan[j][i] !== ' ') add(b.tx + i, b.ty + j);
+    for (let q = 0; q < row.length; q++) {
+      const [i, j] = row[q], off = Math.max(b.tx - i, i - b.tx - w + 1, b.ty - j, j - b.ty - h + 1); (off > 0 ? round : on).push([i + 0.5, j + 0.5]);
+      if (off < 7) for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) add(i + x, j + y);
+    }
+    const far = ([x, y]) => Math.max(Math.abs(x - b.x) - w / 2, Math.abs(y - b.y) - h / 2), ring = round.filter((p) => far(p) < 1), out = ring.filter((_, k) => ring.length <= n || (k * n) % ring.length < n); // all round it, not in a heap at one corner
+    return [...out, ...ring.filter((p) => !out.includes(p)), ...on, ...round.filter((p) => !ring.includes(p)).sort((p, q) => far(p) - far(q))];
   }
   doEnter(u, o, dt) {
     const b = this.byId.get(o.id);
@@ -641,7 +657,7 @@ export class Game {
     b.queue.splice(idx, 1);
   }
   placeBuilding(owner, type, tx, ty, builders) {
-    const def = BUILDINGS[type], cost = costOf(type, this.players[owner].age);
+    const def = BUILDINGS[type], cost = this.costFor(owner, type);
     if ((def.age || 1) > this.players[owner].age) return 'Only from the ' + AGES[def.age].name + ' on';
     const bar = barred(this, owner, type); if (bar) return bar;
     if (this.mission && (def.sacred || (def.studies && !this.mission.learns) || (this.mission.builds && !this.mission.builds.includes(type)))) return 'Not in this battle'; // builds: what may be built in this battle; without it everything
@@ -652,7 +668,7 @@ export class Game {
     if (miss) return 'Not enough ' + resWord(miss);
     this.pay(owner, cost);
     if (def.door) for (let j = 0; j < def.h; j++) for (let i = 0; i < def.w; i++) { const w = this.wallAt(tx + i, ty + j, owner, true); if (w) { w.dead = true; this.stand(w, false); } } // the gate takes the place of the wall
-    const b = this.addBuilding(type, owner, tx, ty, false);
+    const b = this.addBuilding(type, owner, tx, ty, false); if (cost === NEW_HALL) b.paid = cost; // what comes back if it is given up
     if (builders && builders.length) this.cmdBuild(builders, b);
     this.stepAside([b]);
     if (def.sacred) this.tell(b, 'begun');
@@ -987,6 +1003,10 @@ export class Game {
 
   doReturn(u, o, dt) {
     const drop = this.nearestDropsite(u);
+    if (!drop && u.carry && !this.mission) { // no place is left to bring it to: he piles it up where he stands, and it counts all the same. So whoever has lost everything can begin again
+      u.path = null; if ((o.pile = (o.pile || 0) + dt) < 5) { this.setAnim(u, 'idle'); return; }
+      const n = Math.round(u.carry.n), p = this.players[u.owner]; p.res[u.carry.res] += n; p.got[u.carry.res] += n; u.carry = null; u.order = o.then || null; return;
+    }
     if (!drop || !u.carry) { u.order = o.then || null; u.path = null; return; }
     const at = this.core(drop), i = Math.floor(u.x) - drop.tx, j = Math.floor(u.y) - drop.ty; // into the court, towards the stairs: whoever stands in the court has brought it,
     const wing = (x) => this.dist(u, { kind: 'building', tx: drop.tx + x, ty: drop.ty + 2, size: 1, w: 1, h: 4 }) <= 0.5; // and the wings take it in from outside. Only the gateway side takes nothing: there one goes in
@@ -1016,7 +1036,7 @@ export class Game {
       if (next) { u.order = { t: 'build', id: next.id, then: o.then || null }; return; }
       // nothing left to build: go and gather near a storehouse or grove just built
       const res = b.type === 'farm' ? 'food' : null;
-      const near = b.def.dropsite ? this.nearestAnyNode(b.x, b.y, 7) : res ? this.findNode(b.x, b.y, res, 8, u) : null;
+      const near = b.def.takes ? this.findNode(b.x, b.y, b.def.takes, 7, u) : b.def.dropsite ? this.nearestAnyNode(b.x, b.y, 7) : res ? this.findNode(b.x, b.y, res, 8, u) : null;
       u.order = near ? { t: 'gather', id: near.id, res: near.res, x: near.x, y: near.y } : o.then || null;
       if (!u.order) this.idles(u, 'done');
       return;
@@ -1320,7 +1340,7 @@ export class Game {
       this.stand(e, false); if (e.guests) this.cmdOut(e);
       for (let n = e.queue.length - 1; n >= 0; n--) this.cmdCancel(e, n);
       if (e.studies) dropAll(this, e); // what was being studied stops; the cost comes back like that of a queue
-      this.recomputePopCap(e.owner);
+      this.recomputePopCap(e.owner); if (e.type === 'town' && e.built) this.hallFell(e.owner);
       if ((e.type !== 'farm' || e.amount > 0) && !e.def.sacred && (e.built || e.progress > 0.4)) this.ruins.push({ kind: 'ruin', type: e.type, owner: e.owner, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h, look: e.def.turns ? e.dir ?? 1 : e.def.plan ? e.look ?? e.id : e.id, age: e.style || this.players[e.owner].age, t: 0 });
       if (e.type !== 'farm') this.events.push({ type: 'collapse', what: e.type, id: e.id, age: e.style || this.players[e.owner]?.age, built: !!e.built, sent: !!e.sent, by, x: e.x, y: e.y, owner: e.owner, size: e.w ? 2 : e.size });
     } else {
@@ -1328,6 +1348,12 @@ export class Game {
     }
   }
 
+  // The hall is lost, the match is not: his villagers can build a new one, and he is told so.
+  hallFell(owner) {
+    if (owner || this.mission || this.active.some((b) => b.type === 'town' && b.owner === owner && !b.dead)) return;
+    const hands = this.active.some((u) => u.type === 'villager' && u.owner === owner && !u.dead), c = NEW_HALL;
+    this.events.push({ type: 'say', text: hands ? `Your Royal Hall has fallen. Your villagers can build a new one: ${c.wood} wood, ${c.stone} stone.` : 'Your Royal Hall has fallen, and you have no villager to build a new one.', bad: true });
+  }
   // Everybody keeps a little room round himself, about as much as his body needs: a troop stands shoulder to shoulder, and enemies close up until their shields nearly touch.
   // Nobody is thrown about. Who fights keeps his place: others step round him. Who stands is moved only gently, and who walks slips past his own people. All that presses on
   // a man in one step is added up first and then moves him once, never faster than a slow walk; a trifle too close is close enough, so that nobody trembles.
@@ -1431,6 +1457,7 @@ export class Game {
     for (const e of this.active) {
       if (e.dead || e.owner < 0) continue;
       if (e.kind === 'building' && e.type !== 'farm' && !e.def.passive && !e.def.lowly) alive[e.owner] = true; // bare walls and watchtowers do not make a kingdom
+      else if (e.kind === 'unit' && !e.owner) alive[0] = true; // the player is not beaten while any of his people live: they can build a new hall
     }
     for (const o of [0, 1]) if (alive[o] && !this.players[o].pop && this.deserted(o)) alive[o] = false;
     if (!alive[0]) this.over = 'defeat';

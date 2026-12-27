@@ -12,7 +12,7 @@ const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, track
 const NH = 32, PITCH = [-60, -35, -12, 12, 35, 60], RINGS = [0.28, 0.34, 0.42, 0.55];
 const WORK = { chop: 0.636, mine: 0.636, build: 0.636, forage: 0.37, hoe: 0.636, reap: 0.6 }; // moment of the 1.1 s work loop at which the tool lands
 const REACH = { chop: 0.62, mine: 0.56, build: 0.42, forage: 0.42, hoe: 0.55, reap: 0.36 }; // and how far in front of him, in tiles
-const WALLS = { house: ['straw', 'brick', 'splint'], storehouse: ['straw', 'wood', 'bark'], tower: ['stone', 'flake', 'pebble'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'], wall: ['wood', 'clod', 'brick'], gate_x: ['wood', 'wood', 'brick'], gate_y: ['wood', 'wood', 'brick'] };
+const WALLS = { house: ['straw', 'brick', 'splint'], storehouse: ['straw', 'wood', 'bark'], mill: ['straw', 'wood', 'clod'], tower: ['stone', 'flake', 'pebble'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'], wall: ['wood', 'clod', 'brick'], gate_x: ['wood', 'wood', 'brick'], gate_y: ['wood', 'wood', 'brick'] };
 // What strikes the blow, and who carries a shield. Everyone not named here fights with a sword.
 const ARMS = { rathamusala: 'tusk', spearman: 'spear', cholaguard: 'spear', phalangite: 'spear', horseman: 'spear', marathahorse: 'spear', netaji: 'spear', fazlkhan: 'spear', companion: 'spear', alexander: 'spear', ashoka: 'spear', ghuridlancer: 'spear', muizz: 'spear', elephant: 'tusk', porus: 'tusk', govindrai: 'tusk', warelephant: 'tusk', naiki: 'tusk', kalingaking: 'tusk', villager: 'tool', archer: 'bow', chariot: 'bow', prince: 'bow', ghuridarcher: 'bow', prithviraj: 'bow' };
 const SHIELDS = new Set(['spearman', 'swordsman', 'guardsman', 'cholaguard', 'phalangite', 'rajput']);
@@ -187,7 +187,7 @@ export class Bits {
     this.shakes.push({ x: x + cx * len * 0.6, y: y + cy * len * 0.6, t: 0, life: 0.2 });
   }
   // The colour of a building's dust.
-  tone(b) { return this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 ? 'stone' : WALLS[b.type] && !['house', 'storehouse'].includes(b.type) ? 'earth' : 'straw'; }
+  tone(b) { return this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 ? 'stone' : WALLS[b.type] && !['house', 'storehouse', 'mill'].includes(b.type) ? 'earth' : 'straw'; }
   // A building comes down (event `collapse`): its dust runs out over the ground, and bricks and beams fall from it while it sinks.
   crumble(ev) {
     const b = { type: ev.what, owner: ev.owner }, what = this.stuff(b), solid = this.tone(b) === 'stone', half = ev.size * 0.4;

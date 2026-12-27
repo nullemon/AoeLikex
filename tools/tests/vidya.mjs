@@ -102,7 +102,8 @@ if (part === 'rules') {
     g.kill(b); run(200);
     ok('when the building falls, what was running stops and its cost comes back', !p.known.includes('roads') && !p.known.includes('muster') && p.res.wood === res.wood + 150 && p.res.stone === res.stone + 150 && p.res.food === res.food + 300 && p.res.iron === res.iron + 150);
     ok('what was finished stays', p.known.includes('ghati') && near(timeOf(p, 'roads'), 150 * 0.85));
-    ok('a new one can be built, and only one', typeof g.placeBuilding(0, 'vidya', Math.round(s.x) + 4, Math.round(s.y) + 5) === 'object' && /already/.test(g.placeBuilding(0, 'vidya', Math.round(s.x) - 6, Math.round(s.y) + 4)));
+    const free = []; for (let j = -9; j < 9; j++) for (let i = -9; i < 9; i++) if (g.canPlace(0, 'vidya', Math.round(s.x) + i, Math.round(s.y) + j)) free.push([Math.round(s.x) + i, Math.round(s.y) + j]);
+    ok('a new one can be built, and only one', free.length && typeof g.placeBuilding(0, 'vidya', ...free[0]) === 'object' && /already/.test(g.placeBuilding(0, 'vidya', Math.round(s.x) - 6, Math.round(s.y) + 4)));
   }
   { // not in the battles
     const { g, s } = fresh(); g.mission = { id: 'x' }; const b = g.addBuilding('vidya', 0, Math.round(s.x) - 12, Math.round(s.y) + 8, true);

@@ -2,7 +2,7 @@
 // a saved game keeps its level, a game saved before the levels gave anything still loads; the battles of the campaign get nothing; the words on the screen.
 import { readFileSync } from 'node:fs';
 import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; import { freeze, thaw } from '../../js/save.js'; import { START_RES, BUILDINGS, NODES } from '../../js/data.js';
-import { GIFT, LEVEL_NAME, LEVEL_SAYS, giftOf } from '../../js/levels.js'; import { summon } from '../../js/campaigns.js'; import { learn } from '../../js/improve.js';
+import { START, GIFT, LEVEL_NAME, LEVEL_SAYS, giftOf } from '../../js/levels.js'; import { summon } from '../../js/campaigns.js'; import { learn } from '../../js/improve.js';
 let bad = 0; const ok = (what, yes, more = '') => { console.log((yes ? 'ok   ' : 'BAD  ') + what + (more ? '  (' + more + ')' : '')); if (!yes) bad++; };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), sum = (a) => a.reduce((x, y) => x + y, 0);
 const near = (g, o, type, d) => g.ents.filter((e) => e.kind === 'node' && e.type === type && far(e, g.map.starts[o]) < d);
@@ -14,7 +14,7 @@ for (const place of [null, 'ganges', 'mewar', 'kaveri', 'punjab']) for (const se
   const gold = (g) => near(g, 0, 'iron', G.near), stone = (g) => near(g, 0, 'stone', G.near), all = (g) => g.ents.filter((e) => e.kind === 'node').length;
   const fine = [
     ['stock', res(E, 0) === JSON.stringify(G.stock) && res(E, 1) === JSON.stringify(START_RES) && res(M, 0) === JSON.stringify(START_RES) && res(H, 0) === res(H, 1)],
-    ['villagers', vill(E, 0) === 4 + G.hands && vill(E, 1) === 4 && vill(M, 0) === 4 && vill(H, 0) === 4],
+    ['villagers', vill(E, 0) === START.hands + G.hands && [vill(E, 1), vill(M, 0), vill(H, 0), vill(M, 1)].every((n) => n === START.hands)],
     ['one more rock of each', gold(E).length === gold(M).length + 1 && stone(E).length === stone(M).length + 1 && all(E) === all(M) + 2 && all(H) === all(M)],
     ['rocks hold half as much again', gold(E).every((e) => e.amount === NODES.iron.amount * G.rich) && stone(E).every((e) => e.amount === NODES.stone.amount * G.rich) && gold(M).every((e) => e.amount === NODES.iron.amount)],
     ['a gold and a stone rock in sight at once, within 10 tiles', gold(E).some((e) => seen(E, e) && far(e, E.map.starts[0]) <= 10) && stone(E).some((e) => seen(E, e) && far(e, E.map.starts[0]) <= 10)],

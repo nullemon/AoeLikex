@@ -10,7 +10,7 @@ The battles of the campaigns are not touched by any of this: they keep their own
 | | Easy | Medium | Hard |
 |---|---|---|---|
 | Stock at the start (food, wood, stone, gold) | 400, 400, 250, 150 | 250, 250, 150, 0 | 250, 250, 150, 0 |
-| Villagers at the start | 6 | 4 | 4 |
+| Villagers at the start | 9 | 7 | 7 |
 | Fruit, stone and gold within 15 tiles of the hall | hold half as much again (300, 525, 900) | 200, 350, 600 | 200, 350, 600 |
 | One more gold rock and one more stone rock | yes, 7 tiles from the hall, in sight at once, on the way to the other rocks | no | no |
 | Deer | one more herd of four, 11 tiles from the hall | as the land gives | as the land gives |
@@ -21,7 +21,7 @@ The player's side is `GIFT` in `js/levels.js`; the rival gets none of it, on any
 
 ## What the computer has that a player has not
 
-It pays the same prices, works at the same speed, starts with the same stock and the same four villagers, and gets no goods as a gift on any level. That was so before, and it was checked again in `js/game.js`, `js/ai.js`, `js/market.js`, `js/improve.js`: there is no line that gives side 1 anything.
+It pays the same prices, works at the same speed, starts with the same stock and the same seven villagers, and gets no goods as a gift on any level. That was so before, and it was checked again in `js/game.js`, `js/ai.js`, `js/market.js`, `js/improve.js`: there is no line that gives side 1 anything.
 What it does have:
 
 1. **It knows where the player's town is.** So does the player: the first screen names the rival, and the two towns always lie across the land from each other. Keep.

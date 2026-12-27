@@ -1335,13 +1335,13 @@ export const UNITS = {
 
 export const BUILDINGS = {
   town: {
-    name: 'Royal Hall', size: 4, room: 15, hp: 1600, cost: { wood: 300, stone: 200 }, time: 90, los: 9,
+    name: 'Royal Hall', size: 4, room: 20, hp: 1600, cost: { wood: 300, stone: 200 }, time: 90, los: 9,
     pop: 10, pops: { 2: 15, 3: 20, 4: 20 }, dropsite: true, trains: ['villager'], atk: 6, range: 6, cooldown: 2, armor: 3, reach: { 3: 6.5, 4: 7 }, volley: { 2: 2, 3: 2, 4: 3 },
     brief: 'The heart of your kingdom. Trains villagers.',
     desc: 'The heart of your kingdom. Trains villagers, and they can bring everything here.',
   },
   house: {
-    name: 'House', size: 2, hp: 250, cost: { wood: 30 }, time: 16, los: 3, pop: 5, /* larger families in larger houses, by age */ pops: { 2: 7, 3: 9, 4: 10 }, armor: 1,
+    name: 'House', size: 2, room: 5, hp: 250, cost: { wood: 30 }, time: 16, los: 3, pop: 5, /* larger families in larger houses, by age */ pops: { 2: 7, 3: 9, 4: 10 }, armor: 1,
     brief: 'Room for more people, and more in each new age.',
     desc: 'Room for more people: 5 in the first age, 7, 9 and 10 in the later ones.',
   },
@@ -1349,6 +1349,12 @@ export const BUILDINGS = {
     name: 'Storehouse', size: 2, hp: 350, cost: { wood: 80 }, time: 22, los: 4, dropsite: true, armor: 1,
     brief: 'Villagers bring goods here. Build it near trees.',
     desc: 'Villagers bring wood, stone, gold and food here. Build it near trees and stone.',
+  },
+  // takes: only food is brought here.
+  mill: {
+    name: 'Mill', size: 2, hp: 300, cost: { wood: 60 }, time: 18, los: 4, dropsite: true, takes: 'food', armor: 1,
+    brief: 'Villagers bring food here. Build it near fields and fruit.',
+    desc: 'Villagers bring food here, and only food. Build it near rice fields and fruit groves. A field needs no mill, but the way is shorter.',
   },
   farm: {
     name: 'Rice Field', size: 3, hp: 120, cost: { wood: 60 }, time: 14, los: 2, walkable: true, food: 400,
@@ -1510,6 +1516,9 @@ BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
 }
 for (const table of [UNITS, BUILDINGS]) for (const d of Object.values(table)) if (d.brief) Object.defineProperty(d, 'brief', { enumerable: false }); // brief: the desc in two short lines, for the panel. A mission that copies a unit and gives it its own desc does not take the brief along.
 export const nameOf = (type, age) => (BUILDINGS[type].names && BUILDINGS[type].names[age]) || BUILDINGS[type].name;
+export const takes = (def, res) => !!def.dropsite && (!def.takes || !res || def.takes === res); // may this be brought here?
+// What a new Royal Hall costs in an open match for a kingdom that has none left: little enough that a few villagers can gather it.
+export const NEW_HALL = { wood: 200, stone: 100 };
 export const costOf = (type, age) => (BUILDINGS[type].costs && BUILDINGS[type].costs[age]) || BUILDINGS[type].cost;
 export const armorOf = (type, age) => (BUILDINGS[type].armors && BUILDINGS[type].armors[age]) || BUILDINGS[type].armor || 0;
 // How far a building shoots, counted from its walls, and how many arrows it sends at once.
@@ -1518,7 +1527,7 @@ export const volleyOf = (type, age) => (BUILDINGS[type].volley && BUILDINGS[type
 export const popOf = (type, age) => (BUILDINGS[type].pops && BUILDINGS[type].pops[age]) || BUILDINGS[type].pop || 0; // how many people it has room for (open matches)
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
-export const BUILD_MENU = ['house', 'farm', 'storehouse', 'market', 'vidya', 'barracks', 'range', 'stable', 'elephantpen', 'lookout', 'tower', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
+export const BUILD_MENU = ['house', 'farm', 'mill', 'storehouse', 'market', 'vidya', 'barracks', 'range', 'stable', 'elephantpen', 'lookout', 'tower', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;

@@ -37,7 +37,7 @@ const COMES = [90, 242, 410], LATER = 42, ATTACK = [ // when; who comes up the r
 
 export const bazbahadur = {
   names: NAMES, flags: FLAGS, weather: 'fair', nobuild: true, notrain: true,
-  village: { most: 90, foe: 'Baz Bahadur', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['gondarcher'] } },
+  village: { guard: 1, most: 90, foe: 'Baz Bahadur', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['gondarcher'] } },
   land: hills.with({ starts: [[35, 62], [15, 88]], wells: 0, sights: [['well', 31.5, 43.5], ['well', 47.5, 24.5], ['well', 71.5, 51.5], ['well', 86.5, 15.5], ['cart', 88.5, 18.5], ['haystack', 78.5, 32.5], ['haystack', 57.5, 19.5]] }),
   story: '<b>Rani Durgavati</b> was born a Chandel princess, and now she was the Rani of Garha. Her husband was dead and her son was still young, so she ruled for him over forests, hills and thousands of villages. Many of them were Gond villages. Baz Bahadur, the new Sultan of Malwa, thought that this would be easy. He was young, and he loved music. The Rani’s soldiers lived at home in their villages. They would come if they saw her. Ride to them, and bring them to the pass in time.',
   hint: 'Gather, build and train soldiers first. Visit the villages with the Rani’s elephant to gather men, then wait for the attackers in the pass.',

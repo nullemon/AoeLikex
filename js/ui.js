@@ -2,7 +2,7 @@
 import { stamped } from './fresh.js';
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
-import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, resWord, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
+import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, resWord, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
 import { IMPROVEMENTS, offers, range } from './improve.js';
 import { STUDIES, ROWS, MOST, stateOf, running, begin, drop, timeOf, slits, plate } from './vidya.js';
 import { barred, taken } from './kingdoms.js';
@@ -175,9 +175,9 @@ export class UI {
     const app = this.app, g = app.game, inp = app.input;
     const sel = inp.selectedEnts();
     if (act === 'build') {
-      const age = g.players[0].age, miss = g.missing(0, costOf(arg, age)), gone = barred(g, 0, arg);
+      const age = g.players[0].age, miss = g.missing(0, g.costFor(0, arg)), gone = barred(g, 0, arg);
       if (gone) { this.toast(gone); app.audio.play('error'); return; }
-      if (miss) { this.toast(this.lack(costOf(arg, age), nameOf(arg, age))); app.audio.play('error'); return; }
+      if (miss) { this.toast(this.lack(g.costFor(0, arg), nameOf(arg, age))); app.audio.play('error'); return; }
       inp.startPlacing(arg);
     } else if (act === 'train') {
       const blds = sel.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && (g.trains(b).includes(arg) || (b.type === 'town' && arg.startsWith('age')) || offers(g, b).includes(arg)));
@@ -418,11 +418,12 @@ export class UI {
       btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');
     } else if (mine && first.kind === 'unit') {
       const units = sel.filter((e) => e.kind === 'unit');
-      const shelter = () => { if (units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && g.shelters(b))) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall or tower. There they get well, and more arrows fly.', 'plate'); };
+      const shelter = () => { if (units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && g.shelters(b))) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall, tower or house. There they get well. From a hall or tower more arrows fly.', 'plate'); };
       const narrow = innerWidth < 561; if (narrow) shelter(); // on an upright phone it is seen without a swipe
       if (units.every((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) { // with soldiers among them the orders of the army stand here: both have no room beside each other
-        for (const t of BUILD_MENU) {
-          const d = BUILDINGS[t], name = nameOf(t, age), cost = costOf(t, age);
+        const homeless = !g.mission && !g.active.some((e) => e.type === 'town' && e.owner === 0 && !e.dead); // his hall has fallen: a new one stands first
+        for (const t of homeless ? ['town', ...BUILD_MENU.filter((k) => k !== 'town')] : BUILD_MENU) {
+          const d = BUILDINGS[t], name = nameOf(t, age), cost = g.costFor(0, t);
           if ((g.mission && g.mission.builds && !g.mission.builds.includes(t)) || (d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) continue;
           const gone = taken(g, 0, t); // it cannot be built now: the button says why
           if (gone) { btns.push(`<button class="cmd wide poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${broad(t, age)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
@@ -474,7 +475,7 @@ export class UI {
       if (first.built && first.def.studies) hint = 'Choose what the scholars study. Many studies can run side by side.';
       if (g.shelters(first)) {
         if (sel.some((b) => b.guests && b.guests.length) || (first.type === 'town' && g.rung(0))) btn('out', '', ico('out'), 'Come out', first.type === 'town' ? 'Everybody comes out and goes back to work' : 'Everybody comes out', 'plate on');
-        else if (first.type === 'town') btn('bell', '', ico('bell'), 'Ring bell', 'All villagers hurry into the nearest hall or tower', 'plate');
+        else if (first.type === 'town') btn('bell', '', ico('bell'), 'Ring bell', 'All villagers hurry into the nearest hall, tower or house', 'plate');
       }
       if (first.built && first.def.trades) { // above what can be sold, below what can be bought; on a low screen side by side
         const p = g.players[0], low = innerHeight < 521, say = (way) => `<div class="deal">${way === 'sell' ? 'Sell' : 'Buy'}<b>${LOT}</b></div>`;

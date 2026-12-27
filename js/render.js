@@ -1,5 +1,5 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
-import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf, costOf, resWord } from './data.js';
+import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf, resWord } from './data.js';
 import { LOOK } from './looks.js';
 import { groundWork, wearGround, groundDensity, ROUGH, raised, rockOf, FLAT } from './ground.js';
 import { freshImage } from './fresh.js';
@@ -788,7 +788,7 @@ export class Renderer {
     this.tag(ctx, game, n ? n + (n > 1 ? ' pieces: ' : ' piece: ') : 'Nothing to build here', n ? Object.entries(cost) : [], pl.b[0] + 0.5, pl.b[1] + 0.5, !n);
   }
   // Why the building in the hand cannot stand where it is held, in words, or null. Wood and rock in the middle of seen land (told) are named, not called unknown.
-  refusal(game, pl) { return !pl.ok ? game.whyNot(0, pl.type, pl.tx, pl.ty, this.told) : game.canAfford(0, costOf(pl.type, game.players[0].age)) ? null : 'Not enough ' + resWord(game.missing(0, costOf(pl.type, game.players[0].age))); }
+  refusal(game, pl) { return !pl.ok ? game.whyNot(0, pl.type, pl.tx, pl.ty, this.told) : game.canAfford(0, game.costFor(0, pl.type)) ? null : 'Not enough ' + resWord(game.missing(0, game.costFor(0, pl.type))); }
   // Words, and goods with their pictures, on a small tablet over a place of the map.
   tag(ctx, game, head, goods, tx, ty, bad) {
     const big = this.grown || 1, [x, y] = this.project(tx, ty).map((v) => v / big), vw = this.vw / big, vh = this.vh / big, poor = goods.some(([k, v]) => game.players[0].res[k] < v);

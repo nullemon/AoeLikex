@@ -111,7 +111,7 @@ export class Rampart {
       if (e.dead) continue;
       const d = Math.hypot(e.x - town.x, e.y - town.y);
       if (e.kind === 'node' && d < 30) to(e.tx, e.ty, (e.res === 'wood' ? 0.4 : 3) * (d < 18 ? 1 : 0.4));
-      else if (e.kind === 'building' && e.owner === this.owner && e.type === 'storehouse') to(e.tx, e.ty, 20);
+      else if (e.kind === 'building' && e.owner === this.owner && (e.type === 'storehouse' || e.type === 'mill')) to(e.tx, e.ty, 20);
     }
     to(foe.x + 4, foe.y + 4, 40);
     return { back, ends, start };

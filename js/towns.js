@@ -46,6 +46,7 @@ export class Town {
     switch (type) {
       case 'house': return r * 0.6 + (behind ? 5 : 0) + (age === 1 ? 0.7 * Math.min(6, ...houses.map((q) => Math.max(0, Math.hypot(q.x - tx - h, q.y - ty - h) - 2.6))) : 0.9 * Math.min(4, Math.abs(street - 0.8)));
       case 'farm': return r + (behind ? 0 : a < 3 ? 2.5 : 7) - (houses.fields.some((q) => Math.abs(q.x - tx - h) + Math.abs(q.y - ty - h) < size + 0.5) ? 2.5 : 0); // behind the hall, where the houses end
+      case 'mill': return r + (behind ? 0 : 4);
       case 'market': return Math.abs(a - 7) * 0.8 + Math.abs(side - h - 0.7) * 1.4;
       case 'barracks': case 'range': case 'stable': return Math.abs(a - 9) * 0.6 + Math.abs(side - 6) * 0.6 + (behind ? 4 : 0);
       case 'elephantpen': return Math.abs(r - 11) * 0.8 + (behind ? 2 : 0) + Math.max(0, 6 - side) * 0.4;
@@ -61,6 +62,7 @@ export class Town {
     switch (type) {
       case 'house': return r * 0.5 + (behind ? 3 : 0) + (a > 12.5 ? 4 : 0) + (age === 1 ? 0.5 * Math.min(6, ...houses.map((q) => Math.max(0, Math.hypot(q.x - tx - h, q.y - ty - h) - 4.2))) : 0.9 * Math.min(4, row));
       case 'farm': return r + (behind ? 0 : a < 3 ? 2.5 : 9) - (houses.fields.some((q) => Math.abs(q.x - tx - h) + Math.abs(q.y - ty - h) < size + 0.5) ? 2.5 : 0);
+      case 'mill': return r + (behind ? 0 : 4); // on the side of the fields
       case 'market': return Math.min(Math.abs(a - 11), Math.abs(a - 3)) * 0.6 + Math.abs(side - h - 5.2) * 1.4;
       case 'barracks': case 'range': case 'stable': case 'elephantpen': return 0.9 * Math.min(Math.abs(side - h - DRILL[2] - 0.3) + Math.max(0, Math.abs(a - 17) - 3.5), Math.abs(a - h - DRILL[1] - 0.3) + Math.max(0, Math.abs(side - 6) - 3.5) + 0.8); // round the drill ground
       case 'tower': case 'malik': return Math.abs(r - 14) * 0.8 + 2.2 * houses.towers.filter((q) => Math.hypot(q.x - tx - h, q.y - ty - h) < 12).length + (houses.towers.length ? 0 : Math.max(0, 10 - a) * 0.4 + side * 0.2);

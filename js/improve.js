@@ -6,7 +6,7 @@ import { learned } from './tally.js';
 
 // at: the building; age: from which age on; short: on the button; does: the same in a sentence; desc: a little more, for whoever points at it
 export const IMPROVEMENTS = {
-  plough: { name: 'Iron Ploughshare', short: '15% more from fields', at: 'storehouse', age: 1, cost: { food: 100, wood: 75 }, time: 30, does: 'Fields give 15% more food', desc: 'An iron tip opens the soil deeper.' },
+  plough: { name: 'Iron Ploughshare', short: '15% more from fields', at: 'mill', age: 1, cost: { food: 100, wood: 75 }, time: 30, does: 'Fields give 15% more food', desc: 'An iron tip opens the soil deeper.' },
   axe: { name: 'Iron Axe', short: 'Wood 15% faster', at: 'storehouse', age: 1, cost: { food: 100, stone: 50 }, time: 30, does: 'Wood is cut 15% faster', desc: 'A good edge fells a tree sooner.' },
   cart: { name: 'Two-Ox Cart', short: 'Loads 20% bigger', at: 'storehouse', age: 2, cost: { food: 150, wood: 125 }, time: 40, does: 'Villagers bring home 20% more', desc: 'Two oxen under one yoke draw the load home.' },
   chisels: { name: 'Steel Chisels', short: 'Stone, gold 15% faster', at: 'storehouse', age: 2, cost: { food: 150, wood: 100 }, time: 40, does: 'Stone and gold come 15% faster', desc: 'Hard steel splits rock and ore.' },

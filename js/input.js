@@ -3,7 +3,7 @@ import { touches } from './boatview.js';
 import { flora } from './flora.js';
 import { courtOf, yardAt } from './court.js';
 import { enter } from './pause.js';
-import { BUILDINGS } from './data.js';
+import { BUILDINGS, takes } from './data.js';
 import { FORMS, formOf, placesAt, fresh } from './orders.js';
 
 const ORDER_KEYS = { g: 'guard', t: 'patrol', z: 'lie', m: 'pace', n: 'form:', f: 'front:on' }; for (const [k, f] of Object.entries(FORMS)) ORDER_KEYS[f.key] = 'form:' + k; // the keys of the army's orders (js/ui.js shows them)
@@ -267,7 +267,7 @@ export class Input {
       if (this.lastTap.type === ent.type && now - this.lastTap.t < 380) { this.selectSameType(ent); return; }
       this.lastTap = { t: now, type: ent.type };
       const vill = units.some((u) => u.type === 'villager');
-      const needsWork = ent.kind === 'building' && (!ent.built || ent.hp < ent.maxHp || ent.type === 'farm' || (ent.def.dropsite && units.some((u) => u.carry)));
+      const needsWork = ent.kind === 'building' && (!ent.built || ent.hp < ent.maxHp || ent.type === 'farm' || units.some((u) => u.carry && takes(ent.def, u.carry.res)));
       if (vill && needsWork && !this.view.selected.has(ent.id)) { this.command(x, y, ent); return; }
       this.setSelection([ent]);
       return;
@@ -335,7 +335,7 @@ export class Input {
           if (more > 0 && !g.ents.some((e) => e.type === 'berry' && !e.dead && Math.hypot(e.x - ent.x, e.y - ent.y) < 12)) this.app.ui.toast('One villager works each field. Build more fields for the others.', 'bad');
           g.cmdGather(vills, ent);
         }
-        else if (ent.def.dropsite) { for (const u of vills) if (u.carry) { u.order = { t: 'return', then: null }; u.path = null; } else g.cmdMove([u], wx, wy); }
+        else if (ent.def.dropsite) { for (const u of vills) if (u.carry && takes(ent.def, u.carry.res)) { u.order = { t: 'return', then: null }; u.path = null; } else g.cmdMove([u], wx, wy); }
         else g.cmdMove(vills, wx, wy);
       }
       if (army.length) g.cmdMarch(army, wx, wy);
@@ -433,9 +433,9 @@ export class Input {
   }
   stopPlacing() { this.view.placing = null; this.app.ui.dirty = true; }
 
-  // Right click or tap on the own hall or a tower: those on foot go in. Villagers who have something to deliver or to mend do that first. False: nobody of these goes in.
+  // Right click or tap on the own hall, a tower or a house: those on foot go in. Villagers who have something to deliver or to mend do that first. False: nobody of these goes in.
   goIn(units, b, mark) {
-    const g = this.game, go = units.filter((u) => g.walksIn(u, b) && !(u.type === 'villager' && b.def.boat ? 0 : u.type === 'villager' && (b.hp < b.maxHp || (u.carry && b.def.dropsite)))), rest = units.filter((u) => !go.includes(u));
+    const g = this.game, go = units.filter((u) => g.walksIn(u, b) && !(u.type === 'villager' && b.def.boat ? 0 : u.type === 'villager' && (b.hp < b.maxHp || (u.carry && takes(b.def, u.carry.res))))), rest = units.filter((u) => !go.includes(u));
     if (!go.length) return false;
     if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast('No more room inside'); this.app.audio.play('error'); return true; }
     g.cmdEnter(go, b);

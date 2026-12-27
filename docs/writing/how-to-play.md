@@ -8,7 +8,7 @@ You lead a kingdom in old India. Begin with a few villagers, build a town, train
 - **Wood:** trees.
 - **Stone and gold:** the rocks they lie in.
 
-Build a Storehouse close by, so that nobody has to walk far.
+Beside your hall stands a **Mill**: villagers bring food there. Build a Storehouse close to trees and rocks, and another Mill close to fields that lie far off, so that nobody has to walk far.
 
 **Rice fields** give food when the fruit near your hall is eaten. A field costs 60 wood. One villager works each field, so build one field for every villager who is to farm. When a field is harvested it is sown again by itself for another 60 wood: with wood in the stores your fields never run out.
 
@@ -37,12 +37,16 @@ The Great Capital is the last improvement at the Royal Hall. You still need enou
 
 Put a Watchtower far out, where the enemy may come from, and an Archer Tower beside what you want to protect.
 
+**Go inside.** Villagers and foot soldiers can hide: 20 in the Royal Hall, 5 in an Archer Tower, 5 in a House. Right click on the building. The bell of the hall calls all villagers inside. When the building falls, they all come out unhurt.
+
+**When your hall falls,** the match is not lost. While any of your people live, you play on. Villagers can build a new Royal Hall in any age, for 200 wood and 100 stone. With no building left, they pile up what they gather, and it counts.
+
 **6. Win.** Pull down all the buildings of your neighbour; fields, walls and Watchtowers do not count. Or, from the Nagar Age on, build the great monument of your age and keep it standing for eight minutes.
 
 **Easy, Medium, Hard.** You choose one before an open match.
 
-- **Easy:** you begin with more goods (400 food, 400 wood, 250 stone, 150 gold) and six villagers. The fruit, stone and gold near your hall hold half as much again, one more rock of gold and one of stone stand in sight of your hall, deer graze close by, and your fields hold a quarter more. Your rival is gentle: he builds slowly and comes late, with a few men.
-- **Medium:** the usual start (250 food, 250 wood, 150 stone, four villagers). Your rival grows as you do. He visits twice with a small troop before his armies come.
+- **Easy:** you begin with more goods (400 food, 400 wood, 250 stone, 150 gold) and nine villagers. The fruit, stone and gold near your hall hold half as much again, one more rock of gold and one of stone stand in sight of your hall, deer graze close by, and your fields hold a quarter more. Your rival is gentle: he builds slowly and comes late, with a few men.
+- **Medium:** the usual start (250 food, 250 wood, 150 stone, seven villagers). Your rival grows as you do. He visits twice with a small troop before his armies come.
 - **Hard:** the same start as on Medium. Your rival builds fast, walls his town and comes early with a large army.
 
 On every level your rival plays by your rules: the same prices, the same times, the same start, and no goods as a gift. He knows where your town lies, as you know where his lies. With good play every level can be won.

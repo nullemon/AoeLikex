@@ -1,6 +1,6 @@
 // Computer opponent. Plays by the same rules as the player (same costs, same build times).
 import { barred } from './kingdoms.js';
-import { UNITS, BUILDINGS, AGES } from './data.js';
+import { UNITS, BUILDINGS, AGES, takes } from './data.js';
 import { wish, IMPROVEMENTS } from './improve.js';
 import { wishStudy, begin } from './vidya.js';
 import { Rampart } from './rampart.js';
@@ -85,16 +85,17 @@ export class AI {
 
     // --- one thing to save for at a time; soldiers are paid from what is left over
     const threat = this.threat(blds, vills);
+    const due = (k) => (BUILDINGS[k] ? g.costFor(me, k) : price(k));
     let goal = this.goal(town, blds, pending, vills.length, army.length); if (this.final && !NEEDED.has(goal) && !(this.pack && RAISES.has(goal))) goal = null; // all it has goes into soldiers now
     // a wonder is paid from plenty: while the army is thin, or the enemy's own wonder stands, soldiers come first
-    const keep = goal && !threat && !this.final && army.length >= (goal === 'wonder' ? this.host() : 3) && !this.target() ? { ...price(goal) } : {};
+    const keep = goal && !threat && !this.final && army.length >= (goal === 'wonder' ? this.host() : 3) && !this.target() ? { ...due(goal) } : {};
     if (!g.mission && !this.final && p.age >= 2 && g.time > this.cfg.wonder * 0.6 && !g.wonderOf(me) && army.length >= 6) keep.iron = Math.max(keep.iron || 0, price('wonder').iron); // the ore runs out: the wonder's part is laid by in time
 
     if (vills.length + inside < this.hands && town.type === 'town' && town.queue.length < 2) g.cmdTrain(town, 'villager');
     this.assign(vills, blds, town, pending, goal);
     this.saving = goal === 'wonder'; // then it stays at home and does not wear itself out in small raids
     this.trade(goal, p);
-    if (goal && g.canAfford(me, price(goal))) {
+    if (goal && g.canAfford(me, due(goal))) {
       if (goal === 'storehouse') this.buildStore(town, vills, blds.some((b) => b.type === 'storehouse') ? 'iron' : 'wood', blds.filter((b) => b.type === 'storehouse').length > 1 ? this.farOre(town, blds) : null);
       else if (!BUILDINGS[goal]) g.cmdTrain(town, goal);
       else this.build(goal, town, vills);
@@ -158,6 +159,7 @@ export class AI {
       ['barracks', n('barracks') < 1 && vc >= 8],
       ['farm', n('farm') < (p.res.wood > 700 ? Math.min(this.pack ? 24 : 14, Math.floor(vc / 1.7)) : Math.min(9, Math.floor(vc / 2.5))) && t > 100 && (p.res.food < 90 || !g.findNode(town.x, town.y, 'food', 12, null))],
       ['range', n('range') < 1 && vc >= 11],
+      ['mill', !g.mission && n('mill') < 1 && n('farm') > 2 && vc >= 10], // every kingdom begins with one: only when it has lost it
       ['storehouse', n('storehouse') < 2 && vc >= 12],
       ['stable', n('stable') < 1 && vc >= 14 && soldiers >= 4],
       ['market', !g.mission && !BUILDINGS.market.unseen && n('market') < 1 && vc >= 13 && (t > 540 || ['stone', 'iron', 'wood'].some((r) => this.gone(r)))],
@@ -269,7 +271,7 @@ export class AI {
   farOre(town, blds) {
     for (const r of ['iron', 'stone']) {
       const node = this.g.findNode(town.x, town.y, r, REACH, null);
-      if (node && !blds.some((b) => b.def.dropsite && Math.hypot(b.x - node.x, b.y - node.y) < 11)) return node;
+      if (node && !blds.some((b) => takes(b.def, r) && Math.hypot(b.x - node.x, b.y - node.y) < 11)) return node;
     }
     return null;
   }
