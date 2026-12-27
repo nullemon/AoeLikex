@@ -1,0 +1,238 @@
+diff --git a/js/data.js b/js/data.js
+index 492ef638..f21c1a57 100644
+--- a/js/data.js
++++ b/js/data.js
+@@ -550,6 +550,16 @@ export const UNITS = {
+     brief: 'He joins when a villager or a soldier comes to him.',
+     desc: 'A villager of this country. Nobody harms him. When a villager or a soldier comes near, he joins them and works for the army.',
+   },
++  traveller: { // whoever comes to the village while it is built: js/missions/village_life.js gives him his own name
++    name: 'Traveller', art: 'villager', unarmed: true, hp: 30, range: 0.5, cooldown: 9, speed: 2.1, los: 3, pop: 0,
++    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
++    brief: 'Nobody harms him.', desc: 'He comes from far away and soon goes on. Nobody harms him.',
++  },
++  tradecart: {
++    name: 'Trader’s Cart', art: 'supplycart', sight: 'cart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.7, los: 3, pop: 0,
++    cls: 'villager', cost: {}, time: 1, radius: 0.60, space: 1.1,
++    brief: 'Cloth, salt, iron and grain.', desc: 'Cloth, salt, iron and grain. The trader changes goods for goods and then drives on.',
++  },
+   watercarrier: {
+     name: 'Water Carrier', art: 'villager', unarmed: true, hp: 30, range: 0.5, cooldown: 9, speed: 1.7, los: 3, pop: 0,
+     cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
+diff --git a/js/game.js b/js/game.js
+index 6d440fd8..b3d07bfd 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -1,6 +1,7 @@
+ // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
+ import { SABHA, UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_AGE, POP_CAP, BATTLE_TIME, MAP_SIZE, resWord, takes, NEW_HALL, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, ageOf, hpOf, popOf, armorOf, reachOf, volleyOf, proper } from './data.js';
+ import { IMPROVEMENTS, has, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
++import { swift } from './missions/village_life.js';
+ import { sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending, studied, dropAll } from './vidya.js';
+ import { realmsOf, mayTrain, barred } from './kingdoms.js';
+ import { ride } from './scout.js';
+@@ -1171,7 +1172,7 @@ export class Game {
+     if (b.type === 'tower') this.leaveFire(b);
+     if (b.queue.length) {
+       const q = b.queue[0], def = queued(q.type), p = this.players[b.owner];
+-      if (q.t < def.time) q.t += UNITS[q.type] && q.type !== 'villager' ? dt * drill(p) : dt;
++      if (q.t < def.time) q.t += UNITS[q.type] && q.type !== 'villager' ? dt * drill(p) * (b.owner === 0 ? swift(this) : 1) : dt;
+       const full = b.popBlocked; b.popBlocked = false;
+       if (q.t >= def.time) {
+         if (IMPROVEMENTS[q.type]) { b.queue.shift(); learn(this, b.owner, q.type); }
+diff --git a/js/missions/foecamp.js b/js/missions/foecamp.js
+index 329250f4..ed72ae85 100644
+--- a/js/missions/foecamp.js
++++ b/js/missions/foecamp.js
+@@ -120,7 +120,7 @@ export function tend(g, K, begun, left) {
+   for (const e of g.active) if (e.kind === 'unit' && e.owner === 1 && e.def.hero && !e.dead && !e.fled && !F.kings.includes(e.type)) F.kings.push(e.type);
+   for (const e of g.active) if (e.kind === 'unit' && e.owner === 1 && e.def.hero && !e.dead && !e.hardy && KING(g, K).includes(e.type)) { const k = HARDY[g.difficulty] || 2; e.hardy = 1; e.maxHp = Math.round(e.maxHp * k); e.hp = Math.round(e.hp * k); } // with his fall the battle is won: he does not fall in the first minute
+   const all = list(g), hall = g.byId.get(F.hall), stands = hall && !hall.dead, crew = all.filter((e) => e.type === 'villager'), men = all.filter((e) => e.kind === 'unit' && e.type !== 'villager');
+-  if (!F.found && (begun || left < K.half)) { // the scouts are back
++  if (!F.found && (begun || left < K.half || F.early)) { // the scouts are back
+     F.found = 1; const N = g.map.size, X = Math.floor(F.at.x), Y = Math.floor(F.at.y), seen = g.players[0].explored; for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) if (g.map.inside(X + i, Y + j) && i * i + j * j < 86) seen[(Y + j) * N + X + i] = 1;
+     for (const e of all) if (e.kind === 'building') e.seen = true; ping(g, F.at); say(g, `The scouts have found ${F.name}. If its main house falls and its people are beaten, the enemy gives up.`, false, F.at);
+   }
+diff --git a/js/missions/village.js b/js/missions/village.js
+index 57db0ef2..8c2e8ff8 100644
+--- a/js/missions/village.js
++++ b/js/missions/village.js
+@@ -25,6 +25,7 @@
+ //     foe: 'Alexander',      whose coming the panel counts down to. Or in the battle's own words: comes: 'The council meets', near: '...' (a minute before), here: '...' (when it begins)
+ //     tip: '...',            one more piece of advice, said while there is still time to follow it
+ //     heed: true,            the battle asks whether the army has had an order (led in kit.js): one given while the village is built counts too
++//     life: false,           no small events while the village is built (js/missions/village_life.js)
+ //     then(g) {}             the battle's own last touch after the village is laid out
+ //   }
+ // While the village is being built the battle's own clock stands at 0. From then on every function of the battle is asked with g.time counted from its beginning, and the
+@@ -33,6 +34,7 @@ import { O, put, raise, mine, soldiers, clock, say, leave, led } from './kit.js'
+ import { walkIn } from './arrive.js';
+ import { BUILDINGS } from '../data.js';
+ import { pitch, tend, yields, wayOut, giveUp } from './foecamp.js';
++import { live, lifeActs, lifeAct } from './village_life.js';
+ import { rulesOf, stockOf, quietOf, homestead } from '../levels.js';
+ 
+ // A place for something in a land that names none: open ground, near `from` tiles away from `p`, not towards the enemy, to which there is a way that is not long; for a hall (wood) with trees near.
+@@ -174,12 +176,12 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+   const look = (g, V) => {
+     join(g, K); const Q0 = own(g, K); Q0.half = V.grace / 2; tend(g, Q0, V.t0 !== null, V.grace - g.time);
+     if (V.t0 === null) {
+-      peace(g); const left = V.grace - g.time; if (K.heed) led(g); if (K.tip && !V.tip && g.time > 25) { V.tip = 1; say(g, K.tip); }
++      peace(g); live(g, Q0, true); const left = V.grace - g.time; if (K.heed) led(g); if (K.tip && !V.tip && g.time > 25) { V.tip = 1; say(g, K.tip); }
+       if (left <= 0 || g.active.filter((u) => u.kind === 'unit' && u.type !== 'villager' && u.lastHit !== undefined && g.time - u.lastHit < 8 && !u.dead).length > 3 || lords(g).length < (V.lords ??= lords(g).length) || lords(g).some((u) => u.hp < u.maxHp * 0.6 && g.time - (u.lastHit ?? -99) < 8)) begin(g, K, false, left > 0); // blows have fallen, or a leader is wounded: nobody waits any longer, and the battle's own rules look after him
+       else { if (!V.full && left > 90 && g.players[0].pop >= g.popMostOf(0)) { V.full = 1; say(g, 'The army is as large as it can be. Whoever does not want to wait presses “The army is ready”.'); } // else he sits there for ten minutes and does not know that nothing more will come
+         if (V.told < 1 && g.time > 2) { V.told = 1; const yard = Object.keys(out.raises || { barracks: 1 }).find((t) => t !== 'town' && t !== 'camp'), has = !yard || g.active.some((e) => e.kind === 'building' && e.owner === 0 && !e.fled && e.type === yard); say(g, `The villagers are at work. ${has ? '' : `Build a ${BUILDINGS[yard].name.toLowerCase()}. `}Train soldiers, and build houses for them. Keep the army at home: the battle begins as soon as it attacks.`); } if (V.told < 2 && left < 60) { V.told = 2; say(g, K.near || `${K.foe || 'The enemy'} is near. One minute more.`, true); } return; }
+     }
+-    const first = g.nextId; under(g, () => m.judge(g), true); g.recomputePopCap(0); /* some battles set the room every second */ swell(g, g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first), times(g, K)); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
++    live(g, Q0, false); const first = g.nextId; under(g, () => m.judge(g), true); g.recomputePopCap(0); /* some battles set the room every second */ swell(g, g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first), times(g, K)); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
+     const Q = own(g, K), gift = Q.gift ?? 0.7, came = soldiers(g, 0).filter((u) => u.id >= first && !u.def.hero && !u.def.unarmed && !(K.keep || []).includes(u.type)); // men the battle itself brings: fewer of them, the others have to be trained
+     if (gift < 1 && came.length) { for (const u of came) { V.cut += gift; if (V.cut >= 1) V.cut -= 1; else leave(g, u); } g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; }); }
+     if (!g.over && (g.task.yield = yields(g, Q0))) { g.over = 'victory'; g.task.end = 'yield'; }
+@@ -198,11 +200,11 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+     if (V.t0 === null || g.time < V.t0) return full * up(g.time - (V.grace - soon)); return full * Math.max(up(V.t0 - (V.grace - soon)), up(g.time - V.t0));
+   };
+   out.risks = (g) => (waiting(g) ? [] : m.risks ? under(g, () => m.risks(g)) : []);
+-  out.acts = (g) => (waiting(g) ? [{ key: 'village', label: asked(g) ? `Begin now, ${clock(g.task.village.ask.left)} early?` : 'The army is ready' }] : m.acts ? under(g, () => m.acts(g)) : []);
++  out.acts = (g) => (waiting(g) ? [{ key: 'village', label: asked(g) ? `Begin now, ${clock(g.task.village.ask.left)} early?` : 'The army is ready' }, ...lifeActs(g)] : m.acts ? under(g, () => m.acts(g)) : []);
+   out.sure = (g, key) => { // asked by the button (js/ui.js) before it does anything: with more than a minute left it asks once, in its own place
+     if (key !== 'village' || !waiting(g)) return true; const V = g.task.village, left = V.grace - g.time; if (left <= 60 || asked(g)) return true;
+     V.ask = { t: g.time, left }; return false;
+   };
+-  out.act = (g, key) => { if (key === 'village') { if (waiting(g)) begin(g, K, true); } else if (m.act && !waiting(g)) under(g, () => m.act(g, key), true); };
++  out.act = (g, key) => { if (key === 'village') { if (waiting(g)) begin(g, K, true); } else if (key.startsWith('life:')) { if (waiting(g)) lifeAct(g); } else if (m.act && !waiting(g)) under(g, () => m.act(g, key), true); };
+   return out;
+ }
+diff --git a/js/missions/village_life.js b/js/missions/village_life.js
+new file mode 100644
+index 00000000..43900e4d
+--- /dev/null
++++ b/js/missions/village_life.js
+@@ -0,0 +1,101 @@
++// LIFE IN THE VILLAGE WHILE IT IS BUILT. In the quiet time before a battle (js/missions/village.js) now and then something small happens: somebody comes by, and it helps a little.
++// Three to five times in a battle, 2.5 to 5 minutes apart, never in the first or the last two minutes, never the same twice. Nothing here is a trap: whoever does nothing loses nothing.
++// A battle can leave them out (`life: false` in its `village`). All that is remembered stands in g.task.life, so a saved game goes on with whoever has just come; chance comes from the number of the game.
++import { put, soldiers, say, leave } from './kit.js';
++import { UNITS } from '../data.js';
++import { LOT, priceOf, stall } from '../market.js';
++
++const FIRST = 120, LAST = 120, GAP = [150, 300], MOST = 5; // seconds: none before, none after (counted back from the battle), between two; how many at the most
++const STAY = { trader: 120, shelter: 100, riders: 110, hunter: 60, master: 180, volunteers: 90, cart: 140 }; // how long each lasts
++const SWIFT = 1.2, SHOWN = 2, MEN = 3, MEAL = 100, GRAIN = 150, DEALS = 5; // the master smith: so much quicker; new places to work; volunteers, and what they eat; grain on the lost cart; how often the trader deals
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
++const ping = (g, at) => g.events.push({ type: 'land', x: at.x, y: at.y });
++const luck = (g, n) => { let h = (g.seed * 2654435761 + n * 40503 + 977) >>> 0; for (const c of String(g.missionId)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489917) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
++const hallOf = (g) => g.ents.find((e) => e.kind === 'building' && e.owner === 0 && !e.dead && !e.fled && (e.type === 'town' || e.type === 'camp'));
++const yards = (g) => g.ents.filter((e) => e.kind === 'building' && e.owner === 0 && !e.dead && !e.fled && e.built && e.def.trains && e.type !== 'town' && e.type !== 'camp');
++const room = (g) => g.players[0].popCap - g.players[0].pop;
++const many = (n) => ['No', 'One', 'Two', 'Three'][n] || n; // a sentence begins with a word
++const word = (r) => (r === 'iron' ? 'gold' : r);
++
++// A place d tiles from the hall from which people can walk there, with nobody of the enemy near.
++function spot(g, hall, d, n, whole = true) {
++  const map = g.map, to = { x: hall.x, y: hall.y + (hall.h || hall.size || 4) / 2 + 1 }, foes = g.ents.filter((e) => e.owner === 1 && !e.dead), turn = luck(g, n) * 6.283;
++  for (const r of [d, d * 0.8, d * 0.6]) for (let k = 0; k < 14; k++) {
++    const x = hall.x + Math.cos(turn + k * 0.449) * r, y = hall.y + Math.sin(turn + k * 0.449) * r, i = Math.floor(x), j = Math.floor(y); if (!map.inside(i, j) || !map.passable(i, j) || (map.steep && map.steep[map.idx(i, j)]) || foes.some((e) => Math.hypot(e.x - x, e.y - y) < 18)) continue;
++    const way = map.findPath(x, y, to, 0) || []; if (map.reached && way.reduce((s, q, m) => s + (m ? far(q, way[m - 1]) : 0), 0) < r * 2 + 10) return { x, y };
++  }
++  return whole ? null : { x: to.x + 3, y: to.y + 3 };
++}
++const door = (hall) => ({ x: hall.x + 3, y: hall.y + (hall.h || hall.size || 4) / 2 + 2 });
++
++// Who comes, under his own name: the same figure as others, so the name is given again after a game is loaded.
++const named = new Map(), NAMES = {
++  trader: ['Trader', 'He travels with a loaded cart and changes goods. He is nobody’s enemy.'], family: ['Homeless Villager', 'His village is burnt. He looks for a house and for work.'],
++  hunter: ['Hunter', 'He knows every path of this country.'], master: ['Old Master Smith', 'He has made weapons for forty years. As long as he is here, soldiers are ready sooner.'], free: ['Volunteer', 'He would like to fight for this village. He is hungry.'],
++};
++const dress = (u) => { const N = NAMES[u.guest]; if (!N || u.def.name === N[0]) return; if (!named.has(u.guest + u.type)) named.set(u.guest + u.type, { ...UNITS[u.type], name: N[0], brief: N[1].split('. ')[0].replace(/\.?$/, '.'), desc: N[1] }); u.def = named.get(u.guest + u.type); };
++const come = (g, E, guest, type, at, n, owner = 0) => put(g, type, owner, at.x, at.y, n, 2).map((u) => { u.fled = true; u.guest = guest; if (owner) u.known = 1; E.who.push(u.id); dress(u); return u; });
++const people = (g, E) => E.who.map((id) => g.byId.get(id)).filter((u) => u && !u.dead);
++const walk = (g, us, to) => us.forEach((u, k) => g.cmdMove([u], to.x + (k % 2) * 1.2, to.y + (k >> 1) * 1.2, false));
++
++const DOES = {
++  trader: { can: () => true,
++    start(g, E) { const [a, b] = [come(g, E, 'trader', 'traveller', E.at, 2), come(g, E, 'trader', 'tradecart', E.at, 1)]; walk(g, [...a, ...b], E.to); say(g, 'A trader with a loaded cart is coming to the village. He changes goods at a good price.', false, E.at); },
++    acts(g, E) { const o = offer(g, E); return o ? [{ key: 'life:deal', label: `Give ${LOT} ${word(o.give)} for ${o.n} ${word(o.get)}` }] : []; },
++    act(g, E) { const o = offer(g, E); if (!o) return; const p = g.players[0]; p.res[o.give] -= LOT; p.res[o.get] += o.n; E.deals = (E.deals || 0) + 1; if (E.deals >= DEALS) { say(g, 'The trader has nothing more to give, and drives on.', false, E.to); E.until = g.time; } },
++  },
++  shelter: { can: () => true,
++    start(g, E) { E.n = 2 + Math.floor(luck(g, E.k + 31) * 2); walk(g, come(g, E, 'family', 'traveller', E.at, E.n), E.to); say(g, `${many(E.n)} villagers whose homes were burnt ask for shelter. They stay if there is room in the houses.`, false, E.at); },
++    each(g, E) { const us = people(g, E), hall = hallOf(g); if (!us.length || !hall || far(us[0], hall) > 9 || room(g) < us.length) return; for (const u of us) { put(g, 'villager', 0, u.x, u.y); leave(g, u); } say(g, `There is room for them. ${many(us.length)} new villagers stay and wait for work.`, false, us[0]); E.until = g.time; },
++  },
++  riders: { can: (g, left) => !!g.task.foe && !g.task.foe.found && left > g.task.village.grace / 2 + 90 && soldiers(g, 0).length > 0, wide: 27,
++    start(g, E) { const kind = (g.active.find((u) => u.kind === 'unit' && u.owner === 1 && !u.dead && u.def.cls === 'cav' && !u.def.hero && !u.def.unarmed) || { type: 'horseman' }).type; come(g, E, 'rider', kind, E.at, 2, 1); say(g, 'Two riders of the enemy look at the village from afar. Whoever reaches them learns where their camp is.', false, E.at); },
++    each(g, E) { const us = people(g, E), own = soldiers(g, 0); if (us.some((u) => own.some((o) => far(o, u) < 3))) { g.task.foe.early = 1; say(g, 'The two riders are caught. They tell where their camp is, and may go.', false, us[0]); E.until = g.time; } },
++  },
++  hunter: { can: () => true,
++    start(g, E) { const p = g.players[0], gold = p.res.iron < p.res.food * 0.6; E.kind = gold ? 'iron' : 'berry'; const at = E.at, map = g.map; let n = 0; for (let r = 0; r < 7 && n < SHOWN; r++) for (let j = -r; j <= r && n < SHOWN; j++) for (let i = -r; i <= r && n < SHOWN; i++) { const x = Math.floor(at.x) + i, y = Math.floor(at.y) + j; if (Math.max(Math.abs(i), Math.abs(j)) === r && map.inside(x, y) && map.areaFree(x, y, 1) && map.passable(x, y) && !g.ents.some((e) => e.kind === 'unit' && !e.dead && Math.floor(e.x) === x && Math.floor(e.y) === y)) { g.addNode(E.kind, x, y); n++; } }
++      const N = map.size; for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (map.inside(Math.floor(at.x) + i, Math.floor(at.y) + j)) p.explored[(Math.floor(at.y) + j) * N + Math.floor(at.x) + i] = 1;
++      come(g, E, 'hunter', 'traveller', at, 1); ping(g, at); say(g, gold ? 'A hunter has found gold in the ground. He shows the place.' : 'A hunter knows a grove full of fruit. He shows the place.', false, at); }, wide: 15,
++  },
++  master: { can: (g) => yards(g).length > 0,
++    start(g, E) { const b = yards(g)[0], to = { x: b.x, y: b.y + (b.h || b.size || 3) / 2 + 1 }; walk(g, come(g, E, 'master', 'traveller', E.at, 1), to); g.task.life.swift = g.time + STAY.master; say(g, 'An old master smith stays for three minutes. Soldiers are ready sooner as long as he is here.', false, to); },
++  },
++  volunteers: { can: (g) => g.players[0].res.food >= MEAL,
++    start(g, E) { const all = g.mission.raises || {}, b = yards(g).find((q) => (all[q.type] || []).length || q.type === 'barracks'); E.type = Object.entries(all).filter(([k]) => k !== 'town' && k !== 'camp').flatMap(([, l]) => l).find((t) => UNITS[t] && UNITS[t].cls === 'inf' && !UNITS[t].hero && !UNITS[t].unarmed) || 'spearman'; walk(g, come(g, E, 'free', 'traveller', E.at, MEN), E.to); say(g, `${many(MEN)} young men would like to fight for the village. They are hungry.`, false, E.at); },
++    acts: (g) => [{ key: 'life:feed', label: room(g) < MEN ? `Volunteers: room for ${MEN} needed` : `Take in ${MEN} volunteers for ${MEAL} food` }],
++    act(g, E) { const p = g.players[0], us = people(g, E); if (room(g) < MEN || p.res.food < MEAL || !us.length) return; p.res.food -= MEAL; for (const u of us) { put(g, E.type, 0, u.x, u.y); leave(g, u); } say(g, `${many(us.length)} volunteers have eaten, and take up arms.`, false, us[0]); E.until = g.time; },
++  },
++  cart: { can: (g) => soldiers(g, 0).length > 0, wide: 24,
++    start(g, E) { come(g, E, 'grain', 'supplycart', E.at, 1, 1); say(g, 'A grain cart of the enemy has lost its way near the village. Send some soldiers there.', false, E.at); },
++    each(g, E) { const [c] = people(g, E); if (!c || !soldiers(g, 0).some((o) => far(o, c) < 3)) return; g.players[0].res.food += GRAIN; say(g, `The driver runs away and leaves the cart. ${GRAIN} food for the village.`, false, c); E.until = g.time; },
++  },
++};
++
++// What the trader gives: the goods there is most of for those that are short, by the prices of the market in quiet times and with the smallest fee.
++function offer(g, E) {
++  const p = g.players[0], q = { ...p, age: 4, market: stall() }, all = ['food', 'wood', 'iron'], give = all.filter((r) => p.res[r] >= LOT * 2).sort((a, b) => p.res[b] - p.res[a])[0]; if (!give || g.time < E.t + 8) return null;
++  const get = all.filter((r) => r !== give).sort((a, b) => p.res[a] - p.res[b])[0]; return { give, get, n: Math.round(LOT * priceOf(q, 'sell', give) / priceOf(q, 'buy', get) / 5) * 5 };
++}
++function away(g, L) { // they go home, and are gone when they are out of sight of the hall
++  const E = L.now; if (!E) return; L.now = null; L.gone = [...(L.gone || []), ...people(g, E).map((u) => u.id)]; for (const u of people(g, E)) { u.off = g.time + 25; g.cmdMove([u], E.at.x + (u.guest === 'rider' ? (E.at.x - E.to.x) * 0.5 : 0), E.at.y + (u.guest === 'rider' ? (E.at.y - E.to.y) * 0.5 : 0), false); }
++}
++function sweep(g, L, all) { const gone = (L.gone || []).map((id) => g.byId.get(id)).filter((u) => u && !u.dead); for (const u of gone) { dress(u); if (all || g.time > u.off || (!u.order && g.time > u.off - 20)) leave(g, u); } L.gone = gone.filter((u) => !u.dead).map((u) => u.id); if (gone.some((u) => u.dead) || all) g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; }); }
++
++// Asked every time the village is. building: is there still quiet time?
++export function live(g, K, building) {
++  if (K.life === false) return; const V = g.task.village, L = (g.task.life ||= { n: 0, k: 0, done: [], next: FIRST + luck(g, 1) * 60, now: null, swift: 0 });
++  if (!building) { if (L.now || (L.gone || []).length) { away(g, L); sweep(g, L, true); } L.swift = 0; return; }
++  const E = L.now; if ((L.gone || []).length) sweep(g, L);
++  if (E) { for (const u of people(g, E)) dress(u); if (DOES[E.what].each) DOES[E.what].each(g, E); if (g.time >= E.until) away(g, L); return; }
++  const left = V.grace - g.time; if (g.time < L.next || L.n >= MOST || left < LAST + 60) return;
++  const hall = hallOf(g); if (!hall) return; L.k++;
++  const free = Object.keys(DOES).filter((w) => !L.done.includes(w) && left > LAST + STAY[w] && DOES[w].can(g, left)); if (!free.length) { L.next = g.time + 20; return; }
++  const what = free[Math.floor(luck(g, L.k + 100) * free.length)], at = spot(g, hall, DOES[what].wide || 22, L.k + 200); if (!at) { L.next = g.time + 15; L.miss = (L.miss || 0) + 1; if (L.miss > 6) L.n = MOST; return; } // a fort with closed gates: nobody comes
++  L.now = { what, k: L.k, t: g.time, until: g.time + STAY[what], at, to: door(hall), who: [] }; L.n++; L.done.push(what); L.next = g.time + GAP[0] + luck(g, L.k + 300) * (GAP[1] - GAP[0]);
++  DOES[what].start(g, L.now);
++}
++const now = (g) => (g.task.life && g.task.life.now) || null;
++export const lifeActs = (g) => { const E = now(g), D = E && DOES[E.what]; return D && D.acts ? D.acts(g, E) : []; };
++export const lifeAct = (g) => { const E = now(g), D = E && DOES[E.what]; if (D && D.act) D.act(g, E); };
++export const swift = (g) => (g.task && g.task.life && g.task.life.swift > g.time ? SWIFT : 1); // js/game.js: how much quicker soldiers are trained just now
++export const EVENTS = Object.keys(DOES);
+diff --git a/tools/tests/village_life.mjs b/tools/tests/village_life.mjs
+new file mode 100644
+index 00000000..f3e13c68
+--- /dev/null
++++ b/tools/tests/village_life.mjs
+@@ -0,0 +1,21 @@
++// node tools/tests/village_life.mjs [battle ...]: the small events while a village is built (js/missions/village_life.js). How many come, when, never twice, each one's help, and that a saved game goes on with it.
++import { Game } from '../../js/game.js'; import { summon } from '../../js/campaigns.js'; import { freeze, thaw } from '../../js/save.js'; import { lifeActs, EVENTS } from '../../js/missions/village_life.js';
++let bad = 0; const ok = (yes, what, more = '') => { if (!yes) bad++; if (!yes || process.env.TALK) console.log(yes ? 'ok   ' : 'BAD  ', what, more); };
++const LIST = process.argv.slice(2).length ? process.argv.slice(2) : ['khatoli', 'haldighati', 'chittor', 'kumbhalgarh', 'stone', 'lasthunt', 'seleucus', 'puri', 'panipat_vanguard', 'salher'], seen = {}, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
++for (const id of LIST) for (const [difficulty, seed] of [['standard', 1], ['standard', 2], ['hard', 3], ['easy', 4]]) {
++  await summon(id); let g = new Game({ seed, difficulty, mission: id }), was = null, saved = 0; const at = [], what = [], grace = g.task.village.grace, name = `${id} ${difficulty} ${seed}`, help = {};
++  while (g.task.village.t0 === null && !g.over && g.time < 2400) {
++    const events = []; g.tick(1 / 30); events.push(...g.events); g.events.length = 0; const L = g.task.life, E = L && L.now;
++    if (E && E !== was && E.t !== (was && was.t)) { at.push(g.time); what.push(E.what); seen[E.what] = (seen[E.what] || 0) + 1; was = E; E.food = g.players[0].res.food; const m = events.filter((e) => e.type === 'say'); ok(m.some((e) => e.x !== undefined), name, `${E.what}: a message with a place`); ok(E.who.every((k) => g.byId.get(k).fled), name, 'nobody can strike them'); }
++    if (E && !saved && g.time > E.t + 12) { saved = 1; const s = freeze(g, null); g = thaw(s).game; const N = g.task.life.now; ok(N && N.what === E.what && N.who.length === E.who.length && N.who.every((k) => g.byId.get(k)), name, `a saved game keeps ${E.what}`); was = N; continue; }
++    if (E && g.time > E.t + 20 && !E.tried) { E.tried = 1; const p = g.players[0], goods = JSON.stringify(p.res), all = lifeActs(g);
++      if (E.what === 'trader') { p.res.wood = 900; const o = lifeActs(g)[0]; ok(!!o && /^Give 100 (food|wood|gold) for \d+ (food|wood|gold)$/.test(o.label), name, o && o.label); const sum = p.res.food + p.res.wood + p.res.iron; g.mission.act(g, o.key); const d = p.res.food + p.res.wood + p.res.iron - sum; ok(d < 0 && d > -60, name, `the trade is fair: ${d}`); help[E.what] = 1; }
++      if (E.what === 'volunteers') { p.res.food = 500; p.popCap += 5; const n = g.ents.filter((e) => e.owner === 0 && e.kind === 'unit' && !e.dead && !e.fled).length; g.mission.act(g, 'life:feed'); ok(g.ents.filter((e) => e.owner === 0 && e.kind === 'unit' && !e.dead && !e.fled).length === n + 3 && p.res.food === 400, name, 'volunteers take up arms'); }
++      if (E.what === 'riders' || E.what === 'cart') { const u = g.byId.get(E.who[0]), s = g.ents.find((e) => e.owner === 0 && e.kind === 'unit' && !e.dead && !e.fled && e.type !== 'villager' && !e.def.unarmed && !e.housed); if (s) { g.cmdMove([s], u.x, u.y, false); for (let k = 0; k < 30 * 105 && g.task.life.now; k++) { g.tick(1 / 30); g.events.length = 0; } ok(!g.task.life.now && g.task.village.t0 === null, name, `${E.what}: somebody gets there in time, and no battle begins`); for (let k = 0; k < 45; k++) { g.tick(1 / 30); g.events.length = 0; } if (E.what === 'riders') ok(!!g.task.foe.found, name, 'the camp is known'); } }
++    }
++  }
++  const gap = at.map((t, k) => (k ? t - at[k - 1] : 999)); ok(at.length >= (grace < 1000 ? 2 : 3) && at.length <= 5, name, `${at.length} events: ${what.join(', ')}`); ok(new Set(what).size === what.length, name, 'never twice'); ok(gap.every((d) => d >= 149), name, `apart: ${gap.map(Math.round)}`); ok(!at.length || (at[0] >= 120 && at[at.length - 1] < grace - 120), name, 'not at the beginning, not at the end');
++  for (let k = 0; k < 60; k++) { g.tick(1 / 30); g.events.length = 0; } ok(!g.ents.some((e) => e.guest && !e.dead), name, 'when the battle begins all guests are gone');
++  console.log(name.padEnd(30), `${Math.round(grace)} s`, at.map((t, k) => `${what[k]} ${Math.round(t)}`).join(', '));
++}
++console.log(seen, EVENTS.filter((e) => !seen[e]).length ? 'never seen: ' + EVENTS.filter((e) => !seen[e]) : 'all seen'); console.log(bad ? `${bad} faults` : 'no faults'); process.exitCode = bad ? 1 : 0;
