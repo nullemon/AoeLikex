@@ -85,3 +85,13 @@ Why the numbers differed: `full.mjs` lets the slow hand at Udayagiri press the t
 Slow hand, Medium, seeds 1 2 3, `village.mjs`: on the release alone Baz Bahadur, Dholpur, Bayana, Khanwa and Raichur 3 of 3. With both patches Baz Bahadur, Dholpur, Bayana, Raichur, The Stone and Udayagiri 3 of 3, Khanwa 2 of 3 (5 of 6 over seeds 1 to 6).
 
 `played.mjs` has one fault on 64cf6d4 without any of these patches: The Pass on Easy is not lost without an order within 116 seconds.
+
+## How late do helpers come who walk in? (27 December, on b035dfd)
+
+Timed with the slow hand on Medium, seed 1, for the player's own men: the last of those who arrived was there after 0 to 5 seconds, in Khanwa, Bayana, Dholpur, Raichur, Baz Bahadur and The Stone. Some never arrive, because they get another order or meet an enemy on the way. At Udayagiri only the enemy's carriers walk in within sight. Narrai and Kalinga do not use `walkin` at all. Nobody is 15 seconds late, so nothing was changed.
+
+Khanwa: the way was not what cost the victories. On 71ab86b without the later ride of the wings, the slow hand won 12 of 16 with nobody walking in and 4 of 10 with it. Most defeats fell at 11.1 to 12.5 minutes, when the wings of Padshah Babur ride straight at Raj Rana Ajja. The later ride of the wings in the release cures that: 10 of 10 on b035dfd.
+
+Slow hand of `village.mjs`, Medium, on b035dfd: Khanwa 10 of 10; Dholpur, Bayana, Baz Bahadur, Raichur, The Stone 3 of 3 each. Udayagiri with the plan "buttons", on 71ab86b: 10 of 10. The Stone is the tightest of them: one more run with my timing tool was lost.
+
+Tried and not needed: the player's own men walk in with a plain march instead of a march that attacks (Khanwa 9 of 10, no gain).
