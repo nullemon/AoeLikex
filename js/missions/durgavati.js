@@ -251,13 +251,6 @@ export const narrai = {
     if (g.over === 'victory') return ['The valley is free', 'The valley was empty, and the enemy was outside it again. The cannon were still on the road, and the evening belonged to the Rani.'];
     return [{ rani: 'Rani Durgavati must leave the field', guns: 'The cannon are here', mouth: 'The mouth of the gorge is lost' }[g.task.end] || 'The valley is lost', 'The horsemen held the valley, and now the cannon were coming too. The way out was closed.'];
   },
-  why(g) {
-    const T = g.task, e = T.end;
-    if (e === 'rani') return T.sign ? 'Rani Durgavati stood too near the enemy. After the sign keep her behind the soldiers.' : 'The riders caught the Rani. Step back a little earlier, and stop only as long as they need to see her.';
-    if (e === 'guns') return T.sign ? 'It took too long. After the sign drive the riders out, then take back the mouth of the gorge at once.' : 'The riders were never drawn into the gorge. Show them the Rani at the mouth, then lead her back to the ring.';
-    if (e === 'mouth') return 'Too few men stood in the mouth of the gorge at the end. Keep all of them close together in the ring there.';
-    return `Fewer than six men were left. ${T.sign ? 'After the sign fight together, not one by one.' : 'The men fought too early. They must wait at the ring until the Rani gives the sign.'}`;
-  },
 };
 
 // ================================================================ 3. The Second Day
@@ -410,11 +403,5 @@ export const narrai2 = {
   ending(g) {
     if (g.over === 'victory') return [g.task.end === 'night' ? 'The cannon never arrived' : 'The cannon are silent', 'The three cannon were silent, and the gorge still belonged to Rani Durgavati. That evening nobody in the council said a word about caution.'];
     return [g.task.end === 'rani' ? 'Rani Durgavati must leave the field' : 'The gorge is lost', 'The gorge belonged to the cannon, and Rani Durgavati was led wounded from the field on her elephant.'];
-  },
-  why(g) {
-    const T = g.task, day = T.phase === 'day', n = T.gone;
-    if (T.end === 'rani') return 'Rani Durgavati stood too near the enemy. Keep her in the village, behind the soldiers.';
-    if (T.end === 'guns') return `${3 - n} of the 3 cannon ${n === 2 ? 'was' : 'were'} never silenced. When their men turn and run, follow at once: right click on a cannon, and three men with swords or spears must stand beside it.`;
-    return day ? 'Fewer than five men were left. Let every attack come to the village first, and go to the cannon only behind men who run away. Then come back.' : 'Fewer than five men were left. After each cannon hide in the wood until the riders have gone. New men join there.';
   },
 };

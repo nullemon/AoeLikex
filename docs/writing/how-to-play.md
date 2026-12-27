@@ -12,9 +12,9 @@ Beside your hall stands a **Mill**: villagers bring food there. Build a Storehou
 
 **Rice fields** give food when the fruit near your hall is eaten. A field costs 60 wood. One villager works each field, so build one field for every villager who is to farm. When a field is harvested it is sown again by itself for another 60 wood: with wood in the stores your fields never run out.
 
-**2. Build houses.** Each house gives room for more people. When there is no room left, you cannot train anybody.
+**2. Build houses.** The top bar shows your people and the room you have for them, for example 18/25. Each house gives room for more people. When there is no room left, nobody new is trained: build houses.
 
-Build together: two villagers need half the time, and four villagers are four times as fast.
+Build together: two villagers need half the time, and four villagers are four times as fast. Select the building site to read how long it still takes.
 
 **3. Go up the ages.** There are four: **Gram** (village), **Nagar** (city), **Kila** (fort) and **Shahi** (royal). Save enough, then choose the next age at the Royal Hall. Each age brings stronger buildings, new soldiers and a higher limit of people:
 
@@ -41,7 +41,7 @@ Put a Watchtower far out, where the enemy may come from, and an Archer Tower bes
 
 **When your hall falls,** the match is not lost. While any of your people live, you play on. Villagers can build a new Royal Hall in any age, for 200 wood and 100 stone. With no building left, they pile up what they gather, and it counts.
 
-**6. Win.** Pull down all the buildings of your neighbour; fields, walls and Watchtowers do not count. Or, from the Nagar Age on, build the great monument of your age and keep it standing for eight minutes.
+**6. Win.** Destroy all the buildings of your neighbour; fields, walls and Watchtowers do not count. Or, from the Nagar Age on, build the great monument of your age and keep it standing for eight minutes.
 
 **Easy, Medium, Hard.** You choose one before an open match.
 
@@ -57,11 +57,15 @@ In a campaign battle the three levels only change how strong the enemy is.
 
 **Sacred animals and trees.** Cows, oxen, buffaloes, peacocks, langurs and blackbuck are never harmed. Pipal, banyan and khejri trees are never cut. The game does not let anybody do it, so you cannot do it by mistake.
 
+**Saving.** The game saves by itself every minute, and when you leave. A battle that you left waits on its page on the map: press Continue. The game keeps twelve matches in this way; when a thirteenth begins, the oldest goes, and the game tells you. Five more places in the menu are yours.
+
 **Weather.** Rain, wind and clouds are only to look at. They do not change the fight, and you can turn them off in the menu.
 
 ---
 
 Notes for whoever builds this in (not for the player):
+
+- **On the screen** (26 December): How to Play in the game is the short form of this page, two pages in `index.html` (`#help`, js/howto.js): “Your first match” and “All keys”. Whoever changes a rule here looks there too.
 
 - **Levels and fields** (26 December): what each level gives is `GIFT` in `js/levels.js`, how the rival plays is `LEVELS` in `js/ai.js`; `tools/tests/levels.mjs` checks the numbers of this page.
 - **Checked against** commit `5d1381d` on `claude/wizardly-curie-rkbddg` (`js/data.js`, `js/game.js`, `js/improve.js`): limits of people, both towers, build times, the word Gold.

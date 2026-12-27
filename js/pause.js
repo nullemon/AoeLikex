@@ -1,13 +1,13 @@
 // Enter halts the game and opens a small panel; Enter again goes on. P, Escape and the button Menu open the long menu as before.
 // The panel lies in #screen-menu beside the long menu and uses its pages (saved games, sound, controls); "Back" there leads to whichever of the two was open.
 // #menu-line is the place where a line can be typed one day. Nothing is there now, and nothing is shown.
-const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id), AGAIN = 'gives up this game';
 
 export function pausePanel(app) {
-  const all = [['Go on', () => app.togglePause()], ['Save', () => app.showSaves(true)], ['Sound', () => $('btn-volume').click()], ['How to play', () => app.showKeys(true)], ['Begin again', () => $('btn-restart').click()], ['To the start screen', () => $('btn-title').click()]];
+  const all = [['Go on', () => app.togglePause()], ['Save', () => app.showSaves(true)], ['Sound', () => $('btn-volume').click()], ['How to Play', () => app.showKeys(true)], ['Start again', () => $('btn-restart').click()], ['Save and leave', () => $('btn-title').click()]];
   const at = document.createElement('div'); at.id = 'menu-short'; at.className = 'sheet closed'; at.hidden = true;
-  at.innerHTML = `<h2 class="title">${document.querySelector('#screen-menu .title').innerHTML}</h2><div id="menu-line" hidden></div><div class="stack"></div>`;
-  at.querySelector('.stack').append(...all.map(([name, act], n) => { const b = document.createElement('button'); b.type = 'button'; b.className = n ? 'plain' : 'primary'; b.textContent = name; b.addEventListener('click', act); return b; }));
+  at.innerHTML = `<h2 class="title">${document.querySelector('#screen-menu .title').innerHTML}</h2><p class="menu-note" role="status"></p><div id="menu-line" hidden></div><div class="stack"></div>`;
+  at.querySelector('.stack').append(...all.map(([name, act], n) => { const b = document.createElement('button'); b.type = 'button'; b.className = n ? 'plain' : 'primary'; b.textContent = name; if (name === 'Start again') b.append(Object.assign(document.createElement('small'), { textContent: AGAIN })); if (name === 'Save and leave') b.classList.add('menu-leave'); b.addEventListener('click', act); return b; }));
   $('screen-menu').firstElementChild.after(at);
 }
 // The first leaf of the menu, the long or the short one, is shown (true) or gives way to another page.

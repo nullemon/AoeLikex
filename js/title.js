@@ -8,16 +8,13 @@ if (VIEW) import('./startmenu.js').then(({ title }) => { const { app } = window;
 const HOMES = [['house', -7, -5], ['house', -4, -6], ['storehouse', 5, -4], ['farm', 4, 1], ['house', -6, 3], ['stable', 0, -7], ['tower', 6, 5], ['barracks', -2, 5]];
 const PEOPLE = [['spearman', 1.5, 4.2], ['spearman', 2.2, 3.6], ['swordsman', 2.4, 5], ['swordsman', 3.1, 4.4], ['archer', 0.6, 5.1], ['horseman', -3.4, 1.2], ['elephant', 3.4, 7]];
 
-// The pictures of the battles, the choice of look and the page of controls.
+// The pictures of the battles and the page How to Play.
 function dressTitle(app) {
-  const $ = (id) => document.getElementById(id), look = $('look');
+  const $ = (id) => document.getElementById(id);
   app.ui.fillPics($('screen-start'));
-  $('look-name').textContent = look.selectedOptions[0]?.text || '';
-  const turn = (d) => { look.selectedIndex = (look.selectedIndex + d + look.length) % look.length; look.dispatchEvent(new Event('change')); $('look-name').textContent = look.selectedOptions[0].text; app.ui.fillPics($('screen-start')); };
-  $('look-prev').onclick = () => turn(-1); $('look-next').onclick = () => turn(1);
   const kept = $('btn-continue'), said = /^Continue: (.*), (\S+) played$/.exec(kept.textContent);
   if (said) { const small = document.createElement('small'); small.textContent = `${said[1]}, ${said[2]}`; kept.replaceChildren('Continue', small); }
-  const page = (open) => { $('help').hidden = !open; $(open ? 'help-close' : 'btn-help').focus({ focusVisible: false, preventScroll: true }); if (open) $('help').scrollTop = 0; }; // the page opens at its top, not at the button at its end
+  const page = (open) => { $('help').hidden = !open; $(open ? 'help-close' : 'btn-help').focus({ focusVisible: false, preventScroll: true }); if (open) app.how.show('first'); };
   $('btn-help').onclick = () => page(true); $('help-close').onclick = () => page(false);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !app.game && !$('help').hidden && !$('screen-start').classList.contains('view') && $('screen-menu').hidden) page(false); }); // Escape closes it here as in a match
 }

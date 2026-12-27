@@ -131,10 +131,4 @@ export const kasahrada = {
     if (g.over === 'victory') return e === 'wounded' ? ['He turns back', 'Muhammad of Ghor was wounded, and his men carried him north. “Is it over?” asked the child on the elephant.'] : ['The army of Ghor is broken', 'What was left of it rode north, back into the dry land it had come from.'];
     return e === 'water' ? ['They have the river', 'Their horses drank, and with the water their strength came back. The road to the capital was open.'] : e === 'army' ? ['The army is beaten', 'There was nobody left to stand between them and the river.'] : ['The elephant turns away', 'Rani Naiki Devi and the child were led out of the battle, and when the army no longer saw its king, it scattered.'];
   },
-  why(g) {
-    const T = g.task, e = T.end;
-    if (e === 'water') return 'Nobody stood at the river. Keep the army between them and the water.';
-    if (e === 'army') return `Fewer than five men were left. ${T.met.every(Boolean) ? 'Fight near the river, close to the Rani: her men are stronger there. Close the narrow way when the last column is through.' : 'Lead the Rani to both lords first: their riders fight only when they have seen the child king.'}`;
-    return 'The Rani stood too near the fight. Keep her elephant behind the soldiers.';
-  },
 };

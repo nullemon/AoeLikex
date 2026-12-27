@@ -16,7 +16,7 @@ let from = null; // the board whose panel is open
 const boards = {}, board = (key, name, press) => { const b = boards[key] = document.createElement('button'); b.type = 'button'; b.textContent = name; b.dataset.board = key; b.onclick = () => press(b); menu.append(b); return b; };
 const show = (b, what) => { // the panel; what: which side of it
   if (from === b) return close();
-  from?.setAttribute('aria-expanded', 'false'); from = b; b.setAttribute('aria-expanded', 'true'); host.classList.add('open'); $('help').hidden = what !== 'help'; $('help').scrollTop = 0;
+  from?.setAttribute('aria-expanded', 'false'); from = b; b.setAttribute('aria-expanded', 'true'); host.classList.add('open'); $('help').hidden = what !== 'help'; if (what === 'help') globalThis.app?.how?.show('first');
   if (what === 'open') document.querySelector('[data-play=""]').click();
   if (what === 'legends') { // the first legend whose story is not yet told to its end
     if ($('battles').classList.contains('inside')) $('legend-head').firstChild?.click();

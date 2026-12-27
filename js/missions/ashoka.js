@@ -129,5 +129,4 @@ export const kalinga = {
     if (g.over === 'victory') return ['Kalinga is taken', `The hall burned. ${g.stats[0].lost + g.stats[1].lost} men lay dead. Samrat Ashoka had his sorrow carved into rock, where it can still be read.`];
     return g.task.end === 'camp' ? ['The camp is lost', 'Kalinga’s soldiers stood among the tents, and the army of the Mauryas went home.'] : ['Samrat Ashoka is wounded and carried away', 'The men no longer saw the Samrat’s white umbrella, and they stopped fighting.'];
   },
-  why: (g) => (g.task.end === 'camp' ? 'The Royal Hall in the camp fell. Leave soldiers at the camp: the men of Kalinga come out again and again.' : 'Samrat Ashoka stood in the fight. Keep him behind the soldiers.'),
 };

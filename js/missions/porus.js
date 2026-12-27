@@ -129,5 +129,4 @@ export const hydaspes = {
     if (g.over === 'victory') return ['King Porus still stands', 'The last attack was spent, and King Porus still sat on his elephant before the Royal Hall. Alexander sent a man to speak with him, one king to another.'];
     return g.task.end === 'camp' ? ['The camp is lost', 'Macedonian pikes stood around the Royal Hall.'] : ['King Porus is wounded and carried away', 'The great elephant sank to its knees. King Porus was led from the field, and the line broke.'];
   },
-  why: (g) => (g.task.end === 'camp' ? 'The Royal Hall fell. Before the last attack bring the whole army back to the camp.' : 'King Porus stood alone too long. Keep him behind the elephants, and bring the army to the camp before the last attack.'),
 };

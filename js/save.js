@@ -83,12 +83,13 @@ function unsqueeze(text) {
   return out.join('');
 }
 
-// Slots: 'auto' is written by itself every minute and when the page is left, 'before' is the last game of the match before that one (storeAuto); the five places are for the player. The first is called 'mine' because it was once
-// the only one. In 'auto' lies the plain text; in a place first a line that says what it is (headOf), then the packed text. Plain text is read everywhere.
-export const PLACES = ['mine', 'two', 'three', 'four', 'five'], SLOTS = ['auto', 'before', ...PLACES];
+// Slots: 'auto' is written by itself every minute and when the page is left; the others of AUTOS hold the matches that were left before it, one each (storeAuto). The five places are for the player. The first is called 'mine'
+// because it was once the only one, and 'before' because it was once the only one behind 'auto'. In 'auto' lies the plain text; elsewhere first a line that says what it is (headOf), then the packed text. Plain text is read everywhere.
+// Measured: a battle has 120 to 600 thousand letters plain and 15 to 80 thousand packed, and a browser keeps about 5 million: twelve and the five places fit.
+export const AUTOS = ['auto', 'before', 'left3', 'left4', 'left5', 'left6', 'left7', 'left8', 'left9', 'left10', 'left11', 'left12'], PLACES = ['mine', 'two', 'three', 'four', 'five'], SLOTS = [...AUTOS, ...PLACES];
 // Which match a saved game belongs to: every save of one match has the same mark. Older saves have none, there the land and the battle must do.
 const matchOf = (s) => s.match || `old ${s.seed} ${s.mission || ''}`;
-const headOf = (s) => ({ v: s.v, at: s.at, match: matchOf(s), time: s.time, mission: s.mission || null, place: s.place || null, age: (s.players && s.players[0] && s.players[0].age) || 1 });
+const headOf = (s) => ({ v: s.v, at: s.at, match: matchOf(s), time: s.time, mission: s.mission || null, level: s.difficulty, place: s.place || null, age: (s.players && s.players[0] && s.players[0].age) || 1 });
 // null when it is kept, otherwise why not: 'full' or 'closed' (the browser keeps nothing at all). What was there before stays then.
 export function store(slot, text) {
   const packed = () => JSON.stringify(headOf(JSON.parse(text))) + '\n' + squeeze(text);
@@ -97,21 +98,32 @@ export function store(slot, text) {
   }
   try { return localStorage.length ? 'full' : 'closed'; } catch (e) { return 'closed'; }
 }
-// The save that writes itself. The first one of a new match puts the last game of the other match into 'before', so that the two latest matches are always there.
-// A match younger than a minute leaves both alone: looking into a battle for a moment costs nobody his game.
+// The save that writes itself. Every match that was left keeps its own save, however short it was; the first save of another match moves the last one from 'auto' to a free slot. A battle of a campaign is kept once: when the new
+// game of it is a minute old, the earlier one goes. When all slots are taken, or the browser has no room, the oldest goes. Whatever goes is named in `gone`, so that the player can be told.
+// Gives { why, gone }. why: null when it is kept, else 'full' or 'closed' as in store; then everything is as it was before. gone: heads of what was let go, with because: 'many', 'full' or 'again'.
+const raw = (slot, text) => { try { if (text === undefined) return localStorage.getItem(KEY + slot); if (text === null) localStorage.removeItem(KEY + slot); else localStorage.setItem(KEY + slot, text); return true; } catch (e) { return text === undefined ? null : false; } };
+const oldest = (all) => all.reduce((a, b) => ((b.at || 0) < (a.at || 0) ? b : a));
 export function storeAuto(game, ai) {
-  const was = look('auto'), text = freeze(game, ai);
-  if (was && was.match !== game.match) {
-    if (game.time < 60 && was.fits) return null;
-    try {
-      const old = localStorage.getItem(KEY + 'auto');
-      try { localStorage.setItem(KEY + 'before', old); } catch (e) { if (was.fits) store('before', old); } // little room: packed
-    } catch (e) { /* storage unavailable */ }
-  }
-  return store('auto', text);
+  const text = freeze(game, ai), all = AUTOS.map(look).filter(Boolean), was = all.find((s) => s.slot === 'auto'), mine = all.find((s) => s.match && s.match === game.match), gone = [];
+  const drop = (s, because) => { forget(s.slot); all.splice(all.indexOf(s), 1); gone.push({ ...s, because }); };
+  const again = game.mission && game.time >= 60 ? all.filter((s) => s !== mine && s.mission === game.mission.id) : [];
+  if (!again.length && (!was || was === mine) && !store('auto', text)) return { why: null, gone }; // so it is nearly always
+  const before = AUTOS.map((slot) => [slot, raw(slot)]);
+  for (const s of again) drop(s, 'again');
+  let why = null; const put = (slot, make) => { while ((why = make())) { const rest = all.filter((s) => s !== mine && s.slot !== slot && s.slot !== 'auto'); if (why !== 'full' || !rest.length) return false; drop(oldest(rest), 'full'); } return true; };
+  if (was && was !== mine && all.includes(was)) { // the last game of the other match goes to a slot of its own: the one this match had, a free one, or that of the oldest
+    if (mine) forget(mine.slot); else if (all.length >= AUTOS.length) drop(oldest(all.filter((s) => s !== was)), 'many');
+    const free = AUTOS.find((slot) => slot !== 'auto' && raw(slot) === null), old = raw('auto'); forget('auto');
+    if (put(free, () => (was.fits && old[0] === '{' && !old.includes('\n') ? store(free, old) : raw(free, old) ? null : 'full'))) was.slot = free;
+  } else if (mine && mine.slot !== 'auto') forget(mine.slot);
+  if (!why) put('auto', () => store('auto', text));
+  if (why) { for (const [slot] of before) forget(slot); for (const [slot, t] of before) if (t !== null) raw(slot, t); return { why, gone: [] }; }
+  return { why, gone };
 }
+// The game of a battle that was left, for its page: the newest save the game made of it by itself. fits: it can be opened.
+export function leftOf(mission) { return AUTOS.map(look).filter((s) => s && s.mission === mission).sort((a, b) => b.fits - a.fits || b.at - a.at)[0] || null; }
 // A match that is over is not kept by itself any more; what was saved by hand stays.
-export function forgetMatch(game) { for (const slot of ['auto', 'before']) { const s = look(slot); if (s && game.match && s.match === game.match) forget(slot); } }
+export function forgetMatch(game) { for (const slot of AUTOS) { const s = look(slot); if (s && game.match && s.match === game.match) forget(slot); } }
 export function forget(slot) { try { localStorage.removeItem(KEY + slot); } catch (e) { /* storage unavailable */ } }
 // A game that could not be opened is put aside, not thrown away: a later version, or one whole again after a half-finished update, may read it.
 export function aside(slot) { try { const text = localStorage.getItem(KEY + slot); localStorage.removeItem(KEY + slot); if (text) localStorage.setItem(KEY + 'aside', text); } catch (e) { /* storage unavailable or full */ } }

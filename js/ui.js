@@ -7,7 +7,8 @@ import { IMPROVEMENTS, offers, range } from './improve.js';
 import { STUDIES, ROWS, MOST, stateOf, running, begin, drop, timeOf, slits, plate } from './vidya.js';
 import { barred, taken } from './kingdoms.js';
 import { NAMES as TREE_NAMES } from './grove.js';
-import { PLACES, SLOTS, look, store, forget, fetchSlot } from './save.js';
+import { PLACES, SLOTS, AUTOS, look, store, forget, fetchSlot } from './save.js';
+import { LEVEL_NAME } from './levels.js';
 import { find } from './campaigns.js';
 import { LINES } from './regions.js';
 import { FORMS, formOf } from './orders.js';
@@ -585,7 +586,7 @@ export class UI {
 // ---------------------------------------------------------------- the places to save
 // What a saved game is, in plain words. s: look() of js/save.js
 export const titleOf = (s) => (s.mission ? find(s.mission)?.chapter.title || 'A battle' : (LINES[(s.place || '').replace('~', '')] || LINES.ganges).split(':')[0]);
-const OWN = { auto: 'Last game', before: 'The one before' }; // written by the game itself
+const OWN = Object.fromEntries(AUTOS.map((slot) => [slot, slot === 'auto' ? 'Last game' : 'Kept'])); // written by the game itself
 const played = (t) => { const m = Math.floor(t / 60), h = Math.floor(m / 60), many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; return m < 1 ? 'just begun' : [h && many(h, 'hour'), m % 60 && many(m % 60, 'minute')].filter(Boolean).join(' ') + ' played'; };
 const dayOf = (at) => {
   const d = new Date(at), now = new Date(), clock = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), eve = new Date(now); eve.setDate(now.getDate() - 1);
@@ -599,14 +600,14 @@ export function savesPanel(app, { freeze, open, close }) {
   const label = (slot) => OWN[slot] || 'Place ' + (PLACES.indexOf(slot) + 1);
   const usual = () => (app.game ? 'Choose a place, then save or open.' : 'Choose a saved game, then open it.');
   const show = (text) => {
-    const top = list.scrollTop, all = SLOTS.map((slot) => [slot, look(slot)]), mine = all.find(([slot]) => slot === at)[1];
+    const top = list.scrollTop, own = AUTOS.map((slot) => [slot, look(slot)]).filter(([slot, s]) => s || slot === 'auto').sort((x, y) => (y[1]?.at || 1e15) - (x[1]?.at || 1e15)), all = [...own, ...PLACES.map((slot) => [slot, look(slot)])], mine = all.find(([slot]) => slot === at)?.[1]; // those the game keeps by itself first, the newest on top
     list.innerHTML = all.map(([slot, s]) => `<button class="battle" type="button" data-slot="${slot}" aria-pressed="${slot === at}"><span><b>${label(slot)}: ${!s ? 'empty' : s.fits ? esc(titleOf(s)) : 'an older game'}</b>` +
-      (!s ? ({ auto: 'The game saves here by itself every minute', before: 'The match you played before the last one' }[slot] || '') : !s.fits ? 'This version of the game cannot open it' : `${s.mission ? esc(find(s.mission)?.campaign.legend || 'Battle') : 'Open match'}, ${(AGES[s.age] || AGES[1]).name}, ${played(s.time)}<em>${dayOf(s.at)}</em>`) + '</span></button>').join('');
+      (!s ? (slot === 'auto' ? 'The game saves here by itself every minute' : '') : !s.fits ? 'This version of the game cannot open it' : `${s.mission ? esc(find(s.mission)?.campaign.legend || 'Battle') : 'Open match'}, ${LEVEL_NAME[s.level] ? LEVEL_NAME[s.level] + ', ' : ''}${(AGES[s.age] || AGES[1]).name}, ${played(s.time)}<em>${dayOf(s.at)}</em>`) + '</span></button>').join('');
     list.scrollTop = top;
     note.textContent = ask ? ask.text : text || usual();
     for (const k of ['keep', 'open', 'drop']) b[k].hidden = !!ask || (k === 'keep' && !app.game);
     b.yes.hidden = b.no.hidden = !ask; if (ask) b.yes.textContent = ask.yes;
-    b.keep.disabled = !!OWN[at]; b.open.disabled = !mine || !mine.fits; b.drop.disabled = !!OWN[at] || !mine;
+    b.keep.disabled = !!OWN[at]; b.open.disabled = !mine || !mine.fits; b.drop.disabled = !mine || (!!OWN[at] && !!app.game && mine.match === app.game.match); // the match that is being played would only be written again
   };
   const question = (text, yes, run) => { ask = { text, yes, run }; show(); b.no.focus({ focusVisible: false }); };
   const keep = () => {
@@ -620,7 +621,7 @@ export function savesPanel(app, { freeze, open, close }) {
   list.addEventListener('click', (e) => { const row = e.target.closest('[data-slot]'); if (!row) return; at = row.dataset.slot; ask = null; show(); list.querySelector(`[data-slot="${at}"]`).focus({ focusVisible: false }); });
   b.keep.addEventListener('click', () => { const s = look(at); s ? question(`${label(at)} is taken${s.fits ? ` by ${titleOf(s)}` : ''}. Save over it?`, 'Save over it', keep) : keep(); });
   b.open.addEventListener('click', () => { app.game ? question('Leave this match and open the saved one? What you have not saved is lost.', 'Open it', go) : go(); });
-  b.drop.addEventListener('click', () => { const s = look(at); if (s) question(`Delete ${s.fits ? titleOf(s) : 'the older game'} in ${label(at).toLowerCase()} for good?`, 'Delete it', () => { forget(at); show('Deleted.'); }); });
+  b.drop.addEventListener('click', () => { const s = look(at); if (s) question(`Delete ${s.fits ? titleOf(s) : 'the older game'} ${OWN[at] ? '' : `in ${label(at).toLowerCase()} `}for good?`, 'Delete it', () => { forget(at); if (OWN[at]) at = 'auto'; show('Deleted.'); app.stay?.(); }); });
   b.yes.addEventListener('click', () => { const run = ask && ask.run; ask = null; if (run) run(); }); b.no.addEventListener('click', () => { ask = null; show(); });
   $('btn-saves-back').addEventListener('click', close);
   return {

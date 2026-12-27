@@ -83,7 +83,7 @@ export function campaignMap(host, { onClose = () => {} } = {}) {
       if (!p.under) { const m = make('img', 'cm-mark'); m.alt = ''; m.draggable = false; m.src = stamped(`${AT}mark_${p.fort ? 'fort' : 'field'}${won(p.id) ? '_won' : ''}.webp`); b.append(m); }
       const no = make('i', '', `${n + 1}`); t.append(no, chapter.title); b.append(t); put(b, ...p.at); if (p.off) { t.style.translate = `calc(var(--u)*${p.off[0]}) calc(var(--u)*${p.off[1]})`; }
       b.setAttribute('aria-label', `Battle ${n + 1}, ${chapter.title}, ${chapter.year}${won(p.id) ? ', won' : ''}`);
-      b.onclick = () => { if (chosen() === p.id && !p.past) $('btn-start').focus(); else choose(p.id); }; marks.append(b);
+      b.onclick = () => { if (chosen() === p.id && !p.past) ($('btn-on').hidden ? begin : $('btn-on')).focus(); else choose(p.id); }; marks.append(b);
       if (fresh && !calm.matches) {
         const start = wait; b.classList.add('coming'); later.push(() => {
           if (step) step.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 1500, delay: start, easing: 'ease-in-out', fill: 'backwards' });
@@ -104,7 +104,7 @@ export function campaignMap(host, { onClose = () => {} } = {}) {
     if (b && chosen() !== id) b.click();
     if (v !== view) fly(v).then((ok) => { if (ok) focus(id); }); else { press(); focus(id); }
   }
-  const focus = (id) => marks.querySelector(`[data-fight="${id}"]`)?.focus({ focusVisible: keyed, preventScroll: true });
+  const focus = (id) => document.activeElement?.closest('.order') || marks.querySelector(`[data-fight="${id}"]`)?.focus({ focusVisible: keyed, preventScroll: true }); // whoever is already at Begin or Continue stays there
 
   // ---------------------------------------------------------------- nearer and farther
   async function fly(v, quick) { // v: a closer sheet, or null for the whole map

@@ -22,16 +22,18 @@ import { Life } from './life.js';
 import { Folk } from './folk.js';
 import { Around } from './around.js';
 import { Weather } from './weather.js';
+import { nextTime } from './nexttime.js';
 import { statistics, leaf, endpage } from './endpage.js';
 import { Story } from './story.js';
 import { titleScene } from './title.js';
 import { Intro } from './intro.js';
 import { MISSIONS, summon, find } from './campaigns.js';
-import { chooser, comeBack, afterBattle } from './chapters.js';
+import { chooser, comeBack, afterBattle, letGo, goneText, plateWord } from './chapters.js';
 import { Tidings } from './tidings.js';
 import { Leaders } from './leader.js';
 import { pausePanel, front } from './pause.js';
-import { freeze, thaw, storeAuto, forgetMatch, aside, newest, outdated, look, SLOTS } from './save.js';
+import { freeze, thaw, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
+import { howto } from './howto.js';
 
 const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
 const STEP = 1 / 30;
@@ -63,7 +65,7 @@ const app = {
       this.ai = this.play ? null : new AI(this.game, 1); // the enemy of a battle follows the battle's own plan
     }
     const mission = this.game.mission; (this.game.map.land.names || (REALMS[this.game.began] || REALMS[1]).slice(2)).forEach((name, n) => { if (!mission) PLAYERS[n].name = name; });
-    this.savedAt = performance.now();
+    this.savedAt = performance.now() - 52000; this.fromSave = !!saved; // the first save after eight seconds: what has to go for it is told while somebody is there to read it
     $('tasks').hidden = !mission;
     this.view.selected.clear();
     this.view.placing = null; this.view.box = null; this.view.markers.length = 0;
@@ -93,6 +95,7 @@ const app = {
     this.greet = () => { // called when the land has been painted for the first time: before that nobody could read it
       if (land) this.ui.toast(land, '', 7000);
       if (land && innerHeight < 520) setTimeout(begin, 4500); else begin(); // a low screen has room for one message only
+      const word = letGo(); if (word) this.ui.toast(word, '', 12000);
     };
   },
   // Parchment and a lamp over everything, from the press on Begin until the land has been painted.
@@ -110,10 +113,14 @@ const app = {
   // The view belongs to a saved game: the middle of the window and how near (while places are being shown: where that ends).
   noteView() { const { cam, way } = this.renderer, at = way ? way.stops.at(-1) : cam; this.game.eye = [at.x, at.y, cam.zoom]; },
   // Kept by itself every minute and whenever the page is left; a finished match is not kept.
-  autosave() {
-    if (!this.game || this.game.over) return;
+  // Gives null, or why it could not be kept: 'full' or 'closed'. leaving: nobody will read a message of this page any more, so it waits for the next one.
+  autosave(leaving) {
+    if (!this.game || this.game.over) return null;
     this.savedAt = performance.now();
-    this.noteView(); const why = storeAuto(this.game, this.ai); if (why === 'full' && this.unkept !== this.game) { this.unkept = this.game; this.ui.toast('No room is left on this device to save the match by itself. Delete a saved game in the menu.', 'bad', 8000); }
+    this.noteView(); const { why, gone } = storeAuto(this.game, this.ai);
+    if (why && this.unkept !== this.game) { this.unkept = this.game; this.ui.toast(why === 'full' ? 'No room is left on this device to save the game. Open the menu and delete a saved game.' : 'This browser does not let games be saved. This game is lost when the page is closed.', 'bad', 12000); }
+    const said = goneText(gone.filter((s) => s.because !== 'again' || this.fromSave), titleOf); if (said) { if (leaving) letGo(said); else this.ui.toast(said, '', 12000); } // who began again was told so on the button
+    return why;
   },
   goHome(choose) {
     const g = this.game;
@@ -160,13 +167,11 @@ const app = {
     this.view.selected.clear();
     this.ui.dirty = true;
   },
-  // The page of controls, also in the middle of a match.
+  // The pages of the menu, also in the middle of a match.
   showSound(on) { front(this, !on); $('menu-sound').hidden = !on; $('menu-licences').hidden = true; },
   showSaves(on, text) { front(this, !on); this.saves.show(on, text); if (!this.game) $('screen-menu').hidden = !on; }, // also over the first screen
   showKeys(on) {
-    const at = $('menu-keys'), tale = at.querySelector('.tale');
-    if (on && !tale.children.length) tale.append(...[...document.querySelectorAll('#help dl')].map((d) => d.cloneNode(true)));
-    at.hidden = !on; front(this, !on); if (on) tale.scrollTop = 0; // it opens at its top
+    $('menu-keys').hidden = !on; front(this, !on); if (on) this.how.show('first'); // How to Play, js/howto.js
   },
   // How large the stone round the land is drawn. It is made for a window of 1536 by 864 and grows with a larger one as one piece (CSS zoom on #hud and on the sheets of the
   // menus, css/game.css --ui), so that buttons and letters keep their size in the hand on a great screen; "Text: large" in the menu adds a fifth. Phones keep their own layout.
@@ -179,7 +184,16 @@ const app = {
   togglePause(short) { // short: the small panel that Enter opens (js/pause.js)
     if (!this.game || this.game.over || this.hold) return; // hold: the curtain is still down; when it rises it takes the menu away
     this.paused = !this.paused; if (this.paused) this.short = !!short;
-    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showSaves(false);
+    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showSaves(false); this.stay();
+  },
+  // Save and leave: the page is loaded anew only when the game lies safe. If it cannot be kept, the menu says why, and only a second press leaves it behind.
+  leave() {
+    const why = this.autosave(true); if (why && !this.sureLeave) { this.stay(why); return; }
+    comeBack(this.play); location.reload();
+  },
+  stay(why) { // the line under the word Paused, and the name of the last button
+    this.sureLeave = !!why; for (const p of document.querySelectorAll('.menu-note')) { p.classList.toggle('bad', !!why); p.textContent = !why ? 'The game saves by itself every minute, and when you leave.' : why === 'full' ? 'This game could not be saved: no room is left on this device. Delete a saved game under “Save or open”, or leave without saving.' : 'This game could not be saved: this browser does not let games be saved. If you leave now, it is lost.'; }
+    for (const b of document.querySelectorAll('.menu-leave')) b.textContent = why ? 'Leave without saving' : 'Save and leave';
   },
   // The first sheep or deer in sight while food is short: once in an open match, unless a villager is at one already.
   graze(g) {
@@ -300,13 +314,14 @@ const app = {
     }
     const told = g.mission && g.mission.ending(g), gone = / (is|are) wounded and carried away$/; if (told && !won && gone.test(told[0])) { told[0] = told[0].replace(gone, ' $1 badly wounded and carried away'); told[1] = 'The battle is lost. ' + told[1]; }
     if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1]; $('end-history').innerHTML = g.mission.truth; }
-    const why = told && !won && g.mission.why ? g.mission.why(g) : ''; $('end-why').textContent = why || ''; $('end-why').hidden = !why; // what it was really lost by, and what to try next time
-    $('end-history').hidden = !told;
+    const tip = nextTime(g), truth = $('btn-truth'); $('end-why').innerHTML = tip && '<b>Next time:</b> '; $('end-why').append(tip); $('end-why').hidden = !tip; // js/nexttime.js: what to try, by what the battle was lost by
+    $('end-history').hidden = !told || !won; truth.hidden = !told || won; // after a defeat the long history waits behind its button
+    truth.onclick = () => { truth.hidden = true; $('end-history').hidden = false; this.story.tell($('end-history'), g.mission.id + '_truth'); };
     $('screen-end').dataset.kind = g.mission ? 'battle' : 'open'; $('end-title').classList.toggle('long', $('end-title').textContent.length > 26); statistics(this, g, told && told[0]); leaf('day'); if (!g.mission && won) note(this.difficulty);
     forgetMatch(g); afterBattle(this, won, begin);
     $('screen-end').classList.toggle('lost', !won);
     const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story page first, then the sheet with the numbers
-    const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; $('screen-end').hidden = false; tale.hidden = !heard; if (g.mission) this.story.tell($('end-history'), g.mission.id + '_truth'); };
+    const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; $('screen-end').hidden = false; tale.hidden = !heard; if (g.mission && won) this.story.tell($('end-history'), g.mission.id + '_truth'); };
     after.then(sheet); tale.hidden = true; tale.onclick = () => { $('screen-end').hidden = true; this.story.play([g.mission.id]).then(() => sheet(true)); };
     this.audio.hush();
     if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else if (g.mission) this.music.ending(won, g.mission.id); else this.music.play(won ? 'victory' : 'defeat');
@@ -357,18 +372,14 @@ app.input = new Input(app); app.leaders = new Leaders(app);
 window.addEventListener('resize', () => { app.fit(); app.renderer.resize(); });
 new ResizeObserver(() => app.renderer.resize()).observe($('app'));
 document.addEventListener('visibilitychange', () => { app.lastT = 0; if (document.hidden) app.autosave(); const c = app.audio.ctx; if (c) document.hidden ? c.suspend() : c.resume(); });
-window.addEventListener('pagehide', () => app.autosave());
+window.addEventListener('pagehide', () => app.autosave(true));
 
 // ---- menus
 // what the chosen level means, in one line below the tale: for an open match what the player is given (js/levels.js), for a battle only how strong the enemy is
 const says = () => { const k = app.difficulty; $('foe-says').innerHTML = `<b>${LEVEL_NAME[k]}:</b> ${LEVEL_SAYS[k][app.play ? 1 : 0]}`; for (const o of document.querySelectorAll('[data-diff]')) o.title = LEVEL_SAYS[o.dataset.diff][app.play ? 1 : 0]; };
-for (const b of document.querySelectorAll('[data-diff]')) {
-  b.addEventListener('click', () => {
-    app.difficulty = b.dataset.diff;
-    for (const o of document.querySelectorAll('[data-diff]')) o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
-    says();
-  });
-}
+const LEVEL = 'age-of-india-level', level = (k) => { app.difficulty = k; for (const o of document.querySelectorAll('[data-diff]')) o.setAttribute('aria-pressed', o.dataset.diff === k ? 'true' : 'false'); says(); };
+for (const b of document.querySelectorAll('[data-diff]')) b.addEventListener('click', () => { level(b.dataset.diff); try { localStorage.setItem(LEVEL, b.dataset.diff); } catch (e) { /* storage unavailable */ } });
+try { const k = localStorage.getItem(LEVEL); if (LEVEL_NAME[k]) level(k); } catch (e) { /* storage unavailable */ } // the level chosen last holds for the next battle too
 $('battles').addEventListener('click', () => setTimeout(says)); says();
 // open match: how wide the land is; colour: worn in battles too. Both are remembered for the next visit.
 const choice = (name, all, set) => {
@@ -392,16 +403,16 @@ const begin = (saved) => {
   const battle = saved && saved.text ? saved.mission : app.play;
   if (battle && !app.sprites.mustered) { // whoever may come into it is brought from the server
     $('btn-start').textContent = 'Calling the army\u2026';
-    app.sprites.muster().then(() => { $('btn-start').textContent = 'Begin'; begin(saved); });
+    app.sprites.muster().then(() => { $('btn-start').textContent = plateWord(); begin(saved); });
     return;
   }
   if (battle && !MISSIONS[battle]) { // its campaign is fetched first
     $('btn-start').textContent = 'Calling the army\u2026';
-    summon(battle).then(() => { $('btn-start').textContent = 'Begin'; begin(saved); }, () => { app.cover(false); $('btn-start').textContent = 'Not found. Try again'; app.saves.say('The battle could not be fetched. Try again.'); });
+    summon(battle).then(() => { $('btn-start').textContent = plateWord(); begin(saved); }, () => { app.cover(false); $('btn-start').textContent = 'Not found. Try again'; app.saves.say('The battle could not be fetched. Try again.'); });
     return;
   }
   if (app.play && !(saved && saved.text) && !app.told.has(app.play)) { // the story before a chapter, once: assets/story/before_<chapter>.json, if there is one
-    app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then((r) => (r === 'back' ? (app.cover(false), app.told.delete(app.play)) : begin(saved))); return; // Back: the sheet with the battles again
+    app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then((r) => (r === 'back' ? (app.cover(false), app.told.delete(app.play), app.retell()) : begin(saved))); return; // Back: the sheet with the battles again
   }
   app.audio.start(); const mine = app.laying = {}; // the laying out keeps the computer busy: first the lamp must be on the screen
   const go = () => { if (app.laying !== mine) return; app.laying = null; try { lay(saved); } catch (e) { app.cover(false); throw e; } };
@@ -411,8 +422,8 @@ const lay = (saved) => {
   const before = app.game;
   try { app.start(saved && saved.text ? saved : null); app.ended = false; } catch (e) {
     if (!saved || !saved.text) throw e;
-    if (app.game === before && (before || saved.slot !== 'auto' && saved.slot !== 'aside')) { app.cover(false); app.showSaves(true, 'This saved game does not fit this version of the game any more.'); return; } // it stays in its place, and so does the match that is being played
-    app.ended = false; aside(saved.slot); app.start(null); app.ui.toast('Sorry, your saved game does not fit this version of the game any more, so a new match has begun.', 'bad', 7000);
+    if (app.game === before && (before || !AUTOS.includes(saved.slot) && saved.slot !== 'aside')) { app.cover(false); app.showSaves(true, 'This saved game does not fit this version of the game any more.'); return; } // it stays in its place, and so does the match that is being played
+    app.ended = false; aside(saved.slot); if (saved.mission) app.play = saved.mission; app.start(null); app.ui.toast('Sorry, your saved game does not fit this version of the game any more, so a new match has begun.', 'bad', 7000);
   }
   app.renderer.resize();
 };
@@ -422,30 +433,33 @@ const note = (level) => { const w = wins(); w[level] = (w[level] || 0) + 1; try 
 { const w = wins(), said = ['easy', 'standard', 'hard'].filter((k) => w[k]).map((k) => `${w[k]} ${LEVEL_NAME[k].toLowerCase()}`).join(', '), at = document.querySelector('[data-play=""] span'); if (said) at.lastChild.textContent = `Won: ${said}`; }
 app.saves = savesPanel(app, { freeze: () => { app.noteView(); return freeze(app.game, app.ai); }, open: (s) => begin(s), close: () => app.showSaves(false) });
 const kept = newest(), clockText = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), many = SLOTS.filter((slot) => look(slot)).length;
-if (kept && many > 1) { // several: the list, with the newest one chosen
+if (kept && many > 1 && !matchMedia('(min-width: 901px) and (min-height: 521px)').matches) { // several, and no board Load Game beside it: the list, with the newest one chosen
   const small = document.createElement('small'); small.textContent = `${many} saved games`; $('btn-continue').replaceChildren('Continue', small);
   $('btn-continue').addEventListener('click', () => { app.audio.start(); app.showSaves(true); });
 } else if (kept) {
   $('btn-continue').textContent = `Continue: ${kept.mission ? titleOf(kept) : 'Open match'}, ${clockText(kept.time)} played`;
-  $('btn-continue').addEventListener('click', () => begin(kept));
+  $('btn-continue').addEventListener('click', () => begin(fetchSlot(kept.slot) || kept));
 } else if (outdated()) { // no crash and no silence: say why there is nothing to go on with
   $('btn-continue').textContent = 'Your last game is from an older version'; $('btn-continue').disabled = true;
   $('btn-continue').title = 'The game has changed since you saved it, so that match can no longer be opened. Please begin a new one.';
 }
 $('btn-save').addEventListener('click', () => app.showSaves(true));
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !app.game && !$('menu-saves').hidden) app.showSaves(false); });
-for (const id of ['btn-title', 'btn-leave', 'btn-home2']) $(id).addEventListener('click', () => { app.autosave(); comeBack(app.play); location.reload(); });
+for (const id of ['btn-title', 'btn-leave', 'btn-home2']) $(id).addEventListener('click', () => app.leave());
 $('btn-start').addEventListener('click', () => begin());
+$('btn-on').addEventListener('click', () => { const s = app.left && fetchSlot(app.left.slot); if (s) begin(s); }); // the battle that was left, js/chapters.js
 for (const k in LOOKS) $('look').add(new Option(LOOKS[k].name, k, false, k === LOOK.key));
 $('look').addEventListener('change', (ev) => {
   setLook(ev.target.value);
   app.sprites.tinted.clear(); app.sprites.frames.clear(); app.sprites.icons.clear(); app.renderer.bits.made.clear();
   app.renderer.chunkMap = null;
-  app.renderer.resize();
+  app.renderer.resize(); showLook();
 });
+const showLook = () => { $('btn-look').textContent = 'Look: ' + LOOK.name; }; showLook(); // how the land is painted; it changes behind the menu at once
+$('btn-look').addEventListener('click', () => { const s = $('look'); s.selectedIndex = (s.selectedIndex + 1) % s.length; s.dispatchEvent(new Event('change')); });
 const anew = () => { app.keepZoom = app.renderer.zoomTo || app.renderer.cam.zoom; begin(); }; // the same land once more, seen from as near or as far as before
 $('btn-again').addEventListener('click', anew);
-$('btn-restart').addEventListener('click', anew);
+$('btn-restart').addEventListener('click', () => { app.autosave(); anew(); }); // as it stands now it is kept until the new game is a minute old
 // how fast the time runs, in open matches and battles alike
 const PACES = [[1, 'normal'], [1.5, 'fast'], [2, 'very fast']], pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
 pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); });
@@ -455,7 +469,7 @@ try { app.large = localStorage.getItem('age-of-india-text') === 'large'; } catch
 const letters = $('btn-text'), showText = () => { letters.textContent = app.large ? 'Text: large' : 'Text: normal'; };
 letters.addEventListener('click', () => { app.large = !app.large; try { localStorage.setItem('age-of-india-text', app.large ? 'large' : 'normal'); } catch (e) { /* storage unavailable */ } showText(); app.fit(); app.renderer.resize(); });
 showText(); app.fit();
-pausePanel(app);
+pausePanel(app); app.how = howto(); app.stay();
 $('btn-keys').addEventListener('click', () => app.showKeys(true)); $('btn-keys-back').addEventListener('click', () => app.showKeys(false));
 $('btn-resume').addEventListener('click', () => app.togglePause());
 const mute = $('btn-mute');
@@ -479,8 +493,8 @@ hope();
 app.sprites.load((p) => { hope(); $('load-bar').style.width = Math.round(p * 100) + '%'; }).then(() => {
   clearTimeout(slow);
   $('loading').hidden = true;
-  $('btn-start').disabled = false;
-  $('btn-start').textContent = 'Begin';
+  $('btn-start').disabled = $('btn-on').disabled = false;
+  $('btn-start').textContent = plateWord();
   $('btn-continue').hidden = !kept && !$('btn-continue').textContent;
   requestAnimationFrame((t) => app.frame(t));
   titleScene(app);

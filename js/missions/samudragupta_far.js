@@ -108,10 +108,6 @@ export const forestkings = {
     if (g.over === 'victory') return won > 3 ? ['Five kings, one army', 'The Samrat had come with a few men and left with a whole forest. Now the Samrat had guides for the way south.'] : ['The forest is won', `${['None', 'One', 'Two', 'Three'][won]} of the kings came over to the Samrat. The others would remember this day differently.`];
     return g.task.end === 'king' ? ['Samrat Samudragupta is wounded and carried away', 'The forest closed behind his men. In the valleys the drums were beaten all night.'] : ['The sacks are empty', 'An army cannot eat leaves. The Samrat marched home, and the kings of the forest watched him from the hills.'];
   },
-  why(g) { // on the last page, under the story: what it was really lost by
-    const T = g.task, won = T.k.filter((s) => s === 2).length, few = won < 2 ? ` Only ${['no king', 'one king'][won]} had joined.`.replace('Only no', 'No') : '';
-    return T.end === 'king' ? (T.drums ? `The great king had too many men.${few} Win the forest kings first, and keep the Samrat behind the soldiers.` : 'The Samrat stood in the fight. Keep him behind the soldiers.') : `The grain ran out.${few} Each king who joins brings grain: march to the nearest ring, then right click on the king himself.`;
-  },
 };
 
 // ================================================================ 3. Kanchi, about 350. The ground: docs/places/kanchi.md.
