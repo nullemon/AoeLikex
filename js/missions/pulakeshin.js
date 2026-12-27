@@ -24,7 +24,7 @@ const DAYS = [
   { t: 335, send: [[0, { horseman: 4 }], [2, { horseman: 4 }, 24], [1, { harsha: 1, elephant: 3, guardsman: 4, horseman: 3 }, 8]] },
 ];
 const fewer = (g, n) => many(g, g.difficulty === 'hard' ? n * 0.91 : n); // at Vatapi the hard level is hard enough
-const ALLOWED = { easy: 16, standard: 11, hard: 11 };
+const ALLOWED = { easy: 14, standard: 11, hard: 11 };
 
 // The town on the river: rows of houses along a street, a second one that crosses it and goes down to the bank, and the market at the corner
 const MAHISHMATI = [['house', 35, 65], ['house', 38, 65], ['house', 41, 65], ['house', 45, 65], ['house', 48, 65], ['house', 38, 61], ['house', 41, 61], ['house', 45, 61], ['house', 49, 61], ['house', 38, 69], ['house', 41, 69], ['market', 45, 69], ['storehouse', 49, 70], ['house', 38, 73], ['house', 41, 73]];
@@ -36,7 +36,7 @@ const listed = (men) => { const n = Object.entries(men).filter(([k]) => k !== 'h
 export const narmada = {
   names: ['Chalukyas', 'Samrat Harsha'], flags: ['chalukya', 'harsha'], weather: 'fair', nobuild: true, notrain: true, folk: true,
   // The battle opens with the camp south of the river (js/missions/village.js): thin pickets at the passes and a small reserve stand, the army is trained.
-  village: { at: [M.Camp[0] + 6, M.Camp[1] + 5], guard: 0.55, most: 85, foe: 'Samrat Harsha', folk: [[43, 63, 3], [50, 72, 2]],
+  village: { at: [M.Camp[0] + 6, M.Camp[1] + 5], guard: 0.55, easy: { guard: 0.33 }, most: 85, foe: 'Samrat Harsha', folk: [[43, 63, 3], [50, 72, 2]],
     raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
   land: country.with({
     woods: 'hills', starts: [M.Camp, M.TopM], soil: [0.98, 0.94, 0.88], grow: groves(country),

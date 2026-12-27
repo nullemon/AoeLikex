@@ -1248,7 +1248,7 @@ export class Game {
       if (t && t.kind === 'unit' && orders.joins(this, u, t)) { b.rally.x = t.x; b.rally.y = t.y; }
       else if (more) this.cmdGather([u], more);
       else if (t && !t.dead && (t.res || t.kind === 'beast') && type === 'villager') this.cmdGather([u], t);
-      else if (type === 'villager' || b.owner || this.mission) this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager');
+      else if (type === 'villager' || b.owner || this.mission) this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager' && !(b.owner === 0 && this.task?.village?.t0 === null)); // while the village is built new men only walk to the gathering point: they must not begin the battle
       else { const s = this.placeInRow(u, b.rally.x, b.rally.y); this.cmdMove([u], s.x, s.y, true); }
     } else if (!b.owner && !this.mission && type !== 'villager') { // nobody has said where: on the nearest open ground, one beside the other
       const y = this.yardOf(b), s = y && this.placeInRow(u, y.x, y.y, y); if (s) { this.cmdMove([u], s.x, s.y, false); u.order.look = 1; }

@@ -357,8 +357,8 @@ const app = {
       this.handleEvents();
       this.life.update(dt, g); this.folk.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g); this.advise(g, dt * this.speed); this.graze(g);
       if (now - this.savedAt > 60000) this.autosave();
-      if (g.over && !this.ended) { this.ended = true; this.finish(); }
     }
+    if (!this.paused && g.over && !this.ended) { this.ended = true; this.finish(); } // outside: a button of the battle may end it between two steps
     this.input.update(dt);
     this.ui.update(dt); this.leaders.update(g, dt); this.tidings.rest(this);
     this.renderer.draw(g, this.view, this.paused ? 1 : this.acc / STEP, dt);
