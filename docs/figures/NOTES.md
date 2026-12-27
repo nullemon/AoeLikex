@@ -98,3 +98,15 @@ Not liked by the artist: King Mahipala's crown is small at the size of the game;
 
 Known: the names and what they did (`docs/places/vellore.md`, `lastride.md`). Guessed (ours): every face, dress and colour. No ox is used.
 Not liked by the artist: the dark skins of Abdullah Khan and Bahirji Naik leave little of the face at the size of the game; Bahirji's cloak hides his coat from behind.
+
+## Leaders who were played by an ordinary soldier's picture. Dress: `tools/blender/standins.py`; list and places: `tools/jobs/mends/standins.md`
+
+| key | who | sheet | needs |
+|---|---|---|---|
+| `husainmirza` | Muhammad Husain Mirza, mounted: gold plates, gold helmet, pale horse | `husainmirza.png` | own unit in `standins.patch`; `die` shows `hurt` |
+| `chhatrasal` | Maharaja Chhatrasal on foot, 78 years old: long white coat, flat orange turban, white beard, sword, dark shield with brass knobs | `chhatrasal.png` | the unit was there already; `die` shows `hurt` |
+| `ikhtiyar` | Ikhtiyar-ul-Mulk, mounted | `ikhtiyar.png` | as `husainmirza` |
+| `shahbazkhan` | Shahbaz Khan, mounted: green coat, white turban with a dark plume, full beard, brown horse | `shahbazkhan.png` | as `husainmirza` |
+| `jalaluddin` | Sultan Jalaluddin Khalji, mounted, about 70: dark blue coat, brown cloak, white turban and beard, white horse | `jalaluddin.png` | as `husainmirza` |
+
+Known: the names and where they fought. Guessed (ours): every face, dress and colour. No picture from their lifetime was seen. Portraits: `tools/blender/busts.py`.
