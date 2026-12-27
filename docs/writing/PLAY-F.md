@@ -82,6 +82,6 @@ Why the numbers differed: `full.mjs` lets the slow hand at Udayagiri press the t
 
 `tools/jobs/mends/udayagiri_slow.patch` puts the plan "buttons" into the practice player and into the table SLOW. Nothing in the game is changed. Udayagiri, Medium, slow hand: 8 of 9 (before 1 of 3); Easy 3 of 3; "buttons" with a quick hand on Hard 3 of 3; doing nothing loses on Easy and Medium, and the bad plans still lose. A slow player who does not use the buttons still loses often.
 
-Slow hand, Medium, seeds 1 2 3, `village.mjs`: on the release alone Baz Bahadur, Dholpur, Bayana, Khanwa and Raichur 3 of 3. With both patches Baz Bahadur, Dholpur, Bayana, Raichur, The Stone and Udayagiri 3 of 3, Khanwa 2 of 3.
+Slow hand, Medium, seeds 1 2 3, `village.mjs`: on the release alone Baz Bahadur, Dholpur, Bayana, Khanwa and Raichur 3 of 3. With both patches Baz Bahadur, Dholpur, Bayana, Raichur, The Stone and Udayagiri 3 of 3, Khanwa 2 of 3 (5 of 6 over seeds 1 to 6).
 
 `played.mjs` has one fault on 64cf6d4 without any of these patches: The Pass on Easy is not lost without an order within 116 seconds.
