@@ -191,3 +191,110 @@ Sections are added after each battle. The worst things stand first in each.
 ![](by-hand/palkhed_0053.jpg) ![](by-hand/palkhed_0051.jpg)
 ![](by-hand/palkhed_0046.jpg) ![](by-hand/palkhed_0060.jpg)
 
+
+---
+
+# By hand, Version 75, as somebody who sees it for the first time (queue entry 30)
+
+**Game:** `29ea290` (Version 75) as it is. **By:** Teaser shots recording (the station), one player, 27 December.
+
+**How.** The real page in a hidden, silent Chrome of 1600 x 900, played with the mouse (now and then Escape). Commands of the game were only read, never called. I look at a picture, think, then click; the game stood still while I thought. After the first minute the battles ran at "very fast". So nothing here says whether a battle can be won, and "too quick" weighs less than it sounds. The processor was fully loaded by other tests, so nothing here measures smoothness.
+
+| Played | Level | End |
+|---|---|---|
+| First Steps | - | done, all 11 tasks, 4:13 |
+| Rani Durgavati, Sultan Baz Bahadur | Medium | lost, 6:45 |
+| Maharana Pratap, Dewair | Medium | army gone at 6:25, given up at 7:31 |
+| Chhatrapati Shivaji Maharaj, Purandar | Medium | lost, 10:01 |
+| Single Player, all "Random" (Avanti against Chedi) | Medium | **won, 29:21** |
+
+Checked in the code of **Version 76** (`6e9edd8`), not played: which of these are mended already. It stands with each.
+
+## The ten worst
+
+**1. The Army button takes the Rani away from her men, and that loses the battle.** (Durgavati)
+"Army" leaves her out "to stay out of danger" (first picture). But without her at the pass the men lose heart and go home: 67 became 41 in 19 seconds (second picture), and who goes home counts as lost. There is one line, "The men at the pass look round for the Rani", while everything else happens too. The advice at the end speaks only of the high ground, not of her. The map says "Good to begin with" beside this chapter. *Version 76: still so; only a Rani inside a building no longer counts as away.* Idea: in this battle let "Army" take her along, or name her in the task: "The Rani must stand at the pass".
+
+![](by-hand/new_durgavati_1.jpg) ![](by-hand/new_durgavati_2.jpg)
+
+**2. The buttons for the stones cannot be seen at the moment they are needed.** (Purandar)
+20 soldiers stand on the second bend, its ring is red, and there is no button (picture). Whenever a number in the list changes, the buttons are built anew and fade in from nothing: `animation: come .3s steps(4) both` in `css/game.css:99`. While the enemy marched through the bend, 26 of 32 looks found them not fully visible, 15 of these found nothing at all (at "very fast"; at normal speed numbers change less often). *Version 76: still so.* Idea: play the animation only when the button is new, not at every number.
+
+![](by-hand/new_purandar_1.jpg)
+
+**3. The whole army is gone, and the game says nothing.** (Dewair)
+30 men fell in about 70 game seconds. No message came, and nothing said that one can train new ones. A minute later the task still read "Send riders to its beacon first", while that beacon was burning, with 1010 food in store (picture). In Single Player the same moment is excellent: "Your army before Chedi is beaten, nobody of 16 is left. Gather a larger army before the next march". The reason: that whole part (`army` in `js/tidings.js`, line 83: `if (g.mission || …) return`) is switched off in battles. So are its other hints: nobody gathers stone or gold, much wood and little food, your soldiers strike a building and do not fight back. *Version 76: still so.* Idea: let the beaten army, at least, be told in battles too.
+
+![](by-hand/new_dewair_1.jpg)
+
+**4. Food runs out, and nobody calls.** (Single Player)
+At 10:38 the last grove was empty. It stood only in the News: "No more food is near. 6 villagers have gone to other work: stone and wood" (first picture). The words "Rice Fields give more food" are left out when 600 or more are in store at that moment; I had 630. Two minutes later I had 149 and nobody was bringing food. The first message came at about 16:00, and it names the Market, not the fields (second picture). *Version 76: with less than 600 the player is now called, but with 600 or more it is still only the News, without the fields.* Idea: call when nobody brings food and the store falls below 300.
+
+![](by-hand/new_single_1.jpg) ![](by-hand/new_single_2.jpg)
+
+**5. First Steps: "the tree in the ring" is not on the screen.**
+The task speaks of a ring that one does not see (first picture). "Show me where" would help, but it is at the very bottom, below "End the lesson". When one gets there, the ring is half hidden in a thicket (second picture). The ring for the march later is half hidden, too.
+
+![](by-hand/new_steps_1.jpg) ![](by-hand/new_steps_2.jpg)
+
+**6. The valley is awake before one has understood how it works.** (Dewair)
+Riders must stand at the beacon first. I had put them there; then "Army", the obvious button for the attack, took them away again (first picture). After the first post a messenger rides off: "Catch him!" Eight game seconds later the second post was awake (second picture), and within a minute the whole valley. Idea: riders at a beacon stay there when "Army" is pressed.
+
+![](by-hand/new_dewair_2.jpg) ![](by-hand/new_dewair_3.jpg)
+
+**7. The first hint does nothing for four minutes.** (Durgavati)
+"Visit the villages with the Rani's elephant to gather men" stands there from the beginning (first picture). She stood in the village from 0:30 to 4:50 and nothing happened. It counts only after "The army is ready" is pressed (second picture). Nothing says so.
+
+![](by-hand/new_durgavati_3.jpg) ![](by-hand/new_durgavati_4.jpg)
+
+**8. Too much at once, and the buttons move away under the hand.** (Purandar)
+When the battle begins, about 13 lines and 2 buttons appear together (first picture). "One heap has nobody beside it" does not say which one. The buttons slide down or up with every line that comes or goes: 23 pixels between the second picture and my click were enough to roll the wrong heap down an empty path. It asks nothing even with "0 there", and there is only one heap for each bend.
+
+![](by-hand/new_purandar_2.jpg) ![](by-hand/new_purandar_3.jpg)
+
+**9. The hunt for the last houses.** (Single Player)
+The match was decided at 21:05, when the hall of Chedi fell; it ended at 29:21. Chedi went on building, even a whole new hall (first picture). The number went from 1 up to 3 and down to 2 (second picture). The rings on the small map and the count help much, but eight minutes of it are dull. *Version 76 has a rule for it: a kingdom without a hall and with 8 people or fewer asks for peace. Not played by hand.*
+
+![](by-hand/new_single_3.jpg) ![](by-hand/new_single_4.jpg)
+
+**10. After the bell nobody says that the danger is over.** (Single Player)
+The bell is strong: 16 villagers in the hall, all attackers dead. But then they sit there, no goods come in (from 11:06 to 11:35 not one), Idle shows 0, and only the button "Come out" shines, and only if one chooses the hall (picture). Idea: "The enemy is gone. Let the villagers come out", with the button.
+
+![](by-hand/new_single_5.jpg)
+
+## Smaller things
+
+**Everywhere**
+- The title page does not say where a beginner starts. "First Steps" is only at the bottom of "How to Play".
+- After buying an improvement, the buttons beside it change places. Where "On foot 15% tougher" was, "Gather point" is now.
+- "Point at the map to set where new units gather" sounds like an order; it comes just from choosing the hall. A flag set a little beside a grove leaves new villagers idle beside the fruit.
+- "Demolish" stands beside the soldiers one trains. Three spearmen have 16 order buttons; a villager in the first age has 22, ten of them grey.
+- "Keep Shivaji Maharaj safe (101%)" after buying Quilted Coats (`js/missions/kit.js`, `health`: rounded up). *Version 76: still so.*
+- Names of places shine through messages and the task list ("Pass", in Durgavati's battle).
+- The task list covers buildings just put up at the left edge (Dewair).
+
+**First Steps:** about 45 seconds of waiting for wood; "Show me where" drops the building one has just chosen; "Choose a villager first" does not say what for; the hall's circle of reach lies beside the golden ring and looks like it.
+
+**Durgavati:** the picture below left chooses the Rani but does not show her, the one at the top right does. Villagers who join "will work for the army" but stand idle to the end. The same story is told on the map page and again on the story page. The history came before the word "Defeat" (*mended in Version 76*). "At most 60" of 66 go at once (*better in Version 76: the next press takes the others*).
+
+**Dewair:** Bhamashah goes into the fight with "Army" and is wounded, while the two leaders are spared. "Leaves the cart" is said when the cart is gone.
+
+**Purandar:** "a white ring marks its bend", but the ring is golden. New men stay beside the barracks while the Maharaj fights at the gate; 1550 food lay unused at the end.
+
+**Single Player:** in the box at the top the line "Medium: The usual start, and a rival who grows as you do" is cut through the middle by the tile "Random land" (picture). New soldiers come out one at a time straight in front of the attackers: "nobody of 6 is left". Seven stone workers build a field, one farms it, the others go for wood and none back to the stone. The last page says Chedi raised 28 buildings and lost 45 (*mended in Version 76: building sites no longer count*).
+
+![](by-hand/new_single_6.jpg)
+
+**Once, not again:** the page stood still for 95 seconds around the press on "The army is ready" in Dewair. Measured again in a page of its own, the longest pause was 0.3 seconds. The laptop was fully loaded.
+
+## What is good and should stay
+
+- **Single Player tells one what to do better than any battle:** where the enemy lives, when he trains, when he comes, why a march failed, "Strike now, before its villagers build it again", how many houses are left. The next age says what is missing for it. I lost 16 men, understood why, and won. It is the pattern for the battles.
+- Reasons for every place where one cannot build ("Nobody has been there yet. Send somebody to look first").
+- The News with times and an eye that leads there. The small table "Food 5, Wood 16" when nothing is chosen.
+- The market: prices, and that each sale makes it cheaper, understood at once.
+- The stones of Purandar, when they do roll: 17 men swept away, the best moment of all five games.
+- "Begin now, 17:07 early?", the bars for the beacon and for the weapons, the wounded leader with "Go inside".
+- Purandar's end says at once why: "Too few men were left to close it".
+
+**Not done:** normal speed for the battles, other window sizes, a touch screen, sound.
