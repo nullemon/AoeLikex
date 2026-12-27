@@ -8,6 +8,7 @@ import hill from '../lands/panhala1673.js';
 const M = hill.marks, FOOT = tiles(M.Foot), TOP = tiles(M.Top), GATE = tiles(M.Gate), INSIDE = tiles(M.Inside), HALL = tiles(M.Fort), OUT = tiles(M.Annaji);
 const HAND = 2.6, DAWN = 720; // seconds for the next man on the rock; until morning
 const SOUND = 12.5, APART = 9, SIDES = 3, BREATH = 48, MOVE = 5, NARROW = { easy: 30, standard: 24, hard: 15 }; // how far a trumpet frightens; closer together two sound like one; on so many sides it must sound; seconds until they can blow again; so far they must go before the next sound; so many get out of the gate at a time
+const dawn = (g) => (g.difficulty === 'easy' ? DAWN + 300 : DAWN); // on Easy the night is longer
 const COUNT = { easy: 190, standard: 135, hard: 62 }; // so long after the last trumpet those at the gate stay frightened
 const WARY = { easy: 20, standard: 16, hard: 3 }; // seconds a watchman looks before he cries out
 // First light at the gate. That those who had run out saw how few had come, turned back and had to be held off until Annaji Datto was up, is ours.
@@ -48,6 +49,7 @@ export const panhala1673 = {
     g.task.n = soldiers(g, 1).length; mapped(g); hillstone(g); homes(g, [['storehouse', 40, 49], ['cistern', 54, 67], ['house', 60, 47], ['house', 66, 55]], 1);
   },
   sounds: ['tutari'],
+  village: { guard: 0.6, keep: ['trumpeter'], most: 90, comes: 'The night of the climb', near: 'The rock is dark and the fort is going to sleep. One minute more.', here: 'It is dark enough. To the rock!', raises: { town: ['villager'], barracks: ['mavala'] } },
   night: (g) => (g.task.won ? 0.2 : 0.5),
   lights: (g) => [...g.ents.filter((e) => !e.dead && (e.lit || e.type === 'town')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'beacon' ? 3.6 : 2.6 })), ...mine(g, 1).filter((u) => u.lamp).map((u) => ({ x: u.x, y: u.y, r: 2.4 }))],
 
@@ -121,7 +123,7 @@ export const panhala1673 = {
       if (!w && !back.length && !T.won) { T.won = g.time; for (const u of foes) { u.fled = true; u.order = null; } for (const e of g.ents) if (!e.dead && (e.type === 'gate_x' || e.type === 'wall')) { g.stand(e, false); e.owner = 0; g.stand(e, true); } say(g, 'They have gone down the hill for good. The main force is at the gate.'); for (const u of put(g, 'mavala', 0, OUT.x, OUT.y + 1, 10, 3)) { u.up = 1; g.cmdMove([u], INSIDE.x, INSIDE.y - 2, false); } }
       else if (T.won && g.time > T.won + 11) { g.over = 'victory'; return; }
       if (us.length < 4) { T.end = 'counted'; g.over = 'defeat'; }
-    } else if (us.length < 4) { T.end = 'counted'; g.over = 'defeat'; } else if (g.time > DAWN) { T.end = 'dawn'; g.over = 'defeat'; }
+    } else if (us.length < 4) { T.end = 'counted'; g.over = 'defeat'; } else if (g.time > dawn(g)) { T.end = 'dawn'; g.over = 'defeat'; }
   },
 
   tasks(g) {
@@ -144,7 +146,7 @@ export const panhala1673 = {
     const scared = n('gate') + n('runs'); const left = Math.max(0, COUNT[g.difficulty] - (g.time - Math.max(T.blown, (g.difficulty !== 'hard' && T.duel) || 0))); if (scared) out.push({ text: `${scared} in fear at the gate. ${K ? 'Then sound' : 'Sound'} there within ${clock(left)}, or they come back`, bar: left / COUNT[g.difficulty], bad: left < 30 });
     out.push({ text: `Kondaji Farzand${health(A)}`, bar: A ? A.hp / A.maxHp : 0 }); return out;
   },
-  risks: (g) => [alive('Kondaji Farzand', mine(g, 0, 'kondaji')[0]), atLeast(soldiers(g, 0).length, 4), !g.task.gate && until('Morning', DAWN - g.time, true)],
+  risks: (g) => [alive('Kondaji Farzand', mine(g, 0, 'kondaji')[0]), atLeast(soldiers(g, 0).length, 4), !g.task.gate && until('Morning', dawn(g) - g.time, true)],
   // On the ground: round every trumpeter how far he is heard (red: he would frighten nobody now), close round him the room he needs to himself (two that touch are too near: red), and where he sounded last a red ring that he must leave.
   rings: (g) => { const T = g.task, list = horns(g), ok = good(list); if (T.gate && !T.won) return [{ x: INSIDE.x, y: INSIDE.y, r: 5, name: 'Hold the gate' }]; if (T.won || !list.length) return []; return [...list.map((u) => ({ x: u.x, y: u.y, r: SOUND, bad: !!T.calls && !ok.includes(u) })), ...list.map((u) => ({ x: u.x, y: u.y, r: APART / 2, bad: list.some((v) => v !== u && far(u, v) < APART), small: 1 })), ...list.filter((u) => !fresh(u)).map((u) => ({ x: u.from.x, y: u.from.y, r: MOVE, bad: true, small: 1, name: 'Old spot' })), ...mine(g, 0).filter((u) => !T.alarm && T.who === u.id).map((u) => ({ x: u.x, y: u.y, r: 1.6, bad: true, name: 'Seen here' })), ...(T.alarm || T.calls || T.up < 4 ? [] : dangers(g)), ...(!T.alarm && !T.calls && ok.length ? WARDS.map(tiles).filter((p) => !ok.some((h) => far(h, p) < SOUND - 1.5)).map((p) => ({ x: p.x, y: p.y, r: 2.5, bad: true, small: 1, name: 'Not heard here' })) : []), ...(mine(g, 1).some((u) => u.is === 'gate' || u.is === 'runs') ? [{ x: INSIDE.x, y: INSIDE.y, r: 4, name: 'The gate' }] : []), ...mine(g, 1, 'killedar').filter(() => T.alarm).map((u) => ({ x: u.x, y: u.y, r: 1.6, bad: true, name: 'The commander' }))]; },
 

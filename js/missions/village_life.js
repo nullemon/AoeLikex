@@ -30,7 +30,7 @@ const door = (hall) => ({ x: hall.x + 3, y: hall.y + (hall.h || hall.size || 4) 
 
 // Who comes, under his own name: the same figure as others, so the name is given again after a game is loaded.
 const named = new Map(), NAMES = {
-  trader: ['Trader', 'He travels with a loaded cart and changes goods. He is nobody’s enemy.'], family: ['Homeless Villager', 'His village is burnt. He looks for a house and for work.'],
+  trader: ['Trader', 'He travels with a loaded bullock and changes goods. He is nobody’s enemy.'], family: ['Homeless Villager', 'His village is burnt. He looks for a house and for work.'],
   hunter: ['Hunter', 'He knows every path of this country.'], master: ['Old Master Smith', 'He has made weapons for forty years. As long as he is here, soldiers are ready sooner.'], free: ['Volunteer', 'He would like to fight for this village. He is hungry.'],
 };
 const dress = (u) => { const N = NAMES[u.guest]; if (!N || u.def.name === N[0]) return; if (!named.has(u.guest + u.type)) named.set(u.guest + u.type, { ...UNITS[u.type], name: N[0], brief: N[1].split('. ')[0].replace(/\.?$/, '.'), desc: N[1] }); u.def = named.get(u.guest + u.type); };
@@ -40,9 +40,9 @@ const walk = (g, us, to) => us.forEach((u, k) => g.cmdMove([u], to.x + (k % 2) *
 
 const DOES = {
   trader: { can: () => true,
-    start(g, E) { const [a, b] = [come(g, E, 'trader', 'traveller', E.at, 2), come(g, E, 'trader', 'tradecart', E.at, 1)]; walk(g, [...a, ...b], E.to); say(g, 'A trader with a loaded cart is coming to the village. He changes goods at a good price.', false, E.at); },
+    start(g, E) { walk(g, come(g, E, 'trader', 'trader', E.at, 1), E.to); say(g, 'A trader with a loaded bullock is coming to the village. He changes goods at a good price.', false, E.at); },
     acts(g, E) { const o = offer(g, E); return o ? [{ key: 'life:deal', label: `Give ${LOT} ${word(o.give)} for ${o.n} ${word(o.get)}` }] : []; },
-    act(g, E) { const o = offer(g, E); if (!o) return; const p = g.players[0]; p.res[o.give] -= LOT; p.res[o.get] += o.n; E.deals = (E.deals || 0) + 1; if (E.deals >= DEALS) { say(g, 'The trader has nothing more to give, and drives on.', false, E.to); E.until = g.time; } },
+    act(g, E) { const o = offer(g, E); if (!o) return; const p = g.players[0]; p.res[o.give] -= LOT; p.res[o.get] += o.n; E.deals = (E.deals || 0) + 1; if (E.deals >= DEALS) { say(g, 'The trader has nothing more to give, and goes on.', false, E.to); E.until = g.time; } },
   },
   shelter: { can: () => true,
     start(g, E) { E.n = 2 + Math.floor(luck(g, E.k + 31) * 2); walk(g, come(g, E, 'family', 'traveller', E.at, E.n), E.to); say(g, `${many(E.n)} villagers whose homes were burnt ask for shelter. They stay if there is room in the houses.`, false, E.at); },
@@ -55,10 +55,10 @@ const DOES = {
   hunter: { can: () => true,
     start(g, E) { const p = g.players[0], gold = p.res.iron < p.res.food * 0.6; E.kind = gold ? 'iron' : 'berry'; const at = E.at, map = g.map; let n = 0; for (let r = 0; r < 7 && n < SHOWN; r++) for (let j = -r; j <= r && n < SHOWN; j++) for (let i = -r; i <= r && n < SHOWN; i++) { const x = Math.floor(at.x) + i, y = Math.floor(at.y) + j; if (Math.max(Math.abs(i), Math.abs(j)) === r && map.inside(x, y) && map.areaFree(x, y, 1) && map.passable(x, y) && !g.ents.some((e) => e.kind === 'unit' && !e.dead && Math.floor(e.x) === x && Math.floor(e.y) === y)) { g.addNode(E.kind, x, y); n++; } }
       const N = map.size; for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (map.inside(Math.floor(at.x) + i, Math.floor(at.y) + j)) p.explored[(Math.floor(at.y) + j) * N + Math.floor(at.x) + i] = 1;
-      come(g, E, 'hunter', 'traveller', at, 1); ping(g, at); say(g, gold ? 'A hunter has found gold in the ground. He shows the place.' : 'A hunter knows a grove full of fruit. He shows the place.', false, at); }, wide: 15,
+      come(g, E, 'hunter', 'hunter', at, 1); ping(g, at); say(g, gold ? 'A hunter has found gold in the ground. He shows the place.' : 'A hunter knows a grove full of fruit. He shows the place.', false, at); }, wide: 15,
   },
   master: { can: (g) => yards(g).length > 0,
-    start(g, E) { const b = yards(g)[0], to = { x: b.x, y: b.y + (b.h || b.size || 3) / 2 + 1 }; walk(g, come(g, E, 'master', 'traveller', E.at, 1), to); g.task.life.swift = g.time + STAY.master; say(g, 'An old master smith stays for three minutes. Soldiers are ready sooner as long as he is here.', false, to); },
+    start(g, E) { const b = yards(g)[0], to = { x: b.x, y: b.y + (b.h || b.size || 3) / 2 + 1 }; walk(g, come(g, E, 'master', 'mastersmith', E.at, 1), to); g.task.life.swift = g.time + STAY.master; say(g, 'An old master smith stays for three minutes. Soldiers are ready sooner as long as he is here.', false, to); },
   },
   volunteers: { can: (g) => g.players[0].res.food >= MEAL,
     start(g, E) { const all = g.mission.raises || {}, b = yards(g).find((q) => (all[q.type] || []).length || q.type === 'barracks'); E.type = Object.entries(all).filter(([k]) => k !== 'town' && k !== 'camp').flatMap(([, l]) => l).find((t) => UNITS[t] && UNITS[t].cls === 'inf' && !UNITS[t].hero && !UNITS[t].unarmed) || 'spearman'; walk(g, come(g, E, 'free', 'traveller', E.at, MEN), E.to); say(g, `${many(MEN)} young men would like to fight for the village. They are hungry.`, false, E.at); },

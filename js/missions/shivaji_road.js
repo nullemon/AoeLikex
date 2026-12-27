@@ -9,13 +9,13 @@ const WAY = plain.road('train'), LEN = [0]; for (let k = 1; k < WAY.length; k++)
 const along = (s, d = 0) => { let k = 1; while (k < WAY.length - 1 && LEN[k] < s) k++; const [a, b] = WAY[k - 1], [x, y] = WAY[k], l = LEN[k] - LEN[k - 1] || 1, t = (s - LEN[k - 1]) / l, ux = (x - a) / l, uy = (y - b) / l; return { x: O + a + (x - a) * t + uy * d, y: O + b + (y - b) * t - ux * d }; };
 const reach = (mark) => { let best = 0, bd = 1e9; for (let s = 0; s < LEN[LEN.length - 1]; s++) { const p = along(s), d = Math.hypot(p.x - O - mark[0], p.y - O - mark[1]); if (d < bd) { bd = d; best = s; } } return best; };
 const M = plain.marks, HILLS = reach(M.Pass) + 3, GUNS = tiles(M.Guns), EAST = tiles(M.East), NORTH = tiles(M.Northeast);
-const LOADS = 30, NEED = 20, PART = 10, LONG = 11.5, PACE = 0.42, BESIDE = 4, CLOSE = 9; // loads in all, to be brought home, in each part; length of a part; how fast it walks; so many riders within so many tiles make it go
+const LOADS = 30, NEED = 20, PART = 10, LONG = 11.5, PACE = 0.36, BESIDE = 4, CLOSE = 9; // loads in all, to be brought home, in each part; length of a part; how fast it walks; so many riders within so many tiles make it go
 const WEARY = 0.68; // they have marched all night
 const TURN = { easy: 0.5, standard: 0.4, hard: 0.38 }; // when so little of a band is left, it rides home
 const LATER = { easy: 1.35, standard: 1.15, hard: 0.95 }, GRIP = { easy: 8, standard: 5, hard: 3 }; // how much later they come; so many seconds alone with a load, and it is theirs
 const NARROW = 0.25; // the second half: in the pass only two loads go side by side, and slowly
 const STAND = { mughalhorse: 15, mughalbow: 5, spearman: 5 }, COMING = 13, FRESH = 18; // whom Daud Khan still has at noon; after so many loads are through he comes; so many riders come back from the hills
-const EVENING = 1020; // seconds: by then all of Daud Khan's men have come up
+const EVENING = 1200; // seconds: by then all of Daud Khan's men have come up
 const NAME = ['The front of the train', 'The middle of the train', 'The end of the train'];
 // Who comes, and when: at which part of the train, from where. The first is the young officer who does not wait.
 const BANDS = [
@@ -32,6 +32,8 @@ export const dindori = {
   story: '<b>Shivaji Maharaj</b> was on his way home from Surat. For three days his men had plundered that rich port, and nearly half the town had burned. The people there did not forget it, and it was nothing to be proud of. But the treasure would pay for his forts. Now it moved slowly through open country. Behind him <b>Daud Khan</b> had marched all night to catch him. Daud Khan had good guns, but his men were tired and scattered. Keep him busy until the last load is in the hills.',
   hint: 'Keep your riders close to the pack train and leave the enemy’s gun camp alone.',
   truth: '<b>What happened near Dindori:</b> the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its thirty loads is our own picture.',
+
+  village: { guard: 0.6, keep: ['packload'], most: 100, foe: 'Daud Khan', raises: { town: ['villager'], barracks: ['mavala'], range: ['archer'], stable: ['marathahorse'] } },
 
   setup(g) {
     begin(g, { s: [LONG * 3 + 1, LONG * 2 + 0.5, LONG], moves: [0, 0, 0], n: 0, next: 0, safe: 0, lost: 0, said: 0 }); know(g, (x, y) => plain.open(x, y) / 2);

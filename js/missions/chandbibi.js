@@ -30,7 +30,7 @@ const blow = (g, x, y) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + 
 
 export const ahmednagar = {
   names: ['Ahmadnagar', 'Mughals'], flags: ['ahmadnagar', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
-  village: { hall: 'own', folk: [], guard: 0.6, most: 90, foe: 'The storming party', raises: { town: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], range: ['archer'] } },
+  village: { hall: 'own', folk: [], guard: 0.6, most: 90, foe: 'The storming party', camp: { at: [118, 47], name: 'the camp of Prince Murad' }, raises: { town: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], range: ['archer'] } },
   land: plain.with({ woods: 'plains', wells: 0, starts: [[65, 57], [92, 54]], sights: [['well', 59.5, 56.5], ['well', 69.5, 51.5], ['well', 70.5, 61.5], ['well', 61.5, 64.5], ['cart', 88.5, 60.5], ['cart', 95.5, 49.5], ['haystack', 93.5, 61.5]] }),
   story: 'Ahmadnagar had too many kings. Four parties each wanted a different one, and one of them had called in the Mughal army. Now it lay around the fort, under Prince Murad, and the man who had called it wished that he had not. <b>Sultana Chand Bibi</b> held the fort. She had once ruled Bijapur for a king who was too young, and now she held Ahmadnagar for a small boy, her brother’s grandson. The enemy was digging under the wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap.',
   hint: 'Gather, build and train soldiers first. Find the mines before they go off, then hold the gap while the masons build.',
@@ -77,8 +77,8 @@ export const ahmednagar = {
     // ---- the night
     const t = g.time - T.t1, by = far(C, GAP) < NEAR; T.away = by ? 0 : T.away + dt;
     if (T.scared && by) { T.scared = 0; cheer(g, 0.25); say(g, 'The Sultana is standing in the gap. Those who had fled are coming back.'); for (const u of own) if (u !== C && !u.order) g.cmdMove([u], COURT.x - 1 + (u.id % 3), COURT.y - 3 + (u.id % 7), true); }
-    if (!T.scared && T.away > 12 && !T.lone) { T.lone = 1; say(g, 'The men in the gap look round for the Sultana.', true); } if (by) T.lone = 0;
-    for (const u of own) if (u !== C) wear(u, T.scared || T.lone ? like(u.type, 'low', (d) => ({ atk: d.atk * 0.6 })) : far(u, C) < 10 ? like(u.type, 'high', (d) => ({ atk: d.atk * 1.2, armor: (d.armor || 0) + 1 })) : UNITS[u.type]);
+    if (C.housed) T.lone = 0; else if (!T.scared && T.away > 12 && !T.lone) { T.lone = 1; say(g, 'The men in the gap look round for the Sultana.', true); } if (by) T.lone = 0;
+    for (const u of own) if (u !== C) wear(u, T.scared || T.lone ? like(u.type, 'low', (d) => ({ atk: d.atk * 0.6 })) : C.housed && T.away > 12 ? like(u.type, 'safe', (d) => ({ atk: d.atk * 0.88 })) : far(u, C) < 10 ? like(u.type, 'high', (d) => ({ atk: d.atk * 1.2, armor: (d.armor || 0) + 1 })) : UNITS[u.type]);
 
     // the masons: one piece after another, and only where nobody stands
     const at = (c) => g.byId.get(g.map.occ[g.map.idx(O + c[0], O + c[1])]), up = T.cells.filter((c) => { const b = at(c); return b && b.type === 'wall' && b.built; }), begun = T.cells.map(at).filter((b) => b && b.type === 'wall' && !b.built);

@@ -47,7 +47,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
   run(g, 60, each); ok('open match: with nothing of the kind near he waits without work', !v.order); ok('open match: and the player is told once, quietly', told === 1, `${told} notices`);
 }
 { // 6. whoever gives no order does not win: at Chittor the masons wait for the player's word (the practice players' "idle" plans measure the whole battle: 0 of 6 on each level, also at Ranthambore, where only men who were sent carry torches)
-  await summon('chittor'); const g = begun(new Game({ seed: 3, difficulty: 'standard', mission: 'chittor' })); run(g, 84); const masons = men(g, 0).filter((u) => u.type === 'villager'), open = g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead && !e.built);
+  await summon('chittor'); const g = begun(new Game({ seed: 3, difficulty: 'standard', mission: 'chittor' })); run(g, 84); const masons = men(g, 0).filter((u) => u.mason) /* the village's own villagers are not masons */, open = g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead && !e.built);
   ok('Chittor: a piece of wall is open in the first night', open.length > 0, `${open.length} pieces`); ok('Chittor: without a word the masons wait', !g.task.sent && masons.every((u) => !u.order || u.order.t !== 'build')); ok('Chittor: the panel says so', /masons wait/.test(lines(g)));
   if (open.length) { g.cmdBuild(masons.slice(0, 1), open[0]); run(g, 3); ok('Chittor: one mason sent, and all go to work', !!g.task.sent && masons.filter((u) => u.order && u.order.t === 'build').length === masons.length, `${masons.filter((u) => u.order && u.order.t === 'build').length} of ${masons.length} at work`); }
 }

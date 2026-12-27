@@ -4,7 +4,7 @@ import JAVLI from '../../js/lands/pratapgad.js';
 import TABLE from '../../js/lands/panhala.js';
 import GORGE from '../../js/lands/pavankhind.js';
 import HILL from '../../js/lands/purandar.js';
-import { withVillage } from './village_play.mjs';
+import { withVillage, waiting, econ } from './village_play.mjs';
 export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'], pune: ['quiet'], umberkhind: ['trap'], sinhagad: ['gate'], dindori: ['three'], salher: ['lure'], panhala1673: ['sound'], umrani: ['truce', 'sunset', 'whole'], ponda: ['both', 'north'], vellore: ['two'], lastride: ['lure'] }, BAD = { lastride: ['idle', 'fight', 'light', 'road'], vellore: ['idle', 'camp'], ponda: ['idle', 'ladders', 'road'], umrani: ['idle', 'camp', 'mute'], purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'], pune: ['idle', 'cruel', 'rush'], umberkhind: ['idle', 'charge', 'early'], sinhagad: ['idle', 'fort'], dindori: ['idle', 'front', 'guns'], salher: ['idle', 'charge', 'foot'], panhala1673: ['idle', 'fight', 'together'] };
 import { O } from '../../js/missions/kit.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = ([x, y]) => ({ x: x + O, y: y + O });
@@ -314,3 +314,9 @@ PLAY.purandar1665 = withVillage(PLAY.purandar1665, { build: ['barracks', 'range'
 PLAY.salher = withVillage(PLAY.salher, { build: ['stable', 'barracks', 'range'], train: { marathahorse: 3, mavala: 4, archer: 2 }, villagers: 12 }); // opens with a village
 PLAY.umrani = withVillage(PLAY.umrani, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
 PLAY.ponda = withVillage(PLAY.ponda, { build: ['barracks', 'range', 'stable'], train: { mavala: 4, archer: 2, marathahorse: 2 }, villagers: 12 }); // opens with a village
+PLAY.dindori = withVillage(PLAY.dindori, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
+PLAY.panhala1673 = withVillage(PLAY.panhala1673, { build: ['barracks', 'barracks'], train: { mavala: 1 }, villagers: 12 }); // opens with a village
+{ // vellore keeps its own villagers beside the camp: until the siege begins the new village gathers, builds and trains; then it only trains, and the old plan has everybody
+  const old = PLAY.vellore, plan = { build: ['barracks', 'range'], train: { mavala: 3, archer: 2 }, villagers: 12 };
+  PLAY.vellore = (g, mode, me) => { if (mode === 'idle') return; if (waiting(g)) return econ(g, plan); econ(g, { ...plan, folk: false }); const C = file.vellore.places.CAMP; for (const u of me) if (u.type === 'villager') u.sieger ??= Math.hypot(u.x - C.x, u.y - C.y) < 30 ? 1 : 0; const real = g.time; g.time = real - g.task.village.t0; g.inBattle = true; try { old(g, mode, me.filter((u) => u.type !== 'villager' || u.sieger)); } finally { g.time = real; g.inBattle = false; } };
+}

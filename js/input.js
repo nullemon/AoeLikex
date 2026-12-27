@@ -134,7 +134,13 @@ export class Input {
     if (!quiet) this.app.ui.toast(this.most(Math.max(0, room), men.length), 'bad', 6000);
     return list.filter((e) => !own(e) || keep.has(e));
   }
+  // Of a troop the leader with whom the battle is lost is left out, however it was chosen (box, number, picture). Clicked alone, also with Shift, the leader is chosen.
+  troop(list) {
+    const g = this.game, own = g.mission ? list.filter((e) => e.kind === 'unit' && e.owner === 0) : [], chief = own.filter((e) => g.ruler(e)); if (!chief.length || chief.length === own.length) return list;
+    this.app.apart(chief[0]); return list.filter((e) => !chief.includes(e));
+  }
   setSelection(list, add) {
+    list = this.troop(list);
     if (list.some((e) => e.housed)) { const out = list.filter((e) => !e.housed); list = out.length || add ? out : [...new Set(list.map((e) => this.game.byId.get(e.housed)))].filter(Boolean).slice(0, 1); } // who is inside is chosen with his house: there stands the button that brings him out
     const s = this.view.selected; list = this.few(list, add);
     this.view.gather = false; this.view.mode = null; this.view.drawFront = false; this.view.placing = null; // the plan of a house belongs to those who were chosen before
@@ -230,7 +236,7 @@ export class Input {
         if (sx >= b.x0 && sx <= b.x1 && sy - 12 * R.cam.zoom >= b.y0 - 14 && sy - 12 * R.cam.zoom <= b.y1 + 14) list.push(o);
       }
       v.box = null;
-      const men = list.filter((e) => !this.game.ruler(e) && e.type !== 'villager'), chief = men.length && list.find((e) => this.game.ruler(e)); if (chief) { list.splice(0, list.length, ...list.filter((e) => e !== chief)); this.app.stays(chief); } // a box round the army leaves the main character out, as the Army button does; a box round the leader alone takes the leader
+      const men = list.filter((e) => !this.game.ruler(e) && e.type !== 'villager'), chief = men.length && list.find((e) => this.game.ruler(e)); if (chief) { list.splice(0, list.length, ...list.filter((e) => e !== chief)); this.app.apart(chief); } // a box round the army leaves the main character out, as the Army button does; a box round the leader alone takes the leader
       this.setSelection(list, this.shift);
       if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
       return;
@@ -287,7 +293,7 @@ export class Input {
   command(px, py, ent, front = null) {
     const g = this.game, v = this.view, R = this.app.renderer;
     let [wx, wy] = R.pick(px, py); if (front) { wx = front.x; wy = front.y; }
-    const units = this.ownUnits();
+    const own = this.ownUnits(), strikes = v.amove || (ent && ent.owner > 0 && g.foe(0, ent.owner) && !ent.fled), units = strikes && own.some((u) => u.type !== 'villager' && !g.ruler(u)) ? this.troop(own) : own; // chosen with Shift beside the others, the leader still does not go into the fight with them
     const mark = (x, y, color) => v.markers.push({ x, y, color, t: 0 });
     fresh(units); // a new order: nobody goes back to his old place in the ranks
     if (v.mode && units.some((u) => u.type !== 'villager')) { // Guard or Patrol was pressed: this click says whom or where
@@ -321,6 +327,7 @@ export class Input {
     const yard = hall || ent && ent.plan && ent.owner === 0 && yardAt(this.app.sprites, R, g, px, py); // the open court of the own hall is ground like any other; only those who bring or mend something mean the hall
     if (yard && !units.some((u) => u.type === 'villager' && (u.carry || ent.hp < ent.maxHp))) ent = null;
     if (ent && !yard && ent.owner === 0 && ent.def.room && this.goIn(units, ent, mark)) return;
+    if (ent && ent.owner === 0 && ent.type === 'camp' && units.every((u) => u.type !== 'villager') && units.some((u) => g.walksIn(u, ent))) this.shut(units, ent); // they walk up to it
     if (!v.amove && fishWord(this, units, ent)) { mark(ent.x, ent.y, '#ffd35a'); this.app.audio.play('order'); return; } // js/dockview.js
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
@@ -443,7 +450,7 @@ export class Input {
   goIn(units, b, mark) {
     const g = this.game, go = units.filter((u) => g.walksIn(u, b) && !(u.type === 'villager' && b.def.boat ? 0 : u.type === 'villager' && (b.hp < b.maxHp || (u.carry && takes(b.def, u.carry.res))))), rest = units.filter((u) => !go.includes(u));
     if (!go.length || (!b.fled && !g.shelters(b))) return false;
-    if (b.fled) { this.app.ui.toast('This house belongs to the story of the battle. Nobody goes in here.', '', 6000); return false; } // they walk up to it
+    if (b.fled) { this.shut(go, b); return false; } // they walk up to it
     if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast(`No more room inside the ${nameOf(b.type, b.style)}`); this.app.audio.play('error'); return true; }
     g.cmdEnter(go, b);
     for (const u of rest) {
@@ -454,6 +461,11 @@ export class Input {
     mark(b.x, b.y, '#7dff7d'); this.app.audio.play('order'); this.app.cries.answer(g, units, 'go');
     return true;
   }
+  // A house of the land, or a tent, that nobody can go into: which one is open?
+  shut(units, b) {
+    const g = this.game, open = g.shelterFor(units.find((u) => g.walksIn(u, b))), called = (e) => (e.type === 'house' ? 'house' : nameOf(e.type, e.style)), what = b.type === 'camp' ? 'a tent' : `this ${called(b)}: it belongs to the people of the land`;
+    this.app.ui.toast(`Nobody can go into ${what}. ` + (open ? `The nearest open place is your ${called(open)}.` : 'No house or hall of yours is open now. Build a house.'), '', 7000, open ? [open.x, open.y] : null);
+  }
   // ---------------------------------------------------------------- keyboard
   keydown(e) {
     if (!this.game || e.target.tagName === 'INPUT') return;
@@ -463,7 +475,10 @@ export class Input {
     this.keys.add(k);
     const app = this.app, v = this.view;
     if (k === 'escape') {
-      if (app.paused) app.togglePause();
+      const page = app.paused && ['sound', 'saves', 'keys'].find((n) => !document.getElementById('menu-' + n).hidden); // a page of the menu: one step back
+      if (page) document.getElementById(`btn-${page}-back`).click();
+      else if (app.paused) app.togglePause();
+      else if (!document.getElementById('news').hidden) app.ui.showNews(false);
       else if (v.placing) this.stopPlacing();
       else if (v.amove || v.boxMode || v.gather || v.mode || v.drawFront) { v.amove = v.boxMode = v.gather = v.drawFront = false; v.mode = null; app.ui.dirty = true; }
       else if (v.selected.size) this.setSelection([]);
@@ -506,7 +521,7 @@ export class Input {
   }
   // Tab: from one building that trains to the next. The Royal Hall has a key of its own.
   nextWorks(step) {
-    const list = this.game.ents.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && !b.dead && b.type !== 'town' && b.def.trains && b.def.trains.length).sort((a, b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : a.id - b.id));
+    const list = this.game.ents.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && !b.dead && !b.fled && b.type !== 'town' && b.type !== 'camp' && b.def.trains && b.def.trains.length).sort((a, b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : a.id - b.id));
     if (!list.length) { this.app.ui.toast('You have no building that trains yet'); return; }
     const at = list.findIndex((b) => this.view.selected.has(b.id)), b = list[at < 0 ? 0 : (at + step + list.length) % list.length];
     this.setSelection([b]); this.app.renderer.centerOn(b.x, b.y);

@@ -20,6 +20,10 @@ const HOST = [ // how the army of Ghor comes down the road
   { t: 105, men: { muizz: 1, ghuridlancer: 20, ghuridarcher: 12 }, say: 'Sultan Muhammad of Ghor comes through the narrow way with the main body.' },
   { t: 165, men: { ghuridlancer: 14, ghuridarcher: 10 }, say: 'Their last column is in the narrow way.' },
 ];
+const AFTER = [ // seconds after the last column
+  { t: 130, men: { ghuridlancer: 14, ghuridarcher: 10 }, say: 'The reserve of Ghor comes down the road, fresh horse with full water-skins.' },
+  { t: 270, men: { ghuridlancer: 16, ghuridarcher: 10 }, say: 'The guard of their camp has left the tents and comes to save the Sultan. It is the last of the army.' },
+];
 const IN = 195, PRESS = 262, BAND = 62, BANDS = 6; // when all are through; when they come on with everything; how often a band with full water-skins comes while the way is open, and how many
 const LEFT = 9, NEED = { easy: 85, standard: 105, hard: 115 }, LATE = 230;
 
@@ -67,6 +71,10 @@ export const kasahrada = {
     if (!T.shut && T.came === HOST.length && g.time > IN + BAND * (T.bands + 1) && T.bands < BANDS) { T.bands++; put(g, 'ghuridlancer', 1, NORTH.x, NORTH.y, many(g, 6), 4); put(g, 'ghuridarcher', 1, NORTH.x, NORTH.y, many(g, 4), 4); T.dry = Math.max(0.1, T.dry - 0.2); say(g, 'More riders with full water-skins come down the road from the north. The narrow way is still open!', true); ping(g, REAR); }
     if (T.said === 1 && g.time > IN) { T.said = 2; if (!T.shut) { say(g, 'Their whole army is through the narrow way. Now the lord of Abu can close it behind them!'); ping(g, NARROW); } }
 
+    // behind the last column come the reserve and then the guard of their camp; nothing is over before they are on the field
+    const M = AFTER[T.more || 0]; if (M && T.all && g.time > T.all + M.t) { T.more = (T.more || 0) + 1; for (const [type, n] of Object.entries(M.men)) for (const u of put(g, type, 1, from.x, from.y, many(g, n), 5)) if (T.shut) { u.back = 1; g.cmdMove([u], NARROW.x, NARROW.y, true); } say(g, M.say, true); ping(g, from); }
+    const last = T.all && (T.more || 0) >= AFTER.length ? T.all + AFTER[AFTER.length - 1].t : 0;
+
     // thirst
     const foes = soldiers(g, 1), wet = foes.filter((u) => WATER.some((w) => far(w, u) < 3.4) && !near(g, 0, u, 4).length), lock = mine(g, 0).some((u) => u.lock && lives(u)), was = state(T.dry);
     if (T.came) T.dry = Math.max(0, Math.min(1, T.dry + dt * (T.full && lock ? 1 / NEED[g.difficulty] : 1 / 700) - dt * Math.min(12, wet.length) * 0.003));
@@ -99,12 +107,12 @@ export const kasahrada = {
     if (all.length < 5) return done('army', 'defeat');
     if (T.alone > 30) return done('water', 'defeat');
     // his men shield him until all of them have come and most are beaten; then he can be wounded, and it is over when his last men are beaten too
-    const shield = G && !T.down && (!T.all || g.time < T.all + 60 || foes.length > (foes.length + T.fell) * 0.4);
+    const shield = G && !T.down && (!last || g.time < last + 60 || foes.length > (foes.length + T.fell) * 0.4);
     if (shield && (G.fled || G.hp < G.maxHp * 0.5)) { G.fled = false; G.hp = G.maxHp * 0.5; if (!T.saved) { T.saved = 1; say(g, T.all ? 'His guard closes around Sultan Muhammad of Ghor. Beat more of his men first.' : 'His guard closes around Sultan Muhammad of Ghor, and his last column is still coming!', true); ping(g, G); } }
     T.shield = shield; if (G) G.behind = shield && G.hp <= G.maxHp * 0.51;
     if (G && G.fled && !T.down) { T.down = g.time; say(g, 'Sultan Muhammad of Ghor is wounded and cannot fight any more. Now beat his last men!'); for (const u of foes) u.back = 0; hunt(g, foes.filter((u) => u !== G)); }
     if (T.down && G) go(g, [G], T.shut ? at('Rear', 2, 12) : REAR);
-    if (T.all && g.time > T.all + 60 && foes.length <= (T.down ? LEFT : 5)) return done(T.down ? 'wounded' : 'broken', 'victory');
+    if (last && g.time > last + 60 && foes.length <= (T.down ? LEFT : 5)) return done(T.down ? 'wounded' : 'broken', 'victory');
   },
 
   acts(g) { const T = g.task; return !T.shut && T.came ? [{ key: 'shut', label: 'Close the narrow way' }] : []; },

@@ -1,5 +1,6 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
 import { kindOf, royalTent } from './sprites.js';
+import { firstLine } from './missions/first_line.js';
 import { roam, roams } from './scout.js';
 import { stamped } from './fresh.js';
 import { LOOK } from './looks.js';
@@ -244,7 +245,7 @@ export class UI {
     else if (act === 'stop') { roam(g, inp.ownUnits(), false); g.cmdStop(inp.ownUnits()); app.view.mode = null; }
     else if (act === 'stance') { g.cmdStance(inp.ownUnits(), !+arg); app.audio.play('click'); }
     else if (act === 'inside') { const men = inp.ownUnits().filter((u) => g.walksIn(u)); if (g.cmdEnter(men)) app.audio.play('order'); else { this.toast('No more room inside'); app.audio.play('error'); } }
-    else if (act === 'out') { for (const b of sel) if (b.owner === 0 && b.guests) g.cmdOut(b); if (sel[0].type === 'town') g.allClear(0); app.audio.play('click'); }
+    else if (act === 'out') { this.called = performance.now(); /* Demolish comes where this button was */ for (const b of sel) if (b.owner === 0 && b.guests) g.cmdOut(b); if (sel[0].type === 'town') g.allClear(0); app.audio.play('click'); }
     else if (act === 'bell') { if (g.ring(0)) app.audio.play('bell'); else { this.toast('No more room inside'); app.audio.play('error'); } }
     else if (act === 'amove') { app.view.amove = !app.view.amove; app.view.mode = null; }
     else if (act === 'guard' || act === 'patrol') { app.view.mode = app.view.mode === act ? null : act; app.view.amove = false; app.audio.play('click'); } // the next click says whom or where
@@ -287,7 +288,7 @@ export class UI {
     for (const t of ['villager', ...Object.keys(UNITS)]) if (n[t]) slots.add(t);
     for (const e of sel) chosen[e.type] = (chosen[e.type] || 0) + 1;
     return '<div id="kinds">' + [...slots].map((t) => {
-      const many = n[t] || 0, well = many ? Math.round(hp[t] / full[t] * 100) : 0, name = esc(UNITS[t].name), say = !many ? `No ${name} is in the field` : `${chosen[t] && Object.keys(chosen).length > 1 ? `Keep only the chosen: ${name}` : `Select every ${name}`}. With Shift: ${chosen[t] ? 'leave them out' : 'these too'}`;
+      const many = n[t] || 0, well = many ? Math.round(hp[t] / full[t] * 100) : 0, name = esc(UNITS[t].name), say = !many ? (UNITS[t].hero ? `${name} is not in the field` : `No ${name} is in the field`) : `${chosen[t] && Object.keys(chosen).length > 1 ? `Keep only the chosen: ${name}` : `Select ${UNITS[t].hero ? '' : 'every '}${name}`}. With Shift: ${chosen[t] ? 'leave them out' : 'these too'}`;
       now['n' + t] = chosen[t] || many; now['h' + t] = well;
       return `<button class="cmd folk${royal(t)}${many ? '' : ' none'}${chosen[t] ? ' on' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">${pic('unit', t)}${t === 'villager' ? '' : armTag(t)}<div class="hp ${well < 30 ? 'low' : well < 60 ? 'mid' : ''}"><i data-v="h${t}"></i></div><span>${esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`;
     }).join('') + '</div>';
@@ -361,8 +362,8 @@ export class UI {
 
   // All tasks on a computer. On a phone the first one, and under it in few words whatever can lose the battle: risks(g) of the battle, or without that what its tasks say of it.
   taskLines(g) {
-    const m = g.mission, all = m.tasks(g), own = m.risks && m.risks(g).filter(Boolean), chips = (l) => (l.length ? `<p class="risks">${l.map((r) => `<span${r.bad ? ' class="bad"' : ''}>${esc(r.text)}</span>`).join('')}</p>` : '');
-    if (!this.brief) return all.filter((t) => !t.count).slice(0, 9).map((t) => this.taskLine(t)).join('') + (own ? chips(own.filter((r) => r.more)) : '');
+    const m = g.mission, own_ = m.tasks(g), all = firstLine(g, own_), own = m.risks && m.risks(g).filter(Boolean), chips = (l) => (l.length ? `<p class="risks">${l.map((r) => `<span${r.bad ? ' class="bad"' : ''}>${esc(r.text)}</span>`).join('')}</p>` : '');
+    if (!this.brief) return all.filter((t) => !t.count).slice(0, all.length > own_.length ? 10 : 9).map((t) => this.taskLine(t)).join('') + (own ? chips(own.filter((r) => r.more)) : '');
     const LIFE = /must live|alive|\bsafe \(/i, guess = () => all.slice(1).map((t) => (typeof t === 'string' ? { text: t } : t)).filter((t) => t.text.length < 60 && (LIFE.test(t.text) || /\bhold|standing|lost:|slipped|got through|until|in \d+:\d\d|^(grain|water)\b(?! in his)/i.test(t.text)))
       .sort((a, b) => LIFE.test(b.text) - LIFE.test(a.text)).slice(0, 4).map((t) => ({ text: t.text.replace(/^Keep (.+?) (alive|safe)/, '$1').replace(' must live', '').replace(/ \((\d+%)\)$/, ' $1'), bad: t.bad }));
     return all.slice(0, 1).map((t) => this.taskLine(t)).join('') + chips(own || guess());
@@ -590,7 +591,7 @@ export class UI {
       const owner = e.owner >= 0 ? (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[e.owner] : '';
       const stat = (k, text) => { now[k] = text; return `<div class="stat ${k}" data-v="${k}"></div>`; };
       const num = (label, n) => `<span class="num">${label} <b>${typeof n === 'number' ? Math.round(n * 10) / 10 : n}</b></span>`;
-      const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? e.style || g.players[e.owner].age : 1;
+      const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? (!e.plain && e.style) || g.players[e.owner].age : 1;
       html = `<div class="card"><div class="portrait">${d.wet ? ico('shoal') : pic(e.kind, bld ? kindOf(e) : e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? (royalTent(e) ? 'Royal Tent' : nameOf(e.type, its)) : TREE_NAMES[tree] || d.name)}</h3>`;
       const foe = e.owner > 0 && (e.kind === 'unit' || bld); // whose he is and his health share a line, so that his description has as much room as that of our own
       if (owner) html += foe ? `<div class="side"><div class="owner p${e.owner}">${owner}</div>${stat('health', `${Math.min(Math.ceil(e.hp), e.maxHp)} / ${e.maxHp}`)}</div>` : `<div class="owner p${e.owner}">${owner}</div>`;
@@ -654,7 +655,7 @@ export function savesPanel(app, { freeze, open, close }) {
   const box = $('menu-saves'), list = box.querySelector('.tale'), note = box.querySelector('.note'), b = Object.fromEntries(['keep', 'open', 'drop', 'yes', 'no'].map((k) => [k, $('saves-' + k)]));
   let at = 'auto', ask = null, last = null; // the place that is chosen; the question that is open; where this match was saved last
   const label = (slot) => OWN[slot] || 'Place ' + (PLACES.indexOf(slot) + 1);
-  const usual = () => (app.game ? 'Choose a place, then save or open.' : 'Choose a saved game, then open it.');
+  const usual = () => (app.game ? 'Choose a place, then save or open.' : SLOTS.map(look).some((s) => s && s.fits) || !SLOTS.some(look) ? 'Choose a saved game, then open it.' : 'The game has changed since these were saved, so they cannot be opened any more. Please begin a new one.');
   const show = (text) => {
     const top = list.scrollTop, own = AUTOS.map((slot) => [slot, look(slot)]).filter(([slot, s]) => s || slot === 'auto').sort((x, y) => (y[1]?.at || 1e15) - (x[1]?.at || 1e15)), all = [...own, ...PLACES.map((slot) => [slot, look(slot)])], mine = all.find(([slot]) => slot === at)?.[1]; // those the game keeps by itself first, the newest on top
     list.innerHTML = all.map(([slot, s]) => `<button class="battle" type="button" data-slot="${slot}" aria-pressed="${slot === at}"><span><b>${label(slot)}: ${!s ? 'empty' : s.fits ? esc(titleOf(s)) : 'an older game'}</b>` +

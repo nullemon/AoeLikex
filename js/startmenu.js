@@ -49,7 +49,7 @@ $('btn-sound-back').addEventListener('click', () => { if (!globalThis.app?.game)
 const hang = () => { // which boards hang there: only those that lead somewhere
   const b = $('btn-continue'), text = b.querySelector('small')?.textContent || (/^Continue: (.*) played$/.exec(b.textContent) || [])[1] || '', small = document.createElement('small'); small.textContent = text;
   boards.on.hidden = b.hidden || b.disabled; boards.on.replaceChildren('Continue', ...(text ? [small] : [])); boards.on.title = text; boards.on.classList.toggle('two', !!text); boards.on.classList.toggle('long', text.length > 26);
-  boards.load.hidden = b.hidden || b.disabled; boards.intro.hidden = !globalThis.app?.intro; boards.credits.hidden = !globalThis.app?.credits; menu.dataset.count = Object.values(boards).filter((q) => !q.hidden && q !== boards.load && q !== boards.sound).length; menu.toggleAttribute('data-few', boards.intro.hidden && boards.credits.hidden);
+  boards.load.hidden = b.hidden || (b.disabled && !b.title); /* only old games: the list says why none opens */ boards.intro.hidden = !globalThis.app?.intro; boards.credits.hidden = !globalThis.app?.credits; menu.dataset.count = Object.values(boards).filter((q) => !q.hidden && q !== boards.load && q !== boards.sound).length; menu.toggleAttribute('data-few', boards.intro.hidden && boards.credits.hidden);
 };
 new MutationObserver(hang).observe($('btn-continue'), { attributes: true, childList: true, characterData: true, subtree: true }); hang();
 new MutationObserver(() => { if (!host.hidden) { if (on) view.begin(); } else if (globalThis.app?.game) view.stop(); }).observe(host, { attributes: true, attributeFilter: ['hidden'] }); // a match has begun: the film is given back

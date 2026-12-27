@@ -100,6 +100,7 @@ export const umberkhind = {
     const inn = inside(T); T.inn = inn; T.heart = 100 - (inn - 1) * 6;
     for (const u of mine(g, 1)) { u.order = null; u.path = null; } g.events.push({ type: 'collapse', x: BLOCK.x, y: BLOCK.y, owner: 0, size: 1 }); say(g, `${words} ${inn > 4 ? 'Their whole army is in the gorge.' : 'But part of their army is still up on the path.'}`);
   },
+  rings(g) { const T = g.task; return [BLOCK, SPRING, TAIL].map((p, k) => ({ x: p.x, y: p.y, r: 4, name: ['Barrier', 'Pool', 'Way back'][k], bad: !!T.sign && !T.held[k] })); },
   acts(g) { const T = g.task; return !T.sign && g.time > 2 ? [{ key: 'sign', label: 'Beat the drums' }] : T.truce ? [{ key: 'terms', label: 'Let them go home' }] : []; },
   act(g, key) {
     const T = g.task; if (key === 'sign' && !T.sign) umberkhind.start(g, 'Drums and horns from every side, and nobody down there can tell how many men are up here.');

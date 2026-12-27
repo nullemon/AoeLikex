@@ -35,7 +35,8 @@ export const clock = (s) => (s < 0 ? '0:00' : `${Math.floor(s / 60)}:${String(Ma
 // Has the player ever given his men an order? Men who fight by themselves do not count (order.auto), nor villagers, nor those whom the battle itself sends about (late). Some battles are not won before.
 // A battle that uses this asks it at the top of judge(g), in every step from the beginning: an order that has been carried out is not seen any more.
 export const led = (g) => (g.task.led ||= mine(g, 0).some((u) => u.order && u.order.t !== 'enter' && !u.order.auto && !u.order.own && !u.late && !u.fled && u.type !== 'villager') ? 1 : 0);
-export const say = (g, text, bad, at) => g.events.push({ type: 'say', text, bad, x: at?.x, y: at?.y }); // at: the place it speaks of; a click on the message or the space key leads there
+// at: the place the line speaks of; a click on the message or the space key leads there. A line that was said less than 40 seconds ago is not said again.
+export const say = (g, text, bad, at) => { const heard = (g.heard ||= {}); if (g.time - heard[text] < 40) return; heard[text] = g.time; g.events.push({ type: 'say', text, bad, x: at?.x, y: at?.y }); };
 export const outside = (u) => !u.housed; // whoever is inside a house (js/game.js, stays) lives and counts, but holds no place, digs nothing and reaches nothing
 export const lives = (u) => u && !u.dead && !u.fled;
 // A place that has to be held until an hour has come is not held from inside the houses. Asked in every step: false as long as more than two in five sit inside, and for 20 seconds after that, while there is still an enemy who came for the place.
@@ -160,12 +161,13 @@ export function retreat(g, key, { to, r = 4, need = 1, who = [] }) {
 // What a leader has left, 1 to 0: some are led away long before their health is gone (flees), and that is where the battle is lost.
 export const strength = (u) => { if (!u) return 0; const low = u.def.flees === true ? 0.25 : u.def.flees || 0; return Math.max(0, (u.hp / u.maxHp - low) / (1 - low)); };
 // A wounded leader without an order steps back from whoever is near: a few steps to open ground on the side of their own men, at most WAY from where they stood. An order to attack, to march or to go somewhere is obeyed.
-const NEAR = 7, WAY = 13;
+const NEAR = 7, WAY = 13, WORN = 12; // WORN: so many times without one soldier of their own near
 function stepBack(g, u) {
   const o = u.order; if (u.def.boat || u.swim || u.housed || (o && !o.auto)) { u.ground = null; return; }
   const from = u.ground ||= { x: u.x, y: u.y }, foes = g.ents.filter((e) => e.kind === 'unit' && !e.dead && e.owner !== u.owner && e.def.atk > 0 && (!e.fled || e.def.cls === 'gun') && far(e, u) < Math.max(NEAR, e.def.range + 1.5)), least = (p) => foes.reduce((a, e) => Math.min(a, far(e, p)), 14);
   if (!foes.length || (o && o.t === 'move' && least(o) > 5)) return;
-  const own = mine(g, 0).filter((e) => e !== u && e.def.cls !== 'villager' && far(e, u) < 22), mid = own.length ? { x: own.reduce((a, e) => a + e.x, 0) / own.length, y: own.reduce((a, e) => a + e.y, 0) / own.length } : u, worth = (p) => least(p) - far(p, mid) * 0.3;
+  const own = mine(g, 0).filter((e) => e !== u && e.def.cls !== 'villager' && far(e, u) < 22); if (own.some((e) => !e.def.hero)) u.worn = 0; else if ((u.worn = (u.worn || 0) + 1) > WORN) return; // nobody is left to fall back on: not for ever round and round
+  const mid = own.length ? { x: own.reduce((a, e) => a + e.x, 0) / own.length, y: own.reduce((a, e) => a + e.y, 0) / own.length } : u, worth = (p) => least(p) - far(p, mid) * 0.3;
   let best = null, most = worth(u) + 1; for (const r of [8, 5]) for (let k = 0; k < 16; k++) { const p = { x: u.x + Math.cos(k * Math.PI / 8) * r, y: u.y + Math.sin(k * Math.PI / 8) * r }; if (far(p, from) > WAY || !g.map.passableAt(p.x, p.y) || !g.map.lineClear(u.x, u.y, p.x, p.y)) continue; const w = worth(p); if (w > most) { most = w; best = p; } }
   if (best) { u.order = { t: 'move', x: best.x, y: best.y, auto: true }; u.path = null; u.swing = null; u.stay = { ...best }; }
 }

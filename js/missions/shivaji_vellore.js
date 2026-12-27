@@ -16,16 +16,18 @@ const ROAD = country.road('jinji'), PATH = [...country.road('north').slice(0, -1
 const at = (d, s) => ({ x: CAMP.x + (s + d) / 2 * 1.4, y: CAMP.y + (s - d) / 2 * 1.4 }), dark = (t) => { const s = t % (DAY + NIGHT) - DAY; return s < 0 ? 0 : Math.min(1, s / 5, (NIGHT - s) / 5); };
 const nearest = (u, list) => list.reduce((b, v) => (!b || far(u, v) < far(u, b) ? v : b), null), works = (g, h, built) => g.ents.filter((e) => e.type === 'tower' && e.owner === 0 && !e.dead && !!e.built === built && far(e, h) < TOP);
 const UNDER = { ...BUILDINGS.tower.cost };
-const month = (g) => (g.difficulty === 'easy' ? 60 : MONTH); // on Easy the king waits longer: twenty longer months
+const month = (g) => (g.difficulty === 'easy' ? 60 : g.difficulty === 'hard' ? 62 : MONTH); // on Easy the king waits longer: twenty longer months
 const BALL = { ...UNITS.cannon, atk: 13, bonus: { building: 3 }, splash: 0.7 }, OURS = { ...UNITS.cannon, atk: 0, splash: 0 };
 
 export const vellore = {
   places: { CAMP, HILLS, GATE, NORTH, SOUTH, TOP }, // for the practice players
-  names: ['Marathas', 'Bijapur'], flags: ['maratha', 'bijapur'], notrain: true, builds: ['farm', 'storehouse', 'tower'], weather: 'fair',
+  names: ['Marathas', 'Bijapur'], flags: ['maratha', 'bijapur'], notrain: true, builds: ['farm', 'storehouse', 'tower', 'house', 'barracks', 'range'], weather: 'fair',
   land: country.with({ starts: [M.Camp, M.Fort], keep: (x, y) => (Math.hypot(x - M.Camp[0], y - M.Camp[1]) > 12 && Math.hypot(x - 24, y - 66) > 19) || (x > X0 - 6 && x < X1 + 6 && y > Y0 - 6 && y < Y1 + 6) || (x >= X1 && x < X1 + 11 && y > 60 && y < 72) }), // wells, cattle and old trees only round the camp and outside the ditch, never in the fort or on the way to its gate
   story: "<b>Narahari Rudra</b> was an officer of Chhatrapati Shivaji Maharaj, and he was very far from home. The great fort of Jinji had opened its gates, and the Maharaj rode on. He left Narahari Rudra the hard one. Vellore stood behind a wide ditch full of deep water, with crocodiles in it, so people said. Abdullah Khan did not mean to give it up. But there were two hills beside it, and from there guns could reach the fort. Build there, and feed the camp. It would take more than a year.",
   hint: "Do not try the ditch; feed the camp and raise two gun forts on the hills.",
   truth: "<b>What happened at Vellore:</b> the siege lasted about fourteen months. Chhatrapati Shivaji Maharaj left after a few weeks, and about 7,000 men stayed. Guns stood on two hills, named Sajra and Gojra. Abdullah Khan, an officer of African descent, had some 2,300 men at first. Hunger and sickness left him 300, and the few men sent to help him were beaten on the road. He gave up in July or August 1678 for a promise of money and land. The English at Madras wrote that only half of the money was paid, and that he left. English merchants praised his courage, and wrote how the war stripped the country of its money. In 1689 the Maharaj’s son Rajaram Maharaj found refuge in Jinji, and the fort held out until 1698. The farms in our battle are invented.",
+
+  village: { guard: 0.6, keep: ['cannon', 'villager'], villagers: 6, folk: [], most: 90, comes: 'The siege begins', near: 'The army of Jinji is ready to go up to the fort. One minute more.', here: 'The siege begins.', res: { food: 900, wood: 500, stone: 260, iron: 200 }, hard: { res: { food: 4000, wood: 600, stone: 300, iron: 200 } }, raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
 
   setup(g) {
     begin(g, { left: 1, guns: [0, 0], load: 0, theirs: 0, night: 0, hunger: 0, cart: 12 }); know(g, (x, y) => country.open(x, y) / 2); Object.assign(g.players[0].res, { food: { easy: 700, standard: 600, hard: 380 }[g.difficulty], wood: 330, stone: 260 });

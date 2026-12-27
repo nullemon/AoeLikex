@@ -75,7 +75,7 @@ export const UNITS = {
     cls: 'inf', cost: { food: 40, wood: 20 }, time: 13, radius: 0.28, space: 0.42,
     bonus: { cav: 2.5, chariot: 2.5, elephant: 2.2 },
     brief: 'Stops horses and elephants. Fears swords.',
-    desc: 'Patti, a foot soldier. Cheap. Strong against horses, chariots and elephants, weak against swords and arrows.',
+    desc: 'Foot soldier with a spear. Cheap. Strong against horses, chariots and elephants, weak against swords and arrows.',
   },
   robber: { // only in First Steps (js/missions/firststeps.js): runs away before he is badly hurt
     name: 'Robber', hp: 40, atk: 1, range: 0.6, cooldown: 1.8, speed: 2.6, los: 5, pop: 1, flees: 0.4,
@@ -560,6 +560,21 @@ export const UNITS = {
     cls: 'villager', cost: {}, time: 1, radius: 0.60, space: 1.1,
     brief: 'Cloth, salt, iron and grain.', desc: 'Cloth, salt, iron and grain. The trader changes goods for goods and then drives on.',
   },
+  hunter: { // these three are travellers with figures of their own
+    name: 'Hunter', art: 'villager', unarmed: true, hp: 30, range: 0.5, cooldown: 9, speed: 2.1, los: 3, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
+    brief: 'Nobody harms him.', desc: 'He knows every path of this country. Nobody harms him.',
+  },
+  mastersmith: {
+    name: 'Old Master Smith', art: 'villager', unarmed: true, hp: 30, range: 0.5, cooldown: 9, speed: 2.1, los: 3, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
+    brief: 'Nobody harms him.', desc: 'He has made weapons for forty years. As long as he is here, soldiers are ready sooner.',
+  },
+  trader: {
+    name: 'Trader', art: 'supplycart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.7, los: 3, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.60, space: 1.1,
+    brief: 'Cloth, salt, iron and grain.', desc: 'Cloth, salt, iron and grain. The trader changes goods for goods and then goes on with his bullock.',
+  },
   watercarrier: {
     name: 'Water Carrier', art: 'villager', unarmed: true, hp: 30, range: 0.5, cooldown: 9, speed: 1.7, los: 3, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
@@ -827,7 +842,7 @@ export const UNITS = {
     desc: 'Commander of all the riders of Shivaji Maharaj. He strikes, turns away, and strikes again.',
   },
   ikhlaskhan: {
-    name: 'Ikhlas Khan', art: 'mughalhorse', hp: 420, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: true,
+    name: 'Ikhlas Khan', art: 'ghuridlancer', hp: 420, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'A young and brave officer. He never waits.',
     desc: 'A young officer of the emperor, brave and quick to charge. He does not wait for his friends.',
@@ -1386,6 +1401,55 @@ export const UNITS = {
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
     brief: 'Rao Surjan Hada’s younger son, unarmed.',
     desc: 'Younger son of Rao Surjan Hada of Bundi. He has come without weapons, and nobody harms him.',
+  },
+  // leaders who were played by an ordinary soldier's picture until they had their own (tools/blender/standins.py)
+  husainmirza: {
+    name: 'Muhammad Husain Mirza', art: 'lodihorse', hp: 900, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'Leader of the Mirzas. He looks for the Padshah.',
+    desc: 'He comes from the house of Timur, as the Padshah does. He wanted Gujarat for himself and his brothers, and he fights well.',
+  },
+  ikhtiyar: {
+    name: 'Ikhtiyar-ul-Mulk', art: 'lodihorse', hp: 900, atk: 17, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'A noble of the old sultans of Gujarat.',
+    desc: 'A noble of the old sultans of Gujarat. He does not want to serve a new lord.',
+  },
+  azizkoka: {
+    name: 'Mirza Aziz Koka', art: 'ghuridlancer', hp: 520, atk: 16, armor: 3, range: 0.6, cooldown: 1.5, speed: 3.4, los: 6, pop: 1, hero: true, flees: 0.25,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.7 },
+    brief: 'He has held the city for weeks.',
+    desc: 'Padshah Akbar’s foster brother. He has held the city for weeks.',
+  },
+  ramya: {
+    name: 'Ramya', art: 'lodihorse', hp: 480, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'He leads a wing of Samrat Hemu.',
+    desc: 'He leads a wing of Samrat Hemu.',
+  },
+  shadikhan: {
+    name: 'Shadi Khan Kakar', art: 'lodihorse', hp: 480, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'He leads a wing of Samrat Hemu.',
+    desc: 'He leads a wing of Samrat Hemu.',
+  },
+  shahbazkhan: {
+    name: 'Shahbaz Khan', art: 'lodihorse', hp: 700, atk: 14, armor: 4, range: 0.7, cooldown: 1.5, speed: 3.2, los: 8, pop: 1, hero: true, flees: 0.4,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'He commands the siege.',
+    desc: 'Padshah Akbar’s general before Kumbhalgarh. He does not go home when the season turns.',
+  },
+  dewaircommander: {
+    name: 'Commander of the Post', art: 'ghuridlancer', hp: 420, atk: 14, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.3,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'He holds the last post in the valley.',
+    desc: 'He holds the post at the village of Dewair. The books do not agree about his name.',
+  },
+  jalaluddin: {
+    name: 'Sultan Jalaluddin Khalji', short: 'Sultan Jalaluddin', art: 'lodihorse', hp: 900, atk: 8, armor: 5, range: 0.7, cooldown: 1.8, speed: 2.6, los: 8, pop: 1, hero: true, flees: 0.6,
+    cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
+    brief: 'Sultan of Delhi, about seventy years old.',
+    desc: 'Sultan of Delhi, about seventy years old. He counts what a fort would cost him.',
   },
   // unarmed: belongs to no fight. Such people and things are also set to fled, so that nobody can strike them. sight: the still picture that stands in for them.
   supplycart: {

@@ -149,18 +149,18 @@ const app = {
     this.input.setSelection([u]);
     if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
   },
-  stays(chief) { // said once in a battle, when the army is chosen and the main character is left out
-    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = this.game.task.leaders.find((l) => l.id === chief.id).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
+  apart(chief) { // said once in a battle, when the army is chosen and the main character is left out
+    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = (this.game.task.leaders?.find((l) => l.id === chief.id) || { name: chief.def.name }).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
   },
   selectArmy() {
     const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
     const chief = this.game.ents.find((e) => !e.dead && this.game.ruler(e));
     if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
-    this.stays(chief);
-    // More than can go at once: each press takes the next, the nearest first, until all had their turn. Only directly after each other: after ten seconds, or when anything else was pressed (js/ui.js), it begins again with the nearest.
-    const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 10000 ? army.filter((e) => !r.had.has(e.id)) : army;
+    this.apart(chief);
+    // More than can go at once: each press takes the next, the nearest first, until all had their turn. Only directly after each other, or while those of the last press are still the chosen ones: after ten seconds, or when anything else was pressed (js/ui.js), it begins again with the nearest.
+    const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && (now - r.t < 10000 || (r.part.length && this.input.selectedEnts().every((e) => r.part.includes(e.id)) && this.input.selectedEnts().length)) ? army.filter((e) => !r.had.has(e.id)) : army;
     const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
-    const part = this.input.few(rest, false, true); for (const e of part) had.add(e.id); this.round = { game: this.game, t: now, had };
+    const part = this.input.few(rest, false, true); for (const e of part) had.add(e.id); this.round = { game: this.game, t: now, had, part: part.map((e) => e.id) };
     if (part.length < army.length) this.ui.toast(`${this.input.most(part.length, army.length)} Press Army again for the others.`, 'bad', 7000);
     this.input.setSelection(part);
   },
@@ -335,7 +335,7 @@ const app = {
       $('end-text').textContent = won ? `Eight minutes, and nobody could take the ground around it. ${many ? 'The others lay down their' : them + ' lays down its'} arms before a work that will outlast you both.` : `Its count ran out before you could take the ground around it. The ${real ? 'land' : 'plain'} belongs to ${PLAYERS[g.winner || 1].name}.`;
     }
     if (g.rules) { $('end-text').textContent = proper($('end-text').textContent); $('end-title').textContent = proper($('end-title').textContent); }
-    const told = g.mission && g.mission.ending(g), gone = / (is|are) wounded and carried away$/; if (told && !won && gone.test(told[0])) { told[0] = told[0].replace(gone, ' $1 badly wounded and carried away'); told[1] = 'The battle is lost. ' + told[1]; }
+    const told = g.mission && g.mission.ending(g), gone = / (is|are) wounded and carried away$/; if (told) told[1] = told[1].replace(/\b0 of /g, 'none of ').replace(/\b0 (?=men|riders|carts|soldiers)/g, 'no ').replace(/(^|[.!?] )n(?=o)/g, '$1N'); /* a count of nothing is said in words */ if (told && !won && gone.test(told[0])) { told[0] = told[0].replace(gone, ' $1 badly wounded and carried away'); told[1] = 'The battle is lost. ' + told[1]; }
     if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1].replace(/\s*Next time: [^]*$/, ''); /* the line of js/nexttime.js stands below */ $('end-history').innerHTML = g.mission.truth; }
     const tip = nextTime(g), truth = $('btn-truth'); $('end-why').innerHTML = tip && '<b>Next time:</b> '; $('end-why').append(tip); $('end-why').hidden = !tip; // js/nexttime.js: what to try, by what the battle was lost by
     $('end-history').hidden = !told || !won; truth.hidden = !told || won; // after a defeat the long history waits behind its button
@@ -343,9 +343,13 @@ const app = {
     $('screen-end').dataset.kind = g.mission ? 'battle' : 'open'; $('end-title').classList.toggle('long', $('end-title').textContent.length > 26); statistics(this, g, told && told[0]); if (g.rules) $('end-tally').querySelector('.head p').textContent += manners(g); leaf('day'); if (!g.mission && won) note(this.difficulty);
     forgetMatch(g); afterBattle(this, won, begin);
     $('screen-end').classList.toggle('lost', !won);
-    const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story page first, then the sheet with the numbers
-    const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; const page = $('screen-end'); if (page.hidden) { page.style.pointerEvents = 'none'; setTimeout(() => { page.style.pointerEvents = ''; }, 1200); } page.hidden = false; /* its buttons lie where he was just training soldiers: a click that was already on its way must not leave the match */ tale.hidden = !heard; if (g.mission && won) this.story.tell($('end-history'), g.mission.id + '_truth'); };
-    after.then(sheet); tale.hidden = true; tale.onclick = () => { $('screen-end').hidden = true; this.story.play([g.mission.id]).then(() => sheet(true)); };
+    // First one's own result: the sheet with Victory or Defeat and the numbers. What truly happened comes after it, behind its button, and says so on top.
+    const page = $('screen-end'), tale = $('btn-tale'), year = g.mission && find(g.mission.id)?.chapter.year;
+    const sheet = (first) => { if (this.game !== g) return; if (page.hidden) { page.style.pointerEvents = 'none'; setTimeout(() => { page.style.pointerEvents = ''; }, 1200); } page.hidden = false; /* its buttons lie where he was just training soldiers: a click that was already on its way must not leave the match */ if (g.mission && won) this.story.tell($('end-history'), g.mission.id + '_truth', !first); };
+    tale.hidden = true; tale.textContent = 'The history';
+    if (g.mission) this.story.list().then((list) => { if (this.game === g && list[g.mission.id]) { tale.hidden = false; truth.hidden = true; } });
+    tale.onclick = () => { page.hidden = true; this.story.play([g.mission.id], { head: `This is what truly happened${year ? `: ${year}` : ''}` }).then(() => sheet()); };
+    sheet(true);
     this.audio.hush();
     if (this.music.silent) this.audio.play(won ? 'victory' : 'defeat'); else if (g.mission) this.music.ending(won, g.mission.id); else this.music.play(won ? 'victory' : 'defeat');
     g.revealAll(); g.updateFog();

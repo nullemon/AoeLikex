@@ -3,6 +3,15 @@
 // #menu-line is the place where a line can be typed one day. Nothing is there now, and nothing is shown.
 const $ = (id) => document.getElementById(id), AGAIN = 'gives up this game';
 
+// Tab stays on the sheet that lies over everything: it never wanders to the buttons behind it.
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const top = ['#mapmaker .dim', '#screen-menu', '#screen-end'].map((q) => document.querySelector(q)).find((x) => x && !x.hidden && x.checkVisibility()); if (!top) return;
+  const all = [...top.querySelectorAll('button, input, select, [tabindex]')].filter((x) => !x.disabled && x.tabIndex >= 0 && x.checkVisibility({ visibilityProperty: true })); if (!all.length) return;
+  const at = all.indexOf(document.activeElement); e.preventDefault(); e.stopImmediatePropagation();
+  all[at < 0 ? (e.shiftKey ? all.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + all.length) % all.length].focus();
+}, true);
+
 export function pausePanel(app) {
   const all = [['Go on', () => app.togglePause()], ['Save', () => app.showSaves(true)], ['Sound', () => $('btn-volume').click()], ['How to Play', () => app.showKeys(true)], ['Start again', () => $('btn-restart').click()], ['Save and leave', () => $('btn-title').click()]];
   const at = document.createElement('div'); at.id = 'menu-short'; at.className = 'sheet closed'; at.hidden = true;

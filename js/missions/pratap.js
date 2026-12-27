@@ -266,6 +266,7 @@ export const gogunda = {
     if (!P) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.through >= THROUGH) { T.end = 'fed'; g.over = 'defeat'; } else if (T.gone && g.time > T.gone + 12) g.over = 'victory';
   },
 
+  rings(g) { return g.task.gone ? [] : ROADS.map((q) => ({ ...spot(...q.row[Math.floor(q.row.length / 2)]), r: 4, name: `${q.name[0].toUpperCase()}${q.name.slice(1)} road` })); }, // the three roads the carts come on
   tasks(g) {
     const T = g.task, P = mine(g, 0, 'pratap')[0], road = ROADS[ORDER[T.n % ORDER.length]], on = [...new Set(mine(g, 1, 'supplycart').filter((c) => !c.left).map((c) => ROADS[c.road].name))];
     if (T.gone) return ['The army is leaving Gogunda'];
@@ -396,10 +397,10 @@ export const dewair = {
     POSTS.forEach(([x, y], k) => {
       const b = beacon(g, x + (k === 1 ? 3 : k === 3 ? 2 : 4), y - (k === 1 ? -3 : 3)); b.beacon = k; g.task.posts[k].fire = b.id;
       raise(g, 'house', 1, O + Math.round(x) - 4, O + Math.round(y) - 4); if (k) raise(g, 'tower', 1, O + Math.round(x) - (k === 2 ? 0 : 3), O + Math.round(y) + 3); if (k === 3) { raise(g, 'barracks', 1, O + Math.round(x) + 3, O + Math.round(y) + 1); raise(g, 'stable', 1, O + Math.round(x) - 1, O + Math.round(y) - 7); for (const [i, j] of [[6, -5], [9, -3], [10, 1], [8, 5], [6, -10]]) calm(raise(g, 'house', 1, O + Math.round(x) + i, O + Math.round(y) + j)); } // the village of Dewair, on the far side of the post
-      man(g, k, 1);
+      man(g, k, 1); if (k === 3) for (const u of station(put(g, 'dewaircommander', 1, O + x + 1, O + y + 2))) u.at = 3; // he fights with his men and counts as one of them only while he does
     });
     const [x, y] = START.map((v) => v + O - 1);
-    put(g, 'pratap', 0, x + 2, y - 1); put(g, 'amarsingh', 0, x + 3, y + 1); put(g, 'rajput', 0, x, y - 1, 7, 3); put(g, 'horseman', 0, x + 1, y + 2, 6, 3); put(g, 'bhil', 0, x - 1, y, 8, 3); put(g, 'swordsman', 0, x + 4, y, 6, 3); mapped(g);
+    put(g, 'pratap', 0, x + 2, y - 1); put(g, 'amarsingh', 0, x + 3, y + 1); put(g, 'rajput', 0, x, y - 1, 7, 3); put(g, 'horseman', 0, x + 1, y + 2, 6, 3); put(g, 'bhil', 0, x - 1, y, 8, 3); put(g, 'swordsman', 0, x + 4, y, 6, 3); if (g.difficulty === 'hard') for (const u of mine(g, 0)) if (u.def.hero) u.hp = u.maxHp = Math.round(u.maxHp * 1.6); mapped(g);
   },
 
   judge(g) {
@@ -436,6 +437,7 @@ export const dewair = {
       }
     });
     for (const u of mine(g, 1)) {
+      if (u.fled && !u.home && u.type === 'dewaircommander') { u.home = g.time + 12; say(g, 'Their commander is wounded. He leaves the post.'); }
       if (u.home) { if (g.time > u.home) leave(g, u); else if (!u.order) { g.cmdMove([u], O + EDGE[0], O + EDGE[1], false); } }
       if (u.news && !u.dead) { const way = [...LINKS[u.news - 1], POSTS[u.news]], to = spot(...way[u.leg]); if (far(u, to) < 5 && ++u.leg >= way.length) { u.at = u.news; station([u]); u.news = 0; warn(g, u.at); } else if (!u.order || u.order.t === 'attack') go(g, [u], spot(...way[Math.min(u.leg, way.length - 1)])); }
     }
@@ -461,7 +463,7 @@ export const dewair = {
 
   rings(g) { // the beacon to be reached next, and a rider who carries the warning
     const T = g.task, q = T.posts.find((p) => !p.taken), b = q && g.byId.get(q.fire), r = soldiers(g, 1).find((u) => u.news);
-    return [...(b && !T.hold ? [{ x: b.x, y: b.y, r: 3, bad: true, name: 'Beacon' }] : []), ...(r ? [{ x: r.x, y: r.y, r: 2, bad: true, name: 'Rider' }] : [])];
+    const last = spot(...POSTS[3]); return [...(T.hold ? [{ x: last.x, y: last.y, r: 8, name: 'The last post' }] : []), ...(b && !T.hold ? [{ x: b.x, y: b.y, r: 3, bad: true, name: 'Beacon' }] : []), ...(r ? [{ x: r.x, y: r.y, r: 2, bad: true, name: 'Rider' }] : [])];
   },
 
   tasks(g) {

@@ -278,7 +278,7 @@ export function wearGround(map, buildings, age = () => 1) {
     F.laneOf.set(b.id, lane);
   }
   F.lanes = [...F.laneOf.values()].flatMap((l) => l.way);
-  const halls = homes.filter((b) => b.type === 'town' && b.built && age(b) > 1).map((b) => ({ id: b.id, x: b.x, y: b.y, r: b.size / 2 }));
+  const halls = homes.filter((b) => b.type === 'town' && b.built && !b.pitched && age(b) > 1).map((b) => ({ id: b.id, x: b.x, y: b.y, r: b.size / 2 }));
   for (const [a, b] of [[halls, F.halls], [F.halls, halls]]) for (const h of a) if (!b.some((o) => o.id === h.id)) near(h.x, h.y, 9);
   F.halls = halls;
   return out;

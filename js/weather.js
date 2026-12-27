@@ -21,7 +21,7 @@ export class Sky {
   }
   any(a, b) { return a + this.rnd() * (b - a); }
   add(dt, cloud, wind, rain = 0, storm = 0) { this.keys.push([this.keys[this.keys.length - 1][0] + dt, cloud, wind, rain, storm]); }
-  // One more turn of the weather: a dry time of 13 to 27 minutes (the first is of any length from 4 to 33, never the same: the owner's wish, no rain when a battle has only begun), then a rain of 15 to 30, that breathes: drizzle, steady rain, heavy showers, now
+  // One more turn of the weather: a dry time of 13 to 27 minutes (the first is of any length from 4 to 33, never the same: the owner's wish, no rain when a battle has only begun), then a rain of 7 to 15 (the owner, 27 December), that breathes: light rain, steady rain, heavy showers, now
   // and then the heart of a storm. Nothing begins or ends at once. In the monsoon chapters it rains nearly all the time.
   spell() {
     const a = (p, q) => this.any(p, q), first = this.n++ === 0, wet = this.kind === 'monsoon', open = first && [[4, 7], [8, 12], [12, 17], [24, 33]][Math.floor(this.rnd() * (wet ? 3 : 4))];
@@ -30,11 +30,11 @@ export class Sky {
       if (!wet && this.rnd() < 0.16) this.add(d, a(0.62, 0.82), a(0.35, 0.55)); else this.add(d, wet ? a(0.45, 0.75) : a(0.12, 0.42), a(0.10, 0.34)); // sometimes clouds pass and it stays dry
     }
     this.add(70, 0.75, 0.4); this.add(35, 0.95, a(0.7, 0.9)); this.add(30, 1, 0.6, 0.08); this.add(45, 1, 0.45, 0.22); // the gust before the rain, then the first drops
-    let left = 60 * a(14, 27), was = 1, storms = 0;
+    let left = 60 * a(5.7, 13), was = 1, storms = 0; // and half a minute to come and to go
     while (left > 0) {
-      const r = this.rnd(), kind = left < 150 ? 0 : was === 2 && storms < 3 && r < 0.45 ? 3 : r < 0.24 ? 0 : r < 0.66 ? 1 : 2, d = Math.min(Math.max(60, left), kind === 0 ? a(70, 150) : kind === 1 ? a(90, 210) : kind === 2 ? a(80, 170) : a(170, 320)); left -= d; was = kind;
+      const r = this.rnd(), kind = left < 150 ? 0 : was === 2 && storms < 2 && r < 0.45 ? 3 : r < 0.24 ? 0 : r < 0.66 ? 1 : 2, d = Math.min(Math.max(60, left), kind === 0 ? a(70, 150) : kind === 1 ? a(90, 210) : kind === 2 ? a(80, 170) : a(170, 320)); left -= d; was = kind;
       if (kind === 3) { storms++; this.add(40, 1, 0.9, 0.95, 0.8); this.add(d - 80, 1, a(0.8, 0.95), a(0.9, 1), 1); this.add(40, 1, 0.65, 0.75, 0); continue; }
-      const m = [[0.18, 0.28, 0.25, 0.4], [0.42, 0.6, 0.35, 0.55], [0.75, 0.92, 0.5, 0.72]][kind], n = Math.max(1, Math.round(d / 55)); for (let k = 0; k < n; k++) this.add(d / n, kind ? 1 : a(0.85, 0.95), a(m[2], m[3]), a(m[0], m[1]));
+      const m = [[0.32, 0.42, 0.25, 0.4], /* never so little that it looks as if it had stopped */ [0.42, 0.6, 0.35, 0.55], [0.75, 0.92, 0.5, 0.72]][kind], n = Math.max(1, Math.round(d / 55)); for (let k = 0; k < n; k++) this.add(d / n, kind ? 1 : a(0.85, 0.95), a(m[2], m[3]), a(m[0], m[1]));
     }
     this.add(40, 0.9, 0.3, 0.15); this.add(45, 0.7, 0.25, 0); this.add(80, 0.28, 0.2);
   }
@@ -52,7 +52,7 @@ export class Sky {
     const s = this.sum; if (t < s.t - 1) this.back(this.full);
     while (this.sum.t + 1 <= t) {
       const q = this.sum, [cloud, wind, rain] = at(q.t), dry = clamp(1 - rain * 4) * (1.15 - 0.5 * cloud + 0.3 * wind); q.t += 1;
-      q.wet = clamp(q.wet + rain / 28 - dry / 210); q.pool = clamp(q.pool + Math.max(0, rain - 0.12) / 210 - dry / 480); q.run = clamp(q.run + (rain > q.run ? (rain - q.run) / 9 : -(q.run - rain) / 60 - 0.0012));
+      q.wet = clamp(q.wet + rain / 16 - dry / 210); q.pool = clamp(q.pool + Math.max(0, rain - 0.12) / 130 - dry / 480); q.run = clamp(q.run + (rain > q.run ? (rain - q.run) / 9 : -(q.run - rain) / 60 - 0.0012));
     }
     return this.sum;
   }
@@ -114,7 +114,7 @@ export class Weather {
     this.pace(); if (this.off || game !== this.game) return;
     const w = right - left, h = bottom - top, was = ctx.imageSmoothingEnabled; this.view = [left, right, top, bottom];
     // Never more than one or two layers over the whole view: phones pay for every one. In the rain the wet earth carries the grey of the sky as well.
-    const cover = clamp(0.12 + 0.30 * this.cloud) * (this.heat ? 0.4 : 1) * clamp(1.15 - 1.3 * this.wet);
+    const cover = clamp(0.12 + 0.18 * this.cloud) * (this.heat ? 0.4 : 1) * clamp(1.15 - 1.3 * this.wet);
     if (this.cloudPic && this.q > 0.45 && cover > 0.02) { // shadows of clouds, joined into one grey in the rain
       const W = this.cloudPic.width * 8, H = this.cloudPic.height * 8, dx = this.drift % W, dy = (this.drift * 0.22) % H; ctx.globalAlpha = cover; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low';
       for (let y = Math.floor((top - dy) / H) * H + dy; y < bottom; y += H) for (let x = Math.floor((left - dx) / W) * W + dx; x < right; x += W) { // only the part in view
@@ -122,7 +122,7 @@ export class Weather {
       }
       ctx.imageSmoothingQuality = 'medium';
     }
-    ctx.imageSmoothingEnabled = false; const lvl = Math.min(7, Math.ceil(this.wet * 7 - 0.05)), gloom = 0.17 * clamp(this.cloud * 2 - 1) * clamp(1 - 1.2 * this.wet);
+    ctx.imageSmoothingEnabled = false; const lvl = Math.min(7, Math.ceil(this.wet * 7 - 0.05)), gloom = 0.09 * clamp(this.cloud * 2 - 1) * clamp(1 - 1.2 * this.wet);
     if (gloom > 0.01) { ctx.globalAlpha = gloom; ctx.fillStyle = '#18243c'; ctx.fillRect(left, top, w, h); }
     if (this.pools && (lvl > 0 || this.pool > 0.03)) { ctx.globalAlpha = 1; this.pools.draw(ctx, game.map, this.view, { wet: this.wet, pool: this.pool > 0.03 ? this.pool : 0, sun: this.low, storm: this.storm, light: this.light, drift: 0, /* what a puddle mirrors stands still (the owner, 27 December) */ rest: this.q > 0.5 ? 3 : 15, plain: lvl > 0 ? this.damp(ctx, lvl) : null, stands: this.stood || [], ms: this.ms }); }
     this.stood = this.stands; this.stands = [];
@@ -139,7 +139,7 @@ export class Weather {
   damp(ctx, lvl) {
     const all = this.damps = this.damps || []; if (all[lvl]) return all[lvl];
     const { width: w, height: h } = this.dampPic, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(this.dampPic, 0, 0); const id = x.getImageData(0, 0, w, h), d = id.data, full = lvl / 7;
-    for (let i = 0; i < d.length; i += 4) { const p = i / 4, low = d[i] / 255, e = ((p % w) * 7 + Math.floor(p / w) * 5) % 4 / 4 - 0.4, a = clamp((full * 1.55 - low) * 2.4 + e * 0.35) * (0.20 + 0.24 * full + 0.05 * (0.5 - low)); d[i] = 26; d[i + 1] = 24; d[i + 2] = 32; d[i + 3] = Math.round(a * 32) * 8; }
+    for (let i = 0; i < d.length; i += 4) { const p = i / 4, low = d[i] / 255, e = ((p % w) * 7 + Math.floor(p / w) * 5) % 4 / 4 - 0.4, a = clamp((full * 1.55 - low) * 2.4 + e * 0.35) * (0.09 + 0.11 * full + 0.05 * (0.5 - low)); d[i] = 26; d[i + 1] = 24; d[i + 2] = 32; d[i + 3] = Math.round(a * 32) * 8; }
     x.putImageData(id, 0, 0); return (all[lvl] = ctx.createPattern(c, 'repeat'));
   }
 
@@ -196,7 +196,7 @@ export class Weather {
     if (this.off || !f) return; if (this.stands && this.cloud > 0.3) this.stands.push([f, sx, sy]); if (this.dim < 0.04) return; const w = this.film(f); let img = w && w.img, x = f.sx, y = f.sy; if (w && !img) return;
     if (img && (f.sw > img.width || f.file.includes('_open'))) img = null;
     if (!img) { img = this.plain(f); if (!img) return; }
-    ctx.globalAlpha = Math.min(1, this.dim) * (w ? clamp((this.t - w.at) * 2.5) : 1); this.R.blit(ctx, { img, pixel: f.pixel, sx: x, sy: y, sw: f.sw, sh: f.sh, ax: f.ax, ay: f.ay }, sx, sy); ctx.globalAlpha = 1;
+    ctx.globalAlpha = Math.min(1, this.dim) * 0.62 * (w ? clamp((this.t - w.at) * 2.5) : 1); this.R.blit(ctx, { img, pixel: f.pixel, sx: x, sy: y, sw: f.sw, sh: f.sh, ax: f.ax, ay: f.ay }, sx, sy); ctx.globalAlpha = 1;
   }
   // The same for what has no film of its own (walls, broken houses, ruins): only darker, most on what is light, with a rare dull glint and never paler than dry (that looks like frost). One such picture is made in a frame at most, whatever the trees ask for.
   plain(f) {
@@ -234,7 +234,7 @@ export class Weather {
   }
   bend(f, lean, d, c = document.createElement('canvas')) {
     c.width = f.sw + 8; c.height = f.sh; const x = c.getContext('2d'), S = 5; for (let y = 0; y < f.sh; y += S) { const up = Math.max(0, (f.ay - y) / f.ay); x.drawImage(f.img, f.sx, f.sy + y, f.sw, Math.min(S, f.sh - y), Math.round(lean * 1.7 * up ** 1.4), y, f.sw, Math.min(S, f.sh - y)); }
-    if (d) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.11 * d; x.fillStyle = '#141c2a'; x.fillRect(0, 0, c.width, c.height); } return { img: c, d };
+    if (d) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.055 * d; x.fillStyle = '#141c2a'; x.fillRect(0, 0, c.width, c.height); } return { img: c, d };
   }
 
   // ---------------------------------------------------------------- the rain itself, last of all, but never across people
@@ -271,6 +271,6 @@ export class Weather {
     }
     if (this.light > 0.01) { ctx.globalAlpha = 0.09 * this.light; ctx.fillStyle = '#cfdcf4'; ctx.fillRect(left, top, w, h); ctx.globalAlpha = 1; } // far lightning, over everything, never hard
     // the dark of a battle that begins in a stormy night
-    const m = game.mission, k = m && m.storm ? clamp(m.storm(game)) : 0; if (k > 0) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = k * 0.5; ctx.fillStyle = '#566a9a'; ctx.fillRect(left, top, w, h); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+    const m = game.mission, k = m && m.storm ? clamp(m.storm(game)) : 0; if (k > 0) { ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = k * 0.36; ctx.fillStyle = '#566a9a'; ctx.fillRect(left, top, w, h); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   }
 }

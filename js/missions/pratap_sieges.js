@@ -106,7 +106,7 @@ export const chittor = {
     }
     // the storming parties come twice a day and go back at sunset
     if (!S.dark && T.wave < S.n * 2 + (S.t > 44 ? 2 : S.t > 17 ? 1 : 0)) {
-      T.wave++; const k = T.wave % 2, at = spot(...TRENCHES[k].mouth), n = 4 + S.n * ({ easy: 2.7, hard: 2.15 }[g.difficulty] || 2.45) + (T.wave % 2 ? 0 : 1.5) + 1.2 * (T.bare || 0) * ((T.bare || 0) + 1); // the more nights a gap has stood open, the more dare to come
+      T.wave++; const k = T.wave % 2, at = spot(...TRENCHES[k].mouth), n = 4 + S.n * ({ easy: 2.7, hard: 1.75 }[g.difficulty] || 2.45) + (T.wave % 2 ? 0 : 1.5) + 1.2 * (T.bare || 0) * ((T.bare || 0) + 1); // the more nights a gap has stood open, the more dare to come
       for (const [type, share] of [['swordsman', 0.62], ['matchlockman', 0.24], [S.n > 2 ? 'savar' : 'rajput', 0.14 + 0.03 * S.n]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
       ping(g, at); say(g, `Men are gathering at the ${TRENCHES[k].name} trench. They will attack the wall.`, true);
     }
@@ -157,7 +157,7 @@ export const chittor = {
 
   truth: '<b>What happened at Chittor:</b> the fort held for four months, from October 1567 to February 1568. The miners opened the wall, and the defenders closed it again. On the evening of 22 February Jaimal Rathore was watching over the masons by torchlight when Padshah Akbar himself, by the account of his own court, shot him from a trench. Some say that he died at once, others that he was carried into the last fight next morning. The women of the fort chose to die in the fire, the jauhar, rather than be captured. In the last fight an elephant struck Patta Chundawat down, and he was brought to the Padshah still breathing. He died soon after. Then about 30,000 people were killed, most of them not soldiers. It was told later that the Padshah set up statues of Jaimal and Patta at Agra. Some call this an honour, others an insult, and some doubt that the statues showed these two. Where Prince Pratap was during the siege, we could not find out. Four years later he became Maharana of a Mewar without Chittor.',
   ending(g) {
-    if (g.over === 'victory') return ['Five nights held', 'Five nights, and every morning the wall stood again. Rao Jaimal Rathore and Rao Patta Chundawat had closed every gap that the miners opened.'];
+    if (g.over === 'victory') return ['Five nights held', g.task.bare ? 'Five nights, and the fort still stood. Not every gap was closed in time, but Rao Jaimal Rathore and Rao Patta Chundawat had held the wall.' : 'Five nights, and every morning the wall stood again. Rao Jaimal Rathore and Rao Patta Chundawat had closed every gap that the miners opened.'];
     return g.task.end === 'hall' ? ['The fort is lost', 'They were in the heart of the fort, and there was nobody left to drive them out.'] : ['Both captains are wounded and carried away', 'Both captains were carried from the wall, and nobody was left to say where the next gap must be closed.'];
   },
 };
@@ -208,7 +208,7 @@ export const kumbhalgarh = {
     put(g, 'pratap', 0, O + 74, O + 44); put(g, 'swordsman', 0, O + 80, O + 39, 7, 2); put(g, 'archer', 0, O + 80, O + 46, 6, 2); put(g, 'swordsman', 0, O + 68, O + 54, 4, 4); put(g, 'bhil', 0, O + 63, O + 54, 6, 4); put(g, 'rajput', 0, O + 59, O + 41, 6, 2); g.cmdStance(soldiers(g, 0), 1); // the garrison holds its ground: nobody runs out through the gates at the guns by himself
     CANNONS.forEach(([x, y], k) => { const all = [...put(g, 'siegegun', 1, O + x, O + y), ...put(g, 'swordsman', 1, O + x + 2, O + y + 2, many(g, 4), 2), ...put(g, 'matchlockman', 1, O + x + 3, O + y - 1, 2, 1)]; station(all); all[0].dir = k ? 6 : 4; });
     WATCH.forEach(([x, y], k) => { for (const u of station([...put(g, 'mughalhorse', 1, O + x, O + y, many(g, 5), 3), ...put(g, 'matchlockman', 1, O + x + 1, O + y + 1, many(g, 4), 2)])) u.eye = k; });
-    raise(g, 'camp', 1, O + 102, O + 40); raise(g, 'camp', 1, O + 86, O + 71); know(g, ridges.open); mapped(g);
+    station(put(g, 'shahbazkhan', 1, O + 101, O + 43))[0].dir = 4; raise(g, 'camp', 1, O + 102, O + 40); raise(g, 'camp', 1, O + 86, O + 71); know(g, ridges.open); mapped(g);
   },
   night: (g) => dusk(g, LIGHT, DARK),
   lights: (g) => (sun(g, LIGHT, DARK).dark ? [...g.ents.filter((e) => (e.lit || e.type === 'camp') && !e.dead).map((e) => ({ x: e.x, y: e.y, r: 3.6 }))] : []),
@@ -262,6 +262,8 @@ export const kumbhalgarh = {
     if (S.dark && !late && !known) for (const u of storm) { const at = spot(...STORM[u.id % 2]); if (far(u, at) < 7) leave(g, u); else if (!near(g, 0, u, 3).length) go(g, [u], at); } else hunt(g, storm);
     hunt(g, foes.filter((u) => u.chase), P && !within(P) ? P : null, 40);
     guard(g, foes.filter((u) => u.post && u.type !== 'siegegun'), known ? 16 : 9);
+
+    const khan = mine(g, 1, 'shahbazkhan')[0]; if (khan && khan.fled) { leave(g, khan); say(g, 'Shahbaz Khan is wounded and is led back to his camp. His officers go on with the siege.'); }
 
     // those who come through
     if (P && !T.gone && far(P, spot(...REFUGE)) < 5) { T.gone = 1; say(g, 'Maharana Pratap is in the western hills. Mewar has its Maharana. Bring the others after him!'); }
@@ -413,7 +415,7 @@ export const lasthunt = {
     for (const u of foes) if (!u.order) { const v = own.filter((q) => far(q, u) < 12).sort((a, b) => far(a, u) - far(b, u))[0] || (foes.length < 4 && own.sort((a, b) => far(a, u) - far(b, u))[0]); if (v) g.cmdAttack([u], v); else if (far(u, U) > 5) g.cmdMove([u], U.x + (u.id % 5) - 2, U.y + (u.id % 3) - 1, true); else { const w = own.sort((a, b) => far(a, u) - far(b, u))[0]; if (w) g.cmdMove([u], w.x, w.y, true); } } // nobody waits in the town for ever: they look for the Maharana
     if (T.rally >= RALLY.length && few && g.time > T.rallyAt + 5) { for (const u of foes) u.fled = true; g.over = 'victory'; }
   },
-  rings: (g) => (g.task.free ? [{ ...spot(...HOLDS[0].at), r: 6 }] : g.task.home ? HOLDS.filter((h, k) => !g.task.posts[k].taken).map((h) => ({ ...spot(...h.at), r: 6, bad: true })) : []), // the posts that are still theirs
+  rings: (g) => (g.task.move ? [{ ...spot(...GLADES[g.task.at].at), r: 6, name: 'The new camp' }] : g.task.free ? [{ ...spot(...HOLDS[0].at), r: 6 }] : g.task.home ? HOLDS.filter((h, k) => !g.task.posts[k].taken).map((h) => ({ ...spot(...h.at), r: 6, bad: true })) : []), // the posts that are still theirs
   acts(g) {
     const T = g.task; if (T.home || T.move || !g.byId.get(T.camp)) return [];
     return [5, 1].map((d) => (T.at + d) % 6).map((n) => ({ key: 'to' + n, label: `Move camp: ${GLADES[n].name}` }));

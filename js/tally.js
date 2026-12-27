@@ -31,6 +31,7 @@ export function gone(g, e, by = -1) {
   const s = of(g, e.owner); if (!s) return; const f = by === e.owner ? null : of(g, by);
   if (e.kind === 'unit') { if (e.sent) { s.sent++; return; } if (e.def.hero) return; add(s.lost, e.type); if (f) add(f.beat, e.type); return; }
   if (e.kind !== 'building' || e.sent || e.type === 'farm' || bare(e)) return;
+  if (!e.built) return; // a site that was only marked out: it was never raised, so it is not lost
   add(s.gone, e.type); if (f) add(f.razed, e.type);
 }
 // Once a second, beside the question who has won.

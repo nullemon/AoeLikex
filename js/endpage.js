@@ -56,7 +56,8 @@ export function frieze(lines, slots = 11) { // for each side `slots` times { f: 
   return lines.map((l) => Array.from({ length: slots }, (_, k) => { const a = Math.floor(k * N / slots), part = l.slice(a, Math.max(a + 1, Math.floor((k + 1) * N / slots))), f = part.reduce((q, v) => q + v, 0) / Math.max(1, part.length) / top; return { f, kind: f <= 0.02 ? null : f > 0.66 ? 'elephant' : f > 0.33 ? 'horse' : 'man' }; }));
 }
 const fine = () => (innerWidth > 1920 || devicePixelRatio > 1 ? '_2x' : ''); // the larger picture where it can be seen
-const relief = (kind, n, style = '') => `<img class="side${n}" src="${stamped(`assets/${NAME}/${kind}_${n === 1 ? 'b' : 'a'}${fine()}.webp`)}" alt=""${style && ` style="${style}"`}>`;
+// css/end.css gives side2 the green and side3 the yellow; the names (INKS) are yellow for the third side and green for the fourth.
+const relief = (kind, n, style = '') => `<img class="side${[0, 1, 3, 2][n] ?? n}" src="${stamped(`assets/${NAME}/${kind}_${n === 1 ? 'b' : 'a'}${fine()}.webp`)}" alt=""${style && ` style="${style}"`}>`;
 function strength(A) {
   const span = Math.max(1, A.time - A.from), marks = A.battle ? [] : A.ages.flatMap((l, n) => l.filter((q) => q[1] > A.from).map(([age, t]) => ({ n, age, x: (t - A.from) / span * 100 }))).sort((a, b) => a.x - b.x);
   marks.forEach((m, k) => { m.x = Math.max(m.x, k ? marks[k - 1].x + 4 : 9); }); for (let k = marks.length - 1, x = 91; k >= 0; k--, x -= 4) marks[k].x = Math.min(marks[k].x, x); // never one on the other
@@ -86,7 +87,7 @@ export function statistics(app, g, reached) {
   const might = words ? `<section class="row strength"><h4 class="over">Strength of the armies</h4>${who()}<div class="frieze" role="img" aria-label="Strength of the armies over time. ${esc(words)}">${strength(A)}</div><p class="words">${esc(words)}</p></section>` : '';
   const quiet = g.mission && g.mission.quiet && g.over === 'victory' ? `<section class="dead"><h3>The dead on both sides</h3><p>${many(g.tally.sides.reduce((n, q) => n + sum(q.lost), 0))}</p></section>` : ''; // Kalinga: nothing is weighed against anything there
   const at = $('end-tally'); at.dataset.sides = A.names.length;
-  at.innerHTML = `<section class="head">${g.mission ? `<div><h3>${esc(g.mission.title)}</h3><p>${esc(reached || '')}</p><p>${about}</p></div>${lead ? `<div class="leaders">${lead}</div>` : ''}` : `<p>${about}</p>`}</section>${quiet || figures.join('') + kinds + might}`;
+  at.innerHTML = `<section class="head">${g.mission ? `<div><h3>${esc(g.mission.title)}</h3>${reached && reached !== g.mission.title ? `<p>${esc(reached)}</p>` : ''}<p>${about}</p></div>${lead ? `<div class="leaders">${lead}</div>` : ''}` : `<p>${about}</p>`}</section>${quiet || figures.join('') + kinds + might}`;
   app.ui.fillPics(at);
 }
 

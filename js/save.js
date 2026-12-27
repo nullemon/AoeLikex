@@ -144,8 +144,9 @@ export function fetchSlot(slot) {
 // Is there a game that this version cannot open any more? Then the player is told so.
 export function outdated() { return SLOTS.some((slot) => { const s = look(slot); return s && !s.fits; }); }
 export function newest() {
-  const all = SLOTS.map(look).filter((s) => s && s.fits).sort((a, b) => b.at - a.at), best = all[0] || look('aside');
-  return best && best.fits ? fetchSlot(best.slot) : null;
+  const all = SLOTS.map(look).filter((s) => s && s.fits).sort((a, b) => b.at - a.at);
+  for (const s of [...all, look('aside')]) { const got = s && s.fits && fetchSlot(s.slot); if (got) return got; } // one that cannot be read does not hide the others
+  return null;
 }
 
 // Three digits are enough, but rounding must never carry anybody over into the next tile: 71.9995 stays on tile 71.

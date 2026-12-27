@@ -36,6 +36,7 @@ export class Tidings {
   // The goal of an open match, where a battle shows its goals.
   goal(g) {
     const all = foes(g), foe = called(all), friends = pals(g), left = all.flatMap((o) => strong(g, o)), few = g.stats[0].razed > 0 && (left.length <= 5 || (left.every((e) => e.told) && !left.some((e) => e.type === 'town')));
+    if (!all.length) return { title: 'The goal', lines: ['No kingdom is left that stands against you.'] }; // the moment between the last fall and the page of the victory
     return { title: 'The goal', lines: [proper(`Destroy all buildings of ${foe}, or leave nobody to fight for ${all.length > 1 ? 'them' : 'it'}.`), few ? `${left.length} ${left.length === 1 ? 'is' : 'are'} left.` : 'Fields, walls and watchtowers do not count.', ...(friends ? [proper(friends)] : []), ...((where) => (where ? [proper(where)] : []))(lies(g))] };
   }
   // The first words of an open match: the goal, and then the first step.
@@ -82,8 +83,8 @@ export class Tidings {
   army(g) {
     const t = g.time; if (g.mission || t < this.lookT) return; this.lookT = t + 1;
     if (this.ownHall && t - this.ownHall.t > 1) {
-      const h = this.ownHall, n = g.ents.some((e) => e.owner === 0 && e.type === 'villager' && !e.dead); this.ownHall = null;
-      if (!g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead)) this.say(g, `Your ${h.name} is lost.${n ? ' Let the villagers build a new one.' : ''}`, 'bad', [h.x, h.y], true, 9000); else this.say(g, `A ${h.name} is lost`, 'bad', [h.x, h.y], true);
+      const h = this.ownHall; this.ownHall = null;
+      if (g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead)) /* the last one: js/game.js has said it, with the price of a new one */ this.say(g, `A ${h.name} is lost`, 'bad', [h.x, h.y], true);
     }
     // Three places are left, those in training counted: said once, and again only when houses have made more room since. A house takes its time, and "No room" comes too late for it.
     const p = g.players[0], own = g.ents.filter((e) => e.owner === 0 && e.kind === 'building' && !e.dead), room = p.popCap - p.pop - own.reduce((n, b) => n + b.queue.reduce((m, q) => m + (UNITS[q.type] ? UNITS[q.type].pop || 1 : 0), 0), 0);
@@ -146,8 +147,8 @@ export class Tidings {
       if (t < 440) this.say(g, `${called(foes(g))} ${foes(g).length > 1 ? 'are' : 'is'} training soldiers. ${has('barracks') ? `Train soldiers too${has('lookout') ? '' : ', and build a Watchtower'}.` : 'Build a Barracks and train soldiers too.'}`, '', null, true, 9000);
     }
     if (this.shift && t - this.shift.t > 5) { // what they gathered is used up, and they have gone to other work by themselves (js/game.js, nearWork): it stands in the News, nobody is called
-      const all = [...this.shift.all.values()], n = all.length, e = all[n - 1], res = (k) => (k === 'iron' ? 'gold' : k), farm = e.res === 'food' && g.players[0].res.food < 600 && !(g.mission && (g.mission.nobuild || (g.mission.builds && !g.mission.builds.includes('farm')))); this.shift = null;
-      this.app.ui.keep(`No more ${res(e.res)} is near. ${n > 1 ? `${n} villagers have` : 'A villager has'} gone to other work: ${row([...new Set(all.map((q) => res(q.to)))])}.${farm ? ' Rice Fields give more food.' : ''}`, '', [e.x, e.y], true);
+      const all = [...this.shift.all.values()], n = all.length, e = all[n - 1], res = (k) => (k === 'iron' ? 'gold' : k); this.shift = null;
+      this.app.ui.keep(`No more ${res(e.res)} is near, and much is in store. ${n > 1 ? `${n} villagers have` : 'A villager has'} gone to other work: ${row([...new Set(all.map((q) => res(q.to)))])}.`, '', [e.x, e.y], true);
     }
     if (this.idle && t - this.idle.t > 3 && t - this.idleT > 20) {
       const free = (e) => { const u = g.byId.get(e.id); return u && !u.dead && !u.housed && (!u.order || (u.order.t === 'return' && !u.order.then)); }, all = [...this.idle.all.values()].filter(free); this.idle = null;

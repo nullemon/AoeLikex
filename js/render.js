@@ -22,7 +22,7 @@ import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
 import { TowerMen } from './towermen.js';
 import { courtOf, depthOf, inCourt } from './court.js';
 import { wallShade, Apart } from './wallshade.js';
-import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE, kindOf } from './sprites.js';
+import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE, kindOf, royalTent } from './sprites.js';
 import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js'; import { TallGrass } from './tallgrass.js';
 import { wardsOf } from './orders.js';
 
@@ -41,6 +41,8 @@ const COARSE = 230; // a phone keeps no more coarse pieces of the ground than th
 const YARD = ['banana', 'banana', 'banana', 'pots', 'pots', 'woodpile', 'woodpile', 'bed', 'bed', '', '', ''], YARDS = { bed: [[-0.75, 0.12], [0.12, -0.72]], any: [[-0.12, 0.05], [0.14, -0.35]] }; // beside a house: at its left or its right corner
 
 import { slits } from './vidya.js';
+const LAMP = { x: 1.42, y: 2.55, z: 36 }; // the braziers at the gate of a royal tent court: tiles from its middle, and map pixels up (tools/blender/tents.py)
+
 export class Renderer {
   constructor(canvas, minimap, sprites) {
     this.canvas = canvas;
@@ -93,6 +95,7 @@ export class Renderer {
     this.mw = Math.max(1, mr.width); this.mh = Math.max(1, mr.height);
     this.mini.width = Math.round(this.mw * this.dpr);
     this.mini.height = Math.round(this.mh * this.dpr);
+    if (this.land) { const least = this.zoomMin(); if (this.cam.zoom < least) { this.cam.zoom = least; this.zoomTo = null; } } // a window that grew in a battle: the view comes as near as the farthest zoom allows
   }
 
   // Centre the visible part of the map (between the lintel and the panel) on a tile.
@@ -497,7 +500,13 @@ export class Renderer {
     }
     const dark = game.mission && game.mission.night ? game.mission.night(game) : 0;
     if (dark > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = dark * 0.72; ctx.fillStyle = '#36498c'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height); ctx.restore(); }
-    if (dark > 0 && game.mission.lights) this.lights(ctx, game.mission.lights(game), dark, game.time);
+    if (dark > 0) { // the battle's torches, and the two lamps at the gate of a royal tent court
+      const all = game.mission.lights ? [...game.mission.lights(game)] : [], court = game.task?.foe && game.byId.get(game.task.foe.hall);
+      const lit = court && !court.dead && court.seen && royalTent(court);
+      if (lit) for (const side of [-LAMP.x, LAMP.x]) all.push({ x: court.x + side, y: court.y + LAMP.y, r: 2.2 });
+      if (all.length) this.lights(ctx, all, dark, game.time);
+      if (lit) for (const [k, side] of [-LAMP.x, LAMP.x].entries()) { const x = court.x + side, y = court.y + LAMP.y; fire(ctx, (x - y) * TILE_W / 2, (x + y) * TILE_H / 2 - LAMP.z, 0.4, game.time, k * 3 + 1); }
+    }
 
     if (game.mission && game.mission.signs) for (const q of game.mission.signs(game)) {
       let [sx, sy] = toScreen(q.x, q.y); if (q.edge) { sx = Math.max(left + 40 / z, Math.min(right - 40 / z, sx)); sy = Math.max(top + (this.vh < 500 ? 105 : 240) / z, Math.min(bottom - (30 + (this.padBottom || 0)) / z, sy)); }
@@ -913,8 +922,8 @@ export class Renderer {
     const took = names.map(([, x, y, rx, ry]) => [x - rx, y - ry, x + rx, y + ry]), hits = (a) => took.reduce((n, b, i) => n + (i < names.length ? 1 : 3) * (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1] ? 1 : 0), 0);
     ctx.save(); ctx.font = '600 11px "Bharat Text", sans-serif';
     for (const [q, x, y, rx, ry] of names) { const w = ctx.measureText(q.name).width / 2 + 2; let best = null;
-      for (const [cx, cy] of [[x, y - ry - 7], [x, y + ry + 7], [x + rx + w + 1, y], [x - rx - w - 1, y]]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < 7 || cy > this.mh - 7) continue; const n = hits([X - w, cy - 5, X + w, cy + 5]); if (!best || n < best[0]) best = [n, X, cy, w]; }
-      if (best && best[0] < 2) { this.word(ctx, q.name, best[1], best[2], 11, q.bad, 2, this.mw - 2); took.push([best[1] - best[3], best[2] - 5, best[1] + best[3], best[2] + 5]); } }
+      for (const [cx, cy] of [[x, y - ry - 7], [x, y + ry + 7], [x + rx + w + 1, y], [x - rx - w - 1, y], [x, y + ry + 21], [x, y - ry - 21], [x + rx + w, y + 14], [x - rx - w, y + 14], [x + rx + w, y - 14], [x - rx - w, y - 14], [x, y + ry + 35]]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < 8 || cy > this.mh - 8) continue; const n = hits([X - w, cy - 7, X + w, cy + 7]); if (!best || n < best[0]) best = [n, X, cy, w]; }
+      if (best && best[0] < 2) { this.word(ctx, q.name, best[1], best[2], 11, q.bad, 2, this.mw - 2); took.push([best[1] - best[3], best[2] - 7, best[1] + best[3], best[2] + 7]); } }
     ctx.restore();
   }
   // What the row of wall under the pointer would cost, beside its far end.

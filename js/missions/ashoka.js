@@ -40,13 +40,13 @@ const STANDS = [
     say: 'Between the stalls of the market stand traders, potters and smiths, with spears in their hands.', next: 'From the streets on both sides come others to help them!', won: 'Nobody stands in the market any more. The last of them have gone to the Royal Hall. Gather your men.' },
   { name: 'the Royal Hall', at: [15, 20], from: [[5, 20], [25, 20]], men: { guardsman: 4, archer: 3, swordsman: 3 }, more: { spearman: 4, guardsman: 2, archer: 2 },
     say: 'Before the Royal Hall stand all who are left. There is nowhere left to go.', next: 'Even now more of them come out of the houses.', won: 'Nobody guards the Royal Hall any more. Bring it down, and the war is over.' },
-], LULL = { easy: 55, standard: 40, hard: 40 }, FRESH = { easy: 16, standard: 14, hard: 9 };
+], LULL = { easy: 70, standard: 70, hard: 60 }, FRESH = { easy: 16, standard: 14, hard: 9 };
 const spotOf = (T, k) => { const at = STANDS[k].at || T.breach; return { x: X + at[0], y: Y + at[1] }; };
 
 export const kalinga = {
   quiet: true, names: ['Maurya', 'Kalinga'], flags: ['maurya', 'kalinga'], weather: 'fair', land: LAND, // the season is not known; armies marched after the rains
   story: 'The empire of the Mauryas reached from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> had kept its freedom. <b>Samrat Ashoka</b> had come to take it, in the eighth year of his reign. The army camped by the Daya river. Behind the wall on the far bank, a whole people was waiting for him. No writer of the time says where the battle was. This is the land around Dhauli, where the Samrat’s words were later cut into the rock, and the old city whose walls still stand near it.',
-  most: 80, // room for so many people, as in the other battles that open with a village
+  village: { hall: 'own', folk: [], villagers: 0, guard: 0.6, most: 80, comes: 'The army marches', near: 'The elephants are fed and the army is drawn up. One minute more.', here: 'The army of the Mauryas marches on Kalinga.', res: { food: 900, wood: 650, stone: 350, iron: 450 }, camp: { king: [] } },
   lastAge: 2, // 326 and 261 BCE: no granite forts, no Rajputs, no matchlocks
   hint: 'First gather, train soldiers and build elephants. Then cross the river, break a gate and bring down the Royal Hall. The north and east gates have fewer guards.',
 

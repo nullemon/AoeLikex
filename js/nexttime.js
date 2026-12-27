@@ -41,7 +41,7 @@ const TIPS = {
   // Maharana Sanga
   khatoli: { king: (g) => (g.task.wave > 3 ? 'when the Sultan himself comes, keep Maharana Sanga a little behind the line. Let the whole army rest at the banner before that, and let nobody ride out alone.' : stay('Maharana Sanga')) },
   dholpur: { king: stay('Maharana Sanga'), joined: 'strike the first camp at once, and go on to the next before its drum wakes up. When the generals have agreed, they come together.' },
-  gagron: { dead: 'when Sultan Mahmud stands alone, lead all the men out of the ring and send only Maharana Sanga to him.', king: `${stay('Maharana Sanga')} He rides to the Sultan only at the end.`, men: 'attack while they are still tired, and keep training soldiers.' },
+  gagron: { dead: 'when Sultan Mahmud stands alone, lead all the men out of the ring and send only Maharana Sanga to him.', king: `${stay('Maharana Sanga')} He rides to the Sultan only at the end.`, alone: 'keep training soldiers, and send them to the Maharana while the fight goes on.', men: 'attack while they are still tired, and keep training soldiers.' },
   bayana: { king: stay('Maharana Sanga'), in: 'keep the horsemen in the middle, between the four roads, and send them at once to the road where dust rises.' },
   khanwa: { king: 'keep Maharana Sanga behind the spearmen, and away from the front of the wagons.', noble: 'keep Raj Rana Ajja of the Jhalas behind the spearmen and out of reach of the guns.', time: 'beat one wing with the whole army first. Then ride round the wagons and take the guns from behind.' },
   // Rani Durgavati

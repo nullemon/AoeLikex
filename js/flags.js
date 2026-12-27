@@ -2,6 +2,7 @@
 // Pictures: tools/blender/flags.py. What is known of each flag, and what is our own design: docs/flags.md.
 // Whatever is missing is simply not drawn. Nothing here changes the game.
 import { stamped } from './fresh.js';
+import { royalTent } from './sprites.js';
 import { PLAYERS, TILE_W } from './data.js';
 
 const BASE = 'assets/flags/', PIXEL = 2, PACE = 8; // sprite pixels per map pixel; pictures a second
@@ -45,9 +46,10 @@ function pole(name) {
 
 // The mast stands at the right hand corner of the hall's plot. size: tiles along one side of the plot.
 export function atHall(R, ctx, game, e, t) {
-  const key = flagOf(game, e.owner), f = key && cloth(key, t + e.id), p = f && pole('pole');
+  const tent = royalTent(e), key = flagOf(game, e.owner), f = key && cloth(key, t + e.id), p = f && pole(tent ? 'staff' : 'pole');
   if (!p) return;
   const x = e.plan ? e.sx + 2 * TILE_W - 8 : e.sx + e.size * TILE_W / 2 - 8, y = e.plan ? e.sy + TILE_W / 2 + 2 : e.sy + 2; // with a court: at the back corner of the right wing
+  if (tent) { ctx.strokeStyle = 'rgba(52,38,22,0.8)'; ctx.lineWidth = 0.8; ctx.beginPath(); for (const [dx, dy] of [[-24, 6], [22, -5]]) { ctx.moveTo(x, y - p.top * 0.8); ctx.lineTo(x + dx, y + dy); } ctx.stroke(); }
   R.blit(ctx, p, x, y); R.blit(ctx, f, x, y - p.top);
 }
 

@@ -101,6 +101,7 @@ export const uncle = {
   // js/render.js: a golden sheaf over a village that has grain, a grey one where there is none; a small one over a loaded cart. edge: at first the three nearest also show at that side of the picture where they lie
   signs: (g) => VILLAGES.map((v, k) => ({ x: v.x, y: v.y, art: 'g_food_l.webp', grey: !g.task.fed[k], edge: k < 3 && !g.task.was[k] && g.time < 90 })).concat(mine(g, 0, 'supplycart').filter((c) => c.load).map((c) => ({ x: c.x, y: c.y, art: 'g_food_l.webp', small: true }))),
 
+  rings(g) { return VILLAGES.flatMap((v, k) => (g.task.fed[k] ? [] : [{ x: v.x, y: v.y, r: 3 }])); }, // the villages that have no grain yet
   tasks(g) {
     const T = g.task, P = mine(g, 0, 'pulakeshin')[0], M = mine(g, 1, 'mangalesha')[0], n = T.fed.reduce((s, q) => s + q, 0), out = [];
     if (T.lost > 0) out.push({ text: 'They are at the store!', bad: true });

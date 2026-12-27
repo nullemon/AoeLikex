@@ -97,6 +97,9 @@ export const narmada = {
 
   dust: (g) => g.task.dust.filter((q) => q.told && g.time < q.at + 2).map((q) => ({ x: PASSES[q.pass].pass.x - 5, y: PASSES[q.pass].pass.y - 5, big: Math.min(1, (g.time - q.from) / 8, (q.at + 2 - g.time) / 4) })), // js/render.js draws it, also at the edge of the picture when the pass is out of sight
 
+  // The three passes are marked from the start; a pass with dust behind it shows red.
+  rings(g) { return PASSES.map((p, k) => ({ x: p.pass.x, y: p.pass.y, r: 4, name: ['West pass', 'Middle pass', 'East pass'][k], bad: g.task.dust.some((q) => q.pass === k && q.told && !q.out) })); },
+
   tasks(g) {
     const worth = (q) => (!q.seen ? 1 : listed(q.men).includes('trick') ? 0 : 2), T = g.task, P = mine(g, 0, 'pulakeshin')[0], H = mine(g, 1, 'harsha')[0], out = [], d = DAYS[T.day];
     for (const q of T.dust.filter((k) => k.told && !k.out).sort((a, b) => worth(b) - worth(a))) out.push({ text: q.seen ? `${PASSES[q.pass].name[0].toUpperCase() + PASSES[q.pass].name.slice(1)}: ${listed(q.men).split(',')[0]}` : `Dust behind ${PASSES[q.pass].name}`, bad: true });

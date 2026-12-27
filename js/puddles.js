@@ -58,7 +58,7 @@ export class Puddles {
     for (let y = 0, n = 0; y < C; y++) {
       for (let q = 0; q < C; q++, n++) {
         const low = D[y * 512 + ((q + ox) & 511)] / 255, e = EVEN[(y & 3) * 4 + (q & 3)], i = n * 4; // e: evens out the few steps of tone
-        let a = wet ? clamp((wet * 1.55 - low) * 2.4 + e * 0.35) * (0.17 + 0.23 * wet + 0.05 * (0.5 - low) + 0.07 * blue) : 0, r = 26 - 6 * blue, g = 23 + 3 * blue, b = 31 + 25 * blue; // blue: the dark of a storm
+        let a = wet ? clamp((wet * 1.55 - low) * 2.4 + e * 0.35) * (0.08 + 0.10 * wet + 0.05 * (0.5 - low) + 0.05 * blue) /* only a little darker: more of it looks like land nobody has seen (the owner, 27 December) */ : 0, r = 26 - 6 * blue, g = 23 + 3 * blue, b = 31 + 25 * blue; // blue: the dark of a storm
         if (pool > 0) {
           const dep = (H[n] - L) / UNIT;
           if (dep > 0) { const k = clamp(dep * 3.2), s = dep < 0.012 ? 0 : clamp(Math.round((0.30 + k * 0.95 + e * 0.12) * 8) / 8); r = 33; g = 27; b = 23; a = Math.max(a, 0.36) + 0.16 * k; z[i + 3] = 222 * s; any = true; }
