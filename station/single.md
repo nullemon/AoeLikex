@@ -1,11 +1,13 @@
-# NOT AS WANTED on three points: Medium is far too easy, nothing lies between Medium and Hard, and on Medium the rival never grows beyond 38 people. Everything else tested is as wanted.
+# NOT AS WANTED: Medium is far too easy, nothing lies between Medium and Hard, and on Medium the rival never grows beyond 38 people. Everything else tested is as wanted.
 
-27 December 2026. `claude/wizardly-curie-rkbddg` at `a65a7d3` (Version 65) as it is, without a patch. 225 jobs, no crash. The branch has newer settings for Medium since (`js/rivals.js` in 70fc12e and later) and `levels.patch` is announced (entry 28): **these are the numbers BEFORE those changes.**
+27 December 2026. `claude/wizardly-curie-rkbddg` at `a65a7d3` (Version 65) as it is, without a patch. 226 jobs, no crash. The branch has newer settings for Medium since (`js/rivals.js` in 70fc12e and later) and `levels.patch` is announced (entry 28): **these are the numbers BEFORE those changes.**
 
 1. **Medium is too easy.** The slow newcomer wins 57 of 60 (3 open after 60 minutes, none lost), the ordinary player 15 of 15, usually at minute 19 (9 of the 15 before minute 20). Alone against two or three opponents (`against`, "meant to be hard") the newcomer still wins 12 of 12.
 2. **Between Medium and Hard there is a cliff.** The same ordinary player wins 15 of 15 on Medium and 0 of 15 on Hard (lost at minute 16 to 37). Wanted: some on Hard.
 3. **On Medium the rival stays tiny.** Its most people in a whole match: 28 to 36 against the newcomer, 29 to 38 against the ordinary player; on Hard 62 to 157. Left alone to grow for 80 minutes (`grow`), it stops at 33 (limit 100) and 36 (limits 200 and 300); wanted was about 85 of 100. Cause as I read it, not proved by a change: `follow` in `js/rivals.js` (`part: 0.62, least: 26`) ties its people to those of the player (`js/ai.js`, `people`). In `grow` two computers on Medium therefore wait for each other; but the matches above show the same with a player.
 4. **On Medium the rival does not finish somebody who does nothing:** 4 of 5 still open after 60 minutes. On Easy (minute 30 to 38) and Hard (minute 9 to 15) it wins all.
+
+5. **Walls: on 1 land of 12 the rival plans no wall at all** (`tools/tests/walls.mjs`, seed 2, size 219: `FAULT no rampart was planned`). It fails always: in the series, once more alone on `a65a7d3`, and alone on Version 75 (`29ea290`). Before the merge of Single Player (`e7a045e`) the same land is well: planned 545, closed 959. The other 11: closed at 809 to 1394 s, holes closed within 5 s (wanted 60).
 
 **As wanted:** point 1 `quick`, 12 lines ok; point 2 `lands`, no BAD line; first blow on Medium never before minute 8.6; on Easy 60 of 60 won; nobody wins by doing nothing; `blows at friends 0` in all 40 matches with several kingdoms; Hard grows to 100 of 100, 184 to 197 of 200, 270 to 290 of 300.
 
@@ -26,7 +28,7 @@ On how often matches against two at once stay open: none of 6; with three oppone
 
 **Two Hard computers left alone:** none reached 80 minutes, every one ended by minute 35 to 47, 8 of 9 by the Wonder.
 
-**Not run yet:** walls (running), point 8 (time of one step with 300 people a side; needs a quiet laptop) and point 9 (`same`). `idle` with one land and one seed only; `ordinary` only on Narmada.
+**Not run yet:** point 8 (time of one step with 300 people a side; needs a quiet laptop) and point 9 (`same`). `idle` with one land and one seed only; `ordinary` only on Narmada.
 
 
 ## The slow newcomer: 120 matches
