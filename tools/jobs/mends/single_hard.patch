@@ -1,0 +1,145 @@
+diff --git a/js/ai.js b/js/ai.js
+index 213304c1..07ea4d7a 100644
+--- a/js/ai.js
++++ b/js/ai.js
+@@ -324,7 +324,7 @@ export class AI {
+     const need = visit ? (g.time > visit[0] ? visit[1] : 1e9) : pack && !mark && !own ? (still > 420 ? 15 : pack) : mark ? (late ? 3 : Math.min(many, cfg.waveMax)) : own ? 99 : beaten && !this.saving && !this.rebuffed ? Math.min(6, this.wave) : final ? Math.min(full, g.time - this.lastAttack > 200 ? 18 : 32) : full; // its own wonder is not left alone
+     if (this.attackers.size < Math.max(1, this.sent * 0.35) && (g.time > cfg.firstAttack || mark) && home.length >= need && g.time - this.lastAttack > (late ? 25 : cfg.rest || 60)) {
+       this.lastAttack = g.time; this.phase = 'gather'; this.phaseT = g.time; this.sent = home.length; this.attackers.clear();
+-      this.wave = Math.min(this.waveMost, this.wave + cfg.waveGrow);
++      if (!cfg.shy || g.ents.filter((e) => e.owner === this.foe && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.boat).length >= cfg.shy) this.wave = Math.min(this.waveMost, this.wave + cfg.waveGrow); // shy: js/rivals.js
+       const stay = visit ? Math.max(0, home.length - visit[2]) : final ? 0 : cfg.mercy && !mark ? home.length - need : mark || !cfg.nerve ? 0 : Math.max(0, Math.min(6, home.length - need)), go = [...home].sort((a, b) => a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
+       this.sent = go.length; this.since = 0; this.razed = g.stats[me].razed; // since: when the first of them reached the town
+       if (g.rules && this.foe0 && (visit || !this.warned)) { this.warned = true; g.events.push({ type: 'say', text: proper(`Soldiers of ${g.players[me].realm} are on the march to your town${sideOf(g, s.x, s.y) ? ` from the ${sideOf(g, s.x, s.y)}` : ''}. Keep spearmen near the hall.`), bad: true }); } // nobody is surprised at the first knock
+diff --git a/js/rivals.js b/js/rivals.js
+index e9d09699..5367a0ab 100644
+--- a/js/rivals.js
++++ b/js/rivals.js
+@@ -24,18 +24,19 @@ const HOW = {
+   },
+   horse: {
+     all: { first: 'stable', likes: { horseman: 3.4, rajput: 3, savar: 3, chariot: 1.8, spearman: 0.5, swordsman: 0.6, guardsman: 0.6, elephant: 0.4, warelephant: 0.4, archer: 0.8 } },
+-    easy: { raid: 2, raidAt: 1500 }, standard: { raid: 4, raidAt: 1200 }, hard: { raid: 6, raidAt: 390 },
++    easy: { raid: 2, raidAt: 1800, wave: 3, waveMax: 6, waveLate: 8 }, standard: { raid: 4, raidAt: 1200 }, hard: { raid: 6, raidAt: 390 },
+   },
+   elephant: {
+     all: { first: 'elephantpen', likes: { elephant: 5, warelephant: 5, horseman: 0.4, chariot: 0.4, spearman: 0.8 }, raid: 0 },
+     easy: { firstAttack: 1020 }, standard: { soft: { until: 1110, army: 12, visits: [[620, 4, 6], [900, 5, 7]] } }, hard: { firstAttack: 560, wave: 16 },
+   },
+ };
++// shy (Easy): against a player with fewer soldiers than this its next march is no larger than the last.
+ // Medium must be won by somebody who gives one order in three seconds. So in Single Player a wave goes home again when it has done its work (mercy, as on Easy) for the first
+ // half hour, and it wants an end only after an hour. tire: from then on, against a player with fewer than 70 people, it raises nobody in the place of its dead, mends nothing and builds only
+ // what it needs, on Easy too: or a slow player would run against its towers for ever (js/ai.js tired). If the match is still open after the hour it grows again and comes with all it has. follow: from that second on it is no larger than this part of the player's people (the whole of it once the player
+ // has 140), but always `least`; pace: seconds between two soldiers against a player of up to 40 people, fewer against a larger one: it grows as the player does, up to the limit. Whoever does nothing is still beaten.
+-const CALM = { easy: { tire: 1800 }, standard: { follow: { from: 600, part: 0.62, least: 26, pace: 24 }, wonder: 4200, mercy: 2400, late: 1800, tire: 1800, last: 3600, walls: 1080, masons: 2, towers: 1, think: 1.6, rest: 180, waveMax: 14, waveLate: 24, spare: 6, age2: 840, age3: 1620, age4: 2520, gains: 900, gainRest: 170, villagers: 18, pack: 12 } };
++const CALM = { easy: { tire: 1800, shy: 8 }, standard: { follow: { from: 600, part: 0.62, least: 26, pace: 24 }, wonder: 4200, mercy: 2400, late: 1800, tire: 1800, last: 3600, walls: 1080, masons: 2, towers: 1, think: 1.6, rest: 180, waveMax: 14, waveLate: 24, spare: 6, age2: 840, age3: 1620, age4: 2520, gains: 900, gainRest: 170, villagers: 18, pack: 12 } };
+ // How large its kingdom becomes where the people limit was chosen (rules.limit): the part of the limit it fills in the end, villagers beyond its usual number, soldiers it keeps beyond a wave.
+ // On Medium it grows on for half an hour: from half of the limit, a hundredth part more in every minute.
+ const FILL = { easy: [0.34, 0, 4, 0, 0.34], standard: [0.32, 0.03, 8, 0.012, 0.88], hard: [0.96, 0.10, 99, 0, 0.96] };
+diff --git a/js/tidings.js b/js/tidings.js
+index 166d82b8..70f1fcab 100644
+--- a/js/tidings.js
++++ b/js/tidings.js
+@@ -29,7 +29,7 @@ const pals = (g) => { const l = (g.players || []).slice(1).map((p) => p.id).filt
+ 
+ export class Tidings {
+   constructor(app) { this.app = app; }
+-  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = false; this.beats = this.soon = 0; }
++  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = false; this.beats = this.soon = 0; this.dryT = 360; }
+ 
+   // The goal of an open match, where a battle shows its goals.
+   goal(g) {
+@@ -89,6 +89,17 @@ export class Tidings {
+     for (const e of g.ents) { if (e.owner !== 0 || e.dead) continue; if (e.guests) all += e.guests.length; if (e.kind !== 'unit') continue; all++; last = e; if (e.def.cls !== 'villager' && !e.def.unarmed) soldiers.push(e); }
+     this.most = Math.max(this.most, all); if (all > 6) this.few = false;
+     if (this.most > 7 && all < 4 && all && !this.few) { this.few = true; this.say(g, all > 1 ? `Only ${all} of your people are left` : 'Only one of your people is left', 'bad', last && [last.x, last.y], true, 9000); }
++    // Gold and stone do not come by themselves, and a newcomer who only cuts wood stays in the first age for ever. Said from the sixth minute on when hardly any is left and nobody digs, twice at most.
++    if (t >= this.dryT && this.dryT < 1200) {
++      const hall = own.find((b) => b.type === 'town' && b.built), dry = hall && all > 8 ? ['iron', 'stone'].filter((r) => p.res[r] < 60 && !g.ents.some((u) => u.owner === 0 && !u.dead && u.type === 'villager' && ((u.order && (u.order.res === r || (u.order.then && u.order.then.res === r))) || (u.carry && u.carry.res === r)))) : [], k = dry[0];
++      if (k) {
++        const NAME = { iron: 'gold', stone: 'stone' }, rocks = dry.map((r) => [NAME[r], g.ents.filter((e) => e.kind === 'node' && e.res === r && !e.dead && Math.hypot(e.x - hall.x, e.y - hall.y) < 30).sort((a, b) => Math.hypot(a.x - hall.x, a.y - hall.y) - Math.hypot(b.x - hall.x, b.y - hall.y))[0]]), there = rocks.filter(([, e]) => e), both = dry.length > 1;
++        if (there.length || !g.hasMarket(0)) {
++          this.dryT += 480; const at = there[0] && there[0][1];
++          this.say(g, `Nobody gathers ${both ? 'gold or stone' : NAME[k]}, and ${p.age < 4 ? 'the next age' : 'your town'} needs ${both ? 'both' : 'it'}. ${there.length ? `Send ${row(there.map(([name, e], n) => `${n ? 'two' : 'three villagers'} to the ${name} rocks ${whereabouts(g, e.x, e.y)}`))}.` : `A Market sells ${both ? 'them' : NAME[k]}: build one.`}`, '', at ? [at.x, at.y] : null, true, 9000);
++        }
++      }
++    }
+     // Whoever is sent at a building with the right button strikes that and nobody else until it falls, even when he is struck himself. Said once, when four are being hurt like this.
+     if (!this.blind) { let n = 0, at = null; for (const u of soldiers) { const o = u.order, b = o && o.t === 'attack' && !o.auto && !o.resume && g.byId.get(o.id); if (b && b.kind === 'building' && u.lastHit && t - u.lastHit < 2) { n++; at = u; } } if (n > 3) { this.blind = true; this.say(g, 'Your soldiers strike the building and do not fight back. Press Attack (Q) and click the ground beside it: then they fight whoever comes.', 'bad', [at.x, at.y], true, 9000); } }
+     this.fell = this.fell.filter((q) => t - q.t < 90); const n = this.fell.length; if (n < 6) return;
+diff --git a/tools/tests/goldword.mjs b/tools/tests/goldword.mjs
+new file mode 100644
+index 00000000..1c4c617a
+--- /dev/null
++++ b/tools/tests/goldword.mjs
+@@ -0,0 +1,10 @@
++// node tools/tests/goldword.mjs   Open matches on every land: whoever never digs is told where the gold is, twice at most; whoever digs is told nothing.
++import { Game } from '../../js/game.js'; import { Tidings } from '../../js/tidings.js'; import { NAMES } from '../../js/regions.js'; import { LANDS_OF } from '../../js/single.js';
++let bad = 0; const ok = (what, yes) => { console.log((yes ? 'ok   ' : 'BAD  ') + what); if (!yes) { bad++; process.exitCode = 1; } };
++for (const land of NAMES) for (const digs of [false, true]) {
++  const g = new Game({ seed: 5, size: 188, place: land, difficulty: 'easy', rules: { limit: 200, rich: false, names: LANDS_OF[land][1].slice(0, 2).map((k) => k.name), flags: [], ways: [null, 'even'] } }), said = [], t = new Tidings({ ui: { news: [], keep() {}, toast: (text) => said.push([Math.round(g.time), text]) } });
++  const v = g.ents.filter((e) => e.owner === 0 && e.type === 'villager'), hall = g.ents.find((e) => e.owner === 0 && e.type === 'town'); g.players[0].res.stone = 0; if (NAMES.indexOf(land) % 2) g.players[0].res.iron = 0; for (let i = v.length; i < 10; i++) v.push(g.addUnit('villager', 0, v[0].x, v[0].y));
++  for (const [i, u] of v.entries()) { const res = digs && i < 2 ? ['iron', 'stone'][i] : 'wood', n = g.findNode(hall.x, hall.y, res, 40, u); if (n) g.cmdGather([u], n); }
++  for (let i = 0; i < 20 * 60 * 20; i++) { g.tick(1 / 20); t.hear(g, g.events); g.events.length = 0; if (digs) g.players[0].res.iron = Math.min(g.players[0].res.iron, 20); }
++  const w = said.filter(([, s]) => /^Nobody gathers/.test(s)); ok(`${land}, ${digs ? 'digs' : 'only cuts wood'}: ${w.map(([a, s]) => a + ' s ' + s).join(' | ') || 'nothing said'}`, !t.fault && (digs ? !w.length : w.length > 0 && w.length < 3 && w[0][0] >= 360));
++}
+diff --git a/tools/tests/levels_play.mjs b/tools/tests/levels_play.mjs
+index c11940aa..57eed82a 100644
+--- a/tools/tests/levels_play.mjs
++++ b/tools/tests/levels_play.mjs
+@@ -12,11 +12,13 @@ import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; im
+ // last: from then on he wants an end, as somebody does who sees that he is ahead (newcomer from minute 35, ordinary 25, good 20). The rest as LEVELS in js/ai.js.
+ export const KINDS = {
+   // one order every three seconds; follows the first hint (houses, then a barracks) late; a tower only when he has been attacked for a while; no counters, improvements, market or walls
+-  newcomer: { hand: 1 / 3, think: 3, villagers: 16, houseLate: 25, war: 240, tower: 1, towerAt: 900, firstAttack: 900, wave: 14, waveGrow: 2, waveMax: 24, rest: 150, raid: 0, raidAt: 0, nerve: 0, spare: 6, age2: 840, age3: 1500, age4: 2300, walls: 0, masons: 0, menders: 1, wonder: 1e9, gains: 1e9, gainRest: 300, late: 1500, last: 2100, waveLate: 30, moreHands: 22, people: 90, market: 0 },
++  newcomer: { digs: 370, hand: 1 / 3, think: 3, villagers: 16, houseLate: 25, war: 240, tower: 1, towerAt: 900, firstAttack: 900, wave: 14, waveGrow: 2, waveMax: 24, rest: 150, raid: 0, raidAt: 0, nerve: 0, spare: 6, age2: 840, age3: 1500, age4: 2300, walls: 0, masons: 0, menders: 1, wonder: 1e9, gains: 1e9, gainRest: 300, late: 1500, last: 2100, waveLate: 30, moreHands: 22, people: 90, market: 0 },
+   // two orders in three seconds; houses a little late; barracks in the third minute, all three yards, two towers, improvements and market; trains against what has attacked him; no walls, no scout
+-  ordinary: { hand: 2 / 3, think: 2, villagers: 24, houseLate: 6, war: 150, tower: 2, towerAt: 420, firstAttack: 600, wave: 16, waveGrow: 4, waveMax: 34, rest: 90, raid: 0, raidAt: 0, nerve: 0.3, spare: 8, age2: 560, age3: 900, age4: 1400, walls: 0, masons: 0, menders: 2, wonder: 1e9, gains: 600, gainRest: 90, late: 1000, last: 1500, waveLate: 50, moreHands: 36, people: 140, market: 1, counters: 1 },
++  ordinary: { digs: 240, hand: 2 / 3, think: 2, villagers: 24, houseLate: 6, war: 150, tower: 2, towerAt: 420, firstAttack: 600, wave: 16, waveGrow: 4, waveMax: 34, rest: 90, raid: 0, raidAt: 0, nerve: 0.3, spare: 8, age2: 560, age3: 900, age4: 1400, walls: 0, masons: 0, menders: 2, wonder: 1e9, gains: 600, gainRest: 90, late: 1000, last: 1500, waveLate: 50, moreHands: 36, people: 140, market: 1, counters: 1 },
+   // five orders in three seconds; houses in time; barracks at once, scout, towers, a wall from the seventh minute, every improvement, ages as soon as they can be paid; goes home when a march fails
+-  good: { hand: 5 / 3, think: 0.8, villagers: 36, houseLate: 0, war: 90, tower: 3, towerAt: 300, firstAttack: 480, wave: 22, waveGrow: 5, waveMax: 44, rest: 45, raid: 0, raidAt: 0, nerve: 0.4, spare: 99, age2: 380, age3: 640, age4: 960, walls: 420, masons: 4, menders: 3, wonder: 1e9, gains: 300, gainRest: 40, late: 780, last: 1200, waveLate: 80, moreHands: 60, people: 200, market: 1, counters: 1, scout: 1 },
++  // an order a second: a good player who is not quick; no scout, no wall
++  able: { digs: 200, hand: 1, think: 1.3, villagers: 30, houseLate: 0, war: 110, tower: 2, towerAt: 360, firstAttack: 540, wave: 20, waveGrow: 5, waveMax: 40, rest: 60, raid: 0, raidAt: 0, nerve: 0.35, spare: 30, age2: 460, age3: 760, age4: 1150, walls: 0, masons: 0, menders: 2, wonder: 1e9, gains: 420, gainRest: 60, late: 880, last: 1320, waveLate: 64, moreHands: 48, people: 170, market: 1, counters: 1 },
++  good: { digs: 170, hand: 5 / 3, think: 0.8, villagers: 36, houseLate: 0, war: 90, tower: 3, towerAt: 300, firstAttack: 480, wave: 22, waveGrow: 5, waveMax: 44, rest: 45, raid: 0, raidAt: 0, nerve: 0.4, spare: 99, age2: 380, age3: 640, age4: 960, walls: 420, masons: 4, menders: 3, wonder: 1e9, gains: 300, gainRest: 40, late: 780, last: 1200, waveLate: 80, moreHands: 60, people: 200, market: 1, counters: 1, scout: 1 },
+ };
+ const LIMITED = new Set(['cmdTrain', 'cmdGather', 'cmdBuild', 'placeBuilding', 'cmdMove', 'cmdAttack', 'cmdTrade', 'cmdOut', 'cmdEnter']);
+ const price = (goal) => (BUILDINGS[goal] || AGES[goal.slice(3)]).cost;
+@@ -53,6 +55,16 @@ export class Person extends AI {
+     }
+     super.update(dt);
+   }
++  // digs: from then on he sends villagers to gold and stone when it runs out and nobody digs (the newcomer because the game tells him to, js/tidings.js). The computer's own way moves only people who stand idle.
++  assign(vills, blds, town, pending, goal) {
++    const g = this.real, p = g.players[0], at = (v) => v.order && (v.order.res || (v.order.then && v.order.then.res)), many = this.q.hand < 1 ? 3 : 5;
++    if (g.time > this.q.digs && vills.length > 8) for (const r of ['iron', 'stone']) {
++      const n = vills.filter((v) => at(v) === r).length; if (p.res[r] >= (this.q.hand < 1 ? 60 : 150) || n >= (r === 'iron' ? many : many - 1) || (this.digging !== r && n)) continue;
++      const v = vills.filter((q) => ['wood', 'food'].includes(at(q)) && !(q.carry && q.carry.n > 4)).sort((a, b) => p.res[at(b)] - p.res[at(a)])[0], node = v && g.findNode(town.x, town.y, r, 30, v);
++      if (node && this.g.cmdGather([v], node) !== 'no hand free') this.digging = r; break;
++    }
++    super.assign(vills, blds, town, pending, goal);
++  }
+   // what he thinks of next
+   goal(town, blds, pending, vc, soldiers) {
+     const g = this.real, q = this.q, p = g.players[0], t = g.time;
+diff --git a/tools/tests/single.mjs b/tools/tests/single.mjs
+index db84fe38..bce8e097 100644
+--- a/tools/tests/single.mjs
++++ b/tools/tests/single.mjs
+@@ -1,6 +1,6 @@
+ // Single Player (js/single.js, js/rivals.js). Run from the root of the game:
+ //   node tools/tests/single.mjs                                              the quick checks, about a minute: lists, dice, limits, stores, saving
+-//   node tools/tests/single.mjs play <level> <way|even> <limit> <land> <seed ...>   the newcomer of levels_play.mjs against one character     (KIND=ordinary SIZE=188 MINUTES=60)
++//   node tools/tests/single.mjs play <level> <way|even> <limit> <land> <seed ...>   the newcomer of levels_play.mjs against one character     (KIND=ordinary SIZE=188 MINUTES=60 AGE=1 RICH=)
+ //   node tools/tests/single.mjs idle <level> <way|even> <limit> <land> <seed ...>   nobody gives an order: it must never be won
+ //   node tools/tests/single.mjs grow <level> <way|even> <limit> <land> <seed ...>   two computers: people every five minutes, and why they stop growing
+ //   node tools/tests/single.mjs own                                           two and four kingdoms on a map of the player's own
+@@ -29,7 +29,7 @@ if (!mode) {
+ } else if (mode === 'play' || mode === 'idle' || mode === 'grow') {
+   const [level, way, limit, land, ...seeds] = rest, { Person } = mode === 'play' ? await import('./levels_play.mjs') : {}, kind = process.env.KIND || 'newcomer', T = 60 * +(process.env.MINUTES || 60), dt = 1 / 20;
+   for (const seed of seeds.map(Number)) {
+-    const g = new Game({ seed, size, difficulty: level, place: land, rules: rulesOf(land, limit, [way]) }), a = [new AI(g, 1), ...(mode === 'play' ? [new Person(g, kind)] : mode === 'grow' ? [new AI(g, 0)] : [])], t0 = Date.now(), line = []; let first = 0, waves = 0, last = 0, most = 0, n = 0; const sent = {};
++    const age = +(process.env.AGE || 1), rich = !!process.env.RICH, g = new Game({ seed, size, difficulty: level, place: land, age, rules: rulesOf(land, limit, [way], { age, rich }) }), a = [new AI(g, 1), ...(mode === 'play' ? [new Person(g, kind)] : mode === 'grow' ? [new AI(g, 0)] : [])], t0 = Date.now(), line = []; let first = 0, waves = 0, last = 0, most = 0, n = 0; const sent = {};
+     if (mode === 'play') { // a tree shut in by others: he clicks it three times and then takes another, as anybody would
+       const tried = new Map(), shut = new Set(), gather = g.cmdGather, find = g.findNode;
+       g.cmdGather = function (us, t, ...r) { if (us[0] && us[0].owner === 0 && t) { const k = us[0].id + ' ' + t.id, n = (tried.get(k) || 0) + 1; tried.set(k, n); if (n > 2 && t.kind === 'node') shut.add(t); } return gather.call(g, us, t, ...r); };
