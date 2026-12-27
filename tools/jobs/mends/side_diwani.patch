@@ -1,0 +1,31 @@
+diff --git a/js/missions/krishnadevaraya.js b/js/missions/krishnadevaraya.js
+index 4b7c22ee..e5ceebe7 100644
+--- a/js/missions/krishnadevaraya.js
++++ b/js/missions/krishnadevaraya.js
+@@ -42,7 +42,7 @@ export const diwani = {
+   hint: 'Gather, build and train soldiers first. Beat the lords one after another while they still wait for each other, and keep the Sultan safe.',
+ 
+   setup(g) {
+-    begin(g, { c: CAMPS.map(() => ({ state: 'camp', first: 0, hear: 0, t: 0 })), left: ARGUE[g.difficulty], watch: 60, beaten: 0, riders: 0, said: {}, sultan: 0, back: 0, came: 0 }); for (const p of g.players) { p.age = 4; p.popCap = 400; }
++    begin(g, { c: CAMPS.map(() => ({ state: 'camp', first: 0, hear: 0, t: 0 })), left: ARGUE[g.difficulty] + (g.difficulty === 'standard' ? 60 : 0), watch: 60, beaten: 0, riders: 0, said: {}, sultan: 0, back: 0, came: 0 }); for (const p of g.players) { p.age = 4; p.popCap = 400; }
+     for (const [x, y] of [[5, -8], [9, -4], [9, 3], [4, 8], [-3, 10]]) calm(raise(g, 'camp', 0, Math.floor(HOME.x) + x, Math.floor(HOME.y) + y));
+     CAMPS.forEach((c, k) => { for (const [x, y] of [[-9, -6], [-5, -10], [2, -10], [-10, 1], [-7, 7], [8, -6]]) calm(raise(g, 'camp', 1, Math.floor(c.at.x) + x, Math.floor(c.at.y) + y)); });
+     for (const [x, y] of [[70, 98], [74, 96], [78, 100], [72, 105], [96, 74], [101, 73], [98, 78], [104, 76]]) calm(raise(g, 'house', 0, O + x, O + y));
+@@ -67,7 +67,7 @@ export const diwani = {
+     const T = g.task, lvl = g.difficulty, K = hero(g, 'krishnadevaraya', 'Emperor Krishnadevaraya'), S = mine(g, 1).find((u) => u.sultan), done = (end, over) => { T.end = end; g.over = over; }; mend(g); this.dress(g);
+     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), all = mine(g, 1), of = (k) => all.filter((u) => u.camp === k && !u.fled && !u.rider), live = () => T.c.map((c, k) => k).filter((k) => open(T.c[k]));
+     if (!K) return done('king', 'defeat'); if (T.dead) return done('sultan', 'defeat'); if (us.length < 7) return done('spent', 'defeat');
+-    if (g.time > 8) once('five', 'Five camps, and a wide gap between each of them. They are still on their guard. Wait until they quarrel, and then strike one camp with everybody.', CAMPS[2].at); if (g.time > 26) once('roads', 'Their letters go by the roads. Put a few horsemen into each white ring before the army strikes: three of them stop a rider.', ROADS[0].post);
++    if (g.time > 8) once('five', 'Five camps, and a wide gap between each of them. They are still on their guard. Wait until they quarrel, and then strike one camp with everybody.', CAMPS[2].at); if (g.time > (lvl === 'standard' ? 16 : 26)) once('roads', 'Their letters go by the roads. Put a few horsemen into each white ring before the army strikes: three of them stop a rider.', ROADS[0].post);
+     for (const u of us) if (u.hp < u.maxHp && !u.path && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.005); // rest heals
+ 
+     // ---- those who go home
+@@ -79,7 +79,7 @@ export const diwani = {
+       const q = u.rider, to = CAMPS[q.to].at; if (!open(T.c[q.to])) { u.rider = null; u.home = g.time; u.fled = true; continue; }
+       if (near(g, 0, u, 6.5).length > 2) { u.rider = null; u.home = g.time; u.fled = true; T.stopped = (T.stopped || 0) + 1; continue; } // three of your men beside him, and he gives up his letter
+       if (!q.past && far(u, q.via) < 3) q.past = 1; const p = q.past ? to : q.via; if (!u.path || !u.order || u.order.t !== 'move') g.cmdMove([u], p.x, p.y, false);
+-      if (far(u, to) < 8) { const c = T.c[q.to]; u.rider = null; u.camp = q.to; station([u]); if (!c.hear) { c.hear = g.time + THINKS[lvl]; c.help = q.from; const men = ranks(g, 'spearman', 1, to.x, to.y - 8, CALLS[lvl], 7); station(men); for (const v of men) v.camp = q.to; c.first += men.length; T.left = Math.max(12, T.left - HEARD[lvl]); say(g, once('think', 'The first lord asks the others for help. They answer that they will think about it.', to, true) ? `${CAMPS[q.to].short} is calling in more men, and the lords will agree sooner.` : `A letter has reached ${CAMPS[q.to].short}. He is calling in more men, and the lords will agree sooner.`, true); ping(g, to); } }
++      if (far(u, to) < 8) { const c = T.c[q.to]; u.rider = null; u.camp = q.to; station([u]); if (!c.hear) { c.hear = g.time + THINKS[lvl]; c.help = q.from; const men = ranks(g, 'spearman', 1, to.x, to.y - 8, CALLS[lvl], 7); station(men); for (const v of men) v.camp = q.to; c.first += men.length; T.left = Math.max(12, T.left - (lvl === 'standard' && !T.beaten ? 12 : HEARD[lvl])); say(g, once('think', 'The first lord asks the others for help. They answer that they will think about it.', to, true) ? `${CAMPS[q.to].short} is calling in more men, and the lords will agree sooner.` : `A letter has reached ${CAMPS[q.to].short}. He is calling in more men, and the lords will agree sooner.`, true); ping(g, to); } }
+     }
+     T.riders = all.filter((u) => u.rider && !u.fled).length; if (T.rode > T.riders && T.caught !== undefined) { const lost = T.rode - T.riders - T.came; if (lost > 0) { T.caught += lost; if (T.caught) once('caught', 'A rider is stopped. His lord will wait for an answer.'); } } T.came = 0; T.rode = T.riders; T.caught ??= 0;
+ 

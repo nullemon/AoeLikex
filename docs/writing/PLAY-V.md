@@ -110,3 +110,8 @@ Doors that were closed already in the code: From the Edge, Kanchi, Bayana, Dholp
 - **Length of the fight without the village**: Gagron 4.7 to 7.6 minutes, Murad 5.6 (good plan) to 9; both still under 8 for a good hand. Ahmednagar about 8.
 - One mouse run differs from the next with the same seed: below about 10 games such a number says little.
 - `siege.mjs` has one fault on the main branch itself at 668c9229 ("four horsemen bring it down": the cart now beats them); the same without these patches, and it was well at 22f188a7.
+
+# Fifth round, 27 December: Diwani on Medium, Salher's hunger
+
+- **Diwani** (`side_diwani`, Medium only): the first quarrel lasts one minute longer, a letter that gets through then takes away 12 seconds (was 22), and the word about the white rings comes 10 seconds earlier. Slow hand 5 of 6, good 3 of 3, no orders 0 of 2, by mouse 4 of 6 (with the minute alone 2 of 3). The plan without riders on the roads still wins, as before.
+- **Salher** (`mouse_salher`): a fault. When a whole body of the emperor's riders was beaten to the last man during the chase, it stayed "in the chase" for ever; the practice player rode on before nobody until the food was gone. Slow hand 6 of 8 before, 10 of 10 after, Hard 4 of 4, no orders 0 of 1, charge 0 of 2, foot 0 of 1, by mouse 3 of 3.
