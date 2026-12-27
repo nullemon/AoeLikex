@@ -1,8 +1,28 @@
-# VERDICT: the game can be played from beginning to end in Chrome, Edge and Firefox. The worst fault, the torn frames in Firefox, is mended in the newest version (`867176b`). On mains the large town scrolls at 115 to 172 pictures a second in Chrome and Edge on the NVIDIA card, but only at 26 (Chrome) and 38 to 47 (Firefox) on the Intel graphics.
+# VERDICT: the game can be played from beginning to end in Chrome, Edge and Firefox, and the faults 1 and 3 to 6 are gone in Version 74 (`33ec157`). Left: the large town scrolls at only 26 (Chrome) and 38 to 47 (Firefox) pictures a second on the Intel graphics (NVIDIA: 115 to 172), and in Firefox the screen stays black for 5 to 9 seconds after "Next battle".
 
 27 December 2026. I mended nothing. Parts a) and b) and the faults below were seen in `ad2d8c0` in the morning; part c) was measured again on mains in `867176b` in the evening.
 
-**Looked at again in `867176b`:** fault 1 is gone: in Firefox at 1920x1080 the tiles, "News" and "Menu" are whole (the pause panel was not opened again). Fault 3: `css/end.css:40` now gives "Next battle" the width of the others; seen in the code, not on the screen. Faults 4 to 7 were not tested again.
+## Looked at again: entry 23 `firefox2`, Version 74 (`33ec157`), 27 December, 22:25 to 22:41
+
+Firefox 162 in a window, 1920x1080, mouse and keys of the test program, on mains; Chrome 159 as a control. The browsers were **mute**: the owner asked for that, so the music was read from the game, not heard. No speed was measured. Only 1920x1080, Edge not.
+
+| | Firefox | Chrome |
+|---|---|---|
+| 1) frames of the bar, the pause, the saves | whole, also with Text: large | not compared one by one |
+| 1) frames of the Vidyapitha | whole, also with Text: large (`browsers-firefox2.jpg`) | not compared one by one |
+| 2) a box drawn with the mouse | 3 of 3 with the corners at the pointer; Text: large 3 of 3 | 3 of 3 |
+| 2) small map: middle of the view after a click | 0 to 3 points from the pointer, 5 of 5; Text: large 5 of 5 | 0 to 2 points, 5 of 5 |
+| 2) hints over the buttons | 11 of 11 over their button and inside the window; Text: large 9 of 9 | 11 of 11 |
+| 3) calm, 1.5 s later battle, calm, battle | each old piece told to stop, no error | the same |
+| 4) "Next battle" | fits, as wide as the other four | fits |
+| fault 5, load into the court, somebody stands there | 12 of 12 delivered (before: 0 of 12) | 12 of 12 |
+| fault 6, a saved game opens | with the view and zoom it was saved with | the same |
+
+The Vidyapitha was put up, the town opened and the victory set by script. Part c) was not repeated: its numbers from `867176b` on mains already contain the mends for Firefox (32825ed).
+
+**New, MIDDLING: black after "Next battle".** After the press the screen was black for 5 to 9 seconds in Firefox (still black at 5.1, seen at 8.9) and 1.3 to 3.4 in Chrome; the map with its battles stood there after 10.6 and 4.6 seconds. Nothing shows that something is loading. Timed once in each, with other programs running, and taking the pictures slows Firefox itself, so the times are rough. In an earlier run Firefox was black after 3.5 seconds as well.
+
+**New, SMALL, Firefox and Chrome:** with Text: large two headings on the board of the Vidyapitha are cut off: "Healing, care of animals" loses its last letter, "Numbers, stars" shows only "Numbers, s".
 
 ## 1. BAD in `ad2d8c0`, mended since: Firefox tears the stone frames (`browsers.jpg`, left Chrome, right Firefox)
 
@@ -16,13 +36,13 @@
 
 The slowness is known from `intel-drawing.md`. New here: Firefox took the Intel graphics by itself (the NVIDIA card stayed asleep), so whoever plays in Firefox on a laptop like this gets it. In `867176b` on mains scrolling still runs at only 26 pictures a second in Chrome and 38 to 47 in Firefox. Numbers in part c).
 
-## 3. MIDDLING, all three browsers, both sizes: "Next battle" does not fit on its board (`browsers-end.jpg`)
+## 3. MENDED since, was MIDDLING, all three browsers, both sizes: "Next battle" does not fit on its board (`browsers-end.jpg`)
 
 - After a victory the word runs over both ends of its little board; the four other buttons are twice as wide. It is the button most needed there.
 - **Why:** the old rule `#btn-next { flex: 1.6 !important; }` in `css/game.css:298` beats the new width in `css/end.css:38`.
 - On the same page the title "Prithviraj Chauhan is badly wounded and carried away" touches the button "Stop the voice" (all three, both sizes).
 
-## 4. MIDDLING, Firefox only: the old music plays on under the new
+## 4. MENDED since, was MIDDLING, Firefox only: the old music plays on under the new
 
 `NotSupportedError: AudioParam.setValueCurveAtTime: Can't add events during a curve event`, from `stop` in `js/music.js:112`, called by `begun`, `play`.
 
@@ -30,7 +50,7 @@ The slowness is known from `intel-drawing.md`. New here: Firefox took the Intel 
 - **Tested** by asking the running game for calm, 1.5 seconds later for battle, then for calm again. Firefox: the change to battle fails, the first piece is **never told to stop**, and the next "calm" begins beside it. Chrome: every old piece is told to stop, no error.
 - So by the code two pieces sound at once. Nobody has heard it: all browsers were mute. The error also came by itself in both Firefox walks.
 
-## 5. MIDDLING: a load is not delivered when somebody stands where one clicks in the court
+## 5. MENDED since, was MIDDLING: a load is not delivered when somebody stands where one clicks in the court
 
 A villager with 10 wood is chosen and sent with the right button into the court of the Royal Hall. Both halls, six places of the court, 1920x1080. Chrome, Edge and Firefox each gave exactly this:
 
@@ -41,7 +61,7 @@ A villager with 10 wood is chosen and sent with the right button into the court 
 
 By the code (`command` in `js/input.js`): the person is taken for the target, so the rule for the court of a hall is never asked. The court is where people walk in and out, so it will happen in play. In the ten minutes of building in Chrome 2 loads out of 12 stayed undelivered; that somebody stood there then is likely but was not recorded.
 
-## 6. SMALL, all three: a saved game opens with another view
+## 6. MENDED since, was SMALL, all three: a saved game opens with another view
 
 Saved with the view at (-528, 4822), zoom 0.989; opened at (-832, 4820), zoom 1.15, though the game says "The game goes on where you left it". In "The Cousin" the king then stands at the right edge. By the code (`js/main.js`, `R.centerOn(king...)`) the view goes to the first leader in the list, here a minister. Time, people and health were right.
 
