@@ -1,5 +1,5 @@
 # NOT GOOD as it is: on the Intel graphics the town is 2 to 3 times as fast when the view stands (44 and 69 pictures a second, before 21 and 22), but zooming now hangs for 0.8 to 1.3 seconds at a time. How it looks is not yet judged.
-**On NVIDIA `after` is slower than `before` in every row of pictures a second, far more than 5%: standing town 88 and 62 (before 101 and 107), zooming without pause 47 and 42 (before 114 and 118), battle standing 48 and 43 (before 58 and 62).** With `draw=old` the same version is as fast as before or faster on NVIDIA (135 standing, 122 zooming). (Since then the drawing was changed: version 63, 21aa84a. It is measured in `smooth-big.md`.)
+**On NVIDIA `after` is slower than `before` in every row of pictures a second of the town and the battle, mostly by far more than 5%: standing town 88 and 62 (before 101 and 107), zooming without pause 47 and 42 (before 114 and 118), battle standing 48 and 43 (before 58 and 62).** With `draw=old` the same version is as fast as before or faster on NVIDIA (135 standing, 122 zooming). (Since then the drawing was changed: version 63, 21aa84a. It is measured in `smooth-big.md`.)
 
 Final report, 27 December 2026, 18:25. It is about e7a045e; the drawing of version 63 is not in these numbers.
 
