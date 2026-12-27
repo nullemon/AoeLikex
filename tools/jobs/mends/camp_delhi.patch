@@ -1,3 +1,16 @@
+diff --git a/docs/writing/bajirao.json b/docs/writing/bajirao.json
+index c9ca2674..b37e3db3 100644
+--- a/docs/writing/bajirao.json
++++ b/docs/writing/bajirao.json
+@@ -88,7 +88,7 @@
+   "title": "Before Delhi",
+   "when": "Delhi, end of March 1737",
+   "story": "Three of the emperor’s generals were looking for Peshwa Bajirao near Mathura. They were sitting at a feast, because they had heard that he was beaten and had run away. But he had ridden round them. In front of him lay Delhi. He had seen it once as a young man, riding with his father. He could have taken it. He did not want to: if he burnt Delhi, he would get nothing, but if he only frightened it, the emperor might give him Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over.",
+-  "hint": "Beat the force that comes out of the gate, and be gone before the armies return.",
++  "hint": "Gather, build and train soldiers first. Then beat the force that comes out of the gate, and be gone before the armies return.",
+   "goals": [
+    "Beat the force of Mir Hasan Khan outside the city",
+    "Send no man through the city gate",
 diff --git a/js/missions/bajirao.js b/js/missions/bajirao.js
 index 676a9c36..3903f82e 100644
 --- a/js/missions/bajirao.js
