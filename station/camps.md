@@ -1,8 +1,8 @@
-camps, round1: running: 593 of 660 games played
+camps, round1: running: 648 of 660 games played
 
 # Every battle with the enemy's camp (entry 24)
 
-- Commit a65a7d3, the branch as it is (the big lands are in it, "Version 65"), no patch. Nothing mended here. Written 27/12/2026, 22:54:52.
+- Commit a65a7d3, the branch as it is (the big lands are in it, "Version 65"), no patch. Nothing mended here. Written 27/12/2026, 23:16:59.
 - 55 battles with a village. Each: Medium slow 4 games, Easy slow 2, Hard good 4, Medium idle 2. Each game in a process of its own, no browser, 20 minutes of computing at most.
 - The clock of a game goes to 50 minutes here (LIMIT=3000; the test's own limit of 30 would hide the battles that take longer than 40). "No end" = nobody had won by then.
 - "ms" is the mean time of one step (a game's computing time divided by its steps of 1/30 s, start included), with 8 games side by side and other work on the laptop: only for comparing battles. The test shows no slowest step.
@@ -14,7 +14,7 @@ camps, round1: running: 593 of 660 games played
 
 None so far.
 
-### Won by doing nothing (43 of 110 such games played, they come last): 0
+### Won by doing nothing (98 of 110 such games played, they come last): 0
 
 None so far.
 
@@ -97,34 +97,34 @@ Won of played; minutes of each game; how it ended.
 | lastgate | 4.7 | 4 of 4; 12, 12, 12, 12 min; 4 won (won) | 2 of 2; 15, 15 min; 2 won (won) | 4 of 4; 11, 11, 11, 11 min; 4 won (won) | 0 of 2; 26, 26 min; 1 lost (king), 1 lost (hall) |
 | diwani | 3.8 | 4 of 4; 16, 15, 16, 16 min; 4 won (home) | 2 of 2; 16, 16 min; 2 won (home) | 4 of 4; 14, 14, 14, 14 min; 4 won (home) | 0 of 2; 26, 26 min; 2 lost (joined) |
 | udayagiri | 3.7 | 4 of 4; 18, 18, 17, 20 min; 4 won (gate) | 2 of 2; 17, 17 min; 2 won (gate) | 0 of 4; 16, 17, 17, 17 min; 2 lost (grain), 2 lost (spent) | 0 of 2; 24, 24 min; 2 lost (grain) |
-| kondavidu | 3.3 | 4 of 4; 14, 14, 14, 14 min; 4 won (prince) | 2 of 2; 15, 15 min; 2 won (prince) | 3 of 4; 13, 13, 13, 10 min; 3 won (prince), 1 lost (home) | 0 of 1 (of 2 to play); 26 min; 1 lost (spent) |
-| raichur | 4.5 | 4 of 4; 14, 14, 14, 13 min; 4 won (flag) | 2 of 2; 16, 16 min; 2 won (flag) | 4 of 4; 16, 18, 16, 16 min; 4 won (flag) | not yet |
-| khatoli | 2.9 | 4 of 4; 16, 16, 16, 18 min; 4 won (won) | 2 of 2; 17, 18 min; 2 won (won) | 3 of 4; 15, 14, 15, 15 min; 3 won (won), 1 lost (king) | not yet |
-| dholpur | 3.5 | 4 of 4; 13, 13, 15, 15 min; 4 won (won) | 2 of 2; 14, 14 min; 2 won (won) | 4 of 4; 11, 11, 11, 11 min; 4 won (won) | not yet |
-| gagron | 3.3 | 4 of 4; 12, 11, 12, 12 min; 4 won (won) | 2 of 2; 15, 13 min; 2 won (won) | 4 of 4; 10, 10, 12, 10 min; 4 won (won) | not yet |
-| bayana | 3.1 | 3 of 4; 10, 14, 14, 15 min; 1 lost (in), 3 won (won) | 2 of 2; 16, 17 min; 2 won (won) | 2 of 4; 13, 13, 13, 10 min; 2 lost (in), 2 won (won) | not yet |
-| khanwa | 4.1 | 4 of 4; 15, 15, 15, 15 min; 4 won (won) | 2 of 2; 17, 17 min; 2 won (won) | 4 of 4; 13, 14, 15, 16 min; 4 won (won) | not yet |
-| bazbahadur | 3.3 | 4 of 4; 15, 15, 15, 15 min; 4 won (won) | 2 of 2; 17, 17 min; 2 won (won) | 4 of 4; 14, 14, 14, 14 min; 4 won (won) | not yet |
-| narrai | 3.3 | 4 of 4; 10, 11, 10, 11 min; 4 won (won) | 2 of 2; 12, 13 min; 2 won (won) | 3 of 4; 9, 7, 9, 9 min; 3 won (won), 1 lost (men) | not yet |
-| narrai2 | 3.3 | 4 of 4; 12, 12, 10, 11 min; 2 won (day), 2 won (night) | 2 of 2; 14, 14 min; 2 won (day) | 4 of 4; 9, 10, 9, 9 min; 3 won (night), 1 won (day) | not yet |
-| chittor | 3.7 | 4 of 4; 17, 17, 17, 17 min; 4 won | 2 of 2; 19, 19 min; 2 won | 3 of 4; 15, 15, 15, 15 min; 1 lost (captains), 3 won | not yet |
-| haldighati | 4.0 | 4 of 4; 14, 15, 15, 14 min; 4 won (field) | 2 of 2; 16, 16 min; 2 won (field) | 4 of 4; 13, 12, 13, 13 min; 4 won (field) | not yet |
-| gogunda | 3.8 | 4 of 4; 15, 15, 16, 15 min; 4 won | 2 of 2; 16, 16 min; 2 won | 4 of 4; 13, 13, 13, 13 min; 4 won | not yet |
-| mohi | 3.7 | 4 of 4; 13, 13, 13, 13 min; 3 won, 1 won (yield) | 2 of 2; 15, 15 min; 2 won | 4 of 4; 11, 11, 11, 11 min; 4 won | not yet |
-| dewair | 3.8 | 4 of 4; 15, 15, 15, 15 min; 4 won | 2 of 2; 17, 16 min; 2 won | 2 of 4; 13, 8, 10, 13 min; 2 won, 1 lost (fallen), 1 lost (prince) | not yet |
-| purandar | 3.6 | 4 of 4; 13, 13, 13, 13 min; 4 won (burnt) | 2 of 2; 16, 16 min; 2 won (burnt) | 4 of 4; 12, 12, 12, 13 min; 4 won (burnt) | not yet |
-| pratapgad | 4.3 | 4 of 4; 13, 13, 13, 13 min; 4 won (broken) | 2 of 2; 15, 15 min; 2 won (broken) | 3 of 4; 6, 12, 12, 12 min; 1 lost (spent), 3 won (broken) | not yet |
-| kolhapur | 3.7 | 4 of 4; 11, 11, 11, 11 min; 4 won (broken) | 2 of 2; 14, 13 min; 2 won (broken) | 4 of 4; 9, 9, 9, 9 min; 4 won (broken) | not yet |
-| chakan | 3.4 | 4 of 4; 14, 14, 14, 14 min; 4 won (held) | 2 of 2; 16, 16 min; 2 won (held) | 4 of 4; 13, 13, 13, 13 min; 4 won (held) | not yet |
-| umberkhind | 6.2 | 4 of 4; 13, 9, 9, 13 min; 4 won (terms) | 2 of 2; 12, 15 min; 2 won (terms) | 4 of 4; 15, 15, 15, 15 min; 4 won (terms) | not yet |
-| purandar1665 | 3.9 | 3 of 4; 15, 15, 15, 15 min; 1 lost (spent), 3 won (terms) | 2 of 2; 17, 17 min; 2 won (terms) | 4 of 4; 14, 14, 14, 14 min; 4 won (terms) | not yet |
-| salher | 4.5 | 4 of 4; 17, 17, 14, 17 min; 4 won | 2 of 2; 18, 18 min; 2 won | 0 of 4; 7, 7, 16, 9 min; 3 lost (beaten), 1 lost (moropant) | not yet |
-| umrani | 3.6 | 4 of 4; 18, 18, 18, 18 min; 4 won | 2 of 2; 20, 20 min; 2 won | 2 of 4; 16, 16, 17, 18 min; 1 lost (road), 1 lost (broken), 2 won | not yet |
-| ponda | 5.1 | 4 of 4; 14, 19, 15, 14 min; 4 won | 2 of 2; 16, 17 min; 2 won | 0 of 4; 15, 15, 15, 15 min; 4 lost (late) | not yet |
-| palkhed | 3.6 | 4 of 4; 12, 12, 12, 12 min; 4 won (won) | 2 of 2; 14, 15 min; 2 won (won) | 3 of 4; 10, 10, 10, 10 min; 3 won (won), 1 lost (men) | not yet |
-| jaitpur | 4.8 | 3 of 4; 11, 11, 11, 11 min; 1 lost (son), 3 won (won) | 2 of 2; 14, 16 min; 2 won (won) | 2 of 4; 7, 9, 9, 9 min; 1 lost (peshwa), 1 lost (son), 2 won (won) | not yet |
-| bhopal | 5.1 | 4 of 4; 11, 11, 11, 11 min; 4 won (won) | 0 of 2; 14, 13 min; 2 lost (gone) | 1 of 4; 9, 8, 8, 8 min; 1 won (won), 3 lost (men) | not yet |
-| ahmednagar | 3.9 | 4 of 4; 14, 15, 14, 14 min; 4 won (won) | 1 of 2; 16, 18 min; 1 won (won), 1 lost (dawn) | 3 of 4; 12, 11, 12, 13 min; 3 won (won), 1 lost (in) | not yet |
+| kondavidu | 3.3 | 4 of 4; 14, 14, 14, 14 min; 4 won (prince) | 2 of 2; 15, 15 min; 2 won (prince) | 3 of 4; 13, 13, 13, 10 min; 3 won (prince), 1 lost (home) | 0 of 2; 26, 26 min; 2 lost (spent) |
+| raichur | 4.6 | 4 of 4; 14, 14, 14, 13 min; 4 won (flag) | 2 of 2; 16, 16 min; 2 won (flag) | 4 of 4; 16, 18, 16, 16 min; 4 won (flag) | 0 of 2; 24, 24 min; 2 lost (spent) |
+| khatoli | 3.2 | 4 of 4; 16, 16, 16, 18 min; 4 won (won) | 2 of 2; 17, 18 min; 2 won (won) | 3 of 4; 15, 14, 15, 15 min; 3 won (won), 1 lost (king) | 0 of 2; 29, 35 min; 2 lost (king) |
+| dholpur | 3.5 | 4 of 4; 13, 13, 15, 15 min; 4 won (won) | 2 of 2; 14, 14 min; 2 won (won) | 4 of 4; 11, 11, 11, 11 min; 4 won (won) | 0 of 2; 24, 25 min; 2 lost (joined) |
+| gagron | 3.4 | 4 of 4; 12, 11, 12, 12 min; 4 won (won) | 2 of 2; 15, 13 min; 2 won (won) | 4 of 4; 10, 10, 12, 10 min; 4 won (won) | 0 of 2; 28, 28 min; 2 lost (king) |
+| bayana | 3.0 | 3 of 4; 10, 14, 14, 15 min; 1 lost (in), 3 won (won) | 2 of 2; 16, 17 min; 2 won (won) | 2 of 4; 13, 13, 13, 10 min; 2 lost (in), 2 won (won) | 0 of 2; 24, 25 min; 2 lost (in) |
+| khanwa | 3.6 | 4 of 4; 15, 15, 15, 15 min; 4 won (won) | 2 of 2; 17, 17 min; 2 won (won) | 4 of 4; 13, 14, 15, 16 min; 4 won (won) | 0 of 2; 27, 27 min; 2 lost (noble) |
+| bazbahadur | 3.4 | 4 of 4; 15, 15, 15, 15 min; 4 won (won) | 2 of 2; 17, 17 min; 2 won (won) | 4 of 4; 14, 14, 14, 14 min; 4 won (won) | 0 of 2; 25, 25 min; 2 lost (men) |
+| narrai | 3.5 | 4 of 4; 10, 11, 10, 11 min; 4 won (won) | 2 of 2; 12, 13 min; 2 won (won) | 3 of 4; 9, 7, 9, 9 min; 3 won (won), 1 lost (men) | 0 of 2; 24, 24 min; 2 lost (men) |
+| narrai2 | 3.4 | 4 of 4; 12, 12, 10, 11 min; 2 won (day), 2 won (night) | 2 of 2; 14, 14 min; 2 won (day) | 4 of 4; 9, 10, 9, 9 min; 3 won (night), 1 won (day) | 0 of 2; 27, 27 min; 2 lost (guns) |
+| chittor | 3.9 | 4 of 4; 17, 17, 17, 17 min; 4 won | 2 of 2; 19, 19 min; 2 won | 3 of 4; 15, 15, 15, 15 min; 1 lost (captains), 3 won | 0 of 2; 31, 31 min; 2 lost (hall) |
+| haldighati | 4.1 | 4 of 4; 14, 15, 15, 14 min; 4 won (field) | 2 of 2; 16, 16 min; 2 won (field) | 4 of 4; 13, 12, 13, 13 min; 4 won (field) | 0 of 2; 32, 31 min; 2 lost (fallen) |
+| gogunda | 3.8 | 4 of 4; 15, 15, 16, 15 min; 4 won | 2 of 2; 16, 16 min; 2 won | 4 of 4; 13, 13, 13, 13 min; 4 won | 0 of 2; 28, 28 min; 2 lost (fed) |
+| mohi | 3.7 | 4 of 4; 13, 13, 13, 13 min; 3 won, 1 won (yield) | 2 of 2; 15, 15 min; 2 won | 4 of 4; 11, 11, 11, 11 min; 4 won | 0 of 2; 33, 33 min; 2 lost (late) |
+| dewair | 3.7 | 4 of 4; 15, 15, 15, 15 min; 4 won | 2 of 2; 17, 16 min; 2 won | 2 of 4; 13, 8, 10, 13 min; 2 won, 1 lost (fallen), 1 lost (prince) | 0 of 2; 35, 35 min; 2 lost (late) |
+| purandar | 3.4 | 4 of 4; 13, 13, 13, 13 min; 4 won (burnt) | 2 of 2; 16, 16 min; 2 won (burnt) | 4 of 4; 12, 12, 12, 13 min; 4 won (burnt) | 0 of 2; 25, 24 min; 2 lost (spent) |
+| pratapgad | 4.3 | 4 of 4; 13, 13, 13, 13 min; 4 won (broken) | 2 of 2; 15, 15 min; 2 won (broken) | 3 of 4; 6, 12, 12, 12 min; 1 lost (spent), 3 won (broken) | 0 of 2; 26, 26 min; 2 lost (spent) |
+| kolhapur | 3.5 | 4 of 4; 11, 11, 11, 11 min; 4 won (broken) | 2 of 2; 14, 13 min; 2 won (broken) | 4 of 4; 9, 9, 9, 9 min; 4 won (broken) | 0 of 2; 24, 23 min; 2 lost (spent) |
+| chakan | 3.2 | 4 of 4; 14, 14, 14, 14 min; 4 won (held) | 2 of 2; 16, 16 min; 2 won (held) | 4 of 4; 13, 13, 13, 13 min; 4 won (held) | 0 of 2; 24, 25 min; 2 lost (spent) |
+| umberkhind | 5.7 | 4 of 4; 13, 9, 9, 13 min; 4 won (terms) | 2 of 2; 12, 15 min; 2 won (terms) | 4 of 4; 15, 15, 15, 15 min; 4 won (terms) | 0 of 2; 32, 31 min; 2 lost (evening) |
+| purandar1665 | 3.7 | 3 of 4; 15, 15, 15, 15 min; 1 lost (spent), 3 won (terms) | 2 of 2; 17, 17 min; 2 won (terms) | 4 of 4; 14, 14, 14, 14 min; 4 won (terms) | 0 of 2; 23, 26 min; 2 lost (spent) |
+| salher | 4.4 | 4 of 4; 17, 17, 14, 17 min; 4 won | 2 of 2; 18, 18 min; 2 won | 0 of 4; 7, 7, 16, 9 min; 3 lost (beaten), 1 lost (moropant) | 0 of 2; 32, 32 min; 2 lost (hunger) |
+| umrani | 3.5 | 4 of 4; 18, 18, 18, 18 min; 4 won | 2 of 2; 20, 20 min; 2 won | 2 of 4; 16, 16, 17, 18 min; 1 lost (road), 1 lost (broken), 2 won | 0 of 2; 25, 25 min; 2 lost (water) |
+| ponda | 5.0 | 4 of 4; 14, 19, 15, 14 min; 4 won | 2 of 2; 16, 17 min; 2 won | 0 of 4; 15, 15, 15, 15 min; 4 lost (late) | 0 of 2; 26, 26 min; 2 lost (late) |
+| palkhed | 3.6 | 4 of 4; 12, 12, 12, 12 min; 4 won (won) | 2 of 2; 14, 15 min; 2 won (won) | 3 of 4; 10, 10, 10, 10 min; 3 won (won), 1 lost (men) | 0 of 2; 22, 22 min; 2 lost (men) |
+| jaitpur | 4.8 | 3 of 4; 11, 11, 11, 11 min; 1 lost (son), 3 won (won) | 2 of 2; 14, 16 min; 2 won (won) | 2 of 4; 7, 9, 9, 9 min; 1 lost (peshwa), 1 lost (son), 2 won (won) | 0 of 2; 23, 23 min; 2 lost (fort) |
+| bhopal | 4.8 | 4 of 4; 11, 11, 11, 11 min; 4 won (won) | 0 of 2; 14, 13 min; 2 lost (gone) | 1 of 4; 9, 8, 8, 8 min; 1 won (won), 3 lost (men) | 0 of 2; 25, 25 min; 2 lost (gone) |
+| ahmednagar | 3.8 | 4 of 4; 14, 15, 14, 14 min; 4 won (won) | 1 of 2; 16, 18 min; 1 won (won), 1 lost (dawn) | 3 of 4; 12, 11, 12, 13 min; 3 won (won), 1 lost (in) | 0 of 2; 27, 27 min; 2 lost (in) |
 | sonpet | 4.0 | 4 of 4; 12, 12, 12, 11 min; 4 won (won) | 2 of 2; 14, 14 min; 2 won (won) | 2 of 4; 10, 12, 11, 11 min; 1 lost (king), 1 lost (few), 2 won (won) | not yet |
 | panipat_vanguard | 4.4 | 2 of 4; 11, 10, 11, 12 min; 2 won (arrow), 1 lost (broken), 1 lost (road) | 2 of 2; 13, 13 min; 2 won (arrow) | 2 of 4; 9, 10, 10, 9 min; 2 lost (broken), 2 won (arrow) | not yet |
 | ranthambore_akbar | 5.9 | 4 of 4; 15, 15, 15, 15 min; 4 won (peace) | 2 of 2; 17, 16 min; 2 won (peace) | 4 of 4; 12, 12, 12, 12 min; 4 won (peace) | not yet |
