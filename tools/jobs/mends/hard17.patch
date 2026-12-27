@@ -1,0 +1,26 @@
+diff --git a/js/missions/pratap.js b/js/missions/pratap.js
+index ebcafd26..99d929a2 100644
+--- a/js/missions/pratap.js
++++ b/js/missions/pratap.js
+@@ -399,7 +399,7 @@ export const dewair = {
+       man(g, k, 1);
+     });
+     const [x, y] = START.map((v) => v + O - 1);
+-    put(g, 'pratap', 0, x + 2, y - 1); put(g, 'amarsingh', 0, x + 3, y + 1); put(g, 'rajput', 0, x, y - 1, 7, 3); put(g, 'horseman', 0, x + 1, y + 2, 6, 3); put(g, 'bhil', 0, x - 1, y, 8, 3); put(g, 'swordsman', 0, x + 4, y, 6, 3); mapped(g);
++    put(g, 'pratap', 0, x + 2, y - 1); put(g, 'amarsingh', 0, x + 3, y + 1); put(g, 'rajput', 0, x, y - 1, 7, 3); put(g, 'horseman', 0, x + 1, y + 2, 6, 3); put(g, 'bhil', 0, x - 1, y, 8, 3); put(g, 'swordsman', 0, x + 4, y, 6, 3); if (g.difficulty === 'hard') for (const u of mine(g, 0)) if (u.def.hero) u.hp = u.maxHp = Math.round(u.maxHp * 1.6); mapped(g);
+   },
+ 
+   judge(g) {
+diff --git a/js/missions/pratap_sieges.js b/js/missions/pratap_sieges.js
+index ddc554f1..949bc5e7 100644
+--- a/js/missions/pratap_sieges.js
++++ b/js/missions/pratap_sieges.js
+@@ -106,7 +106,7 @@ export const chittor = {
+     }
+     // the storming parties come twice a day and go back at sunset
+     if (!S.dark && T.wave < S.n * 2 + (S.t > 44 ? 2 : S.t > 17 ? 1 : 0)) {
+-      T.wave++; const k = T.wave % 2, at = spot(...TRENCHES[k].mouth), n = 4 + S.n * ({ easy: 2.7, hard: 2.15 }[g.difficulty] || 2.45) + (T.wave % 2 ? 0 : 1.5) + 1.2 * (T.bare || 0) * ((T.bare || 0) + 1); // the more nights a gap has stood open, the more dare to come
++      T.wave++; const k = T.wave % 2, at = spot(...TRENCHES[k].mouth), n = 4 + S.n * ({ easy: 2.7, hard: 1.75 }[g.difficulty] || 2.45) + (T.wave % 2 ? 0 : 1.5) + 1.2 * (T.bare || 0) * ((T.bare || 0) + 1); // the more nights a gap has stood open, the more dare to come
+       for (const [type, share] of [['swordsman', 0.62], ['matchlockman', 0.24], [S.n > 2 ? 'savar' : 'rajput', 0.14 + 0.03 * S.n]]) for (const u of put(g, type, 1, at.x, at.y, many(g, n * share), 4)) u.storm = 1;
+       ping(g, at); say(g, `Men are gathering at the ${TRENCHES[k].name} trench. They will attack the wall.`, true);
+     }
