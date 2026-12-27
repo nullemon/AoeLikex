@@ -358,7 +358,7 @@ export const UNITS = {
     desc: 'Son of King Prataparudra of Odisha. His father is fighting on three borders at once, and has given him the best men he had.',
   },
   figueiredo: { // Cristovão de Figueiredo, horse trader from Goa, with his marksmen: hired men on the Emperor's side (Nuniz)
-    name: 'Cristovão de Figueiredo', art: 'matchlockman', hp: 320, atk: 28, armor: 1, range: 9.5, cooldown: 3.2, speed: 2, los: 11, pop: 1, hero: true, flees: 0.3,
+    name: 'Cristovão de Figueiredo', short: 'Figueiredo', art: 'matchlockman', hp: 320, atk: 28, armor: 1, range: 9.5, cooldown: 3.2, speed: 2, los: 11, pop: 1, hero: true, flees: 0.3,
     cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.46, projectile: 'ball', sound: 'matchlock', bonus: { inf: 1.25 },
     brief: 'A Portuguese horse trader with a long gun.',
     desc: 'A Portuguese horse trader from Goa. He came to sell horses, and he asked to see the fort. His long gun shoots further than any bow.',
@@ -1047,7 +1047,7 @@ export const UNITS = {
     desc: 'Throws heavy stones at gates, far but slowly. It is dry wood: men with torches can burn it.',
   },
   hammira: {
-    name: 'Hammir Dev Chauhan', art: 'rajput', hp: 700, atk: 19, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
+    name: 'Hammir Dev Chauhan', short: 'Hammir Dev', art: 'rajput', hp: 700, atk: 19, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.8, gun: 2 },
     brief: 'King of Ranthambore. If he is carried from the field, all is over.',
     desc: 'King of Ranthambore, the last great Chauhan. Whoever is his guest is safe with him. If he is carried from the field, all is over.',

@@ -28,6 +28,7 @@
 // While the village is being built the battle's own clock stands at 0. From then on every function of the battle is asked with g.time counted from its beginning, and the
 // moments at which men were last struck (lastHit) are counted the same way, so that a battle written without a village needs no change.
 import { O, put, raise, mine, soldiers, clock, say, leave } from './kit.js';
+import { walkIn } from './arrive.js';
 import { BUILDINGS } from '../data.js';
 import { rulesOf, stockOf, quietOf } from '../levels.js';
 
@@ -140,7 +141,7 @@ function join(g, K) { // the people of the country come to whoever of the player
 // While the village is built, men of both sides who stand in sight of each other and have no order keep their places: the battle begins when the player wants it, not because two posts lie near.
 function peace(g) {
   const men = g.active.filter((u) => u.kind === 'unit' && !u.dead && !u.fled && u.type !== 'villager'), side = [0, 1].map((o) => men.filter((u) => u.owner === o)), folk = mine(g, 0, 'villager');
-  for (const u of men) if ((!u.order || u.order.auto || u.order.t === 'wait') && !(g.time - (u.lastHit ?? -99) < 8) && (u.owner ? [...side[0], ...folk] : side[1]).some((v) => far(u, v) < 15)) { u.path = null; u.order = { t: 'wait', left: 1.6, own: 1 }; }
+  for (const u of men) if ((!u.order || u.order.auto || u.order.t === 'wait') && !(g.time - (u.lastHit ?? -99) < 8) && (u.owner ? [...side[0], ...folk] : side[1]).some((v) => far(u, v) < 15)) { u.path = null; u.order = null; if (!g.map.passable(Math.floor(u.x), Math.floor(u.y), u.owner)) g.outside(u); /* a house is being built where he stands */ if (!u.order) u.order = { t: 'wait', left: 1.6, own: 1 }; }
 }
 const lords = (g) => g.active.filter((u) => u.kind === 'unit' && u.owner === 0 && u.def.hero && !u.dead && !u.fled);
 export function settle(out) { // the battle itself is changed, once: whoever holds it (js/campaigns.js, MISSIONS) holds the battle with its village
@@ -164,7 +165,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
       if (left <= 0 || g.active.filter((u) => u.kind === 'unit' && u.type !== 'villager' && u.lastHit !== undefined && g.time - u.lastHit < 8 && !u.dead).length > 3 || lords(g).length < (V.lords ??= lords(g).length) || lords(g).some((u) => u.hp < u.maxHp * 0.6 && g.time - (u.lastHit ?? -99) < 8)) begin(g, K, false); // blows have fallen, or a leader is wounded: nobody waits any longer, and the battle's own rules look after him
       else { if (V.told < 1 && g.time > 2) { V.told = 1; const yard = Object.keys(out.raises || { barracks: 1 }).find((t) => t !== 'town' && t !== 'camp'), has = !yard || g.active.some((e) => e.kind === 'building' && e.owner === 0 && !e.fled && e.type === yard); say(g, `The villagers are at work. ${has ? '' : `Build a ${BUILDINGS[yard].name.toLowerCase()}. `}Train soldiers, and build houses for them.`); } if (V.told < 2 && left < 60) { V.told = 2; say(g, K.near || `${K.foe || 'The enemy'} is near. One minute more.`, true); } return; }
     }
-    const first = g.nextId; under(g, () => m.judge(g), true); g.recomputePopCap(0); /* some battles set the room every second */ swell(g, g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first), times(g, K));
+    const first = g.nextId; under(g, () => m.judge(g), true); g.recomputePopCap(0); /* some battles set the room every second */ swell(g, g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first), times(g, K)); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
     const Q = own(g, K), gift = Q.gift ?? 0.7, came = soldiers(g, 0).filter((u) => u.id >= first && !u.def.hero && !u.def.unarmed && !(K.keep || []).includes(u.type)); // men the battle itself brings: fewer of them, the others have to be trained
     if (gift < 1 && came.length) { for (const u of came) { V.cut += gift; if (V.cut >= 1) V.cut -= 1; else leave(g, u); } g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; }); }
   };

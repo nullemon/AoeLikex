@@ -23,6 +23,7 @@ const WORK = { easy: 520, standard: 700, hard: 700 }, ROLL = { easy: 19, standar
 
 export const udayagiri = {
   names: ['Vijayanagara', 'Odisha'], flags: ['vijayanagara', 'ganga'], weather: 'fair', nobuild: true, notrain: true, folk: false,
+  walkin: true,
   village: { hall: 'camp', guard: 0.7, keep: ['stonecutter'], most: 95, comes: 'Work on the road begins', near: 'The stonecutters have looked at the rock. One minute more.', here: 'The stonecutters are ready to begin.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
   land: hill.with({
     starts: [U.Camp, U.Fort], wells: 0, soil: [1.12, 0.95, 0.78],
@@ -320,6 +321,7 @@ const LOAD = { easy: 70, standard: 58, hard: 40 }, FIRST = { easy: 4, standard: 
 
 export const raichur = {
   names: ['Vijayanagara', 'Bijapur'], flags: ['vijayanagara', 'bijapur'], weather: 'fair', nobuild: true, notrain: true, folk: false,
+  walkin: { skip: ['figueiredo', 'matchlockman'] },
   village: { hall: 'camp', guard: 0.65, most: 110, foe: 'Sultan Ismail Adil Shah', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
   land: doab.with({
     starts: [R.Camp, R.Tent], wells: 0, soil: [1.1, 0.95, 0.72],

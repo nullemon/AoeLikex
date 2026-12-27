@@ -313,7 +313,7 @@ const app = {
       $('end-text').textContent = won ? `Eight minutes, and nobody could take the ground around it. ${them} lays down its arms before a work that will outlast you both.` : `Its count ran out before you could take the ground around it. The ${real ? 'land' : 'plain'} belongs to ${them}.`;
     }
     const told = g.mission && g.mission.ending(g), gone = / (is|are) wounded and carried away$/; if (told && !won && gone.test(told[0])) { told[0] = told[0].replace(gone, ' $1 badly wounded and carried away'); told[1] = 'The battle is lost. ' + told[1]; }
-    if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1]; $('end-history').innerHTML = g.mission.truth; }
+    if (told) { $('end-title').textContent = told[0]; $('end-text').textContent = told[1].replace(/\s*Next time: [^]*$/, ''); /* the line of js/nexttime.js stands below */ $('end-history').innerHTML = g.mission.truth; }
     const tip = nextTime(g), truth = $('btn-truth'); $('end-why').innerHTML = tip && '<b>Next time:</b> '; $('end-why').append(tip); $('end-why').hidden = !tip; // js/nexttime.js: what to try, by what the battle was lost by
     $('end-history').hidden = !told || !won; truth.hidden = !told || won; // after a defeat the long history waits behind its button
     truth.onclick = () => { truth.hidden = true; $('end-history').hidden = false; this.story.tell($('end-history'), g.mission.id + '_truth'); };

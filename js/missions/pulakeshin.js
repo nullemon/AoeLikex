@@ -211,7 +211,7 @@ export const vatapi = {
     if (dark && !T.woke) {
       for (const u of foes) if (u.camp && far(u, u.post) < 3) { if (u.def !== drowsy(u.type)) u.def = drowsy(u.type); } else if (u.camp && !u.order) g.cmdMove([u], u.post.x, u.post.y, false);
       const seen = g.time > DUSK + 7 && own.some((u) => FIRES.some((f) => far(u, f) < FIRESEES[g.difficulty])), hit = own.some((u) => far(u, CAMP) < 9);
-      if (seen) { T.woke = g.time; T.seen = 1; say(g, 'The men at the fire have seen us! Horns wake the whole army, and it closes round Paranjothi.', true); more(GUARDS[g.difficulty]); if (G) { G.def = swift; G.post = { x: CAMP.x - 5, y: CAMP.y + 17 }; g.cmdMove([G], G.post.x, G.post.y, false); } } else if (hit) T.woke = g.time + 32;
+      if (seen) { T.woke = g.time; T.seen = 1; say(g, 'The men at the fire have seen us! Horns wake the whole army, and it closes round General Paranjothi.', true); more(GUARDS[g.difficulty]); if (G) { G.def = swift; G.post = { x: CAMP.x - 5, y: CAMP.y + 17 }; g.cmdMove([G], G.post.x, G.post.y, false); } } else if (hit) T.woke = g.time + 32;
       if (hit && !seen) say(g, 'We are among the tents, and nobody is awake!');
     }
     if (T.woke && g.time >= T.woke && !T.up) { T.up = 1; if (!T.seen) say(g, 'The camp wakes.', true); for (const u of foes) if (u.def === sleep[u.type]) u.def = UNITS[u.type]; }
@@ -233,7 +233,7 @@ export const vatapi = {
   tasks(g) {
     const T = g.task, P = mine(g, 0, 'pulakeshin')[0], G = mine(g, 1, 'paranjothi')[0], out = [], left = (k) => clock(Math.max(0, (k > 1 ? STREETS : GRACE) - T.lost[k]));
     if (T.lost[2] > 0) out.push({ text: `They are in the town: ${left(2)}`, bad: true });
-    if (!night(g)) out.push(`Hold out until dark: ${clock(DUSK - g.time)}`); else out.push(`Drive Paranjothi from his camp${health(G)}`, { text: `Until it gets light: ${clock(DUSK + NIGHT[g.difficulty] - g.time)}`, bad: true });
+    if (!night(g)) out.push(`Hold out until dark: ${clock(DUSK - g.time)}`); else out.push(`Drive General Paranjothi from his camp${health(G)}`, { text: `Until it gets light: ${clock(DUSK + NIGHT[g.difficulty] - g.time)}`, bad: true });
     HILLS.forEach((h, k) => { const name = h.name[0].toUpperCase() + h.name.slice(1); if (T.held[k]) out.push({ text: `${name} is lost. Take it back`, bad: true }); else if (T.lost[k] > 0) out.push({ text: `${name}: nobody of ours is there. ${left(k)}`, bad: true }); else if (!night(g)) out.push(`${name} is ours`); });
     out.push(`Keep Pulakeshin II safe${health(P)}`); return out;
   },

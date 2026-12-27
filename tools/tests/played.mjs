@@ -9,7 +9,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
 { // 1. Haldighati: Man Singh, led out of the fight by his guard, does not stand among the Maharana's men, and the panel says where he is
   await summon('haldighati'); const g = begun(new Game({ seed: 3, difficulty: 'standard', mission: 'haldighati' })); run(g, 6);
   const man = men(g, 1).find((u) => u.type === 'mansingh'), camp = { x: man.x, y: man.y }; man.hp = man.maxHp * 0.5; run(g, 3);
-  ok('Haldighati: pressed before the last act, Man Singh is led away', man.fled && man.away); ok('Haldighati: the panel says so', /led Man Singh away/.test(lines(g)), lines(g));
+  ok('Haldighati: pressed before the last act, Man Singh is led away', man.fled && man.away); ok('Haldighati: the panel says so', /led (Raja )?Man Singh away/.test(lines(g)), lines(g));
   const mine = men(g, 0).filter((u) => !u.def.hero).slice(0, 8); for (const [k, u] of mine.entries()) { u.x = u.px = camp.x + 1 + (k % 4); u.y = u.py = camp.y + 2 + (k >> 2); u.order = null; u.path = null; }
   for (const u of men(g, 1)) if (u !== man && far(u, camp) < 14) g.kill(u);
   g.cmdAttack(mine, man); ok('Haldighati: an order to strike him while he is led away is a walk, not a fight that never ends', mine.every((u) => !u.order || u.order.t !== 'attack'));
@@ -62,7 +62,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
     g.mission.act(g, 'village'); run(g, 3); ok(`${name}: the button begins the battle`, V.t0 !== null && !/Gather, build and train/.test(lines(g)), lines(g));
   }
   await summon('pavankhind'); const g = new Game({ seed: 3, difficulty: 'easy', mission: 'pavankhind' }), us = men(g, 0), east = Math.max(...us.map((u) => u.x)); run(g, 6);
-  ok('The Pass: the men have halted behind the pass and hold their ground', us.every((u) => u.firm) && /stands open/.test(lines(g)), lines(g)); run(g, 110);
+  ok('The Pass: the men have halted behind the pass and hold their ground', us.every((u) => u.firm) && /stands open/.test(lines(g)), lines(g)); for (let k = 0; k < 120 && !g.over; k++) run(g, 10); // until it is over
   ok('The Pass: without an order nobody goes forward, and it is lost (Easy)', g.over === 'defeat' && Math.max(...men(g, 0).map((u) => u.x)) < east + 3, `${g.over}, ${g.task.end}, after ${Math.round(g.time)} s`);
 }
 console.log(bad ? `${bad} faults` : 'all well'); process.exit(bad ? 1 : 0);

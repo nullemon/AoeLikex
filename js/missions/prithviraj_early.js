@@ -216,7 +216,7 @@ export const mahoba = {
   },
   night: (g) => { const t = g.task && g.task.won; return t ? Math.max(0, Math.min(0.85, (g.time - t - 12) / 110)) : 0; },
   lights: (g) => [...g.ents.filter((b) => b.type === 'beacon' && b.lit).map((b) => ({ x: b.x, y: b.y, r: 4.5 })), ...VILLAGES.flatMap((v, k) => (g.task.v[k] === 1 ? [] : [{ x: vspot(k).x - 3, y: vspot(k).y - 2, r: 3.2 }])), { ...GATE2, r: 4 }, { ...spot(...START2), r: 4 }],
-  rings: (g) => (g.task.stage === 2 && !g.task.won ? [{ x: LAKE.x, y: LAKE.y, r: SHORE }] : []),
+  rings: (g) => (g.task.won ? [{ ...spot(...START2), r: 7, name: 'Home' }] : g.task.stage === 2 ? [{ x: LAKE.x, y: LAKE.y, r: SHORE, name: 'Kirat Sagar' }] : []),
 
   judge(g) {
     for (const u of mine(g, 0)) if (homeward(u) > 24) u.over = 1; // whoever has never been away has not come home either
@@ -233,11 +233,11 @@ export const mahoba = {
 
     // Udal rides out as soon as he sees somebody, is beaten, and comes back with fresh horses while your men drink
     const line = (n) => foes.filter((u) => u.line === n);
-    if (T.stage < 1 && (own.some((u) => far(u, spot(...FIELD2)) < 13 || far(u, LAKE) < 11) || g.time > 480 || line(0).some((u) => u.lastHit))) { T.stage = 1; say(g, 'Udal has seen the flags. He does not wait for his brother: here he comes!', true); if (U) ping(g, U); }
+    if (T.stage < 1 && (own.some((u) => far(u, spot(...FIELD2)) < 13 || far(u, LAKE) < 11) || g.time > 480 || line(0).some((u) => u.lastHit))) { T.stage = 1; say(g, 'Udal of Mahoba has seen the flags. He does not wait for his brother: here he comes!', true); if (U) ping(g, U); }
     if (T.stage >= 1 && !T.won) hunt(g, line(0));
     if (U && U.fled && !U.gone) { U.gone = g.time + 60; T.u = (T.u || 0) + 1; say(g, T.u > 1 ? 'Udal is wounded a second time, and his riders bring him back into the town.' : 'Udal is wounded, and his horse carries him off. He shouts that he will be back.'); }
     if (T.stage === 1 && T.u && !line(0).length) T.quiet ||= g.time;
-    if (T.stage === 1 && T.u && (T.quiet || g.time > (T.wait1 ||= g.time + 40))) { T.stage = 2; T.lake = g.time; ping(g, LAKE); say(g, 'Now lead Prithviraj Chauhan to Kirat Sagar and hold the shore, so that your men can drink. Alha is not ready yet.'); }
+    if (T.stage === 1 && T.u && (T.quiet || g.time > (T.wait1 ||= g.time + 40))) { T.stage = 2; T.lake = g.time; ping(g, LAKE); say(g, 'Now lead Prithviraj Chauhan to Kirat Sagar and hold the shore, so that your men can drink. Alha of Mahoba is not ready yet.'); }
     if (T.stage === 2) {
       if (P && far(P, LAKE) < SHORE) { T.rest += dt; for (const u of own) if (far(u, LAKE) < SHORE && !(g.time - (u.lastHit || -9) < 4)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006 * dt); }
       if (T.rest > 60 && !T.more) {
@@ -258,7 +258,7 @@ export const mahoba = {
       if (!T.second && line(1).length < 4) { T.second = g.time + by(0, g, { easy: 70, standard: 55, hard: 45 }); say(g, 'Alha’s foot soldiers fall back. More will come. Gather your men at the water and let them rest!'); }
       if (T.second && g.time < T.second) for (const u of own) if (far(u, LAKE) < SHORE && !(g.time - (u.lastHit || -9) < 4)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.008 * dt);
       if (T.second && g.time > T.second) {
-        if (!T.guard) { T.guard = 1; for (const [type, q] of [['swordsman', 7], ['spearman', 7]]) for (const u of put(g, type, 1, GATE2.x, GATE2.y, many(g, q), 5)) u.line = 2; if (A) ping(g, A); say(g, 'Now Alha comes himself, on his elephant, and the guard of the town with him!', true); }
+        if (!T.guard) { T.guard = 1; for (const [type, q] of [['swordsman', 7], ['spearman', 7]]) for (const u of put(g, type, 1, GATE2.x, GATE2.y, many(g, q), 5)) u.line = 2; if (A) ping(g, A); say(g, 'Now Alha of Mahoba comes himself, on his elephant, and the guard of the town with him!', true); }
         hunt(g, line(2));
       } else if (line(2).some((u) => u.lastHit > T.alha)) T.second = g.time;
       if (A && !A.fled && A.hp < A.maxHp * 0.5 && (!T.guard || n > 9)) { A.hp = A.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'Alha’s men stand like a wall round his elephant. Thin them out first.'); } }
@@ -266,12 +266,13 @@ export const mahoba = {
     if (A && A.fled && !A.gone) { A.gone = g.time + 60; T.a = 1; say(g, 'Alha turns his elephant, slowly, and leads it off the field.'); }
     for (const u of [U, A]) if (u && u.fled) { if (far(u, town) < 4 || g.time > u.gone) leave(g, u); else go(g, [u], town); }
     if (!T.won && T.stage === 3 && T.a && T.back && (!U || U.fled)) {
-      T.won = g.time; T.next = g.time + by(0, g, { easy: 24, standard: 18, hard: 8 }); T.tribute = TRIBUTE[g.difficulty] ?? 1; T.need = Math.ceil(T.all / 3);
+      T.won = g.time; T.next = g.time + by(0, g, { easy: 40, standard: 36, hard: 8 }); T.tribute = TRIBUTE[g.difficulty] ?? 1; T.need = Math.ceil(T.all / 3);
       say(g, 'The field is won! King Paramardi pays silver, so that the army leaves. Now bring Prithviraj Chauhan and a third of your men home.');
       const few = T.need + (g.difficulty === 'hard' ? 6 : 10) - own.length; if (few > 0) { for (const u of put(g, 'spearman', 0, LAKE.x + 1, LAKE.y - 7, few, 4)) { u.over = 1; u.hp = Math.round(u.maxHp * 0.6); } say(g, 'The wounded who lay at the water of Kirat Sagar stand up again. They too want to go home.'); }
       for (const u of foes) { u.fled = true; u.home = 1; }
       const shut = []; VILLAGES.forEach((v, k) => { if (T.v[k] === 1) { shut.push(v.name); block(g, k); } });
       if (shut.length) say(g, `The army robbed ${names(shut)}. The people have closed the road and lit ${shut.length > 1 ? 'alarm fires' : 'an alarm fire'}.`, true);
+      const way = openWay(T); if (way >= 0) for (const [k, v] of VILLAGES.entries()) if (v.road === way) ping(g, vspot(k)); ping(g, spot(...START2));
     }
     for (const u of mine(g, 1)) if (u.home) { if (far(u, town) < 5 || g.time > T.won + 40) leave(g, u); else go(g, [u], town); }
     guard(g, foes.filter((u) => u.village !== undefined || u.line === 9), 12);
@@ -279,13 +280,14 @@ export const mahoba = {
 
     if (T.won) {
       if (g.time > T.next) { // the pursuit
-        T.wave++; T.next = g.time + by(0, g, { easy: 44, standard: 40, hard: 24 }); const more = put(g, 'horseman', 1, GATE2.x, GATE2.y, many(g, 5 + T.wave * 1.2), 4); if (T.wave > 1) more.push(...put(g, 'rajput', 1, GATE2.x + 2, GATE2.y - 2, many(g, T.wave * 0.9), 3));
+        T.wave++; T.next = g.time + by(0, g, { easy: 52, standard: 52, hard: 24 }); const more = put(g, 'horseman', 1, GATE2.x, GATE2.y, many(g, 5 + T.wave * 1.2), 4); if (T.wave > 1) more.push(...put(g, 'rajput', 1, GATE2.x + 2, GATE2.y - 2, many(g, T.wave * 0.9), 3));
         for (const u of more) u.line = 3; if (T.wave < 5) say(g, T.wave === 1 ? 'The gate of Mahoba opens again. Riders are coming after us!' : 'More riders from Mahoba. They ride faster than our elephants walk.', true); ping(g, GATE2);
       }
       [0, 1].forEach((k) => { // the last village before home: if its road is an enemy's road, riders wait there
         const at = vspot(k); if (T['wait' + k + 'r'] || !VILLAGES.some((v, n) => v.road === k && T.v[n] === 1) || own.filter((u) => far(u, at) < 13).length < 3) return;
         T['wait' + k + 'r'] = 1; const from = k ? spot(6, 67) : spot(14, 13); for (const u of [...put(g, 'horseman', 1, from.x, from.y, many(g, 6), 3), ...put(g, 'archer', 1, from.x + 2, from.y + 1, many(g, 4), 4)]) u.line = 3; say(g, 'The beacon has called more riders. They come out of the wood beside the road!', true); ping(g, from);
       });
+      if (P && !T.near && g.time > T.won + 8 && foes.some((u) => u.line === 3 && far(u, P) < 13)) { T.near = 1; say(g, 'Their riders are close behind Prithviraj Chauhan. Let him ride ahead towards home, and turn some of your men to stop them!', true); ping(g, P); }
       hunt(g, foes.filter((u) => u.line === 3));
       for (const u of own) if (u.over && homeward(u) < 7) { if (u.type === 'prithviraj') T.king = g.time; T.safe++; leave(g, u); }
     }
@@ -323,10 +325,10 @@ export const mahoba = {
     const shut = VILLAGES.filter((v, k) => T.v[k] === 1).map((v) => v.name);
     if (!T.won) return [
       ...(T.stage < 1 ? ['Ride round the wood to the lake Kirat Sagar, with Prithviraj Chauhan'] : T.stage === 2 ? [{ text: far(P || LAKE, LAKE) < SHORE ? 'Let your men drink at Kirat Sagar' : 'Bring Prithviraj Chauhan to the shore of Kirat Sagar', bar: Math.min(1, T.rest / REST) }] : []),
-      ...(U && !U.fled && T.stage ? [{ text: 'Drive Udal from the field', bar: part(U), bad: true }] : []), ...(T.stage === 3 && !T.a ? [{ text: 'Drive Alha from the field', bar: part(A), bad: true }] : []),
+      ...(U && !U.fled && T.stage ? [{ text: 'Drive Udal of Mahoba from the field', bar: part(U), bad: true }] : []), ...(T.stage === 3 && !T.a ? [{ text: 'Drive Alha of Mahoba from the field', bar: part(A), bad: true }] : []),
       { text: 'The strength of your men', bar: men.reduce((s, u) => s + u.hp, 0) / Math.max(1, men.reduce((s, u) => s + u.maxHp, 0)) },
       ...(shut.length ? [`Robbed: ${names(shut)}`] : []), `Keep Prithviraj Chauhan safe${health(P)}`];
-    return [{ text: `Home to the west: ${T.safe} of ${T.need} men`, bar: Math.min(1, T.safe / T.need) }, T.king ? 'Prithviraj Chauhan is safe' : `Bring Prithviraj Chauhan home${health(P)}`, shut.length ? `Closed: ${names(shut)}` : 'Every village lets the army pass', `Riders behind you: ${mine(g, 1).filter((u) => u.line === 3).length}. Still out: ${men.length}`];
+    return [{ text: `Home to the west: ${T.safe} of ${T.need} men`, bar: Math.min(1, T.safe / T.need) }, T.king ? 'Prithviraj Chauhan is safe' : `Bring Prithviraj Chauhan home${health(P)}`, ...(shut.length ? [`Closed: ${names(shut)}`, ...(openWay(T) >= 0 ? [`Open road: past ${names(VILLAGES.filter((v) => v.road === openWay(T)).map((v) => v.name).reverse())}`] : [])] : ['Every village lets the army pass']), `Riders behind you: ${mine(g, 1).filter((u) => u.line === 3).length}. Still out: ${men.length}`];
   },
   risks: (g) => { const T = g.task, n = mine(g, 0).length; return [T.king ? { text: 'Prithviraj Chauhan is safe' } : alive('Prithviraj Chauhan', mine(g, 0, 'prithviraj')[0]), T.won ? atLeast(T.safe + n, T.need, true) : atLeast(n, 5, true)]; },
 
@@ -337,6 +339,7 @@ export const mahoba = {
     return T.end === 'still' ? ['The army never set out', 'The army waited until all of Mahoba knew where it lay. Then it went home without a battle.'] : T.end === 'few' ? ['Too few came home', 'A raid is won only when the men are home again. Most of them stayed behind in Bundelkhand.'] : ['Prithviraj Chauhan is wounded and carried away', 'He had wanted the Chandela king to know his name. Now the singers of Mahoba had it.'];
   },
 };
+const openWay = (T) => [0, 1].find((k) => VILLAGES.every((v, n) => v.road !== k || T.v[n] !== 1)) ?? -1; // the road on which no village was robbed
 function work(g, u) { const f = g.findNode(u.x, u.y, 'food', 9, u); if (f) g.cmdGather([u], f); }
 function block(g, k) { // the road through a robbed village is closed: its men stand across it, and a beacon burns
   const v = VILLAGES[k], at = spot(...v.post);

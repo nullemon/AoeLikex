@@ -119,7 +119,7 @@ export const tarain = {
   tasks(g) {
     const king = mine(g, 0, 'prithviraj')[0], sultan = mine(g, 1, 'muizz')[0], foes = mine(g, 1).filter((u) => !u.fled).length;
     return [
-      g.task.broken ? 'The Ghurids are fleeing' : `Wound Sultan Muhammad of Ghor${sultan ? ` (${Math.round((Math.max(0, sultan.hp / sultan.maxHp - 0.25) / 0.75) * 100)}%)` : ''}`,
+      g.task.broken ? 'The Ghurids are fleeing' : g.task.stage < 4 ? 'Hold the ground until Sultan Muhammad of Ghor charges himself' : `Wound Sultan Muhammad of Ghor${sultan ? ` (${Math.round((Math.max(0, sultan.hp / sultan.maxHp - 0.25) / 0.75) * 100)}%)` : ''}`,
       ...(g.task.back && !g.task.broken ? [{ text: `Ride after him: new riders in ${clock(Math.max(0, g.task.back + GATHER - g.time))}`, bad: true }] : []),
       `Keep Prithviraj Chauhan safe${health(king)}`,
       `Ghurids left on the field: ${foes}`,

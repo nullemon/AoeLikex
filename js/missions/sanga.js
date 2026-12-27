@@ -114,7 +114,7 @@ export const khatoli = {
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'sanga')[0], I = mine(g, 1, 'ibrahimlodi')[0], out = [];
     const P = T.won && mine(g, 1).find((u) => u.lord);
-    out.push(T.won ? T.caught ? 'The Lodi prince is a prisoner' : `Take the Lodi prince prisoner${health(P)}` : T.wave > 3 ? `Drive Sultan Ibrahim Lodi off${health(I)}` : { text: T.next ? 'A short rest. They will come again' : T.wave ? `Attack ${T.wave} of 4` : 'They are coming', bad: T.wave > 0 && !T.next });
+    out.push(T.won ? T.caught ? 'The Lodi prince is a prisoner' : `Take the Lodi prince prisoner${health(P)}` : T.wave > 3 ? `Drive Sultan Ibrahim Lodi off${health(I)}` : { text: T.next ? 'A short rest. They will come again' : T.wave ? `Attack ${T.wave} of 4` : 'They are coming from the east', bad: T.wave > 0 && !T.next });
     if (g.time < T.rage) out.push(`Your men are furious: ${Math.ceil(T.rage - g.time)}`); else if (T.lost) out.push({ text: 'Nobody sees the Maharana', bad: true });
     if (T.scars) out.push(T.scars > 1 ? 'He has lost an arm and a leg' : 'He has lost an arm');
     out.push({ text: `Keep Maharana Sanga safe${health(S)}`, bad: T.scars > 1 }); return out;
@@ -135,6 +135,7 @@ const DOUBT = { easy: 95, standard: 80, hard: 72 }, AGREE = { easy: 190, standar
 
 export const dholpur = {
   names: ['Mewar', 'Delhi'], flags: ['mewar', 'lodi'], weather: 'fair', nobuild: true, notrain: true,
+  walkin: true,
   village: { most: 90, comes: 'The attack begins', near: 'The scouts have counted the three camps. One minute more.', here: 'The scouts are back. The three camps still stand apart.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
   land: ravines.with({ woods: 'plains', wells: 0, starts: [[47.6, 100], [22, 16]], sights: [['well', 39.5, 56.5], ['well', 34.5, 65.5], ['well', 65.5, 75.5], ['cart', 43.5, 105.5], ['cart', 52.5, 102.5], ['haystack', 40.8, 101.6], ['cart', 26.5, 12.5], ['haystack', 7.5, 53.5], ['cart', 72.5, 22.5], ['banana', 45.5, 57.5]] }),
   story: 'The Sultan wanted his revenge. Against Maharana Sanga he sent his most famous generals, among them Mian Makhan, Mian Husain and Mian Maruf, and that was his mistake. He did not trust them, and they did not trust each other. Their camps lay by Dholpur. They stood far apart, and each had its own drum. When one was attacked, the next would first ask himself whether he really wanted to help. The Maharana had fewer men, one arm and one good leg. But his men all wanted the same thing. Strike quickly.',
@@ -220,8 +221,8 @@ export const dholpur = {
   },
 
   tasks(g) {
-    const T = g.task, S = mine(g, 0, 'sanga')[0], out = [T.rear ? `Beat them on the road to Bayana: ${mine(g, 1).filter((u) => u.rear && !u.fled).length} men` : `Camps broken: ${T.broken} of 3`];
-    T.camps.forEach((c, k) => { if (c.s !== 'gone') out.push(c.s === 'march' ? { text: `${LORDS[k]} is marching`, bad: true } : c.s === 'think' ? { text: `${LORDS[k]} thinks: ${Math.max(0, Math.ceil(c.t - g.time))}`, bad: c.t - g.time < 20 } : c.s === 'fight' ? `${LORDS[k]}: ${c.left} men` : c.s === 'pack' ? `${LORDS[k]} packs: ${Math.max(0, Math.ceil(c.t - g.time))}` : c.s === 'off' ? `${LORDS[k]} rides off` : `${LORDS[k]} waits`); });
+    const T = g.task, S = mine(g, 0, 'sanga')[0], out = [T.rear ? g.over ? 'The road to Bayana is free' : `On the road to Bayana: ${mine(g, 1).filter((u) => u.rear && !u.fled).length} left` : `Camps broken: ${T.broken} of 3`];
+    T.camps.forEach((c, k) => { if (c.s !== 'gone') out.push(c.s === 'march' ? { text: `${LORDS[k]} is marching`, bad: true } : c.s === 'think' ? { text: `${LORDS[k]} may come in ${clock(c.t - g.time)}`, bad: c.t - g.time < 20 } : c.s === 'fight' ? `${LORDS[k]}: ${c.left} men` : c.s === 'pack' ? `${LORDS[k]} leaves in ${clock(c.t - g.time)}` : c.s === 'off' ? `${LORDS[k]} rides off` : `${LORDS[k]} waits`); });
     if (!T.union && T.broken < 2 && !T.camps.some((c) => c.s === 'fight')) out.push({ text: `They agree in ${clock(Math.max(0, T.agree - g.time))}`, bad: T.agree - g.time < 30 });
     out.push(`Keep Maharana Sanga safe${health(S)}`); return out;
   },
@@ -277,7 +278,7 @@ export const gagron = {
       const at = { x: MAHMUD.x + 3, y: MAHMUD.y + 3 }, more = [...ranks(g, 'swordsman', 1, at.x - 4, at.y - 5, many(g, 6), 3), ...ranks(g, 'spearman', 1, at.x + 4, at.y - 1, many(g, 7), 4), ...ranks(g, 'archer', 1, at.x + 4, at.y + 4, many(g, 6), 3)]; post(more, { host: 1, line: 2 }); T.n = more.length;
       say(g, 'His first line is broken. He rides back to his tents, where the second one is only now getting up.'); ping(g, MAHMUD);
     }
-    if (T.s === 'back' && host.length && host.length <= T.n * 0.3 && host[0].line) { T.s = 'last'; T.t0 = g.time; for (const u of host) { u.fled = true; u.order = null; } for (const u of put(g, 'malwaguard', 1, M.x, M.y + 2, Math.max(0, 10 - guard.length), 5)) u.guard = 1; say(g, 'His guard is down to ten riders. Hold back your lances.'); ping(g, M); }
+    if (T.s === 'back' && host.length && host.length <= T.n * 0.3 && host[0].line) { T.s = 'last'; T.t0 = g.time; for (const u of host) { u.fled = true; u.order = null; } for (const u of put(g, 'malwaguard', 1, M.x, M.y + 2, Math.max(0, 10 - guard.length), 5)) u.guard = 1; say(g, 'His guard is down to ten riders. Beat them, but spare Sultan Mahmud himself.'); ping(g, M); }
     if (away && BEARS[g.difficulty]) { T.least = Math.max(0, (T.least ?? M.hp) - (M.maxHp * dt) / BEARS[g.difficulty]); M.hp = Math.max(M.hp, T.least); } // nobody strikes hard at a king who stands alone
     if (T.s === 'last' && guard.length <= 3 && g.time > T.t0 + 2) { T.s = 'alone'; T.t1 = g.time; if (BEARS[g.difficulty]) M.hp = Math.max(M.hp, M.maxHp * 0.85); T.post = { x: M.x, y: M.y }; say(g, 'He stands alone. Get the men out of the ring!', true); ping(g, M); T.call = g.time + 9; }
     if (away && !T.hurt && M.hp < M.maxHp * 0.6) { T.hurt = 1; say(g, 'He is wounded and still fighting. Nobody is to strike him down.', true); }
@@ -317,9 +318,9 @@ export const gagron = {
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'sanga')[0], M = mine(g, 1, 'mahmudkhalji')[0], n = mine(g, 1).filter((u) => u.guard && !u.fled).length, out = [], fresh = Math.min(1, g.time / RESTED);
-    if (T.s === 'alone') { if (T.in) out.push({ text: `Out of the ring: ${T.in} men`, bad: true }); else out.push(T.yields > 0 ? { text: 'He yields', bar: T.yields / YIELD } : 'Bring Maharana Sanga into the ring'); } else out.push(T.s === 'last' ? `His guard: ${n} riders` : T.s === 'back' ? 'Break his second line' : 'Break his first line');
+    if (T.s === 'alone') { if (T.in) out.push({ text: `Out of the ring: ${T.in} men`, bad: true }); else out.push(T.yields > 0 ? { text: 'He yields', bar: T.yields / YIELD } : 'Bring Maharana Sanga into the ring'); } else out.push(T.s === 'last' ? `Beat his last guard: ${n} riders` : T.s === 'back' ? 'Break his second line' : 'Break his first line');
     out.push({ text: `Keep Sultan Mahmud safe${health(M)}`, bad: T.s === 'alone' && M && M.hp < M.maxHp * 0.4 });
-    if (T.s !== 'alone') out.push({ text: fresh < 1 ? 'They are getting their breath back' : 'They are rested', bar: fresh, bad: true });
+    if (T.s !== 'alone') out.push({ text: fresh < 1 ? 'Attack before they are rested' : 'They are rested', bar: fresh, bad: true });
     out.push(`Keep Maharana Sanga safe${health(S)}`); return out;
   },
 
@@ -337,6 +338,7 @@ const NEWS = [{ t: 14, men: { mughalbow: 7 } }, { t: 62, wind: 1 }, { t: 80, men
 
 export const bayana = {
   names: ['Mewar', 'Padshah Babur'], flags: ['mewar', 'timurid'], weather: 'haze', nobuild: true, notrain: true,
+  walkin: true,
   village: { most: 90, foe: 'The first relief from Agra', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
   land: rock.with({ woods: 'hills', wells: 0, starts: [[34, 86], [26, 58]], sights: [['well', 81.5, 25.5], ['well', 49.5, 61.5], ['well', 36.5, 88.5], ['well', 23.5, 57.5], ['cart', 30.5, 88.5], ['cart', 71.5, 74.5], ['haystack', 52.5, 64.5], ['cart', 77.5, 30.5]] }),
   story: 'Babur, the ruler of Kabul, had beaten the Sultan of Delhi at Panipat. Many thought that he would take the treasure and go home. He stayed. Now the fight for Hindustan was between him and <b>Maharana Sanga</b>. Hasan Khan of Mewat had joined the Maharana, and so had Prince Mahmud Lodi, the dead Sultan’s brother. So Afghans and Rajputs shared one camp. Babur’s men sat in the fort of Bayana, and riders were on the way to help them. Keep the riders away from the walls.',
@@ -437,10 +439,11 @@ export const bayana = {
 const CARTS = Array.from({ length: 12 }, (_, k) => [47 + k * 2, 26 + k * 2]), GUNS = [2, 4, 7, 9]; // the line runs down the screen; which carts have a gun behind them
 const LOADS = [0, 2, 1, 3, 1, 0, 3, 2, 0, 3, 1]; // what lies on each cart: sacks of earth, bales, water jars, wood and ropes
 export const behind = (u) => u.x - u.y > 20.5, RIGHT = spot(44, 19), LEFT = spot(76, 51), BABUR = spot(67, 25), CENTRE = spot(24, 74), SILHADI = spot(40, 87), LINE5 = spot(59, 38);
-const WINGS = [{ at: RIGHT, lord: 'humayun', name: 'right' }, { at: LEFT, lord: 'mahdi', name: 'left' }], HOLDS = 300, HEART = 100, STRUCK = 140, RIDES = 230, AID = [[{ mughalhorse: 7, mughalbow: 4 }, { mughalhorse: 6, swordsman: 6, mughalbow: 4 }, { mughalhorse: 8, spearman: 7, mughalbow: 4 }], [{ mughalhorse: 7, spearman: 6 }, { mughalhorse: 6, swordsman: 6, mughalbow: 4 }]], HOUSE = [{ swordsman: 10, spearman: 8, mughalbow: 5 }, { spearman: 10, swordsman: 8, matchlockman: 4 }, { mughalhorse: 10, mughalbow: 6 }], MEWAR = { easy: 1.3, standard: 1.65, hard: 2.6 }, TENTS5 = spot(63, 29), crew = (g, n) => many(g, n * ({ standard: 0.9, hard: 0.84 }[g.difficulty] || 1)); // how long they fight on without the Maharana, and how much longer after each success; when he is hit at the latest; when Babur's wings come out by themselves; the fresh troops he sends to the wing that is attacked first, and to the other; his household troops before the tents; the strength of the Maharana's later men
+const WINGS = [{ at: RIGHT, lord: 'humayun', name: 'right' }, { at: LEFT, lord: 'mahdi', name: 'left' }], HOLDS = 300, HEART = 100, STRUCK = 140, RIDES = { easy: 420, standard: 340, hard: 230 }, AID = [[{ mughalhorse: 7, mughalbow: 4 }, { mughalhorse: 6, swordsman: 6, mughalbow: 4 }, { mughalhorse: 8, spearman: 7, mughalbow: 4 }], [{ mughalhorse: 7, spearman: 6 }, { mughalhorse: 6, swordsman: 6, mughalbow: 4 }]], HOUSE = [{ swordsman: 10, spearman: 8, mughalbow: 5 }, { spearman: 10, swordsman: 8, matchlockman: 4 }, { mughalhorse: 10, mughalbow: 6 }], MEWAR = { easy: 1.3, standard: 1.65, hard: 2.6 }, TENTS5 = spot(63, 29), crew = (g, n) => many(g, n * ({ standard: 0.9, hard: 0.84 }[g.difficulty] || 1)); // how long they fight on without the Maharana, and how much longer after each success; when he is hit at the latest; when Babur's wings come out by themselves; the fresh troops he sends to the wing that is attacked first, and to the other; his household troops before the tents; the strength of the Maharana's later men
 
 export const khanwa = {
   names: ['Mewar', 'Padshah Babur'], flags: ['mewar', 'timurid'], weather: 'haze', folk: true, nobuild: true, notrain: true,
+  walkin: { skip: ['ajja'], far: 24 },
   village: { guard: 0.6, keep: ['mewatihorse', 'lodihorse'], most: 110, comes: 'The battle begins', near: 'Dust in front of the carts. One minute more.', here: 'Both armies stand ready.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
   land: field.with({ woods: 'plains', wells: 0, starts: [[24, 74], [67, 25]], sights: [['well', 82.5, 30.5], ['well', 72.5, 24.5], ['cart', 8.5, 70.5], ['cart', 2.5, 61.5], ['haystack', 10.5, 60.5], ['cart', 70.5, 28.5], ['haystack', 84.5, 25.5], ['cow2', 86.5, 27.5]] }),
   story: 'There stood Babur’s army, behind its wagons. Babur had had carts tied together with chains, and between them stood cannon and men with long guns. Against him stood <b>Maharana Sanga</b>. It was said that he had won eighteen great battles. He had one eye, one arm and eighty scars. Behind him stood the princes of Rajasthan, the men of Hasan Khan of Mewat, and the Afghans of Mahmud Lodi. Do not ride against the wagons. Break Babur’s wings, and come to the guns from behind.',
@@ -508,7 +511,7 @@ export const khanwa = {
       T.flank = 1; for (const [x, y] of [[36, 12], [88, 48]]) for (const u of ranks(g, 'mughalbow', 1, O + x, O + y, crew(g, 5), 3)) { u.flank = 1; u.via = x < 50 ? 0 : 1; }
       say(g, 'Riders on our flank. They want to get behind us.', true); ping(g, spot(36, 12)); ping(g, spot(88, 48));
     }
-    if (!T.out && g.time > RIDES) { T.out = 1; if (T.wings.some((w) => !w.broken)) say(g, 'Padshah Babur’s wings are riding out. He will not wait any longer.', true); }
+    if (!T.out && g.time > (RIDES[g.difficulty] ?? 230)) { T.out = 1; if (T.wings.some((w) => !w.broken)) say(g, 'Padshah Babur’s wings are riding out. He will not wait any longer.', true); }
 
     // guns and matchlocks: deadly to the front, helpless when somebody stands behind them
     const calmly = T.wings.every((w) => !w.broken); // when a wing has broken, the gunners look over their shoulders and shoot worse
@@ -542,9 +545,9 @@ export const khanwa = {
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'sanga')[0], A = mine(g, 0, 'ajja')[0], out = [];
-    T.wings.forEach((w, k) => out.push(w.broken ? `His ${WINGS[k].name} wing is broken` : `His ${WINGS[k].name} wing: ${w.left} men`)); if (T.tent) out.push({ text: `Padshah Babur’s household troops: ${T.lines ? soldiers(g, 1).filter((u) => u.house).length : 'drawing up'}`, bad: true });
+    T.wings.forEach((w, k) => out.push(w.broken ? `His ${WINGS[k].name} wing is broken` : `His ${WINGS[k].name} wing: ${w.left} ${w.left === 1 ? 'man' : 'men'}`)); if (T.tent) out.push({ text: T.won ? 'Padshah Babur’s household troops are beaten' : `Padshah Babur’s household troops: ${T.lines ? soldiers(g, 1).filter((u) => u.house).length : 'drawing up'}`, bad: !T.won });
     if (T.guns) out.push({ text: `Guns still firing: ${T.guns} of ${GUNS.length}${T.guns && T.wings.some((w) => w.broken) ? '. Take them from behind' : ''}`, bad: T.guns > 0 });
-    if (T.struck) out.push({ text: `Win before the army loses heart: ${clock(T.left)}`, bad: T.left < 60 }, `Keep Raj Rana Ajja safe${health(A)}`); else out.push(`Keep Maharana Sanga safe${health(S)}`); return out;
+    if (T.struck) out.push({ text: `The army keeps heart for ${clock(T.left)}`, bad: T.left < 60 }, `Keep Raj Rana Ajja safe${health(A)}`); else out.push(`Keep Maharana Sanga safe${health(S)}`); return out;
   },
 
   truth: '<b>What happened at Khanwa:</b> Babur won. Maharana Sanga’s horsemen charged for hours, but fresh troops, cannon and long guns broke them. The Maharana was hit and carried away unconscious. According to tradition a Jhala chief took his place under the royal umbrella. Hasan Khan and many chiefs died. After the battle Babur had a tower built from the heads of the dead, as some rulers of his homeland did. Later books say that Silhadi changed sides. This is doubtful: Babur’s own report names Silhadi’s son among the Maharana’s dead. The Maharana vowed not to enter Chittor before he had beaten Babur. He died in 1528, reportedly poisoned by nobles who wanted no more war. His grandson was Maharana Pratap.',
