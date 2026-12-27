@@ -199,7 +199,7 @@ Patches `full_hotdish`, `full_sinhagad`, `full_lastride`, `full_lasthunt` in `to
 
 **Sinhagad.** When Uday Bhan is beaten men still hold the horse lines, and then the southern gate, each with help from the side and a lull between. Morning comes after 16 minutes (was 14).
 
-**The Last Ride.** On Hard one could win without a single blow (3 of 9 games before). Now the riders stand twice beside Sidhoji Nimbalkar before they ride on, and fight once more before the gate of Patta, with help from the fort. Some of his fresh riders come along, and he holds a little longer.
+**The Last Ride.** On Hard one could win without a single blow (4 of 12 games before). Now the riders stand twice beside Sidhoji Nimbalkar before they ride on, and fight once more before the gate of Patta, with help from the fort. Some of his fresh riders come along, and he holds a little longer.
 
 **The Last Hunt.** When both towns are free the soldiers of the small posts come twice to take Udaipur back. This also closes the side door of `FOUGHT.md`: who took the towns early won in the second in which Jagannath Kachhwaha went home.
 
