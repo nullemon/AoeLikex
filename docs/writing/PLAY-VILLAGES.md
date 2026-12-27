@@ -1,6 +1,6 @@
 # The battles that begin with a village, played by hand
 
-Played on the update that is not online yet (patch 20 on the newest version). Medium, mouse and keyboard only, a slow hand: one order takes two to three seconds. Screen 1366 x 768. Up to three tries for each battle. The Stone was left out.
+Khatoli, The Guests and Umrani were played with patch 20 on the newest version. By then the update was online, so everything from Diwani on was played on the newest online version (32825ed3) without the patch. The files of the points V1 to V11 were the same in it, so those points still stood. Medium, mouse and keyboard only, a slow hand: one order takes two to three seconds. Screen 1366 x 768. Up to three tries for each battle. The Stone was left out.
 
 This report grows after each battle. Points of PLAY-NEW.md and PLAY-BIG.md are not repeated.
 
@@ -11,8 +11,29 @@ This report grows after each battle. Points of PLAY-NEW.md and PLAY-BIG.md are n
 | Khatoli | won | 2 | 17:12 lost, 16:31 won | yes, at once | right |
 | The Guests | won | 1 | 16:28 | yes, at once | right |
 | Umrani, The Lake and the Seven | won, but not fairly (V1) | 2 | 7:49 lost, 18:28 won | yes, at once | right |
+| Diwani, The First Year | won | 3 | 8:09 lost, 11:14 lost, 15:07 won | yes, at once | right |
+| Mahoba | won on the field, then counted as lost (V12) | 2 so far | 12:39 lost, 18:14 "never set out" | yes, at once | right |
 
 ## The worst points first
+
+(The numbers stay as they were, so that they can be named. The order is the worst first.)
+
+### V12. Mahoba: the battle is won, and then lost, because "the army never set out"
+This is the worst one, and it is new in this version. My army had marched from the village to the lake, taken a village, beaten Udal twice, driven back the band from the gate, and beaten Alha. At 18:08 the message said "The field is won!". Six seconds later the page said: "**The army never set out.** The army waited until all of Mahoba knew where it lay. Then it went home without a battle."
+Before that, at 15:45, in the middle of the fight against Alha, came the warning "The army has not moved, and the scouts of Mahoba have counted every man." I thought it was a mistake and did not follow it.
+**Why:** `prithviraj_early.js`, lines 294 and 295. `led(g)` in `kit.js` only remembers an order if it is *asked* while a soldier is carrying the order out. Here it is asked for the first time after 570 seconds of the battle. All orders before that are forgotten. Whoever brings the army to the lake and lets it drink and fight there, as the battle asks, gives no order for minutes, and loses.
+**Better:** ask `led(g)` in every step from the beginning, for example as the first line of the step. The same words stand in `sanga.js` (line 89, asked only from the fourth attack on) and in `shivaji_salher.js` (line 97, asked only after 240 seconds). There too a player who gave the orders early is taken for one who gave none. For these two I have only read it, not seen it.
+
+![Left: the field is won. Right: six seconds later](played/vil-mahoba-never.jpg)
+
+![The warning, in the middle of the last fight](played/vil-mahoba-warning.jpg)
+
+### V13. Diwani: three lords count as beaten in one second, without a fight
+If one attacks while the lords are "on their guard", every camp sends its men to help. That is a good rule. But in the same second those lords are counted as beaten: "Malik Ahmad is going home with those who are left", and the same for the others. The panel jumped to "Lords beaten: 3 of 5" at 6:57, and each time "Men from the villages" came to join me. The men who were sent do not go home. In my first try 123 men stood at Golconda, and I lost. In my third try it happened again with one lord (24 men sent, beaten one second later), and it helped me to win.
+**Why:** in `krishnadevaraya.js` a camp is beaten when three men or fewer are in it (line 104). Line 101 has just sent 9 of 10 away.
+**Better:** a lord whose men are on the way to another camp is not beaten. Count his men there too, or wait until they have fallen.
+
+![The News: every camp sends help, and in the next line its lord is going home](played/vil-diwani-three-lords.jpg)
 
 ### V1. Umrani: Bahlol Khan is announced, and in the same moment the battle is won
 At the end of the second part, at Nesari, the message says "Bahlol Khan himself is in the pass!". In that same second the page of victory opened. He and his whole last body, the largest of the five, never fought. I had 15 soldiers left and would very likely have lost.
@@ -78,6 +99,20 @@ Between the two parts all people leave the field. At Nesari my town of 19 villag
 The first try was lost because my whole army stood at the lake, and the enemy drank at the two pools. That there are three waters, and that one has to watch all of them, is not said while there is time to prepare. The message "They are riding for the west pool!" comes when it is nearly too late.
 **Better:** in the first minutes: "There are three waters: the lake and two pools. Put riders at each." In the second try I did that, and it became a good battle.
 
+### V14. Diwani: the alarm rings, and nobody comes
+While one builds, the panel counts down "The Sultans' army comes in ...". At zero: "The Sultans' army is here. Every man to his place!" But nobody comes, and that is right, because in this battle the player goes to them. The next line says "On their guard, wait 0:59". So the first message is wrong, and a newcomer stands ready at the village and waits.
+**Better:** this battle needs words of its own, as Mahoba has them ("The army breaks camp in ..."). For example: "The army is ready in 4:51", and at zero: "The army is ready. Now go to the lords, one after the other."
+
+![The alarm, and nobody there](played/vil-diwani-false-alarm.jpg)
+
+### V15. Mahoba: villagers count as soldiers
+The panel says "Men left: 74. At least 5 must stay", but the army has 50. The other 24 are villagers and others who never march. So the number says nothing about the danger. For the way home it says "At least 23 must stay", and 19 of the 58 are villagers in the village.
+**Better:** count only those who march.
+
+### V16. Mahoba: the first defeat does not say what was wrong
+In my first try the army stood on the south shore of the lake, close to the town. There it ran into Alha's men and into the town by itself, far too early. So Alha came before the men had drunk, and before Bhuvanaikamalla's promised elephants were there. The page said only that Prithviraj Chauhan was badly wounded and carried away.
+**Better:** at the lake: "Stay on the north shore. Too near the wall, all Mahoba comes out." And on the page: "Next time let the men drink in peace on the north shore, and wait for the elephants."
+
 ## Battle by battle
 
 ### Khatoli
@@ -101,3 +136,16 @@ The first try was lost because my whole army stood at the lake, and the enemy dr
 - **Tries:** two. The first was lost at 7:49. I had begun it by a wrong click more than four minutes early (V6), and all my riders stood at one water. The second was won at 18:28.
 - **After the defeat:** "They have reached the water. Bahlol Khan's horses had drunk." That is clear. What to do better is not said (V7): "Next time leave riders at all three waters."
 - The question in the evening, let him go or let him fight, is good. That Shivaji Maharaj's letter follows makes it better still.
+
+### Diwani, The First Year
+- **Is it clear?** Yes: gather, build, train. The white rings on the small map and the words "Attack while the lords quarrel" are good too. Only the alarm is wrong (V14).
+- **Time:** a little over six minutes. Right. I was busy the whole time, and began with 70 to 74 soldiers. Later, the pauses of about a minute between the camps are just long enough to train new men.
+- **Every promised enemy?** The five lords are there, but see V13. One of them always packs and goes home without a word, and also counts as beaten; the message says so, and it is a nice touch. The Sultan rode out, and the last men at Kovilkonda fought, with fresh men from the gate.
+- **Tries:** three. First, 8:09: I attacked while they were on guard. Second, 11:14: my fight against Bijapur took so long that the lords agreed. Third, won at 15:07, because I did what the page of defeat had said: horsemen stood on the roads and stopped both letters. After that Golconda was beaten in 18 seconds, with hardly a man lost. **This is the best advice in all these battles, and it works.**
+- **After a defeat:** the page always has a line "Next time". After the first defeat it spoke of rest and letters. The true reason was that I had attacked while they were on guard; that would be worth a line.
+
+### Mahoba
+- **Is it clear?** Yes, and it has words of its own: "The army breaks camp in 6:13".
+- **Time:** a little over six minutes. Enough: 44 to 50 soldiers. Later one waits about four and a half minutes at the lake. That is not too long, because the band from the gate and Udal come in between.
+- **Every promised enemy?** In the second try yes: Udal, the elephants of the friend, the small band, Udal from the north, Alha's foot soldiers, Alha himself. All came and fought. In the first try the friend never came (V16).
+- **Tries:** first lost at 12:39 (V16). In the second the field was won at 18:08, and the battle was called lost at 18:14 (V12). I had saved the game before, and go on from there.
