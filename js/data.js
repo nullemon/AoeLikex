@@ -960,6 +960,18 @@ export const UNITS = {
     brief: 'Lost if only enemies stand round it.',
     desc: 'Two men carry a closed chair. Nobody sees who is in it. It is lost if only enemies stand round it.',
   },
+  maharajlitter: { // the two palanquins of Panhala, so that each card says who sits in it
+    name: 'Shivaji Maharaj', art: 'litter', goods: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.34, space: 0.6,
+    brief: 'In a palanquin. Keep men beside it.',
+    desc: 'Shivaji Maharaj sits in this palanquin. It is lost if only enemies stand round it. Its men walk with it.',
+  },
+  kashidlitter: {
+    name: 'Shiva Kashid', art: 'litter', goods: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.6, los: 5, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.34, space: 0.6,
+    brief: 'In a palanquin. The enemy may find him.',
+    desc: 'Shiva Kashid sits in this palanquin. The enemy is to find it and take him for the Maharaj.',
+  },
   rustamzaman: {
     name: 'Rustam Zaman', art: 'savar', hp: 700, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },

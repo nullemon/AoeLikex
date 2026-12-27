@@ -50,6 +50,9 @@ From `docs/writing/REVIEW-krishnadevaraya.md`, which names the books and pages (
 - **Another version:** Ferishta (Briggs III pp. 29–30) tells that Raichur already belonged to Vijayanagara and that the emperor's guns beat the Sultan. We follow Nuniz, whom Castanheda and the emperor's court musician support (*Further Sources of Vijayanagara History* I pp. 211–213).
 - **The field may have a name:** the court musician puts the Sultan's camp at Gobburu; there is a Gabbur 24 km north-west of the fort (16.302 N, 77.156 E). That this is the place is the reader's own conclusion.
 
+## The line before the tents
+When the guns are taken, Ismail Adil Shah still stands before his tents with three lines, and only when they are beaten does his army run into the river. His own wound decides nothing. The emperor’s second line comes up at that moment; Nuniz tells that the emperor himself turned the battle after the first line had broken. The three lines, their numbers and the fresh men before the siege are ours.
+
 ## The wide country
 Since 26 December the field of the battle lies, unchanged, inside a large land of 47,808 tiles, about 48 by 62 km at the scale of the field. Cut by `python3 tools/geo/bigland.py raichur`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.

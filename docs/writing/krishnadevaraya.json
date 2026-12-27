@@ -107,8 +107,10 @@
    "Carriers on the ridge path, with … guards.",
    "The carriers put down their sacks and go home. Nobody touches them.",
    "Grain has reached the fort. They will hold out longer.",
-   "The gate opens. They have nothing left to eat, and nobody lifts a sword.",
-   "The gate opens. Tirumala Rautaraya is coming out with … men!"
+   "Fresh men are coming up the new road. Wait for them, and then go to the gate together!",
+   "The gate opens, and … men come out to fight!",
+   "The gate opens. They have nothing left to eat, and still … men come out to fight!",
+   "Now Tirumala Rautaraya himself comes out with his last … men!"
   ],
   "won": "The road had reached the gate, and the fort was taken. Those inside ate first.",
   "lost": "The stonecutters were gone, and the mountain was as steep as before. Next time: give them shields before giving them orders.",
@@ -252,7 +254,10 @@
    "Bijapur has waited long enough. Its whole line is coming forward, and more men are crossing the river!",
    "Archers stand on the wall of Raichur. The long guns reach them from further than they can shoot; keep everybody else back.",
    "Horsemen ride out of the gate, straight at the marksmen. Stand before them!",
-   "Nobody shows himself on the wall any more. Bring the men to the gate."
+   "Nobody shows himself on the wall any more. Bring the men to the gate.",
+   "Ismail Adil Shah draws up a new line before his tents. The emperor’s second line has come up. Gather, and then forward!",
+   "Behind the first line stands a second, and it does not give way.",
+   "The household riders of Ismail Adil Shah are the last who still stand. One more time, all together!"
   ],
   "won": "The people of Raichur had been promised their houses and their goods. Now the emperor had to make his soldiers keep his word.",
   "lost": "The guns had time to load again, and the field belonged to Bijapur. Next time: wait until all the guns have fired, then do not wait at all.",

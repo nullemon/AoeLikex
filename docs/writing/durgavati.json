@@ -15,9 +15,16 @@
    "The Rani is coming! The whole village runs to the road.",
    "Twenty archers from the hills want to follow the Rani.",
    "Scouts report riders from Malwa in the valley.",
-   "Let them climb. Stay hidden among the trees.",
    "The first attack is beaten. They will come again.",
-   "They are in the pass now. Close it behind them!"
+   "They are in the pass now. Close it behind them!",
+   "Let them climb. The men in the pass hold their ground and strike whoever comes up.",
+   "More men are coming up behind them. Hold your ground!",
+   "They come again, and some of them take the path round the ridge, to be behind us!",
+   "A second line is climbing up the road.",
+   "The whole army of Malwa is coming. The first line is on the road.",
+   "The next line, and riders on the path round the ridge again!",
+   "Sultan Baz Bahadur comes himself, with everybody he has.",
+   "Sultan Baz Bahadur turns his horse and escapes alone. What is left of his army runs down the pass."
   ],
   "won": "The pass was held, and the army of Malwa was gone. In the villages they told this story for a long time.",
   "lost": "The pass was open, and the riders of Malwa were in the valley. Too few had stood with the Rani in the pass.",

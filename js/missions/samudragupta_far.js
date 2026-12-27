@@ -23,7 +23,7 @@ export const KINGS = [
 ].map((q) => ({ ...q, at: spot(...q.at), men: spot(...q.men), path: q.path && spot(...q.path) }));
 export const KHOH = spot(86, 27), GREAT = 4;
 const GRAIN = { easy: 260, standard: 235, hard: 135 }, BRINGS = 48, SPARE = { easy: 0.4, standard: 0.5, hard: 0.5 }; // seconds the grain lasts; what every king brings; so many of his men must live: on Hard he is lost with fewer, on Easy and Medium he yields then, but brings less grain (the men of the Samrat do not strike them: spared, js/game.js)
-const LEFT = { easy: 0.55, standard: 0.45, hard: 0.4 }; // the great king can be wounded when no more of his men are left
+const LEFT = { easy: 0.6, standard: 0.5, hard: 0.4 }; // the great king can be wounded when no more of his men are left
 const count = (g, k) => mine(g, 1).filter((u) => u.k === k && !u.lord && !u.fled).length;
 
 export const forestkings = {
@@ -44,7 +44,7 @@ export const forestkings = {
     KINGS.forEach((q, k) => {
       const lord = put(g, k === GREAT ? 'valleyking' : 'forestking', 1, q.at.x, q.at.y)[0]; lord.lord = 1; if (k === GREAT) lord.umbrella = true; lord.prize = 1; const us = [];
       let row = -1.5; for (const [type, n] of Object.entries(q.folk)) { us.push(...ranks(g, type, 1, q.men.x, q.men.y + row, type === 'elephant' ? n : many(g, n), 6)); row += type === 'elephant' ? 3 : 3; }
-      if (k === GREAT) tough(lord, { easy: 1.6, standard: 3.4, hard: 4 }[g.difficulty]); tough(us, k === GREAT ? { easy: 1.2, standard: 2, hard: 2.5 }[g.difficulty] : 1.7); for (const u of station([lord, ...us])) u.k = k; if (k !== GREAT) for (const u of us) u.spared = lord.id; g.task.first[k] = us.length;
+      if (k === GREAT) tough(lord, { easy: 1.6, standard: 3.4, hard: 4 }[g.difficulty]); tough(us, k === GREAT ? { easy: 1.1, standard: 1.7, hard: 2.4 }[g.difficulty] : 1.7); for (const u of station([lord, ...us])) u.k = k; if (k !== GREAT) for (const u of us) u.spared = lord.id; g.task.first[k] = us.length;
     });
   },
 
@@ -66,7 +66,7 @@ export const forestkings = {
     const old = mine(g, 1).find((u) => u.lord && u.k === GREAT); if (old && !T.won) {
       const his = foes.filter((u) => !u.lord && (u.k === GREAT || (T.drums && T.k[u.k] < 2))), way = T.drums && foes.some((u) => u.k !== GREAT && T.k[u.k] < 2 && far(u, KINGS[GREAT].at) > 16); T.his = Math.max(T.his || 0, his.length);
       T.shield = !T.last || g.time < T.last + 20 || way || his.length > T.his * LEFT[g.difficulty];
-      if (T.shield && (old.fled || old.hp < old.maxHp * 0.5)) { old.fled = false; old.hp = old.maxHp * 0.5; if (!T.last) { T.last = g.time; const from = KINGS[GREAT].at, more = [...ranks(g, 'spearman', 1, from.x - 4, from.y - 6, many(g, 9), 5), ...ranks(g, 'archer', 1, from.x + 4, from.y - 6, many(g, 6), 5)]; tough(more, 1.2); for (const u of station(more)) u.k = GREAT; say(g, 'The guard closes around the great king, and the last men of the valley come down from the hills. Beat them first!', true); ping(g, from); } }
+      old.behind = T.shield && !!T.last && old.hp <= old.maxHp * 0.51; if (T.shield && (old.fled || old.hp < old.maxHp * 0.5)) { old.fled = false; old.hp = old.maxHp * 0.5; if (!T.last) { T.last = g.time; const from = KINGS[GREAT].at, more = [...ranks(g, 'spearman', 1, from.x - 4, from.y - 6, many(g, g.difficulty === 'hard' ? 9 : 7), 5), ...ranks(g, 'archer', 1, from.x + 4, from.y - 6, many(g, g.difficulty === 'hard' ? 6 : 5), 5)]; tough(more, 1.2); for (const u of station(more)) u.k = GREAT; say(g, 'The guard closes around the great king, and the last men of the valley come down from the hills. Beat them first!', true); ping(g, from); } }
     }
     if (T.said > 1) KINGS.forEach((q, k) => { if (k !== GREAT && T.k[k] === 0 && !T.drums && !(T.stood ||= {})[k] && near(g, 0, q.path, 4.5).length > 5) { T.stood[k] = 1; say(g, `Nobody has seen us yet. Now into the village: right click on the ${q.name} himself.`, false, q.at); ping(g, q.at); } });
     KINGS.forEach((q, k) => { // 0 at home, 1 fights, 2 yours, 3 has gone to the great king

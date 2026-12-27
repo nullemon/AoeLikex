@@ -205,7 +205,7 @@ export class Game {
     let best = null, bd = 1e9;
     const cx = e.x, cy = e.y;
     this.forUnitsNear(cx, cy, range + 1, (v) => {
-      if (v.owner === e.owner || v.dead || v.fled || ((v.def.boat || v.swim || e.def.boat) && !reaches(e, v, e.def.range))) return;
+      if (v.owner === e.owner || v.dead || v.fled || (v.behind && e.owner === 0) || ((v.def.boat || v.swim || e.def.boat) && !reaches(e, v, e.def.range))) return;
       const d = Math.hypot(v.x - cx, v.y - cy);
       if (d <= range && d < bd) { bd = d; best = v; }
     });
@@ -420,6 +420,7 @@ export class Game {
     if (target.kind === 'building' && target.def.atk > 0 && target.built && units.some((u) => u.def.cls === 'villager')) { // villagers do not run under the arrows of a tower or hall: they would die there without a word
       units = units.filter((u) => u.def.cls !== 'villager'); if (target.owner !== 0 && !(this.time < this.shyT)) { this.shyT = this.time + 8; this.events.push({ type: 'say', text: `Villagers will not attack the ${target.def.name}: it shoots. Send soldiers.`, bad: false }); } if (!units.length) return;
     }
+    if (target.behind && units[0]?.owner === 0) { this.cmdMove(units, target.x, target.y, true); return; } // his guard stands around him (behind, set by the battle): the men beat the guard on the way to him
     if (target.spared && units.length) target = this.meant(units[0], target, 1e9);
     const bare = units.filter((u) => !(u.def.atk > 0)); if (bare.length) { this.cmdMove(bare, target.x, target.y, false); units = units.filter((u) => u.def.atk > 0); } // who carries no weapon walks there and does not strike
     for (const u of units) { if (this.mission && this.mission.aim && this.mission.aim(this, u, target.x, target.y)) continue; u.order = { t: 'attack', id: target.id }; u.path = null; u.repathT = 0; }
@@ -848,6 +849,7 @@ export class Game {
       if (k && !k.dead) { this.map.findPath(u.x, u.y, k.kind === 'building' ? this.rect(k) : { x: k.x, y: k.y }, via(u)); if (this.map.reached) { u.order = q; u.path = null; u.repathT = 0; return; } }
     }
     if (!(u.def.atk > 0)) { u.order = null; u.path = null; if (!o.auto) this.cmdMove([u], t.x, t.y, false); return; } // no weapon: an order to attack, however it came, is a walk to that place
+    if (t.behind && u.owner === 0) { if (o.resume) { u.order = o.resume; u.path = null; } else if (o.auto) { u.order = null; u.path = null; u.scanT = 0; } else this.cmdMove([u], t.x, t.y, true); return; } // his guard has closed around him
     const d = this.dist(u, t), far = range(this.players[u.owner], u.def);
     const duel = t.kind === 'unit' && u.def.cls !== 'villager' && !u.firm && !u.machine && !o.breach, stands = !u.path && (u.anim === 'attack' || u.anim === 'guard');
     if (d <= far + (stands ? 0.3 : 0.05) && (!duel || stands || this.roomAt(u, u.x, u.y, u.berth && u.berth.tight ? 0.6 : u.def.projectile || t.path ? 0.8 : 0.9, true) || (o.tight && u.def.projectile))) { // who has begun to fight stays where he is, though the other moves a little
@@ -876,7 +878,7 @@ export class Game {
       let to = this.berthAt(u, t);
       const turn = (v) => { if (v === t) return; if (o.auto || o.resume) o.id = v.id; else u.order = { t: 'attack', id: v.id, resume: o }; }; // sent at this very one: he comes back to him afterwards
       if (!to && !u.def.projectile) { // no room at this one: at another near him
-        const near = []; this.forUnitsNear(u.x, u.y, 8, (v) => { if (v !== t && v.owner !== u.owner && !v.dead && !v.fled && this.meant(u, v) === v) { const q = Math.hypot(v.x - u.x, v.y - u.y); if (q < 8) near.push([q, v]); } });
+        const near = []; this.forUnitsNear(u.x, u.y, 8, (v) => { if (v !== t && v.owner !== u.owner && !v.dead && !v.fled && !(v.behind && u.owner === 0) && this.meant(u, v) === v) { const q = Math.hypot(v.x - u.x, v.y - u.y); if (q < 8) near.push([q, v]); } });
         near.sort((p, q) => p[0] - q[0] || p[1].id - q[1].id); near.unshift([d, t]);
         const at = near.find(([, v]) => this.dist(u, v) <= far); // no better place, but he can strike from here: he does not stand by and let himself be hit
         if (at && this.roomAt(u, u.x, u.y, 0.62, true)) { turn(at[1]); u.path = u.berth = null; this.setAnim(u, 'guard'); return; }

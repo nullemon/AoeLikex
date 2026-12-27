@@ -29,6 +29,7 @@ export const PLAY = {
     if (mode === 'wait' && !T.union) return;
     if (mode === 'near' && !T.angry) { march(g, me, file.HUSAIN, 3); return; }
     if (mode === 'split' && !T.union) { army.forEach((u, k) => { const at = C[k % 3]; march(g, [u], at, 4); }); march(g, [S], C[0], 8); return; }
+    if (T.rear) { const R = foes.filter((f) => f.rear), q = R.length ? mid(R) : file.REAR, c = mid(army); march(g, army, q, 3); march(g, [S], { x: c.x, y: c.y + 6 }, 4); return; } // down the road to Bayana
     const m = mid(army), k = T.camps.findIndex((c, n) => c.s === 'fight') >= 0 ? T.camps.findIndex((c) => c.s === 'fight') : T.camps.findIndex((c) => c.s !== 'gone'), at = C[k]; if (!at) return;
     const here = foes.filter((f) => far(f, m) < 13), lead = { x: m.x + ((at.x - m.x) / far(at, m)) * 8, y: m.y + ((at.y - m.y) / far(at, m)) * 8 };
     if (here.length) { for (const u of army) if (!u.order || u.order.t !== 'attack') march(g, [u], here.reduce((b, q) => (far(q, u) < far(b, u) ? q : b)), 1.5); }
@@ -68,7 +69,8 @@ export const PLAY = {
     const team = (us, k) => {
       if (!us.length) return; const m = mid(us), at = [file.RIGHT, file.LEFT][k], way = k ? { x: at.x - 22, y: at.y + 14 } : { x: at.x - 22, y: at.y + 14 }, w = T.wings[k], broken = w.broken || T.wings[1 - k].broken;
       const here = foes.filter((f) => far(f, m) < 15 && !(f.gun || f.gunner === 1) ), guns = foes.filter((f) => f.gun);
-      if (broken) { for (const u of us) { const f = guns.concat(foes.filter((q) => q.gunner)).filter((q) => far(q, u) < 40).sort((a, b) => far(a, u) - far(b, u))[0]; if (!f) continue; if (file.behind(u) || far(u, at) < 9) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], f); } else flee(g, u, { x: at.x + 6, y: at.y + (k ? -8 : 2) }, 3); } return; }
+      if (T.tent) { const f = foes.filter((q) => q !== foes.find((z) => z.type === 'babur')), n = f.length ? mid(f.filter((q) => q.house).length ? f.filter((q) => q.house) : f) : { x: file.LINE5.x + 4, y: file.LINE5.y - 4 }; if (g.time > T.tent + 48 || f.some((q) => far(q, m) < 12)) march(g, us, n, 3); return; } // the household troops before the tents
+      if (broken) { for (const u of us) { const by = foes.filter((q) => !q.gun && q.gunner !== 1 && far(q, u) < 9).sort((a, b) => far(a, u) - far(b, u))[0]; if (by) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], by); continue; } const f = guns.concat(foes.filter((q) => q.gunner)).filter((q) => far(q, u) < 40).sort((a, b) => far(a, u) - far(b, u))[0]; if (!f) { flee(g, u, { x: at.x + 6, y: at.y + (k ? -8 : 2) }, 3); continue; } if (file.behind(u) || far(u, at) < 9) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], f); } else flee(g, u, { x: at.x + 6, y: at.y + (k ? -8 : 2) }, 3); } return; }
       if (here.length && far(m, at) < 26) { for (const u of us) if (!u.order || u.order.t !== 'attack') march(g, [u], here.reduce((b, q) => (far(q, u) < far(b, u) ? q : b)), 1.5); return; }
       if (!T.near && far(m, way) > 9) { for (const u of us) flee(g, u, way, 5); return; } T.near = 1; march(g, us, at, 3);
     };

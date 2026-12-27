@@ -18,8 +18,8 @@ export const FACES = [[0, 0.8], [1, 0.5], [2, 0.5], [3, 0.5], [4, 0.5], [5, 0.35
 export const CAMP = U_('Camp'), GATE = U_('Gate'), DOOR = U_('Postern'), START = U_('Start');
 export const PATHS = [{ name: 'gully path', line: hill.road('gully path').map(([x, y]) => spot(x, y)), watch: U_('Gully') }, { name: 'ridge path', line: hill.road('ridge path').map(([x, y]) => spot(x, y)).concat([DOOR]), watch: U_('Ridge') }];
 const TOP = { x0: 23, y0: 15, x1: 39, y1: 31 }, REACH = 3.3, CUTTERS = 12;
-const WORK = { easy: 520, standard: 700, hard: 700 }, ROLL = { easy: 19, standard: 12, hard: 11 }, SACK = { easy: 8, standard: 7, hard: 8 }, EATEN = { easy: 0.17, standard: 0.125, hard: 0.12 }, EVERY = { easy: 48, standard: 40, hard: 38 }, GUARDS = { easy: 2, standard: 4, hard: 5 }, FEW = { easy: 2, standard: 3, hard: 4 }, HELD = { easy: 0.25, standard: 0.4, hard: 0.5 };
-// WORK: seconds of one man for one rock. ROLL: seconds between two falls of stones. SACK: what a carrier brings, in hundredths of the store. EATEN: a second. EVERY: seconds between two groups of carriers. GUARDS: with the first of them. FEW: stonecutters hit by one fall when nobody shields them. HELD: men at the gate for each hundredth of food
+const WORK = { easy: 520, standard: 700, hard: 700 }, ROLL = { easy: 19, standard: 12, hard: 11 }, SACK = { easy: 7, standard: 5.5, hard: 5.5 }, EATEN = { easy: 0.17, standard: 0.125, hard: 0.12 }, EVERY = { easy: 48, standard: 40, hard: 38 }, GUARDS = { easy: 2, standard: 4, hard: 4 }, FEW = { easy: 2, standard: 3, hard: 3 }, HELD = { easy: 0.25, standard: 0.4, hard: 0.42 }, ADDED = { easy: 0.45, standard: 0.5, hard: 0.75 }, FRESH = { easy: 24, standard: 42, hard: 24 };
+// WORK: seconds of one man for one rock. ROLL: seconds between two falls of stones. SACK: what a carrier brings, in hundredths of the store. EATEN: a second. EVERY: seconds between two groups of carriers. GUARDS: with the first of them. FEW: stonecutters hit by one fall when nobody shields them. HELD: men at the gate for each hundredth of food. ADDED: guards more with every group. FRESH: spearmen, and as many swordsmen, who come up the finished road
 
 export const udayagiri = {
   names: ['Vijayanagara', 'Odisha'], flags: ['vijayanagara', 'ganga'], weather: 'fair', nobuild: true, notrain: true, folk: false,
@@ -88,11 +88,11 @@ export const udayagiri = {
     if (F && g.time > T.next) {
       T.next = g.time + EVERY[lvl]; T.group++; const both = T.group % 4 === 0, first = (T.group + (g.seed % 2) + (T.group > 4 ? Math.floor(g.rnd() * 2) : 0)) % 2;
       for (const w of both ? [0, 1] : [first]) {
-        const L = PATHS[w].line, a = L[0], n = Math.round(GUARDS[lvl] + (T.group - 1) * (lvl === 'easy' ? 0.5 : 0.9)); T.gang = (T.gang || 0) + 1; const kinds = ['spearman', 'swordsman', 'archer'], list = [];
+        const L = PATHS[w].line, a = L[0], n = Math.round(GUARDS[lvl] + (T.group - 1) * ADDED[lvl]); T.gang = (T.gang || 0) + 1; const kinds = ['spearman', 'swordsman', 'archer'], list = [];
         for (const u of ranks(g, 'carter', 1, a.x, a.y, both ? 2 : 3, 3)) { u.sack = 1; list.push(u); } for (let k = 0; k < n; k++) list.push(...put(g, kinds[k % 3], 1, a.x + (k % 4) - 1.5, a.y + 1 + Math.floor(k / 4)));
         for (const u of list) { u.gang = T.gang; u.way = w; u.leg = 1; }
       }
-      if (!once('sacks', `Carriers with sacks on the ${PATHS[first].name}. Stop them at its white ring.`, PATHS[first].watch, true)) say(g, both ? 'Carriers on both paths!' : `Carriers on the ${PATHS[first].name}, with ${Math.round(GUARDS[lvl] + (T.group - 1) * (lvl === 'easy' ? 0.5 : 0.9))} guards.`, true); if (both) for (const p of PATHS) ping(g, p.watch); else ping(g, PATHS[first].watch);
+      if (!once('sacks', `Carriers with sacks on the ${PATHS[first].name}. Stop them at its white ring.`, PATHS[first].watch, true)) say(g, both ? 'Carriers on both paths!' : `Carriers on the ${PATHS[first].name}, with ${Math.round(GUARDS[lvl] + (T.group - 1) * ADDED[lvl])} guards.`, true); if (both) for (const p of PATHS) ping(g, p.watch); else ping(g, PATHS[first].watch);
     }
     for (const u of all) {
       if (!u.gang) continue; const L = PATHS[u.way].line;
@@ -105,14 +105,18 @@ export const udayagiri = {
     guard(g, all.filter((u) => u.post && !u.gate), 6);
 
     // ---- the gate
-    if (!F && !T.out && by(g, 0, GATE, 9).length >= 8) {
+    if (!F && !T.fresh) { T.fresh = 1; for (const [k, n, y] of [['spearman', FRESH[lvl], 0], ['swordsman', FRESH[lvl], 4], ['archer', FRESH[lvl] >> 1, 8]]) for (const u of ranks(g, k, 0, START.x, START.y + y, n, 6)) walk(g, u, FACES[5].foot); say(g, 'Fresh men are coming up the new road. Wait for them, and then go to the gate together!'); ping(g, START); }
+    if (!F && !T.out && by(g, 0, GATE, 9).length >= Math.min(18, Math.ceil(us.length * 0.5))) {
       T.out = g.time; for (const u of all) if (u.gang && !u.home) { u.home = g.time; u.fled = true; } const n = Math.round(T.food * HELD[lvl]);
-      if (T.food < 5) { say(g, 'The gate opens. They have nothing left to eat, and nobody lifts a sword.'); return done('hunger', 'victory'); }
-      const R = put(g, 'rautaraya', 1, GATE.x + 2, GATE.y - 1)[0], host = [R, ...ranks(g, 'guardsman', 1, GATE.x + 1, GATE.y - 2, 4 + Math.ceil(n / 3), 6), ...ranks(g, 'archer', 1, GATE.x + 2, GATE.y - 3, 2 + Math.floor(n / 3), 6), ...ranks(g, 'swordsman', 1, GATE.x + 1, GATE.y, Math.ceil(n / 3), 6)]; for (const u of host) u.gate = 1; T.host = host.length; say(g, `The gate opens. Tirumala Rautaraya is coming out with ${host.length} men!`, true); ping(g, GATE);
+      const list = ranks(g, 'guardsman', 1, GATE.x + 1, GATE.y - 2, 4 + Math.ceil(n / 3), 6).concat(ranks(g, 'archer', 1, GATE.x + 2, GATE.y - 3, 2 + Math.floor(n / 3), 6)); for (const u of list) u.gate = 1; T.host = list.length; T.line = g.time; say(g, T.food < 5 ? `The gate opens. They have nothing left to eat, and still ${list.length} men come out to fight!` : `The gate opens, and ${list.length} men come out to fight!`, true); ping(g, GATE);
     }
     if (T.out) {
-      const host = all.filter((u) => u.gate && !u.fled); for (const u of host) if (!u.order) { const foe = by(g, 0, u, 20).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); }
-      if (host.length <= T.host * 0.3 || (host.length < T.host * 0.6 && !host.some((u) => u.type === 'rautaraya'))) { for (const u of host) { u.fled = true; u.order = null; } return done('gate', 'victory'); }
+      let host = mine(g, 1).filter((u) => u.gate && !u.fled); const few = host.length <= T.host * 0.3;
+      if (!T.uncle && (few || g.time > T.line + 45)) { // the commander himself, with the last who can stand
+        T.uncle = g.time; const n = Math.round(T.food * HELD[lvl]), R = put(g, 'rautaraya', 1, GATE.x + 2, GATE.y - 1)[0], last = [R, ...ranks(g, 'swordsman', 1, GATE.x + 1, GATE.y, 6 + Math.ceil(n / 3), 6), ...ranks(g, 'guardsman', 1, GATE.x + 1, GATE.y - 2, 3, 3)]; for (const u of last) u.gate = 1; host = [...host, ...last]; T.host = host.length; say(g, `Now Tirumala Rautaraya himself comes out with his last ${last.length - 1} men!`, true); ping(g, GATE);
+      }
+      for (const u of host) if (!u.order) { const foe = by(g, 0, u, 20).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); }
+      if (T.uncle && host.length <= T.host * 0.4 && !host.some((u) => u.type === 'rautaraya')) { for (const u of mine(g, 1)) { u.fled = true; u.order = null; } return done('gate', 'victory'); }
     }
   },
   acts(g) { const T = g.task, F = FACES[T.face], idle = F && mine(g, 0, 'stonecutter').filter((u) => !u.fled && far(u, F) > 7 && !(u.order && u.order.t === 'move')).length; const cover = F && men(g).filter((u) => u.def.cls === 'inf' && far(u, F) < REACH + 2).length < 6; return [...(cover ? [{ key: 'cover', label: `Shields to rock ${T.face + 1}` }] : []), ...(idle ? [{ key: 'on', label: `Stonecutters to rock ${T.face + 1}` }] : [])]; },
@@ -122,7 +126,7 @@ export const udayagiri = {
   tasks(g) {
     const T = g.task, F = FACES[T.face], cut = mine(g, 0, 'stonecutter').filter((u) => !u.fled), out = [], W = WORK[g.difficulty];
     if (F) { out.push({ text: `Rock ${T.face + 1} of ${FACES.length}: ${Math.round(((T.work || 0) / W) * 100)}%`, bar: (T.work || 0) / W }); const s = by(g, 0, F.foot, REACH + 0.6).filter((u) => u.def.cls === 'inf').length; out.push({ text: `Spearmen and swordsmen beside them: ${s}, need 6`, bad: s < 6 && T.hands > 0 }); }
-    else out.push(T.out ? g.over === 'victory' ? 'The gate is open' : { text: 'Beat the men at the gate', bad: true } : 'Bring the army to the gate');
+    else out.push(T.out ? g.over === 'victory' ? 'The gate is open' : { text: T.uncle ? 'Beat Tirumala Rautaraya and his last men at the gate' : 'Beat the men at the gate', bad: true } : 'Bring the army to the gate');
     out.push({ text: `Food in the fort: ${Math.round(T.food)}%`, bar: T.food / 100, bad: T.food > 75 }); if (F) out.push({ text: `Stonecutters: ${cut.length}, least ${CUTTERS / 2}`, bad: cut.length < CUTTERS / 2 + 3 });
     if (F) PATHS.forEach((p, w) => { const n = mine(g, 1).filter((u) => u.gang && u.way === w && !u.home), s = n.filter((u) => u.sack).length; if (s) out.push({ text: `${w ? 'Ridge' : 'Gully'} path: ${s} sack${s > 1 ? 's' : ''}, ${n.length - s} guard${n.length - s === 1 ? '' : 's'}`, bad: true }); }); return out;
   },
@@ -310,8 +314,8 @@ export const LEAGUER = R_('Camp'), FIELD = R_('Field'), LINE = R_('Line'), GUNS 
 const AHEAD = unit(FIELD, GUNS), SIDE = { x: -AHEAD.y, y: AHEAD.x }, off = (p, a, s) => ({ x: p.x + AHEAD.x * a + SIDE.x * s, y: p.y + AHEAD.y * a + SIDE.y * s });
 const CITY = { x0: Math.round(R.Fort[0]) - 8, y0: Math.round(R.Fort[1]) - 6, x1: Math.round(R.Fort[0]) + 8, y1: Math.round(R.Fort[1]) + 8 };
 export const GUNREACH = 10, NGUNS = 10, BATS = [[-12, -9.5, 3], [-12, 9.5, 3], [2, 0, 4]], BAT = BATS.map(([a, d]) => off(GUNS, a, d)), BEFORE = BATS.map(([a, d]) => off(GUNS, a - 17, d)), DOORWAY = spot(CITY.x0 + 8, CITY.y0 - 3), SAFE = off(GUNS, -34, 0), WALLREACH = 7.5, LONG = 9.5, ATGATE = 20;
-const LOAD = { easy: 70, standard: 58, hard: 40 }, FIRST = { easy: 4, standard: 6, hard: 6 }, BREAK = { easy: 10, standard: 14, hard: 24 }, ADVANCE = { easy: 180, standard: 160, hard: 115 }, CROSS = { easy: 90, standard: 75, hard: 50 }, ONWALL = { easy: 14, standard: 22, hard: 24 }, RIDE = { easy: 3, standard: 4, hard: 5 };
-// LOAD: seconds the guns need. FIRST: so many men in their reach, and they fire. BREAK: seconds a man runs who was hit. ADVANCE: after so long without a shot Bijapur attacks the camp. CROSS: seconds between two groups who come over the river
+const LOAD = { easy: 70, standard: 58, hard: 40 }, FIRST = { easy: 4, standard: 6, hard: 6 }, BREAK = { easy: 10, standard: 14, hard: 24 }, ADVANCE = { easy: 180, standard: 160, hard: 115 }, CROSS = { easy: 90, standard: 75, hard: 50 }, ONWALL = { easy: 18, standard: 24, hard: 24 }, RIDE = { easy: 3, standard: 4, hard: 5 }, SECOND = { easy: 1.4, standard: 1.6, hard: 2 }, STAND = [{ bijapurhorse: 8, spearman: 9, archer: 5 }, { swordsman: 12, spearman: 6, archer: 7 }, { savar: 6, swordsman: 9, archer: 5 }];
+// SECOND: how strong the second line of the Emperor is. STAND: the three lines before the tents of Ismail Adil Shah. LOAD: seconds the guns need. FIRST: so many men in their reach, and they fire. BREAK: seconds a man runs who was hit. ADVANCE: after so long without a shot Bijapur attacks the camp. CROSS: seconds between two groups who come over the river
 // while guns still stand. ONWALL: archers on the wall of the fort. RIDE: horsemen who ride out of the fort against the marksmen
 
 export const raichur = {
@@ -357,13 +361,13 @@ export const raichur = {
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = men(g), broke = mine(g, 0).filter((u) => u.broke), all = mine(g, 1), guns = all.filter((u) => u.gun), I = all.find((u) => u.type === 'ismailadil');
     if (!K) return done('king', 'defeat'); if (us.length + broke.length < (T.town ? ATGATE : 14)) return done(T.town ? 'few' : 'spent', 'defeat'); // a city does not open its gate to a handful
     if (g.time > 6) once('trenches', 'Trenches in the fields, and guns behind them.', GUNS); if (g.time > 24) once('reach', 'Three rows of guns, and each reaches as far as its red ring. Send a few men into one ring, and keep all the others outside it.', off(GUNS, -GUNREACH, 0));
-    for (const u of us) if (u.hp < u.maxHp && !u.path && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (far(u, LEAGUER) < 13 ? 0.02 : 0.006));
+    for (const u of us) if (u.hp < u.maxHp && !u.path && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (far(u, LEAGUER) < 13 ? 0.02 : 0.014));
     for (const u of broke) { if (g.time > u.broke || (K && far(u, K) < 9)) { u.fled = false; u.broke = 0; u.order = null; } else walk(g, u, FIELD, 5); } // who was hit runs back, until he has his breath again or sees the Emperor
 
     // ---- the guns
     T.guns = guns.length; const NAME = ['western', 'eastern', 'rear'];
     if (!T.rout) T.b.forEach((B, b) => {
-      const mine_ = guns.filter((q) => q.gun === b + 1); B.n = mine_.length; if (!mine_.length) { if (!B.gone) { B.gone = 1; if (guns.length) { say(g, `The ${NAME[b]} guns are taken.`); cheer(g, 0.08); } } return; }
+      const mine_ = guns.filter((q) => q.gun === b + 1); B.n = mine_.length; if (!mine_.length) { if (!B.gone) { B.gone = 1; if (guns.length) { say(g, `The ${NAME[b]} guns are taken.`); cheer(g, 0.25); } } return; }
       const inReach = us.filter((u) => far(u, BAT[b]) < GUNREACH - 0.3), close = us.some((u) => mine_.some((q) => far(u, q) < 4.5)); B.in = inReach.length;
       if (B.held) {
         if (inReach.length >= FIRST[lvl] || close) { if (!B.aim) { B.aim = g.time + (T.volleys ? 2.5 : 4); if (!T.volleys) once('toowell', 'The first line is among the trenches. It is going too well.', BAT[b]); } } else if (!inReach.length) B.aim = 0;
@@ -387,11 +391,18 @@ export const raichur = {
     if (!T.rout) {
       for (const u of field) if (!u.order && !u.adv) { const foe = by(g, 0, u, u.def.cls === 'cav' ? 9 : 7).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); }
       guard(g, field.filter((u) => !u.charge && !u.adv), 7);
-      if (!T.adv && g.time > (T.volleys ? Math.max(...T.b.map((B) => B.fired)) + ADVANCE[lvl] * 0.6 : ADVANCE[lvl])) { // nobody comes: Bijapur does not sit behind its guns for ever
+      if (!T.adv && guns.length && g.time > (T.volleys ? Math.max(...T.b.map((B) => B.fired)) + ADVANCE[lvl] * 0.6 : ADVANCE[lvl])) { // nobody comes: Bijapur does not sit behind its guns for ever
         T.adv = g.time; say(g, 'Bijapur has waited long enough. Its whole line is coming forward, and more men are crossing the river!', true); ping(g, LINE); }
       if ((T.adv || (T.volleys && guns.length)) && g.time > T.cross) { T.cross = g.time + (T.adv ? 22 : CROSS[lvl]); if (T.crossed !== undefined && (T.adv || T.crossed < 5)) { const home = BAT[[2, 0, 1].find((b) => T.b[b].n) ?? 2]; const list = [...ranks(g, 'bijapurhorse', 1, FORD.x + AHEAD.x * -4, FORD.y + AHEAD.y * -4, T.adv ? 5 : 2, 5), ...ranks(g, 'swordsman', 1, FORD.x + AHEAD.x * -6, FORD.y + AHEAD.y * -6, T.adv ? 5 : 3, 5)]; for (const u of list) { u.field = 1; u.adv = T.adv ? 1 : 0; u.post = { x: home.x - AHEAD.x * 4 + (u.id % 7) - 3, y: home.y - AHEAD.y * 4 + (u.id % 5) - 2 }; g.cmdMove([u], u.post.x, u.post.y, true); } T.first += list.length; T.crossed++; if (!T.adv) { say(g, 'More men are crossing the river to them. Do not wait!', true); ping(g, FORD); } } T.crossed ??= 0; }
       if (T.adv) for (const u of field) { u.adv = 1; if (!u.order && !u.gun) { const foe = by(g, 0, u, 16).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); else g.cmdMove([u], LEAGUER.x, LEAGUER.y, true); } }
-      if (!guns.length && (field.length <= T.first * 0.4 || !I || I.fled)) {
+      const own2 = (P, k) => { const n = SECOND[lvl] * k; ranks(g, 'spearman', 0, P.x - 2, P.y, Math.round(10 * n), 5); ranks(g, 'swordsman', 0, P.x - 2, P.y + 3, Math.round(10 * n), 5); ranks(g, 'horseman', 0, P.x + 6, P.y, Math.round(6 * n), 3); };
+      if (I && (guns.length || (T.stand || 0) < 3 || field.length > T.first * 0.35)) { I.fled = false; I.hp = Math.max(I.hp, I.maxHp * 0.6); } // his own wound does not send his army home
+      if (!guns.length && (T.stand || 0) < 3 && (!T.stand || (field.length <= T.first * 0.4 && g.time > T.st + 38))) { // when the guns are lost Bijapur still stands before its tents, in three lines
+        const n = T.stand || 0; T.stand = n + 1; T.st = g.time; let row = 0; for (const [type, m] of Object.entries(STAND[n])) for (const u of ranks(g, type, 1, TENT.x - AHEAD.x * (6 - 2 * row), TENT.y - AHEAD.y * (6 - 2 * row++), many(g, m), 6)) { u.field = 1; u.post = { x: u.x, y: u.y }; }
+        T.first = mine(g, 1).filter((u) => u.field && !u.fled).length; ping(g, TENT); cheer(g, n ? 0.3 : 0.5); if (!n) own2(off(GUNS, -12, 0), 1); else own2(off(GUNS, -12, 0), 0.5);
+        say(g, n === 1 ? 'Behind the first line stands a second, and it does not give way.' : n ? 'The household riders of Ismail Adil Shah are the last who still stand. One more time, all together!' : 'Ismail Adil Shah draws up a new line before his tents. The emperor’s second line has come up. Gather, and then forward!', true);
+      }
+      if (!guns.length && T.stand > 2 && g.time > T.st + 12 && field.length <= T.first * 0.35) {
         T.rout = g.time; for (const u of all) if (u.field || u.gun) { u.fled = true; u.order = null; u.run = g.time; } for (const u of mine(g, 0)) if (u.broke) { u.fled = false; u.broke = 0; } for (const u of us) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.15);
         once('river', 'They are running into the river. Enough! Let them go.', FORD);
       }
@@ -401,11 +412,11 @@ export const raichur = {
     // ---- the fort
     const wall = all.filter((u) => u.wall), long = mine(g, 0).filter((u) => u.long || u.type === 'figueiredo');
     if (!T.clear) for (const u of long) if (!u.order && !u.fled) { const t = wall.filter((w) => !w.fled && far(w, u) < LONG + 0.6).sort((a, b) => far(a, u) - far(b, u))[0]; if (t) g.cmdAttack([u], t); } // a marksman who stands in reach shoots at the wall without being told: the archers stand behind the stones, where his own eyes did not find them
-    if (T.rout && !T.town && g.time > T.rout + 20) { T.town = g.time; put(g, 'figueiredo', 0, LEAGUER.x + 2, LEAGUER.y - 4); for (const u of ranks(g, 'matchlockman', 0, LEAGUER.x + 2, LEAGUER.y - 2, 9, 5)) u.long = 1; for (const u of mine(g, 0)) if (u.kind === 'unit') u.hp = u.maxHp; /* twenty days lie between the battle and this morning */ this.dress(g); once('long', 'Twenty Portuguese with long guns want to see the fort.', LEAGUER); T.ride = g.time + 30; }
+    if (T.rout && !T.town && g.time > T.rout + 20) { T.town = g.time; put(g, 'figueiredo', 0, LEAGUER.x + 2, LEAGUER.y - 4); for (const u of ranks(g, 'matchlockman', 0, LEAGUER.x + 2, LEAGUER.y - 2, 9, 5)) u.long = 1; for (const u of mine(g, 0)) if (u.kind === 'unit') u.hp = u.maxHp; /* twenty days lie between the battle and this morning */ { const n = SECOND[lvl]; ranks(g, 'spearman', 0, LEAGUER.x - 8, LEAGUER.y - 6, Math.round(10 * n), 5); ranks(g, 'swordsman', 0, LEAGUER.x - 8, LEAGUER.y - 2, Math.round(8 * n), 4); } this.dress(g); once('long', 'Twenty Portuguese with long guns want to see the fort.', LEAGUER); T.ride = g.time + 30; }
     if (T.town) {
       if (g.time > T.town + 7) once('wall', 'Archers stand behind the stones of the wall of Raichur. The red ring shows how far their arrows fly. Put the marksmen at its edge: the long guns reach further. Keep everybody else outside.', DOORWAY);
       for (const u of wall) { const gun = long.filter((o) => far(o, u) < WALLREACH - 1.5).sort((a, b) => far(a, u) - far(b, u))[0]; if (gun) { if (u.aim !== gun.id) { u.aim = gun.id; g.cmdAttack([u], gun); } } else if (!u.order) { u.aim = 0; const foe = by(g, 0, u, WALLREACH + 0.5).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); } } // a marksman who comes within bowshot is the first they shoot at
-      if (!T.clear && wall.length > ONWALL[lvl] / 4 && g.time > T.ride && T.rides < 3 && long.length) { T.rides++; T.ride = g.time + 38; const list = ranks(g, 'bijapurhorse', 1, DOORWAY.x, DOORWAY.y + 5, RIDE[lvl], 3); for (const u of list) { u.sally = 1; } say(g, 'Horsemen ride out of the gate, straight at the marksmen. Stand before them!', true); ping(g, DOORWAY); }
+      if (!T.clear && wall.length > ONWALL[lvl] / 4 && g.time > T.ride && T.rides < 4 && long.length) { T.rides++; T.ride = g.time + 34; const list = ranks(g, 'bijapurhorse', 1, DOORWAY.x, DOORWAY.y + 5, RIDE[lvl], 3); for (const u of list) { u.sally = 1; } say(g, 'Horsemen ride out of the gate, straight at the marksmen. Stand before them!', true); ping(g, DOORWAY); }
       for (const u of all) if (u.sally && !u.fled && (!u.order || u.order.t !== 'attack')) { const foe = [...long].sort((a, b) => far(a, u) - far(b, u))[0] || by(g, 0, u, 30)[0]; if (foe) g.cmdAttack([u], foe); }
       for (const u of long) if (u.fled && u.def.hero && u.hp > u.maxHp * 0.6) u.fled = false; // Figueiredo went back hurt; when he has rested he takes his gun again
       if (!T.clear && g.time > T.town + 5 && !long.some((u) => !u.fled || u.def.hero)) return done('wall', 'defeat'); // no long gun is left, and nothing else reaches the men behind the wall
@@ -419,7 +430,7 @@ export const raichur = {
     const T = g.task, lvl = g.difficulty, all = mine(g, 1), out = [];
     if (!T.rout) {
       T.b.forEach((B, b) => { const n = ['West', 'East', 'Rear'][b]; out.push(!B.n && B.gone ? `${n} guns: taken` : B.held ? { text: `${n} guns: loaded${B.in ? ', ' + B.in + ' men in' : ''}`, bad: true } : { text: `${n} guns: silent ${clock(Math.max(0, B.fired + LOAD[lvl] - g.time))}`, bar: Math.max(0, Math.min(1, (B.fired + LOAD[lvl] - g.time) / LOAD[lvl])) }); });
-      out.push({ text: `Bijapur’s line: ${all.filter((u) => u.field && !u.fled).length} men` }); const b = mine(g, 0).filter((u) => u.broke).length; if (b) out.push({ text: `Running from the guns: ${b}`, bad: true });
+      out.push({ text: `${T.stand ? 'The line before the tents' : 'Bijapur’s line'}: ${all.filter((u) => u.field && !u.fled).length} men` }); const b = mine(g, 0).filter((u) => u.broke).length; if (b) out.push({ text: `Running from the guns: ${b}`, bad: true });
       if (!T.volleys && !T.adv) out.push({ text: `Bijapur attacks in ${clock(Math.max(0, ADVANCE[lvl] - g.time))}`, bad: ADVANCE[lvl] - g.time < 40 }); if (T.adv) out.push({ text: 'Their whole line is coming', bad: true });
     } else if (!T.town) out.push('Let them go over the river');
     else if (!T.clear) { out.push({ text: `Archers on the wall: ${all.filter((u) => u.wall).length} of ${ONWALL[g.difficulty]}`, bad: true }); out.push({ text: `Marksmen: ${mine(g, 0).filter((u) => u.long || u.type === 'figueiredo').length}` }); }

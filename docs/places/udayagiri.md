@@ -36,7 +36,7 @@ Nothing in the plan: the box is cut as it is measured. But the new road climbs 6
 Where the camp stood. Where the walls and the gate were in 1513; the fort of the game is a plain square of walls on the top, with a gate towards the road and a small door to the north. What stood inside. The old path "one man wide" is not drawn; the story speaks of it.
 
 ## Ours (invented for the game)
-The course of the new road and its six rocks. The stones rolled from above. The two paths in the north by which grain is carried in, and the carriers themselves. That hunger decides how many stand at the gate in the end: Nuniz says that the fort could be taken only by hunger and then that it was taken by force, and the game lets the player have either.
+The course of the new road and its six rocks. The stones rolled from above. The two paths in the north by which grain is carried in, and the carriers themselves. That hunger decides how many stand at the gate in the end: Nuniz says that the fort could be taken only by hunger and then that it was taken by force, and so there is always a fight at the gate, small if the fort is hungry. It has two parts: first the men of the gate, then Tirumala Rautaraya with the last of them.
 
 ## Left out
 The town of Udayagiri and its walls east of the camp (just outside the box). The temple on the hill, from which the Emperor took an image to his capital: no temple is a target or stands in the fighting, and the true story tells it in one sentence. The mosque and the tombs on the hill are later. The western way up.

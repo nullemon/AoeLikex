@@ -101,7 +101,7 @@ export const kasahrada = {
     // his men shield him until all of them have come and most are beaten; then he can be wounded, and it is over when his last men are beaten too
     const shield = G && !T.down && (!T.all || g.time < T.all + 60 || foes.length > (foes.length + T.fell) * 0.4);
     if (shield && (G.fled || G.hp < G.maxHp * 0.5)) { G.fled = false; G.hp = G.maxHp * 0.5; if (!T.saved) { T.saved = 1; say(g, T.all ? 'His guard closes around Muhammad of Ghor. Beat more of his men first.' : 'His guard closes around Muhammad of Ghor, and his last column is still coming!', true); ping(g, G); } }
-    T.shield = shield;
+    T.shield = shield; if (G) G.behind = shield && G.hp <= G.maxHp * 0.51;
     if (G && G.fled && !T.down) { T.down = g.time; say(g, 'Muhammad of Ghor is wounded and cannot fight any more. Now beat his last men!'); for (const u of foes) u.back = 0; hunt(g, foes.filter((u) => u !== G)); }
     if (T.down && G) go(g, [G], T.shut ? at('Rear', 2, 12) : REAR);
     if (T.all && g.time > T.all + 60 && foes.length <= (T.down ? LEFT : 5)) return done(T.down ? 'wounded' : 'broken', 'victory');

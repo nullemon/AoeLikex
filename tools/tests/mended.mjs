@@ -50,7 +50,7 @@ await part('palkhed', async () => {
 await part('delhi', async () => { const g = await battle('delhi'); run(g, 2); g.task.phase = 'away'; ok('Before Delhi: the panel counts the men who are with him', /Men there with him: 0 of \d+/.test(lines(g))); });
 await part('bazbahadur', async () => {
   const g = await battle('bazbahadur'); run(g, 20); const S = men(g, 0).filter((u) => u.type === 'spearman'); ok('Baz Bahadur: the men in the pass hold their ground by themselves', S.length > 5 && S.filter((u) => u.firm).length > S.length * 0.7, `${S.filter((u) => u.firm).length} of ${S.length}`);
-  g.task.seen = [1, 1, 1, 1]; run(g, 75); g.task.wave = 2; for (const u of men(g, 1)) g.kill(u); run(g, 2); ok('Baz Bahadur: no word of another village when all four are visited, and a short wait', !said(/another village/) && said(/All four villages/) && g.task.t - g.time < 50, `${(g.task.t - g.time).toFixed(0)} s`);
+  g.task.seen = [1, 1, 1, 1]; run(g, 75); g.task.wave = 2; g.task.line = 1; g.task.tl = g.time - 60; for (const u of men(g, 1)) g.kill(u); run(g, 2); ok('Baz Bahadur: no word of another village when all four are visited, and a short wait', !said(/another village/) && said(/All four villages/) && g.task.t - g.time < 50, `${(g.task.t - g.time).toFixed(0)} s`);
 });
 await part('narrai', async () => {
   const g = await battle('narrai'); run(g, 14); ok('Narrai: step back slowly, but stay in sight', said(/step back slowly/)); run(g, 100); ok('Narrai: who only waits sees the riders come by themselves', g.task.in > 0); run(g, 260); ok('Narrai: and does not win by it', g.over !== 'victory', `${g.over} at ${Math.round(g.time)} s`);

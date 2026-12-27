@@ -2,6 +2,7 @@
 import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, alive, atLeast, until } from './kit.js';
 import { many, far, know, mapped, ping, calm, go, near } from './pratap_land.js';
 import { NAMES, FLAGS, begin, tiles, ramparts, hillstone, homes, march, quarter, tough } from './shivaji_land.js';
+import { UNITS } from '../data.js';
 import table from '../lands/panhala.js';
 import gorge from '../lands/pavankhind.js';
 import plain from '../lands/chakan.js';
@@ -9,11 +10,29 @@ import plain from '../lands/chakan.js';
 // ================================================================ Out of Panhala, summer 1660
 // The real table mountain and the ridge to the west: docs/places/panhala.md. The posts of the ring are guessed.
 const A = table.marks, EXIT = tiles(A.Exit), RIDERS = tiles(A.Ring3), POSTS = ['Ring1', 'Ring2', 'Ring4', 'Ring5', 'Ring6'].map((k) => tiles(A[k]));
-const LONG = 28, SHORT = 14, DAWN = 540, LOOK = 75; // seconds of heavy rain and of the lull after it; until morning; how long the riders keep to the litter they have found
+const LONG = 28, SHORT = 14, DAWN = 540, LOOK = 75, GRIP = { easy: 12, standard: 8, hard: 4 }; // seconds of heavy rain and of the lull after it; until morning; how long the riders keep to the litter they have found; how long they must stand round a litter that nobody guards
 const FOOLED = { easy: 155, standard: 145, hard: 140 }; // seconds until they see that they have caught the wrong man
 const pour = (g) => { if (g.time < 6) return 1; const t = g.time % (LONG + SHORT), k = Math.min(1, t / 4, Math.max(0, (LONG + 3 - t) / 4)); return 0.45 + 0.55 * k; }; // how hard it rains
 const sees = (g) => (pour(g) > 0.85 ? 3 : 5.5); // how far a sentry sees a litter
-const CARRY = ['Shiva Kashid', 'The Maharaj'];
+const CARRY = ['Shiva Kashid', 'The Maharaj'], CHAIR = ['kashidlitter', 'maharajlitter']; // in this order: the wrong one, the right one
+const JAUHAR = tiles(A.Ring6), TRAIL = tiles([44.6, 62.8]), DOORS = ['western', 'northern']; // the tent of Siddi Jauhar, to which they bring their prisoner, is away from both ways out (guessed); from where the pursuers come
+// Siddi Masud's pursuit, which by most accounts was led by him and Fazl Khan: seconds after the lie is found out and the Maharaj is on the road. Foot soldiers and riders in turn: more of them at a time would make it harder, not longer
+const MORE = { easy: 20, standard: 18, hard: 17 }; // the men who wait there with the fresh bearers
+const HUNT = [
+  { t: 55, men: { bijapurhorse: 7 }, say: 'Siddi Masud’s riders come up the road. Keep them away from the palanquin!' },
+  { t: 130, men: { swordsman: 8, spearman: 4 }, say: 'Now his foot soldiers come running up the road.' },
+  { t: 210, men: { bijapurhorse: 8 }, say: 'More riders on the road!' },
+  { t: 290, men: { swordsman: 8, bijapurhorse: 6 }, say: 'Siddi Masud sends the last men he has here. Stand once more!' },
+];
+const ways = new WeakMap(), wayTo = (g, at) => { // how far it is on foot from here to the road, in tiles; worked out once for each battle
+  const N = g.map.size; let D = ways.get(g);
+  if (!D) {
+    ways.set(g, D = new Float32Array(N * N).fill(1e9)); const q = [Math.floor(EXIT.y) * N + Math.floor(EXIT.x)]; D[q[0]] = 0;
+    for (let h = 0; h < q.length; h++) { const c = q[h], x = c % N, y = (c - x) / N; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const i = x + a, j = y + b, n = j * N + i, d = D[c] + (a && b ? 1.414 : 1); if (i < 0 || j < 0 || i >= N || j >= N || d >= D[n] - 0.01 || !g.map.passable(i, j, 0)) continue; D[n] = d; q.push(n); } }
+  }
+  let best = 1e9; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) best = Math.min(best, D[(Math.floor(at.y) + b) * N + Math.floor(at.x) + a] ?? 1e9);
+  return best < 1e8 ? best : far(at, EXIT);
+};
 
 export const panhala = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true,
@@ -29,36 +48,36 @@ export const panhala = {
       for (const u of station([...put(g, 'spearman', 1, p.x, p.y, many(g, k ? 4 : 8), 3), ...put(g, 'swordsman', 1, p.x, p.y + 1, many(g, 2), 2)])) u.ring = k; });
     calm(raise(g, 'camp', 1, Math.round(RIDERS.x) + 2, Math.round(RIDERS.y) - 3)); for (const u of station(put(g, 'bijapurhorse', 1, RIDERS.x, RIDERS.y, many(g, 20), 5))) u.rider = 1;
     const west = { x: O + 69, y: O + 42 }, north = { x: O + 69, y: O + 36 };
-    for (const [n, at] of [west, north].entries()) { const [u] = put(g, 'litter', 0, at.x, at.y); u.litter = n; u.fled = true; u.keeps = 1; /* the Army button leaves it where it is */ g.task.litters[n] = u.id; }
-    put(g, 'mavala', 0, west.x + 2, west.y + 1, 5, 3); put(g, 'bajiprabhu', 0, north.x + 1, north.y + 1); put(g, 'mavala', 0, north.x + 2, north.y + 1, 20, 5); mapped(g);
+    for (const [n, at] of [west, north].entries()) { const [u] = put(g, CHAIR[n], 0, at.x, at.y); u.litter = n; u.fled = true; u.keeps = 1; /* the Army button leaves it where it is */ g.task.litters[n] = u.id; }
+    g.cmdGuard(put(g, 'mavala', 0, west.x + 2, west.y + 1, 5, 3), g.byId.get(g.task.litters[0])); g.cmdGuard([...put(g, 'bajiprabhu', 0, north.x + 1, north.y + 1), ...put(g, 'mavala', 0, north.x + 2, north.y + 1, 20, 5)], g.byId.get(g.task.litters[1])); mapped(g); // the escort walks round its palanquin from the beginning
     hillstone(g); homes(g, [['storehouse', 74, 27], ['storehouse', 77, 27], ['storehouse', 77, 30], ['cistern', 82, 31], ['house', 84, 36], ['house', 87, 39], ['house', 84, 41]]); // the three granaries of Panhala are still there
   },
   night: (g) => 0.42 * Math.min(1, Math.max(0.1, (DAWN + 10 - g.time) / 50)), storm: pour,
-  lights: (g) => g.ents.filter((e) => !e.dead && (e.type === 'camp' || e.lit || e.type === 'town' || e.type === 'litter')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'litter' ? 1.7 : 3.4 })),
+  lights: (g) => g.ents.filter((e) => !e.dead && (e.type === 'camp' || e.lit || e.type === 'town' || e.litter !== undefined)).map((e) => ({ x: e.x, y: e.y, r: e.litter !== undefined ? 1.7 : 3.4 })),
 
   judge(g) {
-    const T = g.task, us = soldiers(g, 0).filter((u) => u.type !== 'litter'), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60; hero(g, 'bajiprabhu', 'Bajiprabhu Deshpande', true);
+    const T = g.task, us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60; hero(g, 'bajiprabhu', 'Bajiprabhu Deshpande', true);
     const box = T.litters.map((id) => { const u = g.byId.get(id); return u && !u.dead ? u : null; }), king = box[T.king], R = sees(g), riders = foes.filter((u) => u.rider);
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Heavy rain hides your men. In light rain they see further. The riders in the west follow whoever they find first.'); }
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Heavy rain hides your men. In light rain they see further. Send Shiva Kashid’s palanquin out by the western gate first: the riders follow whoever they find.'); }
     if (!T.lull && pour(g) < 0.6) { T.lull = 1; say(g, 'The rain slackens for a moment. Keep away from their lamps until it pours again.'); }
     if (!T.left && box.some((u) => u && !T.taken && Math.min(far(u, tiles(A.Fort)), 99) > 19)) T.left = 1; // now nobody can change places any more
 
     // whom do they see?
     box.forEach((u, n) => {
       if (!u) return; const by = foes.find((v) => far(u, v) < R); if (!by) return;
-      if (g.time > T.until && !(T.found >= 0 && T.found !== n && !T.taken)) {
+      if (!T.road && g.time > T.until && !(T.found >= 0 && T.found !== n && !T.taken)) {
         T.found = n; T.until = g.time + LOOK; T.alarm = null; ping(g, u);
         say(g, n === T.king ? 'They have found the palanquin of the Maharaj! The riders are coming. Fight your way through!' : 'They have found the palanquin of Shiva Kashid. All their riders go after it!', n === T.king);
       }
     });
-    if (T.found >= 0 && g.time > T.until) { if (T.taken && !T.known) { T.known = 1; say(g, 'They have seen that it is the wrong man. Now the riders are looking for the Maharaj!', true); } T.found = -1; }
+    if (T.found >= 0 && g.time > T.until) { if (T.taken && !T.known) { T.known = 1; T.wrong = g.time; say(g, 'They have seen that it is the wrong man. Now the riders are looking for the Maharaj!', true); } T.found = -1; }
 
     // a post that cries for help long enough gets it
-    T.posts.forEach((p, k) => { const men = foes.filter((u) => u.ring === k); p.t = men.some((u) => g.time - (u.lastHit || -99) < 3) ? p.t + dt : 0; if (p.t > 9 && men.length > 1 && T.found < 0) { T.alarm = { x: POSTS[k].x, y: POSTS[k].y, t: g.time + 25 }; p.t = -40; ping(g, POSTS[k]); say(g, 'A horn at the post! The riders have heard it.', true); } });
+    T.posts.forEach((p, k) => { const men = foes.filter((u) => u.ring === k); p.t = men.some((u) => g.time - (u.lastHit || -99) < 3) ? p.t + dt : 0; if (p.t > 9 && men.length > 1 && T.found < 0 && !T.road) { T.alarm = { x: POSTS[k].x, y: POSTS[k].y, t: g.time + 25 }; p.t = -40; ping(g, POSTS[k]); say(g, 'A horn at the post! The riders have heard it.', true); } });
     if (T.alarm && g.time > T.alarm.t) T.alarm = null;
-    const prey = T.found >= 0 && box[T.found] ? box[T.found] : T.known && king ? king : T.alarm;
+    const fooled = T.taken && !T.known, camp = fooled ? JAUHAR : RIDERS, prey = T.found >= 0 && box[T.found] ? box[T.found] : (T.known || T.road) && king && !fooled ? king : fooled ? null : T.alarm;
     for (const u of riders) {
-      if (prey) { u.post = null; if (far(u, prey) > 2.2) { if (!u.order || (u.order.t === 'move' && Math.hypot(u.order.x - prey.x, u.order.y - prey.y) > 3.5)) g.cmdMove([u], prey.x, prey.y, false); } else if (u.order && u.order.t === 'move') u.order = null; } else if (!u.post) { u.post = { x: RIDERS.x + u.id % 4 - 2, y: RIDERS.y + u.id % 3 - 1 }; u.order = null; }
+      if (prey) { u.post = null; if (far(u, prey) > 2.2) { if (!u.order || (u.order.t === 'move' && Math.hypot(u.order.x - prey.x, u.order.y - prey.y) > 3.5)) g.cmdMove([u], prey.x, prey.y, false); } else if (u.order && u.order.t === 'move') u.order = null; } else if (!u.post || far(u.post, camp) > 5) { u.post = { x: camp.x + u.id % 4 - 2, y: camp.y + u.id % 3 - 1 }; u.order = null; }
     }
     guard(g, riders, 9); guard(g, foes.filter((u) => u.ring !== undefined), 7);
     for (const u of foes) if (u.ring !== undefined && !u.order) { const b = box.find((v) => v && far(u, v) < R && far(u, v) > 1.3); if (b) g.cmdMove([u], b.x, b.y, false); }
@@ -66,29 +85,56 @@ export const panhala = {
     // a litter is caught when they stand round it and none of yours does
     box.forEach((u, n) => {
       if (!u) return; const held = near(g, 1, u, 2.4).length > 1 && !us.some((v) => far(v, u) < 2.4); T.grip[n] = held ? T.grip[n] + dt : Math.max(0, T.grip[n] - dt);
-      if (near(g, 1, u, 2.4).length > 1 && u.order) { u.order = null; u.path = null; } // the bearers cannot walk through them
-      if (T.grip[n] < 3) return;
+      // the bearers cannot walk through them; when they are gone, and somebody is there to go with them, they walk on
+      if (near(g, 1, u, 2.4).length > 1) { if (u.order) { if (u.order.t === 'move') u.to = { x: u.order.x, y: u.order.y }; u.order = null; u.path = null; if (n === T.king && !T.halt) { T.halt = 1; say(g, 'The bearers have stopped: enemies stand in their way. When these are beaten, they walk on by themselves.', true); } } }
+      else if (u.order) u.to = null; else if (u.to && !near(g, 1, u, 6).length && us.some((v) => far(v, u) < 9)) { g.cmdMove([u], u.to.x, u.to.y, false); u.to = null; }
+      if (T.grip[n] < (GRIP[g.difficulty] || 8)) return;
       if (n === T.king) { T.end = 'caught'; g.over = 'defeat'; return; }
       leave(g, u); T.litters[n] = 0; T.taken = g.time; T.until = Math.max(T.until, g.time + (FOOLED[g.difficulty] || 78)); T.found = n;
-      say(g, 'They have opened the palanquin. “We have him!” they shout. The man inside does not say no.');
+      T.fool = T.until; say(g, 'They have opened the palanquin. “We have him!” they shout. The man inside does not say no. They bring him to Siddi Jauhar: now the way is free.');
     });
     mend(g);
     if (g.over) return;
-    if (king && far(king, EXIT) < 5) { T.end = 'out'; g.over = 'victory'; } else if (g.time > DAWN) { T.end = 'dawn'; g.over = 'defeat'; }
+    if (!king) { T.end = 'caught'; g.over = 'defeat'; return; }
+    // the men of the escort who have nothing to do go back to their palanquin
+    if (king) { const idle = us.filter((u) => !u.order && far(u, king) < 14 && g.time - (u.lastHit || -99) > 3); if (idle.length) { g.cmdGuard(idle, king); for (const u of idle) if (u.order) u.order.own = 1; } }
+
+    // ---- the second part: at the road the bearers change, and the pursuers catch up. The Maharaj goes on when they are beaten
+    if (king && !T.road && far(king, EXIT) < 5) {
+      T.road = g.time; T.wave = 0; if (T.taken && !T.known) T.until = Math.min(T.until, g.time + 12); ping(g, EXIT);
+      say(g, 'The road to Vishalgad! Fresh bearers and more of the Maharaj’s men have come through the valley to this place. But hoofs can be heard behind.');
+      const more = put(g, 'mavala', 0, EXIT.x + 2, EXIT.y + 1, MORE[g.difficulty] || 16, 4); g.cmdGuard(more, king); for (const u of more) if (u.order) u.order.own = 1;
+    }
+    if (T.road && !T.after && (T.known || !T.taken || T.until < g.time)) { T.after = g.time; T.known = 1; say(g, 'On the open road the riders would catch the Maharaj. Beat them back here, before he goes on!', true); }
+    if (T.road && king) for (const u of us) if (u.hp < u.maxHp && far(u, king) < 9 && g.time - (u.lastHit || -99) > 5) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.04 * dt); // between two troops they bind their wounds
+    if (T.after) {
+      const w = HUNT[T.wave];
+      if (w && g.time > T.after + w.t) { T.wave++; ping(g, TRAIL); say(g, w.say, true); for (const [type, n] of Object.entries(w.men)) for (const u of put(g, type, 1, TRAIL.x, TRAIL.y, many(g, n), 5)) u.rider = 1; }
+      if (T.wave === HUNT.length && !w && g.time > T.after + HUNT[HUNT.length - 1].t + 5 && riders.length < 3) { T.end = 'out'; g.over = 'victory'; return; }
+    }
+    if (!T.road && g.time > DAWN) { T.end = 'dawn'; g.over = 'defeat'; }
   },
   acts(g) { return g.task.left ? [] : [{ key: 'swap', label: 'The Maharaj takes the other palanquin' }]; },
-  act(g, key) { const T = g.task; if (key !== 'swap' || T.left) return; T.king = 1 - T.king; say(g, `The Maharaj sits in the palanquin at the ${T.king ? 'northern' : 'western'} gate now.`); },
+  act(g, key) { const T = g.task; if (key !== 'swap' || T.left) return; T.king = 1 - T.king; T.litters.forEach((id, n) => { const u = g.byId.get(id); if (u) { u.type = CHAIR[n === T.king ? 1 : 0]; u.def = UNITS[u.type]; } }); say(g, `The Maharaj sits in the palanquin at the ${T.king ? 'northern' : 'western'} gate now.`); },
 
+  rings(g) { const T = g.task, out = [{ x: EXIT.x, y: EXIT.y, r: 5, name: 'Road to Vishalgad' }]; if (!T.left) T.litters.forEach((id, n) => { const u = g.byId.get(id); if (u && !u.dead) out.push({ x: u.x, y: u.y, r: 1.3, name: n === T.king ? 'Shivaji Maharaj' : 'Shiva Kashid', small: true }); }); return out; },
   tasks(g) {
     const T = g.task, box = T.litters.map((id) => g.byId.get(id)), king = box[T.king], out = [];
-    out.push(`Bring Shivaji Maharaj to the road in the west. He sits in the palanquin from the ${T.king ? 'northern' : 'western'} gate`);
-    if (king) out.push({ text: `Still to go: ${Math.max(0, Math.round((far(king, EXIT) - 5) * 0.045 * 10) / 10)} km`, bar: 1 - Math.min(1, far(king, EXIT) / 98) });
+    if (T.road) {
+      const left = soldiers(g, 1).filter((u) => u.rider).length;
+      out.push(T.after ? { text: `Beat back the pursuers: ${T.wave} of ${HUNT.length} troops have come`, bar: T.wave / HUNT.length } : 'The bearers change. Make ready: riders will come from the east');
+      if (T.after) out.push(`Pursuers here: ${left}`); if (T.after && T.wave < HUNT.length) out.push(`The next troop in ${clock(Math.max(0, T.after + HUNT[T.wave].t - g.time))}`);
+      if (T.grip[T.king] > 0.5) out.push({ text: 'The Maharaj is surrounded!', bar: T.grip[T.king] / (GRIP[g.difficulty] || 8), bad: true }); out.push('Keep men beside Shivaji Maharaj’s palanquin'); return out;
+    }
+    out.push(`Bring Shivaji Maharaj to the road in the west. He sits in the palanquin at the ${DOORS[T.king]} gate`);
+    if (king) { const d = wayTo(g, king); T.whole ||= d; out.push({ text: `Still to go: ${(Math.max(0, d - 5) * 0.045).toFixed(1)} km by the shortest way`, bar: 1 - Math.min(1, d / T.whole) }); }
+    if (king && king.to && !king.order) out.push({ text: 'The bearers have stopped: enemies stand in their way', bar: 1, bad: true });
     out.push(pour(g) > 0.85 ? 'It pours: the guards see only three steps' : { text: 'The rain slackens: they see further', bar: 1, bad: true });
-    out.push(T.taken && !T.known ? 'They believe that they have caught the Maharaj' : T.found >= 0 ? { text: `The riders follow ${T.found === T.king ? 'the Maharaj' : 'Shiva Kashid'}`, bar: Math.max(0, (T.until - g.time) / LOOK), bad: T.found === T.king } : T.known ? 'The riders search for the Maharaj' : 'The riders wait on the ridge');
-    T.grip.forEach((q, n) => { if (q > 0.5 && box[n]) out.push({ text: `${CARRY[n === T.king ? 1 : 0]} is surrounded!`, bar: q / 3, bad: true }); });
+    out.push(T.taken && !T.known ? { text: 'They believe that they have caught the Maharaj. The riders are away', bar: Math.max(0, (T.until - g.time) / (FOOLED[g.difficulty] || 145)) } : T.found >= 0 ? { text: `The riders follow ${T.found === T.king ? 'the Maharaj' : 'Shiva Kashid'}`, bar: Math.max(0, (T.until - g.time) / LOOK), bad: T.found === T.king } : T.known ? 'The riders search for the Maharaj' : 'The riders wait on the ridge');
+    T.grip.forEach((q, n) => { if (q > 0.5 && box[n]) out.push({ text: `${CARRY[n === T.king ? 1 : 0]} is surrounded!`, bar: q / (GRIP[g.difficulty] || 8), bad: true }); });
     out.push(`Morning in ${clock(Math.max(0, DAWN - g.time))}`); return out;
   },
-  risks: (g) => { const T = g.task, q = T.grip[T.king]; return [q > 0.5 && { text: 'The Maharaj is surrounded!', bad: true }, T.found === T.king && T.found >= 0 && { text: 'They follow the Maharaj', bad: true }, until('Morning', DAWN - g.time)]; },
+  risks: (g) => { const T = g.task, q = T.grip[T.king]; return [q > 0.5 && { text: 'The Maharaj is surrounded!', bad: true }, T.found === T.king && T.found >= 0 && { text: 'They follow the Maharaj', bad: true }, !T.road && until('Morning', DAWN - g.time)]; },
 
   truth: '<b>What happened in the summer of 1660:</b> Siddi Jauhar, lord of Kurnool, had shut Shivaji Maharaj in at Panhala since March, or, as others say, since May. The Maharaj got out by night and reached Vishalgad. On what night is disputed: tradition says the thirteenth of July, some modern books late August or September. Soon afterwards, in August or September, Panhala was handed over to Bijapur. How many went with him is disputed too: six hundred by the usual account, several thousand by others. That Shiva Kashid let himself be caught in the Maharaj’s place, and was killed when they saw their mistake, is tradition. We found no paper of the time that names him. One modern account tells it quite differently: the Maharaj and Siddi Jauhar had secretly made an agreement, and the siege was partly for show. The two gates, the posts and the two roads of our battle are guessed. Men of the Siddis, whose forefathers had come from Africa, stood on both sides: Siddi Jauhar outside the walls, and Siddi Hilal, by most accounts, with the Maharaj.',
   ending(g) {

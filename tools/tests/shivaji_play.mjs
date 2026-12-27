@@ -240,12 +240,14 @@ export const PLAY = {
   // two: Shiva Kashid goes along the ridge first; when the riders have him, Shivaji goes through the valley with the men in front of him; one: Shivaji with everybody along the ridge; idle: nothing
   panhala(g, mode, me) {
     const T = g.task, box = T.litters.map((id) => g.byId.get(id)), king = box[T.king], foes = men(g, 1); if (mode === 'idle' || !king) return;
+    if (T.road) { for (const u of me) if (u.litter === undefined && u.order?.t !== 'attack') { const t = nearest(u, foes.filter((v) => v.rider && far(v, king) < 13)); if (t) g.cmdAttack([u], t); } return; } // near the palanquin, and nowhere else
     const way = (u, line, ahead = 1) => { const k = Math.min(line.length - 1, steps(u, line) + ahead), p = S(line[k]); if (!u.order || u.order.t !== 'move' || far(u.order, p) > 2) g.cmdMove([u], p.x, p.y, false); }, valley = TABLE.road('valley'), ridge = TABLE.road('ridge');
     if (mode === 'one') { file.panhala.act(g, T.king ? 'swap' : ''); for (const u of [box[0], ...me.filter((v) => v !== box[1] && v !== box[0])]) if (u && (free(u) || u === box[0])) way(u, ridge, 2); return; }
+    if (mode === 'click') { const p = S(TABLE.marks.Exit); if (box[0] && !T.taken && !box[0].order) g.cmdMove([box[0]], p.x, p.y, false); if (T.taken && !king.order && !king.to) g.cmdMove([king], p.x, p.y, false); return; } // one click for each palanquin
     if (box[0] && !T.taken) way(box[0], ridge); const go = T.found === 0 || T.taken; if (!go) return;
-    const band = me.filter((u) => u.type !== 'litter' && u.id !== undefined && far(u, king) < 40), front = steps(king, valley), foe = nearest(king, foes.filter((v) => !v.rider || far(v, king) < 9)), danger = foe && far(foe, king) < 12;
-    if (danger) { g.cmdStop([king]); for (const u of band) { const t = nearest(u, foes.filter((v) => far(v, king) < 14)); if (t && (free(u) || u.order.t === 'move')) g.cmdAttack([u], t); } }
-    else { way(king, valley); for (const u of band) if (free(u) || far(u, king) > 7 || u.order.t === 'move') { const p = S(valley[Math.min(valley.length - 1, front + 1)]); g.cmdMove([u], (p.x + king.x * 2) / 3 + u.id % 3 - 1, (p.y + king.y * 2) / 3 + u.id % 4 - 1, false); } }
+    const band = me.filter((u) => u.litter === undefined && far(u, king) < 40), front = steps(king, valley), foe = nearest(king, foes.filter((v) => !v.rider || far(v, king) < 9)), danger = foe && far(foe, king) < 12;
+    if (danger) { g.cmdStop([king]); for (const u of band) { const t = nearest(u, foes.filter((v) => far(v, king) < 14)); if (t && (free(u) || u.order.t === 'move' || u.order.t === 'guard')) g.cmdAttack([u], t); } }
+    else { way(king, valley); if (mode === 'guard') return; for (const u of band) if (free(u) || far(u, king) > 7 || u.order.t === 'move' || u.order.t === 'guard') { const p = S(valley[Math.min(valley.length - 1, front + 1)]); g.cmdMove([u], (p.x + king.x * 2) / 3 + u.id % 3 - 1, (p.y + king.y * 2) / 3 + u.id % 4 - 1, false); } }
   },
   // wings: everybody rides wide round one wing after the other and strikes it from behind, then the centre; front: at the nearest enemy; idle: nothing
   kolhapur(g, mode, me) {

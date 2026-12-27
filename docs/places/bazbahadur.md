@@ -68,6 +68,9 @@ The fort is a place to hold and to gather. The fight is in the pass.
 ## What may be fought over, and what not
 The pass and the fort. The villages are homes: the Rani visits them, nobody burns them. The stone pillar of 1307 stands on the hill south-east of the fort, outside the open ground; it is a monument and no target. We found no old temple named inside this land.
 
+## The three attacks
+The first two attacks have two lines each, the third has three, and Sultan Baz Bahadur comes with the very last. His wound alone decides nothing as long as his army stands; when it is beaten he escapes alone, as Ferishta tells. The number of attacks and lines is ours.
+
 ## The wide country
 Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 11.9 by 13.8 km at the scale of the field. Cut by `python3 tools/geo/bigland.py bazbahadur`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
