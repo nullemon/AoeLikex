@@ -5,6 +5,7 @@ Played as a new player on version 75 (`29ea2905`), in a hidden, silent Chrome wi
 **Please keep in mind when reading:**
 - I am not a real newcomer. I have tested older versions of this game before, so some things were easier for me than for a new player.
 - While building I used the speed "Fast" from the game's own menu. All times here are the game's own clock.
+- In all five campaign battles I pressed "The army is ready" long before the clock ran out. So three of them were over in 11 to 13 minutes, shorter than the 15 you asked for. With the full waiting time my army would have been larger.
 - Up to three games ran side by side, on a computer that draws slowly, and I looked at single pictures, not at a moving film. I was therefore slower to react than a person, and some losses are partly my own. I cannot judge how smoothly the game runs.
 
 **One help was needed before playing:** Haldighati, Pratapgad, First Tarain and Raichur are closed for a new player ("Win a battle to open the next"). They were opened beforehand by marking the battles before them as won. A real new player cannot start them at once.
@@ -16,8 +17,22 @@ Played as a new player on version 75 (`29ea2905`), in a hidden, silent Chrome wi
 | Single Player, one rival (Andhra) | Easy | won | 34:25 |
 | Pratapgad | Medium | won | 12:57 |
 | First Tarain | Medium | won, just | 12:25 |
+| Raichur | Medium | lost | 11:36 |
 
-<!--BATTLES-->
+## The ten most important things to mend
+
+1. **Raichur ends without warning.** Defeat at 11:36, with 16 soldiers, a whole village and an Emperor at full health. Say on the panel what loses the battle, as Pratapgad does ("Men left: 40. At least 5 must live").
+2. **The end pages advise what the player has just tried, or could not do.** Raichur: "Send only a few men into the ring", which I had just tried. Haldighati: a button that I never saw. Choose the advice by what really happened.
+3. **Leaders stand alone in danger.** They rightly stay out of the attack, but then nobody guards them: Haldighati 10:19, First Tarain 8:49. Let them go back by themselves, as in Pratapgad, and warn at 80%, not at 41%.
+4. **First Tarain punishes too hard.** "Hold the line" while Govind Rai is shot in front of forty idle men, and one step forward costs 37 of 46 soldiers in half a minute.
+5. **"A short rest" at Haldighati is not one.** 23 men die in it, because one enemy group is still fighting, and the message about that comes 43 seconds late.
+6. **"They give up when ..." is not clear, in all five battles.** King Alexander is wounded three times and nothing happens. At Pratapgad 40 men stand on the "Camp" and cannot strike it. At the Hydaspes the camp grows from 22 to 55 men after its main house has fallen.
+7. **The gold in the open match is hidden behind trees**, although the game sends the player there.
+8. **"Your army is beaten. Elephants break buildings: take some along"** appears while ten elephants stand in the ruins of the enemy town, and it came too late the first time.
+9. **The waiting time is about 20 minutes in every battle**, and at the Hydaspes my village was full after 7. Tell the player then that the army is as large as it can be, and that the battle may begin.
+10. **Texts and pictures that do not fit:** names lying over the panel (Hydaspes 10:47, First Tarain 9:56), buttons too small for their words, coarse portraits on the last page, "Select every Prithviraj Chauhan".
+
+**What must stay as it is:** the surprise at Pratapgad, the guns of Raichur, the new town with every age, the stories and the honest history pages, and the many short messages that explain things at the right moment.
 
 ## Hydaspes: won, after about 20 minutes
 
@@ -81,7 +96,7 @@ I attacked three times. The first two armies were lost. The third, with elephant
 - **10:44: the gold cannot be seen.** At 6:01 the game says: "Send three villagers to the gold rocks beside the Royal Hall." There are rocks, but they lie behind a thick grove in front of the hall. I searched for minutes, and saw them only after my people had cut the trees. Without gold there is no next age. Better: never put trees in front of the first gold, or make the trees see-through there.
 
   ![10:44: the gold is behind the green trees in the middle](open-gold.jpg)
-- **32:40: "Your army before Andhra is beaten, 2 of 10 are left. Elephants break buildings: take some along."** At that moment ten healthy elephants of mine stood in the middle of the ruins of Andhra. The message must count the whole army, and must not advise elephants to somebody who has them.
+- **32:40: "Your army before Andhra is beaten, 2 of 10 are left. Elephants break buildings: take some along."** At that moment ten elephants of mine stood in the middle of the ruins of Andhra. The message must count the whole army, and must not advise elephants to somebody who has them.
 
   ![32:40: "beaten", with ten elephants in the enemy town](open-beaten.jpg)
 - **31:20 to 34:25: the last buildings are a hunt.** The villagers of Andhra began new buildings while I broke the old ones. The number went 3, 2, 3, 2. The Royal Hall had fallen at about 30:30, so the last four minutes brought no more excitement. Better: once the hall is gone and no soldiers are left, let the rival give up.
@@ -114,7 +129,7 @@ I attacked three times. The first two armies were lost. The third, with elephant
 **Where I did not know what to do**
 - **7:03 to 9:13: two minutes with nothing to do.** All four parts of the camp were beaten ("4 of 4"). The panel says that the enemy gives up "when their main house falls and nobody of their camp is left". There are four tents, and only one has a name when I point at it: "Camp". I sent 40 men there with a right click. They stood on top of the tent for half a minute and did nothing. Is that the main house? Can it be broken? Better: if it cannot be broken, leave the sentence out. If it can, show its health and let the men strike it.
 
-  ![8:03: 40 men stand on the "Camp" and do nothing](pratap-tent.jpg)
+  ![8:12: 40 men stand on the "Camp" and do nothing](pratap-tent.jpg)
 - **The hidden bands.** The panel asks me to "place your five bands round the camp". Two of them were easy to find, but I did not know where the others were, or whether they stood well already. I fired the gun without placing any, and it went very well. So a player does not learn whether placing them matters. Better: five signs on the small map, and "3 of 5 stand well".
 
 **What was wrong or unfair**
@@ -169,3 +184,33 @@ I had 46 men against 22 riders, lost nearly all of them in half a minute, and st
 - "Two riders of the enemy look at the village from afar. Whoever reaches them learns where their camp is." A good small task for the waiting time.
 - Villagers of the country join by themselves.
 - The story after the battle, with the lance and the javelin, is short and good.
+
+## Raichur: lost, after 11:36
+
+**What was wrong or unfair**
+- **11:36: defeat out of nowhere.** At 11:34 I had 16 soldiers, three of them riders and two of them elephants, 26 villagers, a whole village, the Emperor at full health, and two of the three rows of guns taken. More men were in training. Two seconds later the story page came, and then "Defeat". I first thought I had won. Nothing on the screen had told me that so few men would lose the battle. Better: "Men left: 16. At least ... must live", as in Pratapgad, and a warning before the end. Fairer still: as long as the village can train men, the battle goes on.
+
+  ![11:34, two seconds before the end](raichur-last.jpg)
+- **The advice after the defeat is what I had just tried.** "Send only a few men into the ring of the guns. When these have fired, charge with everybody while they are loading." I had sent three riders ahead, and the rear guns had just fired ("silent 0:57"). But "Their whole line is coming", as the panel says, and it beat my waiting army before I could charge. Better: "Keep your army further back until the guns have fired", or "Train more men before you go for the last guns."
+
+  ![The page after the defeat](raichur-defeat.jpg)
+- **"More men are crossing the river to them. Do not wait!"** came at 7:42 and again at 9:03. But if I do not wait, the rear guns are loaded. Both together mean that a slow player loses more with every minute, and never learns how many men are still to come. Better: say "this is the last help" when it is.
+- **About 8:01 and 9:02: the rear guns fired just as my army arrived.** The clock "Rear guns: silent 0:10" is good, but I could not see how long the way was. A sign "too late, wait for the next shot" would help.
+
+**Where I did not know what to do**
+- The rear guns are never to be seen, because it is dark there. I saw only their ring, and searched for them with my army.
+- At the beginning there is no Royal Hall, only a tent named "Camp" a little away from the army. I needed a moment to find my people.
+
+**Words and signs**
+- On the statistics page Emperor Krishnadevaraya "**Came through unhurt**". At 6:15 the game had said "Emperor Krishnadevaraya is wounded. Bring the Emperor out of the fight!" He had only recovered. (He was there through a wrong click of mine.)
+
+  ![The page after the battle](raichur-unhurt.jpg)
+- **6:23:** "The emperor himself is riding forward. Who rides with him?" At this moment he was riding home, as I had ordered.
+- **6:19:** "The first line is among the trenches. It is going too well." This sounds clever, but a new player does not know what to do with it.
+- The name "Emperor Krishnadevaraya" on his small picture at the lower left is so tiny that it cannot be read.
+
+**What was good**
+- The idea of this battle is the clearest of all: red ring, loaded; yellow ring, silent; and a clock for each row. I understood it in ten seconds.
+- "Three rows of guns, and each reaches as far as its red ring. Send a few men into one ring, and keep all the others outside it." This is how every hint should be.
+- Taking the western and eastern guns within a minute felt great.
+- "The food here is used up ... Build Rice Fields for more food." The help that was missing at Haldighati.
