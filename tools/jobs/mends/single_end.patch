@@ -1,0 +1,38 @@
+diff --git a/js/endpage.js b/js/endpage.js
+index e7db11c2..d81d3ce4 100644
+--- a/js/endpage.js
++++ b/js/endpage.js
+@@ -56,7 +56,8 @@ export function frieze(lines, slots = 11) { // for each side `slots` times { f:
+   return lines.map((l) => Array.from({ length: slots }, (_, k) => { const a = Math.floor(k * N / slots), part = l.slice(a, Math.max(a + 1, Math.floor((k + 1) * N / slots))), f = part.reduce((q, v) => q + v, 0) / Math.max(1, part.length) / top; return { f, kind: f <= 0.02 ? null : f > 0.66 ? 'elephant' : f > 0.33 ? 'horse' : 'man' }; }));
+ }
+ const fine = () => (innerWidth > 1920 || devicePixelRatio > 1 ? '_2x' : ''); // the larger picture where it can be seen
+-const relief = (kind, n, style = '') => `<img class="side${n}" src="${stamped(`assets/${NAME}/${kind}_${n === 1 ? 'b' : 'a'}${fine()}.webp`)}" alt=""${style && ` style="${style}"`}>`;
++// css/end.css gives side2 the green and side3 the yellow; the names (INKS) are yellow for the third side and green for the fourth.
++const relief = (kind, n, style = '') => `<img class="side${[0, 1, 3, 2][n] ?? n}" src="${stamped(`assets/${NAME}/${kind}_${n === 1 ? 'b' : 'a'}${fine()}.webp`)}" alt=""${style && ` style="${style}"`}>`;
+ function strength(A) {
+   const span = Math.max(1, A.time - A.from), marks = A.battle ? [] : A.ages.flatMap((l, n) => l.filter((q) => q[1] > A.from).map(([age, t]) => ({ n, age, x: (t - A.from) / span * 100 }))).sort((a, b) => a.x - b.x);
+   marks.forEach((m, k) => { m.x = Math.max(m.x, k ? marks[k - 1].x + 4 : 9); }); for (let k = marks.length - 1, x = 91; k >= 0; k--, x -= 4) marks[k].x = Math.min(marks[k].x, x); // never one on the other
+diff --git a/js/tally.js b/js/tally.js
+index 5e0cd0af..341600c2 100644
+--- a/js/tally.js
++++ b/js/tally.js
+@@ -31,6 +31,7 @@ export function gone(g, e, by = -1) {
+   const s = of(g, e.owner); if (!s) return; const f = by === e.owner ? null : of(g, by);
+   if (e.kind === 'unit') { if (e.sent) { s.sent++; return; } if (e.def.hero) return; add(s.lost, e.type); if (f) add(f.beat, e.type); return; }
+   if (e.kind !== 'building' || e.sent || e.type === 'farm' || bare(e)) return;
++  if (!e.built) return; // a site that was only marked out: it was never raised, so it is not lost
+   add(s.gone, e.type); if (f) add(f.razed, e.type);
+ }
+ // Once a second, beside the question who has won.
+diff --git a/js/tidings.js b/js/tidings.js
+index 249e5b51..6ac2b3e7 100644
+--- a/js/tidings.js
++++ b/js/tidings.js
+@@ -37,6 +37,7 @@ export class Tidings {
+   // The goal of an open match, where a battle shows its goals.
+   goal(g) {
+     const all = foes(g), foe = called(all), friends = pals(g), left = all.flatMap((o) => strong(g, o)), few = g.stats[0].razed > 0 && (left.length <= 5 || (left.every((e) => e.told) && !left.some((e) => e.type === 'town')));
++    if (!all.length) return { title: 'The goal', lines: ['No kingdom is left that stands against you.'] }; // the moment between the last fall and the page of the victory
+     return { title: 'The goal', lines: [proper(`Destroy all buildings of ${foe}, or leave nobody to fight for ${all.length > 1 ? 'them' : 'it'}.`), few ? `${left.length} ${left.length === 1 ? 'is' : 'are'} left.` : 'Fields, walls and watchtowers do not count.', ...(friends ? [proper(friends)] : []), ...((where) => (where ? [proper(where)] : []))(lies(g))] };
+   }
+   // The first words of an open match: the goal, and then the first step.

@@ -122,3 +122,22 @@ Easy and Hard with one rival: 13 matches each before and after, the same winners
 Every hint of a battle has its Hindi row again: 22 rows changed (17 in docs/hindi-legends.md, 5 in docs/hindi.md), 46 new ones in a section of their own in docs/hindi-legends.md. No Hindi speaker has read them. Documents only; no voice is touched.
 
 **No voice is silent or wrong.** Recordings are found by the battle's name, not by the English text, and no hint was ever recorded. All 245 texts that are spoken (stories, sheets) are word for word the sentences that were recorded, and every recording has its file.
+
+### `chief.patch` (on top of rivals_3 and camp_ahmednagar): the leader kept safe, in all battles
+
+New file `js/missions/chief.js` (needs its stamp).
+
+- **Why he rode into the fighting.** While the village was being built no battle knew its leader yet, so there he marched with "Army" in all 56 village battles. At Khatoli and Khanwa he also rode after every enemy he saw, because those two battles never said that he keeps his place. Both mended.
+- **(a)** The leader is left out of "Army", of a box, of a number key and of an attack given to a troop. A click on him alone, or on his picture, moves him. It is said once in a battle.
+- **(b)** Inside a house: attack of his men at Khatoli 0.9 (before 0.7 and the warning), at Ahmadnagar 0.88 (before 0.6); at Bazbahadur nobody goes home for it. No "Nobody sees the Maharana" while he is inside; outside at most every 90 seconds, with an eye button.
+- **(c)** A house with the leader inside stands at least about 260 / 190 / 120 seconds (Easy / Medium / Hard) from full health; before, on Medium, 19 to 102 seconds. A message with an eye button at the first blow and again below 45 of 100. When it falls he comes out on the side with the fewest enemies and goes a few steps on.
+- **(d), (e)** A house of the land, or a tent, says why nobody can go in, and names the nearest open house with an eye button.
+- **(f)** Alone and wounded he stepped back in circles for minutes, with riders behind him. Now this ends after about 12 steps without a soldier of his near. Enemies who stand beside a lone leader for 14 seconds attack him, or the house he is in. Khatoli without an army: 522 seconds to the end before, 104 now.
+- **Tested.** Slow player on Medium, 56 battles: 50 won with seed 1. The six others end the same way without this patch, checked with seeds 1 to 3 (Kanchi, The Uncle, Bayana, Purandar 1665 and Jaitpur are won with seeds 2 and 3). **"Haldighati: Raja Man Singh" is lost by the slow player on Medium with all three seeds, with and without the patch: not mended here.** Khatoli, Khanwa, Narrai, Ahmadnagar: 3 of 3 each. In the browser at 1366 and 1920 no fault.
+
+### `single_end.patch`: Single Player with two and three rivals
+
+- After the last kingdom fell the goal said "Destroy all buildings of undefined ... 0 are left." Now: "No kingdom is left that stands against you."
+- Statistics: the small figures of the third and fourth kingdom had each other's colour.
+- Statistics: sites that were only marked out counted as lost ("17 raised, 89 lost"). No longer.
+- Looked at and left: nothing on the screen says which colour belongs to which kingdom until one of its buildings or men is seen.
