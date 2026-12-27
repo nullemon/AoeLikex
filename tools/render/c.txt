@@ -929,3 +929,4 @@ mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boa
 mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt bachari_hurt:6 > render-out/boathurt/bachari_hurt_6.log 2>&1
 mkdir -p render-out/boathurt && python3 tools/blender/boathurt.py render-out/boathurt bachari_hurt:7 > render-out/boathurt/bachari_hurt_7.log 2>&1
 COARSE=2 python3 tools/blender/boathurt.py render-out/boathurt sheet:bachari_hurt
+mkdir -p render-out/story && AGAIN=2 OVER=1.5 python3 tools/blender/storyshivaji.py render-out/story shivaji_nr2_story_3
