@@ -1,0 +1,15 @@
+diff --git a/js/missions/pratap.js b/js/missions/pratap.js
+index 37959e47..4f9edbbf 100644
+--- a/js/missions/pratap.js
++++ b/js/missions/pratap.js
+@@ -342,7 +342,9 @@ export const mohi = {
+     if (heard && !T.fled) T.stir = (T.stir || 0) + dt; else if (!heard) T.stir = 0;
+     if (heard && !fire.lit && T.stir > 3 && post.length > 2) { fire.lit = true; say(g, cols.length ? 'The alarm fire of Mohi is burning, and a column is still near. Get away, before it turns round!' : 'The alarm fire is burning, but nobody is left to see it.', !!cols.length); ping(g, fire); }
+     if (heard) T.loud = g.time;
+-    if (T.down && !post.length && cols.length && !T.early) { T.early = 1; fire.lit = true; ping(g, fire); say(g, 'Mohi has fallen, but the columns are still near. They have seen the fire, and they turn round!', true); }
++    if (T.down && !post.length && cols.length && !T.early) { T.early = 1; fire.lit = true; ping(g, fire); say(g, 'Mohi has fallen, but the columns are still near. They have seen the fire, and they turn round!', true);
++      if (g.difficulty === 'easy') for (const k of new Set(cols.map((u) => u.column))) { const c = cols.find((u) => u.column === k); for (const [type, n] of [['mughalhorse', 8], ['rajput', 5]]) for (const u of put(g, type, 1, c.x, c.y, n, 4)) u.column = k; } // the rest of the column comes too: on Easy its head alone was beaten by the army of a village
++    }
+     if (fire.lit && !(T.early && cols.length) && (g.time - (T.loud || 0) > 25 || !post.length)) fire.lit = false;
+     if (fire.lit && cols.length) T.alarm = Math.min(1, T.alarm + dt / ({ easy: 75, hard: 45 }[g.difficulty] || 60));
+ 

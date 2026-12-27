@@ -91,3 +91,36 @@ Both are within three tries now; before this release it was 0 of 7 each. No faul
 At Dewair the two defeats look alike. After post 3 the hand goes on to post 4 without a rest, and within a minute both leaders are wounded.
 
 `tools/tests/land.mjs` reports the same faults with and without these patches (Ahmedabad and others).
+
+# Third lot, base 351226df: four battles for the slow hand
+
+All four files together were tested as one state. Mouse: `tools/tests/hand/slow.cjs`, Medium.
+
+| Battle | Mouse before | Mouse now | Slow hand without a page | Good plan on Hard | No orders |
+|---|---|---|---|---|---|
+| Dewair (`mouse_dewair.patch`) | 1 of 3 | **4 of 4**, 14:46 to 15:22 | 4 of 4 | 3 of 6 (before 0 of 6) | lost on every level |
+| Pratapgad (`mouse_pratapgad.patch`) | 2 of 3 on this base, 1 of 3 before | **3 of 4**, 13:42 to 14:49 | 3 of 3 | 3 of 3 | lost on every level |
+| A Night in Pune (`mouse_pune.patch`) | 0 of 3 | **3 of 3**, 3:51 to 4:33 | not played | 3 of 3 | lost |
+| Mohi on Easy (`full_mohi_easy.patch`) | | not played | waiting 3 of 3 (14:40); storming **0 of 8** (before 1 of 1) | | |
+
+## Dewair: the town stood on the wrong side of the hills
+- **Cause:** the wide country put the town behind a ridge. Every soldier trained there walked 200 tiles round the hills, alone, past the last and strongest post. They died there one by one, woke post 4 and called the riders from the plain before post 2 was taken.
+- **Mend:** a hill path over the lowest place of the ridge (`tools/geo/places/dewair.json`, land made anew with `land.py` and `bigland.py`; without the path they give exactly the old file). The way is 41 tiles now. The tool also finds a level place for the town, which it had not found before. The path is ours, and docs/places/dewair.md says so.
+- **The Prince:** on horseback he was there before the men on foot and met 31 enemies alone. New in `kit.js`: `among()`. A leader sent forward waits (25 seconds at the most) until some of his men are in front of him. When badly hurt he stays behind if the whole army is sent. An order for him alone is obeyed. Not on Hard.
+- I looked at all 69 battles for the same flaw. No other way from town to army is long. At Pataliputra the straight way passes 3 to 5 tiles from an enemy (not looked into).
+
+## Pratapgad
+- At the gun all five bands run down to the nearest part of the camp. Before, each lay still until it was ordered.
+- When the reserve comes, the gate of the fort is marked, ten men of the garrison stand there, and the Maharaj goes there himself if fewer than six men are near him. "Take him back to the fort" used to lead to an empty place.
+- Because the bands run by themselves, the gun alone would have won on Easy. So the reserve on Easy is 0.9 instead of 0.7. The gun and nothing else: lost 9 of 9.
+- The one defeat (12:24): 44 men stood in the empty camp while the reserve went for the Maharaj.
+- "The Maharaj attacks alone" still wins on Easy and Medium, as before this patch: the army from the village joins in by itself.
+- Uses `among()`: apply `mouse_dewair.patch` first.
+
+## A Night in Pune
+- All three games were lost on the way home, when every man had to be sent by hand through five lanes in the dark. Now whoever is near the Maharaj goes with him, the next lane is marked, and when he is out the others follow.
+- Still short (3:30 to 4:30), as the story is. The practice player was changed to lead only the Maharaj home. Going home down the main street wins too, as before.
+- Uses `among()`: apply `mouse_dewair.patch` first.
+
+## Mohi on Easy
+- Only the head of each column stands on the field, and an army of 66 men could beat that. On Easy the rest of the column now comes too when it turns round (8 riders and 5 Rajputs each).
