@@ -85,6 +85,16 @@ export function stepAside(g, u) {
   u.calm = g.time + (p ? 1.5 : 3); if (!p) return;
   u.aside = { x: p.x, y: p.y, t: o ? o.t : '', dir: u.dir }; u.place = p;
 }
+// Where a house has just come down it burns: whoever stands in it with nothing to do walks out of it to the nearest free ground. Nobody is held up by it, and nobody is shut in: it can be walked over as before.
+const HOT = 20; // seconds
+export function outOf(g, r) {
+  if (r.t > HOT) return; const w = (r.w || r.size) / 2, h = (r.h || r.size) / 2, inside = (x, y, by) => Math.abs(x - r.x) < w + by && Math.abs(y - r.y) < h + by;
+  g.forUnitsNear(r.x, r.y, Math.max(w, h) + 1, (u) => {
+    if (u.dead || u.def.boat || u.aside || u.path || u.order || u.firm || u.swing || u.calm > g.time || !inside(u.x, u.y, 0)) return;
+    const p = beside(g, u, u.x, u.y, Math.max(w, h) + 2.5, (x, y) => !inside(x, y, 0.25) && !g.ruins.some((q) => q !== r && q.t < HOT && Math.abs(x - q.x) < (q.w || q.size) / 2 && Math.abs(y - q.y) < (q.h || q.size) / 2)); u.calm = g.time + (p ? 1.5 : 3); if (!p) return;
+    u.aside = { x: p.x, y: p.y, t: '', dir: u.dir }; u.place = p;
+  });
+}
 // One moment of that step. False when it is over, or he has something else to do.
 export function stepOn(g, u, dt) {
   const s = u.aside, dx = s.x - u.x, dy = s.y - u.y, d = Math.hypot(dx, dy), go = g.quick(u) * dt;

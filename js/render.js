@@ -148,7 +148,8 @@ export class Renderer {
   opening(g, king, zoom) {
     const own = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled && (!king || Math.hypot(e.x - king.x, e.y - king.y) < 14)); if (!own.length) return;
     const at = king || own[0], far = (p) => Math.hypot(p.x - at.x, p.y - at.y); let goals = []; try { goals = g.mission.rings ? g.mission.rings(g).filter((q) => Number.isFinite(q.x) && far(q) > 2) : []; } catch (e) { /* its places are not known before the first moment */ }
-    if (!goals.length) goals = g.ents.filter((e) => e.owner === 1 && !e.dead && e.kind === 'building'); if (!goals.length) goals = g.ents.filter((e) => e.owner === 1 && !e.dead && e.kind === 'unit' && g.shown(e)); const goal = goals.sort((a, b) => far(a) - far(b))[0];
+    if (!goals.length) goals = g.ents.filter((e) => e.owner === 1 && !e.dead && e.kind === 'building'); if (!goals.length) goals = g.ents.filter((e) => e.owner === 1 && !e.dead && e.kind === 'unit' && g.shown(e)); const near = goals.sort((a, b) => far(a) - far(b))[0], seen = (p) => g.players[0].explored[Math.floor(p.y) * g.map.size + Math.floor(p.x)], goal = near && seen(near) ? near : null; // a goal in unknown land would only draw the picture into the dark
+    if (near && !goal) own.push(...g.ents.filter((e) => e.kind === 'building' && e.owner === 0 && !e.dead && !e.fled && far(e) < 24)); // then the town is seen with the army
     const box = (list) => { const p = list.map((e) => toScreen(e.x, e.y)); return [Math.min(...p.map((q) => q[0])) - 70, Math.min(...p.map((q) => q[1])) - 70, Math.max(...p.map((q) => q[0])) + 70, Math.max(...p.map((q) => q[1])) + 50]; };
     const A = box(own), B = goal ? box([...own, goal]) : A, high = this.vh - (this.padTop || 0) - (this.padBottom || 0), home = this.homeZoom();
     if (zoom) this.cam.zoom = Math.max(this.zoomMin(), home * 0.62, Math.min(home * 0.86, this.vw / (B[2] - B[0]), high / (B[3] - B[1])));

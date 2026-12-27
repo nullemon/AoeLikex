@@ -3,7 +3,7 @@
 //   openMaker(app, id)    straight to the own map with this id
 // The land on the screen is the game's own: a Game without people (js/game.js) drawn by the game's renderer. What is being made is a Sketch (js/ownmap.js); a stroke changes the
 // sketch, and only the land round the stroke is reckoned and painted anew (renew). Names of maps come from files and are only ever put in as text.
-import { TILE_W, TILE_H, COLOURS } from './data.js';
+import { TILE_W, TILE_H } from './data.js';
 import { Game } from './game.js';
 import { REGIONS } from './regions.js';
 import { relief } from './lands.js';
@@ -16,7 +16,7 @@ import * as O from './ownmap.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, $ = (id) => document.getElementById(id);
 const COUNTRY = { ganges: 'Ganges plain', mewar: 'Mewar', kaveri: 'Kaveri', punjab: 'Punjab', narmada: 'Narmada', godavari: 'Godavari', odisha: 'Odisha', tungabhadra: 'Tungabhadra' };
-const SIZE = { 161: 'Small', 188: 'Medium', 219: 'Large' }, CLOTH = [0, 1, 2, 3], OWNER = [0, 1, 10, 11]; // flags: red, blue, yellow, green (COLOURS); OWNER: whose dye the pictures of js/sprites.js take for it
+const SIZE = { 161: 'Small', 188: 'Medium', 219: 'Large' }, CLOTH = [0, 1, 2, 3], OWNER = [0, 1, 2, 3]; // red, blue, yellow, green (COLOURS), worn as long as the builder is open; OWNER: whose dye the pictures of js/sprites.js take for it
 const BRUSH = [['One tile', { ground: 0, wood: 0, goods: 0, wipe: 0.4 }], ['Small', { ground: 2.2, wood: 2, goods: 1.3, wipe: 2 }], ['Large', { ground: 5, wood: 4.6, goods: 2.2, wipe: 4.6 }]];
 const FIELD = [[3, 3], [5, 4], [7, 6]], FREE = 5; // FREE: round a start place there is never rock, water or a tree
 
@@ -85,12 +85,12 @@ export class Maker {
 
   // The renderer is lent: its small map, its weather and its animals are the builder's for as long as it is open.
   lend() {
-    if (this.lent) return; const { R, app } = this, L = app.life; this.lent = { mini: R.mini, mctx: R.mctx, weather: R.weather, folk: R.folk, lifeSky: L.weather }; R.mini = this.mini; R.mctx = this.mini.getContext('2d'); R.weather = R.folk = L.weather = null; R.bits.clear();
+    if (this.lent) return; const { R, app } = this, L = app.life; this.lent = { mini: R.mini, mctx: R.mctx, weather: R.weather, folk: R.folk, lifeSky: L.weather }; R.mini = this.mini; R.mctx = this.mini.getContext('2d'); R.weather = R.folk = L.weather = null; R.bits.clear(); app.dress(...CLOTH);
     R.drawTerrain = (ctx, map, ...rest) => { Object.getPrototypeOf(R).drawTerrain.call(R, ctx, map, ...rest); this.wash(ctx); };
     L.shadows = (ctx, game) => { this.ring(ctx); Object.getPrototypeOf(L).shadows.call(L, ctx, game); }; L.sights = (game, l, r, t, b, out) => { Object.getPrototypeOf(L).sights.call(L, game, l, r, t, b, out); this.stand(l, r, t, b, out); };
     L.village = () => { this.cut ??= L.groups.length; }; $('screen-start').hidden = true;
   }
-  giveBack() { const { R, app, lent } = this, L = app.life; if (!lent) return; const { lifeSky, ...own } = lent; Object.assign(R, own); L.weather = lifeSky; delete R.drawTerrain; delete L.shadows; delete L.sights; delete L.village; this.lent = null; R.chunkMap = null; R.job = null; R.miniData = null; L.groups = []; R.bits.clear(); }
+  giveBack() { const { R, app, lent } = this, L = app.life; if (!lent) return; const { lifeSky, ...own } = lent; Object.assign(R, own); L.weather = lifeSky; app.dress(app.cloth); delete R.drawTerrain; delete L.shadows; delete L.sights; delete L.village; this.lent = null; R.chunkMap = null; R.job = null; R.miniData = null; L.groups = []; R.bits.clear(); }
   leave(then) {
     cancelAnimationFrame(this.raf); this.giveBack(); for (const f of this.off) f(); this.box.remove(); open = null; this.app.fit(); this.R.resize(); if (then) then(); else { $('screen-start').hidden = false; this.app.title?.begin?.(); }
   }
@@ -196,9 +196,9 @@ export class Maker {
       x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); } if (x1 <= x0) return '';
     tex(soil); const w = Math.max(x1 - x0, y1 - y0) * 1.12, k = 116 / w; x.drawImage(t, (116 - (x0 + x1) * k) / 2, (116 - (y0 + y1) * k) / 2, f.sw * k, f.sh * k); if (tool[0] === 'k') { const g = this.cloth(+tool[1], 0); if (g) x.drawImage(g.img, g.sx, g.sy, g.sw, g.sh, 4, 108 - g.sh * 1.1, g.sw * 1.1, g.sh * 1.1); this.number(x, +tool[1] + 1, 98, 108, 1.1); } return (this.pics[tool] = c.toDataURL());
   }
-  cloth(n, k) { const { bits } = this.R, c = COLOURS[CLOTH[n]].color; return bits.cells && bits.dyed('flag', k, [1, 3, 5].map((q) => +(parseInt(c.slice(q, q + 2), 16) / 205).toFixed(3))); } // the flag of a kingdom
+  cloth(n, k) { const { bits } = this.R; return bits.cells && bits.dyed('flag', k, 'side' + OWNER[n]); } // the flag of a kingdom, in the same dye as its hall
   number(x, n, cx, foot, k = 1) { const w = 30, h = 40; if (this.digits) x.drawImage(this.digits, n * w, 0, w, h, cx - w * k / 2, foot - h * k, w * k, h * k); }
-  tile(tool, name, cls, run, title) { const b = make('button', cls, undefined, { onclick: () => { b.blur(); run(); }, title: title || name }), i = make('img', '', undefined, { alt: '', draggable: false }), src = this.icon(tool); if (src) i.src = src; else i.hidden = true; b.append(i, make('span', '', name)); return b; }
+  tile(tool, name, cls, run, title) { const b = make('button', cls, undefined, { onclick: () => { b.blur(); run(); }, title: title || name }), i = make('img', '', undefined, { alt: '', draggable: false }), src = this.icon(tool); if (src) i.src = src; else i.hidden = true; b.append(i, make('span', '', name === 'Cow and calf' ? 'Cow, calf' : name)); return b; }
   kitsOn() {
     const face = { ground: 'g0', trees: 'mix', goods: 't2', beasts: 's:cow', village: 'hut', sides: 'k0' }; this.kits.replaceChildren(...KITS.map(([key, name]) => { const b = this.tile(face[key], name, 'cmd', () => this.openKit(key)); b.dataset.kit = key; return b; }), Object.assign(this.tile('wipe', 'Remove', 'cmd', () => this.take('wipe'), 'Take things away (right on empty ground: bring back the grass)'), { id: 'mm-wipe' })); this.openKit(this.kit, true);
   }
@@ -209,7 +209,7 @@ export class Maker {
   take(tool, brush = this.brush) { this.tool = tool; this.brush = brush; if (tool[0] === 'k' && this.S?.starts.length && +tool[1] > this.S.starts.length) this.tool = 'k' + this.S.starts.length; this.paint(); const q = KITS.flatMap((k) => k[2]).find((k) => k[0] === this.tool); this.word(tool === 'wipe' ? 'Hold the left button to take things away. On empty ground it brings back the grass.' : `${q[1]}. ${q[2] || say[kindOfTool(this.tool)]}`, true); }
   paint() {
     for (const b of this.kits.children) b.classList.toggle('on', this.tool === 'wipe' ? b.id === 'mm-wipe' : b.dataset.kit === this.kit); for (const b of this.list.children) b.classList.toggle('on', b.dataset.tool === this.tool);
-    const build = this.tool.startsWith('b:'), kind = kindOfTool(this.tool); this.sizes.replaceChildren(...(build ? CLOTH.slice(0, Math.max(1, this.S.starts.length)).map((c, n) => this.tile('k' + n, 'Kingdom ' + (n + 1), 'cmd', () => { this.side = n; for (const t of ['b:house', 'b:tower', 'b:wall']) delete this.pics[t]; this.openKit('sides', true); this.paint(); })) : BRUSH.map(([name], n) => this.tile('z' + n, name, 'cmd', () => this.take(this.tool, n), `Brush: ${name.toLowerCase()} (${n + 1})`))));
+    const build = this.tool.startsWith('b:'), kind = kindOfTool(this.tool); this.sizes.replaceChildren(...(build ? CLOTH.slice(0, Math.max(1, this.S.starts.length)).map((c, n) => this.tile('k' + n, ['Red', 'Blue', 'Yellow', 'Green'][n], 'cmd', () => { this.side = n; for (const t of ['b:house', 'b:tower', 'b:wall']) delete this.pics[t]; this.openKit('sides', true); this.paint(); }, O.sideName(n))) : BRUSH.map(([name], n) => this.tile('z' + n, name, 'cmd', () => this.take(this.tool, n), `Brush: ${name.toLowerCase()} (${n + 1})`))));
     [...this.sizes.children].forEach((b, n) => b.classList.toggle('on', n === (build ? this.side : this.brush))); this.sizes.classList.toggle('idle', !build && kind === 'one' && this.tool !== 'field');
   }
   tell() { if (!this.S) return; this.b.name.textContent = this.S.name; this.b.undo.disabled = !this.past.length; this.b.redo.disabled = !this.future.length; this.b.keep.classList.toggle('due', this.changed); }

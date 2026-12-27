@@ -3355,6 +3355,14 @@
    "pixel": 2.0,
    "w": 195
   },
+  "pavilion_g": {
+   "ax": 100,
+   "ay": 135,
+   "file": "pavilion_g.png",
+   "h": 199,
+   "pixel": 2.0,
+   "w": 239
+  },
   "peacocks": {
    "ax": 119,
    "ay": 66,

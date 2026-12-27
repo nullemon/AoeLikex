@@ -23,8 +23,8 @@ export function stronger(names, lines, step, from, time) {
   return `The ${lines.length > 2 ? 'strongest' : 'stronger'} army from ${since === 0 || (i < 0 && lines.length < 3) ? 'the beginning' : clock(Math.min(time, from + since * step))} on: ${names[w]}`;
 }
 
-// The pigments of the page, one for each side: red ochre, lapis, green earth, yellow ochre.
-const INKS = [[138, 44, 24], [32, 68, 118], [74, 96, 52], [150, 98, 24]], ink = (n) => `rgb(${INKS[n % 4].join()})`;
+// The pigments of the page, one for each side: red ochre, lapis, yellow ochre, green earth, in the order of the sides in the match.
+const INKS = [[138, 44, 24], [32, 68, 118], [150, 98, 24], [74, 96, 52]], ink = (n) => `rgb(${INKS[n % 4].join()})`;
 
 // Everything the page says, without the page: also for tools/tests/tally.mjs.
 export function account(g, names = PLAYERS.map((p) => p.name)) {

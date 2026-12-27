@@ -31,7 +31,7 @@ const KINDS = {
 const FLIERS = { parakeet: { pace: 5.2, high: 2.7, call: 'parakeet' }, kite: { pace: 1.7, high: 5.2, call: 'kite' }, egret: { pace: 2.7, high: 2.6, call: 'egret' }, crow: { pace: 2.9, high: 2.2, call: 'crow' } };
 const TAKES = { cow: 'cow', cow2: 'cow', cow3: 'cow', buffalo: 'buffalo', peafan: 'peafowl', peacocks: 'peafowl' }; // the sights of js/flora.js that come alive here
 export const WILD = { langur: ['langur', 'langur', 'langur'], buck: ['buck', 'doe', 'doe'], goat: ['goat', 'goat', 'goat', 'goat'] };
-const GIRTH = { well: 0.80, cart: 0.86, haystack: 0.78, herostone: 0.42, pillar: 0.5, pavilion: 0.72, lamp: 0.36 }; // what people walk round, as far as the eye can tell
+const GIRTH = { well: 0.80, cart: 0.86, haystack: 0.78, herostone: 0.42, pillar: 0.5, pavilion: 0.72, pavilion_g: 0.72, lamp: 0.36 }; // what people walk round, as far as the eye can tell
 const NOTICE = 8, OVER = 60, STEP = 0.6; // tiles from which a fight is noticed; seconds of quiet before they come home; how far from a building they keep, so that nobody stands on its steps
 const FEW = 34, FEWER = 16; // most of them alive near the view, on a wide screen and on a phone
 

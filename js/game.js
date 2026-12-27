@@ -23,7 +23,7 @@ import * as room from './room.js';
 const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
 const CELL = 3; // spatial hash cell size in tiles
 const QUEUE_MAX = 8;
-const SOLID = new Set(['well', 'cart', 'pillar']); // the sights of js/flora.js that stand in the way
+const SOLID = new Set(['well', 'cart', 'pillar', 'pavilion_g']); // the sights of js/flora.js that stand in the way
 
 // which tree pictures a forest is made of: sal (0, 4), neem (9), ashoka (13), palmyra palm (2), mango (3). Never banyan, pipal or khejri: nobody cuts those (js/flora.js, sacred)
 const TREES = [0, 4, 9, 13, 2, 0, 4, 9, 13, 2, 3];
@@ -732,7 +732,7 @@ export class Game {
     this.updateProjectiles(dt);
     for (const c of this.corpses) c.t += dt;
     while (this.corpses.length && (this.corpses[0].t > 60 || this.corpses.length > 120)) this.corpses.shift();
-    for (const r of this.ruins) r.t += dt;
+    for (const r of this.ruins) { if (Math.floor(r.t) !== Math.floor(r.t + dt) && r.type !== 'farm') room.outOf(this, r); r.t += dt; }
     if (this.ruins.length && this.ruins[0].t > 50) this.ruins.shift();
     if (this.ents.some((e) => e.dead || e.housed)) { // housed: he has gone in
       this.ents = this.ents.filter((e) => { if (e.dead || e.housed) this.byId.delete(e.id); return !e.dead && !e.housed; });
@@ -1413,7 +1413,7 @@ export class Game {
     const map = this.map, grid = this.grid, W = this.gridW, all = [], was = [], boats = [], tight = []; let big = 0; // big: the room of the largest who is here: nobody has to look farther (0.3: so much have they moved since the grid was made)
     const engaged = (u) => !u.path && (u.swing || u.anim === 'attack' || u.anim === 'guard') && u.order && u.order.t === 'attack';
     for (const cell of grid) for (const u of cell) if (u.def.boat) { if (!u.dead) boats.push(u); } else if (!u.dead) {
-      was.push(u.wx || 0, u.wy || 0); u.wx = u.wy = u.bend = u.slack = 0; u.still = engaged(u) ? 0 : u.path ? 1 : 0.3; all.push(u); if (u.def.space > big) big = u.def.space; if (u.anim === 'walk') u.since = this.time; else if (u.place) u.place = null;
+      was.push(u.wx || 0, u.wy || 0); u.wx = u.wy = u.bend = u.slack = 0; u.still = engaged(u) || (!u.path && (u.def.cls === 'gun' || u.def.sight === 'cart')) ? 0 : u.path ? 1 : 0.3; all.push(u); if (u.def.space > big) big = u.def.space; if (u.anim === 'walk') u.since = this.time; else if (u.place) u.place = null;
     }
     for (const cell of grid) for (let a = 0; a < cell.length; a++) {
       const u = cell[a]; if (u.dead || u.def.boat) continue;

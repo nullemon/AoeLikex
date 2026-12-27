@@ -201,7 +201,8 @@ export class GameMap {
 
   // Stepped tanks that a battle has set out (land.sights): stone all round, where the old maps show a pool. The pool goes, and people walk round the tank.
   tanks() {
-    this.tank = new Set(); const N = this.size, dry = (x, y, r) => { for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) if (this.inside(i, j) && this.terrain[j * N + i] >= T_WATER) this.terrain[j * N + i] = T_DIRT; }; this.deep = null;
+    this.tank = new Set(); const N = this.size, dry = (x, y, r) => { for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) if (this.inside(i, j) && this.terrain[j * N + i] >= T_WATER) this.terrain[j * N + i] = T_DIRT;
+      if (this.wash) for (let j = Math.floor(y - r) - 2; j <= y + r + 2; j++) for (let i = Math.floor(x - r) - 2; i <= x + r + 2; i++) if (this.inside(i, j) && ![-1, 0, 1].some((b) => [-1, 0, 1].some((a) => this.terrain[(j + b) * N + i + a] >= T_WATER))) this.wash[j * N + i] = 0; }; this.deep = null; // and the painted edge of the pool with it, else a dark rim shows behind the stones
     for (const [name, x, y] of this.land.sights || []) { const m = /^kund([xy]?)_/.exec(name); if (!m) continue; const a = x + this.off, b = y + this.off, w = m[1] === 'x' ? 4 : m[1] ? 2 : 3, h = m[1] === 'y' ? 4 : m[1] ? 2 : 3; dry(a, b, 3.4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = Math.floor(a - w / 2 + 0.01) + i, q = Math.floor(b - h / 2 + 0.01) + j; this.setBlock(p, q, 1, 0, true); this.tank.add(this.idx(p, q)); } }
   }
   setBlock(tx, ty, size, id, on) {

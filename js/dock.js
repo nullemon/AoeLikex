@@ -190,7 +190,7 @@ export function nextShoal(g, u, x = u.x, y = u.y, most = 60) {
 export function cmdFish(g, units, node) { for (const u of units) if (u.def.fishes) { u.order = { t: 'fish', id: node.id, x: node.x, y: node.y }; u.path = null; } }
 
 const NET = 2.1, RATE = 0.8, SCARED = 14; // tiles from its middle to the net; food a second (a villager gathers 0.85, but a boat has a longer way); seconds it stays at the yard after it was struck
-const sayTo = (g, u, text, x = u.x, y = u.y) => { if (u.owner === 0 && !(g.time < g.fishT)) { g.fishT = g.time + 25; g.events.push({ type: 'say', text, x, y }); } };
+const sayTo = (g, u, text, x = u.x, y = u.y) => { if (u.owner === 0 && !(g.time < g.fishT) && !(text === g.fishSaid && g.time < g.fishAgain)) { g.fishT = g.time + 25; g.fishSaid = text; g.fishAgain = g.time + 240; /* the same word at most every four minutes */ g.events.push({ type: 'say', text, x, y }); } };
 // To a place on the water. True when it is there, or can come no nearer.
 function sailTo(g, u, x, y, near) {
   if (Math.hypot(x - u.x, y - u.y) <= near) { u.path = null; return true; }

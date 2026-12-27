@@ -336,8 +336,16 @@ def banana():
     ball(.045, mat('#7a2f3c', .5), None, (.17, -.21, .78), (1, 1, 1.6), seg=9); tufts(GREEN, (14, .13, .12, (.45, .15)), (14, .14, .13, (-.42, .12)))
 
 
+def shelter():
+    """The same open shelter on flat ground, in line with the houses: in a fort or a town (sight 'pavilion_g'). The one above stands on the platform of the river steps, and its shadow falls below it."""
+    global TOP, AL, DN, block
+    keep = TOP, AL, DN, block; TOP, AL, DN = 0, Vector((1, 0, 0)), Vector((0, -1, 0))
+    def block(u, d, w, dep, z0, z1, col, rough=.92): return box(w, dep, z1 - z0, (u, -d, (z0 + z1) / 2), mat(col, rough, noise=.30, scale=9, bump=.6), jitter=.004)
+    pavilion(); TOP, AL, DN, block = keep
+
+
 T = dict(group='decor', side=110, up=130, colours=48)
-KIND = dict(well=dict(fn=well), ghat=dict(fn=ghat, side=260, up=KIND_UP, colours=64), pavilion=dict(fn=pavilion, up=170), lamp=dict(fn=lamp), pond=dict(fn=pond, side=170), cart=dict(fn=cart, side=170), haystack=dict(fn=haystack), herostone=dict(fn=herostone), pillar=dict(fn=pillar, up=250), cow=dict(fn=cow), cow_b=dict(fn=lambda: cow(True)), cow2=dict(fn=cow2), cow2_b=dict(fn=lambda: cow2(True)), cow3=dict(fn=cow3), cow3_b=dict(fn=lambda: cow3(True)),
+KIND = dict(well=dict(fn=well), ghat=dict(fn=ghat, side=260, up=KIND_UP, colours=64), pavilion=dict(fn=pavilion, up=170), pavilion_g=dict(fn=shelter, up=170, side=140), lamp=dict(fn=lamp), pond=dict(fn=pond, side=170), cart=dict(fn=cart, side=170), haystack=dict(fn=haystack), herostone=dict(fn=herostone), pillar=dict(fn=pillar, up=250), cow=dict(fn=cow), cow_b=dict(fn=lambda: cow(True)), cow2=dict(fn=cow2), cow2_b=dict(fn=lambda: cow2(True)), cow3=dict(fn=cow3), cow3_b=dict(fn=lambda: cow3(True)),
             peafan=dict(fn=lambda: peacocks(False, True), up=150), peafan_b=dict(fn=lambda: peacocks(True, True), up=150),
             buffalo=dict(fn=buffalo, flat=True), buffalo_b=dict(fn=lambda: buffalo(True), flat=True), peacocks=dict(fn=peacocks, side=200), peacocks_b=dict(fn=lambda: peacocks(True), side=200), banana=dict(fn=banana, up=170))
 if __name__ == '__main__': run({k: dict(T, **v) for k, v in KIND.items()})

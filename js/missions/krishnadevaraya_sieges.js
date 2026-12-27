@@ -28,7 +28,7 @@ export const udayagiri = {
   land: hill.with({
     starts: [U.Camp, U.Fort], wells: 0, soil: [1.12, 0.95, 0.78],
     keep: (x, y) => Math.hypot(x + O - CAMP.x, y + O - CAMP.y) < 12 || (x > 15 && x < 45 && y > 8 && y < 40),
-    sights: [['well', 90, 78], ['haystack', 93, 81], ['cart', 86, 92], ['well', 36, 18]],
+    sights: [['well', 90, 78], ['haystack', 94.5, 79.5], ['cart', 86, 92], ['well', 36, 18]],
   }),
   story: 'The fort of Udayagiri stands on a mountain near the eastern coast. It belonged to the king of Odisha, and ten thousand men held it. Only one path led up, so narrow that people had to walk it one behind the other. No ladder helped here, and no brave charge. But Emperor Krishnadevaraya was before the mountain. He had time, and he had stonecutters. If there was no road to the gate, he would build one. The men above could see every stone that he moved.',
   hint: 'Gather, build and train soldiers first. Protect the stonecutters, build the road upward piece by piece, and keep food from reaching the fort.',
@@ -164,7 +164,7 @@ export const kondavidu = {
   land: ridge.with({
     starts: [V.Camp, V.Fort], wells: 0, soil: [1.1, 0.96, 0.78],
     keep: (x, y) => Math.hypot(x + O - TENTS.x, y + O - TENTS.y) < 13 || Math.hypot(x + O - DITCH.x, y + O - DITCH.y) < 9 || (x > KEEP.x0 - 3 && x < KEEP.x1 + 3 && y > KEEP.y0 - 3 && y < KEEP.y1 + 3) || Math.hypot(x + O - HAMLET.x, y + O - HAMLET.y) < 7,
-    sights: [['well', 38, 26], ['haystack', 43, 30], ['cart', 27, 63], ['well', 75, 61]],
+    sights: [['well', 38, 26], ['haystack', 44.5, 31.5], ['cart', 27, 63], ['well', 75, 61]],
   }),
   story: 'Behind the hills of Kondavidu sat a son of the king of Odisha, with the best men of his land. For weeks the emperor’s soldiers had run against the walls, and the walls had won. The men were tired, and some already looked towards home. Emperor Krishnadevaraya had to find another way. His minister Timmarasu had no new cannon for him. He had a purse. “Every wall was built by somebody,” he said, “and somebody remembers where the small doors are.” Hold the camp while he asks.',
   hint: 'Gather, build and train soldiers first. Hold the camp and gather gold, buy the way to the eastern gate, and go in by night.',
