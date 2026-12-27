@@ -127,3 +127,17 @@ Doors that were closed already in the code: From the Edge, Kanchi, Bayana, Dholp
 - **Measured** (early start, main branch, 2 seeds): slow hand 32 of 34. Full 20 minutes, good plan: 17 of 17. No orders: never won (one game each). Hard: at least one win in each; Dewair and Hinduvat 2 of 4 after the leaders were given more endurance there.
 - **Weakest:** the slow hand at Ahmadnagar (Murad), 6 of 8, and at Panipat 3 of 5, with the camps where they stand now (some seeds twice).
 - `tools/tests/storm_camp.mjs` builds for the full time and then goes only for the enemy's camp: 10 of 17 are won that way, often within a minute or two of the start. Seven are lost by it: Chittor, Gogunda, Hammir's first three, Haldighati (Man Singh) and Ranthambore (Akbar). One game each.
+
+# Eighth round, 27 December: the camp calls for help, and life in the village
+
+Two patches in tools/jobs/mends, on the main branch at 22b5e40f: first `camps17.patch`, then `village_life.patch`. They replace the seventeen `camp_` patches.
+
+**The camp's defence** (js/missions/foecamp.js). It begins when the main house is struck and six soldiers are near. The guard goes out together; every second free soldier of the enemy turns back and takes no orders from the battle until the camp is safe (`heeds` in js/game.js), but the battle still counts him; four troops come back one after another, 40 seconds after the first blow and then every 55. The enemy gives up when all of these are beaten too.
+- At first, soldiers passing near the camp were enough to set it off. Udayagiri (0 of 2) and Bhopal (1 of 2) suffered, because their stories lead past it. Now only blows count: both 4 of 4.
+- Going only for the camp took 1.4 to 3.3 minutes with the turning back alone, and takes 4.5 to 5.5 minutes from setting out with the troops. With the final numbers, 10 battles, one game each: full army 8 won, small army (4 minutes of building) 7 won.
+- **Still open:** the "small" army is not small. After 4 minutes 40 to 70 men stand there, so whoever begins that early can win the whole battle in about 9 minutes. That lies in how fast men are trained, not in the camp.
+
+**Life in the village** (js/missions/village_life.js): trader, homeless villagers, two enemy riders, hunter, master smith, volunteers, lost grain cart. 2 to 5 events in a battle, usually 3 on Hard, 4 or 5 on Medium and Easy. `life: false` leaves them out. Not in Single Player.
+
+**Measured** on 22b5e40f with both patches: the 17 battles and Khatoli, Salher, Puri, slow hand on Medium, 2 seeds: 40 of 40. No orders, 6 battles: never won. Hard with 15 minutes, good plan, 6 seeds: Narrai, Khatoli, Pataliputra, Gudapura 6 of 6 each.
+Full 20 minutes on the state before, 10 battles, slow hand: 19 of 20 with the events; the loss was The Stone.

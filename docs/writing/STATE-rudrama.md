@@ -109,3 +109,7 @@ Eight patches `tools/jobs/mends/side_<battle>.patch` and `mouse_chakan.patch`; n
 ## 27 December, seventh round
 
 Seventeen battles (Maharana Pratap, Hammir Dev Chauhan, Akbar) with a village and the enemy's camp: `tools/jobs/mends/camp_<battle>.patch`; `docs/writing/PLAY-V.md`, "Seventh round". Hard measured anew with the full 15 minutes to build (main branch at 867176b8, good plan, 6 seeds each): Narrai, Khatoli, Pataliputra and Gudapura 6 of 6 each; nothing to soften. Not measured: Pataliputra together with rest_pataliputra.
+
+## 27 December, eighth round
+
+`camps17.patch` and `village_life.patch` in tools/jobs/mends, in this order, on the main branch at 22b5e40f; `docs/writing/PLAY-V.md`, "Eighth round". Open: an army is large after four minutes already; mouse games by hand.
