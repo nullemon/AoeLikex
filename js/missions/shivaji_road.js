@@ -22,7 +22,7 @@ const BANDS = [
   { t: 34, part: 0, from: EAST, men: { ikhlaskhan: 1, mughalhorse: 9 } }, { t: 88, part: 2, from: NORTH, men: { mughalhorse: 10 } }, { t: 134, part: 1, from: EAST, men: { mughalhorse: 7, mughalbow: 4 } },
   { t: 184, part: 2, from: NORTH, men: { mughalhorse: 8, spearman: 5 } }, { t: 226, part: 0, from: EAST, men: { mughalhorse: 11 } }, { t: 270, part: 1, from: EAST, men: { mughalhorse: 8, mughalbow: 5 } }, { t: 318, part: 2, from: NORTH, men: { mughalhorse: 12 } },
 ];
-const AGAIN = 50, FORCE = { easy: 0.58, standard: 0.74, hard: 0.98 }; // after those, one band more every so many seconds
+const NIGH = 12, AGAIN = 50, FORCE = { easy: 0.58, standard: 0.74, hard: 0.98 }; // after those, one band more every so many seconds
 const middle = (T, k) => T.s[k] - LONG * 0.42, place = (T, u) => along(T.s[u.part] - Math.floor(u.slot / 2) * 2.1, u.slot % 2 ? 1 : -1);
 
 export const dindori = {
@@ -75,7 +75,7 @@ export const dindori = {
       if (!u.led) {
         u.grip = foe.length && !men.length ? (u.grip || 0) + dt : 0; if (u.grip < GRIP[g.difficulty] || foe.every((v) => v.leads)) continue;
         const v = foe.find((w) => !w.leads); v.leads = u.id; u.led = v.id; u.grip = 0; ping(g, u);
-        if (!(g.time < (T.cry || 0))) { T.cry = g.time + 9; say(g, 'One load has been led away. Bring it back!', true); } continue;
+        if (!(g.time < (T.cry || 0))) { T.cry = g.time + 9; say(g, 'One load has been led away. Bring it back!', true, u); } continue;
       }
       const v = g.byId.get(u.led);
       if (!v || v.dead || v.fled || (men.length && !foe.length)) { u.led = 0; if (v) v.leads = 0; u.order = null; ping(g, u); once('back', 'The load is ours again. It goes back to the train.'); continue; }
@@ -93,9 +93,9 @@ export const dindori = {
     }
     const daud = mine(g, 1, 'daudkhan')[0]; if (daud && daud.fled) { once('daud', 'Daud Khan has been wounded. His men bring him back to the guns.'); if (far(daud, GUNS) < 4) leave(g, daud); else go(g, [daud], GUNS); }
     const band = BANDS[T.n] || { t: BANDS[BANDS.length - 1].t + (T.n - BANDS.length + 1) * AGAIN, part: [1, 2, 0, 2][T.n % 4], from: T.n % 2 ? EAST : NORTH, men: { mughalhorse: T.stand ? 7 : 9, mughalbow: T.stand ? 2 : 3 } };
-    if (g.time > band.t * LATER[g.difficulty] && foes.length < 70 && !(g.time < T.quiet)) {
+    if (g.time > band.t * LATER[g.difficulty] && foes.length < 70 && !(g.time < T.quiet) && !loads.every((v) => far(v, along(HILLS)) < NIGH)) { // when the last loads are at the pass, whoever set out now would come too late
       T.n++; if (T.stand) T.quiet = g.time + 70; ping(g, band.from); for (const [type, n] of Object.entries(band.men)) for (const u of put(g, type, 1, band.from.x, band.from.y, type === 'ikhlaskhan' ? 1 : Math.max(2, Math.round(n * FORCE[g.difficulty])), 4)) { u.aim = band.part; u.home = band.from; u.band = T.n; u.hp = Math.round(u.maxHp * (u.def.hero ? 1 : WEARY)); }
-      if (T.n === 1) say(g, 'Young Ikhlas Khan is charging without waiting for his friends!', true); else if (T.n === 2) say(g, 'Let Prataprao Gujar turn round and hold the rear.', true); else say(g, `Riders are coming! ${NAME[band.part]} is in danger.`, true);
+      if (T.n === 1) say(g, 'Young Ikhlas Khan is charging without waiting for his friends!', true); else if (T.n === 2) say(g, 'Let Prataprao Gujar turn round and hold the rear.', true); else if (T.moves[band.part] >= 0) say(g, `Riders are coming! ${NAME[band.part]} is in danger.`, true, along(middle(T, band.part)));
     }
     const young = mine(g, 1, 'ikhlaskhan')[0]; if (young && young.fled) { once('young', 'Ikhlas Khan is wounded. His friends lead him away.'); if (far(young, EAST) < 5) leave(g, young); else go(g, [young], EAST); }
     const left = {}; for (const u of foes) if (u.band) (left[u.band] ??= []).push(u); (T.sent ??= {})[T.n] ??= left[T.n]?.length || 0;
@@ -115,13 +115,13 @@ export const dindori = {
   },
 
   tasks(g) {
-    const T = g.task, S = mine(g, 0, 'shivajirides')[0], at = (k) => ['waits for riders', 'goes on', 'is attacked'][T.moves[k]], out = [{ text: `Loads in the hills: ${T.safe} of ${NEED}`, bar: Math.min(1, T.safe / NEED) }];
+    const T = g.task, S = mine(g, 0, 'shivajirides')[0], at = (k) => ['waits for riders', 'goes on', 'is attacked'][T.moves[k]], out = [{ text: T.safe < NEED ? `Loads in the hills: ${T.safe} of ${LOADS}, at least ${NEED} are needed` : `Loads in the hills: ${T.safe} of ${LOADS}. Bring the last ones home`, bar: T.safe / LOADS }]; if (!T.safe && g.time < 240) out.push('Riders who are sent to a part of the train then go along with it');
     for (let k = 0; k < 3; k++) if (T.moves[k] >= 0) out.push(`${NAME[k]} ${at(k)}`);
-    if (T.stand) out.push(soldiers(g, 1).some((u) => u.band === T.stand && !u.back) ? 'Daud Khan Qureshi attacks in force' : 'Daud Khan Qureshi has turned back'); if (T.lost) out.push(`Loads lost: ${T.lost}, at most ${LOADS - NEED}`); const led = mine(g, 0, 'packload').filter((u) => u.led).length; if (led) out.push(`Being led away now: ${led}`);
+    if (T.stand) out.push(soldiers(g, 1).some((u) => u.band === T.stand && !u.back) ? 'Daud Khan Qureshi attacks in force' : 'Daud Khan Qureshi has turned back'); out.push(`Loads lost: ${T.lost}, at most ${LOADS - NEED}`); const led = mine(g, 0, 'packload').filter((u) => u.led).length; if (led) out.push(`Being led away now: ${led}`);
     out.push({ text: `Shivaji Maharaj${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
   risks: (g) => { const T = g.task; return [T.lost > 0 && { text: `Loads lost ${T.lost} of ${LOADS - NEED}`, bad: T.lost > 6 }, alive('Shivaji Maharaj', mine(g, 0, 'shivajirides')[0]), g.time > EVENING - 180 && { text: `Evening ${clock(Math.max(0, EVENING - g.time))}`, bad: true, more: true }]; },
-  rings: (g) => { const T = g.task; return [0, 1, 2].filter((k) => T.moves[k] === 0).map((k) => ({ ...along(middle(T, k)), r: CLOSE, bad: true })).concat(T.camp ? [{ x: GUNS.x, y: GUNS.y, r: 9.5, bad: true }] : []); },
+  rings: (g) => { const T = g.task; return [0, 1, 2].filter((k) => T.moves[k] >= 0).map((k) => ({ ...along(middle(T, k)), r: CLOSE, bad: T.moves[k] === 0, name: NAME[k] })).concat([{ ...along(HILLS), r: 3, name: 'Into the hills' }], T.camp ? [{ x: GUNS.x, y: GUNS.y, r: 9.5, bad: true, name: 'Enemy guns' }] : []); },
   signs: (g) => mine(g, 0, 'packload').filter((u) => u.led).map((u) => ({ x: u.x, y: u.y, art: 'i_cart.png', edge: true, small: true })),
 
   ending(g) {

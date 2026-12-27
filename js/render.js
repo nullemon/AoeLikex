@@ -34,7 +34,7 @@ export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx
 
 const OLD = typeof location !== 'undefined' && /[?&]draw=old\b/.test(location.search); // ?draw=old in the address, for comparing: no pictures kept ready (put()), no single picture while the zoom moves (rigid())
 export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
-const WIDEST = 28; // tiles from the left to the right edge of the window at the farthest zoom, a quarter of a small land, about as in the great games of this kind (the owner, 27 December: 41 were too many)
+const WIDEST = 24; // tiles from the left to the right edge of the window at the farthest zoom, a quarter of a small land, about as in the great games of this kind (the owner, 27 December: 41 were too many)
 
 const COARSE = 230; // a phone keeps no more coarse pieces of the ground than this (126 MB): a wide land has nearly 400
 const YARD = ['banana', 'banana', 'banana', 'pots', 'pots', 'woodpile', 'woodpile', 'bed', 'bed', '', '', ''], YARDS = { bed: [[-0.75, 0.12], [0.12, -0.72]], any: [[-0.12, 0.05], [0.14, -0.35]] }; // beside a house: at its left or its right corner

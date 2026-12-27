@@ -8,7 +8,7 @@ import * as file from '../../js/missions/krishnadevaraya.js';
 import * as siege from '../../js/missions/krishnadevaraya_sieges.js';
 export const SLOW = { udayagiri: 'buttons', kondavidu: 'buttons' }; // the plan of the slow hand in tests/village.mjs: a beginner uses the two buttons of these battles
 export const GOOD = { diwani: ['posts'], udayagiri: ['road', 'buttons'], kondavidu: ['door', 'buttons'], raichur: ['bait'] }, BAD = { diwani: ['crowd', 'blind', 'centre', 'idle'], udayagiri: ['bare', 'climb', 'hunger', 'idle'], kondavidu: ['storm', 'herd', 'noroad', 'idle'], raichur: ['all', 'idle'] };
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
 const flee = (g, us, to, slack = 2) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3.5)); if (w.length) g.cmdMove(w, to.x, to.y, false); };
 const march = (g, us, to, slack = 4) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 5))); if (w.length) g.cmdMove(w, to.x, to.y, true); };
 const mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length }), health = (us) => us.reduce((s, u) => s + u.hp, 0) / us.reduce((s, u) => s + u.maxHp, 0);

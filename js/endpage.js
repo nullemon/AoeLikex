@@ -32,7 +32,7 @@ export function account(g, names = PLAYERS.map((p) => p.name)) {
   const raised = S.some((s) => sum(s.raised)), got = g.players.map((p) => p.got || {}), all = { always: !battle };
   for (const r of ['food', 'wood', 'stone', 'iron']) put('g:' + r, `${RES_LABEL[r]} gathered`, got.map((q) => q[r] || 0), all);
   put('people', 'Villagers at most', S.map((s) => s.folk), all);
-  if (battle) put('trained', 'Soldiers in all', S.map((s) => sum(s.came) - folk(s.came)), { always: true }); else put('trained', 'Soldiers trained', S.map((s) => men(s.trained)), all);
+  if (battle) put('trained', 'Soldiers in all', S.map((s) => sum(s.came) - folk(s.came)), { always: true }); else put('trained', 'Soldiers in all', S.map((s) => men(s.came)), all); // with those who were there at the start: the kinds below make the same sum
   put('army', 'Largest army', S.map((s) => s.army), { always: true });
   put('lost', 'Soldiers lost', S.map((s) => men(s.lost)), { always: true, less: true });
   put('beat', 'Soldiers beaten', S.map((s) => men(s.beat)), { always: true });
@@ -67,7 +67,7 @@ function strength(A) {
 // The figure of an arm.
 const FIGURE = { Spears: 'man', Swords: 'sword', Archers: 'archer', Muskets: 'musket', Horsemen: 'horse', Chariots: 'chariot', Elephants: 'elephant', 'Siege arms': 'gun' };
 const LEAF = [['g:food', 'g:wood', 'g:stone', 'g:iron', 'learned', 'age'], ['people', 'trained', 'army', 'beat', 'raised', 'razed']]; // what stands together on a leaf
-const LOST = { 'Villagers at most': 'Villagers lost', 'Soldiers trained': 'Soldiers lost', 'Soldiers in all': 'Soldiers lost', 'Buildings raised': 'Buildings lost' }; // small behind the number of those there were
+const LOST = { 'Villagers at most': 'Villagers lost', 'Soldiers in all': 'Soldiers lost', 'Buildings raised': 'Buildings lost' }; // small behind the number of those there were
 export function statistics(app, g, reached) {
   count(g, true); // the last mark of the curves
   const names = g.mission ? g.mission.names || [] : [], A = account(g, PLAYERS.map((p, n) => names[n] || p.name)), sides = A.names.map((_, n) => n);

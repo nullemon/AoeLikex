@@ -15,7 +15,7 @@ const WORK = { chop: 0.636, mine: 0.636, build: 0.636, forage: 0.37, hoe: 0.636,
 const REACH = { chop: 0.62, mine: 0.56, build: 0.42, forage: 0.42, hoe: 0.55, reap: 0.36 }; // and how far in front of him, in tiles
 const WALLS = { house: ['straw', 'brick', 'splint'], storehouse: ['straw', 'wood', 'bark'], mill: ['straw', 'wood', 'clod'], tower: ['stone', 'flake', 'pebble'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'], wall: ['wood', 'clod', 'brick'], gate_x: ['wood', 'wood', 'brick'], gate_y: ['wood', 'wood', 'brick'] };
 // What strikes the blow, and who carries a shield. Everyone not named here fights with a sword.
-const ARMS = { rathamusala: 'tusk', spearman: 'spear', cholaguard: 'spear', phalangite: 'spear', horseman: 'spear', marathahorse: 'spear', netaji: 'spear', fazlkhan: 'spear', companion: 'spear', alexander: 'spear', ashoka: 'spear', ghuridlancer: 'spear', muizz: 'spear', elephant: 'tusk', porus: 'tusk', govindrai: 'tusk', warelephant: 'tusk', naiki: 'tusk', kalingaking: 'tusk', villager: 'tool', archer: 'bow', chariot: 'bow', prince: 'bow', ghuridarcher: 'bow', prithviraj: 'bow' };
+const ARMS = { rathamusala: 'tusk', spearman: 'spear', cholaguard: 'spear', phalangite: 'spear', horseman: 'spear', scout: 'spear', marathahorse: 'spear', netaji: 'spear', fazlkhan: 'spear', companion: 'spear', alexander: 'spear', ashoka: 'spear', ghuridlancer: 'spear', muizz: 'spear', elephant: 'tusk', porus: 'tusk', govindrai: 'tusk', warelephant: 'tusk', naiki: 'tusk', kalingaking: 'tusk', villager: 'tool', archer: 'bow', chariot: 'bow', prince: 'bow', ghuridarcher: 'bow', prithviraj: 'bow' };
 const SHIELDS = new Set(['spearman', 'swordsman', 'guardsman', 'cholaguard', 'phalangite', 'rajput']);
 const HARD = new Set(['stone', 'brick']); // walls that throw sparks
 const WAY = { 0: 0, 1: 1, 3: 2, 4: 3, 5: 4 }; // directions drawn by tools/blender/bits.py; the others are mirrored ones
@@ -178,14 +178,11 @@ export class Bits {
     this.track('crack', x, y, Math.floor(rand(0, 2)), 9);
     if (this.shakes.length < MAX.shakes) this.shakes.push({ x, y, t: 0, life: 0.26 });
   }
-  // A tree (or something as long) comes down from (x, y) towards a: dust along its whole length, leaves that sail after it.
+  // A tree (or something as long) comes down from (x, y) towards a: it falls and lies there. No dust (the owner's wish); a few leaves come to the ground beside it.
   crash(x, y, a, len = 1.5) {
     if (!this.cells) return;
     const cx = Math.cos(a), cy = Math.sin(a);
-    for (let k = 1; k <= 4; k++) { const q = len * k / 4, s = rand(-0.2, 0.2); this.puff(x + cx * q - cy * s, y + cy * q + cx * s, 0.85, null, k > 1); }
-    for (let k = 0; k < 14; k++) { const q = len * rand(0.45, 1.15), s = rand(-0.5, 0.5); this.chip(k % 4 ? 'leaf' : k % 8 ? 'dry' : 'splint', x + cx * q - cy * s, y + cy * q + cx * s, rand(0.2, 0.8), rand(0, TWO), 0.4, rand(0.3, 1.2), k % 4 ? { drift: true, g: 1.8, spin: rand(-6, 6) } : {}); }
-    this.R.addEffect({ type: 'cloud', x: x + cx * len * 0.7, y: y + cy * len * 0.7, life: 1.9, r: 21, tone: 'earth', alpha: 0.85 });
-    this.shakes.push({ x: x + cx * len * 0.6, y: y + cy * len * 0.6, t: 0, life: 0.2 });
+    for (let k = 0; k < 5; k++) { const q = len * rand(0.45, 1.15), s = rand(-0.5, 0.5); this.chip('leaf', x + cx * q - cy * s, y + cy * q + cx * s, rand(0.2, 0.7), rand(0, TWO), 0.3, rand(0.2, 0.7), { drift: true, g: 1.8, spin: rand(-6, 6) }); }
   }
   // The colour of a building's dust.
   tone(b) { return this.game && this.game.players[b.owner] && this.game.players[b.owner].age > 2 ? 'stone' : WALLS[b.type] && !['house', 'storehouse', 'mill'].includes(b.type) ? 'earth' : 'straw'; }

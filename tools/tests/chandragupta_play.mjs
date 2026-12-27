@@ -5,7 +5,7 @@
 import * as file from '../../js/missions/chandragupta.js';
 import { withVillage } from './village_play.mjs';
 export const GOOD = { hotdish: ['three'], pataliputra: ['edge'], seleucus: ['show'] }, BAD = { hotdish: ['run', 'one', 'fight', 'idle'], pataliputra: ['bare', 'gate', 'idle'], seleucus: ['chase', 'foot', 'one', 'over', 'idle'] };
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
 const flee = (g, us, to, slack = 2) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3.5)); if (w.length) g.cmdMove(w, to.x, to.y, false); };
 const mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length });
 let game = null, step = [0, 0, 0];

@@ -17,6 +17,7 @@ for (const difficulty of level === 'all' ? ['easy', 'standard', 'hard'] : [level
     while (!g.over && g.time < LIMIT) {
       g.tick(1 / 30); for (const e of g.events) if (e.type === 'say') log.push(`${Math.round(g.time)} ${e.text}`); g.events.length = 0;
       if (++n % 45 === 0 && mode !== 'idle') { const play = () => robot.PLAY[id](g, how === 'slow' ? process.env.PLAN || (robot.SLOW && robot.SLOW[id]) || robot.GOOD[id][0] : mode, (robot.men ? robot.men(g, 0) : men(g))); if (how === 'slow') hands = slowly(g, play, hands); else play(); }
+      if (mode !== 'idle' && g.task.village && g.task.village.t0 === null && g.time > (+process.env.READY || { easy: 500, standard: 370, hard: 280 }[difficulty])) g.mission.act(g, 'village'); // the practice players were written for this time to build; the quiet time of the game is longer (READY=<seconds>)
       if (!began && g.task.village && g.task.village.t0 !== null) began = g.time; top = Math.max(top, g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && e.type !== 'villager' && !e.fled).length);
       if (n === 30 * 200) { const s = JSON.stringify({ ...JSON.parse(freeze(g, null)), luck: seed * 7919 }), r = thaw(s).game, a = JSON.parse(s), b = JSON.parse(freeze(r, null)), same = (v) => JSON.stringify(v, (_, x) => (typeof x === 'number' ? Math.round(x * 1e6) / 1e6 : x)); for (const k in a) if (!['at', 'luck', 'players'].includes(k) && same(a[k]) !== same(b[k])) saved += ` DIFF ${k}`; g = r; }
     }

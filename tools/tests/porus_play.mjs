@@ -3,7 +3,7 @@
 //           scatter (the same army, but every man runs at the nearest enemy alone, and the king with them), idle.
 import { withVillage } from './village_play.mjs';
 export const GOOD = { hydaspes: ['smart'] }, BAD = { hydaspes: ['scatter', 'idle'] };
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), foesOf = (g) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === 1);
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), foesOf = (g) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === 1);
 const mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length });
 export const PLAY = {
   hydaspes: withVillage((g, mode, me) => {

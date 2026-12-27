@@ -29,7 +29,11 @@ export function turnTo(g, u, a) {
   const way = off > 0 ? 1 : 7, since = g.time - (u.turned ?? -9); if (since < 1.5 && u.swung && u.swung !== way && Math.abs(off) < 1.1) return 0; // not back again at once
   if (since >= u.def.turn) {
     const next = (u.dir + way) % 8; // it never swings bow or stern over the bank: there it backs or slides off first (u.pinned tells sail so)
-    if (!lies(g.map, u.def, u.x, u.y, next) && lies(g.map, u.def, u.x, u.y, u.dir)) { u.pinned = g.time; u.pinTo = next; return Math.abs(off); }
+    if (!lies(g.map, u.def, u.x, u.y, next) && lies(g.map, u.def, u.x, u.y, u.dir)) {
+      if (g.time - (u.pinned ?? -9) > 0.3) u.held = g.time; u.pinned = g.time; u.pinTo = next;
+      let k = 2; while (k < Math.abs(off) + 0.62 && !lies(g.map, u.def, u.x, u.y, (u.dir + way * k) % 8)) k++;
+      if (g.time - u.held < (k < Math.abs(off) + 0.62 ? 2.5 : 4)) return Math.abs(off); // in a narrow river, or hemmed in by others, no such place may be free: then it swings through where the far side of the turn is clear, its bow for a moment over the shallows; and after four seconds in any case, for apart() has pushed it back just as often as it was poled off
+    }
     u.dir = next; u.turned = g.time; u.swung = way;
   }
   return Math.abs(off);
@@ -41,9 +45,10 @@ export function sail(g, u, dt) {
   const map = g.map, who = via(u), aim = u.path[u.pathI], last = u.pathI === u.path.length - 1, dx = aim.x - u.x, dy = aim.y - u.y, d = Math.hypot(dx, dy);
   if (u.lieX === undefined || Math.hypot(u.x - u.lieX, u.y - u.lieY) > 0.5) { u.lieX = u.x; u.lieY = u.y; u.lie = u.tries = 0; }
   else if ((u.lie += dt) > 3) { // for three seconds it has not come away from here: near its place it stays where it is, else it looks for the way again, and after half a minute it stays too
-    u.lie = 0; u.tries++; if (Math.hypot(u.goal.x - u.x, u.goal.y - u.y) < u.def.long * 1.2 || u.tries > 10) { u.path = null; return true; }
+    u.lie = 0; u.tries++; u.shove = g.time + 6; if (u.tries > 2) u.slip = g.time + 5; if (Math.hypot(u.goal.x - u.x, u.goal.y - u.y) < u.def.long * 1.2 || u.tries > 10) { u.path = null; return true; }
     g.pathTo(u, u.goal); return !u.path.length;
   }
+  if (last && u.lie > 0.8 && d < u.def.long * 0.8 && g.active.some((v) => v !== u && v.def.boat && !v.dead && !v.path && Math.hypot(v.x - aim.x, v.y - aim.y) < (v.def.long + u.def.beam) / 2)) { u.path = null; return true; } // somebody lies there already: beside him is near enough
   if (d < 0.05 || (!last && d < 0.6)) { u.pathI++; return u.pathI >= u.path.length; } // round a bend it need not touch the very point
   const off = d > 0.4 ? turnTo(g, u, Math.atan2(dy, dx)) : 0, want = Math.min(g.speedOf(u) * (off < 0.62 ? 1 : off < 1.2 ? 0.6 : u.pinned === g.time ? 0.4 : off < 2.2 ? 0.25 : 0.08) * (u.slow ?? 1), last ? 0.25 + Math.sqrt(2 * EASE * d) : 99);
   if (u.pinned === g.time) { // it lies along the bank and cannot swing its bow round here: it is poled off sideways to the nearest water where it can
@@ -81,8 +86,9 @@ export function apart(g, boats) {
   });
   for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
     const u = boats[a], v = boats[b], ex = v.x - u.x, ey = v.y - u.y, reach = (u.def.long + v.def.long) / 2, far = Math.hypot(ex, ey); if (far > reach + 2.5) continue;
-    const mu = u.def.long * u.def.beam, mv = v.def.long * v.def.beam, ku = mv / (mu + mv), kv = 1 - ku, room = (u.def.beam + v.def.beam) / 2;
-    if (far < reach + room) for (const p of P[a]) for (const q of P[b]) {
+    const mu = u.def.long * u.def.beam, mv = v.def.long * v.def.beam, room = (u.def.beam + v.def.beam) / 2; let ku = mv / (mu + mv), kv = 1 - ku;
+    const own = u.owner === v.owner, su = own && u.path && !v.path && u.shove > g.time, sv = own && v.path && !u.path && v.shove > g.time; if (su !== sv) { ku = su ? 0.1 : 0.9; kv = 1 - ku; } // a comrade who lies idle in the way of one that cannot get past gives way, be he ever so heavy
+    if (far < reach + room && !(own && ((u.path && u.slip > g.time) || (v.path && v.slip > g.time)))) /* if even that does not help, it slips past along his side */ for (const p of P[a]) for (const q of P[b]) {
       let dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy); if (d >= room) continue;
       if (d < 0.01) { dx = Math.cos(u.id * 2.4); dy = Math.sin(u.id * 2.4); d = 1; }
       const k = (room - d) * 0.5 / d; wx[a] -= dx * k * ku; wy[a] -= dy * k * ku; wx[b] += dx * k * kv; wy[b] += dy * k * kv;

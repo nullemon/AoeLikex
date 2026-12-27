@@ -61,11 +61,11 @@ export const lastride = {
     // ---- Bahirji looks for the hidden paths
     const B = mine(g, 0, 'bahirji').find((u) => !u.fled); LOOK.forEach((d, k) => {
       if (T.found[k] >= 1) return; const there = [B, S].find((u) => u && far(u, d) < NEAR + 1.5 && (!u.order || u.order.t === 'wait')); if (!there) return; T.found[k] += dt / FIND[g.difficulty] * (there === B ? 1 : 0.4); // without him the king has to grope for it himself
-      if (T.found[k] >= 1) { T.found[k] = 1; for (const id of T.ids[k]) { const e = g.byId.get(id); if (e && !e.dead) g.kill(e); } g.ents = g.ents.filter((e) => { if (e.dead && e.kind === 'node') { g.byId.delete(e.id); return false; } return true; }); ping(g, DOORS[k]); say(g, k ? 'Bahirji Naik has found the second path. It comes out behind their guards.' : "Bahirji Naik has found the path. Stay close to him."); }
+      if (T.found[k] >= 1) { T.found[k] = 1; for (const id of T.ids[k]) { const e = g.byId.get(id); if (e && !e.dead) g.kill(e); } g.ents = g.ents.filter((e) => { if (e.dead && e.kind === 'node') { g.byId.delete(e.id); return false; } return true; }); ping(g, DOORS[k]); say(g, k ? 'Bahirji Naik has found the second path. There are guards where it comes out: keep a load ready for them.' : "Bahirji Naik has found the path. Stay close to him."); }
     });
 
     // ---- the loads
-    const L = loads(g), packers = mine(g, 1).filter((v) => v.busy); if (T.go && g.time > T.go + 42 && L.length > 4) once('slow', "The loads are slowing us down. Drop one, and they will stop for it.");
+    const L = loads(g), packers = mine(g, 1).filter((v) => v.busy); if (T.go && g.time > T.go + 42 && L.length > 4) once('slow', "The loads are slowing us down. When the pursuers are close, leave the last one, and they will stop for it. Keep some in front: guards ahead can be bought off too.");
     for (const u of L) if (foes.some((v) => far(v, u) < 2.5) && !us.some((v) => far(v, u) < 5)) { this.drop(g, u); once('lost', 'They have caught one of the loads.', true); }
     for (const u of mine(g, 0, 'jalnaload')) if (u.left_) { u.order = { t: 'wait', left: 1.6 }; u.path = null; const guards = packers.filter((v) => v.busy === u.id && far(v, u) < 4), by = foes.filter((v) => far(v, u) < 4).length + guards.length; if (by >= 2 || guards.length) u.taken = (u.taken || 0) + dt * (guards.some((v) => !v.hunts) ? TAKES / PACKS : 1); if (u.taken > TAKES) { leave(g, u); if (guards.some((v) => !v.hunts)) { ping(g, u); say(g, 'They are carrying the load off to their pass. The way out is free.'); } } }
     const bait = mine(g, 0, 'jalnaload').filter((u) => u.left_);
@@ -88,7 +88,7 @@ export const lastride = {
       const at = b ? { x: b.x + (u.id % 3) - 1, y: b.y + ((u.id >> 1) % 3) - 1 } : u.hunts ? { x: (T.trail[Math.floor(T.track)] || [0])[0], y: (T.trail[Math.floor(T.track)] || [0, 0])[1] } : POSTS[u.post][0]; if (far(u, at) > (b ? 2.5 : 3.5)) { if (!u.order || Math.hypot(u.order.x - at.x, u.order.y - at.y) > 2.5) g.cmdMove([u], at.x, at.y, false); } else still(u);
     }
 
-    if (L.length && T.found[0] >= 1) { const w = foes.find((v) => !v.hunts && v.post !== 0 && v.post !== 2 && [...L, S].some((q) => far(q, v) < SCENT + 6)); if (w) { once('watch' + w.post, 'Riders watch the way out. Leave them a load: they will carry it off.'); if (!T['seen' + w.post]) { T['seen' + w.post] = 1; ping(g, POSTS[w.post][0]); } } }
+    if (L.length && T.found[0] >= 1) { const w = foes.find((v) => !v.hunts && v.post !== 0 && v.post !== 2 && [...L, S, ...us].some((q) => far(q, v) < SCENT + 6)); T.guarded = w && !w.busy && !bait.some((q) => far(q, w) < SCENT) ? w.post : 0; if (w) { once('watch' + w.post, 'Riders watch the way out. Halt the riders, bring a load near to them, and leave it: they will carry it off, and the way is free.'); if (!T['seen' + w.post]) { T['seen' + w.post] = 1; ping(g, POSTS[w.post][0]); } } }
 
     // ---- the ring closes, and the lights of Patta
     if (!T.ring && (far(S, P.Rest2) < 7 && T.found[0] >= 1 || T.found[1] > 0)) { T.ring = g.time; say(g, "A secret message from Kesari Singh: go now, before they close the ring."); } if (T.ring && !T.shut && g.time > T.ring + RING + ({ easy: 90, standard: 50 }[g.difficulty] || 0)) { T.shut = 1; ping(g, POSTS[4][0]); say(g, 'The ring is closing before Patta!', true); for (const u of put(g, 'mughalhorse', 1, POSTS[4][0].x, POSTS[4][0].y - 3, many(g, CLOSES), 4)) u.post = 4; }
@@ -107,23 +107,26 @@ export const lastride = {
   acts(g) { const T = g.task, n = loads(g).length; if (T.won || !T.go) return []; return [...(n ? [{ key: 'last', label: 'Leave the last load' }] : []), ...(n > 1 ? [{ key: 'first', label: 'Leave the first load' }] : []), ...(T.holds > 0 && T.rear < 2 ? [{ key: 'rear', label: 'Send 6 riders to Sidhoji Nimbalkar' }] : [])]; },
   act(g, key) {
     const T = g.task; if (T.won) return; const L = loads(g);
-    if (key === 'last' || key === 'first') { const w = key === 'last' ? 1 : -1, u = L.reduce((a, v) => (!a || w * (this.way(v) - this.way(a)) > 0 ? v : a), null); if (u) this.drop(g, u); }
+    if (key === 'last' || key === 'first') { const w = key === 'last' ? 1 : -1, u = L.reduce((a, v) => (!a || w * (this.way(v) - this.way(a)) > 0 ? v : a), null);
+      if (u && w < 0 && T.guarded && !this.seen(g, u)) { ping(g, POSTS[T.guarded][0]); say(g, 'From so far away the guards do not see a load. Bring the first load nearer to them.', true); return; } if (u) this.drop(g, u); }
     if (key === 'rear' && T.holds > 0 && T.rear < 2) { const men = mine(g, 0, 'tiredrider').filter((u) => !u.fled).sort((a, b) => far(a, P.Start) - far(b, P.Start)).slice(0, REAR); if (men.length < REAR) return; T.rear++; T.holds += MORE; for (const u of men) leave(g, u); say(g, 'Six riders go back to Sidhoji Nimbalkar. He can hold a little longer.'); }
   },
+  seen: (g, u) => mine(g, 1).some((v) => v.post === g.task.guarded && !v.hunts && far(v, u) < SCENT - 1), // do the guards who bar the way see a load from there?
   way(u) { // how far still to go: through the points of the road, so that a bend does not count as nearer
     const K = [P.Rest1, LOOK[0], P.Exit1, P.Rest2, LOOK[1], P.Exit2, P.Patta]; let k = 0, b = 1e9; K.forEach((p, n) => { const d = far(u, p); if (d < b) { b = d; k = n; } }); return (K.length - k) * 100 + (k ? -far(u, K[k - 1]) : far(u, K[0]));
   },
 
   tasks(g) {
-    const T = g.task, S = mine(g, 0, 'shivajiraider')[0], n = loads(g).length, k = T.found[0] < 1 ? 0 : 1, out = []; if (T.won) return ['The riders have reached Patta'];
+    const T = g.task, S = mine(g, 0, 'shivajiraider')[0], n = loads(g).length, k = T.found[0] < 1 ? 0 : 1, men = soldiers(g, 0).filter((u) => u.type === 'tiredrider').length, out = []; if (T.won) return ['The riders have reached Patta'];
     if (!T.go) { const m = soldiers(g, 1).filter((u) => u.charge).length; return [T.charge ? { text: `Beat Ranmast Khan’s riders: ${m} still fight`, bar: 1 - m / Math.max(1, T.chargers) } : 'Stand by Sidhoji Nimbalkar. They are coming', `Loads: ${loads(g).length}`, { text: 'Chhatrapati Shivaji Maharaj', bar: S ? S.hp / S.maxHp : 0 }]; }
     if (T.barred) out.push({ text: `Fight before the gate: ${T.barred} riders are left`, bar: 1 - T.barred / Math.max(1, T.rounds), bad: true });
+    out.push({ text: `Bring the Maharaj and at least ${NEED} riders to Patta. You have ${men}`, bad: men < NEED + 6 }); const L1 = loads(g).reduce((a, v) => (!a || this.way(v) < this.way(a) ? v : a), null); if (T.packing) out.push('The guards are packing the load. Wait until they ride off with it'); else if (T.guarded && L1) out.push({ text: this.seen(g, L1) ? 'The guards see the first load: press “Leave the first load”' : 'Riders watch the way out. Halt the riders, and bring a load near the guards', bad: true });
     if (T.holds > 0) out.push({ text: `Sidhoji Nimbalkar holds them: ${clock(T.holds)}`, bar: Math.min(1, T.holds / HOLDS[g.difficulty]) }); else out.push(T.gap ? { text: `Ranmast Khan: ${Math.round(T.gap)} steps behind`, bar: Math.max(0, 1 - T.gap / 60), bad: true } : 'Nobody is on the track now');
-    if (T.found[k] < 1) out.push({ text: `Bahirji Naik looks for the ${k ? 'second' : 'first'} path`, bar: T.found[k] }); else out.push('Both hidden paths are found'); if (T.ring && !T.shut) out.push({ text: `The ring closes in ${clock(T.ring + RING + 60 * (g.difficulty === 'easy') - g.time)}`, bad: true });
-    out.push(`Loads: ${n} kept, ${T.dropped} left behind`, `Riders: ${soldiers(g, 0).filter((u) => u.type === 'tiredrider').length}`, { text: 'Chhatrapati Shivaji Maharaj', bar: S ? S.hp / S.maxHp : 0 }); return out;
+    if (T.found[k] < 1) out.push({ text: T.found[k] || mine(g, 0, 'bahirji').some((u) => far(u, LOOK[k]) < NEAR + 1.5) ? `Bahirji Naik looks for the ${k ? 'second' : 'first'} path` : `Send Bahirji Naik to the ring: he finds the ${k ? 'second' : 'first'} path there`, bar: T.found[k] }); else out.push('Both hidden paths are found'); if (T.ring && !T.shut) out.push({ text: `The ring closes in ${clock(T.ring + RING + ({ easy: 90, standard: 50 }[g.difficulty] || 0) - g.time)}`, bad: true });
+    out.push(`Loads: ${n} kept, ${T.dropped} left behind`, { text: 'Chhatrapati Shivaji Maharaj', bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
   risks: (g) => [alive('Chhatrapati Shivaji Maharaj', mine(g, 0, 'shivajiraider')[0]), g.task.gap > 0 && g.task.gap < 14 && { text: 'They are right behind', bad: true }],
-  rings(g) { const T = g.task; return [...LOOK.filter((d, k) => T.found[k] < 1 && (k === 0 || T.found[0] >= 1)).map((d) => ({ x: d.x, y: d.y, r: NEAR + 1.5 })), { x: P.Patta.x, y: P.Patta.y, r: HOME }]; },
+  rings(g) { const T = g.task; return [...LOOK.filter((d, k) => T.found[k] < 1 && (k === 0 || T.found[0] >= 1)).map((d) => ({ x: d.x, y: d.y, r: NEAR + 1.5, name: 'A hidden path' })), ...(T.guarded ? [{ x: POSTS[T.guarded][0].x, y: POSTS[T.guarded][0].y, r: SEES, bad: true, name: 'Guards' }] : []), { x: P.Patta.x, y: P.Patta.y, r: HOME, name: 'Patta' }]; },
   signs: (g) => mine(g, 0, 'jalnaload').filter((u) => u.left_).map((u) => ({ x: u.x, y: u.y, art: 'i_cart.png', small: true, grey: true })),
 
   ending(g) {

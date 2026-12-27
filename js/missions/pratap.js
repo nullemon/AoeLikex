@@ -38,7 +38,7 @@ const FRESH = [
 
 export const haldighati = {
   names: NAMES, flags: FLAGS, weather: 'hot', folk: true,
-  village: { most: 90, foe: 'Raja Man Singh', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] }, then(g) { g.task.bodies.forEach((b, k) => { b.n = soldiers(g, 1).filter((u) => u.body === k).length; }); } },
+  village: { most: 90, heed: true, foe: 'Raja Man Singh', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] }, then(g) { g.task.bodies.forEach((b, k) => { b.n = soldiers(g, 1).filter((u) => u.body === k).length; }); } },
   land: khamnor.with({ woods: 'hills', starts: [AT.Mouth, AT.Molela], soil: [1.12, 1.12, 0.52] }), // yellow as turmeric, haldi, from which the place has its name
   story: '<b>Maharana Pratap</b> was the ruler of Mewar. Four times messengers had come from Padshah Akbar, the Mughal emperor, and four times he had refused to stand before the emperor’s throne. Now the emperor’s general Man Singh of Amber waited beyond the pass of Haldighati. He was a Rajput like the Maharana. The Maharana’s first line was led by Hakim Khan Sur, an Afghan who would not serve the Mughals. The Bhil archers waited among the rocks. Man Singh had more men. The Maharana had the first charge.',
   hint: 'Gather, build and train soldiers first. Break their wings, then drive Raja Man Singh from the field. Keep Maharana Pratap safe.',
@@ -64,7 +64,7 @@ export const haldighati = {
   },
 
   judge(g) {
-    const T = g.task, P = hero(g, 'pratap', 'Maharana Pratap'), J = mine(g, 0, 'jhala')[0], man = mine(g, 1, 'mansingh')[0], foes = soldiers(g, 1);
+    const T = g.task, P = hero(g, 'pratap', 'Maharana Pratap'), J = mine(g, 0, 'jhala')[0], man = mine(g, 1, 'mansingh')[0], foes = soldiers(g, 1), had = led(g);
     if (!T.said && g.time > 4) { T.said = 1; say(g, 'Raja Man Singh’s army stands in several groups. Strike one at a time. The wounded can rest in the pass behind.'); }
 
     // who has been let loose, who has broken
@@ -119,7 +119,7 @@ export const haldighati = {
     if (man && man.away) { if (T.total) { man.away = man.fled = false; man.hp = man.maxHp; } else { const at = soldiers(g, 0).some((u) => far(u, CAMP) < 11) ? REAR : CAMP; if (far(man, at) > 5) go(g, [man], at); } } // led out of the fight: not left standing among the Maharana's men, where nobody could strike him
     if (man && T.total && !man.fled && guarded && man.hp < man.maxHp * 0.55) { man.hp = man.maxHp * 0.55; if (!T.shield) { T.shield = 1; say(g, 'His guard closes round Raja Man Singh’s elephant. Thin out his army first.'); } }
     if (T.shield === 1 && !guarded) { T.shield = 2; say(g, 'His guard is beaten. Now go for Raja Man Singh’s elephant!'); }
-    if (all && !T.won && !led(g)) { // the men of Mewar have not had one word: men who only stand there do not drive Man Singh off
+    if (all && !T.won && !had) { // the men of Mewar have not had one word: men who only stand there do not drive Man Singh off
       if (man && !man.away) { man.fled = false; man.hp = Math.max(man.hp, man.maxHp * 0.6); }
       if (g.time > T.last + 60 + (T.extra || 0) * 45) { T.extra = (T.extra || 0) + 1; for (const u of put(g, 'mughalhorse', 1, REAR.x, REAR.y, many(g, 10 + 4 * T.extra), 5)) u.body = 4; say(g, 'The men of Mewar only wait, and Raja Man Singh calls up more riders. Give the word, and charge!', true); ping(g, REAR); }
     } else if (((man && man.fled && !man.away) || (all && soldiers(g, 1).length < 4)) && !T.won) {
@@ -130,7 +130,7 @@ export const haldighati = {
 
     if (T.drums && !T.given && P && J && P.hp < P.maxHp * 0.5 && !T.offer) { T.offer = 1; say(g, 'The enemy follows the Maharana’s umbrella. Give it to the Jhala chief, and they will hunt him instead of the Maharana.', true); }
     if (T.given && !T.shown && !J) { T.shown = 1; say(g, 'They have closed round the Jhala chief under the umbrella. Do not waste it: ride for the pass!', true); }
-    if (all && !T.way && !T.won && led(g) && g.time > T.last + 20 && (g.time > T.last + 110 || foes.filter((u) => !u.lastHit).length < 3)) { // the Maharana does not go before the whole army has come and fought
+    if (all && !T.way && !T.won && had && g.time > T.last + 20 && (g.time > T.last + 110 || foes.filter((u) => !u.lastHit).length < 3)) { // the Maharana does not go before the whole army has come and fought
        T.way = 1; say(g, 'If you cannot win, bring Maharana Pratap back through the pass. Mewar still needs him.'); }
     mend(g); wounded(g);
     if (!P) { T.end = 'fallen'; g.over = 'defeat'; }

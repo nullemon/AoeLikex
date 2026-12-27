@@ -126,7 +126,7 @@ export const panhala = {
       if (T.after) out.push(`Pursuers here: ${left}`); if (T.after && T.wave < HUNT.length) out.push(`The next troop in ${clock(Math.max(0, T.after + HUNT[T.wave].t - g.time))}`);
       if (T.grip[T.king] > 0.5) out.push({ text: 'The Maharaj is surrounded!', bar: T.grip[T.king] / (GRIP[g.difficulty] || 8), bad: true }); out.push('Keep men beside Shivaji Maharaj’s palanquin'); return out;
     }
-    out.push(`Bring Shivaji Maharaj to the road in the west. He sits in the palanquin at the ${DOORS[T.king]} gate`);
+    out.push(`Bring Shivaji Maharaj to the road in the west. He ${(T.out ||= king && far(king, T.sat ||= { x: king.x, y: king.y }) > 6) ? 'is on his way' : `sits in the palanquin at the ${DOORS[T.king]} gate`}`);
     if (king) { const d = wayTo(g, king); T.whole ||= d; out.push({ text: `Still to go: ${(Math.max(0, d - 5) * 0.045).toFixed(1)} km by the shortest way`, bar: 1 - Math.min(1, d / T.whole) }); }
     if (king && king.to && !king.order) out.push({ text: 'The bearers have stopped: enemies stand in their way', bar: 1, bad: true });
     out.push(pour(g) > 0.85 ? 'It pours: the guards see only three steps' : { text: 'The rain slackens: they see further', bar: 1, bad: true });
@@ -185,7 +185,7 @@ export const pavankhind = {
       if (!T.rank) { say(g, S.say, true); ping(g, FAR); T.next = g.time; }
       if (g.time >= T.next) { for (const [type, n] of Object.entries(S.ranks[T.rank])) put(g, type, 1, FAR.x, FAR.y, many(g, n * (g.difficulty === 'hard' ? 1 : 0.8)), 5); T.rank++; T.next = g.time + GAP; if (T.rank === S.ranks.length) { T.wave++; T.rank = 0; } }
     }
-    if (T.wave > 0 && !T.rank && !foes.length && T.calm !== T.wave) { T.calm = T.wave; if (T.wave < STORMS.length) say(g, 'They fall back. Drink, bind your wounds, and change places.'); }
+    if (T.wave > 0 && !T.rank && !foes.length && T.calm !== T.wave) { T.calm = T.wave; if (T.wave < STORMS.length) say(g, T.wave === 1 ? 'They fall back. Send the wounded back to drink and rest, and bring rested men forward. If the men behind did not strike, release “Hold”.' : 'They fall back. Drink, bind your wounds, and change places.'); }
     if (!STORMS[T.wave] && g.time > T.next + 40) { T.next = g.time; for (const u of put(g, 'swordsman', 1, FAR.x, FAR.y, many(g, g.difficulty === 'hard' ? 9 : 6), 5)) u.more = 1; } // there is always another rank
 
     const west = ROAD.filter(([x]) => x < AFAR); march(g, foes, west);

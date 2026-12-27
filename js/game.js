@@ -3,6 +3,7 @@ import { SABHA, UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_
 import { IMPROVEMENTS, has, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
 import { sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending, studied, dropAll } from './vidya.js';
 import { realmsOf, mayTrain, barred } from './kingdoms.js';
+import { ride } from './scout.js';
 import { serve } from './fortworks.js';
 import { MISSIONS } from './campaigns.js';
 import { LOT, stall, deal, settle, priceOf } from './market.js';
@@ -31,6 +32,7 @@ const TREES = [0, 4, 9, 13, 2, 0, 4, 9, 13, 2, 3];
 
 const TOWN = 34; // so far from the hall reaches the town that idle soldiers guard in an open match
 const LEASH = 4, ROAM = 10, STEP = 6; // steps a leader of the player goes from his place by himself; and his men, in a battle: whoever has no order goes no further after an enemy, and then back
+export const WALK = 0.8; // everybody on land goes a little slower than the figures in js/data.js say (the owner's wish, 27 December: calmer steps); boats, carts and heavy engines as they were
 export class Game {
   static wide = 0.68; // men stand closer than when the reach of cannon balls and elephants (`splash`) was measured: the reach shrinks with it, so that a blow still meets as many of them
   static room = 0.72; // how far soldiers of one side stand apart, in parts of the sum of their `space` (js/data.js): shoulder to shoulder, as the owner wishes
@@ -386,7 +388,7 @@ export class Game {
       this.pathTo(u, { x: s.x, y: s.y });
     });
   }
-  quick(u) { return u.def.speed * stride(this.players[u.owner], u.def); } // on open ground, with what has been studied (js/vidya.js)
+  quick(u) { return u.def.speed * stride(this.players[u.owner], u.def) * (u.def.boat || u.def.speed < 1.4 ? 1 : WALK); } // on open ground, with what has been studied (js/vidya.js)
   speedOf(u) { return (u.order && u.order.pace) || this.quick(u); }
   // The orders of js/orders.js: a march in formation, the formation itself, guarding, a patrol, the pace of a march, lying in wait. Only the player's hand gives them; battles and the computer use cmdMove as ever.
   cmdMarch(units, x, y, opt) { return orders.march(this, units, x, y, opt); }
@@ -629,7 +631,7 @@ export class Game {
     return null;
   }
   // what this building can train in its owner's age
-  trains(b) { if (this.mission && this.mission.raises && !this.mission.notrain) return (this.mission.raises[b.type] || []).filter((t) => UNITS[t]); return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && (UNITS[t].age || 1) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
+  trains(b) { if (this.mission && this.mission.raises && !this.mission.notrain) { const own = (this.mission.raises[b.type] || []).filter((t) => UNITS[t]); return b.type === 'stable' && own.length && !own.includes('scout') ? ['scout', ...own] : own; /* every stable has scouts */ } return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && (UNITS[t].age || 1) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
   // The nearest enemy round whom there is still room: about three men on foot can get at one, four at an elephant. So a fight spreads out into a line.
   // Only in open matches: the battles are balanced without it.
   freeFoe(u, far) {
@@ -753,7 +755,7 @@ export class Game {
     this.watchT = (this.watchT || 0) - dt;
     if (this.watchT <= 0) { this.watchT = 0.5; this.lookouts(); }
     this.checkT -= dt;
-    if (this.checkT <= 0) { this.checkT = 1; this.checkVictory(); }
+    if (this.checkT <= 0) { this.checkT = 1; ride(this); this.checkVictory(); }
   }
 
   setAnim(u, a) { if (u.anim !== a) { u.anim = a; u.animT = 0; } }
@@ -764,7 +766,7 @@ export class Game {
   }
   lookTo(u, dir) { if (u.def.boat) u.bound = dir; else u.dir = dir; } // a boat needs its time to come round
   pathTo(u, goal) {
-    u.goal = goal; u.place = null;
+    u.goal = goal; u.place = null; this.map.now = this.time;
     u.path = this.map.findPath(u.x, u.y, goal, via(u));
     u.pathI = 0;
     u.short = !this.map.reached; // the way ends before the goal
@@ -969,15 +971,16 @@ export class Game {
         }
       }
       this.pathTo(u, goal);
-      if (u.short) {
-        const end = u.path[u.path.length - 1] || u;
+      const end = u.path[u.path.length - 1] || u; if (u.short || (t.def.boat && Math.hypot(end.x - u.x, end.y - u.y) < 0.6)) { // no way in, or he stands on the bank as near to the boat as he can come
         if (Math.hypot(end.x - t.x, end.y - t.y) - (t.size || 0) / 2 > far) {
           if (this.breach(u, o, goal)) return;
           if (o.auto) { u.order = null; u.path = null; u.scanT = 3; return; } // out of reach: let him be
+          if (o.resume && t.def.boat) { u.order = o.resume; u.path = null; u.scanT = 3; return; } // a boat that has left the bank: on with the march
           u.repathT = 2.5;
         }
       }
     }
+    if ((u.short || t.def.boat) && u.path && u.pathI >= u.path.length && !(o.hold > 0)) { this.setAnim(u, 'idle'); this.face(u, t.x - u.x, t.y - u.y); return; } // nobody walks on the spot at the end of his way
     this.walk(u, dt, goal);
   }
 
@@ -1249,6 +1252,7 @@ export class Game {
       else if (more) this.cmdGather([u], more);
       else if (t && !t.dead && (t.res || t.kind === 'beast') && type === 'villager') this.cmdGather([u], t);
       else if (type === 'villager' || b.owner || this.mission) this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager' && !(b.owner === 0 && this.task?.village?.t0 === null)); // while the village is built new men only walk to the gathering point: they must not begin the battle
+      if (b.rally.auto && u.order) u.order.own = 1; // a gathering point that the battle has set is no order of the player
       else { const s = this.placeInRow(u, b.rally.x, b.rally.y); this.cmdMove([u], s.x, s.y, true); }
     } else if (!b.owner && !this.mission && type !== 'villager') { // nobody has said where: on the nearest open ground, one beside the other
       const y = this.yardOf(b), s = y && this.placeInRow(u, y.x, y.y, y); if (s) { this.cmdMove([u], s.x, s.y, false); u.order.look = 1; }
@@ -1389,6 +1393,7 @@ export class Game {
   carry(u) {
     if (u.dead) return; u.dead = true; u.hp = 0; this.players[u.owner].pop -= u.def.pop;
     for (const l of this.task?.leaders || []) if (l.id === u.id) { l.now = 0; l.out = 1; }
+    if (this.task && u.owner === 1) (this.task.hauled ||= []).push(u.type); // js/missions/foecamp.js
     this.events.push({ type: 'carried', x: u.x, y: u.y, owner: u.owner, name: u.def.name });
   }
   kill(e, by = -1) { // by: the side whose doing it is

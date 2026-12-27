@@ -208,7 +208,7 @@ export const hinduvat = {
     // Ulugh Khan is not driven off as long as his men stand before his tents; and before the end his last guard comes out
     const tents = all.filter((u) => !u.trap && !u.fled && !u.def.hero && far(u, ULUGH) < 24).length; if (last) T.host = Math.max(T.host || 0, tents);
     if (last && !T.guard && tents <= T.host * 0.5) { T.guard = g.time; for (const [type, n] of Object.entries(ROUND_HIM)) for (const u of put(g, type, 1, ULUGH.x - 6, ULUGH.y - 5, many(g, n), 6)) { u.camp = 1; u.post = { x: ULUGH.x + (u.id % 5) - 2, y: ULUGH.y + (u.id % 4) - 1 }; } T.host = all.filter((u) => u.camp && !u.fled).length; say(g, 'Ulugh Khan calls his last guard round his tent. Fall on them from all sides!', true); ping(g, ULUGH); }
-    if (khan && !T.won && (!last || !T.guard || g.time < T.guard + 3 || tents > 8) && (khan.fled || khan.hp < khan.maxHp * 0.6)) khan.fled = false, khan.hp = Math.max(khan.hp, khan.maxHp * 0.6);
+    T.firm = khan && !T.won && (!last || !T.guard || g.time < T.guard + 3 || tents > 8) ? 1 : 0; if (T.firm && (khan.fled || khan.hp < khan.maxHp * 0.6)) { khan.fled = false; khan.hp = Math.max(khan.hp, khan.maxHp * 0.6); if (last && !T.told) { T.told = 1; say(g, 'Ulugh Khan will not give way while his men stand. Beat them first.', true, khan); } }
     if (T.call && g.time > T.call) { T.call = 0; say(g, 'Now! Down from all sides at once.'); ping(g, ULUGH); }
     if (T.s === 'run' && g.time > T.t0 + REST + (below.length > 2 ? 20 : 0)) { T.s = 'wait'; T.t = g.time; }
     // the trap: fresh riders in the side valleys, for whoever comes down too early
@@ -221,7 +221,7 @@ export const hinduvat = {
     const go = (u, p, slack, attack) => { if (far(u, p) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - p.x, u.order.y - p.y) > 4)) && --ways >= 0) g.cmdMove([u], p.x, p.y, attack); };
     for (const u of all) {
       const near = own.some((o) => far(o, u) < 7);
-      if (u.camp) { const d = last && u.type !== 'ulughkhan' ? tired(u.type) : UNITS[u.type]; if (u.def !== d) u.def = d; if (u.fled) { if (far(u, ULUGH) > 22 || u.x - O < -12) leave(g, u); else go(u, spot(-6, 32), 3, false); } else if (own.some((o) => far(o, u) < 11)) hunt(g, [u]); else if (!u.order && far(u, u.post) > 2) g.cmdMove([u], u.post.x, u.post.y, false); continue; }
+      if (u.camp) { const d = last && u.type !== 'ulughkhan' ? tired(u.type) : UNITS[u.type]; if (u.def !== d) u.def = d; if (u.fled) { if (far(u, ULUGH) > 22 || u.x - O < -12) leave(g, u); else go(u, spot(-6, 32), 3, false); } else if (u === khan && T.firm && (far(u, ULUGH) > 7 || !own.some((o) => far(o, u) < 6))) { if (far(u, u.post) > 3 && (!u.order || u.order.t !== 'move')) g.cmdMove([u], u.post.x, u.post.y, false); } /* as long as nobody can drive him off he stays among his tents */ else if (own.some((o) => far(o, u) < 11)) hunt(g, [u]); else if (!u.order && far(u, u.post) > 2) g.cmdMove([u], u.post.x, u.post.y, false); continue; }
       if (u.trap) { if (below.length) { if (near) hunt(g, [u]); else go(u, below.reduce((b, o) => (!b || far(o, u) < far(b, u) ? o : b), null), 2, true); } else if (far(u, DEAD) < 8) leave(g, u); else go(u, DEAD, 5, false); continue; }
       if (u.fled || T.s === 'run' || last) { // on the low ground they wait and breathe; at the end what is left crawls home and stands before the tents
         if (last) { u.fled = false; const d = tired(u.type); if (u.def !== d) u.def = d; if (own.some((o) => far(o, u) < 8)) hunt(g, [u]); else go(u, { x: ULUGH.x + 7, y: ULUGH.y + (u.id % 9) - 4 }, 4, false); continue; }
@@ -242,12 +242,12 @@ export const hinduvat = {
     if (!khan || khan.fled) { if (!T.won) for (const u of all) { u.fled = true; u.order = null; } T.won = (T.won || 0) + dt; if (T.won <= dt) say(g, 'Ulugh Khan is leaving. His tents are still standing.'); if (T.won > 5) return done('won', 'victory'); }
   },
 
-  rings: (g) => (g.task.s === 'worn' ? [] : HEIGHTS.map(([p, r]) => ({ x: p.x, y: p.y, r }))),
+  rings: (g) => (g.task.s === 'worn' ? [{ x: ULUGH.x, y: ULUGH.y, r: 9, bad: true, name: 'Ulugh Khan' }] : HEIGHTS.map(([p, r]) => ({ x: p.x, y: p.y, r }))),
 
   tasks(g) {
     const T = g.task, khan = mine(g, 1, 'ulughkhan')[0], out = [];
     if (T.alone > 0) out.push({ text: `They hold the pass: ${Math.ceil(HELD - T.alone)}`, bad: true });
-    out.push(T.s === 'worn' ? `${T.guard ? `Drive Ulugh Khan out of his camp${health(khan)}` : 'Beat the men before his tents'}, before fresh riders come in ${clock(Math.max(0, T.t0 + PATIENCE - g.time))}` : T.s === 'up' ? { text: T.wave > 3 ? 'Hold the pass against the fresh army' : `Hold the pass: attack ${T.wave} of 3`, bad: true } : T.s === 'run' ? 'They run. Stay on the height!' : `Hold the pass: attack ${T.wave + 1} of 3 is coming`);
+    out.push(T.s === 'worn' ? `${T.guard && !T.firm ? `Drive Ulugh Khan out of his camp${health(khan)}` : `Beat the men at his tents (${soldiers(g, 1).filter((u) => !u.trap && !u.def.hero && far(u, ULUGH) < 24).length} left)`}, before fresh riders come in ${clock(Math.max(0, T.t0 + PATIENCE - g.time))}` : T.s === 'up' ? { text: T.wave > 3 ? 'Hold the pass against the fresh army' : `Hold the pass: attack ${T.wave} of 3`, bad: true } : T.s === 'run' ? 'They run. Stay on the height!' : `Hold the pass: attack ${T.wave + 1} of 3 is coming`);
     out.push(`Keep Muhammad Shah safe${health(mine(g, 0, 'muhammadshah')[0])}`, `Keep Prince Virama, the king’s brother, safe${health(mine(g, 0, 'virama')[0])}`); return out;
   },
 

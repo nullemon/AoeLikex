@@ -4,6 +4,11 @@ The owner's rule (26 December 2026): every campaign battle starts with some reso
 then marches to the goal. Villagers found on the map join. Where the story needs it a small army stands at the start, but building and gathering still matter.
 The reason: six battles could be won without one order. **Doing nothing must never win, on any level.**
 
+**27 December, the owner's newer rules.** Every battle begins with a village, the king and his guard. There are 15 to 40 minutes to build (15 on Hard, 20 on Medium, 28 on Easy), and the
+time left stands at the top of the screen; the button begins the battle earlier. The enemy has a home too: a main house, houses, eight workers and a guard (`js/missions/foecamp.js`, entry
+`village.camp`). A battle is won as it is written, or when the leader of the enemy is badly wounded, or when the main house has fallen and its guard is beaten: then the enemy gives up.
+Halfway through the time of building the scouts find that camp. The rain of a battle never begins with the first minute. Every map has at least 52,000 tiles.
+
 ## One mechanism: `village: { ... }` on the battle
 
 A battle keeps its own file as it is and gets one more entry. `js/missions/village.js` (`settle`, asked by `js/game.js` for every battle) does the rest:
@@ -18,7 +23,7 @@ A battle keeps its own file as it is and gets one more entry. `js/missions/villa
 | Later help of the battle's own | `gift`: the same share for men its script brings. 1 where a second army takes over (Umrani) | 0.7 |
 | Villagers who join | `folk: [[x, y, n]]`: nobody can harm or choose them; they join when the player's people come within 6 tiles | three and two, behind the army |
 | Food, stone, gold beside the hall | `nodes` | 16 fruit groves, 4 gold, 3 stone; none where the land has a `base`. Trees are never added |
-| Time of grace | `grace` (Medium), seconds until the battle begins by itself. The walk from the town to the field is added by itself (`field: [x, y]`, else the middle of the guard) | 360 |
+| Time of grace | `grace` (Medium), seconds until the battle begins by itself; less than the default is not taken. The walk from the town to the field is added by itself (`field: [x, y]`, else the middle of the guard) | 1200 |
 | Enemy | `foes`: times the soldiers the battle was written with; leaders come once | 1 |
 | What is trained | `raises: { barracks: [...], stable: [...] }` | what the age trains |
 | Room | `most`; room for 20 more than stand there at first, then houses are needed | 100 |
@@ -88,3 +93,9 @@ A sentence that no longer fits and has a recording is listed in `village_spoken.
 - On Kolhapur the least number of riders was 14 of 53 and is 9 now: new riders come out of the stable all the time.
 
 The slow hand in tests/village.mjs plays the first good plan; `SLOW` in a *_play.mjs names another one for it, and `folk: false` in withVillage() is for a fort where nobody gathers (chittor).
+
+## The stores of the enemy, scouts (27 December, later)
+- The enemy's camp has goods in store: 3, 6 or 10 new guards (Easy, Medium, Hard). Its workers bring in more. When the workers are gone he trains on until the store is empty.
+- The camp is beaten when its main house has fallen AND nobody of the camp is left, neither guard nor worker. His king carried away, or the battle's own goal, ends the battle as before.
+- Every stable of the player trains scouts, also in campaigns (js/scout.js). Button Auto (key R): he explores by himself and comes home.
+- Music: calm while the village is built, the enemy's drums in the last minute, strong music for the first 75 seconds of the battle.

@@ -97,6 +97,12 @@ export const UNITS = {
     brief: 'Fast raider. Runs down archers.',
     desc: 'Fast raider. Runs down archers and the men at the engines.',
   },
+  scout: {
+    name: 'Scout', hp: 60, atk: 4, range: 0.6, cooldown: 1.6, speed: 4.3, los: 11, pop: 1, scouts: true,
+    cls: 'cav', cost: { food: 60 }, time: 14, radius: 0.36, space: 0.60, bonus: { villager: 1.2 },
+    brief: 'Sees far and rides fast. No fighter.',
+    desc: 'Sees farther than anybody and rides fast, but he is no fighter. He can explore the land by himself.',
+  },
   chariot: {
     name: 'War Chariot', hp: 95, atk: 8, range: 4.5, cooldown: 1.8, speed: 3.4, los: 7, pop: 2,
     cls: 'chariot', until: 2, /* its last age: chariots had left the battlefield before the forts */ cost: { food: 60, wood: 70, iron: 30 }, time: 24, radius: 0.46, space: 0.95, projectile: 'arrow',
@@ -1377,7 +1383,7 @@ export const BUILDINGS = {
   },
   stable: {
     name: 'Stable', size: 3, hp: 700, cost: { wood: 180, stone: 50 }, time: 40, los: 5, armor: 2,
-    trains: ['horseman', 'chariot', 'rajput', 'savar'],
+    trains: ['scout', 'horseman', 'chariot', 'rajput', 'savar'],
     brief: 'Trains horsemen, and chariots in the early ages.',
     desc: 'Trains horsemen, and war chariots before the Kila Age.',
   },

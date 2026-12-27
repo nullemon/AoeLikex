@@ -30,9 +30,10 @@ export const clear = (g, away) => { // open ground where the battle needs it
 export const mend = (g) => { // heroes of the player recover when left alone
   for (const u of g.ents) if (u.def.hero && !u.dead && u.owner === 0 && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + 2);
 };
-export const mine = (g, o, type) => g.ents.filter((e) => !e.dead && e.kind === 'unit' && e.owner === o && (!type || e.type === type));
+export const mine = (g, o, type) => g.ents.filter((e) => !e.dead && !e.base && e.kind === 'unit' && e.owner === o && (!type || e.type === type)); // base: the people of the enemy's camp (js/missions/foecamp.js), whom no battle counts
 export const clock = (s) => (s < 0 ? '0:00' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
 // Has the player ever given his men an order? Men who fight by themselves do not count (order.auto), nor villagers, nor those whom the battle itself sends about (late). Some battles are not won before.
+// A battle that uses this asks it at the top of judge(g), in every step from the beginning: an order that has been carried out is not seen any more.
 export const led = (g) => (g.task.led ||= mine(g, 0).some((u) => u.order && !u.order.auto && !u.order.own && !u.late && !u.fled && u.type !== 'villager') ? 1 : 0);
 export const say = (g, text, bad, at) => g.events.push({ type: 'say', text, bad, x: at?.x, y: at?.y }); // at: the place it speaks of; a click on the message or the space key leads there
 export const lives = (u) => u && !u.dead && !u.fled;
@@ -183,7 +184,7 @@ export function hero(g, type, name, soft) {
 }
 // What can lose the battle, in few words, for risks(g) of a battle: the phone shows these under its first task. more: tasks(g) does not say it, so the computer shows it too. bad: near now
 export const alive = (name, u) => u && { text: `${name} ${Math.ceil((u.def.hero ? strength(u) : u.hp / u.maxHp) * 100)}%`, bad: (u.def.hero ? strength(u) : u.hp / u.maxHp) < 0.6 };
-export const atLeast = (n, least, more) => ({ text: `Men left: ${n}. At least ${least} must stay`, bad: n < least * 1.4, more });
+export const atLeast = (n, least, more) => ({ text: `Men left: ${n}. At least ${least} must live`, bad: n < least * 1.4, more });
 export const until = (name, t, more) => ({ text: `${name} ${clock(Math.max(0, t))}`, bad: t < 60, more });
 export const health = (u) => (u ? ` (${Math.ceil((u.def.hero ? strength(u) : u.hp / u.maxHp) * 100)}%)` : '');
 

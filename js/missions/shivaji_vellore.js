@@ -62,7 +62,7 @@ export const vellore = {
     // ---- the two forts on the hills, and the guns in them
     let guns = 0; HILLS.forEach((h, k) => {
       const n = works(g, h, true).length, C = us.filter((u) => u.type === 'cannon' && far(u, h) < TOP && (!u.order || u.order.t === 'wait')).length; if (n) once('tower' + k, k ? 'The first tower on Gojra stands. They have seen it too.' : 'The first tower on Sajra stands. They have seen it too.');
-      if (C && n < TOWERS) once('bare' + k, 'The gun needs three towers around it before it can fire.'); const was = T.guns[k]; T.guns[k] = n >= TOWERS ? Math.min(GUNS, C) : 0; guns += T.guns[k]; if (!was && T.guns[k]) once('gun' + k, k ? 'Gojra has its first gun. Now we can see into the fort.' : 'Sajra has its first gun. Fire at their storehouses!');
+      if (C && n < TOWERS) once('bare' + k, 'The gun needs three towers around it before it can fire.'); const was = T.guns[k]; T.guns[k] = n >= TOWERS ? Math.min(GUNS, C) : 0; guns += T.guns[k]; if (!was && T.guns[k]) once('gun' + k, k ? 'Gojra has its first gun. Now we can see into the fort.' : 'Sajra has its first gun. It fires at their storehouses by itself: leave it on the hill.');
     });
     const day = !dark(g.time); for (const id in T.sites ||= {}) { const e = g.byId.get(+id); if (e && !e.dead) { if (e.built) delete T.sites[id]; continue; } delete T.sites[id]; if (day) { for (const k in UNDER) R[k] += UNDER[k]; if (!(g.time < T.broke + 25)) { T.broke = g.time; say(g, 'By day they shoot at whoever builds on the hills. Build by night! The wood and stone were saved.', true, HILLS[T.guns[0] ? 1 : 0]); } } } // what falls while it is being built costs only the time
     for (const h of HILLS) for (const e of works(g, h, false)) { T.sites[e.id] = 1; if (day) once('dawn', 'It is day: they can see the building place on the hill, and fire at it.', true); }
@@ -104,7 +104,7 @@ export const vellore = {
     out.push({ text: `Strength of Vellore: ${Math.ceil(100 * T.left)}%`, bar: T.left }, round < DAY ? `Night in ${clock(DAY - round)}. Towers are built by night` : { text: `Light in ${clock(DAY + NIGHT - round)}: build the towers now`, bad: true }, { text: 'Narahari Rudra', bar: N ? N.hp / N.maxHp : 0 }); return out;
   },
   risks: (g) => [alive('Narahari Rudra', mine(g, 0, 'narahari')[0]), g.players[0].res.food < 80 && { text: 'The grain is running out', bad: true }],
-  rings: (g) => (g.task.won ? [] : HILLS.map((h, k) => ({ x: h.x, y: h.y, r: TOP, bad: !g.task.guns[k] }))),
+  rings: (g) => (g.task.won ? [] : HILLS.map((h, k) => ({ x: h.x, y: h.y, r: TOP, bad: !g.task.guns[k], name: k ? 'Gojra' : 'Sajra' }))),
 
   ending(g) {
     const T = g.task; if (g.over === 'victory') return ['Vellore gave up', "Abdullah Khan gave up the fort, and the gate over the deep water opened. Narahari Rudra had waited longer than the fort could hold out."];

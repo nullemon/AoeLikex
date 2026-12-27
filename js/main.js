@@ -137,12 +137,13 @@ const app = {
     if (town) this.renderer.centerOn(town.x, town.y);
     if (town && choose && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
   },
-  nextIdle(all) { // all, or a second press soon after the first: everybody without work
+  nextIdle(all) { // all: everybody without work. A second press directly after the first (js/ui.js forgets the first when anything else is pressed): all who wait near the first one
     const idle = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type === 'villager' && !e.order && !e.dead);
     if (!idle.length) { this.ui.toast('No idle villagers'); return; }
-    const now = performance.now(), again = !all && now - (this.idleAt || -1e9) < 2500; this.idleAt = again ? -1e9 : now;
-    if ((all || again) && idle.length > 1) { this.input.setSelection(idle); this.ui.toast(`All ${idle.length} idle villagers are chosen`); return; }
-    const u = idle[this.idleIndex++ % idle.length], R = this.renderer, [x, y] = R.project(u.x, u.y);
+    const now = performance.now(), first = !all && this.idleAt && now - this.idleAt.t < 3000 && idle.find((e) => e.id === this.idleAt.id), off = (e) => Math.hypot(e.x - first.x, e.y - first.y); this.idleAt = null;
+    const some = first ? idle.filter((e) => off(e) < 16).sort((a, b) => off(a) - off(b)).slice(0, MOST) : idle.slice(0, MOST);
+    if ((all || first) && some.length > 1) { this.input.setSelection(some); this.ui.toast(some.length < idle.length ? `${some.length} idle villagers are chosen. ${idle.length - some.length} more wait${idle.length - some.length > 1 ? '' : 's'} elsewhere.` : `All ${idle.length} idle villagers are chosen`); return; }
+    const u = idle[this.idleIndex++ % idle.length], R = this.renderer, [x, y] = R.project(u.x, u.y); this.idleAt = { t: now, id: u.id };
     this.input.setSelection([u]);
     if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
   },
@@ -151,8 +152,8 @@ const app = {
     const chief = this.game.ents.find((e) => !e.dead && this.game.ruler(e));
     if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
     if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = this.game.task.leaders.find((l) => l.id === chief.id).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
-    // More than can go at once: each press takes the next, the nearest first, until all had their turn or six seconds have gone by: whoever comes back later wants the nearest again.
-    const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 6000 ? army.filter((e) => !r.had.has(e.id)) : army;
+    // More than can go at once: each press takes the next, the nearest first, until all had their turn. Only directly after each other: after ten seconds, or when anything else was pressed (js/ui.js), it begins again with the nearest.
+    const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 10000 ? army.filter((e) => !r.had.has(e.id)) : army;
     const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
     const part = this.input.few(rest, false, true); for (const e of part) had.add(e.id); this.round = { game: this.game, t: now, had };
     if (part.length < army.length) this.ui.toast(`${part.length} of ${army.length} soldiers are chosen. At most ${MOST} can go at once. Press Army again for the others.`, 'bad', 7000);
@@ -279,7 +280,7 @@ const app = {
         case 'noroom': if (ev.owner === 0) this.ui.toast(ev.what ? `No more room inside the ${ev.what}` : 'No more room inside the building'); break;
         case 'idles': break; // js/tidings.js
         // a battle that marks a place together with its words (ping, a wave that lands) gives the message its "Show me"
-        case 'say': { const next = ev.x === undefined && list.slice(n + 1).find((q) => q.type === 'say' || q.type === 'land'), at = ev.x !== undefined ? [ev.x, ev.y] : ev.at || (next && next.type === 'land' ? [next.x, next.y] : null); this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000, at); if (ev.x !== undefined) this.trouble = at; } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
+        case 'say': { const open = (q) => q && q.type === 'land' && !q.told, next = ev.x === undefined && !ev.at && (open(list[n - 1]) ? list[n - 1] : list.slice(n + 1).find((q) => q.type === 'say' || q.type === 'land')), mark = open(next) ? next : null, at = ev.x !== undefined ? [ev.x, ev.y] : ev.at || (mark ? [mark.x, mark.y] : null); if (mark) mark.told = 1; /* the place may be marked just before the words or just after them */ this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000, at); if (ev.x !== undefined) this.trouble = at; } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
         case 'horn': setTimeout(() => { if (this.game === g && !this.paused) a.play('tutari', ev.x, ev.y, 1, ev.call % 4); }, ev.wait * 1000); break; // a trumpeter on his spot
         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;

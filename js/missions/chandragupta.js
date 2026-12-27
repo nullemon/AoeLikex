@@ -154,7 +154,7 @@ export const hotdish = {
     if (T.safe + left < T.need || (!left && !both)) return done('men', 'defeat');
   },
 
-  rings: (g) => [...WOODS.map((w) => ({ x: w.x, y: w.y, r: WOOD })), ...ROADS.map((r) => ({ x: r.end.x, y: r.end.y, r: 4 }))],
+  rings: (g) => [...WOODS.map((w) => ({ x: w.x, y: w.y, r: WOOD, ...(g.time < STARTS[g.difficulty] + 40 && ROADS.some((q) => q.woods[0] === w) ? { name: 'First wood' } : {}) })), ...ROADS.map((r) => ({ x: r.end.x, y: r.end.y, r: 4, name: 'The hills' }))],
 
   tasks(g) {
     const T = g.task, us = soldiers(g, 0), K = mine(g, 0, 'chanakya')[0]; if (!T.back) { const n = soldiers(g, 1).filter((u) => u.van).length; return [T.van ? { text: `Beat their vanguard: ${n} still fight`, bar: 1 - n / Math.max(1, T.vans) } : 'Stand together before the gates', `Your men: ${us.length}`, 'Keep Chandragupta Maurya safe']; }
@@ -189,8 +189,8 @@ export const VILLAGES = [
 ].map((v) => ({ ...v, at: spot(...v.at) }));
 const WALLS = { x0: 21, y0: 0, x1: 58, y1: 12, gate: 37 }, GATE = spot(WALLS.gate + 2, 15.5), POST = spot(38, 21), PALACE = spot(39.5, 7.5);
 export const CAMP = spot(56, 74); export { PALACE, POST };
-const REST = { easy: 330, standard: 250, hard: 220 }, RAID = { easy: 72, standard: 66, hard: 54 }, TALKS = { easy: 16, standard: 30, hard: 34 }, EATS = 0.55, CART = 5, NEAR = 7.5; // how long he lets you be when nothing happens (counted from the last village); seconds between two of his troops; how long you talk with a village before it turns; bread a second; bread in a cart; how far a village reaches
-const TRUST = { easy: 6, standard: 5, hard: 4 }; // so many villages may be lost again before nobody opens the door to you
+const REST = { easy: 330, standard: 250, hard: 220 }, RAID = { easy: 72, standard: 66, hard: 64 }, TALKS = { easy: 16, standard: 30, hard: 30 }, EATS = 0.55, CART = 5, NEAR = 7.5; // how long he lets you be when nothing happens (counted from the last village); seconds between two of his troops; how long you talk with a village before it turns; bread a second; bread in a cart; how far a village reaches
+const TRUST = { easy: 6, standard: 5, hard: 5 }; // so many villages may be lost again before nobody opens the door to you
 const small = (name) => name.replace(/^[A-Z]/, (c) => c.toLowerCase()), aimOf = (T) => T.v.map((v, i) => i).filter((i) => T.v[i].mine).sort((a, b) => far(VILLAGES[a].at, POST) - far(VILLAGES[b].at, POST))[0]; // where the whole army goes
 const flag = (g, v, owner) => { for (const b of g.ents) if (b.kind === 'building' && !b.dead && b.type === 'house' && b.owner !== owner && far(b, v.at) < 10) { g.stand(b, false); b.owner = owner; g.stand(b, true); } }; // the houses show whose village it is
 const hutsAt = [[-5, -4], [-1, -6], [4, -5], [5, 2], [-6, 2], [1, 5]];
@@ -261,7 +261,7 @@ export const pataliputra = {
     // ---- Bhaddasala: hunger thins his army; troops of it go for the village with fewest guards; at last he comes out with everything
     if (!T.won) {
       T.bread = Math.max(0, T.bread - EATS); const full = Math.round(T.first * (0.4 + 0.6 * Math.min(1, T.bread / 60)));
-      if (!T.out && host.length < full && Math.round(g.time) % { easy: 9, standard: 9, hard: 5 }[lvl] === 0) for (const u of station(put(g, ['spearman', 'swordsman', 'archer'][Math.round(g.time / 4) % 3], 1, POST.x + (Math.round(g.time) % 17) - 8, POST.y - 1))) u.host = 1; // as long as there is bread, others come for those who fell
+      if (!T.out && host.length < full && Math.round(g.time) % { easy: 9, standard: 9, hard: 7 }[lvl] === 0) for (const u of station(put(g, ['spearman', 'swordsman', 'archer'][Math.round(g.time / 4) % 3], 1, POST.x + (Math.round(g.time) % 17) - 8, POST.y - 1))) u.host = 1; // as long as there is bread, others come for those who fell
       if (T.bread < 60) {
         const may = Math.round(T.first * (0.4 + 0.6 * T.bread / 60)), at = host.filter((u) => !u.def.hero && !u.raid && u.type !== 'elephant'); if (host.length > may && at.length && !us.some((u) => far(u, at[at.length - 1]) < 10)) { leave(g, at[at.length - 1]); once('hunger', 'Soldiers are leaving the city by night. They are hungry.', POST); }
       }

@@ -11,7 +11,7 @@ import * as gupta from '../../js/missions/samudragupta.js';
 import { withVillage } from './village_play.mjs';
 export const GOOD = { threekings: ['meet'], uncle: ['feed'], narmada: ['watch'], vatapi: ['hold'] }, BAD = { threekings: ['wait', 'late', 'bare', 'idle'], uncle: ['alone', 'sit', 'rush', 'idle'], narmada: ['chase', 'first', 'river', 'split', 'one', 'idle'], vatapi: ['road', 'sleep', 'town', 'plain', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
+export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 6) g.cmdMove([u], to.x, to.y, false); };

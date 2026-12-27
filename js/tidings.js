@@ -34,7 +34,7 @@ export class Tidings {
   // The goal of an open match, where a battle shows its goals.
   goal(g) {
     const all = foes(g), foe = called(all), friends = pals(g), left = all.flatMap((o) => strong(g, o)), few = g.stats[0].razed > 0 && (left.length <= 5 || (left.every((e) => e.told) && !left.some((e) => e.type === 'town')));
-    return { title: 'The goal', lines: [proper(`Destroy all buildings of ${foe}.`), few ? `${left.length} ${left.length === 1 ? 'is' : 'are'} left.` : 'Fields, walls and watchtowers do not count.', ...(friends ? [proper(friends)] : []), ...((where) => (where ? [proper(where)] : []))(lies(g))] };
+    return { title: 'The goal', lines: [proper(`Destroy all buildings of ${foe}, or leave nobody to fight for ${all.length > 1 ? 'them' : 'it'}.`), few ? `${left.length} ${left.length === 1 ? 'is' : 'are'} left.` : 'Fields, walls and watchtowers do not count.', ...(friends ? [proper(friends)] : []), ...((where) => (where ? [proper(where)] : []))(lies(g))] };
   }
   // The first words of an open match: the goal, and then the first step.
   first(g, touch) {

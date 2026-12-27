@@ -17,15 +17,15 @@ const chance = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b
 // A list of moments [seconds, cloud, wind, rain, storm]; between them everything changes evenly.
 export class Sky {
   constructor(seed, kind = 'open') {
-    this.kind = kind; this.rnd = mulberry32((seed ^ 0x3a1f77) >>> 0); this.keys = [[0, 0.22, 0.18, 0, 0]]; this.n = 0; this.at0 = 0; this.back();
+    this.kind = kind; this.rnd = mulberry32((seed ^ 0x3a1f77) >>> 0); if (kind === 'fair' && this.rnd() < 0.5) this.kind = 'open'; /* every second fair day brings a rain after all, sooner or later */ this.keys = [[0, 0.22, 0.18, 0, 0]]; this.n = 0; this.at0 = 0; this.back();
   }
   any(a, b) { return a + this.rnd() * (b - a); }
   add(dt, cloud, wind, rain = 0, storm = 0) { this.keys.push([this.keys[this.keys.length - 1][0] + dt, cloud, wind, rain, storm]); }
-  // One more turn of the weather: a dry time of 13 to 27 minutes (the first is shorter), then a rain of 15 to 30, that breathes: drizzle, steady rain, heavy showers, now
+  // One more turn of the weather: a dry time of 13 to 27 minutes (the first is of any length from 4 to 33, never the same: the owner's wish, no rain when a battle has only begun), then a rain of 15 to 30, that breathes: drizzle, steady rain, heavy showers, now
   // and then the heart of a storm. Nothing begins or ends at once. In the monsoon chapters it rains nearly all the time.
   spell() {
-    const a = (p, q) => this.any(p, q), first = this.n++ === 0, wet = this.kind === 'monsoon';
-    for (let left = 60 * (wet ? (first ? 0.6 : a(2, 4)) : first ? a(4, 11) : a(12, 25)); left > 0;) {
+    const a = (p, q) => this.any(p, q), first = this.n++ === 0, wet = this.kind === 'monsoon', open = first && [[4, 7], [8, 12], [12, 17], [24, 33]][Math.floor(this.rnd() * (wet ? 3 : 4))];
+    for (let left = 60 * (first ? a(...open) : wet ? a(2, 4) : a(12, 25)); left > 0;) {
       const d = Math.min(left, a(45, 110)); left -= d;
       if (!wet && this.rnd() < 0.16) this.add(d, a(0.62, 0.82), a(0.35, 0.55)); else this.add(d, wet ? a(0.45, 0.75) : a(0.12, 0.42), a(0.10, 0.34)); // sometimes clouds pass and it stays dry
     }

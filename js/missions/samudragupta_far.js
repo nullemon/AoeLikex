@@ -22,7 +22,7 @@ export const KINGS = [
   { name: 'King of the Long Valley', at: [45, 102], men: [49.5, 94.5], folk: { spearman: 18, archer: 16, swordsman: 16, elephant: 3 }, desc: 'The oldest of the forest kings. The others go to him when they need advice. His name is not written anywhere.' },
 ].map((q) => ({ ...q, at: spot(...q.at), men: spot(...q.men), path: q.path && spot(...q.path) }));
 export const KHOH = spot(86, 27), GREAT = 4;
-const GRAIN = { easy: 260, standard: 235, hard: 135 }, BRINGS = 48, SPARE = { easy: 0.4, standard: 0.5, hard: 0.5 }; // seconds the grain lasts; what every king brings; so many of his men must live: on Hard he is lost with fewer, on Easy and Medium he yields then, but brings less grain (the men of the Samrat do not strike them: spared, js/game.js)
+const GRAIN = { easy: 345, standard: 315, hard: 180 }, BRINGS = 60, SPARE = { easy: 0.4, standard: 0.5, hard: 0.5 }; // seconds the grain lasts; what every king brings; so many of his men must live: on Hard he is lost with fewer, on Easy and Medium he yields then, but brings less grain (the men of the Samrat do not strike them: spared, js/game.js)
 const LEFT = { easy: 0.6, standard: 0.5, hard: 0.4 }; // the great king can be wounded when no more of his men are left
 const count = (g, k) => mine(g, 1).filter((u) => u.k === k && !u.lord && !u.fled).length;
 
@@ -56,7 +56,7 @@ export const forestkings = {
     if (T.won) { if (g.time > T.won + 9) done('won', 'victory'); return; }
     if (!S) return done('king', 'defeat');
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'Five valleys, five kings. The rings show the back paths. The one to the King of the Southern Wood is near.', false, KINGS[3].path); ping(g, KINGS[3].path); }
-    if (T.said === 1 && g.time > 14) { T.said = 2; say(g, 'When the grain is gone, the army must go home. Every king who joins us brings grain and men.'); }
+    if (T.said === 1 && g.time > 14) { T.said = 2; say(g, 'The village is too far away: the army has only the grain on its carts. When it is gone, the army must go home. Every king who joins brings more grain, and men.'); }
 
     T.grain = Math.max(0, T.grain - dt); if (T.grain < 60 && !T.thin) { T.thin = 1; say(g, T.drums ? 'The sacks are nearly empty! Wound the great king now.' : 'The sacks are nearly empty! Win the next king, he brings grain.', true); } if (T.grain > 80) T.thin = 0;
     if (!T.grain) return done('hunger', 'defeat');
@@ -94,7 +94,7 @@ export const forestkings = {
 
   tasks(g) {
     const T = g.task, out = [], won = T.k.filter((s) => s === 2).length;
-    out.push({ text: `Grain for ${clock(T.grain)}`, bad: T.grain < 60 }); if (T.k[GREAT] === 0) out.push(`Win as many forest kings as you can: ${won} of 4${T.k.some((s) => s === 3) ? `, ${T.k.filter((s) => s === 3).length} lost` : ''}. Each brings men and grain`);
+    out.push({ text: `Grain on the carts: ${clock(T.grain)}`, bad: T.grain < 60 }); if (T.k[GREAT] === 0) out.push(`Win as many forest kings as you can: ${won} of 4${T.k.some((s) => s === 3) ? `, ${T.k.filter((s) => s === 3).length} lost` : ''}. Each brings men and grain`);
     KINGS.forEach((q, k) => { if (T.k[k] !== 1) return; const lord = mine(g, 1).find((u) => u.lord && u.k === k), n = count(g, k); out.push(k === GREAT ? (T.shield ? `Beat the men of the ${q.name}, then wound him: ${n} left` : `Wound the ${q.name}${health(lord)}: he decides the battle`) : `Wound the ${q.name}${health(lord)}: right click on him. His ${n} men will then join us`); });
     if (T.k[GREAT] === 0) out.push('When the army is strong: beat the great king, the King of the Long Valley');
     out.push(`Keep Samrat Samudragupta safe${health(mine(g, 0, 'samudragupta')[0])}`); return out;

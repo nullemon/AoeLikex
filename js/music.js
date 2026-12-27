@@ -193,6 +193,8 @@ export class Music {
     if (hot) return fading || wonder ? 'last' : 'battle';
     if (wonder) return 'last';
     const near = () => foes.some((f) => g.shown(f) && mine.some((m) => Math.abs(m.x - f.x) < 13 && Math.abs(m.y - f.y) < 13));
+    const V = g.task && g.task.village; // a battle that begins with a village: calm while it is built, the enemy's drums in the last minute, and strong music when the battle begins
+    if (V && V.t0 !== null && g.time - V.t0 < 75) return 'battle'; if (V && V.t0 === null && V.grace - g.time < 60) return 'tension';
     if (g.time - this.alarm < 25 || near()) return 'tension';
     return 'calm';
   }

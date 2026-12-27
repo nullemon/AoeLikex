@@ -7,7 +7,7 @@
 import * as file from '../../js/missions/hammir.js';
 import { withVillage } from './village_play.mjs';
 export const GOOD = { ranthambore: ['sally'], hinduvat: ['height'], stone: ['lead'], lastgate: ['hold'] }, BAD = { ranthambore: ['wait', 'camp', 'stay', 'idle'], hinduvat: ['follow', 'rush', 'sit', 'idle'], stone: ['sally', 'late', 'idle'], lastgate: ['trust', 'square', 'ran', 'idle'] };
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 6) g.cmdMove([u], to.x, to.y, false); };
 export const PLAY = {

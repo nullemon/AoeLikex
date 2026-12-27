@@ -310,13 +310,13 @@ export const narrai2 = {
     }
     if ((T.phase === 'wait' && g.time > T.t + 14) || (T.wait2 && T.phase === 'night' && g.time > T.wait2 + 12)) this.morning(g);
 
-    const A0 = mine(g, 1, 'khanofkara')[0], own = soldiers(g, 0), foes = mine(g, 1).filter((u) => !isGun(u) && !u.fled), all = mine(g, 1).filter((u) => !isGun(u)), guns = g.ents.filter((u) => isGun(u) && !u.dead && !u.spent), day = T.phase === 'day', D = day ? g.time - T.day : 0;
+    const A0 = mine(g, 1, 'khanofkara')[0], had = led(g), own = soldiers(g, 0), foes = mine(g, 1).filter((u) => !isGun(u) && !u.fled), all = mine(g, 1).filter((u) => !isGun(u)), guns = g.ents.filter((u) => isGun(u) && !u.dead && !u.spent), day = T.phase === 'day', D = day ? g.time - T.day : 0;
     // the guns: whoever stands beside one with three men, and nobody defends it, has it
     const running = day && all.filter((u) => u.fled && far(u, LINE[1]) < 9).length > 1;
     if (running && !T.told) { T.told = 1; say(g, 'Their own men are running back past the cannon, and the guns cannot shoot. After them!'); ping(g, GATE); }
     if (day) for (const u of g.ents) if (u.pin && !u.dead && (u.spent || D < LAST)) { u.x = u.pin.x; u.y = u.pin.y; } // the crowd does not push a dug-in gun away
     for (const M of guns) {
-      const at3 = own.filter((u) => far(u, M) < 3.8 && u.def.cls !== 'archer').length >= 3 && !foes.some((u) => far(u, M) < 3.4) && led(g); M.take = at3 ? (M.take || 0) + dt : Math.max(0, (M.take || 0) - dt / 2);
+      const at3 = own.filter((u) => far(u, M) < 3.8 && u.def.cls !== 'archer').length >= 3 && !foes.some((u) => far(u, M) < 3.4) && had; M.take = at3 ? (M.take || 0) + dt : Math.max(0, (M.take || 0) - dt / 2);
       if (M.take >= (day ? NAIL : TAKE)) {
         T.gone++; M.spent = 1; if (!day) { leave(g, M); T.alarm = Math.max(T.alarm, g.time + LATE[g.difficulty]); T.spot = { x: M.x, y: M.y }; if (T.gone < 3) { for (const [type, n] of Object.entries(JOIN[g.difficulty])) for (const u of put(g, type, 0, WOOD.x, WOOD.y, n, 4)) u.late = 1; ping(g, WOOD); } } const left = 3 - T.gone - (day ? 0 : T.there);
         say(g, day ? (T.gone < 3 ? `A cannon is silent. They have driven an iron nail into its fuse hole.${T.off || !A0 || A0.fled ? '' : ' New men are marching from the camp to the other cannon. Back, out of the gorge, and wait for the next attack!'}` : 'The last cannon is silent!') : left ? 'The cannon lies in the ditch, and its oxen are led into the wood. Hide in the wood now, before their riders come! Men from the hills are waiting there to join.' : 'That was the last of them. Away!');
@@ -365,7 +365,7 @@ export const narrai2 = {
       if (u.rush) go(u, VILLAGE, 3, true); else if (u.post && !u.order && far(u, u.post) > 1.5) g.cmdMove([u], u.post.x, u.post.y, false);
     }
 
-    for (const u of mine(g, 0)) if (u.type === 'birnarayan') u.late = 1; const done = (end, over) => { T.end = end; g.over = over; }, A = mine(g, 1, 'khanofkara')[0]; if (!led(g) && A) { A.fled = false; A.hp = Math.max(A.hp, A.maxHp * 0.6); } // men who had no order do not drive him off
+    for (const u of mine(g, 0)) if (u.type === 'birnarayan') u.late = 1; const done = (end, over) => { T.end = end; g.over = over; }, A = mine(g, 1, 'khanofkara')[0]; if (!had && A) { A.fled = false; A.hp = Math.max(A.hp, A.maxHp * 0.6); } // men who had no order do not drive him off
     if (!R) return done('rani', 'defeat');
     if (T.won) { if (g.time > T.won + 7 && (day || far(R, VILLAGE) < 9)) return done(T.phase, 'victory'); return; }
     if (A && A.fled && !T.off) { T.off = 1; say(g, 'Asaf Khan is wounded, and his guard leads his elephant away. Nobody sends new men now. But the cannon still stand!'); }

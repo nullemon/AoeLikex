@@ -56,7 +56,7 @@ export const sinhagad = {
     const T = g.task, A = mine(g, 0, 'tanaji')[0], B = mine(g, 0, 'suryaji')[0], us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 70; mend(g);
     const K = mine(g, 1, 'udaybhan')[0], over = (u) => u.up || u.band === 2 || u.type === 'suryaji', high = us.filter((u) => u.up || (over(u) && u.y > GATE.y + 0.8));
     for (const u of foes) if (u.def.los > 4) u.def = dim(u.type);
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Quietly. Two men are up already and have let down a rope. It hangs at the white ring. Whoever stands in the ring climbs up, one man after the other. Keep away from every guard, not only from the lamps.', false, FOOT); }
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Quietly. Two men are up already and have let down a rope. It hangs at the ring. Whoever stands in the ring climbs up, one man after the other. Keep away from every guard, not only from the lamps.', false, FOOT); }
 
     // the rope: it carries one man at a time
     const foot = us.filter((u) => u.band !== 2 && u.type !== 'suryaji' && !u.up && far(u, FOOT) < 8).sort((a, b) => (b.type === 'tanaji') - (a.type === 'tanaji') || far(a, FOOT) - far(b, FOOT));
@@ -72,9 +72,9 @@ export const sinhagad = {
     // does the watch see anybody?
     const watch = foes.filter((u) => u.watch && !u.line);
     if (!T.loud) {
-      let eye = null; for (const u of high) { const R = lit(g, u) ? 6 : 2.8, w = watch.find((v) => far(u, v) < R); if (w) { eye = w; break; } }
+      let eye = null, who = null; for (const u of high) { const R = lit(g, u) ? 6 : 2.8, w = watch.find((v) => far(u, v) < R); if (w) { eye = w; who = u; break; } }
       T.seen = eye ? T.seen + dt : Math.max(0, T.seen - dt * 0.5);
-      if (eye && !T.warned) { T.warned = 1; ping(g, eye); say(g, 'A guard is looking this way. Out of the light!', true); }
+      if (eye && g.time > (T.warned || 0)) { T.warned = g.time + 14; ping(g, eye); say(g, 'A guard is looking at these men. Away from him, and out of the light!', true, who); }
       if (foes.some((u) => u.lastHit && g.time - u.lastHit < 2)) T.cry = (T.cry || 0) + dt; if (T.cry > 4) T.seen = 99; // steel is heard far in the night
       if (T.seen > WARY[g.difficulty]) { T.loud = g.time; ping(g, HALL); say(g, 'A guard has seen the climbers! Uday Bhan is calling his men. There is no way back now. To the gate!', true); }
       for (const u of watch) if (u.round !== undefined) { const r = ROUNDS[u.round], p = tiles(r[u.leg]); if (far(u, p) < 1.8) u.leg = (u.leg + 1) % r.length; if (!u.order || u.order.t !== 'move') { const q = tiles(r[u.leg]); g.cmdMove([u], q.x, q.y, false); } } else { if (far(u, u.post) > 2 && !u.order) g.cmdMove([u], u.post.x, u.post.y, false); still(u); }
@@ -88,11 +88,11 @@ export const sinhagad = {
       if (T.open && !T.stand && (T.far || 0) < FAR.length && (T.far ? late.length <= 3 && (T.quiet ||= g.time) + REST < g.time || g.time > T.farAt + 110 : g.time > T.open + 16 && (rest <= 8 || g.time > T.open + 60))) {
         const [at, men, words] = FAR[T.far || 0], p = tiles(at); T.far = (T.far || 0) + 1; T.farAt = g.time; T.quiet = 0; for (const [type, n] of Object.entries(men)) for (const u of put(g, type, 1, p.x, p.y, many(g, n), 4)) u.far = 1; ping(g, p); say(g, words, true);
       }
-      if (K && !T.stand) { if (K.hp <= K.maxHp * 0.7 && !T.door) { T.door = 1; K.fled = true; g.cmdMove([K], HALL.x + 4, HALL.y + 2, false); say(g, 'His guards lead Uday Bhan back to the door of the hall. He will come out again.'); } K.hp = Math.max(K.hp, K.maxHp * 0.7); if (T.door) { K.scanT = 3; K.cooldown = Math.max(K.cooldown, 1.5); if (!K.order || K.order.t !== 'move') { K.path = null; K.order = { t: 'wait', left: 1.6 }; } } } // inside the door nobody can strike him, and he strikes nobody; he is not beaten before the last stand
+      if (K && !T.stand) { if (K.hp <= K.maxHp * 0.7 && !T.door) { T.door = 1; K.fled = true; g.cmdMove([K], HALL.x + 4, HALL.y + 2, false); say(g, 'His guards stand close round Uday Bhan and lead him to the hall. Nobody can strike him now. First beat the men who come from the rest of the fort.'); } K.hp = Math.max(K.hp, K.maxHp * 0.7); if (T.door) { K.scanT = 3; K.cooldown = Math.max(K.cooldown, 1.5); if (!K.order || K.order.t !== 'move') { K.path = null; K.order = { t: 'wait', left: 1.6 }; } } } // inside the door nobody can strike him, and he strikes nobody; he is not beaten before the last stand
       if (T.open && !T.stand && K && T.far >= FAR.length && ((late.length <= 3 && g.time > T.farAt + 20) || g.time > T.farAt + 110)) { // whoever is left goes back to the hall
         T.stand = g.time; K.fled = false; if (T.door) K.order = null; T.wall = K.hp; foes.forEach((u, i) => { if (!u.hold) { u.hold = 1; u.back = g.time + 12; u.post = { x: HOLD.x - 3 + i % 7, y: HOLD.y + 3 + Math.floor(i / 7) % 3 }; g.cmdMove([u], u.post.x, u.post.y, false); } });
         for (const u of station([...put(g, 'guardsman', 1, HOLD.x, HOLD.y, many(g, 5), 5), ...put(g, 'swordsman', 1, HOLD.x, HOLD.y + 2, many(g, 7), 7)])) u.hold = 1; // the men of his house
-        ping(g, HALL); say(g, 'They fall back to the hall. Uday Bhan stands there with his last men and does not think of flight. Stay away from the hall and draw breath, wait for the men at the rope, and then go together.');
+        ping(g, HALL); say(g, near(g, 0, HALL, 9).length > 5 ? 'Uday Bhan stands before the hall with his last men, and now he can be struck. All together!' : 'They fall back to the hall. Uday Bhan stands there with his last men, and now he can be struck. Draw breath first, away from the hall, and then go together.');
       }
       for (const u of ready) if (u.hold) {
         if (u.back > g.time && far(u, u.post) > 2) continue; const v = high.filter((q) => far(q, u) < 6 && far(q, HOLD) < 10).sort((a, b) => far(a, u) - far(b, u))[0];
@@ -149,14 +149,14 @@ export const sinhagad = {
   },
 
   sight: (g, name) => (name === 'climbrope' && g.task.snap > 0 ? 'climbrope_broken' : name), // js/render.js, sights
-  rings: (g) => { const T = g.task; return [...(T.up < 31 && !(T.snap > 0) ? [{ x: FOOT.x, y: FOOT.y, r: 8 }] : []), ...(T.open ? [] : [{ x: INSIDE.x, y: INSIDE.y, r: 4 }]), ...(T.line && T.line <= LAST.length ? [{ ...tiles(LAST[T.line - 1].at), r: 5, bad: !T.calm }] : [])]; }, // the foot of the rope, and the gate from inside
+  rings: (g) => { const T = g.task; return [...(T.up < 31 && !(T.snap > 0) ? [{ x: FOOT.x, y: FOOT.y, r: 8, name: 'The rope' }] : []), ...(T.open ? [] : [{ x: INSIDE.x, y: INSIDE.y, r: 4, name: 'The gate' }]), ...(T.line && T.line <= LAST.length ? [{ ...tiles(LAST[T.line - 1].at), r: 5, bad: !T.calm }] : [])]; }, // the foot of the rope, and the gate from inside
 
   tasks(g) {
     const T = g.task, A = mine(g, 0, 'tanaji')[0], B = mine(g, 0, 'suryaji')[0], K = mine(g, 1, 'udaybhan')[0], out = [], late = T.open ? ['The gate is open'] : [], foes = soldiers(g, 1).length;
     if (T.snap > 0) out.push({ text: `${T.up} men are up. The rope is broken: ${clock(Math.max(0, T.snap - g.time))}`, bar: 1 - Math.max(0, T.snap - g.time) / KNOT }); 
     if (!T.open) out.push({ text: 'Bring at least three men to the gate, and more than the enemy has there', bar: (T.bar || 0) / OPEN });
-    if (!(T.snap > 0) && T.up < 31) (T.open ? late : out).push(`${T.up} ${T.up === 1 ? 'man is' : 'men are'} up. The rope hangs at the white ring`); // the phone shows the first line only: an order, not a number
-    if (!T.loud) { if (T.seen > 0.4) out.push({ text: 'A guard is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true }); } else out.push(K ? { text: `Defeat Uday Bhan${health(K)}${T.shield && T.stand ? '. His men stand before him' : ''}`, bar: K.hp / K.maxHp, bad: true } : T.calm ? 'It is quiet for a moment. Gather your men' : T.line && T.line <= LAST.length ? { text: `Take ${LAST[T.line - 1].name}: ${T.left} still fight`, bar: 1 - T.left / Math.max(1, T.lines) } : 'Uday Bhan is beaten', `Enemies in the fort: ${foes}`);
+    if (!(T.snap > 0) && T.up < 31) (T.open ? late : out).push(`${T.up} ${T.up === 1 ? 'man is' : 'men are'} up. The rope hangs at the ring`); // the phone shows the first line only: an order, not a number
+    if (!T.loud) { if (T.seen > 0.4) out.push({ text: 'A guard is looking this way', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true }); } else out.push(K && T.door && !T.stand ? { text: `Uday Bhan is guarded at the hall. First beat the others: ${foes} enemies`, bar: K.hp / K.maxHp, bad: true } : K ? { text: `Defeat Uday Bhan${health(K)}${T.shield && T.stand ? '. His men stand before him' : ''}`, bar: K.hp / K.maxHp, bad: true } : T.calm ? 'It is quiet for a moment. Gather your men' : T.line && T.line <= LAST.length ? { text: `Take ${LAST[T.line - 1].name}: ${T.left} still fight`, bar: 1 - T.left / Math.max(1, T.lines) } : 'Uday Bhan is beaten', `Enemies in the fort: ${foes}`);
     out.push(...late);
     if (T.waver) out.push({ text: T.open ? 'Tanaji Malusare’s men want to run: bring Suryaji Malusare to them' : 'Tanaji Malusare’s men are losing courage', bar: 1, bad: true });
     out.push({ text: A ? `Tanaji Malusare${health(A)}` : 'Tanaji Malusare is wounded', bar: A ? A.hp / A.maxHp : 0 }, { text: B ? `Suryaji Malusare${health(B)}` : 'Suryaji Malusare is wounded', bar: B ? B.hp / B.maxHp : 0 }); return out;

@@ -25,7 +25,7 @@ const drink = (g, u, w) => { const p = shore(w, u); u.sent = { x: u.x, y: u.y, t
 export const umrani = {
   places: { LINE, CAMP, WATER, ARMY, PASS, NORTH, ENEMY, WEST: tiles([0, 47]), bank }, // for the practice players
   names: ['Marathas', 'Bijapur'], flags: ['maratha', 'bijapur'], nobuild: true, notrain: true, weather: 'fair',
-  village: { gift: 1, guard: 0.6, most: 85, foe: 'Bahlol Khan', grace: 420, res: { food: 2200, wood: 600, stone: 100, iron: 100 }, raises: { town: ['villager'], stable: ['marathahorse'] } },
+  village: { gift: 1, guard: 0.6, most: 85, foe: 'Bahlol Khan', grace: 420, tip: 'There are three waters: the lake and two pools. When the enemy comes, leave riders at each of them.', res: { food: 2200, wood: 600, stone: 100, iron: 100 }, raises: { town: ['villager'], stable: ['marathahorse'] } },
   land: country.with({ starts: [M.Line, M.Camp], keep: (x, y) => Math.hypot(x - M.Camp[0], y - M.Camp[1]) > 11 && WATER.every((w) => Math.hypot(x + O - w.x, y + O - w.y) > w.r + 5) }),
   story: '<b>Prataprao Gujar</b> was the first general of Shivaji Maharaj. For two nights he had ridden in secret, and now his horsemen stood all around <b>Bahlol Khan</b> at Umrani. Bahlol Khan was a hard fighter, and his Afghans would not run. But the Marathas held the water, and it was April. The sun would fight for them. By evening Bahlol Khan would send someone to talk. Think well about the answer. The Maharaj wrote sharp letters, and one day Prataprao might have to ride with what was decided.',
   hint: 'Gather, build and train soldiers first. Stand between the enemy and the water, and later keep the army together when its general is gone.',
@@ -128,7 +128,7 @@ export const umrani = {
     for (const u of mine(g, 0)) { u.heart = 100; if (u.def.hero) { u.maxHp = Math.round(u.maxHp * 1.6); u.hp = u.maxHp; } }
     lead(g, 'prataprao', 'Prataprao Gujar', null).away = 1; const seven = [...put(g, 'prataprao', 0, ARMY.x + 6, ARMY.y + 3), ...put(g, 'marathahorse', 0, ARMY.x + 6, ARMY.y + 4, 6, 3)]; seven.forEach((u) => Object.assign(u, { fled: true, seven: 1 }));
     for (const u of station([...put(g, 'bijapurhorse', 1, ENEMY.x - 2, ENEMY.y - 3, 12, 4), ...put(g, 'spearman', 1, ENEMY.x, ENEMY.y + 1, 6, 6)])) u.van = 1;
-    g.events.push({ type: 'tour', places: [ARMY, PASS, ENEMY, ARMY], stay: true }); say(g, 'Nesari, in February. Bahlol Khan has come back.');
+    g.events.push({ type: 'tour', places: [ARMY, PASS, ENEMY, ARMY], stay: true }); say(g, `Nesari, in February. Bahlol Khan has come back. Ten months have passed: the village is not needed any more, only the army is here, with ${mine(g, 0, 'marathahorse').filter((u) => !u.seven).length} riders.`);
   },
   pass(g, T, dt, once) {
     const t = g.time - T.t0, H = hero(g, 'hambirrao', 'Hambirrao Mohite'), P = mine(g, 0, 'prataprao')[0], seven = mine(g, 0).filter((u) => u.seven); let us = soldiers(g, 0).filter((u) => !u.seven); const foes = soldiers(g, 1), van = foes.filter((u) => u.van);

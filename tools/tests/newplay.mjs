@@ -12,7 +12,7 @@ if (!part || part === 'work') for (const [seed, place] of [[7, null], [11, 'gang
 }
 if (!part || part === 'words') {
   const g = new Game({ seed: 11, size: 188, difficulty: 'easy', place: 'ganges' }), d = desk(g), foe = PLAYERS[1].name, s = g.map.starts;
-  ok('the first message says the goal', d.t.first(g).includes(`Destroy all buildings of ${foe} to win`), d.t.first(g)); ok('the goal stands in its box', d.t.goal(g).lines[0] === `Destroy all buildings of ${foe}.`);
+  ok('the first message says the goal', d.t.first(g).includes(`Destroy all buildings of ${foe} to win`), d.t.first(g)); ok('the goal stands in its box', d.t.goal(g).lines[0] === `Destroy all buildings of ${foe}, or leave nobody to fight for ${/ and |,/.test(foe) ? 'them' : 'it'}.`);
   const put = (type, o, n) => { for (let r = 6; r < 30; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && g.canPlace(o, type, Math.floor(s[o].x) + i, Math.floor(s[o].y) + j, true)) { const b = g.addBuilding(type, o, Math.floor(s[o].x) + i, Math.floor(s[o].y) + j, true); if (!--n) return b; } };
   // the player's losses
   put('house', 0, 3); put('barracks', 0, 1); run(g, 1, d); const own = (t) => g.ents.filter((e) => e.owner === 0 && e.type === t && !e.dead), before = d.ui.news.length;

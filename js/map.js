@@ -41,7 +41,7 @@ export class GameMap {
     this._parent = new Int32Array(n);
     this._stamp = new Uint32Array(n);
     this._closed = new Uint32Array(n);
-    this._run = 0;
+    this._run = this.now = 0; // now: the clock of the game (js/game.js pathTo)
     this.nodes = [];
     this.starts = []; this.pals = null; // pals: who stands with whom, only where there are teams (js/game.js)
     this.out = new Uint8Array(n); // 1 beyond the edge of the land
@@ -206,7 +206,7 @@ export class GameMap {
     for (const [name, x, y] of this.land.sights || []) { const m = /^kund([xy]?)_/.exec(name); if (!m) continue; const a = x + this.off, b = y + this.off, w = m[1] === 'x' ? 4 : m[1] ? 2 : 3, h = m[1] === 'y' ? 4 : m[1] ? 2 : 3; dry(a, b, 3.4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = Math.floor(a - w / 2 + 0.01) + i, q = Math.floor(b - h / 2 + 0.01) + j; this.setBlock(p, q, 1, 0, true); this.tank.add(this.idx(p, q)); } }
   }
   setBlock(tx, ty, size, id, on) {
-    this.trails = null; // ways may have opened or closed
+    this.trails = this.vain = null; // ways may have opened or closed
     for (let j = ty; j < ty + size; j++) for (let i = tx; i < tx + size; i++) {
       if (!this.inside(i, j)) continue;
       const k = this.idx(i, j); if (this.terrain[k] === T_WATER) this.deep = null; // the water for boats is measured anew only when something changed in it
@@ -276,7 +276,6 @@ export class GameMap {
   }
   seek(sx, sy, goal, who, breach, tight) {
     const N = this.size, core = tight ? this.core : null, foe = (k) => breach && this.side[k] > 0 && (this.side[k] & 7) !== who + 1 && !(this.pals && who >= 0 && this.pals[who][(this.side[k] & 7) - 1]);
-    const open = (i, j) => (!core || core[j * N + i]) && (this.passable(i, j, who) || (breach && this.inside(i, j) && foe(j * N + i)));
     let si = Math.floor(sx), sj = Math.floor(sy);
     this.reached = false;
     if (!this.passable(si, sj, who)) {
@@ -306,8 +305,15 @@ export class GameMap {
     if (exact && !breach && this.lineClear(sx, sy, exact.x, exact.y, who)) { this.reached = true; return [exact]; } // straight on: nothing to search
     const band = this.steep && !breach && exact ? this.join(sx, sy, exact, who, tight) : null;
     if (band) return this.pull(sx, sy, band, who);
+    if (!breach) for (const q of this.vain || []) if (q.who === who && q.tight === tight && q.x === rx0 && q.y === ry0 && q.x1 === rx1 && q.y1 === ry1 && this.now - q.t < 3 && Math.hypot(q.sx - sx, q.sy - sy) < 12 && this.lineClear(sx, sy, q.sx, q.sy, who)) { // a comrade has just searched the whole land for this and found no way in: straight to the place nearest to it, where he goes too
+      const way = this.seek(sx, sy, q.end, who, null, tight); this.reached = false; return way;
+    }
     const run = ++this._run, g = this._g, parent = this._parent, stamp = this._stamp, closed = this._closed;
     const heap = [], hf = [], most = this.steep ? Math.max(7000, 1.6 * (tight ? this.old.W * this.old.H : this.W * this.H)) : 7000; // round real hills the way can be long
+    const known = this._known ??= new Int32Array(N * N), open = (i, j) => { // each tile is asked about by all its neighbours, but looked at only once
+      if (i < 0 || j < 0 || i >= N || j >= N) return false; const k = j * N + i, was = known[k]; if (was === run) return true; if (was === -run) return false;
+      const yes = (!core || !!core[k]) && (this.passable(i, j, who) || (!!breach && this.inside(i, j) && !!foe(k))); known[k] = yes ? run : -run; return yes;
+    };
     const push = (k, f) => {
       let n = heap.length; heap.push(k); hf.push(f);
       while (n > 0) {
@@ -344,13 +350,11 @@ export class GameMap {
       if (hk === 0) { found = k; break; }
       if (hk < bestH) { bestH = hk; bestK = k; }
       if (++expanded > most) break;
+      const west = open(i - 1, j), east = open(i + 1, j), north = open(i, j - 1), south = open(i, j + 1);
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-        if (!di && !dj) continue;
-        const ni = i + di, nj = j + dj;
-        if (!open(ni, nj)) continue;
-        if (di && dj && (!open(i + di, j) || !open(i, j + dj))) continue;
-        const nk = nj * N + ni;
-        if (closed[nk] === run) continue;
+        if (di && dj ? !(di < 0 ? west : east) || !(dj < 0 ? north : south) : di ? !(di < 0 ? west : east) : dj ? !(dj < 0 ? north : south) : true) continue;
+        const ni = i + di, nj = j + dj, nk = nj * N + ni;
+        if (closed[nk] === run || (di && dj && !open(ni, nj))) continue;
         const ng = g[k] + (di && dj ? 1.414 : 1) + (breach && !this.passable(ni, nj, who) ? breach(this.occ[nk]) : 0);
         if (stamp[nk] !== run || ng < g[nk]) {
           g[nk] = ng; parent[nk] = k; stamp[nk] = run;
@@ -369,6 +373,7 @@ export class GameMap {
     for (let k = end; k !== -1; k = parent[k]) pts.push({ x: (k % N) + 0.5, y: Math.floor(k / N) + 0.5 });
     pts.reverse();
     if (found >= 0 && exact) pts[pts.length - 1] = exact;
+    if (found < 0 && expanded > 1500) { (this.vain ??= []).unshift({ who, tight, sx, sy, x: rx0, y: ry0, x1: rx1, y1: ry1, end: pts[pts.length - 1], t: this.now }); this.vain.length = Math.min(8, this.vain.length); }
     if (this.steep && exact && pts.length > 12) { (this.trails ??= []).unshift({ who, tight, pts, x: exact.x, y: exact.y, all: found >= 0 }); this.trails.length = Math.min(6, this.trails.length); }
     return this.pull(sx, sy, pts, who);
   }

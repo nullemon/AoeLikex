@@ -42,7 +42,7 @@ export const gudapura = {
       for (const [type, n] of Object.entries(w.men)) for (const u of station(put(g, type, 1, O + w.at[0], O + w.at[1], many(g, g.difficulty === 'easy' ? n : n * 0.8), 3))) u.work = k;
     });
     for (const [x, y] of [[13, 52], [17, 50]]) calm(raise(g, 'farm', 1, O + x, O + y));
-    for (const [type, x, y, n, w] of [['swordsman', 32, 40, 7, 4], ['swordsman', 40, 32, 7, 2], ['spearman', 36, 38, 9, 3], ['horseman', 37, 35, 8, 3], ['archer', 32, 41, 6, 6], ['archer', 41, 32, 6, 2]]) station(put(g, type, 1, O + x, O + y, many(g, n * ({ standard: 0.8, hard: 0.9 }[g.difficulty] || 1)), w));
+    for (const [type, x, y, n, w] of [['swordsman', 32, 40, 7, 4], ['swordsman', 40, 32, 7, 2], ['spearman', 36, 38, 9, 3], ['horseman', 37, 35, 8, 3], ['archer', 32, 41, 6, 6], ['archer', 41, 32, 6, 2]]) station(put(g, type, 1, O + x, O + y, many(g, n * ({ standard: 0.8, hard: 0.8 }[g.difficulty] || 1)), w));
     station([...put(g, 'devabhata', 1, O + 33, O + 36), ...put(g, 'nagarjuna', 1, O + 32, O + 35)]);
     CHIEFS.forEach((c, k) => {
       const own = put(g, c.type, 0, O + c.at[0], O + c.at[1] - 1); let row = 1;
@@ -183,7 +183,7 @@ const vspot = (k) => spot(...VILLAGES[k].at), homeward = (u) => far(u, spot(...S
 const IDLE = 720; // so many seconds may pass without one order to the army
 export const mahoba = {
   names: ['Chauhans', 'Chandelas'], flags: ['chauhan', 'chandela'], weather: 'fair', nobuild: true, notrain: true, aged: 90,
-  village: { hall: 'camp', guard: 0.6, most: 85, comes: 'The army breaks camp', near: 'The scouts are back from the lakes. One minute more.', here: 'The scouts are back, and the army is ready to march on Mahoba.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['rajput'] } },
+  village: { hall: 'camp', guard: 0.6, most: 85, heed: true, comes: 'The army breaks camp', near: 'The scouts are back from the lakes. One minute more.', here: 'The scouts are back, and the army is ready to march on Mahoba.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['rajput'] } },
   land: ground.with({
     woods: 'hills', starts: [START2, [53, 31]], soil: [1.02, 0.94, 0.84], trees: { forest: 0.8 },
     sights: VILLAGES.flatMap((v) => { const [x, y] = v.at; return [['well', Math.floor(x) + 1.5, Math.floor(y) - 1.5], ['haystack', Math.floor(x) - 5.5, Math.floor(y) + 1.5], ['cow', x + 3.2, y + 4.6], ['cow3', x - 2.8, y + 5.6]]; })
@@ -219,7 +219,7 @@ export const mahoba = {
   rings: (g) => (g.task.won ? [{ ...spot(...START2), r: 7, name: 'Home' }] : g.task.stage === 2 ? [{ x: LAKE.x, y: LAKE.y, r: SHORE, name: 'Kirat Sagar' }] : []),
 
   judge(g) {
-    for (const u of mine(g, 0)) if (homeward(u) > 24) u.over = 1; // whoever has never been away has not come home either
+    led(g); for (const u of mine(g, 0)) if (homeward(u) > 24) u.over = 1; // whoever has never been away has not come home either
     const T = g.task, P = T.king ? null : hero(g, 'prithviraj', 'Prithviraj Chauhan'), foes = soldiers(g, 1), own = soldiers(g, 0), U = mine(g, 1, 'udal')[0], A = mine(g, 1, 'alha')[0], town = spot(53.5, 34), dt = g.time - (T.now ?? g.time); T.now = g.time;
     if (!T.said && g.time > 4) { T.said = 1; say(g, 'Your men are worn out and hungry. The villages have grain. There is silver for only a little of it.'); }
     VILLAGES.forEach((v, k) => { // what can be done there is told once, at the first village
@@ -237,7 +237,7 @@ export const mahoba = {
     if (T.stage >= 1 && !T.won) hunt(g, line(0));
     if (U && U.fled && !U.gone) { U.gone = g.time + 60; T.u = (T.u || 0) + 1; say(g, T.u > 1 ? 'Udal is wounded a second time, and his riders bring him back into the town.' : 'Udal is wounded, and his horse carries him off. He shouts that he will be back.'); }
     if (T.stage === 1 && T.u && !line(0).length) T.quiet ||= g.time;
-    if (T.stage === 1 && T.u && (T.quiet || g.time > (T.wait1 ||= g.time + 40))) { T.stage = 2; T.lake = g.time; ping(g, LAKE); say(g, 'Now lead Prithviraj Chauhan to Kirat Sagar and hold the shore, so that your men can drink. Alha of Mahoba is not ready yet.'); }
+    if (T.stage === 1 && T.u && (T.quiet || g.time > (T.wait1 ||= g.time + 40))) { T.stage = 2; T.lake = g.time; ping(g, LAKE); say(g, 'Now lead Prithviraj Chauhan to Kirat Sagar and hold the shore, so that your men can drink. Stay on the side away from the town: too near the wall, all Mahoba comes out.'); }
     if (T.stage === 2) {
       if (P && far(P, LAKE) < SHORE) { T.rest += dt; for (const u of own) if (far(u, LAKE) < SHORE && !(g.time - (u.lastHit || -9) < 4)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006 * dt); }
       if (T.rest > 60 && !T.more) {
@@ -292,7 +292,7 @@ export const mahoba = {
       for (const u of own) if (u.over && homeward(u) < 7) { if (u.type === 'prithviraj') T.king = g.time; T.safe++; leave(g, u); }
     }
     mend(g); for (const u of mine(g, 0)) if (u.fled && u.def.hero) { if (!u.gone) { u.gone = g.time + 4; say(g, `${u.def.name} is wounded. Two riders lead him home.`); if (T.won) T.safe++; } else if (g.time > u.gone) leave(g, u); }
-    const left = mine(g, 0).length;
+    const left = marching(g).length;
     if (g.time > IDLE - 150 && !T.still && !led(g)) { T.still = 1; say(g, 'The army has not moved, and the scouts of Mahoba have counted every man. Lead it out in the next two minutes, or the raid is over!', true); }
     if (g.time > IDLE && !led(g)) { T.end = 'still'; g.over = 'defeat'; return; }
     if (!P && !T.king) { T.end = 'fallen'; g.over = 'defeat'; }
@@ -330,7 +330,7 @@ export const mahoba = {
       ...(shut.length ? [`Robbed: ${names(shut)}`] : []), `Keep Prithviraj Chauhan safe${health(P)}`];
     return [{ text: `Home to the west: ${T.safe} of ${T.need} men`, bar: Math.min(1, T.safe / T.need) }, T.king ? 'Prithviraj Chauhan is safe' : `Bring Prithviraj Chauhan home${health(P)}`, ...(shut.length ? [`Closed: ${names(shut)}`, ...(openWay(T) >= 0 ? [`Open road: past ${names(VILLAGES.filter((v) => v.road === openWay(T)).map((v) => v.name).reverse())}`] : [])] : ['Every village lets the army pass']), `Riders behind you: ${mine(g, 1).filter((u) => u.line === 3).length}. Still out: ${men.length}`];
   },
-  risks: (g) => { const T = g.task, n = mine(g, 0).length; return [T.king ? { text: 'Prithviraj Chauhan is safe' } : alive('Prithviraj Chauhan', mine(g, 0, 'prithviraj')[0]), T.won ? atLeast(T.safe + n, T.need, true) : atLeast(n, 5, true)]; },
+  risks: (g) => { const T = g.task, n = marching(g).length; return [T.king ? { text: 'Prithviraj Chauhan is safe' } : alive('Prithviraj Chauhan', mine(g, 0, 'prithviraj')[0]), T.won ? atLeast(T.safe + n, T.need, true) : atLeast(n, 5, true)]; },
 
   truth: '<b>What happened in 1182 or 1183:</b> Prithviraj Chauhan’s inscriptions at Madanpur say that he laid the Chandela land waste. That means villages, not only armies, and it was worse than in our game. As far as we know, he did not keep the land. Paramardi was still king ten years after Prithviraj Chauhan was dead. Alha and Udal are loved to this day in the songs of Bundelkhand, but no paper of their own time names them. In the ballad Udal dies in this war. The lakes, the ridge and the hill lie here as they do today, and the lakes are older than this war. The villages carry names from Paramardi’s inscriptions, but how the raid went, road by road, nobody knows. What it certainly did was to make one more neighbour an enemy. When the army of Ghor came a few years later, the great kings of the north did not all stand together.',
   ending(g) {
@@ -339,6 +339,7 @@ export const mahoba = {
     return T.end === 'still' ? ['The army never set out', 'The army waited until all of Mahoba knew where it lay. Then it went home without a battle.'] : T.end === 'few' ? ['Too few came home', 'A raid is won only when the men are home again. Most of them stayed behind in Bundelkhand.'] : ['Prithviraj Chauhan is wounded and carried away', 'He had wanted the Chandela king to know his name. Now the singers of Mahoba had it.'];
   },
 };
+const marching = (g) => mine(g, 0).filter((u) => u.type !== 'villager' && u.type !== 'countryfolk'); // the village stays where it is: only who marches is counted
 const openWay = (T) => [0, 1].find((k) => VILLAGES.every((v, n) => v.road !== k || T.v[n] !== 1)) ?? -1; // the road on which no village was robbed
 function work(g, u) { const f = g.findNode(u.x, u.y, 'food', 9, u); if (f) g.cmdGather([u], f); }
 function block(g, k) { // the road through a robbed village is closed: its men stand across it, and a beacon burns

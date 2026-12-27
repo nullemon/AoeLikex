@@ -247,7 +247,8 @@ export class Life {
       if (this.hot.size) for (const g of this.groups) if (g.sure && !g.near && this.t - (g.planned || -9) > 6 && this.war(g.x, g.y, OVER / 2, NOTICE) < 99) { this.vanish(g); break; } // one group at a time
       if (this.air.length) this.air = this.air.filter((b) => this.raw[b.sheet || b.kind]);
       const cost = []; for (const g of this.groups) { if (!g.sure) this.only(g); const near = g.all.length && seen(g.x, g.y, 170); if (near && !g.near) this.arrive(g); g.near = near; if (near) cost.push([Math.hypot((g.x - g.y) * HW - R.cam.x, (g.x + g.y) * HH - R.cam.y), g]); }
-      cost.sort((a, b) => a[0] - b[0]); for (const [, g] of cost) { if (alive + g.all.length > most) continue; alive += g.all.length; this.live.push(g); }
+      let men = 0; if (cost.length) for (const e of game.ents) if (e.kind === 'unit' && !e.dead && seen(e.x, e.y, 0)) men++; const room = men > 120 ? 0 : men > 60 ? most * 0.4 : most; // where many people are to be seen, most of the animals stand still
+      cost.sort((a, b) => a[0] - b[0]); for (const [, g] of cost) { if (alive + g.all.length > room && !g.all.some((c) => c.goal)) continue; alive += g.all.length; this.live.push(g); }
       for (const g of this.live) this.alarm(g, game);
       if (this.t > this.lookHomes) { this.lookHomes = this.t + 5; this.houses(game); }
     }

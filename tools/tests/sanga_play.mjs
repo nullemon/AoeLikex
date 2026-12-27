@@ -7,7 +7,7 @@
 import * as file from '../../js/missions/sanga.js';
 import { withVillage } from './village_play.mjs';
 export const GOOD = { khatoli: ['line'], dholpur: ['quick'], gagron: ['yield'], bayana: ['roads'], khanwa: ['wing'] }, BAD = { khatoli: ['front', 'hide', 'rush', 'idle'], dholpur: ['split', 'wait', 'near', 'idle'], gagron: ['kill', 'crowd', 'late', 'idle'], bayana: ['gate', 'camp', 'idle'], khanwa: ['front', 'halves', 'idle'] };
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to, slack = 2) => { if (far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4)) g.cmdMove([u], to.x, to.y, false); };
 const mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length });
