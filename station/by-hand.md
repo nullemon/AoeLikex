@@ -309,6 +309,62 @@ The player was told only what the first try had shown on the screen: the late go
 ![](by-hand/chittor2_0169.jpg) ![](by-hand/chittor2_0179.jpg)
 ![](by-hand/chittor2_0153.jpg) ![](by-hand/chittor2_0085.jpg)
 
+## 6. Haldighati (Maharana Pratap, chapter 2), Medium
+
+**Lost** at game minute 23:29: "Maharana Pratap is badly wounded and carried away". About 57 real minutes, 12 of them loading. It was played in the same browser profile, after Chittor's second try had opened it.
+
+The first attempt, in a fresh browser, found the battle locked ("Haldighati, 18 June 1576. Win battle 1 to open it.", `menu_0009.jpg`). Its menu complaints are in sections 2 and 5.
+
+**Steps.**
+- **Village (0:10 to 9:30):** villagers on wood, 4 or 5 houses, a barracks (7:00), an archery yard (7:50); spearmen, swordsmen, Bhil archers.
+- **Scout Auto:** not possible: there is no scout in this battle and no Auto button.
+- **King in and out:** Pratap into a house at 9:59 ("Go inside"), out at about 11:00.
+- **Enemy:** the game reported the camp "found by the scouts" at 10:19. The army was sent at the camp at 12:33, and the main battle began at about 12:58.
+- **End:** 2 of 3 enemy groups were broken, but the army was destroyed. The village burnt between 15:00 and 21:15, and Pratap alone was caught at 22:57.
+
+**Complaints, worst first.**
+1. **Marching on the camp starts the battle early, and nothing says so.**
+   - At 3:59 the top bar read "Raja Man Singh comes in 16:30"; the goal said only "Gather, build and train soldiers / Soldiers: 22" (`haldighati_0213.jpg`).
+   - The army set out at 12:33, with "comes in 7:55" still running.
+   - At 12:59 the countdown was gone, and the goals read "Break their front: 0 of 3 groups / Keep Maharana Pratap safe" (`haldighati_0244.jpg`, checked by me). By then Raja Ramshah and all 3 horsemen were already dead.
+   - The player never saw the fight begin.
+2. **The one button that saves the battle is never shown.**
+   - The defeat sheet says: "Next time: Press 'Give the Jhala chief the umbrella' before Maharana Pratap is in danger. If the day cannot be won, lead him home through the pass." (`haldighati_0283.jpg`, checked by me)
+   - Neither the umbrella nor the pass was named in any goal or hint before.
+   - With the army chosen, the right end of the order bar is cut under the small map ("Dis…", blank tiles, `haldighati_0213.jpg`), so the button may be hidden there.
+   - The advice to "lead him home through the pass" also comes only after the loss.
+3. **The village is flattened while nothing can be done** (15:00 to 21:15).
+   - The barracks fell at about 15:20.
+   - The Royal Hall went from 2,480 to 897 health in about 15 seconds and fell; Pratap had just been taken out of it (`haldighati_0254.jpg`, `haldighati_0259.jpg`).
+   - A new barracks built far west at 18:00 burnt by 20:30, with its whole queue.
+   - The statistics: the Mughals 131 soldiers, 71 at most at once, against the player's 31. On Medium this felt hopeless, not hard.
+4. **"The scouts have found their camp" with no scouts** (10:19, `haldighati_0236.jpg`). The queue's "scout with Auto" cannot be done in this battle.
+5. **The view and the small map.**
+   - Idle jumps the view to a far villager, so right clicks given in the same breath land on the wrong thing.
+   - The small map shows little and seemed to shift, so clicks on it led elsewhere.
+   - Clicking a portrait never moves the view; only Space centres on Pratap, found by chance.
+6. **The unit list vanishes while a building is chosen.** Clicks meant for Pratap's picture hit build buttons while he was being cut down. A second Escape opens the pause menu.
+7. **The resources bar, Idle and Home vanish when no villager is left**, without a word why (`haldighati_0273.jpg`).
+8. **Story pages turn before the text is typed** ("The Bhil arch", `haldighati_0199.jpg`). The text types at about 40 letters in 8 seconds. The end's first page showed only "On the eighteenth of June 1576, t", and the defeat page's left picture was empty.
+9. **Loading took about 12 real minutes** of the lamp, and a story page broke in after about 8.5.
+10. **Building places are hard to find** in the bushy land west of the town ("Something stands in the way" three times, "Trees stand in the way").
+11. **Small texts and oddities.**
+    - "Campaign 1, chapter 2" on the page against "2 Haldighati" on the map.
+    - "Go inside" took Pratap to a house far away in the town.
+    - The tooltip "Point at the map to set where new units gather" sits mid-screen whenever a building is chosen.
+    - "Select every Horseman. With Shift: leave them out" (`haldighati_0213.jpg`).
+12. **The statistics look doubtful:** "Villagers at most 22", where the player counted 17 at most.
+
+**What went well.**
+- The rich village and art: burning ruins, the river with the fallen.
+- Quick building with clear costs.
+- Helpful messages: "Maharana Pratap does not go with the army, to stay out of danger", "wounded and steps back. Send soldiers to help!", "3 villagers of the country have joined".
+- The News log; the defeat advice and statistics, if late.
+
+![](by-hand/haldighati_0244.jpg) ![](by-hand/haldighati_0283.jpg)
+![](by-hand/haldighati_0213.jpg) ![](by-hand/haldighati_0254.jpg)
+![](by-hand/haldighati_0236.jpg) ![](by-hand/haldighati_0273.jpg)
+
 # By hand, Version 75, as somebody who sees it for the first time (queue entry 30)
 
 **Game:** `29ea290` (Version 75) as it is. **By:** Teaser shots recording (the station), one player, 27 December.
