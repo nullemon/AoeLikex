@@ -31,7 +31,7 @@ from people import edged, on, beads, dyed, ringpts, C, CRM, GLD, MAD, P, NW, ND,
 GEAR = pe.GEAR; COTTON, NIGHT, PEACOCK, TIGER = '#f1ead8', '#27345c', '#1c5f68', '#5b3a78'
 GEAR['longbowman'] = dict(skin='#8a5230', torso='tunic', coat=edged(COTTON, (.010, '#3a5a8c')), skirt=COTTON, sleeve=edged(COTTON, (.010, '#3a5a8c')), dhoti=COTTON, nopleat=True, hem=.275, beard='full', tache='droop', hat='pagri', plain=True, cloth='#f4efe2', trim=TEAM,
                           shins='boot', boot=('#efe9da', '#b9a988', COTTON), shawl=True, quiver=True, baldric=True)
-GEAR['pattabaz'] = dict(skin='#94582f', torso='tunic', coat=edged(NIGHT, (.012, GLD)), skirt=edged(NIGHT, (.012, GLD)), sleeve=NIGHT, dhoti=edged('#f3ead2', (.014, MAD)), nopleat=True, hem=.175, beard=None, tache='up', hat='pagri', cloth='#e88a1c', trim=GLD, shins=None, barefoot=False, torque=True)
+GEAR['pattabaz'] = dict(skin='#94582f', torso='tunic', coat=edged(TEAM, (.012, GLD)), skirt=edged(TEAM, (.012, GLD)), sleeve=TEAM, dhoti=edged('#f3ead2', (.014, MAD)), nopleat=True, hem=.175, beard=None, tache='up', hat='pagri', cloth='#e88a1c', trim=GLD, shins=None, barefoot=False, torque=True)
 GEAR['khandait'] = dict(skin='#a86538', torso='quilt', coat=(PEACOCK, '#e0a02c', CRM), edge=GLD, sleeve=PEACOCK, long=PEACOCK, dhoti=PEACOCK, nopleat=True, hem=.268, beard='full', tache='up', hat='pagri', cloth='#f0b429', trim='#a3201f', shins='boot', boot=('#7a2a18', GLD, '#f6ead0'), baldric=True)
 
 
