@@ -299,3 +299,7 @@ The unit was in `js/boats.js` and in the table of `js/sprites.js` but had no she
 ## The damaged boats (`bachari_hurt`, `galbat_hurt`, `rivghurab_hurt`; `tools/blender/boathurt.py`), draft
 
 Shown under half health, lying and under way only, 8 directions; lines in `patches/boathurt-lines.txt`, proof `boathurt-draft.png`. Made from the whole boat: planks stove in on both sides, soot, a splintered rail, she lies deeper and leans. The War Boat and the Galbat have water in them; two pairs of paddlers and one pair of oars are missing there. Sails are shot through and scorched. All ours, no source; nobody aboard is shown wounded.
+
+## Button pictures of the boats and the shoal (`boat-icons-draft.png`: above as they are, below as proposed)
+
+The yards read well as the game cuts them. The boats seen from the side are thin strips on olive ground; seen slanting and on blue they fill the square. Proposed for `CROPS` in `js/sprites.js`: bachari [2, -2, 96, 155], galbat [2, 3, 138, 210], rivghurab [2, -6, 225, 285], fisher [2, 5, 78, 112]; colours of the ground for boats rgba(132,178,186,.94), rgba(62,112,126,.92), rgba(16,38,50,.95). `assets/ui/i_shoal.png` (`tools/blender/shoalicon.py`): five plain river fish, of no certain kind; shape and colours are ours.
