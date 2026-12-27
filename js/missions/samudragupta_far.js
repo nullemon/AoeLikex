@@ -64,7 +64,7 @@ export const forestkings = {
     const foes = soldiers(g, 1);
     // the great king: his men stand before him until every king who hurries to him is there and most of them are beaten. When he is first hard pressed, the last men of the valley come down from the hills
     const old = mine(g, 1).find((u) => u.lord && u.k === GREAT); if (old && !T.won) {
-      const his = foes.filter((u) => !u.lord && (u.k === GREAT || (T.drums && T.k[u.k] < 2))), way = T.drums && foes.some((u) => u.k !== GREAT && T.k[u.k] < 2 && far(u, KINGS[GREAT].at) > 16); T.his = Math.max(T.his || 0, his.length);
+      const his = foes.filter((u) => !u.lord && (u.k === GREAT || (T.drums && T.k[u.k] < 2))), way = T.drums && (foes.some((u) => u.k !== GREAT && T.k[u.k] < 2 && far(u, KINGS[GREAT].at) > 16) || (g.time < T.drums + 60 && mine(g, 1).some((u) => u.off))); T.his = Math.max(T.his || 0, his.length);
       T.shield = !T.last || g.time < T.last + 20 || way || his.length > T.his * LEFT[g.difficulty];
       old.behind = T.shield && !!T.last && old.hp <= old.maxHp * 0.51; if (T.shield && (old.fled || old.hp < old.maxHp * 0.5)) { old.fled = false; old.hp = old.maxHp * 0.5; if (!T.last) { T.last = g.time; const from = KINGS[GREAT].at, more = [...ranks(g, 'spearman', 1, from.x - 4, from.y - 6, many(g, g.difficulty === 'hard' ? 9 : 7), 5), ...ranks(g, 'archer', 1, from.x + 4, from.y - 6, many(g, g.difficulty === 'hard' ? 6 : 5), 5)]; tough(more, 1.2); for (const u of station(more)) u.k = GREAT; say(g, 'The guard closes around the great king, and the last men of the valley come down from the hills. Beat them first!', true); ping(g, from); } }
     }
@@ -159,8 +159,9 @@ export const kanchi = {
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'King Ugrasena camps in the east, by the great tank. King Hastivarman is in the west with his elephants, and King Nilaraja south of the river.'); ping(g, LORDS[0].at); }
     if (left < 90 && !T.dark) { T.dark = 1; say(g, 'Clouds over the sea. When the rivers rise, we cannot go home!', true); }
 
-    // ---- Vishnugopa is taken: the end
-    if (V && T.out && V.fled && T.k.every((s) => s > 1) && (T.coast || 0) > 1) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'Prince Vishnugopa gets down and gives the Samrat his sword. The Samrat looks at it, and he gives it back.'); return; }
+    // ---- Vishnugopa is taken: the end. Before that most of the men who came out with him must be beaten
+    const city = foes.filter((u) => u.city && u !== V).length; if (T.out) T.city = Math.max(T.city || 0, city); if (V && T.out && city > T.city * 0.5 && (V.fled || V.hp < V.maxHp * 0.55)) { V.fled = false; V.hp = V.maxHp * 0.55; }
+    if (V && T.out && V.fled && T.k.every((s) => s > 1) && (T.coast || 0) > 1 && T.news && g.time > T.news + 1) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'Prince Vishnugopa gets down and gives the Samrat his sword. The Samrat looks at it, and he gives it back.'); return; }
 
     // ---- the three kings: 0 in his camp, 1 fights, 2 taken, 3 set free, 4 kept, 5 fetched by his own people
     LORDS.forEach((q, k) => {

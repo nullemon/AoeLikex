@@ -142,7 +142,7 @@ export const tarain2 = {
     if (!T.broken) hunt(g, line, null, 7);
     T.most = Math.max(T.most || 0, line.length);
     const guarded = !T.second || !ledBy(T) || line.length > T.most * 0.4;
-    if (M && !M.fled && guarded && M.hp < M.maxHp * 0.5) { M.hp = M.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His guard closes around Sultan Muhammad of Ghor. Thin out his riders first.'); } }
+    if (M && !T.broken && guarded && (M.fled || M.hp < M.maxHp * 0.5)) { M.fled = false; M.hp = M.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His guard closes around Sultan Muhammad of Ghor. Thin out his riders first.'); } }
     if (T.shield === 1 && !guarded) { T.shield = 2; say(g, 'His guard is beaten. Now go for Sultan Muhammad of Ghor!'); }
     if (M && M.fled && !T.broken) { T.broken = g.time; say(g, 'Sultan Muhammad of Ghor is wounded again, on the same field! His riders close round him.'); for (const u of mine(g, 1)) { u.fled = true; } }
     if (!T.broken && g.time > EVENING && !ledBy(T)) { T.end = 'word'; g.over = 'defeat'; return; }

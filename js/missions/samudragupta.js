@@ -18,7 +18,7 @@ export const KINGS = [
   { type: 'nagasena', name: 'King Nagasena', road: 'the road along the river', from: spot(63, 94), t: 110, gate: 1, men: { swordsman: 8, spearman: 7, archer: 9, horseman: 4 } },
   { type: 'ganapati', name: 'King Ganapati', road: 'the western road', from: spot(27, 89), t: 208, gate: 1, men: { swordsman: 9, spearman: 9, archer: 8, elephant: 2 } },
 ];
-const PACE = 1.15, SEIZED = { easy: 14, standard: 14, hard: 24 }, WAIT = 46, MEET = 8, NEWS = { easy: 8, standard: 5, hard: 4 }; // how fast an army marches (its king a little slower, so that he comes behind his men); how long the city can be in their hands; how long the last waits at the field; how wide the field is; how many new spearmen a victory brings, and half as many archers
+const PACE = 1.15, SEIZED = { easy: 14, standard: 14, hard: 38 }, WAIT = 46, MEET = 8, NEWS = { easy: 8, standard: 5, hard: 4 }; // how fast an army marches (its king a little slower, so that he comes behind his men); how long the city can be in their hands; how long the last waits at the field; how wide the field is; how many new spearmen a victory brings, and half as many archers
 // men in rows with room between them, so that each can be seen
 const ranks = (g, type, o, x, y, n, wide, gap = type === 'elephant' ? 2.6 : type === 'horseman' ? 1.9 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat();
 const BITE = { easy: 1.45, standard: 1, hard: 1 }, angry = {}, fierce = (g, type) => (BITE[g.difficulty] === 1 ? UNITS[type] : (angry[type] ||= { ...UNITS[type], atk: UNITS[type].atk * BITE.easy })); // on Easy the armies are small, and an army that only stood in its camp beat them: so they strike harder there
@@ -75,7 +75,7 @@ export const threekings = {
       if (T.king[k] === 1 && far(lord, FIELD) < MEET) { T.king[k] = 2; const n = T.king.filter((s) => s === 2).length; say(g, n > 1 ? `${q.name} has reached the field. Now ${n === 2 ? 'two' : 'all three'} are together!` : `${q.name} waits on the field for the others.`, n > 1); ping(g, FIELD); }
       if (T.ride[k] && g.time > T.ride[k]) { // a band of riders for the gate, while you are busy
         T.ride[k] = 0; const at = GATES[q.gate], from = q.gate ? spot(52, 84) : spot(34, 32);
-        for (const u of put(g, 'horseman', 1, from.x, from.y, many(g, 6 + k), 4)) u.band = k;
+        for (const u of put(g, 'horseman', 1, from.x, from.y, many(g, g.difficulty === 'hard' ? 3 + 1.5 * k : 6 + k), 4)) u.band = k;
         say(g, `Riders make for the ${q.gate ? 'western' : 'northern'} gate of the city! The watch cannot hold them long. Send some men back.`, true); ping(g, at);
       }
     });
@@ -103,7 +103,7 @@ export const threekings = {
     const done = (end, over) => { T.end = end; g.over = over; };
     if (!P) return done('king', 'defeat');
     if (T.lost >= SEIZED[g.difficulty]) return done('city', 'defeat');
-    if (T.king.every((s) => s === 3)) { if (!foes.some((u) => u.band !== undefined)) return done('won', 'victory'); if (!T.rest) { T.rest = 1; const u = foes.find((o) => o.band !== undefined); say(g, 'The three kings are beaten, but their riders are still at our gate. Drive them away!', true); ping(g, u); } }
+    if (T.king.every((s) => s === 3)) { if (!foes.some((u) => u.band !== undefined) && !T.ride.some((t) => t)) return done('won', 'victory'); if (!T.rest && foes.some((o) => o.band !== undefined)) { T.rest = 1; const u = foes.find((o) => o.band !== undefined); say(g, 'The three kings are beaten, but their riders are still at our gate. Drive them away!', true); ping(g, u); } }
   },
 
   rings: (g) => (g.task.storm ? [] : [{ x: FIELD.x, y: FIELD.y, r: MEET, bad: true }]),

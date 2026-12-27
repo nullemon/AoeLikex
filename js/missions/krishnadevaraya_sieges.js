@@ -62,7 +62,7 @@ export const udayagiri = {
       const on = cut.filter((u) => far(u, F) < 7), rocks = g.ents.filter((e) => e.kind === 'node' && e.face === T.face + 1 && !e.dead); let hands = 0;
       for (const u of on) {
         if (u.carry) u.carry = null; const o = u.order; if (o && o.t === 'move') continue;
-        const r = rocks.slice().sort((a, b) => far(a, u) + (a.id * u.id % 5) * 0.3 - far(b, u) - (b.id * u.id % 5) * 0.3)[0]; if (!r) continue; r.amount = 350;
+        const r = rocks.slice().sort((a, b) => far(a, u) + (a.id * u.id % 5) * 0.3 - far(b, u) - (b.id * u.id % 5) * 0.3)[0]; if (!r) { if (far(u, F) < 4.6 && !u.path) hands++; continue; } /* the villagers have carried off its stones: what is left is smoothed */ r.amount = 350;
         if (!o || o.t !== 'gather' || !rocks.some((e) => e.id === o.id)) { u.order = { t: 'gather', id: r.id, res: 'stone', x: r.x, y: r.y }; u.path = null; } if (far(u, F) < 4.6 && !u.path) hands++;
       }
       T.hands = hands; const big = T.face >= 4 ? us.filter((u) => u.type === 'elephant' && far(u, F) < 6).length : 0; T.work = (T.work || 0) + hands + big * 3 + (K && far(K, F) < 7 ? hands * 0.2 : 0);
@@ -256,7 +256,7 @@ export const kondavidu = {
         const list = ranks(g, 'guardsman', 1, EGATE.x - 3, EGATE.y, Math.round(EXTRA[lvl] * 0.7), 3); for (const u of list) { u.hall = 1; u.post = { x: u.x, y: u.y }; } T.hall += list.length;
       } else if (night && close.filter((u) => far(u, EAST) < AT).length >= PARTY) {
         T.open = g.time; for (const b of g.ents) if (b.door && !b.dead) { g.stand(b, false); b.dead = true; } once('open', 'The eastern gate is open! Quietly, one after another.', EAST);
-        if (g.time < T.rang + 25) { T.sleep = 1; say(g, 'All eyes are on the noise in the west, and the guard at the hall is still asleep. Go in now, before they have put on their armour!'); } else { say(g, 'Nobody is loud at the ditch tonight, and the watch has looked east. More men stand at the hall.', true); const list = ranks(g, 'guardsman', 1, HALL.x - 4, HALL.y + 5, EXTRA[lvl], 5); for (const u of list) { u.hall = 1; u.post = { x: u.x, y: u.y }; } T.hall += list.length; }
+        T.hall = all.filter((u) => u.hall).length; /* those who stand there now */ if (g.time < T.rang + 25) { T.sleep = 1; say(g, 'All eyes are on the noise in the west, and the guard at the hall is still asleep. Go in now, before they have put on their armour!'); } else { say(g, 'Nobody is loud at the ditch tonight, and the watch has looked east. More men stand at the hall.', true); const list = ranks(g, 'guardsman', 1, HALL.x - 4, HALL.y + 5, EXTRA[lvl], 5); for (const u of list) { u.hall = 1; u.post = { x: u.x, y: u.y }; } T.hall += list.length; }
       }
     }
     if (T.open) {

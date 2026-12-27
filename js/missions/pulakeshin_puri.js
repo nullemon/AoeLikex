@@ -14,7 +14,7 @@ export const QUAYS = [{ name: 'northern quay', at: at('NorthQuay') }, { name: 'w
 const FIRST = 42, LOW = 44, HIGH = 50, SAIL = 105, NEAR = 5.5, TAKE = 7, AGAIN = 42, WIND = { easy: 420, standard: 395, hard: 380 }; // the first ebb; how long low and high water last; how near one must stand to hold a quay, and how long; when the next ship comes; when the wind turns; SAIL: how long the wounded lord waits in the harbour for his boat
 export const tide = (t) => { const k = t - FIRST; if (k < 0) return { low: false, left: -k }; const q = k % (LOW + HIGH); return q < LOW ? { low: true, left: LOW - q } : { low: false, left: LOW + HIGH - q }; };
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : 1.5) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat();
-const tough = (us, k) => { for (const u of us) if (!u.def.hero) { u.maxHp = Math.round(u.maxHp * k); u.hp = u.maxHp; } return us; }, MINE = { easy: 1.9, standard: 2.35, hard: 2.4 };
+const tough = (us, k) => { for (const u of us) if (!u.def.hero) { u.maxHp = Math.round(u.maxHp * k); u.hp = u.maxHp; } return us; }, MINE = { easy: 1.9, standard: 2.35, hard: 2.65 };
 const shut = new WeakMap(); // which land has its fords under deep water now; a loaded game begins with open ones
 const water = (g, high) => { const m = g.map; if (!!shut.get(m) === high) return; shut.set(m, high); for (let k = 0; k < m.terrain.length; k++) if (m.terrain[k] === T_FORD) m.block[k] = high ? m.block[k] + 1 : Math.max(0, m.block[k] - 1); };
 
@@ -33,7 +33,7 @@ export const puri = {
     QUAYS.forEach((q, k) => { for (const [t, x, y] of [['storehouse', -3, 3], ['house', 3, 3]]) calm(raise(g, t, k ? 1 : 0, Math.floor(q.at.x) + x, Math.floor(q.at.y) + y)); }); mapped(g);
     const P = put(g, 'pulakeshin', 0, CAMP.x, CAMP.y)[0]; P.umbrella = true;
     tough([...ranks(g, 'guardsman', 0, CAMP.x, CAMP.y + 2, 6, 6), ...ranks(g, 'swordsman', 0, CAMP.x, CAMP.y + 4, 14, 7), ...ranks(g, 'spearman', 0, CAMP.x - 9, CAMP.y + 3, 8, 4), ...ranks(g, 'archer', 0, CAMP.x, CAMP.y + 7.5, 12, 6), ...ranks(g, 'horseman', 0, CAMP.x + 9, CAMP.y + 4, 6, 3)], MINE[g.difficulty]);
-    const post = (us, k) => { for (const u of station(tough(us, { easy: 1.4, standard: 2.15, hard: 2.2 }[g.difficulty]))) u.post.k = k; };
+    const post = (us, k) => { for (const u of station(tough(us, { easy: 1.4, standard: 2.15, hard: 1.9 }[g.difficulty]))) u.post.k = k; };
     post([...ranks(g, 'spearman', 1, QUAYS[1].at.x, QUAYS[1].at.y - 2, many(g, 8), 4), ...ranks(g, 'archer', 1, QUAYS[1].at.x, QUAYS[1].at.y + 1, many(g, 7), 4)], 1);
     post([...ranks(g, 'spearman', 1, QUAYS[2].at.x, QUAYS[2].at.y - 3, many(g, 11), 4), ...ranks(g, 'archer', 1, QUAYS[2].at.x, QUAYS[2].at.y, many(g, 10), 4)], 2);
     post([...put(g, 'puriking', 1, TOWN.x, TOWN.y), ...ranks(g, 'guardsman', 1, TOWN.x, TOWN.y - 2, many(g, 8), 8), ...ranks(g, 'swordsman', 1, TOWN.x + 3, TOWN.y - 5, many(g, 18), 6), ...ranks(g, 'spearman', 1, TOWN.x - 3, TOWN.y + 2, many(g, 18), 6), ...ranks(g, 'archer', 1, TOWN.x + 2, TOWN.y - 7.5, many(g, 18), 7)], 0); const K = mine(g, 1, 'puriking')[0]; K.umbrella = true; K.hp = K.maxHp = Math.round(K.maxHp * { easy: 1, standard: 1.6, hard: 1.7 }[g.difficulty]);
@@ -47,6 +47,8 @@ export const puri = {
     if (T.won) { if (g.time > T.won + 9) done('won', 'victory'); return; }
     if (!P) return done('king', 'defeat');
     if (g.time > WIND[g.difficulty]) return done('wind', 'defeat');
+    // the men of the town stand before him until half of them are beaten
+    const garrison = foes.filter((u) => u !== K && u.post && u.post.k === 0).length; T.town = Math.max(T.town || 0, garrison); if (K && !T.lord && garrison > T.town * 0.5 && (K.fled || K.hp < K.maxHp * 0.55)) { K.fled = false; K.hp = K.maxHp * 0.55; if (!T.guarded) { T.guarded = 1; say(g, 'The guard closes round the lord of Puri. Beat his men in the town first!'); } }
     if (K && K.fled && !T.lord) { T.lord = 1; if (!T.own[2]) say(g, 'The lord of Puri is wounded. His men carry him to a boat in the harbour. Take the harbour, or he is gone!'); }
     if (K && K.fled && !T.own[2]) { const h = QUAYS[2].at; if (far(K, h) > 3) { if (!K.order) g.cmdMove([K], h.x, h.y, false); } else if ((T.sail = (T.sail || 0) + dt) > SAIL) return done('sail', 'defeat'); }
     if (T.lord && T.own[2]) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'The lord of Puri walks down to the shore and lays his sword on the wet sand.'); return; }

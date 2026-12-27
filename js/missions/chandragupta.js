@@ -112,8 +112,8 @@ export const hotdish = {
       let W = g.byId.get(K.with); if (W && (W.dead || W.off)) { W = null; K.with = 0; }
       if (T.lag === 0 && g.time > 62 && ((C && far(C, K) > 7) || g.time > 240)) { T.lag = 1; K.with = 0; W = null; K.order = null; T.lagged = g.time; }
       if (T.lag === 1 && g.time > T.lagged + 1) { T.lag = 2; say(g, 'Chanakya has fallen behind. Somebody fetch him!', true); ping(g, K); }
-      if (T.lag >= 2 && !W) { const r = us.filter((u) => u.def.cls === 'cav' && far(u, K) < 2.4).sort((a, b) => far(a, K) - far(b, K))[0]; if (r) { K.with = r.id; W = r; if (!T.met) { T.met = 1; say(g, 'He is on the horse, behind the rider. “You are late,” he says.'); } } }
-      pace(K, W && T.lag >= 2 ? 3.9 : T.lag ? 0 : 2.6); if (W) walk(g, K, W, 1.2);
+      if (T.lag >= 2 && !W) { const horse = us.some((u) => u.def.cls === 'cav'), r = us.filter((u) => (u.def.cls === 'cav' || !horse) /* with no rider left, anybody may fetch him */ && far(u, K) < 2.4).sort((a, b) => far(a, K) - far(b, K))[0]; if (r) { K.with = r.id; W = r; if (!T.met) { T.met = 1; say(g, horse ? 'He is on the horse, behind the rider. “You are late,” he says.' : 'He walks between two soldiers. “You are late,” he says.'); } } }
+      pace(K, W && T.lag >= 2 ? (W.def.cls === 'cav' ? 3.9 : 2.6) : T.lag ? 0 : 2.6); if (W) walk(g, K, W, 1.2);
       const by = foes.filter((u) => far(u, K) < 2.2).length, own = us.filter((u) => far(u, K) < 4.5).length; T.grip = by && own < 2 ? T.grip + 1 : 0;
       if (T.grip === 1) { say(g, 'They are all round Chanakya!', true); ping(g, K); }
       if (T.grip > 6) return done('teacher', 'defeat');
@@ -247,7 +247,7 @@ export const pataliputra = {
       else { guard(g, host.filter((u) => !u.raid), 14); const close = host.filter((u) => !u.raid && us.some((o) => far(o, u) < 12)); if (close.length) hunt(g, host.filter((u) => !u.raid && us.some((o) => far(o, POST) < 20))); }
       for (const u of host) if (u.raid && !u.order) { const at = VILLAGES[u.raid - 1].at, o = us.find((q) => far(q, u) < 8); if (o) g.cmdAttack([u], o); else if (far(u, at) > 4) g.cmdMove([u], at.x + (u.id % 5) - 2, at.y + (u.id % 3), true); }
       guard(g, foes.filter((u) => !u.host && u.post), 9);
-      if (T.out && host.length < T.first * (B ? 0.14 : 0.35)) {
+      if (T.out && soldiers(g, 1).filter((u) => u.host).length < T.first * (B ? 0.14 : 0.35)) {
         T.won = g.time; once('beaten', 'General Bhaddasala is wounded and is led from the field. His men lay down their arms.', POST); for (const u of soldiers(g, 1)) leave(g, u); for (const e of g.ents) if (!e.dead && e.type === 'gate_x') { g.stand(e, false); e.dead = true; }
         once('gate', 'The gate of the palace is open. Nobody is to take anything!', PALACE);
       }

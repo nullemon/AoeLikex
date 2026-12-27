@@ -207,8 +207,8 @@ export const hinduvat = {
     if (T.more && g.time > T.more) { T.more = 0; say(g, 'New men have come up the long valley from Ranthambore.'); }
     // Ulugh Khan is not driven off as long as his men stand before his tents; and before the end his last guard comes out
     const tents = all.filter((u) => !u.trap && !u.fled && !u.def.hero && far(u, ULUGH) < 24).length; if (last) T.host = Math.max(T.host || 0, tents);
-    if (last && !T.guard && tents < T.host * 0.5) { T.guard = g.time; for (const [type, n] of Object.entries(ROUND_HIM)) for (const u of put(g, type, 1, ULUGH.x - 6, ULUGH.y - 5, many(g, n), 6)) { u.camp = 1; u.post = { x: ULUGH.x + (u.id % 5) - 2, y: ULUGH.y + (u.id % 4) - 1 }; } T.host = all.filter((u) => u.camp && !u.fled).length; say(g, 'Ulugh Khan calls his last guard round his tent. Fall on them from all sides!', true); ping(g, ULUGH); }
-    if (khan && !khan.fled && (!last || !T.guard || g.time < T.guard + 3 || tents > 8)) khan.hp = Math.max(khan.hp, khan.maxHp * 0.6);
+    if (last && !T.guard && tents <= T.host * 0.5) { T.guard = g.time; for (const [type, n] of Object.entries(ROUND_HIM)) for (const u of put(g, type, 1, ULUGH.x - 6, ULUGH.y - 5, many(g, n), 6)) { u.camp = 1; u.post = { x: ULUGH.x + (u.id % 5) - 2, y: ULUGH.y + (u.id % 4) - 1 }; } T.host = all.filter((u) => u.camp && !u.fled).length; say(g, 'Ulugh Khan calls his last guard round his tent. Fall on them from all sides!', true); ping(g, ULUGH); }
+    if (khan && !T.won && (!last || !T.guard || g.time < T.guard + 3 || tents > 8) && (khan.fled || khan.hp < khan.maxHp * 0.6)) khan.fled = false, khan.hp = Math.max(khan.hp, khan.maxHp * 0.6);
     if (T.call && g.time > T.call) { T.call = 0; say(g, 'Now! Down from all sides at once.'); ping(g, ULUGH); }
     if (T.s === 'run' && g.time > T.t0 + REST + (below.length > 2 ? 20 : 0)) { T.s = 'wait'; T.t = g.time; }
     // the trap: fresh riders in the side valleys, for whoever comes down too early

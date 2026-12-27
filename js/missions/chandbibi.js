@@ -100,11 +100,11 @@ export const ahmednagar = {
     for (const u of foes) {
       const close = own.some((o) => far(o, u) < (u.camp ? 8 : 6) && (within(o) === within(u) || hole));
       if (u.camp) { if (close) hunt(g, [u]); else if (!u.order && far(u, u.post) > 2) g.cmdMove([u], u.post.x, u.post.y, false); continue; }
-      if (close) hunt(g, [u]); else if (within(u)) go(u, COURT, 3, true); else { const b = begun[0]; if (b && far(u, GAP) < 5 && !u.def.projectile) { if (!u.order) g.cmdAttack([u], b); } else go(u, hole ? spot(76, 54) : GAP, 2, true); }
+      if (close) hunt(g, [u]); else if (within(u)) go(u, COURT, 3, true); else { const b = begun[0] || (hole ? null : T.cells.map(at)[u.id % T.cells.length]); if (b && far(u, GAP) < 5 && !u.def.projectile) { if (!u.order) g.cmdAttack([u], b); } else go(u, hole ? spot(76, 54) : GAP, 2, true); }
     }
     if (T.in >= HOLDERS) { T.hold = (T.hold || 0) + dt; if (!T.alarm) { T.alarm = 1; say(g, 'They are through the gap! Drive them out!', true); } } else { T.hold = Math.max(0, (T.hold || 0) - dt * 2); if (!T.in) T.alarm = 0; }
     if (T.hold > BREAKS[g.difficulty]) return done('in', 'defeat');
-    if (T.up === T.cells.length) { T.won ||= g.time; for (const u of foes) if (u.storm && !within(u)) { u.fled = true; g.cmdMove([u], MURAD.x + 4, MURAD.y, false); } if (g.time > T.won + 6 && !T.in) return done('won', 'victory'); } else T.won = 0;
+    if (T.up === T.cells.length && T.wave < WAVES.length) { if (!T.early) { T.early = 1; say(g, 'The gap is closed, but they will come again before the morning. Hold the wall!', true); } } else if (T.up === T.cells.length) { T.won ||= g.time; for (const u of foes) if (u.storm && !within(u)) { u.fled = true; g.cmdMove([u], MURAD.x + 4, MURAD.y, false); } if (g.time > T.won + 6 && !T.in) return done('won', 'victory'); } else T.won = 0;
     if (t > NIGHT + 8) return done('dawn', 'defeat');
   },
 

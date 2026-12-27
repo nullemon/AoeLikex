@@ -84,7 +84,7 @@ export const khatoli = {
       if (w === 4) for (const u of foes) if (u.guard) u.wave = 4;
       say(g, ['', 'His Afghan riders come straight at the Maharana’s banner.', 'Riders on both wings! Hold the middle too.', 'Now their foot soldiers come, a long line with bows behind it.', 'The Sultan himself is moving, with elephants and all he has left.'][w], true); ping(g, w < 4 ? AFGHANS : IBRAHIM);
     }
-    if (I && !I.fled && !T.won && (T.wave < 4 || !sent || left > T.n * 0.3)) I.hp = Math.max(I.hp, I.maxHp * 0.6); // as long as his army stands round him the Sultan is not driven off
+    if (I && !T.won && (T.wave < 4 || !sent || left > T.n * 0.3) && (I.fled || I.hp < I.maxHp * 0.6)) I.fled = false, I.hp = Math.max(I.hp, I.maxHp * 0.6); // as long as his army stands round him the Sultan is not driven off
     if (T.more && g.time > T.more) { T.more = 0; say(g, 'Fresh men of Mewar have come up behind the banner.'); }
     if (I && T.wave > 3 && !led(g)) { // the line of Mewar has not had one word: the Sultan is not driven off by men who only stand there
       I.fled = false; I.hp = Math.max(I.hp, I.maxHp * 0.6); if (g.time > T.t0 + 60 + (T.extra || 0) * 45) { T.extra = (T.extra || 0) + 1; for (const u of ranks(g, 'lodihorse', 1, AFGHANS.x, AFGHANS.y - 3, count(g, 10 + 4 * T.extra), 5)) { u.wave = 4; u.side = 0; } say(g, 'The line of Mewar only waits, and the Sultan calls up more riders. Give the word, and drive him off!', true); ping(g, AFGHANS); }
@@ -547,10 +547,10 @@ export const khanwa = {
       const rest = foes.filter((u) => !u.gunner && u !== chief && !u.def.hero), few = Math.max(4, HOUSE.reduce((q, h) => q + Object.values(h).reduce((a, b) => a + b, 0), 0) * 0.2);
       if (T.lines < HOUSE.length && g.time > T.tent + 50 && (T.lines === 0 || (g.time > T.tl + 75 && rest.filter((u) => u.house).length <= few))) {
         let row = 0; for (const [type, n] of Object.entries(HOUSE[T.lines])) for (const u of ranks(g, type, 1, TENTS5.x + 2, TENTS5.y - 2 * row++, crew(g, n), 5)) { u.house = T.lines + 1; u.post = { x: u.x, y: u.y }; }
-        T.lines++; T.tl = g.time; ping(g, TENTS5); say(g, T.lines === 1 ? 'Padshah Babur’s household troops draw up before his tents.' : T.lines < HOUSE.length ? 'A second line of his household troops steps forward.' : 'His last riders come up to them. Padshah Babur himself is among them!', true); if (T.lines > 1) cheer(g, 0.35);
+        T.lines++; T.tl = g.time; T.last = mine(g, 1).filter((u) => u.house === T.lines && !u.fled).length; ping(g, TENTS5); say(g, T.lines === 1 ? 'Padshah Babur’s household troops draw up before his tents.' : T.lines < HOUSE.length ? 'A second line of his household troops steps forward.' : 'His last riders come up to them. Padshah Babur himself is among them!', true); if (T.lines > 1) cheer(g, 0.35);
       }
       for (const u of foes) if (u.house && !u.order) { const near = own.filter((o) => far(o, u) < (g.time > T.tl + 45 ? 60 : 10)).sort((a, b) => far(a, u) - far(b, u))[0]; if (near) go(u, near, 3, true); }
-      if (T.lines === HOUSE.length && g.time > T.tl + 15 && rest.length <= few && T.wings.every((w, k) => w.broken || !foes.some((u) => u.wing === k && !u.def.hero) )) { T.won = g.time; T.beaten = 1; for (const u of foes) { u.fled = true; u.order = null; } say(g, 'Padshah Babur is led away from his tents. The field is ours!'); }
+      if (T.lines === HOUSE.length && g.time > T.tl + 15 && rest.length <= few && rest.filter((u) => u.house === T.lines).length <= T.last * 0.35 && T.wings.every((w, k) => w.broken || !foes.some((u) => u.wing === k && !u.def.hero) )) { T.won = g.time; T.beaten = 1; for (const u of foes) { u.fled = true; u.order = null; } say(g, 'Padshah Babur is led away from his tents. The field is ours!'); }
     }
     if (T.won && g.time > T.won + 7) return done('won', 'victory');
   },

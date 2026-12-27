@@ -98,7 +98,7 @@ export const haldighati_amber = {
     // the rear guard: with the drums, or by itself when it is late
     const come = (n) => { T.rear = g.time; for (const u of [...ranks(g, 'mughalhorse', 0, REAR.x, REAR.y, n, 5), ...ranks(g, 'mughalbow', 0, REAR.x + 1, REAR.y - 4, 5, 5)]) tough(u, MAIL[g.difficulty]); ping(g, REAR); };
     if (T.beat && !T.rear) come(10);
-    if (!T.rear && T.go && g.time > T.go + LATE) { T.beat = T.turn = g.time; come(10); say(g, 'Mihtar Khan has waited long enough. The rear guard rides forward, but without drums.'); }
+    if (!T.turn && T.go && g.time > T.go + LATE) { const been = T.rear; T.beat = T.turn = g.time; if (!been) come(10); say(g, been ? 'The charge has lost its breath at last. Nobody runs for the river any more.' : 'Mihtar Khan has waited long enough. The rear guard rides forward, but without drums.'); } // also when the drums were beaten too early and nobody believed them
 
     // until the drums have done their work, their wounded gather at the pass and come again
     for (const u of mine(g, 1)) {
@@ -616,7 +616,7 @@ export const panipat_vanguard = {
       if (w.idle > 25 && !w.on) { w.on = g.time; words(`${W.name} rides for the camp of the Padshah! Catch him on the road behind the army, within half a minute.`, true); ping(g, REARROAD); }
       if (w.on && men.some((u) => near(g, 0, u, 9).length)) { w.on = 0; w.idle = 0; w.near = 0; words(`${W.name} has turned to fight.`); } // caught: he must fight where he is
       if (w.on && g.time > w.on + 30 && men.some((u) => far(u, REARROAD) < 15)) return done('road', 'defeat');
-      if (men.length < w.n * (lead ? 0.3 : 0.45)) { w.s = 2; T.beaten = (T.beaten || 0) + 1; for (const u of men.concat(mine(g, 1).filter((q) => q.wing === k + 1))) { u.fled = u.away = true; u.order = null; } words(`${W.name} is beaten, and his wing turns back. ${T.beaten < 2 ? 'The other one is still there.' : 'But Samrat Hemu does not turn back.'}`); }
+      if (men.length <= w.n * (lead ? 0.3 : 0.45)) { w.s = 2; T.beaten = (T.beaten || 0) + 1; for (const u of men.concat(mine(g, 1).filter((q) => q.wing === k + 1))) { u.fled = u.away = true; u.order = null; } words(`${W.name} is beaten, and his wing turns back. ${T.beaten < 2 ? 'The other one is still there.' : 'But Samrat Hemu does not turn back.'}`); }
     });
 
     // ---- the centre: he leads it himself

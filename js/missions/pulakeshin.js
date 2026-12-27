@@ -82,7 +82,7 @@ export const narmada = {
       if (u.trick) { if (!u.leg && (far(u, p.pass) < 5 || own)) { u.leg = 1; u.order = null; g.cmdMove([u], p.top.x, p.top.y, false); } else if (u.leg && far(u, p.top) < 5) { leave(g, u); continue; } else if (!u.order) g.cmdMove([u], ...(u.leg ? [p.top.x, p.top.y] : [p.pass.x, p.pass.y]), false); continue; }
       if (u.leg < 1 && far(u, p.low) < 5) { u.leg = 1; u.order = null; }
       if (u.leg === 1 && country.water(u.x - O, u.y - O) === 2) u.leg = 2;
-      if (u.leg === 2 && !country.water(u.x - O, u.y - O) && far(u, at('Plain')) > 16 && u.x + u.y > 2 * O + 121) { if (u.type === 'elephant') T.beasts--; T.over += u.def.cls === 'elephant' ? 3 : 1; leave(g, u); if (g.time > (T.loud || 0)) { T.loud = g.time + 15; say(g, 'They are over the river and ride on into the south!', true); ping(g, u); } continue; }
+      if (u.leg === 2 && !country.water(u.x - O, u.y - O) && far(u, at('Plain')) > 16 && u.x + u.y > 2 * O + 121) { if (u.type === 'elephant') T.beasts--; T.over = u.type === 'harsha' ? ALLOWED[g.difficulty] : T.over + (u.def.cls === 'elephant' ? 3 : 1); /* when he himself is over, the river is lost */ leave(g, u); if (g.time > (T.loud || 0)) { T.loud = g.time + 15; say(g, 'They are over the river and ride on into the south!', true); ping(g, u); } continue; }
       if (!u.order) { const to = u.leg < 1 ? p.low : u.leg < 2 ? ford : { x: ford.x + 5, y: ford.y + 5 }; if (far(u, to) < 3) hunt(g, [u]); else g.cmdMove([u], to.x, to.y, u.leg < 2); }
     }
     for (const u of g.ents) if ((u.type === 'elephant' || u.type === 'harsha') && !u.dead) { const hill = PASSES.some((p) => far(u, p.pass) < STEEP), def = hill ? clumsy(u.type) : UNITS[u.type]; if (u.def !== def) u.def = def; }
@@ -203,14 +203,14 @@ export const vatapi = {
 
     // night: they go back to their fires, and sleep
     if (dark && T.said < 2) {
-      T.said = 2; cheer(g, 0.35); for (const u of own) if (far(u, TOWN) > 9 && !HILLS.some((h) => far(u, h.top) < h.r + 2)) u.back = DUSK + 26; /* whoever still stands on the plain when it gets dark has time to come back */ if (!T.came) { T.came = 1; for (const u of put(g, 'paranjothi', 1, CAMP.x, CAMP.y)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } } say(g, 'It is dark. The Pallavas go back to their camp. Your men drink from the lake.');
+      T.said = 2; T.stay = own.filter((u) => far(u, CAMP) < 13).length > 4; cheer(g, 0.35); for (const u of own) if (far(u, TOWN) > 9 && !HILLS.some((h) => far(u, h.top) < h.r + 2)) u.back = DUSK + 26; /* whoever still stands on the plain when it gets dark has time to come back */ if (!T.came) { T.came = 1; for (const u of put(g, 'paranjothi', 1, CAMP.x, CAMP.y)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } } say(g, 'It is dark. The Pallavas go back to their camp. Your men drink from the lake.');
       for (const f of FIRES) for (const u of [...put(g, 'spearman', 1, f.x, f.y, fewer(g, 4), 2), ...put(g, 'archer', 1, f.x + 1, f.y + 1, 2, 2)]) { u.watch = 1; u.post = { x: u.x, y: u.y }; }
       foes.filter((u) => !u.camp).forEach((u, k) => { u.camp = 1; u.post = { x: CAMP.x - 4 + (k % 7) * 1.4, y: CAMP.y - 5 + Math.floor(k / 7) * 1.4 }; u.order = null; g.cmdMove([u], u.post.x, u.post.y, false); });
     }
     if (dark && T.said < 3 && g.time > DUSK + 9) { T.said = 3; say(g, 'Two fires watch the road. None burns below the southern hill. Go that way, before it gets light!'); ping(g, HILLS[1].foot); }
     if (dark && !T.woke) {
       for (const u of foes) if (u.camp && far(u, u.post) < 3) { if (u.def !== drowsy(u.type)) u.def = drowsy(u.type); } else if (u.camp && !u.order) g.cmdMove([u], u.post.x, u.post.y, false);
-      const seen = g.time > DUSK + 7 && own.some((u) => !(u.back > g.time) && FIRES.some((f) => far(u, f) < FIRESEES[g.difficulty])), hit = own.some((u) => far(u, CAMP) < 9);
+      const seen = (T.stay && G) /* an army that has stayed at the tents surprises nobody */ || g.time > DUSK + 7 && own.some((u) => !(u.back > g.time) && FIRES.some((f) => far(u, f) < FIRESEES[g.difficulty])), hit = own.some((u) => far(u, CAMP) < 9);
       if (seen) { T.woke = g.time; T.seen = 1; say(g, 'The men at the fire have seen us! Horns wake the whole army, and it closes round General Paranjothi.', true); more(GUARDS[g.difficulty]); if (G) { G.def = swift; G.post = { x: CAMP.x - 5, y: CAMP.y + 17 }; g.cmdMove([G], G.post.x, G.post.y, false); } } else if (hit) T.woke = g.time + 32;
       if (hit && !seen) say(g, 'We are among the tents, and nobody is awake!');
     }

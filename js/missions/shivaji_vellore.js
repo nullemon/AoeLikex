@@ -50,12 +50,12 @@ export const vellore = {
     // ---- the camp eats
     R.food = Math.max(0, R.food - (us.length + folk.length) * EATS[g.difficulty] * dt); if (g.time > 30 && R.food < 80 && R.food > 0 && !(g.time < T.ten)) { T.ten = g.time + 120; say(g, 'Grain for ten days. Where are the carts?', true); }
     if (R.food < 1) { T.hunger += dt; once('hungry' + Math.floor(g.time / 60), 'There is nothing left to eat. Men are leaving!', true); T.go = (T.go || 0) + dt; if (T.go > 4) { T.go = 0; const u = us.filter((v) => v !== N && v.type !== 'cannon').pop(); if (u) leave(g, u); } } else T.hunger = Math.max(0, T.hunger - dt / 2);
-    if (T.hunger > HUNGER || us.length < 5) return end('hunger'); if (g.time > LAST * MONTH) return end('long');
+    if (T.hunger > HUNGER || us.length < 5) return end('hunger'); if (g.time > LAST * MONTH && !T.asks) return end('long');
 
     // ---- the carts from Jinji
     if (g.time > T.cart) { T.cart += EVERY; put(g, 'jinjicart', 0, SOUTH.x, SOUTH.y); }
     for (const u of mine(g, 0, 'jinjicart')) {
-      if (far(u, CAMP) < 6) { leave(g, u); for (const k in CART) R[k] += CART[k]; put(g, 'mavala', 0, u.x, u.y, 2, 2); once('cart', 'The first cart from Jinji: rice, stone and two more men.'); continue; }
+      if (far(u, CAMP) < 6) { leave(g, u); for (const k in CART) R[k] += CART[k]; put(g, 'mavala', 0, u.x, u.y, 2, 2); if (!us.some((v) => v.type === 'cannon')) { put(g, 'cannon', 0, u.x, u.y); say(g, 'Jinji sends a gun in place of those we have lost.'); } once('cart', 'The first cart from Jinji: rice, stone and two more men.'); continue; }
       const bad = foes.some((v) => far(v, u) < 3), ours = us.some((v) => far(v, u) < 5); u.lost = bad && !ours ? (u.lost || 0) + dt : 0; if (u.lost > 4) { leave(g, u); ping(g, u); say(g, 'They have taken a cart!', true); continue; } if (bad) { g.cmdStop([u]); } else march(g, [u], ROAD, false);
     }
 
