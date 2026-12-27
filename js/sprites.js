@@ -78,6 +78,7 @@ const CROPS = {
   mavala: [0, 1, 48, 31], shivaji: [0, 1, 48, 32], bajiprabhu: [0, 1, 49, 32], marathahorse: [0, 4, 66, 48], shivajirides: [0, 4, 62, 46], fazlkhan: [0, 4, 66, 48], murarbaji: [0, 1, 49, 32], litter: [0, 0, 54, 70],
   narahari: [0, 1, 49, 32], abdullahkhan: [0, 1, 50, 33], grainbearer: [0, 1, 46, 32], jalnaload: [3, 0, 66, 70], ranmastkhan: [0, 4, 67, 48],
   matchlockman: [0, 1, 40, 30], savar: [0, 4, 64, 48], cannon: [0, 4, 84, 84],
+  lodihorse: [0, 4, 66, 48], gujarathorse: [0, 4, 66, 48], malwahorse: [0, 4, 66, 48], mewatihorse: [0, 4, 66, 48], camelgun: [0, 4, 80, 58],
 };
 for (const k in UNITS) if (UNITS[k].art && !CROPS[k]) CROPS[k] = CROPS[UNITS[k].art];
 for (let n = 0; n < 2; n++) for (const k in UNITS) if (!PACE[k] && PACE[UNITS[k].art]) PACE[k] = PACE[UNITS[k].art]; // heroes who borrow a picture walk at its pace
