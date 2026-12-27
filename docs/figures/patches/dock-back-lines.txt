@@ -1,0 +1,20 @@
+# The six back views of the Boat Yard once more (Nagar, Kila, Shahi with the water behind). Apply docs/figures/patches/dock-back.patch first. Gram and all front views stay as they are.
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a2_u > render-out/dock/dock_a2_u.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a2_r > render-out/dock/dock_a2_r.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a3_u > render-out/dock/dock_a3_u.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a3_r > render-out/dock/dock_a3_r.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a4_u > render-out/dock/dock_a4_u.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dock.py render-out/dock dock_a4_r > render-out/dock/dock_a4_r.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a2_u > render-out/dock/dock_a2_u_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a2_r > render-out/dock/dock_a2_r_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a3_u > render-out/dock/dock_a3_u_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a3_r > render-out/dock/dock_a3_r_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a4_u > render-out/dock/dock_a4_u_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock rise:dock_a4_r > render-out/dock/dock_a4_r_rise.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a2_u > render-out/dock/dock_a2_u_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a2_r > render-out/dock/dock_a2_r_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a3_u > render-out/dock/dock_a3_u_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a3_r > render-out/dock/dock_a3_r_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a4_u > render-out/dock/dock_a4_u_fall.log 2>&1
+mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock fall:dock_a4_r > render-out/dock/dock_a4_r_fall.log 2>&1
+python3 tools/blender/kit.py render-out/dock install

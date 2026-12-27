@@ -281,6 +281,8 @@ A yard on the bank, 4 x 4 tiles: two rows on land, two over the water. Water is 
 
 States (`tools/blender/dockstate.py`, lines in `patches/dock-lines.txt`, proof `dock-states-draft.png`): rising in 4 stages (posts in the water first, then slip and keel, ribs, roof), two damaged ones, fall and burnt ruin, wet; all for each of the four sides. What falls into the water is gone, only some wood floats. No overgrown version.
 
+The back views (`_u`, `_r`) have stones of their own along the land edge of the slip and, in Kila, in the gable; they are built only when the water lies behind, so the front views do not change.
+
 ## Fishing Boat (`fisher`, `fisher_laden`, `fisher_hurt`) and shoal (`shoal`, `shoal_low`), draft; `tools/blender/fisher.py`
 
 A small plank boat of the rivers with two men: the older one paddles aft and holds her still, the younger one throws the round net over the bow. `fisher`: idle 4 (he mends the net), walk 8, cast 8, haul 6, die 8 (she fills and sinks, nobody is in her). `fisher_laden`: idle, walk, with the catch amidships. `fisher_hurt`: idle, walk, planks stove in, water in the boat, one man bales. The net falls 2.75 tiles of the model before the middle of the boat, so the boat lies with its bow to the shoal. `shoal`, `shoal_low`: effects, eight pictures that go round, half transparent. Draft: `fisher-draft.png`, below at game size beside the War Boat and a villager.

@@ -1,0 +1,107 @@
+diff --git a/tools/blender/dock.py b/tools/blender/dock.py
+index 7bf2f028..5657407d 100644
+--- a/tools/blender/dock.py
++++ b/tools/blender/dock.py
+@@ -23,6 +23,7 @@ BAMB = lambda: mat('#c09a52', .6, noise=.2, scale=6)
+ WOODC = ['#8a5e36', '#7a5230', '#96683e', '#6e4a2c', '#a0724a']; FRESH = ['#c08a52', '#b47e48', '#cc985e', '#a87442']      # seasoned timber, new-cut timber
+ HEMP = lambda: mat('#cdb27c', .95, noise=.3, scale=40)
+ C_ = lambda h: np.array(lin(h))
++LAST, BACK = [], False      # BACK: the water lies behind, so the land side is seen
+ SLIP = -.12      # where the middle of the slip lies
+ 
+ 
+@@ -147,6 +148,28 @@ def bed(S, x0, x1, y0, y1, h, face, top, a=.28, faces='SENW', seg=.30, rows=1, b
+     else: T3.flat(S, x0 + .03, x1 - .03, y0 + .03, y1 - .03, h, top, a)
+ 
+ 
++def gable_stones(S, x, cy, z, w0, h):
++    """The end of a barrel roof towards the land, closed with stones that follow the curve."""
++    for j in range(5):
++        a, b = j * h / 5.4, (j + 1) * h / 5.4; w = w0 * math.sqrt(max(0., 1 - (b / h) ** 2)); n = max(1, round(2 * w / .26)); [S.add(x, cy - w + 2 * w * (e + .5) / n, z + (a + b) / 2, .05, 2 * w / n - .008, b - a - .008, T3.SAND) for e in range(n)]
++
++
++def aside(fn):
++    """What only the back views show is built last and with chances of its own, so that the front views stay the same picture."""
++    LAST.append(fn)
++
++
++def whole(fn):
++    def go(): LAST.clear(); fn(); S = T3.Stone(); [f(S) for f in LAST if BACK]; S.v and S.done()
++    return go
++
++
++def sill(S, lo, hi, h, cols, rows=2, seg=.30, joint='#8f5a40'):
++    """The back edge of the slip between the two quays, seen when the water lies behind: the same courses as theirs, and no open joint beside it."""
++    d = h / rows; box(1.0, hi - lo + .05, h - .014, (-1.47, (lo + hi) / 2, h / 2 - .007), mat(joint, .95, noise=.3, scale=7))
++    for r in range(rows): S.course(-1.95, (lo + hi) / 2, .04, (hi - lo) / 2, [(0, r * d + .004), (0, (r + 1) * d - .004)], cols, seg if r % 2 else seg * .92, .06, 'W')
++
++
+ # ------------------------------------------------------------------ I: the dugouts under the palms
+ def dugout(x, y, z, L=2.2, r=.26, cut=.35, rot=0):
+     """A log that becomes a boat: hollowed and burnt out on one half, still round and full on the other."""
+@@ -200,7 +223,7 @@ def dock_a2():
+     T2.TILE, T2.OLD, T2.mat = [lin(c) for c in ('#b26643', '#a65c3a', '#bd764f', '#9a5233')], [lin(c) for c in ('#7f5242', '#70503f', '#8b6150', '#665044')], mat
+     S = T3.Stone(); q = .20; BR = T2.FIRED; PV = ('#b9835c', '#a9714b', '#c5926a', '#b27a53')
+     bed(S, -1.98, .06, .42, 1.98, q, BR, PV, rows=3, seg=.19, brick=True); bed(S, -1.98, .06, -1.98, -.66, q, BR, PV, rows=3, seg=.19, brick=True); slip(-1.0, 1.02, q - .03, .54, mat('#8f5a40', .95, noise=.35, scale=7), skids=10)
+-    B = H.Blocks(); [T2.pave(B, -1.96, -1.02, SLIP - .52, SLIP + .52, q - .03)]
++    B = H.Blocks(); [T2.pave(B, -1.96, -1.02, SLIP - .52, SLIP + .52, q - .03)]; aside(lambda S: sill(S, -.66, .42, q - .03, BR, 3, .19))
+     # the pier of brick out into the water, with steps down on our side
+     bed(S, .02, 1.50, 1.12, 1.92, q, BR, PV, rows=3, seg=.19, brick=True); [box(.60, .11, q - .062 * k, (.86, 1.12 - .055 - .11 * (k - 1), (q - .062 * k) / 2), T2.STONED()) for k in (1, 2, 3)]
+     box(.30, .84, .03, (.02, 1.50, q + .001), mat('#b27a53', .95, noise=.3, scale=12))
+@@ -238,7 +261,7 @@ def crane(x, y, z, h=1.85, reach=1.05, rot=0, S=None):
+ def dock_a3():
+     """Kila Age: a bank of dressed granite with broad steps down into the water, a pillared stone hall for timber and rope, a mast with a beam that lifts, a large sewn ship of the eastern sea on the stocks."""
+     S = T3.Stone(); q = .24; GR, SL = T3.GRAN, T3.SLAB
+-    bed(S, -1.98, .16, .50, 1.98, q, GR, GR, rows=2); bed(S, -1.98, -.38, -1.98, -.78, q, GR, GR, rows=2); slip(-1.05, 1.24, q - .03, .60, mat('#8d8478', .95, noise=.3, scale=7), skids=10); T3.flat(S, -1.96, -1.08, SLIP - .58, SLIP + .58, q - .03, GR, .30)
++    bed(S, -1.98, .16, .50, 1.98, q, GR, GR, rows=2); bed(S, -1.98, -.38, -1.98, -.78, q, GR, GR, rows=2); slip(-1.05, 1.24, q - .03, .60, mat('#8d8478', .95, noise=.3, scale=7), skids=10); T3.flat(S, -1.96, -1.08, SLIP - .58, SLIP + .58, q - .03, GR, .30); aside(lambda S: sill(S, -.776, .496, q - .03, GR, joint='#8d8478'))
+     for k in range(4):      # the steps, four long stones to each
+         h = q * (4 - k) / 5; [S.add(-.38 + .22 * (k + .5), -1.98 + 1.20 * (e + .5) / 4 , h / 2, .22 - .006, .30 - .008, h, GR) for e in range(4)]; [S.add(-.38 + .22 * (k + .5) + .008, -1.98 + 1.20 * (e + .5) / 3, h + .004, .235, .40 - .008, .022, SL) for e in range(3)]
+     # the hall
+@@ -246,6 +269,7 @@ def dock_a3():
+     for u in (-X + .30, -.02, .36, X - .06): T3.column(S, cx + u, cy - Y + .06, F, G - .04, .052, 'x')
+     T3.column(S, cx + X - .06, cy + .02, F, G - .04, .052, 'y'); BZ.lintels(S, cx - X, cy - Y + .06, cx + X - .02, cy - Y + .06, G); BZ.lintels(S, cx + X - .06, cy - Y, cx + X - .06, cy + Y, G); T = T3.eave(S, cx, cy, X, Y, G + .04, .16, .11, kud=.40, r=.040)
+     T3.barrel(S, cx, cy, T - .02, X - .02, Y - .02, .62, 'x', SL, 3, .06, .24); T3.curtain(cx + .17, cy - Y + .02, G - .06, .26, .46)
++    aside(lambda S: gable_stones(S, cx - X + .005, cy, T - .02, Y - .05, .62))
+     planks_pile(cx + .22, cy + .04, F, 1.0, 3, .12, 0, 6); coil(cx - .40, cy - .06, F, .15, 6); coil(cx - .40, cy + .22, F, .14, 4)
+     # the ship: larger, deeper, both ends up, beams through the sides
+     hullframe(-.50, .42, 3.00, lambda u: .52 * max(0, 1 - abs(u) ** 2.7) ** .70 + .014, lambda u: .62 + .30 * abs(u) ** 3, .6, 8, 6, 7, 15, True, bow=[(.97, -.02, .054), (1.01, .34, .054), (1.05, .66, .052), (1.08, .94, .048), (1.09, 1.18, .046), (1.08, 1.30, .048)], stern=[(.97, -.02, .054), (1.01, .34, .054), (1.05, .66, .052), (1.08, .94, .048), (1.09, 1.14, .046), (1.08, 1.26, .048)], tilt=2.2)
+@@ -260,7 +284,7 @@ def dock_a3():
+ def dock_a4():
+     """Shahi Age: a quay of dressed red stone with a guard house of two storeys under a small dome, a work hall with arches under a curved roof, and a galbat of the western coast on the slip, long and low with its raking prow."""
+     RED, MARB, ROSE = T4.RED, T4.MARB, T4.ROSE; S = T3.Stone(); q = .28; GY = T4.GREY
+-    bed(S, -1.98, .06, .46, 1.98, q, GY, ROSE, rows=2, a=.26); bed(S, -1.98, .06, -1.98, -.74, q, GY, ROSE, rows=2, a=.26); slip(-1.05, 1.24, q - .03, .58, mat('#9a7c6a', .95, noise=.3, scale=7), skids=10); T3.flat(S, -1.96, -1.08, SLIP - .56, SLIP + .56, q - .03, ROSE, .28)
++    bed(S, -1.98, .06, .46, 1.98, q, GY, ROSE, rows=2, a=.26); bed(S, -1.98, .06, -1.98, -.74, q, GY, ROSE, rows=2, a=.26); slip(-1.05, 1.24, q - .03, .58, mat('#9a7c6a', .95, noise=.3, scale=7), skids=10); T3.flat(S, -1.96, -1.08, SLIP - .56, SLIP + .56, q - .03, ROSE, .28); aside(lambda S: sill(S, -.736, .456, q - .03, GY, joint='#9a7c6a'))
+     bed(S, .02, 1.62, 1.16, 1.94, q, GY, ROSE, rows=2, a=.26); box(.20, .70, .03, (.05, 1.55, q + .001), mat('#c79a80', .9, noise=.2, scale=10))
+     for r in ((-1.98, .06, .46, 1.98), (-1.98, .06, -1.98, -.74)): S.course((r[0] + r[1]) / 2, (r[2] + r[3]) / 2, (r[1] - r[0]) / 2, (r[3] - r[2]) / 2, [(0, q - .04), (.02, q + .012)], MARB, .34, .06)
+     # the work hall
+@@ -288,15 +312,16 @@ def dock_a4():
+ def turned_over(fn, x=1, swap=False):
+     """x -1: the water on the other side of the yard. swap: x and -y change places, so that the water lies along the other axis."""
+     def go():
++        global BACK
+         import bpy
+-        fn(); bpy.context.view_layer.update(); obs = [o for o in bpy.data.objects if o.type == 'MESH' and not o.is_shadow_catcher]; W = [o.matrix_world.copy() for o in obs]; T = Matrix.Diagonal((x, 1, 1, 1))
++        BACK = BACK or x < 0; fn(); bpy.context.view_layer.update(); obs = [o for o in bpy.data.objects if o.type == 'MESH' and not o.is_shadow_catcher]; W = [o.matrix_world.copy() for o in obs]; T = Matrix.Diagonal((x, 1, 1, 1))
+         if swap: T = Matrix(((0, -1, 0, 0), (-1, 0, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))) @ T
+         for o, m in zip(obs, W): o.parent = None; o.matrix_parent_inverse = Matrix(); o.matrix_world = T @ m
+         bpy.context.view_layer.update()
+     return go
+ 
+ 
+-THINGS = {}
++THINGS = {}; dock_a2, dock_a3, dock_a4 = whole(dock_a2), whole(dock_a3), whole(dock_a4)
+ for n_, f_, up_ in (('dock', dock, 190), ('dock_a2', dock_a2, 200), ('dock_a3', dock_a3, 210), ('dock_a4', dock_a4, 230)):
+     for s_, a_ in (('', None), ('_l', (1, True)), ('_u', (-1, False)), ('_r', (-1, True))): THINGS[n_ + s_] = dict(fn=turned_over(f_, *a_) if a_ else f_, size=4, up=up_, side=170, colours=112)
+ if __name__ == '__main__':
+diff --git a/tools/blender/dockstate.py b/tools/blender/dockstate.py
+index 40c1f8f2..06db43a1 100644
+--- a/tools/blender/dockstate.py
++++ b/tools/blender/dockstate.py
+@@ -15,6 +15,7 @@ AGE = int(BASE[-1]) if '_a' in BASE else 1; sys.argv[2] = BASE + ('_fall' if JOB
+ import numpy as np
+ from kit import *
+ import core as pa, dock as DK
++DK.BACK = SIDE in ('u', 'r')
+ from mathutils import Matrix
+ TURN = {'': np.eye(3), '_l': np.array([[0, -1, 0], [-1, 0, 0], [0, 0, 1.]]), '_u': np.diag([-1., 1, 1]), '_r': np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1.]])}['_' + SIDE if SIDE else '']
+ SHED = {1: (-1.90, -.10, .62, 1.90), 2: (-1.86, -.18, .66, 1.82), 3: (-1.88, -.16, .74, 1.82), 4: (-1.94, -.64, .70, 1.82)}[AGE]      # the roofed part, plain dock
