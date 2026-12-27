@@ -1,0 +1,17 @@
+diff --git a/js/missions/bajirao.js b/js/missions/bajirao.js
+index 30f8dfe8..438df79a 100644
+--- a/js/missions/bajirao.js
++++ b/js/missions/bajirao.js
+@@ -442,5 +444,5 @@ export const bhopal = {
+       const hard = g.difficulty === 'hard', s = STEP * ({ standard: 0.8, hard: 1.3 }[g.difficulty] || 1) * (1 - 0.45 * push) * dt; /* on Hard he marches faster, keeps his courage longer and sends his riders out more often */ if (d < 1) T.leg++; else { T.C.x += ((to.x - T.C.x) / d) * s; T.C.y += ((to.y - T.C.y) / d) * s; }
+-      const inside = own.filter((u) => far(u, T.C) < 8).length; if (inside > 4) { T.heart = Math.min(T.full, T.heart + 0.01 * dt); if (!(g.time < T.fool + 14)) { T.fool = g.time; say(g, 'Beside their guns they are strong, and every attack gives them courage. Come away from there!', true); } }
++      const inside = own.filter((u) => far(u, T.C) < 8).length; if (inside > 4) { T.heart = Math.min(T.full, T.heart + 0.01 * dt); if (!(g.time < T.fool + 14)) { T.fool = g.time; say(g, 'Inside the small ring their guns are strong, and every attack gives them courage. Come out, between the two rings!', true); } }
+       T.push = push; T.heart -= dt * (0.0008 + 0.0062 * push) * (hard ? 0.93 : 1);
+-      if (push < 0.3) { T.alone = (T.alone || 0) + dt; if (T.alone > 9) { T.alone = 0; say(g, 'He marches as he likes. Stay nearer to him!', true); ping(g, T.C); } } else T.alone = 0;
++      if (push < 0.3) { T.alone = (T.alone || 0) + dt; if (T.alone > 9 && !(g.time < (T.fool || -99) + 14)) { T.alone = 0; say(g, 'He marches as he likes. Close in round him, between the two rings!', true); ping(g, T.C); } } else T.alone = 0;
+       if (g.time > T.charge) { T.charge = g.time + (hard ? 36 : 38); const prey = own.reduce((b, o) => (!b || far(o, T.C) < far(b, T.C) ? o : b), null), a = Math.atan2(prey.y - T.C.y, prey.x - T.C.x); for (const u of ranks(g, 'nizamhorse', 1, T.C.x + Math.cos(a) * 5, T.C.y + Math.sin(a) * 5, many(g, hard ? 7 : 6), 3)) u.raid = 1; say(g, 'Riders come out between his cannon. Draw them away and meet them out of reach of the guns.'); }
+@@ -483,3 +485,3 @@ export const bhopal = {
+   },
+-  risks: (g) => { const T = g.task; return [{ text: `Carts through ${T.came} of ${LIMIT[g.difficulty]}`, bad: T.came > 3 }, alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), T.phase === 'march' && { text: `He is out in ${Math.max(0, Math.round(far(T.C, GOAL) - 3))} steps`, bad: far(T.C, GOAL) < 12, more: true }, atLeast(soldiers(g, 0).length, 10, true)]; },
++  risks: (g) => { const T = g.task; return [{ text: `Carts through ${T.came} of ${LIMIT[g.difficulty]}`, bad: T.came > 3 }, alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), T.phase === 'march' && { text: `He escapes in ${Math.max(0, Math.round(far(T.C, GOAL) - 3))} steps`, bad: far(T.C, GOAL) < 12, more: true }, atLeast(soldiers(g, 0).length, 10, true)]; },
+ 

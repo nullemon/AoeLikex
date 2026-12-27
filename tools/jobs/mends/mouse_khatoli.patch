@@ -1,0 +1,9 @@
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index b3602d11..f70a63bc 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -116,3 +116,3 @@ export const khatoli = {
+     const P = T.won && mine(g, 1).find((u) => u.lord);
+-    out.push(T.won ? T.caught ? 'The Lodi prince is a prisoner' : `Take the Lodi prince prisoner${health(P)}` : T.wave > 3 ? `Drive Ibrahim Lodi off${health(I)}` : { text: T.next ? 'A short rest. They will come again' : T.wave ? `Attack ${T.wave} of 4` : 'They are coming', bad: T.wave > 0 && !T.next });
++    out.push(T.won ? T.caught ? 'The Lodi prince is a prisoner' : `Take the Lodi prince prisoner${health(P)}` : T.wave > 3 ? `Drive Ibrahim Lodi off${health(I)}` : { text: T.next ? 'A short rest. They will come again' : T.wave ? `Attack ${T.wave} of 4` : 'They are coming from the east', bad: T.wave > 0 && !T.next });
+     if (g.time < T.rage) out.push(`Your men are furious: ${Math.ceil(T.rage - g.time)}`); else if (T.lost) out.push({ text: 'Nobody sees the Maharana', bad: true });

@@ -1,0 +1,14 @@
+diff --git a/js/missions/hammir.js b/js/missions/hammir.js
+index c3d631f5..a2241f7a 100644
+--- a/js/missions/hammir.js
++++ b/js/missions/hammir.js
+@@ -203,3 +203,4 @@ export const hinduvat = {
+       T.late = 1; T.s = 'up'; T.wave = 4; for (const [type, n] of Object.entries(FRESH)) for (const u of put(g, type, 1, ULUGH.x + 8, ULUGH.y, many(g, n), 6)) u.wave = 1;
+-      for (const u of mine(g, 1)) if (u.wave) { u.fled = false; u.leg = 0; u.order = null; u.def = UNITS[u.type]; } say(g, 'That was too long. Fresh riders have come to Ulugh Khan, and all of them climb to the pass.', true); ping(g, ULUGH);
++      if (T.slow) { T.end = 'slow'; g.over = 'defeat'; return; } T.slow = 1; // nobody has gone down to his camp, and that for the second time
++      for (const u of mine(g, 1)) if (u.wave) { u.fled = false; u.leg = 0; u.order = null; u.def = UNITS[u.type]; } say(g, 'That was too long. Fresh riders have come to Ulugh Khan, and all of them climb to the pass. If still more of them come, the pass is lost.', true); ping(g, ULUGH);
+     }
+@@ -255,2 +256,3 @@ export const hinduvat = {
+     if (g.over === 'victory') return ['The pass is held', 'Ulugh Khan rode back to Delhi and left his tents behind. The guests had fought well for the king.'];
++    if (g.task.end === 'slow') return ['Too many riders', 'Riders came from Delhi again and again, and in the end nobody could hold the pass. Next time: when they really run, go down to the camp from all sides.'];
+     return [{ guest: 'Muhammad Shah is wounded and carried away', brother: 'Virama is wounded and carried away' }[g.task.end] || 'The pass is lost', 'The day at Hinduvat was lost, and the road to Ranthambore lay open.'];

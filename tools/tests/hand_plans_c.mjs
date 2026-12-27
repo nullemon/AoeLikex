@@ -17,7 +17,7 @@ export const PLAY = {
     const post = [[41, 44], [40, 86], [81, 67], [65, 41]].map(([x, y]) => at(x, y)), foes = foesOf(g).filter((u) => u.party >= 0);
     for (const u of army) M.troop[u.id] ??= post.map((p, k) => [far(p, u) + army.filter((o) => M.troop[o.id] === k).length * 6, k]).sort((a, b) => a[0] - b[0])[0][1];
     post.forEach((p, k) => { const us = army.filter((u) => M.troop[u.id] === k), c = foes.filter((u) => u.party === k && far(u, file.CAMP) > 12); go(g, us, c.length ? file.WATER[k].at : p, c.length > 0, 5); });
-    go(g, [P], at(34, 38), false, 4);
+    go(g, [P], at(27, 65), false, 4); // as the message says: not at the water, but behind his men, between two of the rings
   },
   // bhopal: as the practice player until he marches out; then the whole army keeps on the road before him, between the two rings
   bhopal(g, mode, me) {
@@ -52,3 +52,5 @@ export const PLAY = {
   },
 };
 PLAY.seleucus = withVillage(PLAY.seleucus, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 });
+PLAY.palkhed = withVillage(PLAY.palkhed, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
+PLAY.bhopal = withVillage(PLAY.bhopal, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village

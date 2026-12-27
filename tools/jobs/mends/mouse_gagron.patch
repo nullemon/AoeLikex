@@ -1,0 +1,17 @@
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index b3602d11..f70a63bc 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -279,3 +279,3 @@ export const gagron = {
+     }
+-    if (T.s === 'back' && host.length && host.length <= T.n * 0.3 && host[0].line) { T.s = 'last'; T.t0 = g.time; for (const u of host) { u.fled = true; u.order = null; } for (const u of put(g, 'malwaguard', 1, M.x, M.y + 2, Math.max(0, 10 - guard.length), 5)) u.guard = 1; say(g, 'His guard is down to ten riders. Hold back your lances.'); ping(g, M); }
++    if (T.s === 'back' && host.length && host.length <= T.n * 0.3 && host[0].line) { T.s = 'last'; T.t0 = g.time; for (const u of host) { u.fled = true; u.order = null; } for (const u of put(g, 'malwaguard', 1, M.x, M.y + 2, Math.max(0, 10 - guard.length), 5)) u.guard = 1; say(g, 'His guard is down to ten riders. Beat them, but spare Sultan Mahmud himself.'); ping(g, M); }
+     if (away && BEARS[g.difficulty]) { T.least = Math.max(0, (T.least ?? M.hp) - (M.maxHp * dt) / BEARS[g.difficulty]); M.hp = Math.max(M.hp, T.least); } // nobody strikes hard at a king who stands alone
+@@ -319,5 +319,5 @@ export const gagron = {
+     const T = g.task, S = mine(g, 0, 'sanga')[0], M = mine(g, 1, 'mahmudkhalji')[0], n = mine(g, 1).filter((u) => u.guard && !u.fled).length, out = [], fresh = Math.min(1, g.time / RESTED);
+-    if (T.s === 'alone') { if (T.in) out.push({ text: `Out of the ring: ${T.in} men`, bad: true }); else out.push(T.yields > 0 ? { text: 'He yields', bar: T.yields / YIELD } : 'Bring Maharana Sanga into the ring'); } else out.push(T.s === 'last' ? `His guard: ${n} riders` : T.s === 'back' ? 'Break his second line' : 'Break his first line');
++    if (T.s === 'alone') { if (T.in) out.push({ text: `Out of the ring: ${T.in} men`, bad: true }); else out.push(T.yields > 0 ? { text: 'He yields', bar: T.yields / YIELD } : 'Bring Maharana Sanga into the ring'); } else out.push(T.s === 'last' ? `Beat his last guard: ${n} riders` : T.s === 'back' ? 'Break his second line' : 'Break his first line');
+     out.push({ text: `Keep Sultan Mahmud safe${health(M)}`, bad: T.s === 'alone' && M && M.hp < M.maxHp * 0.4 });
+-    if (T.s !== 'alone') out.push({ text: fresh < 1 ? 'They are getting their breath back' : 'They are rested', bar: fresh, bad: true });
++    if (T.s !== 'alone') out.push({ text: fresh < 1 ? 'Attack before they are rested' : 'They are rested', bar: fresh, bad: true });
+     out.push(`Keep Maharana Sanga safe${health(S)}`); return out;

@@ -1,0 +1,27 @@
+diff --git a/js/missions/bajirao.js b/js/missions/bajirao.js
+index 30f8dfe8..438df79a 100644
+--- a/js/missions/bajirao.js
++++ b/js/missions/bajirao.js
+@@ -71,3 +71,3 @@ export const palkhed = {
+         for (const M of guns) if (M.lost) leave(g, M);
+-        say(g, T.big ? `He pitches his tents, and ${T.big === 4 ? 'all his guns are' : T.big > 1 ? `${T.big} guns are` : 'one gun is'} still with him. The men who go for water will be braver. Ranoji Shinde and Malhar Rao Holkar have come with 36 riders. Close the ring, but stay away from the camp!` : 'He pitches his tents, and all his guns are far behind. Ranoji Shinde and Malhar Rao Holkar have come with 36 riders. Close the ring!');
++        T.calm = g.time + 7; say(g, T.big ? `He pitches his tents, and ${T.big === 4 ? 'all his guns are' : T.big > 1 ? `${T.big} guns are` : 'one gun is'} still with him. The men who go for water will be braver. Ranoji Shinde and Malhar Rao Holkar have come with 36 riders. Close the ring, but stay away from the camp!` : 'He pitches his tents, and all his guns are far behind. Ranoji Shinde and Malhar Rao Holkar have come with 36 riders. Close the ring!');
+         for (const v of WATER) ping(g, v.at); for (const [x, y] of [[56, 69], [61, 69], [58, 74], [54, 72], [62, 73]]) calm(raise(g, 'camp', 1, O + x, O + y));
+@@ -79,2 +79,3 @@ export const palkhed = {
+       if (g.time > T.t + FULL) T.thirst += dt; const left = THIRST - T.thirst, mins = T.thirst / THIRST;
++      if (T.calm && g.time > T.calm) { T.calm = 0; say(g, 'Put a troop of riders at each of the four rings. Bring the Peshwa away from the tents, and keep him behind his men: he need not fight at the water.'); }
+       if (T.said < 5 && mins > 0.3) { T.said = 5; say(g, 'No water in his camp. Hold the ring and wait.'); }
+@@ -98,2 +99,3 @@ export const palkhed = {
+       if (u.fled) { if (far(u, CAMP) < 5) leave(g, u); else go(u, CAMP, 3, false); continue; }
++      if (u.camp && T.phase === 'ring' && g.difficulty !== 'hard' && g.time < T.t + 25 && !(g.time - (u.lastHit || -99) < 6)) { if (u.order && u.order.t === 'attack') u.order = null; go(u, { x: T.L.x + u.ox, y: T.L.y + u.oy }, 2.2, false); continue; } // his men are busy with the tents: time for the Peshwa to ride out of their reach
+       if (u.camp) { // the army itself
+@@ -110,3 +112,3 @@ export const palkhed = {
+       if (near(u, 8)) { if (g.time - (u.set || -9) > 6) { u.set = g.time; u.def = weak; } if (u.order && u.order.t === 'move') u.order = null; hunt(g, [u]); continue; }
+-      const mate = foes.filter((o) => o.type === 'watercarrier' && o.run === u.run && o.party === u.party); if (!mate.length) { u.fled = true; continue; } u.set = 0; const d = at(u.type, 1.8); if (u.def !== d) u.def = d; go(u, { x: mate[0].x + (u.id % 5) - 2, y: mate[0].y + (u.id % 3) - 1 }, 2.5, false);
++      const mate = foes.filter((o) => o.type === 'watercarrier' && o.run === u.run && o.party === u.party); if (!mate.length) { u.fled = true; u.order = null; u.path = null; continue; } u.set = 0; const d = at(u.type, 1.8); if (u.def !== d) u.def = d; go(u, { x: mate[0].x + (u.id % 5) - 2, y: mate[0].y + (u.id % 3) - 1 }, 2.5, false);
+     }
+@@ -116,3 +118,3 @@ export const palkhed = {
+ 
+-  rings: (g) => (g.task.phase === 'ride' ? [{ x: CAMP.x, y: CAMP.y, r: 5 }, { x: g.task.L.x, y: g.task.L.y, r: SIGHT - 1 }] : WATER.map((w) => ({ x: w.at.x, y: w.at.y, r: 4.5 }))),
++  rings: (g) => (g.task.phase === 'ride' ? [{ x: CAMP.x, y: CAMP.y, r: 5 }, { x: g.task.L.x, y: g.task.L.y, r: SIGHT - 1 }] : WATER.map((w) => ({ x: w.at.x, y: w.at.y, r: 4.5, name: w.name.replace(/^the /, '').replace(/^./, (c) => c.toUpperCase()) }))),
+ 

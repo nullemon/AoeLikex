@@ -1,0 +1,36 @@
+diff --git a/js/missions/prithviraj_early.js b/js/missions/prithviraj_early.js
+index 58d45d24..3499e8cf 100644
+--- a/js/missions/prithviraj_early.js
++++ b/js/missions/prithviraj_early.js
+@@ -218,3 +218,3 @@ export const mahoba = {
+   lights: (g) => [...g.ents.filter((b) => b.type === 'beacon' && b.lit).map((b) => ({ x: b.x, y: b.y, r: 4.5 })), ...VILLAGES.flatMap((v, k) => (g.task.v[k] === 1 ? [] : [{ x: vspot(k).x - 3, y: vspot(k).y - 2, r: 3.2 }])), { ...GATE2, r: 4 }, { ...spot(...START2), r: 4 }],
+-  rings: (g) => (g.task.stage === 2 && !g.task.won ? [{ x: LAKE.x, y: LAKE.y, r: SHORE }] : []),
++  rings: (g) => (g.task.won ? [{ ...spot(...START2), r: 7, name: 'Home' }] : g.task.stage === 2 ? [{ x: LAKE.x, y: LAKE.y, r: SHORE, name: 'Kirat Sagar' }] : []),
+ 
+@@ -268,3 +268,3 @@ export const mahoba = {
+     if (!T.won && T.stage === 3 && T.a && T.back && (!U || U.fled)) {
+-      T.won = g.time; T.next = g.time + by(0, g, { easy: 24, standard: 18, hard: 8 }); T.tribute = TRIBUTE[g.difficulty] ?? 1; T.need = Math.ceil(T.all / 3);
++      T.won = g.time; T.next = g.time + by(0, g, { easy: 40, standard: 36, hard: 8 }); T.tribute = TRIBUTE[g.difficulty] ?? 1; T.need = Math.ceil(T.all / 3);
+       say(g, 'The field is won! Paramardi pays silver, so that the army leaves. Now bring Prithviraj Chauhan and a third of your men home.');
+@@ -274,2 +274,3 @@ export const mahoba = {
+       if (shut.length) say(g, `The army robbed ${names(shut)}. The people have closed the road and lit ${shut.length > 1 ? 'alarm fires' : 'an alarm fire'}.`, true);
++      const way = openWay(T); if (way >= 0) for (const [k, v] of VILLAGES.entries()) if (v.road === way) ping(g, vspot(k)); ping(g, spot(...START2));
+     }
+@@ -281,3 +282,3 @@ export const mahoba = {
+       if (g.time > T.next) { // the pursuit
+-        T.wave++; T.next = g.time + by(0, g, { easy: 44, standard: 40, hard: 24 }); const more = put(g, 'horseman', 1, GATE2.x, GATE2.y, many(g, 5 + T.wave * 1.2), 4); if (T.wave > 1) more.push(...put(g, 'rajput', 1, GATE2.x + 2, GATE2.y - 2, many(g, T.wave * 0.9), 3));
++        T.wave++; T.next = g.time + by(0, g, { easy: 52, standard: 52, hard: 24 }); const more = put(g, 'horseman', 1, GATE2.x, GATE2.y, many(g, 5 + T.wave * 1.2), 4); if (T.wave > 1) more.push(...put(g, 'rajput', 1, GATE2.x + 2, GATE2.y - 2, many(g, T.wave * 0.9), 3));
+         for (const u of more) u.line = 3; if (T.wave < 5) say(g, T.wave === 1 ? 'The gate of Mahoba opens again. Riders are coming after us!' : 'More riders from Mahoba. They ride faster than our elephants walk.', true); ping(g, GATE2);
+@@ -288,2 +289,3 @@ export const mahoba = {
+       });
++      if (P && !T.near && g.time > T.won + 8 && foes.some((u) => u.line === 3 && far(u, P) < 13)) { T.near = 1; say(g, 'Their riders are close behind Prithviraj Chauhan. Let him ride ahead towards home, and turn some of your men to stop them!', true); ping(g, P); }
+       hunt(g, foes.filter((u) => u.line === 3));
+@@ -328,3 +330,3 @@ export const mahoba = {
+       ...(shut.length ? [`Robbed: ${names(shut)}`] : []), `Keep Prithviraj Chauhan safe${health(P)}`];
+-    return [{ text: `Home to the west: ${T.safe} of ${T.need} men`, bar: Math.min(1, T.safe / T.need) }, T.king ? 'Prithviraj Chauhan is safe' : `Bring Prithviraj Chauhan home${health(P)}`, shut.length ? `Closed: ${names(shut)}` : 'Every village lets the army pass', `Riders behind you: ${mine(g, 1).filter((u) => u.line === 3).length}. Still out: ${men.length}`];
++    return [{ text: `Home to the west: ${T.safe} of ${T.need} men`, bar: Math.min(1, T.safe / T.need) }, T.king ? 'Prithviraj Chauhan is safe' : `Bring Prithviraj Chauhan home${health(P)}`, ...(shut.length ? [`Closed: ${names(shut)}`, ...(openWay(T) >= 0 ? [`Open road: past ${names(VILLAGES.filter((v) => v.road === openWay(T)).map((v) => v.name).reverse())}`] : [])] : ['Every village lets the army pass']), `Riders behind you: ${mine(g, 1).filter((u) => u.line === 3).length}. Still out: ${men.length}`];
+   },
+@@ -339,2 +341,3 @@ export const mahoba = {
+ };
++const openWay = (T) => [0, 1].find((k) => VILLAGES.every((v, n) => v.road !== k || T.v[n] !== 1)) ?? -1; // the road on which no village was robbed
+ function work(g, u) { const f = g.findNode(u.x, u.y, 'food', 9, u); if (f) g.cmdGather([u], f); }

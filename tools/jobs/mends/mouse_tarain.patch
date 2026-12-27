@@ -1,0 +1,9 @@
+diff --git a/js/missions/prithviraj.js b/js/missions/prithviraj.js
+index 2ca6f38a..835820e4 100644
+--- a/js/missions/prithviraj.js
++++ b/js/missions/prithviraj.js
+@@ -121,3 +121,3 @@ export const tarain = {
+     return [
+-      g.task.broken ? 'The Ghurids are fleeing' : `Wound Muhammad of Ghor${sultan ? ` (${Math.round((Math.max(0, sultan.hp / sultan.maxHp - 0.25) / 0.75) * 100)}%)` : ''}`,
++      g.task.broken ? 'The Ghurids are fleeing' : g.task.stage < 4 ? 'Hold the ground until Muhammad of Ghor charges himself' : `Wound Muhammad of Ghor${sultan ? ` (${Math.round((Math.max(0, sultan.hp / sultan.maxHp - 0.25) / 0.75) * 100)}%)` : ''}`,
+       ...(g.task.back && !g.task.broken ? [{ text: `Ride after him: new riders in ${clock(Math.max(0, g.task.back + GATHER - g.time))}`, bad: true }] : []),
