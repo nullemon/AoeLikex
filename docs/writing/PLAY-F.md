@@ -227,14 +227,14 @@ Patches `full_hotdish`, `full_sinhagad`, `full_lastride`, `full_lasthunt` in `to
 - The robbers have a figure of their own since the second patch, see below.
 - After merging: `python3 tools/stamp.py`, since two scripts and a stylesheet are new.
 
-## First Steps for the finger and for a slow newcomer (27 December, `first_steps_2.patch`, cut on 516cca7, Version 67)
+## First Steps for the finger and for a slow newcomer (27 December, `first_steps_2.patch`, cut on a65a7d3)
 - **How it was tried:** the test now has a player who knows nothing but the words, the ring and the light, waits 4 to 6 seconds between two actions and errs at every task: he loses the villager from the choice, puts a house where none can stand, sends for a tree at the far edge, leaves a building half done, orders one spearman and clicks elsewhere, chooses one of three, sends one alone, calls everybody back out of the fight. With the mouse at 1366 x 768, with a finger at 390 x 844 and 844 x 390, every task played, none skipped.
 - **What left a player without help, and is mended:**
   - A villager or the spearmen were no longer chosen, but the words still said "tap the fruit". Now the words say to choose first, and the ring goes to the people.
   - Building was told in one long line. Now it comes in steps: press the button, click the ring, on a phone press the hammer, which glows. A wrong place is explained.
-  - A tree too far away, a building nobody works on, one or two spearmen instead of three, one man sent alone: each has its own words now. When one spearman has gone ahead, the ring goes to those who stayed behind; the first version of this mend put it round him, and the lying phone stuck there.
+  - A tree too far away, a building nobody works on, one or two spearmen instead of three, one man sent alone: each has its own words now. When one spearman has gone ahead, the ring goes to those who stayed behind; and if he already stands in the middle of the ring outside the village, the ring lies beside him, because a finger would choose him instead of sending the others. Both were found by the test player, who really stuck there.
   - With a building in the hand, "Skip this task" and "End the lesson" could not be pressed. In the lesson they can.
   - The edge of the screen cannot always be reached in a small window: the arrow keys are named too.
 - **The robber** (`robber`): `assets/sprites/robber.png`, `tools/blender/robber.py`, all sheets, sizes and states as the spearman. Patched cloth that does not match, shaggy hair with a rag round the brow, a knobbed club, a small shield of raw hide with one wooden knob. The first draft had a wound turban and a beard and looked like people who really live; both were taken away. A rag at the waist has the owner's colour. Nothing known, all ours.
-- **Result:** at 4 to 6 seconds between two actions the lesson took this player 7.5 minutes with the mouse, 7.6 on the upright phone; it is still a test player and no real newcomer.
+- **Result:** at 4 to 6 seconds between two actions the lesson took this player 7.4 minutes with the mouse and 7.5 on both phones; it is still a test player and no real newcomer.
 - **To install him:** the picture `assets/sprites/robber.png`, and the entry in `tools/jobs/mends/robber.json` under `units` of `assets/sprites/manifest.json`. No wet lines are needed: `wet.json` holds buildings only. The patch takes the line `art: 'spearman'` away, so picture and entry must go in with it.
