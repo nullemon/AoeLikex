@@ -9,7 +9,18 @@ import * as sanga from '../../js/missions/sanga.js';
 import * as pondaFile from '../../js/missions/shivaji_ponda.js';
 import { PLAY as BS } from './shivaji_play.mjs';
 const O = file.CAMP.x - 58.5, at = (x, y) => ({ x: x + O, y: y + O }), mind = new WeakMap(), of = (g) => { if (!mind.has(g)) mind.set(g, { leg: 0, troop: {} }); return mind.get(g); };
+// kalinga, told: does at once what the message says: when enough soldiers stand ready, ten stay beside Samrat Ashoka and all the others march; the village goes on, and who is trained later follows in tens
+const { AI } = await import('../../js/ai.js'), { O: OFF } = await import('../../js/missions/kit.js');
+const told = (g) => { const M = of(g), Q = OFF - 29, meet = { x: Q + 93, y: Q + 74 }, door = { x: Q + 93, y: Q + 57 }, T = g.task;
+  if (!M.ai) { const diff = g.difficulty; g.difficulty = 'standard'; const a = M.ai = new AI(g, 0); a.cfg = { ...a.cfg, firstAttack: 1e9, raid: 0, villagers: 16 }; a.command = () => {}; a.train = (b, army, keep, p) => { a.wave = 99; AI.prototype.train.call(a, b, army, keep, p); }; g.difficulty = diff; M.stay = new Set(); M.out = new Set(); }
+  for (let i = 0; i < 30; i++) M.ai.update(1 / 30); if (Math.round(g.time) % 5) return;
+  const army = g.ents.filter((e) => e.owner === 0 && !e.dead && e.kind === 'unit' && e.type !== 'villager' && e.type !== 'ashoka'), ready = g.time > 60 && army.filter((u) => !M.out.has(u.id)).length; if (!M.go && ready < 30) return;
+  if (!M.go) { M.go = 1; army.slice(0, 10).forEach((u) => M.stay.add(u.id)); army.slice(10).forEach((u) => M.out.add(u.id)); } const home = army.filter((u) => !M.out.has(u.id)); if (home.length >= 20) home.slice(10).forEach((u) => M.out.add(u.id));
+  const us = army.filter((u) => M.out.has(u.id)); if (!us.length) return; const inside = us.filter((u) => u.x > Q + 72 && u.x < Q + 101 && u.y > Q + 32 && u.y < Q + 61);
+  if (T.stand === undefined && !inside.length) { if (!M.there && far(mid(us), meet) > 7) { go(g, us, meet, true, 7); return; } M.there = 1; go(g, us, door, true, 4); return; }
+  const S = g.mission.rings(g)[0]; if (T.stand !== undefined && S) { go(g, us, S, true, 5); return; } const hall = g.ents.find((e) => e.owner === 1 && e.type === 'town' && !e.dead), idle = us.filter((u) => !u.order); if (idle.length && hall && T.stand !== undefined) g.cmdAttack(idle, hall); else go(g, us, door, true, 4); };
 export const PLAY = {
+  kalinga: (g, mode) => mode !== 'idle' && told(g),
   // dholpur: the whole army is sent at the first camp itself, not towards it in steps; the camp broken, at the next; the Maharana follows behind the men
   dholpur(g, mode, me) {
     if (mode === 'idle') return; const T = g.task, S = me.find((u) => u.type === 'sanga'), army = me.filter((u) => u !== S), foes = foesOf(g).filter((u) => !u.watch); if (!army.length) return; const m = mid(army);

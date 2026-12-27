@@ -20,6 +20,24 @@ What goes wrong, worst first. Played on aa587dfb.
 
 Dholpur was lost at 11:01 through the hand: its plan walks in short steps, and at one order every 14 seconds the generals agreed before it arrived. Sent straight at the camp it won.
 
+## Kalinga, the fuller battle (d0c1608b)
+
+It no longer stays open: ten matches by mouse, all decided. The messages say at every moment what comes next: the gate, the streets by the wall, the market, the Royal Hall.
+
+| Hand | Level, seed | Result | Own lost | Enemies lost |
+|---|---|---|---|---|
+| goes with 40, all together | Easy, 1 | won 12:27 | 25 | 70 |
+| the same | Medium, 1 | won 14:33 | 61 | 108 |
+| the same | Medium, 2 | won 12:59 | 73 | 104 |
+| does what the message at 3:01 says: ten stay, the others march | Easy, 1 | won 12:11 | 20 | 72 |
+| the same | Medium, 1 | won 18:44 | 51 | 118 |
+| the same | Medium, 2 | **lost 9:13**, Samrat Ashoka badly wounded; tried again, won 8:02 | 19; 46 | 31; 102 |
+| the same, with `rest_box.patch` | Medium, 2, 3 and 4 | won 17:19, 19:12, 15:16 | 87, 88, 71 | 106, 116, 106 |
+
+- **A box round the army takes the leader along.** The Army button leaves the leader out "to stay out of danger", but a box drawn round the men beside the Samrat took him too, and in the match that was looked at he marched 60 steps into the city. The lost match was not recorded step by step, so this is its likely cause and not a proven one. *Mended:* a box round soldiers leaves the leader out and says so once; a box round the leader alone still takes the leader. It holds for all battles. Tried in The Hot Dish, Khanwa, Haldighati, Jaitpur and Narrai: all won. `tools/tests/clicks.cjs` is well. `rest_box.patch` (js/input.js, js/main.js).
+- **Is the advice at 3:01 a trap,** since the city attacks at 3:50? No. A practice player that obeys at once won 6 of 6 on Medium (15 to 33 minutes) and 6 of 6 on Easy (12 to 15).
+- **33 minutes is long.** On Medium the army that marches with twenty is sometimes beaten, and new men follow in tens. A word at 3:01 such as "with fewer than thirty, wait for the next attack first" would shorten it. Proposal, not changed.
+
 ## Proposals, nothing changed
 
 - **Ponda, east wall, Medium:** the fort throws down a ladder about every 11 seconds, and six were gone in about one minute. 16 seconds would give a slow hand time to bring its men up. Not tried. The practice player wins 6 of 6 on both walls, also with one order every 6 seconds, so this is only about a slow hand.
