@@ -14,10 +14,12 @@ import { NEW_HALL } from '../data.js';
 // gift: so many times GIFT.
 // A battle may name other figures for one level: village: { hard: { war: { gap: 210 } } }
 const PLAN = { easy: { rest: 280, gap: 250, men: 3, part: 0.1, more: 0.25, most: 14, camp: 0.15, least: 5 }, standard: { rest: 240, gap: 210, men: 5, part: 0.15, more: 0.4, most: 26, camp: 0.22, least: 7 }, hard: { rest: 210, gap: 185, men: 6, part: 0.19, more: 0.45, most: 28, camp: 0.28, least: 9 } };
+// Battles that leave the player with little on Hard: few men or no gold beside the village. There the war after them is a step gentler.
+const STEEP = new Set(['pataliputra', 'uncle', 'puri', 'kondavidu', 'lasthunt', 'pratapgad', 'chakan', 'vellore', 'purandar1665', 'salher', 'dindori', 'ahmedabad_akbar', 'gogunda']), GENTLER = { rest: 270, gap: 215, men: 5, part: 0.14, more: 0.32, most: 21, camp: 0.21, least: 7, gift: 1.7 };
 const STRONG = [1, 1.35, 1.7], WALLS = [1.5, 2, 2.6]; // guard and strength of the main house: near camp, far camp, main camp
 const LONG = 2880, ARMIES = 5, BREAK = 240; // when all camps have fallen before minute 48, the next army of his comes after four minutes of quiet and pitches two more; five armies at the most, each a third stronger than the first
 const NAMES = ['the near camp', 'the far camp', 'the third camp'], GIFT = { food: 500, wood: 500, stone: 150, iron: 250 };
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), plan = (g) => ({ ...(PLAN[g.difficulty] || PLAN.standard), ...((((g.mission || {}).village || {})[g.difficulty] || {}).war) }), big = (s) => s[0].toUpperCase() + s.slice(1);
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), plan = (g) => ({ ...(PLAN[g.difficulty] || PLAN.standard), ...(g.difficulty === 'hard' && g.mission && STEEP.has(g.mission.id) ? GENTLER : {}), ...((((g.mission || {}).village || {})[g.difficulty] || {}).war) }), big = (s) => s[0].toUpperCase() + s.slice(1);
 const ping = (g, at) => g.events.push({ type: 'land', x: at.x, y: at.y });
 const lords = (g) => (g.task.leaders || []).filter((l) => !l.soft && !l.away);
 const here = (g, l) => { const u = g.byId.get(l.id); return u && !u.dead && !u.fled ? u : null; };
@@ -34,7 +36,7 @@ export const free = (g) => !!(g.task && g.task.village && g.task.village.free);
 const news = (why, title) => (why === 'yield' ? title + '. ' : ''); // only their king or their camp is news by itself
 // title: how the battle would have told its end. won: it was a victory.
 export function goOn(g, V, title, won, K = {}) {
-  g.over = null; const why = g.task.end, F = g.task.foe, P = plan(g), h = home(g) || lords(g).map((l) => here(g, l)).find(Boolean) || people(g)[0]; delete g.task.end; delete g.task.yield;
+  if (K.before) K.before(g); g.over = null; const why = g.task.end, F = g.task.foe, P = plan(g), h = home(g) || lords(g).map((l) => here(g, l)).find(Boolean) || people(g)[0]; delete g.task.end; delete g.task.yield;
   const S = V.free = { t: g.time, next: g.time + P.rest, why, won: won ? 1 : 0, title, wave: 0, camps: [], fell: 0, second: 0, army: 1 };
   if (F && F.hall) { F.more = 0; F.alarm = 0; F.found = 1; if (stands(g, { hall: F.hall })) S.camps.push({ base: 1, hall: F.hall, at: F.at, name: 'the main camp' }); }
   const kinds = [...new Set([...(F ? F.men : []), ...fighters(g).filter((u) => ['inf', 'archer'].includes(u.def.cls) && !u.machine).map((u) => u.type)])].slice(0, 4), men = kinds.length ? kinds : ['spearman', 'archer'];
@@ -59,6 +61,7 @@ function lodge(u, C) { u.base = C.base; u.post = { x: C.at.x, y: C.at.y }; u.fir
 function rout(g, S) {
   let n = 0; for (const u of g.active) {
     if (u.kind !== 'unit' || u.owner !== 1 || !u.fled || u.dead || u.housed || u.prize || u.machine || u.def.unarmed || u.def.boat || !['inf', 'archer', 'cav'].includes(u.def.cls)) continue;
+    if (u.order && ['attack', 'amove', 'guard'].includes(u.order.t)) { u.order = null; u.path = null; u.swing = null; } // whoever gave up strikes nobody any more: nobody could strike back
     const C = S.camps.filter((c) => !c.fell).sort((a, b) => far(a.at, u) - far(b.at, u))[0];
     if (!g.visibleAt(u.x, u.y) || (C && far(C.at, u) < 5)) { leave(g, u); g.byId.delete(u.id); n++; } else if (!u.order && C) g.cmdMove([u], C.at.x, C.at.y, false);
   }
@@ -88,6 +91,11 @@ export function war(g, V) {
   const S = V.free, P = plan(g), p = g.players[0], h = home(g); for (const l of lords(g)) hero(g, l.type, l.name);
   if (leaderless(g)) { g.task.end = 'leader'; g.over = 'defeat'; return; }
   if (h) for (const l of lords(g)) { const u = here(g, l); if (u && far(u, h) < 11 && u.hp < u.maxHp && g.time - (u.lastHit ?? -99) > 12) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006); } // at home a leader gets well again
+  for (const l of lords(g)) { // badly hurt beside the main house (or, where there is none, beside a tent or a house) he goes in by himself, unless the player sends him elsewhere, and comes out when he is well and the enemy is gone
+    const u = here(g, l); if (!u) continue; const near = g.active.some((e) => e.kind === 'unit' && e.owner === 1 && !e.dead && !e.fled && !e.def.unarmed && far(e, u) < 14);
+    if (u.housed) { const b = g.byId.get(u.housed); if (u.hid && b) { if (!h && !near && g.time - (u.lastHit ?? -99) > 12) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006); if (!near && u.hp > u.maxHp * 0.85) { delete u.hid; g.cmdOut(b, (q) => q === u); } } continue; }
+    if (u.hp < u.maxHp * 0.5 && near && (!u.order || u.order.auto) && !u.def.boat && (h && h.built ? far(u, h) < 18 && g.cmdEnter([u], h) : !h && g.cmdEnter([u]))) { if (!u.hid) say(g, `${l.name} is wounded and goes into ${h ? 'the main house' : 'the nearest house'}. Defend it!`, true, u); u.hid = 1; }
+  }
   if (h && g.time > S.t + 120 && strong(g) < 5 && (S.young || 0) < (g.difficulty === 'hard' ? 3 : 6) && g.time - (S.youngT ?? -999) > 200) { // hardly anybody is left who can fight: young men of the country come, and the enemy, sure of the village, takes his time
     S.young = (S.young || 0) + 1; S.youngT = g.time; S.next = Math.max(S.next, g.time + P.gap); const n = g.difficulty === 'easy' ? 10 : 8; put(g, 'spearman', 0, h.x, h.y + 6, n, 4); say(g, `${n} young men of the country come to defend the village. The enemy believes that it is beaten, and takes his time.`, false, h);
   }
@@ -95,7 +103,8 @@ export function war(g, V) {
     const hands = g.active.some((e) => e.owner === 0 && !e.dead && !e.fled && (e.type === 'villager' || (e.guests && e.guests.some((u) => u.type === 'villager')))), give = {};
     if (!h && hands) for (const r in NEW_HALL) if (p.res[r] < NEW_HALL[r]) give[r] = NEW_HALL[r] - p.res[r];
     if (h && p.res.food < (hands ? 60 : 100) && (!hands || strong(g) < 14)) give.food = hands ? 400 : 300;
-    if (Object.keys(give).length) { S.help = g.time; for (const r in give) p.res[r] += give[r]; say(g, h ? hands ? 'The people of the country bring 400 food. Rice Fields, or a Market, keep an army fed.' : 'The people of the country bring food. Train villagers in the Royal Hall and begin again.' : 'The people of the country bring wood and stone. Let your villagers build a new Royal Hall!'); }
+    if (h && hands && p.res.wood < 40 && strong(g) < 20) give.wood = 250; // no wood, no field: the way out must stay open
+    if (Object.keys(give).length) { S.help = g.time; for (const r in give) p.res[r] += give[r]; say(g, h ? hands ? give.wood ? `The people of the country bring ${give.food ? '400 food and ' : ''}250 wood. Lay out Rice Fields with it, and send villagers to the trees.` : 'The people of the country bring 400 food. Rice Fields, or a Market, keep an army fed.' : 'The people of the country bring food. Train villagers in the Royal Hall and begin again.' : 'The people of the country bring wood and stone. Let your villagers build a new Royal Hall!'); }
   }
   if (h && p.res.food < 120 && g.time > S.t + 60 && g.time - (S.hungry ?? -999) > 300) { // the way out of hunger is told: fields for wood, and the market for whatever fills the stores
     const much = ['wood', 'stone', 'iron'].filter((r) => p.res[r] >= 400).sort((a, b) => p.res[b] - p.res[a])[0];

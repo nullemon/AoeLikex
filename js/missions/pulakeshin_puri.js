@@ -26,7 +26,7 @@ const water = (g, high) => { const m = g.map; if (!!shut.get(m) === high) return
 
 export const puri = {
   names: ['Chalukyas', 'Mauryas of the Konkan'], flags: ['chalukya', 'konkan'], weather: 'fair', nobuild: true, notrain: true,
-  village: { hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 90, comes: 'The tide begins to turn', near: 'The fishermen look at the water. One minute more.', here: 'The tide is turning.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
+  village: { before: (g) => { water(g, false); }, /* the war after the battle: the fords stay open, or an army would be shut in for ever on one side of the creek */ hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 90, comes: 'The tide begins to turn', near: 'The fishermen look at the water. One minute more.', here: 'The tide is turning.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
   land: coast.with({ starts: [M.Camp, M.Town], sights: [['well', M.Camp[0] - 4.5, M.Camp[1] - 5.5], ['well', M.Town[0] + 1.5, M.Town[1] - 5.5], ['cart', M.Camp[0] + 6.5, M.Camp[1] - 2.5], ['haystack', M.Camp[0] + 9.5, M.Camp[1] + 9.5], ['haystack', M.NorthQuay[0] + 5.5, M.NorthQuay[1] - 6.5]] }),
   story: '<b>Pulakeshin II</b> was king of the Chalukyas. While he and his uncle fought over the throne, the lords of the coast stopped sending tribute. They were the Mauryas of the Konkan, and they carried the name of a very old and very great house. Their town was Puri, and people called it the Fortune of the western sea. It lay on a headland. Behind it was the sea, and before it was a creek that filled and emptied twice a day. The king’s ships already waited off the coast. But a ship needs a landing place, and the landing places belonged to Puri.',
   hint: 'Gather, build and train soldiers first. Cross at low water, all together. Take the western quay, and the ships will land men there. Then win the harbour and the town.',
@@ -37,12 +37,12 @@ export const puri = {
     for (const [x, y] of [[-6, -2], [-3, -6], [3, -6], [7, 1]]) calm(raise(g, 'camp', 0, Math.floor(CAMP.x) + x, Math.floor(CAMP.y) + y));
     for (const [k, x, y] of [['town', -6, -3], ['market', 5, -4], ['house', -3, 5], ['house', 1, 6], ['house', 6, 3], ['house', -7, 3], ['house', 0, -8], ['house', 8, -1], ['storehouse', 4, 7]]) calm(raise(g, k, 1, Math.floor(TOWN.x) + x, Math.floor(TOWN.y) + y));
     QUAYS.forEach((q, k) => { for (const [t, x, y] of [['storehouse', -3, 3], ['house', 3, 3]]) calm(raise(g, t, k ? 1 : 0, Math.floor(q.at.x) + x, Math.floor(q.at.y) + y)); }); mapped(g);
-    const P = put(g, 'pulakeshin', 0, CAMP.x, CAMP.y)[0]; P.umbrella = true;
+    const P = put(g, 'pulakeshin', 0, CAMP.x, CAMP.y)[0]; P.umbrella = true; if (g.difficulty === 'hard') P.hp = P.maxHp = Math.round(P.maxHp * 1.6); /* between the tide and the town he cannot step back far */
     tough([...ranks(g, 'guardsman', 0, CAMP.x, CAMP.y + 2, 6, 6), ...ranks(g, 'swordsman', 0, CAMP.x, CAMP.y + 4, 14, 7), ...ranks(g, 'spearman', 0, CAMP.x - 9, CAMP.y + 3, 8, 4), ...ranks(g, 'archer', 0, CAMP.x, CAMP.y + 7.5, 12, 6), ...ranks(g, 'horseman', 0, CAMP.x + 9, CAMP.y + 4, 6, 3)], MINE[g.difficulty]);
     const post = (us, k) => { for (const u of station(tough(us, { easy: 1.4, standard: 1.85, hard: 1.75 }[g.difficulty]))) u.post.k = k; };
     post([...ranks(g, 'spearman', 1, QUAYS[1].at.x, QUAYS[1].at.y - 2, many(g, 8), 4), ...ranks(g, 'archer', 1, QUAYS[1].at.x, QUAYS[1].at.y + 1, many(g, 7), 4)], 1);
     post([...ranks(g, 'spearman', 1, QUAYS[2].at.x, QUAYS[2].at.y - 3, many(g, 11), 4), ...ranks(g, 'archer', 1, QUAYS[2].at.x, QUAYS[2].at.y, many(g, 10), 4)], 2);
-    post([...put(g, 'puriking', 1, TOWN.x, TOWN.y), ...ranks(g, 'guardsman', 1, TOWN.x, TOWN.y - 2, many(g, 8), 8), ...ranks(g, 'swordsman', 1, TOWN.x + 3, TOWN.y - 5, many(g, 18), 6), ...ranks(g, 'spearman', 1, TOWN.x - 3, TOWN.y + 2, many(g, 18), 6), ...ranks(g, 'archer', 1, TOWN.x + 2, TOWN.y - 7.5, many(g, 18), 7)], 0); const K = mine(g, 1, 'puriking')[0]; K.umbrella = true; K.hp = K.maxHp = Math.round(K.maxHp * { easy: 1, standard: 1.6, hard: 1.7 }[g.difficulty]);
+    post([...put(g, 'puriking', 1, TOWN.x, TOWN.y), ...ranks(g, 'guardsman', 1, TOWN.x, TOWN.y - 2, many(g, 8), 8), ...ranks(g, 'swordsman', 1, TOWN.x + 3, TOWN.y - 5, many(g, 18), 6), ...ranks(g, 'spearman', 1, TOWN.x - 3, TOWN.y + 2, many(g, 18), 6), ...ranks(g, 'archer', 1, TOWN.x + 2, TOWN.y - 7.5, many(g, g.difficulty === 'hard' ? 9 : 18), 7) /* on Hard they all shot at the king when the sea had closed the fords */], 0); const K = mine(g, 1, 'puriking')[0]; K.umbrella = true; K.hp = K.maxHp = Math.round(K.maxHp * { easy: 1, standard: 1.6, hard: 1.7 }[g.difficulty]);
   },
 
   land_men(g, k) { const Q = QUAYS[k].at, n = g.task.first?.[k] ? 7 : 13; (g.task.first ||= {})[k] = 1; tough([...ranks(g, 'swordsman', 0, Q.x, Q.y - 1, n >> 1, 4), ...ranks(g, 'archer', 0, Q.x, Q.y + 1.5, n - (n >> 1), 4)], MINE[g.difficulty]); ping(g, Q); return n; },
@@ -97,7 +97,7 @@ export const puri = {
     if (town.length < 9 && !T.few && !T.lord) { T.few = 1; say(g, 'Puri has hardly anybody left. Now for their lord!'); ping(g, K); }
   },
 
-  tide(g) { const w = tide(g.time), h = w.low ? Math.max(0.45 - (LOW - w.left) / 10, 0.45 - w.left / 24) : Math.min(1, 0.45 + (HIGH - w.left) / 6, 0.45 + w.left / 14); return Math.max(0, h); }, // how high the water is seen over the fords (js/tide.js)
+  tide(g) { if (g.task && g.task.village && g.task.village.free) return 0.2; const w = tide(g.time), h = w.low ? Math.max(0.45 - (LOW - w.left) / 10, 0.45 - w.left / 24) : Math.min(1, 0.45 + (HIGH - w.left) / 6, 0.45 + w.left / 14); return Math.max(0, h); }, // how high the water is seen over the fords (js/tide.js)
 
   rings(g) { const T = g.task, w = tide(g.time); return [...QUAYS.map((q, k) => ({ x: q.at.x, y: q.at.y, r: NEAR, bad: !T.own[k] })), ...FORDS.map((f) => ({ x: f.x, y: f.y, r: 2.6, bad: !w.low }))]; },
 

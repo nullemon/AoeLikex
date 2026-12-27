@@ -79,26 +79,33 @@ export class Tidings {
   say(g, text, kind, at, keep, stay = 7000) { const ui = this.app.ui; text = proper(text); if (keep) ui.keep(text, kind, at, true); ui.toast(text, kind, stay, at, true); }
 
   hear(g, list) { try { for (const ev of list) this.event(g, ev); this.tick(g); } catch (e) { if (!this.fault) console.error('tidings', this.fault = e); } }
+  // After the bell: nobody is near any more, and the villagers still sit inside. Said once for each bell.
+  quiet(g) {
+    const t = g.time; if (t < (this.bellT || 0)) return; this.bellT = t + 2; if (!g.rung(0)) { this.calm = 0; return; } if (this.calm === -1) return;
+    const full = g.active.filter((e) => e.owner === 0 && e.kind === 'building' && e.guests && e.guests.some((u) => u.bell)); if (!full.length) return;
+    if (g.active.some((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.def.unarmed && e.owner > 0 && g.foe(0, e.owner) && g.visibleAt(e.x, e.y) && full.some((b) => Math.hypot(b.x - e.x, b.y - e.y) < 24))) { this.calm = 0; return; }
+    this.calm ||= t; if (t - this.calm > 12) { this.calm = -1; const h = g.active.find((e) => e.owner === 0 && e.type === 'town' && !e.dead) || full[0]; this.say(g, 'The enemy is gone, and the villagers are still inside. Choose the main house and press “Come out”: they go back to work.', '', [h.x, h.y], true, 9000); }
+  }
   // An army that is beaten far from the eye, the own hall, and the last people: once a second, in open matches.
   army(g) {
-    const t = g.time; if (g.mission || t < this.lookT) return; this.lookT = t + 1;
-    if (this.ownHall && t - this.ownHall.t > 1) {
+    const t = g.time, V = g.mission && g.task && g.task.village; this.quiet(g); if ((g.mission && !(V && V.t0 !== null)) || t < this.lookT) return; this.lookT = t + 1; // in a battle, once it has begun, only the last part: that an army is beaten
+    if (!V && this.ownHall && t - this.ownHall.t > 1) {
       const h = this.ownHall; this.ownHall = null;
       if (g.active.some((e) => e.owner === 0 && e.type === 'town' && !e.dead)) /* the last one: js/game.js has said it, with the price of a new one */ this.say(g, `A ${h.name} is lost`, 'bad', [h.x, h.y], true);
     }
     // Three places are left, those in training counted: said once, and again only when houses have made more room since. A house takes its time, and "No room" comes too late for it.
     const p = g.players[0], own = g.active.filter((e) => e.owner === 0 && e.kind === 'building' && !e.dead), room = p.popCap - p.pop - own.reduce((n, b) => n + b.queue.reduce((m, q) => m + (UNITS[q.type] ? UNITS[q.type].pop || 1 : 0), 0), 0);
-    if (room <= 3 && p.popCap > p.pop && p.popCap > this.soon && p.popCap < g.popMostOf(0)) { this.soon = p.popCap; if (!own.some((b) => !b.built && b.def.pop)) this.say(g, 'Soon no room for more people. Build a house.', '', null, false); }
+    if (!V && room <= 3 && p.popCap > p.pop && p.popCap > this.soon && p.popCap < g.popMostOf(0)) { this.soon = p.popCap; if (!own.some((b) => !b.built && b.def.pop)) this.say(g, 'Soon no room for more people. Build a house.', '', null, false); }
     let all = 0, last = null; const soldiers = [];
     for (const e of g.active) { if (e.owner !== 0 || e.dead) continue; if (e.guests) all += e.guests.filter((u) => u.housed === true).length; if (e.kind !== 'unit') continue; all++; last = e; if (e.def.cls !== 'villager' && !e.def.unarmed) soldiers.push(e); }
     this.most = Math.max(this.most, all); if (all > 6) this.few = false;
-    if (this.most > 7 && all < 4 && all && !this.few) { this.few = true; this.say(g, all > 1 ? `Only ${all} of your people are left` : 'Only one of your people is left', 'bad', last && [last.x, last.y], true, 9000); }
+    if (!V && this.most > 7 && all < 4 && all && !this.few) { this.few = true; this.say(g, all > 1 ? `Only ${all} of your people are left` : 'Only one of your people is left', 'bad', last && [last.x, last.y], true, 9000); }
     // A new age that stands in the queue behind villagers for whom there is no room would wait for ever. Said once each time.
     const stuck = own.find((b) => { const n = b.queue.findIndex((q) => q.type.startsWith('age')), u = n > 0 && UNITS[b.queue[0].type]; return u && p.pop + (u.pop || 1) > p.popCap; });
-    if (stuck && !this.behind) { const n = stuck.queue.findIndex((q) => q.type.startsWith('age')); this.say(g, `The new age waits behind ${n > 1 ? `${['two', 'three', 'four'][n - 2] || n} villagers` : 'a villager'}, and there is no room for ${n > 1 ? 'them' : 'one more'}. ${p.popCap < g.popMostOf(0) ? `Build a house, or take ${n > 1 ? 'them' : 'the villager'} out of the queue` : `Take ${n > 1 ? 'them' : 'the villager'} out of the queue`}: choose the ${nameOf('town', p.age)} and click ${n > 1 ? 'their pictures' : 'the picture'}.`, '', [stuck.x, stuck.y], true, 9000); }
+    if (!V && stuck && !this.behind) { const n = stuck.queue.findIndex((q) => q.type.startsWith('age')); this.say(g, `The new age waits behind ${n > 1 ? `${['two', 'three', 'four'][n - 2] || n} villagers` : 'a villager'}, and there is no room for ${n > 1 ? 'them' : 'one more'}. ${p.popCap < g.popMostOf(0) ? `Build a house, or take ${n > 1 ? 'them' : 'the villager'} out of the queue` : `Take ${n > 1 ? 'them' : 'the villager'} out of the queue`}: choose the ${nameOf('town', p.age)} and click ${n > 1 ? 'their pictures' : 'the picture'}.`, '', [stuck.x, stuck.y], true, 9000); }
     this.behind = !!stuck;
     // Gold and stone do not come by themselves, and a newcomer who only cuts wood stays in the first age for ever. Said from the sixth minute on when hardly any is left and nobody digs, twice at most.
-    if (t >= this.dryT && this.dryT < 1200) {
+    if (!V && t >= this.dryT && this.dryT < 1200) {
       const hall = own.find((b) => b.type === 'town' && b.built), dry = hall && all > 8 ? ['iron', 'stone'].filter((r) => p.res[r] < 60 && !g.ents.some((u) => u.owner === 0 && !u.dead && u.type === 'villager' && ((u.order && (u.order.res === r || (u.order.then && u.order.then.res === r))) || (u.carry && u.carry.res === r)))) : [], k = dry[0];
       if (k) {
         const NAME = { iron: 'gold', stone: 'stone' }, rocks = dry.map((r) => [NAME[r], g.ents.filter((e) => e.kind === 'node' && e.res === r && !e.dead && Math.hypot(e.x - hall.x, e.y - hall.y) < 30).sort((a, b) => Math.hypot(a.x - hall.x, a.y - hall.y) - Math.hypot(b.x - hall.x, b.y - hall.y))[0]]), there = rocks.filter(([, e]) => e), both = dry.length > 1;
@@ -109,7 +116,7 @@ export class Tidings {
       }
     }
     // Much of one good and hardly any of another: a newcomer lets it lie, for nothing tells him that it can be changed. Twice at most.
-    if (t >= this.heapT && this.heapT < 1400) {
+    if (!V && t >= this.heapT && this.heapT < 1400) {
       const kinds = ['food', 'wood', 'stone', 'iron'], much = kinds.reduce((a, r) => (p.res[r] > p.res[a] ? r : a)), few = kinds.reduce((a, r) => (p.res[r] < p.res[a] ? r : a)), name = (r) => (r === 'iron' ? 'gold' : r), hall = own.some((b) => b.type === 'town' && b.built);
       if (p.res[few] < 250 && p.res[much] > (p.res[few] < 40 && g.mission ? 700 : 1200) && hall) { this.heapT = t + 480; const m = own.find((b) => b.def.trades && b.built); if (m || !own.some((b) => b.def.trades)) this.say(g, `Much ${name(much)} is in store, and little ${name(few)}. ${m ? 'The Market changes one for the other.' : few === 'food' && !own.some((b) => b.type === 'farm') && !g.ents.some((e) => e.kind === 'node' && e.res === 'food' && !e.dead && Math.hypot(e.x - own[0].x, e.y - own[0].y) < 25) ? `Let two villagers build ${nameOf('farm', p.age)}: that is food which does not end.` : stalls(g) ? 'Build a Market: it changes one for the other.' : `Send some villagers from ${name(much)} to ${name(few)}.`}`, '', m ? [m.x, m.y] : null, true, 9000); }
     }
@@ -148,7 +155,7 @@ export class Tidings {
     }
     if (this.shift && t - this.shift.t > 5) { // what they gathered is used up, and they have gone to other work by themselves (js/game.js, nearWork): it stands in the News, nobody is called
       const all = [...this.shift.all.values()], n = all.length, e = all[n - 1], res = (k) => (k === 'iron' ? 'gold' : k); this.shift = null;
-      this.app.ui.keep(`No more ${res(e.res)} is near, and much is in store. ${n > 1 ? `${n} villagers have` : 'A villager has'} gone to other work: ${row([...new Set(all.map((q) => res(q.to)))])}.`, '', [e.x, e.y], true);
+      if (e.res === 'food') this.say(g, `No more food is near, and ${n > 1 ? `${n} villagers have` : 'a villager has'} gone to other work. Build Rice Fields in time, 60 wood each: one villager works on each.`, '', [e.x, e.y], true, 9000); else this.app.ui.keep(`No more ${res(e.res)} is near, and much is in store. ${n > 1 ? `${n} villagers have` : 'A villager has'} gone to other work: ${row([...new Set(all.map((q) => res(q.to)))])}.`, '', [e.x, e.y], true);
     }
     if (this.idle && t - this.idle.t > 3 && t - this.idleT > 20) {
       const free = (e) => { const u = g.byId.get(e.id); return u && !u.dead && !u.housed && (!u.order || (u.order.t === 'return' && !u.order.then)); }, all = [...this.idle.all.values()].filter(free); this.idle = null;

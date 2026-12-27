@@ -198,10 +198,10 @@ export function hero(g, type, name, soft) {
   if (signs(g, type, name, u, soft)) stepBack(g, u); else if (u) { u.ground = null; if (strength(u) < 0.85 && (!u.order || u.order.auto) && !u.housed && !u.def.boat && !u.swim && g.time - (u.lastHit ?? -99) < 5 && !mine(g, 0).some((e) => e !== u && !e.def.hero && e.type !== 'villager' && far(e, u) < 14)) goHome(g, u); } return u;
 }
 // What can lose the battle, in few words, for risks(g) of a battle: the phone shows these under its first task. more: tasks(g) does not say it, so the computer shows it too. bad: near now
-export const alive = (name, u) => u && { text: `${name} ${Math.ceil((u.def.hero ? strength(u) : u.hp / u.maxHp) * 100)}%`, bad: (u.def.hero ? strength(u) : u.hp / u.maxHp) < 0.6 };
+export const alive = (name, u) => u && { text: `${name} ${Math.min(100, Math.ceil((u.def.hero ? strength(u) : u.hp / u.maxHp) * 100))}%`, bad: (u.def.hero ? strength(u) : u.hp / u.maxHp) < 0.6 };
 export const atLeast = (n, least, more) => ({ text: `Men left: ${n}. At least ${least} must live`, bad: n < least * 1.4, more });
 export const until = (name, t, more) => ({ text: `${name} ${clock(Math.max(0, t))}`, bad: t < 60, more });
-export const health = (u) => (u ? ` (${Math.ceil((u.def.hero ? strength(u) : u.hp / u.maxHp) * 100)}%)` : '');
+export const health = (u) => (u ? ` (${Math.min(100, Math.ceil((u.def.hero ? strength(u) : u.hp / u.maxHp) * 100))}%)` : '');
 
 // ---------------------------------------------------------------- the sky
 // Give the battle night(g) or storm(g), a number from 0 to 1. over() is 1 between two times and fades in and out over soft seconds:
