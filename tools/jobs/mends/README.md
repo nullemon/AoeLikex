@@ -12,3 +12,6 @@ Made against the coming release: `claude/wizardly-curie-rkbddg` (9c3d40c) with `
 - `salher_village.patch` (base fe498c6f or later): a fixed place for the village; cures the early defeats on Hard.
 - `full_pavankhind.patch`, `full_mohi.patch`, `full_kolhapur.patch` (base fe498c6f or later): one file each, in any order, also together with `salher_village.patch`.
 - `full_mohi_easy.patch` (on top of `full_mohi.patch`), `mouse_dewair.patch`, then `mouse_pratapgad.patch` and `mouse_pune.patch` (both need the new `among()` in `kit.js` from `mouse_dewair.patch`). Base 351226df with the patches of the second lot.
+
+## Single Player
+- `single_balance.patch` (base 22f188a7 or 4d189223): only js/ai.js and js/rivals.js. No open match hangs for ever; the Builder on Easy sends fewer men. The 69 battles stay the same. Numbers: docs/writing/SINGLE.md.
