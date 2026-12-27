@@ -1,12 +1,16 @@
-# Eight battles fought fully: 7 of 8 handed in; Umberkhind is nearly measured
+# Eight battles fought fully: 8 of 8 handed in
 
-**Do not use `full_delhi.patch` from commit 3dc7c8a.** It had a fault of mine: one line still named a clock that is gone (`FEASTS`), and the page would have stopped with an error when it drew the clock of the last road. The measurements run without a screen and did not see it. The patch is replaced; only that one line is different, and the rules of the battle are the same. It has not been run in the browser.
+**For the main thread, because the rules are changing (Version 77).** Delhi, Sonpet and Umberkhind are measured on `c700f75`. Their patches also go on `aff60e9` (Version 76) without a conflict, one by one and together, but nothing was measured there: I stopped when I read "start no new ones". With "a battle won goes on as a war" and "lost only when the leader is badly wounded or the main house has fallen", their clocks have to be looked at once more: the evening at Umberkhind (780 s) and Sonpet, and the last road at Delhi end a battle as lost.
 
-**The game has moved on again** (`c700f75`: larger lands, the enemy's camp, and Delhi opens with a village too). `full_sonpet.patch` is new, made for and measured on `c700f75`. **`full_delhi.patch` is still the one for `4c5b338`: please wait for the new one.** It and Umberkhind are being measured on `c700f75` now.
+**Worth having whatever becomes of the patches:**
+- Umberkhind, a fault that is in main too: when nobody of the column is left and no answer is given, Rai Bagan asks for peace again and again and the battle never ends (seen with my patch, in 2 of 14 games without orders; read in the code of main). In the patch the evening ends it, and peace is offered only to somebody who has given an order.
+- Delhi: the ring in the south was 5 tiles wide, and an army of 90 men pushes the Peshwa out of it; two games were lost on time so, with the road free. Now 8.
+
+The Delhi patches of the commits 3dc7c8a and 5307877 are out of date; use only the newest file.
 
 Base: `claude/wizardly-curie-rkbddg` at `d3a8519`. One patch for each battle: `mends/full_<battle>.patch`. Each one goes on by itself with `git apply`, and all go on together in the order of the table. Only files in `js/missions` and `tools/tests` are changed, nothing in `js/game.js`.
 
-**Delhi and Sonpet have a newer base:** `claude/wizardly-curie-rkbddg` at `4c5b338`, with everything that was changed there meanwhile. The first five are already in the game there (some words are different), so their patches need not be put on again.
+**Umberkhind, Delhi and Sonpet have a newer base:** `claude/wizardly-curie-rkbddg` at `c700f75`. The first five are already in the game there (some words are different), so their patches need not be put on again.
 
 **How it was measured.** `tools/tests/full.mjs` from `claude/figures-1` (not in the patches), without a browser. "Good plan": the practice player. "Slow hand": one order every 6 seconds, carried out 2 seconds later. "Nothing": no order at all. Medium: seeds 1 to 6; Easy and Hard: seeds 1 to 4. "Fought": enemies who gave or took a blow, of all who came. A person at the screen was not measured, and nothing was looked at in the browser.
 
@@ -18,7 +22,8 @@ Base: `claude/wizardly-curie-rkbddg` at `d3a8519`. One patch for each battle: `m
 | sinhagad | 2:58; won 1 of 3 | 5 of 6, 5:25 to 6:19 | 6 of 6, 5:10 to 6:53 | 0 of 4 / 0 of 6 / 0 of 4 | 4 of 4 / 2 of 4 | 4 of 4 / 1 of 4 | all |
 | pratapgad | 3:15 to 3:20 | 6 of 6, 6:32 to 7:24 | 6 of 6, 6:44 to 7:24 | 0 of 4 / 0 of 6 / 0 of 4 | 4 of 4 / 4 of 4 | 4 of 4 / 0 of 4 | all but 1 to 4 men |
 | purandar | 3:55 to 4:01 | 6 of 6, 6:38 to 6:49 | 6 of 6, 6:45 to 7:53 | 0 of 4 / 0 of 6 / 0 of 4 | 4 of 4 / 4 of 4 | 4 of 4 / 3 of 4 | all |
-| delhi (on `4c5b338`) | 4:05 to 4:10 | 6 of 6, 5:59 to 6:32 | 5 of 6, 6:03 to 7:33 | 0 of 4 / 0 of 6 / 0 of 4 | 4 of 4 / 2 of 4; plan `stages` on Hard 4 of 4 | 4 of 4 / 3 of 4 | everybody who is meant to be beaten; not the cannon, most men in the trench and part of the three armies, from whom the Peshwa rides away |
+| umberkhind (on `c700f75`; times of the battle, after the village) | 6:55 (one game on `a65a7d3`) | 6 of 6, 6:12 to 7:15 | 6 of 6, 6:06 to 7:25 | 0 of 4 / 0 of 6 / 0 of 4 | 4 of 4 / 4 of 4 | 4 of 4 / 4 of 4 | all soldiers of the column but at most 2; not the carters, Rai Bagan and the guards of the camp |
+| delhi (on `c700f75`; times of the battle, after the village) | 4:19 (one game on `a65a7d3`, without village) | 6 of 6, 6:11 to 6:40 | 6 of 6, 7:08 to 8:03 | 0 of 4 / 0 of 6 / 0 of 4 | 4 of 4 / 4 of 4 | 4 of 4 / 1 of 4 | everybody who is meant to be beaten; not the cannon, most men in the trench, the guards of the camp and most of the three armies, from whom the Peshwa rides away |
 | sonpet (on `c700f75`; times of the battle, after the village) | 5:27 (one game on `a65a7d3`) | 6 of 6, 7:26 to 7:31 | 5 of 6, 7:27 to 7:53 | 0 of 4 / 0 of 6 / 0 of 4 | 4 of 4 / 4 of 4 | 4 of 4 / 1 of 4 | all but 2 bowmen in one game; the guards of the enemy's camp stay there |
 
 ## What was changed
@@ -32,13 +37,15 @@ Base: `claude/wizardly-curie-rkbddg` at `d3a8519`. One patch for each battle: `m
 
 **Purandar.** Still three attacks, as the texts say, but each has a second line behind it on the path, and the rests are longer. The first lines are smaller than before. An attack is beaten only when both lines have come and hardly anybody is left. On Easy, without orders, the battle has no end (still going after 30 minutes): no victory, but no defeat either. I did not measure whether that was so before.
 
-**Delhi.** A third sortie between the two old ones: the riders of the palace. New riders come up from the Maratha camp after each sortie, and men who are out of reach of the guns drink and get their breath back. On the road south the riders of the Wazir have a second troop behind them, and then the foremost riders of the three armies catch up; the road is free only when these are beaten. The feast ends later, so there is time for all of it. The riders of the palace, the second troop and the foremost riders are ours. On Hard the plan `turn` wins 2 of 4, the plan `stages` 4 of 4. Once in 6 games on Medium the slow hand lost at 3:01, because Peshwa Bajirao was too near the first riders. Plan `stages` with a quick hand on Easy did not finish once in 2 games (lost at 13:10, the last road was shut); I did not look into it.
+**Umberkhind.** The column tries eight times to break out before it may ask for peace (up to twelve while many of them have not fought), and the evening comes later (780 s instead of 660). Its middle part joins from the third time on. In the last attacks everybody who has not fought goes where Marathas stand, Kartalab Khan and his guard too, and whoever gets nowhere for seven seconds goes for another man. Three times nine more men of these hills come to help, and men who are left alone get their breath back. The number of attacks and the men who come to help are ours.
+
+**Delhi.** A third sortie between the two old ones: the riders of the palace. New riders come up from the Maratha camp after each sortie, and men who are out of reach of the guns drink and get their breath back. On the road south the riders of the Wazir have a second troop behind them, and then the foremost riders of the three armies catch up; the road is free only when these are beaten. The feast ends later, so there is time for all of it. The riders of the palace, the second troop and the foremost riders are ours. The second troop of the Wazir comes only when the first is mostly beaten. On Hard the slow hand wins 1 of 4: twice the Peshwa is badly wounded, once too few men are left.
 
 **Sonpet.** Four attacks by day instead of three, with more time between them (the new one: foot soldiers with bows, at the left along the carts), a later evening, and in the morning a last troop for Khan-i-Khanan Abdur Rahim. He is not driven off before it has come and hardly anybody stands round him. Men who are left alone get their breath back. The new attack and the last troop are ours. The slow hand on Medium wins 5 of 6 (seed 5 is lost in the morning with 3 men left), on Hard 1 of 4.
 
-These two were measured with the practice player and the slow hand of the game itself (`village_play.mjs`, one order every 4 to 5 seconds), not with `full.mjs`; seeds as above. The times of the battle count from the end of the village.
+Umberkhind, Delhi and Sonpet were measured with the practice player and the slow hand of the game itself (`village_play.mjs`, one order every 4 to 5 seconds), not with `full.mjs`; seeds as above. The times of the battle count from the end of the village.
 
 ## Tests
 With the five patches on a clean copy: `played`, `campaign`, `leaders`, `texts` all well. `mended` has one fault, Salher without orders, in a file I do not touch; I did not run it on the plain branch. `quiet` and `levels` were not run (the test station says that they fail online already).
 
-Sonpet, alone on a clean copy of `c700f75`: `campaign`, `leaders`, `texts` well. `played` has one fault, "Chittor: one mason sent, and all go to work (6 of 14 at work)"; plain `c700f75` has the same one. `no_end sonpet` ends in all three modes. `mended` was not run. For Delhi and Umberkhind the tests are NOT run yet; they follow.
+Umberkhind, Delhi and Sonpet together on a clean copy of `c700f75`: `campaign`, `leaders`, `texts` well. `played` has one fault, "Chittor: one mason sent, and all go to work (6 of 14 at work)"; plain `c700f75` has the same one. `no_end` ends in all three modes in each of the three. `mended` has 8 faults (Udayagiri, Khatoli, Narrai, Chittor twice, Salher, Dewair, Mahoba); plain `c700f75` has exactly the same 8. Nothing was looked at in the browser.
