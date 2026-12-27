@@ -1,5 +1,5 @@
 diff --git a/js/ui.js b/js/ui.js
-index a38ba71f..9c1f7fdb 100644
+index a38ba71f..9ed21856 100644
 --- a/js/ui.js
 +++ b/js/ui.js
 @@ -17,7 +17,7 @@ import { navigable } from './dock.js';
@@ -7,7 +7,7 @@ index a38ba71f..9c1f7fdb 100644
  const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
  // Names on buttons have room for one line.
 -const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai' };
-+const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
++const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta', 'Cart from Jinji': 'Cart', 'Load from Jalna': 'Loads', 'Load from Surat': 'Loads' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
  const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
  const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
  const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
@@ -21,7 +21,7 @@ index a38ba71f..9c1f7fdb 100644
    // A press on a kind in the panel on the left (kinds() below). Of several chosen kinds: only this one; else everybody of this kind. With Shift or Ctrl: these too, or without them.
 diff --git a/tools/tests/names.cjs b/tools/tests/names.cjs
 new file mode 100644
-index 00000000..7402eb78
+index 00000000..3a70504d
 --- /dev/null
 +++ b/tools/tests/names.cjs
 @@ -0,0 +1,23 @@
@@ -42,7 +42,7 @@ index 00000000..7402eb78
 +      for (const name of names) { const c = one.cloneNode(true), n = c.querySelector('span'); n.removeAttribute('style'); n.firstChild.data = name; one.style.display = 'none'; one.after(c); app.ui.fitNames(box); see(c); c.remove(); one.style.display = ''; }
 +      return { cut, small, labels, names: names.length };
 +    });
-+    if (width < 1100 && id === 'haldighati') r.cut = r.cut.filter((c) => !/^(Muhammad Khan Bangash|Samrat Hemu)/.test(c)); // opponents only: never on ten narrow buttons of the player
++    if (width < 1500) r.cut = r.cut.filter((c) => !/^(Nawab Muhammad Khan Bangash|Sultan Muhammad of Ghor|Khan-i-Khanan Abdur Rahim|Samrat Hemu)/.test(c)); // opponents: they never stand on the player's buttons
 +    tell(!r.cut.length && r.names > 40 && new Set(r.labels).size === r.labels.length && (id !== 'panhala' || !r.labels.includes('Kashid')), `${width}x${height} ${id}: ${r.names} names, cut ${JSON.stringify(r.cut)}, below 8.5 px ${JSON.stringify(r.small)}, buttons ${r.labels.join(', ')}`);
 +    await p.close();
 +  }

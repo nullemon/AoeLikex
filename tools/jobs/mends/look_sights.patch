@@ -1,0 +1,108 @@
+diff --git a/js/missions/shivaji_pune.js b/js/missions/shivaji_pune.js
+index 60bae572..13e2bb3b 100644
+--- a/js/missions/shivaji_pune.js
++++ b/js/missions/shivaji_pune.js
+@@ -27,7 +27,7 @@ const lit = (g, u) => lampsOf(g).some((l) => far(u, l) < 3.4) || mine(g, 1).some
+ 
+ export const pune = {
+   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
+-  land: town.with({ woods: 'plains', starts: [[28, 67], town.marks.Camp], soil: [1.04, 0.9, 0.78], keep: () => true, sights: [['well', 77.5, 40.5], ['cart', 66.5, 41.5], ['cart', 33.5, 41.5], ['haystack', 31.5, 53.5], ['haystack', 66.5, 79.5]] }),
++  land: town.with({ woods: 'plains', starts: [[28, 67], town.marks.Camp], soil: [1.04, 0.9, 0.78], keep: () => true, sights: [['well', 74.5, 44.5], ['cart', 66.5, 41.5], ['cart', 33.5, 41.5], ['haystack', 31.5, 53.5], ['haystack', 66.5, 79.5]] }),
+   story: '<b>Shivaji Maharaj</b> knew every lane of Pune. An army had once torn the town down to the ground, and he was a boy when it was built up again, and with it the red house where he lived with his mother, Rajmata Jijabai. Now <b>Shaista Khan</b>, uncle of the emperor Aurangzeb, slept in that house, and his army was camped outside the town. Nobody could beat that army in the field. But that night there was a wedding, and the guests had leave to go through the streets with lamps and drums. Shivaji Maharaj walked among them. Two more bands had come in, some as labourers, some in the dress of the Khan’s own soldiers. They had come for the Khan, not for his household.',
+   hint: 'Stay with the wedding until midnight. Then open the old kitchen window. Let the servants out before you fight.',
+   truth: '<b>What happened in Pune in 1663:</b> Shaista Khan had taken the town in 1660 and lived in the house of Shivaji Maharaj’s childhood. In the night of 5 April 1663 the Maharaj went in with about 400 men; some books give other numbers. It is told that a wedding party had leave to pass, and that part of his men came in with it. Others were dressed as labourers, or as soldiers of the Maratha lords who served in the Khan’s own army. After midnight they broke into the house. Shaista Khan escaped, most books say through a window, and lost three or four fingers; others say only one. It was no clean night: his son was killed, and so were several of his wives, servants and soldiers. In the dark of those rooms people died who carried no weapon. In this game that would be a defeat; in truth it happened. The emperor was angry and sent his uncle away to Bengal, which he governed, with a break, until 1688. The house is gone, and nobody knows exactly where it stood. That the way in led through the kitchen wall is often told; the lamps, the watchmen and their rounds are ours.',
+diff --git a/js/missions/shivaji_vellore.js b/js/missions/shivaji_vellore.js
+index 09e2fa0e..19a4a101 100644
+--- a/js/missions/shivaji_vellore.js
++++ b/js/missions/shivaji_vellore.js
+@@ -32,7 +32,7 @@ export const vellore = {
+     fort(g, { x0: O + X0, y0: O + Y0, x1: O + X1, y1: O + Y1, owner: 1, gates: [['e', 7]] }); for (const e of g.ents) if (e.kind === 'building') { calm(e); e.seen = true; }
+     homes(g, [['town', 18, 64], ['storehouse', 24, 59], ['storehouse', 27, 59], ['house', 17, 71], ['house', 21, 71], ['house', 24, 71], ['cistern', 19, 60]], 1);
+     const store = raise(g, 'storehouse', 0, Math.round(CAMP.x) - 1, Math.round(CAMP.y) - 1); g.task.store = store.id; for (const [x, y] of [[-6, 1], [-3, 5], [3, 4], [5, -1], [1, -6]]) calm(raise(g, 'camp', 0, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
+-    const fields = FIELDS.map((f) => { const p = at(...f); return raise(g, 'farm', 0, Math.round(p.x) - 1, Math.round(p.y) - 1); }).filter(Boolean), rock = tiles(country.at(12.9112, 79.1412)); let n = 0; for (let r = 0; r < 9 && n < 9; r++) for (let j = -r; j <= r && n < 9; j++) for (let i = -r; i <= r && n < 9; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && (i + 2 * j) % 3 === 0 && g.map.areaFree(Math.floor(rock.x) + i, Math.floor(rock.y) + j, 1) && country.open(rock.x + i - O, rock.y + j - O) < 0) { g.addNode('stone', Math.floor(rock.x) + i, Math.floor(rock.y) + j); n++; }
++    const fields = FIELDS.map((f) => { const p = at(...f); return raise(g, 'farm', 0, Math.round(p.x) - 1, Math.round(p.y) - 1); }).filter(Boolean), rock = tiles(country.at(12.9112, 79.1412)); let n = 0; for (let r = 0; r < 9 && n < 9; r++) for (let j = -r; j <= r && n < 9; j++) for (let i = -r; i <= r && n < 9; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && g.map.areaFree(Math.floor(rock.x) + i, Math.floor(rock.y) + j, 1) && country.open(rock.x + i - O, rock.y + j - O) < 0) { g.addNode('stone', Math.floor(rock.x) + i, Math.floor(rock.y) + j); n++; }
+     put(g, 'narahari', 0, CAMP.x + 2, CAMP.y + 1); put(g, 'mavala', 0, CAMP.x - 3, CAMP.y - 7, 22, 6); put(g, 'archer', 0, CAMP.x + 4, CAMP.y - 6, 10, 5); put(g, 'marathahorse', 0, CAMP.x - 8, CAMP.y - 3, 10, 5); put(g, 'cannon', 0, CAMP.x + 8, CAMP.y + 2, 4, 2);
+     const folk = put(g, 'villager', 0, CAMP.x, CAMP.y + 2, 18, 6); fields.forEach((f, k) => g.cmdGather([folk[k]], f));
+     put(g, 'abdullahkhan', 1, YARD.x, YARD.y); put(g, 'guardsman', 1, YARD.x + 3, YARD.y, 6, 2); put(g, 'matchlockman', 1, YARD.x + 5, YARD.y - 4, 6, 2); for (const u of mine(g, 1)) { u.fled = true; u.town = 1; }
+diff --git a/js/missions/chandragupta.js b/js/missions/chandragupta.js
+index e8fc47a5..0762f74c 100644
+--- a/js/missions/chandragupta.js
++++ b/js/missions/chandragupta.js
+@@ -38,7 +38,7 @@ export const hotdish = {
+     starts: [[43, 25], [41, 9]], wells: 0, soil: [1.0, 0.98, 0.86],
+     grow(x, y, rnd) { if ('~=d#'.includes(plain.kind(x, y))) return plain.grow.call(this, x, y, rnd); if (wooded(x, y)) return rnd() < (ROADS.some((r) => off(x, y, r.line) < 1.5) ? 0.04 : 0.4) ? 'tree' : null; return glade(x, y) ? null : plain.grow.call(this, x, y, rnd); },
+     keep: (x, y) => wooded(x, y) || glade(x, y) || Math.hypot(x - 43, y - 25) < 9,
+-    sights: [['well', 38, 11], ['cart', 47, 12.5], ['well', 73.5, 74.5], ['haystack', 69, 66], ['well', 50.5, 85], ['haystack', 44, 76.5], ['well', 95, 59], ['cart', 100.5, 55.5]],
++    sights: [['well', 38, 11], ['cart', 49.5, 13.5], ['well', 73.5, 74.5], ['haystack', 69, 66], ['well', 50.5, 85], ['haystack', 44, 76.5], ['well', 95, 59], ['cart', 100.5, 55.5]],
+   }),
+   story: '<b>Chandragupta Maurya</b> wanted to be king. He was young, and nobody can say for certain where he came from. His teacher Chanakya believed that he could bring down the Nanda king, the richest man in the world. He had gathered soldiers, forest people and men who had once fought against Alexander. And because he was young, he marched straight at the capital. In front of him was Pataliputra. Now the gates opened, and the army that came out did not end. This battle cannot be won. Everything can still be lost.',
+   hint: 'Do not fight for the city, but bring the men back to the hills by three different roads.',
+diff --git a/js/missions/krishnadevaraya.js b/js/missions/krishnadevaraya.js
+index 5bf4862d..07dc1e50 100644
+--- a/js/missions/krishnadevaraya.js
++++ b/js/missions/krishnadevaraya.js
+@@ -36,7 +36,7 @@ export const diwani = {
+   land: plain.with({
+     starts: [plain.marks.Home, plain.marks.Bidar], wells: 0, soil: [1.12, 0.98, 0.8],
+     keep: (x, y) => Math.hypot(x + O - HOME.x, y + O - HOME.y) < 11 || CAMPS.some((c) => Math.hypot(x + O - c.at.x, y + O - c.at.y) < 11) || ROADS.some((r) => Math.hypot(x + O - r.post.x, y + O - r.post.y) < 5) || Math.hypot(x + O - FOOT.x, y + O - FOOT.y) < 9,
+-    sights: [['well', 73, 101], ['haystack', 76, 104], ['cart', 98, 72], ['well', 101, 70]],
++    sights: [['well', 73, 101], ['haystack', 76, 104], ['cart', 96.5, 72.5], ['well', 101, 70]],
+   }),
+   story: '<b>Emperor Krishnadevaraya</b> had ruled for only a few months. The Sultan of Bidar had called his lords together, and they were riding south as they did almost every year. But it was no longer one army. The Sultan ruled in name, and each lord had his own land, his own camp and his own plans. The emperor’s old minister Timmarasu had looked at their tents. “Do not fight five men,” he said. “Fight one man, five times.”',
+   hint: 'Gather, build and train soldiers first. Beat the lords one after another while they still wait for each other, and keep the Sultan safe.',
+diff --git a/js/missions/krishnadevaraya_sieges.js b/js/missions/krishnadevaraya_sieges.js
+index d2cc3979..b2a2471d 100644
+--- a/js/missions/krishnadevaraya_sieges.js
++++ b/js/missions/krishnadevaraya_sieges.js
+@@ -28,7 +28,7 @@ export const udayagiri = {
+   land: hill.with({
+     starts: [U.Camp, U.Fort], wells: 0, soil: [1.12, 0.95, 0.78],
+     keep: (x, y) => Math.hypot(x + O - CAMP.x, y + O - CAMP.y) < 12 || (x > 15 && x < 45 && y > 8 && y < 40),
+-    sights: [['well', 90, 78], ['haystack', 93, 81], ['cart', 86, 92], ['well', 36, 18]],
++    sights: [['well', 90, 78], ['haystack', 94.5, 79.5], ['cart', 86, 92], ['well', 36, 18]],
+   }),
+   story: 'The fort of Udayagiri stands on a mountain near the eastern coast. It belonged to the king of Odisha, and ten thousand men held it. Only one path led up, so narrow that people had to walk it one behind the other. No ladder helped here, and no brave charge. But Emperor Krishnadevaraya was before the mountain. He had time, and he had stonecutters. If there was no road to the gate, he would build one. The men above could see every stone that he moved.',
+   hint: 'Gather, build and train soldiers first. Protect the stonecutters, build the road upward piece by piece, and keep food from reaching the fort.',
+@@ -164,7 +164,7 @@ export const kondavidu = {
+   land: ridge.with({
+     starts: [V.Camp, V.Fort], wells: 0, soil: [1.1, 0.96, 0.78],
+     keep: (x, y) => Math.hypot(x + O - TENTS.x, y + O - TENTS.y) < 13 || Math.hypot(x + O - DITCH.x, y + O - DITCH.y) < 9 || (x > KEEP.x0 - 3 && x < KEEP.x1 + 3 && y > KEEP.y0 - 3 && y < KEEP.y1 + 3) || Math.hypot(x + O - HAMLET.x, y + O - HAMLET.y) < 7,
+-    sights: [['well', 38, 26], ['haystack', 43, 30], ['cart', 27, 63], ['well', 75, 61]],
++    sights: [['well', 38, 26], ['haystack', 44.5, 31.5], ['cart', 27, 63], ['well', 75, 61]],
+   }),
+   story: 'Behind the hills of Kondavidu sat a son of the king of Odisha, with the best men of his land. For weeks the emperor’s soldiers had run against the walls, and the walls had won. The men were tired, and some already looked towards home. Emperor Krishnadevaraya had to find another way. His minister Timmarasu had no new cannon for him. He had a purse. “Every wall was built by somebody,” he said, “and somebody remembers where the small doors are.” Hold the camp while he asks.',
+   hint: 'Gather, build and train soldiers first. Hold the camp and gather gold, buy the way to the eastern gate, and go in by night.',
+diff --git a/js/missions/pratap_sieges.js b/js/missions/pratap_sieges.js
+index 88558c25..fe9e0a38 100644
+--- a/js/missions/pratap_sieges.js
++++ b/js/missions/pratap_sieges.js
+@@ -56,7 +56,7 @@ export const chittor = {
+   names: NAMES, flags: FLAGS, weather: 'haze', nobuild: true,
+   village: { hall: 'own', nodes: [], folk: [], villagers: 0, res: { food: 1600, wood: 400, stone: 200, iron: 700 }, guard: 0.6, grace: 60, most: 90, foe: 'The emperor’s army', raises: { town: [], barracks: ['swordsman', 'matchlockman'], stable: ['rajput'] } },
+   land: plateau.with({ woods: 'hills', starts: [[50, 37], [78, 44]], soil: [1.04, 0.98, 0.88], keep: () => true, roads: [...plateau.roads, [[41, 37], [54, 37], [58, 34], [58, 26], [56, 20]], [[54, 37], [57, 44], [68, 45], [84, 45]], [[57, 47], [55, 52], [53, 58], [53, 68], [52, 77], [57, 84], [63, 94]]],
+-    sights: [['well', 51.5, 44.5], ['well', 52.5, 61.5], ['cart', 58.4, 48.2], ['cart', 45.6, 33.3], ['haystack', 51.5, 76.5], ['haystack', 48.6, 72.4], ['haystack', 58.4, 69.2], ['cow2', 49.2, 77.2], ['cow', 63.5, 81.5], ['peafan', 46.5, 68.8]] }),
++    sights: [['well', 51.5, 44.5], ['well', 52.5, 61.5], ['cart', 58.4, 48.2], ['cart', 47.5, 34.5], ['haystack', 51.5, 76.5], ['haystack', 48.6, 72.4], ['haystack', 58.4, 69.2], ['cow2', 49.2, 77.2], ['cow', 63.5, 81.5], ['peafan', 46.5, 68.8]] }),
+   story: 'It was the winter of 1567. Padshah Akbar had come to Chittor with guns, miners and a very large army. Prince Pratap, the future Maharana, was not there. His father, Maharana Udai Singh, had gone to the hills, so that Mewar would still have a king if the fort fell. The fort was left to two captains, Jaimal Rathore and Patta Chundawat. By day the guns opened the wall. By night it could be closed again. Hold Chittor.',
+   hint: 'Train men from the stores of the fort. Hold for five nights. By day stand in the gaps, by night let the masons close them.',
+ 
+diff --git a/tools/tests/sights.mjs b/tools/tests/sights.mjs
+new file mode 100644
+index 00000000..0a5525bb
+--- /dev/null
++++ b/tools/tests/sights.mjs
+@@ -0,0 +1,15 @@
++// node tools/tests/sights.mjs: no well, cart, haystack, shelter or memorial stone stands in the water or in a building when a battle begins.
++import { Game } from '../../js/game.js'; import { summon, CAMPAIGNS } from '../../js/campaigns.js'; import { flora } from '../../js/flora.js';
++const R = { well: 0.48, cart: 0.48, haystack: 0.4, herostone: 0.3, pavilion_g: 0.4 }; let bad = 0, n = 0;
++for (const id of CAMPAIGNS.flatMap((c) => c.chapters.map((m) => m.id))) {
++  let g; try { await summon(id); g = new Game({ seed: 1, difficulty: 'standard', mission: id }); } catch (e) { continue; } // coming soon
++  const m = g.map, N = m.size;
++  for (const s of flora(m).marks) {
++    const r = R[s.name]; if (!r || m.occ[Math.floor(s.y) * N + Math.floor(s.x)]) continue; /* wholly under something: not drawn (js/render.js) */ const at = new Set(); n++;
++    for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) {
++      const k = Math.floor(s.y + b) * N + Math.floor(s.x + a), o = g.byId.get(m.occ[k]); if (m.terrain[k] === 2) at.add('water'); if (o && o.kind === 'building' && o.type !== 'farm') at.add(o.type);
++    }
++    if (at.size) { bad++; console.log(`  FAULT ${id}: ${s.name} at ${(s.x - m.off).toFixed(1)}, ${(s.y - m.off).toFixed(1)} stands in: ${[...at].join(', ')}`); }
++  }
++}
++console.log(`${n} sights, ${bad} faults`); if (bad) process.exitCode = 1;

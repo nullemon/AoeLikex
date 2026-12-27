@@ -9,10 +9,11 @@ Game state: 351226df; the mends are cut and tested on 0eccc5b2. All battles were
 
 | Patch | What was wrong | Where seen | Test |
 |---|---|---|---|
-| `look_names.patch` | Names of three words were cut off at the bottom of the lords' buttons (19 of 138 names at 1920 x 1080): Hakim Khan Sur, The Jhala Chief, Prince Amar Singh, Hammir Dev Chauhan, Rani Naiki Devi, Kelhana of Nadol, Son of King Porus. The litters said "Kashid" and "Maharaj": now Shiva Kashid and Shivaji Maharaj. Two buttons beside each other were both called "Archer": now Bhil and Gond, and Dandpatta. | everywhere (`look/names.jpg`: before, after) | `PORT=8123 node tools/tests/names.cjs` |
+| `look_names.patch` | Names of three words were cut off at the bottom of the lords' buttons (19 of 138 names at 1920 x 1080): Hakim Khan Sur, The Jhala Chief, Prince Amar Singh, Hammir Dev Chauhan, Rani Naiki Devi, Kelhana of Nadol, Son of King Porus. The litters said "Kashid" and "Maharaj": now Shiva Kashid and Shivaji Maharaj. "Jinji" and "Jalna" stood under a cart and a pack horse: now Cart and Loads. Two buttons beside each other were both called "Archer": now Bhil and Gond, and Dandpatta. | everywhere (`look/names.jpg`: before, after) | `PORT=8123 node tools/tests/names.cjs` |
 | `look_places.patch` | 1. Whoever had been told to stand and wait stayed where a building was begun, and at last stood inside it (Hammir Dev Chauhan in the archery yard, a whole troop at Chakan). They now walk off, and wait on. 2. Sinhagad: eight guards stood in the water tank; the tank has moved. 3. Sinhagad: a fire basket behind a house looked like a burning roof. 4. The gold of a new village lay straight behind the hall and looked like a heap on its roof. | The Stone, Chakan, Sinhagad, Dewair, Salher and nine others (`look/sinhagad.jpg`, `look/gold.jpg`: before, after) | `node tools/tests/aside.mjs` (all battles) |
 | `look_opening.patch` | Kalinga opened on a black picture: it leant towards the enemy's gate far off in unknown country, and the own town lay in the corner (21 % of the picture was land; every other battle has at least 60 %). A goal in unknown land no longer draws the picture; then the town is seen with the army. | Kalinga (`look/opening_shelter.jpg`, above) | `PORT=8123 node tools/tests/opening.cjs` |
 | `look_shelter.patch` + `assets/sprites/pavilion_g.png` (needs its line in the manifest, on this branch) | The small stone shelter in the fort of Ranthambore was the one made for the platform of the river steps: it stood askew to all houses and its shadow was a hard square, cut off at the lower edge. A second picture stands on flat ground, in line with the houses, with its whole shadow. Soldiers walked through it; it now stands in the way like a well. | The First Siege, The Stone, The Last Gate, Ranthambore of Padshah Akbar (`look/opening_shelter.jpg`, below) | `PORT=8123 node tools/tests/opening.cjs`, `village.mjs` on the four battles: won |
+| `look_sights.patch` | Six wells, carts and haystacks stood in a house or in the water (Pune: a well half in a storehouse and half in the stream). At Vellore the stone lay in lines one above the other and looked like three pillars; it is one heap now. | Pune, Vellore, The Hot Dish, The Eastern Gate, Chittor, Diwani, Udayagiri (`look/sights.jpg`: before, after) | `node tools/tests/sights.mjs` (all battles, 1802 things) |
 | `look_tanks.patch` | Where a stepped tank was set over an old pool, a dark rim of painted water showed behind its stones (all nine tanks). | the same four battles (`look/tank.jpg`: before, after) | `node tools/tests/tanks.mjs` |
 | `assets/sprites/pattabaz.png`, `tools/blender/soldiers.py` (on this branch, no patch) | The Dandpatta swordsman wore a fixed dark blue coat, and in Purandar he fights an enemy whose colour is blue. His coat now has the colour of his player. Only the palette is changed, not one pixel of the drawing; the Blender source says the same. | Purandar (`look/purandar_coats.jpg`: the men with yellow turbans are ours) | looked at on the sheet in eight directions |
 
@@ -60,6 +61,16 @@ Game state: 351226df; the mends are cut and tested on 0eccc5b2. All battles were
 | Khanwa | "Ajja of the Jhalas" cut | yes |
 | Chittor | nothing | |
 | Gogunda | nothing | |
+| Kumbhalgarh | nothing | |
+| The Last Hunt | "Prince Amar Singh" cut | yes |
+| Chakan | nothing more (the men in the archery yard: mended before) | |
+| Umberkhind | nothing | |
+| A Night in Pune | well in the storehouse and the stream | yes |
+| Purandar Again | nothing | |
+| The Road from Surat | nothing | |
+| Sixty Men | nothing | |
+| Vellore | stone in pillars; a button called "Jinji" | yes ("Cart") |
+| The Last Ride | a button called "Jalna" | yes ("Loads") |
 
 ## Doubts: a fault or a look? Not changed
 
