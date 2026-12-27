@@ -100,7 +100,7 @@ All four files together were tested as one state. Mouse: `tools/tests/hand/slow.
 |---|---|---|---|---|---|
 | Dewair (`mouse_dewair.patch`) | 1 of 3 | **4 of 4**, 14:46 to 15:22 | 4 of 4 | 3 of 6 (before 0 of 6) | lost on every level |
 | Pratapgad (`mouse_pratapgad.patch`) | 2 of 3 on this base, 1 of 3 before | **3 of 4**, 13:42 to 14:49 | 3 of 3 | 3 of 3 | lost on every level |
-| A Night in Pune (`mouse_pune.patch`) | 0 of 3 | **3 of 3**, 3:51 to 4:33 | not played | 3 of 3 | lost |
+| A Night in Pune (`mouse_pune.patch`) | 0 of 3 | **4 of 5** on 6fcecef2, 3:43 to 4:13 | not played | 3 of 3 | lost |
 | Mohi on Easy (`full_mohi_easy.patch`) | | not played | waiting 3 of 3 (14:40); storming **0 of 8** (before 1 of 1) | | |
 
 ## Dewair: the town stood on the wrong side of the hills
@@ -125,3 +125,9 @@ All four files together were tested as one state. Mouse: `tools/tests/hand/slow.
 
 ## Mohi on Easy
 - Only the head of each column stands on the field, and an army of 66 men could beat that. On Easy the rest of the column now comes too when it turns round (8 riders and 5 Rajputs each).
+
+## Played again after "own people make room"
+Since 71ab86ba people of one side walk round each other. On that version, Medium, by mouse: Dewair **3 of 3** (14:20 to 15:07), Pratapgad **3 of 3** (13:20 to 15:12). Pune fell to 1 of 3 and was mended again:
+- The panel went on saying "Open the old window" when it was open. In one game the men stood before it until morning. Now it says that the window is open and that all three bands are to go in.
+- The practice player sent the bands back again and again, because in a crowd nobody stands exactly on the spot any more. It is less strict now.
+- After that 4 of 5 on 6fcecef2. The one defeat (1:40): a watchman saw a hidden band before midnight.
