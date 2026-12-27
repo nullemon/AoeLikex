@@ -12,7 +12,7 @@ What goes wrong, worst first. Played on aa587dfb.
 
 2. **From the Edge: the battle begins by itself after 1:55 instead of 6:33.** New soldiers went to their gathering point ready to attack, met the guards there and struck the first blow. That started the battle and took 4:38 of building time. Lost twice that way (18:42 and 21:23, "villages"). *Mended:* while the village is built, new soldiers only walk to the gathering point. With it the battle begins at 6:33. The moment the battle begins was compared for the practice players of all 41 battles: only this one changes. `rest_pataliputra.patch` (js/game.js).
 
-3. **Ponda: the easier wall is kept secret.** The north wall needs no mine and is one step ahead from the start, but the goals name only the east wall. East: lost 14:59, 20:32 and, with seed 2, 15:36. North: won 15:45 and, with seed 2, 16:23. *Mended in words:* the goals say "Or the north wall: no mine needed, only a bank (25 wood)", and "Next time" says it too. `rest_ponda_udayagiri.patch`.
+3. **Ponda: the easier wall is kept secret.** The north wall needs no mine and is one step ahead from the start, but the goals name only the east wall. East: lost 14:59, 20:32 and, with seed 2, 15:36. North: won 15:45 and, with seed 2, 16:23. (Corrected below: the east defeats were the hand's fault.) *Mended in words:* the goals say "Or the north wall: no mine needed, only a bank (25 wood)", and "Next time" says it too. `rest_ponda_udayagiri.patch`.
 
 4. **The Road Up the Rock: the stonecutters are not at the rock, and the goals do not say so.** Lost at 20:53 with 0% of the first rock done. For seven minutes the goals showed 14 shields "beside them" and "Stonecutters: 12, least 6", which looks right, but nobody was working. *Mended in words:* "Stonecutters: 12, at the rock: 0. Least 6", red while nobody is there, and "Next time" names the button. With the two buttons it was won at 15:19. Without them it was lost again with seed 2 (16:56). Same patch.
 
@@ -32,16 +32,22 @@ It no longer stays open: ten matches by mouse, all decided. The messages say at 
 | does what the message at 3:01 says: ten stay, the others march | Easy, 1 | won 12:11 | 20 | 72 |
 | the same | Medium, 1 | won 18:44 | 51 | 118 |
 | the same | Medium, 2 | **lost 9:13**, Samrat Ashoka badly wounded; tried again, won 8:02 | 19; 46 | 31; 102 |
-| the same, with `rest_box.patch` | Medium, 2, 3 and 4 | won 17:19, 19:12, 15:16 | 87, 88, 71 | 106, 116, 106 |
+| the same, with the declined mend of the box | Medium, 2, 3 and 4 | won 17:19, 19:12, 15:16 | 87, 88, 71 | 106, 116, 106 |
 
-- **A box round the army takes the leader along.** The Army button leaves the leader out "to stay out of danger", but a box drawn round the men beside the Samrat took him too, and in the match that was looked at he marched 60 steps into the city. The lost match was not recorded step by step, so this is its likely cause and not a proven one. *Mended:* a box round soldiers leaves the leader out and says so once; a box round the leader alone still takes the leader. It holds for all battles. Tried in The Hot Dish, Khanwa, Haldighati, Jaitpur and Narrai: all won. `tools/tests/clicks.cjs` is well. `rest_box.patch` (js/input.js, js/main.js).
+- **A box round the army takes the leader along.** The Army button leaves the leader out "to stay out of danger", but a box drawn round the men beside the Samrat took him too, and in the match that was looked at he marched 60 steps into the city. The lost match was not recorded step by step, so this is its likely cause and not a proven one. A mend that left the leader out of the box was tried and declined: a box must choose everybody whom the player sees in it. The declined mend was tried in The Hot Dish, Khanwa, Haldighati, Jaitpur and Narrai: all won. `tools/tests/clicks.cjs` is well. `rest_box.patch` (js/input.js, js/main.js).
 - **Is the advice at 3:01 a trap,** since the city attacks at 3:50? No. A practice player that obeys at once won 6 of 6 on Medium (15 to 33 minutes) and 6 of 6 on Easy (12 to 15).
 - **33 minutes is long.** On Medium the army that marches with twenty is sometimes beaten, and new men follow in tens. A word at 3:01 such as "with fewer than thirty, wait for the next attack first" would shorten it. Proposal, not changed.
 
 ## Proposals, nothing changed
 
-- **Ponda, east wall, Medium:** the fort throws down a ladder about every 11 seconds, and six were gone in about one minute. 16 seconds would give a slow hand time to bring its men up. Not tried. The practice player wins 6 of 6 on both walls, also with one order every 6 seconds, so this is only about a slow hand.
-- **From the Edge:** 33:11 is long. The hand lost and retook villages three times. "At most 4 lost" could stay; I would lengthen the time between two of his marches by a quarter on Medium. Not tried.
+- **Ponda, east wall: withdrawn, no change needed.** The defeats named in point 3 were the fault of the hand: it could not click a building that stands behind others and so trained nobody. With the hand mended the east wall is won 3 of 3 (15:11, 15:50, 15:37; own lost 79, 73, 57), and 3 of 3 with a ladder thrown down every 16 instead of 11 seconds (lost 55, 55, 57).
+- **From the Edge, 82 instead of 66 seconds between two of his marches, Medium.** On acf55d74, seeds 1 to 3: as it is won 22:51, lost 24:45, won 25:42; with 82 won 19:46, 25:37, 22:01. Doing nothing still loses. On 429ffeab, with the long building time, 82 gave one defeat (37:15) and one victory (38:55), so it is not enough there. The old value was not played on that version.
+
+## The fifteen battles with the full2 patches (acf55d74, Medium, seed 1)
+
+Fourteen of fifteen won at the first try, each with the page of the end, the victory noted and the next battle open: hotdish 7:10, puri 9:56, threekings 11:04, kanchi 11:29, tarain 9:33, vatapi 14:50, gudapura 12:07, tarain2 14:17, hinduvat 14:51, narrai2 10:27, khanwa 15:05, ahmednagar 13:18, udayagiri 15:38, vellore 11:26. Umrani was lost at 12:18 through the fault of the hand named above. With the mended hand the plan "truce" won 1 of 3, the plan "a third at every water" 3 of 3 (19:27, 19:39, 21:04).
+
+On 429ffeab Umrani broke in the middle with a script error: `crash_umrani.patch`.
 
 ## All matches
 

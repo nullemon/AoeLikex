@@ -1,0 +1,13 @@
+diff --git a/js/missions/chandragupta.js b/js/missions/chandragupta.js
+index 09f66fd9..7ddd02f1 100644
+--- a/js/missions/chandragupta.js
++++ b/js/missions/chandragupta.js
+@@ -189,7 +189,7 @@ export const VILLAGES = [
+ ].map((v) => ({ ...v, at: spot(...v.at) }));
+ const WALLS = { x0: 21, y0: 0, x1: 58, y1: 12, gate: 37 }, GATE = spot(WALLS.gate + 2, 15.5), POST = spot(38, 21), PALACE = spot(39.5, 7.5);
+ export const CAMP = spot(56, 74); export { PALACE, POST };
+-const REST = { easy: 330, standard: 250, hard: 220 }, RAID = { easy: 72, standard: 66, hard: 64 }, TALKS = { easy: 16, standard: 30, hard: 30 }, EATS = 0.55, CART = 5, NEAR = 7.5; // how long he lets you be when nothing happens (counted from the last village); seconds between two of his troops; how long you talk with a village before it turns; bread a second; bread in a cart; how far a village reaches
++const REST = { easy: 330, standard: 250, hard: 220 }, RAID = { easy: 72, standard: 82, hard: 64 }, TALKS = { easy: 16, standard: 30, hard: 30 }, EATS = 0.55, CART = 5, NEAR = 7.5; // how long he lets you be when nothing happens (counted from the last village); seconds between two of his troops; how long you talk with a village before it turns; bread a second; bread in a cart; how far a village reaches
+ const TRUST = { easy: 6, standard: 5, hard: 5 }; // so many villages may be lost again before nobody opens the door to you
+ const small = (name) => name.replace(/^[A-Z]/, (c) => c.toLowerCase()), aimOf = (T) => T.v.map((v, i) => i).filter((i) => T.v[i].mine).sort((a, b) => far(VILLAGES[a].at, POST) - far(VILLAGES[b].at, POST))[0]; // where the whole army goes
+ const flag = (g, v, owner) => { for (const b of g.ents) if (b.kind === 'building' && !b.dead && b.type === 'house' && b.owner !== owner && far(b, v.at) < 10) { g.stand(b, false); b.owner = owner; g.stand(b, true); } }; // the houses show whose village it is
