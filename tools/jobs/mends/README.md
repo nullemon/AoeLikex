@@ -31,3 +31,16 @@ Made against the coming release: `claude/wizardly-curie-rkbddg` (9c3d40c) with `
 ### `camp_delhi.patch` (draft, base 03f3b1a9)
 
 The village for "Before Delhi" and the place of the enemy's camp beside the road to Mathura. Only three runs on Medium: good won, slow and idle lost. So it still needs work. The end of Mir Hasan Khan does not end the battle, because three more armies are on the way.
+
+### `wits.patch` (base 03f3b1a9)
+
+How the computer leads its troops in Single Player: the new file js/wits.js, four lines in js/ai.js, and the test tools/tests/wits.mjs with one small scene for each rule. The first of an army wait for the slow ones, above all the cannon; an army that is clearly too weak goes home; somebody goes for archers who shoot and whom nobody troubles; those beside a cannon guard it; two or three men of a larger troop do not run at a tower alone. Nobody becomes stronger, and no more men come. The battles of the campaigns do not use it. `single.mjs` now also says when the rival reached its ages and who marched.
+
+| 63 matches each, on 03f3b1a9 | won before | won after | minutes before | after |
+|---|---|---|---|---|
+| Easy, newcomer | 10 of 10 | 10 of 10 | 34.1 | 33.5 |
+| Medium, newcomer | 14 of 15 | 15 of 15 | 39.9 | 35.7 |
+| Medium, ordinary | 15 of 15 | 15 of 15 | 19.6 | 20.9 |
+| Hard, able | 6 of 10 | 6 of 10 | 33.6 | 37.8 |
+| Hard, good | 9 of 10 | 9 of 10 | 33.4 | 39.8 |
+| nobody plays (Easy 2, Medium 1) | 0 of 3 | 0 of 3 | | |

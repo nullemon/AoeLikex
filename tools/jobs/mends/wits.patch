@@ -1,0 +1,143 @@
+diff --git a/js/ai.js b/js/ai.js
+index fbc2a10a..8a623620 100644
+--- a/js/ai.js
++++ b/js/ai.js
+@@ -9,6 +9,7 @@ import { onWay } from './regions.js';
+ import { helm, raiseYard, wantsYard } from './dock.js';
+ import { manner } from './rivals.js';
+ import { sideOf } from './tidings.js';
++import { wits, hopeless } from './wits.js';
+ 
+ // spare: soldiers it keeps beyond the size of its next wave.
+ // rest: seconds between two waves (60 where nothing is said).
+@@ -351,7 +352,7 @@ export class AI {
+       } else {
+         const cx = wave.reduce((a, u) => a + u.x, 0) / wave.length, cy = wave.reduce((a, u) => a + u.y, 0) / wave.length, foes = [];
+         g.forUnitsNear(cx, cy, 10, (v) => { if (g.foe(v.owner, me) && !v.dead) foes.push(v); });
+-        if (!final && (this.small ? wave.length <= this.sent / 2 : wave.length < this.sent * cfg.nerve && this.power(foes) > this.power(wave) * 1.3)) {
++        if (!final && (this.small ? wave.length <= this.sent / 2 : wave.length < this.sent * cfg.nerve && this.power(foes) > this.power(wave) * 1.3) || hopeless(this, wave)) {
+           g.cmdMove(wave, toward(0.12).x, toward(0.12).y, false); // beaten: save the rest for the next wave
+           this.attackers.clear(); this.lastAttack = g.time;
+         } else if ((mild || this.small) && this.enough(wave, o)) {
+@@ -360,6 +361,8 @@ export class AI {
+       }
+     }
+ 
++    wits(this, army, [...this.attackers].map((id) => g.byId.get(id)), o, toward(0.12)); // js/wits.js: how the men are led
++
+     // horsemen slip round the fighting and hunt villagers at work
+     const riders = home.filter((u) => u.type === 'horseman');
+     if (cfg.raid && !soft && !this.raiders.size && g.time > cfg.raidAt && riders.length >= cfg.raid && g.time - this.lastRaid > 150) {
+diff --git a/js/wits.js b/js/wits.js
+new file mode 100644
+index 00000000..dd9c25b8
+--- /dev/null
++++ b/js/wits.js
+@@ -0,0 +1,51 @@
++// HOW THE COMPUTER LEADS ITS TROOPS in a match (js/ai.js asks once in every turn of its thinking; the battles of the campaigns have their own leading and never come here).
++// It gives orders that every player could give, and it knows no more than its own men see. Nobody of it becomes stronger by this, and no more men come:
++//   together(): the first of an army wait for the slow ones on the road, above all for the cannon;       hopeless(): an army that is clearly too weak goes home;
++//   answer(): somebody rides or runs against archers who shoot and whom nobody troubles;                 cover(): those beside a cannon strike whoever comes at it;
++//   wary(): one, two or three men alone do not run at a tower or a hall that shoots.
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
++const mid = (all) => ({ x: all.reduce((n, u) => n + u.x, 0) / all.length, y: all.reduce((n, u) => n + u.y, 0) / all.length });
++const FEW = 4, WAIT = { easy: 40, standard: 70, hard: 90 }, SENDS = { easy: 1, standard: 2, hard: 3 }; // so many together dare to go near a tower; seconds an army waits for its slow ones on one march; so many it sends against archers at a time
++const strikes = (u) => !u.def.projectile && u.def.cls !== 'elephant' && u.def.cls !== 'gun';
++const free = (u) => !u.order || u.order.t === 'amove' || u.order.t === 'wait' || u.order.auto;
++const seen = (ai, u, r) => { const g = ai.g, out = []; g.forUnitsNear(u.x, u.y, r, (v) => { if (g.foe(v.owner, ai.owner) && !v.dead && !v.fled && !v.housed && far(u, v) <= r) out.push(v); }); return out; };
++const shooting = (ai) => ai.g.ents.filter((b) => b.kind === 'building' && b.built && !b.dead && b.def.atk && b.def.range && ai.g.foe(b.owner, ai.owner));
++const under = (b, u, more = 0) => far(b, u) < b.def.range + (b.size || 2) / 2 + more;
++
++// Clearly too weak: those who stand against it, with the halls and towers that reach it, are worth more than twice as much.
++export function hopeless(ai, wave) {
++  if (ai.g.mission || ai.final || ai.target() || wave.length < 2) return false;
++  const c = mid(wave), here = wave.filter((u) => far(u, c) < 13); if (here.length < wave.length * 0.6) return false;
++  const foes = seen(ai, c, 12).filter((v) => v.def.cls !== 'villager'), walls = shooting(ai).filter((b) => here.some((u) => under(b, u, 1))).length; if (foes.length < 3) return false;
++  return ai.power(foes) + walls * 45 > ai.power(here) * 2.2;
++}
++function together(ai, wave, goal) {
++  const g = ai.g; if (ai.final || ai.phase !== 'assault' || wave.length < 4 || ai.target()) return; if (ai.marched !== ai.lastAttack) { ai.marched = ai.lastAttack; ai.waited = 0; }
++  if (ai.waited > (WAIT[g.difficulty] || 70)) return; const d = wave.map((u) => far(u, goal)).sort((a, b) => a - b), rear = d[Math.floor(d.length * 0.8)]; if (d[0] < 24) return; // at the town: now nobody waits any more
++  const first = wave.filter((u) => far(u, goal) < rear - 7 && free(u) && !seen(ai, u, 10).length); if (!first.length) return;
++  ai.waited += ai.cfg.think; for (const u of first) { u.path = null; u.order = { t: 'wait', left: ai.cfg.think + 0.2 }; }
++}
++function answer(ai, men, towers) {
++  const g = ai.g, hit = men.filter((u) => u.lastHit !== undefined && g.time - u.lastHit < 3); if (!hit.length) return; let n = SENDS[g.difficulty] || 2;
++  const busy = new Set(men.filter((u) => u.order && u.order.t === 'attack').map((u) => u.order.id)), archers = new Set(); for (const u of hit) for (const v of seen(ai, u, 9)) if (v.def.projectile && !v.def.boat && v.def.cls !== 'elephant' && far(u, v) < v.def.range + 1) archers.add(v);
++  for (const v of archers) {
++    if (n <= 0) return; if (busy.has(v.id) || men.some((u) => far(u, v) < 1.8)) continue; const near = men.filter((u) => far(u, v) < 14); if (near.length < FEW && towers.some((b) => under(b, v, 1))) continue;
++    const best = near.filter((u) => strikes(u) && free(u) && !seen(ai, u, 1.6).length).sort((a, b) => far(a, v) - (a.def.cls === 'cav' ? 6 : 0) - far(b, v) + (b.def.cls === 'cav' ? 6 : 0))[0]; if (best) { g.cmdAttack([best], v); n--; }
++  }
++}
++function cover(ai, men) {
++  for (const c of men) if (c.def.cls === 'gun') { const foe = seen(ai, c, 6).filter((v) => !v.def.projectile && v.def.cls !== 'villager').sort((a, b) => far(a, c) - far(b, c))[0]; if (!foe) continue;
++    const by = men.filter((u) => u.def.cls !== 'gun' && far(u, c) < 11 && free(u)).sort((a, b) => far(a, foe) - far(b, foe)).slice(0, 3); if (by.length) ai.g.cmdAttack(by, foe); }
++}
++function wary(ai, men, wave, towers, home) {
++  const g = ai.g; if (!towers.length) return; const c = wave.length >= FEW ? mid(wave) : null;
++  for (const u of men) {
++    if (u.def.cls === 'gun' || (u.order && u.order.t === 'move')) continue; const b = towers.find((q) => under(q, u, 1.5)); if (!b || men.filter((v) => far(v, u) < 9).length >= (ai.attackers.has(u.id) ? Math.min(FEW, Math.ceil(wave.length * 0.5)) : FEW)) continue; // a small troop is an army too
++    const to = c && ai.attackers.has(u.id) && !towers.some((q) => under(q, c, 3)) ? c : home; g.cmdMove([u], to.x, to.y, false);
++  }
++}
++// army: all its soldiers; wave: those who are on the march or in the enemy's town; goal: the enemy's hall; home: where its own men stand.
++export function wits(ai, army, wave, goal, home) {
++  if (ai.g.mission) return; const towers = shooting(ai).filter((b) => army.some((u) => under(b, u, 8)));
++  together(ai, wave, goal); answer(ai, army, towers); cover(ai, army); if (!ai.final) wary(ai, army, wave, towers, home);
++}
+diff --git a/tools/tests/single.mjs b/tools/tests/single.mjs
+index bce8e097..0d8d2b70 100644
+--- a/tools/tests/single.mjs
++++ b/tools/tests/single.mjs
+@@ -29,7 +29,7 @@ if (!mode) {
+ } else if (mode === 'play' || mode === 'idle' || mode === 'grow') {
+   const [level, way, limit, land, ...seeds] = rest, { Person } = mode === 'play' ? await import('./levels_play.mjs') : {}, kind = process.env.KIND || 'newcomer', T = 60 * +(process.env.MINUTES || 60), dt = 1 / 20;
+   for (const seed of seeds.map(Number)) {
+-    const age = +(process.env.AGE || 1), rich = !!process.env.RICH, g = new Game({ seed, size, difficulty: level, place: land, age, rules: rulesOf(land, limit, [way], { age, rich }) }), a = [new AI(g, 1), ...(mode === 'play' ? [new Person(g, kind)] : mode === 'grow' ? [new AI(g, 0)] : [])], t0 = Date.now(), line = []; let first = 0, waves = 0, last = 0, most = 0, n = 0; const sent = {};
++    const age = +(process.env.AGE || 1), rich = !!process.env.RICH, g = new Game({ seed, size, difficulty: level, place: land, age, rules: rulesOf(land, limit, [way], { age, rich }) }), a = [new AI(g, 1), ...(mode === 'play' ? [new Person(g, kind)] : mode === 'grow' ? [new AI(g, 0)] : [])], t0 = Date.now(), line = []; let first = 0, waves = 0, last = 0, most = 0, n = 0; const up = [];
+     if (mode === 'play') { // a tree shut in by others: he clicks it three times and then takes another, as anybody would
+       const tried = new Map(), shut = new Set(), gather = g.cmdGather, find = g.findNode;
+       g.cmdGather = function (us, t, ...r) { if (us[0] && us[0].owner === 0 && t) { const k = us[0].id + ' ' + t.id, n = (tried.get(k) || 0) + 1; tried.set(k, n); if (n > 2 && t.kind === 'node') shut.add(t); } return gather.call(g, us, t, ...r); };
+@@ -38,14 +38,15 @@ if (!mode) {
+     if (mode === 'grow') a[1].cfg = { ...a[1].cfg, firstAttack: 1e9, last: 1e9, raid: 0, soft: null, nerve: 0.5 }, a[0].cfg = { ...a[0].cfg, firstAttack: 1e9, last: 1e9, raid: 0, soft: null }; // they are left alone to grow
+     while (g.time < T && !g.over) {
+       g.tick(dt); for (const x of a) x.update(dt); g.events.length = 0;
+-      if (a[0].attackers.size && a[0].lastAttack !== last) { last = a[0].lastAttack; waves++; line.push(`${min(g.time)}:${a[0].attackers.size}`); }
++      if (a[0].attackers.size && a[0].lastAttack !== last) { last = a[0].lastAttack; waves++; const w = {}; for (const id of a[0].attackers) { const t = g.byId.get(id)?.type; w[t] = (w[t] || 0) + 1; } line.push(`${min(g.time)}:${a[0].attackers.size} ${Object.entries(w).map(([t, k]) => `${k} ${t}`).join(', ')}`); }
++      while (g.players[1].age > up.length + age) up.push(min(g.time));
+       if (!first && n % 20 === 0 && g.ents.some((e) => e.owner === 0 && e.lastHit)) first = g.time;
+       if (++n % 6000 === 0 && mode === 'grow') line.push(`${min(g.time)} min ${g.players.map((p, o) => `${p.pop}/${p.popCap}(${g.popMostOf(o)}, wants ${a[1 - o].people}, ${count(g, o)})`).join(' ')}`);
+       most = Math.max(most, g.players[1].pop);
+       if (process.env.LOUD && n % 6000 === 0) console.log(`  ${way} ${seed} ${min(g.time)} min: villagers and soldiers ${count(g, 0)} against ${count(g, 1)}, lost ${g.stats.map((s) => s.lost)}, razed ${g.stats.map((s) => s.razed)}, ages ${g.players.map((p) => p.age)}`);
+     }
+     const kinds = {}; for (const e of g.ents) if (e.owner === 1 && e.kind === 'unit' && e.type !== 'villager') kinds[e.type] = (kinds[e.type] || 0) + 1;
+-    console.log(`${mode} ${level} ${way} ${limit} ${land} seed ${seed}: ${g.over === 'victory' ? 'won' : g.over === 'defeat' ? 'lost' : 'open'}${g.wonderWon ? ' by the Wonder' : ''} at ${min(g.time)} min; ages ${g.players.map((p) => p.age)}; people ${g.players.map((p) => p.pop)}, the rival's most ${most}; first struck ${min(first)}; marches ${waves}; ${JSON.stringify(kinds)}; ${line.join(' | ')}; ${((Date.now() - t0) / 1000).toFixed(0)} s`);
++    console.log(`${mode} ${level} ${way} ${limit} ${land} seed ${seed}: ${g.over === 'victory' ? 'won' : g.over === 'defeat' ? 'lost' : 'open'}${g.wonderWon ? ' by the Wonder' : ''} at ${min(g.time)} min; ages ${g.players.map((p) => p.age)}${up.length ? `, the rival's at ${up.join(' and ')}` : ''}; people ${g.players.map((p) => p.pop)}, the rival's most ${most}; first struck ${min(first)}; marches ${waves}; ${JSON.stringify(kinds)}; ${line.join(' | ')}; ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+   }
+ } else if (mode === 'many') { // many <level> <land> <kingdoms> <all|teams|against> <seed ...>: 3 or 4 kingdoms, all led by the computer or (KIND=newcomer) with a practice player as the first
+   const [level, land, sides, how, ...seeds] = rest, n = +sides, T = 60 * +(process.env.MINUTES || 60), dt = 1 / 20, { rivalsOf } = await import('../../js/ai.js'), kind = process.env.KIND, { Person } = kind ? await import('./levels_play.mjs') : {};
+diff --git a/tools/tests/wits.mjs b/tools/tests/wits.mjs
+new file mode 100644
+index 00000000..65221b59
+--- /dev/null
++++ b/tools/tests/wits.mjs
+@@ -0,0 +1,19 @@
++// node tools/tests/wits.mjs: how the computer leads its troops in a match (js/wits.js), one small scene for each rule.
++import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; import { wits, hopeless } from '../../js/wits.js';
++let bad = 0; const ok = (what, v, more = '') => { bad += !v; console.log(v ? 'ok  ' : 'BAD ', what, more); }, far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
++function scene(difficulty = 'standard') { // an empty field between the two towns
++  const g = new Game({ seed: 3, difficulty, size: 161, place: 'narmada' }), a = new AI(g, 1), s = g.map.starts[1], o = g.map.starts[0]; for (const e of g.ents) if (e.kind === 'unit') e.dead = true; g.ents = g.ents.filter((e) => !e.dead);
++  let at = null, most = 0; for (let y = 14; y < g.map.size - 14; y += 3) for (let x = 14; x < g.map.size - 14; x += 3) { if (far({ x, y }, o) < 45 || far({ x, y }, s) < 25) continue; let n = 0; for (let j = -10; j <= 10; j++) for (let i = -10; i <= 10; i++) if (g.map.passable(x + i, y + j)) n++; if (n > most) { most = n; at = { x, y }; } }
++  a.lastAttack = 1; a.phase = 'assault'; g.time = 900;
++  const men = (type, n, owner, dx, dy) => Array.from({ length: n }, (_, k) => { const u = g.addUnit(type, owner, at.x + dx + k % 4, at.y + dy + (k >> 2)); if (owner) a.attackers.add(u.id); return u; });
++  const army = () => g.ents.filter((e) => e.kind === 'unit' && e.owner === 1 && !e.dead && e.type !== 'villager'), think = () => { g.tick(1 / 30); g.time = Math.max(g.time, 900); wits(a, army(), army(), o, s); };
++  return { g, a, s, o, at, men, army, think, grid: () => g.tick(1 / 30) };
++}
++{ const q = scene(), d = { x: Math.sign(q.o.x - q.at.x), y: Math.sign(q.o.y - q.at.y) }, front = q.men('horseman', 3, 1, d.x * 9, d.y * 9), rear = [...q.men('swordsman', 5, 1, -d.x * 2, -d.y * 2), ...q.men('cannon', 1, 1, -d.x * 4, -d.y * 4)]; q.g.cmdMove([...front, ...rear], q.o.x, q.o.y, true); q.think();
++  ok('the first wait for the cannon', front.every((u) => u.order.t === 'wait') && rear.every((u) => u.order.t !== 'wait')); q.a.waited = 999; for (const u of front) u.order = null; q.think(); ok('but not for ever', front.every((u) => !u.order || u.order.t !== 'wait')); }
++{ const q = scene(), foot = q.men('swordsman', 6, 1, 0, 0), horse = q.men('horseman', 1, 1, -2, 3), arch = q.men('archer', 3, 0, 5, -3); q.grid(); foot[0].lastHit = q.g.time; for (const u of [...foot, ...horse]) u.order = null; q.think(); const sent = q.army().filter((u) => u.order && u.order.t === 'attack' && arch.some((v) => v.id === u.order.id));
++  ok('somebody goes for the archers', sent.length >= 1 && sent.length <= 3, sent.map((u) => u.type).join()); ok('a horseman first', horse[0].order?.t === 'attack'); }
++{ const q = scene(), gun = q.men('cannon', 1, 1, 0, 0)[0], by = q.men('spearman', 4, 1, -3, 2), foe = q.men('swordsman', 1, 0, 3, 0)[0]; q.grid(); for (const u of by) u.order = null; q.think(); ok('those beside a cannon guard it', by.filter((u) => u.order && u.order.id === foe.id).length >= 2 && gun.order?.id !== undefined || by.filter((u) => u.order && u.order.id === foe.id).length >= 2); }
++{ const q = scene(), T = q.g.addBuilding('tower', 0, q.at.x + 4, q.at.y, true), two = q.men('swordsman', 2, 1, 0, 0), rest = q.men('swordsman', 6, 1, -14, 0); q.grid(); q.g.cmdAttack(two, T); q.think(); ok('two of a larger troop turn back before a tower', two.every((u) => u.order && u.order.t === 'move')); for (const u of rest) u.dead = true; const six = q.men('swordsman', 6, 1, -1, 2); q.g.cmdAttack([...two, ...six], T); q.think(); ok('eight together do not', [...two, ...six].every((u) => u.order && u.order.t === 'attack')); }
++{ const q = scene(), us = q.men('swordsman', 4, 1, 0, 0), few = q.men('swordsman', 4, 0, 4, 0); q.grid(); ok('an even fight is fought', !hopeless(q.a, us)); q.men('guardsman', 8, 0, 4, 2); q.grid(); ok('a hopeless one is not', hopeless(q.a, us), few.length); }
++console.log(bad ? `${bad} wrong` : 'all right'); process.exit(bad ? 1 : 0);
