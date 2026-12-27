@@ -1,8 +1,10 @@
-# VERDICT: the game can be played from beginning to end in Chrome, Edge and Firefox. Two things are bad: at 1920x1080 Firefox tears the frames of all buttons and panels, and on the Intel graphics a large town runs at only 8 to 20 pictures a second. On the NVIDIA card Chrome and Edge are smooth (59 to 77). All these numbers were measured ON BATTERY; on mains they may be higher.
+# VERDICT: the game can be played from beginning to end in Chrome, Edge and Firefox. The worst fault, the torn frames in Firefox, is mended in the newest version (`867176b`). On mains the large town scrolls at 115 to 172 pictures a second in Chrome and Edge on the NVIDIA card, but only at 26 (Chrome) and 38 to 47 (Firefox) on the Intel graphics.
 
-Complete, 27 December 2026. Nothing was mended.
+27 December 2026. I mended nothing. Parts a) and b) and the faults below were seen in `ad2d8c0` in the morning; part c) was measured again on mains in `867176b` in the evening.
 
-## 1. BAD, online now: Firefox tears the stone frames (`browsers.jpg`, left Chrome, right Firefox)
+**Looked at again in `867176b`:** fault 1 is gone: in Firefox at 1920x1080 the tiles, "News" and "Menu" are whole (the pause panel was not opened again). Fault 3: `css/end.css:40` now gives "Next battle" the width of the others; seen in the code, not on the screen. Faults 4 to 7 were not tested again.
+
+## 1. BAD in `ad2d8c0`, mended since: Firefox tears the stone frames (`browsers.jpg`, left Chrome, right Firefox)
 
 - **What is seen:** each button of the pause panel falls into six little boxes with the word lying across the seams. The panel has flowers in the middle of its rim and no rim on the right and below. The tiles of the soldiers, "Army", "Select", "News" and "Menu" lose their right and lower edges.
 - **Where:** Firefox 162.0.2 as installed, on the plain branch at `ad2d8c0`, in a normal window with the graphics card, and also without a window.
@@ -10,9 +12,9 @@ Complete, 27 December 2026. Nothing was mended.
 - **Why:** `css/game.css:428` enlarges with `zoom`, and this Firefox cuts a `border-image` wrongly inside something with `zoom`. Shown twice: in the running game only the zoom of the pause panel was changed (1: whole; 1.1 and 1.25: torn), and a page with nothing but four framed boxes does the same (lowest row of the picture: 1 whole; 0.9, 1.25 and 1.5 torn).
 - Not tested: other versions of Firefox.
 
-## 2. BAD, not new: a large town is slow on the Intel graphics
+## 2. BAD, better than it was: a large town is slow on the Intel graphics
 
-The slowness is known from `intel-drawing.md`, which names the smoothing of the pictures as the cause in Chrome. New here: Firefox took the Intel graphics by itself (the NVIDIA card stayed asleep), so whoever plays in Firefox on a laptop like this gets it. Numbers in part c), measured on battery.
+The slowness is known from `intel-drawing.md`. New here: Firefox took the Intel graphics by itself (the NVIDIA card stayed asleep), so whoever plays in Firefox on a laptop like this gets it. In `867176b` on mains scrolling still runs at only 26 pictures a second in Chrome and 38 to 47 in Firefox. Numbers in part c).
 
 ## 3. MIDDLING, all three browsers, both sizes: "Next battle" does not fit on its board (`browsers-end.jpg`)
 
@@ -85,29 +87,36 @@ Open match, Easy, first age, the widest land, normal speed, 1920x1080, mouse and
 
 ## Part c): pictures a second
 
-**Measured on battery.** The laptop lost mains power at 07:28:30 (Windows log, Kernel-Power 105) and I noticed it only afterwards. Processor and graphics may run slower on battery, so take the numbers as a lower limit until they are measured again on mains. The rows were all taken on battery, but how evenly it slows the two graphics cards is not known.
-
-Saved matches on the large land, normal speed, all three browsers in a window, one at a time, 07:47 to 07:59. The other sessions on the laptop had paused, the processor stood at 15 to 28% before the start. The screen allows 240 a second. Town: 71 buildings, 56 people of one's own. Two rounds each, given as round 1 / round 2 (the second Firefox run at 1920 is given as well).
+**On mains, commit `867176b`,** 18:20 to 18:36, each browser in a window without sound, one at a time, the other sessions had paused. The screen allows 240 a second. Large town (`ctown-11.txt`): 71 buildings, 56 people of one's own. Two rounds each, given as round 1 / round 2. The zoom was the same before and after every reading.
 
 | 1920x1080 | graphics | town, standing | town, scrolling | 60 against 60 |
 |---|---|---|---|---|
-| Chrome | NVIDIA | 77 / 75 | 69 / 67 | 122 / 124 |
-| Edge | NVIDIA | 67 / 73 | 59 / 59 | 121 / 120 |
-| Firefox, first run | Intel | 22 / 19 | **13 / 13** | 74 / 112 |
-| Firefox, second run | Intel | 21 / 22 | **20 / 18** | 106 / 106 |
-| Chrome, for comparison | Intel | 10 / 8 | **9 / 9** | 89 / 86 |
+| Chrome | NVIDIA | 90 / 112 | 115 / 147 | 164 / 176 |
+| Chrome, `?draw=old` | NVIDIA | 114 / 125 | 142 / 159 | 171 / 171 |
+| Edge | NVIDIA | 127 / 132 | 159 / 170 | 171 / 186 |
+| Edge, `?draw=old` | NVIDIA | 115 / 137 | 153 / 172 | 179 / 198 |
+| Chrome | Intel | 82 / 73 | **26 / 26** | 93 / 98 |
+| Firefox, first run | Intel | 37 / 40 | **47 / 39** | 103 / 104 |
+| Firefox, second run | Intel | 39 / 40 | **43 / 41** | 107 / 115 |
+| Firefox, `?draw=old` | Intel | 36 / 40 | **41 / 38** | 115 / 109 |
 
 | 1366x768 | graphics | town, standing | town, scrolling | 60 against 60 |
 |---|---|---|---|---|
-| Chrome | NVIDIA | 94 / 92 | 87 / 93 | 150 / 153 |
-| Edge | NVIDIA | 99 / 92 | 77 / 84 | 149 / 149 |
-| Firefox | Intel | 27 / 30 | 23 / 23 | 131 / 125 |
+| Chrome | NVIDIA | 129 / 179 | 172 / 184 | 198 / 205 |
+| Edge | NVIDIA | 150 / 207 | 180 / 200 | 196 / 202 |
+| Firefox | Intel | 61 / 60 | 34 / 34 | 80 / 81 |
 
-- **The rows of the two cards must not be compared as browsers.** On the same Intel graphics Firefox is faster than Chrome in the town.
-- Slowest 5% of the pictures while scrolling at 1920x1080: Chrome 21 ms and more, Edge 25, Firefox 88 to 117, Chrome on Intel 171 to 183.
-- Chrome and Edge were told by a switch which card to take. Which one a browser takes by itself when a player opens the game was seen only for Firefox.
-- The view was moved by the script on a fixed path, not by the mouse. The armies were set up by a script; in the picture the battle is in full view. 56 to 61 soldiers a side were alive in all readings.
-- Not measured: Firefox on the NVIDIA card, Edge on the Intel graphics.
+- **The rows of the two graphics cards must not be compared as browsers.**
+- **`?draw=old` or not:** no clear difference in Edge and Firefox. In Chrome the plain rows are lower in the town, but they were the very first of the evening and the two rounds of one row differ by as much. One run each does not settle it.
+- Slowest 5% of the pictures while scrolling at 1920x1080: Chrome and Edge on NVIDIA 9 to 17 ms and more, Firefox 42 to 50, Chrome on Intel 62 to 75.
+- **By the way:** on the start screen Firefox gave only 19 to 21 pictures a second in all five runs, Chrome on Intel 94, Chrome and Edge on NVIDIA 154 to 192. Read once per run, for 2 seconds, about 8 seconds after loading.
+- Chrome and Edge were told by a switch which card to take. Which one they take by themselves was not looked at.
+- The view was moved by the script on a fixed path, not by the mouse. The armies were set up by a script.
+- Not measured: Firefox on the NVIDIA card, Edge on Intel, Chrome on Intel with `?draw=old`.
+
+### The morning's numbers: on battery, `ad2d8c0`
+
+The laptop had lost mains power at 07:28:30, which I learned only afterwards. Commit and power both changed, so the gain cannot be put down to one of them. Scrolling the town at 1920x1080 then: Chrome 69 / 67 and Edge 59 / 59 on NVIDIA; Firefox 13 / 13 and 20 / 18, Chrome 9 / 9 on Intel. 60 against 60: 122 / 124, 121 / 120, 74 / 112 and 106 / 106, 89 / 86.
 
 ## Memory after 10 minutes
 
