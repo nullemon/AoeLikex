@@ -1,0 +1,43 @@
+diff --git a/js/missions/shivaji_salher.js b/js/missions/shivaji_salher.js
+index db70e5e3..526f2ac0 100644
+--- a/js/missions/shivaji_salher.js
++++ b/js/missions/shivaji_salher.js
+@@ -6,7 +6,7 @@ import valley from '../lands/salher.js';
+ 
+ const M = valley.marks, CAMP = tiles(M.Camp), WEST = tiles(M.West), EAST = tiles(M.East), FAR = tiles(M.Far), FORT = tiles(M.Fort), PATH = tiles(M.Path), LINES = [[-8, 7], [8, 8], [-8, -8]].map(([x, y]) => ({ x: CAMP.x + x, y: CAMP.y + y })); // the horse lines on three sides of the camp: west, south, north; each body of riders is drawn away by itself
+ const RING = 13, RIDERS = 8, FOOT = 10, TOGETHER = { easy: 150, standard: 110, hard: 60 }; // how far from its middle one is at the camp; so many of each army count as having come, and within so many seconds of each other
+-const CHASE = 36; // tiles from the camp, and their horses can do no more
++const CHASE = { easy: 27, standard: 30, hard: 36 }, GALLOP = { easy: 45, standard: 55, hard: 110 }; // so many tiles from the camp, and their horses can do no more; nor can they after so many seconds of galloping: every chase ends
+ const FOOD = { easy: 1260, standard: 1080, hard: 840 }, REST = { easy: 270, standard: 210, hard: 115 }, FORCE = { easy: 0.58, standard: 0.68, hard: 0.95 }, lot = (g, n) => Math.max(1, Math.round(n * FORCE[g.difficulty])); // seconds until the fort is hungry; how long they rest
+ const LOADING = 250, RICE = 6, ENOUGH = 4, GATE = { x: M.Gate[0] + O, y: M.Gate[1] + O + 3.5 }; // seconds until the rice of the camp is on the carts; so many carts, so many must come to the gate
+ const SOUTH = tiles(M.South), AGAIN = [{ t: 18, from: SOUTH, men: { mughalhorse: 9, spearman: 6 } }, { t: 70, from: FAR, men: { mughalhorse: 12 } }, { t: 122, from: SOUTH, men: { mughalhorse: 8, mughalbow: 5 } }, { t: 172, from: FAR, men: { mughalhorse: 9, spearman: 5 } }, { t: 216, from: SOUTH, men: { mughalhorse: 6, spearman: 4 } }, { t: 217, from: FAR, men: { mughalhorse: 6, mughalbow: 3 } }]; // the beaten gather once more, at the end on two sides at once
+@@ -70,14 +70,16 @@ export const salher = {
+       if (h.is === 'camp') {
+         const seen = riders.filter((u) => far(u, L) < 11);
+         if (near2 || (T.shock && us.some((u) => far(u, L) < 11))) { h.is = 'fight'; once('early', 'Ikhlas Khan’s riders are still in the camp, and they charge at our foot soldiers!', true); }
+-        else if (seen.length > 3 || (seen.length && list.some((u) => u.lastHit && g.time - u.lastHit < 3))) { h.is = 'chase'; h.lost = 0; ping(g, L); for (const u of list) u.order = null; }
++        else if (seen.length > 3 || (seen.length && list.some((u) => u.lastHit && g.time - u.lastHit < 3))) { h.is = 'chase'; h.lost = 0; h.since = g.time; ping(g, L); for (const u of list) u.order = null; }
+         else for (const u of list) if (far(u, L) > 6) go(g, [u], L); else still(u);
+       } else if (h.is === 'chase') {
+         const close = riders.filter((u) => far(u, C) < 26); if (away > 14) once('follow', 'They are following. Let them come far.');
+         if (close.length) { h.lost = 0; hunters(list, close, 9); } else h.lost ||= g.time;
+-        if (away > CHASE || (h.lost && g.time > h.lost + 6)) {
+-          h.is = 'rest'; h.until = g.time + (away > CHASE ? REST[g.difficulty] : 8); for (const u of list) { u.order = null; u.path = null; }
+-          if (away > CHASE) { ping(g, C); if (bodies.some((b) => b.h.is === 'camp')) once('one', 'These horses are tired. But other riders still stand in the camp.'); }
++        const spent = away > CHASE[g.difficulty] || (away > RING + 5 && g.time > h.since + GALLOP[g.difficulty]);
++        if (!spent && g.time > h.since + GALLOP[g.difficulty] * 1.7) h.is = 'back'; // they never came far from their tents
++        else if (spent || (h.lost && g.time > h.lost + 6)) {
++          h.is = 'rest'; h.until = g.time + (spent ? REST[g.difficulty] : 8); for (const u of list) { u.order = null; u.path = null; }
++          if (spent) { ping(g, C); if (bodies.some((b) => b.h.is === 'camp')) once('one', 'These horses are tired. But other riders still stand in the camp.'); }
+         } else if (T.hit && g.time > T.hit + (g.difficulty === 'hard' ? 14 : 30) && away > 6) h.is = 'back';
+       } else if (h.is === 'rest') {
+         for (const u of list) { const t = riders.find((v) => far(u, v) < 3); if (t && u.lastHit && g.time - u.lastHit < 3) g.cmdAttack([u], t); else still(u); }
+@@ -120,7 +122,7 @@ export const salher = {
+     const men = [{ text: 'Food in Salher', bar: T.food / 100 }, { text: `Prataprao Gujar${health(P)}`, bar: P ? P.hp / P.maxHp : 0 }, { text: `Moropant Pingle${health(Q)}`, bar: Q ? Q.hp / Q.maxHp : 0 }];
+     if (T.path) return [T.free ? `Rice at the gate: ${T.home || 0} of ${ENOUGH} carts` : `Open the path. Enemies left: ${soldiers(g, 1).filter((u) => u.below && !u.runs).length}`, ...men];
+     if (T.won) return [{ text: 'Hold the camp: loading rice', bar: T.load || 0 }, ...men];
+-    return [`Enemies at the camp: ${left}`, ...[n('camp', 'fight') && `Riders in the camp: ${n('camp', 'fight')} of 3`, n('chase') && `Riders following Prataprao Gujar: ${n('chase')} of 3`, tired.length && `Tired riders: ${tired.length} (${clock(Math.max(0, Math.min(...tired)))})`, n('back') && `Riders coming back: ${n('back')} of 3`].filter(Boolean), T.shock ? 'Both armies struck together' : 'Strike with both armies at once', ...men];
++    return [`Enemies at the camp: ${left}`, ...[n('camp', 'fight') && `Riders in the camp: ${n('camp', 'fight')} of 3`, n('chase') && `Riders following Prataprao Gujar: ${n('chase')} of 3. Their horses tire in ${clock(Math.max(0, Math.min(...H.filter((h) => h.is === 'chase').map((h) => (h.since || 0) + GALLOP[g.difficulty] - g.time))))}`, tired.length && `Tired riders: ${tired.length} (${clock(Math.max(0, Math.min(...tired)))})`, n('back') && `Riders coming back: ${n('back')} of 3`].filter(Boolean), T.shock ? 'Both armies struck together' : 'Strike with both armies at once', ...men];
+   },
+   risks: (g) => [{ text: `Food in Salher ${Math.ceil(g.task.food)}%`, bad: g.task.food < 30 }, alive('Prataprao Gujar', mine(g, 0, 'prataprao')[0]), alive('Moropant Pingle', mine(g, 0, 'moropant')[0])],
+   rings: (g) => (g.task.path ? [{ x: PATH.x, y: PATH.y, r: 9, bad: !g.task.free }] : [{ x: CAMP.x, y: CAMP.y, r: RING, bad: !g.task.won }]),

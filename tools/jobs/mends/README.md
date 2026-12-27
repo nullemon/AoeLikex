@@ -8,3 +8,4 @@ Made against the coming release: `claude/wizardly-curie-rkbddg` (9c3d40c) with `
 
 ## Battles fought fully (base: 32825ed3 or later)
 - `full_panhala.patch`: takes the place of `panhala.patch`. Changes js/missions/shivaji_rain.js, js/data.js (two new types), js/tally.js and the practice player. Numbers: docs/writing/PLAY-FULL.md. `small_map.patch` was dropped.
+- `salher.patch`: every chase ends. Only js/missions/shivaji_salher.js.

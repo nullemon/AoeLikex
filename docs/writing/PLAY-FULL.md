@@ -27,3 +27,19 @@ Medium, unless something else is said. "Mouse" is `tools/tests/hand/slow.cjs`: t
 - Small thing left: the little picture in the army bar says only "Kashid", because js/ui.js shortens long names.
 
 `tools/tests/played.mjs` shows 9 faults on this base with and without the patch: it does not know yet that Haldighati and Purandar open with a village.
+
+## Salher: proved (`salher.patch`, not a new stage but a cured fault)
+
+**The battle was to blame, not the hand.** A chase only ended 36 tiles from the camp. Whoever fled in a curve had the same riders behind him for minutes (seen from 10:08 to 14:47), and the rice ran out. Now every chase ends: 30 tiles from the camp (Easy 27, Hard 36), or after 55 seconds of galloping (Easy 45, Hard 110). Pursuers who never came far go back to their tents. The panel says how long: "Riders following Prataprao Gujar: 1 of 3. Their horses tire in 0:26".
+
+| | Before | Now |
+|---|---|---|
+| Mouse, Medium | 1 of 7 (older bases) | **3 of 3**, 15:10 to 16:03 |
+| Slow hand (village.mjs), Medium | not measured | 3 of 3 |
+| Good plan, Medium | | 6 of 6, 14:03 to 14:25 |
+| Good plan, Easy | | 2 of 2 |
+| Good plan, Hard | 1 of 4 | 1 of 4, the same ends |
+| No orders, all levels | | 0 of 7 (hunger) |
+| Everybody at once, Medium | | 0 of 2 |
+
+Not touched: on Hard the good plan is beaten twice already at 3:55 and 4:32. On Easy everybody at once wins (14:04 to 14:20). Both are the same without the patch.
