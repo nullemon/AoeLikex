@@ -2,6 +2,11 @@
 
 Played as a new player on version 75 (`29ea2905`), in a hidden, silent Chrome window of 1366 x 768. Only mouse, keyboard and pictures of the screen were used. The code was not read. Medium, unless another level is given. One try for each battle.
 
+**Please keep in mind when reading:**
+- I am not a real newcomer. I have tested older versions of this game before, so some things were easier for me than for a new player.
+- While building I used the speed "Fast" from the game's own menu. All times here are the game's own clock.
+- Up to three games ran side by side, on a computer that draws slowly, and I looked at single pictures, not at a moving film. I was therefore slower to react than a person, and some losses are partly my own. I cannot judge how smoothly the game runs.
+
 **One help was needed before playing:** Haldighati, Pratapgad, First Tarain and Raichur are closed for a new player ("Win a battle to open the next"). They were opened beforehand by marking the battles before them as won. A real new player cannot start them at once.
 
 | Battle | Level | Result | Game time |
@@ -41,7 +46,7 @@ Played as a new player on version 75 (`29ea2905`), in a hidden, silent Chrome wi
 
 ## Haldighati: lost, after about 16:30
 
-I trained 49 soldiers and began at 6:18, twelve minutes early. That was my mistake, but nothing told me that it was one.
+I had 49 soldiers and began at 6:18, twelve minutes early. That was my mistake, but nothing told me that it was one.
 
 **What was wrong or unfair**
 - **The end gives advice that I could not follow.** "Next time: Press 'Give the Jhala chief the umbrella' before Maharana Pratap is in danger." I never saw such a button in the whole battle. The Jhala chief had been carried away at 7:26, one minute after the start, long before the Maharana was in danger. Better: if the chief is gone, say "Keep the Jhala chief out of the first fight", and show the button from the beginning, grey, with a word on when it can be used.
