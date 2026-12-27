@@ -54,5 +54,6 @@ export const PLAY = {
     if (C && mode !== 'foot') go([C], spots.length === 3 ? X[1].near : spots[0], 3);
   },
 };
+PLAY.hotdish = withVillage(PLAY.hotdish, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 14, crew: 1 }); // opens with a village
 PLAY.seleucus = withVillage(PLAY.seleucus, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
 PLAY.pataliputra = withVillage(PLAY.pataliputra, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village

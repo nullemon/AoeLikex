@@ -86,7 +86,7 @@ Read this before trusting a number.
 | Hyder Ali and Tipu Sultan | Shahi, 18th century | 6 | Rockets, and four wars with the Company | Lost | Rockets, sepoys |
 | *Velu Nachiyar* | Shahi, 18th century | 2 | **Added**, see section 9 | Won | Sepoys |
 
-That is 31 legends or groups and 114 chapters, 3 of them made. Nobody has to build them all.
+That is 31 legends or groups and 114 chapters as they were once planned. Sixteen legends with 69 battles are in the game (js/campaigns.js), eight more are named there as coming soon.
 
 ## 4a. The other side: campaigns that use battles we already have
 

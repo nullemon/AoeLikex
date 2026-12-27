@@ -65,6 +65,9 @@ village lies behind the hiding places and the time of grace is the time before t
 ranthambore, stone, lastgate, chakan, purandar1665, ahmednagar (defenders: the town inside the fort, masons already there); ranthambore_akbar, ahmednagar_murad,
 panipat_vanguard, haldighati_amber, gogunda_amber (the imperial camp: `guard` 0.5, and the camp trains); mahoba (a camp at the lake, far from home: `guard` 0.5).
 
+**Since Version 79 the owner's rule holds for all: the six raids have a village too** (hotdish, panhala, pavankhind, pune, sinhagad, lastride; `village: {...}` in
+their files, `final` and `after` in js/missions/village.js). Only panhala1673 (sixty men and trumpets) keeps no camps. What follows is what was thought before that.
+
 **D. No village makes sense (11).** A flight, a raid or a ride that lives from having no camp:
 - hotdish (a retreat by three roads after the attack on the city failed), kumbhalgarh (slipping out of the fort by night), panhala (the escape with two palanquins),
   lastride (a night flight with loads), dindori (a pack train on the road): the men are on the move from the first second.

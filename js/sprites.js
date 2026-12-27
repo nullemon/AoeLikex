@@ -9,6 +9,7 @@ import { flora } from './flora.js';
 import { PICS, aside, clearView } from './grove.js';
 import { TREES } from './trees.js';
 import { barred } from './kingdoms.js';
+import { NEEDS } from './needs.js';
 import { FACES, navigable } from './dock.js';
 import { freshJson, freshImage, fresh, stamped, pic, hoard } from './fresh.js';
 
@@ -133,7 +134,7 @@ export class Sprites {
     await Promise.all([...[...pictures].map((f) => freshImage(BASE + f).then((img) => { this.raw[f] = img; step(); })), ...[...files].map((f) => this.open(f, pins.includes(f)).then((q) => { if (!q) throw new Error('Could not load ' + f); step(); }))]);
     // The portraits of all others that can be trained follow while the title screen is up, one after the other; their sheets are put away again until somebody trains one.
     this.rest = (async () => {
-      for (const k of trained) for (const f of this.sheetsOf(k)) if (!this.sheets.has(f)) { if (this.faces.has(f)) { await this.open(f); const q = this.sheets.get(f); if (q && !q.asked) this.sheets.delete(f); } else await fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}); }
+      for (const k of trained) for (const f of this.sheetsOf(k)) if (await this.calm(), !this.sheets.has(f)) { if (this.faces.has(f)) { await this.open(f); const q = this.sheets.get(f); if (q && !q.asked) this.sheets.delete(f); } else await fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}); }
       this.whole = true;
     })();
     loadEffects(BASE, this.man.effects);
@@ -187,21 +188,31 @@ export class Sprites {
   need(type) { let all = true; for (const f of this.sheetsOf(type)) if (!this.sheet(f)) all = false; return all; }
   // Can he be drawn now, in every pose? (Those whose pictures cannot be had are drawn as somebody else.)
   there(type) { return this.sheetsOf(type).every((f) => { const q = this.sheets.get(f); return q && (q.s || q.bad); }); }
-  // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise.
-  prepare(game) {
-    const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), wait = [...files].filter((f) => !this.sheet(f));
-    if (game.players.some((p) => !barred({ players: [p], ents: [], mission: game.mission }, 0, 'malik'))) for (const k in this.man.buildings) if (k.startsWith('malik')) { files.add(this.man.buildings[k].file); wait.push(this.man.buildings[k].file); this.open(this.man.buildings[k].file, true); }
-    const river = navigable(game); for (const k in this.man.buildings) if (k.startsWith('dock')) { const f = this.man.buildings[k].file, q = this.sheets.get(f); if (!river) { if (q) q.pin = false; continue; } if (!q || !q.s) wait.push(f); this.open(f, true); } // the Boat Yard: only for a land with a river for boats
+  // While a match is being laid out (busy, js/main.js) nothing else is fetched: the line belongs to those who are waited for.
+  async calm() { while (this.busy) await new Promise((ok) => setTimeout(ok, 250)); }
+  // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise. told(ready, all): how far it is.
+  prepare(game, told = () => {}) {
+    const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), pins = new Set(), wait = [...files].filter((f) => { const q = this.sheets.get(f); if (!q || !q.s) return true; this.sheet(f); return false; });
+    if (game.players.some((p) => !barred({ players: [p], ents: [], mission: game.mission }, 0, 'malik'))) for (const k in this.man.buildings) if (k.startsWith('malik')) { files.add(this.man.buildings[k].file); wait.push(this.man.buildings[k].file); pins.add(this.man.buildings[k].file); }
+    const river = navigable(game); for (const k in this.man.buildings) if (k.startsWith('dock')) { const f = this.man.buildings[k].file, q = this.sheets.get(f); if (!river) { if (q) q.pin = false; continue; } if (!q || !q.s) { wait.push(f); pins.add(f); } else this.open(f, true); } // the Boat Yard: only for a land with a river for boats
     if (game.time < 1) clearView(flora(game.map), game.map, game.ents.filter((e) => e.kind === 'unit'));
-    const trees = this.wood(game.map); return wait.length || trees ? Promise.all([...wait.map((f) => this.open(f)), trees]) : null;
+    const trees = this.wood(game.map), jobs = [...new Set(wait)].map((f) => () => this.open(f, pins.has(f)).then(() => { const q = this.sheets.get(f); if (q) q.asked = true; })).concat(trees); if (!jobs.length) return null;
+    // Six at a time and not all at once: so on a slow line one after the other is ready, and whoever waits sees it go on.
+    let next = 0, ready = 0; told(0, jobs.length); const work = async () => { while (next < jobs.length) { await jobs[next++](); told(++ready, jobs.length); } };
+    return Promise.all(Array.from({ length: 6 }, work));
   }
-  // The trees of this land (js/grove.js): only their pictures are fetched, and those of the land before are let go. Null when all are at hand.
+  // The trees of this land (js/grove.js): only their pictures are fetched, and those of the land before are let go. Gives a list of jobs, one for each that is missing.
   wood(map) {
     const want = new Set(flora(map).used.filter((k) => TREES[k] && this.man.nodes[k]).map((k) => this.man.nodes[k].file)); for (const k in TREES) { const m = this.man.nodes[k]; if (m && !want.has(m.file)) delete this.raw[m.file]; }
-    const wait = [...want].filter((f) => !this.raw[f]); return wait.length ? Promise.all(wait.map((f) => freshImage(BASE + f).then((img) => { this.raw[f] = img; }).catch(() => {}))) : null;
+    return [...want].filter((f) => !this.raw[f]).map((f) => () => freshImage(BASE + f).then((img) => { this.raw[f] = img; }).catch(() => {}));
   }
-  // Before a battle: whoever may come into it later is brought from the server, so that nobody has to be waited for.
-  muster() { return (this.called ||= Promise.all([...new Set(Object.keys(UNITS).filter((k) => !UNITS[k].fleet).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f)).map((f) => fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}))).then(() => { this.mustered = true; })); }
+  // Whoever may come into the battles of this campaign later (js/needs.js) is brought from the server while the story is told and while the game is being played, quietly, three at a time,
+  // so that he is there when he comes. (Once all the figures of the game were fetched before the first battle: 270 MB, minutes behind the lamp.) Who is not in the list is fetched when he comes.
+  async bring(campaign) {
+    const asked = this.had ||= new Set(), files = [...new Set((NEEDS[campaign] || []).filter((k) => UNITS[k]).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f) && !asked.has(f)); for (const f of files) asked.add(f);
+    let next = 0; const work = async () => { while (next < files.length) { const f = files[next++]; await this.calm(); if (!this.sheets.has(f)) await fresh(BASE + f, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => { asked.delete(f); }); } };
+    await Promise.all([work(), work(), work()]);
+  }
   // What a building may soon have to look like when it is struck: its fall.
   fall(e) { const looks = this.looks(kindOf(e), e.style || (this.ages[e.owner] || 1)), m = (this.man.falls || {})[looks[(e.look ?? e.id) % looks.length]]; if (m) this.sheet(m.file); }
   // Called for every picture of the game; once a second it looks round for what is needed and puts away what is not.
@@ -526,7 +537,7 @@ export class Sprites {
     const key = 'basalt|' + file; let q = this.tinted.get(key);
     if (!q) {
       const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = img.width; c.height = img.height; x.drawImage(img, 0, 0);
-      x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(112,101,98)'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0);
+      x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(196,184,178)'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0);
       this.tinted.set(key, q = { c });
     }
     q.used = this.now; return q.c;

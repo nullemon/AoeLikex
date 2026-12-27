@@ -24,7 +24,8 @@ const hedge = (g, p) => { const out = []; for (let j = -8; j <= 8; j++) for (let
 
 export const lastride = {
   places: { ...P, Look1: LOOK[0], Look2: LOOK[1], NEAR, HOME, POSTS: POSTS.map(([p]) => p) }, // for the practice players
-  names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
+  names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], weather: 'fair',
+  village: { guard: 1, gift: 1, hard: { foes: 1 }, most: 95, camp: { king: [] }, foe: 'Ranmast Khan', after: (g) => { for (const u of mine(g, 0, 'jalnaload')) leave(g, u); }, raises: { town: ['villager'], barracks: ['mavala'], range: ['archer'], stable: ['marathahorse'] } },
   land: country.with({ starts: [M.Start, M.Patta], keep: (x, y) => !DOORS.some((d) => Math.hypot(x + O - d.x, y + O - d.y) < 4) }),
   story: "<b>Chhatrapati Shivaji Maharaj</b> was on his way home from Jalna. He was about fifty, and more than thirty of those years he had spent in the saddle. This time it had gone wrong. His army had plundered Jalna, and its loads were too heavy. <b>Ranmast Khan</b> had caught up with the rear, and Sidhoji Nimbalkar had turned to face him. A much larger force was coming from Aurangabad. <b>Bahirji</b>, the Maharaj’s chief scout, knew a way through the hills. It was no path for heavy loads. Decide what the army can do without.",
   hint: "Follow Bahirji Naik through the dark and leave loads behind when the pursuers come close.",

@@ -436,7 +436,7 @@ export class Renderer {
       else if (e.kind === 'mast') atHall(this, ctx, game, e.e, game.time + (weather ? weather.flap : 0));
       else if (e.kind === 'strip') this.drawStrip(ctx, e);
       else if (e.kind === 'ruin') this.drawRuin(ctx, e);
-      else if (e.kind === 'beast') { const f = this.life && this.life.picture(e); if (f) this.blit(ctx, f, e.sx, e.sy); } // deer and sheep: js/herds.js
+      else if (e.kind === 'beast') { const f = this.life && this.life.picture(e, alpha); if (f) this.blit(ctx, f, e.sx, e.sy); } // deer and sheep: js/herds.js
       else if (e.def.wet) continue; // a shoal lies under everything that floats: js/dockview.js
       else if (!this.using.draw(ctx, e, game.time)) this.blit(ctx, weather ? weather.tree(this.sprites.node(e), e) : this.sprites.node(e), e.sx, e.sy);
     }
@@ -605,6 +605,24 @@ export class Renderer {
     this.job = null; // a piece half painted begins anew
   }
 
+  // Behind the lamp, before the first picture: the ground in the view is painted piece after piece, by the second thread and by this one side by side, and then for a second
+  // what the first zoom out will want to see. Called for every picture of the browser. Gives [ready, all] of the pieces in the view, or null once everything is there.
+  lay(game, view) {
+    if (this.laying !== game) { this.laying = game; this.patient = {}; this.draw(game, view, 1, 0); return [0, this.patient.all]; } // draw() writes down what is wanted, see drawTerrain()
+    const p = this.patient; if (!p) return null;
+    const t = performance.now(); let asked = false;
+    for (;;) {
+      if (p.ready === p.all) p.end ||= performance.now() + 900;
+      const go = !p.end || performance.now() < p.end;
+      if (!p.away && go && p.todo.length) p.away = p.begin(...p.todo.shift(), 'long');
+      if (!p.here && go && p.todo.length) p.here = p.begin(...p.todo.shift(), false);
+      if (!p.away && !p.here) { this.patient = null; return null; }
+      if (p.away && !asked) { if (p.step(p.away)) { p.away = null; p.ready++; continue; } asked = p.away.away; } // asked: the second thread is at it, nothing to do before the next picture
+      if (p.here && p.step(p.here)) { p.here = null; p.ready++; }
+      if ((asked && !p.here && !(go && p.todo.length)) || performance.now() - t > 120) return [Math.min(p.ready, p.all), p.all];
+    }
+  }
+
   // Land and water are painted once into 8x8-tile pieces and reused every frame.
   drawTerrain(ctx, map, left, right, top, bottom, dt = 0) {
     const C = 8, N = map.size, W = C * TILE_W, H = C * TILE_H;
@@ -633,7 +651,7 @@ export class Renderer {
     // looks closely. Nothing of that is ever waited for (many pieces at once held the first zoom out up for half a second): where neither is there yet, a rough little picture
     // of the piece (ROUGH, an eighth of the detail, painted in a small part of the time) stands in, blurred, until its turn comes.
     const wide = LEAN ? 0.65 : 1; // how far outside the view pieces are made ready
-    let seenN = 0, nearN = 0, want = null, best = Infinity, far = null, farthest = 0; const first = !this.chunks.size && !this.lows.size, soon = [], mx = (left + right) / 2, my = (top + bottom) / 2;
+    let seenN = 0, nearN = 0, want = null, best = Infinity, far = null, farthest = 0; const sight = [], calm = this.patient, first = !calm && !this.chunks.size && !this.lows.size, soon = [], mx = (left + right) / 2, my = (top + bottom) / 2;
     const ask = (rank, ci, cj, low, away) => { const v = rank * 1e6 + away; if (v < best) { best = v; want = [ci, cj, low]; } }; // which piece is wanted most: by rank, then the nearest to the middle of the view
     this.shores = []; let uses = []; const under = [];
     ctx.imageSmoothingEnabled = this.blend(groundDensity(!fine));
@@ -648,11 +666,12 @@ export class Renderer {
         const near = away < (right - left) * 1.2;
         if (!rough || rough.old) ask(near ? 2 : away < (right - left) * 2.4 ? 2.5 : 5, ci, cj, ROUGH, away);
         if (!low || low.old) ask(near ? 3 : 6, ci, cj, true, away);
-        if (first) soon.push([away, ci, cj, near]);
+        if (first || calm) soon.push([away, ci, cj, near]);
         if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch || ch.old) ask(4, ci, cj, false, away); if (ch) ch.used = Math.max(ch.used, this.chunkTick - 1); }
         continue;
       }
       seenN++;
+      if (calm) { sight.push([away, ci, cj]); continue; } // behind the lamp: lay()
       if (first) { if (fine) ch = paint(ci, cj, false); else low = paint(ci, cj, true); } // before the first picture: the player is still waiting anyway
       else if (!low && !ch && !rough) rough = paint(ci, cj, ROUGH);
       if (!low && !ch) ask(0, ci, cj, true, away);
@@ -670,6 +689,11 @@ export class Renderer {
     // The painting goes on for a few thousandths of a second in every frame, longer where frames take long; never more than one piece is finished in a frame.
     const MOST = LEAN ? COARSE : 400, began = performance.now(), ms = Math.min(20, Math.max(3, dt * (best < 1e6 ? 500 : this.grip >= 1 ? 300 : 200))); // MOST: so many coarse pieces are kept, the nearest (400: 220 MB, a land of 160 by 160 tiles)
     if (first) { soon.sort((a, b) => a[0] - b[0]); for (const kind of [ROUGH, true]) for (const [, ci, cj, near] of soon) { if (kind !== ROUGH && !near) continue; if (performance.now() - began > (kind === ROUGH ? 400 : 800)) break; paint(ci, cj, kind); } } // while the match is still being set up: what the first zoom out will want to see
+    if (calm) { // first what is in sight, then round it the rough little pictures and the coarse ones, then the rough ones further away
+      const near = (l) => l.sort((a, b) => a[0] - b[0]);
+      calm.todo = [...near(sight).map((q) => [q[1], q[2], !fine]), ...[ROUGH, true].flatMap((kind) => near(soon).filter((q) => q[3]).map((q) => [q[1], q[2], kind])), ...soon.filter((q) => !q[3]).map((q) => [q[1], q[2], ROUGH])];
+      calm.all = sight.length; calm.ready = 0; calm.begin = begin; calm.step = step; this.job = null; ctx.imageSmoothingEnabled = was; return;
+    }
     if (want && best >= 6e6 && this.lows.size >= MOST && best - 6e6 > farthest - W) want = null; // all that is near is there
     if (this.job && (this.job.map !== map || (want && best < 2e6 && !(want[0] === this.job.ci && want[1] === this.job.cj && want[2] === this.job.low) && !(this.job.rank < 2)))) this.job = null; // something in the middle of the picture is wanted more
     if (!this.job && want) { this.job = begin(...want, dt > 0); this.job.rank = Math.floor(best / 1e6); }

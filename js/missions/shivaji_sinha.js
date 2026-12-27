@@ -25,7 +25,8 @@ const lit = (g, u) => g.ents.some((e) => e.lit && !e.dead && far(u, e) < 3.4) ||
 
 export const sinhagad = {
   places: { FOOT, TOP, INSIDE, HALL, GATE }, // for the practice players
-  names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
+  names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], weather: 'fair',
+  village: { at: [2, 136], /* the level valley south-west of the cliff, left to chance the hall stood inside the fort */ yards: [['house', 6, -4], ['house', 6, -1], ['house', 6, 3], ['house', -4, 7], ['house', -1, 7], ['storehouse', -8, 0]], guard: 1, gift: 1, hard: { foes: 1 }, most: 95, dusk: 0.3, camp: { king: [] }, final: ['brothers'], comes: 'The night of the climb', near: 'The ropes are ready. One minute more.', here: 'It is dark. The first rope hangs from the cliff.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
   land: rock.with({ sights: [['climbrope', 44.1, 67.9], ['well', 63.5, 57.5], ['haystack', 51.5, 63.5], ['haystack', 61.4, 71.5], ['neem_1', 62.5, 62.4], ['mango_2', 75.5, 53.6], ['peepal_2', 58.5, 64.5], ['tuft1', 65.4, 55.5], ['tuft2', 70.5, 60.5], ['shrub', 54.5, 53.5]], woods: 'hills', starts: [rock.marks.Ropes, rock.marks.Fort], soil: [1.06, 0.88, 0.76], keep: () => true }),
   story: '<b>Tanaji Malusare</b> had been a companion of Shivaji Maharaj since their young days. The treaty of 1665 had cost the Maharaj 23 forts. Now he wanted them back, and Kondhana above Pune was one of the strongest. Bare rock stood around it like a second wall. Inside commanded <b>Uday Bhan</b>, a Rajput, with many more men. Tanaji Malusare would go up by rope in the dark. His brother <b>Suryaji</b> waited below the gate with the rest. Reach the gate and let him in.',
   hint: 'Climb the ropes quietly and keep away from the lamps. Then open the gate from inside for Suryaji Malusare.',

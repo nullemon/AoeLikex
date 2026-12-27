@@ -25,6 +25,15 @@ export function onFoot(map, i0, j0, most = 26, who = -1) {
   for (let q = 0; q < row.length; q++) { const [i, j] = row[q], n = steps.get(map.idx(i, j)) + 1; if (n < most) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = map.idx(i + a, j + b); if (map.inside(i + a, j + b) && !steps.has(k) && map.passable(i + a, j + b, who)) { steps.set(k, n); row.push([i + a, j + b]); } } }
   return steps;
 }
+// Gold and stone are never hidden: the trees that would stand before them, seen from where the player looks, were never there. Once, when a new match is laid out.
+const BEFORE = [[1, 0], [0, 1], [1, 1], [1, 2], [2, 1], [2, 2], [3, 3]];
+export function unveil(game) {
+  const map = game.map; let n = 0;
+  for (const o of game.ents) if (o.kind === 'node' && (o.type === 'iron' || o.type === 'stone')) for (const [a, b] of BEFORE) {
+    const e = map.inside(o.tx + a, o.ty + b) && game.byId.get(map.occ[map.idx(o.tx + a, o.ty + b)]); if (e && e.type === 'tree' && !e.dead) { game.stand(e, false); e.dead = true; game.byId.delete(e.id); n++; }
+  }
+  if (n) game.ents = game.ents.filter((e) => !(e.dead && e.type === 'tree'));
+}
 // Tells how much of the two tiles by two whose middle is x, y stands behind trees and houses, which would hide it: 0 to 3.
 export function cover(game) {
   const map = game.map, tall = new Set(); for (const e of game.ents) if (e.type === 'tree') tall.add(map.idx(e.tx, e.ty)); else if (e.kind === 'building') for (let k = 0, z = e.def.size || 2; k < z * z; k++) tall.add(map.idx(e.tx + k % z, e.ty + Math.floor(k / z)));

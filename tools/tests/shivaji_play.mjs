@@ -315,6 +315,9 @@ PLAY.salher = withVillage(PLAY.salher, { build: ['stable', 'barracks', 'range'],
 PLAY.umrani = withVillage(PLAY.umrani, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
 PLAY.ponda = withVillage(PLAY.ponda, { build: ['barracks', 'range', 'stable'], train: { mavala: 4, archer: 2, marathahorse: 2 }, villagers: 12 }); // opens with a village
 PLAY.dindori = withVillage(PLAY.dindori, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
+for (const id of ['panhala', 'pune', 'sinhagad']) PLAY[id] = withVillage(PLAY[id], { build: ['barracks', 'range'], train: { mavala: 5, pattabaz: 2, archer: 2 }, villagers: 14, crew: 1 }); // the raids open with a village, too
+PLAY.pavankhind = withVillage(PLAY.pavankhind, { build: ['barracks', 'range'], train: { mavala: 5, pattabaz: 2, archer: 2 }, villagers: 14 });
+PLAY.lastride = withVillage(PLAY.lastride, { build: ['barracks', 'stable'], train: { mavala: 3, marathahorse: 2 }, villagers: 14, crew: 1 });
 PLAY.panhala1673 = withVillage(PLAY.panhala1673, { build: ['barracks', 'barracks'], train: { mavala: 1 }, villagers: 12 }); // opens with a village
 { // vellore keeps its own villagers beside the camp: until the siege begins the new village gathers, builds and trains; then it only trains, and the old plan has everybody
   const old = PLAY.vellore, plan = { build: ['barracks', 'range'], train: { mavala: 3, archer: 2 }, villagers: 12 };

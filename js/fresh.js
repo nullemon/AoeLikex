@@ -7,13 +7,13 @@ export const stamped = (url) => { const m = /(?:^|\/)(?:assets\/(?:\w+\/\.\.\/)?
 const sure = new Set();
 // A file that does not arrive is asked for twice more, after a short rest: first the browser's own store will do, then only a new one.
 async function again(job) { for (let n = 0; ; n++) try { return await job(n); } catch (e) { if (n === 2) throw e; await new Promise((ok) => setTimeout(ok, 700 * (n + 1))); } }
-async function get(url, n) {
-  const u = stamped(url), r = await fetch(u, { cache: n === 1 ? 'force-cache' : n ? 'reload' : sure.has(u) ? 'force-cache' : u === url || HOME ? 'no-cache' : 'default' });
+async function get(url, n, more) {
+  const u = stamped(url), r = await fetch(u, { ...more, cache: n === 1 ? 'force-cache' : n ? 'reload' : sure.has(u) ? 'force-cache' : u === url || HOME ? 'no-cache' : 'default' });
   if (!r.ok) throw new Error('Could not load ' + url);
   sure.add(u);
   return r;
 }
-export const fresh = (url) => again((n) => get(url, n));
+export const fresh = (url, more) => again((n) => get(url, n, more)); // more: { priority: 'low' } for what can wait
 export const freshJson = (url) => again((n) => get(url, n).then((r) => r.json()));
 export const freshBytes = (url) => again((n) => get(url, n).then((r) => r.arrayBuffer()));
 export const freshImage = (url) => again((n) => picture(url, n));

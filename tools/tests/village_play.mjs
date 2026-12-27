@@ -66,7 +66,7 @@ export const withVillage = (play, plan = {}) => (g, mode, me) => {
   if (!g.task || !g.task.village) return play(g, mode, me);
   if (mode === 'idle') return;
   if (g.task.village.free) return withWar(g);
-  econ(g, plan); let men = army(me);
+  econ(g, plan); let men = army(me); if (plan.crew) { const c = g.task.village.crew ??= g.nextId; men = me.filter((u) => u.type !== 'villager' && u.id < c); } // crew: the band the raid was written with goes, whoever is trained guards the village
   if (plan.hold) { // new soldiers go to the place of muster first, and belong to the army when they are there
     const at = typeof plan.hold === 'function' ? plan.hold(g) : plan.hold;
     for (const b of g.ents) if (b.kind === 'building' && b.owner === 0 && !b.dead && !b.fled && b.type !== 'town' && b.def.trains && (!b.rally || far(b.rally, at) > 1)) g.cmdRally(b, at.x, at.y);

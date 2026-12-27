@@ -84,7 +84,7 @@ const app = {
     this.view.amove = this.view.gather = this.view.boxMode = false; this.view.mode = this.view.front = null; this.view.drawFront = false;
     this.paused = false;
     this.acc = 0;
-    this.sprites.portraits(this.game); const wait = this.hold = this.sprites.prepare(this.game), open = () => { if (this.hold !== wait) return; this.hold = null; for (const id of ['screen-start', 'screen-end', 'screen-next', 'screen-menu']) $(id).hidden = true; };
+    this.sprites.portraits(this.game); const wait = this.hold = this.sprites.prepare(this.game, (n, all) => this.far('The land is ready. The people are coming.', n, all)), open = () => { if (this.hold !== wait) return; this.hold = null; for (const id of ['screen-start', 'screen-end', 'screen-next', 'screen-menu']) $(id).hidden = true; };
     if (wait) wait.then(open); else open(); // the curtain stays down for the moment it takes to unpack the pictures of those who stand there
     $('hud').hidden = false;
     this.renderer.resize(); this.renderer.fit(this.game);
@@ -110,9 +110,11 @@ const app = {
       const word = letGo(); if (word) this.ui.toast(word, '', 12000);
     };
   },
+  // The quiet line under the lamp: what is being done, and how far it is.
+  far(text, n, all) { $('wait-text').textContent = text; $('wait-count').textContent = all ? `${n} of ${all}` : ''; },
   // Parchment and a lamp over everything, from the press on Begin until the land has been painted.
   cover(on) {
-    const at = $('screen-wait'); clearTimeout(this.lift);
+    const at = $('screen-wait'); clearTimeout(this.lift); this.sprites.busy = on; if (on) this.far('The land is being laid out.');
     if (on) { at.hidden = false; at.classList.remove('gone'); document.activeElement?.blur(); } else if (!at.hidden) { at.classList.add('gone'); this.lift = setTimeout(() => { at.hidden = true; }, 520); }
   },
   // The two sides put on their colours; pictures dyed in other ones are thrown away.
@@ -366,7 +368,7 @@ const app = {
     const g = this.game;
     this.music.update(dt, g, this.paused);
     if (!g || this.hold || this.story.on) return; // the story covers the field
-    if (this.greet) { const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.cover(false); return; }
+    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.cover(false); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
     if (!this.paused && !g.over) {
       this.acc += dt * this.speed;
       let steps = 0;
@@ -433,18 +435,13 @@ for (const b of document.querySelectorAll('[data-age]')) { // open match: the ag
 const begin = (saved) => {
   app.story.untell(); app.cover(true); // the voice of the sheet stops, and the sheet is gone at once
   const battle = saved && saved.text ? saved.mission : app.play;
-  if (battle && battle !== 'firststeps' && !app.sprites.mustered) { // whoever may come into it is brought from the server
-    $('btn-start').textContent = 'Calling the army\u2026';
-    app.sprites.muster().then(() => { $('btn-start').textContent = plateWord(); begin(saved); });
-    return;
-  }
   if (battle && !MISSIONS[battle]) { // its campaign is fetched first
     $('btn-start').textContent = 'Calling the army\u2026';
     summon(battle).then(() => { $('btn-start').textContent = plateWord(); begin(saved); }, () => { app.cover(false); $('btn-start').textContent = 'Not found. Try again'; app.saves.say('The battle could not be fetched. Try again.'); });
     return;
   }
   if (app.play && !(saved && saved.text) && !app.told.has(app.play)) { // the story before a chapter, once: assets/story/before_<chapter>.json, if there is one
-    app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then((r) => (r === 'back' ? (app.cover(false), app.told.delete(app.play), app.retell()) : begin(saved))); return; // Back: the sheet with the battles again
+    app.told.add(app.play); app.audio.start(); app.sprites.busy = false; app.sprites.bring(find(app.play)?.campaign.id); app.story.play(['before_' + app.play]).then((r) => (r === 'back' ? (app.cover(false), app.told.delete(app.play), app.retell()) : begin(saved))); return; // Back: the sheet with the battles again
   }
   app.audio.start(); const mine = app.laying = {}; // the laying out keeps the computer busy: first the lamp must be on the screen
   const go = () => { if (app.laying !== mine) return; app.laying = null; try { lay(saved); } catch (e) { app.cover(false); throw e; } };

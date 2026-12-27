@@ -1,6 +1,6 @@
 # How to play: mouse and keys
 
-The same list, shorter, is in the game under Controls. This page also explains the orders of an army.
+The same list, shorter, is in the game under How to Play. This page also explains the orders of an army.
 
 ## Choosing and sending
 | Do this | and this happens |
@@ -54,7 +54,7 @@ Choose two or more soldiers and press one of the six buttons. They form at once 
 | Ring (*mandala*) | B | the leader in the middle, then villagers, guns and archers, men on foot round them, riders and elephants outside | when the enemy comes from all sides |
 | Loose (*asamhata*) | O | like the line, but everybody two steps from his neighbour | against cannon, rockets and elephants: a ball or a tusk that would strike three strikes one |
 
-- **Draw the front (F, or hold Alt):** press the button *Front* (key F), or hold Alt; then press the right button where the front is to begin, draw it along to where the front is to end, and let go. White dots show every man's place while you draw. That gives the place, the breadth and the facing: drawn from left to right, the troop faces away from you. A troop without a formation takes the line for this. Without F or Alt the right button held and drawn makes the box that chooses people. A plain right click sends them in the formation they keep, facing the way they go.
+- **Draw the front (F, or hold Alt):** press the button *Front* (key F), or hold Alt; then press the right button where the front is to begin, draw it along to where the front is to end, and let go. White dots show every man's place while you draw. That gives the place, the breadth and the facing: drawn from left to right, the troop faces away from you. A troop without a formation takes the line for this. Without F or Alt the right button held and drawn moves the land. A plain right click sends them in the formation they keep, facing the way they go.
 - **Narrow places:** before a gate or a lane a formation falls into column by itself, goes through, and forms again behind it. That takes time: sixty men need about a minute for a gate two tiles wide.
 - **Woods and tight ground:** where the shape does not fit at the place you give, they narrow the front by themselves; if that does not help, everybody finds his own way and takes a free place near the others. Nobody stops half way: whoever is late walks on until he is there.
 - **Boats:** boats keep formations, guard and patrol like soldiers. They need much more room: about eight tiles from bow to bow and three from side to side. Before a strait each boat sails through by itself, and the fleet forms again in the first broad water behind it. Where boats have no room for the shape, they lie in plain rows.

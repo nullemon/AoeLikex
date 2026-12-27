@@ -35,7 +35,9 @@ const ways = new WeakMap(), wayTo = (g, at) => { // how far it is on foot from h
 };
 
 export const panhala = {
-  names: NAMES, flags: FLAGS, nobuild: true, notrain: true,
+  names: NAMES, flags: FLAGS,
+  // The town on the rock, inside the ring: there Shivaji Maharaj was shut in for months.
+  village: { hall: 'own', folk: [], guard: 1, gift: 1, hard: { foes: 1 }, most: 85, dusk: 0.3, camp: { king: [] }, final: ['caught'], comes: 'The night of the escape', near: 'Dark clouds over the hills. One minute more.', here: 'It is night, and it pours. The palanquins stand ready at the gates.', after: (g) => { for (const u of g.active) if (u.litter !== undefined && !u.dead) leave(g, u); }, raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
   land: table.with({ sights: [['well', 73.5, 31.5], ['haystack', 80.5, 43.4], ['haystack', 79.4, 31.5], ['neem_1', 88.5, 43.4], ['mango_2', 73.4, 26.5], ['peepal_2', 88.4, 36.4], ['tuft1', 84.5, 43.4], ['tuft2', 76.5, 34.4], ['flowerA', 82.5, 34.6], ['shrub', 67.5, 46.5], ['tuft1', 72.5, 46.5]], woods: 'hills', starts: [A.Gate, A.Ring3], soil: [1.02, 0.88, 0.76], keep: (x, y) => table.open(x, y) <= 0 }),
   story: 'For months the army of Bijapur had lain around Panhala, and <b>Siddi Jauhar</b>, who led it, was not a man who slept. Netaji Palkar had struck at the ring night after night and could not break it. That night it rained so hard that a guard could hardly see his own spear. Two palanquins, closed chairs that men carry, stood ready at two gates. One was to carry <b>Shivaji Maharaj</b>. In the other, so tradition tells, sat Shiva Kashid, a barber who looked like him and who had asked to go. Whichever palanquin the enemy found first, they would take for the Maharaj’s own. Bajiprabhu Deshpande walked beside the Maharaj. Reach the road to Vishalgad before morning.',
   hint: 'Let the enemy find the first palanquin. When their riders follow it, bring the Maharaj out by the other way.',
@@ -160,7 +162,8 @@ const STORMS = [ // the three assaults: when they begin, and their ranks, one af
 ];
 
 export const pavankhind = {
-  names: NAMES, flags: FLAGS, weather: 'monsoon', nobuild: true, notrain: true,
+  names: NAMES, flags: FLAGS, weather: 'monsoon',
+  village: { guard: 0.75, hard: { foes: 1, guard: 0.9 }, most: 90, camp: { king: [] }, foe: 'Siddi Masud', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
   land: gorge.with({ woods: 'hills', starts: [Q.Pass, Q.East], soil: [1.0, 0.86, 0.74], keep: () => true }),
   story: '<b>Bajiprabhu Deshpande</b> had left Panhala with Shivaji Maharaj. The Maharaj had been on the road all night, and the men of Bijapur were close behind. Here the way to Vishalgad ran between two walls of rock, so narrow that a few men could close it. The Maharaj did not want to leave him there. Bajiprabhu Deshpande told him to go. When the Maharaj was safe in the fort, its guns would fire. Until then nobody passes. There will be more of them than anyone can count. Do not count them.',
   hint: 'Stand in the pass, not in front of it. Send tired men back to rest, and bring rested men forward.',
@@ -168,7 +171,7 @@ export const pavankhind = {
   setup(g) {
     begin(g, { ride: 0, wave: 0, rank: 0, next: 0, past: 0, said: 0, open: 0 }); know(g, (x, y) => gorge.open(x, y) / 1.5); clear(g, (e) => gorge.open(e.x - O, e.y - O) <= 0 && far(e, PASS) < 26);
     for (const [x0, x1, y] of ROCKS) for (let x = x0; x <= x1; x++) if (gorge.open(x, y) > 0 && !g.ents.some((e) => e.kind === 'node' && e.tx === x + O && e.ty === y + O)) g.addNode('stone', x + O, y + O); // the two walls of the pass, so that it is seen how narrow it is
-    // A rearguard in a gorge has no village to build. So that not one order is no plan, the men have halted behind the pass, where the Maharaj left them: they must be led back between the rocks.
+    // So that not one order is no plan, the men have halted behind the pass, where the Maharaj left them: they must be led back between the rocks.
     put(g, 'bajiprabhu', 0, REST.x + 2, REST.y); put(g, 'mavala', 0, REST.x - 1, REST.y - 1, 24, 6); put(g, 'pattabaz', 0, REST.x - 5, REST.y, 4, 2); put(g, 'mavala', 0, REST.x - 4, REST.y + 2, 8, 4); put(g, 'archer', 0, REST.x - 7, REST.y, 7, 2);
     for (const u of soldiers(g, 0)) u.firm = 1; // they hold their ground where they stand and run after nobody: the stance of a rearguard (the button shows it)
   },

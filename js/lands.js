@@ -103,6 +103,8 @@ function country(data, F, small, within) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (!kept(i, j)) { // beyond the rim: as at the nearest kept place
     const s = Math.max(-H - 1, Math.min(H + 1, i + j + 1 - N)), d = Math.max(-W - 1, Math.min(W + 1, i - j)), x = Math.max(0, Math.min(N - 1, (s + d + N - 1) >> 1)), y = Math.max(0, Math.min(N - 1, (s - d + N - 1) >> 1)); if (kept(x, y)) { high[j * N + i] = high[y * N + x]; kind[j * N + i] = kind[y * N + x]; }
   }
+  // trail: a known path that the measured ground, 22 metres to a tile, shows as too steep: feet have worn it into the slope
+  if (data.trail) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (kind[j * N + i] === '#' && apart(i + 0.5 - O - MOVE, j + 0.5 - O - MOVE, data.trail) < 1.7) kind[j * N + i] = '^';
   return { kind, high, deep: depth(kind, N), N, O: O + MOVE };
 }
 

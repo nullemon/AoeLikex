@@ -17,7 +17,7 @@ import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region, waysOf } from './regions.js'; import { Trodden } from './tallgrass.js'; import { PART, STORES } from './single.js';
 import { ownLand, settle as settleOwn } from './ownmap.js';
-import { level, ease, inSight, outfit, homestead } from './levels.js';
+import { level, ease, inSight, outfit, homestead, unveil } from './levels.js';
 import { tally, joined, trained, aged, traded, raised, gone, count } from './tally.js';
 import { FAR, herds as country, held, stray } from './bigland.js';
 import * as orders from './orders.js';
@@ -95,6 +95,7 @@ export class Game {
     });
     if (this.map.land.own) settleOwn(this); // ready houses and walls of an own map
     ease(this, herds); if (!this.mission) inSight(this); // Easy: more in the stores and near the hall
+    unveil(this);
     this.cleared = makeRoom(this.map, (m) => this.ents.some((e) => e.kind === 'unit' && m.x - e.x > -1.5 && m.y - e.y > -1.5 && m.x - e.x < 4 && m.y - e.y < 4)); // no crown before those who stand here from the start
     if (!this.mission && herds) this.herds.settle(); // deer and sheep, in open matches only
     if (!this.mission) { stock(this); this.lore(); } // shoals of fish: js/dock.js

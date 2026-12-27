@@ -15,7 +15,9 @@ export default real({
   across: {"km": [-1.2, 1.2], "at": [-78.0, 78.0], "metres": [21.8]},
   down: {"km": [-1.385, 1.385], "at": [-90.0, 90.0], "metres": [21.8]},
   marks: {"Fort": [55.0, 61.5], "Gate": [70.6, 45.9], "Ropes": [44.0, 80.3], "Edge": [50.5, 67.3], "Kalyan": [64.7, 77.7], "East": [76.8, 47.5], "Suryaji": [60.6, 23.5], "Village": [42.0, 9.6]},
-  roads: [{"name": "pune", "line": [[70.6, 45.9], [68.0, 38.1], [64.8, 29.0], [60.6, 23.5], [51.8, 16.1], [42.0, 9.6], [30.7, 1.5]]}],
+  roads: [{"name": "pune", "line": [[70.6, 45.9], [68.0, 38.1], [64.8, 29.0], [60.6, 23.5], [51.8, 16.1], [42.0, 9.6], [30.7, 1.5], [31.5, -6], [33.5, -13], [31.5, -21], [32.5, -31.5]]}],
+  // The way from the Pune gate down into the valley goes on beyond the measured field: by hand, not from tools/geo.
+  trail: [[32, 2], [31.5, -6], [33.5, -13], [31.5, -21], [32.5, -31.5]],
   rivers: [],
   plots: [],
   woods: "sahyadri",

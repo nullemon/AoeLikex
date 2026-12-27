@@ -383,7 +383,7 @@ export function* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low, awa
   const work = { HW, HH, step, pw, ph, w, h, x0, y0, midX, midY, dens, px0, py0, TW, TH, ci, cj, C, d, kinds, G, gw, own, glass, hill: hill ? { done: hill.done, dim: hill.dim } : null, stairs: stairs.map((o) => ({ sx: o.sx, sy: o.sy })), fields: F.fields.map((f) => ({ turn: f.turn, crop: f.crop })),
     size: +low || 0, crag: S[map.land.crag] ? map.land.crag : 'rock', gTint, dTint, sTint, ochre, ruddy, hay };
   if (away && hand(work)) { // a second thread reckons the points meanwhile, so that the picture on the screen never waits for them
-    for (let n = 0; !work.back; n++) { if (!helper || n > 20) { waiting.delete(work.id); return yield* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low); } yield AWAY; }
+    for (let n = 0; !work.back; n++) { if (!helper || n > (away === 'long' ? 240 : 20)) { waiting.delete(work.id); return yield* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low); } yield AWAY; }
     id = new ImageData(work.back.d, pw, ph); kinds = work.back.kinds; near = work.back.near;
   } else near = yield* fill(work, S, noise);
   yield; ctx.putImageData(id, 0, 0); if (rough) return null; // no loose bits, no plants, no foam

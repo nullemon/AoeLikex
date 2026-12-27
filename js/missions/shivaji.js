@@ -82,7 +82,7 @@ export const pratapgad = {
       const hurt = g.active.some((u) => u.kind === 'unit' && u.lastHit);
       if (T.seen > 4 || hurt || g.time > SECRET) {
         T.gun = g.time; T.woke = g.time + (hurt || T.seen > 4 ? 6 : 1); T.plain = 1;
-        say(g, g.time > SECRET && !hurt ? 'A man has run down with the news: Afzal Khan is dead! The camp is taking up arms.' : 'They have seen our men! Drums beat in the camp. There will be no surprise now.', true);
+        say(g, g.time > SECRET && !hurt ? 'A man has run down with the news: the meeting is over, and the Maharaj is safe! The camp is taking up arms.' : 'They have seen our men! Drums beat in the camp. There will be no surprise now.', true);
       }
     }
 

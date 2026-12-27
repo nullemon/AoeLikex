@@ -14,15 +14,15 @@ const any = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Ma
 // pace: tiles a second, walking and in flight from danger. roam: how far from the middle of its group. shy: how near soldiers may come. call: its sounds,
 // how often it is picked against the others, and how long it is then silent (seconds). fly: takes to the air when frightened. herd: how far apart they stand.
 const KINDS = {
-  cow: { sheets: ['cow_a', 'cow_b', 'cow_c'], pace: 0.32, flee: 1.3, roam: 2.2, shy: 1.6, herd: 1.5, call: ['cow'], often: 1, still: 14, girth: 0.52, doing: { graze: 5, stand: 2, lie: 4, walk: 1.2 } },
+  cow: { sheets: ['cow_a', 'cow_b', 'cow_c'], pace: 0.32, flee: 1.05, roam: 2.2, shy: 1.6, herd: 1.5, call: ['cow'], often: 1, still: 14, girth: 0.52, doing: { graze: 5, stand: 2, lie: 4, walk: 1.2 } },
   buffalo: { sheets: ['buffalo'], pace: 0, roam: 0, shy: 0, herd: 1.6, call: ['buffalo'], often: 1, still: 16, doing: { lie: 1 } },
-  goat: { sheets: ['goat_a', 'goat_b', 'goat_c'], pace: 0.45, flee: 2.2, roam: 2.4, shy: 2.2, herd: 0.62, call: ['goat'], often: 2, still: 7, doing: { graze: 6, stand: 2, walk: 2.4 } },
-  hen: { sheets: ['hen'], pace: 0.42, flee: 1.9, roam: 1.5, shy: 1.3, herd: 0.4, call: ['hen'], often: 1, still: 8, doing: { peck: 5, stand: 2, walk: 4 } },
-  cock: { sheets: ['cock'], pace: 0.42, flee: 1.9, roam: 1.6, shy: 1.3, herd: 0.45, call: ['cock'], often: 0.7, still: 45, doing: { peck: 3, stand: 3, walk: 4 } },
-  dog: { sheets: ['dog'], pace: 1.15, flee: 2.4, roam: 3.4, shy: 1.5, herd: 1, call: ['bark'], often: 0.5, still: 22, doing: { lie: 5, sit: 2, stand: 2, scratch: 1.2, walk: 3 } },
-  langur: { sheets: ['langur'], pace: 0.7, flee: 2.8, roam: 2, shy: 2.6, herd: 0.8, call: ['langur'], often: 1, still: 28, doing: { sit: 7, stand: 1.4, walk: 2.4 } },
-  buck: { sheets: ['buck'], pace: 0.5, flee: 3.6, roam: 3, shy: 5.5, herd: 1, doing: { graze: 5, stand: 4, walk: 2 } },
-  doe: { sheets: ['doe'], pace: 0.5, flee: 3.6, roam: 3, shy: 5.5, herd: 0.9, doing: { graze: 7, stand: 2.4, walk: 2 } },
+  goat: { sheets: ['goat_a', 'goat_b', 'goat_c'], pace: 0.45, flee: 1.75, roam: 2.4, shy: 2.2, herd: 0.62, call: ['goat'], often: 2, still: 7, doing: { graze: 6, stand: 2, walk: 2.4 } },
+  hen: { sheets: ['hen'], pace: 0.38, flee: 1.5, roam: 1.5, shy: 1.3, herd: 0.4, call: ['hen'], often: 1, still: 8, doing: { peck: 5, stand: 2, walk: 4 } },
+  cock: { sheets: ['cock'], pace: 0.38, flee: 1.5, roam: 1.6, shy: 1.3, herd: 0.45, call: ['cock'], often: 0.7, still: 45, doing: { peck: 3, stand: 3, walk: 4 } },
+  dog: { sheets: ['dog'], pace: 0.8, flee: 2.0, roam: 3.4, shy: 1.5, herd: 1, call: ['bark'], often: 0.5, still: 22, doing: { lie: 5, sit: 2, stand: 2, scratch: 1.2, walk: 3 } },
+  langur: { sheets: ['langur'], pace: 0.55, flee: 2.1, roam: 2, shy: 2.6, herd: 0.8, call: ['langur'], often: 1, still: 28, doing: { sit: 7, stand: 1.4, walk: 2.4 } },
+  buck: { sheets: ['buck'], pace: 0.5, flee: 2.8, roam: 3, shy: 5.5, herd: 1, doing: { graze: 5, stand: 4, walk: 2 } },
+  doe: { sheets: ['doe'], pace: 0.5, flee: 2.8, roam: 3, shy: 5.5, herd: 0.9, doing: { graze: 7, stand: 2.4, walk: 2 } },
   peacock: { sheets: ['peacock'], pace: 0.45, flee: 1.8, roam: 2, shy: 3, herd: 1.1, call: ['peacock'], often: 1.3, still: 24, doing: { stand: 3, peck: 3, walk: 4, fan: 2.4 } },
   peahen: { sheets: ['peahen'], pace: 0.45, flee: 1.8, roam: 2, shy: 3, herd: 0.8, doing: { stand: 2, peck: 5, walk: 3 } },
   egret: { sheets: ['egret'], pace: 0.35, flee: 2.6, roam: 1.6, shy: 2.4, herd: 0.8, call: ['egret'], often: 0.6, still: 25, fly: 1, wet: 1, doing: { stand: 5, peck: 1.6, walk: 3 } },
@@ -47,15 +47,12 @@ export class Life {
   get herds() { return Object.values(BEASTS).every((b) => this.man && this.man[b.sheet] && this.raw[b.sheet]); }
   // The bark of alarm when deer run, a bleat when a sheep is found or grazes in view.
   voice(ev) { this.hear(ev.type === 'fell' ? (ev.family === 'deer' ? 'deer' : 'sheep') : 'sheep', ev.x, ev.y); }
-  picture(e) {
+  picture(e, alpha = 1) {
     const s = e.def.sheet, m = this.man && this.man[s]; if (!m || !this.raw[s]) return null;
     const t = this.game ? this.game.time : 0, dir = (8 - e.dir) % 8, own = e.id * 1.7, A = m.anims, wild = (k) => Math.abs(Math.floor(Math.sin(k * 12.9898 + own) * 997));
     if (e.body) { const n = A.die ? A.die[1] : 1; return A.dead && !(e.t < 0.28) ? this.cell(s, 'dead', 0, dir) : this.cell(s, 'die', Math.min(n - 1, Math.floor(e.t / 0.11)), dir); }
-    if (e.an === 'walk') return this.cell(s, 'walk', Math.floor(e.walked / m.stride * A.walk[1]), dir);
-    if (e.an === 'run') { // so many tiles to a stride, so that no hoof slides; where the sheet has a high bound, every fourth stride is one
-      const run = m.run || 2.1, u = m.bound ? (e.walked + own) % (run * 3 + m.bound) : 0;
-      return m.bound && u >= run * 3 ? this.cell(s, 'bound', Math.floor((u - run * 3) / m.bound * A.bound[1]), dir) : this.cell(s, 'run', Math.floor((m.bound ? u : e.walked) / run * A.run[1]), dir);
-    }
+    // so many tiles to a stride, so that no hoof slides; `on` is the way since the last picture of the rules, as render.js moves the body itself
+    if (e.an === 'walk' || e.an === 'run') { const run = e.an === 'run' && A.run, w = e.walked - (1 - alpha) * Math.hypot(e.x - e.px, e.y - e.py) + own; return this.cell(s, run ? 'run' : 'walk', Math.floor(w / (run ? m.run : m.stride) * A[run ? 'run' : 'walk'][1]), dir); }
     const an = e.an === 'stand' && A.alert && e.calm > t ? 'alert' : e.an, play = m.play && m.play[an], step = Math.floor(e.t * 8); // eighths of a second
     if (!play) { const n = (A[an] || A.stand)[1]; return this.cell(s, an, wild(Math.floor(t / (an === 'graze' ? 1.1 : 2.3) + own)) % n, dir); }
     if (an === 'alert') return this.cell(s, an, play[step % play.length], dir);
@@ -151,8 +148,8 @@ export class Life {
     }
     c.an = what; c.goal = null; c.t = 0; c.turn = 0; c.f = 0; c.left = what === 'lie' ? any(14, 40) : what === 'fan' ? any(9, 18) : what === 'sit' || what === 'graze' || what === 'drink' ? any(6, 14) : what === 'scratch' ? any(2, 4) : what === 'peck' ? any(4, 9) : any(2, 6);
   }
-  go(c, x, y, fast) { c.goal = [x, y]; c.way = null; c.brisk = false; this.gait(c, fast); c.t = 0; c.f = 0; c.walked = any(0, 0.3); }
-  gait(c, fast) { c.fast = fast; c.an = fast && c.kind === 'hen' ? 'scare' : fast && (c.kind === 'buck' || c.kind === 'doe') ? 'leap' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.trot ? 'trot' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.run ? 'run' : 'walk'; }
+  go(c, x, y, fast) { c.goal = [x, y]; c.way = null; c.brisk = false; this.gait(c, fast); c.v = 0; c.t = 0; c.f = 0; c.walked = any(0, 0.3); }
+  gait(c, fast) { c.fast = fast; c.an = fast && c.kind === 'hen' ? 'scare' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.trot ? 'trot' : fast && this.man && this.man[c.sheet] && this.man[c.sheet].anims.run ? 'run' : 'walk'; }
   face(c, dx, dy) { const d = ((Math.round(-Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8; c.dir = d >= 0 ? d : c.dir || 0; } // no way to go: it keeps looking where it looked
   // Away from (x, y): birds of the air rise and are gone for a while, the others run to where it is quiet.
   scare(c, x, y, hard) {
@@ -292,12 +289,12 @@ export class Life {
     const K = KINDS[c.kind], m = this.man[c.sheet], an = m.anims[c.an] || m.anims.stand || m.anims.lie, n = an[1];
     if (c.rider) { c.x = c.rider.x; c.y = c.rider.y; }
     if (c.goal) {
-      const dx = c.goal[0] - c.x, dy = c.goal[1] - c.y, d = Math.hypot(dx, dy), v = (c.fast ? K.flee : c.brisk ? Math.min(K.pace * 2.1, K.flee) : K.pace) * dt;
+      const dx = c.goal[0] - c.x, dy = c.goal[1] - c.y, d = Math.hypot(dx, dy), most = c.fast ? K.flee : c.brisk ? Math.min(K.pace * 2.1, K.flee) : K.pace, near = c.way && c.way.length ? most : Math.sqrt(6 * d) + 0.2, v = (c.v = Math.min(most, near, Math.max(c.v || 0, 0.25) + 3.2 * dt)) * dt; // it gathers speed and slows down again
       if (d <= v && c.way && c.way.length) { c.x = c.goal[0]; c.y = c.goal[1]; c.goal = c.way.shift(); return; }
       if (d <= v || (!c.fast && !c.way && c.t > 14)) { c.way = null; c.brisk = false; c.x += d <= v ? dx : 0; c.y += d <= v ? dy : 0; if (c.fast && c.kind === 'hen') { c.fast = false; } c.goal = null; c.fast = false; this.rest(c); if (c.an === 'lie') { c.an = 'stand'; c.left = 3; } return; }
       const nx = c.x + dx / d * v, ny = c.y + dy / d * v; if (!c.way && !this.free(nx, ny, 0.02) && this.free(c.x, c.y, 0.02)) { c.goal = c.way = null; c.fast = c.brisk = false; this.rest(c); return; }
       this.face(c, dx, dy); c.x = nx; c.y = ny; c.walked += v; if (c.an === 'scare' && c.t > 0.9) c.an = 'walk';
-      c.f = c.an === 'leap' ? Math.floor(c.walked / (m.leap || 1.9) * n) % n : c.an === 'scare' ? Math.floor(c.t * (n > 2 ? 26 : 11)) % n : Math.floor(c.walked / (m[c.an] || m.stride) * n) % n; return;
+      c.f = c.an === 'scare' ? Math.floor(c.t * (n > 2 ? 26 : 11)) % n : Math.floor(c.walked / (m[c.an] || m.stride) * n) % n; return;
     }
     if (c.t > c.left) { this.rest(c); return; }
     if (m.play && m.play[c.an]) { c.f = this.clip(m, c.an, c.t, c.left, (k) => Math.abs(Math.floor(Math.sin(k * 12.9898 + c.left * 31) * 997))); return; }

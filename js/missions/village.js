@@ -15,6 +15,7 @@
 //     foes: 1.3,             the enemy grows with the army that can be trained: so many times the soldiers the battle was written with, from the first and later (default 1; leaders come once).
 //                            Hard adds its own part (RULES.force). The battle's own figures for the level hold as before; nothing here ever makes the enemy smaller
 //     hard: { foes: 1.6 },   this battle's own figures on one level where the usual rule does not fit: res, grace, foes, villagers, guard (also easy: {...})
+//                            war: {...} there: other figures for the war for the camps (PLAN in goon.js)
 //     lead: 1.5,             in this battle the player's leader stands in the thick of it: so much hardier again than LEAD (not on Hard)
 //     folk: [[x, y, n]],     villagers of the country who join when the player's people come near (default: three and two, somewhere behind the army; []: nobody)
 //     nodes: [['berry', x, y, n]],   fruit, stone and gold beside the village (default: a few of each round the hall). Trees are never added: the woods of the land stay as they are
@@ -26,6 +27,7 @@
 //     tip: '...',            one more piece of advice, said while there is still time to follow it
 //     heed: true,            the battle asks whether the army has had an order (led in kit.js): one given while the village is built counts too
 //     life: false,           no small events while the village is built (js/missions/village_life.js)
+//     final: ['caught'],     the few reasons to lose (task.end) that end it all the same: the king himself is taken. after(g) {}: the last touch when the war for the camps begins
 //     then(g) {}             the battle's own last touch after the village is laid out
 //   }
 // While the village is being built the battle's own clock stands at 0. From then on every function of the battle is asked with g.time counted from its beginning, and the
@@ -199,10 +201,11 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
       else { if (!V.full && left > 90 && g.players[0].pop >= g.popMostOf(0)) { V.full = 1; say(g, 'The army is as large as it can be. Buy improvements for it in the buildings, or press “The army is ready”.'); } // else he sits there for ten minutes and does not know that nothing more will come
         if (V.told < 1 && g.time > 2) { V.told = 1; const yard = Object.keys(out.raises || { barracks: 1 }).find((t) => t !== 'town' && t !== 'camp'), has = !yard || g.active.some((e) => e.kind === 'building' && e.owner === 0 && !e.fled && e.type === yard); say(g, `The villagers are at work. ${has ? '' : `Build a ${BUILDINGS[yard].name.toLowerCase()}. `}Train soldiers, and build houses for them. Keep your army at home while you train: if it goes out and fights, the battle begins at once.`); } if (V.told < 2 && left < 60) { V.told = 2; say(g, K.near || `${K.foe || 'The enemy'} is near. One minute more.`, true); } return; }
     }
-    live(g, Q0, false); const first = g.nextId; if (V.free) war(g, V); else { under(g, () => m.judge(g), true); if (g.over === 'defeat' && !leaderless(g) && !nobody(g)) goOn(g, V, under(g, () => m.ending(g))[0], false, Q0); } if (!g.over && nobody(g)) { g.task.end = 'nobody'; g.over = 'defeat'; V.free ||= { t: g.time, next: 1e9 }; } /* js/missions/goon.js: every other reason to lose is only a setback */ g.recomputePopCap(0); /* some battles set the room every second */ const fresh = g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first); swell(g, fresh, times(g, K)); answer(g, fresh); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
+    live(g, Q0, false); const first = g.nextId; if (V.free) war(g, V); else { under(g, () => m.judge(g), true); if (g.over === 'defeat' && !leaderless(g) && !nobody(g) && !(K.final || []).includes(g.task.end)) goOn(g, V, under(g, () => m.ending(g))[0], false, Q0); } if (!g.over && nobody(g)) { g.task.end = 'nobody'; g.over = 'defeat'; V.free ||= { t: g.time, next: 1e9 }; } /* js/missions/goon.js: every other reason to lose is only a setback */ g.recomputePopCap(0); /* some battles set the room every second */ const fresh = g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first); swell(g, fresh, times(g, K)); answer(g, fresh); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
     const Q = own(g, K), gift = Q.gift ?? 0.7, came = soldiers(g, 0).filter((u) => u.id >= first && !u.def.hero && !u.def.unarmed && !(K.keep || []).includes(u.type)); // men the battle itself brings: fewer of them, the others have to be trained
     if (gift < 1 && came.length) { for (const u of came) { V.cut += gift; if (V.cut >= 1) V.cut -= 1; else leave(g, u); } g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; }); }
-    if (!V.free) { if (!g.over && (g.task.yield = yields(g, Q0))) { g.over = 'victory'; g.task.end = 'yield'; } if (g.over === 'victory') goOn(g, V, g.task.yield ? yielded(g, Q0) : under(g, () => m.ending(g))[0], true, Q0); } // the battle is won: the war for his camps begins
+    if (!V.free) { if (!g.over && (g.task.yield = yields(g, Q0))) { g.over = 'victory'; g.task.end = 'yield'; } if (g.over === 'victory') goOn(g, V, g.task.yield ? yielded(g, Q0) : under(g, () => m.ending(g))[0], true, Q0); }
+    if (V.free && !V.after) { V.after = 1; if (K.after) K.after(g); } // the battle is won: the war for his camps begins
   };
   out.ending = (g) => (free(g) ? last(g) : g.over === 'victory' && g.task.yield ? giveUp(g, own(g, K)) : under(g, () => m.ending(g)));
   out.count = (g) => { const V = g.task.village; if (V && V.free) return due(g); return V && V.t0 === null ? { text: K.comes || `${K.foe || 'The enemy'} comes`, left: Math.max(0, V.grace - g.time) } : null; }; // the clock at the top of the screen (js/ui.js)

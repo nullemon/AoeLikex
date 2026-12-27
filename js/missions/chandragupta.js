@@ -36,7 +36,8 @@ const wooded = (x, y) => WOODS.some((w) => { const d = Math.hypot(x + O - w.x, y
 export const hide = (g) => { const us = soldiers(g, 0); for (const u of us) u.hid = 0; for (const w of WOODS) us.filter((u) => far(u, w) < WOOD).sort((a, b) => far(a, w) - far(b, w) || a.id - b.id).slice(0, ROOM[g.difficulty]).forEach((u) => { u.hid = 1; }); return us; };
 
 export const hotdish = {
-  names: ['Mauryas', 'Nandas'], flags: ['maurya', 'magadha'], weather: 'fair', nobuild: true, notrain: true, folk: true,
+  names: ['Mauryas', 'Nandas'], flags: ['maurya', 'magadha'], weather: 'fair', folk: true,
+  village: { guard: 0.75, hard: { foes: 1, guard: 0.9 }, most: 110, camp: { king: [] }, comes: 'The march to the gates', near: 'The gates of the capital are shut and quiet. One minute more.', here: 'The army stands before the gates of the capital.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer', 'longbowman'], stable: ['horseman'] } },
   land: plain.with({
     starts: [[43, 25], [41, 9]], wells: 0, soil: [1.0, 0.98, 0.86],
     grow(x, y, rnd) { if ('~=d#'.includes(plain.kind(x, y))) return plain.grow.call(this, x, y, rnd); if (wooded(x, y)) return rnd() < (ROADS.some((r) => off(x, y, r.line) < 1.5) ? 0.04 : 0.4) ? 'tree' : null; return glade(x, y) ? null : plain.grow.call(this, x, y, rnd); },

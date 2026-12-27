@@ -41,7 +41,7 @@ Put a Watchtower far out, where the enemy may come from, and an Archer Tower bes
 
 **When your hall falls,** the match is not lost. While any of your people live, you play on. Villagers can build a new Royal Hall in any age, for 200 wood and 100 stone. With no building left, they pile up what they gather, and it counts.
 
-**6. Win.** Destroy all the buildings of your neighbour; fields, walls and Watchtowers do not count. Or, from the Nagar Age on, build the great monument of your age and keep it standing for eight minutes.
+**6. Win.** Destroy all the buildings of your neighbour; fields, walls and Watchtowers do not count. Or, from the Kila Age on, build the great monument of your age and keep it standing for eight minutes.
 
 **Easy, Medium, Hard.** You choose one before an open match.
 

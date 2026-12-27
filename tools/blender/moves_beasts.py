@@ -12,6 +12,7 @@ import numpy as np
 from mathutils import Matrix, Euler, Vector
 R = math.radians
 import sys; LOOK = 'look' in sys.argv[3:]      # for the quick look also what only the team does
+WALK_N, RUN_N = 24, 16          # pictures in one stride: as many as the eye needs to see one movement and not single steps
 LEGS = ('FL', 'FR', 'RL', 'RR'); PIVOT = (0., .80)
 _P = dict(x=0., y=0., z=0., pitch=0., roll=0., yaw=0., bend=0., chest=0., neck=0., arch=0., head=0., side=0., tilt=0., tail=0., swish=0., ears=(0., 0.), earturn=(0., 0.), push=(0., 0., 0., 0.), limp=0, spread=(0., 0., 0., 0.), flick=0., tails=None, flap=(0., 0.), jaw=(0., 0.), FL=(0, 0, 0, 0), FR=(0, 0, 0, 0), RL=(0, 0, 0, 0), RR=(0, 0, 0, 0))
 def P(**k): return dict(_P, **k)
@@ -138,8 +139,9 @@ RUN_KEYS = {'F': ((44, -20, 26, 24, 46), (34, -48, 2, -3, 52), (22, -60, -34, -3
 RUN_LAND = {'RL': 0., 'RR': .09, 'FR': .445, 'FL': .545}
 def run_body(t):
     # two flights: stretched about .37, gathered about .87. The back is roundest just before the hind hooves land and straight in the stretched flight.
-    b = 15 * c_(t, .93) + 3 * c_(t, .90, 2)
-    return P(z=-.044 + .037 * c_(t, .325, 2) + .012 * c_(t, .33), pitch=5.0 * c_(t, .24), bend=b, neck=-20 + 7 * c_(t, .56), arch=2 - 6 * c_(t, .45), head=6 + 4 * c_(t, .50), tail=118 + 14 * c_(t, .15), swish=5 * c_(t, .4), ears=(52, 52), roll=1.4 * c_(t, .5), side=1.5 * c_(t, .3), push=(.012 * c_(t, .60), .012 * c_(t, .50), .01 * c_(t, .10), .01 * c_(t, .16)))
+    # The owner, 27 December 2026: the run was jumpy. The trunk glides now, the legs do the work.
+    b = 11 * c_(t, .93) + 2 * c_(t, .90, 2)
+    return P(z=-.050 + .019 * c_(t, .325, 2) + .007 * c_(t, .33), pitch=2.6 * c_(t, .24), bend=b, neck=-18 + 4 * c_(t, .56), arch=2 - 3 * c_(t, .45), head=5 + 2 * c_(t, .50), tail=96 + 8 * c_(t, .15), swish=5 * c_(t, .4), ears=(52, 52), roll=1.4 * c_(t, .5), side=1.5 * c_(t, .3), push=(.012 * c_(t, .60), .012 * c_(t, .50), .01 * c_(t, .10), .01 * c_(t, .16)))
 
 
 # --- the high bound: all four gathered, thrown up by the hind legs, the forelegs tucked under, down on the forelegs
@@ -153,8 +155,8 @@ def bound_body(t):
 
 
 def gait(kind, name):
-    if name == 'walk': return Gait(1.04, {'RL': 0., 'FL': .23, 'RR': .5, 'FR': .73}, {'F': .63, 'R': .64}, {'F': -.025, 'R': .025}, WALK_KEYS, walk_body, {'F': .050, 'R': .045}, 12)
-    if name == 'run': return Gait(2.90, RUN_LAND, {'F': .20, 'R': .21}, {'F': -.075, 'R': .0}, RUN_KEYS, run_body, {'F': .10, 'R': .10}, 12)
+    if name == 'walk': return Gait(1.04, {'RL': 0., 'FL': .23, 'RR': .5, 'FR': .73}, {'F': .63, 'R': .64}, {'F': -.025, 'R': .025}, WALK_KEYS, walk_body, {'F': .050, 'R': .045}, WALK_N)
+    if name == 'run': return Gait(2.90, RUN_LAND, {'F': .20, 'R': .21}, {'F': -.075, 'R': .0}, RUN_KEYS, run_body, {'F': .10, 'R': .10}, RUN_N)
     if name == 'bound': return Gait(4.20, BOUND_LAND, {'F': .15, 'R': .17}, {'F': -.03, 'R': .02}, BOUND_KEYS, bound_body, {'F': .10, 'R': .10}, 16)
 
 
@@ -208,9 +210,9 @@ def cow_trot(t):
     return P(z=-.030 - .017 * c_(t, .22, 2), pitch=.4 + 1. * c_(t, .1, 2), roll=3.2 * c_(t, .2), yaw=.5 * c_(t, .1), bend=2. * c_(t, .92, 2), neck=1 + 3.2 * c_(t, .30, 2), arch=2, head=-1 + 2.4 * c_(t, .34, 2), tail=78 + 8 * c_(t, .3, 2), swish=14 * c_(t, .4), flick=18 * c_(t, .6), ears=(26 + 8 * c_(t, .4, 2), 26 + 8 * c_(t, .4, 2)), side=2.5 * c_(t, .3),
              flap=(.020 * c_(t, .30, 2), .050 * c_(t, .40)), push=(.012 * c_(t, .72), .012 * c_(t, .22), .012 * c_(t, .22), .012 * c_(t, .72)))
 def cattle_gait(name):
-    if name == 'walk': return Gait(.98, {'RL': 0., 'FL': .24, 'RR': .5, 'FR': .74}, {'F': .65, 'R': .65}, {'F': -.02, 'R': .03}, COW_WALK, cow_walk, {'F': .040, 'R': .034}, 12)
+    if name == 'walk': return Gait(.98, {'RL': 0., 'FL': .24, 'RR': .5, 'FR': .74}, {'F': .65, 'R': .65}, {'F': -.02, 'R': .03}, COW_WALK, cow_walk, {'F': .040, 'R': .034}, WALK_N)
     if name == 'pull': return Gait(.88, {'RL': 0., 'FL': .24, 'RR': .5, 'FR': .74}, {'F': .68, 'R': .69}, {'F': -.065, 'R': -.025}, COW_WALK, lambda t: cow_walk(t, 1), {'F': .036, 'R': .030}, 12)
-    if name == 'trot': return Gait(1.36, {'RL': 0., 'FR': .02, 'RR': .5, 'FL': .52}, {'F': .45, 'R': .47}, {'F': -.045, 'R': .02}, TROT_KEYS, cow_trot, {'F': .062, 'R': .052}, 12)
+    if name == 'trot': return Gait(1.36, {'RL': 0., 'FR': .02, 'RR': .5, 'FL': .52}, {'F': .45, 'R': .47}, {'F': -.045, 'R': .02}, TROT_KEYS, cow_trot, {'F': .062, 'R': .052}, RUN_N)
 
 
 CALM_COW = dict(FL=(.03, 0, 0, 0), FR=(-.04, 0, 0, 0), RL=(-.06, 0, 0, 0), RR=(.05, 0, 0, 0), z=-.006, neck=0, head=0, arch=2)
@@ -262,17 +264,17 @@ def small_moves(kind):
     else: stand = [dict(p, tail=min(p['tail'], 8)) for p in stand]
     graze = [dict(p, **down, neck=p['neck'] + 15, head=p['head'] - 4, tail=(p['tail'] if sheep else p['tail'] + 50)) for p in GRAZE[:5]]; graze += [blend(stand[0], graze[0], .30), blend(stand[0], graze[0], .68)]
     def walk(t): b = walk_body(t, neck=-3 - low, nod=.9); return dict(b, tail=2 if sheep else 58, ears=(4 + 7 * c_(t, .2, 2), 4 + 7 * c_(t, .25, 2)))
-    def run(t): b = run_body(t); return dict(b, z=b['z'] + .012 * c_(t, .325, 2), neck=b['neck'] + 12, tail=30 + 10 * c_(t, .1, 2) if sheep else 104, ears=(18 + 22 * c_(t, .2), 18 + 22 * c_(t, .2)))
-    M = dict(stand=stand, graze=graze); W_ = Gait(.94, {'RL': 0., 'FL': .23, 'RR': .5, 'FR': .73}, {'F': .63, 'R': .64}, {'F': -.025, 'R': .025}, WALK_KEYS, walk, {'F': .050, 'R': .045}, 12); R_ = Gait(2.25, RUN_LAND, {'F': .24, 'R': .25}, {'F': -.060, 'R': .0}, RUN_KEYS, run, {'F': .10, 'R': .10}, 12)
+    def run(t): b = run_body(t); return dict(b, neck=b['neck'] + 12, tail=30 + 10 * c_(t, .1, 2) if sheep else 104, ears=(18 + 22 * c_(t, .2), 18 + 22 * c_(t, .2)))
+    M = dict(stand=stand, graze=graze); W_ = Gait(.94, {'RL': 0., 'FL': .23, 'RR': .5, 'FR': .73}, {'F': .63, 'R': .64}, {'F': -.025, 'R': .025}, WALK_KEYS, walk, {'F': .050, 'R': .045}, WALK_N); R_ = Gait(2.25, RUN_LAND, {'F': .24, 'R': .25}, {'F': -.060, 'R': .0}, RUN_KEYS, run, {'F': .10, 'R': .10}, RUN_N)
     for g, G_ in (('walk', W_), ('run', R_)): M[g] = [(G_, i / G_.n) for i in range(G_.n)]
     if sheep: M['die'] = ['fall%d' % i for i in range(5)]
     return M, dict(stand=STAND_PLAY, graze=GRAZE_PLAY)
 
 
-# ------------------------------------------------------------------ the blackbuck: the deer's steps, and in flight nothing but high bounds
+# ------------------------------------------------------------------ the blackbuck: the deer's steps, and its long flat run
 def buck_moves(kind):
     M = dict(stand=[dict(p, tail=p['tail'] * .5) for p in STAND], graze=[dict(p, neck=p['neck'] + 5, z=p['z'] - .02) for p in GRAZE])
-    for g, k in (('walk', 'walk'), ('leap', 'bound')): G_ = gait(kind, k); M[g] = [(G_, i / G_.n) for i in range(G_.n)]
+    for g, k in (('walk', 'walk'), ('run', 'run')): G_ = gait(kind, k); M[g] = [(G_, i / G_.n) for i in range(G_.n)]
     return M, dict(stand=STAND_PLAY, graze=GRAZE_PLAY)
 
 
@@ -288,8 +290,8 @@ def dog_moves():
     lie = [D_(), D_(side=34, neck=8, earturn=(10, -6)), D_(side=-40, neck=8, earturn=(-6, 10)), D_(neck=-38, head=-8, z=-.485), D_(neck=-38, head=-8, ears=(30, 0), z=-.485), D_(neck=-72, head=17, side=6), D_(neck=10, head=16)]
     def walk(t): b = walk_body(t, neck=-14, nod=.8); return dict(b, tail=2 + 3 * c_(t, .1, 2), swish=10 * c_(t, .2), ears=(3, 3))
     def run(t): b = run_body(t); return dict(b, neck=b['neck'] + 4, tail=-46 + 8 * c_(t, .2), swish=4 * c_(t, .3), ears=(34, 34))
-    W_ = Gait(1.02, {'RL': 0., 'FL': .20, 'RR': .5, 'FR': .70}, {'F': .60, 'R': .61}, {'F': -.025, 'R': .025}, WALK_KEYS, walk, {'F': .055, 'R': .050}, 12); R_ = Gait(2.45, RUN_LAND, {'F': .22, 'R': .23}, {'F': -.060, 'R': .0}, RUN_KEYS, run, {'F': .10, 'R': .10}, 12)
-    M = dict(stand=stand, sit=[S_(), S_(side=36, neck=-5), S_(side=-40, neck=-5), S_(jaw=(0, 8), head=8, neck=-4), S_(ears=(30, 0), tilt=8)], lie=lie, scratch=[scratching(i / 4) for i in range(4)] + [S_()]); M['walk'] = [(W_, i / 12) for i in range(12)]; M['trot'] = [(R_, i / 12) for i in range(12)]
+    W_ = Gait(1.02, {'RL': 0., 'FL': .20, 'RR': .5, 'FR': .70}, {'F': .60, 'R': .61}, {'F': -.025, 'R': .025}, WALK_KEYS, walk, {'F': .055, 'R': .050}, WALK_N); R_ = Gait(2.45, RUN_LAND, {'F': .22, 'R': .23}, {'F': -.060, 'R': .0}, RUN_KEYS, run, {'F': .10, 'R': .10}, RUN_N)
+    M = dict(stand=stand, sit=[S_(), S_(side=36, neck=-5), S_(side=-40, neck=-5), S_(jaw=(0, 8), head=8, neck=-4), S_(ears=(30, 0), tilt=8)], lie=lie, scratch=[scratching(i / 4) for i in range(4)] + [S_()]); M['walk'] = [(W_, i / WALK_N) for i in range(WALK_N)]; M['trot'] = [(R_, i / RUN_N) for i in range(RUN_N)]
     return M, dict(stand=(0, 0, 0, 7, 0, 7, 0, 0, 0, 0, 8, 9, 10, 9, 8, 9,  0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0,  0, 4, 5, 6, 6, 6, 6, 6, 6, 6, 5, 4, 0, 0, 0, 0), sit=(0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 4, 0, 4, 0, 0, 0,  0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 2, 2, 2, 2, 0),
                    lie=(0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 6, 6, 6, 0,  0, 0, 2, 2, 2, 2, 2, 0, 0, 0, 3, 3, 3, 3, 3, 0,  0, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 0,  0, 3, 5, 5, 5, 5, 3, 4, 3, 4, 3, 3, 5, 5, 3, 0), scratch=(4, 4, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 4, 4))
 
@@ -304,8 +306,8 @@ def langur_moves():
     sit = [M_(), M_(side=36), M_(side=72, neck=-42), M_(side=-36), M_(side=-70, neck=-42), M_(FR=[92, -6, 108, 108, 110], head=-4), M_(FR=EATS, head=-6, neck=-50), M_(FR=[92, 8, 144, 158, 172], head=-2), M_(FL=[80, -28, 92, 110, 130], side=26, tilt=8, neck=-52), M_(FL=[80, -40, 70, 96, 120], side=26, tilt=8, neck=-52), M_(neck=-70, head=-26), M_(neck=-34, head=24)]
     def walk(t): b = walk_body(t, neck=-24, nod=.5); return dict(b, tail=0, swish=5 * c_(t, .2), ears=(0, 0), z=b['z'] - .015)
     def run(t): b = run_body(t); return dict(b, neck=b['neck'] - 4, tail=-12 + 12 * c_(t, .2), swish=0, ears=(0, 0))
-    W_ = Gait(.98, {'RL': 0., 'FL': .24, 'RR': .5, 'FR': .74}, {'F': .62, 'R': .63}, {'F': -.025, 'R': .025}, WALK_KEYS, walk, {'F': .050, 'R': .045}, 12); R_ = Gait(2.20, RUN_LAND, {'F': .24, 'R': .25}, {'F': -.060, 'R': .0}, RUN_KEYS, run, {'F': .10, 'R': .10}, 12)
-    M = dict(sit=sit, stand=stand); M['walk'] = [(W_, i / 12) for i in range(12)]; M['trot'] = [(R_, i / 12) for i in range(12)]
+    W_ = Gait(.98, {'RL': 0., 'FL': .24, 'RR': .5, 'FR': .74}, {'F': .62, 'R': .63}, {'F': -.025, 'R': .025}, WALK_KEYS, walk, {'F': .050, 'R': .045}, WALK_N); R_ = Gait(2.20, RUN_LAND, {'F': .24, 'R': .25}, {'F': -.060, 'R': .0}, RUN_KEYS, run, {'F': .10, 'R': .10}, RUN_N)
+    M = dict(sit=sit, stand=stand); M['walk'] = [(W_, i / WALK_N) for i in range(WALK_N)]; M['trot'] = [(R_, i / RUN_N) for i in range(RUN_N)]
     return M, dict(sit=(0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 1, 0, 0, 0, 0, 0,  0, 5, 6, 6, 7, 6, 7, 6, 6, 7, 6, 7, 5, 0, 0, 0,  0, 0, 3, 4, 4, 4, 4, 4, 3, 0, 0, 11, 11, 11, 0, 0,  0, 8, 9, 8, 9, 8, 9, 8, 9, 0, 0, 0, 0, 1, 1, 0,  0, 0, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 0, 0, 0),
                    stand=(0, 0, 0, 1, 2, 3, 3, 3, 3, 2, 1, 0, 0, 0, 0, 0,  0, 0, 4, 5, 6, 6, 6, 6, 5, 4, 0, 0, 0, 0, 0, 0))
 
@@ -319,5 +321,5 @@ def moves(kind):
     if kind == 'buffalo': return dict(lie=RIVER), dict(lie=RIVER_PLAY)
     if kind[:2] in ('co', 'ox'): return cattle_moves(kind)
     M = dict(stand=STAND, graze=GRAZE, alert=ALERT)
-    for g in ('walk', 'run', 'bound'): G_ = gait(kind, g); M[g] = [(G_, i / G_.n) for i in range(G_.n)]
+    for g in ('walk', 'run'): G_ = gait(kind, g); M[g] = [(G_, i / G_.n) for i in range(G_.n)]
     M['die'] = ['fall%d' % i for i in range(5)]; return M, dict(stand=STAND_PLAY, graze=GRAZE_PLAY, alert=ALERT_PLAY)

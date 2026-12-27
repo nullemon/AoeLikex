@@ -11,11 +11,13 @@ import { NEW_HALL } from '../data.js';
 // The enemy measures himself against the player, so that a slow hand can come back and a strong one finds a real fight:
 // rest: seconds of quiet before the first attack; gap: between two; men: in an attack at the least, part: and for each soldier of the player, more: for each attack before it, most: never more
 // camp: the guard of the first camp for each soldier the player has when the war begins (the next ones are stronger, STRONG); least: at the least
+// gift: so many times GIFT.
+// A battle may name other figures for one level: village: { hard: { war: { gap: 210 } } }
 const PLAN = { easy: { rest: 280, gap: 250, men: 3, part: 0.1, more: 0.25, most: 14, camp: 0.15, least: 5 }, standard: { rest: 240, gap: 210, men: 5, part: 0.15, more: 0.4, most: 26, camp: 0.22, least: 7 }, hard: { rest: 180, gap: 170, men: 6, part: 0.22, more: 0.5, most: 32, camp: 0.32, least: 10 } };
 const STRONG = [1, 1.35, 1.7], WALLS = [1.5, 2, 2.6]; // guard and strength of the main house: near camp, far camp, main camp
 const LONG = 2880, ARMIES = 5, BREAK = 240; // when all camps have fallen before minute 48, the next army of his comes after four minutes of quiet and pitches two more; five armies at the most, each a third stronger than the first
 const NAMES = ['the near camp', 'the far camp', 'the third camp'], GIFT = { food: 500, wood: 500, stone: 150, iron: 250 };
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), plan = (g) => PLAN[g.difficulty] || PLAN.standard, big = (s) => s[0].toUpperCase() + s.slice(1);
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), plan = (g) => ({ ...(PLAN[g.difficulty] || PLAN.standard), ...((((g.mission || {}).village || {})[g.difficulty] || {}).war) }), big = (s) => s[0].toUpperCase() + s.slice(1);
 const ping = (g, at) => g.events.push({ type: 'land', x: at.x, y: at.y });
 const lords = (g) => (g.task.leaders || []).filter((l) => !l.soft && !l.away);
 const here = (g, l) => { const u = g.byId.get(l.id); return u && !u.dead && !u.fled ? u : null; };
@@ -45,7 +47,7 @@ export function goOn(g, V, title, won, K = {}) {
   for (const u of g.active) if (u.owner === 1 && u.kind === 'unit' && !u.dead && !u.fled && !u.base) { // whoever is left of him goes back to the nearest camp, without fighting on the way
     if (u.type === 'villager' || u.def.boat || u.def.passive) continue; const C = S.camps.reduce((b, c) => (!b || far(c.at, u) < far(b.at, u) ? c : b), null); u.order = null; u.path = null; delete u.post; u.called = 0; if (u.def.hero && C) { u.base = C.base; u.post = { x: C.at.x, y: C.at.y }; } if (C) g.cmdMove([u], C.at.x + (u.id % 9) - 4, C.at.y + (u.id % 6), false);
   }
-  unbar(g, h, S); toHall(g); for (const r in GIFT) g.players[0].res[r] += Math.round(GIFT[r] * (won ? 1 : 0.7)); // so that nobody stands there without a way to go on
+  unbar(g, h, S); toHall(g); for (const r in GIFT) g.players[0].res[r] += Math.round(GIFT[r] * (won ? 1 : 0.7) * (P.gift || 1)); // so that nobody stands there without a way to go on
   if (won) say(g, `${news(why, title)}The field is yours, and the first battle is won! But the enemy falls back to his camps and will come again.`);
   else say(g, `${title}. But the war is not lost: the fight goes on.`, true);
   say(g, S.all ? `He holds ${S.all === 1 ? 'one camp' : `${S.all} camps`} in this country. Break the main house of every camp. His next attack comes in ${clock(P.rest)}: build and train now.` : `In ${clock(P.rest)} he attacks. Build and train soldiers, and drive all of them off.`, false, S.camps[0] && S.camps[0].at);
