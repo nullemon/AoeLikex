@@ -543,13 +543,13 @@ export class UI {
       if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of > 0 ? `Follows ${PLAYERS[e.of].name}` : 'Stray');
       else if (e.kind === 'node') html += stat('left', `${Math.ceil(e.amount)} ${(RES_LABEL[e.res] || e.res).toLowerCase()} left`);
       else {
-        const more = bld && e.owner === 0 ? g.aid(e) : 0;
+        const more = bld && e.owner === 0 ? g.aid(e) - (e.quit === undefined ? 0 : volleyOf(e.type, its)) : 0; // a burning tower has been left by its own archers
         now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
         html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` ; // armour of a building that strikes nobody, and who is inside, stand beside its health: a line less, so that its description has room
         const digits = `${Math.ceil(e.hp)} / ${e.maxHp}`, inside = e.owner === 0 && d.room && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '', beside = foe ? '' : inside || (bld && !d.atk && d.armor && !d.sacred ? num('Armour', armorOf(e.type, its)) : '');
         if (beside) now.health = digits;
         if (!foe) html += beside ? `<div class="side nums"><div class="stat health"><span data-v="health"></span><span class="word"> health</span></div>${beside}</div>` : stat('health', digits + ' health');
-        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : range(g.players[e.owner], d)) : '') + `</div>`;
+        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk && (!bld || g.bows(e)) ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : range(g.players[e.owner], d)) : '') + `</div>`;
         if (e.kind === 'unit') {
           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${resWord(e.carry.res)}`);
         } else if (!e.built) { const n = e.owner === 0 ? g.workers(e) : 0; html += stat('extra', n ? `Built in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}` : e.owner === 0 ? `${Math.floor(e.progress * 100)}% built. No worker.` : `Being built: ${Math.floor(e.progress * 100)}%`); }

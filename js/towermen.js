@@ -57,7 +57,8 @@ export class TowerMen {
   draw(R, ctx, game, e, f) {
     const age = this.ageOf(e), m = this.m && this.m.ages[age];
     if (!m || !f || !game) return;
-    const n = Math.min(m.stand.length, volleyOf(e.type, game.players[e.owner].age)), s = this.watch(game, e, n), bad = f.file ? 0 : this.harm(e);
+    const all = volleyOf(e.type, game.players[e.owner].age), down = e.quit === undefined ? 0 : Math.floor((game.time - e.quit) / 0.7), n = Math.min(m.stand.length, Math.max(all - down, game.bows(e))); if (n < 1) return; // one after the other they come down from a tower that burns badly
+    const s = this.watch(game, e, n), bad = f.file ? 0 : this.harm(e);
     for (const k of m.order) {
       if (k >= n || (bad === 2 && GONE[age] === k)) continue;
       R.blit(ctx, this.man(e.owner, age, bad, k, s.dir[k] * m.count + this.pose(game, e, k, s.near)), e.sx, e.sy);

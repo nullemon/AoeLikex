@@ -22,7 +22,7 @@ import * as room from './room.js';
 
 const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
 const CELL = 3; // spatial hash cell size in tiles
-const QUEUE_MAX = 8;
+const QUEUE_MAX = 8, FIRE = 1 / 3, MENDED = 0.5; // below this part of its strength a tower is left by its archers, above that they go up again
 const SOLID = new Set(['well', 'cart', 'pillar', 'pavilion_g']); // the sights of js/flora.js that stand in the way
 
 // which tree pictures a forest is made of: sal (0, 4), neem (9), ashoka (13), palmyra palm (2), mango (3). Never banyan, pipal or khejri: nobody cuts those (js/flora.js, sacred)
@@ -479,7 +479,7 @@ export class Game {
   shelterFor(u, going = null, far = 1e9) {
     let best = null, bd = 1e9;
     for (const b of this.active) {
-      if (b.owner !== u.owner || b.def.boat || !this.shelters(b) || (b.guests ? b.guests.length : 0) + ((going && going.get(b.id)) || 0) >= b.def.room) continue;
+      if (b.owner !== u.owner || b.def.boat || b.quit !== undefined || !this.shelters(b) || (b.guests ? b.guests.length : 0) + ((going && going.get(b.id)) || 0) >= b.def.room) continue;
       const d = this.dist(u, b); if (d < far && d + (b.def.atk ? 0 : 4) < bd) { bd = d + (b.def.atk ? 0 : 4); best = b; }
     }
     return best;
@@ -493,7 +493,7 @@ export class Game {
       const at = this.walksIn(u) && (b || this.shelterFor(u, going)); if (!at) continue;
       going.set(at.id, (going.get(at.id) || 0) + 1); n++;
       let was = bell ? u.order : null; if (was && !['gather', 'return', 'build'].includes(was.t)) was = null;
-      u.order = { t: 'enter', id: at.id, then: was }; if (bell) u.order.bell = 1; u.path = null;
+      u.order = { t: 'enter', id: at.id, then: was }; if (bell) u.order.bell = 1; if (b) u.order.dare = 1; u.path = null;
     }
     return n;
   }
@@ -541,6 +541,7 @@ export class Game {
   doEnter(u, o, dt) {
     const b = this.byId.get(o.id);
     if (!b || !this.shelters(b) || b.owner !== u.owner) { u.order = o.then || null; u.path = null; return; }
+    if (b.quit !== undefined && !o.dare) { const c = this.shelterFor(u, null, 25); u.path = null; if (c) o.id = c.id; else u.order = o.then || null; return; } // it burns: only who was sent to this very tower goes in
     if ((b.guests ? b.guests.length : 0) >= b.def.room) { // full: the next one, or he waits beside it
       const c = this.shelterFor(u, null, 25); u.path = null;
       if (c) { o.id = c.id; return; }
@@ -557,6 +558,16 @@ export class Game {
     u.housed = true; u.order = null; u.path = null; u.swing = null; if (o.then) u.then = o.then; if (o.bell) u.bell = 1;
     (b.guests = b.guests || []).push(u);
   }
+  // A tower that burns badly is left by its own archers and by whoever is inside. They go up again once it is mended to half. Who is sent in after that by the player's own order stays, and shoots.
+  leaveFire(b) {
+    const part = b.hp / b.maxHp;
+    if (b.quit === undefined ? part >= FIRE : part <= MENDED) return;
+    if (b.quit !== undefined) { delete b.quit; return; }
+    b.quit = this.time; if (b.guests && b.guests.length) this.cmdOut(b);
+    if (b.owner === 0 && !(this.time < this.fireSaid)) { this.fireSaid = this.time + 150; this.events.push({ type: 'say', text: 'The archers come down from the burning tower. Mend it, and they go up again.', x: b.x, y: b.y }); }
+  }
+  // How many shoot from this building now.
+  bows(b) { return (b.quit === undefined ? volleyOf(b.type, this.players[b.owner].age) : 0) + this.aid(b); }
   // How many more arrows those inside add: one for each archer, one for every three others.
   aid(b) {
     if (!b.guests || !b.guests.length) return 0;
@@ -1127,6 +1138,7 @@ export class Game {
     if (b.def.sacred) { this.guard(b, dt); return; }
     if (!this.mission) { if (b.def.door) beam(this, b); else quench(this, b, dt); }
     if (b.guests) for (const u of b.guests) if (u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt);
+    if (b.type === 'tower') this.leaveFire(b);
     if (b.queue.length) {
       const q = b.queue[0], def = queued(q.type), p = this.players[b.owner];
       if (q.t < def.time) q.t += UNITS[q.type] && q.type !== 'villager' ? dt * drill(p) : dt;
@@ -1143,7 +1155,7 @@ export class Game {
     else if (b.def.atk) {
       b.cooldown -= dt;
       if (b.cooldown <= 0) {
-        const age = this.players[b.owner].age, far = reachOf(b.type, age) + slits(this.players[b.owner], b.type) + b.size / 2, n = volleyOf(b.type, age) + this.aid(b), foes = this.foesOf(b, far, n);
+        const age = this.players[b.owner].age, far = reachOf(b.type, age) + slits(this.players[b.owner], b.type) + b.size / 2, n = this.bows(b), foes = n ? this.foesOf(b, far, n) : [];
         if (foes.length) {
           foes.forEach((t, k) => this.shoot(b, t, b.def, k * 0.16, k));
           b.cooldown = b.def.cooldown;
