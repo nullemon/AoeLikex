@@ -833,3 +833,7 @@ mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/doc
 mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_r > render-out/dockwet/dock_r.log 2>&1
 mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a3_l > render-out/dockwet/dock_a3_l.log 2>&1
 mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a4 > render-out/dockwet/dock_a4.log 2>&1
+mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dockstate.py render-out/dock hurt:dock_a2_u > render-out/dock/dock_a2_u_hurt.log 2>&1
+mkdir -p render-out/dockwet && AGAIN=2 python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a4_r > render-out/dockwet/dock_a4_r.log 2>&1
+mkdir -p render-out/dockwet && AGAIN=2 python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a2_r > render-out/dockwet/dock_a2_r.log 2>&1
+mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dockstate.py render-out/dock hurt:dock_a4_u > render-out/dock/dock_a4_u_hurt.log 2>&1

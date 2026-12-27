@@ -580,3 +580,7 @@ mkdir -p render-out/dock && python3 tools/blender/dockstate.py render-out/dock h
 mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_l > render-out/dockwet/dock_l.log 2>&1
 mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a2 > render-out/dockwet/dock_a2.log 2>&1
 mkdir -p render-out/dockwet && python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a4_l > render-out/dockwet/dock_a4_l.log 2>&1
+mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dockstate.py render-out/dock hurt:dock_a4_r > render-out/dock/dock_a4_r_hurt.log 2>&1
+mkdir -p render-out/dock && AGAIN=2 python3 tools/blender/dockstate.py render-out/dock hurt:dock_a2_r > render-out/dock/dock_a2_r_hurt.log 2>&1
+mkdir -p render-out/dockwet && AGAIN=2 python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a3_u > render-out/dockwet/dock_a3_u.log 2>&1
+mkdir -p render-out/dockwet && AGAIN=2 python3 tools/blender/dockstate.py render-out/dockwet wet:dock_a3_r > render-out/dockwet/dock_a3_r.log 2>&1
