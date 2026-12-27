@@ -1,9 +1,22 @@
 # NOT GOOD as it is: on the Intel graphics the town is 2 to 3 times as fast when the view stands (44 and 69 pictures a second, before 21 and 22), but zooming now hangs for 0.8 to 1.3 seconds at a time. How it looks is not yet judged.
-**On NVIDIA `after` is slower than `before` in every row of pictures a second, far more than 5%: standing town 88 and 62 (before 101 and 107), zooming without pause 47 and 42 (before 114 and 118), battle standing 48 and 43 (before 58 and 62).** With `draw=old` the same version is as fast as before or faster on NVIDIA (135 standing, 122 zooming). This is online now.
+**On NVIDIA `after` is slower than `before` in every row of pictures a second, far more than 5%: standing town 88 and 62 (before 101 and 107), zooming without pause 47 and 42 (before 114 and 118), battle standing 48 and 43 (before 58 and 62).** With `draw=old` the same version is as fast as before or faster on NVIDIA (135 standing, 122 zooming). (Since then the drawing was changed: version 63, 21aa84a. It is measured in `smooth-big.md`.)
 
-Interim report, 27 December 2026, 17:40. Chrome on both cards is complete. Still to come: Firefox, rain, memory, the look for faults.
+Final report, 27 December 2026, 18:25. It is about e7a045e; the drawing of version 63 is not in these numbers.
+
+**Firefox** (its own choice of card, it names Intel): mixed. Town standing slower (37 and 30 before, 22 and 27 after), scrolling 17 and 27 before, 26 and 31 after, battle standing faster (16 and 12 before, 25 and 20 after). A click shows its mark after 0.74 and 0.89 seconds before, 0.52 after: slow either way.
+**Heavy rain in the town, Chrome:** Intel standing 6 before, 26 after; zooming 4.5 before, 9.6 after. NVIDIA standing 56 before, 46 after (slower); zooming 43 before, 49 after.
+**Memory after 3 minutes of zooming and scrolling:** no harm on Intel (graphics process 2,596 MB before, 2,503 MB after; page 1,058 and 1,164 MB). On NVIDIA about 280 MB more in the graphics process (1,729 and 2,010 MB; page 1,123 and 1,267 MB).
+**Page errors:** none in any run, Chrome and Firefox. In Firefox js/groundfill.js is loaded as a worker.
 
 **What it points to:** the way without the kept pictures (`draw=old`) is the best on NVIDIA in nearly every row, and the kept pictures help only the Intel graphics. If the new way were used only where the graphics are weak, NVIDIA would lose nothing. That is a conclusion from the numbers, it was not tried.
+
+## Not measured, and what to be careful with
+
+- d) of the entry, the look for faults at five zooms (outlines, ships, men in the court, puddles, hills at Haldighati): not done.
+- Firefox on the NVIDIA card: not measured, it would need a change in the Windows settings.
+- Rain and memory: one round each only.
+- The round `draw=old` in Firefox was disturbed by a large download of mine: take it as rough.
+- Whether every single zoom hangs on Intel or only some was not taken apart; version 63 came first.
 
 ## How it was measured
 
@@ -101,3 +114,65 @@ Interim report, 27 December 2026, 17:40. Chrome on both cards is complete. Still
 - after1 17:22:06 load 3 Online 65% weak false false workers 2 errors 0 foreign [0,0,0,0,0,0,0,0,0,0]
 - after2 17:25:16 load 4 Online 68% weak false false workers 2 errors 0 foreign [0,0,0,0,0,0,0,0,0,0]
 - old 17:32:22 load 10 Online 72% weak false false workers 2 errors 0 foreign [0,0,0,0,0,0,0,0,0,0]
+
+## firefox_own : ANGLE (Intel, Intel(R) Arc(TM) A750 Graphics Direct3D11 vs_5_0 ps_5_0), or similar
+
+| town | before 1 | before 2 | after 1 | after 2 | after, draw=old |
+|---|---|---|---|---|---|
+| standing: pictures/s | 36.5 | 30.4 | 22.4 | 27.2 | 35.1 |
+| standing: slowest 5 %, pictures/s | 25 | 23.2 | 17.4 | 18.9 | 24.8 |
+| standing: longest, ms | 52 | 49 | 66 | 62 | 47 |
+| scrolling: pictures/s | 16.5 | 27.1 | 25.8 | 31.4 | 18.1 |
+| scrolling: slowest 5 %, pictures/s | 9.5 | 16.3 | 16.8 | 15.3 | 9.7 |
+| scrolling: longest, ms | 126 | 96 | 73 | 89 | 132 |
+| zooming without pause: pictures/s | 17.6 | 18.2 | 17.4 | 15 | 17.3 |
+| zooming without pause: slowest 5 %, pictures/s | 7 | 7.4 | 4.8 | 6.1 | 5.8 |
+| zooming without pause: longest, ms | 243 | 218 | 313 | 189 | 236 |
+| zooming without pause: longest in the second after a zoom, ms | 243 | 218 | 257 | 189 | 236 |
+| zooming, 2 s rest: pictures/s | 25.6 | 23.5 | 26 | 25.8 | 25.7 |
+| zooming, 2 s rest: slowest 5 %, pictures/s | 13.2 | 13 | 6.6 | 6.7 | 14.4 |
+| zooming, 2 s rest: longest, ms | 113 | 126 | 194 | 241 | 106 |
+| zooming, 2 s rest: longest in the second after a zoom, ms | 99 | 120 | 177 | 241 | 106 |
+
+| battle | before 1 | before 2 | after 1 | after 2 | after, draw=old |
+|---|---|---|---|---|---|
+| standing: pictures/s | 16.4 | 12.2 | 24.7 | 20.3 | 16.9 |
+| standing: slowest 5 %, pictures/s | 10.6 | 9 | 14.5 | 12.9 | 9.8 |
+| standing: longest, ms | 182 | 216 | 218 | 216 | 146 |
+| scrolling: pictures/s | 14.6 | 11.6 | 16.8 | 14.9 | 15.6 |
+| scrolling: slowest 5 %, pictures/s | 9.3 | 7.1 | 10.2 | 9.6 | 10.7 |
+| scrolling: longest, ms | 213 | 253 | 199 | 240 | 127 |
+| zooming without pause: pictures/s | 11.5 | 9.8 | 10.5 | 10 | 16.1 |
+| zooming without pause: slowest 5 %, pictures/s | 5 | 5.9 | 4.3 | 4 | 7.1 |
+| zooming without pause: longest, ms | 273 | 322 | 318 | 293 | 216 |
+| zooming without pause: longest in the second after a zoom, ms | 273 | 322 | 318 | 293 | 216 |
+| zooming, 2 s rest: pictures/s | 12.1 | 9.6 | 12.6 | 12.5 | 16.4 |
+| zooming, 2 s rest: slowest 5 %, pictures/s | 4.4 | 4.3 | 5 | 4.9 | 6.8 |
+| zooming, 2 s rest: longest, ms | 320 | 349 | 231 | 298 | 211 |
+| zooming, 2 s rest: longest in the second after a zoom, ms | 218 | 349 | 231 | 298 | 156 |
+| click: middle / longest ms | 743 / 1542 (20) | 892 / 1448 (20) | 515 / 918 (20) | 518 / 896 (20) | 612 / 1245 (20) |
+
+- before1 17:35:35 load 14 Online 73% weak false false workers 0 errors 0 foreign [0,0,0,0,0,0,0,0,0,0]
+- before2 17:47:13 load 24 Online 79% weak false false workers 0 errors 0 foreign [0,0,0,0,0,0,0,0,0,0]
+- after1 17:39:34 load 13 Online 75% weak true false workers 2 errors 0 foreign [0,0,0,0,0,0,0,0,0,0]
+- after2 17:43:23 load 21 Online 77% weak false false workers 2 errors 0 foreign [0,0,0,0,0,0,0,0,0,0]
+- old 17:51:21 load 24 Online 83% weak false false workers 2 errors 0 foreign [0,0,0,0,0,0,0,0,0,0]
+
+
+## Heavy rain in the town
+
+| | standing, pictures/s | slowest 5 % | longest ms | zooming, pictures/s | slowest 5 % | longest ms |
+|---|---|---|---|---|---|---|
+| intel, before | 6.1 | 2.7 | 381 | 4.5 | 2.3 | 477 |
+| intel, after | 25.8 | 5.4 | 454 | 9.6 | 3.2 | 410 |
+| nvidia, before | 56.1 | 34.2 | 51 | 43 | 24.8 | 74 |
+| nvidia, after | 46.3 | 25.4 | 144 | 48.7 | 30 | 44 |
+
+## Memory, MB, at the start and after 3 minutes of zooming and scrolling
+
+| | page | graphics process | on the card | shared with the card |
+|---|---|---|---|---|
+| intel, before | 944, then 1058 | 1498, then 2596 | 0, then 0 | 1269, then 2334 |
+| intel, after | 1005, then 1164 | 1517, then 2503 | 0, then 0 | 1163, then 1938 |
+| nvidia, before | 928, then 1123 | 1191, then 1729 | 684, then 1140 | 75, then 91 |
+| nvidia, after | 1097, then 1267 | 1300, then 2010 | 852, then 1311 | 76, then 105 |
