@@ -34,7 +34,7 @@ Medium, unless something else is said. "Mouse" is `tools/tests/hand/slow.cjs`: t
 
 | | Before | Now |
 |---|---|---|
-| Mouse, Medium | 1 of 7 (older bases) | **3 of 3**, 15:10 to 16:03 |
+| Mouse, Medium | 0 of 5 (older base); 1 of 3 with a first try of this cure | **3 of 3**, 15:10 to 16:03 |
 | Slow hand (village.mjs), Medium | not measured | 3 of 3 |
 | Good plan, Medium | | 6 of 6, 14:03 to 14:25 |
 | Good plan, Easy | | 2 of 2 |
@@ -43,3 +43,5 @@ Medium, unless something else is said. "Mouse" is `tools/tests/hand/slow.cjs`: t
 | Everybody at once, Medium | | 0 of 2 |
 
 Not touched: on Hard the good plan is beaten twice already at 3:55 and 4:32. On Easy everybody at once wins (14:04 to 14:20). Both are the same without the patch.
+
+**Afterwards, base fe498c6f: `salher_village.patch`, one line.** The early defeats on Hard had one cause. The ground meant for the town is too far away for the village kit, so a place was looked for, and on four of five seeds that was three steps from the enemy's tents (town 64, 69; guards 66, 67). The town shot at the guards, and that began the battle at 1:59, while the panel still promised 2:30 of peace. Now the village has a fixed place, the one it had by luck on Easy and Medium. Hard, good plan: 5 of 6 (12:22 to 13:18; before 1 of 4). Medium 2 of 2, Easy 1 of 1, no orders on Hard lost. I looked at all battles with a village: in no other does the town stand within 14 steps of an enemy.
