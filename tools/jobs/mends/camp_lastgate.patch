@@ -1,0 +1,31 @@
+diff --git a/js/missions/hammir.js b/js/missions/hammir.js
+index a0cf968f..5006fcc3 100644
+--- a/js/missions/hammir.js
++++ b/js/missions/hammir.js
+@@ -437,7 +437,7 @@ export const FORT4 = { rim: RIM4, within: within4, gate: GATE4, door: [54, 42],
+ 
+ export const lastgate = {
+   names: NAMES, flags: FLAGS, weather: 'fair', folk: true, nobuild: true, notrain: true,
+-  village: { hall: 'own', folk: [], guard: 0.6, keep: ['stonethrower', 'mongolguest'], most: 95, foe: 'Sultan Alauddin Khalji', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['rajput'] } },
++  village: { camp: { guard: 24, at: [40, 100], king: ['alauddin'], men: ['spearman', 'archer'], name: 'the camp of Sultan Alauddin Khalji' }, hall: 'own', folk: [], guard: 0.6, keep: ['stonethrower', 'mongolguest'], most: 95, foe: 'Sultan Alauddin Khalji', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['rajput'] } },
+   storm: (g) => { const T = g.task || {}; return T.rainAt ? Math.max(0, Math.min(1, (g.time - T.rainAt + 40) / 45)) : 0; },
+   land: ran.with({ woods: 'hills', wells: 0, starts: [[58.4, 49.4], [47.2, 80.8]], sights: [['pavilion_g', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 47.6], ['cart', 14.2, 54.6], ['haystack', 7.5, 47.5], ['haystack', 52.5, 78.5], ...TANKS4] }),
+   story: '<b>Hammir Dev Chauhan</b> still held the rock. The Sultan himself had come. His tents stood on the hill of Ran, and only a gorge lay between him and the wall. His men were filling it with bags of sand, one upon another. The king’s men had burnt the ramp, and the Sultan’s men had begun again. Inside, little grain was left. Two of the king’s generals talked too kindly of the Sultan’s camp. The king had offered to bring his guests to a safe place. Muhammad Shah refused. He ate what the king ate. Hold until the great rains come.',
+@@ -468,7 +468,7 @@ export const lastgate = {
+ 
+   judge(g) {
+     const T = g.task, H = hero(g, 'hammira', 'Hammir Dev Chauhan'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g); const M = mine(g, 0, 'muhammadshah')[0];
+-    const own = soldiers(g, 0), arms = own.filter((u) => !u.mine), out = arms.filter((u) => !within4(u)), all = mine(g, 1), foes = soldiers(g, 1), gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && !b.dead), last = T.burnt >= 3, rain = T.rainAt && g.time >= T.rainAt;
++    const own = soldiers(g, 0), arms = own.filter((u) => !u.mine), out = arms.filter((u) => !within4(u)), all = mine(g, 1), foes = soldiers(g, 1), gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && b.owner === 0 && !b.dead), last = T.burnt >= 3, rain = T.rainAt && g.time >= T.rainAt;
+     if (T.grain > 0) heal(g, arms, foes, dt, within4); else for (const u of arms) if (!u.def.hero && u.hp > u.maxHp * 0.4) u.hp -= u.maxHp * 0.0022 * dt; // hunger
+     for (const u of own) if (u.mine) { if (u.def !== own3()) u.def = own3(); u.x = u.post.x; u.y = u.post.y; } // the crowd does not push it away
+     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'The ramp grows towards the western tower. Slow it with stones. When it is near, send men there to burn it.'); ping(g, TOP); }
+@@ -541,7 +541,7 @@ export const lastgate = {
+   },
+ 
+   tasks(g) {
+-    const T = g.task, gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && !b.dead), out = [];
++    const T = g.task, gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && b.owner === 0 && !b.dead), out = [];
+     out.push(T.blaze ? 'The ramp burns' : T.ramp >= NEAR ? { text: T.fire > 0 ? `They set the ramp on fire: ${Math.round((T.fire / LIT) * 100)}%` : `${MEN} men to the western tower: burn the ramp!`, bad: true } : `The ramp: ${Math.round(T.ramp)}%`);
+     out.push(T.rainAt ? (T.wet ? 'The great rains have come' : `Hold until the great rains: ${clock(T.rainAt - g.time)}`) : `Destroy the ramp three times: ${T.burnt} of 3`);
+     if (T.mine) out.push({ text: `3 men with oil above the tunnel: ${Math.ceil(T.mine + 48 - g.time)}`, bad: true });

@@ -1,0 +1,38 @@
+diff --git a/js/missions/pratap_sieges.js b/js/missions/pratap_sieges.js
+index be0041ed..1020513f 100644
+--- a/js/missions/pratap_sieges.js
++++ b/js/missions/pratap_sieges.js
+@@ -306,12 +306,13 @@ export const lasthunt = {
+   names: NAMES, flags: FLAGS, weather: 'haze', nobuild: true,
+   land: forest.with({ woods: 'hills', starts: [GLADES[0].at, MIDST], keep: () => true, trees: { edge: 0.2, hill: 0.16, plain: 0.03 }, grow(x, y, rnd) { return isFruit(x, y) ? 'berry' : forest.grow.call(this, x, y, rnd); } }),
+   story: 'Once more an army came for Maharana Pratap, and once more a Rajput led it: Jagannath Kachhwaha of Amber. He had three columns and good guides, and Udaipur and Gogunda were in Mughal hands. The Maharana had a camp in the hills between there and Chavand, some families who trusted him, and one skill, to be somewhere else when they came. Light the fires, gather the grain, and move before the smoke betrays the camp. If Jagannath goes home without the Maharana, nobody else will be sent. Then both towns can be free again.',
+-  hint: 'Gather food and raise men, and move the camp before its smoke is seen.',
++  hint: 'Gather, build and train soldiers first. Then move the camp before its smoke is seen.',
+ 
+   setup(g) {
+     begin(g, { at: 0, smoke: 0, patience: 1, lost: 0, moves: 0, cols: SWEEP.map((n) => ({ to: n, wait: -40, n: 0 })), said: 0, posts: HOLDS.map(() => ({ n: 0 })) });
+     g.players[1].age = 4; g.players[0].res.food = { easy: 280, hard: 320 }[g.difficulty] || 200; know(g, forest.open); pitch(g);
+-    const at = spot(...GLADES[0].at); for (const u of put(g, 'villager', 0, at.x - 1, at.y - 3, 5, 5)) u.fled = true;
++    const at = spot(...GLADES[0].at); for (const u of put(g, 'villager', 0, at.x - 1, at.y - 3, 5, 5)) u.fled = u.family = true;
++  village: { hall: false, at: [35, 63], guard: 1, most: 80, folk: [], gift: 1, comes: 'The three columns set out', near: 'The Bhils on the hilltops have seen dust. One minute more.', here: 'Three columns are in the hills. From now on every fire can be seen.', raises: { camp: ['villager', 'bhil', 'mewarhorse'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['mewarhorse', 'rajput'] }, camp: { guard: 18, at: [44, -8], king: ['jagannath'], name: 'the camp of Jagannath Kachhwaha' } },
+     for (const u of put(g, 'pratap', 0, at.x + 3, at.y + 1)) if (g.difficulty === 'hard') u.hp = u.maxHp = Math.round(u.maxHp * 1.25); // his few men stand looser now, and on Hard everybody goes for him
+     put(g, 'amarsingh', 0, at.x + 3, at.y + 3); put(g, 'mewarhorse', 0, at.x + 1, at.y + 4, 7, 3); put(g, 'bhil', 0, at.x - 3, at.y + 3, 6, 3);
+     SWEEP.forEach((n, k) => { const p = spot(...GLADES[n].at); for (const [type, m] of [...(k === 1 ? [['jagannath', 1]] : []), ...COLUMN]) for (const u of put(g, type, 1, p.x, p.y, type === 'jagannath' ? 1 : many(g, g.difficulty === 'hard' ? m * 0.88 : m), 3)) { u.col = k; g.task.cols[k].n++; } });
+@@ -323,7 +324,7 @@ export const lasthunt = {
+   },
+ 
+   judge(g) {
+-    const T = g.task, P = hero(g, 'pratap', 'Maharana Pratap'), foes = soldiers(g, 1), dt = g.time - (T.now ?? g.time), camp = g.byId.get(T.camp), folk = mine(g, 0, 'villager'), at = spot(...GLADES[T.at].at); T.now = g.time;
++    const T = g.task, P = hero(g, 'pratap', 'Maharana Pratap'), foes = soldiers(g, 1), dt = g.time - (T.now ?? g.time), camp = g.byId.get(T.camp), folk = mine(g, 0, 'villager').filter((u) => u.family), at = spot(...GLADES[T.at].at); T.now = g.time;
+     if (!T.said && g.time > 4) { T.said = 1; say(g, 'Gather food. Choose the camp to train Bhil archers and riders. When the enemy sees its smoke, move away.'); }
+     for (const u of folk) { // families: nobody harms them, and they know their work
+       u.fled = true;
+@@ -413,7 +414,7 @@ export const lasthunt = {
+     const T = g.task, n = +key.slice(2), camp = g.byId.get(T.camp); if (!key.startsWith('to') || !camp || T.move || T.home || !GLADES[n]) return;
+     strike(g, camp); T.camp = 0; T.at = n; T.move = g.time; T.smoke = 0; T.call = 0; T.moves++; T.fire = 0; const to = spot(...GLADES[n].at);
+     for (const c of put(g, 'supplycart', 0, camp.x, camp.y + 1, 2, 2)) c.fled = true;
+-    for (const u of [...mine(g, 0, 'supplycart'), ...mine(g, 0, 'villager')]) g.cmdMove([u], to.x + (u.id % 3) - 1, to.y + (u.id % 2), false);
++    for (const u of [...mine(g, 0, 'supplycart'), ...mine(g, 0, 'villager').filter((u) => u.family)]) g.cmdMove([u], to.x + (u.id % 3) - 1, to.y + (u.id % 2), false);
+     say(g, `The tents are packed. The families go to ${GLADES[n].name}. Ride with them.`); ping(g, to);
+   },
+ 

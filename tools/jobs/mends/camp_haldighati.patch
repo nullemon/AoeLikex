@@ -1,0 +1,13 @@
+diff --git a/js/missions/pratap.js b/js/missions/pratap.js
+index fd0ade2b..55e6c9e2 100644
+--- a/js/missions/pratap.js
++++ b/js/missions/pratap.js
+@@ -38,7 +38,7 @@ const FRESH = [
+ 
+ export const haldighati = {
+   names: NAMES, flags: FLAGS, weather: 'hot', folk: true,
+-  village: { most: 90, heed: true, foe: 'Raja Man Singh', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] }, then(g) { g.task.bodies.forEach((b, k) => { b.n = soldiers(g, 1).filter((u) => u.body === k).length; }); } },
++  village: { camp: { guard: 20, at: [26, -17], king: ['mansingh'], name: 'the camp at Molela' }, most: 90, heed: true, foe: 'Raja Man Singh', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] }, then(g) { g.task.bodies.forEach((b, k) => { b.n = soldiers(g, 1).filter((u) => u.body === k).length; }); } },
+   land: khamnor.with({ woods: 'hills', starts: [AT.Mouth, AT.Molela], soil: [1.12, 1.12, 0.52] }), // yellow as turmeric, haldi, from which the place has its name
+   story: '<b>Maharana Pratap</b> was the ruler of Mewar. Four times messengers had come from Padshah Akbar, the Mughal emperor, and four times he had refused to stand before the emperor’s throne. Now the emperor’s general Man Singh of Amber waited beyond the pass of Haldighati. He was a Rajput like the Maharana. The Maharana’s first line was led by Hakim Khan Sur, an Afghan who would not serve the Mughals. The Bhil archers waited among the rocks. Man Singh had more men. The Maharana had the first charge.',
+   hint: 'Gather, build and train soldiers first. Break their wings, then drive Raja Man Singh from the field. Keep Maharana Pratap safe.',

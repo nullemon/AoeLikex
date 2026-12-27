@@ -1,0 +1,22 @@
+diff --git a/js/missions/hammir.js b/js/missions/hammir.js
+index a0cf968f..4545a95f 100644
+--- a/js/missions/hammir.js
++++ b/js/missions/hammir.js
+@@ -154,7 +154,7 @@ const strong = {}, onHeight = (type) => (strong[type] ||= { ...UNITS[type], atk:
+ 
+ export const hinduvat = {
+   names: NAMES, flags: FLAGS, weather: 'fair', nobuild: true, notrain: true,
+-  village: { guard: 0.6, keep: ['mongolguest'], most: 90, foe: 'Ulugh Khan', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
++  village: { camp: { guard: 20, king: ['ulughkhan'], name: 'the camp of Ulugh Khan' }, guard: 0.6, keep: ['mongolguest'], most: 90, foe: 'Ulugh Khan', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
+   land: hills.with({ woods: 'hills', wells: 0, starts: [[62, 50], [6, 49]], sights: [['cart', 66.5, 47.5], ['well', 0.5, 63.5], ['cart', 1.5, 52.5], ['cart', 3.2, 54], ['haystack', 11.5, 41.5], ['haystack', -5.5, 60.5]] }),
+   story: '<b>Hammir Dev Chauhan</b> had taken in two guests. Muhammad Shah and his brother had come to him with their men. They were Mongol soldiers from far away, and they had risen against the generals of Delhi. Ulugh Khan, the Sultan’s brother, asked him as a friendly king to kill them. His ministers thought that the kingdom was worth more than a few strangers. The king said that they were his guests. So now there was war. Hold the pass of Hinduvat with them. The king’s general Bhimasimha had left the height to fight below, and he was dead.',
+   hint: 'Gather, build and train soldiers first. Stay on the height when the enemy runs away, and go down only when his army is worn out.',
+@@ -165,7 +165,7 @@ export const hinduvat = {
+     for (const [x, y] of [[-1, 43], [3, 42], [8, 42], [12, 44], [-3, 47], [-3, 51], [0, 55], [4, 56], [9, 55], [13, 52], [2, 47], [8, 47]]) calm(raise(g, 'camp', 1, O + x, O + y));
+     for (const [x, y] of [[-4, 60], [-1, 61], [3, 61], [-3, 64], [0, 66], [4, 65]]) calm(raise(g, 'house', 1, O + x, O + y));
+     for (const [x, y] of [[66, 50], [66, 54]]) calm(raise(g, 'camp', 0, O + x, O + y));
+-    put(g, 'muhammadshah', 0, PASS.x + 1, PASS.y - 1); put(g, 'virama', 0, PASS.x - 2, PASS.y + 2);
++    for (const u of [...put(g, 'muhammadshah', 0, PASS.x + 1, PASS.y - 1), ...put(g, 'virama', 0, PASS.x - 2, PASS.y + 2)]) if (g.difficulty === 'hard') u.hp = u.maxHp = Math.round(u.maxHp * 1.4); // both ride at the head when the camp is stormed
+     ranks(g, 'mongolguest', 0, PASS.x + 2, PASS.y - 5, 10, 5); ranks(g, 'spearman', 0, PASS.x - 4, PASS.y - 3, 14, 4); ranks(g, 'swordsman', 0, PASS.x - 1, PASS.y + 4, 12, 6);
+     ranks(g, 'archer', 0, NORTH.x, NORTH.y - 1, 7, 4); ranks(g, 'archer', 0, SOUTH.x, SOUTH.y - 1, 7, 4); ranks(g, 'swordsman', 0, SOUTH.x - 2, SOUTH.y + 1.5, 5, 5);
+     for (const u of [...put(g, 'ulughkhan', 1, ULUGH.x, ULUGH.y + 2), ...ranks(g, 'delhihorse', 1, ULUGH.x + 1, ULUGH.y + 4, many(g, 8), 4), ...ranks(g, 'spearman', 1, ULUGH.x + 4, ULUGH.y - 1, many(g, 10), 5), ...ranks(g, 'archer', 1, ULUGH.x - 2, ULUGH.y - 3, many(g, 8), 4)]) { u.camp = 1; u.post = { x: u.x, y: u.y }; }
