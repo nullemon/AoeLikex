@@ -34,6 +34,7 @@ export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx
 
 const OLD = typeof location !== 'undefined' && /[?&]draw=old\b/.test(location.search); // ?draw=old in the address, for comparing: no pictures kept ready (put()), no single picture while the zoom moves (rigid())
 export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
+const WIDEST = 28; // tiles from the left to the right edge of the window at the farthest zoom, a quarter of a small land, about as in the great games of this kind (the owner, 27 December: 41 were too many)
 
 const COARSE = 230; // a phone keeps no more coarse pieces of the ground than this (126 MB): a wide land has nearly 400
 const YARD = ['banana', 'banana', 'banana', 'pots', 'pots', 'woodpile', 'woodpile', 'bed', 'bed', '', '', ''], YARDS = { bed: [[-0.75, 0.12], [0.12, -0.72]], any: [[-0.12, 0.05], [0.14, -0.35]] }; // beside a house: at its left or its right corner
@@ -71,7 +72,7 @@ export class Renderer {
 
   // The land of another match can have another size.
   fit(game) {
-    this.land = game.map;
+    this.land = game.map; this.far = false;
     if (this.N === game.map.size) return;
     this.N = game.map.size;
     this.fog.width = this.fog.height = this.N + 4;
@@ -109,7 +110,7 @@ export class Renderer {
   // Farthest zoom: the land always fills the window.
   zoomMin() {
     if (!this.land) return ZOOM_MIN;
-    return Math.max(ZOOM_MIN, this.vw / (2 * this.land.W * HW), this.land.core || this.land.land.near ? this.vw / (83 * HW) : 0, // the wide land of a battle (js/bigland.js) or of an open match: 83 tiles from side to side at once, a third of a medium one
+    return Math.max(ZOOM_MIN, this.vw / (2 * this.land.W * HW), this.far ? 0 : this.vw / (WIDEST * TILE_W), // never more of the land at once (far: whoever builds a map may see more)
       (this.vh - (this.padTop || 0) - (this.padBottom || 0)) / (2 * this.land.H * HH));
   }
   // canvas (CSS px) -> world tile coordinates
@@ -144,7 +145,7 @@ export class Renderer {
     if (Math.abs(this.zoomTo / this.cam.zoom - 1) < 1e-4) this.zoomTo = null;
   }
 
-  homeZoom() { return Math.min(1.15, Math.max(0.7, this.vw / 1100)); }
+  homeZoom() { return Math.max(0.7, Math.min(1.15, this.vw / 1100), this.vw / (23 * TILE_W)); } // 20 to 23 tiles across
   // The first look at a battle: so far out that the army and the nearest goal are seen together. If the goal is too far for that, the army is seen, and the view leans towards the goal.
   opening(g, king, zoom) {
     const own = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled && (!king || Math.hypot(e.x - king.x, e.y - king.y) < 14)); if (!own.length) return;

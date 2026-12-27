@@ -163,7 +163,7 @@ export class Maker {
     this.S = S; this.id = id; this.changed = false; this.past = []; this.future = []; this.wet.clear(); this.stroke = null; this.box.classList.add('on'); document.body.dataset.trim = 1;
     const G = this.G = new Game({ ownMap: O.write(S), saved: { luck: 1 } }), map = G.map; for (const o of map.nodes) G.addNode(o.type, o.i, o.j); G.revealAll(); G.players[0].visible.fill(1); G.fogVersion = (G.fogVersion || 0) + 1; // the whole land in full daylight
      map.land.roads = S.roads; map.land.read = null; this.lives = JSON.stringify([S.sights, S.herds]); this.herds();
-    const pool = R.sprites.prepare(G); await Promise.all([pool, this.pictures(), this.woods(new Set([...new Set(map.flora.tree), O.picture('mango', 3, 3)]))]); this.raws = R.sprites.raw; groundFields(map); this.fit(); R.fit(G); R.cam.zoom = Math.max(0.75, Math.min(1, R.homeZoom())); R.zoomTo = null; R.centerOn(...(S.starts[0] || [S.N / 2, S.N / 2])); this.begun(); this.kitsOn(); this.take(this.tool); this.tell();
+    const pool = R.sprites.prepare(G); await Promise.all([pool, this.pictures(), this.woods(new Set([...new Set(map.flora.tree), O.picture('mango', 3, 3)]))]); this.raws = R.sprites.raw; groundFields(map); this.fit(); R.fit(G); R.far = true; R.cam.zoom = Math.max(0.75, Math.min(1, R.homeZoom())); R.zoomTo = null; R.centerOn(...(S.starts[0] || [S.N / 2, S.N / 2])); this.begun(); this.kitsOn(); this.take(this.tool); this.tell();
     this.last = 0; this.flushed = 0; const step = (t) => { this.raf = requestAnimationFrame(step); this.frame(t); }; R.draw(G, this.view, 1, 0); this.raf = requestAnimationFrame(step); app.cover(false);
     if (!S.starts.length) this.word('Paint the land, then set two start places under Kingdoms.');
   }

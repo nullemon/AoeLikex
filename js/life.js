@@ -140,11 +140,11 @@ export class Life {
     if (kind === 'peacock' && W.cloud > 0.65 && W.rain < 0.55) return doing === 'fan' ? 9 : 1;
     return W.rain > 0.35 && ['hen', 'cock', 'goat', 'dog', 'peahen', 'peacock', 'langur'].includes(kind) ? (doing === 'stand' || doing === 'sit' || doing === 'lie' ? 3 : doing === 'fan' ? 0.3 : 0.4) : 1;
   }
-  rest(c) { // chooses the next thing to do on the spot
-    const K = KINDS[c.kind], man = this.man && this.man[c.sheet], list = Object.entries(K.doing).filter(([k]) => !c.rider ? !(c.lazy && k === 'walk') : k === 'stand').map(([k, w]) => [k, w * this.mood(c.kind, k)]); let r = Math.random() * list.reduce((n, [, w]) => n + w, 0), what = list[0][0];
+  rest(c) { // chooses the next thing to do on the spot; a few steps only every two to four minutes (the owner, 27 December), unless somebody comes near: alarm()
+    const K = KINDS[c.kind], man = this.man && this.man[c.sheet], roams = this.t > (c.stay ??= this.t + any(5, 150)), list = Object.entries(K.doing).filter(([k]) => !c.rider ? k !== 'walk' || (roams && !c.lazy) : k === 'stand').map(([k, w]) => [k, w * this.mood(c.kind, k)]); let r = Math.random() * list.reduce((n, [, w]) => n + w, 0), what = list[0][0];
     for (const [k, w] of list) { r -= w; if (r <= 0) { what = k; break; } }
     if (what === c.an && (what === 'lie' || what === 'fan')) what = 'stand' in K.doing ? 'stand' : what;
-    if (what === 'walk') { const g = c.g, roam = g.roam || K.roam; for (let t = 0; t < 8; t++) { const a = any(0, 6.28), d = any(0.2, 1) * roam, x = g.x + Math.cos(a) * d, y = g.y + Math.sin(a) * d; if (Math.hypot(x - c.x, y - c.y) > 0.5 && this.clear(c.x, c.y, x, y) && !this.stoep(x, y, 0.5) && g.all.every((o) => o === c || Math.hypot(o.x - x, o.y - y) > K.herd)) { this.go(c, x, y, false); return; } } what = 'stand' in K.doing ? 'stand' : what; }
+    if (what === 'walk') { const g = c.g, roam = g.roam || K.roam; for (let t = 0; t < 8; t++) { const a = any(0, 6.28), d = any(0.2, 1) * roam, x = g.x + Math.cos(a) * d, y = g.y + Math.sin(a) * d; if (Math.hypot(x - c.x, y - c.y) > 0.5 && this.clear(c.x, c.y, x, y) && !this.stoep(x, y, 0.5) && g.all.every((o) => o === c || Math.hypot(o.x - x, o.y - y) > K.herd)) { c.stay = this.t + any(90, 240); this.go(c, x, y, false); return; } } what = 'stand' in K.doing ? 'stand' : what; }
     if (man && !man.anims[what]) what = 'stand';
     if (what === 'graze' && man && man.anims.drink && Math.random() < 0.6) { // by the water it drinks
       for (let d = 0; d < 8; d++) { const a = d * Math.PI / 4, x = Math.floor(c.x + Math.cos(a) * 0.7), y = Math.floor(c.y + Math.sin(a) * 0.7); if (this.map.inside(x, y) && this.map.terrain[y * this.map.size + x] === T_WATER) { this.face(c, Math.cos(a), Math.sin(a)); what = 'drink'; break; } }
@@ -306,13 +306,13 @@ export class Life {
     }
     else if (c.an === 'scratch') c.f = Math.floor(c.t * 9) % 2;
     else if (c.an === 'crow') c.f = 0;
-    else if (c.t > c.turn) { c.turn = c.t + (c.an === 'peck' ? any(0.18, 0.6) : c.an === 'graze' ? any(0.6, 2) : any(1, 3.4)); c.f = Math.floor(Math.random() * n); if (c.an === 'stand' && Math.random() < 0.12) c.dir = (c.dir + (Math.random() < 0.5 ? 1 : 7)) % 8; }
+    else if (c.t > c.turn) { c.turn = c.t + (c.an === 'peck' ? any(0.3, 1.2) : c.an === 'graze' ? any(1.5, 5) : any(3, 9)); c.f = Math.floor(Math.random() * n); if (c.an === 'stand' && Math.random() < 0.12) c.dir = (c.dir + (Math.random() < 0.5 ? 1 : 7)) % 8; }
   }
   fly(dt, seen, w, h) {
     const N = this.map.size, R = this.R; this.flock -= dt;
     const rains = this.weather && this.weather.rain > 0.25; if (this.flock < 0 && rains) this.flock = any(8, 25); // no bird sets out in the rain
     if (this.flock < 0) { // a flight of parakeets, or two or three egrets or crows on their way somewhere
-      this.flock = any(35, 80); const kind = Math.random() < 0.6 ? 'parakeet' : pick(['egret', 'crow']), n = kind === 'parakeet' ? Math.round(any(4, 8)) : Math.round(any(1, 3)), side = Math.random() < 0.5 ? 1 : -1, slope = any(-0.45, 0.45), sx = R.cam.x - side * (w + 90), sy = R.cam.y - slope * w * side + any(-0.4, 0.4) * h + FLIERS[kind].high * TALL, x = (sx / HW + sy / HH) / 2, y = (sy / HH - sx / HW) / 2, dx = side / HW, dy = side * slope / HH, vx = (dx + dy) / 2, vy = (dy - dx) / 2, l = Math.hypot(vx, vy);
+      this.flock = any(70, 160); const kind = Math.random() < 0.6 ? 'parakeet' : pick(['egret', 'crow']), n = kind === 'parakeet' ? Math.round(any(4, 8)) : Math.round(any(1, 3)), side = Math.random() < 0.5 ? 1 : -1, slope = any(-0.45, 0.45), sx = R.cam.x - side * (w + 90), sy = R.cam.y - slope * w * side + any(-0.4, 0.4) * h + FLIERS[kind].high * TALL, x = (sx / HW + sy / HH) / 2, y = (sy / HH - sx / HW) / 2, dx = side / HW, dy = side * slope / HH, vx = (dx + dy) / 2, vy = (dy - dx) / 2, l = Math.hypot(vx, vy);
       const flock = []; for (let k = 0; k < n; k++) { const b = { kind, x: x - vx / l * any(0, 1) * n * 0.32 - vy / l * any(-1, 1) * 0.9, y: y - vy / l * any(0, 1) * n * 0.32 + vx / l * any(-1, 1) * 0.9, vx: vx / l, vy: vy / l, h: FLIERS[kind].high + any(-0.4, 0.4), up: FLIERS[kind].high, t: any(0, 1), life: 40, sheet: kind, lead: k === 0 }; flock.push(b); this.air.push(b); }
       flock.at(0).cry = any(1, 2.4);
     }

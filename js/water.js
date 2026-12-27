@@ -71,9 +71,27 @@ export function stream(map, sx, sy) {
   return way;
 }
 
+// Standing water: ponds and small lakes that no river runs through. It lies still, without waves at its edge (the owner, 27 December). 1 for each of its tiles.
+const LAKE = 700; // tiles; what is larger is a sea or a great river
+let calm = { map: null };
+export function still(map) {
+  if (calm.map === map) return calm;
+  const N = map.size, T = map.terrain, on = new Uint8Array(N * N), seen = new Uint8Array(N * N), R = rivers(map), run = new Uint8Array(N * N), tiles = [];
+  for (const o of R ? R.pieces : []) for (let u = 0; u <= o.l; u += 8) { const p = (o.a + o.x * u) / HW, q = (o.b + o.y * u) / TILE_H, i = Math.floor((q + p) / 2), j = Math.floor((q - p) / 2); if (i >= 0 && j >= 0 && i < N && j < N) run[j * N + i] = 1; }
+  let most = 0; const all = [];
+  for (let k = 0; k < N * N; k++) if (T[k] >= T_WATER && !seen[k]) {
+    const list = [k]; let flows = false; seen[k] = 1;
+    for (let n = 0; n < list.length; n++) { const q = list[n], i = q % N, j = (q - i) / N; if (run[q]) flows = true; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const x = i + a, y = j + b, m = y * N + x; if (x < 0 || y < 0 || x >= N || y >= N) continue; if (map.out[m]) flows = true; else if (T[m] >= T_WATER && !seen[m]) { seen[m] = 1; list.push(m); } } }
+    most = Math.max(most, list.length); all.push([list, flows]);
+  }
+  for (const [list, flows] of all) if (!flows && list.length < LAKE && (R || list.length < most)) for (const k of list) { const i = k % N, j = (k - i) / N; on[k] = 1; tiles.push([(i - j) * HW, (i + j + 1) * HH]); }
+  return (calm = { map, on, tiles });
+}
+
 // The surface slides with the current and its waves change shape as it goes.
 export function drawSurface(ctx, img, map, time, left, right, top, bottom) {
-  const d = img.width / 512, real = rivers(map);
+  const d = img.width / 512, real = rivers(map), pond = still(map).tiles.filter(([x, y]) => x + HW > left && x - HW < right && y + HH > top && y - HH < bottom);
+  const lakes = () => { if (!pond.length) return; ctx.save(); ctx.scale(1 / d, 1 / d); ctx.fillStyle = skins[0]; ctx.beginPath(); for (const [x, y] of pond) ctx.rect((x - HW - 2) * d, (y - HH - 2) * d, (TILE_W + 4) * d, (TILE_H + 4) * d); ctx.fill(); ctx.restore(); };
   skins = skins || Array.from({ length: FRAMES }, (_, f) => {
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height / FRAMES;
     c.getContext('2d').drawImage(img, 0, -f * c.height);
@@ -89,7 +107,7 @@ export function drawSurface(ctx, img, map, time, left, right, top, bottom) {
       ctx.save(); ctx.beginPath(); o.corners.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
       ctx.transform(...o.lay); ctx.scale(1 / d, 1 / d); ctx.translate(slide, 0); ctx.fill(); ctx.restore();
     }
-    ctx.restore(); return;
+    ctx.restore(); lakes(); return;
   }
   const { N, mid, top: up, bottom: low } = course(map); ctx.scale(1 / d, 1 / d);
   let x0 = 0, was = NaN, y0 = 0, y1 = 0, dx = 0, dy = 0;
@@ -103,7 +121,7 @@ export function drawSurface(ctx, img, map, time, left, right, top, bottom) {
     y0 = Math.min(y0, up[i], up[i + 1]); y1 = Math.max(y1, low[i], low[i + 1]);
   }
   lay(end);
-  ctx.restore();
+  ctx.restore(); lakes();
 }
 
 // Foam for one painted piece of land. near: [pixel, how far out (0 at the shore, 1 at the edge of the foam), beat, grain] for
@@ -138,7 +156,9 @@ export function makeFoam(near, pw, ph) {
 export function drawShore(ctx, img, map, time, k, ox, oy, shores) {
   const vw = ctx.canvas.width, vh = ctx.canvas.height, lap = Math.floor(time * LAP_FPS) % LAPS, m = ctx.getTransform();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const lies = still(map), N = map.size, quiet = (mx, my) => { const i = Math.floor((my / HH + mx / HW) / 2), j = Math.floor((my / HH - mx / HW) / 2); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (i + a >= 0 && j + b >= 0 && i + a < N && j + b < N && lies.on[(j + b) * N + i + a]) return true; return false; };
   for (const [foam, x0, y0, d] of shores) foam.cells.forEach(([cx, cy], n) => {
+    if (lies.tiles.length) { if (foam.calm !== lies) { foam.calm = lies; foam.hush = foam.cells.map(([a, b]) => quiet(x0 + (a + CELL / 2) / d, y0 + (b + CELL / 2) / d)); } if (foam.hush[n]) return; }
     const x = Math.round(ox + k * (x0 + cx / d)), y = Math.round(oy + k * (y0 + cy / d)), x1 = Math.round(ox + k * (x0 + (cx + CELL) / d)), y1 = Math.round(oy + k * (y0 + (cy + CELL) / d));
     if (x1 > 0 && y1 > 0 && x < vw && y < vh) ctx.drawImage(foam.c, (n % foam.cols) * SPAN, lap * foam.step + Math.floor(n / foam.cols) * SPAN, CELL, CELL, x, y, x1 - x, y1 - y);
   });

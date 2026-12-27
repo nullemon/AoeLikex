@@ -39,6 +39,9 @@ The lake of Jaisamand at Dhebar (from 1685), the lakes of Udaipur in their prese
 ## Free
 Fruit, trees, the houses at the two posts.
 
+## The last fight (27 December)
+Told: Mohi, Mandal and dozens of small posts were taken back. Ours: that their soldiers gathered once more before Udaipur, and the men of Udaipur who join.
+
 ## The wide country
 Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 120 by 138 km at the scale of the field. Cut by `python3 tools/geo/bigland.py lasthunt`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.

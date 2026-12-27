@@ -124,7 +124,7 @@ export class Weather {
     }
     ctx.imageSmoothingEnabled = false; const lvl = Math.min(7, Math.ceil(this.wet * 7 - 0.05)), gloom = 0.17 * clamp(this.cloud * 2 - 1) * clamp(1 - 1.2 * this.wet);
     if (gloom > 0.01) { ctx.globalAlpha = gloom; ctx.fillStyle = '#18243c'; ctx.fillRect(left, top, w, h); }
-    if (this.pools && (lvl > 0 || this.pool > 0.03)) { ctx.globalAlpha = 1; this.pools.draw(ctx, game.map, this.view, { wet: this.wet, pool: this.pool > 0.03 ? this.pool : 0, sun: this.low, storm: this.storm, light: this.light, drift: this.drift * 0.3, rest: this.q > 0.5 ? 3 : 15, plain: lvl > 0 ? this.damp(ctx, lvl) : null, stands: this.stood || [], ms: this.ms }); }
+    if (this.pools && (lvl > 0 || this.pool > 0.03)) { ctx.globalAlpha = 1; this.pools.draw(ctx, game.map, this.view, { wet: this.wet, pool: this.pool > 0.03 ? this.pool : 0, sun: this.low, storm: this.storm, light: this.light, drift: 0, /* what a puddle mirrors stands still (the owner, 27 December) */ rest: this.q > 0.5 ? 3 : 15, plain: lvl > 0 ? this.damp(ctx, lvl) : null, stands: this.stood || [], ms: this.ms }); }
     this.stood = this.stands; this.stands = [];
     if (this.haze) { ctx.globalAlpha = 0.13; ctx.fillStyle = '#d8d4c8'; ctx.fillRect(left, top, w, h); }
     if (this.light > 0.01) { ctx.globalAlpha = 0.10 * this.light; ctx.fillStyle = '#c8d6f0'; ctx.fillRect(left, top, w, h); }
@@ -225,10 +225,10 @@ export class Weather {
     }
     ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = was;
   }
-  // A tree in wind and rain: bent a little, darker when wet. The pictures are made beforehand; drawing one costs no more than the dry one.
+  // A tree in the rain: darker when wet. It stands still in every wind (the owner, 27 December: many trees, and each new picture of one costs time). The pictures are made beforehand; drawing one costs no more than the dry one.
   tree(f, e) {
-    if (this.off || !f || !f.file) return f; if (this.stands && e.sx && e.type === 'tree' && this.cloud > 0.3) this.stands.push([f, e.sx, e.sy]); const force = e.type !== 'tree' || this.wind < 0.32 ? 0 : this.wind < 0.55 ? 1 : this.wind < 0.8 ? 2 : 3, d = Math.round(this.dim * 3); if (!force && !d) return f;
-    const s = this.t * (1.1 + this.wind * 1.5) + e.x * 0.9 + e.y * 0.35, lean = this.still() ? 0 : Math.max(0, Math.round(force * (0.5 + 0.38 * Math.sin(s) + 0.22 * Math.sin(s * 2.3 + e.id)))), key = f.file + lean; let c = this.trees.get(key);
+    if (this.off || !f || !f.file) return f; if (this.stands && e.sx && e.type === 'tree' && this.cloud > 0.3) this.stands.push([f, e.sx, e.sy]); const d = Math.round(this.dim * 3); if (!d) return f;
+    const lean = 0, key = f.file; let c = this.trees.get(key);
     if (!c || c.d !== d) { if (this.made === this.last && c) return { ...f, img: c.img, sw: f.sw + 8 }; if (this.made === this.last) return f; this.made = this.last; c = this.bend(f, lean, d, c && c.img); c.img.turn = (c.img.turn || 0) + 1; this.trees.set(key, c); }
     /* turn: painted anew on the same canvas (render.js lesser()) */ return { ...f, img: c.img, sw: f.sw + 8, cut: f.cut && [f.cut[0], f.cut[1], f.cut[2] + 8, f.cut[3], f.cut[4] + 8] };
   }

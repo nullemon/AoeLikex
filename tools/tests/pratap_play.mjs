@@ -128,6 +128,7 @@ export const PLAY = {
       for (const u of me) { if (foe && !(u.def.hero && u.hp < u.maxHp * 0.6)) { if (!u.order || u.order.t === 'move') g.cmdMove([u], foe.x, foe.y, true); } else if (foe && u.def.hero && far(foe, u) < 9) { const back = me.filter((v) => v !== u && far(v, u) < 25).sort((a, b) => far(b, foe) - far(a, foe))[0]; flee(g, u, back && far(back, foe) > far(u, foe) + 1 ? back : { x: u.x * 2 - foe.x, y: u.y * 2 - foe.y }); } else if (u === P && far(u, here) > 6 && slowest) { if (far(u, slowest) > 4) flee(g, u, slowest); } /* he rides with his men, not ahead of them */ else if (far(u, here) > 6) flee(g, u, { x: here.x + 2, y: here.y + 2 }); }
       return;
     }
+    if (T.free) { const U = S(...HILLS.marks.Udaipur), R = foes.filter((u) => u.rally); for (const u of me) { if (u.def.hero && u.hp < u.maxHp * 0.5) { flee(g, u, { x: U.x - 4, y: U.y + 5 }); continue; } const t = R.length && nearest(u, R); if (t && far(t, U) < 14) march(g, [u], t, 1); else if (far(u, U) > 5) flee(g, u, U); } return; } // the last fight
     if (me.length < 16 && g.time < T.home + 45) return; const p = T.posts.findIndex((q) => !q.taken), at = S(...HILLS.marks[p > 0 ? 'Gogunda' : 'Udaipur']);
     for (const u of me) if (u.def.hero && u.hp < u.maxHp * 0.5) flee(g, u, here); else march(g, [u], nearest(at, foes.filter((q) => q.hold === p)) || at, 1);
   },

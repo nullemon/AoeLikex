@@ -34,6 +34,9 @@ From `docs/writing/REVIEW-shivaji-last.md`, which names the books and pages.
 - **Patta was renamed Vishramgad**, the place of rest, after this ride (Grant Duff p. 210, note).
 - **The month is settled:** a Bombay letter of 29 November 1679 (letter 447) knows him at Patta.
 
+## The two fights (27 December)
+Told: Ranmast Khan struck the rear of the column, and Sidhoji Nimbalkar turned to face him. Ours: that the riders of the Maharaj struck beside him twice before they rode on, that some of his riders went with them, and the fight before the gate, where the horsemen of Patta come down to help.
+
 ## The wide country
 Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 33 by 38 km at the scale of the field. Cut by `python3 tools/geo/bigland.py lastride`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.

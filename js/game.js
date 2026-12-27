@@ -453,7 +453,7 @@ export class Game {
     for (const u of units) { if (this.mission && this.mission.aim && this.mission.aim(this, u, target.x, target.y)) continue; u.order = { t: 'attack', id: target.id }; u.path = null; u.repathT = 0; }
   }
   cmdGather(units, node) {
-    if (node.def.wet) { cmdFish(this, units, node); return; }
+    if (node.def?.wet) { cmdFish(this, units, node); return; }
     const beast = this.herds.fair(node) && node.def.family; // the only animals people may take
     if (!beast && node.kind !== 'node' && node.kind !== 'building') return;
     for (const u of units) {

@@ -181,7 +181,7 @@ export class Input {
     }
     const dx = x - p.x, dy = y - p.y;
     p.x = x; p.y = y;
-    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : 8)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order
+    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : 6)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order
     if (this.pinch) {
       const t = [...this.pointers.values()].filter((q) => q.type === 'touch');
       if (t.length >= 2) {
@@ -196,7 +196,8 @@ export class Input {
     if (!p.moved) return;
     if (p.type === 'mouse' && p.button === 2 && !v.placing && (p.front || ((e.altKey || v.drawFront) && this.ownUnits().filter((u) => u.type !== 'villager').length > 1))) { p.front = true; v.box = null; const now = performance.now(); if (!v.front || now - this.frontT > 40) { v.front = this.frontAt(p); this.frontT = now; } return; } // Alt held, or "Draw the front" pressed (F): the right button drawn along says where the front is, how broad, looking which way. Asked before the box: without them the right button draws the box that selects
     if (p.end && v.placing && v.placing.plan) { v.placing[p.end] = this.tileAt(x, y); this.planLine(); return; }
-    const panning = !(v.boxMode && p.button === 0) && (p.type !== 'mouse' || p.button !== 2 || v.placing); // the left button held moves the land, the right button held draws the box; after "Select" the left one draws it too
+    if (v.placing && p.type === 'mouse' && p.button === 0) { this.updateGhost(x, y); return; } // the house goes where the button is let go
+    const panning = p.type === 'mouse' ? p.button !== 0 : !v.boxMode; // the left button held draws the box (the owner, 27 December), the right or the middle one moves the land; so do the edge of the window, the keys and the small map
     if (panning) { R.cam.x -= dx / R.cam.zoom; R.cam.y -= dy / R.cam.zoom; if (v.placing && p.type === 'mouse') this.updateGhost(x, y); return; }
     v.box = { x0: Math.min(p.sx, x), y0: Math.min(p.sy, y), x1: Math.max(p.sx, x), y1: Math.max(p.sy, y) };
   }
@@ -227,13 +228,13 @@ export class Input {
         if (sx >= b.x0 && sx <= b.x1 && sy - 12 * R.cam.zoom >= b.y0 - 14 && sy - 12 * R.cam.zoom <= b.y1 + 14) list.push(o);
       }
       v.box = null;
-      if (list.length || p.button !== 2) this.setSelection(list, this.shift); // an empty box of the right button leaves the chosen as they are
+      this.setSelection(list, this.shift);
       if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
       return;
     }
     if (p.end && v.placing && v.placing.plan) { this.dropLine(p); return; }
     if (p.front) { const f = this.frontAt(p); v.front = null; if (v.drawFront) { v.drawFront = false; this.app.ui.dirty = true; } if (f && f.spots.length) this.command(p.x, p.y, null, f); else this.command(p.x, p.y, this.entityAt(p.x, p.y)); return; }
-    if (p.moved) return;
+    if (p.moved && !(v.placing && !v.placing.plan && p.type === 'mouse' && p.button === 0)) return;
     const touch = p.type !== 'mouse';
     if (!touch && p.button === 1) return;
     if (v.placing) {
@@ -515,7 +516,7 @@ export class Input {
     if (k.has('arrowup') || k.has('w')) gy--;
     if (k.has('arrowdown') || k.has('s')) gy++;
     if (this.edge && !this.app.paused && !this.game.over && !this.pointers.size && !this.miniDrag) {
-      const [x, y] = this.edge, at = 5;
+      const [x, y] = this.edge, at = 10;
       if (x < at) gx--; else if (x >= innerWidth - at) gx++;
       if (y < at) gy--; else if (y >= innerHeight - at) gy++;
     }

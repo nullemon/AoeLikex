@@ -95,7 +95,7 @@ export class Herds {
   rest(e) {
     const r = this.luck(e), v = this.luck(e) * Math.PI * 2, d = this.luck(e) * e.def.roam;
     e.path = null; e.fast = false; e.t = 0; e.an = r < 0.6 ? 'graze' : 'stand'; e.left = r < 0.6 ? 5 + d * 3 : 2 + d;
-    if (r > 0.8 && !(e.calm > this.g.time)) { const x = e.hx + Math.cos(v) * d, y = e.hy + Math.sin(v) * d; if (Math.hypot(x - e.x, y - e.y) > 0.5 && this.roomy(x, y) && this.straight(e, x, y)) this.go(e, [{ x, y }], false); }
+    if (r > 0.8 && !(e.calm > this.g.time) && this.g.time > (e.stay ??= 20 + (e.id * 37) % 160)) { e.stay = this.g.time + 90 + (e.id * 53 + e.turns * 17) % 120; /* a few steps every two to three minutes */ const x = e.hx + Math.cos(v) * d, y = e.hy + Math.sin(v) * d; if (Math.hypot(x - e.x, y - e.y) > 0.5 && this.roomy(x, y) && this.straight(e, x, y)) this.go(e, [{ x, y }], false); }
     else if (r > 0.72) e.dir = (e.dir + (r > 0.76 ? 1 : 7)) % 8;
   }
   go(e, path, fast) { if (!path.length) return; e.path = path; e.pathI = 0; e.fast = fast; e.an = fast ? 'run' : 'walk'; e.t = 0; }

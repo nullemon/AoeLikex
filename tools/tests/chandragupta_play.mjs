@@ -13,6 +13,7 @@ export const PLAY = {
   hotdish(g, mode, me) {
     if (mode === 'idle') return; if (game !== g && g.time < 5) step = [0, 0, 0]; game = g; const T = g.task, foes = men(g, 1), swift = foes.filter((u) => u.swift), host = foes.filter((u) => !u.swift), R = file.ROADS;
     if (mode === 'fight') { const w = me.filter((u) => !u.order); if (w.length) g.cmdMove(w, 72, 45, true); return; }
+    if (!T.back) { const C = me.find((u) => u.type === 'chandragupta'); for (const u of me) if (u !== C && (!u.order || u.order.t === 'move')) { const t = foes.filter((f) => f.van).sort((a, b) => far(a, u) - far(b, u))[0]; if (t && far(t, u) < 14) g.cmdAttack([u], t); } return; } // first the vanguard
     const K = g.ents.find((u) => u.type === 'chanakya' && !u.dead), foot = me.filter((u) => u.def.cls !== 'cav'), horse = me.filter((u) => u.def.cls === 'cav'), C = horse.find((u) => u.type === 'chandragupta');
     let rider = null; if (K && T.lag >= 2 && !K.with) { rider = horse.filter((u) => u !== C).sort((a, b) => far(a, K) - far(b, K))[0] || C; if (rider) flee(g, [rider], K, 0.8); }
     for (let k = 0; k < 3; k++) {
@@ -20,7 +21,7 @@ export const PLAY = {
       const line = [...R[k].woods, R[k].end], here = mid(us), last = step[k] ? line[step[k] - 1] : null, next = line[Math.min(3, step[k])];
       if (!last) { flee(g, us, next); if (us.filter((u) => far(u, next) < 6).length > us.length * 0.8) step[k] = 1; continue; }
       const away = (p) => Math.min(99, ...swift.map((u) => far(u, p))), on = T.troop.some((q) => q.on === k), there = us.filter((u) => far(u, last) < 6).length > us.length * 0.75, press = host.some((u) => !u.track && far(u, last) < 7), rested = us.filter((u) => (u.tire || 0) > 14).length < us.length * 0.3, dry = T.out && T.troop.every((q) => q.dry) && T.troop.every((q) => q.till - g.time > 14), clear = mode === 'run' || (rested && dry) || (rested && T.out && !on && away(last) > 30 && away(next) > 30);
-      if (there && (press || clear) && step[k] < 4) { step[k]++; flee(g, us, line[Math.min(3, step[k] - 1)], 1); } else flee(g, us, last, step[k] === 4 ? 1 : 4);
+      if (there && (press || clear) && step[k] < 4) { step[k]++; flee(g, us, line[Math.min(3, step[k] - 1)], 1); } else if (step[k] === 4) { const B = foes.filter((u) => u.bar === k + 1); for (const u of us) { const t = B.sort((a, b) => far(a, u) - far(b, u))[0]; if (t && u !== C && far(t, u) < 11) { if (!u.order || u.order.t === 'move') g.cmdAttack([u], t); } else if (u !== C || !B.length) flee(g, [u], last, 1); else flee(g, [u], line[2], 4); } } else flee(g, us, last, 4);
     }
   },
   pataliputra(g, mode, me) {

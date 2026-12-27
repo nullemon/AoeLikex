@@ -6,8 +6,9 @@ The same list, shorter, is in the game under Controls. This page also explains t
 | Do this | and this happens |
 |---|---|
 | Left click | choose one of your people, or a building |
-| Right button held, drag | draw a box: choose everyone in it (with Shift: add them). An empty box leaves the chosen as they are |
-| Left button held, drag | move over the land |
+| Left button held, drag | draw a box: choose everyone in it (with Shift: add them) |
+| Pointer at the edge of the screen, arrow keys, or right button held | move over the land |
+| Left click on the small map | look there |
 | Click twice, or Ctrl+click | choose all of that kind on the screen |
 | Shift+click | add one to the chosen, or take one out |
 | Right click on the land | go there (press and let go without drawing) |

@@ -28,7 +28,10 @@ The temple and the shrines on the hill: nobody fights at a holy place here. The 
 `tools/tests/land.mjs` knows that the foot of the ropes and the fort above are two places on purpose.
 
 ## After the gate
-When the gate is open, three more bodies of the garrison come one by one, from the eastern bastion, the southern gate and the far huts; then Uday Bhan makes his last stand before the hall, with the men of his house. Until then his guards lead him back when he is wounded. The order in which they come and their numbers are ours. The night in the game lasts 14 minutes.
+When the gate is open, three more bodies of the garrison come one by one, from the eastern bastion, the southern gate and the far huts; then Uday Bhan makes his last stand before the hall, with the men of his house. Until then his guards lead him back when he is wounded. The order in which they come and their numbers are ours. The night in the game lasts 16 minutes.
+
+## After Uday Bhan (27 December)
+Told: nearly the whole garrison fell. Ours: that men still held out at the horse lines and above the southern gate when Uday Bhan was beaten, their numbers, and those who come to help them. In the game more of the garrison fall than the scale of the field would give.
 
 ## The wide country
 Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 3.3 by 3.8 km at the scale of the field. Cut by `python3 tools/geo/bigland.py sinhagad`; how it works: [bigland.md](bigland.md).

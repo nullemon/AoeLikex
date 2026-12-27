@@ -34,6 +34,9 @@ Three roads, three fords, nine woods, three villages, three gates in one side of
 ## Left out
 The far bank of the Ganges. The caves of Barabar are later, from the time of Ashoka. Old Rajgir with its stone wall and its holy places is not shown.
 
+## The two fights (27 December)
+Ours, not in the legend: the three bodies of the vanguard before the gates, and the riders who stand across each road at the foot of the hills. The legend says only that he attacked the centre and was beaten.
+
 ## The wide country
 Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 95 by 106 km at the scale of the field. Cut by `python3 tools/geo/bigland.py hotdish`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
