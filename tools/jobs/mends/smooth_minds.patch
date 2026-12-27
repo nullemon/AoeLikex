@@ -1,0 +1,285 @@
+diff --git a/js/ai.js b/js/ai.js
+index 43ea43f6..31b6928e 100644
+--- a/js/ai.js
++++ b/js/ai.js
+@@ -100,12 +100,15 @@ export class AI {
+     g.fall(me); return true;
+   }
+ 
++  // A thought is spread over some steps of the game that follow each other: at every yield it goes on in the next one, so that the game never halts for it.
+   update(dt) {
+     this.t -= dt;
+-    if (this.t > 0) return;
+-    this.t = this.cfg.think;
++    if (this.t <= 0) { this.t = this.cfg.think; if (this.job) for (; !this.job.next().done;); this.job = this.thought(); }
++    if (this.job && this.job.next().done) this.job = null;
++  }
++  *thought() {
+     const g = this.g, me = this.owner, p = g.players[me]; if (this.yield(p)) return;
+-    const mine = g.ents.filter((e) => e.owner === me && !e.dead);
++    const mine = g.ents.filter((e) => e.owner === me && !e.dead), rest = () => { for (const l of [units, vills, army, blds]) if (l.some((e) => e.dead || e.owner !== me)) l.splice(0, l.length, ...l.filter((e) => !e.dead && e.owner === me)); return !town.dead; }; // after a pause: who fell meanwhile is no longer counted
+     const units = mine.filter((e) => e.kind === 'unit');
+     const vills = units.filter((u) => u.type === 'villager');
+     const army = units.filter((u) => u.type !== 'villager' && !u.def.boat); // its boats go their own way: js/dock.js
+@@ -118,7 +121,7 @@ export class AI {
+     this.look(mine);
+ 
+     // --- one thing to save for at a time; soldiers are paid from what is left over
+-    const threat = this.threat(blds, vills);
++    let threat = this.threat(blds, vills);
+     const due = (k) => (BUILDINGS[k] ? g.costFor(me, k) : price(k));
+     let goal = this.goal(town, blds, pending, vills.length, army.length); if (this.final && !NEEDED.has(goal) && !((this.pack || this.long) && RAISES.has(goal))) goal = null; // all it has goes into soldiers now
+     // a wonder is paid from plenty: while the army is thin, or the enemy's own wonder stands, soldiers come first
+@@ -132,17 +135,20 @@ export class AI {
+     this.trade(goal, p);
+     if (goal && g.canAfford(me, due(goal))) {
+       if (goal === 'storehouse') this.buildStore(town, vills, blds.some((b) => b.type === 'storehouse') ? 'iron' : 'wood', blds.filter((b) => b.type === 'storehouse').length > 1 ? this.farOre(town, blds) : null);
+-      else if (goal === 'dock') raiseYard(this, vills);
++      else if (goal === 'dock') yield* raiseYard(this, vills);
+       else if (!BUILDINGS[goal]) g.cmdTrain(town, goal);
+       else this.build(goal, town, vills);
+     }
+-    if (this.walls && p.age >= 2 && g.time > this.cfg.walls && vills.length >= 12 && army.length >= (this.pack ? 12 : 3) && (this.walls.crew = this.pack ? 1 : this.cfg.masons + (this.yard ? 1 : 0))) this.walls.update(town, blds, vills, this.pack && blds.filter((b) => b.def.passive && !b.def.sacred).length >= this.cfg.wallMost ? { ...keep, wood: 1e9, stone: 1e9 } : keep, !threat); // enough wall: only mended from then on
++    yield; if (!rest()) return;
++    if (this.walls && p.age >= 2 && g.time > this.cfg.walls && vills.length >= 12 && army.length >= (this.pack ? 12 : 3) && (this.walls.crew = this.pack ? 1 : this.cfg.masons + (this.yard ? 1 : 0))) yield* this.walls.work(town, blds, vills, this.pack && blds.filter((b) => b.def.passive && !b.def.sacred).length >= this.cfg.wallMost ? { ...keep, wood: 1e9, stone: 1e9 } : keep, !threat); // enough wall: only mended from then on
++    yield; if (!rest()) return; if (threat && threat.dead) threat = this.threat(blds, vills);
+     if (!threat && !this.tired) this.mend(blds, vills);
+     if (!threat && !this.final && g.time > this.cfg.gains && g.time > (this.nextGain || 0) && army.length >= (this.cfg.gainMen || 6)) this.improve(blds, army, keep, p);
+     if (!threat && !this.final && g.time > this.cfg.learnAt && g.time > (this.nextStudy || 0) && army.length >= 4) this.study(blds, keep, p, units);
+     this.train(blds, army, keep, p);
+     if (!g.mission) helm(this, blds, army, goal && (goal.startsWith('age') || goal === 'wonder') ? price(goal) : {}, !!threat || ['house', 'town', 'barracks'].includes(goal));
+ 
++    yield; if (!rest()) return; if (threat && threat.dead) threat = null;
+     // --- defence: everyone at home responds to an attack on the base
+     if (threat) {
+       for (const u of army) {
+diff --git a/js/dock.js b/js/dock.js
+index 464adc55..569744ce 100644
+--- a/js/dock.js
++++ b/js/dock.js
+@@ -144,13 +144,15 @@ export function yardBar(g, owner, tx, ty) {
+ export const yardTile = (g, i, j) => { const m = g.map, k = m.inside(i, j) && m.idx(i, j); return k !== false && !m.block[k] && !m.occ[k] && m.terrain[k] !== T_FORD && !!g.players[0].explored[k]; };
+ 
+ // Every plot on the bank that suits, the nearest on foot from a hall first: [steps, tx, ty, water]. Counted from the open ground within six tiles of its middle, so that no side of the hall is favoured.
+-function banks(g, s, most) {
++const banks = (g, s, most) => { const w = survey(g, s, most); for (;;) { const r = w.next(); if (r.done) return r.value; } };
++function* survey(g, s, most) { // in portions: a computer player looks at one in each step of the game
++
+   const map = g.map, N = map.size, d = new Float32Array(N * N).fill(-1), row = [], out = [];
+   for (let j = s.y - 6; j <= s.y + 6; j++) for (let i = s.x - 6; i <= s.x + 6; i++) if (map.inside(i, j) && map.passable(i, j) && Math.hypot(i - s.x, j - s.y) <= 6) { d[j * N + i] = 0; row.push(j * N + i); }
+   for (const k of row) { if (d[k] >= most) break; const i = k % N, j = (k - i) / N; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = k + b * N + a; if (d[m] >= 0 || !map.passable(i + a, j + b)) continue; d[m] = d[k] + 0.85; row.push(m); } } // about as far as he walks, slantwise too
+-  const wet = waters(map).of, near = new Set();
+-  for (const k of row) { const i = k % N, j = (k - i) / N; let by = false; for (let b = -4; b <= 4 && !by; b += 2) for (let a = -4; a <= 4 && !by; a += 2) if (map.inside(i + a, j + b) && wet[(j + b) * N + i + a]) by = true; if (!by) continue; for (let b = -3; b <= 0; b++) for (let a = -3; a <= 0; a++) near.add((j + b) * N + i + a); }
+-  for (const s of near) { const tx = s % N, ty = (s - tx) / N; let far = 1e9; for (let j = -1; j <= SIZE; j++) for (let i = -1; i <= SIZE; i++) { const k = (ty + j) * N + tx + i; if (d[k] >= 0) far = Math.min(far, d[k]); } if (far > most) continue; const w = plot(map, tx, ty); if (typeof w === 'number') out.push([far, tx, ty, w]); }
++  yield; const wet = waters(map).of, near = new Set(); let n = 0; yield;
++  for (const k of row) { if (++n % 4000 === 0) yield; const i = k % N, j = (k - i) / N; let by = false; for (let b = -4; b <= 4 && !by; b += 2) for (let a = -4; a <= 4 && !by; a += 2) if (map.inside(i + a, j + b) && wet[(j + b) * N + i + a]) by = true; if (!by) continue; for (let b = -3; b <= 0; b++) for (let a = -3; a <= 0; a++) near.add((j + b) * N + i + a); }
++  for (const s of near) { if (++n % 400 === 0) yield; const tx = s % N, ty = (s - tx) / N; let far = 1e9; for (let j = -1; j <= SIZE; j++) for (let i = -1; i <= SIZE; i++) { const k = (ty + j) * N + tx + i; if (d[k] >= 0) far = Math.min(far, d[k]); } if (far > most) continue; const w = plot(map, tx, ty); if (typeof w === 'number') out.push([far, tx, ty, w]); }
+   return out.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+ }
+ export const banksOf = banks; // for the tests
+@@ -261,8 +263,10 @@ const helmOf = (g) => HELM[g.difficulty] || HELM.standard;
+ export function wantsYard(ai, blds, villagers, soldiers) {
+   const g = ai.g; return g.time > helmOf(g).from && !ai.final && villagers >= 12 && soldiers >= 4 && g.players[ai.owner].age >= 2 && !blds.some((b) => b.def.wharf) && blds.some((b) => b.type === 'barracks' && b.built) && navigable(g);
+ }
+-export function raiseYard(ai, vills) {
+-  const g = ai.g, me = ai.owner, at = banks(g, g.map.starts[me], 65).slice(0, 400).find(([, x, y]) => !yardBar(g, me, x, y)), v = at && ai.builder(vills, at[1] + 2, at[2] + 2);
++export function* raiseYard(ai, vills) {
++  const g = ai.g, me = ai.owner, all = yield* survey(g, g.map.starts[me], 65); let at = null, n = 0; for (const q of all.slice(0, 400)) { if (++n % 12 === 0) yield; if (!yardBar(g, me, q[1], q[2])) { at = q; break; } }
++  if (!g.canAfford(me, g.costFor(me, 'dock'))) return;
++  const v = at && ai.builder(vills.filter((u) => !u.dead), at[1] + 2, at[2] + 2);
+   if (v) g.placeBuilding(me, 'dock', at[1], at[2], [v]); else ai.full.dock = g.time + 240; // no room: it asks again in five minutes
+ }
+ export function helm(ai, blds, army, keep, busy) {
+diff --git a/js/rampart.js b/js/rampart.js
+index e97f2114..5527787b 100644
+--- a/js/rampart.js
++++ b/js/rampart.js
+@@ -29,17 +29,22 @@ export class Rampart {
+     const k = map.idx(i, j);
+     return map.terrain[k] === T_WATER || (map.block[k] > 0 && map.side[k] === 0);
+   }
+-  // Every tile that can be walked to from the start. People go round corners only where both sides are free, so straight steps are enough.
++  // The same for the whole land at once: 1 where nature closes the tile. Read off in one go, for everything below looks at the land many times over.
++  lie() {
++    const { terrain, block, side, out, size } = this.g.map, n = size * size, w = this._lie ??= new Uint8Array(n);
++    for (let k = 0; k < n; k++) w[k] = out[k] || terrain[k] === T_WATER || (block[k] > 0 && side[k] === 0) ? 1 : 0;
++    return w;
++  }
++  // Every tile that can be walked to from the start; shut: 1 where nobody passes. People go round corners only where both sides are free, so straight steps are enough.
+   flood(from, shut) {
+-    const N = this.g.map.size, seen = new Uint8Array(N * N), list = [from[1] * N + from[0]];
+-    seen[list[0]] = 1;
+-    for (let n = 0; n < list.length; n++) {
+-      const k = list[n], i = k % N, j = (k - i) / N;
+-      for (const [a, b] of NEXT) {
+-        const x = i + a, y = j + b, q = y * N + x;
+-        if (x < 0 || y < 0 || x >= N || y >= N || seen[q] || shut(x, y, q)) continue;
+-        seen[q] = 1; list.push(q);
+-      }
++    const N = this.g.map.size, seen = new Uint8Array(N * N), list = this._list ??= new Int32Array(N * N), end = N - 1; let m = 1;
++    list[0] = from[1] * N + from[0]; seen[list[0]] = 1;
++    for (let n = 0; n < m; n++) {
++      const k = list[n], i = k % N;
++      if (i < end && !seen[k + 1] && !shut[k + 1]) { seen[k + 1] = 1; list[m++] = k + 1; }
++      if (i > 0 && !seen[k - 1] && !shut[k - 1]) { seen[k - 1] = 1; list[m++] = k - 1; }
++      if (k + N < N * N && !seen[k + N] && !shut[k + N]) { seen[k + N] = 1; list[m++] = k + N; }
++      if (k >= N && !seen[k - N] && !shut[k - N]) { seen[k - N] = 1; list[m++] = k - N; }
+     }
+     return seen;
+   }
+@@ -54,13 +59,13 @@ export class Rampart {
+   }
+   // The tiles of the rim that part the town from the enemy's land. Where nature already does it, nothing is needed.
+   needed(r) {
+-    const g = this.g, N = g.map.size, me = g.map.starts[this.owner], foe = g.map.starts[g.rival(this.owner)], shut = (i, j) => this.on(r, i, j) || this.nature(i, j);
++    const g = this.g, N = g.map.size, me = g.map.starts[this.owner], foe = g.map.starts[g.rival(this.owner)], shut = Uint8Array.from(this.lie()); for (const [i, j] of this.rim(r)) shut[j * N + i] = 1;
+     const inner = this.flood([me.x, me.y], shut), outer = this.flood([foe.x, foe.y], shut), next = (set, i, j) => ROUND.some(([a, b]) => { const x = i + a, y = j + b; return x >= 0 && y >= 0 && x < N && y < N && set[y * N + x]; });
+     return this.rim(r).filter(([i, j]) => !this.nature(i, j) && next(inner, i, j) && next(outer, i, j));
+   }
+ 
+   // ---------------------------------------------------------------- the plan
+-  plan(town, blds) {
++  *plan(town, blds) {
+     const g = this.g, map = g.map, N = map.size;
+     if (Math.hypot(town.x - map.starts[this.owner].x, town.y - map.starts[this.owner].y) > 6) return false; // a town founded elsewhere stays open
+     // everything of the town near the hall lies inside, with a lane along the wall
+@@ -71,13 +76,13 @@ export class Rampart {
+       bx0 = Math.min(bx0, b.tx); by0 = Math.min(by0, b.ty); bx1 = Math.max(bx1, b.tx + b.size); by1 = Math.max(by1, b.ty + b.size);
+     }
+     // how many pieces, and how many tiles that cannot be built on, lie before each tile of a row or column
+-    const open = [new Uint16Array(N * (N + 1)), new Uint16Array(N * (N + 1))], bad = [new Uint16Array(N * (N + 1)), new Uint16Array(N * (N + 1))], W = N + 1;
++    const open = [new Uint16Array(N * (N + 1)), new Uint16Array(N * (N + 1))], bad = [new Uint16Array(N * (N + 1)), new Uint16Array(N * (N + 1))], W = N + 1, shut = this.lie();
+     for (let q = 0; q < N; q++) for (let p = 0; p < N; p++) for (const s of [0, 1]) {
+-      const i = s ? q : p, j = s ? p : q, k = j * N + i, at = q * W + p, free = !this.nature(i, j);
++      const i = s ? q : p, j = s ? p : q, k = j * N + i, at = q * W + p, free = !shut[k];
+       open[s][at + 1] = open[s][at] + (free ? 1 : 0);
+       bad[s][at + 1] = bad[s][at] + (free && (map.terrain[k] === T_FORD || map.side[k] || map.occ[k]) ? 1 : 0);
+     }
+-    const lim = (v) => Math.max(0, Math.min(N - 1, v)), sum = (t, s, q, a, b) => t[s][q * W + b + 1] - t[s][q * W + a], picks = [], most = this.roomy ? 54 : 38;
++    yield; const lim = (v) => Math.max(0, Math.min(N - 1, v)), sum = (t, s, q, a, b) => t[s][q * W + b + 1] - t[s][q * W + a], picks = [], most = this.roomy ? 54 : 38;
+     for (let w = 2; w <= 9; w++) for (let n = 2; n <= 9; n++) for (let e = 2; e <= 9; e++) for (let s = 2; s <= 9; s++) {
+       const r = { x0: lim(bx0 - w), y0: lim(by0 - n), x1: lim(bx1 - 1 + e), y1: lim(by1 - 1 + s) };
+       if (r.x1 - r.x0 > most || r.y1 - r.y0 > most) continue;
+@@ -85,28 +90,30 @@ export class Rampart {
+       const cost = sum(open, 0, r.y0, r.x0, r.x1) + sum(open, 0, r.y1, r.x0, r.x1) + sum(open, 1, r.x0, r.y0, r.y1) + sum(open, 1, r.x1, r.y0, r.y1);
+       picks.push([cost - 0.35 * (w + n + e + s), r]); // a little room to grow is worth a few pieces
+     }
+-    picks.sort((a, b) => a[0] - b[0]);
++    yield; picks.sort((a, b) => a[0] - b[0]);
+     this.draft = picks.filter((q, n) => n < 60 && n % 6 === 0).map((q) => q[1]); // neighbours in the list are almost the same
+     return true;
+   }
+   // The next of the plans is looked at; the first good one is taken. One at a time, so that the game never halts for it.
+-  choose(town) {
+-    const r = this.draft.shift(), ways = this.ways(town);
++  *choose(town) {
++    const r = this.draft.shift(), ways = yield* this.ways(town); yield;
+     if (!r) { this.draft = null; return; }
+     if (this.rim(r).some(([i, j]) => { const k = this.g.map.idx(i, j); return !this.nature(i, j) && (this.g.map.side[k] || this.g.map.occ[k]); })) return; // somebody has built there since
+-    r.gates = this.gates(r, ways);
++    r.gates = this.gates(r, ways); yield;
++    if (r.gates) { this.wants = this.needed(r); yield; }
+     if (r.gates && this.sound(r, ways)) { this.ring = r; this.keep = null; this.draft = null; }
+   }
+   // Where the people go: from the hall to all goods around, to the storehouses outside and to the enemy. A tree of shortest ways, walked backwards.
+-  ways(town) {
+-    const g = this.g, map = g.map, N = map.size, me = map.starts[this.owner], foe = map.starts[g.rival(this.owner)], back = new Int32Array(N * N).fill(-1), start = me.y * N + me.x, list = [start], own = this.owner + 1;
++  *ways(town) {
++    const g = this.g, map = g.map, N = map.size, me = map.starts[this.owner], foe = map.starts[g.rival(this.owner)], back = new Int32Array(N * N).fill(-1), start = me.y * N + me.x, list = [start], own = this.owner + 1, shut = Uint8Array.from(this.lie());
+     back[start] = start;
+-    const free = (x, y, k) => !this.nature(x, y) && (!map.block[k] || (map.side[k] & 7) !== own || (x >= town.tx && x < town.tx + 4 && y >= town.ty && y < town.ty + 4));
++    const free = (x, y, k) => !shut[k] && (!map.block[k] || (map.side[k] & 7) !== own || (x >= town.tx && x < town.tx + 4 && y >= town.ty && y < town.ty + 4));
+     for (let n = 0; n < list.length; n++) {
++      if (n % 8000 === 7999) yield;
+       const k = list[n], i = k % N, j = (k - i) / N;
+       for (const [a, b] of n % 2 ? NEXT : TXEN) { const x = i + a, y = j + b, q = y * N + x; if (x < 0 || y < 0 || x >= N || y >= N || back[q] >= 0 || !free(x, y, q)) continue; back[q] = k; list.push(q); }
+     }
+-    const ends = [], to = (i, j, weight) => { for (const [a, b] of [[0, 0], ...ROUND]) { const x = i + a, y = j + b; if (map.inside(x, y) && back[y * N + x] >= 0) { ends.push([y * N + x, weight]); return; } } };
++    yield; const ends = [], to = (i, j, weight) => { for (const [a, b] of [[0, 0], ...ROUND]) { const x = i + a, y = j + b; if (map.inside(x, y) && back[y * N + x] >= 0) { ends.push([y * N + x, weight]); return; } } };
+     for (const e of g.ents) {
+       if (e.dead) continue;
+       const d = Math.hypot(e.x - town.x, e.y - town.y);
+@@ -147,10 +154,10 @@ export class Rampart {
+   tilesOf([type, x, y]) { return [0, 1, 2, 3].map((d) => (type === 'gate_x' ? [x + d, y] : [x, y + d])); }
+   // Would everybody still get out? The goods around the town, its storehouses and its people have to be within reach through the gates.
+   sound(r, { ends }) {
+-    const g = this.g, N = g.map.size, me = g.map.starts[this.owner], key = (i, j) => j * N + i, wall = new Set(this.needed(r).map(([i, j]) => key(i, j)));
++    const g = this.g, N = g.map.size, me = g.map.starts[this.owner], key = (i, j) => j * N + i, wall = new Set((this.wants || this.needed(r)).map(([i, j]) => key(i, j))); this.wants = null;
+     for (const gate of r.gates) for (const [i, j] of this.tilesOf(gate)) wall.add(key(i, j));
+     for (const [i, j] of this.doors(r)) wall.delete(key(i, j));
+-    const seen = this.flood([me.x, me.y], (i, j, k) => wall.has(k) || this.nature(i, j));
++    const shut = Uint8Array.from(this.lie()); for (const k of wall) shut[k] = 1; const seen = this.flood([me.x, me.y], shut);
+     let all = 0, lost = 0;
+     for (const [k, w] of ends) { all += w; if (!seen[k]) lost += w; }
+     if (lost > all * 0.08) return false;
+@@ -173,21 +180,22 @@ export class Rampart {
+ 
+   // ---------------------------------------------------------------- the work
+   // keep: goods that are meant for something else. calm: no enemy is at the walls.
+-  update(town, blds, vills, keep, calm) {
++  update(...a) { for (const w = this.work(...a); !w.next().done;); } // all at once: for the tests
++  *work(town, blds, vills, keep, calm) { // a yield: the rest in the next step of the game (thought in js/ai.js)
+     const g = this.g, me = this.owner;
+     if (g.time < this.t) return;
+     this.t = g.time + 3;
+     if (!this.ring) {
+-      if (this.draft) { this.t = g.time + 1; this.choose(town); return; }
++      if (this.draft) { this.t = g.time + 1; yield* this.choose(town); return; }
+       if (g.time < this.tryT || !calm) return;
+       this.tryT = g.time + 45;
+-      if (this.plan(town, blds)) this.t = g.time + 1;
++      if (yield* this.plan(town, blds)) this.t = g.time + 1;
+       return;
+     }
+     const mine = blds.filter((b) => b.def.passive && !b.def.sacred), res = g.players[me].res, age = g.players[me].age;
+     const pays = (cost) => Object.keys(cost).every((r) => res[r] - (keep[r] || 0) >= cost[r]);
+     const doors = new Set(this.ring.gates.flatMap((q) => this.tilesOf(q)).map(([i, j]) => j * g.map.size + i)), one = costOf('wall', age), holes = () => this.needed(this.ring).filter(([i, j]) => !doors.has(j * g.map.size + i) && !g.wallAt(i, j, me)); // trees are felled and walls broken, so the gaps are looked for again each time
+-    let gaps = holes(), going = mine.filter((b) => !b.built).length;
++    let gaps = holes(); yield; let going = mine.filter((b) => !b.built && !b.dead).length;
+     // the gates come first, each with a piece of wall on both sides, and no row is closed before people can pass through them
+     let open = 0, missing = 0;
+     for (const gate of this.ring.gates) {
+@@ -200,7 +208,7 @@ export class Rampart {
+       const made = g.placeBuilding(me, gate[0], gate[1], gate[2], []); if (!made.id) continue;
+       mine.push(made);
+       for (const [i, j] of wings) { const w = g.placeBuilding(me, 'wall', i, j, []); if (w.id) { mine.push(w); going++; } }
+-      gaps = holes();
++      yield; gaps = holes(); yield;
+     }
+     this.short = missing || gaps.length ? gaps.length * (one.stone || 0) + missing * 60 : 0;
+     this.shut = !gaps.length && !missing;
+@@ -210,7 +218,7 @@ export class Rampart {
+       const made = g.placeBuilding(me, 'wall', i, j, []);
+       if (made.id) { mine.push(made); going++; }
+     }
+-    this.free(vills);
++    yield; this.free(vills.filter((v) => !v.dead)); yield;
+     // a few villagers build and mend; each goes on to the next piece by himself
+     if (!calm) return;
+     const work = mine.filter((b) => !b.dead && (!b.built || (b.hp < b.maxHp * 0.8 && g.time - (b.lastHit || -99) > 12)));
+@@ -218,7 +226,7 @@ export class Rampart {
+     const most = Math.min(this.crew, Math.ceil(vills.length / 6), work.length);
+     for (; hands < most; hands++) {
+       const b = work[Math.floor((hands * work.length) / most)]; let best = null, bd = 30;
+-      for (const v of vills) { if (v.order && (v.order.t !== 'gather' || (v.carry && v.carry.n > 5))) continue; const d = Math.hypot(v.x - b.x, v.y - b.y) + (v.order ? 4 : 0); if (d < bd) { bd = d; best = v; } }
++      for (const v of vills) { if (v.dead || (v.order && (v.order.t !== 'gather' || (v.carry && v.carry.n > 5)))) continue; const d = Math.hypot(v.x - b.x, v.y - b.y) + (v.order ? 4 : 0); if (d < bd) { bd = d; best = v; } }
+       if (!best) break;
+       g.cmdBuild([best], b);
+     }
+@@ -226,12 +234,14 @@ export class Rampart {
+   // Whoever is shut in or out without a gate is let through: the piece of wall beside him that lets him reach the town comes down again.
+   free(vills) {
+     const g = this.g, map = g.map, N = map.size, me = map.starts[this.owner], own = this.owner;
+-    const seen = this.flood([me.x, me.y], (i, j, k) => !map.passable(i, j, own) && (map.side[k] & 7) !== own + 1 || !!g.wallAt(i, j, own, true));
++    const shut = new Uint8Array(N * N), bars = new Uint8Array(N * N); // bars: where his people cannot pass; shut: of these not his own houses, but all his walls
++    for (let k = 0; k < N * N; k++) if (map.terrain[k] === T_WATER || map.block[k]) { const i = k % N, j = (k - i) / N; if (map.passable(i, j, own)) continue; bars[k] = 1; if ((map.side[k] & 7) !== own + 1 || g.wallAt(i, j, own, true)) shut[k] = 1; }
++    const seen = this.flood([me.x, me.y], shut);
+     for (const v of vills) {
+       const i = Math.floor(v.x), j = Math.floor(v.y);
+       if (seen[j * N + i] || ROUND.some(([a, b]) => map.inside(i + a, j + b) && seen[(j + b) * N + i + a])) { v.lost = 0; continue; }
+       if ((v.lost = (v.lost || 0) + 1) < 3) continue;
+-      const cell = this.flood([i, j], (x, y) => !map.passable(x, y, own));
++      const cell = this.flood([i, j], bars);
+       let best = null, bd = 1e9;
+       for (const [x, y] of this.rim(this.ring)) {
+         const w = g.wallAt(x, y, own, true);

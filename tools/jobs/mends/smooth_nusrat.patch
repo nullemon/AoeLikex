@@ -1,0 +1,13 @@
+diff --git a/js/missions/hammir.js b/js/missions/hammir.js
+index 72a4576e..a42fa4cc 100644
+--- a/js/missions/hammir.js
++++ b/js/missions/hammir.js
+@@ -351,7 +351,7 @@ export const stone = {
+       } else if (danger && T.leg) { T.way = -1; }
+       if (!hit) {
+         const d = at('nusratkhan', 2.5); if (N.def !== d) N.def = d;
+-        if (T.rest > 0) { T.rest -= dt; if (T.rest <= 0 && !T.leg && danger) T.rest = 5; if (T.rest <= 0 && !T.leg) { T.leg = 1; T.way = 1; T.rode = (T.rode || 0) + 1; if (T.rode < 4) say(g, T.rode === 1 ? 'There he rides. At the dead tree in the ring he always stops and looks up at the walls. The southern stone thrower reaches it.' : 'He rides again.'); ping(g, N); } } else if (far(N, ROUND[T.leg]) < 1.3) {
++        if (T.rest > 0) { T.rest -= dt; if (T.rest <= 0 && !T.leg && danger) T.rest = 5; if (T.rest <= 0 && !T.leg) { T.leg = 1; T.way = 1; T.rode = (T.rode || 0) + 1; if (T.rode < 4) say(g, T.rode === 1 ? 'There he rides. At the dead tree in the ring he always stops and looks up at the walls. The southern stone thrower reaches it.' : 'He rides again.'); ping(g, N); } } else if (far(N, ROUND[T.leg]) < (T.leg && !N.order ? 3 : 1.3)) { // no order: his own men stand on the spot, and he has stopped beside them
+           if (T.leg === TREE) { T.way = -1; T.rest = { easy: 8, standard: 6, hard: 2 }[g.difficulty]; } /* long enough for a hand that is new to it: a stone flies about three seconds */ else if (T.leg === 4) T.rest = 2; T.leg += T.way; if (T.leg < 1 && T.way < 0) { T.leg = 0; T.rest = 24; g.cmdMove([N], NUSRAT.x, NUSRAT.y, false); }
+         }
+         if (T.leg && T.rest <= 0) go(N, ROUND[T.leg], 0.6, false);
