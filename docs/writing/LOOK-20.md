@@ -2,7 +2,7 @@
 
 What annoys or bores a player of the great games of this kind, worst first. Ten points are mended (one small patch each), seven are proposals.
 
-**How it was played.** By real mouse events, silent, with a picture every half minute: twelve matches of Single Player up to 20 minutes (Mewar and Kaveri, Easy and Medium, a newcomer and a good player), and the building time of two battles (Kolhapur on Medium, Kanchi on Easy). The newcomer clicks once in 1.7 seconds, the good player about twice a second. What they decide comes from the practice players (`levels_play.mjs`), so this shows how the game feels to a hand and not what a person would think of. `tools/tests/first20_eye.js` counts once a second: villagers without work, blows without an answer, men who run far, lines on the screen. The first eight matches were on 3e68cb7e (four with the mends), the last four on a65a7d3e with all mends except the last wording of point 6.
+**How it was played.** By real mouse events, silent, with a picture every half minute: twelve matches of Single Player up to 20 minutes (Mewar and Kaveri, Easy and Medium, a newcomer and a good player), and the building time of two battles (Kolhapur on Medium, Kanchi on Easy). The newcomer clicks once in 1.7 seconds, the good player about twice a second. What they decide comes from the practice players (`levels_play.mjs`), so this shows how the game feels to a hand and not what a person would think of. `tools/tests/first20_eye.js` counts once a second: villagers without work, blows without an answer, men who run far, lines on the screen. The first eight matches were on 3e68cb7e (four with the first mends), the last four on a65a7d3e with all mends except the last wording of point 6.
 
 ## Mended
 
@@ -48,4 +48,16 @@ What annoys or bores a player of the great games of this kind, worst first. Ten 
 - "Armies that arrive one by one" was measured (the last man 4 to 115 steps behind), but the practice player sends new men after the army one by one. So it says little about the game.
 - The brown clouds round the houses in the pictures come from the test, which draws few pictures. They are not a fault of the game.
 - Not looked at: a phone, other lands, more than one rival, and whether small pictures can be told apart.
-- The levels were not measured again with the mends (point 3 above all).
+
+## The levels, with and without the mends
+
+Practice players of `levels_play.mjs`, seeds 1 to 6 each, on a65a7d3e.
+
+| Player, level, land | Without | With |
+|---|---|---|
+| newcomer, Easy, Odisha | won 6 of 6 | won 6 of 6 |
+| newcomer, Medium, Mewar | won 0 of 6 | won 0 of 6 |
+| newcomer, Medium, Kaveri | won 0 of 6 | won 0 of 6 |
+| ordinary, Medium, Punjab | won 4 of 6 | won 3 of 6 |
+
+The mends do not make the matches easier or harder as far as six seeds can show. But **the newcomer lost all twelve matches on Medium,** with and without the mends, after 27 to 36 minutes. That is beyond the first twenty minutes and I changed nothing there.
