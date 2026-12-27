@@ -1,5 +1,5 @@
 diff --git a/docs/places/udayagiri.md b/docs/places/udayagiri.md
-index 3fe60bf..7e1b17c 100644
+index f1afb2b..bddcfa6 100644
 --- a/docs/places/udayagiri.md
 +++ b/docs/places/udayagiri.md
 @@ -36,7 +36,7 @@ Nothing in the plan: the box is cut as it is measured. But the new road climbs 6
@@ -12,7 +12,7 @@ index 3fe60bf..7e1b17c 100644
  ## Left out
  The town of Udayagiri and its walls east of the camp (just outside the box). The temple on the hill, from which the Emperor took an image to his capital: no temple is a target or stands in the fighting, and the true story tells it in one sentence. The mosque and the tombs on the hill are later. The western way up.
 diff --git a/docs/writing/krishnadevaraya.json b/docs/writing/krishnadevaraya.json
-index 0136b88..b983ade 100644
+index b1a74b4..badc447 100644
 --- a/docs/writing/krishnadevaraya.json
 +++ b/docs/writing/krishnadevaraya.json
 @@ -107,8 +107,10 @@
@@ -29,7 +29,7 @@ index 0136b88..b983ade 100644
    "won": "The road had reached the gate, and the fort was taken. Those inside ate first.",
    "lost": "The stonecutters were gone, and the mountain was as steep as before. Next time: give them shields before giving them orders.",
 diff --git a/js/missions/krishnadevaraya_sieges.js b/js/missions/krishnadevaraya_sieges.js
-index 9def5b5..423d299 100644
+index 0ca9315..bb8329d 100644
 --- a/js/missions/krishnadevaraya_sieges.js
 +++ b/js/missions/krishnadevaraya_sieges.js
 @@ -18,8 +18,8 @@ export const FACES = [[0, 0.8], [1, 0.5], [2, 0.5], [3, 0.5], [4, 0.5], [5, 0.35
@@ -38,12 +38,12 @@ index 9def5b5..423d299 100644
  const TOP = { x0: 23, y0: 15, x1: 39, y1: 31 }, REACH = 3.3, CUTTERS = 12;
 -const WORK = { easy: 520, standard: 700, hard: 700 }, ROLL = { easy: 19, standard: 12, hard: 11 }, SACK = { easy: 8, standard: 7, hard: 8 }, EATEN = { easy: 0.17, standard: 0.125, hard: 0.12 }, EVERY = { easy: 48, standard: 40, hard: 38 }, GUARDS = { easy: 2, standard: 4, hard: 5 }, FEW = { easy: 2, standard: 3, hard: 4 }, HELD = { easy: 0.25, standard: 0.4, hard: 0.5 };
 -// WORK: seconds of one man for one rock. ROLL: seconds between two falls of stones. SACK: what a carrier brings, in hundredths of the store. EATEN: a second. EVERY: seconds between two groups of carriers. GUARDS: with the first of them. FEW: stonecutters hit by one fall when nobody shields them. HELD: men at the gate for each hundredth of food
-+const WORK = { easy: 520, standard: 700, hard: 700 }, ROLL = { easy: 19, standard: 12, hard: 11 }, SACK = { easy: 7, standard: 5.5, hard: 5.5 }, EATEN = { easy: 0.17, standard: 0.125, hard: 0.12 }, EVERY = { easy: 48, standard: 40, hard: 38 }, GUARDS = { easy: 2, standard: 4, hard: 4 }, FEW = { easy: 2, standard: 3, hard: 3 }, HELD = { easy: 0.25, standard: 0.4, hard: 0.42 }, ADDED = { easy: 0.5, standard: 0.65, hard: 0.75 }, FRESH = { easy: 18, standard: 20, hard: 18 };
++const WORK = { easy: 520, standard: 700, hard: 700 }, ROLL = { easy: 19, standard: 12, hard: 11 }, SACK = { easy: 7, standard: 5.5, hard: 5.5 }, EATEN = { easy: 0.17, standard: 0.125, hard: 0.12 }, EVERY = { easy: 48, standard: 40, hard: 38 }, GUARDS = { easy: 2, standard: 4, hard: 4 }, FEW = { easy: 2, standard: 3, hard: 3 }, HELD = { easy: 0.25, standard: 0.4, hard: 0.42 }, ADDED = { easy: 0.45, standard: 0.5, hard: 0.75 }, FRESH = { easy: 24, standard: 42, hard: 24 };
 +// WORK: seconds of one man for one rock. ROLL: seconds between two falls of stones. SACK: what a carrier brings, in hundredths of the store. EATEN: a second. EVERY: seconds between two groups of carriers. GUARDS: with the first of them. FEW: stonecutters hit by one fall when nobody shields them. HELD: men at the gate for each hundredth of food. ADDED: guards more with every group. FRESH: spearmen, and as many swordsmen, who come up the finished road
  
  export const udayagiri = {
    names: ['Vijayanagara', 'Odisha'], flags: ['vijayanagara', 'ganga'], weather: 'fair', nobuild: true, notrain: true, folk: false,
-@@ -87,11 +87,11 @@ export const udayagiri = {
+@@ -88,11 +88,11 @@ export const udayagiri = {
      if (F && g.time > T.next) {
        T.next = g.time + EVERY[lvl]; T.group++; const both = T.group % 4 === 0, first = (T.group + (g.seed % 2) + (T.group > 4 ? Math.floor(g.rnd() * 2) : 0)) % 2;
        for (const w of both ? [0, 1] : [first]) {
@@ -57,7 +57,7 @@ index 9def5b5..423d299 100644
      }
      for (const u of all) {
        if (!u.gang) continue; const L = PATHS[u.way].line;
-@@ -104,14 +104,18 @@ export const udayagiri = {
+@@ -105,14 +105,18 @@ export const udayagiri = {
      guard(g, all.filter((u) => u.post && !u.gate), 6);
  
      // ---- the gate
@@ -81,7 +81,7 @@ index 9def5b5..423d299 100644
      }
    },
    acts(g) { const T = g.task, F = FACES[T.face], idle = F && mine(g, 0, 'stonecutter').filter((u) => !u.fled && far(u, F) > 7 && !(u.order && u.order.t === 'move')).length; const cover = F && men(g).filter((u) => u.def.cls === 'inf' && far(u, F) < REACH + 2).length < 6; return [...(cover ? [{ key: 'cover', label: `Shields to rock ${T.face + 1}` }] : []), ...(idle ? [{ key: 'on', label: `Stonecutters to rock ${T.face + 1}` }] : [])]; },
-@@ -121,7 +125,7 @@ export const udayagiri = {
+@@ -122,7 +126,7 @@ export const udayagiri = {
    tasks(g) {
      const T = g.task, F = FACES[T.face], cut = mine(g, 0, 'stonecutter').filter((u) => !u.fled), out = [], W = WORK[g.difficulty];
      if (F) { out.push({ text: `Rock ${T.face + 1} of ${FACES.length}: ${Math.round(((T.work || 0) / W) * 100)}%`, bar: (T.work || 0) / W }); const s = by(g, 0, F.foot, REACH + 0.6).filter((u) => u.def.cls === 'inf').length; out.push({ text: `Spearmen and swordsmen beside them: ${s}, need 6`, bad: s < 6 && T.hands > 0 }); }

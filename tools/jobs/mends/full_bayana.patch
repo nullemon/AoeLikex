@@ -1,5 +1,5 @@
 diff --git a/docs/places/bayana.md b/docs/places/bayana.md
-index 27361c8..63c2e9b 100644
+index 167d6c1..2a820db 100644
 --- a/docs/places/bayana.md
 +++ b/docs/places/bayana.md
 @@ -75,7 +75,7 @@ Trees, fields, animals.
@@ -12,7 +12,7 @@ index 27361c8..63c2e9b 100644
  - The gate in the south stands at 8, 55. The fort cannot be stormed: its walls and towers are not targets.
  - Left out: the minar, the old pillar, the mosques, the inner wall, the step well and the wall of the town. None of them would have been a target.
 diff --git a/docs/writing/sanga.json b/docs/writing/sanga.json
-index 8f98b08..8d2db48 100644
+index 87e151f..e99918e 100644
 --- a/docs/writing/sanga.json
 +++ b/docs/writing/sanga.json
 @@ -141,7 +141,11 @@
@@ -29,10 +29,10 @@ index 8f98b08..8d2db48 100644
    "won": "No help had reached Bayana, and the soldiers in the fort gave up. In Babur’s camp they now spoke of the Maharana’s horsemen in low voices.",
    "lost": "The riders had reached the soldiers of the fort, under the walls. Now Babur had an open door to the west.",
 diff --git a/js/missions/sanga.js b/js/missions/sanga.js
-index c9d122e..afbc5ee 100644
+index 6d6eee0..a7c92ed 100644
 --- a/js/missions/sanga.js
 +++ b/js/missions/sanga.js
-@@ -326,7 +326,7 @@ export const EAST = spot(39, 58), WEST = spot(13.5, 59.5), POSTS = [[34, 84], [6
+@@ -333,7 +333,7 @@ export const EAST = spot(39, 58), WEST = spot(13.5, 59.5), POSTS = [[34, 84], [6
    { name: 'the northern road', way: [[79, 5], [79, 24], [74.5, 39], [57, 55], [46, 60]] }, { name: 'the southern road', way: [[92, 94], [70, 76], [56, 66], [46, 60]] },
    { name: 'the road from Hindaun', way: [[12, 83], [22, 75], [14, 66]], west: 1 }, { name: 'the Agra road', way: [[96, 23], [81, 28], [74.5, 39], [57, 55], [46, 60]] }].map((r) => ({ ...r, way: r.way.map(([x, y]) => spot(x, y)) }));
  const WARN = 17, LET = { easy: 14, standard: 10, hard: 9 }, OUT = spot(53, 69), MEET = spot(62, 52); // how long one sees the dust before the riders; how many may get in; where the garrison goes the first and the second time
@@ -41,7 +41,7 @@ index c9d122e..afbc5ee 100644
  
  export const bayana = {
    names: ['Mewar', 'Babur'], flags: ['mewar', 'timurid'], weather: 'haze', nobuild: true, notrain: true,
-@@ -336,7 +336,7 @@ export const bayana = {
+@@ -344,7 +344,7 @@ export const bayana = {
  
    setup(g) {
      const lot = [0, 1, 2]; for (let k = 2; k > 0; k--) { const n = Math.floor(g.rnd() * (k + 1)); [lot[k], lot[n]] = [lot[n], lot[k]]; }
@@ -50,7 +50,7 @@ index c9d122e..afbc5ee 100644
      const F = [[3, 41], [11, 41], [11, 46], [28, 46], [28, 54], [34, 54], [34, 61], [16, 61], [16, 55], [3, 55]], inside = (e) => { const x = e.x - O, y = e.y - O; return (x > 1 && x < 13 && y > 39 && y < 58) || (x > 9 && x < 30 && y > 44 && y < 63) || (x > 26 && x < 38 && y > 52 && y < 63); };
      clear(g, (e) => inside(e) || POSTS.some((p) => far(e, p) < 11) || far(e, spot(47, 61)) < 8 || far(e, spot(78, 27)) < 11 || ROADS.some((r) => r.way.some((p) => far(e, p) < 4)));
      const hole = new Set(), door = (type, x, y) => { const b = calm(g.addBuilding(type, 1, O + x, O + y, true)); for (let k = 0; k < 4; k++) hole.add(type === 'gate_y' ? `${x},${y + k}` : `${x + k},${y}`); return b; }; door('gate_y', 34, 56); door('gate_x', 8, 55);
-@@ -352,7 +352,7 @@ export const bayana = {
+@@ -360,7 +360,7 @@ export const bayana = {
      ranks(g, 'mewarhorse', 0, C.x, C.y - 2, 7, 4); ranks(g, 'spearman', 0, C.x, C.y + 2, 6, 3); ranks(g, 'archer', 0, C.x + 5, C.y + 2, 4, 2);
      ranks(g, 'mewarhorse', 0, D.x, D.y - 2, 8, 4); ranks(g, 'spearman', 0, D.x, D.y + 2, 6, 3); ranks(g, 'archer', 0, D.x + 5, D.y + 1, 4, 2);
      post([...ranks(g, 'swordsman', 1, O + 25, O + 55, many(g, 12), 4), ...ranks(g, 'spearman', 1, O + 20, O + 53.5, many(g, 9), 4), ...ranks(g, 'archer', 1, O + 30, O + 58, many(g, 7), 2)], { fort: 1 }); for (const u of mine(g, 1)) if (u.fort) u.fled = true;
@@ -59,7 +59,7 @@ index c9d122e..afbc5ee 100644
    },
  
    judge(g) {
-@@ -363,15 +363,18 @@ export const bayana = {
+@@ -371,15 +371,18 @@ export const bayana = {
      // dust: riders behind it, or only the wind
      const n = NEWS[T.news];
      if (n && g.time > n.t) {
@@ -81,7 +81,7 @@ index c9d122e..afbc5ee 100644
      // the garrison comes out twice, and each time too far
      if (T.sally < 2 && g.time > SALLY[T.sally]) {
        const first = !T.sally++; T.back = g.time + (first ? 46 : 1e6); for (const u of all) if (u.fort) { u.fled = false; u.out = 1; u.order = null; u.home = 0; if (!first) u.hp = u.maxHp; }
-@@ -390,15 +393,18 @@ export const bayana = {
+@@ -398,15 +401,18 @@ export const bayana = {
        }
        if (u.road === undefined) continue; if (u.fled) { if (!u.order) g.cmdMove([u], ROADS[3].way[0].x, ROADS[3].way[0].y, false); if (far(u, ROADS[3].way[0]) < 6) leave(g, u); continue; }
        const r = ROADS[u.road], W = r.way; u.gate ??= r.west ? 1 : 0; if (u.leg >= W.length - 1 && !u.turned && gates[u.gate] > 18 && gates[1 - u.gate] < gates[u.gate] / 2) { u.turned = 1; u.gate = 1 - u.gate; u.leg = 99; u.order = null; if (g.time > (T.turn || 0)) { T.turn = g.time + 20; say(g, 'Too many men stand at this gate. They ride round to the other one!', true); } }

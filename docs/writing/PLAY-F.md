@@ -33,10 +33,23 @@ Base: `claude/wizardly-curie-rkbddg` (f0589cb) + `tools/jobs/queue/13_big.patch.
 
 **Raichur (`raichur`).** Ismail Adil Shah's own wound no longer sends his army home. When the guns are taken, three lines still stand before his tents, and the emperor's second line comes up. More archers on the wall and one more ride out of the gate. A little rest after each battery.
 
-Not begun: `khanwa` (another thread is easing its wings).
+## On the village release (6552f60, 27 December)
+These are the numbers that count now. The patches for `khatoli`, `hinduvat` and `stone` are already in the release. The other six go on it, each alone or all in this order: `bazbahadur`, `dholpur`, `bayana`, `khanwa`, `udayagiri`, `raichur`. All six together were measured. The first table above is the old measurement without villages.
 
-## With the villages (`11_villages.patch`)
-That patch does not go on whole on this base (rejected parts in `js/game.js` and in seven files of `docs/writing`); this is so without my patches too. The parts in `js/missions` go on, and on top of them all patches of the table go on without a clash. Not played together: the numbers above are without villages.
+Length is that of the battle itself, after the time of building (about 6:20 on Medium). "Before" is without my patch; for all but Khanwa it was measured without villages.
+
+| battle | before | after, good plan | good plan, Medium | slow hand, Medium | good plan, Easy / Hard | nothing, all levels | fought |
+|---|---|---|---|---|---|---|---|
+| bazbahadur | 5:48 to 5:57 | 8:44 to 8:52 | 6 of 6 | 4 of 4 | 3 of 3 / 5 of 6 | lost | 183 of 184 |
+| dholpur | 1:38 to 1:48 | 4:24 to 4:51 | 6 of 6 | 4 of 4, 5:30 to 6:32 | 1 of 1 / 4 of 4 (before 1 of 4) | lost | 209 of 219 |
+| bayana | 4:55 to 5:05 | 7:52 to 8:02 | 6 of 6 | 4 of 4 | 1 of 1 / 4 of 4 (before 0 of 2) | lost | 93 of 93 |
+| khanwa | 1:29 to 1:47 | 7:53 to 10:35 | 6 of 6 | 4 of 4, 8:09 to 10:37 | 3 of 3 / 6 of 6 | lost | 218 of 218 |
+| udayagiri | 7:58 to 8:17 (with villages; slow hand 0 of 4) | 8:33 to 9:19 | 6 of 6 | 4 of 4, 9:26 to 9:51 | 1 of 1 / 3 of 4 | lost | 144 of 144 |
+| raichur | 3:51 to 6:37 | 5:46 to 10:43 | 6 of 6 | 4 of 4, 6:26 to 7:33 | 2 of 2 / 4 of 4 | lost | 154 of 159 |
+
+**Khanwa (`khanwa`).** Babur's wound alone no longer ends the battle. He sends fresh troops to the wing that gives way, as his memoirs tell: three times to the wing that is attacked first, twice to the other. New men of the princes come up as well. When the guns are silent, his household troops stand before the tents in three lines. The Maharana is hit at the latest after 140 seconds (72 before), and each success gives the army more time. Riding straight at Babur and attacking the front of the wagons both lose (2 of 2 each). The practice player now walks back to the guns when it was driven far away.
+
+**Changed since the first hand-in.** Udayagiri: 42 spearmen and as many swordsmen come up the finished road (20 before), and the guards of the carriers grow more slowly. Baz Bahadur on Hard: the later lines are 45 % smaller. Dholpur on Hard: smaller troops from the tents, more fresh men. Raichur: the numbers of the other thread are kept (guns, fright, crossing), mine are added.
 
 ## Tests
-`played`, `campaign`, `leaders`, `mended`: all well (one check of Baz Bahadur in `mended.mjs` now counts the second line as come; it is in the patch). `texts`: the two faults (hints of diwani and khatoli) are in the base already.
+On the release with all six patches: `campaign`, `leaders`, `mended`, `texts` all well. `played` shows nine faults (Haldighati, Purandar, Chittor); the release shows the same nine without my patches: these checks do not yet know the time of building. `tools/tests/see.mjs` is new: it shows the panel and where the men stand. Nothing was played in a browser or by a person.

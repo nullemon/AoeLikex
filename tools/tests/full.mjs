@@ -8,7 +8,7 @@ const rush = (g, me) => { const foes = g.ents.filter((e) => e.kind === 'unit' &&
 for (const who of whos.split(',')) for (const seed of seeds) {
   const slow = who.startsWith('slow'), plan = who === 'good' ? book.GOOD[id][0] : slow ? who.split(':')[1] || (simple.GOOD[id] || book.GOOD[id])[0] : who, PLAY = slow && simple.PLAY[id] && (simple.GOOD[id] || []).includes(plan) ? simple.PLAY : book && book.PLAY;
   const g = new Game({ seed: +seed, difficulty: level, mission: id }), given = new Map(), log = [], met = new Set(), all = new Map(), queue = []; let next = slow ? 8 : 0;
-  while (!g.over && g.time < 1800) {
+  while (!g.over && g.time < 2700) {
     g.tick(1 / 30); for (const e of g.events) if (e.type === 'say') log.push(`${clock(g.time)} ${e.text}`); g.events.length = 0;
     for (const u of g.ents) if (u.kind === 'unit' && u.owner === 1 && !all.has(u.id)) all.set(u.id, { u, hp: u.hp, t: g.time }); if (Math.round(g.time * 30) % 6 === 0) for (const [k, q] of all) if (!met.has(k) && (q.u.lastHit || q.u.hp < q.hp - 0.01 || q.u.dead || (q.u.cool || q.u.cd || 0) > 0 && q.u.order && q.u.order.t === 'attack')) { met.add(k); q.met = g.time; }
     while (queue.length && queue[0].t <= g.time) queue.shift().f();
@@ -24,5 +24,5 @@ for (const who of whos.split(',')) for (const seed of seeds) {
     queue.push({ t: g.time + 2, f: () => { const us = pick.us.filter((u) => !u.dead && !u.fled); if (us.length) pick.at && !pick.at.dead && us.length === 1 ? g.cmdAttack(us, pick.at) : g.cmdMove(us, pick.x, pick.y, pick.f); } });
   }
   const heads = [...all.values()].filter((q) => q.u.def.hero).map((q) => `${q.u.type} ${q.met ? clock(q.met) : 'NOT HIT'}`), left = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead).length, waves = {}; for (const [k, q] of all) { const w = waves[Math.round(q.t)] ||= [0, 0]; w[1]++; if (met.has(k)) w[0]++; }
-  console.log(`${id} ${level} ${who} ${seed} -> ${g.over || 'NO END'} ${g.task.end || ''} ${clock(g.time)} own left ${left}, fell ${g.stats[0].lost}/${g.stats[1].lost}, fought ${met.size}/${all.size} | ${heads.join(', ')}${process.env.BIG ? ' | ' + Object.entries(waves).map(([t, [a, b]]) => `${clock(+t)}: ${a}/${b}`).join(' ') : ''}`); if (process.env.BIG) console.log('   ' + log.join('\n   '));
+  console.log(`${id} ${level} ${who} ${seed} -> ${g.over || 'NO END'} ${g.task.end || ''} ${clock(g.time)}${g.task.village ? ` (battle ${clock(g.time - (g.task.village.t0 ?? g.time))})` : ""} own left ${left}, fell ${g.stats[0].lost}/${g.stats[1].lost}, fought ${met.size}/${all.size} | ${heads.join(', ')}${process.env.BIG ? ' | ' + Object.entries(waves).map(([t, [a, b]]) => `${clock(+t)}: ${a}/${b}`).join(' ') : ''}`); if (process.env.BIG) console.log('   ' + log.join('\n   '));
 }

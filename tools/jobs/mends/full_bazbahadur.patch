@@ -1,16 +1,19 @@
 diff --git a/docs/places/bazbahadur.md b/docs/places/bazbahadur.md
-index b60022b..e1f1c9e 100644
+index 570f8eb..c3ce76e 100644
 --- a/docs/places/bazbahadur.md
 +++ b/docs/places/bazbahadur.md
-@@ -67,3 +67,6 @@ The fort is a place to hold and to gather. The fight is in the pass.
- 
+@@ -68,6 +68,9 @@ The fort is a place to hold and to gather. The fight is in the pass.
  ## What may be fought over, and what not
  The pass and the fort. The villages are homes: the Rani visits them, nobody burns them. The stone pillar of 1307 stands on the hill south-east of the fort, outside the open ground; it is a monument and no target. We found no old temple named inside this land.
-+
+ 
 +## The three attacks
 +The first two attacks have two lines each, the third has three, and Sultan Baz Bahadur comes with the very last. His wound alone decides nothing as long as his army stands; when it is beaten he escapes alone, as Ferishta tells. The number of attacks and lines is ours.
++
+ ## The wide country
+ Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 11.9 by 13.8 km at the scale of the field. Cut by `python3 tools/geo/bigland.py bazbahadur`; how it works: [bigland.md](bigland.md).
+ - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 diff --git a/docs/writing/durgavati.json b/docs/writing/durgavati.json
-index 933a475..639b5bc 100644
+index 696d002..36eb051 100644
 --- a/docs/writing/durgavati.json
 +++ b/docs/writing/durgavati.json
 @@ -15,9 +15,16 @@
@@ -33,7 +36,7 @@ index 933a475..639b5bc 100644
    "won": "The pass was held, and the army of Malwa was gone. In the villages they told this story for a long time.",
    "lost": "The pass was open, and the riders of Malwa were in the valley. Too few had stood with the Rani in the pass.",
 diff --git a/js/missions/durgavati.js b/js/missions/durgavati.js
-index 259eda0..cac3ef0 100644
+index af1ce78..d683ca9 100644
 --- a/js/missions/durgavati.js
 +++ b/js/missions/durgavati.js
 @@ -25,10 +25,14 @@ export const VILLAGES = [
@@ -53,13 +56,13 @@ index 259eda0..cac3ef0 100644
  ];
  
  export const bazbahadur = {
-@@ -74,23 +78,24 @@ export const bazbahadur = {
+@@ -75,23 +79,24 @@ export const bazbahadur = {
        if (T.seen.every((q) => q >= 1) && T.s !== 'up' && T.wave > 0) T.t = Math.min(T.t, g.time + 60);
      });
  
 -    // the three attacks. wait -> up -> run -> wait ...
 +    // the three attacks, each in two or three lines. wait -> up -> run -> wait ...
-+    const climb = (men, round) => { for (const [set, way] of [[men, 0], [round, 1]]) for (const [type, n] of Object.entries(set || {})) for (const u of put(g, type, 1, WEST.x + way * -2, WEST.y, UNITS[type].hero ? 1 : many(g, n), 7)) { u.way = way; u.leg = 0; if (!u.def.hero) T.hp += u.hp; } ping(g, ROAD[0]); };
++    const climb = (men, round, part = 1) => { for (const [set, way] of [[men, 0], [round, 1]]) for (const [type, n] of Object.entries(set || {})) for (const u of put(g, type, 1, WEST.x + way * -2, WEST.y, UNITS[type].hero ? 1 : many(g, n * part), 7)) { u.way = way; u.leg = 0; if (!u.def.hero) T.hp += u.hp; } ping(g, ROAD[0]); };
      if (T.s === 'wait' && g.time > T.t) {
 -      const [men, round] = ATTACK[T.wave++]; T.s = 'up'; T.t0 = g.time; T.told = 0;
 -      for (const [set, way] of [[men, 0], [round, 1]]) for (const [type, n] of Object.entries(set || {})) for (const u of put(g, type, 1, WEST.x + way * -2, WEST.y, UNITS[type].hero ? 1 : many(g, n), 7)) { u.way = way; u.leg = 0; }
@@ -68,7 +71,7 @@ index 259eda0..cac3ef0 100644
 +      const [men, round] = ATTACK[T.wave++]; T.s = 'up'; T.t0 = T.tl = g.time; T.told = 0; T.line = 0; T.hp = 0; climb(men, round);
 +      say(g, ['Let them climb. The men in the pass hold their ground and strike whoever comes up.', 'They come again, and some of them take the path round the ridge, to be behind us!', 'The whole army of Malwa is coming. The first line is on the road.'][T.wave - 1], T.wave > 1);
      }
-+    if (T.s === 'up' && BEHIND[T.wave - 1][T.line] && g.time > T.tl + LATER) { const [men, round, words] = BEHIND[T.wave - 1][T.line++]; T.tl = g.time; climb(men, round); say(g, words, true); }
++    if (T.s === 'up' && BEHIND[T.wave - 1][T.line] && g.time > T.tl + LATER) { const [men, round, words] = BEHIND[T.wave - 1][T.line++]; T.tl = g.time; climb(men, round, g.difficulty === 'hard' ? 0.55 : 1); say(g, words, true); }
      own = soldiers(g, 0); foes = mine(g, 1);
 -    const last = T.wave === 3, sultan = foes.find((u) => u.type === 'bazbahadur'), up = foes.filter((u) => !u.fled), hp = up.reduce((s, u) => s + u.hp, 0);
 -    if (T.s === 'up' && last && !T.shut && up.filter((u) => far(u, PASS) < 13).length > up.length * 0.3) {
@@ -88,7 +91,7 @@ index 259eda0..cac3ef0 100644
      }
      if (T.s === 'run' && (!foes.length || g.time > T.t)) T.s = 'wait'; // a rider who lost his way home does not hold up the next attack
  
-@@ -98,7 +103,7 @@ export const bazbahadur = {
+@@ -99,7 +104,7 @@ export const bazbahadur = {
      for (const u of mine(g, 0)) if (u.fled && u !== R) { if (far(u, REST) < 5) leave(g, u); else go(u, REST, 3, false); } // a wounded elephant is led away
      for (const u of foes) {
        if (u.fled) { if (far(u, WEST) < 7) leave(g, u); else go(u, WEST, 3, false); continue; }
@@ -98,10 +101,10 @@ index 259eda0..cac3ef0 100644
        const W = u.way ? ROUND : ROAD; while (u.leg < W.length && far(u, W[u.leg]) < 4.5) { u.leg++; u.order = null; }
        go(u, u.leg < W.length ? W[u.leg] : PASS, 2, true);
 diff --git a/tools/tests/mended.mjs b/tools/tests/mended.mjs
-index 9a7e63d..eb87744 100644
+index ea86a15..e938b60 100644
 --- a/tools/tests/mended.mjs
 +++ b/tools/tests/mended.mjs
-@@ -45,7 +45,7 @@ await part('palkhed', async () => {
+@@ -50,7 +50,7 @@ await part('palkhed', async () => {
  await part('delhi', async () => { const g = await battle('delhi'); run(g, 2); g.task.phase = 'away'; ok('Before Delhi: the panel counts the men who are with him', /Men there with him: 0 of \d+/.test(lines(g))); });
  await part('bazbahadur', async () => {
    const g = await battle('bazbahadur'); run(g, 20); const S = men(g, 0).filter((u) => u.type === 'spearman'); ok('Baz Bahadur: the men in the pass hold their ground by themselves', S.length > 5 && S.filter((u) => u.firm).length > S.length * 0.7, `${S.filter((u) => u.firm).length} of ${S.length}`);

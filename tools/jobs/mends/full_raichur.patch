@@ -1,16 +1,19 @@
 diff --git a/docs/places/raichur.md b/docs/places/raichur.md
-index fa45ac1..74cfa94 100644
+index a170228..30f5625 100644
 --- a/docs/places/raichur.md
 +++ b/docs/places/raichur.md
-@@ -49,3 +49,6 @@ From `docs/writing/REVIEW-krishnadevaraya.md`, which names the books and pages (
- - **Ismail Adil Shah** fled on an elephant round the hills in the south, not by the ford (p. 341).
+@@ -50,6 +50,9 @@ From `docs/writing/REVIEW-krishnadevaraya.md`, which names the books and pages (
  - **Another version:** Ferishta (Briggs III pp. 29–30) tells that Raichur already belonged to Vijayanagara and that the emperor's guns beat the Sultan. We follow Nuniz, whom Castanheda and the emperor's court musician support (*Further Sources of Vijayanagara History* I pp. 211–213).
  - **The field may have a name:** the court musician puts the Sultan's camp at Gobburu; there is a Gabbur 24 km north-west of the fort (16.302 N, 77.156 E). That this is the place is the reader's own conclusion.
-+
+ 
 +## The line before the tents
 +When the guns are taken, Ismail Adil Shah still stands before his tents with three lines, and only when they are beaten does his army run into the river. His own wound decides nothing. The emperor’s second line comes up at that moment; Nuniz tells that the emperor himself turned the battle after the first line had broken. The three lines, their numbers and the fresh men before the siege are ours.
++
+ ## The wide country
+ Since 26 December the field of the battle lies, unchanged, inside a large land of 47,808 tiles, about 48 by 62 km at the scale of the field. Cut by `python3 tools/geo/bigland.py raichur`; how it works: [bigland.md](bigland.md).
+ - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 diff --git a/docs/writing/krishnadevaraya.json b/docs/writing/krishnadevaraya.json
-index b983ade..4d9ca1f 100644
+index badc447..8e8e16c 100644
 --- a/docs/writing/krishnadevaraya.json
 +++ b/docs/writing/krishnadevaraya.json
 @@ -254,7 +254,10 @@
@@ -26,21 +29,21 @@ index b983ade..4d9ca1f 100644
    "won": "The people of Raichur had been promised their houses and their goods. Now the emperor had to make his soldiers keep his word.",
    "lost": "The guns had time to load again, and the field belonged to Bijapur. Next time: wait until all the guns have fired, then do not wait at all.",
 diff --git a/js/missions/krishnadevaraya_sieges.js b/js/missions/krishnadevaraya_sieges.js
-index 423d299..68cfff1 100644
+index bb8329d..8e1133a 100644
 --- a/js/missions/krishnadevaraya_sieges.js
 +++ b/js/missions/krishnadevaraya_sieges.js
-@@ -312,8 +312,8 @@ export const LEAGUER = R_('Camp'), FIELD = R_('Field'), LINE = R_('Line'), GUNS
+@@ -314,8 +314,8 @@ export const LEAGUER = R_('Camp'), FIELD = R_('Field'), LINE = R_('Line'), GUNS
  const AHEAD = unit(FIELD, GUNS), SIDE = { x: -AHEAD.y, y: AHEAD.x }, off = (p, a, s) => ({ x: p.x + AHEAD.x * a + SIDE.x * s, y: p.y + AHEAD.y * a + SIDE.y * s });
  const CITY = { x0: Math.round(R.Fort[0]) - 8, y0: Math.round(R.Fort[1]) - 6, x1: Math.round(R.Fort[0]) + 8, y1: Math.round(R.Fort[1]) + 8 };
  export const GUNREACH = 10, NGUNS = 10, BATS = [[-12, -9.5, 3], [-12, 9.5, 3], [2, 0, 4]], BAT = BATS.map(([a, d]) => off(GUNS, a, d)), BEFORE = BATS.map(([a, d]) => off(GUNS, a - 17, d)), DOORWAY = spot(CITY.x0 + 8, CITY.y0 - 3), SAFE = off(GUNS, -34, 0), WALLREACH = 7.5, LONG = 9.5, ATGATE = 20;
--const LOAD = { easy: 60, standard: 46, hard: 40 }, FIRST = { easy: 4, standard: 6, hard: 6 }, BREAK = { easy: 12, standard: 20, hard: 24 }, ADVANCE = { easy: 150, standard: 130, hard: 115 }, CROSS = { easy: 75, standard: 55, hard: 50 }, ONWALL = { easy: 14, standard: 22, hard: 24 }, RIDE = { easy: 3, standard: 4, hard: 5 };
+-const LOAD = { easy: 70, standard: 58, hard: 40 }, FIRST = { easy: 4, standard: 6, hard: 6 }, BREAK = { easy: 10, standard: 14, hard: 24 }, ADVANCE = { easy: 180, standard: 160, hard: 115 }, CROSS = { easy: 90, standard: 75, hard: 50 }, ONWALL = { easy: 14, standard: 22, hard: 24 }, RIDE = { easy: 3, standard: 4, hard: 5 };
 -// LOAD: seconds the guns need. FIRST: so many men in their reach, and they fire. BREAK: seconds a man runs who was hit. ADVANCE: after so long without a shot Bijapur attacks the camp. CROSS: seconds between two groups who come over the river
-+const LOAD = { easy: 60, standard: 46, hard: 40 }, FIRST = { easy: 4, standard: 6, hard: 6 }, BREAK = { easy: 12, standard: 20, hard: 24 }, ADVANCE = { easy: 150, standard: 130, hard: 115 }, CROSS = { easy: 75, standard: 55, hard: 50 }, ONWALL = { easy: 18, standard: 24, hard: 24 }, RIDE = { easy: 3, standard: 4, hard: 5 }, SECOND = { easy: 1.4, standard: 1.6, hard: 2 }, STAND = [{ bijapurhorse: 8, spearman: 9, archer: 5 }, { swordsman: 12, spearman: 6, archer: 7 }, { savar: 6, swordsman: 9, archer: 5 }];
++const LOAD = { easy: 70, standard: 58, hard: 40 }, FIRST = { easy: 4, standard: 6, hard: 6 }, BREAK = { easy: 10, standard: 14, hard: 24 }, ADVANCE = { easy: 180, standard: 160, hard: 115 }, CROSS = { easy: 90, standard: 75, hard: 50 }, ONWALL = { easy: 18, standard: 24, hard: 24 }, RIDE = { easy: 3, standard: 4, hard: 5 }, SECOND = { easy: 1.4, standard: 1.6, hard: 2 }, STAND = [{ bijapurhorse: 8, spearman: 9, archer: 5 }, { swordsman: 12, spearman: 6, archer: 7 }, { savar: 6, swordsman: 9, archer: 5 }];
 +// SECOND: how strong the second line of the Emperor is. STAND: the three lines before the tents of Ismail Adil Shah. LOAD: seconds the guns need. FIRST: so many men in their reach, and they fire. BREAK: seconds a man runs who was hit. ADVANCE: after so long without a shot Bijapur attacks the camp. CROSS: seconds between two groups who come over the river
  // while guns still stand. ONWALL: archers on the wall of the fort. RIDE: horsemen who ride out of the fort against the marksmen
  
  export const raichur = {
-@@ -358,13 +358,13 @@ export const raichur = {
+@@ -361,13 +361,13 @@ export const raichur = {
      const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = men(g), broke = mine(g, 0).filter((u) => u.broke), all = mine(g, 1), guns = all.filter((u) => u.gun), I = all.find((u) => u.type === 'ismailadil');
      if (!K) return done('king', 'defeat'); if (us.length + broke.length < (T.town ? ATGATE : 14)) return done(T.town ? 'few' : 'spent', 'defeat'); // a city does not open its gate to a handful
      if (g.time > 6) once('trenches', 'Trenches in the fields, and guns behind them.', GUNS); if (g.time > 24) once('reach', 'Three rows of guns, and each reaches as far as its red ring. Send a few men into one ring, and keep all the others outside it.', off(GUNS, -GUNREACH, 0));
@@ -56,7 +59,7 @@ index 423d299..68cfff1 100644
        const inReach = us.filter((u) => far(u, BAT[b]) < GUNREACH - 0.3), close = us.some((u) => mine_.some((q) => far(u, q) < 4.5)); B.in = inReach.length;
        if (B.held) {
          if (inReach.length >= FIRST[lvl] || close) { if (!B.aim) { B.aim = g.time + (T.volleys ? 2.5 : 4); if (!T.volleys) once('toowell', 'The first line is among the trenches. It is going too well.', BAT[b]); } } else if (!inReach.length) B.aim = 0;
-@@ -388,11 +388,18 @@ export const raichur = {
+@@ -391,11 +391,18 @@ export const raichur = {
      if (!T.rout) {
        for (const u of field) if (!u.order && !u.adv) { const foe = by(g, 0, u, u.def.cls === 'cav' ? 9 : 7).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); }
        guard(g, field.filter((u) => !u.charge && !u.adv), 7);
@@ -77,7 +80,7 @@ index 423d299..68cfff1 100644
          T.rout = g.time; for (const u of all) if (u.field || u.gun) { u.fled = true; u.order = null; u.run = g.time; } for (const u of mine(g, 0)) if (u.broke) { u.fled = false; u.broke = 0; } for (const u of us) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.15);
          once('river', 'They are running into the river. Enough! Let them go.', FORD);
        }
-@@ -402,11 +409,11 @@ export const raichur = {
+@@ -405,11 +412,11 @@ export const raichur = {
      // ---- the fort
      const wall = all.filter((u) => u.wall), long = mine(g, 0).filter((u) => u.long || u.type === 'figueiredo');
      if (!T.clear) for (const u of long) if (!u.order && !u.fled) { const t = wall.filter((w) => !w.fled && far(w, u) < LONG + 0.6).sort((a, b) => far(a, u) - far(b, u))[0]; if (t) g.cmdAttack([u], t); } // a marksman who stands in reach shoots at the wall without being told: the archers stand behind the stones, where his own eyes did not find them
@@ -91,7 +94,7 @@ index 423d299..68cfff1 100644
        for (const u of all) if (u.sally && !u.fled && (!u.order || u.order.t !== 'attack')) { const foe = [...long].sort((a, b) => far(a, u) - far(b, u))[0] || by(g, 0, u, 30)[0]; if (foe) g.cmdAttack([u], foe); }
        for (const u of long) if (u.fled && u.def.hero && u.hp > u.maxHp * 0.6) u.fled = false; // Figueiredo went back hurt; when he has rested he takes his gun again
        if (!T.clear && g.time > T.town + 5 && !long.some((u) => !u.fled || u.def.hero)) return done('wall', 'defeat'); // no long gun is left, and nothing else reaches the men behind the wall
-@@ -420,7 +427,7 @@ export const raichur = {
+@@ -423,7 +430,7 @@ export const raichur = {
      const T = g.task, lvl = g.difficulty, all = mine(g, 1), out = [];
      if (!T.rout) {
        T.b.forEach((B, b) => { const n = ['West', 'East', 'Rear'][b]; out.push(!B.n && B.gone ? `${n} guns: taken` : B.held ? { text: `${n} guns: loaded${B.in ? ', ' + B.in + ' men in' : ''}`, bad: true } : { text: `${n} guns: silent ${clock(Math.max(0, B.fired + LOAD[lvl] - g.time))}`, bar: Math.max(0, Math.min(1, (B.fired + LOAD[lvl] - g.time) / LOAD[lvl])) }); });

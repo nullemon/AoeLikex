@@ -1,0 +1,136 @@
+diff --git a/docs/places/khanwa.md b/docs/places/khanwa.md
+index eab2179..375279c 100644
+--- a/docs/places/khanwa.md
++++ b/docs/places/khanwa.md
+@@ -79,10 +79,10 @@ Walls: none. Khanwa was an open village.
+ Fought over: the wagon line, the guns, the ditch, the two camps. Never a target: the village and its people, the **Dari mosque** in it (its floor was 2 to 3 feet below the ground in 1882; 77, 28, place guessed), the mosque on pillars and the tomb on the eastern hill (78, 25), the tomb on the western hill (77, 34). It is not known how old the last three are; if in doubt leave them out. The pillar of the dead on the hill is told in words and never shown.
+ 
+ ## In the game
+-The battle is `khanwa` in `js/missions/sanga.js`. The one idea: the line of carts cannot be charged from the front. Guns and matchlocks are almost three times as strong there; when a wing has broken they shoot worse, and with somebody behind them they are nearly helpless. So one wing has to be broken first. Maharana Sanga is hit at the latest after 72 seconds; Ajja of the Jhalas takes his place, and the army holds together for five more minutes. Silhadi's ten riders stand on the right, and no order moves them.
++The battle is `khanwa` in `js/missions/sanga.js`. The one idea: the line of carts cannot be charged from the front. Guns and matchlocks are almost three times as strong there; when a wing has broken they shoot worse, and with somebody behind them they are nearly helpless. So one wing has to be broken first. Babur sends fresh troops from his centre to the wing that gives way, as his memoirs tell: three times to the wing that is attacked first, twice to the other. Maharana Sanga is hit at the latest after 140 seconds; Ajja of the Jhalas takes his place, and the army holds together for five more minutes, and a little longer after each success. When the guns are silent, Babur's household troops stand before his tents in three lines. His own wound decides nothing; when his men are beaten he is led away. Silhadi's ten riders stand on the right, and no order moves them.
+ - The line has twelve carts from 47, 26 to 70, 49, without gaps, and four guns behind them. The cart is made by `tools/blender/sanga.py`; its form is our guess.
+ - Left out: the ditch, the ropes on tripods, the gaps for riders, the advance of the carts near the end, Maharana Sanga's small palace, mosques and tombs. The armies are small; the real ones were many thousands.
+-- Ours: the five minutes, and that gunners are helpless from behind.
++- Ours: the last fight before the tents (Babur won this battle, and nobody came so far), the number of the fresh troops and of the princes' later men, the five minutes, and that gunners are helpless from behind.
+ 
+ ## The wide country
+ Since 26 December the field of the battle lies, unchanged, inside a large land of 47,808 tiles, about 13.3 by 15.5 km at the scale of the field. Cut by `python3 tools/geo/bigland.py khanwa`; how it works: [bigland.md](bigland.md).
+diff --git a/docs/writing/sanga.json b/docs/writing/sanga.json
+index e99918e..41c5a50 100644
+--- a/docs/writing/sanga.json
++++ b/docs/writing/sanga.json
+@@ -183,7 +183,18 @@
+    "Silhadi’s ten riders stand at the edge of the army, hesitate and take no orders. Nobody knows why.",
+    "The Maharana is hit! A noble takes his place under the royal umbrella.",
+    "The carts are moving forward, and the guns with them.",
+-   "One wing is breaking. Now turn on the guns!"
++   "One wing is breaking. Now turn on the guns!",
++   "Fresh troops from Babur’s centre are riding to his right wing!",
++   "Fresh troops from Babur’s centre are riding to his left wing!",
++   "Babur sends still more fresh troops to his right wing. They are the last he can spare for it.",
++   "Babur sends still more fresh troops to his left wing. They are the last he can spare for it.",
++   "The next line of the princes has come up to you.",
++   "New men of Mewar and Mewat have come up, and the princes take heart.",
++   "The road to Babur’s tents is open. New men are coming up: gather first, and rest a moment.",
++   "Babur’s household troops draw up before his tents.",
++   "A second line of his household troops steps forward.",
++   "His last riders come up to them. Babur himself is among them!",
++   "Babur is led away from his tents. The field is ours!"
+   ],
+   "won": "A wing of Babur’s army was broken, and the guns behind the wagons were silent. Maharana Sanga had been carried from the field, and he lived. Nobody had thought that the wagons could be reached.",
+   "lost": "The Maharana was carried from the field, and the guns went on firing. Without him the great army fell apart.",
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index a7c92ed..b3602d1 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -437,7 +437,7 @@ export const bayana = {
+ const CARTS = Array.from({ length: 12 }, (_, k) => [47 + k * 2, 26 + k * 2]), GUNS = [2, 4, 7, 9]; // the line runs down the screen; which carts have a gun behind them
+ const LOADS = [0, 2, 1, 3, 1, 0, 3, 2, 0, 3, 1]; // what lies on each cart: sacks of earth, bales, water jars, wood and ropes
+ export const behind = (u) => u.x - u.y > 20.5, RIGHT = spot(44, 19), LEFT = spot(76, 51), BABUR = spot(67, 25), CENTRE = spot(24, 74), SILHADI = spot(40, 87), LINE5 = spot(59, 38);
+-const WINGS = [{ at: RIGHT, lord: 'humayun', name: 'right' }, { at: LEFT, lord: 'mahdi', name: 'left' }], HOLDS = 300, STRUCK = 72, RIDES = 190, crew = (g, n) => many(g, n * ({ standard: 0.9, hard: 0.84 }[g.difficulty] || 1)); // how long they fight on without the Maharana; when he is hit at the latest; when Babur's wings come out by themselves
++const WINGS = [{ at: RIGHT, lord: 'humayun', name: 'right' }, { at: LEFT, lord: 'mahdi', name: 'left' }], HOLDS = 300, HEART = 100, STRUCK = 140, RIDES = 230, AID = [[{ mughalhorse: 7, mughalbow: 4 }, { mughalhorse: 6, swordsman: 6, mughalbow: 4 }, { mughalhorse: 8, spearman: 7, mughalbow: 4 }], [{ mughalhorse: 7, spearman: 6 }, { mughalhorse: 6, swordsman: 6, mughalbow: 4 }]], HOUSE = [{ swordsman: 10, spearman: 8, mughalbow: 5 }, { spearman: 10, swordsman: 8, matchlockman: 4 }, { mughalhorse: 10, mughalbow: 6 }], MEWAR = { easy: 1.3, standard: 1.65, hard: 2.6 }, TENTS5 = spot(63, 29), crew = (g, n) => many(g, n * ({ standard: 0.9, hard: 0.84 }[g.difficulty] || 1)); // how long they fight on without the Maharana, and how much longer after each success; when he is hit at the latest; when Babur's wings come out by themselves; the fresh troops he sends to the wing that is attacked first, and to the other; his household troops before the tents; the strength of the Maharana's later men
+ 
+ export const khanwa = {
+   names: ['Mewar', 'Babur'], flags: ['mewar', 'timurid'], weather: 'haze', folk: true, nobuild: true, notrain: true,
+@@ -447,7 +447,7 @@ export const khanwa = {
+   hint: 'Gather, build and train soldiers first. Stay away from the front of the wagons, break one wing and take the guns from behind.',
+ 
+   setup(g) {
+-    begin(g, { said: 0, wings: WINGS.map(() => ({ n: 0, left: 0, broken: 0 })), left: 0, struck: 0, guns: GUNS.length, flank: 0, help: 0 });
++    begin(g, { said: 0, wings: WINGS.map(() => ({ n: 0, left: 0, broken: 0, aid: 0, ta: 0 })), left: 0, struck: 0, guns: GUNS.length, flank: 0, help: 0 });
+     clear(g, (e) => CARTS.some(([x, y]) => Math.abs(e.x - O - x - 1) + Math.abs(e.y - O - y - 1) < 12) || WINGS.some((w) => far(e, w.at) < 11) || far(e, BABUR) < 9 || far(e, CENTRE) < 15 || far(e, SILHADI) < 7 || far(e, spot(9, 56)) < 8 || far(e, spot(5, 65)) < 10 || far(e, spot(78, 27)) < 9);
+     CARTS.forEach(([x, y], k) => { const b = g.addBuilding(k < CARTS.length - 1 ? 'wagon' : 'wagon_end', 1, O + x, O + y, true); if (b) { calm(b); b.seen = true; b.look = LOADS[k] || 0; } });
+     homes(g, 0, [['house', 80, 21], ['house', 83, 22], ['house', 86, 24], ['house', 77, 24], ['house', 81, 25], ['house', 88, 28], ['house', 84, 28], ['house', 79, 29], ['house', 86, 32], ['house', 82, 33], ['storehouse', 90, 25], ['house', 84, 18]]);
+@@ -486,11 +486,22 @@ export const khanwa = {
+     if (A && T.struck && g.time < T.struck + 30) A.hp = Math.max(A.hp, A.maxHp * 0.6); // time to lead him out: fifteen seconds after the Maharana was hit the day was lost before
+     if (T.struck) { T.left = Math.max(0, T.left - dt); if (T.left <= 60 && !T.warn) { T.warn = 1; say(g, 'The first princes ask where the Maharana is.', true); } if (T.left <= 0) return done('time', 'defeat'); }
+ 
++    // men who are not in the fight get their breath back; and new men come up behind the army after each success
++    for (const u of own) if (!u.def.hero && u.hp < u.maxHp && g.time - (u.lastHit ?? -99) > 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.013 * dt);
++    const gain = (text, k) => { const m = own.length ? { x: own.reduce((q, u) => q + u.x, 0) / own.length, y: own.reduce((q, u) => q + u.y, 0) / own.length } : S, l = far(m, CENTRE) || 1, at = { x: m.x + (CENTRE.x - m.x) / l * Math.min(l, 9), y: m.y + (CENTRE.y - m.y) / l * Math.min(l, 9) }, n = k * MEWAR[g.difficulty]; ranks(g, 'mewarhorse', 0, at.x, at.y, Math.round(6 * n), 3); ranks(g, 'spearman', 0, at.x - 4, at.y + 2, Math.round(8 * n), 4); ranks(g, 'archer', 0, at.x - 2, at.y + 5, Math.round(4 * n), 4); ping(g, at); if (T.struck) T.left = Math.min(HOLDS + 60, T.left + HEART); cheer(g, 0.25); say(g, text); }; if (T.next && g.time > T.next) { T.next = 0; gain('The next line of the princes has come up to you.', 1); }
++    const lords = foes.filter((u) => u.def.hero), chief = lords.find((u) => u.type === 'babur'); if (chief && !T.beaten) { chief.fled = false; chief.hp = Math.max(chief.hp, chief.maxHp * 0.6); } // his own wound does not end the battle
++
+     // his wings
+     T.wings.forEach((w, k) => {
+-      const men = foes.filter((u) => u.wing === k); w.left = men.length; if (w.broken) return;
++      const men = foes.filter((u) => u.wing === k); w.left = men.length; if (w.broken) return; const aid = AID[(T.first ?? k) === k ? 0 : 1], lord = men.find((u) => u.def.hero);
+       if (!k && w.left < w.n * 0.7 && !T.shaken) { T.shaken = 1; say(g, 'The first charge has shaken his right wing!'); }
+-      if (w.left <= w.n * 0.3) { w.broken = 1; T.turn ||= g.time + 24; for (const u of men) { u.fled = true; u.order = null; } cheer(g, 0.45); say(g, T.guns ? 'One wing is breaking. Now turn on the guns!' : 'The other wing gives way as well.'); ping(g, LINE5); }
++      if (lord && (w.aid < aid.length || w.left > w.n * 0.4)) lord.hp = Math.max(lord.hp, lord.maxHp * 0.6);
++      if (w.aid < aid.length && w.left <= w.n * 0.4 && g.time > w.ta + 72) { // Babur sends fresh troops to the wing that gives way, as he tells it himself
++        T.first ??= k; w.ta = g.time; let row = 0; const from = { x: BABUR.x + (WINGS[k].at.x - BABUR.x) * 0.35, y: BABUR.y + (WINGS[k].at.y - BABUR.y) * 0.35 }; for (const [type, n] of Object.entries(aid[w.aid])) for (const u of ranks(g, type, 1, from.x, from.y + 2 * row++, crew(g, n), 5)) { u.wing = k; u.post = { x: WINGS[k].at.x + (u.id % 5) - 2, y: WINGS[k].at.y + (u.id % 7) - 3 }; u.aid = 1; }
++        say(g, ++w.aid === aid.length ? `Babur sends still more fresh troops to his ${WINGS[k].name} wing. They are the last he can spare for it.` : `Fresh troops from Babur’s centre are riding to his ${WINGS[k].name} wing!`, true); ping(g, from); T.next = g.time + 12; return;
++      }
++      if (w.aid < aid.length) return;
++      if (w.left <= w.n * 0.3) { w.broken = 1; T.turn ||= g.time + 45; for (const u of men) { u.fled = true; u.order = null; } cheer(g, 0.45); say(g, T.guns ? 'One wing is breaking. Now turn on the guns!' : 'The other wing gives way as well.'); ping(g, LINE5); if (T.wings.filter((q) => q.broken).length === 1) gain('New men of Mewar and Mewat have come up, and the princes take heart.', 1.5); }
+     });
+     if (!T.help && T.wings.some((w, k) => own.filter((u) => far(u, WINGS[k].at) < 12).length > 3)) { T.help = g.time + 18; T.to = T.wings.findIndex((w, k) => own.filter((u) => far(u, WINGS[k].at) < 12).length > 3); }
+     if (T.flank < 1 && (g.time > 95 || T.help)) { // his old trick: two bands ride round the wings and come from behind
+@@ -509,18 +520,30 @@ export const khanwa = {
+         if (far(u, u.post) > 0.6) { u.x = u.post.x; u.y = u.post.y; u.path = null; } const t = u.order && u.order.id && g.byId.get(u.order.id); if (t && !back && behind(t)) u.order = null; continue;
+       }
+       if (u.flank) { if (close) hunt(g, [u]); else { const p = u.via ? spot(66, 72) : spot(26, 40); if (!u.leg && far(u, p) < 6) u.leg = 1; if (u.leg) go(u, S, 6, true); else go(u, p, 3, false); } continue; }
++      if (T.tent || u.aid) { const foe = own.filter((o) => far(o, u) < (T.tent ? 60 : 13)).sort((a, b) => far(a, u) - far(b, u))[0]; if (close) hunt(g, [u]); else if (T.tent && !u.house && foe) go(u, foe, 4, true); else if (!T.tent && u.aid && !T.out) { if (foe) go(u, foe, 4, true); else go(u, u.post, 3, true); } else if (far(u, S) < 14 || T.out) go(u, S, 5, true); continue; }
+       if (u.reserve) { if (close) hunt(g, [u]); else if (T.help && g.time > T.help) go(u, T.wings[T.to].broken ? LINE5 : WINGS[T.to].at, 5, true); continue; }
+       if (own.some((o) => far(o, u) < (u.wing === undefined ? 8 : 11))) hunt(g, [u]); else if (T.turn && g.time > T.turn && u.wing !== undefined) go(u, { x: LINE5.x + 7, y: LINE5.y - 5 }, 5, true); else if (T.out && u.wing !== undefined) go(u, S, 5, true); else if (!u.order && far(u, u.post) > 2) go(u, u.post, 2, false);
+     }
+     for (const u of mine(g, 1)) if (u.fled) { if (u.y - O < 6 || far(u, spot(68, 3)) < 6) leave(g, u); else if (!u.order) g.cmdMove([u], O + 68, O + 3, false); }
+     for (const u of mine(g, 0)) if (u.silhadi) { u.order = null; u.path = null; }
+-    if (!T.guns || !Z || Z.fled) { if (!T.won) { T.won = g.time; say(g, !T.guns ? 'The guns are silent!' : 'The guns are silent!'); for (const u of foes) if (!u.gun) { u.fled = true; u.order = null; } } if (g.time > T.won + 7) return done('won', 'victory'); }
++    // when the guns are silent his household troops stand before the tents, and who is left of the wings comes to them
++    if (!T.guns && !T.tent) { T.tent = g.time; T.lines = 0; T.tl = -99; say(g, 'The guns are silent!'); gain('The road to Babur’s tents is open. New men are coming up: gather first, and rest a moment.', 1.3); }
++    if (T.tent && !T.won) {
++      const rest = foes.filter((u) => !u.gunner && u !== chief && !u.def.hero), few = Math.max(4, HOUSE.reduce((q, h) => q + Object.values(h).reduce((a, b) => a + b, 0), 0) * 0.2);
++      if (T.lines < HOUSE.length && g.time > T.tent + 50 && (T.lines === 0 || (g.time > T.tl + 75 && rest.filter((u) => u.house).length <= few))) {
++        let row = 0; for (const [type, n] of Object.entries(HOUSE[T.lines])) for (const u of ranks(g, type, 1, TENTS5.x + 2, TENTS5.y - 2 * row++, crew(g, n), 5)) { u.house = T.lines + 1; u.post = { x: u.x, y: u.y }; }
++        T.lines++; T.tl = g.time; ping(g, TENTS5); say(g, T.lines === 1 ? 'Babur’s household troops draw up before his tents.' : T.lines < HOUSE.length ? 'A second line of his household troops steps forward.' : 'His last riders come up to them. Babur himself is among them!', true); if (T.lines > 1) cheer(g, 0.35);
++      }
++      for (const u of foes) if (u.house && !u.order) { const near = own.filter((o) => far(o, u) < (g.time > T.tl + 45 ? 60 : 10)).sort((a, b) => far(a, u) - far(b, u))[0]; if (near) go(u, near, 3, true); }
++      if (T.lines === HOUSE.length && g.time > T.tl + 15 && rest.length <= few && T.wings.every((w, k) => w.broken || !foes.some((u) => u.wing === k && !u.def.hero) )) { T.won = g.time; T.beaten = 1; for (const u of foes) { u.fled = true; u.order = null; } say(g, 'Babur is led away from his tents. The field is ours!'); }
++    }
++    if (T.won && g.time > T.won + 7) return done('won', 'victory');
+   },
+ 
+   tasks(g) {
+     const T = g.task, S = mine(g, 0, 'sanga')[0], A = mine(g, 0, 'ajja')[0], out = [];
+-    T.wings.forEach((w, k) => out.push(w.broken ? `His ${WINGS[k].name} wing is broken` : `His ${WINGS[k].name} wing: ${w.left} men`));
+-    out.push({ text: `Guns still firing: ${T.guns} of ${GUNS.length}${T.guns && T.wings.some((w) => w.broken) ? '. Take them from behind' : ''}`, bad: T.guns > 0 });
++    T.wings.forEach((w, k) => out.push(w.broken ? `His ${WINGS[k].name} wing is broken` : `His ${WINGS[k].name} wing: ${w.left} men`)); if (T.tent) out.push({ text: `Babur’s household troops: ${T.lines ? soldiers(g, 1).filter((u) => u.house).length : 'drawing up'}`, bad: true });
++    if (T.guns) out.push({ text: `Guns still firing: ${T.guns} of ${GUNS.length}${T.guns && T.wings.some((w) => w.broken) ? '. Take them from behind' : ''}`, bad: T.guns > 0 });
+     if (T.struck) out.push({ text: `Win before the army loses heart: ${clock(T.left)}`, bad: T.left < 60 }, `Keep Ajja safe${health(A)}`); else out.push(`Keep Maharana Sanga safe${health(S)}`); return out;
+   },
+ 
+diff --git a/tools/tests/sanga_play.mjs b/tools/tests/sanga_play.mjs
+index ad55bf6..40f841c 100644
+--- a/tools/tests/sanga_play.mjs
++++ b/tools/tests/sanga_play.mjs
+@@ -69,7 +69,8 @@ export const PLAY = {
+     const team = (us, k) => {
+       if (!us.length) return; const m = mid(us), at = [file.RIGHT, file.LEFT][k], way = k ? { x: at.x - 22, y: at.y + 14 } : { x: at.x - 22, y: at.y + 14 }, w = T.wings[k], broken = w.broken || T.wings[1 - k].broken;
+       const here = foes.filter((f) => far(f, m) < 15 && !(f.gun || f.gunner === 1) ), guns = foes.filter((f) => f.gun);
+-      if (broken) { for (const u of us) { const f = guns.concat(foes.filter((q) => q.gunner)).filter((q) => far(q, u) < 40).sort((a, b) => far(a, u) - far(b, u))[0]; if (!f) continue; if (file.behind(u) || far(u, at) < 9) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], f); } else flee(g, u, { x: at.x + 6, y: at.y + (k ? -8 : 2) }, 3); } return; }
++      if (T.tent) { const f = foes.filter((q) => q !== foes.find((z) => z.type === 'babur')), n = f.length ? mid(f.filter((q) => q.house).length ? f.filter((q) => q.house) : f) : { x: file.LINE5.x + 4, y: file.LINE5.y - 4 }; if (g.time > T.tent + 48 || f.some((q) => far(q, m) < 12)) march(g, us, n, 3); return; } // the household troops before the tents
++      if (broken) { for (const u of us) { const by = foes.filter((q) => !q.gun && q.gunner !== 1 && far(q, u) < 9).sort((a, b) => far(a, u) - far(b, u))[0]; if (by) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], by); continue; } const f = guns.concat(foes.filter((q) => q.gunner)).filter((q) => far(q, u) < 40).sort((a, b) => far(a, u) - far(b, u))[0]; if (!f) { flee(g, u, { x: at.x + 6, y: at.y + (k ? -8 : 2) }, 3); continue; } if (file.behind(u) || far(u, at) < 9) { if (!u.order || u.order.t !== 'attack') g.cmdAttack([u], f); } else flee(g, u, { x: at.x + 6, y: at.y + (k ? -8 : 2) }, 3); } return; }
+       if (here.length && far(m, at) < 26) { for (const u of us) if (!u.order || u.order.t !== 'attack') march(g, [u], here.reduce((b, q) => (far(q, u) < far(b, u) ? q : b)), 1.5); return; }
+       if (!T.near && far(m, way) > 9) { for (const u of us) flee(g, u, way, 5); return; } T.near = 1; march(g, us, at, 3);
+     };

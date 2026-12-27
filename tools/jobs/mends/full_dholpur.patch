@@ -1,5 +1,5 @@
 diff --git a/docs/places/dholpur.md b/docs/places/dholpur.md
-index 4a9f1ba..2641f8d 100644
+index 90f6ef6..f0114c4 100644
 --- a/docs/places/dholpur.md
 +++ b/docs/places/dholpur.md
 @@ -73,7 +73,7 @@ Trees, fields, animals. Gharials and river turtles live in the Chambal: they may
@@ -12,7 +12,7 @@ index 4a9f1ba..2641f8d 100644
  - Left out: the tank, the ferry and all but one of the elephants of the second camp.
  - Ours: the bread and water found in the tents, and all the times.
 diff --git a/docs/writing/sanga.json b/docs/writing/sanga.json
-index 4b86a49..8f98b08 100644
+index 90ecd7d..87e151f 100644
 --- a/docs/writing/sanga.json
 +++ b/docs/writing/sanga.json
 @@ -62,7 +62,15 @@
@@ -33,21 +33,21 @@ index 4b86a49..8f98b08 100644
    "won": "The three camps were empty, and the road towards Bayana was full of riders going home. Mewar’s border now ran close to Agra.",
    "lost": "The generals had joined their forces after all. Together they were too many for the men of Mewar.",
 diff --git a/js/missions/sanga.js b/js/missions/sanga.js
-index 512ef24..c9d122e 100644
+index 6249215..6d6eee0 100644
 --- a/js/missions/sanga.js
 +++ b/js/missions/sanga.js
-@@ -126,7 +126,9 @@ export const khatoli = {
+@@ -129,7 +129,9 @@ export const khatoli = {
  export const CAMPS = [[10.7, 58], [22.1, 17], [68.9, 18.5]].map(([x, y]) => spot(x, y)), HUSAIN = spot(-8.5, 41.5), START2 = spot(47.6, 99), AWAY = spot(-9, 62);
  const LORDS = ['Mian Makhan', 'Farmuli', 'Mian Maruf'], CREWS = [{ swordsman: 10, spearman: 10, archer: 8, lodihorse: 6 }, { swordsman: 11, spearman: 11, archer: 8, lodihorse: 7, elephant: 1 }, { swordsman: 9, spearman: 9, archer: 8, lodihorse: 7 }];
  const CREW = 0.76; // part of those men who are there: in a loose fight more of them strike at once
 -const DOUBT = { easy: 70, standard: 50, hard: 42 }, AGREE = { easy: 190, standard: 150, hard: 130 }, PACK = 70; // how long the next one thinks; how long until they agree, counted from the last broken camp; how long the last one packs
 +export const REAR = spot(-3, 62); // the road to Bayana, where the lords gather what is left
-+const TENTS = { easy: 0.4, standard: 0.45, hard: 0.42 }, FRESH2 = { easy: 16, standard: 18, hard: 22 }, LINES2 = [{ lodihorse: 11, archer: 5 }, { spearman: 12, archer: 6 }, { swordsman: 12, lodihorse: 6, archer: 4 }]; // TENTS: how many more come out of the tents of a camp, twice; FRESH2: men of Mewar who come up after each camp
++const TENTS = { easy: 0.4, standard: 0.45, hard: 0.25 }, FRESH2 = { easy: 16, standard: 18, hard: 34 }, LINES2 = [{ lodihorse: 11, archer: 5 }, { spearman: 12, archer: 6 }, { swordsman: 12, lodihorse: 6, archer: 4 }]; // TENTS: how many more come out of the tents of a camp, twice; FRESH2: men of Mewar who come up after each camp
 +const DOUBT = { easy: 95, standard: 80, hard: 72 }, AGREE = { easy: 190, standard: 150, hard: 130 }, PACK = 70; // how long the next one thinks; how long until they agree, counted from the last broken camp; how long the last one packs
  
  export const dholpur = {
    names: ['Mewar', 'Delhi'], flags: ['mewar', 'lodi'], weather: 'fair', nobuild: true, notrain: true,
-@@ -153,7 +155,7 @@ export const dholpur = {
+@@ -157,7 +159,7 @@ export const dholpur = {
      const S = put(g, 'sanga', 0, START2.x, START2.y + 3)[0]; S.umbrella = true;
      ranks(g, 'rajput', 0, START2.x, START2.y - 1, 10, 5); ranks(g, 'mewarhorse', 0, START2.x - 11, START2.y - 1, 6, 3); ranks(g, 'mewarhorse', 0, START2.x + 10, START2.y - 1, 6, 3);
      ranks(g, 'spearman', 0, START2.x, START2.y - 6, 15, 5); ranks(g, 'swordsman', 0, START2.x - 9, START2.y - 6, 15, 5); ranks(g, 'archer', 0, START2.x + 9, START2.y - 6, 14, 5);
@@ -56,7 +56,7 @@ index 512ef24..c9d122e 100644
    },
  
    judge(g) {
-@@ -162,11 +164,17 @@ export const dholpur = {
+@@ -166,11 +168,17 @@ export const dholpur = {
      if (!S) return done(T.union ? 'joined' : 'king', 'defeat'); wear(S, sangaNow(2));
      if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'Three camps, three drums, and nobody keeps the same time. Strike one camp now, and the next one before its drum wakes up.'); CAMPS.forEach((c) => ping(g, c)); }
  
@@ -75,7 +75,7 @@ index 512ef24..c9d122e 100644
          if (T.broken < 3) { cheer(g, 0.45); say(g, `${LORDS[k]}’s drum is silent. In his tents the men of Mewar find bread and water.`); T.camps.forEach((o) => { if (o.s === 'think') { o.s = 'sleep'; o.t = 0; } }); }
          if (T.broken === 2) { const l = T.camps.find((o) => o.s !== 'gone'), n = T.camps.indexOf(l); if (l.s !== 'march') { l.s = 'pack'; l.t = g.time + PACK; } T.last = n; T.call = g.time + 6; }
          return;
-@@ -177,7 +185,8 @@ export const dholpur = {
+@@ -181,7 +189,8 @@ export const dholpur = {
          if (!T.broken && rest.length) say(g, 'The first camp is under attack. The second is still talking about it.'); T.rider = g.time + 14;
        }
        if (c.s === 'think' && g.time > c.t) { c.s = 'march'; say(g, `Now ${LORDS[k]}’s drum has woken up. Be quick!`, true); ping(g, at); }
@@ -85,7 +85,7 @@ index 512ef24..c9d122e 100644
      });
      if (T.call && g.time > T.call) { T.call = 0; if (T.camps[T.last].s === 'pack') { say(g, 'The last camp is packing its tents. After them!'); ping(g, CAMPS[T.last]); } }
      if (T.rider && g.time > T.rider) { T.rider = 0; if (T.said < 2) { T.said = 2; say(g, 'A rider goes from camp to camp. He gets a different answer everywhere.'); } }
-@@ -188,24 +197,33 @@ export const dholpur = {
+@@ -192,24 +201,33 @@ export const dholpur = {
      const go = walker(g);
      for (const u of all) {
        if (u.fled) { if (far(u, AWAY) < 7 || u.x - O < -10) leave(g, u); else if (!u.order) g.cmdMove([u], AWAY.x, AWAY.y, false); continue; }
@@ -103,7 +103,7 @@ index 512ef24..c9d122e 100644
 +    // chased as far as Bayana: on the road there the lords stand once more, in two lines
 +    if (T.broken > 2 && !T.rear) { T.rear = 1; T.tr = g.time; cheer(g, 0.4); }
 +    if (T.rear && T.rear < 4 && (T.rear === 1 ? g.time > T.tr + 8 : g.time > T.tr + 30 && all.filter((u) => u.rear && !u.fled).length <= T.first * 0.4)) {
-+      let row = 0; const list = []; for (const [type, n] of Object.entries(LINES2[T.rear - 1])) list.push(...ranks(g, type, 1, REAR.x + 2, REAR.y - 3 + 1.8 * row++, many(g, n), 6, 1.4)); post(list, { rear: 1 }); T.first = list.length; cheer(g, 0.2); T.rear++; T.tr = g.time;
++      let row = 0; const list = []; for (const [type, n] of Object.entries(LINES2[T.rear - 1])) list.push(...ranks(g, type, 1, REAR.x + 2, REAR.y - 3 + 1.8 * row++, many(g, g.difficulty === 'hard' ? n * 0.7 : n), 6, 1.4)); post(list, { rear: 1 }); T.first = list.length; cheer(g, 0.2); T.rear++; T.tr = g.time;
 +      say(g, ['The riders who got away have gathered on the road to Bayana. After them, before they come back!', 'Behind them stand their spearmen, in good order.', 'Their last men are coming up. One more charge, and the road to Bayana is free.'][T.rear - 2], true); ping(g, REAR);
 +    }
 +    if (T.rear === 4 && g.time > T.tr + 8 && all.filter((u) => u.rear && !u.fled).length <= T.first * 0.3) { if (!T.won) for (const u of all) if (u.rear) { u.fled = true; u.order = null; } T.won = (T.won || 0) + dt; if (T.won > 5) return done('won', 'victory'); }
@@ -123,10 +123,10 @@ index 512ef24..c9d122e 100644
    ending: (g) => (g.over === 'victory' ? ['Dholpur', 'The three camps were empty, and the road towards Bayana was full of riders going home. Mewar’s border now ran close to Agra.'] : g.task.end === 'joined' ? ['The generals agree', 'The generals had joined their forces after all. Together they were too many for the men of Mewar.'] : ['Maharana Sanga is wounded and carried away', 'He was the first in the fight and the last who left it. Without him nobody held Mewar’s border.']),
  };
 diff --git a/tools/tests/sanga_play.mjs b/tools/tests/sanga_play.mjs
-index 09003b9..33fcfce 100644
+index b49a090..ad55bf6 100644
 --- a/tools/tests/sanga_play.mjs
 +++ b/tools/tests/sanga_play.mjs
-@@ -28,6 +28,7 @@ export const PLAY = {
+@@ -29,6 +29,7 @@ export const PLAY = {
      if (mode === 'wait' && !T.union) return;
      if (mode === 'near' && !T.angry) { march(g, me, file.HUSAIN, 3); return; }
      if (mode === 'split' && !T.union) { army.forEach((u, k) => { const at = C[k % 3]; march(g, [u], at, 4); }); march(g, [S], C[0], 8); return; }
