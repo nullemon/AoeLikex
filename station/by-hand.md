@@ -365,6 +365,92 @@ The first attempt, in a fresh browser, found the battle locked ("Haldighati, 18 
 ![](by-hand/haldighati_0213.jpg) ![](by-hand/haldighati_0254.jpg)
 ![](by-hand/haldighati_0236.jpg) ![](by-hand/haldighati_0273.jpg)
 
+## 7. Single Player, Easy
+
+**Won** at game minute 70:05: "Malla has fallen", "Every stronghold of Malla is in ruins". About 128 real minutes.
+
+**Settings.** Left as they came: random kingdom, 1 other kingdom, random opponent, random character, random land (it was "The Ganges plain"), start age Gram, land Medium, People 200, Stores Normal. Easy was lit (`single_0004.jpg`). The player was Magadha, against Malla ("Even-handed").
+
+**Steps.**
+- **Village:** villagers from 0:57, first house 3:50, rice fields 6:26, stable 7:29, barracks 9:22.
+- **Ages:** Nagar reached about 12:11, Kila begun 14:58, Shahi reached 28:13.
+- **Siege and elephants:** siege yard 24:32, elephant yards 37:52 and 42:00.
+- **Scout:** trained 10:26, Auto (R) at 12:21; killed about 16:58.
+- **Enemy:** Malla was found about 16:33. It was attacked at 17:50 (lost), at 30:00 (lost), and at 48:59 with 10 war elephants. Its Royal Hall fell about 51:38, and the rest between 54:00 and 63:04.
+- **King in and out:** not possible: no leader appears in the unit list. 20 soldiers went into the Royal Hall at 25:42 and out at 26:16.
+
+**Complaints, worst first.**
+1. **The "gentle rival" on Easy destroyed two armies.**
+   - 17:50 to 18:28: a chariot and archers took the army from 17 to 4.
+   - 31:09 to 31:42: an army of 36 (spearmen, swordsmen, guards, chola, 2 rams, catapults) died in about 30 seconds to watchtowers and soldiers (`single_0074.jpg`).
+   - Then an armoured enemy elephant raided the base and burnt the stable.
+   - Only massed war elephants (19 trained) turned it. The tool's slow hand made this worse.
+2. **A sudden win timer, then a palace that cannot be hurt.**
+   - At 49:34 "Garden Palace of Malla – Malla wins in 7:47" appeared without a warning (`single_0108.jpg`, checked by me).
+   - The units stood round it and would not attack it, neither by right click nor by Attack. Its health stayed 7600 / 7600, and its card says only "Keep enemies away from it long enough to win" (`single_0121.jpg`, checked by me).
+   - "Stopped at 5:41: your soldiers hold the ground" is clear. But nothing says the palace cannot fall, or that the win comes from the other buildings.
+   - Elephants were drawn standing on the palace.
+3. **The end is hide and seek.**
+   - From 57:00 to 70:00 the count went 4, 3, 4, 5, 3, 2, 3, 1, as enemy villagers rebuilt somewhere new: a Royal Hall in the north at 62:28, a house, a storehouse.
+   - It took about 13 game minutes of searching the dark small map, whose blue marks are hard to see.
+   - The first hint saying where to look ("one more building stands south-west of the hall") came at 69:34 (`single_0162.jpg`).
+4. **The land was black at the start:** the clock ran from 0:00 to 0:57 with only the top bar and the goal on black (`single_0008.jpg`); the land showed only after Home was pressed. The small map stayed almost black until the scout went out at about 12 minutes.
+5. **Scrolling and the view jump.**
+   - The same arrow press moves the view a little one time and far the next, once into black fog off the map.
+   - Idle moves the view, so planned building clicks landed elsewhere.
+   - Two placements failed silently, and one gave "Another building stands there".
+6. **Idle villagers.**
+   - Idle was often 5 to 12.
+   - Fields run out quickly, and villagers do not move to new fields by themselves.
+   - "The food here is used up… villagers wait" kept coming after new fields were placed.
+   - Builders who finished one field stood beside the next foundation they had been ordered to build.
+7. **Queues and menus.**
+   - The barracks queue took only 4 to 6 clicks, and its boxes are partly hidden under the small map.
+   - Food piled up to over 10,000 with nothing to spend it on.
+   - The build menu runs off the right edge ("W…", "G…", "Roya…"); Wall, Royal Hall, Gate, Temple, Go inside and Stop show only after a wheel scroll over the bar.
+8. **Texts.**
+   - On the setup screen the Easy text runs over the line above, and Begin is cut at the bottom (`single_0004.jpg`).
+   - A spearman showed "64 / 63 health".
+   - "Archery" and "Archers", "Elephants" and "Elephant Yard" stand side by side unexplained.
+   - "Mahashilakantaka" and "Rathamusala" are explained only on hover.
+   - The order buttons showed as empty squares for a while.
+9. **A right click on the own Royal Hall put the whole army inside** ("Inside 20/20"), with no message. The player meant to send them to a fire.
+
+**What went well.**
+- Loading took only about 1 minute.
+- The village changes with each age (Gram thatch, Nagar tiles, Kila stone, Shahi white domes) (`single_0065.jpg`).
+- The clear goal box and the timer's stop and go messages.
+- Tooltips give cost, role and key.
+- Right click on the small map sends units.
+- The scout's Auto worked.
+- Attack alerts with the red circle on the small map.
+- The victory sheet with the army-strength line (`single_0164.jpg`).
+
+![](by-hand/single_0108.jpg) ![](by-hand/single_0121.jpg)
+![](by-hand/single_0074.jpg) ![](by-hand/single_0008.jpg)
+![](by-hand/single_0162.jpg) ![](by-hand/single_0065.jpg)
+
+## Across the seven games
+
+Won 3 of 7: Gudapura; Chittor on the second try; Single Player. Lost: Khatoli, Chittor's first try, Palkhed, Haldighati.
+
+**Faults that came back in game after game, worst first.**
+1. **The deciding thing is told too late.**
+   - Masons (Chittor), the umbrella and the pass (Haldighati), commanders who wait for the king (Gudapura), the chase counter (Palkhed), the palace timer (Single Player).
+   - Each time, the goal or the defeat's advice names it only when it can no longer be used.
+   - The real goals stay behind "Gather, build and train soldiers" until the building time ends (5 of 6 battles).
+2. **"Come out" turns into "Demolish" under the pointer:** in all five battles. At Gudapura "Ring bell" does the same.
+3. **The defeat begins with the victory of history** ("Maharana Sanga won", "he signed a peace"): Khatoli and Palkhed.
+4. **The scout says "seen the whole land" within seconds, or before finding anything:** 5 of 6 battles. Haldighati says "the scouts have found their camp" with no scout at all.
+5. **Units and the last enemies cannot be found.** Pictures do not move the view, eye buttons do not either, and the last enemy camp or building is not shown: Khatoli, Chittor, Gudapura, Single Player.
+6. **Right edges are cut:** the chapter text on the campaign page, the build bar, the order bar under the small map (all games). Names overlap on the map of legends.
+7. **Loading takes 4 to 12 real minutes of a lamp without progress** in every battle (Single Player: 1 minute).
+8. **The leader is hard to keep safe:** "does not go with the army" contradicts what happens, and houses and halls fall in seconds (Khatoli, Gudapura, Haldighati).
+
+**What the tool could not show.** Every order cost 10 to 20 game seconds, sometimes more, so the players reacted slower than a person. Losses in fast fights (Palkhed's chase, Haldighati's front, the armies in Single Player) are partly the tool's. The complaints about texts, hidden goals, buttons and the land are not.
+
+**Not done.** Single Player has no leader, and Haldighati has no scout, so "king in a house" and "scout with Auto" could not be done there.
+
 # By hand, Version 75, as somebody who sees it for the first time (queue entry 30)
 
 **Game:** `29ea290` (Version 75) as it is. **By:** Teaser shots recording (the station), one player, 27 December.
