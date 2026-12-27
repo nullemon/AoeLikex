@@ -1,0 +1,32 @@
+diff --git a/js/missions/prithviraj_last.js b/js/missions/prithviraj_last.js
+index c8bee023..329c19a1 100644
+--- a/js/missions/prithviraj_last.js
++++ b/js/missions/prithviraj_last.js
+@@ -38,2 +38,7 @@ const ledBy = (T) => (T.calls || 0) > 1 || T.eaten > 0 || (T.words || 0) > 2;
+ 
++// The three meals. A meal takes 15 seconds, then it carries the men for 45 more, and after that their breath sinks slowly. The button is there only when a meal helps: no enemy near, and the men tired or hurt.
++const cap = (s) => s[0].toUpperCase() + s.slice(1), MEALS = 3, mealsLeft = (T) => (T.eaten < MEALS ? `bread for ${MEALS - T.eaten === 1 ? 'one more meal' : `${MEALS - T.eaten} meals`}` : 'the bread is used up');
++const hungry = (g, T) => (T.mean ?? 1) < 0.8 || soldiers(g, 0).filter((u) => u.hp < u.maxHp * 0.6).length > T.all * 0.2;
++const breathing = (g, T) => { const s = Math.ceil((T.eat || 0) - g.time), m = Math.ceil(T.meal + 45 - g.time); return T.eat && s > 0 ? `they eat for ${s} seconds more` : T.eat && m > 0 ? `the meal helps for ${m} seconds more` : mealsLeft(T); };
++
+ export const tarain2 = {
+@@ -122,3 +127,3 @@ export const tarain2 = {
+     const mean = own.reduce((s, u) => s + u.breath, 0) / Math.max(1, own.length); T.mean = Math.round(mean) / 100;
+-    if (mean < 45 && !T.tired) { T.tired = 1; say(g, 'The men are out of breath. Their arms are heavy. Let them stand still, and let them eat!', true); } if (mean > 62) T.tired = 0;
++    if (mean < 45 && !T.tired) { T.tired = 1; say(g, `The men are out of breath. Their arms are heavy. Let them stand still${T.eaten < MEALS ? ', and let them eat as soon as no enemy is near the king’s tent' : ' near the king’s tent'}.`, true); } if (mean > 62) T.tired = 0;
+ 
+@@ -152,3 +157,3 @@ export const tarain2 = {
+   acts(g) {
+-    const T = g.task; return !T.broken && g.time > 90 && !(T.eat && g.time < T.eat + 60) && T.eaten < 3 && !near(g, 1, HEARTH, 15).length ? [{ key: 'eat', label: 'Let them eat now' }] : [];
++    const T = g.task; return !T.broken && g.time > 90 && !(T.eat && g.time < T.eat + 60) && T.eaten < MEALS && hungry(g, T) && !near(g, 1, HEARTH, 15).length ? [{ key: 'eat', label: 'Let them eat now' }] : [];
+   },
+@@ -157,3 +162,3 @@ export const tarain2 = {
+     T.eat = g.time + 15; T.meal = g.time + 15; T.eaten++; for (const u of soldiers(g, 0)) if (far(u, HEARTH) < 13) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (g.difficulty === 'hard' ? 0.42 : 0.45));
+-    say(g, 'The men get bread and water. Leave them near the king’s tent for a moment, and they will be strong again.'); ping(g, HEARTH);
++    say(g, `The men get bread and water. Leave them near the king’s tent for 15 seconds. The meal carries them for a minute, then they slowly tire again. ${cap(mealsLeft(T))}.`); ping(g, HEARTH);
+   },
+@@ -166,3 +171,3 @@ export const tarain2 = {
+     if (M) out.push({ text: 'Or wound Sultan Muhammad of Ghor', bar: Math.max(0, (M.hp / M.maxHp - 0.25) / 0.75), bad: true });
+-    out.push({ text: `Breath of the army${T.eat && g.time < T.eat ? ': they are eating' : ''}`, bar: T.mean ?? 0.9, bad: (T.mean ?? 1) < 0.45 }, asleep ? `Men: ${men}` : `Men: ${men}. With fewer than ${Math.ceil(T.all * 0.15)} you lose`, `Keep Prithviraj Chauhan safe${health(P)}`);
++    out.push({ text: `Breath of the army: ${breathing(g, T)}`, bar: T.mean ?? 0.9, bad: (T.mean ?? 1) < 0.45 }, asleep ? `Men: ${men}` : `Men: ${men}. With fewer than ${Math.ceil(T.all * 0.15)} you lose`, `Keep Prithviraj Chauhan safe${health(P)}`);
+     return out;

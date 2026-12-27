@@ -1,0 +1,14 @@
+diff --git a/js/input.js b/js/input.js
+index 5ec9f5a3..83590215 100644
+--- a/js/input.js
++++ b/js/input.js
+@@ -253,3 +253,3 @@ export class Input {
+     if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
+-    if ((v.amove || v.mode) && this.ownUnits().length) { this.command(p.x, p.y, v.mode ? ent : ent && this.game.foe(0, ent.owner) ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
++    if ((v.amove || v.mode) && this.ownUnits().length) { this.command(p.x, p.y, v.mode ? ent : ent && ent.owner >= 0 && this.game.foe(0, ent.owner) ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
+     if (touch) this.tap(p.x, p.y, ent); else this.click(ent, e.ctrlKey || e.metaKey);
+@@ -323,3 +323,3 @@ export class Input {
+     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
+-    if (ent && g.foe(0, ent.owner) && !ent.fled) {
++    if (ent && ent.owner >= 0 && g.foe(0, ent.owner) && !ent.fled) { // trees, rocks and animals belong to nobody (-1): they are work, not enemies
+       const far = v.amove ? army.filter((u) => Math.hypot(u.x - ent.x, u.y - ent.y) > 12) : []; // those a long way off march there together, fight what they meet, and then go for it
