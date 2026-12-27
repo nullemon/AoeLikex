@@ -10,10 +10,9 @@ As of 26 December 2026. Details of each figure: `NOTES.md`.
 - **Vellore:** narahari, abdullahkhan, grainbearer
 - **The Last Ride:** bahirji, sidhoji, jalnaload
 - **First Steps:** robber
-- **Leaders without a picture of their own:** husainmirza, chhatrasal, shahbazkhan, jalaluddin, ikhtiyar
+- **Leaders without a picture of their own:** husainmirza, chhatrasal, shahbazkhan, jalaluddin, ikhtiyar, ramya, shadikhan, azizkoka, dewaircommander
 
 ## Open, resting ("Coming soon")
-- Dress and portraits ready, figures not fully drawn: azizkoka, dewaircommander, shadikhan, ramya (`tools/blender/standins.py`)
 - Dress ready, not rendered: enemychief with a dark cloak, prakashadharma, yashodharman, alliedking, toramana, mihirakula, hunarider, hunaelephant
 - Tipu Sultan and his men are on claude/figures-2, not here
 

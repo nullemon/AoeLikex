@@ -108,5 +108,9 @@ Not liked by the artist: the dark skins of Abdullah Khan and Bahirji Naik leave 
 | `ikhtiyar` | Ikhtiyar-ul-Mulk, mounted | `ikhtiyar.png` | as `husainmirza` |
 | `shahbazkhan` | Shahbaz Khan, mounted: green coat, white turban with a dark plume, full beard, brown horse | `shahbazkhan.png` | as `husainmirza` |
 | `jalaluddin` | Sultan Jalaluddin Khalji, mounted, about 70: dark blue coat, brown cloak, white turban and beard, white horse | `jalaluddin.png` | as `husainmirza` |
+| `ramya` | Ramya, mounted: orange turban, steel breastplate, sword | `ramya.png` | as `husainmirza` |
+| `shadikhan` | Shadi Khan Kakar, mounted: green clothes, cream turban, lance | `shadikhan.png`, `_2` | as `husainmirza` |
+| `azizkoka` | Mirza Aziz Koka, mounted: pale blue coat, dark plume, lance, dappled grey horse | `azizkoka.png`, `_2` | as `husainmirza` |
+| `dewaircommander` | Commander of the Post at Dewair, mounted: blue coat, mail, helmet in an orange turban, lance, dark horse | `dewaircommander.png`, `_2` | as `husainmirza`; `standins_dewair.patch` |
 
 Known: the names and where they fought. Guessed (ours): every face, dress and colour. No picture from their lifetime was seen. Portraits: `tools/blender/busts.py`.
