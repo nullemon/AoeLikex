@@ -37,6 +37,9 @@ const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStar
     const army = us.filter((u) => u.type !== 'villager' && !u.fled); if (W.length >= army.length * 0.85 && W.length > 1 && W.every((u) => u.type !== 'villager')) { if (await mark('#btn-army')) return true; }
     const kinds = new Set(W.map((u) => u.type)), all = us.filter((u) => u.type === W[0].type && !u.fled);
     if (kinds.size === 1 && all.length === W.length && await p.locator(`button.cmd.folk[data-arg="${W[0].type}"]`).count() && await mark(`button.cmd.folk[data-arg="${W[0].type}"]`)) return true;
+    if (kinds.size === 1 && !W[0].fled && W[0].type !== 'villager' && all.length === W.length) { // a leader, or all of one kind: the Army button, then his picture in the panel
+      const chip = `button.chip[data-act="only"][data-arg="${W[0].type}"]`; await mark('#btn-army'); if (await mark(chip)) return true;
+    }
     for (let go = 0; go < 2; go++) {
       us = await units(ids); W = us.filter((u) => u.want); if (!W.length) return false; const vis = W.filter((u) => inView([u.sx, u.sy - 12]));
       if (vis.length < W.length * 0.6 && !go) { const c = W.reduce((b, u) => { const n = W.filter((v) => Math.hypot(v.x - u.x, v.y - u.y) < 7).length; return n > b.n ? { n, u } : b; }, { n: -1 }).u; await look(c.x, c.y); continue; }
@@ -65,7 +68,7 @@ const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStar
     const list = []; for (const o of out) { const s = o.k === 'move' && list.find((q) => q.k === 'move' && q.fight === o.fight && Math.hypot(q.x - o.x, q.y - o.y) < 4) || o.k === 'hit' && list.find((q) => q.k === 'hit' && (q.target === o.target || (q.fight && o.fight && Math.hypot(q.x - o.x, q.y - o.y) < 6))); /* neighbours are one target: a hand sends a troop, not one man after another */ if (s) s.ids.push(...o.ids); else list.push(o); }
     for (const o of list) o.home = o.k === 'train' || o.k === 'place' || (!!o.ids && !!o.ids.length && o.ids.every((i) => g.byId.get(i)?.type === 'villager')); // work of the village
     const sorted = list.sort((a, b) => (b.k === 'act') - (a.k === 'act') || b.ids?.length - a.ids?.length), war = sorted.filter((o) => !o.home), home = sorted.filter((o) => o.home);
-    return war.length ? [...war.slice(0, 3), ...home.slice(0, 1)] : home; // the army first, and one thing for the village
+    return war.length ? war : home; // while the army has something to do, nobody thinks of the village
   }, [id, mode]);
   await p.evaluate(async ([who, id]) => { const f = await import(`/js/missions/${who}.js`); window.FILE = f[id]; }, [who, id]);
   await frame(); await shot('00_start'); console.log('HINT', await p.evaluate(() => app.game.mission.hint)); console.log('PANEL', await tasks()); await pass(8); // eight seconds to read

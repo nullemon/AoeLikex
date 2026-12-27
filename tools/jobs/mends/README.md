@@ -5,3 +5,6 @@ Made against the coming release: `claude/wizardly-curie-rkbddg` (9c3d40c) with `
 - `small_map.patch` keeps share B's mend of `know()` and adds one thing: land that a battle keeps dark on purpose (value 9) stays dark in the wide country too. It goes with The Last Ride and The Lake and the Seven.
 - `panhala.patch` holds only the longer times; the palanquin that obeys is online already.
 - Withdrawn: Ponda and Pratapgad. With their villages the slow hand wins both 6 of 6 without help.
+
+## Battles fought fully (base: 32825ed3 or later)
+- `full_panhala.patch`: takes the place of `panhala.patch`. Changes js/missions/shivaji_rain.js, js/data.js (two new types), js/tally.js and the practice player. Numbers: docs/writing/PLAY-FULL.md. `small_map.patch` was dropped.

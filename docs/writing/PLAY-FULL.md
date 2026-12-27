@@ -1,0 +1,29 @@
+# Battles fought fully
+
+Base: `claude/wizardly-curie-rkbddg` at 32825ed3 (villages online). One patch for each battle: `tools/jobs/mends/full_<battle>.patch`.
+Medium, unless something else is said. "Mouse" is `tools/tests/hand/slow.cjs`: the real page, one click in 1.5 seconds. Its plan is that of the practice player.
+
+## Out of Panhala: proved
+
+| | Before | Now |
+|---|---|---|
+| Good plan | 6 of 6 in 1:51 to 2:03 | 6 of 6 in 7:24 to 7:34 |
+| One click for each palanquin, nothing else | not tried | 3 of 3 in about 6:55 |
+| Mouse | 3:16, won once | **4 of 4**, 7:04 to 8:28 |
+| Easy, good plan | | 4 of 4 in about 7:20 |
+| Hard, good plan | | 4 of 4 in about 7:30 |
+| Hard, one click for each palanquin | | 0 of 2 |
+| No orders, four seeds on each level | | 0 of 12 won (morning, 9:00) |
+
+- **New stage:** at the road the bearers change, and the pursuers catch up: the 20 riders who were fooled, then four troops of Siddi Masud, riders and foot soldiers in turn. Only when the last have come and are beaten does the Maharaj go on. 18 more Mavalas wait there on Medium (Easy 20, Hard 17), and men who are left alone beside the palanquin recover.
+- **Source:** docs/campaigns.md, chapter 4 ("The pursuit was already on the road"; about 600 men went with him by the usual account) and chapter 5 (Siddi Masud and Fazl Khan as leaders of the pursuit). **Ours:** the number of troops, the place where they catch up, and that fresh bearers wait there.
+- **B1:** a ring "Road to Vishalgad" on the land and on the small map. The distance is measured on foot. It says "by the shortest way", because it grows for whoever takes the longer valley.
+- **B2:** while they are fooled, the riders bring Shiva Kashid to the tents in the south (guessed to be Siddi Jauhar's) and stay there, far from both ways. When the lie is found out all of them come back.
+- **B5:** the bearers walk on by themselves when the enemies near them are beaten and a soldier is there. The panel says why they stand.
+- **B6:** the escort guards its palanquin from the beginning and goes back to it when it has nothing to do. A palanquin without men is lost after 8 seconds (Easy 12, Hard 4; before: 3).
+- **B7:** the cards and the names on the land say "Shivaji Maharaj" and "Shiva Kashid". The button that changes the palanquins changes the names too.
+- **D3:** palanquins no longer count as villagers (js/tally.js, one word).
+- Looked at in the browser: ring, small map, cards. No fault on the page. Saved and loaded in the middle: the same.
+- Small thing left: the little picture in the army bar says only "Kashid", because js/ui.js shortens long names.
+
+`tools/tests/played.mjs` shows 9 faults on this base with and without the patch: it does not know yet that Haldighati and Purandar open with a village.
