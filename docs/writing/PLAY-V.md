@@ -147,3 +147,17 @@ Full 20 minutes on the state before, 10 battles, slow hand: 19 of 20 with the ev
 - Easy, 10 battles, 1 seed: slow hand 10 of 10; full army that goes only for the camp 9 of 10, about 4 minutes from setting out. The one lost is the vanguard of Panipat, where the road is lost meanwhile.
 - Medium, only for the camp, with the hint (the practice player does not follow it): Haldighati and The Stone won, Chittor and Ranthambore lost.
 - Events at Seleucus, 4 games: no faults.
+
+# Ninth round, 27 December: an early attack on the camp, and The Stone
+
+`early_stone.patch`, on top of camps17 and village_life.
+
+**Early attack.** Whoever strikes the camp in the first eight minutes finds the first of the four troops back at once instead of after 40 seconds. Army after 4 minutes of building, only for the camp, one game each: of eight battles 3 won. The same seven that were also played before (all but Udayagiri): 6 won before, 3 now. Small numbers.
+
+**The Stone.** The slow hand on Medium won 8 of 8 when it began early, but 7 of 10 after the full building time, because the sally failed. On Easy and Medium more lords and men now ride out with the king (1.6 instead of 1.25 on Medium, 1.3 on Easy), and both camps mourn 35 seconds longer. After that 11 of 12 with the full time; no orders 0 of 2. Hard is as it was.
+
+**The 17 with the camp's defence**
+- Easy, slow hand, 2 seeds: 34 of 34. Seleucus 1 of 1.
+- Hard, good plan, short building time, 3 seeds: every battle won at least once; Chittor and Dewair 1 of 3, the vanguard of Panipat 2 of 3, all others 3 of 3. With 15 minutes, 6 seeds: Chittor 5 of 6, Dewair 6 of 6.
+- Seleucus: slow hand on Medium 3 of 3, Hard 3 of 3.
+- Easy at The Stone was played before the help above.
