@@ -12,7 +12,7 @@ import { pitch } from './camps.js';
 import { settle as villageOf } from './missions/village.js';
 import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
-import { region, waysOf } from './regions.js'; import { PART, STORES } from './single.js';
+import { region, waysOf } from './regions.js'; import { Trodden } from './tallgrass.js'; import { PART, STORES } from './single.js';
 import { ownLand, settle as settleOwn } from './ownmap.js';
 import { level, ease, inSight, outfit, homestead } from './levels.js';
 import { tally, joined, trained, aged, traded, raised, gone, count } from './tally.js';
@@ -71,7 +71,7 @@ export class Game {
     if (!this.mission) ((this.rules && this.rules.names) || realmsOf(this.map.land, age)).slice(0, sides).forEach((name, n) => { this.players[n].realm = name; });
     this.gridW = Math.ceil(size / CELL);
     this.grid = Array.from({ length: this.gridW * this.gridW }, () => []);
-    this.fogT = 0; this.checkT = 0; this.herds = new Herds(this);
+    this.fogT = 0; this.checkT = 0; this.herds = new Herds(this); this.trod = new Trodden(this.map); // where feet have laid the tall grass flat: only for the eye
     this.map.tanks(); for (const m of flora(this.map).marks) if (m.name === 'hut') this.map.setBlock(m.tx, m.ty, 2, 0, true); else if (SOLID.has(m.name) || m.holy) this.map.setBlock(Math.floor(m.x), Math.floor(m.y), 1, 0, true); // people walk round a well, and nobody builds on it
     level(this); // what the level gives the player for the whole match: js/levels.js
     if (saved) return; // js/save.js puts everything back
@@ -728,7 +728,7 @@ export class Game {
       else if (e.kind === 'beast') this.herds.step(e, dt);
     }
     if (!this.mission) mendBoats(this, dt);
-    this.separate();
+    this.separate(); this.trod.step(this);
     this.updateProjectiles(dt);
     for (const c of this.corpses) c.t += dt;
     while (this.corpses.length && (this.corpses[0].t > 60 || this.corpses.length > 120)) this.corpses.shift();

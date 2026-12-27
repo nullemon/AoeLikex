@@ -23,7 +23,7 @@ import { TowerMen } from './towermen.js';
 import { courtOf, depthOf, inCourt } from './court.js';
 import { wallShade, Apart } from './wallshade.js';
 import { COLLAPSE, RUIN_FADE, RUIN_GONE, ROT_BONES, BONES_FADE, BONES_GONE, OLD_FADE, OLD_GONE } from './sprites.js';
-import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
+import { T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js'; import { TallGrass } from './tallgrass.js';
 import { wardsOf } from './orders.js';
 
 const CATCH = [0.58, 0.49, 0.38, 0.29, 0.19]; // the part of its health at which each fire on a building catches
@@ -63,6 +63,7 @@ export class Renderer {
     this.burning = new Map(); // where the fires of a hurt building are, for its ruin
     this.behind = new Behind(this); // the outline of chosen people behind trees and houses
     this.men = new TowerMen(sprites); // the archers on the archer towers
+    this.tall = new TallGrass(this); // tall grass that parts and is trodden down
     this.apart = new Apart(); this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
     this.pings = [];
     this.resize();
@@ -315,6 +316,7 @@ export class Renderer {
       r.sx = sx; r.sy = r.z = sy; (r.t < COLLAPSE ? list : heaps).push(r);
     }
     list.sort((a, b) => a.z - b.z);
+    this.tall.begin(game, list, left, right, top, bottom, dt);
 
     // ground layer: farms, corpses, selection rings, markers
     for (const e of ground) this.drawBuilding(ctx, e, view);
@@ -323,7 +325,7 @@ export class Renderer {
     wallShade(ctx, list, (e) => this.wallLook(game, e), (e) => e.style || this.sprites.ages[e.owner] || 1);
     this.apart.ground(this, ctx, list);
     this.bits.ground(ctx, game);
-    this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my);
+    this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my); this.tall.shadows(ctx);
     if (this.life) this.life.shadows(ctx, game);
     const aged = this.crowded(game); for (const e of list) if (e.def && e.def.wet) shoal(this, ctx, e, game.time); wakes(this, ctx, game, list);
     for (const c of game.corpses) {
@@ -391,10 +393,10 @@ export class Renderer {
     this.old = []; const sights = this.sights(game, list, left - 90, right + 90, top - 20, bottom + 110); let seen = 0, burnt = 0; const wait = []; // heroes with people in front of them
     heaps.sort((a, b) => a.z - b.z);
     for (const e of list) {
-      while (seen < sights.length && sights[seen].sy <= e.z) this.sight(ctx, sights[seen++], game.time);
+      while (seen < sights.length && sights[seen].sy <= e.z) { this.tall.upTo(ctx, sights[seen].sy); this.sight(ctx, sights[seen++], game.time); }
       while (burnt < heaps.length && heaps[burnt].z <= e.z) this.drawEmbers(ctx, heaps[burnt++]); // the fire of a ruin stays behind the house in front of it
       shineThrough(this, ctx, wait, e.z, game.time);
-      this.bits.upTo(ctx, e.z);
+      this.bits.upTo(ctx, e.z); this.tall.upTo(ctx, e.z);
       if (e.kind === 'unit' && e.swim) swimmer(this, ctx, e, game.time);
       else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
       else if (e.kind === 'unit') {
@@ -415,9 +417,9 @@ export class Renderer {
       else if (!this.using.draw(ctx, e, game.time)) this.blit(ctx, weather ? weather.tree(this.sprites.node(e), e) : this.sprites.node(e), e.sx, e.sy);
     }
 
-    while (seen < sights.length) this.sight(ctx, sights[seen++], game.time);
+    while (seen < sights.length) { this.tall.upTo(ctx, sights[seen].sy); this.sight(ctx, sights[seen++], game.time); }
     shineThrough(this, ctx, wait, Infinity, game.time);
-    this.bits.upTo(ctx, Infinity);
+    this.bits.upTo(ctx, Infinity); this.tall.upTo(ctx, Infinity);
     this.behind.draw(ctx, list, view, game.time);
     while (burnt < heaps.length) this.drawEmbers(ctx, heaps[burnt++]);
     if (view.placing) this.bits.ghost(ctx, game, view.placing, BUILDINGS[view.placing.type].size); // over trees and houses, so that one always sees what one is about to do

@@ -85,7 +85,7 @@ export class Maker {
 
   // The renderer is lent: its small map, its weather and its animals are the builder's for as long as it is open.
   lend() {
-    if (this.lent) return; const { R, app } = this, L = app.life; this.lent = { mini: R.mini, mctx: R.mctx, weather: R.weather, folk: R.folk, lifeSky: L.weather }; R.mini = this.mini; R.mctx = this.mini.getContext('2d'); R.weather = R.folk = L.weather = null; R.bits.clear(); app.dress(...CLOTH);
+    if (this.lent) return; const { R, app } = this, L = app.life; this.lent = { mini: R.mini, mctx: R.mctx, weather: R.weather, folk: R.folk, tall: R.tall, lifeSky: L.weather }; R.mini = this.mini; R.mctx = this.mini.getContext('2d'); R.weather = R.folk = L.weather = null; R.tall = { begin() {}, shadows() {}, upTo() {} }; /* tall grass grows when the map is played: here it would jump with every stroke */ R.bits.clear(); app.dress(...CLOTH);
     R.drawTerrain = (ctx, map, ...rest) => { Object.getPrototypeOf(R).drawTerrain.call(R, ctx, map, ...rest); this.wash(ctx); };
     L.shadows = (ctx, game) => { this.ring(ctx); Object.getPrototypeOf(L).shadows.call(L, ctx, game); }; L.sights = (game, l, r, t, b, out) => { Object.getPrototypeOf(L).sights.call(L, game, l, r, t, b, out); this.stand(l, r, t, b, out); };
     L.village = () => { this.cut ??= L.groups.length; }; $('screen-start').hidden = true;
