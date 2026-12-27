@@ -8,13 +8,15 @@ import { T_DIRT, T_WATER, T_FORD, mulberry32 } from './map.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
 import { makeFoam, RAPID_KINDS } from './water.js';
+import { fill, NS, STEP, WET, SHORE, FORD, BARE, WOOD, LIGHT, DRY, DOWN, POOL, BEAT, TRACK, FIELD, PAVE, RED, ROCK, WAYS, GRASS, DRYGRASS, DIRT, FOREST, SAND, WATER, PAVING } from './groundfill.js';
+export { STEP, WET, SHORE, FORD, BARE, WOOD, LIGHT, DRY, DOWN, POOL, BEAT, TRACK, FIELD, PAVE, RED, ROCK, WAYS };
 
-const HW = TILE_W / 2, HH = TILE_H / 2, NS = 256;
+const HW = TILE_W / 2, HH = TILE_H / 2;
 export const GROUND_FILES = ['grass', 'drygrass', 'dirt', 'forest', 'sand', 'riverbed', 'fallow', 'paving', 'rock'];
 export const GROUND_SHEETS = ['water', 'rapids', 'bits', 'plants']; // used as they are
 const BITS = 8; // loose bits: this many of each kind in a row; rows: green grass, dry grass, leaves, pebbles
 let noise = null, tex = null; // tex: [full size, half size for the view as a whole, an eighth: a rough stand-in]
-export const ROUGH = 2; // the third size: quickly painted, shown blurred where the real piece is not there yet
+export const ROUGH = 2; // the third size: quickly painted (a few thousandths of a second), shown blurred where the real piece is not there yet
 export const groundDensity = (low) => tex[+low || 0].dens; // texture pixels per map pixel
 
 function makeNoise() {
@@ -63,6 +65,7 @@ export function setGroundImages(imgs, kinds = GROUND_FILES) { // kinds: only the
     }
     return set;
   });
+  teach(kinds);
 }
 // The rock of one country (land.crag: 'basalt' in the Sahyadri) is only fetched for a battle there. Until it has come the usual rock stands in, darkened.
 const sent = {};
@@ -160,9 +163,10 @@ function byTile(roads, N) {
 }
 
 const SHELF = 256;
-function onShelf(F, x0, y0, x1, y1) {
+function onShelf(map, F, x0, y0, x1, y1) {
   const out = [];
   for (let y = Math.floor(y0 / SHELF); y <= Math.floor(y1 / SHELF); y++) for (let x = Math.floor(x0 / SHELF); x <= Math.floor(x1 / SHELF); x++) out.push(...(F.shelf.get(x * 4096 + y) || []));
+  if (F.hill) for (const o of out) if (o.up === undefined) { o.up = lift(map, (o.sy / HH + o.sx / HW) / 2, (o.sy / HH - o.sx / HW) / 2); o.sy -= o.up; } // before they are put in order: a piece painted again must come out the same
   return out.sort((a, b) => a.sy - b.sy);
 }
 
@@ -282,8 +286,6 @@ export function wearGround(map, buildings, age = () => 1) {
 
 const lit = (now, base) => now.map((c, n) => c / base[n]);
 
-export const STEP = 8; // map pixels between the points of the coarse grid
-export const WET = 0, SHORE = 1, FORD = 2, BARE = 3, WOOD = 4, LIGHT = 5, DRY = 6, DOWN = 7, POOL = 8, BEAT = 9, TRACK = 10, FIELD = 11, PAVE = 12, RED = 13, ROCK = 14, WAYS = 15;
 // How far inside a field a point lies (tiles; below 0: outside). Few fields are true rectangles.
 export function within(f, x, y) {
   let u = x - f.x, v = y - f.y; const d = Math.min(u, v, f.w - u, f.h - v); if (d < -1 || !f.cut) return d;
@@ -292,8 +294,9 @@ export function within(f, x, y) {
 }
 
 // The coarse grid for one piece: a list of [value at every point] in the order named above.
-export function survey(map, x0, y0, w, h) {
-  const F = groundFields(map), N = map.size, gw = Math.ceil(w / STEP) + 2, gh = Math.ceil(h / STEP) + 2, G = Array.from({ length: WAYS }, () => new Float32Array(gw * gh)), own = new Uint8Array(gw * gh); // own: which field a point belongs to, from 1
+export function survey(...how) { const go = surveying(...how); for (;;) { const q = go.next(); if (q.done) return q.value; } }
+function* surveying(map, x0, y0, w, h, step = STEP) { // step: map pixels between the points; it stops (yield) every few rows
+  const F = groundFields(map), N = map.size, gw = Math.ceil(w / step) + 2, gh = Math.ceil(h / step) + 2, G = Array.from({ length: WAYS }, () => new Float32Array(gw * gh)), own = new Uint8Array(gw * gh); // own: which field a point belongs to, from 1
   let I, J, a0, a1, a2, b0, b1, b2; // a soft patch of 3 x 3 tiles around a point
   const aim = (x, y) => {
     x = Math.max(0, Math.min(N - 1, x - 0.5)); y = Math.max(0, Math.min(N - 1, y - 0.5)); I = Math.round(x); J = Math.round(y); const u = x - I, v = y - J;
@@ -306,8 +309,8 @@ export function survey(map, x0, y0, w, h) {
   const cx = x0 + w / 2, cy = y0 + h / 2, mx = (cy / HH + cx / HW) / 2, my = (cy / HH - cx / HW) / 2, close = [...F.roads, ...F.lanes].filter((q) => apart(mx, my, q) < 8), fields = F.fields.filter((f) => Math.hypot(f.x + f.w / 2 - mx, f.y + f.h / 2 - my) < 11), halls = F.halls.filter((o) => Math.hypot(o.x - mx, o.y - my) < 18);
   const hills = DRYHILLS.includes(map.land.woods), arid = map.land.dry || hills ? 0.17 : 0; // the grass of dry country has turned to straw
   const hill = (x, y) => bumps(x / 210, y / 105 + 9) + bumps(x / 74 + 50, y / 37) * 0.42;
-  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
-    const n = j * gw + i, x = x0 + i * STEP, y = y0 + j * STEP, tx = (y / HH + x / HW) / 2, ty = (y / HH - x / HW) / 2;
+  for (let j = 0; j < gh; j++) { if (j % 6 === 5) yield; for (let i = 0; i < gw; i++) {
+    const n = j * gw + i, x = x0 + i * step, y = y0 + j * step, tx = (y / HH + x / HW) / 2, ty = (y / HH - x / HW) / 2;
     const p = bumps(x / 70, y / 35 + 31) - 0.5, q = bumps(x / 70 + 77, y / 35) - 0.5, s = bumps(x / 27 + 13, y / 13.5) - 0.5, t = bumps(x / 27, y / 13.5 + 71) - 0.5;
     aim(tx + p * 0.55 + s * 0.22, ty + q * 0.55 + t * 0.22); // the river keeps to its tiles, nearly
     G[WET][n] = see(map.wash || F.wet); G[SHORE][n] = see(F.shore) + p * 0.16 + s * 0.07 + (bumps(x / 150 + 23, y / 75 + 61) - 0.52) * 0.42; // wide beaches here, grass down to the water there
@@ -334,119 +337,61 @@ export function survey(map, x0, y0, w, h) {
     if (map.relief) { aim(tx, ty); if (map.shade) G[LIGHT][n] *= see(map.shade); G[DRY][n] += Math.max(0, see(map.relief) - 0.3) * 0.5; } // sun and shadow of the real hills, thin dry grass on their slopes
     if (F.steep) { aim(tx + p * 1.2, ty + q * 1.2); G[ROCK][n] = (bumps(x / 130 + 61, y / 58 + 17) * 0.6 + bumps(x / 40 + 9, y / 19 + 83) * 0.4) * (map.relief ? 0.45 : 0.72) + (map.relief ? 0.56 : 0.30) * see(F.steep) - Math.max(0, see(F.worn)) * 0.4 - (track < 1.4 ? (1.4 - track) * 0.4 : 0) - (brick > 0 ? 0.5 : 0) - Math.max(0, G[WET][n]) * 0.8; } // the bones of the hills
     G[POOL][n] = bumps(x / 120 + 19, y / 42) - 0.5; G[BEAT][n] = bumps(x / 52, y / 40 + 5) * 3.2 + x / 260;
-  }
-  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) G[DOWN][j * gw + i] = (G[WET][Math.min(gh - 1, j + 1) * gw + i] - G[WET][Math.max(0, j - 1) * gw + i]) * 3.2; // above 0 where the water lies lower on the screen
+  } }
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) G[DOWN][j * gw + i] = (G[WET][Math.min(gh - 1, j + 1) * gw + i] - G[WET][Math.max(0, j - 1) * gw + i]) * 3.2 * STEP / step; // above 0 where the water lies lower on the screen
   return { G, gw, own };
 }
 
-const GRASS = 1, DRYGRASS = 2, DIRT = 3, FOREST = 4, SAND = 5, WATER = 6, FALLOW = 7, PAVING = 8, STONE = 9;
-const between = (r, p, u) => r[p] + (r[p + 1] - r[p]) * u, climb = (r, p, n) => (r[p + 1] - r[p]) / n;
-const dep0 = (edge) => Math.min(1, Math.max(0, (edge - 0.5) * 3)); // 0 at the waterline
+
+// THE SECOND THREAD. The reckoning of the points (groundfill.js) is done by a helper beside the game wherever the browser has one; the textures are sent to it once.
+// Without a helper, or if it fails or does not answer for long, the points are reckoned here in small pieces, as they are for all that is wanted at once. Same picture either way.
+let helper = null, asked = 0; const waiting = new Map();
+export const AWAY = { away: true }; // groundWork() yields this while the helper reckons: nothing to do before the next frame
+function hire() {
+  if (helper !== null) return;
+  helper = false; if (typeof Worker === 'undefined' || typeof ImageData === 'undefined' || typeof document === 'undefined' || !import.meta.resolve) return;
+  try {
+    const w = new Worker(import.meta.resolve('./groundfill.js'), { type: 'module' });
+    w.onerror = w.onmessageerror = () => { helper = false; w.terminate(); };
+    w.onmessage = (e) => { const q = waiting.get(e.data.id); if (q) { q.back = e.data; waiting.delete(e.data.id); } };
+    w.postMessage({ noise }); helper = w;
+  } catch (e) { helper = false; }
+}
+function teach(kinds) { // the textures, once they are there. What only the main thread uses stays here
+  noise = noise || makeNoise(); hire(); if (!helper) return;
+  const sets = tex.slice(0, 2).map((t) => { const o = { TW: t.TW, TH: t.TH }; for (const k in t) if (t[k].length && (kinds === GROUND_FILES || kinds.some((q) => k.startsWith(q)))) o[k] = t[k]; return o; });
+  helper.postMessage({ sets });
+}
+function hand(work) {
+  if (!helper || work.size > 1) return false;
+  work.id = ++asked; waiting.set(work.id, work); helper.postMessage({ work }, [work.d.buffer, work.kinds.buffer, work.own.buffer, ...work.G.map((g) => g.buffer)]); return true;
+}
 
 // Fill a canvas with the part of the map (in map pixels) that starts at (x0, y0) and is w x h large, for the piece (ci, cj) of C x C tiles.
 // low: half the detail, for the zoomed-out view. Returns the foam along its shores, if it has any.
 export function paintGround(...how) { const work = groundWork(...how); for (;;) { const q = work.next(); if (q.done) return q.value; } }
 // The same in small pieces: it stops (yield) every few rows, so that the picture on the screen need not wait for it (render.js drawTerrain()).
-export function* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low) {
+export function* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low, away = false) {
   const S = tex[+low || 0], rough = low === ROUGH, { TW, TH, dens } = S, pw = w * dens, ph = h * dens, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens);
-  const wrap = (v, n) => ((v % n) + n) % n, F = groundFields(map), { mid, fine, grain, wobble } = noise, N = map.size, { G, gw, own } = survey(map, x0, y0, w, h);
-  const gTint = lit(LOOK.grass, LOOKS.classic.grass).map((c, n) => c * [1.05, 0.99, 0.86][n]), dTint = lit(LOOK.dirt, LOOKS.classic.dirt).map((c, n) => c * (map.land.soil ? map.land.soil[n] ** 0.3 : 1)), sTint = dTint.map((c, n) => c * [0.98, 0.99, 0.95][n]), bedrock = S[map.land.crag] || S.rock, dark = map.land.crag === 'basalt', ochre = !dark ? [1.07, 0.99, 0.84] : S.basalt ? [1.04, 1, 0.96] : [0.72, 0.68, 0.62], ruddy = map.land.soil ? 0.35 : 1, none = [1, 1, 1], straw = [1.66, 1.46, 1.00], shoot = [1.02, 1.30, 0.62], clay = [1.05, 1, 0.88], hay = gTint.map((c, n) => c * [0.88, 0.93, 0.92][n]);
-  const id = ctx.createImageData(pw, ph), d = id.data, midX = x0 + w / 2, midY = y0 + h / 2, kinds = new Uint8Array(pw * ph), near = [];
+  const F = groundFields(map), N = map.size, step = rough ? STEP * 2 : STEP, { G, gw, own } = yield* surveying(map, x0, y0, w, h, step);
+  const gTint = lit(LOOK.grass, LOOKS.classic.grass).map((c, n) => c * [1.05, 0.99, 0.86][n]), dTint = lit(LOOK.dirt, LOOKS.classic.dirt).map((c, n) => c * (map.land.soil ? map.land.soil[n] ** 0.3 : 1)), sTint = dTint.map((c, n) => c * [0.98, 0.99, 0.95][n]), bedrock = S[map.land.crag] || S.rock, dark = map.land.crag === 'basalt', ochre = !dark ? [1.07, 0.99, 0.84] : S.basalt ? [1.04, 1, 0.96] : [0.72, 0.68, 0.62], ruddy = map.land.soil ? 0.35 : 1, hay = gTint.map((c, n) => c * [0.88, 0.93, 0.92][n]);
+  let id = ctx.createImageData(pw, ph), kinds = new Uint8Array(pw * ph), near; const d = id.data, midX = x0 + w / 2, midY = y0 + h / 2;
   const stairs = F.decor.filter((o) => o.name === 'ghat' && Math.abs(o.sx - midX) < w && Math.abs(o.sy - midY) < h);
-  const row = new Float32Array(WAYS * gw), cell = STEP * dens, glass = rough ? null : mirror(map, F, sprites, x0, y0, w, h, dens);
-  const hill = F.hill && !rough && raise(map, F, d, S, pw, ph, x0, y0, dens, { ochre, dirt: dTint, hay, crag: bedrock, turf: gTint.map((c) => c * 0.94) }); // the hills first: what they hide need not be painted
+  const glass = rough ? null : mirror(map, F, sprites, x0, y0, w, h, dens);
+  const hill = F.hill && (rough ? swell(map, F, d, S, pw, ph, x0, y0, { ochre, dirt: dTint, hay, crag: bedrock, turf: gTint.map((c) => c * 0.94) }) : yield* raise(map, F, d, S, pw, ph, x0, y0, dens, { ochre, dirt: dTint, hay, crag: bedrock, turf: gTint.map((c) => c * 0.94) })); // the hills first: what they hide need not be painted
   yield;
-  for (let y = 0; y < ph; y++) {
-    if (y % 8 === 7) yield;
-    const fy = (y + 0.5) / dens + y0, sy = Math.floor(fy), half = w / 2 * (1 - Math.abs(fy - midY) / (h / 2)) + 14; // a rim to see what lies next door
-    const ty = wrap(y + py0, TH) * TW, ty2 = wrap(y + py0 + Math.round(101 * dens), TH) * TW, gy = ((y + py0) & 255) * NS;
-    const rowA = ((sy * 2) & 255) * NS, rowB = ((sy * 2 + 37) & 255) * NS;
-    const gj = Math.floor((y + 0.5) / cell), gv = (y + 0.5) / cell - gj, g0 = gj * gw;
-    for (let c = 0; c < WAYS; c++) for (let i = 0; i < gw; i++) row[c * gw + i] = G[c][g0 + i] * (1 - gv) + G[c][g0 + gw + i] * gv;
-    let wet = 0, wetUp = 0, shore = 0, shoreUp = 0, ford = 0, fordUp = 0, worn = 0, wornUp = 0, wood = 0, woodUp = 0, light = 0, lightUp = 0, dry = 0, dryUp = 0, down = 0, downUp = 0, pool = 0, poolUp = 0, beat = 0, beatUp = 0, track = 0, trackUp = 0, plot = 0, plotUp = 0, brick = 0, brickUp = 0, red = 0, redUp = 0, crag = 0, cragUp = 0; // the slow changes at this pixel, and how they grow to the right
-    const foot = stairs.find((o) => fy > o.sy - 22 && fy < o.sy + 30), stair = foot ? foot.sx : 0;
-    let was = -1, x = Math.max(0, Math.floor((midX - half - x0) * dens)), tx = wrap(x + px0 - 1, TW), tx2 = wrap(tx + Math.round(217 * dens), TW);
-    for (let xe = Math.min(pw, Math.ceil((midX + half - x0) * dens)); x < xe; x++) {
-      if (++tx === TW) tx = 0; if (++tx2 === TW) tx2 = 0;
-      const gi = Math.floor(x / cell);
-      if (gi !== was) {
-        was = gi; const u = (x + 0.5) / cell - gi;
-        wet = between(row, WET * gw + gi, u); wetUp = climb(row, WET * gw + gi, cell); shore = between(row, SHORE * gw + gi, u); shoreUp = climb(row, SHORE * gw + gi, cell); ford = between(row, FORD * gw + gi, u); fordUp = climb(row, FORD * gw + gi, cell); worn = between(row, BARE * gw + gi, u); wornUp = climb(row, BARE * gw + gi, cell); wood = between(row, WOOD * gw + gi, u); woodUp = climb(row, WOOD * gw + gi, cell); light = between(row, LIGHT * gw + gi, u); lightUp = climb(row, LIGHT * gw + gi, cell); dry = between(row, DRY * gw + gi, u); dryUp = climb(row, DRY * gw + gi, cell); down = between(row, DOWN * gw + gi, u); downUp = climb(row, DOWN * gw + gi, cell); pool = between(row, POOL * gw + gi, u); poolUp = climb(row, POOL * gw + gi, cell); beat = between(row, BEAT * gw + gi, u); beatUp = climb(row, BEAT * gw + gi, cell); track = between(row, TRACK * gw + gi, u); trackUp = climb(row, TRACK * gw + gi, cell); plot = between(row, FIELD * gw + gi, u); plotUp = climb(row, FIELD * gw + gi, cell); brick = between(row, PAVE * gw + gi, u); brickUp = climb(row, PAVE * gw + gi, cell); red = between(row, RED * gw + gi, u); crag = between(row, ROCK * gw + gi, u); cragUp = climb(row, ROCK * gw + gi, cell); redUp = climb(row, RED * gw + gi, cell);
-      } else { wet += wetUp; shore += shoreUp; ford += fordUp; worn += wornUp; wood += woodUp; light += lightUp; dry += dryUp; down += downUp; pool += poolUp; beat += beatUp; track += trackUp; plot += plotUp; brick += brickUp; red += redUp; crag += cragUp; }
-      if (hill && hill.done[y * pw + x]) continue;
-      const fx = (x + 0.5) / dens + x0, sx = Math.floor(fx), a = (sx & 255) + rowA, b = ((sx + 91) & 255) + rowB;
-      const g = grain[((x + px0) & 255) + gy], wob = wobble[b], t = (ty + tx) * 4, i = y * pw + x, n = i * 4;
-      let edge = wet + wob * 0.13 + (g - 0.5) * 0.012; const lip = down + (mid[a] - 0.66) * 2; // lip: how much of a broken bank stands here
-      if (stair) { const q = Math.min(1, (90 - Math.abs(fx - stair)) / 12); if (q > 0) edge = Math.max(edge, 0.44 + 0.22 * q); } // no old bank to be seen through the drowned steps
-      if (edge > 0.5) {
-        kinds[i] = WATER;
-        // water must not overlap the next piece, or the overlap would look darker
-        const wx = (fy / HH + fx / HW) / 2, wy = (fy / HH - fx / HW) / 2;
-        if (Math.floor(wx / C) !== ci || Math.floor(wy / C) !== cj) continue;
-        const ff = Math.max(0, Math.min(1, (ford + wob * 0.5 - 0.16) * 1.35)), run = mid[a]; // a ford stays shallow all the way across
-        let dep = Math.max(0, Math.min(1, (edge - 0.5) * 2.3 * (1 + pool * 1.5) + (wob * 0.10 + (g - 0.5) * 0.03) * (1 - dep0(edge)))); // banks of silt reach out here, the deep comes close there
-        dep *= 1 - 0.74 * ff;
-        // from below: the deep, the silt that clouds the water, the bed that shows through where it is shallow, and what the water mirrors
-        const L = (ff > 0.3 + wob * 0.5 || run > 0.62 ? S.riverbedBed : S.sandBed)[ty + tx];
-        const deep = 0.34 * dep * dep * (3 - 2 * dep), silt = 0.50 * Math.exp(-dep * 2.4), bed = 0.94 * Math.exp(-dep * (4.6 - ff * 0.6)) * (0.86 + 0.28 * L - 0.14);
-        let R_ = 15 * deep, G_ = 56 * deep, B_ = 57 * deep, al = deep;
-        R_ = R_ * (1 - silt) + 104 * silt; G_ = G_ * (1 - silt) + 98 * silt; B_ = B_ * (1 - silt) + 66 * silt; al = al * (1 - silt) + silt;
-        const w1 = 0.54 + 0.30 * Math.min(1, dep * 4); // darkest at the very edge, where the bed is only wet
-        R_ = R_ * (1 - bed) + 136 * L * w1 * bed; G_ = G_ * (1 - bed) + 119 * L * w1 * bed; B_ = B_ * (1 - bed) + 80 * L * w1 * bed; al = al * (1 - bed) + bed;
-        let sh = Math.max(0, Math.min(1, down * 1.2)) * Math.max(0, 1 - (edge - 0.5) / (0.16 + run * 0.10)) * 0.50, r0 = 26, r1 = 34, r2 = 20; // the far bank darkens the water at its foot
-        if (glass) { const q = (y * pw + Math.max(0, Math.min(pw - 1, x + Math.round((fine[((sx >> 2) & 255) + ((sy * 3) & 255) * NS] - 0.5) * 7)))) * 4, m = glass[q + 3] / 255 * 0.50 * (0.65 + run * 0.6); if (m > sh) { sh = m; r0 = glass[q] * 0.42; r1 = glass[q + 1] * 0.46; r2 = glass[q + 2] * 0.42; } }
-        if (sh > 0) { R_ = R_ * (1 - sh) + r0 * sh; G_ = G_ * (1 - sh) + r1 * sh; B_ = B_ * (1 - sh) + r2 * sh; al = al * (1 - sh) + sh; }
-        d[n] = R_ / al; d[n + 1] = G_ / al; d[n + 2] = B_ / al; d[n + 3] = 255 * al;
-        const out = (edge - 0.5) / 0.10;
-        if (out < 1.1 && mid[((sx >> 1) & 255) + ((sy + 60) & 255) * NS] > 0.46) near.push(i, out, beat + 8, fine[b] * 0.75 + g * 0.25);
-        continue;
-      }
-      // bright blades of grass reach over the edge of bare ground, dark gaps between them let it in
-      const o2 = mid[a] + (g - 0.5) * 0.25 > 0.5 ? (ty2 + tx2) * 4 : t;
-      const blade = (S.grassTall[o2 >> 2] - 118) / 255 * 0.55, stalk = (S.drygrassTall[o2 >> 2] - 120) / 255 * 1.1, bare = worn + wob * 0.75 - blade * 0.4 - stalk * 0.7, sandy = shore + wob * 0.13 - blade * 0.20;
-      let src, o = t, k = light, tint = none, kind, rust = 0; const lane = track + wob * 0.10;
-      const damp = edge - 0.24 - wob * 0.24 - (g - 0.5) * 0.03; // over 0: the mud the water has wetted
-      if (sandy > 0.27 || edge > 0.465 + (blade - 0.06) * 0.35) {
-        kind = SAND; src = S.sand; tint = sTint;
-        if (damp > 0) k *= Math.max(0.46, 1 - damp * 2.3);
-        if (lip > 0.12 && edge > 0.42) { src = S.dirt; k = edge > 0.445 + fine[b] * 0.02 ? 0.40 + fine[a] * 0.26 : 0.94; } // a low broken bank facing us
-      } else if (brick + wob * 0.6 > 0.62) { // worn brick, earth between and over it at the edge
-        kind = PAVING; src = S.paving; tint = clay; if (brick + wob * 0.6 < 0.665) k *= 0.72;
-      } else if (plot + wob * 0.12 > -0.17 && (worn < 0.8 || track > 1.2)) { // a field inside its low bank of earth
-        const q = plot + wob * 0.12, f = F.fields[own[g0 + gi] - 1] || F.fields[0], turned = f.turn ? (ty + TW - 1 - tx) * 4 : t; // the plough went along the one side of the tiles or along the other
-        if (q > 0.10) {
-          kind = FALLOW; src = S.fallow; o = turned; rust = red * 0.8; if (q < 0.17) k *= 0.62; else if (q < 0.42) k *= 0.90; // a shadow under the bank, then the strip where the oxen turn
-          const along = f.turn ? (fy / HH + fx / HW) / 2 : (fy / HH - fx / HW) / 2;
-          if (f.crop === 1) { // stubble in close rows, bleached by the sun, thin where the sheaves were dragged
-            const s = Math.abs(((along * 4 + wob * 0.12) % 1 + 1) % 1 - 0.5) * 2; k *= 1.10;
-            if (q > 0.20 && s + stalk * 1.3 + (mid[b] - 0.62) * 0.9 < 0.52) { kind = DRYGRASS; src = S.drygrass; o = o2; tint = straw; rust = 0; k *= 1.02 - s * 0.28; }
-          } else if (f.crop === 2) { // young green on the backs of the furrows, with gaps where the birds were
-            const s = Math.abs(((along * 2 + wob * 0.10) % 1 + 1) % 1 - 0.75) * 2; k *= 0.90;
-            if (q > 0.22 && Math.min(s, 2 - s) - blade * 1.6 - (g - 0.5) * 0.22 + (0.42 - mid[b]) * 0.8 < 0.30) { kind = GRASS; src = S.grass; o = o2; tint = shoot; rust = 0; k *= 1.20 - Math.min(s, 2 - s) * 0.5; }
-          }
-        } else if (q > -0.05 && blade + (mid[a] - 0.5) * 0.35 < 0.10) { kind = DIRT; src = S.dirt; tint = dTint; rust = red * ruddy; k *= q > 0.03 ? 1.02 : 1.16; } // the bank, lit from above, grass on it here and there
-        else { kind = DRYGRASS; src = S.drygrass; tint = hay; o = o2; k *= q < -0.10 ? 0.86 : 1.10; }
-      } else if (crag + wob * 0.10 - blade * 0.20 - stalk * 0.15 > 0.60) { kind = STONE; src = bedrock; tint = ochre; if (crag + wob * 0.10 - blade * 0.20 - stalk * 0.15 < 0.612) k *= 0.72;
-      } else if (wood + wob * 0.7 - blade > 0.42) { kind = FOREST; src = S.forest; k *= 1.05; }
-      else if (bare > 0.52 || track + wob * 0.55 - blade * 0.5 < 0.40) { kind = DIRT; src = S.dirt; tint = dTint; rust = red * ruddy; if (bare < 0.56) k *= 0.76;
-        if (lane < 0.56) { // two ruts with grass left standing between them, where it was not trodden away
-          rust = Math.min(1, red + 0.35); const rut = Math.abs(lane - 0.27);
-          if (rut < 0.075) k *= 0.74 + rut * 1.6; else if (lane > 0.27 && rut < 0.12) k *= 1.10; else if (lane < 0.13 && mid[b] + (g - 0.5) * 0.3 > 0.60) { kind = DRYGRASS; src = S.drygrass; tint = hay; o = o2; rust = 0; k *= 0.94; } else k *= 1.03;
-        } }
-      else if (worn + wob * 0.75 - blade * 1.3 > 0.33 || dry + wob * 0.35 - blade * 1.3 > 0.72) { kind = DRYGRASS; src = S.drygrass; tint = hay; o = o2; }
-      else { kind = GRASS; src = S.grass; tint = gTint; o = o2; k *= 1.06 - wood * 0.25; }
-      kinds[i] = kind;
-      const warm = kind === GRASS ? 1 + (dry - 0.42) * 0.55 : 1; // the green leans to straw or to deep green from place to place
-      d[n] = src[o] * k * tint[0] * warm; d[n + 1] = src[o + 1] * k * tint[1] * (1 - 0.09 * rust); d[n + 2] = src[o + 2] * k * tint[2] * (1 - 0.20 * rust); d[n + 3] = 255;
-    }
-  }
-  if (hill) for (let i = 0; i < hill.dim.length; i++) if (hill.dim[i] && kinds[i] !== WATER) { const k = 1 - hill.dim[i] / 60 * 0.17, n = i * 4; d[n] *= k; d[n + 1] *= k; d[n + 2] *= k * 1.03; } // the shadow of the hill on the plain
+  const work = { HW, HH, step, pw, ph, w, h, x0, y0, midX, midY, dens, px0, py0, TW, TH, ci, cj, C, d, kinds, G, gw, own, glass, hill: hill ? { done: hill.done, dim: hill.dim } : null, stairs: stairs.map((o) => ({ sx: o.sx, sy: o.sy })), fields: F.fields.map((f) => ({ turn: f.turn, crop: f.crop })),
+    size: +low || 0, crag: S[map.land.crag] ? map.land.crag : 'rock', gTint, dTint, sTint, ochre, ruddy, hay };
+  if (away && hand(work)) { // a second thread reckons the points meanwhile, so that the picture on the screen never waits for them
+    for (let n = 0; !work.back; n++) { if (!helper || n > 20) { waiting.delete(work.id); return yield* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low); } yield AWAY; }
+    id = new ImageData(work.back.d, pw, ph); kinds = work.back.kinds; near = work.back.near;
+  } else near = yield* fill(work, S, noise);
   yield; ctx.putImageData(id, 0, 0); if (rough) return null; // no loose bits, no plants, no foam
   yield; strew(ctx, sprites.raw['../ground/bits.png'], kinds, pw, ph, x0, y0, dens); yield;
   const plants = sprites.raw['../ground/plants.png'], pw1 = plants.width / EACH, ph1 = plants.height / PLANTS, pz = dens * 64 / pw1;
   const lanes = F.lanes.filter((q) => apart((midY / HH + midX / HW) / 2, (midY / HH - midX / HW) / 2, q) < 14);
-  for (const o of onShelf(F, x0 - 130, y0 - 130, x0 + w + 130, y0 + h + 130 + (F.hill ? TOP : 0))) {
-    const far = o.big ? 130 : 60, wx = o.i + 0.5, wy = o.j + 0.5; if (F.hill && o.up === undefined) { o.up = lift(map, (o.sy / HH + o.sx / HW) / 2, (o.sy / HH - o.sx / HW) / 2); o.sy -= o.up; }
+  for (const o of onShelf(map, F, x0 - 130, y0 - 130, x0 + w + 130, y0 + h + 130 + (F.hill ? TOP : 0))) {
+    const far = o.big ? 130 : 60, wx = o.i + 0.5, wy = o.j + 0.5;
     if (o.sy < y0 - far || o.sy > y0 + h + far || o.sx < x0 - far || o.sx > x0 + w + far || F.worn[o.j * N + o.i] > (o.big ? 0 : 0.9)) continue;
     if (!o.big && !F.wet[o.j * N + o.i] && (lanes.some((q) => apart(wx, wy, q) < 0.7) || F.halls.some((q) => Math.max(Math.abs(q.x - wx), Math.abs(q.y - wy)) < q.r + 1.2))) continue;
     if (o.plant !== undefined) {
@@ -568,10 +513,31 @@ export function lift(map, x, y) {
 }
 const ups = new WeakMap(); // the same for a tree or a stone, reckoned once; not kept on the thing itself, which goes into saved games
 export function raised(map, e) { let v = ups.get(e); if (v === undefined) ups.set(e, v = lift(map, e.x, e.y)); return v; }
-const bench = {}; // room to reckon in, kept from piece to piece
-const space = (name, n, Kind) => { const a = bench[name]; if (a && a.length === n) return a.fill(0); return bench[name] = new Kind(n); };
-function raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
-  const { shut, room, tall, level } = F.hill, N = map.size, w = pw / dens, h = ph / dens, side = 80; let any = false;
+let bench = {}; // room to reckon in, kept from piece to piece; whoever reckons takes it away with him, and a piece begun meanwhile gets new room
+// The same hill in a few strokes, for the rough picture that stands in until the piece is painted: one height for each of its points, lit from the same side.
+function swell(map, F, d, S, pw, ph, x0, y0, tints) {
+  const { shut, room, tall, level } = F.hill, N = map.size, Q = 1 / S.dens, up = Math.ceil(TOP / Q), lw = pw + 12, lh = ph + up, L = new Float32Array(lw * lh), { mid } = noise, done = new Uint8Array(pw * ph), dim = new Uint8Array(pw * ph); let any = false;
+  for (let r = 0; r < lh; r++) for (let c = 0; c < lw; c++) {
+    const x = x0 + (c - 6 + 0.5) * Q, y = y0 + (r + 0.5) * Q, u = Math.max(0, Math.min(N - 1.01, (y / HH + x / HW) / 2 - 0.5)), v = Math.max(0, Math.min(N - 1.01, (y / HH - x / HW) / 2 - 0.5)), I = Math.floor(u), J = Math.floor(v), a = u - I, b = v - J, k = J * N + I;
+    if (shut[k] + shut[k + 1] + shut[k + N] + shut[k + N + 1] <= 0) continue; const soft = (f) => (f[k] * (1 - a) + f[k + 1] * a) * (1 - b) + (f[k + N] * (1 - a) + f[k + N + 1] * a) * b, s = soft(shut); if (s <= 0.3) continue;
+    L[r * lw + c] = stand(s, soft(room), soft(tall), Math.floor(x), Math.floor(y), level); any = true;
+  }
+  if (!any) return null;
+  for (let c = 0; c < pw; c++) {
+    let low = Infinity;
+    for (let r = lh - 2; r >= 0; r--) {
+      const n = r * lw + c + 6, v = L[n], y1 = Math.round(r - v / Q); if (y1 >= low) continue; const y2 = Math.min(ph, low === Infinity ? y1 + 1 : low); low = y1; if (y2 <= 0) break; if (v <= 0.25 || y1 >= ph) continue;
+      const wx = (L[n + 5] + L[n + 4] + L[n + 2] - L[n - 5] - L[n - 4] - L[n - 2]) / (22 * Q), sy = r > 1 ? (L[n + lw] - L[n - 2 * lw]) / (3 * Q * 2) : 0, front = Math.max(0, Math.min(1, -sy * 1.4)), mx = Math.floor(x0 + c * Q), my = Math.floor(y0 + r * Q);
+      const light = Math.max(0.46, 1 + Math.max(-0.32, Math.min(0.24, wx * 0.75)) + Math.min(0.12, v / TOP * 0.16) - front * 0.30 + 0.05), bare = (1 - 1 / Math.sqrt(1 + wx * wx + sy * sy)) * (level ? 3.4 : 2.6) + (mid[(mx & 255) + ((my * 2) & 255) * NS] - 0.5) * (level ? 0.55 : 0.9) + (level ? 0.02 : v / TOP * 0.45 + 0.03);
+      const rock = bare > 0.40, src = rock ? tints.crag : bare > 0.20 ? S.dirt : level ? S.grass : S.drygrass, tint = rock ? tints.ochre : bare > 0.20 ? tints.dirt : level ? tints.turf : tints.hay, k = light * (rock ? 0.92 : 0.96);
+      for (let y = Math.max(0, y1); y < y2; y++) { const i = y * pw + c, m = i * 4, o = (((y + Math.round(y0 * S.dens)) % S.TH + S.TH) % S.TH * S.TW + ((c + Math.round(x0 * S.dens)) % S.TW + S.TW) % S.TW) * 4; done[i] = 1; d[m] = src[o] * k * tint[0]; d[m + 1] = src[o + 1] * k * tint[1]; d[m + 2] = src[o + 2] * k * tint[2]; d[m + 3] = 255; }
+    }
+  }
+  return { done, dim };
+}
+function* raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
+  const { shut, room, tall, level } = F.hill, N = map.size, w = pw / dens, h = ph / dens, side = 80, mine = bench || {}; let any = false; bench = null;
+  const space = (name, n, Kind) => { const a = mine[name]; if (a && a.length === n) return a.fill(0); return mine[name] = new Kind(n); };
   const gw = Math.ceil((w + side + 40) / STEP) + 2, gh = Math.ceil((h + TOP) / STEP) + 2, A = space('A', gw * gh, Float32Array), B = space('B', gw * gh, Float32Array), C = space('C', gw * gh, Float32Array);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const x = x0 - side + i * STEP, y = y0 + j * STEP, u = Math.max(0, Math.min(N - 1.01, (y / HH + x / HW) / 2 - 0.5)), v = Math.max(0, Math.min(N - 1.01, (y / HH - x / HW) / 2 - 0.5)), I = Math.floor(u), J = Math.floor(v), a = u - I, b = v - J, k = J * N + I, n = j * gw + i;
@@ -579,19 +545,20 @@ function raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
     A[n] = shut[k] * p + shut[k + l] * q + shut[k + m] * r + shut[k + m + l] * s; if (A[n] <= 0) continue; any = true;
     B[n] = room[k] * p + room[k + l] * q + room[k + m] * r + room[k + m + l] * s; C[n] = tall[k] * p + tall[k + l] * q + tall[k + m] * r + tall[k + m + l] * s;
   }
-  if (!any) return null;
+  if (!any) { bench = mine; return null; }
   const done = space('done', pw * ph, Uint8Array), dim = space('dim', pw * ph, Uint8Array);
   // The form is reckoned for each map pixel, the picture is then painted as finely as the ground: four times the points would cost a phone a jerk at every new piece.
   const lw = Math.ceil(w) + side + 32, lh = Math.ceil(h) + TOP + 2, L = space('L', lw * lh, Float32Array), slope = h / w;
   const from = (x) => Math.max(0, Math.floor(Math.abs(x - w / 2) * slope) - 6), to = (x) => Math.min(h, Math.ceil(h - Math.abs(x - w / 2) * slope) + 6); // a piece is a diamond: what lies outside it nobody sees
-  for (let gj = 0; gj < gh - 1; gj++) for (let gi = 0; gi < gw - 1; gi++) {
+  for (let gj = 0; gj < gh - 1; gj++) { yield; for (let gi = 0; gi < gw - 1; gi++) {
     const n = gj * gw + gi; if (A[n] + A[n + 1] + A[n + gw] + A[n + gw + 1] <= 0) continue;
     const bx = gi * STEP, by = gj * STEP, cx = bx + STEP / 2 - side, near = Math.max(0, Math.abs(cx - w / 2) - 90); if (by + STEP < near * slope - 40 || by > h - near * slope + TOP + 40) continue;
     for (let y = by; y < Math.min(lh, by + STEP); y++) {
       const gv = (y - by) / STEP, a0 = A[n] + (A[n + gw] - A[n]) * gv, a1 = A[n + 1] + (A[n + 1 + gw] - A[n + 1]) * gv, b0 = B[n] + (B[n + gw] - B[n]) * gv, b1 = B[n + 1] + (B[n + 1 + gw] - B[n + 1]) * gv, c0 = C[n] + (C[n + gw] - C[n]) * gv, c1 = C[n + 1] + (C[n + 1 + gw] - C[n + 1]) * gv, my = Math.floor(y + y0);
       for (let x = bx; x < Math.min(lw, bx + STEP); x++) { const gu = (x - bx) / STEP, a = a0 + (a1 - a0) * gu; if (a > 0.3) L[y * lw + x] = stand(a, b0 + (b1 - b0) * gu, c0 + (c1 - c0) * gu, Math.floor(x + x0) - side, my, level); }
     }
-  }
+  } }
+  yield;
   // The light comes from a slightly rounded hill: taken point by point, every column of a cliff would have a light of its own and the face would show stripes.
   const H = space('H', L.length, Float32Array), M = space('M', L.length, Float32Array);
   for (let y = 0; y < lh; y++) for (let n = y * lw + 2, e = n + lw - 4; n < e; n++) M[n] = (L[n - 2] + L[n - 1] + L[n] + L[n + 1] + L[n + 2]) / 5;
@@ -602,9 +569,11 @@ function raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
     let sum = 0; for (let x = -R; x <= R; x++) sum += M[at(x) - o];
     for (let x = 0; x < lw; x++) { W[o + x] = sum / (2 * R + 1); sum += M[at(x + R + 1) - o] - M[at(x - R) - o]; }
   }
+  yield;
   const { mid, fine } = noise, TW = S.TW, TH = S.TH, px0 = Math.round(x0 * dens), py0 = Math.round(y0 * dens), wrap = (v, n) => ((v % n) + n) % n, reach = [10, 22, 38, 58], skew = [5, 10, 17, 26]; // how far off a ridge may stand and still throw its shadow here
   const over = (o, n) => H[o >= 0 && o < H.length ? o : n];
   for (let xi = 0; xi < w; xi++) {
+    if (xi % 24 === 23) yield;
     const top = Math.floor(from(xi)), bottom = to(xi), y9 = Math.min(ph, Math.ceil(bottom * dens)), r1 = Math.min(lh - 2, Math.ceil(bottom + TOP)), mx = Math.floor(xi + x0), xa = xi * dens, xe = Math.min(pw, xa + dens); if (bottom <= top) continue;
     let low = Infinity; // the highest line painted so far, coming up the screen
     for (let r = r1; r >= top; r--) {
@@ -624,5 +593,5 @@ function raise(map, F, d, S, pw, ph, x0, y0, dens, tints) {
       }
     }
   }
-  return { done: done.slice(), dim: dim.slice() };
+  bench = mine; return { done: done.slice(), dim: dim.slice() };
 }

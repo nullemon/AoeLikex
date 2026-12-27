@@ -247,6 +247,8 @@ export class Sprites {
     if (q) { q.used = q.q.used = this.now; return q.c; }
     const from = (this.sheets.get(file) || {}).s ? this.sheet(file) : this.minis.get(file + place) || this.sheet(file);
     if (!from) return null;
+    if (this.frugal && this.spent > 3) return null; // enough new pictures were made for this frame (milliseconds): the caller shows the last one once more (js/render.js, the figures), so that a charge of a hundred men does not hold the game up
+    const began = performance.now();
     const pad = owner === null ? 0 : 1, w = sw + 2 * pad, h = sh + 2 * pad, coat = file === 'spearman.png'; // room for the dark edge
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const ctx = c.getContext('2d', { willReadFrequently: true }), id = ctx.createImageData(w, h), to = new Uint32Array(id.data.buffer), dye = owner === null ? null : (d) => this.dye(d, owner, coat);
@@ -257,6 +259,7 @@ export class Sprites {
     q = { c: owner === null ? c : this.finish(c, 0.5 * pixel), used: this.now, q: from };
     this.frames.set(key, q); this.full += w * h * 4;
     if (this.full > ROOM) this.thin();
+    this.spent = (this.spent || 0) + performance.now() - began;
     return q.c;
   }
   // A frame of a sheet as it is, ready to be drawn. n: which one

@@ -41,7 +41,7 @@ export const depthOf = (b) => (b.tx + b.ty + 5) * HH - 1;
 export function inCourt(sprites, f, sx, sy, z, b, age) {
   const q = f && f.img && !f.flip && !f.cut && front(sprites, 'sabha' + (age > 1 ? '_a' + age : '')); if (!q) return f;
   const hide = q.parts.filter((p) => (b.tx + b.ty + p.z) * HH > z); if (!hide.length) return f;
-  pad ||= document.createElement('canvas'); if (pad.width < f.sw || pad.height < f.sh) { pad.width = Math.max(pad.width, f.sw); pad.height = Math.max(pad.height, f.sh); }
+  if (!pad) { pad = document.createElement('canvas'); pad.turn = -1; } /* painted anew for every man: never kept (js/render.js put()) */ if (pad.width < f.sw || pad.height < f.sh) { pad.width = Math.max(pad.width, f.sw); pad.height = Math.max(pad.height, f.sh); }
   const g = pad.getContext('2d'), pu = f.pixel || 2, pm = q.m.pixel, s = pu / pm; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, pad.width, pad.height);
   g.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh); g.globalCompositeOperation = 'destination-out'; g.imageSmoothingEnabled = false;
   const X = ((b.x - b.y) * HW - q.m.ax / pm - (sx - f.ax / pu)) * pu, Y = ((b.x + b.y) * HH - q.m.ay / pm - (sy - f.ay / pu)) * pu;

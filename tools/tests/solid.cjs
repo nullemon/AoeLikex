@@ -26,7 +26,7 @@ const [at = 'http://localhost:8123', out, men = 200] = process.argv.slice(2), on
       const ctx = this, real = (...q) => real0.apply(this, q);
       if (window.REC && this === R.ctx && !(R.rig && img === R.rig.c)) {
         const [sx, , sw, , dx, dy, dw, dh] = a.length === 8 ? a : [0, 0, img.width, img.height, a[0], a[1], a[2] ?? img.width, a[3] ?? img.height], m = ctx.getTransform();
-        if (!m.b && !m.c && m.a > 0) { if (!ids.has(img)) ids.set(img, ++n); window.REC.push([label || (m.a === 1 && !m.e && !m.f && R.k !== 1 ? 'bar' : 'other'), label === 'ground' ? 0 : ids.get(img), sx, sw, m.a * dx + m.e, m.d * dy + m.f, m.a * dw, m.d * dh, ctx.imageSmoothingEnabled ? 1 : 0, this !== main ? 1 : 0]); }
+        if (!m.b && !m.c && m.a > 0) { if (!ids.has(img)) ids.set(img, ++n); window.REC.push([label || (m.a === 1 && !m.e && !m.f && R.k !== 1 ? 'bar' : 'other'), label === 'ground' ? 0 : ids.get(img), sx, sw, m.a * dx + m.e, m.d * dy + m.f, m.a * dw, m.d * dh, ctx.imageSmoothingEnabled || (label !== 'rain' && Math.abs(m.a * dw - sw) < 0.01) ? 1 : 0, this !== main ? 1 : 0]); }
       }
       return real(img, ...a);
     };

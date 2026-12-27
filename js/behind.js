@@ -44,19 +44,26 @@ export class Behind {
     }
     if (!hidden.length) return;
     // on a sheet of its own: first what covers them, then of their outlines and rings only what falls on that
-    const [at, up] = this.sheets, W = R.canvas.width, H = R.canvas.height;
+    // Only the part of the screen where they stand is worked on: three sheets of the whole screen in every frame were the dearest thing on it.
+    const [at, up] = this.sheets, W = R.canvas.width, H = R.canvas.height, pics = new Map(); let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (const e of hidden) {
+      const q = R.gaits && R.gaits.get(e), f = (q && q.f) || R.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, time), p = (f && f.pixel) || 1; pics.set(e, f); // the picture he was drawn with
+      const l = Math.max(80, f ? f.ax / p + 3 : 0), r = Math.max(80, f ? (f.sw - f.ax) / p + 3 : 0), a = Math.max(60, f ? f.ay / p + 3 : 0), b = Math.max(60, f ? (f.sh - f.ay) / p + 3 : 0); // his picture (a great ship is large) and the ring at his feet
+      x0 = Math.min(x0, (e.sx - l) * k + R.ox); x1 = Math.max(x1, (e.sx + r) * k + R.ox); y0 = Math.min(y0, (e.sy - a) * k + R.oy); y1 = Math.max(y1, (e.sy + b) * k + R.oy);
+    }
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1)); if (x1 <= x0 || y1 <= y0) return;
     for (const q of [at, up]) {
       if (q.canvas.width !== W || q.canvas.height !== H) { q.canvas.width = W; q.canvas.height = H; }
-      q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, W, H); q.setTransform(k, 0, 0, k, R.ox, R.oy);
+      q.restore(); q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.beginPath(); q.rect(x0, y0, x1 - x0, y1 - y0); q.clip(); q.clearRect(x0, y0, x1 - x0, y1 - y0); q.setTransform(k, 0, 0, k, R.ox, R.oy);
     }
     for (const [o, f] of needed) R.blit(at, f, (o.e || o).sx, (o.e || o).sy);
     for (const e of hidden) {
-      const f = R.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, e.def.speed, e, time); if (!f || !f.pixel || f.flip) continue;
+      const f = pics.get(e); if (!f || !f.pixel || f.flip) continue;
       const c = this.line(f, plain.has(e) ? pale(PLAYERS[e.owner].color) : null);
       if (!plain.has(e)) R.ring(up, e, e.owner === 0 ? '#ffffff' : '#ff5a4d', view.selected.has(e.id) ? 0.8 : 0.4);
       R.blit(up, { img: c, pixel: f.pixel, sx: 0, sy: 0, sw: c.width, sh: c.height, ax: f.ax + 1, ay: f.ay + 1 }, e.sx, e.sy);
     }
     at.setTransform(1, 0, 0, 1, 0, 0); at.globalCompositeOperation = 'source-in'; at.drawImage(up.canvas, 0, 0); at.globalCompositeOperation = 'source-over';
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.85; ctx.drawImage(at.canvas, 0, 0); ctx.restore();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.85; ctx.drawImage(at.canvas, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0); ctx.restore();
   }
 }

@@ -1,7 +1,7 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf, resWord } from './data.js';
 import { LOOK } from './looks.js';
-import { groundWork, wearGround, groundDensity, ROUGH, raised, rockOf, FLAT } from './ground.js';
+import { groundWork, wearGround, groundDensity, ROUGH, AWAY, raised, rockOf, FLAT } from './ground.js';
 import { freshImage } from './fresh.js';
 import { LEAN } from './sheets.js';
 import { drawSurface, drawShore } from './water.js';
@@ -31,6 +31,7 @@ const HW = TILE_W / 2, HH = TILE_H / 2;
 export function toScreen(x, y) { return [(x - y) * HW, (x + y) * HH]; }
 export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx / HW) / 2]; }
 
+const OLD = typeof location !== 'undefined' && /[?&]draw=old\b/.test(location.search); // ?draw=old in the address, for comparing: no pictures kept ready (put()), no single picture while the zoom moves (rigid())
 export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
 
 const COARSE = 230; // a phone keeps no more coarse pieces of the ground than this (126 MB): a wide land has nearly 400
@@ -180,6 +181,47 @@ export class Renderer {
     if (near) this.zoomTo = null;
   }
 
+  // ONE RIGID PICTURE WHILE THE ZOOM MOVES. Drawn piece by piece at a new size in every frame, each wall, house and tree is made smaller in its own way each time:
+  // the fine lines of bricks and roofs shimmer through the whole zoom. So while the zoom moves, the map with all that is on it is drawn exactly as at rest, crisp and
+  // on whole pixels, at the zoom at which the movement began (z), on a sheet of its own; and the sheet is set on the screen as a whole, larger or smaller. Nothing in it
+  // can move against anything else. The men and animals are drawn on it anew in every frame, at their true places. What lies over the map (rain, fog, bars over the men,
+  // the frame of a choice) is drawn after it as ever. When the zoom rests, the map is drawn crisp at the new size, and the last picture of the sheet fades over it.
+  // Zooming far out, the sheet would have to be very large: past `far` it begins anew at the size reached (which shows once, as a change of sharpness).
+  rigid(z, turning, dt) {
+    let r = this.rig;
+    const sky = this.weather; this.rains = !!sky && (sky.rain > 0 || !!(sky.drops && sky.drops.length)); if (this.rains) return (this.rig = null); // the rain is final: while it falls, every frame is drawn as it always was
+    if (LEAN || OLD || this.loose) return (this.rig = null); // small devices keep the short way (their memory is too small for a second picture); loose: for comparing (tools/tests/solid.cjs)
+    if (!turning) { if (!r) return null; r.on = false; r.fade += dt > 0 ? dt / 0.1 : 1; if (r.fade >= 1 || !r.k) { this.rig = null; return null; } return r; }
+    if (this.zoomWas === undefined) return null;
+    const far = this.weak ? 0.66 : 0.5, begun = !r || !r.on; let anew = begun;
+    if (begun) { const c = (this.rigC ||= document.createElement('canvas')); r = this.rig = { c, g: c.getContext('2d', { alpha: false }), z: this.zoomWas, ground: null, k: 0 }; }
+    if (z / r.z < far || z / r.z > 2) { r.z = z; r.ground = null; anew = true; } // (the sheet is as small again as it can be: a large one would show a wide piece of the land at once, whose ground is not painted yet)
+    const by = Math.min(1, z / r.z), W = Math.ceil((this.canvas.width / by + 6) / 128) * 128, H = Math.ceil((this.canvas.height / by + 6) / 128) * 128;
+    if (anew ? r.c.width !== W || r.c.height !== H : r.c.width < W || r.c.height < H) { r.c.width = anew ? W : Math.max(W, r.c.width); r.c.height = anew ? H : Math.max(H, r.c.height); r.ground = null; }
+    r.on = true; r.fade = 0; return r;
+  }
+
+  // HOW A FIGURE WALKS, for the eye only. Its step follows the way it has really covered on the screen (d, in tiles), so that feet neither slide when he is held up
+  // nor run on the spot; whoever is kept from walking for a moment stands (moved: when he last got on). It turns through the directions one after the other, and a
+  // direction that changes by one step and back again within a tenth of a second (round a corner, pushed in a crowd) is not shown at all. By the clock of the game:
+  // nothing of it moves while the game is paused.
+  gaits = new WeakMap();
+  gait(game, e) {
+    const now = game.time, x = e.sx, y = e.sy; let q = this.gaits.get(e);
+    if (!q || now < q.at || now - q.at > 1) this.gaits.set(e, (q = { x, y, d: 0, dir: e.dir, want: e.dir, since: now, turned: now, moved: now }));
+    const l = Math.hypot((x - q.x) / TILE_W, (y - q.y) / TILE_H) * 1.4142; if (l < 1.2) q.d += l; q.x = x; q.y = y; q.at = now; // on the screen a tile is TILE_W wide and TILE_H high
+    if (Math.hypot(e.x - e.px, e.y - e.py) * 30 > game.speedOf(e) * 0.2) q.moved = now;
+    if (e.dir !== q.dir) {
+      if (e.anim === 'attack' || e.swing) q.dir = q.want = e.dir; // a blow goes where it is aimed
+      else {
+        if (e.dir !== q.want) { q.want = e.dir; q.since = now; }
+        const turn = ((e.dir - q.dir + 12) % 8) - 4;
+        if (Math.abs(turn) === 1) { if (now - q.since >= 0.1) q.dir = e.dir; } else if (now - q.turned >= 0.04) { q.dir = (q.dir + (turn < 0 ? -1 : 1) + 8) % 8; q.turned = now; }
+      }
+    } else q.want = e.dir;
+    return q;
+  }
+
   harm = new WeakMap(); // damaged buildings: how each looked when last drawn
   sites = new WeakMap(); // buildings on their way up or being mended: what was last drawn
   addEffect(e) { this.effects.push({ ...e, t: 0 }); }
@@ -208,26 +250,30 @@ export class Renderer {
     ctx.restore();
   }
   draw(game, view, alpha, dt) {
-    const ctx = this.ctx, dpr = this.dpr, map = game.map;
+    if (this.lent) { const q = this.lent; this.ctx = q.ctx; this.canvas = q.canvas; this.vw = q.vw; this.vh = q.vh; this.cam.zoom = q.z; this.sheet = q.sheet; this.rig = this.lent = null; } // an error in the middle of the last frame: never go on drawing on the sheet instead of the screen
+    let ctx = this.ctx; const dpr = this.dpr, map = game.map;
     this.game = game; this.fit(game);
     this.sprites.ages = game.players.map((p) => p.age); this.sprites.attend(game); this.sprites.trees = flora(map).tree; this.sprites.across = map.size; this.sprites.crag = map.land && map.land.crag;
-    this.glideZoom(dt); this.travel(dt);
+    this.glideZoom(dt); this.travel(dt); this.sprites.spent = 0;
     this.clampCam();
-    const z = this.cam.zoom; // after the glide: the zoom and the place of the view belong to the same moment
+    let z = this.cam.zoom; // after the glide: the zoom and the place of the view belong to the same moment
     // While the zoom changes, nothing holds on to whole screen pixels; a moment after it has come to rest everything does again (without a jerk: over a tenth of a second).
-    this.grip = z !== this.zoomWas || this.zoomTo ? 0 : dt > 0 ? Math.min(1, (this.grip ?? 1) + dt / 0.1) : 1; this.zoomWas = z;
+    const turning = z !== this.zoomWas || !!this.zoomTo, rig = this.rigid(z, turning, dt), real = rig && rig.on ? { ctx, canvas: this.canvas, vw: this.vw, vh: this.vh, z, sheet: this.sheet } : null;
+    this.grip = turning ? 0 : rig || this.grip >= 1 || !(dt > 0) ? 1 : Math.min(1, (this.grip ?? 1) + dt / 0.1); this.zoomWas = z; // (after a zoom without the sheet, the whole pixels are taken up again over a tenth of a second)
+    if (real) { this.lent = real; this.ctx = ctx = rig.g; this.canvas = rig.c; this.vw = rig.c.width / dpr; this.vh = rig.c.height / dpr; this.cam.zoom = z = rig.z; this.grip = 1; this.sheet = rig.ground; } // see rigid(): the map is drawn as it stood when the zoom began
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = 'rgb(8,10,8)';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    const [jx, jy] = tremble(), ox = this.held(dpr * (this.vw / 2 - this.cam.x * z)) + Math.round(jx * dpr), oy = this.held(dpr * (this.vh / 2 - this.cam.y * z)) + Math.round(jy * dpr), k = dpr * z;
+    const [jx, jy] = tremble(); let ox = this.held(dpr * (this.vw / 2 - this.cam.x * z)) + Math.round(jx * dpr), oy = this.held(dpr * (this.vh / 2 - this.cam.y * z)) + Math.round(jy * dpr), k = dpr * z;
     ctx.setTransform(k, 0, 0, k, ox, oy);
     this.k = k; this.ox = ox; this.oy = oy;
-    ctx.imageSmoothingQuality = 'medium';
+    ctx.imageSmoothingQuality = 'medium'; this.lessen = 0; // milliseconds spent in this frame on pictures kept ready: put(), lesser()
+    if (!this.weak && !LEAN && !OLD) { this.slowly = turning && dt > 0.035 ? (this.slowly || 0) + 1 : 0; if (this.slowly > 15) this.weak = true; } // weak graphics, found out while zooming; for the rest of the visit
     ctx.imageSmoothingEnabled = !LOOK.pixel;
 
     // visible part of the map
-    const left = this.cam.x - this.vw / 2 / z, right = this.cam.x + this.vw / 2 / z;
-    const top = this.cam.y - this.vh / 2 / z, bottom = this.cam.y + this.vh / 2 / z;
+    let left = this.cam.x - this.vw / 2 / z, right = this.cam.x + this.vw / 2 / z;
+    let top = this.cam.y - this.vh / 2 / z, bottom = this.cam.y + this.vh / 2 / z;
     drawSurface(ctx, this.sprites.raw['../ground/water.png'], map, game.time, left, right, top, bottom);
     this.wear(game);
     this.drawTerrain(ctx, map, left, right, top, bottom, dt);
@@ -350,7 +396,9 @@ export class Renderer {
       if (e.kind === 'unit' && e.swim) swimmer(this, ctx, e, game.time);
       else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
       else if (e.kind === 'unit') {
-        const f = this.sprites.unitFrame(faceOf(e), e.owner, e.dir, e.anim, e.animT, game.speedOf(e), e, game.time);
+        const q = this.gait(game, e), walks = e.anim === 'walk', rests = walks && game.time - q.moved > 0.35; // looks only: the rules know nothing of it
+        this.sprites.frugal = !!q.f; // a picture not yet made may wait a frame, if he has one from the frame before
+        const f = q.f = this.sprites.unitFrame(faceOf(e), e.owner, q.dir, rests ? 'idle' : e.anim, rests ? game.time - q.moved : walks ? q.d : e.animT, walks ? 1 : game.speedOf(e), e, game.time) || q.f; this.sprites.frugal = false;
         if (f && e.def.hero && leads(game, e) && !atHero(this, ctx, game, e, game.time + (weather ? weather.flap : 0), this.sprites.unitTop(e.type)) && e.type !== 'prithviraj' && !e.umbrella) this.pennant(ctx, e, game.time); // its foot is hidden behind him
         if (shines(e)) { rimLight(this, ctx, e, f, game.time); if (hidden(list, e)) wait.push({ e, f }); }
         this.blit(ctx, e.yard ? inCourt(this.sprites, f, e.sx, e.sy, e.z, e.yard, e.yard.style || this.sprites.ages[e.yard.owner] || 1) : f, e.sx, e.sy);
@@ -385,6 +433,21 @@ export class Renderer {
     }
     this.effects = this.effects.filter((f) => f.t < f.life);
 
+    if (rig) { // the map and all that stands and goes on it is drawn: now it is set on the screen as ONE picture, at the size the zoom has at this moment
+      if (real) {
+        rig.k = k; rig.ox = ox; rig.oy = oy; rig.ground = this.sheet;
+        this.ctx = ctx = real.ctx; this.canvas = real.canvas; this.vw = real.vw; this.vh = real.vh; this.cam.zoom = z = real.z; this.sheet = real.sheet; this.grip = 0; this.lent = null;
+        k = dpr * z; ox = dpr * (this.vw / 2 - this.cam.x * z) + Math.round(jx * dpr); oy = dpr * (this.vh / 2 - this.cam.y * z) + Math.round(jy * dpr); this.k = k; this.ox = ox; this.oy = oy;
+        left = this.cam.x - this.vw / 2 / z; right = this.cam.x + this.vw / 2 / z; top = this.cam.y - this.vh / 2 / z; bottom = this.cam.y + this.vh / 2 / z;
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(8,10,8)'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        if (weather && weather.view) weather.view = [left, right, top, bottom]; // the rain falls on what the screen shows, as thick as ever
+      }
+      if (rig.k) { // (when the zoom has just come to rest, the crisp picture is already there, and the last one of the zoom fades away over it in a tenth of a second)
+        const by = k / rig.k; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = real ? 1 : 1 - rig.fade; ctx.imageSmoothingEnabled = !LOOK.pixel; ctx.imageSmoothingQuality = 'low'; // 'low': plainly blended, the same at every size (the others change their way of making a picture smaller at certain sizes, which shows as a jump)
+        ctx.drawImage(rig.c, ox - rig.ox * by, oy - rig.oy * by, rig.c.width * by, rig.c.height * by); ctx.restore();
+      }
+      ctx.setTransform(k, 0, 0, k, ox, oy);
+    }
     if (weather) weather.over(ctx, game, list); // the rain, which keeps off the people
 
     // light and atmosphere of the chosen look
@@ -513,13 +576,13 @@ export class Renderer {
     this.chunkTick = (this.chunkTick || 0) + 1;
     const fine = Math.max(this.k, this.dpr * (this.zoomTo || 0)) > 1.01, was = ctx.imageSmoothingEnabled, M = 4; // on the way in, the fine pieces are begun at once, not when the zoom passes the mark
     // Painting a piece takes several frames' worth of time (each of its points is reckoned), so it is done as a work that can be laid down and taken up again.
-    const begin = (ci, cj, low) => {
+    const begin = (ci, cj, low, away) => { // away: a second thread may reckon it (js/ground.js)
       const cx = (ci - cj) * C * HW, cy = (ci + cj) * C * HH, d = groundDensity(low), c = document.createElement('canvas'), x = c.getContext('2d');
       c.width = (W + 2 * M) * d; c.height = (H + 2 * M) * d;
-      return { ci, cj, low, c, x, map, go: groundWork(x, map, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M, ci, cj, C, this.sprites, low) };
+      return { ci, cj, low, c, x, map, go: groundWork(x, map, cx - W / 2 - M, cy - M, W + 2 * M, H + 2 * M, ci, cj, C, this.sprites, low, away) };
     };
     const step = (job) => { // true: the piece is finished
-      const q = job.go.next(); if (!q.done) return false;
+      const q = job.go.next(); job.away = q.value === AWAY; if (!q.done) return false;
       job.x.globalCompositeOperation = 'destination-in';
       job.x.drawImage(this.diamond(H, M, job.low), 0, 0);
       (job.low === ROUGH ? this.roughs : job.low ? this.lows : this.chunks).set(job.cj * 64 + job.ci, { c: job.c, rough: job.low === ROUGH, foam: q.value, used: this.chunkTick, n: (this.painted = (this.painted || 0) + 1) }); // n: which painting this is, for the sheet of the ground below
@@ -528,7 +591,7 @@ export class Renderer {
     const paint = (ci, cj, low) => { const job = begin(ci, cj, low); while (!step(job)); if (this.job && this.job.ci === ci && this.job.cj === cj && this.job.low === low) this.job = null; return (low === ROUGH ? this.roughs : low ? this.lows : this.chunks).get(cj * 64 + ci); };
     // A coarse copy of the map is made bit by bit, the nearest pieces first, so that zooming out or jumping never has to wait. Full detail replaces it where the player
     // looks closely. Nothing of that is ever waited for (many pieces at once held the first zoom out up for half a second): where neither is there yet, a rough little picture
-    // of the piece (ROUGH, an eighth of the detail, painted in a fiftieth of the time) stands in, blurred, until its turn comes.
+    // of the piece (ROUGH, an eighth of the detail, painted in a small part of the time) stands in, blurred, until its turn comes.
     const wide = LEAN ? 0.65 : 1; // how far outside the view pieces are made ready
     let seenN = 0, nearN = 0, want = null, best = Infinity, far = null, farthest = 0; const first = !this.chunks.size && !this.lows.size, soon = [], mx = (left + right) / 2, my = (top + bottom) / 2;
     const ask = (rank, ci, cj, low, away) => { const v = rank * 1e6 + away; if (v < best) { best = v; want = [ci, cj, low]; } }; // which piece is wanted most: by rank, then the nearest to the middle of the view
@@ -543,9 +606,9 @@ export class Renderer {
       if (low && away > farthest) { farthest = away; far = key; }
       if (cx + W / 2 < left || cx - W / 2 > right || cy + H < top || cy > bottom) {
         const near = away < (right - left) * 1.2;
-        if (!rough || rough.old) ask(near ? 2 : 5, ci, cj, ROUGH, away);
+        if (!rough || rough.old) ask(near ? 2 : away < (right - left) * 2.4 ? 2.5 : 5, ci, cj, ROUGH, away);
         if (!low || low.old) ask(near ? 3 : 6, ci, cj, true, away);
-        if (first && near) soon.push([away, ci, cj]);
+        if (first) soon.push([away, ci, cj, near]);
         if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch || ch.old) ask(4, ci, cj, false, away); if (ch) ch.used = Math.max(ch.used, this.chunkTick - 1); }
         continue;
       }
@@ -566,11 +629,11 @@ export class Renderer {
     ctx.restore();
     // The painting goes on for a few thousandths of a second in every frame, longer where frames take long; never more than one piece is finished in a frame.
     const MOST = LEAN ? COARSE : 400, began = performance.now(), ms = Math.min(20, Math.max(3, dt * (best < 1e6 ? 500 : this.grip >= 1 ? 300 : 200))); // MOST: so many coarse pieces are kept, the nearest (400: 220 MB, a land of 160 by 160 tiles)
-    if (first) { soon.sort((a, b) => a[0] - b[0]); for (const kind of [ROUGH, true]) for (const [, ci, cj] of soon) { if (performance.now() - began > (kind === ROUGH ? 400 : 800)) break; paint(ci, cj, kind); } } // while the match is still being set up: what the first zoom out will want to see
+    if (first) { soon.sort((a, b) => a[0] - b[0]); for (const kind of [ROUGH, true]) for (const [, ci, cj, near] of soon) { if (kind !== ROUGH && !near) continue; if (performance.now() - began > (kind === ROUGH ? 400 : 800)) break; paint(ci, cj, kind); } } // while the match is still being set up: what the first zoom out will want to see
     if (want && best >= 6e6 && this.lows.size >= MOST && best - 6e6 > farthest - W) want = null; // all that is near is there
     if (this.job && (this.job.map !== map || (want && best < 2e6 && !(want[0] === this.job.ci && want[1] === this.job.cj && want[2] === this.job.low) && !(this.job.rank < 2)))) this.job = null; // something in the middle of the picture is wanted more
-    if (!this.job && want) { this.job = begin(...want); this.job.rank = Math.floor(best / 1e6); }
-    if (this.job) { while (!step(this.job)) if (dt > 0 && performance.now() - began > ms) break; if (this.job.done) this.job = null; }
+    if (!this.job && want) { this.job = begin(...want, dt > 0); this.job.rank = Math.floor(best / 1e6); }
+    if (this.job) { while (!step(this.job)) if (dt > 0 && (this.job.away || performance.now() - began > ms)) break; if (this.job.done) this.job = null; }
     if (this.lows.size > MOST && far !== null) this.lows.delete(far);
     while (this.chunks.size > Math.max(LEAN ? 0 : 20, seenN + nearN + (LEAN ? 1 : 6))) { // room for all pieces round the view as well: with less, they pushed each other out and were painted again and again, even while nothing moved
       let oldK = null, old = Infinity;
@@ -615,17 +678,60 @@ export class Renderer {
   // picture: nothing jumps when the zoom comes to rest. The rain keeps to smooth() above in every frame: it is final (js/weather.js).
   blend(dens) { return this.grip < 1 ? this.k / dens < 2.5 : this.smooth(dens); }
 
+  // PICTURES READY AT THE SIZE OF THE SCREEN. To show a picture smaller than it is, softly ('medium'), the browser lets the graphics card make smaller copies of it, for every
+  // picture in every frame: on ordinary laptops the game went at 11 to 19 pictures a second instead of 100 (measured on Intel graphics). While the zoom rests a picture is always
+  // shown at the same size and the same fraction of a screen pixel (blit sets it on the grid), so it is made small once, in just that way, and then only copied: what is seen is
+  // the same. Few are made in one frame, the others are drawn as before until their turn comes. All are made anew when the zoom changes.
+  // img.turn: which state of a canvas that is painted anew (js/weather.js, trees in the wind); below 0: painted anew all the time, never kept (js/court.js).
+  put(ctx, img, sx, sy, sw, sh, dx, dy, dw, dh) {
+    const k = this.k, m = !LEAN && !OLD && !(img.turn < 0) && this.grip >= 1 && ctx === this.ctx && ctx.imageSmoothingEnabled && dw * k < sw && ctx.getTransform();
+    const off = (u, v) => Math.abs(u - v) > 1e-3; // (the canvas keeps its numbers less exactly than k: 0.7 comes back as 0.69999999)
+    if (!m || off(m.a, k) || off(m.d, k) || m.b || m.c || off(m.e, this.ox) || off(m.f, this.oy)) { ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; } // only what lies plainly on the map and is made smaller
+    const X = dx * k + this.ox, Y = dy * k + this.oy, x0 = Math.floor(X + 1e-6), y0 = Math.floor(Y + 1e-6), fx = Math.max(0, X - x0), fy = Math.max(0, Y - y0), W = dw * k, H = dh * k;
+    if (this.smallK !== k || this.smallPx > 24e6) { this.smallK = k; this.small = new WeakMap(); this.smallPx = 0; }
+    let all = this.small.get(img); if (!all || all.turn !== img.turn) { all = new Map(); all.turn = img.turn; this.small.set(img, all); }
+    const key = sx + ',' + Math.round(sy * 64) + ',' + sw + ',' + Math.round(sh * 64) + ',' + Math.round(fx * 256) + ',' + Math.round(fy * 256) + ',' + Math.round(H * 16); let c = all.get(key);
+    if (!c) {
+      if (this.lessen > 4) { ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; }
+      const t = performance.now(); c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(fx + W - 1e-6)); c.height = Math.max(1, Math.ceil(fy + H - 1e-6)); this.smallPx += c.width * c.height;
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = ctx.imageSmoothingQuality; g.drawImage(img, sx, sy, sw, sh, fx, fy, W, H); all.set(key, c); this.lessen += Math.max(0.08, performance.now() - t);
+    }
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(c, (x0 - this.ox) / k, (y0 - this.oy) / k, c.width / k, c.height / k); ctx.imageSmoothingEnabled = true;
+  }
+  // HALF-SIZE PICTURES, only for weak graphics (weak, see draw()) and only while the zoom moves, when nothing can be kept ready at the size of the screen: with 'low' the card makes no
+  // copies, but a picture shown at less than half its size then leaves points out and shimmers. So the half (and the quarter) of what is seen from far off is kept, made once.
+  lesser(f, level) {
+    const img = f.img, W = img.naturalWidth || img.width, H = img.naturalHeight || img.height; let sx = f.sx || 0, sy = f.sy || 0, sw = f.sw, sh = f.sh;
+    if (f.cut || W * H <= sw * sh * 4) { sx = sy = 0; sw = W; sh = H; } // a picture of its own; from a large sheet only what is shown
+    const x = Math.max(0, Math.floor(sx / 4) * 4), y = Math.max(0, Math.floor(sy / 4) * 4), w = Math.min(W, Math.ceil((sx + sw) / 4) * 4) - x, h = Math.min(H, Math.ceil((sy + sh) / 4) * 4) - y; if (w < 4 || h < 4) return null;
+    if (!this.less || this.lessPx > 24e6) { this.less = new WeakMap(); this.lessPx = 0; }
+    let all = this.less.get(img); if (!all || all.turn !== img.turn) { all = new Map(); all.turn = img.turn; this.less.set(img, all); }
+    const key = x + y * 16384 + ',' + w + ',' + h; let q = all.get(key);
+    if (!q) { if (this.lessen > 4) return null; q = []; all.set(key, q); }
+    for (let n = q.length; n < level; n++) {
+      if (this.lessen > 4) return null; const t = performance.now(), from = n ? q[n - 1].c : img, c = document.createElement('canvas'), by = 2 << n; c.width = Math.ceil(w / by); c.height = Math.ceil(h / by); const g = c.getContext('2d'); g.imageSmoothingQuality = 'low';
+      if (n) g.drawImage(from, 0, 0, w / 2, h / 2, 0, 0, w / 4, h / 4); else g.drawImage(from, x, y, w, h, 0, 0, w / 2, h / 2);
+      q.push({ c, x, y, by }); this.lessPx += c.width * c.height; this.lessen += Math.max(0.1, performance.now() - t);
+    }
+    return q[level - 1];
+  }
+
   blit(ctx, f, sx, sy) {
     if (!f || !f.img) return;
     if (f.pixel) { // f.pixel sprite pixels per map pixel, placed on the screen's own grid
       const x = this.onGrid(sx, this.ox), y = this.onGrid(sy, this.oy);
       const was = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = this.blend(f.pixel);
-      const p = f.pixel, l = x - f.ax / p, t = y - f.ay / p;
-      if (f.cut) { // a tree: the crown, and below it the foot with the shadow, without the empty corners between (js/trees.js). The two meet on a line of the screen, so that no seam shows
+      const p = f.pixel, l = x - f.ax / p, t = y - f.ay / p, r = this.k / p;
+      if (this.weak && this.grip < 1 && ctx === this.ctx && ctx.imageSmoothingEnabled && r < 1) { // weak graphics, and the zoom moves
+        const q = r < 0.5 && !(f.img.turn < 0) ? this.lesser(f, r > 0.25 ? 1 : 2) : null, by = q ? q.by : 1, X = q ? q.x : 0, Y = q ? q.y : 0, img = q ? q.c : f.img; if (q || r >= 0.5) ctx.imageSmoothingQuality = 'low';
+        if (f.cut) { const [at, a, b, c, d] = f.cut, m = this.onGrid(t + at / p, this.oy), h = (m - t) * p; ctx.drawImage(img, a / by, 0, (b - a) / by, h / by, l + a / p, t, (b - a) / p, m - t); ctx.drawImage(img, c / by, h / by, (d - c) / by, (f.sh - h) / by, l + c / p, m, (d - c) / p, (f.sh - h) / p); }
+        else ctx.drawImage(img, (f.sx - X) / by, (f.sy - Y) / by, f.sw / by, f.sh / by, l, t, f.sw / p, f.sh / p);
+        ctx.imageSmoothingQuality = 'medium';
+      } else if (f.cut) { // a tree: the crown, and below it the foot with the shadow, without the empty corners between (js/trees.js). The two meet on a line of the screen, so that no seam shows
         const [at, a, b, c, d] = f.cut, m = this.onGrid(t + at / p, this.oy), h = (m - t) * p;
-        ctx.drawImage(f.img, a, 0, b - a, h, l + a / p, t, (b - a) / p, m - t); ctx.drawImage(f.img, c, h, d - c, f.sh - h, l + c / p, m, (d - c) / p, (f.sh - h) / p);
-      } else ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, l, t, f.sw / p, f.sh / p);
+        this.put(ctx, f.img, a, 0, b - a, h, l + a / p, t, (b - a) / p, m - t); this.put(ctx, f.img, c, h, d - c, f.sh - h, l + c / p, m, (d - c) / p, (f.sh - h) / p);
+      } else this.put(ctx, f.img, f.sx, f.sy, f.sw, f.sh, l, t, f.sw / p, f.sh / p);
       ctx.imageSmoothingEnabled = was;
       return;
     }
