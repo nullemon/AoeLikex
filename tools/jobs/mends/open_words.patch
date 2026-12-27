@@ -1,0 +1,82 @@
+diff --git a/js/ai.js b/js/ai.js
+index 11892a35..f3c55cb3 100644
+--- a/js/ai.js
++++ b/js/ai.js
+@@ -10,2 +10,3 @@ import { helm, raiseYard, wantsYard } from './dock.js';
+ import { manner } from './rivals.js';
++import { sideOf } from './tidings.js';
+ 
+@@ -324,3 +325,3 @@ export class AI {
+       this.sent = go.length; this.since = 0; this.razed = g.stats[me].razed; // since: when the first of them reached the town
+-      if (g.rules && this.foe0 && (visit || !this.warned)) { this.warned = true; g.events.push({ type: 'say', text: proper(`Soldiers of ${g.players[me].realm} are on the march to your town. Keep spearmen near the hall.`), bad: true }); } // nobody is surprised at the first knock
++      if (g.rules && this.foe0 && (visit || !this.warned)) { this.warned = true; g.events.push({ type: 'say', text: proper(`Soldiers of ${g.players[me].realm} are on the march to your town${sideOf(g, s.x, s.y) ? ` from the ${sideOf(g, s.x, s.y)}` : ''}. Keep spearmen near the hall.`), bad: true }); } // nobody is surprised at the first knock
+       if (visit) this.visits = (this.visits || 0) + 1;
+diff --git a/js/input.js b/js/input.js
+index 6c0b0956..78d7ff75 100644
+--- a/js/input.js
++++ b/js/input.js
+@@ -7,3 +7,3 @@ import { fishWord } from './dockview.js';
+ import { enter } from './pause.js';
+-import { BUILDINGS, takes } from './data.js';
++import { BUILDINGS, takes, nameOf } from './data.js';
+ import { FORMS, formOf, placesAt, fresh } from './orders.js';
+@@ -442,3 +442,3 @@ export class Input {
+     if (!go.length) return false;
+-    if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast('No more room inside'); this.app.audio.play('error'); return true; }
++    if ((b.guests ? b.guests.length : 0) >= b.def.room) { this.app.ui.toast(`No more room inside the ${nameOf(b.type, b.style)}`); this.app.audio.play('error'); return true; }
+     g.cmdEnter(go, b);
+diff --git a/js/main.js b/js/main.js
+index cd35df49..46c946c9 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -333,3 +333,3 @@ const app = {
+     const after = g.mission ? this.story.play([g.mission.id], { title: told && told[0], line: told && told[1] }) : Promise.resolve(); // the story page first, then the sheet with the numbers
+-    const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; $('screen-end').hidden = false; tale.hidden = !heard; if (g.mission && won) this.story.tell($('end-history'), g.mission.id + '_truth'); };
++    const tale = $('btn-tale'), sheet = (heard) => { if (this.game !== g) return; const page = $('screen-end'); if (page.hidden) { page.style.pointerEvents = 'none'; setTimeout(() => { page.style.pointerEvents = ''; }, 1200); } page.hidden = false; /* its buttons lie where he was just training soldiers: a click that was already on its way must not leave the match */ tale.hidden = !heard; if (g.mission && won) this.story.tell($('end-history'), g.mission.id + '_truth'); };
+     after.then(sheet); tale.hidden = true; tale.onclick = () => { $('screen-end').hidden = true; this.story.play([g.mission.id]).then(() => sheet(true)); };
+diff --git a/js/tidings.js b/js/tidings.js
+index c2b70128..7dcebfe4 100644
+--- a/js/tidings.js
++++ b/js/tidings.js
+@@ -19,2 +19,6 @@ export function whereabouts(g, x, y) {
+ }
++// The side alone, 'north-west'; '' where there is no hall to count from.
++export const sideOf = (g, x, y) => { const w = whereabouts(g, x, y); return / of the /.test(w) ? w.split(' of the ')[0] : ''; };
++// Where the kingdoms lie that must still be beaten, as long as none of their buildings has been seen: the side only, the place must be found. A newcomer marched about for five minutes and more before he found the other town.
++const lies = (g) => { const by = foes(g).filter((o) => g.map.starts[o] && !g.ents.some((e) => e.kind === 'building' && e.owner === o && e.seen && !e.dead)).map((o) => [PLAYERS[o].name, sideOf(g, g.map.starts[o].x, g.map.starts[o].y)]).filter(([, w]) => w); return by.length ? `${row(by.map(([name, w], n) => `${name} ${n ? '' : 'lies '}${w}`))}${by.length > 1 ? '' : ` of the ${nameOf('town', g.players[0].age)}`}.${Math.abs(g.map.north || 0) > 12 ? ' The compass beside the small map shows north.' : ''}` : ''; };
+ // The buildings that keep a side alive: the rule of Game.checkVictory.
+@@ -27,3 +31,3 @@ export class Tidings {
+   constructor(app) { this.app = app; }
+-  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = false; }
++  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = false; this.beats = 0; }
+ 
+@@ -32,3 +36,3 @@ export class Tidings {
+     const all = foes(g), foe = called(all), friends = pals(g), left = all.flatMap((o) => strong(g, o)), few = g.stats[0].razed > 0 && (left.length <= 5 || (left.every((e) => e.told) && !left.some((e) => e.type === 'town')));
+-    return { title: 'The goal', lines: [proper(`Destroy all buildings of ${foe}.`), few ? `${left.length} ${left.length === 1 ? 'is' : 'are'} left.` : 'Fields, walls and watchtowers do not count.', ...(friends ? [proper(friends)] : [])] };
++    return { title: 'The goal', lines: [proper(`Destroy all buildings of ${foe}.`), few ? `${left.length} ${left.length === 1 ? 'is' : 'are'} left.` : 'Fields, walls and watchtowers do not count.', ...(friends ? [proper(friends)] : []), ...((where) => (where ? [proper(where)] : []))(lies(g))] };
+   }
+@@ -84,2 +88,4 @@ export class Tidings {
+     if (this.most > 7 && all < 4 && all && !this.few) { this.few = true; this.say(g, all > 1 ? `Only ${all} of your people are left` : 'Only one of your people is left', 'bad', last && [last.x, last.y], true, 9000); }
++    // Whoever is sent at a building with the right button strikes that and nobody else until it falls, even when he is struck himself. Said once, when four are being hurt like this.
++    if (!this.blind) { let n = 0, at = null; for (const u of soldiers) { const o = u.order, b = o && o.t === 'attack' && !o.auto && !o.resume && g.byId.get(o.id); if (b && b.kind === 'building' && u.lastHit && t - u.lastHit < 2) { n++; at = u; } } if (n > 3) { this.blind = true; this.say(g, 'Your soldiers strike the building and do not fight back. Press Attack (Q) and click the ground beside it: then they fight whoever comes.', 'bad', [at.x, at.y], true, 9000); } }
+     this.fell = this.fell.filter((q) => t - q.t < 90); const n = this.fell.length; if (n < 6) return;
+@@ -88,3 +94,4 @@ export class Tidings {
+     this.fell = []; this.dead = null; this.deadT = t; const foe = g.ents.find((e) => e.kind === 'building' && e.owner > 0 && g.foe(0, e.owner) && !e.dead && e.seen && Math.hypot(e.x - q.x, e.y - q.y) < 24), home = whereabouts(g, q.x, q.y);
+-    this.say(g, `Your army${foe ? ` before ${PLAYERS[foe.owner].name}` : home ? ' ' + home : ''} is beaten, ${left ? `${left} of ${was} ${left > 1 ? 'are' : 'is'} left` : `nobody of ${was} is left`}`, 'bad', [q.x, q.y], true, 9000);
++    this.say(g, `Your army${foe ? ` before ${PLAYERS[foe.owner].name}` : home ? ' ' + home : ''} is beaten, ${left ? `${left} of ${was} ${left > 1 ? 'are' : 'is'} left` : `nobody of ${was} is left`}${foe ? (this.beats ? '. Elephants break buildings: take some along' : '. Gather a larger army before the next march') : ''}`, 'bad', [q.x, q.y], true, 9000);
++    if (foe) this.beats++;
+   }
+@@ -115,3 +122,3 @@ export class Tidings {
+         const farm = last.res === 'food' && !(g.mission && (g.mission.nobuild || (g.mission.builds && !g.mission.builds.includes('farm'))));
+-        const text = why === 'spent' ? `${{ wood: 'The trees here are cut down', food: 'The food here is used up', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[last.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. ${who} ${wait}: the Idle button finds them.${farm ? ' Build Rice Fields for more food.' : ''}`
++        const text = why === 'spent' ? `${{ wood: 'The trees here are cut down', food: 'The food here is used up', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[last.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. ${who} ${wait}: the Idle button finds them.${farm ? ' Build Rice Fields for more food.' : ''}${last.res === 'iron' && !g.mission && !BUILDINGS.market.unseen ? (g.hasMarket(0) ? ' The Market sells gold.' : ' A Market sells gold: build one.') : ''}`
+           : why === 'done' ? `The building is finished. ${who} ${wait} for new work: the Idle button finds them.`
+diff --git a/tools/tests/newplay.mjs b/tools/tests/newplay.mjs
+index 9b024e23..03377e92 100644
+--- a/tools/tests/newplay.mjs
++++ b/tools/tests/newplay.mjs
+@@ -30,3 +30,3 @@ if (!part || part === 'words') {
+   { const e = g.ents.find((q) => q.owner === 1 && q.type === 'town'); e.seen = true; const m = Array.from({ length: 24 }, (_, k) => { const u = g.addUnit('spearman', 0, e.x - 14 - k % 5, e.y - 10 - Math.floor(k / 5)); u.firm = 1; return u; }), n = d.ui.toasts.length;
+-    for (const u of m.slice(3)) { g.kill(u, 1); if (u.id % 3 === 0) run(g, 0.5, d); } run(g, 6, d); const l = d.ui.toasts.slice(n).map((q) => q.text); ok('a beaten army: said once, with how many are left', l.filter((q) => /is beaten/.test(q)).length === 1 && l.includes(`Your army before ${foe} is beaten, 3 of 24 are left`), l.join(' | ')); for (const u of m.slice(0, 3)) { u.sent = true; g.kill(u); }
++    for (const u of m.slice(3)) { g.kill(u, 1); if (u.id % 3 === 0) run(g, 0.5, d); } run(g, 6, d); const l = d.ui.toasts.slice(n).map((q) => q.text); ok('a beaten army: said once, with how many are left', l.filter((q) => /is beaten/.test(q)).length === 1 && l.includes(`Your army before ${foe} is beaten, 3 of 24 are left. Gather a larger army before the next march`), l.join(' | ')); for (const u of m.slice(0, 3)) { u.sent = true; g.kill(u); }
+     const h = own('town')[0], k = d.ui.toasts.length; g.kill(h, 1); run(g, 3, d); const folk = g.ents.filter((q) => q.owner === 0 && q.kind === 'unit' && !q.dead); for (const u of folk.slice(3)) g.kill(u, 1); run(g, 3, d); const w = d.ui.toasts.slice(k).map((q) => q.text);
