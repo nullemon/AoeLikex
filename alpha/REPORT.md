@@ -13,6 +13,7 @@ Played as a new player on version 75 (`29ea2905`), in a hidden, silent Chrome wi
 |---|---|---|---|
 | Hydaspes | Medium | won | about 20 minutes |
 | Haldighati | Medium | lost | about 16:30 |
+| Single Player, one rival (Andhra) | Easy | won | 34:25 |
 
 <!--BATTLES-->
 
@@ -69,3 +70,39 @@ I had 49 soldiers and began at 6:18, twelve minutes early. That was my mistake, 
 - "More men of Mewar have come through the pass to the Maharana." Help at the worst moment.
 - "The Royal Hall is destroyed" was not the end at once. That was fair.
 - The town of yellow stone is beautiful, and one sees it burn house by house.
+
+## Single Player, Easy, one rival: won, after 34:25
+
+I attacked three times. The first two armies were lost. The third, with elephants, won easily.
+
+**What was wrong or unfair**
+- **10:44: the gold cannot be seen.** At 6:01 the game says: "Send three villagers to the gold rocks beside the Royal Hall." There are rocks, but they lie behind a thick grove in front of the hall. I searched for minutes, and saw them only after my people had cut the trees. Without gold there is no next age. Better: never put trees in front of the first gold, or make the trees see-through there.
+
+  ![10:44: the gold is behind the green trees in the middle](open-gold.jpg)
+- **32:40: "Your army before Andhra is beaten, 2 of 10 are left. Elephants break buildings: take some along."** At that moment ten healthy elephants of mine stood in the middle of the ruins of Andhra. The message must count the whole army, and must not advise elephants to somebody who has them.
+
+  ![32:40: "beaten", with ten elephants in the enemy town](open-beaten.jpg)
+- **31:20 to 34:25: the last buildings are a hunt.** The villagers of Andhra began new buildings while I broke the old ones. The number went 3, 2, 3, 2. The Royal Hall had fallen at about 30:30, so the last four minutes brought no more excitement. Better: once the hall is gone and no soldiers are left, let the rival give up.
+
+  ![33:28: a new building beside the watchtower, and "3 are left" again](open-rebuild.jpg)
+- **22:54: the good advice comes one army too late.** "Elephants break buildings: take some along" is just what I needed, but 23 soldiers were already dead. Better: say it when the army sets out without elephants or siege arms.
+
+**Where I did not know what to do**
+- **3:13: "Something stands in the way".** What? I saw only grass. Other messages are better: "Rocks stand in the way", "Another building stands there".
+
+  ![3:13: nothing to be seen that stands in the way](open-way.jpg)
+- **"Home" lets go of the villagers I had chosen** and chooses the Royal Hall. My next right click then moved the gathering point instead of sending the villagers.
+- The building buttons change places from battle to battle. In one game the Barracks is in the upper row, in the next the Archery Yard is there. I built the wrong house once because of this.
+
+**Words and signs**
+- **25:10:** in the Barracks, the texts of the two improvements do not fit on their buttons. "On foot 15% tougher" is cut off at the top, and the prices lie on the edge.
+
+  ![25:10: the text is cut off](open-buttons.jpg)
+
+**What was good**
+- "No soldiers are chosen, but the Barracks. New people would walk to the enemy and gather there. Right click again if you want that." This saved me from a stupid mistake.
+- "Soldiers of Andhra are on the march to your town from the north." There was time to react.
+- "Only 6 buildings of Andhra are left ... they are on the small map." Very helpful, even if the hunt was long.
+- Each new age makes the whole town new, first brick, then granite. This is the finest moment of the match.
+- Elephants feel strong. When they came, everything fell.
+- The last page is beautiful and full of facts.
