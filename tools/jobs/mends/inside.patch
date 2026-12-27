@@ -12,10 +12,10 @@ index eca1eac9..1760e58e 100644
      const kept = [];
      for (const u of all.filter((q) => rank(q) === top[q.owner]).sort((a, b) => b.maxHp - a.maxHp || a.id - b.id))
 diff --git a/js/game.js b/js/game.js
-index 9581e682..cb592897 100644
+index 5b951543..3b1212a3 100644
 --- a/js/game.js
 +++ b/js/game.js
-@@ -350,7 +350,7 @@ export class Game {
+@@ -352,7 +352,7 @@ export class Game {
    stepAside(blds) {
      const ids = new Set(blds.map((b) => b.id));
      for (const u of this.active) {
@@ -24,7 +24,7 @@ index 9581e682..cb592897 100644
        this.outside(u);
      }
    }
-@@ -471,10 +471,21 @@ export class Game {
+@@ -473,10 +473,21 @@ export class Game {
      }
    }
    // ------------------------------------------------------------ shelter: people on foot inside a hall, a tower or a house
@@ -50,7 +50,7 @@ index 9581e682..cb592897 100644
    // The nearest hall, tower or house with a free place; a house, from which nobody shoots, only when it is clearly nearer. going: how many are on their way to each already.
    shelterFor(u, going = null, far = 1e9) {
      let best = null, bd = 1e9;
-@@ -498,7 +509,7 @@ export class Game {
+@@ -500,7 +511,7 @@ export class Game {
      return n;
    }
    // The bell of the hall: every villager into the nearest hall, tower or house.
@@ -59,7 +59,7 @@ index 9581e682..cb592897 100644
    rung(owner) { return this.active.some((e) => e.owner === owner && !e.dead && ((e.kind === 'unit' && e.order && e.order.t === 'enter' && e.order.bell) || (e.guests && e.guests.some((u) => u.bell)))); }
    // All clear: whom the bell called comes out again and goes back to work.
    allClear(owner) {
-@@ -555,7 +566,7 @@ export class Game {
+@@ -557,7 +568,7 @@ export class Game {
        u.path = null;
        if (this.dist(u, at) > (u.short ? 0.6 : 2.4)) { if ((o.tries = (o.tries || 0) + 1) > 3) u.order = o.then || null; return; } // no way in
      }
@@ -68,7 +68,7 @@ index 9581e682..cb592897 100644
      (b.guests = b.guests || []).push(u);
    }
    // A tower that burns badly is left by its own archers and by whoever is inside. They go up again once it is mended to half. Who is sent in after that by the player's own order stays, and shoots.
-@@ -723,7 +734,7 @@ export class Game {
+@@ -725,7 +736,7 @@ export class Game {
      for (const c of this.grid) c.length = 0;
      this.beset.clear();
      for (const e of this.active) {
@@ -77,7 +77,7 @@ index 9581e682..cb592897 100644
        const gx = Math.min(this.gridW - 1, Math.max(0, Math.floor(e.x / CELL)));
        const gy = Math.min(this.gridW - 1, Math.max(0, Math.floor(e.y / CELL)));
        this.grid[gy * this.gridW + gx].push(e);
-@@ -745,8 +756,8 @@ export class Game {
+@@ -747,8 +758,8 @@ export class Game {
      while (this.corpses.length && (this.corpses[0].t > 60 || this.corpses.length > 120)) this.corpses.shift();
      for (const r of this.ruins) { if (Math.floor(r.t) !== Math.floor(r.t + dt) && r.type !== 'farm') room.outOf(this, r); r.t += dt; }
      if (this.ruins.length && this.ruins[0].t > 50) this.ruins.shift();
@@ -88,7 +88,7 @@ index 9581e682..cb592897 100644
      }
      this.fogT -= dt;
      if (this.fogT <= 0) { this.fogT = 0.25; this.updateFog(); }
-@@ -829,6 +840,7 @@ export class Game {
+@@ -831,6 +842,7 @@ export class Game {
  
    updateUnit(u, dt) {
      if (u.swim) { paddle(this, u, dt); return; }
@@ -96,7 +96,7 @@ index 9581e682..cb592897 100644
      u.px = u.x; u.py = u.y;
      if (u.climb) { this.climb(u, dt); return; }
      u.cooldown -= dt; u.animT += dt;
-@@ -899,7 +911,7 @@ export class Game {
+@@ -901,7 +913,7 @@ export class Game {
    }
  
    doAttack(u, o, dt) {
@@ -105,7 +105,7 @@ index 9581e682..cb592897 100644
      if (!t || t.dead || t.fled || !this.foe(t.owner, u.owner)) {
        u.order = o.resume || null; u.path = null;
        return;
-@@ -1137,6 +1149,7 @@ export class Game {
+@@ -1140,6 +1152,7 @@ export class Game {
      if (!b.built) return;
      if (b.def.sacred) { this.guard(b, dt); return; }
      if (!this.mission) { if (b.def.door) beam(this, b); else quench(this, b, dt); }
@@ -127,7 +127,7 @@ index 3de8d3a7..89bac0a6 100644
    (p.known ||= []).push(k);
    walls.forEach((b, n) => { const up = sturdy(p, b.def) / stood[n]; if (up !== 1) { b.maxHp = Math.round(b.maxHp * up); b.hp *= up; } });
 diff --git a/js/input.js b/js/input.js
-index 4932248f..c2ea380f 100644
+index c67c1da9..48a215fe 100644
 --- a/js/input.js
 +++ b/js/input.js
 @@ -115,13 +115,13 @@ export class Input {
@@ -174,7 +174,7 @@ index 4932248f..c2ea380f 100644
      g.cmdEnter(go, b);
      for (const u of rest) {
 diff --git a/js/main.js b/js/main.js
-index 4526dc56..11756da6 100644
+index 8a64de9d..9f352a1f 100644
 --- a/js/main.js
 +++ b/js/main.js
 @@ -33,6 +33,7 @@ import { MISSIONS, summon, find } from './campaigns.js';
@@ -188,13 +188,13 @@ index 4526dc56..11756da6 100644
 @@ -138,7 +139,7 @@ const app = {
      if (town && choose && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
    },
-   nextIdle(all) { // all, or a second press soon after the first: everybody without work
+   nextIdle(all) { // all: everybody without work. A second press directly after the first (js/ui.js forgets the first when anything else is pressed): all who wait near the first one
 -    const idle = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type === 'villager' && !e.order && !e.dead);
 +    const idle = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type === 'villager' && !e.order && !e.dead && !e.housed);
      if (!idle.length) { this.ui.toast('No idle villagers'); return; }
-     const now = performance.now(), again = !all && now - (this.idleAt || -1e9) < 2500; this.idleAt = again ? -1e9 : now;
-     if ((all || again) && idle.length > 1) { this.input.setSelection(idle); this.ui.toast(`All ${idle.length} idle villagers are chosen`); return; }
-@@ -147,7 +148,7 @@ const app = {
+     const now = performance.now(), first = !all && this.idleAt && now - this.idleAt.t < 3000 && idle.find((e) => e.id === this.idleAt.id), off = (e) => Math.hypot(e.x - first.x, e.y - first.y); this.idleAt = null;
+     const some = first ? idle.filter((e) => off(e) < 16).sort((a, b) => off(a) - off(b)).slice(0, MOST) : idle.slice(0, MOST);
+@@ -148,7 +149,7 @@ const app = {
      if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
    },
    selectArmy() {
@@ -203,7 +203,7 @@ index 4526dc56..11756da6 100644
      const chief = this.game.ents.find((e) => !e.dead && this.game.ruler(e));
      if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
      if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = this.game.task.leaders.find((l) => l.id === chief.id).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
-@@ -276,6 +277,11 @@ const app = {
+@@ -277,6 +278,11 @@ const app = {
            R.ping(ev.x, ev.y, '#f3c95b'); a.play('lookout');
            break;
          }
@@ -216,7 +216,7 @@ index 4526dc56..11756da6 100644
          case 'idles': break; // js/tidings.js
          // a battle that marks a place together with its words (ping, a wave that lands) gives the message its "Show me"
 diff --git a/js/missions/akbar.js b/js/missions/akbar.js
-index 1828ee46..27309cf1 100644
+index 5bdf666e..4d9ec116 100644
 --- a/js/missions/akbar.js
 +++ b/js/missions/akbar.js
 @@ -354,7 +354,7 @@ export const ahmednagar_murad = {
@@ -238,7 +238,7 @@ index 1828ee46..27309cf1 100644
      const fresh = T.dash < FRESH[g.difficulty]; if (n && T.dash > FRESH[g.difficulty] - 9 && T.called !== T.storms) { T.called = T.storms; words('The men are growing tired. Call them back to the camp now.'); }
      if (n >= 8) T.will = Math.max(0, Math.min(100, T.will + dt * (fresh ? WILL[g.difficulty] || WILL.standard : g.difficulty === 'easy' ? 0.1 : -0.2))); /* a storm that is spent only gives her courage */ else if (T.will < 100) T.will = Math.max(0, T.will - dt * 0.12);
 diff --git a/js/missions/bajirao.js b/js/missions/bajirao.js
-index 3143bf59..694ea95e 100644
+index d435d4a4..676a9c36 100644
 --- a/js/missions/bajirao.js
 +++ b/js/missions/bajirao.js
 @@ -429,7 +429,7 @@ export const bhopal = {
@@ -264,7 +264,7 @@ index 417dfed4..ce3644b2 100644
          const n = here.length; if (n >= NEEDS) m.out += dt * Math.min(1.6, n / 6); if (m.out < EMPTY) return;
          m.done = 1; T.found++; ping(g, EARS[k]); if (T.found > 1) { T.boom = g.time + 14; say(g, 'The second one too! But the third is lit. Everybody away from the wall!', true); } else say(g, 'The powder is out of the first mine. Fill it with earth and stones!');
 diff --git a/js/missions/durgavati.js b/js/missions/durgavati.js
-index c5d53212..4ff0eaa4 100644
+index ff0c57e5..e6e7e79d 100644
 --- a/js/missions/durgavati.js
 +++ b/js/missions/durgavati.js
 @@ -178,7 +178,7 @@ export const narrai = {
@@ -277,13 +277,13 @@ index c5d53212..4ff0eaa4 100644
        if (g.time - T.seen < 2 && T.in < TROOPS && T.look > T.in * EVERY) { if (!T.in++) say(g, 'They follow. Step back slowly with the Rani, but stay in their sight, until all of them are in.'); if (T.in === TROOPS) say(g, 'All of them are following now. Lead the Rani into the ring at the end of the village: that is the sign!', false, SIGN); for (const u of riders) if (u.troop === T.in - 1) u.order = null; }
        if (T.in && T.led && far(R, SIGN) < 4) {
 diff --git a/js/missions/kit.js b/js/missions/kit.js
-index 2a161f93..c8ba9a59 100644
+index 275822d3..da9322f4 100644
 --- a/js/missions/kit.js
 +++ b/js/missions/kit.js
-@@ -33,9 +33,10 @@ export const mend = (g) => { // heroes of the player recover when left alone
- export const mine = (g, o, type) => g.ents.filter((e) => !e.dead && e.kind === 'unit' && e.owner === o && (!type || e.type === type));
+@@ -34,9 +34,10 @@ export const mine = (g, o, type) => g.ents.filter((e) => !e.dead && !e.base && e
  export const clock = (s) => (s < 0 ? '0:00' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
  // Has the player ever given his men an order? Men who fight by themselves do not count (order.auto), nor villagers, nor those whom the battle itself sends about (late). Some battles are not won before.
+ // A battle that uses this asks it at the top of judge(g), in every step from the beginning: an order that has been carried out is not seen any more.
 -export const led = (g) => (g.task.led ||= mine(g, 0).some((u) => u.order && !u.order.auto && !u.order.own && !u.late && !u.fled && u.type !== 'villager') ? 1 : 0);
 +export const led = (g) => (g.task.led ||= mine(g, 0).some((u) => u.order && u.order.t !== 'enter' && !u.order.auto && !u.order.own && !u.late && !u.fled && u.type !== 'villager') ? 1 : 0);
  export const say = (g, text, bad, at) => g.events.push({ type: 'say', text, bad, x: at?.x, y: at?.y }); // at: the place it speaks of; a click on the message or the space key leads there
@@ -292,7 +292,7 @@ index 2a161f93..c8ba9a59 100644
  export const soldiers = (g, o) => mine(g, o).filter((u) => u.type !== 'villager' && !u.fled);
  const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
  const note = (g, key, first) => ((g.task ??= {})[key] ??= { t0: g.time, ...first });
-@@ -74,6 +75,7 @@ export function ambush(g, key, { spot, r = 6, from = [spot], men, say: words, ow
+@@ -75,6 +76,7 @@ export function ambush(g, key, { spot, r = 6, from = [spot], men, say: words, ow
  // Those without an order go for whatever is nearest: soldiers first, then people, then buildings.
  // want: somebody they would rather have than the nearest, as long as he is within so many tiles; for him they even leave the man they are fighting, if he is not at arm's length.
  export function hunt(g, units, want = null, within = 16) {
@@ -300,7 +300,7 @@ index 2a161f93..c8ba9a59 100644
    for (const u of units) {
      if (u.fled || u.dead) continue;
      if (want && !want.dead && far(u, want) < within) {
-@@ -83,7 +85,7 @@ export function hunt(g, units, want = null, within = 16) {
+@@ -84,7 +86,7 @@ export function hunt(g, units, want = null, within = 16) {
      }
      if (u.order) continue;
      let best = null, bd = 1e9;
@@ -309,7 +309,7 @@ index 2a161f93..c8ba9a59 100644
      if (best) { if (bd > 14) g.cmdMove([u], best.x, best.y, true); else g.cmdAttack([u], best); }
    }
  }
-@@ -104,15 +106,15 @@ export const leave = (g, u) => { went(g, u); u.dead = true; g.players[u.owner].p
+@@ -105,15 +107,15 @@ export const leave = (g, u) => { went(g, u); u.dead = true; g.players[u.owner].p
  // ---------------------------------------------------------------- goals
  // HOLD OUT for secs seconds. With a spot the clock runs only while your men stand within r of it, and the place is lost when the enemy has had it alone for grace seconds.
  export function hold(g, key, { secs, spot, r = 7, grace = 20 }) {
@@ -328,7 +328,7 @@ index 2a161f93..c8ba9a59 100644
    return { unit, left, done: T.done, lost: !T.done && !unit };
  }
  
-@@ -135,7 +137,7 @@ export function fort(g, { x0, y0, x1, y1, owner = 1, gates = [], open = false, t
+@@ -136,7 +138,7 @@ export function fort(g, { x0, y0, x1, y1, owner = 1, gates = [], open = false, t
  export const inside = (f, u) => u.x > f.x0 + 1 && u.y > f.y0 + 1 && u.x < f.x1 && u.y < f.y1;
  // TAKE A FORT: soldiers of side by stand in it for secs seconds and no enemy soldier is left inside. (Or end the battle when its hall falls, as at Kalinga.)
  export function taken(g, key, f, { by = 0, secs = 10 } = {}) {
@@ -337,7 +337,7 @@ index 2a161f93..c8ba9a59 100644
    T.held = won && !foes ? T.held + dt : 0;
    return { foes, held: T.held, done: T.held >= secs };
  }
-@@ -143,7 +145,7 @@ export function taken(g, key, f, { by = 0, secs = 10 } = {}) {
+@@ -144,7 +146,7 @@ export function taken(g, key, f, { by = 0, secs = 10 } = {}) {
  // RETREAT IN ORDER: whoever of your soldiers comes within r of the way out leaves the field and is safe. need: how many must get away. who: types that must be among them.
  export function retreat(g, key, { to, r = 4, need = 1, who = [] }) {
    const T = note(g, key, { safe: 0, names: [] });
@@ -347,7 +347,7 @@ index 2a161f93..c8ba9a59 100644
    return { safe: T.safe, left: left.length, done: T.safe >= need && all, lost: T.safe + left.length < need || who.some((w) => !T.names.includes(w) && !left.some((u) => u.type === w)) };
  }
 diff --git a/js/missions/pratap_sieges.js b/js/missions/pratap_sieges.js
-index c21cd1cc..ac04672c 100644
+index be0041ed..6a521520 100644
 --- a/js/missions/pratap_sieges.js
 +++ b/js/missions/pratap_sieges.js
 @@ -127,7 +127,7 @@ export const chittor = {
@@ -360,7 +360,7 @@ index c21cd1cc..ac04672c 100644
          if (T.glare[u.type] > 7) { T.glare[u.type] = 1; const from = TRENCHES.map((t) => spot(...t.head)).sort((a, b) => far(a, u) - far(b, u))[0]; g.shoot({ kind: 'building', id: 0, owner: 1, x: from.x + 3, y: from.y + 3 }, u, { projectile: 'ball', sound: 'matchlock', atk: 230 }); ping(g, u); say(g, `A shot out of the dark hits ${u.def.name}!`, true); }
        }
 diff --git a/js/missions/prithviraj_early.js b/js/missions/prithviraj_early.js
-index 36b10463..b26683e5 100644
+index e8ee3c1c..db499383 100644
 --- a/js/missions/prithviraj_early.js
 +++ b/js/missions/prithviraj_early.js
 @@ -64,7 +64,7 @@ export const gudapura = {
@@ -374,7 +374,7 @@ index 36b10463..b26683e5 100644
        if (!G.loyal && !T.won) {
 @@ -239,7 +239,7 @@ export const mahoba = {
      if (T.stage === 1 && T.u && !line(0).length) T.quiet ||= g.time;
-     if (T.stage === 1 && T.u && (T.quiet || g.time > (T.wait1 ||= g.time + 40))) { T.stage = 2; T.lake = g.time; ping(g, LAKE); say(g, 'Now lead Prithviraj Chauhan to Kirat Sagar and hold the shore, so that your men can drink. Alha of Mahoba is not ready yet.'); }
+     if (T.stage === 1 && T.u && (T.quiet || g.time > (T.wait1 ||= g.time + 40))) { T.stage = 2; T.lake = g.time; ping(g, LAKE); say(g, 'Now lead Prithviraj Chauhan to Kirat Sagar and hold the shore, so that your men can drink. Stay on the side away from the town: too near the wall, all Mahoba comes out.'); }
      if (T.stage === 2) {
 -      if (P && far(P, LAKE) < SHORE) { T.rest += dt; for (const u of own) if (far(u, LAKE) < SHORE && !(g.time - (u.lastHit || -9) < 4)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006 * dt); }
 +      if (P && !P.housed && far(P, LAKE) < SHORE) { T.rest += dt; for (const u of own) if (far(u, LAKE) < SHORE && !(g.time - (u.lastHit || -9) < 4)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006 * dt); }
@@ -414,10 +414,10 @@ index 6fbacb93..e0ca99cd 100644
  
      mend(g); for (const u of mine(g, 0)) if (u.fled && u.def.hero) { if (!u.gone) { u.gone = g.time + 9; say(g, 'Govind Rai is badly hurt. His driver leads the elephant out of the fight.', true); bid(g, [u], HEARTH.x + 9, HEARTH.y + 9, false); } else if (g.time > u.gone) leave(g, u); }
 diff --git a/js/missions/sanga.js b/js/missions/sanga.js
-index da6db851..997810e5 100644
+index a5165eb4..1de5712e 100644
 --- a/js/missions/sanga.js
 +++ b/js/missions/sanga.js
-@@ -306,7 +306,7 @@ export const gagron = {
+@@ -307,7 +307,7 @@ export const gagron = {
      if (fresh > 3 && !T.woke) { T.woke = 1; say(g, 'Their horses are dry and fed. Now it is a rested army.', true); }
  
      // once he stands alone, nobody goes for him by himself; whoever is still inside the ring strikes on
@@ -427,7 +427,7 @@ index da6db851..997810e5 100644
      if (away) {
        for (const u of own) if (u.order && u.order.t === 'attack' && u.order.id === M.id && u !== S && (u.def.projectile || far(u, M) > RING)) { u.order = null; u.path = null; }
 diff --git a/js/missions/shivaji_rain.js b/js/missions/shivaji_rain.js
-index 57273591..78a42103 100644
+index 6c995f99..43b2cb7c 100644
 --- a/js/missions/shivaji_rain.js
 +++ b/js/missions/shivaji_rain.js
 @@ -254,7 +254,7 @@ export const chakan = {
@@ -440,7 +440,7 @@ index 57273591..78a42103 100644
        if (!T.dig) { T.told = 0; T.dig = 0.01; } T.dig += dt / span; const at = { x: SHAFT.x + (TOWER.x - SHAFT.x) * Math.min(1, T.dig), y: SHAFT.y + (TOWER.y - SHAFT.y) * Math.min(1, T.dig) };
        if (g.time > (T.puff || 0)) { T.puff = g.time + 7; g.events.push({ type: 'collapse', x: at.x, y: at.y, owner: 1, size: 1 }); }
 diff --git a/js/render.js b/js/render.js
-index 9926970b..db145d70 100644
+index 36a081c7..a7728fc7 100644
 --- a/js/render.js
 +++ b/js/render.js
 @@ -291,7 +291,7 @@ export class Renderer {
@@ -496,7 +496,7 @@ index 224d7774..5e0cd0af 100644
    if (!mark) return;
    T.next = g.time + T.step; T.sides.forEach((s, n) => { s.people.push(men[n] + folk[n]); s.men.push(men[n]); (s.might ||= s.men.slice(1).map(() => 0)).push(Math.round(sum_[n] * 10) / 10); });
 diff --git a/js/tidings.js b/js/tidings.js
-index e2f5848c..dfd05d21 100644
+index 5e7e7d22..462ef5d1 100644
 --- a/js/tidings.js
 +++ b/js/tidings.js
 @@ -86,7 +86,7 @@ export class Tidings {
@@ -509,10 +509,10 @@ index e2f5848c..dfd05d21 100644
      if (this.most > 7 && all < 4 && all && !this.few) { this.few = true; this.say(g, all > 1 ? `Only ${all} of your people are left` : 'Only one of your people is left', 'bad', last && [last.x, last.y], true, 9000); }
      // Gold and stone do not come by themselves, and a newcomer who only cuts wood stays in the first age for ever. Said from the sixth minute on when hardly any is left and nobody digs, twice at most.
 diff --git a/js/ui.js b/js/ui.js
-index 39387b31..97eea6e7 100644
+index fa1770a9..63515272 100644
 --- a/js/ui.js
 +++ b/js/ui.js
-@@ -292,7 +292,7 @@ export class UI {
+@@ -300,7 +300,7 @@ export class UI {
      let idle = 0, army = 0;
      for (const e of g.ents) {
        if (e.kind !== 'unit' || e.owner !== 0 || e.dead) continue;
@@ -521,7 +521,7 @@ index 39387b31..97eea6e7 100644
      }
      $('idle-count').textContent = idle;
      $('btn-idle').classList.toggle('alert', idle > 0);
-@@ -421,7 +421,7 @@ export class UI {
+@@ -431,7 +431,7 @@ export class UI {
        btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');
      } else if (mine && first.kind === 'unit') {
        const units = sel.filter((e) => e.kind === 'unit');
@@ -530,7 +530,7 @@ index 39387b31..97eea6e7 100644
        const narrow = innerWidth < 561; if (narrow) shelter(); // on an upright phone it is seen without a swipe
        if (units.every((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) { // with soldiers among them the orders of the army stand here: both have no room beside each other
          const homeless = !g.mission && !g.active.some((e) => e.type === 'town' && e.owner === 0 && !e.dead); // his hall has fallen: a new one stands first
-@@ -477,7 +477,7 @@ export class UI {
+@@ -488,7 +488,7 @@ export class UI {
        if (first.built && !first.def.trains && !first.def.sacred) { this.improvements(g, first, btns); this.queue(first, sel, btns, vals); }
        if (first.built && first.def.studies) hint = 'Choose what the scholars study. Many studies can run side by side.';
        if (g.shelters(first)) {
@@ -539,7 +539,7 @@ index 39387b31..97eea6e7 100644
          else if (first.type === 'town') btn('bell', '', ico('bell'), 'Ring bell', 'All villagers hurry into the nearest hall, tower or house', 'plate');
        }
        if (first.built && first.def.trades) { // above what can be sold, below what can be bought; on a low screen side by side
-@@ -517,7 +517,7 @@ export class UI {
+@@ -528,7 +528,7 @@ export class UI {
      const soldiers = roomy && !first && g.ents.some((e) => { const f = this.folk(e); return f && e.type !== 'villager'; }) || this.kindSlots?.size > 1;
      if (roomy && ((!first && !v.placing && soldiers) || (first && first.kind === 'unit' && first.owner === 0 && !sel.some((e) => e.single) && (sel.length > 1 || this.byKind === String(first.id))))) html = this.kinds(sel, now, pic);
      else if (!first && !v.placing) {
