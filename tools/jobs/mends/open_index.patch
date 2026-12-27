@@ -1,0 +1,7 @@
+diff --git a/index.html b/index.html
+index 53826f3c..94b3556f 100644
+--- a/index.html
++++ b/index.html
+@@ -136 +136 @@ try { if (FILM && localStorage.getItem('aoi-intro') !== '1' && !matchMedia('(pre
+-              <li><b>Attack.</b> Choose your army with a box, then right click the enemy.</li>
++              <li><b>Attack.</b> Choose your army with a box, press Attack and click beside the enemy: they fight whoever comes. A right click on a building makes them strike only that. The goal at the top left says on which side the enemy lies.</li>

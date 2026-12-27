@@ -1,0 +1,76 @@
+diff --git a/js/singleview.js b/js/singleview.js
+index b7f85d60..905f8ef8 100644
+--- a/js/singleview.js
++++ b/js/singleview.js
+@@ -52,3 +52,3 @@ export class SingleView {
+     const r = make('div', { className: 'row pick' }, make('span', { textContent: name })); r.setAttribute('role', 'group'); r.setAttribute('aria-label', name);
+-    for (const v of all) { const b = make('button', { type: 'button', textContent: label ? label(v) : v, onclick: () => press(v) }); b.setAttribute('aria-pressed', v === now); if (name === 'Opponents' && v > this.most) { b.disabled = true; b.title = this.ask.own ? 'This map has no hall for them' : 'Only on a medium or a large land'; } r.append(b); } return r;
++    for (const v of all) { const b = make('button', { type: 'button', textContent: label ? label(v) : v, onclick: () => press(v) }); b.setAttribute('aria-pressed', v === now); if (name === 'Other kingdoms' && v > this.most) { b.disabled = true; b.title = this.ask.own ? 'This map has no hall for them' : 'Only on a medium or a large land'; } r.append(b); } return r;
+   }
+@@ -61,6 +61,6 @@ export class SingleView {
+       const w = f.way && RIVALS[f.way], box = make('div', { className: 'foe' }, king(f.name, n + 1, f.ally && a.teams && a.foes.length > 1 ? 'Ally' : 'Opponent', (v) => { f.name = v; }),
+-        this.plate(w ? w.pic + ':' + (n + 1) : 'building:town:' + (n + 1) + ':' + this.age, w ? w.name : 'Random', w ? (a.foes.length > 1 ? 'Character' : w.says) : 'Any character', () => this.choose('Character', [[null, 'Random', 'Shown only after the match.', 'building:town:1:' + this.age], ...WAYS.map((k) => [k, RIVALS[k].name, RIVALS[k].says, RIVALS[k].pic + ':1'])].map((q) => [...q, (v) => { f.way = v; }]), f.way, true), 'Character'));
+-      if (a.teams && a.foes.length > 1) { // a small switch beside him: for or against
+-        const turn = (v) => { f.ally = v; if (a.foes.every((q) => q.ally)) a.foes.find((q) => q !== f).ally = false; this.changed(); }, sw = make('div', { className: 'stand' }); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Side');
+-        for (const [v, word] of [[false, 'Foe'], [true, 'Ally']]) { const b = make('button', { type: 'button', textContent: word, title: v ? 'Stands with you' : 'Stands against you', onclick: () => turn(v) }); b.setAttribute('aria-pressed', v === !!f.ally); sw.append(b); } box.append(sw);
++        this.plate(w ? w.pic + ':' + (n + 1) : 'building:town:' + (n + 1) + ':' + this.age, w ? w.name : 'Random', w ? (a.foes.length > 1 ? 'Character' : w.says) : a.foes.length > 1 && innerWidth <= 560 ? 'Any kind' : 'Any character', () => this.choose('Character', [[null, 'Random', 'Shown only after the match.', 'building:town:1:' + this.age], ...WAYS.map((k) => [k, RIVALS[k].name, RIVALS[k].says, RIVALS[k].pic + ':1'])].map((q) => [...q, (v) => { f.way = v; }]), f.way, true), 'Character'));
++      if (a.foes.length > 1) { // a small switch beside him: for or against. Whoever takes an ally has two teams; where each stands alone, all are foes
++        const turn = (v) => { if (!a.teams) { if (!v) return; for (const q of a.foes) q.ally = false; a.teams = true; } f.ally = v; if (a.foes.every((q) => q.ally)) a.foes.find((q) => q !== f).ally = false; this.changed(); }, sw = make('div', { className: 'stand' }); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Side');
++        for (const [v, word] of [[false, 'Foe'], [true, 'Ally']]) { const b = make('button', { type: 'button', textContent: word, title: v ? 'Stands with you' : 'Stands against you', onclick: () => turn(v) }); b.setAttribute('aria-pressed', v === !!(a.teams && f.ally)); sw.append(b); } box.append(sw);
+       }
+@@ -69,3 +69,3 @@ export class SingleView {
+     this.side.replaceChildren(king(a.mine, 0, 'Your kingdom', (v) => { a.mine = v; }),
+-      ...(MOST > 1 ? [this.row('Opponents', Array.from({ length: MOST }, (_, n) => n + 1), a.foes.length, (n) => { while (a.foes.length > n) a.foes.pop(); while (a.foes.length < n) a.foes.push({ name: null, way: null, ally: false }); if (a.foes.every((q) => q.ally)) a.foes[0].ally = false; this.changed(); })] : []),
++      ...(MOST > 1 ? [this.row('Other kingdoms', Array.from({ length: MOST }, (_, n) => n + 1), a.foes.length, (n) => { while (a.foes.length > n) a.foes.pop(); while (a.foes.length < n) a.foes.push({ name: null, way: null, ally: false }); if (a.foes.every((q) => q.ally)) a.foes[0].ally = false; this.changed(); })] : []),
+       ...foes, ...(a.foes.length > 1 ? [this.row('', [false, true], a.teams, (v) => { a.teams = v; if (v && !a.foes.some((f) => f.ally) && a.foes.length === 3) a.foes[0].ally = true; this.changed(); }, (v) => (v ? 'Two teams' : 'Each alone'))] : []));
+@@ -75,3 +75,3 @@ export class SingleView {
+     this.rules.replaceChildren(this.row('People', LIMITS, a.limit, (v) => { a.limit = v; this.changed(); }), this.row('Stores', Object.keys(STORES), a.stores, (v) => { a.stores = v; this.changed(); }, (v) => ({ normal: 'Normal', rich: 'Rich' })[v]));
+-    if (a.foes.length === this.most && this.most < MOST) this.rules.append(make('p', { className: 'warn', textContent: `${a.own ? 'This map' : 'The small land'} has room for ${['', 'one opponent', 'two opponents'][this.most]}.` }));
++    if (a.foes.length === this.most && this.most < MOST) this.rules.append(make('p', { className: 'warn', textContent: `${a.own ? 'This map' : 'The small land'} has room for ${['', 'one other kingdom', 'two other kingdoms'][this.most]}.` }));
+     else if (a.limit > 200 || a.limit * (a.foes.length + 1) > 600) this.rules.append(make('p', { className: 'warn', textContent: 'Many people: a slower computer may run less smoothly.' }));
+diff --git a/js/tidings.js b/js/tidings.js
+index 7dcebfe4..166d82b8 100644
+--- a/js/tidings.js
++++ b/js/tidings.js
+@@ -16,5 +16,5 @@ export function whereabouts(g, x, y) {
+   const dx = x - hall.x, dy = y - hall.y, name = nameOf('town', g.players[0].age); if (Math.hypot(dx, dy) < 7) return `beside the ${name}`;
+-  const turn = Math.atan2(dx + dy, dx - dy) * 180 / Math.PI + 90 - (Number.isFinite(g.map.north) ? g.map.north : 0); // clockwise from north
+-  return `${['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(turn / 45) % 8) + 8) % 8]} of the ${name}`;
++  return `${wind(g, dx, dy)} of the ${name}`;
+ }
++const wind = (g, dx, dy) => { const turn = Math.atan2(dx + dy, dx - dy) * 180 / Math.PI + 90 - (Number.isFinite(g.map.north) ? g.map.north : 0); return ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][((Math.round(turn / 45) % 8) + 8) % 8]; }; // clockwise from north
+ // The side alone, 'north-west'; '' where there is no hall to count from.
+@@ -31,3 +31,3 @@ export class Tidings {
+   constructor(app) { this.app = app; }
+-  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = false; this.beats = 0; }
++  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = false; this.beats = this.soon = 0; }
+ 
+@@ -84,2 +84,5 @@ export class Tidings {
+     }
++    // Three places are left, those in training counted: said once, and again only when houses have made more room since. A house takes its time, and "No room" comes too late for it.
++    const p = g.players[0], own = g.ents.filter((e) => e.owner === 0 && e.kind === 'building' && !e.dead), room = p.popCap - p.pop - own.reduce((n, b) => n + b.queue.reduce((m, q) => m + (UNITS[q.type] ? UNITS[q.type].pop || 1 : 0), 0), 0);
++    if (room <= 3 && p.popCap > p.pop && p.popCap > this.soon && p.popCap < g.popMostOf(0)) { this.soon = p.popCap; if (!own.some((b) => !b.built && b.def.pop)) this.say(g, 'Soon no room for more people. Build a house.', '', null, false); }
+     let all = 0, last = null; const soldiers = [];
+@@ -111,3 +114,7 @@ export class Tidings {
+       const h = this.hall, left = strong(g, h.of), foe = PLAYERS[h.of].name; this.hall = null;
+-      if (left.length && !left.some((e) => e.type === 'town')) this.say(g, `The ${nameOf('town', g.players[h.of].age)} of ${foe} is destroyed. Destroy the other buildings of ${foe} too: only then is ${foes(g).length > 1 ? 'it beaten' : 'the match won'}.${g.ents.some((e) => e.owner === h.of && e.type === 'villager' && !e.dead) ? ' Its villagers may build a new hall.' : ''}`, '', [h.x, h.y], true, 9000);
++      if (left.length && !left.some((e) => e.type === 'town')) { // now is the time: whoever waits finds the town built up again
++        const dx = left.reduce((n, e) => n + e.x - h.x, 0) / left.length, dy = left.reduce((n, e) => n + e.y - h.y, 0) / left.length, near = left.reduce((a, e) => (Math.hypot(e.x - h.x - dx, e.y - h.y - dy) < Math.hypot(a.x - h.x - dx, a.y - h.y - dy) ? e : a));
++        const where = Math.hypot(dx, dy) < 4 ? 'around the hall' : `${left.length > 2 ? 'mostly ' : ''}${wind(g, dx, dy)} of the hall`, one = left.length === 1, back = g.ents.some((e) => e.owner === h.of && e.type === 'villager' && !e.dead);
++        this.say(g, `The ${nameOf('town', g.players[h.of].age)} of ${foe} is destroyed. Strike now${back ? ', before its villagers build it again' : ''}: ${one ? 'one more building stands' : 'its other buildings stand'} ${where}. When ${one ? 'it falls' : 'they fall'} too, ${foes(g).length > 1 ? `${foe} is beaten` : 'the match is won'}.`, '', [near.x, near.y], true, 9000);
++      }
+     }
+diff --git a/tools/tests/newplay.mjs b/tools/tests/newplay.mjs
+index 03377e92..4ae154da 100644
+--- a/tools/tests/newplay.mjs
++++ b/tools/tests/newplay.mjs
+@@ -34,5 +34,8 @@ if (!part || part === 'words') {
+   put('barracks', 0, 1); put('house', 0, 2); g.addUnit('villager', 0, s[0].x + 9, s[0].y + 9); g.players[0].res.food = 500;
++  // three places left: said once, and again only after new houses
++  { const p = g.players[0], soon = () => d.ui.toasts.filter((q) => /^Soon no room/.test(q.text)).length, n = soon(), more = (k) => { while (p.popCap - p.pop > k) { g.addUnit('villager', 0, s[0].x + 10, s[0].y + 10); p.pop = g.ents.filter((e) => e.owner === 0 && e.kind === 'unit' && !e.dead).length; } };
++    more(5); run(g, 3, d); const a = soon(); more(3); run(g, 3, d); const b = soon(); more(1); run(g, 6, d); const c = soon(); put('house', 0, 12); run(g, 2, d); more(3); run(g, 3, d); ok('soon no room: once at three places, and again only after a new house', a === n && b === n + 1 && c === n + 1 && soon() === n + 2, [n, a, b, c, soon(), p.pop, p.popCap].join()); }
+   // the rival's hall
+   put('house', 1, 8); run(g, 1, d); const n = d.ui.toasts.length, hall = g.ents.find((e) => e.owner === 1 && e.type === 'town'); g.stats[0].razed = 1; g.kill(hall, 0); run(g, 3, d); const h = d.ui.toasts.slice(n).filter((q) => /Royal Hall of/.test(q.text));
+-  ok('the fall of the rival\'s hall is told, and what is still needed', h.length === 1 && /only then is the match won/.test(h[0].text) && !g.over, g.over + h.map((q) => q.text).join(' | '));
++  ok('the fall of the rival\'s hall is told, and what is still needed', h.length === 1 && /Strike now.*(north|south|east|west|around the hall).*the match is won\.$/.test(h[0].text) && !g.over, g.over + h.map((q) => q.text).join(' | '));
+   const left = strong(g, 1); for (const e of left.slice(3)) g.kill(e, 0); let said = ''; g.checkVictory(); for (const e of g.events) if (e.type === 'say') said = e.text; ok('near the end: how many are left', /^Only 3 buildings/.test(said) && d.t.goal(g).lines[1] === '3 are left.', said + ' | ' + d.t.goal(g).lines.join(' '));

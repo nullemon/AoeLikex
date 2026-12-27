@@ -60,3 +60,14 @@ Two numbers I would change (not changed, the strength is measured by another ses
 
 - `tools/jobs/mends/open_words.patch` applies to 22f188a7. On that version with the patch: texts, newplay, leaders, mended, nexttime, quiet and clicks are all well. `newplay.mjs` had to learn the longer message about a beaten army; that change is in the patch.
 - `PORT=8123 node tools/tests/clicks.cjs` gives 28 orders and checks by real mouse on Narmada: gather four kinds, hunt, build, help, repair, fields, train, gathering point, walk, attack, Q, patrol, guard, go in and out, box, Army, small map, Idle, fish. Fishing is checked only up to the order, not to the catch.
+
+## Second round of mends: `open_words2.patch` and `open_index.patch`
+
+Cut on 22f188a7 with `open_words.patch`. They answer points 5, 7 and 9 and the line for How to Play.
+
+- **Houses.** "Soon no room for more people. Build a house." is said at three places left, those in training counted, and again only when houses have made more room. It is silent while a house is being built.
+- **After the hall has fallen.** "The Royal Hall of Nagda is destroyed. Strike now, before its villagers build it again: its other buildings stand mostly east of the hall. When they fall too, the match is won." This replaces the earlier message, and stays out of campaign battles as before. The eye beside it leads to the middle of those buildings.
+- **The page.** "Other kingdoms" instead of "Opponents". Foe and Ally stand there as soon as 2 is pressed; pressing Ally chooses "Two teams" by itself.
+- **How to Play.** The line about the attack. It is in `open_index.patch`, which needs `git apply --unidiff-zero`.
+
+Tested: texts, newplay (with two new checks), newstart, tally, quiet, newpages, names and clicks are all well; pictures at 1920, 1366, 1024 and 390 wide. Easy with two opponents and Mewar Medium wait for the new balance.
