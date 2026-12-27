@@ -10,3 +10,4 @@ Made against the coming release: `claude/wizardly-curie-rkbddg` (9c3d40c) with `
 - `full_panhala.patch`: takes the place of `panhala.patch`. Changes js/missions/shivaji_rain.js, js/data.js (two new types), js/tally.js and the practice player. Numbers: docs/writing/PLAY-FULL.md. `small_map.patch` was dropped.
 - `salher.patch`: every chase ends. Only js/missions/shivaji_salher.js.
 - `salher_village.patch` (base fe498c6f or later): a fixed place for the village; cures the early defeats on Hard.
+- `full_pavankhind.patch`, `full_mohi.patch`, `full_kolhapur.patch` (base fe498c6f or later): one file each, in any order, also together with `salher_village.patch`.

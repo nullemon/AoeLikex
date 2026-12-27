@@ -1,0 +1,40 @@
+diff --git a/js/missions/shivaji_hills.js b/js/missions/shivaji_hills.js
+index 0f53482d..e1effc1e 100644
+--- a/js/missions/shivaji_hills.js
++++ b/js/missions/shivaji_hills.js
+@@ -113,7 +113,7 @@ const BLOCKS = [
+ ];
+ // Kolhapur itself, a town for more than seven hundred years by then, south of the river and far from the field; its lanes are guessed, its great temple is not shown
+ const KARVIR = [[76, 37, 2, 1], [83, 36, 2, 1], [90, 34, 2, 1], [98, 36, 2, 1], [104, 40, 1, 2], [76, 50, 2, 1], [83, 53, 2, 1], [90, 55, 2, 1], [98, 53, 2, 1], [104, 48, 1, 1], [78, 31, 1, 1], [86, 29, 2, 1], [95, 29, 1, 1], [80, 58, 1, 1], [88, 60, 2, 1], [82, 41, 1, 1], [82, 48, 1, 1]];
+-const REST = 62; // seconds a beaten wing needs to form again
++const REST = 62, EVENING = 960; // seconds a beaten wing needs to form again; seconds until it is evening: by then the field must be won
+ const turn = (a, b, most) => { const d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + Math.max(-most, Math.min(most, d)); };
+ const place = (L, side, i, j) => { const c = Math.cos(L.a), s = Math.sin(L.a); return { x: L.x + (side + i) * -s - j * c, y: L.y + (side + i) * c - j * s }; }; // i along the line, j behind it; L.a: where it looks
+ 
+@@ -180,7 +180,8 @@ export const kolhapur = {
+     if ((T.blocks[0].broken || T.blocks[1].broken || (T.blocks[0].fell && T.blocks[1].fell)) && !T.more) { T.more = 1; const more = put(g, 'marathahorse', 0, WEST.x - 6, WEST.y + 2, g.difficulty === 'hard' ? 40 : 28, 7); ping(g, WEST); say(g, 'More of your riders have come down from Panhala.'); for (const u of more) u.band = 4; }
+     mend(g); for (const u of us) if (!u.def.hero && far(u, L) > 14 && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.03 * dt); // out of the fight the horses get their breath back
+ 
+-    if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (us.length < T.n * 0.34) { T.end = 'spent'; g.over = 'defeat'; } else if (T.won && g.time > T.won + 6) { T.end = 'broken'; g.over = 'victory'; }
++    if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (us.length < T.n * 0.34) { T.end = 'spent'; g.over = 'defeat'; } else if (T.won && g.time > T.won + 6) { T.end = 'broken'; g.over = 'victory'; } else if (!T.won && g.time > EVENING) { T.end = 'evening'; g.over = 'defeat'; }
++    if (!T.late && !T.won && g.time > EVENING - 180) { T.late = 1; say(g, 'The sun is going down. In three minutes it is dark, and Rustam Zaman still holds the field. Strike the wings now!', true); }
+   },
+ 
+   tasks(g) {
+@@ -189,7 +190,7 @@ export const kolhapur = {
+     w.forEach((b) => { if (!b.broken && b.n && !b.away) out.push({ text: `Courage of ${b.name}`, bar: b.heart / 100, bad: true }); });
+     w.forEach((b) => { if (b.away) out.push({ text: `${b.name[0].toUpperCase()}${b.name.slice(1)} forms again in ${clock(Math.max(0, b.away + REST - g.time))}`, bar: (g.time - b.away) / REST, bad: true }); });
+     out.push({ text: T.breath < 25 ? 'The horses are tired: ride away and rest' : 'Breath of your horses', bar: T.breath / 100, bad: T.breath < 25 });
+-    if (left) out.push('The centre stands firm: keep away from it');
++    if (left) out.push('The centre stands firm: keep away from it'); if (T.late && !T.won) out.push({ text: `Dark in ${clock(Math.max(0, EVENING - g.time))}`, bar: (EVENING - g.time) / 180, bad: true });
+     out.push(`Riders: ${us}. You need at least ${least}`, { text: `Keep Shivaji Maharaj safe${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
+   },
+   risks: (g) => [alive('Shivaji Maharaj', mine(g, 0, 'shivajirides')[0]), atLeast(soldiers(g, 0).length, Math.ceil(g.task.n * 0.34))],
+@@ -197,6 +198,7 @@ export const kolhapur = {
+   truth: '<b>What happened on 28 December 1659:</b> only weeks after Pratapgad, Shivaji Maharaj beat a second army of Bijapur near Kolhapur. Rustam Zaman led it, and Fazl Khan was with him. Modern books give about 10,000 men on their side and 3,500 to 5,000 riders on his, and say that he struck the wings and that the centre then left the field. We found no source of the time for this order of battle, nor for the losses, which the books give anywhere from 2,000 to 7,000 men. The exact field is not known either, and one historian puts the battle a month later. That the wings break from the side, form again once, and that the centre waits for them is our way of showing it. Afterwards Maratha riders went deep into the land of Bijapur. The Sultan did not give in. In the next spring he sent a better general.',
+   ending(g) {
+     if (g.over === 'victory') return ['The plain is empty', `The enemy rode away to Miraj. ${g.stats[0].lost} riders were dead. The others asked where they would ride next.`];
++    if (g.task.end === 'evening') return ['It is dark', 'Rustam Zaman still stood in the field when the sun went down. The Maharaj led his riders back to the hills.'];
+     return g.task.end === 'spent' ? ['Too few horses', 'More than half of the riders were gone. The Maharaj led the others back to the hills before the elephants reached them.'] : ['Shivaji Maharaj is wounded and carried away', 'His riders lifted him onto a horse and broke out towards Panhala. The field belonged to Bijapur.'];
+   },
+ };

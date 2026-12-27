@@ -45,3 +45,49 @@ Medium, unless something else is said. "Mouse" is `tools/tests/hand/slow.cjs`: t
 Not touched: on Hard the good plan is beaten twice already at 3:55 and 4:32. On Easy everybody at once wins (14:04 to 14:20). Both are the same without the patch.
 
 **Afterwards, base fe498c6f: `salher_village.patch`, one line.** The early defeats on Hard had one cause. The ground meant for the town is too far away for the village kit, so a place was looked for, and on four of five seeds that was three steps from the enemy's tents (town 64, 69; guards 66, 67). The town shot at the guards, and that began the battle at 1:59, while the panel still promised 2:30 of peace. Now the village has a fixed place, the one it had by luck on Easy and Medium. Hard, good plan: 5 of 6 (12:22 to 13:18; before 1 of 4). Medium 2 of 2, Easy 1 of 1, no orders on Hard lost. I looked at all battles with a village: in no other does the town stand within 14 steps of an enemy.
+
+# Second lot, base fe498c6f
+
+## The Pass (Pavankhind): proved (`full_pavankhind.patch`)
+
+| | Before | Now |
+|---|---|---|
+| Good plan, Medium | 5:08 | 6 of 6 in 8:08 |
+| Mouse, Medium | not measured | **2 of 3**, 8:17 and 8:26 |
+| Good plan, Easy and Hard | | 2 of 2 and 3 of 3 |
+| No orders | lost | 0 of 6 (1:21 to 2:11) |
+| In front of the pass instead of in it | lost | 0 of 4 |
+
+- **Longer, not harder:** the way to Vishalgad takes 8 minutes instead of 5. It is still told as three attacks; the first two have one small rank more, and ranks follow each other after 17 seconds instead of 13. On Easy and Medium each rank has a fifth fewer men.
+- **Side door closed:** the third attack waited until the second was nearly beaten, while the clock ran on. So whoever fought slowly could hear the guns without having met it. Now it comes after 30 seconds of waiting at the latest.
+- **Two things that misled:** men recovered only inside a circle that nobody could see. Now rings on the land and the small map say "Rest here" and "The pass" (red while it stands open). The circle for resting is a little wider, and rest works faster on Easy and Medium.
+- Because it takes longer, more may slip past (Easy 18, Medium 15, Hard 10 as before), and the pass may stand open longer in all (130, 115, 80 seconds).
+- The three attacks and the guns are tradition: docs/campaigns.md, chapter 5. The lost game by mouse: 7 men lost, but nobody stood in the pass.
+
+## Mohi: proved (`full_mohi.patch`)
+
+- **Side door closed, and it was real:** before, whoever stormed Mohi at once won 1 of 2 on Medium, though four columns stood near. Now, when Mohi falls while columns are near, they see the fire and turn round, as the story says. Victory comes only when no column is left.
+- Storming at once, Medium: 0 of 4. On Easy it still wins (9:57), but the columns have to be beaten too. Hard 0 of 1.
+- Good plan: Medium 3 of 3 (about 12:20), Easy 2 of 2, Hard 2 of 2. Mouse **3 of 3** (12:22 to 12:26). No orders 0 of 3.
+
+## Kolhapur: long and full enough; one thing mended (`full_kolhapur.patch`)
+
+- With its camp it takes 10:01 to 12:48, and everyone who is promised comes and fights: both wings twice, the last squadron, the centre. No new stage.
+- **Mended:** without orders two of two games on Medium did not end within 25 minutes. Now it gets dark 16 minutes after the battle begins, with a warning three minutes before.
+- Good plan, Medium 6 of 6, Easy 2 of 2, Hard 2 of 4. Mouse **2 of 2** (11:24, 11:53). No orders: lost on every level, 22:41 at the latest where it was measured.
+
+## A Night in Pune: short but right, left as it is
+
+A raid by night: strike the Khan and be gone before the camp is awake. 3:30 with the good plan (3 of 3), 5:00 by mouse (1 of 3, on the older base). No orders 0 of 2. The sources tell of one more thing, torches on the horns of oxen to lead the pursuit astray. That would harm animals, so it stays out.
+
+# Played by mouse as they are online (fe498c6f, Medium), nothing changed
+
+| | Won | Games |
+|---|---|---|
+| Dewair | 1 of 3 | won 15:17; lost 9:23 and 9:08, both times Prince Amar Singh at post 4 |
+| Pratapgad | 1 of 3 | won 14:32; lost 12:57 (Shivaji Maharaj) and 8:44 (too few men) |
+
+Both are within three tries now; before this release it was 0 of 7 each. No fault on the page.
+At Dewair the two defeats look alike. After post 3 the hand goes on to post 4 without a rest, and within a minute both leaders are wounded.
+
+`tools/tests/land.mjs` reports the same faults with and without these patches (Ahmedabad and others).

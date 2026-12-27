@@ -1,0 +1,68 @@
+diff --git a/js/missions/shivaji_rain.js b/js/missions/shivaji_rain.js
+index 1a4e203d..e2dff486 100644
+--- a/js/missions/shivaji_rain.js
++++ b/js/missions/shivaji_rain.js
+@@ -147,13 +147,13 @@ export const panhala = {
+ // Bajiprabhu Deshpande holds the pass. The rock walls are real, the exact spot of the fight is not known: docs/places/pavankhind.md.
+ const Q = gorge.marks, PASS = tiles(Q.Pass), REST = tiles(Q.Rest), LAIR = tiles(Q.East), ROAD = gorge.road('vishalgad'), BEYOND = tiles(Q.West);
+ const along = (line, x) => { const k = line.findIndex((p, n) => n && (p[0] - x) * (line[n - 1][0] - x) <= 0), [a, b] = [line[k - 1], line[k]], t = (x - a[0]) / (b[0] - a[0] || 1); return [x, a[1] + (b[1] - a[1]) * t]; }; // where a road crosses this x
+-const BARE = 80; // seconds, all told, that the pass may stand open: then the riders of Bijapur are through it
+-const RIDE = 300, SLIP = 10, AFAR = Q.East[0] + 32, FAR = tiles(along(ROAD, AFAR)); // seconds until Shivaji is safe; how many may get past; where the pursuers appear
++const BARE = { easy: 130, standard: 115, hard: 80 }, BED = 8; // seconds, all told, that the pass may stand open: then the riders of Bijapur are through it; how far round the resting place men recover
++const RIDE = 480, GAP = 17, SLIP = { easy: 18, standard: 15, hard: 10 }, AFAR = Q.East[0] + 32, FAR = tiles(along(ROAD, AFAR)); // seconds until Shivaji is safe; seconds between two ranks; how many may get past; where the pursuers appear
+ const ROCKS = [[3, 19, 38], [6, 17, 39], [5, 18, 31], [7, 16, 30]]; // rows of rock along both sides of the pass, on ground where nobody can walk anyway: from x to x, at y
+ const STORMS = [ // the three assaults: when they begin, and their ranks, one after another
+-  { t: 18, ranks: [{ swordsman: 9 }, { swordsman: 8, spearman: 4 }], say: 'Drums in the valley. Siddi Masud’s first men come up the road on foot: no horse can charge in here.' },
+-  { t: 112, ranks: [{ spearman: 7, swordsman: 6 }, { swordsman: 10 }, { swordsman: 5, archer: 5 }], say: 'They come again, spears in front.' },
+-  { t: 205, ranks: [{ swordsman: 10 }, { swordsman: 8, matchlockman: 6 }, { swordsman: 7 }, { swordsman: 7, spearman: 3 }], say: 'The third attack. Now they send the best they have.' },
++  { t: 18, ranks: [{ swordsman: 9 }, { swordsman: 8, spearman: 4 }, { swordsman: 5 }], say: 'Drums in the valley. Siddi Masud’s first men come up the road on foot: no horse can charge in here.' },
++  { t: 150, ranks: [{ spearman: 7, swordsman: 6 }, { swordsman: 10 }, { swordsman: 5, archer: 5 }, { swordsman: 5 }], say: 'They come again, spears in front.' },
++  { t: 300, ranks: [{ swordsman: 10 }, { swordsman: 8, matchlockman: 6 }, { swordsman: 7 }, { swordsman: 7, spearman: 3 }], say: 'The third attack. Now they send the best they have.' },
+ ];
+ 
+ export const pavankhind = {
+@@ -170,6 +170,7 @@ export const pavankhind = {
+     for (const u of soldiers(g, 0)) u.firm = 1; // they hold their ground where they stand and run after nobody: the stance of a rearguard (the button shows it)
+   },
+   storm: (g) => 0.35 + 0.25 * Math.sin(g.time / 37),
++  rings: (g) => [{ x: PASS.x, y: PASS.y, r: 5, name: 'The pass', bad: g.task.open > 0 }, { x: REST.x, y: REST.y, r: BED, name: 'Rest here' }],
+ 
+   judge(g) {
+     tough(g, 1.15);
+@@ -180,28 +181,28 @@ export const pavankhind = {
+     if (held) T.warned = 0;
+ 
+     const S = STORMS[T.wave];
+-    if (S && g.time > S.t && (T.rank || foes.length < 6)) {
++    if (S && g.time > S.t && (T.rank || foes.length < 6 || g.time > S.t + 30)) { // the third attack comes before the guns, however slowly the second is beaten
+       if (!T.rank) { say(g, S.say, true); ping(g, FAR); T.next = g.time; }
+-      if (g.time >= T.next) { for (const [type, n] of Object.entries(S.ranks[T.rank])) put(g, type, 1, FAR.x, FAR.y, many(g, n), 5); T.rank++; T.next = g.time + 13; if (T.rank === S.ranks.length) { T.wave++; T.rank = 0; } }
++      if (g.time >= T.next) { for (const [type, n] of Object.entries(S.ranks[T.rank])) put(g, type, 1, FAR.x, FAR.y, many(g, n * (g.difficulty === 'hard' ? 1 : 0.8)), 5); T.rank++; T.next = g.time + GAP; if (T.rank === S.ranks.length) { T.wave++; T.rank = 0; } }
+     }
+     if (T.wave > 0 && !T.rank && !foes.length && T.calm !== T.wave) { T.calm = T.wave; if (T.wave < STORMS.length) say(g, 'They fall back. Drink, bind your wounds, and change places.'); }
+-    if (!STORMS[T.wave] && g.time > T.next + 40) { T.next = g.time; for (const u of put(g, 'swordsman', 1, FAR.x, FAR.y, many(g, 9), 5)) u.more = 1; } // there is always another rank
++    if (!STORMS[T.wave] && g.time > T.next + 40) { T.next = g.time; for (const u of put(g, 'swordsman', 1, FAR.x, FAR.y, many(g, g.difficulty === 'hard' ? 9 : 6), 5)) u.more = 1; } // there is always another rank
+ 
+     const west = ROAD.filter(([x]) => x < AFAR); march(g, foes, west);
+-    for (const u of foes) if (far(u, BEYOND) < 4 || u.x < O + Q.Shelf[0] - 3) { leave(g, u); T.past++; ping(g, u); if (T.past < SLIP) say(g, `Somebody is through! ${SLIP - T.past} more, and they are enough to catch the Maharaj.`, true); }
+-    for (const u of us) if (far(u, REST) < 6.5 && g.time - (u.lastHit || -99) > 4) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.04 * dt); // water and a moment’s breath
++    for (const u of foes) if (far(u, BEYOND) < 4 || u.x < O + Q.Shelf[0] - 3) { leave(g, u); T.past++; ping(g, u); if (T.past < SLIP[g.difficulty]) say(g, `Somebody is through! ${SLIP[g.difficulty] - T.past} more, and they are enough to catch the Maharaj.`, true); }
++    for (const u of us) if (far(u, REST) < BED && g.time - (u.lastHit || -99) > 4) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (g.difficulty === 'hard' ? 0.04 : 0.06) * dt); // water and a moment’s breath
+     if (B && g.time - (B.lastHit || -99) > 8) mend(g);
+ 
+     if (T.ride >= RIDE && !T.guns) { T.guns = g.time; say(g, 'There! One gun, a second, a third. The Maharaj is in Vishalgad!'); }
+     if (T.guns) { if (g.time > T.guns + 6) { T.end = 'guns'; g.over = 'victory'; } }
+-    else if (!B) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.past >= SLIP || T.bare > BARE) { T.end = 'past'; g.over = 'defeat'; } else if (us.length < 3) { T.end = 'spent'; g.over = 'defeat'; }
++    else if (!B) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.past >= SLIP[g.difficulty] || T.bare > BARE[g.difficulty]) { T.end = 'past'; g.over = 'defeat'; } else if (us.length < 3) { T.end = 'spent'; g.over = 'defeat'; }
+   },
+ 
+   tasks(g) {
+     const T = g.task, B = mine(g, 0, 'bajiprabhu')[0], us = soldiers(g, 0).length;
+-    return [{ text: T.guns ? 'The Maharaj is safe' : `Hold the pass. The Maharaj still needs ${clock(Math.max(0, RIDE - T.ride))}`, bar: Math.min(1, T.ride / RIDE) }, ...(T.open > 0 && !T.guns ? [{ text: `The pass stands open: ${clock(Math.max(0, BARE - (T.bare || 0)))} left`, bad: true }] : []), `Slipped past: ${T.past} of ${SLIP}`, `Your men: ${us}. Rest them behind the pass`, { text: `Bajiprabhu Deshpande stands${health(B)}`, bar: B ? B.hp / B.maxHp : 0 }];
++    return [{ text: T.guns ? 'The Maharaj is safe' : `Hold the pass. The Maharaj still needs ${clock(Math.max(0, RIDE - T.ride))}`, bar: Math.min(1, T.ride / RIDE) }, ...(T.open > 0 && !T.guns ? [{ text: `The pass stands open: ${clock(Math.max(0, BARE[g.difficulty] - (T.bare || 0)))} left`, bad: true }] : []), `Slipped past: ${T.past} of ${SLIP[g.difficulty]}`, `Your men: ${us}. Rest them behind the pass`, { text: `Bajiprabhu Deshpande stands${health(B)}`, bar: B ? B.hp / B.maxHp : 0 }];
+   },
+-  risks: (g) => { const T = g.task; return T.guns ? [] : [{ text: `Slipped past ${T.past} of ${SLIP}`, bad: T.past >= SLIP * 0.6 }, alive('Bajiprabhu Deshpande', mine(g, 0, 'bajiprabhu')[0]), atLeast(soldiers(g, 0).length, 3, true)]; },
++  risks: (g) => { const T = g.task; return T.guns ? [] : [{ text: `Slipped past ${T.past} of ${SLIP[g.difficulty]}`, bad: T.past >= SLIP[g.difficulty] * 0.6 }, alive('Bajiprabhu Deshpande', mine(g, 0, 'bajiprabhu')[0]), atLeast(soldiers(g, 0).length, 3, true)]; },
+ 
+   truth: '<b>What happened in the pass:</b> Bajiprabhu Deshpande held it and was killed, and Shivaji Maharaj reached Vishalgad. That much is on record. The rest is part record, part song. That the Maharaj did not want to leave him, that three hundred men stood in the pass, that he fell only when he had heard the guns, and that the day was the thirteenth of July 1660, is tradition. Modern books put it as late as September, and speak of about seven hundred dead on the Maharaj’s side. The battle is told as three attacks; Fazl Khan led the pursuers and, by one account, Siddi Masud with him. The army of Bijapur won the fight, and gained the road and, soon afterwards, Panhala. What it had wanted was the Maharaj, and he was gone. Bajiprabhu Deshpande was about forty-five. He had once served another lord of these valleys, and came to the Maharaj when the Maharaj took that lord’s fort. Tradition says that he gave the pass its new name, Pavan Khind, which means the holy pass.',
+   ending(g) {
