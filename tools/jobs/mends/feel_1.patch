@@ -1,0 +1,14 @@
+diff --git a/js/game.js b/js/game.js
+index 5b951543..2cf714e6 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -1252,8 +1252,8 @@ export class Game {
+       else if (more) this.cmdGather([u], more);
+       else if (t && !t.dead && (t.res || t.kind === 'beast') && type === 'villager') this.cmdGather([u], t);
+       else if (type === 'villager' || b.owner || this.mission) this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager' && !(b.owner === 0 && this.task?.village?.t0 === null)); // while the village is built new men only walk to the gathering point: they must not begin the battle
+-      if (b.rally.auto && u.order) u.order.own = 1; // a gathering point that the battle has set is no order of the player
+       else { const s = this.placeInRow(u, b.rally.x, b.rally.y); this.cmdMove([u], s.x, s.y, true); }
++      if (b.rally.auto && u.order) u.order.own = 1; // a gathering point that the battle has set is no order of the player
+     } else if (!b.owner && !this.mission && type !== 'villager') { // nobody has said where: on the nearest open ground, one beside the other
+       const y = this.yardOf(b), s = y && this.placeInRow(u, y.x, y.y, y); if (s) { this.cmdMove([u], s.x, s.y, false); u.order.look = 1; }
+     }
