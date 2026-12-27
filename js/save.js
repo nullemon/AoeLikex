@@ -24,14 +24,26 @@ const unpack = (text, flags) => {
 // The trees and rocks of the wide country round a battle grow again from the seed: only those that somebody has worked on are kept, and the numbers of those that are gone.
 const wild = (e) => e.far && e.kind === 'node' && e.amount === e.def.amount;
 const goneOf = (game) => { const n = game.map.nodes.filter((o) => o.far).length, out = []; for (let k = FAR; k < FAR + n; k++) { const e = game.byId.get(k); if (!e || e.dead) out.push(k - FAR); } return out; };
+// Most of a save are trees and rocks that nobody touches from one save to the next: the text of each is kept, and written anew only when something about it has changed.
+let last = {}; // the plain text that was written or read last, a million letters: not taken apart again only to see whose it is
+const ENTS = '@ents@', digits = (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? short(v) : v), kept = new WeakMap();
+function textOf(e, bare) {
+  if (e.kind !== 'node') return JSON.stringify(bare(e), digits);
+  const old = kept.get(e); let n = 0, same = !!old; if (same) { for (const k in e) if (e[k] !== old.is[n++] || typeof e[k] === 'object' && k !== 'def') { same = false; break; } if (same && n === old.is.length) return old.text; }
+  const text = JSON.stringify(bare(e), digits); kept.set(e, { is: Object.values(e), text }); return text;
+}
+// A few of these texts beforehand in every picture after a match has begun, so that its first save is as quick as the later ones.
+export function warm(game) { const at = game.warmed || 0; if (at >= game.ents.length) return; for (let n = at; n < Math.min(at + 60, game.ents.length); n++) if (game.ents[n].kind === 'node') textOf(game.ents[n], bareOf); game.warmed = at + 60; }
+const bareOf = ({ def, sx, sy, z, wx, wy, still, bend, slack, yard, guests, ...rest }) => { const own = (guests || []).filter((u) => typeof u.housed !== 'number'); return own.length ? { ...rest, guests: own.map(bareOf) } : rest; };
 export function freeze(game, ai) {
-  const bare = ({ def, sx, sy, z, wx, wy, still, bend, slack, yard, guests, ...rest }) => { const own = (guests || []).filter((u) => typeof u.housed !== 'number'); return own.length ? { ...rest, guests: own.map(bare) } : rest; }, ents = game.ents.filter((e) => !e.dead && !wild(e)).map(bare); // guests: those inside a hall or tower, but for those who are on the list themselves (js/game.js, stays)
-  return JSON.stringify({
+  const ents = game.ents.filter((e) => !e.dead && !wild(e)).map((e) => textOf(e, bareOf)).join(','); // guests: those inside a hall or tower, but for those who are on the list themselves (js/game.js, stays)
+  const [before, after] = JSON.stringify({
     v: VERSION, court: !!BUILDINGS.town.plan, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null, vyuhas: game.vyuhas,
-    time: game.time, damp: game.damp, cleared: game.cleared, gone: goneOf(game), nextId: game.nextId, stats: game.stats, eye: game.eye, tally: game.tally, luck: Math.floor(Math.random() * 1e9), ents, corpses: game.corpses, ruins: game.ruins, grass: game.trod.save(game.time),
+    time: game.time, damp: game.damp, cleared: game.cleared, gone: goneOf(game), nextId: game.nextId, stats: game.stats, eye: game.eye, tally: game.tally, luck: Math.floor(Math.random() * 1e9), ents: ENTS, corpses: game.corpses, ruins: game.ruins, grass: game.trod.save(game.time),
     rules: game.rules || undefined, fallen: game.fallen.some(Boolean) ? game.fallen : undefined, again: game.again || undefined, starts: game.again ? game.map.starts : undefined, own: game.map.land.own, // Single Player; own: a map of the player's own (js/ownmap.js)
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, known: p.known, explored: pack(p.explored) })), ai: ai && ai.save(),
-  }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? short(v) : v));
+  }, digits).split(`"${ENTS}"`);
+  const text = before + '[' + ents + ']' + after; last = { text, head: headOf(JSON.parse(before + '[]' + after)) }; return text;
 }
 
 export function thaw(text) {
@@ -106,8 +118,8 @@ export function store(slot, text) {
 // Gives { why, gone }. why: null when it is kept, else 'full' or 'closed' as in store; then everything is as it was before. gone: heads of what was let go, with because: 'many', 'full' or 'again'.
 const raw = (slot, text) => { try { if (text === undefined) return localStorage.getItem(KEY + slot); if (text === null) localStorage.removeItem(KEY + slot); else localStorage.setItem(KEY + slot, text); return true; } catch (e) { return text === undefined ? null : false; } };
 const oldest = (all) => all.reduce((a, b) => ((b.at || 0) < (a.at || 0) ? b : a));
-export function storeAuto(game, ai) {
-  const text = freeze(game, ai), all = AUTOS.map(look).filter(Boolean), was = all.find((s) => s.slot === 'auto'), mine = all.find((s) => s.match && s.match === game.match), gone = [];
+export function storeAuto(game, ai, text = freeze(game, ai)) { // text: when it was written down a moment ago
+  const all = AUTOS.map(look).filter(Boolean), was = all.find((s) => s.slot === 'auto'), mine = all.find((s) => s.match && s.match === game.match), gone = [];
   const drop = (s, because) => { forget(s.slot); all.splice(all.indexOf(s), 1); gone.push({ ...s, because }); };
   const again = game.mission && game.time >= 60 ? all.filter((s) => s !== mine && s.mission === game.mission.id) : [];
   if (!again.length && (!was || was === mine) && !store('auto', text)) return { why: null, gone }; // so it is nearly always
@@ -134,7 +146,7 @@ export function aside(slot) { try { const text = localStorage.getItem(KEY + slot
 export function look(slot) {
   let text = null; try { text = localStorage.getItem(KEY + slot); } catch (e) { /* storage unavailable */ }
   if (!text) return null;
-  try { const cut = text.indexOf('\n'), head = cut < 0 ? headOf(JSON.parse(text)) : JSON.parse(text.slice(0, cut)); return { ...head, slot, fits: head.v === VERSION }; } catch (e) { return { slot, fits: false }; }
+  try { const cut = text.indexOf('\n'), head = text === last.text ? last.head : cut < 0 ? headOf(JSON.parse(text)) : JSON.parse(text.slice(0, cut)); if (cut < 0) last = { text, head }; return { ...head, slot, fits: head.v === VERSION }; } catch (e) { return { slot, fits: false }; }
 }
 // The same with the text of the game, for thaw; null when it cannot be read.
 export function fetchSlot(slot) {

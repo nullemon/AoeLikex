@@ -36,7 +36,7 @@ import { Tidings } from './tidings.js';
 import { Leaders } from './leader.js';
 import { rankOf } from './missions/kit.js';
 import { pausePanel, front } from './pause.js';
-import { freeze, thaw, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
+import { freeze, thaw, warm, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
 import { howto } from './howto.js';
 import { FirstSteps } from './firststeps.js';
 
@@ -126,10 +126,10 @@ const app = {
   noteView() { const { cam, way } = this.renderer, at = way ? way.stops.at(-1) : cam; this.game.eye = [at.x, at.y, cam.zoom]; },
   // Kept by itself every minute and whenever the page is left; a finished match is not kept.
   // Gives null, or why it could not be kept: 'full' or 'closed'. leaving: nobody will read a message of this page any more, so it waits for the next one.
-  autosave(leaving) {
+  autosave(leaving, text) {
     if (!this.game || this.game.over) return null;
     this.savedAt = performance.now();
-    this.noteView(); const { why, gone } = storeAuto(this.game, this.ai);
+    this.noteView(); const { why, gone } = storeAuto(this.game, this.ai, text); this.written = null;
     if (why && this.unkept !== this.game) { this.unkept = this.game; this.ui.toast(why === 'full' ? 'No room is left on this device to save the game. Open the menu and delete a saved game.' : 'This browser does not let games be saved. This game is lost when the page is closed.', 'bad', 12000); }
     const said = goneText(gone.filter((s) => s.because !== 'again' || this.fromSave), titleOf); if (said) { if (leaving) letGo(said); else this.ui.toast(said, '', 12000); } // who began again was told so on the button
     return why;
@@ -378,7 +378,7 @@ const app = {
       if (steps >= 4 * this.speed) this.acc = 0;
       this.handleEvents();
       this.life.update(dt, g); this.folk.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g); this.advise(g, dt * this.speed); this.graze(g);
-      if (now - this.savedAt > 60000) this.autosave();
+      warm(g); if (now - this.savedAt > 60000) { if (this.written && this.written.g === g) this.autosave(false, this.written.text); else this.written = { g, text: freeze(g, this.ai) }; } // in two pictures: written down in one, put away in the next
     }
     if (!this.paused && g.over && !this.ended) { this.ended = true; this.finish(); } // outside: a button of the battle may end it between two steps
     this.input.update(dt);

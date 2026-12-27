@@ -45,11 +45,18 @@ export function goOn(g, V, title, won, K = {}) {
   for (const u of g.active) if (u.owner === 1 && u.kind === 'unit' && !u.dead && !u.fled && !u.base) { // whoever is left of him goes back to the nearest camp, without fighting on the way
     if (u.type === 'villager' || u.def.boat || u.def.passive) continue; const C = S.camps.reduce((b, c) => (!b || far(c.at, u) < far(b.at, u) ? c : b), null); u.order = null; u.path = null; delete u.post; u.called = 0; if (u.def.hero && C) { u.base = C.base; u.post = { x: C.at.x, y: C.at.y }; } if (C) g.cmdMove([u], C.at.x + (u.id % 9) - 4, C.at.y + (u.id % 6), false);
   }
-  toHall(g); for (const r in GIFT) g.players[0].res[r] += Math.round(GIFT[r] * (won ? 1 : 0.7)); // so that nobody stands there without a way to go on
+  unbar(g, h, S); toHall(g); for (const r in GIFT) g.players[0].res[r] += Math.round(GIFT[r] * (won ? 1 : 0.7)); // so that nobody stands there without a way to go on
   if (won) say(g, `${news(why, title)}The field is yours, and the first battle is won! But the enemy falls back to his camps and will come again.`);
   else say(g, `${title}. But the war is not lost: the fight goes on.`, true);
   say(g, S.all ? `He holds ${S.all === 1 ? 'one camp' : `${S.all} camps`} in this country. Break the main house of every camp. His next attack comes in ${clock(P.rest)}: build and train now.` : `In ${clock(P.rest)} he attacks. Build and train soldiers, and drive all of them off.`, false, S.camps[0] && S.camps[0].at);
   for (const C of S.camps) { show(g, C.at); ping(g, C.at); }
+}
+// Walls that were given up in the first battle cannot be struck any more, and a camp may lie behind them: their gates stand open now. Is there still no way to a camp, he mans the walls again, and they can be broken.
+function unbar(g, h, S) {
+  const up = (e) => e.kind === 'building' && e.owner === 1 && !e.dead && e.fled && !e.ajar;
+  for (const e of g.active) if (up(e) && e.def.door && e.built) { g.stand(e, false); e.ajar = 1; g.stand(e, true); }
+  const way = (C) => { g.map.findPath(h.x, h.y + (h.size || 1) / 2 + 1.5, { x: C.at.x, y: C.at.y }, 0); return g.map.reached; };
+  if (h && !S.camps.every(way)) for (const e of g.active) if (e.kind === 'building' && e.owner === 1 && !e.dead && e.fled && e.def.line) e.fled = false;
 }
 function show(g, at) { const N = g.map.size, X = Math.floor(at.x), Y = Math.floor(at.y), seen = g.players[0].explored; for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) if (g.map.inside(X + i, Y + j) && i * i + j * j < 50) seen[(Y + j) * N + X + i] = 1; for (const e of g.active) if (e.kind === 'building' && e.owner === 1 && far(e, at) < 12) e.seen = true; }
 function toHall(g) { const h = home(g); if (h) for (const l of lords(g)) { const u = here(g, l); if (u && !u.housed && !u.def.boat && far(u, h) > 14) { u.order = { t: 'move', x: h.x, y: h.y + 4.5, auto: true }; u.path = null; u.stay = { x: h.x, y: h.y + 4.5 }; } } }

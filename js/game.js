@@ -159,6 +159,7 @@ export class Game {
       const x = e.tx + i, y = e.ty + j;
       if (e.plan && e.plan[j][i] !== '#') { if (e.plan[j][i] === '.') map.setOcc(x, y, 1, e.id, on); continue; } // the court of the Royal Hall: open ground, but the hall's
       if (e.def.walkable) { map.setOcc(x, y, 1, e.id, on); continue; }
+      if (e.ajar && e.def.door.includes(i + j)) { map.setOcc(x, y, 1, e.id, on); continue; } // the gate of a fort that has given itself up stands open to everybody (js/missions/goon.js)
       map.setBlock(x, y, 1, e.id, on);
       if (e.kind === 'building' && map.inside(x, y)) map.side[map.idx(x, y)] = on ? e.owner + 1 + (e.lane || (e.built && e.def.door && e.def.door.includes(i + j)) ? 8 : 0) : 0; // lane: a barrier of felled trees, over which its own side climbs
     }
