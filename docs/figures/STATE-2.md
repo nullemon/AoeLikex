@@ -52,5 +52,7 @@ Give each group an `<out>` folder of its own. Look at the proof in all eight dir
 
 ### Boats and Boat Yard, 26 December 2026
 - `rivghurab` complete, sheets in `assets/sprites`.
-- Modelled and tried, waiting for the full render (patches and lines in `docs/figures/patches`): `fisher`, `fisher_laden`, `fisher_hurt`, `shoal`, `shoal_low`; `dock` in 16 standing pictures with rising, damaged, falling, wet; `bachari_hurt`, `galbat_hurt`, `rivghurab_hurt`.
-- Left out for now: the `_h` directions of the boats.
+- Complete, sheets and entries in `assets/sprites`: `galbat` (splashes redrawn), `galbat_h`, `bachari_hurt`, `galbat_hurt`, `rivghurab_hurt` (proof `boathurt.png`).
+- Boat Yard complete in all 16 pictures: standing, rising, falling, damaged with flame places, wet (proof `dock-hurt-wet.png`: damaged, badly damaged, wet).
+- `tools/fireplaces.py` puts one flame of `dock_a4_u` and `dock_a4_r` on the unburnt marble dome; those two were taken out of the manifest by hand. A new run of the tool brings them back.
+- Modelled and tried, waiting for the full render (patch and lines in `docs/figures/patches`): `fisher`, `fisher_laden`, `fisher_hurt`, `shoal`, `shoal_low`.

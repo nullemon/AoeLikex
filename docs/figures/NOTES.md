@@ -298,9 +298,9 @@ The unit was in `js/boats.js` and in the table of `js/sprites.js` but had no she
 - Known (docs/boats.md, from [Grab (ship)](https://en.wikipedia.org/wiki/Grab_(ship)) and [Battle of Saraighat](https://en.wikipedia.org/wiki/Battle_of_Saraighat)): two or three masts, a low pointed prow, two guns firing forward over it and others from the sides; the Mughal river fleet of 1671 had large boats with up to 16 guns. The description of the ghurab is of 1750.
 - Ours: that the river ships of 1671 looked like it, the awning aft, the colours, the men.
 
-## The damaged boats (`bachari_hurt`, `galbat_hurt`, `rivghurab_hurt`; `tools/blender/boathurt.py`), draft
+## The damaged boats (`bachari_hurt`, `galbat_hurt`, `rivghurab_hurt`; `tools/blender/boathurt.py`)
 
-Shown under half health, lying and under way only, 8 directions; lines in `patches/boathurt-lines.txt`, proof `boathurt-draft.png`. Made from the whole boat: planks stove in on both sides, soot, a splintered rail, she lies deeper and leans. The War Boat and the Galbat have water in them; two pairs of paddlers and one pair of oars are missing there. Sails are shot through and scorched. All ours, no source; nobody aboard is shown wounded.
+Shown under half health, lying and under way only, 8 directions; lines in `patches/boathurt-lines.txt`, proof `boathurt.png`. Made from the whole boat: planks stove in on both sides, soot, a splintered rail, she lies deeper and leans. The War Boat and the Galbat have water in them; two pairs of paddlers and one pair of oars are missing there. Sails are shot through and scorched. All ours, no source; nobody aboard is shown wounded.
 
 ## Button pictures of the boats and the shoal (`boat-icons-draft.png`: above as they are, below as proposed)
 
