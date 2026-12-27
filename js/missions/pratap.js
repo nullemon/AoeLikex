@@ -323,7 +323,7 @@ export const mohi = {
     if (T.left < 4 && g.time > T.next) { T.next = g.time + EVERY; T.left++; say(g, T.left < 4 ? `Column ${T.left} of 4 marches off to the north-east.` : 'The last column is leaving. Let it get out of hearing.'); }
     for (const u of cols) if (u.column < T.left && !fire.lit) { u.post = null; if (far(u, AWAY) < 5) leave(g, u); else if (!u.order || u.order.t === 'move') go(g, [u], AWAY); }
     if (T.left === 4 && !cols.length && !T.free) { T.free = g.time; say(g, 'They are gone. Nobody will hear Mohi now. Strike, before the stockade is closed and a new army comes!'); ping(g, HEART); }
-    const come = fire.lit ? cols.filter((u) => far(u, HEART) < 24 && near(g, 0, u, 20).length) : []; hunt(g, come); guard(g, cols.filter((u) => !come.includes(u)), 11); // the columns that are still here come to help
+    const come = T.early ? cols : fire.lit ? cols.filter((u) => far(u, HEART) < 24 && near(g, 0, u, 20).length) : []; hunt(g, come); guard(g, cols.filter((u) => !come.includes(u)), 11); // the columns that are still here come to help
     guard(g, post, 14);
     // the patrols ride their rounds
     for (const u of foes) if (u.ride !== undefined && !u.order) { const r = RIDES[u.ride], to = spot(...r[u.leg % r.length]); if (far(u, to) < 3) u.leg++; g.cmdMove([u], ...Object.values(spot(...r[u.leg % r.length])), true); }
@@ -342,7 +342,8 @@ export const mohi = {
     if (heard && !T.fled) T.stir = (T.stir || 0) + dt; else if (!heard) T.stir = 0;
     if (heard && !fire.lit && T.stir > 3 && post.length > 2) { fire.lit = true; say(g, cols.length ? 'The alarm fire of Mohi is burning, and a column is still near. Get away, before it turns round!' : 'The alarm fire is burning, but nobody is left to see it.', !!cols.length); ping(g, fire); }
     if (heard) T.loud = g.time;
-    if (fire.lit && (g.time - (T.loud || 0) > 25 || !post.length)) fire.lit = false;
+    if (T.down && !post.length && cols.length && !T.early) { T.early = 1; fire.lit = true; ping(g, fire); say(g, 'Mohi has fallen, but the columns are still near. They have seen the fire, and they turn round!', true); }
+    if (fire.lit && !(T.early && cols.length) && (g.time - (T.loud || 0) > 25 || !post.length)) fire.lit = false;
     if (fire.lit && cols.length) T.alarm = Math.min(1, T.alarm + dt / ({ easy: 75, hard: 45 }[g.difficulty] || 60));
 
     else if (T.alarm > 0) T.alarm = Math.max(0, T.alarm - dt / 200);
@@ -350,12 +351,12 @@ export const mohi = {
     if (T.down && post.length && post.length <= 3) for (const u of post) { u.at = ''; u.post = null; u.fled = true; u.off = 1; } // they give it up
     for (const u of mine(g, 1)) if (u.off) { if (far(u, AWAY) < 5 || g.time - (T.offAt ||= g.time) > 14) leave(g, u); else go(g, [u], AWAY); }
     mend(g); wounded(g);
-    if (!P) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.alarm >= 1) { T.end = 'back'; g.over = 'defeat'; } else if ((T.free && g.time > T.free + LATE) || soldiers(g, 0).length < 4) { T.end = 'late'; g.over = 'defeat'; } else if (T.down && !post.length) g.over = 'victory';
+    if (!P) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.alarm >= 1) { T.end = 'back'; g.over = 'defeat'; } else if ((T.free && g.time > T.free + LATE) || soldiers(g, 0).length < 4) { T.end = 'late'; g.over = 'defeat'; } else if (T.down && !post.length && !cols.length) g.over = 'victory'; // not while an army that can turn round is still near
   },
 
   tasks(g) {
     const T = g.task, P = mine(g, 0, 'pratap')[0], beg = mine(g, 1, 'mujahidbeg')[0], near_ = soldiers(g, 1).some((u) => u.column !== undefined), done = 1 - T.wall.length / T.todo, men = soldiers(g, 1).filter((u) => u.at === 'post').length;
-    const out = [T.free ? (beg ? `Defeat Mujahid Beg${health(beg)}` : `Clear the stockade: ${men} left`) : T.left < 4 ? `Wait. Columns gone: ${T.left} of 4. Next in ${clock(Math.max(0, T.next - g.time))}` : 'Wait until the last column is out of sight'];
+    const out = [T.early && !T.free ? 'You struck too early. Beat the columns before all of them are here' : T.free ? (beg ? `Defeat Mujahid Beg${health(beg)}` : `Clear the stockade: ${men} left`) : T.left < 4 ? `Wait. Columns gone: ${T.left} of 4. Next in ${clock(Math.max(0, T.next - g.time))}` : 'Wait until the last column is out of sight'];
     if (!T.free) out.push(`Catch patrols far from the others: ${(T.caught || []).length} of ${RIDES.length}`);
     if (T.alarm > 0 && near_) out.push({ text: 'The column hears the alarm', bar: T.alarm, bad: true });
     if (T.free) out.push({ text: `A new army is on the road: ${clock(Math.max(0, T.free + LATE - g.time))}`, bar: (g.time - T.free) / LATE, bad: true });

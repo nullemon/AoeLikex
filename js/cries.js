@@ -22,8 +22,8 @@ const TONGUES = {
   lady: { go: ['jatihun', 'banjaega'] },
   greek: { cry: ['alala', 'eleleu'], ask: ['keleue', 'tidei'], go: ['iomen', 'estai', 'poiesomen'] },
 };
-// Words that the voice of one person does not say clearly are left to the others (checked by two speech recognisers).
-const UNSAID = { astu: ['elder', 'girl'], hukm: ['mahout', 'gunner', 'girl'], johukm: ['granny'], thikhai: ['wife', 'granny'], chaltehain: ['wife'], banate: ['wife', 'granny'] };
+// Words that the voice of one person does not say clearly are left to the others (checked by two speech recognisers); and a king asks for no orders and says 'as you command' to nobody.
+const UNSAID = { yathajna: ['king'], ajna: ['king'], astu: ['elder', 'girl'], hukm: ['mahout', 'gunner', 'girl'], johukm: ['granny'], thikhai: ['wife', 'granny'], chaltehain: ['wife'], banate: ['wife', 'granny'] };
 const wordsOf = (tongue, kind, p) => (TONGUES[tongue][kind] || []).filter((w) => !UNSAID[w]?.includes(p));
 // Who lends each kind of unit its voice, and what that person speaks if not the tongue of the north. Kings have a voice of their own.
 const PERSON = {

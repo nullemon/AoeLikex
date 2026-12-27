@@ -176,7 +176,7 @@ export const UNITS = {
     desc: 'King of the Pauravas, on his elephant. If he is carried from the field, the battle is lost. His wounds heal slowly when he is out of the fight.',
   },
   prince: {
-    name: 'Son of King Porus', art: 'chariot', hp: 210, atk: 11, armor: 1, range: 4.8, cooldown: 1.7, speed: 3.4, los: 8, pop: 2, hero: true,
+    name: 'Son of King Porus', short: 'King’s Son', art: 'chariot', hp: 210, atk: 11, armor: 1, range: 4.8, cooldown: 1.7, speed: 3.4, los: 8, pop: 2, hero: true,
     cls: 'chariot', cost: {}, time: 1, radius: 0.46, space: 0.95, projectile: 'arrow',
     brief: 'Son of King Porus. He leads the chariots.',
     desc: 'Leads the chariots that watch the upper ford. His name is not recorded.',

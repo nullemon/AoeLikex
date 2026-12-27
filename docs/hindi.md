@@ -452,7 +452,6 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | The ground around the {wonder} is free again, and the count goes on. | {अजूबे} के आसपास की ज़मीन फिर ख़ाली है, और गिनती चल रही है। |  |
 | {n} more minute(s) for the {wonder}. Hold on. | {अजूबे} के लिए {n} मिनट और। डटे रहें। |  |
 | Only {n} minute(s) left before {kingdom} wins with its {wonder}. | सिर्फ़ {n} मिनट बचे हैं, फिर {राज्य} अपने {अजूबे} से जीत जाएगा। |  |
-| Gathering point set | मिलने की जगह तय हो गई |  |
 | First choose where the wall begins | पहले चुनें कि दीवार कहाँ से शुरू हो |  |
 
 ## List of campaigns (js/campaigns.js, js/chapters.js)

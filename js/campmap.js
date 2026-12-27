@@ -4,22 +4,26 @@
 // The pictures and the places: tools/blender/campmap.py, campplan.py -> assets/map, js/campplaces.js. What a battle is about is told by the panel of js/chapters.js, which is worked here through its own (hidden) buttons.
 import { stamped } from './fresh.js';
 import { CAMPAIGNS, find, won, winsOf, isOpen, current } from './campaigns.js';
+import { letGo } from './chapters.js';
 import { LEGENDS, VIEWS } from './campplaces.js';
 
-const AT = 'assets/map/', W = 1920, H = 1080, MID = [W / 2, H / 2], TIME = 800, SEEN = 'age-of-india-map';
+const AT = 'assets/map/', W = 1920, H = 1080, MID = [W / 2, H / 2], TIME = 800, SEEN = 'age-of-india-map', EASY = ['shivaji', 'durgavati']; // EASY: legends whose first battle a slow hand wins on Easy without trouble, measured: docs/writing/first-battles.md
 const $ = (id) => document.getElementById(id), make = (tag, name, text) => { const e = document.createElement(tag); if (name) e.className = name; if (text) e.textContent = text; return e; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 901px) and (min-height: 521px)');
 export const fits = () => wide.matches; // on a phone the list of js/chapters.js does the work
 
 export function campaignMap(host, { onClose = () => {} } = {}) {
-  const box = make('section', 'campmap'), stage = make('div', 'cm-stage'), ink = make('div', 'cm-ink'), whole = make('img', 'cm-map'), legends = make('div', 'cm-legends'), marks = make('div', 'cm-marks'), head = make('div', 'cm-head'), back = make('button', 'plain cm-back'), turn = make('button', 'plain cm-turn'), say = make('p', 'cm-say');
+  const box = make('section', 'campmap'), stage = make('div', 'cm-stage'), ink = make('div', 'cm-ink'), whole = make('img', 'cm-map'), legends = make('div', 'cm-legends'), marks = make('div', 'cm-marks'), head = make('div', 'cm-head'), back = make('button', 'plain cm-back'), turn = make('button', 'plain cm-turn'), say = make('p', 'cm-say'), top = make('div', 'cm-top');
   box.hidden = true; box.setAttribute('aria-label', 'Map of the campaigns'); back.type = turn.type = 'button'; say.setAttribute('aria-live', 'polite'); turn.hidden = true;
   const paper = make('img', 'cm-paper'); for (const i of [paper, whole]) { i.alt = ''; i.draggable = false; }
   const name = make('div', 'cm-title'); name.setAttribute('role', 'heading'); name.setAttribute('aria-level', '2'); $('start-eyebrow').before(name); // the title of the battle, over place and year in the panel
-  ink.append(whole); stage.append(ink, legends, marks, head); box.append(paper, stage, back, turn, say); host.append(box);
+  ink.append(whole); stage.append(ink, legends, marks, head, top, say); top.append(make('b', '', 'Choose a legend')); box.append(paper, stage, back, turn); host.append(box);
 
   let on = false, view = null, camp = null, eye = { at: MID, zoom: 1 }, moving = 0, unit = 1, keyed = false; // keyed: the keyboard was used last, so the focus is shown (and js/story.js leaves Enter to the button)
   const sheets = new Map(); // id of a view -> its layer, the drawing and the way on it
+
+  // An answer in ink on the free part of the paper, for a while.
+  let silent = 0; const answer = (text) => { clearTimeout(silent); say.textContent = text; say.classList.add('on'); silent = setTimeout(() => say.classList.remove('on'), 3000 + 60 * text.length); }, hush = () => { clearTimeout(silent); say.classList.remove('on'); };
 
   // ---------------------------------------------------------------- places
   const put = (e, x, y) => { e.style.left = `${x / W * 100}%`; e.style.top = `${y / H * 100}%`; return e; };
@@ -50,6 +54,9 @@ export function campaignMap(host, { onClose = () => {} } = {}) {
 
   // ---------------------------------------------------------------- the whole map
   const count = (c) => { const n = c.chapters.length, w = winsOf(c); return w === n ? 'All won' : w ? `${w} of ${n} won` : n === 1 ? '1 battle' : `${n} battles`; };
+  const years = (c) => { // of the first battle and the last, as they stand in js/campaigns.js
+    const all = c.chapters.map((q) => q.year), n = all.flatMap((y) => y.match(/\d{3,4}/g) || []).map(Number), era = / (BCE|CE)$/.exec(all.at(-1))?.[0] || '', a = n[0], z = n.at(-1); return `${/^about/.test(all[0]) ? 'about ' : ''}${a}${a === z ? '' : ` to ${z}`}${era}`;
+  };
   const thing = (id) => { const i = make('img', 'cm-thing'); i.alt = ''; i.draggable = false; i.src = stamped(`${AT}obj_${id}.webp`); i.onerror = () => { i.onerror = null; i.src = stamped(AT + 'obj_blank.png'); }; return i; };
   const halves = (name) => { // a long name stands on two lines; a number stays with its name
     const w = name.replace(/ (?=[IVX]+$)/, '\u00a0').split(' '); if (name.length < 12 || w.length < 2) return [name];
@@ -59,7 +66,8 @@ export function campaignMap(host, { onClose = () => {} } = {}) {
     legends.replaceChildren(...Object.entries(LEGENDS).map(([id, p]) => {
       const c = CAMPAIGNS.find((q) => q.id === id), e = make(c ? 'button' : 'div', `cm-legend ${p.side}${c ? '' : ' soon'}`), t = make('span');
       if (!c && !p.soon) return null; if (!c) e.dataset.soon = id;
-      t.append(...(p.side === 'b' ? [c ? c.legend : p.soon] : halves(c ? c.legend : p.soon)).map((h) => make('b', '', h)), make('small', '', c ? count(c) : 'Coming soon')); e.append(thing(id), t); put(e, ...p.seal);
+      t.append(...(p.side === 'b' ? [c ? c.legend : p.soon] : halves(c ? c.legend : p.soon)).map((h) => make('b', '', h)), make('small', '', c ? count(c) : 'Coming soon'), ...(c ? [make('small', 'cm-years', years(c))] : [])); if (EASY.includes(id) && !winsOf(c)) t.append(make('small', 'cm-first', 'Good to begin with')); e.append(thing(id), t); put(e, ...p.seal);
+      if (!c) { e.setAttribute('role', 'button'); e.tabIndex = 0; const tell = () => answer(`The story of ${p.soon} is still being written.`); e.onclick = tell; e.onkeydown = (k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); tell(); } }; }
       if (c) { e.type = 'button'; e.dataset.campaign = id; if (winsOf(c) === c.chapters.length) e.classList.add('done'); e.onclick = () => near(c); e.onpointerenter = e.onfocus = () => sheet(viewOf(c, current(c).id)); }
       return e;
     }).filter(Boolean));
@@ -78,7 +86,7 @@ export function campaignMap(host, { onClose = () => {} } = {}) {
     f.forEach((p, i) => {
       const { n, chapter } = find(p.id), free = isOpen(c, n), step = s.steps[i - 1], fresh = free && had !== undefined && n >= had && n > 0;
       if (step) { step.getAnimations().forEach((a) => a.cancel()); step.classList.toggle('gone', free); }
-      if (!free) { if (!p.under) { const r = make('img', 'cm-ring'); r.alt = ''; r.draggable = false; r.src = stamped(AT + 'mark_ring.webp'); marks.append(put(r, ...p.at)); } return; } // still to come
+      if (!free) { if (!p.under) { const r = make('img', 'cm-ring'); r.alt = ''; r.draggable = false; r.src = stamped(AT + 'mark_ring.webp'); r.title = `${n + 1}. ${chapter.title}, ${chapter.year}`; r.onclick = () => answer(`${chapter.title}, ${chapter.year}. ${n > 1 && !isOpen(c, n - 1) ? 'The battles before it come first.' : `Win battle ${n} to open it.`}`); marks.append(put(r, ...p.at)); } return; } // still to come
       const b = make('button', `cm-fight ${p.side || 'r'}${won(p.id) ? ' won' : ''}${p.past ? ' past' : ''}`), t = make('span'); b.type = 'button'; b.dataset.fight = p.id;
       if (!p.under) { const m = make('img', 'cm-mark'); m.alt = ''; m.draggable = false; m.src = stamped(`${AT}mark_${p.fort ? 'fort' : 'field'}${won(p.id) ? '_won' : ''}.webp`); b.append(m); }
       const no = make('i', '', `${n + 1}`); t.append(no, chapter.title); b.append(t); put(b, ...p.at); if (p.off) { t.style.translate = `calc(var(--u)*${p.off[0]}) calc(var(--u)*${p.off[1]})`; }
@@ -97,7 +105,7 @@ export function campaignMap(host, { onClose = () => {} } = {}) {
   }
   const begin = $('btn-start'), worded = () => begin.classList.toggle('cm-other', begin.textContent.trim() !== 'Begin'); new MutationObserver(worded).observe(begin, { childList: true, characterData: true, subtree: true }); worded(); // the plate says Begin; for any other word there is a plate without one
   const press = () => { name.textContent = find(chosen())?.chapter.title || ''; for (const b of marks.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.fight === chosen() ? 'true' : 'false'); };
-  const title = () => { head.replaceChildren(); if (!camp) return; const t = make('div'); t.append(make('b', '', camp.legend), make('small', '', count(camp))); head.append(thing(camp.id), t); };
+  const title = () => { head.replaceChildren(); if (!camp) return; const t = make('div'); t.append(make('b', '', camp.legend), make('small', '', `${count(camp)}, ${years(camp)}`)); if (openOnes(camp) < camp.chapters.length) t.append(make('small', 'cm-next', 'Win a battle to open the next.')); head.append(thing(camp.id), t); };
 
   function choose(id) { // one battle: its story in the panel, and the sheet on which it stands
     const c = find(id).campaign, v = viewOf(c, id), b = document.querySelector(`#legends [data-chapter="${id}"]`);
@@ -108,7 +116,7 @@ export function campaignMap(host, { onClose = () => {} } = {}) {
 
   // ---------------------------------------------------------------- nearer and farther
   async function fly(v, quick) { // v: a closer sheet, or null for the whole map
-    const turn_ = ++moving, from = view, a = eye, to = v ? { at: v.mid, zoom: v.zoom } : { at: MID, zoom: 1 }, s = v && sheet(v), old = from && sheets.get(from.id); view = v;
+    hush(); const turn_ = ++moving, from = view, a = eye, to = v ? { at: v.mid, zoom: v.zoom } : { at: MID, zoom: 1 }, s = v && sheet(v), old = from && sheets.get(from.id); view = v;
     marks.replaceChildren(); turn.hidden = true; host.classList.toggle('cm-near', !!v); back.textContent = v ? 'All campaigns' : 'Back'; legends.inert = !!v; title(); if (!v) people();
     if (s) { s.el.style.opacity = 0; s.el.hidden = false; if (!s.done) { await Promise.race([s.ready, new Promise((ok) => setTimeout(ok, 700))]); s.done = true; } if (turn_ !== moving) return false; }
     const soft = (lo, hi, t) => { const u = Math.max(0, Math.min(1, (t - lo) / (hi - lo))); return u * u * (3 - 2 * u); }, k = a.zoom / to.zoom, still = quick || calm.matches;
@@ -116,7 +124,7 @@ export function campaignMap(host, { onClose = () => {} } = {}) {
     const set = (t) => {
       const e = t * t * (3 - 2 * t), zoom = a.zoom * (to.zoom / a.zoom) ** e; eye = { zoom, at: hold ? hold.map((h, i) => h + (a.at[i] - h) * a.zoom / zoom) : a.at.map((q, i) => q + (to.at[i] - q) * e) }; if (t === 1) eye = to;
       const go = 1 - soft(0.35, 0.85, t), come = soft(0.25, 0.75, t); if (s && s !== old) s.el.style.opacity = come; if (old && old !== s) old.el.style.opacity = go;
-      whole.style.opacity = v ? (from ? 0 : go) : from ? come : 1; legends.style.opacity = v ? (from ? 0 : 1 - soft(0, 0.3, t)) : from ? soft(0.7, 1, t) : 1; look();
+      whole.style.opacity = v ? (from ? 0 : go) : from ? come : 1; legends.style.opacity = top.style.opacity = v ? (from ? 0 : 1 - soft(0, 0.3, t)) : from ? soft(0.7, 1, t) : 1; look();
     };
     if (!still) await new Promise((ok) => { const t0 = performance.now(), go = (now) => { if (turn_ !== moving) return ok(); const t = Math.min(1, Math.max(0, (now - t0) / TIME)); set(t); t < 1 ? requestAnimationFrame(go) : ok(); }; requestAnimationFrame(go); });
     if (turn_ !== moving) return false;
@@ -157,11 +165,11 @@ export function campaignMap(host, { onClose = () => {} } = {}) {
   async function open(c, id) {
     if (on) return; on = true; box.hidden = false; size(); host.classList.add('cm-open'); people(); back.textContent = 'Back';
     await Promise.race([Promise.all([picture(paper, 'map_paper'), picture(whole, 'map_whole')]), new Promise((ok) => setTimeout(ok, 1500))]); if (!on) return;
-    host.classList.add('cm-there'); if (c) { await new Promise((ok) => setTimeout(ok, calm.matches ? 0 : 350)); if (on) near(c, id); } else legends.querySelector('button')?.focus({ focusVisible: keyed });
+    host.classList.add('cm-there'); const word = letGo(); if (word) setTimeout(() => answer(word), 1600); if (c) { await new Promise((ok) => setTimeout(ok, calm.matches ? 0 : 350)); if (on) near(c, id); } else legends.querySelector('button')?.focus({ focusVisible: keyed });
   }
   function close() {
     if (!on) return; on = false; moving++; camp = view = null; eye = { at: MID, zoom: 1 }; globalThis.app?.story?.untell?.(); host.classList.remove('cm-open', 'cm-there', 'cm-near'); box.hidden = true; marks.replaceChildren(); head.replaceChildren(); turn.hidden = true;
-    for (const q of sheets.values()) q.el.hidden = true; show(); whole.style.opacity = legends.style.opacity = 1; legends.inert = false; look(); onClose();
+    for (const q of sheets.values()) q.el.hidden = true; show(); whole.style.opacity = legends.style.opacity = top.style.opacity = 1; hush(); legends.inert = false; look(); onClose();
   }
   new ResizeObserver(size).observe(box); wide.addEventListener('change', () => { if (on && !wide.matches) close(); });
   const map = { open, close, get on() { return on; } }; if (globalThis.app) globalThis.app.campmap = map; return map; // js/story.js leaves Escape to the map
