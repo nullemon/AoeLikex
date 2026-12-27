@@ -1,8 +1,8 @@
-camps, round1: running: 648 of 660 games played
+camps, round1: round finished
 
 # Every battle with the enemy's camp (entry 24)
 
-- Commit a65a7d3, the branch as it is (the big lands are in it, "Version 65"), no patch. Nothing mended here. Written 27/12/2026, 23:16:59.
+- Commit a65a7d3, the branch as it is (the big lands are in it, "Version 65"), no patch. Nothing mended here. Written 27/12/2026, 23:21:12.
 - 55 battles with a village. Each: Medium slow 4 games, Easy slow 2, Hard good 4, Medium idle 2. Each game in a process of its own, no browser, 20 minutes of computing at most.
 - The clock of a game goes to 50 minutes here (LIMIT=3000; the test's own limit of 30 would hide the battles that take longer than 40). "No end" = nobody had won by then.
 - "ms" is the mean time of one step (a game's computing time divided by its steps of 1/30 s, start included), with 8 games side by side and other work on the laptop: only for comparing battles. The test shows no slowest step.
@@ -14,7 +14,7 @@ camps, round1: running: 648 of 660 games played
 
 None so far.
 
-### Won by doing nothing (98 of 110 such games played, they come last): 0
+### Won by doing nothing (110 of 110 such games played, they come last): 0
 
 None so far.
 
@@ -125,9 +125,9 @@ Won of played; minutes of each game; how it ended.
 | jaitpur | 4.8 | 3 of 4; 11, 11, 11, 11 min; 1 lost (son), 3 won (won) | 2 of 2; 14, 16 min; 2 won (won) | 2 of 4; 7, 9, 9, 9 min; 1 lost (peshwa), 1 lost (son), 2 won (won) | 0 of 2; 23, 23 min; 2 lost (fort) |
 | bhopal | 4.8 | 4 of 4; 11, 11, 11, 11 min; 4 won (won) | 0 of 2; 14, 13 min; 2 lost (gone) | 1 of 4; 9, 8, 8, 8 min; 1 won (won), 3 lost (men) | 0 of 2; 25, 25 min; 2 lost (gone) |
 | ahmednagar | 3.8 | 4 of 4; 14, 15, 14, 14 min; 4 won (won) | 1 of 2; 16, 18 min; 1 won (won), 1 lost (dawn) | 3 of 4; 12, 11, 12, 13 min; 3 won (won), 1 lost (in) | 0 of 2; 27, 27 min; 2 lost (in) |
-| sonpet | 4.0 | 4 of 4; 12, 12, 12, 11 min; 4 won (won) | 2 of 2; 14, 14 min; 2 won (won) | 2 of 4; 10, 12, 11, 11 min; 1 lost (king), 1 lost (few), 2 won (won) | not yet |
-| panipat_vanguard | 4.4 | 2 of 4; 11, 10, 11, 12 min; 2 won (arrow), 1 lost (broken), 1 lost (road) | 2 of 2; 13, 13 min; 2 won (arrow) | 2 of 4; 9, 10, 10, 9 min; 2 lost (broken), 2 won (arrow) | not yet |
-| ranthambore_akbar | 5.9 | 4 of 4; 15, 15, 15, 15 min; 4 won (peace) | 2 of 2; 17, 16 min; 2 won (peace) | 4 of 4; 12, 12, 12, 12 min; 4 won (peace) | not yet |
-| haldighati_amber | 5.4 | 1 of 4; 13, 13, 13, 12 min; 3 lost (broken), 1 won (field) | 2 of 2; 15, 14 min; 2 won (field) | 4 of 4; 10, 11, 10, 11 min; 4 won (field) | not yet |
-| gogunda_amber | 4.6 | 4 of 4; 14, 14, 14, 14 min; 4 won (out) | 2 of 2; 16, 16 min; 2 won (out) | 4 of 4; 12, 12, 12, 12 min; 4 won (out) | not yet |
-| ahmednagar_murad | 5.0 | 2 of 4; 15, 14, 14, 12 min; 2 won (peace), 2 lost (broken) | 2 of 2; 14, 13 min; 2 won (peace) | 2 of 4; 8, 9, 9, 10 min; 2 lost (broken), 2 won (peace) | not yet |
+| sonpet | 4.0 | 4 of 4; 12, 12, 12, 11 min; 4 won (won) | 2 of 2; 14, 14 min; 2 won (won) | 2 of 4; 10, 12, 11, 11 min; 1 lost (king), 1 lost (few), 2 won (won) | 0 of 2; 26, 26 min; 2 lost (few) |
+| panipat_vanguard | 4.3 | 2 of 4; 11, 10, 11, 12 min; 2 won (arrow), 1 lost (broken), 1 lost (road) | 2 of 2; 13, 13 min; 2 won (arrow) | 2 of 4; 9, 10, 10, 9 min; 2 lost (broken), 2 won (arrow) | 0 of 2; 24, 24 min; 2 lost (broken) |
+| ranthambore_akbar | 5.7 | 4 of 4; 15, 15, 15, 15 min; 4 won (peace) | 2 of 2; 17, 16 min; 2 won (peace) | 4 of 4; 12, 12, 12, 12 min; 4 won (peace) | 0 of 2; 23, 23 min; 2 lost (broken) |
+| haldighati_amber | 5.2 | 1 of 4; 13, 13, 13, 12 min; 3 lost (broken), 1 won (field) | 2 of 2; 15, 14 min; 2 won (field) | 4 of 4; 10, 11, 10, 11 min; 4 won (field) | 0 of 2; 24, 24 min; 2 lost (broken) |
+| gogunda_amber | 4.5 | 4 of 4; 14, 14, 14, 14 min; 4 won (out) | 2 of 2; 16, 16 min; 2 won (out) | 4 of 4; 12, 12, 12, 12 min; 4 won (out) | 0 of 2; 24, 24 min; 2 lost (hunger) |
+| ahmednagar_murad | 4.8 | 2 of 4; 15, 14, 14, 12 min; 2 won (peace), 2 lost (broken) | 2 of 2; 14, 13 min; 2 won (peace) | 2 of 4; 8, 9, 9, 10 min; 2 lost (broken), 2 won (peace) | 0 of 2; 22, 22 min; 2 lost (broken) |
