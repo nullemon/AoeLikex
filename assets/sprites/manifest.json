@@ -1,5 +1,69 @@
 {
  "buildings": {
+  "tentlord_ochre": {
+   "ax": 144,
+   "ay": 193,
+   "file": "tentlord_ochre.png",
+   "h": 302,
+   "pixel": 2.0,
+   "w": 351
+  },
+  "tentlord_white": {
+   "ax": 144,
+   "ay": 193,
+   "file": "tentlord_white.png",
+   "h": 302,
+   "pixel": 2.0,
+   "w": 351
+  },
+  "tentmess_ochre": {
+   "ax": 126,
+   "ay": 172,
+   "file": "tentmess_ochre.png",
+   "h": 266,
+   "pixel": 2.0,
+   "w": 279
+  },
+  "tentmess_white": {
+   "ax": 126,
+   "ay": 172,
+   "file": "tentmess_white.png",
+   "h": 266,
+   "pixel": 2.0,
+   "w": 278
+  },
+  "tentsmall2_ochre": {
+   "ax": 118,
+   "ay": 140,
+   "file": "tentsmall2_ochre.png",
+   "h": 219,
+   "pixel": 2.0,
+   "w": 250
+  },
+  "tentsmall2_white": {
+   "ax": 118,
+   "ay": 140,
+   "file": "tentsmall2_white.png",
+   "h": 219,
+   "pixel": 2.0,
+   "w": 250
+  },
+  "tentsmall_ochre": {
+   "ax": 117,
+   "ay": 141,
+   "file": "tentsmall_ochre.png",
+   "h": 198,
+   "pixel": 2.0,
+   "w": 235
+  },
+  "tentsmall_white": {
+   "ax": 117,
+   "ay": 141,
+   "file": "tentsmall_white.png",
+   "h": 198,
+   "pixel": 2.0,
+   "w": 235
+  },
   "bags1": {
    "ax": 165,
    "ay": 124,
@@ -2763,6 +2827,54 @@
   }
  },
  "decor": {
+  "armsrack_ochre": {
+   "ax": 66,
+   "ay": 120,
+   "file": "armsrack_ochre.png",
+   "h": 155,
+   "pixel": 2.0,
+   "w": 176
+  },
+  "armsrack_white": {
+   "ax": 66,
+   "ay": 120,
+   "file": "armsrack_white.png",
+   "h": 155,
+   "pixel": 2.0,
+   "w": 176
+  },
+  "cookplace_ochre": {
+   "ax": 98,
+   "ay": 65,
+   "file": "cookplace_ochre.png",
+   "h": 112,
+   "pixel": 2.0,
+   "w": 190
+  },
+  "cookplace_white": {
+   "ax": 98,
+   "ay": 65,
+   "file": "cookplace_white.png",
+   "h": 112,
+   "pixel": 2.0,
+   "w": 190
+  },
+  "horseline_ochre": {
+   "ax": 149,
+   "ay": 99,
+   "file": "horseline_ochre.png",
+   "h": 192,
+   "pixel": 2.0,
+   "w": 299
+  },
+  "horseline_white": {
+   "ax": 149,
+   "ay": 99,
+   "file": "horseline_white.png",
+   "h": 192,
+   "pixel": 2.0,
+   "w": 299
+  },
   "banana": {
    "ax": 92,
    "ay": 160,

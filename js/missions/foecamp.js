@@ -15,21 +15,23 @@ import { UNITS, BUILDINGS } from '../data.js';
 const GUARD = 12, CREW = 8, SHARE = { easy: 0.6, standard: 1, hard: 1.4 }, STOCK = { easy: 3, standard: 6, hard: 10 }, HARDY = { easy: 1.6, standard: 2, hard: 2.4 }, AGAIN = { easy: 90, standard: 60, hard: 45 }; // men, workers; seconds until the main house has trained a new man; STOCK: for how many of them there are goods in store at the start, the workers bring more
 // Six camps. Each has the same five houses, one storehouse and one tower beside the main house; only where they stand, what lies between them and (tents) how they look differ.
 // h: the houses, s: the store, t: the tower: the middle of each, in tiles from the middle of the main house. d: scenery, only for the eye (js/render.js). The door of the main house is at the +y side.
+// tents: the houses are drawn as tents; lord: which of them is the commander's, mess: which the mess tent. All of a picture only: for the rules they stay houses.
 export const LAYOUTS = {
   // tents in a ring, fires and fodder within
-  riders: { tents: 1, h: [[-7.5, 0], [-6, -6], [0, -8], [6, -6], [7.5, 0]], s: [-9, 6], t: [9, 8], d: [['haystack', -3, -5], ['haystack', -1.5, -5], ['haystack', 1.5, -5], ['haystack', 3, -5], ['campfire', -5, -2], ['campfire', 5, -2], ['campbales', -5, 2], ['campspears', 5, 2], ['campfire', 0, -5.5]] },
+  riders: { tents: 1, lord: 2, mess: 3, h: [[-7.5, 0], [-6, -6], [0, -8.5], [6, -6], [7.5, 0]], s: [-9, 6], t: [9, 8], d: [['horseline', -5.5, -3], ['horseline', 5.5, -3], ['haystack', -3.5, -5.5], ['haystack', 3.5, -5.5], ['cookplace', -5, 2.5], ['cookplace', 5, 2.5], ['armsrack', -5, 5.5], ['armsrack', 5, 5.5], ['campbales', -10.5, 2]] },
   // one long side of houses, the carts drawn up in a line across from it
-  road: { h: [[6, -9], [6, -6], [6, -3], [6, 0], [6, 3]], s: [-7, 1], t: [-7, -9], d: [['cart', -6, -6], ['cart', -6, -4], ['cart', -6, -2], ['woodpile', -8, 4], ['haystack', -8, -3], ['campfire', -5, 3], ['cart', -6, 4.5], ['pots', 4, -1.5]] },
+  road: { tents: 1, lord: 0, mess: 4, h: [[6, -9.5], [6, -6], [6, -3], [6, 0], [6, 3]], s: [-7, 1], t: [-7, -9], d: [['cart', -6, -7.5], ['horseline', -6, -4], ['haystack', -8.5, -3], ['cart', -6, 5], ['woodpile', -8, 4], ['cookplace', -5, 3], ['cookplace', -4.5, -8], ['armsrack', -4.5, 6], ['armsrack', 4.5, 6], ['pots', 4, -1.5]] },
   // a crescent of houses close together, their backs to the rock
-  height: { turns: 1, h: [[-7, -2], [-6, -6], [0, -7], [6, -6], [7, -2]], s: [-3, -7], t: [9, 8], d: [['woodpile', -4.5, -4], ['woodpile', 3.5, -5], ['campfire', -5, 1], ['campfire', 5, 1], ['campspears', -8, 2], ['campspears', 8, 2]] },
+  height: { turns: 1, h: [[-7, -2], [-6, -6], [0, -7], [6, -6], [7, -2]], s: [-3, -7], t: [9, 8], d: [['woodpile', -4.5, -4], ['woodpile', 3.5, -5], ['cookplace', -5, 1], ['cookplace', 5, 1], ['armsrack', 0, -5], ['armsrack', -8, 2], ['armsrack', 8, 2]] },
   // an old village taken over: two crooked clusters and one house apart, a well on the open side, cattle and hay
-  village: { h: [[-6, -6], [-8.5, -3.5], [6, -7], [8.5, -5], [-9, 6]], s: [-3, -8], t: [9, 3], d: [['well', -7, 1.5], ['cow', -9, 1], ['buffalo', 7, -1], ['cow2', 8.5, -0.5], ['haystack', -10.5, -6], ['haystack', 3.5, -8.5], ['woodpile', -7, 8], ['pots', -5, -3.5], ['pots', 5, -5]] },
+  village: { h: [[-6, -6], [-8.5, -3.5], [6, -7], [8.5, -5], [-9, 6]], s: [-3, -8], t: [9, 3], d: [['well', -7, 1.5], ['cow', -9, 1], ['buffalo', 7, -1], ['cow2', 8.5, -0.5], ['haystack', -10.5, -6], ['haystack', 3.5, -8.5], ['woodpile', -7, 8], ['pots', -5, -3.5], ['pots', 5, -5], ['cookplace', -5, 5], ['armsrack', 5, 6]] },
   // a king's camp: a wide straight street of houses that leads to the main house
-  square: { h: [[-7, 2], [7, 2], [-7, 6], [7, 6], [0, -7]], s: [-7, 10], t: [7, 10], d: [['campspears', -4.5, 4], ['campspears', 4.5, 4], ['campspears', -4.5, 8], ['campspears', 4.5, 8], ['campspears', -4.5, 11.5], ['campspears', 4.5, 11.5], ['campfire', -5.5, -2], ['campfire', 5.5, -2]] },
+  square: { tents: 1, lord: 4, mess: 1, h: [[-7, 2], [7, 2], [-7, 6], [7, 6], [0, -7.5]], s: [-7, 10], t: [7, 10], d: [['armsrack', -4.5, 4], ['armsrack', 4.5, 4], ['armsrack', -4.5, 8], ['armsrack', 4.5, 8], ['horseline', -6.5, -4.5], ['haystack', 7, -5], ['cookplace', -5.5, -0.8], ['cookplace', 5.5, -0.8], ['campbales', 0, -5]] },
   // by the water: the stores, bales and carts along the bank, the houses drawn back on both sides
-  river: { turns: 1, h: [[-8, -1], [-8, 2.5], [8, -1], [8, 2.5], [-8, 6]], s: [0, -7.5], t: [9, -7], d: [['campbales', -5.5, -8], ['campbales', -3.5, -8], ['campbales', 3.5, -8], ['campbales', 5.5, -8], ['cart', -7, -6], ['cart', 4.5, -5], ['woodpile', -3.5, -5.5], ['campfire', 5.5, 3]] },
+  river: { turns: 1, h: [[-8, -1], [-8, 2.5], [8, -1], [8, 2.5], [-8, 6]], s: [0, -7.5], t: [9, -7], d: [['campbales', -5.5, -8], ['campbales', -3.5, -8], ['campbales', 3.5, -8], ['campbales', 5.5, -8], ['cart', -7, -6], ['cart', 4.5, -5], ['cookplace', -5.5, 1], ['woodpile', 5.5, 3], ['armsrack', -5, 6], ['armsrack', 5, 6]] },
 };
 const RIDERS = new Set(['mughal', 'timurid', 'ghurid', 'lodi', 'seleucid', 'macedon', 'bijapur', 'ahmadnagar', 'gujarat', 'hyderabad', 'bahmani', 'malwa']); // armies that come from far and live in tents
+const WHITE = new Set([...RIDERS]), PITCHED = new Set(['horseline', 'cookplace', 'armsrack']); // white canvas for the armies from far, ochre for the rest; these pictures come in both
 // Which camp stands in a battle: what the land round it and the enemy allow, and of those one by the battle's name, so that it is always the same one. Gives [name, how often it is turned a quarter].
 function choose(g, K, c) {
   if (K.camp?.layout) return [K.camp.layout, 0];
@@ -43,9 +45,10 @@ function lay(g, K, hall) {
   const [name, turn] = choose(g, K, hall), L = LAYOUTS[name], dress = [];
   const at = ([x, y]) => { for (let q = 0; q < turn; q++) [x, y] = [-y, x]; if (Math.abs(x) < 6 && y > 3 && y < 12) y = -y; return { x: hall.x + x, y: hall.y + y }; }; // the way out of the door stays free
   const put1 = (type, p) => { const q = at(p), s = BUILDINGS[type].size; const b = raise(g, type, 1, q.x - s / 2, q.y - s / 2); if (b) b.base = 1; return b; };
-  for (const p of L.h) { const b = put1('house', p); if (b && L.tents) b.pitched = 1; }
+  const cloth = WHITE.has(g.mission?.flags?.[1]) ? '_white' : '_ochre';
+  L.h.forEach((p, k) => { const b = put1('house', p); if (b && L.tents) b.pitched = (k === L.lord ? 'tentlord' : k === L.mess ? 'tentmess' : k % 2 ? 'tentsmall2' : 'tentsmall') + cloth; });
   put1('storehouse', L.s); put1('tower', L.t);
-  for (const [what, x, y] of L.d) { const q = at([x, y]); if (g.map.inside(Math.floor(q.x), Math.floor(q.y)) && g.map.passable(Math.floor(q.x), Math.floor(q.y))) dress.push([what, Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]); }
+  for (const [what, x, y] of L.d) { const q = at([x, y]); if (g.map.inside(Math.floor(q.x), Math.floor(q.y)) && g.map.passable(Math.floor(q.x), Math.floor(q.y))) dress.push([PITCHED.has(what) ? what + cloth : what, Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]); }
   return { name, dress };
 }
 const ping = (g, at) => g.events.push({ type: 'land', x: at.x, y: at.y });
