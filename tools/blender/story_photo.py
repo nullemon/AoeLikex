@@ -71,8 +71,14 @@ def fbm(x, y, f, n=5, z=0., gain=.5):
 def inside(x, y):
     """Metres from the edge of the rock, positive on top."""
     a = 3.4 + 1.5 * (fbm(x, y, .16, 3, 4.) - .5) * 2 - x; b = 4.2 + .42 * np.maximum(-x - 4.5, 0) + 2.6 * (fbm(x, y, .13, 3, 9.) - .5) - y; return smin(a, b, 1.5)
+HILLS = [(-105, -58, 46, 20), (-128, 62, 52, 25), (-215, -8, 80, 19), (-330, 150, 120, 60), (-360, -170, 130, 66), (-560, 30, 190, 66), (-900, -330, 260, 170), (-980, 330, 280, 190), (-1350, 20, 380, 185)]      # x, y, radius, height over the rock
+def hills(x, y):
+    """The hills on both sides of the pass: steep, rounded, close together. Their form after the photographs, their places are ours."""
+    x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); wx, wy = x + 40 * (fbm(x, y, .011, 4, 1.) - .5), y + 40 * (fbm(x, y, .011, 4, 6.) - .5); z = 0 * x
+    for cx, cy, rad, h in HILLS: d2 = ((wx - cx) / rad) ** 2 + ((wy - cy) / rad) ** 2; z = -smin(-z, -(h * (1.10 * np.exp(-.95 * d2) - .10)), 6.)
+    q = 1 - np.abs(2 * fbm(x, y, .020, 5, 3.) - 1); return z + np.clip(z, 0, 30) / 30 * (9 * (q - .75) + 3 * (fbm(x, y, .08, 4, 2.) - .5))
 def land(x, y, fine=True):
-    x, y = np.asarray(x, float), np.asarray(y, float); s = inside(x, y); back = np.maximum(-x - 13, 0); top = TOP + 13 * (1 - np.exp(-back / 55)) * (.55 + .9 * fbm(x, y, .03, 5, 2.)) + .5 * (fbm(x, y, .10, 3) - .5) * np.clip(np.hypot(x, y) / 5, 0, 1)
+    x, y = np.asarray(x, float), np.asarray(y, float); s = inside(x, y); top = TOP + hills(x, y) * soft((-x - 9) / 26) + .5 * (fbm(x, y, .10, 3) - .5) * np.clip(np.hypot(x, y) / 5, 0, 1)
     d = np.maximum(-s, 0); fall = 9. * soft(d / 4.5) + np.maximum(d - 4., 0) * .52 + 6 * (fbm(x, y, .035, 5, 5.) - .5) * np.clip(d / 14, 0, 1); z = top - fall; low = 1.6 * fbm(x, y, .012, 3) ; z = -smin(-z, -low, 6.)
     if fine: z = z + blocks(x, y, s)
     return z
@@ -90,8 +96,8 @@ def blocks(x, y, s):
 def rock_mat():
     """The rock of the pass: bright yellow where it breaks, brown and grey where it has lain in the sun, yellow sand in every hollow."""
     n = Mat('rock'); p = n.node('NewGeometry', out=0); g = n.node('NewGeometry').node; nz = n.node('SeparateXYZ', g.outputs['True Normal']).node.outputs[2]; a, b, c = n.noise(p, .55, 6, .62), n.noise(p, 4.5, 7, .66), n.noise(p, 42., 5, .65); s = n.noise(n.v('MULTIPLY', p, (.6, .6, 9.)), 1.3, 5, .6, .4)
-    base = n.mix(n.map(s, .36, .64), '#a97a30', '#c79a48'); base = n.mix(n.map(b, .44, .66, 0, .85), base, '#7d5f3a'); base = n.mix(n.f('MULTIPLY', n.map(a, .46, .62), n.map(c, .35, .6, .3, .9)), base, '#6a5a48'); base = n.mix(n.map(n.f('ABSOLUTE', n.f('SUBTRACT', b, .5)), 0, .018, .75, 0), base, '#3d2c1a')
-    sand = n.f('MULTIPLY', n.map(nz, .90, .985), n.map(n.f('ADD', n.f('MULTIPLY', a, .6), n.f('MULTIPLY', b, .4)), .40, .54)); base = n.mix(sand, base, n.mix(n.map(c, .4, .7), '#cfa552', '#a9803e')); k = n.node('TexVoronoi', Vector=p, Scale=30.); h = n.f('ADD', n.f('MULTIPLY', b, .10), n.f('ADD', n.f('MULTIPLY', s, .035), n.f('ADD', n.f('MULTIPLY', c, .014), n.f('MULTIPLY', n.map(k, 0, .45, 1, 0), n.f('MULTIPLY', sand, .006)))))
+    base = n.mix(n.map(s, .36, .64), '#6f5c42', '#927b56'); base = n.mix(n.map(b, .44, .66, 0, .85), base, '#5a4c3a'); base = n.mix(n.f('MULTIPLY', n.map(a, .46, .62), n.map(c, .35, .6, .3, .9)), base, '#7c7364'); base = n.mix(n.map(n.f('ABSOLUTE', n.f('SUBTRACT', b, .5)), 0, .018, .75, 0), base, '#3d2c1a')
+    sand = n.f('MULTIPLY', n.map(nz, .90, .985), n.map(n.f('ADD', n.f('MULTIPLY', a, .6), n.f('MULTIPLY', b, .4)), .40, .54)); base = n.mix(n.map(n.noise(p, 1.7, 5, .7), .60, .70, 0, .7), base, '#b58a38'); base = n.mix(n.f('MULTIPLY', sand, .85), base, n.mix(n.map(c, .4, .7), '#b8913f', '#8f7138')); k = n.node('TexVoronoi', Vector=p, Scale=30.); h = n.f('ADD', n.f('MULTIPLY', b, .10), n.f('ADD', n.f('MULTIPLY', s, .035), n.f('ADD', n.f('MULTIPLY', c, .014), n.f('MULTIPLY', n.map(k, 0, .45, 1, 0), n.f('MULTIPLY', sand, .006)))))
     return n.set(Base_Color=base, Roughness=.94, Specular_IOR_Level=.18, Normal=n.bump(h, 1., 1.))
 
 
@@ -104,7 +110,7 @@ def rocks(m, fine=.05):
 def plain_mat():
     """Hill side above, fields before the rain below: stubble, ploughed earth, dry grass, banks between them."""
     n = Mat('plain'); p = n.node('NewGeometry', out=0); z = n.node('SeparateXYZ', p).node.outputs[2]; a, b, c = n.noise(p, .004, 5, .6), n.noise(p, .05, 6, .65), n.noise(p, .9, 5, .65); w = n.v('ADD', p, n.v('SCALE', n.noise(p, .006, 2, out=1), 60.)); v = n.N.new('ShaderNodeTexVoronoi'); n.put(n.v('MULTIPLY', w, (1., 1.7, 0.)), v.inputs['Vector']); v.inputs['Scale'].default_value = .011; e = n.N.new('ShaderNodeTexVoronoi'); e.feature = 'DISTANCE_TO_EDGE'; n.put(n.v('MULTIPLY', w, (1., 1.7, 0.)), e.inputs['Vector']); e.inputs['Scale'].default_value = .011; q = n.node('SeparateXYZ', v.outputs['Color']).node.outputs
-    f = n.mix(n.map(q[0], .2, .8), '#a98c56', '#7f6a42'); f = n.mix(n.map(q[1], .70, .74), f, '#8d8a4e'); f = n.mix(n.map(q[2], .76, .80), f, '#c0a264'); f = n.mix(n.map(b, .4, .7, 0, .5), f, '#8b7146'); f = n.mix(n.map(e.outputs[0], .0, .05, .8, 0), f, '#5c5a34'); hill = n.mix(n.map(b, .38, .62), '#9a7c46', '#6d5a3a'); hill = n.mix(n.map(c, .50, .66, 0, .85), hill, '#4b4a2a'); return n.set(Base_Color=n.mix(n.map(z, 4., 14.), f, hill), Roughness=1., Specular_IOR_Level=.1, Normal=n.bump(n.f('ADD', n.f('MULTIPLY', b, 1.2), n.f('MULTIPLY', c, .25)), 1., .8))
+    f = n.mix(n.map(q[0], .2, .8), '#94804f', '#6f6540'); f = n.mix(n.map(q[1], .70, .74), f, '#6f7440'); f = n.mix(n.map(q[2], .76, .80), f, '#a8935c'); f = n.mix(n.map(b, .4, .7, 0, .6), f, '#66603c'); f = n.mix(n.map(e.outputs[0], .0, .05, .9, 0), f, '#43482a'); hill = n.mix(n.map(b, .38, .62), '#84704a', '#5c5338'); hill = n.mix(n.map(c, .50, .66, 0, .85), hill, '#4b4a2a'); return n.set(Base_Color=n.mix(n.map(z, 4., 14.), f, hill), Roughness=1., Specular_IOR_Level=.1, Normal=n.bump(n.f('ADD', n.f('MULTIPLY', b, 1.2), n.f('MULTIPLY', c, .25)), 1., .8))
 
 
 def boulders(m, spots, seed=4):
@@ -140,13 +146,33 @@ def dust_cards(eye, spots, tint=(.93, .78, .58), glow=.55):
         P = [(x + t[0] * w * (a_ - .5), y + t[1] * w * (a_ - .5), h * b_ - 1) for a_, b_ in ((0, 0), (1, 0), (1, 1), (0, 1))]; o = flat_mesh('dust', P, [(0, 1, 2, 3)], n.m, dict(at=[(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)])); o.visible_shadow = False
 
 
+class Forest:
+    """Many small trees at once: dhok and thorn trees as they stand on the hills before the rain, half bare, olive and brown. Each tree is one small face of a hidden sheet, on which Blender sets the tree."""
+    def __init__(s, seed=3, kinds=7):
+        s.g = np.random.RandomState(seed); s.P = [[] for _ in range(kinds)]; n = Mat('dhok'); c = n.col('c'); t = n.node('BsdfTranslucent', n.v('SCALE', c, 1.3)); n.set(Base_Color=c, Roughness=.8, Specular_IOR_Level=.15); x = n.N.new('ShaderNodeMixShader'); x.inputs[0].default_value = .3; n.L.new(n.b.outputs[0], x.inputs[1]); n.L.new(t, x.inputs[2]); n.L.new(x.outputs[0], n.o.inputs[0]); s.m = n.m; s.k = [s.tree(np.random.RandomState(seed * 10 + k), k) for k in range(kinds)]
+    def tree(s, g, k):      # one unit high
+        P, F, C, o = [], [], [], 0; pal = [('#5f6638', '#6f7040', '#555a34'), ('#7a6f45', '#6b6640', '#857650'), ('#4d5a30', '#5e6a3a', '#69703e')][k % 3]
+        def tube(c, r): nonlocal o; v, f = OA.tube(c, r, 5); P.append(v); F.append(f + o); C.append(np.repeat(lin3('#4a3d30')[None], len(v), 0)); o += len(v)
+        tips = []
+        for i in range(g.randint(2, 5)):
+            a, w = g.uniform(0, 6.28), g.uniform(.10, .32); e = V3(math.cos(a) * w, math.sin(a) * w, g.uniform(.55, .85)); tube([(0, 0, -.05), e * [.35, .35, .45], e], [.030, .020, .008]); tips.append(e)
+            for _ in range(4): q = e + g.normal(size=3) * [.16, .16, .10]; tube([e * .8, q], [.010, .004]); tips.append(q)
+        n = 1500; T = np.array(tips); c0 = T[g.randint(len(T), size=n)] + g.normal(size=(n, 3)) * [.09, .09, .065]; u = g.normal(size=(n, 3)); u /= np.linalg.norm(u, axis=1, keepdims=True); v = np.cross(u, g.normal(size=(n, 3))); v /= np.linalg.norm(v, axis=1, keepdims=True); z = g.uniform(.011, .026, n)[:, None]; L = np.stack([c0 - u * z, c0 - v * z * .6, c0 + u * z, c0 + v * z * .6], 1).reshape(-1, 3); P.append(L); F.append(np.arange(4 * n).reshape(-1, 4) + o); C.append(np.repeat(np.array([lin3(q) for q in pal])[g.randint(3, size=n)] * g.uniform(.6, 1.25, (n, 1)), 4, 0)); return flat_mesh('dhok%d' % k, np.concatenate(P), np.concatenate(F), s.m, cols=dict(c=np.concatenate(C)), smooth=False)
+    def add(s, x, y, z, h):
+        for i in range(len(x)): s.P[s.g.randint(len(s.P))].append((x[i], y[i], z[i], h[i], s.g.uniform(0, 6.28)))
+    def done(s):
+        for o, L in zip(s.k, s.P):
+            if not L: continue
+            x, y, z, h, a = np.array(L).T; V = np.stack([np.stack([x + .5 * h * (c * np.cos(a) - d * np.sin(a)), y + .5 * h * (c * np.sin(a) + d * np.cos(a)), z], 1) for c, d in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1).reshape(-1, 3); p = flat_mesh('grove', V, np.arange(len(V)).reshape(-1, 4), s.m); o.parent = p; p.instance_type = 'FACES'; p.use_instance_faces_scale = True; p.instance_faces_scale = 1.; p.show_instancer_for_render = p.show_instancer_for_viewport = False
+
+
 def river(P, wide=34.):
     c = spline(P, 14); d = np.gradient(c, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); k = np.stack([-d[:, 1], d[:, 0]], 1); w = wide * (.7 + .5 * speck(np.c_[c, 0 * c[:, :1]], .006))[:, None]; V = np.concatenate([np.c_[c - k * w / 2, 0 * c[:, :1] + 3.0], np.c_[c + k * w / 2, 0 * c[:, :1] + 3.0]]); m = len(c); n = Mat('water'); p = n.node('NewGeometry', out=0); n.set(Base_Color='#4f5a48', Roughness=.12, Normal=n.bump(n.noise(n.v('MULTIPLY', p, (.3, 1., 1.)), .5, 4), .08, 1.)); flat_mesh('river', V, [(i, i + 1, i + m + 1, i + m) for i in range(m - 1)], n.m)
 
 
 # ------------------------------------------------------------------ Haldighati, first picture
-SUN = (25., 14.)
-CAMS = dict(a=((4.6, -6.7, 1.70), (.75, .3, 2.05), 46, 8.0), b=((-6.2, -5.4, 3.1), (2.3, 2.0, 1.95), 38, 8.2), c=((7.0, -3.4, 1.0), (-.35, 1.0, 2.15), 48, 7.7))      # eye, aim, lens, focus: heights over the rock at the origin
+SUN = (40., 13.)      # early morning. He looks east-south-east here (ours; nobody tells which way he stood), so the sun of June stands to his left
+CAMS = dict(a=((4.6, -6.7, 1.70), (.75, .3, 2.05), 46, 8.0), b=((-6.2, -5.4, 3.1), (2.3, 2.0, 1.95), 38, 8.2), c=((7.4, -3.5, 1.05), (-.2, .55, 1.72), 50, 7.9))      # eye, aim, lens, focus: heights over the rock at the origin
 
 
 HERO = 4
@@ -160,23 +186,25 @@ def hero_body(h, z0, M):
         if top: keep.append(((n, V_, F[V_[F][:, :, 2].max(1) < top], W_, q, c), k))
     m.parts, m.skins = [a for a, _ in keep], [b for _, b in keep]; b = portrait.Bust('pratap', M=move((-.02, 0, 1.545 - .905 * m.size + z0)) @ about((0, 0, .95), rot('y', -1)), turn=-14, nod=1, tilt=0, gaze=(1, -.10, -.05), hands=HANDS, detail=int(os.environ.get('FINE', 1))); T = OA.Things(); OA.spear(T, 'l', 3.05, None, 1.35)
     for q, V_ in zip(T.static(), T.at({'l': b.fist[-1]})): flat_mesh('lance', V_, q['F'], M[q['mat']], dict(rest=q['rest']), dict(c=q['col']))
-def haldighati_1(v='a'):
+def haldighati_1(v='c'):
     """Early morning on the rock above the pass. Maharana Pratap looks over the plain at the camp of Man Singh; behind him wait his riders and the Afghans of Hakim Khan Sur."""
     import bpy
-    z0 = float(land(0., 0.)); eye, aim, lens, foc = CAMS[v]; eye, aim = V3(*eye) + [0, 0, z0], V3(*aim) + [0, 0, z0]; s, cam = scene(sun=SUN, exposure=float(os.environ.get('EXPOSURE', -.55)), clouds=.8, cloudseed=5., power=24.); cam.data.lens = lens; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.; cam.data.dof.focus_distance = foc; from mathutils import Matrix; cam.matrix_world = Matrix(look(eye, aim).tolist())
+    z0 = float(land(0., 0.)); OF.H = W * 36 // 41 if v == 'c' else W * 9 // 16; eye, aim, lens, foc = CAMS[v]; eye, aim = V3(*eye) + [0, 0, z0], V3(*aim) + [0, 0, z0]; s, cam = scene(sun=SUN, exposure=float(os.environ.get('EXPOSURE', -.55)), clouds=1.4, cloudseed=9., power=26.); cam.data.lens = lens; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.; cam.data.dof.focus_distance = foc; from mathutils import Matrix; cam.matrix_world = Matrix(look(eye, aim).tolist())
     OF.height = LA.height = lambda x, y: land(x, y); M = LA.stuffs(); m = rock_mat(); rocks(m, float(os.environ.get('STEP', .06))); boulders(m, [(2.6, 2.6, .55), (-1.9, -3.2, .40), (3.0, -2.6, .34), (-6.5, -2.8, .7), (-3.2, 5.3, .75), (1.2, 3.9, .35), (-9.5, 7., 1.1), (-12, -3.5, 1.3)])
     # the Maharana (his head, coat and armour come from portrait.py when it is there)
     P = Party(M); h = Waiting(HERO, coat=('#8d929b', '#33353b'), neck=5, head=-6, turn=-5, look=-8, cell=.011, fine=.008, lance=False); white, red = lin3('#d9d2c2'), lin3('#9c2318'); h.man.parts = [(n, V_, F, W_, q, c * (red if n in ('turban', 'tail', 'sash0', 'sash1') else white) / c.mean(0) if n in ('turban', 'tail', 'sash0', 'sash1', 'coat_', 'tunic', 'legs') else c) for n, V_, F, W_, q, c in h.man.parts]; hero_body(h, z0, M); dapple(h.p[0]); i = P.add(h, 'hero'); P.set(i, 0, 0, z0, first=True)
     g = np.random.RandomState(12); ids = [P.add(Waiting(sd, neck=g.uniform(-4, 5), turn=g.uniform(-12, 12), look=g.uniform(-15, 15), lance=sd % 4 != 1, cell=.018), 'rider%d' % sd) for sd in (0, 1, 2, 5, 6, 7)]; used = set()
     for x, y, k in ((-3.3, 1.5, 0), (-4.4, -1.6, 1), (-5.6, 3.2, 2), (-6.6, .4, 3), (-7.4, -2.2, 4), (-8.0, 5.2, 5), (-8.9, 2.3, 1), (-9.6, -.4, 2), (-10.8, 4.2, 0), (-11.6, 1.2, 4), (-12.4, 6.9, 3), (-13.0, -2.2, 5), (-14.2, 3.6, 2), (-15.6, .8, 0), (-16.4, 5.8, 1), (-17.9, 2.6, 5)): P.set(ids[k], x, y, float(land(x, y)) - .02, g.uniform(-14, 14), g.uniform(.96, 1.04), first=k not in used); used.add(k)
     # the sun flag of Mewar behind him
-    art = sun_flag(os.path.join(tempfile.mkdtemp(), 'sun.png'), (2.3, 1.5)); f = Flag(foot=(-3.75, 2.35, float(land(-3.75, 2.35))), top=4.5, long=2.3, high=1.5, wind=OC.Wind((-4.6, 1.6, 0), .4, 2), seed=4, nu=61, nv=39); f.run(1, 3.); b = Banner(f, art); b.to(0)
+    art = sun_flag(os.path.join(tempfile.mkdtemp(), 'sun.png'), (2.3, 1.5)); f = Flag(foot=(-3.75, 2.35, float(land(-3.75, 2.35))), top=4.5, long=2.3, high=1.5, wind=OC.Wind((-4.6, 1.6, 0), .4, 2), seed=4, nu=61, nv=39); f.run(1, 3.); b = Banner(f, art); b.to(0); b.o.o.data.materials[0] = LA.flag_plain('mewarflag', '#8e2a20', '#b98328')
     # dry grass in the cracks, thorn trees on the slopes
     spots = []
     while len(spots) < 520:
         x, y = g.uniform(-16, 5), g.uniform(-6, 9)
         if math.hypot(x, y) > 1. and inside(x, y) > -1.5 and speck(np.array([[x, y, 3.]]), .8)[0] > .52: spots.append((x, y, g.uniform(.6, 1.2)))
-    Grass(spots, OF.WIND, tall=.30).to(0); G = LA.Grove(); [G.put('khejri' if g.rand() < .7 else 'neem', x, y, g.uniform(.7, 1.2), g.uniform(0, 6), g.randint(9)) for x, y in [(-19, 9), (-24, 3), (-27, 12), (-22, -6), (-31, 6), (-17, 15)] + [(g.uniform(-90, 60), g.uniform(24, 90)) for _ in range(34)]]; [G.put('bush', *(lambda q: (q[0], q[1]))((g.uniform(-60, 40), g.uniform(12, 70))), g.uniform(1, 2.2), g.uniform(0, 6), g.randint(9)) for _ in range(90)]
+    Grass(spots, OF.WIND, tall=.30).to(0); G = LA.Grove(); [G.put('khejri' if g.rand() < .7 else 'neem', x, y, g.uniform(.7, 1.2), g.uniform(0, 6), g.randint(9)) for x, y in [(-19, 9), (-24, 3), (-27, 12), (-22, -6), (-31, 6), (-17, 15)] + [(x, y) for x, y in zip(g.uniform(-110, -26, 70), g.uniform(-60, 70, 70)) if abs(y - 2) > 5 + .06 * abs(x)]]; [G.put('bush', *(lambda q: (q[0], q[1]))((g.uniform(-80, -20), g.uniform(-40, 46))), g.uniform(1, 2.2), g.uniform(0, 6), g.randint(9)) for _ in range(90)]
+    T = Forest(); n_ = 26000; u, w_ = -g.uniform(100, 1500, n_), g.uniform(-1, 1, n_); w_ = w_ * (70 - .55 * u); z = land(u, w_, False); ok = g.rand(n_) < soft((fbm(u, w_, .03, 4, 8.) - .34) / .22) * .9 * np.clip(-u / 500 + .35, 0, 1); T.add(u[ok], w_[ok], z[ok] - .3, g.uniform(3.5, 8., ok.sum())); T.done(); print('far trees', ok.sum())
+    if v == 'c': LA.haze(SUN, far=1500., low=150., deep=9., strength=.34, eye=float(eye[2]), clear=9.); return s      # the plain lies behind the eye
     for _ in range(300): r, a = g.uniform(260, 1700), g.uniform(-.7, 2.6); G.put(('neem', 'khejri')[g.randint(2)], r * math.cos(a), r * math.sin(a), g.uniform(.9, 1.5), g.uniform(0, 6), g.randint(9))
     # the plain: the Banas, the camp of Man Singh, his army drawn up in blocks
     river([(1500, -300), (1050, 180), (760, 520), (420, 760), (60, 860), (-320, 1040), (-900, 1180), (-1700, 1500)]); C = Crowd(3)
@@ -200,7 +228,7 @@ def shot(name, v):
     if os.environ.get('SKETCH'):
         import sketch
         bpy.context.view_layer.update(); D = sketch.gather(); z0 = float(land(0., 0.)); up = V3(0, 0, z0)
-        for q in A_[3:] or [v]: e, a, l, _ = CAMS[q]; sketch.scene(os.environ['SKETCH'].replace('@', q), cam=look(V3(*e) + up, V3(*a) + up), lens=l, sun=SUN, W=W, H=H, far=2600., data=D, aim=(0, 0, z0 + 1.5))
+        for q in A_[3:] or [v]: e, a, l, _ = CAMS[q]; sketch.scene(os.environ['SKETCH'].replace('@', q), cam=look(V3(*e) + up, V3(*a) + up), lens=l, sun=SUN, W=W, H=OF.H, far=1500., data=D, aim=(0, 0, z0 + 1.5))
         return
     if t: g_, i = t.split(':'); a, b = map(int, g_.split('x')); i = int(i); r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = (i % a) / a, (i % a + 1) / a, (i // a) / b, (i // a + 1) / b; f += '_%s-%d' % (g_, i)
     f += '.png'; r.filepath = f + '.part.png'; shoot(f); import resource; print('picture', f, 'memory, MB:', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)

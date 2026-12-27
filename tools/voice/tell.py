@@ -83,7 +83,7 @@ SMALL = dict(a='ɐ', an='an', the='ðə', to='tə', of='əv', his='hɪz', her='h
 US = dict(lived='lˈɪvd', tales='tˈAlz', her='hɜɹ', there='ðɛɹ', their='ðɛɹ', war='wˈɔɹ', source='sˈɔɹs', today='tədˈA', faster='fˈæstəɹ', oldest='ˈOldəst', miners='mˈInəɹz', envoys='ˈɑnvˌYz', but='bʌt', an='ən', have='hæv', has='hæz', that='ðæt', been='bɪn', rider='ɹˈIddəɹ', riders='ɹˈIddəɹz', saltpetre='sˌɔltpˈitəɹ'); US['for'] = 'fɔɹ'
 SMALL['for'] = SMALL.pop('for_'); SMALL['and'] = SMALL.pop('and_')
 # words with two readings, and single places that a listener misheard: sentence with these words, sounds in it, better sounds
-MEND = [('horses, bows', 'bˈWz', 'bˈOz'), ('spear and bow', 'bˈW', 'bˈO'), ('too close', 'klˈOz', 'klˈOs'), ('close behind', 'klˈOz', 'klˈOs'), ('cannon are close', 'klˈOz', 'klˈOs'), ('be read to say', 'ɹˈid', 'ɹˈɛd'), ('of his name read', 'ɹˈid', 'ɹˈɛd'), ('had read in', 'ɹˈid', 'ɹˈɛd'), ('still be read', 'ɹˈid', 'ɹˈɛd'), ('used to ', 'jˈuzd', 'jˈust')]
+MEND = [('read the Dutch', 'ɹˈid', 'ɹˈɛd'), ('in close battle', 'klˈOz', 'klˈOs'), ('horses, bows', 'bˈWz', 'bˈOz'), ('spear and bow', 'bˈW', 'bˈO'), ('too close', 'klˈOz', 'klˈOs'), ('close behind', 'klˈOz', 'klˈOs'), ('cannon are close', 'klˈOz', 'klˈOs'), ('cannon were close', 'klˈOz', 'klˈOs'), ('be read to say', 'ɹˈid', 'ɹˈɛd'), ('of his name read', 'ɹˈid', 'ɹˈɛd'), ('had read in', 'ɹˈid', 'ɹˈɛd'), ('still be read', 'ɹˈid', 'ɹˈɛd'), ('used to ', 'jˈuzd', 'jˈust')]
 VOICED = 'bdɡvðzʒʤmnŋlɹwjəɪʊaeiouɑɔɛʌɒɜːAIOQWYᵊ'
 
 

@@ -156,58 +156,238 @@
   "key": "2844d954738f"
  },
  "alaboi_story": {
-  "s": 37.03,
+  "s": 39.72,
   "at": [
    0.04,
-   4.88,
-   9.44,
-   14.98,
-   20.76,
-   23.82,
-   30.49,
-   33.81
+   4.73,
+   10.54,
+   16.88,
+   22.61,
+   25.9,
+   32.9,
+   36.16
   ],
   "say": [
-   "The king is far away, and he has lost patience.",
-   "He has sent you women's clothes and a handful of axes.",
-   "Fight in the open, says his message, or wear the one and feel the other.",
-   "You are Lachit, and you know what the horsemen of Amber can do on a plain.",
-   "But you cannot disobey him.",
-   "So today your men will fight at Alaboi, on ground that Ram Singh would have chosen.",
-   "A few hours are left to dig.",
-   "Think of the trenches, and of the road back."
+   "The king was far away, and he had lost patience.",
+   "He sent Lachit Borphukan women's clothes and a handful of axes.",
+   "\"Fight in the open,\" said his message, \"or the clothes are for you, and so are the axes.\"",
+   "Lachit Borphukan knew what the horsemen of Amber could do on a plain.",
+   "But he could not disobey the king.",
+   "So that day his men had to fight at Alaboi, on ground that Raja Ram Singh would have chosen.",
+   "A few hours were left to dig.",
+   "Everything now hung on the trenches, and on the road back."
   ],
-  "key": "814c651e8ae8"
+  "key": "137a12c07cf3"
  },
  "alaboi_truth": {
-  "s": 55.76,
+  "s": 57.07,
   "at": [
    0.04,
-   3.29,
-   5.31,
-   12.85,
-   20.97,
-   26.33,
-   35.04,
-   38.5,
-   41.79,
-   46.33,
-   51.3
+   2.91,
+   6.74,
+   16.79,
+   24.92,
+   29.7,
+   37.37,
+   40.77,
+   43.96,
+   49.01,
+   53.54
   ],
   "say": [
    "What happened at Alaboi.",
-   "it began well.",
-   "The Ahoms stopped the first Mughal force at their trenches and captured its commander, Mir Nawab.",
-   "Then Ram Singh, angry because he had been deceived about their numbers, let loose his Rajput horsemen.",
+   "the first lines of the Ahoms were broken.",
+   "Then Lachit Borphukan ordered his men to dig trenches, and there they stopped the first Mughal force and captured its commander, Mir Nawab.",
+   "Then Raja Ram Singh, angry because he had been deceived about their numbers, let loose his Rajput horsemen.",
    "Ten thousand Ahom soldiers are reported dead.",
    "Assamese chronicles tell of Madanavati, a woman in a man's armour, who led the first charge and was shot.",
    "Persian writers do not mention her.",
    "Yet Guwahati did not fall.",
-   "Ram Singh offered three hundred thousand rupees for it.",
+   "Raja Ram Singh offered three hundred thousand rupees for it.",
    "Months later most of the captains were ready to give it up.",
    "The minister Atan Burhagohain talked them out of it."
   ],
-  "key": "6b835f30237a"
+  "key": "53ada5026cf7"
+ },
+ "annagudi_story": {
+  "s": 75.33,
+  "at": [
+   0.04,
+   4.66,
+   14.03,
+   20.33,
+   28.63,
+   34.53,
+   39.16,
+   44.54,
+   52.97,
+   59.8,
+   63.15,
+   66.99,
+   71.43
+  ],
+  "say": [
+   "By the winter of seventeen eighty-one the war had turned.",
+   "Sir Eyre Coote had beaten Nawab Haidar Ali at Porto Novo and at Sholinghur, and the harbour of Nagapattinam was lost.",
+   "The Nawab sent Tipu Sultan south to win back the rice country of Thanjavur.",
+   "There, on the plain near the river Kollidam, camped Colonel John Braithwaite with about two thousand men and ten guns.",
+   "His own spies were in the Nawab's pay, and told him that no enemy was near.",
+   "A rich man of the country warned him, and was not believed.",
+   "Tipu Sultan came by long marches with horse, foot and guns.",
+   "Beside him marched some four hundred Europeans under Monsieur Lally, a French officer who had served Mysore for years.",
+   "When the colonel understood, he formed a square and began to move towards the nearest strong walls.",
+   "A square that walks can be stopped.",
+   "A square that stands still burns its powder.",
+   "Hold it, wear it down, and then send in the bayonets.",
+   "And when it breaks, spare every man who lays down his arms."
+  ],
+  "key": "566074d4b8c5"
+ },
+ "annagudi_truth": {
+  "s": 101.7,
+  "at": [
+   0.04,
+   5.88,
+   10.34,
+   15.45,
+   22.7,
+   29.54,
+   36.72,
+   42.4,
+   51.68,
+   60.15,
+   64.82,
+   68.93,
+   79.91,
+   85.24,
+   94.45
+  ],
+  "say": [
+   "What happened on seventeen and the eighteenth of February seventeen eighty-two.",
+   "Colonel Braithwaite's men had been two days without food.",
+   "His square fought for twenty-six hours, by the Company's own account.",
+   "Tipu Sultan's horsemen rode at it again and again and could not break it, while his guns wore it down.",
+   "The colonel tried to reach safety, and was a mile from strong walls when his men could do no more.",
+   "At last Monsieur Lally led his Europeans in with the bayonet, and the tired sepoys gave way.",
+   "The horsemen began to kill, and Monsieur Lally rode in among them to stop it.",
+   "A Company book of seventeen eighty-eight, no friend of Mysore, says that Tipu Sultan treated the prisoners \"with great humanity\".",
+   "It did not last: in his father's camp they were put in irons, and they came home only at the peace of seventeen eighty-four.",
+   "The victory gave the rice country back to Mysore for a while.",
+   "For its people these were the worst years in memory.",
+   "The Nawab's army took cattle and grain and burnt the crops, and the harvests fell so low that the time is still called the Hyderakalam, Haidar's time.",
+   "In March a French force landed, and Tipu Sultan marched to meet it.",
+   "Nawab Haidar Ali died in his camp near Chittoor on the seventh of December seventeen eighty-two, of a growth on his back.",
+   "His ministers hid his death until Tipu Sultan, who was fighting on the western coast, had reached the army."
+  ],
+  "key": "372153d51a32"
+ },
+ "arakere_story": {
+  "s": 71.46,
+  "at": [
+   0.04,
+   7.0,
+   15.55,
+   23.24,
+   26.92,
+   29.6,
+   38.88,
+   46.52,
+   49.83,
+   57.05,
+   60.33,
+   66.08,
+   69.46
+  ],
+  "say": [
+   "In March seventeen ninety-one the Governor-General himself, Lord Cornwallis, stormed Bangalore.",
+   "In May he marched on Srirangapatna, the island capital in the river Kaveri, with a long train of siege guns.",
+   "A second Company army was climbing from the western coast, and two Maratha armies were coming from the north.",
+   "Tipu Sultan could not beat them all.",
+   "But an army must eat.",
+   "He had the country along the road emptied: the grain carried into the forts, the people sent away with their herds, the fodder burnt.",
+   "And his horsemen caught nearly every messenger, so that Lord Cornwallis did not know how near his allies were.",
+   "The Company camped at Arakere.",
+   "A few miles above it, between the river and a rugged hill, the Sultan placed his army on the heights.",
+   "The hill cannot be held for ever.",
+   "Hold it while the guns are hauled off, then fall back under the walls of the fort.",
+   "Let no rider through from the north.",
+   "Hunger will do the rest."
+  ],
+  "key": "d46175ad3ae1"
+ },
+ "arakere_truth": {
+  "s": 123.74,
+  "at": [
+   0.04,
+   3.72,
+   10.85,
+   14.49,
+   18.51,
+   25.77,
+   30.07,
+   36.83,
+   46.4,
+   52.61,
+   56.71,
+   59.73,
+   68.59,
+   76.49,
+   85.28,
+   92.8,
+   100.46,
+   111.88,
+   117.39,
+   119.64
+  ],
+  "say": [
+   "What happened in May seventeen ninety-one.",
+   "Lord Cornwallis tried to come round the Sultan by night, but a thunderstorm scattered his columns.",
+   "They fought in daylight on the fifteenth of May.",
+   "Tipu Sultan had time to change his front.",
+   "His men were pushed from the ridge, stood again, and at last drew back under the guns of Srirangapatna.",
+   "Four of his guns were taken; the rest got away.",
+   "The two sides' books disagree whether the Nizam's horsemen broke him or only got in the way.",
+   "An officer of the Company, who did not praise lightly, wrote that the rocket did the Sultan better service that day than any other weapon.",
+   "The Company lost five or six hundred men; his own loss is not known.",
+   "It was a battle lost and a campaign won.",
+   "The victors had nothing to eat.",
+   "Their soldiers had to drag the guns themselves, there was smallpox in the camp, and the army from the coast could not reach them.",
+   "On the twenty-second of May Lord Cornwallis had his siege guns destroyed, and on the twenty-sixth he marched away.",
+   "That same day the first Maratha riders met him: the Sultan's horsemen had stopped nearly every messenger before.",
+   "The emptied land cost Mysore's own villages dearly, and the allies' horsemen plundered what was left.",
+   "In that year a party of Maratha horse robbed the monastery of Sringeri and killed people there.",
+   "Its head wrote to Tipu Sultan, who sent money and gifts to set the place right; about thirty letters between them, in Kannada, were found in nineteen sixteen.",
+   "The same ruler had pulled down churches on the coast seven years before.",
+   "Both are true.",
+   "Lord Cornwallis came back in the winter, with food for months."
+  ],
+  "key": "7dfa5190c733"
+ },
+ "bareearth_truth": {
+  "s": 42.8,
+  "at": [
+   0.04,
+   3.7,
+   9.33,
+   13.24,
+   19.36,
+   24.62,
+   28.23,
+   32.02,
+   38.59
+  ],
+  "say": [
+   "What happened about four hundred and fifty-five.",
+   "a stone pillar at Bhitari tells it in Samrat Skandagupta's own words.",
+   "The fortune of his family had fallen.",
+   "He spent a night on the bare earth, and then he beat enemies who had grown rich and strong.",
+   "Afterwards he went to his mother, and she had tears of joy in her eyes.",
+   "Who the enemies were nobody can say.",
+   "Some read the name of a people, the Pushyamitras.",
+   "Others read only a word for enemies, and think that he fought his own relatives for the throne.",
+   "Later kings of his house left his name out of their family list."
+  ],
+  "key": "6f5ac8199c32"
  },
  "bayana_story": {
   "s": 39.18,
@@ -369,6 +549,88 @@
   ],
   "key": "6adb69177302"
  },
+ "boundhedge_story": {
+  "s": 75.09,
+  "at": [
+   0.04,
+   5.29,
+   14.89,
+   18.88,
+   33.66,
+   39.53,
+   45.37,
+   52.0,
+   59.78,
+   63.32,
+   66.49,
+   72.16
+  ],
+  "say": [
+   "Lord Cornwallis came back in February seventeen ninety-two.",
+   "He had about twenty thousand of the Company's soldiers, the horsemen of Hyderabad, food for months, and a second army climbing from the coast.",
+   "Tipu Sultan waited before his capital.",
+   "On the northern bank of the Kaveri he had made a camp three to four miles long: a thick hedge, six small forts with guns, a steep hill on the right, and behind it all the river, the island and the walls of Srirangapatna.",
+   "Forty to fifty thousand men stood in it, by the Governor-General's own count.",
+   "On the fifth of February his rocket men filled the evening sky with fire.",
+   "Nobody in the camp thought that an army would attack such a place by night, and without guns.",
+   "On the evening of the sixth the moon was full, and three columns were already walking towards the hedge in silence.",
+   "The outer forts cannot all be held.",
+   "Keep the two forts by the river.",
+   "Keep the river crossings, and bring the guns over to the island before day.",
+   "In the dark, the rockets are the only lamp."
+  ],
+  "key": "f4ab97a71050"
+ },
+ "boundhedge_truth": {
+  "s": 111.31,
+  "at": [
+   0.04,
+   3.28,
+   6.14,
+   9.99,
+   14.63,
+   22.24,
+   27.18,
+   32.43,
+   38.18,
+   43.9,
+   47.41,
+   51.84,
+   64.59,
+   67.6,
+   71.88,
+   77.97,
+   82.42,
+   89.02,
+   95.66,
+   99.41,
+   102.53
+  ],
+  "say": [
+   "What happened that night, and after.",
+   "the battle was lost.",
+   "The columns broke through the hedge about eleven.",
+   "The Sultan had just eaten in his tent by one of the forts.",
+   "He rode for the ford and crossed it only just before the enemy, and he spent the rest of the night on the walls.",
+   "Most of the camp fled; one fort fought on and was stormed.",
+   "Next day his men attacked a lost fort three times and failed.",
+   "In the night he drew back to the island, and thousands of his soldiers went home.",
+   "Among them were the people of Kodagu whom he had carried off seven years before.",
+   "They took their families and walked home.",
+   "On the twenty-third of February he accepted the terms.",
+   "The war was lost: he gave up half his kingdom, promised three crore and thirty lakh rupees, and handed over two of his sons, about ten and about eight years old, as pledges.",
+   "They came back two years later.",
+   "He ruled seven more years and sought help from France.",
+   "In seventeen ninety-nine the Company marched again, this time with Hyderabad alone.",
+   "On the fourth of May its soldiers stormed Srirangapatna.",
+   "Tipu Sultan had been advised to leave the fort and fight on from the north, and he had stayed.",
+   "He fought at the northern wall among his men and was killed there, forty-eight years old.",
+   "He was buried the next day beside his father.",
+   "The town was plundered that night.",
+   "His family was sent to Vellore, and a child of five from the old royal house of Mysore was set on the throne, with the Company behind it."
+  ],
+  "key": "15c452a8beb4"
+ },
  "chakan_story": {
   "s": 39.81,
   "at": [
@@ -420,6 +682,34 @@
    "Shaista Khan settled in Pune after that, in the house where Shivaji Maharaj had grown up."
   ],
   "key": "971f78d301ba"
+ },
+ "chandupatla_truth": {
+  "s": 50.31,
+  "at": [
+   0.04,
+   3.11,
+   14.41,
+   17.88,
+   21.43,
+   26.17,
+   32.18,
+   36.13,
+   40.98,
+   47.89
+  ],
+  "say": [
+   "What happened at Chandupatla.",
+   "a stone in this village, dated the twenty-seventh of November twelve eighty-nine, says that Rani Rudrama Devi and her general Mallikarjuna are dead.",
+   "A soldier gave land in their memory.",
+   "How they died it does not say.",
+   "Historians think that Ambadeva's men killed them.",
+   "His own inscription boasts of beating Mallikarjuna and is silent about her.",
+   "One historian believes that he was ashamed.",
+   "She may have been about eighty and probably did not fight herself.",
+   "Ambadeva had his reasons too: he had built a state of his own and did not mean to give it back.",
+   "Prataparudra became king."
+  ],
+  "key": "cc4c3f1f7642"
  },
  "chittor_1": {
   "s": 32.35,
@@ -560,51 +850,51 @@
   "key": "d7790410ea20"
  },
  "colachel_story": {
-  "s": 41.81,
+  "s": 41.58,
   "at": [
    0.04,
-   7.49,
-   15.17,
-   19.44,
-   24.96,
-   29.69,
-   32.57,
-   34.69,
-   38.14
+   6.68,
+   14.77,
+   18.93,
+   24.11,
+   28.75,
+   33.1,
+   38.3
   ],
   "say": [
-   "At Colachel, where the fishing boats lie, stands a Dutch fort of earth, brick and palm trunks.",
-   "It was built badly: two corners fell under their own guns, and the gate had no lock.",
-   "Commander Rijtel holds it with three hundred men.",
-   "The Dutch asked the fishermen to help, and at first nobody came.",
-   "Now the monsoon is on the sea, and the big ships have gone.",
-   "You are Marthanda Varma.",
-   "Close the beach.",
-   "Ask the fishermen what they have seen.",
-   "One good shot can be worth a hundred soldiers."
+   "At Colachel, where the fishing boats lay, stood a Dutch fort of earth, brick and palm trunks.",
+   "It had been built in a hurry: two corners fell down when their own guns fired, and the gate had no lock.",
+   "Commander Rijtel held it with three hundred men.",
+   "The Dutch had asked the fishermen to help, and at first nobody came.",
+   "Now the monsoon was on the sea, and the big ships had gone.",
+   "Maharaja Marthanda Varma came with his army.",
+   "He had to close the beach, and to ask the fishermen what they had seen.",
+   "One good shot could be worth a hundred soldiers."
   ],
-  "key": "f5d12ee2bb6a"
+  "key": "79b8563ecd42"
  },
  "colachel_truth": {
-  "s": 56.47,
+  "s": 60.24,
   "at": [
    0.04,
-   3.0,
-   7.15,
-   11.33,
-   17.18,
-   20.29,
-   23.45,
-   27.46,
-   32.78,
-   44.28,
-   50.83
+   2.85,
+   6.82,
+   10.78,
+   17.46,
+   24.15,
+   27.3,
+   30.42,
+   34.55,
+   39.46,
+   49.63,
+   55.57
   ],
   "say": [
    "What happened at Colachel.",
    "the siege cost Travancore thousands of men.",
    "Rijtel died on the second of August.",
-   "On the ninth a shot hit the Dutch powder in the church, and the food burnt.",
+   "On the ninth a shot hit the gunpowder that the Dutch had stored in the church, and their food burnt.",
+   "In our battle the powder lies under a roof of its own, and the church is never a target.",
    "On the twelfth the Dutch signed.",
    "India remembers the tenth.",
    "They were promised a free march, and made prisoners.",
@@ -613,7 +903,7 @@
    "He served Travancore until he died in seventeen seventy-seven.",
    "In local tales fishermen set up oars on the beach to look like an army."
   ],
-  "key": "a55948e08b1e"
+  "key": "7c379121d0a5"
  },
  "delhi_story": {
   "s": 39.42,
@@ -841,55 +1131,159 @@
   ],
   "key": "da3d0f522247"
  },
- "earthwall_story": {
-  "s": 36.57,
+ "dindori_story": {
+  "s": 36.23,
   "at": [
    0.04,
-   8.44,
-   13.56,
-   16.49,
-   24.47,
-   27.56,
-   29.64,
-   33.03
+   4.45,
+   10.85,
+   15.9,
+   19.33,
+   22.99,
+   27.53,
+   32.71
   ],
   "say": [
-   "Raja Ram Singh of Amber is coming up the river with horsemen, guns and twenty-one Rajput chiefs.",
-   "You are Lachit, and you know what such riders do on open ground.",
-   "So there must be no open ground.",
-   "Between the hills and the Brahmaputra your people are raising banks of earth, and the work is not finished.",
-   "You need more days than you have.",
-   "Write to him.",
-   "Ask him politely why he has come.",
-   "While he answers, your people carry baskets."
+   "Shivaji Maharaj was on his way home from Surat.",
+   "For three days his men had plundered that rich port, and nearly half the town had burned.",
+   "The people there did not forget it, and it was nothing to be proud of.",
+   "But the treasure would pay for his forts.",
+   "Now it moved slowly through open country.",
+   "Behind him Daud Khan had marched all night to catch him.",
+   "Daud Khan had good guns, but his men were tired and scattered.",
+   "Keep him busy until the last load is in the hills."
   ],
-  "key": "f1ffa3b3779c"
+  "key": "0ee0060f738c"
  },
- "earthwall_truth": {
-  "s": 52.46,
+ "dindori_truth": {
+  "s": 50.95,
   "at": [
    0.04,
-   3.93,
-   6.02,
-   11.0,
-   16.18,
-   20.92,
-   27.57,
-   40.21,
-   45.41
+   2.91,
+   5.61,
+   11.6,
+   17.3,
+   21.21,
+   28.08,
+   31.55,
+   35.96,
+   42.93,
+   47.39
+  ],
+  "say": [
+   "What happened near Dindori.",
+   "the Marathas got home.",
+   "Their rear guard, under Prataprao Gujar and others, turned on the pursuers.",
+   "Ikhlas Khan charged before his men were ready and was wounded.",
+   "Muskets and guns saved the emperor's men.",
+   "At noon Daud Khan had fewer than two thousand with him, against perhaps five times as many.",
+   "So wrote Bhimsen, who was there.",
+   "Next day Daud Khan led what was left to Nasik.",
+   "Later Maratha books speak of three thousand enemy dead, which nobody has proved.",
+   "The treasure had been taken from traders and townspeople.",
+   "The slow train with its thirty loads is our own picture."
+  ],
+  "key": "9ee0008a6d81"
+ },
+ "diwani_story": {
+  "s": 33.86,
+  "at": [
+   0.04,
+   5.11,
+   12.68,
+   15.88,
+   22.83,
+   28.05,
+   31.26
+  ],
+  "say": [
+   "Emperor Krishnadevaraya had ruled for only a few months.",
+   "The Sultan of Bidar had called his lords together, and they were riding south as they did almost every year.",
+   "But it was no longer one army.",
+   "The Sultan ruled in name, and each lord had his own land, his own camp and his own plans.",
+   "The emperor's old minister Timmarasu had looked at their tents.",
+   "\"Do not fight five men,\" he said.",
+   "\"Fight one man, five times.\""
+  ],
+  "key": "c794f07862d5"
+ },
+ "diwani_truth": {
+  "s": 54.24,
+  "at": [
+   0.04,
+   3.23,
+   6.95,
+   10.43,
+   17.71,
+   22.91,
+   27.86,
+   36.3,
+   41.65,
+   47.91
+  ],
+  "say": [
+   "What happened in fifteen oh nine.",
+   "the armies met at a place called Diwani.",
+   "Nobody knows today where it was.",
+   "The lords fought side by side that day, as one army; the five separate camps are ours.",
+   "Sultan Mahmud was wounded, and his lords took him back.",
+   "The new emperor followed them and won again near Kovilkonda.",
+   "Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later.",
+   "Mahmud was a ruler without power, held by his own ministers.",
+   "Emperor Krishnadevaraya later helped him back to his throne and took a title from it.",
+   "It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy."
+  ],
+  "key": "7b04f58e5f04"
+ },
+ "earthwall_story": {
+  "s": 40.16,
+  "at": [
+   0.04,
+   7.75,
+   12.99,
+   16.67,
+   24.75,
+   29.01,
+   32.41,
+   36.0
+  ],
+  "say": [
+   "Raja Ram Singh of Amber was coming up the river with horsemen, guns and twenty-one Rajput chiefs.",
+   "Lachit Borphukan knew what such riders do on open ground.",
+   "So he wanted to leave no open ground.",
+   "Between the hills and the Brahmaputra the people of Assam were raising banks of earth, and the work was not finished.",
+   "Lachit Borphukan needed more days than he had.",
+   "So he wrote to Raja Ram Singh.",
+   "He asked him politely why he had come.",
+   "While Raja Ram Singh answered, the people carried baskets."
+  ],
+  "key": "4dfa07798669"
+ },
+ "earthwall_truth": {
+  "s": 50.4,
+  "at": [
+   0.04,
+   3.52,
+   5.71,
+   10.92,
+   16.68,
+   21.49,
+   27.65,
+   38.91,
+   43.91
   ],
   "say": [
    "What happened in sixteen sixty-nine.",
    "the trick worked.",
-   "While Ram Singh talked, the Ahoms finished their defences.",
-   "Then Lachit answered that he would rather fight than give up land.",
-   "For two years Guwahati stayed closed to Ram Singh.",
+   "While Raja Ram Singh talked, the Ahoms finished their defences.",
+   "Then Lachit Borphukan answered that he would rather fight than give up land.",
+   "For two years Guwahati stayed closed to Raja Ram Singh.",
    "The Ahoms came out at night and vanished again, and he complained of \"thieves' affairs\".",
-   "According to tradition Lachit put his own uncle to death, because a bank was not ready, and said: \"My uncle is not greater than my country.\"",
+   "According to tradition the Borphukan put his own uncle to death, because a bank was not ready, and said: \"My uncle is not greater than my country.\"",
    "One historian says that the chronicles do not have the story.",
-   "One of them does report Lachit's order that whoever neglected his duty would pay with his life."
+   "One of them does report the Borphukan's order that whoever neglected his duty would pay with his life."
   ],
-  "key": "6f68714d674d"
+  "key": "f1abf2c62455"
  },
  "forestkings_story": {
   "s": 38.6,
@@ -999,6 +1393,52 @@
   ],
   "key": "727579cbda47"
  },
+ "ganges_story": {
+  "s": 35.14,
+  "at": [
+   0.04,
+   5.85,
+   9.3,
+   18.87,
+   21.3,
+   24.7,
+   29.22
+  ],
+  "say": [
+   "Emperor Rajendra Chola wants water from the Ganges for his new city.",
+   "That is the order, and it sounds small.",
+   "But the river lies more than a thousand kilometres to the north, and between you and it lie forests, rivers and the lands of many kings.",
+   "You are his general.",
+   "The king waits by the Godavari.",
+   "You cannot conquer everything on the way, and you need not.",
+   "Keep your column together, find food without emptying the villages, and bring one jar home."
+  ],
+  "key": "48f29b36e649"
+ },
+ "ganges_truth": {
+  "s": 51.83,
+  "at": [
+   0.04,
+   3.26,
+   14.43,
+   25.23,
+   29.99,
+   34.32,
+   41.22,
+   49.47
+  ],
+  "say": [
+   "What happened on the way to the Ganges.",
+   "the army marched through Odisha and Bengal, and Emperor Rajendra Chola's inscription names one beaten king after another, among them Mahipala of Bengal.",
+   "The copper plates of Thiruvalangadu say that the kings he had beaten carried the jars of river water, but that is a poem of praise, and it may not have been so.",
+   "In Bengal it was a raid: the Cholas did not stay.",
+   "For the villages on the road it was a bad year either way.",
+   "Emperor Rajendra Chola himself went as far as the Godavari and met his generals there.",
+   "He called himself the Chola who took the Ganges, and built a new capital with that name, Gangaikonda Cholapuram.",
+   "Its great temple still stands."
+  ],
+  "key": "0bcceb1ba9bc"
+ },
  "gogunda_amber_story": {
   "s": 37.19,
   "at": [
@@ -1096,6 +1536,34 @@
    "From now on he avoided big battles."
   ],
   "key": "77d9a1b55ddc"
+ },
+ "granaries_truth": {
+  "s": 44.96,
+  "at": [
+   0.04,
+   3.0,
+   9.91,
+   14.2,
+   18.17,
+   21.46,
+   26.74,
+   33.02,
+   38.3,
+   42.0
+  ],
+  "say": [
+   "What happened in the north-west.",
+   "Samrat Skandagupta's pillar says that he met the Hunas in close battle and that the earth shook.",
+   "Another stone says that even his enemies admitted it.",
+   "Where it was, and in which year, we do not know.",
+   "The Hunas left no word about it.",
+   "They came back some fifty years later, and then the empire was too weak.",
+   "His gold coins held less gold for a time; perhaps the wars had cost too much.",
+   "About four hundred and fifty-six a great dam in Gujarat broke.",
+   "His governor's son had it built up again.",
+   "That is written on the same rock as the victory."
+  ],
+  "key": "7d9bfd7a998d"
  },
  "gudapura_1": {
   "s": 27.32,
@@ -1467,6 +1935,62 @@
   ],
   "key": "6d96fe2a0fca"
  },
+ "hotdish_story": {
+  "s": 39.69,
+  "at": [
+   0.04,
+   3.79,
+   8.61,
+   15.64,
+   21.86,
+   26.11,
+   29.52,
+   34.39,
+   37.35
+  ],
+  "say": [
+   "Chandragupta Maurya wanted to be king.",
+   "He was young, and nobody can say for certain where he came from.",
+   "His teacher Chanakya believed that he could bring down the Nanda king, the richest man in the world.",
+   "He had gathered soldiers, forest people and men who had once fought against Alexander.",
+   "And because he was young, he marched straight at the capital.",
+   "In front of him was Pataliputra.",
+   "Now the gates opened, and the army that came out did not end.",
+   "This battle cannot be won.",
+   "Everything can still be lost."
+  ],
+  "key": "91d72f7c2155"
+ },
+ "hotdish_truth": {
+  "s": 44.72,
+  "at": [
+   0.04,
+   3.71,
+   5.95,
+   9.64,
+   15.36,
+   21.29,
+   25.83,
+   28.84,
+   31.05,
+   34.65,
+   38.66
+  ],
+  "say": [
+   "What happened about three twenty-two B C E.",
+   "we do not know.",
+   "No one who was there has left a word.",
+   "The first defeat is a legend, written down many centuries later.",
+   "It says that Chandragupta Maurya, on the run, heard a woman scold her child.",
+   "The child had burnt its fingers in the middle of a hot dish.",
+   "\"You are like the king,\" she said.",
+   "\"Eat from the edge!\"",
+   "So he began again, at the borders.",
+   "It is a good story, and it may even be true.",
+   "That he was young, that he had little and that he won is told by Greek and Roman writers as well."
+  ],
+  "key": "719d1f476320"
+ },
  "hydaspes_1": {
   "s": 28.53,
   "at": [
@@ -1590,52 +2114,58 @@
   "key": "b71037290342"
  },
  "itakhuli_story": {
-  "s": 37.03,
+  "s": 36.72,
   "at": [
    0.04,
-   6.58,
-   10.3,
-   16.22,
-   23.98,
-   28.98,
-   34.2
+   5.55,
+   9.4,
+   16.59,
+   24.7,
+   29.42,
+   34.38
   ],
   "say": [
-   "You are Lachit, and the king has just made you Borphukan, his governor of the west.",
-   "He gave you a sword with a golden hilt.",
-   "Your father began life as a bondsman, and rose to command an army.",
-   "Four years ago the Mughals made the old king give up Guwahati and send his own daughter to them.",
-   "Now their guns on the hill of Itakhuli rule the river.",
-   "An officer called Bagh Hazarika knows a way up in the dark.",
-   "All that he needs is water."
+   "Lachit Borphukan was the Ahom king's new governor of the west.",
+   "The king gave him a sword with a golden hilt.",
+   "When Lachit Borphukan's father was young he was not a free man, and later he commanded an army.",
+   "Nearly five years before, the Mughals had made the old king give up Guwahati and send his own daughter to them.",
+   "Now their guns on the hill of Itakhuli ruled the river.",
+   "An officer called Bagh Hazarika knew a way up in the dark.",
+   "All that he needed was water."
   ],
-  "key": "8b3c1b95c097"
+  "key": "e1587a15722c"
  },
  "itakhuli_truth": {
-  "s": 54.15,
+  "s": 68.98,
   "at": [
    0.04,
-   4.58,
-   11.68,
-   15.35,
-   21.81,
-   28.09,
-   30.44,
-   38.85,
-   43.34
+   3.98,
+   10.55,
+   14.98,
+   22.97,
+   27.15,
+   32.85,
+   35.25,
+   43.0,
+   47.25,
+   58.25,
+   63.36
   ],
   "say": [
    "What happened in November sixteen sixty-seven.",
    "the Ahoms took Itakhuli by night, after two months of fighting around Guwahati.",
-   "Most of the garrison was killed.",
-   "The Mughal governor, Firuz Khan, was chased to the Manas river and captured.",
+   "Most of the Mughal soldiers in the fort were killed.",
+   "Assamese chronicles say that the Mughal governor, Firuz Khan, was chased to the Manas river and captured.",
+   "A Mughal book says that he died fighting.",
    "An old chronicle says that spies had poured water into the mouths of the guns.",
    "It does not name them.",
    "That Bagh Hazarika, a Muslim of Assam, did it is told by tradition, and is argued about today.",
    "In December the emperor Aurangzeb heard the news.",
-   "He gave the task of winning Guwahati back to Ram Singh of Amber, who was in disgrace: Shivaji had escaped from Agra while in his care."
+   "He gave the task of winning Guwahati back to Raja Ram Singh of Amber, who was in disgrace: Shivaji Maharaj had escaped from Agra while in his care.",
+   "On the hill of Itakhuli the Sukreswar temple stands today.",
+   "It was built about seventeen forty-four, and in sixteen sixty-seven it was not there."
   ],
-  "key": "4ec649757c8a"
+  "key": "8226c2b24d02"
  },
  "jaitpur_story": {
   "s": 40.85,
@@ -1855,6 +2385,54 @@
   ],
   "key": "fb20f7e0d85f"
  },
+ "kandalur_story": {
+  "s": 33.7,
+  "at": [
+   0.04,
+   6.46,
+   11.53,
+   17.99,
+   21.89,
+   24.89,
+   28.27
+  ],
+  "say": [
+   "You are Emperor Rajaraja Chola, and three years ago you became king of the Cholas.",
+   "On the far coast, beyond the mountains, lies Kandalur Salai.",
+   "The kings of the south keep warships there, and those ships can close the sea to your merchants.",
+   "Your own sailors are good, but they are few.",
+   "On the water you would lose.",
+   "So look at the beach early in the morning.",
+   "The boats are lying on the sand, high and dry, and the crews are asleep in their huts."
+  ],
+  "key": "a84d4888d8c2"
+ },
+ "kandalur_truth": {
+  "s": 42.33,
+  "at": [
+   0.04,
+   3.29,
+   7.7,
+   14.84,
+   17.3,
+   21.23,
+   26.46,
+   33.7,
+   36.93
+  ],
+  "say": [
+   "What happened at Kandalur Salai.",
+   "the whole victory stands in one very short sentence.",
+   "\"Who destroyed Kandalur Salai\", say Emperor Rajaraja Chola's inscriptions, again and again.",
+   "They do not explain it.",
+   "Many scholars read that he destroyed ships there.",
+   "Others think of a school or a hall, for that is what a salai can be.",
+   "Whose place it was is not sure either: the Cheras, the Pandyas or a small prince of the coast.",
+   "It lay in today's Kerala.",
+   "It was his first great victory, and later kings of his house took over the sentence."
+  ],
+  "key": "300b37971275"
+ },
  "kasahrada_story": {
   "s": 53.15,
   "at": [
@@ -1918,52 +2496,52 @@
   "key": "77091f881dce"
  },
  "kayamkulam_story": {
-  "s": 36.86,
+  "s": 37.84,
   "at": [
    0.04,
-   6.15,
-   15.05,
-   21.27,
-   27.07,
-   33.1,
-   35.06
+   5.78,
+   15.1,
+   21.07,
+   26.49,
+   32.72,
+   35.49
   ],
   "say": [
-   "The Dutch are quieter now, but the ruler of Kollam and Kayamkulam is not.",
-   "His captain Achyuta Variyar holds the walls of Kollam, and his men fight for their house as yours fight for you.",
-   "You are Marthanda Varma, and you know that sword, spear and bow will not be enough.",
-   "In the yard stands De Lannoy, who came here as a soldier of the Dutch.",
-   "He is teaching your Nairs to load on one word and to fire on the next.",
-   "Give him time.",
-   "Then go north."
+   "The Dutch were quieter now, but the ruler of Kollam and Kayamkulam was not.",
+   "His captain Achyuta Variyar held the walls of Kollam, and his men fought for their house as the men of Travancore fought for theirs.",
+   "Maharaja Marthanda Varma knew that sword, spear and bow would not be enough.",
+   "In the yard stood De Lannoy, who had come here as a soldier of the Dutch.",
+   "He was teaching the Maharaja's Nairs to load on one word and to fire on the next.",
+   "De Lannoy needed time.",
+   "Then the army would go north."
   ],
-  "key": "5743f17eb6f6"
+  "key": "83472972363c"
  },
  "kayamkulam_truth": {
-  "s": 63.45,
+  "s": 60.56,
   "at": [
    0.04,
-   5.52,
-   13.3,
-   19.73,
-   21.9,
-   29.52,
-   38.79,
-   45.03,
-   53.39
+   5.07,
+   11.72,
+   20.27,
+   22.61,
+   30.33,
+   38.38,
+   44.57,
+   53.08
   ],
   "say": [
    "What happened from seventeen forty-two to seventeen forty-seven.",
    "the attack on Kollam failed, and Travancore reportedly lost six thousand men.",
-   "In September seventeen forty-two its ruler made peace and promised tribute.",
+   "In September seventeen forty-two its ruler made peace and promised to pay money to Maharaja Marthanda Varma.",
    "The war came back.",
-   "De Lannoy drilled the king's guard, and in seventeen forty-seven he brought guns against Kollam.",
+   "De Lannoy drilled the Maharaja's guard, and in seventeen forty-seven he brought guns against Kollam.",
    "On the tenth of October the lines fell after half a year, and Achyuta Variyar died defending them.",
-   "In seventeen fifty-three the Dutch promised to help none of the king's enemies.",
-   "He had made one state out of many, by force, bribes and prisons, and the old ruling families paid for it.",
+   "In seventeen fifty-three the Dutch promised to help none of the Maharaja's enemies.",
+   "The Maharaja had made one state out of many, by force, bribes and prisons, and the old ruling families paid for it.",
    "In seventeen fifty he dedicated his kingdom to Padmanabha, the deity of the great temple at Trivandrum."
   ],
-  "key": "247519546630"
+  "key": "11894d7a3f6d"
  },
  "khanwa_story": {
   "s": 38.66,
@@ -2120,6 +2698,58 @@
    "In the next spring he sent a better general."
   ],
   "key": "ce8a6a75f17e"
+ },
+ "kondavidu_story": {
+  "s": 37.79,
+  "at": [
+   0.04,
+   7.25,
+   13.28,
+   17.57,
+   22.12,
+   26.5,
+   28.67,
+   35.53
+  ],
+  "say": [
+   "Behind the hills of Kondavidu sat a son of the king of Odisha, with the best men of his land.",
+   "For weeks the emperor's soldiers had run against the walls, and the walls had won.",
+   "The men were tired, and some already looked towards home.",
+   "Emperor Krishnadevaraya had to find another way.",
+   "His minister Timmarasu had no new cannon for him.",
+   "He had a purse.",
+   "\"Every wall was built by somebody,\" he said, \"and somebody remembers where the small doors are.\"",
+   "Hold the camp while he asks."
+  ],
+  "key": "66546acc06fa"
+ },
+ "kondavidu_truth": {
+  "s": 59.45,
+  "at": [
+   0.04,
+   3.13,
+   8.26,
+   14.3,
+   25.99,
+   29.39,
+   34.43,
+   40.82,
+   47.86,
+   50.89
+  ],
+  "say": [
+   "What happened at Kondavidu.",
+   "the fort fell on the twenty-third of June fifteen fifteen.",
+   "The door in the east is a later story; no old book that we searched knows it.",
+   "The stones of the time say that hunger came first, and that the emperor then had wooden platforms built as high as the walls, so that his soldiers climbed in on all sides.",
+   "They give the credit to Timmarasu.",
+   "Prince Virabhadra was taken prisoner, and his life was spared.",
+   "A stone of fifteen sixteen names him as governor of a district under the emperor.",
+   "One account, that of Nuniz, says that he later took his own life; the stones know nothing of it.",
+   "The war went on far to the north.",
+   "In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back."
+  ],
+  "key": "5f57627a6cde"
  },
  "kumbhalgarh_1": {
   "s": 28.4,
@@ -2365,6 +2995,64 @@
   ],
   "key": "655698306d95"
  },
+ "lastride_story": {
+  "s": 41.28,
+  "at": [
+   0.04,
+   5.49,
+   11.12,
+   14.28,
+   19.29,
+   25.85,
+   30.2,
+   35.33,
+   38.6
+  ],
+  "say": [
+   "Chhatrapati Shivaji Maharaj was on his way home from Jalna.",
+   "He was about fifty, and more than thirty of those years he had spent in the saddle.",
+   "This time it had gone wrong.",
+   "His army had plundered Jalna, and its loads were too heavy.",
+   "Ranmast Khan had caught up with the rear, and Sidhoji Nimbalkar had turned to face him.",
+   "A much larger force was coming from Aurangabad.",
+   "Bahirji, the Maharaj's chief scout, knew a way through the hills.",
+   "It was no path for heavy loads.",
+   "Decide what the army can do without."
+  ],
+  "key": "b91312e37072"
+ },
+ "lastride_truth": {
+  "s": 66.81,
+  "at": [
+   0.04,
+   2.96,
+   15.27,
+   18.72,
+   23.9,
+   30.95,
+   34.63,
+   40.16,
+   44.85,
+   51.62,
+   54.66,
+   60.37
+  ],
+  "say": [
+   "What happened after Jalna.",
+   "Chhatrapati Shivaji Maharaj's men had taken the wealth of the town for three or four days, even from people who had fled to the garden of a Muslim saint, Sayyid Jan Muhammad.",
+   "On the way home Ranmast Khan struck.",
+   "Sidhoji Nimbalkar held him for three days and was killed.",
+   "Kesari Singh, an officer of the emperor, is said to have sent the Maharaj a secret warning.",
+   "Bahirji led the army out by a hidden path.",
+   "English merchants heard that four or five thousand horsemen were lost.",
+   "The oldest Maratha chronicle makes it sound better.",
+   "At Patta he rested, and he gave the fort a new name: Vishramgad, the place of rest.",
+   "It was his last campaign.",
+   "He died of an illness at Raigad in early April sixteen eighty.",
+   "In sixteen eighty-one the emperor Aurangzeb came south himself and never went home again."
+  ],
+  "key": "d357a84efa2d"
+ },
  "mahoba_1": {
   "s": 27.3,
   "at": [
@@ -2496,6 +3184,132 @@
    "When the army of Ghor came a few years later, the great kings of the north did not all stand together."
   ],
   "key": "4370f938791f"
+ },
+ "mangalore_story": {
+  "s": 64.43,
+  "at": [
+   0.04,
+   4.42,
+   16.53,
+   25.86,
+   28.79,
+   35.77,
+   41.18,
+   49.45,
+   53.76,
+   58.49,
+   61.71
+  ],
+  "say": [
+   "Tipu Sultan had ruled Mysore for five months.",
+   "While he was hurrying to his father's army, a Company force from Bombay under General Richard Matthews had climbed from the western coast and taken the rich hill town of Bednore.",
+   "In April seventeen eighty-three the Sultan came back with his whole army, shut the general into the fort there and made him give it up.",
+   "Then he went down to the sea.",
+   "Mangalore was his best harbour, and in its fort sat Colonel John Campbell with a strong garrison.",
+   "French engineers under Colonel de Cossigny laid out the batteries.",
+   "But the rains were near, when no trench stays dry, and from Europe came a rumour that France and England had made peace.",
+   "If it was true, the French would put down their tools.",
+   "Take the outwork on the hill and open the wall before the rain.",
+   "If a truce is made, keep it.",
+   "And let no soldier land from the sea."
+  ],
+  "key": "ad8d9b759194"
+ },
+ "mangalore_truth": {
+  "s": 124.2,
+  "at": [
+   0.04,
+   2.79,
+   7.73,
+   15.86,
+   21.16,
+   24.87,
+   29.58,
+   35.39,
+   38.63,
+   52.3,
+   59.18,
+   62.18,
+   68.23,
+   71.66,
+   80.5,
+   86.58,
+   89.74,
+   97.89,
+   114.13,
+   117.24
+  ],
+  "say": [
+   "What happened at Mangalore.",
+   "the siege began on the twentieth of May seventeen eighty-three.",
+   "The outwork on the hill fell on the twenty-third, the wall was breached, and still the assaults of July failed.",
+   "Then came news of peace in Europe, and the French left the trenches.",
+   "On the second of August a truce was made.",
+   "Both sides bent it, and each blamed the other for the hunger.",
+   "The Sultan went on building works; Company ships came and sailed away again.",
+   "Hunger and sickness did the rest.",
+   "Of about one thousand eight hundred and fifty men some eight hundred and fifty were left, and two thirds of those lay sick, when Colonel Campbell gave up the fort on the thirtieth of January seventeen eighty-four.",
+   "He was promised that he might march out with arms and flags, and that promise was kept to the letter.",
+   "He died weeks later.",
+   "On the eleventh of March the Treaty of Mangalore gave each side back its own.",
+   "At Bednore it had gone otherwise.",
+   "The general there had let his officers share out the treasure he was to hand over, and Tipu Sultan held the agreement broken.",
+   "The general died in prison, in irons, and other officers died too.",
+   "British books say by poison.",
+   "Colonel Braithwaite, a prisoner in the same years, did not believe it of the general; of some of the others he did.",
+   "And in February seventeen eighty-four the Sultan had the Christians of the coast, whom he accused of helping the Company, marched up to Srirangapatna: sixty thousand by his own count; letters from Goa say twenty thousand to forty thousand.",
+   "Their churches were pulled down.",
+   "Thousands died on the road and in captivity, and the rest came home only after seventeen ninety-nine."
+  ],
+  "key": "989b8db3bafb"
+ },
+ "maski_story": {
+  "s": 37.03,
+  "at": [
+   0.04,
+   7.36,
+   15.17,
+   22.29,
+   25.82,
+   30.24,
+   32.49
+  ],
+  "say": [
+   "You are Emperor Rajendra Chola, king of the Cholas, and your father's empire is yours to keep.",
+   "In Vengi, on the eastern coast, your sister's son should be king, but his half brother has taken the land.",
+   "Behind the half brother stands Jayasimha of the Chalukyas, who has also crossed the river in the west.",
+   "So there are two enemies and two roads.",
+   "Your general Araiyan Rajarajan will take one of them.",
+   "You take the other.",
+   "Between you waits one reserve, and it can only go one way at a time."
+  ],
+  "key": "f7be6b9c9f0b"
+ },
+ "maski_truth": {
+  "s": 43.51,
+  "at": [
+   0.04,
+   2.77,
+   9.51,
+   13.09,
+   22.53,
+   25.83,
+   31.47,
+   35.04,
+   41.15
+  ],
+  "say": [
+   "What happened at Maski.",
+   "Emperor Rajendra Chola's inscriptions say that Jayasimha turned his back and fled.",
+   "Jayasimha's side tells it differently.",
+   "Historians think that the Cholas were proud with their words: their army went no farther, and the river Tungabhadra was still the border.",
+   "In Vengi it went better for them.",
+   "The nephew, Rajaraja Chola Narendra, was made king with their help.",
+   "He had to fight for that throne again later.",
+   "Numbers of soldiers as high as nine hundred thousand stand in some books.",
+   "Nobody could have fed so many."
+  ],
+  "key": "43aceafe70dd"
  },
  "mohi_story": {
   "s": 36.62,
@@ -2717,6 +3531,30 @@
   ],
   "key": "bbcfe87dca57"
  },
+ "orugallu_truth": {
+  "s": 42.18,
+  "at": [
+   0.04,
+   3.33,
+   9.33,
+   17.99,
+   20.59,
+   29.26,
+   33.16,
+   37.63
+  ],
+  "say": [
+   "What happened about twelve sixty-two.",
+   "there was a revolt when Rani Rudrama Devi came to rule, and she was stronger.",
+   "Inscriptions show it: several lords later called themselves pillars of the kingdom, or punishers of traitors.",
+   "The rest is a tale.",
+   "A book of the seventeenth century says that two half brothers took Warangal, and that she won it back and had them killed.",
+   "No older source knows any such brothers.",
+   "In her inscriptions she bears a man's name and title.",
+   "She also gave high posts to soldiers who came from no great family."
+  ],
+  "key": "e9d235590f96"
+ },
  "palkhed_story": {
   "s": 40.04,
   "at": [
@@ -2766,6 +3604,54 @@
    "The Peshwa's riders took their food from the land, and the Nizam's army destroyed the country around Pune."
   ],
   "key": "7f15b0fcc421"
+ },
+ "panhala1673_story": {
+  "s": 37.38,
+  "at": [
+   0.04,
+   4.65,
+   12.13,
+   16.79,
+   22.36,
+   29.43,
+   35.18
+  ],
+  "say": [
+   "Before Kondaji Farzand in the dark stood Panhala.",
+   "Shivaji Maharaj had left this fort by night in sixteen sixty and had wanted it back ever since.",
+   "Annaji Datto waited in the forest with the main force.",
+   "Kondaji Farzand took only sixty men with him, and a few trumpets.",
+   "There were far more soldiers in the fort, but they were asleep, and nobody could count sixty men in the dark.",
+   "When trumpets sound on every side at once, sixty can seem like thousands.",
+   "Go up by the steep side."
+  ],
+  "key": "10bfe8cc4898"
+ },
+ "panhala1673_truth": {
+  "s": 48.67,
+  "at": [
+   0.04,
+   2.88,
+   10.5,
+   15.21,
+   25.6,
+   30.26,
+   33.88,
+   39.82,
+   44.45
+  ],
+  "say": [
+   "What happened at Panhala.",
+   "Kondaji Farzand and sixty chosen men climbed the hill in the dark, each helping the next by the hand.",
+   "At the top they blew their trumpets on different sides and charged.",
+   "Kondaji killed the commander, the chief clerk Nagoji Pandit fled, and by day the fort was full of Shivaji Maharaj's soldiers.",
+   "Officials were beaten until they showed where money was hidden.",
+   "Much of this comes from a poem of the time.",
+   "Another old source says that some soldiers of the fort had agreed to help before.",
+   "The Maharaj came about ten days later and stayed a month.",
+   "Bijapur sent its general Bahlol Khan to win the fort back."
+  ],
+  "key": "e1e1f19b75e1"
  },
  "panhala_story": {
   "s": 50.47,
@@ -2881,6 +3767,56 @@
   ],
   "key": "8a6ca3f1ac0c"
  },
+ "pataliputra_story": {
+  "s": 34.82,
+  "at": [
+   0.04,
+   4.42,
+   7.62,
+   11.63,
+   14.46,
+   21.04,
+   26.54,
+   32.17
+  ],
+  "say": [
+   "This time Chandragupta Maurya began at the edge.",
+   "He did not even look at the great city.",
+   "He took a village, and left people there who held it.",
+   "Then he took the next one.",
+   "Every village that turned to him sent its grain to his camp and not to King Dhana Nanda.",
+   "The king's taxes were high, and few people, we are told, were sorry.",
+   "In Pataliputra his general Bhaddasala still had the bigger army.",
+   "But an army has to eat, every day."
+  ],
+  "key": "951760105ddf"
+ },
+ "pataliputra_truth": {
+  "s": 45.11,
+  "at": [
+   0.04,
+   3.23,
+   10.04,
+   12.4,
+   14.97,
+   22.99,
+   30.79,
+   34.09,
+   41.04
+  ],
+  "say": [
+   "What happened at Pataliputra.",
+   "Samrat Chandragupta Maurya overthrew the Nandas and founded the house of the Mauryas.",
+   "That much is sure.",
+   "How he did it is not.",
+   "A Buddhist book names the general Bhaddasala and counts the dead in numbers that no field could hold.",
+   "A stage play, written some eight hundred years later, is full of spies, forged letters and poison girls.",
+   "It has shaped the story ever since.",
+   "Greek writers say that the last Nanda was not loved, and that people spoke badly of his family.",
+   "We hear that only from people who had no reason to speak for him."
+  ],
+  "key": "d0cb44f98aab"
+ },
  "pavankhind_story": {
   "s": 39.99,
   "at": [
@@ -2938,6 +3874,134 @@
    "Tradition says that he gave the pass its new name, Pavan Khind, which means the holy pass."
   ],
   "key": "7123a7f52352"
+ },
+ "pollilur_story": {
+  "s": 68.38,
+  "at": [
+   0.04,
+   11.87,
+   18.22,
+   22.09,
+   31.67,
+   35.85,
+   39.52,
+   50.67,
+   57.26,
+   61.0,
+   64.11
+  ],
+  "say": [
+   "In the summer of seventeen eighty Nawab Haidar Ali, the ruler of Mysore, came down from the hills into the plain of Arcot with one of the largest armies the south had seen.",
+   "The English Company had taken the French harbour of Mahé, which stood under his protection.",
+   "Now two Company armies were trying to join.",
+   "Sir Hector Munro waited at Kanchipuram, and Colonel William Baillie was marching towards him from the north with nearly four thousand men.",
+   "The Nawab sent his eldest son to stop the colonel.",
+   "Tipu Sultan was not yet thirty.",
+   "He had horsemen, a few guns hidden beside the road, and men who carried rockets cased in iron, which flew farther than any rocket the Company's soldiers had met.",
+   "On the morning of the tenth of September the column came down the road by the village of Pollilur.",
+   "Do not ride at foot soldiers who stand firm.",
+   "Shake them with rockets first.",
+   "Keep the road to Kanchipuram closed until the Nawab comes."
+  ],
+  "key": "a0de5b75d1c2"
+ },
+ "pollilur_truth": {
+  "s": 109.71,
+  "at": [
+   0.04,
+   4.22,
+   18.35,
+   21.38,
+   24.89,
+   33.11,
+   39.72,
+   45.21,
+   51.16,
+   62.38,
+   66.45,
+   74.66,
+   83.77,
+   90.7,
+   96.51,
+   103.12
+  ],
+  "say": [
+   "What happened on the tenth of September seventeen eighty.",
+   "Tipu Sultan's guns, placed in the night, opened on Colonel William Baillie's column near Pollilur, and before dawn Nawab Haidar Ali, who had slipped away from Sir Hector Munro, came up with the main army.",
+   "The column formed a square.",
+   "Shot and rockets fell into it.",
+   "Powder carts blew up in the square, hit by Mysore's guns, though a rocket is also named, and the horsemen broke in.",
+   "The rockets had done most in the fights of the days before; on that morning the guns did more.",
+   "Of about three thousand eight hundred and fifty men hardly any escaped.",
+   "About two hundred Europeans were taken alive; nobody counted the sepoys.",
+   "By the British books many more were cut down after the surrender, until French officers in the Nawab's service stopped it; a historian of Mysore denies the killing.",
+   "The prisoners went to Srirangapatna in chains.",
+   "Colonel Baillie died there in seventeen eighty-two; a young captain, David Baird, lived to come back.",
+   "Sir Hector Munro, two or three hours' march away, sank his heavy guns in the tank of Kanchipuram and turned for Madras.",
+   "An officer of the Company called it the severest blow the English had ever suffered in India.",
+   "The Nawab did not march on Madras, and nobody can say for certain why.",
+   "His army had burnt villages as it came, and the people of the plain suffered for years.",
+   "Tipu Sultan later had the battle painted on the wall of his summer palace, where it can still be seen."
+  ],
+  "key": "aa9312834cb5"
+ },
+ "ponda_story": {
+  "s": 40.55,
+  "at": [
+   0.04,
+   6.15,
+   11.83,
+   17.24,
+   22.35,
+   29.95,
+   35.15,
+   38.53
+  ],
+  "say": [
+   "Chhatrapati Shivaji Maharaj had been a crowned king since the summer before.",
+   "Ponda guarded the inland side of Goa, and he had failed here before.",
+   "Muhammad Khan held the fort for Bijapur with food for four months.",
+   "The Maharaj had foot soldiers, miners and men with axes.",
+   "Five hundred ladders were being made, and five hundred gold bracelets waited for the first men on the wall.",
+   "Bahlol Khan wanted to come down through the mountains and help the fort.",
+   "There were many trees along his road.",
+   "Do not run out of wood."
+  ],
+  "key": "891766c3d55a"
+ },
+ "ponda_truth": {
+  "s": 65.11,
+  "at": [
+   0.04,
+   2.85,
+   9.34,
+   12.45,
+   17.07,
+   21.78,
+   31.41,
+   37.87,
+   43.7,
+   46.28,
+   50.25,
+   57.61,
+   61.15
+  ],
+  "say": [
+   "What happened at Ponda.",
+   "the fort fell after about a month, probably in early May sixteen seventy-five.",
+   "Muhammad Khan fought well.",
+   "He stopped the first four mines that were dug under his walls.",
+   "The Maratha chronicle says that a later one opened the fort.",
+   "The Portuguese in Goa promised to stay out of it, but secretly sent ten boats with food, which Chhatrapati Shivaji Maharaj caught.",
+   "Bahlol Khan did not come through: the road was blocked with felled trees and guarded.",
+   "The English at Karwar heard that he had also been given a large sum of gold.",
+   "The end was cruel.",
+   "Nearly everyone in the fort was killed.",
+   "Muhammad Khan saved himself and four or five others by promising to hand over the other forts.",
+   "In our battle men who give up may live.",
+   "By the end of May the coast to the south was the Maharaj's."
+  ],
+  "key": "c6c3f648a0a1"
  },
  "pratapgad_story": {
   "s": 46.54,
@@ -3229,6 +4293,56 @@
   ],
   "key": "6a3870e026da"
  },
+ "raichur_story": {
+  "s": 38.16,
+  "at": [
+   0.04,
+   6.96,
+   11.89,
+   19.26,
+   23.4,
+   28.41,
+   32.01,
+   35.02
+  ],
+  "say": [
+   "Two rivers hold the land of Raichur between them, and for two hundred years kings had fought over it.",
+   "The camp of Emperor Krishnadevaraya lay before the fort.",
+   "Now Ismail Adil Shah of Bijapur had come over the river Krishna with hundreds of cannon.",
+   "His men had dug trenches in the open fields.",
+   "There were Muslims in the emperor's army, and Portuguese in both.",
+   "This was about land, not about faith.",
+   "The guns would speak first.",
+   "After that they would be silent for a long time."
+  ],
+  "key": "28a57f6245f5"
+ },
+ "raichur_truth": {
+  "s": 46.28,
+  "at": [
+   0.04,
+   2.82,
+   6.9,
+   11.78,
+   15.62,
+   26.8,
+   32.1,
+   38.36,
+   41.52
+  ],
+  "say": [
+   "What happened at Raichur.",
+   "the guns broke the first line, and the men fled.",
+   "The emperor had those who ran struck down by his own soldiers.",
+   "Then he rode in himself, and the battle turned.",
+   "More than sixteen thousand of his men died, says Nuniz, who did not count the dead of Bijapur; many drowned in the river, women and boys among them.",
+   "At last he stopped it and said that people were dying who were not to blame.",
+   "The fort fell twenty days later, after Portuguese shots had cleared the wall.",
+   "The city was promised safety.",
+   "There was robbery all the same, says Nuniz, and later some were punished."
+  ],
+  "key": "50135f82b2e1"
+ },
  "ranthambore_akbar_story": {
   "s": 44.59,
   "at": [
@@ -3337,61 +4451,361 @@
   ],
   "key": "af56cf0722b1"
  },
- "saraighat_story": {
-  "s": 38.82,
+ "risthal_truth": {
+  "s": 41.55,
   "at": [
    0.04,
-   5.14,
-   8.41,
-   11.29,
-   15.55,
-   21.09,
-   25.19,
-   33.56,
-   36.32
+   3.72,
+   7.1,
+   12.63,
+   19.85,
+   25.89,
+   29.71,
+   37.33
+  ],
+  "say": [
+   "What happened about five hundred and fifteen.",
+   "for a long time nobody knew.",
+   "In nineteen eighty-three a stone was found at Risthal, near Mandsaur.",
+   "It says that King Prakashadharma beat Toramana and made his title of a great king an empty word.",
+   "It also speaks of captured elephants, from whose tusks he had seats made as gifts.",
+   "We tell that here, and leave it out of the game.",
+   "Toramana was no mere robber: coins and other stones show him as a king with governors and scribes.",
+   "Until that stone was found, the man who beat him was only a name."
+  ],
+  "key": "15250d72d6af"
+ },
+ "saktivarman_story": {
+  "s": 38.84,
+  "at": [
+   0.04,
+   3.87,
+   8.64,
+   14.99,
+   18.53,
+   25.14,
+   30.25,
+   33.2
+  ],
+  "say": [
+   "For years a guest has been living at your court.",
+   "His name is Saktivarman, and he should be king of Vengi.",
+   "Jata Choda Bhima killed his father, says the family, and took the land.",
+   "You are Emperor Rajaraja Chola.",
+   "You like your guest, and you like the thought of a friend on the rich rivers of the north even better.",
+   "Bhima is a hard fighter, and the people there have got used to him.",
+   "Bring Saktivarman home.",
+   "He must arrive alive, and the people must see a king, not a man whom you have brought along."
+  ],
+  "key": "41f3975e11eb"
+ },
+ "saktivarman_truth": {
+  "s": 42.7,
+  "at": [
+   0.04,
+   2.78,
+   9.25,
+   11.77,
+   18.14,
+   22.9,
+   28.12,
+   32.88,
+   37.83
+  ],
+  "say": [
+   "What happened in Vengi.",
+   "Emperor Rajaraja Chola beat Jata Choda Bhima and made Saktivarman king.",
+   "It did not last long.",
+   "Bhima came back in one thousand and one and even took Kanchi, a great Chola city.",
+   "Then he was beaten again and, as Chola plates say, killed.",
+   "Vengi now had its own king once more, but he looked to the Cholas.",
+   "He gave his daughter Kundavai to the new king's younger brother.",
+   "A grandson of that marriage later sat on the Chola throne itself.",
+   "He had been kind to a guest, and that helped his house for a hundred years and more."
+  ],
+  "key": "2d6190f70ec7"
+ },
+ "salher_story": {
+  "s": 43.08,
+  "at": [
+   0.04,
+   7.8,
+   11.12,
+   14.66,
+   17.54,
+   28.5,
+   31.73,
+   36.51,
+   39.4
+  ],
+  "say": [
+   "Salher was the highest hill fort of Shivaji Maharaj, and a large army of the emperor lay around it.",
+   "Food was running short inside.",
+   "The Maharaj had written to two men.",
+   "Both of them were on the way.",
+   "Prataprao Gujar was bringing the horsemen, and Moropant Pingle, who was the Maharaj's first minister as well as a soldier, was bringing the foot soldiers.",
+   "Neither was strong enough alone.",
+   "Ikhlas Khan's riders were brave and quick to give chase.",
+   "Let Prataprao turn away.",
+   "Then come together at the camp, both at the same moment."
+  ],
+  "key": "7437c6f57352"
+ },
+ "salher_truth": {
+  "s": 51.12,
+  "at": [
+   0.04,
+   2.82,
+   10.58,
+   16.58,
+   27.01,
+   33.49,
+   41.93,
+   47.95
+  ],
+  "say": [
+   "What happened at Salher.",
+   "the army around the fort was beaten at the end of January or in early February sixteen seventy-two.",
+   "Ikhlas Khan was wounded and captured with about thirty officers.",
+   "The Rajput chief Amar Singh Chandawat died on his side, and Suryaji Kakde, a friend of Shivaji Maharaj's youth, on the other.",
+   "The oldest chronicle says that the captured leaders were sent home with horses and robes.",
+   "It counts ten thousand dead on both sides together; other books give other figures, and none can be trusted.",
+   "That Prataprao pretended to flee is told by later Maratha writers.",
+   "Soon the neighbouring fort of Mulher fell too."
+  ],
+  "key": "eac9fb708b14"
+ },
+ "saraighat_story": {
+  "s": 38.04,
+  "at": [
+   0.04,
+   4.65,
+   8.0,
+   11.11,
+   16.15,
+   21.3,
+   25.58,
+   33.04,
+   35.84
   ],
   "say": [
    "The Mughal ships have come to the place where the river is narrow.",
    "They are large and full of guns.",
    "Yours are small and quick.",
-   "You are Lachit, and you are ill, too weak to walk.",
+   "You are Lachit Borphukan, and you are ill, too weak to walk.",
    "They have carried your bed to the gatehouse, so that you can see the water.",
    "What you see is bad: your boats are turning back.",
    "If the enemy lands on the sandbank at Andharubali, all the baskets of earth were carried for nothing.",
    "Seven boats lie below.",
    "Somebody must help you down."
   ],
-  "key": "1e5538dcab77"
+  "key": "f0820be9eea7"
  },
  "saraighat_truth": {
-  "s": 54.33,
+  "s": 51.74,
   "at": [
    0.04,
-   4.35,
-   8.55,
-   11.48,
-   20.46,
-   22.44,
-   27.9,
-   32.56,
-   37.36,
-   40.17,
-   43.98
+   3.8,
+   8.74,
+   11.38,
+   19.45,
+   21.73,
+   26.99,
+   31.38,
+   36.34,
+   39.2,
+   43.01
   ],
   "say": [
    "What happened in March sixteen seventy-one.",
-   "Lachit was ill, and his men began to leave.",
+   "Lachit Borphukan was ill, and his men began to leave.",
    "He was helped to his boat.",
    "When his own rowers turned away from the battle, he struck four of them with the flat of his sword and pushed them into the water.",
    "They were pulled out.",
    "Then he steered with seven boats at the enemy, and everybody followed.",
    "The Mughal admiral was shot, and his fleet was beaten.",
-   "Lachit forbade his men to attack the retreating army.",
+   "The Borphukan forbade his men to attack the retreating army.",
    "In April Ram Singh left.",
-   "Lachit died a year later.",
+   "The Borphukan died a year later.",
    "In sixteen seventy-nine his own brother handed Guwahati to the Mughals; in sixteen eighty-two the Ahoms took it back for good."
   ],
-  "key": "744c32d3b00e"
+  "key": "e5c3764e1430"
+ },
+ "sathyamangalam_story": {
+  "s": 73.74,
+  "at": [
+   0.04,
+   8.55,
+   16.12,
+   23.53,
+   28.84,
+   34.59,
+   42.33,
+   50.87,
+   56.5,
+   62.38,
+   66.25
+  ],
+  "say": [
+   "At the end of seventeen eighty-nine Tipu Sultan attacked the long wall that guarded the kingdom of Travancore.",
+   "Travancore was the Company's ally, and this time the Marathas and the Nizam joined the Company too.",
+   "In the summer of seventeen ninety General William Medows marched into the rich plain of Coimbatore.",
+   "He took its forts one after another and spread his men out to hold them.",
+   "The Sultan waited above, on the high land of Mysore, and let him spread.",
+   "In the first days of September he came down the steep Gajalhatti pass with his whole army, guns and all.",
+   "At the foot of the hills, on the river Bhavani by Sathyamangalam, stood the general's foremost force under Colonel John Floyd.",
+   "The Sultan's heavy guns were set up along the river and could not follow.",
+   "His horsemen were over the river first, and his foot soldiers were hours behind.",
+   "Horsemen cannot break trained foot soldiers.",
+   "Drive the colonel from the river, slow his column at the hedges, and take its guns one by one before the general comes."
+  ],
+  "key": "e21a47faa666"
+ },
+ "sathyamangalam_truth": {
+  "s": 116.59,
+  "at": [
+   0.04,
+   5.3,
+   12.05,
+   17.05,
+   22.03,
+   28.35,
+   33.78,
+   38.25,
+   46.71,
+   50.8,
+   54.37,
+   58.99,
+   67.77,
+   76.0,
+   80.2,
+   84.37,
+   87.95,
+   95.59,
+   102.46
+  ],
+  "say": [
+   "What happened from thirteen to the fifteenth of September seventeen ninety.",
+   "on the morning of the thirteenth Colonel Floyd's cavalry drove off the first Mysore horsemen.",
+   "Then the Sultan's guns fired on the camp from two sides all day.",
+   "Next morning the colonel marched south and left three guns behind.",
+   "The horsemen followed and took much of his baggage, and three more guns were left on the road.",
+   "Near the village of Cheyur the whole army came up with the tired column.",
+   "Its foot soldiers stood and threw back attack after attack.",
+   "Burhan-ud-din, the Sultan's brother-in-law and one of his best commanders, was killed while forcing a hedge.",
+   "Then a cry went up that General Medows had come.",
+   "It was false, but the Sultan drew off.",
+   "The column was not destroyed; it joined its general.",
+   "The colonel had lost six of his eleven guns and about five hundred and fifty of his two thousand eight hundred men.",
+   "In the weeks after, Tipu Sultan won back most of the plain, slipped past two armies and rode to Pondicherry.",
+   "He asked the King of France for six thousand soldiers.",
+   "France, in the middle of its revolution, sent none.",
+   "How the war began must be told too.",
+   "In seventeen eighty-eight and seventeen eighty-nine he had put down a rising in Malabar with great harshness.",
+   "Many there were made to change their faith, shrines were damaged, and thousands fled to Travancore.",
+   "His first attack on its wall, in the night of twenty-eight to the twenty-ninth of December seventeen eighty-nine, was thrown back with heavy loss, and he himself, as the Company's books tell it, was nearly lost in the ditch."
+  ],
+  "key": "17faa1ce8df6"
+ },
+ "satyashraya_story": {
+  "s": 38.32,
+  "at": [
+   0.04,
+   6.64,
+   11.08,
+   16.85,
+   24.14,
+   27.71,
+   32.64,
+   35.68
+  ],
+  "say": [
+   "North of the river Tungabhadra begins the land of King Satyashraya of the Chalukyas.",
+   "You are Emperor Rajaraja Chola, and you have crossed it.",
+   "Your elephants are the best in the south, and at first nobody could stop them.",
+   "Now you are far from home, the carts are heavy with other people's things, and behind you lies the river.",
+   "Satyashraya has gathered his spearmen.",
+   "They have learnt to open their ranks and let an elephant run through.",
+   "Show him your strength once.",
+   "Then bring your men back over the water."
+  ],
+  "key": "04be5750dfc3"
+ },
+ "satyashraya_truth": {
+  "s": 45.31,
+  "at": [
+   0.04,
+   3.46,
+   7.67,
+   11.62,
+   20.95,
+   23.96,
+   29.38,
+   36.15,
+   42.72
+  ],
+  "say": [
+   "What happened beyond the Tungabhadra.",
+   "Chola inscriptions say that Satyashraya fled.",
+   "His side does not deny that the Cholas came.",
+   "A stone of Satyashraya speaks of an army of nine hundred thousand men and more that destroyed the land and broke the rules of war.",
+   "The number is impossible.",
+   "The complaint is not, for armies of that time lived on the land they crossed.",
+   "Emperor Rajaraja Chola's son Prince Rajendra Chola led one of these campaigns.",
+   "Satyashraya won back the land north of the river, and the south of it stayed with the Cholas.",
+   "Both kings called themselves winners."
+  ],
+  "key": "422198a18604"
+ },
+ "seleucus_story": {
+  "s": 37.64,
+  "at": [
+   0.04,
+   4.04,
+   10.8,
+   15.25,
+   20.7,
+   26.04,
+   29.82,
+   32.28
+  ],
+  "say": [
+   "Seleucus was one of Alexander's generals.",
+   "Now he called himself king, and he wanted back what Alexander had once held on the Indus.",
+   "But now it belonged to Samrat Chandragupta Maurya.",
+   "Seleucus had crossed the river with soldiers who had marched through half the world.",
+   "But he had another enemy at home in the west, and he could not stay long.",
+   "Every week cost him more than it cost the Samrat.",
+   "Do not destroy him.",
+   "Show him at three crossings that the Samrat is too strong, and then have a tent put up."
+  ],
+  "key": "f8ba679ccd48"
+ },
+ "seleucus_truth": {
+  "s": 41.59,
+  "at": [
+   0.04,
+   2.93,
+   6.76,
+   10.66,
+   18.03,
+   21.23,
+   29.18,
+   35.39,
+   38.55
+  ],
+  "say": [
+   "What happened on the Indus.",
+   "there was a war, and it ended with a treaty.",
+   "Whether there was a great battle nobody knows.",
+   "Greek writers say that Seleucus gave up lands in the west and that the families were joined by a marriage.",
+   "Who married whom they do not tell.",
+   "In return he received five hundred elephants, and they helped him to win his great battle at home two years later.",
+   "His envoy Megasthenes lived at Pataliputra and wrote a book about India.",
+   "Only pieces of it are left.",
+   "No Indian source mentions the war at all."
+  ],
+  "key": "6c0f994d5fd5"
  },
  "sinhagad_story": {
   "s": 38.96,
@@ -3449,6 +4863,32 @@
   ],
   "key": "a71701c47607"
  },
+ "sondani_truth": {
+  "s": 45.98,
+  "at": [
+   0.04,
+   3.6,
+   12.63,
+   17.65,
+   20.33,
+   24.99,
+   35.7,
+   39.62,
+   42.1
+  ],
+  "say": [
+   "What happened about five hundred and twenty-eight.",
+   "two tall stone pillars at Sondani, near Mandsaur, say that Mihirakula had to bow his head before King Yashodharman.",
+   "They say much more: that he ruled from the Himalaya to the sea.",
+   "That is surely too much.",
+   "After some ten years nothing more is heard of his empire.",
+   "The Chinese traveller Xuanzang, a hundred years later, gives the victory to another king, Baladitya, whose mother asked him to spare the prisoner.",
+   "Mihirakula went to Kashmir and ruled there.",
+   "Books call him cruel.",
+   "They were all written by his enemies, or long after his time."
+  ],
+  "key": "47d7b58b8556"
+ },
  "sonpet_story": {
   "s": 35.77,
   "at": [
@@ -3496,6 +4936,56 @@
    "In August the Mughals took Ahmadnagar."
   ],
   "key": "99b7418a1a28"
+ },
+ "srivijaya_story": {
+  "s": 37.57,
+  "at": [
+   0.04,
+   5.27,
+   10.76,
+   17.22,
+   19.95,
+   22.96,
+   28.64,
+   31.43
+  ],
+  "say": [
+   "For a long time the Cholas and the kings of Srivijaya were friends.",
+   "A king of Srivijaya even paid for a monastery on the Chola coast.",
+   "Now you lead the ships of Emperor Rajendra Chola against his heir, King Sangrama.",
+   "Nobody has attacked you.",
+   "You are the one who attacks.",
+   "His fleet guards the strait in the north, where every ship from India comes in.",
+   "You will not come that way.",
+   "Sail down the far side of Sumatra with the wind, and be in his harbour before his ships hear of you."
+  ],
+  "key": "813acfadda80"
+ },
+ "srivijaya_truth": {
+  "s": 50.78,
+  "at": [
+   0.04,
+   3.25,
+   14.7,
+   19.86,
+   24.02,
+   26.8,
+   35.9,
+   39.34,
+   46.93
+  ],
+  "say": [
+   "What happened in ten twenty-five.",
+   "an inscription in the great temple at Thanjavur names more than ten places overseas and says that King Sangrama was captured, and his jewelled war gate with him.",
+   "Why Emperor Rajendra Chola did it nobody knows for certain.",
+   "Trade with China may have been the reason, or pride.",
+   "The cities were plundered.",
+   "In the game nobody may touch the monasteries; whether they were harmed in the real war, no text of that time that we know tells us.",
+   "The Cholas held nothing there for long.",
+   "Srivijaya never became as strong again, and Tamil merchants went on trading in its harbours.",
+   "No source that we know says that the king sailed with his ships."
+  ],
+  "key": "9986035d085d"
  },
  "stone_story": {
   "s": 39.76,
@@ -3849,6 +5339,136 @@
   ],
   "key": "18b01ce4b199"
  },
+ "tungabhadra_story": {
+  "s": 80.68,
+  "at": [
+   0.04,
+   3.02,
+   9.62,
+   24.64,
+   27.16,
+   35.89,
+   41.53,
+   48.77,
+   53.53,
+   60.8,
+   64.42,
+   70.41,
+   76.28
+  ],
+  "say": [
+   "The Company had made peace.",
+   "Mysore's northern neighbours had not forgotten what Nawab Haidar Ali had taken from them.",
+   "In seventeen eighty-six Hari Pant, general of the Peshwa, and the army of the Nizam of Hyderabad marched together to win back the land between the rivers Krishna and Tungabhadra, and in May they took the fort of Badami.",
+   "Then the rains came.",
+   "The Tungabhadra rose until it ran wide and brown, and the allies were sure that no army could cross it before the autumn.",
+   "Tipu Sultan stood on the southern bank with his foot soldiers and his guns.",
+   "In open country the Maratha horsemen were quicker than anything he had, and they would ride round him.",
+   "They had been warned that he meant to cross, and had not believed it.",
+   "The Sultan had round boats of basketwork and hide built upstream and floated down by the hundred.",
+   "His own generals advised against it.",
+   "Send the first men over by night, and take the small fort that guards the landing.",
+   "Then bring the army over, a boatload at a time, and the guns on rafts.",
+   "Foot soldiers must stand shoulder to shoulder before the horsemen come."
+  ],
+  "key": "4adfa79bee3f"
+ },
+ "tungabhadra_truth": {
+  "s": 139.08,
+  "at": [
+   0.04,
+   3.48,
+   10.7,
+   17.28,
+   22.39,
+   28.21,
+   32.8,
+   36.38,
+   43.74,
+   52.29,
+   59.29,
+   65.8,
+   79.63,
+   85.65,
+   88.71,
+   91.6,
+   101.97,
+   114.91,
+   121.01,
+   133.49
+  ],
+  "say": [
+   "What happened in seventeen eighty-six.",
+   "in August Tipu Sultan crossed the swollen Tungabhadra, which the allies had thought impossible.",
+   "A thousand men went over by night and took a small village fort that commanded the passage.",
+   "Next morning foot and guns followed in basket boats and on rafts.",
+   "Hari Pant had been warned by the Nawab of Savanur, and had not believed it.",
+   "For six weeks the armies faced each other near Savanur.",
+   "Several night attacks decided nothing.",
+   "In the night of one to the second of October the Sultan attacked the camp again, in rain and darkness.",
+   "Every column but his own lost its way, and he found the camp empty, for spies had warned the Marathas.",
+   "When they came back in the morning his guns opened, and after seven hours of firing they drew off.",
+   "He entered Savanur; its Nawab, Abdul Hakim Khan, fled with the Marathas.",
+   "In January seventeen eighty-seven the Sultan took the fort of Bahadur Benda, and in April peace was made at Gajendragad: he gave up Badami, Adoni, Nargund and Kittur and promised tribute.",
+   "They would not call him Padshah, as he wished, only Nawab Tipu Sultan.",
+   "Both wanted their hands free.",
+   "This war had hard sides.",
+   "At Nargund in seventeen eighty-five the chief Kalopant had been promised life and free departure, and was put in chains; he was released at the peace.",
+   "In the same year the people of Kodagu rose against Mysore's rule, and Tipu Sultan had thousands of them carried off to Srirangapatna, made to change their faith and put into his army.",
+   "He himself wrote of forty thousand; a Company writer says seventy thousand.",
+   "One kind act is recorded too: after a night attack in December seventeen eighty-six, women found in the Maratha camp were sent back safely, each with two rupees and a cloth.",
+   "Three years after the peace the Marathas and the Nizam joined the Company against him."
+  ],
+  "key": "c9b4c8fc50ef"
+ },
+ "udayagiri_story": {
+  "s": 36.04,
+  "at": [
+   0.04,
+   5.12,
+   10.15,
+   16.49,
+   20.59,
+   25.17,
+   28.65,
+   32.86
+  ],
+  "say": [
+   "The fort of Udayagiri stands on a mountain near the eastern coast.",
+   "It belonged to the king of Odisha, and ten thousand men held it.",
+   "Only one path led up, so narrow that people had to walk it one behind the other.",
+   "No ladder helped here, and no brave charge.",
+   "But Emperor Krishnadevaraya was before the mountain.",
+   "He had time, and he had stonecutters.",
+   "If there was no road to the gate, he would build one.",
+   "The men above could see every stone that he moved."
+  ],
+  "key": "9737bc0a79c7"
+ },
+ "udayagiri_truth": {
+  "s": 50.1,
+  "at": [
+   0.04,
+   3.04,
+   8.36,
+   17.9,
+   25.4,
+   34.91,
+   40.1,
+   47.65
+  ],
+  "say": [
+   "What happened at Udayagiri.",
+   "Emperor Krishnadevaraya lay before the fort for a year or more.",
+   "The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before.",
+   "He says that the fort was too strong to be taken except by hunger, and then that it was taken by force.",
+   "The king of Odisha's uncle, Tirumala Rautaraya, commanded the fort and was taken prisoner; a stone at Udayagiri names him.",
+   "Nuniz speaks of an aunt of the king, who was treated with respect.",
+   "The emperor brought the image of the deity from the temple on the hill to his capital, and built a new temple for it.",
+   "Its ruins still stand at Hampi."
+  ],
+  "key": "bd2c8e660ff8"
+ },
  "umberkhind_story": {
   "s": 44.28,
   "at": [
@@ -3905,6 +5525,56 @@
   ],
   "key": "f0cb343c8229"
  },
+ "umrani_story": {
+  "s": 38.75,
+  "at": [
+   0.04,
+   5.34,
+   12.73,
+   18.0,
+   22.29,
+   25.2,
+   29.39,
+   32.36
+  ],
+  "say": [
+   "Prataprao Gujar was the first general of Shivaji Maharaj.",
+   "For two nights he had ridden in secret, and now his horsemen stood all around Bahlol Khan at Umrani.",
+   "Bahlol Khan was a hard fighter, and his Afghans would not run.",
+   "But the Marathas held the water, and it was April.",
+   "The sun would fight for them.",
+   "By evening Bahlol Khan would send someone to talk.",
+   "Think well about the answer.",
+   "The Maharaj wrote sharp letters, and one day Prataprao might have to ride with what was decided."
+  ],
+  "key": "e2ca35e0051d"
+ },
+ "umrani_truth": {
+  "s": 59.46,
+  "at": [
+   0.04,
+   3.45,
+   11.12,
+   18.98,
+   29.22,
+   34.74,
+   39.21,
+   45.49,
+   53.66
+  ],
+  "say": [
+   "What happened at Umrani and Nesari.",
+   "after a long, thirsty day Prataprao Gujar let Bahlol Khan go, and Bahlol Khan came back.",
+   "Shivaji Maharaj wrote to his general in anger: win, or never show me your face again.",
+   "In February sixteen seventy-four Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died.",
+   "A letter written at Shivaji Maharaj's court a few weeks later says so.",
+   "It names Anandrao as the man who rallied the army.",
+   "Hambirrao became commander only in April; our battle brings him in earlier.",
+   "Shivaji Maharaj mourned deeply, and Prataprao's daughter later married his son Rajaram Maharaj.",
+   "On the sixth of June sixteen seventy-four Shivaji Maharaj was crowned at Raigad."
+  ],
+  "key": "8ff73100b144"
+ },
  "uncle_story": {
   "s": 42.53,
   "at": [
@@ -3958,54 +5628,54 @@
   "key": "cce211726f34"
  },
  "varkala_story": {
-  "s": 41.74,
+  "s": 42.49,
   "at": [
    0.04,
-   5.06,
-   9.18,
-   16.09,
-   19.7,
-   24.55,
-   31.68,
-   37.6,
-   39.99
+   4.87,
+   10.54,
+   16.98,
+   20.97,
+   26.1,
+   33.66,
+   39.24
   ],
   "say": [
-   "The Dutch buy pepper on this coast and want to say what it costs.",
-   "You are Marthanda Varma, king of Travancore.",
-   "You no longer listen to them, and you have taken the lands of small rulers who sold to them.",
-   "Their governor threatened to invade you.",
-   "You answered that you were thinking of invading Europe yourself.",
-   "Now Dutch soldiers are marching from Kollam, with Kollam and Kayamkulam beside them.",
-   "And word comes that the horsemen of Chanda Sahib are at your southern border.",
-   "You have one army.",
-   "Divide it well."
+   "The Dutch bought pepper on this coast and wanted to say what it cost.",
+   "Maharaja Marthanda Varma, ruler of Travancore, stood in their way.",
+   "He no longer listened to them, and he had taken the lands of small rulers who sold to them.",
+   "Their governor threatened to invade Travancore.",
+   "The Maharaja answered that he was thinking of invading Europe himself.",
+   "Now Dutch soldiers were marching from Kollam, with the armies of Kollam and Kayamkulam beside them.",
+   "And word came that the horsemen of Chanda Sahib were at his southern border.",
+   "He had one army, and he had to divide it well."
   ],
-  "key": "686cacc17634"
+  "key": "c3d64fafe2f1"
  },
  "varkala_truth": {
-  "s": 53.94,
+  "s": 53.23,
   "at": [
    0.04,
-   3.11,
-   5.22,
-   15.4,
-   25.57,
-   33.02,
-   39.97,
-   44.31
+   2.7,
+   4.9,
+   14.37,
+   24.38,
+   27.72,
+   34.99,
+   41.16,
+   45.52
   ],
   "say": [
    "What happened that winter.",
    "it went badly.",
    "On the twelfth of November seventeen thirty-nine a hand grenade blew up the powder store near Kollam, and the Travancore army fled.",
-   "It dug in on the hill of Varkala, but Chanda Sahib was coming in the south, and by the twenty-second of December the hill was given up.",
+   "It dug in on the hill of Varkala, but Chanda Sahib was coming in the south, and by the twenty-second of December the hill was given up without a fight.",
+   "The battle for the fort is ours.",
    "In February seventeen forty the Dutch forced the river at Attingal, but not the palace behind it.",
    "A Dutch diary says that of Kollam's eight thousand men fewer than eight hundred stayed.",
    "Then the Dutch waited for more soldiers, and few came.",
-   "His neighbours had reason to fear the king: he had put to death many great nobles, forty-two by one account."
+   "His neighbours had reason to fear the Maharaja: he had put to death many great nobles, forty-two by one account."
   ],
-  "key": "20181d37712c"
+  "key": "867a12e29f05"
  },
  "vatapi_story": {
   "s": 43.64,
@@ -4063,622 +5733,6 @@
   ],
   "key": "677fdcd4d015"
  },
- "dindori_story": {
-  "s": 36.23,
-  "at": [
-   0.04,
-   4.45,
-   10.85,
-   15.9,
-   19.33,
-   22.99,
-   27.53,
-   32.71
-  ],
-  "say": [
-   "Shivaji Maharaj was on his way home from Surat.",
-   "For three days his men had plundered that rich port, and nearly half the town had burned.",
-   "The people there did not forget it, and it was nothing to be proud of.",
-   "But the treasure would pay for his forts.",
-   "Now it moved slowly through open country.",
-   "Behind him Daud Khan had marched all night to catch him.",
-   "Daud Khan had good guns, but his men were tired and scattered.",
-   "Keep him busy until the last load is in the hills."
-  ],
-  "key": "0ee0060f738c"
- },
- "dindori_truth": {
-  "s": 50.95,
-  "at": [
-   0.04,
-   2.91,
-   5.61,
-   11.6,
-   17.3,
-   21.21,
-   28.08,
-   31.55,
-   35.96,
-   42.93,
-   47.39
-  ],
-  "say": [
-   "What happened near Dindori.",
-   "the Marathas got home.",
-   "Their rear guard, under Prataprao Gujar and others, turned on the pursuers.",
-   "Ikhlas Khan charged before his men were ready and was wounded.",
-   "Muskets and guns saved the emperor's men.",
-   "At noon Daud Khan had fewer than two thousand with him, against perhaps five times as many.",
-   "So wrote Bhimsen, who was there.",
-   "Next day Daud Khan led what was left to Nasik.",
-   "Later Maratha books speak of three thousand enemy dead, which nobody has proved.",
-   "The treasure had been taken from traders and townspeople.",
-   "The slow train with its thirty loads is our own picture."
-  ],
-  "key": "9ee0008a6d81"
- },
- "salher_story": {
-  "s": 43.08,
-  "at": [
-   0.04,
-   7.8,
-   11.12,
-   14.66,
-   17.54,
-   28.5,
-   31.73,
-   36.51,
-   39.4
-  ],
-  "say": [
-   "Salher was the highest hill fort of Shivaji Maharaj, and a large army of the emperor lay around it.",
-   "Food was running short inside.",
-   "The Maharaj had written to two men.",
-   "Both of them were on the way.",
-   "Prataprao Gujar was bringing the horsemen, and Moropant Pingle, who was the Maharaj's first minister as well as a soldier, was bringing the foot soldiers.",
-   "Neither was strong enough alone.",
-   "Ikhlas Khan's riders were brave and quick to give chase.",
-   "Let Prataprao turn away.",
-   "Then come together at the camp, both at the same moment."
-  ],
-  "key": "7437c6f57352"
- },
- "salher_truth": {
-  "s": 51.12,
-  "at": [
-   0.04,
-   2.82,
-   10.58,
-   16.58,
-   27.01,
-   33.49,
-   41.93,
-   47.95
-  ],
-  "say": [
-   "What happened at Salher.",
-   "the army around the fort was beaten at the end of January or in early February sixteen seventy-two.",
-   "Ikhlas Khan was wounded and captured with about thirty officers.",
-   "The Rajput chief Amar Singh Chandawat died on his side, and Suryaji Kakde, a friend of Shivaji Maharaj's youth, on the other.",
-   "The oldest chronicle says that the captured leaders were sent home with horses and robes.",
-   "It counts ten thousand dead on both sides together; other books give other figures, and none can be trusted.",
-   "That Prataprao pretended to flee is told by later Maratha writers.",
-   "Soon the neighbouring fort of Mulher fell too."
-  ],
-  "key": "eac9fb708b14"
- },
- "panhala1673_story": {
-  "s": 37.38,
-  "at": [
-   0.04,
-   4.65,
-   12.13,
-   16.79,
-   22.36,
-   29.43,
-   35.18
-  ],
-  "say": [
-   "Before Kondaji Farzand in the dark stood Panhala.",
-   "Shivaji Maharaj had left this fort by night in sixteen sixty and had wanted it back ever since.",
-   "Annaji Datto waited in the forest with the main force.",
-   "Kondaji Farzand took only sixty men with him, and a few trumpets.",
-   "There were far more soldiers in the fort, but they were asleep, and nobody could count sixty men in the dark.",
-   "When trumpets sound on every side at once, sixty can seem like thousands.",
-   "Go up by the steep side."
-  ],
-  "key": "10bfe8cc4898"
- },
- "panhala1673_truth": {
-  "s": 48.67,
-  "at": [
-   0.04,
-   2.88,
-   10.5,
-   15.21,
-   25.6,
-   30.26,
-   33.88,
-   39.82,
-   44.45
-  ],
-  "say": [
-   "What happened at Panhala.",
-   "Kondaji Farzand and sixty chosen men climbed the hill in the dark, each helping the next by the hand.",
-   "At the top they blew their trumpets on different sides and charged.",
-   "Kondaji killed the commander, the chief clerk Nagoji Pandit fled, and by day the fort was full of Shivaji Maharaj's soldiers.",
-   "Officials were beaten until they showed where money was hidden.",
-   "Much of this comes from a poem of the time.",
-   "Another old source says that some soldiers of the fort had agreed to help before.",
-   "The Maharaj came about ten days later and stayed a month.",
-   "Bijapur sent its general Bahlol Khan to win the fort back."
-  ],
-  "key": "e1e1f19b75e1"
- },
- "hotdish_story": {
-  "s": 39.69,
-  "at": [
-   0.04,
-   3.79,
-   8.61,
-   15.64,
-   21.86,
-   26.11,
-   29.52,
-   34.39,
-   37.35
-  ],
-  "say": [
-   "Chandragupta Maurya wanted to be king.",
-   "He was young, and nobody can say for certain where he came from.",
-   "His teacher Chanakya believed that he could bring down the Nanda king, the richest man in the world.",
-   "He had gathered soldiers, forest people and men who had once fought against Alexander.",
-   "And because he was young, he marched straight at the capital.",
-   "In front of him was Pataliputra.",
-   "Now the gates opened, and the army that came out did not end.",
-   "This battle cannot be won.",
-   "Everything can still be lost."
-  ],
-  "key": "91d72f7c2155"
- },
- "hotdish_truth": {
-  "s": 44.72,
-  "at": [
-   0.04,
-   3.71,
-   5.95,
-   9.64,
-   15.36,
-   21.29,
-   25.83,
-   28.84,
-   31.05,
-   34.65,
-   38.66
-  ],
-  "say": [
-   "What happened about three twenty-two B C E.",
-   "we do not know.",
-   "No one who was there has left a word.",
-   "The first defeat is a legend, written down many centuries later.",
-   "It says that Chandragupta Maurya, on the run, heard a woman scold her child.",
-   "The child had burnt its fingers in the middle of a hot dish.",
-   "\"You are like the king,\" she said.",
-   "\"Eat from the edge!\"",
-   "So he began again, at the borders.",
-   "It is a good story, and it may even be true.",
-   "That he was young, that he had little and that he won is told by Greek and Roman writers as well."
-  ],
-  "key": "719d1f476320"
- },
- "pataliputra_story": {
-  "s": 34.82,
-  "at": [
-   0.04,
-   4.42,
-   7.62,
-   11.63,
-   14.46,
-   21.04,
-   26.54,
-   32.17
-  ],
-  "say": [
-   "This time Chandragupta Maurya began at the edge.",
-   "He did not even look at the great city.",
-   "He took a village, and left people there who held it.",
-   "Then he took the next one.",
-   "Every village that turned to him sent its grain to his camp and not to King Dhana Nanda.",
-   "The king's taxes were high, and few people, we are told, were sorry.",
-   "In Pataliputra his general Bhaddasala still had the bigger army.",
-   "But an army has to eat, every day."
-  ],
-  "key": "951760105ddf"
- },
- "pataliputra_truth": {
-  "s": 45.11,
-  "at": [
-   0.04,
-   3.23,
-   10.04,
-   12.4,
-   14.97,
-   22.99,
-   30.79,
-   34.09,
-   41.04
-  ],
-  "say": [
-   "What happened at Pataliputra.",
-   "Samrat Chandragupta Maurya overthrew the Nandas and founded the house of the Mauryas.",
-   "That much is sure.",
-   "How he did it is not.",
-   "A Buddhist book names the general Bhaddasala and counts the dead in numbers that no field could hold.",
-   "A stage play, written some eight hundred years later, is full of spies, forged letters and poison girls.",
-   "It has shaped the story ever since.",
-   "Greek writers say that the last Nanda was not loved, and that people spoke badly of his family.",
-   "We hear that only from people who had no reason to speak for him."
-  ],
-  "key": "d0cb44f98aab"
- },
- "seleucus_story": {
-  "s": 37.64,
-  "at": [
-   0.04,
-   4.04,
-   10.8,
-   15.25,
-   20.7,
-   26.04,
-   29.82,
-   32.28
-  ],
-  "say": [
-   "Seleucus was one of Alexander's generals.",
-   "Now he called himself king, and he wanted back what Alexander had once held on the Indus.",
-   "But now it belonged to Samrat Chandragupta Maurya.",
-   "Seleucus had crossed the river with soldiers who had marched through half the world.",
-   "But he had another enemy at home in the west, and he could not stay long.",
-   "Every week cost him more than it cost the Samrat.",
-   "Do not destroy him.",
-   "Show him at three crossings that the Samrat is too strong, and then have a tent put up."
-  ],
-  "key": "f8ba679ccd48"
- },
- "seleucus_truth": {
-  "s": 41.59,
-  "at": [
-   0.04,
-   2.93,
-   6.76,
-   10.66,
-   18.03,
-   21.23,
-   29.18,
-   35.39,
-   38.55
-  ],
-  "say": [
-   "What happened on the Indus.",
-   "there was a war, and it ended with a treaty.",
-   "Whether there was a great battle nobody knows.",
-   "Greek writers say that Seleucus gave up lands in the west and that the families were joined by a marriage.",
-   "Who married whom they do not tell.",
-   "In return he received five hundred elephants, and they helped him to win his great battle at home two years later.",
-   "His envoy Megasthenes lived at Pataliputra and wrote a book about India.",
-   "Only pieces of it are left.",
-   "No Indian source mentions the war at all."
-  ],
-  "key": "6c0f994d5fd5"
- },
- "umrani_story": {
-  "s": 38.75,
-  "at": [
-   0.04,
-   5.34,
-   12.73,
-   18.0,
-   22.29,
-   25.2,
-   29.39,
-   32.36
-  ],
-  "say": [
-   "Prataprao Gujar was the first general of Shivaji Maharaj.",
-   "For two nights he had ridden in secret, and now his horsemen stood all around Bahlol Khan at Umrani.",
-   "Bahlol Khan was a hard fighter, and his Afghans would not run.",
-   "But the Marathas held the water, and it was April.",
-   "The sun would fight for them.",
-   "By evening Bahlol Khan would send someone to talk.",
-   "Think well about the answer.",
-   "The Maharaj wrote sharp letters, and one day Prataprao might have to ride with what was decided."
-  ],
-  "key": "e2ca35e0051d"
- },
- "umrani_truth": {
-  "s": 59.46,
-  "at": [
-   0.04,
-   3.45,
-   11.12,
-   18.98,
-   29.22,
-   34.74,
-   39.21,
-   45.49,
-   53.66
-  ],
-  "say": [
-   "What happened at Umrani and Nesari.",
-   "after a long, thirsty day Prataprao Gujar let Bahlol Khan go, and Bahlol Khan came back.",
-   "Shivaji Maharaj wrote to his general in anger: win, or never show me your face again.",
-   "In February sixteen seventy-four Prataprao rushed at the enemy in a narrow pass with only six riders, and the seven died.",
-   "A letter written at Shivaji Maharaj's court a few weeks later says so.",
-   "It names Anandrao as the man who rallied the army.",
-   "Hambirrao became commander only in April; our battle brings him in earlier.",
-   "Shivaji Maharaj mourned deeply, and Prataprao's daughter later married his son Rajaram Maharaj.",
-   "On the sixth of June sixteen seventy-four Shivaji Maharaj was crowned at Raigad."
-  ],
-  "key": "8ff73100b144"
- },
- "diwani_story": {
-  "s": 33.86,
-  "at": [
-   0.04,
-   5.11,
-   12.68,
-   15.88,
-   22.83,
-   28.05,
-   31.26
-  ],
-  "say": [
-   "Emperor Krishnadevaraya had ruled for only a few months.",
-   "The Sultan of Bidar had called his lords together, and they were riding south as they did almost every year.",
-   "But it was no longer one army.",
-   "The Sultan ruled in name, and each lord had his own land, his own camp and his own plans.",
-   "The emperor's old minister Timmarasu had looked at their tents.",
-   "\"Do not fight five men,\" he said.",
-   "\"Fight one man, five times.\""
-  ],
-  "key": "c794f07862d5"
- },
- "diwani_truth": {
-  "s": 54.24,
-  "at": [
-   0.04,
-   3.23,
-   6.95,
-   10.43,
-   17.71,
-   22.91,
-   27.86,
-   36.3,
-   41.65,
-   47.91
-  ],
-  "say": [
-   "What happened in fifteen oh nine.",
-   "the armies met at a place called Diwani.",
-   "Nobody knows today where it was.",
-   "The lords fought side by side that day, as one army; the five separate camps are ours.",
-   "Sultan Mahmud was wounded, and his lords took him back.",
-   "The new emperor followed them and won again near Kovilkonda.",
-   "Some books say that Yusuf Adil Khan of Bijapur died there; others let him die in his bed a little later.",
-   "Mahmud was a ruler without power, held by his own ministers.",
-   "Emperor Krishnadevaraya later helped him back to his throne and took a title from it.",
-   "It was a kindness, and it was clever too: a weak Sultan kept the strong lords busy."
-  ],
-  "key": "7b04f58e5f04"
- },
- "udayagiri_story": {
-  "s": 36.04,
-  "at": [
-   0.04,
-   5.12,
-   10.15,
-   16.49,
-   20.59,
-   25.17,
-   28.65,
-   32.86
-  ],
-  "say": [
-   "The fort of Udayagiri stands on a mountain near the eastern coast.",
-   "It belonged to the king of Odisha, and ten thousand men held it.",
-   "Only one path led up, so narrow that people had to walk it one behind the other.",
-   "No ladder helped here, and no brave charge.",
-   "But Emperor Krishnadevaraya was before the mountain.",
-   "He had time, and he had stonecutters.",
-   "If there was no road to the gate, he would build one.",
-   "The men above could see every stone that he moved."
-  ],
-  "key": "9737bc0a79c7"
- },
- "udayagiri_truth": {
-  "s": 50.1,
-  "at": [
-   0.04,
-   3.04,
-   8.36,
-   17.9,
-   25.4,
-   34.91,
-   40.1,
-   47.65
-  ],
-  "say": [
-   "What happened at Udayagiri.",
-   "Emperor Krishnadevaraya lay before the fort for a year or more.",
-   "The Portuguese horse trader Nuniz wrote that he had great boulders broken and wide roads made where only one man could walk before.",
-   "He says that the fort was too strong to be taken except by hunger, and then that it was taken by force.",
-   "The king of Odisha's uncle, Tirumala Rautaraya, commanded the fort and was taken prisoner; a stone at Udayagiri names him.",
-   "Nuniz speaks of an aunt of the king, who was treated with respect.",
-   "The emperor brought the image of the deity from the temple on the hill to his capital, and built a new temple for it.",
-   "Its ruins still stand at Hampi."
-  ],
-  "key": "bd2c8e660ff8"
- },
- "kondavidu_story": {
-  "s": 37.79,
-  "at": [
-   0.04,
-   7.25,
-   13.28,
-   17.57,
-   22.12,
-   26.5,
-   28.67,
-   35.53
-  ],
-  "say": [
-   "Behind the hills of Kondavidu sat a son of the king of Odisha, with the best men of his land.",
-   "For weeks the emperor's soldiers had run against the walls, and the walls had won.",
-   "The men were tired, and some already looked towards home.",
-   "Emperor Krishnadevaraya had to find another way.",
-   "His minister Timmarasu had no new cannon for him.",
-   "He had a purse.",
-   "\"Every wall was built by somebody,\" he said, \"and somebody remembers where the small doors are.\"",
-   "Hold the camp while he asks."
-  ],
-  "key": "66546acc06fa"
- },
- "kondavidu_truth": {
-  "s": 59.45,
-  "at": [
-   0.04,
-   3.13,
-   8.26,
-   14.3,
-   25.99,
-   29.39,
-   34.43,
-   40.82,
-   47.86,
-   50.89
-  ],
-  "say": [
-   "What happened at Kondavidu.",
-   "the fort fell on the twenty-third of June fifteen fifteen.",
-   "The door in the east is a later story; no old book that we searched knows it.",
-   "The stones of the time say that hunger came first, and that the emperor then had wooden platforms built as high as the walls, so that his soldiers climbed in on all sides.",
-   "They give the credit to Timmarasu.",
-   "Prince Virabhadra was taken prisoner, and his life was spared.",
-   "A stone of fifteen sixteen names him as governor of a district under the emperor.",
-   "One account, that of Nuniz, says that he later took his own life; the stones know nothing of it.",
-   "The war went on far to the north.",
-   "In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back."
-  ],
-  "key": "5f57627a6cde"
- },
- "raichur_story": {
-  "s": 38.16,
-  "at": [
-   0.04,
-   6.96,
-   11.89,
-   19.26,
-   23.4,
-   28.41,
-   32.01,
-   35.02
-  ],
-  "say": [
-   "Two rivers hold the land of Raichur between them, and for two hundred years kings had fought over it.",
-   "The camp of Emperor Krishnadevaraya lay before the fort.",
-   "Now Ismail Adil Shah of Bijapur had come over the river Krishna with hundreds of cannon.",
-   "His men had dug trenches in the open fields.",
-   "There were Muslims in the emperor's army, and Portuguese in both.",
-   "This was about land, not about faith.",
-   "The guns would speak first.",
-   "After that they would be silent for a long time."
-  ],
-  "key": "28a57f6245f5"
- },
- "raichur_truth": {
-  "s": 46.28,
-  "at": [
-   0.04,
-   2.82,
-   6.9,
-   11.78,
-   15.62,
-   26.8,
-   32.1,
-   38.36,
-   41.52
-  ],
-  "say": [
-   "What happened at Raichur.",
-   "the guns broke the first line, and the men fled.",
-   "The emperor had those who ran struck down by his own soldiers.",
-   "Then he rode in himself, and the battle turned.",
-   "More than sixteen thousand of his men died, says Nuniz, who did not count the dead of Bijapur; many drowned in the river, women and boys among them.",
-   "At last he stopped it and said that people were dying who were not to blame.",
-   "The fort fell twenty days later, after Portuguese shots had cleared the wall.",
-   "The city was promised safety.",
-   "There was robbery all the same, says Nuniz, and later some were punished."
-  ],
-  "key": "50135f82b2e1"
- },
- "ponda_story": {
-  "s": 40.55,
-  "at": [
-   0.04,
-   6.15,
-   11.83,
-   17.24,
-   22.35,
-   29.95,
-   35.15,
-   38.53
-  ],
-  "say": [
-   "Chhatrapati Shivaji Maharaj had been a crowned king since the summer before.",
-   "Ponda guarded the inland side of Goa, and he had failed here before.",
-   "Muhammad Khan held the fort for Bijapur with food for four months.",
-   "The Maharaj had foot soldiers, miners and men with axes.",
-   "Five hundred ladders were being made, and five hundred gold bracelets waited for the first men on the wall.",
-   "Bahlol Khan wanted to come down through the mountains and help the fort.",
-   "There were many trees along his road.",
-   "Do not run out of wood."
-  ],
-  "key": "891766c3d55a"
- },
- "ponda_truth": {
-  "s": 65.11,
-  "at": [
-   0.04,
-   2.85,
-   9.34,
-   12.45,
-   17.07,
-   21.78,
-   31.41,
-   37.87,
-   43.7,
-   46.28,
-   50.25,
-   57.61,
-   61.15
-  ],
-  "say": [
-   "What happened at Ponda.",
-   "the fort fell after about a month, probably in early May sixteen seventy-five.",
-   "Muhammad Khan fought well.",
-   "He stopped the first four mines that were dug under his walls.",
-   "The Maratha chronicle says that a later one opened the fort.",
-   "The Portuguese in Goa promised to stay out of it, but secretly sent ten boats with food, which Chhatrapati Shivaji Maharaj caught.",
-   "Bahlol Khan did not come through: the road was blocked with felled trees and guarded.",
-   "The English at Karwar heard that he had also been given a large sum of gold.",
-   "The end was cruel.",
-   "Nearly everyone in the fort was killed.",
-   "Muhammad Khan saved himself and four or five others by promising to hand over the other forts.",
-   "In our battle men who give up may live.",
-   "By the end of May the coast to the south was the Maharaj's."
-  ],
-  "key": "c6c3f648a0a1"
- },
  "vellore_story": {
   "s": 38.19,
   "at": [
@@ -4733,62 +5787,28 @@
   ],
   "key": "4efb6f68e8c5"
  },
- "lastride_story": {
-  "s": 41.28,
+ "warangal_truth": {
+  "s": 44.11,
   "at": [
    0.04,
-   5.49,
-   11.12,
-   14.28,
-   19.29,
-   25.85,
-   30.2,
-   35.33,
-   38.6
+   2.88,
+   7.51,
+   14.67,
+   23.87,
+   29.98,
+   37.6,
+   41.01
   ],
   "say": [
-   "Chhatrapati Shivaji Maharaj was on his way home from Jalna.",
-   "He was about fifty, and more than thirty of those years he had spent in the saddle.",
-   "This time it had gone wrong.",
-   "His army had plundered Jalna, and its loads were too heavy.",
-   "Ranmast Khan had caught up with the rear, and Sidhoji Nimbalkar had turned to face him.",
-   "A much larger force was coming from Aurangabad.",
-   "Bahirji, the Maharaj's chief scout, knew a way through the hills.",
-   "It was no path for heavy loads.",
-   "Decide what the army can do without."
+   "What happened at Warangal.",
+   "Rani Rudrama Devi beat Mahadeva's attack back.",
+   "Inscriptions speak for it, one of them at Bidar, and it seems that she took some of his land as well.",
+   "The fifteen days, a chase to Devagiri and ten million pieces of gold stand only in the book of the seventeenth century.",
+   "It also counts four hundred thousand dead enemies, which cannot be true.",
+   "Mahadeva's own writers tell that he won, and that he let her go because he did not like to kill a woman.",
+   "Both sides wanted the last word.",
+   "The two walls and the ditch can still be seen."
   ],
-  "key": "b91312e37072"
- },
- "lastride_truth": {
-  "s": 66.81,
-  "at": [
-   0.04,
-   2.96,
-   15.27,
-   18.72,
-   23.9,
-   30.95,
-   34.63,
-   40.16,
-   44.85,
-   51.62,
-   54.66,
-   60.37
-  ],
-  "say": [
-   "What happened after Jalna.",
-   "Chhatrapati Shivaji Maharaj's men had taken the wealth of the town for three or four days, even from people who had fled to the garden of a Muslim saint, Sayyid Jan Muhammad.",
-   "On the way home Ranmast Khan struck.",
-   "Sidhoji Nimbalkar held him for three days and was killed.",
-   "Kesari Singh, an officer of the emperor, is said to have sent the Maharaj a secret warning.",
-   "Bahirji led the army out by a hidden path.",
-   "English merchants heard that four or five thousand horsemen were lost.",
-   "The oldest Maratha chronicle makes it sound better.",
-   "At Patta he rested, and he gave the fort a new name: Vishramgad, the place of rest.",
-   "It was his last campaign.",
-   "He died of an illness at Raigad in early April sixteen eighty.",
-   "In sixteen eighty-one the emperor Aurangzeb came south himself and never went home again."
-  ],
-  "key": "d357a84efa2d"
+  "key": "bc77965b6784"
  }
 }

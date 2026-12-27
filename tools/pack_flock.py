@@ -13,7 +13,7 @@ for n in ('wide', 'tall'):
     q = json.load(open(os.path.join(D, '%s_%s.json' % (NAME, n)))); w, h = q['cell']; f = [os.path.join(D, '%s_%s-%04d.png' % (NAME, n, k)) for k in range(q['count'])]; have = [k for k, p in enumerate(f) if os.path.exists(p)]; gone = [k for k in range(have[0], have[-1] + 1) if k not in have] if have else [0]
     if gone: print(n, 'flock left out, missing', len(gone), 'pictures from', gone[0]); continue
     if len(have) < len(f): print(n, 'flock: only pictures', have[0], 'to', have[-1], 'of', len(f))                  # a part of the flight, to show
-    use = [k for k in have if Image.open(f[k]).getchannel('A').getbbox()]; a, b = use[0], use[-1] + 1; sheets = []      # nothing is to be seen before a and from b on
+    use = [k for k in have if Image.open(f[k]).getchannel('A').getbbox()]; a, b = max(use[0], int(os.environ.get('FROM', 0))), min(use[-1] + 1, int(os.environ.get('TO', 1e9))); sheets = []      # nothing is to be seen before a and from b on
     for s in range(a, b, PER):
         m = min(PER, b - s); im = Image.new('RGBA', (w * COLS, h * -(-m // COLS)))
         for i in range(m): im.paste(Image.open(f[s + i]), (i % COLS * w, i // COLS * h))

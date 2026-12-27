@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "kandalur_story",
+   "parts": [
+    {
+     "picture": "kandalur_story_1",
+     "text": "You are <b>Emperor Rajaraja Chola</b>, and three years ago you became king of the Cholas. On the far coast, beyond the mountains, lies Kandalur Salai. The kings of the south keep warships there, and those ships can close the sea to your merchants."
+    },
+    {
+     "picture": "kandalur_story_2",
+     "text": "Your own sailors are good, but they are few. On the water you would lose."
+    },
+    {
+     "picture": "kandalur_story_3",
+     "text": "So look at the beach early in the morning. The boats are lying on the sand, high and dry, and the crews are asleep in their huts."
+    }
+   ]
+  }
+ ]
+}
