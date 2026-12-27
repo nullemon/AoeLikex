@@ -91,8 +91,9 @@ export const kalinga = {
     if (g.time > T.sallyAt && camp) {
       T.sallyAt = g.time + SALLY; T.sallies++;
       const go = garrison.filter((u) => u.post && !u.def.hero && (!u.order || u.order.t === 'move')).sort((a, b) => b.id - a.id).slice(0, Math.round((5 + 2 * Math.min(3, T.sallies)) * Math.min(1, hard)));
-      if (go.length > 3) { for (const u of go) u.post = null; g.cmdMove(go, camp.x - 1, camp.y - 9, true); say('The men of Kalinga are coming out against the camp!', true); }
+      if (go.length > 3) { for (const u of go) u.post = null; T.sent = go.map((u) => u.id); g.cmdMove(go, camp.x - 1, camp.y - 9, true); say('The men of Kalinga are coming out against the camp!', true); }
     }
+    if (T.sent && T.met < 3 && T.sent.filter((id) => { const u = g.byId.get(id); return u && !u.dead; }).length <= T.sent.length * 0.25) { T.sent = null; say(T.sallies < 2 ? 'They are beaten off. The city now has fewer men behind its walls.' : 'They are beaten off again, but the city will train new men. March while it has few behind its walls.'); }
     for (const u of garrison) {
       if (u.order) { // do not let the garrison be drawn far from the walls
         if (u.post && u.order.t === 'attack' && !into(u, 9)) g.cmdMove([u], u.post.x, u.post.y, false);
