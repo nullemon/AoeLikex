@@ -82,7 +82,7 @@ export const kalinga = {
   judge(g) {
     if (g.task.fell) { if (g.time > g.task.fell + 8) g.over = 'victory'; return; } // the hall burns, and nobody says a word
     const T = g.task, hard = SIEGE[g.difficulty] || 1, say = (text, bad) => g.events.push({ type: 'say', text, bad });
-    const camp = g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'), hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town');
+    const camp = g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'), hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town' && !e.base);
     const garrison = mine(g, 1).filter((u) => u.type !== 'villager' && !u.fled);
     if (!T.met && g.time > 4) { T.met = 1; say('Kalinga lies across the river, at the upper right. Every side has two gates, and those near the camp are guarded.'); }
     if (!T.wise && g.time > 25) { T.wise = 1; say('The city is stronger than this army. Let the villagers gather first, and train elephants for the gates.'); }
@@ -168,7 +168,7 @@ export const kalinga = {
 
   tasks(g) {
     if (g.task.fell) return [`The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`];
-    const hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town'), king = mine(g, 0, 'ashoka')[0];
+    const hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town' && !e.base), king = mine(g, 0, 'ashoka')[0];
     return [
       ...STANDS.flatMap((S, k) => { const T = g.task; if (T.stand === undefined || k > T.stand) return []; const name = S.name.replace(/^the /, 'The ').replace(/^The R/, 'Before the R'); return [k < T.stand ? { text: `${name}: quiet`, done: true } : T.up ? { text: `${name}: ${T.left ?? T.whole} still stand`, bar: 1 - (T.left ?? T.whole) / Math.max(1, T.whole) } : `Gather your men, then go to ${S.name}`]; }),
       `Bring down the Royal Hall of Kalinga${hall && hall.hp < hall.maxHp ? ` (${Math.ceil((hall.hp / hall.maxHp) * 100)}%)` : ''}`,

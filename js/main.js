@@ -149,16 +149,19 @@ const app = {
     this.input.setSelection([u]);
     if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
   },
+  stays(chief) { // said once in a battle, when the army is chosen and the main character is left out
+    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = this.game.task.leaders.find((l) => l.id === chief.id).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
+  },
   selectArmy() {
     const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
     const chief = this.game.ents.find((e) => !e.dead && this.game.ruler(e));
     if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
-    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = this.game.task.leaders.find((l) => l.id === chief.id).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
+    this.stays(chief);
     // More than can go at once: each press takes the next, the nearest first, until all had their turn. Only directly after each other: after ten seconds, or when anything else was pressed (js/ui.js), it begins again with the nearest.
     const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 10000 ? army.filter((e) => !r.had.has(e.id)) : army;
     const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
     const part = this.input.few(rest, false, true); for (const e of part) had.add(e.id); this.round = { game: this.game, t: now, had };
-    if (part.length < army.length) this.ui.toast(`${part.length} of ${army.length} soldiers are chosen. At most ${MOST} can go at once. Press Army again for the others.`, 'bad', 7000);
+    if (part.length < army.length) this.ui.toast(`${this.input.most(part.length, army.length)} Press Army again for the others.`, 'bad', 7000);
     this.input.setSelection(part);
   },
   // Asked twice, so that a slip of the finger costs nobody his life.

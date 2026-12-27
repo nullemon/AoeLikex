@@ -124,13 +124,14 @@ export class Input {
     for (const id of this.view.selected) { const e = this.game.byId.get(id); if (e && !e.dead && !e.housed) out.push(e); }
     return out;
   }
+  most(n, all) { return `At most ${MOST} can go at once` + (n ? `: the nearest ${n} of ${all} are chosen.` : '.'); } // the one wording for this limit
   // At most MOST of one's own people are chosen, and so sent, at once: of more the nearest to the middle of the view. With add, those chosen already stay and count. Says so, unless quiet.
   few(list, add, quiet) {
     const own = (e) => e.kind === 'unit' && e.owner === 0, s = this.view.selected, room = MOST - (add ? this.ownUnits().filter((e) => !list.includes(e)).length : 0), men = list.filter(own);
     if (men.length <= room) return list;
     const R = this.app.renderer, far = new Map(men.map((e) => { const [x, y] = R.project(e.x, e.y); return [e, add && s.has(e.id) ? -1 : Math.hypot(x - R.vw / 2, y - ((R.padTop || 0) + R.vh - (R.padBottom || 0)) / 2)]; }));
     const keep = new Set(men.sort((a, b) => far.get(a) - far.get(b) || a.id - b.id).slice(0, Math.max(0, room)));
-    if (!quiet) this.app.ui.toast(`At most ${MOST} can go at once` + (room > 0 ? `: ${room} of ${men.length} are chosen, the nearest. The others stay.` : ''), 'bad', 6000);
+    if (!quiet) this.app.ui.toast(this.most(Math.max(0, room), men.length), 'bad', 6000);
     return list.filter((e) => !own(e) || keep.has(e));
   }
   setSelection(list, add) {
@@ -229,6 +230,7 @@ export class Input {
         if (sx >= b.x0 && sx <= b.x1 && sy - 12 * R.cam.zoom >= b.y0 - 14 && sy - 12 * R.cam.zoom <= b.y1 + 14) list.push(o);
       }
       v.box = null;
+      const men = list.filter((e) => !this.game.ruler(e) && e.type !== 'villager'), chief = men.length && list.find((e) => this.game.ruler(e)); if (chief) { list.splice(0, list.length, ...list.filter((e) => e !== chief)); this.app.stays(chief); } // a box round the army leaves the main character out, as the Army button does; a box round the leader alone takes the leader
       this.setSelection(list, this.shift);
       if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
       return;

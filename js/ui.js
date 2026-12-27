@@ -5,7 +5,7 @@ import { stamped } from './fresh.js';
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
 import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, resWord, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, ageOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
-import { IMPROVEMENTS, offers, range } from './improve.js';
+import { IMPROVEMENTS, costNow, offers, range } from './improve.js';
 import { STUDIES, ROWS, MOST, stateOf, running, begin, drop, timeOf, slits, plate } from './vidya.js';
 import { barred, taken } from './kingdoms.js';
 import { NAMES as TREE_NAMES } from './grove.js';
@@ -140,14 +140,18 @@ export class UI {
     const box = this.el.toasts; if (stay >= 5000) stay = Math.max(stay, 4000 + 350 * text.split(/\s+/).length); // long enough to be read slowly
     const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
     if (!told && (stay >= 5000 || at)) this.keep(text, kind, at);
+    // Two lines at once: a third waits until there is room, at most twelve seconds. An answer to a click comes at once, and an alarm takes the place of a plain line.
+    const most = innerHeight < 520 ? 1 : 2, now = performance.now(), wait = (this.later ||= []);
+    if (most > 1 && box.children.length >= most && stay >= 4500 && !(kind === 'bad' && stay >= 12000 /* the game cannot be saved: never waits */) && !(kind === 'bad' && [...box.children].some((c) => !c.classList.contains('bad') && !c.keep))) { if (!wait.some((q) => q.text === text)) wait.push({ text, kind, stay, at, t: now, g: this.app.game }); if (wait.length > 3) wait.shift(); return; }
+    const gone = (d) => { if (!d.isConnected) return; d.remove(); let q; while ((q = wait.shift())) if (q.g === this.app.game && performance.now() - q.t < 12000) { this.toast(q.text, q.kind, q.stay, q.at, true); break; } };
     const d = document.createElement('div');
     d.className = 'toast ' + kind;
     d.textContent = text;
-    if (at) { d.at = at; d.classList.add('go'); d.title = 'Show me the place'; d.addEventListener('click', () => { this.show(d.at); d.remove(); }); this.app.renderer.ping(at[0], at[1], kind === 'bad' ? '#ff5a4d' : '#f3c95b', 12); } // an eye stands on it: a click glides to the place it speaks of, and the small map blinks there
+    if (at) { d.at = at; d.classList.add('go'); d.title = 'Show me the place'; d.addEventListener('click', () => { this.show(d.at); gone(d); }); this.app.renderer.ping(at[0], at[1], kind === 'bad' ? '#ff5a4d' : '#f3c95b', 12); } // an eye stands on it: a click glides to the place it speaks of, and the small map blinks there
     box.appendChild(d);
-    d.keep = stay >= 9000; const most = innerHeight < 520 ? 1 : innerHeight < 900 ? 2 : 3;
-    while (box.children.length > most) ([...box.children].find((c) => !c.keep && c !== d) || box.firstChild).remove();
-    setTimeout(() => d.remove(), stay);
+    d.keep = stay >= 9000;
+    while (box.children.length > most) ([...box.children].find((c) => !c.keep && c !== d && !(kind === 'bad' && c.classList.contains('bad'))) || [...box.children].find((c) => !c.keep && c !== d) || box.firstChild).remove();
+    setTimeout(() => gone(d), stay);
   }
 
   // A box that begins on a message or on the goals is meant for the land: as soon as the mouse moves with a button held, the press is handed to the land where it began. A short click stays with the message.
@@ -222,7 +226,7 @@ export class UI {
       blds.sort((a, b) => a.queue.length - b.queue.length);
       let err = g.cmdTrain(blds[0], arg);
       for (let n = 1; n < 5 && !err && inp.shift && UNITS[arg]; n++) { blds.sort((a, b) => a.queue.length - b.queue.length); if (g.cmdTrain(blds[0], arg)) break; } // with Shift five at once, or as many as can be paid
-      if (err) { const what = queued(arg); this.toast(this.lack(what.cost, what.name) || err); app.audio.play('error'); } else app.audio.play('click');
+      if (err) { const what = queued(arg); this.toast(this.lack(IMPROVEMENTS[arg] ? costNow(g, arg) : what.cost, what.name) || err); app.audio.play('error'); } else app.audio.play('click');
       if (!err && UNITS[arg] && g.players[0].pop + (UNITS[arg].pop || 1) > g.players[0].popCap) this.toast(roomText(g), '', 6000); // said at once, not only when the man is ready and cannot come out
     } else if (act === 'sell' || act === 'buy') {
       const err = g.cmdTrade(0, act, arg);
@@ -378,7 +382,7 @@ export class UI {
   // What can be bought here once for the whole side (js/improve.js): picture, and in words what it does.
   improvements(g, b, btns) {
     for (const k of offers(g, b)) {
-      const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
+      const m = { ...IMPROVEMENTS[k], cost: costNow(g, k) }, say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
       btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}${costTag(m.cost, g.players[0].res)}</b></button>`);
     }
     for (const k of offers(g, b, true)) { const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). Opens in the ${AGES[m.age].name}. ${m.does}.`); btns.push(`<button class="cmd gain poor shut" type="button" aria-disabled="true" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}<em class="lock">${AGES[m.age].name}</em>${costTag(m.cost, g.players[0].res)}</b></button>`); }
@@ -474,7 +478,7 @@ export class UI {
           if ((g.mission && g.mission.builds && !g.mission.builds.includes(t)) || (ageOf(d, g.mission) > age && (g.mission || !soon(d))) || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (d.wharf && !navigable(g)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) continue;
           const gone = taken(g, 0, t); // it cannot be built now: the button says why
           if (gone) { btns.push(`<button class="cmd wide poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${broad(t, age)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
-          const shut = soon(d); btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, shut ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor', cost, shut);
+          const shut = soon(d); btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, (shut ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0) ? ' glows' : ''), cost, shut);
         }
         menu = [start, btns.length];
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';

@@ -91,3 +91,4 @@ PLAY.ranthambore_akbar = withVillage(PLAY.ranthambore_akbar, { build: ['stable',
 PLAY.haldighati_amber = withVillage(PLAY.haldighati_amber, { build: ['stable', 'barracks'], train: { mughalhorse: 3, mughalbow: 2, swordsman: 2, matchlockman: 1 }, villagers: 12 }); // opens with a village
 PLAY.gogunda_amber = withVillage(PLAY.gogunda_amber, { build: ['stable', 'barracks'], train: { mughalhorse: 3, mughalbow: 2, swordsman: 2, matchlockman: 1 }, villagers: 12 }); // opens with a village
 PLAY.ahmednagar_murad = withVillage(PLAY.ahmednagar_murad, { build: ['stable', 'barracks'], train: { mughalhorse: 3, mughalbow: 2, swordsman: 2, matchlockman: 1 }, villagers: 12 }); // opens with a village
+PLAY.ahmedabad_akbar = withVillage(PLAY.ahmedabad_akbar, { build: ['stable', 'barracks'], train: { mughalhorse: 3, mughalbow: 2, swordsman: 2, matchlockman: 1 }, villagers: 12 }); // opens with a village

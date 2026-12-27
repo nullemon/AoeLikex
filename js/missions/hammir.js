@@ -45,7 +45,7 @@ const SAID = ['One machine burns. The whole valley can see it.', 'The second one
 
 export const ranthambore = {
   names: NAMES, flags: FLAGS, weather: 'fair', folk: true, nobuild: true, notrain: true,
-  village: { hall: 'own', folk: [], guard: 0.6, keep: ['stonethrower'], most: 90, foe: 'The army of Delhi', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['horseman', 'rajput'] } },
+  village: { camp: { men: ['spearman', 'archer'], name: 'the camp of the Sultan' }, hall: 'own', folk: [], guard: 0.6, keep: ['stonethrower'], most: 90, foe: 'The army of Delhi', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['horseman', 'rajput'] } },
   land: rock.with({ woods: 'hills', wells: 0, starts: [[42, 50], [74, 80]], sights: [['pavilion_g', 36.5, 53.5], ['well', 55.5, 56.5], ['cart', 50.5, 56.6], ['haystack', 61.8, 55.4], ['haystack', 80.6, 74.5], ['kund_sand', 51.5, 54.5], ['kund_sand', 64.5, 55.5], ['kund_sand', 42.5, 56.5], ['cart', 80.4, 78.8]] }),
   story: '<b>Hammir Dev Chauhan</b> was king of Ranthambore. His fort stood on a rock, and tigers lived in the hills around it. Jalaluddin, the Sultan of Delhi, had beaten the king’s general Gurdan Saini in the open and taken the town of Jhain. Now he wanted the rock too, and he had ordered machines that throw great stones. The path was steep, and the machines were heavy. From the wall his men could only wait for them. Outside the gate they could burn them. The Sultan was an old man, and he counted his dead.',
   hint: 'Gather, build and train soldiers first. Ride out and burn the three stone throwers while they are still on the steep path.',
@@ -93,8 +93,8 @@ export const ranthambore = {
       if (m.s === 1) {
         const steep = m.leg > 3, d = at('stonethrower', steep ? STEEP : VALLEY); if (M.def !== d) M.def = d;
         if (steep && !m.told) { m.told = 1; say(g, ['The first stone thrower is on the path. It climbs very slowly.', 'The second one is on the path, with more men around it.', 'The last machine is moving. Do not let it reach the bend.'][k], true); ping(g, M); if (!k) T.go = g.time + 7; }
-        if (far(M, WAY[m.leg]) < (m.leg === LAST ? 1 : 2)) { if (++m.leg > LAST) { m.s = 2; M.def = UNITS.stonethrower; M.order = null; M.path = null; say(g, `The ${['first', 'second', 'last'][k]} machine has found a place to stand. Stones on the gate!`, true); ping(g, M); return; } M.order = null; }
-        if (!M.order) g.cmdMove([M], WAY[m.leg].x, WAY[m.leg].y, false);
+        if (far(M, WAY[m.leg]) < (m.balk > 60 ? 3.6 : m.leg === LAST ? 1 : 2)) { m.balk = 0; if (++m.leg > LAST) { m.s = 2; M.def = UNITS.stonethrower; M.order = null; M.path = null; say(g, `The ${['first', 'second', 'last'][k]} machine has found a place to stand. Stones on the gate!`, true); ping(g, M); return; } M.order = null; }
+        if (!M.order || M.order.t !== 'move') { m.balk = (m.balk || 0) + 1; g.cmdMove([M], WAY[m.leg].x, WAY[m.leg].y, false); } // it may have shot at somebody by itself: on it goes. balk: its own men stand at the bend, so the next one is its aim
       } else if (gate && m.s === 2) { if (!M.order || M.order.id !== gate.id) g.cmdAttack([M], gate); } else if (m.s === 2) { // the gate is gone: one bend farther it reaches the hall
         const d = at('stonethrower', STEEP * 1.6), to = { x: BEND.x + (k - 1) * 1.8, y: BEND.y - Math.abs(k - 1) }; if (M.def !== d) M.def = d; if (far(M, to) < 1.4) { m.s = 3; M.def = UNITS.stonethrower; M.order = null; say(g, 'A machine stands at the bend. From there it reaches the hall!', true); ping(g, hall || M); } else if (!M.order || M.order.t !== 'move') g.cmdMove([M], to.x, to.y, false);
       } else if (hall && (!M.order || M.order.id !== hall.id)) g.cmdAttack([M], hall);
@@ -155,7 +155,7 @@ const strong = {}, onHeight = (type) => (strong[type] ||= { ...UNITS[type], atk:
 
 export const hinduvat = {
   names: NAMES, flags: FLAGS, weather: 'fair', nobuild: true, notrain: true,
-  village: { guard: 0.6, keep: ['mongolguest'], most: 90, foe: 'Ulugh Khan', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
+  village: { camp: { king: ['ulughkhan'], name: 'the camp of Ulugh Khan' }, guard: 0.6, keep: ['mongolguest'], most: 90, foe: 'Ulugh Khan', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
   land: hills.with({ woods: 'hills', wells: 0, starts: [[62, 50], [6, 49]], sights: [['cart', 66.5, 47.5], ['well', 0.5, 63.5], ['cart', 1.5, 52.5], ['cart', 3.2, 54], ['haystack', 11.5, 41.5], ['haystack', -5.5, 60.5]] }),
   story: '<b>Hammir Dev Chauhan</b> had taken in two guests. Muhammad Shah and his brother had come to him with their men. They were Mongol soldiers from far away, and they had risen against the generals of Delhi. Ulugh Khan, the Sultan’s brother, asked him as a friendly king to kill them. His ministers thought that the kingdom was worth more than a few strangers. The king said that they were his guests. So now there was war. Hold the pass of Hinduvat with them. The king’s general Bhimasimha had left the height to fight below, and he was dead.',
   hint: 'Gather, build and train soldiers first. Stay on the height when the enemy runs away, and go down only when his army is worn out.',
@@ -166,7 +166,7 @@ export const hinduvat = {
     for (const [x, y] of [[-1, 43], [3, 42], [8, 42], [12, 44], [-3, 47], [-3, 51], [0, 55], [4, 56], [9, 55], [13, 52], [2, 47], [8, 47]]) calm(raise(g, 'camp', 1, O + x, O + y));
     for (const [x, y] of [[-4, 60], [-1, 61], [3, 61], [-3, 64], [0, 66], [4, 65]]) calm(raise(g, 'house', 1, O + x, O + y));
     for (const [x, y] of [[66, 50], [66, 54]]) calm(raise(g, 'camp', 0, O + x, O + y));
-    put(g, 'muhammadshah', 0, PASS.x + 1, PASS.y - 1); put(g, 'virama', 0, PASS.x - 2, PASS.y + 2);
+    for (const u of [...put(g, 'muhammadshah', 0, PASS.x + 1, PASS.y - 1), ...put(g, 'virama', 0, PASS.x - 2, PASS.y + 2)]) if (g.difficulty === 'hard') u.hp = u.maxHp = Math.round(u.maxHp * 1.4); // both ride at the head when the camp is stormed
     ranks(g, 'mongolguest', 0, PASS.x + 2, PASS.y - 5, 10, 5); ranks(g, 'spearman', 0, PASS.x - 4, PASS.y - 3, 14, 4); ranks(g, 'swordsman', 0, PASS.x - 1, PASS.y + 4, 12, 6);
     ranks(g, 'archer', 0, NORTH.x, NORTH.y - 1, 7, 4); ranks(g, 'archer', 0, SOUTH.x, SOUTH.y - 1, 7, 4); ranks(g, 'swordsman', 0, SOUTH.x - 2, SOUTH.y + 1.5, 5, 5);
     for (const u of [...put(g, 'ulughkhan', 1, ULUGH.x, ULUGH.y + 2), ...ranks(g, 'delhihorse', 1, ULUGH.x + 1, ULUGH.y + 4, many(g, 8), 4), ...ranks(g, 'spearman', 1, ULUGH.x + 4, ULUGH.y - 1, many(g, 10), 5), ...ranks(g, 'archer', 1, ULUGH.x - 2, ULUGH.y - 3, many(g, 8), 4)]) { u.camp = 1; u.post = { x: u.x, y: u.y }; }
@@ -290,7 +290,7 @@ const own3 = () => at3 ||= { ...UNITS.stonethrower, speed: 0, los: 14, atk: 420,
 export const stone = {
   names: NAMES, flags: FLAGS, weather: 'fair', nobuild: true, notrain: true,
   walkin: true,
-  village: { hall: 'own', folk: [], guard: 0.95, keep: ['stonethrower', 'mongolguest'], most: 95, foe: 'The army of Delhi', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['horseman', 'rajput'] } },
+  village: { camp: { king: ['ulughkhan'], men: ['spearman', 'archer'], name: 'the camp of the two generals' }, hall: 'own', folk: [], guard: 0.95, keep: ['stonethrower', 'mongolguest'], most: 95, foe: 'The army of Delhi', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['horseman', 'rajput'] } },
   land: siege.with({ woods: 'hills', wells: 0, starts: [[51, 55.2], [58.7, 33]], sights: [['pavilion_g', 47.5, 54.5], ['well', 62.5, 57.5], ['cart', 58.5, 60.6], ['haystack', 70.5, 56.4], ['cart', 10.5, 60.5]] }),
   story: '<b>Hammir Dev Chauhan</b> did not give up his guests. Two armies lay before his walls, one under Ulugh Khan and one under Nusrat Khan. Their messenger offered him peace if he paid with gold, elephants and his daughter, or gave up his guests. The king answered that the Sultan would get only his sword. Nusrat Khan rode along the gorge to see how the work went on. He was not a man who sent others, and he came too close. Now look down. The stone throwers need a long time to load. Aim well.',
   hint: 'Gather, build and train soldiers first. Watch the path of Nusrat Khan, aim at the place where he will be, and ride out as soon as he falls.',
@@ -438,7 +438,7 @@ export const FORT4 = { rim: RIM4, within: within4, gate: GATE4, door: [54, 42], 
 
 export const lastgate = {
   names: NAMES, flags: FLAGS, weather: 'fair', folk: true, nobuild: true, notrain: true,
-  village: { hall: 'own', folk: [], guard: 0.6, keep: ['stonethrower', 'mongolguest'], most: 95, foe: 'Sultan Alauddin Khalji', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['rajput'] } },
+  village: { camp: { king: ['alauddin'], men: ['spearman', 'archer'], name: 'the camp of Sultan Alauddin Khalji' }, hall: 'own', folk: [], guard: 0.6, keep: ['stonethrower', 'mongolguest'], most: 95, foe: 'Sultan Alauddin Khalji', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['rajput'] } },
   storm: (g) => { const T = g.task || {}; return T.rainAt ? Math.max(0, Math.min(1, (g.time - T.rainAt + 40) / 45)) : 0; },
   land: ran.with({ woods: 'hills', wells: 0, starts: [[58.4, 49.4], [47.2, 80.8]], sights: [['pavilion_g', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 47.6], ['cart', 14.2, 54.6], ['haystack', 7.5, 47.5], ['haystack', 52.5, 78.5], ...TANKS4] }),
   story: '<b>Hammir Dev Chauhan</b> still held the rock. The Sultan himself had come. His tents stood on the hill of Ran, and only a gorge lay between him and the wall. His men were filling it with bags of sand, one upon another. The king’s men had burnt the ramp, and the Sultan’s men had begun again. Inside, little grain was left. Two of the king’s generals talked too kindly of the Sultan’s camp. The king had offered to bring his guests to a safe place. Muhammad Shah refused. He ate what the king ate. Hold until the great rains come.',

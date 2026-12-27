@@ -33,7 +33,7 @@ const step = (T) => Math.ceil(Math.max(0, T.breath) / 20); // 5 fresh, 0 spent
 
 export const haldighati_amber = {
   names: ['Amber and the emperor', 'Mewar'], flags: ['mughal', 'mewar'], weather: 'hot', nobuild: true, notrain: true,
-  village: { hall: 'camp', guard: 0.6, most: 110, comes: 'The army crosses the river', near: 'The first light. One minute more.', here: 'It is time to cross the Banas.', camp: { at: [-4, 78] }, /* on the side of Mewar, behind the hills: the land's own place is for the battle seen from the other side, and lies beside this army */ raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
+  village: { hall: 'camp', guard: 0.6, most: 110, comes: 'The army crosses the river', near: 'The first light. One minute more.', here: 'It is time to cross the Banas.', camp: { at: [-4, 78], king: ['pratap'], name: 'the camp of Mewar' }, /* on the side of Mewar, behind the hills: the land's own place is for the battle seen from the other side, and lies beside this army */ raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
   land: khamnor.with({ woods: 'hills', starts: [AT.Molela, AT.Mouth], soil: [1.12, 1.12, 0.52] }),
   story: '<b>Man Singh of Amber</b> was twenty-five years old, a Rajput and a general of Padshah Akbar. Three years before he had sat with Maharana Pratap and asked him to come to court. The Maharana refused. Now he stood in the pass of Haldighati with the best riders of Mewar, and Man Singh had to meet him. There were Rajputs in both armies. Man Singh’s men still had to wade through the Banas. Then the Maharana would come, and his first charge would be terrible. Do not break against it. Give ground, keep the reserve, and wait for the drums.',
   hint: 'Gather, build and train soldiers first. Draw the charge onto the open plain. When it is tired, beat the drums.',
@@ -179,7 +179,7 @@ const home = (u) => Math.max(Math.abs(u.x - HEART.x), Math.abs(u.y - HEART.y)) <
 
 export const gogunda_amber = {
   names: ['Amber and the emperor', 'Mewar'], flags: ['mughal', 'mewar'], weather: 'monsoon', nobuild: true, notrain: true,
-  village: { hall: 'own', guard: 0.6, most: 100, comes: 'The hills close round the town', near: 'The last carts have come in. One minute more.', here: 'No more carts are coming. The hills have closed round the town.', raises: { town: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
+  village: { camp: { king: ['pratap'], hall: 'camp', men: ['bhil', 'swordsman'], name: 'the camp of Maharana Pratap in the hills' }, hall: 'own', guard: 0.6, most: 100, comes: 'The hills close round the town', near: 'The last carts have come in. One minute more.', here: 'No more carts are coming. The hills have closed round the town.', raises: { town: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
   land: basin.with({ woods: 'hills', starts: [[55, 55], basin.marks.Glade], roads: [...basin.roads, [[56, 42], [56, 56], [68, 56]], [[42, 56], [56, 56], [56, 63], [50, 64]]], sights: [['well', 57.5, 52.5], ['cart', 52.5, 46.4], ['log1', 47.5, 53.5], ['haystack', 47.4, 66.4]], keep: () => true, trees: { slope: 0.5, plain: 0.045 } }),
   story: '<b>Man Singh of Amber</b> had won the field at Haldighati. Now he sat in the town of Maharana Pratap. It did not feel like winning. His men had closed the streets with carts and beams, because they feared that the Maharana would come by night. The people had gone to the hills and had taken their grain with them. What was left would not last long. Meet the carts on the roads, but do not leave the town empty, and do not follow the Maharana’s men into the hills. They want to be followed.',
   hint: 'Gather, build and train soldiers first. Meet the carts outside the town, keep fourteen men inside, and stay out of the hills.',
@@ -319,7 +319,7 @@ const WILL = { easy: 0.95, standard: 0.75, hard: 1.25 }; // what a second of fre
 
 export const ahmednagar_murad = {
   names: ['The army of the prince', 'Ahmadnagar'], flags: ['mughal', 'ahmadnagar'], weather: 'fair', nobuild: true, notrain: true,
-  village: { hall: 'camp', guard: 0.6, grace: 420, most: 100, comes: 'The work on the tunnel begins', near: 'The trenches are ready. One minute more.', here: 'The trenches are ready, and the digging begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
+  village: { camp: { king: [], name: 'the camp of the Deccan armies' }, hall: 'camp', guard: 0.6, grace: 420, most: 100, comes: 'The work on the tunnel begins', near: 'The trenches are ready. One minute more.', here: 'The trenches are ready, and the digging begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
   land: plain.with({ woods: 'plains', wells: 0, starts: [[94, 54], [65, 57]], sights: [['well', 59.5, 56.5], ['well', 69.5, 51.5], ['well', 70.5, 61.5], ['well', 61.5, 64.5], ['cart', 101.5, 50.5], ['haystack', 100.5, 60.5]] }),
   story: '<b>Prince Murad</b> was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when the Sultana offered something, the prince had to think well before he said no.',
   hint: 'Gather, build and train soldiers first. Dig three tunnels. Then strike at the gap, go back to rest, and strike again, until she offers peace.',
@@ -441,7 +441,7 @@ const WORK = 38, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58, 
 
 export const ranthambore_akbar = {
   names: ['Mughals', 'Hadas of Bundi'], flags: ['mughal', 'chauhan'], weather: 'fair', folk: true, nobuild: true, notrain: true,
-  village: { hall: 'camp', guard: 0.6, most: 100, comes: 'The siege begins', near: 'The camps are pitched. One minute more.', here: 'The camps are pitched, and the siege begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
+  village: { camp: { king: [], name: 'the camp of Rao Surjan Hada' }, hall: 'camp', guard: 0.6, most: 100, comes: 'The siege begins', near: 'The camps are pitched. One minute more.', here: 'The camps are pitched, and the siege begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
   land: ran.with({ woods: 'hills', wells: 0, starts: [[14, 53], [58.4, 49.4]], sights: [['pavilion_g', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 45.6], ['haystack', 7.5, 47.5], ['kund_sand', 59.5, 53.5], ['kund_sand', 68.5, 51.5], ['kund_sand', 84.5, 52.5]] }),
   story: '<b>Padshah Akbar</b> was twenty-six years old, and had been emperor since he was thirteen. A year before he had taken Chittor, and thousands of country people were killed there by his order. On this rock everybody knew it. Now he stood before Ranthambore, which Rao Surjan Hada of Bundi held. Nobody could climb these walls. But across the deep valley lay the hill of Ran, and from there guns could look into the fort. There was no road up that hill. Make one. And if Rao Surjan wants to talk, let there be peace. Too many died at Chittor.',
   hint: 'Gather, build and train soldiers first. Clear the way up the hill, guard the guns, and keep the men back from the edge. Receive his sons when they come.',
@@ -555,7 +555,7 @@ const wingOf = (g, k) => { const W = WINGS[k]; const at = spot(...W.at), lead = 
 
 export const panipat_vanguard = {
   names: ['The vanguard', 'Samrat Hemu'], flags: ['mughal', 'none'], weather: 'fair', nobuild: true, notrain: true,
-  village: { hall: 'camp', guard: 0.6, most: 100, foe: 'Samrat Hemu', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
+  village: { camp: { king: ['samrathemu'], name: 'the camp of Samrat Hemu' }, hall: 'camp', guard: 0.6, most: 100, foe: 'Samrat Hemu', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
   land: field.with({ starts: [[50, 28], PM.Hemu], sights: [['well', 88.5, 50.5], ['well', 101.5, 57.5], ['cart', 87.5, 80.5], ['cart', 93.5, 74.5], ['haystack', 84.5, 47.5], ['haystack', 36.5, 25.5]] }),
   story: '<b>Ali Quli Khan Shaibani</b> led the vanguard of the Mughals. Padshah Akbar was fourteen years old. He waited eight miles behind with his guardian Bairam Khan. Against them came Samrat Hemchandra Vikramaditya, whom everybody called Hemu. He came from a simple house and had once sold saltpetre. It was said that he had won twenty-two battles between Punjab and Bengal. Agra had emptied before him, a month before he had taken Delhi, and he had never lost. He had five hundred elephants. Ali Quli Khan had horses, bows, and a ravine. Samrat Hemu’s guns were travelling ahead of him, with few guards.',
   hint: 'Gather, build and train soldiers first. Take his guns first. Then wait behind the ravine until his elephants are tired, and ride round to his back.',
@@ -674,10 +674,11 @@ const PAUSE = 42, WAKE = 92, UNREADY = 36, LASTS = 330, ARRIVE = [[13, 11], [27,
 const CITY = [[17, 94], [17, 85], [22, 85], [22, 79], [28, 79], [28, 75], [34, 75], [34, 71], [43, 71], [43, 73], [49, 73], [49, 75], [52, 75], [52, 85], [54, 85], [54, 91], [57, 91], [57, 101], [55, 101], [55, 107], [50, 107], [50, 113], /* on the wide lands the wall goes all round; before, it ended where the field ended */ [50, 115], [42, 115], [42, 112], [34, 112], [34, 108], [28, 108], [28, 102], [25, 102], [25, 97], [20, 97], [20, 94], [17, 94]];
 
 export const ahmedabad_akbar = {
-  names: ['Padshah Akbar', 'The besiegers'], flags: ['mughal', 'gujarat'], weather: 'monsoon', nobuild: true, notrain: true,
+  names: ['Padshah Akbar', 'The besiegers'], flags: ['mughal', 'gujarat'], weather: 'monsoon', nobuild: true,
+  village: { hall: 'camp', guard: 1, gift: 1, folk: [], most: 100, comes: 'The ride to the river begins', near: 'The horses have eaten. One minute more.', here: 'The horses have eaten. It is time to ride to the river.', raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] }, camp: { name: 'the camp of the Mirzas' } },
   land: sabar.with({ starts: [SM.Arrival, SM.Mirza], roads: [...sabar.roads, [[51, 79], [44, 84], [36, 92]]], sights: [['well', 46.5, 82.5], ['well', 58.5, 12.5], ['cart', 48.5, 91.5], ['haystack', 70.5, 88.5]] }),
   story: '<b>Padshah Akbar</b> was thirty years old. The winter before he had won Gujarat, and at Sarnal he had nearly lost his life, with only two hundred men around him. He had hardly come home when the news arrived: the Mirzas, distant cousins of his, had risen again, and his foster brother Aziz Koka was shut up in Ahmedabad. An army needed six weeks to get there. The Padshah took his fastest riders and was there in nine days. Now the men had hardly slept, the horses were thin, and the others were many more than his riders. But nobody knew that he was here.',
-  hint: 'Do not wait for the last rider. Strike while they sit in their camps, and blow the trumpets when the riders are among them.',
+  hint: 'Gather, build and train soldiers first. Then do not wait for the last rider. Strike while they sit in their camps, and blow the trumpets when the riders are among them.',
 
   setup(g) {
     begin(g, { said: 0, s: 'ride', got: 0 }); know(g, sabar.open);
@@ -761,7 +762,7 @@ export const ahmedabad_akbar = {
 
   acts: (g) => { const T = g.task; return !T.blown && !T.won && g.time > 5 ? [{ key: 'trumpets', label: 'Blow the trumpets' }] : []; },
   act(g, key) { const T = g.task; if (key === 'trumpets' && !T.blown && !T.won) { T.blown = g.time; say(g, T.woke ? 'Trumpets and drums! Now everybody hears who is here, in the camps and in the city.' : 'Trumpets and drums!'); } },
-  rings: (g) => { const q = g.task.dust; return !g.task.woke ? [{ x: NORTHCAMP.x, y: NORTHCAMP.y, r: 7, name: 'Strike this camp first' }] : q && g.time < q.t + 30 ? [{ x: q.at.x, y: q.at.y, r: 5, bad: true, name: 'They come from here' }] : []; }, // north is not at the top of this land: where the next body comes from is marked, too
+  rings: (g) => { const q = g.task.dust; return g.task.village && g.task.village.t0 === null ? [] : !g.task.woke ? [{ x: NORTHCAMP.x, y: NORTHCAMP.y, r: 7, name: 'Strike this camp first' }] : q && g.time < q.t + 30 ? [{ x: q.at.x, y: q.at.y, r: 5, bad: true, name: 'They come from here' }] : []; }, // north is not at the top of this land: where the next body comes from is marked, too
 
   tasks(g) {
     const T = g.task, A = mine(g, 0, 'akbar')[0], out = [], left = soldiers(g, 1).length;

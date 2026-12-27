@@ -1,5 +1,5 @@
-// Improvements that can be bought in buildings, once each, for the whole side: what they are, and what they change. Open matches only; the battles of the
-// campaign keep their balance. What each rests on is told in docs/improvements.md, the pictures come from tools/blender/gains.py (assets/ui/i_<key>.png).
+// Improvements that can be bought in buildings, once each, for the whole side: what they are, and what they change. In the battles of the campaign only the
+// player has them, where a village is built: at most FEW, for half as much again (costNow), and the enemy brings more men for it (js/missions/village.js). What each rests on is told in docs/improvements.md, the pictures come from tools/blender/gains.py (assets/ui/i_<key>.png).
 // An improvement stands in the queue of its building like a soldier. Which ones a side has is in player.known (js/save.js keeps it).
 
 import { learned } from './tally.js';
@@ -57,12 +57,17 @@ export function quench(game, b, dt) {
   b.wet = true; b.hp = Math.min(b.maxHp * WATER.upTo, b.hp + b.maxHp * WATER.pace * dt);
 }
 
-// What building b offers now: not in a battle of the campaign, not twice, and not while it is being made somewhere.
+// The price now: in a battle of the campaign half as much again.
+export const costNow = (game, k) => (game.mission ? Object.fromEntries(Object.entries(IMPROVEMENTS[k].cost).map(([r, n]) => [r, Math.round(n * 0.3) * 5])) : IMPROVEMENTS[k].cost);
+export const FEW = 4; const NOT = ['capital', 'beam', 'waterengine']; // these do nothing in a battle of the campaign
+const making = (game, owner) => game.ents.reduce((n, e) => n + (e.kind === 'building' && e.owner === owner && !e.dead ? e.queue.filter((q) => IMPROVEMENTS[q.type]).length : 0), 0);
+// What building b offers now: in a battle of the campaign only with a village (see above), not twice, and not while it is being made somewhere.
 // later: what the next age brings here, for the menu.
 export function offers(game, b, later = false) {
-  if (game.mission || !b.built) return [];
-  const p = game.players[b.owner], under = (k) => game.ents.some((e) => e.kind === 'building' && e.owner === b.owner && !e.dead && e.queue.some((q) => q.type === k));
-  return Object.keys(IMPROVEMENTS).filter((k) => !IMPROVEMENTS[k].unseen && !(IMPROVEMENTS[k].free && game.rules) && (IMPROVEMENTS[k].at === b.type || (IMPROVEMENTS[k].at === 'gate_x' && b.def.door)) && (later ? IMPROVEMENTS[k].age === p.age + 1 : IMPROVEMENTS[k].age <= p.age) && !has(p, k) && !under(k));
+  if (!b.built) return []; const p = game.players[b.owner];
+  if (game.mission && (later || b.owner !== 0 || b.fled || !(game.task && game.task.village) || (p.known || []).length + making(game, 0) >= FEW)) return [];
+  const under = (k) => game.ents.some((e) => e.kind === 'building' && e.owner === b.owner && !e.dead && e.queue.some((q) => q.type === k));
+  return Object.keys(IMPROVEMENTS).filter((k) => !IMPROVEMENTS[k].unseen && !(game.mission && NOT.includes(k)) && !(IMPROVEMENTS[k].free && game.rules) && (IMPROVEMENTS[k].at === b.type || (IMPROVEMENTS[k].at === 'gate_x' && b.def.door)) && (later ? IMPROVEMENTS[k].age === p.age + 1 : IMPROVEMENTS[k].age <= p.age) && !has(p, k) && !under(k));
 }
 // It is finished: from now on it holds for everybody of this side, also for those who are already there or stand inside a building.
 export function learn(game, owner, k) {

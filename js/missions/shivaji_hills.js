@@ -68,7 +68,7 @@ export const purandar = {
     for (const u of mine(g, 1)) if (u.off) { if (far(u, CAMP) < 5) leave(g, u); else go(g, [u], CAMP); }
     if (!up) for (const u of us) if (far(u, FORT) < 16 && g.time - (u.lastHit || -99) > 6) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt); // rest and water
 
-    if (last) for (const b of g.ents) if (b.type === 'camp' && !b.dead) { // a torch needs a quiet moment
+    if (last) for (const b of g.ents) if (b.type === 'camp' && b.owner === 1 && !b.base && !b.dead) { // a torch needs a quiet moment
       const by = near(g, 0, b, 4).length && !near(g, 1, b, 5).length; b.fire = by ? (b.fire || 0) + dt : 0; if (b.fire > 4) { b.fled = false; g.kill(b); T.burnt++; ping(g, b); if (T.burnt < TENTS.length) say(g, 'The tent burns.'); }
     }
     if (last && T.burnt < TENTS.length) { // the camp has to be burnt before it is evening: whoever stays on the hill, or in the houses, leaves it to them

@@ -5,14 +5,14 @@
 //
 //   village: { foe..., camp: { at: [x, y],    where the main house stands, on the 72-tile square (default: the land's own `foe: [x, y]`, else an open place is looked for)
 //                              hall: 'town',  or 'camp' (default 'town': the main house must be easily known); 'own': the hall the battle has given the enemy already
-//                              guard: 12,     how many men on Medium
+//                              guard: 16,     how many men on Medium
 //                              men: ['spearman', 'archer'],   of what kind (default: as those who stand on the field)
 //                              king: ['alexander'],           whose fall ends the battle (default: every leader of the enemy who has been seen; []: nobody's)
 //                              name: 'the camp of the Mughal army' } }          camp: false: no camp
 import { O, put, raise, say, guard } from './kit.js';
 import { UNITS, BUILDINGS } from '../data.js';
 
-const GUARD = 12, CREW = 8, SHARE = { easy: 0.6, standard: 1, hard: 1.4 }, STOCK = { easy: 3, standard: 6, hard: 10 }, HARDY = { easy: 1.6, standard: 2, hard: 2.4 }, AGAIN = { easy: 90, standard: 60, hard: 45 }; // men, workers; seconds until the main house has trained a new man; STOCK: for how many of them there are goods in store at the start, the workers bring more
+const GUARD = 16, CREW = 8, SHARE = { easy: 0.6, standard: 1, hard: 1.4 }, STOCK = { easy: 3, standard: 6, hard: 10 }, HARDY = { easy: 1.6, standard: 2, hard: 2.4 }, AGAIN = { easy: 90, standard: 60, hard: 45 }; // men, workers; seconds until the main house has trained a new man; STOCK: for how many of them there are goods in store at the start, the workers bring more
 // Six camps. Each has the same five houses, one storehouse and one tower beside the main house; only where they stand, what lies between them and (tents) how they look differ.
 // h: the houses, s: the store, t: the tower: the middle of each, in tiles from the middle of the main house. d: scenery, only for the eye (js/render.js). The door of the main house is at the +y side.
 // tents: the houses are drawn as tents; lord: which of them is the commander's, mess: which the mess tent. All of a picture only: for the rules they stay houses.
@@ -55,6 +55,31 @@ function lay(g, K, hall) {
 const ping = (g, at) => g.events.push({ type: 'land', x: at.x, y: at.y });
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const list = (g) => g.ents.filter((e) => e.base && !e.dead && !e.fled);
+const NEAR = 24, WIDE = 30, QUIET = 20; // the camp is in danger when six soldiers of the player are so near it and the main house has been struck (many a battle leads past the camp: that alone is no attack); so far out its own men go to meet them; seconds without them until the danger is over
+
+// The camp is attacked: its guard leaves the tents together, and half of the enemy's soldiers who are on the way or waiting turn back to defend it. Until the danger is over they take no orders from the
+// battle (called: js/game.js, heeds), but it still counts them as its own; then they go on with what they did. Whoever already fights stays where he is, and so do leaders, guns and machines.
+// Troops of his that are out in the country come back as well, one after the other, by the side that is turned away from the player's village. He does not give up as long as one of them is still on the way.
+const TROOPS = { easy: 3, standard: 4, hard: 4 }, TROOP = { easy: 6, standard: 11, hard: 14 }, SOON = 40, EACH = 55; // how many, and how many men in each; seconds until the first, and between them
+function back(g, F) {
+  const map = g.map, h = g.ents.find((e) => e.owner === 0 && e.kind === 'building' && ['town', 'camp'].includes(e.type) && !e.dead) || { x: map.size / 2, y: map.size / 2 }, w = Math.atan2(F.at.y - h.y, F.at.x - h.x);
+  for (const d of [38, 32, 26, 20]) for (const t of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { const x = F.at.x + Math.cos(w + t) * d, y = F.at.y + Math.sin(w + t) * d; if (!map.inside(Math.floor(x), Math.floor(y)) || !map.passable(Math.floor(x), Math.floor(y)) || g.ents.some((e) => e.owner === 0 && !e.dead && Math.hypot(e.x - x, e.y - y) < 12)) continue; map.findPath(x, y, { x: F.at.x, y: F.at.y }); if (map.reached) return { x, y }; }
+  return F.at;
+}
+const fights = (g, u) => g.time - (u.lastHit ?? -99) < 5 || (u.order && u.order.t === 'attack');
+const orders = (g, us, to) => { g.calling = 1; try { for (const u of us) { const f = to(u); if (!f) continue; if (f.id) { if (!u.order || u.order.t !== 'attack' || u.order.id !== f.id) g.cmdAttack([u], f); } else if (far(u, f) > 7 && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - f.x, u.order.y - f.y) > 6)) g.cmdMove([u], f.x + (u.id % 5) - 2, f.y + (u.id % 4) - 1, true); } } finally { g.calling = 0; } };
+const nearest = (u, l) => l.reduce((m, e) => (!m || far(e, u) < far(m, u) ? e : m), null);
+function defend(g, F, men, begun) {
+  const foes = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled && !e.housed && e.type !== 'villager' && !e.def.unarmed && far(e, F.at) < WIDE), close = foes.filter((e) => far(e, F.at) < (F.own ? 13 : NEAR)).length, hall = g.byId.get(F.hall), hit = g.time - (hall?.lastHit ?? -99) < 3, came = g.ents.filter((e) => e.called && !e.dead && !e.fled);
+  if (begun && close > 5 && (hit || F.alarm)) { if (!F.alarm) say(g, 'The camp of the enemy calls for help. Some of his soldiers turn back to it.', false, F.at); F.alarm = F.until = g.time; if (F.more === undefined) { F.more = TROOPS[g.difficulty] || 4; F.due = g.time + SOON; } }
+  if (F.more > 0 && (F.alarm || F.down) && g.time > F.due) { F.more--; F.due = g.time + EACH; const at = back(g, F); F.men.forEach((type, k) => { for (const u of put(g, type, 1, at.x, at.y, Math.ceil(((TROOP[g.difficulty] || 11) - k) / F.men.length), 4)) { u.base = 1; u.post = { x: F.at.x + (u.id % 7) - 3, y: F.at.y + (u.id % 4) }; } }); say(g, F.more ? 'A troop of the enemy comes back to defend the camp. More are on the way.' : 'The last troop of the enemy comes back to defend the camp.', true, at); }
+  if (!F.alarm) return false;
+  if (g.time - F.until > QUIET && !(F.down && F.more > 0)) { F.alarm = 0; for (const u of g.ents) if (u.asked) u.asked = 0; for (const u of came) { u.called = 0; u.order = null; u.path = null; } return false; }
+  for (const u of g.ents) { if (u.kind !== 'unit' || u.owner !== 1 || u.base || u.asked || u.dead || u.fled || u.housed || u.type === 'villager' || u.def.hero || u.def.unarmed || u.def.boat || u.def.passive || u.machine || !['inf', 'cav', 'archer'].includes(u.def.cls)) continue; if (fights(g, u)) continue; u.asked = 1; F.turn = (F.turn || 0) + 1; if (F.turn % 2) { u.called = 1; u.order = null; u.path = null; came.push(u); } } // every second one who is free
+  orders(g, men, (u) => nearest(u, foes)); orders(g, came, (u) => (far(u, F.at) < WIDE && nearest(u, foes)) || F.at);
+  return true;
+}
+const helpers = (g) => g.ents.filter((e) => e.called && !e.dead && !e.fled && far(e, g.task.foe.at) < 45);
 
 // FROM: tiles from the player's hall at the least; R: room round it; clear: from anybody of the player's.
 // Open level ground on the enemy's side, far from the player's people, to which a way leads.
@@ -83,7 +108,7 @@ export function pitch(g, K, home) { // home: the player's hall
   for (const u of put(g, 'villager', 1, door.x + 1, door.y + 1, CREW, 4)) mark(u);
   const n = Math.max(3, Math.round((C?.guard ?? GUARD) * (SHARE[g.difficulty] || 1))), men = kinds.length ? kinds : ['spearman', 'archer'];
   for (let k = 0; k < n; k++) { const a = k / n * 6.283, [u] = put(g, men[k % men.length], 1, door.x + Math.cos(a) * 5, door.y + 1 + Math.sin(a) * 4); if (u) { mark(u); u.post = { x: u.x, y: u.y }; } }
-  g.task.foe = { hall: hall.id, at: { x: door.x, y: door.y }, n, men, new: 0, stock: STOCK[g.difficulty] || 6, kings: [], found: 0, name: C?.name || 'their camp', layout: camp?.name, dress: camp?.dress };
+  g.task.foe = { hall: hall.id, at: { x: door.x, y: door.y }, n, men, new: 0, stock: STOCK[g.difficulty] || 6, kings: [], found: 0, name: C?.name || 'their camp', layout: camp?.name, dress: camp?.dress, own: own ? 1 : 0 };
 }
 
 const KING = (g, K) => { const F = g.task.foe, one = K.camp && K.camp.king; if (one) return one; return F ? F.kings : []; };
@@ -95,12 +120,12 @@ export function tend(g, K, begun, left) {
   for (const e of g.active) if (e.kind === 'unit' && e.owner === 1 && e.def.hero && !e.dead && !e.fled && !F.kings.includes(e.type)) F.kings.push(e.type);
   for (const e of g.active) if (e.kind === 'unit' && e.owner === 1 && e.def.hero && !e.dead && !e.hardy && KING(g, K).includes(e.type)) { const k = HARDY[g.difficulty] || 2; e.hardy = 1; e.maxHp = Math.round(e.maxHp * k); e.hp = Math.round(e.hp * k); } // with his fall the battle is won: he does not fall in the first minute
   const all = list(g), hall = g.byId.get(F.hall), stands = hall && !hall.dead, crew = all.filter((e) => e.type === 'villager'), men = all.filter((e) => e.kind === 'unit' && e.type !== 'villager');
-  if (!F.found && (begun || left < K.half)) { // the scouts are back
+  if (!F.found && (begun || left < K.half || F.early)) { // the scouts are back
     F.found = 1; const N = g.map.size, X = Math.floor(F.at.x), Y = Math.floor(F.at.y), seen = g.players[0].explored; for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) if (g.map.inside(X + i, Y + j) && i * i + j * j < 86) seen[(Y + j) * N + X + i] = 1;
     for (const e of all) if (e.kind === 'building') e.seen = true; ping(g, F.at); say(g, `The scouts have found ${F.name}. If its main house falls and its people are beaten, the enemy gives up.`, false, F.at);
   }
   for (const u of crew) if (!u.order) { const n = g.ents.filter((e) => e.kind === 'node' && !e.dead && !e.def?.wet && far(e, F.at) < 22).sort((a, b) => far(a, u) - far(b, u))[u.id % 5]; if (n) g.cmdGather([u], n); }
-  guard(g, men, 12);
+  if (!defend(g, F, men, begun)) guard(g, men, 12);
   F.stock = (F.stock ?? 0) + crew.length / CREW / (AGAIN[g.difficulty] || 60); // all the workers together bring in as much as is trained; when they are gone, only what lies in store is left
   if (begun && stands && F.stock >= 1 && men.length < F.n && !men.concat(hall).some((e) => g.time - (e.lastHit ?? -99) < 10)) { F.new++; if (F.new >= (AGAIN[g.difficulty] || 60)) { F.new = 0; F.stock--; const [u] = put(g, F.men[g.nextId % F.men.length], 1, F.at.x, F.at.y); if (u) { u.base = 1; u.post = { x: u.x, y: u.y }; } } }
   if (!stands && !F.down) { F.down = 1; say(g, men.length ? 'Their main house has fallen. The guard still fights!' : crew.length ? 'Their main house has fallen. Only the workers are left.' : 'Their main house has fallen.', false, F.at); }
@@ -108,10 +133,10 @@ export function tend(g, K, begun, left) {
 }
 export function yields(g, K) { // 'king', 'camp' or nothing
   const F = g.task.foe; if (!F) return ''; const kings = KING(g, K), down = g.task.hauled || []; if (kings.length && kings.every((t) => down.includes(t))) return 'king';
-  return F.down && !list(g).some((e) => e.kind === 'unit') ? 'camp' : ''; // the owner's rule: the main house and everybody of the camp
+  return F.down && !list(g).some((e) => e.kind === 'unit') && !helpers(g).length && !(F.more > 0) ? 'camp' : ''; // the owner's rule: the main house and everybody of the camp, with those who came to help it
 }
 export function wayOut(g, K) { // the line under the goals
-  const F = g.task.foe; if (!F) return null; const names = kingOf(g, K), left = F.down ? list(g).filter((e) => e.kind === 'unit').length : 0, house = F.down ? `nobody of their camp is left (${left} still there)` : 'their main house falls and nobody of their camp is left';
+  const F = g.task.foe; if (!F) return null; const names = kingOf(g, K), left = F.down ? list(g).filter((e) => e.kind === 'unit').length + helpers(g).length : 0, house = F.down ? `nobody of their camp is left (${left} still there${F.more > 0 ? `, ${F.more} ${F.more > 1 ? 'troops' : 'troop'} on the way back` : ''})` : 'their main house falls and nobody of their camp is left';
   return `They give up when ${names.length ? `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} are` : `${names[0]} is`} badly wounded, or when ` : ''}${house}`;
 }
 export function giveUp(g, K) { // the words of the last page

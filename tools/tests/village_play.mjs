@@ -5,6 +5,7 @@
 //   folk: false: nobody gathers or builds, only the yards train (a fort with stores and masons, as at Chittor).
 //   ready: with so many soldiers the army is called ready before the time of grace is over (default: it waits for the time). hold: where the new soldiers wait, { x, y } in tiles.
 import { BUILDINGS, UNITS } from '../../js/data.js';
+import { offers, costNow } from '../../js/improve.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export const waiting = (g) => !!(g.task && g.task.village && g.task.village.t0 === null);
 export const army = (me) => me.filter((u) => u.type !== 'villager' && !(u.def.unarmed && u.fled));
@@ -27,6 +28,8 @@ export function econ(g, plan = {}) {
   // soldiers: the kind that is furthest behind its share. Not before the yards stand, or the wood for them is eaten up.
   const train = plan.train || { spearman: 1 }, have = {}; for (const u of all) if (u.kind === 'unit') have[u.type] = (have[u.type] || 0) + 1; for (const b of blds) for (const q of b.queue) have[q.type] = (have[q.type] || 0) + 1;
   if (!next || g.time > 150) for (const b of blds) { if (!b.built || b === hall || b.queue.length > 1 || p.pop + blds.reduce((s, q) => s + q.queue.length, 0) >= p.popCap) continue; const t = g.trains(b).filter((k) => train[k] && pay(UNITS[k].cost)).sort((x, y) => (have[x] || 0) / train[x] - (have[y] || 0) / train[y])[0]; if (t && !g.cmdTrain(b, t)) have[t] = (have[t] || 0) + 1; }
+  // improvements for what lies in store: the weapons of those who are there first, and only when the army stands. IMPROVE=0: without, to compare
+  if (globalThis.process?.env?.IMPROVE !== '0' && waiting(g) && !next && p.pop >= most * 0.8) for (const b of blds) { if (!b.built || b.queue.length) continue; const k = offers(g, b).filter((q) => ['wootz', 'strings', 'coat', 'stirrups', 'armour'].includes(q) && pay(costNow(g, q)))[0]; if (k) { g.cmdTrain(b, k); break; } }
   // those without work
   const tally = { food: 0, wood: 0, stone: 0, iron: 0 }; for (const v of vills) { const o = v.order && (v.order.t === 'gather' ? v.order : v.order.then); if (o && o.res) tally[o.res]++; }
   const share = plan.share || { food: 0.55, wood: 0.27, iron: 0.18, stone: 0 };

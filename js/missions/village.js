@@ -25,6 +25,7 @@
 //     foe: 'Alexander',      whose coming the panel counts down to. Or in the battle's own words: comes: 'The council meets', near: '...' (a minute before), here: '...' (when it begins)
 //     tip: '...',            one more piece of advice, said while there is still time to follow it
 //     heed: true,            the battle asks whether the army has had an order (led in kit.js): one given while the village is built counts too
+//     life: false,           no small events while the village is built (js/missions/village_life.js)
 //     then(g) {}             the battle's own last touch after the village is laid out
 //   }
 // While the village is being built the battle's own clock stands at 0. From then on every function of the battle is asked with g.time counted from its beginning, and the
@@ -33,7 +34,9 @@ import { O, put, raise, mine, soldiers, clock, say, leave, led } from './kit.js'
 import { walkIn } from './arrive.js';
 import { BUILDINGS } from '../data.js';
 import { pitch, tend, yields, wayOut, giveUp } from './foecamp.js';
+import { live, lifeActs, lifeAct } from './village_life.js';
 import { rulesOf, stockOf, quietOf, homestead } from '../levels.js';
+import { health } from '../improve.js';
 
 // A place for something in a land that names none: open ground, near `from` tiles away from `p`, not towards the enemy, to which there is a way that is not long; for a hall (wood) with trees near.
 function place(g, p, from, to, room, wood) {
@@ -82,19 +85,32 @@ function thin(g, units, share, keep) { // every kind for itself, evenly along th
 const OWN = new Set(['id', 'x', 'y', 'px', 'py', 'path', 'pathI', 'goal', 'swing', 'carry', 'cooldown', 'scanT', 'repathT', 'lastHit', 'anim', 'animT', 'tx', 'ty', 'sx', 'sy', 'z', 'wx', 'wy', 'dead']);
 // A man who is one of a kind gets none: he stands for himself in the battle's notes (by his number), has a name, leads, carries a letter, or is an engine. A twin of him would stand about with nobody's orders, or bar the path to the first one.
 const numbers = (o, out = new Set()) => { if (typeof o === 'number') out.add(o); else if (o && typeof o === 'object') for (const k in o) numbers(o[k], out); return out; };
+const notes = (g) => { const out = new Set(); for (const k in g.task) if (k !== 'village') numbers(g.task[k], out); return out; }; // not the village's own notes: its counters are numbers of the newest men
+const alone = (u, noted) => noted.has(u.id) || !!u.name || !!u.lord || !!u.machine || u.def.cls === 'gun' || !!(u.rider && typeof u.rider === 'object');
 export function swell(g, came, times) {
   const V = g.task.village; if (!(times > 1) || !came.length) return;
-  const noted = new Set(); for (const k in g.task) if (k !== 'village') numbers(g.task[k], noted); // not the village's own notes: its counters are numbers of the newest men
+  const noted = notes(g);
   for (const u of came) {
     if (u.owner !== 1 || u.dead || u.fled || u.def.hero || u.def.unarmed) continue;
     V.more = (V.more || 0) + times - 1; // the extra man is still to come: the next ordinary one gets him
-    if (noted.has(u.id) || u.name || u.lord || u.machine || u.def.cls === 'gun' || (u.rider && typeof u.rider === 'object')) continue;
-    for (; V.more >= 1; V.more--) {
-      const [c] = put(g, u.type, 1, u.x + (g.nextId % 3) - 1, u.y + (g.nextId % 2 ? 1 : -1)); if (!c) continue;
-      for (const k in u) if (!OWN.has(k)) c[k] = k !== 'def' && u[k] && typeof u[k] === 'object' ? JSON.parse(JSON.stringify(u[k])) : u[k];
-      if (c.post) { const p = { x: u.post.x + c.x - u.x, y: u.post.y + c.y - u.y }; c.post = far(u, u.post) < 3 ? { x: c.x, y: c.y } : g.map.passableAt(p.x, p.y) ? { ...c.post, ...p } : c.post; } // beside his comrade, also when that one is on his way to a far place: else he stands for ever where he came from
-    }
+    if (alone(u, noted)) continue;
+    for (; V.more >= 1; V.more--) mate(g, u);
   }
+}
+function mate(g, u) { // one more man like him, beside him, with the same orders
+  const [c] = put(g, u.type, 1, u.x + (g.nextId % 3) - 1, u.y + (g.nextId % 2 ? 1 : -1)); if (!c) return;
+  for (const k in u) if (!OWN.has(k)) c[k] = k !== 'def' && u[k] && typeof u[k] === 'object' ? JSON.parse(JSON.stringify(u[k])) : u[k];
+  if (c.post) { const p = { x: u.post.x + c.x - u.x, y: u.post.y + c.y - u.y }; c.post = far(u, u.post) < 3 ? { x: c.x, y: c.y } : g.map.passableAt(p.x, p.y) ? { ...c.post, ...p } : c.post; } // beside his comrade, also when that one is on his way to a far place: else he stands for ever where he came from
+}
+// Two improvements bought: the enemy brings more, too: one squad on Medium, two on Hard. They come with his next men; if none come for three minutes, they stand with those who are nearest to his camp.
+const SQUAD = 6, EXTRA = { standard: 1, hard: 2 };
+function answer(g, came) {
+  const V = g.task.village; if (V.t0 === null || V.answer === 0) return;
+  if (V.answer === undefined) { if ((g.players[0].known || []).length < 2) return; V.answer = SQUAD * (EXTRA[g.difficulty] || 0); V.answerT = g.time; }
+  const noted = came.length || g.time - V.answerT > 180 ? notes(g) : null; if (!noted) return;
+  const men = (l) => l.filter((u) => u.owner === 1 && !u.dead && !u.fled && !u.def.hero && !u.def.unarmed && u.type !== 'villager' && !alone(u, noted)); let list = men(came);
+  if (!list.length && g.time - V.answerT > 180) { const at = g.task.foe && g.task.foe.at; list = men(soldiers(g, 1)); if (at) list.sort((a, b) => far(a, at) - far(b, at)); list = list.slice(0, SQUAD); }
+  for (let k = 0; list.length && V.answer > 0; k++) { mate(g, list[k % list.length]); V.answer--; }
 }
 const times = (g, K) => Math.max(1, K[g.difficulty] && K[g.difficulty].foes || (K.foes || 1) * rulesOf(g).force);
 
@@ -166,7 +182,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
   out.judge = (g) => {
     const V = g.task.village; if (!V) return m.judge(g); // a game saved before the battle had a village
     for (const u of g.active) if (u.owner === 0 && u.kind === 'unit' && u.id >= (V.last || 0) && !u.dead && !u.def.unarmed && u.type !== 'villager') { // men who have been trained since the last look
-      if (V.last && g.task.muster) { V.all = (V.all || 0) + (GROW[g.difficulty] || 1); if (V.all >= 1) { V.all--; g.task.all++; } } const k = V.last && ((V.like || {})[u.type] || (V.like || {}).any); if (k > 1 && !u.def.hero && u.maxHp === u.def.hp) u.hp = u.maxHp = Math.round(u.maxHp * k); // as hardy as the men the battle was written with
+      if (V.last && g.task.muster) { V.all = (V.all || 0) + (GROW[g.difficulty] || 1); if (V.all >= 1) { V.all--; g.task.all++; } } const k = V.last && ((V.like || {})[u.type] || (V.like || {}).any); if (k > 1 && !u.def.hero && u.maxHp === Math.round(u.def.hp * health(g.players[0], u.def))) u.hp = u.maxHp = Math.round(u.maxHp * k); // as hardy as the men the battle was written with
     }
     if (V.camp) for (const b of g.active) if (b.kind === 'building' && b.owner === 0 && b.def.trains && !b.fled && !b.dead && b.type !== 'town' && b.type !== 'camp' && !b.sent) { b.sent = 1; if (!b.rally) { g.cmdRally(b, V.camp.x, V.camp.y); b.rally.auto = 1; } }
     try { return look(g, V); } finally { V.last = g.nextId; }
@@ -174,12 +190,12 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
   const look = (g, V) => {
     join(g, K); const Q0 = own(g, K); Q0.half = V.grace / 2; tend(g, Q0, V.t0 !== null, V.grace - g.time);
     if (V.t0 === null) {
-      peace(g); const left = V.grace - g.time; if (K.heed) led(g); if (K.tip && !V.tip && g.time > 25) { V.tip = 1; say(g, K.tip); }
+      peace(g); live(g, Q0, true); const left = V.grace - g.time; if (K.heed) led(g); if (K.tip && !V.tip && g.time > 25) { V.tip = 1; say(g, K.tip); }
       if (left <= 0 || g.active.filter((u) => u.kind === 'unit' && u.type !== 'villager' && u.lastHit !== undefined && g.time - u.lastHit < 8 && !u.dead).length > 3 || lords(g).length < (V.lords ??= lords(g).length) || lords(g).some((u) => u.hp < u.maxHp * 0.6 && g.time - (u.lastHit ?? -99) < 8)) begin(g, K, false, left > 0); // blows have fallen, or a leader is wounded: nobody waits any longer, and the battle's own rules look after him
-      else { if (!V.full && left > 90 && g.players[0].pop >= g.popMostOf(0)) { V.full = 1; say(g, 'The army is as large as it can be. Whoever does not want to wait presses “The army is ready”.'); } // else he sits there for ten minutes and does not know that nothing more will come
+      else { if (!V.full && left > 90 && g.players[0].pop >= g.popMostOf(0)) { V.full = 1; say(g, 'The army is as large as it can be. Buy improvements for it in the buildings, or press “The army is ready”.'); } // else he sits there for ten minutes and does not know that nothing more will come
         if (V.told < 1 && g.time > 2) { V.told = 1; const yard = Object.keys(out.raises || { barracks: 1 }).find((t) => t !== 'town' && t !== 'camp'), has = !yard || g.active.some((e) => e.kind === 'building' && e.owner === 0 && !e.fled && e.type === yard); say(g, `The villagers are at work. ${has ? '' : `Build a ${BUILDINGS[yard].name.toLowerCase()}. `}Train soldiers, and build houses for them. Keep the army at home: the battle begins as soon as it attacks.`); } if (V.told < 2 && left < 60) { V.told = 2; say(g, K.near || `${K.foe || 'The enemy'} is near. One minute more.`, true); } return; }
     }
-    const first = g.nextId; under(g, () => m.judge(g), true); g.recomputePopCap(0); /* some battles set the room every second */ swell(g, g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first), times(g, K)); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
+    live(g, Q0, false); const first = g.nextId; under(g, () => m.judge(g), true); g.recomputePopCap(0); /* some battles set the room every second */ const fresh = g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first); swell(g, fresh, times(g, K)); answer(g, fresh); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
     const Q = own(g, K), gift = Q.gift ?? 0.7, came = soldiers(g, 0).filter((u) => u.id >= first && !u.def.hero && !u.def.unarmed && !(K.keep || []).includes(u.type)); // men the battle itself brings: fewer of them, the others have to be trained
     if (gift < 1 && came.length) { for (const u of came) { V.cut += gift; if (V.cut >= 1) V.cut -= 1; else leave(g, u); } g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; }); }
     if (!g.over && (g.task.yield = yields(g, Q0))) { g.over = 'victory'; g.task.end = 'yield'; }
@@ -198,11 +214,11 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
     if (V.t0 === null || g.time < V.t0) return full * up(g.time - (V.grace - soon)); return full * Math.max(up(V.t0 - (V.grace - soon)), up(g.time - V.t0));
   };
   out.risks = (g) => (waiting(g) ? [] : m.risks ? under(g, () => m.risks(g)) : []);
-  out.acts = (g) => (waiting(g) ? [{ key: 'village', label: asked(g) ? `Begin now, ${clock(g.task.village.ask.left)} early?` : 'The army is ready' }] : m.acts ? under(g, () => m.acts(g)) : []);
+  out.acts = (g) => (waiting(g) ? [{ key: 'village', label: asked(g) ? `Begin now, ${clock(g.task.village.ask.left)} early?` : 'The army is ready' }, ...lifeActs(g)] : m.acts ? under(g, () => m.acts(g)) : []);
   out.sure = (g, key) => { // asked by the button (js/ui.js) before it does anything: with more than a minute left it asks once, in its own place
     if (key !== 'village' || !waiting(g)) return true; const V = g.task.village, left = V.grace - g.time; if (left <= 60 || asked(g)) return true;
     V.ask = { t: g.time, left }; return false;
   };
-  out.act = (g, key) => { if (key === 'village') { if (waiting(g)) begin(g, K, true); } else if (m.act && !waiting(g)) under(g, () => m.act(g, key), true); };
+  out.act = (g, key) => { if (key === 'village') { if (waiting(g)) begin(g, K, true); } else if (key.startsWith('life:')) { if (waiting(g)) lifeAct(g); } else if (m.act && !waiting(g)) under(g, () => m.act(g, key), true); };
   return out;
 }

@@ -138,3 +138,5 @@ PLAY.haldighati = withVillage(PLAY.haldighati, { build: ['barracks', 'stable', '
 PLAY.gogunda = withVillage(PLAY.gogunda, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, rajput: 2, horseman: 2, bhil: 2, spearman: 2 }, villagers: 12 }); // opens with a village
 PLAY.mohi = withVillage(PLAY.mohi, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, rajput: 2, horseman: 2, bhil: 2, spearman: 2 }, villagers: 12 }); // opens with a village
 PLAY.dewair = withVillage(PLAY.dewair, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, rajput: 2, horseman: 2, bhil: 2, spearman: 2 }, villagers: 12 }); // opens with a village
+PLAY.kumbhalgarh = withVillage(PLAY.kumbhalgarh, { build: ['barracks', 'range'], train: { swordsman: 3, bhil: 2, archer: 1 }, villagers: 10 }); // opens with a village
+PLAY.lasthunt = withVillage(PLAY.lasthunt, { build: ['barracks', 'stable'], train: { swordsman: 2, mewarhorse: 3, rajput: 1 }, villagers: 13 }); // opens with a village

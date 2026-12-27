@@ -550,6 +550,16 @@ export const UNITS = {
     brief: 'He joins when a villager or a soldier comes to him.',
     desc: 'A villager of this country. Nobody harms him. When a villager or a soldier comes near, he joins them and works for the army.',
   },
+  traveller: { // whoever comes to the village while it is built: js/missions/village_life.js gives him his own name
+    name: 'Traveller', art: 'villager', unarmed: true, hp: 30, range: 0.5, cooldown: 9, speed: 2.1, los: 3, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,
+    brief: 'Nobody harms him.', desc: 'He comes from far away and soon goes on. Nobody harms him.',
+  },
+  tradecart: {
+    name: 'Trader’s Cart', art: 'supplycart', sight: 'cart', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.7, los: 3, pop: 0,
+    cls: 'villager', cost: {}, time: 1, radius: 0.60, space: 1.1,
+    brief: 'Cloth, salt, iron and grain.', desc: 'Cloth, salt, iron and grain. The trader changes goods for goods and then drives on.',
+  },
   watercarrier: {
     name: 'Water Carrier', art: 'villager', unarmed: true, hp: 30, range: 0.5, cooldown: 9, speed: 1.7, los: 3, pop: 0,
     cls: 'villager', cost: {}, time: 1, radius: 0.28, space: 0.34,

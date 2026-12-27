@@ -158,7 +158,7 @@ export const dholpur = {
       post(men, { camp: k }); g.task.camps[k].n = men.length;
     });
     post([...put(g, 'husain', 1, HUSAIN.x, HUSAIN.y), ...ranks(g, 'lodihorse', 1, HUSAIN.x, HUSAIN.y + 2.4, many(g, 9), 5)], { watch: 1 });
-    const S = put(g, 'sanga', 0, START2.x, START2.y + 3)[0]; S.umbrella = true;
+    const S = put(g, 'sanga', 0, START2.x, START2.y + 3)[0]; S.umbrella = true; wear(S, sangaNow(2));
     ranks(g, 'rajput', 0, START2.x, START2.y - 1, 10, 5); ranks(g, 'mewarhorse', 0, START2.x - 11, START2.y - 1, 6, 3); ranks(g, 'mewarhorse', 0, START2.x + 10, START2.y - 1, 6, 3);
     ranks(g, 'spearman', 0, START2.x, START2.y - 6, 15, 5); ranks(g, 'swordsman', 0, START2.x - 9, START2.y - 6, 15, 5); ranks(g, 'archer', 0, START2.x + 9, START2.y - 6, 14, 5);
     know(g, ravines.open); mapped(g); for (const p of g.players) p.popCap = 180;
@@ -258,7 +258,7 @@ export const gagron = {
     homes(g, 0, [['house', 34, 33], ['house', 38, 32], ['house', 42, 33], ['house', 33, 38], ['house', 37, 38], ['house', 43, 37], ['house', 35, 42], ['house', 40, 42], ['house', 44, 41], ['storehouse', 31, 41]]);
     tents(g, 0, [[6, 66], [10, 63], [15, 62], [20, 65], [6, 71], [7, 76], [12, 80], [18, 79]]);
     tents(g, 1, [[70, 90], [73, 94], [72, 99], [66, 103], [60, 104], [74, 103], [68, 108], [40, 104], [45, 107], [50, 105]]);
-    const S = put(g, 'sanga', 0, START3.x, START3.y)[0]; S.umbrella = true; put(g, 'medini', 0, START3.x + 4, START3.y - 2);
+    const S = put(g, 'sanga', 0, START3.x, START3.y)[0]; S.umbrella = true; wear(S, sangaNow(2)); put(g, 'medini', 0, START3.x + 4, START3.y - 2);
     ranks(g, 'rajput', 0, START3.x + 1, START3.y + 3, 12, 6); ranks(g, 'mewarhorse', 0, START3.x + 14, START3.y - 5, 10, 5); ranks(g, 'spearman', 0, START3.x + 13, START3.y + 1, 14, 5); ranks(g, 'swordsman', 0, START3.x + 13, START3.y + 6.5, 12, 5); ranks(g, 'archer', 0, START3.x + 2, START3.y - 6, 12, 6);
     const M = put(g, 'mahmudkhalji', 1, MAHMUD.x - 3, MAHMUD.y - 3)[0]; M.umbrella = true; M.lord = 1; post([M], {});
     post(ranks(g, 'malwaguard', 1, MAHMUD.x - 4, MAHMUD.y - 0.5, GUARD, 6), { guard: 1 });
@@ -373,7 +373,7 @@ export const bayana = {
     homes(g, 0, [['house', 43, 55], ['house', 48, 55], ['house', 52, 58], ['house', 42, 65], ['house', 47, 66], ['house', 52, 63]]);
     homes(g, 0, [['house', 72, 21], ['house', 75, 19], ['house', 82, 20], ['house', 85, 23], ['house', 71, 25], ['house', 74, 28], ['market', 83, 27], ['house', 72, 32], ['house', 82, 32], ['house', 86, 29], ['storehouse', 75, 24], ['house', 84, 16]]);
     tents(g, 0, [[28, 80], [28, 85], [31, 90], [37, 91], [40, 87], [40, 81], [63, 73], [67, 76], [73, 74], [74, 68], [3, 68], [6, 71], [11, 71], [88, 42], [84, 44], [90, 37]]);
-    const [A, B, C, D] = POSTS, S = put(g, 'sanga', 0, A.x, A.y + 1)[0]; S.umbrella = true; put(g, 'hasankhan', 0, B.x, B.y - 1);
+    const [A, B, C, D] = POSTS, S = put(g, 'sanga', 0, A.x, A.y + 1)[0]; S.umbrella = true; wear(S, sangaNow(2)); put(g, 'hasankhan', 0, B.x, B.y - 1);
     ranks(g, 'rajput', 0, A.x, A.y - 3, 10, 5); ranks(g, 'spearman', 0, A.x, A.y + 3, 8, 4); ranks(g, 'archer', 0, A.x + 6, A.y + 1, 6, 3);
     ranks(g, 'mewatihorse', 0, B.x, B.y - 4, 10, 5); ranks(g, 'spearman', 0, B.x, B.y + 1.5, 7, 4);
     ranks(g, 'mewarhorse', 0, C.x, C.y - 2, 7, 4); ranks(g, 'spearman', 0, C.x, C.y + 2, 6, 3); ranks(g, 'archer', 0, C.x + 5, C.y + 2, 4, 2);
@@ -479,7 +479,7 @@ export const khanwa = {
     WINGS.forEach((w, k) => { const men = [...put(g, w.lord, 1, w.at.x, w.at.y), ...ranks(g, 'mughalhorse', 1, w.at.x - 1, w.at.y + 2.5, crew(g, 10), 5), ...ranks(g, 'mughalbow', 1, w.at.x + 1, w.at.y - 5, crew(g, 6), 3), ...ranks(g, 'spearman', 1, w.at.x + 6, w.at.y - 1, crew(g, 7), 3)]; post(men, { wing: k }); g.task.wings[k].n = men.length; });
     const Z = put(g, 'babur', 1, BABUR.x, BABUR.y + 1)[0]; Z.umbrella = true; post([Z], { lord: 1 }); post(ranks(g, 'mughalhorse', 1, BABUR.x - 1, BABUR.y + 4, crew(g, 9), 5), { reserve: 1 });
     // yours: the princes of Rajasthan, Mewat, the Afghans of Mahmud Lodi
-    const S = put(g, 'sanga', 0, CENTRE.x, CENTRE.y)[0]; S.umbrella = true;
+    const S = put(g, 'sanga', 0, CENTRE.x, CENTRE.y)[0]; S.umbrella = true; wear(S, sangaNow(2));
     ranks(g, 'rajput', 0, CENTRE.x + 1, CENTRE.y - 5, 12, 6); ranks(g, 'spearman', 0, CENTRE.x + 5, CENTRE.y + 3, 12, 4); ranks(g, 'archer', 0, CENTRE.x - 5, CENTRE.y + 3, 12, 4);
     put(g, 'hasankhan', 0, O + 11, O + 52); ranks(g, 'mewatihorse', 0, O + 10, O + 55, 10, 5); ranks(g, 'mewarhorse', 0, O + 17, O + 60, 8, 4);
     ranks(g, 'lodihorse', 0, CENTRE.x + 12, CENTRE.y + 7, 9, 3); ranks(g, 'swordsman', 0, CENTRE.x + 1, CENTRE.y + 10, 8, 4);

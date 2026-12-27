@@ -52,9 +52,12 @@ const CHITTOR = [
   ['tower', 48, 21], ['tower', 63, 36], ['tower', 63, 49], ['tower', 60, 95],
 ];
 
+// the commander who sits in his camp and is not part of the battle as it is written: base, see js/missions/foecamp.js
+const lord = (g, type, x, y) => { for (const u of put(g, type, 1, O + x, O + y)) { u.base = 1; u.post = { x: u.x, y: u.y }; } };
+
 export const chittor = {
   names: NAMES, flags: FLAGS, weather: 'haze', nobuild: true,
-  village: { hall: 'own', folk: [], villagers: 9, res: { food: 1200, wood: 600, stone: 200, iron: 500 }, guard: 0.6, most: 110, foe: 'The emperor’s army', raises: { town: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['rajput'] } },
+  village: { camp: { king: ['akbar'], men: ['swordsman', 'matchlockman'], name: 'the great camp of Padshah Akbar' }, then(g) { lord(g, 'akbar', 103, 11); }, hall: 'own', folk: [], villagers: 9, res: { food: 1200, wood: 600, stone: 200, iron: 500 }, guard: 0.6, most: 110, foe: 'The emperor’s army', raises: { town: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['rajput'] } },
   land: plateau.with({ woods: 'hills', starts: [[50, 37], [78, 44]], soil: [1.04, 0.98, 0.88], keep: () => true, roads: [...plateau.roads, [[41, 37], [54, 37], [58, 34], [58, 26], [56, 20]], [[54, 37], [57, 44], [68, 45], [84, 45]], [[57, 47], [55, 52], [53, 58], [53, 68], [52, 77], [57, 84], [63, 94]]],
     sights: [['well', 51.5, 44.5], ['well', 52.5, 61.5], ['cart', 58.4, 48.2], ['cart', 47.5, 34.5], ['haystack', 51.5, 76.5], ['haystack', 48.6, 72.4], ['haystack', 58.4, 69.2], ['cow2', 49.2, 77.2], ['cow', 63.5, 81.5], ['peafan', 46.5, 68.8]] }),
   story: 'It was the winter of 1567. Padshah Akbar had come to Chittor with guns, miners and a very large army. Prince Pratap, the future Maharana, was not there. His father, Maharana Udai Singh, had gone to the hills, so that Mewar would still have a king if the fort fell. The fort was left to two captains, Jaimal Rathore and Patta Chundawat. By day the guns opened the wall. By night it could be closed again. Hold Chittor.',
@@ -190,11 +193,12 @@ const KUMBHALGARH = [
 ];
 
 export const kumbhalgarh = {
-  names: NAMES, flags: FLAGS, weather: 'hot', nobuild: true, notrain: true,
+  names: NAMES, flags: FLAGS, weather: 'hot', nobuild: true,
+  village: { hall: 'own', folk: [], guard: 0.7, most: 80, foe: 'Shahbaz Khan', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['bhil', 'archer'], stable: ['rajput'] }, camp: { men: ['swordsman', 'matchlockman'], name: 'the camp of Shahbaz Khan' } },
   land: ridges.with({ woods: 'hills', starts: [[69, 43], [100, 49]], keep: () => true, trees: { edge: 0.34, hill: 0.32 }, grow: groves(ridges), // forest on all sides
     roads: [...ridges.roads, [[59.5, 55], [60, 50], [59, 42], [66, 38], [66, 24]], [[66, 40], [74, 41], [83, 43.5]], [[55, 48], [59, 46]]], sights: [['well', 64.5, 33.4], ['cart', 65.5, 49.4], ['haystack', 78.4, 29.3], ['haystack', 60.6, 27.4]] }),
   story: 'Maharana Pratap was born behind these walls. Now Shahbaz Khan lay before them, and he did not go home when the season turned, as others did. The wall was good. The cistern was not. Every man who stayed here drank from it. Mewar could live without Kumbhalgarh; it could not live without its Maharana. Hold the wall long enough to be believed. Then take the forest path in the west by night, and take along all who can come.',
-  hint: 'Show the Maharana on the eastern and southern walls. Then slip out through the western gate by night.',
+  hint: 'Gather, build and train soldiers first. Show the Maharana on the eastern and southern walls. Then slip out through the western gate by night.',
 
   setup(g) {
     begin(g, { water: 100, faith: 0.6, watch: WATCH.map(() => 0), wave: 0, phase: 'day', said: 0 });
@@ -215,7 +219,7 @@ export const kumbhalgarh = {
     if (!T.said && g.time > 4) { T.said = 1; say(g, 'Show men in the east and south, but keep them some steps behind the wall: the guns shoot at whoever stands on it. If Shahbaz Khan thinks that the Maharana will fight, his guards leave the forest, one post each day.'); }
 
     // the cistern
-    T.water = Math.max(0, T.water - home.length * dt * 0.0076);
+    T.water = Math.max(0, T.water - Math.min(home.length, 26 + (home.length - 26) * 0.12) * dt * 0.0076); // a larger garrison is given less for each man
     const tank = g.byId.get(T.tank); if (tank) tank.dry = T.water < 18;
     if (T.said === 1 && T.water < 35) { T.said = 2; say(g, 'The cistern is almost empty. The fewer men stay, the longer it lasts.', true); }
     if (T.water <= 0) { if (T.said < 3) { T.said = 3; say(g, 'The water is gone. Whoever stays grows weaker. Go tonight!', true); } for (const u of home) if (u.hp > u.maxHp * 0.25) u.hp -= u.maxHp * 0.004 * dt; }
@@ -265,7 +269,7 @@ export const kumbhalgarh = {
     mend(g); wounded(g);
     if (!P && !R.done && !T.gone) { T.end = 'fallen'; g.over = 'defeat'; } else if (R.done) g.over = 'victory'; else if (R.lost) { T.end = T.gone ? 'alone' : 'few'; g.over = 'defeat'; }
   },
-  rings(g) { const T = g.task, S = sun(g, LIGHT, DARK); return [{ x: spot(...REFUGE).x, y: spot(...REFUGE).y, r: 4.5, name: 'The western hills' }, ...(!T.known && !T.gone && (!S.dark || T.watch.filter((w) => !w).length > 1) ? SEEN.map(([x, y]) => ({ x: O + x, y: O + y, r: 3, name: 'Be seen here' })) : []), ...(T.known ? [] : WATCH.filter((w, k) => !T.watch[k]).map((w) => ({ x: spot(...w).x, y: spot(...w).y, r: 4, bad: true, name: 'Guard post' }))), ...(!T.gone && (S.dark || (S.left < 24 && T.watch.some(Boolean))) ? [{ x: spot(52.5, 43).x, y: spot(52.5, 43).y, r: 2.6, name: 'The western gate' }] : [])]; },
+  rings(g) { const T = g.task, S = sun(g, LIGHT, DARK); if (T.village && T.village.t0 === null) return []; return [{ x: spot(...REFUGE).x, y: spot(...REFUGE).y, r: 4.5, name: 'The western hills' }, ...(!T.known && !T.gone && (!S.dark || T.watch.filter((w) => !w).length > 1) ? SEEN.map(([x, y]) => ({ x: O + x, y: O + y, r: 3, name: 'Be seen here' })) : []), ...(T.known ? [] : WATCH.filter((w, k) => !T.watch[k]).map((w) => ({ x: spot(...w).x, y: spot(...w).y, r: 4, bad: true, name: 'Guard post' }))), ...(!T.gone && (S.dark || (S.left < 24 && T.watch.some(Boolean))) ? [{ x: spot(52.5, 43).x, y: spot(52.5, 43).y, r: 2.6, name: 'The western gate' }] : [])]; },
   acts(g) { const T = g.task, S = sun(g, LIGHT, DARK); return S.dark && !T.fires && !T.known ? [{ key: 'fires', label: 'Light fires on the wall' }] : []; },
   act(g, key) {
     const T = g.task; if (key !== 'fires' || T.fires) return;
@@ -308,12 +312,13 @@ export const lasthunt = {
   names: NAMES, flags: FLAGS, weather: 'haze', nobuild: true,
   land: forest.with({ woods: 'hills', starts: [GLADES[0].at, MIDST], keep: () => true, trees: { edge: 0.2, hill: 0.16, plain: 0.03 }, grow(x, y, rnd) { return isFruit(x, y) ? 'berry' : forest.grow.call(this, x, y, rnd); } }),
   story: 'Once more an army came for Maharana Pratap, and once more a Rajput led it: Jagannath Kachhwaha of Amber. He had three columns and good guides, and Udaipur and Gogunda were in Mughal hands. The Maharana had a camp in the hills between there and Chavand, some families who trusted him, and one skill, to be somewhere else when they came. Light the fires, gather the grain, and move before the smoke betrays the camp. If Jagannath goes home without the Maharana, nobody else will be sent. Then both towns can be free again.',
-  hint: 'Gather food and raise men, and move the camp before its smoke is seen.',
+  hint: 'Gather, build and train soldiers first. Then move the camp before its smoke is seen.',
+  village: { hall: false, at: [35, 63], guard: 1, most: 80, folk: [], gift: 1, comes: 'The three columns set out', near: 'The Bhils on the hilltops have seen dust. One minute more.', here: 'Three columns are in the hills. From now on every fire can be seen.', raises: { camp: ['villager', 'bhil', 'mewarhorse'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['mewarhorse', 'rajput'] }, camp: { king: ['jagannath'], name: 'the camp of Jagannath Kachhwaha' } },
 
   setup(g) {
     begin(g, { at: 0, smoke: 0, patience: 1, lost: 0, moves: 0, cols: SWEEP.map((n) => ({ to: n, wait: -40, n: 0 })), said: 0, posts: HOLDS.map(() => ({ n: 0 })) });
     g.players[1].age = 4; g.players[0].res.food = { easy: 280, hard: 320 }[g.difficulty] || 200; know(g, forest.open); pitch(g);
-    const at = spot(...GLADES[0].at); for (const u of put(g, 'villager', 0, at.x - 1, at.y - 3, 5, 5)) u.fled = true;
+    const at = spot(...GLADES[0].at); for (const u of put(g, 'villager', 0, at.x - 1, at.y - 3, 5, 5)) u.fled = u.family = true;
     for (const u of put(g, 'pratap', 0, at.x + 3, at.y + 1)) if (g.difficulty === 'hard') u.hp = u.maxHp = Math.round(u.maxHp * 1.25); // his few men stand looser now, and on Hard everybody goes for him
     put(g, 'amarsingh', 0, at.x + 3, at.y + 3); put(g, 'mewarhorse', 0, at.x + 1, at.y + 4, 7, 3); put(g, 'bhil', 0, at.x - 3, at.y + 3, 6, 3);
     SWEEP.forEach((n, k) => { const p = spot(...GLADES[n].at); for (const [type, m] of [...(k === 1 ? [['jagannath', 1]] : []), ...COLUMN]) for (const u of put(g, type, 1, p.x, p.y, type === 'jagannath' ? 1 : many(g, g.difficulty === 'hard' ? m * 0.88 : m), 3)) { u.col = k; g.task.cols[k].n++; } });
@@ -325,7 +330,7 @@ export const lasthunt = {
   },
 
   judge(g) {
-    const T = g.task, P = hero(g, 'pratap', 'Maharana Pratap'), foes = soldiers(g, 1), dt = g.time - (T.now ?? g.time), camp = g.byId.get(T.camp), folk = mine(g, 0, 'villager'), at = spot(...GLADES[T.at].at); T.now = g.time;
+    const T = g.task, P = hero(g, 'pratap', 'Maharana Pratap'), foes = soldiers(g, 1), dt = g.time - (T.now ?? g.time), camp = g.byId.get(T.camp), folk = mine(g, 0, 'villager').filter((u) => u.family), at = spot(...GLADES[T.at].at); T.now = g.time;
     if (!T.said && g.time > 4) { T.said = 1; say(g, 'Gather food. Choose the camp to train Bhil archers and riders. When the enemy sees its smoke, move away.'); }
     for (const u of folk) { // families: nobody harms them, and they know their work
       u.fled = true;
@@ -417,7 +422,7 @@ export const lasthunt = {
     const T = g.task, n = +key.slice(2), camp = g.byId.get(T.camp); if (!key.startsWith('to') || !camp || T.move || T.home || !GLADES[n]) return;
     strike(g, camp); T.camp = 0; T.at = n; T.move = g.time; T.smoke = 0; T.call = 0; T.moves++; T.fire = 0; const to = spot(...GLADES[n].at);
     for (const c of put(g, 'supplycart', 0, camp.x, camp.y + 1, 2, 2)) c.fled = true;
-    for (const u of [...mine(g, 0, 'supplycart'), ...mine(g, 0, 'villager')]) g.cmdMove([u], to.x + (u.id % 3) - 1, to.y + (u.id % 2), false);
+    for (const u of [...mine(g, 0, 'supplycart'), ...mine(g, 0, 'villager').filter((u) => u.family)]) g.cmdMove([u], to.x + (u.id % 3) - 1, to.y + (u.id % 2), false);
     say(g, `The tents are packed. The families go to ${GLADES[n].name}. Ride with them.`); ping(g, to);
   },
 
