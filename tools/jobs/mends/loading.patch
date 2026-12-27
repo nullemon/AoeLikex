@@ -1,0 +1,294 @@
+diff --git a/css/game.css b/css/game.css
+index 2451d8b6..74d06013 100644
+--- a/css/game.css
++++ b/css/game.css
+@@ -198,6 +198,8 @@ button.portrait + .meta h3 { font-size: 27px; line-height: 34px; } button.portra
+ /* While a match is laid out: the old map (tools/blender/oldmap.py) and a small lamp (js/main.js `cover`). The computer is busy then, so everything here moves by transform and opacity only, which goes on by itself. */
+ #screen-wait { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: #a98a5c; overflow: hidden; transition: opacity .5s; }
+ #screen-wait .sheet { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; border: 0; padding: 0; } #screen-wait::before { content: ''; position: absolute; z-index: 1; inset: 0; background: radial-gradient(circle at 50% 46%, rgb(96 58 20 / .3) 0, rgb(66 34 10 / .62) 38vmax, rgb(30 14 5 / .86) 72vmax); }
++#screen-wait .far { position: absolute; z-index: 2; left: 16px; right: 16px; bottom: max(12px, 2.4%); margin: 0; text-align: center; font-family: var(--display); font-size: 21px; line-height: 28px; color: #e9cf9c; text-shadow: 0 1px 3px rgb(20 9 2 / .9); }
++#screen-wait .far b { font-weight: 400; font-variant-numeric: tabular-nums; } #screen-wait .far b:not(:empty)::before { content: ' '; }
+ #screen-wait[hidden] { display: none; } #screen-wait.gone { opacity: 0; pointer-events: none; }
+ .lamp { position: relative; z-index: 2; width: 204px; height: 170px; animation: lit .35s ease-out both; } .lamp img { position: absolute; inset: 0; width: 100%; height: 100%; }
+ .lamp i { position: absolute; left: 50%; top: 20%; width: 620px; height: 620px; margin: -310px; background: radial-gradient(closest-side, rgb(255 206 120 / .7), rgb(255 184 92 / .26) 45%, transparent); animation: glow 2.7s ease-in-out infinite alternate; }
+diff --git a/index.html b/index.html
+index 6d81d2a8..19da96ec 100644
+--- a/index.html
++++ b/index.html
+@@ -234,7 +234,7 @@ try { if (FILM && localStorage.getItem('aoi-intro') !== '1' && !matchMedia('(pre
+     </div>
+   </div>
+ 
+-  <div id="screen-wait" role="status" aria-label="The land is being laid out" hidden><img class="sheet" src="assets/ui/oldmap.webp?v=391fa3df" alt=""><div class="lamp"><i></i><b></b><img src="assets/ui/lamp.webp?v=391fa3df" alt=""></div></div>
++  <div id="screen-wait" role="status" aria-label="The land is being laid out" hidden><img class="sheet" src="assets/ui/oldmap.webp?v=391fa3df" alt=""><div class="lamp"><i></i><b></b><img src="assets/ui/lamp.webp?v=391fa3df" alt=""></div><p class="far"><span id="wait-text"></span><b id="wait-count" aria-hidden="true"></b></p></div>
+   <div id="screen-end" class="screen dim" hidden>
+     <div class="sheet letter">
+       <h2 class="title" id="end-title">Victory</h2>
+diff --git a/js/fresh.js b/js/fresh.js
+index 44f9068f..8b323150 100644
+--- a/js/fresh.js
++++ b/js/fresh.js
+@@ -7,13 +7,13 @@ export const stamped = (url) => { const m = /(?:^|\/)(?:assets\/(?:\w+\/\.\.\/)?
+ const sure = new Set();
+ // A file that does not arrive is asked for twice more, after a short rest: first the browser's own store will do, then only a new one.
+ async function again(job) { for (let n = 0; ; n++) try { return await job(n); } catch (e) { if (n === 2) throw e; await new Promise((ok) => setTimeout(ok, 700 * (n + 1))); } }
+-async function get(url, n) {
+-  const u = stamped(url), r = await fetch(u, { cache: n === 1 ? 'force-cache' : n ? 'reload' : sure.has(u) ? 'force-cache' : u === url || HOME ? 'no-cache' : 'default' });
++async function get(url, n, more) {
++  const u = stamped(url), r = await fetch(u, { ...more, cache: n === 1 ? 'force-cache' : n ? 'reload' : sure.has(u) ? 'force-cache' : u === url || HOME ? 'no-cache' : 'default' });
+   if (!r.ok) throw new Error('Could not load ' + url);
+   sure.add(u);
+   return r;
+ }
+-export const fresh = (url) => again((n) => get(url, n));
++export const fresh = (url, more) => again((n) => get(url, n, more)); // more: { priority: 'low' } for what can wait
+ export const freshJson = (url) => again((n) => get(url, n).then((r) => r.json()));
+ export const freshBytes = (url) => again((n) => get(url, n).then((r) => r.arrayBuffer()));
+ export const freshImage = (url) => again((n) => picture(url, n));
+diff --git a/js/ground.js b/js/ground.js
+index a16dc027..9ee646e1 100644
+--- a/js/ground.js
++++ b/js/ground.js
+@@ -383,7 +383,7 @@ export function* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low, awa
+   const work = { HW, HH, step, pw, ph, w, h, x0, y0, midX, midY, dens, px0, py0, TW, TH, ci, cj, C, d, kinds, G, gw, own, glass, hill: hill ? { done: hill.done, dim: hill.dim } : null, stairs: stairs.map((o) => ({ sx: o.sx, sy: o.sy })), fields: F.fields.map((f) => ({ turn: f.turn, crop: f.crop })),
+     size: +low || 0, crag: S[map.land.crag] ? map.land.crag : 'rock', gTint, dTint, sTint, ochre, ruddy, hay };
+   if (away && hand(work)) { // a second thread reckons the points meanwhile, so that the picture on the screen never waits for them
+-    for (let n = 0; !work.back; n++) { if (!helper || n > 20) { waiting.delete(work.id); return yield* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low); } yield AWAY; }
++    for (let n = 0; !work.back; n++) { if (!helper || n > (away === 'long' ? 240 : 20)) { waiting.delete(work.id); return yield* groundWork(ctx, map, x0, y0, w, h, ci, cj, C, sprites, low); } yield AWAY; }
+     id = new ImageData(work.back.d, pw, ph); kinds = work.back.kinds; near = work.back.near;
+   } else near = yield* fill(work, S, noise);
+   yield; ctx.putImageData(id, 0, 0); if (rough) return null; // no loose bits, no plants, no foam
+diff --git a/js/main.js b/js/main.js
+index 5f6cd84b..ae3132ce 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -84,7 +84,7 @@ const app = {
+     this.view.amove = this.view.gather = this.view.boxMode = false; this.view.mode = this.view.front = null; this.view.drawFront = false;
+     this.paused = false;
+     this.acc = 0;
+-    this.sprites.portraits(this.game); const wait = this.hold = this.sprites.prepare(this.game), open = () => { if (this.hold !== wait) return; this.hold = null; for (const id of ['screen-start', 'screen-end', 'screen-next', 'screen-menu']) $(id).hidden = true; };
++    this.sprites.portraits(this.game); const wait = this.hold = this.sprites.prepare(this.game, (n, all) => this.far('The land is ready. The people are coming.', n, all)), open = () => { if (this.hold !== wait) return; this.hold = null; for (const id of ['screen-start', 'screen-end', 'screen-next', 'screen-menu']) $(id).hidden = true; };
+     if (wait) wait.then(open); else open(); // the curtain stays down for the moment it takes to unpack the pictures of those who stand there
+     $('hud').hidden = false;
+     this.renderer.resize(); this.renderer.fit(this.game);
+@@ -110,9 +110,11 @@ const app = {
+       const word = letGo(); if (word) this.ui.toast(word, '', 12000);
+     };
+   },
++  // The quiet line under the lamp: what is being done, and how far it is.
++  far(text, n, all) { $('wait-text').textContent = text; $('wait-count').textContent = all ? `${n} of ${all}` : ''; },
+   // Parchment and a lamp over everything, from the press on Begin until the land has been painted.
+   cover(on) {
+-    const at = $('screen-wait'); clearTimeout(this.lift);
++    const at = $('screen-wait'); clearTimeout(this.lift); this.sprites.busy = on; if (on) this.far('The land is being laid out.');
+     if (on) { at.hidden = false; at.classList.remove('gone'); document.activeElement?.blur(); } else if (!at.hidden) { at.classList.add('gone'); this.lift = setTimeout(() => { at.hidden = true; }, 520); }
+   },
+   // The two sides put on their colours; pictures dyed in other ones are thrown away.
+@@ -366,7 +368,7 @@ const app = {
+     const g = this.game;
+     this.music.update(dt, g, this.paused);
+     if (!g || this.hold || this.story.on) return; // the story covers the field
+-    if (this.greet) { const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.cover(false); return; }
++    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.cover(false); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
+     if (!this.paused && !g.over) {
+       this.acc += dt * this.speed;
+       let steps = 0;
+@@ -433,18 +435,13 @@ for (const b of document.querySelectorAll('[data-age]')) { // open match: the ag
+ const begin = (saved) => {
+   app.story.untell(); app.cover(true); // the voice of the sheet stops, and the sheet is gone at once
+   const battle = saved && saved.text ? saved.mission : app.play;
+-  if (battle && battle !== 'firststeps' && !app.sprites.mustered) { // whoever may come into it is brought from the server
+-    $('btn-start').textContent = 'Calling the army\u2026';
+-    app.sprites.muster().then(() => { $('btn-start').textContent = plateWord(); begin(saved); });
+-    return;
+-  }
+   if (battle && !MISSIONS[battle]) { // its campaign is fetched first
+     $('btn-start').textContent = 'Calling the army\u2026';
+     summon(battle).then(() => { $('btn-start').textContent = plateWord(); begin(saved); }, () => { app.cover(false); $('btn-start').textContent = 'Not found. Try again'; app.saves.say('The battle could not be fetched. Try again.'); });
+     return;
+   }
+   if (app.play && !(saved && saved.text) && !app.told.has(app.play)) { // the story before a chapter, once: assets/story/before_<chapter>.json, if there is one
+-    app.told.add(app.play); app.audio.start(); app.story.play(['before_' + app.play]).then((r) => (r === 'back' ? (app.cover(false), app.told.delete(app.play), app.retell()) : begin(saved))); return; // Back: the sheet with the battles again
++    app.told.add(app.play); app.audio.start(); app.sprites.busy = false; app.sprites.bring(find(app.play)?.campaign.id); app.story.play(['before_' + app.play]).then((r) => (r === 'back' ? (app.cover(false), app.told.delete(app.play), app.retell()) : begin(saved))); return; // Back: the sheet with the battles again
+   }
+   app.audio.start(); const mine = app.laying = {}; // the laying out keeps the computer busy: first the lamp must be on the screen
+   const go = () => { if (app.laying !== mine) return; app.laying = null; try { lay(saved); } catch (e) { app.cover(false); throw e; } };
+diff --git a/js/needs.js b/js/needs.js
+new file mode 100644
+index 00000000..2d95378c
+--- /dev/null
++++ b/js/needs.js
+@@ -0,0 +1,20 @@
++// Who may come into the battles of a campaign: js/sprites.js bring() fetches their pictures. Written by tools/needs.mjs, never by hand.
++const LIST = {
++  porus: 'villager spearman swordsman archer horseman scout chariot elephant phalangite companion alexander porus prince hunter mastersmith trader supplycart',
++  chandragupta: 'villager spearman swordsman archer horseman scout chariot elephant guardsman phalangite companion chandragupta chanakya bhaddasala chandraguptaking seleucus ferryman hunter mastersmith trader pratap amarsingh longbowman supplycart',
++  ashoka: 'villager spearman swordsman archer horseman scout chariot elephant guardsman warelephant ashoka kalingaking hunter mastersmith trader supplycart',
++  samudragupta: 'villager spearman swordsman archer horseman scout chariot elephant guardsman samudragupta achyuta nagasena ganapati forestking valleyking ugrasena nilaraja hastivarman vishnugopa hunter mastersmith trader pratap amarsingh longbowman supplycart',
++  pulakeshin: 'villager spearman swordsman archer horseman scout elephant guardsman rajput prince puriking pulakeshin harsha mangalesha paranjothi hunter mastersmith trader pratap amarsingh supplycart',
++  naiki: 'villager spearman swordsman archer horseman scout elephant warelephant rajput ghuridarcher ghuridlancer muizz naiki hunter mastersmith trader kelhana kirtipala dharavarsha pratap amarsingh bhil supplycart',
++  prithviraj: 'villager spearman swordsman archer horseman scout elephant warelephant rajput ghuridarcher ghuridlancer muizz prithviraj govindrai kadambavasa skanda bhuvanaika nagarjuna devabhata alha udal countryfolk hunter mastersmith trader pratap amarsingh supplycart',
++  hammir: 'villager spearman swordsman archer horseman scout elephant guardsman rajput hunter mastersmith trader pratap amarsingh thrower stonethrower hammira delhihorse delhibow mongolguest muhammadshah virama nusratkhan jaja ratipala ranamalla alauddin ulughkhan jalaluddin supplycart',
++  krishnadevaraya: 'villager spearman swordsman archer horseman scout elephant guardsman matchlockman savar cannon prince krishnadevaraya timmarasu mahmudbahmani stonecutter rautaraya krishnadevarayafoot paychest virabhadra figueiredo ismailadil yusufadil hunter mastersmith trader pratap amarsingh bijapurhorse siegegun supplycart carter',
++  sanga: 'villager spearman swordsman archer scout elephant rajput matchlockman cannon prince hunter mastersmith trader pratap amarsingh mughalhorse mughalbow mewarhorse sanga sangascars lodihorse ibrahimlodi makhan farmuli maruf husain medini mahmudkhalji malwaguard malwahorse gujarathorse asafkhan hasankhan mewatihorse abdulaziz ajja babur humayun mahdi supplycart',
++  durgavati: 'villager spearman swordsman archer scout elephant cannon prince hunter mastersmith trader durgavati bazbahadur ledelephant birnarayan khanofkara gondarcher malwarider pratap amarsingh mughalhorse supplycart',
++  pratap: 'villager spearman swordsman archer horseman scout elephant rajput matchlockman savar prince hunter mastersmith trader pratap hakimkhan ramshah jhala ranapunja amarsingh bhamashah mansingh mujahidbeg bhil mughalhorse mughalbow jaimal patta jagannath mewarhorse siegegun akbar shahbazkhan dewaircommander supplycart carter',
++  shivaji: 'villager spearman swordsman archer scout elephant guardsman rajput matchlockman cannon companion prince hunter mastersmith trader pratap amarsingh mughalhorse mughalbow patta shivaji kanhoji moropant netaji fazlkhan shivajirides bajiprabhu firangoji murarbaji dilerkhan shaistakhan tanaji suryaji udaybhan kartalabkhan raibagan prataprao ikhlaskhan daudkhan suryajikakde kondaji annajidatto trumpeter killedar bahlolkhan anandrao hambirrao shivajiraja muhammadkhan axeman narahari abdullahkhan shivajiraider bahirji tiredrider sidhoji ranmastkhan jalnaload jinjicart grainbearer miner camelgun packload litter maharajlitter kashidlitter rustamzaman mavala marathahorse bijapurhorse siegegun pattabaz supplycart carter',
++  bajirao: 'villager swordsman archer scout elephant guardsman warelephant rajput matchlockman cannon bajirao malharrao ranojishinde chhatrasal bangash qaimkhan mirhasankhan shivsingh nizam nizamhorse hunter mastersmith trader watercarrier pratap amarsingh mughalhorse mughalbow marathahorse supplycart carter',
++  chandbibi: 'villager spearman swordsman archer scout elephant matchlockman cannon hunter mastersmith trader pratap amarsingh mughalhorse mughalbow bijapurhorse chandbibi murad suhail rahim supplycart',
++  akbar: 'villager spearman swordsman archer horseman scout elephant guardsman rajput matchlockman savar cannon prince hunter mastersmith trader pratap hakimkhan ramshah jhala ranapunja amarsingh mansingh bhil mughalhorse mughalbow mewarhorse bijapurhorse thrower stonethrower hammira delhihorse delhibow mongolguest muhammadshah virama nusratkhan jaja ratipala ranamalla alauddin ulughkhan lodihorse chandbibi murad suhail rahim akbar aliquli samrathemu bairamkhan akbarboy surjanhada duda bhoj husainmirza ikhtiyar azizkoka ramya shadikhan jalaluddin supplycart carter',
++};
++export const NEEDS = Object.fromEntries(Object.entries(LIST).map(([k, v]) => [k, v.split(' ')]));
+diff --git a/js/render.js b/js/render.js
+index 42af81f3..3db92aec 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -605,6 +605,24 @@ export class Renderer {
+     this.job = null; // a piece half painted begins anew
+   }
+ 
++  // Behind the lamp, before the first picture: the ground in the view is painted piece after piece, by the second thread and by this one side by side, and then for a second
++  // what the first zoom out will want to see. Called for every picture of the browser. Gives [ready, all] of the pieces in the view, or null once everything is there.
++  lay(game, view) {
++    if (this.laying !== game) { this.laying = game; this.patient = {}; this.draw(game, view, 1, 0); return [0, this.patient.all]; } // draw() writes down what is wanted, see drawTerrain()
++    const p = this.patient; if (!p) return null;
++    const t = performance.now(); let asked = false;
++    for (;;) {
++      if (p.ready === p.all) p.end ||= performance.now() + 900;
++      const go = !p.end || performance.now() < p.end;
++      if (!p.away && go && p.todo.length) p.away = p.begin(...p.todo.shift(), 'long');
++      if (!p.here && go && p.todo.length) p.here = p.begin(...p.todo.shift(), false);
++      if (!p.away && !p.here) { this.patient = null; return null; }
++      if (p.away && !asked) { if (p.step(p.away)) { p.away = null; p.ready++; continue; } asked = p.away.away; } // asked: the second thread is at it, nothing to do before the next picture
++      if (p.here && p.step(p.here)) { p.here = null; p.ready++; }
++      if ((asked && !p.here && !(go && p.todo.length)) || performance.now() - t > 120) return [Math.min(p.ready, p.all), p.all];
++    }
++  }
++
+   // Land and water are painted once into 8x8-tile pieces and reused every frame.
+   drawTerrain(ctx, map, left, right, top, bottom, dt = 0) {
+     const C = 8, N = map.size, W = C * TILE_W, H = C * TILE_H;
+@@ -633,7 +651,7 @@ export class Renderer {
+     // looks closely. Nothing of that is ever waited for (many pieces at once held the first zoom out up for half a second): where neither is there yet, a rough little picture
+     // of the piece (ROUGH, an eighth of the detail, painted in a small part of the time) stands in, blurred, until its turn comes.
+     const wide = LEAN ? 0.65 : 1; // how far outside the view pieces are made ready
+-    let seenN = 0, nearN = 0, want = null, best = Infinity, far = null, farthest = 0; const first = !this.chunks.size && !this.lows.size, soon = [], mx = (left + right) / 2, my = (top + bottom) / 2;
++    let seenN = 0, nearN = 0, want = null, best = Infinity, far = null, farthest = 0; const sight = [], calm = this.patient, first = !calm && !this.chunks.size && !this.lows.size, soon = [], mx = (left + right) / 2, my = (top + bottom) / 2;
+     const ask = (rank, ci, cj, low, away) => { const v = rank * 1e6 + away; if (v < best) { best = v; want = [ci, cj, low]; } }; // which piece is wanted most: by rank, then the nearest to the middle of the view
+     this.shores = []; let uses = []; const under = [];
+     ctx.imageSmoothingEnabled = this.blend(groundDensity(!fine));
+@@ -648,11 +666,12 @@ export class Renderer {
+         const near = away < (right - left) * 1.2;
+         if (!rough || rough.old) ask(near ? 2 : away < (right - left) * 2.4 ? 2.5 : 5, ci, cj, ROUGH, away);
+         if (!low || low.old) ask(near ? 3 : 6, ci, cj, true, away);
+-        if (first) soon.push([away, ci, cj, near]);
++        if (first || calm) soon.push([away, ci, cj, near]);
+         if (fine && cx + W * wide > left && cx - W * wide < right && cy + H * (0.5 + wide) > top && cy + H * (0.5 - wide) < bottom) { nearN++; if (!ch || ch.old) ask(4, ci, cj, false, away); if (ch) ch.used = Math.max(ch.used, this.chunkTick - 1); }
+         continue;
+       }
+       seenN++;
++      if (calm) { sight.push([away, ci, cj]); continue; } // behind the lamp: lay()
+       if (first) { if (fine) ch = paint(ci, cj, false); else low = paint(ci, cj, true); } // before the first picture: the player is still waiting anyway
+       else if (!low && !ch && !rough) rough = paint(ci, cj, ROUGH);
+       if (!low && !ch) ask(0, ci, cj, true, away);
+@@ -670,6 +689,11 @@ export class Renderer {
+     // The painting goes on for a few thousandths of a second in every frame, longer where frames take long; never more than one piece is finished in a frame.
+     const MOST = LEAN ? COARSE : 400, began = performance.now(), ms = Math.min(20, Math.max(3, dt * (best < 1e6 ? 500 : this.grip >= 1 ? 300 : 200))); // MOST: so many coarse pieces are kept, the nearest (400: 220 MB, a land of 160 by 160 tiles)
+     if (first) { soon.sort((a, b) => a[0] - b[0]); for (const kind of [ROUGH, true]) for (const [, ci, cj, near] of soon) { if (kind !== ROUGH && !near) continue; if (performance.now() - began > (kind === ROUGH ? 400 : 800)) break; paint(ci, cj, kind); } } // while the match is still being set up: what the first zoom out will want to see
++    if (calm) { // first what is in sight, then round it the rough little pictures and the coarse ones, then the rough ones further away
++      const near = (l) => l.sort((a, b) => a[0] - b[0]);
++      calm.todo = [...near(sight).map((q) => [q[1], q[2], !fine]), ...[ROUGH, true].flatMap((kind) => near(soon).filter((q) => q[3]).map((q) => [q[1], q[2], kind])), ...soon.filter((q) => !q[3]).map((q) => [q[1], q[2], ROUGH])];
++      calm.all = sight.length; calm.ready = 0; calm.begin = begin; calm.step = step; this.job = null; ctx.imageSmoothingEnabled = was; return;
++    }
+     if (want && best >= 6e6 && this.lows.size >= MOST && best - 6e6 > farthest - W) want = null; // all that is near is there
+     if (this.job && (this.job.map !== map || (want && best < 2e6 && !(want[0] === this.job.ci && want[1] === this.job.cj && want[2] === this.job.low) && !(this.job.rank < 2)))) this.job = null; // something in the middle of the picture is wanted more
+     if (!this.job && want) { this.job = begin(...want, dt > 0); this.job.rank = Math.floor(best / 1e6); }
+diff --git a/js/sprites.js b/js/sprites.js
+index 0451030b..332f94e9 100644
+--- a/js/sprites.js
++++ b/js/sprites.js
+@@ -9,6 +9,7 @@ import { flora } from './flora.js';
+ import { PICS, aside, clearView } from './grove.js';
+ import { TREES } from './trees.js';
+ import { barred } from './kingdoms.js';
++import { NEEDS } from './needs.js';
+ import { FACES, navigable } from './dock.js';
+ import { freshJson, freshImage, fresh, stamped, pic, hoard } from './fresh.js';
+ 
+@@ -133,7 +134,7 @@ export class Sprites {
+     await Promise.all([...[...pictures].map((f) => freshImage(BASE + f).then((img) => { this.raw[f] = img; step(); })), ...[...files].map((f) => this.open(f, pins.includes(f)).then((q) => { if (!q) throw new Error('Could not load ' + f); step(); }))]);
+     // The portraits of all others that can be trained follow while the title screen is up, one after the other; their sheets are put away again until somebody trains one.
+     this.rest = (async () => {
+-      for (const k of trained) for (const f of this.sheetsOf(k)) if (!this.sheets.has(f)) { if (this.faces.has(f)) { await this.open(f); const q = this.sheets.get(f); if (q && !q.asked) this.sheets.delete(f); } else await fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}); }
++      for (const k of trained) for (const f of this.sheetsOf(k)) if (await this.calm(), !this.sheets.has(f)) { if (this.faces.has(f)) { await this.open(f); const q = this.sheets.get(f); if (q && !q.asked) this.sheets.delete(f); } else await fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}); }
+       this.whole = true;
+     })();
+     loadEffects(BASE, this.man.effects);
+@@ -187,21 +188,31 @@ export class Sprites {
+   need(type) { let all = true; for (const f of this.sheetsOf(type)) if (!this.sheet(f)) all = false; return all; }
+   // Can he be drawn now, in every pose? (Those whose pictures cannot be had are drawn as somebody else.)
+   there(type) { return this.sheetsOf(type).every((f) => { const q = this.sheets.get(f); return q && (q.s || q.bad); }); }
+-  // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise.
+-  prepare(game) {
+-    const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), wait = [...files].filter((f) => !this.sheet(f));
+-    if (game.players.some((p) => !barred({ players: [p], ents: [], mission: game.mission }, 0, 'malik'))) for (const k in this.man.buildings) if (k.startsWith('malik')) { files.add(this.man.buildings[k].file); wait.push(this.man.buildings[k].file); this.open(this.man.buildings[k].file, true); }
+-    const river = navigable(game); for (const k in this.man.buildings) if (k.startsWith('dock')) { const f = this.man.buildings[k].file, q = this.sheets.get(f); if (!river) { if (q) q.pin = false; continue; } if (!q || !q.s) wait.push(f); this.open(f, true); } // the Boat Yard: only for a land with a river for boats
++  // While a match is being laid out (busy, js/main.js) nothing else is fetched: the line belongs to those who are waited for.
++  async calm() { while (this.busy) await new Promise((ok) => setTimeout(ok, 250)); }
++  // Before a match is shown: the people who are in it from the start. Null when all are at hand, otherwise a promise. told(ready, all): how far it is.
++  prepare(game, told = () => {}) {
++    const files = new Set(game.ents.flatMap((e) => (e.kind === 'unit' ? this.sheetsOf(faceOf(e)) : e.kind === 'beast' ? ['life_' + e.def.sheet + '.png'] : []))), pins = new Set(), wait = [...files].filter((f) => { const q = this.sheets.get(f); if (!q || !q.s) return true; this.sheet(f); return false; });
++    if (game.players.some((p) => !barred({ players: [p], ents: [], mission: game.mission }, 0, 'malik'))) for (const k in this.man.buildings) if (k.startsWith('malik')) { files.add(this.man.buildings[k].file); wait.push(this.man.buildings[k].file); pins.add(this.man.buildings[k].file); }
++    const river = navigable(game); for (const k in this.man.buildings) if (k.startsWith('dock')) { const f = this.man.buildings[k].file, q = this.sheets.get(f); if (!river) { if (q) q.pin = false; continue; } if (!q || !q.s) { wait.push(f); pins.add(f); } else this.open(f, true); } // the Boat Yard: only for a land with a river for boats
+     if (game.time < 1) clearView(flora(game.map), game.map, game.ents.filter((e) => e.kind === 'unit'));
+-    const trees = this.wood(game.map); return wait.length || trees ? Promise.all([...wait.map((f) => this.open(f)), trees]) : null;
++    const trees = this.wood(game.map), jobs = [...new Set(wait)].map((f) => () => this.open(f, pins.has(f)).then(() => { const q = this.sheets.get(f); if (q) q.asked = true; })).concat(trees); if (!jobs.length) return null;
++    // Six at a time and not all at once: so on a slow line one after the other is ready, and whoever waits sees it go on.
++    let next = 0, ready = 0; told(0, jobs.length); const work = async () => { while (next < jobs.length) { await jobs[next++](); told(++ready, jobs.length); } };
++    return Promise.all(Array.from({ length: 6 }, work));
+   }
+-  // The trees of this land (js/grove.js): only their pictures are fetched, and those of the land before are let go. Null when all are at hand.
++  // The trees of this land (js/grove.js): only their pictures are fetched, and those of the land before are let go. Gives a list of jobs, one for each that is missing.
+   wood(map) {
+     const want = new Set(flora(map).used.filter((k) => TREES[k] && this.man.nodes[k]).map((k) => this.man.nodes[k].file)); for (const k in TREES) { const m = this.man.nodes[k]; if (m && !want.has(m.file)) delete this.raw[m.file]; }
+-    const wait = [...want].filter((f) => !this.raw[f]); return wait.length ? Promise.all(wait.map((f) => freshImage(BASE + f).then((img) => { this.raw[f] = img; }).catch(() => {}))) : null;
++    return [...want].filter((f) => !this.raw[f]).map((f) => () => freshImage(BASE + f).then((img) => { this.raw[f] = img; }).catch(() => {}));
++  }
++  // Whoever may come into the battles of this campaign later (js/needs.js) is brought from the server while the story is told and while the game is being played, quietly, three at a time,
++  // so that he is there when he comes. (Once all the figures of the game were fetched before the first battle: 270 MB, minutes behind the lamp.) Who is not in the list is fetched when he comes.
++  async bring(campaign) {
++    const asked = this.had ||= new Set(), files = [...new Set((NEEDS[campaign] || []).filter((k) => UNITS[k]).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f) && !asked.has(f)); for (const f of files) asked.add(f);
++    let next = 0; const work = async () => { while (next < files.length) { const f = files[next++]; await this.calm(); if (!this.sheets.has(f)) await fresh(BASE + f, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => { asked.delete(f); }); } };
++    await Promise.all([work(), work(), work()]);
+   }
+-  // Before a battle: whoever may come into it later is brought from the server, so that nobody has to be waited for.
+-  muster() { return (this.called ||= Promise.all([...new Set(Object.keys(UNITS).filter((k) => !UNITS[k].fleet).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f)).map((f) => fresh(BASE + f).then((r) => r.arrayBuffer()).catch(() => {}))).then(() => { this.mustered = true; })); }
+   // What a building may soon have to look like when it is struck: its fall.
+   fall(e) { const looks = this.looks(kindOf(e), e.style || (this.ages[e.owner] || 1)), m = (this.man.falls || {})[looks[(e.look ?? e.id) % looks.length]]; if (m) this.sheet(m.file); }
+   // Called for every picture of the game; once a second it looks round for what is needed and puts away what is not.
+diff --git a/tools/needs.mjs b/tools/needs.mjs
+new file mode 100644
+index 00000000..5e7d1a86
+--- /dev/null
++++ b/tools/needs.mjs
+@@ -0,0 +1,20 @@
++// Writes js/needs.js: whose pictures the battles of a campaign may need, read out of the files of its battles and lands. Run it when a battle gets new people:  node tools/needs.mjs
++// node tools/needs.mjs check   only looks whether the list is up to date (and fails if not).
++import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
++const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), M = path.join(ROOT, 'js/missions/'), OUT = path.join(ROOT, 'js/needs.js');
++const VILLAGE = ['swordsman', 'scout', 'hunter', 'trader', 'mastersmith', 'supplycart']; // may come into every battle with a village, and stand in no file of a battle
++await import('../js/boats.js'); const { UNITS } = await import('../js/data.js'), { CAMPAIGNS } = await import('../js/campaigns.js');
++const lines = CAMPAIGNS.filter((c) => fs.existsSync(M + c.id + '.js')).map((c) => {
++  const seen = new Set(), words = new Set(VILLAGE);
++  const read = (f) => {
++    if (seen.has(f) || !fs.existsSync(f)) return; seen.add(f); const text = fs.readFileSync(f, 'utf8').replace(/(^|\s)\/\/.*$/gm, '');
++    for (const w of text.match(/\b[a-z][a-z0-9]+\b/gi) || []) words.add(w); // too many rather than too few: "scout" in a sentence counts as well
++    for (const m of text.matchAll(/(?:from\s*|import\(?\s*)['"](\.[^'"]+)['"]/g)) { const p = path.resolve(path.dirname(f), m[1]); if (/[\\/](missions|lands)[\\/]/.test(p)) read(p); }
++    for (const m of text.matchAll(/\bland:\s*['"](\w+)['"]/g)) read(path.join(ROOT, 'js/lands', m[1] + '.js'));
++  };
++  read(M + c.id + '.js');
++  return `  ${c.id}: '${Object.keys(UNITS).filter((k) => words.has(k) && !UNITS[k].fleet).join(' ')}',`;
++});
++const text = `// Who may come into the battles of a campaign: js/sprites.js bring() fetches their pictures. Written by tools/needs.mjs, never by hand.\nconst LIST = {\n${lines.join('\n')}\n};\nexport const NEEDS = Object.fromEntries(Object.entries(LIST).map(([k, v]) => [k, v.split(' ')]));\n`;
++if (process.argv[2] === 'check') { const same = fs.existsSync(OUT) && fs.readFileSync(OUT, 'utf8') === text; console.log(same ? 'js/needs.js is up to date' : 'js/needs.js is OUT OF DATE: node tools/needs.mjs'); process.exit(same ? 0 : 1); }
++fs.writeFileSync(OUT, text); console.log('written', lines.length, 'campaigns');
