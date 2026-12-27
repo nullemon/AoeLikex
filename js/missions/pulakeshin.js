@@ -31,19 +31,19 @@ const MAHISHMATI = [['house', 35, 65], ['house', 38, 65], ['house', 41, 65], ['h
 
 // Elephants in the pass
 const steep = {}, clumsy = (type) => (steep[type] ||= { ...UNITS[type], name: UNITS[type].hero ? UNITS[type].name : `${UNITS[type].name}, on the steep path`, atk: UNITS[type].atk * 0.5, armor: -4, cooldown: UNITS[type].cooldown * 1.4, speed: UNITS[type].speed * 0.7 });
-const listed = (men) => { const n = Object.entries(men).filter(([k]) => k !== 'harsha').reduce((s, [, m]) => s + m, 0); return men.harsha ? 'Harsha himself, with elephants and his guard' : men.elephant ? 'elephants, and men on foot around them' : n < 6 ? 'only a few riders, dragging branches behind them. It is a trick' : men.horseman ? 'many riders' : 'a column of spears and bows'; };
+const listed = (men) => { const n = Object.entries(men).filter(([k]) => k !== 'harsha').reduce((s, [, m]) => s + m, 0); return men.harsha ? 'Samrat Harsha himself, with elephants and his guard' : men.elephant ? 'elephants, and men on foot around them' : n < 6 ? 'only a few riders, dragging branches behind them. It is a trick' : men.horseman ? 'many riders' : 'a column of spears and bows'; };
 
 export const narmada = {
-  names: ['Chalukyas', 'Harsha'], flags: ['chalukya', 'harsha'], weather: 'fair', nobuild: true, notrain: true, folk: true,
+  names: ['Chalukyas', 'Samrat Harsha'], flags: ['chalukya', 'harsha'], weather: 'fair', nobuild: true, notrain: true, folk: true,
   // The battle opens with the camp south of the river (js/missions/village.js): thin pickets at the passes and a small reserve stand, the army is trained.
-  village: { at: [M.Camp[0] + 6, M.Camp[1] + 5], guard: 0.55, most: 85, foe: 'Harsha', folk: [[43, 63, 3], [50, 72, 2]],
+  village: { at: [M.Camp[0] + 6, M.Camp[1] + 5], guard: 0.55, most: 85, foe: 'Samrat Harsha', folk: [[43, 63, 3], [50, 72, 2]],
     raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
   land: country.with({
     woods: 'hills', starts: [M.Camp, M.TopM], soil: [0.98, 0.94, 0.88], grow: groves(country),
     sights: [['cart', M.Camp[0] + 3.5, M.Camp[1] - 5.5], ['cow2', M.Camp[0] + 5.1, M.Camp[1] - 4.4], ['well', 43.9, 67.9], ['haystack', 35.4, 70.6], ['peafan', 56.5, 47.5]],
   }),
   story: '<b>Pulakeshin II</b> was king of the Chalukyas and lord of the Deccan. North of him ruled Samrat Harsha. Many kings had bowed to Harsha, and now he came for the south. Between the two armies stood the Vindhya hills, and three passes led through them down to the river Narmada. Harsha had more men, and he could choose his road. But whoever comes down from the hills comes in a thin line, and elephants do not like steep paths. Leave a few men at every pass, and keep the rest together where they can reach all three. And do not believe every cloud of dust.',
-  hint: 'Gather, build and train soldiers in the camp before Harsha comes. Keep a few men at each pass to see who is coming. Meet the real attacks on the steep path.',
+  hint: 'Gather, build and train soldiers in the camp before Samrat Harsha comes. Keep a few men at each pass to see who is coming. Meet the real attacks on the steep path.',
 
   setup(g) {
     const draw = () => { const a = [0, 1, 2]; for (let k = 2; k > 0; k--) { const n = Math.floor(g.rnd() * (k + 1)); [a[k], a[n]] = [a[n], a[k]]; } return a; };
@@ -100,7 +100,7 @@ export const narmada = {
   tasks(g) {
     const worth = (q) => (!q.seen ? 1 : listed(q.men).includes('trick') ? 0 : 2), T = g.task, P = mine(g, 0, 'pulakeshin')[0], H = mine(g, 1, 'harsha')[0], out = [], d = DAYS[T.day];
     for (const q of T.dust.filter((k) => k.told && !k.out).sort((a, b) => worth(b) - worth(a))) out.push({ text: q.seen ? `${PASSES[q.pass].name[0].toUpperCase() + PASSES[q.pass].name.slice(1)}: ${listed(q.men).split(',')[0]}` : `Dust behind ${PASSES[q.pass].name}`, bad: true });
-    if (!out.length) out.push(d ? `Watch the passes: ${clock(Math.max(0, d.t - g.time))}` : 'Drive Harsha’s last men back');
+    if (!out.length) out.push(d ? `Watch the passes: ${clock(Math.max(0, d.t - g.time))}` : 'Drive Samrat Harsha’s last men back');
     out.push({ text: `Over the river: ${T.over} of ${ALLOWED[g.difficulty]}`, bar: T.over / ALLOWED[g.difficulty], bad: true });
     if (H) out.push(`Turn Samrat Harsha back${health(H)}`); out.push(`Keep Pulakeshin II safe${health(P)}`);
     return out;
@@ -242,7 +242,7 @@ export const vatapi = {
   truth: '<b>What happened in 642:</b> Vatapi fell. The Pallava king Narasimha took the name “Taker of Vatapi”, and an inscription of his is still to be seen in the town. Pulakeshin II is not heard of again. He is presumed to have died in the battle, but no record of the time that we know tells how. Later tales say that the town was burnt to the ground; we do not know. The Pallavas held it for about twelve years. Then Pulakeshin II’s son Vikramaditya won it back, and the house of the Chalukyas ruled for about a century more, until 753. Both houses fought each other for generations, and both were great builders: the caves of Badami are the work of the Chalukyas, and the stone monuments of Mamallapuram that of the Pallavas. In his first war before Kanchi both sides claimed the victory. The night attack in this game is ours.',
   ending(g) {
     const e = g.task.end;
-    if (g.over === 'victory') return ['One more night', 'The hills were held until dark, and in the night Paranjothi was driven from his camp. Vatapi had won one more night.'];
+    if (g.over === 'victory') return ['One more night', 'The hills were held until dark, and in the night General Paranjothi was driven from his camp. Vatapi had won one more night.'];
     return e === 'king' ? ['Pulakeshin II is wounded and carried away', 'He had been king for more than thirty years. Without him the town could not hold.'] : e === 'town' ? ['They are in the town', 'The hills still stood, but there was nothing left to guard between them.'] : e === 'hills' ? ['Both hills are lost', 'Their arrows fell into every street. Vatapi could not be held.'] : ['It gets light', 'In the night new men had come up from the south. The plain was full of them, and the town was shut in.'];
   },
 };

@@ -154,13 +154,13 @@
   "story": "Behind the hills of Kondavidu sat a son of the king of Odisha, with the best men of his land. For weeks the emperor’s soldiers had run against the walls, and the walls had won. The men were tired, and some already looked towards home. Emperor Krishnadevaraya had to find another way. His minister Timmarasu had no new cannon for him. He had a purse. “Every wall was built by somebody,” he said, “and somebody remembers where the small doors are.” Hold the camp while he asks.",
   "hint": "Gather, build and train soldiers first. Hold the camp and gather gold, buy the way to the eastern gate, and go in by night.",
   "goals": [
-   "Hold the camp until Timmarasu returns",
+   "Hold the camp until Minister Timmarasu returns",
    "Find the eastern gate",
    "Take the fort and capture Prince Virabhadra alive"
   ],
   "messages": [
    "The attack has failed again. Bring the wounded back.",
-   "Timmarasu is asking for gold. He does not say what it is for.",
+   "Minister Timmarasu is asking for gold. He does not say what it is for.",
    "They are coming out against our camp. Hold the ditch!",
    "An old man knows a door in the east. He says that nobody guards it.",
    "Wait for the dark. No torches.",
@@ -175,7 +175,7 @@
    "The men are tired of this wall. Some are packing already.",
    "The western gate opens again: … men are coming out.",
    "They are among the tents!",
-   "Timmarasu has what he asked for. He walks to the village, alone. Hold the camp until he is back.",
+   "Minister Timmarasu has what he asked for. He walks to the village, alone. Hold the camp until he is back.",
    "It is dark. A few men on foot go round the hill. All the others stay at the ditch and make noise.",
    "They have seen men in the valley by daylight. The door in the east is barred.",
    "Hooves on the stones! They have heard it, and the door in the east is barred.",
@@ -184,7 +184,7 @@
    "Nobody is loud at the ditch tonight, and the watch has looked east. More men stand at the hall.",
    "It has grown quiet at the ditch. The archers on the western wall turn round."
   ],
-  "won": "Kondavidu was taken, and most of its people slept through the attack. Timmarasu had a little gold left.",
+  "won": "Kondavidu was taken, and most of its people slept through the attack. Minister Timmarasu had a little gold left.",
   "lost": "The camp was lost, and the secret of the eastern gate with it. Next time: hold the ditch first; the door will not run away.",
   "truth": "<b>What happened at Kondavidu:</b> the fort fell on 23 June 1515. The door in the east is a later story; no old book that we searched knows it. The stones of the time say that hunger came first, and that the emperor then had wooden platforms built as high as the walls, so that his soldiers climbed in on all sides. They give the credit to Timmarasu. Prince Virabhadra was taken prisoner, and his life was spared. A stone of 1516 names him as governor of a district under the emperor. One account, that of Nuniz, says that he later took his own life; the stones know nothing of it. The war went on far to the north. In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back.",
   "sources": [
@@ -255,9 +255,9 @@
    "Archers stand on the wall of Raichur. The long guns reach them from further than they can shoot; keep everybody else back.",
    "Horsemen ride out of the gate, straight at the marksmen. Stand before them!",
    "Nobody shows himself on the wall any more. Bring the men to the gate.",
-   "Ismail Adil Shah draws up a new line before his tents. The emperor’s second line has come up. Gather, and then forward!",
+   "Sultan Ismail Adil Shah draws up a new line before his tents. The emperor’s second line has come up. Gather, and then forward!",
    "Behind the first line stands a second, and it does not give way.",
-   "The household riders of Ismail Adil Shah are the last who still stand. One more time, all together!"
+   "The household riders of Sultan Ismail Adil Shah are the last who still stand. One more time, all together!"
   ],
   "won": "The people of Raichur had been promised their houses and their goods. Now the emperor had to make his soldiers keep his word.",
   "lost": "The guns had time to load again, and the field belonged to Bijapur. Next time: wait until all the guns have fired, then do not wait at all.",

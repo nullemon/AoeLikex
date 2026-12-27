@@ -192,7 +192,7 @@ export const kondavidu = {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'krishnadevarayafoot', 'Emperor Krishnadevaraya'), done = (end, over) => { T.end = end; g.over = over; }; mend(g); this.dress(g);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = men(g), all = mine(g, 1), M = mine(g, 0, 'timmarasu')[0];
     if (!K) return done('king', 'defeat'); if (us.length < 10) return done('spent', 'defeat');
-    if (g.time > 5) once('failed', 'The attack has failed again. Bring the wounded back.', FRONT, true); if (g.time > 11) once('plan', 'Foot soldiers to the ditch, riders and some spearmen to the chests on the western road. There is a button for the guard of the chests.', DITCH); if (g.time > 22) once('asks', 'Timmarasu is asking for gold. He does not say what it is for.', ROADS);
+    if (g.time > 5) once('failed', 'The attack has failed again. Bring the wounded back.', FRONT, true); if (g.time > 11) once('plan', 'Foot soldiers to the ditch, riders and some spearmen to the chests on the western road. There is a button for the guard of the chests.', DITCH); if (g.time > 22) once('asks', 'Minister Timmarasu is asking for gold. He does not say what it is for.', ROADS);
     for (const u of us) if (u.hp < u.maxHp && !u.path && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * (far(u, TENTS) < 13 ? 0.02 : 0.005)); // rest heals, best in the camp
 
     // ---- the pay chests on the western road
@@ -226,7 +226,7 @@ export const kondavidu = {
     guard(g, all.filter((u) => u.post && !u.hall && !u.sortie), 5);
 
     // ---- Timmarasu and his purse
-    if (!T.deal && T.gold >= GOLD[lvl]) { T.deal = g.time; T.step = 1; once('purse', 'Timmarasu has what he asked for. He walks to the village, alone. Hold the camp until he is back.', HAMLET); }
+    if (!T.deal && T.gold >= GOLD[lvl]) { T.deal = g.time; T.step = 1; once('purse', 'Minister Timmarasu has what he asked for. He walks to the village, alone. Hold the camp until he is back.', HAMLET); }
     if (T.step === 1 && M) { walk(g, M, HAMLET, 2); if (far(M, HAMLET) < 3.5 || g.time > T.deal + 40) { T.step = 2; T.talk = g.time + 20; } }
     if (T.step === 2 && g.time > T.talk) { T.step = 3; const o = put(g, 'villager', 0, HAMLET.x + 1, HAMLET.y + 1)[0]; if (o) { o.fled = true; o.old = 1; } }
     if (T.step === 3) { const o = mine(g, 0).find((u) => u.old), home = { x: TENTS.x - 3, y: TENTS.y + 2 }; if (M) walk(g, M, home, 2); if (o) walk(g, o, { x: home.x + 1.5, y: home.y + 1 }, 2); if (!M || far(M, home) < 4 || g.time > T.talk + 45) { T.step = 4; T.dark = g.time; once('old', 'An old man knows a door in the east. He says that nobody guards it.', EAST); T.told = g.time + 7; } }
@@ -285,7 +285,7 @@ export const kondavidu = {
   tasks(g) {
     const T = g.task, lvl = g.difficulty, out = [], foes = mine(g, 1), n = foes.filter((u) => u.sortie && !u.fled).length;
     if (T.open) return [{ text: `The prince’s guard: ${foes.filter((u) => u.hall && !u.fled).length} men`, bad: true }, 'Take Prince Virabhadra alive'];
-    if (!T.deal) { out.push({ text: `Gold for Timmarasu: ${T.gold} of ${GOLD[lvl]}`, bar: T.gold / GOLD[lvl] }); out.push({ text: `The army stays for ${clock(T.left)}`, bad: T.left < 60 }); const c = mine(g, 0, 'paychest').filter((u) => !u.led).length; if (c) out.push({ text: 'A chest is on its way: ride beside it', bad: foes.some((u) => u.raid > 0) }); } if (T.alone > 3) out.push({ text: 'They hold the camp: drive them out', bar: T.alone / CAMPLOST, bad: true });
+    if (!T.deal) { out.push({ text: `Gold for Minister Timmarasu: ${T.gold} of ${GOLD[lvl]}`, bar: T.gold / GOLD[lvl] }); out.push({ text: `The army stays for ${clock(T.left)}`, bad: T.left < 60 }); const c = mine(g, 0, 'paychest').filter((u) => !u.led).length; if (c) out.push({ text: 'A chest is on its way: ride beside it', bad: foes.some((u) => u.raid > 0) }); } if (T.alone > 3) out.push({ text: 'They hold the camp: drive them out', bar: T.alone / CAMPLOST, bad: true });
     else if (T.step < 4) out.push('Hold the camp. He is asking.');
     else if (g.time < T.dark + 24) out.push('Wait for the dark');
     else { out.push(T.alarm ? { text: `The door is barred: ${clock(T.alarm)}`, bad: true } : { text: `At the door: ${by(g, 0, EAST, AT).length} of ${PARTY}, on foot`, bar: Math.min(1, by(g, 0, EAST, AT).length / PARTY) }); out.push({ text: `Loud at the ditch: ${T.noise || 0}, need ${loudest(g)}`, bad: (T.noise || 0) < loudest(g) }); }
@@ -295,11 +295,11 @@ export const kondavidu = {
 
   truth: '<b>What happened at Kondavidu:</b> the fort fell on 23 June 1515. The door in the east is a later story; no old book that we searched knows it. The stones of the time say that hunger came first, and that the emperor then had wooden platforms built as high as the walls, so that his soldiers climbed in on all sides. They give the credit to Timmarasu. Prince Virabhadra was taken prisoner, and his life was spared. A stone of 1516 names him as governor of a district under the emperor. One account, that of Nuniz, says that he later took his own life; the stones know nothing of it. The war went on far to the north. In the end a daughter of the king of Odisha was married to Emperor Krishnadevaraya, and he gave the land north of the river Krishna back.',
   ending(g) {
-    if (g.over === 'victory') return ['The door in the east', 'Kondavidu was taken, and most of its people slept through the attack. Timmarasu had a little gold left.'];
+    if (g.over === 'victory') return ['The door in the east', 'Kondavidu was taken, and most of its people slept through the attack. Minister Timmarasu had a little gold left.'];
     if (g.task.end === 'camp') return ['The camp is lost', 'The camp was lost, and the secret of the eastern gate with it. Next time: hold the ditch first; the door will not run away.'];
     if (g.task.end === 'door') return ['The door is shut again', 'Those who went in were too few, and nobody came after them. Next time: send enough swords round the hill, and keep the watch looking west.'];
     if (g.task.end === 'home') return ['The army goes home', 'The men had run against the wall for weeks, and no pay had come. Next time: put riders on the western road, and bring every chest into the camp.'];
-    if (g.task.end === 'spent') return ['Too few are left', 'The wall had won again. Next time: do not send the men against it; hold the ditch, and let Timmarasu ask.'];
+    if (g.task.end === 'spent') return ['Too few are left', 'The wall had won again. Next time: do not send the men against it; hold the ditch, and let Minister Timmarasu ask.'];
     return ['Emperor Krishnadevaraya is wounded and carried away', 'The emperor had gone in with the first men. Next time: keep him behind the swords, in the dark as by day.'];
   },
 };
@@ -320,7 +320,7 @@ const LOAD = { easy: 70, standard: 58, hard: 40 }, FIRST = { easy: 4, standard: 
 
 export const raichur = {
   names: ['Vijayanagara', 'Bijapur'], flags: ['vijayanagara', 'bijapur'], weather: 'fair', nobuild: true, notrain: true, folk: false,
-  village: { hall: 'camp', guard: 0.65, most: 110, foe: 'Ismail Adil Shah', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
+  village: { hall: 'camp', guard: 0.65, most: 110, foe: 'Sultan Ismail Adil Shah', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
   land: doab.with({
     starts: [R.Camp, R.Tent], wells: 0, soil: [1.1, 0.95, 0.72],
     keep: (x, y) => Math.hypot(x + O - LEAGUER.x, y + O - LEAGUER.y) < 12 || Math.hypot(x + O - GUNS.x, y + O - GUNS.y) < 17 || Math.hypot(x + O - TENT.x, y + O - TENT.y) < 9 || (x > CITY.x0 - 9 && x < CITY.x1 + 6 && y > CITY.y0 - 12 && y < CITY.y1 + 5),
@@ -400,7 +400,7 @@ export const raichur = {
       if (!guns.length && (T.stand || 0) < 3 && (!T.stand || (field.length <= T.first * 0.4 && g.time > T.st + 38))) { // when the guns are lost Bijapur still stands before its tents, in three lines
         const n = T.stand || 0; T.stand = n + 1; T.st = g.time; let row = 0; for (const [type, m] of Object.entries(STAND[n])) for (const u of ranks(g, type, 1, TENT.x - AHEAD.x * (6 - 2 * row), TENT.y - AHEAD.y * (6 - 2 * row++), many(g, m), 6)) { u.field = 1; u.post = { x: u.x, y: u.y }; }
         T.first = mine(g, 1).filter((u) => u.field && !u.fled).length; ping(g, TENT); cheer(g, n ? 0.3 : 0.5); if (!n) own2(off(GUNS, -12, 0), 1); else own2(off(GUNS, -12, 0), 0.5);
-        say(g, n === 1 ? 'Behind the first line stands a second, and it does not give way.' : n ? 'The household riders of Ismail Adil Shah are the last who still stand. One more time, all together!' : 'Ismail Adil Shah draws up a new line before his tents. The emperor’s second line has come up. Gather, and then forward!', true);
+        say(g, n === 1 ? 'Behind the first line stands a second, and it does not give way.' : n ? 'The household riders of Sultan Ismail Adil Shah are the last who still stand. One more time, all together!' : 'Sultan Ismail Adil Shah draws up a new line before his tents. The emperor’s second line has come up. Gather, and then forward!', true);
       }
       if (!guns.length && T.stand > 2 && g.time > T.st + 12 && field.length <= T.first * 0.35) {
         T.rout = g.time; for (const u of all) if (u.field || u.gun) { u.fled = true; u.order = null; u.run = g.time; } for (const u of mine(g, 0)) if (u.broke) { u.fled = false; u.broke = 0; } for (const u of us) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.15);

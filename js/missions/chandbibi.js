@@ -141,7 +141,7 @@ export const sonpet = {
   village: { hall: 'camp', guard: 0.6, keep: ['cannon'], most: 100, foe: 'Khan-i-Khanan Abdur Rahim', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['bijapurhorse'] } },
   land: river.with({ woods: 'plains', wells: 0, starts: [[68, 60], [54, 34]], sights: [['well', 23.5, 85.5], ['well', 29.5, 94.5], ['cart', 35.5, 44.5], ['cart', 39.5, 41.5], ['cart', 41.5, 44.5], ['cart', 38.5, 47.5], ['haystack', 26.5, 80.5], ['haystack', 80.5, 13.5]] }),
   story: 'Sultana Chand Bibi had written to Bijapur and Golconda, for the Mughals had taken more than the peace allowed. For once everybody listened. <b>Suhail Khan</b> was the general of Bijapur, and three kingdoms put their armies under him. Across from him stood Rahim, the Khan-i-Khanan, a poet and a dangerous soldier. The battle would last longer than the light. When it is dark, do not let the men run away to rob the carts. Whoever still has an army in the morning wins.',
-  hint: 'Gather, build and train soldiers first. Win the day, gather the scattered men by torchlight, and break Rahim’s centre in the morning.',
+  hint: 'Gather, build and train soldiers first. Win the day, gather the scattered men by torchlight, and break the centre of Khan-i-Khanan Abdur Rahim in the morning.',
 
   setup(g) {
     begin(g, { s: 'day', said: 0, wave: 0, bands: 0, came: 0, burn: TORCHES.map(() => 0), known: [] });
@@ -166,7 +166,7 @@ export const sonpet = {
 
     for (const u of own) if (u.gun) wear(u, like('cannon', 'great', (d) => ({ atk: d.atk * 1.5, range: d.range + 2, los: d.range + 3, cooldown: d.cooldown * 0.8, splash: 1.5 }))); // eight great pieces in truth, four here
     if (T.s === 'day') {
-      const W = [{ t: 14, from: [38, 54], men: { mughalhorse: 13 }, say: 'Raja Ali Khan of Khandesh and Raja Jagannath ride straight at our guns.' }, { t: 50, from: [64, 29], men: { mughalhorse: 9, mughalbow: 6 }, say: 'The other wing is coming, against Ahmadnagar’s men on the right.' }, { t: 84, from: [46, 44], men: { mughalhorse: 9, swordsman: 7, mughalbow: 5 }, say: 'Rahim sends in whoever he has left.' }];
+      const W = [{ t: 14, from: [38, 54], men: { mughalhorse: 13 }, say: 'Raja Ali Khan of Khandesh and Raja Jagannath ride straight at our guns.' }, { t: 50, from: [64, 29], men: { mughalhorse: 9, mughalbow: 6 }, say: 'The other wing is coming, against Ahmadnagar’s men on the right.' }, { t: 84, from: [46, 44], men: { mughalhorse: 9, swordsman: 7, mughalbow: 5 }, say: 'The Khan-i-Khanan sends in whoever he has left.' }];
       const w = W[T.wave]; if (w && g.time > w.t) { T.wave++; let k = 0; for (const type in w.men) for (const u of ranks(g, type, 1, O + w.from[0], O + w.from[1] + 3 * k++, band(g, w.men[type]), 5)) u.storm = T.wave; say(g, w.say, true); ping(g, spot(...w.from)); }
       if (T.said < 1 && g.time > 34) { T.said = 1; say(g, 'The guns have opened a gap in their line!'); ping(g, spot(63, 56)); }
       const to = [SUHAIL, spot(80, 49), spot(62, 62)];
@@ -194,7 +194,7 @@ export const sonpet = {
       for (const u of own) if (u.gun) { u.order = null; u.path = null; }
       if (t > DARK) { // first light
         T.s = 'morning'; T.t2 = g.time; if (R) { R.fled = false; R.order = null; R.hp = Math.max(R.hp, R.maxHp * 0.8); foes.push(R); } for (const u of mine(g, 0)) if (u.lost) { u.gone = 1; u.lost = 0; } for (const u of foes) { u.centre = 1; u.band = 0; u.order = null; } for (const u of ranks(g, 'mughalhorse', 1, RAHIM.x - 1, RAHIM.y - 4, band(g, 5), 4)) u.centre = 1; for (const u of ranks(g, 'mughalbow', 1, RAHIM.x - 5, RAHIM.y + 1, band(g, 3), 3)) u.centre = 1;
-        cheer(g, 0.4); say(g, 'The first light. There stands Rahim, and he has gathered men too.', true); ping(g, RAHIM); T.wait = g.time + 26;
+        cheer(g, 0.4); say(g, 'The first light. There stands Khan-i-Khanan Abdur Rahim, and he has gathered men too.', true); ping(g, RAHIM); T.wait = g.time + 26;
       }
     } else {
       for (const u of foes) { const close = own.some((o) => far(o, u) < 10); if (close) hunt(g, [u]); else if (g.time > T.wait) go(u, S, 5, true); }
@@ -215,11 +215,11 @@ export const sonpet = {
     const T = g.task, S = mine(g, 0, 'suhail')[0], R = mine(g, 1, 'rahim')[0], out = [];
     if (T.s === 'day') out.push(`Hold until sunset: ${clock(DUSK - g.time)}`);
     else if (T.s === 'night') out.push({ text: `Your men gathered: ${T.came} of ${T.n}`, bar: T.n ? T.came / T.n : 1 }, 'Ride Suhail Khan to them, or put a man on a torch place (small ring)', { text: `Morning in ${clock(DUSK + DARK - g.time)}`, bad: DUSK + DARK - g.time < 30 });
-    else out.push(`Break Rahim’s centre${health(R)}`, `Your men: ${soldiers(g, 0).length}. His: ${soldiers(g, 1).length}`);
+    else out.push(`Break the centre of Khan-i-Khanan Abdur Rahim${health(R)}`, `Your men: ${soldiers(g, 0).length}. His: ${soldiers(g, 1).length}`);
     out.push(`Keep Suhail Khan safe${health(S)}`); return out;
   },
   risks: (g) => { const T = g.task; return [alive('Suhail Khan', mine(g, 0, 'suhail')[0]), T.s === 'day' ? null : T.s === 'night' ? until('Morning', DUSK + DARK - g.time) : until('Time', T.t2 + 240 - g.time, true), T.s !== 'day' && T.s !== 'night' && atLeast(Math.max(0, soldiers(g, 0).length - 1), 3, true)]; },
 
   truth: '<b>What happened near Sonpet:</b> on the first day Suhail Khan’s guns tore the Mughal line apart. In the dark both sides thought that they had won. Many of Suhail Khan’s men went off with what they had taken. In the morning Rahim beat him with a much smaller force, but was too weak to follow. Abul Fazl writes that understanding a battle is like the blind men and the elephant. In 1600 Sultana Chand Bibi wanted to give up the fort in return for the safety of its people. An officer called it treason, and she was killed. In August the Mughals took Ahmadnagar.',
-  ending: (g) => (g.over === 'victory' ? ['The army is gathered', 'The first day belonged to Suhail Khan’s guns. At sunrise his scattered men stood together again and drove Rahim’s centre back. The three kingdoms had learned what they could do together.'] : [g.task.end === 'king' ? 'Suhail Khan is wounded and carried away' : 'The field is lost', 'Suhail Khan was wounded, and his people carried him from the field. The three armies went home on three different roads.']),
+  ending: (g) => (g.over === 'victory' ? ['The army is gathered', 'The first day belonged to Suhail Khan’s guns. At sunrise his scattered men stood together again and drove the centre of Khan-i-Khanan Abdur Rahim back. The three kingdoms had learned what they could do together.'] : [g.task.end === 'king' ? 'Suhail Khan is wounded and carried away' : 'The field is lost', 'Suhail Khan was wounded, and his people carried him from the field. The three armies went home on three different roads.']),
 };

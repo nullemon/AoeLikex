@@ -17,6 +17,7 @@ import { level, ease, inSight, outfit } from './levels.js';
 import { tally, joined, trained, aged, traded, raised, gone, count } from './tally.js';
 import { FAR, herds as country, held, stray } from './bigland.js';
 import * as orders from './orders.js';
+import * as room from './room.js';
 
 const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
 const CELL = 3; // spatial hash cell size in tiles
@@ -166,6 +167,7 @@ export class Game {
       kind: 'unit', type, def, owner, x, y, px: x, py: y, hp, maxHp: hp,
       dir: (owner === 0 ? 5 : 1) + (def.cls === 'elephant' || def.cls === 'chariot' ? -1 : 0), anim: 'idle', animT: 0, order: null, path: null, pathI: 0, goal: null,
       cooldown: 0, carry: null, scanT: this.rnd() * 0.5, repathT: 0, swing: null,
+      wx: 0, wy: 0, still: 0, bend: 0, slack: 0, veer: 0, ease: 0, since: 0, calm: 0, place: null, step: null, // how he goes among the others (separate, js/room.js): given to everybody at once, so that all are alike and quickly read
     });
     this.players[owner].pop += def.pop; joined(this, e);
     return e;
@@ -733,7 +735,7 @@ export class Game {
   }
   lookTo(u, dir) { if (u.def.boat) u.bound = dir; else u.dir = dir; } // a boat needs its time to come round
   pathTo(u, goal) {
-    u.goal = goal;
+    u.goal = goal; u.place = null;
     u.path = this.map.findPath(u.x, u.y, goal, via(u));
     u.pathI = 0;
     u.short = !this.map.reached; // the way ends before the goal
@@ -749,6 +751,8 @@ export class Game {
       const last = u.pathI === u.path.length - 1, row = last && u.order && u.order.look !== undefined && far > 0.7; u.aimT += dt; // a place in the rows is worth some patience
       if ((u.aimT > (row ? 2.2 : 0.7) && far < 2.6) || (last && !row && u.aimT > 1.6 && far < 6)) { u.aimT = 0; if (++u.pathI >= u.path.length) return true; } // 6: sixty men sent to one spot fill so much round it
     }
+    if (far < 5 && u.pathI === u.path.length - 1) room.arrive(this, u, far); // somebody stands there already: to a free place beside him
+    else if (far < 0.8 && Math.abs(u.veer) > 0.05 && u.path[u.pathI + 1] && this.map.lineClear(u.x, u.y, u.path[u.pathI + 1].x, u.path[u.pathI + 1].y, via(u))) u.pathI++; // in a crowd not everybody has to touch the same corner
     let rem = this.speedOf(u) * dt;
     while (rem > 0 && u.pathI < u.path.length) {
       const w = u.path[u.pathI], dx = w.x - u.x, dy = w.y - u.y, d = Math.hypot(dx, dy);
@@ -810,6 +814,7 @@ export class Game {
         u.swing = null;
       }
     }
+    if (u.step && room.stepOn(this, u, dt)) return;
     const o = u.order;
     if (u.stay && u.stay.lx !== undefined && Math.hypot(u.x - u.stay.lx, u.y - u.stay.ly) > 2) u.stay = null; // the battle has set him somewhere else
     if (this.tied(u)) { if (!o) u.stay ||= { x: u.x, y: u.y }; else if (!o.auto) u.stay = null; if (u.stay) { u.stay.lx = u.x; u.stay.ly = u.y; } }
@@ -965,7 +970,9 @@ export class Game {
     const farm = t.kind === 'building';
     if (farm) t.worker = u.id;
     const reach = farm ? Math.hypot(t.x - u.x, t.y - u.y) < 1.25 : this.dist(u, t) <= 0.5;
+    if (!reach && !o.spot) o.at = 0;
     if (reach) {
+      if (!farm && !room.atWork(this, u, o, t, dt)) return; // to a side of it where nobody stands yet
       u.path = null; o.fail = 0; if (o.no) delete o.no;
       if (this.outside(u)) return;
       this.face(u, t.x - u.x + 0.01, t.y - u.y);
@@ -1048,7 +1055,9 @@ export class Game {
       if (!u.order) this.idles(u, 'done');
       return;
     }
-    if (this.dist(u, b) <= 0.5) {
+    const there = this.dist(u, b) <= 0.5; if (!there && !o.spot) o.at = 0;
+    if (there) {
+      if (!room.atWork(this, u, o, b, dt)) return;
       u.path = null;
       if (this.outside(u)) return; // nobody builds a house round himself
       this.face(u, b.x - u.x + 0.01, b.y - u.y);
@@ -1362,31 +1371,33 @@ export class Game {
     const hands = this.active.some((u) => u.type === 'villager' && u.owner === owner && !u.dead), c = NEW_HALL;
     this.events.push({ type: 'say', text: hands ? `Your Royal Hall has fallen. Your villagers can build a new one: ${c.wood} wood, ${c.stone} stone.` : 'Your Royal Hall has fallen, and you have no villager to build a new one.', bad: true });
   }
-  // Everybody keeps a little room round himself, about as much as his body needs: a troop stands shoulder to shoulder, and enemies close up until their shields nearly touch.
-  // Nobody is thrown about. Who fights keeps his place: others step round him. Who stands is moved only gently, and who walks slips past his own people. All that presses on
-  // a man in one step is added up first and then moves him once, never faster than a slow walk; a trifle too close is close enough, so that nobody trembles.
+  // Between enemies everybody keeps a little room round himself, about as much as his body needs: they close up until their shields nearly touch. All that presses on
+  // a man in one step is added up first and then moves him once, never faster than a slow walk; a trifle too close is close enough, so that nobody trembles. Who fights keeps his place.
+  // People of one side never push each other: they pass close by, and who stands is moved by nobody (js/room.js).
   separate() {
-    const map = this.map, grid = this.grid, W = this.gridW, all = [], was = [], boats = [];
+    const map = this.map, grid = this.grid, W = this.gridW, all = [], was = [], boats = [], tight = []; let big = 0; // big: the room of the largest who is here: nobody has to look farther (0.3: so much have they moved since the grid was made)
     const engaged = (u) => !u.path && (u.swing || u.anim === 'attack' || u.anim === 'guard') && u.order && u.order.t === 'attack';
-    for (const cell of grid) for (const u of cell) if (u.def.boat) { if (!u.dead) boats.push(u); } else if (!u.dead) { was.push(u.wx || 0, u.wy || 0); u.wx = u.wy = 0; u.still = engaged(u) ? 0 : u.path ? 1 : 0.3; all.push(u); }
+    for (const cell of grid) for (const u of cell) if (u.def.boat) { if (!u.dead) boats.push(u); } else if (!u.dead) {
+      was.push(u.wx || 0, u.wy || 0); u.wx = u.wy = u.bend = u.slack = 0; u.still = engaged(u) ? 0 : u.path ? 1 : 0.3; all.push(u); if (u.def.space > big) big = u.def.space; if (u.anim === 'walk') u.since = this.time; else if (u.place) u.place = null;
+    }
     for (const cell of grid) for (let a = 0; a < cell.length; a++) {
       const u = cell[a]; if (u.dead || u.def.boat) continue;
-      const su = u.def.space, r = su + 1.25, soldier = u.def.cls !== 'villager', c0 = Math.max(0, Math.floor((u.x - r) / CELL)), c1 = Math.min(W - 1, Math.floor((u.x + r) / CELL)), r0 = Math.max(0, Math.floor((u.y - r) / CELL)), r1 = Math.min(W - 1, Math.floor((u.y + r) / CELL));
+      const su = u.def.space, r = su + Math.min(1.25, big + 0.3), walks = u.anim === 'walk', foot = su < 0.55 && !u.def.hero, c0 = Math.max(0, Math.floor((u.x - r) / CELL)), c1 = Math.min(W - 1, Math.floor((u.x + r) / CELL)), r0 = Math.max(0, Math.floor((u.y - r) / CELL)), r1 = Math.min(W - 1, Math.floor((u.y + r) / CELL));
       for (let gy = r0; gy <= r1; gy++) for (let gx = c0; gx <= c1; gx++) {
         const other = grid[gy * W + gx];
         for (let n = 0; n < other.length; n++) {
           const v = other[n]; if (v.id <= u.id || v.dead || v.def.boat) continue;
           let dx = v.x - u.x, dy = v.y - u.y; const sum = su + v.def.space, d2 = dx * dx + dy * dy; if (d2 >= sum * sum) continue;
-          const own = u.owner === v.owner, walks = u.path || v.path, min = !own ? (u.def.radius + v.def.radius) * 0.9 : walks ? sum * (u.path && v.path ? 0.75 : 0.42) + (Math.max(0, su - 0.5) + Math.max(0, v.def.space - 0.5)) * 0.15 : u.still && v.still ? (soldier ? (Game.roomOf(u.def) + Game.roomOf(v.def)) * (u.def.hero || v.def.hero ? Game.air : 1) : sum * 0.8) : sum * 0.55;
-          let d = Math.sqrt(d2); if (d >= min * 0.95) continue;
-          let wu = u.still, wv = v.still; if (wu === 1 && wv < 1) wv *= 0.25; else if (wv === 1 && wu < 1) wu *= 0.25; // the one who walks makes way
-          if (own) { // the men beside a heavy machine (`machine`, set by a battle) do not push it along; who holds his ground is not carried off by his own people
-            const hu = u.machine ? !v.machine : !v.machine && u.firm && !u.path && !(v.firm && !v.path), hv = v.machine ? !u.machine : !u.machine && v.firm && !v.path && !(u.firm && !u.path); if (hu) { wu = 0; wv = Math.max(wv, 0.3); } if (hv) { wv = 0; wu = Math.max(wu, 0.3); }
+          if (u.owner === v.owner) {
+            const goes = v.anim === 'walk'; if (!walks && !goes) { if (d2 > sum * sum * 0.33 && foot && v.def.space < 0.55 && !v.def.hero) continue; const w = room.crowded(this, u, v, Math.sqrt(d2)); if (w) tight.push(w); continue; } // men on foot shoulder to shoulder: the usual case
+            const d = Math.sqrt(d2); if (walks) room.steer(u, v, dx, dy, d, sum); if (goes) room.steer(v, u, -dx, -dy, d, sum); continue;
           }
-          if (!wu && !wv) { if (d > min * (own ? 0.85 : 0.6)) continue; if (!(own && (u.machine || v.machine))) wu = wv = 0.1; } // two who fight and stand almost inside each other: half a step apart, so slowly that nobody sees it
+          let d = Math.sqrt(d2);
+          const min = (u.def.radius + v.def.radius) * 0.9; if (d >= min * 0.95) continue;
+          let wu = u.still, wv = v.still; if (wu === 1 && wv < 1) wv *= 0.25; else if (wv === 1 && wu < 1) wu *= 0.25; // the one who walks makes way
+          if (!wu && !wv) { if (d > min * 0.6) continue; wu = wv = 0.1; } // two who fight and stand almost inside each other: half a step apart, so slowly that nobody sees it
           if (d < 0.001) { dx = Math.cos(u.id * 2.4); dy = Math.sin(u.id * 2.4); d = 1; }
-          const push = (min - d) * 0.3; let ux = (dx / d) * push, uy = (dy / d) * push;
-          if (own && (u.aimT > 0.3 || v.aimT > 0.3) && ((u.x - u.px - v.x + v.px) * dx + (u.y - u.py - v.y + v.py) * dy) / d > 0.05) { const w = ux; ux -= uy; uy += w; } // two who walk into each other and are stuck step round
+          const push = (min - d) * 0.3, ux = (dx / d) * push, uy = (dy / d) * push;
           u.wx -= ux * wu; u.wy -= uy * wu; v.wx += ux * wv; v.wy += uy * wv;
         }
       }
@@ -1394,10 +1405,12 @@ export class Game {
     if (boats.length) apart(this, boats);
     let n = 0;
     for (const u of all) {
-      if (u.still === 0.3) { u.wx = was[n] * 0.8 + u.wx * 0.2; u.wy = was[n + 1] * 0.8 + u.wy * 0.2; } n += 2; // who stands in the press gives way evenly, and does not tremble between two neighbours
-      const l = Math.hypot(u.wx, u.wy); if (l < 0.0004) continue; const k = Math.min(1, (u.still === 1 ? 0.045 : u.still ? 0.014 : 0.007) / l), x = u.x + u.wx * k, y = u.y + u.wy * k; // tiles in one step of 1/30 second
+      if (u.anim === 'walk' && (u.bend || u.slack || u.veer || u.ease)) room.veer(this, u);
+      if (u.still === 0.3 && (u.wx || u.wy || was[n] || was[n + 1])) { u.wx = was[n] * 0.8 + u.wx * 0.2; u.wy = was[n + 1] * 0.8 + u.wy * 0.2; } n += 2; // who stands in the press gives way evenly, and does not tremble between two neighbours
+      if (!u.wx && !u.wy) continue; const l = Math.hypot(u.wx, u.wy); if (l < 0.0004) { if (u.still === 0.3 && l < 1e-6) u.wx = u.wy = 0; continue; } const k = Math.min(1, (u.still === 1 ? 0.045 : u.still ? 0.014 : 0.007) / l), x = u.x + u.wx * k, y = u.y + u.wy * k; // tiles in one step of 1/30 second
       if (map.passableAt(x, y, via(u))) { u.x = x; u.y = y; } else if (map.passableAt(x, u.y, via(u))) u.x = x; else if (map.passableAt(u.x, y, via(u))) u.y = y;
     }
+    for (const u of tight) if (!u.step && !(u.calm > this.time)) room.stepAside(this, u);
   }
 
   // The watchtowers: when enemy soldiers come into sight of one that has seen nobody for a while, its owner is told once (event 'sighted': where, how many).

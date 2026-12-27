@@ -7,7 +7,7 @@
   "story": "<b>Maharana Sangram Singh</b>, called Sanga, was the ruler of Mewar. He had lost an eye long ago, in a quarrel with his own brothers over who should rule. Now Ibrahim Lodi, the new Sultan of Delhi, had heard that the Maharana was taking land on his border, and he came himself with his army. His nobles were Afghans and good riders. So were the Maharana’s Rajputs. There was no wall here and no river to hide behind. Meet the Sultan in the open field, and keep the line together, whatever happens to the Maharana.",
   "hint": "Gather, build and train an army in the camp. Then break the Sultan’s horsemen in the open field and keep Maharana Sanga safe.",
   "goals": [
-   "Drive Ibrahim Lodi from the battlefield",
+   "Drive Sultan Ibrahim Lodi from the battlefield",
    "Keep Maharana Sanga safe"
   ],
   "messages": [
@@ -29,7 +29,7 @@
    "A Lodi prince covers his way with the last riders. After them, and take him prisoner!",
    "The Lodi prince is a prisoner. He will not be harmed."
   ],
-  "won": "Ibrahim Lodi left the field, and his army followed him. The Maharana had paid for this day with an arm and a leg, and he still sat upright.",
+  "won": "Sultan Ibrahim Lodi left the field, and his army followed him. The Maharana had paid for this day with an arm and a leg, and he still sat upright.",
   "lost": "The Maharana was carried from the field, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan.",
   "truth": "<b>What happened at Khatoli:</b> Maharana Sanga won. After about five hours, it is said, the army of Delhi fled, and the Sultan with it. A Lodi prince was captured and, it is told, set free for a ransom. Some say today that it was Ibrahim himself, but the older books we read do not. The Maharana lost an arm to a sword, and an arrow lamed him for life. An older book blames a cannonball. According to tradition he later sat down on the floor before his nobles, because, he said, a man without an arm should not be king. They took him by the hand and led him back to the throne.",
   "sources": [
@@ -64,7 +64,7 @@
    "One general stands aside with his men and only watches.",
    "The last camp is packing its tents. After them!",
    "Mian Makhan’s other men run out of their tents. The camp is not beaten yet!",
-   "Farmuli’s other men run out of their tents. The camp is not beaten yet!",
+   "Mian Farmuli’s other men run out of their tents. The camp is not beaten yet!",
    "Mian Maruf’s other men run out of their tents. The camp is not beaten yet!",
    "And from the far side of the camp come the last of them!",
    "Mian Maruf has turned round on the road to Bayana. Now he comes back with all his men!",
@@ -95,18 +95,18 @@
   "hint": "Gather, build and train soldiers first. Beat down the Sultan’s guard, then ride to him with Maharana Sanga himself and take him alive.",
   "goals": [
    "Capture Sultan Mahmud alive",
-   "Mahmud must not die",
+   "Sultan Mahmud must not die",
    "Keep Maharana Sanga safe"
   ],
   "messages": [
    "They have only just arrived. Their horses are still wet.",
    "The general from Gujarat wants to wait. The Sultan does not.",
-   "There is Mahmud, in the very front of his line!",
+   "There is Sultan Mahmud, in the very front of his line!",
    "Only ten riders are left to guard him. Hold back your lances.",
    "He is wounded and still fighting. Nobody is to strike him down.",
    "Bring the Maharana to him. A king should yield to a king."
   ],
-  "won": "Mahmud was a prisoner, and he was alive. The Maharana had him carried to his own tent, and his wounds were dressed.",
+  "won": "Sultan Mahmud was a prisoner, and he was alive. The Maharana had him carried to his own tent, and his wounds were dressed.",
   "lost": "This was not the day that the Maharana wanted. A king struck down leaves a feud behind, and a wounded Maharana leaves Mewar without its leader.",
   "truth": "<b>What happened at Gagron:</b> Maharana Sanga won. Mahmud attacked at once with tired men, against the advice of the general from Gujarat. At the end he charged with only ten riders, and was taken covered with wounds. The Maharana took him to his own tent, had him nursed, and brought him to Chittor. After some months, most say three or six, he sent him home with an escort. Mahmud gave up his crown cap and golden belt and, it is said, a son as hostage. A history from Gujarat thinks that the Maharana was so gentle because he feared the neighbouring sultans. Others praised him. He kept a large part of Malwa.",
   "sources": [
@@ -141,14 +141,14 @@
    "The gate opens. The soldiers of the fort are coming out, and much too far.",
    "Drive them back before their friends arrive!",
    "More dust, on the Agra road. This time it is many horses.",
-   "Their banner is taken. They are riding back to Babur.",
+   "Their banner is taken. They are riding back to Padshah Babur.",
    "And still more dust behind them. Abdul Aziz has a second troop!",
-   "New men have come up: riders of Mewat for Hasan Khan, and spearmen for the Maharana.",
+   "New men have come up: riders of Mewat for Raja Hasan Khan, and spearmen for the Maharana.",
    "More men of Mewat and Mewar have come into the camps.",
    "Abdul Aziz turns round before the gate, to cover his riders with his standard."
   ],
-  "won": "No help had reached Bayana, and the soldiers in the fort gave up. In Babur’s camp they now spoke of the Maharana’s horsemen in low voices.",
-  "lost": "The riders had reached the soldiers of the fort, under the walls. Now Babur had an open door to the west.",
+  "won": "No help had reached Bayana, and the soldiers in the fort gave up. In Padshah Babur’s camp they now spoke of the Maharana’s horsemen in low voices.",
+  "lost": "The riders had reached the soldiers of the fort, under the walls. Now Padshah Babur had an open door to the west.",
   "truth": "<b>What happened at Bayana:</b> Babur tells it himself. The soldiers of the fort came out too far and were beaten. His scouts could not get into the fort. Later a troop under Abdul Aziz, 1,000 to 1,500 men, was surprised near Khanwa and lost its flag. His men praised the Rajputs’ courage, and fear went through his camp. Babur gave up wine and had his cups broken. In his memoirs he uses the words of a holy war, to give his tired men courage, and he had his officers swear not to turn back; but Muslims fought on both sides. Whether Maharana Sanga took the fort is told differently. He did not attack at once, and Babur used the weeks to chain his carts together.",
   "sources": [
    "https://en.wikipedia.org/wiki/Battle_of_Bayana",
@@ -172,7 +172,7 @@
   "story": "There stood Babur’s army, behind its wagons. Babur had had carts tied together with chains, and between them stood cannon and men with long guns. Against him stood <b>Maharana Sanga</b>. It was said that he had won eighteen great battles. He had one eye, one arm and eighty scars. Behind him stood the princes of Rajasthan, the men of Hasan Khan of Mewat, and the Afghans of Mahmud Lodi. Do not ride against the wagons. Break Babur’s wings, and come to the guns from behind.",
   "hint": "Gather, build and train soldiers first. Stay away from the front of the wagons, break one wing and take the guns from behind.",
   "goals": [
-   "Break one of Babur’s wings",
+   "Break one of Padshah Babur’s wings",
    "Take the guns from behind",
    "Keep Maharana Sanga safe"
   ],
@@ -180,23 +180,23 @@
    "Chains between the carts. No horse will get through there.",
    "The first charge has shaken his right wing!",
    "Riders at our side. They want to get behind us.",
-   "Silhadi’s ten riders stand at the edge of the army, hesitate and take no orders. Nobody knows why.",
+   "Raja Silhadi’s ten riders stand at the edge of the army, hesitate and take no orders. Nobody knows why.",
    "The Maharana is hit! A noble takes his place under the royal umbrella.",
    "The carts are moving forward, and the guns with them.",
    "One wing is breaking. Now turn on the guns!",
-   "Fresh troops from Babur’s centre are riding to his right wing!",
-   "Fresh troops from Babur’s centre are riding to his left wing!",
-   "Babur sends still more fresh troops to his right wing. They are the last he can spare for it.",
-   "Babur sends still more fresh troops to his left wing. They are the last he can spare for it.",
+   "Fresh troops from Padshah Babur’s centre are riding to his right wing!",
+   "Fresh troops from Padshah Babur’s centre are riding to his left wing!",
+   "Padshah Babur sends still more fresh troops to his right wing. They are the last he can spare for it.",
+   "Padshah Babur sends still more fresh troops to his left wing. They are the last he can spare for it.",
    "The next line of the princes has come up to you.",
    "New men of Mewar and Mewat have come up, and the princes take heart.",
-   "The road to Babur’s tents is open. New men are coming up: gather first, and rest a moment.",
-   "Babur’s household troops draw up before his tents.",
+   "The road to Padshah Babur’s tents is open. New men are coming up: gather first, and rest a moment.",
+   "Padshah Babur’s household troops draw up before his tents.",
    "A second line of his household troops steps forward.",
-   "His last riders come up to them. Babur himself is among them!",
-   "Babur is led away from his tents. The field is ours!"
+   "His last riders come up to them. Padshah Babur himself is among them!",
+   "Padshah Babur is led away from his tents. The field is ours!"
   ],
-  "won": "A wing of Babur’s army was broken, and the guns behind the wagons were silent. Maharana Sanga had been carried from the field, and he lived. Nobody had thought that the wagons could be reached.",
+  "won": "A wing of Padshah Babur’s army was broken, and the guns behind the wagons were silent. Maharana Sanga had been carried from the field, and he lived. Nobody had thought that the wagons could be reached.",
   "lost": "The Maharana was carried from the field, and the guns went on firing. Without him the great army fell apart.",
   "truth": "<b>What happened at Khanwa:</b> Babur won. Maharana Sanga’s horsemen charged for hours, but fresh troops, cannon and long guns broke them. The Maharana was hit and carried away unconscious. According to tradition a Jhala chief took his place under the royal umbrella. Hasan Khan and many chiefs died. After the battle Babur had a tower built from the heads of the dead, as some rulers of his homeland did. Later books say that Silhadi changed sides. This is doubtful: Babur’s own report names Silhadi’s son among the Maharana’s dead. The Maharana vowed not to enter Chittor before he had beaten Babur. He died in 1528, reportedly poisoned by nobles who wanted no more war. His grandson was Maharana Pratap.",
   "sources": [

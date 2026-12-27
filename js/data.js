@@ -162,7 +162,7 @@ export const UNITS = {
     name: 'Companion Horseman', hp: 105, atk: 10, armor: 1, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8, villager: 1.5 },
     brief: 'Rides for King Alexander. Meet him with spears.',
-    desc: 'Alexander’s best riders. Meet them with spears and elephants.',
+    desc: 'King Alexander’s best riders. Meet them with spears and elephants.',
   },
   alexander: {
     name: 'King Alexander', hp: 420, atk: 17, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.6, los: 7, pop: 1, hero: true, flees: true,
@@ -206,7 +206,7 @@ export const UNITS = {
     desc: 'Armoured horseman from the hills of Ghor. Meet him with spears.',
   },
   muizz: {
-    name: 'Muhammad of Ghor', art: 'ghuridlancer', hp: 820, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: true,
+    name: 'Sultan Muhammad of Ghor', art: 'ghuridlancer', hp: 820, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'Ruler at Ghazni. If he is hurt, his army breaks.',
     desc: 'Ruler of the Ghurids at Ghazni. When he is wounded, his army will break.',
@@ -285,7 +285,7 @@ export const UNITS = {
     desc: 'Teacher of Samrat Chandragupta Maurya, also called Kautilya. A great book on the art of ruling bears his name. He carries no weapon.',
   },
   bhaddasala: {
-    name: 'Bhaddasala', art: 'chariot', hp: 900, atk: 13, armor: 3, range: 4.5, cooldown: 1.9, speed: 3.1, los: 9, pop: 2, hero: true, flees: 0.2,
+    name: 'General Bhaddasala', art: 'chariot', hp: 900, atk: 13, armor: 3, range: 4.5, cooldown: 1.9, speed: 3.1, los: 9, pop: 2, hero: true, flees: 0.2,
     cls: 'chariot', cost: {}, time: 1, radius: 0.62, space: 1.5, bonus: { inf: 1.3 },
     brief: 'The general of the Nandas.',
     desc: 'General of the Nandas. One old book names him and nothing more. He serves his king to the end.',
@@ -299,8 +299,8 @@ export const UNITS = {
   seleucus: {
     name: 'King Seleucus', art: 'companion', hp: 600, atk: 14, armor: 4, range: 0.7, cooldown: 1.5, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.4,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: {},
-    brief: 'Once a general of Alexander, now a king.',
-    desc: 'Once a general of Alexander, now a king. He fights hard, and he knows when to stop.',
+    brief: 'Once a general of King Alexander, now a king.',
+    desc: 'Once a general of King Alexander, now a king. He fights hard, and he knows when to stop.',
   },
   ferryman: { // looks over the river for you; nobody strikes at him
     name: 'Ferryman', art: 'villager', unarmed: true, hp: 60, range: 0.5, cooldown: 9, speed: 2.2, los: 21, pop: 0,
@@ -316,7 +316,7 @@ export const UNITS = {
     desc: 'The new ruler of Vijayanagara. If he is carried from the field, all is lost. When he rests, his wounds heal slowly.',
   },
   timmarasu: { // nobody strikes at him
-    name: 'Timmarasu', art: 'villager', unarmed: true, hp: 300, range: 0.5, cooldown: 9, speed: 1.4, los: 6, pop: 0, hero: true,
+    name: 'Minister Timmarasu', art: 'villager', unarmed: true, hp: 300, range: 0.5, cooldown: 9, speed: 1.4, los: 6, pop: 0, hero: true,
     cls: 'villager', cost: {}, time: 1, radius: 0.26, space: 0.42,
     brief: 'The old minister. He looks before he speaks.',
     desc: 'The emperor’s old minister, who served two kings before him. He carries a purse and no weapon.',
@@ -364,7 +364,7 @@ export const UNITS = {
     desc: 'A Portuguese horse trader from Goa. He came to sell horses, and he asked to see the fort. His long gun shoots further than any bow.',
   },
   ismailadil: {
-    name: 'Ismail Adil Shah of Bijapur', short: 'Ismail Adil Shah', art: 'warelephant', hp: 900, atk: 14, armor: 4, range: 5.5, cooldown: 1.5, speed: 1.8, los: 9, pop: 3, hero: true, flees: 0.5,
+    name: 'Sultan Ismail Adil Shah of Bijapur', short: 'Sultan Ismail Adil Shah', art: 'warelephant', hp: 900, atk: 14, armor: 4, range: 5.5, cooldown: 1.5, speed: 1.8, los: 9, pop: 3, hero: true, flees: 0.5,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     brief: 'The Sultan of Bijapur, on his elephant.',
     desc: 'The Sultan of Bijapur. He became king as a boy, and a minister locked him up in his own palace; his mother freed him. He leaves the field alive.',
@@ -493,7 +493,7 @@ export const UNITS = {
     desc: 'He began with thirty men and made Bundelkhand free. Almost eighty years old, and still on the wall.',
   },
   bangash: {
-    name: 'Muhammad Khan Bangash', art: 'ghuridarcher', hp: 760, atk: 18, armor: 4, range: 5.5, cooldown: 1.7, speed: 3.1, los: 9, pop: 1, hero: true, flees: true,
+    name: 'Nawab Muhammad Khan Bangash', art: 'ghuridarcher', hp: 760, atk: 18, armor: 4, range: 5.5, cooldown: 1.7, speed: 3.1, los: 9, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, projectile: 'arrow', bonus: { inf: 1.2 },
     brief: 'General of the emperor. A man of his word.',
     desc: 'General of the emperor, an Afghan of about sixty-five. Stubborn, brave, and a man of his word.',
@@ -517,7 +517,7 @@ export const UNITS = {
     desc: 'A Rajput officer of the emperor, grey and experienced. He has warned the young riders.',
   },
   nizam: {
-    name: 'The Nizam', art: 'warelephant', hp: 1000, atk: 16, armor: 4, range: 5.5, cooldown: 1.5, speed: 1.8, los: 9, pop: 3, hero: true, flees: true,
+    name: 'Nizam Asaf Jah', art: 'warelephant', hp: 1000, atk: 16, armor: 4, range: 5.5, cooldown: 1.5, speed: 1.8, los: 9, pop: 3, hero: true, flees: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     brief: 'With his guns around him nobody can touch him.',
     desc: 'Nizam Asaf Jah of the Deccan, the most careful general of the empire. With his guns around him nobody can touch him.',
@@ -584,19 +584,19 @@ export const UNITS = {
     desc: 'Rides for the Sultan of Malwa. Strong on open ground; on the steep road spears stop him.',
   },
   kelhana: {
-    name: 'Kelhana of Nadol', art: 'rajput', hp: 420, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    name: 'King Kelhana of Nadol', short: 'King Kelhana', art: 'rajput', hp: 420, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8 },
     brief: 'A Chauhan lord whose town has just been taken.',
     desc: 'A Chauhan lord. The enemy has just taken his town.',
   },
   kirtipala: {
-    name: 'Kirtipala of Jalor', art: 'rajput', hp: 420, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    name: 'Maharaja Kirtipala of Jalor', short: 'Maharaja Kirtipala', art: 'rajput', hp: 420, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8 },
-    brief: 'Younger brother of Kelhana of Nadol.',
-    desc: 'Kelhana’s younger brother. An inscription praises him for this day.',
+    brief: 'Younger brother of King Kelhana of Nadol.',
+    desc: 'King Kelhana’s younger brother. An inscription praises him for this day.',
   },
   dharavarsha: {
-    name: 'Dharavarsha of Abu', art: 'archer', hp: 420, atk: 16, armor: 2, range: 6.5, cooldown: 1.5, speed: 2.7, los: 9, pop: 1, hero: true, flees: 0.02,
+    name: 'King Dharavarsha of Abu', short: 'King Dharavarsha', art: 'archer', hp: 420, atk: 16, armor: 2, range: 6.5, cooldown: 1.5, speed: 2.7, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'archer', cost: {}, time: 1, radius: 0.28, space: 0.44, projectile: 'arrow', bonus: { inf: 1.3 },
     brief: 'Paramara lord of Abu, famous for his bow.',
     desc: 'The Paramara lord of the mountain, famous for his bow.',
@@ -615,7 +615,7 @@ export const UNITS = {
     desc: 'An Afghan of the house of Sur. He leads your first line against the Mughals.',
   },
   ramshah: {
-    name: 'Ramshah Tomar', art: 'rajput', hp: 380, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 7, pop: 1, hero: true,
+    name: 'Raja Ramshah Tomar', short: 'Raja Ramshah', art: 'rajput', hp: 380, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 7, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'Heir of Gwalior. He leads the right wing.',
     desc: 'Heir to the lost throne of Gwalior, long a guest of Mewar. He leads the right wing, with his three sons.',
@@ -674,16 +674,16 @@ export const UNITS = {
     desc: 'Shoots from the saddle. Ride him down.',
   },
   jaimal: {
-    name: 'Jaimal Rathore', art: 'guardsman', hp: 600, atk: 19, armor: 4, range: 0.6, cooldown: 1.4, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.02,
+    name: 'Rao Jaimal Rathore', short: 'Rao Jaimal', art: 'guardsman', hp: 600, atk: 19, armor: 4, range: 0.6, cooldown: 1.4, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
     brief: 'Lord of Merta. He commands the fort.',
     desc: 'Lord of Merta, sixty years old. He commands the fort, and by night he sees to the wall himself.',
   },
   patta: {
-    name: 'Patta Chundawat', art: 'swordsman', hp: 560, atk: 20, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.5, los: 7, pop: 1, hero: true, flees: 0.02,
+    name: 'Rao Patta Chundawat', art: 'swordsman', hp: 560, atk: 20, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.5, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
     brief: 'Young lord of Kelwa. He too commands Chittor.',
-    desc: 'The young lord of Kelwa. He shares the command of Chittor with Jaimal.',
+    desc: 'The young lord of Kelwa. He shares the command of Chittor with Rao Jaimal Rathore.',
   },
   jagannath: {
     name: 'Jagannath Kachhwaha', art: 'savar', hp: 760, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: true,
@@ -1150,7 +1150,7 @@ export const UNITS = {
     desc: 'He leads the army that the Sultan has sent, or so he says.',
   },
   farmuli: {
-    name: 'Farmuli', art: 'ghuridlancer', hp: 520, atk: 15, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: 0.2,
+    name: 'Mian Farmuli', art: 'ghuridlancer', hp: 520, atk: 15, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: 0.2,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'A nobleman of Delhi with many doubts.',
     desc: 'A nobleman of Delhi. He has the largest camp and the largest doubts.',
@@ -1183,7 +1183,7 @@ export const UNITS = {
     name: 'Guard of the Sultan', art: 'savar', hp: 150, atk: 13, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.1, los: 8, pop: 1,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'He stays beside Sultan Mahmud Khalji.',
-    desc: 'He has sworn to stay beside Mahmud, however tired his horse is.',
+    desc: 'He has sworn to stay beside Sultan Mahmud, however tired his horse is.',
   },
   malwahorse: {
     name: 'Horseman of Malwa', art: 'ghuridlancer', hp: 120, atk: 12, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1,
@@ -1195,7 +1195,7 @@ export const UNITS = {
     name: 'Horseman of Gujarat', art: 'savar', hp: 130, atk: 13, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'Lent by the Sultan of Gujarat, and not rested.',
-    desc: 'His Sultan has lent him to Mahmud. He would rather have rested first.',
+    desc: 'His Sultan has lent him to Sultan Mahmud. He would rather have rested first.',
   },
   asafkhan: {
     name: 'Asaf Khan', art: 'savar', hp: 560, atk: 15, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.2, los: 8, pop: 1, hero: true, flees: 0.25,
@@ -1204,31 +1204,31 @@ export const UNITS = {
     desc: 'The general from Gujarat. He advised the Sultan to wait.',
   },
   hasankhan: {
-    name: 'Hasan Khan', art: 'savar', hp: 680, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.05,
+    name: 'Raja Hasan Khan', short: 'Raja Hasan', art: 'savar', hp: 680, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.05,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'Lord of Mewat and ally of Maharana Sanga.',
-    desc: 'Lord of Mewat, a Muslim, and an ally of Maharana Sanga. He did not go over to Babur.',
+    desc: 'Lord of Mewat, a Muslim, and an ally of Maharana Sanga. He did not go over to Padshah Babur.',
   },
   mewatihorse: {
     name: 'Rider of Mewat', art: 'ghuridlancer', hp: 115, atk: 12, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1,
     cls: 'cav', cost: { food: 90, iron: 10 }, time: 16, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'Rides with Hasan Khan. Good against archers.',
-    desc: 'He has come with Hasan Khan from the hills south of Delhi.',
+    brief: 'Rides with Raja Hasan Khan. Good against archers.',
+    desc: 'He has come with Raja Hasan Khan from the hills south of Delhi.',
   },
   abdulaziz: {
     name: 'Abdul Aziz', art: 'ghuridlancer', hp: 620, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.25,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'An officer of Emperor Babur with many riders.',
-    desc: 'Babur has sent him with a standard and more than a thousand riders.',
+    brief: 'An officer of Padshah Babur with many riders.',
+    desc: 'Padshah Babur has sent him with a standard and more than a thousand riders.',
   },
   ajja: {
-    name: 'Ajja of the Jhalas', art: 'rajput', hp: 900, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true,
+    name: 'Raj Rana Ajja of the Jhalas', short: 'Raj Rana Ajja', art: 'rajput', hp: 900, atk: 17, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'Chief of the Jhalas, in the Maharana’s place.',
     desc: 'A chief of the Jhalas. He has taken the Maharana’s place under the umbrella, so that the army does not see that he is gone.',
   },
   babur: {
-    name: 'Emperor Babur', art: 'ghuridarcher', hp: 900, atk: 15, armor: 5, range: 5.5, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.45,
+    name: 'Padshah Babur', art: 'ghuridarcher', hp: 900, atk: 15, armor: 5, range: 5.5, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.45,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, projectile: 'arrow', bonus: { archer: 1.6 },
     brief: 'From Kabul. He trusts his carts and his guns.',
     desc: 'He has come from Kabul and wants to stay. He trusts his carts, his guns and his patience.',
@@ -1237,13 +1237,13 @@ export const UNITS = {
     name: 'Prince Humayun', art: 'ghuridlancer', hp: 560, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.3,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'Eldest son of the emperor, on the right wing.',
-    desc: 'Babur’s eldest son, nineteen years old. He leads the right wing.',
+    desc: 'Padshah Babur’s eldest son, nineteen years old. He leads the right wing.',
   },
   mahdi: {
     name: 'Mahdi Khwaja', art: 'ghuridlancer', hp: 560, atk: 15, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: 0.3,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'He leads the left wing for Emperor Babur.',
-    desc: 'He is married to Babur’s sister and leads the left wing.',
+    brief: 'He leads the left wing for Padshah Babur.',
+    desc: 'He is married to Padshah Babur’s sister and leads the left wing.',
   },
   // ---- Sultana Chand Bibi (js/missions/chandbibi.js). She and the others wear the clothes of others for now.
   chandbibi: {
@@ -1265,7 +1265,7 @@ export const UNITS = {
     desc: 'General of Bijapur. For once three kingdoms have put their armies under one man.',
   },
   rahim: {
-    name: 'Rahim, the Khan-i-Khanan', art: 'ghuridlancer', hp: 900, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 8, pop: 1, hero: true, flees: 0.35,
+    name: 'Khan-i-Khanan Abdur Rahim', art: 'ghuridlancer', hp: 900, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 8, pop: 1, hero: true, flees: 0.35,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'A famous poet and a dangerous soldier.',
     desc: 'A poet whose verses are still sung, and a dangerous soldier.',

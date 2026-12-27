@@ -14,9 +14,9 @@ export const GATES = [spot(59.5, 45), spot(70, 60.5), spot(75, 32.5)]; // north,
 const inside = (u) => u.x > O + W.n && u.y > O + W.e && u.y < O + W.w && (u.x - O - W.s) / 12 < (W.w - (u.y - O)) / 28;
 // The three. t: when they are seen; gate: where their riders go
 export const KINGS = [
-  { type: 'achyuta', name: 'Achyuta', road: 'the northern road', from: spot(4, 50), t: 16, gate: 0, men: { swordsman: 8, spearman: 9, archer: 7, chariot: 2 } },
-  { type: 'nagasena', name: 'Nagasena', road: 'the road along the river', from: spot(63, 94), t: 110, gate: 1, men: { swordsman: 8, spearman: 7, archer: 9, horseman: 4 } },
-  { type: 'ganapati', name: 'Ganapati', road: 'the western road', from: spot(27, 89), t: 208, gate: 1, men: { swordsman: 9, spearman: 9, archer: 8, elephant: 2 } },
+  { type: 'achyuta', name: 'King Achyuta', road: 'the northern road', from: spot(4, 50), t: 16, gate: 0, men: { swordsman: 8, spearman: 9, archer: 7, chariot: 2 } },
+  { type: 'nagasena', name: 'King Nagasena', road: 'the road along the river', from: spot(63, 94), t: 110, gate: 1, men: { swordsman: 8, spearman: 7, archer: 9, horseman: 4 } },
+  { type: 'ganapati', name: 'King Ganapati', road: 'the western road', from: spot(27, 89), t: 208, gate: 1, men: { swordsman: 9, spearman: 9, archer: 8, elephant: 2 } },
 ];
 const PACE = 1.15, SEIZED = { easy: 14, standard: 14, hard: 24 }, WAIT = 46, MEET = 8, NEWS = { easy: 8, standard: 5, hard: 4 }; // how fast an army marches (its king a little slower, so that he comes behind his men); how long the city can be in their hands; how long the last waits at the field; how wide the field is; how many new spearmen a victory brings, and half as many archers
 // men in rows with room between them, so that each can be seen

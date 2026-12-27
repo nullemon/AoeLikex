@@ -25,7 +25,7 @@ export const lastride = {
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
   land: country.with({ starts: [M.Start, M.Patta], keep: (x, y) => !DOORS.some((d) => Math.hypot(x + O - d.x, y + O - d.y) < 4) }),
   story: "<b>Chhatrapati Shivaji Maharaj</b> was on his way home from Jalna. He was about fifty, and more than thirty of those years he had spent in the saddle. This time it had gone wrong. His army had plundered Jalna, and its loads were too heavy. <b>Ranmast Khan</b> had caught up with the rear, and Sidhoji Nimbalkar had turned to face him. A much larger force was coming from Aurangabad. <b>Bahirji</b>, the Maharaj’s chief scout, knew a way through the hills. It was no path for heavy loads. Decide what the army can do without.",
-  hint: "Follow Bahirji through the dark and leave loads behind when the pursuers come close.",
+  hint: "Follow Bahirji Naik through the dark and leave loads behind when the pursuers come close.",
   truth: "<b>What happened after Jalna:</b> Chhatrapati Shivaji Maharaj’s men had taken the wealth of the town for three or four days, even from people who had fled to the garden of a Muslim saint, Sayyid Jan Muhammad. On the way home Ranmast Khan struck. Sidhoji Nimbalkar held him for three days and was killed. Kesari Singh, an officer of the emperor, is said to have sent the Maharaj a secret warning. Bahirji led the army out by a hidden path. English merchants heard that four or five thousand horsemen were lost. The oldest Maratha chronicle makes it sound better. At Patta the Maharaj rested, and he gave the fort a new name: Vishramgad, the place of rest. It was his last campaign. He died of an illness at Raigad in early April 1680. In 1681 the emperor Aurangzeb came south himself and never went home again.",
 
   setup(g) {
@@ -44,13 +44,13 @@ export const lastride = {
     tough(g, 1.05); mend(g); const T = g.task, S = hero(g, 'shivajiraider', 'Chhatrapati Shivaji Maharaj'), us = soldiers(g, 0).filter((u) => !u.def.unarmed), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time;
     const once = (key, text, bad) => { if (!(T.told ??= {})[key]) { T.told[key] = 1; say(g, text, bad); } };
     if (!S) { T.end = 'king'; g.over = 'defeat'; return; } if (us.length < NEED + 1) { T.end = 'few'; g.over = 'defeat'; return; }
-    if (g.time > 3) once('start', "Sidhoji holds them. He says: ride on."); if (T.won) { if (g.time > T.won + 5) g.over = 'victory'; return; }
+    if (g.time > 3) once('start', "Sidhoji Nimbalkar holds them. He says: ride on."); if (T.won) { if (g.time > T.won + 5) g.over = 'victory'; return; }
     for (const u of mine(g, 0)) if (u.rear) { u.scanT = 3; if (far(u, P.Start) > 24 || g.time > 40) leave(g, u); else go(g, [u], { x: P.Start.x + 2, y: P.Start.y - 22 }); } // back to the fight, over the edge of the picture
 
     // ---- Bahirji looks for the hidden paths
     const B = mine(g, 0, 'bahirji').find((u) => !u.fled); LOOK.forEach((d, k) => {
       if (T.found[k] >= 1) return; const there = [B, S].find((u) => u && far(u, d) < NEAR + 1.5 && (!u.order || u.order.t === 'wait')); if (!there) return; T.found[k] += dt / FIND[g.difficulty] * (there === B ? 1 : 0.4); // without him the king has to grope for it himself
-      if (T.found[k] >= 1) { T.found[k] = 1; for (const id of T.ids[k]) { const e = g.byId.get(id); if (e && !e.dead) g.kill(e); } g.ents = g.ents.filter((e) => { if (e.dead && e.kind === 'node') { g.byId.delete(e.id); return false; } return true; }); ping(g, DOORS[k]); say(g, k ? 'Bahirji has found the second path. It comes out behind their guards.' : "Bahirji has found the path. Stay close to him."); }
+      if (T.found[k] >= 1) { T.found[k] = 1; for (const id of T.ids[k]) { const e = g.byId.get(id); if (e && !e.dead) g.kill(e); } g.ents = g.ents.filter((e) => { if (e.dead && e.kind === 'node') { g.byId.delete(e.id); return false; } return true; }); ping(g, DOORS[k]); say(g, k ? 'Bahirji Naik has found the second path. It comes out behind their guards.' : "Bahirji Naik has found the path. Stay close to him."); }
     });
 
     // ---- the loads
@@ -87,11 +87,11 @@ export const lastride = {
   },
   drop(g, u) { u.left_ = 1; u.left = 1; u.fled = true; u.order = { t: 'wait', left: 1.6 }; u.path = null; g.task.dropped++; ping(g, u); },
 
-  acts(g) { const T = g.task, n = loads(g).length; if (T.won) return []; return [...(n ? [{ key: 'last', label: 'Leave the last load' }] : []), ...(n > 1 ? [{ key: 'first', label: 'Leave the first load' }] : []), ...(T.holds > 0 && T.rear < 2 ? [{ key: 'rear', label: 'Send 6 riders to Sidhoji' }] : [])]; },
+  acts(g) { const T = g.task, n = loads(g).length; if (T.won) return []; return [...(n ? [{ key: 'last', label: 'Leave the last load' }] : []), ...(n > 1 ? [{ key: 'first', label: 'Leave the first load' }] : []), ...(T.holds > 0 && T.rear < 2 ? [{ key: 'rear', label: 'Send 6 riders to Sidhoji Nimbalkar' }] : [])]; },
   act(g, key) {
     const T = g.task; if (T.won) return; const L = loads(g);
     if (key === 'last' || key === 'first') { const w = key === 'last' ? 1 : -1, u = L.reduce((a, v) => (!a || w * (this.way(v) - this.way(a)) > 0 ? v : a), null); if (u) this.drop(g, u); }
-    if (key === 'rear' && T.holds > 0 && T.rear < 2) { const men = mine(g, 0, 'tiredrider').filter((u) => !u.fled).sort((a, b) => far(a, P.Start) - far(b, P.Start)).slice(0, REAR); if (men.length < REAR) return; T.rear++; T.holds += MORE; for (const u of men) leave(g, u); say(g, 'Six riders go back to Sidhoji. He can hold a little longer.'); }
+    if (key === 'rear' && T.holds > 0 && T.rear < 2) { const men = mine(g, 0, 'tiredrider').filter((u) => !u.fled).sort((a, b) => far(a, P.Start) - far(b, P.Start)).slice(0, REAR); if (men.length < REAR) return; T.rear++; T.holds += MORE; for (const u of men) leave(g, u); say(g, 'Six riders go back to Sidhoji Nimbalkar. He can hold a little longer.'); }
   },
   way(u) { // how far still to go: through the points of the road, so that a bend does not count as nearer
     const K = [P.Rest1, LOOK[0], P.Exit1, P.Rest2, LOOK[1], P.Exit2, P.Patta]; let k = 0, b = 1e9; K.forEach((p, n) => { const d = far(u, p); if (d < b) { b = d; k = n; } }); return (K.length - k) * 100 + (k ? -far(u, K[k - 1]) : far(u, K[0]));
@@ -99,8 +99,8 @@ export const lastride = {
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivajiraider')[0], n = loads(g).length, k = T.found[0] < 1 ? 0 : 1, out = []; if (T.won) return ['The riders have reached Patta'];
-    if (T.holds > 0) out.push({ text: `Sidhoji holds them: ${clock(T.holds)}`, bar: Math.min(1, T.holds / HOLDS[g.difficulty]) }); else out.push(T.gap ? { text: `Ranmast Khan: ${Math.round(T.gap)} steps behind`, bar: Math.max(0, 1 - T.gap / 60), bad: true } : 'Nobody is on the track now');
-    if (T.found[k] < 1) out.push({ text: `Bahirji looks for the ${k ? 'second' : 'first'} path`, bar: T.found[k] }); else out.push('Both hidden paths are found'); if (T.ring && !T.shut) out.push({ text: `The ring closes in ${clock(T.ring + RING + 60 * (g.difficulty === 'easy') - g.time)}`, bad: true });
+    if (T.holds > 0) out.push({ text: `Sidhoji Nimbalkar holds them: ${clock(T.holds)}`, bar: Math.min(1, T.holds / HOLDS[g.difficulty]) }); else out.push(T.gap ? { text: `Ranmast Khan: ${Math.round(T.gap)} steps behind`, bar: Math.max(0, 1 - T.gap / 60), bad: true } : 'Nobody is on the track now');
+    if (T.found[k] < 1) out.push({ text: `Bahirji Naik looks for the ${k ? 'second' : 'first'} path`, bar: T.found[k] }); else out.push('Both hidden paths are found'); if (T.ring && !T.shut) out.push({ text: `The ring closes in ${clock(T.ring + RING + 60 * (g.difficulty === 'easy') - g.time)}`, bad: true });
     out.push(`Loads: ${n} kept, ${T.dropped} left behind`, `Riders: ${soldiers(g, 0).filter((u) => u.type === 'tiredrider').length}`, { text: 'Chhatrapati Shivaji Maharaj', bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
   risks: (g) => [alive('Chhatrapati Shivaji Maharaj', mine(g, 0, 'shivajiraider')[0]), g.task.gap > 0 && g.task.gap < 14 && { text: 'They are right behind', bad: true }],

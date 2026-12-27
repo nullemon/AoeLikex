@@ -77,16 +77,16 @@
   "hint": "Gather, build and train soldiers first. Take the villages round the city one after another and leave guards in each, before you go near the walls.",
   "goals": [
    "Win six villages round Pataliputra",
-   "Beat the army of Bhaddasala",
+   "Beat the army of General Bhaddasala",
    "Take the palace of the Nandas"
   ],
   "messages": [
    "The first village. Leave ten men here, and thank the people.",
    "A cart with taxes for the city. It has just changed its road.",
-   "Bhaddasala wants the village back. Do not let him have it!",
+   "General Bhaddasala wants the village back. Do not let him have it!",
    "Six villages. In the city bread is getting expensive.",
    "Soldiers are leaving the city by night. They are hungry.",
-   "Bhaddasala is coming out with all that he has.",
+   "General Bhaddasala is coming out with all that he has.",
    "The gate of the palace is open. Nobody is to take anything!"
   ],
   "won": "The palace was taken, and now the people looked at Chandragupta Maurya as they had once looked at the Nanda king. He had to rule well.",
@@ -137,7 +137,7 @@
   "hint": "Gather, build and train soldiers first. Hold the three crossings with elephants, let his army live, and wait until he sends a messenger.",
   "goals": [
    "Hold three crossings of the Indus",
-   "Do not kill Seleucus",
+   "Do not kill King Seleucus",
    "Bring both kings to the table"
   ],
   "messages": [
@@ -147,7 +147,7 @@
    "Their horses will not go near the elephants.",
    "Let them go back over the water. Do not follow.",
    "A messenger from the west has reached his camp. He looks worried.",
-   "A white tent on the bank. Seleucus wants to talk.",
+   "A white tent on the bank. King Seleucus wants to talk.",
    "The soldiers have understood. They go back to the camp by themselves."
   ],
   "won": "Two kings sat at one table. One went home with elephants, and the other kept the land.",

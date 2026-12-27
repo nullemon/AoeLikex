@@ -77,7 +77,7 @@ export const haldighati_amber = {
       const van = foes.filter((u) => u.van);
       if (!T.vans && g.time > SCOUTS) { T.vans = 1; say(g, 'Riders from the pass! They only want to disturb the crossing. Drive them off, but do not follow them.'); ping(g, spot(36, 24)); }
       if (T.vans === 1) { hunt(g, van); if (van.length < 4 || van.reduce((a, u) => a + u.hp, 0) < van.reduce((a, u) => a + u.maxHp, 0) * 0.55) { T.vans = 2; T.quiet = g.time; for (const u of van) { u.fled = u.back = true; u.order = null; } if (van.length) say(g, T.raid ? 'Beaten off again. Now it is quiet in the pass, and that means he is getting ready.' : 'The scouts turn round and ride for the pass. Let them go!'); } }
-      if ((T.all_over && T.raid && T.vans === 2 && g.time > T.quiet + READY) || g.time > CROSS) { T.go = g.time; T.s = 'charge'; for (const u of own) if (u.type !== 'mansingh') wear(u, UNITS[u.type]); say(g, 'They come! Hakim Khan Sur on one side, Ramshah of Gwalior on the other, all at a gallop.', true); }
+      if ((T.all_over && T.raid && T.vans === 2 && g.time > T.quiet + READY) || g.time > CROSS) { T.go = g.time; T.s = 'charge'; for (const u of own) if (u.type !== 'mansingh') wear(u, UNITS[u.type]); say(g, 'They come! Hakim Khan Sur on one side, Raja Ramshah of Gwalior on the other, all at a gallop.', true); }
     }
     if (T.go && !T.two && g.time > T.go + 46) { T.two = g.time; say(g, 'The royal umbrella! Now Maharana Pratap himself rides out of the pass.', true); ping(g, MOUTH); }
     if (T.go && !T.turn) {
@@ -536,7 +536,7 @@ const wingOf = (g, k) => { const W = WINGS[k]; const at = spot(...W.at), lead = 
 
 export const panipat_vanguard = {
   names: ['The vanguard', 'Samrat Hemu'], flags: ['mughal', 'none'], weather: 'fair', nobuild: true, notrain: true,
-  village: { hall: 'camp', guard: 0.6, most: 100, foe: 'Hemu', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
+  village: { hall: 'camp', guard: 0.6, most: 100, foe: 'Samrat Hemu', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
   land: field.with({ starts: [[50, 28], PM.Hemu], sights: [['well', 88.5, 50.5], ['well', 101.5, 57.5], ['cart', 87.5, 80.5], ['cart', 93.5, 74.5], ['haystack', 84.5, 47.5], ['haystack', 36.5, 25.5]] }),
   story: '<b>Ali Quli Khan Shaibani</b> led the vanguard of the Mughals. Padshah Akbar was fourteen years old. He waited eight miles behind with his guardian Bairam Khan. Against them came Samrat Hemchandra Vikramaditya, whom everybody called Hemu. He came from a simple house and had once sold saltpetre. It was said that he had won twenty-two battles between Punjab and Bengal. Agra had emptied before him, a month before he had taken Delhi, and he had never lost. He had five hundred elephants. Ali Quli Khan had horses, bows, and a ravine. Samrat Hemu’s guns were travelling ahead of him, with few guards.',
   hint: 'Gather, build and train soldiers first. Take his guns first. Then wait behind the ravine until his elephants are tired, and ride round to his back.',
@@ -727,7 +727,7 @@ export const ahmedabad_akbar = {
       if (T.three && (foes.length < T.all * 0.1 || (T.caught && T.fell && foes.length < T.all * 0.3))) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = u.away = true; u.order = null; } words('They turn and ride away to the east. Ahmedabad is free.'); }
     } else guard(g, foes, 9);
 
-    T.city = Math.max(0, 1 - g.time / LASTS); if (g.time > LASTS * 0.6 && !T.koka && !T.weak) { T.weak = 1; words('There is little bread left in the city. Aziz Koka cannot hold it much longer.', true); }
+    T.city = Math.max(0, 1 - g.time / LASTS); if (g.time > LASTS * 0.6 && !T.koka && !T.weak) { T.weak = 1; words('There is little bread left in the city. Mirza Aziz Koka cannot hold it much longer.', true); }
     if (T.city <= 0 && !T.koka) return done('city', 'defeat');
   },
 
@@ -749,6 +749,6 @@ export const ahmedabad_akbar = {
   ending(g) {
     const T = g.task, left = soldiers(g, 0).length;
     if (g.over === 'victory') return ['Ahmedabad is free', `The gates stood open. ${left} riders were still in the saddle, and most of them were asleep there. Nine days before, nobody there would have believed it.`];
-    return { hero: ['Padshah Akbar is wounded and carried away', 'He had been faster than every message, and now a message rode the other way.'], city: ['The city opens its gates', 'Aziz Koka had no more bread, and nobody told him that help stood across the river.'] }[T.end] || ['Too few', 'The riders had come so far and so fast, and there were not enough of them. The Mirzas kept the field.'];
+    return { hero: ['Padshah Akbar is wounded and carried away', 'He had been faster than every message, and now a message rode the other way.'], city: ['The city opens its gates', 'Mirza Aziz Koka had no more bread, and nobody told him that help stood across the river.'] }[T.end] || ['Too few', 'The riders had come so far and so fast, and there were not enough of them. The Mirzas kept the field.'];
   },
 };

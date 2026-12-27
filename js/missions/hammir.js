@@ -41,7 +41,7 @@ const paces = new Map(), at = (type, speed) => { const k = type + speed; if (!pa
 export const WAY = [[74, 80], [71.6, 71.6], [74.9, 61.2], [70, 48], [60.5, 42.3], [53.4, 38.8], [47.5, 36.2], [43.8, 38.8]].map(([x, y]) => spot(x, y)), LAST = WAY.length - 1, STAND = WAY[LAST], BEND = spot(44.7, 43.4), SPUR = WAY[3], TENTS = spot(74, 80);
 const START = [10, 98, 186], VALLEY = 1, STEEP = 0.33, FIRE = 5, QUIET = 3.6; // when each machine sets out; tiles a second in the valley and on the steep path; seconds beside it with torches; how near an enemy disturbs them
 const CREW = [{ spearman: 7, swordsman: 5, archer: 4 }, { spearman: 8, swordsman: 6, archer: 5 }, { spearman: 9, swordsman: 8, archer: 6 }], RIDERS = 8, JHAIN = { easy: 9, standard: 6, hard: 5 }; // JHAIN: how many who fled from there take up arms when a machine burns, and half as many archers
-const SAID = ['One machine burns. The whole valley can see it.', 'The second one burns too. In the camp below, the old Sultan asks how many men he has lost.', 'The last machine burns!'];
+const SAID = ['One machine burns. The whole valley can see it.', 'The second one burns too. In the camp below, old Sultan Jalaluddin Khalji asks how many men he has lost.', 'The last machine burns!'];
 
 export const ranthambore = {
   names: NAMES, flags: FLAGS, weather: 'fair', folk: true, nobuild: true, notrain: true,
@@ -194,7 +194,7 @@ export const hinduvat = {
       const men = mine(g, 1).filter((u) => u.wave), hp = men.reduce((s, u) => s + u.hp, 0); if (men.some((u) => own.some((o) => far(o, u) < 6))) T.fought += dt;
       if (g.time > T.two + 36 && (hp < T.n * [0.45, 0.4, 0.3][T.wave - 1] || T.fought > 50)) {
         T.s = 'run'; T.t0 = g.time; T.trap = 0; for (const u of men) { u.fled = true; u.order = null; u.def = UNITS[u.type]; }
-        say(g, ['They run! Bhimasimha saw the same thing. Do not follow.', 'They run again, and look back over their shoulders. Muhammad Shah shakes his head. Stay up here.', 'This time they are really running. Their horses are tired, and few men guard their camp.'][T.wave - 1]);
+        say(g, ['They run! General Bhimasimha saw the same thing. Do not follow.', 'They run again, and look back over their shoulders. Muhammad Shah shakes his head. Stay up here.', 'This time they are really running. Their horses are tired, and few men guard their camp.'][T.wave - 1]);
         { const n = MORE[g.difficulty]; ranks(g, 'spearman', 0, O + 70, O + 52, n, 4); ranks(g, 'archer', 0, O + 70, O + 56, n >> 1, 4); T.more = g.time + 7; }
         if (T.wave === 3) { T.s = 'worn'; T.t0 = g.time; T.call = g.time + 12; }
       }
@@ -213,7 +213,7 @@ export const hinduvat = {
     // the trap: fresh riders in the side valleys, for whoever comes down too early
     if (!last && !T.trap && below.length > 2) {
       T.trap = 1; const b = below[0]; T.traps = (T.traps || 0) + 1; for (const [x, y] of [[26, 38], [36, 64]]) for (const u of [...put(g, 'delhihorse', 1, O + x, O + y, many(g, 9), 4), ...put(g, 'delhibow', 1, O + x, O + y + 2, many(g, 6), 4)]) u.trap = 1;
-      for (const u of storm) if (u.fled) { u.fled = false; u.order = null; u.back = 1; } ping(g, b); say(g, 'Riders from both sides! That was the trap that caught Bhimasimha. Back to the height!', true);
+      for (const u of storm) if (u.fled) { u.fled = false; u.order = null; u.back = 1; } ping(g, b); say(g, 'Riders from both sides! That was the trap that caught General Bhimasimha. Back to the height!', true);
     }
 
     let ways = 10;
@@ -247,13 +247,13 @@ export const hinduvat = {
     const T = g.task, khan = mine(g, 1, 'ulughkhan')[0], out = [];
     if (T.alone > 0) out.push({ text: `They hold the pass: ${Math.ceil(HELD - T.alone)}`, bad: true });
     out.push(T.s === 'worn' ? `${T.guard ? `Drive Ulugh Khan out of his camp${health(khan)}` : 'Beat the men before his tents'}, before fresh riders come in ${clock(Math.max(0, T.t0 + PATIENCE - g.time))}` : T.s === 'up' ? { text: T.wave > 3 ? 'Hold the pass against the fresh army' : `Hold the pass: attack ${T.wave} of 3`, bad: true } : T.s === 'run' ? 'They run. Stay on the height!' : `Hold the pass: attack ${T.wave + 1} of 3 is coming`);
-    out.push(`Keep Muhammad Shah safe${health(mine(g, 0, 'muhammadshah')[0])}`, `Keep the king’s brother Virama safe${health(mine(g, 0, 'virama')[0])}`); return out;
+    out.push(`Keep Muhammad Shah safe${health(mine(g, 0, 'muhammadshah')[0])}`, `Keep Prince Virama, the king’s brother, safe${health(mine(g, 0, 'virama')[0])}`); return out;
   },
 
   truth: '<b>What happened about 1300:</b> Hammir Dev Chauhan’s generals and the Mongols won. According to a poem in his honour, written about a century later, they fell on Ulugh Khan’s camp from eight sides and took much of his gear. Barani, the historian of Delhi, does not tell of this defeat, and nobody knows today where the pass was. The poem also tells, with pride, that captured women were treated without respect. The king was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes. Were the guests, men of another faith whom he protected, the reason for the war? The poem says so. Others say that Delhi wanted the fort anyway.',
   ending(g) {
     if (g.over === 'victory') return ['The pass is held', 'Ulugh Khan rode back to Delhi and left his tents behind. The guests had fought well for the king.'];
-    return [{ guest: 'Muhammad Shah is wounded and carried away', brother: 'Virama is wounded and carried away' }[g.task.end] || 'The pass is lost', 'The day at Hinduvat was lost, and the road to Ranthambore lay open.'];
+    return [{ guest: 'Muhammad Shah is wounded and carried away', brother: 'Prince Virama is wounded and carried away' }[g.task.end] || 'The pass is lost', 'The day at Hinduvat was lost, and the road to Ranthambore lay open.'];
   },
 };
 
@@ -351,7 +351,7 @@ export const stone = {
     }
     if (N && N.fled) { const d = at('nusratkhan', 1.3); if (N.def !== d) N.def = d; if (far(N, NUSRAT) < 5) leave(g, N); else go(N, NUSRAT, 1, false); }
     if (T.s === 'hit' && g.time > T.t0 + 9) {
-      T.s = 'mourn'; T.t0 = g.time; say(g, 'No drums in the camp today. They are mourning.'); ping(g, KHAN); for (const u of all) if (u.storms || u.digs || u.climbs) { u.camp = u.storms ? 1 : 2; u.storms = u.digs = u.climbs = 0; const P = u.camp === 1 ? KHAN : NUSRAT; u.post = { x: P.x + (u.id % 7) - 3, y: P.y + 4 + (u.id % 5) }; u.order = null; }
+      T.s = 'mourn'; T.t0 = g.time; say(g, 'No drums in the camp today. Their general lies badly wounded.'); ping(g, KHAN); for (const u of all) if (u.storms || u.digs || u.climbs) { u.camp = u.storms ? 1 : 2; u.storms = u.digs = u.climbs = 0; const P = u.camp === 1 ? KHAN : NUSRAT; u.post = { x: P.x + (u.id % 7) - 3, y: P.y + 4 + (u.id % 5) }; u.order = null; }
       T.open = g.time + 12; const n = HELP3[g.difficulty]; ranks(g, 'rajput', 0, O + 58, O + 51.5, Math.round(16 * n), 8); ranks(g, 'horseman', 0, O + 66, O + 51.5, Math.round(10 * n), 5); ranks(g, 'spearman', 0, O + 52, O + 58, Math.round(12 * n), 6);
     }
     if (U && !mourn && (U.fled || U.hp < U.maxHp * 0.65)) { U.fled = false; U.hp = U.maxHp; if (g.time > (T.help || 0) && far(U, KHAN) < 9 && arms.filter((u) => far(u, KHAN) < 14).length > 3) { T.help = g.time + 18; for (const u of put(g, 'delhihorse', 1, KHAN.x + 1, KHAN.y - 3, many(g, 24), 7)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } say(g, 'Nusrat Khan sends him help. Two armies at once are too many. First the stone!', true); } }
@@ -371,7 +371,7 @@ export const stone = {
     if (U && T.late) { const n = all.filter((u) => !u.def.hero && !u.fled).length; T.both = Math.max(T.both || 0, n); if (n > T.both * 0.35) { U.fled = false; U.hp = Math.max(U.hp, U.maxHp * 0.5); } } // both armies have to be beaten then
     const away = T.road && g.time < T.road + 40; // on the way there nobody turns round
 
-    if (mourn && g.time > T.t0 + HOUR + (T.road ? 60 : T.woken ? 40 : 0) && !T.late) { T.late = 1; T.next = g.time + 3; T.wave = 5; say(g, 'The mourning is over. Ulugh Khan leads both armies now, and they are coming.', true); }
+    if (mourn && g.time > T.t0 + HOUR + (T.road ? 60 : T.woken ? 40 : 0) && !T.late) { T.late = 1; T.next = g.time + 3; T.wave = 5; say(g, 'They have found new courage. Ulugh Khan leads both armies now, and they are coming.', true); }
 
     if (mourn && !T.woken && arms.filter((u) => far(u, KHAN) < 13).length > 5) { T.woken = 1; for (const [type, n, dx] of [['swordsman', 14, 5], ['archer', 8, 8], ['delhihorse', 6, -6]]) for (const u of ranks(g, type, 1, KHAN.x + dx, KHAN.y - 3, many(g, n), 5)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } say(g, 'They run out of their tents and look for their arms.'); }
 
@@ -414,7 +414,7 @@ export const stone = {
 
   truth: '<b>What happened at Ranthambore:</b> Nusrat Khan came near the fort to direct the building of a mound, says Barani. A stone struck him, and he died two or three days later. That he rode the same round every day is our invention. According to later writers, Hammir Dev Chauhan then came out and drove Ulugh Khan back to Jhain. One of them gives him 200,000 men, which cannot be true. Amir Khusrau, the Sultan’s poet, speaks of about 10,000 horsemen. The success did not save the king, for now Alauddin came himself. A nephew tried to murder him on the way, and later a rebel seized Delhi behind his back. He still stayed.',
   ending(g) {
-    if (g.over === 'victory') return ['The valley is empty', 'Nusrat Khan was dead, and Ulugh Khan had gone back to Jhain. For a while the valley below the rock was empty.'];
+    if (g.over === 'victory') return ['The valley is empty', 'Nusrat Khan lay badly wounded, and Ulugh Khan had gone back to Jhain. For a while the valley below the rock was empty.'];
     return g.task.end === 'king' ? ['Hammir Dev Chauhan is wounded and carried away', 'Two armies were too many for one king outside his walls.'] : ['The hall has fallen', 'The hall had fallen while the stones were still in the air. Two armies were too many for one wall.'];
   },
 };
@@ -434,7 +434,7 @@ export const FORT4 = { rim: RIM4, within: within4, gate: GATE4, door: [54, 42], 
 
 export const lastgate = {
   names: NAMES, flags: FLAGS, weather: 'fair', folk: true, nobuild: true, notrain: true,
-  village: { hall: 'own', folk: [], guard: 0.6, keep: ['stonethrower', 'mongolguest'], most: 95, foe: 'The Sultan', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['rajput'] } },
+  village: { hall: 'own', folk: [], guard: 0.6, keep: ['stonethrower', 'mongolguest'], most: 95, foe: 'Sultan Alauddin Khalji', raises: { town: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['rajput'] } },
   storm: (g) => { const T = g.task || {}; return T.rainAt ? Math.max(0, Math.min(1, (g.time - T.rainAt + 40) / 45)) : 0; },
   land: ran.with({ woods: 'hills', wells: 0, starts: [[58.4, 49.4], [47.2, 80.8]], sights: [['pavilion', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 47.6], ['cart', 14.2, 54.6], ['haystack', 7.5, 47.5], ['haystack', 52.5, 78.5], ...TANKS4] }),
   story: '<b>Hammir Dev Chauhan</b> still held the rock. The Sultan himself had come. His tents stood on the hill of Ran, and only a gorge lay between him and the wall. His men were filling it with bags of sand, one upon another. The king’s men had burnt the ramp, and the Sultan’s men had begun again. Inside, little grain was left. Two of the king’s generals talked too kindly of the Sultan’s camp. The king had offered to bring his guests to a safe place. Muhammad Shah refused. He ate what the king ate. Hold until the great rains come.',

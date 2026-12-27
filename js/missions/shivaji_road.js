@@ -47,7 +47,7 @@ export const dindori = {
     const T = g.task, S = hero(g, 'shivajirides', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time), loads = mine(g, 0, 'packload'); T.at = g.time; g.players[0].popCap = 60; mend(g);
     if (!S) { T.end = 'fallen'; g.over = 'defeat'; return; }
     const once = (key, text, bad) => { if (!(T.told ??= {})[key]) { T.told[key] = 1; say(g, text, bad); } };
-    if (g.time > 3) once('dust', 'Dust in the north. Daud Khan has not slept, and neither have we.');
+    if (g.time > 3) once('dust', 'Dust in the north. Daud Khan Qureshi has not slept, and neither have we.');
 
     // ---- the train: every part goes on while riders are beside it and nobody attacks it
     for (let k = 0; k < 3; k++) {
@@ -117,7 +117,7 @@ export const dindori = {
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivajirides')[0], at = (k) => ['waits for riders', 'goes on', 'is attacked'][T.moves[k]], out = [{ text: `Loads in the hills: ${T.safe} of ${NEED}`, bar: Math.min(1, T.safe / NEED) }];
     for (let k = 0; k < 3; k++) if (T.moves[k] >= 0) out.push(`${NAME[k]} ${at(k)}`);
-    if (T.stand) out.push(soldiers(g, 1).some((u) => u.band === T.stand && !u.back) ? 'Daud Khan attacks in force' : 'Daud Khan has turned back'); if (T.lost) out.push(`Loads lost: ${T.lost}, at most ${LOADS - NEED}`); const led = mine(g, 0, 'packload').filter((u) => u.led).length; if (led) out.push(`Being led away now: ${led}`);
+    if (T.stand) out.push(soldiers(g, 1).some((u) => u.band === T.stand && !u.back) ? 'Daud Khan Qureshi attacks in force' : 'Daud Khan Qureshi has turned back'); if (T.lost) out.push(`Loads lost: ${T.lost}, at most ${LOADS - NEED}`); const led = mine(g, 0, 'packload').filter((u) => u.led).length; if (led) out.push(`Being led away now: ${led}`);
     out.push({ text: `Shivaji Maharaj${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
   risks: (g) => { const T = g.task; return [T.lost > 0 && { text: `Loads lost ${T.lost} of ${LOADS - NEED}`, bad: T.lost > 6 }, alive('Shivaji Maharaj', mine(g, 0, 'shivajirides')[0]), g.time > EVENING - 180 && { text: `Evening ${clock(Math.max(0, EVENING - g.time))}`, bad: true, more: true }]; },
@@ -125,7 +125,7 @@ export const dindori = {
   signs: (g) => mine(g, 0, 'packload').filter((u) => u.led).map((u) => ({ x: u.x, y: u.y, art: 'i_cart.png', edge: true, small: true })),
 
   ending(g) {
-    const T = g.task; if (g.over === 'victory') return ['The road home', 'The last loads disappeared among the hills, and Daud Khan was too tired to follow. The road home was open.'];
+    const T = g.task; if (g.over === 'victory') return ['The road home', 'The last loads disappeared among the hills, and Daud Khan Qureshi was too tired to follow. The road home was open.'];
     return T.end === 'fallen' ? ['Shivaji Maharaj is wounded and carried away', 'His riders carried him away, and nobody thought of the loads any more.'] : T.end === 'evening' ? ['Night falls on the road', 'By evening the train had not reached the hills, and in the dark nobody could guard it. Next time: keep riders beside every part of the train, so that it never stands still.'] : ['The road is closed', 'The train was broken up and the road was closed. The forts had to wait for their money.'];
   },
 };

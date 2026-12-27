@@ -12,12 +12,12 @@ export const WATER = country.river('West Banas').map(([x, y]) => spot(x, y)), HE
 const DRINK = [HEAD, at('Village', 5, 0), at('Bend')]; // the three places they try
 const CIRCLE = 11; // how far one can see that the king is there
 const LORDS = [
-  { type: 'kelhana', name: 'Kelhana of Nadol', at: [56, 50], men: { rajput: 6 }, say: 'Kelhana of Nadol sees the child on the elephant and lowers his lance. His riders are with the Rani.' },
-  { type: 'kirtipala', name: 'Kirtipala of Jalor', at: [31, 66], men: { rajput: 5, archer: 5 }, say: 'Kirtipala of Jalor has seen his king. His men stand up and take their shields.' },
+  { type: 'kelhana', name: 'King Kelhana of Nadol', at: [56, 50], men: { rajput: 6 }, say: 'King Kelhana of Nadol sees the child on the elephant and lowers his lance. His riders are with the Rani.' },
+  { type: 'kirtipala', name: 'Maharaja Kirtipala of Jalor', at: [31, 66], men: { rajput: 5, archer: 5 }, say: 'Maharaja Kirtipala of Jalor has seen his king. His men stand up and take their shields.' },
 ];
 const HOST = [ // how the army of Ghor comes down the road
   { t: 45, men: { ghuridarcher: 8, ghuridlancer: 6 }, say: 'Dust in the narrow way. The first riders of Ghor are here, and they look for water.' },
-  { t: 105, men: { muizz: 1, ghuridlancer: 20, ghuridarcher: 12 }, say: 'Muhammad of Ghor comes through the narrow way with the main body.' },
+  { t: 105, men: { muizz: 1, ghuridlancer: 20, ghuridarcher: 12 }, say: 'Sultan Muhammad of Ghor comes through the narrow way with the main body.' },
   { t: 165, men: { ghuridlancer: 14, ghuridarcher: 10 }, say: 'Their last column is in the narrow way.' },
 ];
 const IN = 195, PRESS = 262, BAND = 62, BANDS = 6; // when all are through; when they come on with everything; how often a band with full water-skins comes while the way is open, and how many
@@ -85,7 +85,7 @@ export const kasahrada = {
     }
     hunt(g, foes.filter((u) => u.back && !u.order));
     if (G && !G.fled) { // he stays behind his men until he must; pressed, he goes back to them and is bound up. Once they are parched nobody has the strength to shield him any more
-      if (n > 1) hunt(g, [G]); else if (G.hp < G.maxHp * 0.6 && !G.back) { G.back = 1; say(g, 'His guard leads Muhammad of Ghor out of the fight. Beat more of his men first.', true); }
+      if (n > 1) hunt(g, [G]); else if (G.hp < G.maxHp * 0.6 && !G.back) { G.back = 1; say(g, 'His guard leads Sultan Muhammad of Ghor out of the fight. Beat more of his men first.', true); }
       if (n > 1) G.back = 0; else if (G.back) { const to = far(G, SEAT) < 7 && near(g, 0, G, 6).length ? (T.shut ? at('Rear', 2, 12) : REAR) : SEAT; go(g, [G], to); if (!near(g, 0, G, 6).length) G.hp = Math.min(G.maxHp, G.hp + G.maxHp * 0.015 * dt); if (G.hp > G.maxHp * 0.9) G.back = 0; const by = near(g, 0, G, 7)[0]; if (by) for (const u of foes.filter((q) => q !== G && !q.back && far(q, G) < 14)) if (!u.order || u.order.t === 'move') g.cmdAttack([u], by); }
       else if (near(g, 0, G, 6).length) hunt(g, [G]); else if (far(G, SEAT) > 4 && !G.order) g.cmdMove([G], SEAT.x, SEAT.y, true);
     }
@@ -100,9 +100,9 @@ export const kasahrada = {
     if (T.alone > 30) return done('water', 'defeat');
     // his men shield him until all of them have come and most are beaten; then he can be wounded, and it is over when his last men are beaten too
     const shield = G && !T.down && (!T.all || g.time < T.all + 60 || foes.length > (foes.length + T.fell) * 0.4);
-    if (shield && (G.fled || G.hp < G.maxHp * 0.5)) { G.fled = false; G.hp = G.maxHp * 0.5; if (!T.saved) { T.saved = 1; say(g, T.all ? 'His guard closes around Muhammad of Ghor. Beat more of his men first.' : 'His guard closes around Muhammad of Ghor, and his last column is still coming!', true); ping(g, G); } }
+    if (shield && (G.fled || G.hp < G.maxHp * 0.5)) { G.fled = false; G.hp = G.maxHp * 0.5; if (!T.saved) { T.saved = 1; say(g, T.all ? 'His guard closes around Sultan Muhammad of Ghor. Beat more of his men first.' : 'His guard closes around Sultan Muhammad of Ghor, and his last column is still coming!', true); ping(g, G); } }
     T.shield = shield; if (G) G.behind = shield && G.hp <= G.maxHp * 0.51;
-    if (G && G.fled && !T.down) { T.down = g.time; say(g, 'Muhammad of Ghor is wounded and cannot fight any more. Now beat his last men!'); for (const u of foes) u.back = 0; hunt(g, foes.filter((u) => u !== G)); }
+    if (G && G.fled && !T.down) { T.down = g.time; say(g, 'Sultan Muhammad of Ghor is wounded and cannot fight any more. Now beat his last men!'); for (const u of foes) u.back = 0; hunt(g, foes.filter((u) => u !== G)); }
     if (T.down && G) go(g, [G], T.shut ? at('Rear', 2, 12) : REAR);
     if (T.all && g.time > T.all + 60 && foes.length <= (T.down ? LEFT : 5)) return done(T.down ? 'wounded' : 'broken', 'victory');
   },
@@ -112,15 +112,15 @@ export const kasahrada = {
     const T = g.task; if (key !== 'shut' || T.shut || !T.came) return;
     T.shut = g.time; T.full = T.came === HOST.length ? 1 : 0; const H = at('Hide', 2, -2);
     for (const [type, n] of [['dharavarsha', 1], ['bhil', 9], ['spearman', 9]]) for (const u of put(g, type, 0, NARROW.x - 1, NARROW.y - 1 + (type === 'bhil' ? 2 : 0), n, 5)) { u.lock = 1; u.firm = 1; }
-    say(g, T.came === HOST.length ? 'A drum on the mountain! Dharavarsha closes the narrow way. Now nobody can bring them water.' : 'Dharavarsha closes the way too early. Some are still outside, and they will attack him from behind.', T.came < HOST.length); ping(g, NARROW); ping(g, H);
+    say(g, T.came === HOST.length ? 'A drum on the mountain! King Dharavarsha of Abu closes the narrow way. Now nobody can bring them water.' : 'King Dharavarsha closes the way too early. Some are still outside, and they will attack him from behind.', T.came < HOST.length); ping(g, NARROW); ping(g, H);
   },
 
   tasks(g) {
     const T = g.task, Q = mine(g, 0, 'naiki')[0], G = mine(g, 1, 'muizz')[0], out = [], lock = mine(g, 0).some((u) => u.lock && lives(u));
     LORDS.forEach((l, k) => { if (!T.met[k]) out.push(`Lead Rani Naiki Devi with the child king to ${l.name}`); });
     if (T.came) out.push({ text: 'Their thirst', bar: T.dry });
-    if (!T.came) out.push(`They will be here in ${clock(Math.max(0, HOST[0].t - g.time))}`); else if (!T.shut) out.push(T.came < HOST.length || g.time < IN ? 'Let them all come through the narrow way' : { text: 'Close the narrow way behind them', bad: true }); else out.push(lock ? 'Dharavarsha holds the narrow way' : { text: 'The narrow way is open again', bad: true });
-    out.push('Keep them from the river', T.down ? { text: `Muhammad of Ghor is wounded. Beat his last men: ${soldiers(g, 1).length} left`, bad: soldiers(g, 1).length > LEFT } : G ? `Wound Muhammad of Ghor${health(G)}${!T.all ? '. His last column is still to come' : T.shield ? `. First beat more of his men: ${soldiers(g, 1).length} left` : ''}` : 'Beat the army of Ghor', `Keep Rani Naiki Devi and the child safe${health(Q)}`);
+    if (!T.came) out.push(`They will be here in ${clock(Math.max(0, HOST[0].t - g.time))}`); else if (!T.shut) out.push(T.came < HOST.length || g.time < IN ? 'Let them all come through the narrow way' : { text: 'Close the narrow way behind them', bad: true }); else out.push(lock ? 'King Dharavarsha holds the narrow way' : { text: 'The narrow way is open again', bad: true });
+    out.push('Keep them from the river', T.down ? { text: `Sultan Muhammad of Ghor is wounded. Beat his last men: ${soldiers(g, 1).length} left`, bad: soldiers(g, 1).length > LEFT } : G ? `Wound Sultan Muhammad of Ghor${health(G)}${!T.all ? '. His last column is still to come' : T.shield ? `. First beat more of his men: ${soldiers(g, 1).length} left` : ''}` : 'Beat the army of Ghor', `Keep Rani Naiki Devi and the child safe${health(Q)}`);
     return out;
   },
   risks: (g) => { const T = g.task, n = soldiers(g, 0).filter((u) => u.lord === undefined || T.met[u.lord]).length; return [T.alone > 0 && { text: `They drink: ${Math.ceil(Math.max(0, 30 - T.alone))} left`, bad: true, more: true }, alive('Rani Naiki Devi', mine(g, 0, 'naiki')[0]), atLeast(n, 5, true), !T.came && until('They come', HOST[0].t - g.time)]; },
@@ -128,7 +128,7 @@ export const kasahrada = {
   truth: '<b>What happened in 1178:</b> The army of Ghor was beaten so badly that Muhammad never again came by this road. That is sure: the writers of his own side say it. An inscription of the Chauhans praises Kirtipala for beating the Turks at Kasahrada, and one of the next king says that even a woman could defeat them. It is also sure that the king was a child. Whether his mother led the battle herself we do not know. The tale of the queen with her son in her lap was written down more than a century later. So was the tale that the lord of Abu let the enemy into a pass and closed it behind him. But she ruled for her son, and somebody had to decide. Some historians place the battle a little later, under his brother Bhima, because the writers of Ghor name him. Mularaja died soon afterwards, still young, and what became of her nobody has written down. Muhammad turned north instead, to the Punjab, and from there to Tarain. In 1197 his general Aybak won a battle near the same place and plundered the capital of Gujarat.',
   ending(g) {
     const e = g.task.end;
-    if (g.over === 'victory') return e === 'wounded' ? ['He turns back', 'Muhammad of Ghor was wounded, and his men carried him north. “Is it over?” asked the child on the elephant.'] : ['The army of Ghor is broken', 'What was left of it rode north, back into the dry land it had come from.'];
+    if (g.over === 'victory') return e === 'wounded' ? ['He turns back', 'Sultan Muhammad of Ghor was wounded, and his men carried him north. “Is it over?” asked the child on the elephant.'] : ['The army of Ghor is broken', 'What was left of it rode north, back into the dry land it had come from.'];
     return e === 'water' ? ['They have the river', 'Their horses drank, and with the water their strength came back. The road to the capital was open.'] : e === 'army' ? ['The army is beaten', 'There was nobody left to stand between them and the river.'] : ['The elephant turns away', 'Rani Naiki Devi and the child were led out of the battle, and when the army no longer saw its king, it scattered.'];
   },
 };

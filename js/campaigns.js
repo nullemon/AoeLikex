@@ -58,7 +58,7 @@ export const CAMPAIGNS = [
     { id: 'khanwa', title: 'Khanwa', place: 'Rajasthan', year: 'March 1527' },
   ] },
   { id: 'durgavati', legend: 'Rani Durgavati', house: 'Garha', age: 3, flag: 'gondwana', face: 'unit:warelephant', chapters: [
-    { id: 'bazbahadur', title: 'Baz Bahadur', place: 'Madhya Pradesh', year: 'between 1555 and 1560' },
+    { id: 'bazbahadur', title: 'Sultan Baz Bahadur', place: 'Madhya Pradesh', year: 'between 1555 and 1560' },
     { id: 'narrai', title: 'Narrai', place: 'Madhya Pradesh', year: 'June 1564' },
     { id: 'narrai2', title: 'The Second Day', place: 'Madhya Pradesh', year: 'June 1564' },
   ] },

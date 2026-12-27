@@ -156,11 +156,11 @@ export const kanchi = {
     if (T.won) { if (g.time > T.won + 10) done('won', 'victory'); return; }
     if (!S) return done('king', 'defeat');
     if (left <= 0) return done('rain', 'defeat');
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'Ugrasena camps in the east, by the great tank. Hastivarman is in the west with his elephants, and Nilaraja south of the river.'); ping(g, LORDS[0].at); }
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'King Ugrasena camps in the east, by the great tank. King Hastivarman is in the west with his elephants, and King Nilaraja south of the river.'); ping(g, LORDS[0].at); }
     if (left < 90 && !T.dark) { T.dark = 1; say(g, 'Clouds over the sea. When the rivers rise, we cannot go home!', true); }
 
     // ---- Vishnugopa is taken: the end
-    if (V && T.out && V.fled && T.k.every((s) => s > 1) && (T.coast || 0) > 1) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'Vishnugopa gets down and gives the Samrat his sword. The Samrat looks at it, and he gives it back.'); return; }
+    if (V && T.out && V.fled && T.k.every((s) => s > 1) && (T.coast || 0) > 1) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'Prince Vishnugopa gets down and gives the Samrat his sword. The Samrat looks at it, and he gives it back.'); return; }
 
     // ---- the three kings: 0 in his camp, 1 fights, 2 taken, 3 set free, 4 kept, 5 fetched by his own people
     LORDS.forEach((q, k) => {
@@ -170,7 +170,7 @@ export const kanchi = {
         const met = [lord, ...folk].some((u) => near(g, 0, u, 10).length) || lord.hp < lord.maxHp, help = own.some((u) => far(u, GATE) < 9);
         if (!T.k[k] && met) { T.k[k] = 1; T.when[k] = g.time; say(g, `King ${q.name} calls his men together.`); }
         if (T.k[k] === 1 && !near(g, 0, lord, 26).length) T.k[k] = 0;
-        if (T.k[k] === 1) hunt(g, [...folk, lord]); else if (help) { if (!T.help) { T.help = 1; say(g, 'The kings in their camps have seen us before the gate. They come, and Vishnugopa’s men come out too. We are between them!', true); T.sally = 1; } for (const u of [lord, ...folk]) if (!u.order) g.cmdMove([u], GATE.x, GATE.y - 4, true); } else guard(g, [lord, ...folk], 10);
+        if (T.k[k] === 1) hunt(g, [...folk, lord]); else if (help) { if (!T.help) { T.help = 1; say(g, 'The kings in their camps have seen us before the gate. They come, and Prince Vishnugopa’s men come out too. We are between them!', true); T.sally = 1; } for (const u of [lord, ...folk]) if (!u.order) g.cmdMove([u], GATE.x, GATE.y - 4, true); } else guard(g, [lord, ...folk], 10);
       } else if (T.k[k] === 2 && g.time > T.when[k] + ASK) this.act(g, 'keep');
       if (T.k[k] === 3) { for (const u of mine(g, 1)) if (u.k === k && u.fled) { if (far(u, q.out) < 6) leave(g, u); else go(g, [u], q.out); }
         if (T.when[k] && g.time > T.when[k] + 22) { T.when[k] = 0; const c = put(g, 'supplycart', 0, q.out.x, q.out.y)[0]; if (c) c.gift = k + 1; for (const u of put(g, 'spearman', 0, q.out.x, q.out.y + 1, 6, 3)) { tough(u, 1.6); g.cmdMove([u], CAMP.x, CAMP.y + 6, true); } say(g, `A cart full of rice comes from King ${q.name}, and six men walk beside it.`); ping(g, q.out); } }
@@ -185,7 +185,7 @@ export const kanchi = {
     const three = T.k.every((s) => s > 2);
     if (three && !T.coast && g.time > (T.three ||= g.time) + 8) {
       T.coast = 1; T.met = [0, 0]; COAST.forEach((q, k) => { const us = put(g, 'forestking', 1, q.from.x, q.from.y); us[0].umbrella = true; let row = 2; for (const [type, n] of Object.entries(q.folk)) { us.push(...ranks(g, type, 1, q.from.x, q.from.y + row, many(g, g.difficulty === 'hard' ? n * 0.65 : n), 6)); row += 3; } for (const u of us) { u.coast = k + 1; if (!u.def.hero) tough(u, { easy: 1.3, standard: 1.4, hard: 1.4 }[g.difficulty]); } called(us[0], q.name, 'One of the twelve kings of the south whom the pillar names. More is not known of him.'); });
-      say(g, 'Two more kings come down the coast road to help Kanchi: Kubera of Devarashtra and Dhananjaya of Kusthalapura.', true); for (const q of COAST) ping(g, q.from);
+      say(g, 'Two more kings come down the coast road to help Kanchi: King Kubera of Devarashtra and King Dhananjaya of Kusthalapura.', true); for (const q of COAST) ping(g, q.from);
       const friends = T.k.filter((s) => s === 3).length; if (friends) { for (const u of own) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.12 * friends); tough(ranks(g, 'spearman', 0, CAMP.x - 6, CAMP.y + 6, friends * (g.difficulty === 'hard' ? 9 : 2), 6), 1.8); say(g, 'The kings whom the Samrat set free send men and healers to his camp.'); ping(g, CAMP); }
     }
     if (T.coast === 1) {
@@ -201,7 +201,7 @@ export const kanchi = {
 
     // ---- the city
     const kept = T.k.filter((s) => s > 3).length, all = T.k.every((s) => s > 2) && T.coast === 2, men = mine(g, 1).filter((u) => u.city), gate = g.ents.find((b) => b.gate && b.type === 'gate_x' && !b.dead);
-    if (all && !T.news) { T.news = g.time; say(g, kept ? 'Vishnugopa has heard that the Samrat keeps kings in chains. He bars his gate, and every man in the city takes a weapon.' : 'Vishnugopa has heard what the Samrat did. “A man like that I will meet in the open,” he says. The gate of Kanchi opens.', kept > 0); ping(g, GATE); if (kept) { const more = [...ranks(g, 'spearman', 1, O + 42, O + 52, many(g, 12 * kept), 6), ...ranks(g, 'archer', 1, O + 44, O + 46, many(g, 8 * kept), 6)]; for (const u of station(more)) { u.city = 1; tough(u, 1.6); } } }
+    if (all && !T.news) { T.news = g.time; say(g, kept ? 'Prince Vishnugopa has heard that the Samrat keeps kings in chains. He bars his gate, and every man in the city takes a weapon.' : 'Prince Vishnugopa has heard what the Samrat did. “A man like that I will meet in the open,” he says. The gate of Kanchi opens.', kept > 0); ping(g, GATE); if (kept) { const more = [...ranks(g, 'spearman', 1, O + 42, O + 52, many(g, 12 * kept), 6), ...ranks(g, 'archer', 1, O + 44, O + 46, many(g, 8 * kept), 6)]; for (const u of station(more)) { u.city = 1; tough(u, 1.6); } } }
     if (all && !kept && gate && g.time > T.news + 3) gate.fled = true;
     if (!T.out && ((all && !kept && g.time > T.news + 5) || !gate)) { T.out = 1; for (const u of men) free(u); if (!gate) { say(g, 'The gate is down!'); ping(g, GATE); } }
     if (T.sally === 1) { T.sally = 2; for (const u of men) if (u !== V) { free(u); [u.x, u.y] = (([x, y]) => [x + 0.5, y + 0.5])(g.map.nearestPassable(Math.floor(GATE.x) + (u.id % 9) - 4, Math.floor(GATE.y) - 2)); u.out = 1; } }
@@ -219,9 +219,9 @@ export const kanchi = {
   tasks(g) {
     const T = g.task, left = RAIN[g.difficulty] - g.time, k = T.k.indexOf(2), out = [{ text: `The rains come in ${clock(Math.max(0, left))}`, bad: left < 90 }];
     if (k >= 0) out.push({ text: `Decide about King ${LORDS[k].name}: ${clock(Math.max(0, T.when[k] + ASK - g.time))}`, bad: true }, 'If nobody decides, he stays a prisoner');
-    LORDS.forEach((q, i) => T.k[i] !== 2 && !T.coast && out.push(T.k[i] === 3 ? `${q.name}: free, and a friend` : T.k[i] > 3 ? { text: `${q.name}: ${T.k[i] === 5 ? 'fetched by his people' : 'a prisoner'}`, bad: true } : `Take ${q.name} of ${q.of} alive${T.k[i] === 1 ? health(mine(g, 1, q.type)[0]) : ''}`));
-    if (T.coast) COAST.forEach((q, k) => out.push(T.met[k] ? { text: `${q.name.split(' ')[1]} has gone home`, done: true } : `Take ${q.name.replace('King ', '')} alive${health(mine(g, 1).find((u) => u.coast === k + 1 && u.def.hero))}`));
-    if (T.news) out.push(`Beat Vishnugopa ${T.k.some((s) => s > 3) ? 'behind his walls' : 'in the open'}${health(mine(g, 1, 'vishnugopa')[0])}`);
+    LORDS.forEach((q, i) => T.k[i] !== 2 && !T.coast && out.push(T.k[i] === 3 ? `King ${q.name}: free, and a friend` : T.k[i] > 3 ? { text: `King ${q.name}: ${T.k[i] === 5 ? 'fetched by his people' : 'a prisoner'}`, bad: true } : `Take King ${q.name} of ${q.of} alive${T.k[i] === 1 ? health(mine(g, 1, q.type)[0]) : ''}`));
+    if (T.coast) COAST.forEach((q, k) => out.push(T.met[k] ? { text: `King ${q.name.split(' ')[1]} has gone home`, done: true } : `Take ${q.name} alive${health(mine(g, 1).find((u) => u.coast === k + 1 && u.def.hero))}`));
+    if (T.news) out.push(`Beat Prince Vishnugopa ${T.k.some((s) => s > 3) ? 'behind his walls' : 'in the open'}${health(mine(g, 1, 'vishnugopa')[0])}`);
     out.push(`Keep Samrat Samudragupta safe${health(mine(g, 0, 'samudragupta')[0])}`); return out;
   },
 

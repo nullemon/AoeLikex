@@ -77,7 +77,7 @@ export const chittor = {
   lights: (g) => (sun(g, DAY, NIGHT).dark ? g.ents.filter((e) => e.owner === 0 && !e.dead && ((e.type === 'villager' && e.anim === 'build') || e.type === 'town')).concat(g.ents.filter((e) => e.type === 'camp')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'villager' ? 2.6 : 3.4 })) : []),
 
   judge(g) {
-    const T = g.task, S = sun(g, DAY, NIGHT), dt = g.time - (T.now ?? g.time), J = hero(g, 'jaimal', 'Jaimal Rathore', true), P = hero(g, 'patta', 'Patta Chundawat', true), foes = soldiers(g, 1), masons = mine(g, 0, 'villager'); T.now = g.time; g.players[0].popCap = 60;
+    const T = g.task, S = sun(g, DAY, NIGHT), dt = g.time - (T.now ?? g.time), J = hero(g, 'jaimal', 'Rao Jaimal Rathore', true), P = hero(g, 'patta', 'Rao Patta Chundawat', true), foes = soldiers(g, 1), masons = mine(g, 0, 'villager'); T.now = g.time; g.players[0].popCap = 60;
     if (!T.said && g.time > 4) { T.said = 1; say(g, 'By day you cannot reach their guns. When a piece of wall falls, stand in the gap. At night it is mended.'); }
 
     // the trenches grow by day; whoever breaks the head of one by night wins time
@@ -96,7 +96,7 @@ export const chittor = {
       else if (!first) {
         const n = S.n, bare = !T.sent && RAMPART.some(([x, y]) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); return !b || b.dead || !b.built; }); if (bare && n < NIGHTS) { T.bare = (T.bare || 0) + 1; say(g, n === NIGHTS - 1 ? 'The wall has stood open every night. If nobody mends it this evening, the fort is lost.' : 'Nobody mended the wall in the night. Today more of them will come through the gaps.', true); } else if (bare && T.bare >= NIGHTS - 1) T.end = 'hall'; /* not one gap was mended in all the nights */ else if (!bare) T.bare = 0;
         if (n < NIGHTS) { put(g, 'swordsman', 0, HALL.x + 5, HALL.y - 1, g.difficulty === 'hard' ? 4 : 5, 3); put(g, 'archer', 0, HALL.x + 6, HALL.y + 3, g.difficulty === 'hard' ? 1 : 2, 2); say(g, `Morning. ${NIGHTS - n} more ${NIGHTS - n > 1 ? 'nights' : 'night'} to hold. ${g.difficulty === 'hard' ? 'Five' : 'Seven'} more men of the fort will fight.`); }
-        for (const [u, type, name] of [[J, 'jaimal', 'Jaimal Rathore'], [P, 'patta', 'Patta Chundawat']]) if (!u && !T.back?.[type]) { (T.back ||= {})[type] = 1; const [q] = put(g, type, 0, HALL.x + 4, HALL.y + 4); q.hp = q.maxHp * 0.6; T['hero:' + type].weak = false; say(g, `${name} has had his wounds bound and stands among his men again. If he is wounded again, he must stay in the hall.`); } // once each
+        for (const [u, type, name] of [[J, 'jaimal', 'Rao Jaimal Rathore'], [P, 'patta', 'Rao Patta Chundawat']]) if (!u && !T.back?.[type]) { (T.back ||= {})[type] = 1; const [q] = put(g, type, 0, HALL.x + 4, HALL.y + 4); q.hp = q.maxHp * 0.6; T['hero:' + type].weak = false; say(g, `${name} has had his wounds bound and stands among his men again. If he is wounded again, he must stay in the hall.`); } // once each
         if (guns.length < GUNS.length) { const k = GUNS.findIndex((p) => !guns.some((u) => far(u, spot(...p)) < 5)); if (k >= 0) { gun(g, k); say(g, 'They have brought up another gun in the night.', true); } }
         go(g, masons, { x: HALL.x + 1, y: HALL.y + 4 });
       }
@@ -145,14 +145,14 @@ export const chittor = {
     const out = [{ text: S.dark ? `Night ${S.n + 1} of ${NIGHTS}: mend the wall. Morning in ${clock(S.left)}` : `Day ${S.n + 1}: hold the gaps. Night in ${clock(S.left)}`, bar: g.time / ((DAY + NIGHT) * NIGHTS) }];
     out.push(gaps ? `Open in the wall: ${gaps} ${gaps > 1 ? 'pieces' : 'piece'}` : 'The wall is whole'); if (S.dark && !T.sent && gaps) out.push({ text: 'The masons wait: send them to a gap', bad: true });
     TRENCHES.forEach((t, k) => out.push({ text: T.trench[k].has >= t.long ? `The ${t.name} trench is at the wall` : `The ${t.name} trench comes nearer`, bar: (T.trench[k].has || 0) / t.long, bad: true }));
-    const up = [J && !J.fled && `Jaimal Rathore${health(J)}`, P && !P.fled && `Patta Chundawat${health(P)}`].filter(Boolean).join(', '); out.push(up ? `Keep a captain safe: ${up}` : 'Both captains are wounded');
+    const up = [J && !J.fled && `Rao Jaimal Rathore${health(J)}`, P && !P.fled && `Rao Patta Chundawat${health(P)}`].filter(Boolean).join(', '); out.push(up ? `Keep a captain safe: ${up}` : 'Both captains are wounded');
     return out;
   },
-  risks: (g) => [alive('Jaimal Rathore', mine(g, 0, 'jaimal')[0]), alive('Patta Chundawat', mine(g, 0, 'patta')[0]), alive('Hall', g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'))].filter(Boolean),
+  risks: (g) => [alive('Rao Jaimal Rathore', mine(g, 0, 'jaimal')[0]), alive('Rao Patta Chundawat', mine(g, 0, 'patta')[0]), alive('Hall', g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'))].filter(Boolean),
 
   truth: '<b>What happened at Chittor:</b> the fort held for four months, from October 1567 to February 1568. The miners opened the wall, and the defenders closed it again. On the evening of 22 February Jaimal Rathore was watching over the masons by torchlight when Padshah Akbar himself, by the account of his own court, shot him from a trench. Some say that he died at once, others that he was carried into the last fight next morning. The women of the fort chose to die in the fire, the jauhar, rather than be captured. In the last fight an elephant struck Patta Chundawat down, and he was brought to the Padshah still breathing. He died soon after. Then about 30,000 people were killed, most of them not soldiers. It was told later that the Padshah set up statues of Jaimal and Patta at Agra. Some call this an honour, others an insult, and some doubt that the statues showed these two. Where Prince Pratap was during the siege, we could not find out. Four years later he became Maharana of a Mewar without Chittor.',
   ending(g) {
-    if (g.over === 'victory') return ['Five nights held', 'Five nights, and every morning the wall stood again. Jaimal Rathore and Patta Chundawat had closed every gap that the miners opened.'];
+    if (g.over === 'victory') return ['Five nights held', 'Five nights, and every morning the wall stood again. Rao Jaimal Rathore and Rao Patta Chundawat had closed every gap that the miners opened.'];
     return g.task.end === 'hall' ? ['The fort is lost', 'They were in the heart of the fort, and there was nobody left to drive them out.'] : ['Both captains are wounded and carried away', 'Both captains were carried from the wall, and nobody was left to say where the next gap must be closed.'];
   },
 };
@@ -356,11 +356,11 @@ export const lasthunt = {
       }
       if (T.smoke < 1) T.patience -= dt / PATIENCE; // as long as they see the smoke, they have hope
       const J = mine(g, 1, 'jagannath')[0];
-      if (J && J.fled && !T.beaten) { T.beaten = 1; T.patience -= 0.15; say(g, 'Jagannath is wounded and is led off the field.'); }
+      if (J && J.fled && !T.beaten) { T.beaten = 1; T.patience -= 0.15; say(g, 'Jagannath Kachhwaha is wounded and is led off the field.'); }
       if (T.patience <= 0) {
         T.home = g.time; T.patience = 0; T.after = 0; for (const u of foes) if (u.col !== undefined) u.fled = true; else if (u.hold !== undefined && u.id % 2) { u.post = null; u.fled = true; u.col = 9; T.posts[u.hold].n--; u.hold = undefined; }
         const to = spot(...GLADES[T.at].at); put(g, 'bhamashah', 0, to.x + 2, to.y + 2); put(g, 'mewarhorse', 0, to.x + 3, to.y + 3, 6, 3); put(g, 'swordsman', 0, to.x, to.y + 4, 6, 3); cheer(g, 1);
-        say(g, 'Jagannath goes home! Bhamashah brings twelve men. Now take back Udaipur and Gogunda.'); HOLDS.forEach((h) => ping(g, spot(...h.at)));
+        say(g, 'Jagannath Kachhwaha goes home! Bhamashah brings twelve men. Now take back Udaipur and Gogunda.'); HOLDS.forEach((h) => ping(g, spot(...h.at)));
       }
     }
     if (T.home) for (const u of mine(g, 1)) if (u.col !== undefined) { if (far(u, OUT) < 14 || g.time > T.home + 25) leave(g, u); else go(g, [u], OUT); }
@@ -406,7 +406,7 @@ export const lasthunt = {
     if (T.home) out.push({ text: `Take back the posts: ${T.posts.map((p, k) => `${HOLDS[k].name} ${p.taken ? 'is free' : 'holds'}`).join(', ')}`, bar: T.posts.filter((p) => p.taken).length / 2 });
     else {
       out.push(camp ? { text: T.after ? 'They have seen the smoke: move!' : `Smoke of the camp${d < 99 ? `. Nearest column: ${Math.round(d)} steps` : ''}`, bar: T.smoke, bad: true } : `On the way to ${GLADES[T.at].name}`);
-      out.push({ text: 'Patience of Jagannath', bar: T.patience, bad: true });
+      out.push({ text: 'Patience of Jagannath Kachhwaha', bar: T.patience, bad: true });
       if (T.posts.some((p) => p.taken)) out.push(`Posts taken: ${T.posts.filter((p) => p.taken).length} of 2`);
     }
     if (T.lost) out.push(`Camps lost: ${T.lost} of ${g.difficulty === 'easy' ? 4 : 3}`);

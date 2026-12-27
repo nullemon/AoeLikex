@@ -16,7 +16,7 @@
    "Back inside, quickly! Their horsemen are coming up behind.",
    "One machine burns. The whole valley can see it.",
    "The second one has found a place to stand. Stones on the gate!",
-   "In the camp below, the old Sultan asks how many men he has lost.",
+   "In the camp below, old Sultan Jalaluddin Khalji asks how many men he has lost.",
    "The last machine is moving. Do not let it reach the bend."
   ],
   "won": "Three fires burned on the path, and the camp below was being packed. The old Sultan would not pay for the rock with more lives.",
@@ -46,12 +46,12 @@
   "goals": [
    "Hold the pass, then drive Ulugh Khan away",
    "Keep Muhammad Shah safe",
-   "Keep the king’s brother Virama safe"
+   "Keep Prince Virama, the king’s brother, safe"
   ],
   "messages": [
    "They are coming up the road. Stay where you are. The height is our wall.",
    "Muhammad Shah knows these soldiers. He used to ride with them.",
-   "They run! Bhimasimha saw the same thing. Do not follow.",
+   "They run! General Bhimasimha saw the same thing. Do not follow.",
    "They have come back, as Muhammad Shah said they would.",
    "Their horses are tired, and their camp is badly guarded.",
    "Now! Down from all sides at once.",
@@ -100,13 +100,13 @@
    "Aim where he will be, not where he is.",
    "They are building a mound against the wall. Do not forget it.",
    "He is hit! They carry him to his tent.",
-   "No drums in the camp today. They are mourning.",
+   "No drums in the camp today. Their general lies badly wounded.",
    "Ulugh Khan is falling back towards Jhain.",
    "The king’s lords stand ready with all their men. Now everybody rides out, and down to the camp of Ulugh Khan.",
    "Ulugh Khan’s riders have found their horses. Stand together!",
    "Ulugh Khan gives up his camp. On the road to Jhain he gathers his men and those of Nusrat Khan once more. After him!"
   ],
-  "won": "Nusrat Khan was dead, and Ulugh Khan had gone back to Jhain. For a while the valley below the rock was empty.",
+  "won": "Nusrat Khan lay badly wounded, and Ulugh Khan had gone back to Jhain. For a while the valley below the rock was empty.",
   "lost": "The hall had fallen while the stones were still in the air. Two armies were too many for one wall.",
   "truth": "<b>What happened at Ranthambore:</b> Nusrat Khan came near the fort to direct the building of a mound, says Barani. A stone struck him, and he died two or three days later. That he rode the same round every day is our invention. According to later writers, Hammir Dev Chauhan then came out and drove Ulugh Khan back to Jhain. One of them gives him 200,000 men, which cannot be true. Amir Khusrau, the Sultan’s poet, speaks of about 10,000 horsemen. The success did not save the king, for now Alauddin came himself. A nephew tried to murder him on the way, and later a rebel seized Delhi behind his back. He still stayed.",
   "sources": [

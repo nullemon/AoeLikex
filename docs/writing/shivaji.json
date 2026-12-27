@@ -433,7 +433,7 @@
    "Keep Shivaji Maharaj safe"
   ],
   "messages": [
-   "Dust in the north. Daud Khan has not slept, and neither have we.",
+   "Dust in the north. Daud Khan Qureshi has not slept, and neither have we.",
    "Young Ikhlas Khan is charging without waiting for his friends!",
    "Let Prataprao Gujar turn round and hold the rear.",
    "The train has stopped. It will not move without riders beside it.",
@@ -448,7 +448,7 @@
    "Daud Khan is coming himself, with everyone who has kept up with him. Turn and meet him!",
    "Daud Khan has been wounded. His men bring him back to the guns."
   ],
-  "won": "The last loads disappeared among the hills, and Daud Khan was too tired to follow. The road home was open.",
+  "won": "The last loads disappeared among the hills, and Daud Khan Qureshi was too tired to follow. The road home was open.",
   "lost": "The train was broken up and the road was closed. The forts had to wait for their money.",
   "truth": "<b>What happened near Dindori:</b> the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its thirty loads is our own picture.",
   "sources": [
@@ -789,20 +789,20 @@
   "title": "The Last Ride",
   "when": "Between Jalna and the fort Patta, November 1679",
   "story": "<b>Chhatrapati Shivaji Maharaj</b> was on his way home from Jalna. He was about fifty, and more than thirty of those years he had spent in the saddle. This time it had gone wrong. His army had plundered Jalna, and its loads were too heavy. <b>Ranmast Khan</b> had caught up with the rear, and Sidhoji Nimbalkar had turned to face him. A much larger force was coming from Aurangabad. <b>Bahirji</b>, the Maharaj’s chief scout, knew a way through the hills. It was no path for heavy loads. Decide what the army can do without.",
-  "hint": "Follow Bahirji through the dark and leave loads behind when the pursuers come close.",
+  "hint": "Follow Bahirji Naik through the dark and leave loads behind when the pursuers come close.",
   "goals": [
    "Bring Chhatrapati Shivaji Maharaj and ten men to the fort Patta",
    "Keep Chhatrapati Shivaji Maharaj safe"
   ],
   "messages": [
-   "Sidhoji holds them. He says: ride on.",
-   "Bahirji has found the path. Stay close to him.",
+   "Sidhoji Nimbalkar holds them. He says: ride on.",
+   "Bahirji Naik has found the path. Stay close to him.",
    "The loads are slowing us down. Drop one, and they will stop for it.",
    "A secret message from Kesari Singh: go now, before they close the ring.",
    "No more news from the rear guard.",
    "Third night. Nobody sleeps. Keep walking.",
    "Lights on the hill. That is Patta!",
-   "Bahirji has found the second path. It comes out behind their guards.",
+   "Bahirji Naik has found the second path. It comes out behind their guards.",
    "They have caught one of the loads.",
    "They are carrying the load off to their pass. The way out is free.",
    "New riders from Aurangabad are on the track!",
@@ -810,7 +810,7 @@
    "Riders watch the way out. Leave them a load: they will carry it off.",
    "The ring is closing before Patta!",
    "The gate stays shut while their riders are at our heels!",
-   "Six riders go back to Sidhoji. He can hold a little longer."
+   "Six riders go back to Sidhoji Nimbalkar. He can hold a little longer."
   ],
   "won": "The gate of Patta closed behind Chhatrapati Shivaji Maharaj. Much of the treasure was lost, and the kingdom was kept.",
   "lost": "The ring had closed, and there was no path left. Bahirji Naik searched the hills until morning.",

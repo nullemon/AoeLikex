@@ -228,7 +228,7 @@ export const pataliputra = {
     }
 
     // before he has come out with everything his guard does not let him be wounded: they close around him and lead him back to the gate
-    const he = mine(g, 1, 'bhaddasala')[0]; if (he && !T.out && !T.won && (he.fled || he.hp < he.maxHp * 0.5)) { he.fled = false; he.hp = he.maxHp * 0.5; B = he; once('guard', 'The guard closes around Bhaddasala. He is not beaten while his army stands before the city: take the villages first.', POST, true); }
+    const he = mine(g, 1, 'bhaddasala')[0]; if (he && !T.out && !T.won && (he.fled || he.hp < he.maxHp * 0.5)) { he.fled = false; he.hp = he.maxHp * 0.5; B = he; once('guard', 'The guard closes around General Bhaddasala. He is not beaten while his army stands before the city: take the villages first.', POST, true); }
     if (he) he.behind = !T.out && !T.won && he.hp <= he.maxHp * 0.51;
     // ---- Bhaddasala: hunger thins his army; troops of it go for the village with fewest guards; at last he comes out with everything
     if (!T.won) {
@@ -239,15 +239,15 @@ export const pataliputra = {
       }
       if (T.raid && !T.out && g.time > T.raid && held) {
         T.raid = g.time + RAID[lvl] * (1 - 0.07 * held); const worth = (k) => near(g, 0, VILLAGES[k].at, 9).length + far(VILLAGES[k].at, POST) / 14, k = T.v.map((v, i) => i).filter((i) => T.v[i].mine).sort((a, b) => worth(a) - worth(b))[0], at = host.filter((u) => !u.raid && !u.def.hero);
-        const men = [...at.filter((u) => u.type === 'swordsman').slice(0, many(g, 5)), ...at.filter((u) => u.type === 'spearman').slice(0, many(g, 4))]; if (men.length > 4) { for (const u of men) { u.raid = 1 + k; u.post = null; } if (!T.said.wants) once('wants', 'Bhaddasala wants the village back. Do not let him have it!', VILLAGES[k].at, true); else { say(g, `His men are marching to the ${VILLAGES[k].name.replace(/^[A-Z]/, (c) => c.toLowerCase())}!`, true); ping(g, VILLAGES[k].at); } }
+        const men = [...at.filter((u) => u.type === 'swordsman').slice(0, many(g, 5)), ...at.filter((u) => u.type === 'spearman').slice(0, many(g, 4))]; if (men.length > 4) { for (const u of men) { u.raid = 1 + k; u.post = null; } if (!T.said.wants) once('wants', 'General Bhaddasala wants the village back. Do not let him have it!', VILLAGES[k].at, true); else { say(g, `His men are marching to the ${VILLAGES[k].name.replace(/^[A-Z]/, (c) => c.toLowerCase())}!`, true); ping(g, VILLAGES[k].at); } }
       }
-      const slow = g.time > T.gain + REST[lvl]; if (!T.out && ((T.six && held === 6 && g.time > T.six + 30 && (T.bread < 20 || g.time > T.six + 120)) || slow)) { T.out = g.time; T.late = slow ? 1 : 0; { const k = aimOf(T); T.goes = held && !T.late ? k : -1; say(g, T.goes < 0 ? 'Bhaddasala is coming out with all that he has. He is looking for Chandragupta Maurya!' : `Bhaddasala is coming out with all that he has, to the ${small(VILLAGES[k].name)}. Bring every man there, and keep Chandragupta Maurya behind them.`, true); ping(g, POST); if (T.goes >= 0) ping(g, VILLAGES[k].at); } for (const u of host) { u.post = null; u.raid = 0; } if (slow && held < 3) for (const [type, n] of [['swordsman', 22], ['spearman', 22], ['archer', 14], ['elephant', 5]]) for (const u of ranks(g, type, 1, POST.x + (type === 'archer' ? 9 : -9), POST.y + (type === 'spearman' ? 3 : 0), Math.round(n * (3 - held) / 2), 8)) u.host = 1; } // whoever lets the villages wait has the whole country against him
-      if (T.out) { for (const u of host) if (!u.order) { const close = us.some((o) => far(o, u) < 13); if (close) hunt(g, [u]); else { const k = T.late ? undefined : aimOf(T); if (k !== undefined && k !== T.goes) { T.goes = k; say(g, `Bhaddasala turns to the ${small(VILLAGES[k].name)}!`, true); ping(g, VILLAGES[k].at); } const p = k !== undefined ? VILLAGES[k].at : C; g.cmdMove([u], p.x + (u.id % 7) - 3, p.y + (u.id % 5) - 2, true); } } }
+      const slow = g.time > T.gain + REST[lvl]; if (!T.out && ((T.six && held === 6 && g.time > T.six + 30 && (T.bread < 20 || g.time > T.six + 120)) || slow)) { T.out = g.time; T.late = slow ? 1 : 0; { const k = aimOf(T); T.goes = held && !T.late ? k : -1; say(g, T.goes < 0 ? 'General Bhaddasala is coming out with all that he has. He is looking for Chandragupta Maurya!' : `General Bhaddasala is coming out with all that he has, to the ${small(VILLAGES[k].name)}. Bring every man there, and keep Chandragupta Maurya behind them.`, true); ping(g, POST); if (T.goes >= 0) ping(g, VILLAGES[k].at); } for (const u of host) { u.post = null; u.raid = 0; } if (slow && held < 3) for (const [type, n] of [['swordsman', 22], ['spearman', 22], ['archer', 14], ['elephant', 5]]) for (const u of ranks(g, type, 1, POST.x + (type === 'archer' ? 9 : -9), POST.y + (type === 'spearman' ? 3 : 0), Math.round(n * (3 - held) / 2), 8)) u.host = 1; } // whoever lets the villages wait has the whole country against him
+      if (T.out) { for (const u of host) if (!u.order) { const close = us.some((o) => far(o, u) < 13); if (close) hunt(g, [u]); else { const k = T.late ? undefined : aimOf(T); if (k !== undefined && k !== T.goes) { T.goes = k; say(g, `General Bhaddasala turns to the ${small(VILLAGES[k].name)}!`, true); ping(g, VILLAGES[k].at); } const p = k !== undefined ? VILLAGES[k].at : C; g.cmdMove([u], p.x + (u.id % 7) - 3, p.y + (u.id % 5) - 2, true); } } }
       else { guard(g, host.filter((u) => !u.raid), 14); const close = host.filter((u) => !u.raid && us.some((o) => far(o, u) < 12)); if (close.length) hunt(g, host.filter((u) => !u.raid && us.some((o) => far(o, POST) < 20))); }
       for (const u of host) if (u.raid && !u.order) { const at = VILLAGES[u.raid - 1].at, o = us.find((q) => far(q, u) < 8); if (o) g.cmdAttack([u], o); else if (far(u, at) > 4) g.cmdMove([u], at.x + (u.id % 5) - 2, at.y + (u.id % 3), true); }
       guard(g, foes.filter((u) => !u.host && u.post), 9);
       if (T.out && host.length < T.first * (B ? 0.14 : 0.35)) {
-        T.won = g.time; once('beaten', 'Bhaddasala is wounded and is led from the field. His men lay down their arms.', POST); for (const u of soldiers(g, 1)) leave(g, u); for (const e of g.ents) if (!e.dead && e.type === 'gate_x') { g.stand(e, false); e.dead = true; }
+        T.won = g.time; once('beaten', 'General Bhaddasala is wounded and is led from the field. His men lay down their arms.', POST); for (const u of soldiers(g, 1)) leave(g, u); for (const e of g.ents) if (!e.dead && e.type === 'gate_x') { g.stand(e, false); e.dead = true; }
         once('gate', 'The gate of the palace is open. Nobody is to take anything!', PALACE);
       }
     }
@@ -261,18 +261,18 @@ export const pataliputra = {
 
   tasks(g) {
     const T = g.task, us = soldiers(g, 0), held = T.v.filter((v) => v.mine).length, C = mine(g, 0, 'chandragupta')[0], out = [];
-    if (T.won) return ['Bhaddasala is beaten', 'Bring Chandragupta Maurya into the palace'];
-    out.push({ text: `Villages with us: ${held} of 6`, bar: held / 6 }); out.push({ text: `Bread in the city: ${Math.round(T.bread)}%`, bar: T.bread / 100 }); out.push(`Army of Bhaddasala: ${soldiers(g, 1).filter((u) => u.host).length} men`);
-    out.unshift(T.out ? { text: `Beat Bhaddasala in the field${T.goes >= 0 && !T.late ? `: he goes to the ${small(VILLAGES[T.goes].name)}` : ''}`, bad: true } : held === 6 ? 'Gather the men: Bhaddasala must come out soon' : 'Take the next village');
+    if (T.won) return ['General Bhaddasala is beaten', 'Bring Chandragupta Maurya into the palace'];
+    out.push({ text: `Villages with us: ${held} of 6`, bar: held / 6 }); out.push({ text: `Bread in the city: ${Math.round(T.bread)}%`, bar: T.bread / 100 }); out.push(`Army of General Bhaddasala: ${soldiers(g, 1).filter((u) => u.host).length} men`);
+    out.unshift(T.out ? { text: `Beat General Bhaddasala in the field${T.goes >= 0 && !T.late ? `: he goes to the ${small(VILLAGES[T.goes].name)}` : ''}`, bad: true } : held === 6 ? 'Gather the men: General Bhaddasala must come out soon' : 'Take the next village');
     const calmly = []; VILLAGES.forEach((v, k) => { if (T.v[k].mine) { const at = us.filter((u) => far(u, v.at) < NEAR + 1.5), own = at.filter((u) => !u.keeps).length, n = at.length, raid = mine(g, 1).filter((u) => u.raid === k + 1).length; if (own >= 6 && !raid) calmly.push(v.name.replace('Village by the ', '').replace(' village', '')); else out.push({ text: `${v.name.split(' ').at(v.name.startsWith('Village') ? -1 : 0)}: ${own} of ours, ${n - own} of its men${raid ? `, ${raid} coming` : ''}`, bad: own < 6 || raid > n }); } else if (T.v[k].grip > 1) out.push(`${v.name.split(' ').at(v.name.startsWith('Village') ? -1 : 0)}: talking, ${Math.max(0, TALKS[g.difficulty] - T.v[k].grip)} s`); });
     if (calmly.length) out.push(`Well guarded: ${calmly.join(', ')}`); return out;
   },
-  risks: (g) => { const T = g.task, C = mine(g, 0, 'chandragupta')[0]; return [...(C ? [alive('Chandragupta Maurya', C)] : []), ...(T.won ? [] : [{ text: `Villages lost ${T.lost}, at most ${TRUST[g.difficulty] - 1}`, bad: T.lost >= TRUST[g.difficulty] - 2 && T.lost > 0, more: true }]), ...(T.out || T.won ? [] : [{ text: `Bhaddasala waits ${Math.max(0, Math.round((T.gain + REST[g.difficulty] - g.time) / 10) * 10)} s`, bad: T.gain + REST[g.difficulty] - g.time < 60, more: true }])]; },
+  risks: (g) => { const T = g.task, C = mine(g, 0, 'chandragupta')[0]; return [...(C ? [alive('Chandragupta Maurya', C)] : []), ...(T.won ? [] : [{ text: `Villages lost ${T.lost}, at most ${TRUST[g.difficulty] - 1}`, bad: T.lost >= TRUST[g.difficulty] - 2 && T.lost > 0, more: true }]), ...(T.out || T.won ? [] : [{ text: `General Bhaddasala waits ${Math.max(0, Math.round((T.gain + REST[g.difficulty] - g.time) / 10) * 10)} s`, bad: T.gain + REST[g.difficulty] - g.time < 60, more: true }])]; },
 
   truth: '<b>What happened at Pataliputra:</b> Samrat Chandragupta Maurya overthrew the Nandas and founded the house of the Mauryas. That much is sure. How he did it is not. A Buddhist book names the general Bhaddasala and counts the dead in numbers that no field could hold. A stage play, written some eight hundred years later, is full of spies, forged letters and poison girls. It has shaped the story ever since. Greek writers say that the last Nanda was not loved, and that people spoke badly of his family. We hear that only from people who had no reason to speak for him.',
   ending(g) {
     if (g.over === 'victory') return ['The palace is open', 'The palace was taken, and now the people looked at Chandragupta Maurya as they had once looked at the Nanda king. He had to rule well.'];
-    return [{ king: 'Chandragupta Maurya is wounded and carried away', villages: 'Nobody trusts him any more' }[g.task.end] || 'The army is gone', { king: 'Without Chandragupta Maurya the villages went back to the Nanda king. Next time: keep him behind his soldiers when Bhaddasala comes out.', villages: 'The villages were left without guards, and the Nanda king took them back one by one. Next time: hold what is won before taking more.' }[g.task.end] || 'Too few men were left to hold a single village. Next time: do not meet the army of Bhaddasala before hunger has thinned it.'];
+    return [{ king: 'Chandragupta Maurya is wounded and carried away', villages: 'Nobody trusts him any more' }[g.task.end] || 'The army is gone', { king: 'Without Chandragupta Maurya the villages went back to the Nanda king. Next time: keep him behind his soldiers when General Bhaddasala comes out.', villages: 'The villages were left without guards, and the Nanda king took them back one by one. Next time: hold what is won before taking more.' }[g.task.end] || 'Too few men were left to hold a single village. Next time: do not meet the army of General Bhaddasala before hunger has thinned it.'];
   },
 };
 
@@ -291,8 +291,8 @@ export const seen = (g, c) => { const us = near(g, 0, CROSS[c].near, SEEN), el =
 const over = (u) => { const c = CROSS.reduce((a, b) => (far(u, b.at) < far(u, a.at) ? b : a)); return (u.x - c.at.x) * c.n[0] + (u.y - c.at.y) * c.n[1] < -5; }; // he stands on the other bank
 
 export const seleucus = {
-  names: ['Mauryas', 'Seleucus'], flags: ['maurya', 'seleucid'], weather: 'fair', nobuild: true, notrain: true, folk: true,
-  village: { guard: 0.7, keep: ['elephant'], most: 100, foe: 'Seleucus', raises: { town: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer', 'longbowman'], stable: ['horseman'], elephantpen: ['elephant'] } },
+  names: ['Mauryas', 'King Seleucus'], flags: ['maurya', 'seleucid'], weather: 'fair', nobuild: true, notrain: true, folk: true,
+  village: { guard: 0.7, keep: ['elephant'], most: 100, foe: 'King Seleucus', raises: { town: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer', 'longbowman'], stable: ['horseman'], elephantpen: ['elephant'] } },
   land: indus.with({
     starts: [[70, 64], [27, 36]], wells: 0, soil: [1.1, 1.02, 0.8],
     keep: (x, y) => Math.hypot(x - 70, y - 64) < 11 || Math.hypot(x - 27, y - 36) < 11 || CROSS.some((c) => Math.hypot(x + O - c.at.x, y + O - c.at.y) < 15),
@@ -310,13 +310,13 @@ export const seleucus = {
     const C = put(g, 'chandraguptaking', 0, HOME.x - 3, HOME.y - 2)[0]; C.umbrella = true; const K = put(g, 'chanakya', 0, HOME.x + 3, HOME.y - 1)[0]; K.fled = true;
     ranks(g, 'elephant', 0, HOME.x - 8, HOME.y - 6, 9, 5, 3); ranks(g, 'spearman', 0, HOME.x - 10, HOME.y + 3, 14, 7, 1.4); ranks(g, 'swordsman', 0, HOME.x + 1, HOME.y - 11, 14, 7, 1.4); ranks(g, 'archer', 0, HOME.x - 9, HOME.y + 7, 12, 6, 1.4); ranks(g, 'horseman', 0, HOME.x + 1, HOME.y + 3, 8, 4);
     for (const c of CROSS) put(g, 'ferryman', 0, c.near.x - c.n[0] * 2 - c.n[1] * 7, c.near.y - c.n[1] * 2 + c.n[0] * 7)[0].fled = true;
-    const S = put(g, 'seleucus', 1, THEIRS.x, THEIRS.y)[0]; S.fled = true; S.umbrella = true; for (const u of ranks(g, 'companion', 1, THEIRS.x + 4, THEIRS.y + 1, 4, 2)) { called(u, 'Horseman of Seleucus', 'He has ridden here from Babylon.'); u.fled = true; u.guard = 1; }
+    const S = put(g, 'seleucus', 1, THEIRS.x, THEIRS.y)[0]; S.fled = true; S.umbrella = true; for (const u of ranks(g, 'companion', 1, THEIRS.x + 4, THEIRS.y + 1, 4, 2)) { called(u, 'Horseman of King Seleucus', 'He has ridden here from Babylon.'); u.fled = true; u.guard = 1; }
   },
 
   judge(g) {
     const T = g.task, C = hero(g, 'chandraguptaking', 'Samrat Chandragupta Maurya'), S = mine(g, 1, 'seleucus')[0], lvl = g.difficulty, done = (end, over) => { T.end = end; g.over = over; }; mend(g);
     const once = (key, text, at, bad) => { if (T.said[key]) return; T.said[key] = 1; say(g, text, bad); if (at) ping(g, at); }, all = mine(g, 1), us = soldiers(g, 0);
-    for (const u of all) if (u.type === 'phalangite') called(u, 'Pikeman of Seleucus', 'His pike is longer than three men. He has marched through half the world and would like to go home.'); else if (u.type === 'companion') called(u, 'Horseman of Seleucus', 'He has ridden here from Babylon.');
+    for (const u of all) if (u.type === 'phalangite') called(u, 'Pikeman of King Seleucus', 'His pike is longer than three men. He has marched through half the world and would like to go home.'); else if (u.type === 'companion') called(u, 'Horseman of King Seleucus', 'He has ridden here from Babylon.');
     if (!C) return done('king', 'defeat');
     if (g.time > 25) once('show', `Show them the elephants, some at every crossing. ${LEAST[lvl]} are the least that he takes seriously.`); if (g.time > 25 && !T.shown) { T.shown = 1; for (const c of CROSS) ping(g, c.near); }
     // ---- bitterness: the dead of both sides, and every man of yours on his bank
@@ -366,7 +366,7 @@ export const seleucus = {
 
     // ---- the tent
     if (T.talk) {
-      once('west', 'A messenger from the west has reached his camp. He looks worried.', THEIRS); if (g.time > T.talk + 7) { if (!T.tent) { T.tent = 1; const b = calm(raise(g, 'camp', 0, Math.floor(TENT.x), Math.floor(TENT.y))); if (b) b.white = 1; } once('tent', 'A white tent on the bank. Seleucus wants to talk.', TENT); }
+      once('west', 'A messenger from the west has reached his camp. He looks worried.', THEIRS); if (g.time > T.talk + 7) { if (!T.tent) { T.tent = 1; const b = calm(raise(g, 'camp', 0, Math.floor(TENT.x), Math.floor(TENT.y))); if (b) b.white = 1; } once('tent', 'A white tent on the bank. King Seleucus wants to talk.', TENT); }
       if (T.tent && S) {
         const many2 = us.filter((u) => u !== C && far(u, TENT) < 10).length; T.crowd = many2; const wait = many2 > 6; if (wait && far(S, TENT) < 26) { T.stands ||= g.time; if (g.time > T.stands + 40) { if (!T.back) { T.back = 1; say(g, 'The soldiers have understood. They go back to the camp by themselves.'); } for (const u of us) if (u !== C && !u.order && far(u, TENT) < 11) g.cmdMove([u], HOME.x + (u.id % 7) - 3, HOME.y + (u.id % 5) - 2, false); } }
         if (wait && far(S, TENT) < 26) once('crowd', 'He has stopped. There are too many soldiers at the tent. Send them away.', S, true);
