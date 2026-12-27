@@ -20,13 +20,13 @@ export const resWord = (k) => (RES_LABEL[k] || k).toLowerCase();
 export const AGES = {
   1: { name: 'Gram Age', roman: 'I' },
   2: { name: 'Nagar Age', roman: 'II', cost: { food: 400, wood: 300, stone: 100, iron: 100 }, time: 60, sturdier: 1.25,
-    desc: 'The age of cities. Brick and stone make all buildings a quarter stronger. New: Royal Guard, Elephant Archers.',
+    desc: 'The age of cities. Brick and stone make all buildings a quarter stronger. New: Market, Vidyapitha, Siege Yard, towers and walls, Swordsman, Horseman.', then: 'The age of cities. Brick and stone make all buildings a quarter stronger. New: Royal Guard, Elephant Archers.',
     news: 'The town is built anew in brick, tile and stone.' },
   3: { name: 'Kila Age', roman: 'III', cost: { food: 700, wood: 350, stone: 250, iron: 150 }, time: 75, sturdier: 1.55,
-    desc: 'The age of forts. Granite makes all buildings stronger again. New: Rajput Horseman, Chola Spearman.',
+    desc: 'The age of forts. Granite makes all buildings stronger again. New: Elephant Yard, War Elephant, Royal Guard, Rajput Horseman, Chola Spearman.',
     news: 'Stonecutters raise the town again in carved granite.' },
   4: { name: 'Shahi Age', roman: 'IV', cost: { food: 1000, wood: 400, stone: 450, iron: 300 }, time: 90, sturdier: 1.9,
-    desc: 'The royal age. Buildings are stronger still. New: Matchlock Man, Armoured Savar, Bronze Cannon.',
+    desc: 'The royal age. Buildings are stronger still. New: Elephant Archers, Matchlock Man, Armoured Savar, Bronze Cannon.',
     news: 'Domes and kiosks of red sandstone and marble rise over the town.' },
 };
 export const AGE_MAX = 4;
@@ -78,7 +78,7 @@ export const UNITS = {
     desc: 'Patti, a foot soldier. Cheap. Strong against horses, chariots and elephants, weak against swords and arrows.',
   },
   swordsman: {
-    name: 'Swordsman', hp: 70, atk: 9, armor: 1, range: 0.5, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
+    name: 'Swordsman', age: 2, was: 1, hp: 70, atk: 9, armor: 1, range: 0.5, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
     cls: 'inf', cost: { food: 50, iron: 25 }, time: 15, radius: 0.28, space: 0.42,
     bonus: { building: 1.5 },
     desc: 'Iron broadsword. Strong in close combat.',
@@ -91,7 +91,7 @@ export const UNITS = {
     desc: 'Shoots far with a bamboo bow as tall as he is. Weak when the enemy is close.',
   },
   horseman: {
-    name: 'Horseman', hp: 75, atk: 8, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
+    name: 'Horseman', age: 2, was: 1, hp: 75, atk: 8, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
     cls: 'cav', cost: { food: 70, iron: 30 }, time: 18, radius: 0.36, space: 0.60,
     bonus: { archer: 2, villager: 1.5 }, open: { gun: 1.5 }, // open: only in open matches
     brief: 'Fast raider. Runs down archers.',
@@ -110,7 +110,7 @@ export const UNITS = {
     desc: 'An archer in a chariot with two horses. Fast, and shoots from far away. No longer made from the Kila Age on.',
   },
   elephant: {
-    name: 'War Elephant', hp: 330, atk: 20, armor: 2, range: 0.8, cooldown: 2.2, speed: 1.7, los: 5, pop: 3,
+    name: 'War Elephant', age: 3, was: 1, hp: 330, atk: 20, armor: 2, range: 0.8, cooldown: 2.2, speed: 1.7, los: 5, pop: 3,
     cls: 'elephant', cost: { food: 180, iron: 80 }, time: 34, radius: 0.62, space: 1.05, splash: 1.0,
     bonus: { building: 2.5 },
     brief: 'Breaks walls and crowds. Keep spears away.',
@@ -118,13 +118,13 @@ export const UNITS = {
   },
   // ---- Age 2
   guardsman: {
-    name: 'Royal Guard', art: 'swordsman', age: 2, hp: 115, atk: 11, armor: 2, range: 0.5, cooldown: 1.5, speed: 2.1, los: 5, pop: 1,
+    name: 'Royal Guard', art: 'swordsman', age: 3, was: 2, hp: 115, atk: 11, armor: 2, range: 0.5, cooldown: 1.5, speed: 2.1, los: 5, pop: 1,
     cls: 'inf', cost: { food: 65, iron: 40 }, time: 19, radius: 0.28, space: 0.44, bonus: { building: 1.5 },
     brief: 'Strong, well armoured. Good against buildings.',
     desc: 'The empire’s best foot soldier, with armour, a broad sword and a shield nearly as tall as he is.',
   },
   warelephant: {
-    name: 'Elephant Archers', art: 'elephant', age: 2, hp: 390, atk: 13, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.7, los: 8, pop: 3,
+    name: 'Elephant Archers', art: 'elephant', age: 4, was: 2, hp: 390, atk: 13, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.7, los: 8, pop: 3,
     cls: 'elephant', cost: { food: 180, wood: 60, iron: 90 }, time: 36, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     brief: 'Good against men on foot. Keep spears away.',
     desc: 'Archers shoot from its back. Hard to stop. Keep foot soldiers in front of it.',
@@ -1023,7 +1023,7 @@ export const UNITS = {
   },
   khandait: {
     name: 'Rajput with Khanda', art: 'guardsman', own: true, unseen: true, age: 3, hp: 108, atk: 13, armor: 2, range: 0.5, cooldown: 1.5, speed: 2.1, los: 5, pop: 1,
-    cls: 'inf', cost: { food: 70, iron: 50 }, time: 20, radius: 0.28, space: 0.44, pierce: 2, frail: 1.2, bonus: { building: 1.4 },
+    cls: 'inf', cost: { food: 70, iron: 50 }, time: 20, radius: 0.28, space: 0.44, pierce: 2, frail: 1.5, bonus: { building: 1.4 },
     brief: 'Good against armour, weak against arrows.',
     desc: 'A straight khanda in one hand, a katar in the other that goes through armour. Slow, and arrows hurt him.',
   },
@@ -1034,9 +1034,9 @@ export const UNITS = {
     desc: 'The long blade is fixed to his iron glove. One stroke can hit three men. Weak against arrows and guns.',
   },
   mahashila: {
-    name: 'Mahashilakantaka', art: 'stonethrower', own: true, unseen: true, age: 2, hp: 170, atk: 30, armor: 2, range: 8.5, cooldown: 8, speed: 0.9, los: 9, pop: 3,
-    cls: 'gun', cost: { food: 40, wood: 160, stone: 60 }, time: 40, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.0, bonus: { building: 5 },
-    brief: 'Breaks walls, as the old Jain books tell.', desc: 'Breaks walls with great stones, as the old Jain books tell. Slow, and helpless when the enemy is close.',
+    name: 'Mahashilakantaka', art: 'stonethrower', own: true, unseen: true, age: 2, hp: 180, atk: 42, armor: 2, range: 8.5, cooldown: 9, speed: 0.8, los: 9, pop: 3,
+    cls: 'gun', cost: { food: 40, wood: 185, stone: 75 }, time: 44, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.3, bonus: { building: 5 },
+    brief: 'Greater stones, but slower than others.', desc: 'Breaks walls and crowds with great stones, as the old Jain books tell. Slower than other throwers, and helpless when the enemy is close.',
   },
   // Rathamusala: a heavy cart with maces that turn; men push it from inside, no animal draws it (docs/weapons.md). front: it goes with the first rank
   rathamusala: {
@@ -1045,9 +1045,52 @@ export const UNITS = {
     brief: 'Mows down men on foot, as the old Jain books tell.', desc: 'A heavy cart with turning maces, as the old Jain books tell. Mows down foot soldiers. Slow, poor against walls, and riders bring it down.',
   },
   thrower: {
-    name: 'Stone Thrower', art: 'stonethrower', rest: 'mahashila', age: 3, hp: 170, atk: 34, armor: 2, range: 8.5, cooldown: 8, speed: 0.9, los: 9, pop: 3,
+    name: 'Stone Thrower', art: 'stonethrower', rest: 'mahashila', age: 2, /* the Arthashastra knows stones thrown by machines (docs/weapons.md) */ hp: 170, atk: 34, armor: 2, range: 8.5, cooldown: 8, speed: 0.9, los: 9, pop: 3,
     cls: 'gun', cost: { food: 40, wood: 160, stone: 60 }, time: 40, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.0, bonus: { building: 5 },
     brief: 'Breaks walls from far away, but slowly.', desc: 'Breaks walls and houses with heavy stones, from far away but slowly. Helpless when the enemy is close.',
+  },
+  // The same men as in the battles, for hire in open matches. A key of their own, so that no battle changes. lent: his own pictures are those of `art`; nothing stands in for him.
+  ownmavala: {
+    name: 'Mavala', art: 'mavala', lent: true, own: true, unseen: true, age: 4, hp: 80, atk: 11, armor: 1, range: 0.5, cooldown: 1.4, speed: 2.8, los: 6, pop: 1,
+    cls: 'inf', cost: { food: 60, iron: 25 }, time: 14, radius: 0.28, space: 0.42, bonus: { elephant: 1.5, gun: 2 },
+    brief: 'Quick and cheap. Good against guns.',
+    desc: 'Foot soldier from the hill valleys west of Pune. Quick, cheap and good against guns and elephants. He has little armour: keep him away from heavy riders.',
+  },
+  ownmaratha: {
+    name: 'Maratha Light Horse', art: 'marathahorse', lent: true, own: true, unseen: true, age: 4, hp: 104, atk: 11, range: 0.6, cooldown: 1.4, speed: 4.1, los: 8, pop: 1,
+    cls: 'cav', cost: { food: 85, iron: 30 }, time: 17, radius: 0.36, space: 0.60, bonus: { archer: 1.8, gun: 2, villager: 1.5 },
+    brief: 'The fastest rider. No armour.',
+    desc: 'Small tough horse, spear and sword, a bag of grain. Nobody is faster. Good against archers and guns, but he has no armour.',
+  },
+  ownafghan: {
+    name: 'Afghan Rider', art: 'lodihorse', lent: true, own: true, unseen: true, age: 4, hp: 128, atk: 12, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.6, los: 7, pop: 1,
+    cls: 'cav', cost: { food: 95, iron: 55 }, time: 23, radius: 0.36, space: 0.62, bonus: { cav: 1.35, archer: 1.4, villager: 1.5 },
+    brief: 'Beats other riders. Avoid spears.',
+    desc: 'His family came from the hills of the Afghans and found land and service here. He beats other riders. Keep him away from spears.',
+  },
+  ownmalwa: {
+    name: 'Horseman of Malwa', art: 'malwahorse', lent: true, own: true, unseen: true, age: 4, hp: 112, atk: 11, armor: 1, range: 0.7, cooldown: 1.5, speed: 3.5, los: 7, pop: 1,
+    cls: 'cav', cost: { food: 80, iron: 35 }, time: 14, radius: 0.36, space: 0.62, bonus: { archer: 1.6, villager: 1.5 },
+    brief: 'Cheap and soon ready. Not very strong.',
+    desc: 'Rides for the Sultan at Mandu. He costs little and is soon ready, but an armoured rider is stronger than he is.',
+  },
+  owngujarat: {
+    name: 'Horseman of Gujarat', art: 'gujarathorse', lent: true, own: true, unseen: true, age: 4, hp: 165, atk: 14, armor: 5, range: 0.7, cooldown: 1.5, speed: 3.0, los: 6, pop: 1,
+    cls: 'cav', cost: { food: 100, iron: 80 }, time: 26, radius: 0.36, space: 0.62, bonus: { archer: 1.6, villager: 1.5 },
+    brief: 'Arrows hardly hurt him. A slow rider.',
+    desc: 'Heavy rider in good armour, from the rich ports of the west. Arrows and swords hardly hurt him, but other riders are faster.',
+  },
+  ownmewati: {
+    name: 'Rider of Mewat', art: 'mewatihorse', lent: true, own: true, unseen: true, age: 4, hp: 112, atk: 13, armor: 1, range: 0.7, cooldown: 1.5, speed: 3.9, los: 8, pop: 1,
+    cls: 'cav', cost: { food: 90, iron: 45 }, time: 20, radius: 0.36, space: 0.62, bonus: { archer: 2, villager: 1.5 },
+    brief: 'Fast, best against archers. Little armour.',
+    desc: 'From the hills south of Delhi. Mewat stood by Mewar at Khanwa in 1527. Fast, and best against archers. He has little armour.',
+  },
+  owncamelgun: {
+    name: 'Camel Gun', camel: true, art: 'camelgun', lent: true, own: true, unseen: true, age: 4, hp: 120, atk: 36, armor: 1, range: 7.5, cooldown: 4.6, speed: 2.6, los: 9, pop: 2,
+    cls: 'archer', cost: { food: 70, wood: 40, iron: 80 }, time: 30, radius: 0.42, space: 0.75, projectile: 'ball', sound: 'matchlock', bonus: { cav: 1.8 },
+    brief: 'A quick gun. Good against riders, poor at walls.',
+    desc: 'A small gun on the back of a camel, quickly where it is needed. Good against riders, but loads slowly and is poor against walls. The camel is never harmed.',
   },
   // lob: the stone flies high and slowly. Pictures: tools/blender/stonethrower.py
   stonethrower: {
@@ -1373,7 +1416,7 @@ export const BUILDINGS = {
   },
   barracks: {
     name: 'Barracks', size: 3, hp: 700, cost: { wood: 150 }, time: 35, los: 5, armor: 2,
-    trains: ['spearman', 'swordsman', 'guardsman', 'cholaguard', 'matchlockman', 'khandait', 'pattabaz'],
+    trains: ['spearman', 'swordsman', 'guardsman', 'cholaguard', 'matchlockman', 'khandait', 'pattabaz', 'ownmavala'],
     desc: 'Trains foot soldiers.',
   },
   range: {
@@ -1383,30 +1426,37 @@ export const BUILDINGS = {
   },
   stable: {
     name: 'Stable', size: 3, hp: 700, cost: { wood: 180, stone: 50 }, time: 40, los: 5, armor: 2,
-    trains: ['scout', 'horseman', 'chariot', 'rajput', 'savar'],
+    trains: ['scout', 'horseman', 'chariot', 'rajput', 'savar', 'ownmaratha', 'ownafghan', 'ownmalwa', 'owngujarat', 'ownmewati'],
     brief: 'Trains horsemen, and chariots in the early ages.',
     desc: 'Trains horsemen, and war chariots before the Kila Age.',
   },
   elephantpen: {
-    name: 'Elephant Yard', size: 4, hp: 900, cost: { wood: 200, stone: 100 }, time: 50, los: 5, armor: 2,
-    trains: ['elephant', 'warelephant', 'cannon', 'mahashila', 'rathamusala', 'thrower'],
-    brief: 'Elephants and cannon to break walls.',
-    desc: 'War elephants, stone throwers and cannon. They break walls.',
+    name: 'Elephant Yard', age: 3, was: 1, size: 4, hp: 900, cost: { wood: 200, stone: 100 }, time: 50, los: 5, armor: 2,
+    trains: ['elephant', 'warelephant'],
+    brief: 'War elephants. They break walls.',
+    desc: 'Trains war elephants. They break walls and trample foot soldiers.',
+  },
+  // engines: in the battles of the campaigns nobody builds it, unless a battle names it in `raises` (js/kingdoms.js barred)
+  siegeyard: {
+    name: 'Siege Yard', age: 2, engines: true, size: 4, hp: 800, cost: { wood: 200, stone: 80 }, time: 45, los: 5, armor: 2,
+    trains: ['thrower', 'mahashila', 'rathamusala', 'cannon', 'owncamelgun'],
+    brief: 'Engines and guns to break walls.',
+    desc: 'Carpenters and smiths build stone throwers here, and cannon in the Shahi Age. They break walls from far away.',
   },
   market: {
-    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true,
+    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, age: 2, was: 1, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true,
     brief: 'Sell what you can spare. Buy what you lack.',
     desc: 'Sell what you have too much of and buy what you lack.',
   },
   // studies: what js/vidya.js offers is studied here, many at once. one: each side has one at a time. Its pictures: tools/blender/vidya.py; what it rests on: docs/vidyapitha.md.
   // It is a worldly house of learning: no monastery and no temple school, its teachers and pupils plain scholars. unseen: nobody builds it before its pictures are there (js/sprites.js).
   vidya: {
-    name: 'Vidyapitha', size: 3, hp: 600, cost: { wood: 175, stone: 75 }, time: 45, los: 5, armor: 2, studies: true, one: true,
+    name: 'Vidyapitha', age: 2, was: 1, size: 3, hp: 600, cost: { wood: 175, stone: 75 }, time: 45, los: 5, armor: 2, studies: true, one: true,
     brief: 'Seat of learning. Many studies at once.',
     desc: 'The seat of learning. Teachers of the bow, of healing, statecraft, the stars and the crafts make the whole kingdom better. Up to 15 studies run at the same time.',
   },
   tower: {
-    name: 'Archer Tower', size: 2, room: 5, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
+    name: 'Archer Tower', age: 2, was: 1, size: 2, room: 5, hp: 500, cost: { wood: 50, stone: 120 }, time: 35, los: 9, armor: 3,
     atk: 7, range: 7, cooldown: 1.8, reach: { 2: 7.5, 3: 8, 4: 9 }, volley: { 2: 2, 3: 2, 4: 3 },
     brief: 'Shoots arrows at enemies inside the ring.',
     desc: 'Shoots arrows at every enemy inside the ring. Each new age brings more archers, who shoot further.',
@@ -1427,14 +1477,14 @@ export const BUILDINGS = {
   // passive: soldiers do not attack it of their own accord, only when it bars their way. line: laid as a row, from one point to another.
   // names, costs, sturdy (times hp): for each age.
   wall: {
-    name: 'Wall', names: { 1: 'Palisade', 3: 'Granite Wall', 4: 'Red Fort Wall', 7: 'Barrier of Felled Trees' }, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
+    name: 'Wall', names: { 1: 'Palisade', 3: 'Granite Wall', 4: 'Red Fort Wall', 7: 'Barrier of Felled Trees' }, age: 2, was: 1, size: 1, hp: 420, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
     cost: { wood: 4, stone: 8 }, costs: { 1: { wood: 8 }, 3: { stone: 14 }, 4: { stone: 18 } }, time: 7, los: 1, armor: 4, armors: { 1: 2 }, passive: true, line: true,
     brief: 'Elephants and engines break it. Swords are slow.',
     desc: 'Choose where it begins and ends. Villagers build it piece by piece. Elephants and swords can break it.',
   },
   // w, h: tiles along the two sides of the map, where a building is not square. door: which of them the owner's people can walk through
   gate_x: {
-    name: 'City Gate', names: { 1: 'Bamboo Gate', 3: 'Granite Gate', 4: 'Red Fort Gate' }, size: 4, w: 4, h: 1, door: [1, 2], hp: 900, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
+    name: 'City Gate', names: { 1: 'Bamboo Gate', 3: 'Granite Gate', 4: 'Red Fort Gate' }, age: 2, was: 1, size: 4, w: 4, h: 1, door: [1, 2], hp: 900, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
     cost: { wood: 50, stone: 60 }, costs: { 1: { wood: 60 }, 3: { wood: 40, stone: 100 }, 4: { wood: 40, stone: 130 } }, time: 30, los: 3, armor: 4, armors: { 1: 2 }, passive: true,
     brief: 'Opens for your people. Enemies must break it.',
     desc: 'Opens for your own people. Enemies must break it. You can put it into a wall.',
@@ -1501,7 +1551,7 @@ export const BUILDINGS = {
   },
   // sacred: nobody can harm it. Finished, it must stand for count seconds, and its side wins. Enemy soldiers who hold the ground around it alone stop the count.
   wonder: {
-    name: 'Great Stupa', names: { 3: 'Great Temple', 4: 'Garden Palace' }, age: 2, size: 6, hp: 4000, cost: { food: 1000, wood: 1000, stone: 900, iron: 300 }, time: 840, los: 9, armor: 9,
+    name: 'Great Stupa', names: { 3: 'Great Temple', 4: 'Garden Palace' }, age: 3, size: 6, hp: 4000, cost: { food: 1000, wood: 1000, stone: 900, iron: 300 }, time: 840, los: 9, armor: 9,
     passive: true, sacred: true, count: 480,
     brief: 'Keep enemies away from it long enough to win.',
     desc: 'Keep it standing for eight minutes and you win. Enemy soldiers close to it stop the clock.',
@@ -1509,7 +1559,7 @@ export const BUILDINGS = {
 };
 // How long one worker builds, in seconds. Two workers take half the time, four a quarter, and so on, for everything (doBuild in js/game.js).
 // The battles of the campaigns were balanced with the older, shorter times and keep them: BATTLE_TIME.
-export const BATTLE_TIME = { town: 90, house: 16, storehouse: 22, farm: 14, barracks: 35, range: 35, stable: 40, elephantpen: 50, market: 30, tower: 35, malik: 100, gate_x: 30, gate_y: 30 };
+export const BATTLE_TIME = { town: 90, house: 16, storehouse: 22, farm: 14, barracks: 35, range: 35, stable: 40, elephantpen: 50, siegeyard: 45, market: 30, tower: 35, malik: 100, gate_x: 30, gate_y: 30 };
 BUILDINGS.trench_y = { ...BUILDINGS.trench_x };
 BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
 // What a siege leaves before a wall (Ponda): ladders, a dry ditch, a bank of earth. _e: the wall runs along y and is climbed from the side of the larger x; _n: along x, from the smaller y. _a and _b: the closed ends of a row.
@@ -1529,6 +1579,8 @@ export const nameOf = (type, age) => (BUILDINGS[type].names && BUILDINGS[type].n
 export const takes = (def, res) => !!def.dropsite && (!def.takes || !res || def.takes === res); // may this be brought here?
 // What a new Royal Hall costs in an open match for a kingdom that has none left: little enough that a few villagers can gather it.
 export const NEW_HALL = { wood: 200, stone: 100 };
+// From which age on somebody can have this unit or building. was: the age it had before the ages of the open match were set in order (27 December); the battles of the campaigns that let their houses train everything keep that one.
+export const ageOf = (d, mission) => (mission && d.was) || d.age || 1;
 export const costOf = (type, age) => (BUILDINGS[type].costs && BUILDINGS[type].costs[age]) || BUILDINGS[type].cost;
 export const armorOf = (type, age) => (BUILDINGS[type].armors && BUILDINGS[type].armors[age]) || BUILDINGS[type].armor || 0;
 // How far a building shoots, counted from its walls, and how many arrows it sends at once.
@@ -1537,7 +1589,7 @@ export const volleyOf = (type, age) => (BUILDINGS[type].volley && BUILDINGS[type
 export const popOf = (type, age) => (BUILDINGS[type].pops && BUILDINGS[type].pops[age]) || BUILDINGS[type].pop || 0; // how many people it has room for (open matches)
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
-export const BUILD_MENU = ['house', 'farm', 'mill', 'storehouse', 'market', 'vidya', 'barracks', 'range', 'stable', 'elephantpen', 'lookout', 'tower', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
+export const BUILD_MENU = ['house', 'farm', 'mill', 'storehouse', 'market', 'vidya', 'barracks', 'range', 'stable', 'elephantpen', 'siegeyard', 'lookout', 'tower', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;

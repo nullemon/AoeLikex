@@ -102,7 +102,7 @@ if (AIPART) {
 }
 if (!AIPART) { // the fourth resource is called gold for the player; its key stays `iron`, so that saved games load
   const { RES_LABEL, NODES, UNITS } = await import('../../js/data.js'); const g = new Game({ size: 64, seed: 2 }), p = g.players[0], t = g.ents.find((e) => e.owner === 0 && e.type === 'town');
-  p.res = { food: 9000, wood: 9000, stone: 9000, iron: 0 }; const need = 'swordsman', b = g.addBuilding('barracks', 0, Math.round(t.x) + 7, Math.round(t.y) + 7, true), said = g.cmdTrain(b, need);
+  p.res = { food: 9000, wood: 9000, stone: 9000, iron: 0 }; p.age = 2; const need = 'swordsman', b = g.addBuilding('barracks', 0, Math.round(t.x) + 7, Math.round(t.y) + 7, true), said = g.cmdTrain(b, need);
   ok('gold: the fourth resource is called Gold, the rock Gold Rock', RES_LABEL.iron === 'Gold' && NODES.iron.name === 'Gold Rock' && 'iron' in p.res);
   ok('gold: "Not enough gold" (' + need + ': ' + said + ')', said === 'Not enough gold');
   ok('gold: nothing a player reads names iron as what he gathers', !/\biron\b/i.test(UNITS.villager.desc + BUILDINGS.storehouse.desc + IMPROVEMENTS.chisels.does + IMPROVEMENTS.chisels.short));

@@ -1,5 +1,5 @@
 // The simulation: entities, orders, combat, economy, fog of war. No drawing or input here.
-import { SABHA, UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_AGE, POP_CAP, BATTLE_TIME, MAP_SIZE, resWord, takes, NEW_HALL, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, hpOf, popOf, armorOf, reachOf, volleyOf, proper } from './data.js';
+import { SABHA, UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_AGE, POP_CAP, BATTLE_TIME, MAP_SIZE, resWord, takes, NEW_HALL, AGES, AGE_MAX, PLAYERS, queued, nameOf, costOf, ageOf, hpOf, popOf, armorOf, reachOf, volleyOf, proper } from './data.js';
 import { IMPROVEMENTS, has, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
 import { sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending, studied, dropAll } from './vidya.js';
 import { realmsOf, mayTrain, barred } from './kingdoms.js';
@@ -630,7 +630,7 @@ export class Game {
     if (b.queue.length >= QUEUE_MAX) return 'Queue is full';
     if (IMPROVEMENTS[type]) { if (!offers(this, b).includes(type)) return 'You have that already'; }
     else if (UNITS[type] && this.mission && this.mission.raises) { if (!this.trains(b).includes(type)) return 'Not in this battle'; } // raises: what each building trains in this battle
-    else if (UNITS[type]) { if ((def.own || def.rest) && !mayTrain(this, b.owner, type)) return `Your kingdom has no ${def.name}`; if ((def.age || 1) > p.age) return 'Only from the ' + AGES[def.age].name + ' on'; if (p.age > (def.until || 4)) return `There is no new ${def.name} in the ${AGES[p.age].name}`; }
+    else if (UNITS[type]) { if ((def.own || def.rest) && !mayTrain(this, b.owner, type)) return `Your kingdom has no ${def.name}`; if (ageOf(def, this.mission) > p.age) return 'Opens in the ' + AGES[ageOf(def, this.mission)].name; if (p.age > (def.until || 4)) return `There is no new ${def.name} in the ${AGES[p.age].name}`; }
     else if (type !== 'age' + (p.age + 1)) return 'That age has already come';
     else if (p.age >= this.lastAge) return 'This battle belongs to its own age';
     else if (this.advancing(b.owner)) return 'The new age is already on its way';
@@ -641,8 +641,10 @@ export class Game {
     b.queue.push({ type, t: 0 });
     return null;
   }
+  // What belongs to this building but to a later age (open matches): the menu shows it, dimmed, with the name of that age.
+  shut(b) { const age = this.players[b.owner].age; return this.mission ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && ageOf(UNITS[t]) > age); }
   // what this building can train in its owner's age
-  trains(b) { if (this.mission && this.mission.raises && !this.mission.notrain) { const own = (this.mission.raises[b.type] || []).filter((t) => UNITS[t]); return b.type === 'stable' && own.length && !own.includes('scout') ? ['scout', ...own] : own; /* every stable has scouts */ } return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && (UNITS[t].age || 1) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
+  trains(b) { if (this.mission && this.mission.raises && !this.mission.notrain) { const own = (this.mission.raises[b.type] || []).filter((t) => UNITS[t]); return b.type === 'stable' && own.length && !own.includes('scout') ? ['scout', ...own] : own; /* every stable has scouts */ } return this.mission && this.mission.notrain ? [] : (b.def.trains || []).filter((t) => mayTrain(this, b.owner, t) && ageOf(UNITS[t], this.mission) <= this.players[b.owner].age && this.players[b.owner].age <= (UNITS[t].until || 4)); }
   // The nearest enemy round whom there is still room: about three men on foot can get at one, four at an elephant. So a fight spreads out into a line.
   // Only in open matches: the battles are balanced without it.
   freeFoe(u, far) {
@@ -707,7 +709,7 @@ export class Game {
   }
   placeBuilding(owner, type, tx, ty, builders) {
     const def = BUILDINGS[type], cost = this.costFor(owner, type);
-    if ((def.age || 1) > this.players[owner].age) return 'Only from the ' + AGES[def.age].name + ' on';
+    if (ageOf(def, this.mission) > this.players[owner].age) return 'Opens in the ' + AGES[ageOf(def, this.mission)].name;
     const bar = barred(this, owner, type); if (bar) return bar; if (def.wharf && !navigable(this)) return this.mission ? 'Not in this battle' : 'No water here is broad enough for boats';
     if (this.mission && (def.sacred || (def.studies && !this.mission.learns) || (this.mission.builds && !this.mission.builds.includes(type)))) return 'Not in this battle'; // builds: what may be built in this battle; without it everything
     if (def.one && this.ents.some((e) => e.kind === 'building' && e.type === type && e.owner === owner && !e.dead)) return `You already have a ${def.name}`;
@@ -1265,8 +1267,8 @@ export class Game {
       else if (more) this.cmdGather([u], more);
       else if (t && !t.dead && (t.res || t.kind === 'beast') && type === 'villager') this.cmdGather([u], t);
       else if (type === 'villager' || b.owner || this.mission) this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager' && !(b.owner === 0 && this.task?.village?.t0 === null)); // while the village is built new men only walk to the gathering point: they must not begin the battle
-      if (b.rally.auto && u.order) u.order.own = 1; // a gathering point that the battle has set is no order of the player
       else { const s = this.placeInRow(u, b.rally.x, b.rally.y); this.cmdMove([u], s.x, s.y, true); }
+      if (b.rally.auto && u.order) u.order.own = 1; // a gathering point that the battle has set is no order of the player
     } else if (!b.owner && !this.mission && type !== 'villager') { // nobody has said where: on the nearest open ground, one beside the other
       const y = this.yardOf(b), s = y && this.placeInRow(u, y.x, y.y, y); if (s) { this.cmdMove([u], s.x, s.y, false); u.order.look = 1; }
     }

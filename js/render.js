@@ -391,7 +391,7 @@ export class Renderer {
       ctx.globalAlpha = LOOK.shadow;
       for (const e of list) {
         if (e.kind === 'unit' || e.kind === 'beast' || e.kind === 'ruin' || e.kind === 'strip' || e.kind === 'mast' || (e.kind === 'building' && !e.built)) continue;
-        const f = e.kind === 'building' ? this.sprites.building(e.type, e.owner, e.id) : this.sprites.node(e);
+        const f = e.kind === 'building' ? this.sprites.building(e.pitched ? 'camp' : e.type, e.owner, e.id) : this.sprites.node(e);
         if (!f || f.pixel) continue; // its shadow is part of the sprite
         const base = e.kind === 'building' ? f.sh - e.size * 16 : f.ay; // sprite row that touches the ground
         ctx.save();
@@ -552,10 +552,11 @@ export class Renderer {
       const sx = (m.x - m.y) * HW, sy = (m.x + m.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !game.exploredAt(m.x, m.y)) continue;
       const f = this.sprites.building('house', 10 + m.look % 6, Math.floor(m.look / 6), 1); if (f && f.img) out.push({ sx, sy, f });
     } else if (!FLAT.has(m.name) && !(this.life && this.life.takes(m.name))) add(m.name, m.x, m.y, m.still);
-    for (const e of list) if (e.kind === 'building' && e.built && e.type === 'house') { // one house in four has bananas, others pots, wood, a bed of vegetables or nothing: always the same at the same place
+    for (const e of list) if (e.kind === 'building' && e.built && e.type === 'house' && !e.pitched) { // one house in four has bananas, others pots, wood, a bed of vegetables or nothing: always the same at the same place
       const h = Math.imul(e.tx * 73 + e.ty * 179 + 11, 2654435761) >>> 8, name = YARD[h % YARD.length], s = e.size, [x, y] = (YARDS[name] || YARDS.any)[(h >> 9) % 2]; if (!name) continue;
       const a = e.tx + (x < 0 ? x : s + x), b = e.ty + (y < 0 ? y : s + y); if (map.inside(Math.floor(a), Math.floor(b)) && map.terrain[Math.floor(b) * N + Math.floor(a)] < T_WATER) add(name, a, b, true);
     }
+    for (const [what, x, y] of game.task?.foe?.dress || []) if (game.exploredAt(x, y)) add(what, x, y, true); // what stands about in the enemy's camp (js/missions/foecamp.js)
     for (const u of flora(map).under) { // at the feet of a tree, as long as it stands
       const sx = (u.x - u.y) * HW, sy = (u.x + u.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !map.occ[u.j * N + u.i]) continue;
       const m = this.sprites.man.nodes[PICS[u.k]], img = m && this.sprites.raw[m.file]; if (img) out.push({ sx, sy, f: { img, file: m.file, pixel: m.pixel, sx: 0, sy: 0, sw: m.w, sh: m.h, ax: m.ax, ay: m.ay, cut: (TREES[PICS[u.k]] || {}).cut } });
@@ -829,13 +830,13 @@ export class Renderer {
     }
     if (e.type === 'farm' && this.using.field(ctx, e)) { this.scorch(ctx, e); return; }
     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
-    const pic = (e.type !== 'farm' && this.suffered(e, look)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
+    const pic = (e.pitched && sp.building('camp', e.owner, look, e.style)) || (e.type !== 'farm' && this.suffered(e, look)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
     this.blit(ctx, e.def.line || e.def.walkable || !this.game ? pic : this.apart.solid(this.game, e, pic, now), e.sx, e.sy);
     if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } } // wet by the rain, which runs off the eaves
     if (e.lit) { const t = now, top = this.sprites.tallness(e) * 0.72; smoke(ctx, e.sx, e.sy - top - 10, 1.5, t, e.id, 1); smoke(ctx, e.sx + 4, e.sy - top - 34, 1.9, t, e.id + 5, 0.8); fire(ctx, e.sx, e.sy - top, 1.35, t, e.id); } // a beacon that burns
     if (e.smokes) { const t = now; for (let n = 0; n < 1 + e.smokes * 5; n++) smoke(ctx, e.sx + 20 + n * n * 1.5, e.sy + 4 - n * 32, 1.3 + n * 0.55, t, e.id + n * 3, 1 - n * 0.12); } // the hearth of a camp: the longer it stands, the further its smoke is seen
     if (e.type === 'farm') { this.scorch(ctx, e); return; }
-    const f = this.changing(e, now) && sp.building(e.type, e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
+    const f = this.changing(e, now) && sp.building(e.pitched ? 'camp' : e.type, e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
     if (f) { ctx.globalAlpha = 1 - (now - was.at) / 0.35; this.blit(ctx, (was.was && sp.hurt(e, look, was.was)) || f, e.sx, e.sy); ctx.globalAlpha = 1; }
     if (w && w.n >= 0 && now - w.done < 0.45) {
       const f = sp.rise(e, look, w.n);

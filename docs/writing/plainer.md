@@ -743,7 +743,7 @@ Same facts, fewer hard words, at most 110 letters. Words that were too hard: van
 | storehouse | Villagers bring wood, stone, gold and food here. Build it near trees and stone. |
 | farm | One villager harvests rice here until the field is used up. |
 | barracks | Trains foot soldiers. |
-| elephantpen | Trains war elephants, and later builds cannon. |
+| elephantpen | Trains war elephants, and later builds cannon. (27 December: engines and cannon have a yard of their own, the Siege Yard; the Elephant Yard trains war elephants.) |
 | wall | Choose where it begins and ends. Villagers build it piece by piece. Elephants and swords can break it. |
 | gate_x, gate_y | Opens for your own people. Enemies must break it. You can put it into a wall. |
 | beacon | A big fire that warns everybody far around. Dry wood on a stone platform, ready to be lit. |

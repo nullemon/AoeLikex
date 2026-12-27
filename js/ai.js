@@ -1,6 +1,6 @@
 // Computer opponent. Plays by the same rules as the player (same costs, same build times).
 import { barred } from './kingdoms.js';
-import { UNITS, BUILDINGS, AGES, takes, proper } from './data.js';
+import { UNITS, BUILDINGS, AGES, ageOf, takes, proper } from './data.js';
 import { wish, IMPROVEMENTS } from './improve.js';
 import { wishStudy, begin } from './vidya.js';
 import { Rampart } from './rampart.js';
@@ -29,7 +29,8 @@ const LEVELS = {
   hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500, gains: 330, gainRest: 45, learnAt: 420, studies: 4, late: 900, last: 1350, waveLate: 60, moreHands: 48, people: 160 },
 };
 // what an army is made of when nothing is known about the enemy
-const MIX = { scout: 0, spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45, longbowman: 0.9, khandait: 1.3, pattabaz: 1.3, mahashila: 0.3, thrower: 0.3 };
+const MIX = { scout: 0, spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45, longbowman: 0.9, khandait: 1.3, pattabaz: 1.3, mahashila: 0.3, thrower: 0.3, rathamusala: 0.3, owncamelgun: 1 };
+const KIN = { cav: 'rajput', inf: 'guardsman' }; // a kingdom's own soldier is liked as much as these are (js/rivals.js)
 const NEEDED = new Set(['house', 'farm', 'storehouse', 'town', 'barracks', 'market']); // what it still builds when it wants an end
 const RAISES = new Set(['range', 'stable']); // with a pack to gather it also builds these up again: men from one barracks come one by one
 const REACH = 46; // how far from the hall it digs for ore
@@ -169,13 +170,14 @@ export class AI {
   goal(town, blds, pending, vc, soldiers) {
     const g = this.g, p = g.players[this.owner], t = g.time;
     const n = (k) => blds.filter((b) => b.type === k).length, busy = (k) => pending.some((b) => b.type === k), next = p.age + 1;
+    const open = (k) => !BUILDINGS[k] || ageOf(BUILDINGS[k], g.mission) <= p.age, first = this.cfg.first && !open(this.cfg.first) ? null : this.cfg.first; // what belongs to a later age is passed over, so that it never waits for it
     const want = [
       ['town', !blds.some((b) => b.type === 'town')],
       ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < this.people],
       ['storehouse', n('storehouse') < 1 && vc >= 7],
       ['barracks', n('barracks') < 1 && vc >= 8],
       ['farm', n('farm') < (p.res.wood > 700 ? Math.min(this.pack ? 24 : 14, Math.floor(vc / 1.7)) : Math.min(9, Math.floor(vc / 2.5))) && t > 100 && (p.res.food < 90 || !g.findNode(town.x, town.y, 'food', 12, null))],
-      ...(this.cfg.first ? [[this.cfg.first, n(this.cfg.first) < 1 && vc >= 10], [this.cfg.first, n(this.cfg.first) < (t > 1200 ? 3 : 2) && t > 600 && vc >= 16 && p.res.wood > 450]] : []),
+      ...(first ? [[first, n(first) < 1 && vc >= 10], [first, n(first) < (t > 1200 ? 3 : 2) && t > 600 && vc >= 16 && p.res.wood > 450]] : []),
       ['range', n('range') < 1 && vc >= 11],
       ['mill', !g.mission && n('mill') < 1 && n('farm') > 2 && vc >= 10], // every kingdom begins with one: only when it has lost it
       ['storehouse', n('storehouse') < 2 && vc >= 12],
@@ -188,6 +190,7 @@ export class AI {
       ['lookout', !g.mission && n('lookout') < 1 && t > 300 && vc >= 10], // a watchtower at the edge of the town, on the side of the enemy
       ['tower', n('tower') < 1 && t > (this.cfg.towerAt || 420)],
       ['elephantpen', n('elephantpen') < 1 && vc >= 13 && t > 420],
+      ['siegeyard', !g.mission && n('siegeyard') < 1 && vc >= 13 && t > 420 && soldiers >= 4],
       ['barracks', n('barracks') < 2 && t > 660 && vc >= 16],
       ['tower', n('tower') < (this.cfg.towers || 3) && t > (this.cfg.towers > 3 ? 300 + 90 * n('tower') : 780)],
       ['lookout', !g.mission && n('lookout') < 2 && t > 700 && vc >= 14], // and one on the flank
@@ -195,7 +198,7 @@ export class AI {
       ['storehouse', !g.mission && n('storehouse') < 5 && vc >= 14 && t > 600 && !!this.farOre(town, blds)],
       ['wonder', this.strong(vc)],
     ];
-    const w = want.find(([k, yes]) => yes && (!(this.pack || this.long) || !this.final || NEEDED.has(k) || RAISES.has(k)) && (!this.tired || NEEDED.has(k)) && !busy(k) && !(this.full[k] > t - 45)); // where there was no room for it, it goes on with the next thing for a while
+    const w = want.find(([k, yes]) => yes && open(k) && (!(this.pack || this.long) || !this.final || NEEDED.has(k) || RAISES.has(k)) && (!this.tired || NEEDED.has(k)) && !busy(k) && !(this.full[k] > t - 45)); // where there was no room for it, it goes on with the next thing for a while
     return w ? w[0] : null;
   }
 
@@ -222,7 +225,9 @@ export class AI {
 
   // Soldiers in the proportions that answer what the enemy has been seen to field.
   train(blds, army, keep, p) {
-    if (p.pop >= Math.min(p.popCap, this.people) || army.length >= (this.soft ? this.soft.army : (this.target() ? this.waveMost : this.wave) + this.cfg.spare + (this.great && this.cfg.more || 0))) return;
+    // The elephant lord has grown up without elephants: from the Kila Age on two of them may come above the number of people it keeps, or a small kingdom that is full would never have any.
+    const herd = !this.g.mission && this.cfg.first === 'elephantpen' && !this.tired && this.g.players[this.owner].age >= BUILDINGS.elephantpen.age && army.filter((u) => u.def.cls === 'elephant').length < 2 ? 2 * UNITS.elephant.pop : 0, only = herd && p.pop >= this.people; // only: nobody but them
+    if (p.pop >= Math.min(p.popCap, this.people + herd) || army.length >= (this.soft ? this.soft.army : (this.target() ? this.waveMost : this.wave) + this.cfg.spare + (this.great && this.cfg.more || 0))) return;
     if (this.cfg.follow && this.g.time < (this.nextMan || 0)) return;
     const g = this.g, seen = { inf: 0, archer: 0, cav: 0, chariot: 0, elephant: 0 };
     let all = 0;
@@ -241,6 +246,7 @@ export class AI {
     // no use saving for what can never be paid: late in the game the iron is all dug up
     for (const k of can) for (const r in UNITS[k].cost) if (p.res[r] < UNITS[k].cost[r] && this.gone(r)) can.delete(k);
     if (this.cfg.likes) for (const k in this.cfg.likes) if (mix[k]) mix[k] *= this.cfg.likes[k];
+    if (this.cfg.likes) for (const k of can) if (UNITS[k].own && !this.cfg.likes[k]) mix[k] *= this.cfg.likes[KIN[UNITS[k].cls]] || 1;
     let sum = 0;
     for (const k of can) sum += mix[k];
     const short = (k) => (mix[k] / sum) * total - (have[k] || 0);
@@ -250,7 +256,7 @@ export class AI {
     if (lack && total > 7 && !pays(UNITS[lack].cost)) { keep = { ...keep }; for (const r in UNITS[lack].cost) keep[r] = (keep[r] || 0) + UNITS[lack].cost[r]; }
     for (const b of makers) {
       if (b.queue.length >= 2) continue;
-      const best = g.trains(b).filter((k) => pays(UNITS[k].cost)).sort((x, y) => short(y) - short(x))[0];
+      const best = g.trains(b).filter((k) => (!only || UNITS[k].cls === 'elephant') && pays(UNITS[k].cost)).sort((x, y) => short(y) - short(x))[0];
       // rather save for what is missing than take whatever is cheap
       if (best && (short(best) > -1 || p.res.food > 500)) {
         g.cmdTrain(b, best);
@@ -425,6 +431,14 @@ export class AI {
   assign(vills, blds, town, pending, goal) {
     const g = this.g, great = pending.find((b) => b.def.sacred);
     if (great) for (let n = vills.filter((v) => v.order && v.order.id === great.id).length; n < Math.min(8, vills.length * 0.4); n++) { const v = this.builder(vills, great.x, great.y); if (!v) break; g.cmdBuild([v], great); }
+    if (!g.mission && goal && (g.players[this.owner].age < 2 || (goal.startsWith('age') && g.difficulty === 'hard')) && g.time - (this.sentT || 0) > 15) { // before there is a market, and on Hard for every new age: when nobody is idle, two are called away to dig what is still lacking
+      const has = g.players[this.owner].res, at = (v) => v.order && (v.order.res || (v.order.then && v.order.then.res));
+      for (const r of ['stone', 'iron']) {
+        if (has[r] >= (price(goal)[r] || 0) || vills.filter((v) => at(v) === r).length > 1) continue;
+        const node = g.findNode(town.x, town.y, r, REACH, null), v = node && vills.filter((q) => q.order && q.order.t === 'gather' && ['food', 'wood'].includes(at(q)) && !(q.carry && q.carry.n > 4)).sort((x, y) => has[at(y)] - has[at(x)])[0];
+        if (v) { g.cmdGather([v], node); this.sentT = g.time; break; }
+      }
+    }
     const idle = vills.filter((v) => !v.order);
     if (!idle.length) return;
     // help unfinished buildings first
@@ -439,9 +453,9 @@ export class AI {
     }
     const total = vills.length;
     const share = g.time < 150 ? { food: 0.6, wood: 0.4, stone: 0, iron: 0 } : { food: 0.41, wood: 0.36, stone: 0.07, iron: 0.16 };
-    const stock = g.players[this.owner].res;
+    const stock = g.players[this.owner].res, gram = !g.mission && g.players[this.owner].age < 2; if (gram && g.time >= 150) Object.assign(share, { food: 0.42, wood: 0.42, iron: 0.09 }); // spearmen and archers are paid in food and wood; gold and stone are for the next age
     if (this.walls && !this.pack && this.walls.short > stock.stone) share.stone = 0.15;
-    const late = !g.mission && g.time > this.cfg.wonder * 0.7 && !g.wonderOf(this.owner), enough = (r) => Math.max(stock.food < 120 && (r === 'stone' || r === 'iron') ? 260 : 450, (goal && price(goal)[r]) || 0, late ? price('wonder')[r] : 0);
+    const late = !g.mission && g.time > this.cfg.wonder * 0.7 && !g.wonderOf(this.owner), enough = (r) => Math.max(gram && (r === 'stone' || r === 'iron') ? 180 : stock.food < 120 && (r === 'stone' || r === 'iron') ? 260 : 450, (goal && price(goal)[r]) || 0, late ? price('wonder')[r] : 0);
     if (late) for (const r of ['stone', 'iron']) if (stock[r] < price('wonder')[r]) share[r] = Math.max(share[r], 0.16); // stone for the wonder is not dug in a day
     if (goal) for (const r in price(goal)) if (stock[r] < price(goal)[r]) share[r] = Math.max(0.1, share[r]) * 1.5;
     for (const r in share) if (stock[r] > enough(r)) share[r] *= 0.25;
@@ -528,7 +542,7 @@ export class AI {
   buildStore(town, vills, res, there) {
     const g = this.g;
     const node = there || g.findNode(town.x, town.y, res, 30, null);
-    if (!node || Math.hypot(node.x - town.x, node.y - town.y) < 7) { if (res === 'wood') this.buildStore(town, vills, 'iron'); return; }
+    if (!node || Math.hypot(node.x - town.x, node.y - town.y) < 7) { if (res === 'wood') this.buildStore(town, vills, 'iron'); else if (!g.mission) this.full.storehouse = g.time; return; } // nothing far enough away to need one: on with the next thing
     const at = this.site('storehouse', node.x, node.y, 2, 6) || this.site('storehouse', node.x, node.y, 3, 9, false);
     if (!at) { this.full.storehouse = g.time; return; }
     const v = this.builder(vills, at[0], at[1]);

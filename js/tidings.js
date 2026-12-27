@@ -100,7 +100,7 @@ export class Tidings {
         const NAME = { iron: 'gold', stone: 'stone' }, rocks = dry.map((r) => [NAME[r], g.ents.filter((e) => e.kind === 'node' && e.res === r && !e.dead && Math.hypot(e.x - hall.x, e.y - hall.y) < 30).sort((a, b) => Math.hypot(a.x - hall.x, a.y - hall.y) - Math.hypot(b.x - hall.x, b.y - hall.y))[0]]), there = rocks.filter(([, e]) => e), both = dry.length > 1;
         if (there.length || !g.hasMarket(0)) {
           this.dryT += 480; const at = there[0] && there[0][1];
-          this.say(g, `Nobody gathers ${both ? 'gold or stone' : NAME[k]}, and ${p.age < g.lastAge ? 'the next age' : 'your town'} needs ${both ? 'both' : 'it'}. ${there.length ? `Send ${row(there.map(([name, e], n) => `${n ? 'two' : 'three villagers'} to the ${name} rocks ${whereabouts(g, e.x, e.y)}`))}.` : `A Market sells ${both ? 'them' : NAME[k]}: build one.`}`, '', at ? [at.x, at.y] : null, true, 9000);
+          this.say(g, `Nobody gathers ${both ? 'gold or stone' : NAME[k]}, and ${p.age < g.lastAge ? 'the next age' : 'your town'} needs ${both ? 'both' : 'it'}. ${there.length ? `Send ${row(there.map(([name, e], n) => `${n ? 'two' : 'three villagers'} to the ${name} rocks ${whereabouts(g, e.x, e.y)}`))}.` : p.age < BUILDINGS.market.age && !g.mission ? 'Send a Scout out to find some.' : `A Market sells ${both ? 'them' : NAME[k]}: build one.`}`, '', at ? [at.x, at.y] : null, true, 9000);
         }
       }
     }
@@ -110,7 +110,7 @@ export class Tidings {
     const q = this.fell[n - 1], near = (o) => Math.hypot(o.x - q.x, o.y - q.y) < 22, fell = this.fell.filter(near), left = soldiers.filter(near).length, was = fell.length + left;
     if (fell.length < 6 || left > was / 4 || (left && t - q.t < 4)) return; // only when the fight is over
     this.fell = []; this.dead = null; this.deadT = t; const foe = g.ents.find((e) => e.kind === 'building' && e.owner > 0 && g.foe(0, e.owner) && !e.dead && e.seen && Math.hypot(e.x - q.x, e.y - q.y) < 24), home = whereabouts(g, q.x, q.y);
-    this.say(g, `Your army${foe ? ` before ${PLAYERS[foe.owner].name}` : home ? ' ' + home : ''} is beaten, ${left ? `${left} of ${was} ${left > 1 ? 'are' : 'is'} left` : `nobody of ${was} is left`}${foe ? (this.beats ? '. Elephants break buildings: take some along' : '. Gather a larger army before the next march') : ''}`, 'bad', [q.x, q.y], true, 9000);
+    this.say(g, `Your army${foe ? ` before ${PLAYERS[foe.owner].name}` : home ? ' ' + home : ''} is beaten, ${left ? `${left} of ${was} ${left > 1 ? 'are' : 'is'} left` : `nobody of ${was} is left`}${foe ? (this.beats ? (g.mission || g.players[0].age >= BUILDINGS.elephantpen.age ? '. Elephants break buildings: take some along' : g.players[0].age >= BUILDINGS.siegeyard.age ? '. A Siege Yard makes engines that break buildings: take some along' : '. Gather a larger army before the next march') : '. Gather a larger army before the next march') : ''}`, 'bad', [q.x, q.y], true, 9000);
     if (foe) this.beats++;
   }
   tick(g) {

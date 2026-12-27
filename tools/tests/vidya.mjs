@@ -47,7 +47,7 @@ const SAYS = {
   fort: each('strength', Object.keys(BUILDINGS).filter((k) => BUILDINGS[k].line || BUILDINGS[k].door || k === 'tower'), 1.2),
   slits: each('shoots', ['tower', 'town'], [1]),
   mail: each('armour', cls('cav'), [1]),
-  founding: each('force', ['matchlockman', 'cannon'], 1.1),
+  founding: each('force', ['matchlockman', 'cannon', 'owncamelgun'], 1.1),
 };
 
 if (part === 'rules') {
@@ -100,7 +100,7 @@ if (part === 'rules') {
   { // the building is lost
     const { g, p, s, run } = fresh(), b = house(g, s); begin(g, b, 'ghati'); run(31); begin(g, b, 'roads'); begin(g, b, 'muster'); run(20); const res = { ...p.res };
     g.kill(b); run(200);
-    ok('when the building falls, what was running stops and its cost comes back', !p.known.includes('roads') && !p.known.includes('muster') && p.res.wood === res.wood + 150 && p.res.stone === res.stone + 150 && p.res.food === res.food + 300 && p.res.iron === res.iron + 150);
+    ok('when the building falls, what was running stops and its cost comes back', !p.known.includes('roads') && !p.known.includes('muster') && p.res.wood === res.wood + 150 && p.res.stone === res.stone + 150 && p.res.food === res.food + STUDIES.muster.cost.food && p.res.iron === res.iron + STUDIES.muster.cost.iron);
     ok('what was finished stays', p.known.includes('ghati') && near(timeOf(p, 'roads'), 150 * 0.85));
     const free = []; for (let j = -9; j < 9; j++) for (let i = -9; i < 9; i++) if (g.canPlace(0, 'vidya', Math.round(s.x) + i, Math.round(s.y) + j)) free.push([Math.round(s.x) + i, Math.round(s.y) + j]);
     ok('a new one can be built, and only one', free.length && typeof g.placeBuilding(0, 'vidya', ...free[0]) === 'object' && /already/.test(g.placeBuilding(0, 'vidya', Math.round(s.x) - 6, Math.round(s.y) + 4)));

@@ -28,7 +28,7 @@ Build together: two villagers need half the time, and four villagers are four ti
 
 The Great Capital is the last improvement at the Royal Hall. You still need enough houses for everybody. A campaign battle has its own limit.
 
-**4. Train soldiers.** The Barracks trains foot soldiers, the Archery Yard archers, and the Stable horsemen. The Elephant Yard has war elephants and engines that break walls. Mix them, and keep some at home as guards.
+**4. Train soldiers.** The Barracks trains foot soldiers, the Archery Yard archers, and the Stable horsemen. From the Nagar Age on the Siege Yard builds engines that break walls. From the Kila Age on the Elephant Yard has war elephants, which break them too. What belongs to a later age stands dark in the menu, with the name of that age. Mix your soldiers, and keep some at home as guards.
 
 **5. Guard your town.** There are two towers, and they do different work.
 

@@ -15,7 +15,7 @@ export const IMPROVEMENTS = {
   strings: { name: 'Stronger Bow Strings', short: 'Arrows 15% harder', at: 'range', age: 2, cost: { food: 125, wood: 125 }, time: 45, does: 'Arrows of soldiers hit 15% harder', desc: 'Well twisted strings, for all soldiers who shoot arrows.' },
   stirrups: { name: 'Stirrups', short: 'Riders 15% harder', at: 'stable', age: 3, cost: { food: 200, iron: 125 }, time: 50, does: 'Horsemen strike 15% harder', desc: 'With his feet held, the rider puts his whole weight behind the blow.' },
   armour: { name: 'Elephant Armour', short: 'Elephants 15% tougher', at: 'elephantpen', age: 3, cost: { food: 250, iron: 150 }, time: 60, does: 'Elephants have 15% more health', desc: 'Plates on brow and trunk protect the elephants.' },
-  carriage: { name: 'Stronger Cannon Wheels', short: 'Cannon 10% farther', at: 'elephantpen', age: 4, cost: { wood: 200, iron: 200 }, time: 60, does: 'Cannon shoot 10% farther', desc: 'Strong wheels and a strong frame keep the cannon steady.' },
+  carriage: { name: 'Stronger Cannon Wheels', short: 'Cannon 10% farther', at: 'siegeyard', age: 4, cost: { wood: 200, iron: 200 }, time: 60, does: 'Cannon shoot 10% farther', desc: 'Strong wheels and a strong frame keep the cannon steady.' },
   // unseen: nobody can buy it before its pictures are there
   beam: { name: 'Falling Beam', short: 'Gates strike back', at: 'gate_x', age: 2, cost: { food: 50, wood: 150 }, time: 40, does: 'A beam falls on enemies at your gates, then it must be raised again', desc: 'The Arthashastra, an old book on statecraft, tells of it.' },
   waterengine: { name: 'Water Engine', short: 'Puts out fires', at: 'town', age: 2, cost: { wood: 150, iron: 75 }, time: 45, does: 'Fires in your buildings are put out when nobody attacks them', desc: 'The Arthashastra, an old book on statecraft, tells of it.' },
@@ -58,10 +58,11 @@ export function quench(game, b, dt) {
 }
 
 // What building b offers now: not in a battle of the campaign, not twice, and not while it is being made somewhere.
-export function offers(game, b) {
+// later: what the next age brings here, for the menu.
+export function offers(game, b, later = false) {
   if (game.mission || !b.built) return [];
   const p = game.players[b.owner], under = (k) => game.ents.some((e) => e.kind === 'building' && e.owner === b.owner && !e.dead && e.queue.some((q) => q.type === k));
-  return Object.keys(IMPROVEMENTS).filter((k) => !IMPROVEMENTS[k].unseen && !(IMPROVEMENTS[k].free && game.rules) && (IMPROVEMENTS[k].at === b.type || (IMPROVEMENTS[k].at === 'gate_x' && b.def.door)) && IMPROVEMENTS[k].age <= p.age && !has(p, k) && !under(k));
+  return Object.keys(IMPROVEMENTS).filter((k) => !IMPROVEMENTS[k].unseen && !(IMPROVEMENTS[k].free && game.rules) && (IMPROVEMENTS[k].at === b.type || (IMPROVEMENTS[k].at === 'gate_x' && b.def.door)) && (later ? IMPROVEMENTS[k].age === p.age + 1 : IMPROVEMENTS[k].age <= p.age) && !has(p, k) && !under(k));
 }
 // It is finished: from now on it holds for everybody of this side, also for those who are already there or stand inside a building.
 export function learn(game, owner, k) {

@@ -234,7 +234,7 @@ const app = {
   advise(g, dt) {
     if (g.mission || g.stats[0].advised || (this.look = (this.look || 0) + dt) < 1) return;
     this.hacked = hacking(g) ? (this.hacked || 0) + this.look : 0; this.look = 0;
-    if (this.hacked >= 10) { g.stats[0].advised = true; this.hacked = 0; this.ui.toast(`Elephants and engines break walls. The ${BUILDINGS.elephantpen.name} has them.`, '', 9000); }
+    if (this.hacked >= 10) { g.stats[0].advised = true; this.hacked = 0; const age = g.players[0].age; this.ui.toast(age < BUILDINGS.siegeyard.age ? `Swords are slow against walls. From the ${AGES[2].name} on a ${BUILDINGS.siegeyard.name} builds engines that break them.` : `${age < BUILDINGS.elephantpen.age ? 'Engines break walls. Build' : `Elephants and engines break walls. Build an ${BUILDINGS.elephantpen.name} or`} a ${BUILDINGS.siegeyard.name}.`, '', 9000); }
   },
   // One event that goes wrong is noted once in the console; all others and the rest of the picture go on, and it is never tried again.
   handleEvents() {

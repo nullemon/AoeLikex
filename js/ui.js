@@ -3,7 +3,7 @@ import { roam, roams } from './scout.js';
 import { stamped } from './fresh.js';
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
-import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, resWord, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
+import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, resWord, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, ageOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
 import { IMPROVEMENTS, offers, range } from './improve.js';
 import { STUDIES, ROWS, MOST, stateOf, running, begin, drop, timeOf, slits, plate } from './vidya.js';
 import { barred, taken } from './kingdoms.js';
@@ -18,7 +18,7 @@ import { navigable } from './dock.js';
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
 // Names on buttons have room for one line.
-const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta', 'Cart from Jinji': 'Cart', 'Load from Jalna': 'Loads', 'Load from Surat': 'Loads' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
+const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Siege Yard': 'Siege', 'Malik-e-Maidan': 'Malik', 'Maratha Light Horse': 'Maratha', 'Afghan Rider': 'Afghan', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta', 'Cart from Jinji': 'Cart', 'Load from Jalna': 'Loads', 'Load from Surat': 'Loads' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
 const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
 const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
@@ -33,7 +33,7 @@ export function roomText(g) {
   return `Your kingdom holds ${most} people, as many as there can be.`;
 }
 // The weapon a kind of soldier is known by, shown large on its button (pictures: tools/blender/arms.py). Villagers, carriers and carts have none.
-const ARMS = { spearman: 'spear', phalangite: 'spear', cholaguard: 'spear', kadambavasa: 'spear', matchlockman: 'gun', camelgun: 'gun', figueiredo: 'gun', trumpeter: '', rathamusala: '' };
+const ARMS = { spearman: 'spear', phalangite: 'spear', cholaguard: 'spear', kadambavasa: 'spear', matchlockman: 'gun', camelgun: 'gun', owncamelgun: 'gun', figueiredo: 'gun', trumpeter: '', rathamusala: '' };
 // The weapon of a kind of soldier. A king or lord has none: he is known by the umbrella over his button.
 export const armOf = (t) => { const d = UNITS[t]; if (!d || d.unarmed || d.hero) return ''; if (t in ARMS) return ARMS[t]; const far = d.range > 1.5; return { inf: 'sword', archer: 'bow', cav: far ? 'bow' : 'lance', chariot: 'bow', elephant: far ? 'bow' : 'goad', gun: 'cannon' }[d.cls] || ''; };
 const armTag = (t) => { const a = armOf(t); return a ? `<i class="arm" style="background-image:url(${stamped(`assets/ui/w_${a}.png`)})"></i>` : ''; };
@@ -182,11 +182,13 @@ export class UI {
     const app = this.app, g = app.game, inp = app.input;
     const sel = inp.selectedEnts();
     if (act === 'build') {
-      const age = g.players[0].age, miss = g.missing(0, g.costFor(0, arg)), gone = barred(g, 0, arg);
+      const age = g.players[0].age, miss = g.missing(0, g.costFor(0, arg)), gone = barred(g, 0, arg), from = ageOf(BUILDINGS[arg], g.mission);
+      if (from > age) { this.toast(`${nameOf(arg, age)}: opens in the ${AGES[from].name}`); app.audio.play('error'); return; }
       if (gone) { this.toast(gone); app.audio.play('error'); return; }
       if (miss) { this.toast(this.lack(g.costFor(0, arg), nameOf(arg, age))); app.audio.play('error'); return; }
       inp.startPlacing(arg);
     } else if (act === 'train') {
+      const from = g.mission ? 0 : (UNITS[arg] || IMPROVEMENTS[arg] || {}).age; if (from > g.players[0].age) { this.toast(`${queued(arg).name}: opens in the ${AGES[from].name}`); app.audio.play('error'); return; }
       const blds = sel.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && (g.trains(b).includes(arg) || (b.type === 'town' && arg.startsWith('age')) || offers(g, b).includes(arg)));
       if (!blds.length) return;
       blds.sort((a, b) => a.queue.length - b.queue.length);
@@ -349,8 +351,9 @@ export class UI {
   improvements(g, b, btns) {
     for (const k of offers(g, b)) {
       const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
-      btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}</b></button>`);
+      btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}${costTag(m.cost, g.players[0].res)}</b></button>`);
     }
+    for (const k of offers(g, b, true)) { const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). Opens in the ${AGES[m.age].name}. ${m.does}.`); btns.push(`<button class="cmd gain poor shut" type="button" aria-disabled="true" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}<em class="lock">${AGES[m.age].name}</em>${costTag(m.cost, g.players[0].res)}</b></button>`); }
   }
   // The board of studies of the Vidyapitha b (null: shut): a strip of carved stone above the bar, one column for each subject. Each study is a stone tile with its picture and its name beside it.
   // Its tile is lit while it is studied, with a strip that fills; a small inlaid mark when it is known; dim while it waits for an age or for another study (pointing at it says why).
@@ -415,11 +418,11 @@ export class UI {
     const ico = (name) => `<img src="${stamped('assets/ui/' + (/^(food|wood|stone|iron)$/.test(name) ? `g_${name}_l.webp` : name === 'dismiss' ? 'g_dismiss.webp' : `i_${name}.png`))}" alt="">`;
     // ---- command buttons
     const btns = [], vals = {};
-    const btn = (act, arg, img, label, hint, cls = '', cost = null) =>
-      btns.push(`<button class="cmd ${cls}${cost && !UNITS[arg] && Object.keys(cost).length > 2 ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}" type="button" data-act="${act}" data-arg="${arg || ''}" data-name="${esc(label)}" data-hint="${esc(hint)}" aria-label="${esc(hint.startsWith(label) ? hint : label + '. ' + hint)}">` +
-        img + `<span>${esc(cost && Object.keys(cost).length < 3 ? brief(label) : label)}${cost ? costTag(cost, g.players[0].res) : ''}</span></button>`);
+    const btn = (act, arg, img, label, hint, cls = '', cost = null, lock = '') =>
+      btns.push(`<button class="cmd ${cls}${cost && (AGES[arg.slice(3)] || cost.food > 999) ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}"${lock ? ' aria-disabled="true"' : ''} type="button" data-act="${act}" data-arg="${arg || ''}" data-name="${esc(label)}" data-hint="${esc(hint)}" aria-label="${esc(hint.startsWith(label) ? hint : label + '. ' + hint)}">` +
+        img + `<span>${esc(cost && !AGES[arg.slice(3)] ? brief(label) : label)}${lock ? `<em class="lock">${lock}</em>` : ''}${cost ? costTag(cost, g.players[0].res) : ''}</span></button>`);
     let hint = ''; const roomy = innerWidth > 900 && innerHeight > 520; // the kinds have their panel on the left
-    const age = g.players[0].age;
+    const age = g.players[0].age, all = innerWidth > 1500 && innerHeight > 520, soon = (d) => { const a = ageOf(d, g.mission); return a > age && (all || a === age + 1) ? AGES[a].name : ''; }; // soon: the name of the age it waits for; a narrow bar has room for what the next age brings only
     if (v.placing) {
       const pl = v.placing, name = nameOf(pl.type, age), touch = matchMedia('(pointer: coarse)').matches;
       if (pl.plan) {
@@ -437,10 +440,10 @@ export class UI {
         const homeless = !g.mission && !g.active.some((e) => e.type === 'town' && e.owner === 0 && !e.dead); // his hall has fallen: a new one stands first
         for (const t of homeless ? ['town', ...BUILD_MENU.filter((k) => k !== 'town')] : BUILD_MENU) {
           const d = BUILDINGS[t], name = nameOf(t, age), cost = g.costFor(0, t);
-          if ((g.mission && g.mission.builds && !g.mission.builds.includes(t)) || (d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (d.wharf && !navigable(g)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) continue;
+          if ((g.mission && g.mission.builds && !g.mission.builds.includes(t)) || (ageOf(d, g.mission) > age && (g.mission || !soon(d))) || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (d.wharf && !navigable(g)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) continue;
           const gone = taken(g, 0, t); // it cannot be built now: the button says why
           if (gone) { btns.push(`<button class="cmd wide poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${broad(t, age)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
-          btn('build', t, Object.keys(cost).length > 2 ? broad(t, age) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${d.desc}`, g.canAfford(0, cost) ? '' : 'poor', cost);
+          const shut = soon(d); btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, shut ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor', cost, shut);
         }
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
       }
@@ -470,14 +473,15 @@ export class UI {
       btn('delete', '', ico('dismiss'), 'Dismiss', 'Remove the selected units (Delete)', 'plate danger');
     } else if (mine && first.kind === 'building') {
       if (first.built && first.def.trains) {
-        for (const t of g.trains(first)) {
-          const d = UNITS[t];
-          btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${d.desc}`, g.canAfford(0, d.cost) ? '' : 'poor', d.cost);
+        const can = g.trains(first), later = g.shut(first).filter((t) => soon(UNITS[t])), rank = first.def.trains;
+        for (const t of later.length ? [...can, ...later].sort((a, b) => ageOf(UNITS[a]) - ageOf(UNITS[b]) || rank.indexOf(a) - rank.indexOf(b)) : can) {
+          const d = UNITS[t], shut = later.includes(t) ? soon(d) : '';
+          btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, shut ? 'poor shut' : g.canAfford(0, d.cost) ? '' : 'poor', d.cost, shut);
         }
         const next = g.players[0].age + 1, a = next <= g.lastAge && AGES[next];
         if (first.type === 'town' && a && !g.advancing(0)) {
           const ready = g.readyToAdvance(0);
-          btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
+          btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? (g.mission && a.then) || a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
         }
         this.improvements(g, first, btns);
         hint = first.def.wharf ? 'Point at the water to set where new boats go: a shoal, and they fish there.' : 'Point at the map to set where new units gather.';

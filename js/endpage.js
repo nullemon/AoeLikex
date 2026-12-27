@@ -13,7 +13,7 @@ const only = (o, want) => Object.fromEntries(Object.entries(o).filter(([k]) => U
 const men = (o) => sum(only(o, true)), folk = (o) => sum(only(o, false));
 
 // Under one picture stands everybody who fights with the same arms.
-const SPEAR = ['spearman', 'cholaguard', 'phalangite'], GUNS = ['matchlockman', 'camelgun'], ARMS = { inf: 'Swords', archer: 'Archers', cav: 'Horsemen', chariot: 'Chariots', elephant: 'Elephants', gun: 'Siege arms' };
+const SPEAR = ['spearman', 'cholaguard', 'phalangite'], GUNS = ['matchlockman', 'camelgun', 'owncamelgun'], ARMS = { inf: 'Swords', archer: 'Archers', cav: 'Horsemen', chariot: 'Chariots', elephant: 'Elephants', gun: 'Siege arms' };
 const arm = (type) => (SPEAR.includes(type) ? ['spear', 'Spears'] : GUNS.includes(type) ? ['match', 'Muskets'] : [UNITS[type].cls, ARMS[UNITS[type].cls] || UNITS[type].name]);
 // One plain line: which side was the stronger one at the end, and since when. Nothing when nobody was.
 export function stronger(names, lines, step, from, time) {

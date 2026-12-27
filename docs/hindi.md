@@ -151,6 +151,7 @@ All texts of the game in simple Hindi (Devanagari), for the people who build it 
 | Stable | अस्तबल |  |
 | Trains horsemen and war chariots. | घुड़सवार और युद्ध रथ तैयार करता है। |  |
 | Elephant Yard | हाथीशाला |  |
+| Siege Yard | यंत्रशाला |  |
 | Trains war elephants; later its beasts and drivers also bring up the guns. | युद्ध हाथी तैयार करती है। आगे चलकर यही जानवर और महावत तोपें भी लाते हैं। |  |
 | Market | बाज़ार |  |
 | Village Market | गाँव का हाट |  |

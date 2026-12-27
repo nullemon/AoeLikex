@@ -22,25 +22,25 @@ export const STUDIES = {
   ranks: { name: 'Closed Ranks', row: 'bow', age: 2, cost: { food: 150, iron: 100 }, time: 60, short: 'Foot armour +1', does: 'Foot soldiers take 1 less from every blow', desc: 'Shield beside shield, in the arrays the old books of war describe.' },
   volley: { name: 'Matchlock Drill', row: 'bow', age: 4, cost: { food: 200, iron: 200 }, time: 75, short: 'Matchlocks 15% quicker', does: 'Matchlock men load 15% faster', desc: 'Powder, ball and match, always in the same order.' },
 
-  physician: { name: 'Village Physician', row: 'heal', age: 1, cost: { food: 100 }, time: 30, short: 'Villagers +10 health', does: 'Villagers have 10 more health', desc: 'Somebody in the village knows herbs and how to set a bone.' },
-  surgeons: { name: 'Field Surgeons', row: 'heal', age: 2, cost: { food: 200, iron: 75 }, time: 75, short: 'Rest heals anywhere', does: 'Wounded soldiers who rest away from the fight get well anywhere, not only beside the Royal Hall', desc: 'Surgeons follow the army with knives, needles and clean cloth.' },
-  herbs: { name: 'Healing Herbs', row: 'heal', age: 3, needs: 'surgeons', cost: { food: 250, wood: 100 }, time: 90, short: 'Healing twice as fast', does: 'Resting soldiers get well twice as fast', desc: 'A garden of healing plants, and a book that tells which helps against what.' },
+  physician: { name: 'Village Physician', row: 'heal', age: 2, cost: { food: 100 }, time: 30, short: 'Villagers +10 health', does: 'Villagers have 10 more health', desc: 'Somebody in the village knows herbs and how to set a bone.' },
+  surgeons: { name: 'Field Surgeons', row: 'heal', age: 3, cost: { food: 250, iron: 75 }, time: 75, short: 'Rest heals anywhere', does: 'Wounded soldiers who rest away from the fight get well anywhere, not only beside the Royal Hall', desc: 'Surgeons follow the army with knives, needles and clean cloth.' },
+  herbs: { name: 'Healing Herbs', row: 'heal', age: 4, needs: 'surgeons', cost: { food: 350, wood: 150 }, time: 90, short: 'Healing twice as fast', does: 'Resting soldiers get well twice as fast', desc: 'A garden of healing plants, and a book that tells which helps against what.' },
   horsecare: { name: 'Horse Care', row: 'heal', age: 2, cost: { food: 175, wood: 75 }, time: 50, short: 'Horses 10% tougher', does: 'Horsemen and chariots have 10% more health', desc: 'Good fodder, clean stalls and a healer for the horses.' },
   elephantcare: { name: 'Elephant Care', row: 'heal', age: 3, cost: { food: 250, wood: 100 }, time: 60, short: 'Elephants 10% faster', does: 'Elephants walk 10% faster', desc: 'Well fed, bathed every day and rested, an elephant walks out willingly.' },
 
-  drums: { name: 'Signal Drums', row: 'state', age: 1, cost: { wood: 100 }, time: 30, short: 'Towers see +3 tiles', does: 'Towers, watchtowers and the Royal Hall see 3 tiles farther', desc: 'Drum by day and fire by night carry word from post to post.' },
+  drums: { name: 'Signal Drums', row: 'state', age: 2, cost: { wood: 100 }, time: 30, short: 'Towers see +3 tiles', does: 'Towers, watchtowers and the Royal Hall see 3 tiles farther', desc: 'Drum by day and fire by night carry word from post to post.' },
   scouts: { name: 'Scouts', row: 'state', age: 2, cost: { food: 100, iron: 50 }, time: 45, short: 'Riders see +3 tiles', does: 'Horsemen see 3 tiles farther', desc: 'Riders who are taught to look, count and bring word.' },
   measures: { name: 'Weights & Measures', row: 'state', age: 2, cost: { wood: 100, iron: 50 }, time: 45, short: 'Market fee 5 less', does: 'The dealers of the market keep 5 in a hundred less', desc: 'An overseer checks every weight and every measure.' },
-  muster: { name: 'War Office', row: 'state', age: 3, cost: { food: 300, iron: 150 }, time: 120, short: 'Soldiers 15% sooner', does: 'Soldiers are trained 15% faster', desc: 'Lists of men, horses, elephants and stores, kept by boards of officers.' },
+  muster: { name: 'War Office', row: 'state', age: 4, cost: { food: 350, iron: 200 }, time: 120, short: 'Soldiers 15% sooner', does: 'Soldiers are trained 15% faster', desc: 'Lists of men, horses, elephants and stores, kept by boards of officers.' },
   roads: { name: 'Royal Roads', row: 'state', age: 3, cost: { wood: 150, stone: 150 }, time: 150, short: 'On foot 12% faster', does: 'Villagers and soldiers on foot walk 12% faster', desc: 'Levelled roads with wells, shade trees and stones that tell the distance.' },
 
-  ghati: { name: 'Water Clock', row: 'stars', age: 1, cost: { wood: 75, stone: 25 }, time: 30, short: 'Studies 15% sooner', does: 'Studies take 15% less time', desc: 'A copper bowl with a small hole sinks in a basin and measures the hours.' },
+  ghati: { name: 'Water Clock', row: 'stars', age: 2, cost: { wood: 75, stone: 25 }, time: 30, short: 'Studies 15% sooner', does: 'Studies take 15% less time', desc: 'A copper bowl with a small hole sinks in a basin and measures the hours.' },
   geometry: { name: "Builders' Geometry", row: 'stars', age: 2, cost: { food: 100, stone: 50 }, time: 60, short: 'Building 25% faster', does: 'Villagers build 25% faster', desc: 'Cord, peg and reckoning: a true corner at the first try.' },
   calendar: { name: 'Season Calendar', row: 'stars', age: 2, cost: { food: 100, wood: 75 }, time: 45, short: 'Fields 15% faster', does: 'Fields are harvested 15% faster', desc: 'Sun and stars tell when the rains come and when to sow.' },
   siege: { name: 'Siege Reckoning', row: 'stars', age: 3, cost: { wood: 200, iron: 150 }, time: 90, short: 'Engines 15% harder', does: 'Stone throwers and cannon hit buildings 15% harder', desc: 'How far, how high, how heavy: reckoned before the shot.' },
 
-  fort: { name: 'Fortification', row: 'craft', age: 2, cost: { wood: 100, stone: 150 }, time: 75, short: 'Walls 20% stronger', does: 'Walls, gates and towers are 20% stronger', desc: 'Deep footings, sloped faces, and no wood where fire can reach it.' },
-  slits: { name: 'Arrow Slits', row: 'craft', age: 3, needs: 'fort', cost: { stone: 200, iron: 100 }, time: 90, short: 'Towers +1 tile', does: 'Towers and the Royal Hall shoot 1 tile farther', desc: 'Narrow openings high in the wall, wide inside.' },
+  fort: { name: 'Fortification', row: 'craft', age: 3, cost: { wood: 150, stone: 200 }, time: 75, short: 'Walls 20% stronger', does: 'Walls, gates and towers are 20% stronger', desc: 'Deep footings, sloped faces, and no wood where fire can reach it.' },
+  slits: { name: 'Arrow Slits', row: 'craft', age: 4, needs: 'fort', cost: { stone: 250, iron: 150 }, time: 90, short: 'Towers +1 tile', does: 'Towers and the Royal Hall shoot 1 tile farther', desc: 'Narrow openings high in the wall, wide inside.' },
   mail: { name: 'Mail and Plate', row: 'craft', age: 4, cost: { food: 250, iron: 250 }, time: 100, short: 'Rider armour +1', does: 'Horsemen take 1 less from every blow', desc: 'Coats of rings with plates of steel over breast and back.' },
   founding: { name: 'Gun Founding', row: 'craft', age: 4, cost: { wood: 150, iron: 250 }, time: 100, short: 'Guns 10% harder', does: 'Matchlocks and cannon hit 10% harder', desc: 'Barrels cast and bored true, powder mixed by measure.' },
 };
@@ -61,7 +61,7 @@ export const powderForce = (p, d) => (powder(d) && knows(p, 'founding') ? 1.1 : 
 export const breach = (p, d) => (d.cls === 'gun' && d.projectile && knows(p, 'siege') ? 1.15 : 1); // against buildings
 export const vigour = (p, d) => (d.cls === 'villager' && knows(p, 'physician') ? (d.hp + 10) / d.hp : (d.cls === 'cav' || d.cls === 'chariot') && knows(p, 'horsecare') ? 1.1 : 1); // health
 export const stride = (p, d) => (d.cls === 'elephant' && knows(p, 'elephantcare') ? 1.1 : walks(d) && knows(p, 'roads') ? 1.12 : 1);
-export const reload = (p, d) => (d.projectile === 'ball' && d.cls === 'archer' && knows(p, 'volley') ? 0.85 : 1); // of the pause between two shots
+export const reload = (p, d) => (d.projectile === 'ball' && d.cls === 'archer' && !d.camel && knows(p, 'volley') ? 0.85 : 1); // of the pause between two shots
 export const drill = (p) => (knows(p, 'muster') ? 1.15 : 1); // how fast soldiers are trained
 export const raise = (p) => (knows(p, 'geometry') ? 1.25 : 1); // how fast a building rises
 export const reap = (p) => (knows(p, 'calendar') ? 1.15 : 1); // on a field
