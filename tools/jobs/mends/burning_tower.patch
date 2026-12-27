@@ -1,0 +1,137 @@
+diff --git a/js/game.js b/js/game.js
+index 9c775af5..792a4ea7 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -22,7 +22,7 @@ import * as room from './room.js';
+ 
+ const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
+ const CELL = 3; // spatial hash cell size in tiles
+-const QUEUE_MAX = 8;
++const QUEUE_MAX = 8, FIRE = 1 / 3, MENDED = 0.5; // below this part of its strength a tower is left by its archers, above that they go up again
+ const SOLID = new Set(['well', 'cart', 'pillar', 'pavilion_g']); // the sights of js/flora.js that stand in the way
+ 
+ // which tree pictures a forest is made of: sal (0, 4), neem (9), ashoka (13), palmyra palm (2), mango (3). Never banyan, pipal or khejri: nobody cuts those (js/flora.js, sacred)
+@@ -479,7 +479,7 @@ export class Game {
+   shelterFor(u, going = null, far = 1e9) {
+     let best = null, bd = 1e9;
+     for (const b of this.active) {
+-      if (b.owner !== u.owner || b.def.boat || !this.shelters(b) || (b.guests ? b.guests.length : 0) + ((going && going.get(b.id)) || 0) >= b.def.room) continue;
++      if (b.owner !== u.owner || b.def.boat || b.quit !== undefined || !this.shelters(b) || (b.guests ? b.guests.length : 0) + ((going && going.get(b.id)) || 0) >= b.def.room) continue;
+       const d = this.dist(u, b); if (d < far && d + (b.def.atk ? 0 : 4) < bd) { bd = d + (b.def.atk ? 0 : 4); best = b; }
+     }
+     return best;
+@@ -493,7 +493,7 @@ export class Game {
+       const at = this.walksIn(u) && (b || this.shelterFor(u, going)); if (!at) continue;
+       going.set(at.id, (going.get(at.id) || 0) + 1); n++;
+       let was = bell ? u.order : null; if (was && !['gather', 'return', 'build'].includes(was.t)) was = null;
+-      u.order = { t: 'enter', id: at.id, then: was }; if (bell) u.order.bell = 1; u.path = null;
++      u.order = { t: 'enter', id: at.id, then: was }; if (bell) u.order.bell = 1; if (b) u.order.dare = 1; u.path = null;
+     }
+     return n;
+   }
+@@ -541,6 +541,7 @@ export class Game {
+   doEnter(u, o, dt) {
+     const b = this.byId.get(o.id);
+     if (!b || !this.shelters(b) || b.owner !== u.owner) { u.order = o.then || null; u.path = null; return; }
++    if (b.quit !== undefined && !o.dare) { const c = this.shelterFor(u, null, 25); u.path = null; if (c) o.id = c.id; else u.order = o.then || null; return; } // it burns: only who was sent to this very tower goes in
+     if ((b.guests ? b.guests.length : 0) >= b.def.room) { // full: the next one, or he waits beside it
+       const c = this.shelterFor(u, null, 25); u.path = null;
+       if (c) { o.id = c.id; return; }
+@@ -557,6 +558,16 @@ export class Game {
+     u.housed = true; u.order = null; u.path = null; u.swing = null; if (o.then) u.then = o.then; if (o.bell) u.bell = 1;
+     (b.guests = b.guests || []).push(u);
+   }
++  // A tower that burns badly is left by its own archers and by whoever is inside. They go up again once it is mended to half. Who is sent in after that by the player's own order stays, and shoots.
++  leaveFire(b) {
++    const part = b.hp / b.maxHp;
++    if (b.quit === undefined ? part >= FIRE : part <= MENDED) return;
++    if (b.quit !== undefined) { delete b.quit; return; }
++    b.quit = this.time; if (b.guests && b.guests.length) this.cmdOut(b);
++    if (b.owner === 0 && !(this.time < this.fireSaid)) { this.fireSaid = this.time + 150; this.events.push({ type: 'say', text: 'The archers come down from the burning tower. Mend it, and they go up again.', x: b.x, y: b.y }); }
++  }
++  // How many shoot from this building now.
++  bows(b) { return (b.quit === undefined ? volleyOf(b.type, this.players[b.owner].age) : 0) + this.aid(b); }
+   // How many more arrows those inside add: one for each archer, one for every three others.
+   aid(b) {
+     if (!b.guests || !b.guests.length) return 0;
+@@ -1127,6 +1138,7 @@ export class Game {
+     if (b.def.sacred) { this.guard(b, dt); return; }
+     if (!this.mission) { if (b.def.door) beam(this, b); else quench(this, b, dt); }
+     if (b.guests) for (const u of b.guests) if (u.hp < u.maxHp) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt);
++    if (b.type === 'tower') this.leaveFire(b);
+     if (b.queue.length) {
+       const q = b.queue[0], def = queued(q.type), p = this.players[b.owner];
+       if (q.t < def.time) q.t += UNITS[q.type] && q.type !== 'villager' ? dt * drill(p) : dt;
+@@ -1143,7 +1155,7 @@ export class Game {
+     else if (b.def.atk) {
+       b.cooldown -= dt;
+       if (b.cooldown <= 0) {
+-        const age = this.players[b.owner].age, far = reachOf(b.type, age) + slits(this.players[b.owner], b.type) + b.size / 2, n = volleyOf(b.type, age) + this.aid(b), foes = this.foesOf(b, far, n);
++        const age = this.players[b.owner].age, far = reachOf(b.type, age) + slits(this.players[b.owner], b.type) + b.size / 2, n = this.bows(b), foes = n ? this.foesOf(b, far, n) : [];
+         if (foes.length) {
+           foes.forEach((t, k) => this.shoot(b, t, b.def, k * 0.16, k));
+           b.cooldown = b.def.cooldown;
+diff --git a/js/towermen.js b/js/towermen.js
+index f80319b3..081f5753 100644
+--- a/js/towermen.js
++++ b/js/towermen.js
+@@ -57,7 +57,8 @@ export class TowerMen {
+   draw(R, ctx, game, e, f) {
+     const age = this.ageOf(e), m = this.m && this.m.ages[age];
+     if (!m || !f || !game) return;
+-    const n = Math.min(m.stand.length, volleyOf(e.type, game.players[e.owner].age)), s = this.watch(game, e, n), bad = f.file ? 0 : this.harm(e);
++    const all = volleyOf(e.type, game.players[e.owner].age), down = e.quit === undefined ? 0 : Math.floor((game.time - e.quit) / 0.7), n = Math.min(m.stand.length, Math.max(all - down, game.bows(e))); if (n < 1) return; // one after the other they come down from a tower that burns badly
++    const s = this.watch(game, e, n), bad = f.file ? 0 : this.harm(e);
+     for (const k of m.order) {
+       if (k >= n || (bad === 2 && GONE[age] === k)) continue;
+       R.blit(ctx, this.man(e.owner, age, bad, k, s.dir[k] * m.count + this.pose(game, e, k, s.near)), e.sx, e.sy);
+diff --git a/js/ui.js b/js/ui.js
+index 59479e2f..39387b31 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -543,13 +543,13 @@ export class UI {
+       if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of > 0 ? `Follows ${PLAYERS[e.of].name}` : 'Stray');
+       else if (e.kind === 'node') html += stat('left', `${Math.ceil(e.amount)} ${(RES_LABEL[e.res] || e.res).toLowerCase()} left`);
+       else {
+-        const more = bld && e.owner === 0 ? g.aid(e) : 0;
++        const more = bld && e.owner === 0 ? g.aid(e) - (e.quit === undefined ? 0 : volleyOf(e.type, its)) : 0; // a burning tower has been left by its own archers
+         now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
+         html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` ; // armour of a building that strikes nobody, and who is inside, stand beside its health: a line less, so that its description has room
+         const digits = `${Math.ceil(e.hp)} / ${e.maxHp}`, inside = e.owner === 0 && d.room && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '', beside = foe ? '' : inside || (bld && !d.atk && d.armor && !d.sacred ? num('Armour', armorOf(e.type, its)) : '');
+         if (beside) now.health = digits;
+         if (!foe) html += beside ? `<div class="side nums"><div class="stat health"><span data-v="health"></span><span class="word"> health</span></div>${beside}</div>` : stat('health', digits + ' health');
+-        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : range(g.players[e.owner], d)) : '') + `</div>`;
++        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk && (!bld || g.bows(e)) ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : range(g.players[e.owner], d)) : '') + `</div>`;
+         if (e.kind === 'unit') {
+           if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${resWord(e.carry.res)}`);
+         } else if (!e.built) { const n = e.owner === 0 ? g.workers(e) : 0; html += stat('extra', n ? `Built in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}` : e.owner === 0 ? `${Math.floor(e.progress * 100)}% built. No worker.` : `Being built: ${Math.floor(e.progress * 100)}%`); }
+diff --git a/tools/tests/burning_tower.mjs b/tools/tests/burning_tower.mjs
+new file mode 100644
+index 00000000..d69754c4
+--- /dev/null
++++ b/tools/tests/burning_tower.mjs
+@@ -0,0 +1,24 @@
++// A tower that burns badly is left by its archers and by whoever is inside, is silent until it is mended to half, and takes in whoever is sent in by the player's own order.
++//   node tools/tests/burning_tower.mjs
++import { Game } from '../../js/game.js';
++import { freeze, thaw } from '../../js/save.js';
++
++let bad = 0; const ok = (what, v, more = '') => { if (!v) bad++; console.log(`${v ? '  ok  ' : '  BAD '} ${what}${v || more === '' ? '' : ': ' + more}`); };
++const begin = () => {
++  const g = new Game({ seed: 5, size: 161, place: 'ganges', age: 2 }), h = g.map.starts[0]; let at = null;
++  for (let r = 7; r < 16 && !at; r++) for (let a = 0; a < 32 && !at; a++) { const x = Math.round(h.x + Math.cos(a / 5) * r), y = Math.round(h.y + Math.sin(a / 5) * r); if (g.map.areaFree(x - 3, y - 3, 8)) at = [x, y]; }
++  const b = g.addBuilding('tower', 0, at[0], at[1], true), men = [0, 1, 2, 3].map((k) => g.addUnit(k < 2 ? 'archer' : 'villager', 0, b.x + 2 + k * 0.4, b.y + 1.6)); return { g, b, men };
++};
++let words = 0, shots = 0; const run = (g, s, b) => { shots = 0; const from = g.shoot; g.shoot = (e, ...q) => { if (e.id === b.id) shots++; return from.call(g, e, ...q); }; for (let k = 0; k < s * 30; k++) { g.tick(1 / 30); for (const e of g.events) if (e.type === 'say' && /burning tower/.test(e.text)) words++; g.events.length = 0; } delete g.shoot; };
++const foe = (g, b) => { const u = g.addUnit('spearman', 1, b.x - 3.5, b.y - 1); u.hp = u.maxHp = 1e6; u.fake = 1; return u; }, still = (g, u, b) => { u.order = null; u.path = null; u.x = b.x - 3.5; u.y = b.y - 1; };
++
++let { g, b, men } = begin(); g.cmdEnter(men, b); run(g, 12, b); ok('four go into the whole tower', (b.guests || []).length === 4, (b.guests || []).length);
++const u = foe(g, b); run(g, 6, b); ok('it shoots', shots > 0); still(g, u, b);
++b.hp = b.maxHp * 0.36; run(g, 1, b); ok('a little fire: they stay', b.guests.length === 4 && b.quit === undefined);
++b.hp = b.maxHp * 0.3; run(g, 1, b); ok('it burns badly: all four are outside and alive', b.guests.length === 0 && men.every((m) => !m.dead && g.byId.get(m.id) === m)); ok('one word about it', words === 1, words);
++b.hp = b.maxHp * 0.3; run(g, 6, b); ok('it is silent', shots === 0, shots);
++const free = g.addUnit('villager', 0, b.x + 3, b.y + 2); g.ring(0); run(g, 0.2, b); ok('the bell sends nobody into it', !g.active.some((e) => e.order && e.order.t === 'enter' && e.order.id === b.id)); g.allClear(0); run(g, 1, b);
++b.hp = b.maxHp * 0.3; g.cmdEnter(men.slice(0, 2), b); run(g, 12, b); ok('the player\'s own order leads in again', b.guests.length === 2, b.guests.length); b.hp = b.maxHp * 0.3; still(g, u, b); run(g, 8, b); ok('and they stay and shoot', b.guests.length === 2 && shots > 0, `${b.guests.length} inside, ${shots} shots`);
++const g2 = thaw(freeze(g, null)).game, b2 = g2.ents.find((e) => e.id === b.id); b2.hp = b2.maxHp * 0.3; run(g2, 2, b2); ok('the same after loading', b2.quit !== undefined && b2.guests.length === 2);
++g.cmdOut(b); b.hp = b.maxHp * 0.45; run(g, 1, b); ok('half mended is not enough', b.quit !== undefined); b.hp = b.maxHp * 0.55; still(g, u, b); run(g, 6, b); ok('mended: its archers are up again and shoot', b.quit === undefined && shots > 0, shots);
++console.log(bad ? `${bad} faults` : 'all well'); process.exit(bad ? 1 : 0);
