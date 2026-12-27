@@ -121,12 +121,14 @@ const app = {
     if (town) this.renderer.centerOn(town.x, town.y);
     if (town && choose && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
   },
-  nextIdle() {
+  nextIdle(all) { // all, or a second press soon after the first: everybody without work
     const idle = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type === 'villager' && !e.order && !e.dead);
     if (!idle.length) { this.ui.toast('No idle villagers'); return; }
-    const u = idle[this.idleIndex++ % idle.length];
+    const now = performance.now(), again = !all && now - (this.idleAt || -1e9) < 2500; this.idleAt = again ? -1e9 : now;
+    if ((all || again) && idle.length > 1) { this.input.setSelection(idle); this.ui.toast(`All ${idle.length} idle villagers are chosen`); return; }
+    const u = idle[this.idleIndex++ % idle.length], R = this.renderer, [x, y] = R.project(u.x, u.y);
     this.input.setSelection([u]);
-    this.renderer.centerOn(u.x, u.y);
+    if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
   },
   selectArmy() {
     const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
@@ -146,7 +148,7 @@ const app = {
     if (!n) return;
     if (!this.sure || this.sure.key !== key || now - this.sure.t > 5000) {
       this.sure = { key, t: now }; for (const e of all) if (e.kind === 'building') this.sprites.fall(e);
-      this.ui.toast(all[0].kind === 'unit' ? `Send away ${n > 1 ? `these ${n} people` : 'this one'} for good? Press again.` : 'Tear it down? Press again.', 'bad', 5000);
+      this.ui.toast(all[0].kind === 'unit' ? `Send away ${n > 1 ? `these ${n} people` : 'this one'} for good? Press again.` : 'Tear it down? Press again.', 'bad', 5000, null, true);
       return;
     }
     if (now - this.sure.t < 300) return; // a double click is one press
@@ -333,7 +335,7 @@ const app = {
       if (g.over && !this.ended) { this.ended = true; this.finish(); }
     }
     this.input.update(dt);
-    this.ui.update(dt); this.leaders.update(g, dt);
+    this.ui.update(dt); this.leaders.update(g, dt); this.tidings.rest(this);
     this.renderer.draw(g, this.view, this.paused ? 1 : this.acc / STEP, dt);
   },
 };

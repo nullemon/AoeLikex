@@ -3,10 +3,11 @@ import { Game } from '../../js/game.js'; import { summon } from '../../js/campai
 let bad = 0; const ok = (what, yes, more = '') => { console.log((yes ? 'ok   ' : 'BAD  ') + what + (more ? '  (' + more + ')' : '')); if (!yes) bad++; };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), run = (g, s, each) => { for (let i = 0; i < s * 20 && !g.over; i++) { g.tick(1 / 20); if (each) each(g); g.events.length = 0; } };
 const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && e.owner === o && !e.dead);
+const begun = (g) => { if (g.task.village && g.task.village.t0 === null) g.mission.act(g, 'village'); return g; }; // the village is built, the battle begins
 const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
 
 { // 1. Haldighati: Man Singh, led out of the fight by his guard, does not stand among the Maharana's men, and the panel says where he is
-  await summon('haldighati'); const g = new Game({ seed: 3, difficulty: 'standard', mission: 'haldighati' }); run(g, 6);
+  await summon('haldighati'); const g = begun(new Game({ seed: 3, difficulty: 'standard', mission: 'haldighati' })); run(g, 6);
   const man = men(g, 1).find((u) => u.type === 'mansingh'), camp = { x: man.x, y: man.y }; man.hp = man.maxHp * 0.5; run(g, 3);
   ok('Haldighati: pressed before the last act, Man Singh is led away', man.fled && man.away); ok('Haldighati: the panel says so', /led Man Singh away/.test(lines(g)), lines(g));
   const mine = men(g, 0).filter((u) => !u.def.hero).slice(0, 8); for (const [k, u] of mine.entries()) { u.x = u.px = camp.x + 1 + (k % 4); u.y = u.py = camp.y + 2 + (k >> 2); u.order = null; u.path = null; }
@@ -16,10 +17,10 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
   ok('Haldighati: he does not stand in the middle of our men', near < all * 0.1, `beside our men ${Math.round(100 * near / Math.max(1, all))} % of the time, ${Math.round(far(man, camp))} steps from his camp`);
 }
 { // 2 and 3. Purandar: the bends fill and can be seen; an order to attack a tent burns it
-  await summon('purandar'); let g = new Game({ seed: 3, difficulty: 'standard', mission: 'purandar' }); const most = [0, 0, 0], when = [0, 0, 0]; let seen = 0;
+  await summon('purandar'); let g = begun(new Game({ seed: 3, difficulty: 'standard', mission: 'purandar' })); const most = [0, 0, 0], when = [0, 0, 0]; let seen = 0;
   run(g, 230, () => { const r = g.mission.rings(g); seen = Math.max(seen, r.length); r.forEach((q, k) => { const n = men(g, 1).filter((u) => !u.fled && far(u, q) < q.r).length; if (n > most[k]) { most[k] = n; when[k] = Math.round(g.time); } }); });
   ok('Purandar: each heap shows the ring of its bend', seen === 3); ok('Purandar: the first attack fills every bend', most.every((n) => n >= 8), most.map((n, k) => `${n} men at ${when[k]} s`).join(', '));
-  const tile = (q) => g.players[0].visible[Math.floor(q.y) * g.map.size + Math.floor(q.x)] === 1; g = new Game({ seed: 3, difficulty: 'standard', mission: 'purandar' }); run(g, 5);
+  const tile = (q) => g.players[0].visible[Math.floor(q.y) * g.map.size + Math.floor(q.x)] === 1; g = begun(new Game({ seed: 3, difficulty: 'standard', mission: 'purandar' })); run(g, 5);
   ok('Purandar: the player sees every bend, to the edge of its ring, from the start', g.mission.rings(g).every((q) => [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]].every(([a, b]) => tile({ x: q.x + a, y: q.y + b }))));
   const T = g.task; for (const u of men(g, 1)) if (!u.def.unarmed && u.type !== 'camp') g.kill(u); T.wave = 3; T.beaten = 1; T.next = 1e9; run(g, 2);
   const tents = g.ents.filter((e) => e.type === 'camp' && !e.dead), us = men(g, 0).filter((u) => !u.def.hero).slice(0, 4); ok('Purandar: three tents stand', tents.length === 3);
@@ -46,7 +47,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | ');
   run(g, 60, each); ok('open match: with nothing of the kind near he waits without work', !v.order); ok('open match: and the player is told once, quietly', told === 1, `${told} notices`);
 }
 { // 6. whoever gives no order does not win: at Chittor the masons wait for the player's word (the practice players' "idle" plans measure the whole battle: 0 of 6 on each level, also at Ranthambore, where only men who were sent carry torches)
-  await summon('chittor'); const g = new Game({ seed: 3, difficulty: 'standard', mission: 'chittor' }); run(g, 84); const masons = men(g, 0).filter((u) => u.type === 'villager'), open = g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead && !e.built);
+  await summon('chittor'); const g = begun(new Game({ seed: 3, difficulty: 'standard', mission: 'chittor' })); run(g, 84); const masons = men(g, 0).filter((u) => u.type === 'villager'), open = g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead && !e.built);
   ok('Chittor: a piece of wall is open in the first night', open.length > 0, `${open.length} pieces`); ok('Chittor: without a word the masons wait', !g.task.sent && masons.every((u) => !u.order || u.order.t !== 'build')); ok('Chittor: the panel says so', /masons wait/.test(lines(g)));
   if (open.length) { g.cmdBuild(masons.slice(0, 1), open[0]); run(g, 3); ok('Chittor: one mason sent, and all go to work', !!g.task.sent && masons.filter((u) => u.order && u.order.t === 'build').length === masons.length, `${masons.filter((u) => u.order && u.order.t === 'build').length} of ${masons.length} at work`); }
 }

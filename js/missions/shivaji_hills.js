@@ -7,7 +7,8 @@ import plain from '../lands/kolhapur.js';
 
 const M = hill.marks, FORT = tiles(M.Fort), CAMP = tiles(M.Camp), PATH = hill.road('path');
 const HEAPS = [['Stones1', 'Bend1', 'first'], ['Stones2', 'Bend2', 'second'], ['Stones3', 'Bend3', 'third']].map(([a, b, name]) => ({ at: tiles(M[a]), bend: tiles(M[b]), name }));
-const WAVES = [{ swordsman: 15, spearman: 6 }, { swordsman: 20, spearman: 6, archer: 6 }, { swordsman: 22, spearman: 7, matchlockman: 5 }], WAIT = [45, 32, 38]; // the attacks, and how long each lets you wait
+const WAVES = [{ swordsman: 12, spearman: 5 }, { swordsman: 15, spearman: 5, archer: 5 }, { swordsman: 16, spearman: 5, matchlockman: 4 }], WAIT = [45, 44, 48]; // the attacks, and how long each lets you wait
+const SECOND = [{ swordsman: 5, spearman: 2 }, { swordsman: 7, archer: 2 }, { swordsman: 8, matchlockman: 2 }], BEHIND = 46; // the second line of each attack, so many seconds behind the first
 const TENTS = [[-4, -3], [4, -4], [-4, 5]];
 const REACH = 6.6, onBend = (g, h) => soldiers(g, 1).filter((u) => far(u, h.bend) < REACH).length; // how far the stones of a heap strike round its bend, and how many soldiers stand there
 
@@ -38,15 +39,19 @@ export const purandar = {
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are at the foot of the hill. Put one man beside each heap of stones. Below each heap a white ring marks its bend: roll the stones when many soldiers are inside it.'); }
     const climb = foes.filter((u) => u.wave), up = T.wave && !T.beaten;
-    if (up && climb.length <= T.n * 0.3) { // what is left of an attack goes back
+    if (up && T.both && climb.length <= T.n * 0.15) { // what is left of an attack goes back
       for (const u of climb) { u.fled = true; u.off = 1; u.order = null; }
       T.beaten = 1; T.next = g.time + (WAIT[T.wave] || 0); const more = put(g, 'mavala', 0, FORT.x + 3, FORT.y - 1, [6, 8, 4][T.wave - 1], 4); go(g, more, tiles(M.Gate));
       say(g, T.wave < WAVES.length ? `The ${['first', 'second', 'third'][T.wave - 1]} attack is beaten. Rest your men. ${T.wave === 1 ? 'Six' : 'Eight'} men of the valley have come to help you.` : 'The third attack is beaten too, and they have nobody left. Now go down the path and burn their camp!');
     }
     if (T.wave < WAVES.length && (!T.wave || T.beaten) && g.time > T.next) {
-      const men = WAVES[T.wave]; T.wave++; T.beaten = 0; T.n = 0;
+      const men = WAVES[T.wave]; T.wave++; T.beaten = 0; T.n = 0; T.both = 0; T.t0 = g.time;
       for (const [type, n] of Object.entries(men)) for (const u of put(g, type, 1, CAMP.x + 5, CAMP.y + 2, many(g, n * (FULL[g.difficulty] || 1)), 5)) { u.wave = T.wave; T.n++; }
       ping(g, CAMP); say(g, ['Drums at the foot of the hill. The first of them are on the path.', 'They come again, and this time there are bowmen among them.', 'They send everybody they have, with guns in front. This is the last attack.'][T.wave - 1], true);
+    }
+    if (up && !T.both && g.time > T.t0 + BEHIND) { // more of them follow on the path
+      T.both = 1; for (const [type, n] of Object.entries(SECOND[T.wave - 1])) for (const u of put(g, type, 1, CAMP.x + 5, CAMP.y + 2, many(g, n * (FULL[g.difficulty] || 1)), 5)) { u.wave = T.wave; T.n++; }
+      ping(g, CAMP); say(g, ['A second line follows them up the path.', 'More of them are climbing behind the bowmen.', 'Their last men leave the camp and climb too.'][T.wave - 1], true);
     }
     for (const u of us) { // whoever stands by the stones stays there, unless he is sent elsewhere or somebody is upon him
       const k = u.heap ?? HEAPS.findIndex((h, n) => T.heaps[n] && far(u, h.at) < 2.2); if (k < 0) continue;

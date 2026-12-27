@@ -17,7 +17,10 @@
    "That heap is used up. There are two more.",
    "They rest at the second bend. They are out of breath.",
    "The third attack is broken. They are running down.",
-   "Their camp is almost empty. Take torches and go down now."
+   "Their camp is almost empty. Take torches and go down now.",
+   "A second line follows them up the path.",
+   "More of them are climbing behind the bowmen.",
+   "Their last men leave the camp and climb too."
   ],
   "won": "Purandar was held, and smoke rose from the camp below. A few men on a good hill had tired out a larger army.",
   "lost": "The flag of Bijapur flew over Purandar. But the hills were full of other forts, and the Mavale knew every path.",
@@ -56,7 +59,9 @@
    "They are forming up. The surprise is over.",
    "These men have laid down their arms. Let them pass.",
    "The elephants are ours. Lead them gently.",
-   "Their line is broken. Offer them their lives."
+   "Their line is broken. Offer them their lives.",
+   "The foot of the reserve comes down the same road. Stand together!",
+   "Men who ran from the camp have found weapons on the road, and they turn back once more. These are the last."
   ],
   "won": "The army of Bijapur was broken, and the valley was won. The prisoners were fed and sent home.",
   "lost": "The hills were lost for that day. Afzal Khan was dead, but his army still stood.",
@@ -386,7 +391,11 @@
    "The rope has broken! Those who are up must fight alone.",
    "Torches everywhere. Uday Bhan is calling his men.",
    "The gate is open! Bring Suryaji Malusare and his men in!",
-   "Tanaji Malusare is wounded and carried back. Bring Suryaji Malusare to the men, or they will run."
+   "Tanaji Malusare is wounded and carried back. Bring Suryaji Malusare to the men, or they will run.",
+   "The men of the eastern bastion are running to the gate. Hold it!",
+   "Now the watch of the southern gate comes over the hill, with matchlocks.",
+   "The last who slept in the far huts have found their weapons. They come together this time.",
+   "His guards lead Uday Bhan back to the door of the hall. He will come out again."
   ],
   "won": "The gate was taken, and Kondhana belonged to Shivaji Maharaj again.",
   "lost": "Both brothers were wounded, and the ropes hung empty in the dark. Kondhana stayed with the emperor’s men.",

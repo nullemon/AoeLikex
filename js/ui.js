@@ -95,10 +95,10 @@ export class UI {
       if (b) this.act(b.dataset.act, b.dataset.arg);
     });
     $('goods').addEventListener('click', (e) => { const r = e.target.closest('.res'); if (r) this.tell(r.title, null, 4000); });
-    $('btn-idle').addEventListener('click', () => app.nextIdle());
+    $('btn-idle').addEventListener('click', (e) => app.nextIdle(e.shiftKey));
     $('btn-army').addEventListener('click', () => app.selectArmy());
     $('btn-box').addEventListener('click', () => { app.view.boxMode = !app.view.boxMode; this.dirty = true; });
-    $('btn-home').addEventListener('click', () => app.goHome());
+    $('btn-home').addEventListener('click', () => app.goHome(true));
     $('btn-in').addEventListener('click', () => app.renderer.zoomStep(1));
     $('btn-out').addEventListener('click', () => app.renderer.zoomStep(-1));
     $('btn-menu').addEventListener('click', () => app.togglePause());
@@ -216,7 +216,7 @@ export class UI {
     else if (act === 'cancelPlace') inp.stopPlacing();
     else if (act === 'turn') inp.turnPlacing();
     else if (act === 'deselect') inp.setSelection([]);
-    else if (act === 'home') app.goHome();
+    else if (act === 'home') app.goHome(true);
     else if (act === 'folk') { this.called = performance.now(); this.pickKind(arg, sel, inp); }
     else if (act === 'one') { const e = g.byId.get(+arg); if (e && !e.dead) inp.setSelection(inp.shift || inp.ctrl ? [...sel.filter((q) => q !== e), ...(sel.includes(e) ? [] : [e])] : [e]); } // one man who has a picture of his own; with Shift or Ctrl: this one too, or not this one
     else if (act === 'only') inp.setSelection(sel.filter((e) => (e.type === arg) !== !!(inp.shift || inp.ctrl))); // with Shift or Ctrl: all but these

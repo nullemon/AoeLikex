@@ -12,7 +12,7 @@ import { settle as villageOf } from './missions/village.js';
 import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region } from './regions.js';
-import { level, ease } from './levels.js';
+import { level, ease, inSight } from './levels.js';
 import { tally, joined, trained, aged, traded, raised, gone, count } from './tally.js';
 import { FAR, herds as country, held, stray } from './bigland.js';
 import * as orders from './orders.js';
@@ -26,6 +26,7 @@ const SOLID = new Set(['well', 'cart', 'pillar']); // the sights of js/flora.js 
 const TREES = [0, 4, 9, 13, 2, 0, 4, 9, 13, 2, 3];
 
 
+const TOWN = 34; // so far from the hall reaches the town that idle soldiers guard in an open match
 const LEASH = 4, ROAM = 10, STEP = 6; // steps a leader of the player goes from his place by himself; and his men, in a battle: whoever has no order goes no further after an enemy, and then back
 export class Game {
   static wide = 0.68; // men stand closer than when the reach of cannon balls and elephants (`splash`) was measured: the reach shrinks with it, so that a blow still meets as many of them
@@ -75,7 +76,7 @@ export class Game {
       const [i, j] = this.map.nearestPassable(s.x + spots[4][0], s.y + spots[4][1]) || [s.x + spots[4][0], s.y + spots[4][1]]; this.addUnit('spearman', p, i + 0.5, j + 0.5); // a fruit grove may stand there
       if (this.map.land.towns) this.map.land.towns[p].settle(this);
     });
-    ease(this, herds); // Easy: more in the stores and near the hall
+    ease(this, herds); if (!this.mission) inSight(this); // Easy: more in the stores and near the hall
     this.cleared = makeRoom(this.map, (m) => this.ents.some((e) => e.kind === 'unit' && m.x - e.x > -1.5 && m.y - e.y > -1.5 && m.x - e.x < 4 && m.y - e.y < 4)); // no crown before those who stand here from the start
     if (!this.mission && herds) this.herds.settle(); // deer and sheep, in open matches only
     if (!this.mission) this.lore();
@@ -537,6 +538,10 @@ export class Game {
   tied(u) { return u.owner === 0 && (u.def.hero ? !this.mission || !!u.crown : !!this.mission && u.def.cls !== 'villager' && !u.fled && !u.def.boat); }
   leash(u) { return range(this.players[u.owner], u.def) + (u.def.hero ? LEASH : u.firm ? STEP : ROAM); }
   within(u, t) { const p = u.stay; return !p || !this.tied(u) || this.dist({ ...u, x: p.x, y: p.y }, t) <= this.leash(u); }
+  // Open match: who stood in the town without an order comes back when an enemy leaves it. watchAt: where he stood.
+  posted(u) { if (this.mission || u.owner !== 0 || u.watchAt || u.def.cls === 'villager' || this.tied(u)) return; if (this.inTown(u, TOWN)) u.watchAt = { x: u.x, y: u.y }; }
+  inTown(e, r) { return this.active.some((b) => b.type === 'town' && b.owner === 0 && !b.dead && Math.hypot(b.x - e.x, b.y - e.y) < r); }
+  toPost(u) { const p = u.watchAt; delete u.watchAt; u.path = null; u.order = p && Math.hypot(u.x - p.x, u.y - p.y) > 2 ? { t: 'move', x: p.x, y: p.y, auto: true } : null; }
   homeward(u) { // true when he has set out for it
     const p = u.stay, o = u.order; if (!this.tied(u) || !p) return false;
     const off = Math.hypot(u.x - p.x, u.y - p.y); if (off < 1.5) { p.tried = 0; return false; }
@@ -794,7 +799,8 @@ export class Game {
           u.scanT = 0.5;
           if (this.outside(u)) return; // he had stopped where something is being built
           const t = this.foeFor(u);
-          if (t) { u.order = { t: 'attack', id: t.id, auto: true }; u.path = null; if (u.stay) u.stay.tried = 0; } else if (u.vyuha && u.vyuha.rank && orders.toRank(this, u)) return; else if (!this.homeward(u)) this.recover(u, 0.5);
+          if (!t && u.watchAt) { this.toPost(u); return; }
+          if (t) { this.posted(u); u.order = { t: 'attack', id: t.id, auto: true }; u.path = null; if (u.stay) u.stay.tried = 0; } else if (u.vyuha && u.vyuha.rank && orders.toRank(this, u)) return; else if (!this.homeward(u)) this.recover(u, 0.5);
         }
       }
       return;
@@ -850,6 +856,7 @@ export class Game {
     }
     if (!(u.def.atk > 0)) { u.order = null; u.path = null; if (!o.auto) this.cmdMove([u], t.x, t.y, false); return; } // no weapon: an order to attack, however it came, is a walk to that place
     if (t.behind && u.owner === 0) { if (o.resume) { u.order = o.resume; u.path = null; } else if (o.auto) { u.order = null; u.path = null; u.scanT = 0; } else this.cmdMove([u], t.x, t.y, true); return; } // his guard has closed around him
+    if (u.watchAt) { if (!o.auto) delete u.watchAt; else if (t.kind === 'unit' && !this.inTown(t, TOWN + 4)) { this.toPost(u); return; } } // he is driven off: nobody runs after him across the land
     const d = this.dist(u, t), far = range(this.players[u.owner], u.def);
     const duel = t.kind === 'unit' && u.def.cls !== 'villager' && !u.firm && !u.machine && !o.breach, stands = !u.path && (u.anim === 'attack' || u.anim === 'guard');
     if (d <= far + (stands ? 0.3 : 0.05) && (!duel || stands || this.roomAt(u, u.x, u.y, u.berth && u.berth.tight ? 0.6 : u.def.projectile || t.path ? 0.8 : 0.9, true) || (o.tight && u.def.projectile))) { // who has begun to fight stays where he is, though the other moves a little
@@ -1266,16 +1273,18 @@ export class Game {
     // fight back, and call idle friends nearby
     const lord = t.kind === 'unit' && t.owner === 0 && !!t.def.hero && !!src && src.kind === 'unit'; // the player's leader is struck: his men within 15 steps who have nothing to do come and fight for him, and are not called back half way
     const wide = lord || !this.mission && t.kind === 'building' && src && src.kind === 'unit'; // in an open match no soldier stands and watches while a house of his town burns in sight
+    const home = !(this.time < this.homeT) && !this.mission && t.owner === 0 && src.kind === 'unit' && (t.kind === 'building' || t.def.cls === 'villager') && this.inTown(t, TOWN); // in the own town everybody who has nothing to do comes, from whichever end of it; asked once a second
+    if (home) this.homeT = this.time + 1;
     const respond = (v) => {
       if (v.dead || v.fled || v.owner !== t.owner || ((src.def.boat || v.def.boat || v.swim) && !reaches(v, src, v.def.range)) || v.def.cls === 'villager' || (v.firm && !this.steps(v) && this.dist(v, src) > range(this.players[v.owner], v.def) + 0.05) || !this.within(v, src)) return;
       if (!v.order || (v.order.t === 'attack' && (v.order.auto || v.order.breach) && this.byId.get(v.order.id)?.kind === 'building')) {
         if (v.order && v.order.breach && src.kind === 'building') return;
-        v.order = { t: 'attack', id: this.meant(v, src).id, auto: true, resume: v.order && v.order.resume }; v.path = null; if (wide) v.order.far = true;
+        this.posted(v); v.order = { t: 'attack', id: this.meant(v, src).id, auto: true, resume: v.order && v.order.resume }; v.path = null; if (wide || home) v.order.far = true;
       }
     };
     if (t.kind === 'unit') respond(t);
-    const call = lord ? 15 : wide ? 17 : t.kind === 'building' || t.def.cls === 'villager' ? 10 : t.def.hero ? 8.5 : 6; // a cry from the houses carries farther, and nobody stands and watches when the leader is struck
-    this.forUnitsNear(t.x, t.y, call, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < call) respond(v); });
+    const call = home ? 2 * TOWN : lord ? 15 : wide ? 17 : t.kind === 'building' || t.def.cls === 'villager' ? 10 : t.def.hero ? 8.5 : 6; // a cry from the houses carries farther, and nobody stands and watches when the leader is struck
+    this.forUnitsNear(t.x, t.y, call, (v) => { if (Math.hypot(v.x - t.x, v.y - t.y) < call && (!home || Math.hypot(v.x - t.x, v.y - t.y) < 17 || this.inTown(v, TOWN))) respond(v); });
   }
   // Villagers at work run from a soldier to the nearest hall or tower that shoots, wait there a moment, and then go on with their work.
   flee(u, src) {

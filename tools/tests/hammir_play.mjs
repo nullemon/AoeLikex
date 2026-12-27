@@ -39,6 +39,7 @@ export const PLAY = {
       else if (south && N && T.leg === 7 && T.way > 0) { const eta = far(N, tree) / 2.5, fly = far(u, tree) / file.SPEED3; if (eta < fly && eta > fly - 1.6) g.cmdMove([u], tree.x, tree.y, false); }
     }
     const out = mode === 'sally' || (mode !== 'late' && T.s === 'mourn' && !T.late);
+    const U = men(g, 1).find((u) => u.type === 'ulughkhan'); if (out && T.road) { const van = army.filter((u) => far(u, file.JHAIN3) < 14).length; for (const u of army) if (u.weak) flee(g, u, u.home); else if (u !== H || van > 12) march(g, [u], U && van > 8 ? U : file.JHAIN3, 3); return; } // after him, down the road to Jhain
     if (out) { const bend = { x: O + 53, y: O + 42 }; if (!T.gone && T.s === 'mourn') T.gone = g.time; const van = army.filter((u) => far(u, file.KHAN) < 13).length; for (const u of army) if (u.weak) flee(g, u, u.home); else if (T.gone && g.time < T.gone + 14) march(g, [u], bend, 4); else if (u !== H || van > 12) march(g, [u], file.KHAN, 3); else march(g, [u], bend, 4); return; }
     const inside = men(g, 1).filter(file.within3);
     for (const u of army) if (inside.length && u !== H) march(g, [u], inside[0], 2); else if (!gate && u !== H) march(g, [u], { x: file.GATE3.x, y: file.GATE3.y + 2 }, 5); else if (!file.within3(u)) flee(g, u, u.home);

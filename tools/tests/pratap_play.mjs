@@ -7,6 +7,7 @@ import KHAMNOR from '../../js/lands/haldighati.js';
 import BASIN from '../../js/lands/gogunda.js';
 import NAAL from '../../js/lands/dewair.js';
 import HILLS from '../../js/lands/lasthunt.js';
+export const SLOW = { haldighati: 'together' }; // the plan of the slow hand in tests/village.mjs: a beginner keeps the whole army in one body
 export const GOOD = { haldighati: ['field', 'pass'], gogunda: ['roads'], mohi: ['wait'], dewair: ['fires', 'crowd'], chittor: ['hold', 'sally'], kumbhalgarh: ['wait', 'soon'], lasthunt: ['move'] }, BAD = { haldighati: ['rush', 'idle'], gogunda: ['town', 'idle'], mohi: ['early'], dewair: ['alone'], chittor: ['torch', 'out', 'idle'], kumbhalgarh: ['run', 'stay'], lasthunt: ['stay', 'charge'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = (x, y) => ({ x: x + O, y: y + O }), slant = (s, d) => S((s + d) / 2, (s - d) / 2);
 export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
@@ -14,16 +15,28 @@ const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, a
 const march = (g, us, to, slack = 5) => { for (const u of us) if (!u.order && far(u, to) > slack) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 6) g.cmdMove([u], to.x, to.y, false); };
 
+// Haldighati as a newcomer plays it: everybody together at one group after the other, back to the pass while it is quiet; the Maharana behind his men, and into the pass when he is wounded. home: he rides home when he can
+const middle = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length });
+const all = (g, us, to, fight, slack) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t === 'attack' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 5)); if (w.length > us.length * 0.3) g.cmdMove(us, to.x, to.y, fight); };
+function together(g, mode, me) {
+  const T = g.task, P = one(g, 'pratap'), foes = men(g, 1); if (!P) return; const { Mouth, Balicha } = KHAMNOR.marks, mouth = S(...Mouth), back = { x: mouth.x + 3, y: mouth.y + 6 }, army = me.filter((u) => u !== P), m = middle(army.length ? army : [P]);
+  if (mode === 'home' && T.offer && !T.given) { g.mission.act(g, 'umbrella'); return; } if (T.way && mode === 'home') { all(g, [P], S(...Balicha), false, 4); return; }
+  const near = foes.filter((u) => far(u, m) < 13), body = T.firm ? 5 : [0, 2, 1, 3].find((k) => T.bodies[k].state < 2 && foes.some((u) => u.body === k)), prey = foes.filter((u) => u.body === body);
+  all(g, [P], P.hp < P.maxHp * 0.6 || T.drums ? back : { x: m.x + 2, y: m.y + 4 }, false, 5);
+  const aim = near.length ? near : !T.beat && !T.drums ? prey : T.total > 1 ? foes : null; if (aim && aim.length) all(g, army, middle(aim), true, 2); else all(g, army, mouth, true, 6);
+}
+
 export const PLAY = {
   haldighati(g, mode, me) {
+    if (mode === 'together' || mode === 'home') return together(g, mode, me);
     const T = g.task, P = one(g, 'pratap'), { Mouth, Balicha } = KHAMNOR.marks, back = S(Mouth[0] + 2, Mouth[1] + 5); if (mode === 'idle' || !P) return;
     if (mode === 'pass' && T.offer && !T.given) file.haldighati.act(g, 'umbrella');
     if (mode === 'pass' && T.way) { flee(g, P, S(...Balicha)); march(g, me.filter((u) => u !== P), S(Mouth[0] - 2, Mouth[1] - 2)); return; }
     if (P.hp < P.maxHp * 0.5) P.weak = 1; else if (P.hp > P.maxHp * 0.85) P.weak = 0; const hurt = mode !== 'rush' && P.weak; if (hurt) flee(g, P, back);
     if (mode === 'field' && T.offer && !T.given && P.hp < P.maxHp * 0.3) file.haldighati.act(g, 'umbrella');
-    const foes = men(g, 1), body = mode === 'rush' ? 3 : [0, 2, 1, 3].find((k) => T.bodies[k].state < 2 && foes.some((u) => u.body === k));
+    const foes = men(g, 1), body = mode === 'rush' ? 3 : T.firm ? 5 : [0, 2, 1, 3].find((k) => T.bodies[k].state < 2 && foes.some((u) => u.body === k));
     const close = nearest(P, foes.filter((u) => far(u, nearest(u, me)) < 9)), aim = close || nearest(P, foes.filter((u) => u.body === body)) || nearest(P, foes);
-    if (mode !== 'rush' && (T.beat || T.drums) && (!T.total || g.time < T.drums + 240) && !close) { march(g, me, S(...Mouth)); return; } // the line forms again at the mouth of the pass, and rests
+    if (mode !== 'rush' && (T.beat || T.next || T.drums) && !(T.total > 1 && g.time > T.last + 20) && !close) { march(g, me, S(...Mouth)); return; } // the line forms again at the mouth of the pass, and rests
     if (aim) march(g, me.filter((u) => !(hurt && u === P)), aim, 1);
   },
   gogunda(g, mode, me) {

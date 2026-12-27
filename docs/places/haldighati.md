@@ -31,6 +31,9 @@ The road through the cutting, the museum, the memorials, reservoirs.
 ## Free
 Trees, and the houses of Khamnor: nine, between the river and the plain where the fight ends. We found no plan of the village. Nobody attacks them.
 
+## The course of the fight
+Three groups stand in front, and Man Singh with the centre behind them. The Sayyids of Barha do not run with the others: that they held firm is told of the day; where they stand here is ours. After the drums come three columns, each in two lines: the rear guard, the reserve under Madho Singh, and Man Singh with the centre. The way home through the pass opens when the last line has come and fought. The numbers, the rests between the columns and the fresh men of Mewar are ours.
+
 ## The wide country
 Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 12.4 by 14.2 km at the scale of the field. Cut by `python3 tools/geo/bigland.py haldighati`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.

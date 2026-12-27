@@ -46,6 +46,8 @@ Firishta: Hammira came out and beat Ulugh Khan. The poem: the rains made Ulugh K
 ## In the game
 The fort as in ranthambore.md, here with 18 houses, five towers and three stone throwers: behind the gate, at the south-west wall (it reaches the mound) and at the south wall (it reaches the dead tree). The mound lies at tile 32, 62, against the outer corner of the wall, not at 36, 64: there the gorge would have been barred. It grows in three pictures. The gorge beside it stays about two tiles wide.
 
+The sally has three parts: the camp of Ulugh Khan (59, 33), his riders who have found their horses, and a last stand on the road to Jhain (84, 72) with the men of Nusrat Khan beside him. Later writers tell that Hammir Dev Chauhan came out and drove him back to Jhain; the last stand and its place are ours. In a battle with a village the men who were trained in the fort hold their places like the garrison. Help comes to Ulugh Khan before the stone has fallen only when he is attacked in his own camp.
+
 ## Left out
 As in 1291. The hill of Ran is closed in this chapter.
 

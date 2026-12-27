@@ -263,7 +263,7 @@ export class Renderer {
     const heaps = [];
     for (const r of game.ruins) {
       const [sx, sy] = toScreen(r.x, r.y);
-      if (r.t >= RUIN_GONE || sx < left - mx * 2 || sx > right + mx * 2 || sy < top - 120 || sy > bottom + my * 1.5 || !game.visibleAt(r.x, r.y)) continue;
+      if (r.t >= RUIN_GONE || sx < left - mx * 2 || sx > right + mx * 2 || sy < top - 120 || sy > bottom + my * 1.5 || !(r.seen ||= game.visibleAt(r.x, r.y))) continue; // once seen it stays, until it is overgrown
       r.sx = sx; r.sy = r.z = sy; (r.t < COLLAPSE ? list : heaps).push(r);
     }
     list.sort((a, b) => a.z - b.z);
@@ -427,6 +427,7 @@ export class Renderer {
       const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * 20;
       const h = e.kind === 'building' ? (e.built && !e.def.walkable ? this.sprites.tallness(e) + 6 : 20 + e.size * 20) : this.sprites.unitTop(e.type);
       const y = e.sy - h, p = Math.max(0, e.hp / e.maxHp);
+      if (e.owner !== 0 && !game.exploredAt(...toWorld(e.sx, y))) continue; // its top is still in the dark
       this.bits.bar(ctx, e.sx, y, w, p);
       if (e.breath !== undefined && e.owner === 0) this.bits.bar(ctx, e.sx, y + 5, w * 0.7, e.breath / 100); // how fresh he still is, where a battle counts it
     }
@@ -436,6 +437,7 @@ export class Renderer {
     if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y); if (x > 0 && x < this.vw && y > 0) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
     if (view.placing && view.placing.plan && view.placing.a) this.priceTag(ctx, game, view.placing);
     else if (view.placing && !view.placing.plan && this.refusal(game, view.placing)) { const p = view.placing, d = BUILDINGS[p.type]; this.tag(ctx, game, this.refusal(game, p), [], p.tx + (d.w || d.size) / 2, p.ty + (d.h || d.size) / 2, true); }
+    if (view.name) this.word(ctx, view.name, view.nameX, view.nameY - 20 * (this.grown || 1), 15, false, 4, this.vw - 4); // under a resting mouse: what this is (js/tidings.js)
     if (view.box) {
       const b = view.box;
       this.bits.frame(ctx, Math.round(Math.min(b.x0, b.x1)), Math.round(Math.min(b.y0, b.y1)), Math.round(Math.abs(b.x1 - b.x0)), Math.round(Math.abs(b.y1 - b.y0)));

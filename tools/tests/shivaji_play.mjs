@@ -282,8 +282,8 @@ export const PLAY = {
     else if (!T.gun) { if (g.time > (mode === 'sides' ? 20 : 5)) file.pratapgad.act(g, 'gun'); return; }
     if (mode === 'alone') { const t = nearest(P, foes); if (t) for (const u of [P, ...ten]) if (free(u)) g.cmdAttack([u], t); return; }
     if (mode === 'sides') { // the quarters one after another, everybody at the same one from where he stands
-      const k = [2, 0, 1, 3, 5].find((n) => !T.quarters[n].broken), aim = foes.filter((u) => u.quarter === k); if (P.hp < P.maxHp * 0.45 || T.quarters.slice(0, 4).every((q) => q.broken)) { g.cmdMove([P], ...Object.values(S(JAVLI.marks.Meeting)), false); }
-      if (T.quarters.slice(0, 5).every((q) => q.broken) && (!T.reserve || g.time < T.reserve + 12)) { for (const u of me) if (u !== P && far(u, C) > 6 && (free(u) || u.order.t === 'attack')) g.cmdMove([u], C.x - 4 + u.id % 6, C.y + 3 + u.id % 4, false); return; } // one crowd at the camp before the horse arrives
+      const k = [2, 0, 1, 3, 5, 6, 7].find((n) => !T.quarters[n].broken), aim = foes.filter((u) => u.quarter === k); if (P.hp < P.maxHp * 0.45 || T.quarters.slice(0, 4).every((q) => q.broken)) { g.cmdMove([P], ...Object.values(S(JAVLI.marks.Meeting)), false); }
+      if (T.quarters.slice(0, 5).every((q) => q.broken) && (!T.reserve || g.time < T.reserve + 12 || !foes.some((u) => u.quarter > 4))) { for (const u of me) if (u !== P && far(u, C) > 6 && (free(u) || u.order.t === 'attack')) g.cmdMove([u], C.x - 4 + u.id % 6, C.y + 3 + u.id % 4, false); return; } // one crowd at the camp before the horse arrives
       for (const u of me) if (u !== P || (P.hp > P.maxHp * 0.6 && !T.quarters.slice(0, 4).every((q) => q.broken))) { if (free(u) || (u.order.t === 'attack' && u.order.auto)) { const kin = u.type === 'shivaji' || (['mavala', 'pattabaz'].includes(u.type) && u.band === undefined), t = nearest(u, u.band === 0 || kin ? foes.filter((v) => v.quarter === 4).concat(T.quarters[4].broken ? aim : []) : aim.length ? aim : foes) || nearest(u, foes); if (t) g.cmdAttack([u], t); } }
       return;
     }

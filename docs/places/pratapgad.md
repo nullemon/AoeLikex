@@ -46,6 +46,9 @@ Later things: the road of 1957, the statue, the guest house. The temple of Bhava
 ## Free
 Trees, single glades, birds.
 
+## The reserve from Wai
+The reserve comes in three parts, with a rest after each: its riders, its foot, and at last men who ran from the camp and have found weapons on the road. That it came up at all is ours, and so are the three parts.
+
 ## The wide country
 Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 7.3 by 8.4 km at the scale of the field. Cut by `python3 tools/geo/bigland.py pratapgad`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.

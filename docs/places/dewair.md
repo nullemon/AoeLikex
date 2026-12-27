@@ -30,6 +30,9 @@ The memorial of 2012, the highway and the railway.
 ## Free
 Trees, houses, towers. Five houses on the far side of the last post are the village of Dewair; we found no plan of it. Nobody attacks them.
 
+## The last post
+When the four posts are taken, five troops come up from the plain one after the other, an elephant with the last, and all five have to be beaten. With each troop from the third on, men of the valley join. The troops, their numbers and the men who join are ours.
+
 ## The wide country
 Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 14.9 by 17.0 km at the scale of the field. Cut by `python3 tools/geo/bigland.py dewair`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.

@@ -98,6 +98,11 @@ export class Input {
     }
     return null;
   }
+  // A stack of straw (js/flora.js) looks like food and is none.
+  straw(px, py) {
+    const R = this.app.renderer, z = R.cam.zoom, g = this.game;
+    return flora(g.map).marks.some((m) => { if (m.name !== 'haystack' || !g.exploredAt(m.x, m.y) || g.map.occ[g.map.idx(Math.floor(m.x), Math.floor(m.y))]) return false; const [x, y] = R.project(m.x, m.y); return Math.abs(px - x) < 30 * z && py > y - 52 * z && py < y + 14 * z; });
+  }
   // Somebody a battle turns on (prize: the kings of the forest; 2: a cannon to be taken) is small and stands in a crowd: an order close beside him is meant for him.
   prize(px, py) {
     const R = this.app.renderer, z = R.cam.zoom; let best = null, low = 46 * Math.max(0.8, z);
@@ -128,7 +133,7 @@ export class Input {
   }
   setSelection(list, add) {
     const s = this.view.selected; list = this.few(list, add);
-    this.view.gather = false; this.view.mode = null; this.view.drawFront = false;
+    this.view.gather = false; this.view.mode = null; this.view.drawFront = false; this.view.placing = null; // the plan of a house belongs to those who were chosen before
     if (!add) s.clear();
     for (const e of list) s.add(e.id);
     this.app.ui.dirty = true;
@@ -340,6 +345,7 @@ export class Input {
       mark(ent.x, ent.y, '#ffd35a');
     } else {
       if (!g.map.inside(Math.floor(wx), Math.floor(wy))) return;
+      if (!ent && vills.length && !army.length && !front && this.straw(px, py)) { this.app.ui.toast('Only straw: nothing to gather'); this.app.audio.play('error'); return; } // they stay at their work
       g.cmdMarch(units, wx, wy, { amove: v.amove, add: this.shift, look: front ? front.look : null, wide: front ? front.wide : 0, kind: front ? front.kind : null });
       mark(wx, wy, v.amove ? '#ff9a4d' : '#7dff7d');
     }
@@ -461,7 +467,7 @@ export class Input {
     else if (k === '+' || k === '=') app.renderer.zoomStep(1);
     else if (k === '-' || k === '_') app.renderer.zoomStep(-1);
     else if (k === '0' && !e.ctrlKey && !e.metaKey) app.renderer.zoomStep(0);
-    else if (k === '.') app.nextIdle();
+    else if (k === '.' || (e.shiftKey && e.code === 'Period')) app.nextIdle(e.shiftKey);
     else if (k === ',') app.selectArmy();
     else if (k === 'q' && this.ownUnits().some((u) => u.type !== 'villager')) { v.amove = !v.amove; app.ui.dirty = true; }
     else if (k === 'r' && v.placing) this.turnPlacing();
@@ -470,7 +476,7 @@ export class Input {
     else if (!e.ctrlKey && !e.metaKey && !e.altKey && !v.placing && ORDER_KEYS[k] && this.ownUnits().some((u) => u.type !== 'villager')) { app.ui.act(...ORDER_KEYS[k].split(':')); e.preventDefault(); } // the army's orders; when only villagers are chosen the letters build
     else if (k === 'delete') app.deleteSelected();
     else if (k === ' ') {
-      const s = this.selectedEnts()[0];
+      const men = this.selectedEnts().filter((o) => !o.housed), n = this.space && performance.now() - this.space.t < 4000 && this.space.n + 1 < men.length ? this.space.n + 1 : 0, s = men[n]; this.space = { n, t: performance.now() }; // to one of them, and with each press to the next
       if (s) app.renderer.centerOn(s.x, s.y); else if (app.trouble) app.renderer.centerOn(...app.trouble); // or to the place of the last alarm
       e.preventDefault();
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && !v.placing && app.ui.press(k)) e.preventDefault(); // a letter for each button of the panel
