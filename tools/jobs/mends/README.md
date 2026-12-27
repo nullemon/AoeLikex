@@ -16,6 +16,7 @@ Made against the coming release: `claude/wizardly-curie-rkbddg` (9c3d40c) with `
 ## Single Player
 - `single_balance.patch` (base 22f188a7 or 4d189223): only js/ai.js and js/rivals.js. No open match hangs for ever; the Builder on Easy sends fewer men. The 69 battles stay the same. Numbers: docs/writing/SINGLE.md.
 - `single_hard.patch` (base d0c1608b, on top of `single_balance.patch`): a word about gold and stone for whoever never digs (js/tidings.js), gentler marches on Easy (js/ai.js, js/rivals.js), practice players who dig, and one more of them, `able`. Hard itself is unchanged. The 69 battles stay the same.
+- `single_long.patch` (base 1294237c, before or after `inside.patch`): js/ai.js, js/rivals.js, js/tidings.js, and the test agewaits.mjs. No match with rich stores or a small limit of people gets stuck. The 69 battles stay the same.
 
 ## Into the houses
 - `inside.patch` (base 1294237c; together with `foe_base.patch` by `git apply --3way`, in either order): in campaign battles too a right click on an own finished house, hall or tower, or the button Go inside, sends people in, the leader as well, also when he rides. Come out brings them out. In a battle those inside stay on the list of people with the number of their house, so no battle ever thinks that its leader is gone; they hold no place and reach nothing from there. Test: tools/tests/inside.mjs.

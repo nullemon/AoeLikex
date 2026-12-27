@@ -96,3 +96,28 @@ In brackets the minute in which each of the three seeds ended. First blow: the e
 - The parts `speed`, `same` and `grow` (not asked for).
 - Limits of 100 and 300 people, rich stores, later ages at the start, and the other two sizes of land, except for the places. The lands Ganges, Narmada, Odisha and Tungabhadra were not played by the newcomer against one rival.
 - No match with a real mouse; those are in PLAY-OPEN.md, played without this patch.
+
+## Second part: Hard, and long matches (`single_hard.patch`, `single_long.patch`)
+
+All above is the state with `single_balance.patch` alone. "able" gives 60 orders a minute, "good" 100.
+
+| Level | Player | Won | Lost | Open |
+|---|---|---|---|---|
+| Hard | ordinary | 0 of 20 | 19 | 1 at 80 minutes |
+| Hard | able | 52 of 60 | 8 | 0 |
+| Hard | good | 55 of 60 | 4 | 1 at 80 minutes |
+| Medium | newcomer | 60 of 60 | 0 | 0 |
+| Easy | newcomer | 60 of 60 | 0 | 0 |
+
+These were measured with `single_hard.patch`. Hard stays exactly as it is, by decision.
+
+**Limits of 100 and 300 people, rich stores, ages 2 to 4 at the start, both other sizes of land** (120 matches, before `single_long.patch`): Easy and Medium 80 of 80 won, Hard 32 of 40 won and 8 lost, none hangs.
+
+Found there, and mended by `single_long.patch`:
+
+- A player who does nothing was still alive after 60 minutes against the Builder and the horse lord on Medium, with the third age and rich stores. Now lost at 61.6 and 62.6 minutes.
+- With a limit of 100 people the player could not reach the next age: it waited in the queue behind two villagers for whom there was no room. The game now says so and how to get out of it (js/tidings.js), and the computer clears its own queue.
+
+Repeated with `single_long.patch`, 106 matches against one rival: Easy 51 of 51, Medium 35 of 35, Hard good 8 of 10, able 1 of 4 and ordinary 0 of 2 (the Hard ones are mostly those that had gone badly before), idle lost 4 of 4.
+
+Not run with `single_long.patch`: the full 60 matches on Hard with the good player. The 69 battles are the same with and without it.
