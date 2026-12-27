@@ -59,15 +59,17 @@ index 60bae572..4135dc8b 100644
    act(g, key) { if (key !== 'free' || !pune.acts(g).length) return; g.task.free = g.time; say(g, '“Out with you, through the kitchen, and nobody will touch you.” They run.'); },
  
 diff --git a/tools/tests/shivaji_play.mjs b/tools/tests/shivaji_play.mjs
-index 724cdf99..a80badc4 100644
+index 724cdf99..a0257121 100644
 --- a/tools/tests/shivaji_play.mjs
 +++ b/tools/tests/shivaji_play.mjs
-@@ -187,7 +187,7 @@ export const PLAY = {
+@@ -187,8 +187,8 @@ export const PLAY = {
      const T = g.task, P = one(g, 'shivaji'); if (mode === 'idle' || !P) return; const at = (x, y) => S([x + 19, y + 19]), first = me.filter((u) => u === P || u.band === 1 || (T.woke && far(u, at(30, 26)) < 16)), to = (us, p, r = 1.6) => { for (const u of us) if (far(u, p) > r && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - p.x, u.order.y - p.y) > 2)) g.cmdMove([u], p.x + (u.id % 3 - 1) * 0.7, p.y + (u.id % 2) * 0.7, false); };
      const guest = g.ents.find((u) => u.role === 'wedding' && !u.dead), old = g.ents.some((e) => e.old && !e.dead), K = g.ents.find((u) => u.type === 'shaistakhan' && !u.dead);
      if (T.struck) { // home by the lanes along the river; bold: down the main street
 -      if (mode === 'bold') { to(me, at(-8, 64), 2); return; } const way = [[30.5, 27], [21.5, 25.5], [10, 34], [1, 46], [-8, 64]];
+-      for (const u of me) { if (u === P && P.hp > P.maxHp / 2 && me.length > 8 && me.filter((v) => far(v, P) < 5).length < 6) { if (u.order && u.order.t === 'move') g.cmdStop([u]); continue; } if (u.band > 1 && far(u, at(32, 33)) > 18) { to([u], at(...(u.band === 3 && u.y < at(0, 46).y ? way[3] : way[4])), 2); continue; } u.step ??= u.y < at(0, 29).y ? 1 : 0; if (far(u, at(...way[u.step])) < 2.5 && u.step < 4) u.step++; to([u], at(...way[u.step]), 1); } return;
 +      if (mode === 'bold') { to(me, at(-8, 64), 2); return; } const way = [[30.5, 27], [21.5, 25.5], [10, 34], [1, 46], [-8, 64]]; if (P && mode === 'quiet') { me = me.filter((u) => u === P || far(u, P) > 21); } // those near the Maharaj go with him by themselves
-       for (const u of me) { if (u === P && P.hp > P.maxHp / 2 && me.length > 8 && me.filter((v) => far(v, P) < 5).length < 6) { if (u.order && u.order.t === 'move') g.cmdStop([u]); continue; } if (u.band > 1 && far(u, at(32, 33)) > 18) { to([u], at(...(u.band === 3 && u.y < at(0, 46).y ? way[3] : way[4])), 2); continue; } u.step ??= u.y < at(0, 29).y ? 1 : 0; if (far(u, at(...way[u.step])) < 2.5 && u.step < 4) u.step++; to([u], at(...way[u.step]), 1); } return;
++      for (const u of me) { if (u === P && P.hp > P.maxHp / 2 && me.length > 8 && me.filter((v) => far(v, P) < 5).length < 6) { if (u.order && u.order.t === 'move') g.cmdStop([u]); continue; } if (u.band > 1 && far(u, at(32, 33)) > 18) { to([u], at(...(u.band === 3 && u.y < at(0, 46).y ? way[3] : way[4])), 2); continue; } u.stage ??= u.y < at(0, 29).y ? 1 : 0; if (far(u, at(...way[u.stage])) < 3 && u.stage < 4) u.stage++; /* others may stand on the corner itself */ to([u], at(...way[u.stage]), 1); } return;
      }
      const lane = (b, way) => { const us = me.filter((u) => u.band === b), h = us[0]; if (!h || T.loud) return; T.bot ??= {}; const k = T.bot[b] ||= 1, p = at(...way[k - 1]), next = way[k]; if (us.filter((u) => far(u, p) < 4).length > us.length * 0.8 && next) { const r = g.ents.find((u) => u.lamp && u.round === 0 && !u.dead); if (!next[2] || !r || far(r, at(...next)) > 11) T.bot[b]++; } to(us, p, 1.8); };
+     if (mode !== 'rush') { lane(2, [[27, 64], [18.5, 54], [19.2, 40, 1], [18.5, 33.5], [21, 24, 1], [29.5, 19]]); lane(3, [[13, 27], [20, 24, 1], [29.5, 21]]); if (guest) return; } // the first band walks along by itself

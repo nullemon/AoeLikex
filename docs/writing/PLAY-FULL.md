@@ -121,6 +121,7 @@ All four files together were tested as one state. Mouse: `tools/tests/hand/slow.
 - All three games were lost on the way home, when every man had to be sent by hand through five lanes in the dark. Now whoever is near the Maharaj goes with him, the next lane is marked, and when he is out the others follow.
 - Still short (3:30 to 4:30), as the story is. The practice player was changed to lead only the Maharaj home. Going home down the main street wins too, as before.
 - Uses `among()`: apply `mouse_dewair.patch` first.
+- **Since 71ab86ba** the practice player of Pune lost everywhere, the battle did not: it kept its own counter in `u.step`, which `js/room.js` now uses for stepping aside. The counter has its own name now; good plan 10 of 10 on all levels on 71ab86ba. Practice players and missions must not write to `step`, `place`, `veer`, `ease`, `since`, `calm`, `bend` or `slack` of a unit.
 
 ## Mohi on Easy
 - Only the head of each column stands on the field, and an army of 66 men could beat that. On Easy the rest of the column now comes too when it turns round (8 riders and 5 Rajputs each).
