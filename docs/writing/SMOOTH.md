@@ -1,5 +1,10 @@
 # No halts: the thinking of the computer players, the search for ways, the save
 
+**Later the same day: `smooth_paths` renewed for version 78, fits 79 too.** Only this one is still to be taken in; it needs nothing else. `smooth_save` and `smooth_nusrat` are in the game, and `smooth_minds` is void: the game has its own version of that work. What follows below is the first report, against version 76.
+- What it does: all the work of finding ways in a step is counted (js/map.js, `work`: also the straight looks and the numbering of the land, not only the searched tiles), the limit is lower (js/game.js, `BUSY`), and whoever walks to a thing or attacks waits his turn, too.
+- 60 people sent off at once, the longest order over six lands, 78 -> with the patch: across the land 38 -> 11 ms, near by 27 -> 7, to a place nobody can reach 31 -> 9. The price: the longest step afterwards 4.6 -> 11.4 ms, and the last man sets out 6 steps (0.2 s) after the order. In an ordinary match with 200 people no real difference (two matches of 30 minutes: 44 -> 41 steps over 12 ms).
+- All 69 battles, one seed, on 78 without and with it: the same, battle for battle: 66 won; `ranthambore_akbar` and `ahmednagar_murad` lost by the practice player both ways, `sinhagad` undecided after two hours both ways. On 78 orders, saves, boats, people, siege, newstart, land_ai, single, dock, market, walls and improve pass. On 79 only saves, siege and orders were run: `orders.mjs` has 5 faults there, with and without this patch; they come with `unveil` (js/levels.js), without that call it passes.
+
 27 December. Four patches in `tools/jobs/mends`, each on its own files, in any order: `smooth_paths` (js/map.js, js/game.js), `smooth_minds` (js/ai.js, js/rampart.js, js/dock.js), `smooth_save` (js/save.js, js/main.js), `smooth_nusrat` (js/missions/hammir.js). They need nothing else than main version 76 (aff60e9e).
 
 ## What was slow, and what was done
