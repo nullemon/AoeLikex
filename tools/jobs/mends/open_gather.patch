@@ -1,7 +1,12 @@
 diff --git a/js/input.js b/js/input.js
-index 5ec9f5a3..83590215 100644
+index 5ec9f5a3..6c0b0956 100644
 --- a/js/input.js
 +++ b/js/input.js
+@@ -53,3 +53,3 @@ export class Input {
+         const r = mini.getBoundingClientRect(), [x, y] = app.renderer.miniPick(e.clientX - r.left, e.clientY - r.top), i = Math.floor(x), j = Math.floor(y);
+-        const e0 = this.game.map.inside(i, j) && this.game.byId.get(this.game.map.occ[this.game.map.idx(i, j)]), foe = e0 && this.game.foe(0, e0.owner) && this.game.shown(e0) ? e0 : null;
++        const e0 = this.game.map.inside(i, j) && this.game.byId.get(this.game.map.occ[this.game.map.idx(i, j)]), foe = e0 && e0.owner >= 0 && this.game.foe(0, e0.owner) && this.game.shown(e0) ? e0 : null;
+         this.command(...app.renderer.project(x, y), foe); v.gather = false; app.ui.dirty = true;
 @@ -253,3 +253,3 @@ export class Input {
      if (!touch && p.button === 2) { this.command(p.x, p.y, ent); return; }
 -    if ((v.amove || v.mode) && this.ownUnits().length) { this.command(p.x, p.y, v.mode ? ent : ent && this.game.foe(0, ent.owner) ? ent : null); return; } // after Q the left button or a tap sends them, also past their own men and walls
@@ -12,3 +17,12 @@ index 5ec9f5a3..83590215 100644
 -    if (ent && g.foe(0, ent.owner) && !ent.fled) {
 +    if (ent && ent.owner >= 0 && g.foe(0, ent.owner) && !ent.fled) { // trees, rocks and animals belong to nobody (-1): they are work, not enemies
        const far = v.amove ? army.filter((u) => Math.hypot(u.x - ent.x, u.y - ent.y) > 12) : []; // those a long way off march there together, fight what they meet, and then go for it
+diff --git a/js/ui.js b/js/ui.js
+index a38ba71f..42adf31e 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -282,3 +282,3 @@ export class UI {
+     const v = app.view, over = v.hover, own = app.input.ownUnits();
+-    const cur = v.placing ? 'build' : own.length && ((over && g.foe(0, over.owner) && !over.fled && !v.mode) || v.amove || v.mode === 'patrol') ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => (over.def.wet ? u.def.fishes : u.type === 'villager')) ? 'gather' : '';
++    const cur = v.placing ? 'build' : own.length && ((over && over.owner >= 0 && g.foe(0, over.owner) && !over.fled && !v.mode) || v.amove || v.mode === 'patrol') ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => (over.def.wet ? u.def.fishes : u.type === 'villager')) ? 'gather' : '';
+     if (app.renderer.canvas.dataset.cur !== cur) app.renderer.canvas.dataset.cur = cur;
