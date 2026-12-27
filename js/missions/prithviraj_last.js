@@ -30,6 +30,12 @@ const numbers = (type, n, shut) => {
   return (worn[type + n + shut] ||= { ...d, name: d.hero ? d.name : `${d.name}, ${words.join(', ')}`, speed: d.speed * [1, 0.82, 0.62][n], atk: d.atk * [1, 0.84, 0.62][n], cooldown: d.cooldown * [1, 1.12, 1.35][n], armor: (d.armor || 0) + (shut ? 2 : 0) });
 };
 
+// An order of the battle itself, not of the player (own: see led in kit.js)
+const bid = (g, us, x, y, attack) => { g.cmdMove(us, x, y, attack); for (const u of us) if (u.order) u.order.own = 1; };
+// Has the player led the army in this battle? Two tents woken by the king, or one meal, or three orders. Without that nobody stands until the evening, and nobody gets to Muhammad of Ghor.
+// What was ordered while the village was built does not count, nor the first way of a man who has just been trained.
+const ledBy = (T) => (T.calls || 0) > 1 || T.eaten > 0 || (T.words || 0) > 2;
+
 export const tarain2 = {
   names: ['Chauhans', 'Ghurids'], flags: ['chauhan', 'ghurid'], weather: 'haze', nobuild: true, notrain: true,
   village: { guard: 0.6, most: 85, foe: 'The army of Ghor', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman', 'rajput'], elephantpen: ['elephant'] } },
@@ -58,12 +64,15 @@ export const tarain2 = {
   judge(g) {
     const T = g.task, P = hero(g, 'prithviraj', 'Prithviraj Chauhan'), foes = soldiers(g, 1), own = soldiers(g, 0), dt = g.time - (T.now ?? g.time), M = mine(g, 1, 'muizz')[0]; T.now = g.time;
 
+    const fresh = own.filter((u) => u.order && !u.order.auto && !u.order.own && !u.order.seen && !u.order.resume); if (fresh.some((u) => u.met)) T.words = (T.words || 0) + 1; for (const u of fresh) u.order.seen = 1; for (const u of own) u.met = 1; // one click is one order, however many men it goes to
+    if (!ledBy(T) && !T.broken && g.time > (T.mute || 0) + 140 && P) { T.mute = g.time; say(g, 'The men look to Prithviraj Chauhan and hear no word. Give them orders: without his word they will not stand until evening.', true, P); }
+
     // the camp wakes up: when the king rides by, when a tent is hit, or late, by itself
     TENTS.forEach((t, k) => {
       if (T.woke[k]) return; const b = g.ents.find((e) => e.tent === k && !e.dead), at = b || spot(...slant(...t.at)), called = P && far(P, at) < 5.5 && g.time > 12, hit = !b || b.hp < b.maxHp * 0.6;
       if (!called && !hit && g.time < 62 + k * 7) return;
-      T.woke[k] = 1; const out = Object.entries(t.men).flatMap(([type, n]) => put(g, type, 0, at.x + (k === 6 ? -3 : 1), at.y + 2, n, type === 'elephant' ? 2 : 4));
-      for (const u of out) { u.group = k; u.breath = called ? 90 : 60; if (!called) u.hp = Math.round(u.maxHp * (b ? 0.75 : 0.6)); g.cmdMove([u], u.x, u.y, false); }
+      T.woke[k] = 1; if (called && P.order && !P.order.auto) T.calls = (T.calls || 0) + 1; const out = Object.entries(t.men).flatMap(([type, n]) => put(g, type, 0, at.x + (k === 6 ? -3 : 1), at.y + 2, n, type === 'elephant' ? 2 : 4));
+      for (const u of out) { u.group = k; u.breath = called ? 90 : 60; if (!called) u.hp = Math.round(u.maxHp * (b ? 0.75 : 0.6)); bid(g, [u], u.x, u.y, false); }
       if (T.woke.every((q) => q)) say(g, 'The whole camp is awake. Draw them together round Prithviraj Chauhan: inside the ring they close their shields.'); else if (called && !T.told) { T.told = 1; say(g, `The king’s voice wakes ${t.name}. They come out with their belts still open. On to the next tent!`); } else if (!called) say(g, `The noise has woken ${t.name}, late and in disorder.`, true);
     });
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'It is the hour before dawn. The fires over there burn quietly.'); }
@@ -91,7 +100,7 @@ export const tarain2 = {
       const led = P && far(u, P) < CIRCLE, o = u.order, foe = o && o.t === 'attack' && g.byId.get(o.id);
       if (!o) { if (!u.back) u.stand = { x: u.x, y: u.y }; u.back = 0; if (led && u.def.range < 2 && !near(g, 1, u, 3).length) u.scanT = Math.max(u.scanT || 0, 1.1); }
       else if (led && u !== P && o.auto && foe && foe.type === 'ghuridarcher' && far(foe, u) > (u.def.range < 2 ? 2.6 : 7.5)) {
-        const s = u.stand; u.scanT = 1.1; if (s && far(s, u) > 1.6 && far(s, u) < 9) { g.cmdMove([u], s.x, s.y, false); u.back = 1; } else { u.order = null; u.path = null; }
+        const s = u.stand; u.scanT = 1.1; if (s && far(s, u) > 1.6 && far(s, u) < 9) { bid(g, [u], s.x, s.y, false); u.back = 1; } else { u.order = null; u.path = null; }
       } else if (!o.auto && !u.back) u.stand = null;
     }
     TENTS.forEach((t, k) => {
@@ -99,7 +108,7 @@ export const tarain2 = {
       const x = men.reduce((s, u) => s + u.x, 0) / men.length, y = men.reduce((s, u) => s + u.y, 0) / men.length, bow = foes.filter((u) => u.type === 'ghuridarcher').sort((a, b) => far(a, { x, y }) - far(b, { x, y }))[0];
       if (!wild || far(P, { x, y }) < CIRCLE || !bow || far(bow, { x, y }) > 17) { T.itch[k] = Math.max(0, T.itch[k] - dt); return; }
       T.itch[k] += dt * (t.wing ? 1 : 0.6);
-      if (T.itch[k] > (UNEASY[g.difficulty] || 8)) { T.itch[k] = -9; g.cmdMove(men, bow.x, bow.y, true); if (g.time > (T.loud || 0)) { T.loud = g.time + 16; say(g, `${t.name[0].toUpperCase() + t.name.slice(1)} have had enough of the arrows and ride out! Bring Prithviraj Chauhan to them to stop them.`, true); } }
+      if (T.itch[k] > (UNEASY[g.difficulty] || 8)) { T.itch[k] = -9; bid(g, men, bow.x, bow.y, true); if (g.time > (T.loud || 0)) { T.loud = g.time + 16; say(g, `${t.name[0].toUpperCase() + t.name.slice(1)} have had enough of the arrows and ride out! Bring Prithviraj Chauhan to them to stop them.`, true); } }
     });
 
     // breath
@@ -127,14 +136,15 @@ export const tarain2 = {
     }
     if (!T.broken) hunt(g, line, null, 7);
     T.most = Math.max(T.most || 0, line.length);
-    const guarded = !T.second || line.length > T.most * 0.4;
+    const guarded = !T.second || !ledBy(T) || line.length > T.most * 0.4;
     if (M && !M.fled && guarded && M.hp < M.maxHp * 0.5) { M.hp = M.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His guard closes around Muhammad of Ghor. Thin out his riders first.'); } }
     if (T.shield === 1 && !guarded) { T.shield = 2; say(g, 'His guard is beaten. Now go for Muhammad of Ghor!'); }
     if (M && M.fled && !T.broken) { T.broken = g.time; say(g, 'Muhammad of Ghor is wounded again, on the same field! His riders close round him.'); for (const u of mine(g, 1)) { u.fled = true; } }
+    if (!T.broken && g.time > EVENING && !ledBy(T)) { T.end = 'word'; g.over = 'defeat'; return; }
     if (!T.broken && g.time > EVENING) { T.broken = g.time; T.dusk = 1; say(g, 'The sun is down, and the army still stands. Muhammad of Ghor has no fresh men left, and he turns back.'); for (const u of mine(g, 1)) u.fled = true; }
     if (T.broken) for (const u of mine(g, 1)) { const out = spot(...slant(8, 0)); if (far(u, out) < 9) leave(g, u); else go(g, [u], out); }
 
-    mend(g); for (const u of mine(g, 0)) if (u.fled && u.def.hero) { if (!u.gone) { u.gone = g.time + 9; say(g, 'Govind Rai is badly hurt. His driver leads the elephant out of the fight.', true); g.cmdMove([u], HEARTH.x + 9, HEARTH.y + 9, false); } else if (g.time > u.gone) leave(g, u); }
+    mend(g); for (const u of mine(g, 0)) if (u.fled && u.def.hero) { if (!u.gone) { u.gone = g.time + 9; say(g, 'Govind Rai is badly hurt. His driver leads the elephant out of the fight.', true); bid(g, [u], HEARTH.x + 9, HEARTH.y + 9, false); } else if (g.time > u.gone) leave(g, u); }
     if (!P) { T.end = 'fallen'; g.over = 'defeat'; }
     else if (T.woke.every((q) => q) && !T.broken && own.length < T.all * 0.15) { T.end = 'spent'; g.over = 'defeat'; }
     else if (T.broken && g.time > T.broken + 9) g.over = 'victory';
@@ -162,6 +172,7 @@ export const tarain2 = {
   truth: '<b>What happened in 1192:</b> this battle was lost. Muhammad of Ghor let fires burn in an empty camp and attacked before sunrise. His mounted archers shot and gave way until Prithviraj Chauhan’s army was worn out, and in the afternoon fresh armoured horsemen broke it. Govind Rai of Delhi was killed. Prithviraj Chauhan was caught as he tried to get away, and was put to death, most writers say at Ajmer some time later, after a plot. He was about twenty-six. That he shot Muhammad of Ghor with an arrow, blind and guided by a poet’s voice, is a legend; Muhammad of Ghor lived until 1206. The numbers in the old books, 300,000 men and 120,000, are not to be believed. Many chiefs fought beside him, but he had been at war with the great kings around him, and few of them were his friends. Delhi was soon in the hands of the general Aibak, and the Delhi Sultanate grew from that.',
   ending(g) {
     if (g.over === 'victory') return g.task.dusk ? ['The line still stands', `It was evening, and nobody had run. The king’s men did not ride after the archers, and so they could not be broken. ${g.stats[0].lost} of them were dead, and the line still stood.`] : ['He is led out of the fight', `Muhammad of Ghor was struck and led out of the fight, and the line of Prithviraj Chauhan still stood. ${g.stats[1].lost} of his men and ${g.stats[0].lost} of the king’s were dead.`];
+    if (g.task.end === 'word') return ['No word from the king', 'The whole day the men had waited for an order, and none came. When the sun went down, they left the field one after another. Next time: ride from tent to tent, let the men eat, and draw them together.'];
     return g.task.end === 'spent' ? ['The line is broken', 'They were not weaker than his riders. They were tired. By evening nobody stood beside the king any more.'] : ['Prithviraj Chauhan is wounded and carried away', 'His men led his horse away from the dry stream. The road to Delhi and Ajmer was open.'];
   },
 };

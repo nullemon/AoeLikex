@@ -102,7 +102,7 @@ export const hotdish = {
 
     // ---- trackers on foot and on horse look into the fullest wood once in every hunt: there you must fight, and nobody may run out after them
     if (T.out && !T.troop[0].dry && g.time > T.hunt + 20 && T.sought !== T.hunt) {
-      T.sought = T.hunt; const full = (w) => us.filter((u) => far(u, w) < WOOD).length, W = [...WOODS].sort((a, b) => full(b) - full(a))[0]; if (full(W) > 5) { const k = ROADS.findIndex((q) => q.woods.includes(W)), men = [...ranks(g, 'swordsman', 1, W.x - 8, W.y - 12, TRACK[lvl] >> 1, 4), ...ranks(g, 'horseman', 1, W.x - 4, W.y - 14, TRACK[lvl] - (TRACK[lvl] >> 1), 4)]; for (const u of men) { u.track = 1; u.goal = { x: W.x, y: W.y }; } say(g, `Trackers! They are looking into the wood on the ${ROADS[k].name.toLowerCase()}.`, true); ping(g, W); }
+      T.sought = T.hunt; const full = (w) => us.filter((u) => far(u, w) < WOOD).length, W = [...WOODS].sort((a, b) => full(b) - full(a))[0]; if (full(W) > 5) { const k = ROADS.findIndex((q) => q.woods.includes(W)), men = [...ranks(g, 'swordsman', 1, W.x - 8, W.y - 12, TRACK[lvl] >> 1, 4), ...ranks(g, 'horseman', 1, W.x - 4, W.y - 14, TRACK[lvl] - (TRACK[lvl] >> 1), 4)]; for (const u of men) { u.track = 1; u.goal = { x: W.x, y: W.y }; } say(g, `Trackers! They are looking into the wood on the ${ROADS[k].name.toLowerCase()}. Fight them, but stay among the trees.`, true); ping(g, W); }
     }
     for (const u of foes) if (u.track && !u.order) { if (us.some((o) => far(o, u) < 8)) hunt(g, [u]); else if (far(u, u.goal) > 3) g.cmdMove([u], u.goal.x, u.goal.y, true); else u.host = u.host ?? roadOf(u), u.leg = u.leg || 2, u.track = 0; }
 
@@ -132,9 +132,9 @@ export const hotdish = {
 
   tasks(g) {
     const T = g.task, us = soldiers(g, 0), K = mine(g, 0, 'chanakya')[0], out = [{ text: `In the hills: ${T.safe} of ${T.need}`, bar: Math.min(1, T.safe / T.need) }];
-    ROADS.forEach((r, k) => { const on = us.filter((u) => u.road === k), n = on.filter((u) => !u.hid).length, here = T.troop.some((q) => q.on === k), tired = on.filter((u) => u.tire > 14).length > on.length / 3; if (on.length) out.push({ text: `${['West', 'Middle', 'East'][k]}: ${on.length} men, ${n} open${here && n ? ', hunted' : tired ? ', tired' : ', rested'}`, bad: here && n > 0 }); });
-    if (T.out) { const dry = T.troop.filter((q) => q.dry), back = Math.max(0, Math.round(Math.min(...T.troop.map((q) => q.till)) - g.time)), wait = Math.max(0, Math.round(Math.max(...T.troop.map((q) => (q.dry ? 0 : q.till - g.time)))));
-      if (dry.length === 2) out.push({ text: `Chariots drink for ${back} s: run to the next wood`, bar: back / (WATER[g.difficulty] - LATE) }, `The run takes about ${LEG} s. Whoever is late stays`); else out.push({ text: `Chariots hunt, ${dry.length ? 'half' : 'all'} of them: stay hidden ${wait} s`, bad: true }, `Then run, ${WATER[g.difficulty] - LATE} s. The next wood: ${LEG} s`);
+    ROADS.forEach((r, k) => { const on = us.filter((u) => u.road === k), n = on.filter((u) => !u.hid).length, full = on.filter((u) => !u.hid && !u.path && WOODS.some((w) => far(u, w) < WOOD)).length, here = T.troop.some((q) => q.on === k), tired = on.filter((u) => u.tire > 14).length > on.length / 3; if (on.length) out.push({ text: `${['West', 'Middle', 'East'][k]}: ${on.length} men, ${n} open${full ? ', the wood is full' : here && n ? ', hunted' : tired ? ', tired' : ', rested'}`, bad: here && n > 0 }); });
+    if (T.out) { const dry = T.troop.filter((q) => q.dry), back = Math.max(0, Math.round(Math.min(...T.troop.map((q) => q.till)) - g.time)), wait = Math.max(0, Math.round(Math.max(...T.troop.map((q) => (!q.dry ? q.till - g.time : q.till - g.time <= LATE ? q.till - g.time + HUNT[g.difficulty] : 0)))));
+      if (dry.length === 2) out.push({ text: `Chariots drink for ${back} s: run to the next wood`, bar: back / (WATER[g.difficulty] - LATE) }, `The run takes about ${LEG} s. Whoever is late stays`); else out.push({ text: `Chariots hunt, ${dry.length ? 'half' : 'all'} of them: stay hidden ${wait} s`, bad: true }, `Then run: ${WATER[g.difficulty] - LATE} s. The way takes ${LEG} s`);
     } else if (g.time > 24) out.push(`Go to the first woods. Each hides ${ROOM[g.difficulty]} men`);
     if (T.off) out.push({ text: 'Their foot soldiers search every wood', bad: true });
     if (T.names.includes('chanakya')) out.push('Chanakya is safe'); else out.push(K && T.lag >= 2 && !K.with ? { text: 'A rider must fetch Chanakya', bad: true } : 'Bring Chanakya to the hills');
@@ -282,8 +282,8 @@ export const pataliputra = {
 const slope = ([x, y], [nx, ny], name) => ({ name, at: spot(x, y), n: [nx, ny], near: spot(x + nx * 9, y + ny * 9), far: spot(x - nx * 7.5, y - ny * 7.5) });
 export const CROSS = [slope(indus.marks.Hund, [0.8, 0.6], 'Upper crossing'), slope(indus.marks.Middle, [0.8, 0.6], 'Middle crossing'), slope(indus.marks.Attock, [0.98, -0.2], 'Lower crossing')];
 export const HOME = spot(70, 64), TENT = spot(57, 55), THEIRS = spot(27, 36), SEEN = 8.5;
-const NEED = { easy: 0.55, standard: 1, hard: 1.08 }, LEAST = { easy: 1, standard: 2, hard: 3 }, ANGER = { easy: 1.1, standard: 1.7, hard: 2.3 }, STARE = 15, GAP = { easy: 14, standard: 12, hard: 10 }; // how much they must see; so many elephants at least; what one dead man costs; how long they stand and look; the rest between two tries
-const WEARY = { easy: 0.75, standard: 1.15, hard: 1.3 }, SPENT = 45, HELD = 40, LAST = { easy: 50, standard: 45, hard: 36 }; // HELD: so many seconds he may hold a crossing before his whole army follows; LAST: so long before the last try, which goes for all three, the ferrymen tell of it // how fast a marching elephant tires (from 100 down); below SPENT it is slow and counts only 2
+const NEED = { easy: 0.55, standard: 0.7, hard: 0.95 }, LEAST = { easy: 1, standard: 2, hard: 3 }, ANGER = { easy: 1.1, standard: 1.1, hard: 1.7 }, STARE = 15, PATIENCE = { easy: 26, standard: 28, hard: 10 }, GAP = { easy: 34, standard: 34, hard: 10 }; // how much they must see; so many elephants at least; what one dead man costs; how long they stand and look; how long they wait before they come over when they see too few; the rest between two tries
+const WEARY = { easy: 0.7, standard: 0.7, hard: 1 }, SPENT = 45, HELD = { easy: 62, standard: 62, hard: 40 }, LAST = { easy: 50, standard: 45, hard: 36 }; // HELD: so many seconds he may hold a crossing before his whole army follows; LAST: so long before the last try, which goes for all three, the ferrymen tell of it // how fast a marching elephant tires (from 100 down); below SPENT it is slow and counts only 2
 // one after another. A column with a second place turns there at the last moment: such a column has left its baggage in the camp, and whoever listens to the ferrymen knows it. 0 is up the river, 2 down; on every second land the two are changed.
 const PLAN = [{ to: [[0]], need: 16 }, { to: [[2, 1]], need: 22 }, { to: [[0], [2]], need: 22 }, { to: [[1, 0]], need: 26 }, { to: [[2], [1, 0]], need: 22 }, { to: [[0, 1], [2, 1]], need: 28 }, { to: [[0], [1], [2]], need: 15 }];
 export const need = (g, k) => PLAN[k] ? Math.round(PLAN[k].need * NEED[g.difficulty]) : 0;
@@ -318,7 +318,7 @@ export const seleucus = {
     const once = (key, text, at, bad) => { if (T.said[key]) return; T.said[key] = 1; say(g, text, bad); if (at) ping(g, at); }, all = mine(g, 1), us = soldiers(g, 0);
     for (const u of all) if (u.type === 'phalangite') called(u, 'Pikeman of Seleucus', 'His pike is longer than three men. He has marched through half the world and would like to go home.'); else if (u.type === 'companion') called(u, 'Horseman of Seleucus', 'He has ridden here from Babylon.');
     if (!C) return done('king', 'defeat');
-    if (g.time > 25) once('show', 'Show them the elephants. All of them, and slowly.', CROSS[T.mirror ? 2 : 0].near);
+    if (g.time > 25) once('show', `Show them the elephants, some at every crossing. ${LEAST[lvl]} are the least that he takes seriously.`); if (g.time > 25 && !T.shown) { T.shown = 1; for (const c of CROSS) ping(g, c.near); }
     // ---- bitterness: the dead of both sides, and every man of yours on his bank
     const fallen = (T.sum ?? 0), now = us.length + all.filter((u) => u.col !== undefined).length + (T.home || 0); if (T.sum === undefined || T.fresh) T.sum = now; else if (now < fallen) { T.anger += (fallen - now) * ANGER[lvl]; T.dead += fallen - now; T.sum = now; } T.fresh = 0;
     const across = us.filter(over).length; T.across = across && !T.talk ? (T.across || 0) + 1 : 0; if (T.across > 3) { T.anger += 1.2; if (T.across % 12 === 4) say(g, 'We stand on his bank. Come back, or this will never end!', true); }
@@ -327,9 +327,13 @@ export const seleucus = {
     // ---- elephants tire on the march and rest where they stand
     for (const u of us) if (u.type === 'elephant') { u.wind = Math.max(0, Math.min(100, (u.wind ?? 100) + (u.path ? -WEARY[lvl] * 1.9 : 1.1))); u.weary = u.weary ? u.wind < SPENT + 20 : u.wind < SPENT; u.breath = u.wind; pace(u, u.weary ? 1.15 : 0); if (u.weary) once('weary', 'The elephants are tired. A tired one frightens nobody. Let them stand and drink, and do not march them further than you must.', u, true); }
 
+    // ---- the ferrymen say in time where he will try next: so the elephants can walk slowly and rest before he is there. On Hard nobody says it
+    if (lvl !== 'hard' && !T.talk && !T.cols.length && T.step < 5 && T.told !== T.step + 1 && g.time > T.next - GAP[lvl] + 4) {
+      T.told = T.step + 1; T.tell = PLAN[T.told].to.map(([c]) => (T.mirror ? 2 - c : c)); say(g, `The ferrymen see boats in the reeds. Next he will try ${T.tell.map((c) => `the ${CROSS[c].name.toLowerCase()}`).join(' and ')}. Send elephants there now, and let them rest.`, true); for (const c of T.tell) ping(g, CROSS[c].near);
+    }
     // ---- the columns
     if (!T.talk && !T.cols.length && g.time > T.next) {
-      T.step++; const P = PLAN[T.step]; if (!P) T.talk = g.time; else {
+      T.step++; T.tell = null; const P = PLAN[T.step]; if (!P) T.talk = g.time; else {
         const side = (c) => (T.mirror ? 2 - c : c); P.to.forEach(([c0, c1], k) => { const c = side(c0), X = THEIRS.x - 7 - k * 6, Y = THEIRS.y - 12 + k * 7, men = [...ranks(g, 'phalangite', 1, X, Y, many(g, 16), 6, 1.3), ...ranks(g, 'companion', 1, X + 3, Y + 5, many(g, 6), 6), ...ranks(g, 'archer', 1, X, Y - 3, many(g, 5), 6, 1.3)]; for (const u of men) { u.col = k; u.fled = true; } T.cols.push({ to: c, turn: c1 === undefined ? null : side(c1), phase: 'march', good: 0, bad: 0, t: g.time }); }); T.fresh = 1;
         const where = T.cols.map((q) => `the ${CROSS[q.to].name.toLowerCase()}`).join(' and '), light = T.cols.filter((q) => q.turn !== null).length;
         if (T.step === 0) say(g, `He is trying ${where}. We have less than half a minute.`, true); else if (T.cols.length === 3) say(g, 'Now he tries all three at once. Divide the elephants!', true);
@@ -345,11 +349,12 @@ export const seleucus = {
       }
       const see = seen(g, q.to), ok = see.all >= need(g, T.step) && see.el >= LEAST[lvl]; q.good = ok ? q.good + 1 : 0; q.bad = ok ? 0 : q.bad + 1;
       if (q.phase === 'stare') {
-        if (q.bad > 5) { q.phase = 'fight'; for (const u of men) { u.fled = false; u.order = null; } say(g, `They see too few of us at the ${K.name.toLowerCase()}. They are coming over!`, true); ping(g, K.near); }
+        if (q.bad > PATIENCE[lvl]) { q.phase = 'fight'; for (const u of men) { u.fled = false; u.order = null; } say(g, `They see too few of us at the ${K.name.toLowerCase()}. They are coming over!`, true); ping(g, K.near); }
         else if (q.good >= STARE) q.phase = 'back';
+        else if (q.bad === 2 && lvl !== 'hard') { say(g, `They look over at the ${K.name.toLowerCase()} and see too few of us. Send the nearest elephants, quickly!`, true); ping(g, K.near); }
       } else if (q.phase === 'fight') {
         for (const u of men) if (!u.order) { if (us.some((o) => far(o, u) < 12)) hunt(g, [u]); else if (far(u, K.near) > 4) g.cmdMove([u], K.near.x + (u.id % 5) - 2, K.near.y + (u.id % 3) - 1, true); }
-        const his = men.filter((u) => far(u, K.near) < SEEN).length, my = us.filter((u) => far(u, K.near) < SEEN + 2).length; T.lost[q.to] = his >= 4 && my < 4 ? T.lost[q.to] + 1 : 0; if (T.lost[q.to] === 4) say(g, `He holds the ${K.name.toLowerCase()}. Drive him back, or show him the elephants!`, true); if (T.lost[q.to] > (T.step ? HELD : 62)) return done('crossing', 'defeat');
+        const his = men.filter((u) => far(u, K.near) < SEEN).length, my = us.filter((u) => far(u, K.near) < SEEN + 2).length; T.lost[q.to] = his >= 4 && my < 4 ? T.lost[q.to] + 1 : 0; if (T.lost[q.to] === 4) say(g, `He holds the ${K.name.toLowerCase()}. Drive him back, or show him the elephants!`, true); if (T.lost[q.to] > (T.step ? HELD[g.difficulty] : 62)) return done('crossing', 'defeat');
         if (q.good >= 7 || men.length < 5) { q.phase = 'back'; q.blood = 1; }
       }
       if (q.phase === 'back') {
@@ -363,20 +368,22 @@ export const seleucus = {
     if (T.talk) {
       once('west', 'A messenger from the west has reached his camp. He looks worried.', THEIRS); if (g.time > T.talk + 7) { if (!T.tent) { T.tent = 1; const b = calm(raise(g, 'camp', 0, Math.floor(TENT.x), Math.floor(TENT.y))); if (b) b.white = 1; } once('tent', 'A white tent on the bank. Seleucus wants to talk.', TENT); }
       if (T.tent && S) {
-        const many2 = us.filter((u) => u !== C && far(u, TENT) < 10).length; T.crowd = many2; const wait = many2 > 6; if (wait && far(S, TENT) < 26) once('crowd', 'He has stopped. There are too many soldiers at the tent. Send them away.', S, true);
+        const many2 = us.filter((u) => u !== C && far(u, TENT) < 10).length; T.crowd = many2; const wait = many2 > 6; if (wait && far(S, TENT) < 26) { T.stands ||= g.time; if (g.time > T.stands + 40) { if (!T.back) { T.back = 1; say(g, 'The soldiers have understood. They go back to the camp by themselves.'); } for (const u of us) if (u !== C && !u.order && far(u, TENT) < 11) g.cmdMove([u], HOME.x + (u.id % 7) - 3, HOME.y + (u.id % 5) - 2, false); } }
+        if (wait && far(S, TENT) < 26) once('crowd', 'He has stopped. There are too many soldiers at the tent. Send them away.', S, true);
         for (const u of [S, ...all.filter((q) => q.guard)]) { if (wait && far(u, TENT) < 24) u.order = null; else walk(g, u, { x: TENT.x - 3 - (u === S ? 0 : 3 + (u.id % 3)), y: TENT.y - 2 + (u === S ? 0 : (u.id % 4) - 2) }, 1.5); }
         if (far(S, TENT) < 5.5 && far(C, TENT) < 6) return done('won', 'victory');
       }
     }
   },
 
-  rings: (g) => { const T = g.task; return T.tent ? [{ x: TENT.x, y: TENT.y, r: 5 }] : CROSS.map((c, k) => ({ x: c.near.x, y: c.near.y, r: SEEN, bad: T.cols.some((q) => q.to === k && q.phase !== 'gone' && q.phase !== 'back') })); },
+  rings: (g) => { const T = g.task; return T.tent ? [{ x: TENT.x, y: TENT.y, r: 5 }] : CROSS.map((c, k) => ({ x: c.near.x, y: c.near.y, r: SEEN, bad: T.cols.some((q) => q.to === k && q.phase !== 'gone' && q.phase !== 'back') || !!(T.tell && T.tell.includes(k)) })); },
 
   tasks(g) {
     const T = g.task, us3 = soldiers(g, 0), out = [];
-    if (!T.talk) CROSS.forEach((c, k) => { const q = T.cols.find((o) => o.to === k && o.phase !== 'gone' && o.phase !== 'back'), s = seen(g, k), n = need(g, T.step); const nm = c.name.split(' ')[0]; out.push(q ? { text: s.el < LEAST[g.difficulty] ? `${nm}: needs ${LEAST[g.difficulty]} elephants` : `${nm}: seen ${s.all}, need ${n}`, bar: Math.min(1, s.all / n), bad: s.all < n || s.el < LEAST[g.difficulty] } : `${nm}: ${s.all ? `strength ${s.all}` : 'empty'}`); });
+    const late = (q) => (q.phase === 'stare' ? `, ${Math.max(0, PATIENCE[g.difficulty] - q.bad)} s` : '');
+    if (!T.talk) CROSS.forEach((c, k) => { const q = T.cols.find((o) => o.to === k && o.phase !== 'gone' && o.phase !== 'back'), s = seen(g, k), n = need(g, T.step); const nm = c.name.split(' ')[0]; out.push(q ? { text: s.el < LEAST[g.difficulty] ? `${nm}: needs ${LEAST[g.difficulty]} elephants${late(q)}` : `${nm}: seen ${s.all}, need ${n}${s.all < n ? late(q) : ''}`, bar: Math.min(1, s.all / n), bad: s.all < n || s.el < LEAST[g.difficulty] } : T.tell && T.tell.includes(k) ? { text: s.el < LEAST[g.difficulty] ? `${nm}: he comes next, needs ${LEAST[g.difficulty]} elephants` : `${nm}: he comes next, strength ${s.all} of ${need(g, T.step + 1)}`, bar: Math.min(1, s.all / need(g, T.step + 1)), bad: s.all < need(g, T.step + 1) || s.el < LEAST[g.difficulty] } : `${nm}: ${s.all ? `strength ${s.all}${s.el < LEAST[g.difficulty] ? ', too few elephants' : ''}` : 'empty'}`); });
     else if (!T.tent) out.push('Wait for his answer'); else { out.push('Bring the Samrat to the tent'); if (T.crowd > 6) out.push({ text: `Men at the tent: ${T.crowd}, at most 6`, bad: true }); }
-    if (!T.talk) { T.lost.forEach((n, k) => { if (n > 3) out.push({ text: `He holds the ${CROSS[k].name.toLowerCase()}: ${Math.max(0, (T.step ? HELD : 62) - n)} s to drive him back`, bar: 1 - n / (T.step ? HELD : 62), bad: true }); });
+    if (!T.talk) { T.lost.forEach((n, k) => { if (n > 3) out.push({ text: `He holds the ${CROSS[k].name.toLowerCase()}: ${Math.max(0, (T.step ? HELD[g.difficulty] : 62) - n)} s to drive him back`, bar: 1 - n / (T.step ? HELD[g.difficulty] : 62), bad: true }); });
       if (T.step === 5 && !T.cols.length && T.said.last) out.push({ text: `All three at once in ${Math.max(0, Math.round(T.next - g.time))} s: elephants to each`, bad: true });
       const el = us3.filter((u) => u.type === 'elephant'), w = el.filter((u) => u.weary).length; out.push({ text: `Elephants: ${el.length - w} fresh, ${w} tired`, bad: w > el.length / 2 }); out.push('An elephant counts 4, a tired one 2', 'A man counts a half, the Samrat 6'); } out.push({ text: `Bitterness: ${Math.round(T.anger)}%`, bar: T.anger / 100, bad: T.anger > 50 }); return out;
   },
@@ -387,6 +394,6 @@ export const seleucus = {
     if (g.over === 'victory') return ['A treaty on the Indus', 'Two kings sat at one table. One went home with elephants, and the other kept the land.'];
     if (g.task.end === 'bitter') return ['Nobody wants to talk', 'The war had become so bitter that nobody wanted to talk. Next time: stop him, but leave him a way home.'];
     if (g.task.end === 'crossing') return ['He is over the river', 'His whole army was coming over the Indus. Next time: send elephants to every crossing before his men are there.'];
-    return ['Samrat Chandragupta Maurya is wounded and carried away', 'Without him there was nobody who could make peace. Next time: keep him behind the elephants.'];
+    return ['Samrat Chandragupta Maurya is wounded and carried away', 'Without him there was nobody who could make peace. Next time: send elephants to every crossing before his men are there, and keep the Samrat behind them.'];
   },
 };

@@ -51,7 +51,7 @@ export const ponda = {
     fort(g, { x0: O + X0, y0: O + Y0, x1: O + X1, y1: O + Y1, owner: 1, gates: [['e', 2]] }); for (const e of g.ents) if (e.kind === 'building') { calm(e); e.seen = true; } SITES.forEach((p, k) => lay(g, k, `ditch_${p.w}`, 'ditch'));
     homes(g, [['town', 21, 79], ['storehouse', 20, 85], ['house', 26, 87], ['house', 29, 87], ['cistern', 26, 81]], 1);
     for (const [x, y] of [[-4, 4], [1, 6], [5, 3], [6, -2], [-1, 1]]) calm(raise(g, 'camp', 0, Math.round(CAMP.x) + x, Math.round(CAMP.y) + y));
-    put(g, 'shivajiraja', 0, CAMP.x - 3, CAMP.y - 3); put(g, 'mavala', 0, CAMP.x - 5, CAMP.y - 4, g.difficulty === 'hard' ? 42 : 52, 7); put(g, 'archer', 0, CAMP.x - 7, CAMP.y + 2, 10, 5); put(g, 'marathahorse', 0, CAMP.x + 3, CAMP.y - 7, 8, 4);
+    put(g, 'shivajiraja', 0, CAMP.x - 3, CAMP.y - 3); put(g, 'mavala', 0, CAMP.x - 5, CAMP.y - 4, g.difficulty === 'hard' ? 48 : 52, 7); put(g, 'archer', 0, CAMP.x - 7, CAMP.y + 2, 10, 5); put(g, 'marathahorse', 0, CAMP.x + 3, CAMP.y - 7, 8, 4);
     put(g, 'axeman', 0, WOOD.x - 4, WOOD.y + 5, 14, 5); put(g, 'miner', 0, SITES[0].foot.x + 3, SITES[0].foot.y, 8, 3);
     const S = mine(g, 0, 'shivajiraja')[0]; S.maxHp = Math.round(S.maxHp * 1.4); S.hp = S.maxHp;
     put(g, 'muhammadkhan', 1, YARD.x, YARD.y); put(g, 'guardsman', 1, YARD.x + 2, YARD.y + 1, lot(g, 12), 4); put(g, 'swordsman', 1, YARD.x - 1, YARD.y + 3, lot(g, 13), 5); put(g, 'matchlockman', 1, YARD.x + 4, YARD.y + 2, lot(g, 10), 3); put(g, 'archer', 1, YARD.x + 1, YARD.y - 4, lot(g, 10), 5);

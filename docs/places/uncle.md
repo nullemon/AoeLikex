@@ -26,6 +26,9 @@ The wide plain that falls gently from north-west to south-east; the single rocky
 ## Guessed
 The other six villages, their size and their places: they stand on open ground, a few kilometres apart, as villages do here. The roads. The store in the south and the camp in the north: Vatapi, where the uncle ruled, lies far to the north-west. How the war was won: that villages were fed is our idea.
 
+## In the game
+At most twenty men leave the hungry camp of Mangalesha, fewer if few villages were fed; the others march with him, and his guard stands round him until half of them are beaten. All of this is ours.
+
 ## Left out
 Because later: the roads, railway, ponds and fields of today. The streams, which carry water for only a part of the year.
 

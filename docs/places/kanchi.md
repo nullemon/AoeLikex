@@ -19,6 +19,9 @@ North is up on the screen. One tile is about 98 m. The land is flat. The Vegavat
 ## Guessed
 The wall, its shape and gates, every house, the fords and roads, all four camps. The Palar is drawn dry, as it mostly is outside the rains.
 
+## The coast road
+Kubera of Devarashtra and Dhananjaya of Kusthalapura are two of the twelve kings whom the pillar names. That they come down the coast road to help Kanchi, when the first three kings are decided, is ours, and so are their numbers. In the picture they wear the dress of the King of the Forest.
+
 ## Left out
 The famous temples: they were built centuries later. The monasteries of the town are not shown, because we do not know where they stood.
 

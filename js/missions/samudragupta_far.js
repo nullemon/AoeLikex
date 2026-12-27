@@ -117,6 +117,7 @@ export const forestkings = {
 // ================================================================ 3. Kanchi, about 350. The ground: docs/places/kanchi.md.
 // Three kings of the south have come to help Vishnugopa of Kanchi. Each is taken alive, and then the player decides. Set free, a king goes home and sends rice and men, and Vishnugopa hears of it.
 // Kept, his treasure pays new men at once, but his people come to fetch him, again and again. If every king was set free, Vishnugopa opens his gate and fights one battle in the open; if not, he stays behind his walls.
+// When the three are decided, two more of the twelve kings on the pillar come down the coast road and have to be met in the field before Vishnugopa can be taken.
 // The great rains are coming: when the rivers rise, the way home is shut.
 const AT = plain.marks;
 export const CAMP = spot(AT.Camp[0], AT.Camp[1]), CITY = spot(41.5, 49.5), GATE = spot(40, 40), FIELD = spot(36, 31);
@@ -125,8 +126,14 @@ export const LORDS = [
   { type: 'nilaraja', name: 'Nilaraja', of: 'Avamukta', at: spot(...AT.Nilaraja), out: spot(108, 45), folk: { archer: 13, spearman: 11 } },
   { type: 'hastivarman', name: 'Hastivarman', of: 'Vengi', at: spot(AT.Hastivarman[0] + 1, AT.Hastivarman[1] - 1), out: spot(-6, 45), folk: { spearman: 10, archer: 6, elephant: 2 } },
 ];
-const RAIN = { easy: 420, standard: 400, hard: 385 }, WALL = [33, 41, 51, 58];
+const RAIN = { easy: 560, standard: 540, hard: 540 }, WALL = [33, 41, 51, 58];
 
+const ASK = 45; // seconds to decide about a king who is taken
+// Two more of the twelve kings whom the pillar names. They come by the coast road when the first three are decided, and have to be met in the field
+const COAST = [
+  { name: 'King Kubera of Devarashtra', from: spot(70, 6), folk: { swordsman: 7, archer: 5, horseman: 4 } },
+  { name: 'King Dhananjaya of Kusthalapura', from: spot(18, 8), folk: { spearman: 9, archer: 6 } },
+];
 export const kanchi = {
   names: ['Guptas', 'Kings of the south'], flags: ['gupta', 'pallava'], weather: 'fair', folk: true, nobuild: true, notrain: true,
   village: { hall: 'camp', guard: 0.6, most: 95, comes: 'The march begins', near: 'The road to the first king is open. One minute more.', here: 'The road to the first king is open.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
@@ -157,7 +164,7 @@ export const kanchi = {
     if (left < 90 && !T.dark) { T.dark = 1; say(g, 'Clouds over the sea. When the rivers rise, we cannot go home!', true); }
 
     // ---- Vishnugopa is taken: the end
-    if (V && T.out && V.fled) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'Vishnugopa gets down and gives the Samrat his sword. The Samrat looks at it, and he gives it back.'); return; }
+    if (V && T.out && V.fled && T.k.every((s) => s > 1) && (T.coast || 0) > 1) { T.won = g.time; for (const u of mine(g, 1)) { u.fled = true; u.order = null; } say(g, 'Vishnugopa gets down and gives the Samrat his sword. The Samrat looks at it, and he gives it back.'); return; }
 
     // ---- the three kings: 0 in his camp, 1 fights, 2 taken, 3 set free, 4 kept, 5 fetched by his own people
     LORDS.forEach((q, k) => {
@@ -168,7 +175,7 @@ export const kanchi = {
         if (!T.k[k] && met) { T.k[k] = 1; T.when[k] = g.time; say(g, `King ${q.name} calls his men together.`); }
         if (T.k[k] === 1 && !near(g, 0, lord, 26).length) T.k[k] = 0;
         if (T.k[k] === 1) hunt(g, [...folk, lord]); else if (help) { if (!T.help) { T.help = 1; say(g, 'The kings in their camps have seen us before the gate. They come, and Vishnugopa’s men come out too. We are between them!', true); T.sally = 1; } for (const u of [lord, ...folk]) if (!u.order) g.cmdMove([u], GATE.x, GATE.y - 4, true); } else guard(g, [lord, ...folk], 10);
-      } else if (T.k[k] === 2 && g.time > T.when[k] + 25) this.act(g, 'keep');
+      } else if (T.k[k] === 2 && g.time > T.when[k] + ASK) this.act(g, 'keep');
       if (T.k[k] === 3) { for (const u of mine(g, 1)) if (u.k === k && u.fled) { if (far(u, q.out) < 6) leave(g, u); else go(g, [u], q.out); }
         if (T.when[k] && g.time > T.when[k] + 22) { T.when[k] = 0; const c = put(g, 'supplycart', 0, q.out.x, q.out.y)[0]; if (c) c.gift = k + 1; for (const u of put(g, 'spearman', 0, q.out.x, q.out.y + 1, 6, 3)) { tough(u, 1.6); g.cmdMove([u], CAMP.x, CAMP.y + 6, true); } say(g, `A cart full of rice comes from King ${q.name}, and six men walk beside it.`); ping(g, q.out); } }
       if (T.k[k] === 4) { if (lord && far(lord, CAMP) > 4) go(g, [lord], CAMP);
@@ -178,8 +185,26 @@ export const kanchi = {
     for (const u of mine(g, 0, 'supplycart')) if (u.gift) { if (far(u, CAMP) < 6) { cheer(g, 0.4); say(g, 'Rice for everybody! The wounded eat first.'); leave(g, u); } else go(g, [u], CAMP); }
     for (const u of foes) if (u.band || (u.def.hero && T.k[u.k] === 5)) { if (near(g, 0, u, 9).length) hunt(g, [u]); else if (!u.order) { if (T.k[u.k] === 4) g.cmdMove([u], CAMP.x, CAMP.y, true); else hunt(g, [u]); } }
 
+    // ---- the two from the coast road
+    const three = T.k.every((s) => s > 2);
+    if (three && !T.coast && g.time > (T.three ||= g.time) + 8) {
+      T.coast = 1; T.met = [0, 0]; COAST.forEach((q, k) => { const us = put(g, 'forestking', 1, q.from.x, q.from.y); us[0].umbrella = true; let row = 2; for (const [type, n] of Object.entries(q.folk)) { us.push(...ranks(g, type, 1, q.from.x, q.from.y + row, many(g, g.difficulty === 'hard' ? n * 0.65 : n), 6)); row += 3; } for (const u of us) { u.coast = k + 1; if (!u.def.hero) tough(u, { easy: 1.3, standard: 1.4, hard: 1.4 }[g.difficulty]); } called(us[0], q.name, 'One of the twelve kings of the south whom the pillar names. More is not known of him.'); });
+      say(g, 'Two more kings come down the coast road to help Kanchi: Kubera of Devarashtra and Dhananjaya of Kusthalapura.', true); for (const q of COAST) ping(g, q.from);
+      const friends = T.k.filter((s) => s === 3).length; if (friends) { for (const u of own) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.12 * friends); tough(ranks(g, 'spearman', 0, CAMP.x - 6, CAMP.y + 6, friends * (g.difficulty === 'hard' ? 9 : 2), 6), 1.8); say(g, 'The kings whom the Samrat set free send men and healers to his camp.'); ping(g, CAMP); }
+    }
+    if (T.coast === 1) {
+      COAST.forEach((q, k) => {
+        if (T.met[k]) return; const lord = mine(g, 1).find((u) => u.coast === k + 1 && u.def.hero), folk = foes.filter((u) => u.coast === k + 1 && u !== lord); (T.host ||= {})[k] ||= folk.length;
+        if (lord && !lord.dead && folk.length > T.host[k] * 0.5 && (lord.fled || lord.hp < lord.maxHp * 0.6)) { lord.fled = false; lord.hp = lord.maxHp * 0.6; }
+        if (!lord || lord.fled) { T.met[k] = 1; for (const u of mine(g, 1)) if (u.coast === k + 1) { u.fled = true; u.order = null; u.homeward = k + 1; } for (const u of own) if (u.order && u.order.t === 'attack') u.order = null; say(g, `${q.name} is taken alive. The Samrat gives him back his horse, and he rides home.`); return; }
+        for (const u of [lord, ...folk]) if (near(g, 0, u, 10).length) hunt(g, [u]); else if (!u.order) { if (far(u, FIELD) > 5) g.cmdMove([u], FIELD.x + (u.id % 7) - 3, FIELD.y + (u.id % 5) - 2, true); else g.cmdMove([u], CAMP.x, CAMP.y, true); }
+      });
+      if (T.met.every((m) => m)) { T.coast = 2; cheer(g, 0.25); }
+    }
+    for (const u of mine(g, 1)) if (u.homeward) { const p = COAST[u.homeward - 1].from; if (far(u, p) < 6) leave(g, u); else go(g, [u], p); }
+
     // ---- the city
-    const kept = T.k.filter((s) => s > 3).length, all = T.k.every((s) => s > 2), men = mine(g, 1).filter((u) => u.city), gate = g.ents.find((b) => b.gate && b.type === 'gate_x' && !b.dead);
+    const kept = T.k.filter((s) => s > 3).length, all = T.k.every((s) => s > 2) && T.coast === 2, men = mine(g, 1).filter((u) => u.city), gate = g.ents.find((b) => b.gate && b.type === 'gate_x' && !b.dead);
     if (all && !T.news) { T.news = g.time; say(g, kept ? 'Vishnugopa has heard that the Samrat keeps kings in chains. He bars his gate, and every man in the city takes a weapon.' : 'Vishnugopa has heard what the Samrat did. “A man like that I will meet in the open,” he says. The gate of Kanchi opens.', kept > 0); ping(g, GATE); if (kept) { const more = [...ranks(g, 'spearman', 1, O + 42, O + 52, many(g, 12 * kept), 6), ...ranks(g, 'archer', 1, O + 44, O + 46, many(g, 8 * kept), 6)]; for (const u of station(more)) { u.city = 1; tough(u, 1.6); } } }
     if (all && !kept && gate && g.time > T.news + 3) gate.fled = true;
     if (!T.out && ((all && !kept && g.time > T.news + 5) || !gate)) { T.out = 1; for (const u of men) free(u); if (!gate) { say(g, 'The gate is down!'); ping(g, GATE); } }
@@ -197,8 +222,9 @@ export const kanchi = {
 
   tasks(g) {
     const T = g.task, left = RAIN[g.difficulty] - g.time, k = T.k.indexOf(2), out = [{ text: `The rains come in ${clock(Math.max(0, left))}`, bad: left < 90 }];
-    if (k >= 0) out.push({ text: `Decide about King ${LORDS[k].name}: ${clock(Math.max(0, T.when[k] + 25 - g.time))}`, bad: true });
-    LORDS.forEach((q, i) => out.push(T.k[i] === 3 ? `${q.name}: free, and a friend` : T.k[i] > 3 ? { text: `${q.name}: ${T.k[i] === 5 ? 'fetched by his people' : 'a prisoner'}`, bad: true } : `Take ${q.name} of ${q.of} alive${T.k[i] === 1 ? health(mine(g, 1, q.type)[0]) : ''}`));
+    if (k >= 0) out.push({ text: `Decide about King ${LORDS[k].name}: ${clock(Math.max(0, T.when[k] + ASK - g.time))}`, bad: true }, 'If nobody decides, he stays a prisoner');
+    LORDS.forEach((q, i) => T.k[i] !== 2 && !T.coast && out.push(T.k[i] === 3 ? `${q.name}: free, and a friend` : T.k[i] > 3 ? { text: `${q.name}: ${T.k[i] === 5 ? 'fetched by his people' : 'a prisoner'}`, bad: true } : `Take ${q.name} of ${q.of} alive${T.k[i] === 1 ? health(mine(g, 1, q.type)[0]) : ''}`));
+    if (T.coast) COAST.forEach((q, k) => out.push(T.met[k] ? { text: `${q.name.split(' ')[1]} has gone home`, done: true } : `Take ${q.name.replace('King ', '')} alive${health(mine(g, 1).find((u) => u.coast === k + 1 && u.def.hero))}`));
     if (T.news) out.push(`Beat Vishnugopa ${T.k.some((s) => s > 3) ? 'behind his walls' : 'in the open'}${health(mine(g, 1, 'vishnugopa')[0])}`);
     out.push(`Keep Samrat Samudragupta safe${health(mine(g, 0, 'samudragupta')[0])}`); return out;
   },
@@ -208,7 +234,7 @@ export const kanchi = {
   truth: '<b>What happened about 350:</b> The poem on the pillar names twelve kings of the south. It says that Samrat Samudragupta captured them and then showed them the favour of setting them free. The kings of this battle are among them: Vishnugopa of Kanchi, Ugrasena of Palakka, Hastivarman of Vengi and Nilaraja of Avamukta. He could not have ruled lands so far away, and most historians think that the kings kept their thrones and sent him gifts. Some think that the southern kings stood together against him, and even that he turned back early and his poet covered it up. For this there is no proof. Nobody wrote down where they fought. That all of them met at Kanchi, on one day, is ours. The Pallavas ruled in Kanchi for more than five hundred years after him.',
   ending(g) {
     const n = g.task.k.filter((s) => s === 3).length;
-    if (g.over === 'victory') return n > 2 ? ['Four kings go home', 'Samrat Samudragupta took everything and kept nothing. On the long road back people stood at the wayside and waved.'] : ['Kanchi has bowed', 'The Samrat had won. But on the road home every village shut its doors.'];
+    if (g.over === 'victory') return n > 2 ? ['Six kings go home', 'Samrat Samudragupta took everything and kept nothing. On the long road back people stood at the wayside and waved.'] : ['Kanchi has bowed', 'The Samrat had won. But on the road home every village shut its doors.'];
     return g.task.end === 'king' ? ['Samrat Samudragupta is wounded and carried away', 'It was more than a thousand kilometres from home. The kings of the south lit lamps on the walls.'] : ['The rains have come', 'The rivers were as wide as lakes. The Samrat turned back while he still could, and Kanchi never opened its gate.'];
   },
 };

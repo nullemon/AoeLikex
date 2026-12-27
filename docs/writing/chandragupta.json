@@ -142,12 +142,13 @@
   ],
   "messages": [
    "Long spears on the other bank. They stand like a hedge.",
-   "Show them the elephants. All of them, and slowly.",
+   "Show them the elephants, some at every crossing.",
    "The first crossing is safe. He is trying the second.",
    "Their horses will not go near the elephants.",
    "Let them go back over the water. Do not follow.",
    "A messenger from the west has reached his camp. He looks worried.",
-   "A white tent on the bank. Seleucus wants to talk."
+   "A white tent on the bank. Seleucus wants to talk.",
+   "The soldiers have understood. They go back to the camp by themselves."
   ],
   "won": "Two kings sat at one table. One went home with elephants, and the other kept the land.",
   "lost": "The war had become so bitter that nobody wanted to talk. Next time: stop him, but leave him a way home.",
