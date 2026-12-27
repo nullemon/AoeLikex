@@ -76,6 +76,9 @@ export const PLAY = {
   // sound: the four trumpeters go to four sides, the others hide with Kondaji near the rock; all blow together, then they close in on the gate; fight: swords only; together: all in one body, trumpets too; idle: nothing
   panhala1673(g, mode, me) {
     const T = g.task, L = file.panhala1673.places, up = me.filter((u) => u.up), foes = men(g, 1), A = one(g, 'kondaji'), act = file.panhala1673; if (mode === 'idle' || !A) return; if (T.up < 21 || T.won) return;
+    if (T.gate) { // first light: everybody to the gate, and they fight there together
+      const back = foes.filter((v) => v.is === 'back'), G = L.INSIDE; for (const u of up) { if (u === A && u.hp < u.maxHp * 0.5) { const q = { x: G.x, y: G.y - 9 }; if (far(u, q) > 3) g.cmdMove([u], q.x, q.y, false); continue; } const f = nearest(u, back); if (f && far(f, G) < 11) { if (free(u) || u.order.t === 'move') g.cmdAttack([u], f); } else if (far(u, G) > 4 && (free(u) || (u.order.t === 'move' && Math.hypot(u.order.x - G.x, u.order.y - G.y) > 5))) g.cmdMove([u], G.x, G.y, false); } return;
+    }
     const horn = up.filter((u) => u.horn), rest = up.filter((u) => !u.horn), can = act.acts(g).length;
     if (mode !== 'sound') { if (mode === 'together' && can && T.up > 20) act.act(g, 'trumpets'); for (const u of up) { if (mode === 'together' && u.horn) { if (far(u, A) > 2) g.cmdMove([u], A.x, A.y, false); continue; } if (free(u)) { const t = nearest(u, foes.filter((v) => v.is !== 'out')); if (t) g.cmdAttack([u], t); } } return; }
     // Nothing here is a place learnt by heart. The player sees the six groups of houses, the lamps, the watchmen with their lights, the rings round his trumpeters and the crowd at the gate, and that is all this one uses:
@@ -200,6 +203,10 @@ export const PLAY = {
     if (old) { const lamp = g.ents.find((u) => u.lamp && u.round === 0 && !u.dead), c = lamp && far(lamp, at(30.5, 27)); if (!T.loud && mode !== 'rush' && lamp && P.x > at(43, 0).x && lamp.x > at(27, 0).x) return; T.loud || mode === 'rush' || !lamp || c > 9 || first.some((u) => u.y > at(0, 25).y && far(u, at(30.5, 28)) < 2 && c > 7) ? to(first, at(30.5, 27.7), 1.4) : to(first, at(29.5, 22), 2); return; }
     if (mode !== 'cruel') file.pune.act(g, 'free');
     const foes = men(g, 1).filter((u) => far(u, at(32, 37)) < 11);
+    if (T.hush && !T.son) { // through the house: first the guards who are near, then all together to the next door
+      const D = file.pune.doors(g).filter((d) => !d.done).sort((a, b) => far(a, P) - far(b, P))[0], n = foes.filter((f) => first.some((u) => far(u, f) < 9));
+      if (D && g.time > T.woke + 9) { for (const u of first) { const f = !(u === P && P.hp < P.maxHp * 0.5) && nearest(u, n); if (f) { if (free(u) || u.order.t === 'move') g.cmdAttack([u], f); } else if (far(u, D) > 2.3 && (free(u) || (u.order.t === 'move' && Math.hypot(u.order.x - D.x, u.order.y - D.y) > 1.5))) g.cmdMove([u], D.x, D.y, false); } return; }
+    }
     for (const u of first) { if (u === P && P.hp < P.maxHp * 0.65) { to([u], at(30, 32), 1); continue; } if (K && !K.fled) { if (u.order?.id !== K.id) g.cmdAttack([u], K); } else if (free(u)) { const t = u.x > at(25, 0).x && u.y > at(0, 30).y && nearest(u, foes); if (t) g.cmdAttack([u], t); else g.cmdMove([u], at(34, 33).x, at(34, 33).y, false); } }
   },
   purandar1665(g, mode, me) {

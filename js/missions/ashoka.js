@@ -1,5 +1,5 @@
 // The campaign of Ashoka. Facts and sources: docs/eras.md and docs/campaigns.md.
-import { O, put, raise, mend, mine, alive, hero, health, clock } from './kit.js';
+import { O, put, raise, mend, mine, alive, hero, health, clock, say as tell } from './kit.js';
 import { rich } from './riches.js';
 import country from '../lands/kalinga.js';
 
@@ -29,6 +29,19 @@ const SALLY = 200; // seconds between the sallies of the garrison
 
 // how strong the city is. A siege is hard enough by itself, so Hard adds less here, and its sallies are no bigger than on Standard
 const SIEGE = { easy: 0.65, standard: 1, hard: 1.1 };
+
+// The people of the city stand three times on the way to the Royal Hall. That the city was fought for street by street is our guess: nobody has told how it fell.
+// at: where they stand. men: those who stand there. more: those who come out of the side streets when six of ten are down. from: where these come from. As long as one of the three stands, nobody can strike the hall: whoever is sent against it goes for those before it (behind, js/game.js).
+// The counts are for Medium. A lull (LULL, in seconds) lies before each stand but the first, and fresh men of the camp come for as many as are missing, FRESH at the most.
+const STANDS = [
+  { name: 'the streets by the wall', men: { spearman: 5, archer: 3, swordsman: 2 }, more: { spearman: 4, swordsman: 3, archer: 2 },
+    say: 'The people of the wall do not run. They close the street behind the gate.', next: 'More of them come running along the wall!', won: 'The streets by the wall are quiet, and the towers are empty. Gather your men and let them bind their wounds: the market is next, north of the Royal Hall.' },
+  { name: 'the market', at: [14, 7], from: [[5, 7], [23, 7]], men: { spearman: 5, archer: 3, swordsman: 1 }, more: { spearman: 4, horseman: 2, archer: 2 },
+    say: 'Between the stalls of the market stand traders, potters and smiths, with spears in their hands.', next: 'From the streets on both sides come others to help them!', won: 'Nobody stands in the market any more. The last of them have gone to the Royal Hall. Gather your men.' },
+  { name: 'the Royal Hall', at: [15, 20], from: [[5, 20], [25, 20]], men: { guardsman: 4, archer: 3, swordsman: 3 }, more: { spearman: 4, guardsman: 2, archer: 2 },
+    say: 'Before the Royal Hall stand all who are left. There is nowhere left to go.', next: 'Even now more of them come out of the houses.', won: 'Nobody guards the Royal Hall any more. Bring it down, and the war is over.' },
+], LULL = { easy: 55, standard: 40, hard: 40 }, FRESH = { easy: 16, standard: 14, hard: 9 };
+const spotOf = (T, k) => { const at = STANDS[k].at || T.breach; return { x: X + at[0], y: Y + at[1] }; };
 
 export const kalinga = {
   quiet: true, names: ['Maurya', 'Kalinga'], flags: ['maurya', 'kalinga'], weather: 'fair', land: LAND, // the season is not known; armies marched after the rains
@@ -75,11 +88,12 @@ export const kalinga = {
     if (!T.stay && g.time > T.sallyAt - 60) { T.stay = 1; say('Dust before the gates of the city. They will come against the camp too. Leave some soldiers there when the army marches.', true); }
     if (T.met === 1 && mine(g, 0).some((u) => into(u, 6))) { T.met = 2; say('The gates are shut and guarded. Break one where the guard is thin: elephants and swordsmen are best at it.'); }
     if (T.met === 2 && mine(g, 0).some((u) => into(u))) { T.met = 3; say('Your men are inside the walls. There are no rows of soldiers here, only streets and people.'); }
+    this.stands(g, T, hall, say);
 
     // new men for the city, from each building that still stands
-    if (g.time > T.raiseAt) {
+    if (g.time > T.raiseAt && T.stand === undefined) { // once the streets are fought for, those who can still fight are in the three stands
       T.raiseAt = g.time + 30 / hard;
-      if (garrison.length < 30 * hard) for (const b of g.ents.filter((e) => !e.dead && e.owner === 1 && MUSTER[e.type])) {
+      if (garrison.length < 30 * hard + 6 * Math.max(0, T.sallies - 6)) for (const b of g.ents.filter((e) => !e.dead && e.owner === 1 && MUSTER[e.type])) {
         const kinds = MUSTER[b.type];
         if (b.type !== 'barracks' && T.raised % 3 !== { range: 0, stable: 1, elephantpen: 2 }[b.type]) continue;
         const u = g.spawn(b, kinds[Math.floor(T.raised / (b.type === 'barracks' ? 1 : 3)) % kinds.length]);
@@ -88,9 +102,10 @@ export const kalinga = {
       T.raised++;
     }
     // a sally against the camp
+    if (T.stand !== undefined && mine(g, 0).some((u) => u.type !== 'villager' && into(u))) T.sallyAt = Math.max(T.sallyAt, g.time + 60); // nobody leaves the city while there is fighting in its streets
     if (g.time > T.sallyAt && camp) {
       T.sallyAt = g.time + SALLY; T.sallies++;
-      const go = garrison.filter((u) => u.post && !u.def.hero && (!u.order || u.order.t === 'move')).sort((a, b) => b.id - a.id).slice(0, Math.round((5 + 2 * Math.min(3, T.sallies)) * Math.min(1, hard)));
+      const go = garrison.filter((u) => u.post && u.stand === undefined && !u.def.hero && (!u.order || u.order.t === 'move')).sort((a, b) => b.id - a.id).slice(0, Math.round((5 + 2 * Math.min(3, T.sallies) + 5 * Math.max(0, T.sallies - 6)) * Math.min(1, hard)));
       if (go.length > 3) { for (const u of go) u.post = null; T.sent = go.map((u) => u.id); g.cmdMove(go, camp.x - 1, camp.y - 9, true); say('The men of Kalinga are coming out against the camp!', true); }
     }
     if (T.sent && T.met < 3 && T.sent.filter((id) => { const u = g.byId.get(id); return u && !u.dead; }).length <= T.sent.length * 0.25) { T.sent = null; say(T.sallies < 2 ? 'They are beaten off. The city now has fewer men behind its walls.' : 'They are beaten off again, but the city will train new men. March while it has few behind its walls.'); }
@@ -114,10 +129,42 @@ export const kalinga = {
     if (!king) { T.end = 'king'; g.over = 'defeat'; } else if (!camp) { T.end = 'camp'; g.over = 'defeat'; } else if (!hall) { T.fell = g.time; g.events.push({ type: 'tour', places: [{ x: X + HALL[0] + 2, y: Y + HALL[1] + 2 }], stay: true }); for (const e of g.ents) if (!e.dead && e.owner === 1) { e.fled = true; e.order = null; e.path = null; if (e.kind === 'building') e.cooldown = 1e9; } for (const u of mine(g, 0)) { u.order = null; u.path = null; } }
   },
 
+  // The three stands, one after the other. They stay at their place; whoever goes back to the camp finds them there again.
+  stands(g, T, hall, say) {
+    if (!hall || T.met < 3) return;
+    const own = mine(g, 0).filter((u) => u.type !== 'villager' && !u.fled), force = SIEGE[g.difficulty] || 1;
+    if (T.stand === undefined) {
+      const first = own.filter((u) => into(u, -2)); if (first.length < 4) return; // a single rider in the gate does not wake the city
+      const c = first.reduce((s, u) => [s[0] + u.x / first.length, s[1] + u.y / first.length], [0, 0]).map((v, k) => v - [X, Y][k]), mid = 14.5, in_ = Math.hypot(c[0] - mid, c[1] - mid) || 1; // six tiles from there towards the middle of the city
+      T.breach = [Math.round(c[0] + ((mid - c[0]) / in_) * Math.max(0, Math.min(6, in_ - 5))), Math.round(c[1] + ((mid - c[1]) / in_) * Math.max(0, Math.min(6, in_ - 5)))]; T.stand = 0; T.standAt = g.time + 6;
+    }
+    const S = STANDS[T.stand]; hall.behind = !!S;
+    for (const b of g.ents) if (b.owner === 1 && !b.dead && (b === hall || (T.stand > 0 && b.type === 'tower'))) b.cooldown = 1e9; // their bowmen have come down into the streets: nobody is shot from a hall that he may not strike
+    if (!S) return; const at = spotOf(T, T.stand);
+    if (T.near !== T.stand && T.stand < 2 && !(g.time < T.standAt + 8) && own.some((u) => Math.hypot(u.x - hall.x, u.y - hall.y) < 6)) { T.near = T.stand; tell(g, `Nobody can take the Royal Hall while the people of the city still fight. First go to ${S.name}.`, false, at); }
+    const come = (men, places, ring) => { let k = 0; for (const [type, n] of Object.entries(men)) for (let m = Math.max(1, Math.round(n * force)); m > 0; m--) { const q = places[k++ % places.length], [u] = put(g, type, 1, q.x, q.y); if (u) { u.stand = T.stand; u.post = { x: at.x + (k % 6) - 2.5, y: at.y + (Math.floor(k / 6) % 3) - 1 }; if (ring) g.cmdMove([u], u.post.x, u.post.y, true); } } };
+    if (!T.up) {
+      if (T.stand && g.difficulty !== 'hard') for (const u of own) if (!u.def.hero && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 5) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.02); // in the lull their wounds are bound
+      if (g.time < T.standAt || (T.stand && !own.some((u) => into(u)))) return; // they wait until somebody is in the city
+      T.up = 1; T.more = 0; const doors = (S.from || [[T.breach[0] - 5, T.breach[1]], [T.breach[0] + 5, T.breach[1]]]).map(([x, y]) => ({ x: X + Math.max(3, Math.min(END - 3, x)), y: Y + Math.max(3, Math.min(END - 3, y)) })); T.doors = doors;
+      come(S.men, T.stand ? [at] : doors, !T.stand); if (T.stand === 0) for (const u of mine(g, 1)) if (u.post && !u.def.hero && u.stand === undefined && Math.hypot(u.x - at.x, u.y - at.y) < 8) u.stand = 0; // the guard of this gate belongs to them
+      T.whole = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled).length; tell(g, S.say, true, at); return;
+    }
+    const left = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled).length; T.left = left;
+    if (!T.more && left <= T.whole * 0.4) { T.more = 1; come(S.more, T.doors, true); T.left = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled).length; T.whole = T.left; tell(g, S.next, true, at); return; }
+    if (T.more && left === 0) {
+      T.stand++; T.up = 0; T.standAt = g.time + (LULL[g.difficulty] || 40); tell(g, S.won, false, T.stand < STANDS.length ? spotOf(T, T.stand) : hall);
+      const camp = g.ents.find((e) => !e.dead && e.owner === 0 && e.type === 'town'), n = Math.min(FRESH[g.difficulty] || 0, Math.max(0, 34 - own.length)); // fresh men from the camp
+      if (camp && n > 1 && T.stand < STANDS.length) { const from = { x: camp.x, y: camp.y - 8 }, men = [...put(g, 'spearman', 0, from.x, from.y, Math.ceil(n * 0.4)), ...put(g, 'swordsman', 0, from.x, from.y + 2, Math.round(n * 0.3)), ...put(g, 'archer', 0, from.x, from.y - 2, Math.floor(n * 0.3))]; const to = { x: X + T.breach[0], y: Y + T.breach[1] }; for (const u of men) { g.cmdMove([u], to.x, to.y, true); if (u.order) u.order.own = 1; } say(`${men.length} fresh men are on their way from the camp to the gate.`); }
+    }
+  },
+  rings: (g) => { const T = g.task; return T.stand === undefined || T.fell || T.stand >= STANDS.length ? [] : [{ ...spotOf(T, T.stand), r: 5, bad: !!T.up }]; },
+
   tasks(g) {
     if (g.task.fell) return [`The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`];
     const hall = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town'), king = mine(g, 0, 'ashoka')[0];
     return [
+      ...STANDS.flatMap((S, k) => { const T = g.task; if (T.stand === undefined || k > T.stand) return []; const name = S.name.replace(/^the /, 'The ').replace(/^The R/, 'Before the R'); return [k < T.stand ? { text: `${name}: quiet`, done: true } : T.up ? { text: `${name}: ${T.left ?? T.whole} still stand`, bar: 1 - (T.left ?? T.whole) / Math.max(1, T.whole) } : `Gather your men, then go to ${S.name}`]; }),
       `Bring down the Royal Hall of Kalinga${hall && hall.hp < hall.maxHp ? ` (${Math.ceil((hall.hp / hall.maxHp) * 100)}%)` : ''}`,
       `Keep Samrat Ashoka safe${health(king)}`,
       ...(g.time > 170 ? [`They come out against the camp in ${clock(Math.max(0, g.task.sallyAt - g.time))}`] : []),
