@@ -72,4 +72,4 @@ Since 26 December the field of the battle lies, unchanged, inside a medium land 
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** the course of nala outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
 - **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
-- **Room for a base:** 25 by 25 tiles round 100, 121; 28 tiles to walk from where the player begins, 115 from the enemy.
+- **Room for a base:** 25 by 25 tiles round 108, 113; 33 tiles to walk from where the player begins, 120 from the enemy.

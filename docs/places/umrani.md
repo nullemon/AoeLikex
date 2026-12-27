@@ -26,7 +26,7 @@ The villages, the plunder of Hubli after the first battle, and any temple. Prata
 ## The wide country
 Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 9.5 by 10.9 km at the scale of the field. Cut by `python3 tools/geo/bigland.py umrani`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
-- **Guessed:** the course of stream outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Guessed:** the course of nala and stream outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
 - **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
 - **Room for a base:** 25 by 25 tiles round 52, 148; 73 tiles to walk from where the player begins, 91 from the enemy.
 - The pass of Nesari, 160 km away, stands on the same field above Umrani. Rock round it keeps the two apart: no way leads from one to the other through the country.

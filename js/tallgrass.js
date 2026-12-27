@@ -71,7 +71,7 @@ export function tallGrass(map) {
   for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
     if (!M.tiles[j * N + i]) continue;
     for (let q = 0; q < S * S; q++) {
-      const a = i * S + q % S, b = j * S + Math.floor(q / S), x = (a + 0.5 + (hash(a, b, M.seed + 11) - 0.5) * 1.1) / S, y = (b + 0.5 + (hash(a, b, M.seed + 12) - 0.5) * 1.1) / S, k = Math.floor(y) * N + Math.floor(x);
+      const a = i * S + q % S, b = j * S + Math.floor(q / S), x = Math.fround((a + 0.5 + (hash(a, b, M.seed + 11) - 0.5) * 1.1) / S), y = Math.fround((b + 0.5 + (hash(a, b, M.seed + 12) - 0.5) * 1.1) / S), k = Math.floor(y) * N + Math.floor(x);
       const v = M.like(x, y) + (soft(x, y, 1.7, M.seed + 41) - 0.5) * 0.10, own = hash(a, b, M.seed + 13); if (v < 0 || own > Math.min(0.56, v / 0.15 + 0.05) || !free(x, y, k, hash(a, b, M.seed + 15))) continue; // thin at the rim of a stand, close in its heart: at 0.56 every spot there is still covered five times over; more was not seen, only paid for
       const d = M.near[k], wet = soft(x, y, 5, M.seed + 21) * 2.4 + d * 0.55 < 3.6, dry = M.inland === STRAW || soft(x, y, 13, M.seed + 31) > 0.60 + (L.dry ? -0.2 : 0);
       const other = hash(a, b, M.seed + 16) < 0.22; // a stand is never of one kind only
