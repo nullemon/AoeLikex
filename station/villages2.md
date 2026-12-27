@@ -1,4 +1,34 @@
-# Was NO because of `stone` and `chittor`; the release went online meanwhile (32beaad) with both changed. The changed battles are tested again on what is online, see below when done. On the patch: `stone` could not be won, `chittor` was much harder than its old form (slow hand 0 of 3, before 3 of 3), `tarain2` is won on Easy without one order. 41 of the 55 battles with a village are won every time, by the slow hand and by the good plan. All 14 battles without a village are won, no error.
+# YES for the changed battles, as they are online now: all eight changed battles are won every time by the slow hand and by the good plan, and never without orders. None of them has to go back.
+
+The other battles are being played once more on the same commit, because many mission files changed; that follows below when done.
+
+## What is online now (0c51515): the eight changed battles, 27 December, 16:12 to 16:42
+
+`claude/wizardly-curie-rkbddg` at `0c51515` as it is, without a patch. 88 games: slow hand and good plan on Medium, seeds 1 to 3; no orders on Medium, seeds 1 and 2, and on Easy, seeds 1 to 3. The queue asked for `stone`, `palkhed`, `chittor`, `threekings` and `tarain`; `udayagiri`, `salher` and `tarain2` were changed too.
+
+| Battle | Plan (slow / good) | Slow hand | Good plan | No orders, Medium | No orders, Easy | Time won: slow | Time won: good | Time, no orders (Medium, Easy) |
+|---|---|---|---|---|---|---|---|---|
+| threekings | meet | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 3 | 10:24 | 10:54 | 11:19, 13:32 |
+| palkhed | ring | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 3 | 12:07 | 12:00 | 8:04, 10:41 |
+| tarain | hold | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 3 | 9:27 | 9:13 | 9:31, 13:25 |
+| tarain2 | hold | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 3 | 14:10 | 14:13 | 13:39, 15:46 |
+| chittor | hold | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 3 | 11:27 | 11:27 | 11:27, 7:37 |
+| salher | lure | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 3 | 14:39 | 14:02 | 17:16, 21:10 |
+| stone | lead | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 3 | 15:00 | 14:08 | 16:26, 18:10 |
+| udayagiri | buttons / road | 3 of 3 | 3 of 3 | 0 of 2 | 0 of 3 | 16:50 | 15:46 | 10:09, 12:58 |
+
+- `stone`: 6 of 6, before 0 of 6 (on the patch). `chittor`: slow hand 3 of 3, before 0 of 3. `udayagiri`: slow hand 3 of 3, before 0 of 3. `salher`: slow hand 3 of 3, before 2 of 3.
+- `tarain2` on Easy without orders is now lost in all three games; on the patch it was won.
+- Every game without orders ended as lost, the longest after 21:10 (`salher`, Easy); the limit was 30 minutes.
+- No difference after saving and loading in any game.
+
+Not tested here: these battles on Hard, and in a browser.
+
+---
+
+# Before: the patch on 850fd4b (out of date for the eight battles above)
+
+Was NO because of `stone` and `chittor`; the release went online meanwhile (32beaad) with both changed. The changed battles are tested again on what is online, see below when done. On the patch: `stone` could not be won, `chittor` was much harder than its old form (slow hand 0 of 3, before 3 of 3), `tarain2` is won on Easy without one order. 41 of the 55 battles with a village are won every time, by the slow hand and by the good plan. All 14 battles without a village are won, no error.
 
 Tested: `claude/wizardly-curie-rkbddg` at `850fd4b` with `20_villages2.patch.gz` (md5 of the unpacked patch f1a09fc2..., as in the queue), then `python3 tools/stamp.py`. The patch went on cleanly. 27 December 2026.
 Played with the practice player and the slow hand of the game (`tools/tests/village_play.mjs`), saved and loaded once at 3:20. Tried against `tools/tests/village.mjs` in three games: the same result each time. No difference after saving and loading in any game.
