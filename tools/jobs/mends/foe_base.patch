@@ -392,7 +392,7 @@ index deca341..92d1f4a 100644
      const T = g.task, us = soldiers(g, 0), K = mine(g, 0, 'chanakya')[0]; if (!T.back) { const n = soldiers(g, 1).filter((u) => u.van).length; return [T.van ? { text: `Beat their vanguard: ${n} still fight`, bar: 1 - n / Math.max(1, T.vans) } : 'Stand together before the gates', `Your men: ${us.length}`, 'Keep Chandragupta Maurya safe']; }
 diff --git a/js/missions/foecamp.js b/js/missions/foecamp.js
 new file mode 100644
-index 0000000..73b5380
+index 0000000..c85a8ca
 --- /dev/null
 +++ b/js/missions/foecamp.js
 @@ -0,0 +1,81 @@
@@ -453,7 +453,7 @@ index 0000000..73b5380
 +export function tend(g, K, begun, left) {
 +  const F = g.task.foe; if (!F) return;
 +  for (const e of g.active) if (e.kind === 'unit' && e.owner === 1 && e.def.hero && !e.dead && !e.fled && !F.kings.includes(e.type)) F.kings.push(e.type);
-+  for (const e of g.active) if (e.kind === 'unit' && e.owner === 1 && e.def.hero && !e.dead && !e.lord && KING(g, K).includes(e.type)) { const k = HARDY[g.difficulty] || 2; e.lord = 1; e.maxHp = Math.round(e.maxHp * k); e.hp = Math.round(e.hp * k); } // with his fall the battle is won: he does not fall in the first minute
++  for (const e of g.active) if (e.kind === 'unit' && e.owner === 1 && e.def.hero && !e.dead && !e.hardy && KING(g, K).includes(e.type)) { const k = HARDY[g.difficulty] || 2; e.hardy = 1; e.maxHp = Math.round(e.maxHp * k); e.hp = Math.round(e.hp * k); } // with his fall the battle is won: he does not fall in the first minute
 +  const all = list(g), hall = g.byId.get(F.hall), stands = hall && !hall.dead, crew = all.filter((e) => e.type === 'villager'), men = all.filter((e) => e.kind === 'unit' && e.type !== 'villager');
 +  if (!F.found && (begun || left < K.half)) { // the scouts are back
 +    F.found = 1; const N = g.map.size, X = Math.floor(F.at.x), Y = Math.floor(F.at.y), seen = g.players[0].explored; for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) if (g.map.inside(X + i, Y + j) && i * i + j * j < 86) seen[(Y + j) * N + X + i] = 1;
@@ -1183,6 +1183,225 @@ index 39387b3..ea4ed54 100644
      const LIFE = /must live|alive|\bsafe \(/i, guess = () => all.slice(1).map((t) => (typeof t === 'string' ? { text: t } : t)).filter((t) => t.text.length < 60 && (LIFE.test(t.text) || /\bhold|standing|lost:|slipped|got through|until|in \d+:\d\d|^(grain|water)\b(?! in his)/i.test(t.text)))
        .sort((a, b) => LIFE.test(b.text) - LIFE.test(a.text)).slice(0, 4).map((t) => ({ text: t.text.replace(/^Keep (.+?) (alive|safe)/, '$1').replace(' must live', '').replace(/ \((\d+%)\)$/, ' $1'), bad: t.bad }));
      return all.slice(0, 1).map((t) => this.taskLine(t)).join('') + chips(own || guess());
+diff --git a/js/weather.js b/js/weather.js
+index 0ba9361..0aa7455 100644
+--- a/js/weather.js
++++ b/js/weather.js
+@@ -17,15 +17,15 @@ const chance = (a, b = 0) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b
+ // A list of moments [seconds, cloud, wind, rain, storm]; between them everything changes evenly.
+ export class Sky {
+   constructor(seed, kind = 'open') {
+-    this.kind = kind; this.rnd = mulberry32((seed ^ 0x3a1f77) >>> 0); this.keys = [[0, 0.22, 0.18, 0, 0]]; this.n = 0; this.at0 = 0; this.back();
++    this.kind = kind; this.rnd = mulberry32((seed ^ 0x3a1f77) >>> 0); if (kind === 'fair' && this.rnd() < 0.5) this.kind = 'open'; /* every second fair day brings a rain after all, sooner or later */ this.keys = [[0, 0.22, 0.18, 0, 0]]; this.n = 0; this.at0 = 0; this.back();
+   }
+   any(a, b) { return a + this.rnd() * (b - a); }
+   add(dt, cloud, wind, rain = 0, storm = 0) { this.keys.push([this.keys[this.keys.length - 1][0] + dt, cloud, wind, rain, storm]); }
+-  // One more turn of the weather: a dry time of 13 to 27 minutes (the first is shorter), then a rain of 15 to 30, that breathes: drizzle, steady rain, heavy showers, now
++  // One more turn of the weather: a dry time of 13 to 27 minutes (the first is of any length from 4 to 33, never the same: the owner's wish, no rain when a battle has only begun), then a rain of 15 to 30, that breathes: drizzle, steady rain, heavy showers, now
+   // and then the heart of a storm. Nothing begins or ends at once. In the monsoon chapters it rains nearly all the time.
+   spell() {
+-    const a = (p, q) => this.any(p, q), first = this.n++ === 0, wet = this.kind === 'monsoon';
+-    for (let left = 60 * (wet ? (first ? 0.6 : a(2, 4)) : first ? a(4, 11) : a(12, 25)); left > 0;) {
++    const a = (p, q) => this.any(p, q), first = this.n++ === 0, wet = this.kind === 'monsoon', open = first && [[4, 7], [8, 12], [12, 17], [24, 33]][Math.floor(this.rnd() * (wet ? 3 : 4))];
++    for (let left = 60 * (first ? a(...open) : wet ? a(2, 4) : a(12, 25)); left > 0;) {
+       const d = Math.min(left, a(45, 110)); left -= d;
+       if (!wet && this.rnd() < 0.16) this.add(d, a(0.62, 0.82), a(0.35, 0.55)); else this.add(d, wet ? a(0.45, 0.75) : a(0.12, 0.42), a(0.10, 0.34)); // sometimes clouds pass and it stays dry
+     }
+diff --git a/tools/tests/akbar_play.mjs b/tools/tests/akbar_play.mjs
+index da17c7b..bef8d0b 100644
+--- a/tools/tests/akbar_play.mjs
++++ b/tools/tests/akbar_play.mjs
+@@ -8,7 +8,7 @@ import { withVillage } from './village_play.mjs';
+ // panipat_vanguard: round (takes the guns, back behind the ravine, gives way to fresh elephants and shoots, strikes when they are tired, rides round to his back), front (stands before the fresh elephants at the ends of the ravine), noguns (as round, but leaves the guns), wait (as round, but never rides at the centre), rush (everybody at Hemu at once), idle.
+ // ahmedabad_akbar: sweep (crosses with the first three groups, falls on the northern camp, trumpets once they are among them, everybody round Akbar), gather (waits for the last rider), blow (trumpets on the bank), silent (never the trumpets), alone (Akbar rides ahead), idle.
+ export const GOOD = { haldighati_amber: ['plain'], gogunda_amber: ['guard'], ahmednagar_murad: ['strike'], ranthambore_akbar: ['road'], panipat_vanguard: ['round'], ahmedabad_akbar: ['sweep'] }, BAD = { haldighati_amber: ['stand', 'early', 'chase', 'idle'], gogunda_amber: ['all', 'sit', 'chase', 'linger', 'idle'], ahmednagar_murad: ['stay', 'greedy', 'camp', 'nodig', 'idle'], ranthambore_akbar: ['edge', 'refuse', 'bare', 'idle'], panipat_vanguard: ['front', 'noguns', 'wait', 'rush', 'idle'], ahmedabad_akbar: ['gather', 'blow', 'silent', 'alone', 'idle'] };
+-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
+ const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3))) g.cmdMove([u], to.x, to.y, true); };
+ const flee = (g, u, to, slack = 2) => { if (far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3)) g.cmdMove([u], to.x, to.y, false); };
+ const T_ = {}; // what the player has in mind
+diff --git a/tools/tests/bajirao_play.mjs b/tools/tests/bajirao_play.mjs
+index 7230ac8..d994a09 100644
+--- a/tools/tests/bajirao_play.mjs
++++ b/tools/tests/bajirao_play.mjs
+@@ -6,7 +6,7 @@
+ import * as file from '../../js/missions/bajirao.js';
+ import { withVillage } from './village_play.mjs';
+ export const GOOD = { palkhed: ['ring'], jaitpur: ['choose'], delhi: ['turn'], bhopal: ['starve'] }, SLOW = { delhi: 'stages' }, BAD = { palkhed: ['storm', 'river', 'idle'], jaitpur: ['heap', 'ringonly', 'blind', 'camp', 'idle'], delhi: ['guns', 'early', 'stand', 'greedy', 'stay', 'idle'], bhopal: ['storm', 'charge', 'far', 'nocarts', 'idle'] };
+-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
+ const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
+ const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3) g.cmdMove([u], to.x, to.y, false); };
+ export const PLAY = {
+diff --git a/tools/tests/chandbibi_play.mjs b/tools/tests/chandbibi_play.mjs
+index a42fa3d..cbd0b86 100644
+--- a/tools/tests/chandbibi_play.mjs
++++ b/tools/tests/chandbibi_play.mjs
+@@ -4,7 +4,7 @@
+ import * as file from '../../js/missions/chandbibi.js';
+ import { withVillage } from './village_play.mjs';
+ export const GOOD = { ahmednagar: ['gap'], sonpet: ['gather'] }, BAD = { ahmednagar: ['crowd', 'away', 'idle'], sonpet: ['sit', 'idle'] };
+-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
+ const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3))) g.cmdMove([u], to.x, to.y, true); };
+ const flee = (g, u, to, slack = 2) => { if (far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3)) g.cmdMove([u], to.x, to.y, false); };
+ export const PLAY = {
+diff --git a/tools/tests/chandragupta_play.mjs b/tools/tests/chandragupta_play.mjs
+index 4c873ec..88da519 100644
+--- a/tools/tests/chandragupta_play.mjs
++++ b/tools/tests/chandragupta_play.mjs
+@@ -5,7 +5,7 @@
+ import * as file from '../../js/missions/chandragupta.js';
+ import { withVillage } from './village_play.mjs';
+ export const GOOD = { hotdish: ['three'], pataliputra: ['edge'], seleucus: ['show'] }, BAD = { hotdish: ['run', 'one', 'fight', 'idle'], pataliputra: ['bare', 'gate', 'idle'], seleucus: ['chase', 'foot', 'one', 'over', 'idle'] };
+-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
+ const flee = (g, us, to, slack = 2) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3.5)); if (w.length) g.cmdMove(w, to.x, to.y, false); };
+ const mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length });
+ let game = null, step = [0, 0, 0];
+diff --git a/tools/tests/durgavati_play.mjs b/tools/tests/durgavati_play.mjs
+index a5972ef..d0b40a3 100644
+--- a/tools/tests/durgavati_play.mjs
++++ b/tools/tests/durgavati_play.mjs
+@@ -5,7 +5,7 @@
+ import * as file from '../../js/missions/durgavati.js';
+ import { withVillage } from './village_play.mjs';
+ export const GOOD = { bazbahadur: ['tour'], narrai: ['lead'], narrai2: ['night', 'heels'] }, BAD = { bazbahadur: ['wait', 'camp', 'away', 'idle'], narrai: ['dash', 'fight', 'stand', 'idle'], narrai2: ['camp', 'front', 'sit', 'idle'] };
+-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
+ const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
+ const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4) g.cmdMove([u], to.x, to.y, false); };
+ export const PLAY = {
+diff --git a/tools/tests/hammir_play.mjs b/tools/tests/hammir_play.mjs
+index 6c9f454..46d0ce1 100644
+--- a/tools/tests/hammir_play.mjs
++++ b/tools/tests/hammir_play.mjs
+@@ -7,7 +7,7 @@
+ import * as file from '../../js/missions/hammir.js';
+ import { withVillage } from './village_play.mjs';
+ export const GOOD = { ranthambore: ['sally'], hinduvat: ['height'], stone: ['lead'], lastgate: ['hold'] }, BAD = { ranthambore: ['wait', 'camp', 'stay', 'idle'], hinduvat: ['follow', 'rush', 'sit', 'idle'], stone: ['sally', 'late', 'idle'], lastgate: ['trust', 'square', 'ran', 'idle'] };
+-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
+ const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
+ const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 6) g.cmdMove([u], to.x, to.y, false); };
+ export const PLAY = {
+diff --git a/tools/tests/krishnadevaraya_play.mjs b/tools/tests/krishnadevaraya_play.mjs
+index f4074d1..fcb37af 100644
+--- a/tools/tests/krishnadevaraya_play.mjs
++++ b/tools/tests/krishnadevaraya_play.mjs
+@@ -8,7 +8,7 @@ import * as file from '../../js/missions/krishnadevaraya.js';
+ import * as siege from '../../js/missions/krishnadevaraya_sieges.js';
+ export const SLOW = { udayagiri: 'buttons', kondavidu: 'buttons' }; // the plan of the slow hand in tests/village.mjs: a beginner uses the two buttons of these battles
+ export const GOOD = { diwani: ['posts'], udayagiri: ['road', 'buttons'], kondavidu: ['door', 'buttons'], raichur: ['bait'] }, BAD = { diwani: ['crowd', 'blind', 'centre', 'idle'], udayagiri: ['bare', 'climb', 'hunger', 'idle'], kondavidu: ['storm', 'herd', 'noroad', 'idle'], raichur: ['all', 'idle'] };
+-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
+ const flee = (g, us, to, slack = 2) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3.5)); if (w.length) g.cmdMove(w, to.x, to.y, false); };
+ const march = (g, us, to, slack = 4) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 5))); if (w.length) g.cmdMove(w, to.x, to.y, true); };
+ const mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length }), health = (us) => us.reduce((s, u) => s + u.hp, 0) / us.reduce((s, u) => s + u.maxHp, 0);
+diff --git a/tools/tests/naiki_play.mjs b/tools/tests/naiki_play.mjs
+index 8bade1f..40f5778 100644
+--- a/tools/tests/naiki_play.mjs
++++ b/tools/tests/naiki_play.mjs
+@@ -7,7 +7,7 @@ import ABU from '../../js/lands/kasahrada.js';
+ export const GOOD = { kasahrada: ['river', 'late'] }, BAD = { kasahrada: ['rush', 'open', 'early', 'camp', 'idle'] };
+ import { O } from '../../js/missions/kit.js';
+ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = (x, y) => ({ x: x + O, y: y + O });
+-export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
++export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
+ const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
+ const march = (g, us, to, slack = 5) => { for (const u of us) if (!u.order && far(u, to) > slack) g.cmdMove([u], to.x, to.y, true); };
+ const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 6) g.cmdMove([u], to.x, to.y, false); };
+diff --git a/tools/tests/porus_play.mjs b/tools/tests/porus_play.mjs
+index ce99fc5..6bc3f6f 100644
+--- a/tools/tests/porus_play.mjs
++++ b/tools/tests/porus_play.mjs
+@@ -3,7 +3,7 @@
+ //           scatter (the same army, but every man runs at the nearest enemy alone, and the king with them), idle.
+ import { withVillage } from './village_play.mjs';
+ export const GOOD = { hydaspes: ['smart'] }, BAD = { hydaspes: ['scatter', 'idle'] };
+-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), foesOf = (g) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === 1);
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), foesOf = (g) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === 1);
+ const mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length });
+ export const PLAY = {
+   hydaspes: withVillage((g, mode, me) => {
+diff --git a/tools/tests/pratap_play.mjs b/tools/tests/pratap_play.mjs
+index 7348fed..9e31d39 100644
+--- a/tools/tests/pratap_play.mjs
++++ b/tools/tests/pratap_play.mjs
+@@ -10,7 +10,7 @@ import HILLS from '../../js/lands/lasthunt.js';
+ export const SLOW = { haldighati: 'together' }; // the plan of the slow hand in tests/village.mjs: a beginner keeps the whole army in one body
+ export const GOOD = { haldighati: ['field', 'pass'], gogunda: ['roads'], mohi: ['wait'], dewair: ['fires', 'crowd'], chittor: ['hold', 'sally'], kumbhalgarh: ['wait', 'soon'], lasthunt: ['move'] }, BAD = { haldighati: ['rush', 'idle'], gogunda: ['town', 'idle'], mohi: ['early'], dewair: ['alone'], chittor: ['torch', 'out', 'idle'], kumbhalgarh: ['run', 'stay'], lasthunt: ['stay', 'charge'] };
+ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = (x, y) => ({ x: x + O, y: y + O }), slant = (s, d) => S((s + d) / 2, (s - d) / 2);
+-export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
++export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
+ const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
+ const march = (g, us, to, slack = 5) => { for (const u of us) if (!u.order && far(u, to) > slack) g.cmdMove([u], to.x, to.y, true); };
+ const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 6) g.cmdMove([u], to.x, to.y, false); };
+diff --git a/tools/tests/prithviraj_play.mjs b/tools/tests/prithviraj_play.mjs
+index 3be8c81..7fcaeb0 100644
+--- a/tools/tests/prithviraj_play.mjs
++++ b/tools/tests/prithviraj_play.mjs
+@@ -4,7 +4,7 @@ import { O } from '../../js/missions/kit.js';
+ import { withVillage } from './village_play.mjs';
+ export const GOOD = { gudapura: ['trust'], mahoba: ['plan'], tarain: ['hold'], tarain2: ['hold'] }, BAD = { gudapura: ['order', 'alone', 'idle'], mahoba: ['greedy', 'proud', 'stay'], tarain2: ['chase', 'idle'] };
+ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = (x, y) => ({ x: x + O, y: y + O }), slant = (s, d) => S((s + d) / 2, (s - d) / 2);
+-export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
++export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
+ const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
+ const march = (g, us, to, slack = 5) => { for (const u of us) if (!u.order && far(u, to) > slack) g.cmdMove([u], to.x, to.y, true); };
+ const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4) g.cmdMove([u], to.x, to.y, false); };
+diff --git a/tools/tests/pulakeshin_play.mjs b/tools/tests/pulakeshin_play.mjs
+index dc51471..18d95a1 100644
+--- a/tools/tests/pulakeshin_play.mjs
++++ b/tools/tests/pulakeshin_play.mjs
+@@ -11,7 +11,7 @@ import * as gupta from '../../js/missions/samudragupta.js';
+ import { withVillage } from './village_play.mjs';
+ export const GOOD = { threekings: ['meet'], uncle: ['feed'], narmada: ['watch'], vatapi: ['hold'] }, BAD = { threekings: ['wait', 'late', 'bare', 'idle'], uncle: ['alone', 'sit', 'rush', 'idle'], narmada: ['chase', 'first', 'river', 'split', 'one', 'idle'], vatapi: ['road', 'sleep', 'town', 'plain', 'idle'] };
+ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+-export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
++export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
+ const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
+ const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
+ const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 6) g.cmdMove([u], to.x, to.y, false); };
+diff --git a/tools/tests/samudragupta_play.mjs b/tools/tests/samudragupta_play.mjs
+index 32d4679..6eed0b6 100644
+--- a/tools/tests/samudragupta_play.mjs
++++ b/tools/tests/samudragupta_play.mjs
+@@ -7,7 +7,7 @@ import * as file from '../../js/missions/samudragupta_far.js';
+ import { withVillage } from './village_play.mjs';
+ import * as sea from '../../js/missions/pulakeshin_puri.js';
+ export const GOOD = { forestkings: ['paths'], kanchi: ['mercy'], puri: ['ebb'] }, BAD = { forestkings: ['front', 'rush', 'idle'], kanchi: ['keep', 'gate', 'idle'], puri: ['town', 'idle'] };
+-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
+ const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3))) g.cmdMove([u], to.x, to.y, true); };
+ const flee = (g, u, to, slack = 2) => { if (far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3)) g.cmdMove([u], to.x, to.y, false); };
+ const at = (g, us, foe) => { const w = us.filter((u) => !u.order || u.order.id !== foe.id); if (w.length) g.cmdAttack(w, foe); };
+diff --git a/tools/tests/sanga_play.mjs b/tools/tests/sanga_play.mjs
+index 40f841c..e7bc2e3 100644
+--- a/tools/tests/sanga_play.mjs
++++ b/tools/tests/sanga_play.mjs
+@@ -7,7 +7,7 @@
+ import * as file from '../../js/missions/sanga.js';
+ import { withVillage } from './village_play.mjs';
+ export const GOOD = { khatoli: ['line'], dholpur: ['quick'], gagron: ['yield'], bayana: ['roads'], khanwa: ['wing'] }, BAD = { khatoli: ['front', 'hide', 'rush', 'idle'], dholpur: ['split', 'wait', 'near', 'idle'], gagron: ['kill', 'crowd', 'late', 'idle'], bayana: ['gate', 'camp', 'idle'], khanwa: ['front', 'halves', 'idle'] };
+-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
+ const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
+ const flee = (g, u, to, slack = 2) => { if (far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4)) g.cmdMove([u], to.x, to.y, false); };
+ const mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length });
+diff --git a/tools/tests/shivaji_play.mjs b/tools/tests/shivaji_play.mjs
+index a9964b8..700e099 100644
+--- a/tools/tests/shivaji_play.mjs
++++ b/tools/tests/shivaji_play.mjs
+@@ -8,7 +8,7 @@ import { withVillage } from './village_play.mjs';
+ export const GOOD = { purandar: ['stones'], kolhapur: ['wings'], panhala: ['two'], pavankhind: ['turns'], chakan: ['ears'], pratapgad: ['sides'], purandar1665: ['once'], pune: ['quiet'], umberkhind: ['trap'], sinhagad: ['gate'], dindori: ['three'], salher: ['lure'], panhala1673: ['sound'], umrani: ['truce', 'sunset', 'whole'], ponda: ['both', 'north'], vellore: ['two'], lastride: ['lure'] }, BAD = { lastride: ['idle', 'fight', 'light', 'road'], vellore: ['idle', 'camp'], ponda: ['idle', 'ladders', 'road'], umrani: ['idle', 'camp', 'mute'], purandar: ['idle', 'down', 'bare'], kolhapur: ['idle', 'front'], panhala: ['idle', 'one'], pavankhind: ['idle', 'out'], chakan: ['idle', 'sally'], pratapgad: ['idle', 'seen', 'alone'], purandar1665: ['idle', 'out'], pune: ['idle', 'cruel', 'rush'], umberkhind: ['idle', 'charge', 'early'], sinhagad: ['idle', 'fort'], dindori: ['idle', 'front', 'guns'], salher: ['idle', 'charge', 'foot'], panhala1673: ['idle', 'fight', 'together'] };
+ import { O } from '../../js/missions/kit.js';
+ const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = ([x, y]) => ({ x: x + O, y: y + O });
+-export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
++export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
+ const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
+ const free = (u) => !u.order || u.order.t === 'wait';
+ let plan = null; // where the trumpeters of Sixty Men are going, worked out anew for every call
 diff --git a/tools/tests/village.mjs b/tools/tests/village.mjs
 index 90711f4..dca37c0 100644
 --- a/tools/tests/village.mjs
