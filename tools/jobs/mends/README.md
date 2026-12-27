@@ -28,6 +28,6 @@ Made against the coming release: `claude/wizardly-curie-rkbddg` (9c3d40c) with `
 - Gagron: when the village is gone and nobody strikes back for some minutes, a message comes, and then the day is lost. Before, the Sultan hunted the Maharana round and round without end.
 - `tools/tests/lasthide.mjs <battle> <level> <seconds>`: a battle played well, and for the last seconds everybody goes inside.
 
-### `camp_delhi.patch` (draft)
+### `camp_delhi.patch` (draft, base 03f3b1a9)
 
 The village for "Before Delhi" and the place of the enemy's camp beside the road to Mathura. Only three runs on Medium: good and slow won, idle lost. The end of Mir Hasan Khan does not end the battle, because three more armies are on the way.
