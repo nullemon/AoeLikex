@@ -210,3 +210,19 @@ Patches `full_hotdish`, `full_sinhagad`, `full_lastride`, `full_lasthunt` in `to
 **Checked.** Saved and loaded all the time while playing: The Hot Dish 7 of 8 won, The Last Hunt 7 of 8 (the same as before), Sinhagad and The Last Ride 1 of 1. `campaign`, `texts` (0 faults), `saves`, `quiet`, `mended` are well. All four and The Ride to Gujarat were looked at on the screen; the riders before the hills in The Hot Dish were not looked at again after the mend. No story, hint or afterword was changed.
 
 **To know.** On Easy, The Last Ride can be won in 4 minutes by leaving every load at once (before, that lost). The two fights are fought then as well.
+
+## Battles that could stay open, and Sixty Men again (27 December, `still.patch`, cut on 634f2d57)
+- Asked: does a last man wait outside a ring anywhere? Gujarat, Sixty Men, Pune: 24 seeds on each of three levels, 216 games, none stayed open. Gujarat and Pune were won every time.
+- A second test: a player who stops giving orders half way (10 seeds, Easy and Medium). Gujarat, Sixty Men, Pune, The Hot Dish, Sinhagad and The Last Ride always ended. **The Last Hunt** (13 of 20) and **Kalinga** (9 of 20) did not.
+- The Last Hunt: when Jagannath has gone home and nobody attacks the towns, their soldiers march out after 170 seconds and look for the Maharana. Kalinga: an army that only stands in the city is attacked by its people after 80 seconds of quiet, and after nine minutes without a fight in the streets the city raises new men.
+- Sixty Men: the earlier "5 of 6" for a slow hand on Medium came from too few seeds. Over 24 seeds it was 14. Now the men of the fort do not all come back in the same second but one after another, and the sixty hold out longer: 20 of 24 on Medium, 19 of 24 on Hard (16 before), 24 of 24 on Easy. Doing nothing loses. On Medium the plan without trumpets still won one of two, by a hard fight.
+- On the version of 634f2d57 (slower walking, enemy camp, longer time to build), with a player who stops only after the battle has begun: Kalinga 12 of 12 and The Last Hunt 11 of 12 won, Sixty Men slow on Medium 6 of 8, none open. The larger figures above are from the version before and were not all repeated.
+
+## First Steps (27 December, `first_steps.patch`, cut on 634f2d57)
+- A lesson that is played: `js/missions/firststeps.js` (land, eleven tasks, rules), `js/firststeps.js` (button, offer, glow, last page), `css/firststeps.css`, test `tools/tests/first_steps.cjs`. Small lines in `main.js`, `ui.js`, `campaigns.js`, and the unit `robber` in `data.js`.
+- It opens from How to Play, and is offered once in the panel of Single Player to whoever has never played; "Later" is remembered. It is built like a battle but stands in no campaign and counts for none.
+- The land is a corner of the Godavari country, always the same. Everything there is ours; no history is told.
+- Tasks: look round, choose a villager, fruit, a new villager, a house, wood, a barracks, three spearmen, a box round them, send them, drive four robbers from an old camp. What is done ahead counts. "Skip this task" does it for the player, "Show me where" comes when the ring is out of sight, "End the lesson" is always there.
+- It cannot be lost: goods never run out, the robbers stay where they are and run away when beaten, wounds heal, a hall that was torn down stands again. Fifteen minutes without an order change nothing.
+- A picture that is still wanted: the robbers look like spearmen for now (`art: 'spearman'`). A few ragged men with sticks, of no creed or caste, would be better.
+- After merging: `python3 tools/stamp.py`, since two scripts and a stylesheet are new.
