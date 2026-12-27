@@ -1,8 +1,8 @@
-camps, round1: running: 525 of 660 games played
+camps, round1: running: 552 of 660 games played
 
 # Every battle with the enemy's camp (entry 24)
 
-- Commit a65a7d3, the branch as it is (the big lands are in it, "Version 65"), no patch. Nothing mended here. Written 27/12/2026, 22:14:14.
+- Commit a65a7d3, the branch as it is (the big lands are in it, "Version 65"), no patch. Nothing mended here. Written 27/12/2026, 22:34:28.
 - 55 battles with a village. Each: Medium slow 4 games, Easy slow 2, Hard good 4, Medium idle 2. Each game in a process of its own, no browser, 20 minutes of computing at most.
 - The clock of a game goes to 50 minutes here (LIMIT=3000; the test's own limit of 30 would hide the battles that take longer than 40). "No end" = nobody had won by then.
 - "ms" is the mean time of one step (a game's computing time divided by its steps of 1/30 s, start included), with 8 games side by side and other work on the laptop: only for comparing battles. The test shows no slowest step.
@@ -14,7 +14,7 @@ camps, round1: running: 525 of 660 games played
 
 None so far.
 
-### Won by doing nothing (0 of 110 such games played, they come last): 0
+### Won by doing nothing (2 of 110 such games played, they come last): 0
 
 None so far.
 
@@ -76,9 +76,9 @@ Won of played; minutes of each game; how it ended.
 
 | Battle | ms | Medium slow | Easy slow | Hard good | Medium idle |
 |---|---|---|---|---|---|
-| hydaspes | 2.8 | 4 of 4; 17, 17, 17, 17 min; 4 won | 2 of 2; 19, 19 min; 2 won | 4 of 4; 16, 16, 16, 16 min; 4 won | not yet |
+| hydaspes | 2.8 | 4 of 4; 17, 17, 17, 17 min; 4 won | 2 of 2; 19, 19 min; 2 won | 4 of 4; 16, 16, 16, 16 min; 4 won | 0 of 1 (of 2 to play); 27 min; 1 lost (porus) |
 | pataliputra | 4.0 | 4 of 4; 23, 23, 16, 20 min; 4 won (won) | 2 of 2; 21, 21 min; 2 won (won) | 4 of 4; 15, 21, 19, 23 min; 4 won (won) | not yet |
-| seleucus | 2.3 | 4 of 4; 20, 20, 20, 20 min; 4 won (won) | 2 of 2; 22, 22 min; 2 won (won) | 4 of 4; 17, 16, 17, 16 min; 4 won (won) | not yet |
+| seleucus | 2.4 | 4 of 4; 20, 20, 20, 20 min; 4 won (won) | 2 of 2; 22, 22 min; 2 won (won) | 4 of 4; 17, 16, 17, 16 min; 4 won (won) | 0 of 1 (of 2 to play); 25 min; 1 lost (crossing) |
 | threekings | 3.0 | 4 of 4; 11, 11, 11, 11 min; 4 won (won) | 2 of 2; 13, 13 min; 2 won (won) | 4 of 4; 10, 10, 10, 10 min; 4 won (won) | not yet |
 | forestkings | 4.7 | 4 of 4; 13, 13, 13, 13 min; 4 won (won) | 2 of 2; 14, 14 min; 2 won (won) | 4 of 4; 10, 11, 11, 11 min; 4 won (won) | not yet |
 | kanchi | 3.7 | 3 of 4; 9, 12, 13, 13 min; 1 lost (king), 3 won (won) | 2 of 2; 13, 13 min; 2 won (won) | 3 of 4; 14, 11, 12, 11 min; 1 lost (rain), 3 won (won) | not yet |
@@ -124,10 +124,10 @@ Won of played; minutes of each game; how it ended.
 | palkhed | 3.6 | 4 of 4; 12, 12, 12, 12 min; 4 won (won) | 2 of 2; 14, 15 min; 2 won (won) | 3 of 4; 10, 10, 10, 10 min; 3 won (won), 1 lost (men) | not yet |
 | jaitpur | 4.8 | 3 of 4; 11, 11, 11, 11 min; 1 lost (son), 3 won (won) | 2 of 2; 14, 16 min; 2 won (won) | 2 of 4; 7, 9, 9, 9 min; 1 lost (peshwa), 1 lost (son), 2 won (won) | not yet |
 | bhopal | 5.1 | 4 of 4; 11, 11, 11, 11 min; 4 won (won) | 0 of 2; 14, 13 min; 2 lost (gone) | 1 of 4; 9, 8, 8, 8 min; 1 won (won), 3 lost (men) | not yet |
-| ahmednagar | 3.8 | 4 of 4; 14, 15, 14, 14 min; 4 won (won) | 1 of 2; 16, 18 min; 1 won (won), 1 lost (dawn) | 2 of 3 (of 4 to play); 12, 11, 12 min; 2 won (won), 1 lost (in) | not yet |
-| sonpet | 3.1 | 4 of 4; 12, 12, 12, 11 min; 4 won (won) | 2 of 2; 14, 14 min; 2 won (won) | not yet | not yet |
-| panipat_vanguard | 3.4 | 2 of 4; 11, 10, 11, 12 min; 2 won (arrow), 1 lost (broken), 1 lost (road) | 2 of 2; 13, 13 min; 2 won (arrow) | not yet | not yet |
-| ranthambore_akbar | 4.1 | 4 of 4; 15, 15, 15, 15 min; 4 won (peace) | 2 of 2; 17, 16 min; 2 won (peace) | not yet | not yet |
-| haldighati_amber | 3.8 | 1 of 4; 13, 13, 13, 12 min; 3 lost (broken), 1 won (field) | 2 of 2; 15, 14 min; 2 won (field) | not yet | not yet |
-| gogunda_amber | 3.6 | 4 of 4; 14, 14, 14, 14 min; 4 won (out) | 2 of 2; 16, 16 min; 2 won (out) | not yet | not yet |
-| ahmednagar_murad | 4.0 | 2 of 4; 15, 14, 14, 12 min; 2 won (peace), 2 lost (broken) | 2 of 2; 14, 13 min; 2 won (peace) | not yet | not yet |
+| ahmednagar | 3.9 | 4 of 4; 14, 15, 14, 14 min; 4 won (won) | 1 of 2; 16, 18 min; 1 won (won), 1 lost (dawn) | 3 of 4; 12, 11, 12, 13 min; 3 won (won), 1 lost (in) | not yet |
+| sonpet | 4.0 | 4 of 4; 12, 12, 12, 11 min; 4 won (won) | 2 of 2; 14, 14 min; 2 won (won) | 2 of 4; 10, 12, 11, 11 min; 1 lost (king), 1 lost (few), 2 won (won) | not yet |
+| panipat_vanguard | 4.4 | 2 of 4; 11, 10, 11, 12 min; 2 won (arrow), 1 lost (broken), 1 lost (road) | 2 of 2; 13, 13 min; 2 won (arrow) | 2 of 4; 9, 10, 10, 9 min; 2 lost (broken), 2 won (arrow) | not yet |
+| ranthambore_akbar | 5.9 | 4 of 4; 15, 15, 15, 15 min; 4 won (peace) | 2 of 2; 17, 16 min; 2 won (peace) | 4 of 4; 12, 12, 12, 12 min; 4 won (peace) | not yet |
+| haldighati_amber | 5.4 | 1 of 4; 13, 13, 13, 12 min; 3 lost (broken), 1 won (field) | 2 of 2; 15, 14 min; 2 won (field) | 4 of 4; 10, 11, 10, 11 min; 4 won (field) | not yet |
+| gogunda_amber | 4.6 | 4 of 4; 14, 14, 14, 14 min; 4 won (out) | 2 of 2; 16, 16 min; 2 won (out) | 4 of 4; 12, 12, 12, 12 min; 4 won (out) | not yet |
+| ahmednagar_murad | 5.0 | 2 of 4; 15, 14, 14, 12 min; 2 won (peace), 2 lost (broken) | 2 of 2; 14, 13 min; 2 won (peace) | 2 of 4; 8, 9, 9, 10 min; 2 lost (broken), 2 won (peace) | not yet |
