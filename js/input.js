@@ -1,7 +1,7 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
 import { touches } from './boatview.js';
 import { flora } from './flora.js';
-import { yardAt } from './court.js';
+import { courtOf, yardAt } from './court.js';
 import { enter } from './pause.js';
 import { BUILDINGS } from './data.js';
 import { FORMS, formOf, placesAt, fresh } from './orders.js';
@@ -307,7 +307,8 @@ export class Input {
       return;
     }
     if (!front && g.mission && !(ent && ent.owner === 0) && !this.shift && units.some((u) => u.type !== 'villager')) ent = this.prize(px, py) || ent;
-    const yard = ent && ent.plan && ent.owner === 0 && yardAt(this.app.sprites, R, g, px, py); // the open court of the own hall is ground like any other; only those who bring or mend something mean the hall
+    const past = !front && ent && ent.kind === 'unit' && ent.owner === 0 && ent.hp >= ent.maxHp && units.every((u) => u.type === 'villager') && units.some((u) => u.carry) && courtOf(g, ent.x, ent.y), hall = past && past.owner === 0 ? past : null; if (hall) ent = hall; // villagers with a load mean the hall, not whoever stands in its court
+    const yard = hall || ent && ent.plan && ent.owner === 0 && yardAt(this.app.sprites, R, g, px, py); // the open court of the own hall is ground like any other; only those who bring or mend something mean the hall
     if (yard && !units.some((u) => u.type === 'villager' && (u.carry || ent.hp < ent.maxHp))) ent = null;
     if (ent && !yard && ent.owner === 0 && g.shelters(ent) && this.goIn(units, ent, mark)) return;
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');

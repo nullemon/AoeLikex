@@ -109,7 +109,9 @@ export class Music {
   stop(fade) {
     const p = this.now; if (!p) return;
     const t = this.ctx.currentTime, g = p.g.gain; this.now = null;
-    const from = Math.max(0.0001, p.vol * Math.sin(Math.min(1, Math.max(0, (t - p.start) / p.rise)) * Math.PI / 2) * (p.back && t < p.back ? 0.12 : 1)); g.cancelScheduledValues(0); g.setValueCurveAtTime(Float32Array.from({ length: 33 }, (_, k) => from * Math.cos(k / 32 * Math.PI / 2)), t, fade);
+    const from = Math.max(0.0001, p.vol * Math.sin(Math.min(1, Math.max(0, (t - p.start) / p.rise)) * Math.PI / 2) * (p.back && t < p.back ? 0.12 : 1)); const down = (q, v) => q.setValueCurveAtTime(Float32Array.from({ length: 33 }, (_, k) => v * Math.cos(k / 32 * Math.PI / 2)), t, fade);
+    g.cancelScheduledValues(0);
+    try { down(g, from); } catch (e) { const out = this.ctx.createGain(); p.g.disconnect(); p.g.connect(out); out.connect(this.bus()); down(out.gain, 1); } // Firefox lets nothing change a swelling that has begun: it goes on, and a second hand turns it down
     for (const l of p.src) l.stop(t + fade + 0.05);
   }
   // A short signal over the music, which steps back meanwhile: age_nagar, age_kila, age_shahi. False if nothing can be heard of it.

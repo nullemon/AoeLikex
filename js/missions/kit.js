@@ -16,6 +16,7 @@ export const put = (g, type, owner, x, y, n = 1, wide = 4) => {
   return out;
 };
 export const raise = (g, type, owner, x, y) => { // a finished building as near as possible to where it is wanted
+  x = Math.round(x); y = Math.round(y); // between two tiles nothing could be seen in its way, and people would walk through it
   const { size = 1, w = size, h = size } = BUILDINGS[type], on = (i, j) => g.map.onField(i, j) && g.map.onField(i + w - 1, j + h - 1) && g.map.onField(i + w - 1, j) && g.map.onField(i, j + h - 1), field = g.map.core && [-2, 0, 2].some((a) => [-2, 0, 2].some((b) => g.map.onField(x + a, y + b))); // a house of the field stays on the field
   for (let r = 0; r < 7; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
     if (Math.max(Math.abs(i), Math.abs(j)) === r && (!field || on(x + i, y + j)) && g.canPlace(owner, type, x + i, y + j, true)) return g.addBuilding(type, owner, x + i, y + j, true);

@@ -227,7 +227,7 @@ export class UI {
     for (const n of box.querySelectorAll('.cmd > span')) { // the name under a button is written smaller rather than cut off
       if (n.fit || !n.firstChild || n.firstChild.nodeType !== 3 || !n.clientWidth) continue; n.fit = true;
       const r = document.createRange(); r.selectNodeContents(n.firstChild); const need = r.getBoundingClientRect().width / (this.app.scale || 1), room = n.clientWidth - 1;
-      if (need > room) n.style.fontSize = Math.max(8, Math.floor(parseFloat(getComputedStyle(n).fontSize) * room / need * 10) / 10) + 'px';
+      if (need > room) { const px = parseFloat(getComputedStyle(n).fontSize) * room / need; n.style.fontSize = Math.max(8, Math.floor(px * 10) / 10) + 'px'; if (px < 8) { n.style.transformOrigin = '0 0'; n.style.transform = `scaleX(${(px / 8).toFixed(3)})`; } } // a very long one stands closer as well
     }
   }
   // A press on a kind in the panel on the left (kinds() below). Of several chosen kinds: only this one; else everybody of this kind. With Shift or Ctrl: these too, or without them.

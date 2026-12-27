@@ -8,10 +8,10 @@ export const HOUSE = 'vidya'; // the building, in js/data.js
 
 // The subjects, as rows of the panel.
 export const ROWS = [
-  { key: 'bow', name: 'Dhanurveda', says: 'The bow and the art of war' },
-  { key: 'heal', name: 'Ayurveda', says: 'Healing and the care of animals' },
+  { key: 'bow', name: 'Dhanurveda', says: 'The bow and war' },
+  { key: 'heal', name: 'Ayurveda', says: 'Healing, care of animals' },
   { key: 'state', name: 'Arthashastra', says: 'Statecraft' },
-  { key: 'stars', name: 'Ganita and Jyotisha', says: 'Numbers and stars' },
+  { key: 'stars', name: 'Ganita and Jyotisha', says: 'Numbers, stars' },
   { key: 'craft', name: 'Shilpa', says: 'Crafts and building' },
 ];
 

@@ -83,7 +83,8 @@ const app = {
     this.fit();
     const king = mission && this.game.ents.find((e) => e.owner === 0 && e.def.hero);
     const V = this.game.task && this.game.task.village, builds = V && V.t0 === null; // a village waits to be built: the picture opens on it
-    if (king && !builds) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
+    const eye = saved && this.game.eye; if (eye) { [R.cam.x, R.cam.y] = eye; R.cam.zoom = Math.max(R.zoomMin(), eye[2]); R.clampCam(); } // as it was left; a window of another size may need to be nearer
+    else if (king && !builds) R.centerOn(king.x + 2, king.y + 2); else this.goHome();
     if (mission && !saved && !builds) R.opening(this.game, king, !kept);
     this.ui.dirty = true;
 
@@ -106,11 +107,13 @@ const app = {
     if (was === PLAYERS.map((p) => p.color).join()) return;
     this.sprites.tinted.clear(); this.sprites.frames.clear(); this.sprites.icons.clear(); this.renderer.bits.made.clear();
   },
+  // The view belongs to a saved game: the middle of the window and how near (while places are being shown: where that ends).
+  noteView() { const { cam, way } = this.renderer, at = way ? way.stops.at(-1) : cam; this.game.eye = [at.x, at.y, cam.zoom]; },
   // Kept by itself every minute and whenever the page is left; a finished match is not kept.
   autosave() {
     if (!this.game || this.game.over) return;
     this.savedAt = performance.now();
-    const why = storeAuto(this.game, this.ai); if (why === 'full' && this.unkept !== this.game) { this.unkept = this.game; this.ui.toast('No room is left on this device to save the match by itself. Delete a saved game in the menu.', 'bad', 8000); }
+    this.noteView(); const why = storeAuto(this.game, this.ai); if (why === 'full' && this.unkept !== this.game) { this.unkept = this.game; this.ui.toast('No room is left on this device to save the match by itself. Delete a saved game in the menu.', 'bad', 8000); }
   },
   goHome(choose) {
     const g = this.game;
@@ -415,7 +418,7 @@ const lay = (saved) => {
 const WINS = 'age-of-india-wins', wins = () => { try { return JSON.parse(localStorage.getItem(WINS)) || {}; } catch (e) { return {}; } };
 const note = (level) => { const w = wins(); w[level] = (w[level] || 0) + 1; try { localStorage.setItem(WINS, JSON.stringify(w)); } catch (e) { /* storage unavailable */ } };
 { const w = wins(), said = ['easy', 'standard', 'hard'].filter((k) => w[k]).map((k) => `${w[k]} ${LEVEL_NAME[k].toLowerCase()}`).join(', '), at = document.querySelector('[data-play=""] span'); if (said) at.lastChild.textContent = `Won: ${said}`; }
-app.saves = savesPanel(app, { freeze: () => freeze(app.game, app.ai), open: (s) => begin(s), close: () => app.showSaves(false) });
+app.saves = savesPanel(app, { freeze: () => { app.noteView(); return freeze(app.game, app.ai); }, open: (s) => begin(s), close: () => app.showSaves(false) });
 const kept = newest(), clockText = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), many = SLOTS.filter((slot) => look(slot)).length;
 if (kept && many > 1) { // several: the list, with the newest one chosen
   const small = document.createElement('small'); small.textContent = `${many} saved games`; $('btn-continue').replaceChildren('Continue', small);

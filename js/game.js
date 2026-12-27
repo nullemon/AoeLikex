@@ -72,7 +72,7 @@ export class Game {
       const hall = this.addBuilding('town', p, s.x - 2, s.y - 2, true);
       const spots = hall.plan ? [[4, -1], [4, 1], [-1, 4], [0, 4], [4, 4]] : [[3, -1], [3, 1], [-1, 3], [1, 3], [3, 3]]; // with a court: beside the right wing and before the gateway
       for (let k = 0; k < 4; k++) Object.assign(this.addUnit('villager', p, s.x + spots[k][0] + 0.5, s.y + spots[k][1] + 0.5), { dir: [0, 7, 3, 1][k] });
-      this.addUnit('spearman', p, s.x + spots[4][0] + 0.5, s.y + spots[4][1] + 0.5);
+      const [i, j] = this.map.nearestPassable(s.x + spots[4][0], s.y + spots[4][1]) || [s.x + spots[4][0], s.y + spots[4][1]]; this.addUnit('spearman', p, i + 0.5, j + 0.5); // a fruit grove may stand there
       if (this.map.land.towns) this.map.land.towns[p].settle(this);
     });
     ease(this, herds); // Easy: more in the stores and near the hall

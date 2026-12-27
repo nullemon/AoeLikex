@@ -2,13 +2,14 @@
 // The real battle is played with stand-ins for picture and sound; every half second it is counted who stands among fighting men, and who on somebody's steps.
 import { readFileSync } from 'node:fs';
 globalThis.fetch ||= () => Promise.reject(new Error('no')); 
-const { Game } = await import('../../js/game.js'), { AI } = await import('../../js/ai.js'), { summon } = await import('../../js/campaigns.js'), { Life } = await import('../../js/life.js'), { TILE_W, TILE_H } = await import('../../js/data.js'), HW = TILE_W / 2, HH = TILE_H / 2;
+const { Game } = await import('../../js/game.js'), { AI } = await import('../../js/ai.js'), { summon } = await import('../../js/campaigns.js'), { Life } = await import('../../js/life.js'), { courtOf } = await import('../../js/court.js'), { TILE_W, TILE_H } = await import('../../js/data.js'), HW = TILE_W / 2, HH = TILE_H / 2;
 const man = JSON.parse(readFileSync(new URL('../../assets/sprites/life.json', import.meta.url)));
 let bad = 0; const ok = (what, yes, more = '') => { if (!yes) bad++; console.log(yes ? 'ok  ' : 'BAD ', what, more); };
 let seed = 5; Math.random = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }; // the same every time
 const life = (g) => { const R = { cam: { x: 0, y: 0, zoom: 1 }, vw: 1600, vh: 900, sprites: { open: () => Promise.resolve(null) } }, l = new Life(R, { play() {}, place() {}, muted: true }); l.man = man; for (const k in man) l.raw[k] = true; l.begin(g); return l; };
 const tell = (l, g) => { for (const ev of g.events) { if (ev.x !== undefined && (ev.type === 'hit' || ev.type === 'shoot' || ev.type === 'collapse')) l.noise(ev.x, ev.y, 1); if (ev.type === 'unhitch' || (ev.type === 'death' && ev.drawn)) l.unhitch(ev.x, ev.y, ev.dir); } g.events.length = 0; };
-const steps = (g, x, y) => { let n = 9; for (const e of g.ents) if (e.kind === 'building' && !e.dead && !e.def.walkable) n = Math.min(n, Math.hypot(Math.max(e.tx - x, 0, x - e.tx - (e.def.w || e.def.size)), Math.max(e.ty - y, 0, y - e.ty - (e.def.h || e.def.size)))); return n; };
+// How far from the nearest building; the open court of the Royal Hall is ground like any other.
+const steps = (g, x, y) => { let n = 9; const yard = courtOf(g, x, y); for (const e of g.ents) if (e.kind === 'building' && !e.dead && !e.def.walkable && e !== yard) n = Math.min(n, Math.hypot(Math.max(e.tx - x, 0, x - e.tx - (e.def.w || e.def.size)), Math.max(e.ty - y, 0, y - e.ty - (e.def.h || e.def.size)))); return n; };
 const LIMIT = +(process.argv[2] || 300), sum = { seen: 0, in: 0, on: 0 };
 const watch = (l, g, count, look) => {
   const f = g.ents.filter((u) => u.kind === 'unit' && !u.dead && u.lastHit !== undefined && g.time - u.lastHit < 3); // the men who are being struck now
