@@ -1,0 +1,13 @@
+diff --git a/js/input.js b/js/input.js
+index 4932248f..8f467230 100644
+--- a/js/input.js
++++ b/js/input.js
+@@ -181,7 +181,7 @@ export class Input {
+     }
+     const dx = x - p.x, dy = y - p.y;
+     p.x = x; p.y = y;
+-    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : 6)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order
++    if (!p.moved && Math.hypot(x - p.sx, y - p.sy) > (p.type === 'touch' ? 9 : p.button === 2 ? 18 : this.view.placing || this.view.boxMode ? 6 : 14)) p.moved = true; // a hand in a hurry slips a little: a right click stays an order, and a left click stays a click and does not become a tiny empty box
+     if (this.pinch) {
+       const t = [...this.pointers.values()].filter((q) => q.type === 'touch');
+       if (t.length >= 2) {

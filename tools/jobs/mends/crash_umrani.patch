@@ -1,0 +1,13 @@
+diff --git a/js/missions/shivaji_umrani.js b/js/missions/shivaji_umrani.js
+index 9e13c10c..bbbbc7a3 100644
+--- a/js/missions/shivaji_umrani.js
++++ b/js/missions/shivaji_umrani.js
+@@ -164,7 +164,7 @@ export const umrani = {
+     // a body beaten back gives heart
+     const alive_ = foes.filter((u) => u.way).length; if (T.wave && alive_ <= 3 && T.calm !== T.wave && d > ADVANCE[T.wave - 1].t * BREATH[g.difficulty] + 16) { T.calm = T.wave; for (const u of us) if (u.heart !== undefined) u.heart = Math.min(100, u.heart + 18); if (T.wave < ADVANCE.length) say(g, 'They fall back. The men are breathing again.');
+       const n = T.calls && T.wave < ADVANCE.length ? RESTED[g.difficulty] : 0; if (n) { for (const u of put(g, 'marathahorse', 0, ARMY.x, ARMY.y, n, 4)) { u.heart = 75; u.wet = 100; } once('rested', 'Riders who had fallen back tired have heard Hambirrao Mohite, and they come back to the line.'); ping(g, ARMY); } }
+-    const K = mine(g, 1, 'bahlolkhan')[0]; T.foe = alive_;
++    const K = mine(g, 1, 'bahlolkhan')[0];
+     const left = soldiers(g, 1).filter((u) => u.way).length; // counted anew: the body that has only just come is not yet among foes
+     if (T.wave >= ADVANCE.length && d > ADVANCE.at(-1).t * BREATH[g.difficulty] + 36 && left <= 5 && (!K || K.fled)) { g.over = 'victory'; return; }
+     if (us.length < 9) { T.end = 'broken'; g.over = 'defeat'; } else if (T.passed >= BAD[g.difficulty]) { T.end = 'road'; g.over = 'defeat'; }

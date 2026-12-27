@@ -1,20 +1,20 @@
 diff --git a/js/input.js b/js/input.js
-index 78d7ff75..af8207b9 100644
+index c67c1da9..26148a40 100644
 --- a/js/input.js
 +++ b/js/input.js
-@@ -227,6 +227,7 @@ export class Input {
+@@ -228,6 +228,7 @@ export class Input {
          if (sx >= b.x0 && sx <= b.x1 && sy - 12 * R.cam.zoom >= b.y0 - 14 && sy - 12 * R.cam.zoom <= b.y1 + 14) list.push(o);
        }
        v.box = null;
-+      const men = list.filter((e) => !this.game.ruler(e) && e.type !== 'villager'), chief = men.length && list.find((e) => this.game.ruler(e)); if (chief) { list.splice(0, list.length, ...list.filter((e) => e !== chief)); this.app.stays(chief); } // a box round the army leaves the main character out, as the Army button does; a box round him alone takes him
-       if (list.length || p.button !== 2) this.setSelection(list, this.shift); // an empty box of the right button leaves the chosen as they are
++      const men = list.filter((e) => !this.game.ruler(e) && e.type !== 'villager'), chief = men.length && list.find((e) => this.game.ruler(e)); if (chief) { list.splice(0, list.length, ...list.filter((e) => e !== chief)); this.app.stays(chief); } // a box round the army leaves the main character out, as the Army button does; a box round the leader alone takes the leader
+       this.setSelection(list, this.shift);
        if (v.boxMode) { v.boxMode = false; this.app.ui.dirty = true; }
        return;
 diff --git a/js/main.js b/js/main.js
-index a67fa059..bb58c425 100644
+index 8a64de9d..5b839d8c 100644
 --- a/js/main.js
 +++ b/js/main.js
-@@ -146,11 +146,14 @@ const app = {
+@@ -147,11 +147,14 @@ const app = {
      this.input.setSelection([u]);
      if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
    },
@@ -27,6 +27,6 @@ index a67fa059..bb58c425 100644
      if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
 -    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = this.game.task.leaders.find((l) => l.id === chief.id).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
 +    this.stays(chief);
-     // More than can go at once: each press takes the next, the nearest first, until all had their turn or six seconds have gone by: whoever comes back later wants the nearest again.
-     const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 6000 ? army.filter((e) => !r.had.has(e.id)) : army;
+     // More than can go at once: each press takes the next, the nearest first, until all had their turn. Only directly after each other: after ten seconds, or when anything else was pressed (js/ui.js), it begins again with the nearest.
+     const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 10000 ? army.filter((e) => !r.had.has(e.id)) : army;
      const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
