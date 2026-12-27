@@ -1,5 +1,5 @@
 diff --git a/js/missions/bajirao.js b/js/missions/bajirao.js
-index 3143bf5..62c5912 100644
+index 3143bf5..54cc34c 100644
 --- a/js/missions/bajirao.js
 +++ b/js/missions/bajirao.js
 @@ -15,7 +15,7 @@ const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9
@@ -69,7 +69,7 @@ index 3143bf5..62c5912 100644
  
      // ---- the men
      const lured = T.wave === 2 && T.phase === 'chase' && force.length > 0 && (() => { let best = 99; for (const u of force) if (guns(u) < 34) for (const o of own) best = Math.min(best, far(u, o)); return best < 16; })(); // the second force stays together: all follow, or all turn back
-@@ -369,10 +378,10 @@ export const delhi = {
+@@ -369,13 +378,13 @@ export const delhi = {
    tasks(g) {
      const T = g.task, out = [], P = mine(g, 0, 'bajirao')[0], force = soldiers(g, 1).filter((u) => u.city);
      if (T.phase === 'show') out.push(`Show the banner before the wall: ${T.shown.reduce((a, b) => a + b, 0)} of 3`);
@@ -83,4 +83,8 @@ index 3143bf5..62c5912 100644
 +    out.push('Send no man through the city gate'); if (T.feast) out.push({ text: `The last road is shut in ${clock(Math.max(0, T.feast + SHUT - FEAST - g.time))}`, bad: true });
      out.push(`Keep Peshwa Bajirao safe${health(P)}`); return out;
    },
-   risks: (g) => { const T = g.task; return [alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), atLeast(soldiers(g, 0).length, 8, true), { text: 'Not through the gate!' }, until('Road shut', (T.feast || FEASTS[g.difficulty]) + OPEN - g.time, !T.feast)]; },
+-  risks: (g) => { const T = g.task; return [alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), atLeast(soldiers(g, 0).length, 8, true), { text: 'Not through the gate!' }, until('Road shut', (T.feast || FEASTS[g.difficulty]) + OPEN - g.time, !T.feast)]; },
++  risks: (g) => { const T = g.task; return [alive('Peshwa Bajirao', mine(g, 0, 'bajirao')[0]), atLeast(soldiers(g, 0).length, 8, true), { text: 'Not through the gate!' }, until('Road shut', (T.feast || FEAST) + SHUT - FEAST - g.time, !T.feast)]; },
+ 
+   truth: '<b>What happened in 1737:</b> Peshwa Bajirao covered a ten days’ road in two and camped outside Delhi. First his men robbed the crowd at a festival outside the city; by a Mughal history they killed people too. Next Mir Hasan Khan came out with some thousands of riders and was beaten near Rikabganj. The Peshwa wrote that he had thought of burning the suburbs, but gave up the idea. He did not enter the city. He slipped away after a clash at Badshahpur. But all had seen how weak the empire was. Two years later Nader Shah of Persia took Delhi, and his soldiers killed many thousands of its people.',
+   ending(g) {

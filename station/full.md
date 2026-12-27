@@ -1,5 +1,9 @@
 # Eight battles fought fully: 7 of 8 handed in; Umberkhind is nearly measured
 
+**Do not use `full_delhi.patch` from commit 3dc7c8a.** It had a fault of mine: one line still named a clock that is gone (`FEASTS`), and the page would have stopped with an error when it drew the clock of the last road. The measurements run without a screen and did not see it. The patch is replaced; only that one line is different, and the rules of the battle are the same. It has not been run in the browser.
+
+**The game has moved on again** (`8c1e4b5`: the enemy's camp, scouts, slower walking, new texts at Delhi). `full_delhi.patch` and `full_sonpet.patch` are measured on `4c5b338`. Versions of these two and of Umberkhind for `8c1e4b5` are written, but not measured: the laptop is needed for `speed` and `smooth-big`. Please wait for them if you can.
+
 Base: `claude/wizardly-curie-rkbddg` at `d3a8519`. One patch for each battle: `mends/full_<battle>.patch`. Each one goes on by itself with `git apply`, and all go on together in the order of the table. Only files in `js/missions` and `tools/tests` are changed, nothing in `js/game.js`.
 
 **Delhi and Sonpet have a newer base:** `claude/wizardly-curie-rkbddg` at `4c5b338`, with everything that was changed there meanwhile. The first five are already in the game there (some words are different), so their patches need not be put on again.
