@@ -1,0 +1,28 @@
+diff --git a/js/missions/ashoka.js b/js/missions/ashoka.js
+index 4d4adf2..d4a7015 100644
+--- a/js/missions/ashoka.js
++++ b/js/missions/ashoka.js
+@@ -91,8 +91,9 @@ export const kalinga = {
+     if (g.time > T.sallyAt && camp) {
+       T.sallyAt = g.time + SALLY; T.sallies++;
+       const go = garrison.filter((u) => u.post && !u.def.hero && (!u.order || u.order.t === 'move')).sort((a, b) => b.id - a.id).slice(0, Math.round((5 + 2 * Math.min(3, T.sallies)) * Math.min(1, hard)));
+-      if (go.length > 3) { for (const u of go) u.post = null; g.cmdMove(go, camp.x - 1, camp.y - 9, true); say('The men of Kalinga are coming out against the camp!', true); }
++      if (go.length > 3) { for (const u of go) u.post = null; T.sent = go.map((u) => u.id); g.cmdMove(go, camp.x - 1, camp.y - 9, true); say('The men of Kalinga are coming out against the camp!', true); }
+     }
++    if (T.sent && T.met < 3 && T.sent.filter((id) => { const u = g.byId.get(id); return u && !u.dead; }).length <= T.sent.length * 0.25) { T.sent = null; say(T.sallies < 2 ? 'They are beaten off. The city now has fewer men behind its walls.' : 'They are beaten off again, but the city will train new men. March while it has few behind its walls.'); }
+     for (const u of garrison) {
+       if (u.order) { // do not let the garrison be drawn far from the walls
+         if (u.post && u.order.t === 'attack' && !into(u, 9)) g.cmdMove([u], u.post.x, u.post.y, false);
+diff --git a/tools/tests/ashoka_play.mjs b/tools/tests/ashoka_play.mjs
+index 62c0ffe..45dbe57 100644
+--- a/tools/tests/ashoka_play.mjs
++++ b/tools/tests/ashoka_play.mjs
+@@ -6,7 +6,7 @@ const play = (g, plan) => {
+   for (let i = 0; i < 30; i++) plan.ai.update(1 / 30);
+   const army = g.ents.filter((e) => e.owner === 0 && !e.dead && e.kind === 'unit' && e.type !== 'villager' && e.type !== 'ashoka'), A = g.ents.find((e) => e.type === 'ashoka' && !e.dead); if (A && !A.order && Math.hypot(A.x - plan.home.x, A.y - plan.home.y) > 5) g.cmdMove([A], plan.home.x + 1, plan.home.y + 4, false);
+   if (Math.round(g.time) % 5) return; const size = army.reduce((s, u) => s + u.def.pop, 0);
+-  if (!plan.s && size >= 44) plan.s = 'gather'; else if (plan.s && size < 8) plan.s = '';
++  if (!plan.s && size >= 40 /* at most 60 people: 17 villagers and the king leave room for 42 */) plan.s = 'gather'; else if (plan.s && size < 8) plan.s = '';
+   if (plan.s === 'gather') { const away = army.filter((u) => Math.hypot(u.x - meet.x, u.y - meet.y) > 5 + Math.sqrt(army.length) * 1.3); if (away.length <= army.length * 0.15) plan.s = 'storm'; else { const idle = away.filter((u) => !u.order); if (idle.length) g.cmdMove(idle, meet.x, meet.y, true); } }
+   if (plan.s === 'storm') { const idle = army.filter((u) => !u.order), inside = idle.filter(within), out = idle.filter((u) => !within(u)); if (out.length) g.cmdMove(out, door.x, door.y, true); const hall = g.ents.find((e) => e.owner === 1 && e.type === 'town' && !e.dead), mil = g.ents.find((e) => e.owner === 1 && ['tower', 'barracks'].includes(e.type) && !e.dead && Math.hypot(e.x - door.x, e.y - door.y) < 8) || hall; if (inside.length && mil) g.cmdAttack(inside, mil); }
+ };

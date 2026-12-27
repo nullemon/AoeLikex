@@ -1,0 +1,21 @@
+diff --git a/js/levels.js b/js/levels.js
+index 45a63f1..3b36e1d 100644
+--- a/js/levels.js
++++ b/js/levels.js
+@@ -103,13 +103,13 @@ export function ease(game, herds = true) {
+   const at = herds && spot(11, 0.8, 1), herd = game.nextId;
+   if (at) ['chital', 'hind', 'hind', 'hind'].forEach((type, n) => game.herds.add(type, at[0] + 0.5 + (n % 2) * 0.9, at[1] + 0.5 + (n >> 1) * 0.9, herd, at[0] + 0.5, at[1] + 0.5));
+ }
+-// Called after ease(): none of the player's people begins an open match behind a house or a tree. Whoever would takes the nearest open place.
++// Called after ease(): none of the player's people begins an open match behind a house or a tree. Whoever would takes the nearest open place from which a way leads to the hall: a clearing among trees may be shut on all sides.
+ export function inSight(game) {
+-  const map = game.map, own = game.ents.filter((e) => e.kind === 'unit' && e.owner === 0);
++  const map = game.map, own = game.ents.filter((e) => e.kind === 'unit' && e.owner === 0), s = map.starts[0], steps = onFoot(map, s.x - 1, s.y + 5, 60, 0);
+   for (const u of own) {
+     const x = Math.floor(u.x), y = Math.floor(u.y); if (!game.veiled(x, y)) continue; let best = null, low = 1e9;
+     for (let j = y - 9; j <= y + 9; j++) for (let i = x - 9; i <= x + 9; i++) {
+-      const d = Math.hypot(i - x, j - y); if (d >= low || !map.inside(i, j) || !map.passable(i, j) || map.occ[map.idx(i, j)] || game.veiled(i, j) || own.some((v) => v !== u && Math.hypot(v.x - i - 0.5, v.y - j - 0.5) < 0.9)) continue;
++      const d = Math.hypot(i - x, j - y); if (d >= low || !map.inside(i, j) || !map.passable(i, j) || !steps.has(map.idx(i, j)) || map.occ[map.idx(i, j)] || game.veiled(i, j) || own.some((v) => v !== u && Math.hypot(v.x - i - 0.5, v.y - j - 0.5) < 0.9)) continue;
+       low = d; best = [i + 0.5, j + 0.5];
+     }
+     if (best) { [u.x, u.y] = best; u.px = u.x; u.py = u.y; }

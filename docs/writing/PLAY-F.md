@@ -105,3 +105,37 @@ Tried and not needed: the player's own men walk in with a plain march instead of
 - Slow hand, Medium, seeds 1 and 2, before and after: 36 of 39 battles win all four runs. Kalinga wins seed 1 and is not over after 30 minutes with seed 2, both before and after. Delhi is lost after 5.7 minutes in all four, so not through the river.
 - **Left out: Haldighati** (both battles stand on it). On the side of Amber the slow hand wins 10 of 10 on the old land and 8 of 10 on the new, with more men lost. Whoever runs bigland.py for it again gets the new river.
 - `regions.mjs` has one fault with and without this patch: mewar 161, age 3, seed 194: a spearman is shut in.
+
+## Delhi, Kalinga, and the spearman who was shut in (27 December)
+
+Three patches in `tools/jobs/mends/`, cut on 766b217e with `seams3`. They touch different files and go on in any order.
+
+**Delhi (`delhi2.patch`).** The slow hand lost every time because of the test, not the battle: its plan gave each man an order of his own and changed it every moment, which one order in four or five seconds cannot carry. There is now a plan of its own for it (`stages` in `bajirao_play.mjs`): the troop of the Peshwa goes as one and falls back in stages, the wings wait, the sign is given when the battle asks for it. With this plan alone, the battle as it was, Medium was won in 6 of 8 (all of seeds 1 to 6). Changed in the battle:
+- Easy lost 2 of 4 with that plan, for its own riders were weaker than on Medium. They now hold out as long, and the turn stuns as it does there.
+- The armies come later: after 330 s on Medium and 345 on Easy (285 before, and still on Hard). The time from then until the last road is shut is the same.
+- When the second force will not follow, a message now says so: "They do not follow. Ride nearer to them, then fall back slowly."
+
+| Delhi | won |
+|---|---|
+| Medium, slow, seeds 1 to 10 | 8 of 10 (1 to 6: all six), 4.0 to 5.3 minutes |
+| Easy, slow | 6 of 6 |
+| Hard, plan `turn` | 4 of 6 |
+| Hard, plan `stages`, quick | 2 of 6 |
+| doing nothing, each level, 3 seeds | 0 of 9 |
+| the bad plans on Medium | 0 of 5 |
+
+In every victory both forces of the city were beaten first. It stays short, under the eight minutes we aim at: the story is a ride of one day that ends by going away.
+
+**Kalinga (`kalinga_end.patch`).** Seed 2 did not end because the plan of the test could not begin. It marched with soldiers worth 44 places; the limit is 60 people, and 17 villagers and the king leave room for 42. The city stood whole, the Royal Hall in its middle with 37 people, and nobody attacked it. A quick hand stood still in the same way. The plan now marches with 40. In the battle only one thing is new: when a sally is beaten off, a message says so, and later ones say to march while the city has few men. The first message already tells where the city lies.
+
+| Kalinga | won |
+|---|---|
+| Medium, slow, seeds 1 to 6 | 6 of 6, 5.6 to 6.2 minutes |
+| Medium, quick | 6 of 6 |
+| Easy, slow | 3 of 3 |
+| Hard, quick | 5 of 6; seed 3 had no end after 30 minutes, not looked into |
+| doing nothing, each level, 2 seeds | never won (measured before the plan was corrected; doing nothing does not use it) |
+
+An army that marches early wins in about six minutes. That is under the eight we aim at, and I have not made it longer.
+
+**Shut in at the start (`shutin.patch`).** The spearman was first placed well. Then `inSight` (`js/levels.js`), which moves people out from behind trees, took the nearest open place without asking whether a way leads out of it. Now it takes only places that can be reached from the hall. Over 378 open matches (every region, three sizes): 3 with somebody shut in before, none now, and nobody hidden. `regions.mjs`, `levels.mjs`, `newstart.mjs`, `saves.mjs`, `campaign.mjs`, `texts.mjs` and `tallgrass.mjs` are well.
