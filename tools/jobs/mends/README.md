@@ -28,9 +28,18 @@ Made against the coming release: `claude/wizardly-curie-rkbddg` (9c3d40c) with `
 - Gagron: when the village is gone and nobody strikes back for some minutes, a message comes, and then the day is lost. Before, the Sultan hunted the Maharana round and round without end.
 - `tools/tests/lasthide.mjs <battle> <level> <seconds>`: a battle played well, and for the last seconds everybody goes inside.
 
-### `camp_delhi.patch` (base 03f3b1a9)
+### `camp_delhi.patch` (base 03f3b1a9, fits a65a7d3e)
 
-The village for "Before Delhi", the enemy's camp beside the road to Mathura, and a practice player who uses the village. The enemy is as strong as before. Mir Hasan Khan does not end the battle, because three more armies are on the way. Slow on Medium 3 of 3, good on Hard 2 of 3, good on Medium and slow on Easy 1 of 1, with the full time to build 1 of 1 (23.8 minutes); nobody plays: lost on every level (4 runs).
+The village for "Before Delhi", the enemy's camp beside the road to Mathura, and a practice player who uses the village. The enemy's waves were NOT softened: what changed the results is that the practice player now trains riders in the village. Mir Hasan Khan does not end the battle, because three more armies are on the way.
+
+| | player who uses the village | player who only waits and rides |
+|---|---|---|
+| Medium, slow | 3 of 3 | 2 of 3 |
+| Hard, good | 2 of 3 | 0 of 3 |
+| Medium, good / Easy, slow | 1 of 1 each | not run |
+| nobody plays (Easy 1, Medium 2, Hard 1) | lost, 4 of 4 | |
+
+After these runs only the first message and the rings on the small map were changed; one slow match on Medium was run again (won).
 
 ### `wits.patch` (base 03f3b1a9)
 
@@ -44,3 +53,22 @@ How the computer leads its troops in Single Player: the new file js/wits.js, fou
 | Hard, able | 6 of 10 | 6 of 10 | 33.6 | 37.8 |
 | Hard, good | 9 of 10 | 9 of 10 | 33.4 | 39.8 |
 | nobody plays (Easy 2, Medium 1) | 0 of 3 | 0 of 3 | | |
+
+### `rivals_2.patch` (on top of wits.patch, fits a65a7d3e)
+
+The five characters on Medium differ from each other, and the ages come sooner. Only Medium changes; three matches on Easy and Hard were compared and are the same to the last number. The 69 battles are unchanged in their first 120 seconds. With nobody playing all five characters win (17.2 to 63.5 minutes).
+
+Before = wits.patch alone, 15 matches each (seed 1). After = 18 matches each (seed 2, the horse lord also seed 1). Three lands.
+
+| Medium | before | after |
+|---|---|---|
+| newcomer won | 15 of 15, 35.7 min | 17 of 18, 41.9 min (builder on Mewar still open at 100 min) |
+| ordinary won | 15 of 15, 20.9 min | 18 of 18, 34.2 min |
+| Nagar Age | 15 min | 8 to 12 min |
+| Kila Age | 29 to 30 min, if ever | elephant lord about 14.5 min, the others 22 to 31 min, in some matches never |
+| elephant lord | no elephants | mostly 2, up to 3, first seen at 18 to 29 min |
+| horse lord | mostly spearmen | 5 to 8 horsemen in the first march at 11.5 min |
+| raider | | 3 to 6 men at 8 min, then every 3 minutes |
+| builder | | 1 or 2 stone throwers in most marches from 15 min |
+
+Weak spots: against the ordinary player the elephant lord brought elephants in only 1 of 3 matches of seed 2; once he was beaten in 19.2 minutes without a single march. The even one on Mewar is still beaten in about 19 to 20 minutes.
