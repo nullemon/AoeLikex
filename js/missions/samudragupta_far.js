@@ -217,6 +217,8 @@ export const kanchi = {
     if (key === 'keep') { T.k[k] = 4; T.when[k] = g.time + 26; const us = [...ranks(g, 'guardsman', 0, CAMP.x, CAMP.y + 3, 5, 5), ...ranks(g, 'swordsman', 0, CAMP.x, CAMP.y + 5, 6, 6), ...ranks(g, 'archer', 0, CAMP.x, CAMP.y + 7, 5, 5)]; tough(us, 1.5); for (const u of mine(g, 1)) if (u.k === k && !u.def.hero) leave(g, u); say(g, `King ${q.name} is led to the camp in chains. His gold has paid for sixteen men.`); ping(g, CAMP); }
   },
 
+  rings: (g) => mine(g, 1).filter((u) => u.def.hero && !u.fled).filter((u) => (g.task.coast ? u.coast : LORDS.some((q, i) => q.type === u.type && !(g.task.k[i] >= 2)))).map((u) => ({ x: u.x, y: u.y, r: 2.5, bad: true, name: 'Take alive' })), // the kings the tasks name
+
   tasks(g) {
     const T = g.task, left = RAIN[g.difficulty] - g.time, k = T.k.indexOf(2), out = [{ text: `The rains come in ${clock(Math.max(0, left))}`, bad: left < 90 }];
     if (k >= 0) out.push({ text: `Decide about King ${LORDS[k].name}: ${clock(Math.max(0, T.when[k] + ASK - g.time))}`, bad: true }, 'If nobody decides, he stays a prisoner');

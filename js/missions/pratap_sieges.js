@@ -140,6 +140,8 @@ export const chittor = {
     if (T.end === 'hall') g.over = 'defeat'; else if (!J && !P) { T.end = 'captains'; g.over = 'defeat'; } else if (S.n >= NIGHTS && held) g.over = 'victory';
   },
 
+  rings: (g) => RAMPART.filter(([x, y]) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); return !b || b.dead || !b.built; }).slice(0, 6).map(([x, y]) => ({ x: O + x + 0.5, y: O + y + 0.5, r: 1.5, bad: true })), // where the wall stands open
+
   tasks(g) {
     const T = g.task, S = sun(g, DAY, NIGHT), J = mine(g, 0, 'jaimal')[0], P = mine(g, 0, 'patta')[0], gaps = RAMPART.filter(([x, y]) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); return !b || b.dead || !b.built; }).length;
     const out = [{ text: S.dark ? `Night ${S.n + 1} of ${NIGHTS}: mend the wall. Morning in ${clock(S.left)}` : `Day ${S.n + 1}: hold the gaps. Night in ${clock(S.left)}`, bar: g.time / ((DAY + NIGHT) * NIGHTS) }];
@@ -406,7 +408,7 @@ export const lasthunt = {
     for (const u of foes) if (!u.order) { const v = own.filter((q) => far(q, u) < 12).sort((a, b) => far(a, u) - far(b, u))[0] || (foes.length < 4 && own.sort((a, b) => far(a, u) - far(b, u))[0]); if (v) g.cmdAttack([u], v); else if (far(u, U) > 5) g.cmdMove([u], U.x + (u.id % 5) - 2, U.y + (u.id % 3) - 1, true); else { const w = own.sort((a, b) => far(a, u) - far(b, u))[0]; if (w) g.cmdMove([u], w.x, w.y, true); } } // nobody waits in the town for ever: they look for the Maharana
     if (T.rally >= RALLY.length && few && g.time > T.rallyAt + 5) { for (const u of foes) u.fled = true; g.over = 'victory'; }
   },
-  rings: (g) => (g.task.free ? [{ ...spot(...HOLDS[0].at), r: 6 }] : []),
+  rings: (g) => (g.task.free ? [{ ...spot(...HOLDS[0].at), r: 6 }] : g.task.home ? HOLDS.filter((h, k) => !g.task.posts[k].taken).map((h) => ({ ...spot(...h.at), r: 6, bad: true })) : []), // the posts that are still theirs
   acts(g) {
     const T = g.task; if (T.home || T.move || !g.byId.get(T.camp)) return [];
     return [5, 1].map((d) => (T.at + d) % 6).map((n) => ({ key: 'to' + n, label: `Move camp: ${GLADES[n].name}` }));

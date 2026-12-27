@@ -278,9 +278,10 @@ const guns = (p) => Math.min(...TRENCH.map((t) => far(t, p)));
 
 export const delhi = {
   names: ['Marathas', 'Mughals'], flags: ['peshwa', 'mughal'], weather: 'fair', folk: true, nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.7, lead: 1.3, res: { food: 2000, wood: 500, stone: 100, iron: 100 }, most: 100, comes: 'The ride to Delhi begins', near: 'The scouts have seen the walls of Delhi. One minute more.', here: 'The road to Delhi is open. It is time to ride.', raises: { camp: ['villager'], stable: ['marathahorse'] }, camp: { at: [84, 31], king: [], name: 'the camp of the Mughal army', men: ['mughalbow', 'matchlockman', 'swordsman'] } },
   land: city.with({ starts: [[48, 85], [12, 58]], wells: 0, paved: STREETS, sights: [['well', 7, 51.6], ['well', 24.5, 44.5], ['well', 33.5, 70.5], ['well', 48.5, 81.5], ['haystack', 48.5, 55.5], ['haystack', 80.5, 58.5], ['fruittree', 28.5, 81.5], ['fruittree', 30.5, 81.5], ['fruittree', 29.5, 79.5]] }),
   story: 'Three of the emperor’s generals were looking for Peshwa Bajirao near Mathura. They were sitting at a feast, because they had heard that he was beaten and had run away. But he had ridden round them. In front of him lay Delhi. He had seen it once as a young man, riding with his father. He could have taken it. He did not want to: if he burnt Delhi, he would get nothing, but if he only frightened it, the emperor might give him Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over.',
-  hint: 'Beat the force that comes out of the gate, and be gone before the armies return.',
+  hint: 'Gather, build and train soldiers first. Then beat the force that comes out of the gate, and be gone before the armies return.',
 
   setup(g) {
     begin(g, { phase: 'show', shown: [0, 0, 0], at: [0, 0, 0], said: 0, load: [2, 3, 4, 5] });
@@ -364,7 +365,7 @@ export const delhi = {
     if (T.phase === 'chase' && !T.ripe && force.filter((u) => guns(u) > DEEP).length > force.length * 0.6) { T.ripe = 1; say(g, 'They are far from their guns now, and in no order. Give the sign!'); }
   },
 
-  rings: (g) => (g.task.phase === 'show' ? SHOW.filter((p, k) => !g.task.shown[k]).map((p) => ({ x: p.x, y: p.y, r: 5, name: 'Show the banner' })) : g.task.phase === 'away' ? [{ x: OUT.x, y: OUT.y, r: 5, name: 'The road south' }] : g.task.phase === 'come' || g.task.phase === 'chase' ? [{ x: LURE.x, y: LURE.y, r: 5, name: 'Draw them to here' }] : []).concat(g.task.phase === 'show' || soldiers(g, 0).some((u) => guns(u) < REACH + 9) ? TRENCH.map((t) => ({ x: t.x, y: t.y, r: REACH, bad: true, small: true })) : []), // how far the cannon reach, for whoever comes near
+  rings: (g) => g.task.village?.t0 === null ? [] : (g.task.phase === 'show' ? SHOW.filter((p, k) => !g.task.shown[k]).map((p) => ({ x: p.x, y: p.y, r: 5, name: 'Show the banner' })) : g.task.phase === 'away' ? [{ x: OUT.x, y: OUT.y, r: 5, name: 'The road south' }] : g.task.phase === 'come' || g.task.phase === 'chase' ? [{ x: LURE.x, y: LURE.y, r: 5, name: 'Draw them to here' }] : []).concat(g.task.phase === 'show' || soldiers(g, 0).some((u) => guns(u) < REACH + 9) ? TRENCH.map((t) => ({ x: t.x, y: t.y, r: REACH, bad: true, small: true })) : []), // how far the cannon reach, for whoever comes near
 
   tasks(g) {
     const T = g.task, out = [], P = mine(g, 0, 'bajirao')[0], force = soldiers(g, 1).filter((u) => u.city);

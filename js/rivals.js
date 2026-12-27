@@ -1,6 +1,7 @@
 // The characters of the computer's kingdoms in Single Player. Each changes how js/ai.js plays, never what things cost or how strong its people are.
 // A match without a character ('even', older saves) plays exactly as LEVELS in js/ai.js says.
 //   likes   how much more or less of a kind of soldier it wants       first   the yard it builds before all others, and of which it later has several
+//   kin     so many of the kinds it likes most (likes above 2) it wants before it trains anybody else, once a handful guards the town
 //   towers  archer towers in all (3 where nothing is said)            towerAt from when it builds the first
 export const RIVALS = {
   even: { name: 'Even-handed', says: 'Builds, trades and fights in equal measure.', pic: 'unit:swordsman' },
@@ -14,21 +15,21 @@ export const WAYS = Object.keys(RIVALS);
 const HOW = {
   raider: {
     easy: { firstAttack: 660, wave: 3, waveMax: 7, rest: 170, waveLate: 10 },
-    standard: { waveGrow: 1, rest: 130, pack: 6, raid: 3, raidAt: 1800, waveMax: 9, waveLate: 16, soft: { until: 1140, army: 10, visits: [[480, 3, 3], [620, 3, 4], [760, 4, 5], [900, 4, 6], [1020, 5, 6]] } },
+    standard: { age2: 660, age3: 1380, waveGrow: 1, rest: 130, pack: 6, raid: 3, raidAt: 1800, waveMax: 9, waveLate: 16, soft: { until: 1140, army: 10, visits: [[480, 3, 3], [620, 3, 4], [760, 4, 5], [900, 4, 6], [1020, 5, 6]] } },
     hard: { firstAttack: 270, wave: 8, waveGrow: 3, waveMax: 26, rest: 45, raid: 5, raidAt: 330, waveLate: 42 },
   },
   builder: {
     easy: { firstAttack: 1200, wave: 5, waveGrow: 1, walls: 900, masons: 1, towers: 4, towerAt: 380, wallMost: 45 },
-    standard: { walls: 720, masons: 3, wallMost: 70, towers: 5, towerAt: 420, raid: 0, pack: 24, rest: 270, waveMax: 18, waveLate: 34, soft: { until: 1200, army: 14, visits: [[900, 7, 9]] } },
+    standard: { likes: { thrower: 3, cannon: 3 }, kin: 2, age2: 480, age3: 1320, walls: 720, masons: 3, wallMost: 70, towers: 5, towerAt: 560, raid: 0, pack: 10, rest: 270, waveMax: 18, waveLate: 34, soft: { until: 1200, army: 14, visits: [[900, 7, 9]] } },
     hard: { firstAttack: 760, wave: 32, waveMax: 46, walls: 400, masons: 5, towers: 9, towerAt: 260, raid: 0, waveLate: 75 },
   },
   horse: {
     all: { first: 'stable', likes: { horseman: 3.4, rajput: 3, savar: 3, chariot: 1.8, spearman: 0.5, swordsman: 0.6, guardsman: 0.6, elephant: 0.4, warelephant: 0.4, archer: 0.8 } },
-    easy: { raid: 2, raidAt: 1800, wave: 3, waveMax: 6, waveLate: 8 }, standard: { raid: 4, raidAt: 1200 }, hard: { raid: 6, raidAt: 390 },
+    easy: { raid: 2, raidAt: 1800, wave: 3, waveMax: 6, waveLate: 8 }, standard: { kin: 8, age2: 420, age3: 1260, raid: 4, raidAt: 1200, pack: 9, soft: { until: 1140, army: 12, visits: [[690, 5, 7], [960, 7, 9]] } }, hard: { raid: 6, raidAt: 390 },
   },
   elephant: {
     all: { first: 'elephantpen', likes: { elephant: 5, warelephant: 5, horseman: 0.4, chariot: 0.4, spearman: 0.8 }, raid: 0 },
-    easy: { firstAttack: 1020 }, standard: { soft: { until: 1110, army: 12, visits: [[620, 4, 6], [900, 5, 7]] } }, hard: { firstAttack: 560, wave: 16 },
+    easy: { firstAttack: 1020 }, standard: { kin: 3, age2: 420, age3: 780, pack: 6, soft: { until: 1200, army: 10, visits: [[720, 4, 5], [1080, 5, 8]] } }, hard: { firstAttack: 560, wave: 16 },
   },
 };
 // shy (Easy): against a player with fewer soldiers than this its next march is no larger than the last.
@@ -36,7 +37,7 @@ const HOW = {
 // half hour, and it wants an end only after an hour. tire: from then on, against a player with 10 to 69 people, it raises nobody in the place of its dead, mends nothing and builds only
 // what it needs, on Easy too: or a slow player would run against its towers for ever (js/ai.js tired). If the match is still open after the hour it grows again and comes with all it has. follow: from that second on it is no larger than this part of the player's people (the whole of it once the player
 // has 140), but always `least`; pace: seconds between two soldiers against a player of up to 40 people, fewer against a larger one: it grows as the player does, up to the limit. Whoever does nothing is still beaten.
-const CALM = { easy: { tire: 1800, shy: 8 }, standard: { follow: { from: 600, part: 0.62, least: 26, pace: 24 }, wonder: 4200, mercy: 2400, late: 1800, tire: 1800, last: 3600, walls: 1080, masons: 2, towers: 1, think: 1.6, rest: 180, waveMax: 14, waveLate: 24, spare: 6, age2: 840, age3: 1620, age4: 2520, gains: 900, gainRest: 170, villagers: 18, pack: 12 } };
+const CALM = { easy: { tire: 1800, shy: 8 }, standard: { follow: { from: 600, part: 0.62, least: 26, pace: 24 }, wonder: 4200, mercy: 2400, late: 1800, tire: 1800, last: 3600, walls: 1080, masons: 2, towers: 1, think: 1.6, rest: 180, waveMax: 14, waveLate: 24, spare: 6, age2: 600, age3: 1320, age4: 2400, gains: 900, gainRest: 170, villagers: 18, pack: 12 } };
 // How large its kingdom becomes where the people limit was chosen (rules.limit): the part of the limit it fills in the end, villagers beyond its usual number, soldiers it keeps beyond a wave.
 // On Medium it grows on for half an hour: from half of the limit, a hundredth part more in every minute.
 const FILL = { easy: [0.34, 0, 4, 0, 0.34], standard: [0.32, 0.03, 8, 0.012, 0.88], hard: [0.96, 0.10, 99, 0, 0.96] };

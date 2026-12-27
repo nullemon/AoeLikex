@@ -164,7 +164,7 @@ export const kalinga = {
       if (camp && n > 1 && T.stand < STANDS.length) { const from = { x: camp.x, y: camp.y - 8 }, men = [...put(g, 'spearman', 0, from.x, from.y, Math.ceil(n * 0.4)), ...put(g, 'swordsman', 0, from.x, from.y + 2, Math.round(n * 0.3)), ...put(g, 'archer', 0, from.x, from.y - 2, Math.floor(n * 0.3))]; const to = { x: X + T.breach[0], y: Y + T.breach[1] }; for (const u of men) { g.cmdMove([u], to.x, to.y, true); if (u.order) u.order.own = 1; } say(`${men.length} fresh men are on their way from the camp to the gate.`); }
     }
   },
-  rings: (g) => { const T = g.task; return T.stand === undefined || T.fell || T.stand >= STANDS.length ? [] : [{ ...spotOf(T, T.stand), r: 5, bad: !!T.up }]; },
+  rings: (g) => { const T = g.task, H = g.ents.find((e) => !e.dead && e.owner === 1 && e.type === 'town'); if (T.fell) return []; return T.stand === undefined || T.stand >= STANDS.length ? (H ? [{ x: H.x, y: H.y, r: 5, bad: true, name: 'Royal Hall' }] : []) : [{ ...spotOf(T, T.stand), r: 5, bad: !!T.up }]; },
 
   tasks(g) {
     if (g.task.fell) return [`The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`];

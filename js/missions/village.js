@@ -80,11 +80,16 @@ function thin(g, units, share, keep) { // every kind for itself, evenly along th
 
 // More of the enemy: of the men in `came` some get a comrade beside them, who has the same orders, the same party, everything the battle has written on the first.
 const OWN = new Set(['id', 'x', 'y', 'px', 'py', 'path', 'pathI', 'goal', 'swing', 'carry', 'cooldown', 'scanT', 'repathT', 'lastHit', 'anim', 'animT', 'tx', 'ty', 'sx', 'sy', 'z', 'wx', 'wy', 'dead']);
-function swell(g, came, times) {
-  const V = g.task.village; if (!(times > 1)) return;
+// A man who is one of a kind gets none: he stands for himself in the battle's notes (by his number), has a name, leads, carries a letter, or is an engine. A twin of him would stand about with nobody's orders, or bar the path to the first one.
+const numbers = (o, out = new Set()) => { if (typeof o === 'number') out.add(o); else if (o && typeof o === 'object') for (const k in o) numbers(o[k], out); return out; };
+export function swell(g, came, times) {
+  const V = g.task.village; if (!(times > 1) || !came.length) return;
+  const noted = new Set(); for (const k in g.task) if (k !== 'village') numbers(g.task[k], noted); // not the village's own notes: its counters are numbers of the newest men
   for (const u of came) {
     if (u.owner !== 1 || u.dead || u.fled || u.def.hero || u.def.unarmed) continue;
-    for (V.more = (V.more || 0) + times - 1; V.more >= 1; V.more--) {
+    V.more = (V.more || 0) + times - 1; // the extra man is still to come: the next ordinary one gets him
+    if (noted.has(u.id) || u.name || u.lord || u.machine || u.def.cls === 'gun' || (u.rider && typeof u.rider === 'object')) continue;
+    for (; V.more >= 1; V.more--) {
       const [c] = put(g, u.type, 1, u.x + (g.nextId % 3) - 1, u.y + (g.nextId % 2 ? 1 : -1)); if (!c) continue;
       for (const k in u) if (!OWN.has(k)) c[k] = k !== 'def' && u[k] && typeof u[k] === 'object' ? JSON.parse(JSON.stringify(u[k])) : u[k];
       if (c.post) { const p = { x: u.post.x + c.x - u.x, y: u.post.y + c.y - u.y }; c.post = far(u, u.post) < 3 ? { x: c.x, y: c.y } : g.map.passableAt(p.x, p.y) ? { ...c.post, ...p } : c.post; } // beside his comrade, also when that one is on his way to a far place: else he stands for ever where he came from

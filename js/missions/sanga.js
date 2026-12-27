@@ -110,7 +110,7 @@ export const khatoli = {
     if (T.caught && g.time > T.caught + 6) return done('won', 'victory');
   },
 
-  rings: (g) => { const S = mine(g, 0, 'sanga')[0]; return S && g.task.lost ? [{ x: S.x, y: S.y, r: SEEN }] : []; },
+  rings: (g) => { const S = mine(g, 0, 'sanga')[0]; const P = g.task.won && !g.task.caught && mine(g, 1).find((u) => u.lord); return [...(S && g.task.lost ? [{ x: S.x, y: S.y, r: SEEN }] : []), ...(P ? [{ x: P.x, y: P.y, r: 2, bad: true, name: 'The Lodi prince' }] : [])]; },
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'sanga')[0], I = mine(g, 1, 'ibrahimlodi')[0], out = [];
@@ -323,14 +323,15 @@ export const gagron = {
       const close = own.some((o) => far(o, u) < 9);
       if (u === M) { if (T.s === 'rest') continue; if (away) { if (far(u, T.post) > 2.5 && (!u.order || u.order.t !== 'move')) g.cmdMove([u], T.post.x, T.post.y, false); } else if (T.s === 'back' && (far(u, MAHMUD) > 6 || !close)) go(u, MAHMUD, 4, false); else if (close) hunt(g, [u]); else go(u, S, 5, true); continue; }
       if (T.s === 'rest') continue;
-      if (u.gujarat) { if (T.khan ? close && far(u, M) < 14 : close) hunt(g, [u]); else if (T.khan) go(u, M, 5, true); else if (g.time > T.t0 + 30) go(u, own.reduce((b, o) => (far(o, u) < far(b, u) ? o : b)), 3, true); continue; } // they wait a little, as their general wanted
+      const rides = T.khan && g.time > T.khan + 150; // nobody comes at them: they do not stand by the Sultan for ever
+      if (u.gujarat) { if (T.khan && !rides ? close && far(u, M) < 14 : close) hunt(g, [u]); else if (T.khan) go(u, rides ? S : M, 5, true); else if (g.time > T.t0 + 30) go(u, own.reduce((b, o) => (far(o, u) < far(b, u) ? o : b)), 3, true); continue; } // they wait a little, as their general wanted
       if (u.guard && !away && far(u, M) > 7 && !close) { go(u, M, 3, true); continue; }
       if (close) hunt(g, [u]); else if (u.guard && T.s === 'back') go(u, M, 4, true); else if (away && u.host) { u.fled = true; u.order = null; } else if (!u.line || g.time > T.t0 + 22) go(u, S, 4, true);
     }
     for (const u of mine(g, 1)) if (u.fled && u !== M) { if (u.y - O > 106 || far(u, spot(66, 112)) < 6) leave(g, u); else if (!u.order) g.cmdMove([u], O + 66, O + 110, false); }
   },
 
-  rings: (g) => { const M = mine(g, 1, 'mahmudkhalji')[0]; return g.task.s === 'alone' && M ? [{ x: M.x, y: M.y, r: RING }] : []; },
+  rings: (g) => { const M = mine(g, 1, 'mahmudkhalji')[0], T = g.task; if (T.s === 'alone') return M ? [{ x: M.x, y: M.y, r: RING }] : []; const men = T.s === 'back' && !T.pause || T.s === 'last' ? mine(g, 1).filter((u) => !u.fled && (T.s === 'last' ? u.guard : T.khan ? u.gujarat : u.host)) : []; return men.length ? [{ x: men.reduce((s, u) => s + u.x, 0) / men.length, y: men.reduce((s, u) => s + u.y, 0) / men.length, r: 5, bad: true }] : []; }, // where those stand whom the task names
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'sanga')[0], M = mine(g, 1, 'mahmudkhalji')[0], n = mine(g, 1).filter((u) => u.guard && !u.fled).length, out = [], fresh = Math.min(1, g.time / RESTED);
@@ -559,8 +560,15 @@ export const khanwa = {
     if (T.won && g.time > T.won + 7) return done('won', 'victory');
   },
 
+  rings(g) { // where to go next
+    const T = g.task; if (T.won) return [];
+    if (!T.wings.some((w) => w.broken)) return WINGS.map((q) => ({ x: q.at.x, y: q.at.y, r: 5, bad: true, name: `His ${q.name} wing` }));
+    const men = mine(g, 1).filter((u) => !u.fled && (T.guns ? u.gun : u.house)); return men.length ? [{ x: men.reduce((s, u) => s + u.x, 0) / men.length, y: men.reduce((s, u) => s + u.y, 0) / men.length, r: 6, bad: true, name: T.guns ? 'The guns' : 'Padshah Babur’s tents' }] : [];
+  },
+
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'sanga')[0], A = mine(g, 0, 'ajja')[0], out = [];
+    if (!T.won && T.guns) out.push(T.wings.some((w) => w.broken) ? 'Go round where the wing stood, and take the guns from behind' : 'Break one of his two wings. Do not ride at the guns from the front');
     T.wings.forEach((w, k) => out.push(w.broken ? `His ${WINGS[k].name} wing is broken` : `His ${WINGS[k].name} wing: ${w.left} ${w.left === 1 ? 'man' : 'men'}`)); if (T.tent) out.push({ text: T.won ? 'Padshah Babur’s household troops are beaten' : `Padshah Babur’s household troops: ${T.lines ? soldiers(g, 1).filter((u) => u.house).length : 'drawing up'}`, bad: !T.won });
     if (T.guns) out.push({ text: `Guns still firing: ${T.guns} of ${GUNS.length}${T.guns && T.wings.some((w) => w.broken) ? '. Take them from behind' : ''}`, bad: T.guns > 0 });
     if (T.struck) out.push({ text: `The army keeps heart for ${clock(T.left)}`, bad: T.left < 60 }, `Keep Raj Rana Ajja safe${health(A)}`); else out.push(`Keep Maharana Sanga safe${health(S)}`); return out;

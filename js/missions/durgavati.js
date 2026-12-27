@@ -236,7 +236,7 @@ export const narrai = {
     if (own.length < 6) return done('men', 'defeat');
   },
 
-  rings: (g) => (g.task.sign ? (g.task.rout ? [{ x: MOUTH.x, y: MOUTH.y, r: 5, name: 'Mouth of the gorge' }] : []) : [{ x: SIGN.x, y: SIGN.y, r: 4, name: 'Here the sign is given' }]),
+  rings: (g) => (g.task.sign ? (g.task.rout ? [{ x: MOUTH.x, y: MOUTH.y, r: 5, name: 'Mouth of the gorge' }] : ((l) => (l.length && !g.task.held ? [{ x: l.reduce((s, u) => s + u.x, 0) / l.length, y: l.reduce((s, u) => s + u.y, 0) / l.length, r: 6, bad: true }] : []))(mine(g, 1, 'mughalhorse').filter((u) => !u.fled && u.troop >= 0))) : [{ x: SIGN.x, y: SIGN.y, r: 4, name: 'Here the sign is given' }]),
 
   tasks(g) {
     const T = g.task, out = [], riders = mine(g, 1, 'mughalhorse').filter((u) => !u.fled && u.troop >= 0), left = Math.max(0, GUNS[g.difficulty] - g.time), R = mine(g, 0, 'durgavati')[0];

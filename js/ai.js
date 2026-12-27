@@ -60,6 +60,8 @@ export class AI {
   get soft() { return !this.g.mission && this.cfg.soft && this.g.time < this.cfg.soft.until && !this.target() ? this.cfg.soft : null; }
   // Single Player, Easy and Medium (tire in js/rivals.js): it no longer makes good what it loses, against a small kingdom from a certain time on, or once its hall has fallen (hall 2; until a quarter of an hour after `last`).
   get tired() { return !!this.cfg.tire && ((this.hall === 2 && this.g.time < this.cfg.last + 900) || (!this.final && this.g.time > this.cfg.tire && this.g.players[0].pop < 70 && this.g.players[0].pop > 9)); }
+  // Medium in Single Player: against a player whose kingdom has grown well (more than 40 people) it keeps so many more men in the first twenty minutes, and more of them come on a visit. A newcomer never notices.
+  answers(part) { return this.cfg.follow ? Math.max(0, Math.round((this.g.players[0].pop - 40) * part)) : 0; }
   get pack() { return !this.g.mission && this.cfg.pack && this.g.players[this.owner].age >= 3 ? this.cfg.pack : 0; }
   get long() { return !!this.g.rules && this.g.time > 2400; } // Single Player after forty minutes, on every level: it builds up the places that raise soldiers again, or thousands would lie unused beside one barracks and nobody would win
   get waveMost() { return this.great ? this.cfg.waveLate : this.cfg.waveMax; }
@@ -228,7 +230,7 @@ export class AI {
   train(blds, army, keep, p) {
     // The elephant lord has grown up without elephants: from the Kila Age on two of them may come above the number of people it keeps, or a small kingdom that is full would never have any.
     const herd = !this.g.mission && this.cfg.first === 'elephantpen' && !this.tired && this.g.players[this.owner].age >= BUILDINGS.elephantpen.age && army.filter((u) => u.def.cls === 'elephant').length < 2 ? 2 * UNITS.elephant.pop : 0, only = herd && p.pop >= this.people; // only: nobody but them
-    if (p.pop >= Math.min(p.popCap, this.people + herd) || army.length >= (this.soft ? this.soft.army : (this.target() ? this.waveMost : this.wave) + this.cfg.spare + (this.great && this.cfg.more || 0))) return;
+    if (p.pop >= Math.min(p.popCap, this.people + herd) || army.length >= (this.soft ? this.soft.army + this.answers(0.3) : (this.target() ? this.waveMost : this.wave) + this.cfg.spare + (this.great && this.cfg.more || 0))) return;
     if (this.cfg.follow && this.g.time < (this.nextMan || 0)) return;
     const g = this.g, seen = { inf: 0, archer: 0, cav: 0, chariot: 0, elephant: 0 };
     let all = 0;
@@ -241,6 +243,9 @@ export class AI {
     for (const b of blds) for (const q of b.queue) if (mix[q.type]) { have[q.type] = (have[q.type] || 0) + 1; total++; }
     const makers = blds.filter((b) => b.built && b.def.trains && b.type !== 'town' && !b.def.wharf), can = new Set(makers.flatMap((b) => g.trains(b)).filter((k) => UNITS[k].atk && UNITS[k].cls !== 'villager'));
     for (const k of can) if (mix[k] === undefined) mix[k] = this.worth(k, part); // a kind this list does not know yet
+    // What a character is known for comes first (kin in js/rivals.js: so many of them): it keeps room for them until they can be trained, and then trains nobody else as long as a handful guards the town.
+    const loved = this.cfg.kin && !g.mission ? [...can].filter((k) => this.cfg.likes[k] > 2) : null, ours = loved && army.filter((u) => this.cfg.likes[u.type] > 2).length + blds.reduce((q, b) => q + b.queue.filter((x) => this.cfg.likes[x.type] > 2).length, 0);
+    if (loved && !loved.length && this.soft && army.length >= 6 + this.answers(0.3)) return; const first = loved && loved.length && ours < this.cfg.kin && army.length >= 6 ? new Set(loved) : null;
     if (can.has('guardsman')) mix.swordsman = 0.3; // the better man for the same iron
     if (can.has('rajput')) mix.horseman = 0.4; // enough for raids
     if (can.has('cholaguard')) mix.spearman *= 0.4;
@@ -254,10 +259,10 @@ export class AI {
     const pays = (cost) => Object.keys(cost).every((r) => p.res[r] - (keep[r] || 0) >= cost[r]);
     // put money aside for the kind it lacks most, so that elephants and chariots are not crowded out by cheap spearmen
     const lack = [...can].sort((x, y) => short(y) - short(x))[0];
-    if (lack && total > 7 && !pays(UNITS[lack].cost)) { keep = { ...keep }; for (const r in UNITS[lack].cost) keep[r] = (keep[r] || 0) + UNITS[lack].cost[r]; }
+    if (!first && lack && total > 7 && !pays(UNITS[lack].cost)) { keep = { ...keep }; for (const r in UNITS[lack].cost) keep[r] = (keep[r] || 0) + UNITS[lack].cost[r]; }
     for (const b of makers) {
       if (b.queue.length >= 2) continue;
-      const best = g.trains(b).filter((k) => (!only || UNITS[k].cls === 'elephant') && pays(UNITS[k].cost)).sort((x, y) => short(y) - short(x))[0];
+      const best = g.trains(b).filter((k) => (!only || UNITS[k].cls === 'elephant') && (!first || first.has(k)) && pays(UNITS[k].cost)).sort((x, y) => short(y) - short(x))[0];
       // rather save for what is missing than take whatever is cheap
       if (best && (short(best) > -1 || p.res.food > 500)) {
         g.cmdTrain(b, best);
@@ -334,7 +339,7 @@ export class AI {
     if (this.attackers.size < Math.max(1, this.sent * 0.35) && (g.time > cfg.firstAttack || mark) && home.length >= need && g.time - this.lastAttack > (late ? 25 : cfg.rest || 60)) {
       this.lastAttack = g.time; this.phase = 'gather'; this.phaseT = g.time; this.sent = home.length; this.attackers.clear();
       if (!cfg.shy || g.ents.filter((e) => e.owner === this.foe && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.boat).length >= cfg.shy) this.wave = Math.min(this.waveMost, this.wave + cfg.waveGrow); // shy: js/rivals.js
-      const stay = visit ? Math.max(0, home.length - visit[2]) : final ? 0 : cfg.mercy && !mark ? home.length - need : mark || !cfg.nerve ? 0 : Math.max(0, Math.min(6, home.length - need)), go = [...home].sort((a, b) => a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
+      const stay = visit ? Math.max(0, home.length - visit[2] - this.answers(0.2)) : final ? 0 : cfg.mercy && !mark ? home.length - need : mark || !cfg.nerve ? 0 : Math.max(0, Math.min(6, home.length - need)), kin = (u) => (cfg.kin && cfg.likes[u.type] > 2 ? 0 : 1), go = [...home].sort((a, b) => kin(a) - kin(b) || a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
       this.sent = go.length; this.since = 0; this.razed = g.stats[me].razed; // since: when the first of them reached the town
       if (g.rules && this.foe0 && (visit || !this.warned)) { this.warned = true; g.events.push({ type: 'say', text: proper(`Soldiers of ${g.players[me].realm} are on the march to your town${sideOf(g, s.x, s.y) ? ` from the ${sideOf(g, s.x, s.y)}` : ''}. Keep spearmen near the hall.`), bad: true }); } // nobody is surprised at the first knock
       if (visit) this.visits = (this.visits || 0) + 1;

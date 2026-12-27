@@ -459,10 +459,16 @@ export const dewair = {
     if (!P || !A) { T.end = P ? 'prince' : 'fallen'; g.over = 'defeat'; } else if (T.hold && T.wave === TROOPS.length && (!soldiers(g, 1).some((u) => u.at === 4) || (g.time > T.hold && !foes.some((u) => u.at === 4 && !u.lastHit && g.time < T.hold + 60) && near(g, 0, spot(...POSTS[3]), 14).length))) g.over = 'victory';
   },
 
+  rings(g) { // the beacon to be reached next, and a rider who carries the warning
+    const T = g.task, q = T.posts.find((p) => !p.taken), b = q && g.byId.get(q.fire), r = soldiers(g, 1).find((u) => u.news);
+    return [...(b && !T.hold ? [{ x: b.x, y: b.y, r: 3, bad: true, name: 'Beacon' }] : []), ...(r ? [{ x: r.x, y: r.y, r: 2, bad: true, name: 'Rider' }] : [])];
+  },
+
   tasks(g) {
     const T = g.task, k = T.posts.findIndex((p) => !p.taken), p = T.posts[k], foes = soldiers(g, 1), rider = foes.some((u) => u.news), out = [{ text: `Posts taken: ${T.at} of 4`, bar: T.at / 4 }];
     if (T.hold) { out.length = 0; out.push({ text: `Hold the last post until evening: ${clock(Math.max(0, T.hold - g.time))}`, bar: 1 - (T.hold - g.time) / DUSK }, `Troops from the plain: ${T.wave} of ${TROOPS.length} have come`); }
     if (T.late && !T.hold) out.unshift({ text: `The whole valley is warned in ${clock(Math.max(0, (T.mark || 0) + IDLE - g.time))}`, bad: true });
+    if (p && !T.hold) out.unshift(`Take post ${k + 1}. Send riders to its beacon first`);
     if (rider) out.unshift('Catch the rider before he warns the next post');
     const lit = T.posts.findIndex((q, n) => !q.taken && q.light > 0 && !g.byId.get(q.fire).lit);
     if (lit >= 0) out.unshift({ text: `They are lighting the beacon of post ${lit + 1}`, bar: T.posts[lit].light / (LIGHT[g.difficulty] || 10), bad: true });
