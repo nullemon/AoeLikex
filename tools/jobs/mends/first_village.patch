@@ -1,0 +1,28 @@
+diff --git a/js/missions/village.js b/js/missions/village.js
+index 2ff3be5a..09d26d4e 100644
+--- a/js/missions/village.js
++++ b/js/missions/village.js
+@@ -124,10 +124,10 @@ function under(g, f, stamps) {
+   g.inBattle = true; g.time = real - off; shift(-off);
+   try { return f(); } finally { shift(off); g.time = real; g.inBattle = false; }
+ }
+-function begin(g, K, early) {
++function begin(g, K, early, blows) { // blows: your own men have attacked before the time was over
+   const V = g.task.village; if (V.t0 !== null) return;
+   for (const u of g.active) if (u.order && u.order.t === 'wait' && u.order.own) u.order = null;
+-  V.t0 = g.time; say(g, early ? 'The army is ready. The men stand to their arms.' : K.here || `${K.foe || 'The enemy'} is here. Every man to his place!`, !early);
++  V.t0 = g.time; say(g, early ? 'The army is ready. The men stand to their arms.' : (blows ? 'The first blows have fallen. ' : '') + (K.here || `${K.foe || 'The enemy'} is here. Every man to his place!`), !early);
+ }
+ function join(g, K) { // the people of the country come to whoever of the player's people is near
+   const folk = mine(g, 0, 'countryfolk'); if (!folk.length) return;
+@@ -164,8 +164,8 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+     join(g, K);
+     if (V.t0 === null) {
+       peace(g); const left = V.grace - g.time;
+-      if (left <= 0 || g.active.filter((u) => u.kind === 'unit' && u.type !== 'villager' && u.lastHit !== undefined && g.time - u.lastHit < 8 && !u.dead).length > 3 || lords(g).length < (V.lords ??= lords(g).length) || lords(g).some((u) => u.hp < u.maxHp * 0.6 && g.time - (u.lastHit ?? -99) < 8)) begin(g, K, false); // blows have fallen, or a leader is wounded: nobody waits any longer, and the battle's own rules look after him
+-      else { if (V.told < 1 && g.time > 2) { V.told = 1; const yard = Object.keys(out.raises || { barracks: 1 }).find((t) => t !== 'town' && t !== 'camp'), has = !yard || g.active.some((e) => e.kind === 'building' && e.owner === 0 && !e.fled && e.type === yard); say(g, `The villagers are at work. ${has ? '' : `Build a ${BUILDINGS[yard].name.toLowerCase()}. `}Train soldiers, and build houses for them.`); } if (V.told < 2 && left < 60) { V.told = 2; say(g, K.near || `${K.foe || 'The enemy'} is near. One minute more.`, true); } return; }
++      if (left <= 0 || g.active.filter((u) => u.kind === 'unit' && u.type !== 'villager' && u.lastHit !== undefined && g.time - u.lastHit < 8 && !u.dead).length > 3 || lords(g).length < (V.lords ??= lords(g).length) || lords(g).some((u) => u.hp < u.maxHp * 0.6 && g.time - (u.lastHit ?? -99) < 8)) begin(g, K, false, left > 0); // blows have fallen, or a leader is wounded: nobody waits any longer, and the battle's own rules look after him
++      else { if (V.told < 1 && g.time > 2) { V.told = 1; const yard = Object.keys(out.raises || { barracks: 1 }).find((t) => t !== 'town' && t !== 'camp'), has = !yard || g.active.some((e) => e.kind === 'building' && e.owner === 0 && !e.fled && e.type === yard); say(g, `The villagers are at work. ${has ? '' : `Build a ${BUILDINGS[yard].name.toLowerCase()}. `}Train soldiers, and build houses for them. Keep the army at home: the battle begins as soon as it attacks.`); } if (V.told < 2 && left < 60) { V.told = 2; say(g, K.near || `${K.foe || 'The enemy'} is near. One minute more.`, true); } return; }
+     }
+     const first = g.nextId; under(g, () => m.judge(g), true); g.recomputePopCap(0); /* some battles set the room every second */ swell(g, g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first), times(g, K)); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
+     const Q = own(g, K), gift = Q.gift ?? 0.7, came = soldiers(g, 0).filter((u) => u.id >= first && !u.def.hero && !u.def.unarmed && !(K.keep || []).includes(u.type)); // men the battle itself brings: fewer of them, the others have to be trained

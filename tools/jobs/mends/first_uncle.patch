@@ -1,0 +1,13 @@
+diff --git a/js/missions/pulakeshin_early.js b/js/missions/pulakeshin_early.js
+index dbc7f97f..31eaa3b6 100644
+--- a/js/missions/pulakeshin_early.js
++++ b/js/missions/pulakeshin_early.js
+@@ -105,7 +105,7 @@ export const uncle = {
+     const T = g.task, P = mine(g, 0, 'pulakeshin')[0], M = mine(g, 1, 'mangalesha')[0], n = T.fed.reduce((s, q) => s + q, 0), out = [];
+     if (T.lost > 0) out.push({ text: 'They are at the store!', bad: true });
+     if (T.march) out.push(`Beat King Mangalesha${health(M)}`);
+-    out.push({ text: `Villages fed: ${n} of ${VILLAGES.length}`, bar: n / VILLAGES.length }, `Loads in the store: ${T.loads}`, { text: `Grain in his camp: ${Math.ceil(T.his)}%`, bar: T.his / 100, bad: true });
++    out.push({ text: `Carts to the villages: ${n} of ${VILLAGES.length}`, bar: n / VILLAGES.length }, `Loads in the store: ${T.loads}`, { text: `Grain in his camp: ${Math.ceil(T.his)}%`, bar: T.his / 100, bad: true });
+     if (!T.march) out.push(`He marches in ${clock(Math.max(0, MARCH - g.time))}`);
+     out.push(`Keep Pulakeshin II safe${health(P)}`); return out;
+   },

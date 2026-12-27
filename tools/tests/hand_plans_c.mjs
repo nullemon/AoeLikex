@@ -30,6 +30,11 @@ export const PLAY = {
     if (mode === 'idle') return; const T = g.task, M = of(g), troop = (u) => (u.type === 'spearman' ? 0 : u.def.cls === 'archer' ? 2 : 1); M.at ||= [0, 0, 0];
     const drink = T.out && T.troop.every((q) => q.dry) && Math.min(...T.troop.map((q) => q.till)) - g.time > 26; if (drink && !M.gone) { M.gone = 1; for (let k = 0; k < 3; k++) M.at[k] = Math.min(3, M.at[k] + 1); } if (!drink) M.gone = 0;
     const foes = foesOf(g).filter((u) => !u.swift && !u.track);
+    if (mode === 'leader') { // as three, but Chandragupta Maurya goes with the bowmen and is never forgotten, and one rider fetches his teacher
+      const C = me.find((u) => u.type === 'chandragupta'), K = g.ents.find((u) => u.type === 'chanakya' && !u.dead), line = [...dish.ROADS[2].woods, dish.ROADS[2].end]; let r = null; me = me.filter((u) => u !== C);
+      if (K && T.lag >= 2 && !K.with) { r = me.filter((u) => u.def.cls === 'cav').sort((a, b) => far(a, K) - far(b, K))[0]; if (r) go(g, [r], K, false, 1); } if (r) me = me.filter((u) => u !== r); if (K && K.with && (!C || K.with !== C.id)) { const q = me.find((u) => u.id === K.with); if (q) { go(g, [q], line[M.at[2]], false, 2); me = me.filter((u) => u !== q); } }
+      if (C) go(g, [C], line[M.at[2]], false, 2);
+    }
     for (let k = 0; k < 3; k++) { const us = me.filter((u) => troop(u) === k), line = [...dish.ROADS[k].woods, dish.ROADS[k].end]; if (!us.length) continue; if (M.at[k] < 3 && g.time > 90 && foes.filter((u) => far(u, line[M.at[k]]) < 7).length > 3 && !(g.time < (M.fled ||= [])[k] + 20)) { M.at[k]++; M.fled[k] = g.time; } go(g, us, line[M.at[k]], false, M.at[k] === 3 ? 2 : 4.5); }
   },
   // seleucus: a troop is whoever stands together at a crossing. At first one after another goes to the emptiest crossing; when one or two crossings are named (by the ferrymen or by the goals), the

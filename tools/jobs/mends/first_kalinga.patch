@@ -1,0 +1,32 @@
+diff --git a/js/missions/ashoka.js b/js/missions/ashoka.js
+index 4d4adf25..90123b2a 100644
+--- a/js/missions/ashoka.js
++++ b/js/missions/ashoka.js
+@@ -1,5 +1,5 @@
+ // The campaign of Ashoka. Facts and sources: docs/eras.md and docs/campaigns.md.
+-import { O, put, raise, mend, mine, alive, hero, health } from './kit.js';
++import { O, put, raise, mend, mine, alive, hero, health, clock } from './kit.js';
+ import { rich } from './riches.js';
+ import country from '../lands/kalinga.js';
+ 
+@@ -119,6 +119,7 @@ export const kalinga = {
+     return [
+       `Bring down the Royal Hall of Kalinga${hall && hall.hp < hall.maxHp ? ` (${Math.ceil((hall.hp / hall.maxHp) * 100)}%)` : ''}`,
+       `Keep Samrat Ashoka safe${health(king)}`,
++      ...(g.time > 170 ? [`They come out against the camp in ${clock(Math.max(0, g.task.sallyAt - g.time))}`] : []),
+       `The dead on both sides: ${g.stats[0].lost + g.stats[1].lost}`,
+     ];
+   },
+diff --git a/js/nexttime.js b/js/nexttime.js
+index 80cd1069..1a9d6033 100644
+--- a/js/nexttime.js
++++ b/js/nexttime.js
+@@ -10,7 +10,7 @@ const TIPS = {
+   pataliputra: { king: stay('Chandragupta Maurya'), villages: 'leave ten men in every village that was won, before the army goes on to the next one.', men: 'train soldiers all the time, and do not go near the walls before all six villages are won.' },
+   seleucus: { king: stay('Samrat Chandragupta Maurya', 'the elephants'), bitter: 'only show the elephants at the crossing and let his men go back. Do not follow them: every dead man makes peace harder.', crossing: 'keep rested elephants at each of the three crossings. The goals say how many each one needs.' },
+   // Samrat Ashoka
+-  kalinga: { king: stay('Samrat Ashoka', 'the soldiers'), camp: 'leave soldiers at the Royal Hall in the camp. The men of Kalinga come out against it again and again.' },
++  kalinga: { king: 'leave ten soldiers beside Samrat Ashoka in the camp when the army marches. The men of Kalinga come out against it again and again.', camp: 'leave soldiers at the Royal Hall in the camp. The men of Kalinga come out against it again and again.' },
+   // Samrat Samudragupta
+   threekings: { king: stay('Samrat Samudragupta'), city: 'leave spearmen and archers at the western and the northern gate, and beat each king on his own road, before all three meet.' },
+   forestkings: { king: stay('Samrat Samudragupta'), hunger: (g) => (g.task.k.filter((s) => s === 2).length < 2 ? 'the grain ran out. Take the back path marked by the ring and right click on the king himself: every king who joins brings grain.' : 'the grain ran out. Go to the great king in the Long Valley sooner, as soon as two or three kings have joined.') },

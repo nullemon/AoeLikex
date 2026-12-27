@@ -1,0 +1,61 @@
+diff --git a/js/endpage.js b/js/endpage.js
+index 49fce10e..beabcb9d 100644
+--- a/js/endpage.js
++++ b/js/endpage.js
+@@ -73,7 +73,7 @@ export function statistics(app, g, reached) {
+   const names = g.mission ? g.mission.names || [] : [], A = account(g, PLAYERS.map((p, n) => names[n] || p.name)), sides = A.names.map((_, n) => n);
+   const best = (r) => (r.less || r.when ? -1 : (() => { const m = Math.max(...r.vals.map(Number)); return r.vals.filter((v) => +v === m).length === 1 ? r.vals.indexOf(m) : -1; })());
+   const cell = (name, pic, lines, title = '') => `<div class="cell"${title && ` title="${esc(title)}"`}><h4>${name}</h4><div>${pic}<p>${lines.map((v, n) => `<span style="color:${ink(n)}">${v}</span>`).join('')}</p></div></div>`;
+-  const who = (extra = '') => `<div class="who">${A.names.map((name, n) => `<span${name.length > 15 ? ' class="long"' : name.length > 10 ? ' class="mid"' : ''} style="color:${ink(n)}">${esc(name)}</span>`).join(extra)}</div>`;
++  const who = (extra = '') => `<div class="who">${A.names.map((name, n) => `<span${name.length > 14 ? ' class="long"' : name.length > 10 ? ' class="mid"' : ''} style="color:${ink(n)}">${esc(name)}</span>`).join(extra)}</div>`;
+   const row = (kind, cells) => (cells.length ? `<section class="row ${kind}" style="--cells:${cells.length}">${who()}${cells.join('')}</section>` : '');
+   const of = (name) => A.rows.find((r) => r.name === name), free = A.rows.filter((r) => r.less && !Object.entries(LOST).some(([k, v]) => v === r.name && of(k))); // a loss without a line to stand in gets a place of its own
+   const sums = (keys) => A.rows.filter((r) => (r.less ? free.includes(r) && keys.includes(r.pic === 'gone' ? 'raised' : 'people') : keys.includes(r.pic))).map((r) => { const b = best(r), gone = of(LOST[r.name]); return cell(r.name, sign(r.pic.replace('g:', '')), r.vals.map((v, n) => (r.when ? `${esc(v).replace(' Age', '')}<small>${r.when[n]}</small>` : `${n === b ? `<b>${many(v)}</b>` : many(v)}${gone && +gone.vals[n] ? `<small>${many(gone.vals[n])} lost</small>` : ''}`))); });
+diff --git a/js/missions/kit.js b/js/missions/kit.js
+index 0125a577..2a161f93 100644
+--- a/js/missions/kit.js
++++ b/js/missions/kit.js
+@@ -98,7 +98,8 @@ export function guard(g, units, reach = 9) {
+ }
+ 
+ // Off the field without a count of the dead: they withdrew, ran off or went home.
+-export const leave = (g, u) => { u.dead = true; g.players[u.owner].pop -= u.def.pop; };
++const went = (g, u) => { const l = u.owner === 0 && (g.task.leaders || []).find((q) => q.id === u.id); if (l && !l.out) l.away = 1; }; // the page of statistics must not say of somebody who came home that they were carried away
++export const leave = (g, u) => { went(g, u); u.dead = true; g.players[u.owner].pop -= u.def.pop; };
+ 
+ // ---------------------------------------------------------------- goals
+ // HOLD OUT for secs seconds. With a spot the clock runs only while your men stand within r of it, and the place is lost when the enemy has had it alone for grace seconds.
+@@ -142,7 +143,7 @@ export function taken(g, key, f, { by = 0, secs = 10 } = {}) {
+ // RETREAT IN ORDER: whoever of your soldiers comes within r of the way out leaves the field and is safe. need: how many must get away. who: types that must be among them.
+ export function retreat(g, key, { to, r = 4, need = 1, who = [] }) {
+   const T = note(g, key, { safe: 0, names: [] });
+-  for (const u of soldiers(g, 0)) if (far(u, to) < r) { u.dead = true; g.players[0].pop -= u.def.pop; T.safe++; if (u.def.hero) T.names.push(u.type); }
++  for (const u of soldiers(g, 0)) if (far(u, to) < r) { leave(g, u); T.safe++; if (u.def.hero) T.names.push(u.type); }
+   const left = soldiers(g, 0), all = who.every((w) => T.names.includes(w));
+   return { safe: T.safe, left: left.length, done: T.safe >= need && all, lost: T.safe + left.length < need || who.some((w) => !T.names.includes(w) && !left.some((u) => u.type === w)) };
+ }
+diff --git a/js/startmenu.js b/js/startmenu.js
+index 106fa294..a8831999 100644
+--- a/js/startmenu.js
++++ b/js/startmenu.js
+@@ -64,6 +64,6 @@ export const title = {
+   ready: () => set ||= Promise.all([sheet, view.ready(), document.fonts?.load("25px 'Bharat Title'").catch(() => {})]).then(() => { hang(); host.classList.add('there'); }),
+   begin: () => title.ready().then(() => {
+     const { app } = globalThis; on = true; menu.inert = false; hang(); view.begin(); if (app && !app.game && !app.music.want && app.audio.ctx?.state === 'running') app.music.play('title'); // before the first touch js/main.js waits for it
+-    if (app && !app.game && app.play && !came && matchMedia('(min-width: 901px) and (min-height: 521px)').matches) { const { campaign } = find(app.play), id = (won(app.play) && following(app.play)?.id) || app.play; map().then((m) => m.open(campaign, id)).catch(() => {}); } came = true; // back from a battle: the map, where the next one appears
++    if (app && !app.game && app.play && !came && matchMedia('(min-width: 901px) and (min-height: 521px)').matches) { const { campaign } = find(app.play), id = (won(app.play) && following(app.play)?.id) || app.play; map().then((m) => (won(app.play) && winsOf(campaign) === campaign.chapters.length ? m.open() : m.open(campaign, id))).catch(() => {}); } came = true; // back from a battle: the map, where the next one appears; after the last one all the legends
+   }),
+ };
+diff --git a/js/tally.js b/js/tally.js
+index 08183d37..224d7774 100644
+--- a/js/tally.js
++++ b/js/tally.js
+@@ -37,7 +37,7 @@ export function gone(g, e, by = -1) {
+ export function count(g, last) {
+   const T = g.tally; if (!T) return;
+   const men = T.sides.map(() => 0), folk = T.sides.map(() => 0), sum_ = T.sides.map(() => 0), mark = g.time >= T.next || last;
+-  const see = (u) => { if (u.owner < 0 || u.dead || !T.sides[u.owner]) return; if (soldier(u)) { if (!u.fled) { men[u.owner]++; if (mark) sum_[u.owner] += might(u); } } else if (u.def.cls === 'villager' && !u.def.goods) folk[u.owner]++; }; // goods: a palanquin is no villager
++  const see = (u) => { if (u.owner < 0 || u.dead || !T.sides[u.owner]) return; if (soldier(u)) { if (!u.fled) { men[u.owner]++; if (mark) sum_[u.owner] += might(u); } } else if (u.def.cls === 'villager' && !u.def.goods && !u.def.hero) folk[u.owner]++; }; // goods: a palanquin is no villager, and neither is Chanakya
+   for (const e of g.active) if (e.kind === 'unit') see(e); else if (e.guests) for (const u of e.guests) see(u);
+   T.sides.forEach((s, n) => { s.army = Math.max(s.army, men[n]); s.folk = Math.max(s.folk, folk[n]); s.most = Math.max(s.most, men[n] + folk[n]); });
+   if (!mark) return;
