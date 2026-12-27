@@ -163,3 +163,5 @@ Full 20 minutes on the state before, 10 battles, slow hand: 19 of 20 with the ev
 - Easy at The Stone was played before the help above.
 
 Played again on Version 75 with the patch: The Stone, slow hand, full time, 8 of 8 (no orders 0 of 1); early attack 3 of 8, as before; Chittor, Kumbhalgarh and Seleucus, slow hand, 1 of 1 each. The other numbers of this round come from the state before, 33ec1575 with camps17 and village_life.
+
+**Ahmednagar, Prince Murad** (`murad.patch`, on Version 75, before or after early_stone): the slow hand won 2 of 4 on Medium; once peace was offered eight seconds after the armies of the three kingdoms had come. On Medium and Easy a storm now counts for more, the armies come 80 and 110 seconds later, fewer fresh men come into the gap, and the prince's men are sturdier. Medium, slow hand, 8 of 8; Easy 3 of 3; no orders 0 of 3; Hard unchanged, 3 of 3.
