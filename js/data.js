@@ -77,6 +77,12 @@ export const UNITS = {
     brief: 'Stops horses and elephants. Fears swords.',
     desc: 'Patti, a foot soldier. Cheap. Strong against horses, chariots and elephants, weak against swords and arrows.',
   },
+  robber: { // only in First Steps (js/missions/firststeps.js): runs away before he is badly hurt
+    name: 'Robber', art: 'spearman', hp: 40, atk: 1, range: 0.6, cooldown: 1.8, speed: 2.6, los: 5, pop: 1, flees: 0.4,
+    cls: 'inf', cost: { food: 40 }, time: 13, radius: 0.28, space: 0.42,
+    brief: 'Runs away when beaten.',
+    desc: 'One of a few robbers who sit in an old camp. Runs away when beaten.',
+  },
   swordsman: {
     name: 'Swordsman', age: 2, was: 1, hp: 70, atk: 9, armor: 1, range: 0.5, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
     cls: 'inf', cost: { food: 50, iron: 25 }, time: 15, radius: 0.28, space: 0.42,

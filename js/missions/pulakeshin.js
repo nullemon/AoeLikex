@@ -132,7 +132,7 @@ const VATAPI = [
 ];
 const WALLS = [[22, 49, 28, 49], [37, 49, 43, 49], [29, 22, 30, 22], [33, 22, 34, 22], [26, 28, 26, 31], [27, 31, 31, 31], [49, 39, 50, 39], [53, 39, 54, 39], [46, 29, 53, 29]]; // the town wall towards the plain; on each hill a run of wall along the edge, and one with a gap across the way up from behind
 const ROCKS = [[24, 22, 28, 22], [35, 22, 39, 22], [23, 31, 28, 31], [44, 29, 58, 29], [43, 39, 58, 39]]; // from there the walls run on over the bare rock, where nobody can walk
-export const DUSK = 420, NIGHT = { easy: 230, standard: 210, hard: 150 }, GRACE = 16, STREETS = 26, FIRESEES = { easy: 7, standard: 7, hard: 8 }, GUARDS = { easy: 8, standard: 10, hard: 26 }; // GUARDS: how many come when the men at a fire have seen somebody
+export const DUSK = 420, NIGHT = { easy: 230, standard: 210, hard: 150 }, GRACE = 16, STREETS = 26, FIRESEES = { easy: 7, standard: 7, hard: 6 }, GUARDS = { easy: 8, standard: 10, hard: 26 }; // GUARDS: how many come when the men at a fire have seen somebody
 // By day. to: 0 the northern hill, 1 the southern hill, 2 the town
 const BLOWS = [
   { t: 46, send: [[2, { spearman: 10, archer: 5 }]], say: 'The first Pallavas come up the road to the town.' },

@@ -92,7 +92,7 @@ export const kalinga = {
     this.stands(g, T, hall, say);
 
     // new men for the city, from each building that still stands
-    if (g.time > T.raiseAt && T.stand === undefined) { // once the streets are fought for, those who can still fight are in the three stands
+    if (g.time > T.raiseAt && (T.stand === undefined || g.time > Math.max(T.fought || 0, T.standAt || 0) + 540)) { // once the streets are fought for, those who can still fight are in the three stands; but whoever does not come back for nine minutes finds new men on the way against his camp
       T.raiseAt = g.time + 30 / hard;
       if (garrison.length < 30 * hard + 6 * Math.max(0, T.sallies - 6)) for (const b of g.ents.filter((e) => !e.dead && e.owner === 1 && MUSTER[e.type])) {
         const kinds = MUSTER[b.type];
@@ -103,7 +103,8 @@ export const kalinga = {
       T.raised++;
     }
     // a sally against the camp
-    if (T.stand !== undefined && mine(g, 0).some((u) => u.type !== 'villager' && into(u))) T.sallyAt = Math.max(T.sallyAt, g.time + 60); // nobody leaves the city while there is fighting in its streets
+    if (g.ents.some((u) => u.kind === 'unit' && !u.dead && u.type !== 'villager' && u.lastHit && g.time - u.lastHit < 3 && into(u))) T.fought = g.time; // when the streets were last fought in
+    if (T.stand !== undefined && g.time < (T.fought || 0) + 120 && mine(g, 0).some((u) => u.type !== 'villager' && into(u))) T.sallyAt = Math.max(T.sallyAt, g.time + 60); // nobody leaves the city while there is fighting in its streets
     if (g.time > T.sallyAt && camp) {
       T.sallyAt = g.time + (SALLY[g.difficulty] || 200); T.sallies++;
       const go = garrison.filter((u) => u.post && u.stand === undefined && !u.def.hero && (!u.order || u.order.t === 'move')).sort((a, b) => b.id - a.id).slice(0, Math.round((5 + 2 * Math.min(3, T.sallies) + 5 * Math.max(0, T.sallies - 6)) * Math.min(1, hard)));
@@ -154,6 +155,7 @@ export const kalinga = {
       T.whole = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled).length; tell(g, S.say, true, at); return;
     }
     const last = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled), left = last.length; T.left = left;
+    if (g.time > Math.max(T.fought || 0, T.standAt || 0) + 80) { const near = own.filter((u) => into(u)); if (near.length) { if (T.goes !== T.stand) { T.goes = T.stand; tell(g, 'They have waited long enough. The people of the city come out against your army!', true, at); } for (const u of last) if (!(u.order && u.order.t === 'attack')) { const v = near.reduce((a, b) => (Math.hypot(a.x - u.x, a.y - u.y) < Math.hypot(b.x - u.x, b.y - u.y) ? a : b)); u.post = { x: v.x, y: v.y }; g.cmdMove([u], v.x, v.y, true); } } } // an army that only stands in the city is attacked: the battle does not stay open
     if (left <= 3) { const near = own.filter((u) => into(u)); for (const u of last) if (near.length && !(u.order && u.order.t === 'attack')) { const v = near.reduce((a, b) => (Math.hypot(a.x - u.x, a.y - u.y) < Math.hypot(b.x - u.x, b.y - u.y) ? a : b)); u.post = { x: v.x, y: v.y }; g.cmdMove([u], v.x, v.y, true); } } // the last ones do not hide: nobody has to look for them
     if (!T.more && left <= T.whole * 0.4) { T.more = 1; come(S.more, T.doors, true); T.left = mine(g, 1).filter((u) => u.stand === T.stand && !u.fled).length; T.whole = T.left; tell(g, S.next, true, at); return; }
     if (T.more && left === 0) {

@@ -123,6 +123,7 @@ export const MISSIONS = {};
 // Fetches the battles of the campaign this one belongs to. The game itself (js/game.js) needs them to be here before it begins.
 export async function summon(id) {
   if (MISSIONS[id]) return MISSIONS[id];
+  if (id === 'firststeps') return (MISSIONS[id] = (await import('./missions/firststeps.js')).firststeps); // the lesson, which stands in no campaign
   const at = find(id);
   if (!at) throw new Error(`there is no battle called ${id}`);
   if (globalThis.freshScript) await globalThis.freshScript(new URL(`./missions/${at.campaign.id}.js`, import.meta.url).href).catch(() => {}); // never an outdated copy: index.html

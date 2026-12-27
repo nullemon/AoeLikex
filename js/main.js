@@ -36,6 +36,7 @@ import { rankOf } from './missions/kit.js';
 import { pausePanel, front } from './pause.js';
 import { freeze, thaw, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
 import { howto } from './howto.js';
+import { FirstSteps } from './firststeps.js';
 
 const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
 const STEP = 1 / 30;
@@ -315,6 +316,7 @@ const app = {
     }
   },
   finish() {
+    if (this.game.mission?.lesson) { this.first.finish(this.game); return; } // First Steps: a page of its own, js/firststeps.js
     const g = this.game, won = g.over === 'victory';
     const many = g.sides > 2, us = PLAYERS[0].name, them = many ? listOf((won ? g.against[0] : g.against[0].filter((o) => !g.fallen[o])).map((o) => PLAYERS[o].name)) : PLAYERS[1].name, real = g.map.land.open;
     const stands = (o) => g.ents.some((e) => e.kind === 'building' && e.owner === o && !e.dead && !e.def.walkable && !e.def.passive && !e.def.lowly);
@@ -366,7 +368,7 @@ const app = {
     }
     if (!this.paused && g.over && !this.ended) { this.ended = true; this.finish(); } // outside: a button of the battle may end it between two steps
     this.input.update(dt);
-    this.ui.update(dt); this.leaders.update(g, dt); this.tidings.rest(this);
+    this.ui.update(dt); this.leaders.update(g, dt); this.tidings.rest(this); this.first.watch(g);
     this.renderer.draw(g, this.view, this.paused ? 1 : this.acc / STEP, dt);
   },
 };
@@ -417,7 +419,7 @@ for (const b of document.querySelectorAll('[data-age]')) { // open match: the ag
 const begin = (saved) => {
   app.story.untell(); app.cover(true); // the voice of the sheet stops, and the sheet is gone at once
   const battle = saved && saved.text ? saved.mission : app.play;
-  if (battle && !app.sprites.mustered) { // whoever may come into it is brought from the server
+  if (battle && battle !== 'firststeps' && !app.sprites.mustered) { // whoever may come into it is brought from the server
     $('btn-start').textContent = 'Calling the army\u2026';
     app.sprites.muster().then(() => { $('btn-start').textContent = plateWord(); begin(saved); });
     return;
@@ -434,6 +436,7 @@ const begin = (saved) => {
   const go = () => { if (app.laying !== mine) return; app.laying = null; try { lay(saved); } catch (e) { app.cover(false); throw e; } };
   requestAnimationFrame(() => setTimeout(go)); setTimeout(go, 400); // the second for a page nobody looks at
 };
+app.first = new FirstSteps(app, () => begin());
 const lay = (saved) => {
   const before = app.game;
   try { app.start(saved && saved.text ? saved : null); app.ended = false; } catch (e) {

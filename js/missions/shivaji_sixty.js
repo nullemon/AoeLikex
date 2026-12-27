@@ -44,7 +44,7 @@ export const panhala1673 = {
     for (const u of station(put(g, 'spearman', 1, INSIDE.x + 1, INSIDE.y + 1, many(g, 4), 4))) u.is = 'watch';
     for (const u of station([...put(g, 'killedar', 1, HALL.x + 2, HALL.y + 2), ...put(g, 'guardsman', 1, HALL.x + 2, HALL.y + 3, many(g, 6), 4)])) u.is = 'house';
     put(g, 'kondaji', 0, FOOT.x, FOOT.y); for (const u of put(g, 'trumpeter', 0, FOOT.x, FOOT.y + 1, 4, 4)) u.horn = u.single = 1; put(g, 'mavala', 0, FOOT.x, FOOT.y + 2, 16, 5);
-    for (const u of soldiers(g, 0)) { u.maxHp = Math.round(u.maxHp * ({ easy: 1.35, hard: 1.2 }[g.difficulty] || 1)); u.hp = u.maxHp; } // sixty chosen men: on Easy and Hard they hold out longer
+    for (const u of soldiers(g, 0)) { u.maxHp = Math.round(u.maxHp * ({ easy: 1.35, standard: 1.25, hard: 1.35 }[g.difficulty] || 1)); u.hp = u.maxHp; } // sixty chosen men: they hold out longer than other men
     g.task.n = soldiers(g, 1).length; mapped(g); hillstone(g); homes(g, [['storehouse', 40, 49], ['cistern', 54, 67], ['house', 60, 47], ['house', 66, 55]], 1);
   },
   sounds: ['tutari'],
@@ -95,7 +95,7 @@ export const panhala1673 = {
       else if (u.is === 'sleeps') { if (T.alarm && foes.some((v) => v.lastHit && g.time - v.lastHit < 2 && far(u, v) < (T.n ? 11 : 60))) { u.is = 'wakes'; u.wake = g.time + 3 + (u.id * 37) % 7; } else still(u); } // steel is heard far in the night
       else if (u.is === 'wakes') { if (g.time > u.wake) { u.is = 'hunts'; u.order = null; } else still(u); }
       else if (u.is === 'runs') { u.scanT = 3; if (far(u, INSIDE) < 5) { u.is = 'gate'; u.order = null; } else go(g, [u], { x: INSIDE.x + (u.id % 7) - 3, y: INSIDE.y + (u.id % 3) }); }
-      else if (u.is === 'gate') { still(u); if (quiet > COUNT[g.difficulty]) { u.is = 'hunts'; u.fled = false; u.ready = 0; u.order = null; once('count', 'Somebody at the gate has counted us! They are coming back. Sound the trumpets again.', true); } }
+      else if (u.is === 'gate') { still(u); if (quiet > COUNT[g.difficulty] + (u.id % 4) * ({ easy: 24, standard: 24 }[g.difficulty] || 14)) { /* not all in the same second: first the boldest */ u.is = 'hunts'; u.fled = false; u.ready = 0; u.order = null; once('count', 'Somebody at the gate has counted us! They are coming back. Sound the trumpets again.', true); } }
       else if (u.is === 'out') { T.open ||= g.time; u.scanT = 3; if (far(u, OUT) < 3.5) leave(g, u); else go(g, [u], OUT); }
       else if (u.is === 'house') { if (!T.hall || g.time < T.hall) still(u); else { if (K) once('house', 'The commander has come out with his sword drawn. Send Kondaji Farzand’s swordsmen against him and his guard: trumpeters cannot fight.', true, K); hunt(g, [u], A.up ? A : null, 40); } }
     }

@@ -63,12 +63,13 @@ export const ranthambore = {
 
   judge(g) {
     const T = g.task, H = hero(g, 'hammira', 'Hammir Dev Chauhan'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
-    const own = soldiers(g, 0), out = own.filter((u) => !within(u)), gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && !b.dead);
+    const own = soldiers(g, 0), out = own.filter((u) => !within(u)), gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && b.owner === 0 && !b.dead);
     for (const u of own) if (!u.torch && u.order && !u.order.auto && (u.order.t === 'move' || u.order.t === 'attack')) u.torch = 1; // the sally is the player's deed: only a man whom he has sent takes a torch; who merely defends himself has none
     heal(g, own, soldiers(g, 1), dt);
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'Their machines come one by one, fast in the valley and slowly on the steep path. Meet them on the path.'); ping(g, WAY[5]); }
 
     // the machines. s: 0 not yet, 1 on the way, 2 in its place before the gate, 3 at the bend, 4 burning, 5 burnt out
+    for (const u of mine(g, 1)) if (u.machine && u.id !== T.mach[u.mach]?.id) leave(g, u); // there are three machines: a copy made where the enemy gets more men would only stand in the path and bar it
     T.mach.forEach((m, k) => {
       if (!m.s && g.time > START[k]) {
         m.s = 1; const M = put(g, 'stonethrower', 1, O + 73, O + 74)[0]; M.mach = k; M.machine = M.firm = 1; m.id = M.id; m.leg = 1;
@@ -130,7 +131,7 @@ export const ranthambore = {
   rings: (g) => g.task.mach.filter((m) => m.s && m.s < 4 && m.fire > 0).map((m) => g.byId.get(m.id)).filter(Boolean).map((M) => ({ x: M.x, y: M.y, r: QUIET })),
 
   tasks(g) {
-    const T = g.task, out = [`Burn three stone throwers: ${T.burnt || 0} of 3`], hall = g.ents.find((b) => b.type === 'town' && !b.dead), gate = g.ents.find((b) => b.gate && !b.dead);
+    const T = g.task, out = [`Burn three stone throwers: ${T.burnt || 0} of 3`], hall = g.ents.find((b) => b.type === 'town' && b.owner === 0 && !b.dead), gate = g.ents.find((b) => b.gate && !b.dead);
     T.mach.forEach((m, k) => { const name = ['The first', 'The second', 'The third'][k], M = m.id && g.byId.get(m.id); if (m.s && m.s < 4 && M) out.push(m.fire > 0.5 ? `${name} catches fire: ${Math.round((m.fire / FIRE) * 100)}%` : { text: `${name} ${m.s === 3 ? 'throws stones at the hall' : m.s === 2 ? (gate ? 'throws stones at the gate' : 'moves to the bend') : m.leg > 3 ? 'climbs the steep path' : 'is in the valley'}`, bad: m.s > 1 || m.leg > 3 }); });
     if (T.mach.some((m) => m.s && m.s < 4) && !soldiers(g, 0).some((u) => u.torch)) out.push({ text: 'Nobody has a torch: send men out', bad: true });
     if (T.ride) out.push({ text: 'Their horsemen are out', bad: true });
@@ -468,7 +469,7 @@ export const lastgate = {
 
   judge(g) {
     const T = g.task, H = hero(g, 'hammira', 'Hammir Dev Chauhan'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g); const M = mine(g, 0, 'muhammadshah')[0];
-    const own = soldiers(g, 0), arms = own.filter((u) => !u.mine), out = arms.filter((u) => !within4(u)), all = mine(g, 1), foes = soldiers(g, 1), gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && !b.dead), last = T.burnt >= 3, rain = T.rainAt && g.time >= T.rainAt;
+    const own = soldiers(g, 0), arms = own.filter((u) => !u.mine), out = arms.filter((u) => !within4(u)), all = mine(g, 1), foes = soldiers(g, 1), gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && b.owner === 0 && !b.dead), last = T.burnt >= 3, rain = T.rainAt && g.time >= T.rainAt;
     if (T.grain > 0) heal(g, arms, foes, dt, within4); else for (const u of arms) if (!u.def.hero && u.hp > u.maxHp * 0.4) u.hp -= u.maxHp * 0.0022 * dt; // hunger
     for (const u of own) if (u.mine) { if (u.def !== own3()) u.def = own3(); u.x = u.post.x; u.y = u.post.y; } // the crowd does not push it away
     if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'The ramp grows towards the western tower. Slow it with stones. When it is near, send men there to burn it.'); ping(g, TOP); }
@@ -541,7 +542,7 @@ export const lastgate = {
   },
 
   tasks(g) {
-    const T = g.task, gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && !b.dead), out = [];
+    const T = g.task, gate = g.ents.find((b) => b.gate && !b.dead), hall = g.ents.find((b) => b.type === 'town' && b.owner === 0 && !b.dead), out = [];
     out.push(T.blaze ? 'The ramp burns' : T.ramp >= NEAR ? { text: T.fire > 0 ? `They set the ramp on fire: ${Math.round((T.fire / LIT) * 100)}%` : `${MEN} men to the western tower: burn the ramp!`, bad: true } : `The ramp: ${Math.round(T.ramp)}%`);
     out.push(T.rainAt ? (T.wet ? 'The great rains have come' : `Hold until the great rains: ${clock(T.rainAt - g.time)}`) : `Destroy the ramp three times: ${T.burnt} of 3`);
     if (T.mine) out.push({ text: `3 men with oil above the tunnel: ${Math.ceil(T.mine + 48 - g.time)}`, bad: true });

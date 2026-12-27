@@ -602,7 +602,7 @@ export class UI {
 
 // ---------------------------------------------------------------- the places to save
 // What a saved game is, in plain words. s: look() of js/save.js
-export const titleOf = (s) => (s.mission ? find(s.mission)?.chapter.title || 'A battle' : s.place === 'own' ? 'Own map' : (LINES[(s.place || '').replace('~', '')] || LINES.ganges).split(':')[0]);
+export const titleOf = (s) => (s.mission ? find(s.mission)?.chapter.title || (s.mission === 'firststeps' ? 'First steps' : 'A battle') : s.place === 'own' ? 'Own map' : (LINES[(s.place || '').replace('~', '')] || LINES.ganges).split(':')[0]);
 const OWN = Object.fromEntries(AUTOS.map((slot) => [slot, slot === 'auto' ? 'Last game' : 'Kept'])); // written by the game itself
 const played = (t) => { const m = Math.floor(t / 60), h = Math.floor(m / 60), many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; return m < 1 ? 'just begun' : [h && many(h, 'hour'), m % 60 && many(m % 60, 'minute')].filter(Boolean).join(' ') + ' played'; };
 const dayOf = (at) => {
@@ -619,7 +619,7 @@ export function savesPanel(app, { freeze, open, close }) {
   const show = (text) => {
     const top = list.scrollTop, own = AUTOS.map((slot) => [slot, look(slot)]).filter(([slot, s]) => s || slot === 'auto').sort((x, y) => (y[1]?.at || 1e15) - (x[1]?.at || 1e15)), all = [...own, ...PLACES.map((slot) => [slot, look(slot)])], mine = all.find(([slot]) => slot === at)?.[1]; // those the game keeps by itself first, the newest on top
     list.innerHTML = all.map(([slot, s]) => `<button class="battle" type="button" data-slot="${slot}" aria-pressed="${slot === at}"><span><b>${label(slot)}: ${!s ? 'empty' : s.fits ? esc(titleOf(s)) : 'an older game'}</b>` +
-      (!s ? (slot === 'auto' ? 'The game saves here by itself every minute' : '') : !s.fits ? 'This version of the game cannot open it' : `${s.mission ? esc(find(s.mission)?.campaign.legend || 'Battle') : 'Single Player'}, ${LEVEL_NAME[s.level] ? LEVEL_NAME[s.level] + ', ' : ''}${(AGES[s.age] || AGES[1]).name}, ${played(s.time)}<em>${dayOf(s.at)}</em>`) + '</span></button>').join('');
+      (!s ? (slot === 'auto' ? 'The game saves here by itself every minute' : '') : !s.fits ? 'This version of the game cannot open it' : `${s.mission ? esc(find(s.mission)?.campaign.legend || (s.mission === 'firststeps' ? 'A lesson' : 'Battle')) : 'Single Player'}, ${LEVEL_NAME[s.level] ? LEVEL_NAME[s.level] + ', ' : ''}${(AGES[s.age] || AGES[1]).name}, ${played(s.time)}<em>${dayOf(s.at)}</em>`) + '</span></button>').join('');
     list.scrollTop = top;
     note.textContent = ask ? ask.text : text || usual();
     for (const k of ['keep', 'open', 'drop']) b[k].hidden = !!ask || (k === 'keep' && !app.game);

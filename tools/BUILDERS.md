@@ -34,3 +34,14 @@ So: in a battle that history lost, the game gives the player a goal that CAN be 
 ## Named people: in the battle and in the true story (owner, 26 December 2026)
 - **During a battle** (goals, messages, cards, defeat sheet) nobody with a name is killed: they are wounded, badly wounded, saved or carried away. If the main character is badly wounded, the battle is lost.
 - **In the true story afterwards** the truth is told: whoever died in history is told as having died, plainly and with respect. Where historians differ, say what most think and what others think. Never invent a second opinion.
+
+## Every battle grows out of a village (owner, 27 December 2026)
+- It starts with a village: hall, mill, 6 to 7 villagers near food, wood, stone and gold. A countdown stands at the top until the enemy comes. A battle lasts 15 to 40 minutes, on land of 52,000 tiles or more. The ways between are not empty.
+- The enemy has a camp with a main house, stores and workers, and lives from them. The battle is won by its own goal, by the enemy's leader, or by taking the camp: then the enemy gives up. Taking the camp is a real fight.
+- Doing nothing never wins. A slow newcomer wins Standard within three tries; a good player wins on every level. Every battle ends.
+- Right click on an own house: go inside, the leader too. When a house falls, everybody comes out alive.
+- Rain never at the start. Trees and lakes stand still. No dust from cut trees. Everything smooth on a plain laptop comes before every new thing.
+- Soldiers come from the house that fits them, no house for one legend; ages open houses, soldiers and studies one after the other (elephants from Kila); every button shows its price. A campaign battle keeps the soldiers it had.
+- Left button chooses and draws the box, right button gives orders. The land moves at the edge of the screen, with the arrow keys, the small map, or the right button held.
+- The conch of the alarm is calculated (`tools/sound/conch.py`) and stays as it is. There is no page of licences in the game; where the land comes from stands in `docs/licences.md`.
+- `<p id="version">` in `index.html` is counted up at every release.

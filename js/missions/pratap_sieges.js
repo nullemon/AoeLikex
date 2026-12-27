@@ -300,7 +300,7 @@ const isFruit = (x, y) => GLADES.some(({ at: [a, b] }) => FRUIT.some(([i, j]) =>
 const COLUMN = [['rajput', 2], ['mughalhorse', 2], ['matchlockman', 2]], SWEEP = [2, 4, 5], OUT = spot(...forest.marks.Out);
 
 // When both towns are free the soldiers of the smaller posts come once more. That he took back Mohi, Mandal and dozens of small posts is told; that their men gathered before Udaipur is ours.
-const RALLY = [[{ mughalhorse: 5, swordsman: 6 }, 'The soldiers of the small posts have gathered on the plain. They want Udaipur back. Meet them before the town!'], [{ swordsman: 7, spearman: 5, matchlockman: 3 }, 'The men from Mohi and Mandal come behind them, on foot. These are the last!']], RALLIES = { easy: 0.8, standard: 1, hard: 0.95 }, RESTS = 28;
+const RALLY = [[{ mughalhorse: 5, swordsman: 6 }, 'The soldiers of the small posts have gathered on the plain. They want Udaipur back. Meet them before the town!'], [{ swordsman: 7, spearman: 5, matchlockman: 3 }, 'The men from Mohi and Mandal come behind them, on foot. These are the last!']], RALLIES = { easy: 0.8, standard: 1, hard: 0.95 }, RESTS = 28, WAITS = 170; // WAITS: seconds until the soldiers of a town that nobody attacks come out themselves
 
 export const lasthunt = {
   names: NAMES, flags: FLAGS, weather: 'haze', nobuild: true,
@@ -384,8 +384,10 @@ export const lasthunt = {
     }
 
     // the two posts
+    // when nobody comes to take the towns, their soldiers come out and look for the Maharana, first those of Gogunda: the battle does not stay open
+    if (T.home && !T.free) { const k = [1, 0].find((n) => !T.posts[n].taken), q = T.posts[k], busy = foes.some((u) => u.hold !== undefined && u.lastHit && g.time - u.lastHit < 20); if (busy) T.still = g.time; else if (q && !q.out && g.time > Math.max(T.home, T.still || 0, ...T.posts.map((o) => o.taken || 0)) + WAITS) { q.out = g.time; for (const u of foes) if (u.hold === k) u.post = null; const h = spot(...HOLDS[k].at); ping(g, h); say(g, `Nobody has come to ${HOLDS[k].name}. Now its soldiers march out and look for the Maharana!`, true, h); } }
     T.posts.forEach((p, k) => {
-      if (p.taken) return; const men = foes.filter((u) => u.hold === k), h = spot(...HOLDS[k].at); guard(g, men, T.home ? 10 : 4.5);
+      if (p.taken) return; const men = foes.filter((u) => u.hold === k), h = spot(...HOLDS[k].at); if (p.out) { const w = P || soldiers(g, 0)[0]; for (const u of men) if (!u.order && w) { if (far(u, w) > 12) g.cmdMove([u], w.x + (u.id % 5) - 2, w.y + (u.id % 3) - 1, true); else hunt(g, [u]); } } else guard(g, men, T.home ? 10 : 4.5);
       if (men.length > Math.max(1, p.n * 0.25)) return;
       p.taken = g.time; for (const u of men) { u.post = null; u.fled = true; u.away = g.time + 12; }
       for (const b of g.ents) if (b.kind === 'building' && b.owner === 1 && !b.dead && b.def.atk && far(b, h) < 12) g.kill(b);
