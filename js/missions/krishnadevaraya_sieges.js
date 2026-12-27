@@ -322,7 +322,7 @@ const LOAD = { easy: 70, standard: 58, hard: 40 }, FIRST = { easy: 4, standard: 
 export const raichur = {
   names: ['Vijayanagara', 'Bijapur'], flags: ['vijayanagara', 'bijapur'], weather: 'fair', nobuild: true, notrain: true, folk: false,
   walkin: { skip: ['figueiredo', 'matchlockman'] },
-  village: { hall: 'camp', guard: 0.65, most: 110, foe: 'Sultan Ismail Adil Shah', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
+  village: { hard: { war: { men: 5, part: 0.15, more: 0.35, most: 22, camp: 0.22, least: 7, gift: 1.6 } }, hall: 'camp', guard: 0.65, most: 110, foe: 'Sultan Ismail Adil Shah', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
   land: doab.with({
     starts: [R.Camp, R.Tent], wells: 0, soil: [1.1, 0.95, 0.72],
     keep: (x, y) => Math.hypot(x + O - LEAGUER.x, y + O - LEAGUER.y) < 12 || Math.hypot(x + O - GUNS.x, y + O - GUNS.y) < 17 || Math.hypot(x + O - TENT.x, y + O - TENT.y) < 9 || (x > CITY.x0 - 9 && x < CITY.x1 + 6 && y > CITY.y0 - 12 && y < CITY.y1 + 5),

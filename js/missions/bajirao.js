@@ -39,7 +39,7 @@ export const palkhed = {
     begin(g, { phase: 'ride', L: { ...START }, seen: 0, guns: [1, 2, 3, 4].map((k) => ({ x: START.x + 1 + k * 1.8, y: START.y + 1 })), thirst: 0, n: 0, next: 0, home: 0, said: 0 });
     clear(g, (e) => far(e, CAMP) < 8 || WATER.some((w) => far(e, w.at) < 5) || far(e, START) < 7);
     village(g, [[60, 80], [63, 79], [59, 84], [66, 82], [64, 87], [61, 87], [28, 91], [32, 90], [28, 95], [33, 97], [87, 58], [90, 59], [92, 62], [40, 43], [43, 43], [40, 47], [63, 43], [65, 46], [79, 33], [82, 31], [83, 34]]);
-    put(g, 'bajirao', 0, O + 103, O + 60)[0].firm = 1; ranks(g, 'marathahorse', 0, O + 98, O + 60, 26, 5);
+    const B = put(g, 'bajirao', 0, O + 103, O + 60)[0]; B.firm = 1; if (g.difficulty === 'hard') B.hp = B.maxHp = Math.round(B.maxHp * 1.8); /* he rides before the guns of the Nizam, and nobody can take his place */ ranks(g, 'marathahorse', 0, O + 98, O + 60, 26, 5);
     put(g, 'nizam', 1, START.x, START.y); ranks(g, 'nizamhorse', 1, START.x - 3, START.y, many(g, 18), 6); ranks(g, 'swordsman', 1, START.x + 2, START.y - 4, many(g, 12), 6); ranks(g, 'matchlockman', 1, START.x + 2, START.y + 4, many(g, 12), 6);
     g.task.guns.forEach((p, k) => { for (const M of put(g, 'cannon', 1, p.x, p.y)) { M.gun = k; M.fled = true; M.firm = 1; M.cooldown = 1e9; } });
     mine(g, 1).forEach((u, k) => { if (u.type !== 'cannon') { u.camp = 1; const a = k * 2.4, r = u.def.hero ? 0 : 1.6 + Math.sqrt(k) * 0.85; u.ox = Math.cos(a) * r; u.oy = Math.sin(a) * r; } });
