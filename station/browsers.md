@@ -1,4 +1,4 @@
-# VERDICT: the game can be played from beginning to end in Chrome, Edge and Firefox. Two things are bad: at 1920x1080 Firefox tears the frames of all buttons and panels, and on the Intel graphics a large town runs at only 8 to 20 pictures a second. On the NVIDIA card Chrome and Edge are smooth (59 to 77).
+# VERDICT: the game can be played from beginning to end in Chrome, Edge and Firefox. Two things are bad: at 1920x1080 Firefox tears the frames of all buttons and panels, and on the Intel graphics a large town runs at only 8 to 20 pictures a second. On the NVIDIA card Chrome and Edge are smooth (59 to 77). All these numbers were measured ON BATTERY; on mains they may be higher.
 
 Complete, 27 December 2026. Nothing was mended.
 
@@ -12,7 +12,7 @@ Complete, 27 December 2026. Nothing was mended.
 
 ## 2. BAD, not new: a large town is slow on the Intel graphics
 
-The slowness is known from `intel-drawing.md`, which names the smoothing of the pictures as the cause in Chrome. New here: Firefox took the Intel graphics by itself (the NVIDIA card stayed asleep), so whoever plays in Firefox on a laptop like this gets it. Numbers in part c).
+The slowness is known from `intel-drawing.md`, which names the smoothing of the pictures as the cause in Chrome. New here: Firefox took the Intel graphics by itself (the NVIDIA card stayed asleep), so whoever plays in Firefox on a laptop like this gets it. Numbers in part c), measured on battery.
 
 ## 3. MIDDLING, all three browsers, both sizes: "Next battle" does not fit on its board (`browsers-end.jpg`)
 
@@ -84,6 +84,8 @@ Open match, Easy, first age, the widest land, normal speed, 1920x1080, mouse and
 - Chrome and Edge give a hint, no fault: `court.js` reads pictures back often and could ask for `willReadFrequently`.
 
 ## Part c): pictures a second
+
+**Measured on battery.** The laptop lost mains power at 07:28:30 (Windows log, Kernel-Power 105) and I noticed it only afterwards. Processor and graphics may run slower on battery, so take the numbers as a lower limit until they are measured again on mains. The rows were all taken on battery, but how evenly it slows the two graphics cards is not known.
 
 Saved matches on the large land, normal speed, all three browsers in a window, one at a time, 07:47 to 07:59. The other sessions on the laptop had paused, the processor stood at 15 to 28% before the start. The screen allows 240 a second. Town: 71 buildings, 56 people of one's own. Two rounds each, given as round 1 / round 2 (the second Firefox run at 1920 is given as well).
 
