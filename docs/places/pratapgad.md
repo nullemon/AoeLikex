@@ -55,3 +55,6 @@ Since 26 December the field of the battle lies, unchanged, inside a small land o
 - **Guessed:** the course of Koyna outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
 - **Ours:** woods, fields, wells, stone, gold, fruit, and the tracks. There is no level room for a village.
 - **No room for a base:** there is no level ground of 17 by 17 tiles within 90 steps of the player that is not nearer to the enemy.
+
+## The gun and the gate
+Ours, not told: at the signal gun all five bands run down to the nearest part of the camp at once (that the gun was the sign for all is told, how they ran is not). When the reserve comes, ten men of the garrison stand at the gate of the fort.

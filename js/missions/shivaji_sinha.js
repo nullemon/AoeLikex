@@ -16,7 +16,7 @@ const WARY = { easy: 7, standard: 5, hard: 3 }; // seconds a watchman looks befo
 const ROUNDS = [[[50, 60], [62, 66], [66, 74], [62, 66]], [[72, 46], [58, 54], [66, 60], [74, 52]]]; // two pairs with a lamp, each on its round
 const POSTS = [[69, 45, 5], [82, 45, 3], [67, 79, 3]]; // the watch at the gate, at the eastern end, above the southern gate
 const HUTS = [[57, 50, { swordsman: 12, matchlockman: 4 }], [74, 50, { swordsman: 10, spearman: 5 }], [64, 69, { spearman: 7, swordsman: 6, matchlockman: 4 }]]; // where the garrison sleeps
-const LAMPS = [[66, 44], [72, 44], [60, 60], [80, 47], [65, 76]];
+const LAMPS = [[66, 44], [75, 43], [60, 60], [80, 47], [65, 76]];
 const short = {}, dim = (type) => (short[type] ||= { ...UNITS[type], los: Math.min(UNITS[type].los, 4), atk: UNITS[type].atk * 0.95 }); // in the night nobody sees far, or strikes as well as by day
 const still = (u) => { if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
 const lit = (g, u) => g.ents.some((e) => e.lit && !e.dead && far(u, e) < 3.4) || mine(g, 1).some((v) => v.lamp && far(u, v) < 2.6);
@@ -44,7 +44,7 @@ export const sinhagad = {
     put(g, 'tanaji', 0, FOOT.x, FOOT.y - 1); for (const u of put(g, 'mavala', 0, FOOT.x, FOOT.y + 1, 30, 6)) u.band = 1;
     put(g, 'suryaji', 0, WAIT.x, WAIT.y); for (const u of [...put(g, 'pattabaz', 0, WAIT.x, WAIT.y + 1, 6, 6), ...put(g, 'mavala', 0, WAIT.x, WAIT.y + 2, 24, 6), ...put(g, 'archer', 0, WAIT.x, WAIT.y - 2, 6, 6)]) u.band = 2;
     g.task.n = soldiers(g, 1).length; mapped(g);
-    hillstone(g); homes(g, [['cistern', 77, 57]], 1);
+    hillstone(g); homes(g, [['cistern', 74, 60]], 1);
   },
   night: () => 0.5,
   lights: (g) => [...g.ents.filter((e) => !e.dead && (e.lit || e.type === 'town')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'beacon' ? 3.6 : 2.6 })), ...mine(g, 1).filter((u) => u.lamp).map((u) => ({ x: u.x, y: u.y, r: 2.4 }))],

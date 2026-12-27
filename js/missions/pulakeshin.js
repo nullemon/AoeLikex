@@ -132,13 +132,13 @@ const VATAPI = [
 ];
 const WALLS = [[22, 49, 28, 49], [37, 49, 43, 49], [29, 22, 30, 22], [33, 22, 34, 22], [26, 28, 26, 31], [27, 31, 31, 31], [49, 39, 50, 39], [53, 39, 54, 39], [46, 29, 53, 29]]; // the town wall towards the plain; on each hill a run of wall along the edge, and one with a gap across the way up from behind
 const ROCKS = [[24, 22, 28, 22], [35, 22, 39, 22], [23, 31, 28, 31], [44, 29, 58, 29], [43, 39, 58, 39]]; // from there the walls run on over the bare rock, where nobody can walk
-const DUSK = 350, NIGHT = { easy: 230, standard: 210, hard: 150 }, GRACE = 16, STREETS = 26, FIRESEES = { easy: 7, standard: 7, hard: 10 }, GUARDS = { easy: 8, standard: 10, hard: 26 }; // GUARDS: how many come when the men at a fire have seen somebody
+export const DUSK = 420, NIGHT = { easy: 230, standard: 210, hard: 150 }, GRACE = 16, STREETS = 26, FIRESEES = { easy: 7, standard: 7, hard: 8 }, GUARDS = { easy: 8, standard: 10, hard: 26 }; // GUARDS: how many come when the men at a fire have seen somebody
 // By day. to: 0 the northern hill, 1 the southern hill, 2 the town
 const BLOWS = [
-  { t: 40, send: [[2, { spearman: 10, archer: 5 }]], say: 'The first Pallavas come up the road to the town.' },
-  { t: 112, send: [[1, { swordsman: 9, archer: 4 }], [2, { horseman: 4 }]], say: 'They are going round! Men climb the southern hill from behind.' },
-  { t: 190, send: [[0, { swordsman: 9, archer: 5 }], [2, { horseman: 5 }]], say: 'They marched round by the north, and are climbing the northern hill from behind.' },
-  { t: 268, send: [[2, { elephant: 2, spearman: 6 }], [1, { swordsman: 7, archer: 3 }], [0, { swordsman: 5, archer: 3 }]], say: 'Now they come from all sides at once!' },
+  { t: 46, send: [[2, { spearman: 10, archer: 5 }]], say: 'The first Pallavas come up the road to the town.' },
+  { t: 134, send: [[1, { swordsman: 9, archer: 4 }], [2, { horseman: 4 }]], say: 'They are going round! Men climb the southern hill from behind.' },
+  { t: 226, send: [[0, { swordsman: 9, archer: 5 }], [2, { horseman: 5 }]], say: 'They marched round by the north, and are climbing the northern hill from behind.' },
+  { t: 318, send: [[2, { elephant: 2, spearman: 6 }], [1, { swordsman: 7, archer: 3 }], [0, { swordsman: 5, archer: 3 }]], say: 'Now they come from all sides at once!' },
 ];
 const high = {}, lofty = (type) => (high[type] ||= { ...UNITS[type], name: `${UNITS[type].name}, on the hill`, range: UNITS[type].range * 1.7, los: UNITS[type].los + 4, atk: UNITS[type].atk * 1.4 });
 const sleep = {}, drowsy = (type) => (sleep[type] ||= { ...UNITS[type], name: UNITS[type].hero ? UNITS[type].name : `${UNITS[type].name}, asleep`, los: 1.5, atk: UNITS[type].atk * 0.3, armor: -2 });
@@ -203,14 +203,14 @@ export const vatapi = {
 
     // night: they go back to their fires, and sleep
     if (dark && T.said < 2) {
-      T.said = 2; cheer(g, 0.35); if (!T.came) { T.came = 1; for (const u of put(g, 'paranjothi', 1, CAMP.x, CAMP.y)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } } say(g, 'It is dark. The Pallavas go back to their camp. Your men drink from the lake.');
+      T.said = 2; cheer(g, 0.35); for (const u of own) if (far(u, TOWN) > 9 && !HILLS.some((h) => far(u, h.top) < h.r + 2)) u.back = DUSK + 26; /* whoever still stands on the plain when it gets dark has time to come back */ if (!T.came) { T.came = 1; for (const u of put(g, 'paranjothi', 1, CAMP.x, CAMP.y)) { u.camp = 1; u.post = { x: u.x, y: u.y }; } } say(g, 'It is dark. The Pallavas go back to their camp. Your men drink from the lake.');
       for (const f of FIRES) for (const u of [...put(g, 'spearman', 1, f.x, f.y, fewer(g, 4), 2), ...put(g, 'archer', 1, f.x + 1, f.y + 1, 2, 2)]) { u.watch = 1; u.post = { x: u.x, y: u.y }; }
       foes.filter((u) => !u.camp).forEach((u, k) => { u.camp = 1; u.post = { x: CAMP.x - 4 + (k % 7) * 1.4, y: CAMP.y - 5 + Math.floor(k / 7) * 1.4 }; u.order = null; g.cmdMove([u], u.post.x, u.post.y, false); });
     }
     if (dark && T.said < 3 && g.time > DUSK + 9) { T.said = 3; say(g, 'Two fires watch the road. None burns below the southern hill. Go that way, before it gets light!'); ping(g, HILLS[1].foot); }
     if (dark && !T.woke) {
       for (const u of foes) if (u.camp && far(u, u.post) < 3) { if (u.def !== drowsy(u.type)) u.def = drowsy(u.type); } else if (u.camp && !u.order) g.cmdMove([u], u.post.x, u.post.y, false);
-      const seen = g.time > DUSK + 7 && own.some((u) => FIRES.some((f) => far(u, f) < FIRESEES[g.difficulty])), hit = own.some((u) => far(u, CAMP) < 9);
+      const seen = g.time > DUSK + 7 && own.some((u) => !(u.back > g.time) && FIRES.some((f) => far(u, f) < FIRESEES[g.difficulty])), hit = own.some((u) => far(u, CAMP) < 9);
       if (seen) { T.woke = g.time; T.seen = 1; say(g, 'The men at the fire have seen us! Horns wake the whole army, and it closes round General Paranjothi.', true); more(GUARDS[g.difficulty]); if (G) { G.def = swift; G.post = { x: CAMP.x - 5, y: CAMP.y + 17 }; g.cmdMove([G], G.post.x, G.post.y, false); } } else if (hit) T.woke = g.time + 32;
       if (hit && !seen) say(g, 'We are among the tents, and nobody is awake!');
     }

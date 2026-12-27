@@ -357,7 +357,7 @@ export class Game {
   // Out of a place where something is being built. Returns true if he has to go.
   outside(u) {
     const i = Math.floor(u.x), j = Math.floor(u.y), at = u.order;
-    if (this.map.passable(i, j, via(u)) || (at && at.t !== 'gather' && at.t !== 'build')) return false;
+    if (this.map.passable(i, j, via(u)) || (at && !['gather', 'build', 'wait'].includes(at.t))) return false; // wait: a guard or a lord who was told to stand and wait would be walled in
     const p = this.map.nearestPassable(i, j, 6, u.def.boat ? via(u) : -1);
     if (!p) return false;
     this.cmdMove([u], p[0] + 0.5, p[1] + 0.5);
@@ -832,7 +832,7 @@ export class Game {
         u.swing = null;
       }
     }
-    if (u.step && room.stepOn(this, u, dt)) return;
+    if (u.aside && room.stepOn(this, u, dt)) return;
     const o = u.order;
     if (u.stay && u.stay.lx !== undefined && Math.hypot(u.x - u.stay.lx, u.y - u.stay.ly) > 2) u.stay = null; // the battle has set him somewhere else
     if (this.tied(u)) { if (!o) u.stay ||= { x: u.x, y: u.y }; else if (!o.auto) u.stay = null; if (u.stay) { u.stay.lx = u.x; u.stay.ly = u.y; } }
@@ -1428,7 +1428,7 @@ export class Game {
       if (!u.wx && !u.wy) continue; const l = Math.hypot(u.wx, u.wy); if (l < 0.0004) { if (u.still === 0.3 && l < 1e-6) u.wx = u.wy = 0; continue; } const k = Math.min(1, (u.still === 1 ? 0.045 : u.still ? 0.014 : 0.007) / l), x = u.x + u.wx * k, y = u.y + u.wy * k; // tiles in one step of 1/30 second
       if (map.passableAt(x, y, via(u))) { u.x = x; u.y = y; } else if (map.passableAt(x, u.y, via(u))) u.x = x; else if (map.passableAt(u.x, y, via(u))) u.y = y;
     }
-    for (const u of tight) if (!u.step && !(u.calm > this.time)) room.stepAside(this, u);
+    for (const u of tight) if (!u.aside && !(u.calm > this.time)) room.stepAside(this, u);
   }
 
   // The watchtowers: when enemy soldiers come into sight of one that has seen nobody for a while, its owner is told once (event 'sighted': where, how many).

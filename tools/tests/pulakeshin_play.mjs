@@ -43,7 +43,7 @@ export const PLAY = {
     march(g, rest, l || (f && W[f.pass].pass) || (real && W[real.pass].pass) || plain, l ? 1 : 5);
   },
   vatapi(g, mode, me) {
-    const T = g.task, P = me.find((u) => u.type === 'pulakeshin'), H = file.HILLS, home = file.TOWN, dark = g.time > 352; if (mode === 'idle' || !P) return;
+    const T = g.task, P = me.find((u) => u.type === 'pulakeshin'), H = file.HILLS, home = file.TOWN, dark = g.time > file.DUSK + 2; if (mode === 'idle' || !P) return;
     if (mode === 'plain') { march(g, me, file.CAMP, 3); return; }
     if (mode === 'town') { march(g, me, home, 6); return; }
     if (P.hp < P.maxHp * 0.45) P.weak = 1; else if (P.hp > P.maxHp * 0.75) P.weak = 0;
@@ -51,7 +51,7 @@ export const PLAY = {
     const rest = me.filter((u) => u.hill === 2 && !(u === P && P.weak)), foes = men(g, 1).filter((u) => !u.camp && !u.watch); if (P.weak) flee(g, P, { x: home.x + 4, y: home.y - 5 });
     if (dark && mode !== 'sleep') {
       const all = me.filter((u) => !(u === P && P.weak)); if (mode === 'road') { march(g, all, file.CAMP, 2); return; }
-      if (!T.gather) T.gather = 1; if (T.gather === 1) { for (const u of all) if (far(u, H[1].foot) > 5) flee(g, u, H[1].foot); if (all.filter((u) => far(u, H[1].foot) < 7).length > all.length * 0.8 || g.time > 415) T.gather = 2; return; }
+      if (!T.gather) T.gather = 1; if (T.gather === 1) { for (const u of all) if (far(u, H[1].foot) > 5) flee(g, u, H[1].foot); if (all.filter((u) => far(u, H[1].foot) < 7).length > all.length * 0.8 || g.time > file.DUSK + 65) T.gather = 2; return; }
       const G = men(g, 1).find((u) => u.type === 'paranjothi'); all.forEach((u) => (u === P && all.filter((o) => far(o, file.CAMP) < 9).length < 9 ? march(g, [u], H[1].foot, 4) : far(u, file.CAMP) < 9 && G && u.def.cls !== 'archer' && (!u.order || u.order.id !== G.id) ? g.cmdAttack([u], G) : march(g, [u], file.CAMP, 3))); return;
     }
     for (const k of [0, 1]) march(g, me.filter((u) => u.hill === k), H[k].top, 4);

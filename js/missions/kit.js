@@ -190,3 +190,17 @@ export const health = (u) => (u ? ` (${Math.ceil((u.def.hero ? strength(u) : u.h
 // Give the battle night(g) or storm(g), a number from 0 to 1. over() is 1 between two times and fades in and out over soft seconds:
 //   night: (g) => 1 for a battle in the dark; night: (g) => over(g, -99, 300) for a dawn after five minutes; storm: (g) => over(g, 120, 400) for a shower.
 export const over = (g, from, to, soft = 60) => Math.max(0, Math.min(1, (g.time - from) / soft, (to - g.time) / soft));
+
+// A leader among his men: sent forward with the others, he does not ride ahead of them into the enemy, but waits until some are in front of him. And once he is badly hurt he
+// stays behind when the whole army is sent forward together; an order for him alone, or to go away from the enemy, is obeyed as always. Not on Hard. Ask it for a leader in judge(), after hero().
+export function among(g, u, name) {
+  if (!u || u.housed || g.difficulty === 'hard') return; const o = u.order; if (!o || o.auto || (o.t !== 'amove' && o.t !== 'attack')) return;
+  const men = soldiers(g, 0).filter((e) => !e.def.hero && far(e, u) < 26); if (men.length < 6) return;
+  const goal = (q) => (q.t === 'attack' ? g.byId.get(q.id) : q), to = goal(o); if (!to) return;
+  const along = men.filter((e) => { const q = e.order && (e.order.t === 'amove' || e.order.t === 'attack') && goal(e.order); return q && Math.hypot(q.x - to.x, q.y - to.y) < 9; }).length;
+  const T = g.task.among ||= {}, K = T[u.type] ||= { t: 0, said: 0, hurt: 0 }, foe = soldiers(g, 1).reduce((b, e) => (!b || far(e, u) < far(b, u) ? e : b), null);
+  if (strength(u) < 0.5 && along >= 5) { u.order = null; u.path = null; if (!K.hurt) { K.hurt = 1; say(g, `${name} is hurt and stays behind the others. An order for ${rankOf(name)} alone is still obeyed.`); } return; }
+  if (!foe || far(foe, u) > 17 || far(foe, u) < 5 || K.t > 25) { if (!foe || far(foe, u) > 24) K.t = 0; return; } // he waits 25 seconds at the most
+  if (men.filter((e) => far(e, foe) < far(u, foe) + 0.5).length >= Math.min(6, men.length * 0.4)) return;
+  K.t += 1; u.order = { t: 'wait', left: 1, then: o }; u.path = null; if (!K.said) { K.said = 1; say(g, `${name} waits for the men on foot. Nobody rides in alone.`); }
+}

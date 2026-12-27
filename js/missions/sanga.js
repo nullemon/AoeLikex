@@ -236,11 +236,11 @@ export const dholpur = {
 // ================================================================ 3. Gagron, 1519. The king of Malwa must be taken alive. His men have ridden far: at first they are weak, and every minute they rest makes them stronger.
 // When his guard is down, he stands at his banner, wounded. Then your men must step back out of the ring, and the Maharana alone rides up to him.
 export const MAHMUD = spot(64.3, 95), ASAF = spot(45, 100), START3 = spot(14, 71), RING = 4.5;
-const RESTED = 170, YIELD = 7, GUARD = 12, WAITS = 75, BEARS = { easy: 95, standard: 75, hard: 0 }; // seconds until they are fresh; how long the Maharana must be beside him; men of his guard; when he attacks by himself; alone in the ring, so many seconds at least pass before he falls: time to call the men out
+const RESTED = 170, YIELD = 7, GUARD = 12, WAITS = 75, BEARS = { easy: 95, standard: 75, hard: 0 }, KHAN = { easy: 12, standard: 14, hard: 5 }; // seconds until they are fresh; how long the Maharana must be beside him; men of his guard; when he attacks by himself; alone in the ring, so many seconds at least pass before he falls: time to call the men out. KHAN: with how many riders the general of Gujarat comes at last
 
 export const gagron = {
   names: ['Mewar', 'Malwa'], flags: ['mewar', 'malwa'], weather: 'fair', nobuild: true, notrain: true,
-  village: { grace: 490, most: 85, foe: 'Sultan Mahmud Khalji', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
+  village: { grace: 490, lead: 1.4, most: 85, foe: 'Sultan Mahmud Khalji', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
   land: rivers.with({ woods: 'hills', wells: 0, starts: [[14, 71], [64, 95]], sights: [['well', 38.5, 35.5], ['well', 58.5, 32.5], ['cart', 66.5, 99.5], ['cart', 69.5, 92.5], ['cart', 60.5, 101.5], ['cart', 11.5, 77.5], ['haystack', 8.5, 66.5], ['cart', 48.5, 103.5]] }),
   story: 'The Rajput chief Medini Rai had once saved the throne of Mahmud, Sultan of Malwa. Then Mahmud grew afraid of his helper and brought in an army from Gujarat to drive him out. Medini Rai came to Maharana Sanga for help. Now the Sultan marched on Gagron, with horsemen from Gujarat beside him. They had ridden far, and they were tired. Do not let them rest. But Mahmud always fought in the front line. Take him alive. Maharana Sanga did not kill a king who could no longer fight.',
   hint: 'Gather, build and train soldiers first. Beat down the Sultan’s guard, then ride to him with Maharana Sanga himself and take him alive.',
@@ -274,11 +274,15 @@ export const gagron = {
     if (T.s === 'rest' && (near || g.time > WAITS)) { T.s = 'fight'; T.n = host.length; T.t0 = g.time; T.see = g.time + 5; if (!near) say(g, 'The Sultan attacks, without waiting for anybody.', true); }
     if (T.see && g.time > T.see) { T.see = 0; say(g, 'There is Sultan Mahmud, in the very front of his line!'); ping(g, M); }
     if (T.s === 'fight' && host.length <= T.n * 0.3) { // his second line is still by the tents: there he turns once more
-      T.s = 'back'; T.t0 = g.time; M.hp = Math.max(M.hp, M.maxHp * 0.85); M.order = null; cheer(g, 0.45); ranks(g, 'rajput', 0, MAHMUD.x - 24, MAHMUD.y - 10, 8, 4); T.more = g.time + 7; for (const u of host) { u.host = 0; u.fled = true; u.order = null; }
-      const at = { x: MAHMUD.x + 3, y: MAHMUD.y + 3 }, more = [...ranks(g, 'swordsman', 1, at.x - 4, at.y - 5, many(g, 6), 3), ...ranks(g, 'spearman', 1, at.x + 4, at.y - 1, many(g, 7), 4), ...ranks(g, 'archer', 1, at.x + 4, at.y + 4, many(g, 6), 3)]; post(more, { host: 1, line: 2 }); T.n = more.length;
+      T.s = 'back'; T.t0 = g.time; M.hp = Math.max(M.hp, M.maxHp * 0.85); M.order = null; cheer(g, 0.45); ranks(g, 'rajput', 0, MAHMUD.x - 24, MAHMUD.y - 10, g.difficulty === 'hard' ? 14 : 8, 4); T.more = g.time + 7; for (const u of host) { u.host = 0; u.fled = true; u.order = null; }
+      const L = g.difficulty === 'hard' ? 0.75 : 1, at = { x: MAHMUD.x + 3, y: MAHMUD.y + 3 }, more = [...ranks(g, 'swordsman', 1, at.x - 4, at.y - 5, many(g, 6 * L), 3), ...ranks(g, 'spearman', 1, at.x + 4, at.y - 1, many(g, 7 * L), 4), ...ranks(g, 'archer', 1, at.x + 4, at.y + 4, many(g, 6 * L), 3)]; post(more, { host: 1, line: 2 }); T.n = more.length;
       say(g, 'His first line is broken. He rides back to his tents, where the second one is only now getting up.'); ping(g, MAHMUD);
     }
-    if (T.s === 'back' && host.length && host.length <= T.n * 0.3 && host[0].line) { T.s = 'last'; T.t0 = g.time; for (const u of host) { u.fled = true; u.order = null; } for (const u of put(g, 'malwaguard', 1, M.x, M.y + 2, Math.max(0, 10 - guard.length), 5)) u.guard = 1; say(g, 'His guard is down to ten riders. Beat them, but spare Sultan Mahmud himself.'); ping(g, M); }
+    const riders = foes.filter((u) => u.gujarat);
+    if (T.s === 'back' && !T.khan && host.length <= T.n * 0.3 && (!host.length || host[0].line)) { // the general of Gujarat, who wanted to wait, cannot stand by any longer
+      T.khan = g.time; for (const u of host) { u.fled = true; u.order = null; } cheer(g, 0.3); post(ranks(g, 'gujarathorse', 1, ASAF.x, ASAF.y + 2, Math.max(0, many(g, KHAN[g.difficulty]) - riders.length), 4), { gujarat: 1 }); T.riders = Math.max(riders.length, many(g, KHAN[g.difficulty]));
+      say(g, 'His second line is broken too. Now Asaf Khan stands by him after all: the horsemen of Gujarat are coming!', true); ping(g, ASAF);
+    } else if (T.s === 'back' && T.khan && g.time > T.khan + 2 && riders.length <= T.riders * 0.3) { T.s = 'last'; T.t0 = g.time; for (const u of riders) { u.fled = true; u.order = null; } for (const u of put(g, 'malwaguard', 1, M.x, M.y + 2, Math.max(0, (g.difficulty === 'hard' ? 7 : 10) - guard.length), 5)) u.guard = 1; say(g, 'His guard is down to ten riders. Beat them, but spare Sultan Mahmud himself.'); ping(g, M); }
     if (away && BEARS[g.difficulty]) { T.least = Math.max(0, (T.least ?? M.hp) - (M.maxHp * dt) / BEARS[g.difficulty]); M.hp = Math.max(M.hp, T.least); } // nobody strikes hard at a king who stands alone
     if (T.s === 'last' && guard.length <= 3 && g.time > T.t0 + 2) { T.s = 'alone'; T.t1 = g.time; if (BEARS[g.difficulty]) M.hp = Math.max(M.hp, M.maxHp * 0.85); T.post = { x: M.x, y: M.y }; say(g, 'He stands alone. Get the men out of the ring!', true); ping(g, M); T.call = g.time + 9; }
     if (away && !T.hurt && M.hp < M.maxHp * 0.6) { T.hurt = 1; say(g, 'He is wounded and still fighting. Nobody is to strike him down.', true); }
@@ -287,10 +291,9 @@ export const gagron = {
     if (T.more && g.time > T.more) { T.more = 0; say(g, 'Friends of Medini Rai have come up from Malwa. They ride with the Maharana.'); }
 
     if (!away) for (const u of own) if (u.order && u.order.t === 'attack' && u.order.id === M.id) { const f = foes.filter((q) => q !== M && far(q, u) < 7).sort((a, b) => far(a, u) - far(b, u))[0]; if (f) g.cmdAttack([u], f); } // his men first
-    if (away && g.difficulty !== 'hard' && g.time < (T.t1 || g.time) + 25) M.hp = Math.max(M.hp, M.maxHp * 0.45); // time to call the men out of the ring
     if (!away) M.hp = Math.max(M.hp, M.maxHp * 0.6); // as long as his riders are round him they take the blows for him
     // tired men get stronger, minute by minute
-    const fresh = Math.min(4, Math.floor((g.time / RESTED) * 4)); for (const u of foes) wear(u, u === M ? (away ? like(u.type, 'last', (d) => ({ atk: d.atk * 0.6, speed: 0.6 })) : UNITS[u.type]) : like(u.type, 'rest' + fresh, (d) => ({ atk: d.atk * [0.55, 0.65, 0.8, 1, 1.25][fresh], speed: d.speed * [0.8, 0.86, 0.92, 1, 1][fresh] })));
+    const fresh = Math.min(4, Math.floor((g.time / RESTED) * 4)); for (const u of foes) wear(u, u === M ? (away ? like(u.type, 'last', (d) => ({ atk: d.atk * 0.6, speed: 0.6 })) : T.khan ? like(u.type, 'waits', (d) => ({ atk: d.atk * 0.4 })) : UNITS[u.type]) : like(u.type, 'rest' + fresh, (d) => ({ atk: d.atk * [0.55, 0.65, 0.8, 1, 1.25][fresh], speed: d.speed * [0.8, 0.86, 0.92, 1, 1][fresh] })));
     if (fresh > 3 && !T.woke) { T.woke = 1; say(g, 'Their horses are dry and fed. Now it is a rested army.', true); }
 
     // once he stands alone, nobody goes for him by himself; whoever is still inside the ring strikes on
@@ -307,7 +310,7 @@ export const gagron = {
       const close = own.some((o) => far(o, u) < 9);
       if (u === M) { if (T.s === 'rest') continue; if (away) { if (far(u, T.post) > 2.5 && (!u.order || u.order.t !== 'move')) g.cmdMove([u], T.post.x, T.post.y, false); } else if (T.s === 'back' && (far(u, MAHMUD) > 6 || !close)) go(u, MAHMUD, 4, false); else if (close) hunt(g, [u]); else go(u, S, 5, true); continue; }
       if (T.s === 'rest') continue;
-      if (u.gujarat) { if (close) hunt(g, [u]); else if (g.time > T.t0 + 30) go(u, own.reduce((b, o) => (far(o, u) < far(b, u) ? o : b)), 3, true); continue; } // they wait a little, as their general wanted
+      if (u.gujarat) { if (T.khan ? close && far(u, M) < 14 : close) hunt(g, [u]); else if (T.khan) go(u, M, 5, true); else if (g.time > T.t0 + 30) go(u, own.reduce((b, o) => (far(o, u) < far(b, u) ? o : b)), 3, true); continue; } // they wait a little, as their general wanted
       if (u.guard && !away && far(u, M) > 7 && !close) { go(u, M, 3, true); continue; }
       if (close) hunt(g, [u]); else if (u.guard && T.s === 'back') go(u, M, 4, true); else if (away && u.host) { u.fled = true; u.order = null; } else if (!u.line || g.time > T.t0 + 22) go(u, S, 4, true);
     }
@@ -318,7 +321,7 @@ export const gagron = {
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'sanga')[0], M = mine(g, 1, 'mahmudkhalji')[0], n = mine(g, 1).filter((u) => u.guard && !u.fled).length, out = [], fresh = Math.min(1, g.time / RESTED);
-    if (T.s === 'alone') { if (T.in) out.push({ text: `Out of the ring: ${T.in} men`, bad: true }); else out.push(T.yields > 0 ? { text: 'He yields', bar: T.yields / YIELD } : 'Bring Maharana Sanga into the ring'); } else out.push(T.s === 'last' ? `Beat his last guard: ${n} riders` : T.s === 'back' ? 'Break his second line' : 'Break his first line');
+    if (T.s === 'alone') { if (T.in) out.push({ text: `Out of the ring: ${T.in} men`, bad: true }); else out.push(T.yields > 0 ? { text: 'He yields', bar: T.yields / YIELD } : 'Bring Maharana Sanga into the ring'); } else out.push(T.s === 'last' ? `Beat his last guard: ${n} riders` : T.s === 'back' ? (T.khan ? 'Drive off the horsemen of Gujarat' : 'Break his second line') : 'Break his first line');
     out.push({ text: `Keep Sultan Mahmud safe${health(M)}`, bad: T.s === 'alone' && M && M.hp < M.maxHp * 0.4 });
     if (T.s !== 'alone') out.push({ text: fresh < 1 ? 'Attack before they are rested' : 'They are rested', bar: fresh, bad: true });
     out.push(`Keep Maharana Sanga safe${health(S)}`); return out;

@@ -1,13 +1,13 @@
 // The practice player for the campaign of Emperor Krishnadevaraya, used by pulakeshin.mjs.
-// udayagiri: road (sixteen shields with the stonecutters, the rest in two groups on the two northern paths), bare (the same without shields), climb (everybody with the stonecutters), hunger (everybody on the northern paths, nobody works), idle.
+// udayagiri: buttons (the two buttons of the battle for shields and stonecutters, the rest on the two northern paths), road (sixteen shields with the stonecutters, the rest in two groups on the two northern paths), bare (the same without shields), climb (everybody with the stonecutters), hunger (everybody on the northern paths, nobody works), idle.
 // raichur: bait (six horsemen ride into the reach of the guns and out again, all others wait outside it with the Emperor; when the guns have fired everybody charges, the horsemen at the guns; then the marksmen clear the wall from far, the foot soldiers stand before them, and at last all go to the gate), all (everybody forward at once), slow (bait, but the charge comes late; not a wrong plan, it only costs more), nolong (bait, but at the fort everybody goes to the gate at once: it can still win, with far more dead), idle.
 // kondavidu: door (the wounded back; horsemen and six spearmen with the chests on the western road, all others at the barrier; by night fourteen swordsmen go round the hill, all others stay at the barrier), storm (everybody against the western gate), herd (the same as door, but by night everybody goes round the hill, horses and elephants too), noroad (nobody goes to the chests), idle.
 // diwani: posts (horsemen wait on the roads, everybody else strikes one camp after another from the outside in, lets the one who packs go, and steps back when the Sultan falls), crowd (everybody together, nobody on the roads), blind (posts, but nobody steps back from the Sultan), centre (straight at the Sultan's camp), idle.
 import { withVillage } from './village_play.mjs';
 import * as file from '../../js/missions/krishnadevaraya.js';
 import * as siege from '../../js/missions/krishnadevaraya_sieges.js';
-export const SLOW = { kondavidu: 'buttons' }; // the plan of the slow hand in tests/village.mjs: a beginner uses the two buttons of this battle
-export const GOOD = { diwani: ['posts'], udayagiri: ['road'], kondavidu: ['door', 'buttons'], raichur: ['bait'] }, BAD = { diwani: ['crowd', 'blind', 'centre', 'idle'], udayagiri: ['bare', 'climb', 'hunger', 'idle'], kondavidu: ['storm', 'herd', 'noroad', 'idle'], raichur: ['all', 'idle'] };
+export const SLOW = { udayagiri: 'buttons', kondavidu: 'buttons' }; // the plan of the slow hand in tests/village.mjs: a beginner uses the two buttons of these battles
+export const GOOD = { diwani: ['posts'], udayagiri: ['road', 'buttons'], kondavidu: ['door', 'buttons'], raichur: ['bait'] }, BAD = { diwani: ['crowd', 'blind', 'centre', 'idle'], udayagiri: ['bare', 'climb', 'hunger', 'idle'], kondavidu: ['storm', 'herd', 'noroad', 'idle'], raichur: ['all', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
 const flee = (g, us, to, slack = 2) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3.5)); if (w.length) g.cmdMove(w, to.x, to.y, false); };
 const march = (g, us, to, slack = 4) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 5))); if (w.length) g.cmdMove(w, to.x, to.y, true); };
@@ -70,6 +70,10 @@ export const PLAY = {
     if (mode === 'idle' || g.time < 20) return; const T = g.task, F = siege.FACES[T.face], K = me.find((u) => u.type === 'krishnadevaraya'), cut = me.filter((u) => u.type === 'stonecutter'), army = me.filter((u) => u !== K && u.type !== 'stonecutter');
     if (K) flee(g, [K], F ? siege.CAMP : siege.WAY_BELOW || siege.CAMP, 5);
     if (!F) return march(g, army, siege.GATE, 5);
+    if (mode === 'buttons') { // shields first and then the stonecutters, by the two buttons; the others in two halves on the two paths, the men on foot who are not needed among them
+      const b = g.mission.acts(g).map((q) => q.key), near = (u) => far(u, F) < 9; if (b.includes('cover')) g.mission.act(g, 'cover'); else if (b.includes('on')) g.mission.act(g, 'on');
+      const foot = army.filter((u) => u.def.cls === 'inf').sort((p, q) => far(p, F) - far(q, F)), spare = [...foot.slice(14), ...army.filter((u) => u.def.cls !== 'inf')].filter((u) => !near(u)).sort((p, q) => p.id - q.id); [0, 1].forEach((w) => march(g, spare.filter((u) => u.id % 2 === w), siege.PATHS[w].watch, 3.5)); return;
+    }
     const foot = army.filter((u) => u.type === 'spearman' || u.type === 'swordsman').sort((a, b) => a.id - b.id), others = army.filter((u) => !foot.includes(u)).sort((a, b) => a.id - b.id);
     // shields: the healthiest go up, who is badly hurt goes to rest
     if (mode !== 'bare' && mode !== 'hunger') { for (const u of foot) { if (u.job === 'rest' && u.hp > u.maxHp * 0.85) u.job = 0; if (u.job === 'shield' && u.hp < u.maxHp * 0.45) u.job = 'rest'; } const on = foot.filter((u) => u.job === 'shield'), want = mode === 'climb' ? 99 : 11; foot.filter((u) => !u.job).sort((a, b) => b.hp / b.maxHp - a.hp / a.maxHp).slice(0, Math.max(0, want - on.length)).forEach((u) => { u.job = 'shield'; }); }

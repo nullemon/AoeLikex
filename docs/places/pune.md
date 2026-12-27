@@ -33,3 +33,6 @@ Since 26 December the field of the battle lies, unchanged, inside a small land o
 - **Guessed:** the course of Mutha and Nagzhari outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
 - **Ours:** woods, fields, wells, stone, gold, fruit, and the 4 small villages, which have no names because they are invented.
 - **Room for a base:** 17 by 17 tiles round 55, 144; 88 tiles to walk from where the player begins, 114 from the enemy.
+
+## The way home
+The small lanes along the river, marked one after another in the battle, are ours. Whoever is near Shivaji Maharaj goes with him without an order.

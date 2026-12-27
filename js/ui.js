@@ -17,7 +17,7 @@ import { navigable } from './dock.js';
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
 // Names on buttons have room for one line.
-const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai' };
+const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
 const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
 const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
@@ -230,6 +230,7 @@ export class UI {
       if (n.fit || !n.firstChild || n.firstChild.nodeType !== 3 || !n.clientWidth) continue; n.fit = true;
       const r = document.createRange(); r.selectNodeContents(n.firstChild); const need = r.getBoundingClientRect().width / (this.app.scale || 1), room = n.clientWidth - 1;
       if (need > room) { const px = parseFloat(getComputedStyle(n).fontSize) * room / need; n.style.fontSize = Math.max(8, Math.floor(px * 10) / 10) + 'px'; if (px < 8) { n.style.transformOrigin = '0 0'; n.style.transform = `scaleX(${(px / 8).toFixed(3)})`; } } // a very long one stands closer as well
+      if (n.closest('.royal')) for (let px = parseFloat(getComputedStyle(n).fontSize); px > 8 && r.getBoundingClientRect().height / (this.app.scale || 1) > n.clientHeight + 1; px -= .5) { n.style.fontSize = px - .5 + 'px'; n.style.lineHeight = px - .5 + 'px'; } // the name of a lord wraps: where three words take three lines, they are written smaller until all of them stand under the button
     }
   }
   // A press on a kind in the panel on the left (kinds() below). Of several chosen kinds: only this one; else everybody of this kind. With Shift or Ctrl: these too, or without them.

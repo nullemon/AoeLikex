@@ -1,5 +1,5 @@
 // Shivaji, The Storm: the night in Pune, 5 April 1663. Facts and sources: docs/campaigns.md, section 6; the ground and the town: docs/places/pune.md.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, station, leave, alive, atLeast, until } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, station, leave, alive, atLeast, until, among } from './kit.js';
 import { UNITS } from '../data.js';
 import { many, far, know, mapped, ping, calm, go } from './pratap_land.js';
 import { begin, tiles } from './shivaji_land.js';
@@ -8,6 +8,8 @@ import town from '../lands/pune.js';
 const P = O + 19, at = (x, y) => ({ x: P + x, y: P + y }); // the land is larger than the usual field: the town keeps its own count of tiles, 19 further in
 // The house and its court, square to the compass. North is y smaller.
 const COURT = { x0: 24, y0: 29, x1: 40, y1: 44 }, DOOR = 30, KITCHEN = at(30.5, 28), HOLE = [30, 29], WINDOW = [[40, 36], [40, 37]], ROOMS = at(30.5, 31.5), YARD = at(30, 41), BED = at(38, 37), EXIT = at(-8, 64), CAMP = tiles(town.marks.Camp), SQUARE = at(51.5, 26);
+const LANES = [[30.5, 27], [21.5, 25.5], [10, 34], [1, 46], [-8, 64]]; // the way home by the small lanes along the river
+const nextLane = (u) => { let k = LANES.length - 1; while (k > 0 && !(u.y > at(...LANES[k - 1]).y - 1 && u.x < at(...LANES[k - 1]).x + 2.5)) k--; return k; }; // the first corner that still lies ahead
 const inCourt = (u) => u.x > P + COURT.x0 + 1 && u.x < P + COURT.x1 && u.y > P + COURT.y0 + 1 && u.y < P + COURT.y1;
 // The houses, street by street: [x, y] of the first one, how many across and down; two tiles each. The main street is six tiles wide, the lanes three or more, the square ten by ten.
 const HOUSES = [[14, 30, 2, 1], [16, 35, 1, 2], [13, 36, 1, 1], [14, 42, 2, 1], [17, 20, 2, 1], [24, 19, 1, 2], [20, 15, 2, 1], [25, 13, 1, 1], [33, 20, 2, 1], [34, 13, 1, 2], [39, 20, 1, 1], [39, 13, 1, 1],
@@ -59,6 +61,7 @@ export const pune = {
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60; mend(g);
     const watch = foes.filter((u) => u.watch), guests = folk(g, 'wedding'), rooms = folk(g, 'house'), K = mine(g, 1, 'shaistakhan')[0];
     for (const u of foes) if (u.def.los > 4) u.def = dim(u.type);
+    if (T.woke && !T.struck) among(g, S, 'Shivaji Maharaj');
     if (!T.said && g.time > 3) { T.said = 1; say(g, 'Your first men walk with the wedding by themselves. Lead the two other bands to the back of the house.'); }
 
     // the wedding goes to the square, and at midnight everybody goes home
@@ -138,12 +141,19 @@ export const pune = {
       for (const u of seekers) { if (u.type === 'shaistakhan' || (u.order && u.order.t === 'attack')) continue; const t = us.find((v) => far(u, v) < 4); if (t) g.cmdAttack([u], t); else if (!u.order || Math.hypot((u.order.x ?? 0) - aim.x, (u.order.y ?? 0) - aim.y) > 5) g.cmdMove([u], aim.x + u.id % 5 - 2, aim.y + u.id % 3 - 1, true); }
     }
 
-    // the way home
+    // the way home: whoever is near the Maharaj and has no order goes where he goes; when he is out, the others follow by the small lanes
+    if (T.struck && g.time > (T.tail || 0)) {
+      T.tail = g.time + 0.7; if (!T.told && g.time > T.struck + 3) { T.told = 1; say(g, 'Everybody near the Maharaj goes with him now. Lead him home by the marked lanes.'); }
+      const free = us.filter((u) => u !== S && (!u.order || u.order.auto || u.order.tail || u.order.t === 'wait')), walks = S && S.order && S.order.t === 'move';
+      if (S) { for (const u of free) { const d = far(u, S); if (d < 22 && (d > 6 || (walks && d > 1.8))) { g.cmdMove([u], S.x + (u.id % 3 - 1) * 0.8, S.y + (u.id % 2 ? 0.8 : -0.4), false); if (u.order) u.order.tail = 1; } } }
+      else if (T.king) for (const u of free) if (!u.order || !u.path) { const p = at(...LANES[nextLane(u)]); g.cmdMove([u], p.x, p.y, false); if (u.order) u.order.tail = 1; }
+    }
     if (T.struck) for (const u of us) if (far(u, EXIT) < 4) { leave(g, u); T.home++; T.last2 = g.time; if (u.type === 'shivaji') { T.king = 1; say(g, 'The Maharaj is out of the town. Horses are waiting in the dark.'); } }
     const left = soldiers(g, 0).length, need = LEAST[g.difficulty];
     if (!S && !T.king) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.king && T.home >= need + 1 && (!left || g.time > T.last2 + 14)) { T.end = 'home'; g.over = 'victory'; } else if (left + T.home < need + 1) { T.end = 'few'; g.over = 'defeat'; } else if (g.time > 420) { T.end = 'morning'; g.over = 'defeat'; }
   },
 
+  rings(g) { const T = g.task, S = mine(g, 0, 'shivaji')[0]; if (!T.struck) return []; const k = S ? nextLane(S) : LANES.length - 1, p = at(...LANES[k]); return [{ x: p.x, y: p.y, r: k === LANES.length - 1 ? 4 : 2.4, name: k === LANES.length - 1 ? 'Out of the town' : 'By this lane' }]; },
   acts(g) { const T = g.task, old = g.ents.some((e) => e.old && !e.dead), r = folk(g, 'house'); return T.woke && !T.free && !old && r.length && mine(g, 0).some((u) => r.some((v) => far(u, v) < 6)) ? [{ key: 'free', label: 'Let them go' }] : []; },
   act(g, key) { if (key !== 'free' || !pune.acts(g).length) return; g.task.free = g.time; say(g, '“Out with you, through the kitchen, and nobody will touch you.” They run.'); },
 
@@ -152,6 +162,7 @@ export const pune = {
     if (T.struck) out.push(`Out of the town by the road to the south-west: ${T.home} are out, you need the Maharaj and ${need} men`);
     else if (T.khan) out.push('Reach Shaista Khan before he is out of the town');
     else if (T.woke) out.push('The guards are up. Find Shaista Khan');
+    else if (T.dark && !g.ents.some((e) => e.old && !e.dead)) out.push('The old window is open. Bring all three bands to it, then go in');
     else if (T.dark) out.push({ text: T.brick ? 'Open the old window in the kitchen wall' : 'Bring at least three men to the kitchen wall, north of the house', bar: Math.min(1, T.brick / BREAK) });
     else out.push('Bring the two other bands to the lane north of the house, out of the light', { text: `Stay with the wedding until midnight: ${clock(Math.max(0, MIDNIGHT - g.time))}`, bar: Math.min(1, g.time / MIDNIGHT) });
     if (!T.loud && T.seen > 0) out.push({ text: 'A watchman is looking at our men', bar: Math.min(1, T.seen / WARY[g.difficulty]), bad: true });

@@ -151,8 +151,8 @@ const app = {
     const chief = this.game.ents.find((e) => !e.dead && this.game.ruler(e));
     if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
     if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = this.game.task.leaders.find((l) => l.id === chief.id).name; this.ui.toast(`${who} does not go with the army, to stay out of danger. Click the picture of ${who} to choose that one alone.`, '', 9000); }
-    // More than can go at once: each press takes the next, the nearest first, until all had their turn or twelve seconds have gone by: whoever comes back later wants the nearest again.
-    const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 12000 ? army.filter((e) => !r.had.has(e.id)) : army;
+    // More than can go at once: each press takes the next, the nearest first, until all had their turn or six seconds have gone by: whoever comes back later wants the nearest again.
+    const now = performance.now(), r = this.round; let rest = army.length > MOST && r && r.game === this.game && now - r.t < 6000 ? army.filter((e) => !r.had.has(e.id)) : army;
     const had = rest.length && rest.length < army.length ? r.had : new Set(); if (!rest.length) rest = army;
     const part = this.input.few(rest, false, true); for (const e of part) had.add(e.id); this.round = { game: this.game, t: now, had };
     if (part.length < army.length) this.ui.toast(`${part.length} of ${army.length} soldiers are chosen. At most ${MOST} can go at once. Press Army again for the others.`, 'bad', 7000);

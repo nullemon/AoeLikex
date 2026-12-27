@@ -1,6 +1,6 @@
 // Room between people of one side. Nobody is pushed by his own: who walks steers a little to the side round the others and may brush past them, who stands keeps his place,
 // who arrives takes a free place beside those who stand there already, and of two who stand on nearly the same point the later one takes one quiet step on his own feet.
-// Fields of a unit: place {x, y}: the ground he walks to and has taken for himself; step {x, y, t, dir}: a step aside (t: the kind of order he had, dir: how he looked);
+// Fields of a unit: place {x, y}: the ground he walks to and has taken for himself; aside {x, y, t, dir}: a step aside (t: the kind of order he had, dir: how he looked);
 // since: when he last walked; veer: how much he steers to the side, -1 to 1; ease: how much he slows down behind another, 0 to 0.85 (a rider less: at most 0.065 tiles in a step); calm: not before this time another step.
 import { via } from './boats.js';
 
@@ -76,22 +76,22 @@ export function crowded(g, u, v, d) {
   if (d >= apart(g, u, v) * part) return null;
   const a = u.since || 0, b = v.since || 0; let w = a > b || (a === b && u.id > v.id) ? u : v;
   if (w.machine || (w.firm && !(u.firm && v.firm))) w = w === u ? v : u; // who holds his ground does not leave it for others
-  return w.machine || w.step || w.swing || w.calm > g.time ? null : w;
+  return w.machine || w.aside || w.swing || w.calm > g.time ? null : w;
 }
 // The later of the two looks for free ground next to him, from which he can go on with what he does, and walks there.
 export function stepAside(g, u) {
   const o = u.order, t = o && o.id && g.byId.get(o.id), d = t && g.dist(u, t), work = t && (o.t === 'gather' || o.t === 'build');
   const p = beside(g, u, u.x, u.y, Math.max(2.2, u.def.space * 2.6), t && (work || o.t === 'attack') ? (x, y) => g.dist({ ...u, x, y }, t) <= Math.max(d, work ? 0.48 : 0) : null);
   u.calm = g.time + (p ? 1.5 : 3); if (!p) return;
-  u.step = { x: p.x, y: p.y, t: o ? o.t : '', dir: u.dir }; u.place = p;
+  u.aside = { x: p.x, y: p.y, t: o ? o.t : '', dir: u.dir }; u.place = p;
 }
 // One moment of that step. False when it is over, or he has something else to do.
 export function stepOn(g, u, dt) {
-  const s = u.step, dx = s.x - u.x, dy = s.y - u.y, d = Math.hypot(dx, dy), go = g.quick(u) * dt;
-  if (u.path || (u.order ? u.order.t : '') !== s.t || !g.map.passableAt(s.x, s.y, via(u))) { u.step = null; return false; }
+  const s = u.aside, dx = s.x - u.x, dy = s.y - u.y, d = Math.hypot(dx, dy), go = g.quick(u) * dt;
+  if (u.path || (u.order ? u.order.t : '') !== s.t || !g.map.passableAt(s.x, s.y, via(u))) { u.aside = null; return false; }
   g.setAnim(u, 'walk'); g.face(u, dx, dy);
   if (d > go) { u.x += (dx / d) * go; u.y += (dy / d) * go; return true; }
-  u.x = s.x; u.y = s.y; u.dir = s.dir; u.step = null; const r = u.vyuha && u.vyuha.rank; if (r && Math.hypot(r.x - u.x, r.y - u.y) < 2) { r.x = u.x; r.y = u.y; } // his place in the ranks is here now
+  u.x = s.x; u.y = s.y; u.dir = s.dir; u.aside = null; const r = u.vyuha && u.vyuha.rank; if (r && Math.hypot(r.x - u.x, r.y - u.y) < 2) { r.x = u.x; r.y = u.y; } // his place in the ranks is here now
   return true;
 }
 
@@ -105,7 +105,7 @@ export function steer(u, v, dx, dy, d, sum) {
 }
 // And so he goes: never backwards, never faster, and straight on over the last piece to his place.
 export function veer(g, u) {
-  const mx = u.x - u.px, my = u.y - u.py, l = Math.hypot(mx, my), w = u.path && u.pathI === u.path.length - 1 ? u.path[u.pathI] : u.step; if (l < 0.002 || l > 0.4) return;
+  const mx = u.x - u.px, my = u.y - u.py, l = Math.hypot(mx, my), w = u.path && u.pathI === u.path.length - 1 ? u.path[u.pathI] : u.aside; if (l < 0.002 || l > 0.4) return;
   let turn = Math.max(-1, Math.min(1, u.bend * 1.6)); if (w && Math.hypot(w.x - u.x, w.y - u.y) < 0.7) turn = 0;
   u.veer = (u.veer || 0) * 0.86 + turn * 0.14; u.ease = (u.ease || 0) * 0.75 + Math.min(0.85, u.slack * 1.6) * 0.25; if (Math.abs(u.veer) < 0.02 && u.ease < 0.02) { if (!u.bend && !u.slack) u.veer = u.ease = 0; return; }
   const s = u.veer * 0.55, k = Math.min(u.ease, 0.065 / l), who = via(u), x = u.x - my * s - mx * k, y = u.y + mx * s - my * k; if (g.map.passableAt(x, y, who)) { u.x = x; u.y = y; } else u.veer = 0;

@@ -171,9 +171,9 @@ const TOWN = { x0: 42, y0: 42, x1: 68, y1: 68 }, HEART = spot(55, 55), INNER = 1
 const PATHS = [['northern', 'n', [56, 50]], ['eastern', 'e', [60, 56]], ['western', 'w', [50, 56]]].map(([name, side, inn]) => ({ name, side, row: [...basin.road(name).filter(([x, y]) => x > 5 && x < 98 && y > 5), inn] }));
 export const EXIT = spot(...basin.marks.North), MEET = [spot(51, 33), spot(80, 50), spot(33, 63)]; // the way out; where the raiders fall on a cart, on the northern, eastern and western road
 const LURK = [spot(60, 25), spot(84, 60), spot(26, 58)], WATCH = spot(66, 30); // the woods from which they come; the ridge from which the Maharana looks at his town
-export const NEED = 14, STAY = 232, FULL = 14, HUNGER = 0.36, BANDS = { easy: 1, standard: 1.25, hard: 1.38 }, GRIT = { easy: 1, standard: 1.1, hard: 1.14 }; // guards that must stay in the town; when the order comes; what a cart brings; what the army eats in a second
-const SLOW = { easy: 1.4, standard: 1.35, hard: 1 }, EARLY = { easy: 14, standard: 14, hard: 9 }, TOGETHER = { easy: 0.7, standard: 0.7, hard: 0.8 }; // how much more time lies between the carts, and before the order to leave; so many seconds before a cart its road is called out; the share of the army that must be on the northern road at the end
-const CARTS = [[14, 2], [50, 0], [84, 1], [116, 2], [146, 0], [172, 1]]; // when a cart comes and on which road
+export const NEED = 14, STAY = 288, FULL = { easy: 18, standard: 18, hard: 14 }, HUNGER = 0.33, BANDS = { easy: 1, standard: 1.25, hard: 1.38 }, GRIT = { easy: 1, standard: 1.1, hard: 1.08 }; // guards that must stay in the town; when the order comes; what a cart brings; what the army eats in a second
+const SLOW = { easy: 1.5, standard: 1.5, hard: 1.3 }, EARLY = { easy: 14, standard: 14, hard: 9 }, TOGETHER = { easy: 0.7, standard: 0.7, hard: 0.8 }; // how much more time lies between the carts, and before the order to leave; so many seconds before a cart its road is called out; the share of the army that must be on the northern road at the end
+const CARTS = [[14, 2], [50, 0], [84, 1], [116, 2], [146, 0], [172, 1], [202, 2], [230, 0]]; // when a cart comes and on which road
 const HOMES = [['house', 44, 44], ['house', 49, 44], ['house', 44, 49], ['storehouse', 49, 49], ['house', 60, 44], ['house', 65, 44], ['house', 65, 49], ['market', 60, 49], ['house', 65, 59], ['house', 59, 65], ['house', 64, 65]];
 const home = (u) => Math.max(Math.abs(u.x - HEART.x), Math.abs(u.y - HEART.y)) < INNER;
 
@@ -188,7 +188,7 @@ export const gogunda_amber = {
     begin(g, { food: 42, n: 0, night: 0, got: 0, lost: 0, gone: 0, trap: 0, said: 0 }); know(g, basin.open);
     fort(g, { x0: O + TOWN.x0, y0: O + TOWN.y0, x1: O + TOWN.x1, y1: O + TOWN.y1, owner: 0, gates: PATHS.map((r) => [r.side, 12]) });
     calm(raise(g, 'town', 0, O + 59, O + 59)); for (const [k, x, y] of HOMES) calm(raise(g, k, 0, O + x, O + y)); mapped(g);
-    const M = put(g, 'mansingh', 0, O + 53, O + 57)[0]; M.umbrella = true;
+    const M = put(g, 'mansingh', 0, O + 53, O + 57)[0]; M.umbrella = true; if (g.difficulty !== 'hard') M.hp = M.maxHp = Math.round(M.maxHp * 1.4);
     ranks(g, 'matchlockman', 0, O + 49, O + 60, 14, 7); ranks(g, 'rajput', 0, O + 49, O + 64, 18, 6); // in the square
     ranks(g, 'mughalhorse', 0, O + 56, O + 48, 14, 3); ranks(g, 'mughalbow', 0, O + 63, O + 56, 8, 4); ranks(g, 'swordsman', 0, O + 47, O + 56, 12, 6);
     g.task.all = soldiers(g, 0).length;
@@ -222,7 +222,7 @@ export const gogunda_amber = {
     for (const c of carts) {
       const row = PATHS[c.road].row, D = g.byId.get(c.driver), foe = near(g, 1, c, 4.5), men = near(g, 0, c, 6.5);
       if (!c.hit && far(c, MEET[c.road]) < 5) { // they were waiting for it
-        c.hit = 1; if (g.time > (T.last || 0) + 20) T.last = T.alarm = g.time + 6; const n = many(g, (14 + c.no * 2) * BANDS[g.difficulty]), at = LURK[c.road], side = Math.round(n * 0.45);
+        c.hit = 1; if (g.time > (T.last || 0) + 20) T.last = T.alarm = g.time + 6; const n = many(g, (14 + Math.min(5, c.no) * 2) * BANDS[g.difficulty]), at = LURK[c.road], side = Math.round(n * 0.45);
         for (const u of [...put(g, 'mewarhorse', 1, at.x, at.y, n - side, 3), ...put(g, 'bhil', 1, at.x + 2, at.y + 2, side + 2, 4)]) { u.prey = c.id; u.from = c.road; tough(u, GRIT[g.difficulty]); }
         words(near(g, 0, c, 11).length > 5 ? 'Riders from the woods! Stay with the cart.' : 'Riders from the woods, and nobody is with the cart!', true); ping(g, c);
       }
@@ -230,7 +230,7 @@ export const gogunda_amber = {
         c.load = 0; c.left = g.time + 25; g.cmdStop([c]); T.lost++; g.events.push({ type: 'unhitch', x: c.x, y: c.y, dir: c.dir }); if (D) { D.run = g.time + 9; g.cmdMove([D], HEART.x, HEART.y, false); }
         words('The cart is lost. They take the sacks on their horses and let the driver and his oxen go.', true); continue;
       }
-      if (far(c, spot(...row[c.leg])) < 1.6 && ++c.leg >= row.length) { T.got++; T.food = Math.min(100, T.food + FULL); leave(g, c); if (D) leave(g, D); words(T.got === 1 ? 'The first cart is inside. Tonight there is bread.' : 'A cart is inside. The store is a little fuller.'); continue; }
+      if (far(c, spot(...row[c.leg])) < 1.6 && ++c.leg >= row.length) { T.got++; T.food = Math.min(100, T.food + FULL[g.difficulty]); leave(g, c); if (D) leave(g, D); words(T.got === 1 ? 'The first cart is inside. Tonight there is bread.' : 'A cart is inside. The store is a little fuller.'); continue; }
       if (foe.length) { if (c.order) g.cmdStop([c]); } else if (!c.order) { const to = spot(...row[c.leg]); g.cmdMove([c], to.x, to.y, false); }
       if (D && !D.run && far(D, c) > 1.8) go(g, [D], c);
     }
@@ -250,7 +250,13 @@ export const gogunda_amber = {
     // ---- at the barricades, always while others are out at a cart
     if (!T.leave && T.alarm && g.time > T.alarm) {
       T.alarm = 0; T.night++; if (T.inside >= NEED) words('A noise at the barriers! The guards are awake, and it is quiet again. They only wanted to see whether anybody was there.');
-      else { T.food = Math.max(0, T.food - 30); T.fires = (T.fires || 0) + 1; words(`Only ${T.inside} men are in the town. His men were over the barriers and at the store, and they are gone already!`, true); ping(g, spot(50, 50)); }
+      else { T.food = Math.max(0, T.food - ({ easy: 12, standard: 15 }[g.difficulty] || 30)); T.fires = (T.fires || 0) + 1; words(`Only ${T.inside} men are in the town. His men were over the barriers and at the store, and they are gone already!`, true); ping(g, spot(50, 50)); }
+    }
+
+    // ---- whoever stands idle outside, with no cart and no enemy near him, comes back to the town by himself (not on Hard)
+    if (!T.leave && g.difficulty !== 'hard') for (const u of own) {
+      const busy = u.order || home(u) || carts.some((c) => far(c, u) < 16 || far(MEET[c.road], u) < 12) || (CARTS[T.n] && T.warned && far(MEET[CARTS[T.n][1]], u) < 14) || foes.some((v) => !v.away && far(v, u) < 12);
+      u.idle = busy ? 0 : (u.idle || 0) + dt; if (u.idle > 5) { u.idle = 0; g.cmdMove([u], HEART.x + u.id % 7 - 3, HEART.y + (u.id >> 3) % 7 - 3, false); }
     }
 
     // ---- whoever follows them into the hills
@@ -268,14 +274,14 @@ export const gogunda_amber = {
     if (!T.leave && g.time > STAY * SLOW[g.difficulty]) { T.leave = g.time; words('An order from the emperor: the army is to leave Gogunda. Lead them out by the northern road, and keep them together.'); ping(g, EXIT); for (const u of foes) { u.fled = u.away = true; u.order = null; } }
     if (T.leave) {
       T.out = own.filter((u) => far(u, EXIT) < 9).length;
-      if (!T.rear && M && far(M, spot(...PATHS[0].row.at(-2))) < 9) {
+      if (!T.rear && M && !home(M)) { // by whichever gate he leaves the town
         T.rear = g.time; const [P] = put(g, 'pratap', 1, WATCH.x, WATCH.y); Object.assign(P, { fled: true, away: true, watch: true }); words('On the ridge stands a rider under an umbrella. It is Maharana Pratap. He looks at his town, and he waits until the army is gone.'); P.umbrella = true; ping(g, WATCH);
         for (const u of [...put(g, 'mewarhorse', 1, O + 62, O + 33, many(g, 12), 4), ...put(g, 'bhil', 1, O + 60, O + 31, many(g, 12), 4)]) { u.tail = 1; u.from = 0; }
       }
       const tail = foes.filter((u) => u.tail); T.tail = Math.max(T.tail || 0, tail.length); // some of his men cannot wait
-      for (const u of tail) if (tail.length < T.tail * 0.5 || g.time > T.rear + 40) { u.fled = u.away = true; u.order = null; } else { hunt(g, [u]); if (g.difficulty !== 'hard' && u.order && u.order.t === 'attack' && M && u.order.id === M.id) { const q = near(g, 0, u, 14).find((v) => v !== M); if (q) g.cmdAttack([u], q); } } // they strike at the end of the column, not at its leader
+      for (const u of tail) if (tail.length < T.tail * 0.5 || g.time > T.rear + 40) { u.fled = u.away = true; u.order = null; } else { hunt(g, [u]); if (u.order && u.order.t === 'attack' && M && u.order.id === M.id) { const q = near(g, 0, u, g.difficulty === 'hard' ? 14 : 60).filter((v) => v !== M && !v.fled && own.includes(v)).sort((a, b) => far(a, u) - far(b, u))[0]; if (q) g.cmdAttack([u], q); } } // they strike at the end of the column, not at its leader
       const P = mine(g, 1, 'pratap')[0]; if (P && T.out > own.length * 0.6 && !near(g, 0, spot(58, 35), 9).length) go(g, [P], spot(58, 37)); // he comes down when you are gone
-      if (M && far(M, EXIT) < 9 && T.out >= own.length * TOGETHER[g.difficulty]) return done('out', 'victory');
+      if (M && far(M, EXIT) < 9 && T.out >= own.length * TOGETHER[g.difficulty] && T.rear && g.time > T.rear + 3 && !foes.some((u) => u.tail && !u.fled)) return done('out', 'victory');
       if (g.time > T.leave + 100) return done('late', 'defeat');
     }
     if (!M) return done('hero', 'defeat');
@@ -286,7 +292,7 @@ export const gogunda_amber = {
 
   tasks(g) {
     const T = g.task, M = mine(g, 0, 'mansingh')[0], safe = { text: `Keep Raja Man Singh safe${health(M)}`, bar: strength(M) };
-    if (T.leave) return [{ text: `On the northern road: ${T.out || 0} of ${soldiers(g, 0).length}`, bar: (T.out || 0) / Math.max(1, soldiers(g, 0).length) }, `Be gone in ${clock(Math.max(0, T.leave + 100 - g.time))}`, safe];
+    if (T.leave) return [...(soldiers(g, 1).some((u) => u.tail) ? [{ text: 'Drive off the riders behind the column', bad: true }] : []), { text: `On the northern road: ${T.out || 0} of ${soldiers(g, 0).length}`, bar: (T.out || 0) / Math.max(1, soldiers(g, 0).length) }, `Be gone in ${clock(Math.max(0, T.leave + 100 - g.time))}`, safe];
     const n = CARTS[T.n], on = [...new Set(mine(g, 0, 'supplycart').filter((c) => c.load).map((c) => PATHS[c.road].name))], out = [{ text: T.food > 0 ? `Grain in the town: ${Math.ceil(T.food)}%` : 'The store is empty', bar: T.food / 100, bad: T.food < 20 }];
     out.push(on.length ? `Carts on the ${on.join(' and ')} road` : n ? `Next cart: ${PATHS[n[1]].name} road, ${clock(Math.max(0, n[0] * SLOW[g.difficulty] - g.time))}` : 'No more carts are coming');
     out.push({ text: `Guards in the town: ${T.inside || 0} (${NEED} needed)`, bad: (T.inside || 0) < NEED }); if (T.gone) out.push({ text: `${T.gone} men have gone home`, bad: true });
@@ -307,8 +313,8 @@ export const gogunda_amber = {
 // The fort itself cannot be taken. A storm makes an impression while it is fresh; whoever stays in the gap meets one new guard after the other. Strike, go back, rest, strike again: at last she offers terms.
 // To accept them is the victory. Whoever wants everything is still there when the armies of three kingdoms come.
 export const HEADS = [[83.5, 45], [84, 49], [83.5, 57.5], [82.5, 63]].map(([x, y]) => spot(x, y)), BREACH = spot(77.5, 54), TENTS = spot(94, 54); // the mouths of the tunnels between the ditch and the stream; the gap; the camp of the prince
-const HOLES = [51, 56, 52, 55, 53, 54], YARD = spot(71.5, 54), DIG = 38, DIGGERS = 4, FUSE = 180, FRESH = { easy: 42, standard: 40, hard: 24 }, SPARE = { easy: 15, standard: 14, hard: 9 }, RESTED = 9, ARMIES = { easy: 270, standard: 245, hard: 215 }, LEAST = { easy: 0.25, standard: 0.25, hard: 0.32 }, SENDS = [20, 48, 78, 108, 138]; // the gap from both ends to the middle; seconds for a tunnel, and by how many men; when it must be done; how long a storm is fresh; after how many seconds more fresh men come against it, again and again; how long they have to be away; when the three kingdoms come, counted from the breach; with less than this share of his men the prince gives up; when riders come during the digging
-const WILL = { easy: 1.7, standard: 1.35, hard: 1.2 }; // what a second of fresh storm is worth
+const HOLES = [51, 56, 52, 55, 53, 54], YARD = spot(71.5, 54), DIG = 38, DIGGERS = 4, FUSE = 180, FRESH = { easy: 42, standard: 40, hard: 24 }, SPARE = { easy: 15, standard: 14, hard: 9 }, RESTED = 9, ARMIES = { easy: 450, standard: 420, hard: 375 }, LEAST = { easy: 0.2, standard: 0.2, hard: 0.24 }, SENDS = [20, 48, 78, 108, 138]; // the gap from both ends to the middle; seconds for a tunnel, and by how many men; when it must be done; how long a storm is fresh; after how many seconds more fresh men come against it, again and again; how long they have to be away; when the three kingdoms come, counted from the breach; with less than this share of his men the prince gives up; when riders come during the digging
+const WILL = { easy: 0.95, standard: 0.8, hard: 1.15 }; // what a second of fresh storm is worth
 
 export const ahmednagar_murad = {
   names: ['The army of the prince', 'Ahmadnagar'], flags: ['mughal', 'ahmadnagar'], weather: 'fair', nobuild: true, notrain: true,
@@ -329,7 +335,7 @@ export const ahmednagar_murad = {
     const C = put(g, 'chandbibi', 1, YARD.x - 1, YARD.y)[0]; C.umbrella = true; C.fled = true; // she stands in the gap and nobody can harm her
     for (const [type, x, y, n, wide] of [['swordsman', 72.5, 50.5, many(g, 16), 4], ['spearman', 72.5, 56, many(g, 13), 4], ['archer', 69, 51, many(g, 13), 3], ['matchlockman', 69, 57, many(g, 5), 3]]) for (const u of station(ranks(g, type, 1, O + x, O + y, n, wide))) { u.fort = 1; tough(u, 1.8); }
     put(g, 'villager', 1, O + 70, O + 59, 8, 4).forEach((u) => { u.fled = true; u.mason = 1; });
-    know(g, plain.open); mapped(g); for (const u of soldiers(g, 0)) tough(u, u.def.hero ? 1.3 : { easy: 1.9, standard: 2.15, hard: 2.2 }[g.difficulty]); /* riders and foot in mail: a storm is hard, and most of them come back */ g.task.all = soldiers(g, 0).length; for (const p of g.players) p.popCap = 200;
+    know(g, plain.open); mapped(g); for (const u of soldiers(g, 0)) tough(u, u.def.hero ? 1.3 : { easy: 1.9, standard: 2.25, hard: 2.4 }[g.difficulty]); /* riders and foot in mail: a storm is hard, and most of them come back */ g.task.all = soldiers(g, 0).length; for (const p of g.players) p.popCap = 200;
   },
 
   judge(g) {
@@ -364,7 +370,7 @@ export const ahmednagar_murad = {
     const t = g.time - T.t1, men = own.filter((u) => within(u) || far(u, BREACH) < 4.5), n = men.length; T.men = n;
     if (n) { if (T.off >= RESTED) { T.dash = 0; T.storms++; T.guard = 0; } T.off = 0; T.dash += dt; } else T.off += dt;
     const fresh = T.dash < FRESH[g.difficulty]; if (n && T.dash > FRESH[g.difficulty] - 9 && T.called !== T.storms) { T.called = T.storms; words('The men are growing tired. Call them back to the camp now.'); }
-    if (n >= 8) T.will = Math.min(100, T.will + dt * (fresh ? WILL[g.difficulty] || WILL.standard : 0.25)); else if (T.will < 100) T.will = Math.max(0, T.will - dt * 0.12);
+    if (n >= 8) T.will = Math.max(0, Math.min(100, T.will + dt * (fresh ? WILL[g.difficulty] || WILL.standard : g.difficulty === 'easy' ? 0.1 : -0.2))); /* a storm that is spent only gives her courage */ else if (T.will < 100) T.will = Math.max(0, T.will - dt * 0.12);
     if (n && T.dash > FRESH[g.difficulty] + T.guard * SPARE[g.difficulty] && soldiers(g, 1).length < 90) { T.guard++; for (const u of station(ranks(g, T.guard % 2 ? 'swordsman' : 'spearman', 1, YARD.x - 5, YARD.y - 1 + (T.guard % 2) * 3, many(g, 8), 4))) { u.fort = 1; tough(u, 1.8); } words(T.guard === 1 ? 'Fresh men come out of the houses, and she leads them to the gap. This storm is over. Go back and rest!' : 'More and more of them come. Go back!', true); }
     if (!n && T.off > RESTED && !T.calm) { T.calm = 1; const spare = foes.filter((u) => u.fort), keep = many(g, 45); spare.slice(keep).forEach((u) => leave(g, u)); if (spare.length < keep) for (const u of station(ranks(g, 'swordsman', 1, YARD.x - 5, YARD.y - 2, keep - spare.length, 5))) { u.fort = 1; tough(u, 1.8); } for (const u of foes) if (u.fort) u.hp = u.maxHp; words(T.will < 100 ? 'It is quiet in the gap. Now they are carrying stones. When the men have rested, strike again.' : 'It is quiet in the gap.'); } if (n) T.calm = 0;
     for (const u of foes) if (u.fort) wear(u, far(u, C) < 9 ? like(u.type, 'queen', (d) => ({ atk: d.atk * 0.8, armor: (d.armor || 0) + 1 })) : like(u.type, 'hungry', (d) => ({ atk: d.atk * 0.6 }))); // near her they fight better
@@ -418,7 +424,7 @@ export const ahmednagar_murad = {
 // Once the guns speak the fort answers, wherever many men stand close together at the edge. Rao Surjan Hada loses heart slowly; then he sends his two sons. To receive them as guests is the victory.
 export const VALE = spot(12, 52), HILL = spot(48, 80), EDGE = 73.5; // the lower camp; the camp on the hill of Ran; nearer to the fort than this line its guns reach everybody
 export const BLOCKS = [[19.5, 58.5], [27, 64.2], [35, 68], [42, 72.5]].map(([x, y]) => spot(x, y)), BATTERY = [[40.5, 70.5], [46.5, 70.5], [52.5, 71]].map(([x, y]) => spot(x, y)); // where the way is closed; where the guns are to stand
-const WORK = 30, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58, 92, 126, 160, 194, 228], HEATS = { easy: 450, standard: 420, hard: 330 }, heat = (g) => HEATS[g.difficulty] || 420, GORGE = spot(35, 57.6), DOORS = [GORGE, spot(58, 62)], SHAKE = { easy: 0.36, standard: 0.29, hard: 0.27 }; // seconds of work for a block, and by how many men; pace of a gun; when the guns set out and when riders come; when the hot season ends it; where they come out; what one gun takes from his heart in a second
+const WORK = 38, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58, 92, 128, 166, 206, 248, 292, 336, 380], HEATS = { easy: 640, standard: 610, hard: 510 }, heat = (g) => HEATS[g.difficulty] || 610, GORGE = spot(35, 57.6), DOORS = [GORGE, spot(58, 62)], SHAKE = { easy: 0.2, standard: 0.15, hard: 0.2 }; // seconds of work for a block, and by how many men; pace of a gun; when the guns set out and when riders come; when the hot season ends it; where they come out; what one gun takes from his heart in a second
 
 export const ranthambore_akbar = {
   names: ['Mughals', 'Hadas of Bundi'], flags: ['mughal', 'chauhan'], weather: 'fair', folk: true, nobuild: true, notrain: true,
@@ -437,7 +443,7 @@ export const ranthambore_akbar = {
     for (const [x, y] of [[5, 47], [9, 45], [5, 52], [8, 57], [13, 59]]) calm(raise(g, 'camp', 0, O + x, O + y)); for (const [x, y] of [[43, 84], [48, 86], [53, 84], [56, 80]]) calm(raise(g, 'camp', 0, O + x, O + y));
     const A = put(g, 'akbar', 0, VALE.x - 1, VALE.y)[0]; A.umbrella = true;
     ranks(g, 'swordsman', 0, O + 14, O + 49, 16, 8); ranks(g, 'spearman', 0, O + 15, O + 54, 14, 7); ranks(g, 'matchlockman', 0, O + 15, O + 57.5, 14, 7); ranks(g, 'mughalhorse', 0, O + 22, O + 49, 12, 3); ranks(g, 'mughalbow', 0, O + 20, O + 53, 8, 4);
-    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, { easy: 1.4, standard: 1.7, hard: 1.77 }[g.difficulty]);
+    for (const u of soldiers(g, 0)) if (!u.def.hero) tough(u, { easy: 1.55, standard: 1.7, hard: 2.05 }[g.difficulty]);
     const R = put(g, 'surjanhada', 1, O + 63.2, O + 51.6)[0]; R.fled = true; R.umbrella = true; for (const [type, x, y, n] of [['swordsman', 68, 54, 8], ['archer', 74, 53, 8], ['rajput', 70, 47, 8]]) for (const u of ranks(g, type, 1, O + x, O + y, n, 4)) u.fled = true; // the watch on the rock, out of reach
     know(g, ran.open); mapped(g); g.task.all = soldiers(g, 0).length; for (const p of g.players) p.popCap = 200;
   },
@@ -487,7 +493,7 @@ export const ranthambore_akbar = {
 
     // ---- they come out of the gorge
     if (T.sally < SALLY.length && !T.offer && g.time > SALLY[T.sally]) {
-      const n = T.sally++, D = DOORS[n % 2], list = [...ranks(g, 'rajput', 1, D.x, D.y, many(g, 11 + n * 1.5), 5), ...ranks(g, 'archer', 1, D.x + 3, D.y + 1.5, many(g, 6 + n * 0.6), 4)]; for (const u of list) u.band = n + 1; T.size = list.length;
+      const n = T.sally++, D = DOORS[n % 2], list = [...ranks(g, 'rajput', 1, D.x, D.y, many(g, 11 + Math.min(n, 6) * 1.5), 5), ...ranks(g, 'archer', 1, D.x + 3, D.y + 1.5, many(g, 6 + Math.min(n, 6) * 0.6), 4)]; for (const u of list) u.band = n + 1; T.size = list.length;
       words(n ? ['Riders from the gorge again!', 'They come once more. The Hadas do not wait behind their wall.', 'Riders in the gorge!'][n % 3] : 'Riders of the Hadas come out of the gorge. They want our workers!', true); ping(g, D);
     }
     const goals = T.guns.map((G) => G.id && G.s === 2 && g.byId.get(G.id)).filter(Boolean), prize = k >= 0 && !goals.length ? BLOCKS[k] : goals.length ? goals[Math.floor(g.time / 40) % goals.length] : HILL;

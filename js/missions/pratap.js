@@ -1,7 +1,7 @@
 // The campaign of Maharana Pratap of Mewar. Facts and sources: docs/campaigns.md, section 5.
 // Here: Haldighati, Gogunda, Mohi, Dewair (chapters 2, 3, 4 and 6). Chittor, Kumbhalgarh and The Last Hunt (1, 5 and 7) are in pratap_sieges.js.
 // In all of them Rajputs stand on both sides, unarmed drivers and their oxen run off unharmed, and the horse Chetak carries his master home.
-import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, atLeast, until, led } from './kit.js';
+import { O, put, raise, clear, mend, mine, clock, say, soldiers, health, hero, hunt, guard, station, leave, fort, alive, atLeast, until, led, among } from './kit.js';
 import { many, far, NAMES, off, begin, know, mapped, cheer, wounded, ping, near, calm, groves, beacon, go, force, spot, FLAGS } from './pratap_land.js';
 import khamnor from '../lands/haldighati.js';
 import basin from '../lands/gogunda.js';
@@ -257,6 +257,8 @@ export const gogunda = {
     if (!T.gone && round_(g, soldiers(g, 0)) && !T.round) { T.round = 1; say_('They take the hidden path round the town, out of sight of the walls.'); }
     guard(g, foes, 13);
     if (!T.close && P && near(g, 0, spot(55, 55), 18).length) { T.close = 1; say_('Too close! The town is full of soldiers and has towers. Stay among the trees.', true); }
+    const storm = T.gone ? 0 : near(g, 0, spot(55, 55), 14.5).length; T.storm = storm > 5 ? (T.storm || 0) + dt : 0; // whoever attacks the town has the whole army of Man Singh against him, not only the watch at the gates
+    if (T.storm > 5 && g.time > (T.sally || 0) && foes.length < 110) { if (!T.sally) say_('The gates open, and the whole army of Man Singh comes out of the streets. Away from the town!', true); T.sally = g.time + 11; const n = many(g, 9); station([...put(g, 'rajput', 1, O + 55, O + 53, n, 4), ...put(g, 'mughalhorse', 1, O + 56, O + 57, n, 4), ...put(g, 'matchlockman', 1, O + 53, O + 55, Math.round(n * 0.6), 4)]); }
 
     if (!T.gone && T.grain <= 0) { T.gone = g.time; say_('Their store is empty. The gates open, and the army marches off along the northern road!'); for (const u of mine(g, 1)) { u.post = null; u.cart = 0; u.fled = true; } }
     if (T.gone) for (const u of mine(g, 1)) { const out = spot(...ROADS[0].row[1]); if (far(u, out) < 5) leave(g, u); else go(g, [u], out); }
@@ -342,7 +344,9 @@ export const mohi = {
     if (heard && !T.fled) T.stir = (T.stir || 0) + dt; else if (!heard) T.stir = 0;
     if (heard && !fire.lit && T.stir > 3 && post.length > 2) { fire.lit = true; say(g, cols.length ? 'The alarm fire of Mohi is burning, and a column is still near. Get away, before it turns round!' : 'The alarm fire is burning, but nobody is left to see it.', !!cols.length); ping(g, fire); }
     if (heard) T.loud = g.time;
-    if (T.down && !post.length && cols.length && !T.early) { T.early = 1; fire.lit = true; ping(g, fire); say(g, 'Mohi has fallen, but the columns are still near. They have seen the fire, and they turn round!', true); }
+    if (T.down && !post.length && cols.length && !T.early) { T.early = 1; fire.lit = true; ping(g, fire); say(g, 'Mohi has fallen, but the columns are still near. They have seen the fire, and they turn round!', true);
+      if (g.difficulty === 'easy') for (const k of new Set(cols.map((u) => u.column))) { const c = cols.find((u) => u.column === k); for (const [type, n] of [['mughalhorse', 8], ['rajput', 5]]) for (const u of put(g, type, 1, c.x, c.y, n, 4)) u.column = k; } // the rest of the column comes too: on Easy its head alone was beaten by the army of a village
+    }
     if (fire.lit && !(T.early && cols.length) && (g.time - (T.loud || 0) > 25 || !post.length)) fire.lit = false;
     if (fire.lit && cols.length) T.alarm = Math.min(1, T.alarm + dt / ({ easy: 75, hard: 45 }[g.difficulty] || 60));
 
@@ -400,6 +404,7 @@ export const dewair = {
 
   judge(g) {
     const T = g.task, P = hero(g, 'pratap', 'Maharana Pratap'), A = hero(g, 'amarsingh', 'Prince Amar Singh'), foes = soldiers(g, 1), dt = g.time - (T.now ?? g.time); T.now = g.time;
+    among(g, P, 'Maharana Pratap'); among(g, A, 'Prince Amar Singh');
     if (!T.said && g.time > 4) { T.said = 1; say(g, 'The first post is asleep. Put riders beside its beacon, the alarm fire, and nobody can light it.'); }
     T.posts.forEach((p, k) => {
       if (p.taken) return;

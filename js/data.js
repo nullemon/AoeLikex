@@ -210,7 +210,7 @@ export const UNITS = {
     desc: 'Armoured horseman from the hills of Ghor. Meet him with spears.',
   },
   muizz: {
-    name: 'Sultan Muhammad of Ghor', art: 'ghuridlancer', hp: 820, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: true,
+    name: 'Sultan Muhammad of Ghor', short: 'Sultan Muhammad', art: 'ghuridlancer', hp: 820, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'Ruler at Ghazni. If he is hurt, his army breaks.',
     desc: 'Ruler of the Ghurids at Ghazni. When he is wounded, his army will break.',
@@ -497,7 +497,7 @@ export const UNITS = {
     desc: 'He began with thirty men and made Bundelkhand free. Almost eighty years old, and still on the wall.',
   },
   bangash: {
-    name: 'Nawab Muhammad Khan Bangash', art: 'ghuridarcher', hp: 760, atk: 18, armor: 4, range: 5.5, cooldown: 1.7, speed: 3.1, los: 9, pop: 1, hero: true, flees: true,
+    name: 'Nawab Muhammad Khan Bangash', short: 'Nawab Bangash', art: 'ghuridarcher', hp: 760, atk: 18, armor: 4, range: 5.5, cooldown: 1.7, speed: 3.1, los: 9, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, projectile: 'arrow', bonus: { inf: 1.2 },
     brief: 'General of the emperor. A man of his word.',
     desc: 'General of the emperor, an Afghan of about sixty-five. Stubborn, brave, and a man of his word.',
@@ -1269,7 +1269,7 @@ export const UNITS = {
     desc: 'General of Bijapur. For once three kingdoms have put their armies under one man.',
   },
   rahim: {
-    name: 'Khan-i-Khanan Abdur Rahim', art: 'ghuridlancer', hp: 900, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 8, pop: 1, hero: true, flees: 0.35,
+    name: 'Khan-i-Khanan Abdur Rahim', short: 'Khan-i-Khanan', art: 'ghuridlancer', hp: 900, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 8, pop: 1, hero: true, flees: 0.35,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'A famous poet and a dangerous soldier.',
     desc: 'A poet whose verses are still sung, and a dangerous soldier.',

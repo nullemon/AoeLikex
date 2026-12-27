@@ -22,7 +22,7 @@ North is up on the screen. One tile is about 85 m. Nothing is squeezed.
 The long valley between two walls of hills that climbs from the side of Marwar to the edge of Mewar; Dewair on the open upland at its top; Kumbhalgarh to the south-west, whence Pratap comes; the open country in the north-east, whence help comes for the Mughals.
 
 ## Guessed
-That there were just four posts, and where. The sources speak of one main post at Dewair and many smaller ones. The beacons are ours. The last climb out of the valley is made wider than it is.
+That there were just four posts, and where. The sources speak of one main post at Dewair and many smaller ones. The beacons are ours. The last climb out of the valley is made wider than it is. The hill path is ours too: it crosses the ridge east of the start, at its lowest place, where the ground is really too steep. Without it the soldiers from the town walked 200 tiles round the hills and past the last post; now it is 41.
 
 ## Left out, because later
 The memorial of 2012, the highway and the railway.
@@ -38,4 +38,4 @@ Since 26 December the field of the battle lies, unchanged, inside a medium land 
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
 - **Ours:** woods, fields, wells, stone, gold, fruit, and the 5 small villages, which have no names because they are invented.
-- **No room for a base:** there is no level ground of 17 by 17 tiles within 90 steps of the player that is not nearer to the enemy.
+- **Room for a base:** 25 by 25 tiles round 77, 86; 46 tiles to walk from where the player begins, 126 from the enemy.
