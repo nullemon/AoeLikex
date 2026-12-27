@@ -12,7 +12,7 @@
 import { O, put, raise, say, guard } from './kit.js';
 import { UNITS } from '../data.js';
 
-const GUARD = 12, CREW = 8, SHARE = { easy: 0.6, standard: 1, hard: 1.4 }, HARDY = { easy: 1.6, standard: 2, hard: 2.4 }, AGAIN = { easy: 90, standard: 60, hard: 45 }; // men, workers; seconds until the main house has trained a new man, as long as somebody works
+const GUARD = 12, CREW = 8, SHARE = { easy: 0.6, standard: 1, hard: 1.4 }, STOCK = { easy: 3, standard: 6, hard: 10 }, HARDY = { easy: 1.6, standard: 2, hard: 2.4 }, AGAIN = { easy: 90, standard: 60, hard: 45 }; // men, workers; seconds until the main house has trained a new man; STOCK: for how many of them there are goods in store at the start, the workers bring more
 const PLAN = [['house', 6, -4], ['house', 6, 0], ['house', 6, 4], ['house', -2, 7], ['house', 2, 7], ['storehouse', -7, 1], ['tower', 9, 8]]; // beside the main house
 const ping = (g, at) => g.events.push({ type: 'land', x: at.x, y: at.y });
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -45,7 +45,7 @@ export function pitch(g, K, home) { // home: the player's hall
   for (const u of put(g, 'villager', 1, door.x + 1, door.y + 1, CREW, 4)) mark(u);
   const n = Math.max(3, Math.round((C?.guard ?? GUARD) * (SHARE[g.difficulty] || 1))), men = kinds.length ? kinds : ['spearman', 'archer'];
   for (let k = 0; k < n; k++) { const a = k / n * 6.283, [u] = put(g, men[k % men.length], 1, door.x + Math.cos(a) * 5, door.y + 1 + Math.sin(a) * 4); if (u) { mark(u); u.post = { x: u.x, y: u.y }; } }
-  g.task.foe = { hall: hall.id, at: { x: door.x, y: door.y }, n, men, new: 0, kings: [], found: 0, name: C?.name || 'their camp' };
+  g.task.foe = { hall: hall.id, at: { x: door.x, y: door.y }, n, men, new: 0, stock: STOCK[g.difficulty] || 6, kings: [], found: 0, name: C?.name || 'their camp' };
 }
 
 const KING = (g, K) => { const F = g.task.foe, one = K.camp && K.camp.king; if (one) return one; return F ? F.kings : []; };
@@ -59,23 +59,25 @@ export function tend(g, K, begun, left) {
   const all = list(g), hall = g.byId.get(F.hall), stands = hall && !hall.dead, crew = all.filter((e) => e.type === 'villager'), men = all.filter((e) => e.kind === 'unit' && e.type !== 'villager');
   if (!F.found && (begun || left < K.half)) { // the scouts are back
     F.found = 1; const N = g.map.size, X = Math.floor(F.at.x), Y = Math.floor(F.at.y), seen = g.players[0].explored; for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) if (g.map.inside(X + i, Y + j) && i * i + j * j < 86) seen[(Y + j) * N + X + i] = 1;
-    for (const e of all) if (e.kind === 'building') e.seen = true; ping(g, F.at); say(g, `The scouts have found ${F.name}. If its main house falls, the enemy gives up.`, false, F.at);
+    for (const e of all) if (e.kind === 'building') e.seen = true; ping(g, F.at); say(g, `The scouts have found ${F.name}. If its main house falls and its people are beaten, the enemy gives up.`, false, F.at);
   }
   for (const u of crew) if (!u.order) { const n = g.ents.filter((e) => e.kind === 'node' && !e.dead && !e.def?.wet && far(e, F.at) < 22).sort((a, b) => far(a, u) - far(b, u))[u.id % 5]; if (n) g.cmdGather([u], n); }
   guard(g, men, 12);
-  if (begun && stands && crew.length && men.length < F.n && !men.concat(hall).some((e) => g.time - (e.lastHit ?? -99) < 10)) { F.new++; if (F.new >= (AGAIN[g.difficulty] || 60)) { F.new = 0; const [u] = put(g, F.men[g.nextId % F.men.length], 1, F.at.x, F.at.y); if (u) { u.base = 1; u.post = { x: u.x, y: u.y }; } } }
-  if (!stands && !F.down) { F.down = 1; say(g, men.length ? 'Their main house has fallen. The guard still fights!' : 'Their main house has fallen.', false, F.at); }
+  F.stock = (F.stock ?? 0) + crew.length / CREW / (AGAIN[g.difficulty] || 60); // all the workers together bring in as much as is trained; when they are gone, only what lies in store is left
+  if (begun && stands && F.stock >= 1 && men.length < F.n && !men.concat(hall).some((e) => g.time - (e.lastHit ?? -99) < 10)) { F.new++; if (F.new >= (AGAIN[g.difficulty] || 60)) { F.new = 0; F.stock--; const [u] = put(g, F.men[g.nextId % F.men.length], 1, F.at.x, F.at.y); if (u) { u.base = 1; u.post = { x: u.x, y: u.y }; } } }
+  if (!stands && !F.down) { F.down = 1; say(g, men.length ? 'Their main house has fallen. The guard still fights!' : crew.length ? 'Their main house has fallen. Only the workers are left.' : 'Their main house has fallen.', false, F.at); }
+  if (F.down && Math.floor(g.time) % 8 === 0) { const u = all.find((e) => e.kind === 'unit'); if (u) ping(g, u); } // a ring shows where one of the last is
 }
 export function yields(g, K) { // 'king', 'camp' or nothing
   const F = g.task.foe; if (!F) return ''; const kings = KING(g, K), down = g.task.hauled || []; if (kings.length && kings.every((t) => down.includes(t))) return 'king';
-  return F.down && !list(g).some((e) => e.kind === 'unit' && e.type !== 'villager') ? 'camp' : '';
+  return F.down && !list(g).some((e) => e.kind === 'unit') ? 'camp' : ''; // the owner's rule: the main house and everybody of the camp
 }
 export function wayOut(g, K) { // the line under the goals
-  const F = g.task.foe; if (!F) return null; const names = kingOf(g, K), house = F.down ? 'the guard of their camp is beaten' : 'their main house falls';
+  const F = g.task.foe; if (!F) return null; const names = kingOf(g, K), left = F.down ? list(g).filter((e) => e.kind === 'unit').length : 0, house = F.down ? `nobody of their camp is left (${left} still there)` : 'their main house falls and nobody of their camp is left';
   return `They give up when ${names.length ? `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} are` : `${names[0]} is`} badly wounded, or when ` : ''}${house}`;
 }
 export function giveUp(g, K) { // the words of the last page
   const by = g.task.yield, names = KING(g, K).map((t) => UNITS[t]?.name).filter(Boolean);
   return by === 'king' ? ['The enemy gives up', `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} were` : `${names[0]} was`} badly wounded and carried away. The army did not fight on without its leader.`]
-    : ['The enemy gives up', 'The main house had fallen, and the guard was beaten. The enemy had no home left in this country, and the fighting ended.'];
+    : ['The enemy gives up', 'The main house had fallen, and nobody of the camp was left to fight or to work. The enemy had no home left in this country, and the fighting ended.'];
 }
