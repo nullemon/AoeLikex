@@ -1,0 +1,39 @@
+diff --git a/js/main.js b/js/main.js
+index a67fa059..cd1015b8 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -279,7 +279,7 @@ const app = {
+         case 'noroom': if (ev.owner === 0) this.ui.toast(ev.what ? `No more room inside the ${ev.what}` : 'No more room inside the building'); break;
+         case 'idles': break; // js/tidings.js
+         // a battle that marks a place together with its words (ping, a wave that lands) gives the message its "Show me"
+-        case 'say': { const next = ev.x === undefined && list.slice(n + 1).find((q) => q.type === 'say' || q.type === 'land'), at = ev.x !== undefined ? [ev.x, ev.y] : ev.at || (next && next.type === 'land' ? [next.x, next.y] : null); this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000, at); if (ev.x !== undefined) this.trouble = at; } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
++        case 'say': { const open = (q) => q && q.type === 'land' && !q.told, next = ev.x === undefined && !ev.at && (open(list[n - 1]) ? list[n - 1] : list.slice(n + 1).find((q) => q.type === 'say' || q.type === 'land')), mark = open(next) ? next : null, at = ev.x !== undefined ? [ev.x, ev.y] : ev.at || (mark ? [mark.x, mark.y] : null); if (mark) mark.told = 1; /* the place may be marked just before the words or just after them */ this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000, at); if (ev.x !== undefined) this.trouble = at; } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
+         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
+         case 'horn': setTimeout(() => { if (this.game === g && !this.paused) a.play('tutari', ev.x, ev.y, 1, ev.call % 4); }, ev.wait * 1000); break; // a trumpeter on his spot
+         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;
+diff --git a/js/missions/kit.js b/js/missions/kit.js
+index 2a161f93..b3b08028 100644
+--- a/js/missions/kit.js
++++ b/js/missions/kit.js
+@@ -183,7 +183,7 @@ export function hero(g, type, name, soft) {
+ }
+ // What can lose the battle, in few words, for risks(g) of a battle: the phone shows these under its first task. more: tasks(g) does not say it, so the computer shows it too. bad: near now
+ export const alive = (name, u) => u && { text: `${name} ${Math.ceil((u.def.hero ? strength(u) : u.hp / u.maxHp) * 100)}%`, bad: (u.def.hero ? strength(u) : u.hp / u.maxHp) < 0.6 };
+-export const atLeast = (n, least, more) => ({ text: `Men left: ${n}. At least ${least} must stay`, bad: n < least * 1.4, more });
++export const atLeast = (n, least, more) => ({ text: `Men left: ${n}. At least ${least} must live`, bad: n < least * 1.4, more });
+ export const until = (name, t, more) => ({ text: `${name} ${clock(Math.max(0, t))}`, bad: t < 60, more });
+ export const health = (u) => (u ? ` (${Math.ceil((u.def.hero ? strength(u) : u.hp / u.maxHp) * 100)}%)` : '');
+ 
+diff --git a/js/ui.js b/js/ui.js
+index 39387b31..bed7cfa1 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -304,6 +304,8 @@ export class UI {
+       if (box.classList.contains('brief') !== !!this.brief) { box.classList.toggle('brief', !!this.brief); const f = box.querySelector('.fold'); f.title = this.brief ? 'Show all goals' : 'Fold the goals'; f.setAttribute('aria-label', f.title); }
+       this.setHtml(box.firstChild, `<b>${g.mission.title}</b>` + this.taskLines(g), {});
+       this.setHtml(box.lastChild, ((g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" data-do="${a.key}">${esc(a.label)}</button>`).join(''), {});
++      const asks = box.firstChild, key = g.mission.title + this.brief + innerWidth; if (this.stood?.key !== key || !box.lastChild.firstChild) { this.stood = { key, tall: 0 }; asks.style.minHeight = ''; } // while there is a button it never jumps up under the pointer when a line above it goes
++      const end = asks.lastElementChild; if (box.lastChild.firstChild && end) { const tall = end.offsetTop + end.offsetHeight - asks.offsetTop, now = performance.now(); if (tall >= this.stood.tall || now - this.stood.t > 6000) { this.stood.tall = tall; this.stood.t = now; asks.style.minHeight = tall + 'px'; } } // and closes the gap six seconds later
+     }
+     else { // the goal of an open match, and under it a finished wonder: its clock is on the screen for both sides
+       const all = g.ents.filter((e) => e.def.sacred && e.built && !e.dead), clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), box = $('tasks'), goal = app.tidings.goal(g); box.hidden = false;
