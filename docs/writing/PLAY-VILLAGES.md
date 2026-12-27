@@ -12,7 +12,8 @@ This report grows after each battle. Points of PLAY-NEW.md and PLAY-BIG.md are n
 | The Guests | won | 1 | 16:28 | yes, at once | right |
 | Umrani, The Lake and the Seven | won, but not fairly (V1) | 2 | 7:49 lost, 18:28 won | yes, at once | right |
 | Diwani, The First Year | won | 3 | 8:09 lost, 11:14 lost, 15:07 won | yes, at once | right |
-| Mahoba | won on the field, then counted as lost (V12) | 2 so far | 12:39 lost, 18:14 "never set out" | yes, at once | right |
+| Mahoba | won, but first counted as lost (V12) | 2 | 12:39 lost, 18:14 "never set out", from the saved game 19:02 won | yes, at once | right |
+| The Kings of the Forest | won | 2 | 13:46 lost, 12:14 won | yes, at once | right |
 
 ## The worst points first
 
@@ -105,6 +106,13 @@ While one builds, the panel counts down "The Sultans' army comes in ...". At zer
 
 ![The alarm, and nobody there](played/vil-diwani-false-alarm.jpg)
 
+### V17. The Kings of the Forest: "The sacks are empty", with 2280 food in the store
+In this battle the army lives on "Grain for 3:55", and when it is gone the battle is lost. At the same time the village goes on farming, and the bar at the top showed 2280 food. In my first try all four kings had joined, 79 soldiers stood before the great king, 44 of his men were left, and then: "The sacks are empty. An army cannot eat leaves." With the two numbers in one picture nobody understands that.
+**Better:** either the village helps: "500 food sent after the army: one more minute of grain", with a button. That would give the village a use for the whole battle, and I would like it best. Or one clear sentence when the march begins: "The village is too far away. The army has only the grain on its carts."
+**Also:** the line that says why the battle was lost always gives the same advice: "Each king who joins brings grain: march to the nearest ring." (Read in the code.) It is the wrong advice for somebody who had already won all four. For four kings better: "All four kings had joined, but the way was too long. Next time wait with the army at the first ring before the march begins."
+
+![2280 food at the top, grain for 14 seconds at the left](played/vil-kings-grain.jpg)
+
 ### V15. Mahoba: villagers count as soldiers
 The panel says "Men left: 74. At least 5 must stay", but the army has 50. The other 24 are villagers and others who never march. So the number says nothing about the danger. For the way home it says "At least 23 must stay", and 19 of the 58 are villagers in the village.
 **Better:** count only those who march.
@@ -148,4 +156,11 @@ In my first try the army stood on the south shore of the lake, close to the town
 - **Is it clear?** Yes, and it has words of its own: "The army breaks camp in 6:13".
 - **Time:** a little over six minutes. Enough: 44 to 50 soldiers. Later one waits about four and a half minutes at the lake. That is not too long, because the band from the gate and Udal come in between.
 - **Every promised enemy?** In the second try yes: Udal, the elephants of the friend, the small band, Udal from the north, Alha's foot soldiers, Alha himself. All came and fought. In the first try the friend never came (V16).
-- **Tries:** first lost at 12:39 (V16). In the second the field was won at 18:08, and the battle was called lost at 18:14 (V12). I had saved the game before, and go on from there.
+- **Tries:** first lost at 12:39 (V16). In the second the field was won at 18:08, and the battle was called lost at 18:14 (V12). I had saved the game at 18:08. From there I gave the order to go home at once, and won at 19:02 with 29 men home. The way home is short and a little empty: the riders of Mahoba come 13 seconds before the end and reach nobody.
+
+### The Kings of the Forest
+- **Is it clear?** Yes, and the first message also tells the plan: "Take the back path and go straight for the king. Spare his men, for they will soon be with us." The rings and the names on the small map lead well. This is the clearest of the six battles, and for me the most beautiful one.
+- **Time:** six and a half minutes. Right. 48 soldiers both times. Food was short, wood was left over. The bushes at the lower edge of the village look like trees, but cannot be cut; my villagers walked there and stood idle.
+- **Every promised enemy?** Yes. All four kings had their men, the great king had 53, and at the end "the last men of the valley" really came down from the hills and fought.
+- **Tries:** two. The first was lost at 13:46 for want of grain (V17). In the second I sent the army to the first ring *before* the march began, and went from king to king without a rest. That saved almost three minutes: 12:14, with 1:36 of grain left. It is allowed, and it is a fine thing to find out, but only somebody who has lost once will find it.
+- **After the defeat:** the page says that the sacks are empty. That is clear. The advice is only right for somebody with few kings (V17).
