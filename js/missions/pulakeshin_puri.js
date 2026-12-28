@@ -99,7 +99,7 @@ export const puri = {
 
   tide(g) { if (g.task && g.task.village && g.task.village.free) return 0.2; const w = tide(g.time), h = w.low ? Math.max(0.45 - (LOW - w.left) / 10, 0.45 - w.left / 24) : Math.min(1, 0.45 + (HIGH - w.left) / 6, 0.45 + w.left / 14); return Math.max(0, h); }, // how high the water is seen over the fords (js/tide.js)
 
-  rings(g) { const T = g.task, w = tide(g.time); return [...QUAYS.map((q, k) => ({ x: q.at.x, y: q.at.y, r: NEAR, bad: !T.own[k] })), ...FORDS.map((f) => ({ x: f.x, y: f.y, r: 2.6, bad: !w.low }))]; },
+  rings(g) { const T = g.task, w = tide(g.time); return [...QUAYS.map((q, k) => ({ x: q.at.x, y: q.at.y, r: NEAR, name: q.name[0].toUpperCase() + q.name.slice(1), bad: !T.own[k] })), ...FORDS.map((f) => ({ x: f.x, y: f.y, r: 2.6, name: 'Ford', bad: !w.low }))]; },
 
   tasks(g) {
     const T = g.task, w = tide(g.time), left = WIND[g.difficulty] - g.time, out = [{ text: w.low ? `Low water, the fords close in ${clock(w.left)}` : `High water, the fords open in ${clock(w.left)}`, bad: w.low && w.left < 11 }];

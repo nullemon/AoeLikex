@@ -155,7 +155,7 @@ export const hotdish = {
     if (T.safe + left < T.need || (!left && !both)) return done('men', 'defeat');
   },
 
-  rings: (g) => [...WOODS.map((w) => ({ x: w.x, y: w.y, r: WOOD, ...(g.time < STARTS[g.difficulty] + 40 && ROADS.some((q) => q.woods[0] === w) ? { name: 'First wood' } : {}) })), ...ROADS.map((r) => ({ x: r.end.x, y: r.end.y, r: 4, name: 'The hills' }))],
+  rings: (g) => [...WOODS.map((w) => ({ x: w.x, y: w.y, r: WOOD, ...(g.time < STARTS[g.difficulty] + 40 && ROADS.some((q) => q.woods[0] === w) ? { name: 'First wood' } : { name: 'Wood' }) })), ...ROADS.map((r) => ({ x: r.end.x, y: r.end.y, r: 4, name: 'The hills' }))],
 
   tasks(g) {
     const T = g.task, us = soldiers(g, 0), K = mine(g, 0, 'chanakya')[0]; if (!T.back) { const n = soldiers(g, 1).filter((u) => u.van).length; return [T.van ? { text: `Beat their vanguard: ${n} still fight`, bar: 1 - n / Math.max(1, T.vans) } : 'Stand together before the gates', `Your men: ${us.length}`, 'Keep Chandragupta Maurya safe']; }
@@ -286,7 +286,7 @@ export const pataliputra = {
     if (T.gain && !held) { T.none = (T.none || 0) + 1; if (T.none > 25) return done('villages', 'defeat'); } else T.none = 0;
   },
 
-  rings: (g) => (g.task.won ? [{ x: PALACE.x, y: PALACE.y, r: 5 }] : VILLAGES.map((v, k) => ({ x: v.at.x, y: v.at.y, r: NEAR, bad: !g.task.v[k].mine, name: v.name.replace('Village by the ', '').replace(' village', '') }))),
+  rings: (g) => (g.task.won ? [{ x: PALACE.x, y: PALACE.y, r: 5, name: 'Palace' }] : VILLAGES.map((v, k) => ({ x: v.at.x, y: v.at.y, r: NEAR, bad: !g.task.v[k].mine, name: v.name.replace('Village by the ', '').replace(' village', '') }))),
 
   tasks(g) {
     const T = g.task, us = soldiers(g, 0), held = T.v.filter((v) => v.mine).length, C = mine(g, 0, 'chandragupta')[0], out = [];
@@ -405,7 +405,7 @@ export const seleucus = {
     }
   },
 
-  rings: (g) => { const T = g.task; return T.tent ? [{ x: TENT.x, y: TENT.y, r: 5 }] : CROSS.map((c, k) => ({ x: c.near.x, y: c.near.y, r: SEEN, bad: T.cols.some((q) => q.to === k && q.phase !== 'gone' && q.phase !== 'back') || !!(T.tell && T.tell.includes(k)) })); },
+  rings: (g) => { const T = g.task; return T.tent ? [{ x: TENT.x, y: TENT.y, r: 5, name: 'Tent of the talks' }] : CROSS.map((c, k) => ({ x: c.near.x, y: c.near.y, r: SEEN, name: c.name, bad: T.cols.some((q) => q.to === k && q.phase !== 'gone' && q.phase !== 'back') || !!(T.tell && T.tell.includes(k)) })); },
 
   tasks(g) {
     const T = g.task, us3 = soldiers(g, 0), out = [];

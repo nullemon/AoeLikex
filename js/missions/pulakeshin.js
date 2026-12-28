@@ -231,7 +231,7 @@ export const vatapi = {
 
   night: (g) => Math.max(0, Math.min(1, (g.time - DUSK + 25) / 30, (DUSK + NIGHT[g.difficulty] + 12 - g.time) / 30)),
   lights: (g) => (g.time > DUSK - 20 ? [...FIRES.map((f) => ({ x: f.x, y: f.y, r: 4 })), ...g.ents.filter((e) => e.type === 'camp' && !e.dead).map((e) => ({ x: e.x, y: e.y, r: 2.6 })), { x: TOWN.x, y: TOWN.y, r: 4 }] : []),
-  rings: (g) => (night(g) ? (g.task.up ? [] : FIRES.map((f) => ({ x: f.x, y: f.y, r: FIRESEES[g.difficulty], bad: true }))) : [...HILLS, { top: TOWN, r: 7 }].map((h, k) => ({ x: h.top.x, y: h.top.y, r: h.r, bad: g.task.lost[k] > 0 }))),
+  rings: (g) => (night(g) ? (g.task.up ? [] : FIRES.map((f) => ({ x: f.x, y: f.y, r: FIRESEES[g.difficulty], name: 'Watch fire', bad: true }))) : [...HILLS, { top: TOWN, r: 7 }].map((h, k) => ({ x: h.top.x, y: h.top.y, r: h.r, name: h.name ? h.name[4].toUpperCase() + h.name.slice(5) : 'The town', bad: g.task.lost[k] > 0 }))),
 
   tasks(g) {
     const T = g.task, P = mine(g, 0, 'pulakeshin')[0], G = mine(g, 1, 'paranjothi')[0], out = [], left = (k) => clock(Math.max(0, (k > 1 ? STREETS : GRACE) - T.lost[k]));

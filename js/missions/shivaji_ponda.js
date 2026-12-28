@@ -173,7 +173,7 @@ export const ponda = {
     if (T.over) out.push(`Soldiers of the fort: ${T.left}`); out.push({ text: 'Chhatrapati Shivaji Maharaj', bar: S ? S.hp / S.maxHp : 0 }); return out;
   },
   risks: (g) => [alive('Chhatrapati Shivaji Maharaj', mine(g, 0, 'shivajiraja')[0]), g.task.army && { text: 'Bahlol Khan is near', bad: true }],
-  rings(g) { const T = g.task; if (T.won) return []; return [{ x: WOOD.x, y: WOOD.y, r: GROVE }, ...SPOTS.filter((p, k) => !T.B[k].gone).map((p) => ({ x: p.x, y: p.y, r: 6, bad: !T.B[SPOTS.indexOf(p)].level })), ...SITES.map((p) => ({ x: p.foot.x, y: p.foot.y, r: R }))]; },
+  rings(g) { const T = g.task; if (T.won) return []; return [{ x: WOOD.x, y: WOOD.y, r: GROVE, name: 'Wood' }, ...SPOTS.filter((p, k) => !T.B[k].gone).map((p) => ({ x: p.x, y: p.y, r: 6, name: 'Close the road', bad: !T.B[SPOTS.indexOf(p)].level })), ...SITES.map((p) => ({ x: p.foot.x, y: p.foot.y, r: R, name: 'Climb here' }))]; },
 
   ending(g) {
     const T = g.task; if (g.over === 'victory') return ['Ponda is taken', 'The ladders held, and Ponda was taken before the other army was over the mountains.'];

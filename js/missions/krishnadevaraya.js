@@ -138,8 +138,8 @@ export const diwani = {
   },
 
   rings(g) {
-    const T = g.task, out = []; if (T.back) return [{ ...FOOT, r: 7, bad: true }]; const us = soldiers(g, 0), m = us.length ? mid(us) : HOME, k = T.c.map((c, n) => n).filter((n) => open(T.c[n])).sort((a, b) => far(CAMPS[a].at, m) - far(CAMPS[b].at, m))[0];
-    T.c.forEach((c, n) => { if (open(c)) out.push({ ...CAMPS[n].at, r: 9, bad: c.state === 'fight' }); }); if (k !== undefined) for (const r of ROADS) if ((r.a === k || r.b === k) && open(T.c[r.a]) && open(T.c[r.b])) out.push({ ...r.post, r: 3 }); return out;
+    const T = g.task, out = []; if (T.back) return [{ ...FOOT, r: 7, name: 'Their last stand', bad: true }]; const us = soldiers(g, 0), m = us.length ? mid(us) : HOME, k = T.c.map((c, n) => n).filter((n) => open(T.c[n])).sort((a, b) => far(CAMPS[a].at, m) - far(CAMPS[b].at, m))[0];
+    T.c.forEach((c, n) => { if (open(c)) out.push({ ...CAMPS[n].at, r: 9, name: 'Camp of ' + CAMPS[n].of, bad: c.state === 'fight' }); }); if (k !== undefined) for (const r of ROADS) if ((r.a === k || r.b === k) && open(T.c[r.a]) && open(T.c[r.b])) out.push({ ...r.post, r: 3, name: 'Riders pass here' }); return out;
   },
   tasks(g) {
     const T = g.task, S = mine(g, 1).find((u) => u.sultan), out = [{ text: `Lords beaten: ${T.beaten} of 5`, bar: T.beaten / 5 }];

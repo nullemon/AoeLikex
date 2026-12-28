@@ -123,7 +123,7 @@ export const udayagiri = {
   acts(g) { const T = g.task, F = FACES[T.face], idle = F && mine(g, 0, 'stonecutter').filter((u) => !u.fled && far(u, F) > 7 && !(u.order && u.order.t === 'move')).length; const cover = F && men(g).filter((u) => u.def.cls === 'inf' && far(u, F) < REACH + 2).length < 6; return [...(cover ? [{ key: 'cover', label: `Shields to rock ${T.face + 1}` }] : []), ...(idle ? [{ key: 'on', label: `Stonecutters to rock ${T.face + 1}` }] : [])]; },
   act(g, key) { const F = FACES[g.task.face]; if (key === 'cover' && F) g.cmdMove(men(g).filter((u) => u.def.cls === 'inf').sort((a, b) => far(a, F) - far(b, F)).slice(0, 12), F.foot.x, F.foot.y, false); if (key === 'on' && F) g.cmdMove(mine(g, 0, 'stonecutter').filter((u) => !u.fled), F.foot.x, F.foot.y, false); },
 
-  rings(g) { const T = g.task, F = FACES[T.face], out = []; if (T.fall) out.push({ x: T.fall.x, y: T.fall.y, r: REACH, bad: true }); if (F) out.push({ ...F.foot, r: 2.6 }); else if (!T.out) out.push({ ...GATE, r: 7 }); if (F) for (const p of PATHS) out.push({ ...p.watch, r: 4, bad: mine(g, 1).some((u) => u.sack && !u.home && PATHS[u.way] === p) }, { x: p.line[0].x, y: p.line[0].y, r: 2.5, bad: true, small: 1 }); return out; }, // also where each path begins below: there the carriers come from
+  rings(g) { const T = g.task, F = FACES[T.face], out = []; if (T.fall) out.push({ x: T.fall.x, y: T.fall.y, r: REACH, bad: true }); if (F) out.push({ ...F.foot, r: 2.6, name: 'Cut the way here' }); else if (!T.out) out.push({ ...GATE, r: 7, name: 'Gate' }); if (F) for (const p of PATHS) out.push({ ...p.watch, r: 4, name: p.name[0].toUpperCase() + p.name.slice(1), bad: mine(g, 1).some((u) => u.sack && !u.home && PATHS[u.way] === p) }, { x: p.line[0].x, y: p.line[0].y, r: 2.5, bad: true, small: 1 }); return out; }, // also where each path begins below: there the carriers come from
   tasks(g) {
     const T = g.task, F = FACES[T.face], cut = mine(g, 0, 'stonecutter').filter((u) => !u.fled), out = [], W = WORK[g.difficulty];
     if (F) { out.push({ text: `Rock ${T.face + 1} of ${FACES.length}: ${Math.round(((T.work || 0) / W) * 100)}%`, bar: (T.work || 0) / W }); const s = by(g, 0, F.foot, REACH + 0.6).filter((u) => u.def.cls === 'inf').length; out.push({ text: `Spearmen and swordsmen beside them: ${s}, need 6`, bad: s < 6 && T.hands > 0 }); }
@@ -280,8 +280,8 @@ export const kondavidu = {
   },
 
   rings(g) {
-    const T = g.task, out = []; if (T.open) return [{ ...HALL, r: 6, bad: true }]; out.push({ ...DITCH, r: 6, bad: mine(g, 1).some((u) => u.sortie && !u.fled && far(u, DITCH) < 14) });
-    for (const c of mine(g, 0, 'paychest')) if (!c.led) out.push({ x: c.x, y: c.y, r: 3, bad: mine(g, 1).some((u) => u.raid === c.id) }); if (T.step === 4) out.push({ ...EAST, r: AT, bad: !!T.alarm }); return out;
+    const T = g.task, out = []; if (T.open) return [{ ...HALL, r: 6, name: 'The hall', bad: true }]; out.push({ ...DITCH, r: 6, name: 'Ditch', bad: mine(g, 1).some((u) => u.sortie && !u.fled && far(u, DITCH) < 14) });
+    for (const c of mine(g, 0, 'paychest')) if (!c.led) out.push({ x: c.x, y: c.y, r: 3, name: 'Pay chest', bad: mine(g, 1).some((u) => u.raid === c.id) }); if (T.step === 4) out.push({ ...EAST, r: AT, name: 'East door', bad: !!T.alarm }); return out;
   },
   tasks(g) {
     const T = g.task, lvl = g.difficulty, out = [], foes = mine(g, 1), n = foes.filter((u) => u.sortie && !u.fled).length;
@@ -427,7 +427,7 @@ export const raichur = {
     }
   },
 
-  rings(g) { const T = g.task, out = []; if (!T.rout) T.b.forEach((B, b) => { if (B.n) out.push({ ...BAT[b], r: GUNREACH, bad: !!B.held }); }); if (T.town) out.push({ ...DOORWAY, r: T.clear ? 7 : WALLREACH + 3, bad: !T.clear }); return out; },
+  rings(g) { const T = g.task, out = []; if (!T.rout) T.b.forEach((B, b) => { if (B.n) out.push({ ...BAT[b], r: GUNREACH, name: 'His guns', bad: !!B.held }); }); if (T.town) out.push({ ...DOORWAY, r: T.clear ? 7 : WALLREACH + 3, name: 'City gate', bad: !T.clear }); return out; },
   tasks(g) {
     const T = g.task, lvl = g.difficulty, all = mine(g, 1), out = [];
     if (!T.rout) {

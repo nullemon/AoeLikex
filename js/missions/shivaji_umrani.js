@@ -197,7 +197,7 @@ export const umrani = {
     return [`Bodies still to come: ${ADVANCE.length - T.wave}`, { text: 'Courage of the army', bar: (T.mean || 0) / 100, bad: T.mean < 35 }, ...(T.runs ? [{ text: `Men running away: ${T.runs}`, bad: true, bar: T.runs / us.length }] : []), ...(T.passed ? [`Enemies past our line: ${T.passed} of ${BAD[g.difficulty]}`] : []), ...(g.time < T.voice + VOICE ? [{ text: 'He draws breath', bar: (g.time - T.voice) / VOICE }] : []), man('Hambirrao Mohite', H)];
   },
   risks: (g) => { const T = g.task; return T.part < 3 ? [alive('Prataprao Gujar', mine(g, 0, 'prataprao')[0])] : [alive('Hambirrao Mohite', mine(g, 0, 'hambirrao')[0]), T.gone > 0 && { text: `Men gone ${T.gone}`, bad: true, more: true }]; },
-  rings(g) { const T = g.task; if (T.part === 1) return WATER.map((w, k) => ({ x: w.x, y: w.y, r: w.r + AT, bad: soldiers(g, 1).some((u) => u.goes === k && !u.full) })); const H = mine(g, 0, 'hambirrao')[0]; return T.part === 3 && T.down && H ? [{ x: H.x, y: H.y, r: NEAR }] : []; },
+  rings(g) { const T = g.task; if (T.part === 1) return WATER.map((w, k) => ({ x: w.x, y: w.y, r: w.r + AT, name: w.name.replace(/^the ./, (s) => s[4].toUpperCase()), bad: soldiers(g, 1).some((u) => u.goes === k && !u.full) })); const H = mine(g, 0, 'hambirrao')[0]; return T.part === 3 && T.down && H ? [{ x: H.x, y: H.y, r: NEAR }] : []; },
   night: (g) => { const T = g.task; return T.part === 1 ? over(g, EVENING - 50, 1e9, 160) * 0.5 : T.part === 2 ? Math.min(0.6, 0.16 + (g.time - T.since) / 240) : 0; },
 
   ending(g) {
