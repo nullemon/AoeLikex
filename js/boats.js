@@ -147,7 +147,9 @@ export function battle(g, u, o, dt, t, far) {
 }
 
 // ------------------------------------------------------------ sinking: nobody drowns
-const ground = (g, x, y, owner, far = 30) => { const p = g.map.nearestPassable(Math.floor(x), Math.floor(y), far, owner); return p && !g.map.dry(p[0] + 0.5, p[1] + 0.5) ? null : p && { x: p[0] + 0.5, y: p[1] + 0.5 }; };
+// The bank nearest to a place in the water, where the land has bridges: a swimmer does not climb up a pier.
+const shore = (map, i, j, far, who) => { let best = null, bd = 1e9; for (let r = 0; r <= far && r * r <= bd; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (Math.max(Math.abs(a), Math.abs(b)) === r && a * a + b * b < bd && map.passable(i + a, j + b, who) && map.dry(i + a + 0.5, j + b + 0.5)) { bd = a * a + b * b; best = [i + a, j + b]; } return best; };
+const ground = (g, x, y, owner, far = 30) => { const p = g.map.deck ? shore(g.map, Math.floor(x), Math.floor(y), far, owner) : g.map.nearestPassable(Math.floor(x), Math.floor(y), far, owner); return p && !g.map.dry(p[0] + 0.5, p[1] + 0.5) ? null : p && { x: p[0] + 0.5, y: p[1] + 0.5 }; };
 // The crew are only pictures: `swim` of what is left of the boat holds from where to where each of them swims. The soldiers on board swim ashore as themselves, with half their strength.
 export function founder(g, u, wreck) {
   const c = ax(u), s = ay(u), b = u.def.beam / 2 + 0.25, at = (k) => { const a = ((k % 2 ? 1 : -1) * (0.15 + 0.7 * ((k * 0.618) % 1)) * u.def.long) / 2, q = (k >> 1) % 2 ? b : -b; return { x: u.x + a * c - q * s, y: u.y + a * s + q * c }; };

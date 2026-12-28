@@ -21,7 +21,7 @@ const HOST = [ // how the army of Ghor comes down the road
   { t: 165, men: { ghuridlancer: 14, ghuridarcher: 10 }, say: 'Their last column is in the narrow way.' },
 ];
 const AFTER = [ // seconds after the last column
-  { t: 130, men: { ghuridlancer: 14, ghuridarcher: 10 }, say: 'The reserve of Ghor comes down the road, fresh horse with full water-skins.' },
+  { t: 130, men: { ghuridlancer: 14, ghuridarcher: 10 }, say: 'The reserve of Ghor comes down the road, fresh horsemen with full water-skins.' },
   { t: 270, men: { ghuridlancer: 16, ghuridarcher: 10 }, say: 'The guard of their camp has left the tents and comes to save the Sultan. It is the last of the army.' },
 ];
 const IN = 195, PRESS = 262, BAND = 62, BANDS = 6; // when all are through; when they come on with everything; how often a band with full water-skins comes while the way is open, and how many

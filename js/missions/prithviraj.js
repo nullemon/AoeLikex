@@ -7,7 +7,7 @@ export { tarain2 } from './prithviraj_last.js';
 
 // Open country and no camp: nobody trains new men here. The Ghurids first shoot from the saddle, then charge, and at last their ruler comes himself.
 const BODIES = [ // what still comes over the stream after the second line, and when fewer than `at` of them are left
-  { at: 24, men: [['ghuridlancer', 8], ['ghuridarcher', 3]], say: 'The guard of the baggage has left the camp of Ghor and crosses the stream. Another body of horse is coming!' },
+  { at: 24, men: [['ghuridlancer', 8], ['ghuridarcher', 3]], say: 'The guard of the baggage has left the camp of Ghor and crosses the stream. More horsemen are coming!' },
   { at: 20, men: [['ghuridlancer', 8], ['ghuridarcher', 4]], say: 'More horsemen come down from the north: the outposts that watched the road have been called in.' },
   { at: 20, men: [['ghuridlancer', 10], ['ghuridarcher', 4]], say: 'The last riders of Ghor come from their camp. Nobody stands behind them now. Hold, and then take their ruler.' },
 ];
@@ -57,7 +57,7 @@ export const tarain = {
     }
     const line = men.filter((u) => u.type !== 'villager'); if (!T.led && (line.some((u) => u.holds) || led(g))) T.led = 1; // the king's men have had an order
     // most of the king's men are over the stream bed before the Ghurids have charged: they do not wait their turn, but close in from all sides
-    const over = (q) => line.filter((u) => u.x + u.y < FIELD.x + FIELD.y - q).length; if (!T.warned && !T.rush && T.stage < 3 && g.time < 110 && T.led && over(11) > line.length * 0.2) { T.warned = g.time; say('Back into the line! Whoever goes over the stream bed now is ridden round from both sides.', true); }
+    const over = (q) => line.filter((u) => u.x + u.y < FIELD.x + FIELD.y - q).length; if (!T.warned && !T.rush && T.stage < 3 && g.time < 110 && T.led && over(11) > line.length * 0.2) { T.warned = g.time; say('Back into the line! Whoever goes over the stream bed now is surrounded from both sides.', true); }
     if (!T.rush && T.stage < 3 && g.time < 110 && T.led && T.warned && g.time > T.warned + 9 && over(20) > line.length * 0.4) {
       T.rush = true; T.stage = 4; say('The line went forward too early! The other clans are not here yet, and the enemy comes from both sides.', true);
     }

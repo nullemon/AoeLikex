@@ -123,6 +123,7 @@ export function comeBack(id) { try { if (id) sessionStorage.setItem(BACK, id); }
 // After a battle: remembers a victory and offers what follows. begin: starts app.play.
 export function afterBattle(app, victory, begin) {
   if (victory && app.play) win(app.play, app.difficulty);
+  const at = victory && app.play && find(app.play); if (at && at.n === at.campaign.chapters.length - 1 && winsOf(at.campaign) === at.campaign.chapters.length) $('end-text').append(` This was the last battle of the campaign “${at.campaign.legend}”: the whole campaign is won.`);
   const next = app.play ? following(app.play) : null, on = $('btn-next'), again = $('btn-again');
   on.hidden = !next || !won(app.play); const onward = !!next && victory; again.classList.toggle('primary', !onward); again.classList.toggle('plain', onward); on.classList.toggle('primary', onward); on.classList.toggle('plain', !onward);
   on.onclick = () => {

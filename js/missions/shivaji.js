@@ -26,12 +26,12 @@ const edge = [OUT[0], OUT[OUT.length - 1]].sort((a, b) => Math.hypot(b[0] - P.Ca
 // The four quarters of the camp, counted from its middle. need: a quarter gives up when no more than this part of it is left.
 const QUARTERS = [
   { name: 'the horse lines', x: -5.5, y: 3, men: { bijapurhorse: 18 } },
-  { name: 'the foot', x: 5.5, y: 4, men: { swordsman: 12, spearman: 9 } },
+  { name: 'the foot soldiers', x: 5.5, y: 4, men: { swordsman: 12, spearman: 9 } },
   { name: 'the guns', x: 4.5, y: -5.5, men: { matchlockman: 13, cannon: 2 } },
   { name: 'the elephants', x: -3.5, y: -5.5, men: { elephant: 4, spearman: 8 } },
   { name: 'Afzal Khan’s escort', men: { matchlockman: 5, swordsman: 7 } }, // it waited below the meeting place, awake
   { name: 'the reserve from Wai', men: { bijapurhorse: 14, matchlockman: 5 } }, // known to have lain at Wai; that it came up is free (docs/places/pratapgad.md)
-  { name: 'the foot of the reserve', men: { swordsman: 10, spearman: 5, matchlockman: 5 }, say: 'The foot of the reserve comes down the same road. Stand together!' },
+  { name: 'the foot soldiers of the reserve', men: { swordsman: 10, spearman: 5, matchlockman: 5 }, say: 'The foot soldiers of the reserve come down the same road. Stand together!' },
   { name: 'the last of them', men: { bijapurhorse: 8, swordsman: 9 }, say: 'Men who ran from the camp have found weapons on the road, and they turn back once more. These are the last.' }, // ours, like the reserve
 ];
 const ESCORT = tiles([64, 65.4]), RESERVE = 210, REST = 46, LATER = 130; // where the escort waits; seconds after the gun until the reserve is in the valley; the rest after a beaten part of it; the next comes after so many at the latest
@@ -108,7 +108,7 @@ export const pratapgad = {
       const need = k > 3 ? (q.ring && g.time - q.ring < 12 ? 0.4 : 0.25) : asleep ? (q.ring && g.time - q.ring < 12 ? 0.55 : 0.4) : (q.ring && g.time - q.ring < 12 ? 0.28 : 0.18);
       if (men.length > q.n * need) return;
       q.broken = g.time; T.spared += men.length; for (const u of men) { u.fled = true; u.off = 1; u.order = null; }
-      say(g, k === 3 ? 'The drivers make their elephants kneel. They are ours!' : `${def.name[0].toUpperCase()}${def.name.slice(1)} ${k === 0 || k === 2 ? 'are' : 'is'} beaten${q.ring ? ' from two sides' : ''}. ${men.length > 1 ? 'They throw down their weapons. Let them go.' : ''}`);
+      say(g, k === 3 ? 'The drivers make their elephants kneel. They belong to the Maharaj now, and rest until the battle is over.' : `${def.name[0].toUpperCase()}${def.name.slice(1)} ${/soldiers|lines|guns|them$/.test(def.name) ? 'are' : 'is'} beaten${q.ring ? ' from two sides' : ''}. ${men.length > 1 ? 'They throw down their weapons. Let them go.' : ''}`);
       ping(g, at);
     });
     if (T.gun && g.time > T.gun + RESERVE - 13 && !T.rode) { // the horse was told to wait for the outcome of the meeting, and came late

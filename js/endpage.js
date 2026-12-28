@@ -13,7 +13,7 @@ const only = (o, want) => Object.fromEntries(Object.entries(o).filter(([k]) => U
 const men = (o) => sum(only(o, true)), folk = (o) => sum(only(o, false));
 
 // Under one picture stands everybody who fights with the same arms.
-const SPEAR = ['spearman', 'cholaguard', 'phalangite'], GUNS = ['matchlockman', 'camelgun', 'owncamelgun'], ARMS = { inf: 'Swords', archer: 'Archers', cav: 'Horsemen', chariot: 'Chariots', elephant: 'Elephants', gun: 'Siege arms' };
+const SPEAR = ['spearman', 'javelin', 'cholaguard', 'phalangite'], GUNS = ['matchlockman', 'camelgun', 'owncamelgun'], ARMS = { inf: 'Swords', archer: 'Archers', cav: 'Horsemen', chariot: 'Chariots', elephant: 'Elephants', gun: 'Siege arms' };
 const arm = (type) => (SPEAR.includes(type) ? ['spear', 'Spears'] : GUNS.includes(type) ? ['match', 'Muskets'] : [UNITS[type].cls, ARMS[UNITS[type].cls] || UNITS[type].name]);
 // One plain line: which side was the stronger one at the end, and since when. Nothing when nobody was.
 export function stronger(names, lines, step, from, time) {
@@ -49,13 +49,14 @@ export function account(g, names = PLAYERS.map((p) => p.name)) {
   return { names: S.map((s, n) => names[n] || `Side ${n + 1}`), rows, kinds, leaders: (g.task && g.task.leaders) || [], time: g.time, from: T.from, step: T.step, curves: { people: S.map((s) => s.people), men: S.map((s) => s.men), might: S.map((s) => s.might || s.men.map(() => 0)) }, ages: S.map((s) => s.ages), raised, battle };
 }
 
-// The strength of the armies as a frieze: for each side a row of figures, the match from left to right; the larger and heavier the figure, the stronger the army was then. Between the rows the ages.
+// The strength of the armies as a frieze: for each side a row of figures, the match from left to right; the larger and heavier the figure, the stronger the army was then. A horse or an elephant only for a side that had some. Between the rows the ages.
 const TALL = { man: 0.84, horse: 0.92, elephant: 1 };
-export function frieze(lines, slots = 11) { // for each side `slots` times { f: 0 to 1, kind }
+export const had = (kinds) => kinds.map((l) => ({ horse: l.some((k) => /Horsemen|Chariots/.test(k.name)), elephant: l.some((k) => k.name === 'Elephants') })); // of account(g).kinds
+export function frieze(lines, slots = 11, has = []) { // for each side `slots` times { f: 0 to 1, kind }
   const top = Math.max(1, ...lines.flat()), N = Math.max(...lines.map((l) => l.length));
-  return lines.map((l) => Array.from({ length: slots }, (_, k) => { const a = Math.floor(k * N / slots), part = l.slice(a, Math.max(a + 1, Math.floor((k + 1) * N / slots))), f = part.reduce((q, v) => q + v, 0) / Math.max(1, part.length) / top; return { f, kind: f <= 0.02 ? null : f > 0.66 ? 'elephant' : f > 0.33 ? 'horse' : 'man' }; }));
+  return lines.map((l, n) => Array.from({ length: slots }, (_, k) => { const a = Math.floor(k * N / slots), part = l.slice(a, Math.max(a + 1, Math.floor((k + 1) * N / slots))), f = part.reduce((q, v) => q + v, 0) / Math.max(1, part.length) / top; return { f, kind: f <= 0.02 ? null : f > 0.66 && has[n]?.elephant !== false ? 'elephant' : f > 0.33 && has[n]?.horse !== false ? 'horse' : 'man' }; }));
 }
-const SIZES = 'A man stands for a weak army, a horse for a middling one, an elephant for a strong one. The figures do not count men, horses or elephants.'; // the hover text of the frieze
+const SIZES = 'The larger the figure, the stronger the army was then. The figures do not count men, horses or elephants.'; // the hover text of the frieze
 const fine = () => (innerWidth > 1920 || devicePixelRatio > 1 ? '_2x' : ''); // the larger picture where it can be seen
 // css/end.css gives side2 the green and side3 the yellow; the names (INKS) are yellow for the third side and green for the fourth.
 const relief = (kind, n, style = '') => `<img class="side${[0, 1, 3, 2][n] ?? n}" src="${stamped(`assets/${NAME}/${kind}_${n === 1 ? 'b' : 'a'}${fine()}.webp`)}" alt=""${style && ` style="${style}"`}>`;
@@ -63,7 +64,7 @@ function strength(A) {
   const span = Math.max(1, A.time - A.from), marks = A.battle ? [] : A.ages.flatMap((l, n) => l.filter((q) => q[1] > A.from).map(([age, t]) => ({ n, age, x: (t - A.from) / span * 100 }))).sort((a, b) => a.x - b.x);
   marks.forEach((m, k) => { m.x = Math.max(m.x, k ? marks[k - 1].x + 4 : 9); }); for (let k = marks.length - 1, x = 91; k >= 0; k--, x -= 4) marks[k].x = Math.min(marks[k].x, x); // never one on the other
   const time = `<div class="hours"><i>${clock(A.from)}</i>${marks.map((m) => `<b style="left:${m.x.toFixed(1)}%;color:${ink(m.n)}" title="${esc(A.names[m.n])}: ${AGES[m.age].name}">${AGES[m.age].roman}</b>`).join('')}<i>${clock(A.time)}</i></div>`;
-  return frieze(A.curves.might).map((l, n) => { const top = Math.max(...l.map((q) => q.f)); return `<div class="march">${l.map((q) => `<span${q.f === top && l.some((o) => o.f < top) ? ` class="most" title="The army of ${esc(A.names[n])} was strongest here. ${SIZES}"` : ''}>${q.kind ? relief(q.kind, n, `--tall:${TALL[q.kind]};--f:${(0.8 + 0.2 * q.f).toFixed(2)}`) : ''}</span>`).join('')}</div>`; }).join(time);
+  return frieze(A.curves.might, 11, had(A.kinds)).map((l, n) => { const top = Math.max(...l.map((q) => q.f)); return `<div class="march">${l.map((q) => `<span${q.f === top && l.some((o) => o.f < top) ? ` class="most" title="The army of ${esc(A.names[n])} was strongest here. ${SIZES}"` : ''}>${q.kind ? relief(q.kind, n, `--tall:${TALL[q.kind]};--f:${(0.62 + 0.38 * q.f).toFixed(2)}`) : ''}</span>`).join('')}</div>`; }).join(time);
 }
 
 // The figure of an arm.
@@ -82,7 +83,7 @@ export function statistics(app, g, reached) {
   const figures = LEAF.map((keys) => row('sums', sums(keys))).filter(Boolean);
   const arms = {}; A.kinds.forEach((l, n) => l.forEach((k) => { const a = (arms[k.name] ||= { type: k.type, all: 0, by: [], who: [] }); a.all += k.n; a.by[n] = k; a.who.push(`${A.names[n]}: ${k.who.join(', ')}`); }));
   const kinds = row('arms', Object.entries(arms).sort((a, b) => b[1].all - a[1].all).slice(0, 7).map(([name, a]) => cell(name, relief(FIGURE[name] || 'man', 0), sides.map((n) => { const k = a.by[n]; return k ? `${k.n}${k.lost ? `<small>${k.lost} lost</small>` : ''}` : '\u2013'; }), a.who.join('. '))));
-  const lead = A.leaders.slice(0, 2).map((l) => `<div class="leader"><img data-pic="unit:${l.type}:0" alt=""><p><b>${esc(l.name)}</b><span>${l.out ? 'Badly wounded and carried away' : l.now >= 0.995 ? ((l.low ?? 1) < 0.9 ? 'Wounded, and well again' : 'Came through unhurt') : l.now >= 0.6 ? 'Lightly wounded' : l.now >= 0.3 ? 'Wounded' : 'Badly wounded, but still on the field'}</span></p></div>`).join('');
+  const lead = A.leaders.slice(0, 2).map((l) => `<div class="leader"><img data-pic="unit:${l.type}:0" alt=""><p><b>${esc(l.name)}</b><span>${l.out ? 'Badly wounded and carried away' : l.now >= 0.995 ? ((l.low ?? 1) < 0.995 ? 'Wounded, and well again' : 'Came through unhurt') : l.now >= 0.6 ? 'Lightly wounded' : l.now >= 0.3 ? 'Wounded' : 'Badly wounded, but still on the field'}</span></p></div>`).join('');
   const about = [`Time ${clock(A.time)}`, `Level ${LEVEL_NAME[g.difficulty] || ''}`, A.from > 5 ? `Counted from ${clock(A.from)} on, goods from the beginning: the match was saved by an earlier version of the game` : null].filter(Boolean).map(esc).join(' \u00b7 ');
   const words = stronger(A.names, A.curves.might, A.step, A.from, A.time);
   const might = words ? `<section class="row strength"><h4 class="over">Strength of the armies</h4>${who()}<div class="frieze" role="img" title="From the beginning on the left to the end on the right. ${SIZES}" aria-label="Strength of the armies over time. ${esc(words)}">${strength(A)}</div><p class="words">${esc(words)}</p></section>` : '';

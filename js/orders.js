@@ -12,6 +12,7 @@
 // Boats and everything else that does not walk on land: every question to the map is asked with via(u), as js/boats.js does, and they move by the game's own walk().
 import { range } from './improve.js';
 import { lies } from './boats.js';
+import { roomy, way } from './bigsiege.js';
 
 // Danda, suchi, shakata, mandala and asamhata are names of battle arrays (vyuha) in the old Indian books on war: staff, needle, cart, ring and loose array.
 export const FORMS = {
@@ -35,13 +36,13 @@ export const gapOf = (u) => u.def.boat ? 2.8 : Math.max(0.66, u.def.space * 1.56
 const longOf = (u) => (u.def.boat ? 7.6 : gapOf(u)); // a boat is long and narrow: so much of the way it needs for itself, with clear water before the bow. All boats get the same room, so that every boat can take every place and none has to cross the fleet
 const stretch = (units) => (units.length ? longOf(units[0]) / gapOf(units[0]) : 1); // so many times farther apart one behind the other than side by side
 const ROLE = { inf: 'foot', archer: 'shot', cav: 'horse', chariot: 'horse', elephant: 'tusk', villager: 'weak' };
-const roleOf = (u) => (u.def.hero ? 'hero' : u.def.unarmed ? 'weak' : u.def.cls === 'gun' ? (u.def.front ? 'tusk' : 'engine') : ROLE[u.def.cls] || 'foot');
+const roleOf = (u) => (u.def.hero ? 'hero' : u.def.unarmed || u.def.heals ? 'weak' : u.def.cls === 'gun' ? (u.def.front ? (u.def.great ? 'ram' : 'tusk') : 'engine') : ROLE[u.def.cls] || 'foot');
 const aims = new WeakMap(); // where each man of a body is to be at this moment; never saved, found again in the next step
 
 // ------------------------------------------------------------ the shapes
 // Each gives a list of { u, a, b }: a steps to the right of the middle, b steps behind the front.
 function parts(units) {
-  const p = { foot: [], shot: [], horse: [], tusk: [], engine: [], weak: [], hero: [] };
+  const p = { foot: [], shot: [], horse: [], tusk: [], ram: [], engine: [], weak: [], hero: [] };
   for (const u of [...units].sort((a, b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : a.id - b.id))) p[roleOf(u)].push(u);
   return p;
 }
@@ -71,20 +72,20 @@ function line(units, wide) {
   if (!mid.length) { mid = horse; horse = []; } // riders alone are their own front
   const hg = horse.length ? gapOf(horse[0]) : 0, ranks = horse.length <= 3 ? 1 : horse.length <= 16 ? 2 : 3, cols = Math.min(Math.ceil(horse.length / 2 / ranks), wide ? Math.max(1, Math.floor(W * 0.22 / hg)) : 99), ww = cols * hg; // on a narrow front the wings stand deeper, and the middle keeps its breadth
   const Wc = Math.max(wide ? 1.5 : 3, W - 2 * ww - (ww ? 0.5 : 0));
-  let back = 0;
+  const lead = rows(out, p.ram, Wc, 0); let back = lead; // great rams and chariots in a row of their own before all others
   if (p.tusk.length && mid !== horse) { // the elephants in the middle of the front, the men on foot beside them, as deep as an elephant is long
     const tg = gapOf(p.tusk[0]), n = Math.max(1, Math.min(p.tusk.length, Math.floor(Wc / tg))), first = p.tusk.slice(0, n), tw = n * tg, fg = p.foot.length ? gapOf(p.foot[0]) : 1;
-    rows(out, first, Wc, 0);
+    rows(out, first, Wc, lead);
     const deepN = Math.max(1, Math.floor(tg / fg)), colsF = Math.max(0, Math.floor((Wc - tw) / 2 / fg)), take = Math.min(p.foot.length, colsF * deepN * 2), beside = p.foot.slice(0, take);
     const left = beside.filter((_, i) => i % 2 === 0), right = beside.filter((_, i) => i % 2 === 1);
-    const byCol = (l, way) => l.forEach((u, i) => out.push({ u, a: way * (tw / 2 + (Math.floor(i / deepN) + 0.5) * fg), b: ((i % deepN) + 0.5) * fg }));
+    const byCol = (l, way) => l.forEach((u, i) => out.push({ u, a: way * (tw / 2 + (Math.floor(i / deepN) + 0.5) * fg), b: lead + ((i % deepN) + 0.5) * fg }));
     byCol(left, -1); byCol(right, 1);
-    back = rows(out, [...p.tusk.slice(n), ...p.foot.slice(take)], Wc, tg);
-  } else back = rows(out, mid, Wc, 0);
+    back = rows(out, [...p.tusk.slice(n), ...p.foot.slice(take)], Wc, lead + tg);
+  } else back = rows(out, mid, Wc, lead);
   const front = back;
   if (horse.length) { // the riders on both wings, beside the first ranks
     const l = horse.filter((_, i) => i % 2 === 0), r = horse.filter((_, i) => i % 2 === 1);
-    block(out, l, cols, -Wc / 2 - 0.25, -1, 0); block(out, r, cols, Wc / 2 + 0.25, 1, 0);
+    block(out, l, cols, -Wc / 2 - 0.25, -1, lead); block(out, r, cols, Wc / 2 + 0.25, 1, lead);
   }
   back = rows(out, p.hero, Wc, back + (p.hero.length ? 0.15 : 0)); // the leader behind the first ranks
   back = rows(out, p.shot, Wc, back + (back > front ? 0.1 : 0.2));
@@ -104,12 +105,12 @@ function file(seq, files) {
   return out;
 }
 function column(units) {
-  const p = parts(units), seq = [...p.foot, ...p.tusk, ...p.shot, ...p.engine, ...p.weak, ...p.horse];
+  const p = parts(units), seq = [...p.foot, ...p.tusk, ...p.ram, ...p.shot, ...p.engine, ...p.weak, ...p.horse];
   seq.splice(Math.min(seq.length, Math.ceil(seq.length / 3)), 0, ...p.hero);
   return file(seq, units.length > 45 ? 3 : 2);
 }
 function wedge(units) {
-  const p = parts(units), seq = [...p.tusk, ...p.horse, ...p.foot], rest = [...p.shot, ...p.engine, ...p.weak], out = [];
+  const p = parts(units), seq = [...p.ram, ...p.tusk, ...p.horse, ...p.foot], rest = [...p.shot, ...p.engine, ...p.weak], out = [];
   seq.splice(Math.min(seq.length, Math.max(3, Math.ceil(seq.length / 4))), 0, ...p.hero);
   const all = [...seq, ...rest], K = stretch(units); let k = 0, back = 0;
   while (k < all.length) { // each rank as broad as the wedge is deep so far: a point of one, then two, and so on
@@ -122,7 +123,7 @@ function wedge(units) {
 function ring(units) {
   const p = parts(units), out = [], big = p.tusk.length ? Math.max(1, Math.floor(p.horse.length / p.tusk.length)) : 0, outer = big ? p.horse.flatMap((u, i) => (i % big === 0 && i / big < p.tusk.length ? [p.tusk[i / big], u] : [u])) : [...p.horse];
   if (!p.horse.length) outer.push(...p.tusk); else if (p.tusk.length > p.horse.length) outer.push(...p.tusk.slice(p.horse.length)); // the elephants spread among the riders
-  const groups = [[...p.weak, ...p.engine, ...p.shot], p.foot, outer].filter((l) => l.length);
+  const groups = [[...p.weak, ...p.engine, ...p.shot], p.foot, p.ram, outer].filter((l) => l.length);
   let r = 0, last = 0, n = 0;
   if (p.hero.length) { out.push({ u: p.hero[0], a: 0, b: 0 }); last = gapOf(p.hero[0]); groups.unshift(p.hero.slice(1)); }
   else if (groups.length > 1 || units.length < 7) { const u = groups[0].shift(); out.push({ u, a: 0, b: 0 }); last = gapOf(u); }
@@ -140,7 +141,7 @@ function ring(units) {
   return out;
 }
 function loose(units, wide) {
-  const p = parts(units), seq = [...p.tusk, ...p.foot, ...p.horse, ...p.hero, ...p.shot, ...p.engine, ...p.weak], out = [], S = units[0] && units[0].def.boat ? 1.35 : 2.1;
+  const p = parts(units), seq = [...p.ram, ...p.tusk, ...p.foot, ...p.horse, ...p.hero, ...p.shot, ...p.engine, ...p.weak], out = [], S = units[0] && units[0].def.boat ? 1.35 : 2.1;
   rows(out, seq, wide || clamp(breadth(units, 6) * 1.4, 4, 26), 0, S, 0.6);
   return out;
 }
@@ -192,7 +193,7 @@ function ground(g, who, units, kind, x, y, ang, wide) {
 }
 function fit(g, u, x, y, ang, a, b, seen) {
   const who = via(u);
-  for (const k of [1, 0.85, 0.7, 0.55, 0.4, 0.25, 0.1, 0]) { const p = spot(x, y, ang, a, b, k); if (g.map.passableAt(p.x, p.y, who) && (k === 0 || !seen || g.map.lineClear(x, y, p.x, p.y, who))) { p.k = k; return p; } }
+  for (const k of [1, 0.85, 0.7, 0.55, 0.4, 0.25, 0.1, 0]) { const p = spot(x, y, ang, a, b, k); if (g.map.passableAt(p.x, p.y, who) && (k === 0 || roomy(g, u, p.x, p.y)) && (k === 0 || !seen || g.map.lineClear(x, y, p.x, p.y, who))) { p.k = k; return p; } }
   return { x, y, k: 0 };
 }
 
@@ -222,10 +223,11 @@ function places(g, who, slots, x, y, ang) { // slots: [id, [a, b], room he needs
     else for (const [u, p] of g.formation(x, y, slots.map((q) => q[3]))) out[u.id] = [p.x, p.y, (p.look - look) % 4 ? p.look : look];
     return out;
   }
-  for (const [id, sl, gap] of slots) { const p = spot(x, y, ang, sl[0], sl[1]); if (near(Math.floor(p.x), Math.floor(p.y))) { out[id] = [p.x, p.y]; set.push([p.x, p.y, gap]); } else lost.push([id, p, gap]); }
+  const great = new Map(slots.filter((q) => q[3].def.great).map((q) => [q[0], q[3]])), big = (id, px, py) => !great.has(id) || roomy(g, great.get(id), px, py); // a great machine stands only where its whole body has room
+  for (const [id, sl, gap] of slots) { const p = spot(x, y, ang, sl[0], sl[1]); if (near(Math.floor(p.x), Math.floor(p.y)) && big(id, p.x, p.y)) { out[id] = [p.x, p.y]; set.push([p.x, p.y, gap]); } else lost.push([id, p, gap]); }
   for (const [id, p, gap] of lost.sort((a, b) => b[2] - a[2])) { // the broad ones choose first
     let best = null, bd = 1e9;
-    for (const k of land.keys()) { const i = k % M.size, j = (k - i) / M.size, d = (i + 0.5 - p.x) ** 2 + (j + 0.5 - p.y) ** 2 + 0.6 * land.get(k); if (d < bd && clear(i + 0.5, j + 0.5, gap)) { bd = d; best = [i, j]; } }
+    for (const k of land.keys()) { const i = k % M.size, j = (k - i) / M.size, d = (i + 0.5 - p.x) ** 2 + (j + 0.5 - p.y) ** 2 + 0.6 * land.get(k); if (d < bd && clear(i + 0.5, j + 0.5, gap) && big(id, i, j)) { bd = d; best = [i, j]; } }
     if (best) { out[id] = [best[0] + 0.5, best[1] + 0.5]; set.push([best[0] + 0.5, best[1] + 0.5, gap]); }
   }
   return out;
@@ -241,7 +243,7 @@ function around(g, who, x, y, R) {
 // Another free place for one who cannot get through to his own: near the middle of the troop, then near him.
 function spare(g, u, b) {
   const M = g.map, gap = gapOf(u), taken = Object.keys(b.end).filter((id) => +id !== u.id).map((id) => b.end[id]); let best = null, bd = 1e9;
-  for (const [k, n] of around(g, b.who, b.x, b.y, 14)) { const i = k % M.size, x = i + 0.5, y = (k - i) / M.size + 0.5, d = n + 0.5 * Math.hypot(x - u.x, y - u.y); if (d >= bd || taken.some((q) => Math.hypot(q[0] - x, q[1] - y) < gap * 0.8) || !roomy(g, u, x, y)) continue; bd = d; best = [x, y]; }
+  for (const [k, n] of around(g, b.who, b.x, b.y, 14)) { const i = k % M.size, x = i + 0.5, y = (k - i) / M.size + 0.5, d = n + 0.5 * Math.hypot(x - u.x, y - u.y); if (d >= bd || taken.some((q) => Math.hypot(q[0] - x, q[1] - y) < gap * 0.8) || !vacant(g, u, x, y)) continue; bd = d; best = [x, y]; }
   return best;
 }
 // The same for a boat: free water for its length, as near as may be to the berth it does not get into.
@@ -250,7 +252,7 @@ function berth(g, u, b, a, look) {
   for (const k of around(g, b.who, b.x, b.y, Math.ceil(b.far) + 12).keys()) { const i = k % M.size, x = i + 0.5, y = (k - i) / M.size + 0.5, d = Math.hypot(x - a.x, y - a.y) + 0.4 * Math.hypot(x - u.x, y - u.y); if (d < bd && lies(M, u.def, x, y, look) && all.every((v) => Math.abs((v.x - x) * c + (v.y - y) * s) > 6.4 || Math.abs((v.y - y) * c - (v.x - x) * s) > 2.3)) { bd = d; best = [x, y, look]; } }
   return best;
 }
-const roomy = (g, u, x, y) => { let ok = g.map.passableAt(x, y, via(u)); if (ok) g.forUnitsNear(x, y, 1.6, (v) => { if (v !== u && !v.dead && Math.hypot(v.x - x, v.y - y) < (gapOf(u) + gapOf(v)) * 0.45) ok = false; }); return ok; };
+const vacant = (g, u, x, y) => { let ok = g.map.passableAt(x, y, via(u)) && roomy(g, u, x, y); if (ok) g.forUnitsNear(x, y, u.def.great ? 3 : 1.6, (v) => { if (v !== u && !v.dead && Math.hypot(v.x - x, v.y - y) < (gapOf(u) + gapOf(v)) * 0.45) ok = false; }); return ok; };
 const stand = (g, b, men) => { b.end = places(g, b.who, men.filter((u) => b.slots[u.id]).map((u) => [u.id, b.slots[u.id], gapOf(u), u]), b.x, b.y, b.look ?? b.ang); };
 function free(g, who, p, half) {
   const rx = -Math.sin(p.ang), ry = Math.cos(p.ang); let w = 0;
@@ -262,6 +264,11 @@ const bodies = (g) => (g.vyuhas ||= { n: 0, list: {} });
 const bodyOf = (g, u) => (g.vyuhas && u.order && (u.order.t === 'form' ? g.vyuhas.list[u.order.band] : u.order.t === 'attack' && u.order.resume && u.order.resume.t === 'form' ? g.vyuhas.list[u.order.resume.band] : null)) || null;
 const menOf = (g, b) => b.ids.map((id) => g.byId.get(id)).filter((u) => u && !u.dead && bodyOf(g, u) === b);
 
+// How far a man of a body still has to go on its way; null for one who goes by himself.
+export function togo(g, u) {
+  const b = u.order && u.order.t === 'form' ? bodyOf(g, u) : null; if (!b || b.mode === 'apart') return null; const end = b.len[b.len.length - 1], sl = b.slots[u.id], r = b.mode === 'file' && b.file.at[u.id];
+  if (b.done) { const e = b.end && b.end[u.id]; return e ? Math.hypot(e[0] - u.x, e[1] - u.y) : 0; } return end - (r ? b.file.h - r[0] : b.s - (sl ? sl[1] : 0));
+}
 function begin(g, units, kind, goal, { amove = false, look = null, wide = 0, from = null, stood = null } = {}) {
   const B = bodies(g), who = via(units[0]), n = units.length;
   let x = units.reduce((s, u) => s + u.x, 0) / n, y = units.reduce((s, u) => s + u.y, 0) / n;
@@ -286,7 +293,7 @@ function begin(g, units, kind, goal, { amove = false, look = null, wide = 0, fro
 }
 function route(g, b, goal) {
   const at = g.map.nearestPassable(Math.floor(goal.x), Math.floor(goal.y), 12, b.who), to = at && !g.map.passableAt(goal.x, goal.y, b.who) ? { x: at[0] + 0.5, y: at[1] + 0.5 } : { x: goal.x, y: goal.y };
-  const path = Math.hypot(to.x - b.x, to.y - b.y) < 0.05 ? [] : g.map.findPath(b.x, b.y, to, b.who);
+  const path = Math.hypot(to.x - b.x, to.y - b.y) < 0.05 ? [] : g.map.findPath(b.x, b.y, to, b.who < 100 && b.ids.some((id) => g.byId.get(id)?.def.great) ? b.who + 50 : b.who); // with a great machine among them all go by the broad way
   lay(b, [{ x: b.x, y: b.y }, ...path]); b.goal = to; b.done = 0; b.stall = 0; b.open = 0;
   if (b.mode === 'file') b.mode = 'form';
 }
@@ -315,7 +322,7 @@ function stepBody(g, b, dt) {
     if (behind <= march.length * 0.1 || g.time - b.since > 150) { b.mode = 'form'; if (b.s >= end - 0.01) arrive(g, b, march); else { const sh = { slots: new Map(march.map((u) => [u, b.slots[u.id]])) }; settle(sh, march, b.x, b.y, b.ang); for (const [u, p] of sh.slots) b.slots[u.id] = p; } }
   } else if (!b.done && !halt) {
     const here = along(b, b.s), want = b.s >= end - 0.001 && b.look !== null && b.look !== undefined ? b.look : here.ang;
-    let f = b.mode === 'file' ? clamp(1 - (lag - 1.5) / 3, 0.5, 1) : sea ? clamp(1 - (lag - 2) / 8, 0.3, 1) : clamp(1 - (lag - 0.35) / 1.2, 0, 1);
+    let f = b.mode === 'file' ? clamp(1 - (lag - 1.5) / 3, b.file.gate ? 0.8 : 0.5, 1) : sea ? clamp(1 - (lag - 2) / 8, 0.3, 1) : clamp(1 - (lag - 0.35) / 1.2, 0, 1);
     if (f < 0.3) { b.stall += dt; if (b.stall > 5) f = Math.max(f, 0.5); if (b.stall > 8) b.stall = 0; } else if (f > 0.8) b.stall = 0; // one who cannot come does not hold up all the others for ever
     if (b.mode === 'form') {
       const d = turn(b.ang, want), w = (b.pace / Math.max(1.2, b.far)) * Math.max(f, 0.2) * dt;
@@ -356,16 +363,16 @@ function narrow(g, b, march, end) {
   if (b.kind === 'column' || broad < 2.2 || (b.tight && !b.round && !b.next.length)) return;
   if (b.mode === 'form') {
     const L = b.deep / 2 + 1.5; if (end - b.s < L + 1) return; // at the goal they stand as the ground allows
-    let w = 99, at = null; for (const d of [L, L * 0.5, L + 1.2]) { const p = along(b, b.s + d), f = free(g, b.who, p, b.half + 0.5); if (f < w) { w = f; at = p; } }
+    let w = 99, at = null; for (const d of [L, L * 0.5, L + 1.2]) { const p = along(b, b.s + d), f = free(g, b.who, p, b.half + 0.5); if (f < w) { w = f; at = b.s + d; } }
     if (w >= need) return;
     if (b.who >= 100) { water(g, b, end, need); return; }
     const files = clamp(Math.floor((w - 0.2) / (b.who >= 100 ? gapOf(march[0]) : 0.7)), 1, 3), K = stretch(march), seq = [...march].sort((p, q) => { const a = b.slots[p.id], c = b.slots[q.id]; return a[1] + Math.abs(a[0]) - c[1] - Math.abs(c[0]) || p.id - q.id; });
-    const F = b.file = { at: {}, tail: 0, h: 0, was: 0 };
+    const F = b.file = { at: {}, tail: 0, h: 0, was: 0 }; if (seq.some((u) => u.def.great)) F.gate = at; // with great machines among them they do not form again before they have come to the narrow place
     for (const s of file(seq, files)) { const sl = b.slots[s.u.id]; F.at[s.u.id] = [s.b * K, s.a, b.s - sl[1], Math.abs(sl[0])]; F.tail = Math.max(F.tail, s.b * K + longOf(s.u) / 2); }
     F.h = F.was = b.s; b.mode = 'file'; b.open = 0;
   } else {
     const F = b.file, p = along(b, b.s), w = free(g, b.who, p, b.half + 0.5);
-    if (F.out === undefined) { b.open = w >= need ? b.open + b.s - F.was : 0; F.was = b.s; if (b.open >= 1) F.out = b.s - b.open; } // room again: here the body forms anew
+    if (F.gate > b.s) F.was = b.s; else if (F.out === undefined) { b.open = w >= need ? b.open + b.s - F.was : 0; F.was = b.s; if (b.open >= 1) F.out = b.s - b.open; } // room again: here the body forms anew
     else if (w < need && b.s < F.out + b.deep / 2 + 1.4) { delete F.out; b.open = 0; F.was = b.s; F.h = b.s; }
     else if (march.every((u) => !F.at[u.id] || F.h - F.at[u.id][0] >= F.out + 0.5)) { b.mode = 'form'; b.ang = p.ang; b.file = null; }
   }
@@ -416,11 +423,12 @@ export function marchStep(g, u, o, dt) {
   const e = b.end && b.end[u.id], look = (e && e[2]) ?? look8(b.look ?? b.ang), rest = () => { u.order = null; u.path = null; if (u.def.boat) delete u.swung; g.lookTo(u, look); g.setAnim(u, 'idle'); };
   if (near) { rest(); told(u).rank = { x: u.x, y: u.y, look }; return; } // he stands in his place: the march is over for him
   // As long as he gets on he walks on, however far it is: nobody is left behind. Only who has not come a step farther for five seconds, or wanders about for ever, is given another free place near the others; after three of them he stays where he is.
+  if (u.jam > g.time - 2) { a.until += dt; a.mark = null; return; } // a great machine that is held up by another one has all the time it needs
   if (a.mark && a.mark.b === b.id && Math.hypot(u.x - a.mark.x, u.y - a.mark.y) < 1 ? g.time - a.mark.t < 5 : (a.mark = { b: b.id, x: u.x, y: u.y, t: g.time })) if (g.time < a.until) return;
   a.mark = null; delete a.until; u.path = null;
   if (u.def.boat && Math.hypot(a.x - u.x, a.y - u.y) > u.def.long && (u.order.tries = (u.order.tries || 0) + 1) <= 20) { if (u.order.tries % 4 === 0) { const p = berth(g, u, b, a, look); if (p) b.end[u.id] = p; } return; } // a boat waits longer: others may lie in the strait before it; then another berth is looked for
   if ((u.order.tries = (u.order.tries || 0) + 1) <= 3 && Math.hypot(a.x - u.x, a.y - u.y) > 0.6) { const p = u.def.boat ? null : spare(g, u, b); if (p) { b.end[u.id] = p; return; } }
-  const p = u.def.boat || roomy(g, u, u.x, u.y) ? null : spare(g, u, b); rest();
+  const p = u.def.boat || vacant(g, u, u.x, u.y) ? null : spare(g, u, b); rest();
   if (p) u.order = { t: 'move', x: p[0], y: p[1], auto: true };
 }
 // Free water some tiles off, with no other boat in it, rather away from where it wants to go.
@@ -460,8 +468,9 @@ function hole(g, u, who) {
 // One step towards a point that may itself move. True when he is on it.
 function reach(g, u, a, dt) {
   const who = via(u), dx = a.x - u.x, dy = a.y - u.y, d = Math.hypot(dx, dy), o = u.order;
+  if (u.waits > g.time) { g.setAnim(u, 'idle'); return false; } // a great machine lets another one go first
   if (d < 0.03) { u.path = null; g.setAnim(u, a.moving && !a.held ? 'walk' : 'idle'); if (a.ang !== undefined) u.dir = look8(a.ang); return true; }
-  if ((a.see = (a.see || 0) - dt) <= 0) { a.see = 0.4; a.clear = !u.def.boat && (d < 1 || g.map.lineClear(u.x, u.y, a.x, a.y, who)); if (!a.clear) u.path = null; }
+  if ((a.see = (a.see || 0) - dt) <= 0) { a.see = 0.4; a.clear = !u.def.boat && (d < 1 || g.map.lineClear(u.x, u.y, a.x, a.y, way(u))); if (!a.clear) u.path = null; }
   if (a.clear) {
     const st = Math.min(d, g.quick(u) * dt), nx = u.x + (dx / d) * st, ny = u.y + (dy / d) * st;
     const slips = Math.floor(nx) !== Math.floor(u.x) && Math.floor(ny) !== Math.floor(u.y) && !g.map.passableAt(nx, u.y, who) && !g.map.passableAt(u.x, ny, who); // over the corner between two trees, into a hole from which no way leads out
@@ -481,12 +490,28 @@ function reach(g, u, a, dt) {
 }
 
 // ------------------------------------------------------------ the orders
+// The gate or piece of wall of an enemy through which the way there is much shorter than round about, or null.
+function barrier(g, men, x, y) {
+  const n = men.length, cx = men.reduce((s, u) => s + u.x, 0) / n, cy = men.reduce((s, u) => s + u.y, 0) / n, u = men.reduce((a, c) => (Math.hypot(c.x - cx, c.y - cy) < Math.hypot(a.x - cx, a.y - cy) ? c : a)), straight = Math.hypot(x - u.x, y - u.y);
+  if (straight < 12) return null; const way = g.map.findPath(u.x, u.y, { x, y }, via(u)); if (g.map.reached) { let long = 0, a = u; for (const p of way) { long += Math.hypot(p.x - a.x, p.y - a.y); a = p; } if (long < straight * 1.5 + 14) return null; }
+  const b = g.byId.get(g.map.findPath(u.x, u.y, { x, y }, via(u), (id) => { const w = g.byId.get(id); return w ? 4 + (w.hp / 60) * (w.def.sacred || w.def.inn || w.fled ? 99 : 1) : 4; }));
+  return b && b.kind === 'building' && (b.def.line || b.def.door) && g.foe(b.owner, u.owner) && !b.fled && !b.dead ? b : null;
+}
 // Go there. Those who keep a formation march as one body at the pace of the slowest; "each at his own speed" (rush) lets everybody run to his place.
 // Without a formation they go as ever, but the soldiers at the pace of their slowest unless told to run; villagers never wait for anybody.
 // opt: { amove, add, look (the way they face at the end, in radians), wide (how broad the front is to be), kind (the formation for those who keep none) }
 export function march(g, units, x, y, opt = {}) {
   if (g.mission && g.mission.aim) units = units.filter((u) => !g.mission.aim(g, u, x, y));
   if (!units.length) return null;
+  if (opt.amove && !opt.add && !g.mission) { // sent into a walled town: not in a long file round all of it, but up to the gate or the weakest place of the wall, all together, and through it
+    const men = units.filter((u) => soldier(u) && !u.def.boat && u.def.atk > 0), b = men.length > 5 && barrier(g, men, x, y);
+    if (b) {
+      const mx = men.reduce((s, u) => s + u.x, 0) / men.length, my = men.reduce((s, u) => s + u.y, 0) / men.length, d = Math.hypot(b.x - mx, b.y - my), k = d > 14 ? (d - 9) / d : 0, slow = Math.min(...men.map((u) => g.quick(u)));
+      if (k) { const at = g.map.nearestPassable(Math.floor(mx + (b.x - mx) * k), Math.floor(my + (b.y - my) * k), 6, via(men[0])); g.cmdMove(men, at ? at[0] + 0.5 : b.x, at ? at[1] + 0.5 : b.y, true, false, false); }
+      for (const u of men) { if (u.vyuha) delete u.vyuha.rank; const go = { t: 'attack', id: b.id, breach: true, storm: 1, resume: { t: 'amove', x, y } }; if (k && u.order && u.order.t === 'amove') { u.order.pace = slow; u.order.then = go; } else { u.order = go; u.path = null; u.repathT = 0; } }
+      units = units.filter((u) => !men.includes(u)); if (!units.length) return null;
+    }
+  }
   const stood = units.length > 1 && units.every((u) => u.vyuha && u.vyuha.rank && !u.order) ? units[0].vyuha.rank.look * EIGHTH : null; // they stand in their ranks and look this way
   for (const u of units) if (u.vyuha) delete u.vyuha.rank;
   const { amove = false, add = false, look = null, wide = 0 } = opt, kind = kindOf(units) || (units.filter(soldier).length > 1 && opt.kind) || null, rush = units.every((u) => !soldier(u) || (u.vyuha && u.vyuha.rush));
@@ -581,7 +606,7 @@ export function guardStep(g, u, o, dt) {
   } else if (w) { o.x = w.x; o.y = w.y; }
   if ((u.scanT -= dt) <= 0) {
     u.scanT = 0.5;
-    const t = threat(g, u, o, w);
+    const t = u.def.heals ? null : threat(g, u, o, w);
     if (t) { u.order = { t: 'attack', id: t.id, resume: o }; u.path = null; return; }
   }
   const who = via(u); let px = o.x, py = o.y;
@@ -598,7 +623,7 @@ export function guardStep(g, u, o, dt) {
   reach(g, u, a, dt);
 }
 function threat(g, u, o, w) {
-  if (lying(u)) return null;
+  if (lying(u) || u.def.walls) return null;
   const far = range(g.players[u.owner], u.def);
   if (w && w.hitBy) { const s = g.byId.get(w.hitBy.id); if (s && !s.dead && !s.fled && g.foe(s.owner, u.owner) && g.time - w.hitBy.at < 6 && Math.hypot(s.x - o.x, s.y - o.y) < LEASH + 4 + (u.def.projectile ? far : 0)) return s; }
   let best = null, low = 1e9;

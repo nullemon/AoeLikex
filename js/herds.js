@@ -7,14 +7,14 @@ import { mulberry32, T_WATER, T_FORD } from './map.js';
 
 // amount: food. pace, flee: tiles a second at a walk and on the run; it gathers speed and slows down again, never from one moment to the next (EASE, tiles a second in a second). shy: how near people may come. sheet: the picture (tools/blender/life.py)
 const deer = { family: 'deer', amount: 140, hp: 10, pace: 0.55, flee: 2.9, shy: 3.3, roam: 2.6, radius: 0.34, rate: 1.4, desc: 'Shy: it runs from people. Villagers hunt it with the bow and carry the food home.' };
-const sheep = { family: 'sheep', amount: 100, hp: 5, pace: 0.45, flee: 1.95, shy: 0, roam: 1.5, radius: 0.28, rate: 0.95, desc: 'Follows whoever finds it to his Royal Hall, where villagers can use it for food.' };
+const sheep = { family: 'sheep', amount: 100, hp: 5, pace: 0.45, flee: 1.95, shy: 0, roam: 1.5, radius: 0.28, rate: 0.95, desc: 'Follows whoever finds it to their Royal Hall, where villagers can use it for food.' };
 export const BEASTS = {
   chital: { ...deer, name: 'Chital Stag', sheet: 'chital' },
   hind: { ...deer, name: 'Chital Hind', sheet: 'hind' },
   sheep_a: { ...sheep, name: 'Sheep', sheet: 'sheep_a' },
   sheep_b: { ...sheep, name: 'Horned Sheep', sheet: 'sheep_b' },
 };
-const BOW = { projectile: 'arrow', atk: 5 }, SHOT = 4.4, EVERY = 2.1; // the villager's hunting bow: how far, and how many seconds between two arrows
+export const BOW = { projectile: 'arrow', atk: 5 }; const SHOT = 4.4, EVERY = 2.1; // the villager's hunting bow: how far, and how many seconds between two arrows
 const EASE = 3.4, AMBLE = 1.15; // below AMBLE it walks, above it runs
 const FRESH = 8, SPOIL = 0.3; // a body keeps for this long, then loses so much food a second
 const FIND = 3.4, HOME = 7.5; // how near one must come to find a sheep; how near its hall it is content to stay

@@ -203,15 +203,17 @@ function scatter(map, F, taken) {
     if (F.wet[k]) {
       if (fordly || near > 7) continue;
       const g1 = group(i, j, 4.5, 11), g2 = group(i, j, 5, 41);
-      if (g1 > 0.62 && r < 0.75) grow(REED, x, y, 2 + Math.floor((g1 - 0.6) * 12), 0.6, wet);
-      else if (g2 > 0.76 && r < 0.45) grow(PADS, x, y, 1 + Math.floor(h * 2), 0.7, wet);
+      if (g1 > 0.53 && r < 0.85) { grow(REED, x, y, 3 + Math.floor((g1 - 0.5) * 22), 0.8, wet); if (h < 0.30) add(one('reeds1', 'reeds2'), x, y); }
+      else if (g2 > 0.57 && r < 0.62) { if (r < 0.34) add('lotus', x, y); grow(PADS, x, y, 2 + Math.floor(h * 3), 0.9, wet); }
+      else if (near > 2 && r > 0.90) grow(CLOD, x, y, 1 + Math.floor(h * 3), 0.45, wet); // stones in the shallows
       continue;
     }
     if (near) {
       const g1 = group(i, j, 5, 23);
       if (fordly > 1) { if (r < 0.35) grow(DUNG, x, y, 1, 0.3, dry); if (h < 0.3) grow(CLOD, x, y, 2, 0.5, dry); } // cattle come to drink where the bank is low
-      else if (g1 > 0.56 && r < 0.8) grow(KANS, x, y, 2 + Math.floor((g1 - 0.55) * 11), 0.65, dry);
-      else if (r < 0.10) add('rocks1', x, y); else if (r < 0.3) grow(CLOD, x, y, 1 + Math.floor(h * 3), 0.5, dry);
+      else if (g1 > 0.52 && r < 0.8) { grow(KANS, x, y, 3 + Math.floor((g1 - 0.5) * 16), 0.8, dry); if (h < 0.5) grow(REED, x, y, 2 + Math.floor(h * 6), 0.6, dry); }
+      else if (group(i, j, 3.5, 71) > 0.60) { if (r < 0.55) add(one('rocks1', 'rocks2'), x, y); grow(CLOD, x, y, 2 + Math.floor(h * 4), 0.8, dry); } // stones lie together, sand between them
+      else if (r < 0.06) add('rocks1', x, y); else if (r < 0.26) grow(CLOD, x, y, 1 + Math.floor(h * 3), 0.5, dry);
       continue;
     }
     if (taken[k] && F.wood[k] < 0.5) continue;
@@ -313,7 +315,7 @@ function* surveying(map, x0, y0, w, h, step = STEP) { // step: map pixels betwee
     const n = j * gw + i, x = x0 + i * step, y = y0 + j * step, tx = (y / HH + x / HW) / 2, ty = (y / HH - x / HW) / 2;
     const p = bumps(x / 70, y / 35 + 31) - 0.5, q = bumps(x / 70 + 77, y / 35) - 0.5, s = bumps(x / 27 + 13, y / 13.5) - 0.5, t = bumps(x / 27, y / 13.5 + 71) - 0.5;
     aim(tx + p * 0.55 + s * 0.22, ty + q * 0.55 + t * 0.22); // the river keeps to its tiles, nearly
-    G[WET][n] = see(map.wash || F.wet); G[SHORE][n] = see(F.shore) + p * 0.16 + s * 0.07 + (bumps(x / 150 + 23, y / 75 + 61) - 0.52) * 0.42; // wide beaches here, grass down to the water there
+    G[WET][n] = see(map.wash || F.wet); G[SHORE][n] = see(F.shore) * 1.6 + p * 0.16 + s * 0.07 + (bumps(x / 150 + 23, y / 75 + 61) - 0.52) * 0.42; // wide beaches here, grass down to the water there
     G[FORD][n] = see(F.ford) + s * 0.55 + p * 0.5;
     aim(tx + p * 1.7 + s * 0.8, ty + q * 1.7 + t * 0.8); // bare patches and woods need not
     let bare = see(F.dirt) * (0.62 + 0.72 * bumps(x / 34 + 3, y / 17 + 47)); // grass comes back in islands
