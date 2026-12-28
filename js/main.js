@@ -77,7 +77,7 @@ const app = {
       this.game = new Game({ seed, size: this.size, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge, herds: this.life.herds, place: this.play ? null : place, rules: this.play ? null : rules, ownMap: (!this.play && (map || (own && this.single.maps.ownMap(own)))) || undefined }); if (!this.play) { try { if (place) localStorage.setItem('age-of-india-land', place); } catch (e) { /* storage unavailable */ } this.draw(); } // the next match, another land
       this.ai = this.play ? null : rivalsOf(this.game); // the enemy of a battle follows the battle's own plan
     }
-    const mission = this.game.mission; if (!mission) this.game.players.forEach((p, n) => { PLAYERS[n].name = p.realm; });
+    const mission = this.game.mission; this.game.players.forEach((p, n) => { PLAYERS[n].name = mission ? (mission.names || [])[n] || PLAYERS[n].name : p.realm; });
     this.savedAt = performance.now() - 52000; this.fromSave = !!saved; // the first save after eight seconds: what has to go for it is told while somebody is there to read it
     $('tasks').hidden = !mission;
     this.view.selected.clear();
