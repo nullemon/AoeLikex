@@ -23,3 +23,5 @@ Each folder `new/<name>/` holds the sheet, `<name>.json` (`entry` goes into mani
 **caravan**: `idle` 1, `walk` 8, `left` 1 (the cart alone on its prop), as the supply cart has them. No picture of the oxen running off: the game's own are used.
 
 **vaidya**: `idle` 8, `walk` 8, `attack` 8 (he kneels and gives medicine: play it when he heals), `hurt` 2, `die` 8, `rot` 5, as the villager has them.
+
+**javelin**: `idle` 8, `walk` 8, `attack` 8, `attack2` 8, `guard` 4, `hurt` 2, `die` 8, `rot` 5, as the spearman has them. The javelin leaves his hand with the fourth picture of `attack` and `attack2`; the hand is empty for three pictures, then he draws the next from his back. The flying javelin itself is the game's to draw. His button is cut from direction 1, because in direction 0 the shaft crosses his face.
