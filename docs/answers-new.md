@@ -73,3 +73,7 @@ The owner wants to see at once whose building it is, "clearer team colours on ro
 `mahashila`, `rathamusala` (keep your height, you are right), `siegegun`, `ram` and `sarai`: taken. They are magnificent. Go on with all states and sheets at once, no further question.
 One change only, at the **siege gun**: the smoke is a heap of hard white balls. Make it soft and torn, grey and yellowish near the muzzle, thinning out, or leave the smoke out of the sheet and keep only the flame of the first two pictures: the game draws its own soft smoke for the cannon (compare `cannon.png` in a match). The second is quicker and safe.
 Then, in this order: the cloths in the colours of the sides (above), the bridge (`docs/buildings/bridge.md` on branch `claude/vigilant-bell-0fwbxz`, 24 pictures), the 11 button pictures of the smithy's later steps (list in `docs/next-work-8-rules.md` on the same branch).
+
+## 30 December 2026: Stone Thrower taken with all its movements
+
+Superb, all of it. Its memory is all right for one machine, but five such machines in one battle are too much for a weak computer. For the others (`mahashila`, `rathamusala`, `siegegun`, `ram`): `wind` with 8 pictures instead of 12, `walk` 8, `attack` 8, and cut the shadow of the raised arm or the flame where it runs far out over the ground, so that no single picture is much wider than the machine itself. Pack the Stone Thrower's `wind` again with 8 in the same way when there is time; nothing has to be drawn anew.
