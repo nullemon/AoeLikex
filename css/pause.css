@@ -1,2 +1,2 @@
 /* ---------- Enter: the small panel (js/pause.js) */
-#menu-short { max-width: 380px; } #menu-short .stack { grid-template-columns: 1fr; }
+#menu-short, #menu-quit { max-width: 380px; } :is(#menu-short, #menu-quit) .stack { grid-template-columns: 1fr; }

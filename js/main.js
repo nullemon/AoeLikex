@@ -36,6 +36,7 @@ import { Tidings } from './tidings.js';
 import { Leaders } from './leader.js';
 import { rankOf } from './missions/kit.js';
 import { pausePanel, front } from './pause.js';
+import { desktop, full as program } from './desktop.js';
 import { freeze, thaw, warm, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
 import { howto } from './howto.js';
 import { FirstSteps } from './firststeps.js';
@@ -206,7 +207,7 @@ const app = {
   togglePause(short) { // short: the small panel that Enter opens (js/pause.js)
     if (!this.game || this.game.over || this.hold) return; // hold: the curtain is still down; when it rises it takes the menu away
     this.paused = !this.paused; if (this.paused) this.short = !!short;
-    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showSaves(false); this.stay();
+    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showSaves(false); this.showQuit?.(false); this.stay();
   },
   // Save and leave: the page is loaded anew only when the game lies safe. If it cannot be kept, the menu says why, and only a second press leaves it behind.
   leave() {
@@ -499,13 +500,13 @@ $('btn-restart').addEventListener('click', () => { app.autosave(); anew(); }); /
 // how fast the time runs, in open matches and battles alike
 const PACES = [[1, 'normal'], [1.5, 'fast'], [2, 'very fast']], pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
 pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); });
-const full = $('btn-full'), root = document.documentElement, showFull = () => { full.textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; };
-full.disabled = !root.requestFullscreen; full.addEventListener('click', () => { (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); }); document.addEventListener('fullscreenchange', showFull);
+const full = $('btn-full'), root = document.documentElement, showFull = () => { full.textContent = (program ? program.on() : document.fullscreenElement) ? 'Leave full screen' : 'Full screen'; };
+full.disabled = !program && !root.requestFullscreen; program?.heard(showFull); showFull(); full.addEventListener('click', () => { if (program) { program.turn(); return; } (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); }); document.addEventListener('fullscreenchange', showFull);
 try { app.large = localStorage.getItem('age-of-india-text') === 'large'; } catch (e) { /* storage unavailable */ }
 const letters = $('btn-text'), showText = () => { letters.textContent = app.large ? 'Text: large' : 'Text: normal'; };
 letters.addEventListener('click', () => { app.large = !app.large; try { localStorage.setItem('age-of-india-text', app.large ? 'large' : 'normal'); } catch (e) { /* storage unavailable */ } showText(); app.fit(); app.renderer.resize(); });
 showText(); app.fit();
-pausePanel(app); app.how = howto(); app.stay();
+pausePanel(app); desktop(app); app.how = howto(); app.stay();
 $('btn-keys').addEventListener('click', () => app.showKeys(true)); $('btn-keys-back').addEventListener('click', () => app.showKeys(false));
 $('btn-resume').addEventListener('click', () => app.togglePause());
 const mute = $('btn-mute');
