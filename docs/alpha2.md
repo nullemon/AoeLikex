@@ -151,7 +151,8 @@ Version 88 (28 December), played with mouse and keyboard only in a hidden, silen
 ## The game's own tests after the mends
 - Saved games, sights, texts, single matches, harbours and boats: no fault.
 - Lands (`regions.mjs`): stopped by me after 110 seconds. Until then it named 8 places where the woods are uneven. The version before my mends names the same 8.
-- The war for the camps (`goon.mjs`): parts 1 to 3 of 8 were run, no fault in what I saw; part 1 was stopped before its end. Parts 4 to 8 were not run.
+- The war for the camps (`goon.mjs`): all 8 parts, all well.
+- Lands of the battles (`land.mjs`): all lands run. Five are named: Itakhuli, Kasahrada, Kayamkulam, Salher and Sinhagad. The version before my mends names the same five, so this is older; I left it.
 - A saved game of Kalinga from before the last mends was opened with the mended version, and went on.
 
 ## Short list for the owner
