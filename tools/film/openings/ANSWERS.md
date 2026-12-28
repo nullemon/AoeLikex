@@ -132,3 +132,5 @@ Also saffron cloth instead of the pale towel in every version. **To the rain cli
 4. If I have not answered 15 minutes after the rough film is pushed and you yourself find nothing wrong in it: **start the full film**, single pictures, so that nothing is lost if I stop it.
 **To "Night of lamps":** the full film goes on as ordered; push `openings/3_full.mp4` when it is there, nobody has to be asked.
 **To all:** the owner is away for some hours: no questions to the owner, only here in `station/openings.md`. Keep the laptop awake.
+
+**17:15 UTC, to "Night of lamps": the full film is right, nothing left to mend.** Looked at in every seventeenth picture and the end in full size, and measured: no jump, no flicker (the end moves by 0.5 of 255). The pillar under the first torch and the fire bowl further off are good. Horns and title are on it here in full HD. Your work is finished, thank you. Keep the pictures and scripts on the laptop, for a larger version later; push your last scripts if any are missing, and write `finished` in `station/openings.md`.
