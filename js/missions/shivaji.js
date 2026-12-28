@@ -108,7 +108,7 @@ export const pratapgad = {
       const need = k > 3 ? (q.ring && g.time - q.ring < 12 ? 0.4 : 0.25) : asleep ? (q.ring && g.time - q.ring < 12 ? 0.55 : 0.4) : (q.ring && g.time - q.ring < 12 ? 0.28 : 0.18);
       if (men.length > q.n * need) return;
       q.broken = g.time; T.spared += men.length; for (const u of men) { u.fled = true; u.off = 1; u.order = null; }
-      say(g, k === 3 ? 'The drivers make their elephants kneel. They are ours!' : `${def.name[0].toUpperCase()}${def.name.slice(1)} ${k === 0 || k === 2 ? 'are' : 'is'} beaten${q.ring ? ' from two sides' : ''}. ${men.length > 1 ? 'They throw down their weapons. Let them go.' : ''}`);
+      say(g, k === 3 ? 'The drivers make their elephants kneel. They belong to the Maharaj now, and rest until the battle is over.' : `${def.name[0].toUpperCase()}${def.name.slice(1)} ${k === 0 || k === 2 ? 'are' : 'is'} beaten${q.ring ? ' from two sides' : ''}. ${men.length > 1 ? 'They throw down their weapons. Let them go.' : ''}`);
       ping(g, at);
     });
     if (T.gun && g.time > T.gun + RESERVE - 13 && !T.rode) { // the horse was told to wait for the outcome of the meeting, and came late

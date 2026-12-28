@@ -57,6 +57,7 @@ export const hydaspes = {
     put(g, 'horseman', 0, f.x - 6, f.y + 6, 3);
     put(g, 'prince', 0, son.x, son.y); put(g, 'chariot', 0, son.x + 1, son.y + 2, 2, 1);
     for (const [x, y] of [[12, 53], [16, 49], [8, 57]]) { const b = raise(g, 'camp', 1, O + x, O + y); if (b) b.fled = true; } // the camp of Craterus, out of reach
+    for (const f of [UPSTREAM, MIDDLE, OPPOSITE]) for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) if (i * i + j * j < 84 && g.map.inside(Math.floor(f.x) + i, Math.floor(f.y) + j)) g.players[0].explored[(Math.floor(f.y) + j) * g.map.size + Math.floor(f.x) + i] = 1; // King Porus knows the fords of his own river: whoever is told to guard them sees the water
     g.map.starts.length = 2;
   },
   // Called once a second.

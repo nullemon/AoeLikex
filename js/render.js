@@ -1,4 +1,5 @@
 // Draws the world: terrain, sprites, fog of war, selection marks and the minimap.
+import { papers, covered, free } from './papers.js';
 import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf, resWord } from './data.js';
 import { LOOK } from './looks.js';
 import { groundWork, wearGround, groundDensity, ROUGH, AWAY, raised, rockOf, FLAT } from './ground.js';
@@ -544,8 +545,8 @@ export class Renderer {
 
     // screen-space overlays
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!((this.aimT = (this.aimT || 0) + 1) % 10) || !this.papers) this.papers = [document.getElementById('tasks'), ...document.querySelectorAll('#toasts > *')].map((b) => b && !b.hidden && b.getBoundingClientRect()).filter((r) => r && r.width); // no name under the text of the goals or of a message
-    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y), top = y - q.r * 1.414 * HH * z - 13; if (x > 0 && x < this.vw && y > 0 && !this.papers.some((P) => x > P.left - 70 && x < P.right + 70 && top > P.top - 12 && top < P.bottom + 12)) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
+    if (!((this.aimT = (this.aimT || 0) + 1) % 10) || !this.papers) this.papers = papers(); // no name under the text of the goals, of a message or of a leader (js/papers.js)
+    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y), top = y - q.r * 1.414 * HH * z - 13; if (x > 0 && x < this.vw && y > 0 && !covered(this.papers, x, top, 6 + q.name.length * 4.6 * (this.grown || 1))) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
     if (view.placing && view.placing.plan && view.placing.a) this.priceTag(ctx, game, view.placing);
     else if (view.placing && !view.placing.plan && this.refusal(game, view.placing)) { const p = view.placing, d = BUILDINGS[p.type]; this.tag(ctx, game, this.refusal(game, p), [], p.tx + (d.w || d.size) / 2, p.ty + (d.h || d.size) / 2, true); }
     if (view.name) this.word(ctx, view.name, view.nameX, view.nameY - 20 * (this.grown || 1), 15, false, 4, this.vw - 4); // under a resting mouse: what this is (js/tidings.js)
@@ -985,7 +986,7 @@ export class Renderer {
     ctx.save(); ctx.scale(big, big); // as large as the stone round the land (app.fit in js/main.js)
     ctx.font = '600 15px "Bharat Text", sans-serif'; ctx.textBaseline = 'middle'; ctx.imageSmoothingEnabled = true;
     const wide = (t) => ctx.measureText(t).width, pad = goods.length ? 15 : 20, w = Math.max(70, goods.reduce((q, [, v]) => q + wide(v) + 26, wide(head) + (goods.length ? 28 : 40)));
-    const px = Math.max(4, Math.min(vw - w - 4, x - w / 2)), py = Math.max((this.padTop || 0) / big + 10, Math.min(vh - (this.padBottom || 0) / big - 96, y - 66 * this.cam.zoom / big - 36));
+    const px = Math.max(4, Math.min(vw - w - 4, x - w / 2)), low = vh - (this.padBottom || 0) / big - 96, top = Math.max((this.padTop || 0) / big + 10, Math.min(low, y - 66 * this.cam.zoom / big - 36)), py = free(this.papers || [], px * big, top * big, w * big, 42 * big, low * big) / big; // never under a message: it goes below it
     for (let at = 13; at < w - 13; at += 50) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) { const n = Math.min(50, w - 13 - at); ctx.drawImage(slab, 26, sy, n * 2, sh, px + at, py + dy, n, dh); }
     for (const [sx, dx] of [[0, 0], [126, w - 13]]) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) ctx.drawImage(slab, sx, sy, 26, sh, px + dx, py + dy, 13, dh); // a small tablet
     ctx.fillStyle = bad ? hue('#ff9d78') : '#f6dfb8'; ctx.fillText(head, px + pad, py + 21.5);

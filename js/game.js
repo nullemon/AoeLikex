@@ -1264,7 +1264,7 @@ export class Game {
           b.built = true; b.progress = 1;
           this.recomputePopCap(b.owner);
           if (b.def.door) this.stand(b, false), this.stand(b, true); // the leaves open for their owner from now on
-          this.events.push({ type: 'built', owner: b.owner, x: b.x, y: b.y, name: b.def.name }); raised(this, b);
+          this.events.push({ type: 'built', owner: b.owner, x: b.x, y: b.y, name: b.def.name, what: b.type }); raised(this, b);
           if (b.def.sacred) { b.seen = true; this.tell(b, 'done'); }
         }
       } else b.hp = Math.min(b.maxHp, b.hp + (b.maxHp / (this.timeOf(b) * 1.5)) * dt);

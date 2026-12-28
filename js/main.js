@@ -143,7 +143,8 @@ const app = {
     const g = this.game;
     const town = g.active.find((e) => e.owner === 0 && (e.type === 'town' || e.type === 'camp') && !e.dead && !e.fled) || g.ents.find((e) => e.owner === 0 && !e.dead);
     if (town) this.renderer.centerOn(town.x, town.y);
-    if (town && choose && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
+    const men = choose && [...this.view.selected].some((id) => { const e = g.byId.get(id); return e && e.type === 'villager' && e.owner === 0; }), now = performance.now(), again = now - (this.homeT ?? -1e9) < 1500; if (choose) this.homeT = now; // villagers who are chosen stay chosen, to be sent to work there; a second press at once chooses the hall
+    if (town && choose && (!men || again) && (town.type === 'town' || town.type === 'camp') && !this.view.placing) this.input.setSelection([town]);
   },
   goTo(men) { // the view goes to them: there where most of them stand together
     let best = null, most = 0; const step = Math.max(1, Math.floor(men.length / 60)); for (let k = 0; k < men.length; k += step) { const n = men.filter((e) => Math.hypot(e.x - men[k].x, e.y - men[k].y) < 9).length; if (n > most) { most = n; best = men[k]; } }

@@ -17,7 +17,7 @@ import { LINES } from './regions.js';
 import { FORMS, formOf } from './orders.js';
 import { navigable } from './dock.js';
 import { Works } from './works.js';
-import { sign } from './highground.js';
+import { shown, shut, letterOf, byLetter } from './places.js'; import { sign } from './highground.js';
 
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
@@ -29,7 +29,7 @@ const FOLDS = [['guard', ['lookout', 'tower', 'fort', 'malik', 'fence', 'fence_g
 const EMPTY = '<i class="cmd" style="visibility:hidden" aria-hidden="true"></i>'; // a place in the bar that is kept free
 const GOALS = 'age-of-india-goals', small = () => innerHeight < 520 || innerWidth < 560; // small: a phone
 const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
-const needs = (what) => (/ Age$/.test(what) ? `Needs the <u>${what}</u>` : what); // why a button is dark; the name of the age stays on one line
+const needs = (what) => (/ Age$/.test(what) ? `Needs the <u>${what}</u>` : what.replace(/(this battle)$/, '<u>$1</u>')); // why a button is dark; the name of the age stays on one line
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
 const clock = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 // Why no more people come, in one plain sentence: houses are missing, or the age holds no more.
@@ -86,7 +86,7 @@ export class UI {
     const showHint = (e) => {
       const b = e.target.closest('button[data-hint]');
       if (!b) return;
-      const touch = matchMedia('(hover: none)').matches, menu = this.lettered, letter = touch ? '' : LETTERS[menu ? (b.dataset.act === 'build' ? menu.indexOf(b.dataset.arg) : -1) : [...this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')].indexOf(b)];
+      const touch = matchMedia('(hover: none)').matches, menu = this.lettered, letter = touch ? '' : menu ? (b.dataset.act === 'build' && letterOf(b.dataset.arg)) : LETTERS[[...this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')].indexOf(b)];
       this.tell(b.dataset.hint, b.querySelector('.cost'), touch ? 5000 : 0, b.dataset.name);
       const key = letter || (touch ? '' : b.dataset.key) || '';
       if (key) { const s = document.createElement('small'); s.textContent = `Key ${key.toUpperCase()}`; this.el.hint.append(' ', s); }
@@ -191,7 +191,7 @@ export class UI {
   // The letters of the buttons for building and training, in the order they stand.
   press(k) {
     const n = LETTERS.indexOf(k), menu = this.lettered; // the villager's letters stay the same, whether a building stands in the menu or behind a group
-    const b = n >= 0 && (menu ? menu[n] && { dataset: { act: 'build', arg: menu[n] } } : this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')[n]);
+    const b = n >= 0 && (menu ? menu.includes(byLetter(k)) && { dataset: { act: 'build', arg: byLetter(k) } } : this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')[n]);
     if (!b) return false;
     this.act(b.dataset.act, b.dataset.arg);
     return true;
@@ -502,13 +502,18 @@ export class UI {
       if (units.every((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) { // with soldiers among them the orders of the army stand here: both have no room beside each other
         const homeless = g.homes() && !g.active.some((e) => e.type === 'town' && e.owner === 0 && !e.dead); // his hall has fallen: a new one stands first
         const start = btns.length;
-        const places = this.menu.all, order = homeless ? ['town', ...BUILD_MENU.filter((k) => k !== 'town')] : BUILD_MENU; // whatever opens later comes at the end, and nothing changes its place
-        for (const t of [...places.keys(), ...order.filter((k) => !places.has(k))]) {
-          const d = BUILDINGS[t], name = nameOf(t, age), cost = g.costFor(0, t);
-          if ((g.mission && g.mission.builds && !g.mission.builds.includes(t) && t !== 'town') || (ageOf(d, g.mission) > age && (g.mission || !soon(d))) || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (d.wharf && !navigable(g)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) { if (places.has(t)) btns.push(EMPTY.replace('cmd', places.get(t) ? 'cmd wide' : 'cmd').replace('<i ', `<i data-arg="${t}" `)); continue; }
-          const gone = taken(g, 0, t); // it cannot be built now: the button says why
-          if (gone) { if (!places.has(t)) places.set(t, true); btns.push(`<button class="cmd${places.get(t) ? ' wide' : ''} poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${places.get(t) ? broad(t, age) : pic('building', t)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
-          const shut = soon(d); btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${shut ? `Needs the ${shut}. ` : ''}${d.desc}`, (shut ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0) ? ' glows' : ''), cost, shut); if (!places.has(t)) places.set(t, cost.food > 999);
+        if (roomy) for (const t of shown(g)) { // on a computer: each its own place for ever (js/places.js)
+          const d = BUILDINGS[t], name = nameOf(t, age), cost = g.costFor(0, t), gone = taken(g, 0, t), why = shut(g, t), lock = gone ? `${gone.split(' ')[0]} has it` : why.replace('Needs the ', ''), glows = (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0)) || (t === 'town' && homeless);
+          btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${gone ? gone + '. ' : why ? why + '. ' : ''}${d.desc}`, (why || gone ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (glows && !why ? ' glows' : ''), cost, lock);
+        } else {
+          const places = this.menu.all, order = homeless ? ['town', ...BUILD_MENU.filter((k) => k !== 'town')] : BUILD_MENU; // whatever opens later comes at the end, and nothing changes its place
+          for (const t of [...places.keys(), ...order.filter((k) => !places.has(k))]) {
+            const d = BUILDINGS[t], name = nameOf(t, age), cost = g.costFor(0, t);
+            if ((g.mission && g.mission.builds && !g.mission.builds.includes(t) && t !== 'town') || (ageOf(d, g.mission) > age && (g.mission || !soon(d))) || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (d.wharf && !navigable(g)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) { if (places.has(t)) btns.push(EMPTY.replace('cmd', places.get(t) ? 'cmd wide' : 'cmd').replace('<i ', `<i data-arg="${t}" `)); continue; }
+            const gone = taken(g, 0, t); // it cannot be built now: the button says why
+            if (gone) { if (!places.has(t)) places.set(t, true); btns.push(`<button class="cmd${places.get(t) ? ' wide' : ''} poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${places.get(t) ? broad(t, age) : pic('building', t)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
+            const shut = soon(d); btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${shut ? `Needs the ${shut}. ` : ''}${d.desc}`, (shut ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0) ? ' glows' : ''), cost, shut); if (!places.has(t)) places.set(t, cost.food > 999);
+          }
         }
         menu = [start, btns.length];
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
@@ -534,10 +539,11 @@ export class UI {
         hint = hint || (v.drawFront ? 'Draw the front: hold the right button and draw the line they are to stand on.' : v.mode === 'guard' ? 'Guard: click one of your own people, a building or a place.' : v.mode === 'patrol' ? 'Patrol: click where they are to go and come back from.' : v.amove ? 'Attack-move: choose where to march.' : (matchMedia('(pointer: coarse)').matches ? 'Soldiers: tap where to march, or an enemy to attack.' : 'Soldiers: right-click where to march, or on an enemy to attack.') + (men.length < units.length ? ' To build, choose villagers alone.' : ''));
       }
       if (units.some((u) => u.def.boat && u.guests && u.guests.length)) btn('out', '', ico('out'), 'Go ashore', 'The men on board step onto the bank. Or send the boat to a place on land.', 'plate on');
-      if (!narrow || !M.front) shelter();
+      if ((!narrow || !M.front) && !shelter() && roomy && units.every((u) => u.type === 'villager')) btns.push(EMPTY); // its place is kept, so that Stop and Dismiss never move
       btn('stop', '', ico('stop'), 'Stop', 'Stop what they are doing (X)', 'plate');
       btn('delete', '', ico('dismiss'), 'Dismiss', 'Remove the selected units (Delete)', 'plate danger');
-      if (menu && roomy) this.fold(btns, menu, (key, label, says, kind) => { btn('group', key, key ? pic('building', kind) : ico('cancel'), label, says, key ? 'more' : 'plate'); return btns.pop(); });
+      const homeless_ = menu && roomy && btns.slice(...menu).some((h) => /data-arg="town"/.test(h) && / glows/.test(h)); // the way to a new hall is lit, also when it lies in a group
+      if (menu && roomy) this.fold(btns, menu, (key, label, says, kind) => { btn('group', key, key ? pic('building', kind) : ico('cancel'), label, says, key ? 'more' + (key === 'royal' && homeless_ ? ' glows' : '') : 'plate'); return btns.pop(); });
       else if (menu) this.lettered = null;
     } else if (mine && first.kind === 'building') {
       if (first.built && first.def.trains) {
