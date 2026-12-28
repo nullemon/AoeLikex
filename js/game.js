@@ -19,7 +19,7 @@ import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region, waysOf } from './regions.js'; import { Trodden } from './tallgrass.js'; import { lock } from './liftgate.js'; import { PART, STORES } from './single.js';
 import { ownLand, settle as settleOwn } from './ownmap.js';
-import { level, ease, inSight, outfit, homestead, unveil } from './levels.js';
+import { level, ease, inSight, outdoors, outfit, homestead, unveil } from './levels.js';
 import { tally, joined, trained, aged, traded, raised, gone, count } from './tally.js';
 import { FAR, herds as country, held, stray } from './bigland.js';
 import * as orders from './orders.js';
@@ -55,7 +55,7 @@ export class Game {
     this.rnd = mulberry32(saved ? saved.luck : seed * 7 + 3);
     if (this.mission) size = MAP_SIZE;
     if (ownMap && !this.mission) size = ownMap.size;
-    this.map = new GameMap(size, seed, ownMap && !this.mission ? ownLand(ownMap) : this.mission ? this.mission.land : place && region(place, size, age, saved ? saved.land : 0, this.rules ? this.rules.names.length : 2), !!this.mission);
+    this.map = new GameMap(size, seed, ownMap && !this.mission ? ownLand(ownMap) : this.mission ? this.mission.land : place && region(place, size, age, saved ? saved.land : 0, this.rules ? this.rules.names.length : 2, saved ? saved.bridges || [] : undefined), !!this.mission);
     size = this.map.size;
     const n = size * size;
     this.ents = [];
@@ -88,7 +88,7 @@ export class Game {
     if (saved) return; // js/save.js puts everything back
     for (const nd of this.map.nodes) if (!nd.far) { this.nextId += nd.skip || 0; this.addNode(nd.type, nd.i, nd.j); }
     this.nextId += this.map.skip || 0; this.plantFar(); country(this);
-    if (this.mission) { this.mission.setup(this); if (!(this.task && this.task.village)) homestead(this, this.ents.filter((e) => e.type === 'villager' && e.owner === 0 && !e.dead && !e.fled).length); pitch(this); }
+    if (this.mission) { this.mission.setup(this); if (!(this.task && this.task.village)) homestead(this, this.ents.filter((e) => e.type === 'villager' && e.owner === 0 && !e.dead && !e.fled).length); pitch(this); outdoors(this); }
     else this.map.starts.slice(0, sides).forEach((s, p) => {
       const hall = this.addBuilding('town', p, s.x - 2, s.y - 2, true);
       const spots = hall.plan ? [[4, -1], [4, 1], [-1, 4], [0, 4], [4, 4]] : [[3, -1], [3, 1], [-1, 3], [1, 3], [3, 3]]; // with a court: beside the right wing and before the gateway
@@ -311,7 +311,7 @@ export class Game {
     for (let j = ty; j < ty + h; j++) for (let i = tx; i < tx + w; i++) {
       if ((def.plan && def.plan[j - ty][i - tx] === ' ') || this.tileFree(owner, def, i, j)) continue;
       const e = map.inside(i, j) && this.byId.get(map.occ[map.idx(i, j)]);
-      bad.add(!map.inside(i, j) ? 'The land ends here' : owner === 0 && !this.players[0].explored[map.idx(i, j)] && !(told && told[map.idx(i, j)]) ? 'Nobody has been there yet. Send somebody to look first' : map.terrain[map.idx(i, j)] >= T_WATER ? 'Nobody can build on water'
+      bad.add(!map.inside(i, j) ? 'The land ends here' : owner === 0 && !this.players[0].explored[map.idx(i, j)] && !(told && told[map.idx(i, j)]) ? 'Nobody has been there yet. Send somebody to look first' : map.deck && map.deck[map.idx(i, j)] ? 'The bridge must stay open' : map.terrain[map.idx(i, j)] >= T_WATER ? 'Nobody can build on water'
         : !e ? 'The ground is not free here. Try a little beside it' : e.kind === 'building' ? 'Another building stands there' : e.type === 'tree' ? 'Trees stand in the way' : e.type === 'berry' ? 'A fruit grove stands in the way' : 'Rocks stand in the way');
     }
     return [...bad][0] || 'Nobody can build there';
@@ -319,7 +319,7 @@ export class Game {
   // Does only something stand here that chance has put there: a tree, a rock, an old well? It gives way when a battle is laid out (unseen): the well always, a tree or rock (wood) only for walls and gates.
   loose(i, j, wood) {
     const map = this.map; if (!map.inside(i, j)) return false; const k = map.idx(i, j), e = this.byId.get(map.occ[k]);
-    return map.terrain[k] !== T_WATER && map.terrain[k] !== T_FORD && !map.tank.has(k) && !(map.steep && map.steep[k]) && (e ? wood && e.kind === 'node' : !map.occ[k]);
+    return map.terrain[k] !== T_WATER && map.terrain[k] !== T_FORD && !(map.deck && map.deck[k]) && !map.tank.has(k) && !(map.steep && map.steep[k]) && (e ? wood && e.kind === 'node' : !map.occ[k]);
   }
   tileFree(owner, def, i, j, unseen) {
     const map = this.map;
