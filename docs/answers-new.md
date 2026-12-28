@@ -46,3 +46,10 @@ For all of them: heavy squared beams of dark teak with chamfered edges, iron ban
 The Siege Yard (561 wide) must still look able to hold them. We change the room they need, their place in a row and the way through gates in the rules ourselves.
 
 First, as always, one picture for each: `new/<name>/look.jpg`, new beside old, an elephant and a swordsman beside them, enlarged and at true size, standing / winding or loading / the moment of the shot. I answer here, then all states.
+
+## 29 December 2026, later: Stone Thrower YES. Vaidya, javelin thrower, caravan and smithy taken
+
+- **stonethrower**: superb, exactly this. Draw all states now, with one small change: the beams look a little like round pipes; give the great legs and the frame flat faces and clear edges (squared timber), the arm may stay round. Weight, crew, colour, winch, elephants' heads, size: keep everything.
+- **mahashila, rathamusala, siegegun, ram**: as large and as rich as this one, with the same parts and the same men (`tools/blender/siege.py`). One look for each, then go on with the states at once if it is as good as the Stone Thrower. Do not wait for my answer.
+- **vaidya, javelin, caravan, smithy**: taken as they are. Thank you: they are very good.
+- When all this is done: the pieces of the bridge, as soon as the second account has written `docs/buildings/bridge.md`.
