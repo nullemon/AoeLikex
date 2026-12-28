@@ -103,6 +103,8 @@ def yards(mats, Works, free, rise, seed=14):
             du = g.uniform(.12, .24); n = 9; U, S_ = np.meshgrid(np.linspace(u, u + du, n), np.linspace(0, 1, 9), indexing='ij'); L = g.uniform(.9, 2.); P = p + (q - p) * U[..., None] - np.stack([0 * U, .07 * np.sin(U * 90) * S_ + .10 * S_ ** 2, .22 * np.sin(np.pi * U) + L * S_], -1); b.add(P, OC.grid_faces(n, 9), ('#d9ccb0', '#c87a34', '#a83c2c', '#e6dcc4', '#5a6d86', '#c9a24a')[g.randint(6)], 6); u += du + g.uniform(.01, .07)
         for _ in range(5): b.pot(x + g.uniform(-2.6, 2.6), y - 1.2 + g.uniform(-.6, .6), z, g.uniform(.16, .28), ('#8f4a30', '#2a2420')[g.randint(2)])
         G.put(('neem', 'neem', 'date')[k % 3], x + g.uniform(-3, 3), y - sy * 2.2, g.uniform(.55, .85), g.uniform(0, 6.3), k % 2, z)
+    for k, (x, y, *_) in enumerate(Smokes.FIRES):          # every smoke has its kitchen: a small house of clay with an opening in the thatch
+        z = float(rise(x)); L, w = (5.2, 4.6, 6.)[k], (1.9, 1.7, 2.1)[k]; b.block(x - L / 2, x + L / 2, y - w, y + w, z - .3, z + 2.5, ('#c2a077', '#b98f63', '#cdb48c')[k], 1); vault(b, (x - L / 2, y, z + 2.5), (x + L / 2, y, z + 2.5), w + .25, 1.75, '#a07850', kind='thatch', pots=0); b.post((x, y, z + 4.3), (x, y, z + 4.95), .34, .30, '#6b5238', 0, 9)
     b.mesh('yards', mats); return out
 
 
@@ -128,7 +130,7 @@ class Smokes:
     A thread is a body of air whose density follows a line that the wind bends more and more; two layers of noise curl it, a third tears it to shreds higher up. to(f) lets it rise."""
     WIND = (.42, .91)
     #        x, y (a court or a roof opening), foot above the ground, height, breadth below and above, colour, density, curl, tearing, speed (m/s), noise size, seed
-    FIRES = ((99., 31., 6.2, 26., .16, 2.1, (.62, .70, .82), 1.7, 7.5, .62, 1.1, .30, 3.), (92., -29.5, 5.4, 15., .30, 1.5, (.86, .84, .80), 1.0, 4.2, .56, .7, .55, 41.), (236., -101., 7.0, 44., .35, 5.0, (.72, .74, .80), 1.3, 13.0, .60, 2.2, .17, 77.))
+    FIRES = ((103., 28.5, 4.7, 26., .16, 2.1, (.62, .70, .82), 1.7, 7.5, .62, 1.1, .30, 3.), (97., -26., 4.7, 15., .30, 1.5, (.86, .84, .80), 1.0, 4.2, .56, .7, .55, 41.), (236., -86., 4.7, 44., .35, 5.0, (.72, .74, .80), 1.3, 13.0, .60, 2.2, .17, 77.))
     def __init__(s, rise):
         s.t = []
         for k, (x, y, foot, H, r0, r1, tint, dens, curl, tear, speed, size, seed) in enumerate(s.FIRES):
