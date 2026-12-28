@@ -54,13 +54,13 @@ def finish(s):
 def main(what, src, out):
     from PIL import Image
     from scipy.ndimage import gaussian_filter as gf
-    n, last = dict(stone=(168, 167), arrow=(144, 124))[what]; x = finish(dict(stone=stone, arrow=arrow)[what](n)); wav = os.path.join(tempfile.mkdtemp(), 's.wav'); w = wave.open(wav, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes()); w.close(); r = np.sqrt((x ** 2).mean()); print('sound %.2f s, rms %.1f dB, peak %.2f' % (len(x) / SR, 20 * math.log10(r), np.abs(x).max()), 'per half second dB:', [round(20 * math.log10(np.sqrt((x[i:i + SR // 2] ** 2).mean()) + 1e-6)) for i in range(0, len(x), SR // 2)])
+    n, last = dict(stone=(168, 167), arrow=(144, 123))[what]; x = finish(dict(stone=stone, arrow=arrow)[what](n)); wav = os.path.join(tempfile.mkdtemp(), 's.wav'); w = wave.open(wav, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes()); w.close(); r = np.sqrt((x ** 2).mean()); print('sound %.2f s, rms %.1f dB, peak %.2f' % (len(x) / SR, 20 * math.log10(r), np.abs(x).max()), 'per half second dB:', [round(20 * math.log10(np.sqrt((x[i:i + SR // 2] ** 2).mean()) + 1e-6)) for i in range(0, len(x), SR // 2)])
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1280x720', '-r', str(FPS), '-i', '-', '-i', wav, '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '224k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE); gr = np.random.RandomState(1)
     for k in range(n):
         if k > last: a = np.zeros((720, 1280, 3), np.float32)
         else:
             a = np.asarray(Image.open(os.path.join(src, '%04d.png' % k)).convert('RGB').resize((1280, 720), Image.LANCZOS), np.float32) / 255; b = np.clip(a - .62, 0, 1) ** 1.2; amt = .55 if what == 'arrow' else .25; a = 1 - (1 - a) * (1 - np.clip(amt * (gf(b, (9, 9, 0)) + gf(b, (38, 38, 0))), 0, .9)); a = np.clip(a + gr.normal(size=(720, 1280, 1)) * .008, 0, 1)
-            if what == 'arrow' and k > 122: a = a * (.45 if k == 123 else .12)
+            if what == 'arrow' and k > 122: a = a * .4
         p.stdin.write((a * 255 + .5).astype(np.uint8).tobytes())
     p.stdin.close(); sys.exit(p.wait())
 

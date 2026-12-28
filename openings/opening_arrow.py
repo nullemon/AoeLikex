@@ -32,7 +32,7 @@ def bamboo():
     n = Mat('bamboo'); r = n.attr('rest'); x = n.node('SeparateXYZ', r).node.outputs; fib = n.noise(n.v('MULTIPLY', r, (260., 260., 5.)), 1., 4, .6); big = n.noise(r, 9., 5, .65); c = n.mix(n.map(fib, .35, .65), '#7d5426', '#b98a48'); c = n.mix(n.map(big, .45, .7, 0, .6), c, '#4c2f16'); return n.set(Base_Color=c, Roughness=n.map(big, .3, .7, .32, .55), Coat_Weight=.25, Coat_Roughness=.25, Normal=n.bump(n.f('MULTIPLY', fib, .0006), 1., 1.))
 def thread(name, col, turns=900.): n = Mat(name); x = n.node('SeparateXYZ', n.attr('rest')).node.outputs; w = n.f('SINE', n.f('ADD', n.f('MULTIPLY', x[2], turns), n.f('MULTIPLY', x[0], 400.))); return n.set(Base_Color=n.mix(n.map(w, -1, 1), tuple(lin(col) * .45), col), Roughness=.8, Normal=n.bump(n.f('MULTIPLY', w, .0004), 1., 1.), Sheen_Weight=.2)
 def skin_mat():
-    n = Mat('flesh'); r = n.attr('rest'); a = n.noise(r, 60., 5, .65); b = n.noise(r, 420., 3, .6); k = n.cracks(n.v('ADD', r, n.v('SCALE', n.noise(r, 90., 2, out=1), .004)), 330.); c = n.mix(n.map(a, .35, .68), '#5b3320', '#7c4b30'); c = n.mix(n.map(n.noise(r, 26., 5, .7), .52, .72, 0, .5), c, '#a07a58'); h = n.f('ADD', n.f('MULTIPLY', n.map(k, 0, .12), .00035), n.f('ADD', n.f('MULTIPLY', b, .00025), n.f('MULTIPLY', a, .0012))); return n.set(Base_Color=c, Roughness=.52, Subsurface_Weight=.05, Subsurface_Radius=(.012, .005, .003), Subsurface_Scale=1., Specular_IOR_Level=.4, Normal=n.bump(h, 1., 1.))
+    n = Mat('flesh'); r = n.attr('rest'); a = n.noise(r, 60., 5, .65); b = n.noise(r, 420., 3, .6); k = n.cracks(n.v('ADD', r, n.v('SCALE', n.noise(r, 90., 2, out=1), .004)), 330.); c = n.mix(n.map(a, .35, .68), '#5b3320', '#7c4b30'); c = n.mix(n.map(n.noise(r, 26., 5, .7), .50, .78, 0, .22), c, '#a07a58'); h = n.f('ADD', n.f('MULTIPLY', n.map(k, 0, .12), .00007), n.f('ADD', n.f('MULTIPLY', b, .00007), n.f('MULTIPLY', a, .0009))); return n.set(Base_Color=c, Roughness=.64, Subsurface_Weight=.05, Subsurface_Radius=(.012, .005, .003), Subsurface_Scale=1., Specular_IOR_Level=.4, Normal=n.bump(h, 1., 1.))
 
 
 def hand(pose, sd, arm=.30, cell=.0021):
@@ -213,7 +213,7 @@ def make(frames):
     def eye(f):
         t = f / FPS
         if f < 14: a = (f / 14); return look(W_((-1.00 + .05 * a, -.30 + .03 * a, .15)) + by_hand(t, 3, .004), W_((-.50, .0, .010)) + by_hand(t, 4, .003)), 42, W_(bow.nock(pull(f)))
-        if f < 24: a = (f - 14) / 10; return look(W_((-.42 + .03 * a, .40 - .02 * a, -.10)) + by_hand(t, 3, .004), W_((.06, 0, .035)) + by_hand(t, 4, .003)), 40, W_((0, 0, 0))
+        if f < 24: a = (f - 14) / 10; return look(W_((-.42 + .03 * a, .40 - .02 * a, -.10)) + by_hand(t, 3, .004), W_((.045 - .02 * a, 0, .062)) + by_hand(t, 4, .002)), 72, W_((.03, 0, .01))
         if f < FLY: return look(W_((-1.10, -.34, .17)) + by_hand(t, 3, .004), W_((-.52, .0, .010)) + by_hand(t, 4, .003)), 44, W_(bow.nock(full) - V3(.05, 0, 0))
         p, d = arrow_at(f); mid = p - d * .45; a = float(sm(f, 92, 116)); b = float(sm(f, FLY, FLY + 18)); q = float(sm(f, HIT - 4, HIT + 2)); off = V3(-.40, -.86, .17) * (1 - a) + V3(-.13, -.92, .10) * a; off = off + V3(-.10, .25, .05) * (1 - b) * (1 - a); off[1] += .55 * q; z = float(sm(f, HIT - 5, HIT + 1)); off[1] += .20 * z; aim = V3(1.15, 5., -1.15) * (1 - a) + V3(.0, 5., -.10 - .12 * (1 - q)) * a; at = mid + off + by_hand(t * 2, 13, .025); to = mid + aim + by_hand(t * 2, 14, .12) * (1 - z); c = held(f)[:3, 3]; to = at + (to - at) / np.linalg.norm(to - at) * (1 - z) + (c - at) / np.linalg.norm(c - at) * z; return look(at, to), 24 + 6 * a + 14 * z, p - d * (.35 - .3 * a)
     folder = os.path.join(OUT, 'arrow'); os.makedirs(folder, exist_ok=True); print('arrow built', flush=True)
@@ -223,7 +223,7 @@ def make(frames):
         began = time.time(); [m_(f) for m_ in tick]; (hands if f < FLY else fly)(f)
         if near and f >= FLY: [setattr(o_, 'hide_render', True) for _, _, L in hs for o_ in L]; [setattr(m_.o, 'hide_render', True) for m_ in [bow.w, bow.c] + [w_[0] for w_ in bow.b]]
         if far: [k_.go(f) for k_ in kits]
-        vd = os.path.join(tmp, 'd%d.vdb' % f); cl.to(f / FPS, vd); (a, lens, fo), (b, _, _) = eye(f), eye(f + (1 if f + 1 not in (14, 24, FLY) else .001)); rail(cam, (a, b)); cam.data.lens = lens; cam.data.dof.aperture_fstop = 10. if f < 14 else 4. if f < FLY else 2.8; s.render.motion_blur_shutter = float(os.environ.get('SHUTTER', .45)) * (.45 if f < 14 else 1); cam.data.dof.focus_distance = float(np.linalg.norm(a[:3, 3] - fo)); s.frame_set(1); c_.seed = f; s.render.filepath = png + '.part.png'; shoot(png); os.remove(vd); print('picture', f, round(time.time() - began, 1), 's', flush=True)
+        vd = os.path.join(tmp, 'd%d.vdb' % f); cl.to(f / FPS, vd); (a, lens, fo), (b, _, _) = eye(f), eye(f + (1 if f + 1 not in (14, 24, FLY) else .001)); rail(cam, (a, b)); cam.data.lens = lens; cam.data.dof.aperture_fstop = 10. if f < 14 else 4. if f < FLY else 7.; s.render.motion_blur_shutter = float(os.environ.get('SHUTTER', .45)) * (.45 if f < 14 else 1 if f < FLY else .6); cam.data.dof.focus_distance = float(np.linalg.norm(a[:3, 3] - fo)); s.frame_set(1); c_.seed = f; s.render.filepath = png + '.part.png'; shoot(png); os.remove(vd); print('picture', f, round(time.time() - began, 1), 's', flush=True)
 
 
 if __name__ == '__main__':
