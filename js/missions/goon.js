@@ -116,7 +116,7 @@ export function war(g, V) {
     if (much) { S.poor = g.time; say(g, `Gold is used up, and good soldiers cost gold. Your stores hold ${p.res[much]} ${much}. ${g.hasMarket(0) ? `Sell some of the ${much} in the Market and buy gold.` : `Build a Market, sell ${much} and buy gold.`}`, false, h); } }
   if (h) { S.lost = 0; S.had = 1; } else if (!S.lost) S.lost = g.time; // the main house has fallen, or was never built (had)
   if (!h && S.had && g.time - S.lost > 20 && !S.home) { S.home = 1; S.next = Math.max(S.next, g.time + P.rest + 60); // the enemy believes that he has won, and most of his men go home with what they could carry
-    for (const u of fighters(g).filter((u) => u.sent).slice(Math.round(P.least))) { u.fled = true; u.order = null; } say(g, 'The enemy believes that the war is over, and most of his men go home. Use the time: build a new Royal Hall!'); }
+    for (const u of fighters(g).filter((u) => u.sent).slice(Math.round(P.least))) { u.fled = true; u.order = null; } say(g, 'The enemy believes that the war is over, and most of his men go home. Use the time: build a new Royal Hall! What is missing for it, the people of the country bring.'); }
   if (h) S.home = 0;
   if (!h && g.time - (S.folk ?? -999) > 240 && !g.active.some((e) => e.owner === 0 && !e.dead && !e.fled && (e.type === 'villager' || (e.guests && e.guests.some((u) => u.type === 'villager'))))) { // soldiers alone cannot build a hall
     const at = people(g)[0]; if (at) { S.folk = g.time; put(g, 'villager', 0, at.x, at.y + 2, 4, 4); for (const r in NEW_HALL) p.res[r] = Math.max(p.res[r], NEW_HALL[r]); say(g, 'Four villagers of the country come to your men, with wood and stone on their backs. They can build a new Royal Hall!', false, at); } }

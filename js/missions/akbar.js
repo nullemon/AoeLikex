@@ -141,7 +141,7 @@ export const haldighati_amber = {
     } else say(g, 'The drums roll, but the charge is still fresh. They laugh at the noise and ride on.', true);
   },
 
-  rings: (g) => (g.task.go && !(g.task.rough && !g.task.turn) ? [] : [{ x: PLAIN.x, y: PLAIN.y + 1, r: 5 }]),
+  rings: (g) => (g.task.go && !(g.task.rough && !g.task.turn) ? [] : [{ x: PLAIN.x, y: PLAIN.y + 1, r: 5, name: 'Open plain' }]),
 
   tasks(g) {
     const T = g.task, M = mine(g, 0, 'mansingh')[0], out = [], left = soldiers(g, 1).filter((u) => u.body < 4).length;
@@ -288,7 +288,7 @@ export const gogunda_amber = {
     if (own.length < T.all * 0.45) return done(T.gone > 12 ? 'hunger' : 'broken', 'defeat');
   },
 
-  rings: (g) => { const T = g.task, n = CARTS[T.n]; if (T.leave) return [{ x: EXIT.x, y: EXIT.y, r: 6 }]; return [...(T.warned && n ? [n[1]] : []), ...mine(g, 0, 'supplycart').filter((c) => c.load && !c.hit).map((c) => c.road)].map((k) => ({ x: MEET[k].x, y: MEET[k].y, r: 4 })); },
+  rings: (g) => { const T = g.task, n = CARTS[T.n]; if (T.leave) return [{ x: EXIT.x, y: EXIT.y, r: 6, name: 'The way out' }]; return [...(T.warned && n ? [n[1]] : []), ...mine(g, 0, 'supplycart').filter((c) => c.load && !c.hit).map((c) => c.road)].map((k) => ({ x: MEET[k].x, y: MEET[k].y, r: 4, name: 'Cart road' })); },
 
   tasks(g) {
     const T = g.task, M = mine(g, 0, 'mansingh')[0], safe = { text: `Keep Raja Man Singh safe${health(M)}`, bar: strength(M) };
@@ -407,7 +407,7 @@ export const ahmednagar_murad = {
 
   night: (g) => { const T = g.task || {}; return T.t1 ? Math.max(0, Math.min(0.9, (g.time - T.t1) / 25)) : 0; },
   lights: (g) => [{ x: BREACH.x - 4, y: BREACH.y - 3.6, r: 5 }, { x: BREACH.x - 4, y: BREACH.y + 3.8, r: 5 }, { x: BREACH.x + 6, y: BREACH.y, r: 4 }, { x: O + 65, y: O + 57, r: 5 }, ...g.ents.filter((e) => e.type === 'camp' && !e.dead).map((e) => ({ x: e.x, y: e.y, r: 2.8 }))],
-  rings: (g) => { const T = g.task; return T.s === 'dig' ? T.heads.flatMap((h, k) => (h.done ? [] : [{ x: HEADS[k].x, y: HEADS[k].y, r: 3 }])) : T.offer ? [] : [{ x: BREACH.x - 2, y: BREACH.y, r: 4.5 }]; },
+  rings: (g) => { const T = g.task; return T.s === 'dig' ? T.heads.flatMap((h, k) => (h.done ? [] : [{ x: HEADS[k].x, y: HEADS[k].y, r: 3, name: 'Tunnel' }])) : T.offer ? [] : [{ x: BREACH.x - 2, y: BREACH.y, r: 4.5, name: 'The gap' }]; },
 
   tasks(g) {
     const T = g.task, M = mine(g, 0, 'murad')[0], out = [];
@@ -524,7 +524,7 @@ export const ranthambore_akbar = {
   acts: (g) => { const T = g.task; return T.here && !T.gone && !T.peace ? [{ key: 'guests', label: 'Receive them as guests' }] : []; },
   act(g, key) { const T = g.task; if (key !== 'guests' || !T.here || T.gone || T.peace) return; T.peace = g.time; for (const u of g.active) if (u.kind === 'unit' && !u.dead) { u.fled = true; u.order = null; } say(g, 'The Padshah gives them robes of honour and sends them home. Their father will come down himself, with his sword at his side.'); },
 
-  rings: (g) => { const T = g.task; if (T.offer) return []; const k = T.blocks.findIndex((b) => b < 1); return [...(k >= 0 ? [{ x: BLOCKS[k].x, y: BLOCKS[k].y, r: 3.4 }] : []), ...(T.mark ? [{ x: T.mark.x, y: T.mark.y, r: 2.8, bad: true }] : [])]; },
+  rings: (g) => { const T = g.task; if (T.offer) return []; const k = T.blocks.findIndex((b) => b < 1); return [...(k >= 0 ? [{ x: BLOCKS[k].x, y: BLOCKS[k].y, r: 3.4, name: 'Clear the way' }] : []), ...(T.mark ? [{ x: T.mark.x, y: T.mark.y, r: 2.8, bad: true }] : [])]; },
 
   tasks(g) {
     const T = g.task, A = mine(g, 0, 'akbar')[0], out = [], k = T.blocks.findIndex((b) => b < 1), nails = T.guns.filter((G) => G.nail).length;
@@ -644,7 +644,7 @@ export const panipat_vanguard = {
     }
   },
 
-  rings: (g) => { const T = g.task, raid = T.wings.some((w) => w.on && w.s === 1); return T.s === 'guns' ? [{ x: PARK.x, y: PARK.y, r: 6 }] : T.arrow ? [] : [...mine(g, 1, 'cannon').map((c) => ({ x: c.x, y: c.y, r: 2, bad: true })), ...(T.open && !T.wings.some((w) => w.s === 1) ? [] : [{ x: POST.x, y: POST.y, r: 6, bad: T.wings.some((w) => w.s === 1 && w.idle > 0) }]), ...(raid || T.on ? [{ x: REARROAD.x, y: REARROAD.y, r: 15, bad: true }] : []), ...(T.open ? mine(g, 1, 'samrathemu').map((H) => ({ x: H.x, y: H.y, r: 8 })) : [])]; }, // the place to hold, and the road that nobody of theirs may reach
+  rings: (g) => { const T = g.task, raid = T.wings.some((w) => w.on && w.s === 1); return T.s === 'guns' ? [{ x: PARK.x, y: PARK.y, r: 6, name: 'His guns' }] : T.arrow ? [] : [...mine(g, 1, 'cannon').map((c) => ({ x: c.x, y: c.y, r: 2, bad: true })), ...(T.open && !T.wings.some((w) => w.s === 1) ? [] : [{ x: POST.x, y: POST.y, r: 6, name: 'Our line', bad: T.wings.some((w) => w.s === 1 && w.idle > 0) }]), ...(raid || T.on ? [{ x: REARROAD.x, y: REARROAD.y, r: 15, name: 'Road to the camp', bad: true }] : []), ...(T.open ? mine(g, 1, 'samrathemu').map((H) => ({ x: H.x, y: H.y, r: 8 })) : [])]; }, // the place to hold, and the road that nobody of theirs may reach
 
   tasks(g) {
     const T = g.task, A = mine(g, 0, 'aliquli')[0], out = [];

@@ -39,7 +39,7 @@ export function freeze(game, ai) {
   const ents = game.ents.filter((e) => !e.dead && !wild(e)).map((e) => textOf(e, bareOf)).join(','); // guests: those inside a hall or tower, but for those who are on the list themselves (js/game.js, stays)
   const [before, after] = JSON.stringify({
     v: VERSION, court: !!BUILDINGS.town.plan, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null, vyuhas: game.vyuhas,
-    time: game.time, checkT: game.checkT, damp: game.damp, cleared: game.cleared, gone: goneOf(game), nextId: game.nextId, stats: game.stats, eye: game.eye, tally: game.tally, luck: Math.floor(Math.random() * 1e9), ents: ENTS, corpses: game.corpses, ruins: game.ruins, grass: game.trod.save(game.time),
+    time: game.time, checkT: game.checkT, damp: game.damp, cleared: game.cleared, gone: goneOf(game), yards: game.yards, nextId: game.nextId, stats: game.stats, eye: game.eye, tally: game.tally, luck: Math.floor(Math.random() * 1e9), ents: ENTS, corpses: game.corpses, ruins: game.ruins, grass: game.trod.save(game.time),
     rules: game.rules || undefined, fallen: game.fallen.some(Boolean) ? game.fallen : undefined, again: game.again || undefined, starts: game.again ? game.map.starts : undefined, own: game.map.land.own, // Single Player; own: a map of the player's own (js/ownmap.js)
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, known: p.known, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, digits).split(`"${ENTS}"`);
@@ -60,6 +60,7 @@ export function thaw(text) {
     game.stand(e, true);
   }
   for (const u of s.ents) if (typeof u.housed === 'number') { const b = game.byId.get(u.housed); if (b) (b.guests ||= []).push(u); else delete u.housed; }
+  if (s.yards) game.yards = s.yards;
   game.cleared = [...(s.cleared || []), ...makeRoom(game.map, (m) => !s.cleared && s.ents.some((e) => e.kind === 'unit' && Math.abs(e.x - m.x) < 1 && Math.abs(e.y - m.y) < 1), s.cleared)].filter((k, n, a) => a.indexOf(k) === n); // an older game knows nothing of the old trees
   for (const k of ['time', 'damp', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
   if (s.checkT > 0) game.checkT = s.checkT; // the battle decides at the same moments as if it had never been put away

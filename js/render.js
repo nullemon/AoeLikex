@@ -9,7 +9,7 @@ import { drawTide } from './tide.js';
 import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
-import { engines, doused, tremble, hangs } from './fortworks.js';
+import { LiftGates } from './liftgate.js'; import { engines, doused, tremble, hangs } from './fortworks.js';
 import { wakes, swimmer, goingDown, downFor, hull } from './boatview.js';
 import { shoal } from './dockview.js';
 import { fire, smoke, burst, cloud, plume, holeFire } from './fx.js';
@@ -73,6 +73,7 @@ export class Renderer {
     this.burning = new Map(); // where the fires of a hurt building are, for its ruin
     this.behind = new Behind(this); // the outline of chosen people behind trees and houses
     this.men = new TowerMen(sprites); // the archers on the archer towers
+    this.lifts = new LiftGates(this); // the gates that are drawn up
     this.tall = new TallGrass(this); // tall grass that parts and is trodden down
     this.apart = new Apart(); this.bits = new Bits(this, sprites); // arrows, chips, blood, rings, flags and other small things
     this.pings = [];
@@ -603,10 +604,10 @@ export class Renderer {
 
   // Bare earth, tracks and paving spread around the buildings the player knows of; only the pieces they touch are painted again.
   wear(game) {
-    const known = game.ents.filter((e) => e.kind === 'building' && (e.owner === 0 || e.seen) && !e.dead && !e.def.walkable && !e.def.passive), key = known.map((e) => e.id + (e.type === 'town' && e.built ? 'a' + game.players[e.owner].age : '')).join();
+    const known = game.ents.filter((e) => e.kind === 'building' && (e.owner === 0 || e.seen) && !e.dead && !e.def.walkable && !e.def.passive); for (const y of game.yards) known.push({ ...y, def: {} }); const key = known.map((e) => e.id + (e.type === 'town' && e.built ? 'a' + (e.age || game.players[e.owner].age) : '')).join();
     if (this.wornMap === game.map && this.wornKey === key) return;
     this.wornMap = game.map; this.wornKey = key;
-    for (const [i, j] of wearGround(game.map, known, (b) => game.players[b.owner].age)) if (this.chunks && this.chunkMap === game.map) {
+    for (const [i, j] of wearGround(game.map, known, (b) => b.age || game.players[b.owner].age)) if (this.chunks && this.chunkMap === game.map) {
       for (const a of [-1, 1]) for (const b of [-1, 1]) for (const m of [this.chunks, this.lows, this.roughs]) { const ch = m.get(((j + b) >> 3) * 64 + ((i + a) >> 3)); if (ch) ch.old = true; }
     }
     this.job = null; // a piece half painted begins anew
@@ -835,9 +836,9 @@ export class Renderer {
     const held = !map.inside(...at(1, 0)) || map.terrain[map.idx(...at(1, 0))] === T_WATER || [0, 1, -1].some((b) => built(at(1, b))) || [[1, 0], [1, 1], [1, -1], [2, 0]].every(([a, b]) => rock(at(a, b)));
     return held ? m : m + 16;
   }
-  // The leaves stand open while somebody of its own side is near.
+  // The gate is up while somebody of its own side is near, unless it is locked.
   gateOpen(game, e) {
-    let near = false;
+    if (e.locked) return false; if (e.ajar) return true; let near = false;
     game.forUnitsNear(e.x, e.y, 2.6, (u) => { if (u.owner === e.owner && !u.dead && Math.abs(u.x - e.x) < 2.6 && Math.abs(u.y - e.y) < 2.6) near = true; });
     return near;
   }
@@ -851,7 +852,7 @@ export class Renderer {
     if (this.weather) this.weather.shed(ctx, e, f);
     if (this.game) atGate(this, ctx, this.game, e, this.game.time + (this.weather ? this.weather.flap || 0 : 0));
     if (e.hp < e.maxHp) this.mending(ctx, e, performance.now() / 1000);
-    this.burn(ctx, e);
+    this.burn(ctx, e); if (e.locked && e.owner === 0) this.lifts.sign(ctx, e, f.ay / f.pixel);
   }
 
   drawBuilding(ctx, e, view) {

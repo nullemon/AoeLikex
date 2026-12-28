@@ -6,7 +6,7 @@ The game in a window of its own, without a browser (Electron 45.8.2). The owner'
 - **Size (version 88): 1,056 MB**, of it the game 731 MB and Electron 325 MB.
 - **Inside:** `index.html`, `css`, `js`, `assets`. **Left out:** `tools`, `docs`, `art`, `alpha`, README, HANDOFF and the films as `.webm` (51 MB; the same films are there as `.mp4`).
 - `main.js` the program, `preload.cjs` the few things the page may ask of it (`window.DESKTOP`), `js/desktop.js` the "Quit" in the game. In a browser nothing of it is seen.
-- **The sign:** `python3 icon.py <square picture>` makes `icon.ico` and `icon.png`. Today's sign exists only with 180 points, so its largest size is a little soft. A new one should have 256 or more.
+- **The sign:** the golden elephant. `python3 icon.py` makes `icon.ico` and `icon.png` from the drawings in `tools/film/openings/emblem/icons`.
 - **A new Electron:** change `electronVersion` in `package.json` and both checksums in `build.mjs` (they stand in `checksums.json` of the npm package `electron`).
 - **Saved games** lie in `%APPDATA%\Age of India`. The address `game://india/` in `main.js` must never change: the saves belong to it.
 

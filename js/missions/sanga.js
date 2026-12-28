@@ -228,7 +228,7 @@ export const dholpur = {
     out.push(`Keep Maharana Sanga safe${health(S)}`); return out;
   },
 
-  rings: (g) => (g.task.rear > 1 && !g.task.won ? [{ x: REAR.x, y: REAR.y, r: 6, bad: true }] : []),
+  rings: (g) => (g.task.rear > 1 && !g.task.won ? [{ x: REAR.x, y: REAR.y, r: 6, name: 'Road to Bayana', bad: true }] : []),
 
   truth: '<b>What happened at Dholpur:</b> the army of Delhi was beaten again and chased as far as Bayana. The year is given as 1518 or 1519. An Afghan history says that Mian Husain left his own side before the battle and only looked on. The same book claims that he later surprised the Rajputs and beat them, but other histories do not mention it. Babur too writes that Ibrahim’s nobles turned against him at Dholpur. One of them, Daulat Khan of Lahore, later asked the ruler of Kabul for help. That ruler was Babur. The three separate camps are our invention.',
   ending: (g) => (g.over === 'victory' ? ['Dholpur', 'The three camps were empty, and the road towards Bayana was full of riders going home. Mewar’s border now ran close to Agra.'] : g.task.end === 'joined' ? ['The generals agree', 'The generals had joined their forces after all. Together they were too many for the men of Mewar.'] : ['Maharana Sanga is wounded and carried away', 'He was the first in the fight and the last who left it. Without him nobody held Mewar’s border.']),
@@ -439,7 +439,7 @@ export const bayana = {
     }
   },
 
-  rings: (g) => ROADS.map((q, k) => ({ x: q.way[0].x, y: q.way[0].y, r: 5, bad: g.task.dust.some((d) => d.k === k && !d.done) })), // the four roads; one with dust on it shows red
+  rings: (g) => ROADS.map((q, k) => ({ x: q.way[0].x, y: q.way[0].y, r: 5, name: 'Road', bad: g.task.dust.some((d) => d.k === k && !d.done) })), // the four roads; one with dust on it shows red
 
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'sanga')[0], all = mine(g, 1), out = [], rides = all.filter((u) => u.road !== undefined && !u.fled).length, left = all.filter((u) => u.out && !u.fled).length, A = all.find((u) => u.type === 'abdulaziz' && !u.fled);

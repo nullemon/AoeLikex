@@ -126,7 +126,7 @@ export const salher = {
     return [`Enemies at the camp: ${left}`, ...[n('camp', 'fight') && `Riders in the camp: ${n('camp', 'fight')} of 3`, n('chase') && `Riders following Prataprao Gujar: ${n('chase')} of 3. Their horses tire in ${clock(Math.max(0, Math.min(...H.filter((h) => h.is === 'chase').map((h) => (h.since || 0) + GALLOP[g.difficulty] - g.time))))}`, tired.length && `Tired riders: ${tired.length} (${clock(Math.max(0, Math.min(...tired)))})`, n('back') && `Riders coming back: ${n('back')} of 3`].filter(Boolean), T.shock ? 'Both armies struck together' : 'Strike with both armies at once', ...men];
   },
   risks: (g) => [{ text: `Food in Salher ${Math.ceil(g.task.food)}%`, bad: g.task.food < 30 }, alive('Prataprao Gujar', mine(g, 0, 'prataprao')[0]), alive('Moropant Pingle', mine(g, 0, 'moropant')[0])],
-  rings: (g) => (g.task.path ? [{ x: PATH.x, y: PATH.y, r: 9, bad: !g.task.free }] : [{ x: CAMP.x, y: CAMP.y, r: RING, bad: !g.task.won }]),
+  rings: (g) => (g.task.path ? [{ x: PATH.x, y: PATH.y, r: 9, name: 'Path to the fort', bad: !g.task.free }] : [{ x: CAMP.x, y: CAMP.y, r: RING, name: 'His camp', bad: !g.task.won }]),
 
   ending(g) {
     const T = g.task; if (g.over === 'victory') return ['The gates of Salher open', 'The two armies met in the middle of the camp, and the gates of Salher opened. The emperor’s great camp was taken.'];

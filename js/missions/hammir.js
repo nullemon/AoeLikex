@@ -247,7 +247,7 @@ export const hinduvat = {
     if (!khan || khan.fled) { if (!T.won) for (const u of all) { u.fled = true; u.order = null; } T.won = (T.won || 0) + dt; if (T.won <= dt) say(g, 'Ulugh Khan is leaving. His tents are still standing.'); if (T.won > 5) return done('won', 'victory'); }
   },
 
-  rings: (g) => (g.task.s === 'worn' ? [{ x: ULUGH.x, y: ULUGH.y, r: 9, bad: true, name: 'Ulugh Khan' }] : HEIGHTS.map(([p, r]) => ({ x: p.x, y: p.y, r }))),
+  rings: (g) => (g.task.s === 'worn' ? [{ x: ULUGH.x, y: ULUGH.y, r: 9, bad: true, name: 'Ulugh Khan' }] : HEIGHTS.map(([p, r]) => ({ x: p.x, y: p.y, r, name: 'Height' }))),
 
   tasks(g) {
     const T = g.task, khan = mine(g, 1, 'ulughkhan')[0], out = [];
@@ -410,7 +410,7 @@ export const stone = {
     if (!U || U.fled) { T.won = (T.won || 0) + dt; if (T.won <= dt) { say(g, 'Ulugh Khan is falling back towards Jhain.'); for (const u of all) { u.fled = true; u.order = null; if (!u.camp) u.camp = 1; } } if (T.won > 5) return done('won', 'victory'); }
   },
 
-  rings(g) { const T = g.task, out = T.stones.map((s) => ({ x: s.x, y: s.y, r: 1.7, bad: true })); if (T.s === 'ride') out.push({ x: ROUND[TREE].x, y: ROUND[TREE].y, r: 1.4 }); if (T.road && !T.late) out.push({ x: JHAIN3.x, y: JHAIN3.y, r: 5, bad: true }); if (T.s === 'mourn' && !T.road && !T.late) out.push({ x: KHAN.x, y: KHAN.y, r: 10, bad: true, name: 'Camp of Ulugh Khan' }); return out; },
+  rings(g) { const T = g.task, out = T.stones.map((s) => ({ x: s.x, y: s.y, r: 1.7, bad: true })); if (T.s === 'ride') out.push({ x: ROUND[TREE].x, y: ROUND[TREE].y, r: 1.4, name: 'The tree' }); if (T.road && !T.late) out.push({ x: JHAIN3.x, y: JHAIN3.y, r: 5, name: 'Road to Jhain', bad: true }); if (T.s === 'mourn' && !T.road && !T.late) out.push({ x: KHAN.x, y: KHAN.y, r: 10, bad: true, name: 'Camp of Ulugh Khan' }); return out; },
 
   tasks(g) {
     const T = g.task, gate = g.ents.find((b) => b.gate && !b.dead), hall = g.active.find((b) => b.type === 'town' && b.owner === 0 && !b.dead), U = mine(g, 1, 'ulughkhan')[0], out = [];
@@ -541,7 +541,7 @@ export const lastgate = {
   },
 
   rings(g) {
-    const T = g.task, out = T.stones.map((s) => ({ x: s.x, y: s.y, r: 1.7, bad: true })); if (T.ramp >= NEAR && !T.blaze) out.push({ x: TOP.x, y: TOP.y, r: 4.2 }); if (T.mine) out.push({ x: MINE.x, y: MINE.y, r: 3.6 });
+    const T = g.task, out = T.stones.map((s) => ({ x: s.x, y: s.y, r: 1.7, bad: true })); if (T.ramp >= NEAR && !T.blaze) out.push({ x: TOP.x, y: TOP.y, r: 4.2, name: 'Above the ramp' }); if (T.mine) out.push({ x: MINE.x, y: MINE.y, r: 3.6, name: 'The mine' });
     for (const u of mine(g, 0)) if (!u.fled && u.gen && u.def.hero) out.push({ x: u.x, y: u.y, r: SWAY, bad: true }); return out;
   },
 

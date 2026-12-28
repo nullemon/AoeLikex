@@ -38,17 +38,6 @@ def slit(S, cx, cy, r, ang, z, w=.022, h=.26):
     c, s = math.cos(R(ang)), math.sin(R(ang)); p = lambda u, o, v: (cx + c * (r + o) - s * u, cy + s * (r + o) + c * u, z + v); B.prism(S, p, [(-w, 0), (w, 0), (w, h), (-w, h)], -.05, .012, [PIT])
 
 
-def spiked(J, w, h, s):
-    """Leaf of thick planks under bands of iron, with four rows of long spikes."""
-    n = 4; steel = mat('#8f929b', .4, .6)
-    for k in range(n): box(w / n * .95, .09, h - .015 * (k % 2), ((k + .5) * w / n, 0, h / 2), mat(('#4c3524', '#432e20', '#553c28')[k % 3], .8, noise=.32, scale=12, grain=(3, 3, .5)), J)
-    for f in (-1, 1):
-        for z in (.10, h * .36, h * .62, h * .88): box(w * .98, .02, .06, (w / 2, f * .052, z), IRON(), J)
-        for i, z in enumerate((h * .23, h * .49, h * .75)):
-            for k in range(3 + i % 2): x = (k + .5) * w / (3 + i % 2); ball(.036, IRON(), J, (x, f * .05, z), (1, .5, 1), seg=8); rod((x, f * .05, z), (x, f * .22, z + .012), .026, steel, J, r2=.003, seg=7)
-    tube([(w - .12 + .05 * math.cos(g), -.085, h * .42 + .06 * math.sin(g)) for g in np.linspace(0, PI2, 13)[:-1]], .013, IRON(), J, 6, True)      # a ring to pull it by
-
-
 E5 = .68      # how much higher the way through is than it was: four courses (26 December: all walls and gates a little bigger)
 
 
@@ -73,8 +62,9 @@ def gate5(open_):
     m = len(C); mesh([(a, y, b + .01) for y in (-.16, .30) for a, b in C], [(i, i + 1, m + i + 1, m + i) for i in range(m - 1)], mat('#2c2a28', 1), smooth=False)
     S.course(0, .07, 1.04, .35, [(0, T), (.05, T + .02), (.05, T + .07), (0, T + .08)], RIM, .32); T3.flat(S, -1.0, 1.0, -.24, .38, T + .09, LOW, .26)
     merlons(S, (-1.0, -.27), (1.0, -.27), T + .09); merlons(S, (1.0, .40), (-1.0, .40), T + .09)
+    W.passage(S, .705, -.12, .33, .64 + U, STONE, .17)
     S.done()
-    for s in (-1, 1): W.leaf(.70, 1.36 + U, spiked, open_, s, .0, .70)
+    W.lift(.70, 1.42 + U, W.spike_lift(('#4c3524', '#432e20', '#553c28'), IRON(), mat('#8f929b', .4, .6), 7), open_, -.02)
 
 
 THINGS = {}

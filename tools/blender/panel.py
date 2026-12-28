@@ -366,12 +366,30 @@ def pace_i(rush):
         ball(.1, bronze(BRONZE_L), p, (0, -.3, .16), (1, 1.2, .7), seg=10)
 
 
+def gate_i(shut):
+    """A little gate of stone: two towers and an arch, the grille down in the way, or drawn up with daylight under it."""
+    st = lambda k=0: mat(('#c9a673', '#b8935f', '#d6b682')[k % 3], .85, 0, .25, 7, .3); wd = mat('#6b4028', .75, 0, .4, 9, .3, (3, 3, .5)); iron = mat('#4d4742', .45, .4, .2, 8); T = 1.62
+    for s in (-1, 1):
+        for k in range(6): box(.56 + .012 * (k % 2), .60 + .012 * (k % 2), .262, (s * .80, 0, .13 + k * .27), st(k + (s > 0)))
+        box(.70, .74, .10, (s * .80, 0, T + .05), st(2))
+        for x in (-.22, .22):
+            for y in (-.24, .24): box(.20, .20, .20, (s * .80 + x, y, T + .20), st(1))
+    box(1.10, .50, .34, (0, 0, T - .10), st(0)); box(1.16, .58, .08, (0, 0, T + .11), st(2))
+    for x in (-.30, 0, .30): box(.17, .50, .16, (x, 0, T + .23), st(1))
+    z = 0 if shut else .98; n = 5
+    for k in range(n):
+        x = -.52 + (k + .5) * 1.04 / n; h = 1.36 - z; box(.17, .08, h - .12, (x, -.08, z + .12 + (h - .12) / 2), wd); rod((x, -.08, z + .14), (x, -.08, z), .085, iron, r2=.01, seg=8)
+    for q in (.24, .62, 1.0):
+        if q > .1 and z + q < 1.34: box(1.04, .05, .10, (0, -.13, z + q), iron); [ball(.05, bronze(BRONZE_L), None, (-.52 + (k + .5) * 1.04 / n, -.17, z + q), seg=8) for k in range(n)]
+
+
 # name: (model, units across the cell, height of the ground in the cell)
 ICONS = {'food': (food, 1.8, .5), 'wood': (wood_i, 2.15, .68), 'stone': (stone_i, 1.95, .68), 'iron': (iron_i, 1.75, .6), 'people': (people_i, 1.9, .54), 'stop': (stop_i, 2.05, .5), 'amove': (amove_i, 2.35, .5), 'build': (build_i, 2.0, .5),
          'gather': (gather_i, 2.75, .86), 'cancel': (cancel_i, 1.9, .5), 'turn': (turn_i, 2.3, .5), 'foe1': (lambda: foe_i(1), 2.7, .5), 'foe2': (lambda: foe_i(2), 2.5, .5), 'foe3': (lambda: foe_i(3), 2.4, .5), 'dismiss': (dismiss_i, 1.95, .56), 'demolish': (demolish_i, 2.2, .7), 'box': (box_i, 2.05, .5),
          'bell': (bell_i, 2.15, .52), 'inside': (lambda: door_i(1), 2.35, .5), 'out': (lambda: door_i(-1), 2.35, .5), 'hold': (hold_i, 2.4, .48), 'pursue': (pursue_i, 2.3, .5),
          'front': (lambda: form_i('front'), 2.5, .5), 'f_free': (lambda: form_i('free'), 2.25, .5), 'f_line': (lambda: form_i('line'), 2.5, .52), 'f_column': (lambda: form_i('column'), 2.62, .5), 'f_wedge': (lambda: form_i('wedge'), 2.5, .5), 'f_ring': (lambda: form_i('ring'), 2.3, .5), 'f_loose': (lambda: form_i('loose'), 2.3, .5),
-         'guard': (guard_i, 2.3, .5), 'patrol': (patrol_i, 2.35, .5), 'wait': (wait_i, 2.45, .5), 'together': (lambda: pace_i(0), 2.05, .5), 'rush': (lambda: pace_i(1), 2.1, .5)}
+         'guard': (guard_i, 2.3, .5), 'patrol': (patrol_i, 2.35, .5), 'wait': (wait_i, 2.45, .5), 'together': (lambda: pace_i(0), 2.05, .5), 'rush': (lambda: pace_i(1), 2.1, .5),
+         'gateshut': (lambda: gate_i(1), 2.95, .76), 'gateopen': (lambda: gate_i(0), 2.95, .76)}
 
 
 def icon(n):

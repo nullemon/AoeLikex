@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""The icon of the program, made from one picture:   python3 tools/desktop/icon.py [picture]
-Without a name it takes assets/start/icon180.png, the sign the game has today. When the sign changes, run it once more with the new picture (square, 256 points or more is best) and build again."""
-import os, sys
+"""The icon of the program: the golden elephant, drawn apart for small and large sizes (tools/film/openings/emblem/icon.py).   python3 tools/desktop/icon.py"""
+import os
 from PIL import Image
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-im = Image.open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../../assets/start/icon180.png')).convert('RGBA')
-if im.width != im.height: sys.exit('The picture must be square.')
-if im.width < 256: print(f'Note: the picture has only {im.width} points, the largest size of the icon needs 256. It is enlarged and will look a little soft.')
-sizes = [im.resize((n, n), Image.LANCZOS) for n in (16, 20, 24, 32, 40, 48, 64, 128, 256)]
+HERE = os.path.dirname(os.path.abspath(__file__)); FROM = os.path.join(HERE, '../film/openings/emblem/icons/icon_%d.png')
+def size(n): # the drawing made for this size, or the next larger one
+    k = next(k for k in (16, 32, 64, 128, 256) if k >= n); im = Image.open(FROM % k).convert('RGBA'); return im if k == n else im.resize((n, n), Image.LANCZOS)
+sizes = [size(n) for n in (16, 20, 24, 32, 40, 48, 64, 128, 256)]
 sizes[-1].save(os.path.join(HERE, 'icon.ico'), sizes=[i.size for i in sizes], append_images=sizes[:-1]); sizes[-1].save(os.path.join(HERE, 'icon.png'))
 print('written: icon.ico, icon.png')

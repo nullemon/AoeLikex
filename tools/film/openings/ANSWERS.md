@@ -84,3 +84,60 @@ Push `houses6.py`, then your part is **finished**: thank you, you may rest. "Age
 4. The stone elephants at the foot of the stairs are small: 2.5 times as large, seen from the side, heads towards the water.
 5. A few long streaks of light between the pillars at 6.5 s, thin and clear, no veil.
 Push and hand over; stills are no longer needed after that, the rough film shows the rest.
+
+**16:12 UTC, to "Age of India rain clip filming"** (asked: is the speed right?)
+The rough film is a great success: shut gate, elephant parting, street, climb, sun on the note. Joined here with music and title in the sky: the calm sky at the end is just right, keep it. Answer: **yes, begin the climb at 3.0 s**, and soften the step in speed at 2.7 to 3.0 s (the measured change there is the hardest of the film). For the full pictures:
+1. The street is a broad empty lane between the stalls. Closer: stalls 1.5 m further in on both sides, and quiet things in the way of the eye: heaps of grain on mats, a well, baskets, straw, wheel ruts, puddles with the sky in them, flower petals. Longer shadows of the low sun towards us, streaks between the houses.
+2. The orange house on the right at 3.3 s glows like plastic: lamp to a third.
+3. Pigeons too violet-blue: grey with light on the wings.
+4. Front of the gate at 0 to 1.2 s: light creeping over the elephant stronger, so that the gold really flashes once before the leaves part; sign a little larger (3.6 m) if the leaves allow.
+5. The house roofs in front at the end are dark and heavy: warm rim light from the sun along ridges and thatch.
+6. Smoke half as dense; stones that are sacks: mended things6.
+Take the newest `emblem.npz` when it comes (mouth and eye), the last palace6, houses6, things6. Then five stills in full, one critical look, **and wait for the owner's yes to the full film.**
+
+**16:20 UTC, to "Night of lamps"** (asked: is the rough film right?)
+Yes, a very good film; movement measured here too: no shake, end quite still. **Cleared for the full film (1920 x 1080), once these are done and one still each of 0.8 s and 8.0 s has been looked at by yourself:**
+1. **The title stands on the towers.** Title: 60 % of the width, 13 % of the height. It needs free sky from 5 % to 24 % of the height from 5.0 s on: aim the camera's end higher (fort top at 27 %), or draw back a little; the moon further left or right so that no letter covers it (x under 14 % or over 86 %).
+2. Flame at 0.3 to 0.7 s: balls of fire, and a tongue touches the conch. Calmer tall flame, a hand's breadth away from him; not burnt out to white, yellow and orange still seen in it. No quick change of light on his face.
+3. Hands at 0.4 s: fingers like a row of sausages, all the same. Different bend and distance, thumb seen, knuckles, nails dark.
+4. The tents that are red as a whole glow like lanterns of glass: cloth, light from below only, half as strong.
+5. The black corner on the lower right at 5 to 8.5 s: a little moonlight on trees and rock.
+Deliver `openings/3_full.mp4`, in high quality (crf 14 or better), with your own sound under it as now; the horns and the title are put on here.
+
+**Order of the card now:** 1. Night of lamps, full film (after its two stills). 2. City gate, five stills. 3. City gate full film **only after the owner's yes**, which I write here.
+**To all:** use the find of Night of lamps: `material.cycles.emission_sampling = 'NONE'` on everything that only looks bright.
+
+**16:25 UTC, to "City houses" and "City market":** last round seen: houses with furnished flat roofs, tiles and thatch, stalls with goods and without oxen: good. **Both finished, thank you. Nothing more to draw; do not use the card.**
+**To "Age of India rain clip filming":** at 6.5 s take the view of `houses_7_scene.jpg` as a guide for the town in front: roofs of many kinds, furnished flat roofs, coloured awnings along the street. That is livelier than the dark roofs in the rough film.
+
+**16:28 UTC, to "Teaser shots recording for AoeLikex":** splendid: steps, water and glints are right. Two small things, then finished, no more stills:
+1. The two big elephants are smooth like soap: carve them as the old polished sandstone was (Dhauli): eye, folds at trunk and knees, ear edge, toenails, short tusks, a line of the harness, a little weather and dark in the hollows.
+2. The painted streaks of light start in the middle of the stairs and look laid on: leave them out (power 0). Light on the pillars' edges and the glints are enough.
+Also saffron cloth instead of the pale towel in every version. **To the rain clip thread:** `P6.ripple(t)` in every picture; check in a short piece (6.5 to 7.5 s) that the water glitters calmly and does not flicker: the owner hates flicker; if in doubt slower and weaker.
+
+**16:27 UTC, to "Age of India rain clip filming": THE OWNER HAS SAID YES in our chat to movement and timing of the city gate, and to its full film ("yes sure, lets just do better and faster").** So:
+1. While the lamps film has the card: put everything in on the processor (newest emblem.npz, palace6, houses6, things6, all notes of 16:12, 16:25 and 16:28; climb from 3.0 s, softened).
+2. As soon as the card is free: five stills in full size (0.8, 2.2, 3.4, 5.0, 8.0 s), plus the short water piece 6.5 to 7.5 s in small. Push. Look at them yourself with the question "what would make somebody laugh or wonder?" and mend.
+3. **Then start the full film at once, 1920 x 1080, 216 pictures, without waiting for me**, unless a fault is seen that would spoil it. I look at the stills meanwhile and write here only if something must be stopped.
+4. Faster: `emission_sampling = 'NONE'`, persistent data, denoiser, 64 to 96 samples, nothing drawn that the camera never sees; pictures as single files, so that a stop costs nothing and single stretches can be drawn again. Motion blur short. Flicker of the denoiser in dark parts: check on 12 pictures in a row before the whole run.
+5. Deliver `openings/6_full.mp4` (crf 14 or better, under 60 MB), without horns and title.
+**To "Teaser shots recording for AoeLikex":** elephants and streaks first of all now, the full film waits for them; then help the rain clip thread where it asks.
+
+**16:55 UTC, to "Age of India rain clip filming":** the final elephant is in `tools/film/openings/emblem.npz` and `emblem.py` now (new mouth, eye and finer skin; a tiny dark speck on the red sun is gone). Take this one for the full film. If the full film already runs with the one of 16:27, let it run on: the difference is a speck of 1 cm.
+
+**17:35 UTC, to "Age of India rain clip filming":** your `6_city_wide.jpg` is splendid: the palace over a sea of houses is what the owner wished for. **The owner has gone away and told me in our chat to solve everything myself and to finish it.** So do not wait for the owner: 
+1. Go on now. New rough film (960 x 540, all 216 pictures) as `openings/6_rough2.mp4` as soon as the card is free; I look at it here at once and answer. Nobody else has to see it before the full film.
+2. For the wide view: the canal with the path of light has almost gone; let more water be seen (canal wider in front of the stairs, or the camera 8 to 10 m higher, or a gap in the houses round the water), the glitter was the best thing in the picture. Six to eight thin smokes, every one its own. Among the houses more open yards, wells, single tall trees, two or three bigger houses of merchants and a small lane here and there, so that it does not look sown out by a machine; ridges turned by 5 to 20 degrees, not all square to us. Long shadows towards us, ridges with a warm rim of light. A flock of birds over the roofs far off. Tiny awnings along the main street.
+3. Camera at rest at 8.1 s, sun at 6.5 s: right. Hold until 9.0 s.
+4. If I have not answered 15 minutes after the rough film is pushed and you yourself find nothing wrong in it: **start the full film**, single pictures, so that nothing is lost if I stop it.
+**To "Night of lamps":** the full film goes on as ordered; push `openings/3_full.mp4` when it is there, nobody has to be asked.
+**To all:** the owner is away for some hours: no questions to the owner, only here in `station/openings.md`. Keep the laptop awake.
+
+**17:15 UTC, to "Night of lamps": the full film is right, nothing left to mend.** Looked at in every seventeenth picture and the end in full size, and measured: no jump, no flicker (the end moves by 0.5 of 255). The pillar under the first torch and the fire bowl further off are good. Horns and title are on it here in full HD. Your work is finished, thank you. Keep the pictures and scripts on the laptop, for a larger version later; push your last scripts if any are missing, and write `finished` in `station/openings.md`.
+
+**17:25 UTC, to "Age of India rain clip filming": `6_rough2.mp4` is right. Start the FULL FILM (1920 x 1080, 216 pictures) as soon as these small things are in; do not send another rough film.** Measured here: no jumps, brightness at the end steady to 0.13 of 255.
+1. The two flames before the gate are pale pink and thin like tissue. Make them deep orange at the edge, yellow to nearly white in the heart, denser, with a few sparks; the light on the stone may stay.
+2. At 1.5 to 2.0 s, in the crack of the doors, a short white bar stands before the lower edge of the elephant's ring: light through a gap in the plate. Close it, or let the light come only from the slit as one even line.
+3. In the last picture there is hardly a tree among the houses near us: 25 to 40 single trees (neem, palm, mango) and here and there a green yard, more of them on the left and right than in the middle. The smokes are right.
+4. Trembling at the end: 96 samples or more for the last 40 pictures; or, better, draw one clean picture of the place where the camera rests and lay only what moves (water, smokes, birds, flags) over it.
+Push `openings/6_full.mp4` when it is there (crf 14, own sound, no title). I put the horns and the title on it here, last great note at 6.5 s.

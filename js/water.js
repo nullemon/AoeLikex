@@ -57,7 +57,8 @@ export function rivers(map) {
       along += l;
     }
   }
-  for (let k = 0; k < N * N; k++) if (map.terrain[k] >= T_WATER) { // ponds and side arms that no line runs through
+  const T = map.terrain, bank = (k) => { const i = k % N, j = (k - i) / N; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (i + a >= 0 && j + b >= 0 && i + a < N && j + b < N && T[k + b * N + a] >= T_WATER) return true; return false; };
+  for (let k = 0; k < N * N; k++) if (T[k] >= T_WATER || bank(k)) { // ponds and side arms that no line runs through; the bank as well, for the painted edge of the water swings out over it (without it square corners stayed dark)
     const i = k % N, j = Math.floor(k / N), p = (i - j) * HW, q = (i + j + 1) * HH * 2;
     if (!pieces.some((o) => { const u = (p - o.a) * o.x + (q - o.b) * o.y; return u > -20 && u < o.l + 20 && Math.abs((q - o.b) * o.x - (p - o.a) * o.y) < o.half - SIDE * 0.8; })) free.push([p, q / 2]);
   }

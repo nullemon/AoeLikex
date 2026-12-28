@@ -243,7 +243,7 @@ export const jaitpur = {
     if (g.time > PATIENCE[g.difficulty]) return done('time', 'defeat');
   },
 
-  rings: (g) => POSTS.map((p, k) => ({ x: p.at.x, y: p.at.y, r: NEAR - 1, good: !!g.task.held[k] })).concat(g.task.free ? [] : [{ x: FORTGATE.x, y: FORTGATE.y, r: 6 }]),
+  rings: (g) => POSTS.map((p, k) => ({ x: p.at.x, y: p.at.y, r: NEAR - 1, name: 'Road', good: !!g.task.held[k] })).concat(g.task.free ? [] : [{ x: FORTGATE.x, y: FORTGATE.y, r: 6, name: 'Fort gate' }]),
 
   tasks(g) {
     const T = g.task, out = [];
@@ -491,7 +491,7 @@ export const bhopal = {
     for (const u of own) if (u.hp < u.maxHp && !u.def.hero && g.time - (u.lastHit || -99) > 8) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt);
   },
 
-  rings: (g) => (g.task.phase === 'shut' ? GRASS.filter((p, k) => g.task.grass[k] >= 0).map((p) => ({ x: p.x, y: p.y, r: 4 })) : g.task.phase === 'march' ? [{ x: g.task.C.x, y: g.task.C.y, r: NIZAMS.NEAR }, { x: g.task.C.x, y: g.task.C.y, r: NIZAMS.WIDE }] : []),
+  rings: (g) => (g.task.phase === 'shut' ? GRASS.filter((p, k) => g.task.grass[k] >= 0).map((p) => ({ x: p.x, y: p.y, r: 4, name: 'Grass' })) : g.task.phase === 'march' ? [{ x: g.task.C.x, y: g.task.C.y, r: NIZAMS.NEAR }, { x: g.task.C.x, y: g.task.C.y, r: NIZAMS.WIDE }] : []),
 
   tasks(g) {
     const T = g.task, out = [];

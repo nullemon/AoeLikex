@@ -116,7 +116,7 @@ export const ahmednagar = {
 
   night: (g) => { const T = g.task || {}; return T.t1 ? Math.max(0, Math.min(1, (g.time - T.t1) / 20, (T.t1 + NIGHT - g.time) / 40, T.won ? 1 - (g.time - T.won) / 6 : 1)) : 0; },
   lights: (g) => [{ x: COURT.x + 1, y: COURT.y - 3.4, r: 5 }, { x: COURT.x + 1, y: COURT.y + 4, r: 5 }, { x: PALACE.x, y: PALACE.y, r: 5 }, ...g.ents.filter((e) => e.type === 'camp' && !e.dead).map((e) => ({ x: e.x, y: e.y, r: 2.6 }))],
-  rings: (g) => (g.task.s === 'dig' ? g.task.mines.flatMap((m, k) => (m.done ? [] : [{ x: EARS[k].x, y: EARS[k].y, r: 2.6, bad: !!m.heard }])) : []),
+  rings: (g) => (g.task.s === 'dig' ? g.task.mines.flatMap((m, k) => (m.done ? [] : [{ x: EARS[k].x, y: EARS[k].y, r: 2.6, name: 'Listen here', bad: !!m.heard }])) : []),
 
   tasks(g) {
     const T = g.task, C = mine(g, 0, 'chandbibi')[0], out = [];
@@ -222,7 +222,7 @@ export const sonpet = {
   lights: (g) => [...TORCHES.flatMap((t, k) => (g.task.s === 'night' && lit(g)[k] ? [{ x: t.x, y: t.y, r: 6.5 }] : [])), ...mine(g, 0, 'suhail').map((u) => ({ x: u.x, y: u.y, r: 4.6 })), ...g.ents.filter((e) => e.type === 'camp' && !e.dead).map((e) => ({ x: e.x, y: e.y, r: 2.4 }))],
   rings(g) { // drums in the dark: the same ring for yours and for his
     if (g.task.s !== 'night') return []; const us = STRAY.filter((_, k) => mine(g, 0).some((u) => u.lost === k + 1)), them = BANDS.filter((_, k) => soldiers(g, 1).some((u) => u.band === k + 1 && far(u, u.post) < 4));
-    return [...us.concat(them).map(([x, y]) => ({ x: O + x, y: O + y, r: 2.4 })), ...TORCHES.map((t, k) => ({ x: t.x, y: t.y, r: 1.4, bad: g.task.burn[k] > BURNS - 6 }))];
+    return [...us.concat(them).map(([x, y]) => ({ x: O + x, y: O + y, r: 2.4, name: 'Drums' })), ...TORCHES.map((t, k) => ({ x: t.x, y: t.y, r: 1.4, name: 'Torch', bad: g.task.burn[k] > BURNS - 6 }))];
   },
 
   tasks(g) {

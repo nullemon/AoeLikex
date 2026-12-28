@@ -106,7 +106,7 @@ export const threekings = {
     if (T.king.every((s) => s === 3)) { if (!foes.some((u) => u.band !== undefined) && !T.ride.some((t) => t)) return done('won', 'victory'); if (!T.rest && foes.some((o) => o.band !== undefined)) { T.rest = 1; const u = foes.find((o) => o.band !== undefined); say(g, 'The three kings are beaten, but their riders are still at our gate. Drive them away!', true); ping(g, u); } }
   },
 
-  rings: (g) => (g.task.storm ? [] : [{ x: FIELD.x, y: FIELD.y, r: MEET, bad: true }]),
+  rings: (g) => (g.task.storm ? [] : [{ x: FIELD.x, y: FIELD.y, r: MEET, name: 'Meeting place', bad: true }]),
 
   tasks(g) {
     const T = g.task, P = mine(g, 0, 'samudragupta')[0], out = [];

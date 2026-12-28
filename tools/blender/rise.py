@@ -111,7 +111,7 @@ FRAMET = set('vault canopy hip'.split())
 PLAST = set('plaster shell'.split())
 FLOOR = set('ground earth yard kerb pave flat pebbles'.split())
 if '_a4' in WHAT: LATE |= set('garden cypress basin channel chute hanging scales vat wares wet_cloth grainbin'.split()); ROOFT |= set('chhatri bangla parapet eaves8'.split())
-if '_a4' in WHAT: LATE |= set('drums saddle howdah gunrack matchlock keg board nag spiked_leaf'.split()); ROOFT |= set('chhajja kangura roundmerl'.split())
+if '_a4' in WHAT: LATE |= set('drums saddle howdah gunrack matchlock keg board nag spike_lift lift'.split()); ROOFT |= set('chhajja kangura roundmerl'.split())
 if WHAT.startswith('market'): LATE |= set('heap_of spices rolls folded vessel brassware crockery fruit bale scales changer rug sunshade leafshade shade cart dairy curtain basin'.split())
 if WHAT.startswith('vidya'): LATE |= set('scholar circle_of leaves bookstand bookpile sandboard herbs mortar butt bowrack gnomon waterclock globe rug shade curtain basin takhti'.split()); FLOOR |= {'shade_tree'}
 if WHAT.startswith('mill'): LATE |= set('quern miller millers heap sheaf tray kothi spill scoop sack rug hanging'.split()); ROOFT |= {'lean'}
@@ -489,8 +489,8 @@ def show3(k, P):
         if early: s[:] = False
         if WHAT == 'range_a3' and k < 4: s &= ~((abs(mid[:, 0] - .43) < .28) & (abs(mid[:, 1] + .76) < .16) & (hi[:, 2] > .06))      # quivers
         if p['col'] == '#a8462c': s &= lo[:, 2] < Z - .35      # the painted foot of a storey that is still bare
-        fine = np.array([bool(w & {'screen', 'pilaster', 'band', 'kudu', 'eave', 'leaf', 'plank_leaf'}) for w in words]); s &= ~(fine & (hi[:, 2] > Z - .10) & (k < 4)); s &= ~((cl == 'dark') & (lo[:, 2] > Z - .12))
-        if k < 4: s &= ~np.array([bool(w & {'leaf', 'plank_leaf', 'merlons'}) for w in words])
+        fine = np.array([bool(w & {'screen', 'pilaster', 'band', 'kudu', 'eave', 'leaf', 'plank_leaf', 'lift'}) for w in words]); s &= ~(fine & (hi[:, 2] > Z - .10) & (k < 4)); s &= ~((cl == 'dark') & (lo[:, 2] > Z - .12))
+        if k < 4: s &= ~np.array([bool(w & {'leaf', 'plank_leaf', 'lift', 'merlons'}) for w in words])
         if k == 4: mer = np.array(['merlons' in w for w in words]); s |= mer & (lo[:, 2] < Z) & (mid[:, 0] + mid[:, 1] < .25)
         for i in np.unique(p['no']):
             if i < 0: continue

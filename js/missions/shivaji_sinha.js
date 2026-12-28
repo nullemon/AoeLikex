@@ -149,7 +149,7 @@ export const sinhagad = {
   },
 
   sight: (g, name) => (name === 'climbrope' && g.task.snap > 0 ? 'climbrope_broken' : name), // js/render.js, sights
-  rings: (g) => { const T = g.task; return [...(T.up < 31 && !(T.snap > 0) ? [{ x: FOOT.x, y: FOOT.y, r: 8, name: 'The rope' }] : []), ...(T.open ? [] : [{ x: INSIDE.x, y: INSIDE.y, r: 4, name: 'The gate' }]), ...(T.line && T.line <= LAST.length ? [{ ...tiles(LAST[T.line - 1].at), r: 5, bad: !T.calm }] : [])]; }, // the foot of the rope, and the gate from inside
+  rings: (g) => { const T = g.task; return [...(T.up < 31 && !(T.snap > 0) ? [{ x: FOOT.x, y: FOOT.y, r: 8, name: 'The rope' }] : []), ...(T.open ? [] : [{ x: INSIDE.x, y: INSIDE.y, r: 4, name: 'The gate' }]), ...(T.line && T.line <= LAST.length ? [{ ...tiles(LAST[T.line - 1].at), r: 5, name: LAST[T.line - 1].name.replace(/^the ./, (s) => s[4].toUpperCase()), bad: !T.calm }] : [])]; }, // the foot of the rope, and the gate from inside
 
   tasks(g) {
     const T = g.task, A = mine(g, 0, 'tanaji')[0], B = mine(g, 0, 'suryaji')[0], K = mine(g, 1, 'udaybhan')[0], out = [], late = T.open ? ['The gate is open'] : [], foes = soldiers(g, 1).length;

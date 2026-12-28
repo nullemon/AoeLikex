@@ -14,11 +14,10 @@ import { freshJson, freshImage, later, owe } from './fresh.js';
 const HW = TILE_W / 2, HH = TILE_H / 2, BASE = 'assets/sprites/';
 export const KANS = 0, MEADOW = 1, STRAW = 2, KINDS = ['kans', 'meadow', 'straw'];
 export const FINE = 4; // points of the trodden grid along one tile: fine enough for the lane of a single file
-export const PASSES = 6; // so many men on foot through the same spot lay the grass flat at the latest (a step is shared among the four points round it; in single file exactly on a row of points half as many are enough)
-export const RISE = 240; // seconds in which grass that just lay flat stands up again; what an army crossed lies longer, up to MOST
-export const MOST = 3, HALF = 0.42, DOWN = 0.86;
+export const PASSES = 1.3; // one man on foot already lays the grass under his feet over, a second one in the same lane flat (a step is shared among the four points round it)
+export const MOST = 1.6, HALF = 0.42, DOWN = 0.86;
 const WEIGHT = { villager: 1, inf: 1, archer: 1, cav: 3, chariot: 3, gun: 3, elephant: 5 }; // how hard each kind treads
-const BROAD = { cav: 0.28, chariot: 0.4, gun: 0.4, elephant: 0.56 }; // and who treads a broader lane than one pair of feet: so far to each side, in tiles. (A lane narrower than the grass is tall is hidden behind the grass before it.)
+const BROAD = { villager: 0.14, inf: 0.14, archer: 0.14, cav: 0.28, chariot: 0.4, gun: 0.4, elephant: 0.56 }; // and who treads a broader lane than one pair of feet: so far to each side, in tiles. (A lane narrower than the grass is tall is hidden behind the grass before it.)
 
 // How much of it a country has (0: none), and what grows away from the water. The wet east and south: green meadows. The Punjab and the Deccan: straw. Dry hills and thorn country: only by the water.
 const COUNTRY = {
@@ -87,12 +86,12 @@ export function tallGrass(map) {
 }
 
 // Where feet have gone. v: how far down the grass is there (0 untouched, from DOWN on flat), at: when it was last trodden, way: which way the last feet went
-// (on the screen: 0 to the right, 1 to the left, 2 away, 3 towards us). It stands up again evenly, so one number and one moment are all there is to know.
+// (on the screen: 0 to the right, 1 to the left, 2 away, 3 towards us). It never stands up again.
 export class Trodden {
   constructor(map) { this.map = map; this.N = map.size * FINE; this.v = null; this.at = null; this.way = null; this.tiles = null; }
   begin() { const n = this.N * this.N; this.v = new Float32Array(n); this.at = new Float32Array(n); this.way = new Uint8Array(n); this.tiles = meadow(this.map).tiles; }
   // How far down at a point of the grid, now.
-  cell(c, now) { const v = this.v[c]; return v > 0 ? Math.max(0, v - (now - this.at[c]) / RISE) : 0; }
+  cell(c) { return this.v[c]; } // what has fallen stays down for the whole battle (the owner's wish, 28 December)
   // The same anywhere on the land, between the points.
   level(x, y, now) {
     if (!this.v) return 0;
@@ -107,6 +106,14 @@ export class Trodden {
     const N = this.N, fx = Math.max(0, Math.min(N - 1.001, x * FINE - 0.5)), fy = Math.max(0, Math.min(N - 1.001, y * FINE - 0.5)), a = Math.floor(fx), b = Math.floor(fy), u = fx - a, w = fy - b, c = b * N + a;
     this.press(c, add * (1 - u) * (1 - w), now, way); this.press(c + 1, add * u * (1 - w), now, way); this.press(c + N, add * (1 - u) * w, now, way); this.press(c + N + 1, add * u * w, now, way);
   }
+  // A house stood here: what grew under it and close round it lies flat, and it does not spring up again when the house is gone.
+  flat(e, now) {
+    if (!this.v) this.begin(); const w = e.w || e.size, h = e.h || e.size, r = e.def.walkable ? 0.4 : 1.4, N = this.N, M = this.map.size;
+    for (let j = Math.max(0, Math.floor((e.ty - r) * FINE)); j <= Math.min(N - 1, (e.ty + h + r) * FINE); j++) for (let i = Math.max(0, Math.floor((e.tx - r) * FINE)); i <= Math.min(N - 1, (e.tx + w + r) * FINE); i++) {
+      if (!this.tiles[Math.floor(j / FINE) * M + Math.floor(i / FINE)]) continue;
+      const x = (i + 0.5) / FINE, y = (j + 0.5) / FINE, d = Math.hypot(Math.max(e.tx - x, 0, x - e.tx - w), Math.max(e.ty - y, 0, y - e.ty - h)); if (d < r) this.press(j * N + i, MOST * (1 - d / r * 0.6), now, (i * 7 + j * 3) & 3);
+    }
+  }
   // Once for every step of the game: everybody who has moved presses the grass under his feet, a narrow lane; an elephant, a chariot and a gun a broader one.
   step(game) {
     const ents = game.ents, now = game.time, M = this.map.size;
@@ -116,7 +123,7 @@ export class Trodden {
       const i = Math.floor(e.x), j = Math.floor(e.y); if (i < 1 || j < 1 || i >= M - 1 || j >= M - 1) continue;
       if (!this.v) this.begin(); if (!this.tiles[j * M + i]) continue;
       const far = Math.hypot(dx, dy); let add = (WEIGHT[e.def.cls] || 1) * far * FINE * 2 / PASSES; const way = Math.abs(dx - dy) >= Math.abs(dx + dy) ? (dx > dy ? 0 : 1) : (dx + dy < 0 ? 2 : 3), broad = BROAD[e.def.cls];
-      if (broad) add *= 0.6; // the weight lies on more ground
+      if (broad) add *= broad > 0.2 ? 0.6 : 0.75; // the weight lies on more ground
       this.stamp(e.x, e.y, add, now, way);
       if (broad) { const ox = -dy / far * broad, oy = dx / far * broad; this.stamp(e.x + ox, e.y + oy, add, now, way); this.stamp(e.x - ox, e.y - oy, add, now, way); if (broad > 0.45) { this.stamp(e.x + ox / 2, e.y + oy / 2, add, now, way); this.stamp(e.x - ox / 2, e.y - oy / 2, add, now, way); } }
     }
@@ -152,9 +159,10 @@ export class TallGrass {
   cover(game) {
     let key = 0; const ents = game.ents;
     for (let n = 0; n < ents.length; n++) { const e = ents[n]; if (e.kind === 'building' && !e.dead && (e.owner === 0 || e.seen)) key = (key * 31 + e.id * 7 + (e.built ? 1 : 0)) | 0; else if (e.kind === 'node' && e.type !== 'tree' && !e.dead && game.exploredAt(e.x, e.y)) key = (key * 31 + e.id) | 0; }
+    for (const y of game.yards) key = (key * 31 + y.id * 7 + 1) | 0;
     if (key === this.key) return; this.key = key; const G = this.G, N = this.map.size; this.hid.fill(0);
-    for (let n = 0; n < ents.length; n++) {
-      const e = ents[n]; if (e.kind !== 'building' || e.dead || !(e.owner === 0 || e.seen)) continue;
+    for (let n = 0; n < ents.length + game.yards.length; n++) { // the clearing round a house stays when the house is gone (game.yards)
+      const e = ents[n] || { ...game.yards[n - ents.length], kind: 'building', seen: true, def: {} }; if (e.kind !== 'building' || e.dead || !(e.owner === 0 || e.seen)) continue;
       const w = e.w || e.size, h = e.h || e.size, wall = e.def.wall || e.def.door || e.def.line || e.type === 'wall' || e.type === 'gate', r = wall ? 1.3 : e.def.walkable ? 1 : 4.5;
       for (let j = Math.max(0, Math.floor(e.ty - r - 1)); j <= Math.min(N - 1, e.ty + h + r + 1); j++) for (let i = Math.max(0, Math.floor(e.tx - r - 1)); i <= Math.min(N - 1, e.tx + w + r + 1); i++) for (let q = G.first[j * N + i]; q < G.first[j * N + i + 1]; q++) {
         const c = G.at[q], d = Math.hypot(Math.max(e.tx - G.x[c], 0, G.x[c] - e.tx - w), Math.max(e.ty - G.y[c], 0, G.y[c] - e.ty - h)); if (d < r - (wall ? 0 : G.own[c] * 1.6)) this.hid[c] = 1;

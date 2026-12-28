@@ -119,18 +119,17 @@ def slam(k, g=0.):
     y = Z(.75 * SR); q = (.80, .74, .86)[k - 1]; put(y, take(f'shield_{k}', 0, None, q, 0, .0004, .1), 0); put(y, take(f'tusk_{k}', 0, .11, q, 2, .0004, .05), .0); put(y, take(f'built_{k}', BEAM[k - 1], BEAM[k - 1] + .24, q, 0, .001, .12), .012); put(y, bank(wood(105, .5, .10)), 0, -5); put(y, take(f'chop_{k}', 0, .2, q, -3, .0004, .08), .09); put(y, take(f'shield_{k % 3 + 1}', 0, None, q * .92, -3, .001, .1), .092)
     put(y, bank(modes([420, 690, 1150, 1870, 2900, 4300], [.07, .06, .045, .035, .02, .012], [1, .9, .8, .6, .4, .2], .4)), .095, -20)  # the iron bar jumps in its rings
     e = bank(lp(noise(.75 * SR), 260, 1)) * np.exp(-np.arange(int(.75 * SR)) / SR / .16); put(y, e, .01, -15); return y * db(g)  # the archway answers
-def gate_open(n, k):
-    y = Z(n); s = n / SR; latch = lambda g: put(put(Z(.3 * SR), take(f'error_{k}', 0, .13, .8, 8, .0004, .05), 0), bank(modes([640, 1010, 1730, 2600, 3900], [.03, .026, .02, .014, .01], [1, .9, .7, .5, .3], .2)), .03, -17) * db(g)
-    if k == 1: put(y, latch(4), 0); put(y, take('shield_1', 0, None, .7, -7), .0); c = creak(1.75, [16, 30, 52, 38, 75, 120, 90, 60], [.25, .7, .5, .9, .4, 1, .9, 0], 1., .30); put(y, bank(c), .28, -4); put(y, bank(hp(creak(.7, [150, 235, 215], [.1, 1, 0], 1.6, .02, 1.6), 500)), 1.35, -8); put(y, slam(1), 2.02, -7)
-    if k == 2: put(y, latch(0), 0); put(y, bank(lp(creak(.52, [92, 104, 88, 80], [.2, 1, .9, 0], .8, .025, .6), 1400)), .1, -9); put(y, lp(slam(2), 900), .6, -8)
-    if k == 3: put(y, latch(-6), 0); put(y, bank(creak(2.02, [165, 150, 128, 118, 132, 150, 158, 150], [.03, .35, .8, .85, .6, .75, .95, .7, 1, .9, .2], 1.12, .018, 1.2)), .08, -3); put(y, bank(creak(2., [24, 40, 33, 52, 41], [.2, .7, .5, .8, 0], .8, .3, .7)), .1, -13); put(y, slam(3), 2.08, -11)
+def chain(secs, rate, k):  # iron links run over a beam: each knocks once on the wood and rings briefly, quicker as the weight gets going
+    n = int((secs + .25) * SR); y = Z(n); t = .0; i = 0; q = (1., .9, 1.1)[k - 1]
+    while t < secs:
+        r = np.interp(t / secs, np.linspace(0, 1, len(rate)), rate); g = U(-7, 0) + (2 if i % 2 else 0); f = np.array([870, 1390, 2130, 3150, 4600, 6300]) * q * U(.93, 1.07, 6)
+        put(y, bank(modes(f, [.022, .018, .013, .009, .006, .004], U(.5, 1.1, 6) * [1, 1, .9, .7, .45, .25], .12, .0006)), t, g - 5); put(y, bank(wood(U(210, 300), .1, .012)), t, g - 9); t += U(.75, 1.25) / r; i += 1
     return y
-def gate_close(n, k):
-    y = Z(n); t = (.66, .69, .72)[k - 1]
-    if k == 1: put(y, bank(creak(.62, [28, 45, 80, 120], [.7, .3, .8, 0], 1.1, .28)), .02, -17); put(y, take('error_1', 0, .12, .9, -2), .30)
-    if k == 2: put(y, bank(creak(.72, [190, 172, 160, 138], [1, .9, .7, .2], 1., .02)), 0, -13); put(y, bank(creak(.7, [35, 60, 40], [.4, .8, .2], .7, .3)), 0, -18)
-    if k == 3: put(y, bank(creak(.74, [140, 150, 134, 146], [.7, 1, .9, .3], 1.2, .02, 1.3)), 0, -12)
-    return put(y, slam(k), t)
+def gate_open(n, k):  # drawn up into the gatehouse in one go: a jolt, the chain, the beam knocks home above
+    y = Z(n); s = (.50, .44, .55)[k - 1]; put(y, bank(wood((120, 110, 132)[k - 1], .3, .04)), 0, -9); put(y, chain(s, [26, 44, 58, 52], k), .02, -6); put(y, bank(lp(noise(s * SR), 700, 1) * np.hanning(int(s * SR))), .02, -19)
+    return put(y, lp(slam(k), 2200), s + .03, -7)
+def gate_close(n, k):  # it drops: the chain runs out, the iron feet strike the ground
+    y = Z(n); s = (.34, .30, .38)[k - 1]; put(y, chain(s, [30, 56, 84], k), 0, -9); put(y, slam(k), s + .02, 0); return put(y, bank(thump(88, 50, .4, .08)), s + .02, -5)
 def elephantfall(n, k):
     y = Z(n); s = n / SR; a = s * (.165, .175, .2)[k - 1]; b = a + (.30, .27, .36)[k - 1]; c = b + (.42, .5, .38)[k - 1]
     def body(q, g): z = Z(1.1 * SR); put(z, take(f'tusk_{k}', 0, .14, q, 4, .001, .06), 0); put(z, take(f'built_{k}', BEAM[k - 1], BEAM[k - 1] + .3, q * .95, 3, .003, .15), .015); put(z, bank(thump(105, 44, .8, .13)), 0, 0); put(z, bank(lp(noise(1.1 * SR), 420, 1)) * np.exp(-np.arange(int(1.1 * SR)) / SR / .15), .01, -9); return z * db(g)
@@ -196,9 +195,10 @@ def market(n, k):  # goes round without a seam: everything is laid on a ring
     return y
 
 ALL = dict(arrowhit=arrowhit, arrowshield=arrowshield, arrowground=arrowground, ram=ram, gate_open=gate_open, gate_close=gate_close, elephantfall=elephantfall, coins=coins, market=market, ballearth=ballearth, pick=pick, pickiron=pickiron, hoe=hoe, sheep=sheep, charge=charge, horsefall=horsefall)
-CALC = dict(arrowhit='quivering shaft', arrowshield='board, quivering shaft, splinters', arrowground='push into the earth, crumbs of soil, quivering shaft', ram='gate leaf, thump, iron fittings, splinters', gate_open='hinge that sticks and slips, latch, archway', gate_close='hinge that sticks and slips, iron bar, archway', elephantfall='thump, soil, trembling ground', coins='every coin (disc with split tones) and its jumps', market='air, coins, echo of the walls', ballearth='thump, spray of soil, clods that fall back', pick='iron of the pick, grit', pickiron='ringing ore and iron, grit', hoe='blade, soil drawn', sheep='pitch, throat and shake of the voice (WORLD vocoder)', charge='push into the earth, crumbs, bits and buckles, rush', horsefall='thump, soil, buckles, rush')
+CALC = dict(arrowhit='quivering shaft', arrowshield='board, quivering shaft, splinters', arrowground='push into the earth, crumbs of soil, quivering shaft', ram='gate leaf, thump, iron fittings, splinters', gate_open='chain over a beam, jolt, archway', gate_close='chain over a beam, iron bar, thump, archway', elephantfall='thump, soil, trembling ground', coins='every coin (disc with split tones) and its jumps', market='air, coins, echo of the walls', ballearth='thump, spray of soil, clods that fall back', pick='iron of the pick, grit', pickiron='ringing ore and iron, grit', hoe='blade, soil drawn', sheep='pitch, throat and shake of the voice (WORLD vocoder)', charge='push into the earth, crumbs, bits and buckles, rush', horsefall='thump, soil, buckles, rush')
 AIR = dict(pick=(-15, .07), pickiron=(-17, .07), hoe=(-14, .06), ballearth=(-13, .11, 120, 3000), coins=(-17, .07, 300, 7000), horsefall=(-15, .1, 120, 3500), arrowground=(-14, .05), arrowshield=(-15, .035), arrowhit=(-20, .03), ram=(-13, .12, 80, 2500), charge=(-14, .1, 120, 3000), elephantfall=(-13, .14, 70, 1500))
-LIMIT = {'gate_open': 6, 'gate_close': 7, 'market': 8, 'sheep': 12}
+SECS = dict(gate_open=1.15, gate_close=1.05)  # shorter than what stood there before
+LIMIT = {'gate_open': 1, 'gate_close': 1, 'market': 8, 'sheep': 12}
 def band_match(x, old, cap):  # leans the nine bands towards those of the old sound, softly and never by more than cap dB
     b0, b1 = bands(old).astype(float), bands(x).astype(float); g = np.clip((np.maximum(b0, -45) - np.maximum(b1, -45)) * .8, -cap, cap); g -= g[b0 > -12].mean() if (b0 > -12).any() else 0; f = np.fft.rfftfreq(len(x) + 4096, 1 / SR); c = np.log([np.sqrt(a * b) for a, b in OCT]); G_ = np.interp(np.log(np.maximum(f, 20)), c, g)
     if len(x) == 882000: return np.fft.irfft(np.fft.rfft(x) * db(np.interp(np.log(np.maximum(np.fft.rfftfreq(len(x), 1 / SR), 20)), c, g)), len(x))
@@ -208,22 +208,22 @@ def limit(x, top):  # peaks above `top` are led down by a gain that moves softly
     a = np.abs(x); need = np.minimum(1, top / np.maximum(a, 1e-9)); m = 66; from scipy.ndimage import minimum_filter1d, gaussian_filter1d
     return x * gaussian_filter1d(minimum_filter1d(need, 2 * m + 1), m / 3)
 def finish(name, k, x):
-    f = f'{name}_{k}'; old = rd(G + f + '.mp3'); n = len(old); x = x[:n]; loop = name == 'market'
+    f = f'{name}_{k}'; old = rd(G + f + '.mp3'); n = len(x); loop = name == 'market'
     if name in AIR: x = air(x, *AIR[name])
     x = band_match(x, old, LIMIT.get(name, 9))
     top = [c for (a, c), v in zip(OCT, bands(old)) if v > -52][-1]
-    if top < 18000 and not loop: x = sosfiltfilt(hz(top * .9, 'low', 3), x)  # the old one ends there too
+    if top < 18000 and not loop and name not in SECS: x = sosfiltfilt(hz(top * .9, 'low', 3), x)  # the old one ends there too
     if name == 'sheep': x = lp(sosfiltfilt(hz(170, 'high', 3), x), 5200, 2)
     if not loop: x = hp(x, 32, 1); x = fade(x, .0003, .05 if n < 30000 else .1)
-    A, P = meas(old); top = db(min(P + 2.5, -1.6))
+    A, P = (-25., -9.) if name in SECS else meas(old); top = db(min(P + 2.5, -1.6))
     for _ in range(6): x *= db((A - meas(x)[0]) if not loop else 20 * np.log10(np.sqrt((old ** 2).mean() / (x ** 2).mean()))); x = limit(x, top)
-    br = '64k' if loop else '96k' if n > 80000 or f == 'gate_open_2' else '112k'; out = NEW + f + '.mp3'
+    br = '64k' if loop else '96k' if n > 80000 else '112k'; out = NEW + f + '.mp3'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', br, '-map_metadata', '-1', out], input=(x / .95).astype('<f4').tobytes(), check=True); return rd(out), old
 if __name__ == '__main__':
     J = NEW + 'takes.json'; info = json.load(open(J)) if os.path.exists(J) else {}
     for name in sys.argv[1:] or ALL:
         for k in (1, 2, 3)[:2 if name == 'market' else 3]:
-            NOW[0] = f'{name}_{k}'; USED[NOW[0]] = set(); R[0] = np.random.default_rng([ord(c) for c in name] + [k]); n = len(rd(G + NOW[0] + '.mp3')); y, old = finish(name, k, ALL[name](n, k))
+            NOW[0] = f'{name}_{k}'; USED[NOW[0]] = set(); R[0] = np.random.default_rng([ord(c) for c in name] + [k]); n = int(SECS[name] * SR) if name in SECS else len(rd(G + NOW[0] + '.mp3')); y, old = finish(name, k, ALL[name](n, k))
             info[NOW[0]] = dict(take=[*meas(y), round(len(y) / SR, 2)], used=sorted(USED[NOW[0]])); print(f'{NOW[0]:15s}', len(y) - n, 'old', meas(old), 'new', meas(y), '| bands', *(bands(y) - bands(old)), '| env', *env(y), flush=True)
     json.dump(info, open(J, 'w'), indent=1)
     ro = lambda f: f'`{f}` (' + ', '.join(tier.ROW[f.rsplit('_', 1)[0]][0][1]) + ')'
