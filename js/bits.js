@@ -8,6 +8,7 @@ import { T_DIRT, T_WATER } from './map.js';
 import { freshJson, freshImage, stamped, later, owe } from './fresh.js';
 import { patrolOf } from './orders.js';
 import { yardTile, facing } from './dock.js';
+import { EYES, FILL, seen } from './eyes.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
 const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, tracks: 220, shakes: 6 }; // so that big battles stay smooth
@@ -87,7 +88,7 @@ export class Bits {
     f = { ...f, img: c, sx: 0, sy: 0 }; this.made.set(key, f);
     return f;
   }
-  metal(name, n, color) { return this.dyed(name, n, hex(color).map((v) => +(v / (this.field[name] ? 215 : 150)).toFixed(3))); }
+  metal(name, n, color) { color = seen(color); return this.dyed(name, n, hex(color).map((v) => +(v / (this.field[name] ? 215 : 150)).toFixed(3))); }
 
   // ---------------------------------------------------------------- where things are
   // Is the building's picture solid at this offset (map pixels) from its centre?
@@ -510,7 +511,7 @@ export class Bits {
   }
 
   ring(ctx, e, color, alpha = 1) {
-    if (!this.cells) return; if (e.kind === 'unit' && e.def.boat) { hoop(this.R, ctx, e, color, alpha); return; }
+    if (!this.cells) return; if (e.kind === 'unit' && e.def.boat) { hoop(this.R, ctx, e, seen(color), alpha); return; }
     let f;
     if (e.kind === 'unit' || e.kind === 'beast') { let n = 0; for (let k = 1; k < 4; k++) if (Math.abs(RINGS[k] - e.def.radius) < Math.abs(RINGS[n] - e.def.radius)) n = k; f = this.metal('ring', n, color); }
     else if (e.w || e.size > 4) { this.plot(ctx, e, color, alpha); return; }
@@ -562,7 +563,8 @@ const p = (k + go) / n; this.R.blit(ctx, this.cell('marigold', 0), x0 + (x1 - x0
     const part = (name, n, x, y, wide) => { const [a, b, c, d] = this.cells[name + u][n]; ctx.drawImage(this.marks, a, b, c, d, x, y, wide || c, d); };
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
     part('bar', 0, X - 2 * u, Y - 2 * u); part('bar', 2, X + W - u, Y - 2 * u); part('bar', 1, X + u, Y - 2 * u, W - 2 * u);
-    if (p > 0) part(p > 0.6 ? 'good' : p > 0.3 ? 'mid' : 'low', 0, X, Y, Math.max(u, Math.round(W / u * Math.min(1, p)) * u));
+    if (p > 0 && EYES.on) { const f = this.tint(p > 0.6 ? 'good' : p > 0.3 ? 'mid' : 'low', 0, u); ctx.drawImage(f.img, 0, 0, f.sw, f.sh, X, Y, Math.max(u, Math.round(W / u * Math.min(1, p)) * u), f.sh); }
+    else if (p > 0) part(p > 0.6 ? 'good' : p > 0.3 ? 'mid' : 'low', 0, X, Y, Math.max(u, Math.round(W / u * Math.min(1, p)) * u));
     ctx.restore();
   }
   // The building about to be placed: its own picture, washed green or red, over the plot; blocked tiles are marked.
@@ -580,7 +582,14 @@ const p = (k + go) / n; this.R.blit(ctx, this.cell('marigold', 0), x0 + (x1 - x0
     for (const [x, y] of bad) this.flour(ctx, 'tile_no', x, y); // over the picture, so that it is seen what is in the way
   }
   // The plot is drawn out on the ground in coloured flour, as thresholds are.
-  flour(ctx, name, i, j) { ctx.globalAlpha = 0.8; this.R.blit(ctx, this.cell(name, 0), (i - j) * HW, (i + j + 1) * HH); ctx.globalAlpha = 1; }
+  flour(ctx, name, i, j) { ctx.globalAlpha = 0.8; this.R.blit(ctx, EYES.on ? this.tint(name, 0) : this.cell(name, 0), (i - j) * HW, (i + j + 1) * HH); ctx.globalAlpha = 1; }
+  // The same small picture in the colours for eyes that see red and green alike: its light and shade stay.
+  tint(name, n, size = '') {
+    const key = 'eyes' + name + size + n; let f = this.made.get(key); if (f) return f; f = this.cell(name + size, n);
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = f.sw; c.height = f.sh; x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh);
+    x.globalCompositeOperation = 'color'; x.fillStyle = FILL[name]; x.fillRect(0, 0, f.sw, f.sh); x.globalCompositeOperation = 'soft-light'; x.fillRect(0, 0, f.sw, f.sh); x.globalCompositeOperation = 'destination-in'; x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh);
+    this.made.set(key, f = { ...f, img: c, sx: 0, sy: 0 }); return f;
+  }
   // a building's picture washed green (it can stand here) or red
   washed(type, ok, look) {
     const key = 'ghost' + type + ok + look + this.sprites.ages[0]; let f = this.made.get(key);
@@ -588,7 +597,7 @@ const p = (k + go) / n; this.R.blit(ctx, this.cell('marigold', 0), x0 + (x1 - x0
       f = this.sprites.building(type, 0, look);
       const c = document.createElement('canvas'), x = c.getContext('2d');
       c.width = f.sw; c.height = f.sh; x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh);
-      x.globalCompositeOperation = 'source-atop'; x.fillStyle = ok ? 'rgba(90,235,80,0.24)' : 'rgba(235,40,25,0.42)'; x.fillRect(0, 0, f.sw, f.sh);
+      x.globalCompositeOperation = 'source-atop'; x.fillStyle = EYES.on ? (ok ? 'rgba(60,170,255,0.34)' : 'rgba(255,120,0,0.5)') : ok ? 'rgba(90,235,80,0.24)' : 'rgba(235,40,25,0.42)'; x.fillRect(0, 0, f.sw, f.sh);
       this.made.set(key, f = { ...f, img: c, sx: 0, sy: 0 });
     }
     return f;

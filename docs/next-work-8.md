@@ -38,7 +38,7 @@ Mark a line `[x]` when it is in, and write the commit beside it.
 - [x] **C1 Row of everything in training or study**, small pictures at the left edge; a click goes there. It can be hidden like the goals. (`js/works.js`, test `works.mjs`)
 - [x] **C2 Page "All buildings, soldiers and studies"** of the kingdom, from the menu, with what each is strong and weak against. (button "Your kingdom"; `js/almanac.js`, test `almanac.mjs`)
 - [x] **C3 Game speed** in the menu (slower, normal, faster) and remembered. (slower, normal, faster, very fast)
-- [ ] **C4 Colours for people who see red and green alike.**
+- [x] **C4 Colours for people who see red and green alike.** (button "Colours" in the menu; `js/eyes.js`, `docs/colours.md`, test `eyes.mjs`)
 - [x] **C5 A button says why it is dark** ("Needs the Kila Age", "Needs a barracks") everywhere, and the price that is missing is red.
 
 ### D. The land (WE DO THESE; the owner said yes to all five)

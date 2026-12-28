@@ -14,3 +14,4 @@
 #menu-all .one.later > .chip img { filter: grayscale(.85) brightness(.65); }
 #menu-all h3:first-child { margin-top: 0; }
 @media (max-width: 560px), (max-height: 520px) { #menu-all { font-size: 13px; line-height: 16px; } #menu-all .many { gap: 8px 14px; } #menu-all .one { gap: 8px; } #menu-all .one b { font-size: 16px; line-height: 19px; } }
+#screen-menu .stack .menu-leave:nth-child(even) { grid-column: 1 / -1 !important; } /* the last button of the menu stands alone, over the whole width */
