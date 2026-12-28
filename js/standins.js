@@ -5,7 +5,7 @@ import { UNITS, BUILDINGS } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
 import { KINDS, unseen } from './bridges.js';
 
-export const LIKE = { buildings: { smithy: 'siegeyard', arogya: 'vidya', sarai: 'market', fence: 'wall', fence_gate_x: 'gate_x', fence_gate_y: 'gate_y' }, units: { javelin: 'spearman', vaidya: 'villager', ram: 'rathamusala', caravan: 'supplycart' } }; // the new thing: whose pictures it borrows
+export const LIKE = { buildings: { smithy: 'siegeyard', arogya: 'vidya', sarai: 'market', fort: 'town', fence: 'wall', fence_gate_x: 'gate_x', fence_gate_y: 'gate_y' }, units: { javelin: 'spearman', vaidya: 'villager', ram: 'rathamusala', caravan: 'supplycart' } }; // the new thing: whose pictures it borrows
 const at = globalThis.location, TRY = !!at && /^(localhost|127\.|\[::1\])/.test(at.hostname) && /[?&]standins\b/.test(at.search);
 const names = (group, k) => Object.keys(group || {}).filter((n) => n === k || (n.startsWith(k + '_') && /^(_open|_end)?(_a\d)?(_[lur])?$/.test(n.slice(k.length))));
 
