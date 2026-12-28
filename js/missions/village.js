@@ -222,7 +222,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
     if (!V.free) { if (!g.over && (g.task.yield = yields(g, Q0))) { g.over = 'victory'; g.task.end = 'yield'; } if (g.over && V.truce) { for (const id of V.truce) { const u = g.byId.get(id); if (u && !u.dead) u.fled = false; } delete V.truce; } if (g.over === 'victory') goOn(g, V, g.task.yield ? yielded(g, Q0) : under(g, () => m.ending(g))[0], true, Q0); }
     if (V.free && !V.after) { V.after = 1; if (K.after) K.after(g); } // the battle is won: the war for his camps begins
   };
-  out.ending = (g) => (free(g) ? last(g) : g.over === 'victory' && g.task.yield ? giveUp(g, own(g, K)) : under(g, () => m.ending(g)));
+  out.ending = (g) => (free(g) || (g.over === 'defeat' && g.task.village && !(K.final || []).includes(g.task.end)) ? last(g) : /* lost only when the hall and the leader are both gone: these words, not those of the battle's own plan */ g.over === 'victory' && g.task.yield ? giveUp(g, own(g, K)) : under(g, () => m.ending(g)));
   out.count = (g) => { const V = g.task.village; if (V && V.free) return due(g); return V && V.t0 === null ? { text: K.comes || `${K.foe || 'The enemy'} comes`, left: Math.max(0, V.grace - g.time) } : null; }; // the clock at the top of the screen (js/ui.js)
   out.tasks = (g) => {
     const V = g.task.village; if (V && V.free) return goals(g); if (!V || V.t0 !== null) { const all = under(g, () => m.tasks(g)), way = wayOut(g, own(g, K)); if (way) all.splice(Math.min(all.length, 8), 0, way); return all; }

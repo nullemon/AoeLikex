@@ -20,6 +20,7 @@ import { Herds } from './herds.js';
 import { region, waysOf } from './regions.js'; import { Trodden } from './tallgrass.js'; import { lock } from './liftgate.js'; import { PART, STORES } from './single.js';
 import { ownLand, settle as settleOwn } from './ownmap.js';
 import { level, ease, inSight, outdoors, outfit, homestead, unveil } from './levels.js';
+import { groundOf, fits } from './gathering.js';
 import { tally, joined, trained, aged, traded, raised, gone, count } from './tally.js';
 import { FAR, herds as country, held, stray } from './bigland.js';
 import * as orders from './orders.js';
@@ -1411,39 +1412,23 @@ export class Game {
       else if (type === 'villager' || b.owner || this.mission) this.cmdMove([u], b.rally.x, b.rally.y, type !== 'villager' && !(b.owner === 0 && this.task?.village?.t0 === null)); // while the village is built new men only walk to the gathering point: they must not begin the battle
       else { const s = this.placeInRow(u, b.rally.x, b.rally.y); this.cmdMove([u], s.x, s.y, true); }
       if (b.rally.auto && u.order) u.order.own = 1; // a gathering point that the battle has set is no order of the player
-    } else if (!b.owner && !this.mission && type !== 'villager') { // nobody has said where: on the nearest open ground, one beside the other
-      const y = this.yardOf(b), s = y && this.placeInRow(u, y.x, y.y, y); if (s) { this.cmdMove([u], s.x, s.y, false); u.order.look = 1; }
+    } else if (!b.owner && type !== 'villager') { // nobody has said where: beside the house, not before it, one next to the other (js/gathering.js)
+      let y = groundOf(this, b), s = y && this.placeInRow(u, y.x, y.y, y, b); if (y && !s) { y = groundOf(this, b, true); s = y && this.placeInRow(u, y.x, y.y, y, b); } /* that ground is full: the next one */ if (s) { this.cmdMove([u], s.x, s.y, false); if (u.order) { u.order.look = 1; if (this.mission) u.order.own = 1; } }
     }
     return u;
   }
 
-  // Open ground of 9 by 9 tiles near a building where its soldiers can stand and be seen: free of houses, fields and trees, not in a gate. Smaller if there is none. null: nowhere.
-  yardOf(b) {
-    const map = this.map, side = this.homeSide(b), free = (i, j) => map.passable(i, j) && !map.occ[map.idx(i, j)], y0 = b.yard; if (y0 && this.time - y0.t < 60 && this.open(y0.i, y0.j, y0.r, free)) return y0;
-    for (const r of [4, 3, 2]) {
-      let best = null, low = 1e9;
-      for (let j = Math.floor(b.y) - 15; j <= b.y + 15; j++) for (let i = Math.floor(b.x) - 15; i <= b.x + 15; i++) {
-        const d = Math.hypot(i + 0.5 - b.x, j + 0.5 - b.y), v = d + (i + j + 1 < b.x + b.y ? 3 : 0); // rather before the house than behind it, as the player looks at it
-        if (v >= low || d > 15 || !this.open(i, j, r, free)) continue;
-        const e = map.idx(Math.max(b.tx - 7, Math.min(b.tx + b.size + 6, i)), Math.max(b.ty - 7, Math.min(b.ty + b.size + 6, j))); if (side && !side.has(e)) continue; // on this side of the wall and the river
-        low = v; best = { x: i + 0.5, y: j + 0.5, i, j, r, t: this.time };
-      }
-      if (best) return (b.yard = best);
-    }
-    return null;
-  }
-  open(i, j, r, free) { for (let y = j - r; y <= j + r; y++) for (let x = i - r; x <= i + r; x++) if (!free(x, y)) return false; return true; }
   // The next free place in rows round a point: facing the player, seven or so side by side, the front row first.
-  placeInRow(u, x, y, yard = null) {
+  placeInRow(u, x, y, yard = null, house = null) {
     const busy = [], q = Math.SQRT1_2, wide = yard ? yard.r * 3 + 1 : 12, step = (n) => (n % 2 ? 1 : -1) * Math.ceil(n / 2); // 0, 1, -1, 2, -2 ...
     this.forUnitsNear(x, y, 14, (v) => { if (v !== u && !v.dead && v.owner === u.owner) busy.push(v.order && (v.order.t === 'move' || v.order.t === 'amove') ? { x: v.order.x, y: v.order.y, s: Game.roomOf(v.def) } : { x: v.x, y: v.y, s: Game.roomOf(v.def) }); });
     const w = this.map.passableAt(x, y, via(u)) && this.map.occ[this.map.idx(Math.floor(x), Math.floor(y))] === 0;
     for (let r = 0; w && r < 13; r++) for (let n = 0; n < wide; n++) {
       const c = step(n) * 0.74, d = (yard ? yard.r * 0.7 : 0) - r * 0.86, px = x + c * q + d * q, py = y - c * q + d * q, i = Math.floor(px), j = Math.floor(py);
-      if (!this.map.passable(i, j, via(u)) || this.map.occ[this.map.idx(i, j)] || !giant.roomy(this, u, px, py) || (r + n && !this.map.lineClear(x, y, px, py, via(u)))) continue;
+      if (!this.map.passable(i, j, via(u)) || this.map.occ[this.map.idx(i, j)] || (house && !fits(this, house, yard, px, py)) || !giant.roomy(this, u, px, py) || (r + n && !this.map.lineClear(x, y, px, py, via(u)))) continue;
       if (busy.every((v) => Math.hypot(v.x - px, v.y - py) >= Math.max(0.62, v.s + Game.roomOf(u.def)))) return { x: px, y: py };
     }
-    return { x, y };
+    return house ? null : { x, y };
   }
 
   // ------------------------------------------------------------ combat

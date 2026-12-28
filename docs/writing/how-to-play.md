@@ -53,7 +53,7 @@ On every level your rival plays by your rules: the same prices, the same times, 
 
 In a campaign battle the three levels only change how strong the enemy is.
 
-**Campaigns.** Here you fight famous battles of India beside great leaders. Read the story first. Then follow the goals on the screen, because each battle has its own rules. At the end you read what really happened, and what is only told.
+**Campaigns.** Here you fight famous battles of India beside great leaders. Read the story first. Then follow the goals on the screen, because each battle has its own rules. A leader who is badly wounded is carried home and comes back: a battle is lost only when the Royal Hall has fallen and the leader is badly wounded too, or when nobody is left. At the end you read what really happened, and what is only told.
 
 **Sacred animals and trees.** Cows, oxen, buffaloes, peacocks, langurs and blackbuck are never harmed. Pipal, banyan and khejri trees are never cut. The game does not let anybody do it, so you cannot do it by mistake.
 
