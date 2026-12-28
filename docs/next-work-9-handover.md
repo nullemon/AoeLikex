@@ -35,3 +35,10 @@ The work was stopped early because the limit was nearly used up. Look at the tic
 1. Run every test, a few at a time (four at once is enough for four cores).
 2. Finish 8, 11 and 12 from their reports, then 2.
 3. Then 9 and 10.
+
+## Work that is saved but NOT in the game
+The owner stopped the work before it was put together. It lies in `docs/unfinished/` as patches, unreviewed: read each before it goes in. Apply with `git apply --3way docs/unfinished/<name>`; afterwards run `python3 tools/stamp.py` and the tests, and take the patch out.
+- `point8.patch` (made on 07b4ffc41): most of point 8, with the report `OPEN-POINTS.md`, fixed places for the building buttons and the tests `open_points.mjs` and `open_points.cjs`. It clashes with the word changes in `js/endpage.js`, `js/nexttime.js` and `js/ui.js`, perhaps in more files: keep both sides. `index.html` was left out; there only the title of the button Home was changed.
+- `point2.patch`: the tool `balance.mjs` and a report of five matches. No number was changed. The branch already has another `BALANCE-part8.md`, from the session of part 8: join the two.
+- `point11-screen-test.patch`: the unfinished screen test of point 11. No `BROKEN-V93.md` was written.
+- Point 12 was pushed (c6b8b3f29); what was not read is in `WORDS-V93.md`.
