@@ -1,13 +1,18 @@
 # Next work, part 10 (29 December 2026): for the other account
 
-Read `docs/HANDOFF.md`, `tools/BUILDERS.md` and this page. Work on your own branch `claude/vigilant-bell-0fwbxz`, push after every finished point, and never push to another branch.
+Read `HANDOFF.md`, `tools/BUILDERS.md` and this page. Work on your own branch `claude/vigilant-bell-0fwbxz`, push after every finished point, and never push to another branch.
 
 ## Begin here
 
 Version 94 is nearly done, but not online. All your work of parts 8 and 9 is in it. Build on it, not on Version 93, or our changes collide:
 
-1. `git fetch -q origin claude/wizardly-curie-rkbddg`, then `git checkout -B claude/vigilant-bell-0fwbxz FETCH_HEAD` **only if everything of yours is pushed or already in the patch**. If you may not push that without force, make the merge instead: `git merge -X theirs --no-edit FETCH_HEAD`.
-2. `git apply docs/unfinished/v94.patch` and commit it alone, with the message "Base: Version 94 in the making". Everything after it is yours; I take only that.
+1. First push everything of yours. Then take our state over whole, keeping your history, so that no force is needed:
+
+```bash
+git fetch -q origin claude/wizardly-curie-rkbddg && B=$(git rev-parse FETCH_HEAD) && git merge --no-commit --no-ff -s ours $B; git read-tree -u --reset $B && git commit -qm "Take over the state of the other branch"
+```
+
+2. Then `git apply docs/unfinished/v94.patch`, `git add -A` and commit it alone, with the message "Base: Version 94 in the making". Everything after it is yours; I take only that.
 3. The pictures of the smithy, the caravan, the great machines and so on are not in it. `?standins` shows those things with borrowed pictures.
 
 ## Do not touch: others are at it
