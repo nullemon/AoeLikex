@@ -112,8 +112,8 @@ export const purandar1665 = {
 
   tasks(g) {
     const T = g.task, B = mine(g, 0, 'murarbaji')[0], us = soldiers(g, 0).length, guns = mine(g, 1, 'siegegun'), dumb = guns.filter((u) => u.nailed > g.time), out = [{ text: `Hold Purandar until there is peace: day ${day(g)} of ${DAYS}`, bar: Math.min(1, g.time / END) }];
-    if (T.small) out.push('Vajragad stands: hold it as long as you can'); else out.push(T.set ? (dumb.length ? `${dumb.length} of 3 guns silenced. They fire again in ${clock(Math.max(0, Math.min(...dumb.map((u) => u.nailed)) - g.time))}` : 'The guns fire at the wall') : 'Vajragad is lost. The guns are on their way');
-    const nail = guns.find((u) => u.nail > 0); if (nail) out.push({ text: 'Silencing the gun', bar: nail.nail / NAILING });
+    if (T.small) out.push('Vajragad stands: hold it as long as you can'); else out.push(T.set ? (dumb.length ? `${dumb.length} of 3 guns nailed up. They fire again in ${clock(Math.max(0, Math.min(...dumb.map((u) => u.nailed)) - g.time))}` : 'The guns fire at the wall') : 'Vajragad is lost. The guns are on their way');
+    const nail = guns.find((u) => u.nail > 0); if (nail) out.push({ text: 'Nailing up the gun', bar: nail.nail / NAILING });
     if (!T.sortie && T.set && B) out.push('The great attack: only once, with 12 men round Murarbaji Deshpande');
     out.push(`Your men: ${us}. You need at least ${least(g)}`, B ? { text: `Murarbaji Deshpande${health(B)}`, bar: B.hp / B.maxHp } : 'Murarbaji Deshpande is wounded'); return out;
   },

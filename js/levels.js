@@ -184,13 +184,3 @@ export const stockOf = (game, base) => Object.fromEntries(Object.entries(base).m
 // When something of the enemy is due that the battle sets at `seconds` on Medium, and how many men a party of `n` has on this level (never fewer than one).
 export const quietOf = (game, seconds) => Math.round(seconds * rulesOf(game).quiet);
 export const forceOf = (game, n) => Math.max(1, Math.round(n * rulesOf(game).force));
-// Called once, when a battle is laid out: nobody begins inside a house that stands where he was put. Whoever does stands beside it, each on a place of his own, the nearest first.
-export function outdoors(game) {
-  const map = game.map, at = (u) => map.idx(Math.floor(u.x), Math.floor(u.y)), taken = new Set(), shut = (u) => { const b = game.byId.get(map.occ[at(u)]); return b && b.kind === 'building' && !b.dead && !b.def.walkable && !b.def.door && map.block[at(u)]; };
-  for (const u of game.ents) {
-    if (u.kind !== 'unit' || u.dead || u.def.boat || u.up || u.on || u.housed || !shut(u)) continue;
-    let best = null, low = 1e9; const X = Math.floor(u.x), Y = Math.floor(u.y);
-    for (let j = Y - 9; j <= Y + 9; j++) for (let i = X - 9; i <= X + 9; i++) { const d = Math.hypot(i - X, j - Y); if (d < low && map.inside(i, j) && !taken.has(map.idx(i, j)) && map.passable(i, j, u.owner) && !map.occ[map.idx(i, j)]) { low = d; best = [i, j]; } }
-    if (best) { taken.add(map.idx(...best)); u.x = u.px = best[0] + 0.5; u.y = u.py = best[1] + 0.5; }
-  }
-}

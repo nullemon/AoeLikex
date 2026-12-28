@@ -125,7 +125,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 .cost { display: inline-flex; gap: 5px; font-variant-numeric: tabular-nums; font-weight: 700; }
 .cost i { font-style: normal; padding-right: 15px; background: 100% 50% / 15px 15px no-repeat; }
 .cost .food { background-image: url(../assets/ui/g_food_s.webp?v=7ba40a86); } .cost .wood { background-image: url(../assets/ui/g_wood_s.webp?v=7ba40a86); } .cost .stone { background-image: url(../assets/ui/g_stone_s.webp?v=7ba40a86); } .cost .iron { background-image: url(../assets/ui/g_iron_s.webp?v=7ba40a86); }
-.cost .short { color: #ff6a50; } .lock u { text-decoration: none; white-space: nowrap; }
+.cost .short { color: #ff9d78; }
 #hint .cost { margin: 0 8px; vertical-align: -1px; } #hint .cost i { padding-right: 18px; background-size: 17px 17px; }
 
 #minibox { height: 144px; align-self: end; pointer-events: none; }
@@ -154,7 +154,7 @@ img[src*="/busts/"] { image-rendering: pixelated; object-fit: cover; object-posi
 .nums.tight { gap: 0 6px; flex-wrap: nowrap; white-space: nowrap; font-size: 12px; line-height: 17px; } .nums.tight b { font-size: 13px; } .nums.least { gap: 0 4px; font-size: 11.5px; } .nums.least b { font-size: 1.04em; } .side.least .stat { font-size: 12.5px; }
 .desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 2px 0 0; font-size: 13px; line-height: 15px; color: var(--pale); } 
 .nums { display: flex; flex-wrap: wrap; gap: 0 7px; font-size: 13px; line-height: 19px; color: var(--pale); }
-.nums b { color: var(--light); font-size: 15px; } .nums .hill { width: 20px; height: 20px; margin: -5px -3px -5px 1px; vertical-align: middle; } .nums .hill.down { transform: rotate(180deg); }
+.nums b { color: var(--light); font-size: 15px; }
 button.portrait + .meta h3 { font-size: 27px; line-height: 34px; } button.portrait + .meta .stat { font-size: 17px; line-height: 26px; }
 .group { position: absolute; left: 6px; right: 0; top: 5px; bottom: 5px; padding: 2px 6px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-content: center; } .group ~ p { display: none; }
 @media (min-width: 561px) and (min-height: 521px) { .group:has(> :nth-child(9)) { gap: 7px 5px; align-content: safe center; overflow-y: auto; scrollbar-width: none; } .group:has(> :nth-child(9)) .chip { width: 48px; height: 48px; } .group:has(> :nth-child(11)) { gap: 7px 4px; padding: 2px 3px; } .group:has(> :nth-child(11)) .chip { width: 40px; height: 40px; border-width: 7px; border-image-width: 7px; } } /* many kinds: a little smaller, so that nobody is cut off */
@@ -178,7 +178,7 @@ button.portrait + .meta h3 { font-size: 27px; line-height: 34px; } button.portra
 .ages .cmd span { position: absolute; left: -3px; right: -3px; top: calc(100% + 2px); height: 20px; pointer-events: none; text-shadow: var(--cut); }
 .cmd.folk span b { position: absolute; right: -5px; top: -5px; min-width: 21px; height: 19px; border: 6px solid transparent; border-image: url(../assets/ui/badge.png?v=7ba40a86) 13 fill / 6.5px stretch; font-size: 13px; line-height: 8px; color: #1c1008; font-variant-numeric: tabular-nums; }
 .royal::after { content: ''; position: absolute; left: -7px; top: -7px; width: 24px; height: 24px; background: url(../assets/ui/royal.png?v=7ba40a86) 0 0 / 100% 100%; pointer-events: none; } /* kings and lords: the umbrella tells them from soldiers in the same dress */
-.cmd.poor > img { filter: grayscale(.75) brightness(.7); } .cmd.trade.poor > img { filter: grayscale(.2) brightness(.6); } /* in the market gold stays yellow: grey it looks like stone */
+.cmd.poor > img { filter: grayscale(.75) brightness(.7); }
 .cmd.wide { grid-column: span 2; }
 #cmds .cmd.more::after { content: '\25B8'; position: absolute; top: -2px; right: -1px; font-size: 17px; line-height: 17px; color: var(--light); text-shadow: 0 0 3px #1c1008, 0 1px 0 #1c1008; pointer-events: none; }
 #cmds .cmd.gone > span { display: block; position: absolute; inset: auto 0 0; padding: 1px 0; background: #1c1008; color: var(--light); font-weight: 600; font-size: 13px; line-height: 15px; } @media (max-width: 560px), (max-height: 520px) { #cmds .cmd.gone > span { font-size: 11px; line-height: 11px; } } /* somebody else has it, and there is only one */
@@ -475,9 +475,9 @@ kbd { display: inline-block; min-width: 28px; margin: 1px 2px 1px 0; padding: 0 
   :is(#cmds, #kinds) .cmd:not(.gain, .trade, .gone) > span, :is(#cmds, #kinds) .cmd.folk > span { display: block; position: absolute; left: -3px; right: -3px; top: calc(100% + 1px); height: 15px; font-size: 12.5px; line-height: 15px; font-weight: 700; letter-spacing: -.1px; white-space: nowrap; text-align: center; color: var(--light); text-shadow: 0 1px 0 #120804; pointer-events: none; }
   /* what it costs stands on a dark band over the foot of the picture, two goods in a line; what belongs to a later age has the name of that age there */
   #cmds .cmd > span :is(.cost, .lock) { position: absolute; left: -1px; right: -1px; bottom: calc(100% + 1px); display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2px; font-style: normal; font-size: 11.5px; line-height: 13px; letter-spacing: -.3px; font-weight: 700; color: #fff3d6; background: rgb(20 9 4 / .82); text-shadow: 0 1px 0 #000; }
-  #cmds .cmd > span .cost i { padding-right: 10px; background-size: 10px 10px; } #cmds .cmd > span .lock { font-size: 11px; color: var(--amber); } #cmds .cmd .cost .short { color: #ff6248; }
+  #cmds .cmd > span .cost i { padding-right: 10px; background-size: 10px 10px; } #cmds .cmd > span .lock { font-size: 11px; color: var(--amber); } #cmds .cmd .cost .short { color: #ff8f66; }
   #cmds .cmd.shut > img { filter: grayscale(.85) brightness(.55); } #cmds .cmd.shut .cost { display: none !important; }
-  #cmds .cmd.gain b :is(.cost, .lock) { display: flex; flex-wrap: nowrap; white-space: nowrap; gap: 0 1px; margin: 2px -3px 0 0; font-style: normal; font-size: 11.5px; line-height: 13px; letter-spacing: -.3px; font-weight: 700; } #cmds .cmd.gain b .cost i { padding-right: 10px; background-size: 10px 10px; } #cmds .cmd.gain b .lock { color: var(--amber); display: block; white-space: normal; line-height: 12px; } #cmds .cmd.gain.shut b { opacity: .8; } :is(#cmds, #kinds) .cmd.poor:not(.gain, .trade, .gone) > span { color: var(--pale); }
+  #cmds .cmd.gain b :is(.cost, .lock) { display: flex; flex-wrap: nowrap; white-space: nowrap; gap: 0 1px; margin: 2px -3px 0 0; font-style: normal; font-size: 11.5px; line-height: 13px; letter-spacing: -.3px; font-weight: 700; } #cmds .cmd.gain b .cost i { padding-right: 10px; background-size: 10px 10px; } #cmds .cmd.gain b .lock { color: var(--amber); } #cmds .cmd.gain.shut b { opacity: .8; } :is(#cmds, #kinds) .cmd.poor:not(.gain, .trade, .gone) > span { color: var(--pale); }
   :is(#cmds, #kinds) .cmd.folk span b { right: -2px; top: -59px; letter-spacing: 0; text-shadow: none; font-weight: 400; }
   /* a legend's chapters: the way back is an arrow and a word, every name has one size, and the story has the width of the sheet */
   .court:has(#battles.inside) { width: min(980px, calc(100% - 244px)); }
@@ -526,4 +526,3 @@ kbd { display: inline-block; min-width: 28px; margin: 1px 2px 1px 0; padding: 0 
 .study:active > .cmd:not(.poor) { border-image-source: var(--tile-p); }
 @media (max-width: 1100px), (max-height: 620px) { #studies { grid-template-columns: minmax(0, 1fr); height: 244px; } #studies .lore { display: none; } #studies .board { grid-template-columns: repeat(5, 200px); } body.learning #hint { bottom: calc(var(--hud-h) + 250px); } }
 #version { grid-column: 1 / -1; margin: 6px 0 0; text-align: center; font-size: 13px; opacity: 0.7; }
-@media (min-width: 901px) and (max-width: 1330px) and (min-height: 521px) { #cmds { column-gap: 3px; grid-auto-columns: minmax(59px, 67px); } } /* at 1280 the eighth column, with Dismiss, has room too */

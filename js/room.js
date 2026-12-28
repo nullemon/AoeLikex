@@ -3,7 +3,6 @@
 // Fields of a unit: place {x, y}: the ground he walks to and has taken for himself; aside {x, y, t, dir}: a step aside (t: the kind of order he had, dir: how he looked);
 // since: when he last walked; veer: how much he steers to the side, -1 to 1; ease: how much he slows down behind another, 0 to 0.85 (a rider less: at most 0.065 tiles in a step); calm: not before this time another step.
 import { via } from './boats.js';
-import { roomy } from './bigsiege.js';
 
 const OPEN = 5, NEAR = 1.6; // so many tiles before the goal he sees that somebody stands there; here at the latest he chooses his place
 const SNUG = 0.84; // in a crowd they stand by so much closer than in the rows of a formation, for a crowd always leaves holes
@@ -26,13 +25,13 @@ export const free = (g, u, x, y, part = 1) => open(taken(g, u, x, y, 0), x, y, p
 // Places round a point, half a man's room from each other: [how far from the middle, x, y], the nearest first. So a crowd round one point stands close and leaves no holes.
 const COMB = []; for (let j = -20; j <= 20; j++) for (let i = -20; i <= 20; i++) { const x = (i + (j & 1) / 2) / 2, y = j * 0.433, r = Math.hypot(x, y); if (r < 8.6) COMB.push([r, x, y]); } COMB.sort((a, b) => a[0] - b[0]);
 // The free ground nearest to (x, y), rather on the side he comes from. fits(x, y): only there. Gives { x, y } or null.
-export function beside(g, u, x, y, far = u.def.great ? 14 : 6, fits = null) {
+export function beside(g, u, x, y, far = 6, fits = null) {
   const who = via(u), gap = Math.max(0.3, apart(g, u, u) * SNUG), list = taken(g, u, x, y, far);
   for (const part of [1, 0.75]) {
-    let best = null, low = 1e9; // a great machine: only where its whole body has room
+    let best = null, low = 1e9;
     for (const [r, cx, cy] of COMB) {
       if (r * gap > far || r * gap >= low) break; const px = x + cx * gap, py = y + cy * gap, c = r * gap + Math.hypot(px - u.x, py - u.y) * 0.05;
-      if (c < low && open(list, px, py, part) && g.map.passableAt(px, py, who) && (!fits || fits(px, py)) && roomy(g, u, px, py) && !g.gateAt(Math.floor(px), Math.floor(py)) && g.map.lineClear(x, y, px, py, who)) { low = c; best = { x: px, y: py }; }
+      if (c < low && open(list, px, py, part) && g.map.passableAt(px, py, who) && (!fits || fits(px, py)) && !g.gateAt(Math.floor(px), Math.floor(py)) && g.map.lineClear(x, y, px, py, who)) { low = c; best = { x: px, y: py }; }
     }
     if (best) return best;
   }
@@ -74,9 +73,9 @@ function round(g, u, t, rows, reach) {
 
 // Two of one side who stand nearer than their bodies allow: which of them, if any, is to step aside?
 export function crowded(g, u, v, d) {
-  const great = u.def.great || v.def.great, heavy = u.machine || v.machine, fights = (w) => w.swing || w.anim === 'attack' || w.anim === 'guard', part = great ? 0.7 : heavy ? 0.3 : fights(u) || fights(v) ? 0.2 : u.firm && v.firm ? 0.45 : 0.7; // who fights leaves his place only if two are really on one point
+  const heavy = u.machine || v.machine, fights = (w) => w.swing || w.anim === 'attack' || w.anim === 'guard', part = heavy ? 0.3 : fights(u) || fights(v) ? 0.2 : u.firm && v.firm ? 0.45 : 0.7; // who fights leaves his place only if two are really on one point
   if (d >= apart(g, u, v) * part) return null;
-  const a = u.since || 0, b = v.since || 0; let w = !!u.def.great !== !!v.def.great ? (u.def.great ? v : u) : a > b || (a === b && u.id > v.id) ? u : v; // a man makes way for a great machine
+  const a = u.since || 0, b = v.since || 0; let w = a > b || (a === b && u.id > v.id) ? u : v;
   if (w.machine || (w.firm && !(u.firm && v.firm))) w = w === u ? v : u; // who holds his ground does not leave it for others
   return w.machine || w.aside || w.swing || w.calm > g.time ? null : w;
 }
@@ -110,8 +109,8 @@ export function stepOn(g, u, dt) {
 // Who walks and has somebody of his own before or beside him steers to the other side; behind somebody who goes the same way he falls back a little. Added up in bend and slack.
 export function steer(u, v, dx, dy, d, sum) {
   const mx = u.x - u.px, my = u.y - u.py, on = dx * mx + dy * my; if (on < 0 && d > 0.12) return; // behind him
-  const l = Math.sqrt(mx * mx + my * my); if (l < 0.002) return; const lat = (mx * dy - my * dx) / l, off = Math.abs(lat); if (off >= sum * (u.def.great || v.def.great ? 0.95 : 0.75)) return;
-  const along = on / l, wx = v.x - v.px, wy = v.y - v.py, same = v.anim === 'walk' && mx * wx + my * wy > 0.5 * l * Math.sqrt(wx * wx + wy * wy), need = sum * (u.def.great || v.def.great ? 0.95 : same ? 0.75 : 0.55); if (off >= need) return; // who marches the same way keeps a little more room than who only passes by
+  const l = Math.sqrt(mx * mx + my * my); if (l < 0.002) return; const lat = (mx * dy - my * dx) / l, off = Math.abs(lat); if (off >= sum * 0.75) return;
+  const along = on / l, wx = v.x - v.px, wy = v.y - v.py, same = v.anim === 'walk' && mx * wx + my * wy > 0.5 * l * Math.sqrt(wx * wx + wy * wy), need = sum * (same ? 0.75 : 0.55); if (off >= need) return; // who marches the same way keeps a little more room than who only passes by
   u.bend += (off < 0.03 ? (same && u.id < v.id ? -1 : 1) : lat > 0 ? -1 : 1) * (1 - off / need) * (1 - Math.max(0, along) / sum);
   if (same && d < need && (along > 0.03 || (along > -0.03 && u.id > v.id))) u.slack = Math.max(u.slack, 1 - d / need);
 }

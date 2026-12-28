@@ -529,7 +529,7 @@ export const ranthambore_akbar = {
   tasks(g) {
     const T = g.task, A = mine(g, 0, 'akbar')[0], out = [], k = T.blocks.findIndex((b) => b < 1), nails = T.guns.filter((G) => G.nail).length;
     if (T.offer) out.push(T.here ? 'Receive the sons of Rao Surjan' : 'The sons of Rao Surjan are on their way');
-    else { if (k >= 0) out.push({ text: T.hands >= HANDS ? `Clearing the way: piece ${k + 1} of ${BLOCKS.length}` : `Piece ${k + 1} of ${BLOCKS.length} of the way needs ${HANDS} men`, bar: T.blocks[k] }); out.push(`Guns at the edge: ${T.stand || 0} of 3`); if (nails) out.push({ text: 'A gun is blocked. Send men to clear it', bad: true }); if (T.stand) out.push({ text: 'The heart of Rao Surjan', bar: T.heart / 100, bad: true }, { text: 'Keep the men back from the edge', bad: !!T.mark }); }
+    else { if (k >= 0) out.push({ text: T.hands >= HANDS ? `Clearing the way: piece ${k + 1} of ${BLOCKS.length}` : `Piece ${k + 1} of ${BLOCKS.length} of the way needs ${HANDS} men`, bar: T.blocks[k] }); out.push(`Guns at the edge: ${T.stand || 0} of 3`); if (nails) out.push({ text: 'A gun is nailed up. Send men to it', bad: true }); if (T.stand) out.push({ text: 'The heart of Rao Surjan', bar: T.heart / 100, bad: true }, { text: 'Keep the men back from the edge', bad: !!T.mark }); }
     out.push({ text: `Keep Padshah Akbar safe${health(A)}`, bar: strength(A) }); return out;
   },
   risks: (g) => { const T = g.task; return T.peace ? [] : [alive('Padshah Akbar', mine(g, 0, 'akbar')[0]), T.offer ? T.here && until('Sons wait', T.here + 80 - g.time, true) : until('Great heat', heat(g) - g.time, true), atLeast(soldiers(g, 0).filter((u) => u.type !== 'cannon').length, Math.ceil(T.all * 0.35), true)]; },

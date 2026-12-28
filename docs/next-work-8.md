@@ -21,25 +21,25 @@ Mark a line `[x]` when it is in, and write the commit beside it.
 
 ### A. New buildings
 - [ ] **A1 Fort** (`fort`, 7x7, from the Kila Age). WE DO THIS ONE; art is being drawn. The strongest building: 650 stone; 6400 health; 5 arrows alone, up to 15 with people inside (each archer 1, every three others 1); range 8; room for 20; 20 more people for the kingdom; heals those inside; trains the kingdom's own soldiers; only stone throwers, cannon and elephants break it well. At most 3 for each side.
-- [x] (rules; waits for the pictures) **A2 Weapon Smithy** (`smithy`, 3x3, Nagar Age, wood 150). Trains nobody. Five rows with a step in each age: blades, arrow heads, armour on foot, horse armour, archers' coats. The improvements `wootz`, `coat`, `strings`, `stirrups` move here from the barracks, yard and stable (old saved games must still open).
-- [x] (rules; waits for the pictures) **A3 House of Healing** (`arogya`, 3x3, Kila Age, wood 175). Trains the **Vaidya**, a physician who walks with the army and makes the wounded well. No attack. Not a religious figure: a doctor with a bag of herbs. Nobody converts anybody. Source to check: Ashoka's second rock edict on medical care, and Faxian's report of the free hospitals of Pataliputra.
-- [x] (rules; waits for the pictures) **A4 Caravan** from the market. A cart goes to another market or to a rest house (`sarai`) and brings gold; the longer the way, the more gold. Oxen are never hurt: when robbers strike, they are unhitched and run off, as in our battles. This keeps long games alive when the gold mines are empty.
-- [x] (rules; waits for the pictures) **A5 Rest houses in the middle of the map** (`sarai`, stands there from the start, belongs to nobody). Whoever keeps soldiers beside it alone gets a little gold every minute. A reason to fight for the middle.
-- [x] (rules; waits for the pictures) **A6 Bamboo fence** (from the first age, only wood, weak) with a small gate, drawn by pulling a line as the wall is.
+- [ ] **A2 Weapon Smithy** (`smithy`, 3x3, Nagar Age, wood 150). Trains nobody. Five rows with a step in each age: blades, arrow heads, armour on foot, horse armour, archers' coats. The improvements `wootz`, `coat`, `strings`, `stirrups` move here from the barracks, yard and stable (old saved games must still open).
+- [ ] **A3 House of Healing** (`arogya`, 3x3, Kila Age, wood 175). Trains the **Vaidya**, a physician who walks with the army and makes the wounded well. No attack. Not a religious figure: a doctor with a bag of herbs. Nobody converts anybody. Source to check: Ashoka's second rock edict on medical care, and Faxian's report of the free hospitals of Pataliputra.
+- [ ] **A4 Caravan** from the market. A cart goes to another market or to a rest house (`sarai`) and brings gold; the longer the way, the more gold. Oxen are never hurt: when robbers strike, they are unhitched and run off, as in our battles. This keeps long games alive when the gold mines are empty.
+- [ ] **A5 Rest houses in the middle of the map** (`sarai`, stands there from the start, belongs to nobody). Whoever keeps soldiers beside it alone gets a little gold every minute. A reason to fight for the middle.
+- [ ] **A6 Bamboo fence** (from the first age, only wood, weak) with a small gate, drawn by pulling a line as the wall is.
 
 ### B. New soldiers and rules
-- [x] (rules; waits for the pictures) **B1 Javelin thrower**: cheap, food and wood, no gold; strong against archers, weak against everybody else.
-- [x] (rules; waits for the pictures) **B2 Battering ram** under a roof of hides: arrows hardly hurt it, men on foot do.
-- [x] **B3 Shortest distance**: stone throwers and cannon cannot hit what stands close to them. The computer must know it too. (three steps, in open matches; test `near.mjs`)
-- [x] **B4 Higher ground**: from a hill an arrow hits a quarter harder, uphill a quarter weaker. Only where the picture shows the height. (`js/highground.js`, test `highground.mjs`; only at the foot of the big hills of Mewar, Narmada, Odisha and Tungabhadra, the only places where men stand beside a hill that is plainly painted. If D paints walkable slopes, `slopes()` there is the one place to widen)
-- [x] **B5 Cancelling an unfinished building** gives back the part that is not built yet. (test `giveup.mjs`)
+- [ ] **B1 Javelin thrower**: cheap, food and wood, no gold; strong against archers, weak against everybody else.
+- [ ] **B2 Battering ram** under a roof of hides: arrows hardly hurt it, men on foot do.
+- [ ] **B3 Shortest distance**: stone throwers and cannon cannot hit what stands close to them. The computer must know it too.
+- [ ] **B4 Higher ground**: from a hill an arrow hits a quarter harder, uphill a quarter weaker. Only where the picture shows the height.
+- [ ] **B5 Cancelling an unfinished building** gives back the part that is not built yet.
 
 ### C. The screen
-- [x] **C1 Row of everything in training or study**, small pictures at the left edge; a click goes there. It can be hidden like the goals. (`js/works.js`, test `works.mjs`)
-- [x] **C2 Page "All buildings, soldiers and studies"** of the kingdom, from the menu, with what each is strong and weak against. (button "Your kingdom"; `js/almanac.js`, test `almanac.mjs`)
-- [x] **C3 Game speed** in the menu (slower, normal, faster) and remembered. (slower, normal, faster, very fast)
-- [x] **C4 Colours for people who see red and green alike.** (button "Colours" in the menu; `js/eyes.js`, `docs/colours.md`, test `eyes.mjs`)
-- [x] **C5 A button says why it is dark** ("Needs the Kila Age", "Needs a barracks") everywhere, and the price that is missing is red.
+- [ ] **C1 Row of everything in training or study**, small pictures at the left edge; a click goes there. It can be hidden like the goals.
+- [ ] **C2 Page "All buildings, soldiers and studies"** of the kingdom, from the menu, with what each is strong and weak against.
+- [ ] **C3 Game speed** in the menu (slower, normal, faster) and remembered.
+- [ ] **C4 Colours for people who see red and green alike.**
+- [ ] **C5 A button says why it is dark** ("Needs the Kila Age", "Needs a barracks") everywhere, and the price that is missing is red.
 
 ### D. The land (WE DO THESE; the owner said yes to all five)
 - [ ] D1 New colours: lighter land, clear blue water (approved, in Version 92).

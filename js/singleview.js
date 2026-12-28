@@ -23,7 +23,6 @@ export class SingleView {
     document.head.append(make('link', { rel: 'stylesheet', href: stamped('css/single.css') }));
     const court = document.querySelector('.court'), order = court.querySelector('.order');
     this.side = make('section', { id: 'rivals' }); this.side.setAttribute('aria-label', 'Kingdoms'); court.prepend(this.side);
-    this.book = make('button', { type: 'button', className: 'plain', id: 'btn-book', textContent: 'All buildings, soldiers and studies', onclick: () => app.showAll(true, this.ask.mine) }); // js/almanacview.js
     this.list = make('section', { id: 'choices', hidden: true }); court.append(this.list);
     this.size = make('output', { id: 'size-name' }); order.querySelector('.lands').before(make('span', { className: 'dye-say', id: 'size-say' }, 'Land', this.size)); for (const b of order.querySelectorAll('[data-size]')) b.addEventListener('click', () => this.changed());
     this.rules = make('div', { id: 'rules' }); order.insertBefore(this.rules, order.querySelector('.lay').nextSibling);
@@ -69,7 +68,7 @@ export class SingleView {
     });
     this.side.replaceChildren(king(a.mine, 0, 'Your kingdom', (v) => { a.mine = v; }),
       ...(MOST > 1 ? [this.row('Other kingdoms', Array.from({ length: MOST }, (_, n) => n + 1), a.foes.length, (n) => { while (a.foes.length > n) a.foes.pop(); while (a.foes.length < n) a.foes.push({ name: null, way: null, ally: false }); if (a.foes.every((q) => q.ally)) a.foes[0].ally = false; this.changed(); })] : []),
-      ...foes, ...(a.foes.length > 1 ? [this.row('', [false, true], a.teams, (v) => { a.teams = v; if (v && !a.foes.some((f) => f.ally) && a.foes.length === 3) a.foes[0].ally = true; this.changed(); }, (v) => (v ? 'Two teams' : 'Each alone'))] : []), this.book);
+      ...foes, ...(a.foes.length > 1 ? [this.row('', [false, true], a.teams, (v) => { a.teams = v; if (v && !a.foes.some((f) => f.ally) && a.foes.length === 3) a.foes[0].ally = true; this.changed(); }, (v) => (v ? 'Two teams' : 'Each alone'))] : []));
     this.side.classList.toggle('many', a.foes.length > 1);
     const own = a.own && this.maps && this.maps.ownMaps().find((m) => m.id === a.own);
     this.land.replaceChildren(this.plate(own ? own.picture : a.land ? viewOf(a.land) : anyLand(), own ? own.name : a.land ? LAND[a.land] || 'The old plain' : 'Random land', own ? 'Your own map' : a.land ? ((s) => s && s[0].toUpperCase() + s.slice(1))((LINES[a.land] || '').split(': ')[1] || '') : 'One of eight regions', () => this.choose('Land', this.lands(), a.own || a.land, 'three'), 'Land'));

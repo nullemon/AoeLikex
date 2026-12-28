@@ -29,12 +29,9 @@ const pals = (g) => { const l = (g.players || []).slice(1).map((p) => p.id).filt
 
 const stalls = (g) => !BUILDINGS.market.unseen && (BUILDINGS.market.age || 1) <= g.players[0].age; // may he build a Market already?
 
-// What a new building is for, said when the first of its kind is ready: nobody has to find out by himself.
-const USE = { vidya: 'Click it and choose what the scholars study.', market: 'Click it to sell what you have too much of and buy what you need.', barracks: 'Click it to train soldiers.', range: 'Click it to train archers.', stable: 'Click it to train riders.', elephantpen: 'Click it to train elephants.', siegeyard: 'Click it to build engines that break walls and buildings.', smithy: 'Click it to forge better weapons and armour.' };
-
 export class Tidings {
   constructor(app) { this.app = app; }
-  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.shift = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.ready = new Set(); this.dryT = 360; this.heapT = 420; }
+  begin(g) { this.of = g; this.idle = null; this.gone = null; this.dead = null; this.hall = null; this.shift = null; this.idleT = this.goneT = this.wallT = this.deadT = -99; this.fell = []; this.lookT = 0; this.most = 0; this.few = false; this.warned = this.blind = this.behind = false; this.beats = this.soon = 0; this.dryT = 360; this.heapT = 420; }
 
   // The goal of an open match, where a battle shows its goals.
   goal(g) {
@@ -68,7 +65,6 @@ export class Tidings {
     if (this.of !== g) this.begin(g);
     const t = g.time;
     if (ev.type === 'idles' && ev.why === 'other') (this.shift ||= { t, all: new Map() }).all.set(ev.id, ev);
-    else if (ev.type === 'built' && ev.owner === 0 && !(g.mission && g.mission.lesson) && USE[ev.what] && !this.ready.has(ev.what)) { const n = g.active.filter((e) => e.type === ev.what && e.owner === 0 && e.built && !e.dead).length; this.ready.add(ev.what); if (n < 2) this.say(g, `The ${nameOf(ev.what, g.players[0].age)} is ready. ${USE[ev.what]}`, '', [ev.x, ev.y], true, 5000); }
     else if (ev.type === 'idles') (this.idle ||= { t, all: new Map() }).all.set(ev.id, ev);
     else if (ev.type === 'collapse' && ev.what && !ev.sent) {
       if (ev.owner > 0 && ev.what === 'town' && ev.built && !g.mission && g.foe(0, ev.owner)) /* a hall that is only being built again is no new victory */ this.hall = { t, x: ev.x, y: ev.y, of: ev.owner };
@@ -120,7 +116,7 @@ export class Tidings {
       }
     }
     // Much of one good and hardly any of another: a newcomer lets it lie, for nothing tells him that it can be changed. Twice at most.
-    if (!(V && V.free) && (!g.mission || !g.mission.nobuild) && t >= this.heapT && this.heapT < 1400) {
+    if (!V && t >= this.heapT && this.heapT < 1400) {
       const kinds = ['food', 'wood', 'stone', 'iron'], much = kinds.reduce((a, r) => (p.res[r] > p.res[a] ? r : a)), few = kinds.reduce((a, r) => (p.res[r] < p.res[a] ? r : a)), name = (r) => (r === 'iron' ? 'gold' : r), hall = own.some((b) => b.type === 'town' && b.built);
       if (p.res[few] < 250 && p.res[much] > (p.res[few] < 40 && g.mission ? 700 : 1200) && hall) { this.heapT = t + 480; const m = own.find((b) => b.def.trades && b.built); if (m || !own.some((b) => b.def.trades)) this.say(g, `Much ${name(much)} is in store, and little ${name(few)}. ${m ? 'The Market changes one for the other.' : few === 'food' && !own.some((b) => b.type === 'farm') && !g.ents.some((e) => e.kind === 'node' && e.res === 'food' && !e.dead && Math.hypot(e.x - own[0].x, e.y - own[0].y) < 25) ? `Let two villagers build ${nameOf('farm', p.age)}: that is food which does not end.` : stalls(g) ? 'Build a Market: it changes one for the other.' : `Send some villagers from ${name(much)} to ${name(few)}.`}`, '', m ? [m.x, m.y] : null, true, 9000); }
     }

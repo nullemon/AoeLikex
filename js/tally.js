@@ -11,7 +11,7 @@ import { UNITS } from './data.js';
 const MARKS = 180; // so many points of the curves are kept; when there are more, every second one goes and the step is doubled
 const add = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
 export const sum = (o) => Object.values(o).reduce((a, n) => a + n, 0);
-export const soldier = (u) => u.def.cls !== 'villager' && !u.def.unarmed && u.type !== 'supplycart' && !u.def.heals && !u.def.caravan;
+export const soldier = (u) => u.def.cls !== 'villager' && !u.def.unarmed && u.type !== 'supplycart';
 const side = (age) => ({ came: {}, trained: {}, lost: {}, sent: 0, beat: {}, raised: {}, gone: {}, razed: {}, fields: 0, walls: 0, learned: [], ages: [[age, 0]], trades: 0, most: 0, army: 0, folk: 0, people: [], men: [], might: [] });
 // What one soldier is worth in a fight: how long they stand and how hard they strike, measured by the Spearman; a wounded one is worth less.
 const worth = new WeakMap(), raw = (d) => Math.sqrt(Math.max(1, d.hp || 1) * Math.max(0, d.atk || 0) / (d.cooldown || 1));

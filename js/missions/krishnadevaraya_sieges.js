@@ -1,7 +1,7 @@
 // The campaign of Emperor Krishnadevaraya, second part: the sieges. Stories: docs/writing/krishnadevaraya.json. Facts and sources: docs/campaigns.md, "Krishnadevaraya"; the ground: docs/places/<chapter>.md.
 import { UNITS } from '../data.js';
 import hill from '../lands/udayagiri.js';
-import { O, put, raise, clear, mend, mine, say, soldiers, hero, guard, station, leave, fort, alive, atLeast, clock } from './kit.js';
+import { O, put, raise, clear, mend, mine, say, soldiers, hero, guard, station, leave, fort, alive, clock } from './kit.js';
 import { many, far, begin, know, mapped, ping, spot, calm, cheer } from './pratap_land.js';
 
 const ranks = (g, type, o, x, y, n, wide, gap = UNITS[type].cls === 'cav' ? 1.9 : UNITS[type].cls === 'elephant' ? 2.8 : 1.4) => Array.from({ length: n }, (_, k) => put(g, type, o, x + ((k % wide) - (Math.min(n, wide) - 1) / 2) * gap, y + Math.floor(k / wide) * gap)).flat(); // rows with room between the men
@@ -315,7 +315,7 @@ export const LEAGUER = R_('Camp'), FIELD = R_('Field'), LINE = R_('Line'), GUNS 
 const AHEAD = unit(FIELD, GUNS), SIDE = { x: -AHEAD.y, y: AHEAD.x }, off = (p, a, s) => ({ x: p.x + AHEAD.x * a + SIDE.x * s, y: p.y + AHEAD.y * a + SIDE.y * s });
 const CITY = { x0: Math.round(R.Fort[0]) - 8, y0: Math.round(R.Fort[1]) - 6, x1: Math.round(R.Fort[0]) + 8, y1: Math.round(R.Fort[1]) + 8 };
 export const GUNREACH = 10, NGUNS = 10, BATS = [[-12, -9.5, 3], [-12, 9.5, 3], [2, 0, 4]], BAT = BATS.map(([a, d]) => off(GUNS, a, d)), BEFORE = BATS.map(([a, d]) => off(GUNS, a - 17, d)), DOORWAY = spot(CITY.x0 + 8, CITY.y0 - 3), SAFE = off(GUNS, -34, 0), WALLREACH = 7.5, LONG = 9.5, ATGATE = 20;
-const LOAD = { easy: 70, standard: 58, hard: 40 }, FIRST = { easy: 4, standard: 6, hard: 6 }, HELP = 5, /* so many groups come over the river as help */ BREAK = { easy: 10, standard: 14, hard: 24 }, ADVANCE = { easy: 180, standard: 160, hard: 115 }, CROSS = { easy: 90, standard: 75, hard: 50 }, ONWALL = { easy: 18, standard: 24, hard: 24 }, RIDE = { easy: 3, standard: 4, hard: 3 }, SECOND = { easy: 1.4, standard: 1.6, hard: 2.6 }, STAND = [{ bijapurhorse: 8, spearman: 9, archer: 5 }, { swordsman: 12, spearman: 6, archer: 7 }, { savar: 6, swordsman: 9, archer: 5 }];
+const LOAD = { easy: 70, standard: 58, hard: 40 }, FIRST = { easy: 4, standard: 6, hard: 6 }, BREAK = { easy: 10, standard: 14, hard: 24 }, ADVANCE = { easy: 180, standard: 160, hard: 115 }, CROSS = { easy: 90, standard: 75, hard: 50 }, ONWALL = { easy: 18, standard: 24, hard: 24 }, RIDE = { easy: 3, standard: 4, hard: 3 }, SECOND = { easy: 1.4, standard: 1.6, hard: 2.6 }, STAND = [{ bijapurhorse: 8, spearman: 9, archer: 5 }, { swordsman: 12, spearman: 6, archer: 7 }, { savar: 6, swordsman: 9, archer: 5 }];
 // SECOND: how strong the second line of the Emperor is. STAND: the three lines before the tents of Ismail Adil Shah. LOAD: seconds the guns need. FIRST: so many men in their reach, and they fire. BREAK: seconds a man runs who was hit. ADVANCE: after so long without a shot Bijapur attacks the camp. CROSS: seconds between two groups who come over the river
 // while guns still stand. ONWALL: archers on the wall of the fort. RIDE: horsemen who ride out of the fort against the marksmen
 
@@ -372,7 +372,7 @@ export const raichur = {
       const mine_ = guns.filter((q) => q.gun === b + 1); B.n = mine_.length; if (!mine_.length) { if (!B.gone) { B.gone = 1; if (guns.length) { say(g, `The ${NAME[b]} guns are taken.`); cheer(g, 0.25); } } return; }
       const inReach = us.filter((u) => far(u, BAT[b]) < GUNREACH - 0.3), close = us.some((u) => mine_.some((q) => far(u, q) < 4.5)); B.in = inReach.length;
       if (B.held) {
-        if (inReach.length >= FIRST[lvl] || close) { if (!B.aim) { B.aim = g.time + (T.volleys ? 2.5 : 4); if (!T.volleys) once('toowell', 'The first line is among the trenches, inside the reach of the guns. They will fire now: call everybody else back.', BAT[b]); } } else if (!inReach.length) B.aim = 0;
+        if (inReach.length >= FIRST[lvl] || close) { if (!B.aim) { B.aim = g.time + (T.volleys ? 2.5 : 4); if (!T.volleys) once('toowell', 'The first line is among the trenches. It is going too well.', BAT[b]); } } else if (!inReach.length) B.aim = 0;
         if (B.aim && g.time >= B.aim) { B.held = 0; B.aim = 0; B.fired = g.time; B.told = 0; T.volleys++; T.last = b; for (const q of mine_) { q.fled = false; q.cooldown = 0; q.scanT = 0; q.order = null; } }
       } else {
         if (!B.told && g.time > B.fired + 1.6) { // the balls have landed
@@ -384,7 +384,7 @@ export const raichur = {
         if (g.time > B.fired + LOAD[lvl] - 0.5) { if (!us.some((u) => far(u, BAT[b]) < GUNREACH + 1.5)) { B.held = 1; for (const q of mine_) q.fled = true; say(g, `The ${NAME[b]} guns are loaded again.`, true); ping(g, BAT[b]); } else if (g.time > B.fired + LOAD[lvl] + 1) { B.fired = g.time; B.told = 0; T.volleys++; } }
       }
     });
-    if (!T.rout && T.volleys && K && guns.length && K.order && K.order.x !== undefined && BAT.some((p) => far(K, p) < GUNREACH + 2 && far(K.order, p) < far(K, p))) once('rides', 'The emperor himself is riding forward. Who rides with him?', K);
+    if (!T.rout && T.volleys && K && guns.length && BAT.some((p) => far(K, p) < GUNREACH + 2)) once('rides', 'The emperor himself is riding forward. Who rides with him?', K);
     if (!guns.length && !T.rout) once('taken', 'All the guns are taken. Not one of them will fire again today.', GUNS);
     for (const u of all) if (u.charge && g.time > u.charge + 28) { u.charge = 0; if (u.post) g.cmdMove([u], u.post.x, u.post.y, false); }
 
@@ -395,7 +395,7 @@ export const raichur = {
       guard(g, field.filter((u) => !u.charge && !u.adv), 7);
       if (!T.adv && guns.length && g.time > (T.volleys ? Math.max(...T.b.map((B) => B.fired)) + ADVANCE[lvl] * 0.6 : ADVANCE[lvl])) { // nobody comes: Bijapur does not sit behind its guns for ever
         T.adv = g.time; say(g, 'Bijapur has waited long enough. Its whole line is coming forward, and more men are crossing the river!', true); ping(g, LINE); }
-      if ((T.adv || (T.volleys && guns.length)) && g.time > T.cross) { T.cross = g.time + (T.adv ? 22 : CROSS[lvl]); if (T.crossed !== undefined && (T.adv || T.crossed < HELP)) { const home = BAT[[2, 0, 1].find((b) => T.b[b].n) ?? 2]; const list = [...ranks(g, 'bijapurhorse', 1, FORD.x + AHEAD.x * -4, FORD.y + AHEAD.y * -4, T.adv ? 5 : 2, 5), ...ranks(g, 'swordsman', 1, FORD.x + AHEAD.x * -6, FORD.y + AHEAD.y * -6, T.adv ? 5 : 3, 5)]; for (const u of list) { u.field = 1; u.adv = T.adv ? 1 : 0; u.post = { x: home.x - AHEAD.x * 4 + (u.id % 7) - 3, y: home.y - AHEAD.y * 4 + (u.id % 5) - 2 }; g.cmdMove([u], u.post.x, u.post.y, true); } T.first += list.length; T.crossed++; if (!T.adv) { say(g, T.crossed < HELP ? 'More men are crossing the river to them. Do not wait!' : 'The last of their help is crossing the river. No more men will come, unless their whole line attacks.', true); ping(g, FORD); } } T.crossed ??= 0; }
+      if ((T.adv || (T.volleys && guns.length)) && g.time > T.cross) { T.cross = g.time + (T.adv ? 22 : CROSS[lvl]); if (T.crossed !== undefined && (T.adv || T.crossed < 5)) { const home = BAT[[2, 0, 1].find((b) => T.b[b].n) ?? 2]; const list = [...ranks(g, 'bijapurhorse', 1, FORD.x + AHEAD.x * -4, FORD.y + AHEAD.y * -4, T.adv ? 5 : 2, 5), ...ranks(g, 'swordsman', 1, FORD.x + AHEAD.x * -6, FORD.y + AHEAD.y * -6, T.adv ? 5 : 3, 5)]; for (const u of list) { u.field = 1; u.adv = T.adv ? 1 : 0; u.post = { x: home.x - AHEAD.x * 4 + (u.id % 7) - 3, y: home.y - AHEAD.y * 4 + (u.id % 5) - 2 }; g.cmdMove([u], u.post.x, u.post.y, true); } T.first += list.length; T.crossed++; if (!T.adv) { say(g, 'More men are crossing the river to them. Do not wait!', true); ping(g, FORD); } } T.crossed ??= 0; }
       if (T.adv) for (const u of field) { u.adv = 1; if (!u.order && !u.gun) { const foe = by(g, 0, u, 16).sort((a, b) => far(a, u) - far(b, u))[0]; if (foe) g.cmdAttack([u], foe); else g.cmdMove([u], LEAGUER.x, LEAGUER.y, true); } }
       const own2 = (P, k) => { const n = SECOND[lvl] * k; ranks(g, 'spearman', 0, P.x - 2, P.y, Math.round(10 * n), 5); ranks(g, 'swordsman', 0, P.x - 2, P.y + 3, Math.round(10 * n), 5); ranks(g, 'horseman', 0, P.x + 6, P.y, Math.round(6 * n), 3); };
       if (I && (guns.length || (T.stand || 0) < 3 || field.length > T.first * 0.35)) { I.fled = false; I.hp = Math.max(I.hp, I.maxHp * 0.6); } // his own wound does not send his army home
@@ -433,14 +433,13 @@ export const raichur = {
     if (!T.rout) {
       T.b.forEach((B, b) => { const n = ['West', 'East', 'Rear'][b]; out.push(!B.n && B.gone ? `${n} guns: taken` : B.held ? { text: `${n} guns: loaded${B.in ? ', ' + B.in + ' men in' : ''}`, bad: true } : { text: `${n} guns: silent ${clock(Math.max(0, B.fired + LOAD[lvl] - g.time))}`, bar: Math.max(0, Math.min(1, (B.fired + LOAD[lvl] - g.time) / LOAD[lvl])) }); });
       out.push({ text: `${T.stand ? 'The line before the tents' : 'Bijapur’s line'}: ${all.filter((u) => u.field && !u.fled).length} men` }); const b = mine(g, 0).filter((u) => u.broke).length; if (b) out.push({ text: `Running from the guns: ${b}`, bad: true });
-      if (T.volleys && !T.adv && T.b.some((B) => B.n)) out.push(T.crossed >= HELP ? 'All the help from over the river has come' : `Help from over the river: ${T.crossed || 0} of ${HELP} groups`);
       if (!T.volleys && !T.adv) out.push({ text: `Bijapur attacks in ${clock(Math.max(0, ADVANCE[lvl] - g.time))}`, bad: ADVANCE[lvl] - g.time < 40 }); if (T.adv) out.push({ text: 'Their whole line is coming', bad: true });
     } else if (!T.town) out.push('Let them go over the river');
     else if (!T.clear) { out.push({ text: `Archers on the wall: ${all.filter((u) => u.wall).length} of ${ONWALL[g.difficulty]}`, bad: true }); out.push({ text: `Marksmen: ${mine(g, 0).filter((u) => u.long || u.type === 'figueiredo').length}` }); }
     else { const n = by(g, 0, DOORWAY, 7).length; out.push({ text: `Men at the gate: ${Math.min(n, ATGATE)} of ${ATGATE}`, bar: Math.min(1, n / ATGATE) }); }
     return out;
   },
-  risks: (g) => { const K = mine(g, 0, 'krishnadevaraya')[0]; const n = men(g).length + mine(g, 0).filter((u) => u.broke).length, least = g.task.town ? ATGATE : 14; return [K && alive('Emperor Krishnadevaraya', K), atLeast(n, least, n < least * 2)]; },
+  risks: (g) => { const K = mine(g, 0, 'krishnadevaraya')[0]; return K ? [alive('Emperor Krishnadevaraya', K)] : []; },
 
   truth: '<b>What happened at Raichur:</b> the guns broke the first line, and the men fled. The emperor had those who ran struck down by his own soldiers. Then he rode in himself, and the battle turned. More than sixteen thousand of his men died, says Nuniz, who did not count the dead of Bijapur; many drowned in the river, women and boys among them. At last he stopped it and said that people were dying who were not to blame. The fort fell twenty days later, after Portuguese shots had cleared the wall. The city was promised safety. There was robbery all the same, says Nuniz, and later some were punished.',
   ending(g) {

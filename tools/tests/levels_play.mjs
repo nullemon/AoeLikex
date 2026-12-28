@@ -86,7 +86,6 @@ export class Person extends AI {
       ['siegeyard', BUILDINGS.siegeyard && n('siegeyard') < 1 && vc >= 13 && soldiers >= 6 && t > (q.hand < 1 ? 1500 : 420)],
       ['age' + next, AGES[next] && t > q['age' + next] && g.readyToAdvance(0) && !g.advancing(0) && !['stone', 'iron'].some((r) => p.res[r] < AGES[next].cost[r] && this.lost(r))],
       ['barracks', q.hand >= 1 && p.res.wood > 500 && n('barracks') < (q.hand > 1 ? 3 : 2) && vc >= 16],
-      ['smithy', q.hand >= 1 && !BUILDINGS.smithy.unseen && n('smithy') < 1 && vc >= 14 && soldiers >= 6],
       ['lookout', q.scout && n('lookout') < 1 && t > 240 && vc >= 10],
       ['elephantpen', n('elephantpen') < 1 && vc >= 13 && t > (q.hand < 1 ? 1500 : 420) && p.age >= (BUILDINGS.elephantpen.age || 1)],
       ['tower', q.tower >= 2 && n('tower') < 2 && t > q.towerAt + 200],

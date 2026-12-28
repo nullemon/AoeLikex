@@ -2,13 +2,10 @@
 import { barred } from './kingdoms.js';
 import { UNITS, BUILDINGS, AGES, ageOf, takes, proper } from './data.js';
 import { wish, IMPROVEMENTS } from './improve.js';
-import { lead, wants } from './healing.js';
-import { merchants, pickets } from './trade.js';
 import { wishStudy, begin } from './vidya.js';
 import { Rampart } from './rampart.js';
 import { LOT, offOf } from './market.js';
 import { onWay } from './regions.js';
-import { clear, hold, watch } from './bridges.js';
 import { helm, raiseYard, wantsYard } from './dock.js';
 import { manner } from './rivals.js';
 import { sideOf } from './tidings.js';
@@ -18,8 +15,6 @@ import { wits, hopeless } from './wits.js';
 // rest: seconds between two waves (60 where nothing is said).
 // walls: from when it walls its town (from the second age on), and masons: how many villagers work on that. wonder: from when it thinks of a wonder, if it is strong.
 // gains: from when it buys improvements (js/improve.js), gainRest: seconds between two, gainMen: soldiers it wants to have first.
-// ramAt, careAt: from when it builds rams, and a House of Healing (Easy and Medium late, so that a newcomer meets them one after the other).
-// steps: from when it buys the later steps of the Weapon Smithy, stepRest: seconds after one of them (Easy and Medium take them slowly, or their matches become too hard).
 // learnAt: from when it builds the Vidyapitha (js/vidya.js), studies: how many studies it lets run at the same time. A study is paid out of what is left, like an improvement, so soldiers still come.
 // raid: how many horsemen go after villagers, and from when. nerve: a wave turns back when fewer than this part of it is left.
 // mercy: until then it lets a weak enemy live. A wave goes home when it has pulled down two buildings or been in the town for a minute and a half.
@@ -30,12 +25,12 @@ import { wits, hopeless } from './wits.js';
 // soft (Standard): the beginning of an open match, until `until`. It pays only the visits listed: from when, and with how many at least and at most. Such a troop goes home when half of it is lost,
 // or when it has done what a mild rival comes for (enough below). No riders hunt villagers yet, and no more than `army` soldiers are raised.
 const LEVELS = {
-  easy: { think: 2.2, villagers: 14, firstAttack: 810, wave: 4, waveGrow: 1, waveMax: 12, rest: 240, mercy: 1500, raid: 0, raidAt: 0, nerve: 0, spare: 2, age2: 960, age3: 1400, age4: 1900, walls: 0, masons: 0, menders: 1, wonder: 2400, gains: 1230, gainRest: 200, gainMen: 4, steps: 2400, stepRest: 500, ramAt: 2700, careAt: 2400, learnAt: 1320, studies: 1, late: 1800, last: 3600, waveLate: 15, moreHands: 14, people: 60 },
-  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700, gains: 480, gainRest: 80, richer: { waveGrow: 2, waveMax: 22, waveLate: 36 }, steps: 2100, stepRest: 400, ramAt: 1800, careAt: 1500, learnAt: 560, studies: 2, late: 1200, last: 1500, waveLate: 42, moreHands: 32, people: 100, pack: 19, wallMost: 45, soft: { until: 1110, army: 12, visits: [[560, 5, 7], [830, 8, 10]] } },
+  easy: { think: 2.2, villagers: 14, firstAttack: 810, wave: 4, waveGrow: 1, waveMax: 12, rest: 240, mercy: 1500, raid: 0, raidAt: 0, nerve: 0, spare: 2, age2: 960, age3: 1400, age4: 1900, walls: 0, masons: 0, menders: 1, wonder: 2400, gains: 1230, gainRest: 200, gainMen: 4, learnAt: 1320, studies: 1, late: 1800, last: 3600, waveLate: 15, moreHands: 14, people: 60 },
+  standard: { think: 1.2, villagers: 20, firstAttack: 400, wave: 11, waveGrow: 3, waveMax: 26, raid: 3, raidAt: 540, nerve: 0.35, spare: 14, age2: 600, age3: 860, age4: 1250, walls: 640, masons: 3, menders: 2, wonder: 1700, gains: 480, gainRest: 80, learnAt: 560, studies: 2, late: 1200, last: 1500, waveLate: 42, moreHands: 32, people: 100, pack: 19, wallMost: 45, soft: { until: 1110, army: 12, visits: [[560, 5, 7], [830, 8, 10]] } },
   hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500, gains: 330, gainRest: 45, learnAt: 420, studies: 4, late: 900, last: 1350, waveLate: 60, moreHands: 48, people: 160 },
 };
 // what an army is made of when nothing is known about the enemy
-const MIX = { ram: 0.3, scout: 0, spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45, longbowman: 0.9, javelin: 0.05, khandait: 1.3, pattabaz: 1.3, mahashila: 0.3, thrower: 0.3, rathamusala: 0.3, owncamelgun: 1 };
+const MIX = { scout: 0, spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45, longbowman: 0.9, khandait: 1.3, pattabaz: 1.3, mahashila: 0.3, thrower: 0.3, rathamusala: 0.3, owncamelgun: 1 };
 const KIN = { cav: 'rajput', inf: 'guardsman' }; // a kingdom's own soldier is liked as much as these are (js/rivals.js)
 const NEEDED = new Set(['house', 'farm', 'storehouse', 'town', 'barracks', 'market']); // what it still builds when it wants an end
 const RAISES = new Set(['range', 'stable']); // with a pack to gather it also builds these up again: men from one barracks come one by one
@@ -46,8 +41,7 @@ export class AI {
   constructor(game, owner) {
     this.g = game;
     this.owner = owner;
-    // with the smithy, rams, javelins and caravans every one of its soldiers is worth more: so fewer come at a time (richer)
-    this.cfg = LEVELS[game.difficulty] || LEVELS.standard; if (!game.mission && this.cfg.richer && !UNITS.ram.unseen) this.cfg = { ...this.cfg, ...this.cfg.richer }; if (game.rules) this.cfg = manner(this.cfg, LEVELS[game.difficulty] ? game.difficulty : 'standard', game.rules.ways[owner], game.rules.limit); // the character chosen in Single Player
+    this.cfg = LEVELS[game.difficulty] || LEVELS.standard; if (game.rules) this.cfg = manner(this.cfg, LEVELS[game.difficulty] ? game.difficulty : 'standard', game.rules.ways[owner], game.rules.limit); // the character chosen in Single Player
     this.t = 2;
     this.wave = this.cfg.wave;
     this.attackers = new Set();
@@ -85,14 +79,14 @@ export class AI {
     return this.tired ? Math.min(own, this.hall === 2 ? 8 : Math.max(14, own - (this.g.time - this.cfg.tire) / 20)) : own;
   }
   // everything needed to carry on after loading a saved game
-  // Everything it bears in mind is kept, whatever it is, so that nothing new is forgotten here: only the game itself, its level and the wall (which has a save of its own) are not.
   save() {
-    const o = {}; for (const [k, v] of Object.entries(this)) if (!['g', 'cfg', 'owner', 'walls'].includes(k)) o[k] = v instanceof Set ? [...v] : v;
-    return { ...o, walls: this.walls && this.walls.save() };
+    const o = {};
+    for (const k of ['t', 'wave', 'known', 'phase', 'phaseT', 'sent', 'lastAttack', 'lastRaid', 'rebalanceT', 'rebuffed', 'full', 'since', 'razed', 'nextGain', 'nextStudy', 'visits', 'small', 'warned', 'rode', 'nextMan', 'hall', 'herded', 'yields']) o[k] = this[k];
+    return { ...o, attackers: [...this.attackers], raiders: [...this.raiders], walls: this.walls && this.walls.save() };
   }
   restore({ walls, ...o }) {
     if (this.walls) this.walls.restore(walls);
-    Object.assign(this, o); this.attackers = new Set(o.attackers); this.raiders = new Set(o.raiders); if (o.posts) this.posts = new Set(o.posts); // posts: js/trade.js
+    Object.assign(this, o); this.attackers = new Set(o.attackers); this.raiders = new Set(o.raiders);
   }
 
   // Single Player: a kingdom that has clearly lost does not let itself be looked for, it gives up (never the player's own). First it says so, and a little later it is over.
@@ -114,7 +108,7 @@ export class AI {
     const mine = g.active.filter((e) => e.owner === me && !e.dead);
     const units = mine.filter((e) => e.kind === 'unit');
     const vills = units.filter((u) => u.type === 'villager');
-    const healers = units.filter((u) => u.def.heals), army = units.filter((u) => u.type !== 'villager' && !u.def.boat && !u.def.heals && !u.def.caravan); // its boats go their own way: js/dock.js
+    const army = units.filter((u) => u.type !== 'villager' && !u.def.boat); // its boats go their own way: js/dock.js
     const blds = mine.filter((e) => e.kind === 'building');
     const town = blds.find((b) => b.type === 'town' && b.built) || blds.find((b) => b.built && !b.def.passive);
     if (!town) return;
@@ -122,7 +116,6 @@ export class AI {
     const inside = blds.reduce((n, b) => n + (b.guests ? b.guests.filter((u) => u.type === 'villager').length : 0), 0); this.callOut(blds);
     const pending = blds.filter((b) => !b.built && (!b.def.passive || b.def.sacred)); // the rampart has its own crew
     this.look(mine);
-    if (!g.mission) for (const b of pending) if (b.lastHit !== undefined && g.time - b.lastHit < 3 && b.hp < b.maxHp * Math.max(0.1, b.progress) * 0.35 && !army.some((u) => Math.hypot(u.x - b.x, u.y - b.y) < 9)) g.cmdGiveUp(b); // a site that is about to fall and that nobody defends: at least what is not built yet comes back
 
     // --- one thing to save for at a time; soldiers are paid from what is left over
     const threat = this.threat(blds, vills);
@@ -147,27 +140,18 @@ export class AI {
     if (!threat && !this.tired) this.mend(blds, vills);
     if (!threat && !this.final && g.time > this.cfg.gains && g.time > (this.nextGain || 0) && army.length >= (this.cfg.gainMen || 6)) this.improve(blds, army, keep, p);
     if (!threat && !this.final && g.time > this.cfg.learnAt && g.time > (this.nextStudy || 0) && army.length >= 4) this.study(blds, keep, p, units);
-    if (!threat && !this.final && healers.length < wants(army.length)) this.above('arogya', 'vaidya', blds, keep, p);
-    if (!g.mission && !threat && army.length >= 10 && g.time > (this.cfg.ramAt || 0) && !army.some((u) => u.def.cls === 'gun' || u.def.cls === 'elephant')) this.above('siegeyard', 'ram', blds, keep, p); // somebody has to open the gates
-    if (!g.mission) { merchants(this, blds, units, keep, p, !!threat || this.final); pickets(this, army, !!threat); }
     this.train(blds, army, keep, p);
     if (!g.mission) helm(this, blds, army, goal && (goal.startsWith('age') || goal === 'wonder') ? price(goal) : {}, !!threat || ['house', 'town', 'barracks'].includes(goal));
 
     // --- defence: everyone at home responds to an attack on the base
     if (threat) {
       for (const u of army) {
-        if (this.attackers.has(u.id) || (u.def.walls && threat.kind !== 'building') || (threat.def.boat && !u.def.projectile)) continue; // nobody wades out to a boat
+        if (this.attackers.has(u.id) || (threat.def.boat && !u.def.projectile)) continue; // nobody wades out to a boat
         if (!u.order || u.order.t === 'move') { u.order = { t: 'attack', id: threat.id, auto: true }; u.path = null; }
       }
     }
     if (threat && this.cfg.nerve && this.attackers.size && !this.final) this.recall(army, threat);
     this.command(army, town);
-    if (healers.length) lead(this, healers, army, town);
-  }
-  // One Vaidya, and later a few more, for a larger army; and one ram.
-  above(house, type, blds, keep, p) {
-    const b = blds.find((e) => e.type === house && e.built); if (!b || b.queue.length || p.pop + UNITS[type].pop > p.popCap || !this.g.trains(b).includes(type)) return; // they come above the number of people it keeps, or a kingdom that is full would never have any
-    if (Object.entries(UNITS[type].cost).every(([r, c]) => p.res[r] - (keep[r] || 0) >= c + (r === 'food' ? 60 : 0))) this.g.cmdTrain(b, type);
   }
   // Its villagers fled into the hall and the towers (flee in js/game.js). They come out when no soldier has been near for a while, or at last to eat.
   callOut(blds) {
@@ -214,10 +198,10 @@ export class AI {
     if (!blds.some((b) => b.type === 'town') && !this.quietAt(town)) return null; // until then it lays no other stone either: else it would put up house after house in the middle of the fight
     const g = this.g, p = g.players[this.owner], t = g.time;
     const n = (k) => blds.filter((b) => b.type === k).length, busy = (k) => pending.some((b) => b.type === k), next = p.age + 1;
-    const open = (k) => !BUILDINGS[k] || !BUILDINGS[k].unseen && ageOf(BUILDINGS[k], g.mission) <= p.age, first = this.cfg.first && !open(this.cfg.first) ? null : this.cfg.first; // what belongs to a later age is passed over, so that it never waits for it
+    const open = (k) => !BUILDINGS[k] || ageOf(BUILDINGS[k], g.mission) <= p.age, first = this.cfg.first && !open(this.cfg.first) ? null : this.cfg.first; // what belongs to a later age is passed over, so that it never waits for it
     const want = [
       ['town', !blds.some((b) => b.type === 'town')],
-      ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < this.people + (n('arogya') || (n('siegeyard') && !UNITS.ram.unseen) || (n('market') && !BUILDINGS.sarai.unseen) ? 10 : 0)], // room for the physicians, a ram and caravans
+      ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < this.people],
       ['storehouse', n('storehouse') < 1 && vc >= 7],
       ['barracks', n('barracks') < 1 && vc >= 8],
       ['farm', n('farm') < (p.res.wood > 700 ? Math.min(this.pack ? 24 : 14, Math.floor(vc / 1.7)) : Math.min(9, Math.floor(vc / 2.5))) && t > 100 && (p.res.food < 90 || !g.findNode(town.x, town.y, 'food', 12, null))],
@@ -236,8 +220,6 @@ export class AI {
       ['elephantpen', n('elephantpen') < 1 && vc >= 13 && t > 420],
       ['siegeyard', !g.mission && n('siegeyard') < 1 && vc >= 13 && t > 420 && soldiers >= 4],
       ['barracks', n('barracks') < 2 && t > 660 && vc >= 16],
-      ['arogya', !g.mission && n('arogya') < 1 && vc >= 14 && soldiers >= 8 && t > (this.cfg.careAt || this.cfg.gains)],
-      ['smithy', !g.mission && n('smithy') < 1 && vc >= 14 && soldiers >= 6 && t > Math.max(430, this.cfg.gains)],
       ['tower', n('tower') < (this.cfg.towers || 3) && t > (this.cfg.towers > 3 ? 300 + 90 * n('tower') : 780)],
       ['lookout', !g.mission && n('lookout') < 2 && t > 700 && vc >= 14], // and one on the flank
       ['fort', !g.mission && !BUILDINGS.fort.unseen && n('fort') < 1 && t > 1000 && vc >= 20 && soldiers >= 8 && !(p.res.stone < 650 && this.lost('stone'))], // one, late, when the town can spare the stone
@@ -272,7 +254,6 @@ export class AI {
 
   // Soldiers in the proportions that answer what the enemy has been seen to field.
   train(blds, army, keep, p) {
-    if (blds.some((b) => b.popBlocked && b.queue[0] && (UNITS[b.queue[0].type]?.walls || UNITS[b.queue[0].type]?.heals || UNITS[b.queue[0].type]?.caravan))) return; // a ram, a caravan or a Vaidya is ready and waits for a free place: the next one is theirs
     // The elephant lord has grown up without elephants: from the Kila Age on two of them may come above the number of people it keeps, or a small kingdom that is full would never have any.
     const herd = !this.g.mission && this.cfg.first === 'elephantpen' && !this.tired && this.g.players[this.owner].age >= BUILDINGS.elephantpen.age && army.filter((u) => u.def.cls === 'elephant').length < 2 ? 2 * UNITS.elephant.pop : 0, only = herd && p.pop >= this.people; // only: nobody but them
     if (p.pop >= Math.min(p.popCap, this.people + herd) || army.length >= (this.soft ? this.soft.army + this.answers(0.7) : (this.target() ? this.waveMost : this.wave) + this.cfg.spare + (this.great && this.cfg.more || 0))) return;
@@ -282,11 +263,11 @@ export class AI {
     for (const id in this.known) { const c = UNITS[this.known[id]]?.cls; if (c in seen) { seen[c]++; all++; } }
     const part = (c) => (all ? seen[c] / all : 0) * Math.min(1, all / 5), mix = { ...MIX };
     mix.spearman += 2.4 * (part('cav') + part('chariot')) + 3 * part('elephant');
-    mix.javelin += 2.6 * part('archer'); mix.archer += 1.6 * part('inf'); mix.swordsman += 0.8 * part('inf'); mix.guardsman += 0.8 * part('inf'); mix.warelephant += 0.4 * part('inf'); mix.horseman += 2.2 * part('archer'); mix.elephant += 0.4 * part('inf'); mix.rajput += 1.8 * part('archer'); mix.cholaguard += 2.2 * (part('cav') + part('chariot')) + 2.6 * part('elephant');
+    mix.archer += 1.6 * part('inf'); mix.swordsman += 0.8 * part('inf'); mix.guardsman += 0.8 * part('inf'); mix.warelephant += 0.4 * part('inf'); mix.horseman += 2.2 * part('archer'); mix.elephant += 0.4 * part('inf'); mix.rajput += 1.8 * part('archer'); mix.cholaguard += 2.2 * (part('cav') + part('chariot')) + 2.6 * part('elephant');
     const have = {}; let total = 1;
     for (const u of army) { have[u.type] = (have[u.type] || 0) + 1; total++; }
     for (const b of blds) for (const q of b.queue) if (mix[q.type]) { have[q.type] = (have[q.type] || 0) + 1; total++; }
-    const makers = blds.filter((b) => b.built && b.def.trains && b.type !== 'town' && !b.def.wharf && !b.def.cares), can = new Set(makers.flatMap((b) => g.trains(b)).filter((k) => UNITS[k].atk && UNITS[k].cls !== 'villager'));
+    const makers = blds.filter((b) => b.built && b.def.trains && b.type !== 'town' && !b.def.wharf), can = new Set(makers.flatMap((b) => g.trains(b)).filter((k) => UNITS[k].atk && UNITS[k].cls !== 'villager'));
     for (const k of can) if (mix[k] === undefined) mix[k] = this.worth(k, part); // a kind this list does not know yet
     // What a character is known for comes first (kin in js/rivals.js: so many of them): it keeps room for them until they can be trained, and then trains nobody else as long as a handful guards the town.
     const loved = this.cfg.kin && !g.mission ? [...can].filter((k) => this.cfg.likes[k] > 2) : null, ours = loved && army.filter((u) => this.cfg.likes[u.type] > 2).length + blds.reduce((q, b) => q + b.queue.filter((x) => this.cfg.likes[x.type] > 2).length, 0);
@@ -318,8 +299,8 @@ export class AI {
 
   // One improvement at a time, out of what is left after the next building or age and a few soldiers.
   improve(blds, army, keep, p) {
-    const spare = (r) => p.res[r] - 0.6 * (keep[r] || 0) - (r === 'food' ? 120 : 60), w = wish(this.g, blds, army, spare, this.g.time > (this.cfg.steps || 0));
-    if (w && !this.g.cmdTrain(w.b, w.k)) this.nextGain = this.g.time + (IMPROVEMENTS[w.k].gives && this.cfg.stepRest || this.cfg.gainRest);
+    const spare = (r) => p.res[r] - 0.6 * (keep[r] || 0) - (r === 'food' ? 120 : 60), w = wish(this.g, blds, army, spare);
+    if (w && !this.g.cmdTrain(w.b, w.k)) this.nextGain = this.g.time + this.cfg.gainRest;
   }
   // The studies of the Vidyapitha have a turn of their own, half as long: they run side by side, and what pays early is taken first (wishStudy in js/vidya.js).
   study(blds, keep, p, units) {
@@ -358,14 +339,14 @@ export class AI {
     return null;
   }
 
-  power(list) { let s = 0; for (const u of list) s += Math.sqrt(u.hp * u.def.atk) * (u.def.walls ? 0.2 : 1) * (u.def.cls === 'villager' ? 0.3 : 1); return s; }
+  power(list) { let s = 0; for (const u of list) s += Math.sqrt(u.hp * u.def.atk) * (u.def.cls === 'villager' ? 0.3 : 1); return s; }
 
   // Waves, raids and the army at home.
   command(army, town) {
     const g = this.g, cfg = this.cfg, me = this.owner, s = g.map.starts[me], o = g.map.starts[this.foe];
     for (const set of [this.attackers, this.raiders]) for (const id of set) { const u = g.byId.get(id); if (!u || u.dead) set.delete(id); }
-    const home = army.filter((u) => !this.attackers.has(u.id) && !this.raiders.has(u.id) && !this.posts?.has(u.id));
-    const toward = (part) => clear(g.map, (k) => (g.map.land.way ? onWay(g.map.land, me, k, this.foe) : { x: s.x + (o.x - s.x) * k, y: s.y + (o.y - s.y) * k }), part); // never on a bridge or right before it
+    const home = army.filter((u) => !this.attackers.has(u.id) && !this.raiders.has(u.id));
+    const toward = (k) => (g.map.land.way ? onWay(g.map.land, me, k, this.foe) : { x: s.x + (o.x - s.x) * k, y: s.y + (o.y - s.y) * k });
 
     // a few stragglers do not hold up the next wave, and an enemy without soldiers is not given time to recover
     const mild = g.time < (cfg.mercy || 0) && !this.target() && !this.weak, final = this.final;
@@ -385,7 +366,7 @@ export class AI {
     if (this.attackers.size < Math.max(1, this.sent * 0.35) && (g.time > cfg.firstAttack || mark) && home.length >= need && g.time - this.lastAttack > (late ? 25 : cfg.rest || 60)) {
       if (herd) this.herded = true; this.lastAttack = g.time; this.phase = 'gather'; this.phaseT = g.time; this.sent = home.length; this.attackers.clear();
       if (!cfg.shy || g.active.filter((e) => e.owner === this.foe && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.boat).length >= cfg.shy) this.wave = Math.min(this.waveMost, this.wave + cfg.waveGrow); // shy: js/rivals.js
-      const stay = visit ? Math.max(0, home.length - visit[2] - this.answers(0.2)) : final ? 0 : cfg.mercy && !mark ? home.length - need : mark || !cfg.nerve ? 0 : Math.max(0, Math.min(6, home.length - need)), kin = (u) => (u.def.walls ? -1 : cfg.kin && cfg.likes[u.type] > 2 ? 0 : 1), go = [...home].sort((a, b) => kin(a) - kin(b) || a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
+      const stay = visit ? Math.max(0, home.length - visit[2] - this.answers(0.2)) : final ? 0 : cfg.mercy && !mark ? home.length - need : mark || !cfg.nerve ? 0 : Math.max(0, Math.min(6, home.length - need)), kin = (u) => (cfg.kin && cfg.likes[u.type] > 2 ? 0 : 1), go = [...home].sort((a, b) => kin(a) - kin(b) || a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
       this.sent = go.length; this.since = 0; this.razed = g.stats[me].razed; // since: when the first of them reached the town
       if (g.rules && this.foe0 && (visit || !this.warned)) { this.warned = true; g.events.push({ type: 'say', text: proper(`Soldiers of ${g.players[me].realm} are on the march to your town${sideOf(g, s.x, s.y) ? ` from the ${sideOf(g, s.x, s.y)}` : ''}. Keep spearmen near the hall.`), bad: true }); } // nobody is surprised at the first knock
       if (visit) this.visits = (this.visits || 0) + 1;
@@ -431,10 +412,9 @@ export class AI {
       }
     }
 
-    if (hold(this, home)) return; // the enemy is at a bridge near the town: js/bridges.js
     if (!this.attackers.size) { // gather the home army in front of the base
       const d = Math.hypot(o.x - s.x, o.y - s.y), at = own ? { x: own.x + Math.sign(o.x - s.x) * 5, y: own.y + Math.sign(o.y - s.y) * 5 } : this.yard ? { x: s.x + (this.yard.x - s.x) * 0.5, y: s.y + (this.yard.y - s.y) * 0.5 } : toward(7 / d); // on the square, near its villagers: at the far end of the drill ground they came too late
-      const stray = army.filter((u) => !this.raiders.has(u.id) && !this.posts?.has(u.id) && !u.order && Math.hypot(u.x - at.x, u.y - at.y) > 5 + Math.sqrt(army.length) * 1.3);
+      const stray = army.filter((u) => !this.raiders.has(u.id) && !u.order && Math.hypot(u.x - at.x, u.y - at.y) > 5 + Math.sqrt(army.length) * 1.3);
       if (stray.length) g.cmdMove(stray, at.x, at.y, true);
     }
   }
@@ -589,7 +569,7 @@ export class AI {
   }
   // Where a watchtower stands: at the edge of the town, the first towards the enemy, the second on the flank.
   outlook(town) {
-    const g = this.g, s = town, o = g.map.starts[this.foe], second = g.active.some((e) => e.owner === this.owner && e.type === 'lookout' && !e.dead), at = watch(this); if (at) return at; // where a bridge leads to its town
+    const g = this.g, s = town, o = g.map.starts[this.foe], second = g.active.some((e) => e.owner === this.owner && e.type === 'lookout' && !e.dead);
     const a = Math.atan2(o.y - s.y, o.x - s.x) + (second ? (this.owner ? 1.7 : -1.7) : 0), far = this.yard ? 19 : 15;
     for (const r of [far, far - 3, far + 3, far - 6]) for (const turn of r < far - 3 ? [0] : [0, 0.45, -0.45]) { const at = this.site('lookout', s.x + Math.cos(a + turn) * r, s.y + Math.sin(a + turn) * r, 0, 3, false); if (at) return at; }
     return null;

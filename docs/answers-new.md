@@ -46,3 +46,34 @@ For all of them: heavy squared beams of dark teak with chamfered edges, iron ban
 The Siege Yard (561 wide) must still look able to hold them. We change the room they need, their place in a row and the way through gates in the rules ourselves.
 
 First, as always, one picture for each: `new/<name>/look.jpg`, new beside old, an elephant and a swordsman beside them, enlarged and at true size, standing / winding or loading / the moment of the shot. I answer here, then all states.
+
+## 29 December 2026, later: Stone Thrower YES. Vaidya, javelin thrower, caravan and smithy taken
+
+- **stonethrower**: superb, exactly this. Draw all states now, with one small change: the beams look a little like round pipes; give the great legs and the frame flat faces and clear edges (squared timber), the arm may stay round. Weight, crew, colour, winch, elephants' heads, size: keep everything.
+- **mahashila, rathamusala, siegegun, ram**: as large and as rich as this one, with the same parts and the same men (`tools/blender/siege.py`). One look for each, then go on with the states at once if it is as good as the Stone Thrower. Do not wait for my answer.
+- **vaidya, javelin, caravan, smithy**: taken as they are. Thank you: they are very good.
+- When all this is done: the pieces of the bridge, as soon as the second account has written `docs/buildings/bridge.md`.
+
+## 29 December 2026: House of Healing and bamboo fence YES. Next for "City market": the colours of the sides on the buildings
+
+`arogya` and `fence` are taken as they are, the House of Healing is lovely. When the rest house is finished:
+
+The owner wants to see at once whose building it is, "clearer team colours on roofs, cloths". Today soldiers show about 10 % of their colour, but most buildings only 1 to 4 % (siegeyard 1.3, mill 1.5, house_a3 1.9, storehouse_a3 1.2, wonder 2.1, vidya 3.0). Colouring the finished pictures afterwards was tried and looks dirty. So:
+
+**Render only the cloths, as a layer of their own.** The finished pictures of the buildings stay exactly as they are and nothing else is rendered again. Open the model of the building, add the cloths, make everything else a holdout (it hides, but is not seen), and render with the same camera, light, `pixel`, and the same place in the picture. Also the shadow that a cloth throws on the roof, soft, as part of the layer.
+
+- For: town, house, house2, house3, storehouse, mill, market (little), barracks, range, stable, elephantpen, siegeyard, sabha, vidya, dock, lookout, gate_x, gate_y (and open), smithy, arogya; ages 2, 3 and 4, and age 1 where the model allows it. Not: tower (9 % already), walls, sarai (belongs to nobody), the Great Stupa (`wonder`: a holy place, only small flags on the way round it).
+- What, in the magenta of the mask, with a golden border and real folds, different for each kind so that a town does not look sewn from one piece: a long cloth over the ridge that hangs down on the side towards us; a deep awning over the door or the yard; a row of long banners between the pillars; a garland of small pennants from corner to corner; on the hall and the Royal Hall the richest of all. On age 1 only simple woven cloth.
+- The aim: 9 to 12 % of the visible building in the colour, seen even when the game is far away, and still a beautiful Indian building and not a tent. Nothing covers what tells the building's trade (the anvil, the wheel, the horses).
+- Three pictures for each: whole; torn (for damaged buildings, holes and hanging threads); wet, if your way of making wet pictures makes it easily.
+- `new/cloths/<name of the building>.png` with `entries.json` (same `w`, `h`, `ax`, `ay`, `pixel` as the building in `manifest.json`). First `new/cloths/look.jpg`: house_a3, barracks_a3, stable_a3, siegeyard_a4, town_a4, each once as it is and once with its cloths, in red and in blue, beside each other and once at half size. If you find it clearly better and still noble, go on without waiting for me.
+
+## 29 December 2026, later: ALL siege machines YES, the rest house YES
+
+`mahashila`, `rathamusala` (keep your height, you are right), `siegegun`, `ram` and `sarai`: taken. They are magnificent. Go on with all states and sheets at once, no further question.
+One change only, at the **siege gun**: the smoke is a heap of hard white balls. Make it soft and torn, grey and yellowish near the muzzle, thinning out, or leave the smoke out of the sheet and keep only the flame of the first two pictures: the game draws its own soft smoke for the cannon (compare `cannon.png` in a match). The second is quicker and safe.
+Then, in this order: the cloths in the colours of the sides (above), the bridge (`docs/buildings/bridge.md` on branch `claude/vigilant-bell-0fwbxz`, 24 pictures), the 11 button pictures of the smithy's later steps (list in `docs/next-work-8-rules.md` on the same branch).
+
+## 30 December 2026: Stone Thrower taken with all its movements
+
+Superb, all of it. Its memory is all right for one machine, but five such machines in one battle are too much for a weak computer. For the others (`mahashila`, `rathamusala`, `siegegun`, `ram`): `wind` with 8 pictures instead of 12, `walk` 8, `attack` 8, and cut the shadow of the raised arm or the flame where it runs far out over the ground, so that no single picture is much wider than the machine itself. Pack the Stone Thrower's `wind` again with 8 in the same way when there is time; nothing has to be drawn anew.

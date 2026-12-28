@@ -14,7 +14,7 @@ export const BEASTS = {
   sheep_a: { ...sheep, name: 'Sheep', sheet: 'sheep_a' },
   sheep_b: { ...sheep, name: 'Horned Sheep', sheet: 'sheep_b' },
 };
-export const BOW = { projectile: 'arrow', atk: 5 }; const SHOT = 4.4, EVERY = 2.1; // the villager's hunting bow: how far, and how many seconds between two arrows
+const BOW = { projectile: 'arrow', atk: 5 }, SHOT = 4.4, EVERY = 2.1; // the villager's hunting bow: how far, and how many seconds between two arrows
 const EASE = 3.4, AMBLE = 1.15; // below AMBLE it walks, above it runs
 const FRESH = 8, SPOIL = 0.3; // a body keeps for this long, then loses so much food a second
 const FIND = 3.4, HOME = 7.5; // how near one must come to find a sheep; how near its hall it is content to stay

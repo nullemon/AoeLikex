@@ -20,9 +20,9 @@ if (mode === 'rival') {
 
 // ---- who belongs to which age
 const WANT = {
-  1: ['house', 'farm', 'mill', 'storehouse', 'dock', 'lookout', 'barracks', 'range', 'stable', 'town', 'fence', 'fence_gate_x', 'spearman', 'archer', 'javelin', 'scout', 'chariot'],
-  2: ['ram', 'market', 'tower', 'wall', 'gate_x', 'gate_y', 'vidya', 'siegeyard', 'smithy', 'swordsman', 'horseman', 'longbowman', 'mahashila', 'rathamusala', 'thrower'],
-  3: ['fort', 'arogya', 'vaidya', 'elephantpen', 'elephant', 'guardsman', 'rajput', 'cholaguard', 'khandait', 'wonder'],
+  1: ['house', 'farm', 'mill', 'storehouse', 'dock', 'lookout', 'barracks', 'range', 'stable', 'town', 'spearman', 'archer', 'scout', 'chariot'],
+  2: ['market', 'tower', 'wall', 'gate_x', 'gate_y', 'vidya', 'siegeyard', 'swordsman', 'horseman', 'longbowman', 'mahashila', 'rathamusala', 'thrower'],
+  3: ['elephantpen', 'elephant', 'guardsman', 'rajput', 'cholaguard', 'khandait', 'wonder'],
   4: ['warelephant', 'matchlockman', 'pattabaz', 'savar', 'cannon', 'malik', 'ownmavala', 'ownmaratha', 'ownafghan', 'ownmalwa', 'owngujarat', 'ownmewati', 'owncamelgun'],
 }, STUDY = { 2: 'physician drums ghati reach1 ranks horsecare scouts measures geometry calendar', 3: 'reach2 surgeons elephantcare siege fort roads', 4: 'herbs volley muster slits mail founding' };
 for (const n in WANT) for (const k of WANT[n]) { const d = BUILDINGS[k] || UNITS[k]; if (!d) { console.log('     there is no', k); continue; } if (ageOf(d) !== +n) ok(`${k} belongs to age ${n}`, false, 'it is ' + ageOf(d)); }
@@ -32,18 +32,17 @@ ok('every age opens something', [2, 3, 4].every((n) => BUILD_MENU.some((k) => ag
 for (const [n, d] of Object.entries(AGES)) if (d.desc) { const says = d.desc.split('New: ')[1]; for (const k of Object.keys(UNITS).filter((q) => says.replace(/\.$/, '').split(', ').includes(UNITS[q].name) && !UNITS[q].hero && Object.values(BUILDINGS).some((b) => (b.trains || []).includes(q)))) ok(`the text of the ${d.name} speaks true of ${UNITS[k].name}`, ageOf(UNITS[k]) === +n); }
 
 // ---- an open match, age by age
-BUILDINGS.fort.unseen = false; // as in the game, once its pictures are there (js/sprites.js)
 const start = (age) => { const g = new Game({ seed: 5, size: 161, difficulty: 'standard', age }); g.revealAll?.(); return g; }, rich = (g) => { for (const r in g.players[0].res) g.players[0].res[r] = 90000; }, HOUSES = ['barracks', 'range', 'stable', 'elephantpen', 'siegeyard'];
 const spot = (g, type) => { const s = g.map.starts[0]; for (let r = 6; r < 60; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && g.canPlace(0, type, Math.round(s.x) + i, Math.round(s.y) + j)) return [Math.round(s.x) + i, Math.round(s.y) + j]; };
 const build = (g, type) => { const at = spot(g, type); return g.placeBuilding(0, type, ...(at || [9, 9])); };
 for (const age of [1, 2, 3, 4]) {
   const g = start(age); rich(g); g.players[0].popCap = 200; const wrong = [];
-  for (const k of [...BUILD_MENU].reverse()) { if (['malik', 'dock', 'vidya', 'town'].includes(k)) continue; const r = build(g, k), shut = typeof r === 'string'; if (shut !== (ageOf(BUILDINGS[k]) > age) || (shut && !/^Needs the /.test(r))) wrong.push(k + ': ' + (shut ? r : 'built')); }
+  for (const k of [...BUILD_MENU].reverse()) { if (['malik', 'dock', 'vidya', 'town'].includes(k)) continue; const r = build(g, k), shut = typeof r === 'string'; if (shut !== (ageOf(BUILDINGS[k]) > age) || (shut && !/^Opens in the /.test(r))) wrong.push(k + ': ' + (shut ? r : 'built')); }
   ok(`who begins in the ${AGES[age].name} may build all up to it and nothing later`, !wrong.length, wrong.join('; '));
-  for (const h of HOUSES) { const b = g.addBuilding(h, 0, ...spot(g, h), true), can = g.trains(b), shut = g.shut(b), all = b.def.trains.filter((t) => !UNITS[t].own && !(UNITS[t].until < age)); if (can.length + shut.length !== all.length || can.some((t) => shut.includes(t))) ok(`${h}: open and shut are the whole list`, false, can + ' | ' + shut); for (const t of shut) if (!/^Needs the /.test(g.cmdTrain(b, t))) ok(`${t} is refused`, false); }
+  for (const h of HOUSES) { const b = g.addBuilding(h, 0, ...spot(g, h), true), can = g.trains(b), shut = g.shut(b), all = b.def.trains.filter((t) => !UNITS[t].own && !(UNITS[t].until < age)); if (can.length + shut.length !== all.length || can.some((t) => shut.includes(t))) ok(`${h}: open and shut are the whole list`, false, can + ' | ' + shut); for (const t of shut) if (!/^Opens in the /.test(g.cmdTrain(b, t))) ok(`${t} is refused`, false); }
 }
 { const g = start(1); rich(g); g.addBuilding('barracks', 0, ...spot(g, 'barracks'), true); ok('a barracks alone does not bring the Nagar Age', !g.readyToAdvance(0)); g.addBuilding('range', 0, ...spot(g, 'range'), true); ok('with an archery yard it does', g.readyToAdvance(0) && !g.cmdTrain(g.ents.find((e) => e.type === 'town' && e.owner === 0), 'age2')); }
-{ const g = start(1); rich(g); const b = g.addBuilding('elephantpen', 0, ...spot(g, 'elephantpen'), true); b.queue.push({ type: 'elephant', t: 0 }); g.players[0].popCap = 60; for (let t = 0; t < 60 * 30; t++) g.tick(1 / 30); ok('an older save finishes the elephant it had begun', g.ents.some((e) => e.type === 'elephant' && e.owner === 0)); const w = g.addBuilding('wall', 0, ...spot(g, 'wall'), true); ok('and keeps walls that stand', !w.dead); ok('improvements of the next age are named for the menu', offers(g, g.addBuilding('smithy', 0, ...spot(g, 'smithy'), true), true).includes('wootz')); }
+{ const g = start(1); rich(g); const b = g.addBuilding('elephantpen', 0, ...spot(g, 'elephantpen'), true); b.queue.push({ type: 'elephant', t: 0 }); g.players[0].popCap = 60; for (let t = 0; t < 60 * 30; t++) g.tick(1 / 30); ok('an older save finishes the elephant it had begun', g.ents.some((e) => e.type === 'elephant' && e.owner === 0)); const w = g.addBuilding('wall', 0, ...spot(g, 'wall'), true); ok('and keeps walls that stand', !w.dead); ok('improvements of the next age are named for the menu', offers(g, g.addBuilding('barracks', 0, ...spot(g, 'barracks'), true), true).includes('wootz')); }
 
 // ---- the battles: as before the ages were set in order
 for (const [id, trains] of [['hydaspes', { elephantpen: 'elephant', barracks: 'spearman,swordsman', stable: 'scout,horseman,chariot' }], ['kalinga', { elephantpen: 'elephant,warelephant', barracks: 'spearman,swordsman,guardsman', stable: 'scout,horseman,chariot' }]]) {

@@ -68,7 +68,7 @@ export const forestkings = {
       T.shield = !T.last || g.time < T.last + 20 || way || his.length > T.his * LEFT[g.difficulty];
       old.behind = T.shield && !!T.last && old.hp <= old.maxHp * 0.51; if (T.shield && (old.fled || old.hp < old.maxHp * 0.5)) { old.fled = false; old.hp = old.maxHp * 0.5; if (!T.last) { T.last = g.time; const from = KINGS[GREAT].at, more = [...ranks(g, 'spearman', 1, from.x - 4, from.y - 6, many(g, g.difficulty === 'hard' ? 9 : 7), 5), ...ranks(g, 'archer', 1, from.x + 4, from.y - 6, many(g, g.difficulty === 'hard' ? 6 : 5), 5)]; tough(more, 1.2); for (const u of station(more)) u.k = GREAT; say(g, 'The guard closes around the great king, and the last men of the valley come down from the hills. Beat them first!', true); ping(g, from); } }
     }
-    if (T.said > 1) KINGS.forEach((q, k) => { if (k !== GREAT && T.k[k] === 0 && !T.drums && !(T.stood ||= {})[k] && near(g, 0, q.path, 4.5).length > 5) { T.stood[k] = 1; say(g, `Nobody has seen us yet. Now into the village: right-click on the ${q.name} himself.`, false, q.at); ping(g, q.at); } });
+    if (T.said > 1) KINGS.forEach((q, k) => { if (k !== GREAT && T.k[k] === 0 && !T.drums && !(T.stood ||= {})[k] && near(g, 0, q.path, 4.5).length > 5) { T.stood[k] = 1; say(g, `Nobody has seen us yet. Now into the village: right click on the ${q.name} himself.`, false, q.at); ping(g, q.at); } });
     KINGS.forEach((q, k) => { // 0 at home, 1 fights, 2 yours, 3 has gone to the great king
       const lord = mine(g, 1).find((u) => u.lord && u.k === k), folk = foes.filter((u) => u.k === k && !u.lord); if (!lord) return;
       const few = k !== GREAT && folk.length < T.first[k] * SPARE[g.difficulty], tired = few && g.difficulty !== 'hard';
@@ -95,7 +95,7 @@ export const forestkings = {
   tasks(g) {
     const T = g.task, out = [], won = T.k.filter((s) => s === 2).length;
     out.push({ text: `Grain on the carts: ${clock(T.grain)}`, bad: T.grain < 60 }); if (T.k[GREAT] === 0) out.push(`Win as many forest kings as you can: ${won} of 4${T.k.some((s) => s === 3) ? `, ${T.k.filter((s) => s === 3).length} lost` : ''}. Each brings men and grain`);
-    KINGS.forEach((q, k) => { if (T.k[k] !== 1) return; const lord = mine(g, 1).find((u) => u.lord && u.k === k), n = count(g, k); out.push(k === GREAT ? (T.shield ? `Beat the men of the ${q.name}, then wound him: ${n} left` : `Wound the ${q.name}${health(lord)}: he decides the battle`) : `Wound the ${q.name}${health(lord)}: right-click on him. His ${n} men will then join us`); });
+    KINGS.forEach((q, k) => { if (T.k[k] !== 1) return; const lord = mine(g, 1).find((u) => u.lord && u.k === k), n = count(g, k); out.push(k === GREAT ? (T.shield ? `Beat the men of the ${q.name}, then wound him: ${n} left` : `Wound the ${q.name}${health(lord)}: he decides the battle`) : `Wound the ${q.name}${health(lord)}: right click on him. His ${n} men will then join us`); });
     if (T.k[GREAT] === 0) out.push('When the army is strong: beat the great king, the King of the Long Valley');
     out.push(`Keep Samrat Samudragupta safe${health(mine(g, 0, 'samudragupta')[0])}`); return out;
   },
