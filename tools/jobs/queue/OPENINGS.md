@@ -36,3 +36,7 @@ Ancient and medieval India as it was; dress, arms and buildings checked against 
 - **All six: no camera shake and nothing that trembles or flickers.** Grass, cloth and water move slowly and smoothly.
 - **6, the film (seen 21:19 on the laptop's clock):** the camera is calm enough already (under one pixel of jolt, measured), a slow sway may stay. Do not draw it again. The same for 4 (the arrow): do not draw it again unless the owner asks. Only opening 5 has to be drawn anew. Then stop and wait for the owner's choice.
 - **The end of every opening:** the owner chose our signature tune, "the horns" (`tools/music/signature.py`, number 1); its last great note falls on the big moment and the title appears there. That is added here, not on the laptop.
+
+## THE OWNER HAS CHOSEN (28 December, 13:30 UTC): only number 6, the city gate, and number 3, the night of lamps, go on
+- **Openings 1, 2, 4 and 5: stop, also the new drawing of 5.** Keep all files.
+- Number 3 is made in the cloud. **Number 6 gets finer details**: wait for the list `tools/film/openings/CITY.md`, it comes next.
