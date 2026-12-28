@@ -19,7 +19,7 @@ from opening_people import Man, lin3
 import gate6 as G6
 V3 = lambda x, y, z: np.array((x, y, z), float); R = math.radians
 FPS, N = 24, 156
-SUN6 = (20., 16.)
+SUN6 = (0., 4.4)          # it rises exactly behind the great arch and the line between the leaves
 WIDE, TALL, DEEP = G6.WIDE, G6.TALL, G6.DEEP          # half the way through the gate, its height, its depth
 LEAN = os.environ.get('LEAN', '')
 TIMBER, WALLS, ROOFS = ('#5d3f28', '#6b4a30', '#4d3524', '#735238', '#5a4632'), ('#c9a77c', '#b98f63', '#d3b990', '#a97b55', '#c4956c', '#dcc8a6'), ('#8a6a42', '#97764c', '#7d5c3a', '#9a5a3c', '#8c4f36', '#a1815a')
@@ -72,7 +72,7 @@ def materials():
     n = Mat('dark6'); n.set(Base_Color='#120c08', Roughness=1.); dark = n.m
     n = Mat('iron6'); g = n.attr('g'); a = n.noise(g, 14., 5, .65); n.set(Base_Color=n.mix(n.map(a, .42, .62), '#2a2724', '#5e3a22'), Roughness=n.map(a, .35, .65, .38, .8), Metallic=n.map(a, .45, .65, .9, .25), Normal=n.bump(a, .006)); iron = n.m
     n = Mat('awning6'); c, g = n.col('c'), n.attr('g'); n.set(Base_Color=n.v('SCALE', c, n.map(n.noise(g, 3., 4), .3, .7, .7, 1.15)), Roughness=.9); tr = n.node('BsdfTranslucent', c); q = n.N.new('ShaderNodeMixShader'); q.inputs[0].default_value = .5; n.L.new(n.b.outputs[0], q.inputs[1]); n.L.new(tr, q.inputs[2]); n.L.new(q.outputs[0], n.o.inputs[0])
-    return [timber, plaster, roof, clay, dark, iron, n.m, G6.stone(), G6.bronze(), G6.teak()]
+    return [timber, plaster, roof, clay, dark, iron, n.m, G6.stone(), G6.bronze(), G6.teak(), G6.fine_stone()]
 
 
 # ------------------------------------------------------------------ the gate
@@ -258,24 +258,25 @@ def air():
 def draw(frames):
     import bpy, tempfile
     from mathutils import Matrix
-    t0 = time.time(); s, cam = scene(sun=SUN6, exposure=float(os.environ.get('EXPOSURE', -.55)), clouds=.7, cloudseed=5., power=float(os.environ.get('POWER', 46.))); c = s.cycles; c.max_bounces, c.diffuse_bounces, c.transparent_max_bounces = 5, 3, 10
+    t0 = time.time(); s, cam = scene(sun=SUN6, exposure=float(os.environ.get('EXPOSURE', .05)), clouds=.7, cloudseed=5., power=float(os.environ.get('POWER', 46.))); c = s.cycles; c.max_bounces, c.diffuse_bounces, c.transparent_max_bounces = 5, 3, 10
     if hasattr(c, 'volume_biased'): c.volume_biased = True
     s.view_settings.look = 'AgX - High Contrast'; s.view_settings.white_balance_temperature = float(os.environ.get('WARM', 8000)); cam.data.lens = 24; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; s.render.motion_blur_shutter = float(os.environ.get('SHUT', .2))
     import opening_mist as MI
     MI.card(s)
     l = bpy.data.lights.new('blade', 'SPOT'); blade = float(os.environ.get('BLADE', 260000)); l.color = (1., .74, .42); l.spot_size = R(62); l.spot_blend = .5; l.shadow_soft_size = .25; o = bpy.data.objects.new('blade', l); s.collection.objects.link(o); o.matrix_world = Matrix(look((26., 1.6, 11.5), (-4., -.2, 1.)).tolist()); o.visible_camera = False          # the morning sun once more, only for the gate: it cuts through the gap and the cracks into the dust
     def sheet(name, at_, to_, size, power, col): q = bpy.data.lights.new(name, 'AREA'); q.energy, q.color, q.size = power, col, size; o = bpy.data.objects.new(name, q); s.collection.objects.link(o); o.matrix_world = Matrix(look(at_, to_).tolist()); o.visible_camera = False; return q
-    side = float(os.environ.get('SIDE', 2800)); sheet('skyleft', (-13., 15., 13.), (0., -1.5, 4.5), 7., side, (.86, .93, 1.))          # the open sky at one side of the gate, so that the carving gets its shadows
+    side = float(os.environ.get('SIDE', 700)); sheet('skyleft', (-15., 13., 15.), (0., -1.5, 4.5), 9., side, (.62, .78, 1.))
+    q = bpy.data.lights.new('rake', 'SPOT'); q.energy, q.color, q.spot_size, q.spot_blend, q.shadow_soft_size = float(os.environ.get('RAKE', 9000)), (1., .62, .30), R(70), .6, .35; o = bpy.data.objects.new('rake', q); s.collection.objects.link(o); o.matrix_world = Matrix(look((-4.6, 11.5, 7.5), (-.3, -1., 3.6)).tolist()); o.visible_camera = False          # the first warm light, low along the wall          # the open sky at one side of the gate, so that the carving gets its shadows
     mats = materials(); M = LA.stuffs(); leaves = gatehouse(mats); earth(); G6.ground(); town(mats); market(mats); print('town', round(time.time() - t0, 1), flush=True); each = []
     if os.environ.get('PEOPLE'): each += people(M); print('people', round(time.time() - t0, 1), flush=True)
     if os.environ.get('PEOPLE'): each += bulls(M); print('elephants', round(time.time() - t0, 1), flush=True)
     F = flags(mats) if 'flags' not in LEAN else []; print('flags', round(time.time() - t0, 1), flush=True)
-    LA.haze(SUN6, far=2600., low=700., deep=14., strength=.30, clear=30.); 'air' in LEAN or air(); d = os.path.join(os.path.abspath(ARG[1]), os.environ.get('NAME', 'gate6')); os.makedirs(d, exist_ok=True)
+    LA.haze(SUN6, far=2600., low=3300., deep=14., strength=.30, clear=210.); 'air' in LEAN or air(); d = os.path.join(os.path.abspath(ARG[1]), os.environ.get('NAME', 'gate6')); os.makedirs(d, exist_ok=True)
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
         if os.path.exists(p): continue
         t1 = time.time(); t = f / FPS; l.energy = blade * (1 - ease(t, .5, 2.7)) + 1.; [e.to(f) for e in each]; [m.to(np.asarray(q.rec[f]).reshape(-1, 3), np.asarray(q.rec[f + 1]).reshape(-1, 3)) for m, q in F]; [rail(o, (turn(sy, angle(t)), turn(sy, angle(t + 1 / FPS)))) for sy, o in leaves]
-        a, b = eye(t), eye(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = max(11.4 + 14 * ease(t, .6, 2.6), 3.); s.view_settings.exposure = float(os.environ.get('EXPOSURE', -.55)) + .15 * (1 - ease(t, .5, 3.4)) + .55 * ease(t, 1.6, 2.9) * (1 - ease(t, 3.4, 5.)) - .15 * ease(t, 3.8, 6.); s.frame_set(1); c.seed = 7; t2 = time.time(); s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, 'set', round(t2 - t1, 1), 'all', round(time.time() - t1, 1), 's', flush=True)
+        a, b = eye(t), eye(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = max(11.4 + 14 * ease(t, .6, 2.6), 3.); s.view_settings.exposure = float(os.environ.get('EXPOSURE', .05)) - float(os.environ.get('DAWN', .75)) * (1 - ease(t, .3, 1.9)); s.view_settings.white_balance_temperature = float(os.environ.get('WARM', 8000)) - 2100 * (1 - ease(t, .3, 1.9)); s.view_settings.exposure += .55 * ease(t, 1.6, 2.9) * (1 - ease(t, 3.4, 5.)) - .15 * ease(t, 3.8, 6.); s.frame_set(1); c.seed = 7; t2 = time.time(); s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, 'set', round(t2 - t1, 1), 'all', round(time.time() - t1, 1), 's', flush=True)
 
 
 if __name__ == '__main__' and ARG and ARG[0] == 'draw':

@@ -16,7 +16,7 @@ import opening_cloth as OC
 V3 = lambda x, y, z: np.array((x, y, z), float)
 WIDE, TALL, DEEP = 3.3, 7.2, 5.4          # half the way through the gate, its height, its depth
 FRONT, TOWER, TIN = -.25, -1.7, 4.95          # x of the portal, x of the towers, y where a tower begins
-SAND = ('#c39c72', '#bf966c', '#c8a37b', '#b98f66', '#c59b75', '#c9a680', '#bd9470')
+SAND = ('#b8a07c', '#b39a76', '#beaa88', '#ac9270', '#bb9f7c', '#c0ae8e', '#b1987a')
 
 
 # ------------------------------------------------------------------ carving: heights drawn on a sheet
@@ -25,7 +25,7 @@ class Relief:
     def __init__(s, w, h, res): s.w, s.h, s.r = w, h, res; s.nx, s.nz = int(round(w / res)) + 1, int(round(h / res)) + 1; s.X, s.Z = np.meshgrid(np.linspace(0, w, s.nx), np.linspace(0, h, s.nz)); s.H = np.zeros((s.nz, s.nx)); s.T = np.zeros((s.nz, s.nx))          # T: 1 worn gold, 2 green
     def poly(s, P): im = Image.new('L', (s.nx * 2, s.nz * 2)); ImageDraw.Draw(im).polygon([(float(x) / s.r * 2, float(z) / s.r * 2) for x, z in P], fill=1); return np.asarray(im)[::2, ::2] > 0
     def path(s, P, wide):
-        im = Image.new('L', (s.nx * 2, s.nz * 2)); d = ImageDraw.Draw(im); wide = np.broadcast_to(wide, len(P)); q = [(float(x) / s.r * 2, float(z) / s.r * 2) for x, z in P]
+        im = Image.new('L', (s.nx * 2, s.nz * 2)); d = ImageDraw.Draw(im); wide = np.atleast_1d(wide); wide = np.r_[wide, np.full(max(0, len(P) - len(wide)), wide[-1])]; q = [(float(x) / s.r * 2, float(z) / s.r * 2) for x, z in P]
         for (a, b), w in zip(zip(q, q[1:]), wide): k = w / s.r; d.line([a, b], fill=1, width=max(1, int(2 * k))); d.ellipse([b[0] - k, b[1] - k, b[0] + k, b[1] + k], fill=1)
         return np.asarray(im)[::2, ::2] > 0
     def puff(s, m, amp, soft, base=0., tag=None, add=False):
@@ -51,11 +51,24 @@ class Relief:
             for e, rot, k in ((.98, .5, 1.), (.62, 1.5, .8), (1.30, -.5, .8)):
                 px = cx + (e - .98) * wave * .55; pz = h / 2 + sg * (.33 * h if e == .98 else .30 * h); b = sg * (math.pi / 2 - rot + .5) ; l = .17 * h * k; tt = np.linspace(0, 1, 12); w = l * .36 * np.sin(math.pi * tt ** .8); ax = np.array((math.cos(b), math.sin(b))); no = np.array((-ax[1], ax[0])); c = np.array((px, pz)) + np.outer(tt - .3, ax) * l * 1.4; Q = np.concatenate([c + no * w[:, None], (c - no * w[:, None])[::-1]]); s.puff(s.poly(F([tuple(q) for q in Q])), amp * .8, l * .25, base)
         s.puff(s.path(F(list(zip(x, y))), thick), amp, thick, base)
-    ELE = [(1.42, .62), (1.42, .76), (1.34, .89), (1.16, .96), (.94, .94), (.76, .93), (.66, .91), (.59, .90), (.51, .985), (.41, 1.), (.33, .94), (.27, .82), (.22, .66), (.18, .48), (.15, .32), (.10, .21), (.03, .19), (.0, .25), (-.03, .22), (.0, .12), (.09, .09), (.19, .17), (.25, .33), (.29, .47), (.34, .52), (.40, .50), (.45, .46), (.43, .28), (.39, .10), (.38, .02), (.52, .02), (.55, .24), (.60, .37), (.65, .22), (.67, .02), (.80, .02), (.79, .24), (.82, .39), (.95, .36), (1.08, .39), (1.03, .22), (.98, .02), (1.11, .02), (1.17, .20), (1.21, .30), (1.25, .18), (1.27, .02), (1.40, .02), (1.39, .24), (1.42, .42)]
-    def elephant(s, x, z, k, amp, base=0., flip=False):
-        """An elephant walking to the left (flip: to the right), k metres high."""
-        f = (lambda P: [(x + (1.42 - u if flip else u) * k, z + v * k) for u, v in P]); s.puff(s.poly(f(smooth_ring(s.ELE))), amp, .13 * k, base); ear = [(.50, .86), (.60, .88), (.68, .80), (.70, .66), (.64, .52), (.57, .46), (.53, .56), (.49, .70)]; s.puff(s.poly(f(smooth_ring(ear))), amp * .30, .05 * k, base + amp * .85); s.puff(s.path(f([(.31, .51), (.24, .46), (.15, .47), (.09, .52)]), .018 * k), amp * .4, .018 * k, base + amp * .7); (ex, ez), = f([(.385, .75)]); s.puff(s.oval(ex, ez, .018 * k, .013 * k), amp * .2, .01 * k, base + amp * .9); s.puff(s.path(f([(1.42, .72), (1.47, .56), (1.46, .36)]), .014 * k), amp * .4, .014 * k, base)
-        cloth = [(.76, .945), (1.12, .97), (1.14, .58), (.95, .54), (.74, .57)]; s.puff(s.poly(f(cloth)), amp * .10, .02 * k, base + amp * 1.0); s.puff(s.path(f([(.75, .60), (.95, .57), (1.13, .61)]), .014 * k), amp * .12, .012 * k, base + amp * 1.08)
+    TRUNK = ([(.36, .74), (.25, .66), (.19, .50), (.16, .34), (.10, .20), (.02, .18), (-.02, .26), (.04, .30)], [(.36, .76), (.24, .70), (.15, .60), (.06, .58), (-.01, .67), (.02, .80), (.10, .86)], [(.36, .74), (.27, .62), (.24, .46), (.25, .30), (.22, .16), (.14, .08), (.07, .10)], [(.36, .75), (.25, .68), (.17, .56), (.10, .42), (.01, .38), (-.07, .44), (-.06, .54), (.0, .56)])
+    STEP = ((-.08, .07, .09, -.07), (.03, -.07, -.04, .10), (-.13, .02, .04, -.12), (.05, .09, -.09, .02))
+    def elephant(s, x, z, k, amp, base=0., flip=False, kind=0):
+        """An elephant that walks to the left (flip: to the right), k metres high; kind 0..3: another trunk, other steps, another cloth."""
+        f = lambda P: [(x + (1.42 - u if flip else u) * k, z + v * k) for u, v in P]; st = s.STEP[kind % 4]; kn = lambda d: .06 + .5 * max(0., -d)
+        def leg(hx, d, w, h0, far): P = [(hx, .50), (hx + d * .45 - .015, .27), (hx + d, .045 + (.05 if d < -.10 else 0))]; q = np.array(P); t = np.linspace(0, 1, 9); L = np.stack([np.interp(t, [0, .5, 1], q[:, 0]), np.interp(t, [0, .5, 1], q[:, 1])], 1); s.puff(s.path(f(L), np.interp(t, [0, .5, .85, 1], [w * 1.55, w * 1.25, w * 1.12, w * 1.30]) * k), amp * h0, w * k * .9, base + far); [s.puff(s.oval(*f([(hx + d - w * .55 + e * w * .5, .022 + (.05 if d < -.10 else 0))])[0], .016 * k, .018 * k), amp * .16, .012 * k, base + far + amp * h0 * .85) for e in (0, 1, 2)]
+        leg(.55, st[0], .062, .50, 0.); leg(1.18, st[2], .066, .50, 0.)
+        body = [(1.40, .62), (1.42, .75), (1.34, .885), (1.17, .955), (.95, .955), (.77, .925), (.66, .90), (.60, .82), (.52, .60), (.52, .44), (.66, .37), (.90, .34), (1.10, .37), (1.28, .40)]; s.puff(s.poly(f(smooth_ring(body))), amp, .22 * k, base)
+        leg(.62, st[1], .070, .92, amp * .10); leg(1.27, st[3], .074, .92, amp * .10); s.puff(s.path(f([(1.405, .74), (1.47, .60), (1.465, .40)]), [.018 * k, .012 * k]), amp * .5, .016 * k, base); s.puff(s.oval(*f([(1.465, .36)])[0], .022 * k, .045 * k), amp * .5, .02 * k, base)
+        head = [(.66, .88), (.58, .985), (.50, 1.01), (.45, .975), (.40, 1.0), (.33, .955), (.285, .84), (.29, .70), (.35, .585), (.45, .52), (.56, .55), (.63, .68)]; s.puff(s.poly(f(smooth_ring(head))), amp * .85, .16 * k, base + amp * .28)
+        T = np.array(s.TRUNK[kind % 4]); c = smooth_ring(list(T) + [T[-1]], 6)[:6 * (len(T) - 1)]; w = np.linspace(.082, .026, len(c)); s.puff(s.path(f(c), w * k), amp * .80, .075 * k, base + amp * .22)
+        for i in range(5, len(c) - 3, 3): d = np.array(c[i + 1]) - c[i - 1]; d /= np.linalg.norm(d) + 1e-9; e = np.array((-d[1], d[0])) * w[i] * .8; m = s.path(f([tuple(c[i] - e), tuple(c[i] + e)]), .0055 * k); s.H = np.where(m, s.H - amp * .10, s.H)
+        ear = [[(.50, .87), (.60, .90), (.70, .82), (.725, .67), (.67, .50), (.60, .43), (.555, .53), (.50, .68)], [(.50, .87), (.62, .92), (.76, .86), (.80, .72), (.71, .58), (.62, .50), (.56, .56), (.50, .70)], [(.50, .86), (.58, .88), (.65, .79), (.655, .62), (.61, .47), (.57, .42), (.53, .54), (.49, .70)]][kind % 3]; s.puff(s.poly(f(smooth_ring(ear))), amp * .32, .035 * k, base + amp * 1.02); [s.puff(s.path(f([(.525, .83 - .02 * j), (.58 + .035 * j, .72 - .03 * j), (.60 + .02 * j, .56)]), .006 * k), amp * .07, .006 * k, base + amp * 1.32) for j in (0, 1, 2)]
+        s.puff(s.path(f([(.345, .60), (.27, .535), (.17, .53), (.095, .60)]), np.array([.026, .022, .015]) * k), amp * .5, .022 * k, base + amp * .85); s.puff(s.oval(*f([(.385, .775)])[0], .024 * k, .017 * k), amp * .22, .014 * k, base + amp * 1.08)
+        s.puff(s.path(f([(.40, .99), (.375, .89), (.33, .80)]), .012 * k), amp * .14, .012 * k, base + amp * 1.08); [s.puff(s.oval(*f([q])[0], .016 * k, .016 * k), amp * .18, .014 * k, base + amp * 1.10) for q in ((.40, .93), (.365, .86), (.335, .795))]
+        cl = [(.80, .945), (.96, .975), (1.17, .965), (1.20, .56), (1.0, .50), (.78, .55)]; m = s.poly(f(cl)); e = np.minimum(edt(np.pad(m, 1))[1:-1, 1:-1] * s.r / k, .06); u, v = (s.X - x) / k, (s.Z - z) / k; pat = (np.abs(np.mod((u + v) / .085, 1.) - .5) + np.abs(np.mod((u - v) / .085, 1.) - .5)) if kind % 2 == 0 else np.abs(np.mod(v / .062, 1.) - .5) * 2 + .3 * np.cos(2 * math.pi * u / .05)
+        s.H = np.where(m, np.maximum(s.H, base + amp * .90) + amp * (.12 + np.where(e < .035, .13 * (np.abs(e - .017) < .010), .11 * np.clip(pat, 0, 1))), s.H)
+        for q in np.linspace(.80, 1.18, 9): s.puff(s.path(f([(q, .55 - .05 * math.sin((q - .8) / .38 * math.pi)), (q, .485 - .05 * math.sin((q - .8) / .38 * math.pi))]), .011 * k), amp * .12, .010 * k, base + amp * .98)
     def beads(s, z, r, amp, base=0., x0=0., x1=None):
         x1 = s.w if x1 is None else x1; n = max(1, int((x1 - x0) / (2.25 * r))); st = (x1 - x0) / n; u = np.mod(s.X - x0, st) - st / 2; d = np.hypot(u, s.Z - z) / r; m = (d < 1) & (s.X >= x0) & (s.X <= x1); s.H = np.where(m, base + amp * np.sqrt(np.maximum(0, 1 - d * d)), s.H); s.T = np.where(m, 1, s.T)
     def band(s, z0, z1, h): s.H = np.where((s.Z >= z0) & (s.Z <= z1), h, s.H)
@@ -104,7 +117,7 @@ def peacock(res=.009):
 
 
 def bronze_tint(s, C, k):
-    gold, green, dark = lin3('#d39a4c'), lin3('#3f7a6b'), lin3('#4a2f1c'); w = np.clip(.5 + 7. * k, 0, 1)[..., None]; base = np.asarray(dark) * (1 - w) + np.asarray(lin3('#8f5c34')) * w; g = np.clip(.45 + 5 * k, 0, 1)[..., None]
+    gold, green, dark = lin3('#d8953a'), lin3('#3f7a6b'), lin3('#3a2416'); w = np.clip(.5 + 7. * k, 0, 1)[..., None]; base = np.asarray(dark) * (1 - w) + np.asarray(lin3('#8f5c34')) * w; g = np.clip(.45 + 5 * k, 0, 1)[..., None]
     c = np.where((s.T == 1)[..., None], np.asarray(gold) * (.35 + .75 * g), base); return np.where((s.T == 2)[..., None], np.asarray(green) * (.5 + .8 * g), c)
 
 
@@ -113,15 +126,22 @@ def stone(name='stone6', fine=1.):
     """Sandstone: grain, beds, pits, chisel strokes, rain streaks; green where the colour c of the points says so."""
     n = Mat(name); c, g = n.col('c'), n.attr('g'); a, b = n.noise(g, .7, 5, .6), n.noise(g, 5., 6, .68); bed = n.noise(n.v('MULTIPLY', g, (.5, .5, 9.)), 1., 4, .55); pits = n.noise(g, 38., 4, .7); ch = n.noise(n.v('MULTIPLY', n.v('ADD', g, n.v('SCALE', n.noise(g, 2.3, 2, out=1), .25)), (26., 26., 5.)), 1., 2, .5)
     k = n.f('MULTIPLY', n.f('MULTIPLY', n.map(a, .3, .7, .78, 1.18), n.map(b, .3, .7, .80, 1.18)), n.map(bed, .3, .7, .88, 1.10)); base = n.v('SCALE', c, k); base = n.mix(n.map(pits, .60, .74, 0., .45), base, '#6b4f33'); st = n.noise(n.v('MULTIPLY', g, (2.6, 2.6, .16)), 1., 4, .6); base = n.mix(n.map(st, .50, .74, 0., .50), base, '#5f4b38'); big = n.noise(g, .28, 5, .62); base = n.mix(n.map(big, .46, .70, 0., .42), base, '#7d6349'); base = n.mix(n.map(n.noise(n.v('ADD', g, (9., 3., 1.)), .55, 5, .7), .56, .74, 0., .30), base, '#d9c2a0')
-    n.set(Base_Color=base, Roughness=.9, Specular_IOR_Level=.28, Normal=n.bump(n.f('ADD', n.f('ADD', n.f('MULTIPLY', b, 1.), n.f('MULTIPLY', pits, -.35)), n.f('MULTIPLY', ch, .55)), .022 * fine)); return n.m
+    e = n.attr('e', False); near = n.map(e, .004, .045, 1., 0.); bite = n.f('MULTIPLY', near, n.map(n.noise(g, 17., 4, .65), .52, .62)); base = n.mix(n.f('MULTIPLY', bite, .45), base, '#8a7355')          # small chips along the edges
+    wv = n.v('ADD', g, n.v('SCALE', n.noise(g, 1.9, 2, out=1), .05)); q = n.node('SeparateXYZ', wv).node.outputs; row = n.f('SINE', n.f('MULTIPLY', n.f('ADD', n.f('ADD', q[0], q[1]), n.f('MULTIPLY', q[2], .62)), 300.)); cut = n.f('MULTIPLY', row, n.map(n.noise(g, 3.2, 4, .65), .44, .58))          # rows of the chisel
+    h = n.f('ADD', n.f('ADD', n.f('ADD', n.f('MULTIPLY', b, .24), n.f('MULTIPLY', pits, -.55)), n.f('MULTIPLY', n.noise(g, 95., 3, .6), .16)), n.f('ADD', n.f('MULTIPLY', cut, .050), n.f('MULTIPLY', bite, -.9))); n.set(Base_Color=base, Roughness=.9, Specular_IOR_Level=.28, Normal=n.bump(h, .022 * fine)); return n.m
+
+
+def fine_stone():
+    """The frame of the gate: a paler, finer stone, rubbed smooth."""
+    n = Mat('fine6'); c, g = n.col('c'), n.attr('g'); a, b, f = n.noise(g, .8, 5, .6), n.noise(g, 7., 5, .6), n.noise(g, 60., 3, .6); base = n.v('SCALE', c, n.f('MULTIPLY', n.map(a, .3, .7, .86, 1.10), n.map(b, .3, .7, .92, 1.08))); base = n.mix(n.map(f, .62, .72, 0., .30), base, '#8a6f52'); st = n.noise(n.v('MULTIPLY', g, (3., 3., .2)), 1., 4, .6); base = n.mix(n.map(st, .55, .75, 0., .30), base, '#7d6a52'); n.set(Base_Color=base, Roughness=n.map(b, .3, .7, .30, .48), Specular_IOR_Level=.45, Normal=n.bump(b, .003)); return n.m
 
 
 def bronze():
-    n = Mat('bronze6'); c, g = n.col('c'), n.attr('g'); a, b = n.noise(g, 2.4, 5, .65), n.noise(g, 26., 4, .6); base = n.v('SCALE', c, n.map(a, .3, .7, .72, 1.25)); base = n.mix(n.f('MULTIPLY', n.map(a, .56, .74, 0., .40), n.map(b, .35, .6)), base, '#4a4a38'); n.set(Base_Color=base, Metallic=n.map(a, .50, .72, .95, .55), Roughness=n.f('ADD', n.map(a, .3, .7, .34, .58), n.map(b, .3, .7, -.05, .08)), Normal=n.bump(b, .003)); return n.m
+    n = Mat('bronze6'); c, g = n.col('c'), n.attr('g'); a, b = n.noise(g, 2.4, 5, .65), n.noise(g, 26., 4, .6); base = n.v('SCALE', c, n.map(a, .3, .7, .72, 1.25)); base = n.mix(n.f('MULTIPLY', n.map(a, .54, .70, 0., .62), n.map(b, .35, .6)), base, '#3f5a48'); n.set(Base_Color=base, Metallic=n.map(a, .50, .72, .95, .55), Roughness=n.f('ADD', n.map(a, .3, .7, .34, .58), n.map(b, .3, .7, -.05, .08)), Normal=n.bump(b, .003)); return n.m
 
 
 def teak():
-    n = Mat('teak6'); c, g = n.col('c'), n.attr('g'); a, f = n.noise(n.v('MULTIPLY', g, (9., 9., .55)), 1., 6, .62), n.noise(n.v('MULTIPLY', g, (70., 70., 2.)), 1., 3); b = n.noise(g, .9, 4); base = n.v('SCALE', c, n.f('MULTIPLY', n.map(a, .3, .72, .50, 1.35), n.map(f, .3, .7, .8, 1.12))); base = n.mix(n.map(b, .52, .75, 0., .28), base, '#8a6a48'); n.set(Base_Color=base, Roughness=n.map(a, .3, .7, .46, .66), Specular_IOR_Level=.42, Normal=n.bump(n.f('ADD', a, n.f('MULTIPLY', f, .4)), .008)); return n.m
+    n = Mat('teak6'); c, g = n.col('c'), n.attr('g'); a, f = n.noise(n.v('MULTIPLY', g, (9., 9., .55)), 1., 6, .62), n.noise(n.v('MULTIPLY', g, (70., 70., 2.)), 1., 3); b = n.noise(g, .9, 4); base = n.v('SCALE', c, n.f('MULTIPLY', n.map(a, .3, .72, .50, 1.35), n.map(f, .3, .7, .8, 1.12))); base = n.mix(n.map(b, .56, .78, 0., .22), base, '#6b5038'); z = n.node('SeparateXYZ', g).node.outputs[2]; base = n.mix(n.f('MULTIPLY', n.map(z, .1, 1.3, .55, 0.), n.map(n.noise(g, 3., 5), .4, .65)), base, '#7a5c40'); n.set(Base_Color=base, Roughness=n.map(a, .3, .7, .38, .62), Specular_IOR_Level=.5, Normal=n.bump(n.f('ADD', a, n.f('MULTIPLY', f, .4)), .008)); return n.m
 
 
 # ------------------------------------------------------------------ blocks
@@ -131,21 +151,21 @@ def waves(P, seed=0, size=1., n=7):
 
 class Ashlar:
     """Dressed blocks, each with worn edges, its own tone, its own small depth. put(s, z, out) gives the points of the wall."""
-    def __init__(s, seed=0): s.V, s.F, s.C, s.n, s.g = [], [], [], 0, np.random.RandomState(seed); s.tufts = []; s.faces = []; s.drips = []          # drips: (s0, s1, z, strength) an edge from which rain has run down the wall
-    def patch(s, S, Z, D, C, put):
-        P = put(S, Z, D); a, b = S.shape; s.V.append(P.reshape(-1, 3)); s.F.append(np.asarray(OC.grid_faces(a, b)) + s.n); s.C.append(C.reshape(-1, 3)); s.n += a * b
+    def __init__(s, seed=0): s.V, s.F, s.C, s.E, s.n, s.g = [], [], [], [], 0, np.random.RandomState(seed); s.tufts = []; s.faces = []; s.drips = []          # drips: (s0, s1, z, strength) an edge from which rain has run down the wall
+    def patch(s, S, Z, D, C, put, E=None):
+        s.E.append(np.full(S.size, .3) if E is None else E.ravel()); P = put(S, Z, D); a, b = S.shape; s.V.append(P.reshape(-1, 3)); s.F.append(np.asarray(OC.grid_faces(a, b)) + s.n); s.C.append(C.reshape(-1, 3)); s.n += a * b
     def block(s, s0, s1, z0, z1, put, rough=0., tone=None, damp=.0, worn=1.):
-        g = s.g; gap = .003 + .003 * g.rand(); s0, s1, z0, z1 = s0 + gap, s1 - gap, z0 + gap, z1 - gap
+        g = s.g; gap = .0025 + .002 * g.rand(); s0, s1, z0, z1 = s0 + gap, s1 - gap, z0 + gap, z1 - gap
         if s1 - s0 < .05 or z1 - z0 < .05: return
-        edge = [0, .008, .022, .05, .10]
-        def ax(L): m = max(2, int((L - .2) / (.09 if rough else .15))); return np.r_[edge, np.linspace(.10, L - .10, m + 1)[1:-1], [L - e for e in edge[::-1]]] if L > .30 else np.r_[0, .008, .022, L / 2, L - .022, L - .008, L]
+        edge = [0, .003, .009, .022, .06]
+        def ax(L): m = max(2, int((L - .12) / (.09 if rough else .17))); return np.r_[edge, np.linspace(.06, L - .06, m + 1)[1:-1], [L - e for e in edge[::-1]]] if L > .30 else np.r_[0, .003, .009, L / 2, L - .009, L - .003, L]
         a, b = ax(s1 - s0), ax(z1 - z0); S, Z = np.meshgrid(s0 + a, z0 + b, indexing='ij'); e = np.minimum(np.minimum(S - s0, s1 - S), np.minimum(Z - z0, z1 - Z)); q = np.stack([S, Z, 0 * S + g.uniform(0, 50)], -1).reshape(-1, 3); w = waves(q, g.randint(9999), .5).reshape(S.shape); w2 = waves(q, g.randint(9999), .16).reshape(S.shape); chip = np.maximum(0, w2 - .35) * .10 * np.exp(-e / .045)
-        D = g.uniform(-.012, .012) * (1 + 3 * rough) - .05 * worn * np.exp(-e / (.010 + .018 * rough)) - chip * worn + (.004 + .055 * rough) * w * (1 - np.exp(-e / .05)) + (.0015 + .018 * rough) * w2
-        if rough: D += .10 * rough * np.sqrt(np.clip(e / .22, 0, 1))
-        c = np.asarray(lin3(tone or SAND[g.randint(len(SAND))])) * g.uniform(.90, 1.07); C = np.repeat(np.repeat(c[None, None], S.shape[0], 0), S.shape[1], 1) * (1 - .42 * np.exp(-e / (.010 + .012 * np.clip(.5 + w, 0, 1))))[..., None] * (1 + .10 * w)[..., None]
+        D = g.uniform(-.008, .008) * (1 + 3 * rough) - .035 * worn * np.exp(-e / (.0035 + .006 * rough)) - chip * worn + (.0008 + .035 * rough) * w * (1 - np.exp(-e / .03)) + (.0008 + .022 * rough) * w2
+        if rough: D += .055 * rough * np.clip(e / .05, 0, 1)
+        c = np.asarray(lin3(tone or SAND[g.randint(len(SAND))])) * g.uniform(.90, 1.07); C = np.repeat(np.repeat(c[None, None], S.shape[0], 0), S.shape[1], 1) * (1 - .72 * np.exp(-e / .0045))[..., None] * (1 + .10 * w)[..., None]
         for a_, b_, z_, k_ in s.drips:
             if s1 > a_ - .1 and s0 < b_ + .1 and z0 < z_ and z1 > z_ - 3.2: v = waves(np.stack([S, 0 * S, 0 * S + z_], -1).reshape(-1, 3), 77, .34).reshape(S.shape); inn = np.clip((S - a_) / .08, 0, 1) * np.clip((b_ - S) / .08, 0, 1); C = C * (1 - k_ * inn * np.clip(.35 + v, 0, 1) * np.exp(-np.maximum(z_ - Z, 0) / (.5 + 1.1 * np.clip(v + .5, 0, 1))) * (Z < z_ + .02))[..., None]
-        moss = np.clip(1.2 * np.exp(-e / .035) * (.3 + w2) * damp + .55 * damp * np.maximum(0, w2 + .5 * w - .1) * np.exp(-np.maximum(Z - .1, 0) / .8), 0, .7)[..., None]; C = C * (1 - moss) + np.asarray(lin3('#66643a')) * moss; s.patch(S, Z, D, C, put); s.faces.append(((s0 + s1) / 2, (z0 + z1) / 2, s1 - s0, z1 - z0, put))
+        moss = np.clip(1.2 * np.exp(-e / .035) * (.3 + w2) * damp + .55 * damp * np.maximum(0, w2 + .5 * w - .1) * np.exp(-np.maximum(Z - .1, 0) / .8), 0, .7)[..., None]; C = C * (1 - moss) + np.asarray(lin3('#66643a')) * moss; s.patch(S, Z, D, C, put, e); s.faces.append(((s0 + s1) / 2, (z0 + z1) / 2, s1 - s0, z1 - z0, put))
     def courses(s, s0, s1, z0, z1, put, high=(.40, .56), long=(.75, 1.5), rough=0., damp=lambda z: 0., tone=None):
         g = s.g; z = z0
         while z < z1 - .02:
@@ -154,9 +174,9 @@ class Ashlar:
                 l = g.uniform(*long); l = s1 - x if s1 - x < l * 1.35 else l; s.block(max(x, s0), x + l, z, z + h, put, rough * g.uniform(.6, 1.2) if rough else 0., tone, damp(z)); x += l
             if g.rand() < .8 and damp(z) > .15: s.tufts += [(g.uniform(s0, s1), z + .01, put) for _ in range(g.randint(1, 4))]
             z += h
-        S, Z = np.meshgrid(np.linspace(s0, s1, 2), np.linspace(z0, z1, 12), indexing='ij'); s.patch(S, Z, 0 * S - .055, np.zeros(S.shape + (3,)) + np.asarray(lin3('#4a3a28')), put)
-    def slab(s, P, F, tone, k=1.): s.V.append(np.asarray(P, float)); s.F.append(np.asarray(F) + s.n); s.C.append(np.repeat((np.asarray(lin3(tone)) * k)[None], len(P), 0)); s.n += len(P)
-    def mesh(s, name, mat): V, F, C = np.concatenate(s.V), np.concatenate(s.F), np.concatenate(s.C); return flat_mesh(name, V, F, mat, dict(g=V + V3(20, 20, 3)), dict(c=C), smooth=True)
+        S, Z = np.meshgrid(np.linspace(s0, s1, 2), np.linspace(z0, z1, 12), indexing='ij'); s.patch(S, Z, 0 * S - .055, np.zeros(S.shape + (3,)) + np.asarray(lin3('#1d1610')), put)
+    def slab(s, P, F, tone, k=1.): s.V.append(np.asarray(P, float)); s.F.append(np.asarray(F) + s.n); s.C.append(np.repeat((np.asarray(lin3(tone)) * k)[None], len(P), 0)); s.E.append(np.full(len(P), .3)); s.n += len(P)
+    def mesh(s, name, mat): V, F, C = np.concatenate(s.V), np.concatenate(s.F), np.concatenate(s.C); return flat_mesh(name, V, F, mat, dict(g=V + V3(20, 20, 3), e=np.concatenate(s.E)), dict(c=C), smooth=True)
 
 
 def plane(o, d, n, lean=0., top=0., foot=None):
@@ -164,19 +184,20 @@ def plane(o, d, n, lean=0., top=0., foot=None):
     o, d, n = (np.array(q, float) for q in (o, d, n)); f = foot or (lambda z: 0. * z); return lambda S, Z, D: o + S[..., None] * d + (D + lean * (top - Z) + f(Z))[..., None] * n + Z[..., None] * V3(0, 0, 1)
 
 
-def merlon(A, put, s, z, w=.86, h=1.15, thick=.55, tone=None):
-    """A tooth of the battlement with a round head."""
-    a = np.linspace(0, math.pi, 13); r = w / 2; P = [(-r, 0)] + [(-r * math.cos(q), h - r + r * math.sin(q)) for q in a] + [(r, 0)]; P = np.array(P); c = np.array([(0., h * .45)]); g = A.g; col = tone or SAND[g.randint(len(SAND))]; k = g.uniform(.85, 1.08); n = len(P); I = P * .93 + c * .07
-    f = lambda Q, d: put(np.array(s + Q[:, 0]), np.array(z + Q[:, 1]), np.full(len(Q), d)); A.slab(np.concatenate([f(P, -.03), f(I, .0), f(np.repeat(c, n, 0), .004), f(P, -thick)]), [(j, (j + 1) % n, (j + 1) % n + n, j + n) for j in range(n)] + [(j + n, (j + 1) % n + n, (j + 1) % n + 2 * n, j + 2 * n) for j in range(n)] + [(j + 3 * n, (j + 1) % n + 3 * n, (j + 1) % n, j) for j in range(n)], col, k)
+def merlon(A, put, s, z, w=1.0, h=1.05, thick=.34, tone=None):
+    """A tooth of the battlement in three steps."""
+    g = A.g; col = tone or SAND[g.randint(len(SAND))]
+    for k, (ww, a, b) in enumerate(((1., 0., .36), (.66, .36, .70), (.32, .70, 1.))):
+        A.block(s - ww * w / 2, s + ww * w / 2, z + a * h, z + b * h, put, 0., col, .05); P = np.array([(-ww * w / 2, a * h), (ww * w / 2, a * h), (ww * w / 2, b * h), (-ww * w / 2, b * h)]); f = lambda d: put(s + P[:, 0], z + P[:, 1], np.full(4, d)); A.slab(np.concatenate([f(-.03), f(-thick)]), [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (7, 6, 5, 4)], col, .9)
 
 
 def wall(mats, W):
     """Everything of stone. W: a Works for the timber of the galleries. mats: the list of materials() with stone, bronze, teak at 7, 8, 9."""
     A = Ashlar(11); g = A.g; damp = lambda z: .75 * math.exp(-max(z, 0) / 1.5) + .10; T0, T1 = 11.3, 9.45
-    foot = lambda z: .62 * np.clip((2.05 - z) / 2.05, 0, 1) ** 1.15
+    foot = lambda z: .36 * np.clip((2.05 - z) / 2.05, 0, 1) ** 1.15
     for sy in (1, -1):
-        A.drips = [(TIN, 15., 8.95, .62), (TIN, 15., T0, .6)] + [(s_ - .5, s_ + .5, z_ - .34, .62) for s_ in (6.55, 9., 11.6) for z_ in (4.3, 7.6)]; p = plane((TOWER, 0, 0), (0, sy, 0), (-1, 0, 0), .035, T0, foot); A.courses(TIN, 15., -.15, 2.05, p, (.55, .85), (.8, 1.7), 1., damp); A.courses(TIN, 15., 2.05, T0, p, (.50, .74), (.95, 2.1), 0., damp)
-        A.drips = [(-2., 2., T0, .5)]; q = plane((TOWER, sy * TIN, 0), (1, 0, 0), (0, -sy, 0), 0., T0, lambda z: .22 * np.clip((2.05 - z) / 2.05, 0, 1)); A.courses(-1.1, 1.45, -.15, 2.05, q, (.55, .85), (.7, 1.3), .7, damp); A.courses(-.42, 1.45, 2.05, T0, q, (.50, .74), (.8, 1.87), 0., damp)
+        A.drips = [(TIN, 15., 8.95, .62), (TIN, 15., T0, .6)] + [(s_ - .5, s_ + .5, z_ - .34, .62) for s_ in (6.55, 9., 11.6) for z_ in (4.3, 7.6)]; p = plane((TOWER, 0, 0), (0, sy, 0), (-1, 0, 0), .035, T0, foot); A.courses(TIN, 15., -.15, 2.05, p, (.68, .78), (.9, 1.7), 1., damp); A.courses(TIN, 15., 2.05, T0, p, (.58, .66), (1.0, 1.9), 0., damp)
+        A.drips = [(-2., 2., T0, .5)]; q = plane((TOWER, sy * TIN, 0), (1, 0, 0), (0, -sy, 0), 0., T0, lambda z: .22 * np.clip((2.05 - z) / 2.05, 0, 1)); A.courses(-1.1, 1.45, -.15, 2.05, q, (.55, .85), (.7, 1.3), .7, damp); A.courses(-.42, 1.45, 2.05, T0, q, (.58, .66), (.8, 1.87), 0., damp)
         A.drips = []
         for s_ in (6.55, 9.0, 11.6):          # loopholes in their frames, two rows
             for z in (4.3, 7.6):
@@ -203,22 +224,26 @@ def wall(mats, W):
             if h % 2 == 0: s.lotus(1.01, .72 + h * 1.215, .43, .085, .015, 14); continue
             b = bird(); m = zoom(b.H, 1.02 / b.w * b.r / s.r, order=1); a0, c0 = int((.72 + h * 1.215 - .45) / s.r), int((1.01 - .51) / s.r); m = m[:, :s.nx - c0]; q = s.H[a0:a0 + m.shape[0], c0:c0 + m.shape[1]]; q[:] = np.maximum(q, m * .42)
         for h in range(6): z0 = .10 + h * 1.215; s.H = np.where((np.abs(s.Z - z0) < .035) & (s.X > .55) & (s.X < 1.5), .07, s.H)
-        s.H[:3] = s.H[-3:] = 0; s.mesh('jamb', lambda X, Z, H, sy=sy: np.stack([FRONT - .03 - H, sy * (WIDE + .02 + X), Z + .95], -1), mats[7], '#c69f78')
+        s.H[:3] = s.H[-3:] = 0; s.mesh('jamb', lambda X, Z, H, sy=sy: np.stack([FRONT - .03 - H, sy * (WIDE + .02 + X), Z + .95], -1), mats[10], '#cab188')
     # lintel: lotus band, elephants that walk towards the middle, creeper, cornice, battlement
-    L = 2 * TIN; half = Relief(TIN, 2.25, .0115)
-    for q in range(12): half.lotus(.24 + q * .425, .22, .185, .06, .012, 10)
-    half.H = np.where(np.abs(half.Z - .44) < .022, .085, half.H)
-    for q in range(3): half.elephant(.62 + q * 1.47, .53, .92, .13, .0)
-    for q in range(3): half.puff(half.path([(.42 + q * 1.47, .5), (.45 + q * 1.47, .95), (.40 + q * 1.47, 1.25)], [.022, .016, .012]), .04, .02); half.lotus(.40 + q * 1.47, 1.30, .10, .06, 0., 7)
-    half.H = np.where(np.abs(half.Z - 1.535) < .022, .085, half.H); v = Relief(TIN, .58, .0115); v.vine(.055, .01, wave=1.22, seed=5); k = int(round(1.58 / .0115)); half.H[k:k + v.nz, :v.nx] = v.H; half.beads(2.20, .030, .07, .02); half.H[:2] = half.H[-2:] = 0
-    for sg in (1, -1): half.mesh('lintel', lambda X, Z, H, sg=sg: np.stack([FRONT - .10 - H, sg * X, TALL + Z], -1), mats[7], '#c9a37c')
+    for SG in (0, 1):
+      half = Relief(TIN, 2.25, .0105)
+      for q in range(12): half.lotus(.24 + q * .425, .22, .185, .06, .012, 10)
+      half.H = np.where(np.abs(half.Z - .44) < .022, .085, half.H)
+      for q in range(3): half.elephant(.86 + q * 1.36, .50, .90 + .03 * (q % 2), .17, .0, kind=q + SG)
+      for q in ():  half.puff(half.path([(.42 + q * 1.47, .5), (.45 + q * 1.47, .95), (.40 + q * 1.47, 1.25)], [.022, .016, .012]), .04, .02); half.lotus(.40 + q * 1.47, 1.30, .10, .06, 0., 7)
+      half.H = np.where(np.abs(half.Z - 1.535) < .022, .085, half.H); v = Relief(TIN, .58, .0105); v.vine(.055, .01, wave=1.22, seed=5 + SG); k = int(round(1.58 / .0105)); half.H[k:k + v.nz, :v.nx] = v.H; half.beads(2.20, .030, .07, .02); half.H[:2] = half.H[-2:] = 0
+      half.lotus(0., .985, .50, .15, .0, 16); sg = 1 - 2 * SG; half.mesh('lintel', lambda X, Z, H, sg=sg: np.stack([FRONT - .10 - H, sg * X, TALL + Z], -1), mats[10], '#cdb58c')
     c = plane((FRONT, 0, 0), (0, 1, 0), (-1, 0, 0)); out = lambda d: (lambda S, Z, D: c(S, Z, D + d)); u = TALL + 2.25
     A.courses(-TIN, TIN, u, u + .20, out(.24), (.2, .3), (1.0, 1.7)); A.courses(-TIN, TIN, u + .20, u + .36, out(.34), (.2, .3), (1.0, 1.7))
-    for q in range(8): merlon(A, out(.20), (q - 3.5) * 1.18, u + .36)
+    for q in range(8): merlon(A, out(.16), (q - 3.5) * 1.22, u + .36)
     A.slab([(FRONT - .1, -TIN, TALL), (FRONT - .1, TIN, TALL), (.55, TIN, TALL), (.55, -TIN, TALL)], [(0, 1, 2, 3)], '#b58a5a'); A.slab([(.55, -TIN, TALL), (.55, TIN, TALL), (.55, TIN, TALL + 2.), (.55, -TIN, TALL + 2.)], [(0, 1, 2, 3)], '#b58a5a'); A.slab([(FRONT, -TIN, u + .3), (FRONT, TIN, u + .3), (DEEP, TIN, u + .3), (DEEP, -TIN, u + .3)], [(0, 1, 2, 3)], '#b58a5a')
+    A.slab([(FRONT + .02, -TIN, TALL + 1.9), (FRONT + .02, TIN, TALL + 1.9), (FRONT + .02, TIN, u + .42), (FRONT + .02, -TIN, u + .42)], [(0, 1, 2, 3)], '#8a7355'); A.slab([(FRONT - .36, -TIN, u + .355), (FRONT - .36, TIN, u + .355), (FRONT + .6, TIN, u + .355), (FRONT + .6, -TIN, u + .355)], [(0, 1, 2, 3)], '#a08a6a')          # nothing shines through under the battlement
     for x in np.arange(.8, DEEP, .62): W.beam((x, -WIDE - .5, TALL + .26), (x, WIDE + .5, TALL + .26), .30, .36, ('#4d3524', '#5d3f28', '#54391f')[g.randint(3)], 0)
     for y in np.arange(-WIDE - .4, WIDE + .5, .36): W.beam((.55, y, TALL + .49), (DEEP, y, TALL + .49), .345, .08, ('#4d3524', '#5d3f28', '#6b4a30')[g.randint(3)], 0)
     bk = plane((DEEP, 0, 0), (0, 1, 0), (1, 0, 0)); A.courses(-WIDE, WIDE, TALL, 9.45, bk)
+    S, Z = np.meshgrid(np.linspace(-TIN + .1, TIN - .1, 90), np.linspace(-.42, .62, 26), indexing='ij'); q = .052 - .030 * np.exp(-((np.abs(S) - 1.1) / .55) ** 2) - .014 * np.exp(-(S / .5) ** 2) - .09 * np.clip((np.abs(Z - .10) - .47) / .05, 0, 1) ** 2; A.patch(S, Z, q, np.zeros(S.shape + (3,)) + np.asarray(lin3('#a8977c')), lambda a, b, d: np.stack([b, a, d], -1))          # the threshold, hollow where the wheels go
+    for sy in (1, -1): A.courses(.02, TALL, 3.215, 3.32, lambda S, Z, D, sy=sy: np.stack([.17 - .16 * (D < -.045) - D * 0, sy * Z, S], -1), (.2, .3), (.7, 1.1)); A.slab([(.17, sy * 3.215, 0), (.17, sy * 3.215, TALL), (.26, sy * 3.215, TALL), (.26, sy * 3.215, 0)], [(0, 1, 2, 3)], '#a08a6a')
     # marks of the masons: small strokes cut into a few stones
     pool = [f for f in A.faces if f[2] > .7 and 2.2 < f[1] < 8.5 and f[3] > .38]
     for f in [pool[i] for i in g.choice(len(pool), 26, replace=False)][:11]:
@@ -259,7 +284,7 @@ def sign(sy, mats):
 
 def leaf(sy, mats, Works):
     """One leaf in its own room: x from the hinge (0) to the middle (sy * WIDE), the front looks to -y. Returns its meshes."""
-    w = Works(3 + sy); g = w.g; W_ = WIDE - .012; X = lambda x: sy * x; dark, mid = ('#6a3f22', '#744827', '#5f381e'), '#7d4e2b'; T, B = 9, 8; H_ = TALL - .06; out = []
+    w = Works(3 + sy); g = w.g; W_ = WIDE - .012; X = lambda x: sy * x; dark, mid = ('#2f1b0f', '#382113', '#29170c'), '#3b2314'; T, B = 9, 8; H_ = TALL - .06; out = []
     x = 0.
     while x < W_ - .02: d = min(g.uniform(.30, .42), W_ - x); d = W_ - x if W_ - x - d < .12 else d; w.beam((X(x + d / 2), .02, .05), (X(x + d / 2), .02, H_), d - .006, .14, dark[g.randint(3)], T, up=(0, 1, 0)); x += d
     w.beam((X(W_ / 2), .13, .05), (X(W_ / 2), .13, H_), W_, .08, dark[0], T, up=(0, 1, 0))
@@ -276,13 +301,13 @@ def leaf(sy, mats, Works):
     P = [(.17, z) for z in np.arange(2.18, 6.1, .52)] + [(q, 6.68) for q in np.linspace(.45, W_ - .42, 6)] + [(q, 1.36) for q in ()]
     for q, z in P: e = g.uniform(-.012, .012, 2); w.post((X(q), -.13, z), (X(q + e[0]), -.47, z + e[1]), 1, 1, '#333333', 5, 12, [(0, .098), (.03, .098), (.05, .075), (.09, .070), (.12, .046), (.18, .050), (.24, .040), (.70, .022), (1., .002)])
     # ring handle on a lotus plate
-    p = V3(X(W_ - .52), -.165, 1.72); out_ = Relief(.52, .52, .009); out_.lotus(.26, .26, .255, .05, .01, 12); out.append(out_.mesh('plate', lambda A, Z, H: np.stack([p[0] - .26 + A, p[1] - H, p[2] - .26 + Z], -1), mats[B], '#9a6a34', only=True, tint=bronze_tint)); a = np.linspace(0, 2 * math.pi, 29); R_ = [p + [.20 * math.sin(q), -.085 - .02 * math.cos(q), -.20 + .20 * math.cos(q)] for q in a]; [w.post(u, v, .026, .026, '#b27a42', B, 10) for u, v in zip(R_, R_[1:])]; w.post(p + [0, -.03, .0], p + [0, -.15, .0], .045, .03, '#b27a42', B, 12)
+    p = V3(X(W_ - .52), -.165, 1.72); out_ = Relief(.52, .52, .009); out_.lotus(.26, .26, .255, .05, .01, 12); out.append(out_.mesh('plate', lambda A, Z, H: np.stack([p[0] - .26 + A, p[1] - H, p[2] - .26 + Z], -1), mats[B], '#9a6a34', only=True, tint=bronze_tint)); a = np.linspace(0, 2 * math.pi, 29); R_ = [p + [.235 * math.sin(q), -.095 - .02 * math.cos(q), -.235 + .235 * math.cos(q)] for q in a]; [w.post(u, v, (.036 + .012 * abs(math.sin(i * math.pi / 28))), (.036 + .012 * abs(math.sin(i * math.pi / 28))), '#e0a452', B, 12) for i, (u, v) in enumerate(zip(R_, R_[1:]))]; w.post(p + [0, -.03, .0], p + [0, -.16, .0], .06, .045, '#b27a42', B, 12)
     # carved panels below: elephants; above: creeper
-    s = Relief(W_ - .62, 1.18, .0095); s.band(-1, 9, .006); s.H = np.where((s.X < .05) | (s.X > s.w - .05) | (s.Z < .05) | (s.Z > s.h - .05), .055, s.H); s.elephant(.52, .13, .88, .085, .0, flip=sy > 0); [s.lotus(q, .60, .27, .06, .0, 12) for q in ((2.24,) if s.w > 2.5 else ())]; s.H = np.maximum(s.H, 0); out.append(s.mesh('panel', lambda A, Z, H: np.stack([X(.33) + sy * A if sy > 0 else -(W_ - .30) + A, -.055 - H, .37 + Z], -1), mats[T], '#7d4e2b', .5))
-    s = Relief(W_ - .62, .46, .0095); s.vine(.05, .008, wave=.92, seed=8); out.append(s.mesh('panel', lambda A, Z, H: np.stack([X(.33) + A if sy > 0 else -(W_ - .30) + A, -.055 - H, 6.47 + Z - .02], -1), mats[T], '#7d4e2b', .5)) if 0 else None
+    s = Relief(W_ - .62, 1.18, .0095); s.band(-1, 9, .006); s.H = np.where((s.X < .05) | (s.X > s.w - .05) | (s.Z < .05) | (s.Z > s.h - .05), .055, s.H); s.elephant(.42, .13, .86, .12, .0, flip=sy > 0, kind=1 if sy > 0 else 3); [s.lotus(q, .60, .27, .06, .0, 12) for q in ((2.24,) if s.w > 2.5 else ())]; s.H = np.maximum(s.H, 0); out.append(s.mesh('panel', lambda A, Z, H: np.stack([X(.33) + sy * A if sy > 0 else -(W_ - .30) + A, -.055 - H, .37 + Z], -1), mats[T], '#4a2d1a', .5))
+    s = Relief(W_ - .62, .46, .0095); s.vine(.05, .008, wave=.92, seed=8); out.append(s.mesh('panel', lambda A, Z, H: np.stack([X(.33) + A if sy > 0 else -(W_ - .30) + A, -.055 - H, 6.47 + Z - .02], -1), mats[T], '#4a2d1a', .5)) if 0 else None
     # quiet diaper of small lotus studs behind the sign
     for i, zz in enumerate(np.arange(2.06, 6.12, .33)):
-        for q in np.arange(.50 + .165 * (i % 2), W_ - .10, .33): w.post((X(q), -.05, zz), (X(q), -.082, zz), 1, 1, '#744827', T, 8, [(0, .075), (.5, .070), (.8, .045), (1., .002)])
+        for q in np.arange(.50 + .165 * (i % 2), W_ - .10, .33): w.post((X(q), -.05, zz), (X(q), -.082, zz), 1, 1, '#3d2414', T, 8, [(0, .075), (.5, .070), (.8, .045), (1., .002)])
     # half of the ring with the sign: the line between the leaves cuts it exactly in the middle
     b = mount(); k = b.nx // 2; h = Relief(b.w, b.h, b.r); sl = slice(0, k + 1) if sy > 0 else slice(k, None); h.X, h.Z, h.H, h.T = b.X[:, sl], b.Z[:, sl], b.H[:, sl].copy(), b.T[:, sl]; h.nx = h.X.shape[1]
     out.append(h.mesh('ring', lambda A, Z, H: np.stack([sy * (WIDE - .010) + (A - b.w / 2), -.088 - H, SIGN[0] - b.h / 2 + Z], -1), mats[B], '#9a6a34', only=True, tint=bronze_tint)); out += sign(sy, mats)
@@ -294,9 +319,9 @@ def leaf(sy, mats, Works):
 def tracks(X, Y):
     """Height and wetness of the street: swept sand, two carts' ruts, prints of oxen and one elephant, the arcs the leaves have dragged."""
     g = np.random.RandomState(21); P = np.stack([X, Y, 0 * X], -1).reshape(-1, 3); H = .022 * waves(P, 1, 6.).reshape(X.shape) + .008 * waves(P, 2, 1.3).reshape(X.shape) + .0035 * waves(P, 3, .35).reshape(X.shape); D = np.zeros(X.shape); H += -.05 * np.clip(np.abs(Y) - 5.2, 0, 1)
-    for k, (y0, a, f, dep) in enumerate(((.95, .30, .11, .040), (-1.15, .38, .085, .046), (-.25, .45, .06, .022))):
+    for k, (y0, a, f, dep) in enumerate(((.95, .30, .11, .026), (-1.15, .38, .085, .030), (-.25, .45, .06, .015))):
         mid = y0 * np.clip(1 - np.exp(-np.maximum(X + 4, 0) / 9), .55, 1) + a * np.sin(f * X + k * 2.1)
-        for e in (-.70, .70): v = waves(P, 30 + k, 2.2).reshape(X.shape); d = Y - mid - e + .035 * waves(P, 40 + k, 1.6).reshape(X.shape); w = .055; dep_ = dep; dep = dep_ * np.clip(.62 + .75 * v, .10, 1.25); H += -dep * np.exp(-(d / w) ** 2) + .38 * dep * (np.exp(-((d - .12) / .05) ** 2) + np.exp(-((d + .12) / .05) ** 2)); D = np.maximum(D, .24 * np.exp(-(d / .06) ** 2) * dep / dep_); dep = dep_
+        for e in (-.70, .70): v = waves(P, 30 + k, 2.2).reshape(X.shape); d = Y - mid - e + .035 * waves(P, 40 + k, 1.6).reshape(X.shape); w = .030; dep_ = dep; dep = dep_ * np.clip(.62 + .75 * v, .10, 1.25); H += -dep * np.exp(-(d / w) ** 2) + .38 * dep * (np.exp(-((d - .07) / .035) ** 2) + np.exp(-((d + .07) / .035) ** 2)); D = np.maximum(D, .24 * np.exp(-(d / .035) ** 2) * dep / dep_); dep = dep_
     def stamp(x, y, r, dep, split=False, a=0.):
         i = np.abs(X[:, 0] - x) < r * 2.2; j = np.abs(Y[0] - y) < r * 2.2
         if not i.any() or not j.any(): return
@@ -310,18 +335,20 @@ def tracks(X, Y):
     for sy in (1, -1):          # what the leaves have scraped in many years
         q = np.hypot(X - .42, Y - sy * WIDE); m = (X > .40) & (np.abs(Y) < WIDE + .05)
         for rr, dep in ((3.24, .020), (3.12, .012), (2.86, .008), (2.2, .006)): H -= np.where(m, dep * np.exp(-((q - rr) / .035) ** 2), 0); H += np.where(m, .4 * dep * np.exp(-((q - rr - .08) / .04) ** 2), 0)
-    q = np.hypot((X - 15.2) / 1.05, (Y + 2.9) / .55) + .22 * waves(P, 9, .9).reshape(X.shape); H = np.where(q < 1, np.minimum(H, H - .02 * (1 - q)), H); D = np.maximum(D, np.clip(1.7 - q, 0, 1)); return H, np.clip(D, 0, 1), q
+    H -= .03 * np.exp(-((X - .10) / .75) ** 2) * (np.abs(Y) < 5)
+    q = np.minimum(np.hypot((X - 15.2) / 1.05, (Y + 2.9) / .55), np.hypot((X + 7.3) / .62, (Y - 2.1) / .95)) + .22 * waves(P, 9, .9).reshape(X.shape); H = np.where(q < 1, np.minimum(H, H - .02 * (1 - q)), H); D = np.maximum(D, np.clip(1.7 - q, 0, 1)); return H, np.clip(D, 0, 1), q
 
 
 def ground():
     """The street from before the gate to 48 m behind it, in points 4 cm apart, with pebbles, straw and the water of a spilled jar."""
     g = np.random.RandomState(5); x, y = np.arange(-21, 48, .045), np.arange(-7.6, 7.61, .045); X, Y = np.meshgrid(x, y, indexing='ij'); H, D, pud = tracks(X, Y); fade = np.clip((48 - X) / 4, 0, 1); H = H * fade + .012
-    n = Mat('ground6'); c, d = n.col('c'), n.attr('d', 'Fac') if 0 else None; p = n.node('NewGeometry', out=0); a, b, f = n.noise(p, .45, 5, .6), n.noise(p, 9., 6, .7), n.noise(p, 70., 3, .6); arcs = n.noise(n.v('ADD', n.v('MULTIPLY', p, (5., 34., 1.)), n.v('SCALE', n.noise(p, .5, 2, out=1), 11.)), 1., 3, .6)
-    base = n.v('SCALE', c, n.f('MULTIPLY', n.f('MULTIPLY', n.map(a, .3, .7, .82, 1.16), n.map(b, .3, .7, .82, 1.14)), n.map(f, .3, .7, .88, 1.10))); n.set(Base_Color=base, Roughness=.95, Specular_IOR_Level=.25, Normal=n.bump(n.f('ADD', n.f('ADD', n.f('MULTIPLY', b, 1.), n.f('MULTIPLY', f, .35)), n.f('MULTIPLY', arcs, .55)), .022))
-    dry, wet = np.asarray(lin3('#b08c62')), np.asarray(lin3('#6e5236')); C = dry * (1 - D[..., None]) + wet * D[..., None]; C *= (1 + 5. * np.clip(H - blur(H, 6), -.03, .03))[..., None]
+    n = Mat('ground6'); c, d = n.col('c'), n.attr('d', 'Fac') if 0 else None; p = n.node('NewGeometry', out=0); a, b, f = n.noise(p, .45, 5, .6), n.noise(p, 9., 6, .7), n.noise(p, 70., 3, .6); arcs = n.noise(n.v('ADD', n.v('MULTIPLY', p, (7., 16., 1.)), n.v('SCALE', n.noise(p, .5, 2, out=1), 14.)), 1., 3, .6)
+    base = n.v('SCALE', c, n.f('MULTIPLY', n.f('MULTIPLY', n.map(a, .3, .7, .82, 1.16), n.map(b, .3, .7, .82, 1.14)), n.map(f, .3, .7, .88, 1.10))); n.set(Base_Color=base, Roughness=.95, Specular_IOR_Level=.25, Normal=n.bump(n.f('ADD', n.f('ADD', n.f('MULTIPLY', b, 1.), n.f('MULTIPLY', f, .35)), n.f('MULTIPLY', arcs, .22)), .022))
+    dry, wet = np.asarray(lin3('#a07c58')), np.asarray(lin3('#5a432e')); C = dry * (1 - D[..., None]) + wet * D[..., None]; C *= (1 + 5. * np.clip(H - blur(H, 6), -.03, .03))[..., None]
     flat_mesh('ground', np.stack([X, Y, H], -1).reshape(-1, 3), OC.grid_faces(len(x), len(y)), n.m, {}, dict(c=C.reshape(-1, 3)))
-    n = Mat('water6'); n.set(Base_Color='#3a2c1e', Roughness=.04, Specular_IOR_Level=.6); lev = H[(pud < 1) & (pud > .9)].mean() - .002; flat_mesh('puddle', [(13.6, -3.9, lev), (16.8, -3.9, lev), (16.8, -1.9, lev), (13.6, -1.9, lev)], [(0, 1, 2, 3)], n.m, smooth=False)
+    n = Mat('water6'); n.set(Base_Color='#3a2c1e', Roughness=.04, Specular_IOR_Level=.6); lev, lv2 = [H[(pud < 1) & (pud > .85) & m_].mean() - .003 for m_ in (X > 5, X < 5)]; flat_mesh('puddle', [(13.6, -3.9, lev), (16.8, -3.9, lev), (16.8, -1.9, lev), (13.6, -1.9, lev), (-8.4, .8, lv2), (-6.2, .8, lv2), (-6.2, 3.4, lv2), (-8.4, 3.4, lv2)], [(0, 1, 2, 3), (4, 5, 6, 7)], n.m, smooth=False)
     hz = lambda u, v: H[np.clip(((u + 21) / .045).astype(int), 0, len(x) - 1), np.clip(((v + 7.6) / .045).astype(int), 0, len(y) - 1)]
     m = 2600; u = -17 + 58 * g.rand(m) ** 1.25; v = g.uniform(-1, 1, m); v = np.sign(v) * np.abs(v) ** .6 * 5.8; r = .006 + .022 * g.rand(m) ** 4; ico = np.array([(math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)) for b in (-.9, 0., .9) for a in np.arange(6) * math.pi / 3]); V = (ico[None] * (r[:, None, None] * g.uniform(.6, 1.25, (m, 1, 3)))) * [1, 1, .7] + np.stack([u, v, hz(u, v) + r * .25], -1)[:, None]; q = np.arange(6); f0 = np.concatenate([np.stack([k * 6 + q, k * 6 + (q + 1) % 6, k * 6 + 6 + (q + 1) % 6, k * 6 + 6 + q], 1) for k in (0, 1)] + [[(12, 13, 14, 15), (12, 15, 16, 17)]])
     n = Mat('pebble6'); c = n.col('c'); n.set(Base_Color=c, Roughness=.85); col = np.array([lin3(c) for c in ('#9a8468', '#8a6f52', '#a89478', '#7a6450')])[g.randint(4, size=m)] * g.uniform(.7, 1.15, (m, 1)); flat_mesh('pebbles', V.reshape(-1, 3), (f0[None] + (np.arange(m) * 18)[:, None, None]).reshape(-1, 4), n.m, {}, dict(c=np.repeat(col, 18, 0)))
     m = 2400; u = 2 + 42 * g.rand(m); v = np.sign(g.uniform(-1, 1, m)) * (2.0 + 3.6 * g.rand(m) ** .5); a = g.uniform(0, math.pi, m); l = g.uniform(.03, .13, m); d = np.stack([np.cos(a), np.sin(a), g.uniform(-.1, .1, m)], -1) * l[:, None]; s_ = np.stack([-np.sin(a), np.cos(a), 0 * a], -1) * .0022; o = np.stack([u, v, hz(u, v) + .006], -1); V = np.stack([o - d - s_, o - d + s_, o + d + s_, o + d - s_], 1).reshape(-1, 3); n = Mat('straw6'); c = n.col('c'); n.set(Base_Color=c, Roughness=.7); flat_mesh('straw', V, np.arange(4 * m).reshape(m, 4), n.m, {}, dict(c=np.repeat(np.array([lin3(c) for c in ('#d8bd7a', '#c2a35e', '#e0cb94')])[g.randint(3, size=m)], 4, 0)), smooth=False)
+    m = 420; u = np.r_[g.uniform(-16, 40, 260), g.uniform(-13, -1.5, 160)]; v = np.r_[np.sign(g.uniform(-1, 1, 260)) * g.uniform(2.2, 6, 260), np.sign(g.uniform(-1, 1, 160)) * g.uniform(3., 7.2, 160)]; a = g.uniform(0, 6.28, m); l = g.uniform(.03, .065, m); o = np.stack([u, v, hz(u, v) + .008], -1); d = np.stack([np.cos(a), np.sin(a), 0 * a], -1); e = np.stack([-np.sin(a), np.cos(a), 0 * a], -1); up = g.uniform(.0, .025, (m, 1)) * V3(0, 0, 1)[None]; l = l[:, None]; V = np.stack([o - d * l, o - d * .2 * l + e * .42 * l + up, o + d * l + up * .5, o - d * .2 * l - e * .42 * l + up * .6], 1).reshape(-1, 3); n = Mat('leaf6'); c = n.col('c'); n.set(Base_Color=c, Roughness=.6); flat_mesh('leaves', V, np.arange(4 * m).reshape(m, 4), n.m, {}, dict(c=np.repeat(np.array([lin3(c) for c in ('#8a5a2a', '#a37a35', '#6b6a30', '#7a4424')])[g.randint(4, size=m)], 4, 0)), smooth=False)          # fallen leaves of the neem

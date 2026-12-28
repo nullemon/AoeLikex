@@ -21,3 +21,4 @@ One thread renders at a time. Newest line at the bottom.
 - Outline tested as a black shape at 200 pixels: arch and wings can be told at once.
 - Not good enough yet: the trees of the park are plain, the lawns are bare; not tested: the new sun at the beginning of the film (t = 0 and 1), nothing seen in motion.
 - One thread at a time uses the card for big pictures; small tries of one process each run side by side.
+- 21:56 Rain clip: city gate, stills 1 and 2 again after the notes (`6_new_1.jpg`, `6_new_2.jpg`): cool shade with one warm ray before the sun, hard stone with thin joints and chisel marks, stepped battlement, four different elephants, dark teak, threshold, finer ruts, straw, leaves, a puddle. Sun now at 0 / 4.4 degrees as in the palace. The round shield still waits for `emblem.npz`. Next: joining palace6 and roofs6, light in the street.
