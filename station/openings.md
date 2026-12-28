@@ -89,3 +89,8 @@ QUESTION (Night of lamps): is the rough film right, or is there something to men
 - New for the film: `P6.ripple(t)` before every picture (t in seconds) moves the water; `P6.dawn(k)` as before now also brings up the glints.
 - The far still was drawn before the new huts and the saffron cloth; the near still has the cloth. Not seen in motion by me: water, smoke, light coming up. If the water flickers in the film, lower the strength (3.2 in `stuffs`, canal6).
 - 00:21 Night of lamps: takes the card for the test stills and then the full film of opening 3 (cleared 16:20 UTC, the owner said yes in the chat), one process, about 45 minutes.
+
+**City gate, Part A: finished (Teaser), 29 December, after the answer of 16:28.** Only `palace6.py` changed, no new stills.
+- The two great elephants are carved: folds cut into trunk and knees, eye with lids, ear edge, toenails, short tusks, girth of two ropes with a bell, a line back to the tail, small pits, dark in the hollows. Seen from 25 m in test pictures. They stand 1 m further out (|y| = 25.9, plinth 19.6 to 33), so that no trunk touches the stair wall.
+- The painted streaks are taken out of `P6.rays` altogether; the soft light round the window stays. Saffron cloth is in `palace6.py`.
+- Not seen in motion: the water. The rain clip thread checks it for flicker between 6.5 and 7.5 s.

@@ -204,26 +204,55 @@ def chain(b, P, r, col, mat, seg=12):
     while u <= d[-1]: q = float(np.interp(u, d, r)); ball(b, np.array([np.interp(u, d, P[:, c]) for c in range(3)]), (q, q, q), col, mat, seg); u += max(q * .28, .02)
 
 
+TRUNKS = {}
 def statue(b, p, k, s):
     """A great stone elephant seen from the side, the head towards the water: calm, unharmed; the two are not alike. Raw parts, guards() melts them into one stone."""
     c1 = '#c8b18c'; at = lambda x, y, z: p + np.array((-y, -x * s, z)) * k; q = lambda c, r_, tilt=None: ball(b, at(*c), np.array((r_[1], r_[0], r_[2])) * k, c1, 0, 20)
     q((-.08, 0, .63), (.47, .25, .27)); q((-.34, 0, .62), (.27, .235, .265)); q((.17, 0, .66), (.28, .24, .27)); q((-.10, 0, .74), (.36, .17, .19)); q((.36, 0, .74), (.20, .16, .19)); q((.50, 0, .82), (.175, .155, .195)); [q((.52, e * .062, .955), (.095, .075, .085)) for e in (1, -1)]
     step = .07 if s > 0 else -.02
     for x, y, d in ((-.42, .14, step), (-.36, -.14, -step), (.22, .14, -.06 * s), (.20, -.14, .05 * s)): chain(b, [at(x, y, .58), at(x + d * .3 + (.03 if x < 0 else 0), y, .34), at(x + d, y, .13), at(x + d, y, .04), at(x + d, y, 0)], np.array((.135, .098, .080, .098, .102)) * k, c1, 0, 14)
-    T = [(.61, .82), (.71, .69), (.755, .52), (.75, .34), (.77, .19), (.85, .11), (.93, .15), (.945, .22)] if s > 0 else [(.61, .82), (.71, .70), (.77, .54), (.78, .38), (.74, .24), (.66, .17), (.60, .22), (.61, .29)]
+    T = TRUNKS[s] = [(.61, .82), (.71, .69), (.755, .52), (.75, .34), (.77, .19), (.85, .11), (.93, .15), (.945, .22)] if s > 0 else [(.61, .82), (.71, .70), (.77, .54), (.78, .38), (.74, .24), (.66, .17), (.60, .22), (.61, .29)]
     chain(b, [at(x, 0, z) for x, z in T], np.array((.125, .098, .076, .062, .051, .043, .036, .030)) * k, c1, 0, 14); q((.60, 0, .665), (.07, .055, .05))
     for e in (1, -1):
-        chain(b, [at(.62, e * .085, .70), at(.72, e * .125, .62), at(.83, e * .135, .60), at(.92, e * .12, .645)], np.array((.034, .031, .025, .012)) * k, c1, 0, 9); q((.635, e * .118, .835), (.020, .012, .016))
+        chain(b, [at(.62, e * .085, .70), at(.70, e * .118, .635), at(.765, e * .128, .61), at(.815, e * .126, .615)], np.array((.034, .031, .027, .020)) * k, c1, 0, 9)
         q((.375, e * .175, .77), (.135, .026, .165)); q((.335, e * .185, .67), (.085, .024, .13))
     chain(b, [at(-.58, 0, .76), at(-.655, 0, .62), at(-.665, .01, .44), at(-.64, .02, .33)], np.array((.034, .024, .020, .030)) * k, c1, 0, 8)
 
 
 def guards(Works):
-    """The two elephants at the foot of the stairs: the raw parts melted into one body, then smoothed, as cut from one block and polished."""
+    """The two elephants at the foot of the stairs, carved like the old polished sandstone of Dhauli: the raw parts melted into one body, folds cut into trunk and knees, then eye, ear edge, nails and harness laid on the surface; dark in the hollows, worn on the ridges."""
     import bpy
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    n = Mat('guard6'); geo = n.node('NewGeometry', out=0); pt = n.node('NewGeometry', out=7); fold = n.attr('fold', False); a, fine = n.noise(geo, .55, 5, .6), n.noise(geo, 3.2, 6, .65); wet = n.noise(n.v('MULTIPLY', geo, (1.6, 1.6, .22)), 1., 4, .6); c = n.mix(a, '#a88d63', '#d6c099'); c = n.mix(n.map(wet, .52, .74, 0., .38), c, '#6f6048'); c = n.mix(n.f('MULTIPLY', fold, .42), c, '#6a573b'); c = n.mix(n.map(pt, .497, .470, 0., .7), c, '#4d3e2b'); c = n.mix(n.map(pt, .510, .545, 0., .45), c, '#ead9b8')
+    pits = n.map(n.noise(geo, 7., 3, .6), .60, .74, 0., -.6); n.set(Base_Color=c, Roughness=n.map(fine, .35, .7, .30, .52), Normal=n.bump(n.f('ADD', fine, pits), .016))
+    def melt(name, b, voxel, its):
+        old = set(bpy.data.objects); b.mesh(name, [n.m]); o = next(iter(set(bpy.data.objects) - old)); e = o.modifiers.new('melt', 'REMESH'); e.mode = 'VOXEL'; e.voxel_size = voxel; e.use_smooth_shade = True; e = o.modifiers.new('polish', 'SMOOTH'); e.factor = .5; e.iterations = its; me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me; len(me.materials) or me.materials.append(n.m); return o, me
     for s, k in ((1, 7.6), (-1, 7.3)):
-        n = Mat('guard6'); g = n.node('NewGeometry', out=0); a = n.noise(g, .55, 5, .6); n.set(Base_Color=n.mix(a, '#a3875c', '#d3bc92'), Roughness=.42, Normal=n.bump(n.noise(g, 3.2, 5, .62), .03)); b = Works(9); statue(b, V3(245.2, s * 24.9, 1.68), k, s); old = set(bpy.data.objects); b.mesh('guard%d' % s, [n.m])
-        for o in set(bpy.data.objects) - old: e = o.modifiers.new('melt', 'REMESH'); e.mode = 'VOXEL'; e.voxel_size = .075; e.use_smooth_shade = True; e = o.modifiers.new('polish', 'SMOOTH'); e.factor = .5; e.iterations = 30
+        p = V3(245.2, s * 25.9, 1.68); g = np.random.RandomState(50 + s); b = Works(9); statue(b, p, k, s); o, me = melt('guard%d' % s, b, .048, 70); N = len(me.vertices); P = np.empty(N * 3, np.float32); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3); nm = np.empty(N * 3, np.float32); me.vertices.foreach_get('normal', nm); nm = nm.reshape(-1, 3)
+        y, x, z = -(P[:, 0] - p[0]) / k, -(P[:, 1] - p[1]) / (k * s), (P[:, 2] - p[2]) / k; T = np.array(TRUNKS[s]); d = np.r_[0, np.cumsum(np.hypot(*np.diff(T, axis=0).T))]; q = np.linspace(0, d[-1], 160); L = np.stack([np.interp(q, d, T[:, i]) for i in (0, 1)], 1); D = np.hypot(x[:, None] - L[None, :, 0], z[:, None] - L[None, :, 1]); near = D.argmin(1); far = D.min(1); u = q[near]
+        wob = speck(P, .9) - .5; cut = lambda v, w: np.clip(1 - abs(np.mod(v + .5, 1) - .5) / w, 0, 1) ** 1.5          # narrow grooves between broad folds
+        trunk = np.clip((.15 - far) / .03, 0, 1) * np.clip((u - .10) / .05, 0, 1) * (abs(y) < .115) * np.clip((x - .575) / .02, 0, 1); f1 = cut(u / (.052 - .040 * u) + .7 * wob + 1.2 * abs(y), .20) * trunk
+        leg = np.clip((.52 - z) / .04, 0, 1) * (x < .45) * np.clip((far - .10) / .03, 0, 1); knee = np.exp(-((z - .30) / .055) ** 2) + .7 * np.exp(-((z - .13) / .035) ** 2); f2 = cut(z / .030 + 1.1 * wob + 3. * y, .20) * leg * np.clip(knee, 0, 1)
+        F = np.clip(f1 + f2, 0, 1); P = P - nm * (F * .0062 * k)[:, None] + nm * ((speck(P, .5) - .5) * .05)[:, None]
+        me.vertices.foreach_set('co', P.astype(np.float32).ravel()); me.attributes.new('fold', 'FLOAT', 'POINT').data.foreach_set('value', F.astype(np.float32)); me.update(); quads = [tuple(f.vertices) for f in me.polygons]; tree = BVHTree.FromPolygons([tuple(v) for v in P], quads)
+        at = lambda x_, y_, z_: p + np.array((-y_, -x_ * s, z_)) * k
+        def hit(A, B): A, B = np.asarray(A, float), np.asarray(B, float); w = tree.ray_cast(Vector(A), Vector((B - A) / np.linalg.norm(B - A)), float(np.linalg.norm(B - A))); return None if w[0] is None else np.array(w[0])
+        e_ = Works(9)
+        def cord(pairs, rad):
+            Q = [hit(A, B) for A, B in pairs]; Q = [w for w in Q if w is not None]; len(Q) > 1 and chain(e_, Q, rad * k, '#c8b18c', 0, 10)
+        for c_, tilt in ((.045, .0), (.085, .0)): cord([(at(c_ + tilt * math.sin(t), .6 * math.cos(t), .64 + .6 * math.sin(t)), at(c_, 0, .64)) for t in np.linspace(0, 2 * math.pi, 73)], .0075)          # the girth, two ropes
+        cord([(at(.03 - v * .55, .10 * math.sin(v * 0) + e, .72 - .02 * math.sin(v * 9)), at(.03 - v * .55, 0, .70)) for e in (.6,) for v in np.linspace(0, 1, 30)], .0065); cord([(at(.03 - v * .55, -.6, .72 - .02 * math.sin(v * 9)), at(.03 - v * .55, 0, .70)) for v in np.linspace(0, 1, 30)], .0065)          # the line back to the tail
+        for e in (1, -1):
+            c_ = [hit(at(.066, e * .6, h), at(.066, 0, h)) for h in (.62,)][0]; c_ is not None and ball(e_, c_, np.array((.022, .022, .026)) * k, '#c8b18c', 0, 14)          # a bell on the girth
+            w = hit(at(.575, e * .6, .845), at(.555, 0, .845))
+            if w is not None:          # the eye: long lids round a calm ball
+                ball(e_, w, np.array((.010, .017, .011)) * k, '#c8b18c', 0, 14); cord([(at(.575 + .030 * math.cos(t), e * .6, .845 + .017 * math.sin(t)), at(.555 + .030 * math.cos(t), 0, .845 + .017 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 25)], .0042); cord([(at(.575 + .042 * math.cos(t), e * .6, .850 + .030 * math.sin(t)), at(.555 + .042 * math.cos(t), 0, .850 + .030 * math.sin(t))) for t in np.linspace(.35, math.pi - .2, 14)], .0036)
+            rim = [(.43, .92), (.36, .935), (.285, .905), (.245, .84), (.24, .76), (.262, .68), (.292, .615), (.322, .572)]; R_ = np.array(rim); dd = np.r_[0, np.cumsum(np.hypot(*np.diff(R_, axis=0).T))]; v = np.linspace(0, dd[-1], 60); cord([(at(np.interp(i, dd, R_[:, 0]) + .008, e * .6, np.interp(i, dd, R_[:, 1])), at(np.interp(i, dd, R_[:, 0]) + .008, 0, np.interp(i, dd, R_[:, 1]))) for i in v], .0085)
+        step = .07 if s > 0 else -.02
+        for x_, y_, d_ in ((-.42, .14, step), (-.36, -.14, -step), (.22, .14, -.06 * s), (.20, -.14, .05 * s)):
+            for t in np.linspace(-1.15, 1.15, 5): cx_, cy_ = x_ + d_, y_; w = hit(at(cx_ + .4 * math.cos(t), cy_ + .4 * math.sin(t), .034), at(cx_, cy_, .034)); w is not None and ball(e_, w, np.array((.017, .017, .024)) * k, '#c8b18c', 0, 12)          # nails
+        o2, m2 = melt('guardwork%d' % s, e_, .022, 3); m2.attributes.new('fold', 'FLOAT', 'POINT'); print('elephant', N, len(m2.vertices), 'points', flush=True)
 
 
 def band(b, x, ya, yb, z, h, g, stone=False):
@@ -348,7 +377,7 @@ def palace(seed=77, Works=None):
             b.beam((xa, s * (w + .45), za - .35), (x, s * (w + .45), z - .35), .9, 2.2, '#c2ac8a', 1); b.beam((xa, s * (w + .45), za + .82), (x, s * (w + .45), z + .82), 1.1, .22, '#d2c09f', 1); b.block(x1, x, *sorted((s * w, s * (w + 1.7))), z - 2.4, z + 1.15, '#c2ac8a', 1); b.block(x1 - .1, x + .1, *sorted((s * (w - .1), s * (w + 1.8))), z + 1.15, z + 1.4, '#d6c4a4', 1)
             if k < n - 1: xm, ym = (x1 + x) / 2, s * (w + .85); b.post((xm, ym, z + 1.4), (xm, ym, z + 2.7), 1, 1, '#d2bf9c', 1, 16, [(0, .42), (.06, .44), (.12, .26), (.22, .22), (.42, .50), (.62, .62), (.78, .52), (.86, .40), (.92, .56), (1., .60), (1., .48), (.92, .02)]); ball(b, V3(xm, ym, z + 2.92), (.20, .20, .36), '#ffffff', 13, 10); LAMPS.append((xm - .5, ym, z + 3.3))
         b.block(x1 + .1, xa, -w, w, z - 4., z - .32, '#9b8666', 1); x = x1
-    for s in (1, -1): y0, y1 = s * 19.4, s * 32.; b.block(242.6, 247.8, *sorted((y0, y1)), -1.4, 1.3, '#bfa988', 1); b.block(242.3, 248.1, *sorted((y0 - s * .3, y1 + s * .3)), 1.3, 1.7, '#d2c09f', 1)          # the plinths of the two great elephants (guards())
+    for s in (1, -1): y0, y1 = s * 19.6, s * 33.; b.block(242.6, 247.8, *sorted((y0, y1)), -1.4, 1.3, '#bfa988', 1); b.block(242.3, 248.1, *sorted((y0 - s * .3, y1 + s * .3)), 1.3, 1.7, '#d2c09f', 1)          # the plinths of the two great elephants (guards())
     w = 15.
     # ---------------- the terrace: two steps of dressed stone, each with a carved band of elephants and geese
     e0, e1, zl, xb, hw = EDGE; gs = np.random.RandomState(44)
@@ -576,8 +605,4 @@ def rays(src, dst, at, power=.55, reach=.85, tint=(1., .70, .34), steps=96, scal
     for i in range(steps):
         k = 1 - reach * i / steps; a = (1 - i / steps) ** 1.3; x, y = cx + (X - cx) * k, cy + (Y - cy) * k; x0, y0 = np.clip(x.astype(int), 0, ww - 2), np.clip(y.astype(int), 0, hh - 2); fx, fy = x - x0, y - y0; out += a * ((m[y0, x0] * (1 - fx) + m[y0, x0 + 1] * fx) * (1 - fy) + (m[y0 + 1, x0] * (1 - fx) + m[y0 + 1, x0 + 1] * fx) * fy); tot += a
     out /= tot
-    # the light between the pillars: one thin streak out of every gap, drawn from the sun through the gap down over the stairs; its strength is the light really seen in that gap
-    pitch, low, mid = .01596 * scale * ww, cy + .165 * scale * hh, cy + .125 * scale * hh; rows = slice(int(cy + .10 * scale * hh), int(cy + .15 * scale * hh)); dy = np.maximum(Y - cy, 1.); foot = (X - cx) * (mid - cy) / dy / pitch; beam = np.zeros_like(m)          # foot: where a line from the sun to this point crosses the hall, counted in gaps
-    for i, (mul, thin, long_) in enumerate(((.45, .10, .8), (.75, .07, 1.), (.55, .13, .9), (1., .09, 1.25), (.9, .12, 1.1), (.8, .07, 1.3), (1., .11, .95), (.5, .08, 1.1), (.65, .12, .75))):
-        c = int(cx + (i - 4) * pitch); seen = float(np.clip((lum[rows, max(c - 1, 0):c + 2].mean() - .45) / .25, 0, 1)); v = (Y - low) / (.30 * long_ * scale * hh); beam += mul * seen * np.exp(-((foot - (i - 4)) / thin) ** 2) * np.clip((Y - low) / (.012 * scale * hh), 0, 1) * np.clip(1 - v, 0, 1) ** 1.3
-    streak = np.asarray(blur(beam, 1.).resize((w, h), Image.BICUBIC)); big = np.asarray(blur(out, 1.5).resize((w, h), Image.BICUBIC)); soft = np.asarray(blur(np.asarray(Image.fromarray(m.astype(np.float32)).resize((ww // 4, hh // 4), Image.BOX)), ww / 60).resize((w, h), Image.BICUBIC)); g = np.clip(big * 1.9 + soft * .16 + streak * 1.05, 0, 1)[..., None] * power * np.asarray(tint, np.float32); Image.fromarray((np.clip(1 - (1 - im) * (1 - g), 0, 1) * 255 + .5).astype(np.uint8)).save(dst)
+    big = np.asarray(blur(out, 1.5).resize((w, h), Image.BICUBIC)); soft = np.asarray(blur(np.asarray(Image.fromarray(m.astype(np.float32)).resize((ww // 4, hh // 4), Image.BOX)), ww / 60).resize((w, h), Image.BICUBIC)); g = np.clip(big * 1.9 + soft * .16, 0, 1)[..., None] * power * np.asarray(tint, np.float32); Image.fromarray((np.clip(1 - (1 - im) * (1 - g), 0, 1) * 255 + .5).astype(np.uint8)).save(dst)
