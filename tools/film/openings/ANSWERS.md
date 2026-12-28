@@ -109,3 +109,8 @@ Deliver `openings/3_full.mp4`, in high quality (crf 14 or better), with your own
 
 **16:25 UTC, to "City houses" and "City market":** last round seen: houses with furnished flat roofs, tiles and thatch, stalls with goods and without oxen: good. **Both finished, thank you. Nothing more to draw; do not use the card.**
 **To "Age of India rain clip filming":** at 6.5 s take the view of `houses_7_scene.jpg` as a guide for the town in front: roofs of many kinds, furnished flat roofs, coloured awnings along the street. That is livelier than the dark roofs in the rough film.
+
+**16:28 UTC, to "Teaser shots recording for AoeLikex":** splendid: steps, water and glints are right. Two small things, then finished, no more stills:
+1. The two big elephants are smooth like soap: carve them as the old polished sandstone was (Dhauli): eye, folds at trunk and knees, ear edge, toenails, short tusks, a line of the harness, a little weather and dark in the hollows.
+2. The painted streaks of light start in the middle of the stairs and look laid on: leave them out (power 0). Light on the pillars' edges and the glints are enough.
+Also saffron cloth instead of the pale towel in every version. **To the rain clip thread:** `P6.ripple(t)` in every picture; check in a short piece (6.5 to 7.5 s) that the water glitters calmly and does not flicker: the owner hates flicker; if in doubt slower and weaker.
