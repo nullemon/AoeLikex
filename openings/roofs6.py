@@ -87,6 +87,23 @@ def _lin(h): from opening_people import lin3; return lin3(h)
 def _put(s, V, F, C, mat, k): s.V.append(V); s.F.append(F + s.n); s.C.append(C); s.G.append(V + s.g.uniform(0, 40, 3)); s.M.append(np.full(len(F), mat)); s.n += len(V)
 
 
+def kitchen(b, x, y, z, k):
+    """The small house of a fire: walls of clay, a steep roof of old grey straw in thick courses, the ridge across the street's line so that its slope and wall are seen, a raised cap in the ridge where the smoke comes out. The three are not alike."""
+    g = np.random.RandomState(80 + k); L, w, hw, hr = ((5.6, 3.8, 2.3, 2.4), (4.8, 3.4, 2.1, 2.2), (6.6, 4.2, 2.4, 2.6))[k]; clay, straw = ('#a88a68', '#b7a68a', '#9a7656')[k], ('#77684a', '#8a7a58', '#6c6049')[k]; X0, X1, Y0, Y1 = x - w / 2, x + w / 2, y - L / 2, y + L / 2
+    b.block(X0, X1, Y0, Y1, z - .4, z + hw, clay, 1); b.block(X0 - .12, X1 + .12, Y0 - .12, Y1 + .12, z - .4, z + .35, '#7d6148', 1); dy = y + (.9, -.8, 1.2)[k]; b.block(X0 - .03, X0 + .1, dy - .42, dy + .42, z + .35, z + 1.85, '#1a120b', 4); b.beam((X0 - .05, dy - .62, z + 1.92), (X0 - .05, dy + .62, z + 1.92), .14, .14, '#5a4028', 0); [b.beam((X0 - .05, dy + e * .5, z + .35), (X0 - .05, dy + e * .5, z + 1.9), .11, .11, '#5a4028', 0, up=(1, 0, 0)) for e in (1, -1)]
+    for Y in (Y0 + .02, Y1 - .02): b.add([(X0, Y, z + hw), (X1, Y, z + hw), (x, Y, z + hw + hr)], [(0, 1, 2, 2)], clay, 1)
+    base = np.array(_lin(straw)); eave = .55; run = w / 2 + eave; low = z + hw - eave * hr / (w / 2); high = z + hw + hr + .12; rows = 6; ys = np.arange(Y0 - .5, Y1 + .51, .09); n = len(ys); sag = -.10 * np.sin(np.pi * (ys - ys[0]) / (ys[-1] - ys[0]))
+    for sd in (1, -1):
+        for r in range(rows):          # from the eaves up, each course lies on the one below and ends ragged
+            t0, t1 = r / rows - .02, min(1., (r + 1.35) / rows); rag = .035 * g.rand(n) + .03 * np.sin(ys * g.uniform(1.5, 3.) + g.uniform(0, 6)); T = np.stack([t0 - rag, t0 - rag, np.full(n, (t0 + t1) / 2), np.full(n, t1)], 1); lift = np.stack([np.full(n, .02), .20 + .03 * g.rand(n), .17 + .03 * g.rand(n), np.full(n, .06)], 1)
+            P = np.stack([x + sd * (run * (1 - T) + lift * .72), np.repeat(ys[:, None], 4, 1), low + (high - low) * T + lift * .55 + sag[:, None]], -1); c = base * (1 + .35 * (speck(np.stack([np.repeat(ys[:, None], 4, 1), T * 6 + r, 0 * T + sd + k * 9], -1), 1.1) - .5))[..., None] * np.array((.55, .9, 1., .9))[None, :, None] * g.uniform(.86, 1.1); F = OC.grid_faces(n, 4); b.V.append(P.reshape(-1, 3)); b.F.append(F + b.n); b.C.append(c.reshape(-1, 3)); b.G.append(np.stack([T * 4 + r * 3.1, np.repeat(ys[:, None], 4, 1), 0 * T], -1).reshape(-1, 3) + k * 17); b.M.append(np.full(len(F), THATCH)); b.n += n * 4
+        for e in (Y0 - .42, Y1 + .42): b.post((x + sd * (run + .1), e, low - .05), (x - sd * .22, e + g.uniform(-.04, .04), high + .42), .055, .05, '#6e5636', 0, 7)          # bamboo along the edge, crossed over the ridge
+        t_ = .52; q = x + sd * (run * (1 - t_) + .17), low + (high - low) * t_ + .15; b.post((q[0], Y0 - .55, q[1]), (q[0], Y1 + .55, q[1]), .04, .035, '#7d6845', 0, 6)
+    yc = y; b.post((x, Y0 - .5, high + .05), (x, yc - .62, high + .0), .17, .16, straw, THATCH, 9); b.post((x, yc + .62, high + .0), (x, Y1 + .5, high + .05), .16, .17, straw, THATCH, 9)
+    for e in (1, -1): b.post((x + e * .34, yc - .5, high - .15), (x + e * .34, yc - .5, high + .42), .04, .04, '#5a4028', 0, 6); b.post((x + e * .34, yc + .5, high - .15), (x + e * .34, yc + .5, high + .42), .04, .04, '#5a4028', 0, 6); b.beam((x + e * .30, yc - .75, high + .50), (x + e * .30, yc + .75, high + .50), .75, .10, straw, THATCH, up=(e * .6, 0, .8))
+    [b.pot(X0 - .5 - .4 * i, dy - e * 1.1 - .3 * i, z, g.uniform(.17, .27), ('#8f4a30', '#2a2420', '#7d3f2b')[(i + k) % 3]) for i, e in ((0, 1), (1, 1), (0, -1))]; [b.beam((X0 - .3, y - L * .36 + g.uniform(-.1, .1) + .0, z + .1 + .13 * i), (X0 - .3, y - L * .36 + 1.3 + g.uniform(-.1, .1), z + .1 + .13 * i), .24, .12, ('#6a4a2e', '#7c5a3a')[i % 2], 0) for i in range(6)]          # jars and a stack of firewood
+
+
 def yards(mats, Works, free, rise, seed=14):
     """Small courts in the lanes: a wall of mud, a well of clay rings, a tree, a line with washing, stacks of wood and jars. Set only where the fourth and fifth second see them."""
     import opening_land as LA
@@ -103,8 +120,7 @@ def yards(mats, Works, free, rise, seed=14):
             du = g.uniform(.12, .24); n = 9; U, S_ = np.meshgrid(np.linspace(u, u + du, n), np.linspace(0, 1, 9), indexing='ij'); L = g.uniform(.9, 2.); P = p + (q - p) * U[..., None] - np.stack([0 * U, .07 * np.sin(U * 90) * S_ + .10 * S_ ** 2, .22 * np.sin(np.pi * U) + L * S_], -1); b.add(P, OC.grid_faces(n, 9), ('#d9ccb0', '#c87a34', '#a83c2c', '#e6dcc4', '#5a6d86', '#c9a24a')[g.randint(6)], 6); u += du + g.uniform(.01, .07)
         for _ in range(5): b.pot(x + g.uniform(-2.6, 2.6), y - 1.2 + g.uniform(-.6, .6), z, g.uniform(.16, .28), ('#8f4a30', '#2a2420')[g.randint(2)])
         G.put(('neem', 'neem', 'date')[k % 3], x + g.uniform(-3, 3), y - sy * 2.2, g.uniform(.55, .85), g.uniform(0, 6.3), k % 2, z)
-    for k, (x, y, *_) in enumerate(Smokes.FIRES):          # every smoke has its kitchen: a small house of clay with an opening in the thatch
-        z = float(rise(x)); L, w = (5.2, 4.6, 6.)[k], (1.9, 1.7, 2.1)[k]; b.block(x - L / 2, x + L / 2, y - w, y + w, z - .3, z + 2.5, ('#c2a077', '#b98f63', '#cdb48c')[k], 1); vault(b, (x - L / 2, y, z + 2.5), (x + L / 2, y, z + 2.5), w + .25, 1.75, '#a07850', kind='thatch', pots=0); b.post((x, y, z + 4.3), (x, y, z + 4.95), .34, .30, '#6b5238', 0, 9)
+    for k, (x, y, *_) in enumerate(Smokes.FIRES): kitchen(b, x, y, float(rise(x)), k)          # every smoke has its kitchen
     b.mesh('yards', mats); return out
 
 
@@ -130,14 +146,14 @@ class Smokes:
     A thread is a body of air whose density follows a line that the wind bends more and more; two layers of noise curl it, a third tears it to shreds higher up. to(f) lets it rise."""
     WIND = (.42, .91)
     #        x, y (a court or a roof opening), foot above the ground, height, breadth below and above, colour, density, curl, tearing, speed (m/s), noise size, seed
-    FIRES = ((103., 28.5, 4.7, 26., .16, 2.1, (.62, .70, .82), 1.7, 7.5, .62, 1.1, .30, 3.), (97., -26., 4.7, 15., .30, 1.5, (.86, .84, .80), 1.0, 4.2, .56, .7, .55, 41.), (236., -86., 4.7, 44., .35, 5.0, (.72, .74, .80), 1.3, 13.0, .60, 2.2, .17, 77.))
+    FIRES = ((103., 28.5, 4.7, 26., .16, 2.1, (.62, .70, .82), .85, 7.5, .62, 1.1, .30, 3.), (97., -26., 4.7, 15., .30, 1.5, (.86, .84, .80), .5, 4.2, .56, .7, .55, 41.), (236., -86., 4.7, 44., .35, 5.0, (.72, .74, .80), .65, 13.0, .60, 2.2, .17, 77.))
     def __init__(s, rise):
         s.t = []
         for k, (x, y, foot, H, r0, r1, tint, dens, curl, tear, speed, size, seed) in enumerate(s.FIRES):
             z0 = float(rise(x)) + foot; n = Mat('smoke_%d' % k); P = n.node('NewGeometry', out=0); q = n.node('SeparateXYZ', P).node.outputs; u = n.map(q[2], z0, z0 + H); drift = n.N.new('ShaderNodeCombineXYZ'); s.t.append((drift, speed)); up = n.v('SUBTRACT', P, drift.outputs[0]); sd = n.v('ADD', up, (seed, seed * 1.7, seed * .3))
             lean = n.f('MULTIPLY', n.f('POWER', u, 1.9), H * .42); a = n.node('SeparateXYZ', n.noise(sd, size * .45, 3, .5, out=1)).node.outputs; c = n.node('SeparateXYZ', n.noise(sd, size * 1.9, 4, .6, out=1)).node.outputs; amp, amp2 = n.f('MULTIPLY', u, curl), n.f('MULTIPLY', n.f('SQRT', u), curl * .30)
             off = lambda i, w: n.f('ADD', n.f('MULTIPLY', lean, w), n.f('ADD', n.f('MULTIPLY', n.f('SUBTRACT', a[i], .5), n.f('MULTIPLY', amp, 2.)), n.f('MULTIPLY', n.f('SUBTRACT', c[i], .5), n.f('MULTIPLY', amp2, 2.)))); dx, dy = n.f('SUBTRACT', n.f('SUBTRACT', q[0], x), off(0, s.WIND[0])), n.f('SUBTRACT', n.f('SUBTRACT', q[1], y), off(1, s.WIND[1])); rr = n.f('SQRT', n.f('ADD', n.f('MULTIPLY', dx, dx), n.f('MULTIPLY', dy, dy))); wide = n.f('ADD', r0, n.f('MULTIPLY', n.f('POWER', u, 1.25), r1))
-            body = n.map(n.f('DIVIDE', rr, wide), 0., 1., 1., 0., 'SMOOTHSTEP'); f = n.noise(sd, size * 3.1, 5, .68); shred = n.map(f, n.f('SUBTRACT', n.f('MULTIPLY', u, tear + .10), .02), n.f('ADD', n.f('MULTIPLY', u, tear + .04), .22), 0., 1., 'SMOOTHSTEP'); d = n.f('MULTIPLY', n.f('MULTIPLY', body, shred), n.f('MULTIPLY', n.f('DIVIDE', dens * r0, wide), n.f('POWER', n.f('SUBTRACT', 1., u), .8))); n.L.new(n.node('VolumeScatter', tint, d, .35), n.o.inputs['Volume']); [n.L.remove(e) for e in list(n.o.inputs[0].links)]
+            body = n.map(n.f('DIVIDE', rr, wide), 0., 1., 1., 0., 'SMOOTHSTEP'); f = n.noise(sd, size * 3.1, 5, .68); shred = n.map(f, n.f('SUBTRACT', n.f('MULTIPLY', u, tear + .10), .02), n.f('ADD', n.f('MULTIPLY', u, tear + .04), .22), 0., 1., 'SMOOTHSTEP'); d = n.f('MULTIPLY', n.f('MULTIPLY', body, shred), n.f('MULTIPLY', n.f('DIVIDE', dens * r0, wide), n.f('POWER', n.f('SUBTRACT', 1., u), .8))); n.L.new(n.node('VolumeScatter', n.mix(n.map(body, .10, .60), (1., .66, .36), tint), d, .35), n.o.inputs['Volume']); [n.L.remove(e) for e in list(n.o.inputs[0].links)]
             m = curl * 1.3 + r1; wx, wy = H * .42 * s.WIND[0], H * .42 * s.WIND[1]; A, B = (x - m, y - m, z0), (x + wx + m, y + wy + m, z0 + H); o = flat_mesh('smoke_%d' % k, [(i, j, l) for i in (A[0], B[0]) for j in (A[1], B[1]) for l in (A[2], B[2])], ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)), n.m, smooth=False); o.visible_shadow = False
         s.to(0)
     def to(s, f):

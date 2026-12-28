@@ -41,6 +41,7 @@ def free(x, y): return (X_TOWN - 5 < x < 440 and abs(y) < side(x) + 4) or RIVER[
 
 
 # ------------------------------------------------------------------ stuffs
+DAWN, RIPPLES = [], []
 def stuffs():
     m = {}
     n = Mat('polished'); g = n.attr('g'); a, s = n.noise(g, 1.3, 4), n.noise(g, 34., 2, .5); spot = n.map(s, .60, .66); n.set(Base_Color=n.mix(n.f('MULTIPLY', spot, .75), n.mix(n.map(a, .3, .7), '#cda678', '#e4c8a2'), '#3b2f27'), Roughness=.09, Specular_IOR_Level=.6, Coat_Weight=1., Coat_Roughness=.03); m['stone'] = n.m
@@ -49,7 +50,10 @@ def stuffs():
     n = Mat('leafgold6'); n.set(Base_Color='#ffb02a', Metallic=.45, Roughness=.25); m['leafgold'] = n.m
     n = Mat('silvern'); g = n.attr('g'); n.set(Base_Color='#dcdad2', Metallic=1., Roughness=.24); m['silver'] = n.m
     n = Mat('floor6'); g = n.node('NewGeometry', out=0); q = n.v('MULTIPLY', g, (.55, 7., 1.)); a, b = n.noise(q, 1., 5, .6), n.noise(g, .35, 4); n.set(Base_Color=n.mix(n.map(a, .3, .7), '#3e2514', '#70482a'), Roughness=n.map(b, .3, .7, .10, .24), Coat_Weight=.6, Coat_Roughness=.08, Normal=n.bump(a, .0016)); m['floor'] = n.m
-    n = Mat('canal6'); g = n.node('NewGeometry', out=0); a, b = n.noise(n.v('MULTIPLY', g, (1.6, .42, 1.)), 1.5, 5, .60), n.noise(g, .05, 3); n.set(Base_Color='#0d1712', Roughness=.035, Specular_IOR_Level=.75, IOR=1.33, Normal=n.bump(a, .0125)); m['water'] = n.m
+    n = Mat('canal6'); g0 = n.node('NewGeometry', out=0); flow = n.N.new('ShaderNodeCombineXYZ'); RIPPLES[:] = [flow]; g = n.v('ADD', g0, flow.outputs[0]); a, b = n.noise(n.v('MULTIPLY', g, (1.6, .42, 1.)), 1.5, 5, .60), n.noise(g, .05, 3); n.set(Base_Color='#0d1712', Roughness=.035, Specular_IOR_Level=.75, IOR=1.33, Normal=n.bump(a, .0125)); m['water'] = n.m
+    # the sun's path: glints on the ripples, close together in the middle, single ones at the sides, broader towards us; only for the eye
+    p = n.node('SeparateXYZ', g0).node.outputs; u = n.f('DIVIDE', n.f('ABSOLUTE', p[1]), n.map(p[0], 122., 241., 4.6, 1.5)); tall = n.noise(n.v('MULTIPLY', g, (1.15, .36, 1.)), 1., 5, .62); low = n.map(u, 0., 2., .43, .74); spark = n.map(tall, low, n.f('ADD', low, .075), 0., 1., 'SMOOTHSTEP'); soft = n.f('MULTIPLY', n.f('EXPONENT', n.f('MULTIPLY', n.f('MULTIPLY', u, u), -1.3)), .07); k = n.f('MULTIPLY', n.f('MULTIPLY', n.f('ADD', n.f('MULTIPLY', spark, n.map(u, 1.2, 2.2, 1., 0.)), soft), n.map(p[0], 234., 241., 1., 0.)), n.node('LightPath')); k = n.f('MULTIPLY', k, 1.); DAWN.append((k.node.inputs[1], .12, 3.2))
+    e = n.node('Emission', n.mix(n.map(u, 0., 1.4), '#ffc868', '#ff9a35'), k); j = n.N.new('ShaderNodeAddShader'); n.L.new(n.b.outputs[0], j.inputs[0]); n.L.new(e, j.inputs[1]); n.L.new(j.outputs[0], n.o.inputs[0])
     n = Mat('park6'); g, c = n.node('NewGeometry', out=0), n.col('c'); a, b, f = n.noise(g, .16, 5, .6), n.noise(g, 2.2, 5, .7), n.noise(g, 16., 3, .7); n.set(Base_Color=n.v('SCALE', c, n.f('MULTIPLY', n.map(a, .3, .7, .72, 1.22), n.map(b, .3, .7, .72, 1.25))), Roughness=.95, Normal=n.bump(n.f('ADD', b, n.f('MULTIPLY', f, .5)), .05)); m['park'] = n.m
     n = Mat('thatch6'); g, c = n.attr('g'), n.col('c'); q = n.v('MULTIPLY', g, (1., 26., 26.)); a, f, lay = n.noise(q, 1., 4, .65), n.noise(g, .35, 4), n.f('FRACT', n.f('DIVIDE', n.node('SeparateXYZ', n.v('ADD', g, n.v('SCALE', n.noise(g, 1.4, 3, out=1), .22))).node.outputs[0], .95)); n.set(Base_Color=n.v('SCALE', c, n.f('MULTIPLY', n.f('MULTIPLY', n.map(a, .3, .7, .6, 1.3), n.map(f, .3, .7, .8, 1.15)), n.map(lay, 0., .14, .5, 1.))), Roughness=.8, Sheen_Weight=.4, Sheen_Roughness=.4, Normal=n.bump(n.f('ADD', a, n.f('MULTIPLY', n.map(lay, 0, .12), 1.6)), .05)); m['thatch'] = n.m
     n = Mat('lotus6'); g = n.attr('g'); a = n.noise(g, 2.2, 4); n.set(Base_Color=n.mix(n.map(a, .35, .7), '#f6bd4e', '#c98430'), Metallic=1., Roughness=.24); t = n.node('BsdfTranslucent', lin("#ffb347").tolist()); x = n.N.new('ShaderNodeMixShader'); x.inputs[0].default_value = .45; n.L.new(n.b.outputs[0], x.inputs[1]); n.L.new(t, x.inputs[2]); n.L.new(x.outputs[0], n.o.inputs[0]); m['lotus'] = n.m
@@ -193,14 +197,33 @@ def walk(b, s, y0, y1, tiers, g):
 
 
 LAMPS = []
+def chain(b, P, r, col, mat, seg=12):
+    """A limb of closed eggs that overlap: only closed bodies can be melted into one stone."""
+    P, r = np.array(P, float), np.broadcast_to(np.asarray(r, float), (len(P),)); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    u = 0.
+    while u <= d[-1]: q = float(np.interp(u, d, r)); ball(b, np.array([np.interp(u, d, P[:, c]) for c in range(3)]), (q, q, q), col, mat, seg); u += max(q * .28, .02)
+
+
 def statue(b, p, k, s):
-    """A stone elephant that stands and looks to the town: whole body, calm, unharmed; the two are not alike."""
-    c1, c2 = '#c8b18c', '#bca47f'; at = lambda x, y, z: p + np.array((-x, y * s, z)) * k; q = lambda c, r_, c_=c1: ball(b, at(*c), np.array(r_) * k, c_, 1, 18)
-    q((-.10, 0, .62), (.50, .27, .30)); q((-.38, 0, .60), (.26, .25, .28)); q((.18, 0, .66), (.28, .25, .29)); q((.50, 0, .82), (.20, .18, .22)); q((.56, .07, .95), (.11, .09, .10)); q((.56, -.07, .95), (.11, .09, .10))
-    for x, y, d in ((-.42, .15, .03), (-.38, -.15, -.05), (.24, .15, .05 * s), (.20, -.15, -.03)): tube(b, [at(x, y, .52), at(x + d * .4, y, .28), at(x + d, y, .07), at(x + d, y, 0)], np.array((.135, .10, .095, .115)) * k, c1, 1, 12)
-    tube(b, [at(.62, 0, .82), at(.74, 0, .66), at(.78, .01, .44), at(.76, .02, .24), at(.80 + .05 * s, .03, .10), at(.88 + .05 * s, .03, .10)], np.array((.125, .095, .07, .055, .042, .034)) * k, c1, 1, 12)
-    for e in (1, -1): tube(b, [at(.60, e * .10, .68), at(.76, e * .14, .60), at(.90, e * .13, .64)], np.array((.036, .030, .010)) * k, '#e0d2b6', 1, 8); ball(b, at(.40, e * .21, .74), np.array((.15, .035, .20)) * k, c2, 1, 14)
-    tube(b, [at(-.60, 0, .74), at(-.66, 0, .52), at(-.64, .02, .30)], np.array((.035, .02, .025)) * k, c2, 1, 7); b.beam(at(-.10, 0, .90), at(-.10, 0, .925), .42 * k, .56 * k, '#b79a6e', 1); [b.beam(at(-.10 + .02, e * .275, .90), at(-.10, e * .285, .50), .50 * k, .02 * k, '#b79a6e', 1, up=(0, 1, 0)) for e in (1, -1)]
+    """A great stone elephant seen from the side, the head towards the water: calm, unharmed; the two are not alike. Raw parts, guards() melts them into one stone."""
+    c1 = '#c8b18c'; at = lambda x, y, z: p + np.array((-y, -x * s, z)) * k; q = lambda c, r_, tilt=None: ball(b, at(*c), np.array((r_[1], r_[0], r_[2])) * k, c1, 0, 20)
+    q((-.08, 0, .63), (.47, .25, .27)); q((-.34, 0, .62), (.27, .235, .265)); q((.17, 0, .66), (.28, .24, .27)); q((-.10, 0, .74), (.36, .17, .19)); q((.36, 0, .74), (.20, .16, .19)); q((.50, 0, .82), (.175, .155, .195)); [q((.52, e * .062, .955), (.095, .075, .085)) for e in (1, -1)]
+    step = .07 if s > 0 else -.02
+    for x, y, d in ((-.42, .14, step), (-.36, -.14, -step), (.22, .14, -.06 * s), (.20, -.14, .05 * s)): chain(b, [at(x, y, .58), at(x + d * .3 + (.03 if x < 0 else 0), y, .34), at(x + d, y, .13), at(x + d, y, .04), at(x + d, y, 0)], np.array((.135, .098, .080, .098, .102)) * k, c1, 0, 14)
+    T = [(.61, .82), (.71, .69), (.755, .52), (.75, .34), (.77, .19), (.85, .11), (.93, .15), (.945, .22)] if s > 0 else [(.61, .82), (.71, .70), (.77, .54), (.78, .38), (.74, .24), (.66, .17), (.60, .22), (.61, .29)]
+    chain(b, [at(x, 0, z) for x, z in T], np.array((.125, .098, .076, .062, .051, .043, .036, .030)) * k, c1, 0, 14); q((.60, 0, .665), (.07, .055, .05))
+    for e in (1, -1):
+        chain(b, [at(.62, e * .085, .70), at(.72, e * .125, .62), at(.83, e * .135, .60), at(.92, e * .12, .645)], np.array((.034, .031, .025, .012)) * k, c1, 0, 9); q((.635, e * .118, .835), (.020, .012, .016))
+        q((.375, e * .175, .77), (.135, .026, .165)); q((.335, e * .185, .67), (.085, .024, .13))
+    chain(b, [at(-.58, 0, .76), at(-.655, 0, .62), at(-.665, .01, .44), at(-.64, .02, .33)], np.array((.034, .024, .020, .030)) * k, c1, 0, 8)
+
+
+def guards(Works):
+    """The two elephants at the foot of the stairs: the raw parts melted into one body, then smoothed, as cut from one block and polished."""
+    import bpy
+    for s, k in ((1, 7.6), (-1, 7.3)):
+        n = Mat('guard6'); g = n.node('NewGeometry', out=0); a = n.noise(g, .55, 5, .6); n.set(Base_Color=n.mix(a, '#a3875c', '#d3bc92'), Roughness=.42, Normal=n.bump(n.noise(g, 3.2, 5, .62), .03)); b = Works(9); statue(b, V3(245.2, s * 24.9, 1.68), k, s); old = set(bpy.data.objects); b.mesh('guard%d' % s, [n.m])
+        for o in set(bpy.data.objects) - old: e = o.modifiers.new('melt', 'REMESH'); e.mode = 'VOXEL'; e.voxel_size = .075; e.use_smooth_shade = True; e = o.modifiers.new('polish', 'SMOOTH'); e.factor = .5; e.iterations = 30
 
 
 def band(b, x, ya, yb, z, h, g, stone=False):
@@ -264,7 +287,7 @@ def front(b, s, X0, ya, yb, lv, top, k, g, step=3.9, high=4.15, base=True):
         for j, z in enumerate(list(lv) + [top + .35]):
             if j:
                 last = j == len(lv); b.block(X0 - 1.0, X0 + 2.4, a_, c_, z - .3, z, OAK, 0); last or rail2(b, (X0 - .9, a_, z), (X0 - .9, c_, z), 1.0, PALE, 1.0); band(b, X0 - 1.0, a_, c_, z - .92, .62, g)
-                not last and g.rand() < .38 and hanging(b, X0 - 1.12, s * m + g.uniform(-.5, .5), z + 1.02, g.uniform(1.0, 1.6), g.uniform(2.0, 2.9), ('#a83226', '#c9772c', '#d8c39a', '#34506e', '#7c2f4c')[g.randint(5)], g)
+                not last and g.rand() < .38 and hanging(b, X0 - 1.12, s * m + g.uniform(-.5, .5), z + 1.02, g.uniform(1.0, 1.6), g.uniform(2.0, 2.9), ('#a83226', '#c9772c', '#c4852f', '#34506e', '#7c2f4c')[g.randint(5)], g)
                 if last: break
             t_ = min(z + 3.0, top - .3); w_ = min(1.15, (c_ - a_) / 2 - .5); w_ > .5 and window(b, X0 + 2.26, s * m, z + .15, w_, min(2.35, (t_ - z) * .80), g.rand() < .32, None); [blossom(b, V3(X0 + 2.24, s * m + e * (w_ + .36), z + 1.9), .24, 8, 9) for e in (1, -1)]
 
@@ -307,21 +330,26 @@ def palace(seed=77, Works=None):
             z += .24
         eyes(b, cx - 2.3, cy, z, 2.1, 2.9, 4.6)
     nave(b, 1, FX - .7, 0, *NAVE, True)
-    # ---------------- the stairway to the water: pale dressed stone, four flights with three landings (the excavators found one of timber)
-    GARDEN.clear(); n, m_ = 4, 20; dz = (FLOOR - .1 - (WATER - .25)) / n; x = FX - 3.4; z = FLOOR - .08; w = 15.; tone = ('#c9b594', '#bfa988', '#d3c1a2', '#b8a27f', '#cbb797'); LAMPS.clear()
+    # ---------------- the stairway to the water: pale dressed stone, steps 18 cm high and 40 cm deep, four flights, each broader than the one above, three landings (the excavators found one of timber)
+    GARDEN.clear(); LAMPS.clear(); n, m_ = 4, 19; dz = (FLOOR - .1 - (WATER - .25)) / n; x = FX - 3.4; z = FLOOR - .08; tone = ('#d6c4a4', '#cdb995', '#decdae', '#c9b48e', '#d8c6a4'); shade = ('#8d785a', '#82704f', '#968263', '#7b6849', '#8a7657')
     for k in range(n):
-        xa, za = x, z
+        xa, za = x, z; w = (15., 15.8, 16.6, 17.4)[k]
         for i in range(m_):
-            z -= dz / m_; y = -w - g.uniform(0, 1.5)
-            while y < w: l_ = g.uniform(1.6, 3.4); a_, c_ = max(y, -w), min(y + l_, w); c_ - a_ > .05 and b.block(x - .36 - g.uniform(0, .02), x + .25, a_ + .006, c_ - .006, z - .30, z + g.uniform(-.012, .006) - .02 * math.exp(-((a_ + c_) / 2 / 5.) ** 2), tone[g.randint(5)], 1); y += l_
-            x -= .36
-        x1 = x - (2.2 if k < n - 1 else .6)
-        for y in np.arange(-w, w - .1, 2.5): b.block(x1, x + .2, y + .008, y + 2.492, z - .5, z - .004, tone[g.randint(5)], 1)
-        for s in (1, -1):          # low side walls, a block with a bowl of oil light at every landing
-            b.beam((xa, s * (w + .45), za - .35), (x, s * (w + .45), z - .35), .9, 2.2, '#c2ac8a', 1); b.beam((xa, s * (w + .45), za + .82), (x, s * (w + .45), z + .82), 1.1, .22, '#d2c09f', 1); b.block(x1, x, *sorted((s * w, s * (w + .9))), z - 1.4, z + .95, '#c2ac8a', 1); b.block(x1 - .06, x + .06, *sorted((s * (w - .1), s * (w + 1.))), z + .95, z + 1.15, '#d6c4a4', 1)
-            xm = (x1 + x) / 2; k < n - 1 and (b.post((xm, s * (w + .45), z + 1.15), (xm, s * (w + .45), z + 1.6), 1, 1, '#8a5a30', 9, 12, [(0, .22), (.2, .10), (.5, .16), (.8, .34), (1., .38), (1., .30), (.8, .02)]), ball(b, V3(xm, s * (w + .45), z + 1.72), (.10, .10, .19), '#ffffff', 13, 8), LAMPS.append((xm, s * (w + .45), z + 1.85)))
+            z -= dz / m_; y = -w - g.uniform(0, 1.5); quiet = i >= m_ - 2 and k < n - 1          # the last courses before a landing are plain: from the front they are what is seen of it
+            while y < w:
+                l_ = g.uniform(1.6, 3.4); a_, c_ = max(y, -w), min(y + l_, w); y += l_
+                if c_ - a_ < .05: continue
+                worn = math.exp(-((a_ + c_) / 2 / 5.) ** 2); t = g.uniform(-.008, .004) - .022 * worn; mul = 1 - .20 * worn; dim = lambda h: '#%02x%02x%02x' % tuple(int(int(h[j:j + 2], 16) * mul) for j in (1, 3, 5)); q = g.randint(5)
+                b.block(x - .34, x + .25, a_ + .005, c_ - .005, z - .30, z - .055 + t, dim(tone[q] if quiet else shade[q]), 1); b.block(x - .40 - g.uniform(0, .015), x + .05, a_ + .004, c_ - .004, z - .055 + t, z + t, dim(tone[q]), 1)          # the tread stands 6 cm over the riser: a light edge over a shaded face
+            x -= .40
+        x1 = x - (2.6 if k < n - 1 else .6)
+        for y in np.arange(-w, w - .1, 2.5): b.block(x1, x + .2, y + .008, min(y + 2.492, w), z - .5, z - .004, tone[g.randint(5)], 1)
+        for s in (1, -1):          # low side walls; at every landing a pier with a stone vase that carries a light
+            b.beam((xa, s * (w + .45), za - .35), (x, s * (w + .45), z - .35), .9, 2.2, '#c2ac8a', 1); b.beam((xa, s * (w + .45), za + .82), (x, s * (w + .45), z + .82), 1.1, .22, '#d2c09f', 1); b.block(x1, x, *sorted((s * w, s * (w + 1.7))), z - 2.4, z + 1.15, '#c2ac8a', 1); b.block(x1 - .1, x + .1, *sorted((s * (w - .1), s * (w + 1.8))), z + 1.15, z + 1.4, '#d6c4a4', 1)
+            if k < n - 1: xm, ym = (x1 + x) / 2, s * (w + .85); b.post((xm, ym, z + 1.4), (xm, ym, z + 2.7), 1, 1, '#d2bf9c', 1, 16, [(0, .42), (.06, .44), (.12, .26), (.22, .22), (.42, .50), (.62, .62), (.78, .52), (.86, .40), (.92, .56), (1., .60), (1., .48), (.92, .02)]); ball(b, V3(xm, ym, z + 2.92), (.20, .20, .36), '#ffffff', 13, 10); LAMPS.append((xm - .5, ym, z + 3.3))
         b.block(x1 + .1, xa, -w, w, z - 4., z - .32, '#9b8666', 1); x = x1
-    for s in (1, -1): b.block(x - 3.4, x + 1.4, *sorted((s * (w + .1), s * (w + 3.4))), -1., 1.15, '#bfa988', 1); b.block(x - 3.6, x + 1.6, *sorted((s * (w - .1), s * (w + 3.6))), 1.15, 1.4, '#d2c09f', 1); statue(b, V3(x - .9, s * (w + 1.75), 1.4), 3.0, s)
+    for s in (1, -1): y0, y1 = s * 19.4, s * 32.; b.block(242.6, 247.8, *sorted((y0, y1)), -1.4, 1.3, '#bfa988', 1); b.block(242.3, 248.1, *sorted((y0 - s * .3, y1 + s * .3)), 1.3, 1.7, '#d2c09f', 1)          # the plinths of the two great elephants (guards())
+    w = 15.
     # ---------------- the terrace: two steps of dressed stone, each with a carved band of elephants and geese
     e0, e1, zl, xb, hw = EDGE; gs = np.random.RandomState(44)
     def stones(x, ya, yb, z0, z1, tone):
@@ -490,18 +518,17 @@ def clear_air(near=250., far=5200., deep=3800.):
         if not m.node_tree or m.name.startswith(('dust', 'smoke')): continue
         n = Mat.__new__(Mat); n.m, n.N, n.L = m, m.node_tree.nodes, m.node_tree.links; o = next((k for k in n.N if k.type == 'OUTPUT_MATERIAL'), None)
         if not o or not o.inputs[0].links: continue
-        fire = any(k.type == 'EMISSION' for k in n.N) and not m.name.startswith(('lamplit6', 'window6', 'path6'))
+        fire = any(k.type == 'EMISSION' for k in n.N) and not m.name.startswith(('lamplit6', 'window6', 'path6', 'canal6'))
         if not fire and hasattr(m, 'cycles'): m.cycles.emission_sampling = 'NONE'          # else every leaf counts as a lamp and each picture takes four times as long (found by the rain clip thread)
         src = o.inputs[0].links[0].from_socket; d = n.node('CameraData').node.outputs['View Distance']; fac = n.f('MULTIPLY', n.f('SUBTRACT', 1., n.f('EXPONENT', n.f('DIVIDE', n.f('MAXIMUM', n.f('SUBTRACT', d, near), 0.), -1. * (far / 4)))), n.node('LightPath')); e = n.node('Emission', n.mix(n.map(d, 300., deep), '#7d93ad', '#b9b4b4'), .55); x = n.N.new('ShaderNodeMixShader'); n.L.new(fac, x.inputs[0]); n.L.new(src, x.inputs[1]); n.L.new(e, x.inputs[2]); n.L.new(x.outputs[0], o.inputs[0])
 
 
-DAWN = []
 def glow():
     """What the great moment needs: the mouth of the arch filled with gold light, and a path of light on the water. Both seen only by the eye and by the water, they light nothing."""
     import bpy
     z, h, r_, _ = NAVE; x = FX + 1.6; n = Mat('window6'); t = n.node('BsdfTransparent', (1., .60, .20)); e = n.node('Emission', (1., .42, .07)); a = n.N.new('ShaderNodeAddShader'); n.L.new(t, a.inputs[0]); n.L.new(e, a.inputs[1]); n.L.new(a.outputs[0], n.o.inputs[0]); DAWN.append((e.node.inputs[1], .10, .55))
     P = bow(h, r_, -.2, x, 0, z, 61); q = P.copy(); q[:, 2] = z; c = np.arange(60); o = flat_mesh('goldlight', np.concatenate([q, P]), np.stack([c, c + 61, c + 62, c + 1], 1), n.m, smooth=False); o.visible_diffuse = o.visible_shadow = False
-    n = Mat('path6'); g = n.node('NewGeometry', out=0); p = n.node('SeparateXYZ', g).node.outputs; wide = n.f('ADD', .9, n.f('MULTIPLY', p[2], .05)); f = n.f('EXPONENT', n.f('MULTIPLY', n.f('POWER', n.f('DIVIDE', n.f('ABSOLUTE', p[1]), wide), 2.), -1.)); f = n.f('MULTIPLY', f, n.map(p[2], 1., 30., 1., .25)); e = n.node('Emission', (1., .44, .09)); m_ = n.f('MULTIPLY', f, 1.); n.L.new(m_, e.node.inputs[1]); DAWN.append((m_.node.inputs[1], .3, 6.5)); t = n.node('BsdfTransparent', (1., 1., 1.)); a = n.N.new('ShaderNodeAddShader'); n.L.new(t, a.inputs[0]); n.L.new(e, a.inputs[1]); n.L.new(a.outputs[0], n.o.inputs[0])
+    n = Mat('path6'); g = n.node('NewGeometry', out=0); p = n.node('SeparateXYZ', g).node.outputs; wide = n.f('ADD', .9, n.f('MULTIPLY', p[2], .05)); f = n.f('EXPONENT', n.f('MULTIPLY', n.f('POWER', n.f('DIVIDE', n.f('ABSOLUTE', p[1]), wide), 2.), -1.)); f = n.f('MULTIPLY', f, n.map(p[2], 1., 30., 1., .25)); e = n.node('Emission', (1., .44, .09)); m_ = n.f('MULTIPLY', f, 1.); n.L.new(m_, e.node.inputs[1]); DAWN.append((m_.node.inputs[1], .1, 1.3)); t = n.node('BsdfTransparent', (1., 1., 1.)); a = n.N.new('ShaderNodeAddShader'); n.L.new(t, a.inputs[0]); n.L.new(e, a.inputs[1]); n.L.new(a.outputs[0], n.o.inputs[0])
     o = flat_mesh('sunpath', [(263.2, -9, .6), (263.2, 9, .6), (263.2, 9, 34), (263.2, -9, 34)], [(0, 1, 2, 3)], n.m, smooth=False); o.visible_camera = o.visible_diffuse = o.visible_shadow = False; dawn(float(os.environ.get('DAWNLIGHT', 1.)))
 
 
@@ -513,6 +540,11 @@ def dawn(k):
     if l: l['full'] = l.get('full', l.energy); l.energy = l['full'] * (.35 + .65 * k)
 
 
+def ripple(t):
+    """The water moves: t in seconds, before every picture."""
+    for n in RIPPLES: n.inputs[0].default_value, n.inputs[1].default_value, n.inputs[2].default_value = .22 * t, .05 * t, .30 * t
+
+
 def lights():
     """The sky before us lifts the shade; sunlight caught between the ribs and in the hall glows back out of them."""
     import bpy
@@ -520,7 +552,7 @@ def lights():
     from opening_film import look
     def lamp(name, kind, power, col, M, **k): l = bpy.data.lights.new(name, kind); l.energy = power; l.color = col; [setattr(l, a, v) for a, v in k.items()]; o = bpy.data.objects.new(name, l); bpy.context.scene.collection.objects.link(o); o.matrix_world = Matrix(np.asarray(M).tolist()); o.visible_camera = o.visible_glossy = False; return o
     q = float(os.environ.get('FILL', 1.)); lamp('skyfill', 'SUN', float(os.environ.get('SKY', 1.2)), (.66, .62, 1.), look((-60, -45, 60), (0, 0, 0)), angle=R(70))
-    for i, p in enumerate(LAMPS): lamp('oil%d' % i, 'POINT', 260., (1., .55, .22), Matrix.Translation(p), shadow_soft_size=.15)
+    for i, p in enumerate(LAMPS): lamp('oil%d' % i, 'POINT', 700., (1., .55, .22), Matrix.Translation(p), shadow_soft_size=.15)
     glow(); l = lamp('edge', 'SUN', 9., (1., .56, .20), look((60, -3, 60 * math.tan(R(12.5))), (0, 0, 0)), angle=R(1.2)); DAWN.append((l.data, .8, float(os.environ.get('RIM', 12.))))          # gold on every ridge, long shadows towards us
     dawn(float(os.environ.get('DAWNLIGHT', 1.)))
     z, h, r, _ = NAVE; lamp('glow', 'AREA', 2600 * q, (1., .58, .24), look((FX + 20, 0, z + 1.5), (FX + 6, 0, z + 9)), size=5.); [lamp('hallglow', 'AREA', 420 * q, (1., .80, .60), look((FX + (k + .5) * STEP, y, TOP - .3), (FX + (k + .5) * STEP + 1.5, y, FLOOR)), size=1.6) for k in (0, 2, 4, 6) for y in (-4 * STEP, -2 * STEP, 0, 2 * STEP, 4 * STEP)]
@@ -529,7 +561,7 @@ def lights():
 def build(mats, Works):
     """Everything of this file. mats: the list of materials of the town (timber, plaster, roof, clay, dark, iron, cloth)."""
     m = stuffs(); n = Mat('painted6'); n.set(Base_Color=n.col('c'), Roughness=.42, Coat_Weight=.3); paint = n.m; b = palace(77, Works); g = np.random.RandomState(3)
-    boat(b, 249., 24.5, 15.5); boat(b, 249.5, -26., 14., -1)
+    boat(b, 249., 44.5, 15.5); boat(b, 249.5, -46.5, 14., -1); guards(Works)
     for k, (x, y) in enumerate(((126, 27), (131, -26.5), (150, 26.5), (163, -27), (139, 58), (186, 26), (201, -26.5), (271.5, 23), (272, -26), (265.6, 48))): peacock(b, V3(x, y, ground(x, y)), g.uniform(0, 6.3), g.uniform(.95, 1.15))
     b.mesh('palace', list(mats)[:7] + [paint, m['thatch'], m['gold'], m['silver'], m['lotus'], m['fall'], m['lamp']]); print('faces of the palace', sum(len(f) for f in b.F), flush=True)
     lotuses_ = Works(6); lotuses(lotuses_); lotuses_.mesh('lotuses', list(mats)[:7] + [paint]); v = Works(5); vines(v); v.mesh('vines', [mats[0], m['gold'], m['silver'], m['stone'], m['leafgold']]); pillars(m); T9 = 9 * STEP / 2; flat_mesh('hallfloor', [(FX - 3.3, -T9 - 3.5, FLOOR), (FX + 7 * STEP + 3.1, -T9 - 3.5, FLOOR), (FX + 7 * STEP + 3.1, T9 + 3.5, FLOOR), (FX - 3.3, T9 + 3.5, FLOOR)], [(0, 1, 2, 3)], m['floor'], smooth=False); land(m); trees(); lights(); sky(); return m
@@ -540,7 +572,12 @@ def rays(src, dst, at, power=.55, reach=.85, tint=(1., .70, .34), steps=96, scal
     Works on the finished picture, has no chance in it, so nothing can flicker; power 0 to 1 lets it grow with the last great note."""
     from PIL import Image
     def blur(a, sg): n = int(3 * sg) + 1; k = np.exp(-.5 * (np.arange(-n, n + 1) / sg) ** 2); k /= k.sum(); [a := np.moveaxis(np.apply_along_axis(np.convolve, 0, np.pad(a, ((n, n), (0, 0)), 'edge'), k, 'valid'), 0, 1) for _ in range(2)]; return Image.fromarray(a.astype(np.float32))
-    im = np.asarray(Image.open(src).convert('RGB')).astype(np.float32) / 255; h, w = im.shape[:2]; q = 2; sm_ = im[::q, ::q]; hh, ww = sm_.shape[:2]; lum = sm_.min(-1); cx, cy = at[0] * ww, at[1] * hh; Y, X = np.mgrid[0:hh, 0:ww].astype(np.float32); near = np.exp(-(((X - cx) / (.030 * scale * ww)) ** 2 + ((Y - cy) / (.040 * scale * hh)) ** 2) ** 3); lum = sm_.mean(-1); hall = (abs(X - cx) < .100 * scale * ww) & (Y > cy + .085 * scale * hh) & (Y < cy + .165 * scale * hh); m = np.clip((lum - .52) / .3, 0, 1) * np.maximum(near, .55 * hall); out = np.zeros_like(m); tot = 0
+    im = np.asarray(Image.open(src).convert('RGB')).astype(np.float32) / 255; h, w = im.shape[:2]; q = 2; sm_ = im[::q, ::q]; hh, ww = sm_.shape[:2]; lum = sm_.min(-1); cx, cy = at[0] * ww, at[1] * hh; Y, X = np.mgrid[0:hh, 0:ww].astype(np.float32); near = np.exp(-(((X - cx) / (.030 * scale * ww)) ** 2 + ((Y - cy) / (.040 * scale * hh)) ** 2) ** 3); lum = sm_.mean(-1); hall = (abs(X - cx) < .100 * scale * ww) & (Y > cy + .085 * scale * hh) & (Y < cy + .165 * scale * hh); m = np.clip((lum - .52) / .3, 0, 1) * np.maximum(near, .25 * hall); out = np.zeros_like(m); tot = 0
     for i in range(steps):
         k = 1 - reach * i / steps; a = (1 - i / steps) ** 1.3; x, y = cx + (X - cx) * k, cy + (Y - cy) * k; x0, y0 = np.clip(x.astype(int), 0, ww - 2), np.clip(y.astype(int), 0, hh - 2); fx, fy = x - x0, y - y0; out += a * ((m[y0, x0] * (1 - fx) + m[y0, x0 + 1] * fx) * (1 - fy) + (m[y0 + 1, x0] * (1 - fx) + m[y0 + 1, x0 + 1] * fx) * fy); tot += a
-    out /= tot; big = np.asarray(blur(out, 1.5).resize((w, h), Image.BICUBIC)); soft = np.asarray(blur(np.asarray(Image.fromarray(m.astype(np.float32)).resize((ww // 4, hh // 4), Image.BOX)), ww / 60).resize((w, h), Image.BICUBIC)); g = np.clip(big * 1.9 + soft * .35, 0, 1)[..., None] * power * np.asarray(tint, np.float32); Image.fromarray((np.clip(1 - (1 - im) * (1 - g), 0, 1) * 255 + .5).astype(np.uint8)).save(dst)
+    out /= tot
+    # the light between the pillars: one thin streak out of every gap, drawn from the sun through the gap down over the stairs; its strength is the light really seen in that gap
+    pitch, low, mid = .01596 * scale * ww, cy + .165 * scale * hh, cy + .125 * scale * hh; rows = slice(int(cy + .10 * scale * hh), int(cy + .15 * scale * hh)); dy = np.maximum(Y - cy, 1.); foot = (X - cx) * (mid - cy) / dy / pitch; beam = np.zeros_like(m)          # foot: where a line from the sun to this point crosses the hall, counted in gaps
+    for i, (mul, thin, long_) in enumerate(((.45, .10, .8), (.75, .07, 1.), (.55, .13, .9), (1., .09, 1.25), (.9, .12, 1.1), (.8, .07, 1.3), (1., .11, .95), (.5, .08, 1.1), (.65, .12, .75))):
+        c = int(cx + (i - 4) * pitch); seen = float(np.clip((lum[rows, max(c - 1, 0):c + 2].mean() - .45) / .25, 0, 1)); v = (Y - low) / (.30 * long_ * scale * hh); beam += mul * seen * np.exp(-((foot - (i - 4)) / thin) ** 2) * np.clip((Y - low) / (.012 * scale * hh), 0, 1) * np.clip(1 - v, 0, 1) ** 1.3
+    streak = np.asarray(blur(beam, 1.).resize((w, h), Image.BICUBIC)); big = np.asarray(blur(out, 1.5).resize((w, h), Image.BICUBIC)); soft = np.asarray(blur(np.asarray(Image.fromarray(m.astype(np.float32)).resize((ww // 4, hh // 4), Image.BOX)), ww / 60).resize((w, h), Image.BICUBIC)); g = np.clip(big * 1.9 + soft * .16 + streak * 1.05, 0, 1)[..., None] * power * np.asarray(tint, np.float32); Image.fromarray((np.clip(1 - (1 - im) * (1 - g), 0, 1) * 255 + .5).astype(np.uint8)).save(dst)
