@@ -7,7 +7,7 @@ import { relief, round } from './lands.js';
 import { boast } from './kingdoms.js';
 import { mulberry32, shape, T_GRASS, T_DIRT, T_WATER, T_FORD } from './map.js';
 import { Town, sightsOf } from './towns.js';
-import { broaden, dig } from './dock.js';
+import { broaden, dig, MARK } from './dock.js';
 
 // tale, by the age the match begins in: heading, text, your side, the other side. woods, soil, inland, arid: how it looks (js/flora.js, js/ground.js).
 // The land and the powers are real, the match on it is not history, and the text says so.
@@ -89,7 +89,7 @@ export function riverFrom(map, s, explored) {
   return best;
 }
 
-const VERSION = 5, OLD = 4, stamps = {}; // OLD: the narrow towns, for games that were saved before the towns got room
+const VERSION = 6, ASKEW = 5, OLD = 4, stamps = {}; // OLD: the narrow towns, for games that were saved before the towns got room. ASKEW: wells and plots away from their places, for games that were saved with them
 const stampOf = (key, area, version = VERSION) => { const id = key + version + (area > 152); if (!stamps[id]) { let h = version; for (const c of JSON.stringify(groundOf(key, area))) h = (h * 31 + c.charCodeAt(0)) >>> 0; stamps[id] = h || 1; } return stamps[id]; };
 const hash = (i, j) => { let h = Math.imul(i * 374761393 + j * 668265263, 1274126177); h ^= h >>> 15; return ((Math.imul(h, 1103515245) ^ (h >>> 13)) >>> 0) / 4294967296; };
 const bump = (x, y, wide) => { x /= wide; y /= wide; const i = Math.floor(x), j = Math.floor(y), u = (x - i) ** 2 * (3 - 2 * (x - i)), v = (y - j) ** 2 * (3 - 2 * (y - j)); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
@@ -107,9 +107,9 @@ function open(key, area) { // unpacked once: a sign for each place and the heigh
 export function region(key, area, age = 1, saved = 0, sides = 2) { // sides: 3 or 4 find further places for a town (places)
   // saved: the stamp of a saved game, so that an older one gets its own land back // key with ~ behind it: the two sides have changed places, for tests of fairness
   const swap = key.endsWith('~'), turned = (list) => (swap ? [...list].reverse() : list); if (swap) key = key.slice(0, -1);
-  const G = groundOf(key, area), R = REGIONS[key], { W, H, N } = shape(area, false), near = APART[area], w = near ? near * 0.656 : W, h = near ? near * 0.7625 : H, at = ([u, v]) => [(v * h + N + u * w) / 2, (v * h + N - u * w) / 2], wide = w / 84, old = !!saved && saved === stampOf(key, area, OLD) + age;
+  const G = groundOf(key, area), R = REGIONS[key], { W, H, N } = shape(area, false), near = APART[area], w = near ? near * 0.656 : W, h = near ? near * 0.7625 : H, at = ([u, v]) => [(v * h + N + u * w) / 2, (v * h + N - u * w) / 2], wide = w / 84, old = !!saved && saved === stampOf(key, area, OLD) + age, was = stampOf(key, area, ASKEW) + age, askew = old || (!!saved && (saved === was || saved === (was ^ MARK) >>> 0));
   const rivers = G.rivers.map((r) => ({ name: r.name, dry: !!r.dry, width: Math.max(r.dry ? 1.6 : 2.6, r.width * (0.35 + 0.65 * wide)), line: r.line.map(at), ford: r.ford.map(at) }));
-  const land = { key: swap ? key + '~' : key, open: true, real: true, W, H, N, north: 0, age, title: R.tale[age][0], names: turned(R.tale[age].slice(2)), woods: R.woods, soil: R.soil, inland: R.inland, trees: { edge: 0.4, hill: 0.3, ...R.trees }, stamp: old ? saved : stampOf(key, area) + age, old, near, w, h, starts: turned(G.starts).map(at), rivers, highways: G.roads.map((r) => r.line.map(at)), marks: Object.fromEntries(Object.entries(G.marks).map(([k, v]) => [k, at(v)])), sights: [], roads: [] };
+  const land = { key: swap ? key + '~' : key, open: true, real: true, W, H, N, north: 0, age, title: R.tale[age][0], names: turned(R.tale[age].slice(2)), woods: R.woods, soil: R.soil, inland: R.inland, trees: { edge: 0.4, hill: 0.3, ...R.trees }, stamp: old ? saved : askew ? was : stampOf(key, area) + age, old, askew, near, w, h, starts: turned(G.starts).map(at), rivers, highways: G.roads.map((r) => r.line.map(at)), marks: Object.fromEntries(Object.entries(G.marks).map(([k, v]) => [k, at(v)])), sights: [], roads: [] };
   broaden(land, key, area, saved); // the great rivers in their full breadth, for boats
   if (sides > 2) land.starts.push(...places(land, key, area, sides - 2));
   land.lay = (map, seed) => lay(map, seed, land);
@@ -264,7 +264,14 @@ function lay(map, seed, land) {
   // ---- bare earth: ploughland, trodden ground, scrub
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; if (T[k] === T_GRASS && ((!old && land.towns.some((t) => t.trodden(i + 0.5, j + 0.5))) || (kind[k] === '^' && bump(i, j, 4) > 0.42) || (kind[k] === 'a' && bump(i, j, 3) > 0.7) || (kind[k] === '.' && bump(i, j + 50, 6) > 0.68) || starts.some((s) => Math.hypot(s.x - i, s.y - j) < 5.2 - rnd()) || (land.hamlets && land.hamlets.some((h) => Math.hypot(h.x - i, h.y - j) < 6 + bump(i, j, 3) * 4)))) T[k] = T_DIRT; }
   dig(map, land, { kind, shores, track, near }); // a backwater of the river for the side that lies farther from it: js/dock.js
-  land.sights = [...sightsOf(map, land), ...(land.hamlets || []).map((h) => ['well', h.x + 0.5, h.y + 0.5])];
+  // The river and the backwater may run through a hamlet: its well then stands on the nearest dry spot, or there is none.
+  const wet = (i, j) => !map.inside(i, j) || T[j * N + i] === T_WATER || T[j * N + i] === T_FORD, dry = (i, j) => { for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (wet(i + a, j + b)) return false; return true; };
+  const ashore = (h) => { const x = Math.floor(h.x), y = Math.floor(h.y); if (land.askew || dry(x, y)) return h; let best = null, low = 1e9; for (let b = -7; b <= 7; b++) for (let a = -7; a <= 7; a++) { const d = a * a + b * b; if (d < low && dry(x + a, y + b)) { low = d; best = { x: x + a, y: y + b }; } } return best; };
+  land.sights = [...sightsOf(map, land), ...(land.hamlets || []).map(ashore).filter(Boolean).map((h) => ['well', h.x + 0.5, h.y + 0.5])];
+  if (!land.askew) { // js/flora.js counts both from the old corner of the field
+    land.sights = land.sights.map(([name, x, y]) => [name, x - map.off, y - map.off]);
+    if (land.plots) land.plots = land.plots.map(([x, y, w, h]) => [x - map.off, y - map.off, w, h]);
+  }
   land.read = () => ({ kind, high }); relief(land, map);
   for (let k = 0; k < n; k++) if (map.steep[k] && !map.out[k]) map.block[k]++;
 }
