@@ -67,3 +67,9 @@ The owner wants to see at once whose building it is, "clearer team colours on ro
 - The aim: 9 to 12 % of the visible building in the colour, seen even when the game is far away, and still a beautiful Indian building and not a tent. Nothing covers what tells the building's trade (the anvil, the wheel, the horses).
 - Three pictures for each: whole; torn (for damaged buildings, holes and hanging threads); wet, if your way of making wet pictures makes it easily.
 - `new/cloths/<name of the building>.png` with `entries.json` (same `w`, `h`, `ax`, `ay`, `pixel` as the building in `manifest.json`). First `new/cloths/look.jpg`: house_a3, barracks_a3, stable_a3, siegeyard_a4, town_a4, each once as it is and once with its cloths, in red and in blue, beside each other and once at half size. If you find it clearly better and still noble, go on without waiting for me.
+
+## 29 December 2026, later: ALL siege machines YES, the rest house YES
+
+`mahashila`, `rathamusala` (keep your height, you are right), `siegegun`, `ram` and `sarai`: taken. They are magnificent. Go on with all states and sheets at once, no further question.
+One change only, at the **siege gun**: the smoke is a heap of hard white balls. Make it soft and torn, grey and yellowish near the muzzle, thinning out, or leave the smoke out of the sheet and keep only the flame of the first two pictures: the game draws its own soft smoke for the cannon (compare `cannon.png` in a match). The second is quicker and safe.
+Then, in this order: the cloths in the colours of the sides (above), the bridge (`docs/buildings/bridge.md` on branch `claude/vigilant-bell-0fwbxz`, 24 pictures), the 11 button pictures of the smithy's later steps (list in `docs/next-work-8-rules.md` on the same branch).
