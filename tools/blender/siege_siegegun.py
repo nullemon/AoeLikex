@@ -1,21 +1,10 @@
 """The great bronze gun of a siege: a long barrel in bands of ornament, its muzzle a lion's open mouth, on a low carriage with four solid iron-bound wheels; six men, no oxen. Ahead is +X.
 That great guns in India had such a muzzle is known from the Malik-e-Maidan of Bijapur (1549, https://en.wikipedia.org/wiki/Malik-e-Maidan). This gun is a design of our own."""
 from siege import *
-SETS = [('idle', 1), ('walk', 8), ('attack', 12), ('wind', 12)]; TIMES = {'attack': 1.92, 'wind': 6.0}
+SETS = [('idle', 1), ('walk', 8), ('attack', 8), ('wind', 8)]; TIMES = {'attack': 1.28, 'wind': 6.0}
 BZ, GOLD, OLD = hue('#b9782f'), hue('#eab550'), hue('#6d431d')
 MUZ, AXIS = 1.62, .98      # the mouth of the gun, and how high its axis lies
 BACK = [0, 0, -.10, -.26, -.36, -.40, -.40, -.34, -.25, -.15, -.06, 0]      # the gun rolls back, and is pushed forward again
-
-
-def cloud(par, f):
-    """The smoke in picture f after the shot: many puffs melted into one billowing body. It leaves the mouth as a jet, swells, rises and thins out."""
-    import bmesh; rn = np.random.RandomState(20 + f); bm = bmesh.new(); L, W, up, n = ((1.9, .30, .10, 60), (2.1, .42, .34, 70), (2.0, .50, .66, 56), (1.7, .46, 1.0, 34))[f]
-    for k in range(n):
-        u = ((k + rn.uniform(0, 1)) / n) ** .8; w = W * (.35 + .9 * math.sin(min(1, u * 1.15) * math.pi * .62)); a, q = rn.uniform(0, PI2), rn.uniform(0, 1) ** .5; r = (.10 + .15 * math.sin(u * math.pi * .8)) * rn.uniform(.75, 1.2) * (1, 1, .9, .66)[f]
-        p = V((.05 + (.10, .20, .45, .80)[f] + L * u, w * q * math.cos(a), w * .8 * q * math.sin(a) + up * (.35 + .75 * u))); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r, matrix=Matrix.Translation(p))
-    me = bpy.data.meshes.new('cloud'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('cloud', me); bpy.context.collection.objects.link(o); o.parent = par; o.data.materials.append(mat(('#d6cebd', '#cbc4b5', '#bfb9ac', '#b4afa4')[f], 1, noise=.10, scale=5)); o.visible_shadow = False
-    m = o.modifiers.new('one', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .045; m.use_smooth_shade = True; m = o.modifiers.new('soft', 'SMOOTH'); m.factor, m.iterations = .5, 3
-    bpy.context.view_layer.update(); me2 = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = me2; return o
 
 
 class Unit(Machine):
@@ -57,8 +46,6 @@ class Unit(Machine):
         for y in (-.07, .0, .07): G.B.tube([(X + .425, y, .275), (X + .425, y, .205)], [.022, .008], hue('#f4ead0') * 1.15, 6); G.B.tube([(X + .345, y, -.265), (X + .345, y, -.205)], [.022, .008], hue('#f4ead0') * 1.15, 6)
         G.S.lathe((-1.02, 0, .262), (0, 0, 1), [(0, .050, GOLD), (.025, .050, GOLD), (.025, .022, DARK * .1), (.026, .001, DARK * .1)], 10); G.done()
         self.fire = joint(g, (X + .30, 0, 0)); gu.flash(self.fire, (0, 0, 0), 1.75, .62, 5); rf = np.random.RandomState(8); [setattr(ball(1, gu.glow(h, w), self.fire, (u * 1.75, q * math.cos(a), q * math.sin(a)), (.26 - .08 * u, .11 - .04 * u, .11 - .04 * u), seg=10), 'rotation_euler', V((1, q * .5 * math.cos(a), q * .5 * math.sin(a))).to_track_quat('X', 'Z').to_euler()) for u, a, q, h, w in ((rf.uniform(.25, 1.1), k * 2.4, rf.uniform(.20, .36), ('#ff7a14', '#e8480c', '#ff9a24')[k % 3], .85) for k in range(26))]; self.jet = gu.flash(g, (-1.02, 0, .29), .40, .14, 2); self.jet.rotation_euler = (0, R(-90), 0)
-        self.smoke = [joint(g, (X + .3, 0, 0)) for _ in range(4)]; rn = np.random.RandomState(2)
-        for f, j in enumerate(self.smoke): cloud(j, f)
         for g_ in (self.fire, self.jet): [setattr(o, 'visible_shadow', False) for o in g_.children_recursive]
         self.heap = joint(self.root); K = Parts(self.heap)
         for k, (x, y, z) in enumerate(((0, 0, .15), (.32, .02, .15), (.16, .28, .15), (.16, .11, .40))): boulder(self.heap, (x, y, z), .165, k)
@@ -66,11 +53,11 @@ class Unit(Machine):
         K.done(); self.ball_ = boulder(self.root, (0, 0, 0), .165, 1); self.rod = joint(self.root); K = Parts(self.rod); K.W.tube([(0, 0, 0), (1.95, 0, 0)], .028, PALE, 8); K.W.lathe((0, 0, 0), (1, 0, 0), [(-.02, .001, OAK), (-.02, .10, OAK), (.14, .10, OAK), (.16, .03, OAK)], 12); K.B.tube([(.62, 0, 0), (.72, 0, 0)], .036, D['team'], 8); K.done()
 
     def pose(self, anim, i, n, d):
+        if anim in ('attack', 'wind'): i = ((0, 1, 2, 3, 5, 7, 8, 10) if anim == 'attack' else (0, 1, 2, 3, 4, 8, 9, 11))[i]      # eight of the twelve steps, to spare the memory
         self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); at_, wd, wk = anim == 'attack', anim == 'wind', anim == 'walk'; g = self.G; bx = BACK[i] if at_ else 0; L = self.fresh(); hide = lambda o, h: setattr(o, 'hide_render', h)
         self.car.location = (bx * g, 0, 0); self.car.rotation_euler = (0, R(-1.6 if at_ and i == 2 else 0), 0); self.gun.rotation_euler = (0, R(-4), 0)
         for w in self.wheels: w.rotation_euler = (0, R(180 * i / 8 if wk else bx / .34 * 57.3), 0)
         self.show(self.fire, at_ and i in (2, 3)); self.fire.scale = (1,) * 3 if i == 2 else (.72, .8, .8); self.show(self.jet, at_ and i in (1, 2))
-        for f, j in enumerate(self.smoke): self.show(j, at_ and i == 3 + f)
         self.show(self.heap, not wk); self.heap.location = (.30, -1.70, 0); hide(self.ball_, not wd); self.show(self.rod, not wk); put = lambda k, *q, **w: self.put(k, *q[:3], d, anim, i, *q[3:], **w); m = lambda x, y, z: V(((x + bx) * g, y * g, z * g))
         ears = lambda x, y, turn: ((lambda c, s: (V((x + .17 * c + .12 * s, y + .17 * s - .12 * c, 1.03)), V((x + .17 * c - .12 * s, y + .17 * s + .12 * c, 1.03))))(math.cos(R(turn)), math.sin(R(turn))))
         cower = {**WORK, 'sp': 22, 'head': 16, 'dz': .14, 'vR': (.2, -1, .1), 'vL': (.2, 1, .1)}
@@ -85,7 +72,7 @@ class Unit(Machine):
         push_ = at_ and i > 6; mx = MUZ * g
         # the rammer
         if wd and i < 9: s = (.0, .5, 1, .4, 1, .4, 1, .3, .0)[i]; tip = V((mx + .30 - 1.15 * s, 0, AXIS * g + .10 + .05 * (1 - s))); x = V((.985, -.17, -.02)).normalized(); self.rod.location = tip; self.rod.rotation_euler = x.to_track_quat('X', 'Z').to_euler(); a = tip + x * 1.45; put('sg_ram', a.x + .32, a.y - .10, 180, {**WORK, 'sp': 10 + 20 * s, 'dz': .06 + .05 * s}, a + x * .20, a - x * .22)
-        elif push_ or at_ and i in (1, 2, 3, 4): e = ears(1.55, -1.75, 200); put('sg_ram', 1.55, -1.75, 200, cower if not push_ else {**EASE, 'sp': 8}, *(e if not push_ else (V((1.35, -1.60, .95)), V((1.30, -1.9, .90))))); self.rod.location = (.70, -2.05, .10); self.rod.rotation_euler = (0, 0, 0)
+        elif push_ or at_ and i in (1, 2, 3, 4, 5): e = ears(1.55, -1.75, 200); put('sg_ram', 1.55, -1.75, 200, cower if not push_ else {**EASE, 'sp': 8}, *(e if not push_ else (V((1.35, -1.60, .95)), V((1.30, -1.9, .90))))); self.rod.location = (.70, -2.05, .10); self.rod.rotation_euler = (0, 0, 0)
         else: h = V((2.16, -1.12, 0)); put('sg_ram', 2.10, -1.32, 150, {**EASE, 'sp': 4}, h + V((-.10, .06, 1.10)), h + V((-.10, .06, .82))); self.rod.location = h + V((-.10, .06, .12)); self.rod.rotation_euler = (0, R(-90), 0)
         # the man with the ball: he carries it to the mouth
         if at_ and i in (1, 2, 3, 4): put('sg_ball', .55, -2.05, 160, cower, *ears(.55, -2.05, 160)); hide(self.ball_, True)
