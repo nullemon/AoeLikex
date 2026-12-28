@@ -8,7 +8,7 @@ Decisions only from what the picture and the messages show.
 **One thing that is not like a person:** while I look at a picture and think, the page's clock is held. So I had more
 time to think than a newcomer has, but not more orders. The times below are the game's own clock.
 
-State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder open · 3 six battles open · 4 two hours open · 5 pages **done**
+State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles open · 4 two hours open · 5 pages **done**
 
 ## The most important faults so far
 
@@ -27,6 +27,8 @@ State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder open ·
    on) the market, at 36:08 about twelve clicks: guards and elephants for the second army. A click on one of my own
    buildings, or on the place of a button in the panel, should end placing mode, or the message should shout.
    Picture `m1_3700_placing_swallows.jpg`.
+   A fourth time, worse, on my own map (about 3:20): the first place for the archery yard was refused, I went on and clicked the
+   Royal Hall to train villagers, and the archery yard was built behind the hall; the training clicks were lost.
 3. **"Home" does not always choose the hall.** With nothing or with soldiers chosen it does. With **villagers** chosen it
    only moves the view, and the villagers stay chosen. The next click, meant for "Villager", is then "House". It cost me the first villagers in
    both matches (0:33 and 1:25), just when every newcomer does exactly this: send the villagers to work, then Home, then train.
@@ -114,6 +116,25 @@ Everything else as offered. We were Avanti, against Vidarbha ("Raider"). 312 ord
   other work" (they did not stand idle), "Country people show where they stand: they are on the small map" with a number that
   counts down, the short text for the sheep, the overview button "Wood" that chooses all woodcutters.
 - **My own mistakes:** fields ordered in the dark; far too many woodcutters (4000 wood at the end).
+
+## Match 3: my own map from the map builder. It works, from the first brush to the match
+
+Small, empty land, Ganges plain, by hand in about five minutes: a river from edge to edge with one ford, two starts, fruit, gold,
+stone, woods. Named "Two Banks", kept, the whole page loaded anew, opened again from "My maps", Play, Medium.
+Played to 10:49 (117 orders), then stopped as the list asks: neither won nor lost.
+Pictures `mb_1_start` to `mb_9_enemy`.
+
+- Everything I placed was in the match in its place. The ford carries soldiers, the enemy (Mulaka) had a real town with fields and
+  towers on its bank at 10:49. The map stays kept after loading the page anew. No attack came in these ten minutes. Nagar Age at about 7:15.
+- **Very good:** "Check" says what is missing with a "Show" button, and "Make it fair for me" adds it. The large brush, the
+  short sentence for every thing ("Ford. Shallow water. People and animals can cross here"), the small picture of the map in the
+  list, "This map has room for one other kingdom" on the start screen.
+- **Faults:**
+  1. "Now it is fair" was not true: it had complained that blue has much less wood, added fruit, stone and gold, but no
+     wood. Pressed again, "Check" still complains. It should plant trees, or say "please plant wood yourself".
+  2. "Keep" says nothing. Only the colour of its letters changes. One word, "The map is kept", would do.
+  3. The list of trees is cut off at its right edge at 1920x1080 ("Date p", "Arec"); nothing shows that there is more.
+  4. The two starts do not show on the small map while building (they do on the small picture in "My maps").
 
 ## Point 5: the pages in three sizes
 
