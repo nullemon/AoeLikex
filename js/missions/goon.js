@@ -128,6 +128,11 @@ export function war(g, V) {
   if (S.fell && g.time > S.t + (g.difficulty === 'hard' ? 4600 : 4000) && g.time > (S.gave || 0) + 240 && strong(g) >= 8) { // after a long war, and only when at least one camp was broken by force: a camp with hardly a man left is given up
     const C = S.camps.filter((c) => !c.fell).find((c) => g.active.filter((e) => e.base === c.base && e.kind === 'unit' && !e.dead && e.type !== 'villager').length <= 5), b = C && g.byId.get(C.hall);
     if (b && !b.dead) { S.gave = g.time; say(g, `The enemy has hardly any men left. He gives up ${C.name} and marches away by night.`, false, C.at); g.kill(b); } }
+  if (!S.open && !S.fell && g.time > S.t + (g.difficulty === 'hard' ? 4600 : 4000)) { // nobody has broken a camp in all this time: he has no men left for his towers and gates, so there is always a way in
+    const C = S.camps.find((c) => !c.fell); S.open = 1; let n = 0;
+    if (C) for (const b of g.active) if (b.owner === 1 && b.kind === 'building' && !b.dead && !b.fled && (b.type === 'tower' || b.def.door) && Math.hypot(b.x - C.at.x, b.y - C.at.y) < 30) { n++; if (b.def.door) b.hp = Math.min(b.hp, Math.ceil(b.maxHp * 0.08)); else { b.fled = true; b.cooldown = 1e9; } }
+    if (n) say(g, 'The scouts say: nobody stands on the towers of the enemy any more, and the gate is hardly mended. Gather your soldiers and go in!', false, C.at);
+  }
   if (worn(g) < 0.9 && !S.worn) { S.worn = 1; say(g, 'The scouts say: the enemy is running short of men and food. His camps are weaker now. This is the time to strike!'); }
   const refill = Math.round((P.least + P.camp * strong(g)) * worn(g)); if (F0(g)) F0(g).n = refill; for (const C of S.camps) C.n = Math.round(refill * (1 + 0.33 * (S.army - 1))); // whoever has lost his army finds the camps weaker, too: no new men take the places of those who fell there
   if (worn(g) < 0.9 && Math.floor(g.time) % 12 === 0) for (const C of S.camps) if (!C.fell) { const men = g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.hero), u = men.length > C.n && men.find((e) => !g.visibleAt(e.x, e.y)); if (u) { leave(g, u); g.byId.delete(u.id); g.ents = g.ents.filter((e) => e !== u); } } // and some of his men go home by night

@@ -50,7 +50,7 @@ export const gudapura = {
       for (const u of station(own)) u.chief = k; g.task.g[k].n = own.length;
     });
     for (const { camp: [x, y] } of CHIEFS) calm(raise(g, 'camp', 0, O + x, O + y));
-    put(g, 'prithviraj', 0, O + 50, O + 50); put(g, 'rajput', 0, O + 52, O + 52, 5, 3);
+    const P = put(g, 'prithviraj', 0, O + 50, O + 50)[0]; if (g.difficulty === 'hard') P.hp = P.maxHp = Math.round(P.maxHp * 1.8); /* he must stand before the hall himself, and nobody can take his place */ put(g, 'rajput', 0, O + 52, O + 52, 5, 3);
     know(g, (x, y) => (Math.hypot((x + y - 88) / 50, (x - y) / 50) < 1 ? plain.open(x, y) : 9)); mapped(g); for (const p of g.players) p.popCap = 60;
   },
   rings(g) { const P = mine(g, 0, 'prithviraj')[0]; return P && !g.task.won && g.task.g.some((q) => !q.loyal && !q.gone) ? [{ x: P.x, y: P.y, r: CIRCLE }] : []; },
@@ -130,8 +130,8 @@ export const gudapura = {
     // riders whom he has called from the north: whoever is slow meets them
     const late = DAY[g.difficulty] || DAY.standard;
     if (!T.relief && !T.won && g.time > late) {
-      T.relief = 1; const at = AWAY, more = [...put(g, 'horseman', 1, at.x, at.y, many(g, 14), 5), ...put(g, 'rajput', 1, at.x, at.y + 3, many(g, 7), 4)]; for (const u of more) u.ride = 1;
-      ping(g, at); say(g, 'Dust in the north! Nagarjuna Chauhan’s hired riders have come after all.', true);
+      T.relief = 1; const at = AWAY, part = T.fallen ? 0.4 : 1, more = [...put(g, 'horseman', 1, at.x, at.y, many(g, 14 * part), 5), ...put(g, 'rajput', 1, at.x, at.y + 3, many(g, 7 * part), 4)]; for (const u of more) u.ride = 1;
+      ping(g, at); say(g, T.fallen ? 'Dust in the north! Some of the hired riders have come after all. The others heard that Nagarjuna Chauhan has fled, and turned round.' : 'Dust in the north! Nagarjuna Chauhan’s hired riders have come after all.', true);
     }
     if (T.relief && !T.won && !broken && g.time > late + 80 * T.relief) { // and they are not the last
       T.relief++; for (const u of [...put(g, 'horseman', 1, AWAY.x, AWAY.y, many(g, 7 + T.relief * 2), 5), ...put(g, 'rajput', 1, AWAY.x, AWAY.y + 3, many(g, 2 + T.relief), 4)]) u.ride = 1; ping(g, AWAY); say(g, 'Another band of hired riders! They have heard that Nagarjuna Chauhan pays well.', true);
@@ -142,7 +142,7 @@ export const gudapura = {
     if ((broken || yard.length < 6) && !T.gone && N) { T.gone = g.time; N.fled = true; say(g, 'Nagarjuna Chauhan mounts his horse. He rides out by the north gate and leaves his men behind!'); }
     if (broken && !T.fallen) { T.fallen = 1; CHIEFS.forEach((c, k) => { const G = T.g[k]; if (G.near && !G.loyal && !G.gone) G.trust = Math.min(99, G.trust + 25); }); say(g, 'The gate is down! Devabhata gathers his soldiers in front of the hall. He will not run.'); }
     if (N && N.fled) { if (far(N, AWAY) < 6) leave(g, N); else go(g, [N], AWAY); }
-    if (Dev && !T.won && yard.length > 4 && (Dev.fled || Dev.hp < Dev.maxHp * 0.5)) { Dev.fled = false; Dev.hp = Dev.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His men crowd round Devabhata. Thin them out first.'); } }
+    if (Dev && !T.won && (g.difficulty === 'hard' ? yard.filter((u) => u.def.cls !== 'archer').length : yard.length) > 4 && (Dev.fled || Dev.hp < Dev.maxHp * 0.5)) { Dev.fled = false; Dev.hp = Dev.maxHp * 0.5; if (!T.shield) { T.shield = 1; say(g, 'His men crowd round Devabhata. Thin them out first.'); } }
     if (!T.won && (!Dev || Dev.fled)) {
       T.won = g.time; for (const u of mine(g, 1)) if (u !== N) { u.fled = true; g.cmdStop([u]); }
       say(g, 'Devabhata and his men lay down their swords. Gudapura is won. Nobody harms the families in the hall.');

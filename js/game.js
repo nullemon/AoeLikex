@@ -1432,7 +1432,8 @@ export class Game {
     const dmg = Math.max(1, def.atk * force(this.players[owner], def) * (t.kind === 'building' ? breach(this.players[owner], def) : 1) * mult * scale - (t.kind === 'building' ? armorOf(t.type, this.players[t.owner].age) : def.pierce ? Math.min((t.def.armor || 0) + more, Math.max(0, (t.def.armor || 0) + more - def.pierce)) : (t.def.armor || 0) + more));
     if (t.fled || t.def.sacred) return;
     if (!Number.isFinite(dmg)) return; // a thing without a weapon strikes nobody, and health always stays a number
-    t.hp -= t.guests && t.owner === 0 && this.mission ? doors(this, t, dmg) : dmg; // the leader is inside: js/missions/chief.js
+    const held = this.mission && t.owner === 0 && t.def.hero && t.hp < t.maxHp * 0.45 ? 0.4 : 1; // round a wounded leader the men close up with their shields: there is time to bring him out
+    t.hp -= t.guests && t.owner === 0 && this.mission ? doors(this, t, dmg) : dmg * held; // the leader is inside: js/missions/chief.js
     const low = t.def.flees === true ? 0.25 : t.def.flees || 0;
     if (low && t.hp < t.maxHp * low) { t.hp = t.maxHp * low; t.fled = true; t.order = null; t.path = null; } // a king who withdraws rather than die; see js/missions/porus.js
     t.lastHit = t.hit0 = this.time; if (t.def.hero) t.by = src ? src.type : '';
