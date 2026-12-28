@@ -28,8 +28,8 @@ function together(ai, wave, goal) {
 function answer(ai, men, towers) {
   const g = ai.g, hit = men.filter((u) => u.lastHit !== undefined && g.time - u.lastHit < 3); if (!hit.length) return; let n = SENDS[g.difficulty] || 2;
   const busy = new Set(men.filter((u) => u.order && u.order.t === 'attack').map((u) => u.order.id)), archers = new Set(); for (const u of hit) for (const v of seen(ai, u, 9)) if (v.def.projectile && !v.def.boat && v.def.cls !== 'elephant' && far(u, v) < v.def.range + 1) archers.add(v);
-  for (const v of archers) {
-    if (n <= 0) return; if (busy.has(v.id) || men.some((u) => far(u, v) < 1.8)) continue; const near = men.filter((u) => far(u, v) < 14); if (near.length < FEW && towers.some((b) => under(b, v, 1))) continue;
+  for (const v of [...archers].sort((a, b) => (b.def.near || 0) - (a.def.near || 0))) { // stone throwers and cannon first: whoever stands beside them is safe from them
+    if (n <= 0) return; if (busy.has(v.id) || men.some((u) => far(u, v) < 1.8 && !(v.def.near && !strikes(u)))) continue; const near = men.filter((u) => far(u, v) < 14); if (near.length < FEW && towers.some((b) => under(b, v, 1))) continue;
     const best = near.filter((u) => strikes(u) && free(u) && !seen(ai, u, 1.6).length).sort((a, b) => far(a, v) - (a.def.cls === 'cav' ? 6 : 0) - far(b, v) + (b.def.cls === 'cav' ? 6 : 0))[0]; if (best) { g.cmdAttack([best], v); n--; }
   }
 }

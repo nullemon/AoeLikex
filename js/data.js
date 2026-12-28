@@ -191,7 +191,7 @@ export const UNITS = {
     desc: 'Savar, a rider: he and his horse wear armour. Arrows hardly hurt him, and he is good against guns.',
   },
   cannon: {
-    name: 'Bronze Cannon', art: 'chariot', age: 4, hp: 150, atk: 42, armor: 1, range: 8.5, cooldown: 6, speed: 1.1, los: 9, pop: 3,
+    name: 'Bronze Cannon', art: 'chariot', age: 4, hp: 150, atk: 42, armor: 1, range: 8.5, near: 3, cooldown: 6, speed: 1.1, los: 9, pop: 3,
     cls: 'gun', cost: { food: 60, wood: 120, iron: 170 }, time: 42, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 1.1, bonus: { building: 6, elephant: 1.6 },
     brief: 'Breaks walls from afar. Helpless at close range.',
     desc: 'Breaks walls and groups of soldiers from far away. Oxen pull it. Helpless when the enemy is close.',
@@ -1094,7 +1094,7 @@ export const UNITS = {
     desc: 'The long blade is fixed to his iron glove. One stroke can hit three men. Weak against arrows and guns.',
   },
   mahashila: {
-    name: 'Mahashilakantaka', art: 'stonethrower', own: true, unseen: true, age: 2, hp: 180, atk: 42, armor: 2, range: 8.5, cooldown: 9, speed: 0.8, los: 9, pop: 3,
+    name: 'Mahashilakantaka', art: 'stonethrower', own: true, unseen: true, age: 2, hp: 180, atk: 42, armor: 2, range: 8.5, near: 3, cooldown: 9, speed: 0.8, los: 9, pop: 3,
     cls: 'gun', cost: { food: 40, wood: 185, stone: 75 }, time: 44, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.3, bonus: { building: 5 },
     brief: 'Greater stones, but slower than others.', desc: 'Breaks walls and crowds with great stones, as the old Jain books tell. Slower than other throwers, and helpless when the enemy is close.',
   },
@@ -1105,7 +1105,7 @@ export const UNITS = {
     brief: 'Mows down men on foot, as the old Jain books tell.', desc: 'A heavy cart with turning maces, as the old Jain books tell. Mows down foot soldiers. Slow, poor against walls, and riders bring it down.',
   },
   thrower: {
-    name: 'Stone Thrower', art: 'stonethrower', rest: 'mahashila', age: 2, /* the Arthashastra knows stones thrown by machines (docs/weapons.md) */ hp: 170, atk: 34, armor: 2, range: 8.5, cooldown: 8, speed: 0.9, los: 9, pop: 3,
+    name: 'Stone Thrower', art: 'stonethrower', rest: 'mahashila', age: 2, /* the Arthashastra knows stones thrown by machines (docs/weapons.md) */ hp: 170, atk: 34, armor: 2, range: 8.5, near: 3, cooldown: 8, speed: 0.9, los: 9, pop: 3,
     cls: 'gun', cost: { food: 40, wood: 160, stone: 60 }, time: 40, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.0, bonus: { building: 5 },
     brief: 'Breaks walls from far away, but slowly.', desc: 'Breaks walls and houses with heavy stones, from far away but slowly. Helpless when the enemy is close.',
   },

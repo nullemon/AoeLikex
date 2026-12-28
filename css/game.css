@@ -125,7 +125,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
 .cost { display: inline-flex; gap: 5px; font-variant-numeric: tabular-nums; font-weight: 700; }
 .cost i { font-style: normal; padding-right: 15px; background: 100% 50% / 15px 15px no-repeat; }
 .cost .food { background-image: url(../assets/ui/g_food_s.webp?v=7ba40a86); } .cost .wood { background-image: url(../assets/ui/g_wood_s.webp?v=7ba40a86); } .cost .stone { background-image: url(../assets/ui/g_stone_s.webp?v=7ba40a86); } .cost .iron { background-image: url(../assets/ui/g_iron_s.webp?v=7ba40a86); }
-.cost .short { color: #ff9d78; }
+.cost .short { color: #ff6a50; } .lock u { text-decoration: none; white-space: nowrap; }
 #hint .cost { margin: 0 8px; vertical-align: -1px; } #hint .cost i { padding-right: 18px; background-size: 17px 17px; }
 
 #minibox { height: 144px; align-self: end; pointer-events: none; }
@@ -475,9 +475,9 @@ kbd { display: inline-block; min-width: 28px; margin: 1px 2px 1px 0; padding: 0 
   :is(#cmds, #kinds) .cmd:not(.gain, .trade, .gone) > span, :is(#cmds, #kinds) .cmd.folk > span { display: block; position: absolute; left: -3px; right: -3px; top: calc(100% + 1px); height: 15px; font-size: 12.5px; line-height: 15px; font-weight: 700; letter-spacing: -.1px; white-space: nowrap; text-align: center; color: var(--light); text-shadow: 0 1px 0 #120804; pointer-events: none; }
   /* what it costs stands on a dark band over the foot of the picture, two goods in a line; what belongs to a later age has the name of that age there */
   #cmds .cmd > span :is(.cost, .lock) { position: absolute; left: -1px; right: -1px; bottom: calc(100% + 1px); display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2px; font-style: normal; font-size: 11.5px; line-height: 13px; letter-spacing: -.3px; font-weight: 700; color: #fff3d6; background: rgb(20 9 4 / .82); text-shadow: 0 1px 0 #000; }
-  #cmds .cmd > span .cost i { padding-right: 10px; background-size: 10px 10px; } #cmds .cmd > span .lock { font-size: 11px; color: var(--amber); } #cmds .cmd .cost .short { color: #ff8f66; }
+  #cmds .cmd > span .cost i { padding-right: 10px; background-size: 10px 10px; } #cmds .cmd > span .lock { font-size: 11px; color: var(--amber); } #cmds .cmd .cost .short { color: #ff6248; }
   #cmds .cmd.shut > img { filter: grayscale(.85) brightness(.55); } #cmds .cmd.shut .cost { display: none !important; }
-  #cmds .cmd.gain b :is(.cost, .lock) { display: flex; flex-wrap: nowrap; white-space: nowrap; gap: 0 1px; margin: 2px -3px 0 0; font-style: normal; font-size: 11.5px; line-height: 13px; letter-spacing: -.3px; font-weight: 700; } #cmds .cmd.gain b .cost i { padding-right: 10px; background-size: 10px 10px; } #cmds .cmd.gain b .lock { color: var(--amber); } #cmds .cmd.gain.shut b { opacity: .8; } :is(#cmds, #kinds) .cmd.poor:not(.gain, .trade, .gone) > span { color: var(--pale); }
+  #cmds .cmd.gain b :is(.cost, .lock) { display: flex; flex-wrap: nowrap; white-space: nowrap; gap: 0 1px; margin: 2px -3px 0 0; font-style: normal; font-size: 11.5px; line-height: 13px; letter-spacing: -.3px; font-weight: 700; } #cmds .cmd.gain b .cost i { padding-right: 10px; background-size: 10px 10px; } #cmds .cmd.gain b .lock { color: var(--amber); display: block; white-space: normal; line-height: 12px; } #cmds .cmd.gain.shut b { opacity: .8; } :is(#cmds, #kinds) .cmd.poor:not(.gain, .trade, .gone) > span { color: var(--pale); }
   :is(#cmds, #kinds) .cmd.folk span b { right: -2px; top: -59px; letter-spacing: 0; text-shadow: none; font-weight: 400; }
   /* a legend's chapters: the way back is an arrow and a word, every name has one size, and the story has the width of the sheet */
   .court:has(#battles.inside) { width: min(980px, calc(100% - 244px)); }

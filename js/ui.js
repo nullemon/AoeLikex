@@ -16,6 +16,7 @@ import { find } from './campaigns.js';
 import { LINES } from './regions.js';
 import { FORMS, formOf } from './orders.js';
 import { navigable } from './dock.js';
+import { Works } from './works.js';
 
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
@@ -27,6 +28,7 @@ const FOLDS = [['guard', ['lookout', 'tower', 'malik', 'fence', 'fence_gate_x', 
 const EMPTY = '<i class="cmd" style="visibility:hidden" aria-hidden="true"></i>'; // a place in the bar that is kept free
 const GOALS = 'age-of-india-goals', small = () => innerHeight < 520 || innerWidth < 560; // small: a phone
 const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
+const needs = (what) => (/ Age$/.test(what) ? `Needs the <u>${what}</u>` : what); // why a button is dark; the name of the age stays on one line
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
 const clock = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 // Why no more people come, in one plain sentence: houses are missing, or the age holds no more.
@@ -94,7 +96,7 @@ export class UI {
     this.el.cmds.addEventListener('wheel', (e) => { this.el.cmds.scrollLeft += e.deltaY; }, { passive: true });
     const quiet = () => this.tell(app.view.placing ? this.defaultHint : ''); // while a building is placed the advice stays
     for (const el of [this.el.cmds, this.el.info]) { el.addEventListener('pointerout', quiet); el.addEventListener('focusout', quiet); }
-    this.passOn(this.el.toasts); this.passOn($('tasks'));
+    this.passOn(this.el.toasts); this.passOn($('tasks')); this.works = new Works(this);
     $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over && (!app.view.placing || (g.mission.lesson && (b.dataset.do === 'where' || !app.input.stopPlacing()))) && (!g.mission.sure || g.mission.sure(g, b.dataset.do))) g.mission.act(g, b.dataset.do); this.dirty = true; return; } if (e.target.closest('.fold')) this.foldGoals(); else if (this.brief) this.foldGoals(false); else return; }); // only the small arrow folds the goals; a touch anywhere opens them again
     $('tasks').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.fold')) { e.preventDefault(); e.stopPropagation(); this.foldGoals(); } });
     $('btn-news').addEventListener('click', () => this.showNews($('news').hidden));
@@ -136,6 +138,9 @@ export class UI {
     clearTimeout(this.proclaimed); this.proclaimed = setTimeout(() => { h.hidden = true; }, 5500);
   }
   // What is lacking, in numbers.
+  // The words over a button that is dark for its price: what is missing comes first.
+  short(cost, says) { const l = this.lack(cost, ''); return l ? `Missing:${l.slice(6, -5)}. ${says}` : says; }
+  givesBack(all) { const sum = {}; for (const b of all) for (const [k, v] of Object.entries(this.app.game.unbuilt(b))) sum[k] = (sum[k] || 0) + v; const l = Object.entries(sum).map(([k, v]) => `${v} ${resWord(k)}`); return `Stop building${all.length > 1 ? ` all ${all.length}` : ''}? ${l.length ? `${l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0]} ${l.length > 1 || Object.values(sum)[0] > 1 ? 'come' : 'comes'} back.` : 'Nothing comes back.'} Press again.`; }
   lack(cost, what) {
     const have = this.app.game.players[0].res, short = Object.entries(cost || {}).filter(([k, v]) => have[k] < v).map(([k, v]) => `${Math.ceil(v - have[k])} ${resWord(k)}`);
     return short.length ? `${what} needs ${short.join(' and ')} more` : '';
@@ -226,18 +231,18 @@ export class UI {
     if (act === 'group') { this.open = arg || null; this.dirty = true; app.audio.play('click'); }
     else if (act === 'build') {
       const age = g.players[0].age, miss = g.missing(0, g.costFor(0, arg)), gone = barred(g, 0, arg), from = ageOf(BUILDINGS[arg], g.mission);
-      if (from > age) { this.toast(`${nameOf(arg, age)}: opens in the ${AGES[from].name}`); app.audio.play('error'); return; }
+      if (from > age) { this.toast(`${nameOf(arg, age)}: needs the ${AGES[from].name}`); app.audio.play('error'); return; }
       if (gone) { this.toast(gone); app.audio.play('error'); return; }
       if (miss) { this.toast(this.lack(g.costFor(0, arg), nameOf(arg, age))); app.audio.play('error'); return; }
       inp.startPlacing(arg);
     } else if (act === 'train') {
-      const from = g.mission ? 0 : (UNITS[arg] || IMPROVEMENTS[arg] || {}).age; if (from > g.players[0].age) { this.toast(`${queued(arg).name}: opens in the ${AGES[from].name}`); app.audio.play('error'); return; }
+      const from = g.mission ? 0 : (UNITS[arg] || IMPROVEMENTS[arg] || {}).age; if (from > g.players[0].age) { this.toast(`${queued(arg).name}: needs the ${AGES[from].name}`); app.audio.play('error'); return; }
       const blds = sel.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && (g.trains(b).includes(arg) || (b.type === 'town' && arg.startsWith('age')) || offers(g, b).includes(arg)));
       if (!blds.length) return;
       blds.sort((a, b) => a.queue.length - b.queue.length);
       let err = g.cmdTrain(blds[0], arg);
       for (let n = 1; n < 5 && !err && inp.shift && UNITS[arg]; n++) { blds.sort((a, b) => a.queue.length - b.queue.length); if (g.cmdTrain(blds[0], arg)) break; } // with Shift five at once, or as many as can be paid
-      if (err) { const what = queued(arg); this.toast(this.lack(IMPROVEMENTS[arg] ? costNow(g, arg) : what.cost, what.name) || err); app.audio.play('error'); } else app.audio.play('click');
+      if (err) { const what = queued(arg); this.toast((arg.startsWith('age') && !g.readyToAdvance(0) ? '' : this.lack(IMPROVEMENTS[arg] ? costNow(g, arg) : what.cost, what.name)) || err); app.audio.play('error'); } else app.audio.play('click');
       if (!err && UNITS[arg] && g.players[0].pop + (UNITS[arg].pop || 1) > g.players[0].popCap) this.toast(roomText(g), '', 6000); // said at once, not only when the man is ready and cannot come out
     } else if (act === 'sell' || act === 'buy') {
       const err = g.cmdTrade(0, act, arg);
@@ -349,7 +354,7 @@ export class UI {
       if (e.kind !== 'unit' || e.owner !== 0 || e.dead) continue;
       if (e.housed) continue; if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled) && !e.keeps && !e.def.fishes && !e.def.caravan && !g.ruler(e)) army++;
     }
-    $('idle-count').textContent = idle;
+    $('idle-count').textContent = idle; this.works.update(g);
     $('btn-idle').classList.toggle('alert', idle > 0);
     $('army-count').textContent = army;
     $('btn-box').classList.toggle('on', app.view.boxMode);
@@ -404,10 +409,10 @@ export class UI {
   // What can be bought here once for the whole side (js/improve.js): picture, and in words what it does.
   improvements(g, b, btns) {
     for (const k of offers(g, b)) {
-      const m = { ...IMPROVEMENTS[k], cost: costNow(g, k) }, say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
+      const m = { ...IMPROVEMENTS[k], cost: costNow(g, k) }, say = esc(this.short(m.cost, `${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`));
       btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${kept(`assets/ui/i_${IMPROVEMENTS[k].pic || k}.png`)}" alt=""><b>${esc(m.short)}${costTag(m.cost, g.players[0].res)}</b></button>`);
     }
-    for (const k of offers(g, b, true)) { const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). Opens in the ${AGES[m.age].name}. ${m.does}.`); btns.push(`<button class="cmd gain poor shut" type="button" aria-disabled="true" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${kept(`assets/ui/i_${IMPROVEMENTS[k].pic || k}.png`)}" alt=""><b>${esc(m.short)}<em class="lock">${AGES[m.age].name}</em>${costTag(m.cost, g.players[0].res)}</b></button>`); }
+    for (const k of offers(g, b, true)) { const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). Needs the ${AGES[m.age].name}. ${m.does}.`); btns.push(`<button class="cmd gain poor shut" type="button" aria-disabled="true" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${kept(`assets/ui/i_${IMPROVEMENTS[k].pic || k}.png`)}" alt=""><b>${esc(m.short)}<em class="lock">${needs(AGES[m.age].name)}</em>${costTag(m.cost, g.players[0].res)}</b></button>`); }
   }
   // The board of studies of the Vidyapitha b (null: shut): a strip of carved stone above the bar, one column for each subject. Each study is a stone tile with its picture and its name beside it.
   // Its tile is lit while it is studied, with a strip that fills; a small inlaid mark when it is known; dim while it waits for an age or for another study (pointing at it says why).
@@ -426,8 +431,9 @@ export class UI {
       const s = STUDIES[k], st = stateOf(g, 0, k), poor = st.state === 'free' && !g.canAfford(0, s.cost); let line = costTag(s.cost, p.res);
       if (st.state === 'done') line = '<em class="known">Known</em>';
       else if (st.state === 'runs') { vals['t' + k] = clock(st.left); vals['p' + k] = Math.round(st.part * 100); line = `<span class="bar"><i data-v="p${k}"></i></span><em class="runs" data-v="t${k}"></em>`; }
-      else if (st.state === 'age') line = `<em class="lock">${AGES[s.age].name}</em>`;
-      else if (st.state === 'needs') line = `<em class="lock">After ${esc(STUDIES[s.needs].name)}</em>`;
+      else if (st.state === 'age') line = `<em class="lock">${needs(AGES[s.age].name)}</em>`;
+      else if (st.state === 'full') line = `<em class="lock">${MOST} at once is the most</em>`;
+      else if (st.state === 'needs') line = `<em class="lock">Needs ${esc(STUDIES[s.needs].name)}</em>`;
       return `<button class="study ${st.state}${poor ? ' poor' : ''}" type="button" data-act="${st.state === 'runs' ? 'unstudy' : 'study'}" data-arg="${k}" aria-label="${esc(s.name + '. ' + s.does)}"><span class="cmd${st.state === 'runs' ? ' on' : poor || st.state === 'age' || st.state === 'needs' || st.state === 'full' ? ' poor' : ''}"><img src="${kept(`assets/ui/i_${k}.png`)}" alt=""></span><span class="what"><b>${esc(s.name)}</b>${line}</span></button>`;
     };
     this.setHtml(box.lastChild, ROWS.map((r) => `<div class="col"><div class="sub"><b>${esc(r.name)}</b> <span>${esc(r.says)}</span></div>${Object.keys(STUDIES).filter((k) => STUDIES[k].row === r.key).map(one).join('')}</div>`).join(''), vals);
@@ -435,7 +441,7 @@ export class UI {
   // Beside the board: the study the pointer is on, in full.
   sayStudy(k) {
     const s = STUDIES[k], says = this.el.studies.firstChild.lastChild, g = this.app.game; if (!s) { says.textContent = 'Many studies run side by side, each in its own time. Point at one to read what it gives; click to begin it. Click a running one to call it off: the cost comes back.'; return; }
-    const p = g.players[0], st = stateOf(g, 0, k).state, why = { age: `Opens in the ${AGES[s.age].name}.`, needs: `First study ${s.needs ? STUDIES[s.needs].name : ''}.`, full: `${MOST} studies are running: wait until one is finished.`, runs: 'Being studied. Click to call it off: the cost comes back.', done: 'Your kingdom knows this.' }[st] || '';
+    const p = g.players[0], st = stateOf(g, 0, k).state, why = { free: this.short(s.cost, '').trim(), age: `Needs the ${AGES[s.age].name}.`, needs: `Needs ${s.needs ? STUDIES[s.needs].name : ''} first.`, full: `${MOST} studies are running: wait until one is finished.`, runs: 'Being studied. Click to call it off: the cost comes back.', done: 'Your kingdom knows this.' }[st] || '';
     says.innerHTML = `<b>${esc(s.name)}</b> ${costTag(s.cost, p.res)} <span class="time">${Math.round(timeOf(p, k))} s</span><br>${esc(s.does)}. ${esc(s.desc)}${why ? ` <em>${esc(why)}</em>` : ''}`;
   }
   // What stands in the queue of a building; a touch on it takes it back.
@@ -474,9 +480,9 @@ export class UI {
     const btns = [], vals = {};
     let menu = null; this.lettered = null;
     const who = sel.map((e) => e.id).join(); if (who !== this.openFor) { this.openFor = who; this.open = null; } const barFor = `${who} ${innerWidth} ${innerHeight}`; if (this.menu?.of !== barFor) this.menu = { of: barFor, all: new Map(), shut: null }; // all: the buildings in the order of their places, and whether each is a wide button
-    const btn = (act, arg, img, label, hint, cls = '', cost = null, lock = '') =>
+    const btn = (act, arg, img, label, hint, cls = '', cost = null, lock = '') => { if (cost && !lock) hint = this.short(cost, hint);
       btns.push(`<button class="cmd ${cls}${cost && (AGES[arg.slice(3)] || cost.food > 999) ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}"${lock ? ' aria-disabled="true"' : ''} type="button" data-act="${act}" data-arg="${arg || ''}" data-name="${esc(label)}" data-hint="${esc(hint)}" aria-label="${esc(hint.startsWith(label) ? hint : label + '. ' + hint)}">` +
-        img + `<span>${esc(cost && !AGES[arg.slice(3)] ? brief(label) : label)}${lock ? `<em class="lock">${lock}</em>` : ''}${cost ? costTag(cost, g.players[0].res) : ''}</span></button>`);
+        img + `<span>${esc(cost && !AGES[arg.slice(3)] ? brief(label) : label)}${lock ? `<em class="lock">${needs(lock)}</em>` : ''}${cost ? costTag(cost, g.players[0].res) : ''}</span></button>`); };
     let hint = ''; const roomy = innerWidth > 900 && innerHeight > 520; // the kinds have their panel on the left
     const age = g.players[0].age, all = innerWidth > 1500 && innerHeight > 520, soon = (d) => { const a = ageOf(d, g.mission); return a > age && (all || a === age + 1) ? AGES[a].name : ''; }; // soon: the name of the age it waits for; a narrow bar has room for what the next age brings only
     if (v.placing) {
@@ -485,7 +491,7 @@ export class UI {
         hint = touch ? (pl.a ? `Tap where the ${name} ends, or drag either end. Then press the hammer.` : `Tap where the ${name} begins.`)
           : pl.a ? `Click where the ${name} ends. Right-click starts over.` : `Click where the ${name} begins, or press and drag along the row. Right-click or Escape when you are done.`;
       } else hint = touch ? 'Choose where to build the ' + name + ': tap the map, then press the hammer.' : 'Click the ground for the ' + name + '. Right-click or Escape puts it away.' + (BUILDINGS[pl.type].door ? ' R turns it.' : '');
-      if (!pl.plan || touch) btn('place', '', ico('build'), 'Build here', 'Build the ' + name + ' at the marked spot', pl.ok ? 'plate go' : 'plate poor');
+      if (!pl.plan || touch) btn('place', '', ico('build'), 'Build here', pl.ok ? 'Build the ' + name + ' at the marked spot' : (!pl.plan && pl.tx !== undefined && g.whyNot(0, pl.type, pl.tx, pl.ty)) || 'It cannot stand here', pl.ok ? 'plate go' : 'plate poor');
       if (BUILDINGS[pl.type].door) btn('turn', '', pic('building', pl.type.slice(0, -1) + (pl.type.endsWith('_x') ? 'y' : 'x')), 'Turn', 'Turn the gate the other way (R)', 'plate');
       btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');
     } else if (mine && first.kind === 'unit') {
@@ -501,7 +507,7 @@ export class UI {
           if ((g.mission && g.mission.builds && !g.mission.builds.includes(t) && t !== 'town') || (ageOf(d, g.mission) > age && (g.mission || !soon(d))) || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (d.wharf && !navigable(g)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) { if (places.has(t)) btns.push(EMPTY.replace('cmd', places.get(t) ? 'cmd wide' : 'cmd').replace('<i ', `<i data-arg="${t}" `)); continue; }
           const gone = taken(g, 0, t); // it cannot be built now: the button says why
           if (gone) { if (!places.has(t)) places.set(t, true); btns.push(`<button class="cmd${places.get(t) ? ' wide' : ''} poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${places.get(t) ? broad(t, age) : pic('building', t)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
-          const shut = soon(d); btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, (shut ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0) ? ' glows' : ''), cost, shut); if (!places.has(t)) places.set(t, cost.food > 999);
+          const shut = soon(d); btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${shut ? `Needs the ${shut}. ` : ''}${d.desc}`, (shut ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0) ? ' glows' : ''), cost, shut); if (!places.has(t)) places.set(t, cost.food > 999);
         }
         menu = [start, btns.length];
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
@@ -537,13 +543,13 @@ export class UI {
         const can = g.trains(first), later = g.shut(first).filter((t) => soon(UNITS[t])), rank = first.def.trains;
         for (const t of later.length ? [...can, ...later].sort((a, b) => ageOf(UNITS[a]) - ageOf(UNITS[b]) || rank.indexOf(a) - rank.indexOf(b)) : can) {
           const d = UNITS[t], shut = later.includes(t) ? soon(d) : '';
-          btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, shut ? 'poor shut' : g.canAfford(0, d.cost) ? '' : 'poor', d.cost, shut);
+          btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${shut ? `Needs the ${shut}. ` : ''}${d.desc}`, shut ? 'poor shut' : g.canAfford(0, d.cost) ? '' : 'poor', d.cost, shut);
         }
         const next = g.players[0].age + 1, a = next <= g.lastAge && AGES[next];
         if (first.type === 'town' && a && g.advancing(0)) btn('train', 'age' + next, broad('town', next), a.name, `The ${a.name} is on its way.`, 'age poor wide'); // it keeps its place, so that no other button moves under the pointer
         else if (first.type === 'town' && a) {
           const ready = g.readyToAdvance(0);
-          btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? (g.mission && a.then) || a.desc : g.lacksFor(0) + '.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
+          btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? (g.mission && a.then) || a.desc : g.lacksFor(0) + '.'}`, !ready ? 'age poor shut' : g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost, ready ? '' : g.lacksShort(0));
         }
         this.improvements(g, first, btns);
         const trains = g.trains(first).length > 0; // the tents of an army and the halls of some battles train nobody: no gathering point there
@@ -562,7 +568,7 @@ export class UI {
         const p = g.players[0], low = innerHeight < 521, say = (way) => `<div class="deal">${way === 'sell' ? 'Sell' : 'Buy'}<b>${LOT}</b></div>`;
         const one = (way, r) => {
           const n = priceOf(p, way, r), can = way === 'sell' ? p.res[r] >= LOT : p.market.purse >= n, name = RES_LABEL[r].toLowerCase(); vals[way + r] = n;
-          btns.push(`<button class="cmd plate trade${can ? '' : ' poor'}" type="button" data-act="${way}" data-arg="${r}" data-hint="${way === 'sell' ? `Sell ${LOT} ${name} for the panas shown. Each sale makes ${name} cheaper for a while.` : `Buy ${LOT} ${name} for the panas shown. Each purchase makes ${name} dearer for a while.`}" aria-label="${way === 'sell' ? 'Sell' : 'Buy'} ${LOT} ${name}">${ico(r)}<span data-v="${way + r}"></span></button>`);
+          btns.push(`<button class="cmd plate trade${can ? '' : ' poor'}" type="button" data-act="${way}" data-arg="${r}" data-hint="${can ? '' : way === 'sell' ? `You have less than ${LOT} ${name}. ` : 'Not enough panas: sell something first. '}${way === 'sell' ? `Sell ${LOT} ${name} for the panas shown. Each sale makes ${name} cheaper for a while.` : `Buy ${LOT} ${name} for the panas shown. Each purchase makes ${name} dearer for a while.`}" aria-label="${way === 'sell' ? 'Sell' : 'Buy'} ${LOT} ${name}">${ico(r)}<span data-v="${way + r}"></span></button>`);
         };
         if (low) for (const way of ['sell', 'buy']) { btns.push(say(way)); for (const r of RES) one(way, r); }
         else { btns.push(say('sell'), say('buy')); for (const r of RES) { one('sell', r); one('buy', r); } }
@@ -572,7 +578,8 @@ export class UI {
         hint = `Sell goods for panas, silver coins, and buy other goods with them. The dealers keep ${feeOf(p)} in a hundred.`;
       }
       if (first.built && first.def.door && !first.ajar) { const on = first.locked; btn('lock', on ? '0' : '1', ico(on ? 'gateopen' : 'gateshut'), on ? 'Open gate' : 'Close gate', on ? 'The gate opens again for your own people' : 'The gate stays shut: nobody goes in or out, not even your own people', 'plate' + (on ? ' on' : '')); }
-      if (!(first.def.sacred && first.built)) btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');
+      if (!first.built) btn('delete', '', ico('cancel'), 'Cancel', 'Stop building it. The part that is not built yet comes back. (Delete)', 'plate danger');
+      else if (!first.def.sacred) btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');
     }
     if (!first && !v.placing) { // nothing selected: the people at a glance, each a way to call them
       const count = {}, jobs = { food: ['Food', 'gathering food'], wood: ['Wood', 'cutting wood'], stone: ['Stone', 'breaking stone'], iron: ['Gold', 'digging gold'], build: ['Building', 'at a building site'], about: ['On the way', 'on the move'] };
@@ -630,7 +637,7 @@ export class UI {
         const digits = `${Math.min(Math.ceil(e.hp), e.maxHp)} / ${e.maxHp}`, inside = e.owner === 0 && d.room && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '', beside = foe ? '' : inside || (bld && !d.atk && d.armor && !d.sacred ? num('Armour', armorOf(e.type, its)) : '');
         if (beside) now.health = digits;
         if (!foe) html += beside ? `<div class="side nums"><div class="stat health"><span data-v="health"></span><span class="word"> health</span></div>${beside}</div>` : stat('health', digits + ' health');
-        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk && (!bld || g.bows(e)) ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : range(g.players[e.owner], d)) : '') + `</div>`;
+        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk && (!bld || g.bows(e)) ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : g.shortest(e) ? `${g.shortest(e)} to ${range(g.players[e.owner], d)}` : range(g.players[e.owner], d)) : '') + `</div>`;
         if (e.kind === 'unit') {
           if (d.caravan) { if (e.owner === 0) html += stat('extra', !e.order ? 'Waits: send it to a market or a rest house' : e.order.load ? `Brings ${e.order.load} gold home` : `Has brought ${e.brought || 0} gold`); } else if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${resWord(e.carry.res)}`);
         } else if (!e.built) { const n = e.owner === 0 ? g.workers(e) : 0; html += stat('extra', n ? `Built in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}` : e.owner === 0 ? `${Math.floor(e.progress * 100)}% built. No worker.` : `Being built: ${Math.floor(e.progress * 100)}%`); }

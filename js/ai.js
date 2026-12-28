@@ -119,6 +119,7 @@ export class AI {
     const inside = blds.reduce((n, b) => n + (b.guests ? b.guests.filter((u) => u.type === 'villager').length : 0), 0); this.callOut(blds);
     const pending = blds.filter((b) => !b.built && (!b.def.passive || b.def.sacred)); // the rampart has its own crew
     this.look(mine);
+    if (!g.mission) for (const b of pending) if (b.lastHit !== undefined && g.time - b.lastHit < 3 && b.hp < b.maxHp * Math.max(0.1, b.progress) * 0.35 && !army.some((u) => Math.hypot(u.x - b.x, u.y - b.y) < 9)) g.cmdGiveUp(b); // a site that is about to fall and that nobody defends: at least what is not built yet comes back
 
     // --- one thing to save for at a time; soldiers are paid from what is left over
     const threat = this.threat(blds, vills);

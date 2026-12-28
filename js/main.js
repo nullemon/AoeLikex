@@ -6,7 +6,7 @@ import { Game } from './game.js';
 import { LOOK, LOOKS, setLook } from './looks.js';
 import { rivalsOf } from './ai.js';
 import { REGIONS, LINES, regionOf, riverFrom } from './regions.js';
-import { AGES, BUILDINGS, PLAYERS, LANDS, costOf, wear, proper } from './data.js';
+import { AGES, BUILDINGS, PLAYERS, LANDS, wear, proper } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
 import { STUDIES } from './vidya.js';
 import { LEVEL_NAME, LEVEL_SAYS } from './levels.js';
@@ -178,13 +178,13 @@ const app = {
     if (!n) return;
     if (!this.sure || this.sure.key !== key || now - this.sure.t > 5000) {
       this.sure = { key, t: now }; for (const e of all) if (e.kind === 'building') this.sprites.fall(e);
-      this.ui.toast(all[0].kind === 'unit' ? `Send away ${n > 1 ? `these ${n} people` : 'this one'} for good? Press again.` : 'Tear it down? Press again.', 'bad', 5000, null, true);
+      this.ui.toast(all[0].kind === 'unit' ? `Send away ${n > 1 ? `these ${n} people` : 'this one'} for good? Press again.` : all.every((e) => !e.built) ? this.ui.givesBack(all) : 'Tear it down? Press again.', 'bad', 5000, null, true);
       return;
     }
     if (now - this.sure.t < 300) return; // a double click is one press
     this.sure = null;
     for (const e of all) {
-      if (e.kind === 'building' && !e.built) { const cost = e.paid || costOf(e.type, this.game.players[0].age), back = {}; for (const k in cost) back[k] = Math.floor(cost[k] * (1 - e.progress)); this.game.pay(0, back, 1); } // what was not yet used comes back
+      if (e.kind === 'building' && !e.built) { this.game.cmdGiveUp(e); continue; } // what is not built yet comes back
       e.sent = true; this.game.kill(e);
     }
     this.view.selected.clear();
@@ -374,12 +374,12 @@ const app = {
     if (!this.paused && !g.over) {
       this.acc += dt * this.speed;
       let steps = 0;
-      while (this.acc >= STEP && steps++ < 4 * this.speed) {
+      while (this.acc >= STEP && steps++ < 4 * Math.max(1, this.speed)) {
         g.tick(STEP);
         if (this.ai) this.ai.update(STEP);
         this.acc -= STEP;
       }
-      if (steps >= 4 * this.speed) this.acc = 0;
+      if (steps >= 4 * Math.max(1, this.speed)) this.acc = 0;
       this.handleEvents();
       this.life.update(dt, g); this.folk.update(dt, g); this.weather.update(dt, g); this.around.update(dt, g); this.nudge(g); this.advise(g, dt * this.speed); this.graze(g);
       warm(g); if (now - this.savedAt > 60000) { if (this.written && this.written.g === g) this.autosave(false, this.written.text); else this.written = { g, text: freeze(g, this.ai) }; } // in two pictures: written down in one, put away in the next
@@ -499,8 +499,9 @@ const anew = () => { const { land } = app.game.map; app.again = land.own ? { map
 $('btn-again').addEventListener('click', anew);
 $('btn-restart').addEventListener('click', () => { app.autosave(); anew(); }); // as it stands now it is kept until the new game is a minute old
 // how fast the time runs, in open matches and battles alike
-const PACES = [[1, 'normal'], [1.5, 'fast'], [2, 'very fast']], pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
-pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); });
+const PACES = [[0.7, 'slower'], [1, 'normal'], [1.5, 'faster'], [2, 'very fast']], PACE = 'age-of-india-speed', pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
+try { const was = parseFloat(localStorage.getItem(PACE)); if (PACES.some((q) => q[0] === was)) app.speed = was; } catch (e) { /* storage unavailable */ } showPace(); // the speed chosen last holds for the next match too
+pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); try { localStorage.setItem(PACE, app.speed); } catch (e) { /* storage unavailable */ } });
 const full = $('btn-full'), root = document.documentElement, showFull = () => { full.textContent = (program ? program.on() : document.fullscreenElement) ? 'Leave full screen' : 'Full screen'; };
 full.disabled = !program && !root.requestFullscreen; program?.heard(showFull); showFull(); full.addEventListener('click', () => { if (program) { program.turn(); return; } (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); }); document.addEventListener('fullscreenchange', showFull);
 try { app.large = localStorage.getItem('age-of-india-text') === 'large'; } catch (e) { /* storage unavailable */ }
