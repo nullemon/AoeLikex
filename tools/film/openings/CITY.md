@@ -41,6 +41,17 @@ Now it is a stepped block in the mist, like a pyramid of another country. New fi
 - **Animals:** at most the one elephant of wish 1; an ox cart standing under a tree (the oxen lie beside it and rest). No animal is beaten or harmed.
 - **Light:** the shady side of the street is almost black in the middle of the film: lift it with light from the sky, so that the carvings can be read. Less motion blur (shutter .2).
 **Since 13:40 UTC two more threads help Part B: houses (Part C) and the things of the street (Part D), see `HOUSES.md`. If they have pushed `houses6.py` / `things6.py`, use them; until then stand-ins. Wall, gate, ground, light, camera and joining stay with "Age of India rain clip filming". If a file has not come, go on without it.**
+## Notes on the first stills of the gate (6_new_1, 6_new_2), 13:50 UTC, for "Age of India rain clip filming"
+Very good: the frame with peacocks and lotus, the ring on the leaves, the light through the gap. Keep the build. To mend, most important first:
+1. **Light of picture 1 is flat.** Before sunrise: cool blue shade on the wall, low warm light only raking from one side over the reliefs, deep dark in the joints and round the leaves; thin lines of gold light round the shut leaves. Then the sun through the gap is a blow. Now both pictures are the same brown: wall, frame, wood and ground need to part in colour (grey-gold stone, dark, nearly black-brown teak, deep gold, red-brown earth).
+2. **The stone looks soft, like clay or cushions.** Harder edges, finer chisel marks, small chips, thinner joints (about 1 cm), blocks more even in courses; far fewer sideways bent joints. Frame of a finer, paler, polished stone.
+3. **The tops of the battlements look like thumbs.** Make them flat stepped or lotus-bud shaped with a carved band beneath, thinner.
+4. **Elephants on frieze and leaves are plain and all the same.** Three or four different walking poses, trunks and ears different, cloth with pattern, deeper relief. The empty place in the middle of the frieze: a large lotus.
+5. The ragged bright gap under the leaves: a stone threshold with a worn hollow. Slits of light at the hinges much thinner.
+6. Leaves: grain, wear, old bronze green in corners, bright where hands touch; the rings heavier.
+7. Ground: finer ruts, some straw, leaves, puddle of dew; foot of the wall with grass and moss.
+8. The golden elephant comes as `emblem.npz`; the owner first chooses between three designs. Go on without it.
+
 ## How
 1. Both threads work at the same time; one thread at a time uses the card (say so in `station/openings.md`).
 2. **Stills first**, 1920 wide: palace from near and from the last camera place (`openings/6_palace.jpg`, `6_palace_far.jpg`); gate still shut with the whole sign, gate at 0.6 s, street at 2.3 s and 4.0 s, end at 6.4 s (`6_new_1..5.jpg`). Push each as soon as it is good. The owner looks at them before the film is drawn.
