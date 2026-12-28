@@ -18,6 +18,8 @@ if os.environ.get('THREADS'):
         return go
     pa.shot, pa.relief = _with(_shot), _with(_relief)
 
+# In the fall the forge is cold: no flame drops out of a burning house as if it were a brick.
+COLD = bool(os.environ.get('FALL')) or any(getattr(sys.modules.get(m), 'FALLS', False) is True for m in ('__main__', 'hurt'))
 IRON = lambda: mat('#59606a', .45, .45, noise=.2, scale=14)
 CLAY = lambda: mat('#b5673f', .95, noise=.28, scale=7, bump=.6)
 LIME = lambda: mat('#f3e7cd', .95, noise=.08, scale=5)
@@ -27,7 +29,11 @@ WATER = A.WATER
 
 def glow(col, k):
     """Coals and molten iron: they shine by themselves."""
+    if COLD: return mat('#4a3a33', 1, noise=.3, scale=9)
     m = mat(col, .61 + k * .001); b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Emission Color'].default_value = (*lin(col), 1); b.inputs['Emission Strength'].default_value = k; return m
+
+
+def lit(make): make()
 
 
 def coals(x, y, z, r, n=26, flat=.5):
@@ -38,6 +44,7 @@ def coals(x, y, z, r, n=26, flat=.5):
 
 
 def flame(x, y, z, h, r):
+    if COLD: return
     for k, (c, s) in enumerate((('#f2600f', 1.), ('#ffae2a', .62), ('#fff0a0', .32))):
         loft([(0, r * s, r * s), (h * .25 * s, r * 1.1 * s, r * 1.1 * s), (h * .6 * s, r * .55 * s, r * .55 * s, r * .25), (h * s, .004, .004, -r * .1)], glow(c, .9), None, (x + .02 * k, y - .03 * k, z), seg=10, sub=3)
 
@@ -48,14 +55,16 @@ def furnace(x, y, base='clay', h=1.80):
     rings = [(0, .48, .48), (.12, .47, .47), (.50, .43, .43), (.95, .37, .37), (1.35, .31, .31), (h - .10, .27, .27), (h, .28, .28)]
     loft(rings, CLAY(), None, (x, y, .03), seg=26, sub=4); rad = lambda z: float(np.interp(z, [q[0] for q in rings], [q[1] for q in rings]))
     for z in (.62, 1.18): tube(ringpts(rad(z) + .006, rad(z) + .006, z + .03, n=26, cx=x, cy=y), .034, mat('#8f4c2c', .95, noise=.2, scale=9), closed=True)
-    tube(ringpts(rad(h) - .01, rad(h) - .01, h + .03, n=22, cx=x, cy=y), .045, SOOT(), closed=True); ball(.20, glow('#ff7a18', .9), None, (x, y, h + .02), (1, 1, .22), seg=14); [flame(x + .11 * math.cos(a), y + .11 * math.sin(a), h + .01, q, .055) for a, q in ((.4, .20), (1.7, .27), (2.9, .17), (4.1, .24), (5.3, .19), (0, .31))]
+    tube(ringpts(rad(h) - .01, rad(h) - .01, h + .03, n=22, cx=x, cy=y), .045, SOOT(), closed=True); lit(lambda: ball(.20, glow('#ff7a18', .9), None, (x, y, h + .02), (1, 1, .22), seg=14)); [flame(x + .11 * math.cos(a), y + .11 * math.sin(a), h + .01, q, .055) for a, q in ((.4, .20), (1.7, .27), (2.9, .17), (4.1, .24), (5.3, .19), (0, .31))]
     for k in range(16): a, z = rnd.uniform(0, PI2), rnd.uniform(.15, h - .3); q = rad(z) * 1.0; tube([(x + q * math.cos(a + .05 * j) * (1.004), y + q * math.sin(a + .05 * j) * 1.004, z + .03 + .045 * j * (1 if k % 2 else -.6)) for j in range(4)], .007, mat('#6e3a22', 1), seg=4)
     for k in range(10): a = rnd.uniform(0, PI2); z = rnd.uniform(1.55, h - .04); ball(rnd.uniform(.04, .07), SOOT(), None, (x + rad(z) * .97 * math.cos(a), y + rad(z) * .97 * math.sin(a), z), (1, 1, 1.6), seg=7)
     a = R(-52); c, s = math.cos(a), math.sin(a); J = joint(None, (x + c * .40, y + s * .40, .03)); J.rotation_euler = (0, 0, a + math.pi / 2)      # local -Y looks out of the mouth
     P = [(.17 * math.cos(t), .16 + .20 * math.sin(t)) for t in (math.pi * i / 10 for i in range(11))]; P = [(.17, 0)] + P + [(-.17, 0)]
-    for off, m, k in ((-.075, glow('#ff8a1e', .95), 1.), (-.085, glow('#ffd95a', 1.), .60)): mesh([(u * k, off, v * k + .01) for u, v in P], [tuple(range(len(P)))], m, J, smooth=False)
+    def mouth():
+        for off, m, k in ((-.075, glow('#ff8a1e', .95), 1.), (-.085, glow('#ffd95a', 1.), .60)): mesh([(u * k, off, v * k + .01) for u, v in P], [tuple(range(len(P)))], m, J, smooth=False)
+    lit(mouth)
     tube([(u * 1.12, -.075, v * 1.08) for u, v in P], .045, mat('#7d4128', .95), J)
-    mesh([(-.10, -.10, .02), (.10, -.10, .02), (.16, -.36, .015), (.05, -.50, .012), (-.12, -.40, .015)], [(0, 1, 2, 3, 4)], glow('#ff9a24', .9), J, smooth=False)
+    lit(lambda: mesh([(-.10, -.10, .02), (.10, -.10, .02), (.16, -.36, .015), (.05, -.50, .012), (-.12, -.40, .015)], [(0, 1, 2, 3, 4)], glow('#ff9a24', .9), J, smooth=False))
     for k in range(9): ball(rnd.uniform(.03, .06), SOOT(), J, (rnd.choice((-1, 1)) * rnd.uniform(.16, .34), -rnd.uniform(.14, .50), .02), (1.2, 1, .7), seg=6)
     return rad
 
@@ -138,8 +147,10 @@ def smithy(age):
         furnace(-.96, .84); bellows(-1.18, .12, -1.04, .46, .145)
         # yard
         anvil(.04, -.52, 14, 1.25); trough(S, 1.04, -.56, .19, .34, hc if age != 2 else T2.SAND); rack(-.92, -.74, 0, 5, age == 4); shields(.54, -1.20, 0, 3, .165)
-        for k in range(5): a = k * 1.3; ball(.055 + .012 * (k % 3), mat('#2d2826', 1), None, (1.18 + .09 * math.cos(a), .0 + .07 * math.sin(a), .06 + .05 * (k == 4)), (1.2, 1, .8), seg=7)
-        for k in range(4): box(.42, .05, .035, (-.16 + .012 * k, -1.02 + .06 * (k % 2), .06 + .036 * (k // 2)), IRON(), rot=(0, 0, 6 - 4 * k))
+        def stock():      # charcoal and bars of iron
+            for k in range(5): a = k * 1.3; ball(.055 + .012 * (k % 3), mat('#2d2826', 1), None, (1.18 + .09 * math.cos(a), .0 + .07 * math.sin(a), .06 + .05 * (k == 4)), (1.2, 1, .8), seg=7)
+            for k in range(4): box(.42, .05, .035, (-.16 + .012 * k, -1.02 + .06 * (k % 2), .06 + .036 * (k // 2)), IRON(), rot=(0, 0, 6 - 4 * k))
+        stock()
         if age == 4: [S.lathe(px, py, .04, [(0, .10), (.30, .085), (.31, .12), (.36, .12), (.38, .06), (.44, .08), (.52, .01)], T4.MARB, 8) for px, py in ((1.38, -1.38), (-1.38, -1.38))]
         elif age == 3: [S.lathe(px, py, .04, [(0, .10), (.30, .09), (.31, .12), (.37, .12), (.38, .06), (.44, .08), (.52, .01)], T3.PALE, 8) for px, py in ((1.38, -1.38), (-1.38, -1.38))]
         M.banner(-1.26, -1.12, 1.8, .42, .80); S.done()
@@ -160,7 +171,7 @@ def leaves(P, r, n, cols, size=.05):
     mesh(V, F, mat('#ffffff', .8, vcol=True), cols=C, smooth=False)
 
 
-def tree(x, y, h=1.65, r=.52):
+def game_tree(x, y, h=1.65, r=.52):
     """A shady neem of the courtyard."""
     m = mat('#6b4c33', .95, noise=.35, scale=10, bump=.6); tube([(x, y, 0), (x + .03, y, h * .35), (x - .02, y + .02, h * .7), (x, y, h)], [.115, .088, .075, .04], m, seg=10); P = [(x, y, h + .34)]
     for k in range(11):
@@ -201,6 +212,9 @@ def mortar(x, y, k=1.):
 def T3_STONE(): return mat('#a49a8c', .85, noise=.2, scale=12)
 
 
+TREE = (.02, -.04, 1.62, .55)      # it stands there before the house and after it
+
+
 def arogya(age):
     """Two low white wings under tiles with beds in the open veranda, round a garden of herbs with one shady tree; mortars, jars and drying herbs."""
     def go():
@@ -228,7 +242,7 @@ def arogya(age):
         # garden
         kc = T3.PALE if age == 3 else T4.MARB; box(1.86, 1.86, .02, (.42, -.42, .045), mat('#c9a870', 1, noise=.15, scale=6))
         for i, (x, y, X, Y) in enumerate(((.02, -.86, .26, .26), (.84, -.86, .26, .26), (.84, -.04, .26, .26))): herbbed(S, x, y, X, Y, i, kc)
-        S.course(.02, -.04, .26, .26, [(.02, .03), (.02, .14), (-.02, .16)], kc, .22, .07); box(.44, .44, .08, (.02, -.04, .09), mat('#5b3f2a', 1)); tree(.02, -.04, 1.62, .55)
+        S.course(.02, -.04, .26, .26, [(.02, .03), (.02, .14), (-.02, .16)], kc, .22, .07); box(.44, .44, .08, (.02, -.04, .09), mat('#5b3f2a', 1)); seen = set(bpy.data.objects); game_tree(*TREE); [o.__setitem__('lives', 1) for o in set(bpy.data.objects) - seen]
         S.lathe(.43, -.45, .03, [(0, .17), (.13, .17), (.15, .19), (.17, .19), (.17, .14), (.12, .13)], kc, 8); ball(.135, WATER(), None, (.43, -.45, .165), (1, 1, .06), seg=14)
         # work of the physicians
         drying(1.30, -.42, 90, .84, 6); mortar(1.24, -1.22, 1.05); mortar(.94, -1.30, .72)
@@ -237,7 +251,7 @@ def arogya(age):
     return go
 
 
-def DARK_(): return mat('#3a2a20', 1)
+def DARK_(): return mat('#1d120b', 1)
 
 
 # ------------------------------------------------------------------ bamboo fence and its gate
@@ -261,6 +275,52 @@ def fence1(mask, cx=0, cy=0):
     for a, b in W.ways(mask):
         d = Vector((a, b, 0)); lattice(p, d, .5, n=2); q = p + d * .25; culm(q, q + Vector((0, 0, FH + .07)), .030, 2, True, True)
     for k in range(5): a, r = rnd.uniform(0, PI2), rnd.uniform(.08, .2); g = (cx + r * math.cos(a), cy + r * math.sin(a)); rod((*g, 0), (g[0] + rnd.uniform(-.04, .04), g[1] + rnd.uniform(-.04, .04), rnd.uniform(.07, .14)), .010, mat(rnd.choice(('#6f8a35', '#8a9c42', '#56702a')), .9), r2=.002, seg=4)
+
+
+def fence_rise(mask, k):
+    """How a piece goes up: 1 the post and the lower rail, poles lying ready; 2 the uprights and one half of the lattice."""
+    p = Vector((0, 0, 0)); Z = Vector((0, 0, 1)); culm(p, p + Z * (FH + .20), .046, 0, True, True); W.tie(0, 0, .15, .054, 3); ball(.09, mat('#7a5232', 1, noise=.3), None, (.10, -.08, .0), (1.3, 1.1, .6), seg=9)
+    for a, b in W.ways(mask):
+        d = Vector((a, b, 0)); culm(p + Z * .14, p + d * .5 + Z * .14, .027, 3)
+        if k == 2:
+            culm(p + d * .25, p + d * .25 + Z * (FH + .07), .030, 2, True, True); culm(p + Z * FH, p + d * .5 + Z * FH, .027, 0)
+            for j in (0, 1): culm(p + d * .25 * j + Z * .09, p + d * .25 * (j + 1) + Z * FH, .021, j, False)
+    if k == 1:
+        for j in range(4): culm((-.30 + .02 * j, -.26 + .05 * j, .03 + .035 * (j % 2)), (.26 + .03 * j, -.24 + .05 * j, .03 + .035 * (j % 2)), .021, j, False)
+
+
+def fencegate_rise(k):
+    """The gate goes up in four steps: poles brought, posts set, fence and cross beams tied, the leaf hung and the little roof begun."""
+    X, Z, T = 1.5, Vector((0, 0, 1)), 1.52
+    if k == 1:
+        for x, y in ((-X + .06, -.36), (X - .06, -.36), (X - .06, .36), (-X + .06, .36)): rod((x, y, 0), (x, y, .22), .022, mat('#e2bf86', .9), seg=7)
+        for y in (-.36, .36): rod((-X + .06, y, .18), (X - .06, y, .18), .009, mat('#f4e6c0', .9), seg=5)
+        for j in range(7): culm((-1.1 + .03 * j, -.18 + .055 * (j % 4), .05 + .08 * (j // 4)), (.35 + .04 * j, -.16 + .055 * (j % 4), .05 + .08 * (j // 4)), .040, j, True)
+        for s in (-1, 1): ball(.13, mat('#8a5f38', 1, noise=.2), None, (s * .5, .14, .02), (1.3, 1, .6), seg=10); box(.16, .24, .012, (s * .5, 0, .012), mat('#4d3826', 1))
+        for j in range(5): rod((.80 + .04 * j, -.22, .05 + .03 * (j % 2)), (1.12 + .03 * j, .16, .05 + .03 * (j % 2)), .022, mat('#d8b050', .95, noise=.3), seg=6)
+        return
+    for c in (-1, 1): culm((c, 0, 0), (c, 0, FH + .20), .046, 0, True, True); W.tie(c, 0, .15, .054, 3)
+    for s in (-1, 1):
+        for y in (-.09, .09): culm((s * .5, y, 0), (s * .5, y, T), .050, 0 if y < 0 else 3)
+        [W.tie(s * .5, y, .20, .060, 3) for y in (-.09, .09)]
+        for q in (-.25, .25): culm((s + q, 0, 0), (s + q, 0, FH + .07), .030, 2, True, True)
+    if k == 2:
+        for j in range(4): culm((-.42 + .02 * j, -.34 + .06 * j, .04), (.46 + .03 * j, -.30 + .06 * j, .04), .030, j, False)
+        return
+    for c in (-1, 1):
+        if k == 3:
+            for z in (.14, FH): culm((c - .5, 0, z), (c + .5, 0, z), .027, 0 if z == FH else 3)
+            for j in range(4): culm((c - .5 + .25 * j, 0, .09), (c - .25 + .25 * j, 0, FH), .021, j, False)
+        else: fence1(3, c)
+    for s in (-1, 1): rod((s * .5, -.16, T - .10), (s * .5, .16, T - .10), .030, M.wood(1), seg=7); [W.tie(s * .5, y, T - .12, .060, 3) for y in (-.09, .09)]
+    for y in (-.12, .12): culm((-.66, y, T - .02), (.66, y, T - .02), .040, 1)
+    if k == 4:
+        J = joint(None, (-.44, 0, 0)); w = .88
+        for j in range(8): x = .04 + j * (w - .08) / 7; rod((x, 0, .06), (x, 0, 1.02 + .05 * math.sin(math.pi * j / 7)), .036, mat(W.BAMBOO[j * 3 % 5], .6, noise=.16, scale=9), J, seg=8)
+        for z in (.20, .54, .90): rod((0, -.045, z), (w, -.045, z), .024, M.wood(3), J, seg=7)
+        for j in range(7): x = -.66 + 1.32 * j / 6; tube([(x, -.27, T - .02), (x, -.19, T + .13), (x, 0, T + .22), (x, .19, T + .13), (x, .27, T - .02)], .018, mat('#d9b566', .8), seg=6)
+        for y, z in ((-.19, .13), (0, .22), (.19, .13)): rod((-.70, y, T + z), (.70, y, T + z), .018, mat('#caa352', .8), seg=6)
+    else: rod((.30, -.62, 0), (.36, -.12, T - .05), .022, M.wood(3), seg=6); rod((.52, -.62, 0), (.58, -.12, T - .05), .022, M.wood(3), seg=6); [rod((.30 + .06 * t, -.62 + .5 * t, T * t), (.52 + .06 * t, -.62 + .5 * t, T * t), .015, M.wood(1), seg=6) for t in (.18, .36, .54, .72, .88)]
 
 
 def fencegate(open_):
@@ -305,7 +365,11 @@ def sarai():
     S = T3.Stone(); box(2.86, 2.86, .035, (0, 0, .018), mat('#b89262', 1, noise=.22, scale=5)); br = T2.FIRED; Q = 1.38; F, G, D_ = .10, 1.00, .56; wd = M.wood
     pl = lambda: mat('#e2c48e', .95, noise=.16, scale=5, bump=.4); red = lambda: mat('#a85a38', .95, noise=.14, scale=8)
     for cx, cy, X, Y in ((0, Q - D_ / 2, Q, D_ / 2), (-Q + D_ / 2, -D_ / 2, D_ / 2, Q - D_ / 2)):
-        box(2 * X, 2 * Y, G - F, (cx, cy, (F + G) / 2), pl()); box(2 * X + .03, 2 * Y + .03, .20, (cx, cy, .11), red()); T3.flat(S, cx - X + .05, cx + X - .05, cy - Y + .05, cy + Y - .05, G + .03, ['#d3b683', '#c8a974', '#dcc292'], .30)
+        if COLD:      # in the fall the rooms are hollow, of clay bricks under their plaster, so that they crumble
+            for (ax, ay), (bx, by) in (((cx - X, cy - Y + .07), (cx + X, cy - Y + .07)), ((cx - X, cy + Y - .07), (cx + X, cy + Y - .07)), ((cx - X + .07, cy - Y + .14), (cx - X + .07, cy + Y - .14)), ((cx + X - .07, cy - Y + .14), (cx + X - .07, cy + Y - .14))): bricks(S, ax, ay, bx, by, F, 9, .24, .10, .14, ['#e2c48e', '#d8b87f', '#cba972', '#e8cf9f'])
+            [rod((cx - X + .1, cy + q, G - .03), (cx + X - .1, cy + q, G - .03), .035, wd(1), seg=7) for q in (-.15, .15)] if X > Y else [rod((cx - X + .1, cy + q * .3, G - .03), (cx + X - .1, cy + q * .3, G - .03), .035, wd(1), seg=7) for q in range(-3, 4)]
+        else: box(2 * X, 2 * Y, G - F, (cx, cy, (F + G) / 2), pl()); box(2 * X + .03, 2 * Y + .03, .20, (cx, cy, .11), red())
+        T3.flat(S, cx - X + .05, cx + X - .05, cy - Y + .05, cy + Y - .05, G + .03, ['#d3b683', '#c8a974', '#dcc292'], .30)
     # platform and veranda with timber posts, a narrow roof of bamboo and straw
     v = .30; box(2 * Q - D_, v, F, (D_ / 2, Q - D_ - v / 2, F / 2 + .02), mat('#c08c5c', .95, noise=.2)); box(v, 2 * Q - D_ - v, F, (-Q + D_ + v / 2, -(D_ + v) / 2, F / 2 + .02), mat('#c08c5c', .95, noise=.2))
     pn, pw = T3.P3('S', 0, Q - D_), T3.P3('E', -Q + D_, 0); yv, xv = Q - D_ - v + .03, -Q + D_ + v - .03
@@ -329,7 +393,7 @@ def sarai():
     # gatehouse: two clay piers, a great timber frame, a lookout room of woven bamboo, thatch
     T = 1.12; y0, y1 = -Q - .02, -Q + .34; ym = (y0 + y1) / 2
     for s in (-1, 1):
-        box(.20, y1 - y0, T, (gx + s * (gw / 2 - .10), ym, T / 2 + .02), pl()); box(.23, y1 - y0 + .03, .20, (gx + s * (gw / 2 - .10), ym, .11), red()); [rod((gx + s * (gw / 2 - .22), y, .0), (gx + s * (gw / 2 - .22), y, T), .045, wd(1), seg=9) for y in (y0 + .03, y1 - .03)]
+        bricks(S, gx + s * (gw / 2 - .10), y0, gx + s * (gw / 2 - .10), y1, .02, 11, .18, .10, .20, ['#e2c48e', '#d8b87f', '#cba972']) if COLD else box(.20, y1 - y0, T, (gx + s * (gw / 2 - .10), ym, T / 2 + .02), pl()); box(.23, y1 - y0 + .03, .20, (gx + s * (gw / 2 - .10), ym, .11), red()); [rod((gx + s * (gw / 2 - .22), y, .0), (gx + s * (gw / 2 - .22), y, T), .045, wd(1), seg=9) for y in (y0 + .03, y1 - .03)]
     for y in (y0 + .02, y1 - .02): rod((gx - gw / 2 - .08, y, T + .03), (gx + gw / 2 + .08, y, T + .03), .055, wd(), seg=9); rod((gx - gw / 2 + .2, y, T - .12), (gx + gw / 2 - .2, y, T - .12), .035, wd(3), seg=8)
     for k in range(9): rod((gx - gw / 2 + k * gw / 8, y0 - .08, T + .10), (gx - gw / 2 + k * gw / 8, y1 + .08, T + .10), .036, wd(k), seg=7)
     box(gw - .06, y1 - y0 - .04, .34, (gx, ym, T + .30), mat('#3a2a20', 1)); M.weave(gw - .02, .20, (gx, y0 - .01, T + .13), 0, .06); M.weave(y1 - y0, .20, (gx + gw / 2 - .02, ym, T + .13), 90, .06)
@@ -349,8 +413,10 @@ def sarai():
 
 THINGS = {**{'smithy_a%d' % a: dict(fn=smithy(a), size=3, up=215, side=150, colours=92) for a in (2, 3, 4)}, **{'arogya_a%d' % a: dict(fn=arogya(a), size=3, up=190, side=150, colours=96) for a in (3, 4)},
           'sarai': dict(fn=sarai, size=3, up=170, side=140, colours=84), 'fence': dict(fn=lambda: fence1(3), size=1, up=90, side=40, flat=True),
-          'fencegate_x': dict(fn=fencegate(False), size=3, up=140, side=30, flat=True), 'fencegate_x_open': dict(fn=fencegate(True), size=3, up=140, side=30, flat=True),
-          'fencegate_y': dict(fn=W.mirrored(fencegate(False)), size=3, up=140, side=30, flat=True), 'fencegate_y_open': dict(fn=W.mirrored(fencegate(True)), size=3, up=140, side=30, flat=True)}
+          'fencegate_x': dict(fn=fencegate(False), steps=fencegate_rise, size=3, up=140, side=30, flat=True), 'fencegate_x_open': dict(fn=fencegate(True), size=3, up=140, side=30, flat=True),
+          'fencegate_y': dict(fn=W.mirrored(fencegate(False)), steps=lambda k: W.mirrored(lambda: fencegate_rise(k))(), size=3, up=140, side=30, flat=True), 'fencegate_y_open': dict(fn=W.mirrored(fencegate(True)), size=3, up=140, side=30, flat=True)}
 if __name__ == '__main__':
     if WHAT == 'fence' and not os.environ.get('FALL'): W.sheet(fence1, 66, 48)
-    else: run(THINGS)
+    else:
+        if WHAT.endswith('_a4'): import kit, age4_war as T5; kit.crisp = T5.tidy(kit.crisp)      # red stone in the shade must not pass for the player's colour
+        run(THINGS)

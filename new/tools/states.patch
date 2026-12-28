@@ -1,0 +1,169 @@
+diff --git a/tools/blender/grow.py b/tools/blender/grow.py
+index 24a07695..028d7285 100644
+--- a/tools/blender/grow.py
++++ b/tools/blender/grow.py
+@@ -20,7 +20,7 @@ from scipy import ndimage as nd
+ STEPS = (.25, .5, .75, 1.)
+ VARIANTS = 2
+ WALL = WHAT in SHEETS or WHAT == 'wall_a2'
+-GATE = WHAT.startswith('gate')
++GATE = WHAT.startswith(('gate', 'fencegate'))
+ WILD = U.FALLS          # the ruin, which nobody cares for
+ FORT = WILD or WALL or GATE or WHAT.startswith('tower') or WHAT.startswith('lookout')          # others are lived in and cared for: they grow less
+ CARE = 1.15 if WILD else 1. if FORT else .62
+diff --git a/tools/blender/hurt.py b/tools/blender/hurt.py
+index c0153b46..086e7672 100644
+--- a/tools/blender/hurt.py
++++ b/tools/blender/hurt.py
+@@ -36,7 +36,7 @@ if WHAT == 'lookout_a4': render_layers = importlib.import_module('age4_war').cal
+ if WHAT.startswith('malik'): THINGS.update(importlib.import_module('fortworks').THINGS)      # the great gun on its bastion
+ Q.AGEN = min(AGEN, 3)
+ RAWS = {1: Q.MUDB, 2: Q.FIREDB, 3: Q.STONEB, 4: ['#a9573f', '#b5644a', '#9c4c38', '#c07355', '#d9cfc0'], 5: ['#4d4a47', '#45423f', '#55514c', '#3b3937']}
+-WOOD = WHAT.split('_a')[0] in ('gate_x', 'gate_y', 'tower', 'wall', 'elephantpen', 'storehouse', 'range', 'stable') and AGEN == 1      # built of poles and planks: no bricks to fall
++WOOD = WHAT.split('_a')[0] in ('fence', 'fencegate_x', 'fencegate_y', 'gate_x', 'gate_y', 'tower', 'wall', 'elephantpen', 'storehouse', 'range', 'stable') and AGEN == 1      # built of poles and planks: no bricks to fall
+ DUST = {1: '#8a6a45', 2: '#84503a', 3: '#8d7c66', 4: '#935943', 5: '#6b6258'}
+ N = 24
+ LAT = np.random.default_rng(11).random((N, N, N))
+@@ -134,7 +134,7 @@ def sooty(age=1):
+ RIGHT, UP, VIEW = np.array([.70711, .70711, 0]), np.array([-.35355, .35355, .86603]), np.array([-.61237, .61237, -.5])
+ WALLY, ROOFY = {'body', 'skin', 'core', 'dark'}, {'roof'}
+ # what the rules get wrong: box (x0, x1, y0, y1) the roofed part of the plot, corner (sign of x, sign of y), base (height the wall keeps there), r (reach), hole (x, y, z), size of the hole
+-SPEC = {'tower_a2': dict(r=.36), 'mill': dict(box=(-.3, .95, 0., .95)), 'mill_a2': dict(box=(-.95, .95, 0., .95)), 'mill_a3': dict(box=(-.95, .95, .1, .95)), 'mill_a4': dict(box=(-.95, .95, .1, .95)), 'vidya': dict(box=(-.3, 1.42, .5, 1.38)), 'vidya_a2': dict(box=(-1.42, 1.42, .5, 1.42)), 'vidya_a3': dict(box=(-1.4, 1.4, .5, 1.42)), 'vidya_a4': dict(box=(-1.4, 1.4, .5, 1.42)), 'market': dict(box=(-1.4, 1.2, .5, 1.35)), 'market_a2': dict(box=(-1.42, 1.42, .5, 1.42)), 'market_a3': dict(box=(-1.4, 1.4, .5, 1.42)), 'market_a4': dict(box=(-1.4, 1.4, .5, 1.42)), 'elephantpen': dict(box=(-1.3, 1.52, .35, 1.7)), 'elephantpen_a2': dict(box=(-1.2, 1.66, .23, 1.73)), 'elephantpen_a3': dict(box=(-1.2, 1.66, .25, 1.75)), 'elephantpen_a4': dict(box=(-1.2, 1.66, .25, 1.75)), 'range': dict(r=.28, box=(-1.45, .02, -.95, 1.15)), 'range_a3': dict(box=(-1.2, .55, .15, 1.2))}
++SPEC = {'tower_a2': dict(r=.36), 'mill': dict(box=(-.3, .95, 0., .95)), 'mill_a2': dict(box=(-.95, .95, 0., .95)), 'mill_a3': dict(box=(-.95, .95, .1, .95)), 'mill_a4': dict(box=(-.95, .95, .1, .95)), 'vidya': dict(box=(-.3, 1.42, .5, 1.38)), 'vidya_a2': dict(box=(-1.42, 1.42, .5, 1.42)), 'vidya_a3': dict(box=(-1.4, 1.4, .5, 1.42)), 'vidya_a4': dict(box=(-1.4, 1.4, .5, 1.42)), 'market': dict(box=(-1.4, 1.2, .5, 1.35)), 'market_a2': dict(box=(-1.42, 1.42, .5, 1.42)), 'market_a3': dict(box=(-1.4, 1.4, .5, 1.42)), 'market_a4': dict(box=(-1.4, 1.4, .5, 1.42)), 'smithy_a2': dict(box=(-.5, 1.4, .1, 1.4)), 'smithy_a3': dict(box=(-.5, 1.4, .1, 1.4)), 'smithy_a4': dict(box=(-.5, 1.4, .1, 1.4)), 'arogya_a3': dict(box=(-1.4, 1.4, .66, 1.42)), 'arogya_a4': dict(box=(-1.4, 1.4, .66, 1.42)), 'sarai': dict(box=(-1.4, 1.4, .8, 1.4)), 'elephantpen': dict(box=(-1.3, 1.52, .35, 1.7)), 'elephantpen_a2': dict(box=(-1.2, 1.66, .23, 1.73)), 'elephantpen_a3': dict(box=(-1.2, 1.66, .25, 1.75)), 'elephantpen_a4': dict(box=(-1.2, 1.66, .25, 1.75)), 'range': dict(r=.28, box=(-1.45, .02, -.95, 1.15)), 'range_a3': dict(box=(-1.2, .55, .15, 1.2))}
+ 
+ 
+ def spec(k): return SPEC.get(WHAT.replace('_open', '').replace('gate_y', 'gate_x'), {}).get(k)
+@@ -584,7 +584,7 @@ def run_hurt():
+         def after(g, w, h): return ruin.falling(g, w, h)
+         if WHAT.startswith('malik'): cast(int(WHAT[5]))
+         ruin.TIMES = (.30, .48, .64, .82, 1.); return pack(WHAT, draw(t['fn'], t.get('seed', 4), frame, 2, n / 2, t.get('flat'), after), frame, 'falls', '_fall', colours_=90)
+-    for name in [WHAT] + ([WHAT.replace('gate_x', 'gate_x_open').replace('gate_y', 'gate_y_open')] if WHAT.startswith('gate') else []):
++    for name in [WHAT] + ([WHAT.replace('gate_x', 'gate_x_open').replace('gate_y', 'gate_y_open')] if WHAT.startswith(('gate', 'fencegate')) else []):
+         u = usual(name)
+         for k in states: a, b = draw(THINGS[name]['fn'], t.get('seed', 4), frame, k, n / 2, t.get('flat')); fr.append(a); fl.append(b); whole.append(u and u[0])
+     pack(WHAT, fr, frame, whole=whole, more={'fires': fl})
+diff --git a/tools/blender/rise.py b/tools/blender/rise.py
+index d4b3ff16..120923c0 100644
+--- a/tools/blender/rise.py
++++ b/tools/blender/rise.py
+@@ -37,6 +37,10 @@ if WHAT.startswith('vidya'):      # the seat of learning (vidya.py)
+ if WHAT.startswith('mill'):      # the mill with its quern and its granary (mill.py)
+     import mill as ML
+     THINGS.update(ML.THINGS)
++NEW8 = WHAT.startswith(('smithy', 'arogya', 'sarai', 'fence'))
++if NEW8:      # weapon smithy, house of healing, rest house, bamboo fence (new8.py)
++    import new8 as N8
++    THINGS.update(N8.THINGS); W.SHEETS['fence'] = (N8.fence1, 66)
+ AGE_OF = lambda n: 3 if '_a3' in n or '_a4' in n else 2 if '_a2' in n else 1
+ AGEN = AGE_OF(WHAT); A3 = '_a3' in WHAT
+ 
+@@ -115,6 +119,7 @@ if '_a4' in WHAT: LATE |= set('drums saddle howdah gunrack matchlock keg board n
+ if WHAT.startswith('market'): LATE |= set('heap_of spices rolls folded vessel brassware crockery fruit bale scales changer rug sunshade leafshade shade cart dairy curtain basin'.split())
+ if WHAT.startswith('vidya'): LATE |= set('scholar circle_of leaves bookstand bookpile sandboard herbs mortar butt bowrack gnomon waterclock globe rug shade curtain basin takhti'.split()); FLOOR |= {'shade_tree'}
+ if WHAT.startswith('mill'): LATE |= set('quern miller millers heap sheaf tray kothi spill scoop sack rug hanging'.split()); ROOFT |= {'lean'}
++if NEW8: LATE |= set('lit stock coals flame anvil shields rack sword bellows cot herbbed drying mortar cart wheel bale basket jar wisps planks'.split()); ROOFT |= {'eave'}
+ DARKC = {'#1d120b', '#2a1c12', '#33241a', '#2a1d12'}
+ 
+ 
+@@ -416,6 +421,10 @@ SPEC.update({'vidya': dict(room=(-.30, 1.42, .50, 1.38)), 'vidya_a2': dict(room=
+ for n_ in ('vidya', 'vidya_a2', 'vidya_a3', 'vidya_a4'): SPEC[n_]['spots'] = [(.45, -.95), (-.40, -1.15), (1.0, -.10)]      # in the open court
+ SPEC.update({'mill': dict(room=(-.22, .90, .10, .88)), 'mill_a2': dict(room=(-.92, .90, .12, .88)), 'mill_a3': dict(room=(-.93, .92, .18, .88), sides='E'), 'mill_a4': dict(room=(-.86, .90, .16, .88), sides='E', keep=lambda k, p, s, *_: s & np.array([k > 3 or not {'jali', 'arch', 'airhole'} & set(t.split()) or (k == 3 and not {'jali', 'airhole'} & set(t.split())) for t in p['tag']]))})
+ for n_ in ('mill', 'mill_a2', 'mill_a3', 'mill_a4'): SPEC[n_]['spots'] = [(-.55, -.60), (.15, -.70), (.72, -.45)]      # on the threshing floor
++SPEC.update({'smithy_a%d' % a: dict(room=(-.46, 1.34, .12, 1.34), sides='E', spots=[(-.90, -.80), (-.10, -.62), (.80, -.70)]) for a in (2, 3, 4)})
++for n_ in ('smithy_a3', 'smithy_a4'): SPEC[n_]['keep'] = lambda k, p, s, lo, hi, cl: s & ((hi[:, 2] < 1.9) | np.array(['furnace' in t.split() for t in p['tag']]))      # the little roof over the smoke hole comes last
++SPEC.update({'arogya_a%d' % a: dict(room=(-1.40, 1.40, .72, 1.40), sides='', spots=[(.45, -1.05), (.80, -.20), (1.10, -.75)]) for a in (3, 4)})
++SPEC['sarai'] = dict(room=(-1.38, 1.38, .82, 1.38), sides='', spots=[(.55, -.75), (.20, -.20), (1.0, .10)])
+ SPEC.update({'elephantpen_a4': dict(room=(-1.84, 1.84, .56, 1.84)), 'range_a4': dict(room=(-1.36, .10, .32, 1.36)), 'stable_a4': dict(room=(-1.36, 1.32, .20, 1.36))})
+ 
+ 
+@@ -548,6 +557,7 @@ def stages(name, ground, t):
+         before = set(bpy.data.objects); rnd.setstate(st); [rnd.random() for _ in range(k)]; hw, hf = lv.get(k, (0, 0)); late = sp.get('late', ()); keepx = sp.get('keep')
+         if k == 1:
+             soil(h, X0, X1, Y0, Y1); pegs(h)
++            if WHAT.startswith('arogya'): N8.game_tree(*N8.TREE)
+             if WHAT == 'vidya': VD.game_tree(*VD.TREE)
+         else:
+             def keep(p):
+@@ -631,7 +641,7 @@ for w_ in 'xy': THINGS['mend' + w_] = dict(fn=mend(4, w_), size=4, up=150, only=
+ def put_default(k, c):
+     """Heaps of material: on the plot itself before work begins, then in front of the walls, dwindling."""
+     h, Y0, X0, X1 = c['h'], c['Y0'], c['X0'], c['X1']; yf = max(-h - .02, min(Y0 - .34, (Y0 - .2 - h) / 2)); big = h > 1.2; sp = SPEC.get(WHAT, {}).get('spots') or [(-h * .62, yf), (-h * .05, yf - .04), (h * .62, yf)]; a, b, e = sp
+-    flagpole(*SPEC.get(WHAT, {}).get('flag', (-h - .02, -h - .06)), 1.65 + .2 * h)
++    if WHAT != 'sarai': flagpole(*SPEC.get(WHAT, {}).get('flag', (-h - .02, -h - .06)), 1.65 + .2 * h)
+     if k == 1:
+         q = h * .42
+         if AGEN == 1: poles_heap(-q * .6, q * .9, h * 1.05, 5, 2, 2); poles_heap(q * 1.3, q * .2, h * .95, 5, 2, 90, .026, True); straw_heap(-q * 1.0, -q * .7, 5, 8); mortar(q * .35, -q * .9, 1.0); big and straw_heap(-q * .1, q * .1, 4, -20)
+@@ -677,7 +687,8 @@ def run_rise():
+     t = THINGS[WHAT]; pa.rnd.seed(t.get('seed', 4)); n = t.get('size', 1); extra = 24
+     W_ = int(n * 64 + t.get('side', 90)); W_ += W_ % 2; up, down = t.get('up', 150) + extra, n * 16 + 46; H0 = int(up + down); H0 += H0 % 2; AX, AY = W_ // 2 - 14, int(up); W_, H0, AX, AY = fit(W_, H0, AX, AY)
+     g = scene(W_, H0, AX, AY); s = bpy.context.scene; s.cycles.samples = int(os.environ.get('SAMPLES', 20)); s.render.threads_mode = 'FIXED'; s.render.threads = 1
+-    spy(); t.get('only') or build_model(t); job = [(1, lambda k: (lambda b: (t['fn'](), [o for o in bpy.data.objects if o not in b])[1])(set(bpy.data.objects)))] if t.get('only') else stages(WHAT, g, t); only = [int(x) for x in os.environ['STAGE'].split(',')] if os.environ.get('STAGE') else None; fr = []
++    news = lambda f: lambda k: (lambda b: (f(k), [o for o in bpy.data.objects if o not in b])[1])(set(bpy.data.objects))
++    spy(); t.get('only') or t.get('steps') or build_model(t); job = [(k, news(t['steps'])) for k in (1, 2, 3, 4)] if t.get('steps') else [(1, lambda k: (lambda b: (t['fn'](), [o for o in bpy.data.objects if o not in b])[1])(set(bpy.data.objects)))] if t.get('only') else stages(WHAT, g, t); only = [int(x) for x in os.environ['STAGE'].split(',')] if os.environ.get('STAGE') else None; fr = []
+     for k, make in job:
+         if only and k not in only: continue
+         obs = make(k); bpy.context.view_layer.update(); rgb, cov, sh = render_layers(g, W_, H0); rgb, sol = crisp(rgb, cov); fr.append((unpink(np.clip(rgb, 0, 255)), sol, calm(sh)))
+@@ -688,6 +699,7 @@ def run_rise():
+ 
+ # ------------------------------------------------------------------ walls: two stages for each of the 16 ways a piece can join its neighbours
+ def wall_piece(mask, k):
++    if WHAT == 'fence': return N8.fence_rise(mask, k)
+     if AGEN == 1:
+         W.bank(0, 0, mask, .15 if k == 1 else .34)
+         if k == 1:
+@@ -713,7 +725,7 @@ GROUND = [None]
+ 
+ 
+ def run_walls():
+-    up = 90 if AGEN != 2 else 96; W_, H0, AX, AY = fit(84, up + 26, 42, up); fr = []; spy(); masks = range(16) if AGEN != 2 else [0]
++    up = 70 if WHAT == 'fence' else 90 if AGEN != 2 else 96; W_, H0, AX, AY = fit(84, up + 26, 42, up); fr = []; spy(); masks = range(16) if AGEN != 2 else [0]
+     if os.environ.get('MASKS'): masks = [int(x) for x in os.environ['MASKS'].split(',')]
+     for m in masks:
+         for k in (1, 2):
+@@ -722,4 +734,4 @@ def run_walls():
+     pack_sheet(fr, W_, H0, AX, AY, 56, 1100, {'per': 2} if len(masks) == 16 else {})
+ 
+ 
+-if __name__ == '__main__': run_walls() if WHAT.startswith('wall') else run_rise()
++if __name__ == '__main__': run_walls() if WHAT.startswith('wall') or WHAT == 'fence' else run_rise()
+diff --git a/tools/blender/ruin.py b/tools/blender/ruin.py
+index 6901f240..687c45ca 100644
+--- a/tools/blender/ruin.py
++++ b/tools/blender/ruin.py
+@@ -81,6 +81,12 @@ KEEP.update({     # the mill (mill.py): the quern of stone, stumps of posts, pil
+     'mill_a3': [(-.35, .70, -.92, .12, .46), (-1, 1, -1, 1, .24), (-1, .02, -.1, .95, .52), (-1, -.5, .3, .95, .80), (.70, 1, .4, 1, .92), (.0, .95, .72, 1, .62), (.8, 1, .1, .35, .70)],
+     'mill_a4': [(-.35, .70, -.92, .12, .46), (-1, 1, -1, 1, .24), (-1, -.05, -.1, .95, .58), (-1, -.5, .3, .95, .88), (.70, 1, .4, 1, .95), (-.05, .95, .72, 1, .62), (.8, 1, .1, .35, .70)],
+ })
++KEEP.update({     # the buildings of new8.py: floors, the foot of the clay furnace, hearth and anvil, stumps of walls and pillars, the well; tree and herbs live on
++    **{'smithy_a%d' % a: [(-1.5, 1.5, -1.5, 1.5, .24), (-1.5, -.4, .3, 1.4, .70), (-.05, .70, .0, .65, .56), (-.35, .55, -.95, -.15, .95), (.8, 1.3, -1.0, -.1, .36), (-.5, 1.45, 1.1, 1.45, .62), (1.15, 1.45, .6, 1.45, .95), (.70, .92, .0, .3, .8)] for a in (2, 3, 4)},
++    **{'arogya_a%d' % a: [(-1.5, 1.5, -1.5, 1.5, .30), (-.3, 1.3, -1.3, .3, .36), (-1.5, .1, 1.1, 1.5, .70), (-1.5, -1.1, -1.4, 1.5, .55), (1.2, 1.5, .6, 1.5, .85), (.85, 1.45, -1.45, -.95, .95), (.55, .80, .55, .85, .95)] for a in (3, 4)},
++    'fence': [(-.6, .6, -.6, .6, .30)], 'fencegate_x': [(-1.6, 1.6, -.4, .4, .30)], 'fencegate_y': [(-.4, .4, -1.6, 1.6, .30)],
++    'sarai': [(-1.5, 1.5, -1.5, 1.5, .24), (-1.5, 1.5, 1.15, 1.5, .64), (-1.5, -1.15, -1.5, 1.5, .52), (.9, 1.5, .7, 1.5, .85), (-1.5, -.7, -1.5, -1.15, .44), (-.2, 1.5, .7, .95, .34), (-.35, 1.5, -1.5, -1.1, .60), (1.1, 1.5, -1.5, 1.5, .60), (-.1, .75, -.4, .4, .92)],
++})
+ FLOOR = {'town_a3': (-1.25, 1.25, -.55, 1.45, .60), 'town_a4': (-1.3, 1.3, -.6, 1.5, .64)}       # a high plinth that stays: what stood on it comes to rest there (x0, x1, y0, y1, height)
+ # the compound of the Royal Hall (hallcourt.py): the hall one tile further back, and of the wings and the gateway the plinths, the feet of the pillars and the stands stay
+ for _n, _m in (('town', 'sabha'), ('town_a2', 'sabha_a2'), ('town_a3', 'sabha_a3'), ('town_a4', 'sabha_a4')):
+diff --git a/tools/blender/soak.py b/tools/blender/soak.py
+index 2ce8a041..5efdfa16 100644
+--- a/tools/blender/soak.py
++++ b/tools/blender/soak.py
+@@ -103,7 +103,7 @@ def make():
+     import walls, wonders, houses, bld_hall, bld_military, bld_animals, age2, age3
+     T = {'house': dict(fn=houses.house, size=2, up=170, side=120), 'house2': dict(fn=houses.house2, size=2, up=170, side=110), 'house3': dict(fn=houses.house3, size=2, up=170, side=130), 'town': dict(fn=bld_hall.town, size=bld_hall.HALLTILES, up=260, side=300), 'tower': dict(fn=bld_hall.tower, size=2, up=240, side=230),
+          'barracks': dict(fn=bld_military.barracks, size=3, up=200), 'range': dict(fn=bld_military.archery, size=3, up=180), 'storehouse': dict(fn=bld_military.storehouse, size=2, up=180), 'stable': dict(fn=bld_animals.stable, size=3, up=200), 'elephantpen': dict(fn=bld_animals.elephantpen, size=4, up=240), **age2.THINGS, **age3.THINGS, **walls.THINGS, **wonders.THINGS}
+-    for n in ('hallcourt', 'age4', 'age4_war', 'bazaar', 'lookout', 'vidya', 'mill'):
++    for n in ('hallcourt', 'age4', 'age4_war', 'bazaar', 'lookout', 'vidya', 'mill', 'new8'):
+         if WHAT not in T:
+             m = importlib.import_module(n); T.update({k: v for k, v in m.THINGS.items() if k not in T})
+     t = T[WHAT]; e = json.load(open(os.path.join(SPR, 'manifest.json')))['buildings'][WHAT]; dry = np.array(Image.open(os.path.join(SPR, e['file'])).convert('RGBA')); age = int(WHAT[-1]) if WHAT[-3:-1] == '_a' else 1
+@@ -124,6 +124,10 @@ def make():
+     sky = np.clip((nz - .15) / .6, 0, 1); dark = .30 + .20 * sky; gl = (.62 if age == 1 else .85 if age == 2 else 1) * np.clip(shine - .36, 0, 1) * (.35 + .65 * sky) * (.40 + 1.5 * L)      # what is dark in the picture lies in a hollow
+     col, al = tone(dry, dark, gl, 2 if WHAT.startswith('gate') else age)
+     out = np.zeros((h, w, 4), np.uint8); out[solid, :3] = np.round(col[solid] / 8) * 8; out[solid, 3] = np.round(al[solid] * 255); team = team_of(dry[..., :3].astype(float)) & solid; out[team] = (20, 24, 34, 56)
++    if WHAT.startswith('smithy'):      # the fire of the smithy (new8.py) is not dulled by rain
++        r_, g_, b_ = (dry[..., q].astype(int) for q in range(3)); fire = solid & (r_ > 200) & (g_ > 60) & (b_ < g_ * .62) & (r_ - g_ > 34); j_, i_ = np.mgrid[0:h, 0:w]; at_ = np.zeros((h, w), bool)
++        for x_, y_, z_, q_ in ((-.96, .84, 1.98, .34), (-.66, .46, .16, .22), (.32, .30, .56, .34)): at_ |= np.hypot(i_ - e['ax'] - (x_ + y_) * .70711 * PPU, j_ - e['ay'] + ((y_ - x_) * .35355 + z_ * .86603) * PPU) < q_ * PPU      # top and mouth of the furnace, the hearth
++        out[fire & at_] = 0
+     im = Image.fromarray(out); save_png(im, os.path.join(OUT, WHAT + '_wet.png'))
+     R_ = drips()
+     v = Image.new('RGBA', (w * 2, h), (88, 104, 56, 255)); D = colours(Image.fromarray(dry)); v.alpha_composite(D, (0, 0)); v.alpha_composite(D, (w, 0)); v.alpha_composite(im, (w, 0)); from PIL import ImageDraw; q = ImageDraw.Draw(v)
