@@ -4,7 +4,7 @@ Sources: Megasthenes (in Arrian and Strabo) on Pataliputra: a wall of timber wit
 Bulandi Bagh; the city gates, galleries, railings, vaulted roofs with horseshoe gables and pots on the ridge as the reliefs of Bharhut
 and Sanchi show towns (only their houses and gates, nothing sacred). Ours: this gate, this street, the colours, the hall at the end.
 
-    python opening_pataliputra.py draw <out> 0-155        W, SAMPLES, NAME, GPU, LEAN (words: far, air, flags), PEOPLE=1 (the later version with people)
+    python opening_pataliputra.py draw <out> 0-155        W, SAMPLES, NAME, GPU, LEAN (words: far, palace, air, flags), PEOPLE=1 (the later version with people)
 """
 import os, sys, math, time
 ARG = sys.argv[1:]
@@ -16,7 +16,7 @@ import numpy as np
 import opening_film as OF, opening_land as LA, opening_army as OA, opening_cloth as OC
 from opening_film import *
 from opening_people import Man, lin3
-import gate6 as G6
+import gate6 as G6, palace6 as P6, roofs6 as RO          # wall, gate and ground; palace, canal and park; roofs and yards
 V3 = lambda x, y, z: np.array((x, y, z), float); R = math.radians
 FPS, N = 24, 156
 SUN6 = (0., 4.4)          # it rises exactly behind the great arch and the line between the leaves
@@ -72,7 +72,7 @@ def materials():
     n = Mat('dark6'); n.set(Base_Color='#120c08', Roughness=1.); dark = n.m
     n = Mat('iron6'); g = n.attr('g'); a = n.noise(g, 14., 5, .65); n.set(Base_Color=n.mix(n.map(a, .42, .62), '#2a2724', '#5e3a22'), Roughness=n.map(a, .35, .65, .38, .8), Metallic=n.map(a, .45, .65, .9, .25), Normal=n.bump(a, .006)); iron = n.m
     n = Mat('awning6'); c, g = n.col('c'), n.attr('g'); n.set(Base_Color=n.v('SCALE', c, n.map(n.noise(g, 3., 4), .3, .7, .7, 1.15)), Roughness=.9); tr = n.node('BsdfTranslucent', c); q = n.N.new('ShaderNodeMixShader'); q.inputs[0].default_value = .5; n.L.new(n.b.outputs[0], q.inputs[1]); n.L.new(tr, q.inputs[2]); n.L.new(q.outputs[0], n.o.inputs[0])
-    return [timber, plaster, roof, clay, dark, iron, n.m, G6.stone(), G6.bronze(), G6.teak(), G6.fine_stone()]
+    return [timber, plaster, roof, clay, dark, iron, n.m]
 
 
 # ------------------------------------------------------------------ the gate
@@ -110,24 +110,6 @@ def house(seed, w=7., d=8., floors=2, side=False, rich=0):
     return b
 
 
-def palace(seed=77):
-    """The king's halls at the end of the street: pillared storeys, each smaller than the one below, vaulted halls and corner towers."""
-    b = Works(seed); z = 0.; b.block(-75, 75, -6, 70, -10, 3.0, '#a8794f'); z = 3.
-    for f, (hw, h) in enumerate(((62, 8.), (46, 7.), (31, 6.5), (17, 6.))):
-        y = 4. * f; b.block(-hw + 3, hw - 3, y + 3.5, y + 34 - 3 * f, z, z + h, WALLS[2]); [b.post((x, y, z), (x, y, z + h), .5, .45, '#b98a45', 0, 10, [(0, .75), (.05, .75), (.07, .5), (.78, .42), (.80, .8), (.88, .55), (.90, .85), (1., .85)]) for x in np.linspace(-hw, hw, int(hw / 2.1))]
-        b.block(-hw - 1, hw + 1, y - 1, y + 36 - 3 * f, z + h, z + h + .8, TIMBER[1], 0); b.rail((-hw - .5, y - .7, z + h + .8), (hw + .5, y - .7, z + h + .8), 1.5, TIMBER[1], 1.4)
-        top = z + h + .8; mid = y + 17 - f; b.block(-hw + 6, hw - 6, mid - 5, mid + 5, top, top + 2.6, WALLS[2]); b.vault((-hw + 5, mid, top + 2.4), (hw - 5, mid, top + 2.4), 6.2, 5.2, ROOFS[3 if f % 2 else 4], thick=.4, pots=9 - f)
-        for x in ((-hw * .62, hw * .62) if f < 3 else ()): b.block(x - 3, x + 3, y, mid, top, top + 1.8, WALLS[2]); b.vault((x, y - .4, top + 1.7), (x, mid, top + 1.7), 3.3, 2.9, ROOFS[4], thick=.3)
-        z += h + .8
-    b.block(-10, 10, 6, 24, z, z + 3.5, WALLS[2]); b.vault((-16, 15, z + 3.4), (16, 15, z + 3.4), 9., 7., ROOFS[4], over=1.4, thick=.6, pots=9)
-    for x, k in ((-39, 1), (39, 1), (-24, 2), (24, 2)): q = 3. + (8.8 if k == 1 else 16.6); b.block(x - 4, x + 4, 4 * k - 2, 4 * k + 10, q, q + 6.5, WALLS[2]); b.vault((x, 4 * k - 3, q + 6.4), (x, 4 * k + 11, q + 6.4), 5., 5.4, ROOFS[3], over=.7, thick=.4)
-    for sx in (1, -1):
-        q = 3.
-        for f in range(5): b.block(sx * 70 - 4.5 + .4 * f, sx * 70 + 4.5 - .4 * f, -4 + .4 * f, 5 - .4 * f, q, q + 5., WALLS[1]); b.block(sx * 70 - 5.6 + .4 * f, sx * 70 + 5.6 - .4 * f, -5.1 + .4 * f, 6.1 - .4 * f, q + 5, q + 5.4, TIMBER[0], 0); b.rail((sx * 70 - 5.2 + .4 * f, -4.8 + .4 * f, q + 5.4), (sx * 70 + 5.2 - .4 * f, -4.8 + .4 * f, q + 5.4), 1.1); q += 5.4
-        b.vault((sx * 70 - 4.5, .5, q), (sx * 70 + 4.5, .5, q), 4., 3.4, ROOFS[0], over=.9)
-    return b
-
-
 def rise(x): q = np.clip((np.asarray(x, float) - 60) / 420, 0, 1); return 15. * q * q * (3 - 2 * q)
 STREET = 6.2          # half the breadth between the plinths
 def again(o, M):
@@ -148,7 +130,8 @@ def town(mats):
         for n in range(48):
             i = ((4, 5, 1, 8, 0, 11, 2) if sy > 0 else (5, 0, 8, 1, 4, 7, 10))[n % 7] if n < 14 else g.randint(12); w = kinds[i][1]
             stand(i, x if sy > 0 else x + w, sy * (STREET + 1.7 + g.uniform(0, .5)), 0. if sy > 0 else math.pi); x += w + (g.uniform(.5, 1.1) if n % 5 != 4 else 4.5)
-            if x > 318: break
+            if x > P6.X_TOWN - 9: break
+    if 'palace' not in LEAN: P6.build(mats, Works)
     n = 0
     if 'far' not in LEAN:
         for r in range(1, 34):          # lane behind lane, thousands of roofs
@@ -156,17 +139,16 @@ def town(mats):
                 x = 9. + g.uniform(0, 6); y = sy * (STREET + 1.7 + r * 13.5 + 3 * math.sin(r * 1.7))
                 while x < 760:
                     i = g.randint(12); w = kinds[i][1]; yy = y + 5 * math.sin(x / 57 + r) + g.uniform(-1.4, 1.4); wide_ = x * .78 + 26
-                    if abs(yy) < wide_ and not (abs(yy) < 88 and 305 < x < 440) and g.rand() > .07: stand(i, x, yy, g.choice((0, math.pi)) + g.uniform(-.10, .10)); n += 1
+                    if abs(yy) < wide_ and not P6.free(x, yy) and not P6.free(x + w, yy) and g.rand() > .07: stand(i, x, yy, g.choice((0, math.pi)) + g.uniform(-.10, .10)); n += 1
                     x += w + g.uniform(.6, 3.4) + (5 if g.rand() < .12 else 0)
-        o = palace().mesh('palace', mats); o.matrix_world = __import__('mathutils').Matrix(at(335, 0, float(rise(335)) + 3., -math.pi / 2).tolist())
         G = LA.Grove(9)
-        for k in range(130): x = g.uniform(40, 620); y = g.uniform(-1, 1) * (x * .7 + 20); (abs(y) > 15 and not (abs(y) < 90 and 300 < x < 440)) and G.put(('neem', 'date', 'neem')[k % 3], x, y, g.uniform(.9, 1.6), g.uniform(0, 6.3), k % 3, float(rise(x)))
+        for k in range(130): x = g.uniform(40, 620); y = g.uniform(-1, 1) * (x * .7 + 20); (abs(y) > 15 and not P6.free(x, y)) and G.put(('neem', 'date', 'neem')[k % 3], x, y, g.uniform(.9, 1.6), g.uniform(0, 6.3), k % 3, float(rise(x)))
     print(n, 'houses in the lanes', flush=True)
 
 
 def earth():
     n = Mat('street'); p = n.node('NewGeometry', out=0); a, b, c = n.noise(p, .5, 5, .6), n.noise(p, 7., 5, .65), n.noise(n.v('MULTIPLY', p, (.35, 1.6, 1.)), 1., 5); n.set(Base_Color=n.mix(n.map(c, .46, .75), n.mix(n.map(a, .3, .7), '#8f6d48', '#b18d62'), '#7a5a3a'), Roughness=.95, Normal=n.bump(n.f('ADD', n.f('MULTIPLY', b, .5), n.f('MULTIPLY', c, 1.2)), .07))
-    xs = np.r_[np.arange(-40, 60, 1.), np.linspace(60, 1400, 90)]; ys = np.r_[-1200, -400, -100, np.arange(-20, 21, 1.), 100, 400, 1200]; X, Y = np.meshgrid(xs, ys, indexing='ij'); return flat_mesh('street', np.stack([X, Y, rise(X) - .14 * ((abs(Y) < 7.2) & (X < 46.5) & (X > -20))], -1).reshape(-1, 3), OC.grid_faces(len(xs), len(ys)), n.m)
+    xs = np.r_[np.arange(-40, 60, 1.), np.linspace(60, 108.5, 20)]; ys = np.r_[-1200, -400, -100, np.arange(-20, 21, 1.), 100, 400, 1200]; X, Y = np.meshgrid(xs, ys, indexing='ij'); return flat_mesh('street', np.stack([X, Y, rise(X) - .14 * ((abs(Y) < 7.2) & (X < 46.5) & (X > -20))], -1).reshape(-1, 3), OC.grid_faces(len(xs), len(ys)), n.m)
 
 
 def market(mats):
@@ -230,7 +212,7 @@ def flags(mats):
     F = LA.army_flags(0.)[:4]; out = []; g = np.random.RandomState(2)
     for i, f in enumerate(F): kept = os.path.join(CAST, 'townflag%d_%d.npy' % (i, N)); (os.path.exists(kept) or (f.run(N + 2, warm=2., sub=16), np.save(kept, np.asarray(f.rec, np.float32)))); f.rec = np.load(kept); o = flat_mesh('banner%d' % i, np.asarray(f.rec[0]).reshape(-1, 3), OC.grid_faces(33, 21), LA.flag_plain('town%d' % i, ('#a8321f', '#d09a35', '#c8602a', '#7a2438')[i]), dict(at=np.stack([*np.meshgrid(np.linspace(0, 1, 33), np.linspace(0, 1, 21), indexing='ij'), np.zeros((33, 21))], -1).reshape(-1, 3))); out.append((Mover(o), f))
     b = Works(8); k = 0
-    for x in np.arange(13, 315, 7.5):
+    for x in np.arange(13, P6.X_TOWN - 4, 7.5):
         for sy in (1, -1): h = 8.6 + g.uniform(-.8, 1.5); y = sy * (STREET - .15); z = float(rise(x)); m, f = out[k % 4]; top = float(np.asarray(f.rec[0]).reshape(-1, 3)[:, 2].max()); again(m.o, at(x, y, z + h - top, g.uniform(-.3, .3))); b.post((x, y, z), (x, y, z + h + .3), .07, .045, TIMBER[0], 0, 7); b.pot(x, y, z + h + .28, .07, '#b08a3c'); k += 1
     for m, _ in out: m.o.location = (0, 0, -60)
     b.mesh('poles', mats); return out
@@ -252,7 +234,7 @@ def air():
         n = Mat('smoke%d' % k); z0 = float(rise(x)) + 7.; H = g.uniform(24, 38); q = n.node('SeparateXYZ', n.node('NewGeometry', out=0)).node.outputs; u = n.map(q[2], z0, z0 + H); p = n.node('NewGeometry', out=0); w = n.noise(n.v('ADD', p, (k * 9., 0, 0)), .22, 4, .6); w2 = n.noise(n.v('ADD', p, (0, k * 7., 5.)), .16, 3, .6); uu = n.f('MULTIPLY', u, u)
         dx = n.f('SUBTRACT', n.f('SUBTRACT', q[0], x), n.f('ADD', n.f('MULTIPLY', uu, -4.), n.f('MULTIPLY', n.f('SUBTRACT', w, .5), n.f('MULTIPLY', u, 11.)))); dy = n.f('SUBTRACT', n.f('SUBTRACT', q[1], y), n.f('ADD', n.f('MULTIPLY', uu, 9.), n.f('MULTIPLY', n.f('SUBTRACT', w2, .5), n.f('MULTIPLY', u, 11.)))); rr = n.f('SQRT', n.f('ADD', n.f('MULTIPLY', dx, dx), n.f('MULTIPLY', dy, dy))); wide = n.f('ADD', .7, n.f('MULTIPLY', u, 4.2)); d = n.f('MULTIPLY', n.map(n.f('DIVIDE', rr, wide), .15, 1., 1., 0., 'SMOOTHSTEP'), n.f('MULTIPLY', n.f('DIVIDE', .34, wide), n.f('MULTIPLY', n.f('SUBTRACT', 1., u), n.map(n.noise(p, .8, 4, .65), .3, .65, .2, 1.3)))); n.L.new(n.node('VolumeScatter', (.80, .74, .68), d, .3), n.o.inputs['Volume']); [n.L.remove(e) for e in list(n.o.inputs[0].links)]
         a, b = (x - 13, y - 9, z0), (x + 11, y + 19, z0 + H); o = flat_mesh('smoke', [(i, j, l) for i in (a[0], b[0]) for j in (a[1], b[1]) for l in (a[2], b[2])], ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)), n.m, smooth=False); o.visible_shadow = False
-    box('gateair', (-14, -9, -.2), (12, 9, 13), float(os.environ.get('AIR', .012)), '#fff0d8', .6, .35)
+    k = float(os.environ.get('AIR', .012)); box('gateair', (.0, -9, -.2), (12, 9, 13), k, '#fff0d8', .6, .35); box('frontair', (-14, -9, -.2), (-.01, 9, 13), k * .38, '#fff0d8', .6, .35)          # little haze before the leaves, so that they stay dark and the sign can shine
 
 
 def draw(frames):
@@ -265,9 +247,8 @@ def draw(frames):
     MI.card(s)
     l = bpy.data.lights.new('blade', 'SPOT'); blade = float(os.environ.get('BLADE', 260000)); l.color = (1., .74, .42); l.spot_size = R(62); l.spot_blend = .5; l.shadow_soft_size = .25; o = bpy.data.objects.new('blade', l); s.collection.objects.link(o); o.matrix_world = Matrix(look((26., 1.6, 11.5), (-4., -.2, 1.)).tolist()); o.visible_camera = False          # the morning sun once more, only for the gate: it cuts through the gap and the cracks into the dust
     def sheet(name, at_, to_, size, power, col): q = bpy.data.lights.new(name, 'AREA'); q.energy, q.color, q.size = power, col, size; o = bpy.data.objects.new(name, q); s.collection.objects.link(o); o.matrix_world = Matrix(look(at_, to_).tolist()); o.visible_camera = False; return q
-    side = float(os.environ.get('SIDE', 700)); sheet('skyleft', (-15., 13., 15.), (0., -1.5, 4.5), 9., side, (.62, .78, 1.))
-    q = bpy.data.lights.new('rake', 'SPOT'); q.energy, q.color, q.spot_size, q.spot_blend, q.shadow_soft_size = float(os.environ.get('RAKE', 9000)), (1., .62, .30), R(70), .6, .35; o = bpy.data.objects.new('rake', q); s.collection.objects.link(o); o.matrix_world = Matrix(look((-4.6, 11.5, 7.5), (-.3, -1., 3.6)).tolist()); o.visible_camera = False          # the first warm light, low along the wall          # the open sky at one side of the gate, so that the carving gets its shadows
-    mats = materials(); M = LA.stuffs(); leaves = gatehouse(mats); earth(); G6.ground(); town(mats); market(mats); print('town', round(time.time() - t0, 1), flush=True); each = []
+    side = float(os.environ.get('SIDE', 1100)); sheet('skyleft', (-15., 13., 15.), (0., -1.5, 4.5), 9., side, (.62, .78, 1.))
+    mats = G6.more(RO.more(materials())); Works.vault = RO.vault; M = LA.stuffs(); leaves = gatehouse(mats); earth(); G6.ground(); town(mats); market(mats); print('town', round(time.time() - t0, 1), flush=True); each = [RO.Pigeons(), G6.fires(mats, Works)]; RO.yards(mats, Works, P6.free, rise)
     if os.environ.get('PEOPLE'): each += people(M); print('people', round(time.time() - t0, 1), flush=True)
     if os.environ.get('PEOPLE'): each += bulls(M); print('elephants', round(time.time() - t0, 1), flush=True)
     F = flags(mats) if 'flags' not in LEAN else []; print('flags', round(time.time() - t0, 1), flush=True)
@@ -275,7 +256,9 @@ def draw(frames):
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
         if os.path.exists(p): continue
-        t1 = time.time(); t = f / FPS; l.energy = blade * (1 - ease(t, .5, 2.7)) + 1.; [e.to(f) for e in each]; [m.to(np.asarray(q.rec[f]).reshape(-1, 3), np.asarray(q.rec[f + 1]).reshape(-1, 3)) for m, q in F]; [rail(o, (turn(sy, angle(t)), turn(sy, angle(t + 1 / FPS)))) for sy, o in leaves]
+        t1 = time.time(); t = f / FPS; l.energy = blade * (1 - ease(t, .5, 2.7)) + 1.; q = bpy.data.objects.get('skyfill')
+        if q: q.data.energy = float(os.environ.get('SKY', 2.0)) * ease(t, 1.5, 3.2)
+        [e.to(f) for e in each]; [m.to(np.asarray(q.rec[f]).reshape(-1, 3), np.asarray(q.rec[f + 1]).reshape(-1, 3)) for m, q in F]; [rail(o, (turn(sy, angle(t)), turn(sy, angle(t + 1 / FPS)))) for sy, o in leaves]
         a, b = eye(t), eye(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = max(11.4 + 14 * ease(t, .6, 2.6), 3.); s.view_settings.exposure = float(os.environ.get('EXPOSURE', .05)) - float(os.environ.get('DAWN', .75)) * (1 - ease(t, .3, 1.9)); s.view_settings.white_balance_temperature = float(os.environ.get('WARM', 8000)) - 2100 * (1 - ease(t, .3, 1.9)); s.view_settings.exposure += .55 * ease(t, 1.6, 2.9) * (1 - ease(t, 3.4, 5.)) - .15 * ease(t, 3.8, 6.); s.frame_set(1); c.seed = 7; t2 = time.time(); s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, 'set', round(t2 - t1, 1), 'all', round(time.time() - t1, 1), 's', flush=True)
 
 
