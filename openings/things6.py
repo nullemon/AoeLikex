@@ -633,21 +633,21 @@ def horn_of(G, F, poll):
 def rest(v):
     """The weight lies on the ground: the body sinks and is pressed flat where it touches."""
     v = np.array(v, float); z = v[:, 2] - .080; k = .016; v[:, 2] = k * np.logaddexp(0, z / k) - k * .02; low = np.exp(-np.maximum(v[:, 2], 0) / .05); v[:, 1] *= 1 + .05 * low; return v
-def lying(pose, far):
+def lying(pose, far, jaw=None):
     """The bullock at rest on its breast, legs folded, as moves_beasts.py knows it: points, faces, colour, wet places."""
     import bpy
-    if (pose, far) in LIE: return LIE[pose, far]
-    VI = village(); B_ = VI.beasts_(); L_ = B_.moves_beasts.L_; out = [30, -58, 66, 80, 88]; hind = dict(RL=[42, -68, 70, 74, ][:4], RR=[56, -74, 72, 78]); L0 = L_; L_ = lambda **k: L0(**{**hind, 'spread': (3, 5, 26, -20), 'roll': 7, **k}); item = (L_(FR=out, jaw=(9, 5)), L_(FL=[26, -60, 66, 78, 86], side=-58, neck=10, jaw=(-8, 9)), L_(side=34, neck=20, ears=(40, 0)), L_(FL=out, side=-24, neck=2, head=-12, ears=(20, 20)))[pose]; stuff = Mat('none').m; b = VI.Beast('ox', VI.OX_H, lambda t: item, lambda t: (0, 0, 0), stuff); v = b.at(0); H = np.array(b.B.HU); S, B = b.S, b.B; ropes = []
+    if (pose, far, jaw) in LIE: return LIE[pose, far, jaw]
+    VI = village(); B_ = VI.beasts_(); L_ = B_.moves_beasts.L_; out = [30, -58, 66, 80, 88]; hind = dict(RL=[42, -68, 70, 74, ][:4], RR=[56, -74, 72, 78]); L0 = L_; L_ = lambda **k: L0(**{**hind, 'spread': (3, 5, 26, -20), 'roll': 7, **k}); item = (L_(FR=out, jaw=(9, 5)), L_(FL=[26, -60, 66, 78, 86], side=-58, neck=10, jaw=(-8, 9)), L_(side=34, neck=20, ears=(40, 0)), L_(FL=out, side=-24, neck=2, head=-12, ears=(20, 20)))[pose]; item = item if jaw is None else {**item, 'jaw': jaw}; stuff = Mat('none').m; b = VI.Beast('ox', VI.OX_H, lambda t: item, lambda t: (0, 0, 0), stuff); v = b.at(0); H = np.array(b.B.HU); S, B = b.S, b.B; ropes = []
     for a, ax, r, near, th, col in (((.395, 0, .80), (.62, 0, .30), .013, None, .022, '#9c3b22'), (B.onhead(S['headlen'] * .66, -.03), H, .0075, .2, .012, '#a08a60'), (B.onhead(.02, -.06), H * .55 - np.array(B.HN) * .75, .0075, .24, .014, '#a08a60')):
         q = VI.Rope(b, a, ax, r, stuff, col, near=near, thick=th); ropes.append((q.line(rest(v)[q.i]), r, col)); bpy.data.objects.remove(q.m.o)
     me = b.m.o.data; o = b.m.o; o.shape_key_clear(); me.vertices.foreach_set('co', np.asarray(rest(v), np.float32).ravel()); me.update()
     if far: o.modifiers.clear(); d = o.modifiers.new('less', 'DECIMATE'); d.ratio = min(1., 2600 / len(me.polygons))
     else: o.modifiers[0].levels = 1
-    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); m = ev.to_mesh(); n = len(m.vertices); get = lambda a, k, f: (lambda x: (a.foreach_get(f, x), x.reshape(-1, k) if k > 1 else x)[1])(np.empty(len(a) * k, np.float32)); V = get(m.vertices, 3, 'co'); G = get(m.attributes['rest'].data, 3, 'vector'); C = get(m.attributes['c'].data, 4, 'color')[:, :3]; Wt = get(m.attributes['wet'].data, 1, 'value'); by = {}; [by.setdefault(len(p.vertices), []).append(tuple(p.vertices)) for p in m.polygons]; F = [np.array(f) for k, f in by.items() if k in (3, 4)]; ev.to_mesh_clear(); bpy.data.objects.remove(o); poll = np.array((S['poll'][0], 0, S['poll'][1])) * VI.OX_H; LIE[pose, far] = V, F, C, G, Wt, ropes, poll, horn_of(G, F, poll); return LIE[pose, far]
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); m = ev.to_mesh(); n = len(m.vertices); get = lambda a, k, f: (lambda x: (a.foreach_get(f, x), x.reshape(-1, k) if k > 1 else x)[1])(np.empty(len(a) * k, np.float32)); V = get(m.vertices, 3, 'co'); G = get(m.attributes['rest'].data, 3, 'vector'); C = get(m.attributes['c'].data, 4, 'color')[:, :3]; Wt = get(m.attributes['wet'].data, 1, 'value'); by = {}; [by.setdefault(len(p.vertices), []).append(tuple(p.vertices)) for p in m.polygons]; F = [np.array(f) for k, f in by.items() if k in (3, 4)]; ev.to_mesh_clear(); bpy.data.objects.remove(o); poll = np.array((S['poll'][0], 0, S['poll'][1])) * VI.OX_H; LIE[pose, far, jaw] = V, F, C, G, Wt, ropes, poll, horn_of(G, F, poll); return LIE[pose, far, jaw]
 HORNS = (('#9c2f22', '#d9a23a'), ('#2f4668', '#c98a2e'), ('#b9572b', '#e2d6ba'), ('#4a5a34', '#c98a2e'))
-def ox(h, seed=0):
+def ox(h, seed=0, jaw=None):
     """Calm, well fed, at rest and tied to nothing; horns painted, with tips of brass; a cotton cord with a bell. Every seed another beast: posture, side, tone, colours."""
-    V, F, C, G, Wt, ropes, poll, horn = lying(seed % 4, h.far); tone = ((.84, .82, .78), (.62, .57, .52), (.90, .84, .74), (.70, .60, .50))[seed % 4]; mir = np.array([1, -1 if seed % 2 else 1, 1.]); r = np.linalg.norm(G - poll, axis=1); u = r / max(r[horn].max(), 1e-6); c1, c2 = (lin(q) for q in HORNS[seed % 4]); band = np.exp(-((u - .42) / .035) ** 4) + np.exp(-((u - .56) / .02) ** 4) + np.exp(-((u - .30) / .02) ** 4); q = np.clip(band, 0, 1)[:, None]; C = np.where(horn[:, None], (c1 * (1 - q) + c2 * q), C * tone); tips = []
+    V, F, C, G, Wt, ropes, poll, horn = lying(seed % 4, h.far, jaw); tone = ((.84, .82, .78), (.62, .57, .52), (.90, .84, .74), (.70, .60, .50))[seed % 4]; mir = np.array([1, -1 if seed % 2 else 1, 1.]); r = np.linalg.norm(G - poll, axis=1); u = r / max(r[horn].max(), 1e-6); c1, c2 = (lin(q) for q in HORNS[seed % 4]); band = np.exp(-((u - .42) / .035) ** 4) + np.exp(-((u - .56) / .02) ** 4) + np.exp(-((u - .30) / .02) ** 4); q = np.clip(band, 0, 1)[:, None]; C = np.where(horn[:, None], (c1 * (1 - q) + c2 * q), C * tone); tips = []
     for e in (1, -1):
         i = np.flatnonzero(horn & (np.sign(G[:, 1]) == e)); j = i[np.argmax(r[i])]; n = i[(r[i] > r[j] - .09) & (r[i] < r[j] - .05)]; tips.append((V[j], V[n].mean(0)))
     V = V * mir
@@ -655,6 +655,17 @@ def ox(h, seed=0):
     for a, b in tips: a, b = a * mir, b * mir; d = unit(a - b); h.tube([b + d * .01, b + d * .03, a + d * .004, a + d * .018], [.0185, .0175, .0085, .002], 'brass', '#b8863c', 10); h.blob(at(*(a + d * .022)), (.0095,) * 3, 'brass', '#b8863c', (9, 7))
     for P, r_, col in ropes: P = P * mir; h.tube(np.r_[P, P[:2]], r_ * (1.8 if h.far else 1.) , 'rope', HORNS[seed % 4][0] if r_ > .01 else col, 8, False)
     P = ropes[0][0] * mir; p = P[np.argmin(P[:, 2])]; h.far or h.lathe([(.012, .0), (.020, .004), (.034, -.012), (.040, -.050), (.046, -.085), (.050, -.092), (.040, -.086), (.030, -.05)], at(*(p + [.045, 0, .045]), tip=-28), 'brass', '#b08a3c', 24, sub=0); return h
+
+
+class Chewer:
+    """An ox at rest that chews the cud: the jaw goes down, to one side and up, a little more than once a second, with a pause now and then. to(k) for every picture; .o is the object to place. Near version only."""
+    def __init__(s, seed, mats, fps=24.):
+        from opening_film import Mover
+        s.fps, g = fps, np.random.RandomState(seed + 40); s.beat, s.ph, s.side = g.uniform(1.05, 1.3), g.rand(), (1, -1)[seed % 2]; H = [ox(Heap(seed), seed, j) for j in ((0, 0), (9, 0), (0, 9 * s.side))]; W = [np.concatenate([e[0] for e in h.L]) for h in H]
+        if len({w.shape for w in W}) > 1: raise ValueError('the three jaws have not the same points')
+        s.A, s.B, s.C = W[0], W[1] - W[0], W[2] - W[0]; s.o = H[0].mesh('chewer', mats); s.m = Mover(s.o)
+    def at(s, k): t = k / s.fps * s.beat + s.ph; u = 6.2832 * (t % 1); on = 1 - sm(8.2, 8.7, t % 10) * sm(10., 9.5, t % 10); return s.A + on * (.5 - .5 * math.cos(u)) * s.B + on * max(math.sin(u - .9), 0.) * s.C
+    def to(s, k): s.m.to(s.at(k), s.at(k + 1))
 
 
 GREY, PALE, DARK = lin('#6d7480'), lin('#a3a9b0'), lin('#23262c')
