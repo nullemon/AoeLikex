@@ -21,6 +21,7 @@ export function shape(size, battle) {
   return { W, H, N: W + H };
 }
 
+const NARROW = 25; // so many tiles farther a great siege machine goes for each tile of a lane that is too narrow for it
 const HERD = 1.05; // tiles round an animal that lies in the water which boats keep clear of
 export class GameMap {
   constructor(area, seed, land, battle = false, alone = false) { // alone: the field of a battle without the country round it, for js/bigland.js
@@ -60,11 +61,11 @@ export class GameMap {
 
   idx(i, j) { return j * this.size + i; }
   inside(i, j) { return i >= 0 && j >= 0 && i < this.size && j < this.size && !this.out[j * this.size + i]; }
-  // who: the side that wants to pass; its own gates are open to it. From 100 on it is a boat of that side, from 200 on a large ship (js/boats.js)
+  // who: the side that wants to pass; its own gates are open to it. From 50 on it is a great siege machine of that side (js/bigsiege.js), from 100 on a boat, from 200 on a large ship (js/boats.js)
   passable(i, j, who = -1) {
     if (i < 0 || j < 0 || i >= this.size || j >= this.size) return false;
     const k = j * this.size + i;
-    if (who >= 100) return this.afloat[k] >= (who >= 200 ? 2 : 1);
+    if (who >= 100) return this.afloat[k] >= (who >= 200 ? 2 : 1); if (who >= 50) who -= 50;
     return (this.terrain[k] !== T_WATER || (this.deck !== null && this.deck[k] > 0)) && (this.block[k] === 0 || this.side[k] === who + 9 || (this.pals !== null && who >= 0 && this.side[k] > 8 && this.pals[who][this.side[k] - 9]));
   }
   // Where a boat floats: 1 with water all round the tile, 2 with water two tiles wide all round it, 0 elsewhere (land, fords, rocks, a bridge of boats, the shallows along the bank).
@@ -83,6 +84,13 @@ export class GameMap {
   floor(k) { return this.deck !== null && this.deck[k] ? T_GRASS : this.terrain[k]; } // what is under the feet: the planks of a bridge give neither dust nor splashes
   dry(x, y) { const i = Math.floor(x), j = Math.floor(y); return this.inside(i, j) && this.terrain[j * this.size + i] !== T_WATER; } // land or ford: no place for a hull
   aground(x, y) { const i = Math.floor(x), j = Math.floor(y); return this.inside(i, j) && (this.terrain[j * this.size + i] !== T_WATER || this.low(j * this.size + i) || !!(this.afloat && this.shoal[j * this.size + i])); } // the same, and where animals lie in the water
+  // How much room a great machine has on a tile: 2 free ground on all sides, 1 a way of two tiles, or a gate that is open to it, or just before one, 0 it is too narrow.
+  room(i, j, who) {
+    if (who >= 50) who -= 50; const N = this.size, at = (a, b) => (this.passable(i + a, j + b, who) ? 1 : 0), door = (a, b) => i + a >= 0 && j + b >= 0 && i + a < N && j + b < N && this.side[(j + b) * N + i + a] > 8 && at(a, b);
+    if (!at(0, 0)) return 0; const n = at(0, -1), s = at(0, 1), w = at(-1, 0), e = at(1, 0), nw = at(-1, -1), ne = at(1, -1), sw = at(-1, 1), se = at(1, 1);
+    if (n + s + w + e + nw + ne + sw + se === 8) return 2; if ((n && w && nw) || (n && e && ne) || (s && w && sw) || (s && e && se)) return 1;
+    return door(0, 0) || door(0, -1) || door(0, 1) || door(-1, 0) || door(1, 0) ? 1 : 0;
+  }
   passableAt(x, y, who) { return this.passable(Math.floor(x), Math.floor(y), who); }
 
   // A battle that has a land of its own (land.grow): no river, no ore; its forests, crags, bare earth and starts are laid out by the battle.
@@ -258,9 +266,10 @@ export class GameMap {
 
   lineClear(x0, y0, x1, y1, who) {
     const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
-    const steps = Math.ceil(len / 0.2);
+    const steps = Math.ceil(len / 0.2), great = who >= 50 && who < 100; let was = -1;
     for (let s = 1; s < steps; s++) {
       const t = s / steps, x = x0 + dx * t, y = y0 + dy * t;
+      if (great) { const k = Math.floor(y) * this.size + Math.floor(x); if (k !== was) { was = k; this.work += 1; if (this.room(Math.floor(x), Math.floor(y), who) < 2) return false; } continue; } // its body needs the tiles on both sides
       // check a small cross so paths do not shave building corners
       if (!this.passableAt(x, y, who) || !this.passableAt(x + 0.22, y, who) || !this.passableAt(x - 0.22, y, who) ||
           !this.passableAt(x, y + 0.22, who) || !this.passableAt(x, y - 0.22, who)) { this.work += s / 6; return false; }
@@ -276,11 +285,12 @@ export class GameMap {
   findPath(sx, sy, goal, who = -1, breach = null) {
     const own = (x, y) => this.core[Math.max(0, Math.min(this.size - 1, Math.floor(y))) * this.size + Math.max(0, Math.min(this.size - 1, Math.floor(x)))], w = goal.size === undefined ? 0 : (goal.w || goal.size) / 2, h = goal.size === undefined ? 0 : (goal.h || goal.size) / 2;
     if (!this.core || !own(sx, sy) || !own(w ? goal.tx + w : goal.x, h ? goal.ty + h : goal.y)) return this.seek(sx, sy, goal, who, breach, false);
-    const way = this.seek(sx, sy, goal, who, breach, true); if (this.reached || breach || (who >= 0 && who % 100)) return way;
+    const way = this.seek(sx, sy, goal, who, breach, true); if (this.reached || breach || (who >= 0 && who % 50)) return way;
     const round = this.seek(sx, sy, goal, who, breach, false); return this.reached ? round : way;
   }
   seek(sx, sy, goal, who, breach, tight) {
-    const N = this.size, core = tight ? this.core : null, foe = (k) => breach && this.side[k] > 0 && (this.side[k] & 7) !== who + 1 && !(this.pals && who >= 0 && this.pals[who][(this.side[k] & 7) - 1]);
+    const great = who >= 50 && who < 100, me = great ? who - 50 : who;
+    const N = this.size, core = tight ? this.core : null, foe = (k) => breach && this.side[k] > 0 && (this.side[k] & 7) !== me + 1 && !(this.pals && me >= 0 && this.pals[me][(this.side[k] & 7) - 1]);
     let si = Math.floor(sx), sj = Math.floor(sy);
     this.reached = false;
     if (!this.passable(si, sj, who)) {
@@ -311,17 +321,19 @@ export class GameMap {
     const band = this.steep && !breach && exact ? this.join(sx, sy, exact, who, tight) : null;
     if (band) return this.pull(sx, sy, band, who);
     // Is there a way at all? The areas of the land know it at once, for the whole troop. If not, he goes to the place nearest to the goal that can be reached.
-    const area = this.areas(who, tight, breach ? foe : null), home = area[sj * N + si]; let there = false;
+    const area = this.areas(me, tight, breach ? foe : null), home = area[sj * N + si]; let there = false;
     for (let j = Math.max(0, ry0); j <= ry1 && j < N && !there; j++) for (let i = Math.max(0, rx0); i <= rx1 && i < N; i++) if (area[j * N + i] === home) { there = true; break; }
     if (!there && home) {
       if (breach) return 0;
       const end = this.nearestIn(area, home, rx0, ry0, rx1, ry1, si, sj); if (!end) return [];
       const way = this.seek(sx, sy, { x: end[0] + 0.5, y: end[1] + 0.5 }, who, null, tight); this.reached = false; return way;
     }
-    const part = breach && exact ? this.areas(who, tight, null)[ry0 * N + rx0] : 0; // on which side of the walls the goal lies
+    const part = breach && exact ? this.areas(me, tight, null)[ry0 * N + rx0] : 0; // on which side of the walls the goal lies
     if (breach) for (const q of this.holes || []) if (q.who === who && q.tight === tight && q.home === home && (exact && q.exact ? Math.hypot(q.x - rx0, q.y - ry0) < 6 && q.part === part : q.x === rx0 && q.y === ry0 && q.x1 === rx1 && q.y1 === ry1) && Math.abs(this.now - q.t) < 3 && Math.hypot(q.sx - sx, q.sy - sy) < 6) { this.reached = q.reached; return q.first; } // a comrade beside him has just looked for the weakest place
     const run = ++this._run, g = this._g, parent = this._parent, stamp = this._stamp, closed = this._closed;
-    const most = this.steep ? Math.max(7000, 1.6 * (tight ? this.old.W * this.old.H : this.W * this.H)) : 7000; // round real hills the way can be long
+    const cost = great ? (this._cost ??= new Float32Array(N * N)) : null, seen = great ? (this._costOf ??= new Uint32Array(N * N)) : null; // great: a tile beside a wall costs a little more, a narrow one as much as a long way round
+    const squeeze = (i, j, k) => { if (seen[k] !== run) { seen[k] = run; cost[k] = [NARROW, 1.5, 0][this.room(i, j, me)]; this.work += 1; } return cost[k]; };
+    const most = great ? 0.7 * N * N : this.steep ? Math.max(7000, 1.6 * (tight ? this.old.W * this.old.H : this.W * this.H)) : 7000; // round real hills the way can be long
     const known = this._known ??= new Int32Array(N * N), open = (i, j) => { // each tile is asked about by all its neighbours, but looked at only once
       if (i < 0 || j < 0 || i >= N || j >= N) return false; const k = j * N + i, was = known[k]; if (was === run) return true; if (was === -run) return false;
       const yes = (!core || !!core[k]) && (this.passable(i, j, who) || (!!breach && this.inside(i, j) && !!foe(k))); known[k] = yes ? run : -run; return yes;
@@ -344,7 +356,7 @@ export class GameMap {
     };
     const step = (nk, k, i, j, by) => { // onto a neighbour
       if (closed[nk] === run) return;
-      const ng = g[k] + by + (breach && !this.passable(i, j, who) ? breach(this.occ[nk]) : 0);
+      const ng = g[k] + by + (breach && !this.passable(i, j, who) ? breach(this.occ[nk]) : 0) + (great ? squeeze(i, j, nk) : 0);
       if (stamp[nk] !== run || ng < g[nk]) { g[nk] = ng; parent[nk] = k; stamp[nk] = run; push(nk, ng + h(i, j)); }
     };
     const sk = sj * N + si;
