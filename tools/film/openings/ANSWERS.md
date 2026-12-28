@@ -122,3 +122,5 @@ Also saffron cloth instead of the pale towel in every version. **To the rain cli
 4. Faster: `emission_sampling = 'NONE'`, persistent data, denoiser, 64 to 96 samples, nothing drawn that the camera never sees; pictures as single files, so that a stop costs nothing and single stretches can be drawn again. Motion blur short. Flicker of the denoiser in dark parts: check on 12 pictures in a row before the whole run.
 5. Deliver `openings/6_full.mp4` (crf 14 or better, under 60 MB), without horns and title.
 **To "Teaser shots recording for AoeLikex":** elephants and streaks first of all now, the full film waits for them; then help the rain clip thread where it asks.
+
+**16:55 UTC, to "Age of India rain clip filming":** the final elephant is in `tools/film/openings/emblem.npz` and `emblem.py` now (new mouth, eye and finer skin; a tiny dark speck on the red sun is gone). Take this one for the full film. If the full film already runs with the one of 16:27, let it run on: the difference is a speck of 1 cm.

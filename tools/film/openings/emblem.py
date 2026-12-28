@@ -359,10 +359,10 @@ def half(left, HH, D, faces, cp):
     cut = on & (np.abs(V[:, 0]) < .0012); V[cut, 0] = 0; rim = on & ~cut & (np.abs(r - .5) < .0009); V[rim, 0] *= .5 / r[rim]; V[rim, 2] *= .5 / r[rim]
     # thinning lifts a point here and there off the calm surfaces: put those back on them
     gi, gj = np.clip(np.round(V[:, 2] * 100 / PX).astype(int) + n // 2, 0, n - 1), np.clip(np.round(V[:, 0] * 100 / PX).astype(int) + n // 2, 0, n - 1); lo, hi = nd.minimum_filter(HH, 5), nd.maximum_filter(HH, 5); calm = ~on & ((hi - lo)[gi, gj] < 3 * PX); V[calm, 1] = np.clip(V[calm, 1], -hi[gi, gj][calm] / 100, -lo[gi, gj][calm] / 100)
-    # and where thinning has folded a triangle over, its loosest point goes to the middle of its neighbours
+    # and where thinning has folded a triangle over (or left a sliver that rounding would fold), its loosest point goes to the middle of its neighbours
     E2 = np.concatenate([E, E[:, ::-1]]); cn = np.bincount(E2[:, 0], minlength=len(V))
     for _ in range(6):
-        p = V[F]; f = F[np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])[:, 1] > 0]; b = np.unique(f[np.arange(len(f)), np.where(on[f], 999, cn[f]).argmin(1)]); b = b[~on[b]]
+        p = V[F]; ny = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])[:, 1]; f = F[(ny > 0) | ((ny > -3e-7) & calm[F].all(1))]; b = np.unique(f[np.arange(len(f)), np.where(on[f], 999, cn[f]).argmin(1)]); b = b[~on[b]]
         if not len(b): break
         g_ = np.zeros(len(V), bool); g_[b] = True; e_ = E2[g_[E2[:, 0]]]; V[b] = np.stack([np.bincount(e_[:, 0], V[e_[:, 1], i], minlength=len(V))[b] for i in range(3)], 1) / cn[b][:, None]
     # walls: on the cut a shell of bronze and a core of teak, elsewhere bronze to the back
