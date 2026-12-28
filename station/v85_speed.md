@@ -1,6 +1,6 @@
 NOT GOOD yet: on the Intel graphics the hall (46), one screen north (32) and the river (29) stay under 50 pictures a second in Version 86 too. The cause of the two at the river is found, and one line mends them (109). Empty black land is good now (237). The long stop at Continue did not come back in three tries.
 
-# Version 86 (`dfcfcbaf`), 28 December 2026, 11:20 to about 12:20
+# Version 86 (`dfcfcbaf`), 28 December 2026, 11:20 to 11:55
 
 Measured as below for Version 85, same match, clear weather, no page error. Every number is one run of 4 seconds, `ready` true in all plain Intel runs, false with `draw=old` and on NVIDIA.
 
