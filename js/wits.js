@@ -3,6 +3,7 @@
 //   together(): the first of an army wait for the slow ones on the road, above all for the cannon;       hopeless(): an army that is clearly too weak goes home;
 //   answer(): somebody rides or runs against archers who shoot and whom nobody troubles;                 cover(): those beside a cannon strike whoever comes at it;
 //   wary(): one, two or three men alone do not run at a tower or a hall that shoots.
+import { climb } from './highground.js';
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const mid = (all) => ({ x: all.reduce((n, u) => n + u.x, 0) / all.length, y: all.reduce((n, u) => n + u.y, 0) / all.length });
 const FEW = 4, WAIT = { easy: 40, standard: 70, hard: 90 }, SENDS = { easy: 1, standard: 2, hard: 3 }; // so many together dare to go near a tower; seconds an army waits for its slow ones on one march; so many it sends against archers at a time
@@ -47,5 +48,5 @@ function wary(ai, men, wave, towers, home) {
 // army: all its soldiers; wave: those who are on the march or in the enemy's town; goal: the enemy's hall; home: where its own men stand.
 export function wits(ai, army, wave, goal, home) {
   if (ai.g.mission) return; const towers = shooting(ai).filter((b) => army.some((u) => under(b, u, 8)));
-  together(ai, wave, goal); answer(ai, army, towers); cover(ai, army); if (!ai.final) wary(ai, army, wave, towers, home);
+  together(ai, wave, goal); answer(ai, army, towers); cover(ai, army); climb(ai, army); if (!ai.final) wary(ai, army, wave, towers, home);
 }

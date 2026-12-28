@@ -3,6 +3,7 @@ import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf, r
 import { LOOK } from './looks.js';
 import { groundWork, wearGround, groundDensity, ROUGH, AWAY, raised, rockOf, FLAT } from './ground.js';
 import { freshImage } from './fresh.js';
+import { seen as hue } from './eyes.js';
 import { LEAN } from './sheets.js';
 import { drawSurface, drawShore } from './water.js';
 import { drawTide } from './tide.js';
@@ -953,7 +954,7 @@ export class Renderer {
   // A name in our own letters with a dark edge, no tablet: over a ring on the land and on the small map. It stays between left and right.
   word(ctx, name, x, y, size, bad, left, right) {
     const b = this.grown || 1; ctx.save(); ctx.font = `600 ${size * (size > 12 ? b : 1)}px "Bharat Text", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    const w = ctx.measureText(name).width / 2 + 2; x = Math.max(left + w, Math.min(right - w, x)); ctx.lineWidth = size > 12 ? 4 * b : 3; ctx.strokeStyle = 'rgba(18,12,8,0.85)'; ctx.strokeText(name, x, y); ctx.fillStyle = bad ? '#ffb39a' : '#fff3d6'; ctx.fillText(name, x, y); ctx.restore();
+    const w = ctx.measureText(name).width / 2 + 2; x = Math.max(left + w, Math.min(right - w, x)); ctx.lineWidth = size > 12 ? 4 * b : 3; ctx.strokeStyle = 'rgba(18,12,8,0.85)'; ctx.strokeText(name, x, y); ctx.fillStyle = bad ? hue('#ffb39a') : '#fff3d6'; ctx.fillText(name, x, y); ctx.restore();
   }
   // The names on the small map stand over, under or beside their rings, where no other name and no other ring is; one that finds no room is left out, for the land shows it too.
   placeNames(ctx, names) {
@@ -984,10 +985,10 @@ export class Renderer {
     const px = Math.max(4, Math.min(vw - w - 4, x - w / 2)), py = Math.max((this.padTop || 0) / big + 10, Math.min(vh - (this.padBottom || 0) / big - 96, y - 66 * this.cam.zoom / big - 36));
     for (let at = 13; at < w - 13; at += 50) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) { const n = Math.min(50, w - 13 - at); ctx.drawImage(slab, 26, sy, n * 2, sh, px + at, py + dy, n, dh); }
     for (const [sx, dx] of [[0, 0], [126, w - 13]]) for (const [sy, sh, dy, dh] of [[0, 26, 0, 13], [26, 100, 13, 16], [126, 26, 29, 13]]) ctx.drawImage(slab, sx, sy, 26, sh, px + dx, py + dy, 13, dh); // a small tablet
-    ctx.fillStyle = bad ? '#ff9d78' : '#f6dfb8'; ctx.fillText(head, px + pad, py + 21.5);
+    ctx.fillStyle = bad ? hue('#ff9d78') : '#f6dfb8'; ctx.fillText(head, px + pad, py + 21.5);
     let at = px + pad + wide(head);
     for (const [k, v] of goods) {
-      const icon = this.bits.art(`g_${k}_s.webp`); ctx.fillStyle = poor && game.players[0].res[k] < v ? '#ff9d78' : '#f6dfb8'; ctx.fillText(v, at, py + 21.5); at += wide(v) + 2;
+      const icon = this.bits.art(`g_${k}_s.webp`); ctx.fillStyle = poor && game.players[0].res[k] < v ? hue('#ff9d78') : '#f6dfb8'; ctx.fillText(v, at, py + 21.5); at += wide(v) + 2;
       if (icon) ctx.drawImage(icon, at, py + 11, 20, 20); at += 24;
     }
     ctx.restore();
@@ -1115,7 +1116,7 @@ export class Renderer {
       if (pass === 'unit') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     // the circles a battle draws on the ground (its goals, how far a sound carries) are on the small map too: white, an enemy's or a bad one red
-    const names = []; if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? '#ff6a55' : '#ffffff'; ctx.stroke(); if (q.name) names.push([q, x, y, rx, ry]); }
+    const names = []; if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? hue('#ff6a55') : '#ffffff'; ctx.stroke(); if (q.name) names.push([q, x, y, rx, ry]); }
     if (names.length) this.placeNames(ctx, names);
     for (const e of seen) if (e.def.sacred) {
       const [x, y] = at(e);

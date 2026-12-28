@@ -1,0 +1,11 @@
+// Clear colours for people who see red and green alike (js/eyes.js, C4): the sides stay apart for such eyes, and so do "good" and "bad".   node tools/tests/eyes.mjs
+import { EYES, SIDES, seen, setEyes } from '../../js/eyes.js'; import { COLOURS, PLAYERS, clothsOf, wear } from '../../js/data.js';
+let bad = 0; const ok = (t, x) => { console.log(x ? 'ok  ' : 'BAD ', t); if (!x) bad++; };
+const lin = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)), mul = (m, v) => m.map((r) => r.reduce((n, a, i) => n + a * v[i], 0));
+const EYE = [[[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]], [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]]], XYZ = [[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]];
+const lab = (l) => { const f = mul(XYZ, l.map((v) => Math.min(1, Math.max(0, v)))).map((v, i) => v / [0.9505, 1, 1.089][i]).map((x) => (x > 0.008856 ? Math.cbrt(x) : 7.787 * x + 16 / 116)); return [116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])]; };
+const apart = (a, b) => Math.min(...EYE.map((m) => Math.hypot(...lab(mul(m, lin(a))).map((v, i) => v - lab(mul(m, lin(b)))[i]))));
+const before = clothsOf(0).join(); ok('normal: nothing is changed', seen('#8df07a') === '#8df07a' && before === '1,0,2,3'.replace('1,0', '0,1')); ok('the fault that is mended: red and green ' + apart(COLOURS[0].color, COLOURS[3].color).toFixed(0), apart(COLOURS[0].color, COLOURS[3].color) < 15);
+setEyes(true); ok('clear is on', EYES.on && seen('#8df07a') !== '#8df07a'); ok('good and bad ' + apart(seen('#8df07a'), seen('#ff6a55')).toFixed(0), apart(seen('#8df07a'), seen('#ff6a55')) > 60);
+for (let n = 0; n < 8; n++) { wear(n); const all = PLAYERS.map((p) => p.cloth), d = all.flatMap((a, i) => all.slice(i + 1).map((b) => apart(COLOURS[a].color, COLOURS[b].color))); ok(`${COLOURS[n].name}: ${all.map((c) => COLOURS[c].name).join(', ')}; the nearest two ${Math.min(...d).toFixed(0)}`, all[0] === n && new Set(all).size === 4 && Math.min(...d) > 28 && SIDES[n].length === 3); }
+setEyes(false); ok('and back', clothsOf(0).join() === before); console.log(bad ? `${bad} BAD` : 'all well'); process.exit(bad ? 1 : 0);

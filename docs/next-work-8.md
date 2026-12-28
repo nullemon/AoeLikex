@@ -31,14 +31,14 @@ Mark a line `[x]` when it is in, and write the commit beside it.
 - [x] (rules; waits for the pictures) **B1 Javelin thrower**: cheap, food and wood, no gold; strong against archers, weak against everybody else.
 - [x] (rules; waits for the pictures) **B2 Battering ram** under a roof of hides: arrows hardly hurt it, men on foot do.
 - [x] **B3 Shortest distance**: stone throwers and cannon cannot hit what stands close to them. The computer must know it too. (three steps, in open matches; test `near.mjs`)
-- [ ] **B4 Higher ground**: from a hill an arrow hits a quarter harder, uphill a quarter weaker. Only where the picture shows the height.
+- [x] **B4 Higher ground**: from a hill an arrow hits a quarter harder, uphill a quarter weaker. Only where the picture shows the height. (`js/highground.js`, test `highground.mjs`; only at the foot of the big hills of Mewar, Narmada, Odisha and Tungabhadra, the only places where men stand beside a hill that is plainly painted. If D paints walkable slopes, `slopes()` there is the one place to widen)
 - [x] **B5 Cancelling an unfinished building** gives back the part that is not built yet. (test `giveup.mjs`)
 
 ### C. The screen
 - [x] **C1 Row of everything in training or study**, small pictures at the left edge; a click goes there. It can be hidden like the goals. (`js/works.js`, test `works.mjs`)
 - [x] **C2 Page "All buildings, soldiers and studies"** of the kingdom, from the menu, with what each is strong and weak against. (button "Your kingdom"; `js/almanac.js`, test `almanac.mjs`)
 - [x] **C3 Game speed** in the menu (slower, normal, faster) and remembered. (slower, normal, faster, very fast)
-- [ ] **C4 Colours for people who see red and green alike.**
+- [x] **C4 Colours for people who see red and green alike.** (button "Colours" in the menu; `js/eyes.js`, `docs/colours.md`, test `eyes.mjs`)
 - [x] **C5 A button says why it is dark** ("Needs the Kila Age", "Needs a barracks") everywhere, and the price that is missing is red.
 
 ### D. The land (WE DO THESE; the owner said yes to all five)

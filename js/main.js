@@ -40,6 +40,7 @@ import { desktop, full as program } from './desktop.js';
 import { freeze, thaw, warm, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
 import { howto } from './howto.js';
 import { allPage } from './almanac.js';
+import { EYES, setEyes } from './eyes.js';
 import { FirstSteps } from './firststeps.js';
 
 const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
@@ -70,7 +71,7 @@ const app = {
     const { seed, place, rules, own, map } = saved || this.play ? this.lot : this.again ? { seed: this.lot.seed, place: null, ...this.again } : this.deal(); this.again = null; // again: "Start again" on an own map, the same map and kingdoms
     if (saved) {
       const back = thaw(saved.text);
-      this.game = back.game; this.ai = back.ai; this.dress(...back.cloth);
+      this.game = back.game; this.ai = back.ai; this.dress(...(EYES.on ? [back.cloth[0]] : back.cloth)); // in clear colours the others wear what stays apart from it
       this.difficulty = this.game.difficulty; this.play = this.game.mission ? this.game.mission.id : null;
       if (!this.play) { this.startAge = this.game.began; if (LANDS.includes(this.game.map.area)) this.size = this.game.map.area; } // what "Start again" begins anew
     } else {
@@ -504,6 +505,8 @@ $('btn-restart').addEventListener('click', () => { app.autosave(); anew(); }); /
 const PACES = [[0.7, 'slower'], [1, 'normal'], [1.5, 'faster'], [2, 'very fast']], PACE = 'age-of-india-speed', pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
 try { const was = parseFloat(localStorage.getItem(PACE)); if (PACES.some((q) => q[0] === was)) app.speed = was; } catch (e) { /* storage unavailable */ } showPace(); // the speed chosen last holds for the next match too
 pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); try { localStorage.setItem(PACE, app.speed); } catch (e) { /* storage unavailable */ } });
+const eyes = $('btn-eyes'), showEyes = () => { eyes.firstChild.textContent = EYES.on ? 'Colours: clear' : 'Colours: normal'; };
+eyes.addEventListener('click', () => { setEyes(!EYES.on); showEyes(); app.dress(PLAYERS[0].cloth ?? app.cloth); app.renderer.bits.made.clear(); app.ui.dirty = true; if (app.single) app.single.draw(); }); showEyes(); // blue for green and orange for red, js/eyes.js
 const full = $('btn-full'), root = document.documentElement, showFull = () => { full.textContent = (program ? program.on() : document.fullscreenElement) ? 'Leave full screen' : 'Full screen'; };
 full.disabled = !program && !root.requestFullscreen; program?.heard(showFull); showFull(); full.addEventListener('click', () => { if (program) { program.turn(); return; } (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); }); document.addEventListener('fullscreenchange', showFull);
 try { app.large = localStorage.getItem('age-of-india-text') === 'large'; } catch (e) { /* storage unavailable */ }

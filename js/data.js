@@ -2,6 +2,7 @@
 // Four ages: Gram (village), Nagar (city), Kila (fort) and Shahi (royal).
 
 import { IMPROVEMENTS } from './improve.js';
+import { EYES, SIDES } from './eyes.js';
 
 export const TILE_W = 64;
 export const TILE_H = 32;
@@ -56,7 +57,7 @@ export const COLOURS = [
 ];
 // mine: number of the player's colour. The other side wears indigo, or vermilion against indigo and peacock; further sides whatever is not easily taken for one of these.
 const ALIKE = [[0, 7], [1, 6], [2, 7]];
-export const clothsOf = (mine) => { const out = [mine]; for (const c of [1, 0, 2, 3, 5, 4, 6, 7]) if (out.length < 4 && !out.includes(c) && !ALIKE.some((p) => p.includes(c) && p.some((q) => q !== c && out.includes(q)))) out.push(c); return out; };
+export const clothsOf = (mine) => { if (EYES.on && SIDES[mine]) return [mine, ...SIDES[mine]]; const out = [mine]; for (const c of [1, 0, 2, 3, 5, 4, 6, 7]) if (out.length < 4 && !out.includes(c) && !ALIKE.some((p) => p.includes(c) && p.some((q) => q !== c && out.includes(q)))) out.push(c); return out; };
 export function wear(...asked) { // the colours of the sides; those not given follow from the first
   const all = asked.filter((c, n) => COLOURS[c] && asked.indexOf(c) === n); for (const c of [...clothsOf(asked[0]), 4, 5, 6, 7]) if (all.length < 4 && !all.includes(c)) all.push(c);
   all.forEach((c, n) => { PLAYERS[n].cloth = c; PLAYERS[n].color = COLOURS[c].color; });

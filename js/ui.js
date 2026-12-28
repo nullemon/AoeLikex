@@ -17,6 +17,7 @@ import { LINES } from './regions.js';
 import { FORMS, formOf } from './orders.js';
 import { navigable } from './dock.js';
 import { Works } from './works.js';
+import { high, shoots } from './highground.js';
 
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
@@ -639,6 +640,7 @@ export class UI {
         if (!foe) html += beside ? `<div class="side nums"><div class="stat health"><span data-v="health"></span><span class="word"> health</span></div>${beside}</div>` : stat('health', digits + ' health');
         if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk && (!bld || g.bows(e)) ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : g.shortest(e) ? `${g.shortest(e)} to ${range(g.players[e.owner], d)}` : range(g.players[e.owner], d)) : '') + `</div>`;
         if (e.kind === 'unit') {
+          if (!g.mission && !d.caravan && e.owner === 0 && high(g.map, e.x, e.y)) html += stat('extra', shoots(d) ? 'On a hillside: hits harder' : 'On a hillside: safer');
           if (d.caravan) { if (e.owner === 0) html += stat('extra', !e.order ? 'Waits: send it to a market or a rest house' : e.order.load ? `Brings ${e.order.load} gold home` : `Has brought ${e.brought || 0} gold`); } else if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${resWord(e.carry.res)}`);
         } else if (!e.built) { const n = e.owner === 0 ? g.workers(e) : 0; html += stat('extra', n ? `Built in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}` : e.owner === 0 ? `${Math.floor(e.progress * 100)}% built. No worker.` : `Being built: ${Math.floor(e.progress * 100)}%`); }
         else if (e.owner === 0 && e.hp < e.maxHp && g.workers(e)) { const n = g.workers(e); html += stat('extra', `Mended in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}`); }
