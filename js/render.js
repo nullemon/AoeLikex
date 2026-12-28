@@ -959,9 +959,11 @@ export class Renderer {
   placeNames(ctx, names) {
     const took = names.map(([, x, y, rx, ry]) => [x - rx, y - ry, x + rx, y + ry]), hits = (a) => took.reduce((n, b, i) => n + (i < names.length ? 1 : 3) * (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1] ? 1 : 0), 0);
     ctx.save(); ctx.font = '600 11px "Bharat Text", sans-serif';
-    for (const [q, x, y, rx, ry] of names) { const w = ctx.measureText(q.name).width / 2 + 2; let best = null;
-      for (const [cx, cy] of [[x, y - ry - 7], [x, y + ry + 7], [x + rx + w + 1, y], [x - rx - w - 1, y], [x, y + ry + 21], [x, y - ry - 21], [x + rx + w, y + 14], [x - rx - w, y + 14], [x + rx + w, y - 14], [x - rx - w, y - 14], [x, y + ry + 35]]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < 8 || cy > this.mh - 8) continue; const n = hits([X - w, cy - 7, X + w, cy + 7]); if (!best || n < best[0]) best = [n, X, cy, w]; }
-      if (best && best[0] < 2) { this.word(ctx, q.name, best[1], best[2], 11, q.bad, 2, this.mw - 2); took.push([best[1] - best[3], best[2] - 7, best[1] + best[3], best[2] + 7]); } }
+    const said = []; for (const [q, x, y, rx, ry] of names) { if (said.some(([t, a, b]) => t === q.name && Math.hypot(a - x, b - y) < 48)) continue; // one word for rings of the same name that lie close together
+      const w = ctx.measureText(q.name).width / 2 + 2; let best = null;
+      // always right beside its ring: a word farther off is taken for the place itself
+      for (const [cx, cy] of [[x, y - ry - 7], [x, y + ry + 7], [x + rx + w + 1, y], [x - rx - w - 1, y], [x + rx + w, y + 14], [x - rx - w, y + 14], [x + rx + w, y - 14], [x - rx - w, y - 14]]) { const X = Math.max(2 + w, Math.min(this.mw - 2 - w, cx)); if (cy < 8 || cy > this.mh - 8) continue; const n = hits([X - w, cy - 7, X + w, cy + 7]); if (!best || n < best[0]) best = [n, X, cy, w]; }
+      if (best && best[0] < 2) { said.push([q.name, x, y]); this.word(ctx, q.name, best[1], best[2], 11, q.bad, 2, this.mw - 2); took.push([best[1] - best[3], best[2] - 7, best[1] + best[3], best[2] + 7]); } }
     ctx.restore();
   }
   // What the row of wall under the pointer would cost, beside its far end.

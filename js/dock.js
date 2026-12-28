@@ -30,7 +30,7 @@ if (!BUILD_MENU.includes('dock')) BUILD_MENU.splice(BUILD_MENU.indexOf('vidya'),
 const BROAD = {
   ganges: { Ganges: [10.5, 11, 11.5], Gandak: [8, 8.5, 9] }, narmada: { Narmada: [9, 9.5, 10] }, godavari: { Godavari: [9, 9.5, 10] }, odisha: { Rushikulya: [10.5, 11, 11.5] },
 };
-const MARK = 0x0b0a7000; // told apart from the narrower rivers by the stamp of the land, so that games saved before keep theirs
+export const MARK = 0x0b0a7000; // told apart from the narrower rivers by the stamp of the land, so that games saved before keep theirs
 export function broaden(land, key, area, saved) {
   const B = BROAD[key.replace('~', '')], stamp = (land.stamp ^ MARK) >>> 0; if (!B || !land.near || land.old || (saved && saved !== stamp)) return;
   land.stamp = stamp; const n = area < 175 ? 0 : area < 204 ? 1 : 2; land.broad = n + 1; for (const r of land.rivers) if (B[r.name]) r.width = Math.max(r.width, B[r.name][n]);

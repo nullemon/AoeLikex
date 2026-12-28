@@ -38,6 +38,7 @@ const LEASH = 4, ROAM = 10, STEP = 6; // steps a leader of the player goes from 
 export const WALK = 0.8; // everybody on land goes a little slower than the figures in js/data.js say (the owner's wish, 27 December: calmer steps); boats, carts and heavy engines as they were
 export const PLENTY = 600; // so much of a good in store: whoever finds no more of it takes other work by himself; with less the player is called, for he has to decide where it shall come from
 const BUSY = 5000; // so much is searched for ways in one step, counted in tiles (js/map.js work), before whoever is still to set out waits for the next one: a large troop sent off at once is spread over a few steps
+const AXES = 4; // at least so much every blow of a hand weapon takes from the main house of an enemy camp: 35 spearmen break the strongest in under two minutes, 20 in three. Swordsmen were quick enough before
 export class Game {
   static wide = 0.68; // men stand closer than when the reach of cannon balls and elephants (`splash`) was measured: the reach shrinks with it, so that a blow still meets as many of them
   static room = 0.72; // how far soldiers of one side stand apart, in parts of the sum of their `space` (js/data.js): shoulder to shoulder, as the owner wishes
@@ -1446,7 +1447,8 @@ export class Game {
     const cls = t.kind === 'building' ? 'building' : t.def.cls;
     const mult = ((def.bonus && def.bonus[cls]) || (!this.mission && def.open && def.open[cls]) || 1) * (t.def.frail && def.projectile ? t.def.frail : 1);
     const more = t.kind === 'unit' ? plate(this.players[t.owner], t.def) : 0; // js/vidya.js
-    const dmg = Math.max(1, def.atk * force(this.players[owner], def) * (t.kind === 'building' ? breach(this.players[owner], def) : 1) * mult * scale - (t.kind === 'building' ? armorOf(t.type, this.players[t.owner].age) : def.pierce ? Math.min((t.def.armor || 0) + more, Math.max(0, (t.def.armor || 0) + more - def.pierce)) : (t.def.armor || 0) + more));
+    const axes = this.mission && t.base && t.kind === 'building' && (this.task?.foe?.hall === t.id || this.task?.village?.free?.camps?.some((c) => c.hall === t.id)) && src && src.kind === 'unit' && !def.projectile ? AXES : 0; // the main house of an enemy camp: many battles have no elephants and no engines, and there the men break it with axes and fire
+    const dmg = Math.max(1, axes, def.atk * force(this.players[owner], def) * (t.kind === 'building' ? breach(this.players[owner], def) : 1) * mult * scale - (t.kind === 'building' ? armorOf(t.type, this.players[t.owner].age) : def.pierce ? Math.min((t.def.armor || 0) + more, Math.max(0, (t.def.armor || 0) + more - def.pierce)) : (t.def.armor || 0) + more));
     if (t.fled || t.def.sacred) return;
     if (!Number.isFinite(dmg)) return; // a thing without a weapon strikes nobody, and health always stays a number
     const held = this.mission && t.owner === 0 && t.def.hero && t.hp < t.maxHp * 0.45 ? 0.4 : 1; // round a wounded leader the men close up with their shields: there is time to bring him out

@@ -36,6 +36,7 @@ import { Tidings } from './tidings.js';
 import { Leaders } from './leader.js';
 import { rankOf } from './missions/kit.js';
 import { pausePanel, front } from './pause.js';
+import { desktop, full as program } from './desktop.js';
 import { freeze, thaw, warm, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
 import { howto } from './howto.js';
 import { FirstSteps } from './firststeps.js';
@@ -76,7 +77,7 @@ const app = {
       this.game = new Game({ seed, size: this.size, difficulty: this.difficulty, mission: this.play, age: this.play ? 1 : this.startAge, herds: this.life.herds, place: this.play ? null : place, rules: this.play ? null : rules, ownMap: (!this.play && (map || (own && this.single.maps.ownMap(own)))) || undefined }); if (!this.play) { try { if (place) localStorage.setItem('age-of-india-land', place); } catch (e) { /* storage unavailable */ } this.draw(); } // the next match, another land
       this.ai = this.play ? null : rivalsOf(this.game); // the enemy of a battle follows the battle's own plan
     }
-    const mission = this.game.mission; if (!mission) this.game.players.forEach((p, n) => { PLAYERS[n].name = p.realm; });
+    const mission = this.game.mission; this.game.players.forEach((p, n) => { PLAYERS[n].name = mission ? (mission.names || [])[n] || PLAYERS[n].name : p.realm; });
     this.savedAt = performance.now() - 52000; this.fromSave = !!saved; // the first save after eight seconds: what has to go for it is told while somebody is there to read it
     $('tasks').hidden = !mission;
     this.view.selected.clear();
@@ -157,7 +158,7 @@ const app = {
     if (x < 40 || x > R.vw - 40 || y < (R.padTop || 0) + 50 || y > R.vh - (R.padBottom || 0) - 20) R.centerOn(u.x, u.y); // who is in the picture already does not make it jump
   },
   apart(chief) { // said once in a battle, when the army is chosen and the main character is left out
-    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = (this.game.task.leaders?.find((l) => l.id === chief.id) || { name: chief.def.name }).name; this.ui.toast(this.game.mission.apart || `${who} does not go with the army, to stay out of danger. A click on the picture of ${who} gives you the leader alone.`, '', 9000); }
+    if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = (this.game.task.leaders?.find((l) => l.id === chief.id) || { name: chief.def.name }).name; this.ui.toast(this.game.mission.apart || `${who} does not go with the army, to stay out of danger. To order only ${who}, click the picture of ${who}.`, '', 9000); }
   },
   selectArmy() {
     const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
@@ -206,7 +207,7 @@ const app = {
   togglePause(short) { // short: the small panel that Enter opens (js/pause.js)
     if (!this.game || this.game.over || this.hold) return; // hold: the curtain is still down; when it rises it takes the menu away
     this.paused = !this.paused; if (this.paused) this.short = !!short;
-    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showSaves(false); this.stay();
+    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showSaves(false); this.showQuit?.(false); this.stay();
   },
   // Save and leave: the page is loaded anew only when the game lies safe. If it cannot be kept, the menu says why, and only a second press leaves it behind.
   leave() {
@@ -499,13 +500,13 @@ $('btn-restart').addEventListener('click', () => { app.autosave(); anew(); }); /
 // how fast the time runs, in open matches and battles alike
 const PACES = [[1, 'normal'], [1.5, 'fast'], [2, 'very fast']], pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
 pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); });
-const full = $('btn-full'), root = document.documentElement, showFull = () => { full.textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; };
-full.disabled = !root.requestFullscreen; full.addEventListener('click', () => { (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); }); document.addEventListener('fullscreenchange', showFull);
+const full = $('btn-full'), root = document.documentElement, showFull = () => { full.textContent = (program ? program.on() : document.fullscreenElement) ? 'Leave full screen' : 'Full screen'; };
+full.disabled = !program && !root.requestFullscreen; program?.heard(showFull); showFull(); full.addEventListener('click', () => { if (program) { program.turn(); return; } (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {}); }); document.addEventListener('fullscreenchange', showFull);
 try { app.large = localStorage.getItem('age-of-india-text') === 'large'; } catch (e) { /* storage unavailable */ }
 const letters = $('btn-text'), showText = () => { letters.textContent = app.large ? 'Text: large' : 'Text: normal'; };
 letters.addEventListener('click', () => { app.large = !app.large; try { localStorage.setItem('age-of-india-text', app.large ? 'large' : 'normal'); } catch (e) { /* storage unavailable */ } showText(); app.fit(); app.renderer.resize(); });
 showText(); app.fit();
-pausePanel(app); app.how = howto(); app.stay();
+pausePanel(app); desktop(app); app.how = howto(); app.stay();
 $('btn-keys').addEventListener('click', () => app.showKeys(true)); $('btn-keys-back').addEventListener('click', () => app.showKeys(false));
 $('btn-resume').addEventListener('click', () => app.togglePause());
 const mute = $('btn-mute');

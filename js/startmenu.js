@@ -4,6 +4,7 @@
 // The opening film (js/intro.js) calls these two when there is one; without it the screen begins by itself. The panel itself, #battles, .order and #help, is the one in index.html, not touched here.
 import { StartView } from './startview.js';
 import { stamped } from './fresh.js';
+import { quitBoard } from './desktop.js';
 import { CAMPAIGNS, winsOf, find, following, won } from './campaigns.js';
 const $ = (id) => document.getElementById(id), host = $('screen-start');
 
@@ -36,7 +37,7 @@ board('maker', 'Build a Map', (b) => { close(); b.disabled = true; title.ready()
 board('help', 'How to Play', (b) => show(b, 'help')); board('sound', 'Sound', () => sounds(true));
 // what is seen of the great piece on a wide screen (css/start.css, tools/pack_menu.py): the shields hang behind their name boards, each a layer of its own that swings a little
 for (const k of ['open', 'legends']) { const name = document.createElement('span'), [shade, shield] = ['shade', 'shield'].map((q) => { const i = document.createElement('i'); i.className = q; return i; }); name.textContent = boards[k].textContent; boards[k].replaceChildren(shade, shield, name); }
-board('intro', 'Intro', () => { close(); title.ready().then(() => globalThis.app.intro.play()); }); board('credits', 'Credits', () => { close(); globalThis.app.credits.play(); });
+board('intro', 'Intro', () => { close(); title.ready().then(() => globalThis.app.intro.play()); }); board('credits', 'Credits', () => { close(); globalThis.app.credits.play(); }); quitBoard(board, boards, menu);
 for (const k of ['open', 'legends', 'help']) boards[k].setAttribute('aria-expanded', 'false');
 shut.onclick = close; host.addEventListener('click', (e) => { if (e.target === host) close(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && from && !host.hidden && $('screen-menu').hidden) close(); });
@@ -49,7 +50,7 @@ $('btn-sound-back').addEventListener('click', () => { if (!globalThis.app?.game)
 const hang = () => { // which boards hang there: only those that lead somewhere
   const b = $('btn-continue'), text = b.querySelector('small')?.textContent || (/^Continue: (.*) played$/.exec(b.textContent) || [])[1] || '', small = document.createElement('small'); small.textContent = text;
   boards.on.hidden = b.hidden || b.disabled; boards.on.replaceChildren('Continue', ...(text ? [small] : [])); boards.on.title = text; boards.on.classList.toggle('two', !!text); boards.on.classList.toggle('long', text.length > 26);
-  boards.load.hidden = b.hidden || (b.disabled && !b.title); /* only old games: the list says why none opens */ boards.intro.hidden = !globalThis.app?.intro; boards.credits.hidden = !globalThis.app?.credits; menu.dataset.count = Object.values(boards).filter((q) => !q.hidden && q !== boards.load && q !== boards.sound).length; menu.toggleAttribute('data-few', boards.intro.hidden && boards.credits.hidden);
+  boards.load.hidden = b.hidden || (b.disabled && !b.title); /* only old games: the list says why none opens */ boards.intro.hidden = !globalThis.app?.intro; boards.credits.hidden = !globalThis.app?.credits; menu.dataset.count = Object.values(boards).filter((q) => !q.hidden && q !== boards.load && q !== boards.sound && q !== boards.quit).length; menu.toggleAttribute('data-few', boards.intro.hidden && boards.credits.hidden);
 };
 new MutationObserver(hang).observe($('btn-continue'), { attributes: true, childList: true, characterData: true, subtree: true }); hang();
 new MutationObserver(() => { if (!host.hidden) { if (on) view.begin(); } else if (globalThis.app?.game) view.stop(); }).observe(host, { attributes: true, attributeFilter: ['hidden'] }); // a match has begun: the film is given back

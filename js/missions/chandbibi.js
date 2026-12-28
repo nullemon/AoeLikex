@@ -24,6 +24,7 @@ const MURAD = spot(92, 54), FUSE = 128, NIGHT = 500, HEARS = 4, EMPTY = 14, NEED
 const REST = { easy: 1.15, standard: 1.25, hard: 1.2 }; // how much more time lies between two storms
 const BREAKS = { easy: 34, standard: 30, hard: 26 }; // so many seconds may too many of them stand inside before the fort is lost
 const STORM = { easy: 0.8, standard: 0.8, hard: 0.85 }; // how many come in a storm
+const HANDS = 6; // so many work on the wall at once
 const PACE = { easy: 22, standard: 29, hard: 30 }; // seconds until there is stone and clay for the next piece
 const WAVES = [{ t: 16, swordsman: 9, spearman: 5 }, { t: 52, swordsman: 8, archer: 7 }, { t: 92, spearman: 10, matchlockman: 6, swordsman: 5 }, { t: 134, swordsman: 13, archer: 7 }, { t: 178, spearman: 9, swordsman: 9, matchlockman: 6 }, { t: 222, swordsman: 15, spearman: 8, archer: 7 }, { t: 262, swordsman: 12, spearman: 8 }, { t: 312, swordsman: 11, spearman: 7, archer: 5 }];
 const blow = (g, x, y) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); if (b && b.type === 'wall') g.kill(b); for (const u of soldiers(g, 0)) if (far(u, spot(x + 0.5, y + 0.5)) < 1.8) u.hp = Math.max(1, u.hp - 30); };
@@ -90,7 +91,12 @@ export const ahmednagar = {
         if (crowd > 1) { if (g.time > (T.told || 0)) { T.told = g.time + 25; say(g, 'Make room for the masons. They need stones and clay.', true); } } else { const b = g.addBuilding('wall', 0, O + c[0], O + c[1], false); if (b) { g.stepAside([b]); T.next = g.time + PACE[g.difficulty]; begun.push(b); } }
       }
     }
-    for (const u of masons) if (begun.length && (!u.order || (u.order.t === 'build' && !begun.some((b) => b.id === u.order.id)))) { const b = begun.reduce((m, e) => (far(e, u) < far(m, u) ? e : m)); if (far(u, b) < 16) g.cmdBuild([u], b); }
+    // In the village the villagers are at the trees and in the mine, and the wall would wait for ever: the six nearest come by themselves and go back to their work afterwards. Whoever has been sent somewhere else is left alone.
+    if (begun.length) {
+      const on = (u) => u.order && u.order.t === 'build' && begun.some((b) => b.id === u.order.id), hands = masons.filter((u) => !u.housed && !u.fled && !on(u) && (!u.order || ['gather', 'return'].includes(u.order.t) || (u.order.t === 'build' && T.cells.some((c) => far(u, spot(c[0] + 0.5, c[1] + 0.5)) < 4)))).sort((a, b) => far(a, begun[0]) - far(b, begun[0]));
+      for (const u of hands.slice(0, Math.max(0, HANDS - masons.filter(on).length))) g.cmdBuild([u], begun.reduce((m, e) => (far(e, u) < far(m, u) ? e : m)));
+      if (!masons.length && g.time > (T.none || 0)) { T.none = g.time + 40; say(g, 'Nobody is left to build the wall. Train villagers in the Royal Hall.', true); }
+    }
     if (!T.high && T.up >= T.cells.length - 2 && T.wave >= WAVES.length - 1) { T.high = 1; say(g, 'It is getting light. The wall is as high as a man!'); }
 
     // they come over the ditch where it has been filled
