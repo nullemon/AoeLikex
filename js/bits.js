@@ -9,6 +9,7 @@ import { freshJson, freshImage, stamped, later, owe } from './fresh.js';
 import { patrolOf } from './orders.js';
 import { yardTile, facing } from './dock.js';
 import { EYES, FILL, seen } from './eyes.js';
+import { clad } from './cloths.js';
 
 const HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2, STEP = 1 / 30, BASE = 'assets/sprites/';
 const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, tracks: 220, shakes: 6 }; // so that big battles stay smooth
@@ -594,11 +595,11 @@ const p = (k + go) / n; this.R.blit(ctx, this.cell('marigold', 0), x0 + (x1 - x0
   washed(type, ok, look) {
     const key = 'ghost' + type + ok + look + this.sprites.ages[0]; let f = this.made.get(key);
     if (!f) {
-      f = this.sprites.building(type, 0, look);
+      f = clad(this.sprites, type, 0, look); const { late } = f;
       const c = document.createElement('canvas'), x = c.getContext('2d');
       c.width = f.sw; c.height = f.sh; x.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, 0, 0, f.sw, f.sh);
       x.globalCompositeOperation = 'source-atop'; x.fillStyle = EYES.on ? (ok ? 'rgba(60,170,255,0.34)' : 'rgba(255,120,0,0.5)') : ok ? 'rgba(90,235,80,0.24)' : 'rgba(235,40,25,0.42)'; x.fillRect(0, 0, f.sw, f.sh);
-      this.made.set(key, f = { ...f, img: c, sx: 0, sy: 0 });
+      f = { ...f, img: c, sx: 0, sy: 0 }; if (!late) this.made.set(key, f); // (its cloth is still on its way: made anew until it is there)
     }
     return f;
   }

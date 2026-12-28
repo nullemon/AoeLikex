@@ -35,7 +35,10 @@ Awnings, hangings and banners of a building can be drawn as a layer of their own
 
 Nothing in the code has to be changed. The layers are fetched together with the houses, before a match. If one cannot be had, the match begins all the same and the building stands without it.
 
+## Where else it is seen
+
+The same layer hangs, without any further file, on the pictures of the buttons, in the book of buildings, on the house under the pointer while one chooses a place, and in the map builder (`clad` in `js/cloths.js`).
+
 ## What the layer does not do yet
 
-- The small pictures on the buttons, the book of buildings and the see-through house under the pointer while one chooses a place show the building without its cloth.
 - The cloth hangs still. It does not move in the wind.
