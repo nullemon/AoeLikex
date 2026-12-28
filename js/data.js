@@ -1566,7 +1566,7 @@ export const BUILDINGS = {
   gate_x: {
     name: 'City Gate', names: { 1: 'Bamboo Gate', 3: 'Granite Gate', 4: 'Red Fort Gate' }, age: 2, was: 1, size: 4, w: 4, h: 1, door: [1, 2], hp: 900, sturdy: { 1: 0.6, 2: 1.25, 3: 1.9, 4: 2.5 },
     cost: { wood: 50, stone: 60 }, costs: { 1: { wood: 60 }, 3: { wood: 40, stone: 100 }, 4: { wood: 40, stone: 130 } }, time: 30, los: 3, armor: 4, armors: { 1: 2 }, passive: true,
-    brief: 'Opens for your people. Enemies must break it.',
+    brief: 'Opens for your people. Enemies must break it. You can keep it shut.',
     desc: 'Opens for your own people. Enemies must break it. You can put it into a wall.',
   },
   // only in battles: a fire to call for help. lit is set on it by the battle, and nobody can break it

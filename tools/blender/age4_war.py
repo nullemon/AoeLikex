@@ -159,17 +159,6 @@ def niche(S, cx, cy, r, ang, z, w=.11, h=.40, cols=MARB, dark=True):
     prism(S, p, out, -.04, .022, cols); prism(S, p, [(u * .66, .035 + v * .86) for u, v in out], -.03, .030, ['#2a1510'] if dark else RED)
 
 
-def spiked_leaf(J, w, h, s):
-    """Leaf of heavy planks plated with iron, set with rows of long spikes at the height of an elephant's brow."""
-    n = 5; wm = lambda k: mat(WOODD[k % 3], .75, noise=.3, scale=12, grain=(3, 3, .5)); steel = mat('#c9ccd2', .35, .55)
-    for k in range(n): box(w / n * .95, .08, h - .02 * (k % 2), ((k + .5) * w / n, 0, h / 2), wm(k), J)
-    for f in (-1, 1):
-        for z in (.10, h * .34, h * .60, h * .86): box(w * .98, .02, .07, (w / 2, f * .048, z), IRON(), J)
-        for i, z in enumerate((h * .22, h * .47, h * .73)):
-            for k in range(4): x = (k + .5 + .25 * (i % 2) - .12) * w / 4; ball(.040, IRON(), J, (x, f * .045, z), (1, .5, 1), seg=8); rod((x, f * .045, z), (x, f * .20, z + .01), .024, steel, J, r2=.003, seg=7)
-    ball(.05, GOLD(), J, (w - .10, -.07, h * .40), seg=8); ball(.05, GOLD(), J, (w - .10, .07, h * .40), seg=8)
-
-
 def gate4(open_):
     """Fort gate: two half-round towers under domed kiosks, a tall pointed arch framed in marble between them, doors set with spikes against elephants."""
     S = Stone(); E = E4; T, TW = 1.92 + E, 1.74 + E; cy = -.06; r = lambda z: .47 - .035 * min(1, z / .5) ** .7 - .012 * z
@@ -196,11 +185,11 @@ def gate4(open_):
     S.wall(0, .08, .80, .20, z, z + .34, RED, .12, .26, 'SEWN')
     T4.chhajja(S, 0, .08, .80, .20, z + .38, .12, .05, br=0); S.add(0, .08, z + .38, 1.60, .40, .07, DEEP)
     for u, a, b in ((-.54, .15, .20), (0, .18, .25), (.54, .15, .20)): T4.chhatri(S, u, .08, z + .41, a, .32 + .08 * (u == 0), b, n=4, pr=.024, base=False)
-    for s in (-1, 1): H.cloth(s * 1.5, cy - .53, 1.36 + E, .32, .92, tail=.18); leaf(s, open_)
+    for s in (-1, 1): H.cloth(s * 1.5, cy - .53, 1.36 + E, .32, .92, tail=.18)
+    W.passage(S, .875, -.17, .34, 1.02 + E, RED, .16)
+    W.lift(.84, 1.54 + E, W.spike_lift(WOODD, IRON(), mat('#c9ccd2', .35, .55)), open_, -.04)
     S.done()
 
-
-def leaf(s, open_): return W.leaf(.84, 1.50 + E4, spiked_leaf, open_, s, -.02, .84)
 
 
 # ------------------------------------------------------------------ things that tell the trade

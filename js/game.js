@@ -15,7 +15,7 @@ import { settle as villageOf } from './missions/village.js';
 import { doors, wayOut, fallen, lone } from './missions/chief.js';
 import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
-import { region, waysOf } from './regions.js'; import { Trodden } from './tallgrass.js'; import { PART, STORES } from './single.js';
+import { region, waysOf } from './regions.js'; import { Trodden } from './tallgrass.js'; import { lock } from './liftgate.js'; import { PART, STORES } from './single.js';
 import { ownLand, settle as settleOwn } from './ownmap.js';
 import { level, ease, inSight, outfit, homestead, unveil } from './levels.js';
 import { tally, joined, trained, aged, traded, raised, gone, count } from './tally.js';
@@ -61,6 +61,7 @@ export class Game {
     this.projectiles = [];
     this.corpses = [];
     this.ruins = []; // what is left of destroyed buildings
+    this.yards = []; // where they stood: the bare earth, the paving and the path stay, and the tall grass there lies flat
     this.events = []; // consumed by UI / audio each frame
     this.time = 0;
     this.over = null;
@@ -162,7 +163,7 @@ export class Game {
       if (e.def.walkable) { map.setOcc(x, y, 1, e.id, on); continue; }
       if (e.ajar && e.def.door.includes(i + j)) { map.setOcc(x, y, 1, e.id, on); continue; } // the gate of a fort that has given itself up stands open to everybody (js/missions/goon.js)
       map.setBlock(x, y, 1, e.id, on);
-      if (e.kind === 'building' && map.inside(x, y)) map.side[map.idx(x, y)] = on ? e.owner + 1 + (e.lane || (e.built && e.def.door && e.def.door.includes(i + j)) ? 8 : 0) : 0; // lane: a barrier of felled trees, over which its own side climbs
+      if (e.kind === 'building' && map.inside(x, y)) map.side[map.idx(x, y)] = on ? e.owner + 1 + (e.lane || (e.built && !e.locked && e.def.door && e.def.door.includes(i + j)) ? 8 : 0) : 0; // lane: a barrier of felled trees, over which its own side climbs
     }
   }
   // The Royal Hall of a battle or of the start is given by the corner of the hall itself, as before it had a court: the court is laid out round it
@@ -616,6 +617,7 @@ export class Game {
     if (part) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * part * dt);
   }
   // Pursue (as everybody does from the start) or hold ground: strike what comes within reach, never run after it. An order to attack somebody is obeyed all the same.
+  cmdLock(gates, on) { let n = 0; for (const e of gates) if (e.kind === 'building' && e.def.door && lock(this, e, on)) n++; return n; } // js/liftgate.js
   cmdStance(units, firm) { for (const u of units) if (u.type !== 'villager') { if (firm) { u.firm = 1; u.holds = 1; } else { delete u.firm; delete u.holds; } } }
   // In a battle the player's archers who were told to hold their ground take the few steps they need to shoot back, at most STEP from their place, and then come back to it: one step behind the spears they would only watch.
   steps(u) { return !!u.holds && u.firm && !!u.def.projectile && !u.machine && u.def.cls === 'archer' && !!u.stay && this.tied(u); }
@@ -1522,7 +1524,8 @@ export class Game {
       this.corpses.push({ type: e.type, id: e.id, owner: e.owner, x: e.x, y: e.y, dir: e.dir, t: 0 }); if (e.def.boat) founder(this, e, this.corpses[this.corpses.length - 1]);
       this.events.push({ type: 'death', what: e.type, sent: !!e.sent, by, x: e.x, y: e.y, owner: e.owner, cls: e.def.cls, dir: e.dir, drawn: e.def.cls === 'gun' && !e.def.lob && !e.def.front && e.anim === 'walk', wreck: !this.mission && e.def.cls === 'gun' && (e.def.lob || e.def.front) });
     } else if (e.kind === 'building') {
-      this.stand(e, false); if (e.guests) this.cmdOut(e);
+      this.stand(e, false); if (e.guests) this.cmdOut(e); this.trod.flat(e, this.time);
+      if (e.built && !e.def.walkable && !e.def.passive && (e.owner === 0 || e.seen)) this.yards.push({ id: e.id, x: e.x, y: e.y, tx: e.tx, ty: e.ty, w: e.w, h: e.h, size: e.size, type: e.type, owner: e.owner, built: true, pitched: e.pitched, age: this.players[e.owner]?.age || 1 });
       for (let n = e.queue.length - 1; n >= 0; n--) this.cmdCancel(e, n);
       if (e.studies) dropAll(this, e); // what was being studied stops; the cost comes back like that of a queue
       this.recomputePopCap(e.owner); if (e.type === 'town' && e.built) this.hallFell(e.owner);

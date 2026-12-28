@@ -252,6 +252,7 @@ export class UI {
       if (b && b.kind === 'building') g.cmdCancel(b, +arg);
     } else if (act === 'roam') { const men = inp.ownUnits(); roam(g, men, !roams(men)); app.audio.play('order'); app.view.mode = null; }
     else if (act === 'stop') { roam(g, inp.ownUnits(), false); g.cmdStop(inp.ownUnits()); app.view.mode = null; }
+    else if (act === 'lock') { if (g.cmdLock(sel.filter((e) => e.owner === 0), !!+arg)) app.audio.play(+arg ? 'gate_close' : 'click'); this.dirty = true; }
     else if (act === 'stance') { g.cmdStance(inp.ownUnits(), !+arg); app.audio.play('click'); }
     else if (act === 'inside') { const men = inp.ownUnits().filter((u) => g.walksIn(u)); if (g.cmdEnter(men)) app.audio.play('order'); else { this.toast('No more room inside'); app.audio.play('error'); } }
     else if (act === 'out') { this.called = performance.now(); /* Demolish comes where this button was */ for (const b of sel) if (b.owner === 0 && b.guests) g.cmdOut(b); if (sel[0].type === 'town') g.allClear(0); app.audio.play('click'); }
@@ -565,6 +566,7 @@ export class UI {
         btns.push(`<div class="deal purse"><img src="${kept('assets/ui/i_pana.png')}" alt="">Panas<b data-v="purse"></b></div>`);
         hint = `Sell goods for panas, silver coins, and buy other goods with them. The dealers keep ${feeOf(p)} in a hundred.`;
       }
+      if (first.built && first.def.door && !first.ajar) { const on = first.locked; btn('lock', on ? '0' : '1', ico(on ? 'gateopen' : 'gateshut'), on ? 'Open gate' : 'Close gate', on ? 'The gate opens again for your own people' : 'The gate stays shut: nobody goes in or out, not even your own people', 'plate' + (on ? ' on' : '')); }
       if (!(first.def.sacred && first.built)) btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');
     }
     if (!first && !v.placing) { // nothing selected: the people at a glance, each a way to call them
@@ -629,14 +631,14 @@ export class UI {
         else if (e.owner === 0 && e.hp < e.maxHp && g.workers(e)) { const n = g.workers(e); html += stat('extra', `Mended in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}`); }
         else if ((d.sacred || d.door) && d.brief) ; // its description says it
         else if (d.sacred) html += stat('extra', 'Keep enemies away. It cannot be harmed.');
-        else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your people' : 'Break it to get in');
+        else if (d.door) html += stat('extra', e.owner === 0 ? (e.locked ? 'Kept shut' : 'Opens for your people') : 'Break it to get in');
         else if (foe) ; // his stores are his own business: room for the description
         else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left`);
         else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
         else if (d.pop && (e.type !== 'town' || !g.mission)) html += stat('extra', `Room for ${g.houses(e)} people`);
       }
       const shut = d.door && e.owner > 0 ? 'Break it to get in.' : ''; // an enemy's gate opens for nobody of ours
-      if (d.desc && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc" title="${esc(shut || d.desc)}">${esc(shut || d.brief || d.desc)}</p>`;
+      if (d.desc && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc" title="${esc(shut || d.desc)}">${esc(shut || (e.locked ? 'Kept shut. Nobody goes in or out until you open it.' : d.brief) || d.desc)}</p>`;
       html += `</div></div>`;
     }
     this.setHtml(this.el.info, html, now); this.fitNames(this.el.info);

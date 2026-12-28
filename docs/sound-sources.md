@@ -116,8 +116,8 @@ Each is put together from the recordings named: cut, slowed or sped up, filtered
 | `alarm` | our people are attacked: one long call of a conch that begins low, leaps up an octave and swells (the owner's choice; it must not be changed). Made by `tools/sound/conch.py`; the delivered takes 1, 2, 3 (war drums and horn) are not used | 1 (own) | none: calculated |
 | `tutari` | the trumpets of Sixty Men at Panhala: four calls of a long curved brass horn, dry and far away in the night. Made by `tools/sound/tutari.py` | 1, 2, 3, 4 (own) | none: calculated from sums of overtones |
 | `coins` | a few coins fall | 1, 2, 3 | 386226, 389692 (made anew on 28 December 2026; calculated: every coin (disc with split tones) and its jumps) |
-| `gate_open` | heavy wooden gate swings open | 1, 2, 3 | 340583, 346694, 365134, 373915, 373919, 386222, 386224, 386226, 406271, 406275, 408763, 411743 (made anew on 28 December 2026; calculated: hinge that sticks and slips, latch, archway) |
-| `gate_close` | gate swings shut and strikes the frame | 1, 2, 3 | 340583, 346694, 365134, 373915, 373919, 386222, 386224, 386226, 406271, 406275, 408763, 411743 (made anew on 28 December 2026; calculated: hinge that sticks and slips, iron bar, archway) |
+| `gate_open` | the gate is drawn up on its chain | 1, 2, 3 | 340583, 346694, 365134, 373915, 373919, 386222, 386224, 386226, 406271, 406275, 408763, 411743 (made anew on 28 December 2026; calculated: chain over a beam, jolt, archway) |
+| `gate_close` | the gate drops and strikes the ground | 1, 2, 3 | 340583, 346694, 365134, 373915, 373919, 386222, 386224, 386226, 406271, 406275, 408763, 411743 (made anew on 28 December 2026; calculated: chain over a beam, iron bar, thump, archway) |
 | `wind` | wind over open land | 2, 3 | 393004, 420321, 420322, 69509 |
 | `river` | river close by | 1, 3 | 395417, 411844, 412748, 420482 |
 | `crickets` | crickets in the evening | 1, 2 | 164482, 164485, 248103, 268958, 395222 |
