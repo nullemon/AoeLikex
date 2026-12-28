@@ -16,6 +16,11 @@ def fire_at(k):
     n = len(FIRE); k = k + 6
     if k < n - 1: a = int(max(k, 0)); f = k - a if k > 0 else 0; return FIRE[a] * (1 - f) + FIRE[min(a + 1, n - 1)] * f
     m = n - 130; q = (k - (n - 1)) % 110; g = min(1, q / 30); a = 130 + int(q) + (n - 130 - 110) - 1; return FIRE[min(a, n - 1)] * g + FIRE[min(n - 1, a + 0) if g >= 1 else n - 1 - int(30 * (1 - g)) * 0] * (1 - g)
+def burning(k):
+    """A lamp that burns on and on: the end of the round is laid softly over its beginning."""
+    k = k % 140; a = int(k); f = k - a; at = lambda q: FIRE[min(int(q), len(FIRE) - 2)] * (1 - f) + FIRE[min(int(q) + 1, len(FIRE) - 1)] * f; o = at(168 + a)
+    if a >= 110: g = (k - 110) / 30; o = o * (1 - g) + at(168 + a - 140) * g
+    return o
 def col_fire(v): v = np.maximum(v, 0)[..., None]; return v ** 1.15 * np.array([3.9, 1.12, .12]) + v ** 2.6 * np.array([3.6, 2.1, .62])
 NOISE = None
 def tile():
@@ -32,7 +37,8 @@ def disk(I, r):
     if r < .6: return I
     n = int(math.ceil(r)) + 1; y, x = np.mgrid[-n:n + 1, -n:n + 1]; K = np.clip(r + .5 - np.hypot(x, y), 0, 1) * (1 + .35 * np.clip(np.hypot(x, y) / r, 0, 1) ** 4); K /= K.sum(); h, w = I.shape[:2]; s = (next_fast_len(h + 2 * n), next_fast_len(w + 2 * n)); KF = rfft2(K, s); return np.maximum(np.stack([irfft2(rfft2(I[..., c], s) * KF, s)[n:n + h, n:n + w] for c in range(3)], -1), 0)
 _g = np.random.RandomState(9); STAR = _g.normal(size=(5200, 3)); STAR /= np.linalg.norm(STAR, axis=1)[:, None]; STAR = STAR[(STAR[:, 2] > .02) & (STAR[:, 0] > .3)]; SB = np.minimum(_g.pareto(1.5, len(STAR)) * .16 + .05, 2.2); SC = _g.uniform(0, 1, len(STAR))
-_h = np.nonzero(Lp[:, 6] == 3)[0]; PLUME = [(Lp[i, :3], Lp[i, 5], 1.) for i in _h] + [(Lp[i, :3], Lp[i, 5], .8) for i in np.nonzero(Lp[:, 6] == 1)[0][::16]]
+_h = np.nonzero(Lp[:, 6] == 3)[0]; _r = np.random.RandomState(23); PLUME = []      # few smokes, every one its own: height, breadth, thickness, colour, speed, how it curls
+for _i in list(_h[::6]) + list(np.nonzero(Lp[:, 6] == 1)[0][[20, 95, 160]]): PLUME.append((Lp[_i, :3], Lp[_i, 5], dict(tall=_r.uniform(16, 52), wide=_r.uniform(.16, .40), much=_r.uniform(.10, .30), lean=_r.uniform(.7, 1.7), curl=_r.uniform(.2, .9), wave=_r.uniform(2.6, 7.), speed=_r.uniform(.6, 1.5), fade=_r.uniform(.30, .60), col=np.array([.017, .022, .036]) * _r.uniform(.7, 1.5) * np.array([_r.uniform(.8, 1.5), 1., _r.uniform(.7, 1.15)]), seed=_r.uniform(0, 900))))
 def filmic(x): x = np.maximum(x, 0); l = x @ np.array([.27, .60, .13]); x = x * .86 + l[..., None] * .14; return np.clip((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0, 1) ** (1 / 2.2)
 def picture(src, f):
     I = OpenEXR.File(os.path.join(src, '%04d.exr' % f)).channels()['RGBA'].pixels.astype(F32); D = np.load(os.path.join(src, '%04d.npy' % f)).astype(F32); al0 = I[..., 3]; D = np.where((al0 < .995) & (al0 > .02), minimum_filter(D, 3), D); h, w = D.shape; t = f / FPS_; S = w / 960.; M, dist = eye(t); eyeP = M[:3, 3]; Ri = M[:3, :3].T; fp = LENS / 36. * w; up = e5(t, 1.0, 3.6); rgb, al = np.nan_to_num(I[..., :3]), np.clip(I[..., 3:], 0, 1)
@@ -47,7 +53,7 @@ def picture(src, f):
         i, j = int(y - .5), int(x - .5); a, b_ = y - .5 - i, x - .5 - j; q = b * min(1, z * 7) * (.8 + .2 * math.sin(9 * t + 40 * c)) * np.array([.75 + .3 * c, .85, 1.1 - .25 * c]) * .55 * S ** 1.2
         for di, dj, k_ in ((0, 0, (1 - a) * (1 - b_)), (0, 1, (1 - a) * b_), (1, 0, a * (1 - b_)), (1, 1, a * b_)): SL[i + di, j + dj] += q * k_
     sky = sky + SL * (1 - .8 * cl[..., None]) * up
-    md = V3(math.cos(R(26.5)) * math.cos(R(12.4)), math.sin(R(26.5)) * math.cos(R(12.4)), math.sin(R(12.4))); c = proj(eyeP + md * 1e4)
+    md = V3(math.cos(R(26.5)) * math.cos(R(14.6)), math.sin(R(26.5)) * math.cos(R(14.6)), math.sin(R(14.6))); c = proj(eyeP + md * 1e4)
     if c[2] > 0:
         rm = 14.5 * S / 2; X_, Y_ = (xx + .5 - c[0]) / rm, (yy + .5 - c[1]) / rm; lx, ly = math.cos(R(52)), math.sin(R(52)); al_, ac_ = X_ * lx + Y_ * ly, -X_ * ly + Y_ * lx; rr_ = np.hypot(X_, Y_); edge_ = .9 / rm; inside = np.clip((1 - rr_) / edge_ + .5, 0, 1); term = np.sqrt(np.clip(1 - ac_ ** 2, 0, 1)) * .74; cres = inside * np.clip((al_ - term) / edge_ / 1.4 + .5, 0, 1); veil = (1 - .55 * cl); mo = (cres * 1.5 + inside * .004) * veil + .040 * np.exp(-rr_ / 2.6) + .016 * np.exp(-rr_ / 9.) * (.6 + .9 * cl); sky = sky + mo[..., None] * np.array([.98, .95, .86]) * up
     # the flames of the lamps
@@ -59,7 +65,7 @@ def picture(src, f):
         if not (-60 * S < q[0] < w + 60 * S and -60 * S < q[1] < h + 60 * S): continue
         hi = size * 1.05 * (1 + 1.1 * math.exp(-((u - .16) / .12) ** 2)) * min(1, u / .10); px = hi * fp / q[2]; ix, iy = int(np.clip(q[0], 0, w - 1)), int(np.clip(q[1] - px * .4, 0, h - 1)); dn = D[max(iy - 1, 0):iy + 2, max(ix - 1, 0):ix + 2]
         if not (dn > q[2] - 1.2 - .004 * q[2]).any(): continue
-        ctr = [proj(np.array([x, y, z]), m) for m in B]; k = (i * 37 + (t - T) * 72) % 150 + 140; img = FIRE[int(k)].T[::-1] / 9.; flick = 1 + .16 * math.sin(33 * t + i) + .10 * math.sin(57 * t + 2.2 * i)
+        ctr = [proj(np.array([x, y, z]), m) for m in B]; img = burning(i * 37 + (t - T) * 72).T[::-1] / 9.; img = img[:, ::-1] if i % 2 else img; flick = 1 + .07 * math.sin(10 * t + i) + .04 * math.sin(17 * t + 2.2 * i)
         if px < 5.: # few points: a soft drop of the right brightness
             sx, sy = max(px * .13, .50), max(px * .27, .72); en = 5.2 * (px * .17) * (px * .36) / (sx * sy) * flick * min(1, u / .1) * (.7 + .45 * power); en = max(en, .50 * min(1, u / .1) * flick); lean = .5 * sx * math.sin(5.1 * t + i * 2.4)
             for c in ctr:
@@ -97,11 +103,12 @@ def picture(src, f):
     for q, T, big in PLUME:
         u = t - T
         if u <= 0: continue
-        c = proj(q); tall = (44 if big == 1 else 30) * (1 + .4 * math.sin(q[0] * 9.7)) * fp / c[2]; wd = tall * .30; rise = min(1, .35 + u / 2.2)
-        x0, x1, y0, y1 = max(int(c[0] - wd * 3.2), 0), min(int(c[0] + wd * 3.2), w), max(int(c[1] - tall), 0), min(int(c[1]), h)
+        c = proj(q); tall = big['tall'] * fp / c[2]; wd = tall * big['wide']; tt_ = t * big['speed']; rise = min(1, .35 + u / 2.2)
+        x0, x1, y0, y1 = max(int(c[0] - wd * 3.2), 0), min(int(c[0] + wd * 3.2 + tall * .6), w), max(int(c[1] - tall), 0), min(int(c[1]), h)
         if x1 - x0 < 2 or y1 - y0 < 2: continue
-        v = (c[1] - yy[y0:y1, x0:x1]) / tall; sd = q[0] * 3.7 + q[1]; cx = c[0] + wd * ((.9 + .7 * math.sin(q[1] * 7.3)) * v ** 1.6 + .5 * np.sin(5 * v - 1.1 * t + sd) * v); cx = cx + wd * .55 * v * tex(v * 60 - t * 9 + sd * 5, 0 * v + sd * 11); wv = wd * (.12 + .42 * v ** .6) * (1 + .25 * tex(v * 90 - t * 12, 0 * v + sd * 3)); r_ = (xx[y0:y1, x0:x1] - cx) / wv; n_ = tex(r_ * 30 + sd * 31, v * 170 - t * 16 + sd * 17) * .8 + .5 * tex(r_ * 70 + sd * 13, v * 420 - t * 34); den = np.exp(-r_ ** 2 * 1.4) * np.clip(.45 + .55 * n_, 0, 1.6) * (1 - sm(.45, 1., v)) * sm(0, .05, v) * sm(rise + .1, rise - .25, v) * (D[y0:y1, x0:x1] > c[2] - 4) * .25 * (.6 + .5 * math.sin(sd * 5.1)); warm = np.exp(-v * 7.)[..., None] * np.array([.30, .125, .042]) * (1 + .2 * math.sin(20 * t + sd)) + np.array([.017, .022, .036]) + hal3[y0:y1, x0:x1] * .5; I2[y0:y1, x0:x1] = I2[y0:y1, x0:x1] * (1 - den[..., None]) + den[..., None] * warm
-    G = G * (1 - .25 * fog)[..., None]; hp = blur(P, 16 * S) * .026 + blur(P, 60 * S) * .022 + blur(P, 190 * S) * .017; I2 = I2 + G + hal1 * .10 + hal2 * .16 + hal3 * .20 + P + hp; I2 = I2 + .035 * (blur(np.minimum(I2, 6), 3.2 * S)) 
+        v = (c[1] - yy[y0:y1, x0:x1]) / tall; sd = big['seed']; cx = c[0] + tall * .30 * big['lean'] * v ** 1.6 + wd * big['curl'] * np.sin(big['wave'] * v - 1.1 * tt_ + sd) * v; cx = cx + wd * .55 * v * tex(v * 60 - tt_ * 9 + sd * 5, 0 * v + sd * 11); wv = wd * (.12 + .42 * v ** .6) * (1 + .25 * tex(v * 90 - tt_ * 12, 0 * v + sd * 3)); r_ = (xx[y0:y1, x0:x1] - cx) / wv; n_ = tex(r_ * 30 + sd * 31, v * 170 - tt_ * 16 + sd * 17) * .8 + .5 * tex(r_ * 70 + sd * 13, v * 420 - tt_ * 34); den = np.exp(-r_ ** 2 * 1.4) * np.clip(.45 + .55 * n_, 0, 1.6) * (1 - sm(big['fade'], 1., v)) * sm(0, .05, v) * sm(rise + .1, rise - .25, v) * (D[y0:y1, x0:x1] > c[2] - 4) * big['much']; warm = np.exp(-v * 7.)[..., None] * np.array([.30, .125, .042]) * (1 + .2 * math.sin(20 * t + sd)) + big['col'] + hal3[y0:y1, x0:x1] * .5; I2[y0:y1, x0:x1] = I2[y0:y1, x0:x1] * (1 - den[..., None]) + den[..., None] * warm
+    k_ = np.arange(-24, 25) / 10.; wg = np.exp(-.5 * k_ ** 2); now = [max(float(fire_at((t + .21 / FPS_) * 72 + a).sum()), 1.) for a in range(-24, 25)]; calm = min(1.6, float((wg * now).sum() / wg.sum()) / now[24]) if t > .45 else 1.      # the glow in the air follows the mean of the fire, not each lick of flame
+    G = G * (1 - .25 * fog)[..., None]; hp = calm * (blur(P, 16 * S) * .026 + blur(P, 60 * S) * .022 + blur(P, 190 * S) * .017); I2 = I2 + G + hal1 * .10 + hal2 * .16 + hal3 * .20 + P + hp; I2 = I2 + .035 * (blur(np.minimum(I2, 6), 3.2 * S)) 
     ev = 1.22 + .10 * up; I2 = I2 * ev; rr = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2)); I2 = I2 * (1 - .22 * np.clip(rr - .45, 0, 1) ** 1.6)[..., None]; o = filmic(I2); lm = o.mean(-1, keepdims=True); o = o + np.random.RandomState(f).normal(0, .0085, (h, w, 1)) * (1 - .6 * lm); return Image.fromarray((np.clip(o, 0, 1) * 255 + np.random.RandomState(f + 999).rand(h, w, 3)).clip(0, 255).astype(np.uint8))
 if __name__ == '__main__':
     os.makedirs(A[1], exist_ok=True)

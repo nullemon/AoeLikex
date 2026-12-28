@@ -51,20 +51,25 @@ def wall():
         for j in range(n):
             if g.rand() < .05: q = V * 1; hi = (q[:, 2] > .9); q[hi, 2] = .9 + (q[hi, 2] - .9) * g.uniform(.1, .5)      # broken merlon
             else: q = V
-            s = s0 + (j + q[:, 0] / PER) * per; p, a = way(s), across(s); v = q[:, 1:2]; w = np.c_[p + a * v, TOPZ(s) + q[:, 2]]; VV.append(w + .02 * (np.stack([speck(w + 9 * i, 1.7) for i in range(3)], 1) - .5)); FF.append(F + k); AT.append(np.stack([s + .35 * np.floor(q[:, 2] / .27 + 50) , q[:, 2], q[:, 1]], 1)); k += len(V)
+            s = s0 + (j + q[:, 0] / PER) * per; p, a = way(s), across(s); v = q[:, 1:2]; w = np.c_[p + a * v, TOPZ(s) + q[:, 2]]; VV.append(w + .035 * (np.stack([speck(w + 9 * i, 1.7) for i in range(3)], 1) - .5) + .030 * (np.stack([speck(w + 9 * i + 5, 4.6) for i in range(3)], 1) - .5) * (q[:, 2:] > .3)); FF.append(F + k); AT.append(np.stack([s + .35 * np.floor(q[:, 2] / .27 + 50) , q[:, 2], q[:, 1]], 1)); k += len(V)
         VV = np.concatenate(VV); mesh(name, VV, np.concatenate(FF), np.array(STONE)[3] * (.62 + .62 * speck(VV, .9) * (.6 + .8 * speck(VV, .13)))[:, None], at=np.concatenate(AT).astype(F32))
     s = np.r_[np.arange(0, 60, .45), np.arange(60, LONG, 1.2)]; z = np.linspace(0, 1, 13)
     for nm, sd in (('faceL', 1), ('faceR', -1)): S, Z = np.meshgrid(s, z, indexing='ij'); p, a = way(S), across(S); w = np.concatenate([p + sd * a * (2.1 + .9 * Z ** 1.3)[..., None], (TOPZ(S) - 1.45 - 9.5 * Z)[..., None]], -1); V = w.reshape(-1, 3); F = quads(*S.shape); mesh(nm, V, F[:, ::-1] if sd > 0 else F, np.array(STONE)[3] * (.55 + .75 * speck(V, .8) * (.6 + .8 * speck(V, .1)))[:, None], at=np.stack([S, -1.45 - 9.5 * Z, 0 * S], -1).reshape(-1, 3).astype(F32))
     g = np.random.RandomState(3); s = 9.; i = 0; lamp((5.02, 2.0, 2.25), .62, 1., 1.24, 0)
     while s < LONG - 3: sd = 1 if i % 2 == 0 else -1; a = across(s); p = way(s) + sd * a * 1.98; lamp((*p, float(TOPZ(s)) + 2.35), .62, 1., 1.06 + 2.80 * (s / LONG) ** .60, 0); s += (7.2 if s < 60 else 5.6) * g.uniform(.93, 1.07); i += 1
 
+def wear(X, Y, Z, s, k):
+    """Where weather and hands have taken stone away: 0 to 1."""
+    P = np.stack(np.broadcast_arrays(X, Y, Z), -1); o = np.empty(P.shape[:3], F32)
+    for i in range(len(P)): o[i] = np.clip((speck(P[i].reshape(-1, 3).astype(float) + 40, s).reshape(P.shape[1:3]) - k) / (1 - k), 0, 1)
+    return o
 def bastion():
     """The outwork: a round floor of worn slabs, a parapet with battlements, open towards the wall."""
-    c = .042; ax = [np.arange(-6.2, 6.2, c, F32), np.arange(-6.2, 6.2, c, F32), np.arange(-1.9, 2.0, c, F32)]; X, Y, Z = np.meshgrid(*ax, indexing='ij', sparse=True); r = np.hypot(X, Y); a = np.arctan2(Y, X); m = lambda *q: np.maximum.reduce(np.broadcast_arrays(*q)); n = 20; u = np.abs((a / (2 * math.pi) * n) % 1 - .5) * 2 * math.pi * 5.1 / n; gate = np.abs((a - math.atan2(-1.3, 4.1) + math.pi) % (2 * math.pi) - math.pi) * 5.
-    f = m(np.abs(r - 5.15) - .30, Z - .74, -Z - .2); w = .58 * (1 - np.clip((Z - 1.18) / .74, 0, 1) ** 1.7); mer = np.maximum(m(np.abs(r - 5.15) - .27, u - w, .6 - Z, Z - 1.92), -m(u - .07, np.abs(Z - 1.06) - .28)); low = np.maximum(-(a - R(-6)) * 5., (a - R(118)) * 5.); f = np.maximum(np.minimum(f, mer), -np.maximum(low, .34 + .05 * np.sin(a * 9) - Z)); f = np.maximum(f, 1.5 - gate); f = np.minimum(f, m(r - 5.5, -Z - 1.9, Z + .10)); f = np.minimum(f, m(np.abs(r - 5.5) - .12, np.abs(Z + .15) - .10)); V, F = nets(closed(f), np.array([q[0] for q in ax]), c); V = V + .022 * (np.stack([speck(V + 9 * i, 2.1) for i in range(3)], 1) - .5) + .008 * (np.stack([speck(V + 9 * i, 9.) for i in range(3)], 1) - .5); mesh('bastion', V, F, np.array(STONE)[3] * (.70 + .5 * speck(V, 1.1))[:, None], at=np.stack([np.arctan2(V[:, 1], V[:, 0]) * 5.2, V[:, 2], np.hypot(V[:, 0], V[:, 1])], 1).astype(F32))
+    c = .042; ax = [np.arange(-6.2, 6.2, c, F32), np.arange(-6.2, 6.2, c, F32), np.arange(-1.9, 2.0, c, F32)]; X, Y, Z = np.meshgrid(*ax, indexing='ij', sparse=True); r = np.hypot(X, Y); a = np.arctan2(Y, X); m = lambda *q: np.maximum.reduce(np.broadcast_arrays(*q)); n = 23; u = np.abs((a / (2 * math.pi) * n) % 1 - .5) * 2 * math.pi * 5.1 / n; gate = np.abs((a - math.atan2(-1.3, 4.1) + math.pi) % (2 * math.pi) - math.pi) * 5.
+    f = m(np.abs(r - 5.15) - .27, Z - .74, -Z - .2); f = np.minimum(f, m(np.abs(r - 5.15) - .325, np.abs(Z - .69) - .055)); w = .52 * (1 - np.clip((Z - 1.18) / .74, 0, 1) ** 1.7); mer = np.maximum(m(np.abs(r - 5.15) - .205, u - w, .6 - Z, Z - 1.92), -m(u - .07, np.abs(Z - 1.06) - .28)); low = np.maximum(-(a - R(-6)) * 5., (a - R(158)) * 5.); f = np.maximum(np.minimum(f, mer), -np.maximum(low, .34 + .05 * np.sin(a * 9) - Z)); f = np.maximum(f, 1.5 - gate); f = np.minimum(f, m(r - 5.5, -Z - 1.9, Z + .10)); f = np.minimum(f, m(np.abs(r - 5.5) - .12, np.abs(Z + .15) - .10)); f = f + (.050 * wear(X, Y, Z, 2.7, .56) + .022 * wear(X, Y, Z, 7.5, .60)).astype(F32); V, F = nets(closed(f), np.array([q[0] for q in ax]), c); V = V + .022 * (np.stack([speck(V + 9 * i, 2.1) for i in range(3)], 1) - .5) + .008 * (np.stack([speck(V + 9 * i, 9.) for i in range(3)], 1) - .5); mesh('bastion', V, F, np.array(STONE)[3] * (.70 + .5 * speck(V, 1.1))[:, None], at=np.stack([np.arctan2(V[:, 1], V[:, 0]) * 5.2, V[:, 2], np.hypot(V[:, 0], V[:, 1])], 1).astype(F32))
     a = np.linspace(0, 2 * math.pi, 145); z = np.linspace(0, 1, 9); A, Q = np.meshgrid(a, z, indexing='ij'); rr = 5.5 + 1.3 * Q; mesh('drum', np.stack([rr * np.cos(A), rr * np.sin(A), -1.7 - 8 * Q], -1).reshape(-1, 3), quads(*A.shape), np.array(STONE)[3] * .8, at=np.stack([A * 5.6, -1.7 - 8 * Q, 0 * A], -1).reshape(-1, 3).astype(F32))
     # the floor, slab by slab
-    x = np.arange(-5.0, 5.0, .019); X, Y = np.meshgrid(x, x, indexing='ij'); g = np.random.RandomState(8); row = Y / .74 + .07 * noisy(X, Y, 1.6, 3); k = np.floor(row).astype(int); wd = g.uniform(.55, 1.0, 64)[k & 63]; col = (X + 30) / wd + g.rand(64)[k & 63] + .06 * noisy(X, Y, 1.2, 5); j = np.floor(col).astype(int); d = np.minimum(np.minimum(row - k, k + 1 - row) * .74, np.minimum(col - j, j + 1 - col) * wd); H = g.rand(64, 256, 3); q = H[k & 63, j & 255]; top = 1 - np.exp(-np.maximum(d - .008, 0) / .013); mid, big = noisy(X, Y, .30, 6, 4), noisy(X, Y, 1.8, 5, 3); z = -.045 + .040 * top + .014 * (q[..., 2] - .5) + .012 * mid + .016 * big + .02 * ((q[..., 0] - .5) * (row - k - .5) + (q[..., 1] - .5) * (col - j - .5)); cc = np.array(STONE)[(q[..., 0] * 4.999).astype(int)] * (.70 + .45 * q[..., 1:2]) * (.58 + .42 * top[..., None]) * (1 + .45 * mid[..., None]) * (.8 + .5 * sm(-.3, .5, big))[..., None]
+    x = np.arange(-5.0, 5.0, .019); X, Y = np.meshgrid(x, x, indexing='ij'); g = np.random.RandomState(8); row = Y / .70 + .17 * noisy(X, Y, 1.5, 3) + .05 * np.sin(1.7 * X + 2); k = np.floor(row).astype(int); wd = g.uniform(.42, 1.25, 64)[k & 63]; col = (X + 30) / wd + g.rand(64)[k & 63] + .13 * noisy(X, Y, 1.1, 5); j = np.floor(col).astype(int); d = np.minimum(np.minimum(row - k, k + 1 - row) * .70, np.minimum(col - j, j + 1 - col) * wd) - .020 * np.clip(noisy(X, Y, .13, 61, 3) * 2.2, 0, 1); H = g.rand(64, 256, 3); q = H[k & 63, j & 255]; top = 1 - np.exp(-np.maximum(d - .008, 0) / .013); mid, big = noisy(X, Y, .30, 6, 4), noisy(X, Y, 1.8, 5, 3); z = -.045 + .040 * top + .024 * (q[..., 2] - .5) + .014 * mid + .016 * big + .034 * ((q[..., 0] - .5) * (row - k - .5) + (q[..., 1] - .5) * (col - j - .5)); cc = np.array(STONE)[(q[..., 0] * 4.999).astype(int)] * (.70 + .45 * q[..., 1:2]) * (.58 + .42 * top[..., None]) * (1 + .45 * mid[..., None]) * (.8 + .5 * sm(-.3, .5, big))[..., None]
     keep = X ** 2 + Y ** 2 < 5.05 ** 2; V = np.stack([X, Y, z], -1).reshape(-1, 3); F = quads(*X.shape); F = F[keep.ravel()[F].all(1)][:, ::-1]; u, F = np.unique(F, return_inverse=True); mesh('floor', V[u], F.reshape(-1, 4), cc.reshape(-1, 3)[u])
 
 def ground():
@@ -155,65 +160,106 @@ def fort():
         for p, T_ in crown:
             if stoneT.query(p)[0] < 1.0: lamp(p, .70, 1.9, T_, 1)          # none may hang in the air beside a tower
         P = np.array([p for p in P if stoneT.query(p)[0] < .9][:330]); o = .007 * np.hypot(*(P[:, :2] - jp[:2]).T) + .034 * (P[:, 2] - z0); o = (o - o.min()) / np.ptp(o)
-        for p, q in zip(P, o): lamp(p, .40, .75, 4.25 + .80 * q + .10 * g.rand(), 1)
+        for p, q in zip(P, o): lamp(p, .40, .75, 4.15 + .62 * q + .10 * g.rand(), 1)
         print('fort lamps', sum(l[6] == 1 for l in L))
 
 def fewer(V, F, C, c):
     """The same figure with fewer points: all points of one small cube become one."""
     k = np.floor(V / c).astype(int); _, i = np.unique(k, axis=0, return_inverse=True); i = i.ravel(); n = np.bincount(i)[:, None]; m = lambda A: np.stack([np.bincount(i, A[:, j]) for j in range(3)], 1) / n; F = i[F]; F = np.concatenate([F[:, :3], F[:, [0, 2, 3]]]); F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]; return m(V), F, m(C)
+def lump(V, c):
+    """Which points become one; the same for every pose of a figure."""
+    _, i = np.unique(np.floor(V / c).astype(int), axis=0, return_inverse=True); i = i.ravel(); n = np.bincount(i)[:, None]; return i, lambda A: np.stack([np.bincount(i, A[:, j]) for j in range(3)], 1) / n
+def faces(F, i): F = i[F]; F = np.concatenate([F[:, :3], F[:, [0, 2, 3]]]); return F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+FIRES, FOLK = [], []
 def host():
-    """The host below: tents in lanes, men in ranks with torches, fires."""
-    from opening_people import Man
-    import opening_army as OA
-    g = np.random.RandomState(12); D = []
-    for i in range(9):
-        f = OA.Foot(40 + i, 0., 0., 0.02, cell=.040); st, at = f.static(), f.at(3); V, F, C, k = [], [], [], 0
-        for a, v in zip(st, at): F.append(np.asarray(a['F']) + k); V.append(v); C.append(a['col']); k += len(v)
-        V = np.concatenate(V); V[:, :2] -= np.median(V[:, :2], 0); V[:, 2] -= V[:, 2].min(); D.append(fewer(V, np.concatenate(F), np.concatenate(C), .060)); V = D[-1][0]; print('man', i, len(V), flush=True)
-    VV, FF, CC, k = [], [], [], 0
+    """The host below: tents in loose lanes, men round fires, in talk, on their way; and the column that climbs to the gate (it walks: film3.py)."""
+    import opening_army as OA, opening_women as OW
+    g = np.random.RandomState(12); D = dict(stand=[], squat=[], walk=[]); VV, FF, CC, k = [], [], [], 0
+    def gather(P): F, V, C, n = [], [], [], 0; [(F.append(np.asarray(f) + sum(len(q) for q in V)), V.append(np.asarray(v)), C.append(c)) for f, v, c in P]; return np.concatenate(V), np.concatenate(F), np.concatenate(C)
+    def figure(f, B, pl=None):
+        st = f.static(); n = len(f.m.parts); v = f.m.mesh(B) + (f.th.at(pl) if pl else []); return gather([(a['F'], q, a['col']) for a, q in zip(st[:len(v)], v)])
+    def ground(V): V = V.copy(); V[:, :2] -= np.median(V[:, :2], 0); V[:, 2] -= V[:, 2].min(); return V
+    for i in range(16):      # upright: leaning on the spear, speaking with a hand, arms down, looking up at the fort
+        f = OA.Foot(140 + i, 0., 0., 0., cell=.036); m = f.m; how = i % 4; hands = {-1: ((.30, -.28, 1.10), (-.5, .8, -.6))} if how in (0, 3) else {-1: ((.36, -.16, 1.12 + .1 * g.rand()), (-.5, .7, -.5))} if how == 1 else {1: ((.24, .10, 1.02), (-.4, .9, -.4)), -1: ((.24, -.08, 1.05), (-.4, .9, -.4))}
+        B = OW.stand(m, g.uniform(0, 9), g.uniform(0, 5), g.normal() * 16, -14 if how == 3 else 4, hands, i); pl = None
+        if how in (0, 3): f.sh = False; pl = {'spear': m.grip(B, -1, V3(.05 * g.normal(), .05 * g.normal(), 1)), 'sword': B['pelvis'] @ move(V3(.02, .175, 1.0) * m.size) @ rot('y', -18), 'shield': B['chest'] @ move(V3(-.20, .05, 1.22) * m.size) @ rot('y', -90)}
+        V, F, C = figure(f, B, pl); V = ground(V); q, av = lump(V, .045); D['stand'].append((av(V), faces(F, q), av(C)))
+    for i in range(12):      # down on their heels at the fire, hands to the warmth or in talk
+        f = OA.Foot(170 + i, 0., 0., 0., cell=.036); m = f.m; z = m.size; r = move((-.12 * z, 0, -.70 * z)) @ rot_at((0, 0, .95 * z), 'y', g.uniform(4, 16)); B = m.spine(r, g.uniform(12, 30), g.normal() * 10, g.uniform(-6, 12), g.normal() * 22); OW.legs(m, B, {sd: V3(.02, .15 * sd * z, 0) for sd in (1, -1)}, 22.)
+        for sd in (1, -1): m.hand(B, sd, V3(g.uniform(.34, .55), .12 * sd, g.uniform(.42, .72)) * z, (-.3, .9, -.2))
+        V, F, C = figure(f, B); V = ground(V); q, av = lump(V, .045); D['squat'].append((av(V), faces(F, q), av(C)))
+    NP = 12
+    for i in range(10):      # the walk, twelve moments of one double step
+        f = OA.Foot(40 + i, 0., 0., 1.15, cell=.036); P = []
+        for h in range(NP):
+            t = h / NP * f.T_; B, pl = f.places(t * 24.); V, F, C = figure(f, B, pl); V = V - V3(1.15 * t, 0, 0); P.append(V)
+        o = np.r_[np.median(P[0][:, :2], 0), min(q[:, 2].min() for q in P)]; q, av = lump(P[0], .045); P = np.stack([av(v - o) for v in P]); F, C = faces(F, q), av(C); D['walk'].append((P, F, C)); OUT.update({'walk%d_V' % i: P.astype(F32), 'walk%d_F' % i: F.astype(np.int32), 'walk%d_c' % i: np.clip(C, 0, 1).astype(np.float16), 'walk%d_l' % i: np.float64(1.15 * f.T_)})
+    print('figures', {q: len(v) for q, v in D.items()}, flush=True)
     def put(V, F, C, x, y, yaw, s=1.): nonlocal k; c, q = math.cos(yaw), math.sin(yaw); W = V * s; z = float(land(np.array([x]), np.array([y]))[0]); W = np.stack([W[:, 0] * c - W[:, 1] * q + x, W[:, 0] * q + W[:, 1] * c + y, W[:, 2] + z], 1); VV.append(W); FF.append(F + k); CC.append(C); k += len(V); return z
-    n = 0; when = lambda x, y: 2.15 + .0165 * math.hypot(x - 40, (y - 5) * .8) + .10 * g.rand()
-    for bx, by, rows, cols, yaw in ((52, 13, 5, 13, .35), (60, 36, 5, 14, .30), (70, 8, 5, 14, .25), (78, 32, 5, 14, .2), (74, 58, 5, 13, .28), (90, 6, 5, 14, .15), (97, 30, 5, 14, .2), (95, 56, 5, 13, .12)):
-        c, s = math.cos(yaw), math.sin(yaw)
-        for a in range(rows):
-            for b in range(cols):
-                u, v = (a - rows / 2) * 1.9 + g.normal() * .10, (b - cols / 2) * 1.35 + g.normal() * .10; x, y = bx + u * c - v * s, by + u * s + v * c; V, F, C = D[g.randint(9)]; z = put(V, F, C * g.uniform(.7, 1.3), x, y, yaw + g.normal() * .06, g.uniform(.96, 1.05)); n += 1
-                if (a in (0, rows - 1) and b % 3 == 1) or (b in (0, cols - 1) and a % 2 == 0): lamp((x + .3, y + .2, z + 2.35), .42, .55, when(x, y), 2)
-    P = COLUMN; q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]      # a column climbs to the gate
-    for j, d in enumerate(np.arange(0, q[-1], 1.15)):
-        x, y = np.interp(d, q, P[:, 0]) + g.normal() * .3, np.interp(d, q, P[:, 1]) + g.normal() * .5; e = np.interp(d + 1, q, P[:, 0]) - np.interp(d, q, P[:, 0]), np.interp(d + 1, q, P[:, 1]) - np.interp(d, q, P[:, 1]); V, F, C = D[g.randint(9)]; z = put(V, F, C, x, y, math.atan2(e[1], e[0])); n += 1
-        if j % 4 == 0: lamp((x + .3, y, z + 2.4), .55, .8, 3.0 + 1.75 * (d / q[-1]) ** .8, 2)
-    mesh('men', np.concatenate(VV), np.concatenate(FF), np.concatenate(CC)); print(n, 'men'); VV, FF, CC, k = [], [], [], 0
-    def tent(w, d, h, col, seed):
+    def one(kind, x, y, yaw):
+        V, F, C = D[kind][g.randint(len(D[kind]))]
+        if kind == 'walk': V = V[g.randint(NP)]
+        FOLK.append((x, y)); return put(V * [g.uniform(.94, 1.06), g.uniform(.92, 1.08), 1], F, np.clip(C * g.uniform(.6, 1.35) * (1 + .16 * g.normal(size=3)), 0, 1), x, y, yaw, g.uniform(.94, 1.05))
+    when = lambda x, y: 2.15 + .0165 * math.hypot(x - 40, (y - 5) * .8) + .10 * g.rand()
+    def tent(w, d, h, col, seed, kind, stripes):
         """0 a bell on one pole, 1 a round pavilion with a wall of cloth, 2 a long one with a ridge."""
-        r_ = np.random.RandomState(seed); kind = r_.choice(3, p=(.40, .34, .26)); na = 65; a = np.linspace(0, 2 * math.pi, na); wall_, eave = ((.10, 1.), (.42, 1.10), (.36, 1.08))[kind]; t = np.linspace(0, 1, 12); roof = [(max(q, .004) * eave, wall_ + (1 - wall_) * ((1 - q) ** 1.45 * .86 + .14 * (1 - q))) for q in t]; prof = np.array([(.006, 1.12), (.010, 1.02)] + roof + [(eave * 1.005, wall_ - .055), (eave * .985, wall_ - .06), (.965, wall_ - .01)] + [(.965 + .05 * q, wall_ * (1 - q) - .02 * q) for q in (.33, .66, 1.)])
-        A, i_ = np.meshgrid(a, np.arange(len(prof)), indexing='ij'); rr, zz = prof[i_, 0], prof[i_, 1]; e = (2., 2., 3.4)[kind]; k_ = (np.abs(np.cos(A)) ** e + np.abs(np.sin(A)) ** e) ** (-1 / e); n = (12, 16, 14)[kind]; sag = 1 - .035 * np.abs(np.sin(A * n / 2)) * np.clip(rr * 1.4 - .2, 0, 1); x, y = rr * k_ * np.cos(A) * sag, rr * k_ * np.sin(A) * sag; L_ = 1.
+        r_ = np.random.RandomState(seed); sg = r_.uniform(1.25, 1.75); na = 65; a = np.linspace(0, 2 * math.pi, na); wall_, eave = ((.10, 1.), (.42, 1.10), (.36, 1.08))[kind]; wall_ = wall_ * r_.uniform(.8, 1.2); t = np.linspace(0, 1, 12); roof = [(max(q, .004) * eave, wall_ + (1 - wall_) * ((1 - q) ** sg * .86 + .14 * (1 - q))) for q in t]; prof = np.array([(.006, 1.12), (.010, 1.02)] + roof + [(eave * 1.005, wall_ - .055), (eave * .985, wall_ - .06), (.965, wall_ - .01)] + [(.965 + .05 * q, wall_ * (1 - q) - .02 * q) for q in (.33, .66, 1.)])
+        A, i_ = np.meshgrid(a, np.arange(len(prof)), indexing='ij'); rr, zz = prof[i_, 0], prof[i_, 1]; e = (2., 2., 3.4)[kind]; k_ = (np.abs(np.cos(A)) ** e + np.abs(np.sin(A)) ** e) ** (-1 / e); n = stripes; sag = 1 - .035 * np.abs(np.sin(A * n / 2)) * np.clip(rr * 1.4 - .2, 0, 1); x, y = rr * k_ * np.cos(A) * sag, rr * k_ * np.sin(A) * sag; L_ = 1.
         if kind == 2: x = x + .42 * np.sign(np.cos(A)) * np.minimum(1, np.abs(np.cos(A)) * 5) * (i_ > 1); L_ = .82
-        zz = zz + .012 * np.sin(A * n * 2) * ((i_ >= 14) & (i_ <= 15)); st = (np.floor(A / (2 * math.pi) * n * 1.) % 2 > 0); C = np.where(st[..., None], lin3(col[0]), lin3(col[1])) * (.82 + .25 * np.clip(rr, 0, 1))[..., None]; band = (i_ >= 13) & (i_ <= 15); C = np.where(band[..., None], lin3(('#8a3a24', '#a97a34', '#45556a')[seed % 3]), C); C = np.where((i_ >= 16)[..., None], lin3(col[1]) * .86, C); C = np.where((i_ < 2)[..., None], lin3('#a97a34'), C); dr = (i_ >= 17) & (np.abs((A - 3.6 + math.pi) % (2 * math.pi) - math.pi) < .20) & (kind > 0); C = np.where(dr[..., None], lin3('#140d09'), C)
+        zz = zz + .012 * np.sin(A * n * 2) * ((i_ >= 14) & (i_ <= 15)); st = (np.floor(A / (2 * math.pi) * n * 1.) % 2 > 0); C = np.where(st[..., None], col[0], col[1]) * (.82 + .25 * np.clip(rr, 0, 1))[..., None]; band = (i_ >= 13) & (i_ <= 15); C = np.where(band[..., None], lin3(('#8a3a24', '#a97a34', '#45556a', '#5d6a3c', '#7a2a3a')[r_.randint(5)]), C); C = np.where((i_ >= 16)[..., None], col[1] * .86, C); C = np.where((i_ < 2)[..., None], lin3('#a97a34'), C); dr = (i_ >= 17) & (np.abs((A - r_.uniform(2.7, 4.2) + math.pi) % (2 * math.pi) - math.pi) < .20) & (kind > 0); C = np.where(dr[..., None], lin3('#140d09'), C)
         return np.stack([x * w / 2 * L_, y * d / 2, np.maximum(zz, 0) * h], -1).reshape(-1, 3), quads(na, len(prof)), C.reshape(-1, 3)
-    cols = (('#b8a582', '#a08c68'), ('#c6b592', '#8a3a24'), ('#b09a74', '#b09a74'), ('#8a5a30', '#c0a878'), ('#bdb08e', '#45556a'))
-    for i in range(700):
-        x, y = g.uniform(48, 215), g.uniform(-30, 135)
-        if land(np.array([x]), np.array([y]))[0] > FLOOR + 15. or any(math.hypot(x - a, y - b) < 11.5 for a, b in ((52, 13), (60, 36), (70, 8), (78, 32), (74, 58), (90, 6), (97, 30), (95, 56))) or any(math.hypot(x - a, y - b) < 8. for a, b in TENTS): continue
-        TENTS.append((x, y)); w = g.uniform(4.5, 7.5); V, F, C = tent(w, w * g.uniform(.8, 1.2), g.uniform(3., 4.6), cols[g.randint(5)], i); z = put(V, F, C, x, y, .2 + g.normal() * .12)
-        if g.rand() < .85: lamp((x - w * .62, y - 1.2, z + 1.9), .40, .6, when(x, y), 2)
-        if g.rand() < .20: lamp((x - w * .9, y + w * .75, z + .5), .9, 1.5, when(x, y), 3)
-    mesh('tents', np.concatenate(VV), np.concatenate(FF), np.concatenate(CC)); print(len(TENTS), 'tents')
+    cols = (('#b8a582', '#a08c68'), ('#c6b592', '#8a3a24'), ('#b09a74', '#a8926c'), ('#8a5a30', '#c0a878'), ('#bdb08e', '#45556a'), ('#c9bb98', '#5d6a3c'), ('#a8482c', '#8a3420'), ('#cdbf9c', '#a97a34'), ('#7f8a8c', '#b9ae92')); KIND = []
+    MUSTER = [(56, 15, .32), (72, 33, .24)]      # two companies that are just falling in
+    for i in range(1500):
+        x, y = g.uniform(48, 205), g.uniform(-30, 135)
+        if len(TENTS) >= 125: break
+        if land(np.array([x]), np.array([y]))[0] > FLOOR + 15. or trod(np.array([x]), np.array([y]))[0] < 5. or any(math.hypot(x - a, y - b) < 10.5 for a, b, _ in MUSTER) or any(math.hypot(x - a, y - b) < 8.4 for a, b in TENTS): continue
+        by = [q for (a, b), q in zip(TENTS, KIND) if math.hypot(x - a, y - b) < 24.]
+        for _ in range(60):
+            q = (int(g.choice(3, p=(.36, .36, .28))), int(g.randint(9)), int(g.randint(9, 21)))
+            if all((q[0] != o[0] or abs(q[2] - o[2]) > 4) and q[1] != o[1] for o in by): break
+        TENTS.append((x, y)); KIND.append(q); w = g.uniform(4., 8.2); c = [np.clip(lin3(h) * (1 + .10 * g.normal(size=3)) * g.uniform(.8, 1.15), 0, 1) for h in cols[q[1]]]; V, F, C = tent(w, w * g.uniform(.72, 1.25), g.uniform(2.8, 4.9), c, i, q[0], q[2]); z = put(V, F, C, x, y, .2 + g.normal() * .45)
+        if g.rand() < .80: lamp((x - w * .62, y - 1.2 + g.normal() * .8, z + g.uniform(1.6, 2.2)), .40, .6, when(x, y), 2)
+    mesh('tents', np.concatenate(VV), np.concatenate(FF), np.concatenate(CC)); print(len(TENTS), 'tents'); VV, FF, CC, k = [], [], [], 0; tt = np.array(TENTS)
+    # men round fires
+    for i in range(4000):
+        x, y = g.uniform(46, 175), g.uniform(-25, 115)
+        if len(FIRES) >= 46: break
+        if np.hypot(*(tt - (x, y)).T).min() < 5.6 or trod(np.array([x]), np.array([y]))[0] < 3. or land(np.array([x]), np.array([y]))[0] > FLOOR + 12. or any(math.hypot(x - a, y - b) < 9.5 for a, b, _ in MUSTER) or any(math.hypot(x - a, y - b) < 9. for a, b in FIRES): continue
+        FIRES.append((x, y)); lamp((x, y, float(land(np.array([x]), np.array([y]))[0]) + .22), g.uniform(.65, 1.05), g.uniform(1., 1.6), when(x, y), 3); n = g.randint(3, 8); a0 = g.uniform(0, 6.28)
+        for a in a0 + np.cumsum(g.uniform(.5, 1.5, n)):
+            if a > a0 + 6.0: break
+            up = g.rand() < .38; r = g.uniform(1.9, 2.7) if up else g.uniform(1.15, 1.6); one('stand' if up else 'squat', x + r * math.cos(a), y + r * math.sin(a), a + math.pi + g.normal() * .3)
+        if g.rand() < .5: a = g.uniform(0, 6.28); [one('stand', x + 4 * math.cos(a) + .55 * math.cos(b), y + 4 * math.sin(a) + .55 * math.sin(b), b + math.pi + g.normal() * .3) for b in g.uniform(0, 6.28) + np.arange(g.randint(2, 4)) * 2.1]
+    for bx, by_, yaw in MUSTER:      # falling in: files that are not straight yet, gaps, late ones
+        c, s_ = math.cos(yaw), math.sin(yaw)
+        for a in range(5):
+            for b in range(11):
+                if g.rand() < .24: continue
+                u, v = (a - 2) * 2.0 + g.normal() * .34, (b - 5) * 1.55 + g.normal() * .34; x, y = bx + u * c - v * s_, by_ + u * s_ + v * c; one('stand' if g.rand() < .8 else 'walk', x, y, yaw + g.normal() * .35)
+        for q in range(7): b = g.uniform(-9, 9); lamp((*(p_ := (bx + 5.6 * (1 if q % 2 else -1) * c - b * s_, by_ + 5.6 * (1 if q % 2 else -1) * s_ + b * c)), float(land(np.array([p_[0]]), np.array([p_[1]]))[0]) + 2.3), .42, .6, when(*p_), 2)
+    mesh('men', np.concatenate(VV), np.concatenate(FF), np.concatenate(CC)); print(len(FOLK), 'men,', len(FIRES), 'fires')
+    # the column: torches stand along the way, the men walk by
+    P = COLUMN; q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; d = 0.; W = []; g = np.random.RandomState(77)
+    while d < q[-1]: W.append((d, g.normal() * .45, g.randint(10), g.uniform(.94, 1.05), g.rand(), g.uniform(.65, 1.3))); d += g.uniform(.85, 1.6) + (g.rand() < .07) * g.uniform(2, 5)
+    for i, e in enumerate(np.arange(1.5, q[-1], 4.7)): e += g.normal() * .5; x, y = np.interp(e, q, P[:, 0]), np.interp(e, q, P[:, 1]); a, b = np.interp(e + 1, q, P[:, 0]) - x, np.interp(e + 1, q, P[:, 1]) - y; n = math.hypot(a, b); sd = 1.25 * (1 if i % 2 else -1); x, y = x - b / n * sd, y + a / n * sd; lamp((x, y, float(land(np.array([x]), np.array([y]))[0]) + 2.25), .55, .8, 3.0 + 1.75 * (e / q[-1]) ** .8, 2)
+    OUT.update(way_d=q, way_p=P, way_z=land(P[:, 0], P[:, 1]), way_men=np.array(W)); print(len(W), 'men on the way')
+def rot_at(c, ax, a): c = np.asarray(c, float); return move(c) @ rot(ax, a) @ move(-c)
 TENTS = []
 
 def wild():
     """Boulders, thorn bushes and trees on the slopes and round the camp."""
-    g = np.random.RandomState(31); BL = ((52, 13), (60, 36), (70, 8), (78, 32), (74, 58), (90, 6), (97, 30), (95, 56)); tt = cKDTree(np.array(TENTS)); bt = cKDTree(np.array(BL, float))
+    g = np.random.RandomState(31); BL = FOLK + FIRES; tt = cKDTree(np.array(TENTS)); bt = cKDTree(np.array(BL, float))
     def spots(n, seed, clump, camp):
-        q = np.random.RandomState(seed).uniform((38, -150), (330, 210), (n * 9, 2)); x, y = q.T; X, Y = native(x, y); r = np.hypot(X / 1.12, Y / .95) / 175.; ok = (_t.query(q)[0] > 5.5) & (tt.query(q)[0] > camp) & (bt.query(q)[0] > 12.) & (trod(x, y) > 1.8) & (r > .56) & (noisy(x, y, 16, seed) + .7 * noisy(x, y, 5, seed + 1) > clump - .25 * (r < 1.02)); q = q[ok][:n]; return q, land(*q.T)
+        q = np.random.RandomState(seed).uniform((38, -150), (330, 210), (n * 9, 2)); x, y = q.T; X, Y = native(x, y); r = np.hypot(X / 1.12, Y / .95) / 175.; ok = (_t.query(q)[0] > 5.5) & (tt.query(q)[0] > camp) & (bt.query(q)[0] > 2.2) & (trod(x, y) > 1.8) & (r > .56) & (noisy(x, y, 16, seed) + .7 * noisy(x, y, 5, seed + 1) > clump - .25 * (r < 1.02)); q = q[ok][:n]; return q, land(*q.T)
     ico = []; u, v = np.meshgrid(np.linspace(0, 2 * math.pi, 15), np.linspace(.02, math.pi - .02, 9), indexing='ij'); S = np.stack([np.cos(u) * np.sin(v), np.sin(u) * np.sin(v), np.cos(v)], -1).reshape(-1, 3)
-    for i in range(9):
+    for i in range(30):
         P = S * 1.; 
         for _ in range(9): m = unit3(g.normal(size=3)); d = P @ m - g.uniform(.52, .85); P = P - np.maximum(d, 0)[:, None] * m      # split faces
         ico.append(P * (1 + .16 * (speck(P * 2.3 + 9 * i, 1.) - .5))[:, None])
     VV, FF, CC, k = [], [], [], 0; F0 = quads(15, 9); q, z = spots(2600, 61, .05, 5.)
     for (x, y), h in zip(q, z):
-        s = min(.28 + .34 * g.pareto(1.9), 3.2); a = g.uniform(0, 6.28); P = ico[g.randint(9)] * s * g.uniform(.7, 1.3, 3); c, d = math.cos(a), math.sin(a); VV.append(np.stack([P[:, 0] * c - P[:, 1] * d + x, P[:, 0] * d + P[:, 1] * c + y, P[:, 2] * .8 + h + .12 * s], 1)); FF.append(F0 + k); CC.append(np.repeat((np.array(STONE)[g.randint(5)] * g.uniform(.6, 1.05))[None], len(P), 0)); k += len(P)
+        s = min(.28 + .34 * g.pareto(1.9), 3.2); a = g.uniform(0, 6.28); P = ico[g.randint(30)] * s * g.uniform(.7, 1.3, 3); c, d = math.cos(a), math.sin(a); VV.append(np.stack([P[:, 0] * c - P[:, 1] * d + x, P[:, 0] * d + P[:, 1] * c + y, P[:, 2] * .8 + h + .12 * s], 1)); FF.append(F0 + k); CC.append(np.repeat((np.array(STONE)[g.randint(5)] * g.uniform(.6, 1.05))[None], len(P), 0)); k += len(P)
     mesh('stones', np.concatenate(VV), np.concatenate(FF), np.concatenate(CC)); VV, CC = [], []
     def leaves(c, rad, n, size, col):
         d = unit3(g.normal(size=(n, 3))); d[:, 2] = np.abs(d[:, 2]) * .95 - .12; p = c + d * rad * (g.uniform(.35, 1, (n, 1)) ** .45) * (1 + .35 * (speck(d * 2.1 + c, 1.) - .5))[:, None]; a = unit3(g.normal(size=(n, 3))); b = unit3(np.cross(a, d + .6 * g.normal(size=(n, 3)))); s = size * g.uniform(.6, 1.3, (n, 1)); VV.append(np.stack([p - a * s, p - b * s * .5, p + a * s, p + b * s * .5], 1).reshape(-1, 3)); CC.append(np.repeat(col * (g.uniform(.55, 1.25, (n, 1)) * (.55 + .45 * np.clip(d[:, 2:] + .4, 0, 1))), 4, 0))

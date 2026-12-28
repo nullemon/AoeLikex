@@ -2,7 +2,7 @@
 import numpy as np, sys
 from scipy.signal import butter, sosfilt, fftconvolve
 import conch as C
-R = 44100; N = int(6.67 * R); T = np.arange(N) / R; g = np.random.default_rng(12); L = np.load('world.npz')['lamps']
+R = 44100; N = int(8.5 * R); T = np.arange(N) / R; g = np.random.default_rng(12); L = np.load('world.npz')['lamps']
 bp = lambda x, a, b, k=2: sosfilt(butter(k, [a, b], 'bandpass', fs=R, output='sos'), x)
 lp = lambda x, a, k=2: sosfilt(butter(k, a, 'lowpass', fs=R, output='sos'), x)
 O = np.zeros((2, N))
@@ -32,6 +32,6 @@ dr = room(dr, 2.2, 1500, .02, .5)[:N]; O += norm(dr) * .62 * np.array([[1.], [.9
 # a low bed that opens with the light
 bed = sum(a * np.sin(2 * np.pi * f * T * (1 + .0007 * k) + k) for k, (f, a) in enumerate(((67.5, 1.), (135., .55), (202.5, .40), (270., .18), (101.2, .35)))) * (1 + .15 * np.sin(2 * np.pi * .7 * T)); sw = np.clip((T - 1.3) / 3.7, 0, 1) ** 1.7; O += bed * sw * .06 * (1 + .5 * (T > 5.02))
 hum = bp(g.standard_normal(N), 180, 900) * (1 + .5 * np.interp(T * 9, np.arange(80), g.standard_normal(80))); O += hum * np.clip((T - 3.6) / 1.5, 0, 1) * .05      # the host stirs
-O *= np.clip((6.67 - T) / .55, 0, 1) ** .7; O = np.tanh(O / np.abs(O).max() * 1.35); O = O / np.abs(O).max() * .89; print('loudness', round(20 * np.log10(np.sqrt((O ** 2).mean())), 1)); O.T.astype('<f4').tofile('sound.f32')
+O *= np.clip((8.5 - T) / 1.1, 0, 1) ** .7; O = np.tanh(O / np.abs(O).max() * 1.35); O = O / np.abs(O).max() * .89; print('loudness', round(20 * np.log10(np.sqrt((O ** 2).mean())), 1)); O.T.astype('<f4').tofile('sound.f32')
 if len(sys.argv) > 1:
     for nm, x in (('drum', dr), ('conch', np.r_[np.zeros(int(.92 * R)), norm(c)][:N]), ('all', O[0])): print(nm, [int(100 * np.sqrt((x[i:i + R // 6] ** 2).mean())) for i in range(R * 4, N - R // 6, R // 6)])

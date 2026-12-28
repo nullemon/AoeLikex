@@ -31,7 +31,7 @@ class Watchman:
     def forms(s, t):
         """The two movements at time t: the hands with the conch, and the head."""
         e = lambda a, b: (lambda q: q * q * (3 - 2 * q))(min(1, max(0, (t - a) / (b - a)))); up = e(LIFT[0], LIFT[1]); blow = e(BLOW, BLOW + .35); low = 1 - up; tr = .0012 * math.sin(47 * t) * blow
-        rise = move((-.004 * low + .004 * blow, 0, .012 * blow + .004 * math.sin(2.1 * t))); Hd = rise @ about(HEADC + V3(-.03, 0, -.10), rot('y', 7 * low - 5 * blow), rot('z', 13 * low + 9)); at = s.Z['MOUTH']; Lf = Hd @ move((.030 * low + tr, 0, -.115 * low + tr)) @ about(at, rot('y', 24 * low)); return Lf, Hd, rise
+        rise = move((-.004 * low + .004 * blow, 0, .012 * blow + .004 * math.sin(2.1 * t))); Hd = rise @ about(HEADC + V3(-.03, 0, -.10), rot('y', 7 * low - 5 * blow), rot('z', 13 * low - 5)); at = s.Z['MOUTH']; Lf = Hd @ move((.030 * low + tr, 0, -.115 * low + tr)) @ about(at, rot('y', 24 * low)); return Lf, Hd, rise
     def points(s, t):
         Lf, Hd, rise = s.forms(t); P = s.place; out = []
         for _, V, l, h in s.L:
