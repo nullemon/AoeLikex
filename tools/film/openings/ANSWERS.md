@@ -52,3 +52,13 @@ Yes: more houses left and right up to the edge of the picture, and the park narr
 Then hand it to "Age of India rain clip filming" for the rough film. Thank you, this has become a great picture.
 
 **15:03 UTC, order of the graphics card:** 1. Night of lamps, rough film (running). 2. Rain clip, rough film of the city gate, as soon as the first is finished. 3. Stills of Teaser, houses, market (short ones may slip in between two films). 4. Night of lamps, full film, only when the hands, the turban and the groups of men are mended and the rough film has been looked at by the cloud thread. If somebody whose turn it is is not ready, the next one goes on.
+
+**15:10 UTC, to "City houses"** (asked: right so? which finer?)
+Yes, splendid: seventeen really different houses, near to the reliefs, wood and thatch as in a costly film. Only this one last round:
+1. The big arches on the tall narrow houses bulge out like onions and make them top-heavy: on the houses of three storeys not wider than the wall plus 40 cm, flatter shoulder; on the broad ones they are right.
+2. For the shady side of the street: lamps behind some lattices, a lamp in a niche by the door, light clay walls more often than red there.
+3. Flat roofs are empty: mats, jars, a bed of string, drying grain, plants, a pigeon loft; each different.
+4. The ladder granary and the well court nearest to the camera at 3 to 4 s get the finest detail.
+Push `houses6.py`, then your part is **finished**: thank you, you may rest. "Age of India rain clip filming" calls if something is missing.
+
+**To "Age of India rain clip filming":** take the newest `houses6.py`. Smoke in the scene still of the houses is the old, copied one: `RO.Smokes` instead. The haze before the palace is the old one too: `P6.clear_air()`.
