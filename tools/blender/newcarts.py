@@ -46,8 +46,8 @@ def crew():
 
 AXLE, HANG, EAVE, TOP = .25, .80, 1.02, 1.62
 SWING = (-.12, -.30, -.16, .24, .32, .20, .06, -.03)      # the trunk: hauled back, let go, the blow in picture 3 and 4, back again
-LESS = .90      # the machine only: the men keep the size of all other men
-MEN = dict(ram1=(-1.29, .22), ram2=(-1.29, -.22), ram3=(-.60, .70), ram4=(-.60, -.70))      # two behind at the push bar, one at each side at the end of the cross beam
+LESS = 1.36      # how large the machine is: the men keep the size of all other men
+MEN = dict(ram1=(-1.90, .30), ram2=(-1.90, -.30), ram3=(-.70, 1.04), ram4=(-.70, -1.04))      # two behind at the push bar, one at each side at the end of the cross beam
 
 
 class Ram:
@@ -62,7 +62,7 @@ class Ram:
             for x in (-.92, .0): beam((x + .05, y * .45, .36), (x + .86, y * .47, EAVE - .10), .026, DARK, 6)
         for x in (-.75, .75): beam((x, -.56, AXLE), (x, .56, AXLE), .045, DARK)
         for x in (-1.04, 1.0): beam((x, -.46, .33), (x, .46, .33), .045, DARK)
-        beam((-.24, -.98, .92), (-.24, .98, .92), .044, PALE); [(beam((-.24, y * e, .74), (-.24, y * e, 1.10), .032, PALE), bind((-.24, y * e, .92), (0, 0, 1), .046)) for y in (1, -1) for e in (.64, .90)]; beam((-1.12, -.44, .88), (-1.12, .44, .88), .040, PALE); [beam((-1.12, y * .40, .30), (-1.12, y * .40, .92), .036) for y in (1, -1)]      # the bar behind and the cross beam: here the men push
+        beam((-.24, -.98, .60), (-.24, .98, .60), .044, PALE); [(beam((-.24, y * e, .48), (-.24, y * e, .84), .032, PALE), bind((-.24, y * e, .60), (0, 0, 1), .046)) for y in (1, -1) for e in (.64, .90)]; beam((-1.12, -.44, .60), (-1.12, .44, .60), .040, PALE); [beam((-1.12, y * .40, .30), (-1.12, y * .40, .64), .036) for y in (1, -1)]      # the bar behind and the cross beam: here the men push
         half = lambda q: (.60 * math.copysign(abs(math.sin(q)) ** .80, math.sin(q)), EAVE - .08 + (TOP - EAVE + .08) * max(0, math.cos(q)) ** .74)      # half a turn from eave to eave: a bow, a little pointed on top
         arch = lambda x, g=0, n=30: [Vector((x, (1 + g) * y, z + g * .5)) for y, z in (half(R(-90 + 180 * k / n)) for k in range(n + 1))]
         beam((-1.06, 0, TOP - .06), (1.06, 0, TOP - .06), .044, PALE)
@@ -114,13 +114,13 @@ class Ram:
 
     def pose(self, anim, i, n, d):
         F = Matrix.Rotation(R(-45 * d), 4, 'Z'); self.root.matrix_basis = F; s = SWING[i] if anim == 'attack' else 0; lift = .35 * s * s; self.trunk.location = (s, 0, HANG + lift); self.trunk.rotation_euler = (0, 0, 0); self.ropes(s, lift)
-        for w in self.wheels: w.rotation_euler = (0, R(360 * i / 8) if anim == 'walk' else 0, 0)
+        for w in self.wheels: w.rotation_euler = (0, R(240 * i / 8) if anim == 'walk' else 0, 0)
         self.car.location.x = .012 * (i in (3, 4)) if anim == 'attack' else 0; steps = pe.walk(8); feet = dict(foot=1, tL=6, tR=20)
         for j, (k, J) in enumerate(self.men.items()):
-            x, y = MEN[k]; side = j > 1; inn = 1 if y < 0 else -1; hold = dict(armR=1, armL=1, vR=(-.4, -1, -.7), vL=(-.4, 1, -.7), oR=(.33, -.115, .82), oL=(.33, .115, .82))
+            x, y = MEN[k]; side = j > 1; inn = 1 if y < 0 else -1; hold = dict(armR=1, armL=1, vR=(-.4, -1, -.7), vL=(-.4, 1, -.7), oR=(.33, -.115, .82 if side else .75), oL=(.33, .115, .82 if side else .75))
             if anim == 'walk': p = {**steps[(i + 3 * j) % 8], **hold, 'sp': 27, 'head': -16}
             elif anim == 'attack':      # they swing the trunk with the hauling ropes: back with bent knees, then the whole body goes with it
-                q = s / .32; p = P(**feet, **{**hold, 'oR': (.30 + .10 * q, -.10, .84 + .04 * q), 'oL': (.30 + .10 * q, .12, .86 + .04 * q)}, sp=14 + 18 * q, dz=.10 - .03 * q, head=-8, gL=(.20, .09, 0), gR=(-.22, -.09, 0), fR=16 + 12 * q)
+                q = s / .32; p = P(**feet, **{**hold, 'oR': (.30 + .10 * q, -.10, .80 + .04 * q), 'oL': (.30 + .10 * q, .12, .80 + .04 * q)}, sp=14 + 18 * q, dz=.10 - .03 * q, head=-8, gL=(.20, .09, 0), gR=(-.22, -.09, 0), fR=16 + 12 * q)
             else: p = P(**{**STAND, 'sp': 9 if side else 14, 'head': -6, 'hy': (10, -14, 16, -8)[j]}, **hold)
             pe.apply(J, p, d, 'walk' if anim == 'walk' else 'idle', i, 'none'); q = F @ Vector((x, y, 0))
             for o in (J['root'], J['loose'], J['pool']): o.location.x += q.x; o.location.y += q.y
@@ -174,7 +174,7 @@ def caravan():
     return Caravan
 
 
-SETUP = dict(ram=([('idle', 1), ('walk', 8), ('attack', 8)], {'attack': 1.6}, .76, (400, 360, 190, 235), lambda kind: Ram()), caravan=([('idle', 1), ('walk', 8), ('left', 1)], {}, .78, (360, 320, 175, 200), lambda kind: caravan()()))
+SETUP = dict(ram=([('idle', 1), ('walk', 8), ('attack', 8)], {'attack': 1.6}, .76, (560, 480, 270, 310), lambda kind: Ram()), caravan=([('idle', 1), ('walk', 8), ('left', 1)], {}, .78, (360, 320, 175, 200), lambda kind: caravan()()))
 sets, times, size_, room, make_ = SETUP[WHO_]
 px.SETS[WHO_] = [(n, c, '', None) for n, c in sets]; px.TIMES[WHO_] = times; px.TWIN[WHO_] = {}; px.MOUNTED = (*px.MOUNTED, WHO_); px.Mounted = make_; px.SIZE = size_; px.SW, px.SH, px.SAX, px.SAY = core.fit(*room)
 

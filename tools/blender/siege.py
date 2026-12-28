@@ -1,4 +1,4 @@
-"""The siege weapons, drawn anew with their men (docs/answers-new.md, 29 December 2026): stonethrower, mahashila, rathamusala, siegegun.
+"""The siege weapons, drawn anew with their men (docs/answers-new.md, 29 December 2026): stonethrower, mahashila, rathamusala, siegegun, ram.
 
     python3 tools/blender/siege.py <outdir> <unit>:<dir>[:frames]     one direction (0-7), all or chosen pictures
     python3 tools/blender/siege.py <outdir> sheet:<unit>              packs the eight directions into <outdir>
@@ -27,11 +27,14 @@ class Parts:
         for K, look in ((self.W, TIMBER), (self.M, METAL), (self.B, CLOTH), (self.S, STEEL)):
             if K.v: K.make(look, self.par)
 
-    def bar(self, a, b, w, h, col=TEAK, up=(0, 0, 1), ch=.26, K=None, end=None):
+    def bar(self, a, b, w, h, col=TEAK, up=(0, 0, 1), ch=.20, K=None, end=None):
         """A squared beam with its edges taken off: w and h are half its width and height. Light above, dark below."""
         a, b = V(a), V(b); x = (b - a).normalized(); u = V(up); u = (u - x * u.dot(x)).normalized(); s = u.cross(x); c = min(w, h) * ch * 1.3
         sec = [(w - c, h), (w, h - c), (w, -h + c), (w - c, -h), (-w + c, -h), (-w, -h + c), (-w, h - c), (-w + c, h)]; tone = (1.28, 1.30, .74, .62, .62, .74, 1.30, 1.28) if u.z > .3 else (1.12, 1.12, .92, .92, .92, .92, 1.12, 1.12)
-        ring = lambda p, k=1.: [p + s * (i * k) + u * (j * k) for i, j in sec]; cs = [np.asarray(col) * t for t in tone]; e = np.asarray(col) * 1.45 if end is None else end; (K or self.W).rows([[a] * 8, ring(a, .86), ring(a, .86), ring(a + x * c * .6), ring(b - x * c * .6), ring(b, .86), ring(b, .86), [b] * 8], [[e * .8] * 8, [e] * 8, cs, cs, cs, cs, [e] * 8, [e * .8] * 8])
+        ring = lambda p, k=1.: [p + s * (i * k) + u * (j * k) for i, j in sec]; K = K or self.W; e = np.asarray(col) * 1.45 if end is None else end; A_, B_ = ring(a), ring(b)
+        face = (1.75, 1.02, .50, .58, .50, 1.02, 1.75, 1.22) if u.z > .3 else (1.45, 1.0, .62, .80, .62, 1.0, 1.45, 1.12)      # each face by itself, so that it stays flat: the taken-off edges catch the light above and are dark below
+        for i in range(8): j = (i + 1) % 8; K.rows([[A_[i], A_[j]], [B_[i], B_[j]]], [[np.asarray(col) * face[i]] * 2] * 2, closed=False)
+        for p, q in ((a, A_), (b, B_)): K.rows([[p] * 8, q], [[e * .8] * 8, [e] * 8])
         return x, s, u
 
     def band(self, a, b, t, w, h, wide=.045, col=IRON, rivets=True, up=(0, 0, 1)):
@@ -139,7 +142,7 @@ def boulder(par, p, r, seed=0): return ball(r, mat(('#9c9486', '#b3aa9a', '#857d
 
 
 import importlib
-SETUP = dict(stonethrower=(.76, (700, 720, 340, 520)), mahashila=(.76, (700, 620, 340, 430)), rathamusala=(.76, (640, 520, 320, 340)), siegegun=(.76, (700, 520, 340, 330)))
+SETUP = dict(ram=(.76, (600, 460, 290, 300)), stonethrower=(.76, (700, 720, 340, 520)), mahashila=(.76, (700, 620, 340, 430)), rathamusala=(.76, (640, 520, 320, 340)), siegegun=(.76, (700, 520, 340, 330)))
 size_, room = SETUP[WHO_]; own = importlib.import_module('siege_' + WHO_)
 px.SETS[WHO_] = [(n, c, '', None) for n, c in own.SETS]; px.TIMES[WHO_] = own.TIMES; px.TWIN[WHO_] = {}; px.MOUNTED = (*px.MOUNTED, WHO_); px.Mounted = own.Unit; px.SIZE = size_; px.SW, px.SH, px.SAX, px.SAY = core.fit(*room)
 
