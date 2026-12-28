@@ -22,7 +22,7 @@ if (mode === 'rival') {
 const WANT = {
   1: ['house', 'farm', 'mill', 'storehouse', 'dock', 'lookout', 'barracks', 'range', 'stable', 'town', 'fence', 'fence_gate_x', 'spearman', 'archer', 'javelin', 'scout', 'chariot'],
   2: ['ram', 'market', 'tower', 'wall', 'gate_x', 'gate_y', 'vidya', 'siegeyard', 'smithy', 'swordsman', 'horseman', 'longbowman', 'mahashila', 'rathamusala', 'thrower'],
-  3: ['arogya', 'vaidya', 'elephantpen', 'elephant', 'guardsman', 'rajput', 'cholaguard', 'khandait', 'wonder'],
+  3: ['fort', 'arogya', 'vaidya', 'elephantpen', 'elephant', 'guardsman', 'rajput', 'cholaguard', 'khandait', 'wonder'],
   4: ['warelephant', 'matchlockman', 'pattabaz', 'savar', 'cannon', 'malik', 'ownmavala', 'ownmaratha', 'ownafghan', 'ownmalwa', 'owngujarat', 'ownmewati', 'owncamelgun'],
 }, STUDY = { 2: 'physician drums ghati reach1 ranks horsecare scouts measures geometry calendar', 3: 'reach2 surgeons elephantcare siege fort roads', 4: 'herbs volley muster slits mail founding' };
 for (const n in WANT) for (const k of WANT[n]) { const d = BUILDINGS[k] || UNITS[k]; if (!d) { console.log('     there is no', k); continue; } if (ageOf(d) !== +n) ok(`${k} belongs to age ${n}`, false, 'it is ' + ageOf(d)); }
@@ -32,6 +32,7 @@ ok('every age opens something', [2, 3, 4].every((n) => BUILD_MENU.some((k) => ag
 for (const [n, d] of Object.entries(AGES)) if (d.desc) { const says = d.desc.split('New: ')[1]; for (const k of Object.keys(UNITS).filter((q) => says.replace(/\.$/, '').split(', ').includes(UNITS[q].name) && !UNITS[q].hero && Object.values(BUILDINGS).some((b) => (b.trains || []).includes(q)))) ok(`the text of the ${d.name} speaks true of ${UNITS[k].name}`, ageOf(UNITS[k]) === +n); }
 
 // ---- an open match, age by age
+BUILDINGS.fort.unseen = false; // as in the game, once its pictures are there (js/sprites.js)
 const start = (age) => { const g = new Game({ seed: 5, size: 161, difficulty: 'standard', age }); g.revealAll?.(); return g; }, rich = (g) => { for (const r in g.players[0].res) g.players[0].res[r] = 90000; }, HOUSES = ['barracks', 'range', 'stable', 'elephantpen', 'siegeyard'];
 const spot = (g, type) => { const s = g.map.starts[0]; for (let r = 6; r < 60; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (Math.max(Math.abs(i), Math.abs(j)) === r && g.canPlace(0, type, Math.round(s.x) + i, Math.round(s.y) + j)) return [Math.round(s.x) + i, Math.round(s.y) + j]; };
 const build = (g, type) => { const at = spot(g, type); return g.placeBuilding(0, type, ...(at || [9, 9])); };
