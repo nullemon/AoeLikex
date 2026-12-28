@@ -1,6 +1,6 @@
 """The Mahashilakantaka: a frame of whole trunks, a huge bow of bundled bamboo and horn-coloured wood lying flat before it, a thick arm with a bowl; three men draw it with a great lever wheel. Ahead is +X."""
 from siege import *
-SETS = [('idle', 1), ('walk', 8), ('attack', 8), ('wind', 12)]; TIMES = {'attack': .8, 'wind': 4.6}
+SETS = [('idle', 1), ('walk', 8), ('attack', 8), ('wind', 8)]; TIMES = {'attack': 1.28, 'wind': 4.6}
 THROW = [1., .62, .02, -.04, .03, .0, .0, .0]; WIND = [.0, .06, .16, .26, .36, .46, .56, .66, .76, .86, .94, 1.]
 LOG, BARK, HORN, CANE = hue('#74492b'), hue('#4e3422'), hue('#8a4a24'), hue('#cfa24c')
 FOOT, ARM = V((.02, 0, .62)), 2.22; WX, WZ, WR = -1.36, .94, .66
@@ -64,13 +64,14 @@ class Unit(Machine):
         return bowl, up, P_
 
     def pose(self, anim, i, n, d):
+        if anim == 'wind': i = (0, 2, 3, 5, 6, 8, 9, 11)[i]      # eight of the twelve steps, to spare the memory
         self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); at_, wd, wk = anim == 'attack', anim == 'wind', anim == 'walk'; q = THROW[i] if at_ else WIND[i] if wd else 1.; L = self.fresh(); bowl, up, P_ = self.spring(L, q); g = self.G
         turn = -30 * i if wd else 0; self.great.rotation_euler = (0, R(turn), 0); hit = {2: 1, 3: .5}.get(i, 0) if at_ else 0; self.car.location = (.03 * hit, 0, .02 * hit); self.car.rotation_euler = (0, R(2.0 * hit), 0); self.show(self.heap, not wk)
         for w in self.wheels: w.rotation_euler = (0, R(270 * i / 8) if wk else 0, 0)
         if not at_ or i == 0: L.rope([P_[9], V((WX, 0, WZ + .10))], .030)
         spots = [(-.12, -.08), (.12, -.10), (.0, .12), (-.02, -.0), (.10, .06)]; side = V((0, 1, 0)); ahead = up.cross(side)
         if (at_ and i < 2) or not at_ and (not wd or i > 9): [boulder(L.par, bowl + up * (.06 + .10 * (k > 2)) + ahead * a + side * b, .115, k) for k, (a, b) in enumerate(spots)]
-        elif at_ and i in (2, 3): [boulder(L.par, bowl + V((.55 + .24 * k + .9 * (i - 2), (-.22, .20, -.05, .26, -.16)[k], (.52, .30, .72, .60, .40)[k] + .25 * (i - 2))), .115, k) for k in range(5)]
+        elif at_ and i == 2 and os.environ.get('STONES'): [boulder(L.par, bowl + V((.55 + .24 * k + .9 * (i - 2), (-.22, .20, -.05, .26, -.16)[k], (.52, .30, .72, .60, .40)[k] + .25 * (i - 2))), .115, k) for k in range(5)]
         L.done(); put = lambda k, *q_, **w: self.put(k, *q_[:3], d, anim, i, *q_[3:], **w); X0, Z0, Yw = WX * g, WZ * g, -.86 * g; W_ = WR * g; star = lambda a, y=0: V((X0 + W_ * math.cos(R(a)), Yw + y, Z0 + W_ * math.sin(R(a))))
         if wk:
             put('ma_1', -2.62, .40, 0, push(i, 0), V((-2.26, .24, .74)), V((-2.26, .56, .74))); put('ma_2', -2.62, -.40, 0, push(i, 3), V((-2.26, -.56, .74)), V((-2.26, -.24, .74))); put('ma_3', -.30, 1.52, 0, push(i, 5, 20), V((.10, 1.28, .92)), V((.10, 1.56, .92)))

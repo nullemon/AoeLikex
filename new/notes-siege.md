@@ -19,3 +19,4 @@ All: the shot or blow falls at 0.32 seconds, where the game counts it (`js/game.
 `new/<name>/` holds the sheets, `<name>.json` (`entry` for manifest.json under `units`; `pace` and `crop` for PACE and CROPS in js/sprites.js), `button.png` and `table.jpg` (all to look at). The pace follows from how far the wheels roll. The entries name several sheets in `files`, as the game already reads them.
 
 - **stonethrower**: 27 x 8 pictures (idle 1, walk 8, attack 10, wind 8), pace 4.5, beams squared as asked. Packed again after your answer: five sheets instead of seven, about 155 MB unpacked instead of 190. The long shadow of the raised arm ends where the shadow of the machine at rest ends (`tools/blender/siege_cut.py`).
+- **mahashila**: 25 x 8 pictures (idle 1, walk 8, attack 8, wind 8), pace 4.5, four sheets, about 115 MB unpacked. Three men push it when it moves; from the first direction the machine hides two of them.
