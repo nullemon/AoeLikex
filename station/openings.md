@@ -115,3 +115,4 @@ QUESTION (Night of lamps): is the full film right for the horns and the title, o
 - 05:37 City houses: **stone thrower packed again** (27 pictures, 155 MB) and **mahashila finished** (25 pictures, 115 MB). The great gun is drawing, then the ram and the rathamusala (drawn once, a brass bar had turned white, so it is drawn again).
 - 06:28 City houses: **great siege gun finished** (25 pictures, 85 MB, no smoke, place of the muzzle in `new/notes-siege.md`). The ram is being packed, the rathamusala is last.
 - 06:32 City houses: **ram finished** (17 pictures, 46 MB). Only the rathamusala is still drawing.
+- 06:33 City houses: I take **the bridge** (24 pictures, `docs/buildings/bridge.md`) after the rathamusala, unless City market has already begun it; the cloths and the smithy's buttons stay with City market.
