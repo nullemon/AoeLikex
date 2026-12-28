@@ -34,7 +34,7 @@ export function taken(game, owner, type) {
 const idle = (m, type) => !!m.raises && !m.notrain && ['barracks', 'range', 'elephantpen'].includes(type) && !(m.raises[type] || []).length;
 // What stands in the way of this kind of building, in words, or null. Everybody may build what is not somebody's own.
 export function barred(game, owner, type) {
-  const d = BUILDINGS[type]; if (d.engines && game.mission && !(game.mission.raises || {})[type]) return 'Not in this battle'; if (game.mission && idle(game.mission, type)) return 'Not in this battle'; if (!d.own) return null;
+  const d = BUILDINGS[type]; if (type === 'fort' && (d.unseen || game.mission)) return 'Not in this battle'; if (d.engines && game.mission && !(game.mission.raises || {})[type]) return 'Not in this battle'; if (game.mission && idle(game.mission, type)) return 'Not in this battle'; if (!d.own) return null;
   if (game.mission) return 'Not in this battle';
   if (!(KINGDOMS[game.players[owner].realm] || []).includes(type)) return `Your kingdom has no ${d.name}`;
   return taken(game, owner, type) || (single(game, type) ? `You already have ${d.name}` : null);

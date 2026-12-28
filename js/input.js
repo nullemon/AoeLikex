@@ -7,6 +7,7 @@ import { fishWord } from './dockview.js';
 import { enter } from './pause.js';
 import { BUILDINGS, takes, nameOf } from './data.js';
 import { FORMS, formOf, placesAt, fresh } from './orders.js';
+import { beside } from './lanes.js';
 
 const ORDER_KEYS = { r: 'roam', g: 'guard', t: 'patrol', z: 'lie', m: 'pace', n: 'form:', f: 'front:on' }; for (const [k, f] of Object.entries(FORMS)) ORDER_KEYS[f.key] = 'form:' + k; // the keys of the army's orders (js/ui.js shows them)
 
@@ -388,7 +389,7 @@ export class Input {
       if (x !== y) pl.type = x > y ? 'gate_x' : 'gate_y';
     }
     const def = BUILDINGS[pl.type];
-    pl.tx = Math.round(wx - (def.w || def.size) / 2); pl.ty = Math.round(wy - (def.h || def.size) / 2);
+    [pl.tx, pl.ty] = beside(this.game, pl.type, wx - (def.w || def.size) / 2, wy - (def.h || def.size) / 2);
     pl.ok = this.game.canPlace(0, pl.type, pl.tx, pl.ty);
   }
   // Turn a gate the other way, about its middle.

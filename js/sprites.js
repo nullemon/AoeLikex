@@ -113,6 +113,7 @@ export class Sprites {
       if (G['sabha' + a]) G['town' + a] = G['sabha' + a]; else delete G['town' + a];
     }
     UNITS.cannon.unseen = !this.man.units.cannon; // nobody trains one before its pictures are there
+    BUILDINGS.fort.unseen = !this.man.buildings.fort_a3 && !this.man.buildings.fort;
     BUILDINGS.vidya.unseen = !this.man.buildings.vidya; // nor builds the Vidyapitha, the computer neither (js/ai.js)
     for (const k in UNITS) if (UNITS[k].own) UNITS[k].unseen = !this.man.units[k] && !(UNITS[k].lent && this.man.units[UNITS[k].art]); else if (UNITS[k].fleet) UNITS[k].unseen = !this.man.units[k] && !this.man.units[UNITS[k].art]; // nor builds a boat that has none
     // things of the battles whose own pictures are not there yet borrow a still one from the sights of the land

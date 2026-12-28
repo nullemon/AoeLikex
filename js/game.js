@@ -609,7 +609,7 @@ export class Game {
   aid(b) {
     if (!b.guests || !b.guests.length) return 0;
     const bows = b.guests.filter((u) => u.def.cls === 'archer').length;
-    return Math.min(b.def.room > 9 ? 5 : 3, bows + Math.floor((b.guests.length - bows) / 3));
+    return Math.min(b.def.aids || (b.def.room > 9 ? 5 : 3), bows + Math.floor((b.guests.length - bows) / 3));
   }
   // A wounded soldier who stands idle beside his own hall gets well by and by.
   recover(u, dt) {
@@ -741,6 +741,7 @@ export class Game {
     const bar = barred(this, owner, type); if (bar) return bar; if (def.wharf && !navigable(this)) return this.mission ? 'Not in this battle' : 'No water here is broad enough for boats';
     if (this.mission && (def.sacred || (def.studies && !this.mission.learns) || (this.mission.builds && type !== 'town' && !this.mission.builds.includes(type)))) return 'Not in this battle'; // builds: what may be built in this battle; without it everything
     if (def.one && this.active.some((e) => e.kind === 'building' && e.type === type && e.owner === owner && !e.dead)) return `You already have a ${def.name}`;
+    if (def.most && this.active.filter((e) => e.kind === 'building' && e.type === type && e.owner === owner && !e.dead).length >= def.most) return `You already have ${def.most} of these`;
     if (def.sacred && this.wonderOf(owner)) return 'You already have a wonder';
     if (!this.canPlace(owner, type, tx, ty)) return this.whyNot(owner, type, tx, ty);
     const miss = this.missing(owner, cost);
