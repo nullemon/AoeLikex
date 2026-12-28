@@ -88,3 +88,4 @@ QUESTION (Night of lamps): is the rough film right, or is there something to men
 - Seen by the rain clip thread: the kitchen house looked like a barrel. Now three small huts of clay with steep thatch in courses and a raised smoke cap (`RO.kitchen`), looked at from near in two test pictures. A cream cloth on the balcony that looked like a towel is saffron.
 - New for the film: `P6.ripple(t)` before every picture (t in seconds) moves the water; `P6.dawn(k)` as before now also brings up the glints.
 - The far still was drawn before the new huts and the saffron cloth; the near still has the cloth. Not seen in motion by me: water, smoke, light coming up. If the water flickers in the film, lower the strength (3.2 in `stuffs`, canal6).
+- 00:21 Night of lamps: takes the card for the test stills and then the full film of opening 3 (cleared 16:20 UTC, the owner said yes in the chat), one process, about 45 minutes.
