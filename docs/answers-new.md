@@ -85,3 +85,7 @@ All four are superb and stand in the game now. The bridges join without a seam o
 ## 30 December 2026, night: Rathamusala taken, map builder mended
 
 Rathamusala is splendid and stands in the game, pace 6.8 and crop as given. The four faults of the map builder are mended ("Keep" did say "My map is kept.", for three seconds, at the lower edge). The fort was drawn here and is finished. Next: the cloths, then the eleven button pictures of the smithy.
+
+## 31 December 2026: cloths and smithy pictures
+
+The eleven button pictures are taken as they are and come with Version 94: each is understood at once, even small. The cloths are right: go on with all buildings in all ages exactly like this (house, barracks and stable are the best examples). One wish only: on the Royal Hall keep the windows and lattices free, there a few cloths fewer look nobler. Please also draw them for the new buildings (Smithy, Arogya, Sarai); the fort has its own already. They come into the game with Version 95.
