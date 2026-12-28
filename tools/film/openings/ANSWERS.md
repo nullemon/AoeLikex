@@ -50,3 +50,5 @@ Yes: more houses left and right up to the edge of the picture, and the park narr
 5. Round flowering bushes like balls on sticks: broader, irregular, some petals on the ground. Grove less even in height.
 6. End of the camera: lens about 40 instead of 33, so that the palace with both towers fills the breadth and the roofs in front take less.
 Then hand it to "Age of India rain clip filming" for the rough film. Thank you, this has become a great picture.
+
+**15:03 UTC, order of the graphics card:** 1. Night of lamps, rough film (running). 2. Rain clip, rough film of the city gate, as soon as the first is finished. 3. Stills of Teaser, houses, market (short ones may slip in between two films). 4. Night of lamps, full film, only when the hands, the turban and the groups of men are mended and the rough film has been looked at by the cloud thread. If somebody whose turn it is is not ready, the next one goes on.
