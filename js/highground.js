@@ -2,6 +2,7 @@
 // It holds only where the picture shows it: on the bare, broken ground that belongs to a painted hill, at most two steps from its rocks (js/lands.js relief: the hill itself is closed, nobody walks there). Flat lands have none of it.
 //   high(map, x, y)          does this place lie on such a slope?
 //   edge(map, a, b)          what an arrow from a is worth against b: 1.25, 0.75 or 1
+//   sign(g, u)               the panel's little arrows beside the values of a soldier: { at: 'atk' or 'armor', up: does it help him, says: the short line, why }, or null when the ground does not matter now
 //   climb(ai, men)           the computer: archers on their way to an enemy take their stand on a slope, if one lies near and reaches him
 export const EDGE = 0.25; const REACH = 2, INSIDE = 5, kept = new WeakMap();
 const slopes = (map) => {
@@ -16,6 +17,12 @@ const slopes = (map) => {
 export function high(map, x, y) { if (!map.relief || !map.steep) return false; const i = Math.floor(x), j = Math.floor(y); return map.inside(i, j) && !!slopes(map)[j * map.size + i]; }
 export function edge(map, a, b) { if (!map.relief || !map.steep || !slopes(map).any) return 1; const p = high(map, a.x, a.y), q = high(map, b.x, b.y); return p === q ? 1 : p ? 1 + EDGE : 1 - EDGE; }
 export const shoots = (d) => !!d.projectile && d.cls !== 'gun'; // arrows, javelins and bullets of men and towers; the stones and balls of the engines come with their own weight
+
+export function sign(g, u) {
+  if (g.mission || u.kind !== 'unit' || u.def.caravan || u.def.boat) return null; const own = high(g.map, u.x, u.y);
+  if (u.owner === 0 && shoots(u.def) && u.order && u.order.t === 'attack') { const t = g.byId.get(u.order.id); if (t && !t.dead && edge(g.map, u, t) < 1) return { at: 'atk', up: false, says: 'Shoots uphill: hits less', why: 'Arrows shot up at a hillside hit a quarter weaker' }; } // whom he shoots at stands higher
+  if (!own) return null; return shoots(u.def) ? { at: 'atk', up: true, says: 'On a hillside: hits harder', why: 'Arrows shot down from a hillside hit a quarter harder' } : { at: 'armor', up: true, says: 'On a hillside: safer', why: 'Arrows from below hit a quarter weaker' };
+}
 
 export function climb(ai, men) {
   const g = ai.g, map = g.map; if (g.mission || !map.relief || !map.steep || !slopes(map).any) return; let n = 3; // so many at a time

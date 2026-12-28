@@ -154,7 +154,7 @@ img[src*="/busts/"] { image-rendering: pixelated; object-fit: cover; object-posi
 .nums.tight { gap: 0 6px; flex-wrap: nowrap; white-space: nowrap; font-size: 12px; line-height: 17px; } .nums.tight b { font-size: 13px; } .nums.least { gap: 0 4px; font-size: 11.5px; } .nums.least b { font-size: 1.04em; } .side.least .stat { font-size: 12.5px; }
 .desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 2px 0 0; font-size: 13px; line-height: 15px; color: var(--pale); } 
 .nums { display: flex; flex-wrap: wrap; gap: 0 7px; font-size: 13px; line-height: 19px; color: var(--pale); }
-.nums b { color: var(--light); font-size: 15px; }
+.nums b { color: var(--light); font-size: 15px; } .nums .hill { width: 20px; height: 20px; margin: -5px -3px -5px 1px; vertical-align: middle; } .nums .hill.down { transform: rotate(180deg); }
 button.portrait + .meta h3 { font-size: 27px; line-height: 34px; } button.portrait + .meta .stat { font-size: 17px; line-height: 26px; }
 .group { position: absolute; left: 6px; right: 0; top: 5px; bottom: 5px; padding: 2px 6px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-content: center; } .group ~ p { display: none; }
 @media (min-width: 561px) and (min-height: 521px) { .group:has(> :nth-child(9)) { gap: 7px 5px; align-content: safe center; overflow-y: auto; scrollbar-width: none; } .group:has(> :nth-child(9)) .chip { width: 48px; height: 48px; } .group:has(> :nth-child(11)) { gap: 7px 4px; padding: 2px 3px; } .group:has(> :nth-child(11)) .chip { width: 40px; height: 40px; border-width: 7px; border-image-width: 7px; } } /* many kinds: a little smaller, so that nobody is cut off */
