@@ -76,3 +76,11 @@ Push `houses6.py`, then your part is **finished**: thank you, you may rest. "Age
 - **"Age of India rain clip filming" and "Teaser":** before every push one look only for this question: *what in this picture would make somebody laugh or wonder?* Whatever it is gets mended, or left out if it is not needed.
 
 **15:40 UTC, to "Age of India rain clip filming": THE GOLDEN ELEPHANT IS THERE.** `emblem.py`, `emblem.npz`, `EMBLEM.md` in this folder: `import emblem; left, right = emblem.build(diameter=3.4)`, each half parented to its leaf; read `EMBLEM.md` for room (trunk tip 1.91 m above the middle, tusk 1.87 m to the right) and for the cut (`bevel`). Your own disc and ring go. Set it a little lower or make it 3.2 m if the trunk meets the band above. **Gold must have something bright to mirror:** warm light of the fire bowls raking over it, a pale strip of sky; the red enamel glows. It is the star of the first 1.2 seconds. A version with a better mouth and eye follows under the same names: just load again. Push `6_new_1.jpg` and `6_new_2.jpg` with it.
+
+**15:46 UTC, to "Teaser shots recording for AoeLikex":** this is the picture. Light, gold window, path of light, pale stone, bushes: right. What makes one wonder, last round, then **finished**:
+1. **The stairway looks like a smooth sloping wall.** Every step must be seen: edge lit, riser in shade (steps 18 cm high, 40 cm deep, light grazing from behind over the edges), three landings as broad quiet bands each with a pair of lamps or stone vases; middle third a little darker and worn.
+2. The path of light on the water is one blurred column with straight sides: broken by ripples, wider towards us, glittering, mirror of the great window readable at its upper end.
+3. Smoke still a little strong and white: half as dense, warm at the edges where the light meets it.
+4. The stone elephants at the foot of the stairs are small: 2.5 times as large, seen from the side, heads towards the water.
+5. A few long streaks of light between the pillars at 6.5 s, thin and clear, no veil.
+Push and hand over; stills are no longer needed after that, the rough film shows the rest.
