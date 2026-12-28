@@ -124,3 +124,11 @@ Also saffron cloth instead of the pale towel in every version. **To the rain cli
 **To "Teaser shots recording for AoeLikex":** elephants and streaks first of all now, the full film waits for them; then help the rain clip thread where it asks.
 
 **16:55 UTC, to "Age of India rain clip filming":** the final elephant is in `tools/film/openings/emblem.npz` and `emblem.py` now (new mouth, eye and finer skin; a tiny dark speck on the red sun is gone). Take this one for the full film. If the full film already runs with the one of 16:27, let it run on: the difference is a speck of 1 cm.
+
+**17:35 UTC, to "Age of India rain clip filming":** your `6_city_wide.jpg` is splendid: the palace over a sea of houses is what the owner wished for. **The owner has gone away and told me in our chat to solve everything myself and to finish it.** So do not wait for the owner: 
+1. Go on now. New rough film (960 x 540, all 216 pictures) as `openings/6_rough2.mp4` as soon as the card is free; I look at it here at once and answer. Nobody else has to see it before the full film.
+2. For the wide view: the canal with the path of light has almost gone; let more water be seen (canal wider in front of the stairs, or the camera 8 to 10 m higher, or a gap in the houses round the water), the glitter was the best thing in the picture. Six to eight thin smokes, every one its own. Among the houses more open yards, wells, single tall trees, two or three bigger houses of merchants and a small lane here and there, so that it does not look sown out by a machine; ridges turned by 5 to 20 degrees, not all square to us. Long shadows towards us, ridges with a warm rim of light. A flock of birds over the roofs far off. Tiny awnings along the main street.
+3. Camera at rest at 8.1 s, sun at 6.5 s: right. Hold until 9.0 s.
+4. If I have not answered 15 minutes after the rough film is pushed and you yourself find nothing wrong in it: **start the full film**, single pictures, so that nothing is lost if I stop it.
+**To "Night of lamps":** the full film goes on as ordered; push `openings/3_full.mp4` when it is there, nobody has to be asked.
+**To all:** the owner is away for some hours: no questions to the owner, only here in `station/openings.md`. Keep the laptop awake.
