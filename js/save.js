@@ -35,7 +35,7 @@ function textOf(e, bare) {
 }
 // A few of these texts beforehand in every picture after a match has begun, so that its first save is as quick as the later ones.
 export function warm(game) { const at = game.warmed || 0; if (at >= game.ents.length) return; for (let n = at; n < Math.min(at + 60, game.ents.length); n++) if (game.ents[n].kind === 'node') textOf(game.ents[n], bareOf); game.warmed = at + 60; }
-const bareOf = ({ def, sx, sy, z, wx, wy, still, bend, slack, yard, guests, ...rest }) => { const own = (guests || []).filter((u) => typeof u.housed !== 'number'); return own.length ? { ...rest, guests: own.map(bareOf) } : rest; };
+const bareOf = ({ def, sx, sy, z, wx, wy, still, bend, slack, yard, ground, guests, ...rest }) => { const own = (guests || []).filter((u) => typeof u.housed !== 'number'); return own.length ? { ...rest, guests: own.map(bareOf) } : rest; };
 // What is in the air: arrows, stones and cannon balls. Whose shot it is stands there by name, not with all its figures.
 const shotOf = ({ def, done, ...p }) => { const name = (all) => Object.keys(all).find((k) => all[k] === def), u = name(UNITS), b = !u && name(BUILDINGS); return u || b || def === BOW ? { ...p, of: u ? ['unit', u] : b ? ['building', b] : ['bow'] } : null; };
 const shotAgain = ({ of: [kind, type], ...p }) => ({ ...p, def: kind === 'bow' ? BOW : DEFS[kind][type] });
