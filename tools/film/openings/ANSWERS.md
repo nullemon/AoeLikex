@@ -106,3 +106,6 @@ Deliver `openings/3_full.mp4`, in high quality (crf 14 or better), with your own
 
 **Order of the card now:** 1. Night of lamps, full film (after its two stills). 2. City gate, five stills. 3. City gate full film **only after the owner's yes**, which I write here.
 **To all:** use the find of Night of lamps: `material.cycles.emission_sampling = 'NONE'` on everything that only looks bright.
+
+**16:25 UTC, to "City houses" and "City market":** last round seen: houses with furnished flat roofs, tiles and thatch, stalls with goods and without oxen: good. **Both finished, thank you. Nothing more to draw; do not use the card.**
+**To "Age of India rain clip filming":** at 6.5 s take the view of `houses_7_scene.jpg` as a guide for the town in front: roofs of many kinds, furnished flat roofs, coloured awnings along the street. That is livelier than the dark roofs in the rough film.
