@@ -24,6 +24,7 @@ import { tally, joined, trained, aged, traded, raised, gone, count } from './tal
 import { FAR, herds as country, held, stray } from './bigland.js';
 import * as orders from './orders.js';
 import * as room from './room.js';
+import * as giant from './bigsiege.js';
 
 const WATCH_CALM = 40; // seconds without an enemy in sight before a watchtower calls again
 const CELL = 3; // spatial hash cell size in tiles
@@ -225,11 +226,11 @@ export class Game {
   front(b) { return b.rally ? b.rally : b.plan ? { x: b.tx + 3, y: b.ty + 7 } : { x: b.x + b.size, y: b.y + b.size }; }
   rect(e) { return { tx: e.tx, ty: e.ty, size: e.size, w: e.w, h: e.h, walkable: e.kind === 'building' && e.def.walkable }; }
   dist(u, t) {
-    if (t.kind === 'unit' && t.def.boat) return off(t, u.x, u.y) - (u.def.boat ? 0 : u.def.radius || 0);
-    if (t.kind === 'unit') return Math.hypot(t.x - u.x, t.y - u.y) - (u.def.radius || 0) - t.def.radius;
+    if (t.kind === 'unit' && t.def.boat) return off(t, u.x, u.y) - (u.def.boat ? 0 : giant.hub(u.def));
+    if (t.kind === 'unit') return Math.hypot(t.x - u.x, t.y - u.y) - giant.hub(u.def) - t.def.radius;
     const dx = Math.max(t.tx - u.x, 0, u.x - (t.tx + (t.w || t.size)));
     const dy = Math.max(t.ty - u.y, 0, u.y - (t.ty + (t.h || t.size)));
-    return Math.hypot(dx, dy) - (u.kind === 'unit' ? u.def.radius : 0);
+    return Math.hypot(dx, dy) - (u.kind === 'unit' ? giant.hub(u.def) : 0);
   }
   forUnitsNear(x, y, r, fn) {
     const c0 = Math.max(0, Math.floor((x - r) / CELL)), c1 = Math.min(this.gridW - 1, Math.floor((x + r) / CELL));
@@ -435,7 +436,7 @@ export class Game {
     let fx = x - mx, fy = y - my, far = Math.hypot(fx, fy);
     if (far < 1.5) { const u = units[0]; fx = Math.cos(u.dir * Math.PI / 4); fy = Math.sin(u.dir * Math.PI / 4); far = 1; } // on the spot: as they look now
     const q = Math.round(Math.atan2(fy, fx) / (Math.PI / 4)) * Math.PI / 4, look = ((Math.round(q / (Math.PI / 4)) % 8) + 8) % 8; fx = Math.cos(q); fy = Math.sin(q); // one of the eight ways a man can look
-    const rank = (u) => ({ inf: 0, villager: 0, elephant: 1, chariot: 2, cav: 2, archer: 3, gun: u.def.front ? 1 : 4 }[u.def.cls] ?? 2), side = (u) => (u.y - my) * fx - (u.x - mx) * fy, tall = (Math.abs(fx + fy) / 1.415) ** 2, more = 1 + 0.15 * tall, gap = (u) => u.def.boat ? u.def.beam * 1.2 : Math.max(0.64, u.def.space * 1.55, u.def.space > 0.55 ? u.def.space * 2.3 : 0) * (1.15 - 0.15 * tall); // one behind the other on the screen they need more room to be seen, whichever way they look: more, between the rows
+    const rank = (u) => ({ inf: 0, villager: 0, elephant: 1, chariot: 2, cav: 2, archer: 3, gun: u.def.front ? (u.def.great ? 1.5 : 1) : 4 }[u.def.cls] ?? 2), side = (u) => (u.y - my) * fx - (u.x - mx) * fy, tall = (Math.abs(fx + fy) / 1.415) ** 2, more = 1 + 0.15 * tall, gap = (u) => u.def.boat ? u.def.beam * 1.2 : Math.max(0.64, u.def.space * 1.55, u.def.space > 0.55 ? u.def.space * 2.3 : 0) * (1.15 - 0.15 * tall); // one behind the other on the screen they need more room to be seen, whichever way they look: more, between the rows
     const line = [...units].sort((a, b) => rank(a) - rank(b) || gap(b) - gap(a) || a.id - b.id), all = line.reduce((a, u) => a + (u.def.boat ? u.def.long * u.def.beam * 1.5 : gap(u) * more), 0), wide = Math.max(3.2, Math.min(17, Math.sqrt(line.reduce((a, u) => a + gap(u) ** 2, 0) * 2.4))); // broader than deep
     // the ground round the spot, by steps from it
     const R = Math.ceil(wide / 2 + Math.sqrt(all) + 6), W = 2 * R + 1, steps = new Int16Array(W * W).fill(-1), row = [R * W + R]; steps[row[0]] = 0;
@@ -448,9 +449,9 @@ export class Game {
       for (let r = 0; k < n && r < 60 && back < R * 1.4; r++) {
         const deep = line[k].def.boat ? line[k].def.long * 1.1 : gap(line[k]) * more / (1.15 - 0.15 * tall), men = []; let s = -wide / 2, last = null;
         while (k < n && s <= wide / 2 + 0.01) {
-          const u = line[k], g = gap(u); if (last !== null && rank(u) !== last && men.length && n - k > 3 && s > -wide / 6) break; // the next kind begins a row of its own
+          const u = line[k], g = gap(u); if (last !== null && rank(u) !== last && men.length && ((n - k > 3 && s > -wide / 6) || u.def.great || men[0].u.def.great)) break; // the next kind begins a row of its own
           const p = s + g / 2, px = cx - fx * (back + deep / 2) - fy * p, py = cy - fy * (back + deep / 2) + fx * p; if (p + g / 2 > wide / 2 + 0.6) break;
-          if (free || (good(px, py) && (!u.def.boat || lies(map, u.def, px, py, look)))) { men.push({ u, p, px, py }); last = rank(u); k++; s += g; } else s += 0.5;
+          if (free || (good(px, py) && giant.roomy(this, u, px, py) && (!u.def.boat || lies(map, u.def, px, py, look)))) { men.push({ u, p, px, py }); last = rank(u); k++; s += g; } else s += 0.5;
         }
         if (men.length) rows.push(men);
         back += deep;
@@ -459,14 +460,14 @@ export class Game {
     };
     const [, end] = lay(0, true), [got] = lay(-end / 2, false);
     for (const men of rows) { // a short row stands in the middle; whoever comes from the left stands on the left
-      const off = men.length > 1 || rows.length > 1 ? -(men[0].p + men[men.length - 1].p) / 2 : -men[0].p, moved = men.map((m) => [m.px - fy * off, m.py + fx * off]), ok = moved.every(([a, b], k) => good(a, b) && (!men[k].u.def.boat || lies(map, men[k].u.def, a, b, look))), kinds = new Map();
+      const off = men.length > 1 || rows.length > 1 ? -(men[0].p + men[men.length - 1].p) / 2 : -men[0].p, moved = men.map((m) => [m.px - fy * off, m.py + fx * off]), ok = moved.every(([a, b], k) => good(a, b) && giant.roomy(this, men[k].u, a, b) && (!men[k].u.def.boat || lies(map, men[k].u.def, a, b, look))), kinds = new Map();
       for (const m of men) { const g = gap(m.u); if (!kinds.has(g)) kinds.set(g, []); kinds.get(g).push(m.u); } // only men of the same breadth change places
       for (const l of kinds.values()) l.sort((a, b) => side(a) - side(b));
       men.forEach((m, k) => out.set(kinds.get(gap(m.u)).shift(), { x: ok ? moved[k][0] : m.px, y: ok ? moved[k][1] : m.py, look }));
     }
     if (got < n) { // too narrow for rows: the rest on any free ground, the nearest first
       const taken = [...out].map(([u, p]) => ({ x: p.x, y: p.y, r: Game.roomOf(u.def) })), rest = line.filter((u) => !out.has(u));
-      for (const close of [0, 1]) for (const c of row) for (const [di, dj] of [[0.25, 0.25], [0.75, 0.75], [0.75, 0.25], [0.25, 0.75]]) { if (!rest.length) break; const a = c % W, px = at[0] - R + a + di, py = at[1] - R + (c - a) / W + dj; const q = Game.roomOf(rest[0].def); if (rest[0].def.boat && !close && !lies(map, rest[0].def, px, py, look)) continue; if (rest[0].def.boat ? taken.some((t) => Math.abs((t.x - px) * fx + (t.y - py) * fy) < rest[0].def.long * (close ? 0.8 : 1.05) && Math.abs((t.y - py) * fx - (t.x - px) * fy) < rest[0].def.beam * (close ? 0.9 : 1.1)) : taken.some((t) => Math.hypot(t.x - px, t.y - py) < (close ? Math.max(0.48, rest[0].def.space * 1.1) : q + t.r))) continue; taken.push({ x: px, y: py, r: q }); out.set(rest.shift(), { x: px, y: py, look }); }
+      for (const close of [0, 1]) for (const c of row) for (const [di, dj] of [[0.25, 0.25], [0.75, 0.75], [0.75, 0.25], [0.25, 0.75]]) { if (!rest.length) break; const a = c % W, px = at[0] - R + a + di, py = at[1] - R + (c - a) / W + dj; const q = Game.roomOf(rest[0].def); if (!close && !giant.roomy(this, rest[0], px, py)) continue; if (rest[0].def.boat && !close && !lies(map, rest[0].def, px, py, look)) continue; if (rest[0].def.boat ? taken.some((t) => Math.abs((t.x - px) * fx + (t.y - py) * fy) < rest[0].def.long * (close ? 0.8 : 1.05) && Math.abs((t.y - py) * fx - (t.x - px) * fy) < rest[0].def.beam * (close ? 0.9 : 1.1)) : taken.some((t) => Math.hypot(t.x - px, t.y - py) < (close && !rest[0].def.great ? Math.max(0.48, rest[0].def.space * 1.1) : (q + t.r) * (close ? 0.85 : 1)))) continue; taken.push({ x: px, y: py, r: q }); out.set(rest.shift(), { x: px, y: py, look }); }
     }
     return out;
   }
@@ -694,7 +695,7 @@ export class Game {
     this.forUnitsNear(u.x, u.y, far + 1, (v) => {
       if (!this.foe(v.owner, u.owner) || v.dead || v.fled || v.def.caravan) return;
       const d = Math.hypot(v.x - u.x, v.y - u.y); if (d > far) return;
-      const mine = u.order && u.order.t === 'attack' && u.order.id === v.id, n = (this.beset.get(v.id) || 0) - (mine ? 1 : 0), s = d + Math.max(0, n - (v.def.radius > 0.5 ? 5 : 3)) * 1.1 - (mine ? 0.8 : 0);
+      const mine = u.order && u.order.t === 'attack' && u.order.id === v.id, n = (this.beset.get(v.id) || 0) - (mine ? 1 : 0), s = d + Math.max(0, n - (v.def.great ? 9 : v.def.radius > 0.5 ? 5 : 3)) * 1.1 - (mine ? 0.8 : 0);
       if (s < low) { low = s; best = v; }
     });
     return best || this.findEnemyNear(u, far);
@@ -705,7 +706,7 @@ export class Game {
   static air = 1.35; // his own people leave a hero so much more room, so that he can be seen
   roomAt(u, x, y, part = 1, standing = false) {
     let ok = true; const su = u.def.space, k = Game.berth * part;
-    this.forUnitsNear(x, y, su + (standing ? 1.2 : 3.2), (v) => {
+    this.forUnitsNear(x, y, su + (standing ? 1.6 : 3.2), (v) => {
       if (!ok || v === u || v.dead) return;
       if (v.owner !== u.owner) { if (Math.hypot(v.x - x, v.y - y) < (u.def.radius + v.def.radius) * 1.25 * part) ok = false; return; }
       const w = v.path ? !standing && v.berth && v.order && v.order.t === 'attack' ? v.berth : null : v; if (w && Math.hypot(w.x - x, w.y - y) < (su + v.def.space) * k * (u.def.hero || v.def.hero ? Game.air : 1)) ok = false;
@@ -714,7 +715,7 @@ export class Game {
   }
   // A free place from which u can strike t, the nearest side first; archers look along the arc on which they stand.
   berthAt(u, t) {
-    const near = u.def.radius + t.def.radius, now = Math.hypot(u.x - t.x, u.y - t.y), far = range(this.players[u.owner], u.def), shoots = !!u.def.projectile, R = shoots ? Math.min(now, near + far * 0.95) : near + far * 0.85, a = Math.atan2(u.y - t.y, u.x - t.x), step = Math.min(0.6, (u.def.space * Game.berth) / Math.max(0.5, R)), most = shoots ? 8 : Math.floor(Math.PI / step), way = u.id % 2 ? 1 : -1;
+    const near = giant.hub(u.def) + t.def.radius, now = Math.hypot(u.x - t.x, u.y - t.y), far = range(this.players[u.owner], u.def), shoots = !!u.def.projectile, R = shoots ? Math.min(now, near + far * 0.95) : near + far * 0.85, a = Math.atan2(u.y - t.y, u.x - t.x), step = Math.min(0.6, (u.def.space * Game.berth) / Math.max(0.5, R)), most = shoots ? 8 : Math.floor(Math.PI / step), way = u.id % 2 ? 1 : -1;
     for (const part of [1, 0.64]) { let shut = 0;
     for (let n = 0; n <= most * 2; n++) {
       const b = a + (n % 2 ? way : -way) * Math.ceil(n / 2) * step, x = t.x + Math.cos(b) * R, y = t.y + Math.sin(b) * R;
@@ -803,7 +804,7 @@ export class Game {
     for (let n = 0, len = list.length; n < len; n++) {
       const e = list[n];
       if (e.dead) continue;
-      if (e.kind === 'unit') this.updateUnit(e, dt);
+      if (e.kind === 'unit') { const dir = e.dir; this.updateUnit(e, dt); if (e.def.great) giant.turned(this, e, dir); }
       else if (e.kind === 'building') this.updateBuilding(e, dt);
       else if (e.kind === 'beast') this.herds.step(e, dt);
     }
@@ -834,7 +835,7 @@ export class Game {
   lookTo(u, dir) { if (u.def.boat) u.bound = dir; else u.dir = dir; } // a boat needs its time to come round
   pathTo(u, goal) {
     u.goal = goal; u.place = null; this.map.now = this.time;
-    u.path = this.map.findPath(u.x, u.y, goal, via(u));
+    u.path = this.map.findPath(u.x, u.y, goal, giant.way(u));
     u.pathI = 0;
     u.short = !this.map.reached; // the way ends before the goal
   }
@@ -850,7 +851,8 @@ export class Game {
       if ((u.aimT > (row ? 2.2 : 0.7) && far < 2.6) || (last && !row && u.aimT > 1.6 && far < 6)) { u.aimT = 0; if (++u.pathI >= u.path.length) return true; } // 6: sixty men sent to one spot fill so much round it
     }
     if (far < 5 && u.pathI === u.path.length - 1) room.arrive(this, u, far); // somebody stands there already: to a free place beside him
-    else if (far < 0.8 && Math.abs(u.veer) > 0.05 && u.path[u.pathI + 1] && this.map.lineClear(u.x, u.y, u.path[u.pathI + 1].x, u.path[u.pathI + 1].y, via(u))) u.pathI++; // in a crowd not everybody has to touch the same corner
+    else if (far < 0.8 && Math.abs(u.veer) > 0.05 && u.path[u.pathI + 1] && this.map.lineClear(u.x, u.y, u.path[u.pathI + 1].x, u.path[u.pathI + 1].y, giant.way(u))) u.pathI++; // in a crowd not everybody has to touch the same corner
+    if (u.waits > this.time) { u.aimT = 0; this.setAnim(u, 'idle'); return false; } // a great machine lets another one go first
     let rem = this.speedOf(u) * dt;
     while (rem > 0 && u.pathI < u.path.length) {
       const w = u.path[u.pathI], dx = w.x - u.x, dy = w.y - u.y, d = Math.hypot(dx, dy);
@@ -1049,7 +1051,7 @@ export class Game {
     if (d <= (press && o.at === t.id ? far + 0.95 : far + (stands ? 0.3 : 0.05)) && (!duel || stands || this.roomAt(u, u.x, u.y, u.berth && u.berth.tight ? 0.6 : u.def.projectile || t.path ? 0.8 : 0.9, true) || (o.tight && u.def.projectile))) { // who has begun to fight stays where he is, though the other moves a little
       u.path = null;
       this.face(u, t.x - u.x, t.y - u.y);
-      if (u.cooldown <= 0) {
+      if (u.cooldown <= 0 && giant.looks(u)) {
         u.cooldown = u.def.cooldown * reload(this.players[u.owner], u.def);
         u.anim = 'attack'; u.animT = 0; u.blow = (u.blow || 0) + 1;
         u.swing = { id: t.id, t: 0.32 };
@@ -1387,10 +1389,11 @@ export class Game {
     const { x: tx, y: ty } = this.front(b);
     let best = null, bd = 1e9;
     const side = b.owner ? null : this.homeSide(b);
-    for (let r = 1; r <= (side ? 7 : 3) && (!best || (side && !b.rally && r <= 4)); r++) { // the player's men may take a few steps more to a place where he sees them
+    for (const full of UNITS[type].great ? [true, false] : [false]) for (let r = full ? 2 : 1; r <= (side ? 7 : full ? 5 : 3) && (!best || (side && !b.rally && r <= 4)); r++) { // the player's men may take a few steps more to a place where he sees them
       for (let j = b.ty - r; j < b.ty + b.size + r; j++) for (let i = b.tx - r; i < b.tx + b.size + r; i++) {
         if (i >= b.tx && i < b.tx + b.size && j >= b.ty && j < b.ty + b.size) continue;
         if (side ? !side.has(this.map.idx(i, j)) : !this.map.passable(i, j)) continue;
+        if (full && this.map.room(i, j, b.owner) < 2) continue; // a great machine comes out where its whole body has room
         const d = Math.hypot(i + 0.5 - tx, j + 0.5 - ty) + (b.rally || b.owner ? 0 : this.veiled(i, j) * 2);
         if (d < bd) { bd = d; best = [i, j]; }
       }
@@ -1436,7 +1439,7 @@ export class Game {
     const w = this.map.passableAt(x, y, via(u)) && this.map.occ[this.map.idx(Math.floor(x), Math.floor(y))] === 0;
     for (let r = 0; w && r < 13; r++) for (let n = 0; n < wide; n++) {
       const c = step(n) * 0.74, d = (yard ? yard.r * 0.7 : 0) - r * 0.86, px = x + c * q + d * q, py = y - c * q + d * q, i = Math.floor(px), j = Math.floor(py);
-      if (!this.map.passable(i, j, via(u)) || this.map.occ[this.map.idx(i, j)] || (r + n && !this.map.lineClear(x, y, px, py, via(u)))) continue;
+      if (!this.map.passable(i, j, via(u)) || this.map.occ[this.map.idx(i, j)] || !giant.roomy(this, u, px, py) || (r + n && !this.map.lineClear(x, y, px, py, via(u)))) continue;
       if (busy.every((v) => Math.hypot(v.x - px, v.y - py) >= Math.max(0.62, v.s + Game.roomOf(u.def)))) return { x: px, y: py };
     }
     return { x, y };
@@ -1591,19 +1594,20 @@ export class Game {
   // a man in one step is added up first and then moves him once, never faster than a slow walk; a trifle too close is close enough, so that nobody trembles. Who fights keeps his place.
   // People of one side never push each other: they pass close by, and who stands is moved by nobody (js/room.js).
   separate() {
-    const map = this.map, grid = this.grid, W = this.gridW, all = [], was = [], boats = [], tight = []; let big = 0; // big: the room of the largest who is here: nobody has to look farther (0.3: so much have they moved since the grid was made)
+    const map = this.map, grid = this.grid, W = this.gridW, all = [], was = [], boats = [], tight = []; let big = 0, great = false; // big: the room of the largest who is here: nobody has to look farther (0.3: so much have they moved since the grid was made)
     const engaged = (u) => !u.path && (u.swing || u.anim === 'attack' || u.anim === 'guard') && u.order && u.order.t === 'attack';
     for (const cell of grid) for (const u of cell) if (u.def.boat) { if (!u.dead) boats.push(u); } else if (!u.dead) {
-      was.push(u.wx || 0, u.wy || 0); u.wx = u.wy = u.bend = u.slack = 0; u.still = engaged(u) || (!u.path && (u.def.cls === 'gun' || u.def.sight === 'cart')) ? 0 : u.path ? 1 : 0.3; all.push(u); if (u.def.space > big) big = u.def.space; if (u.anim === 'walk') u.since = this.time; else if (u.place) u.place = null;
+      was.push(u.wx || 0, u.wy || 0); u.wx = u.wy = u.bend = u.slack = 0; u.still = engaged(u) || (!u.path && (u.def.cls === 'gun' || u.def.sight === 'cart')) ? 0 : u.path ? 1 : 0.3; all.push(u); if (u.def.space > big) big = u.def.space; if (u.def.great) great = true; if (u.anim === 'walk') u.since = this.time; else if (u.place) u.place = null;
     }
     for (const cell of grid) for (let a = 0; a < cell.length; a++) {
       const u = cell[a]; if (u.dead || u.def.boat) continue;
-      const su = u.def.space, r = su + Math.min(1.25, big + 0.3), walks = u.anim === 'walk', foot = su < 0.55 && !u.def.hero, c0 = Math.max(0, Math.floor((u.x - r) / CELL)), c1 = Math.min(W - 1, Math.floor((u.x + r) / CELL)), r0 = Math.max(0, Math.floor((u.y - r) / CELL)), r1 = Math.min(W - 1, Math.floor((u.y + r) / CELL));
+      const su = u.def.space, r = su + Math.min(great ? 1.75 : 1.25, big + 0.3), walks = u.anim === 'walk', foot = su < 0.55 && !u.def.hero, c0 = Math.max(0, Math.floor((u.x - r) / CELL)), c1 = Math.min(W - 1, Math.floor((u.x + r) / CELL)), r0 = Math.max(0, Math.floor((u.y - r) / CELL)), r1 = Math.min(W - 1, Math.floor((u.y + r) / CELL));
       for (let gy = r0; gy <= r1; gy++) for (let gx = c0; gx <= c1; gx++) {
         const other = grid[gy * W + gx];
         for (let n = 0; n < other.length; n++) {
           const v = other[n]; if (v.id <= u.id || v.dead || v.def.boat) continue;
           let dx = v.x - u.x, dy = v.y - u.y; const sum = su + v.def.space, d2 = dx * dx + dy * dy; if (d2 >= sum * sum) continue;
+          if ((u.def.great || v.def.great) && (u.owner === v.owner || giant.walksInto(u, v))) giant.shove(this, u, v, dx, dy, Math.sqrt(d2));
           if (u.owner === v.owner) {
             const goes = v.anim === 'walk'; if (!walks && !goes) { if (d2 > sum * sum * 0.33 && foot && v.def.space < 0.55 && !v.def.hero) continue; const w = room.crowded(this, u, v, Math.sqrt(d2)); if (w) tight.push(w); continue; } // men on foot shoulder to shoulder: the usual case
             const d = Math.sqrt(d2); if (walks) room.steer(u, v, dx, dy, d, sum); if (goes) room.steer(v, u, -dx, -dy, d, sum); continue;
@@ -1623,7 +1627,7 @@ export class Game {
     for (const u of all) {
       if (u.anim === 'walk' && (u.bend || u.slack || u.veer || u.ease)) room.veer(this, u);
       if (u.still === 0.3 && (u.wx || u.wy || was[n] || was[n + 1])) { u.wx = was[n] * 0.8 + u.wx * 0.2; u.wy = was[n + 1] * 0.8 + u.wy * 0.2; } n += 2; // who stands in the press gives way evenly, and does not tremble between two neighbours
-      if (!u.wx && !u.wy) continue; const l = Math.hypot(u.wx, u.wy); if (l < 0.0004) { if (u.still === 0.3 && l < 1e-6) u.wx = u.wy = 0; continue; } const k = Math.min(1, (u.still === 1 ? 0.045 : u.still ? 0.014 : 0.007) / l), x = u.x + u.wx * k, y = u.y + u.wy * k; // tiles in one step of 1/30 second
+      if (!u.wx && !u.wy) continue; const shoved = u.shoved; if (shoved) delete u.shoved; const l = Math.hypot(u.wx, u.wy); if (l < 0.0004) { if (u.still === 0.3 && l < 1e-6) u.wx = u.wy = 0; continue; } const k = Math.min(1, (shoved ? shoved : u.still === 1 ? 0.045 : u.still ? 0.014 : 0.007) / l), x = u.x + u.wx * k, y = u.y + u.wy * k; // tiles in one step of 1/30 second
       if (map.passableAt(x, y, via(u))) { u.x = x; u.y = y; } else if (map.passableAt(x, u.y, via(u))) u.x = x; else if (map.passableAt(u.x, y, via(u))) u.y = y;
     }
     for (const u of tight) if (!u.aside && !(u.calm > this.time)) room.stepAside(this, u);
