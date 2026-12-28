@@ -609,7 +609,7 @@ export class Sprites {
     const k = S / w, ground = this.raw['../ground/' + (kind === 'unit' ? 'drygrass' : 'grass') + '.png'];
     if (ground) ctx.drawImage(ground, 40, 40, S * 1.6, S * 1.6, 0, 0, S, S);
     let g = ctx.createRadialGradient(S * 0.42, S * 0.4, S * 0.1, S * 0.5, S * 0.5, S * 0.78);
-    if (kind === 'unit' && UNITS[type] && UNITS[type].boat) { g.addColorStop(0, 'rgba(132,178,186,0.94)'); g.addColorStop(0.55, 'rgba(62,112,126,0.92)'); g.addColorStop(1, 'rgba(16,38,50,0.95)'); } // on the water
+    if (kind === 'unit' && UNITS[type] && UNITS[type].boat) { g.addColorStop(0, 'rgba(150,208,220,0.94)'); g.addColorStop(0.55, 'rgba(52,140,168,0.92)'); g.addColorStop(1, 'rgba(14,58,84,0.95)'); } // on the water
     else if (kind === 'unit') { g.addColorStop(0, 'rgba(206,188,128,0.94)'); g.addColorStop(0.55, 'rgba(120,112,62,0.92)'); g.addColorStop(1, 'rgba(38,34,18,0.95)'); }
     else { g.addColorStop(0, 'rgba(255,236,170,0.28)'); g.addColorStop(0.5, 'rgba(90,80,30,0.12)'); g.addColorStop(1, 'rgba(16,14,6,0.72)'); }
     ctx.fillStyle = g; ctx.fillRect(0, 0, S, T);
