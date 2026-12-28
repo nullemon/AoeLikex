@@ -39,8 +39,8 @@ export const STUDIES = {
   calendar: { name: 'Season Calendar', row: 'stars', age: 2, cost: { food: 100, wood: 75 }, time: 45, short: 'Fields 15% faster', does: 'Fields are harvested 15% faster', desc: 'Sun and stars tell when the rains come and when to sow.' },
   siege: { name: 'Siege Reckoning', row: 'stars', age: 3, cost: { wood: 200, iron: 150 }, time: 90, short: 'Engines 15% harder', does: 'Stone throwers and cannon hit buildings 15% harder', desc: 'How far, how high, how heavy: reckoned before the shot.' },
 
-  fort: { name: 'Fortification', row: 'craft', age: 3, cost: { wood: 150, stone: 200 }, time: 75, short: 'Walls 20% stronger', does: 'Walls, gates and towers are 20% stronger', desc: 'Deep footings, sloped faces, and no wood where fire can reach it.' },
-  slits: { name: 'Arrow Slits', row: 'craft', age: 4, needs: 'fort', cost: { stone: 250, iron: 150 }, time: 90, short: 'Towers +1 tile', does: 'Towers and the Royal Hall shoot 1 tile farther', desc: 'Narrow openings high in the wall, wide inside.' },
+  fort: { name: 'Fortification', row: 'craft', age: 3, cost: { wood: 150, stone: 200 }, time: 75, short: 'Walls 20% stronger', does: 'Walls, gates, towers and forts are 20% stronger', desc: 'Deep footings, sloped faces, and no wood where fire can reach it.' },
+  slits: { name: 'Arrow Slits', row: 'craft', age: 4, needs: 'fort', cost: { stone: 250, iron: 150 }, time: 90, short: 'Towers +1 tile', does: 'Towers, forts and the Royal Hall shoot 1 tile farther', desc: 'Narrow openings high in the wall, wide inside.' },
   mail: { name: 'Mail and Plate', row: 'craft', age: 4, cost: { food: 250, iron: 250 }, time: 100, short: 'Rider armour +1', does: 'Horsemen take 1 less from every blow', desc: 'Coats of rings with plates of steel over breast and back.' },
   founding: { name: 'Gun Founding', row: 'craft', age: 4, cost: { wood: 150, iron: 250 }, time: 100, short: 'Guns 10% harder', does: 'Matchlocks and cannon hit 10% harder', desc: 'Barrels cast and bored true, powder mixed by measure.' },
 };
@@ -53,7 +53,7 @@ const posts = (d) => !!(d.atk || d.watch) && !d.cls; // towers, watchtowers, the
 
 // ---- what the studies change. Each gives 0 or 1 (nothing) while its study is unknown, so a match without the building is not changed by a hair.
 export const reach = (p, d) => (arrow(d) ? (knows(p, 'reach1') ? 1 : 0) + (knows(p, 'reach2') ? 1 : 0) : 0); // tiles
-export const slits = (p, type) => ((type === 'tower' || type === 'town') && knows(p, 'slits') ? 1 : 0); // tiles
+export const slits = (p, type) => ((type === 'tower' || type === 'town' || type === 'fort') && knows(p, 'slits') ? 1 : 0); // tiles
 // How far somebody sees. Who shoots farther also sees so much farther, or he could not shoot at what he cannot see. far: for the fog only; riders do not run after what scouts tell them.
 export const sight = (p, d, far = false) => d.los + reach(p, d) + (far && d.cls === 'cav' && knows(p, 'scouts') ? 3 : 0) + (far && posts(d) && knows(p, 'drums') ? 3 : 0);
 export const plate = (p, d) => (d.cls === 'inf' && knows(p, 'ranks')) || (d.cls === 'cav' && knows(p, 'mail')) ? 1 : 0; // armour

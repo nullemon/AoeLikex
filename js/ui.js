@@ -17,7 +17,7 @@ import { LINES } from './regions.js';
 import { FORMS, formOf } from './orders.js';
 import { navigable } from './dock.js';
 import { Works } from './works.js';
-import { high, shoots } from './highground.js';
+import { sign } from './highground.js';
 
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
@@ -25,7 +25,7 @@ const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWor
 const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Javelin Thrower': 'Javelins', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Siege Yard': 'Siege', 'Weapon Smithy': 'Smithy', 'House of Healing': 'Healing', 'Bamboo Fence': 'Fence', 'Bamboo Gate': 'Small gate', 'Malik-e-Maidan': 'Malik', Mahashilakantaka: 'Mahashila', 'Maratha Light Horse': 'Maratha', 'Afghan Rider': 'Afghan', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta', 'Cart from Jinji': 'Cart', 'Load from Jalna': 'Loads', 'Load from Surat': 'Loads' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
 const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
 // Where the villager's menu is too wide for the bar, these stand together behind one button, the first group first.
-const FOLDS = [['guard', ['lookout', 'tower', 'malik', 'fence', 'fence_gate_x', 'wall', 'gate_x'], 'Defence', 'Defence: towers, walls and gates.'], ['royal', ['town', 'wonder'], 'Royal', 'Royal works: the Royal Hall and the great temple of your age.']];
+const FOLDS = [['guard', ['lookout', 'tower', 'fort', 'malik', 'fence', 'fence_gate_x', 'wall', 'gate_x'], 'Defence', 'Defence: towers, walls and gates.'], ['royal', ['town', 'wonder'], 'Royal', 'Royal works: the Royal Hall and the great temple of your age.']];
 const EMPTY = '<i class="cmd" style="visibility:hidden" aria-hidden="true"></i>'; // a place in the bar that is kept free
 const GOALS = 'age-of-india-goals', small = () => innerHeight < 520 || innerWidth < 560; // small: a phone
 const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
@@ -623,7 +623,7 @@ export class UI {
       const e = first, d = e.def;
       const owner = e.owner >= 0 ? (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[e.owner] : '';
       const stat = (k, text) => { now[k] = text; return `<div class="stat ${k}" data-v="${k}"></div>`; };
-      const num = (label, n) => `<span class="num">${label} <b>${typeof n === 'number' ? Math.round(n * 10) / 10 : n}</b></span>`;
+      const num = (label, n, sign = '') => `<span class="num">${label} <b>${typeof n === 'number' ? Math.round(n * 10) / 10 : n}</b>${sign}</span>`;
       const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? (!e.plain && e.style) || g.players[e.owner]?.age || 1 : 1;
       html = `<div class="card"><div class="portrait">${d.wet ? ico('shoal') : pic(e.kind, bld ? kindOf(e) : e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? (royalTent(e) ? 'Royal Tent' : nameOf(e.type, its)) : TREE_NAMES[tree] || d.name)}</h3>`;
       const foe = e.owner > 0 && (e.kind === 'unit' || bld); // whose he is and his health share a line, so that his description has as much room as that of our own
@@ -638,9 +638,10 @@ export class UI {
         const digits = `${Math.min(Math.ceil(e.hp), e.maxHp)} / ${e.maxHp}`, inside = e.owner === 0 && d.room && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '', beside = foe ? '' : inside || (bld && !d.atk && d.armor && !d.sacred ? num('Armour', armorOf(e.type, its)) : '');
         if (beside) now.health = digits;
         if (!foe) html += beside ? `<div class="side nums"><div class="stat health"><span data-v="health"></span><span class="word"> health</span></div>${beside}</div>` : stat('health', digits + ' health');
-        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk && (!bld || g.bows(e)) ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : g.shortest(e) ? `${g.shortest(e)} to ${range(g.players[e.owner], d)}` : range(g.players[e.owner], d)) : '') + `</div>`;
+        const hill = bld ? null : sign(g, e), arrows = (at) => (hill && hill.at === at ? `<img class="hill${hill.up ? '' : ' down'}" src="${kept('assets/ui/i_rush.png')}" alt="" title="${hill.why}">` : ''); // higher ground (js/highground.js)
+        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk && (!bld || g.bows(e)) ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk), arrows('atk')) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d), arrows('armor')) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : g.shortest(e) ? `${g.shortest(e)} to ${range(g.players[e.owner], d)}` : range(g.players[e.owner], d)) : '') + `</div>`;
         if (e.kind === 'unit') {
-          if (!g.mission && !d.caravan && e.owner === 0 && high(g.map, e.x, e.y)) html += stat('extra', shoots(d) ? 'On a hillside: hits harder' : 'On a hillside: safer');
+          if (hill) html += stat('extra', hill.says);
           if (d.caravan) { if (e.owner === 0) html += stat('extra', !e.order ? 'Waits: send it to a market or a rest house' : e.order.load ? `Brings ${e.order.load} gold home` : `Has brought ${e.brought || 0} gold`); } else if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${resWord(e.carry.res)}`);
         } else if (!e.built) { const n = e.owner === 0 ? g.workers(e) : 0; html += stat('extra', n ? `Built in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}` : e.owner === 0 ? `${Math.floor(e.progress * 100)}% built. No worker.` : `Being built: ${Math.floor(e.progress * 100)}%`); }
         else if (e.owner === 0 && e.hp < e.maxHp && g.workers(e)) { const n = g.workers(e); html += stat('extra', `Mended in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}`); }

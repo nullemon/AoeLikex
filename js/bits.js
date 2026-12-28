@@ -275,8 +275,8 @@ export class Bits {
     if (!big && !f.lost && Math.random() > 0.3) return; // it stays in its man
     const x = p.tx + (big ? 0 : Math.cos(a) * 0.4 + rand(-0.2, 0.2)), y = p.ty + (big ? 0 : Math.sin(a) * 0.4 + rand(-0.2, 0.2)), i = Math.floor(x), j = Math.floor(y);
     if (!map.inside(i, j)) return;
-    if (map.terrain[map.idx(i, j)] >= T_WATER) { for (let k = 0; k < S; k++) this.puff(x + rand(-0.15, 0.15), y + rand(-0.15, 0.15), 0.9, 'water', big && !k); this.hear('arrowground', x, y); return; }
-    this.spray(map.terrain[map.idx(i, j)] === T_DIRT ? ['clod', 'pebble'] : ['clod', 'turf', 'clod'], big ? 14 : 2, x, y, 0.05, a, big ? 1.5 : 0.6, big ? 1.3 : 0.6); this.puff(x, y, big ? 0.9 : 0.5, 'soil', big);
+    if (map.floor(map.idx(i, j)) >= T_WATER) { for (let k = 0; k < S; k++) this.puff(x + rand(-0.15, 0.15), y + rand(-0.15, 0.15), 0.9, 'water', big && !k); this.hear('arrowground', x, y); return; }
+    this.spray(map.floor(map.idx(i, j)) === T_DIRT ? ['clod', 'pebble'] : ['clod', 'turf', 'clod'], big ? 14 : 2, x, y, 0.05, a, big ? 1.5 : 0.6, big ? 1.3 : 0.6); this.puff(x, y, big ? 0.9 : 0.5, 'soil', big);
     if (big) { this.puff(x + Math.cos(a) * 0.4, y + Math.sin(a) * 0.4, 0.8, 'soil', true); this.track('crack', x, y, Math.floor(rand(0, 2)), 12); this.shakes.push({ x, y, t: 0, life: 0.22 }); }
     this.hear(big ? 'ballearth' : 'arrowground', x, y);
   }
@@ -294,9 +294,9 @@ export class Bits {
     if (!lost && Math.random() > 0.25) return; // it hit its man; now and then one glances off and stays in the ground
     const x = p.tx + (lost ? rand(-0.25, 0.25) : Math.cos(a) * 0.5 + rand(-0.2, 0.2)), y = p.ty + (lost ? rand(-0.25, 0.25) : Math.sin(a) * 0.5 + rand(-0.2, 0.2)), i = Math.floor(x), j = Math.floor(y);
     if (!map.inside(i, j)) return;
-    if (map.terrain[map.idx(i, j)] >= T_WATER) { this.puff(x, y, 0.7, 'water'); this.hear('arrowground', x, y); return; }
+    if (map.floor(map.idx(i, j)) >= T_WATER) { this.puff(x, y, 0.7, 'water'); this.hear('arrowground', x, y); return; }
     this.stick({ x, y, n: Math.round(a / TWO * 16 + 16 + rand(-0.6, 0.6)) % 16 });
-    this.spray(map.terrain[map.idx(i, j)] === T_DIRT ? ['clod', 'pebble'] : ['clod', 'turf', 'clod'], 3, x, y, 0.05, a + Math.PI, 0.5); this.hear('arrowground', x, y);
+    this.spray(map.floor(map.idx(i, j)) === T_DIRT ? ['clod', 'pebble'] : ['clod', 'turf', 'clod'], 3, x, y, 0.05, a + Math.PI, 0.5); this.hear('arrowground', x, y);
   }
 
   // ---------------------------------------------------------------- one frame
@@ -363,7 +363,7 @@ export class Bits {
     s.d += go; s.w += go; s.run = (s.run || 0) + go;
     const cls = u.def.cls, big = cls === 'elephant', wheels = cls === 'chariot' || cls === 'gun', horse = cls === 'cav', step = big ? 0.42 : wheels ? 0.34 : horse ? 0.4 : 0.55, print = wheels ? 0.4 : 0.5;
     if (s.w < print && s.d < step) return;
-    const map = game.map, a = u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), spot = (back, side) => [u.x - cx * back - cy * side, u.y - cy * back + cx * side], on = (x, y) => (map.inside(Math.floor(x), Math.floor(y)) ? map.terrain[map.idx(Math.floor(x), Math.floor(y))] : -1);
+    const map = game.map, a = u.dir * Math.PI / 4, cx = Math.cos(a), cy = Math.sin(a), spot = (back, side) => [u.x - cx * back - cy * side, u.y - cy * back + cx * side], on = (x, y) => (map.inside(Math.floor(x), Math.floor(y)) ? map.floor(map.idx(Math.floor(x), Math.floor(y))) : -1);
     if (s.w >= print) {
       s.w = 0; const [x, y] = spot(wheels ? 0.35 : 0.1, big ? (s.left = -(s.left || 1)) * 0.15 : 0);
       if (on(x, y) === T_DIRT) this.track(big ? 'pad' : wheels ? 'rut' : horse ? 'hoof' : 'foot', x, y, u.dir, wheels ? 16 : 12);

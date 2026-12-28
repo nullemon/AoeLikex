@@ -11,7 +11,7 @@ import { TREES } from './trees.js';
 import { flora } from './flora.js';
 import { PICS } from './grove.js';
 import { LiftGates } from './liftgate.js'; import { engines, doused, tremble, hangs } from './fortworks.js';
-import { wakes, swimmer, goingDown, downFor, hull } from './boatview.js';
+import { wakes, swimmer, goingDown, downFor, hull } from './boatview.js'; import { raise, rails, rail, decks } from './bridgeview.js'; import { lift } from './bridges.js';
 import { shoal } from './dockview.js';
 import { fire, smoke, burst, cloud, plume, holeFire } from './fx.js';
 import { Bits } from './bits.js';
@@ -347,7 +347,7 @@ export class Renderer {
       if (r.t >= RUIN_GONE || sx < left - mx * 2 || sx > right + mx * 2 || sy < top - 120 || sy > bottom + my * 1.5 || !(r.seen ||= game.visibleAt(r.x, r.y))) continue; // once seen it stays, until it is overgrown
       r.sx = sx; r.sy = r.z = sy; (r.t < COLLAPSE ? list : heaps).push(r);
     }
-    list.sort((a, b) => a.z - b.z);
+    list.sort((a, b) => a.z - b.z); raise(map, list); // js/bridgeview.js
     this.tall.begin(game, list, left, right, top, bottom, dt);
 
     // ground layer: farms, corpses, selection rings, markers
@@ -359,14 +359,14 @@ export class Renderer {
     this.bits.ground(ctx, game);
     this.using.leavings(ctx, game, left - mx, right + mx, top - 60, bottom + my); this.tall.shadows(ctx);
     if (this.life) this.life.shadows(ctx, game);
-    const aged = this.crowded(game); for (const e of list) if (e.def && e.def.wet) shoal(this, ctx, e, game.time); wakes(this, ctx, game, list);
+    const aged = this.crowded(game); for (const e of list) if (e.def && e.def.wet) shoal(this, ctx, e, game.time); wakes(this, ctx, game, list); const box = [left, right, top, bottom]; decks(this, ctx, map, list, box, (e) => this.bits.load(ctx, e, hull(this, ctx, game, e)));
     for (const c of game.corpses) {
       if (UNITS[c.type].boat) { if (c.t < downFor && game.visibleAt(c.x, c.y)) goingDown(this, ctx, game, c); continue; }
-      const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.terrain[m.idx(i, j)] === T_WATER || m.terrain[m.idx(i, j)] === T_FORD); }), bones = !wet && this.sprites.decays(c.type), A = this.sprites.man.units[c.type]?.anims, carried = !!A?.hurt && A.die?.[0] === A.hurt[0], fade = bones ? BONES_FADE : carried ? 0.5 : OLD_FADE, gone = bones ? BONES_GONE : carried ? 1.6 : OLD_GONE; // carried: a hero has no picture of a fall, only of the blow; he fades away at once and does not stand there over his blood
+      const m = game.map, r = UNITS[c.type].radius > 0.5 ? 0.9 : 0, wet = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => { const i = Math.floor(c.x + a), j = Math.floor(c.y + b); return m.inside(i, j) && (m.floor(m.idx(i, j)) === T_WATER || m.floor(m.idx(i, j)) === T_FORD); }), bones = !wet && this.sprites.decays(c.type), A = this.sprites.man.units[c.type]?.anims, carried = !!A?.hurt && A.die?.[0] === A.hurt[0], fade = bones ? BONES_FADE : carried ? 0.5 : OLD_FADE, gone = bones ? BONES_GONE : carried ? 1.6 : OLD_GONE; // carried: a hero has no picture of a fall, only of the blow; he fades away at once and does not stand there over his blood
       const t = c.t + (aged.get(c) || 0);
       if (t >= gone || !game.visibleAt(c.x, c.y)) continue;
       const f = this.sprites.unitFrame(faceOf(c), c.owner, c.dir, 'die', wet ? Math.min(c.t, 0.79) : t, undefined, c); // in the river nobody turns to earth and bones: the water takes him (an elephant already when it falls on the bank: half of it lies in the river)
-      const [sx, sy] = toScreen(c.x, c.y), engine = UNITS[c.type].cls === 'gun', wreck = engine && !game.mission && (UNITS[c.type].lob || UNITS[c.type].front); // a machine does not bleed, and one of wood is gone in its dust
+      const [sx, foot] = toScreen(c.x, c.y), sy = foot - lift(map, c.x, c.y), engine = UNITS[c.type].cls === 'gun', wreck = engine && !game.mission && (UNITS[c.type].lob || UNITS[c.type].front); // a machine does not bleed, and one of wood is gone in its dust
       if (sx < left - mx || sx > right + mx || sy < top - 60 || sy > bottom + my || (wreck && c.t > 0.9)) continue;
       ctx.globalAlpha = wreck ? 1 - c.t / 0.9 : t > fade ? 1 - (t - fade) / (gone - fade) : 1;
       if (!bones && !carried && !wet && !engine) {
@@ -423,13 +423,15 @@ export class Renderer {
 
     // sprites in depth order
     this.old = []; const sights = this.sights(game, list, left - 90, right + 90, top - 20, bottom + 110); let seen = 0, burnt = 0; const wait = []; // heroes with people in front of them
-    heaps.sort((a, b) => a.z - b.z);
+    heaps.sort((a, b) => a.z - b.z); if (rails(map, list, box)) list.sort((a, b) => a.z - b.z);
     for (const e of list) {
       while (seen < sights.length && sights[seen].sy <= e.z) { this.tall.upTo(ctx, sights[seen].sy); this.sight(ctx, sights[seen++], game.time); }
       while (burnt < heaps.length && heaps[burnt].z <= e.z) this.drawEmbers(ctx, heaps[burnt++]); // the fire of a ruin stays behind the house in front of it
       shineThrough(this, ctx, wait, e.z, game.time);
       this.bits.upTo(ctx, e.z); this.tall.upTo(ctx, e.z);
       if (e.kind === 'unit' && e.swim) swimmer(this, ctx, e, game.time);
+      else if (e.kind === 'rail') rail(this, ctx, e);
+      else if (e.kind === 'unit' && e.beneath && map.deck && e.def.boat) continue; // under a bridge: drawn already
       else if (e.kind === 'unit' && e.def.boat) this.bits.load(ctx, e, hull(this, ctx, game, e)); // js/boatview.js
       else if (e.kind === 'unit') {
         const q = this.gait(game, e), walks = e.anim === 'walk', rests = walks && game.time - q.moved > 0.35; // looks only: the rules know nothing of it
@@ -453,7 +455,7 @@ export class Renderer {
     while (seen < sights.length) { this.tall.upTo(ctx, sights[seen].sy); this.sight(ctx, sights[seen++], game.time); }
     shineThrough(this, ctx, wait, Infinity, game.time);
     this.bits.upTo(ctx, Infinity); this.tall.upTo(ctx, Infinity);
-    this.behind.draw(ctx, list, view, game.time);
+    this.behind.draw(ctx, map.deck ? list.filter((e) => e.kind !== 'rail') : list, view, game.time);
     while (burnt < heaps.length) this.drawEmbers(ctx, heaps[burnt++]);
     if (view.placing) this.bits.ghost(ctx, game, view.placing, BUILDINGS[view.placing.type].size); // over trees and houses, so that one always sees what one is about to do
 
@@ -1072,13 +1074,13 @@ export class Renderer {
     const col = { [T_GRASS]: [112, 148, 62], [T_DIRT]: [206, 172, 112], [T_WATER]: [30, 108, 136], [T_FORD]: [132, 170, 156] };
     const wood = [42, 88, 36], rock = [146, 122, 92];
     for (let q = from * N; q < to * N; q++) {
-      const n = map.near[q], t = map.terrain[n];
+      const n = map.near[q], t = map.deck && map.deck[n] ? T_DIRT : map.terrain[n];
       let c = t === T_DIRT && map.land.soil ? col[t].map((v, m) => v * map.land.soil[m]) : col[t], f = t === T_WATER ? 1 : 0.94 + (map.variant[n] % 8) * 0.017; // a little unevenness, as in painted land
       if (!p.explored[n] && !(this.told && this.told[n])) { d[q * 4 + 3] = 0; continue; } // the bare cloth shows
       {
         const occ = map.occ[n], hill = map.steep && t !== T_WATER && t !== T_FORD; // real country: js/lands.js
         if (hill && map.steep[n]) c = rock; else if (hill && map.relief[n] > 0.4) c = c.map((v, m) => (v + rock[m]) / 2);
-        if (map.land.track && map.land.track[n] && t !== T_FORD) c = [240, 214, 158]; // the high road of an open match, as far as it is known
+        if (map.land.track && map.land.track[n] && t !== T_FORD) c = [240, 214, 158]; else if (map.deck && map.deck[n]) c = [226, 206, 176]; // the high road of an open match, as far as it is known
         if (occ) { const e = game.byId.get(occ); if (e && e.type === 'tree') c = hill && map.steep[n] ? [98, 100, 62] : wood; }
         if (hill) f *= 1 + (map.shade[n] - 1) * 1.7; // light and shadow of the hills
         if (!p.visible[n]) f *= 0.68;
