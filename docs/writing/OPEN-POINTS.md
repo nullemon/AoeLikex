@@ -73,7 +73,7 @@ Every line of `PLAY-VILLAGES.md`, `PLAY-BIG.md` and `alpha/REPORT.md` was checke
 |---|---|---|
 | Hydaspes: full village, nothing to do | mended, a message says so | read |
 | Hydaspes: the fords are in the dark | mended now, the fords are known from the beginning | `open_points.mjs` |
-| Hydaspes: the camp fills up while one fights for it | still wrong in part | the main house can now be broken by men on foot; the men who come home still count. Not changed, because it would change the battle |
+| Hydaspes: the camp fills up while one fights for it | mended now (point 5 of `docs/next-work-10.md`): a camp under attack trains nobody, help comes out of another camp and is missing there, the goals count the men who are left, and tents burn | `worn_camp.mjs`, screenshot |
 | Hydaspes: King Alexander wounded three times | mended, nothing is promised for it any more | `open_points.mjs` |
 | Names under the panel, the messages, the leaders | mended now for leaders, news and hints; the whole breadth of the name counts | screenshot, `open_points.mjs` |
 | Haldighati: advice about a button that never came | mended now, the advice follows what happened | `open_points.mjs` |
@@ -133,6 +133,5 @@ Every line of `PLAY-VILLAGES.md`, `PLAY-BIG.md` and `alpha/REPORT.md` was checke
 
 ## 5. What is still open
 
-- Hydaspes: the camp still fills up while one fights for it (see above). It stays as it is.
 - `end_button.cjs` and the faults of `mended.mjs` (Kalinga, Palkhed, and Jaitpur in the same way) were no faults of the game: the tests were older than the rule that a won or lost battle goes on as the war for the camps (`js/missions/goon.js`). Umberkhind, Kalinga, Palkhed and Jaitpur do so, and the last page comes when the last camp has fallen. The tests now ask for that.
 - `newplay.mjs` has two faults that were there before this round: "the own hall is lost: said" and "none left: the match is won". Read only: the game now says the first in another place (`js/game.js`), and a long match goes on after the first victory (`js/again.js`), so the test is probably older than the game.
