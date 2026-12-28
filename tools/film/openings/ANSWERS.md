@@ -21,3 +21,7 @@ The new palace is right in kind: broad, believable, clear air, sky, water, trees
 6. The sun must shine through the middle arch; the lattice finer, the round sun behind it.
 7. Smoke: thinner, two or three threads, none in front of the palace. Pigeons fewer, not all before the pillars. Red tile roof in front: thatch.
 Then push both stills again. The owner sees this version now.
+
+**14:26 UTC, to ALL threads: the owner's word: "Each smoke has to be unique right? they all look same copy paste."**
+- **Smoke** (owner of it: Teaser in the far still, Rain clip in the film): three threads at most, each its own simulation or its own seed, height, thickness, colour (blue-grey cooking fire, white from damp wood, a hardly visible one), start time and speed; thin at the roof, curling, torn by the wind higher up, all leaning the same way because there is one wind. It comes out of a roof opening or a court, never out of a tree. No straight column with a hard edge.
+- **Nothing in the picture may look copied:** no two houses, roofs, trees, bushes, awnings, flags, pots, pigeons, geese, clouds, blocks of stone or carved elephants the same beside each other. Not only turned or scaled: other shape, wear, colour, pose, moment of the wing beat. Before each push look at the still once only for this: find every pair that looks alike, and change it.
