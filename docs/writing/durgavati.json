@@ -8,12 +8,14 @@
   "hint": "Gather, build and train soldiers first. When the army is ready, visit the villages with the Rani’s elephant to gather men. Then wait in the pass, with the Rani beside her men: without her they lose heart.",
   "goals": [
    "Gather men from the villages",
+   "Rani Durgavati must stand with her men in the pass when the enemy comes",
    "Beat back three attacks at the pass",
    "Keep more than half of the men"
   ],
   "messages": [
    "The Rani is coming! The whole village runs to the road.",
    "Twenty archers from the hills want to follow the Rani.",
+   "Rani Durgavati does not go with the army. A click on her picture chooses her alone: lead her to the pass too, for her men need her there.",
    "Scouts report riders from Malwa in the valley.",
    "The first attack is beaten. They will come again.",
    "They are in the pass now. Close it behind them!",

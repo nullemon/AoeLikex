@@ -105,7 +105,9 @@ function country(data, F, small, within) {
   }
   // trail: a known path that the measured ground, 22 metres to a tile, shows as too steep: feet have worn it into the slope
   if (data.trail) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (kind[j * N + i] === '#' && apart(i + 0.5 - O - MOVE, j + 0.5 - O - MOVE, data.trail) < 1.7) kind[j * N + i] = '^';
-  return { kind, high, deep: depth(kind, N), N, O: O + MOVE };
+  // ways: known ways of the same sort that go through the field of the battle: [{ line, wide }]. Only the wide land has them; the trees that chance has set there are left out (js/bigland.js).
+  const open = data.ways ? new Uint8Array(N * N) : null; if (open) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (kept(i, j) && data.ways.some((w) => apart(i + 0.5 - O - MOVE, j + 0.5 - O - MOVE, w.line) < (w.wide || 1.7))) { const k = j * N + i; if (kind[k] === '#') kind[k] = '^'; open[k] = 1; }
+  return { kind, high, deep: depth(kind, N), N, O: O + MOVE, ways: open };
 }
 
 // What js/map.js keeps of it for the rules and the painters: arrays with one number for each tile.

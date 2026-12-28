@@ -94,7 +94,7 @@ export class UI {
     const quiet = () => this.tell(app.view.placing ? this.defaultHint : ''); // while a building is placed the advice stays
     for (const el of [this.el.cmds, this.el.info]) { el.addEventListener('pointerout', quiet); el.addEventListener('focusout', quiet); }
     this.passOn(this.el.toasts); this.passOn($('tasks'));
-    $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over && (!app.view.placing || (g.mission.lesson && !app.input.stopPlacing())) && (!g.mission.sure || g.mission.sure(g, b.dataset.do))) g.mission.act(g, b.dataset.do); this.dirty = true; return; } if (e.target.closest('.fold')) this.brief = !this.brief; else if (this.brief) this.brief = false; else return; this.dirty = true; }); // only the small arrow folds the goals; a touch anywhere opens them again
+    $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over && (!app.view.placing || (g.mission.lesson && (b.dataset.do === 'where' || !app.input.stopPlacing()))) && (!g.mission.sure || g.mission.sure(g, b.dataset.do))) g.mission.act(g, b.dataset.do); this.dirty = true; return; } if (e.target.closest('.fold')) this.brief = !this.brief; else if (this.brief) this.brief = false; else return; this.dirty = true; }); // only the small arrow folds the goals; a touch anywhere opens them again
     $('tasks').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.fold')) { e.preventDefault(); e.stopPropagation(); this.brief = !this.brief; this.dirty = true; } });
     $('btn-news').addEventListener('click', () => this.showNews($('news').hidden));
     $('news').addEventListener('click', (e) => { const r = e.target.closest('[data-n]'), m = r && this.news[+r.dataset.n]; if (m && m.at) { this.showNews(false); this.show(m.at); } });
@@ -355,9 +355,9 @@ export class UI {
       const box = $('tasks'); if (!box.querySelector('.does')) { box.innerHTML = '<div class="asks"></div><i class="fold" role="button" tabindex="0"></i><div class="does"></div>'; box.sig = null; }
       if (box.classList.contains('brief') !== !!this.brief) { box.classList.toggle('brief', !!this.brief); const f = box.querySelector('.fold'); f.title = this.brief ? 'Show all goals' : 'Fold the goals'; f.setAttribute('aria-label', f.title); }
       this.setHtml(box.firstChild, `<b>${g.mission.title}</b>` + this.taskLines(g), {});
-      this.setHtml(box.lastChild, ((g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" data-do="${a.key}">${esc(a.label)}</button>`).join(''), {});
+      this.setHtml(box.lastChild, this.places(g, (g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" ${a.off ? 'disabled style="visibility: hidden"' : `data-do="${a.key}"`}>${esc(a.label)}</button>`).join(''), {});
       const asks = box.firstChild, key = g.mission.title + this.brief + innerWidth; if (this.stood?.key !== key || !box.lastChild.firstChild) { this.stood = { key, tall: 0 }; asks.style.minHeight = ''; } // while there is a button it never jumps up under the pointer when a line above it goes
-      const end = asks.lastElementChild; if (box.lastChild.firstChild && end) { const tall = end.offsetTop + end.offsetHeight - asks.offsetTop, now = performance.now(); if (tall >= this.stood.tall || now - this.stood.t > 6000) { this.stood.tall = tall; this.stood.t = now; asks.style.minHeight = tall + 'px'; } } // and closes the gap six seconds later
+      const end = asks.lastElementChild; if (box.lastChild.firstChild && end) { const tall = end.offsetTop + end.offsetHeight - asks.offsetTop, now = performance.now(); if (tall >= this.stood.tall || (now - this.stood.t > 6000 && !box.lastChild.matches(':hover'))) { this.stood.tall = tall; this.stood.t = now; asks.style.minHeight = tall + 'px'; } } // and closes the gap six seconds later, but never while the pointer is on a button
     }
     else { // the goal of an open match, and under it a finished wonder: its clock is on the screen for both sides
       const all = g.ents.filter((e) => e.def.sacred && e.built && !e.dead), clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), box = $('tasks'), goal = app.tidings.goal(g); box.hidden = false;
@@ -369,6 +369,12 @@ export class UI {
     this.dirty = false;
   }
 
+  // A button that goes leaves its place empty for a few seconds, and as long as the pointer is on the buttons: the next one does not slip under a hand that is about to press.
+  places(g, acts) {
+    const now = performance.now(), was = this.acted?.of === g ? this.acted.list : [], over = $('tasks').querySelector('.does')?.matches(':hover'), out = acts.map((a) => ({ ...a, t: now }));
+    was.forEach((a, k) => { if (!out.some((b) => b.key === a.key) && (over || now - a.t < 4000) && was.slice(k + 1).some((b) => !b.off && acts.some((c) => c.key === b.key))) out.splice(Math.min(k, out.length), 0, { ...a, off: true }); });
+    this.acted = { of: g, list: out }; return out;
+  }
   // All tasks on a computer. On a phone the first one, and under it in few words whatever can lose the battle: risks(g) of the battle, or without that what its tasks say of it.
   taskLines(g) {
     const m = g.mission, own_ = m.tasks(g), all = firstLine(g, own_), own = m.risks && m.risks(g).filter(Boolean), chips = (l) => (l.length ? `<p class="risks">${l.map((r) => `<span${r.bad ? ' class="bad"' : ''}>${esc(r.text)}</span>`).join('')}</p>` : '');

@@ -741,7 +741,10 @@ export class Game {
   hasMarket(owner) { return this.active.some((e) => e.def.trades && e.owner === owner && e.built && !e.dead); }
   // Sell or buy a lot of one resource. Returns what stands in the way, or null.
   cmdTrade(owner, way, res) { if (!this.hasMarket(owner)) return 'Build a market first'; const no = deal(this.players[owner], way, res); if (!no) traded(this, owner); return no; }
-  cmdRally(b, x, y, target) { b.rally = { x, y, id: target ? target.id : 0, res: (target && (target.res || (target.kind === 'beast' && 'food'))) || null }; }
+  cmdRally(b, x, y, target) {
+    if (!target && !b.owner && b.type === 'town') { const n = this.nearestAnyNode(x, y, 3); if (n && !n.def?.wet && (n.res !== 'wood' || Math.hypot(n.x - x, n.y - y) < 2)) { b.rally = { x, y, id: 0, res: n.res }; return; } } // the flag stands a little beside a grove or a rock: that is what is meant
+    b.rally = { x, y, id: target ? target.id : 0, res: (target && (target.res || (target.kind === 'beast' && 'food'))) || null };
+  }
 
   // ------------------------------------------------------------ simulation step
   tick(dt) {

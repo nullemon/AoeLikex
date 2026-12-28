@@ -120,9 +120,14 @@ export function pitch(g, K, home) { // home: the player's hall
 }
 
 const work = (g, crew, at) => { for (const u of crew) if (!u.order) { const n = g.ents.filter((e) => e.kind === 'node' && !e.dead && !e.def?.wet && far(e, at) < 22).sort((a, b) => far(a, u) - far(b, u))[u.id % 5]; if (n) g.cmdGather([u], n); } };
+// The battle's own places for these camps, village: { posts: [[x, y], ...] }: where the ground would otherwise put one camp behind another, so that every man on his way to it has to pass the first.
+function post(g, K, home, others) {
+  for (const [x, y] of (K && K.posts) || []) { const p = { x: O + x, y: O + y }; if (others.some((o) => far(o, p) < 26) || !g.canPlace(1, 'town', Math.round(p.x) - 2, Math.round(p.y) - 2, true) || g.active.some((e) => e.kind === 'building' && e.owner === 0 && !e.dead && !e.fled && far(e, p) < 24) || g.active.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled && far(e, p) < 12).length > 5) continue; /* one man left behind there does not matter */ g.map.findPath(home.x, home.y, p); if (g.map.reached) return p; }
+  return null;
+}
 // One more camp, for the war after the battle: on ground the player does not see just now. base: 2 and more. Gives its notes, or null when there is no room in this country.
 export function outpost(g, K, base, home, others, men, n, walls = 2) { // n: men of the guard; walls: how much harder the main house is than usual
-  const from = g.task.foe?.at || others[0] || home, at = place(g, home, 50, 8, 34, others, from) || place(g, home, 40, 7, 26, others, from) || place(g, home, 32, 6, 22, others, from, 0.62, 26); if (!at) return null;
+  const from = g.task.foe?.at || others[0] || home, at = post(g, K, home, others) || place(g, home, 50, 8, 34, others, from) || place(g, home, 40, 7, 26, others, from) || place(g, home, 32, 6, 22, others, from, 0.62, 26); if (!at) return null;
   const hall = raise(g, 'town', 1, Math.round(at.x) - 2, Math.round(at.y) - 2); if (!hall) return null; hall.base = base;
   const camp = lay(g, { ...K, camp: null }, hall, base), door = { x: hall.x, y: hall.y + (hall.h || hall.size || 4) / 2 + 2 }; hall.maxHp = hall.hp = Math.round(hall.maxHp * walls);
   for (const u of put(g, 'villager', 1, door.x + 1, door.y + 1, 5, 4)) u.base = base;
@@ -167,7 +172,7 @@ export function yields(g, K) { // 'king', 'camp' or nothing
   return F.down && !list(g).some((e) => e.kind === 'unit') && !helpers(g).length && !(F.more > 0) ? 'camp' : ''; // the owner's rule: the main house and everybody of the camp, with those who came to help it
 }
 export function wayOut(g, K) { // the line under the goals
-  const F = g.task.foe; if (!F) return null; const names = kingOf(g, K);
+  const F = g.task.foe; if (!F) return null; const names = kingOf(g, K).map((n) => (/^(Commander|Captain|Governor|Lord|Keeper)\b/.test(n) ? 'the ' + n : n));
   return `Then comes the war for their camps${names.length ? `. It begins at once when ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} are` : `${names[0]} is`} badly wounded` : ''}`;
 }
 export function yielded(g, K) { // the same in one short line, when the war goes on

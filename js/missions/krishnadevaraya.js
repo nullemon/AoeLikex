@@ -67,7 +67,7 @@ export const diwani = {
     const T = g.task, lvl = g.difficulty, K = hero(g, 'krishnadevaraya', 'Emperor Krishnadevaraya'), S = mine(g, 1).find((u) => u.sultan), done = (end, over) => { T.end = end; g.over = over; }; mend(g); this.dress(g);
     const once = (key, text, p, bad) => { if (T.said[key]) return false; T.said[key] = 1; say(g, text, bad); if (p) ping(g, p); return true; }, us = soldiers(g, 0), all = mine(g, 1), of = (k) => all.filter((u) => u.camp === k && !u.fled && !u.rider), live = () => T.c.map((c, k) => k).filter((k) => open(T.c[k]));
     if (!K) return done('king', 'defeat'); if (T.dead) return done('sultan', 'defeat'); if (us.length < 7) return done('spent', 'defeat');
-    if (g.time > 8) once('five', 'Five camps, and a wide gap between each of them. They are still on their guard. Wait until they quarrel, and then strike one camp with everybody.', CAMPS[2].at); if (g.time > (lvl === 'standard' ? 16 : 26)) once('roads', 'Their letters go by the roads. Put a few horsemen into each white ring before the army strikes: three of them stop a rider.', ROADS[0].post);
+    if (g.time > 8) once('five', 'Five camps, and a wide gap between each of them. They are still on their guard. Wait until they quarrel, and then strike one camp with everybody.', CAMPS[2].at); if (g.time > (lvl === 'standard' ? 16 : 26)) once('roads', 'Their letters go by the roads. Put a few horsemen into each golden ring before the army strikes: three of them stop a rider.', ROADS[0].post);
     for (const u of us) if (u.hp < u.maxHp && !u.path && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.005); // rest heals
 
     // ---- those who go home

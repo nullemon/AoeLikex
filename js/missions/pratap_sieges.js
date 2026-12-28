@@ -148,7 +148,7 @@ export const chittor = {
   tasks(g) {
     const T = g.task, S = sun(g, DAY, NIGHT), J = mine(g, 0, 'jaimal')[0], P = mine(g, 0, 'patta')[0], gaps = RAMPART.filter(([x, y]) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); return !b || b.dead || !b.built; }).length;
     const out = [{ text: S.dark ? `Night ${S.n + 1} of ${NIGHTS}: mend the wall. Morning in ${clock(S.left)}` : `Day ${S.n + 1}: hold the gaps. Night in ${clock(S.left)}`, bar: g.time / ((DAY + NIGHT) * NIGHTS) }];
-    out.push(gaps ? `Open in the wall: ${gaps} ${gaps > 1 ? 'pieces' : 'piece'}` : 'The wall is whole'); if (S.dark && !T.sent && gaps) out.push({ text: 'The masons wait: send them to a gap', bad: true });
+    out.push(gaps ? `Open in the wall: ${gaps} ${gaps > 1 ? 'pieces' : 'piece'}` : 'The wall is whole'); if (S.dark && !T.sent && gaps) out.push({ text: 'The masons, the villagers of the fort, wait: send them to a gap', bad: true });
     TRENCHES.forEach((t, k) => out.push({ text: T.trench[k].has >= t.long ? `The ${t.name} trench is at the wall` : `The ${t.name} trench comes nearer`, bar: (T.trench[k].has || 0) / t.long, bad: true }));
     const up = [J && !J.fled && `Rao Jaimal Rathore${health(J)}`, P && !P.fled && `Rao Patta Chundawat${health(P)}`].filter(Boolean).join(', '); out.push(up ? `Keep a captain safe: ${up}` : 'Both captains are wounded');
     return out;

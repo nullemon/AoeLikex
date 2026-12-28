@@ -17,7 +17,7 @@ export function wide(map, seed, make) {
   const L = map.land, far = L.far || L.bare, N = map.size, n = N * N, off = map.off, MOVE = map.move, rnd = mulberry32(seed * 31 + 77), T = map.terrain;
   const old = L.narrow(() => { const m = make(); m.tanks(); flora(m); return m; }), M = old.size;
   map.old = { W: old.W, H: old.H, N: M }; map.core = new Uint8Array(n); map.fords = []; map.starts = old.starts.map((s) => ({ x: s.x + MOVE, y: s.y + MOVE }));
-  const { kind } = L.read();
+  const { kind, ways } = L.read();
   const e = (N - 310) / 2; for (let k = 0; k < n; k++) map.variant[k] = Math.imul(k + seed, 2654435761) >>> 24; // the middle 310 by 310 is drawn as it was before the grid grew, so that the country of a land stays the same
   for (let j = 0; j < 310; j++) for (let i = 0; i < 310; i++) map.variant[(j + e) * N + i + e] = Math.floor(rnd() * 256);
   for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) if (L.within(i, j)) { const q = j * M + i, k = (j + MOVE) * N + i + MOVE; map.core[k] = 1; map.variant[k] = old.variant[q]; T[k] = old.terrain[q]; }
@@ -29,13 +29,13 @@ export function wide(map, seed, make) {
   for (const [, x, y] of far.sights) shut(Math.floor(x + off) - 1, Math.floor(y + off) - 1, 4);
   for (const [x, y, w, h] of far.plots) shut(x + off - 1, y + off - 1, w + 2, h + 2);
   const add = (type, i, j) => { const k = j * N + i; if (!map.inside(i, j) || map.core[k] || T[k] === T_WATER || T[k] === T_FORD || kind[k] === '#' && type !== 'tree' || free[k] > 1) return false; free[k] = 2; map.nodes.push({ type, i, j, far: 1 }); return true; };
-  let skip = 0; map.nodes = []; for (const o of old.nodes) if (L.within(o.i, o.j)) { map.nodes.push({ ...o, i: o.i + MOVE, j: o.j + MOVE, skip }); skip = 0; } else skip++; map.skip = skip; // skip: numbers left out for the trees of the four closed corners, so that all others keep theirs
+  let skip = 0; map.nodes = []; for (const o of old.nodes) if (L.within(o.i, o.j) && !(ways && ways[(o.j + MOVE) * N + o.i + MOVE] && o.type === 'tree')) { map.nodes.push({ ...o, i: o.i + MOVE, j: o.j + MOVE, skip }); skip = 0; } else skip++; map.skip = skip; // skip: numbers left out for the trees of the four closed corners, so that all others keep theirs
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; if (!map.inside(i, j) || map.core[k]) continue; const c = kind[k]; T[k] = c === '~' ? T_WATER : c === '=' ? T_FORD : (L.earth || (() => false))(at(i), at(j)) ? T_DIRT : T_GRASS; }
   for (const [type, x, y, many] of far.ore) { let left = many; for (let r = 0; r < 5 && left; r++) for (let b = -r; b <= r && left; b++) for (let a = -r; a <= r && left; a++) if (Math.max(Math.abs(a), Math.abs(b)) === r && Math.hypot(a, b) < 1.5 + rnd() * 2 && add(type, x + off + a, y + off + b)) left--; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const k = (y + off + b) * N + x + off + a; if (free[k] === 0) free[k] = 1; } }
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; if (!map.inside(i, j) || map.core[k]) continue; const type = '~='.includes(kind[k]) ? null : L.grow(at(i), at(j), rnd); if (type && !free[k]) add(type, i, j); }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; if (!map.inside(i, j) || map.core[k]) continue; const type = '~='.includes(kind[k]) ? null : L.grow(at(i), at(j), rnd); if (type && !free[k] && !(ways && ways[k])) add(type, i, j); }
   // ---- one land for the painters: the roads, rivers and fields of the field and of the country together
   const rivers = L.rivers.map((r, of) => { const more = far.rivers.find((q) => q.of === of); return more ? { ...r, line: [...more.before, ...(more.line || r.line), ...more.after] } : r; });
-  map.land = Object.assign(Object.create(null), L, { rivers, roads: [...(L.roads || []), ...far.roads], plots: [...(L.plots || []), ...far.plots] });
+  map.land = Object.assign(Object.create(null), L, { rivers, roads: [...(L.roads || []), ...far.roads, ...(L.ways || []).map((w) => w.line)], plots: [...(L.plots || []), ...far.plots] });
   relief(map.land, map); clearings(map, map.core);
   for (let k = 0; k < n; k++) if (map.steep[k] && !map.out[k]) map.block[k]++; // stays when the tree on it is felled
   if (L.base) map.base = { x: L.base[0] + off, y: L.base[1] + off, half: L.base[2] || 12 };

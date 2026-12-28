@@ -69,7 +69,7 @@ await part('ruler', async () => { // the main character is chosen by hand, not w
   const g = await battle('gudapura'); run(g, 6); const P = men(g, 0, 'prithviraj')[0]; ok('Gudapura: Prithviraj Chauhan is known as the one with whom the battle is lost', g.ruler(P) && !men(g, 0).some((u) => u !== P && g.ruler(u)));
 });
 await part('guns', async () => { // Panipat: his guns are shown before they fire
-  const g = await battle('panipat_vanguard'); run(g, 3); const c = men(g, 1, 'cannon'); ok('Panipat: every gun is shown from the start, and the goal says where', c.length > 0 && c.every((u) => g.shown(u)) && /white ring/.test(lines(g)), lines(g));
+  const g = await battle('panipat_vanguard'); run(g, 3); const c = men(g, 1, 'cannon'); ok('Panipat: every gun is shown from the start, and the goal says where', c.length > 0 && c.every((u) => g.shown(u)) && /golden ring/.test(lines(g)), lines(g));
 });
 await part('rope', async () => { // Sinhagad: men climb the drawn rope, nobody falls with it
   const g = await battle('sinhagad'), F = g.mission.places.FOOT; run(g, 2); for (const u of men(g, 0)) if (u.band === 1) { move(u, F.x + (u.id % 3) - 1, F.y + (u.id % 2)); } let most = 0, look = true, broke = -1, hit = false;

@@ -39,7 +39,7 @@ export const purandar = {
   judge(g) {
     tough(g, 1.15);
     const T = g.task, S = hero(g, 'shivaji', 'Shivaji Maharaj'), us = soldiers(g, 0), foes = soldiers(g, 1), dt = g.time - (T.at ?? g.time); T.at = g.time; g.players[0].popCap = 60;
-    if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are at the foot of the hill. Put one man beside each heap of stones. Below each heap a white ring marks its bend: roll the stones when many soldiers are inside it.'); }
+    if (!T.said && g.time > 3) { T.said = 1; say(g, 'They are at the foot of the hill. Put one man beside each heap of stones. Below each heap a golden ring marks its bend: roll the stones when many soldiers are inside it.'); }
     const climb = foes.filter((u) => u.wave), up = T.wave && !T.beaten;
     if (up && T.both && climb.length <= T.n * 0.15) { // what is left of an attack goes back
       for (const u of climb) { u.fled = true; u.off = 1; u.order = null; }
@@ -80,9 +80,10 @@ export const purandar = {
     if (!S) { T.end = 'fallen'; g.over = 'defeat'; } else if (T.held > 20) { T.end = 'fort'; g.over = 'defeat'; } else if (us.length < 4) { T.end = 'spent'; g.over = 'defeat'; } else if (T.burnt >= TENTS.length) { T.end = 'burnt'; g.over = 'victory'; } else if (T.last && g.time > T.last + DAYLIGHT) { T.end = 'evening'; g.over = 'defeat'; }
   },
   acts(g) { return HEAPS.flatMap((h, k) => (g.task.heaps[k] && near(g, 0, h.at, 3).length ? [{ key: 'heap' + k, label: `Stones on the ${h.name} bend: ${onBend(g, h)} there` }] : [])); },
-  rings: (g) => HEAPS.flatMap((h, k) => (g.task.heaps[k] ? [{ x: h.bend.x, y: h.bend.y, r: REACH, bad: onBend(g, h) > 7 }] : [])), // where the stones of each heap strike: red when the bend is full
+  rings: (g) => HEAPS.flatMap((h, k) => (g.task.heaps[k] ? [{ x: h.bend.x, y: h.bend.y, r: REACH, bad: onBend(g, h) > 7, name: `${h.name[0].toUpperCase()}${h.name.slice(1)} bend` }] : [])), // where the stones of each heap strike: red when the bend is full
   act(g, key) {
     const T = g.task, k = +key.slice(4), h = HEAPS[k], b = h && g.byId.get(T.heaps[k]); if (!b || !near(g, 0, h.at, 3).length) return;
+    if (!onBend(g, h) && !(T.sure?.k === k && g.time - T.sure.t < 8)) { T.sure = { k, t: g.time }; say(g, `Nobody is on the ${h.name} bend now, and each heap works only once. Press again to roll it all the same.`, true); return; }
     T.heaps[k] = 0; const [x, y] = [Math.floor(b.x), Math.floor(b.y)]; g.stand(b, false); b.dead = true; calm(raise(g, 'stoneheap_rolled', 0, x, y)); let n = 0;
     for (const u of soldiers(g, 1)) if (far(u, h.bend) < REACH) { n++; g.damage({ atk: 95, cls: 'gun' }, 0, null, u); if (!u.dead) { u.path = null; u.order = { t: 'wait', left: 2.5 }; } }
     g.events.push({ type: 'collapse', x: (h.at.x + h.bend.x) / 2, y: (h.at.y + h.bend.y) / 2, owner: 0, size: 2 }, { type: 'collapse', x: h.bend.x, y: h.bend.y, owner: 0, size: 3 });
@@ -92,8 +93,8 @@ export const purandar = {
   tasks(g) {
     const T = g.task, S = mine(g, 0, 'shivaji')[0], out = [], left = T.heaps.filter(Boolean).length, last = T.wave === WAVES.length && T.beaten;
     if (last) out.push(`Burn the camp at the foot of the hill: ${T.burnt} of ${TENTS.length} tents`, 'Men beside a tent set it on fire', 'It takes 4 s, with no enemy near', { text: `Evening in ${clock(Math.max(0, (T.last ?? g.time) + DAYLIGHT - g.time))}`, bad: T.late > 0 });
-    else if (left && T.wave && !T.beaten) { const full = HEAPS.map((h, k) => (T.heaps[k] ? onBend(g, h) : 0)), k = full.indexOf(Math.max(...full)); if (full[k]) out.push({ text: `Soldiers on the ${HEAPS[k].name} bend: ${full[k]}`, bad: full[k] > 7 }); }
-    else { out.push({ text: `Beat back the attacks: ${T.wave - (T.beaten || !T.wave ? 0 : 1)} of ${WAVES.length}`, bar: (T.wave - (T.beaten || !T.wave ? 0 : 1)) / WAVES.length }); if (!T.wave || T.beaten) out.push(`The next attack in ${clock(Math.max(0, T.next - g.time))}`); out.push(left ? `Heaps of stones left: ${left}. Each works once` : 'The stones are used up'); const alone = HEAPS.filter((h, k) => T.heaps[k] && !near(g, 0, h.at, 3).length).length; if (alone) out.push({ text: alone === 1 ? 'One heap has nobody beside it: send a man there' : `${alone} heaps have nobody beside them: send a man to each`, bar: 1, bad: true }); }
+    else if (left && T.wave && !T.beaten) { const full = HEAPS.map((h, k) => (T.heaps[k] ? onBend(g, h) : 0)), k = full.indexOf(Math.max(...full)); out.push(full[k] ? { text: `Soldiers on the ${HEAPS[k].name} bend: ${full[k]}`, bad: full[k] > 7 } : 'Soldiers on the bends: 0'); } // always one line, so that the buttons below stay where they are
+    else { out.push({ text: `Beat back the attacks: ${T.wave - (T.beaten || !T.wave ? 0 : 1)} of ${WAVES.length}`, bar: (T.wave - (T.beaten || !T.wave ? 0 : 1)) / WAVES.length }); if (!T.wave || T.beaten) out.push(`The next attack in ${clock(Math.max(0, T.next - g.time))}`); out.push(left ? `Heaps of stones left: ${left}. Each works once` : 'The stones are used up'); const alone = HEAPS.filter((h, k) => T.heaps[k] && !near(g, 0, h.at, 3).length).map((h) => h.name); if (alone.length) out.push({ text: alone.length === 3 ? '3 heaps have nobody beside them: send a man to each' : `Nobody is beside the heap${alone.length > 1 ? 's' : ''} above the ${alone.join(' and the ')} bend: send a man ${alone.length > 1 ? 'to each' : 'there'}`, bar: 1, bad: true }); }
     if (T.held) out.push({ text: 'They hold the fort!', bar: T.held / 20, bad: true });
     out.push({ text: `Keep Shivaji Maharaj safe${health(S)}`, bar: S ? S.hp / S.maxHp : 0 }); return out;
   },

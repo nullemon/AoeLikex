@@ -436,6 +436,12 @@ export const dewair = {
         if (T.at < 4) say(g, `Post ${k + 1} is taken${fire.lit ? '' : ', and no fire was lit'}. Three riders of the valley join us. On to the next!`);
       }
     });
+    // Up to four riders beside a beacon that does not burn stay there when Army is pressed. Whoever is sent elsewhere is free again.
+    for (const u of soldiers(g, 0)) if (u.beside !== undefined) { const p = T.posts[u.beside], f = g.byId.get(p.fire); if (p.taken || f.lit || far(u, f) > 5) { delete u.beside; delete u.keeps; } }
+    T.posts.forEach((p, k) => {
+      const f = g.byId.get(p.fire); if (p.taken || f.lit) return; let n = soldiers(g, 0).filter((u) => u.beside === k).length;
+      for (const u of near(g, 0, f, 3.4)) if (n < 4 && !u.order && !u.keeps && !u.def.hero && u.def.cls === 'cav') { u.beside = k; u.keeps = 1; if (!n++ && !T.stay) { T.stay = 1; say(g, 'The riders beside the beacon stay there, also when Army is pressed. Nobody can light it now.'); } }
+    });
     for (const u of mine(g, 1)) {
       if (u.fled && !u.home && u.type === 'dewaircommander') { u.home = g.time + 12; say(g, 'Their commander is wounded. He leaves the post.'); }
       if (u.home) { if (g.time > u.home) leave(g, u); else if (!u.order) { g.cmdMove([u], O + EDGE[0], O + EDGE[1], false); } }
@@ -447,7 +453,8 @@ export const dewair = {
       const to = P || A; if (to) g.cmdMove(came, to.x, to.y, true); say(g, 'Bhamashah is here with the company that his treasure has raised.');
     }
     if (!T.hold && g.time > (T.mark || 0) + IDLE - 150 && !T.late) { T.late = 1; say(g, 'Shepherds have seen the men of Mewar, and the news is on its way. In two and a half minutes the whole valley knows. Go to the next post now!', true); }
-    if (!T.hold && g.time > (T.mark || 0) + IDLE) { T.end = 'late'; g.over = 'defeat'; return; }
+    const free = () => { for (const u of soldiers(g, 0)) if (u.beside !== undefined) { delete u.beside; delete u.keeps; } }; // the war for the camps knows no beacons
+    if (!T.hold && g.time > (T.mark || 0) + IDLE) { T.end = 'late'; g.over = 'defeat'; free(); return; }
     mend(g); wounded(g);
     for (const u of soldiers(g, 0)) if (u.hp < u.maxHp && !u.def.hero && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.006); // whoever is left alone for a while gets his breath back
     // the last act: horsemen from the plain, the more of them the more fires they have seen
@@ -459,6 +466,7 @@ export const dewair = {
       for (const [type, share] of [['mughalhorse', 0.6], ['mughalbow', 0.4]]) for (const u of put(g, type, 1, O + x, O + y, many(g, n * share), 3)) u.at = 4;
     }
     if (!P || !A) { T.end = P ? 'prince' : 'fallen'; g.over = 'defeat'; } else if (T.hold && T.wave === TROOPS.length && (!soldiers(g, 1).some((u) => u.at === 4) || (g.time > T.hold && !foes.some((u) => u.at === 4 && !u.lastHit && g.time < T.hold + 60) && near(g, 0, spot(...POSTS[3]), 14).length))) g.over = 'victory';
+    if (g.over) free();
   },
 
   rings(g) { // the beacon to be reached next, and a rider who carries the warning

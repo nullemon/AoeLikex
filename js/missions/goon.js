@@ -15,7 +15,7 @@ import { NEW_HALL } from '../data.js';
 // A battle may name other figures for one level: village: { hard: { war: { gap: 210 } } }
 const PLAN = { easy: { rest: 280, gap: 250, men: 3, part: 0.1, more: 0.25, most: 14, camp: 0.15, least: 5 }, standard: { rest: 240, gap: 210, men: 5, part: 0.15, more: 0.4, most: 26, camp: 0.22, least: 7 }, hard: { rest: 210, gap: 185, men: 6, part: 0.19, more: 0.45, most: 28, camp: 0.28, least: 9 } };
 // Battles that leave the player with little on Hard: few men or no gold beside the village. There the war after them is a step gentler.
-const STEEP = new Set(['pataliputra', 'uncle', 'puri', 'kondavidu', 'lasthunt', 'pratapgad', 'chakan', 'vellore', 'purandar1665', 'salher', 'dindori', 'ahmedabad_akbar', 'gogunda']), GENTLER = { rest: 270, gap: 215, men: 5, part: 0.14, more: 0.32, most: 21, camp: 0.21, least: 7, gift: 1.7 };
+const STEEP = new Set(['pataliputra', 'uncle', 'puri', 'kondavidu', 'lasthunt', 'pratapgad', 'chakan', 'vellore', 'purandar1665', 'salher', 'dindori', 'ahmedabad_akbar', 'gogunda', 'kanchi']), GENTLER = { rest: 270, gap: 215, men: 5, part: 0.14, more: 0.32, most: 21, camp: 0.21, least: 7, gift: 1.7 };
 const STRONG = [1, 1.35, 1.7], WALLS = [1.5, 2, 2.6]; // guard and strength of the main house: near camp, far camp, main camp
 const LONG = 2880, ARMIES = 5, BREAK = 240; // when all camps have fallen before minute 48, the next army of his comes after four minutes of quiet and pitches two more; five armies at the most, each a third stronger than the first
 const NAMES = ['the near camp', 'the far camp', 'the third camp'], GIFT = { food: 500, wood: 500, stone: 150, iron: 250 };
@@ -50,7 +50,8 @@ export function goOn(g, V, title, won, K = {}) {
     if (u.type === 'villager' || u.def.boat || u.def.passive) continue; const C = S.camps.reduce((b, c) => (!b || far(c.at, u) < far(b.at, u) ? c : b), null); u.order = null; u.path = null; delete u.post; u.called = 0; if (u.def.hero && C) lodge(u, C); if (C) g.cmdMove([u], C.at.x + (u.id % 9) - 4, C.at.y + (u.id % 6), false);
   }
   unbar(g, h, S); if (S.camps.length && h && h.kind === 'building') homeward(g, h, S); toHall(g); for (const r in GIFT) g.players[0].res[r] += Math.round(GIFT[r] * (won ? 1 : 0.7) * (P.gift || 1)); // so that nobody stands there without a way to go on
-  if (won) say(g, `${news(why, title)}The field is yours, and the first battle is won! But the enemy falls back to his camps and will come again.`);
+  if (won && K.words && K.words[why]) say(g, K.words[why]);
+  else if (won) say(g, `${news(why, title)}The field is yours, and the first battle is won! But the enemy falls back to his camps and will come again.`);
   else say(g, `${title}. But the war is not lost: the fight goes on.`, true);
   say(g, S.all ? `He holds ${S.all === 1 ? 'one camp' : `${S.all} camps`} in this country. Break the main house of every camp. His next attack comes in ${clock(P.rest)}: build and train now.` : `In ${clock(P.rest)} he attacks. Build and train soldiers, and drive all of them off.`, false, S.camps[0] && S.camps[0].at);
   for (const C of S.camps) { show(g, C.at); ping(g, C.at); }
@@ -71,7 +72,7 @@ function rout(g, S) {
 function unbar(g, h, S) {
   const up = (e) => e.kind === 'building' && e.owner === 1 && !e.dead && e.fled && !e.ajar;
   for (const e of g.active) if (up(e) && e.def.door && e.built) { g.stand(e, false); e.ajar = 1; g.stand(e, true); }
-  const way = (C) => { g.map.findPath(h.x, h.y + (h.size || 1) / 2 + 1.5, { x: C.at.x, y: C.at.y }, 0); return g.map.reached; };
+  const door = h && g.map.nearestPassable(Math.floor(h.x), Math.floor(h.y + (h.size || 1) / 2 + 1.5)), way = (C) => { g.map.findPath(door ? door[0] + 0.5 : h.x, door ? door[1] + 0.5 : h.y, { x: C.at.x, y: C.at.y }, 0); return g.map.reached; }; // before the door may lie rock or a heap of gold (Panhala)
   if (h && !S.camps.every(way)) for (const e of g.active) if (e.kind === 'building' && e.owner === 1 && !e.dead && e.fled && e.def.line) e.fled = false;
 }
 // Some battles end in a country of their own (the pass of Nesari), from which no way leads to the village or to a camp. Whoever stands there comes home, and what is left of the enemy there marches away.
@@ -110,6 +111,9 @@ export function war(g, V) {
     const much = ['wood', 'stone', 'iron'].filter((r) => p.res[r] >= 400).sort((a, b) => p.res[b] - p.res[a])[0];
     if (much) { S.hungry = g.time; const w = { wood: 'wood', stone: 'stone', iron: 'gold' }[much];
       say(g, `Food is running out, but your stores hold ${p.res[much]} ${w}. ${g.hasMarket(0) ? `Sell some of the ${w} in the Market and buy food.` : 'Build a Market, sell what you have too much of, and buy food.'} Rice Fields cost only 60 wood and go on giving food: one villager for each.`, false, h); } }
+  if (h && p.res.iron < 60 && p.res.food >= 120 && g.time > S.t + 60 && g.time - (S.poor ?? -999) > 420) { // the same for gold: without it no trained soldier
+    const much = ['wood', 'food', 'stone'].filter((r) => p.res[r] >= 800).sort((a, b) => p.res[b] - p.res[a])[0];
+    if (much) { S.poor = g.time; say(g, `Gold is used up, and good soldiers cost gold. Your stores hold ${p.res[much]} ${much}. ${g.hasMarket(0) ? `Sell some of the ${much} in the Market and buy gold.` : `Build a Market, sell ${much} and buy gold.`}`, false, h); } }
   if (h) { S.lost = 0; S.had = 1; } else if (!S.lost) S.lost = g.time; // the main house has fallen, or was never built (had)
   if (!h && S.had && g.time - S.lost > 20 && !S.home) { S.home = 1; S.next = Math.max(S.next, g.time + P.rest + 60); // the enemy believes that he has won, and most of his men go home with what they could carry
     for (const u of fighters(g).filter((u) => u.sent).slice(Math.round(P.least))) { u.fled = true; u.order = null; } say(g, 'The enemy believes that the war is over, and most of his men go home. Use the time: build a new Royal Hall!'); }

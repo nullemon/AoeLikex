@@ -27,7 +27,9 @@
 //     tip: '...',            one more piece of advice, said while there is still time to follow it
 //     heed: true,            the battle asks whether the army has had an order (led in kit.js): one given while the village is built counts too
 //     life: false,           no small events while the village is built (js/missions/village_life.js)
-//     final: ['caught'],     the few reasons to lose (task.end) that end it all the same: the king himself is taken. after(g) {}: the last touch when the war for the camps begins
+//     hush: true,            men lie hidden near the enemy when the battle begins: nobody is let loose in the second before the battle's own rules look after them
+//     final: ['caught'],     the few reasons to lose (task.end) that end it all the same: the king himself is taken. after(g) {}: the last touch when the war for the camps begins, before(g) {}: just before it, while task.end still says why
+//     words: { terms: '...' },   how the news of a won battle is told for one task.end, instead of "The field is yours"
 //     then(g) {}             the battle's own last touch after the village is laid out
 //   }
 // While the village is being built the battle's own clock stands at 0. From then on every function of the battle is asked with g.time counted from its beginning, and the
@@ -158,7 +160,7 @@ function under(g, f, stamps) {
 }
 function begin(g, K, early, blows) { // blows: your own men have attacked before the time was over
   const V = g.task.village; if (V.t0 !== null) return;
-  for (const u of g.active) if (u.order && u.order.t === 'wait' && u.order.own) u.order = null;
+  if (!K.hush) for (const u of g.active) if (u.order && u.order.t === 'wait' && u.order.own) u.order = null;
   V.t0 = g.time; say(g, early ? 'The army is ready. The men stand to their arms.' : (blows ? 'The first blows have fallen. ' : '') + (K.here || `${K.foe || 'The enemy'} is here. Every man to his place!`), !early);
 }
 function join(g, K) { // the people of the country come to whoever of the player's people is near
@@ -203,7 +205,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
       else { if (!V.full && left > 90 && g.players[0].pop >= g.popMostOf(0)) { V.full = 1; say(g, 'The army is as large as it can be. Buy improvements for it in the buildings, or press “The army is ready”.'); } // else he sits there for ten minutes and does not know that nothing more will come
         if (V.told < 1 && g.time > 2) { V.told = 1; const yard = Object.keys(out.raises || { barracks: 1 }).find((t) => t !== 'town' && t !== 'camp'), has = !yard || g.active.some((e) => e.kind === 'building' && e.owner === 0 && !e.fled && e.type === yard); say(g, `The villagers are at work. ${has ? '' : `Build a ${BUILDINGS[yard].name.toLowerCase()}. `}Train soldiers, and build houses for them. Keep your army at home while you train: if it goes out and fights, the battle begins at once.`); } if (V.told < 2 && left < 60) { V.told = 2; say(g, K.near || `${K.foe || 'The enemy'} is near. One minute more.`, true); } return; }
     }
-    live(g, Q0, false); const first = g.nextId; if (V.free) war(g, V); else { under(g, () => m.judge(g), true); if (g.over === 'defeat' && !leaderless(g) && !nobody(g) && !(K.final || []).includes(g.task.end)) goOn(g, V, under(g, () => m.ending(g))[0], false, Q0); } if (!g.over && !V.truce && nobody(g)) { g.task.end = 'nobody'; g.over = 'defeat'; V.free ||= { t: g.time, next: 1e9 }; } /* js/missions/goon.js: every other reason to lose is only a setback */ g.recomputePopCap(0); /* some battles set the room every second */ const fresh = g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first); swell(g, fresh, times(g, K)); answer(g, fresh); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
+    live(g, Q0, false); const first = g.nextId; if (V.free) war(g, V); else { if (V.done) { delete V.done; g.over = 'victory'; } else under(g, () => m.judge(g), true); if (g.over === 'defeat' && !leaderless(g) && !nobody(g) && !(K.final || []).includes(g.task.end)) goOn(g, V, under(g, () => m.ending(g))[0], false, Q0); } if (!g.over && !V.truce && nobody(g)) { g.task.end = 'nobody'; g.over = 'defeat'; V.free ||= { t: g.time, next: 1e9 }; } /* js/missions/goon.js: every other reason to lose is only a setback */ g.recomputePopCap(0); /* some battles set the room every second */ const fresh = g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first); swell(g, fresh, times(g, K)); answer(g, fresh); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
     const Q = own(g, K), gift = Q.gift ?? 0.7, came = soldiers(g, 0).filter((u) => u.id >= first && !u.def.hero && !u.def.unarmed && !(K.keep || []).includes(u.type)); // men the battle itself brings: fewer of them, the others have to be trained
     if (gift < 1 && came.length) { for (const u of came) { V.cut += gift; if (V.cut >= 1) V.cut -= 1; else leave(g, u); } g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; }); }
     if (!V.free) { if (!g.over && (g.task.yield = yields(g, Q0))) { g.over = 'victory'; g.task.end = 'yield'; } if (g.over && V.truce) { for (const id of V.truce) { const u = g.byId.get(id); if (u && !u.dead) u.fled = false; } delete V.truce; } if (g.over === 'victory') goOn(g, V, g.task.yield ? yielded(g, Q0) : under(g, () => m.ending(g))[0], true, Q0); }
@@ -231,6 +233,6 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
   // The night and the rain of a battle belong to it: in the war afterwards the day comes within two minutes.
   for (const k of ['night', 'storm']) if (out[k]) { const was = out[k]; out[k] = (g) => was(g) * (free(g) ? Math.max(0, 1 - (g.time - g.task.village.free.t) / 120) : 1); }
   if (m.rings) out.rings = (g) => (free(g) ? [] : under(g, () => m.rings(g)));
-  out.act = (g, key) => { if (key === 'village') { if (waiting(g)) begin(g, K, true); } else if (key.startsWith('life:')) { if (waiting(g)) lifeAct(g); } else if (m.act && !waiting(g) && !free(g)) truce(g, () => under(g, () => m.act(g, key), true)); };
+  out.act = (g, key) => { if (key === 'village') { if (waiting(g)) begin(g, K, true); } else if (key.startsWith('life:')) { if (waiting(g)) lifeAct(g); } else if (m.act && !waiting(g) && !free(g)) { truce(g, () => under(g, () => m.act(g, key), true)); const V = g.task.village; if (V && g.over === 'victory') { V.done = 1; g.over = null; } } }; // a button that ends the battle (the peace of Umberkhind): once the game is over nobody asks judge() any more, so the next look takes it up and the war for the camps begins
   return out;
 }

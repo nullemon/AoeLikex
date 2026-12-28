@@ -18,10 +18,19 @@ const barrier = () => { const seen = new Set(); for (let d = -13; d <= 13; d += 
 const inside = (T) => PARTS.filter((_, k) => T.s - k * GAP > FOOT + 1).length;
 const still = (u) => { u.scanT = 3; if (!u.order || u.order.auto || u.order.t === 'wait') { u.path = null; u.order = { t: 'wait', left: 1.6 }; } };
 
+// The peace holds: whoever came down the gorge with Kartalab Khan walks home, up the way he came, and fights in no camp afterwards. Out of sight he is gone (rout in goon.js).
+function homeward(g) {
+  if (g.task.end !== 'terms') return; const up = along(1);
+  for (const u of g.active) if (u.kind === 'unit' && u.owner === 1 && u.part !== undefined && !u.dead) { u.fled = true; u.order = null; u.path = null; delete u.post; g.cmdMove([u], up.x, up.y, false); }
+}
+
 export const umberkhind = {
   places: { BLOCK, SPRING, TAIL, inside, stand: (k) => [along(BAR + 2), SPRING, TAIL, along(BAR + 9)][k] }, // for the practice players
   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], nobuild: true, notrain: true, weather: 'fair',
-  village: { guard: 0.6, most: 90, foe: 'Kartalab Khan', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
+  village: {
+    before: homeward, words: { terms: 'Peace is made, and Kartalab Khan’s army walks home. But other troops of the emperor hold camps in this country, and they know of no peace.' },
+    guard: 0.6, most: 90, foe: 'Kartalab Khan', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] },
+  },
   land: gorge.with({ woods: 'hills', starts: [M.Mouth, M.Foot], soil: [1.05, 0.9, 0.78], keep: () => true }),
   story: 'Shaista Khan had sent an army down to the coast, and it took the small path through the forest so that nobody should see it. But it had been seen. <b>Kartalab Khan</b> led it. With him rode <b>Rai Bagan</b>, the Royal Tigress, a widow who commanded her family’s troops and who had warned him about these woods. They were many times more than the Marathas. But the gorge was a narrow valley between steep walls, the stream was dry, and there was only one pool. <b>Shivaji Maharaj</b> was waiting for them. He did not need to kill this army. He only had to make it understand where it was.',
   hint: 'Gather, build and train soldiers first. Wait until the whole army is in the gorge. Then hold three places: the barrier, the pool and the way back.',

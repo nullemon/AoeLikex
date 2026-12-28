@@ -41,6 +41,7 @@ export const bazbahadur = {
   village: { guard: 1, most: 90, foe: 'Sultan Baz Bahadur', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['gondarcher'] } },
   land: hills.with({ starts: [[35, 62], [15, 88]], wells: 0, sights: [['well', 31.5, 43.5], ['well', 47.5, 24.5], ['well', 71.5, 51.5], ['well', 86.5, 15.5], ['cart', 88.5, 18.5], ['haystack', 78.5, 32.5], ['haystack', 57.5, 19.5]] }),
   story: '<b>Rani Durgavati</b> was born a Chandel princess, and now she was the Rani of Garha. Her husband was dead and her son was still young, so she ruled for him over forests, hills and thousands of villages. Many of them were Gond villages. Baz Bahadur, the new Sultan of Malwa, thought that this would be easy. He was young, and he loved music. The Rani’s soldiers lived at home in their villages. They would come if they saw her. Ride to them, and bring them to the pass in time.',
+  apart: 'Rani Durgavati does not go with the army. A click on her picture chooses her alone: lead her to the pass too, for her men need her there.',
   hint: 'Gather, build and train soldiers first. When the army is ready, visit the villages with the Rani’s elephant to gather men. Then wait in the pass, with the Rani beside her men: without her they lose heart.',
 
   setup(g) {
@@ -127,6 +128,7 @@ export const bazbahadur = {
     if (T.alone > 0) out.push({ text: `They hold the pass: ${Math.ceil(ALONE - T.alone)}`, bad: true });
     out.push(T.s === 'up' ? { text: `Beat back attack ${T.wave} of 3 at the pass`, bad: true } : T.s === 'won' ? 'The pass is held' : `Attack ${T.wave + 1} of 3 at the pass in ${clock(Math.max(0, T.t - g.time))}`);
     const here = T.seen.findIndex((v) => v > 0 && v < 1); if (here >= 0) out.push({ text: 'The men of the village are fetching their weapons', bar: T.seen[here] });
+    if (T.s !== 'won') out.push({ text: 'Rani Durgavati must stand with her men in the pass when the enemy comes', bad: T.s === 'up' && !!R && far(R, PASS) >= HOLD + 3.5 }); // led, as in judge
     out.push({ text: `Villages visited: ${n} of 4`, bar: n / 4 }, { text: `Alive: ${T.all - T.lost}. At least ${Math.ceil(T.all / 2)} must live`, bar: Math.min(1, 1 - T.lost / T.all) }, `Keep Rani Durgavati safe${health(R)}`); return out;
   },
   risks: (g) => { const T = g.task; return [T.alone > 0 && { text: `Pass lost in ${Math.ceil(ALONE - T.alone)}`, bad: true }, alive('Rani Durgavati', mine(g, 0, 'durgavati')[0]), atLeast(T.all - T.lost, Math.ceil(T.all / 2))]; },

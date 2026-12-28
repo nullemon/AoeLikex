@@ -85,7 +85,7 @@ export const udayagiri = {
 
     // ---- grain on the northern slope
     T.food = Math.max(0, T.food - EATEN[lvl]); if (!T.food) once('empty', 'No smoke from their kitchens today. They are running out of food.', GATE); if (T.food > 78) once('full', 'The fort is filling up with grain. Stop the carriers!', DOOR, true);
-    if (F && g.time > 12 && once('paths', 'Their grain comes up the northern slope by two paths, the gully and the ridge. On each a white ring marks where the men can wait for the carriers.', PATHS[0].watch)) { ping(g, PATHS[1].watch); for (const q of PATHS) ping(g, q.line[0]); }
+    if (F && g.time > 12 && once('paths', 'Their grain comes up the northern slope by two paths, the gully and the ridge. On each a ring marks where the men can wait for the carriers.', PATHS[0].watch)) { ping(g, PATHS[1].watch); for (const q of PATHS) ping(g, q.line[0]); }
     if (F && g.time > T.next) {
       T.next = g.time + EVERY[lvl]; T.group++; const both = T.group % 4 === 0, first = (T.group + (g.seed % 2) + (T.group > 4 ? Math.floor(g.rnd() * 2) : 0)) % 2;
       for (const w of both ? [0, 1] : [first]) {
@@ -93,7 +93,7 @@ export const udayagiri = {
         for (const u of ranks(g, 'carter', 1, a.x, a.y, both ? 2 : 3, 3)) { u.sack = 1; list.push(u); } for (let k = 0; k < n; k++) list.push(...put(g, kinds[k % 3], 1, a.x + (k % 4) - 1.5, a.y + 1 + Math.floor(k / 4)));
         for (const u of list) { u.gang = T.gang; u.way = w; u.leg = 1; }
       }
-      if (!once('sacks', `Carriers with sacks on the ${PATHS[first].name}. Stop them at its white ring.`, PATHS[first].watch, true)) say(g, both ? 'Carriers on both paths!' : `Carriers on the ${PATHS[first].name}, with ${Math.round(GUARDS[lvl] + (T.group - 1) * ADDED[lvl])} guards.`, true); if (both) for (const p of PATHS) ping(g, p.watch); else ping(g, PATHS[first].watch);
+      if (!once('sacks', `Carriers with sacks on the ${PATHS[first].name}. Stop them at the ring there.`, PATHS[first].watch, true)) say(g, both ? 'Carriers on both paths!' : `Carriers on the ${PATHS[first].name}, with ${Math.round(GUARDS[lvl] + (T.group - 1) * ADDED[lvl])} guards.`, true); if (both) for (const p of PATHS) ping(g, p.watch); else ping(g, PATHS[first].watch);
     }
     for (const u of all) {
       if (!u.gang) continue; const L = PATHS[u.way].line;

@@ -62,7 +62,7 @@ let bad = 0; const ok = (what, yes, more = '') => { console.log(`${yes ? '  ok  
     const act = async (say) => { // what somebody does who reads only this
       const where = p.locator('#tasks [data-do=where]'); if (/^Look round/.test(say)) return touch ? drag(w * 0.6, h * 0.55, w * 0.2, h * 0.35) : p.mouse.move(w - 1, h * 0.4, { steps: 4 }).then(() => p.waitForTimeout(1200)).then(() => p.mouse.move(w / 2, h / 2));
       if (/on the way|is building|being trained|cuts wood|on their way|run away/.test(say)) return null; if (await where.isVisible()) return where.click().then(() => p.waitForTimeout(1500));
-      if (/^Choose a villager/.test(say)) return hit(await p.at('villager')); if (/^(Choose the spearmen|Hold the left|Now drag|Not all|Press Select)/.test(say)) { await glow(); return round(); }
+      if (/hoose a villager/.test(say)) return hit(await p.at('villager')); if (/^(Choose the spearmen|Hold the left|Now drag|Not all|Press Select)/.test(say)) { await glow(); return round(); }
       if (await glow()) return null; if (/^(Click|Tap) the Barracks/.test(say)) return hit(await p.at('barracks')); if (/^(Click|Tap) the .*then press Villager/.test(say)) return hit(await p.at('town'));
       if (/a robber/.test(say)) return hit(await p.at('robber'), true); if (/tree|far away/.test(say)) return hit(await p.at('tree'), true); return hit(await p.at('ring'), /right click/i.test(say)); };
     const lose = async () => { if (!touch) return hit(await free('open')); await p.evaluate(() => app.input.setSelection([])); }; // the choice is lost

@@ -46,8 +46,8 @@ const sides = (at, men) => { // are they pressed from two sides? the widest gap 
 
 export const pratapgad = {
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
-  village: { hall: 'own', folk: [], guard: 0.75, most: 90, comes: 'The meeting', near: 'The tent is ready below the fort. One minute more.', here: 'The hour of the meeting has come.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
-  land: javli.with({ sights: [['well', 14.5, 58.5], ['haystack', 5.5, 52.5], ['haystack', 22.5, 53.4], ['cart', 23.5, 52.6], ['neem_1', 27.5, 54.5], ['mango_2', 3.4, 60.4], ['peepal_2', 13.5, 52.6], ['tuft1', 24.5, 57.5], ['tuft2', 7.5, 60.5], ['flowerA', 26.4, 57.4], ['tuft1', 17.4, 53.4], ['shrub', 29.2, 52.3], ['tuft2', 2.4, 56.4]], woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
+  village: { hall: 'own', hush: true, nodes: [['iron', 13, 51, 4], ['berry', 2, 60, 8], ['berry', 20, 62, 8], ['stone', 19, 59, 4]], /* in the corners and beside the gate: they lay in the middle of the yards */ tip: 'The yards on both sides of the hall are free to build on, and so is the open ground before the gate.', folk: [], guard: 0.75, most: 90, comes: 'The meeting', near: 'The tent is ready below the fort. One minute more.', here: 'The hour of the meeting has come.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
+  land: javli.with({ sights: [['well', 16.5, 59.4], ['haystack', 1.5, 51.5], ['haystack', 29.5, 53.5], ['cart', 29.4, 56.4], ['neem_1', 29.4, 55.4], ['mango_2', 1.5, 56.4], ['peepal_2', 15.5, 51.6], ['tuft1', 24.5, 57.5], ['tuft2', 7.5, 60.5], ['flowerA', 26.4, 57.4], ['tuft1', 17.4, 53.4], ['shrub', 29.2, 52.3], ['tuft2', 2.4, 56.4]], woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
   story: 'Afzal Khan, one of the best generals of Bijapur, had come into these hills to end the small kingdom of <b>Shivaji Maharaj</b>. The Maharaj asked for a meeting under the fort of Pratapgad. Now Afzal Khan was dead, and Shivaji Maharaj was alive. Who struck first will be argued about for centuries. Down in the valley the army of Bijapur was resting. It had heard nothing yet. The Maharaj’s men lay hidden in the forest, and among them was Kanhoji Jedhe, whom Bijapur had called to its own side. They were waiting for the signal gun of the fort. Place them well, then give the sign.',
   hint: 'Gather, build and train soldiers first. Move the hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.',
 
@@ -63,7 +63,7 @@ export const pratapgad = {
     put(g, 'shivaji', 0, HALF.x, HALF.y); put(g, 'pattabaz', 0, HALF.x, HALF.y + 1, 4, 4); put(g, 'mavala', 0, HALF.x, HALF.y + 2, 6, 4); // the ten men of his guard: Jiva Mahala, one of them, is said to have fought with the gauntlet sword that day
     for (let k = 0; k < 5; k++) { const w = WOODS[k % WOODS.length]; for (const u of put(g, 'mavala', 0, w.x, w.y, 9, 5)) u.band = k; }
     put(g, 'kanhoji', 0, WOODS[0].x, WOODS[0].y); put(g, 'moropant', 0, WOODS[1 % WOODS.length].x, WOODS[1 % WOODS.length].y);
-    hillstone(g); homes(g, [['cistern', 19, 52], ['storehouse', 3, 57], ['house', 14, 55], ['house', 5, 54], ['house', 24, 52]]); // along the wall, so that the yard between the hall and the gate is free to build on
+    hillstone(g); homes(g, [['cistern', 27, 57], ['storehouse', 7, 51], ['house', 9, 51], ['house', 11, 51], ['house', 29, 61]]); // on the strip behind the hall, in the corner by the wall and one before the gate, so that the yards on both sides of the hall are free to build on
   },
 
   judge(g) {

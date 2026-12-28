@@ -613,7 +613,7 @@ export const panipat_vanguard = {
       }
       if (men.some((u) => u.past && far(u, POST) < 6 && !near(g, 0, u, 14).length)) w.idle = (w.idle || 0) + dt; // nobody meets them: they ride on
       else if (!w.on) w.idle = Math.max(0, (w.idle || 0) - dt);
-      if (w.idle > 8 && !w.near) { w.near = 1; words(`Nobody stands before ${W.name}. Send men to the white ring, or he rides on to the camp of the Padshah!`, true); ping(g, POST); }
+      if (w.idle > 8 && !w.near) { w.near = 1; words(`Nobody stands before ${W.name}. Send men to the red ring, or he rides on to the camp of the Padshah!`, true); ping(g, POST); }
       if (w.idle > PATIENT[g.difficulty] && !w.on) { w.on = g.time; words(`${W.name} rides for the camp of the Padshah! Catch him on the road behind the army, within ${RIDE[g.difficulty] > 30 ? 'a minute' : 'half a minute'}.`, true); ping(g, REARROAD); }
       if (w.on && men.some((u) => near(g, 0, u, 9).length)) { w.on = 0; w.idle = 0; w.near = 0; words(`${W.name} has turned to fight.`); } // caught: he must fight where he is
       if (w.on && g.time > w.on + RIDE[g.difficulty] && men.some((u) => far(u, REARROAD) < 15)) return done('road', 'defeat');
@@ -623,7 +623,7 @@ export const panipat_vanguard = {
     // ---- the centre: he leads it himself
     if (H && T.beaten !== 2 && H.hp < H.maxHp * 0.7) { H.hp = H.maxHp * 0.7; if (!T.shield) { T.shield = 1; words('His riders close round the elephant Hawai. As long as his wings fight, nobody comes near him.'); } }
     const core = foes.filter((u) => u.core), t2 = T.beaten === 2;
-    if (t2 && !T.open) { T.open = g.time; words('He comes himself, on his elephant Hawai, and strikes wherever his line is weak. The white ring goes with him. Ride round behind his line, and bring at least 8 riders into that ring!', true, H || KING); ping(g, H || KING); }
+    if (t2 && !T.open) { T.open = g.time; words('He comes himself, on his elephant Hawai, and strikes wherever his line is weak. The golden ring goes with him. Ride round behind his line, and bring at least 8 riders into that ring!', true, H || KING); ping(g, H || KING); }
     if (T.s === 'battle' && !T.up && g.time > T.t1 + 22) { T.up = 1; for (const u of core) if (u.type !== 'cannon') u.post = { x: u.post.x - 8 , y: u.post.y - 20 }; words('His centre stands at the edge of the ravine and cannot cross it.'); }
     for (const u of core) {
       const reach = u === H ? 7 : T.open ? 11 : 7, close = near(g, 0, u, reach).filter((q) => T.open || u.def.projectile || q.y > O + 51).length;
@@ -649,7 +649,7 @@ export const panipat_vanguard = {
   tasks(g) {
     const T = g.task, A = mine(g, 0, 'aliquli')[0], out = [];
     if (T.arrow) return ['The battle is over'];
-    if (T.s === 'guns') out.push({ text: `Take his guns at the white ring, south of Panipat: ${T.took} of 4`, bar: T.took / 4 }, { text: `His army is up in ${clock(Math.max(0, TAKEN - g.time))}`, bad: g.time > TAKEN - 25 });
+    if (T.s === 'guns') out.push({ text: `Take his guns at the golden ring, south of Panipat: ${T.took} of 4`, bar: T.took / 4 }, { text: `His army is up in ${clock(Math.max(0, TAKEN - g.time))}`, bad: g.time > TAKEN - 25 });
     const left = T.s === 'battle' ? mine(g, 1, 'cannon').length : 0; if (left) out.push({ text: `Guns in his line: ${left}. Stay behind the ravine and away from the red rings`, bad: true });
     T.wings.forEach((w, k) => { if (w.s === 1 && (w.on || w.idle > 0)) out.push(w.on ? { text: `${WINGS[k].name} rides for the camp: stop him`, bar: Math.min(1, (g.time - w.on) / 30), bad: true } : { text: `${WINGS[k].name} must not pass: meet him at the ring`, bar: w.idle > 0 ? w.idle / 25 : undefined, bad: w.idle > 0 }); if (w.s === 1 && !w.on && !(w.idle > 0)) out.push({ text: w.breath > 0.4 ? `${WINGS[k].name}: elephants fresh, keep away` : w.breath ? `${WINGS[k].name}: elephants losing their breath, wait` : `${WINGS[k].name}: elephants tired, ride at them`, bar: w.breath, bad: !!w.breath }); });
     if (T.s === 'battle' && !T.open) out.push(`Wings beaten: ${T.beaten || 0} of 2`); if (T.open) out.push({ text: `Riders in the ring round Samrat Hemu: ${T.behind || 0}, need 8`, bar: Math.min(1, T.close / CLOSE) }); if (T.march) out.push({ text: 'He is on his way to the camp of the Padshah', bad: true });

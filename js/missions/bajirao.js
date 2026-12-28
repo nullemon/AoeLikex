@@ -116,7 +116,7 @@ export const palkhed = {
     if (own.length < 5) return done('men', 'defeat');
   },
 
-  rings: (g) => (g.task.phase === 'ride' ? [{ x: CAMP.x, y: CAMP.y, r: 5 }, { x: g.task.L.x, y: g.task.L.y, r: SIGHT - 1 }] : WATER.map((w) => ({ x: w.at.x, y: w.at.y, r: 4.5, name: w.name.replace(/^the /, '').replace(/^./, (c) => c.toUpperCase()) }))),
+  rings: (g) => (g.task.phase === 'ride' ? [{ x: CAMP.x, y: CAMP.y, r: 5, name: 'Palkhed' }, { x: g.task.L.x, y: g.task.L.y, r: SIGHT - 1, name: 'Nizam Asaf Jah' }] : WATER.map((w) => ({ x: w.at.x, y: w.at.y, r: 4.5, name: w.name.replace(/^the /, '').replace(/^./, (c) => c.toUpperCase()) }))),
 
   tasks(g) {
     const T = g.task, out = [], P = mine(g, 0, 'bajirao')[0];

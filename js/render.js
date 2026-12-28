@@ -532,8 +532,8 @@ export class Renderer {
 
     // screen-space overlays
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!((this.aimT = (this.aimT || 0) + 1) % 30) || !this.panel) { const b = document.getElementById('tasks'), r = b && !b.hidden && b.getBoundingClientRect(); this.panel = r && r.width ? r : { left: 0, right: 0, top: 0, bottom: 0 }; } const P = this.panel; // no name over the text of the goals
-    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y), top = y - q.r * 1.414 * HH * z - 13; if (x > 0 && x < this.vw && y > 0 && !(x > P.left - 70 && x < P.right + 70 && top > P.top - 12 && top < P.bottom + 12)) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
+    if (!((this.aimT = (this.aimT || 0) + 1) % 10) || !this.papers) this.papers = [document.getElementById('tasks'), ...document.querySelectorAll('#toasts > *')].map((b) => b && !b.hidden && b.getBoundingClientRect()).filter((r) => r && r.width); // no name under the text of the goals or of a message
+    if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) if (q.name) { const [x, y] = this.project(q.x, q.y), top = y - q.r * 1.414 * HH * z - 13; if (x > 0 && x < this.vw && y > 0 && !this.papers.some((P) => x > P.left - 70 && x < P.right + 70 && top > P.top - 12 && top < P.bottom + 12)) this.word(ctx, q.name, x, y - q.r * 1.414 * HH * z - 13, 16, q.bad, 4, this.vw - 4); } // the name a battle gives a place, over its ring
     if (view.placing && view.placing.plan && view.placing.a) this.priceTag(ctx, game, view.placing);
     else if (view.placing && !view.placing.plan && this.refusal(game, view.placing)) { const p = view.placing, d = BUILDINGS[p.type]; this.tag(ctx, game, this.refusal(game, p), [], p.tx + (d.w || d.size) / 2, p.ty + (d.h || d.size) / 2, true); }
     if (view.name) this.word(ctx, view.name, view.nameX, view.nameY - 20 * (this.grown || 1), 15, false, 4, this.vw - 4); // under a resting mouse: what this is (js/tidings.js)

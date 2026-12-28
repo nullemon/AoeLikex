@@ -13,6 +13,7 @@
   "messages": [
    "Drums in the valley. They are coming up.",
    "Wait. Let them reach the first bend.",
+   "Nobody is on the … bend now, and each heap works only once. Press again to roll it all the same.",
    "The stones are rolling!",
    "That heap is used up. There are two more.",
    "They rest at the second bend. They are out of breath.",
@@ -61,7 +62,8 @@
    "The elephants are ours. Lead them gently.",
    "Their line is broken. Offer them their lives.",
    "The foot of the reserve comes down the same road. Stand together!",
-   "Men who ran from the camp have found weapons on the road, and they turn back once more. These are the last."
+   "Men who ran from the camp have found weapons on the road, and they turn back once more. These are the last.",
+   "The yards on both sides of the hall are free to build on, and so is the open ground before the gate."
   ],
   "won": "The army of Bijapur was broken, and the valley was won. The prisoners were fed and sent home.",
   "lost": "The hills were lost for that day. Afzal Khan was dead, but his army still stood.",
@@ -269,7 +271,8 @@
    "Rai Bagan is speaking with Kartalab Khan.",
    "He still hopes to get through. Hold the far end.",
    "A white cloth! Rai Bagan comes to ask for terms.",
-   "Hold your arrows. Nobody touches her."
+   "Hold your arrows. Nobody touches her.",
+   "Peace is made, and Kartalab Khan’s army walks home. But other troops of the emperor hold camps in this country, and they know of no peace."
   ],
   "won": "Kartalab Khan left the forest with his men, and without his treasure. Shivaji Maharaj had won by letting an army go.",
   "lost": "The head of the column had reached open ground. The trap was empty.",
@@ -565,8 +568,8 @@
   },
   "goals in the panel": [
    "Trumpeters who stand well: … of …, needs …",
-   "Houses inside a white ring: … of 6",
-   "A trumpet is heard as far as its white ring",
+   "Houses inside a golden ring: … of 6",
+   "A trumpet is heard as far as its golden ring",
    "Two within 9 steps sound like one: red",
    "Each walks 5 steps out of his red ring",
    "The trumpeters draw breath: …",

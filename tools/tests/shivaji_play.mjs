@@ -51,7 +51,7 @@ export const PLAY = {
   // trap: lets the whole column in, then holds barrier, pool and way back, and takes her terms; early: drums at once; charge: everybody at the nearest enemy; refuse: never answers her; idle: nothing
   umberkhind(g, mode, me) {
     const T = g.task, P = one(g, 'shivaji'), foes = men(g, 1); if (mode === 'idle' || !P) return; const L = file.umberkhind.places;
-    if (T.truce) { if (mode !== 'refuse') file.umberkhind.act(g, 'terms'); return; }
+    if (T.truce) { if (mode !== 'refuse') g.mission.act(g, 'terms'); return; }
     if (!T.sign) { if (mode === 'early' || mode === 'charge' && g.time > 5 || L.inside(T) > 4) file.umberkhind.act(g, 'sign'); return; }
     const spots = [L.BLOCK, L.SPRING, L.TAIL], home = (u) => u === P || u.band === 1 ? 0 : u.band === 4 ? 2 : u.band === 2 ? 1 : u.band === undefined ? u.id % 3 : u.id % 2 ? 1 : 2;
     for (const u of me) {

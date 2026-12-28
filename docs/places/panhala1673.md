@@ -22,12 +22,12 @@ Four trumpets (the number is not told), how far each is heard, that it must soun
 ## Left out
 Shrines and tombs on the hill: nobody fights at a holy place here. The beating of officials for hidden money stands in our text, not in the game.
 
-## For the test
-`tools/tests/land.mjs` knows that the foot of the rock and the fort above are two places on purpose.
+## Added by hand
+Two ways down into the plain, `ways` in `js/lands/panhala1673.js` (`land.py` does not write them: put them back after cutting the land anew). One goes on from the gate in the west, where the road to the fort really comes up; the measured ground, 23 m to a tile, shows it as too steep. The other, broader one leads from the foot of the rock, where the village stands, down to the east, and is ours. Without them no camp could be reached in the war after the battle (`js/missions/goon.js`), and the round was over after half an hour. The camps stand on the village's side of the rock (`posts` in `shivaji_sixty.js`).
 
 ## The wide country
 Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 5.0 by 5.7 km at the scale of the field. Cut by `python3 tools/geo/bigland.py panhala1673`; how it works: [bigland.md](bigland.md).
 - **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
 - **Guessed:** The roads outside the field: they take the easiest way to the edge.
 - **Ours:** woods, fields, wells, stone, gold, fruit, and the 8 small villages, which have no names because they are invented.
-- **No room for a base:** the player begins on a place that no way joins to the country.
+- **No room for a base:** the player begins on a shelf at the foot of the rock. Since 27 December a way leads down from it (see above).
