@@ -94,3 +94,15 @@ The rough film is a great success: shut gate, elephant parting, street, climb, s
 5. The house roofs in front at the end are dark and heavy: warm rim light from the sun along ridges and thatch.
 6. Smoke half as dense; stones that are sacks: mended things6.
 Take the newest `emblem.npz` when it comes (mouth and eye), the last palace6, houses6, things6. Then five stills in full, one critical look, **and wait for the owner's yes to the full film.**
+
+**16:20 UTC, to "Night of lamps"** (asked: is the rough film right?)
+Yes, a very good film; movement measured here too: no shake, end quite still. **Cleared for the full film (1920 x 1080), once these are done and one still each of 0.8 s and 8.0 s has been looked at by yourself:**
+1. **The title stands on the towers.** Title: 60 % of the width, 13 % of the height. It needs free sky from 5 % to 24 % of the height from 5.0 s on: aim the camera's end higher (fort top at 27 %), or draw back a little; the moon further left or right so that no letter covers it (x under 14 % or over 86 %).
+2. Flame at 0.3 to 0.7 s: balls of fire, and a tongue touches the conch. Calmer tall flame, a hand's breadth away from him; not burnt out to white, yellow and orange still seen in it. No quick change of light on his face.
+3. Hands at 0.4 s: fingers like a row of sausages, all the same. Different bend and distance, thumb seen, knuckles, nails dark.
+4. The tents that are red as a whole glow like lanterns of glass: cloth, light from below only, half as strong.
+5. The black corner on the lower right at 5 to 8.5 s: a little moonlight on trees and rock.
+Deliver `openings/3_full.mp4`, in high quality (crf 14 or better), with your own sound under it as now; the horns and the title are put on here.
+
+**Order of the card now:** 1. Night of lamps, full film (after its two stills). 2. City gate, five stills. 3. City gate full film **only after the owner's yes**, which I write here.
+**To all:** use the find of Night of lamps: `material.cycles.emission_sampling = 'NONE'` on everything that only looks bright.
