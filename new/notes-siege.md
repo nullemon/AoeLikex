@@ -13,3 +13,9 @@
 **ram**: built anew from the same parts as the others, so the earlier picture and the "tenth smaller" no longer count. 267 wide and 231 high standing (about 330 long from the side), the trunk swings well out in front. Roof of thick planks under even rows of clayed bamboo mats, no skins; iron rims, flat brass bosses, the cloth across the middle. The trunk ends in an elephant's brow of iron and bronze. Four men: two haul the trunk from behind, two at the cross beam. Movements: idle 1, walk 8, attack 10.
 
 All: the shot or blow falls at 0.32 seconds, where the game counts it (`js/game.js`, `u.swing`). The stones and the ball in flight are not in the finished sheets, because the game draws them itself; in the first picture of the mahashila they are shown only so that the throw can be judged.
+
+## Finished sheets
+
+`new/<name>/` holds the sheets, `<name>.json` (`entry` for manifest.json under `units`; `pace` and `crop` for PACE and CROPS in js/sprites.js), `button.png` and `table.jpg` (all to look at). The pace follows from how far the wheels roll. The entries name several sheets in `files`, as the game already reads them.
+
+- **stonethrower**: 31 x 8 pictures, pace 4.5, beams squared as asked. Seven sheets, because the machine is so large: unpacked they take about 210 MB in the browser. If that is too much for weak machines, the arm's movement back (`wind`, 12 pictures) could do with 8, or the shadow could be cut shorter; say so and I pack it again without drawing anew.

@@ -1,6 +1,6 @@
 """The stone thrower: a towering frame of teak, a bound arm with a carved tip, a box of planks and iron full of stones, a wall of planks before it, five men. Ahead is +X."""
 from siege import *
-SETS = [('idle', 1), ('walk', 8), ('attack', 10), ('wind', 12)]; TIMES = {'attack': 1.0, 'wind': 5.2}
+SETS = [('idle', 1), ('walk', 8), ('attack', 10), ('wind', 12)]; TIMES = {'attack': .8, 'wind': 5.2}
 PIV, LONG, SHORT = 2.16, 2.16, .90; REST = 219
 SHOT = [219, 207, 172, 128, 92, 64, 56, 66, 74, 70]; SWAY = [0, 6, 16, 14, -4, -18, -10, 8, 5, -2]      # the arm, and how the box swings
 WIND = [70, 82, 95, 108, 121, 134, 147, 160, 173, 187, 203, 219]
@@ -84,7 +84,7 @@ class Unit(Machine):
         else:
             s = 1 if at_ and i == 4 else 0; low = tip + V((.66, 0, .22)) if s else tip + V(({5: .55, 6: .30, 7: -.10}.get(i, 0) if at_ else .0, 0, -.62)); low.z = max(low.z, .2)
             for e in (-1, 1): L.rope([tip, tip.lerp(low, .5) + V((.05 * e, .08 * e, .04)), low + V((-.03 * e, .06 * e, .10 * (e > 0)))], .020)
-            L.B.lathe(low + V((0, 0, .04)), (0, 0, -1), [(0, .05, hue('#a5834f')), (.08, .10, hue('#c09a5e')), (.20, .03, hue('#8d6c3e'))], 8); self.shot_.location = tip + V((1.05, 0, .62)) if s else V((0, 0, -9))
+            L.B.lathe(low + V((0, 0, .04)), (0, 0, -1), [(0, .05, hue('#a5834f')), (.08, .10, hue('#c09a5e')), (.20, .03, hue('#8d6c3e'))], 8); self.shot_.location = V((0, 0, -9))      # from here on the game itself draws the flying stone
         if not at_ or i == 0: q = pv + r * LONG * .60; L.rope([q, V((WX, 0, WZ + .09))], .026)      # the hauling rope
         self.shot_.hide_render = self.shot_.location.z < -5; hook = V((-1.30, .30, .62)) * g; X0 = WX * g; Y0 = .68 * g      # from here on all is measured on the ground, not in the machine's own measure
         # ---- the men
