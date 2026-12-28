@@ -33,6 +33,8 @@ const HW = TILE_W / 2, HH = TILE_H / 2;
 export function toScreen(x, y) { return [(x - y) * HW, (x + y) * HH]; }
 export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx / HW) / 2]; }
 
+// The pictures kept ready (put()) are finished bitmaps: a canvas as the source of a picture costs the browser more each time it is shown. ?ready=canvas in the address: as before, for comparing.
+const BITMAPS = typeof OffscreenCanvas !== 'undefined' && typeof OffscreenCanvas.prototype.transferToImageBitmap === 'function' && !(typeof location !== 'undefined' && /[?&]ready=canvas\b/.test(location.search));
 const OLD = typeof location !== 'undefined' && /[?&]draw=old\b/.test(location.search); // ?draw=old in the address, for comparing: no pictures kept ready (put()), no single picture while the zoom moves (rigid())
 let card; // is this a strong graphics card? Asked once, of a small drawing surface that is given back at once
 const strong = () => { if (card === undefined) { card = false; try { const c = document.createElement('canvas'), gl = c.getContext('webgl'), x = gl && gl.getExtension('WEBGL_debug_renderer_info'), name = gl ? String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : ''; card = /nvidia|geforce|quadro|radeon (rx|pro)|apple m\d/i.test(name); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* then it counts as a weak one */ } } return card; };
@@ -765,8 +767,8 @@ export class Renderer {
     if (!c) {
       if (this.lessen > (this.lent ? 1.2 : 4)) { // while the zoom moves only a few in a frame: hundreds of new pictures at once halted the graphics card
          ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; }
-      const t = performance.now(); c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(fx + W - 1e-6)); c.height = Math.max(1, Math.ceil(fy + H - 1e-6)); this.smallPx += c.width * c.height;
-      const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = ctx.imageSmoothingQuality; g.drawImage(img, sx, sy, sw, sh, fx, fy, W, H); all.set(key, c); this.lessen += Math.max(0.08, performance.now() - t);
+      const t = performance.now(), cw = Math.max(1, Math.ceil(fx + W - 1e-6)), ch = Math.max(1, Math.ceil(fy + H - 1e-6)); c = BITMAPS ? new OffscreenCanvas(cw, ch) : document.createElement('canvas'); c.width = cw; c.height = ch; this.smallPx += c.width * c.height;
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = ctx.imageSmoothingQuality; g.drawImage(img, sx, sy, sw, sh, fx, fy, W, H); if (BITMAPS) c = c.transferToImageBitmap(); all.set(key, c); this.lessen += Math.max(0.08, performance.now() - t);
     }
     ctx.imageSmoothingEnabled = false; ctx.drawImage(c, (x0 - this.ox) / k, (y0 - this.oy) / k, c.width / k, c.height / k); ctx.imageSmoothingEnabled = true;
   }

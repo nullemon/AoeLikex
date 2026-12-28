@@ -154,15 +154,15 @@ export function makeFoam(near, pw, ph) {
 // k, ox, oy: the view (map pixels to screen pixels). shores: [foam, map x, map y, density] of the pieces on screen.
 // Cells are placed on whole screen pixels, or the joints between them would show.
 export function drawShore(ctx, img, map, time, k, ox, oy, shores) {
-  const vw = ctx.canvas.width, vh = ctx.canvas.height, lap = Math.floor(time * LAP_FPS) % LAPS, m = ctx.getTransform();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const vw = ctx.canvas.width, vh = ctx.canvas.height, lap = Math.floor(time * LAP_FPS) % LAPS, m = ctx.getTransform(), blend = ctx.imageSmoothingQuality;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'low'; // the finer way of shrinking cost half of every second at the rivers on a laptop's own graphics (station/v85_speed.md), and nobody sees it in foam
   const lies = still(map), N = map.size, quiet = (mx, my) => { const i = Math.floor((my / HH + mx / HW) / 2), j = Math.floor((my / HH - mx / HW) / 2); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (i + a >= 0 && j + b >= 0 && i + a < N && j + b < N && lies.on[(j + b) * N + i + a]) return true; return false; };
   for (const [foam, x0, y0, d] of shores) foam.cells.forEach(([cx, cy], n) => {
     if (lies.tiles.length) { if (foam.calm !== lies) { foam.calm = lies; foam.hush = foam.cells.map(([a, b]) => quiet(x0 + (a + CELL / 2) / d, y0 + (b + CELL / 2) / d)); } if (foam.hush[n]) return; }
     const x = Math.round(ox + k * (x0 + cx / d)), y = Math.round(oy + k * (y0 + cy / d)), x1 = Math.round(ox + k * (x0 + (cx + CELL) / d)), y1 = Math.round(oy + k * (y0 + (cy + CELL) / d));
     if (x1 > 0 && y1 > 0 && x < vw && y < vh) ctx.drawImage(foam.c, (n % foam.cols) * SPAN, lap * foam.step + Math.floor(n / foam.cols) * SPAN, CELL, CELL, x, y, x1 - x, y1 - y);
   });
-  ctx.setTransform(m);
+  ctx.setTransform(m); ctx.imageSmoothingQuality = blend;
   const w = img.width / RAPID_FRAMES, d = w / 108, h = Math.round(w * RAPID_TALL), t = Math.floor(time * RAPID_FPS);
   for (const r of groundFields(map).rapids) {
     if (!r.way) { const [a, b] = stream(map, r.sx, r.sy), tilt = Math.atan2(b, Math.abs(a)) * 180 / Math.PI, n = TURNS.reduce((q, v, m) => (Math.abs(v - tilt) < Math.abs(TURNS[q] - tilt) ? m : q), 0); r.way = a < 0 ? -1 : 1; r.row = n && img.height > h * 4.5 ? 2 + n * 2 + r.kind % 2 : r.kind; }
