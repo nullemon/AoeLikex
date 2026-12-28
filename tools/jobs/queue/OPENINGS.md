@@ -39,4 +39,4 @@ Ancient and medieval India as it was; dress, arms and buildings checked against 
 
 ## THE OWNER HAS CHOSEN (28 December, 13:30 UTC): only number 6, the city gate, and number 3, the night of lamps, go on
 - **Openings 1, 2, 4 and 5: stop, also the new drawing of 5.** Keep all files.
-- Number 3 is made in the cloud. **Number 6 gets finer details**: wait for the list `tools/film/openings/CITY.md`, it comes next.
+- Number 3 is made in the cloud. **Number 6 gets finer details**: the list is `tools/film/openings/CITY.md`. Part A (palace, park, roofs): thread "Teaser shots recording". Part B (gate, street, people, joining): thread "Age of India rain clip filming".
