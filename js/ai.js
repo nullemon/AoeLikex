@@ -3,6 +3,7 @@ import { barred } from './kingdoms.js';
 import { UNITS, BUILDINGS, AGES, ageOf, takes, proper } from './data.js';
 import { wish, IMPROVEMENTS } from './improve.js';
 import { lead, wants } from './healing.js';
+import { merchants, pickets } from './trade.js';
 import { wishStudy, begin } from './vidya.js';
 import { Rampart } from './rampart.js';
 import { LOT, offOf } from './market.js';
@@ -110,7 +111,7 @@ export class AI {
     const mine = g.active.filter((e) => e.owner === me && !e.dead);
     const units = mine.filter((e) => e.kind === 'unit');
     const vills = units.filter((u) => u.type === 'villager');
-    const healers = units.filter((u) => u.def.heals), army = units.filter((u) => u.type !== 'villager' && !u.def.boat && !u.def.heals); // its boats go their own way: js/dock.js
+    const healers = units.filter((u) => u.def.heals), army = units.filter((u) => u.type !== 'villager' && !u.def.boat && !u.def.heals && !u.def.caravan); // its boats go their own way: js/dock.js
     const blds = mine.filter((e) => e.kind === 'building');
     const town = blds.find((b) => b.type === 'town' && b.built) || blds.find((b) => b.built && !b.def.passive);
     if (!town) return;
@@ -144,6 +145,7 @@ export class AI {
     if (!threat && !this.final && g.time > this.cfg.learnAt && g.time > (this.nextStudy || 0) && army.length >= 4) this.study(blds, keep, p, units);
     if (!threat && !this.final && healers.length < wants(army.length)) this.above('arogya', 'vaidya', blds, keep, p);
     if (!g.mission && !threat && army.length >= 10 && !army.some((u) => u.def.cls === 'gun' || u.def.cls === 'elephant')) this.above('siegeyard', 'ram', blds, keep, p); // somebody has to open the gates
+    if (!g.mission) { merchants(this, blds, units, keep, p, !!threat || this.final); pickets(this, army, !!threat); }
     this.train(blds, army, keep, p);
     if (!g.mission) helm(this, blds, army, goal && (goal.startsWith('age') || goal === 'wonder') ? price(goal) : {}, !!threat || ['house', 'town', 'barracks'].includes(goal));
 
@@ -211,7 +213,7 @@ export class AI {
     const open = (k) => !BUILDINGS[k] || !BUILDINGS[k].unseen && ageOf(BUILDINGS[k], g.mission) <= p.age, first = this.cfg.first && !open(this.cfg.first) ? null : this.cfg.first; // what belongs to a later age is passed over, so that it never waits for it
     const want = [
       ['town', !blds.some((b) => b.type === 'town')],
-      ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < this.people + (n('arogya') || n('siegeyard') ? 10 : 0)], // room for the physicians and a ram
+      ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < this.people + (n('arogya') || (n('siegeyard') && !UNITS.ram.unseen) || (n('market') && !BUILDINGS.sarai.unseen) ? 10 : 0)], // room for the physicians, a ram and caravans
       ['storehouse', n('storehouse') < 1 && vc >= 7],
       ['barracks', n('barracks') < 1 && vc >= 8],
       ['farm', n('farm') < (p.res.wood > 700 ? Math.min(this.pack ? 24 : 14, Math.floor(vc / 1.7)) : Math.min(9, Math.floor(vc / 2.5))) && t > 100 && (p.res.food < 90 || !g.findNode(town.x, town.y, 'food', 12, null))],
@@ -265,7 +267,7 @@ export class AI {
 
   // Soldiers in the proportions that answer what the enemy has been seen to field.
   train(blds, army, keep, p) {
-    if (blds.some((b) => b.popBlocked && b.queue[0] && (UNITS[b.queue[0].type]?.walls || UNITS[b.queue[0].type]?.heals))) return; // a ram or a Vaidya is ready and waits for a free place: the next one is theirs
+    if (blds.some((b) => b.popBlocked && b.queue[0] && (UNITS[b.queue[0].type]?.walls || UNITS[b.queue[0].type]?.heals || UNITS[b.queue[0].type]?.caravan))) return; // a ram, a caravan or a Vaidya is ready and waits for a free place: the next one is theirs
     // The elephant lord has grown up without elephants: from the Kila Age on two of them may come above the number of people it keeps, or a small kingdom that is full would never have any.
     const herd = !this.g.mission && this.cfg.first === 'elephantpen' && !this.tired && this.g.players[this.owner].age >= BUILDINGS.elephantpen.age && army.filter((u) => u.def.cls === 'elephant').length < 2 ? 2 * UNITS.elephant.pop : 0, only = herd && p.pop >= this.people; // only: nobody but them
     if (p.pop >= Math.min(p.popCap, this.people + herd) || army.length >= (this.soft ? this.soft.army + this.answers(0.7) : (this.target() ? this.waveMost : this.wave) + this.cfg.spare + (this.great && this.cfg.more || 0))) return;
@@ -357,7 +359,7 @@ export class AI {
   command(army, town) {
     const g = this.g, cfg = this.cfg, me = this.owner, s = g.map.starts[me], o = g.map.starts[this.foe];
     for (const set of [this.attackers, this.raiders]) for (const id of set) { const u = g.byId.get(id); if (!u || u.dead) set.delete(id); }
-    const home = army.filter((u) => !this.attackers.has(u.id) && !this.raiders.has(u.id));
+    const home = army.filter((u) => !this.attackers.has(u.id) && !this.raiders.has(u.id) && !this.posts?.has(u.id));
     const toward = (k) => (g.map.land.way ? onWay(g.map.land, me, k, this.foe) : { x: s.x + (o.x - s.x) * k, y: s.y + (o.y - s.y) * k });
 
     // a few stragglers do not hold up the next wave, and an enemy without soldiers is not given time to recover
@@ -426,7 +428,7 @@ export class AI {
 
     if (!this.attackers.size) { // gather the home army in front of the base
       const d = Math.hypot(o.x - s.x, o.y - s.y), at = own ? { x: own.x + Math.sign(o.x - s.x) * 5, y: own.y + Math.sign(o.y - s.y) * 5 } : this.yard ? { x: s.x + (this.yard.x - s.x) * 0.5, y: s.y + (this.yard.y - s.y) * 0.5 } : toward(7 / d); // on the square, near its villagers: at the far end of the drill ground they came too late
-      const stray = army.filter((u) => !this.raiders.has(u.id) && !u.order && Math.hypot(u.x - at.x, u.y - at.y) > 5 + Math.sqrt(army.length) * 1.3);
+      const stray = army.filter((u) => !this.raiders.has(u.id) && !this.posts?.has(u.id) && !u.order && Math.hypot(u.x - at.x, u.y - at.y) > 5 + Math.sqrt(army.length) * 1.3);
       if (stray.length) g.cmdMove(stray, at.x, at.y, true);
     }
   }

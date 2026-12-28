@@ -161,7 +161,7 @@ const app = {
     if (chief && this.staysOf !== this.game) { this.staysOf = this.game; const who = (this.game.task.leaders?.find((l) => l.id === chief.id) || { name: chief.def.name }).name; this.ui.toast(this.game.mission.apart || `${who} does not go with the army, to stay out of danger. To order only ${who}, click the picture of ${who}.`, '', 9000); }
   },
   selectArmy() {
-    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
+    const army = this.game.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && e.type !== 'villager' && !e.def.fishes && !e.def.caravan && e.type !== 'supplycart' && !(e.def.unarmed && e.fled) && !e.keeps && !e.dead && !e.housed && !this.game.ruler(e)); // the main character, with whom the battle is lost, is chosen by the own picture only. keeps: a watch that a battle has set, and that stays where it is unless it is chosen by itself
     const chief = this.game.ents.find((e) => !e.dead && this.game.ruler(e));
     if (!army.length) { if (chief) { this.input.setSelection([chief]); return; } this.ui.toast('You have no soldiers yet. Build a Barracks.'); return; }
     this.apart(chief);
@@ -299,6 +299,7 @@ const app = {
         case 'idles': break; // js/tidings.js
         // a battle that marks a place together with its words (ping, a wave that lands) gives the message its "Show me"
         case 'say': { const open = (q) => q && q.type === 'land' && !q.told, next = ev.x === undefined && !ev.at && (open(list[n - 1]) ? list[n - 1] : list.slice(n + 1).find((q) => q.type === 'say' || q.type === 'land')), mark = open(next) ? next : null, at = ev.x !== undefined ? [ev.x, ev.y] : ev.at || (mark ? [mark.x, mark.y] : null); if (mark) mark.told = 1; /* the place may be marked just before the words or just after them */ this.ui.toast(ev.text, ev.bad ? 'bad' : '', 9000, at); if (ev.x !== undefined) this.trouble = at; } if (ev.bad && !(Math.abs(g.time - this.warned) < 6)) { this.warned = g.time; a.play('error'); } break; // the conch (alarm) means only: you are attacked
+        case 'caravan': a.play('coins', ev.x, ev.y); break;
         case 'unhitch': this.life.unhitch(ev.x, ev.y, ev.dir); break; // oxen are never harmed: they run off
         case 'horn': setTimeout(() => { if (this.game === g && !this.paused) a.play('tutari', ev.x, ev.y, 1, ev.call % 4); }, ev.wait * 1000); break; // a trumpeter on his spot
         case 'land': R.ping(ev.x, ev.y, '#ff5a4d'); break;

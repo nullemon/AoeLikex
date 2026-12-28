@@ -39,7 +39,7 @@ export function roomText(g) {
   return `Your kingdom holds ${most} people, as many as there can be.`;
 }
 // The weapon a kind of soldier is known by, shown large on its button (pictures: tools/blender/arms.py). Villagers, carriers and carts have none.
-const ARMS = { spearman: 'spear', javelin: 'spear', phalangite: 'spear', cholaguard: 'spear', kadambavasa: 'spear', matchlockman: 'gun', camelgun: 'gun', owncamelgun: 'gun', figueiredo: 'gun', trumpeter: '', rathamusala: '', ram: '' };
+const ARMS = { spearman: 'spear', javelin: 'spear', phalangite: 'spear', cholaguard: 'spear', kadambavasa: 'spear', matchlockman: 'gun', camelgun: 'gun', owncamelgun: 'gun', figueiredo: 'gun', trumpeter: '', rathamusala: '', ram: '', caravan: '' };
 // The weapon of a kind of soldier. A king or lord has none: he is known by the umbrella over his button.
 export const armOf = (t) => { const d = UNITS[t]; if (!d || d.unarmed || d.hero || d.heals) return ''; if (t in ARMS) return ARMS[t]; const far = d.range > 1.5; return { inf: 'sword', archer: 'bow', cav: far ? 'bow' : 'lance', chariot: 'bow', elephant: far ? 'bow' : 'goad', gun: 'cannon' }[d.cls] || ''; };
 const armTag = (t) => { const a = armOf(t); return a ? `<i class="arm" style="background-image:url(${stamped(`assets/ui/w_${a}.png`)})"></i>` : ''; };
@@ -347,7 +347,7 @@ export class UI {
     let idle = 0, army = 0;
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.owner !== 0 || e.dead) continue;
-      if (e.housed) continue; if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled) && !e.keeps && !e.def.fishes && !g.ruler(e)) army++;
+      if (e.housed) continue; if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled) && !e.keeps && !e.def.fishes && !e.def.caravan && !g.ruler(e)) army++;
     }
     $('idle-count').textContent = idle;
     $('btn-idle').classList.toggle('alert', idle > 0);
@@ -506,7 +506,7 @@ export class UI {
         menu = [start, btns.length];
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
       }
-      if (units.some((u) => u.type !== 'villager')) {
+      if (units.some((u) => u.type !== 'villager' && !u.def.caravan)) {
         btn('amove', '', ico('amove'), 'Attack', 'Attack-move: march to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
         const firm = units.every((u) => u.type === 'villager' || u.firm); // one name for the button, always; it is lit while they do so
         btn('stance', firm ? 1 : 0, ico('hold'), 'Hold', firm ? 'Hold ground: they stand and strike what comes near. Press: they run after the enemy again.' : 'Hold ground: they stay where they are, strike what comes near and run after nobody.', 'plate' + (firm ? ' on' : ''));
@@ -568,6 +568,7 @@ export class UI {
         else { btns.push(say('sell'), say('buy')); for (const r of RES) { one('sell', r); one('buy', r); } }
         vals.purse = p.market.purse;
         btns.push(`<div class="deal purse"><img src="${kept('assets/ui/i_pana.png')}" alt="">Panas<b data-v="purse"></b></div>`);
+        for (const t of g.trains(first)) { const d = UNITS[t]; btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${d.desc}`, g.canAfford(0, d.cost) ? '' : 'poor', d.cost); }
         hint = `Sell goods for panas, silver coins, and buy other goods with them. The dealers keep ${feeOf(p)} in a hundred.`;
       }
       if (first.built && first.def.door && !first.ajar) { const on = first.locked; btn('lock', on ? '0' : '1', ico(on ? 'gateopen' : 'gateshut'), on ? 'Open gate' : 'Close gate', on ? 'The gate opens again for your own people' : 'The gate stays shut: nobody goes in or out, not even your own people', 'plate' + (on ? ' on' : '')); }
@@ -615,11 +616,12 @@ export class UI {
       const owner = e.owner >= 0 ? (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[e.owner] : '';
       const stat = (k, text) => { now[k] = text; return `<div class="stat ${k}" data-v="${k}"></div>`; };
       const num = (label, n) => `<span class="num">${label} <b>${typeof n === 'number' ? Math.round(n * 10) / 10 : n}</b></span>`;
-      const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? (!e.plain && e.style) || g.players[e.owner].age : 1;
+      const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? (!e.plain && e.style) || g.players[e.owner]?.age || 1 : 1;
       html = `<div class="card"><div class="portrait">${d.wet ? ico('shoal') : pic(e.kind, bld ? kindOf(e) : e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? (royalTent(e) ? 'Royal Tent' : nameOf(e.type, its)) : TREE_NAMES[tree] || d.name)}</h3>`;
       const foe = e.owner > 0 && (e.kind === 'unit' || bld); // whose he is and his health share a line, so that his description has as much room as that of our own
       if (owner) html += foe ? `<div class="side"><div class="owner p${e.owner}">${owner}</div>${stat('health', `${Math.min(Math.ceil(e.hp), e.maxHp)} / ${e.maxHp}`)}</div>` : `<div class="owner p${e.owner}">${owner}</div>`;
-      if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of > 0 ? `Follows ${PLAYERS[e.of].name}` : 'Stray');
+      if (d.rest) html += stat('extra', e.keeper === 0 ? 'Your men hold it' : e.keeper > 0 ? `Held by ${g.players[e.keeper].realm}` : 'Belongs to nobody');
+      else if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of > 0 ? `Follows ${PLAYERS[e.of].name}` : 'Stray');
       else if (e.kind === 'node') html += stat('left', `${Math.ceil(e.amount)} ${(RES_LABEL[e.res] || e.res).toLowerCase()} left`);
       else {
         const more = bld && e.owner === 0 ? g.aid(e) - (e.quit === undefined ? 0 : volleyOf(e.type, its)) : 0; // a burning tower has been left by its own archers
@@ -630,7 +632,7 @@ export class UI {
         if (!foe) html += beside ? `<div class="side nums"><div class="stat health"><span data-v="health"></span><span class="word"> health</span></div>${beside}</div>` : stat('health', digits + ' health');
         if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk && (!bld || g.bows(e)) ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : range(g.players[e.owner], d)) : '') + `</div>`;
         if (e.kind === 'unit') {
-          if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${resWord(e.carry.res)}`);
+          if (d.caravan) { if (e.owner === 0) html += stat('extra', !e.order ? 'Waits: send it to a market or a rest house' : e.order.load ? `Brings ${e.order.load} gold home` : `Has brought ${e.brought || 0} gold`); } else if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${resWord(e.carry.res)}`);
         } else if (!e.built) { const n = e.owner === 0 ? g.workers(e) : 0; html += stat('extra', n ? `Built in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}` : e.owner === 0 ? `${Math.floor(e.progress * 100)}% built. No worker.` : `Being built: ${Math.floor(e.progress * 100)}%`); }
         else if (e.owner === 0 && e.hp < e.maxHp && g.workers(e)) { const n = g.workers(e); html += stat('extra', `Mended in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}`); }
         else if ((d.sacred || d.door) && d.brief) ; // its description says it
@@ -642,7 +644,7 @@ export class UI {
         else if (d.pop && (e.type !== 'town' || !g.mission)) html += stat('extra', `Room for ${g.houses(e)} people`);
       }
       const shut = d.door && e.owner > 0 ? 'Break it to get in.' : ''; // an enemy's gate opens for nobody of ours
-      if (d.desc && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc" title="${esc(shut || d.desc)}">${esc(shut || (e.locked ? 'Kept shut. Nobody goes in or out until you open it.' : d.brief) || d.desc)}</p>`;
+      if (d.desc && (e.owner >= 0 || e.kind === 'beast' || d.rest)) html += `<p class="desc" title="${esc(shut || d.desc)}">${esc(shut || (e.locked ? 'Kept shut. Nobody goes in or out until you open it.' : d.brief) || d.desc)}</p>`;
       html += `</div></div>`;
     }
     this.setHtml(this.el.info, html, now); this.fitNames(this.el.info);

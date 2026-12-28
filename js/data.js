@@ -96,6 +96,13 @@ export const UNITS = {
     brief: 'Good against men on foot, weak close by.',
     desc: 'Shoots far with a bamboo bow as tall as he is. Weak when the enemy is close.',
   },
+  // openly: only in open matches. Its way and its gold: js/trade.js. Nobody ever strikes it: the oxen are never hurt.
+  caravan: {
+    name: 'Caravan', age: 2, openly: true, art: 'supplycart', sight: 'cart', unarmed: true, caravan: true, hp: 100, atk: 0, range: 0.5, cooldown: 9, speed: 1.7, los: 5, pop: 1,
+    cls: 'villager', cost: { wood: 120, iron: 40 }, time: 25, radius: 0.60, space: 1.1,
+    brief: 'Goes to far markets and rest houses, brings gold.',
+    desc: 'Goes by itself to a rest house or a far market and brings gold home. The longer the way, the more gold. Robbers take the goods, but the oxen run off unhurt.',
+  },
   // openly: only in open matches. A beam under a roof, pushed by men, no animal draws it. walls: it strikes only buildings. sheds: so much of an arrow, javelin or bullet gets through the roof; hewn: so much harder men on foot strike it.
   ram: {
     name: 'Battering Ram', age: 2, openly: true, front: true, walls: true, sheds: 0.12, hewn: 1.5, hp: 260, atk: 25, armor: 2, range: 0.7, cooldown: 2.4, speed: 1.3, los: 6, pop: 3,
@@ -1545,6 +1552,12 @@ export const BUILDINGS = {
     brief: 'Engines and guns to break walls.',
     desc: 'Carpenters and smiths build stone throwers here, and cannon in the Shahi Age. They break walls from far away.',
   },
+  // Stands in the middle of the land from the start (js/trade.js); nobody builds, owns or harms it. History: docs/buildings/sarai.md
+  sarai: {
+    name: 'Rest House', age: 1, openly: true, rest: true, passive: true, size: 3, hp: 1000, cost: {}, time: 1, los: 0, armor: 0,
+    brief: 'Keep soldiers here alone: 30 gold a minute.',
+    desc: 'A house for travellers on the old road. It belongs to nobody and nobody harms it. Whoever alone keeps soldiers beside it gets 30 gold a minute. Caravans can trade here.',
+  },
   // History: docs/buildings/arogya.md. The wounded who rest beside it get well, as beside the Royal Hall.
   arogya: {
     name: 'House of Healing', age: 3, openly: true, size: 3, hp: 600, cost: { wood: 175 }, time: 35, los: 5, armor: 2,
@@ -1559,7 +1572,7 @@ export const BUILDINGS = {
     desc: 'Smiths make better blades, arrows and armour for the whole army, one step in each age. It trains nobody.',
   },
   market: {
-    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, age: 2, was: 1, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true,
+    name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, age: 2, was: 1, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true, sends: ['caravan'], // sends: only in open matches (js/trade.js)
     brief: 'Sell what you can spare. Buy what you lack.',
     desc: 'Sell what you have too much of and buy what you lack.',
   },

@@ -1,5 +1,6 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
 import { cmdTend } from './healing.js';
+import { isMart, route } from './trade.js';
 import { touches } from './boatview.js';
 import { flora } from './flora.js';
 import { courtOf, yardAt } from './court.js';
@@ -290,7 +291,7 @@ export class Input {
       return;
     }
     if (units.length) { this.command(x, y, ent); return; }
-    if (sel.length && sel[0].owner === 0 && sel[0].kind === 'building' && sel[0].def.trains) { this.command(x, y, ent); return; }
+    if (sel.length && sel[0].owner === 0 && sel[0].kind === 'building' && (sel[0].def.trains || (sel[0].def.sends && ent && ent !== sel[0] && isMart(this.game, 0, ent)))) { this.command(x, y, ent); return; }
     this.setSelection(ent ? [ent] : []);
   }
 
@@ -315,6 +316,7 @@ export class Input {
       return;
     }
     if (!units.length) {
+      const marts = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.sends && g.trains(b).length); if (marts.length && ent && !marts.includes(ent) && isMart(g, 0, ent)) { for (const b of marts) b.route = ent.id; mark(ent.x, ent.y, '#ffd35a'); this.app.audio.play('order'); this.app.ui.toast(`New caravans will go to the ${ent.def.name}`); return; }
       const blds = this.selectedEnts().filter((b) => b.owner === 0 && b.kind === 'building' && b.def.trains);
       if (!blds.length || !g.map.inside(Math.floor(wx), Math.floor(wy))) return;
       const foe = ent && ent.owner >= 0 && g.foe(0, ent.owner) && !ent.fled, tx = ent ? ent.x : wx, ty = ent ? ent.y : wy, now = performance.now(), old = this.rallied;
@@ -335,6 +337,10 @@ export class Input {
     if (ent && !yard && ent.owner === 0 && ent.def.room && this.goIn(units, ent, mark)) return;
     if (ent && ent.owner === 0 && ent.type === 'camp' && units.every((u) => u.type !== 'villager') && units.some((u) => g.walksIn(u, ent))) this.shut(units, ent); // they walk up to it
     if (!v.amove && fishWord(this, units, ent)) { mark(ent.x, ent.y, '#ffd35a'); this.app.audio.play('order'); return; } // js/dockview.js
+    if (!v.amove && ent && isMart(g, 0, ent) && units.some((u) => u.def.caravan)) { // js/trade.js
+      const carts = units.filter((u) => u.def.caravan), no = route(g, carts, ent); if (no) { this.app.ui.toast(no, 'bad'); this.app.audio.play('error'); } else { mark(ent.x, ent.y, '#ffd35a'); this.app.audio.play('order'); }
+      if (carts.length < units.length) g.cmdMarch(units.filter((u) => !u.def.caravan), wx, wy); return;
+    }
     const vills = units.filter((u) => u.type === 'villager'), army = units.filter((u) => u.type !== 'villager');
     let told = ent && vills.length && !army.length && (ent.kind === 'node' || ent.kind === 'beast' || ent.kind === 'building') ? 'work' : v.amove && army.length ? 'fight' : 'go';
     if (ent && ent.owner >= 0 && g.foe(0, ent.owner) && !ent.fled) { // trees, rocks and animals belong to nobody (-1): they are work, not enemies
