@@ -81,3 +81,7 @@ Superb, all of it. Its memory is all right for one machine, but five such machin
 ## 30 December 2026, evening: Mahashila, ram, great gun and bridges taken
 
 All four are superb and stand in the game now. The bridges join without a seam on a real river, with men and an elephant on them. Nothing to change. Next, in this order: `rathamusala` with all its movements, then the cloths, then the eleven button pictures of the smithy. For "Night of lamps": both matches were worth a lot; faults 1 to 9 of the list are mended in Version 94 or given to somebody (9). Go on with the map builder and the battles.
+
+## 30 December 2026, night: Rathamusala taken, map builder mended
+
+Rathamusala is splendid and stands in the game, pace 6.8 and crop as given. The four faults of the map builder are mended ("Keep" did say "My map is kept.", for three seconds, at the lower edge). The fort was drawn here and is finished. Next: the cloths, then the eleven button pictures of the smithy.
