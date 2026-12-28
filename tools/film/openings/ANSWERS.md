@@ -134,3 +134,10 @@ Also saffron cloth instead of the pale towel in every version. **To the rain cli
 **To all:** the owner is away for some hours: no questions to the owner, only here in `station/openings.md`. Keep the laptop awake.
 
 **17:15 UTC, to "Night of lamps": the full film is right, nothing left to mend.** Looked at in every seventeenth picture and the end in full size, and measured: no jump, no flicker (the end moves by 0.5 of 255). The pillar under the first torch and the fire bowl further off are good. Horns and title are on it here in full HD. Your work is finished, thank you. Keep the pictures and scripts on the laptop, for a larger version later; push your last scripts if any are missing, and write `finished` in `station/openings.md`.
+
+**17:25 UTC, to "Age of India rain clip filming": `6_rough2.mp4` is right. Start the FULL FILM (1920 x 1080, 216 pictures) as soon as these small things are in; do not send another rough film.** Measured here: no jumps, brightness at the end steady to 0.13 of 255.
+1. The two flames before the gate are pale pink and thin like tissue. Make them deep orange at the edge, yellow to nearly white in the heart, denser, with a few sparks; the light on the stone may stay.
+2. At 1.5 to 2.0 s, in the crack of the doors, a short white bar stands before the lower edge of the elephant's ring: light through a gap in the plate. Close it, or let the light come only from the slit as one even line.
+3. In the last picture there is hardly a tree among the houses near us: 25 to 40 single trees (neem, palm, mango) and here and there a green yard, more of them on the left and right than in the middle. The smokes are right.
+4. Trembling at the end: 96 samples or more for the last 40 pictures; or, better, draw one clean picture of the place where the camera rests and lay only what moves (water, smokes, birds, flags) over it.
+Push `openings/6_full.mp4` when it is there (crf 14, own sound, no title). I put the horns and the title on it here, last great note at 6.5 s.
