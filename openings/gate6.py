@@ -16,7 +16,7 @@ import opening_cloth as OC
 V3 = lambda x, y, z: np.array((x, y, z), float)
 WIDE, TALL, DEEP = 3.3, 7.2, 5.4          # half the way through the gate, its height, its depth
 FRONT, TOWER, TIN = -.25, -1.7, 4.95          # x of the portal, x of the towers, y where a tower begins
-SAND = ('#b8a07c', '#b39a76', '#beaa88', '#ac9270', '#bb9f7c', '#c0ae8e', '#b1987a')
+SAND = ('#c2a77f', '#bfa47c', '#c6ac85', '#bda179', '#c4a880', '#c8ae88', '#c0a57e')          # one stone for the whole gate (the owner: "the color of all this looks different")
 
 
 # ------------------------------------------------------------------ carving: heights drawn on a sheet
@@ -125,7 +125,7 @@ def bronze_tint(s, C, k):
 def stone(name='stone6', fine=1.):
     """Sandstone: grain, beds, pits, chisel strokes, rain streaks; green where the colour c of the points says so."""
     n = Mat(name); c, g = n.col('c'), n.attr('g'); a, b = n.noise(g, .7, 5, .6), n.noise(g, 5., 6, .68); bed = n.noise(n.v('MULTIPLY', g, (.5, .5, 9.)), 1., 4, .55); pits = n.noise(g, 38., 4, .7); ch = n.noise(n.v('MULTIPLY', n.v('ADD', g, n.v('SCALE', n.noise(g, 2.3, 2, out=1), .25)), (26., 26., 5.)), 1., 2, .5)
-    k = n.f('MULTIPLY', n.f('MULTIPLY', n.map(a, .3, .7, .78, 1.18), n.map(b, .3, .7, .80, 1.18)), n.map(bed, .3, .7, .88, 1.10)); base = n.v('SCALE', c, k); base = n.mix(n.map(pits, .60, .74, 0., .45), base, '#6b4f33'); st = n.noise(n.v('MULTIPLY', g, (2.6, 2.6, .16)), 1., 4, .6); base = n.mix(n.map(st, .50, .74, 0., .50), base, '#5f4b38'); big = n.noise(g, .28, 5, .62); base = n.mix(n.map(big, .46, .70, 0., .42), base, '#7d6349'); base = n.mix(n.map(n.noise(n.v('ADD', g, (9., 3., 1.)), .55, 5, .7), .56, .74, 0., .30), base, '#d9c2a0')
+    k = n.f('MULTIPLY', n.f('MULTIPLY', n.map(a, .3, .7, .88, 1.12), n.map(b, .3, .7, .88, 1.12)), n.map(bed, .3, .7, .94, 1.06)); base = n.v('SCALE', c, k); base = n.mix(n.map(pits, .60, .74, 0., .28), base, '#8a6f52'); st = n.noise(n.v('MULTIPLY', g, (2.6, 2.6, .16)), 1., 4, .6); base = n.mix(n.map(st, .52, .76, 0., .26), base, '#7d6a52'); big = n.noise(g, .28, 5, .62); base = n.mix(n.map(big, .46, .70, 0., .16), base, '#9c8260'); base = n.mix(n.map(n.noise(n.v('ADD', g, (9., 3., 1.)), .55, 5, .7), .56, .74, 0., .16), base, '#d2ba94')
     e = n.attr('e', False); near = n.map(e, .004, .045, 1., 0.); bite = n.f('MULTIPLY', near, n.map(n.noise(g, 17., 4, .65), .52, .62)); base = n.mix(n.f('MULTIPLY', bite, .45), base, '#8a7355')          # small chips along the edges
     wv = n.v('ADD', g, n.v('SCALE', n.noise(g, 1.9, 2, out=1), .05)); q = n.node('SeparateXYZ', wv).node.outputs; row = n.f('SINE', n.f('MULTIPLY', n.f('ADD', n.f('ADD', q[0], q[1]), n.f('MULTIPLY', q[2], .62)), 300.)); cut = n.f('MULTIPLY', row, n.map(n.noise(g, 3.2, 4, .65), .44, .58))          # rows of the chisel
     h = n.f('ADD', n.f('ADD', n.f('ADD', n.f('MULTIPLY', b, .24), n.f('MULTIPLY', pits, -.55)), n.f('MULTIPLY', n.noise(g, 95., 3, .6), .16)), n.f('ADD', n.f('MULTIPLY', cut, .050), n.f('MULTIPLY', bite, -.9))); n.set(Base_Color=base, Roughness=.9, Specular_IOR_Level=.28, Normal=n.bump(h, .022 * fine)); return n.m
@@ -133,7 +133,7 @@ def stone(name='stone6', fine=1.):
 
 def fine_stone():
     """The frame of the gate: a paler, finer stone, rubbed smooth."""
-    n = Mat('fine6'); c, g = n.col('c'), n.attr('g'); a, b, f = n.noise(g, .8, 5, .6), n.noise(g, 7., 5, .6), n.noise(g, 60., 3, .6); base = n.v('SCALE', c, n.f('MULTIPLY', n.map(a, .3, .7, .86, 1.10), n.map(b, .3, .7, .92, 1.08))); base = n.mix(n.map(f, .62, .72, 0., .30), base, '#8a6f52'); st = n.noise(n.v('MULTIPLY', g, (3., 3., .2)), 1., 4, .6); base = n.mix(n.map(st, .55, .75, 0., .30), base, '#7d6a52'); n.set(Base_Color=base, Roughness=n.map(b, .3, .7, .30, .48), Specular_IOR_Level=.45, Normal=n.bump(b, .003)); return n.m
+    n = Mat('fine6'); c, g = n.col('c'), n.attr('g'); a, b, f = n.noise(g, .8, 5, .6), n.noise(g, 7., 5, .6), n.noise(g, 60., 3, .6); base = n.v('SCALE', c, n.f('MULTIPLY', n.map(a, .3, .7, .86, 1.10), n.map(b, .3, .7, .92, 1.08))); base = n.mix(n.map(f, .62, .72, 0., .30), base, '#8a6f52'); st = n.noise(n.v('MULTIPLY', g, (3., 3., .2)), 1., 4, .6); base = n.mix(n.map(st, .55, .75, 0., .30), base, '#7d6a52'); n.set(Base_Color=base, Roughness=n.map(b, .3, .7, .58, .74), Specular_IOR_Level=.32, Normal=n.bump(b, .003)); return n.m
 
 
 def bronze():
@@ -193,7 +193,7 @@ def merlon(A, put, s, z, w=1.0, h=1.05, thick=.34, tone=None):
 
 def wall(mats, W):
     """Everything of stone. W: a Works for the timber of the galleries. mats: the list of materials() with stone, bronze, teak, fine stone at 9 to 12 (7 and 8 are thatch and tiles of roofs6.py)."""
-    A = Ashlar(11); g = A.g; damp = lambda z: .75 * math.exp(-max(z, 0) / 1.5) + .10; T0, T1 = 11.3, 9.45
+    A = Ashlar(11); g = A.g; damp = lambda z: .42 * math.exp(-max(z, 0) / .9) + .03; T0, T1 = 11.3, 9.45
     foot = lambda z: .36 * np.clip((2.05 - z) / 2.05, 0, 1) ** 1.15
     for sy in (1, -1):
         A.drips = [(TIN, 15., 8.95, .62), (TIN, 15., T0, .6)] + [(s_ - .5, s_ + .5, z_ - .34, .62) for s_ in (6.55, 9., 11.6) for z_ in (4.3, 7.6)]; p = plane((TOWER, 0, 0), (0, sy, 0), (-1, 0, 0), .035, T0, foot); A.courses(TIN, 15., -.15, 2.05, p, (.68, .78), (.9, 1.7), 1., damp); A.courses(TIN, 15., 2.05, T0, p, (.58, .66), (1.0, 1.9), 0., damp)
@@ -224,7 +224,7 @@ def wall(mats, W):
             if h % 2 == 0: s.lotus(1.01, .72 + h * 1.215, .43, .085, .015, 14); continue
             b = bird(); m = zoom(b.H, 1.02 / b.w * b.r / s.r, order=1); a0, c0 = int((.72 + h * 1.215 - .45) / s.r), int((1.01 - .51) / s.r); m = m[:, :s.nx - c0]; q = s.H[a0:a0 + m.shape[0], c0:c0 + m.shape[1]]; q[:] = np.maximum(q, m * .42)
         for h in range(6): z0 = .10 + h * 1.215; s.H = np.where((np.abs(s.Z - z0) < .035) & (s.X > .55) & (s.X < 1.5), .07, s.H)
-        s.H[:3] = s.H[-3:] = 0; s.mesh('jamb', lambda X, Z, H, sy=sy: np.stack([FRONT - .03 - H, sy * (WIDE + .02 + X), Z + .95], -1), mats[12], '#cab188')
+        s.H[:3] = s.H[-3:] = 0; s.mesh('jamb', lambda X, Z, H, sy=sy: np.stack([FRONT - .03 - H, sy * (WIDE + .02 + X), Z + .95], -1), mats[12], '#c3a880')
     # lintel: lotus band, elephants that walk towards the middle, creeper, cornice, battlement
     for SG in (0, 1):
       half = Relief(TIN, 2.25, .0105)
@@ -233,10 +233,10 @@ def wall(mats, W):
       for q in range(3): half.elephant(.86 + q * 1.36, .50, .90 + .03 * (q % 2), .17, .0, kind=q + SG)
       for q in ():  half.puff(half.path([(.42 + q * 1.47, .5), (.45 + q * 1.47, .95), (.40 + q * 1.47, 1.25)], [.022, .016, .012]), .04, .02); half.lotus(.40 + q * 1.47, 1.30, .10, .06, 0., 7)
       half.H = np.where(np.abs(half.Z - 1.535) < .022, .085, half.H); v = Relief(TIN, .58, .0105); v.vine(.055, .01, wave=1.22, seed=5 + SG); k = int(round(1.58 / .0105)); half.H[k:k + v.nz, :v.nx] = v.H; half.beads(2.20, .030, .07, .02); half.H[:2] = half.H[-2:] = 0
-      half.lotus(0., .985, .50, .15, .0, 16); sg = 1 - 2 * SG; half.mesh('lintel', lambda X, Z, H, sg=sg: np.stack([FRONT - .10 - H, sg * X, TALL + Z], -1), mats[12], '#cdb58c')
+      half.lotus(0., .985, .50, .15, .0, 16); sg = 1 - 2 * SG; half.mesh('lintel', lambda X, Z, H, sg=sg: np.stack([FRONT - .10 - H, sg * X, TALL + Z], -1), mats[12], '#c3a880')
     c = plane((FRONT, 0, 0), (0, 1, 0), (-1, 0, 0)); out = lambda d: (lambda S, Z, D: c(S, Z, D + d)); u = TALL + 2.25
     A.courses(-TIN, TIN, u, u + .20, out(.24), (.2, .3), (1.0, 1.7)); A.courses(-TIN, TIN, u + .20, u + .36, out(.34), (.2, .3), (1.0, 1.7))
-    band_ = Relief(2 * TIN, .30, .0105); u_ = np.mod(band_.X / .165, 1.) - .5; e_ = band_.Z / .30; w_ = .48 * np.sqrt(np.clip(1 - np.clip((.92 - e_ - .30) / .62, 0, 1) ** 2.4, 0, 1)); m_ = (np.abs(u_) < w_) & (e_ < .92) & (e_ > .04); band_.H = np.where(m_, .055 * (1 - .6 * (u_ / np.maximum(w_, .01)) ** 2) - .015 * np.exp(-(u_ / .06) ** 2), .004); band_.H = np.where(e_ > .90, .06, band_.H); band_.mesh('petals', lambda X, Z, H: np.stack([FRONT - .365 - H, X - TIN, u + .02 + Z], -1), mats[12], '#cab188')
+    band_ = Relief(2 * TIN, .30, .0105); u_ = np.mod(band_.X / .165, 1.) - .5; e_ = band_.Z / .30; w_ = .48 * np.sqrt(np.clip(1 - np.clip((.92 - e_ - .30) / .62, 0, 1) ** 2.4, 0, 1)); m_ = (np.abs(u_) < w_) & (e_ < .92) & (e_ > .04); band_.H = np.where(m_, .055 * (1 - .6 * (u_ / np.maximum(w_, .01)) ** 2) - .015 * np.exp(-(u_ / .06) ** 2), .004); band_.H = np.where(e_ > .90, .06, band_.H); band_.mesh('petals', lambda X, Z, H: np.stack([FRONT - .365 - H, X - TIN, u + .02 + Z], -1), mats[12], '#c3a880')
     for q in range(8): merlon(A, out(.16), (q - 3.5) * 1.22, u + .36)
     A.slab([(FRONT - .1, -TIN, TALL), (FRONT - .1, TIN, TALL), (.55, TIN, TALL), (.55, -TIN, TALL)], [(0, 1, 2, 3)], '#b58a5a'); A.slab([(.55, -TIN, TALL), (.55, TIN, TALL), (.55, TIN, TALL + 2.), (.55, -TIN, TALL + 2.)], [(0, 1, 2, 3)], '#b58a5a'); A.slab([(FRONT, -TIN, u + .3), (FRONT, TIN, u + .3), (DEEP, TIN, u + .3), (DEEP, -TIN, u + .3)], [(0, 1, 2, 3)], '#b58a5a')
     A.slab([(FRONT + .02, -TIN, TALL + 1.9), (FRONT + .02, TIN, TALL + 1.9), (FRONT + .02, TIN, u + .42), (FRONT + .02, -TIN, u + .42)], [(0, 1, 2, 3)], '#8a7355'); A.slab([(FRONT - .36, -TIN, u + .355), (FRONT - .36, TIN, u + .355), (FRONT + .6, TIN, u + .355), (FRONT + .6, -TIN, u + .355)], [(0, 1, 2, 3)], '#a08a6a')          # nothing shines through under the battlement
@@ -265,7 +265,7 @@ _bird = []
 def bird():
     if not _bird: _bird.append(peacock())
     return _bird[0]
-SIGN = (4.08, 1.70)          # height of the middle of the round sign, its half breadth
+SIGN = (4.00, 1.80)          # height of the middle of the round sign, its half breadth
 
 
 BARE = True          # the golden elephant brings its own rays: no petals of ours, and no studs beneath it (0.58 of the breadth from the middle)
@@ -287,7 +287,7 @@ def sign(sy, mats):
     if not HALVES:
         first = None
         for shut in (True, False):
-            pair = emblem.build(diameter=3.4, bevel=0. if shut else WIDE)
+            pair = emblem.build(diameter=3.6, bevel=0. if shut else WIDE)
             if first is None: first = [m for m in pair[0].data.materials]
             else:          # one set of materials and maps is enough
                 spare = [m for m in pair[0].data.materials]; [o.data.materials.__setitem__(k, m) for o in pair for k, m in enumerate(first)]; [bpy.data.materials.remove(m) for m in spare]
@@ -309,6 +309,7 @@ def leaf(sy, mats, Works):
     x = 0.
     while x < W_ - .02: d = min(g.uniform(.30, .42), W_ - x); d = W_ - x if W_ - x - d < .12 else d; w.beam((X(x + d / 2), .02, .05), (X(x + d / 2), .02, H_), d - .006, .14, dark[g.randint(3)], T, up=(0, 1, 0)); x += d
     w.beam((X(W_ / 2), .13, .05), (X(W_ / 2), .13, H_), W_, .08, dark[0], T, up=(0, 1, 0))
+    w.beam((X(-.075), .03, .05), (X(-.075), .03, H_), .14, .15, dark[1], T, up=(0, 1, 0))          # the turning post: no light leaks past the hinges
     def frame(a, b, wide, y=-.095, th=.09): w.beam((X(a[0]), y, a[1]), (X(b[0]), y, b[1]), *((wide, th) if a[0] == b[0] else (th, wide)), mid, T, up=(0, 1, 0) if a[0] == b[0] else (0, 0, 1))
     ROWS = (.05, 1.62, 6.42, H_)
     frame((.17, .05), (.17, H_), .30); [frame((W_ - .14, a), (W_ - .14, b), .30) for a, b in ((.05, 2.16), (6.12, H_))]          # the middle post leaves room for the elephant
@@ -341,17 +342,19 @@ def tracks(X, Y):
     g = np.random.RandomState(21); P = np.stack([X, Y, 0 * X], -1).reshape(-1, 3); H = .022 * waves(P, 1, 6.).reshape(X.shape) + .008 * waves(P, 2, 1.3).reshape(X.shape) + .0035 * waves(P, 3, .35).reshape(X.shape); D = np.zeros(X.shape); H += -.05 * np.clip(np.abs(Y) - 5.2, 0, 1)
     for k, (y0, a, f, dep) in enumerate(((.95, .30, .11, .021), (-1.15, .38, .085, .024), (-.25, .45, .06, .012))):
         mid = y0 * np.clip(1 - np.exp(-np.maximum(X + 4, 0) / 9), .55, 1) + a * np.sin(f * X + k * 2.1)
-        for e in (-.70, .70): v = waves(P, 30 + k, 2.2).reshape(X.shape); d = Y - mid - e + .035 * waves(P, 40 + k, 1.6).reshape(X.shape); w = .055; dep_ = dep; dep = dep_ * np.clip(.62 + .75 * v, .10, 1.25); H += -dep * np.exp(-(d / w) ** 2) + .38 * dep * (np.exp(-((d - .12) / .05) ** 2) + np.exp(-((d + .12) / .05) ** 2)); D = np.maximum(D, .24 * np.exp(-(d / .035) ** 2) * dep / dep_); dep = dep_
+        for e in (-.70, .70): v = waves(P, 30 + k, 2.2).reshape(X.shape); d = Y - mid - e + .035 * waves(P, 40 + k, 1.6).reshape(X.shape); w = .055; dep_ = dep; dep = dep_ * np.clip(.62 + .75 * v, .10, 1.25) * (.12 + .60 * np.clip((X - 5.) / 5., 0, 1)); H += -dep * np.exp(-(d / w) ** 2) + .38 * dep * (np.exp(-((d - .12) / .05) ** 2) + np.exp(-((d + .12) / .05) ** 2)); D = np.maximum(D, .24 * np.exp(-(d / .035) ** 2) * dep / dep_); dep = dep_
     def stamp(x, y, r, dep, split=False, a=0.):
         i = np.abs(X[:, 0] - x) < r * 2.2; j = np.abs(Y[0] - y) < r * 2.2
         if not i.any() or not j.any(): return
         q = np.ix_(i, j); dx, dy = X[q] - x, Y[q] - y; u, v = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a); e = np.hypot(u, v * (1.15 if split else 1.)) / r; h = -dep / (1 + np.exp((e - .92) * 14)) + .35 * dep * np.exp(-((e - 1.18) / .16) ** 2)
         if split: h += .8 * dep * np.exp(-(v / (.13 * r)) ** 2) * (e < 1)
-        H[q] += h; D[q] = np.maximum(D[q], .16 * (e < 1))
+        H[q] += h; D[q] = np.maximum(D[q], .035 * (e < 1))
     for t in range(3):          # oxen before the carts
         y0 = (.95, -1.15, -.25)[t]; n = 95
-        for i in range(n): x = -17 + i * .68 + g.uniform(-.1, .1); y = y0 * min(1, max(.55, 1 - math.exp(-max(x + 4, 0) / 9))) + (.30, .38, .45)[t] * math.sin((.11, .085, .06)[t] * x + t * 2.1); [stamp(x + g.uniform(-.12, .12), y + e + g.uniform(-.07, .07), .058, .016, True, g.uniform(-.25, .25)) for e in (-.22, .20)]
-    for i in range(34): x = -16 + i * 1.02; stamp(x, 2.35 - .5 * math.exp(-max(x + 3, 0) / 8.) * 0 - .9 * math.exp(-((x - 2) / 7.) ** 2) + (.24 if i % 2 else -.24), .20, .024, False)          # the elephant that went out last evening
+        for i in range(n):
+            if g.rand() < .62: continue
+            x = -17 + i * .68 + g.uniform(-.1, .1); y = y0 * min(1, max(.55, 1 - math.exp(-max(x + 4, 0) / 9))) + (.30, .38, .45)[t] * math.sin((.11, .085, .06)[t] * x + t * 2.1); [stamp(x + g.uniform(-.12, .12), y + e + g.uniform(-.07, .07), .052, .006, True, g.uniform(-.25, .25)) for e in (-.22, .20)]
+    for i in range(34): x = -16 + i * 1.02; stamp(x, 2.35 - .5 * math.exp(-max(x + 3, 0) / 8.) * 0 - .9 * math.exp(-((x - 2) / 7.) ** 2) + (.24 if i % 2 else -.24), .20, .008, False)          # the elephant that went out last evening
     for sy in (1, -1):          # what the leaves have scraped in many years
         q = np.hypot(X - .42, Y - sy * WIDE); m = (X > .40) & (np.abs(Y) < WIDE + .05)
         for rr, dep in ((3.24, .020), (3.12, .012), (2.86, .008), (2.2, .006)): H -= np.where(m, dep * np.exp(-((q - rr) / .035) ** 2), 0); H += np.where(m, .4 * dep * np.exp(-((q - rr - .08) / .04) ** 2), 0)
@@ -361,12 +364,15 @@ def tracks(X, Y):
 
 def ground():
     """The street from before the gate to 48 m behind it, in points 4 cm apart, with pebbles, straw and the water of a spilled jar."""
-    g = np.random.RandomState(5); x, y = np.arange(-21, 48, .045), np.arange(-7.6, 7.61, .045); X, Y = np.meshgrid(x, y, indexing='ij'); H, D, pud = tracks(X, Y); fade = np.clip((48 - X) / 4, 0, 1); H = H * fade + .012
+    g = np.random.RandomState(5); x, y = np.arange(-21, 48, .045), np.arange(-7.6, 7.61, .045); X, Y = np.meshgrid(x, y, indexing='ij'); H, D, pud = tracks(X, Y); pud = np.where(X > 5, 9., pud)
+    for px, py, a, b, turn_ in ():          # puddles (x, y, half length, half breadth, turn): tried twice, both times they looked like holes in the ground, so none
+        dx, dy = X - px, Y - py; u, v = dx * math.cos(turn_) + dy * math.sin(turn_), dy * math.cos(turn_) - dx * math.sin(turn_); an = np.arctan2(v / b, u / a); q = np.hypot(u / a, v / b) * (1 + .13 * np.sin(2 * an + px) + .09 * np.sin(3 * an + 1.7 * px) + .04 * np.sin(7 * an)); w = 1 - np.clip((q - 1.15) / .8, 0, 1); w = w * w * (3 - 2 * w); H = H * (1 - w) + w * .034 * (q - 1); pud = np.minimum(pud, q); D = np.maximum(D, .30 * np.clip(1.5 - q, 0, .5) * 2)
+    fade = np.clip((48 - X) / 4, 0, 1); H = H * fade + .012
     n = Mat('ground6'); c, d = n.col('c'), n.attr('d', 'Fac') if 0 else None; p = n.node('NewGeometry', out=0); a, b, f = n.noise(p, .45, 5, .6), n.noise(p, 9., 6, .7), n.noise(p, 70., 3, .6); arcs = n.noise(n.v('ADD', n.v('MULTIPLY', p, (7., 16., 1.)), n.v('SCALE', n.noise(p, .5, 2, out=1), 14.)), 1., 3, .6)
     base = n.v('SCALE', c, n.f('MULTIPLY', n.f('MULTIPLY', n.map(a, .3, .7, .82, 1.16), n.map(b, .3, .7, .82, 1.14)), n.map(f, .3, .7, .88, 1.10))); n.set(Base_Color=base, Roughness=.95, Specular_IOR_Level=.25, Normal=n.bump(n.f('ADD', n.f('ADD', n.f('MULTIPLY', b, 1.), n.f('MULTIPLY', f, .35)), n.f('MULTIPLY', arcs, .22)), .022))
     dry, wet = np.asarray(lin3('#a07c58')), np.asarray(lin3('#5a432e')); C = dry * (1 - D[..., None]) + wet * D[..., None]; C *= (1 + 5. * np.clip(H - blur(H, 6), -.03, .03))[..., None]
     flat_mesh('ground', np.stack([X, Y, H], -1).reshape(-1, 3), OC.grid_faces(len(x), len(y)), n.m, {}, dict(c=C.reshape(-1, 3)))
-    n = Mat('water6'); n.set(Base_Color='#3a2c1e', Roughness=.04, Specular_IOR_Level=.6); lev, lv2 = [H[(pud < 1) & (pud > .85) & m_].mean() - .003 for m_ in (X > 5, X < 5)]; X2, Y2 = X[::2, ::2], Y[::2, ::2]; F_ = np.asarray(OC.grid_faces(*X2.shape)); F_ = F_[(pud[::2, ::2].ravel()[F_] < 1.12).all(1)]; flat_mesh('puddle', np.stack([X2, Y2, np.where(X2 > 5, lev, lv2)], -1).reshape(-1, 3), F_, n.m, smooth=False)
+    n = Mat('water6'); n.set(Base_Color='#3a2c1e', Roughness=.04, Specular_IOR_Level=.6); lev, lv2 = [H[(pud < 1) & (pud > .85) & m_].mean() - .003 if ((pud < 1) & (pud > .85) & m_).any() else 0. for m_ in (X > 5, X < 5)]; X2, Y2 = X[::2, ::2], Y[::2, ::2]; F_ = np.asarray(OC.grid_faces(*X2.shape)); F_ = F_[(pud[::2, ::2].ravel()[F_] < 1.12).all(1)]; flat_mesh('puddle', np.stack([X2, Y2, np.where(X2 > 5, lev, lv2)], -1).reshape(-1, 3), F_, n.m, smooth=False)
     hz = lambda u, v: H[np.clip(((u + 21) / .045).astype(int), 0, len(x) - 1), np.clip(((v + 7.6) / .045).astype(int), 0, len(y) - 1)]
     m = 2600; u = -17 + 58 * g.rand(m) ** 1.25; v = g.uniform(-1, 1, m); v = np.sign(v) * np.abs(v) ** .6 * 5.8; r = .006 + .022 * g.rand(m) ** 4; ico = np.array([(math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)) for b in (-.9, 0., .9) for a in np.arange(6) * math.pi / 3]); V = (ico[None] * (r[:, None, None] * g.uniform(.6, 1.25, (m, 1, 3)))) * [1, 1, .7] + np.stack([u, v, hz(u, v) + r * .25], -1)[:, None]; q = np.arange(6); f0 = np.concatenate([np.stack([k * 6 + q, k * 6 + (q + 1) % 6, k * 6 + 6 + (q + 1) % 6, k * 6 + 6 + q], 1) for k in (0, 1)] + [[(12, 13, 14, 15), (12, 15, 16, 17)]])
     n = Mat('pebble6'); c = n.col('c'); n.set(Base_Color=c, Roughness=.85); col = np.array([lin3(c) for c in ('#9a8468', '#8a6f52', '#a89478', '#7a6450')])[g.randint(4, size=m)] * g.uniform(.7, 1.15, (m, 1)); flat_mesh('pebbles', V.reshape(-1, 3), (f0[None] + (np.arange(m) * 18)[:, None, None]).reshape(-1, 4), n.m, {}, dict(c=np.repeat(col, 18, 0)))
@@ -378,18 +384,18 @@ def more(mats): return list(mats) + [stone(), bronze(), teak(), fine_stone()]
 
 
 # ------------------------------------------------------------------ two fire bowls
-FIRE = [(-3.05, 5.35), (-3.05, -5.35)]
+FIRE = [(-3.25, 5.65), (-3.25, -5.65)]
 def fires(mats, Works):
     """A bronze bowl on a carved stone stand on each side of the gate. The flames only lean slowly: nothing flickers. Returns something with .to(frame)."""
     import bpy
     w = Works(41); g = w.g; L = []
     for x, y in FIRE:
-        w.post((x, y, -.1), (x, y, .9), 1, 1, '#8f7a58', 12, 72, [(0, .43), (.13, .43), (.15, .40), (.17, .37), (.20, .385), (.23, .37), (.27, .27), (.33, .215), (.45, .195), (.60, .195), (.66, .215), (.68, .235), (.70, .215), (.75, .27), (.80, .335), (.85, .365), (.97, .37), (1., .355), (1.001, .01)]); [w.post((x + .37 * math.cos(a), y + .37 * math.sin(a), .70), (x + .355 * math.cos(a), y + .355 * math.sin(a), .85), 1, 1, '#9c8763', 12, 8, [(0, .01), (.2, .035), (.6, .055), (1., .03)]) for a in np.arange(18) * math.pi / 9]
+        w.post((x, y, -.1), (x, y, .9), 1, 1, '#b89d76', 12, 72, [(0, .43), (.13, .43), (.15, .40), (.17, .37), (.20, .385), (.23, .37), (.27, .27), (.33, .215), (.45, .195), (.60, .195), (.66, .215), (.68, .235), (.70, .215), (.75, .27), (.80, .335), (.85, .365), (.97, .37), (1., .355), (1.001, .01)]); [w.post((x + .37 * math.cos(a), y + .37 * math.sin(a), .70), (x + .355 * math.cos(a), y + .355 * math.sin(a), .85), 1, 1, '#c0a57e', 12, 8, [(0, .01), (.2, .035), (.6, .055), (1., .03)]) for a in np.arange(18) * math.pi / 9]
         w.post((x, y, .88), (x, y, 1.42), 1, 1, '#8a5a30', 10, 72, [(0, .15), (.10, .20), (.18, .16), (.35, .30), (.62, .47), (.86, .55), (.94, .585), (1., .575), (.97, .52), (.80, .46), (.72, .01)])
         for k in range(22): a = k * 2 * math.pi / 22; w.post((x + .53 * math.cos(a), y + .53 * math.sin(a), 1.30), (x + .60 * math.cos(a), y + .60 * math.sin(a), 1.30), .032, .018, '#e0a452', 10, 8)
         for k in range(9): a = k * 2.4 + g.uniform(-.3, .3); b_ = V3(math.cos(a), math.sin(a), 0); p = V3(x, y, 0) + b_ * .40 + [0, 0, 1.40]; e = V3(x, y, 0) - b_ * g.uniform(.0, .10) + [0, 0, 1.58 + g.uniform(-.05, .08)]; rr = g.uniform(.042, .060); w.post(p, e, 1, 1, ('#3a2617', '#2a1a10', '#4a3220')[k % 3], 0, 9, [(0, .01), (.0, rr), (.5, rr * 1.06), (1., rr * .9), (1.001, .01)])
         l = bpy.data.lights.new('fire', 'POINT'); L.append((l, None)); l.energy = 400 * float(__import__('os').environ.get('FIRE', 1.)); l.color = (1., .50, .17); l.shadow_soft_size = .34; o = bpy.data.objects.new('fire', l); bpy.context.scene.collection.objects.link(o); o.location = (x - .30, y * .965, 2.12); o.visible_camera = False
-    w.mesh('bowls', mats); n = Mat('flame6'); h = n.attr('h', False); lw = n.node('LayerWeight', .35, out=1); em = n.node('Emission', n.mix(n.map(h, .0, .7), (1., .60, .13), (1., .25, .006)), n.map(h, .0, .8, 9., 2.6)); tr = n.node('BsdfTransparent'); x_ = n.N.new('ShaderNodeMixShader'); n.L.new(n.f('MULTIPLY', n.f('POWER', n.f('SUBTRACT', 1., lw), 1.15), n.f('MULTIPLY', n.map(h, .50, 1., .97, 0.), n.map(h, .0, .10, .2, 1.))), x_.inputs[0]); n.L.new(tr, x_.inputs[1]); n.L.new(em, x_.inputs[2]); n.L.new(x_.outputs[0], n.o.inputs[0])
+    w.mesh('bowls', mats); n = Mat('flame6'); h = n.attr('h', False); lw = n.node('LayerWeight', .35, out=1); em = n.node('Emission', n.mix(n.map(h, .0, .7), (1., .43, .055), (1., .17, .004)), n.map(h, .0, .8, 5.2, 1.9)); tr = n.node('BsdfTransparent'); x_ = n.N.new('ShaderNodeMixShader'); n.L.new(n.f('MULTIPLY', n.f('POWER', n.f('SUBTRACT', 1., lw), 1.15), n.f('MULTIPLY', n.map(h, .50, 1., .97, 0.), n.map(h, .0, .10, .2, 1.))), x_.inputs[0]); n.L.new(tr, x_.inputs[1]); n.L.new(em, x_.inputs[2]); n.L.new(x_.outputs[0], n.o.inputs[0])
     T = [(x + g.uniform(-.24, .24), y + g.uniform(-.24, .24), g.uniform(.45, 1.0) * (1 - .35 * (k > 8)), g.uniform(.055, .12), g.uniform(0, 6.28), g.uniform(.7, 1.15)) for x, y in FIRE for k in range(15)]; nz, na = 15, 12; v = np.linspace(0, 1, nz); a = np.arange(na) * 2 * math.pi / na; r_ = np.sqrt(np.clip(v * 3.2, 0, 1)) * (1 - v) ** .75 * 1.25
     def at(t):
         P = []
@@ -407,4 +413,4 @@ def lamps(street):
     """Small clay lamps that still burn by some doors: a little warm light on the shady walls of the street."""
     import bpy
     for k, (x, sy) in enumerate(((13.5, 1), (19., -1), (26., 1), (33., -1), (42., 1), (51., -1), (62., 1), (74., -1))):
-        l = bpy.data.lights.new('lamp', 'POINT'); l.energy = 70.; l.color = (1., .55, .22); l.shadow_soft_size = .12; o = bpy.data.objects.new('lamp', l); bpy.context.scene.collection.objects.link(o); o.location = (x, sy * (street + .9), 2.35); o.visible_camera = False
+        l = bpy.data.lights.new('lamp', 'POINT'); l.energy = 15.; l.color = (1., .62, .32); l.shadow_soft_size = .12; o = bpy.data.objects.new('lamp', l); bpy.context.scene.collection.objects.link(o); o.location = (x, sy * (street + .9), 2.35); o.visible_camera = False

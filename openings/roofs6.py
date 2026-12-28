@@ -108,8 +108,9 @@ def yards(mats, Works, free, rise, seed=14):
     """Small courts in the lanes: a wall of mud, a well of clay rings, a tree, a line with washing, stacks of wood and jars. Set only where the fourth and fifth second see them."""
     import opening_land as LA
     b = Works(seed); g = b.g; G = LA.Grove(33); out = []
-    for k in range(74):
-        x = g.uniform(26, 104); sy = g.choice((-1, 1)); y = sy * g.uniform(17.5, 20 + x * .62)
+    for k in range(900):
+        x = g.uniform(26, 480); sy = g.choice((-1, 1)); y = sy * g.uniform(17.5, 20 + x * .50)
+        if len(out) > 130: break
         if free(x, y): continue
         z = float(rise(x)); out.append((x, y)); w = g.uniform(1.8, 3.2)
         for i in range(5): b.post((x, y, z + .16 * i), (x, y, z + .16 * i + .15), 1, 1, '#a0603e', 3, 16, [(0, .62), (.2, .66), (.8, .66), (1., .62), (1., .52), (.0, .52)])

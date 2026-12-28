@@ -35,7 +35,7 @@ ENDS, GLOW, T_, WALL_, DARK_, THATCH, LIMEW, BRICK, CANE, PAINT, TILES, CLOTH, C
 
 KINDS = dict(merchant=(10.5, 11.), gable2=(7., 9.), side2=(9.5, 8.), clay1=(7.5, 6.5), clay2=(5.6, 7.), workshop=(8.5, 7.), granary=(5.2, 6.), stable=(11., 6.),
              guest=(12., 9.), corner=(8.5, 8.5), gardenwall=(7., 1.2), wellcourt=(8.5, 8.), watch=(4.2, 4.4), back1=(8., 7.), back2=(6.4, 6.), terrace=(7.4, 8.), planks3=(6.8, 8.5))
-LANES = ('gable2', 'side2', 'clay1', 'clay2', 'back1', 'back2', 'terrace', 'planks3', 'granary', 'corner', 'clay1', 'clay2', 'workshop', 'wellcourt')
+LANES = ('gable2', 'side2', 'clay1', 'clay2', 'back1', 'back2', 'terrace', 'planks3', 'granary', 'corner', 'clay1', 'clay2', 'workshop', 'wellcourt', 'merchant', 'guest')
 
 
 # ------------------------------------------------------------------ stuffs
@@ -626,27 +626,29 @@ def house(kind, seed=0, far=False, shade=False):
 
 # ------------------------------------------------------------------ the whole town at once
 ROWS = {1: ('gable2', 'granary', 'merchant', 'gardenwall', 'terrace', 'side2', 'clay2', 'planks3', 'workshop', 'wellcourt', 'corner', 'clay1'), -1: ('side2', 'wellcourt', 'planks3', 'clay2', 'guest', 'workshop', 'gable2', 'clay1', 'watch', 'corner', 'stable', 'terrace')}
+TAKEN = []
+def built(x, y, m=1.5): return any(a - m < x < c + m and e - m < y < f + m for a, c, e, f in TAKEN)          # does a house stand here?
 def fill(mats, free=lambda x, y: False, end=318., deep=26, long=620., near=6, wide=9, dark=1):
     """In place of the loops in town(): both sides of the great street, then lane behind lane. free(x, y): keep this place empty (P6.free); end: where the street stops.
     In the street every house is there once only. In the lanes a kind never stands beside its like, and the same house comes again as far away as can be.
     near, wide: how many different ones of each kind are built for the lanes, fine and light. dark: the side of the street in shade (1: +y, left in the film; -1: right)."""
     g = np.random.RandomState(4); made = {}; old = []; n = 0; taken = []          # taken: the ground each house needs, with eaves and gallery (x0, x1, y0, y1)
     def room(x0, x1, y0, y1): return not any(a < x1 and x0 < c and e < y1 and y0 < f for a, c, e, f in taken)
-    def stand(k, v, far, x, y, a, shade=False):
+    def stand(k, v, far, x, y, a, shade=False, big=1.):
         q = (k, v, far, shade)
         if q not in made: made[q] = house(k, v, far, shade).mesh('%s_%d%s' % (k, v, '_far' if far else ''), mats); made[q].hide_render = True
-        o = OP.again(made[q], OP.at(x, y, float(OP.rise(x)), a)); o.hide_render = False
+        o = OP.again(made[q], OP.at(x, y, float(OP.rise(x)), a, big)); o.hide_render = False
     for sy, row in ROWS.items():
         x = 12.
-        for i in range(60):
+        for i in range(90):
             k = row[i % 12]; v = 1 + 2 * (i // 12) + (sy < 0); w, d = size(k, v)
             if x + w > end: break
-            y = OP.STREET + 1.9 + g.uniform(0, 1.5); stand(k, v, x > 130, x if sy > 0 else x + w, sy * y, 0 if sy > 0 else math.pi, sy == dark); taken.append((x - .75, x + w + .75, *sorted((sy * (y - 2.4), sy * (y + d + .8))))); old.append((x + w / 2, sy * 12., k, v)); x += w + g.uniform(1.7, 3.2); n += 1
+            y = OP.STREET + 1.9 + g.uniform(0, 1.5); stand(k, v, x > 170, x if sy > 0 else x + w, sy * y, 0 if sy > 0 else math.pi, sy == dark); taken.append((x - .75, x + w + .75, *sorted((sy * (y - 2.4), sy * (y + d + .8))))); old.append((x + w / 2, sy * 12., k, v)); x += w + g.uniform(1.7, 3.2); n += 1
     for r in range(1, deep):
         for sy in (1, -1):
             x = 9. + g.uniform(0, 6)
             while x < long:
-                y = sy * (OP.STREET + 4. + r * 13.9) + 4 * math.sin(x / 57 + r) + g.uniform(-1.5, 1.5); fine = r < 4 and x < 110; O = np.array([o[:2] for o in old]); D = np.hypot(O[:, 0] - x - 4, O[:, 1] - y); by = {old[i][2] for i in np.where(D < 22)[0]}; best = None
+                y = sy * (OP.STREET + 4. + r * 12.6) + min(r, 5) * 1.7 * math.sin(x / 61 + .22 * r + sy) + g.uniform(-1.5, 1.5); fine = r < 9 and x < 300; O = np.array([o[:2] for o in old]); D = np.hypot(O[:, 0] - x - 4, O[:, 1] - y); by = {old[i][2] for i in np.where(D < 22)[0]}; best = None
                 for _ in range(14):
                     k, v = LANES[g.randint(len(LANES))], 11 + g.randint(near if fine else wide)
                     if k in by: continue
@@ -654,11 +656,11 @@ def fill(mats, free=lambda x, y: False, end=318., deep=26, long=620., near=6, wi
                     if best is None or s_ > best[0]: best = (s_, k, v)
                     if s_ >= 150.: break
                 if best is None: x += 3.; continue
-                k, v = best[1:]; w, d = size(k, v); a = g.choice((0, math.pi)); c, e = x + w / 2, y + sy * d / 2; q0, q1 = (2.4, .9) if a == 0 else (.9, 2.4); spot = (c - w / 2 - .8, c + w / 2 + .8, e - d / 2 - q0, e + d / 2 + q1)
-                if abs(y) < x * .78 + 30 and not any(free(q, z) for q in spot[:2] for z in spot[2:]) and room(*spot) and g.rand() > .05: taken.append(spot); a += g.uniform(-.09, .09); m = OP.at(c, e, 0, a) @ np.array((-w / 2, -d / 2, 0, 1.)); stand(k, v, not fine, m[0], m[1], a); old.append((c, y, k, v)); n += 1
+                k, v = best[1:]; big = (g.uniform(.72, .95), g.uniform(.95, 1.12), g.uniform(1.12, 1.38))[g.choice(3, p=(.45, .35, .20))]; w, d = np.array(size(k, v)) * big; a = g.choice((0, math.pi)); c, e = x + w / 2, y + sy * d / 2; q0, q1 = (2.4, .9) if a == 0 else (.9, 2.4); spot = (c - w / 2 - .8, c + w / 2 + .8, e - d / 2 - q0, e + d / 2 + q1)
+                if abs(y) < x * .56 + 30 and not any(free(q, z) for q in spot[:2] for z in spot[2:]) and room(*spot) and g.rand() > .09: taken.append(spot); a += g.uniform(-.09, .09) if g.rand() < .35 else g.choice((-1, 1)) * g.uniform(.09, .30); m = OP.at(c, e, 0, a) @ np.array((-w / 2, -d / 2, 0, 1.)); stand(k, v, not fine, m[0], m[1], a, False, big); old.append((c, y, k, v)); n += 1
                 elif not room(*spot): x += 1.5; continue
-                x += w + g.uniform(1.7, 4.2)
-    print(n, 'houses,', len(made), 'different ones', flush=True); return n
+                x += w + g.uniform(1.65, 2.6)
+    TAKEN[:] = taken; print(n, 'houses,', len(made), 'different ones', flush=True); return n
 
 
 # ------------------------------------------------------------------ pictures to look at
