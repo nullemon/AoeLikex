@@ -29,12 +29,12 @@ export function course(map) {
 
 // Rivers of real country (map.rivers, js/lands.js) wind in every direction. Each is a chain of short pieces along its line; the picture of the
 // waves is turned on the ground, not on the screen, to lie along each of them. p, q: on the ground, seen from straight above, in map pixels.
-const REACH = 56, SIDE = TILE_W / Math.SQRT2;
+const FADE = 12, REACH = 56, SIDE = TILE_W / Math.SQRT2;
 let bent = { map: null };
 export function rivers(map) {
   if (!map.rivers) return null;
   if (bent.map === map) return bent;
-  const N = map.size, pieces = [], free = [], lines = map.rivers.filter((r) => !r.dry && r.line.length > 1).sort((a, b) => a.width - b.width); // a brook goes under the river it joins
+  const N = map.size, pieces = [], free = [], bends = [], lines = map.rivers.filter((r) => !r.dry && r.line.length > 1).sort((a, b) => a.width - b.width); // a brook goes under the river it joins
   for (const r of lines) {
     let L = r.line.map(([x, y]) => [(x - y) * HW, (x + y + 2 * (map.off || 0)) * HH * 2]);
     const mid = ([a, b], [c, d], t) => [a + (c - a) * t, b + (d - b) * t];
@@ -53,15 +53,23 @@ export function rivers(map) {
       const x = (c - a) / l, y = (d - b) / l, [e, f] = dir[k - 1], [g, h] = dir[k];
       const corners = [[a - f * half, b + e * half], [a + f * half, b - e * half], [c + x * 3 + h * half, d + y * 3 - g * half], [c + x * 3 - h * half, d + y * 3 + g * half]].map(([m, n]) => [m, n / 2]);
       const xs = corners.map((q) => q[0]), ys = corners.map((q) => q[1]);
-      pieces.push({ corners, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), lay: [x, y / 2, -2 * y * up, x * up, a - along * x, (b - along * y) / 2], a, b, x, y, l, half });
+      pieces.push({ corners, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), lay: [x, y / 2, -2 * y * up, x * up, a - along * x, (b - along * y) / 2], a, b, x, y, l, half, first: k === 1, last: k === P.length - 1 }); // at both ends plain water goes on under the last piece, or a dark gap stays
+      if (Math.acos(Math.max(-1, Math.min(1, e * g + f * h))) * half > l * 0.7) bends.push([(a + c) / 2, (b + d) / 4]); // so sharp a bend that the pieces leave a gap on one side
+      if (k === 1 || k === P.length - 1) { // the waves of the river melt into the plain water beyond its two ends: twelve pieces, each longer and fainter than the one before
+        const o = pieces[pieces.length - 1], at = (u, w) => [a + x * u - y * w, (b + y * u + x * w) / 2], back = k === 1, from = back ? 40 : l - 40; o.fade = [];
+        for (let n = 1; n <= FADE; n++) { const to = back ? 30 - n * 12 : l - 30 + n * 12; o.fade.push([at(from, half), at(from, -half), at(to, -half), at(to, half)]); }
+        const keep = back ? 32 : l - 32; o.corners = back ? [at(keep, half), at(keep, -half), corners[2], corners[3]] : [corners[0], corners[1], at(keep, -half), at(keep, half)];
+        const all = [...o.corners, ...o.fade[FADE - 1]], u = all.map((q) => q[0]), v = all.map((q) => q[1]); o.x0 = Math.min(...u); o.x1 = Math.max(...u); o.y0 = Math.min(...v); o.y1 = Math.max(...v);
+      }
       along += l;
     }
   }
-  const T = map.terrain, bank = (k) => { const i = k % N, j = (k - i) / N; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (i + a >= 0 && j + b >= 0 && i + a < N && j + b < N && T[k + b * N + a] >= T_WATER) return true; return false; };
+  const under = new Set(), T = map.terrain, bank = (k) => { const i = k % N, j = (k - i) / N; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (i + a >= 0 && j + b >= 0 && i + a < N && j + b < N && T[k + b * N + a] >= T_WATER) return true; return false; };
   for (let k = 0; k < N * N; k++) if (T[k] >= T_WATER || bank(k)) { // ponds and side arms that no line runs through; the bank as well, for the painted edge of the water swings out over it (without it square corners stayed dark)
     const i = k % N, j = Math.floor(k / N), p = (i - j) * HW, q = (i + j + 1) * HH * 2;
-    if (!pieces.some((o) => { const u = (p - o.a) * o.x + (q - o.b) * o.y; return u > -20 && u < o.l + 20 && Math.abs((q - o.b) * o.x - (p - o.a) * o.y) < o.half - SIDE * 0.8; })) free.push([p, q / 2]);
+    if (!pieces.some((o) => { const u = (p - o.a) * o.x + (q - o.b) * o.y; return u > (o.first ? 72 : -20) && u < o.l + (o.last ? -72 : 20) && Math.abs((q - o.b) * o.x - (p - o.a) * o.y) < o.half - SIDE * 0.8; })) free.push([p, q / 2]);
   }
+  for (const [x, y] of bends) for (let b = -5; b <= 5; b++) for (let a = -5; a <= 5; a++) if ((a + b) % 2 === 0) { const X = x + a * HW, Y = y + b * HH, i = Math.floor((Y / HH + X / HW) / 2), j = Math.floor((Y / HH - X / HW) / 2), k = j * N + i; if (i >= 0 && j >= 0 && i < N && j < N && T[k] >= T_WATER && !under.has(k)) { under.add(k); free.push([(i - j) * HW, (i + j + 1) * HH]); } } // plain water lies under it
   bent = { map, pieces, free };
   return bent;
 }
@@ -105,8 +113,9 @@ export function drawSurface(ctx, img, map, time, left, right, top, bottom) {
     if (seen.length) { ctx.save(); ctx.scale(1 / d, 1 / d); ctx.beginPath(); for (const [x, y] of seen) ctx.rect((x - HW - 2) * d, (y - HH - 2) * d, (TILE_W + 4) * d, (TILE_H + 4) * d); ctx.fill(); ctx.restore(); }
     for (const o of real.pieces) {
       if (o.x1 < left || o.x0 > right || o.y1 < top || o.y0 > bottom) continue;
-      ctx.save(); ctx.beginPath(); o.corners.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
-      ctx.transform(...o.lay); ctx.scale(1 / d, 1 / d); ctx.translate(slide, 0); ctx.fill(); ctx.restore();
+const lay = (corners, alpha) => { ctx.save(); ctx.globalAlpha = alpha; ctx.beginPath(); corners.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+        ctx.transform(...o.lay); ctx.scale(1 / d, 1 / d); ctx.translate(slide, 0); ctx.fill(); ctx.restore(); };
+      if (o.fade) o.fade.forEach((q, n) => lay(q, 1 / (n + 2))); lay(o.corners, 1);
     }
     ctx.restore(); lakes(); return;
   }

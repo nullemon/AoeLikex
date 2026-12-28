@@ -1589,6 +1589,15 @@ export const BUILDINGS = {
     brief: 'Shoots arrows at enemies inside the ring.',
     desc: 'Shoots arrows at every enemy inside the ring. Each new age brings more archers, who shoot further.',
   },
+  // The strongest house a player builds himself (docs/buildings/fort.md). aids: so many more arrows at most from those inside; most: so many on each side. Open matches only (js/kingdoms.js barred).
+  // unseen: nobody builds it before its pictures are there (js/sprites.js).
+  fort: {
+    name: 'Fort', age: 3, size: 7, room: 20, aids: 10, most: 3, hp: 6400, sturdy: { 3: 1, 4: 1.2 }, cost: { stone: 650 }, time: 200, los: 11, armor: 6, unseen: true,
+    pop: 20, trains: ['guardsman', 'longbowman', 'khandait', 'pattabaz', 'ownmavala', 'rajput', 'ownmaratha', 'ownafghan', 'ownmalwa', 'owngujarat', 'ownmewati'],
+    atk: 8, range: 8, cooldown: 2, volley: { 3: 5, 4: 5 },
+    brief: 'Shoots five arrows at once, more with archers inside.',
+    desc: 'The strongest building. It shoots five arrows at once, and more when archers are inside. It shelters twenty people, makes room for twenty more in your kingdom, and trains its best soldiers. Stone throwers, cannon and elephants break it.',
+  },
   // It only sees. lowly: soldiers and the rival's waves turn to it last, and it does not keep a beaten kingdom alive. watch: it tells its owner when enemies come into sight (js/game.js, lookouts).
   lookout: {
     name: 'Watchtower', size: 1, hp: 90, cost: { wood: 25 }, time: 10, los: 12.5, lowly: true, watch: true,
@@ -1729,7 +1738,7 @@ export const volleyOf = (type, age) => (BUILDINGS[type].volley && BUILDINGS[type
 export const popOf = (type, age) => (BUILDINGS[type].pops && BUILDINGS[type].pops[age]) || BUILDINGS[type].pop || 0; // how many people it has room for (open matches)
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
-export const BUILD_MENU = ['house', 'farm', 'mill', 'storehouse', 'market', 'vidya', 'barracks', 'range', 'stable', 'elephantpen', 'siegeyard', 'smithy', 'arogya', 'lookout', 'tower', 'malik', 'fence', 'fence_gate_x', 'wall', 'gate_x', 'town', 'wonder'];
+export const BUILD_MENU = ['house', 'farm', 'mill', 'storehouse', 'market', 'vidya', 'barracks', 'range', 'stable', 'elephantpen', 'siegeyard', 'smithy', 'arogya', 'lookout', 'tower', 'fort', 'malik', 'fence', 'fence_gate_x', 'wall', 'gate_x', 'town', 'wonder'];
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;

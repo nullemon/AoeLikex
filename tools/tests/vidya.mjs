@@ -44,8 +44,8 @@ const SAYS = {
   geometry: { raise: 1.25 },
   calendar: { reap: 1.15 },
   siege: each('breach', of((d) => d.cls === 'gun' && d.projectile), 1.15),
-  fort: each('strength', Object.keys(BUILDINGS).filter((k) => BUILDINGS[k].line || BUILDINGS[k].door || k === 'tower'), 1.2),
-  slits: each('shoots', ['tower', 'town'], [1]),
+  fort: each('strength', Object.keys(BUILDINGS).filter((k) => BUILDINGS[k].line || BUILDINGS[k].door || ['tower', 'fort'].includes(k)), 1.2),
+  slits: each('shoots', ['tower', 'town', 'fort'], [1]),
   mail: each('armour', cls('cav'), [1]),
   founding: each('force', ['matchlockman', 'cannon', 'owncamelgun'], 1.1),
 };

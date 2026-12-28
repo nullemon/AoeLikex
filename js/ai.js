@@ -237,6 +237,7 @@ export class AI {
       ['smithy', !g.mission && n('smithy') < 1 && vc >= 14 && soldiers >= 6 && t > Math.max(430, this.cfg.gains)],
       ['tower', n('tower') < (this.cfg.towers || 3) && t > (this.cfg.towers > 3 ? 300 + 90 * n('tower') : 780)],
       ['lookout', !g.mission && n('lookout') < 2 && t > 700 && vc >= 14], // and one on the flank
+      ['fort', !g.mission && !BUILDINGS.fort.unseen && n('fort') < 1 && t > 1000 && vc >= 20 && soldiers >= 8 && !(p.res.stone < 650 && this.lost('stone'))], // one, late, when the town can spare the stone
       ['malik', t > 1100 && vc >= 24 && soldiers >= 8 && !barred(g, this.owner, 'malik') && !['stone', 'iron'].some((r) => p.res[r] < price('malik')[r] && this.lost(r))], // it saves for it late, when the town is large and an army stands
       ['storehouse', !g.mission && n('storehouse') < 5 && vc >= 14 && t > 600 && !!this.farOre(town, blds)],
       ['wonder', this.strong(vc)],

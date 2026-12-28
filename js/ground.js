@@ -44,7 +44,7 @@ export function bumps(x, y) {
 
 // How each kind of ground is toned: how much of its contrast is left, its middle brightness, how much of its colour turns grey.
 // The ground keeps its texture but stays quiet, so that people and animals stand out from it.
-const TONE = { grass: [0.68, 86, 0.25], drygrass: [0.78, 98, 0.24], dirt: [1.0, 124, 0.20], forest: [0.8, 88, 0.12], sand: [1.0, 142, 0.14], fallow: [1.25, 98, 0.10], paving: [0.8, 118, 0.14], rock: [0.62, 106, 0.16], basalt: [0.80, 74, 0.06] };
+const TONE = { grass: [0.76, 104, 0.10], drygrass: [0.82, 116, 0.12], dirt: [1.0, 142, 0.12], forest: [0.85, 100, 0.06], sand: [1.0, 164, 0.08], fallow: [1.25, 98, 0.10], paving: [0.8, 118, 0.14], rock: [0.62, 106, 0.16], basalt: [0.80, 74, 0.06] };
 export function setGroundImages(imgs, kinds = GROUND_FILES) { // kinds: only these, added to what is there (the rock of one country)
   tex = [1, 2, 8].map((div, m) => {
     const any = imgs[kinds[0]], TW = any.width / div, TH = any.height / div, set = kinds !== GROUND_FILES && tex ? tex[m] : { TW, TH, dens: TW / 512 };
