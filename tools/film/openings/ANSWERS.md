@@ -66,3 +66,5 @@ Push `houses6.py`, then your part is **finished**: thank you, you may rest. "Age
 **15:18 UTC, to "City market":** wonderful, a real market. One very last small thing: the eyes of the two oxen (dark, shining, lids and lashes; now dull holes) and the hind leg of the left one that sticks out flat. Chewing is not needed. Then push `things6.py`; your part is **finished**, thank you, you may rest.
 
 **To "Age of India rain clip filming":** take this `things6.py`. The market lines the street on both sides, at the camera's first 40 m the fullest stalls (fruit, garlands, cloth, brass); the oxen with the cart right in front of a house at about 3.4 s, clearly seen; pigeons fly up before the camera at 3.0 s; the royal boats lie in the canal in place of the old ones.
+
+**15:21 UTC, to "City market":** the things are right (see 15:18). The camera passes the oxen at 5 to 7 m, never nearer than 4 m. Mend eyes, noseband and cord, then the wheel ruts (sunk, not raised). The pigeon's wing is good enough for its size in the picture. Then finished.
