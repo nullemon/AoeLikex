@@ -19,15 +19,15 @@ SECONDS, N = 6., 144              # so long the riders are worked out
 PICTURES = 158                    # so long is the film: the leap is slowed down
 V0, TJ = 8.0, 2.45                 # speed of the charge; the moment at which the first horse is over the lens
 HALF, HIGH = 4.05, 1.18            # the leap: half its length, its height
-SUN5 = (177.5, 24.)
-SLOW, T_A, T_B = .34, TJ - .48, TJ + .06      # the leap is seen slowed down: how much, from and to (seconds of the riders)
+SUN5 = (205., 25.)
+SLOW, T_A, T_B = .30, TJ - .58, TJ - .10      # the leap is seen slowed down: how much, from and to (seconds of the riders)
 def clock():
     """The moment of the riders for every picture; the pace glides between full and slow."""
     t, out = 0., [0.]
     while len(out) < 400: w = float(smooth((t - T_A + .10) / .20)) * (1 - float(smooth((t - T_B + .10) / .24))); t += (1 - (1 - SLOW) * w) / FPS; out.append(t)
     return out
 CLOCK = clock()
-EYE_ = V3(0., -.44, .40)
+EYE_ = V3(0., 1.5, .40)               # beside the way of the first horse
 
 
 def land(x, y): return float(height(np.array(float(x)), np.array(float(y))))
@@ -40,6 +40,10 @@ class Leap(HO.Canter):
     FO = [(.06, .72, .34, 70), (.20, .60, .60, 112), (.44, .62, .70, 124), (.64, .86, .58, 80), (.82, 1.14, .30, 22), (.98, 1.12, .04, -4)]
     HI = [(.04, -1.28, .04, 58), (.20, -1.50, .24, 88), (.42, -1.34, .52, 98), (.62, -1.02, .64, 98), (.84, -.66, .48, 66), (1.06, -.30, .10, 4)]
     def __init__(s, *a, **k): super().__init__(*a, **k); s.true = land
+    def pose(s, t):
+        w = s.share(t); on = float(smooth((w + .02) / .24) * smooth((1.10 - w) / .30)); o = s.own; s.own = {**o, 'high': o['high'] * (1 - on) - 27. * on, 'nod': o['nod'] * (1 - .7 * on)}          # the neck goes forward and down as he rises: a horse stretches over a jump
+        try: return super().pose(t)
+        finally: s.own = o
     def share(s, t): return (s.x0 + s.v * (t - s.t0) + HALF) / (2 * HALF)
     def foot(s, leg, t):
         g, s.ground = s.ground, s.true; a, pt, load, sw = super().foot(leg, t); s.ground = g; fore = leg[0] == 'F'; w = s.share(t) + (.018 if leg[1] == 'L' else -.018); K = np.array(s.FO if fore else s.HI); on = float(smooth((w - (K[0, 0] - .07)) / .11) * smooth(((K[-1, 0] + .05) - w) / .09))
@@ -52,12 +56,21 @@ def through_(w, x, y):
 
 # behind the first one (m), beside the lens (m), coat, flag (LA.FLAGS) or None, lance, own way of horse and man
 G_ = np.random.RandomState(12)
-RIDE = [(0., 0., 4, None, True), (3.4, 2.45, 0, None, True), (4.8, -2.35, 1, 1, True), (7.4, 4.7, 3, None, False), (8.6, -4.9, 6, None, True), (10.6, 1.85, 2, 0, True), (12.2, -1.95, 5, None, True), (13.8, 6.6, 7, None, True),
-        (14.8, 3.7, 10, 3, True), (15.8, -6.9, 9, None, True), (17.2, -3.9, 8, None, False), (19.4, 1.7, 12, None, True), (20.4, 5.3, 13, 1, True), (21.4, -1.8, 16, None, True), (23.0, -5.6, 11, 2, True), (24.6, 3.2, 15, None, True)]
+RIDE = [(0., 0., 4, None, True), (2.0, -1.75, 0, None, True), (2.9, -3.5, 1, 1, True), (3.6, 3.9, 3, None, False), (4.4, -5.3, 6, None, True), (5.6, -1.2, 2, 0, True), (6.6, -2.9, 5, None, True), (6.9, 5.7, 7, None, True),
+        (7.8, 4.0, 10, 3, True), (8.2, -4.7, 9, None, True), (8.8, -6.9, 8, None, False), (9.4, .05, 12, None, True), (10.6, -2.2, 13, 1, True), (11.6, 5.4, 16, None, True), (12.4, -3.9, 11, 2, True), (13.6, -.9, 15, None, True),
+        (16.0, -2.6, 17, None, True), (17.4, 3.9, 18, None, True), (18.6, -4.6, 19, 3, True), (20.2, -1.3, 20, None, True), (21.6, 5.5, 21, None, True), (23.2, -3.2, 22, None, True), (24.8, -.2, 23, 0, True)]
 RIDE = RIDE[:int(os.environ.get('ONLY', len(RIDE)))]
 def ways(i):
     g = np.random.RandomState(300 + i); return dict(period=g.uniform(.465, .53), phase=g.rand(), lead='LR'[g.randint(2)], horse=dict(nod=g.uniform(.75, 1.35), high=g.uniform(-6, 7), late=g.uniform(-.05, .06), rock=g.uniform(.85, 1.15), side=g.uniform(.8, 1.4), rise=g.uniform(.85, 1.15)), man=dict(lean=g.uniform(-6, 9), twist=g.uniform(-11, 11), rise=g.uniform(.7, 1.4), late=g.uniform(-.06, .08), fore=g.uniform(-.25, .38), side=g.uniform(.04, .22)))
 def first(i): return max(0, int((TJ + RIDE[i][0] / V0 - 3.6) * FPS))      # before that he is nothing but white
+
+
+def sabre(T, where):
+    """A curved sword in its scabbard, whole from pommel to tip: grip, guard, throat, leather, a brass shoe at the end."""
+    from opening_army import tube
+    t = np.linspace(0, 1, 18); L = np.stack([-.78 * t, 0 * t, -.02 - .05 * t - .19 * t * t], 1); r_ = .029 * (1 - .32 * t); P, F = tube(L, r_, 12); P[:, 1] *= .42; T.add('scabbard', P, F, 'leather', '#3b1a14', where)
+    P, F = tube(L[:3] + [0, 0, 0], r_[:3] * 1.14, 12); P[:, 1] *= .50; T.add('throat', P, F, 'brass', '#9a7534', where); P, F = tube(L[-4:], r_[-4:] * 1.16, 12); P[:, 1] *= .52; T.add('shoe', P, F, 'brass', '#9a7534', where)
+    T.add('guard', *tube([(-.004, 0, -.095), (.010, 0, -.078), (.016, 0, -.02), (.012, 0, .040), (-.002, 0, .056)], [.007, .009, .015, .009, .007], 9), 'brass', '#9a7534', where); T.add('hilt', *tube([(-.01, 0, -.021), (.03, 0, -.018), (.07, 0, -.010), (.11, 0, .002), (.125, 0, .006), (.130, 0, .007), (.142, 0, .010), (.150, 0, .012)], [.017, .012, .016, .012, .014, .032, .030, .006], 11), 'brass', '#9a7534', where)
 
 
 def rider(i, kept=None):
@@ -67,6 +80,7 @@ def rider(i, kept=None):
     if i == 0:
         T = .50; w = dict(period=T, lead='L', horse=dict(nod=.8, high=3, rock=.9, rise=.9), man=dict(lean=9, twist=5, rise=.8, fore=.34, side=.16)); t_up = TJ - HALF / V0 + .055 * 2 * HALF / V0; t0 = t_up - .40 * T; HO.Canter = Leap; gr = lambda a, b: land(a, b) + arc(a)
     else: t0 = -w['phase'] * w['period']; gr = land
+    OA.sword = sabre
     try: r = OA.Rider(sd, x + V0 * t0, y, w['period'], V0 * w['period'], t0=t0, cache=CAST, n=N + 2, wind=OC.Wind((-.4, .9, 0), .3, 40 + i), flag=None if f is None else LA.FLAGS[f][0] - .5, lance=lance, kept=kept, ground=gr, lead=w['lead'], horse=w['horse'], man=w['man'], dress=(i % 8, .0065 if i < 3 else .011))
     finally: HO.Canter = real
     return r
@@ -188,21 +202,21 @@ def gaits():
 
 def eye(t):
     """The lens lies in the grass; it looks up as the horse goes over it and shakes with every hoof."""
-    up = 9. + 35 * float(smooth((t - (TJ - .68)) / .50)) * (1 - float(smooth((t - (TJ - .02)) / .62))) - 2.5 * float(smooth((t - TJ - .5) / 1.5)); q = .006 + .030 * min(shake(t), 1.2); g = lambda k, f: q * (math.sin(f * t + k) + .6 * math.sin(1.7 * f * t + 2.1 * k)); a = R(up) + g(1, 47) * .5; b = g(2, 39) * .5 + .012 * math.sin(.7 * t); at = EYE_ + V3(0, g(3, 43) * .25, abs(g(4, 53)) * .35); return look(at, at + V3(-math.cos(a) * math.cos(b), math.sin(b), math.sin(a)), roll=1.2 * math.sin(.9 * t) + g(5, 41) * 25)
+    hold = float(smooth((t - (TJ - .80)) / .48)) * (1 - float(smooth((t - (TJ - .08)) / .95))); up = 10. + 24 * hold - 2.5 * float(smooth((t - TJ - .5) / 1.5)); q = .006 + .030 * min(shake(t), 1.2); g = lambda k, f: q * (math.sin(f * t + k) + .6 * math.sin(1.7 * f * t + 2.1 * k)); a = R(up) + g(1, 47) * .5; b = R(-12. - 25 * hold + 5 * float(smooth((t - TJ) / 1.5))) + g(2, 39) * .5 + .012 * math.sin(.7 * t); at = EYE_ + V3(0, g(3, 43) * .25, abs(g(4, 53)) * .35); return look(at, at + V3(-math.cos(a) * math.cos(b), math.sin(b), math.sin(a)), roll=1.2 * math.sin(.9 * t) + g(5, 41) * 25)
 
 
 def draw_mist(frames, d):
     import bpy, tempfile, opening_land as LA, opening_dress as OD
     tmp = tempfile.mkdtemp(); st = Stable(d, int(os.environ.get('HELP', 6))); s, cam = scene(sun=SUN5, exposure=float(os.environ.get('EXPOSURE', -1.75)), clouds=.0, power=float(os.environ.get('POWER', 80.))); card(s); c_ = s.cycles; c_.max_bounces, c_.diffuse_bounces, c_.transparent_max_bounces, c_.volume_bounces = 5, 2, 12, int(os.environ.get('VB', 1)); c_.adaptive_threshold = .03
     for a, v in (('volume_biased', True), ('volume_step_rate', 2.5), ('volume_max_steps', 128)): hasattr(c_, a) and setattr(c_, a, v)
-    s.view_settings.white_balance_temperature = float(os.environ.get('WARM', 8200)); s.render.motion_blur_shutter = float(os.environ.get('SHUT', .34)); s.view_settings.look = 'AgX - Very High Contrast'; next(n for n in s.world.node_tree.nodes if n.type == 'BACKGROUND').inputs[1].default_value = .11; bpy.data.objects['sun'].data.color = (1., .74, .42); cam.data.lens = 22; cam.data.clip_start = .02; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 3.2; M = OD.stuffs(LA.stuffs()); T = {i: LA.Troupe(r, M, 'rider%d' % i) for i, r in st.R.items()}; fl = []; uv = None
+    s.view_settings.white_balance_temperature = float(os.environ.get('WARM', 8200)); s.render.motion_blur_shutter = float(os.environ.get('SHUT', .34)); s.view_settings.look = 'AgX - Very High Contrast'; next(n for n in s.world.node_tree.nodes if n.type == 'BACKGROUND').inputs[1].default_value = .11; bpy.data.objects['sun'].data.color = (1., .74, .42); cam.data.lens = float(os.environ.get('LENS', 26)); cam.data.clip_start = .02; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.5; M = OD.stuffs(LA.stuffs()); T = {i: LA.Troupe(r, M, 'rider%d' % i) for i, r in st.R.items()}; fl = []; uv = None
     for i, r in st.R.items():
         f = RIDE[i][3]
         if f is not None: q = np.load(os.path.join(d, 'flag%d.npz' % i))['h'].astype(float); q = Between(q); uv = flag_of(i).uv if uv is None else uv; m = Mover(flat_mesh('riderflag', q[0], OC.grid_faces(33, 21), LA.flag_plain('riderflag%d' % i, LA.FLAGS[f][3], '#b98a3a'), dict(at=np.c_[uv, 0 * uv[:, :1]]))); fl.append((i, r, m, q)); T[i].ob.append(m.o)
     F = lone(); F.rec = np.load(os.path.join(d, 'lone0.npz'))['h'].astype(float); art = os.path.join(CAST, 'sunflag.png'); os.path.exists(art) or sun_flag(art, (2.7, 1.7)); B = Banner(F, art); ground(-34, 6, -14, 14, .06, far=True); g = np.random.RandomState(6); spots = []
     while len(spots) < 9000:
         x, y = 3 - 30 * g.rand() ** 1.6, g.uniform(-13, 13); r_ = math.hypot(x - EYE_[0], y - EYE_[1]); p = speck(np.array([[x, y, 3.]]), .55)[0]
-        if p > .34 + .10 * math.exp(-(y / 1.2) ** 2) and r_ > .42 and not (r_ < 2.4 and abs(y - EYE_[1]) < .30 * abs(x) and x < 0 and g.rand() < .75): spots.append((x, y, g.uniform(.6, 1.25) * (1. if r_ > 1.5 else .7)))
+        if p > .34 + .10 * math.exp(-(y / 1.2) ** 2) and r_ > .42 and not (r_ < 2.8 and -.95 * abs(x) < y - EYE_[1] < .30 * abs(x) and x < 0 and g.rand() < .75): spots.append((x, y, g.uniform(.6, 1.25) * (1. if r_ > 1.5 else .7)))
     gr = Grass(spots, Tremble(), tall=.36, blades=60); stones(420, -20, 2, -9, 9); falls = []
     for q in gaits():
         for leg, u in q.land.items():
@@ -218,7 +232,7 @@ def draw_mist(frames, d):
             for o in T[i].ob: o.hide_render = i not in who
         [T[i].to(k) for i in who]; [m.to(q[e] + r.tip(k) - [0, 0, r.pole], q[en] + r.tip(k + 1) - [0, 0, r.pole]) for i, r, m, q in fl if i in who]; wave(B, e, en); gr.to(t); cl.to(t, tn); t1 = time.time()
         if vec: vec.inputs[1].default_value = (-.35 * t, .55 * t, -.1 * t)
-        rail(cam, (eye(t), eye(tn))); near = max(1.7, min([-X[i] - .9 for i in who if -X[i] > 1.2] or [7.])); cam.data.dof.focus_distance = float(np.clip(near, 1.7, 9.)) if t > .5 else 8.4; s.frame_set(1); c_.seed = k; s.render.filepath = p + '.part.png'; shoot(p); print('picture', k, 'helpers', round(ta - t0, 1), 'meshes', round(t1 - ta, 1), 's, all', round(time.time() - t0, 1), 's', flush=True)
+        rail(cam, (eye(t), eye(tn))); near = max(1.9, min([math.hypot(X[i] + .6, RIDE[i][1] - EYE_[1]) for i in who if -X[i] > .8] or [7.])); cam.data.dof.focus_distance = float(np.clip(near, 1.9, 9.)) if t > .5 else 8.4; s.frame_set(1); c_.seed = k; s.render.filepath = p + '.part.png'; shoot(p); print('picture', k, 'helpers', round(ta - t0, 1), 'meshes', round(t1 - ta, 1), 's, all', round(time.time() - t0, 1), 's', flush=True)
     st.close()
 
 
@@ -228,7 +242,7 @@ def Grove2(LA):
 
 
 if __name__ == '__main__':
-    d = os.path.join(OUT, 'mist_move'); os.makedirs(d, exist_ok=True); os.makedirs(CAST, exist_ok=True)
+    d = os.path.join(OUT, 'mist_ride'); os.makedirs(d, exist_ok=True); os.makedirs(CAST, exist_ok=True)
     if ARG[0] == 'move':
         import multiprocessing as mp
         HO.shape(.010, CAST); J = [('hair', i, d) for i in range(len(RIDE))] + [('flag', i, d) for i, r in enumerate(RIDE) if r[3] is not None] + [('lone', 0, d)]
