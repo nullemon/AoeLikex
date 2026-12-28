@@ -1,4 +1,50 @@
-NOT GOOD yet, but twice as fast as before: on the Intel graphics three of the four places stay under 50 pictures a second (46, 31, 30). For two of them the cause is found, and one line mends them (78 to 91).
+NOT GOOD yet: on the Intel graphics the hall (46), one screen north (32) and the river (29) stay under 50 pictures a second in Version 86 too. The cause of the two at the river is found, and one line mends them (109). Empty black land is good now (237). The long stop at Continue did not come back in three tries.
+
+# Version 86 (`dfcfcbaf`), 28 December 2026, 11:20 to about 12:20
+
+Measured as below for Version 85, same match, clear weather, no page error. Every number is one run of 4 seconds, `ready` true in all plain Intel runs, false with `draw=old` and on NVIDIA.
+
+| Intel Arc Graphics | 1600 x 900, plain | `draw=old` | **with the one line of part 2** | 1920 x 1080, plain | `draw=old` | **with the one line** |
+|---|---|---|---|---|---|---|
+| hall, start | **47 46** | 23 21 | 45 | **46 49** | 22 21 | 48 |
+| one screen north, start | **31 32** | 15 16 | 109 | **27 26** | 16 16 | 90 |
+| river, start | **28 30** | 14 15 | 109 | **27 28** | 16 14 | 70 |
+| one screen south, start | 132 130 | 90 92 | 131 | 125 130 | 137 137 | 128 |
+| hall, in | 102 103 | 141 143 | 105 | 67 66 | 101 99 | 64 |
+| north, in | 117 123 | 129 130 | 121 | 84 79 | 103 88 | 89 |
+| river, in | 114 123 | 122 129 | 126 | 81 85 | 110 112 | 88 |
+| south, in | 114 119 | 178 176 | 119 | 109 114 | 177 185 | 110 |
+
+NVIDIA RTX 4060 Laptop, plain and `draw=old`: 1600 x 900 hall 98 and 100, north 179 and 185, zoomed in 149 and 160, 201 and 209; 1920 x 1080 hall 84 and 85, north 159 and 161, zoomed in 127 and 127, 184 and 183.
+
+**Black land nobody has seen** (Intel, 1600 x 900, no bank in sight as far as I could tell), pictures a second, and in brackets how far `app.renderer.painted` had grown since the jump:
+
+| after the jump | 5 seconds | 20 seconds | 60 seconds |
+|---|---|---|---|
+| Version 85 | 176 179 (524 510) | 237 238 (762 765) | 236 233 (762 765) |
+| Version 86 | 237 239 237 (238 235 240) | 237 239 238 (361 359 363) | 224 229 233 (659 658 661) |
+
+So the slower painting helps, but it was not the main cause of row 2 in `hand82.md` (32 to 40 there). Black land with a river under it is still slow: that is the foam, part 2 below. That row 2 was a place with a river under it I conclude, I have not gone back to it.
+
+**First look at the rival's new town**, three tries: longest 110, 118 and 114 ms, again the first picture after the jump (longest task 98, 111 and 104 ms: `drawTerrain` → `groundWork`).
+
+**Continue.** The match that stood still for 10 seconds is gone with its browser. Rebuilt three times: a match opened, a tour over the whole land, "Save and leave", then Continue 2 seconds after the menu had come, with a trace of all processes. The pressing was done by script, not by mouse.
+
+| | tour | graphics process before leaving | longest stops after Continue |
+|---|---|---|---|
+| Version 86, Ganges, 17:20 | 1 minute | 2.1 GB | 0.66 and 0.63 s |
+| Version 82, Ganges, 20:50, Kila Age | 3 minutes | 2.3 GB | 0.65 and 0.37 s |
+| Version 86, the same | 9 minutes | 2.7 GB | 0.63 and 0.45 s |
+
+**The stop of 10 seconds did not come back, so I cannot name its functions.** In the hand play the graphics process held 4.6 GB, which I did not reach. What the main thread does in an ordinary Continue (first two runs read):
+
+- first stop, 0.65 s: `start` → `thaw` (js/save.js) → `Game` → `GameMap` → `generate` → `lay` (js/regions.js), about 0.35 s, and `setGroundImages` (js/ground.js), about 0.26 s
+- second stop, 0.35 to 0.62 s: the first `draw`, in it `wear` → `wearGround` → `groundFields` (js/ground.js)
+- after that some seconds of 120 ms each: `lay` (js/render.js) → `groundWork` → `fill` (js/groundfill.js), the ground being painted behind the loading picture
+- before the press the main thread is busy with `matte` in js/startview.js (the moving picture of the menu), about 0.4 of every second; it goes on until the match stands
+- the graphics process: no single task over 43 ms in the 6 seconds after the press (first run)
+
+# Version 85, measured before it
 
 Version 85 (`f59dde19`), 28 December 2026, 10:47 to about 11:20. Chrome without a window, silent, on mains, a fresh page for every run, plain and `?draw=old` in turn. No page error in any run.
 
