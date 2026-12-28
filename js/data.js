@@ -1554,7 +1554,7 @@ export const BUILDINGS = {
   },
   // Stands in the middle of the land from the start (js/trade.js); nobody builds, owns or harms it. History: docs/buildings/sarai.md
   sarai: {
-    name: 'Rest House', age: 1, openly: true, rest: true, passive: true, size: 3, hp: 1000, cost: {}, time: 1, los: 0, armor: 0,
+    name: 'Rest House', age: 1, openly: true, inn: true, passive: true, size: 3, hp: 1000, cost: {}, time: 1, los: 0, armor: 0,
     brief: 'Keep soldiers here alone: 30 gold a minute.',
     desc: 'A house for travellers on the old road. It belongs to nobody and nobody harms it. Whoever alone keeps soldiers beside it gets 30 gold a minute. Caravans can trade here.',
   },

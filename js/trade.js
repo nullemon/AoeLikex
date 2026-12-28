@@ -9,7 +9,7 @@
 import { UNITS, BUILDINGS } from './data.js';
 
 export const LEAST = 12, HOLD = { near: 6.5, gold: 5, every: 10 }; // so many steps apart at least; the ground round a rest house that counts, and what it brings: 30 gold a minute
-export const isMart = (g, owner, b) => b && !b.dead && b.kind === 'building' && b.built && (b.def.rest || (b.def.trades && !g.foe(owner, b.owner)));
+export const isMart = (g, owner, b) => b && !b.dead && b.kind === 'building' && b.built && (b.def.inn || (b.def.trades && !g.foe(owner, b.owner)));
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), own = (g, u, id) => { const b = g.byId.get(id); return b && !b.dead && b.def.trades && b.owner === u.owner ? b : null; };
 export const worth = (a, b) => { const d = far(a, b); return Math.round(d * 0.5 * (1 + d / 150)); }; // gold for one whole journey
 const fighter = (v) => v.def.atk > 0 && v.def.cls !== 'villager' && !v.def.walls && !v.def.boat;
@@ -67,7 +67,7 @@ export function step(g, dt) {
       let by = null, n = 0; const idle = [];
       g.forUnitsNear(u.x, u.y, 6, (v) => { if (by || v.dead || v.fled || v.housed || !g.foe(v.owner, u.owner) || v.owner < 0 || !fighter(v)) return; const d = Math.hypot(v.x - u.x, v.y - u.y); if (d < 1.7) by = v; else if (d < 6) { if (v.order && v.order.t === 'rob') n++; else if ((!v.order || v.order.t === 'amove') && !v.firm) idle.push(v); } });
       if (by) strip(g, u, by); else for (const v of idle.slice(0, Math.max(0, 2 - n))) { v.order = { t: 'rob', id: u.id, x: v.x, y: v.y, resume: v.order || undefined, auto: 1 }; v.path = null; }
-    } else if (u.def.rest) {
+    } else if (u.def.inn) {
       const near = new Set(); g.forUnitsNear(u.x, u.y, HOLD.near + 1, (v) => { if (!v.dead && !v.fled && !v.housed && v.owner >= 0 && fighter(v) && Math.hypot(v.x - u.x, v.y - u.y) <= HOLD.near) near.add(v.owner); });
       const all = [...near], one = all.length && all.every((o) => !g.foe(o, all[0])) ? (all.includes(u.keeper) ? u.keeper : all[0]) : -1;
       if (one !== (u.keeper ?? -1)) { const was = u.keeper ?? -1; u.keeper = one; u.kept = 0; if (one === 0 && !(g.time < (u.said || 0))) { u.said = g.time + 60; g.events.push({ type: 'say', text: `Your men hold the rest house. It brings ${HOLD.gold * 60 / HOLD.every} gold a minute as long as they alone stand beside it.`, bad: false }); } else if (was === 0 && !(g.time < (u.lostT || 0))) { u.lostT = g.time + 60; g.events.push({ type: 'say', text: one > 0 ? `Soldiers of ${g.players[one].realm} hold the rest house now.` : 'You no longer hold the rest house.', bad: true, x: u.x, y: u.y }); } }
@@ -88,7 +88,7 @@ export function merchants(ai, blds, units, keep, p, busy) {
 export function pickets(ai, army, busy) {
   const g = ai.g, lvl = MANY[g.difficulty] ? g.difficulty : 'standard', n = POST[lvl], s = g.map.starts[ai.owner]; ai.posts = new Set([...(ai.posts || [])].filter((id) => g.byId.has(id)));
   if (!n || ai.final || busy) { ai.posts.clear(); return; }
-  const inn = g.active.filter((b) => b.def.rest).sort((a, b) => far(a, s) - far(b, s))[0]; if (!inn) return;
+  const inn = g.active.filter((b) => b.def.inn).sort((a, b) => far(a, s) - far(b, s))[0]; if (!inn) return;
   if (ai.posts.size < (ai.sentOut || 0) * 0.6) { ai.sentOut = 0; ai.postT = g.time + 300; for (const id of ai.posts) { const u = g.byId.get(id); if (u) g.cmdMove([u], s.x, s.y, true); } ai.posts.clear(); } // driven off: not again for five minutes
   if (!ai.posts.size && g.time > FROM[lvl] && g.time > (ai.postT || 0) && army.length >= n + 8) { const men = army.filter((u) => !ai.attackers.has(u.id) && !ai.raiders.has(u.id) && !u.def.walls && u.def.cls !== 'gun' && u.def.cls !== 'elephant' && !u.order).sort((a, b) => far(a, inn) - far(b, inn)).slice(0, n); if (men.length === n) { for (const u of men) ai.posts.add(u.id); ai.sentOut = n; } }
   const away = [...ai.posts].map((id) => g.byId.get(id)).filter((u) => u && !u.order && far(u, inn) > 5); if (away.length) g.cmdMove(away, inn.x + Math.sign(s.x - inn.x) * 2.8, inn.y + Math.sign(s.y - inn.y) * 2.8, true);

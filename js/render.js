@@ -1107,11 +1107,11 @@ export class Renderer {
       if (e.kind !== 'node' || !goods[e.type] || !p.explored[Math.floor(e.y) * N + Math.floor(e.x)]) continue;
       const [x, y] = at(e); ctx.fillStyle = goods[e.type]; ctx.fillRect(x - u * 0.6, y - u * 0.6, u * 1.2, u * 1.2);
     }
-    const seen = game.ents.filter((e) => (e.owner >= 0 || e.def.rest) && !e.dead && !e.housed && (e.kind === 'unit' || e.kind === 'building') && game.shown(e));
+    const seen = game.ents.filter((e) => (e.owner >= 0 || e.def.inn) && !e.dead && !e.housed && (e.kind === 'unit' || e.kind === 'building') && game.shown(e));
     for (const pass of ['building', 'unit']) for (const edge of [true, false]) for (const e of seen) { // the dark edge of all first, so that crowds stay one shape
       if (e.kind !== pass || e.def.sacred || (edge && e.def.line)) continue;
       const [x, y] = at(e), r = u * (pass === 'unit' ? e.def.hero ? 2.3 : 1.5 : e.type === 'town' ? 3.4 : e.def.line ? 0.9 : e.def.walkable ? 1.3 : 2.2) + (edge ? 0.8 : 0);
-      ctx.fillStyle = edge ? '#120c08' : view && view.selected.has(e.id) ? '#ffffff' : e.def.rest ? (e.keeper >= 0 ? PLAYERS[e.keeper].color : '#c9b48c') : e.kind === 'building' && e.fled ? '#c9b48c' : PLAYERS[e.owner].color; // a village or camp that nobody fights for is clay, no army
+      ctx.fillStyle = edge ? '#120c08' : view && view.selected.has(e.id) ? '#ffffff' : e.def.inn ? (e.keeper >= 0 ? PLAYERS[e.keeper].color : '#c9b48c') : e.kind === 'building' && e.fled ? '#c9b48c' : PLAYERS[e.owner].color; // a village or camp that nobody fights for is clay, no army
       if (pass === 'unit') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     // the circles a battle draws on the ground (its goals, how far a sound carries) are on the small map too: white, an enemy's or a bad one red

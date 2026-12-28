@@ -620,7 +620,7 @@ export class UI {
       html = `<div class="card"><div class="portrait">${d.wet ? ico('shoal') : pic(e.kind, bld ? kindOf(e) : e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? (royalTent(e) ? 'Royal Tent' : nameOf(e.type, its)) : TREE_NAMES[tree] || d.name)}</h3>`;
       const foe = e.owner > 0 && (e.kind === 'unit' || bld); // whose he is and his health share a line, so that his description has as much room as that of our own
       if (owner) html += foe ? `<div class="side"><div class="owner p${e.owner}">${owner}</div>${stat('health', `${Math.min(Math.ceil(e.hp), e.maxHp)} / ${e.maxHp}`)}</div>` : `<div class="owner p${e.owner}">${owner}</div>`;
-      if (d.rest) html += stat('extra', e.keeper === 0 ? 'Your men hold it' : e.keeper > 0 ? `Held by ${g.players[e.keeper].realm}` : 'Belongs to nobody');
+      if (d.inn) html += stat('extra', e.keeper === 0 ? 'Your men hold it' : e.keeper > 0 ? `Held by ${g.players[e.keeper].realm}` : 'Belongs to nobody');
       else if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of > 0 ? `Follows ${PLAYERS[e.of].name}` : 'Stray');
       else if (e.kind === 'node') html += stat('left', `${Math.ceil(e.amount)} ${(RES_LABEL[e.res] || e.res).toLowerCase()} left`);
       else {
@@ -644,7 +644,7 @@ export class UI {
         else if (d.pop && (e.type !== 'town' || !g.mission)) html += stat('extra', `Room for ${g.houses(e)} people`);
       }
       const shut = d.door && e.owner > 0 ? 'Break it to get in.' : ''; // an enemy's gate opens for nobody of ours
-      if (d.desc && (e.owner >= 0 || e.kind === 'beast' || d.rest)) html += `<p class="desc" title="${esc(shut || d.desc)}">${esc(shut || (e.locked ? 'Kept shut. Nobody goes in or out until you open it.' : d.brief) || d.desc)}</p>`;
+      if (d.desc && (e.owner >= 0 || e.kind === 'beast' || d.inn)) html += `<p class="desc" title="${esc(shut || d.desc)}">${esc(shut || (e.locked ? 'Kept shut. Nobody goes in or out until you open it.' : d.brief) || d.desc)}</p>`;
       html += `</div></div>`;
     }
     this.setHtml(this.el.info, html, now); this.fitNames(this.el.info);
