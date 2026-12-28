@@ -13,7 +13,7 @@ const names = (group, k) => Object.keys(group || {}).filter((n) => n === k || (n
 export function standins(man) {
   for (const [k, like] of Object.entries(LIKE.buildings)) {
     const drawn = names(man.buildings, k).length > 0; BUILDINGS[k].unseen = !drawn && !TRY;
-    if (!drawn && TRY) for (const g of ['buildings', 'falls', 'hurts', 'rises', 'grows', 'wilds']) for (const n of names(man[g], like)) if (!BUILDINGS[k].soft || !/_a\d/.test(n)) man[g][k + n.slice(like.length)] = man[g][n];
+    if (!drawn && TRY) for (const g of ['buildings', 'falls', 'hurts', 'rises', 'grows', 'wilds', 'cloths']) for (const n of names(man[g], like)) if (!BUILDINGS[k].soft || !/_a\d/.test(n)) man[g][k + n.slice(like.length)] = man[g][n];
   }
   for (const [k, like] of Object.entries(LIKE.units)) { const drawn = !!man.units[k]; UNITS[k].unseen = !drawn && !TRY; if (!drawn && TRY) man.units[k] = man.units[like]; }
   for (const k of KINDS) unseen[k] = !(man.bridges && man.bridges[k + '_x_mid'] && man.bridges[k + '_y_mid']) && !TRY; // js/bridgeview.js draws the planks from the ground of the game as long as there are none

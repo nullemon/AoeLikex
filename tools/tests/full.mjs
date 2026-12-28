@@ -1,14 +1,14 @@
 // node tools/tests/full.mjs <battle> <who,...> <level> <seed ...>: is a battle fought fully? One line for each game. BIG=1 tells the words of the battle too.
 // who: good (the practice player's best plan, quick hand), slow (one order every 6 seconds, carried out 2 seconds later), idle (no order at all), rush (everybody rides at the enemy's leader), <plan> or slow:<plan>
 // fought: enemies who took or gave a blow, of all who came. first: the named enemies and when each was first hit.
-import { Game } from '../../js/game.js'; import { summon } from '../../js/campaigns.js'; import { readdirSync } from 'fs'; import * as simple from './hand_plans.mjs';
+import { Game } from '../../js/game.js'; import { summon } from '../../js/campaigns.js'; import { readdirSync } from 'fs'; import { goes, result } from './rounds.mjs'; import * as simple from './hand_plans.mjs';
 const [id, whos, level = 'standard', ...seeds] = process.argv.slice(2), here = new URL('.', import.meta.url), books = []; for (const f of readdirSync(here)) if (f.endsWith('_play.mjs') && f !== 'levels_play.mjs') { try { const m = await import(new URL(f, here)); if (m.PLAY && m.PLAY[id]) books.push(m); } catch {} }
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), book = books[0], clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; await summon(id);
 const rush = (g, me) => { const foes = g.ents.filter((e) => e.kind === 'unit' && e.owner === 1 && !e.dead && !e.fled), head = foes.find((u) => u.def.hero) || foes[0]; if (head) g.cmdMove(me.filter((u) => !u.def.unarmed), head.x, head.y, false), g.cmdAttack(me.filter((u) => !u.def.unarmed && far(u, head) < 14), head); };
 for (const who of whos.split(',')) for (const seed of seeds) {
   const slow = who.startsWith('slow'), plan = who === 'good' ? book.GOOD[id][0] : slow ? who.split(':')[1] || (simple.GOOD[id] || book.GOOD[id])[0] : who, PLAY = slow && simple.PLAY[id] && (simple.GOOD[id] || []).includes(plan) ? simple.PLAY : book && book.PLAY;
   const g = new Game({ seed: +seed, difficulty: level, mission: id }), given = new Map(), log = [], met = new Set(), all = new Map(), queue = []; let next = slow ? 8 : 0;
-  while (!g.over && g.time < 2700) {
+  while (goes(g)) {
     g.tick(1 / 30); for (const e of g.events) if (e.type === 'say') log.push(`${clock(g.time)} ${e.text}`); g.events.length = 0;
     for (const u of g.ents) if (u.kind === 'unit' && u.owner === 1 && !all.has(u.id)) all.set(u.id, { u, hp: u.hp, t: g.time }); if (Math.round(g.time * 30) % 6 === 0) for (const [k, q] of all) if (!met.has(k) && (q.u.lastHit || q.u.hp < q.hp - 0.01 || q.u.dead || (q.u.cool || q.u.cd || 0) > 0 && q.u.order && q.u.order.t === 'attack')) { met.add(k); q.met = g.time; }
     while (queue.length && queue[0].t <= g.time) queue.shift().f();
@@ -24,5 +24,5 @@ for (const who of whos.split(',')) for (const seed of seeds) {
     queue.push({ t: g.time + 2, f: () => { const us = pick.us.filter((u) => !u.dead && !u.fled); if (us.length) pick.at && !pick.at.dead && us.length === 1 ? g.cmdAttack(us, pick.at) : g.cmdMove(us, pick.x, pick.y, pick.f); } });
   }
   const heads = [...all.values()].filter((q) => q.u.def.hero).map((q) => `${q.u.type} ${q.met ? clock(q.met) : 'NOT HIT'}`), left = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead).length, waves = {}; for (const [k, q] of all) { const w = waves[Math.round(q.t)] ||= [0, 0]; w[1]++; if (met.has(k)) w[0]++; }
-  console.log(`${id} ${level} ${who} ${seed} -> ${g.over || 'NO END'} ${g.task.end || ''} ${clock(g.time)}${g.task.village ? ` (battle ${clock(g.time - (g.task.village.t0 ?? g.time))})` : ""} own left ${left}, fell ${g.stats[0].lost}/${g.stats[1].lost}, fought ${met.size}/${all.size} | ${heads.join(', ')}${process.env.BIG ? ' | ' + Object.entries(waves).map(([t, [a, b]]) => `${clock(+t)}: ${a}/${b}`).join(' ') : ''}`); if (process.env.BIG) console.log('   ' + log.join('\n   '));
+  console.log(`${id} ${level} ${who} ${seed} -> ${result(g)} ${clock(g.time)}${g.task.village ? ` (battle ${clock(g.time - (g.task.village.t0 ?? g.time))})` : ""} own left ${left}, fell ${g.stats[0].lost}/${g.stats[1].lost}, fought ${met.size}/${all.size} | ${heads.join(', ')}${process.env.BIG ? ' | ' + Object.entries(waves).map(([t, [a, b]]) => `${clock(+t)}: ${a}/${b}`).join(' ') : ''}`); if (process.env.BIG) console.log('   ' + log.join('\n   '));
 }

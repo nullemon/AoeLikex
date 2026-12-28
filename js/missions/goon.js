@@ -204,14 +204,14 @@ export const goals = (g) => {
   const S = g.task.village.free, all = [S.all ? `Break the main house of every camp: ${S.fell} of ${S.all}` : `Drive off all of the enemy: ${fighters(g).length} left`];
   if (S.second) all.push(`Their ${NTH[S.army + 1]} army comes in ${clock(S.second - g.time)}`);
   for (const C of S.camps) if (!C.fell) { const b = g.byId.get(C.hall); if (b && weakens(g)) all.push(lineOf(g, notes(g, C), g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && e.type !== 'villager').length)); else if (b) all.push(`${big(C.name)}: main house ${Math.ceil(b.hp / b.maxHp * 100)}%, ${g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && e.type !== 'villager').length} men`); }
-  all.push(names(g).length ? `Lost only when the Royal Hall has fallen and ${join(names(g))} is badly wounded` : 'Lost only when the main house falls and nobody is left'); return all;
+  all.push(names(g).length ? `Lost only when ${roof(g)} has fallen and ${join(names(g))} is badly wounded` : 'Lost only when the main house falls and nobody is left'); return all;
 };
 export const dangers = (g) => lords(g).map((l) => alive(l.name, here(g, l)) || (l.down ? { text: `${l.name} lies wounded in ${roof(g)}: back in ${clock(Math.max(0, l.down + (LIES[g.difficulty] || LIES.standard) - g.time))}`, bad: true } : null)).filter(Boolean);
 export const due = (g) => { const S = g.task.village.free; return S.second && S.fell === S.all ? { text: 'Their next army', left: Math.max(0, S.second - g.time) } : { text: 'Their next attack', left: Math.max(0, S.next - g.time) }; };
 export const last = (g) => {
-  const S = g.task.village.free; if (g.over === 'victory') return [S.won && S.title && !/wounded|fallen/.test(S.title) ? S.title : 'The war is won', S.won ? 'First the battle was won, and then the camps of the enemy fell, one after the other. He left the country.' : 'After a setback nobody gave up. The army stood again and broke the camps of the enemy, one after the other.'];
+  const S = g.task.village.free, tent = g.mission.village?.hall === 'camp' && !S?.had; if (g.over === 'victory') return [S.won && S.title && !/wounded|fallen/.test(S.title) ? S.title : 'The war is won', S.won ? 'First the battle was won, and then the camps of the enemy fell, one after the other. He left the country.' : 'After a setback nobody gave up. The army stood again and broke the camps of the enemy, one after the other.'];
   const l = lords(g).find((q) => q.out || !here(g, q));
-  return g.task.end !== 'nobody' && l ? [`The Royal Hall has fallen, and ${l.name} is badly wounded`, 'Without a home and without a leader the army did not fight on.'] : ['The main house has fallen', 'Nobody was left who could have built it again.'];
+  return g.task.end !== 'nobody' && l ? [`${tent ? 'The camp' : 'The Royal Hall'} has fallen, and ${l.name} is badly wounded`, 'Without a home and without a leader the army did not fight on.'] : ['The main house has fallen', 'Nobody was left who could have built it again.'];
 };
 export const advice = (g) => (g.task.end === 'nobody' ? 'always leave ten soldiers and an Archer Tower beside the Royal Hall, and send two villagers to safety in time. Two are enough to begin again.'
   : `keep ${names(g)[0] || 'the leader'} beside the Royal Hall or inside it, and guard the hall itself with ten soldiers and an Archer Tower. While one of the two stands, nothing is lost.`);

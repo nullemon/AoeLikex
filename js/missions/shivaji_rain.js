@@ -301,7 +301,7 @@ export const chakan = {
     const T = g.task, F = mine(g, 0, 'firangoji')[0], us = soldiers(g, 0).length, least = Math.ceil(T.n / 4), out = [{ text: `Hold Chakan: day ${Math.min(53, 1 + Math.floor(g.time / END * 53))} of 53`, bar: Math.min(1, g.time / END) }];
     if (T.blown) out.push('The tower is gone: hold the gap'); else if (T.told && T.dig > 0) out.push({ text: T.meet > 1 ? 'Your men are digging against them' : 'They are digging towards the north-eastern tower', bar: T.meet > 1 ? T.meet / 20 : T.dig, bad: T.meet <= 1 });
     if (T.inner) out.push(T.inner === 'up' ? 'The second wall stands' : { text: 'Building the second wall', bar: (T.work || 0) / 16 });
-    out.push(wet(g) > 0.5 ? 'Rain: no gun fires' : 'Dry weather: the guns fire', `Your men: ${us}. With fewer than ${least} you lose the fort`, { text: `Keep Firangoji Narsala safe${health(F)}`, bar: F ? F.hp / F.maxHp : 0 }); return out;
+    out.push(wet(g) > 0.5 ? 'Rain: no gun fires' : 'Dry weather: the guns fire', `Your men: ${us}. With fewer than ${least} the fort is given up`, { text: `Keep Firangoji Narsala safe${health(F)}`, bar: F ? F.hp / F.maxHp : 0 }); return out;
   },
   risks: (g) => { const T = g.task; return [T.lost > 0 && { text: `They hold the fort ${Math.floor(T.lost)} of 15`, bad: true, more: true }, alive('Firangoji Narsala', mine(g, 0, 'firangoji')[0]), atLeast(soldiers(g, 0).length, Math.ceil(T.n / 4))]; },
 
