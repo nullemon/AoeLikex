@@ -63,7 +63,7 @@ RULES.narrai = (T, has) => has(/shows herself/) && 'Draw the riders into the gor
 RULES.purandar = (T, has) => (has(/^Soldiers on the/) ? 'Let the stones go when the bend is full' : T.wave && !T.beaten && T.heaps.some(Boolean) && 'Hold the bends against the attack');
 
 export function firstLine(g, lines) {
-  const rule = g.mission && RULES[g.mission.id]; if (!rule || g.over || (g.task.village && g.task.village.t0 === null)) return lines;
+  const rule = g.mission && RULES[g.mission.id]; if (!rule || g.over || (g.task.village && (g.task.village.t0 === null || g.task.village.free))) return lines; // in the war for the camps the battle's own command is over
   const say = rule(g.task, (re) => lines.find((l) => re.test(words(l))), g, lines); if (!say || say === lines[0]) return lines;
   return [say, ...lines.filter((l) => l !== say)];
 }
