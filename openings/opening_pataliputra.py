@@ -1,10 +1,10 @@
-"""Opening 6, "The city gate": two timber leaves with iron spikes open, and behind them lies a great city of about 300 BCE.
+"""Opening 6, "The city gate": a royal gate in a wall of stone opens, and behind it lies a great city of about 300 BCE.
 
 Sources: Megasthenes (in Arrian and Strabo) on Pataliputra: a wall of timber with loopholes, 570 towers, 64 gates; the beams dug up at
 Bulandi Bagh; the city gates, galleries, railings, vaulted roofs with horseshoe gables and pots on the ridge as the reliefs of Bharhut
 and Sanchi show towns (only their houses and gates, nothing sacred). Ours: this gate, this street, the colours, the hall at the end.
 
-    python opening_pataliputra.py draw <out> 0-155        W, SAMPLES, NAME, GPU, LEAN (words: people, bulls, far, air, flags)
+    python opening_pataliputra.py draw <out> 0-155        W, SAMPLES, NAME, GPU, LEAN (words: far, air, flags), PEOPLE=1 (the later version with people)
 """
 import os, sys, math, time
 ARG = sys.argv[1:]
@@ -16,10 +16,11 @@ import numpy as np
 import opening_film as OF, opening_land as LA, opening_army as OA, opening_cloth as OC
 from opening_film import *
 from opening_people import Man, lin3
+import gate6 as G6
 V3 = lambda x, y, z: np.array((x, y, z), float); R = math.radians
 FPS, N = 24, 156
 SUN6 = (20., 16.)
-WIDE, TALL, DEEP = 3.3, 8.2, 5.4          # half the way through the gate, its height, the depth of the gate house
+WIDE, TALL, DEEP = G6.WIDE, G6.TALL, G6.DEEP          # half the way through the gate, its height, its depth
 LEAN = os.environ.get('LEAN', '')
 TIMBER, WALLS, ROOFS = ('#5d3f28', '#6b4a30', '#4d3524', '#735238', '#5a4632'), ('#c9a77c', '#b98f63', '#d3b990', '#a97b55', '#c4956c', '#dcc8a6'), ('#8a6a42', '#97764c', '#7d5c3a', '#9a5a3c', '#8c4f36', '#a1815a')
 
@@ -71,51 +72,20 @@ def materials():
     n = Mat('dark6'); n.set(Base_Color='#120c08', Roughness=1.); dark = n.m
     n = Mat('iron6'); g = n.attr('g'); a = n.noise(g, 14., 5, .65); n.set(Base_Color=n.mix(n.map(a, .42, .62), '#2a2724', '#5e3a22'), Roughness=n.map(a, .35, .65, .38, .8), Metallic=n.map(a, .45, .65, .9, .25), Normal=n.bump(a, .006)); iron = n.m
     n = Mat('awning6'); c, g = n.col('c'), n.attr('g'); n.set(Base_Color=n.v('SCALE', c, n.map(n.noise(g, 3., 4), .3, .7, .7, 1.15)), Roughness=.9); tr = n.node('BsdfTranslucent', c); q = n.N.new('ShaderNodeMixShader'); q.inputs[0].default_value = .5; n.L.new(n.b.outputs[0], q.inputs[1]); n.L.new(tr, q.inputs[2]); n.L.new(q.outputs[0], n.o.inputs[0])
-    return [timber, plaster, roof, clay, dark, iron, n.m]
+    return [timber, plaster, roof, clay, dark, iron, n.m, G6.stone(), G6.bronze(), G6.teak()]
 
 
 # ------------------------------------------------------------------ the gate
-def leaf(sy=1):
-    """One leaf, 0..WIDE along x from its hinge, looking to -y: planks, iron straps, rows of spikes."""
-    w = Works(3); g = w.g; x = 0.
-    while x < WIDE - .04: d = min(g.uniform(.26, .40), WIDE - .02 - x); w.beam((x + d / 2, 0, .06), (x + d / 2, 0, TALL - .12 + g.uniform(-.02, .02)), d - .012, .15 + g.uniform(-.02, .02), TIMBER[g.randint(5)], 0, up=(0, 1, 0)); x += d
-    for z in (.7, 2.3, 3.9, 5.5, 7.2):
-        w.beam((0, -.10, z), (WIDE - .03, -.10, z), .05, .30, '#333333', 5); w.beam((.0, .14, z), (WIDE - .1, .14, z), .16, .30, TIMBER[0], 0)
-        for q in np.linspace(.2, WIDE - .2, 8): w.post((q, -.12, z + .1), (q, -.155, z + .1), .035, .02, '#333333', 5, 7); w.post((q, -.12, z - .1), (q, -.155, z - .1), .035, .02, '#333333', 5, 7)
-    for i, z in enumerate((1.5, 3.1, 4.7, 6.35)):
-        for q in np.linspace(.32, WIDE - .32, 5): e = g.uniform(-.02, .02, 2); w.post((q, -.07, z), (q + e[0], -.50, z + e[1]), 1, 1, '#333333', 5, 10, [(0, .15), (.05, .145), (.07, .085), (.45, .055), (1., .003)])
-    p = V3(WIDE - .34, -.14, 2.95); a = np.linspace(0, 2 * math.pi, 15); w2 = [p + [.0 + .15 * math.sin(q), -.05, -.17 + .17 * math.cos(q)] for q in a]; [w.post(u, v, .022, .022, '#333333', 5, 7) for u, v in zip(w2, w2[1:])]
-    if sy < 0: w.V = [v * [-1, 1, 1] for v in w.V]; w.F = [f[:, ::-1] for f in w.F]      # the other leaf is its mirror picture
-    return w
-
-
 def gatehouse(mats):
-    w = Works(5); g = w.g; W_, D = WIDE, DEEP
-    for sy in (1, -1):          # great posts, walls of the passage, a tower on each side
-        for x in (.0, D * .5, D): w.beam((x, sy * (W_ + .36), 0), (x, sy * (W_ + .36), TALL + .9), .66, .66, TIMBER[g.randint(3)], 0, up=(0, 1, 0))
-        for k in range(22): z = .2 + k * .40; w.beam((-.0, sy * (W_ + .62), z), (D, sy * (W_ + .62), z), .20, .385, TIMBER[g.randint(5)])
-        y = W_ + .75
-        for k in range(46): r = g.uniform(.165, .215); y += r; h = TALL - 1.5 + g.uniform(-.14, .14) if y > W_ + 5.6 else TALL + 1.2; w.post((-.25 + g.uniform(-.05, .05), sy * y, -.3), (-.25 + g.uniform(-.05, .05), sy * y, h), r, r * .9, TIMBER[g.randint(5)], 0, 10, [(0, 1.02 * r), (.96, .92 * r), (1., .30 * r), (1.002, .001)]); y += r
-        for z in (2.2, 5.2): w.beam((-.56, sy * (W_ + .5), z), (-.56, sy * (W_ + 18), z), .22, .34, TIMBER[2])
-        for q in (1.7, 3.2, 4.7): w.block(-.50, -.44, sy * (W_ + q) - .10, sy * (W_ + q) + .10, 3.4, 4.3, '#120c08', 4)          # loopholes for the archers
-        c = sy * (W_ + 2.9)
-        for z0 in (TALL + 1.2, TALL + 4.4):
-            w.block(-.9, D + .4, c - 2.6, c + 2.6, z0, z0 + .22, TIMBER[1], 0); [w.beam((x, c + e * 2.4, z0), (x, c + e * 2.4, z0 + 3.0), .24, .24, TIMBER[0], 0, up=(0, 1, 0)) for x in (-.7, 1.3, 3.3, D + .2) for e in (1, 0, -1)]; w.rail((-.8, c - 2.5, z0 + .2), (-.8, c + 2.5, z0 + .2)); w.rail((-.8, c - sy * 2.5, z0 + .2), (D + .3, c - sy * 2.5, z0 + .2)); w.rail((D + .3, c - 2.5, z0 + .2), (D + .3, c + 2.5, z0 + .2)); w.block(.6, D - .8, c - 1.7, c + 1.7, z0 + .2, z0 + 3.1, WALLS[1])
-        w.vault((-.9, c, TALL + 7.6), (D + .4, c, TALL + 7.6), 2.6, 2.5, ROOFS[0])
-    for x in (-.05, .75, D): w.beam((x, -W_ - .8, TALL + .32), (x, W_ + .8, TALL + .32), .62, .72, TIMBER[0])
-    for y in np.linspace(-W_, W_, 13): w.beam((-1.0, y, TALL + .80), (D + .8, y, TALL + .80), .24, .28, TIMBER[g.randint(5)])
-    for x in np.arange(-.9, D + .8, .34): w.beam((x, -W_ - .7, TALL + 1.0), (x, W_ + .7, TALL + 1.0), .32, .10, TIMBER[g.randint(5)])
-    for x in (-.85, D + .65): w.rail((x, -W_ - .3, TALL + 1.05), (x, W_ + .3, TALL + 1.05)); [w.beam((x, y, TALL + 1.05), (x, y, TALL + 3.6), .2, .2, TIMBER[0], 0, up=(0, 1, 0)) for y in np.linspace(-W_, W_, 6)]
-    w.vault((D / 2, -W_ - .2, TALL + 3.7), (D / 2, W_ + .2, TALL + 3.7), 3.1, 2.4, ROOFS[1]); w.mesh('gatehouse', mats); out = []
-    for sy in (1, -1): o = leaf(sy).mesh('leaf', mats); out.append((sy, o))
-    return out
+    """Wall, towers and gateway of gate6.py; gives back the pieces of both leaves."""
+    w = Works(5); G6.wall(mats, w); w.mesh('gallery', mats); return [(sy, o) for sy in (1, -1) for o in G6.leaf(sy, mats, Works)]
 
 
 def turn(sy, a):
     """Where a leaf stands, opened by a degrees into the town. Its spikes look out of the town, to -x."""
     q = R(a); d = V3(math.sin(q), -sy * math.cos(q), 0); n = V3(-math.cos(q), -sy * math.sin(q), 0); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = d * sy, -n, (0, 0, 1), (.42, sy * WIDE, 0); return M
-def angle(t):          # ajar from the first picture on, already moving; the weight is felt at the start and at the stop
-    q = np.clip((t + .62) / 3.0, 0, 1); q = q * q * (3 - 2 * q); return 3.2 + 84.5 * q + .5 * math.exp(-max(t - 2.6, 0) * 4) * math.sin(14 * max(t - 2.6, 0))
+def angle(t):          # shut for the first moment, the whole sign to be seen; then the weight gives way
+    q = np.clip((t - .35) / 2.15, 0, 1); return 87. * float(q ** 1.7 * (1 + 1.7 * (1 - q)))
 
 
 # ------------------------------------------------------------------ the town
@@ -196,7 +166,7 @@ def town(mats):
 
 def earth():
     n = Mat('street'); p = n.node('NewGeometry', out=0); a, b, c = n.noise(p, .5, 5, .6), n.noise(p, 7., 5, .65), n.noise(n.v('MULTIPLY', p, (.35, 1.6, 1.)), 1., 5); n.set(Base_Color=n.mix(n.map(c, .46, .75), n.mix(n.map(a, .3, .7), '#8f6d48', '#b18d62'), '#7a5a3a'), Roughness=.95, Normal=n.bump(n.f('ADD', n.f('MULTIPLY', b, .5), n.f('MULTIPLY', c, 1.2)), .07))
-    xs = np.r_[np.arange(-40, 60, 1.), np.linspace(60, 1400, 90)]; ys = np.r_[-1200, -400, -100, np.arange(-20, 21, 1.), 100, 400, 1200]; X, Y = np.meshgrid(xs, ys, indexing='ij'); return flat_mesh('street', np.stack([X, Y, rise(X) + .02 * np.sin(1.3 * X + Y) * (abs(Y) < 20)], -1).reshape(-1, 3), OC.grid_faces(len(xs), len(ys)), n.m)
+    xs = np.r_[np.arange(-40, 60, 1.), np.linspace(60, 1400, 90)]; ys = np.r_[-1200, -400, -100, np.arange(-20, 21, 1.), 100, 400, 1200]; X, Y = np.meshgrid(xs, ys, indexing='ij'); return flat_mesh('street', np.stack([X, Y, rise(X) - .14 * ((abs(Y) < 7.2) & (X < 46.5) & (X > -20))], -1).reshape(-1, 3), OC.grid_faces(len(xs), len(ys)), n.m)
 
 
 def market(mats):
@@ -268,7 +238,7 @@ def flags(mats):
 
 # ------------------------------------------------------------------ the picture
 def eye(t):
-    q = ease(t, -.9, 7.4); x = -11.4 + 44. * q ** 1.25; z = 1.75 + 21.5 * ease(t, 2.5, 8.2) ** .85; a = V3(x, -.55 * (1 - q), z); b = V3(x + 40, .5 * (1 - q), z + 6.2 * (1 - ease(t, .5, 4.6)) - 7.5 * ease(t, 3.4, 6.8)); return look(a + by_hand(t, 71, .02), b + by_hand(t, 72, .10))
+    q = ease(t, -.9, 7.4); x = -11.4 + 44. * q ** 1.25; z = 1.75 + 21.5 * ease(t, 2.5, 8.2) ** .85; x -= 3.8 * (1 - ease(t, -.6, 2.9)); a = V3(x, -.55 * (1 - q), z); b = V3(x + 40, .5 * (1 - q), z + 6.2 * (1 - ease(t, .5, 4.6)) - 7.5 * ease(t, 3.4, 6.8)); return look(a, b)          # the owner: no camera shake, no sway
 
 
 def air():
@@ -290,20 +260,22 @@ def draw(frames):
     from mathutils import Matrix
     t0 = time.time(); s, cam = scene(sun=SUN6, exposure=float(os.environ.get('EXPOSURE', -.55)), clouds=.7, cloudseed=5., power=float(os.environ.get('POWER', 46.))); c = s.cycles; c.max_bounces, c.diffuse_bounces, c.transparent_max_bounces = 5, 3, 10
     if hasattr(c, 'volume_biased'): c.volume_biased = True
-    s.view_settings.look = 'AgX - High Contrast'; s.view_settings.white_balance_temperature = float(os.environ.get('WARM', 8000)); cam.data.lens = 24; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; s.render.motion_blur_shutter = float(os.environ.get('SHUT', .4))
+    s.view_settings.look = 'AgX - High Contrast'; s.view_settings.white_balance_temperature = float(os.environ.get('WARM', 8000)); cam.data.lens = 24; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; s.render.motion_blur_shutter = float(os.environ.get('SHUT', .2))
     import opening_mist as MI
     MI.card(s)
     l = bpy.data.lights.new('blade', 'SPOT'); blade = float(os.environ.get('BLADE', 260000)); l.color = (1., .74, .42); l.spot_size = R(62); l.spot_blend = .5; l.shadow_soft_size = .25; o = bpy.data.objects.new('blade', l); s.collection.objects.link(o); o.matrix_world = Matrix(look((26., 1.6, 11.5), (-4., -.2, 1.)).tolist()); o.visible_camera = False          # the morning sun once more, only for the gate: it cuts through the gap and the cracks into the dust
-    mats = materials(); M = LA.stuffs(); leaves = gatehouse(mats); earth(); town(mats); market(mats); print('town', round(time.time() - t0, 1), flush=True); each = []
-    if 'people' not in LEAN: each += people(M); print('people', round(time.time() - t0, 1), flush=True)
-    if 'bulls' not in LEAN: each += bulls(M); print('elephants', round(time.time() - t0, 1), flush=True)
+    def sheet(name, at_, to_, size, power, col): q = bpy.data.lights.new(name, 'AREA'); q.energy, q.color, q.size = power, col, size; o = bpy.data.objects.new(name, q); s.collection.objects.link(o); o.matrix_world = Matrix(look(at_, to_).tolist()); o.visible_camera = False; return q
+    side = float(os.environ.get('SIDE', 2800)); sheet('skyleft', (-13., 15., 13.), (0., -1.5, 4.5), 7., side, (.86, .93, 1.))          # the open sky at one side of the gate, so that the carving gets its shadows
+    mats = materials(); M = LA.stuffs(); leaves = gatehouse(mats); earth(); G6.ground(); town(mats); market(mats); print('town', round(time.time() - t0, 1), flush=True); each = []
+    if os.environ.get('PEOPLE'): each += people(M); print('people', round(time.time() - t0, 1), flush=True)
+    if os.environ.get('PEOPLE'): each += bulls(M); print('elephants', round(time.time() - t0, 1), flush=True)
     F = flags(mats) if 'flags' not in LEAN else []; print('flags', round(time.time() - t0, 1), flush=True)
     LA.haze(SUN6, far=2600., low=700., deep=14., strength=.30, clear=30.); 'air' in LEAN or air(); d = os.path.join(os.path.abspath(ARG[1]), os.environ.get('NAME', 'gate6')); os.makedirs(d, exist_ok=True)
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
         if os.path.exists(p): continue
         t1 = time.time(); t = f / FPS; l.energy = blade * (1 - ease(t, .5, 2.7)) + 1.; [e.to(f) for e in each]; [m.to(np.asarray(q.rec[f]).reshape(-1, 3), np.asarray(q.rec[f + 1]).reshape(-1, 3)) for m, q in F]; [rail(o, (turn(sy, angle(t)), turn(sy, angle(t + 1 / FPS)))) for sy, o in leaves]
-        a, b = eye(t), eye(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = max(11.4 + 14 * ease(t, .6, 2.6), 3.); s.view_settings.exposure = float(os.environ.get('EXPOSURE', -.55)) + .15 * (1 - ease(t, .5, 3.4)) + .55 * ease(t, 1.6, 2.9) * (1 - ease(t, 3.4, 5.)) - .15 * ease(t, 3.8, 6.); s.frame_set(1); c.seed = f; t2 = time.time(); s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, 'set', round(t2 - t1, 1), 'all', round(time.time() - t1, 1), 's', flush=True)
+        a, b = eye(t), eye(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = max(11.4 + 14 * ease(t, .6, 2.6), 3.); s.view_settings.exposure = float(os.environ.get('EXPOSURE', -.55)) + .15 * (1 - ease(t, .5, 3.4)) + .55 * ease(t, 1.6, 2.9) * (1 - ease(t, 3.4, 5.)) - .15 * ease(t, 3.8, 6.); s.frame_set(1); c.seed = 7; t2 = time.time(); s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, 'set', round(t2 - t1, 1), 'all', round(time.time() - t1, 1), 's', flush=True)
 
 
 if __name__ == '__main__' and ARG and ARG[0] == 'draw':
