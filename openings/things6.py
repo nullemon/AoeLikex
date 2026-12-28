@@ -1,4 +1,4 @@
-"""The things of the street for the city gate (CITY.md, HOUSES.md Part D): goods, tools, carts, oxen, pigeons, boats, trees, tracks. No people, nothing sacred, no letters.
+"""The things of the street for the city gate (CITY.md, HOUSES.md Part D): goods, tools, carts, pigeons, boats, trees, tracks. No people, nothing sacred, no letters.
 
     import things6 as T
     mats = T.materials()                                   # once for each scene
@@ -7,7 +7,7 @@
     T.Flock(18, (30, 0), mats).to(k)                       # pigeons that fly up once
     T.tracks(x, y, seed)                                   # height and darkness of ruts and prints, for a ground of your own
 
-Metres. What stands at a house has its back at y = 0 and looks to -y, its middle at x = 0, like the houses. Boats: z = 0 is the water. Carts and oxen look to +x.
+Metres. What stands at a house has its back at y = 0 and looks to -y, its middle at x = 0, like the houses. Boats: z = 0 is the water. Carts look to +x.
 
     python things6.py show <out> all|kind,kind             pictures: W, SAMPLES, GPU=0, THREADS=8, FAR=1
     python things6.py square <picture.png>                 all things on one market place
@@ -16,12 +16,12 @@ Metres. What stands at a house has its back at y = 0 and looks to -y, its middle
 What is known, and from where (looked up 28 December 2026):
 - Wells of burnt clay rings stand beside black polished ware in a trench of the Archaeological Survey at Patna (asiexbrpatna.bih.nic.in, no year given); at Delhi ring wells and drains of baked brick lie in the level of the third century BCE (Penn Museum, "The buried past of Dehli").
 - Northern Black Polished Ware is the fine ware of the Ganges plain of that age; here the bowls, dishes and small jars that shine like metal.
-- Ox carts with their oxen are on the Jetavana medallion of Bharhut (Cunningham, The Stupa of Bharhut), some 150 to 200 years younger than our city; the dates are disputed.
+- Carts of this kind are on the Jetavana medallion of Bharhut (Cunningham, The Stupa of Bharhut), some 150 to 200 years younger than our city; the dates are disputed.
 - Marigolds (Tagetes) are American and came with the Portuguese, so there are none here: the garlands are jasmine, champak, ashoka, oleander and lotus, all long at home in India.
 - For the same reason no chillies, tomatoes, maize, potatoes, pumpkins, papaya, cashew, pineapple, guava, groundnuts, sunflowers, tobacco.
 Ours, not proved: the shapes of stalls, loom, stands, scales and lamps (simple forms that need no later invention); the patterns on the cloth; the number of spokes; both boats altogether, their peacock and lotus bows, the pavilion. No boat like these is claimed for the reliefs.
 Left out on purpose: tulsi (sacred), pipal and banyan, standing temple lamps.
-The bullock is that of the village film (opening_village.py, beasts.py) in the posture of rest of moves_beasts.py.
+No cattle: the owner does not want them.
 """
 import os, sys, math
 sys.path[:0] = [p for p in (os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'blender')) if p not in sys.path]
@@ -32,7 +32,7 @@ from opening_film import Mat, lin, look, scene, R
 from opening_elephant import smin, cone, egg, speck, spline
 import opening_army as OA, opening_cloth as OC
 V3 = lambda x, y, z: np.array((x, y, z), float)
-MATS = ('wood', 'clay', 'straw', 'black', 'brass', 'iron', 'cloth', 'grain', 'leaf', 'fruit', 'bark', 'rope', 'coat', 'feather', 'water', 'earth', 'stone', 'gold', 'petal', 'dark', 'smoke', 'seed')
+MATS = ('wood', 'clay', 'straw', 'black', 'brass', 'iron', 'cloth', 'grain', 'leaf', 'fruit', 'bark', 'rope', 'feather', 'water', 'earth', 'stone', 'gold', 'petal', 'dark', 'smoke', 'seed')
 WOOD = ('#6b4e34', '#7a5a3c', '#5a4230', '#84664a', '#8f7455')
 DYES = ('#9c3324', '#c98a2e', '#2f4668', '#d9c9a4', '#7d2c3c', '#6f7a45', '#b9572b', '#e2d6ba')      # madder, turmeric, indigo, raw cotton, lac, indigo over turmeric, madder with turmeric, bleached cotton
 
@@ -141,16 +141,7 @@ def materials():
     n, c, d, g = start('dark'); n.set(Base_Color=c, Roughness=.95, Normal=n.bump(n.noise(g, 40., 5, .7), .006))
     n, c, d, g = start('smoke'); fc = n.node('LayerWeight', .35, out=1); z = n.attr('p', False); n.set(Base_Color='#d8cfc4', Roughness=1., Specular_IOR_Level=0., Alpha=n.f('MULTIPLY', n.f('MULTIPLY', n.map(fc, .1, .8, 1., 0.), z), n.map(n.noise(g, 14., 3), .35, .65, .03, .20)))
     n, c, d, g = start('seed'); n.set(Base_Color=c, Roughness=.55, Specular_IOR_Level=.35)
-    M['coat'] = None; return Stuffs(M)
-
-
-class Stuffs(list):
-    """The list of materials; the bullock's coat is only made when a bullock comes."""
-    def __init__(s, M): super().__init__(M[k] for k in MATS)
-    def __getitem__(s, i):
-        q = list.__getitem__(s, i)
-        if q is None: list.__setitem__(s, i, coat()); q = list.__getitem__(s, i)
-        return q
+    return [M[k] for k in MATS]
 
 
 # ------------------------------------------------------------------ poles, ropes, cloth
@@ -617,57 +608,6 @@ def washing(h):
 
 
 # ------------------------------------------------------------------ animals
-def village():
-    """The bullock of the village film; its module reads the command line, so that is lent to it for a moment."""
-    k = list(sys.argv); sys.argv = ['x', 'draw', '.', '0']; import opening_village as VI; sys.argv = k; return VI
-def coat():
-    import inspect
-    VI = village(); q = inspect.getsource(VI.coat_).replace("attr('rest')", "attr('g')").replace("attr('wet', False)", "attr('p', False)"); sp = dict(VI.__dict__); exec(q, sp); return sp['coat_']()
-LIE = {}
-def horn_of(G, F, poll):
-    """The horns are pieces of their own: those that reach farthest from the poll, upwards."""
-    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
-    E = np.concatenate([np.stack([f[:, i], f[:, (i + 1) % f.shape[1]]], 1) for f in F for i in range(f.shape[1])]); n = len(G); _, c = connected_components(coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), (n, n)), False); m = np.zeros(n, bool); size = np.bincount(c)
-    for k in np.flatnonzero(size < size.max()): q = c == k; m |= q & (G[q, 2].max() > poll[2] + .18)
-    return m
-def rest(v):
-    """The weight lies on the ground: the body sinks and is pressed flat where it touches."""
-    v = np.array(v, float); z = v[:, 2] - .080; k = .016; v[:, 2] = k * np.logaddexp(0, z / k) - k * .02; low = np.exp(-np.maximum(v[:, 2], 0) / .05); v[:, 1] *= 1 + .05 * low; return v
-def lying(pose, far, jaw=None):
-    """The bullock at rest on its breast, legs folded, as moves_beasts.py knows it: points, faces, colour, wet places."""
-    import bpy
-    if (pose, far, jaw) in LIE: return LIE[pose, far, jaw]
-    VI = village(); B_ = VI.beasts_(); L_ = B_.moves_beasts.L_; out = [30, -58, 66, 80, 88]; hind = dict(RL=[42, -68, 70, 74, ][:4], RR=[56, -74, 72, 78]); L0 = L_; L_ = lambda **k: L0(**{**hind, 'spread': (3, 5, 26, -20), 'roll': 7, **k}); item = (L_(FR=out, jaw=(9, 5)), L_(FL=[26, -60, 66, 78, 86], side=-58, neck=10, jaw=(-8, 9)), L_(side=34, neck=20, ears=(40, 0)), L_(FL=out, side=-24, neck=2, head=-12, ears=(20, 20)))[pose]; item = item if jaw is None else {**item, 'jaw': jaw}; stuff = Mat('none').m; b = VI.Beast('ox', VI.OX_H, lambda t: item, lambda t: (0, 0, 0), stuff); v = b.at(0); H = np.array(b.B.HU); S, B = b.S, b.B; ropes = []
-    for a, ax, r, near, th, col in (((.395, 0, .80), (.62, 0, .30), .013, None, .022, '#9c3b22'), (B.onhead(S['headlen'] * .66, -.03), H, .0075, .2, .012, '#a08a60'), (B.onhead(.02, -.06), H * .55 - np.array(B.HN) * .75, .0075, .24, .014, '#a08a60')):
-        q = VI.Rope(b, a, ax, r, stuff, col, near=near, thick=th); ropes.append((q.line(rest(v)[q.i]), r, col)); bpy.data.objects.remove(q.m.o)
-    me = b.m.o.data; o = b.m.o; o.shape_key_clear(); me.vertices.foreach_set('co', np.asarray(rest(v), np.float32).ravel()); me.update()
-    if far: o.modifiers.clear(); d = o.modifiers.new('less', 'DECIMATE'); d.ratio = min(1., 2600 / len(me.polygons))
-    else: o.modifiers[0].levels = 1
-    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); m = ev.to_mesh(); n = len(m.vertices); get = lambda a, k, f: (lambda x: (a.foreach_get(f, x), x.reshape(-1, k) if k > 1 else x)[1])(np.empty(len(a) * k, np.float32)); V = get(m.vertices, 3, 'co'); G = get(m.attributes['rest'].data, 3, 'vector'); C = get(m.attributes['c'].data, 4, 'color')[:, :3]; Wt = get(m.attributes['wet'].data, 1, 'value'); by = {}; [by.setdefault(len(p.vertices), []).append(tuple(p.vertices)) for p in m.polygons]; F = [np.array(f) for k, f in by.items() if k in (3, 4)]; ev.to_mesh_clear(); bpy.data.objects.remove(o); poll = np.array((S['poll'][0], 0, S['poll'][1])) * VI.OX_H; LIE[pose, far, jaw] = V, F, C, G, Wt, ropes, poll, horn_of(G, F, poll); return LIE[pose, far, jaw]
-HORNS = (('#9c2f22', '#d9a23a'), ('#2f4668', '#c98a2e'), ('#b9572b', '#e2d6ba'), ('#4a5a34', '#c98a2e'))
-def ox(h, seed=0, jaw=None):
-    """Calm, well fed, at rest and tied to nothing; horns painted, with tips of brass; a cotton cord with a bell. Every seed another beast: posture, side, tone, colours."""
-    V, F, C, G, Wt, ropes, poll, horn = lying(seed % 4, h.far, jaw); tone = ((.84, .82, .78), (.62, .57, .52), (.90, .84, .74), (.70, .60, .50))[seed % 4]; mir = np.array([1, -1 if seed % 2 else 1, 1.]); r = np.linalg.norm(G - poll, axis=1); u = r / max(r[horn].max(), 1e-6); c1, c2 = (lin(q) for q in HORNS[seed % 4]); band = np.exp(-((u - .42) / .035) ** 4) + np.exp(-((u - .56) / .02) ** 4) + np.exp(-((u - .30) / .02) ** 4); q = np.clip(band, 0, 1)[:, None]; C = np.where(horn[:, None], (c1 * (1 - q) + c2 * q), C * tone); tips = []
-    for e in (1, -1):
-        i = np.flatnonzero(horn & (np.sign(G[:, 1]) == e)); j = i[np.argmax(r[i])]; n = i[(r[i] > r[j] - .09) & (r[i] < r[j] - .05)]; tips.append((V[j], V[n].mean(0)))
-    V = V * mir
-    for f in F: h.add(V, f[:, ::-1] if seed % 2 else f, 'coat', C, g=G, p=Wt, vary=0.)
-    for a, b in tips: a, b = a * mir, b * mir; d = unit(a - b); h.tube([b + d * .01, b + d * .03, a + d * .004, a + d * .018], [.0185, .0175, .0085, .002], 'brass', '#b8863c', 10); h.blob(at(*(a + d * .022)), (.0095,) * 3, 'brass', '#b8863c', (9, 7))
-    for P, r_, col in ropes: P = P * mir; h.tube(np.r_[P, P[:2]], r_ * (1.8 if h.far else 1.) , 'rope', HORNS[seed % 4][0] if r_ > .01 else col, 8, False)
-    P = ropes[0][0] * mir; p = P[np.argmin(P[:, 2])]; h.far or h.lathe([(.012, .0), (.020, .004), (.034, -.012), (.040, -.050), (.046, -.085), (.050, -.092), (.040, -.086), (.030, -.05)], at(*(p + [.045, 0, .045]), tip=-28), 'brass', '#b08a3c', 24, sub=0); return h
-
-
-class Chewer:
-    """An ox at rest that chews the cud: the jaw goes down, to one side and up, a little more than once a second, with a pause now and then. to(k) for every picture; .o is the object to place. Near version only."""
-    def __init__(s, seed, mats, fps=24.):
-        from opening_film import Mover
-        s.fps, g = fps, np.random.RandomState(seed + 40); s.beat, s.ph, s.side = g.uniform(1.05, 1.3), g.rand(), (1, -1)[seed % 2]; H = [ox(Heap(seed), seed, j) for j in ((0, 0), (9, 0), (0, 9 * s.side))]; W = [np.concatenate([e[0] for e in h.L]) for h in H]
-        if len({w.shape for w in W}) > 1: raise ValueError('the three jaws have not the same points')
-        s.A, s.B, s.C = W[0], W[1] - W[0], W[2] - W[0]; s.o = H[0].mesh('chewer', mats); s.m = Mover(s.o)
-    def at(s, k): t = k / s.fps * s.beat + s.ph; u = 6.2832 * (t % 1); on = 1 - sm(8.2, 8.7, t % 10) * sm(10., 9.5, t % 10); return s.A + on * (.5 - .5 * math.cos(u)) * s.B + on * max(math.sin(u - .9), 0.) * s.C
-    def to(s, k): s.m.to(s.at(k), s.at(k + 1))
-
-
 GREY, PALE, DARK = lin('#6d7480'), lin('#a3a9b0'), lin('#23262c')
 class Pigeon:
     """A rock pigeon: slate grey, two dark bars on the wing, green and violet on the neck, red feet. stand(bow): on the ground; fly(phase): on the wing. x is forward."""
@@ -872,7 +812,7 @@ def print_ox(x, y):      # two halves of a cloven hoof, x forward; 0..1 inside
     a = np.hypot((x + .004) / .058, (np.abs(y) - .029) / .025); return sm(1.12, .80, a)
 def print_elephant(x, y): return sm(1.06, .93, np.hypot(x / .22, y / .19))
 def tracks(x, y, seed=0):
-    """Two wheel ruts of a cart, the prints of its oxen between them, an elephant that came by. x along the street, metres, x 0..; returns height (metres, added to the ground) and darkness 0..1."""
+    """Two wheel ruts of a cart, hoof prints between them, an elephant that came by. x along the street, metres, x 0..; returns height (metres, added to the ground) and darkness 0..1."""
     x, y = np.asarray(x, float), np.asarray(y, float); g = np.random.RandomState(900 + seed); z = np.zeros_like(x + y); k = z.copy(); way = lambda q, s_: .22 * np.sin(q * .33 + s_) + .08 * np.sin(q * .9 + 2 * s_); P = np.stack([x, y, 0 * x], -1); soft = speck(P, 1.3); fine = speck(P, 9.) - .5
     for s_, y0 in ((1., -.35), (3.7, .55)):
         for e in (-.80, .80): d = y - y0 - e - way(x, s_); deep = (.012 + .020 * soft) * (.25 + .85 * speck(P + 5, .8)); w = np.exp(-(d / .046) ** 6) * (.75 + .5 * speck(P + 13, 11.)); d2 = d + .02 * (speck(P + 7, 5.) - .5); z += -deep * w + .24 * deep * (np.exp(-((np.abs(d2) - .088) / .034) ** 2)) * np.clip(2.6 * speck(P + 11, 7.) - .7, 0, 1.4); k = np.maximum(k, .85 * np.clip(w, 0, 1))
@@ -899,7 +839,10 @@ def one(f, *a, **k):
     def make(h, seed): f(h, *a, **k)
     return make
 def baskets(h):
-    for i, k in enumerate(('mango', 'jujube', 'pomegranate')): filled(h, at(-.85 + i * .85, h.g.normal() * .06, .004), k, .33, .19, high=.15)
+    """Three to five baskets, every group with other fruit, sizes and places."""
+    g = h.g; kinds = list(g.permutation(['mango', 'jujube', 'pomegranate', 'lime', 'bel', 'amla', 'fig', 'greenmango', 'citron', 'areca'])); n = g.randint(3, 6); x = 0; out = []
+    for i in range(n): r = g.uniform(.22, .36); x += r + .06; out.append((x, r)); x += r + g.uniform(.02, .10)
+    for (a, r), k in zip(out, kinds): filled(h, at(a - x / 2, g.normal() * .13, .004), str(k), r, r * g.uniform(.45, .7), high=r * g.uniform(.3, .5))
 def heaps(h):
     g = h.g; x = -1.7
     for i, (k, r) in enumerate((('paddy', .52), ('turmeric', .27), ('mung', .38), ('rice', .44))):
@@ -921,19 +864,15 @@ def garlands(h): bamboo(h, (-1.1, 0, -.1), (-1.1, 0, 1.75), .03); bamboo(h, (1.1
 def awning_(h): awning(h, 3.3, 2.2)
 def pigeon(h, seed): h.join(Pigeon(seed, h.far).stand((0., 1., .5, .15)[seed % 4]))
 def pigeon_fly(h, seed): h.join(Pigeon(seed, h.far).fly((seed * .29) % 1))
-def oxen(h, seed): a, b = Heap(seed, h.far), Heap(seed + 1, h.far); ox(a, seed); ox(b, seed + 1); h.join(a, at(0, .75, 0, 6)); h.join(b, at(-.35, -.85, 0, -14)); heap_of_hay(h)
-def heap_of_hay(h):
-    g = h.g; n = 160 if h.far else 1500; p = g.normal(size=(n, 3)) * [.26, .34, 0] + [1.75, 0, 0]; r = np.hypot((p[:, 0] - 1.75) / .5, p[:, 1] / .6); p[:, 2] = .20 * np.maximum(1 - r, 0) * g.rand(n) ** .4 + .008; d = unit(g.normal(size=(n, 3)) * [1, 1, .25]); w = unit(np.cross(d, g.normal(size=(n, 3)))) * (.010 if h.far else .0032); l = g.uniform(.08, .17, (n, 1)); m = p + [0, 0, .02]; q = np.stack([p - d * l - w, p - d * l + w, m + w, m - w, p + d * l + w, p + d * l - w], 1); q[..., 2] = np.maximum(q[..., 2], .004); h.cards(q, [(0, 1, 2, 3), (3, 2, 4, 5)], 'straw', lin('#a89a52') * g.uniform(.6, 1.25, (n, 1)))
 KINDS = dict(stall_grain=one(stall_grain), stall_spice=one(stall_spice), stall_fruit=one(stall_fruit), stall_veg=one(stall_veg), stall_cloth=one(stall_cloth), stall_pots=one(stall_pots), stall_black=one(stall_black), stall_garlands=one(stall_garlands),
-             awning=one(awning_), baskets=one(baskets), heaps=one(heaps), pots=one(pots), bales=one(bales), silks=one(silks), garlands=one(garlands), loom=one(loom), wheel=one(wheel), anvil=one(anvil), scales=one(scales), jars=one(jars), well=one(well), cart=one(cart), ox=ox, oxen=oxen, pigeon=pigeon, pigeon_fly=pigeon_fly,
+             awning=one(awning_), baskets=one(baskets), heaps=one(heaps), pots=one(pots), bales=one(bales), silks=one(silks), garlands=one(garlands), loom=one(loom), wheel=one(wheel), anvil=one(anvil), scales=one(scales), jars=one(jars), well=one(well), cart=one(cart), pigeon=pigeon, pigeon_fly=pigeon_fly,
              boat_peacock=one(boat, 0), boat_lotus=one(boat, 1), lamp_post=one(lamp_post), lamps=one(lamps), plants=one(plants), washing=one(washing), mango=one(mango), neem=one(neem), banana=one(banana), palm=one(palm), ruts=lambda h, seed: ruts(h, seed))
 def thing(kind, seed=0, far=False):
     h = Heap(seed * 131 + sum(map(ord, kind)), far); KINDS[kind](h, seed); return h
 
 
 # ------------------------------------------------------------------ pictures
-EYES = dict(stall=((1.9, -5.9, 1.65), (0, -.9, 1.18), 34), ox=((3.0, -3.4, 1.25), (.05, 0, .42), 50), oxen=((4.2, -4.2, 1.6), (.3, 0, .4), 45), cart=((4.2, -4.6, 1.9), (.7, 0, .75), 40), boat=((8.5, -14.5, 3.0), (.6, 0, 1.1), 31), mango=((4., -15., 1.8), (0, 0, 3.6), 38), neem=((4., -17., 1.8), (0, 0, 4.6), 38), palm=((4., -18., 1.8), (0, 0, 5.4), 38), banana=((2.5, -8., 1.6), (0, 0, 1.8), 40), pigeon=((.55, -.75, .28), (0, 0, .11), 60), ruts=((-5.6, -1.2, 1.5), (0, 0, 0), 32), pots=((1.2, -4.4, 1.2), (.35, 0, .35), 50), well=((2.2, -4.0, 1.8), (0, 0, .7), 45), wheel=((1.6, -2.9, 1.35), (0, .1, .2), 42), lamps=((.4, -1.5, .75), (0, 0, .40), 50), plants=((.8, -3.6, 1.2), (-.05, 0, .5), 45), loom=((2.6, -3.2, 1.7), (0, 0, .6), 42), garlands=((.6, -3.4, 1.3), (0, 0, 1.15), 45), silks=((.9, -2.8, 1.15), (0, 0, .45), 45), scales=((.9, -2.9, 1.3), (0, 0, .85), 40), jars=((1.0, -3.6, 1.3), (0, 0, .6), 45), washing=((1.5, -6.0, 1.5), (0, 0, 1.3), 42), awning=((1.9, -5.8, 1.6), (0, -.9, 1.4), 38), lamp_post=((1.6, -3.6, 1.7), (0, -.3, 1.9), 45), anvil=((1.3, -3.2, 1.4), (-.2, .05, .25), 42))
-EYES['resting'] = ((5.6, -5.4, 1.75), (.2, -.2, .55), 36)
+EYES = dict(stall=((1.9, -5.9, 1.65), (0, -.9, 1.18), 34), cart=((4.2, -4.6, 1.9), (.7, 0, .75), 40), boat=((8.5, -14.5, 3.0), (.6, 0, 1.1), 31), mango=((4., -15., 1.8), (0, 0, 3.6), 38), neem=((4., -17., 1.8), (0, 0, 4.6), 38), palm=((4., -18., 1.8), (0, 0, 5.4), 38), banana=((2.5, -8., 1.6), (0, 0, 1.8), 40), pigeon=((.55, -.75, .28), (0, 0, .11), 60), ruts=((-5.6, -1.2, 1.5), (0, 0, 0), 32), pots=((1.2, -4.4, 1.2), (.35, 0, .35), 50), well=((2.2, -4.0, 1.8), (0, 0, .7), 45), wheel=((1.6, -2.9, 1.35), (0, .1, .2), 42), lamps=((.4, -1.5, .75), (0, 0, .40), 50), plants=((.8, -3.6, 1.2), (-.05, 0, .5), 45), loom=((2.6, -3.2, 1.7), (0, 0, .6), 42), garlands=((.6, -3.4, 1.3), (0, 0, 1.15), 45), silks=((.9, -2.8, 1.15), (0, 0, .45), 45), scales=((.9, -2.9, 1.3), (0, 0, .85), 40), jars=((1.0, -3.6, 1.3), (0, 0, .6), 45), washing=((1.5, -6.0, 1.5), (0, 0, 1.3), 42), awning=((1.9, -5.8, 1.6), (0, -.9, 1.4), 38), lamp_post=((1.6, -3.6, 1.7), (0, -.3, 1.9), 45), anvil=((1.3, -3.2, 1.4), (-.2, .05, .25), 42))
 def eye_for(k): return next((EYES[q] for q in (k, k.split('_')[0]) if q in EYES), ((1.2, -4.2, 1.5), (0, 0, .4), 45))
 def set_up(s):
     if os.environ.get('GPU', '0') == '0': s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('THREADS', 8))
@@ -952,7 +891,7 @@ def square(out):
     put_('boat_peacock', -6.5, 18.2, 4, z=-.62); put_('boat_lotus', 10.5, 19.6, 176, 2, z=-.62)
     for i, (x, k) in enumerate(((-11.9, 'stall_pots'), (-7.9, 'stall_grain'), (-3.9, 'stall_garlands'), (.0, 'stall_cloth'), (4.1, 'stall_fruit'), (8.0, 'stall_spice'), (11.8, 'stall_black'))): put_(k, x, 5.6 - .030 * x * x + g.normal() * .15, -x * 1.9 + g.normal() * 2, 3 + i)
     put_('stall_veg', -14.6, .6, 62, 12)
-    for k, x, y, a, sd in (('cart', 8.3, -1.0, 200, 1), ('ox', 5.0, -2.9, 205, 0), ('ox', 6.9, -3.6, 165, 1), ('well', -8.6, -1.2, 25, 1), ('wheel', -5.2, -5.2, 10, 1), ('anvil', 11.6, -2.6, -10, 1), ('loom', 1.6, .2, 14, 1), ('scales', -3.3, .8, 20, 1), ('jars', -4.9, -1.4, 6, 1), ('baskets', -.9, -6.5, -4, 2), ('heaps', 2.7, -6.7, 6, 1), ('bales', 4.3, .9, -12, 3), ('silks', -1.7, -2.6, -8, 1), ('pots', -8.6, -5.6, 12, 1), ('garlands', 13.9, 1.3, -24, 1), ('lamps', 6.1, -6.6, -10, 1), ('lamp_post', -11.9, 1.4, 30, 1), ('lamp_post', 10.1, 1.7, -20, 2), ('plants', -12.2, -2.5, 30, 1), ('washing', 16.8, 5.6, -35, 1)): put_(k, x, y, a, sd)
+    for k, x, y, a, sd in (('cart', 8.3, -1.0, 200, 1), ('baskets', 5.6, -3.2, 16, 6), ('well', -8.6, -1.2, 25, 1), ('wheel', -5.2, -5.2, 10, 1), ('anvil', 11.6, -2.6, -10, 1), ('loom', 1.6, .2, 14, 1), ('scales', -3.3, .8, 20, 1), ('jars', -4.9, -1.4, 6, 1), ('baskets', -.9, -6.5, -4, 2), ('heaps', 2.7, -6.7, 6, 1), ('bales', 4.3, .9, -12, 3), ('silks', -1.7, -2.6, -8, 1), ('pots', -8.6, -5.6, 12, 1), ('garlands', 13.9, 1.3, -24, 1), ('lamps', 6.1, -6.6, -10, 1), ('lamp_post', -11.9, 1.4, 30, 1), ('lamp_post', 10.1, 1.7, -20, 2), ('plants', -12.2, -2.5, 30, 1), ('washing', 16.8, 5.6, -35, 1)): put_(k, x, y, a, sd)
     for k, x, y, sd, z in (('mango', -17.5, 7.5, 1, 1.), ('neem', 18.5, 9.8, 1, 1.05), ('palm', -12.5, 11.6, 1, 1.), ('palm', 14.2, 12.2, 5, .86), ('banana', -20.6, 2.0, 1, 1.05), ('banana', -9.6, 10.5, 4, .9), ('banana', 17.8, 1.0, 7, 1.), ('mango', 7.6, 11.6, 5, .72)): put_(k, x, y, g.uniform(0, 360), sd, size=z)
     for i in range(70): k = ('mango', 'neem', 'mango', 'palm', 'neem')[i % 5]; x = g.uniform(-95, 95); y = g.uniform(52, 100); put_(k, x, y, g.uniform(0, 360), 20 + i, True, .5, g.uniform(.8, 1.35))
     F = Flock(20, (1.6, -4.3), mats, k0=0, way=150., seed=6, wide=1.7); F.late[:11] = 99; F.late[11:] = g.uniform(-2, 9, 9); F.to(15)
