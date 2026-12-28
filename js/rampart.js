@@ -16,7 +16,7 @@ export class Rampart {
     this.shut = false; // the rampart is complete
   }
   get roomy() { const t = this.g.map.land.towns; return !!t && !t[this.owner].old; } // js/towns.js
-  save() { return { ring: this.ring, t: this.t, tryT: this.tryT }; }
+  save() { return { ring: this.ring, t: this.t, tryT: this.tryT, short: this.short, shut: this.shut }; }
   restore(o) { if (o) Object.assign(this, o); this.keep = null; }
 
   // ---------------------------------------------------------------- the lie of the land

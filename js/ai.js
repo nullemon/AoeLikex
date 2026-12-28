@@ -85,14 +85,14 @@ export class AI {
     return this.tired ? Math.min(own, this.hall === 2 ? 8 : Math.max(14, own - (this.g.time - this.cfg.tire) / 20)) : own;
   }
   // everything needed to carry on after loading a saved game
+  // Everything it bears in mind is kept, whatever it is, so that nothing new is forgotten here: only the game itself, its level and the wall (which has a save of its own) are not.
   save() {
-    const o = {};
-    for (const k of ['t', 'wave', 'known', 'phase', 'phaseT', 'sent', 'lastAttack', 'lastRaid', 'rebalanceT', 'rebuffed', 'full', 'since', 'razed', 'nextGain', 'nextStudy', 'visits', 'small', 'warned', 'rode', 'nextMan', 'hall', 'herded', 'yields']) o[k] = this[k];
-    return { ...o, attackers: [...this.attackers], raiders: [...this.raiders], walls: this.walls && this.walls.save() };
+    const o = {}; for (const [k, v] of Object.entries(this)) if (!['g', 'cfg', 'owner', 'walls'].includes(k)) o[k] = v instanceof Set ? [...v] : v;
+    return { ...o, walls: this.walls && this.walls.save() };
   }
   restore({ walls, ...o }) {
     if (this.walls) this.walls.restore(walls);
-    Object.assign(this, o); this.attackers = new Set(o.attackers); this.raiders = new Set(o.raiders);
+    Object.assign(this, o); this.attackers = new Set(o.attackers); this.raiders = new Set(o.raiders); if (o.posts) this.posts = new Set(o.posts); // posts: js/trade.js
   }
 
   // Single Player: a kingdom that has clearly lost does not let itself be looked for, it gives up (never the player's own). First it says so, and a little later it is over.
