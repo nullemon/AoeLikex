@@ -23,7 +23,7 @@ export function bigsiege(man) {
     if (d.cls !== 'gun') continue; const was = old.get(k) || { radius: d.radius, space: d.space }; old.set(k, was);
     d.radius = was.radius; d.space = was.space; delete d.great; delete d.hub; delete d.wide;
     const own = man.units[k], [w, h] = stands(own || man.units[d.art]); if (!(w >= WIDE || w + h >= BOTH || (own && w >= FROM[k]))) continue;
-    d.great = true; d.wide = w / 2; d.radius = Math.round(Math.max(1, Math.min(1.35, w / 256)) * 100) / 100; d.space = Math.round(d.radius * 104) / 100; if (d.projectile) d.hub = was.radius;
+    d.great = true; d.wide = w / 2; if (own && !own.top && !own.ay) own.top = h / 2 - 16; /* where its health bar floats */ d.radius = Math.round(Math.max(1, Math.min(1.35, w / 256)) * 100) / 100; d.space = Math.round(d.radius * 104) / 100; if (d.projectile) d.hub = was.radius;
   }
 }
 export const way = (u) => via(u) + (u.def.great ? 50 : 0);

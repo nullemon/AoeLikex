@@ -79,8 +79,9 @@ export class Input {
       if (e.kind !== 'unit' || e.dead || !g.shown(e)) continue;
       const [sx, sy] = R.project(e.x, e.y);
       if (e.def.boat) { const [wx, wy] = R.pick(px, py); if (touches(e, wx, wy, touch ? 0.35 : 0.15) && sy > by) { by = sy; best = e; } continue; }
-      const w = (9 + e.def.radius * 24) * z + pad, h = this.app.sprites.unitTop(e.type) * z;
-      if (Math.abs(px - sx) <= w && py >= sy - h - pad && py <= sy + 8 * z + pad && sy > by) { by = sy; best = e; }
+      const w = (e.def.great ? e.def.wide * 0.42 : 9 + e.def.radius * 24) * z + pad, // of a great siege machine its whole body
+         h = this.app.sprites.unitTop(e.type) * z;
+      if (Math.abs(px - sx) <= w && py >= sy - h - pad && py <= sy + (e.def.great ? 18 : 8) * z + pad && sy > by) { by = sy; best = e; }
     }
     if (best) return best;
     for (const e of g.ents) { // deer and sheep (js/herds.js). The other animals are only a picture: nobody can choose or harm them

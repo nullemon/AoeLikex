@@ -513,7 +513,7 @@ export class Bits {
   ring(ctx, e, color, alpha = 1) {
     if (!this.cells) return; if (e.kind === 'unit' && e.def.boat) { hoop(this.R, ctx, e, seen(color), alpha); return; }
     let f;
-    if (e.kind === 'unit' || e.kind === 'beast') { let n = 0; for (let k = 1; k < 4; k++) if (Math.abs(RINGS[k] - e.def.radius) < Math.abs(RINGS[n] - e.def.radius)) n = k; f = this.metal('ring', n, color); }
+    if (e.kind === 'unit' || e.kind === 'beast') { let n = 0; for (let k = 1; k < 4; k++) if (Math.abs(RINGS[k] - e.def.radius) < Math.abs(RINGS[n] - e.def.radius)) n = k; f = this.metal('ring', n, color); if (e.def.great) f = { ...f, pixel: (f.pixel * RINGS[3]) / e.def.radius }; } // the same ring of metal, as large as a great siege machine
     else if (e.w || e.size > 4) { this.plot(ctx, e, color, alpha); return; }
     else f = this.metal('rail' + (e.size || 1), 0, color);
     ctx.globalAlpha = alpha; this.R.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1;
