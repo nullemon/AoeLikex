@@ -50,7 +50,7 @@ export function shove(g, u, v, dx, dy, d) {
   else if (!goes(u)) wu = wv = 0.5;
   else {
     const first = left(g, u) <= left(g, v); // the shorter way goes first: so among many there is always one whom nobody holds up
-    const deep = Math.max(0, Math.min(1, (0.85 - d / min) * 4)); wu = first ? deep : 1; wv = first ? 1 : deep; const w = first ? v : u; // deep: the other has no room to give way: then the first one is held up too if (!(w.waits > g.time)) w.waits = g.time + 0.25;
+    const deep = Math.max(0, Math.min(1, (0.95 - d / min) * 4)); wu = first ? deep : 1; wv = first ? 1 : deep; const w = first ? v : u; // deep: the other has no room to give way: then the first one is held up too if (!(w.waits > g.time)) w.waits = g.time + 0.25; w.jam = g.time; if (deep) (first ? u : v).jam = g.time; // jam: when another machine last held it up
   }
   const push = (min - d) * 0.5, x = (dx / d) * push, y = (dy / d) * push;
   if (wu) { u.wx -= x * wu; u.wy -= y * wu; u.shoved = u.def.great ? 0.05 : 0.1; } if (wv) { v.wx += x * wv; v.wy += y * wv; v.shoved = v.def.great ? 0.05 : 0.1; }

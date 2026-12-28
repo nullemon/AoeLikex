@@ -423,6 +423,7 @@ export function marchStep(g, u, o, dt) {
   const e = b.end && b.end[u.id], look = (e && e[2]) ?? look8(b.look ?? b.ang), rest = () => { u.order = null; u.path = null; if (u.def.boat) delete u.swung; g.lookTo(u, look); g.setAnim(u, 'idle'); };
   if (near) { rest(); told(u).rank = { x: u.x, y: u.y, look }; return; } // he stands in his place: the march is over for him
   // As long as he gets on he walks on, however far it is: nobody is left behind. Only who has not come a step farther for five seconds, or wanders about for ever, is given another free place near the others; after three of them he stays where he is.
+  if (u.jam > g.time - 2) { a.until += dt; a.mark = null; return; } // a great machine that is held up by another one has all the time it needs
   if (a.mark && a.mark.b === b.id && Math.hypot(u.x - a.mark.x, u.y - a.mark.y) < 1 ? g.time - a.mark.t < 5 : (a.mark = { b: b.id, x: u.x, y: u.y, t: g.time })) if (g.time < a.until) return;
   a.mark = null; delete a.until; u.path = null;
   if (u.def.boat && Math.hypot(a.x - u.x, a.y - u.y) > u.def.long && (u.order.tries = (u.order.tries || 0) + 1) <= 20) { if (u.order.tries % 4 === 0) { const p = berth(g, u, b, a, look); if (p) b.end[u.id] = p; } return; } // a boat waits longer: others may lie in the strait before it; then another berth is looked for

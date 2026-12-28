@@ -439,6 +439,7 @@ export class GameMap {
       for (let m = Math.min(pts.length - 1, n + 14); m > n; m--) {
         if (this.lineClear(ax, ay, pts[m].x, pts[m].y, who)) { far = m; break; }
       }
+      if (!n && !far && pts.length > 1 && who >= 50 && who < 100 && this.lineClear(ax, ay, pts[1].x, pts[1].y, who - 50)) far = 1; // in a gate a great machine does not first go back to the middle of the tile on which it is
       out.push(pts[far]); ax = pts[far].x; ay = pts[far].y; n = far + 1;
     }
     return out;
