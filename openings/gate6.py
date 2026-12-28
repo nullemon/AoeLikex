@@ -268,19 +268,39 @@ def bird():
 SIGN = (4.08, 1.70)          # height of the middle of the round sign, its half breadth
 
 
+BARE = True          # the golden elephant brings its own rays: no petals of ours, and no studs beneath it (0.58 of the breadth from the middle)
 def mount(res=.008):
     """The bronze ring for the sign: a wreath of lotus petals and beads; inside a plain shield until the elephant hangs there."""
     R_ = 2.22; s = Relief(2 * R_, 2 * R_, res); dx, dz = s.X - R_, s.Z - R_; q = np.hypot(dx, dz); an = np.arctan2(dz, dx); n = 52
-    for off, r0, r1, top in ((.5, 1.78, 2.09, .055), (0., 1.78, 2.03, .085)):
+    for off, r0, r1, top in () if BARE else ((.5, 1.78, 2.09, .055), (0., 1.78, 2.03, .085)):
         u = np.mod(an * n / 2 / math.pi + off, 1.) - .5; e = np.clip((q - r0) / (r1 - r0), 0, 1); w = .47 * np.sqrt(np.maximum(0, 1 - np.clip((e - .45) / .55, 0, 1) ** 2)); m = (q > r0) & (q < r1) & (np.abs(u) < w); v = np.abs(u) / np.maximum(w, 1e-3); s.H = np.where(m, top * (1 - .5 * v ** 2) - .015 * np.exp(-(u / .05) ** 2), s.H); s.T = np.where(m & (v > .70), 1, s.T)
     ring = lambda a, b, h: np.where((q > a) & (q < b), h * np.sqrt(np.maximum(0, 1 - ((q - (a + b) / 2) / ((b - a) / 2)) ** 2 * .8)), 0)
     h = np.maximum(ring(1.70, 1.82, .13), ring(1.655, 1.695, .10)); s.H = np.where(h > 0, h, s.H); s.T = np.where(h > 0, 1, s.T); k = 150; u = (np.mod(an * k / 2 / math.pi, 1.) - .5) * 2 * math.pi * 1.76 / k; d = np.hypot(u, q - 1.76) / .030; s.H = np.where(d < 1, .125 + .030 * np.sqrt(np.maximum(0, 1 - d * d)), s.H)
     m = q < 1.66; s.H = np.where(m & (s.H < .05), .050 + .02 * np.sqrt(np.maximum(0, 1 - (q / 1.66) ** 2)), s.H); return s
 
 
+HALVES = {}          # the golden elephant: (leaf, shut) -> object; the shut pair is perfectly closed, the other has its cut leaning back so that the halves pass each other
 def sign(sy, mats):
-    """Half of the golden elephant, as it comes from the cloud (emblem.npz, EMBLEM.md); nothing as long as it is not there."""
-    return []
+    """Half of the golden elephant (emblem.py and emblem.npz of the cloud, EMBLEM.md), set into the wood of its leaf."""
+    import bpy, emblem
+    from mathutils import Matrix
+    if not HALVES:
+        first = None
+        for shut in (True, False):
+            pair = emblem.build(diameter=3.4, bevel=0. if shut else WIDE)
+            if first is None: first = [m for m in pair[0].data.materials]
+            else:          # one set of materials and maps is enough
+                spare = [m for m in pair[0].data.materials]; [o.data.materials.__setitem__(k, m) for o in pair for k, m in enumerate(first)]; [bpy.data.materials.remove(m) for m in spare]
+            for side_, o in zip((1, -1), pair): o.data.transform(Matrix.Translation((side_ * (WIDE - .002), -.055, SIGN[0]))); HALVES[side_, shut] = o
+    return [HALVES[sy, True], HALVES[sy, False]]
+
+
+class Swap:
+    """Shows the closed pair of the sign as long as the gate is shut."""
+    def __init__(s, angle): s.angle = angle
+    def to(s, f):
+        shut = s.angle((f + 1) / 24) < .01
+        for (_, k), o in HALVES.items(): o.hide_render = o.hide_viewport = k != shut
 
 
 def leaf(sy, mats, Works):
@@ -291,7 +311,7 @@ def leaf(sy, mats, Works):
     w.beam((X(W_ / 2), .13, .05), (X(W_ / 2), .13, H_), W_, .08, dark[0], T, up=(0, 1, 0))
     def frame(a, b, wide, y=-.095, th=.09): w.beam((X(a[0]), y, a[1]), (X(b[0]), y, b[1]), *((wide, th) if a[0] == b[0] else (th, wide)), mid, T, up=(0, 1, 0) if a[0] == b[0] else (0, 0, 1))
     ROWS = (.05, 1.62, 6.42, H_)
-    for q in (.17, W_ - .14): frame((q, .05), (q, H_), .30)
+    frame((.17, .05), (.17, H_), .30); [frame((W_ - .14, a), (W_ - .14, b), .30) for a, b in ((.05, 2.16), (6.12, H_))]          # the middle post leaves room for the elephant
     for z in (.20, 1.72, 6.32, H_ - .15): frame((.0, z), (W_, z), .28, -.10)
     # bronze bands with bosses over the rails, straps at the hinges
     for z in (.20, 1.72, 6.32, H_ - .15):
@@ -308,11 +328,10 @@ def leaf(sy, mats, Works):
     s = Relief(W_ - .62, .46, .0095); s.vine(.05, .008, wave=.92, seed=8); out.append(s.mesh('panel', lambda A, Z, H: np.stack([X(.33) + A if sy > 0 else -(W_ - .30) + A, -.055 - H, 6.47 + Z - .02], -1), mats[T], '#4a2d1a', .5)) if 0 else None
     # quiet diaper of small lotus studs behind the sign
     for i, zz in enumerate(np.arange(2.06, 6.12, .33)):
-        for q in np.arange(.50 + .165 * (i % 2), W_ - .10, .33): w.post((X(q), -.05, zz), (X(q), -.082, zz), 1, 1, '#3d2414', T, 8, [(0, .075), (.5, .070), (.8, .045), (1., .002)])
+        for q in np.arange(.50 + .165 * (i % 2), W_ - .10, .33): (BARE and math.hypot(q - W_, zz - SIGN[0]) < 2.08) or w.post((X(q), -.05, zz), (X(q), -.082, zz), 1, 1, '#3d2414', T, 8, [(0, .075), (.5, .070), (.8, .045), (1., .002)])
     # half of the ring with the sign: the line between the leaves cuts it exactly in the middle
-    b = mount(); k = b.nx // 2; h = Relief(b.w, b.h, b.r); sl = slice(0, k + 1) if sy > 0 else slice(k, None); h.X, h.Z, h.H, h.T = b.X[:, sl], b.Z[:, sl], b.H[:, sl].copy(), b.T[:, sl]; h.nx = h.X.shape[1]
-    out.append(h.mesh('ring', lambda A, Z, H: np.stack([sy * (WIDE - .010) + (A - b.w / 2), -.088 - H, SIGN[0] - b.h / 2 + Z], -1), mats[B], '#9a6a34', only=True, tint=bronze_tint)); out += sign(sy, mats)
-    [w.beam((X(W_ - .03), -.115, a), (X(W_ - .03), -.115, b), .06, .05, '#875630', B, up=(0, 1, 0)) for a, b in ((.05, SIGN[0] - 2.1), (SIGN[0] + 2.1, H_))]          # the bronze edge where the leaves meet
+    out += sign(sy, mats)
+    [w.beam((X(W_ - .03), -.115, a), (X(W_ - .03), -.115, b), .06, .05, '#875630', B, up=(0, 1, 0)) for a, b in ((.05, 2.16), (6.12, H_))]          # the bronze edge where the leaves meet
     out.append(w.mesh('leaf', mats)); return out
 
 
@@ -368,10 +387,10 @@ def fires(mats, Works):
         w.post((x, y, -.1), (x, y, .9), 1, 1, '#8f7a58', 12, 72, [(0, .43), (.13, .43), (.15, .40), (.17, .37), (.20, .385), (.23, .37), (.27, .27), (.33, .215), (.45, .195), (.60, .195), (.66, .215), (.68, .235), (.70, .215), (.75, .27), (.80, .335), (.85, .365), (.97, .37), (1., .355), (1.001, .01)]); [w.post((x + .37 * math.cos(a), y + .37 * math.sin(a), .70), (x + .355 * math.cos(a), y + .355 * math.sin(a), .85), 1, 1, '#9c8763', 12, 8, [(0, .01), (.2, .035), (.6, .055), (1., .03)]) for a in np.arange(18) * math.pi / 9]
         w.post((x, y, .88), (x, y, 1.42), 1, 1, '#8a5a30', 10, 72, [(0, .15), (.10, .20), (.18, .16), (.35, .30), (.62, .47), (.86, .55), (.94, .585), (1., .575), (.97, .52), (.80, .46), (.72, .01)])
         for k in range(22): a = k * 2 * math.pi / 22; w.post((x + .53 * math.cos(a), y + .53 * math.sin(a), 1.30), (x + .60 * math.cos(a), y + .60 * math.sin(a), 1.30), .032, .018, '#e0a452', 10, 8)
-        for k in range(16): a, q = g.uniform(0, 6.28), g.uniform(.0, .34); d = V3(math.cos(a + 1.3), math.sin(a + 1.3), g.uniform(-.1, .35)) * .22; p = V3(x + q * math.cos(a), y + q * math.sin(a), 1.38 + g.uniform(0, .06)); w.post(p - d, p + d, .035, .03, '#1c130d', 0, 7)
+        for k in range(9): a = k * 2.4 + g.uniform(-.3, .3); b_ = V3(math.cos(a), math.sin(a), 0); p = V3(x, y, 0) + b_ * .40 + [0, 0, 1.40]; e = V3(x, y, 0) - b_ * g.uniform(.0, .10) + [0, 0, 1.58 + g.uniform(-.05, .08)]; rr = g.uniform(.042, .060); w.post(p, e, 1, 1, ('#3a2617', '#2a1a10', '#4a3220')[k % 3], 0, 9, [(0, .01), (.0, rr), (.5, rr * 1.06), (1., rr * .9), (1.001, .01)])
         l = bpy.data.lights.new('fire', 'POINT'); L.append((l, None)); l.energy = 400 * float(__import__('os').environ.get('FIRE', 1.)); l.color = (1., .50, .17); l.shadow_soft_size = .34; o = bpy.data.objects.new('fire', l); bpy.context.scene.collection.objects.link(o); o.location = (x - .30, y * .965, 2.12); o.visible_camera = False
-    w.mesh('bowls', mats); n = Mat('flame6'); h = n.attr('h', False); lw = n.node('LayerWeight', .35, out=1); em = n.node('Emission', n.mix(n.map(h, .0, .7), (1., .50, .055), (1., .20, .004)), n.map(h, .0, 1., 3.4, 1.5)); tr = n.node('BsdfTransparent'); x_ = n.N.new('ShaderNodeMixShader'); n.L.new(n.f('MULTIPLY', n.f('POWER', n.f('SUBTRACT', 1., lw), 1.6), n.f('MULTIPLY', n.map(h, .45, 1., .62, 0.), n.map(h, .0, .10, .2, 1.))), x_.inputs[0]); n.L.new(tr, x_.inputs[1]); n.L.new(em, x_.inputs[2]); n.L.new(x_.outputs[0], n.o.inputs[0])
-    T = [(x + g.uniform(-.24, .24), y + g.uniform(-.24, .24), g.uniform(.40, .95) * (1 - .25 * (k > 5)), g.uniform(.09, .17), g.uniform(0, 6.28), g.uniform(.7, 1.15)) for x, y in FIRE for k in range(9)]; nz, na = 15, 12; v = np.linspace(0, 1, nz); a = np.arange(na) * 2 * math.pi / na; r_ = np.sqrt(np.clip(v * 3.2, 0, 1)) * (1 - v) ** .75 * 1.25
+    w.mesh('bowls', mats); n = Mat('flame6'); h = n.attr('h', False); lw = n.node('LayerWeight', .35, out=1); em = n.node('Emission', n.mix(n.map(h, .0, .7), (1., .60, .13), (1., .25, .006)), n.map(h, .0, .8, 9., 2.6)); tr = n.node('BsdfTransparent'); x_ = n.N.new('ShaderNodeMixShader'); n.L.new(n.f('MULTIPLY', n.f('POWER', n.f('SUBTRACT', 1., lw), 1.15), n.f('MULTIPLY', n.map(h, .50, 1., .97, 0.), n.map(h, .0, .10, .2, 1.))), x_.inputs[0]); n.L.new(tr, x_.inputs[1]); n.L.new(em, x_.inputs[2]); n.L.new(x_.outputs[0], n.o.inputs[0])
+    T = [(x + g.uniform(-.24, .24), y + g.uniform(-.24, .24), g.uniform(.45, 1.0) * (1 - .35 * (k > 8)), g.uniform(.055, .12), g.uniform(0, 6.28), g.uniform(.7, 1.15)) for x, y in FIRE for k in range(15)]; nz, na = 15, 12; v = np.linspace(0, 1, nz); a = np.arange(na) * 2 * math.pi / na; r_ = np.sqrt(np.clip(v * 3.2, 0, 1)) * (1 - v) ** .75 * 1.25
     def at(t):
         P = []
         for x, y, H_, R_, p, f in T: s_ = 1 + .10 * math.sin(f * 2.2 * t + p); lx, ly = .16 * v ** 1.6 * np.sin(f * 2.6 * t + p - 2.4 * v), .16 * v ** 1.6 * np.sin(f * 2.1 * t + 2 * p - 2.1 * v); P.append(np.stack([x + (lx * H_)[:, None] * 1.6 + R_ * r_[:, None] * np.cos(a), y + (ly * H_)[:, None] * 1.6 + R_ * r_[:, None] * np.sin(a), np.repeat((1.36 + v * H_ * s_)[:, None], na, 1)], -1))
@@ -380,5 +399,12 @@ def fires(mats, Works):
     class Fire:
         def to(s, f):          # by day the fire counts less
             m.to(at(f / 24), at((f + 1) / 24))
-            for l, _ in L: l.energy = 400 * float(__import__('os').environ.get('FIRE', 1.)) * (1 - .55 * ease(f / 24, .4, 1.8))
+            for l, _ in L: l.energy = 400 * float(__import__('os').environ.get('FIRE', 1.)) * (.55 + .45 * ease(f / 24, -.4, 1.2)) * (1 - .55 * ease(f / 24, 1.4, 2.8))
     return Fire()
+
+
+def lamps(street):
+    """Small clay lamps that still burn by some doors: a little warm light on the shady walls of the street."""
+    import bpy
+    for k, (x, sy) in enumerate(((13.5, 1), (19., -1), (26., 1), (33., -1), (42., 1), (51., -1), (62., 1), (74., -1))):
+        l = bpy.data.lights.new('lamp', 'POINT'); l.energy = 70.; l.color = (1., .55, .22); l.shadow_soft_size = .12; o = bpy.data.objects.new('lamp', l); bpy.context.scene.collection.objects.link(o); o.location = (x, sy * (street + .9), 2.35); o.visible_camera = False

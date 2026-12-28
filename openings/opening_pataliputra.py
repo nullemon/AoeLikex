@@ -18,7 +18,7 @@ from opening_film import *
 from opening_people import Man, lin3
 import gate6 as G6, palace6 as P6, roofs6 as RO          # wall, gate and ground; palace, canal and park; roofs and yards
 V3 = lambda x, y, z: np.array((x, y, z), float); R = math.radians
-FPS, N = 24, 156
+FPS, N = 24, 216          # 9 seconds: shut to 1.2, the leaves part to 3.0, the street, the climb, at 6.5 the sun, then rest
 SUN6 = (0., 4.4)          # it rises exactly behind the great arch and the line between the leaves
 WIDE, TALL, DEEP = G6.WIDE, G6.TALL, G6.DEEP          # half the way through the gate, its height, its depth
 LEAN = os.environ.get('LEAN', '')
@@ -85,7 +85,7 @@ def turn(sy, a):
     """Where a leaf stands, opened by a degrees into the town. Its spikes look out of the town, to -x."""
     q = R(a); d = V3(math.sin(q), -sy * math.cos(q), 0); n = V3(-math.cos(q), -sy * math.sin(q), 0); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = d * sy, -n, (0, 0, 1), (.42, sy * WIDE, 0); return M
 def angle(t):          # shut for the first moment, the whole sign to be seen; then the weight gives way
-    q = np.clip((t - .35) / 2.15, 0, 1); return 87. * float(q ** 1.7 * (1 + 1.7 * (1 - q)))
+    q = np.clip((t - 1.2) / 1.8, 0, 1); return 87. * float(q ** 1.7 * (1 + 1.7 * (1 - q)))
 
 
 # ------------------------------------------------------------------ the town
@@ -110,7 +110,7 @@ def house(seed, w=7., d=8., floors=2, side=False, rich=0):
     return b
 
 
-def rise(x): q = np.clip((np.asarray(x, float) - 60) / 420, 0, 1); return 15. * q * q * (3 - 2 * q)
+rise = P6.rise          # the land climbs a little to the palace and falls to the river behind it
 STREET = 6.2          # half the breadth between the plinths
 def again(o, M):
     """The same mesh once more in another place."""
@@ -121,29 +121,14 @@ def at(x, y, z=0., a=0., k=1.): c, s_ = math.cos(a) * k, math.sin(a) * k; return
 
 
 def town(mats):
-    import bpy
-    g = np.random.RandomState(4); kinds = []
-    for i, (w, d, f, sd, rich) in enumerate(((7, 8, 2, 0, 0), (6, 8, 2, 0, 0), (8.5, 7, 2, 1, 0), (7, 8, 1, 0, 0), (8, 9, 3, 0, 0), (9, 9, 2, 0, 1), (6.4, 7, 1, 1, 0), (7.6, 8, 2, 1, 0), (10, 9, 3, 1, 0), (6, 7, 2, 0, 0), (9, 9, 2, 0, 1), (7.4, 8, 3, 0, 0))): o = house(100 + i, w, d, f, sd, rich).mesh('house%d' % i, mats); o.hide_render = True; kinds.append((o, w, d))
-    def stand(i, x, y, a): o = again(kinds[i][0], at(x, y, float(rise(x)), a)); o.hide_render = False
-    for sy in (1, -1):          # both sides of the great street
-        x = 12.5 if sy > 0 else 11.
-        for n in range(48):
-            i = ((4, 5, 1, 8, 0, 11, 2) if sy > 0 else (5, 0, 8, 1, 4, 7, 10))[n % 7] if n < 14 else g.randint(12); w = kinds[i][1]
-            stand(i, x if sy > 0 else x + w, sy * (STREET + 1.7 + g.uniform(0, .5)), 0. if sy > 0 else math.pi); x += w + (g.uniform(.5, 1.1) if n % 5 != 4 else 4.5)
-            if x > P6.X_TOWN - 9: break
+    """Palace, and the houses of houses6.py on both sides of the great street and lane behind lane."""
+    P6.boat = lambda *a, **k: None          # the royal boats of things6.py lie there instead (market)
     if 'palace' not in LEAN: P6.build(mats, Works)
-    n = 0
+    import houses6 as H6
+    H6.fill(mats, P6.free, P6.X_TOWN - 9, **(dict(deep=3, long=120.) if 'far' in LEAN else {}))
     if 'far' not in LEAN:
-        for r in range(1, 34):          # lane behind lane, thousands of roofs
-            for sy in (1, -1):
-                x = 9. + g.uniform(0, 6); y = sy * (STREET + 1.7 + r * 13.5 + 3 * math.sin(r * 1.7))
-                while x < 760:
-                    i = g.randint(12); w = kinds[i][1]; yy = y + 5 * math.sin(x / 57 + r) + g.uniform(-1.4, 1.4); wide_ = x * .78 + 26
-                    if abs(yy) < wide_ and not P6.free(x, yy) and not P6.free(x + w, yy) and g.rand() > .07: stand(i, x, yy, g.choice((0, math.pi)) + g.uniform(-.10, .10)); n += 1
-                    x += w + g.uniform(.6, 3.4) + (5 if g.rand() < .12 else 0)
-        G = LA.Grove(9)
+        G = LA.Grove(9); g = np.random.RandomState(4)
         for k in range(130): x = g.uniform(40, 620); y = g.uniform(-1, 1) * (x * .7 + 20); (abs(y) > 15 and not P6.free(x, y)) and G.put(('neem', 'date', 'neem')[k % 3], x, y, g.uniform(.9, 1.6), g.uniform(0, 6.3), k % 3, float(rise(x)))
-    print(n, 'houses in the lanes', flush=True)
 
 
 def earth():
@@ -152,19 +137,23 @@ def earth():
 
 
 def market(mats):
-    """Awnings on poles, heaps of grain and fruit, pots, bales of cloth along the houses."""
-    b = Works(31); g = b.g
-    for k in range(26):
-        sy = 1 if k % 2 else -1; x = 10.5 + (k // 2) * 5.6 + g.uniform(-.6, .6) + (2.4 if sy > 0 else 0); y0 = sy * (STREET - .1); y1 = sy * (STREET - 2.5); w = g.uniform(2.6, 3.8); h = g.uniform(2.3, 2.8); col = ('#a8432a', '#c98a35', '#d8c7a0', '#5a6d4a', '#8a3a4a', '#d0a860')[g.randint(6)]
-        for u in (0, w): b.post((x + u, y1, 0), (x + u, y1 + g.uniform(-.05, .05), h - .25), .05, .04, TIMBER[1], 0, 7); b.post((x + u, y0, 0), (x + u, y0, h + .35), .05, .04, TIMBER[1], 0, 7)
-        m = 13; U, S = np.meshgrid(np.linspace(0, 1, m), np.linspace(0, 1, m), indexing='ij'); P = np.stack([x - .2 + U * (w + .4), y0 + (y1 - y0) * S * 1.12, h + .35 - .6 * S - .16 * np.sin(math.pi * U) * np.sin(math.pi * np.clip(S, 0, .9)) + .03 * np.sin(17 * U + 3 * S)], -1); b.add(P, OC.grid_faces(m, m), col, 6)
-        for q in range(g.randint(4, 8)):
-            px, py = x + g.uniform(.1, w - .1), sy * (STREET - g.uniform(.5, 2.2)); kind = g.randint(4)
-            if kind == 0: b.pot(px, py, 0, g.uniform(.16, .30))
-            elif kind == 1: r = g.uniform(.26, .42); b.post((px, py, 0), (px, py, 1), 1, 1, '#a5824e', 0, 12, [(0, r * .7), (.26, r), (.28, r * .96)]); b.post((px, py, .2), (px, py, 1.2), 1, 1, ('#c98a2a', '#a33a22', '#c9b27a', '#6f7d3a', '#8a5a2a')[g.randint(5)], 1, 12, [(0, r * .95), (.12, r * .8), (.22, r * .45), (.27, .01)])
-            elif kind == 2: b.block(px - .35, px + .35, py - .25, py + .25, 0, g.uniform(.3, .7), ('#8a3a2a', '#c7b48a', '#b98f4a')[g.randint(3)], 1)
-            else: b.block(px - .5, px + .5, py - .35, py + .35, 0, .42, TIMBER[g.randint(5)], 0)
-    return b.mesh('market', mats)
+    """The market of things6.py: every stall is built by itself, so no two are alike. The middle of the street stays free."""
+    import things6 as T
+    from mathutils import Matrix
+    M = T.materials(); g = np.random.RandomState(31)
+    def put(kind, seed, x, y, a=0., k=1.): o = T.thing(kind, seed, x > 62).mesh(kind, M); o.matrix_world = Matrix(at(x, y, float(rise(x)), a, k).tolist()); return o
+    ROW = {1: ('stall_garlands', 'stall_fruit', 'stall_cloth', 'stall_black', 'stall_grain', 'stall_spice', 'stall_pots', 'stall_veg'), -1: ('stall_fruit', 'stall_cloth', 'stall_spice', 'stall_garlands', 'stall_black', 'stall_grain', 'stall_veg', 'stall_pots')}
+    SMALL = ('baskets', 'jars', 'bales', 'plants', 'scales', 'pots', 'heaps', 'wheel', 'silks', 'loom', 'lamps', 'anvil')
+    for sy in (1, -1):
+        x = 13.6 if sy > 0 else 16.2; a = 0. if sy > 0 else math.pi
+        for n in range(15):
+            if x > P6.X_TOWN - 14: break
+            if (sy, n) == (-1, 1): put('wheel', 5, x, sy * 4.9, a); put('pots', 6, x + 2.1, sy * 5.5, a); put('jars', 9, x - 1.9, sy * 5.8, a + .2); x += 5.2; continue          # a potter's wheel with fresh pots before the house
+            if (sy, n) == (-1, 2): put('cart', 6, x + .4, sy * 4.7, .12); x += 6.6; continue
+            if (sy, n) == (1, 5): put('well', 7, x, sy * 4.9, a); x += 4.4; continue
+            put(ROW[sy][n % 8], 11 + n * 2 + (sy > 0), x, sy * (STREET - .05 + g.uniform(-.15, .1)), a + g.uniform(-.05, .05)); put(SMALL[(n * 5 + 3 * (sy > 0)) % 12], 40 + n * 2 + (sy > 0), x + 2.95, sy * (STREET - g.uniform(.2, .6)), a + g.uniform(-.25, .25)); x += 5.9 + g.uniform(-.2, 1.1)
+    for kind, x, y, a in (('boat_peacock', 206., 16.5, math.pi - .30), ('boat_lotus', 226., -17., math.pi + .22)): o = T.thing(kind, 3).mesh(kind, M); o.matrix_world = Matrix(at(x, y, P6.WATER, a).tolist())
+    return T.Flock(16, (17.5, .4), M, k0=68, way=62.)
 
 
 def long_cloth():
@@ -208,39 +197,41 @@ def bulls(M):
 
 
 def flags(mats):
-    """Long banners on poles before the houses: four cloths, worked out once, hung many times."""
-    F = LA.army_flags(0.)[:4]; out = []; g = np.random.RandomState(2)
-    for i, f in enumerate(F): kept = os.path.join(CAST, 'townflag%d_%d.npy' % (i, N)); (os.path.exists(kept) or (f.run(N + 2, warm=2., sub=16), np.save(kept, np.asarray(f.rec, np.float32)))); f.rec = np.load(kept); o = flat_mesh('banner%d' % i, np.asarray(f.rec[0]).reshape(-1, 3), OC.grid_faces(33, 21), LA.flag_plain('town%d' % i, ('#a8321f', '#d09a35', '#c8602a', '#7a2438')[i]), dict(at=np.stack([*np.meshgrid(np.linspace(0, 1, 33), np.linspace(0, 1, 21), indexing='ij'), np.zeros((33, 21))], -1).reshape(-1, 3))); out.append((Mover(o), f))
-    b = Works(8); k = 0
-    for x in np.arange(13, P6.X_TOWN - 4, 7.5):
-        for sy in (1, -1): h = 8.6 + g.uniform(-.8, 1.5); y = sy * (STREET - .15); z = float(rise(x)); m, f = out[k % 4]; top = float(np.asarray(f.rec[0]).reshape(-1, 3)[:, 2].max()); again(m.o, at(x, y, z + h - top, g.uniform(-.3, .3))); b.post((x, y, z), (x, y, z + h + .3), .07, .045, TIMBER[0], 0, 7); b.pot(x, y, z + h + .28, .07, '#b08a3c'); k += 1
-    for m, _ in out: m.o.location = (0, 0, -60)
+    """Eight long banners before the houses, each with its own colour, height, size and its own moment of the wind."""
+    F = LA.army_flags(0.)[:4]; out = []; g = np.random.RandomState(2); LONG = N + 72; b = Works(8); from mathutils import Matrix
+    for i, f in enumerate(F):
+        kept = os.path.join(CAST, 'townflag%d_%d.npy' % (i, LONG))
+        if not os.path.exists(kept): f.run(LONG, warm=2., sub=16); np.save(kept, np.asarray(f.rec, np.float32))
+    for k, (x, sy) in enumerate(((17.5, -1), (25., 1), (36., -1), (47., 1), (58., -1), (70., 1), (83., -1), (95., 1))):
+        q = type('Cloth', (), {})(); q.rec = np.load(os.path.join(CAST, 'townflag%d_%d.npy' % (k % 4, LONG)))[(k // 4) * 66:]; first = np.asarray(q.rec[0]).reshape(-1, 3)
+        o = flat_mesh('banner%d' % k, first, OC.grid_faces(33, 21), LA.flag_plain('town%d' % k, ('#a8321f', '#d09a35', '#6a7a4a', '#7a2438', '#d8cba6', '#c8602a', '#38506e', '#b8862c')[k]), dict(at=np.stack([*np.meshgrid(np.linspace(0, 1, 33), np.linspace(0, 1, 21), indexing='ij'), np.zeros((33, 21))], -1).reshape(-1, 3)))
+        h = 8.2 + g.uniform(-.9, 2.); y = sy * (STREET - .15); z = float(rise(x)); size = g.uniform(.78, 1.12); o.matrix_world = Matrix(at(x, y, z + h - float(first[:, 2].max()) * size, g.uniform(-.25, .25), size).tolist()); b.post((x, y, z), (x, y, z + h + .3), .07, .045, TIMBER[k % 5], 0, 7); b.pot(x, y, z + h + .28, .07, '#b08a3c'); out.append((Mover(o), q))
     b.mesh('poles', mats); return out
 
 
 # ------------------------------------------------------------------ the picture
+def lens(t): return 24. + 16. * ease(t, 3.8, 7.3)
 def eye(t):
-    q = ease(t, -.9, 7.4); x = -11.4 + 44. * q ** 1.25; z = 1.75 + 21.5 * ease(t, 2.5, 8.2) ** .85; x -= 3.8 * (1 - ease(t, -.6, 2.9)); a = V3(x, -.55 * (1 - q), z); b = V3(x + 40, .5 * (1 - q), z + 6.2 * (1 - ease(t, .5, 4.6)) - 7.5 * ease(t, 3.4, 6.8)); return look(a, b)          # the owner: no camera shake, no sway
+    """One movement without a bend, always on the middle line: slowly to the shut gate, through it, up over the street, and to rest before the palace."""
+    x = -13.9 + 43.9 * ease(t, -.1, 7.5) + .25 * ease(t, 6., 12.); z = 1.75 + 17.6 * ease(t, 2.5, 7.6); p = R(8.6 - 8.3 * ease(t, .9, 7.0)); a = V3(x, 0., z); return look(a, a + V3(math.cos(p), 0., math.sin(p)))
+def sunplace(t):
+    """Where the heart of the lattice stands in the picture (0 to 1 from the upper left)."""
+    M = np.asarray(eye(t), float); v = M[:3, :3].T @ (V3(P6.FX, 0, P6.SUN_AT) - M[:3, 3]); k = lens(t) / 36.; return .5 + v[0] / -v[2] * k, .5 - v[1] / -v[2] * k * 16 / 9
 
 
 def air():
     """Dust in the light under the gate, and thin smoke over the roofs."""
     L = []
-    def box(name, a, b, dens, tint, g=.55, noise=0.):
-        n = Mat(name); p = n.node('NewGeometry', out=0); d = n.map(n.noise(p, noise, 4, .6), .34, .72, .15, 1.) if noise else 1.; n.L.new(n.node('VolumeScatter', lin(tint).tolist(), n.f('MULTIPLY', d, dens), g), n.o.inputs['Volume']); [n.L.remove(q) for q in list(n.o.inputs[0].links)]
+    def box(name, a, b, dens, tint, g=.55, noise=0., low=0.):
+        n = Mat(name); p = n.node('NewGeometry', out=0); d = n.map(n.noise(p, noise, 4, .6), .34, .72, .15, 1.) if noise else 1.; q = n.node('SeparateXYZ', p).node.outputs; d = n.f('MULTIPLY', d, n.f('MULTIPLY', n.map(q[2], 0., low, 1., 0., 'SMOOTHERSTEP'), n.f('MULTIPLY', n.map(n.f('ABSOLUTE', q[1]), 2., 6.5, 1., 0., 'SMOOTHERSTEP'), n.map(q[0], 8., 28., 1., 0., 'SMOOTHERSTEP')))) if low else d; n.L.new(n.node('VolumeScatter', lin(tint).tolist(), n.f('MULTIPLY', d, dens), g), n.o.inputs['Volume']); [n.L.remove(q) for q in list(n.o.inputs[0].links)]
         o = flat_mesh(name, [(x, y, z) for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])], ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)), n.m, smooth=False); o.visible_shadow = False
-    g = np.random.RandomState(15)
-    for k, (x, y) in enumerate(((95, 34), (120, -40), (165, 62), (185, -28), (240, 95), (250, -88), (330, 45), (340, -140), (70, -52))):      # smoke of the kitchens: thin over the roof, wider and paler above, bent by the wind
-        n = Mat('smoke%d' % k); z0 = float(rise(x)) + 7.; H = g.uniform(24, 38); q = n.node('SeparateXYZ', n.node('NewGeometry', out=0)).node.outputs; u = n.map(q[2], z0, z0 + H); p = n.node('NewGeometry', out=0); w = n.noise(n.v('ADD', p, (k * 9., 0, 0)), .22, 4, .6); w2 = n.noise(n.v('ADD', p, (0, k * 7., 5.)), .16, 3, .6); uu = n.f('MULTIPLY', u, u)
-        dx = n.f('SUBTRACT', n.f('SUBTRACT', q[0], x), n.f('ADD', n.f('MULTIPLY', uu, -4.), n.f('MULTIPLY', n.f('SUBTRACT', w, .5), n.f('MULTIPLY', u, 11.)))); dy = n.f('SUBTRACT', n.f('SUBTRACT', q[1], y), n.f('ADD', n.f('MULTIPLY', uu, 9.), n.f('MULTIPLY', n.f('SUBTRACT', w2, .5), n.f('MULTIPLY', u, 11.)))); rr = n.f('SQRT', n.f('ADD', n.f('MULTIPLY', dx, dx), n.f('MULTIPLY', dy, dy))); wide = n.f('ADD', .7, n.f('MULTIPLY', u, 4.2)); d = n.f('MULTIPLY', n.map(n.f('DIVIDE', rr, wide), .15, 1., 1., 0., 'SMOOTHSTEP'), n.f('MULTIPLY', n.f('DIVIDE', .34, wide), n.f('MULTIPLY', n.f('SUBTRACT', 1., u), n.map(n.noise(p, .8, 4, .65), .3, .65, .2, 1.3)))); n.L.new(n.node('VolumeScatter', (.80, .74, .68), d, .3), n.o.inputs['Volume']); [n.L.remove(e) for e in list(n.o.inputs[0].links)]
-        a, b = (x - 13, y - 9, z0), (x + 11, y + 19, z0 + H); o = flat_mesh('smoke', [(i, j, l) for i in (a[0], b[0]) for j in (a[1], b[1]) for l in (a[2], b[2])], ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)), n.m, smooth=False); o.visible_shadow = False
-    k = float(os.environ.get('AIR', .012)); box('gateair', (.0, -9, -.2), (12, 9, 13), k, '#fff0d8', .6, .35); box('frontair', (-14, -9, -.2), (-.01, 9, 13), k * .38, '#fff0d8', .6, .35)          # little haze before the leaves, so that they stay dark and the sign can shine
+    k = float(os.environ.get('AIR', .010)); box('gateair', (.7, -6.6, -.2), (28, 6.6, 2.2), k, '#fff0d8', .6, .5, 2.2)          # only dust close to the ground, where the light runs in; clear air before the leaves
 
 
 def draw(frames):
     import bpy, tempfile
     from mathutils import Matrix
-    t0 = time.time(); s, cam = scene(sun=SUN6, exposure=float(os.environ.get('EXPOSURE', .05)), clouds=.7, cloudseed=5., power=float(os.environ.get('POWER', 46.))); c = s.cycles; c.max_bounces, c.diffuse_bounces, c.transparent_max_bounces = 5, 3, 10
+    t0 = time.time(); s, cam = scene(sun=SUN6, exposure=float(os.environ.get('EXPOSURE', .05)), clouds=.7, cloudseed=5., power=float(os.environ.get('POWER', 100.))); c = s.cycles; c.max_bounces, c.diffuse_bounces, c.transparent_max_bounces = 5, 3, 10
     if hasattr(c, 'volume_biased'): c.volume_biased = True
     s.view_settings.look = 'AgX - High Contrast'; s.view_settings.white_balance_temperature = float(os.environ.get('WARM', 8000)); cam.data.lens = 24; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.; s.render.motion_blur_shutter = float(os.environ.get('SHUT', .2))
     import opening_mist as MI
@@ -248,18 +239,22 @@ def draw(frames):
     l = bpy.data.lights.new('blade', 'SPOT'); blade = float(os.environ.get('BLADE', 260000)); l.color = (1., .74, .42); l.spot_size = R(62); l.spot_blend = .5; l.shadow_soft_size = .25; o = bpy.data.objects.new('blade', l); s.collection.objects.link(o); o.matrix_world = Matrix(look((26., 1.6, 11.5), (-4., -.2, 1.)).tolist()); o.visible_camera = False          # the morning sun once more, only for the gate: it cuts through the gap and the cracks into the dust
     def sheet(name, at_, to_, size, power, col): q = bpy.data.lights.new(name, 'AREA'); q.energy, q.color, q.size = power, col, size; o = bpy.data.objects.new(name, q); s.collection.objects.link(o); o.matrix_world = Matrix(look(at_, to_).tolist()); o.visible_camera = False; return q
     side = float(os.environ.get('SIDE', 1100)); sheet('skyleft', (-15., 13., 15.), (0., -1.5, 4.5), 9., side, (.62, .78, 1.))
-    mats = G6.more(RO.more(materials())); Works.vault = RO.vault; M = LA.stuffs(); leaves = gatehouse(mats); earth(); G6.ground(); town(mats); market(mats); print('town', round(time.time() - t0, 1), flush=True); each = [RO.Pigeons(), G6.fires(mats, Works)]; RO.yards(mats, Works, P6.free, rise)
+    gold = sheet('goldlight', (-10., 6.5, 9.5), (.3, 0., 4.1), 3.4, 420., (1., .80, .52)); go_ = bpy.data.objects['goldlight']          # only for the elephant: something bright and warm for the gold to mirror
+    lamps_ = G6.lamps(STREET); mats = G6.more(RO.more(materials())); Works.vault = RO.vault; M = LA.stuffs(); leaves = gatehouse(mats); only = bpy.data.collections.new('goldonly'); [only.objects.link(o) for o in G6.HALVES.values()]; go_.light_linking.receiver_collection = only; os.environ.setdefault('DISC', '0,%.3f' % math.degrees(math.atan2(P6.SUN_AT - eye(6.5)[2][3], P6.FX - eye(6.5)[0][3]))); earth(); G6.ground(); town(mats); flock = market(mats); print('town', round(time.time() - t0, 1), flush=True); each = [flock, RO.Pigeons(), G6.fires(mats, Works), G6.Swap(angle)]; RO.yards(mats, Works, P6.free, rise)
     if os.environ.get('PEOPLE'): each += people(M); print('people', round(time.time() - t0, 1), flush=True)
     if os.environ.get('PEOPLE'): each += bulls(M); print('elephants', round(time.time() - t0, 1), flush=True)
     F = flags(mats) if 'flags' not in LEAN else []; print('flags', round(time.time() - t0, 1), flush=True)
-    LA.haze(SUN6, far=2600., low=3300., deep=14., strength=.30, clear=210.); 'air' in LEAN or air(); d = os.path.join(os.path.abspath(ARG[1]), os.environ.get('NAME', 'gate6')); os.makedirs(d, exist_ok=True)
+    P6.clear_air(); 'air' in LEAN or air(); each.append(RO.Smokes(rise)); d = os.path.join(os.path.abspath(ARG[1]), os.environ.get('NAME', 'gate6')); os.makedirs(d, exist_ok=True)
     for f in frames:
         p = os.path.join(d, '%04d.png' % f)
         if os.path.exists(p): continue
-        t1 = time.time(); t = f / FPS; l.energy = blade * (1 - ease(t, .5, 2.7)) + 1.; q = bpy.data.objects.get('skyfill')
-        if q: q.data.energy = float(os.environ.get('SKY', 2.0)) * ease(t, 1.5, 3.2)
+        t1 = time.time(); t = f / FPS; l.energy = blade * (1 - ease(t, 1.6, 3.5)) + 1.; q = bpy.data.objects.get('skyfill')
+        if q: q.data.energy = float(os.environ.get('SKY', 4.6)) * ease(t, 2.2, 3.7) * (1 - .72 * ease(t, 4.6, 6.4))
+        P6.dawn(ease(t, 5.7, 6.6)); gold.energy = float(os.environ.get('GOLD', 420.)) * (.30 + .70 * ease(t, -.2, 1.1)) * (1 - .6 * ease(t, 1.6, 3.))
         [e.to(f) for e in each]; [m.to(np.asarray(q.rec[f]).reshape(-1, 3), np.asarray(q.rec[f + 1]).reshape(-1, 3)) for m, q in F]; [rail(o, (turn(sy, angle(t)), turn(sy, angle(t + 1 / FPS)))) for sy, o in leaves]
-        a, b = eye(t), eye(t + 1 / FPS); rail(cam, (a, b)); cam.data.dof.focus_distance = max(11.4 + 14 * ease(t, .6, 2.6), 3.); s.view_settings.exposure = float(os.environ.get('EXPOSURE', .05)) - float(os.environ.get('DAWN', .75)) * (1 - ease(t, .3, 1.9)); s.view_settings.white_balance_temperature = float(os.environ.get('WARM', 8000)) - 2100 * (1 - ease(t, .3, 1.9)); s.view_settings.exposure += .55 * ease(t, 1.6, 2.9) * (1 - ease(t, 3.4, 5.)) - .15 * ease(t, 3.8, 6.); s.frame_set(1); c.seed = 7; t2 = time.time(); s.render.filepath = p + '.part.png'; shoot(p); print('picture', f, 'set', round(t2 - t1, 1), 'all', round(time.time() - t1, 1), 's', flush=True)
+        a, b = eye(t), eye(t + 1 / FPS); rail(cam, (a, b)); cam.data.lens = lens(t); cam.data.dof.focus_distance = 15. + 25. * ease(t, 1.4, 3.4) + 60. * ease(t, 4., 6.5); s.view_settings.exposure = float(os.environ.get('EXPOSURE', .05)) - float(os.environ.get('DAWN', .75)) * (1 - ease(t, 1.2, 2.9)); s.view_settings.white_balance_temperature = float(os.environ.get('WARM', 8000)) - 2100 * (1 - ease(t, 1.2, 2.9)); s.view_settings.exposure += .62 * ease(t, 2.3, 3.4) * (1 - ease(t, 4.2, 6.2)) - .30 * ease(t, 4.4, 6.0) + .57 * ease(t, 6.3, 7.0); s.view_settings.white_balance_temperature += -500 * ease(t, 4.4, 6.) + 600 * ease(t, 6.3, 7.0); s.frame_set(1); c.seed = 7; t2 = time.time(); s.render.filepath = p + '.part.png'; shoot(p); w_ = 1.0 * ease(t, 6.42, 7.0)          # the sun breaks through with the last note
+        if w_ > .001: P6.rays(p, p, sunplace(t), .62 * w_, scale=lens(t) / 33.)
+        print('picture', f, 'set', round(t2 - t1, 1), 'all', round(time.time() - t1, 1), 's', flush=True)
 
 
 if __name__ == '__main__' and ARG and ARG[0] == 'draw':
