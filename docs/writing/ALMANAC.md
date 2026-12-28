@@ -98,9 +98,9 @@ One sentence for each entry, in `js/history.js`. Read or read again in December 
 | `mail` | In the 16th century armour in India joined rings of mail with plates of steel. | [Indian armour](https://en.wikipedia.org/wiki/Indian_armour) |
 | `founding` | In 1582 Fathullah Shirazi made a gun with seventeen barrels for Padshah Akbar. | [Mughal artillery](https://en.wikipedia.org/wiki/Mughal_artillery) |
 | `plough` | The Suttanipata, an old Buddhist book, tells of a hot ploughshare that hisses in water. | [History of metallurgy in the Indian subcontinent](https://en.wikipedia.org/wiki/History_of_metallurgy_in_the_Indian_subcontinent) |
-| `axe` | Iron axes were found in India from the years between 600 and 200 BCE. | [History of metallurgy in the Indian subcontinent](https://en.wikipedia.org/wiki/History_of_metallurgy_in_the_Indian_subcontinent) |
+| `axe` | Iron axes made between 600 and 200 BCE have been found in India. | [History of metallurgy in the Indian subcontinent](https://en.wikipedia.org/wiki/History_of_metallurgy_in_the_Indian_subcontinent) |
 | `cart` | Small toy carts of clay show that oxen drew carts in the Indus cities over 4,000 years ago. | [Wheeled vehicles of the Indus civilisation (J. M. Kenoyer)](https://www.harappa.com/content/wheeled-vehicles-indus-valley-civilization) |
-| `chisels` | Iron chisels were found in India from the years between 600 and 200 BCE. | [History of metallurgy in the Indian subcontinent](https://en.wikipedia.org/wiki/History_of_metallurgy_in_the_Indian_subcontinent) |
+| `chisels` | Iron chisels made between 600 and 200 BCE have been found in India. | [History of metallurgy in the Indian subcontinent](https://en.wikipedia.org/wiki/History_of_metallurgy_in_the_Indian_subcontinent) |
 | `wootz` | Wootz steel was made in southern India from the middle of the first millennium BCE. | [Wootz steel](https://en.wikipedia.org/wiki/Wootz_steel) |
 | `coat` | On the stupa of Sanchi soldiers are carved in quilted coats. | [Indian armour](https://en.wikipedia.org/wiki/Indian_armour) |
 | `strings` | The Arthashastra names several plants whose fibres make good bow strings. | [Arthashastra, book II, translated by Shamasastry (chapters 2 to 30 read for this page)](https://franpritchett.com/00litlinks/kautilya/book02.htm) |

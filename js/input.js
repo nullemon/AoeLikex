@@ -325,7 +325,7 @@ export class Input {
       const risky = foe || g.ents.some((e) => e.owner > 0 && g.foe(0, e.owner) && !e.dead && !e.fled && e.def.atk !== undefined && Math.hypot(e.x - tx, e.y - ty) < 11);
       if (risky && !(old && now - old.t < 6000 && Math.hypot(old.x - tx, old.y - ty) < 5)) { // meant for soldiers most of the time: it is asked, not done
         this.rallied = { x: tx, y: ty, t: now }; this.app.audio.play('error');
-        this.app.ui.toast(`No soldiers are chosen, but the ${blds[0].def.name}. New people would walk to the enemy and gather there. Right click again if you want that.`, 'bad', 6000); return;
+        this.app.ui.toast(`No soldiers are chosen, but the ${blds[0].def.name}. New people would walk to the enemy and gather there. Right-click again if you want that.`, 'bad', 6000); return;
       }
       this.rallied = null; for (const b of blds) g.cmdRally(b, ent ? ent.x : wx, ent ? ent.y : wy, ent && (ent.kind === 'node' || ent.kind === 'beast' || (ent.kind === 'unit' && ent.owner === 0)) ? ent : null); // on one of your own people: new soldiers go to him and stay with him
       mark(ent ? ent.x : wx, ent ? ent.y : wy, '#ffffff');

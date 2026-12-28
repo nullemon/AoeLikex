@@ -117,12 +117,12 @@ export const khatoli = {
     const P = T.won && mine(g, 1).find((u) => u.lord);
     out.push(T.won ? T.caught ? 'The Lodi prince is a prisoner' : `Take the Lodi prince prisoner${health(P)}` : T.wave > 3 ? `Drive Sultan Ibrahim Lodi off${health(I)}` : { text: T.next ? 'A short rest. They will come again' : T.wave ? `Attack ${T.wave} of 4` : 'They are coming from the north', bad: T.wave > 0 && !T.next });
     if (g.time < T.rage) out.push(`Your men are furious: ${Math.ceil(T.rage - g.time)}`); else if (T.lost) out.push({ text: 'Nobody sees the Maharana', bad: true });
-    if (T.scars) out.push(T.scars > 1 ? 'He has lost an arm and a leg' : 'He has lost an arm');
+    if (T.scars) out.push(T.scars > 1 ? 'He has lost an arm, and one leg is lame' : 'He has lost an arm');
     out.push({ text: `Keep Maharana Sanga safe${health(S)}`, bad: T.scars > 1 }); return out;
   },
 
   truth: '<b>What happened at Khatoli:</b> Maharana Sanga won. After about five hours, it is said, the army of Delhi fled, and the Sultan with it. A Lodi prince was captured and, it is told, set free for a ransom. Some say today that it was Ibrahim himself, but the older books we read do not. The Maharana lost an arm to a sword, and an arrow lamed him for life. An older book blames a cannonball. According to tradition he later sat down on the floor before his nobles, because, he said, a man without an arm should not be king. They took him by the hand and led him back to the throne.',
-  ending: (g) => (g.over === 'victory' ? ['Khatoli', 'Sultan Ibrahim Lodi left the field, and his army followed him. ' + (g.task.scars > 1 ? 'The Maharana had paid for this day with an arm and a leg, and he still sat upright.' : g.task.scars ? 'The Maharana had paid for this day with an arm, and he still sat upright.' : 'The Maharana sat upright in his saddle until the last of them was gone.')] : ['Maharana Sanga is wounded and carried away', 'The Maharana was carried from the field, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan.']),
+  ending: (g) => (g.over === 'victory' ? ['Khatoli', 'Sultan Ibrahim Lodi left the field, and his army followed him. ' + (g.task.scars > 1 ? 'On this day the Maharana had lost an arm and been lamed in one leg, and he still sat upright.' : g.task.scars ? 'The Maharana had paid for this day with an arm, and he still sat upright.' : 'The Maharana sat upright in his saddle until the last of them was gone.')] : ['Maharana Sanga is wounded and carried away', 'The Maharana was carried from the field, and Mewar’s horsemen scattered. The road to Chittor lay open to the Sultan.']),
 };
 
 // ================================================================ 2. Dholpur, 1518 or 1519. Three camps that do not trust each other: whoever is attacked is alone for a minute, because the next general first asks himself whether he is sorry.

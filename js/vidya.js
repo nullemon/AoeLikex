@@ -35,7 +35,7 @@ export const STUDIES = {
   roads: { name: 'Royal Roads', row: 'state', age: 3, cost: { wood: 150, stone: 150 }, time: 150, short: 'On foot 12% faster', does: 'Villagers and soldiers on foot walk 12% faster', desc: 'Levelled roads with wells, shade trees and stones that tell the distance.' },
 
   ghati: { name: 'Water Clock', row: 'stars', age: 2, cost: { wood: 75, stone: 25 }, time: 30, short: 'Studies 15% sooner', does: 'Studies take 15% less time', desc: 'A copper bowl with a small hole sinks in a basin and measures the hours.' },
-  geometry: { name: "Builders' Geometry", row: 'stars', age: 2, cost: { food: 100, stone: 50 }, time: 60, short: 'Building 25% faster', does: 'Villagers build 25% faster', desc: 'Cord, peg and reckoning: a true corner at the first try.' },
+  geometry: { name: 'Builders’ Geometry', row: 'stars', age: 2, cost: { food: 100, stone: 50 }, time: 60, short: 'Building 25% faster', does: 'Villagers build 25% faster', desc: 'Cord, peg and reckoning: a true corner at the first try.' },
   calendar: { name: 'Season Calendar', row: 'stars', age: 2, cost: { food: 100, wood: 75 }, time: 45, short: 'Fields 15% faster', does: 'Fields are harvested 15% faster', desc: 'Sun and stars tell when the rains come and when to sow.' },
   siege: { name: 'Siege Reckoning', row: 'stars', age: 3, cost: { wood: 200, iron: 150 }, time: 90, short: 'Engines 15% harder', does: 'Stone throwers and cannon hit buildings 15% harder', desc: 'How far, how high, how heavy: reckoned before the shot.' },
 

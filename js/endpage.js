@@ -55,7 +55,7 @@ export function frieze(lines, slots = 11) { // for each side `slots` times { f: 
   const top = Math.max(1, ...lines.flat()), N = Math.max(...lines.map((l) => l.length));
   return lines.map((l) => Array.from({ length: slots }, (_, k) => { const a = Math.floor(k * N / slots), part = l.slice(a, Math.max(a + 1, Math.floor((k + 1) * N / slots))), f = part.reduce((q, v) => q + v, 0) / Math.max(1, part.length) / top; return { f, kind: f <= 0.02 ? null : f > 0.66 ? 'elephant' : f > 0.33 ? 'horse' : 'man' }; }));
 }
-const SIZES = 'A man stands for a weak army, a horse for a middling one, an elephant for a strong one. The figures do not count men, horses or elephants.'; // the hover text of the frieze
+const SIZES = 'A man stands for a weak army, a horse for a middling one, an elephant for a strong one. The figures show strength, not numbers.'; // the hover text of the frieze
 const fine = () => (innerWidth > 1920 || devicePixelRatio > 1 ? '_2x' : ''); // the larger picture where it can be seen
 // css/end.css gives side2 the green and side3 the yellow; the names (INKS) are yellow for the third side and green for the fourth.
 const relief = (kind, n, style = '') => `<img class="side${[0, 1, 3, 2][n] ?? n}" src="${stamped(`assets/${NAME}/${kind}_${n === 1 ? 'b' : 'a'}${fine()}.webp`)}" alt=""${style && ` style="${style}"`}>`;

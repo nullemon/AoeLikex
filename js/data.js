@@ -131,7 +131,7 @@ export const UNITS = {
     cls: 'cav', cost: { food: 70, iron: 30 }, time: 18, radius: 0.36, space: 0.60,
     bonus: { archer: 2, villager: 1.5 }, open: { gun: 1.5 }, // open: only in open matches
     brief: 'Fast raider. Runs down archers.',
-    desc: 'Fast raider. Runs down archers and the men at the engines.',
+    desc: 'Fast raider. Runs down archers and the crews of siege engines.',
   },
   scout: {
     name: 'Scout', hp: 60, atk: 4, range: 0.6, cooldown: 1.6, speed: 4.3, los: 11, pop: 1, scouts: true,
@@ -170,7 +170,7 @@ export const UNITS = {
     name: 'Rajput Horseman', art: 'horseman', age: 3, hp: 135, atk: 13, armor: 2, range: 0.6, cooldown: 1.5, speed: 3.5, los: 6, pop: 1,
     cls: 'cav', cost: { food: 90, iron: 60 }, time: 23, radius: 0.36, space: 0.60, bonus: { archer: 1.8, villager: 1.5 }, open: { gun: 1.5 },
     brief: 'Rides down archers. Avoid spears.',
-    desc: 'Heavy rider with a straight sword. Beats archers, swordsmen and the men at the engines. Keep him away from spears.',
+    desc: 'Heavy rider with a straight sword. Beats archers, swordsmen and the crews of siege engines. Keep him away from spears.',
   },
   cholaguard: {
     name: 'Chola Spearman', art: 'guardsman', age: 3, hp: 125, atk: 9, armor: 2, range: 0.7, cooldown: 1.5, speed: 2.3, los: 5, pop: 1,
@@ -322,7 +322,7 @@ export const UNITS = {
     name: 'Chandragupta Maurya', art: 'rajput', hp: 700, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'The pupil of Chanakya. Keep him alive.',
-    desc: 'Nobody can say for certain where he comes from. If he is carried from the field, all is lost. When he rests, his wounds heal slowly.',
+    desc: 'Nobody can say for certain where he came from. If he is carried from the field, all is lost. When he rests, his wounds heal slowly.',
   },
   chanakya: { // nobody strikes at him: he is surrounded
     name: 'Chanakya', art: 'villager', unarmed: true, hp: 300, range: 0.5, cooldown: 9, speed: 1.35, los: 6, pop: 0, hero: true,
@@ -473,7 +473,7 @@ export const UNITS = {
     name: 'Prince Vishnugopa', art: 'warelephant', hp: 1000, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.9, los: 8, pop: 1, hero: true, flees: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.2 },
     brief: 'Prince in Kanchi. When wounded, he gives up.',
-    desc: 'A Pallava. He holds Kanchi for his young nephew. When he is wounded, he gives himself up.',
+    desc: 'A prince in Kanchi, probably of the Pallava house. When he is wounded, he gives himself up.',
   },
   // ---- Pulakeshin the Second (js/missions/pulakeshin.js). Everybody wears the clothes of others.
   puriking: {
@@ -524,7 +524,7 @@ export const UNITS = {
     name: 'Malhar Rao Holkar', art: 'horseman', hp: 520, atk: 16, armor: 2, range: 0.7, cooldown: 1.4, speed: 4.0, los: 9, pop: 1, hero: true, flees: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6, gun: 2 },
     brief: 'Maratha captain. Good against guns.',
-    desc: 'Captain of the Marathas. He began as a shepherd’s son, and nobody watches a road better.',
+    desc: 'Captain of the Marathas. He was born in a family of shepherds, and nobody watches a road better.',
   },
   ranojishinde: {
     name: 'Ranoji Shinde', art: 'horseman', hp: 520, atk: 16, armor: 2, range: 0.7, cooldown: 1.4, speed: 4.0, los: 9, pop: 1, hero: true, flees: true,
@@ -976,7 +976,7 @@ export const UNITS = {
   tiredrider: {
     name: 'Tired Rider', art: 'marathahorse', hp: 84, atk: 10, range: 0.6, cooldown: 1.4, speed: 2.2, los: 7, pop: 1,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.60, bonus: { archer: 1.8, gun: 2 },
-    brief: 'His horse has gone for days. It is slow now.',
+    brief: 'He has ridden for days. His horse is slow now.',
     desc: 'He has been in the saddle for days, and his horse is slow now. The horses of the enemy are fresh: do not try to outrun them.',
   },
   sidhoji: {
@@ -1071,8 +1071,8 @@ export const UNITS = {
   siegegun: {
     name: 'Siege Gun', art: 'cannon', sight: 'siegegun', hp: 240, atk: 24, armor: 2, range: 10.5, cooldown: 7, speed: 0.9, los: 9, pop: 3,
     cls: 'gun', cost: {}, time: 1, radius: 0.60, space: 1.25, projectile: 'ball', sound: 'cannon', splash: 0.9, bonus: { building: 5 },
-    brief: 'Go out by night and nail it up. It fires by day.',
-    desc: 'It breaks walls by day. By night its crew sleeps: ride out and nail it up, so that it cannot fire.',
+    brief: 'It fires by day. Go out by night and silence it.',
+    desc: 'It breaks walls by day. By night its crew sleeps: ride out and drive a nail into its fuse hole, so that it cannot fire.',
   },
   // ---- soldiers and machines of single kingdoms, in open matches (js/kingdoms.js, docs/weapons.md). own: only those kingdoms train him; rest: everybody else
   // does. pierce: so much of the armour does not count; sweep: how many men near him one stroke can hit; frail: how much more a shot hurts him.
@@ -1097,7 +1097,7 @@ export const UNITS = {
   mahashila: {
     name: 'Mahashilakantaka', art: 'stonethrower', own: true, unseen: true, age: 2, hp: 180, atk: 42, armor: 2, range: 8.5, near: 3, cooldown: 9, speed: 0.8, los: 9, pop: 3,
     cls: 'gun', cost: { food: 40, wood: 185, stone: 75 }, time: 44, radius: 0.70, space: 1.5, projectile: 'ball', lob: true, sound: 'creak', splash: 1.3, bonus: { building: 5 },
-    brief: 'Greater stones, but slower than others.', desc: 'Breaks walls and crowds with great stones, as the old Jain books tell. Slower than other throwers, and helpless when the enemy is close.',
+    brief: 'Throws greater stones, but more slowly.', desc: 'Breaks walls and crowds with great stones, as the old Jain books tell. Slower than other throwers, and helpless when the enemy is close.',
   },
   // Rathamusala: a heavy cart with maces that turn; men push it from inside, no animal draws it (docs/weapons.md). front: it goes with the first rank
   rathamusala: {
@@ -1388,7 +1388,7 @@ export const UNITS = {
     name: 'Padshah Akbar', art: 'ghuridlancer', hp: 800, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.3, los: 9, pop: 1, hero: true, flees: 0.35,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
     brief: 'The young emperor. He likes to aim the guns.',
-    desc: 'Emperor since he was thirteen, now twenty-six years old. He likes to aim the guns himself.',
+    desc: 'Emperor since he was thirteen. He likes to aim the guns himself.',
   },
   aliquli: {
     name: 'Ali Quli Khan Shaibani', art: 'ghuridlancer', hp: 1150, atk: 18, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.2,
@@ -1610,7 +1610,7 @@ export const BUILDINGS = {
     name: 'Malik-e-Maidan', size: 3, age: 4, own: true, only: true, turns: true, hp: 700, cost: { wood: 150, stone: 300, iron: 350 }, time: 100, los: 12, armor: 5,
     atk: 80, range: 12, cooldown: 18, projectile: 'ball', sound: 'greatgun', splash: 2.1, bonus: { gun: 2, elephant: 1.6 },
     brief: 'Shoots far, loads slowly.', // on the panel, where one line is left
-    desc: 'The great gun cast at Ahmadnagar in 1549. Fires far into crowds and at machines, but turns and loads very slowly, cannot be moved, and cannot hit who stands close.',
+    desc: 'The great gun cast at Ahmadnagar in 1549. Fires far into crowds and at machines, but turns and loads very slowly, cannot be moved, and cannot hit anybody who stands close.',
   },
   // passive: soldiers do not attack it of their own accord, only when it bars their way. line: laid as a row, from one point to another.
   // names, costs, sturdy (times hp): for each age.

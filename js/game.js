@@ -733,9 +733,9 @@ export class Game {
   advancing(owner) { return this.active.some((e) => e.kind === 'building' && e.owner === owner && !e.dead && e.queue.some((q) => q.type.startsWith('age'))); }
   get lastAge() { return (this.mission && (this.mission.lastAge || (this.mission.village && this.players[0].age))) || AGE_MAX; } // no battle outgrows its own time
   lacksFor(owner) { // what still has to be built before the next age, by name
-    const has = this.active.some((e) => e.type === 'barracks' && e.owner === owner && e.built && !e.dead); return has ? 'First build one more building that trains soldiers: an Archery Range or a Stable' : 'First build a Barracks, and an Archery Range or a Stable';
+    const has = this.active.some((e) => e.type === 'barracks' && e.owner === owner && e.built && !e.dead); return has ? 'First build one more building that trains soldiers: an Archery Yard or a Stable' : 'First build a Barracks, and an Archery Yard or a Stable';
   }
-  lacksShort(owner) { return this.active.some((e) => e.type === 'barracks' && e.owner === owner && e.built && !e.dead) ? 'Needs a range or a stable' : 'Needs a barracks'; } // the same in a few words, for the button
+  lacksShort(owner) { return this.active.some((e) => e.type === 'barracks' && e.owner === owner && e.built && !e.dead) ? 'Needs Archery or a Stable' : 'Needs a Barracks'; } // the same in a few words, for the button
   readyToAdvance(owner) {
     if (this.players[owner].age >= this.lastAge) return false;
     const has = new Set(this.active.filter((e) => e.kind === 'building' && e.owner === owner && e.built && !e.dead && e.def.trains && e.type !== 'town' && !e.def.wharf && !e.def.cares).map((e) => e.type));
