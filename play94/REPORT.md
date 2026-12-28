@@ -8,32 +8,48 @@ Decisions only from what the picture and the messages show.
 **One thing that is not like a person:** while I look at a picture and think, the page's clock is held. So I had more
 time to think than a newcomer has, but not more orders. The times below are the game's own clock.
 
-State of the list: 1 Medium **done** · 1 Easy open · 2 map builder open · 3 six battles open · 4 two hours open · 5 pages **done**
+State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder open · 3 six battles open · 4 two hours open · 5 pages **done**
 
 ## The most important faults so far
 
-1. **Placing mode swallows clicks.** If a building does not fit where I click, placing mode stays on (that is meant so
+1. **The beaten enemy comes back three times, and the messages say the opposite.** Match on Easy: the town of Vidarbha was
+   burned to the last house at 21:24. Then, in the same moment: "Vidarbha has fallen." and "The old town has fallen, but
+   Vidarbha does not give up! A prince has founded a new town in the south." The same at 24:39 and at 27:00, each time a whole
+   town with hall, barracks and towers at once; the fourth stood on the spot where I had burned the second. In between
+   "Its people ask for peace" (24:17, 26:06, 26:37) with nothing to accept it with, and "When they fall too, the match is won",
+   which was not true three times. A newcomer on Easy must think that the match never ends. One new town would be a fine
+   surprise; three are a punishment for playing well. If it must stay: the goal text should say how many are left, and
+   "has fallen", "ask for peace" and "the match is won" should be silent until it is true.
+   Pictures `m2_2124_new_town.jpg`, `m2_2520_news.jpg`, `m2_2823_fourth_town.jpg`.
+2. **Placing mode swallows clicks.** If a building does not fit where I click, placing mode stays on (that is meant so
    that one can try beside it). But when I then go on to the barracks or the elephant yard and train soldiers, every
    click is taken as another try to build. Three times in one match: at 9:20 five swordsmen, at 12:15 (attack going
    on) the market, at 36:08 about twelve clicks: guards and elephants for the second army. A click on one of my own
    buildings, or on the place of a button in the panel, should end placing mode, or the message should shout.
    Picture `m1_3700_placing_swallows.jpg`.
-2. **"Attack there" at a walled town goes the long way round.** I sent the army into Nagda over the small map
+3. **"Home" does not always choose the hall.** With nothing or with soldiers chosen it does. With **villagers** chosen it
+   only moves the view, and the villagers stay chosen. The next click, meant for "Villager", is then "House". It cost me the first villagers in
+   both matches (0:33 and 1:25), just when every newcomer does exactly this: send the villagers to work, then Home, then train.
+   Picture `m2_home_keeps_villagers.jpg`.
+4. **"Attack there" at a walled town goes the long way round.** I sent the army into Nagda over the small map
    (40:39, again 41:20). It walked past the shut gate and round the whole town by the west, in a long file, although it had
    nine elephants that break gates. Nine or ten soldiers died one after the other. Picture `m1_4319_detour.jpg`.
    At 29:37, with the wall already broken beside the gate, most of the army crossed the river and battered another
    wall on the far bank (`m1_2947_over_river.jpg`).
-3. **Soldiers one screen away do not come to help.** In the attacks at 11:55 and 16:40 about ten villagers died each time
+5. **Soldiers one screen away do not come to help.** In the attacks at 11:55 and 16:40 about ten villagers died each time
    while 16 soldiers stood in the south beside the barracks. A newcomer does not know that he must
    call them.
-4. **The button "Together" shows what is so, not what a press does.** I wanted them to march together, pressed
+6. **The button "Together" shows what is so, not what a press does.** I wanted them to march together, pressed
    "Together", and had switched it off ("Own speed"). The text above the button says it rightly, but only after the press.
-5. **"Gather point" and "Demolish" change places** between hall, barracks and elephant yard, also in one building when a
+7. **"Gather point" and "Demolish" change places** between hall, barracks and elephant yard, also in one building when a
    study is finished. I pressed Demolish instead of Gather point. Good that it asks twice.
-6. A right click into dense wood often meets the ground between the trees: the villagers walk there and stand
+8. A right click into dense wood often meets the ground between the trees: the villagers walk there and stand
    idle. Ground right beside a tree could count as the tree.
-7. Soldiers who gather before the barracks cover it: a click meant for the barracks chose a spearman, and the
+9. Soldiers who gather before the barracks cover it: a click meant for the barracks chose a spearman, and the
    orders after it were lost.
+10. "Rice Field" and "Cancel" stand on the same spot of the panel: pressing "Rice Field" a second time puts it away.
+11. Small, harmless: pictures with an empty address (`<img data-pic="unit:elephant:0" src="">` and others) on the menu, the
+    pages and the last page give load errors in the browser.
 
 ## Match 1: open match, Medium. WON at 60:36
 
@@ -54,7 +70,7 @@ Everything left as the start screen offers it: enemy Nagda, land medium, 200 peo
 - Second attack 16:08 warned, 16:40 there, about 10 villagers dead. Riders hunting villagers 20:47 (3 dead). Third
   22:36, small. Fourth about 40:30.
 - My first assault at 28:00 with 30 men (and a few who came after) destroyed about seven buildings and died in the town
-  (34:26). Nagda had rebuilt all of it by 41:18. The second went the long way round (fault 2). The third, 32 men with 20
+  (34:26). Nagda had rebuilt all of it by 41:18. The second went the long way round (fault 4). The third, 32 men with 20
   spearmen against the many horsemen and 8 elephants, with new men following, broke the town: hall down 57:24.
 
 **Is Medium right for a newcomer?** Yes, I think: hard, never hopeless. The attacks are small and
@@ -77,6 +93,27 @@ fields to the gold; "Hold ground" pressed instead of a unit.
 - The change of the buildings from age to age, evening and rain, and the last page.
 
 **Wrong words:** none found in this match.
+
+## Match 2: open match, Easy. WON at 30:19
+
+Everything else as offered. We were Avanti, against Vidarbha ("Raider"). 312 orders in 32 minutes. Last page: `m2_victory.jpg`.
+
+| | Avanti (I) | Vidarbha |
+|---|---|---|
+| soldiers in all / lost | 46 / 32 | 41 / 34 |
+| villagers lost | none | 25 |
+| Nagar Age / Kila Age | about 7:50 / 13:28 | 17:01 / never |
+
+- **First attack:** announced at 11:03 ("on the march to your town from the south-east") and **never came**: at 17:50, when I
+  marched off, still nobody had arrived. Only at 28:11 some men fought one of my guards near my market. An announced attack that does not
+  come teaches that the warnings mean nothing.
+- I marched at 17:50 with 28 men (15 spearmen, 6 swordsmen, 5 guards, first elephants). Enemy hall down at 20:15, town burned at
+  21:24. Without the new towns (fault 1) it would have been a very good first match of 21 minutes.
+- **Is Easy right?** Yes, the enemy is weak and slow, and leaves time to learn. Only the end is wrong.
+- **Good:** "Nobody has been there yet. Send somebody to look first", "No more food is near, and 7 villagers have gone to
+  other work" (they did not stand idle), "Country people show where they stand: they are on the small map" with a number that
+  counts down, the short text for the sheep, the overview button "Wood" that chooses all woodcutters.
+- **My own mistakes:** fields ordered in the dark; far too many woodcutters (4000 wood at the end).
 
 ## Point 5: the pages in three sizes
 
