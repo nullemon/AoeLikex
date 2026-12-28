@@ -1,0 +1,13 @@
+{
+  "name": "age-of-india",
+  "productName": "Age of India",
+  "version": "0.88.0",
+  "description": "Age of India",
+  "author": "Juke",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "scripts": { "build": "node build.mjs", "linux": "node build.mjs linux" },
+  "electronVersion": "45.8.2",
+  "devDependencies": { "@electron/fuses": "2.1.3", "resedit": "3.1.1" }
+}
