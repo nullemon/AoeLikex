@@ -3,6 +3,7 @@ import subprocess,sys,os
 import numpy as np
 from PIL import Image,ImageFilter
 S=os.environ.get('WORK','')+'/'      # folder with steam/letters/line.png (tools/shop) and sig/signature_1.wav (tools/music/signature.py)
+film,mom,out=sys.argv[1],float(sys.argv[2]),sys.argv[3]; W,H,F=1280,720,24; NOTE,LONG=6.5,10.3
 lead=max(0,NOTE-mom); skip=max(0,mom-NOTE); total=int((LONG+skip)*F)
 b=subprocess.run(['ffmpeg','-v','error','-i',film,'-vf',f'scale={W}:{H}:flags=lanczos,fps={F}','-pix_fmt','rgb24','-f','rawvideo','-'],capture_output=True).stdout; f=np.frombuffer(b,np.uint8).reshape(-1,H,W,3)
 T=Image.open(S+'steam/letters/line.png').convert('RGBA'); T=T.crop(T.getchannel('A').getbbox()); sm=lambda u:(lambda v:v*v*(3-2*v))(min(1,max(0,u)))
