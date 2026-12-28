@@ -169,7 +169,7 @@ const LEVEL = {
 // The background of a place, rounds of 20 s or more. db: how loud when the view is full of it (mean, on the same scale); dull: nothing above this pitch (Hz), so that voices stay a murmur without words;
 // rest: how much is left while it rests, for none of them runs on for ever: each comes for half a minute or so and goes again.
 const BEDS = {
-  wind: { db: -44, rest: 0.25 }, river: { db: -42, rest: 0.5 }, crickets: { db: -50, rest: 0 }, village: { db: -41, rest: 0, dull: 1100 }, market: { db: -39, rest: 0.2, dull: 1000 },
+  wind: { db: -44, rest: 0.25 }, river: { db: -42, rest: 0.5 }, crickets: { db: -50, rest: 0 }, village: { db: -41, rest: 0, dull: 1100 }, market: { db: -42, rest: 0.2, dull: 1000 },
   fire: { db: -34 },
   // rain: the first version, the owner's choice, not to be changed any more. Four layers (tools/sound/rain.py), each played twice from different places and at slightly different speeds, to the left and to the right, so that it is wide and never comes round.
   rain_hush: { db: -27, slow: 7, wide: 0.015 }, rain_patter: { db: -31, slow: 6, wide: 0.02 }, rain_drops: { db: -35, slow: 5, wide: 0.002 }, rain_gust: { db: -33, slow: 4, wide: 0.03 },
