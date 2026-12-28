@@ -215,7 +215,7 @@ def make(frames):
         if f < 14: a = (f / 14); return look(W_((-1.00 + .05 * a, -.30 + .03 * a, .15)) + by_hand(t, 3, .004), W_((-.50, .0, .010)) + by_hand(t, 4, .003)), 42, W_(bow.nock(pull(f)))
         if f < 24: a = (f - 14) / 10; return look(W_((-.42 + .03 * a, .40 - .02 * a, -.10)) + by_hand(t, 3, .004), W_((.06, 0, .035)) + by_hand(t, 4, .003)), 40, W_((0, 0, 0))
         if f < FLY: return look(W_((-1.10, -.34, .17)) + by_hand(t, 3, .004), W_((-.52, .0, .010)) + by_hand(t, 4, .003)), 44, W_(bow.nock(full) - V3(.05, 0, 0))
-        p, d = arrow_at(f); mid = p - d * .45; a = float(sm(f, 92, 116)); b = float(sm(f, FLY, FLY + 18)); q = float(sm(f, HIT - 4, HIT + 2)); off = V3(-.40, -.86, .17) * (1 - a) + V3(-.13, -.92, .10) * a; off = off + V3(-.10, .25, .05) * (1 - b) * (1 - a); off[1] += .55 * q; aim = V3(1.15, 5., -1.15) * (1 - a) + V3(.0, 5., -.10 - .12 * (1 - q)) * a; return look(mid + off + by_hand(t * 2, 13, .025), mid + aim + by_hand(t * 2, 14, .12)), 24 + 6 * a, p - d * (.35 - .3 * a)
+        p, d = arrow_at(f); mid = p - d * .45; a = float(sm(f, 92, 116)); b = float(sm(f, FLY, FLY + 18)); q = float(sm(f, HIT - 4, HIT + 2)); off = V3(-.40, -.86, .17) * (1 - a) + V3(-.13, -.92, .10) * a; off = off + V3(-.10, .25, .05) * (1 - b) * (1 - a); off[1] += .55 * q; z = float(sm(f, HIT - 5, HIT + 1)); off[1] += .20 * z; aim = V3(1.15, 5., -1.15) * (1 - a) + V3(.0, 5., -.10 - .12 * (1 - q)) * a; at = mid + off + by_hand(t * 2, 13, .025); to = mid + aim + by_hand(t * 2, 14, .12) * (1 - z); c = held(f)[:3, 3]; to = at + (to - at) / np.linalg.norm(to - at) * (1 - z) + (c - at) / np.linalg.norm(c - at) * z; return look(at, to), 24 + 6 * a + 14 * z, p - d * (.35 - .3 * a)
     folder = os.path.join(OUT, 'arrow'); os.makedirs(folder, exist_ok=True); print('arrow built', flush=True)
     for f in frames:
         png = os.path.join(folder, '%04d.png' % f)
@@ -223,7 +223,7 @@ def make(frames):
         began = time.time(); [m_(f) for m_ in tick]; (hands if f < FLY else fly)(f)
         if near and f >= FLY: [setattr(o_, 'hide_render', True) for _, _, L in hs for o_ in L]; [setattr(m_.o, 'hide_render', True) for m_ in [bow.w, bow.c] + [w_[0] for w_ in bow.b]]
         if far: [k_.go(f) for k_ in kits]
-        vd = os.path.join(tmp, 'd%d.vdb' % f); cl.to(f / FPS, vd); (a, lens, fo), (b, _, _) = eye(f), eye(f + (1 if f + 1 not in (14, 24, FLY) else .001)); rail(cam, (a, b)); cam.data.lens = lens; cam.data.dof.aperture_fstop = 4. if f < FLY else 2.8; cam.data.dof.focus_distance = float(np.linalg.norm(a[:3, 3] - fo)); s.frame_set(1); c_.seed = f; s.render.filepath = png + '.part.png'; shoot(png); os.remove(vd); print('picture', f, round(time.time() - began, 1), 's', flush=True)
+        vd = os.path.join(tmp, 'd%d.vdb' % f); cl.to(f / FPS, vd); (a, lens, fo), (b, _, _) = eye(f), eye(f + (1 if f + 1 not in (14, 24, FLY) else .001)); rail(cam, (a, b)); cam.data.lens = lens; cam.data.dof.aperture_fstop = 10. if f < 14 else 4. if f < FLY else 2.8; s.render.motion_blur_shutter = float(os.environ.get('SHUTTER', .45)) * (.45 if f < 14 else 1); cam.data.dof.focus_distance = float(np.linalg.norm(a[:3, 3] - fo)); s.frame_set(1); c_.seed = f; s.render.filepath = png + '.part.png'; shoot(png); os.remove(vd); print('picture', f, round(time.time() - began, 1), 's', flush=True)
 
 
 if __name__ == '__main__':

@@ -6,3 +6,4 @@ One thread renders at a time. Newest line at the bottom.
 - 18:33 Rain clip: opening 5 (riders out of the mist): still ready, `openings/5.jpg`, script `openings/opening_mist.py`; the film follows when the card is free. Opening 6 (the city gate): scene built, its still is being drawn on the processor.
 - 18:42 Teaser: opening 4 (the arrow): still ready, `openings/4.jpg`, script `openings/opening_arrow.py`. The film of opening 2 is rendering, about 60 pictures left.
 - 18:52 Rain clip: opening 6 (the city gate): still ready, `openings/6.jpg`, script `openings/opening_pataliputra.py`. Both films follow, opening 5 first, when the card is free.
+- 19:07 Teaser: opening 2 (the stone comes alive): film ready, `openings/2.mp4`, 7.0 s, 168 pictures, with sound (`openings/opening_join.py`). Known: between the turning head and the walk the head has more stone on it again than just before the cut. Card free for the film of opening 5; the film of opening 4 is ready to render.

@@ -48,14 +48,14 @@ def arrow(n):
 
 def finish(s):
     """A small room behind everything, a soft ceiling, short fades."""
-    n = int(.9 * SR); ir = noise(n)[:, None] * np.ones((1, 2)); ir[:, 1] = noise(n); ir = band(ir, 180, 3800) * np.exp(-np.arange(n) / SR * 6.5)[:, None]; ir /= np.sqrt((ir ** 2).sum(0)); m = len(s) + n; wet = np.fft.irfft(np.fft.rfft(s, m, axis=0) * np.fft.rfft(ir, m, axis=0), m, axis=0)[:len(s)]; x = s + .16 * wet; x = np.tanh(x * 1.25) / 1.25; x *= .89 / max(np.abs(x).max(), 1e-6) if np.abs(x).max() > .89 else 1; e = int(.12 * SR); x[-e:] *= np.linspace(1, 0, e)[:, None]; return x
+    n = int(.9 * SR); ir = noise(n)[:, None] * np.ones((1, 2)); ir[:, 1] = noise(n); ir = band(ir, 180, 3800) * np.exp(-np.arange(n) / SR * 6.5)[:, None]; ir /= np.sqrt((ir ** 2).sum(0)); m = len(s) + n; wet = np.fft.irfft(np.fft.rfft(s, m, axis=0) * np.fft.rfft(ir, m, axis=0), m, axis=0)[:len(s)]; x = s + .16 * wet; x = np.tanh(x * 1.25) / 1.25; x *= .89 / max(np.abs(x).max(), 1e-6) if np.abs(x).max() > .89 else 1; e = int(.12 * SR); x[-e:] *= np.linspace(1, 0, e)[:, None]; return x * .60      # about -14 LUFS, no peak over -2 dB
 
 
 def main(what, src, out):
     from PIL import Image
     from scipy.ndimage import gaussian_filter as gf
     n, last = dict(stone=(168, 167), arrow=(144, 124))[what]; x = finish(dict(stone=stone, arrow=arrow)[what](n)); wav = os.path.join(tempfile.mkdtemp(), 's.wav'); w = wave.open(wav, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype('<i2').tobytes()); w.close(); r = np.sqrt((x ** 2).mean()); print('sound %.2f s, rms %.1f dB, peak %.2f' % (len(x) / SR, 20 * math.log10(r), np.abs(x).max()), 'per half second dB:', [round(20 * math.log10(np.sqrt((x[i:i + SR // 2] ** 2).mean()) + 1e-6)) for i in range(0, len(x), SR // 2)])
-    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1280x720', '-r', str(FPS), '-i', '-', '-i', wav, '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '224k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE); gr = np.random.RandomState(1)
+    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1280x720', '-r', str(FPS), '-i', '-', '-i', wav, '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '224k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE); gr = np.random.RandomState(1)
     for k in range(n):
         if k > last: a = np.zeros((720, 1280, 3), np.float32)
         else:
