@@ -3,8 +3,8 @@
 .toast, #tasks { padding: 7px 14px; } .toast.go { padding-left: 38px; }
 #tasks::before, .toast::after, #leaders button::before { content: ''; position: absolute; z-index: -1; pointer-events: none; background: var(--face) 0 0 / 96px 48px; opacity: .58; -webkit-mask: var(--across), var(--down); -webkit-mask-composite: source-in; mask: var(--across), var(--down); mask-composite: intersect; }
 #tasks::before { inset: -4px -14px -8px -10px; --across: linear-gradient(90deg, #000 70%, #0000); --down: linear-gradient(#000 78%, #0000); }
-.toast.bad, #tasks p.bad, #tasks .risks .bad, #leaders .dire b { color: #ffb8a2; }
-.toast::after { inset: -5px -34px; opacity: .66; --across: linear-gradient(90deg, #0000, #000 22%, #000 78%, #0000); --down: linear-gradient(#0000, #000 25%, #000 75%, #0000); }
+.toast.bad, #tasks p.bad, #tasks .risks .bad, #leaders .dire b { color: #ffcdbb; }
+.toast::after { inset: -5px -34px; opacity: .84; --across: linear-gradient(90deg, #0000, #000 16%, #000 84%, #0000); --down: linear-gradient(#0000, #000 25%, #000 75%, #0000); }
 #leaders button::before { inset: -3px -10px -3px -16px; --across: linear-gradient(270deg, #000 76%, #0000); --down: linear-gradient(#0000, #000 14%, #000 84%, #0000); }
 /* ---------- end of the look */
 @media (max-width: 899px), (max-height: 520px) { .toast, #tasks { padding: 4px 8px; } .toast.go { padding-left: 32px; } .toast::after { inset: 0 -8px; --across: linear-gradient(90deg, #0000, #000 10%, #000 90%, #0000); } #tasks::before { inset: -3px -10px -5px -5px; } }

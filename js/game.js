@@ -647,7 +647,7 @@ export class Game {
     else if (type !== 'age' + (p.age + 1)) return 'That age has already come';
     else if (p.age >= this.lastAge) return 'This battle belongs to its own age';
     else if (this.advancing(b.owner)) return 'The new age is already on its way';
-    else if (!this.readyToAdvance(b.owner)) return 'First build a Barracks and one more building that trains soldiers';
+    else if (!this.readyToAdvance(b.owner)) return this.lacksFor(b.owner);
     const cost = IMPROVEMENTS[type] ? costNow(this, type) : def.cost, miss = this.missing(b.owner, cost);
     if (miss) return 'Not enough ' + resWord(miss);
     this.pay(b.owner, cost);
@@ -702,6 +702,9 @@ export class Game {
   }
   advancing(owner) { return this.active.some((e) => e.kind === 'building' && e.owner === owner && !e.dead && e.queue.some((q) => q.type.startsWith('age'))); }
   get lastAge() { return (this.mission && (this.mission.lastAge || (this.mission.village && this.players[0].age))) || AGE_MAX; } // no battle outgrows its own time
+  lacksFor(owner) { // what still has to be built before the next age, by name
+    const has = this.active.some((e) => e.type === 'barracks' && e.owner === owner && e.built && !e.dead); return has ? 'First build one more building that trains soldiers: an Archery Range or a Stable' : 'First build a Barracks, and an Archery Range or a Stable';
+  }
   readyToAdvance(owner) {
     if (this.players[owner].age >= this.lastAge) return false;
     const has = new Set(this.active.filter((e) => e.kind === 'building' && e.owner === owner && e.built && !e.dead && e.def.trains && e.type !== 'town' && !e.def.wharf).map((e) => e.type));
@@ -733,7 +736,8 @@ export class Game {
     this.pay(owner, cost);
     if (def.door) for (let j = 0; j < def.h; j++) for (let i = 0; i < def.w; i++) { const w = this.wallAt(tx + i, ty + j, owner, true); if (w) { w.dead = true; this.stand(w, false); } } // the gate takes the place of the wall
     const b = this.addBuilding(type, owner, tx, ty, false); if (cost === NEW_HALL) b.paid = cost; // what comes back if it is given up
-    if (builders && builders.length) this.cmdBuild(builders, b);
+    // whoever is in the middle of another house close by finishes that first: afterwards he goes on to this one by himself (updateBuild). Nobody leaves a begun house standing
+    if (builders && builders.length) this.cmdBuild(owner === 0 && !def.line && !def.door && type !== 'town' ? builders.filter((u) => { const w = u.order && u.order.t === 'build' && this.byId.get(u.order.id); return !(w && !w.dead && !w.built && w.progress > 0 && Math.hypot(w.x - b.x, w.y - b.y) < 12); }) : builders, b);
     this.stepAside([b]);
     if (def.sacred) this.tell(b, 'begun');
     return b;
@@ -1341,7 +1345,7 @@ export class Game {
     this.events.push({ type: 'trained', owner: b.owner, x: u.x, y: u.y, unit: type });
     if (b.rally) {
       const t = b.rally.id ? this.byId.get(b.rally.id) : null;
-      const more = type === 'villager' && b.rally.res && (!t || t.dead) ? this.findNode(b.rally.x, b.rally.y, b.rally.res, 12, u) : null; // the grove he was meant for is used up: the next one
+      const more = type === 'villager' && b.rally.res && (!t || t.dead || (t.type === 'farm' && this.farmBusy(t))) ? this.findNode(b.rally.x, b.rally.y, b.rally.res, 12, u) || (t && !t.dead ? this.nearWork(u, 14) : null) : null; // the grove he was meant for is used up: the next one
       if (t && t.kind === 'unit' && orders.joins(this, u, t)) { b.rally.x = t.x; b.rally.y = t.y; }
       else if (more) this.cmdGather([u], more);
       else if (t && !t.dead && (t.res || t.kind === 'beast') && type === 'villager') this.cmdGather([u], t);
@@ -1652,7 +1656,7 @@ export class Game {
     const last = own.filter((e) => e.type !== 'farm' && !e.def.passive && !e.def.lowly), fresh = last.filter((e) => !e.told); if (last.length > 6 || !fresh.length) return;
     const P = this.players[0], N = this.map.size; for (const e of fresh) { e.told = 1; e.seen = true; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const x = Math.floor(e.x) + i, y = Math.floor(e.y) + j; if (this.map.inside(x, y)) P.explored[y * N + x] = 1; } this.events.push({ type: 'land', x: e.x, y: e.y }); }
     this.lastSaid ||= {}; if (last.length > 1 && this.time - (this.lastSaid[o] ?? -99) < 60) return; this.lastSaid[o] = this.time; // he builds on: each new hut is shown, but told once a minute
-    this.events.push({ type: 'say', text: proper(last.length > 1 ? `Only ${last.length} buildings of ${whose} are left: destroy them${this.sides > 2 ? '' : ' to win'}. Country people show where they stand: they are on the small map.` : `Only one building of ${whose} is left: destroy it${this.sides > 2 ? '' : ' to win'}. Country people show where: it is on the small map.`), x: fresh[0].x, y: fresh[0].y });
+    this.events.push({ type: 'say', text: proper(last.length > 1 ? `Only ${last.length} buildings of ${whose} are left: destroy them. Country people show where they stand: they are on the small map.` : `Only one building of ${whose} is left: destroy it. Country people show where: it is on the small map.`), x: fresh[0].x, y: fresh[0].y });
   }
   // Empty houses do not make one either: nobody is left, and nobody can be raised. Then the match does not wait until the last hut is pulled down.
   deserted(owner) {

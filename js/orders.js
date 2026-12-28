@@ -493,7 +493,7 @@ export function march(g, units, x, y, opt = {}) {
   if (!kind) {
     g.cmdMove(units, x, y, amove, add, false);
     const men = units.filter(soldier);
-    if (!rush && men.length > 1) { const slow = [0, 1].map((w) => Math.min(...men.filter((u) => !!u.def.boat === !!w).map((u) => g.quick(u)))); for (const u of men) { const pace = slow[u.def.boat ? 1 : 0]; let o = u.order; if (!o) continue; if (o.t === 'attack' && o.resume) o = o.resume; while (o.then) o = o.then; if (o.t === 'move' || o.t === 'amove') o.pace = pace; } }
+    if (!rush && men.length > 1) { const slow = [0, 1].map((w) => Math.min(...men.filter((u) => !!u.def.boat === !!w).map((u) => g.quick(u)))); for (const u of men) { const pace = slow[u.def.boat ? 1 : 0]; let o = u.order; if (!o) continue; if (o.t === 'attack' && o.resume) o = o.resume; while (o.then) o = o.then; if (o.t === 'move' || o.t === 'amove') o.pace = u.def.cls === 'gun' && !u.def.front ? pace * 0.93 : pace; } }
     return null;
   }
   const work = units.filter((u) => !soldier(u) && !formOf(u)); // villagers who were never drilled go their own way and wait for nobody

@@ -100,6 +100,11 @@ export class Input {
     }
     return null;
   }
+  // An old pipal, banyan or khejri under the pointer: its name
+  holy(px, py) {
+    const R = this.app.renderer, z = R.cam.zoom, g = this.game, m = flora(g.map).marks.find((o) => { if (!o.holy || !g.exploredAt(o.x, o.y)) return false; const [x, y] = R.project(o.x, o.y), f = this.app.sprites.man.nodes[o.name], h = f ? f.ay * 0.4 : 60; return Math.abs(px - x) < h * 0.55 * z && py > y - h * z && py < y + 12 * z; });
+    return m && (/banyan/.test(m.name) ? 'banyan' : /peepal/.test(m.name) ? 'pipal' : 'khejri');
+  }
   // A stack of straw (js/flora.js) looks like food and is none.
   straw(px, py) {
     const R = this.app.renderer, z = R.cam.zoom, g = this.game;
@@ -359,6 +364,7 @@ export class Input {
     } else {
       if (!g.map.inside(Math.floor(wx), Math.floor(wy))) return;
       if (!ent && vills.length && !army.length && !front && this.straw(px, py)) { this.app.ui.toast('Only straw: nothing to gather'); this.app.audio.play('error'); return; } // they stay at their work
+      const old = !ent && vills.length && !army.length && !front && this.holy(px, py); if (old) { this.app.ui.toast(`This old ${old} is holy to the people: nobody fells it. Send them to other trees.`); this.app.audio.play('error'); return; }
       g.cmdMarch(units, wx, wy, { amove: v.amove, add: this.shift, look: front ? front.look : null, wide: front ? front.wide : 0, kind: front ? front.kind : null });
       mark(wx, wy, v.amove ? '#ff9a4d' : '#7dff7d');
     }

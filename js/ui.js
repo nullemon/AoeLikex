@@ -104,7 +104,8 @@ export class UI {
     });
     $('goods').addEventListener('click', (e) => { const r = e.target.closest('.res'); if (r) this.tell(r.title, null, 4000); });
     $('btn-idle').addEventListener('click', (e) => app.nextIdle(e.shiftKey));
-    $('btn-army').addEventListener('click', () => app.selectArmy());
+    // A second press soon after the first, while the same soldiers are still the chosen ones: the view goes to them. In a host too large for one choice it takes the next part instead (selectArmy).
+    $('btn-army').addEventListener('click', () => { const ids = () => app.input.selectedEnts().map((e) => e.id).join(), now = performance.now(), was = ids(), again = was && now - (app.armyAt || -9e9) < 3000 && was === app.armyIds; app.selectArmy(); app.armyAt = now; app.armyIds = ids(); if (again && was === app.armyIds) app.goTo(app.input.selectedEnts()); });
     $('btn-army').addEventListener('dblclick', () => app.goTo(app.input.selectedEnts())); // twice: to where they are
     // Only a second press directly after the first means "the others": whoever has done anything else in between begins again.
     const other = (army, idle) => { if (!army) app.round = null; if (!idle) app.idleAt = null; };
@@ -534,13 +535,14 @@ export class UI {
           btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, shut ? 'poor shut' : g.canAfford(0, d.cost) ? '' : 'poor', d.cost, shut);
         }
         const next = g.players[0].age + 1, a = next <= g.lastAge && AGES[next];
-        if (first.type === 'town' && a && !g.advancing(0)) {
+        if (first.type === 'town' && a && g.advancing(0)) btn('train', 'age' + next, broad('town', next), a.name, `The ${a.name} is on its way.`, 'age poor wide'); // it keeps its place, so that no other button moves under the pointer
+        else if (first.type === 'town' && a) {
           const ready = g.readyToAdvance(0);
-          btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? (g.mission && a.then) || a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
+          btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? (g.mission && a.then) || a.desc : g.lacksFor(0) + '.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
         }
         this.improvements(g, first, btns);
         const trains = g.trains(first).length > 0; // the tents of an army and the halls of some battles train nobody: no gathering point there
-        if (trains) hint = first.def.wharf ? 'Point at the water to set where new boats go: a shoal, and they fish there.' : 'Point at the map to set where new units gather.';
+        if (trains) hint = first.def.wharf ? 'Point at the water to set where new boats go: a shoal, and they fish there.' : (matchMedia('(pointer: coarse)').matches ? 'Point at the map to set where new units gather.' : 'Right-click the map to set where new units gather.');
         this.queue(first, sel, btns, vals);
         if (first.popBlocked && first.queue.length && sel.length === 1) hint = roomText(g);
         if (trains) btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));

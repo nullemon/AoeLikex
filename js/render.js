@@ -34,6 +34,8 @@ export function toScreen(x, y) { return [(x - y) * HW, (x + y) * HH]; }
 export function toWorld(sx, sy) { return [(sy / HH + sx / HW) / 2, (sy / HH - sx / HW) / 2]; }
 
 const OLD = typeof location !== 'undefined' && /[?&]draw=old\b/.test(location.search); // ?draw=old in the address, for comparing: no pictures kept ready (put()), no single picture while the zoom moves (rigid())
+let card; // is this a strong graphics card? Asked once, of a small drawing surface that is given back at once
+const strong = () => { if (card === undefined) { card = false; try { const c = document.createElement('canvas'), gl = c.getContext('webgl'), x = gl && gl.getExtension('WEBGL_debug_renderer_info'), name = gl ? String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : ''; card = /nvidia|geforce|quadro|radeon (rx|pro)|apple m\d/i.test(name); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* then it counts as a weak one */ } } return card; };
 const KEEP = typeof location !== 'undefined' && /[?&]draw=kept\b/.test(location.search); // ?draw=kept: pictures kept ready from the first moment, for comparing; without it only where the graphics are slow (judge())
 export const ZOOM_MIN = 0.4, ZOOM_MAX = 3;
 const WIDEST = 24; // tiles from the left to the right edge of the window at the farthest zoom, a quarter of a small land, about as in the great games of this kind (the owner, 27 December: 41 were too many)
@@ -262,8 +264,11 @@ export class Renderer {
   }
   // Are pictures kept ready at the size of the screen (put())? On weak graphics they double the pictures a second, on strong ones they cost some (measured on both cards of one laptop,
   // 27 December 2026). So it is tried out: where the game goes slower than 36 pictures a second while the view does not zoom, they are kept, and if that helps nothing, no longer.
+  // Most laptops draw with weak graphics, and there the kept pictures bring 17 up to 55 a second; a strong card loses a little by them and stays far above 60. So they are kept from
+  // the first moment, unless the card says that it is a strong one; then it is tried out as described, and a trial that said no is made again half a minute later (the view may have moved meanwhile).
   judge(dt, zooming) {
-    if (LEAN || OLD) return; if (KEEP || this.weak) { this.ready = this.judged = true; return; } if (this.judged || !(dt > 0) || dt > 0.5) return;
+    if (LEAN || OLD) return; if (KEEP || this.weak || !strong()) { this.ready = this.judged = true; return; } if (!(dt > 0) || dt > 0.5) return;
+    if (this.judged) { if (this.ready || (this.again = (this.again || 0) + dt) < 30) return; this.again = 0; this.judged = false; this.trial = null; }
     const q = (this.trial ||= { n: 0, t: 0, was: 0, wait: 0.6 }); if (zooming) { q.n = q.t = 0; return; } if (q.wait > 0) { q.wait -= dt; return; }
     q.n++; q.t += dt; if (q.t < 0.8) return; const mean = q.t / q.n; q.n = q.t = 0;
     // One stutter (another program, two hundred men at once) says nothing: it has to be slow three times running, and it has to be slow again when the kept pictures are taken away.
@@ -850,6 +855,7 @@ export class Renderer {
     if (e.def.door && e.built) return; // in strips
     const now = performance.now() / 1000; let w = this.sites.get(e);
     if (!e.built) {
+      if (e.type === 'farm' && this.using.field(ctx, e, true)) return; // a field that is being laid out: bare earth, never beams and bricks
       const n = sp.riseStage(e, look);
       if (n >= 0) { // the next stage comes up out of a puff of dust
         if (!w) this.sites.set(e, (w = { n, was: n, t: 0 }));

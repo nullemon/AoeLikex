@@ -50,7 +50,7 @@ export class Tidings {
     if (at !== this.restAt) { this.restAt = at; this.restT = now; v.name = null; return; }
     if (now - this.restT < 450) return; if (!v.placing && !(now - this.askT < 250)) { this.askT = now; v.hover = inp.entityAt(inp.hoverX, inp.hoverY); } // the view may have moved below it, or he may have walked away
     const e = v.hover; if (!e || e.dead || v.placing || v.box || inp.pointers.size || !app.renderer.canvas.matches(':hover') || v.selected.has(e.id) || !app.game.shown(e)) { v.name = null; return; }
-    v.name = (e.kind === 'building' ? nameOf(e.type, e.style) : e.kind === 'node' && e.type === 'tree' && TREE_NAMES[app.sprites.treeKind(e)]) || e.def.name; v.nameX = inp.hoverX; v.nameY = inp.hoverY;
+    v.name = (e.kind === 'building' ? nameOf(e.type, e.style) : e.kind === 'node' && e.type === 'tree' && TREE_NAMES[app.sprites.treeKind(e)]) || e.def.name; if (e.kind === 'node' && e.type === 'tree') v.name += ': wood'; v.nameX = inp.hoverX; v.nameY = inp.hoverY;
   }
   // Who is attacked.
   attacked(g, ev) {
@@ -162,7 +162,7 @@ export class Tidings {
       if (all.length) {
         this.idleT = t; const n = all.length, last = all[all.length - 1], who = n > 1 ? `${n} villagers` : 'A villager', wait = n > 1 ? 'wait' : 'waits', u = g.byId.get(last.id), why = all.every((e) => e.why === last.why) ? last.why : '';
         const farm = last.res === 'food' && !(g.mission && (g.mission.nobuild || (g.mission.builds && !g.mission.builds.includes('farm'))));
-        const text = why === 'spent' ? `${{ wood: 'The trees here are cut down', food: 'The food here is used up', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[last.res] || 'Nothing is left to gather here'}, and nothing of the kind is near. ${who} ${wait}: the Idle button finds them.${farm ? ' Build Rice Fields for more food.' : ''}${last.res === 'iron' && !g.mission && !BUILDINGS.market.unseen ? (g.hasMarket(0) ? ' The Market sells gold.' : stalls(g) ? ' A Market sells gold: build one.' : '') : ''}`
+        const text = why === 'spent' ? `${{ wood: 'The trees here are cut down', food: 'The food here is used up', stone: 'The stone here is broken out', iron: 'The gold here is dug out' }[last.res] || 'Nothing is left to gather here'}, and nothing more of the kind is close by. ${who} ${wait}: the Idle button finds them.${farm ? ' Build Rice Fields for more food.' : ''}${last.res === 'iron' && !g.mission && !BUILDINGS.market.unseen ? (g.hasMarket(0) ? ' The Market sells gold.' : stalls(g) ? ' A Market sells gold: build one.' : '') : ''}`
           : why === 'done' ? `The building is finished. ${who} ${wait} for new work: the Idle button finds them.`
           : why === 'way' || why === 'build' ? `${who} ${n > 1 ? 'find' : 'finds'} no way to the work and ${wait}: the Idle button finds them.` : `${who} have stopped work and wait: the Idle button finds them.`;
         this.say(g, n > 1 ? text : text.replace('finds them', 'leads there'), '', [u.x, u.y], true, 8000);
