@@ -12,7 +12,7 @@ index 24a07695..028d7285 100644
  FORT = WILD or WALL or GATE or WHAT.startswith('tower') or WHAT.startswith('lookout')          # others are lived in and cared for: they grow less
  CARE = 1.15 if WILD else 1. if FORT else .62
 diff --git a/tools/blender/hurt.py b/tools/blender/hurt.py
-index c0153b46..086e7672 100644
+index c0153b46..716e8927 100644
 --- a/tools/blender/hurt.py
 +++ b/tools/blender/hurt.py
 @@ -36,7 +36,7 @@ if WHAT == 'lookout_a4': render_layers = importlib.import_module('age4_war').cal
@@ -33,7 +33,28 @@ index c0153b46..086e7672 100644
  
  
  def spec(k): return SPEC.get(WHAT.replace('_open', '').replace('gate_y', 'gate_x'), {}).get(k)
-@@ -584,7 +584,7 @@ def run_hurt():
+@@ -334,6 +334,7 @@ def soot(ts, eye, pl, k, hole, scar, br):
+     rs = np.random.default_rng(5); rs.shuffle(dark); S += [(p, .42 if k == 1 else .6, .75 if k == 1 else .95) for p in dark[:2 if k == 1 else 4]]
+     p = eye.p[np.isin(eye.cl, list(WALLY | ROOFY))]; S += [(q, .34 + .3 * rs.random(), .6 if k == 1 else .8) for q in p[rs.integers(0, len(p), 2 if k == 1 else 5)]]
+     for t in ts:
++        if t.o.get('lives'): continue      # a living tree is not burnt
+         near = np.zeros(len(t.lo), bool)
+         for q, r, a in S: near |= ((q > t.lo - r * 1.3) & (q < t.hi + r * 1.3)).all(1)
+         near &= ~t.gone
+@@ -477,6 +478,12 @@ PL = {}      # one plan for all pictures of a building
+ 
+ 
+ def draw(fn, seed, frame, k, h, flat, after=None):
++    own = (lambda k: Q.N8.fence_hurt(MASK[0], k)) if WHAT == 'fence' else getattr(fn, 'hurt', None)
++    if own:      # too light for the rules: new8.py models its damage itself
++        g = setup(*frame); pa.rnd.seed(seed); own(k); bpy.context.view_layer.update()
++        if after: return after(g, frame[0], frame[1])
++        rgb, cov, sh = render_layers(g, *frame[:2]); at = [np.array([.2, -.1, 1.5]), np.array([.1, -.1, .35])] if 'gate' in WHAT else []; at = [np.array([-p[1], -p[0], p[2]]) for p in at] if '_y' in WHAT else at
++        return (*crisp(rgb, cov), sh * 0 if flat else sh), [[round(float(p @ RIGHT) * 45.2548), round(-float(p @ UP) * 45.2548)] for p in at]
+     g = setup(*frame); ts = model(fn, g, seed); eye = Eye(ts, *frame); pl = PL.get(seed) or PL.setdefault(seed, plan(ts, eye, h)); sooty(); fl = suffer(ts, eye, pl, k, np.random.default_rng(seed + 31)); bpy.context.view_layer.update()
+     if after: return after(g, frame[0], frame[1])
+     from stages import trim
+@@ -584,7 +591,7 @@ def run_hurt():
          def after(g, w, h): return ruin.falling(g, w, h)
          if WHAT.startswith('malik'): cast(int(WHAT[5]))
          ruin.TIMES = (.30, .48, .64, .82, 1.); return pack(WHAT, draw(t['fn'], t.get('seed', 4), frame, 2, n / 2, t.get('flat'), after), frame, 'falls', '_fall', colours_=90)
@@ -43,7 +64,7 @@ index c0153b46..086e7672 100644
          for k in states: a, b = draw(THINGS[name]['fn'], t.get('seed', 4), frame, k, n / 2, t.get('flat')); fr.append(a); fl.append(b); whole.append(u and u[0])
      pack(WHAT, fr, frame, whole=whole, more={'fires': fl})
 diff --git a/tools/blender/rise.py b/tools/blender/rise.py
-index d4b3ff16..120923c0 100644
+index d4b3ff16..94d6f2ae 100644
 --- a/tools/blender/rise.py
 +++ b/tools/blender/rise.py
 @@ -37,6 +37,10 @@ if WHAT.startswith('vidya'):      # the seat of learning (vidya.py)
@@ -71,7 +92,7 @@ index d4b3ff16..120923c0 100644
  for n_ in ('mill', 'mill_a2', 'mill_a3', 'mill_a4'): SPEC[n_]['spots'] = [(-.55, -.60), (.15, -.70), (.72, -.45)]      # on the threshing floor
 +SPEC.update({'smithy_a%d' % a: dict(room=(-.46, 1.34, .12, 1.34), sides='E', spots=[(-.90, -.80), (-.10, -.62), (.80, -.70)]) for a in (2, 3, 4)})
 +for n_ in ('smithy_a3', 'smithy_a4'): SPEC[n_]['keep'] = lambda k, p, s, lo, hi, cl: s & ((hi[:, 2] < 1.9) | np.array(['furnace' in t.split() for t in p['tag']]))      # the little roof over the smoke hole comes last
-+SPEC.update({'arogya_a%d' % a: dict(room=(-1.40, 1.40, .72, 1.40), sides='', spots=[(.45, -1.05), (.80, -.20), (1.10, -.75)]) for a in (3, 4)})
++SPEC.update({'arogya_a%d' % a: dict(room=(-1.40, 1.40, .72, 1.40), sides='', rafters=True, keep=lambda k, p, s, lo, hi, cl: s & ~((cl == 'roof') & ((hi - lo).max(1) > .8)), spots=[(.45, -1.05), (.80, -.20), (1.10, -.75)]) for a in (3, 4)})
 +SPEC['sarai'] = dict(room=(-1.38, 1.38, .82, 1.38), sides='', spots=[(.55, -.75), (.20, -.20), (1.0, .10)])
  SPEC.update({'elephantpen_a4': dict(room=(-1.84, 1.84, .56, 1.84)), 'range_a4': dict(room=(-1.36, .10, .32, 1.36)), 'stable_a4': dict(room=(-1.36, 1.32, .20, 1.36))})
  
@@ -84,6 +105,15 @@ index d4b3ff16..120923c0 100644
              if WHAT == 'vidya': VD.game_tree(*VD.TREE)
          else:
              def keep(p):
+@@ -602,7 +612,7 @@ def stages(name, ground, t):
+                 B.done()
+             if k == 4 and not raw4 and name not in L3:
+                 for lo, hi, tag, col in rooms: box(*(hi - lo), (lo + hi) / 2, mat(col if col[0] == '#' else '#8d6a50', 1))
+-            if k == 4 and AGEN < 3:
++            if k == 4 and (AGEN < 3 or sp.get('rafters')):
+                 for r in P.roofs: rafters(r[0], r[1], r[2])
+             sides = sp.get('sides', 'SE')
+             if k > 2 and sides: scaffold(X0, X1, Y0, Y1, sp.get('up', {}).get(k, (hw + .30) if k == 3 else (L3[name][3] or hw) - .04 if name in L3 else wt + .12), sides, load=lambda x, y, z: basket(x, y, z, cols if AGEN < 3 else None, .75), **sp.get('scaf', {}))
 @@ -631,7 +641,7 @@ for w_ in 'xy': THINGS['mend' + w_] = dict(fn=mend(4, w_), size=4, up=150, only=
  def put_default(k, c):
      """Heaps of material: on the plot itself before work begins, then in front of the walls, dwindling."""
@@ -127,7 +157,7 @@ index d4b3ff16..120923c0 100644
 -if __name__ == '__main__': run_walls() if WHAT.startswith('wall') else run_rise()
 +if __name__ == '__main__': run_walls() if WHAT.startswith('wall') or WHAT == 'fence' else run_rise()
 diff --git a/tools/blender/ruin.py b/tools/blender/ruin.py
-index 6901f240..687c45ca 100644
+index 6901f240..d8747ce8 100644
 --- a/tools/blender/ruin.py
 +++ b/tools/blender/ruin.py
 @@ -81,6 +81,12 @@ KEEP.update({     # the mill (mill.py): the quern of stone, stumps of posts, pil
@@ -143,6 +173,14 @@ index 6901f240..687c45ca 100644
  FLOOR = {'town_a3': (-1.25, 1.25, -.55, 1.45, .60), 'town_a4': (-1.3, 1.3, -.6, 1.5, .64)}       # a high plinth that stays: what stood on it comes to rest there (x0, x1, y0, y1, height)
  # the compound of the Royal Hall (hallcourt.py): the hall one tile further back, and of the wings and the gateway the plinths, the feet of the pillars and the stands stay
  for _n, _m in (('town', 'sabha'), ('town_a2', 'sabha_a2'), ('town_a3', 'sabha_a3'), ('town_a4', 'sabha_a4')):
+@@ -144,6 +150,7 @@ def char(rgb, s, t, seed=2):
+     """Soot and ash spread as it falls. Team cloth keeps its colour, only darker."""
+     r = np.random.default_rng(seed); h, w = s.shape; f = lambda n: np.array(Image.fromarray(r.random((h // n + 2, w // n + 2)).astype(np.float32)).resize((w, h), Image.BICUBIC))
+     k = np.clip((.6 * f(24) + .4 * f(7)) * 1.8 - .35, 0, 1)[..., None] * min(1, t * 1.15); ash = rgb @ np.array([.3, .59, .11]); ash = ash[..., None] * np.array([.50, .45, .42]); m = team_of(rgb)[..., None]
++    if WHAT.startswith('arogya'): k = np.where(((rgb[..., 1] > rgb[..., 0] * 1.06) & (rgb[..., 1] > rgb[..., 2] * 1.35))[..., None], k * .12, k)      # the tree and the herbs of the garden live on
+     return np.where(m, rgb * (1 - .45 * k), rgb * (1 - k) + ash * k) * (1 - .22 * t)
+ 
+ 
 diff --git a/tools/blender/soak.py b/tools/blender/soak.py
 index 2ce8a041..5efdfa16 100644
 --- a/tools/blender/soak.py

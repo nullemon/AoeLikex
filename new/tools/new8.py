@@ -223,7 +223,9 @@ def arogya(age):
         for cx, cy, X, Y, s in wings:
             S.course(cx, cy, X, Y, [(.04, .02), (.04, F - .04), (.06, F - .03), (.06, F)], gr if age == 3 else T4.RED, .34, .14); box(2 * X, 2 * Y, F - .03, (cx, cy, F / 2), mat('#8a7a68', 1)); T3.flat(S, cx - X, cx + X, cy - Y, cy + Y, F, ['#dcc6a0', '#cfb78e', '#e6d3b0'], .26)
         # white walls behind the verandas, a green-blue foot, doors and niches with jars
-        foot = mat('#6f9a86', .95, noise=.12, scale=8); box(2.80, .12, G - F, (0, 1.34, (F + G) / 2), LIME()); box(2.80, .15, .20, (0, 1.34, F + .10), foot); box(.12, 1.98, G - F, (-1.34, -.34, (F + G) / 2), LIME()); box(.15, 1.98, .20, (-1.34, -.34, F + .10), foot)
+        foot = mat('#6f9a86', .95, noise=.12, scale=8); box(2.80, .12, G - F, (0, 1.34, (F + G) / 2), LIME()); box(.12, 1.98, G - F, (-1.34, -.34, (F + G) / 2), LIME())
+        if COLD: [box(.34, .15, .20, (-1.225 + .35 * q, 1.34, F + .10), foot) for q in range(8)]; [box(.15, .32, .20, (-1.34, -1.165 + .33 * q, F + .10), foot) for q in range(6)]      # in the fall it breaks into pieces
+        else: box(2.80, .15, .20, (0, 1.34, F + .10), foot); box(.15, 1.98, .20, (-1.34, -.34, F + .10), foot)
         box(.10, D_ - .06, G - F, (1.35, 1.40 - D_ / 2, (F + G) / 2), LIME()); box(.13, D_ - .05, .20, (1.35, 1.40 - D_ / 2, F + .10), foot); T2.window(1.40, 1.06, F + .50, 'E', .24, .30); box(D_ - .06, .10, G - F, (-1.40 + D_ / 2, -1.30, (F + G) / 2), LIME()); box(D_ - .05, .13, .20, (-1.40 + D_ / 2, -1.30, F + .10), foot); T2.window(-1.40 + D_ / 2, -1.35, F + .50, 'S', .24, .30)
         for x in (-.10, .62): box(.30, .05, .22, (x, 1.27, F + .60), DARK_()); [loft([(0, .035, .035), (.05, .05, .05), (.09, .025, .025), (.11, .032, .032)], mat(c, .6), None, (x + u, 1.23, F + .50), seg=9, sub=2) for u, c in ((-.09, '#a9502b'), (0, '#f0e2c4'), (.09, '#3f7f86'))]
         # beds
@@ -299,11 +301,11 @@ def fencegate_rise(k):
         for s in (-1, 1): ball(.13, mat('#8a5f38', 1, noise=.2), None, (s * .5, .14, .02), (1.3, 1, .6), seg=10); box(.16, .24, .012, (s * .5, 0, .012), mat('#4d3826', 1))
         for j in range(5): rod((.80 + .04 * j, -.22, .05 + .03 * (j % 2)), (1.12 + .03 * j, .16, .05 + .03 * (j % 2)), .022, mat('#d8b050', .95, noise=.3), seg=6)
         return
-    for c in (-1, 1): culm((c, 0, 0), (c, 0, FH + .20), .046, 0, True, True); W.tie(c, 0, .15, .054, 3)
+    for c in (-1, 1) if k < 4 else (): culm((c, 0, 0), (c, 0, FH + .20), .046, 0, True, True); W.tie(c, 0, .15, .054, 3)
     for s in (-1, 1):
         for y in (-.09, .09): culm((s * .5, y, 0), (s * .5, y, T), .050, 0 if y < 0 else 3)
         [W.tie(s * .5, y, .20, .060, 3) for y in (-.09, .09)]
-        for q in (-.25, .25): culm((s + q, 0, 0), (s + q, 0, FH + .07), .030, 2, True, True)
+        for q in (-.25, .25) if k < 4 else (): culm((s + q, 0, 0), (s + q, 0, FH + .07), .030, 2, True, True)
     if k == 2:
         for j in range(4): culm((-.42 + .02 * j, -.34 + .06 * j, .04), (.46 + .03 * j, -.30 + .06 * j, .04), .030, j, False)
         return
@@ -321,6 +323,79 @@ def fencegate_rise(k):
         for j in range(7): x = -.66 + 1.32 * j / 6; tube([(x, -.27, T - .02), (x, -.19, T + .13), (x, 0, T + .22), (x, .19, T + .13), (x, .27, T - .02)], .018, mat('#d9b566', .8), seg=6)
         for y, z in ((-.19, .13), (0, .22), (.19, .13)): rod((-.70, y, T + z), (.70, y, T + z), .018, mat('#caa352', .8), seg=6)
     else: rod((.30, -.62, 0), (.36, -.12, T - .05), .022, M.wood(3), seg=6); rod((.52, -.62, 0), (.58, -.12, T - .05), .022, M.wood(3), seg=6); [rod((.30 + .06 * t, -.62 + .5 * t, T * t), (.52 + .06 * t, -.62 + .5 * t, T * t), .015, M.wood(1), seg=6) for t in (.18, .36, .54, .72, .88)]
+
+
+BURNT = ('#3d2d20', '#4a3626', '#2f241b')
+
+
+def stick(a, b, r=.021, burnt=False): W.pole(a, b, r, rnd.choice(BURNT) if burnt else rnd.choice(W.BAMBOO), False, not burnt)
+
+
+def panel(p, d, k, seed):
+    """Half a tile of lattice, from the post at p outward, after blows: 1 a strip snapped, one hanging; 2 the rail down, most strips gone."""
+    g = random.Random(seed); Z = Vector((0, 0, 1)); o = Vector((d.y, -d.x, 0)) * .030; o = o if o.x - o.y > 0 else -o; q = p + d * .25; f = Vector((.6, -.6, 0))
+    stick(p + Z * .14, p + d * .5 + Z * .14, .027)
+    if k == 1:
+        stick(p + Z * FH, p + d * .5 + Z * FH, .027); stick(q, q + Z * (FH + .07), .030); stick(p + Z * .09, q + Z * FH); stick(p + Z * FH + o, p + d * .10 + Z * (FH - .22) + o); stick(q + d * .13 + Z * .37 + o, p + d * .5 + Z * .09 + o)
+        stick(q + Z * .09, p + d * .5 + Z * FH); W.tie(*(q + Z * FH), .045, 2); a = q + f * g.uniform(.25, .4) * .5; stick((a.x - .09, a.y - .03, .025), (a.x + .11, a.y + .05, .025))
+    else:
+        stick(q, q + Z * .33 + d * .04, .030, True); stick(p + Z * (FH - .05), q + d * .06 + Z * .16 + f * .06, .027, True); stick(q + d * .06 + Z * .09, p + d * .5 + Z * FH); stick(p + d * .5 + Z * .10, p + d * .5 + Z * FH, .024)
+        for j in range(4): t = g.uniform(0, PI2); a = p + d * g.uniform(.10, .42) + f * g.uniform(.10, .34); L = g.uniform(.08, .16); stick((a.x - L * math.cos(t), a.y - L * math.sin(t), .025), (a.x + L * math.cos(t), a.y + L * math.sin(t), .03 + .05 * (j == 0)), .021, j < 2)
+
+
+def fence_hurt(mask, k):
+    """Battered and broken: what is light falls lightly. A few canes on the ground, no heap."""
+    Z = Vector((0, 0, 1)); p = Vector((0, 0, 0)); top = Vector((.02, -.02, FH + .20)) if k == 1 else Vector((.09, -.06, FH - .02))
+    W.pole(p, top, .046, W.BAMBOO[0], k == 1, True); [W.tie(top.x * z / top.z, top.y * z / top.z, z, .054, 3) for z in ((.15, FH) if k == 1 else (.15,))]; ball(.075, mat('#8f7050', 1, noise=.3), None, (0, 0, .0), (1.2, 1.2, .5), seg=9)
+    if k == 2: stick((-.12, -.24, .03), (.16, -.20, .03), .040, True)
+    for i, (a, b) in enumerate(W.ways(mask)): panel(p, Vector((a, b, 0)), k, mask * 8 + i)
+
+
+def bite(objs, c, r):
+    """Straws round a place are gone."""
+    import bmesh; from ruin import islands
+    for o in objs:
+        if o.type != 'MESH' or len(o.data.vertices) < 40: continue
+        v = np.array([tuple(o.matrix_world @ q.co) for q in o.data.vertices]); lab = islands(len(v), [tuple(f.vertices) for f in o.data.polygons]); n = np.bincount(lab)
+        m = np.stack([np.bincount(lab, v[:, i]) for i in range(3)], 1) / n[:, None]; gone = (np.linalg.norm((m - np.array(c)) * (1, 1, .6), axis=1) < r * (.8 + .4 * np.random.RandomState(5).rand(len(n))))[lab]
+        if gone.any(): b = bmesh.new(); b.from_mesh(o.data); b.verts.ensure_lookup_table(); bmesh.ops.delete(b, geom=[b.verts[i] for i in np.where(gone)[0]], context='VERTS'); b.to_mesh(o.data); b.free()
+
+
+def fencegate_hurt(open_, k):
+    """1: straw torn from the roof, a cloth in rags, canes of the leaf broken; 2: two posts snapped, the roof sunk on them, the leaf hanging."""
+    X, Z, T = 1.5, Vector((0, 0, 1)), 1.52; low = T - .42
+    for c in (-1, 1):
+        kk = 1 if k == 1 and c > 0 else 2 if k == 2 else 0
+        if not kk: fence1(3, c); continue
+        p = Vector((c, 0, 0)); culm(p, p + Z * (FH + .20) + (Vector((.05, -.04, -.1)) if kk == 2 else p * 0), .046, 0, kk == 1, True); W.tie(c, 0, .15, .054, 3)
+        for i, d in enumerate((Vector((-1, 0, 0)), Vector((1, 0, 0)))): panel(p, d, kk if (d.x * c > 0 or c > 0) else 1, 50 + i + 3 * c)
+    for s in (-1, 1):
+        for y in (-.09, .09):
+            h = low + .02 * (y > 0) if k == 2 and s > 0 else T; W.pole((s * .5, y, 0), (s * .5 + (.03 if h < T else 0), y, h), .050, BURNT[1] if h < T and y < 0 else W.BAMBOO[0], False, True)
+            [W.tie(s * .5, y, z, .060, 3) for z in (.20, FH, T - .12) if z < h]
+    seen = set(bpy.data.objects); rod((-.5, -.16, T - .10), (-.5, .16, T - .10), .030, M.wood(1), seg=7); rod((.5, -.16, T - .10), (.5, .16, T - .10), .030, M.wood(1), seg=7)
+    for y in (-.12, .12): culm((-.66, y, T - .02), (.66, y, T - .02), .040, 1)
+    H.vault((0, 0, T), 0, -.70, .70, .27, .22, 3, pots=0, detail=1); bpy.context.view_layer.update(); new = [o for o in bpy.data.objects if o not in seen]
+    bite(new, (.28, -.20, T + .14), .22 if k == 1 else .30); k == 2 and bite(new, (-.42, -.18, T + .15), .20)
+    for x in np.linspace(-.56, .62, 7): tube([(x, -.27, T - .02), (x, -.18, T + .11), (x, 0, T + .19), (x, .18, T + .11), (x, .27, T - .02)], .016, mat(BURNT[1] if k == 2 and x > 0 else '#c9a24e', .9), seg=6)
+    for y, z in ((-.18, .11), (0, .19)): rod((-.66, y, T + z), (.66, y, T + z), .014, mat('#a88640', .9), seg=6)
+    H.cloth(-.5, -.18, T - .16, .17, .42 if k == 1 else .24, tail=.09); k == 1 and H.cloth(.5, -.18, T - .16, .15, .20, tail=.12)
+    if k == 2:
+        bpy.context.view_layer.update(); Q = Matrix.Translation((-.5, 0, T - .1)) @ Matrix.Rotation(math.atan2(.36, 1.), 4, 'Y') @ Matrix.Translation((.5, 0, -(T - .1)))
+        for o in [o for o in bpy.data.objects if o not in seen and o.type == 'MESH']: w = o.matrix_world.copy(); o.parent = None; o.matrix_parent_inverse = Matrix(); o.matrix_world = Q @ w
+    J = joint(None, (-.44, 0, 0)); J.rotation_euler = (0, 0 if k == 1 else R(7), R(-68 if open_ else 0)); w = .88
+    for i in range(8):
+        x = .04 + i * (w - .08) / 7; h = 1.02 + .05 * math.sin(math.pi * i / 7); h = {1: {5: .56, 6: .34}, 2: {2: .60, 4: .30, 5: .0, 6: .42, 7: .22}}[k].get(i, h)
+        if h: rod((x, 0, .06), (x, 0, h), .036, mat(BURNT[i % 3] if k == 2 and i > 3 else W.BAMBOO[i * 3 % 5], .6, noise=.16, scale=9), J, seg=8)
+    for z in (.20, .54, .90): rod((0, -.045, z), (w if z < .5 or k == 1 else .50, -.045, z), .024, M.wood(3), J, seg=7)
+    g = random.Random(4)
+    for j in range(3 if k == 1 else 9): a, t, L = Vector((g.uniform(.0, .9), g.uniform(-.44, -.20), 0)), g.uniform(0, PI2), g.uniform(.08, .17); stick((a.x - L * math.cos(t), a.y - L * math.sin(t) * .5, .025), (a.x + L * math.cos(t), a.y + L * math.sin(t) * .5, .03), .024, j % 2 and k == 2)
+    for j in range(14 if k == 1 else 40): x, y, t = g.uniform(-.1, .9), g.uniform(-.46, -.12), g.uniform(0, PI2); rod((x, y, .012), (x + .09 * math.cos(t), y + .09 * math.sin(t), .016), .008, mat(g.choice(('#d8b050', '#c39a42', '#4a3626')), .95), seg=4)
+
+
+def struck(make, hurt):
+    """A thing that knows how it looks when damaged (hurt.py asks for it)."""
+    make.hurt = hurt; return make
 
 
 def fencegate(open_):
@@ -413,8 +488,8 @@ def sarai():
 
 THINGS = {**{'smithy_a%d' % a: dict(fn=smithy(a), size=3, up=215, side=150, colours=92) for a in (2, 3, 4)}, **{'arogya_a%d' % a: dict(fn=arogya(a), size=3, up=190, side=150, colours=96) for a in (3, 4)},
           'sarai': dict(fn=sarai, size=3, up=170, side=140, colours=84), 'fence': dict(fn=lambda: fence1(3), size=1, up=90, side=40, flat=True),
-          'fencegate_x': dict(fn=fencegate(False), steps=fencegate_rise, size=3, up=140, side=30, flat=True), 'fencegate_x_open': dict(fn=fencegate(True), size=3, up=140, side=30, flat=True),
-          'fencegate_y': dict(fn=W.mirrored(fencegate(False)), steps=lambda k: W.mirrored(lambda: fencegate_rise(k))(), size=3, up=140, side=30, flat=True), 'fencegate_y_open': dict(fn=W.mirrored(fencegate(True)), size=3, up=140, side=30, flat=True)}
+          'fencegate_x': dict(fn=struck(fencegate(False), lambda k: fencegate_hurt(False, k)), steps=fencegate_rise, size=3, up=140, side=30, flat=True), 'fencegate_x_open': dict(fn=struck(fencegate(True), lambda k: fencegate_hurt(True, k)), size=3, up=140, side=30, flat=True),
+          'fencegate_y': dict(fn=struck(W.mirrored(fencegate(False)), lambda k: W.mirrored(lambda: fencegate_hurt(False, k))()), steps=lambda k: W.mirrored(lambda: fencegate_rise(k))(), size=3, up=140, side=30, flat=True), 'fencegate_y_open': dict(fn=struck(W.mirrored(fencegate(True)), lambda k: W.mirrored(lambda: fencegate_hurt(True, k))()), size=3, up=140, side=30, flat=True)}
 if __name__ == '__main__':
     if WHAT == 'fence' and not os.environ.get('FALL'): W.sheet(fence1, 66, 48)
     else:
