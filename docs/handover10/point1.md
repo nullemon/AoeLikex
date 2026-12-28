@@ -15,4 +15,4 @@
 **Not sure**
 - "At least 6 must live" stays as a goal. Falling below it ends the plan of the battle, not the war.
 
-**Tests**: losing, nexttime, texts, campaign, giveup, ends: all well. leader_home: part 1 of 6 (11 battles) all well, the other parts not run. Seen in the browser at 1280x720 (Kanchi): the panel shows the new words without a cut line.
+**Tests**: losing, nexttime, texts, campaign, giveup, ends: all well. leader_home: all six parts, all well (1 and 2 by the helper; 3 to 6, 43 battles, afterwards). Seen in the browser at 1280x720 (Kanchi, Kalinga, Narrai): the panel shows the new words without a cut line.

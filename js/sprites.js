@@ -12,6 +12,7 @@ import { PICS, aside, clearView } from './grove.js';
 import { TREES } from './trees.js';
 import { barred } from './kingdoms.js';
 import { NEEDS } from './needs.js';
+import { nearby } from './nearby.js';
 import { FACES, navigable } from './dock.js';
 import { freshJson, freshImage, fresh, stamped, pic, hoard, later, owe, lain, laid } from './fresh.js';
 
@@ -110,7 +111,7 @@ export class Sprites {
     // When they are, they become the first look of the hall, and the old pictures its second: the look of a hall that stands alone (look 1).
     const AGES_ = ['', '_a2', '_a3', '_a4'], sabha = AGES_.every((a) => this.man.buildings['sabha' + a]); court(sabha);
     ROYAL = !!(this.man.buildings.tentcourt_white && this.man.buildings.tentcourt_ochre);
-    if (sabha) for (const g of ['buildings', 'falls', 'hurts', 'rises', 'grows', 'wilds']) for (const a of AGES_) {
+    if (sabha) for (const g of ['buildings', 'falls', 'hurts', 'rises', 'grows', 'wilds', 'cloths']) for (const a of AGES_) {
       const G = this.man[g] || {}; if (G['town' + a]) G['town2' + a] = G['town' + a];
       if (G['sabha' + a]) G['town' + a] = G['sabha' + a]; else delete G['town' + a];
     }
@@ -136,13 +137,13 @@ export class Sprites {
     const pictures = new Map([...GROUND_FILES, ...GROUND_SHEETS].map((k) => [soil(k), 1])), files = new Map(); // file -> its turn
     for (const group of ['nodes', 'decor']) for (const k in this.man[group]) if (!TREES[k] && !pictures.has(this.man[group][k].file)) pictures.set(this.man[group][k].file, 2);
     for (const k of usual) { const f = this.man.buildings[k].file; files.set(f, Math.min(files.get(f) || 9, /_a\d/.test(k) ? 5 : 2)); } if (this.man.decor.umbrella) files.set(this.man.decor.umbrella.file, 5);
-    this.pins = [...files.keys()]; for (const k of ['villager', 'villagerw', 'swordsman']) for (const f of this.sheetsOf(k)) files.set(f, 3); // the swordsman: his face is on the button Army
+    this.pins = [...files.keys()]; const hung = new Set(); for (const [k, m] of Object.entries(this.man.cloths || {})) if (!LATER.test(k)) { files.set(m.file, /_a\d/.test(k) ? 5 : 2); hung.add(m.file); } /* js/cloths.js: kept like the houses, but no match waits in vain for one */ for (const k of ['villager', 'villagerw', 'swordsman']) for (const f of this.sheetsOf(k)) files.set(f, 3); // the swordsman: his face is on the button Army
     this.must = [...pictures.keys()]; // without these no match can be drawn
     const image = (f, more) => freshImage(BASE + f, more).then((img) => { this.raw[f] = img; });
     let done = 0; const all = first.size + plates.size, step = () => { onProgress && onProgress(++done / all); };
     await Promise.all([...[...first].map((f) => image(f).then(step)), ...[...plates].map((f) => this.open(f, this.pins.includes(f)).then((q) => { if (!q) throw new Error('Could not load ' + f); step(); }))]);
     for (const [f, turn] of pictures) if (!first.has(f)) owe(later(turn, (more) => image(f, more)).catch(() => {})); // js/fresh.js has asked three times; whoever begins a match asks once more (land)
-    for (const [f, turn] of files) if (!plates.has(f)) owe(later(turn, (more) => this.open(f, this.pins.includes(f), more)));
+    for (const [f, turn] of files) if (!plates.has(f)) owe(later(turn, (more) => this.open(f, this.pins.includes(f) || hung.has(f), more)));
     // Then the soldiers a match may begin with, and the portraits of all others that can be trained, one after the other; the sheets of these are put away again until somebody trains one.
     this.rest = lain().then(async () => {
       this.calmed = true; loadEffects(BASE, this.man.effects);
@@ -234,7 +235,7 @@ export class Sprites {
   async bring(campaign) {
     await lain(); // first what every battle needs
     const asked = this.had ||= new Set(), files = [...new Set((NEEDS[campaign] || []).filter((k) => UNITS[k]).flatMap((k) => this.sheetsOf(k)))].filter((f) => !this.sheets.has(f) && !asked.has(f)); for (const f of files) asked.add(f);
-    let next = 0; const work = async () => { while (next < files.length) { const f = files[next++]; await this.calm(); if (!this.sheets.has(f)) await fresh(BASE + f, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => { asked.delete(f); }); } };
+    let next = 0; const work = async () => { while (next < files.length) { const f = files[next++]; await this.calm(); if (!this.sheets.has(f)) { if (!this.faces.has(f)) await fresh(BASE + f, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => { asked.delete(f); }); else { await this.open(f, false, { priority: 'low' }); const q = this.sheets.get(f); if (q && q.bad) asked.delete(f); if (q && !q.asked && !q.pin) this.sheets.delete(f); } } } }; // with his portrait in it: that is cut out and kept, so that he can be seen at once when he comes (meanwhile)
     await Promise.all([work(), work(), work()]);
   }
   // What a building may soon have to look like when it is struck: its fall.
@@ -246,7 +247,7 @@ export class Sprites {
     this.next = now + 1; this.game = game;
     const types = new Set(), wounded = new Set();
     for (const e of game.ents) {
-      if (e.kind === 'unit') { types.add(faceOf(e)); if ((e.def.boat || e.swim) && this.man.units.swimmer) types.add('swimmer'); if (e.def.boat) for (const k of [e.type, e.def.art].flatMap((t) => (t ? [t + '_laden', t + '_h', t + '_hurt'] : []))) if (this.man.units[k]) types.add(k); }
+      if (e.kind === 'unit') { if (!nearby(game, e, now)) continue; types.add(faceOf(e)); if ((e.def.boat || e.swim) && this.man.units.swimmer) types.add('swimmer'); if (e.def.boat) for (const k of [e.type, e.def.art].flatMap((t) => (t ? [t + '_laden', t + '_h', t + '_hurt'] : []))) if (this.man.units[k]) types.add(k); }
       else if (e.kind === 'building') {
         if (e.queue) for (const q of e.queue) if (UNITS[q.type]) { types.add(q.type); if (q.type === 'villager') types.add('villagerw'); } else if (q.type.startsWith('age')) this.siteSheets(+q.type.slice(3)); // in training: ready before he steps out
         const looks = this.looks(kindOf(e), e.style || this.ages[e.owner] || 1), key = looks[(e.look ?? e.id) % looks.length], grown = (this.man.grows || {})[key];
@@ -411,6 +412,17 @@ export class Sprites {
       return img && { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, flip, pixel: m.pixel, head: laden && (m.heads[start + f] || [])[row], row };
     }
     return { img: this.tint(m.file, owner), sx: (start + f) * m.fw, sy: row * m.fh, sw: m.fw, sh: m.fh, ax: m.ax, ay: m.ay, flip };
+  }
+  // Whoever comes into a battle from one moment to the next, while his sheets are still on their way: until then he stands there as in his portrait, whose picture is always at hand (minis); if even that has never been cut,
+  // as somebody like him. Nobody is ever not to be seen.
+  meanwhile(type, owner) {
+    const d = UNITS[type] || {}; if (d.boat) return null; // js/boatview.js
+    for (const k of [type, d.art, ...(d.cls === 'gun' ? ['thrower', 'mahashila', 'cannon', 'rathamusala'] : d.cls === 'cav' ? ['horseman'] : []), 'spearman']) {
+      const m = k && this.man.units[k]; if (!m || !m.frames) continue; const x = (CROPS[k] || CROPS.villager)[0], f = m.frames[m.dirs.indexOf(x) * (m.frames.length / m.dirs.length) + m.anims.idle[0]]; if (!f) continue;
+      const file = this.fileOf(m, f); if (!(this.sheets.get(file) || {}).s && !this.minis.has(file + '|' + f[0] + ',' + f[1])) continue;
+      const [sx, sy, sw, sh, ax, ay] = f, img = this.tintFrame(file, owner, sx, sy, sw, sh, m.pixel, true); if (img) return { img, sx: 0, sy: 0, sw: sw + 2, sh: sh + 2, ax: ax + 1, ay: ay + 1, pixel: m.pixel, row: m.dirs.indexOf(x) };
+    }
+    return null;
   }
   // What a villager carries on his head, seen from the same side as he is.
   headLoad(u, row) {
