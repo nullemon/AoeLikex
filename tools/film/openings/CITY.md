@@ -52,6 +52,18 @@ Very good: the frame with peacocks and lotus, the ring on the leaves, the light 
 7. Ground: finer ruts, some straw, leaves, puddle of dew; foot of the wall with grass and moss.
 8. The golden elephant comes as `emblem.npz`; the owner first chooses between three designs. Go on without it.
 
+## Notes on the first stills of the palace (6_palace, 6_palace_far), 14:00 UTC, for "Teaser shots recording for AoeLikex"
+The sun arch with its mirror in the water is the picture of this film: keep the design, the outline and the view over the roofs. To mend, most important first:
+1. **The hole behind the lattice is burnt out white and has jagged, stepped edges at the sides.** Show the round sun itself behind the great lotus with a glow from deep orange to gold; the rear ribs must close cleanly, all the way through, as clean curves.
+2. **Water threads look like white poles.** Thin, broken, falling in a light curve, with spray and a glimmer against the light, a stone basin at the foot; or leave them out.
+3. **The building left and right under the terraces is a dark rack of posts with plain windows.** Fewer, thicker carved pillars with bell-shaped heads, horseshoe windows with railings, carved bands with elephants and geese, painted walls, warm lamp light inside, some cloth hangings.
+4. **Watch towers look like oil derricks.** Closed lower part, carved posts, two galleries, the same curved roof; slimmer.
+5. **Trees and lawns look like a model railway.** Real crowns (mango, palms, flowering trees), beds, vines, lotus leaves and flowers at the edges of the canal, a few white geese on the water.
+6. **Sky** pale: deep blue above, rose and gold low down, some long lit clouds. In the far picture the wings sink in the haze: a little more contrast there.
+7. Far town: the line at the horizon ends as if cut; more depth, trees between houses, thin smoke, the river.
+8. Gold: not yellow paint; old gilding with wear, dark in the depths, bright on the edges.
+9. The hall: more of the polished pillars must be seen, with the light running along them; gold vine and silver birds near enough to be read.
+
 ## How
 1. Both threads work at the same time; one thread at a time uses the card (say so in `station/openings.md`).
 2. **Stills first**, 1920 wide: palace from near and from the last camera place (`openings/6_palace.jpg`, `6_palace_far.jpg`); gate still shut with the whole sign, gate at 0.6 s, street at 2.3 s and 4.0 s, end at 6.4 s (`6_new_1..5.jpg`). Push each as soon as it is good. The owner looks at them before the film is drawn.
