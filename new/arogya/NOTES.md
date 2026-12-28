@@ -29,3 +29,4 @@ Named as in `assets/sprites`. Size 3x3 tiles, `pixel` 2; the place of the feet (
 - To draw them again: `new/tools/new8.py` belongs in `tools/blender/`; `new/tools/states.patch` registers it in rise, hurt, ruin, grow and soak.
 - Evening light: `hearth.py <outdir> arogya_a3 door=.35,.70,.17,y`.
 - **Nobody is in the pictures**, so nobody lies ill in a burning house. The tree and the herbs live on after the fall; they are never burnt.
+- `burns` in `entries.json` (where the flames stand) comes from `tools/fireplaces.py`, run on these pictures.

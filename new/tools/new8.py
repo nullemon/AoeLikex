@@ -376,9 +376,11 @@ def fencegate_hurt(open_, k):
     seen = set(bpy.data.objects); rod((-.5, -.16, T - .10), (-.5, .16, T - .10), .030, M.wood(1), seg=7); rod((.5, -.16, T - .10), (.5, .16, T - .10), .030, M.wood(1), seg=7)
     for y in (-.12, .12): culm((-.66, y, T - .02), (.66, y, T - .02), .040, 1)
     H.vault((0, 0, T), 0, -.70, .70, .27, .22, 3, pots=0, detail=1); bpy.context.view_layer.update(); new = [o for o in bpy.data.objects if o not in seen]
+    for o in new:      # the sheet under the straw: dark, with the bamboo ribs over it
+        if o.type == 'MESH' and len(o.data.vertices) == 585: o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(mat('#33271c', 1, noise=.3, scale=20))
     bite(new, (.28, -.20, T + .14), .22 if k == 1 else .30); k == 2 and bite(new, (-.42, -.18, T + .15), .20)
-    for x in np.linspace(-.56, .62, 7): tube([(x, -.27, T - .02), (x, -.18, T + .11), (x, 0, T + .19), (x, .18, T + .11), (x, .27, T - .02)], .016, mat(BURNT[1] if k == 2 and x > 0 else '#c9a24e', .9), seg=6)
-    for y, z in ((-.18, .11), (0, .19)): rod((-.66, y, T + z), (.66, y, T + z), .014, mat('#a88640', .9), seg=6)
+    for x in np.linspace(-.56, .62, 7): tube([(x, -.290, T), (x, -.235, T + .143), (x, -.165, T + .192), (x, 0, T + .238), (x, .165, T + .192), (x, .235, T + .143), (x, .290, T)], .015, mat(BURNT[1] if k == 2 and x > 0 else '#c9a24e', .9), seg=6)
+    for y, z in ((-.262, .09), (-.200, .172), (-.09, .222)): rod((-.66, y, T + z), (.66, y, T + z), .014, mat('#a88640', .9), seg=6)
     H.cloth(-.5, -.18, T - .16, .17, .42 if k == 1 else .24, tail=.09); k == 1 and H.cloth(.5, -.18, T - .16, .15, .20, tail=.12)
     if k == 2:
         bpy.context.view_layer.update(); Q = Matrix.Translation((-.5, 0, T - .1)) @ Matrix.Rotation(math.atan2(.36, 1.), 4, 'Y') @ Matrix.Translation((.5, 0, -(T - .1)))

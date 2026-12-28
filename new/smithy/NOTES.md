@@ -26,3 +26,4 @@ Named as in `assets/sprites`. Size 3x3 tiles, `pixel` 2; the place of the feet (
 - `wet_entries.json`: the entries for `assets/sprites/wet.json`.
 - Button picture: no file of its own. The game cuts the button of a building from its sprite (`data-pic="building:..."` in `js/ui.js`).
 - To draw them again: `new/tools/new8.py` belongs in `tools/blender/`; `new/tools/states.patch` registers it in rise, hurt, ruin, grow and soak. Evening light: `hearth.py <outdir> smithy_a2 door=.32,.02,.45,y`.
+- `burns` in `entries.json` (where the flames stand) comes from `tools/fireplaces.py`, run on these pictures; one place of age 3 that fell on the furnace's own fire is taken out.

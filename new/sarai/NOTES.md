@@ -28,3 +28,4 @@ Named as in `assets/sprites`. Size 3x3 tiles, `pixel` 2; the place of the feet (
 - To draw them again: `new/tools/new8.py` belongs in `tools/blender/`; `new/tools/states.patch` registers it in rise, hurt, ruin, grow and soak.
 - There is no pixel of the player's colour in any of them (checked).
 - If the rules never let it be built, damaged or destroyed, `_rise`, `_hurt`, `_fall` and `_wild` can stay out.
+- `burns` in `entries.json` (where the flames stand) comes from `tools/fireplaces.py`, run on these pictures.
