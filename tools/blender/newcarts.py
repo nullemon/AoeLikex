@@ -5,9 +5,9 @@
     units: ram, caravan
 
 ram. Known: rams were used at sieges in India as elsewhere; how one looked under its roof no picture of the time that we know shows. Ours: all of its form. A trunk with an iron head swings on ropes under a bowed roof of
-hides on bamboo ribs, the roof line of the old Indian houses. Four men push it, and swing the trunk. No animals.
+thick planks on bamboo ribs, the roof line of the old Indian houses; over the planks lie mats of split bamboo smeared with wet clay against fire. No animal skins (docs/answers-new.md). Four men push it, and swing the trunk. No animals.
 caravan. Known: the Periplus (first century) tells of goods brought by wagon from Paithan and Ter down to the port of Bharuch. Ours: the cart's form: a hood of cane matting, bales of cloth, jars set in straw. The two oxen are
-those of our other carts. They are never harmed: when the cart is taken they are unhitched and run off ('run'), and the cart stays behind on its prop ('left').
+those of our other carts. They are never harmed: when the cart is taken the game lets its own oxen run off, and the cart stays behind on its prop ('left').
 """
 import sys, os
 if __name__ == '__main__' and len(sys.argv) < 3: sys.exit(__doc__)
@@ -46,14 +46,15 @@ def crew():
 
 AXLE, HANG, EAVE, TOP = .25, .80, 1.02, 1.62
 SWING = (-.12, -.30, -.16, .24, .32, .20, .06, -.03)      # the trunk: hauled back, let go, the blow in picture 3 and 4, back again
-MEN = dict(ram1=(-1.40, .24), ram2=(-1.40, -.24), ram3=(-.62, .77), ram4=(-.62, -.77))      # two behind at the push bar, one at each side at the end of the cross beam
+LESS = .90      # the machine only: the men keep the size of all other men
+MEN = dict(ram1=(-1.29, .22), ram2=(-1.29, -.22), ram3=(-.60, .70), ram4=(-.60, -.70))      # two behind at the push bar, one at each side at the end of the cross beam
 
 
 class Ram:
-    def __init__(self, kind=None): self.root = joint(); self.men = crew(); self.build()
+    def __init__(self, kind=None): self.root = joint(); self.body = joint(self.root); self.body.scale = (LESS,) * 3; self.men = crew(); self.build()
 
     def build(self):
-        c = self.car = joint(self.root); W, B = Kit(), Kit(); beam = lambda a, b, r, col=WOOD, n=8: W.tube([Vector(a), Vector(b)], r, col, n)
+        c = self.car = joint(self.body); W, B = Kit(), Kit(); beam = lambda a, b, r, col=WOOD, n=8: W.tube([Vector(a), Vector(b)], r, col, n)
         bind = lambda p, ax, r: B.tube([Vector(p) - Vector(ax) * .035, Vector(p) + Vector(ax) * .035], r, ROPE, 8)
         for y in (1, -1):
             beam((-1.12, y * .44, .30), (1.02, y * .44, .30), .060); beam((-1.04, y * .47, EAVE - .02), (1.04, y * .47, EAVE - .02), .042, PALE)
@@ -67,31 +68,38 @@ class Ram:
         beam((-1.06, 0, TOP - .06), (1.06, 0, TOP - .06), .044, PALE)
         for x in (-1.13, -.92, 0, .92, 1.13): B.tube([p + Vector((0, 0, -.022)) for p in arch(x)], .030, hue('#c39a52'), 7)
         for y, z in (half(R(a)) for a in (-62, -34, 34, 62)): B.tube([(-1.10, y, z - .02), (1.10, y, z - .02)], .020, hue('#b48a45'), 6)
-        # the cover: a lining of dark skins, whole hides with their leg flaps thrown over it, one upon the other, tied down by a band of cloth in the middle and at both ends
-        import random; rn = random.Random(5); tone = [hue(h) for h in ('#6a4631', '#85593c', '#4e3426', '#9a7350', '#3f2c22', '#75503a')]
+        # the cover: thick planks from end to end, over them mats of split bamboo smeared with wet clay, in even rows like tiles, the upper over the lower
+        import random; rn = random.Random(5); CLAY, CANE = hue('#6e5542'), hue('#a98a55')
         def on_roof(x, s, lift):      # s: from the ridge down, 1 at the eaves; beyond that it hangs
-            q = max(-1, min(1, s)); y, z = half(R(90 * q)); n = Vector((0, y / .60, max(.10, math.cos(R(90 * q))))).normalized(); sag = .022 * abs(math.sin(math.pi * x / .92)) * (1 - .6 * abs(q)); p = Vector((x, y, z)) + n * (lift - sag); p.z -= .75 * max(0, abs(s) - 1); return p
-        K = Kit(); xs = np.linspace(-1.15, 1.15, 47); K.rows([[on_roof(x, s, .010) for s in np.linspace(-1.02, 1.02, 41)] for x in xs], [[hue('#4a3326')] * 41] * 47, closed=False)
-        place = [(x, e * .78, 0) for e in (1, -1) for x in (-.86, -.30, .30, .86)] + [(x, e * .34, 1) for e in (1, -1) for x in (-.62, .0, .62)] + [(x, 0, 2) for x in (-.88, .42, .92, -.36)]
-        for j, (x0, s0, lay) in enumerate(place):
-            col = tone[(j * 5 + lay) % 6]; e = 1 if s0 > 0 else -1 if s0 < 0 else rn.choice((1, -1)); turn = rn.uniform(-.25, .25); x0 += rn.uniform(-.05, .05); a_, b_ = .43 + rn.uniform(-.03, .04), .285 + rn.uniform(-.02, .03); m = 56; rows, cols = [], []
-            for i in range(11):
-                f = i / 10; r_, c_ = [], []
-                for k in range(m):
-                    g = PI2 * k / m; bump = sum(h * math.exp(-(((g - q + math.pi) % PI2 - math.pi) / w) ** 2) for q, h, w in ((.62, .42, .17), (-.62, .42, .17), (math.pi - .60, .38, .17), (math.pi + .60, .38, .17), (0, .20, .22))); w = f * (1 + bump * f ** 3 + .03 * math.sin(7 * g + j))
-                    u, v = a_ * w * math.cos(g), b_ * w * math.sin(g); s = s0 + e * (u * math.cos(turn) - v * math.sin(turn)) * 1.02; x = max(-1.16, min(1.16, x0 + u * math.sin(turn) + v * math.cos(turn))); lift = .020 + .014 * lay + .005 * (j % 3) + .016 * (1 - f ** 4) + .006 * math.sin(9 * g + j) * f
-                    r_.append(on_roof(x, s, lift)); back = math.exp(-(v / .055) ** 2); fur = .90 + .20 * ((k * 7 + i * 3 + j) % 5) / 4; c_.append(hue('#b99670') if i == 10 else col * fur * (1 - .42 * back) * (1.0 if f < .8 else 1.12))
-                rows.append(r_); cols.append(c_)
-            K.rows(rows, cols)
+            q = max(-1, min(1, s)); y, z = half(R(90 * q)); n = Vector((0, y / .60, max(.10, math.cos(R(90 * q))))).normalized(); p = Vector((x, y, z)) + n * lift; p.z -= .75 * max(0, abs(s) - 1); return p
+        PL = Kit(); np_ = 14
+        for k in range(np_):      # each plank a flat board with a dark joint beside it
+            s0, s1 = -1.10 + 2.20 * k / np_, -1.10 + 2.20 * (k + 1) / np_; e = .012; w = PALE * rn.uniform(.80, 1.0); end = .02 * rn.uniform(-1, 1)
+            ring = lambda x: [on_roof(x, s0 + e, .004), on_roof(x, s0 + e, .050), on_roof(x, (s0 + s1) / 2, .054), on_roof(x, s1 - e, .050), on_roof(x, s1 - e, .004), on_roof(x, s0 + e, .004)]
+            xs = np.linspace(-1.20 + end, 1.20 + end, 9); PL.rows([[sum((q for q in ring(xs[0])[:5]), Vector()) / 5] * 6] + [ring(x) for x in xs] + [[sum((q for q in ring(xs[-1])[:5]), Vector()) / 5] * 6], [[w * 1.15] * 6] + [[w * (1 + .06 * ((i + k) % 2))] * 6 for i in range(9)] + [[w * 1.15] * 6])
+        PL.make(TIMBER, c); K = Kit()
+        for e in (1, -1):
+            for lay, (s0, s1) in enumerate(((.56, .90), (.27, .64), (-.02, .35))):      # three rows on each side, the lowest first
+                for half_ in (1, -1):
+                    for m in range(2):
+                        x0 = half_ * (.13 + .475 * m); x1 = half_ * (.13 + .475 * (m + 1) - .012); col = CLAY * rn.uniform(.95, 1.05); nx, ns = 24, 20; ph = rn.uniform(0, 6); rows, cols = [], []
+                        for i in range(nx + 1):
+                            r_, c_ = [], []
+                            for k in range(ns + 1):
+                                u, v = i / nx, k / ns; s = s0 + (s1 - s0) * v; x = x0 + (x1 - x0) * u; weave = (i // 2 + k // 2) % 2; rim = i in (0, nx) or k in (0, ns); worn = max(0, math.sin(x * 9 + ph) * math.sin(s * 13 + ph * 2) - .55) * 1.5
+                                r_.append(on_roof(x, e * s, .058 + .030 * v + .005 * weave * (1 + worn) - .012 * (i in (0, nx)))); c_.append(CANE * .62 if rim else (col * (1 - worn) + CANE * worn) * (.86 + .24 * weave) * (.97 + .06 * rn.random()))
+                            rows.append(r_); cols.append(c_)
+                        K.rows(rows, cols, closed=False)
+                        K.rows([[on_roof(x0 + (x1 - x0) * i / 12, e * s1, g) for g in (.088, .056)] for i in range(13)], [[CANE * .55] * 2] * 13, closed=False)      # the thickness of its lower edge
         def band(x0, x1, lift):
             xs = np.linspace(x0, x1, 9); K.rows([[on_roof(x, s, lift) for s in np.linspace(-1.10, 1.10, 45)] for x in xs], [[D['gold'] if i in (0, 8) else D['team']] * 45 for i in range(9)], closed=False)
-        band(-.150, .150, .088); band(-1.175, -1.075, .070); band(1.075, 1.175, .070); K.make(CLOTH, c)
-        for y in (1, -1):      # thongs that hold the hides to the rail
+        band(-.150, .150, .104); band(-1.150, -1.075, .066); band(1.075, 1.150, .066); K.make(CLOTH, c)
+        for y in (1, -1):      # cords that hold the mats to the rail
             for x in (-.80, -.55, -.28, .30, .55, .82): B.tube([on_roof(x, y * .97, .06), Vector((x + .02, y * .50, EAVE - .05))], .010, ROPE, 5)
-        for s in (1, -1):      # a short curtain of hide strips in the gable, before and behind
-            for k in range(9): y = -.40 + .10 * k; z = half(math.asin(min(1, abs(y) / .60) ** 1.25))[1] - .05; L = .20 + .05 * (k % 3); B.rows([[Vector((s * (1.12 + .02 * j), y + a * .046, z - L * j / 2)) for a in (-1, 1)] for j in range(3)], [[tone[(k * 2 + j) % 6]] * 2 for j in range(3)], closed=False)
+        for s in (1, -1):      # the gable is closed at the top with short boards, before and behind
+            for k in range(9): y = -.40 + .10 * k; z = half(math.asin(min(1, abs(y) / .60) ** 1.25))[1] - .03; L = .24 + .02 * (k % 2); w = WOOD * (.95 + .12 * (k % 3)); B.rows([[Vector((s * 1.12, y + a * .045, z - L * j / 2)) for a in (-1, 1)] for j in range(3)], [[w] * 2] * 3, closed=False)
         W.make(TIMBER, c); B.make(CLOTH, c); self.wheels = [wheel(c, (x, y * .575, AXLE), AXLE, y) for x in (-.75, .75) for y in (1, -1)]
-        t = self.trunk = joint(self.root); W, B, M = Kit(), Kit(), Kit(); W.tube([(-1.05, 0, 0), (-.2, .008, .006), (.6, -.006, .0), (1.36, 0, 0)], [.092, .104, .108, .104], hue('#8a5f3a'), 14); W.lathe((-1.05, 0, 0), (-1, 0, 0), [(0, .092, PALE), (.006, .060, WOOD), (.008, .001, PALE)], 14)
+        t = self.trunk = joint(self.body); W, B, M = Kit(), Kit(), Kit(); W.tube([(-1.05, 0, 0), (-.2, .008, .006), (.6, -.006, .0), (1.36, 0, 0)], [.092, .104, .108, .104], hue('#8a5f3a'), 14); W.lathe((-1.05, 0, 0), (-1, 0, 0), [(0, .092, PALE), (.006, .060, WOOD), (.008, .001, PALE)], 14)
         for x in (-.86, -.50, .50, .86, 1.12): B.tube([(x - .045, 0, 0), (x + .045, 0, 0)], .118, D['team'] if x in (1.12, -.86) else ROPE, 12)
         M.lathe((1.24, 0, 0), (1, 0, 0), [(0, .116, IRON), (.02, .132, IRON * 1.2), (.05, .132, IRON), (.055, .118, IRON * .7), (.20, .122, IRON * 1.1), (.21, .145, D['gold']), (.25, .145, D['gold']), (.26, .126, IRON * .7), (.30, .150, IRON * 1.15), (.36, .158, IRON * .9), (.41, .140, IRON * 1.1), (.425, .125, IRON * .5), (.44, .125, IRON * 1.2), (.47, .105, IRON), (.475, .001, IRON)], 8)      # the head: a cap of iron with a blunt, swollen end
         for k in range(6): a = PI2 * k / 6; M.ball((1.36, .124 * math.cos(a), .124 * math.sin(a)), .018, D['bronze'], 7)
@@ -102,11 +110,11 @@ class Ram:
         K = Kit()
         for x in (-.50, .50):
             for y in (1, -1): K.tube([(x, y * .05, TOP - .10), (x + s, y * .108, HANG + lift)], .016, ROPE, 6)
-        self.rope = K.make(CLOTH, self.root)
+        self.rope = K.make(CLOTH, self.body)
 
     def pose(self, anim, i, n, d):
         F = Matrix.Rotation(R(-45 * d), 4, 'Z'); self.root.matrix_basis = F; s = SWING[i] if anim == 'attack' else 0; lift = .35 * s * s; self.trunk.location = (s, 0, HANG + lift); self.trunk.rotation_euler = (0, 0, 0); self.ropes(s, lift)
-        for w in self.wheels: w.rotation_euler = (0, R(240 * i / 8) if anim == 'walk' else 0, 0)
+        for w in self.wheels: w.rotation_euler = (0, R(360 * i / 8) if anim == 'walk' else 0, 0)
         self.car.location.x = .012 * (i in (3, 4)) if anim == 'attack' else 0; steps = pe.walk(8); feet = dict(foot=1, tL=6, tR=20)
         for j, (k, J) in enumerate(self.men.items()):
             x, y = MEN[k]; side = j > 1; inn = 1 if y < 0 else -1; hold = dict(armR=1, armL=1, vR=(-.4, -1, -.7), vL=(-.4, 1, -.7), oR=(.33, -.115, .82), oL=(.33, .115, .82))
@@ -163,23 +171,10 @@ def caravan():
         def jar(self, c, at_, s, col):
             m = mat(col, .6, noise=.14, scale=9); loft([(0, .045 * s, .045 * s), (.05 * s, .098 * s, .098 * s), (.13 * s, .118 * s, .118 * s), (.21 * s, .088 * s, .088 * s), (.25 * s, .046 * s, .046 * s), (.275 * s, .050 * s, .050 * s), (.292 * s, .066 * s, .066 * s)], m, c, loc=at_, seg=20, sub=3)
             ball(.056 * s, mat('#ead9b4', .9), c, (at_[0], at_[1], at_[2] + .292 * s), (1, 1, .55), seg=12); tube([(at_[0] + .056 * s * math.cos(q), at_[1] + .056 * s * math.sin(q), at_[2] + .272 * s) for q in (PI2 * k / 14 for k in range(14))], .009, mat(TEAM, .8), c, closed=True, seg=6)
-
-        def pose(self, anim, i, n, d):
-            if anim != 'run':
-                for o in self.car.children_recursive: o.hide_render = False
-                return super().pose(anim, i, n, d)
-            import beasts; from moves_gun import OX      # unhitched: the pair trots off side by side, no yoke, their cloths still on
-            self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z')
-            for g in (self.car, self.prop): [setattr(o, 'hide_render', True) for o in g.children_recursive]
-            for o in self.oxen.children_recursive: o.hide_render = False
-            for o in self.yoke.children_recursive: o.hide_render = True
-            if not hasattr(self, 'trot'): self.trot = beasts.moves_beasts.cattle_gait('trot')
-            for b, x, y, late in zip(self.team, (.30, -.22), (.42, -.42), (0, .37)): b.pose(beasts.pose_of(b.B, (self.trot, (i / n + late) % 1), 0), 0, OX['size']); b.root.location = (x, y, 0)
-            bpy.context.view_layer.update()
     return Caravan
 
 
-SETUP = dict(ram=([('idle', 1), ('walk', 8), ('attack', 8)], {'attack': 1.6}, .76, (400, 360, 190, 235), lambda kind: Ram()), caravan=([('idle', 1), ('walk', 8), ('left', 1), ('run', 8)], {}, .78, (360, 320, 175, 200), lambda kind: caravan()()))
+SETUP = dict(ram=([('idle', 1), ('walk', 8), ('attack', 8)], {'attack': 1.6}, .76, (400, 360, 190, 235), lambda kind: Ram()), caravan=([('idle', 1), ('walk', 8), ('left', 1)], {}, .78, (360, 320, 175, 200), lambda kind: caravan()()))
 sets, times, size_, room, make_ = SETUP[WHO_]
 px.SETS[WHO_] = [(n, c, '', None) for n, c in sets]; px.TIMES[WHO_] = times; px.TWIN[WHO_] = {}; px.MOUNTED = (*px.MOUNTED, WHO_); px.Mounted = make_; px.SIZE = size_; px.SW, px.SH, px.SAX, px.SAY = core.fit(*room)
 
