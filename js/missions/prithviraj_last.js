@@ -170,7 +170,7 @@ export const tarain2 = {
     const out = [{ text: `Hold until evening: ${clock(Math.max(0, EVENING - g.time))}`, bar: Math.min(1, g.time / EVENING) }];
     if (asleep) out.push(`Wake the camp: ${asleep} ${asleep > 1 ? 'tents' : 'tent'} still asleep`);
     if (M) out.push({ text: 'Or wound Sultan Muhammad of Ghor', bar: Math.max(0, (M.hp / M.maxHp - 0.25) / 0.75), bad: true });
-    out.push({ text: `Breath of the army: ${breathing(g, T)}`, bar: T.mean ?? 0.9, bad: (T.mean ?? 1) < 0.45 }, asleep ? `Men: ${men}` : `Men: ${men}. With fewer than ${Math.ceil(T.all * 0.15)} you lose`, `Keep Prithviraj Chauhan safe${health(P)}`);
+    out.push({ text: `Breath of the army: ${breathing(g, T)}`, bar: T.mean ?? 0.9, bad: (T.mean ?? 1) < 0.45 }, asleep ? `Men: ${men}` : `Men: ${men}. With fewer than ${Math.ceil(T.all * 0.15)} the line breaks`, `Keep Prithviraj Chauhan safe${health(P)}`);
     return out;
   },
   risks: (g) => { const T = g.task, asleep = T.woke.some((q) => !q); return T.broken ? [] : [alive('Prithviraj Chauhan', mine(g, 0, 'prithviraj')[0]), asleep ? { text: `Men ${soldiers(g, 0).length}` } : atLeast(soldiers(g, 0).length, Math.ceil(T.all * 0.15)), { text: `Breath ${Math.round((T.mean ?? 0.9) * 100)}%`, bad: (T.mean ?? 1) < 0.45 }]; },

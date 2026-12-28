@@ -186,11 +186,14 @@ export function lead(g, type, name, u) {
   return l;
 }
 // In a battle with a village a wounded leader is carried home: nothing is lost while the hall stands (js/missions/goon.js).
-export const housed = (g) => !!g.task.village && g.active.some((e) => e.kind === 'building' && e.owner === 0 && e.type === 'town' && !e.dead && !e.fled);
+// Where the army has only a tent and no hall has stood yet in the war for the camps, the tent does as well (refuge in goon.js).
+export const housed = (g) => !!g.task.village && g.active.some((e) => e.kind === 'building' && e.owner === 0 && (e.type === 'town' || (!g.task.village.free?.had && /^(camp|tent)/.test(e.type))) && !e.dead && !e.fled);
+// Is the battle itself over with this leader? In a raid, and where the last of two brothers falls (Sinhagad: final in its village), also while the hall stands.
+export const mortal = (g) => !g.task.village || (!g.task.village.free && (g.mission?.village?.final || []).includes('brothers'));
 // The two signs before it is too late, at 60 and at 30 of 100, each with a ring on the ground and the small map. soft: the battle can go on without this leader. Gives true while the leader is wounded.
 export function signs(g, type, name, u, soft) {
   const s = strength(u), T = note(g, 'hero:' + type, { weak: false }), weak = !!u && s < (T.weak ? 0.75 : 0.6), bad = weak && s < (T.bad ? 0.45 : 0.3), whom = rankOf(name), steps = u && u.crown && (!u.order || u.order.auto);
-  if (bad && !T.bad) { say(g, `${name} is badly wounded! Bring ${whom} out of the fight at once${soft || housed(g) ? '!' : ', or the battle is lost.'}`, true, u); g.events.push({ type: 'land', x: u.x, y: u.y }); }
+  if (bad && !T.bad) { say(g, `${name} is badly wounded! Bring ${whom} out of the fight at once${soft || (housed(g) && !mortal(g)) ? '!' : ', or the battle is lost.'}`, true, u); g.events.push({ type: 'land', x: u.x, y: u.y }); }
   else if (weak && !T.weak) { say(g, steps ? `${name} is wounded and steps back. Send soldiers to help!` : `${name} is wounded. Bring ${whom} out of the fight!`, true, u); g.events.push({ type: 'land', x: u.x, y: u.y }); }
   T.weak = weak; T.bad = bad; lead(g, type, name, u).soft = soft ? 1 : 0; return weak;
 }

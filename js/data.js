@@ -218,8 +218,8 @@ export const UNITS = {
   porus: {
     name: 'King Porus', art: 'elephant', hp: 720, atk: 24, armor: 3, range: 0.8, cooldown: 2.1, speed: 1.8, los: 7, pop: 3, hero: true,
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, splash: 1.0, bonus: { building: 2.5 },
-    brief: 'The king. If he is carried from the field, the battle is lost.',
-    desc: 'King of the Pauravas, on his elephant. If he is carried from the field, the battle is lost. His wounds heal slowly when he is out of the fight.',
+    brief: 'The king. Wounded, he gets well at home.',
+    desc: 'King of the Pauravas, on his elephant. Badly wounded, he gets well at home while the Royal Hall stands. His wounds heal slowly when he is out of the fight.',
   },
   prince: {
     name: 'Son of King Porus', short: 'King’s Son', art: 'chariot', hp: 210, atk: 11, armor: 1, range: 4.8, cooldown: 1.7, speed: 3.4, los: 8, pop: 2, hero: true,
@@ -230,8 +230,8 @@ export const UNITS = {
   ashoka: {
     name: 'Samrat Ashoka', art: 'horseman', hp: 480, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'The emperor. If he is carried from the field, the war is lost.',
-    desc: 'The Samrat, in the eighth year of his reign. If he is carried from the field, the war is lost. Wounds heal slowly away from the fight.',
+    brief: 'The emperor. Wounded, he gets well at home.',
+    desc: 'The Samrat, in the eighth year of his reign. Badly wounded, he gets well at home while the Royal Hall stands. Wounds heal slowly away from the fight.',
   },
   kalingaking: {
     name: 'King of Kalinga', art: 'warelephant', hp: 760, atk: 16, armor: 3, range: 5.5, cooldown: 1.4, speed: 1.7, los: 8, pop: 3, hero: true, flees: true,
@@ -260,8 +260,8 @@ export const UNITS = {
   prithviraj: {
     name: 'Prithviraj Chauhan', art: 'ashoka', hp: 620, atk: 17, armor: 2, range: 5.5, cooldown: 1.4, speed: 3.5, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, projectile: 'arrow', bonus: { archer: 1.4 },
-    brief: 'The Chauhan king. He must live to win.',
-    desc: 'King of the Chauhans, with his bow. If he is carried from the field, the battle is lost. When he rests, his wounds heal slowly.',
+    brief: 'The Chauhan king. Keep him out of danger.',
+    desc: 'King of the Chauhans, with his bow. Badly wounded, he gets well at home while the Royal Hall stands. When he rests, his wounds heal slowly.',
   },
   govindrai: {
     name: 'Govind Rai of Delhi', short: 'Govind Rai', art: 'elephant', hp: 680, atk: 22, armor: 3, range: 0.8, cooldown: 2.0, speed: 1.9, los: 7, pop: 3, hero: true, flees: true,
@@ -315,14 +315,14 @@ export const UNITS = {
   samudragupta: {
     name: 'Samrat Samudragupta', art: 'horseman', hp: 680, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'His father chose him as king. Keep him alive.',
-    desc: 'His father chose him as king. If he is carried from the field, all is lost. When he rests, his wounds heal slowly.',
+    brief: 'His father chose him as king. Keep him out of danger.',
+    desc: 'His father chose him as king. Badly wounded, he gets well at home while the Royal Hall stands. When he rests, his wounds heal slowly.',
   },
   chandragupta: {
     name: 'Chandragupta Maurya', art: 'rajput', hp: 700, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'The pupil of Chanakya. Keep him alive.',
-    desc: 'Nobody can say for certain where he came from. If he is carried from the field, all is lost. When he rests, his wounds heal slowly.',
+    brief: 'The pupil of Chanakya. Keep him out of danger.',
+    desc: 'Nobody can say for certain where he came from. Badly wounded, he gets well at home while the Royal Hall stands. When he rests, his wounds heal slowly.',
   },
   chanakya: { // nobody strikes at him: he is surrounded
     name: 'Chanakya', art: 'villager', unarmed: true, hp: 300, range: 0.5, cooldown: 9, speed: 1.35, los: 6, pop: 0, hero: true,
@@ -358,8 +358,8 @@ export const UNITS = {
   krishnadevaraya: {
     name: 'Emperor Krishnadevaraya', art: 'rajput', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'The new ruler of Vijayanagara. Keep him alive.',
-    desc: 'The new ruler of Vijayanagara. If he is carried from the field, all is lost. When he rests, his wounds heal slowly.',
+    brief: 'The new ruler of Vijayanagara. Keep him out of danger.',
+    desc: 'The new ruler of Vijayanagara. Badly wounded, he gets well at home while the Royal Hall stands. When he rests, his wounds heal slowly.',
   },
   timmarasu: { // nobody strikes at him
     name: 'Minister Timmarasu', art: 'villager', unarmed: true, hp: 300, range: 0.5, cooldown: 9, speed: 1.4, los: 6, pop: 0, hero: true,
@@ -388,8 +388,8 @@ export const UNITS = {
   krishnadevarayafoot: { // the Emperor on foot, where no horse can go quietly: js/missions/krishnadevaraya_sieges.js
     name: 'Emperor Krishnadevaraya', art: 'swordsman', hp: 640, atk: 17, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.3, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: {},
-    brief: 'The ruler of Vijayanagara, on foot. Keep him alive.',
-    desc: 'The ruler of Vijayanagara, on foot among his men. If he is carried from the field, all is lost. When he rests, his wounds heal slowly.',
+    brief: 'The ruler of Vijayanagara, on foot. Keep him out of danger.',
+    desc: 'The ruler of Vijayanagara, on foot among his men. Badly wounded, he gets well at home while the Royal Hall stands. When he rests, his wounds heal slowly.',
   },
   paychest: { // two porters carry it on a pole; no animal draws it. Nobody strikes at it or at them: it is led away, or brought in
     name: 'Pay chest', art: 'villager', unarmed: true, hp: 100, range: 0.5, cooldown: 9, speed: 1.15, los: 4, pop: 0,
@@ -485,8 +485,8 @@ export const UNITS = {
   pulakeshin: {
     name: 'Pulakeshin II', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'The Chalukya king. He must live to win.',
-    desc: 'King of the Chalukyas. If he is carried from the field, all is lost. Wounds heal slowly away from the fight.',
+    brief: 'The Chalukya king. Keep him out of danger.',
+    desc: 'King of the Chalukyas. Badly wounded, he gets well at home while the Royal Hall stands. Wounds heal slowly away from the fight.',
   },
   harsha: {
     name: 'Samrat Harsha', art: 'warelephant', hp: 760, atk: 15, armor: 3, range: 5.5, cooldown: 1.5, speed: 1.8, los: 8, pop: 3, hero: true, flees: true,
@@ -511,14 +511,14 @@ export const UNITS = {
     name: 'Rani Naiki Devi and the child king', short: 'Rani Naiki Devi', hp: 780, atk: 14, armor: 3, range: 5.5, cooldown: 1.5, speed: 2.1, los: 9, pop: 3, hero: true, flees: 0.05, // she and the child are led away, never struck down
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
     brief: 'Rani of the Chaulukyas, with her son, the king.',
-    desc: 'The Rani, with her son, the king, beside her. Whoever sees him fights better. If she must flee, all is lost.',
+    desc: 'The Rani, with her son, the king, beside her. Whoever sees him fights better. Badly wounded, she gets well at home while the Royal Hall stands.',
   },
   // Peshwa Bajirao and those who ride with and against him: js/missions/bajirao.js. Stand-ins until they have figures of their own (docs/writing/figures-needed.md).
   bajirao: {
     name: 'Peshwa Bajirao', art: 'horseman', hp: 760, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 4.2, los: 22, pop: 1, hero: true, flees: 0.05,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6, gun: 2 },
-    brief: 'Peshwa of the Marathas. If he must flee, all is lost.',
-    desc: 'First minister of the Marathas. He sleeps in the saddle and eats raw millet from his hand. If he must leave the field, all is lost.',
+    brief: 'Peshwa of the Marathas. Wounded, he gets well at home.',
+    desc: 'First minister of the Marathas. He sleeps in the saddle and eats raw millet from his hand. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   malharrao: {
     name: 'Malhar Rao Holkar', art: 'horseman', hp: 520, atk: 16, armor: 2, range: 0.7, cooldown: 1.4, speed: 4.0, los: 9, pop: 1, hero: true, flees: true,
@@ -615,8 +615,8 @@ export const UNITS = {
   durgavati: {
     name: 'Rani Durgavati', art: 'warelephant', hp: 900, atk: 16, armor: 3, range: 5.5, cooldown: 1.4, speed: 2.4, los: 10, pop: 3, hero: true, flees: 0.05, // led away, never struck down
     cls: 'elephant', cost: {}, time: 1, radius: 0.62, space: 1.05, projectile: 'arrow', bonus: { inf: 1.3 },
-    brief: 'Rani of Garha. If she leaves, all is lost.',
-    desc: 'The Rani, on the fastest elephant of Garha. If she must leave the field, all is lost. When she rests, her wounds heal slowly.',
+    brief: 'Rani of Garha. Wounded, she gets well at home.',
+    desc: 'The Rani, on the fastest elephant of Garha. Badly wounded, she gets well at home while the Royal Hall stands. When she rests, her wounds heal slowly.',
   },
   bazbahadur: {
     name: 'Sultan Baz Bahadur', art: 'savar', hp: 720, atk: 16, armor: 4, range: 0.7, cooldown: 1.4, speed: 3.4, los: 8, pop: 1, hero: true, flees: true,
@@ -676,8 +676,8 @@ export const UNITS = {
   pratap: {
     name: 'Maharana Pratap', art: 'rajput', hp: 820, atk: 19, armor: 4, range: 0.8, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: neither he nor his horse is seen dying
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'Maharana of Mewar. He must live to win.',
-    desc: 'Maharana of Mewar, lance in hand. If he is carried from the field, all is lost. Wounds heal slowly away from the fight.',
+    brief: 'Maharana of Mewar. Keep him out of danger.',
+    desc: 'Maharana of Mewar, lance in hand. Badly wounded, he gets well at home while the Royal Hall stands. Wounds heal slowly away from the fight.',
   },
   hakimkhan: {
     name: 'Hakim Khan Sur', art: 'ghuridlancer', hp: 400, atk: 16, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true,
@@ -706,8 +706,8 @@ export const UNITS = {
   amarsingh: {
     name: 'Prince Amar Singh', art: 'horseman', hp: 640, atk: 17, armor: 3, range: 0.8, cooldown: 1.4, speed: 3.7, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'Maharana Pratap’s eldest son. Keep him alive.',
-    desc: 'Eldest son of Maharana Pratap. If he is carried from the field, the battle is lost.',
+    brief: 'Maharana Pratap’s eldest son. Keep him out of danger.',
+    desc: 'Eldest son of Maharana Pratap. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   bhamashah: {
     name: 'Bhamashah', art: 'horseman', hp: 340, atk: 14, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.5, los: 7, pop: 1, hero: true, flees: 0.02,
@@ -772,8 +772,8 @@ export const UNITS = {
   shivaji: {
     name: 'Shivaji Maharaj', art: 'swordsman', hp: 720, atk: 18, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 8, pop: 1, hero: true, flees: 0.02, // struck down, he is carried off: he is never seen dying
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
-    brief: 'He leads his people. If he is carried from the field, all is lost.',
-    desc: 'He leads the Marathas. If he is carried from the field, all is lost. Wounds heal slowly away from the fight.',
+    brief: 'He leads his people. Wounded, he gets well at home.',
+    desc: 'He leads the Marathas. Badly wounded, he gets well at home while the Royal Hall stands. Wounds heal slowly away from the fight.',
   },
   kanhoji: {
     name: 'Kanhoji Jedhe', art: 'guardsman', hp: 440, atk: 16, armor: 3, range: 0.6, cooldown: 1.4, speed: 2.6, los: 7, pop: 1, hero: true, flees: 0.02,
@@ -802,7 +802,7 @@ export const UNITS = {
   shivajirides: {
     name: 'Shivaji Maharaj', art: 'marathahorse', hp: 720, atk: 18, armor: 3, range: 0.7, cooldown: 1.3, speed: 3.9, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    desc: 'The Maharaj, on horseback. If he is carried from the field, all is lost.',
+    desc: 'The Maharaj, on horseback. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   bajiprabhu: {
     name: 'Bajiprabhu Deshpande', art: 'guardsman', hp: 640, atk: 20, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.6, los: 7, pop: 1, hero: true, flees: 0.02,
@@ -893,7 +893,7 @@ export const UNITS = {
     name: 'Kondaji Farzand', art: 'guardsman', hp: 560, atk: 22, armor: 3, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: {},
     brief: 'He asked for only sixty men.',
-    desc: 'Captain of Shivaji Maharaj. He asked for only sixty men and a few trumpets. If he is carried from the field, the night is lost.',
+    desc: 'Captain of Shivaji Maharaj. He asked for only sixty men and a few trumpets. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   annajidatto: {
     name: 'Annaji Datto', art: 'mavala', hp: 420, atk: 14, armor: 2, range: 0.6, cooldown: 1.2, speed: 2.8, los: 7, pop: 1, hero: true,
@@ -934,8 +934,8 @@ export const UNITS = {
   shivajiraja: {
     name: 'Chhatrapati Shivaji Maharaj', short: 'Shivaji Maharaj', art: 'shivaji', hp: 760, atk: 19, armor: 3, range: 0.6, cooldown: 1.3, speed: 2.8, los: 8, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.46, bonus: { cav: 1.6 },
-    brief: 'The crowned Chhatrapati. If he is carried from the field, all is lost.',
-    desc: 'Chhatrapati since last summer. If he is carried from the field, all is lost. His wounds heal slowly away from the fight.',
+    brief: 'The crowned Chhatrapati. Wounded, he gets well at home.',
+    desc: 'Chhatrapati since last summer. Badly wounded, he gets well at home while the Royal Hall stands. His wounds heal slowly away from the fight.',
   },
   muhammadkhan: {
     name: 'Muhammad Khan', art: 'guardsman', hp: 520, atk: 17, armor: 4, range: 0.6, cooldown: 1.3, speed: 2.6, los: 8, pop: 1, hero: true, flees: true, // he was spared
@@ -953,7 +953,7 @@ export const UNITS = {
     name: 'Narahari Rudra', art: 'annajidatto', hp: 460, atk: 15, armor: 2, range: 0.6, cooldown: 1.2, speed: 2.7, los: 9, pop: 1, hero: true, flees: 0.02,
     cls: 'inf', cost: {}, time: 1, radius: 0.28, space: 0.42, bonus: { cav: 1.3 },
     brief: 'He was left behind to take Vellore.',
-    desc: 'The officer whom Chhatrapati Shivaji Maharaj left behind with some thousand men to take Vellore. If he is carried from the field, the siege is over.',
+    desc: 'The officer whom Chhatrapati Shivaji Maharaj left behind with some thousand men to take Vellore. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   abdullahkhan: {
     name: 'Abdullah Khan', art: 'guardsman', hp: 600, atk: 16, armor: 4, range: 0.6, cooldown: 1.3, speed: 2.4, los: 8, pop: 1, hero: true, flees: 0.1,
@@ -964,8 +964,8 @@ export const UNITS = {
   shivajiraider: {
     name: 'Chhatrapati Shivaji Maharaj', short: 'Shivaji Maharaj', art: 'shivajirides', hp: 760, atk: 19, armor: 3, range: 0.7, cooldown: 1.3, speed: 2.4, los: 7, pop: 1, hero: true, flees: 0.02,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'The Maharaj on horseback. If he is carried from the field, all is lost.',
-    desc: 'The Maharaj on horseback, on his last campaign. If he is carried from the field, all is lost.',
+    brief: 'The Maharaj on horseback. Wounded, he gets well at home.',
+    desc: 'The Maharaj on horseback, on his last campaign. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   bahirji: {
     name: 'Bahirji Naik', art: 'marathahorse', hp: 380, atk: 13, armor: 2, range: 0.6, cooldown: 1.2, speed: 4.2, los: 13, pop: 1, hero: true, flees: 0.05,
@@ -1163,8 +1163,8 @@ export const UNITS = {
   hammira: {
     name: 'Hammir Dev Chauhan', short: 'Hammir Dev', art: 'rajput', hp: 700, atk: 19, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.8, gun: 2 },
-    brief: 'King of Ranthambore. If he is carried from the field, all is over.',
-    desc: 'King of Ranthambore, the last great Chauhan. Whoever is his guest is safe with him. If he is carried from the field, all is over.',
+    brief: 'King of Ranthambore. Wounded, he gets well at home.',
+    desc: 'King of Ranthambore, the last great Chauhan. Whoever is his guest is safe with him. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   delhihorse: {
     name: 'Horseman of Delhi', art: 'ghuridlancer', hp: 125, atk: 12, armor: 2, range: 0.7, cooldown: 1.5, speed: 3.5, los: 7, pop: 1,
@@ -1235,15 +1235,15 @@ export const UNITS = {
   sanga: {
     name: 'Maharana Sanga', art: 'rajput', hp: 760, atk: 24, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'Maharana of Mewar. If he is carried from the field, all is over.',
-    desc: 'Maharana of Mewar. He lost an eye long ago. If he is carried from the field, all is over.',
+    brief: 'Maharana of Mewar. Wounded, he gets well at home.',
+    desc: 'Maharana of Mewar. He lost an eye long ago. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   // only a face: how he looks after Khatoli, one arm lost and one leg stiff (tools/blender/mewar.py). In battle he stays 'sanga', see SCARS in js/missions/sanga.js.
   sangascars: {
     name: 'Maharana Sanga', art: 'sanga', hp: 760, atk: 24, armor: 3, range: 0.7, cooldown: 1.4, speed: 3.6, los: 8, pop: 1, hero: true,
     cls: 'cav', cost: {}, time: 1, radius: 0.36, space: 0.62, bonus: { archer: 1.6 },
-    brief: 'Maharana of Mewar. If he is carried from the field, all is over.',
-    desc: 'Maharana of Mewar. He lost an eye long ago. If he is carried from the field, all is over.',
+    brief: 'Maharana of Mewar. Wounded, he gets well at home.',
+    desc: 'Maharana of Mewar. He lost an eye long ago. Badly wounded, he gets well at home while the Royal Hall stands.',
   },
   lodihorse: {
     name: 'Afghan Rider', art: 'ghuridlancer', hp: 120, atk: 12, armor: 2, range: 0.7, cooldown: 1.4, speed: 3.5, los: 8, pop: 1,
