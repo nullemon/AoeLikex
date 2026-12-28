@@ -25,3 +25,5 @@ Each folder `new/<name>/` holds the sheet, `<name>.json` (`entry` goes into mani
 **vaidya**: `idle` 8, `walk` 8, `attack` 8 (he kneels and gives medicine: play it when he heals), `hurt` 2, `die` 8, `rot` 5, as the villager has them.
 
 **javelin**: `idle` 8, `walk` 8, `attack` 8, `attack2` 8, `guard` 4, `hurt` 2, `die` 8, `rot` 5, as the spearman has them. The javelin leaves his hand with the fourth picture of `attack` and `attack2`; the hand is empty for three pictures, then he draws the next from his back. The flying javelin itself is the game's to draw. His button is cut from direction 1, because in direction 0 the shaft crosses his face.
+
+**The owner's word on the caravan (29 December 2026): when the cart is attacked or taken, the oxen are never damaged; they are freed from the cart and run away.** In the game: at the first blow, or when robbers reach it, send the event `unhitch` (as js/missions/akbar.js does; js/life.js lets two unharmed oxen run off) and set `u.left`, so that the picture `left` shows the cart alone on its prop. No picture of a hurt or fallen ox exists in the sheet, and none is to be made.
