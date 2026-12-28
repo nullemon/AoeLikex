@@ -19,7 +19,7 @@ import { flora, makeRoom } from './flora.js';
 import { Herds } from './herds.js';
 import { region, waysOf } from './regions.js'; import { Trodden } from './tallgrass.js'; import { lock } from './liftgate.js'; import { PART, STORES } from './single.js';
 import { ownLand, settle as settleOwn } from './ownmap.js';
-import { level, ease, inSight, outfit, homestead, unveil } from './levels.js';
+import { level, ease, inSight, outdoors, outfit, homestead, unveil } from './levels.js';
 import { tally, joined, trained, aged, traded, raised, gone, count } from './tally.js';
 import { FAR, herds as country, held, stray } from './bigland.js';
 import * as orders from './orders.js';
@@ -88,7 +88,7 @@ export class Game {
     if (saved) return; // js/save.js puts everything back
     for (const nd of this.map.nodes) if (!nd.far) { this.nextId += nd.skip || 0; this.addNode(nd.type, nd.i, nd.j); }
     this.nextId += this.map.skip || 0; this.plantFar(); country(this);
-    if (this.mission) { this.mission.setup(this); if (!(this.task && this.task.village)) homestead(this, this.ents.filter((e) => e.type === 'villager' && e.owner === 0 && !e.dead && !e.fled).length); pitch(this); }
+    if (this.mission) { this.mission.setup(this); if (!(this.task && this.task.village)) homestead(this, this.ents.filter((e) => e.type === 'villager' && e.owner === 0 && !e.dead && !e.fled).length); pitch(this); outdoors(this); }
     else this.map.starts.slice(0, sides).forEach((s, p) => {
       const hall = this.addBuilding('town', p, s.x - 2, s.y - 2, true);
       const spots = hall.plan ? [[4, -1], [4, 1], [-1, 4], [0, 4], [4, 4]] : [[3, -1], [3, 1], [-1, 3], [1, 3], [3, 3]]; // with a court: beside the right wing and before the gateway
