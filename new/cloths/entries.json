@@ -1,0 +1,44 @@
+{
+ "cloths": {
+  "barracks_a3": {
+   "file": "barracks_a3.png",
+   "pixel": 2.0,
+   "w": 465,
+   "h": 336,
+   "ax": 188,
+   "ay": 242
+  },
+  "house_a3": {
+   "file": "house_a3.png",
+   "pixel": 2.0,
+   "w": 369,
+   "h": 313,
+   "ax": 130,
+   "ay": 249
+  },
+  "siegeyard_a4": {
+   "file": "siegeyard_a4.png",
+   "pixel": 2.0,
+   "w": 582,
+   "h": 400,
+   "ax": 252,
+   "ay": 274
+  },
+  "stable_a3": {
+   "file": "stable_a3.png",
+   "pixel": 2.0,
+   "w": 467,
+   "h": 324,
+   "ax": 188,
+   "ay": 230
+  },
+  "town_a4": {
+   "file": "town_a4.png",
+   "pixel": 2.0,
+   "w": 643,
+   "h": 625,
+   "ax": 259,
+   "ay": 418
+  }
+ }
+}

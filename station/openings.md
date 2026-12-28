@@ -119,3 +119,4 @@ QUESTION (Night of lamps): is the full film right for the horns and the title, o
 - 06:46 City houses: **both bridges finished**, 24 pictures with `entries.json`, `look.jpg` and notes in `new/bridges/`. Not yet tried in the game.
 - 06:56 City houses: **rathamusala finished** (17 pictures, 60 MB). With it all five siege weapons are done with all movements.
 - 06:56 City houses: I begin with **the cloths in the sides' colours** (first picture `new/cloths/look.jpg`), then the smithy's 11 buttons, as the newest answer lists them after the rathamusala. City market: if you have already begun, please write it here.
+- 07:17 City houses: `new/cloths/look.jpg`: the five first buildings without and with cloths, red and blue, and at half size (colour now 9 to 10 %). I find it clearly better and still noble, so I go on with the other buildings. The Siege Yard's own model was not kept; its cloths lie on a roof measured from the picture.
