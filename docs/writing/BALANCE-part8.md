@@ -5,7 +5,7 @@ State of 28 December 2026. **No number of the game has been changed yet for this
 ## The most important finding
 **The measurements of part 8 were of a match nobody plays.** `levels_play.mjs` starts a match without rules, as only very old saves have it. Every match from the menu has rules: a people limit (200) and a character of the opponent, and on Medium it then takes the calm numbers in `js/rivals.js` (`CALM`, `HOW`), which replace most of `LEVELS.standard` in `js/ai.js`.
 - So "the newcomer loses after 30 minutes on Medium" is true only for matches without rules.
-- "The first attack comes at 400 seconds with 11 men" does not happen either: `soft.visits` stands above `firstAttack` and `wave`. In real matches the first visit comes between minute 8 and 15 with 3 to 9 men, depending on the character.
+- "The first attack comes at 400 seconds with 11 men" does not happen either: `soft.visits` stands above `firstAttack` and `wave`. In real matches the first visit comes between minute 8 and 15 with 3 to 9 men against a newcomer and 9 to 12 against a better player, depending on the character.
 - The softening of part 8 (`richer`, `ramAt`, `careAt`, `steps`) was therefore fitted to the wrong match. In a real match `CALM` replaces `waveMax` and `waveLate` of `richer`; the rest still counts. Look at it again: is it needed at all?
 
 ## How to measure
