@@ -39,16 +39,16 @@ class Unit(Machine):
         for x in (-1.2, 1.05): A.bar((x, -.58, .33), (x, .58, .33), .06, .07, DARK * 1.3)
         zf = 1.02; face = lambda y, z, x=1.16: V((x + .16 * (1 - (y / .62) ** 2) - .22 * (z - .40), y, z)); ys, zs = np.linspace(-.58, .58, 13), np.linspace(.38, 1.20, 11)
         A.W.rows([[face(y, z) for y in ys] for z in zs], [[(OAK if int((y + .6) / .2) % 2 else TEAK) * (1 if abs(((y + .6) / .2) % 1 - .5) < .42 else .5) for y in ys] for z in zs], closed=False)
-        A.bar(face(-.56, 1.20, 1.20), face(.56, 1.20, 1.20), .06, .075, BRASS * .8, K=A.M); A.bar(face(-.56, .66, 1.24), face(.56, .66, 1.24), .035, .055, IRON, K=A.S)
+        A.bar(face(-.56, 1.20, 1.20), face(.56, 1.20, 1.20), .06, .075, BRASS * .62, K=A.B); A.bar(face(-.56, .66, 1.24), face(.56, .66, 1.24), .035, .055, IRON, K=A.S)
         for k in range(9): A.S.ball(face(-.52 + .13 * k, .66, 1.285), .028, IRON * 2.3, 7)
         A.B.rows([[face(y, z, 1.185) for y in np.linspace(-.47, .47, 9)] for z in (.86, 1.05)], [[DARK * .03] * 9] * 2, closed=False)      # the slit, and eyes in it
         for y in (-.24, .20):      # a glint only, deep in the dark
             for e in (-.045, .045): A.B.lathe(face(y + e, .955, 1.190), (1, 0, 0), [(0, .024, hue('#d8b070')), (.004, .001, hue('#d8b070'))], 7)
-        for z in (.84, 1.07): A.bar(face(-.52, z, 1.215), face(.52, z, 1.215), .030, .030, BRASS, K=A.M)
+        for z in (.84, 1.07): A.bar(face(-.52, z, 1.215), face(.52, z, 1.215), .030, .030, BRASS * .72, K=A.B)
         for y in (1, -1):      # slits in the sides, before the wheels
             for x in (.70,):
                 for m, (z0, z1) in enumerate(((.92, 1.06),)):
-                    w = ridge(x)[1] + .115; A.B.rows([[V((x + a, y * w, z)) for a in (-.16, .16)] for z in (z0, z1)], [[DARK * .03] * 2] * 2, closed=False); [A.bar((x - .19, y * (w + .01), z), (x + .19, y * (w - .03), z), .022, .026, BRASS, K=A.M) for z in (z0 - .02, z1 + .02)]; [A.B.lathe((x + e, y * (w + .004), .99), (0, y, 0), [(0, .022, hue('#d8b070')), (.004, .001, hue('#d8b070'))], 7) for e in (-.045, .045)]
+                    w = ridge(x)[1] + .115; A.B.rows([[V((x + a, y * w, z)) for a in (-.16, .16)] for z in (z0, z1)], [[DARK * .03] * 2] * 2, closed=False); [A.bar((x - .19, y * (w + .01), z), (x + .19, y * (w - .03), z), .022, .026, BRASS * .72, K=A.B) for z in (z0 - .02, z1 + .02)]; [A.B.lathe((x + e, y * (w + .004), .99), (0, y, 0), [(0, .022, hue('#d8b070')), (.004, .001, hue('#d8b070'))], 7) for e in (-.045, .045)]
             A.cap((-1.42, y * .50, .34), (-1, 0, 0), .10)
         for k in range(9):      # a skirt of planks, so that nobody sees the feet inside
             for y in (1, -1): A.bar((-1.18 + .26 * k, y * .56, .40), (-1.18 + .26 * k, y * .60, .10), .122, .022, (TEAK, DARK * 1.6)[k % 2], (0, y, 0))
