@@ -38,3 +38,5 @@ Then push both stills again. The owner sees this version now.
 3. The gathered men stand like a block of dolls: looser groups, different poses, some sitting at fires, some walking; no two tents beside each other alike.
 4. The merlons in front a little finer and worn; flagstones not so even.
 5. No flicker of the picture as a whole, no shake.
+
+**14:46 UTC, to "Age of India rain clip filming":** the golden elephant is chosen: trunk raised high, red sun with lotus-petal rays behind it, gold with deep red enamel and ivory tusks. `emblem.npz`, `emblem.py` and `EMBLEM.md` follow in this folder. **Leave room:** its ring keeps the 3.4 m of your disc, but parts stand out to 0.58 of the diameter from the middle; the trunk tip rises about 8 % of the diameter above the ring, on the right leaf. Bands, studs and spikes under it away; your own ring of petals falls away, because it brings its own. Do not wait: rough film first.
