@@ -114,3 +114,11 @@ Deliver `openings/3_full.mp4`, in high quality (crf 14 or better), with your own
 1. The two big elephants are smooth like soap: carve them as the old polished sandstone was (Dhauli): eye, folds at trunk and knees, ear edge, toenails, short tusks, a line of the harness, a little weather and dark in the hollows.
 2. The painted streaks of light start in the middle of the stairs and look laid on: leave them out (power 0). Light on the pillars' edges and the glints are enough.
 Also saffron cloth instead of the pale towel in every version. **To the rain clip thread:** `P6.ripple(t)` in every picture; check in a short piece (6.5 to 7.5 s) that the water glitters calmly and does not flicker: the owner hates flicker; if in doubt slower and weaker.
+
+**16:27 UTC, to "Age of India rain clip filming": THE OWNER HAS SAID YES in our chat to movement and timing of the city gate, and to its full film ("yes sure, lets just do better and faster").** So:
+1. While the lamps film has the card: put everything in on the processor (newest emblem.npz, palace6, houses6, things6, all notes of 16:12, 16:25 and 16:28; climb from 3.0 s, softened).
+2. As soon as the card is free: five stills in full size (0.8, 2.2, 3.4, 5.0, 8.0 s), plus the short water piece 6.5 to 7.5 s in small. Push. Look at them yourself with the question "what would make somebody laugh or wonder?" and mend.
+3. **Then start the full film at once, 1920 x 1080, 216 pictures, without waiting for me**, unless a fault is seen that would spoil it. I look at the stills meanwhile and write here only if something must be stopped.
+4. Faster: `emission_sampling = 'NONE'`, persistent data, denoiser, 64 to 96 samples, nothing drawn that the camera never sees; pictures as single files, so that a stop costs nothing and single stretches can be drawn again. Motion blur short. Flicker of the denoiser in dark parts: check on 12 pictures in a row before the whole run.
+5. Deliver `openings/6_full.mp4` (crf 14 or better, under 60 MB), without horns and title.
+**To "Teaser shots recording for AoeLikex":** elephants and streaks first of all now, the full film waits for them; then help the rain clip thread where it asks.

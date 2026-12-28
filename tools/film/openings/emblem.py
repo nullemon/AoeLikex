@@ -15,7 +15,7 @@ from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 N = int(os.environ.get('N', 1000)); PX = 50. / N; EXT = 60.; NX = int(round(EXT / PX))
-FIELD, SKIN, CLOTH, FRAME, RED, IVORY, NONE, SUN, WOVEN = range(9)      # what a point is made of
+FIELD, SKIN, CLOTH, FRAME, RED, IVORY, NONE, SUN, WOVEN, EYE = range(10)      # what a point is made of
 PLAIN = 0                                  # 0 the real thing; 1 and 2: simpler, for icons
 ax = (np.arange(2 * NX + 1) - NX) * PX
 H = np.zeros((2 * NX + 1,) * 2, np.float32); M = np.zeros(H.shape, np.uint8); B = np.zeros(H.shape, bool); DB = np.full(H.shape, -9., np.float32); BEAST = [False]
@@ -72,7 +72,7 @@ def noise(x, z, size, seed, oct=1):
     for k in range(oct): g = r.normal(size=(96, 96)); out = out + a * nd.map_coordinates(g, [(z / size + 48.3) % 96, (x / size + 48.7) % 96], order=3, mode='wrap'); size = size / 2.03; a *= .5
     return out
 def cells(x, z, size, seed, jit=.42):
-    r = np.random.default_rng(seed); a, b = x / size, z / size; I, J = np.meshgrid(np.arange(int(a.min()) - 3, int(a.max()) + 3), np.arange(int(b.min() / .92) - 3, int(b.max() / .92) + 3)); P = np.c_[(I + (J % 2) * .5).ravel(), J.ravel() * .92] + r.uniform(-jit, jit, (I.size, 2)); d, _ = cKDTree(P).query(np.c_[a.ravel(), b.ravel()], k=2, workers=3); return smooth(0, .34, (d[:, 1] - d[:, 0])).reshape(x.shape)
+    r = np.random.default_rng(seed); a, b = x / size, z / size; I, J = np.meshgrid(np.arange(int(a.min()) - 3, int(a.max()) + 3), np.arange(int(b.min() / .92) - 3, int(b.max() / .92) + 3)); P = np.c_[(I + (J % 2) * .5).ravel(), J.ravel() * .92] + r.uniform(-jit, jit, (I.size, 2)); d, _ = cKDTree(P).query(np.c_[a.ravel(), b.ravel()], k=2, workers=3); return smooth(0, .62, (d[:, 1] - d[:, 0])).reshape(x.shape)
 
 def over(w, h, d, mat, groove=0., gw=.35, only=None):
     a = smooth(-.75 * w.dx, .75 * w.dx, d)
@@ -164,11 +164,11 @@ def anklet(w, L, g, K, low):
         sl = t0 + 2.45 * K + .75 * K * (1 - uu * uu); px, pz, tx, tz, _ = on_line(L['line'], s0=sl); rr = float(np.interp(sl, s, [p[2] for p in L['line']])); X, Z = px - tz * uu * rr, pz + tx * uu * rr; j = w.at(X, Z); R = .72 * K; b0 = float(b[j]); bead(X, Z, R, b0 + .05, CLOTH, .95 * f); ww = Win(X - R, Z - R, X + R, Z + R); H[ww.s] -= .22 * K * bell(ww.z - Z + .1 * K, .09 * K) * (np.hypot(ww.x - X, ww.z - Z) < R * .9)
 
 HEAD = [(10.5, 16.8), (12.6, 20.8), (15.4, 23.9), (18.2, 25.1), (20.7, 24.4), (22.3, 23.3), (24.5, 23.2), (26.5, 21.4), (27.5, 18.6), (28.2, 15.8), (29.8, 12.6), (31.1, 8.6), (31.4, 4), (28.4, 1.4), (26.2, .8), (25.2, -.9), (22.8, -2), (19.6, -.8), (16.4, 1.2), (12.8, 3), (10.2, 9)]
-HEAD_OPEN = HEAD[:12] + [(31.2, 5), (30, 2.4), (28.7, .2), (28.7, -2.2), (29.9, -4.6), (30.6, -6.6), (29.2, -8.1), (25.2, -6.9), (20.8, -3.8), (16.4, -.6), (12.6, 2.6), (10.2, 9)]
-MOUTH = [(22.0, .9), (24.6, 2.7), (27.6, 3.7), (31.8, 3.6), (32.2, -.5), (31.4, -4.2), (29.3, -5.4), (25.8, -3.3)]
+HEAD_OPEN = HEAD[:12] + [(31.0, 5), (29.9, 2.9), (28.4, 1.5), (27.4, .3), (27.7, -1.2), (28.3, -2.7), (27.6, -3.6), (25.9, -3.7), (23.4, -3.9), (20.6, -3.3), (17.6, -1.4), (14.8, 1.2), (12.4, 3.8), (10.2, 9)]
+MOUTH = [(24.5, .3), (26.2, 1.3), (28.2, 2.0), (29.8, 1.6), (29.4, -.6), (28.6, -2.0), (27.4, -1.75), (25.8, -.7)]
 
 def paint_skin(w, S, D, seed, k=1.):
-    x, z = w.x, w.z; c1 = cells(x + .3 * noise(x, z, 2.5, seed), z + .3 * noise(x, z, 2.5, seed + 1), .95, seed + 2); c2 = cells(x, z * 1.25, .46, seed + 3); return S - k * (0 if PLAIN else (.030 * (1 - c1) + .018 * (1 - c2)) * smooth(-1.4, .6, noise(x, z, 6, seed + 9))) * smooth(.1, .8, D)
+    x, z = w.x, w.z; c1 = cells(x + .3 * noise(x, z, 2.5, seed), z + .3 * noise(x, z, 2.5, seed + 1), .60, seed + 2); c2 = cells(x + .2 * noise(x, z, 1.7, seed + 4), z * 1.25, .30, seed + 3); return S - k * (0 if PLAIN else (.010 * (1 - c1) + .005 * (1 - c2)) * smooth(-1.4, .6, noise(x, z, 6, seed + 9))) * smooth(.1, .8, D)
 
 def beast(d):
     K = d['K']; BEAST[0] = True; w = Win(*d.get('box', (-56, -46, 58, 58))); x, z = w.x, w.z; base = 1.5; G = lambda A, cx, cz, rx, rz, an=0.: A * np.exp(-(((x - cx) * math.cos(an) + (z - cz) * math.sin(an)) / rx) ** 2 - ((-(x - cx) * math.sin(an) + (z - cz) * math.cos(an)) / rz) ** 2)
@@ -188,7 +188,7 @@ def beast(d):
     if not PLAIN:
         for P, dep in d['fold']: a, t, r, L, _ = along(w, P); f = smooth(0, .35 * L, t) * smooth(L, .55 * L, t); a = a + .25 * noise(x, z, 3, 55); S += (S > zero) * f * dep * K * (.55 * bell(np.abs(a) - 1.0 * K, .75 * K) - bell(a, .33 * K))
         S -= (S > zero) * .06 * K * wander(z * .8 + x * .55, 0 * x, x, z, 3.1, 131) * smooth(1.5, 4, dt)
-    S = paint_skin(w, S, D, 91) + .10 * noise(x, z, 4.6 * K, 95, 1); nx, nz = d['neck']; S -= .09 * wander((x - nx) * .9 + (z - nz) * .3, 0 * x, x, z, 2.0, 97) * G(1, nx, nz, 5 * K, 7 * K); over(w, base + .5 + S, D, SKIN, .3)
+    S = paint_skin(w, S, D, 91) + .06 * noise(x, z, 6.5 * K, 95, 1); nx, nz = d['neck']; S -= .04 * wander((x - nx) * .9 + (z - nz) * .3, 0 * x, x, z, 2.0, 97) * G(1, nx, nz, 5 * K, 7 * K); over(w, base + .5 + S, D, SKIN, .3)
     for n in ('hind', 'fore'): anklet(w, d[n], legs[n], K, False)
     if 'crupper' in d: studs(w, d['crupper'], K)
     cloth(w, d['cloth']); necklace(w, d); head(d); BEAST[0] = False
@@ -214,7 +214,7 @@ def cloth(w, c):
     if PLAIN > 1: return
     for i in range(n + 1): q = x0 + (x1 - x0) * (i + .3) / (n + .6); tassel(q, fh(q), 4.3 * k * (1 + .05 * math.sin(i * 2.1)), 1.3 * k, c.get('sway', 0) + .15 * math.sin(i * 1.7))
 def tassel(x0, z0, L, W, sway):
-    w = Win(x0 - 1.4 - abs(sway) - W, z0 - L - .6, x0 + 1.4 + abs(sway) + W, z0 + .5); v = (z0 - w.z) / L; c = (w.x - x0 - sway * np.clip(v, 0, 2) ** 1.5) / W; wd = np.interp(v, [0, .08, .16, .30, .36, .44, .8, 1.], [.30, .5, .80, .84, .48, .66, 1., .9]); e = np.where((v < 0) | (v > 1 + .04 * np.sin(c * 9)), -1, (wd - np.abs(c)) * W)
+    w = Win(x0 - 1.4 - abs(sway) - W, z0 - L - .6, x0 + 1.4 + abs(sway) + W, z0 + .5); v = (z0 - w.z) / L; c = (w.x - x0 - sway * np.clip(v, 0, 2) ** 1.5) / W; wd = np.interp(v, [0, .08, .16, .30, .36, .44, .8, 1.], [.30, .5, .80, .84, .48, .66, 1., .9]); e = np.where((v < 0) | (v > 1 + .04 * np.sin(c * 9)), -9., (wd - np.abs(c)) * W)
     under = soft(w, 1.5); over(w, under + .25 + .85 * dome(c / np.maximum(wd, .1)) - .2 * v + np.where(v > .42, .14 * np.sin(c * 2 * np.pi * 1.6), 0) + .3 * dome((v - .38) / .05), e, CLOTH, .35, .3)
 
 def necklace(w, d):
@@ -243,26 +243,34 @@ def head(d):
     # the open mouth: a dark hollow, the tongue in it, the rolled lower lip
     if not PLAIN:
         e = np.minimum(inside(w, MOUTH), D + .3); h0 = soft(w, .5); over(w, base + K * (1.2 + .5 * smooth(1.5, 0, e)), e, FIELD, 0)
-        a, t, r, L, _ = along(w, [(23.8, -.6, 1.0), (25.8, -1.7, 1.55), (28.0, -3.0, 1.5), (30.0, -3.1, .9)]); over(w, base + K * (1.9 + 1.35 * r * dome(a / r)), np.minimum(r - np.abs(a), e + .3), RED, .2)
-    a, t, r, L, _ = along(w, [(22.0, .9, .55), (25.6, -3.2, .75), (29.0, -5.4, .85), (30.5, -6.2, .7)]); q = base + K * (3.9 - .8 * t / L + 1.25 * r * dome(a / r)); k = (np.abs(a) < r) & (t > 0) & (t < L + .4) & (D > 0); H[w.s] = np.where(k, np.maximum(H[w.s], q), H[w.s]); M[w.s] = np.where(k, SKIN, M[w.s]); H[w.s] -= .35 * K * bell(np.abs(a) - 1.5, .3) * (a < 0) * (D > .2) * smooth(0, 2, t) * smooth(L, L - 2, t)
+        a, t, r, L, _ = along(w, [(25.2, -.5, .4), (26.6, -1.0, .62), (27.9, -1.5, .45)]); over(w, base + K * (1.7 + 1.2 * r * dome(a / r)), np.minimum(r - np.abs(a), e + .3), RED, .2)
+    a, t, r, L, _ = along(w, [(24.3, .2, .34), (26.0, -1.1, .50), (27.5, -2.2, .52), (28.2, -2.75, .34)]); f = smooth(-.5, .5, t) * (D > 0); H[w.s] += f * K * (.75 * bell(a / r, .95) * smooth(.05, .5, D + .35) - .28 * bell(a + 1.05, .30) * smooth(L, .4 * L, t))
+    if not PLAIN:                                   # the cheek's soft folds running back from the corner of the mouth
+        for P, q in (([(24.6, .4, 1), (23.0, -.5, 1), (21.8, -2.2, 1)], .30), ([(23.4, 1.4, 1), (21.4, .4, 1), (19.9, -1.4, 1)], .20), ([(27.0, -2.9, 1), (25.4, -2.5, 1), (23.8, -2.5, 1)], .16)): a, t, r, L, _ = along(w, P); f = smooth(0, .3 * L, t) * smooth(L, .5 * L, t) * (D > .1); H[w.s] += f * q * K * (.5 * bell(np.abs(a) - .75, .5) - bell(a, .26))
     eye(T); ear(d, T); headband(T); tusk(T, d['tusk'], K, 6.6 + d.get('hup', 0) + 1.2 * (K - 1))
     w = Win(17, -6, 36, 14, T); x, z = w.x, w.z; C, C2 = d['tusk'][:2]; LL = math.hypot(C2[0] - C[0], C2[1] - C[1]); ux, uz = (C2[0] - C[0]) / LL, (C2[1] - C[1]) / LL; t = (x - C[0]) * ux + (z - C[1]) * uz; a = -(x - C[0]) * uz + (z - C[1]) * ux; b0 = 6.7 + d.get('hup', 0); rr = np.interp(t, [-5, -2, 1, 3], [1.2, 2.1, 2.65, 2.7]); u = a / rr; tc = t - 1.0 * (1 - np.clip(u, -1, 1) ** 2)
     sl = np.where((np.abs(u) < 1) & (tc < 1.6), b0 + K * (2.5 * dome(u) * smooth(-6, -.5, t) - 2.2 * smooth(-1, -6, t)), -9.)
     if not PLAIN:
         for c, q, wd in ((.35, .42, .26), (-.75, .34, .26), (-1.95, .24, .28)): sl = sl - K * q * bell(tc - c + .18 * noise(x, z, 1.6, 141), wd) * smooth(1, .75, np.abs(u))      # skin pushed together behind the rim
-    iv = M[w.s] == IVORY; H[w.s] = np.where(iv, np.maximum(H[w.s], sl), smax(H[w.s], sl, 1.3 * K)); M[w.s] = np.where((sl > H[w.s] - .3) & (sl > 0), SKIN, M[w.s]); v = (tc - 1.45) / .62; over(w, b0 + K * (2.55 * dome(u * .96) + .15 + .55 * dome(v)), np.minimum((1 - np.abs(v)) * .62, (1.03 - np.abs(u)) * rr), SKIN, .45, .4)
+    iv = M[w.s] == IVORY; H[w.s] = np.where(iv, np.maximum(H[w.s], sl), smax(H[w.s], sl, 1.3 * K)); M[w.s] = np.where((sl > H[w.s] - .3) & (sl > 0), SKIN, M[w.s]); v = (tc - 1.45) / .62; over(w, b0 + K * (2.55 * dome(u * .96) + .15 + .55 * dome(v)), np.minimum((1 - np.abs(v)) * .62 - .55 * smooth(.70, 1.05, np.abs(u)), (1.03 - np.abs(u)) * rr), SKIN, .45, .4)
 
 def eye(T):
-    """Large, calm and awake: a round iris under a soft arched lid, a light in the pupil, a few folds below."""
-    w = Win(17, 5, 32, 19, T); K = w.k; a0 = -.34; X, Z = (w.x - 24.3) / 1.95, (w.z - 11.9) / 1.95; a = X * math.cos(a0) + Z * math.sin(a0); b = -X * math.sin(a0) + Z * math.cos(a0); h = H[w.s].copy(); h -= K * 1.0 * np.exp(-(a / 1.7) ** 2 - (b / 1.0) ** 2); c = np.clip(1 - np.abs(a / 1.22) ** 2., 0, None); lid, low = .50 * c ** .85, -.36 * c; rr = np.hypot(a - .06, b - .08)
-    k = smooth(-.03, .05, np.minimum(lid - b, b - low)) * (np.abs(a) < 1.22); ba = h + K * (.75 * dome(np.clip(rr / 1.35, 0, 1)) + .10 * dome(rr / .52) - .40 * bell(rr - .56, .05) - .7 * smooth(.32, .24, rr) + .7 * dome(np.hypot(a + .08, b - .24) / .11)); h = h * (1 - k) + ba * k
-    h += K * (1.0 * bell(b - lid - .16, .15) * smooth(1.65, .9, np.abs(a)) + .5 * bell(b - low + .13, .11) * smooth(1.5, .8, np.abs(a)) - .4 * bell(b - lid - .42, .07) * smooth(1.6, .8, np.abs(a)) + .35 * bell(b - lid - .62, .15) * smooth(1.7, .8, np.abs(a)) - .22 * bell(b - low + .36, .06) * smooth(1.2, .4, np.abs(a - .1)) - .16 * bell(b - low + .60, .06) * smooth(1., .3, np.abs(a - .15))); H[w.s] = h
+    """An elephant's eye: small, dark and round, no white; a heavy hood of wrinkled lid above, long lashes, folds and a soft bag below."""
+    w = Win(17, 5, 32, 19, T); K = w.k; q = 1.2; a0 = -.30; X, Z = (w.x - 24.35) / q, (w.z - 11.7) / q; a = X * math.cos(a0) + Z * math.sin(a0); b = -X * math.sin(a0) + Z * math.cos(a0); x, z = w.x, w.z; h = H[w.s].copy(); wob = .07 * noise(x, z, 1.3, 151)
+    h -= K * .75 * np.exp(-(a / 2.4) ** 2 - ((b + .1) / 1.7) ** 2); lid = .74 * np.clip(1 - (a / 1.06) ** 2, 0, None) ** .8 - .02; low = -.66 * np.clip(1 - (a / 1.06) ** 2, 0, None) ** .8 - .02; e = np.minimum(lid - b, b - low) * (np.abs(a) < 1.06) - (np.abs(a) >= 1.06); k = smooth(-.03, .06, e)
+    dk = h + K * (.72 * dome(np.hypot(a, b) / 1.18) - .28); h = h * (1 - k) + dk * k; M[w.s] = np.where(k > .5, EYE, M[w.s]); o = 1 - k; aw = np.abs(a - .05); up = .72 - .48 * a * a; dn = -.68 + .40 * a * a                     # the lids go on beyond the corners as folds
+    U, D_ = b - up - wob, dn - b - wob; hood = smooth(2.1, .8, aw); h += o * K * (.80 * bell(U - .20, .22) * hood - .42 * bell(U - .52, .085) * hood + .46 * bell(U - .80, .22) * smooth(2.4, 1., aw) - .30 * bell(U - 1.12, .09) * smooth(2.3, .9, aw) + .26 * bell(U - 1.4, .24) * smooth(2.5, 1., aw) - .08 * bell(U - 1.75, .12) * smooth(2.2, .8, aw)) * (U > -.35)
+    h += o * K * (.42 * bell(D_ - .14, .15) * smooth(1.9, .8, aw) - .30 * bell(D_ - .38, .075) * smooth(1.8, .7, aw) + .30 * bell(D_ - .62, .19) * smooth(2.0, .9, aw) - .14 * bell(D_ - .92, .10) * smooth(1.9, .7, aw) + .20 * bell(D_ - 1.2, .22) * smooth(2.1, .9, aw) - .07 * bell(D_ - 1.55, .12) * smooth(1.8, .6, aw)) * (D_ > -.3)
+    if not PLAIN:
+        for i, a1 in enumerate(np.linspace(-.5, .95, 6)):                              # lashes, from under the hood outwards and down
+            b1 = .70 - .46 * a1 * a1; an = -1.75 + 1.15 * (a1 + .5) / 1.45; L = .66 + .10 * math.sin(i * 2.3); s_ = np.clip((a - a1) * math.cos(an) + (b - b1) * math.sin(an), 0, L); d = np.hypot(a - a1 - s_ * math.cos(an), b - b1 - s_ * math.sin(an) - .22 * (s_ / L) ** 2); wd = .042 * (1.15 - .7 * s_ / L); f = d < wd; h = np.where(f, np.maximum(h, h + K * (.16 + .16 * dome(d / wd))), h); M[w.s] = np.where(f, SKIN, M[w.s])
+    H[w.s] = h
 
 def ear(d, T):
     P = d['ear']; w = Win(min(p[0] for p in P) - 2, min(p[1] for p in P) - 2, 22, max(p[1] for p in P) + 2, T); K = w.k; x, z = w.x, w.z; e = inside(w, P); under = soft(w, 1.2); x0 = min(p[0] for p in P); mx, mz = np.mean([p[0] for p in P]), np.mean([p[1] for p in P])
     lift = smooth(19, x0, x); h = np.minimum(under, 8.5) * .35 + 5.6 + d.get('hup', 0) * .6 + K * (2.3 * lift ** 1.3 + .45 * lift * np.sin(z * .62 + 1.2) - .9 * np.exp(-((x - mx) / 4.2) ** 2 - ((z - mz) / 6) ** 2)); front = smooth(15.6, 18.6, x) * smooth(3, 8, z); roll = smooth(mz - 6, mz + 1, z) * (1 - front) * (1 - smooth(15.5, 18, x)); wd = 1.35 + .6 * bell(z - mz - 8, 4); inn = e - wd
     h += K * (roll * (1.25 * dome(np.clip((e - wd * .52) / (wd * .55), -1, 1)) - .55 * bell(inn, .28)) + (1 - roll) * .45 * bell(e - .45, .4) * (1 - front)); P0 = (18.6, 13.5); an = np.arctan2(z - P0[1], x - P0[0]) % (2 * np.pi); rr = np.hypot(x - P0[0], z - P0[1]); m = smooth(wd * 1.1, wd * 1.1 + 1.4, e)
-    h += K * m * smooth(2, 7, rr) * (.42 * np.sin(an * 8 + .5 * noise(x, z, 4, 33)) + .25 * bell((an * 2.1 + .12 * noise(x, z, 3, 34)) % 1 - .5, .07)); h -= .028 * (1 - cells(x + .2 * noise(x, z, 2, 35), z, .62, 36)) * smooth(.1, .8, e); h -= K * .6 * smooth(1.4, 0, e) * front; over(w, h, e, SKIN, .9, .9)
+    h += K * m * smooth(2, 7, rr) * (.42 * np.sin(an * 8 + .5 * noise(x, z, 4, 33)) + .25 * bell((an * 2.1 + .12 * noise(x, z, 3, 34)) % 1 - .5, .07)); h -= .006 * (1 - cells(x + .2 * noise(x, z, 2, 35), z, .42, 36)) * smooth(.1, .8, e); h -= K * .6 * smooth(1.4, 0, e) * front; over(w, h, e, SKIN, .9, .9)
 
 def headband(T):
     if PLAIN > 1: return
@@ -281,7 +289,7 @@ def leaf_tuft(x, z, an, L, W): c, s = math.cos(an), math.sin(an); return [(x + c
 # ------------------------------------------------------------------ B: the call
 EAR = [(18.3, 16.6), (16.6, 20.4), (13.2, 23.0), (9.0, 23.8), (5.4, 22.2), (3.0, 18.6), (2.3, 14.2), (2.8, 9.4), (4.4, 4.8), (6.3, 1), (7.8, -2.2), (9.4, -3.0), (11.2, -.2), (13.4, 3.8), (16.4, 7), (18.4, 10.6), (18.9, 13.6)]
 CALL = dict(K=1.1, headT=(14, 8, 17.0, 14.6, .42, 1.04), ear=EAR, neck=(19, 4), open=True, outer=-1,
-    torso=[(-31.6, -3), (-30.8, 3), (-27.5, 9), (-21, 13.6), (-12, 16.6), (-3, 18.8), (5, 21), (11, 22.6), (18, 21), (24, 17), (26, 11), (25, 4.5), (22, -2), (18, -6), (11, -8), (2, -10.4), (-8, -11.8), (-17, -11), (-25, -9), (-30, -7)],
+    torso=[(-31.6, -3), (-30.8, 3), (-27.5, 9), (-21, 13.6), (-12, 16.6), (-3, 18.8), (5, 21), (11, 22.6), (18, 21.5), (25, 18.5), (28.4, 11.5), (27, 4.5), (23, -2), (18, -6), (11, -8), (2, -10.4), (-8, -11.8), (-17, -11), (-25, -9), (-30, -7)],
     hind=dict(P=[(-15, -3), (-15, -9), (-16.2, -14), (-19.2, -18), (-21.0, -22), (-21.3, -26), (-20.6, -29), (-20.7, -31), (-21.9, -32), (-25.8, -32.2), (-29.8, -32), (-31, -31), (-31.1, -29), (-30.3, -26), (-29.1, -22.5), (-29, -17), (-30.8, -10), (-31.6, -3), (-28, 6), (-20, 8), (-15.5, 4)], line=[(-23, 2, 8), (-23, -8, 7.6), (-23.2, -15.5, 5.6), (-25, -21.5, 3.8), (-25.8, -26.5, 4.2), (-25.8, -32, 4.8)], sole=((-30.9, -32), (-20.9, -32))),
     fhind=dict(P=[(-20, -8), (-16.5, -14), (-13.7, -19), (-13.0, -24), (-13.7, -28), (-14, -30.8), (-13, -32), (-9, -32.2), (-5, -32), (-3.8, -30.9), (-4, -28.6), (-5, -25.6), (-5.5, -22.5), (-4.5, -17), (-3.5, -10)], line=[(-12, -6, 8), (-10.6, -13, 6.8), (-9.4, -18, 4.8), (-9.2, -23, 3.7), (-9.2, -27.5, 4.4), (-8.9, -32, 4.8)], sole=((-13.7, -32), (-3.9, -32))),
     fore=dict(P=[(22.6, 3), (21.6, -4), (20, -11), (19.6, -15.5), (18.1, -20), (18.1, -25), (19, -28.6), (19.1, -30.9), (18, -32), (14, -32.2), (10, -32), (8.8, -30.9), (8.8, -28.6), (9.5, -25.6), (9.6, -21.5), (8.7, -16.5), (7, -10), (6, -3), (6.5, 6), (11, 12), (18.5, 11)], line=[(14, 4, 8), (13.8, -7, 7), (14, -14, 5.6), (13.8, -21, 4.1), (13.6, -26.5, 4.3), (13.9, -32, 5)], sole=((8.8, -32), (19.1, -32))),
@@ -291,7 +299,7 @@ CALL = dict(K=1.1, headT=(14, 8, 17.0, 14.6, .42, 1.04), ear=EAR, neck=(19, 4), 
     muscle=[(1.2, -24.5, 0, 5, 7, .3), (-1.1, -14.5, -2, 2.6, 7, -.1), (.7, -23, 9, 3.8, 1.8, .55), (.9, 20, 4, 3.4, 5), (.6, -5, -6, 7, 2.6)], hind_m=[(1.1, -24.5, -5, 4, 6.5), (-.45, -19.4, -8, 1.2, 5, -.15), (.5, -17.4, -8, 1.3, 4.5, -.1)], fore_m=[(1.3, 14.6, 1, 4, 6.5), (.7, 10, -8.6, 2.2, 3.2), (-.5, 14, -9, .9, 4, .1), (.5, 17, -8.5, 1.4, 4)],
     fold=[([(-16.4, -2, 1), (-12.4, -7, 1), (-7, -10, 1), (-1, -10.4, 1)], .42), ([(-17, 3.5, 1), (-12.6, -2.6, 1), (-6, -7.4, 1), (0, -8.4, 1)], .34), ([(-30.4, -1, 1), (-27.6, -6, 1), (-23.4, -9.4, 1)], .36), ([(-30.6, -5, 1), (-28, -10, 1), (-24, -13, 1)], .32), ([(7.4, -6.6, 1), (11, -8.2, 1), (15.6, -7.2, 1)], .30), ([(7.8, -10.2, 1), (12, -11.6, 1), (17, -10.4, 1)], .34)], crease=[([(-14.8, 1, .5), (-14.8, -4, .5), (-15.4, -9, .5)], .6), ([(6., 1, .5), (6., -4, .5), (7, -9, .5)], .6)],
     tail=[(-29.6, 4.4, 1.7), (-33.0, 4, 1.4), (-35.6, .4, 1.15), (-36.4, -4.4, 1.), (-35.8, -9, .9)], tuft=leaf_tuft(-35.8, -8.8, -1.55, 8.6, 2.0), crupper=[(-19.5, 8.2, 1.15), (-25, 8.0, 1.1), (-30, 5, 1.0)],
-    cloth=dict(k=.86, top=[(-26, 11.4), (-19, 15.8), (-10, 18.8), (-2, 20.8), (8, 23.6)], hem=[(-30, 2.2), (-24, -.1), (-15, -2.5), (-6, -2.9), (7, -.6)], left=[-18.2, -19.2, -21.2, -24.0], right=[4.4, 4.8, 4.0, 1.9], sway=-1.9, wave=.5), neckl=[(8.6, 7), (11.4, 2.4), (15.2, -.8), (19.6, -1.8), (23.4, -.4), (25.2, 1.8)], bell=(17.4, -3.0))
+    cloth=dict(k=.86, top=[(-26, 11.4), (-19, 15.8), (-10, 18.8), (-2, 20.8), (8, 23.6)], hem=[(-30, 2.2), (-24, -.1), (-15, -2.5), (-6, -2.9), (7, -.6)], left=[-18.2, -19.2, -21.2, -24.0], right=[4.4, 4.8, 4.0, 1.9], sway=-1.9, wave=.5), neckl=[(8.6, 7), (11.4, 2.4), (15.2, -.8), (19.6, -1.8), (23.8, -.3), (27.6, 3.4)], bell=(17.4, -3.0))
 
 def grown(d, f, cx, cz, dx=0, dz=0):
     """The whole beast made larger about (cx, cz) and moved."""
@@ -318,9 +326,11 @@ def cavity():
 def field(plain=0):
     """The whole sign as a field of heights."""
     global PLAIN; PLAIN = plain; B[:] = False; DB[:] = -9.
-    ring()
+    ring(); H0, M0 = H.copy(), M.copy()
     if plain < 2: sun(0, 2., 26., 28 if not plain else 16, -34.6, 15.)
-    else: M[M == FIELD] = SUN
+    if not plain:                                                                      # the one ray whose tip would look out of the mouth like a beak is left away
+        x, z = np.meshgrid(ax, ax); dz = z - 2.; q = np.arctan2(dz, x) * 28 / (2 * np.pi); k = (q > .36) & (q < 1.5) & (np.hypot(x, dz) > 27.3) & (np.hypot(x, z) < R_IN - .2); H[k] = H0[k]; M[k] = M0[k]
+    if plain > 1: M[M == FIELD] = SUN
     if plain < 3: ledge(-34.6)
     w = Win(-40, -42, 40, -36.5); M[w.s] = np.where(M[w.s] == RED, WOVEN, M[w.s]) if not plain else M[w.s]                # the segment below stays without glaze
     x, z = np.meshgrid(ax, ax); r = np.hypot(x, z); M[(r > R_IN + .6) & (M == WOVEN)] = RED
@@ -347,6 +357,14 @@ def half(left, HH, D, faces, cp):
     if np.median(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])[:, 1]) > 0: F = F[:, ::-1]
     E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); key = np.sort(E, 1); key = key[:, 0].astype(np.int64) * len(V) + key[:, 1]; _, inv, cnt = np.unique(key, return_inverse=True, return_counts=True); Bd = E[cnt[inv] == 1]; bv = np.unique(Bd); r = np.hypot(V[:, 0], V[:, 2]); on = np.zeros(len(V), bool); on[bv] = True
     cut = on & (np.abs(V[:, 0]) < .0012); V[cut, 0] = 0; rim = on & ~cut & (np.abs(r - .5) < .0009); V[rim, 0] *= .5 / r[rim]; V[rim, 2] *= .5 / r[rim]
+    # thinning lifts a point here and there off the calm surfaces: put those back on them
+    gi, gj = np.clip(np.round(V[:, 2] * 100 / PX).astype(int) + n // 2, 0, n - 1), np.clip(np.round(V[:, 0] * 100 / PX).astype(int) + n // 2, 0, n - 1); lo, hi = nd.minimum_filter(HH, 5), nd.maximum_filter(HH, 5); calm = ~on & ((hi - lo)[gi, gj] < 3 * PX); V[calm, 1] = np.clip(V[calm, 1], -hi[gi, gj][calm] / 100, -lo[gi, gj][calm] / 100)
+    # and where thinning has folded a triangle over, its loosest point goes to the middle of its neighbours
+    E2 = np.concatenate([E, E[:, ::-1]]); cn = np.bincount(E2[:, 0], minlength=len(V))
+    for _ in range(6):
+        p = V[F]; f = F[np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])[:, 1] > 0]; b = np.unique(f[np.arange(len(f)), np.where(on[f], 999, cn[f]).argmin(1)]); b = b[~on[b]]
+        if not len(b): break
+        g_ = np.zeros(len(V), bool); g_[b] = True; e_ = E2[g_[E2[:, 0]]]; V[b] = np.stack([np.bincount(e_[:, 0], V[e_[:, 1], i], minlength=len(V))[b] for i in range(3)], 1) / cn[b][:, None]
     # walls: on the cut a shell of bronze and a core of teak, elsewhere bronze to the back
     n = len(V); k = len(bv); mp = -np.ones(n, int); mp[bv] = np.arange(k); A, C = mp[Bd[:, 0]], mp[Bd[:, 1]]; W1 = V[bv]; W2 = W1.copy(); W2[:, 1] = np.where(cut[bv], np.minimum(W1[:, 1] + .011, W1[:, 1] * .35), W1[:, 1] * .5); W3 = W1.copy(); W3[:, 1] = 0; isc = cut[Bd].all(1)
     quad = lambda i, j: np.r_[np.c_[A + i, A + j, C + j], np.c_[A + i, C + j, C + i]]; w1 = quad(n, n + k); w2 = quad(n + 2 * k, n + 3 * k)                     # own points for each strip, so that edges stay sharp
@@ -378,8 +396,8 @@ def make(out, faces=420000):
 # ------------------------------------------------------------------ gold, patina, enamel, ivory
 def colours(m, c, w, x, z):
     """Colour (linear), metal and roughness of each point from its material, hollow and wear: old gilding, dark in the depths, a red bole where the gold is thin, bright on the heights."""
-    g = np.isin(m, (SKIN, CLOTH, FRAME))[..., None]; c, w = c[..., None], w[..., None]; pal = np.array([(.024, .015, .012), (.98, .58, .165), (1., .66, .24), (.97, .56, .155), (.19, .003, .005), (.80, .66, .45), (.05, .03, .02), (.36, .013, .001), (.30, .004, .006)], np.float32); col = pal[m]
-    met = np.array([.6, 1, 1, 1, 0, 0, .5, 0, 0], np.float32)[m][..., None]; rough = np.array([.46, .27, .20, .24, .14, .24, .5, .34, .72], np.float32)[m][..., None]; old = (.5 + .5 * np.tanh(.9 * noise(x, z, 5, 501, 3)))[..., None]              # where the years have taken more or less
+    g = np.isin(m, (SKIN, CLOTH, FRAME))[..., None]; c, w = c[..., None], w[..., None]; pal = np.array([(.024, .015, .012), (.98, .58, .165), (1., .66, .24), (.97, .56, .155), (.19, .003, .005), (.80, .66, .45), (.05, .03, .02), (.36, .013, .001), (.30, .004, .006), (.022, .008, .004)], np.float32); col = pal[m]
+    met = np.array([.6, 1, 1, 1, 0, 0, .5, 0, 0, 0], np.float32)[m][..., None]; rough = np.array([.46, .31, .20, .24, .14, .24, .5, .34, .72, .10], np.float32)[m][..., None]; old = (.5 + .5 * np.tanh(.9 * noise(x, z, 5, 501, 3)))[..., None]              # where the years have taken more or less
     t = np.clip((c - .29 - .05 * old) / .44, 0, 1) * g; bole = np.clip(t * 2.2, 0, 1) * np.clip(2.2 - 2.2 * t, 0, 1); col = col * (1 - .45 * bole) + np.array([.46, .14, .030]) * .45 * bole; deep = np.clip((t - .30) / .55, 0, 1); col = col * (1 - .95 * deep) + np.array([.040, .017, .009]) * .95 * deep; met = met * (1 - .45 * deep); rough = rough + .32 * deep + .10 * bole + .07 * (old - .5) * g - .10 * w * g
     col = np.where(g, col + (np.array([1, .80, .43]) - col) * .65 * w * (1 - deep), col); iv = (m == IVORY)[..., None]; col = np.where(iv, col * (1 - np.array([.62, .74, .86]) * np.clip((c - .16) / .4, 0, 1)), col); en = np.isin(m, (RED, SUN, WOVEN))[..., None]; col = np.where(en, col * (1 - .6 * np.clip((c - .25) / .5, 0, 1)), col); return col.astype(np.float32), met[..., 0].astype(np.float32), rough[..., 0].clip(.08, 1).astype(np.float32)
 
