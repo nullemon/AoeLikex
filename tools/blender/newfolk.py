@@ -154,7 +154,9 @@ def check():
 
 if __name__ == '__main__':
     if CHECK: check()
-    elif SHEET: X.assemble(WHO_)
+    elif SHEET:
+        import json, sheets; from core import OUT; entry = {}; X.SPR = sheets.SPR = OUT; X.manifest = lambda edit: edit({'units': entry}); X.assemble(WHO_)
+        json.dump({'group': 'units', 'entry': entry[WHO_]}, open(os.path.join(OUT, WHO_ + '.json'), 'w'))
     else:
         if len(JOB) > 2:
             at = {}; [at.setdefault(f[0], n) for n, f in enumerate(pe.frames_of(WHO_))]

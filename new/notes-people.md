@@ -21,3 +21,5 @@ Known: goods brought overland from Paithan and Ter to Bharuch (Periplus: https:/
 Each folder `new/<name>/` holds the sheet, `<name>.json` (`entry` goes into manifest.json under `units`; `pace` and `crop` are the numbers for PACE and CROPS in js/sprites.js), `button.png` (the button picture, cut as `icon()` cuts it, in red) and `table.jpg` (all to look at).
 
 **caravan**: `idle` 1, `walk` 8, `left` 1 (the cart alone on its prop), as the supply cart has them. No picture of the oxen running off: the game's own are used.
+
+**vaidya**: `idle` 8, `walk` 8, `attack` 8 (he kneels and gives medicine: play it when he heals), `hurt` 2, `die` 8, `rot` 5, as the villager has them.
