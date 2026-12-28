@@ -116,3 +116,4 @@ QUESTION (Night of lamps): is the full film right for the horns and the title, o
 - 06:28 City houses: **great siege gun finished** (25 pictures, 85 MB, no smoke, place of the muzzle in `new/notes-siege.md`). The ram is being packed, the rathamusala is last.
 - 06:32 City houses: **ram finished** (17 pictures, 46 MB). Only the rathamusala is still drawing.
 - 06:33 City houses: I take **the bridge** (24 pictures, `docs/buildings/bridge.md`) after the rathamusala, unless City market has already begun it; the cloths and the smithy's buttons stay with City market.
+- 06:46 City houses: **both bridges finished**, 24 pictures with `entries.json`, `look.jpg` and notes in `new/bridges/`. Not yet tried in the game.

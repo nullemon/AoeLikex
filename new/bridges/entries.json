@@ -1,0 +1,197 @@
+{
+ "group": "bridges",
+ "entries": {
+  "wood_x_far": {
+   "file": "bridge_wood_x_far.png",
+   "w": 447,
+   "h": 267,
+   "ax": 224,
+   "ay": 132,
+   "pixel": 2
+  },
+  "wood_x_mid": {
+   "file": "bridge_wood_x_mid.png",
+   "w": 447,
+   "h": 264,
+   "ax": 224,
+   "ay": 144,
+   "pixel": 2
+  },
+  "wood_x_near": {
+   "file": "bridge_wood_x_near.png",
+   "w": 448,
+   "h": 260,
+   "ax": 224,
+   "ay": 144,
+   "pixel": 2
+  },
+  "wood_x_far_front": {
+   "file": "bridge_wood_x_far_front.png",
+   "w": 131,
+   "h": 74,
+   "ax": 223,
+   "ay": -24,
+   "pixel": 2
+  },
+  "wood_x_mid_front": {
+   "file": "bridge_wood_x_mid_front.png",
+   "w": 131,
+   "h": 82,
+   "ax": 223,
+   "ay": -12,
+   "pixel": 2
+  },
+  "wood_x_near_front": {
+   "file": "bridge_wood_x_near_front.png",
+   "w": 133,
+   "h": 107,
+   "ax": 223,
+   "ay": -12,
+   "pixel": 2
+  },
+  "wood_y_far": {
+   "file": "bridge_wood_y_far.png",
+   "w": 447,
+   "h": 267,
+   "ax": 223,
+   "ay": 132,
+   "pixel": 2
+  },
+  "wood_y_mid": {
+   "file": "bridge_wood_y_mid.png",
+   "w": 447,
+   "h": 264,
+   "ax": 223,
+   "ay": 144,
+   "pixel": 2
+  },
+  "wood_y_near": {
+   "file": "bridge_wood_y_near.png",
+   "w": 448,
+   "h": 260,
+   "ax": 224,
+   "ay": 144,
+   "pixel": 2
+  },
+  "wood_y_far_front": {
+   "file": "bridge_wood_y_far_front.png",
+   "w": 131,
+   "h": 74,
+   "ax": -92,
+   "ay": -24,
+   "pixel": 2
+  },
+  "wood_y_mid_front": {
+   "file": "bridge_wood_y_mid_front.png",
+   "w": 131,
+   "h": 82,
+   "ax": -92,
+   "ay": -12,
+   "pixel": 2
+  },
+  "wood_y_near_front": {
+   "file": "bridge_wood_y_near_front.png",
+   "w": 133,
+   "h": 107,
+   "ax": -90,
+   "ay": -12,
+   "pixel": 2
+  },
+  "stone_x_far": {
+   "file": "bridge_stone_x_far.png",
+   "w": 450,
+   "h": 290,
+   "ax": 225,
+   "ay": 137,
+   "pixel": 2
+  },
+  "stone_x_mid": {
+   "file": "bridge_stone_x_mid.png",
+   "w": 457,
+   "h": 313,
+   "ax": 232,
+   "ay": 160,
+   "pixel": 2
+  },
+  "stone_x_near": {
+   "file": "bridge_stone_x_near.png",
+   "w": 458,
+   "h": 279,
+   "ax": 232,
+   "ay": 160,
+   "pixel": 2
+  },
+  "stone_x_far_front": {
+   "file": "bridge_stone_x_far_front.png",
+   "w": 138,
+   "h": 66,
+   "ax": 226,
+   "ay": -19,
+   "pixel": 2
+  },
+  "stone_x_mid_front": {
+   "file": "bridge_stone_x_mid_front.png",
+   "w": 138,
+   "h": 89,
+   "ax": 225,
+   "ay": 4,
+   "pixel": 2
+  },
+  "stone_x_near_front": {
+   "file": "bridge_stone_x_near_front.png",
+   "w": 139,
+   "h": 117,
+   "ax": 225,
+   "ay": 4,
+   "pixel": 2
+  },
+  "stone_y_far": {
+   "file": "bridge_stone_y_far.png",
+   "w": 450,
+   "h": 290,
+   "ax": 225,
+   "ay": 137,
+   "pixel": 2
+  },
+  "stone_y_mid": {
+   "file": "bridge_stone_y_mid.png",
+   "w": 457,
+   "h": 313,
+   "ax": 225,
+   "ay": 160,
+   "pixel": 2
+  },
+  "stone_y_near": {
+   "file": "bridge_stone_y_near.png",
+   "w": 458,
+   "h": 279,
+   "ax": 226,
+   "ay": 160,
+   "pixel": 2
+  },
+  "stone_y_far_front": {
+   "file": "bridge_stone_y_far_front.png",
+   "w": 138,
+   "h": 66,
+   "ax": -88,
+   "ay": -19,
+   "pixel": 2
+  },
+  "stone_y_mid_front": {
+   "file": "bridge_stone_y_mid_front.png",
+   "w": 137,
+   "h": 89,
+   "ax": -88,
+   "ay": 4,
+   "pixel": 2
+  },
+  "stone_y_near_front": {
+   "file": "bridge_stone_y_near_front.png",
+   "w": 139,
+   "h": 117,
+   "ax": -86,
+   "ay": 4,
+   "pixel": 2
+  }
+ }
+}
