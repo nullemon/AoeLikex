@@ -17,3 +17,20 @@ For the first account and the laptop. The rules are in the game, but **nobody on
 | Caravan | `caravan` | cart | grain cart | only `idle` and `walk` are needed; the running pair of oxen comes from `ox` in js/life.js |
 
 **Button pictures** (`assets/ui/i_<name>.png`) of the later steps of the smithy: `temper`, `watered`, `heads`, `narrow`, `helmets`, `footmail`, `horsecloth`, `horsemail`, `armguards`, `scales`, `plates`. When one is there, take its `pic: '...'` out of `js/improve.js` and add the name to `SIGNS` in `js/fresh.js`. As long as `pic` stands there, that step is not offered online.
+
+## Part C and the rest of B (no pictures needed)
+
+| what | where | test |
+|---|---|---|
+| C1 row of everything in training and study | `js/works.js`, `css/works.css` | `works.mjs` |
+| C2 page "Your kingdom" (menu, and the small panel of Enter) | `js/almanac.js`, `css/almanac.css` | `almanac.mjs` |
+| C3 speed: slower, normal, faster, very fast; remembered | `js/main.js` | |
+| C4 clear colours for red-green blind people | `js/eyes.js`, `css/eyes.css`, `docs/colours.md` | `eyes.mjs` |
+| C5 why a button is dark; missing price red; the hint begins with what is missing | `js/ui.js` | `ages.mjs`, `houses.mjs` |
+| B3 shortest distance, 3 steps (`near` in `js/data.js`) | `js/game.js` shortest, tooClose | `near.mjs` |
+| B4 higher ground | `js/highground.js` | `highground.mjs` |
+| B5 an unfinished building gives back what is not built | `js/game.js` cmdGiveUp | `giveup.mjs` |
+
+For whoever paints the land (part D): men can walk on the foot of a hill, but the picture hardly shows that it rises. So B4 counts only beside the large hills. If walkable slopes are painted as slopes, widen `slopes()` in `js/highground.js`.
+
+Medium: once the ram has its picture, the opponent sends slightly smaller armies (`richer` in `js/ai.js`), because every soldier of his is worth more by the smithy, the rams and the caravans.

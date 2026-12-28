@@ -534,7 +534,7 @@ export class Renderer {
       const sel = view.selected.has(e.id);
       if (!sel && !(e.hp < e.maxHp && e.lastHit && game.time - e.lastHit < 5) && !(e.kind === 'building' && !e.built)) continue;
       if (host && sel && e.kind === 'unit' && e.hp >= e.maxHp && e.breath === undefined) continue;
-      const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * 20;
+      const w = e.kind === 'building' ? 26 + e.size * 8 : 22 + e.def.radius * (e.def.great ? 32 : 20);
       const h = e.kind === 'building' ? (e.built && !e.def.walkable ? this.sprites.tallness(e) + 6 : 20 + e.size * 20) : this.sprites.unitTop(e.type);
       const y = e.sy - h, p = Math.max(0, e.hp / e.maxHp);
       if (e.owner !== 0 && !game.exploredAt(...toWorld(e.sx, y))) continue; // its top is still in the dark
