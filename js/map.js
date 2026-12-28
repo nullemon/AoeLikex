@@ -333,7 +333,7 @@ export class GameMap {
     const run = ++this._run, g = this._g, parent = this._parent, stamp = this._stamp, closed = this._closed;
     const cost = great ? (this._cost ??= new Float32Array(N * N)) : null, seen = great ? (this._costOf ??= new Uint32Array(N * N)) : null; // great: a tile beside a wall costs a little more, a narrow one as much as a long way round
     const squeeze = (i, j, k) => { if (seen[k] !== run) { seen[k] = run; cost[k] = [NARROW, 1.5, 0][this.room(i, j, me)]; this.work += 1; } return cost[k]; };
-    const most = great ? 0.7 * N * N : this.steep ? Math.max(7000, 1.6 * (tight ? this.old.W * this.old.H : this.W * this.H)) : 7000; // round real hills the way can be long
+    const most = great ? 16000 : this.steep ? Math.max(7000, 1.6 * (tight ? this.old.W * this.old.H : this.W * this.H)) : 7000; // round real hills the way can be long
     const known = this._known ??= new Int32Array(N * N), open = (i, j) => { // each tile is asked about by all its neighbours, but looked at only once
       if (i < 0 || j < 0 || i >= N || j >= N) return false; const k = j * N + i, was = known[k]; if (was === run) return true; if (was === -run) return false;
       const yes = (!core || !!core[k]) && (this.passable(i, j, who) || (!!breach && this.inside(i, j) && !!foe(k))); known[k] = yes ? run : -run; return yes;
@@ -383,6 +383,7 @@ export class GameMap {
       (this.holes ??= []).unshift({ who, tight, sx, sy, home, part, exact: !!exact, x: rx0, y: ry0, x1: rx1, y1: ry1, first, reached: this.reached, t: this.now }); this.holes.length = Math.min(12, this.holes.length);
       return first;
     }
+    if (great && found < 0) return this.seek(sx, sy, goal, me, null, tight); // no broad way within reach: the way everybody takes
     const end = found >= 0 ? found : bestK;
     const pts = [];
     for (let k = end; k !== -1; k = parent[k]) pts.push({ x: (k % N) + 0.5, y: Math.floor(k / N) + 0.5 });
@@ -439,6 +440,7 @@ export class GameMap {
       for (let m = Math.min(pts.length - 1, n + 14); m > n; m--) {
         if (this.lineClear(ax, ay, pts[m].x, pts[m].y, who)) { far = m; break; }
       }
+      if (!n && !far && pts.length > 1 && who >= 50 && who < 100 && this.lineClear(ax, ay, pts[1].x, pts[1].y, who - 50)) far = 1; // in a gate a great machine does not first go back to the middle of the tile on which it is
       out.push(pts[far]); ax = pts[far].x; ay = pts[far].y; n = far + 1;
     }
     return out;
