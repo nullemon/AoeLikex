@@ -10,6 +10,7 @@ const NOTE = path.join(app.getPath('userData'), 'window.json');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required'); // sound from the first moment
 app.commandLine.appendSwitch('force_high_performance_gpu');                   // the strong graphics card where there are two
 for (const s of ['disable-background-networking', 'disable-component-update', 'disable-domain-reliability', 'no-pings', 'disable-breakpad']) app.commandLine.appendSwitch(s);
+app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND'); app.commandLine.appendSwitch('no-proxy-server'); // whatever the browser inside should try by itself: no address on the internet is ever found
 app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess,HardwareMediaKeyHandling,MediaSessionService'); // the media keys belong to the player's own music
 protocol.registerSchemesAsPrivileged([{ scheme: 'game', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
 Menu.setApplicationMenu(null); // no menu bar, and with it go the browser's keys: load again, close, zoom, print, developer tools
@@ -72,6 +73,7 @@ else {
   ipcMain.on('quit', quit); ipcMain.on('staying', () => { asked++; }); ipcMain.on('turn', turn); ipcMain.on('isfull', (e) => { e.returnValue = !!win && win.isFullScreen(); });
   app.whenReady().then(() => {
     const s = session.defaultSession; protocol.handle('game', serve);
+    s.setSpellCheckerLanguages([]); s.setSpellCheckerEnabled(false); // or it fetches a dictionary from the internet at the first start
     s.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*', 'ftp://*/*', 'file:///*'] }, (d, done) => done({ cancel: true })); // nothing goes out
     s.setPermissionRequestHandler((w, what, done) => done(false)); s.setPermissionCheckHandler(() => false); s.on('will-download', (e) => e.preventDefault());
     open();

@@ -34,10 +34,10 @@ board('on', 'Continue', () => $('btn-continue').click());
 board('open', 'Single Player', (b) => show(b, 'open')); board('legends', 'Campaigns', (b) => (matchMedia('(min-width: 901px) and (min-height: 521px)').matches ? map().then((m) => { close(); m.open(); }, () => show(b, 'legends')) : show(b, 'legends')));
 board('load', 'Load Game', () => { const { app } = globalThis; close(); app.audio.start(); app.showSaves(true); }); // the list of kept games, js/ui.js
 board('maker', 'Build a Map', (b) => { close(); b.disabled = true; title.ready().then(() => import('./mapmaker.js')).then((m) => m.openMaker(globalThis.app)).catch((e) => console.error('map builder', e)).finally(() => { b.disabled = false; }); }); // js/mapmaker.js, only read when it is opened
-board('help', 'How to Play', (b) => show(b, 'help')); board('sound', 'Sound', () => sounds(true)); quitBoard(board);
+board('help', 'How to Play', (b) => show(b, 'help')); board('sound', 'Sound', () => sounds(true));
 // what is seen of the great piece on a wide screen (css/start.css, tools/pack_menu.py): the shields hang behind their name boards, each a layer of its own that swings a little
 for (const k of ['open', 'legends']) { const name = document.createElement('span'), [shade, shield] = ['shade', 'shield'].map((q) => { const i = document.createElement('i'); i.className = q; return i; }); name.textContent = boards[k].textContent; boards[k].replaceChildren(shade, shield, name); }
-board('intro', 'Intro', () => { close(); title.ready().then(() => globalThis.app.intro.play()); }); board('credits', 'Credits', () => { close(); globalThis.app.credits.play(); });
+board('intro', 'Intro', () => { close(); title.ready().then(() => globalThis.app.intro.play()); }); board('credits', 'Credits', () => { close(); globalThis.app.credits.play(); }); quitBoard(board, boards, menu);
 for (const k of ['open', 'legends', 'help']) boards[k].setAttribute('aria-expanded', 'false');
 shut.onclick = close; host.addEventListener('click', (e) => { if (e.target === host) close(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && from && !host.hidden && $('screen-menu').hidden) close(); });

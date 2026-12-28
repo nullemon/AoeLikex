@@ -2,7 +2,7 @@
 // somebody closes the window or presses Alt+F4 during one, it is asked first. The battle is saved before the question, so "Continue" brings it back.
 import { front } from './pause.js';
 const $ = (id) => document.getElementById(id), D = globalThis.DESKTOP;
-export const quitBoard = D ? (board) => board('quit', 'Quit', () => D.quit()) : () => {};
+export const quitBoard = D ? (board, boards, menu) => { menu.append(boards.sound); board('quit', 'Quit', () => D.quit()); } : () => {}; // the last row: Sound, Quit
 export const full = D ? { can: true, on: () => D.full(), turn: () => D.turn(), heard: (f) => D.onFull(f) } : null;
 
 export function desktop(app) {
