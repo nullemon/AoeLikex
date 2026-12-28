@@ -39,6 +39,7 @@ import { pausePanel, front } from './pause.js';
 import { desktop, full as program } from './desktop.js';
 import { freeze, thaw, warm, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
 import { howto } from './howto.js';
+import { allPage } from './almanac.js';
 import { FirstSteps } from './firststeps.js';
 
 const $ = (id) => document.getElementById(id), ASKED = new URLSearchParams(location.search).get('land'); // ?land=ganges: an open match in this region (js/regions.js); ?land=old: on the invented plain of earlier versions
@@ -193,6 +194,7 @@ const app = {
   // The pages of the menu, also in the middle of a match.
   showSound(on) { front(this, !on); $('menu-sound').hidden = !on; },
   showSaves(on, text) { front(this, !on); this.saves.show(on, text); if (!this.game) $('screen-menu').hidden = !on; }, // also over the first screen
+  showAll(on) { this.allOn(on); front(this, !on); }, // Your kingdom, js/almanac.js
   showKeys(on) {
     $('menu-keys').hidden = !on; front(this, !on); if (on) this.how.show('first'); // How to Play, js/howto.js
   },
@@ -207,7 +209,7 @@ const app = {
   togglePause(short) { // short: the small panel that Enter opens (js/pause.js)
     if (!this.game || this.game.over || this.hold) return; // hold: the curtain is still down; when it rises it takes the menu away
     this.paused = !this.paused; if (this.paused) this.short = !!short;
-    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showSaves(false); this.showQuit?.(false); this.stay();
+    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showAll(false); this.showSaves(false); this.showQuit?.(false); this.stay();
   },
   // Save and leave: the page is loaded anew only when the game lies safe. If it cannot be kept, the menu says why, and only a second press leaves it behind.
   leave() {
@@ -508,7 +510,7 @@ try { app.large = localStorage.getItem('age-of-india-text') === 'large'; } catch
 const letters = $('btn-text'), showText = () => { letters.textContent = app.large ? 'Text: large' : 'Text: normal'; };
 letters.addEventListener('click', () => { app.large = !app.large; try { localStorage.setItem('age-of-india-text', app.large ? 'large' : 'normal'); } catch (e) { /* storage unavailable */ } showText(); app.fit(); app.renderer.resize(); });
 showText(); app.fit();
-pausePanel(app); desktop(app); app.how = howto(); app.stay();
+pausePanel(app); desktop(app); app.how = howto(); app.allOn = allPage(app); $('btn-all').addEventListener('click', () => app.showAll(true)); app.stay();
 $('btn-keys').addEventListener('click', () => app.showKeys(true)); $('btn-keys-back').addEventListener('click', () => app.showKeys(false));
 $('btn-resume').addEventListener('click', () => app.togglePause());
 const mute = $('btn-mute');

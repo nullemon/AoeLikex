@@ -77,6 +77,7 @@ export function quench(game, b, dt) {
 // The price now: in a battle of the campaign half as much again.
 export const costNow = (game, k) => (game.mission ? Object.fromEntries(Object.entries(IMPROVEMENTS[k].cost).map(([r, n]) => [r, Math.round(n * 0.3) * 5])) : IMPROVEMENTS[k].cost);
 export const FEW = 4; const NOT = ['capital', 'beam', 'waterengine']; // these do nothing in a battle of the campaign
+export const idleHere = (game, k) => !!game.mission && NOT.includes(k);
 const making = (game, owner) => game.ents.reduce((n, e) => n + (e.kind === 'building' && e.owner === owner && !e.dead ? e.queue.filter((q) => IMPROVEMENTS[q.type]).length : 0), 0);
 // Where it is bought. Without a smithy (in the battles of the campaigns, and before its pictures are there) the old steps stay in the houses where they were.
 export const homeOf = (game, k) => { const m = IMPROVEMENTS[k]; return m.was && (game.mission || BUILDINGS.smithy.unseen) ? m.was : m.at; };

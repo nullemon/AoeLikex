@@ -1,0 +1,16 @@
+/* Your kingdom: all soldiers, buildings and studies (js/almanac.js). */
+#menu-all { max-width: 1080px; max-height: calc(100vh / var(--ui) - 24px); font-size: 14.5px; line-height: 18px; }
+#menu-all:not([hidden]) { display: flex; flex-direction: column; gap: 8px; height: calc(100vh / var(--ui) - 24px); }
+#menu-all > .primary { width: 100%; margin: 0; flex: none; }
+#menu-all .many { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px 22px; }
+#menu-all .one { display: flex; gap: 12px; min-width: 0; }
+#menu-all .one > .chip { position: relative; box-sizing: border-box; }
+#menu-all .one > div { min-width: 0; flex: 1; }
+#menu-all .one b { font: 400 18px/22px var(--display); }
+#menu-all .one em { font-style: normal; margin-left: 6px; white-space: nowrap; }
+#menu-all .one .lock { color: var(--amber); font-size: 13px; }
+#menu-all .one p { margin: 0; } #menu-all .top { margin: 0 0 10px; }
+#menu-all .one u { text-decoration: none; color: var(--amber); } #menu-all .one .from { opacity: .82; }
+#menu-all .one.later > .chip img { filter: grayscale(.85) brightness(.65); }
+#menu-all h3:first-child { margin-top: 0; }
+@media (max-width: 560px), (max-height: 520px) { #menu-all { font-size: 13px; line-height: 16px; } #menu-all .many { gap: 8px 14px; } #menu-all .one { gap: 8px; } #menu-all .one b { font-size: 16px; line-height: 19px; } }
