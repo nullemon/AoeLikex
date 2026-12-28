@@ -14,9 +14,9 @@ const MAX = { chips: 200, puffs: 150, splats: 130, stuck: 70, flashes: 40, track
 const NH = 32, PITCH = [-60, -35, -12, 12, 35, 60], RINGS = [0.28, 0.34, 0.42, 0.55];
 const WORK = { chop: 0.636, mine: 0.636, build: 0.636, forage: 0.37, hoe: 0.636, reap: 0.6 }; // moment of the 1.1 s work loop at which the tool lands
 const REACH = { chop: 0.62, mine: 0.56, build: 0.42, forage: 0.42, hoe: 0.55, reap: 0.36 }; // and how far in front of him, in tiles
-const WALLS = { house: ['straw', 'brick', 'splint'], storehouse: ['straw', 'wood', 'bark'], mill: ['straw', 'wood', 'clod'], tower: ['stone', 'flake', 'pebble'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'], wall: ['wood', 'clod', 'brick'], gate_x: ['wood', 'wood', 'brick'], gate_y: ['wood', 'wood', 'brick'] };
+const WALLS = { house: ['straw', 'brick', 'splint'], storehouse: ['straw', 'wood', 'bark'], mill: ['straw', 'wood', 'clod'], tower: ['stone', 'flake', 'pebble'], town: ['wood', 'stone', 'straw'], farm: ['clod', 'straw'], wall: ['wood', 'clod', 'brick'], fence: ['wood', 'splint'], fence_gate_x: ['wood', 'splint'], fence_gate_y: ['wood', 'splint'], gate_x: ['wood', 'wood', 'brick'], gate_y: ['wood', 'wood', 'brick'] };
 // What strikes the blow, and who carries a shield. Everyone not named here fights with a sword.
-const ARMS = { rathamusala: 'tusk', spearman: 'spear', cholaguard: 'spear', phalangite: 'spear', horseman: 'spear', scout: 'spear', marathahorse: 'spear', ownmaratha: 'spear', netaji: 'spear', fazlkhan: 'spear', companion: 'spear', alexander: 'spear', ashoka: 'spear', ghuridlancer: 'spear', muizz: 'spear', elephant: 'tusk', porus: 'tusk', govindrai: 'tusk', warelephant: 'tusk', naiki: 'tusk', kalingaking: 'tusk', villager: 'tool', archer: 'bow', chariot: 'bow', prince: 'bow', ghuridarcher: 'bow', prithviraj: 'bow' };
+const ARMS = { rathamusala: 'tusk', spearman: 'spear', cholaguard: 'spear', phalangite: 'spear', horseman: 'spear', scout: 'spear', marathahorse: 'spear', ownmaratha: 'spear', netaji: 'spear', fazlkhan: 'spear', companion: 'spear', alexander: 'spear', ashoka: 'spear', ghuridlancer: 'spear', muizz: 'spear', elephant: 'tusk', porus: 'tusk', govindrai: 'tusk', warelephant: 'tusk', naiki: 'tusk', kalingaking: 'tusk', villager: 'tool', archer: 'bow', javelin: 'bow', chariot: 'bow', prince: 'bow', ghuridarcher: 'bow', prithviraj: 'bow' };
 const SHIELDS = new Set(['spearman', 'swordsman', 'guardsman', 'cholaguard', 'phalangite', 'rajput']);
 const HARD = new Set(['stone', 'brick']); // walls that throw sparks
 const WAY = { 0: 0, 1: 1, 3: 2, 4: 3, 5: 4 }; // directions drawn by tools/blender/bits.py; the others are mirrored ones
@@ -598,7 +598,7 @@ const p = (k + go) / n; this.R.blit(ctx, this.cell('marigold', 0), x0 + (x1 - x0
     const row = pl.plan.tiles, N = game.map.size, set = new Set(row.filter((t) => t.ok).map((t) => t.j * N + t.i)), good = game.canAfford(0, pl.plan.cost);
     for (const t of row) if (!t.ok && !t.has) this.flour(ctx, 'tile_no', t.i, t.j);
     ctx.globalAlpha = 0.88;
-    for (const t of row.filter((q) => q.ok).sort((a, b) => a.i + a.j - b.i - b.j)) this.R.blit(ctx, this.washed('wall', good, this.R.joins(game, t.i, t.j, 0, set)), (t.i - t.j) * HW, (t.i + t.j + 1) * HH);
+    for (const t of row.filter((q) => q.ok).sort((a, b) => a.i + a.j - b.i - b.j)) this.R.blit(ctx, this.washed(pl.type, good, this.R.joins(game, t.i, t.j, 0, set)), (t.i - t.j) * HW, (t.i + t.j + 1) * HH);
     ctx.globalAlpha = 1;
     if (pl.a) for (const [i, j] of [pl.a, pl.b]) this.plot(ctx, { size: 1, sx: (i - j) * HW, sy: (i + j + 1) * HH }, good ? '#8df07a' : '#ff6a55', 1);
   }

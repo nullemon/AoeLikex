@@ -20,10 +20,10 @@ import { navigable } from './dock.js';
 const $ = (id) => document.getElementById(id);
 const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
 // Names on buttons have room for one line.
-const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Siege Yard': 'Siege', 'Malik-e-Maidan': 'Malik', Mahashilakantaka: 'Mahashila', 'Maratha Light Horse': 'Maratha', 'Afghan Rider': 'Afghan', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta', 'Cart from Jinji': 'Cart', 'Load from Jalna': 'Loads', 'Load from Surat': 'Loads' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
+const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Javelin Thrower': 'Javelins', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Siege Yard': 'Siege', 'Weapon Smithy': 'Smithy', 'House of Healing': 'Healing', 'Bamboo Fence': 'Fence', 'Bamboo Gate': 'Small gate', 'Malik-e-Maidan': 'Malik', Mahashilakantaka: 'Mahashila', 'Maratha Light Horse': 'Maratha', 'Afghan Rider': 'Afghan', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta', 'Cart from Jinji': 'Cart', 'Load from Jalna': 'Loads', 'Load from Surat': 'Loads' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
 const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
 // Where the villager's menu is too wide for the bar, these stand together behind one button, the first group first.
-const FOLDS = [['guard', ['lookout', 'tower', 'malik', 'wall', 'gate_x'], 'Defence', 'Defence: towers, walls and gates.'], ['royal', ['town', 'wonder'], 'Royal', 'Royal works: the Royal Hall and the great temple of your age.']];
+const FOLDS = [['guard', ['lookout', 'tower', 'malik', 'fence', 'fence_gate_x', 'wall', 'gate_x'], 'Defence', 'Defence: towers, walls and gates.'], ['royal', ['town', 'wonder'], 'Royal', 'Royal works: the Royal Hall and the great temple of your age.']];
 const EMPTY = '<i class="cmd" style="visibility:hidden" aria-hidden="true"></i>'; // a place in the bar that is kept free
 const GOALS = 'age-of-india-goals', small = () => innerHeight < 520 || innerWidth < 560; // small: a phone
 const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
@@ -39,9 +39,9 @@ export function roomText(g) {
   return `Your kingdom holds ${most} people, as many as there can be.`;
 }
 // The weapon a kind of soldier is known by, shown large on its button (pictures: tools/blender/arms.py). Villagers, carriers and carts have none.
-const ARMS = { spearman: 'spear', phalangite: 'spear', cholaguard: 'spear', kadambavasa: 'spear', matchlockman: 'gun', camelgun: 'gun', owncamelgun: 'gun', figueiredo: 'gun', trumpeter: '', rathamusala: '' };
+const ARMS = { spearman: 'spear', javelin: 'spear', phalangite: 'spear', cholaguard: 'spear', kadambavasa: 'spear', matchlockman: 'gun', camelgun: 'gun', owncamelgun: 'gun', figueiredo: 'gun', trumpeter: '', rathamusala: '' };
 // The weapon of a kind of soldier. A king or lord has none: he is known by the umbrella over his button.
-export const armOf = (t) => { const d = UNITS[t]; if (!d || d.unarmed || d.hero) return ''; if (t in ARMS) return ARMS[t]; const far = d.range > 1.5; return { inf: 'sword', archer: 'bow', cav: far ? 'bow' : 'lance', chariot: 'bow', elephant: far ? 'bow' : 'goad', gun: 'cannon' }[d.cls] || ''; };
+export const armOf = (t) => { const d = UNITS[t]; if (!d || d.unarmed || d.hero || d.heals) return ''; if (t in ARMS) return ARMS[t]; const far = d.range > 1.5; return { inf: 'sword', archer: 'bow', cav: far ? 'bow' : 'lance', chariot: 'bow', elephant: far ? 'bow' : 'goad', gun: 'cannon' }[d.cls] || ''; };
 const armTag = (t) => { const a = armOf(t); return a ? `<i class="arm" style="background-image:url(${stamped(`assets/ui/w_${a}.png`)})"></i>` : ''; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -405,9 +405,9 @@ export class UI {
   improvements(g, b, btns) {
     for (const k of offers(g, b)) {
       const m = { ...IMPROVEMENTS[k], cost: costNow(g, k) }, say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
-      btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${kept(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}${costTag(m.cost, g.players[0].res)}</b></button>`);
+      btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${kept(`assets/ui/i_${IMPROVEMENTS[k].pic || k}.png`)}" alt=""><b>${esc(m.short)}${costTag(m.cost, g.players[0].res)}</b></button>`);
     }
-    for (const k of offers(g, b, true)) { const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). Opens in the ${AGES[m.age].name}. ${m.does}.`); btns.push(`<button class="cmd gain poor shut" type="button" aria-disabled="true" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${kept(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}<em class="lock">${AGES[m.age].name}</em>${costTag(m.cost, g.players[0].res)}</b></button>`); }
+    for (const k of offers(g, b, true)) { const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). Opens in the ${AGES[m.age].name}. ${m.does}.`); btns.push(`<button class="cmd gain poor shut" type="button" aria-disabled="true" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${kept(`assets/ui/i_${IMPROVEMENTS[k].pic || k}.png`)}" alt=""><b>${esc(m.short)}<em class="lock">${AGES[m.age].name}</em>${costTag(m.cost, g.players[0].res)}</b></button>`); }
   }
   // The board of studies of the Vidyapitha b (null: shut): a strip of carved stone above the bar, one column for each subject. Each study is a stone tile with its picture and its name beside it.
   // Its tile is lit while it is studied, with a strip that fills; a small inlaid mark when it is known; dim while it waits for an age or for another study (pointing at it says why).
@@ -444,7 +444,7 @@ export class UI {
     btns.push('<div class="queue">' + first.queue.map((q, n) => {
       const what = queued(q.type), name = esc(what.name), kind = q.type;
       vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100; if (n === 0) vals.qt = clock(what.time - q.t);
-      const img = UNITS[kind] ? `<img data-pic="unit:${kind}:0" alt="">` : IMPROVEMENTS[kind] ? `<img src="${kept(`assets/ui/i_${kind}.png`)}" alt="">` : `<img data-pic="building:town:0:${kind.slice(3)}" alt="">`;
+      const img = UNITS[kind] ? `<img data-pic="unit:${kind}:0" alt="">` : IMPROVEMENTS[kind] ? `<img src="${kept(`assets/ui/i_${IMPROVEMENTS[kind].pic || kind}.png`)}" alt="">` : `<img data-pic="building:town:0:${kind.slice(3)}" alt="">`;
       return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="${name}, ${Math.round(what.time)} seconds. Click to cancel." title="${name}, ${Math.round(what.time)} seconds. Click to cancel.">${img}<i data-v="q${n}"></i>${n === 0 ? '<b class="left" data-v="qt"></b>' : ''}</button>`;
     }).join('') + '</div>');
   }
@@ -486,7 +486,7 @@ export class UI {
           : pl.a ? `Click where the ${name} ends. Right-click starts over.` : `Click where the ${name} begins, or press and drag along the row. Right-click or Escape when you are done.`;
       } else hint = touch ? 'Choose where to build the ' + name + ': tap the map, then press the hammer.' : 'Click the ground for the ' + name + '. Right-click or Escape puts it away.' + (BUILDINGS[pl.type].door ? ' R turns it.' : '');
       if (!pl.plan || touch) btn('place', '', ico('build'), 'Build here', 'Build the ' + name + ' at the marked spot', pl.ok ? 'plate go' : 'plate poor');
-      if (BUILDINGS[pl.type].door) btn('turn', '', pic('building', pl.type === 'gate_x' ? 'gate_y' : 'gate_x'), 'Turn', 'Turn the gate the other way (R)', 'plate');
+      if (BUILDINGS[pl.type].door) btn('turn', '', pic('building', pl.type.slice(0, -1) + (pl.type.endsWith('_x') ? 'y' : 'x')), 'Turn', 'Turn the gate the other way (R)', 'plate');
       btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');
     } else if (mine && first.kind === 'unit') {
       const units = sel.filter((e) => e.kind === 'unit');

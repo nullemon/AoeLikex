@@ -96,6 +96,21 @@ export const UNITS = {
     brief: 'Good against men on foot, weak close by.',
     desc: 'Shoots far with a bamboo bow as tall as he is. Weak when the enemy is close.',
   },
+  // openly: only in open matches. heals: so much health he gives back in a second (js/healing.js). A physician, no man of religion, and he wins nobody over.
+  vaidya: {
+    name: 'Vaidya', age: 3, openly: true, heals: 2.4, hp: 45, atk: 0, range: 0.5, cooldown: 1.5, speed: 2.3, los: 7, pop: 1,
+    cls: 'inf', cost: { food: 80, iron: 30 }, time: 22, radius: 0.28, space: 0.42,
+    brief: 'Heals the wounded. Has no weapon.',
+    desc: 'A physician with a bag of herbs. He walks with the army and makes the wounded well, men and animals. He has no weapon. Keep him behind the others.',
+  },
+  // openly: only in open matches; frail below 1: his cane shield takes part of every shot. History: docs/buildings/javelin.md
+  javelin: {
+    name: 'Javelin Thrower', openly: true, hp: 40, atk: 4, range: 4.5, cooldown: 1.8, speed: 2.5, los: 6, pop: 1, frail: 0.65,
+    cls: 'archer', cost: { food: 35, wood: 25 }, time: 13, radius: 0.28, space: 0.42, projectile: 'javelin',
+    bonus: { archer: 2.7 },
+    brief: 'Cheap. Beats archers, weak against all others.',
+    desc: 'A light man with a bundle of javelins and a cane shield. Costs little. Strong against archers and gunmen on foot, weak against everybody else.',
+  },
   horseman: {
     name: 'Horseman', age: 2, was: 1, hp: 75, atk: 8, range: 0.6, cooldown: 1.5, speed: 3.7, los: 6, pop: 1,
     cls: 'cav', cost: { food: 70, iron: 30 }, time: 18, radius: 0.36, space: 0.60,
@@ -1501,7 +1516,7 @@ export const BUILDINGS = {
   },
   range: {
     name: 'Archery Yard', size: 3, hp: 650, cost: { wood: 150, stone: 30 }, time: 35, los: 5, armor: 2,
-    trains: ['archer', 'longbowman'],
+    trains: ['archer', 'javelin', 'longbowman'],
     desc: 'Trains archers.',
   },
   stable: {
@@ -1522,6 +1537,19 @@ export const BUILDINGS = {
     trains: ['thrower', 'mahashila', 'rathamusala', 'cannon', 'owncamelgun'],
     brief: 'Engines and guns to break walls.',
     desc: 'Carpenters and smiths build stone throwers here, and cannon in the Shahi Age. They break walls from far away.',
+  },
+  // History: docs/buildings/arogya.md. The wounded who rest beside it get well, as beside the Royal Hall.
+  arogya: {
+    name: 'House of Healing', age: 3, openly: true, size: 3, hp: 600, cost: { wood: 175 }, time: 35, los: 5, armor: 2,
+    trains: ['vaidya'], cares: true,
+    brief: 'Trains the Vaidya. The wounded rest beside it.',
+    desc: 'Physicians live here among their herbs. Trains the Vaidya, who walks with the army and makes the wounded well. Wounded soldiers who rest beside the house get well too.',
+  },
+  // openly: only in open matches. It trains nobody; its rows of improvements stand in js/improve.js. History: docs/buildings/smithy.md
+  smithy: {
+    name: 'Weapon Smithy', age: 2, openly: true, size: 3, hp: 650, cost: { wood: 150 }, time: 35, los: 5, armor: 2,
+    brief: 'Better weapons and armour. Trains nobody.',
+    desc: 'Smiths make better blades, arrows and armour for the whole army, one step in each age. It trains nobody.',
   },
   market: {
     name: 'Market', names: { 1: 'Village Market', 3: 'Stone Bazaar', 4: 'Royal Bazaar' }, age: 2, was: 1, size: 3, hp: 450, cost: { wood: 120 }, time: 30, los: 5, armor: 1, trades: true,
@@ -1568,6 +1596,17 @@ export const BUILDINGS = {
     cost: { wood: 50, stone: 60 }, costs: { 1: { wood: 60 }, 3: { wood: 40, stone: 100 }, 4: { wood: 40, stone: 130 } }, time: 30, los: 3, armor: 4, armors: { 1: 2 }, passive: true,
     brief: 'Opens for your people. Enemies must break it. You can keep it shut.',
     desc: 'Opens for your own people. Enemies must break it. You can put it into a wall.',
+  },
+  // The fence of the first age (docs/buildings/fence.md), one look for all ages. soft: a wall or a gate of stone may be laid over it, and its own gate takes the place of nothing but fence.
+  fence: {
+    name: 'Bamboo Fence', openly: true, size: 1, hp: 110, cost: { wood: 3 }, time: 3.5, los: 1, armor: 0, passive: true, line: true, soft: true,
+    brief: 'Cheap and weak. It only holds enemies up.',
+    desc: 'Choose where it begins and ends. Costs only wood and stands quickly, but every sword breaks it soon. Later a wall can be laid over it.',
+  },
+  fence_gate_x: {
+    name: 'Bamboo Gate', openly: true, size: 3, w: 3, h: 1, door: [1], hp: 220, cost: { wood: 20 }, time: 10, los: 2, armor: 0, passive: true, soft: true,
+    brief: 'Opens for your people. Enemies break it soon.',
+    desc: 'A small gate for a bamboo fence. It opens for your own people. Enemies must break it.',
   },
   // only in battles: a fire to call for help. lit is set on it by the battle, and nobody can break it
   beacon: {
@@ -1642,6 +1681,7 @@ export const BUILDINGS = {
 export const BATTLE_TIME = { town: 90, house: 16, storehouse: 22, farm: 14, barracks: 35, range: 35, stable: 40, elephantpen: 50, siegeyard: 45, market: 30, tower: 35, malik: 100, gate_x: 30, gate_y: 30 };
 BUILDINGS.trench_y = { ...BUILDINGS.trench_x };
 BUILDINGS.gate_y = { ...BUILDINGS.gate_x, w: 1, h: 4 };
+BUILDINGS.fence_gate_y = { ...BUILDINGS.fence_gate_x, w: 1, h: 3 };
 // What a siege leaves before a wall (Ponda): ladders, a dry ditch, a bank of earth. _e: the wall runs along y and is climbed from the side of the larger x; _n: along x, from the smaller y. _a and _b: the closed ends of a row.
 {
   const piece = (id, name, size, walkable, brief) => { BUILDINGS[id] = { name, sight: id, size, hp: 300, cost: {}, time: 10, los: 1, armor: 9, passive: true, walkable, brief, desc: brief }; };
@@ -1669,7 +1709,7 @@ export const volleyOf = (type, age) => (BUILDINGS[type].volley && BUILDINGS[type
 export const popOf = (type, age) => (BUILDINGS[type].pops && BUILDINGS[type].pops[age]) || BUILDINGS[type].pop || 0; // how many people it has room for (open matches)
 export const hpOf = (type, age) => Math.round(BUILDINGS[type].hp * ((BUILDINGS[type].sturdy && BUILDINGS[type].sturdy[age]) || AGES[age].sturdier || 1));
 
-export const BUILD_MENU = ['house', 'farm', 'mill', 'storehouse', 'market', 'vidya', 'barracks', 'range', 'stable', 'elephantpen', 'siegeyard', 'lookout', 'tower', 'malik', 'wall', 'gate_x', 'town', 'wonder'];
+export const BUILD_MENU = ['house', 'farm', 'mill', 'storehouse', 'market', 'vidya', 'barracks', 'range', 'stable', 'elephantpen', 'siegeyard', 'smithy', 'arogya', 'lookout', 'tower', 'malik', 'fence', 'fence_gate_x', 'wall', 'gate_x', 'town', 'wonder'];
 
 // Half of the villagers are women. Which picture and which voices one of the people has.
 export const woman = (u) => u.type === 'villager' && u.id % 2 === 1;

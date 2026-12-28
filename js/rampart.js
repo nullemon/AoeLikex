@@ -212,9 +212,12 @@ export class Rampart {
     this.short = missing || gaps.length ? gaps.length * (one.stone || 0) + missing * 60 : 0;
     this.shut = !gaps.length && !missing;
     const few = !missing && gaps.length <= 6; // a hole of a few pieces does not wait until the next age is paid
+    // Where the stone is missing but wood lies there, a bamboo fence closes the gap for now; when there is stone again the wall is laid over it.
+    const cane = !g.mission && !BUILDINGS.fence.unseen && res.wood - (keep.wood || 0) > 150, soft = pays(one) && !gaps.length ? mine.filter((b) => b.type === 'fence' && b.built && !b.dead).slice(0, 4) : [];
+    for (const b of soft) { if (going >= 10 || !pays(one)) break; const made = g.placeBuilding(me, 'wall', b.tx, b.ty, []); if (made.id) { mine.push(made); going++; } }
     if (calm && gaps.length && (!missing || open >= 2)) for (const [i, j] of gaps) {
-      if (going >= 10 || !(pays(one) || (few && Object.keys(one).every((r) => res[r] >= one[r])))) break;
-      const made = g.placeBuilding(me, 'wall', i, j, []);
+      const stone = pays(one) || (few && Object.keys(one).every((r) => res[r] >= one[r])); if (going >= 10 || !(stone || cane)) break;
+      const made = g.placeBuilding(me, stone ? 'wall' : 'fence', i, j, []);
       if (made.id) { mine.push(made); going++; }
     }
     this.free(vills);

@@ -35,7 +35,7 @@ export const gapOf = (u) => u.def.boat ? 2.8 : Math.max(0.66, u.def.space * 1.56
 const longOf = (u) => (u.def.boat ? 7.6 : gapOf(u)); // a boat is long and narrow: so much of the way it needs for itself, with clear water before the bow. All boats get the same room, so that every boat can take every place and none has to cross the fleet
 const stretch = (units) => (units.length ? longOf(units[0]) / gapOf(units[0]) : 1); // so many times farther apart one behind the other than side by side
 const ROLE = { inf: 'foot', archer: 'shot', cav: 'horse', chariot: 'horse', elephant: 'tusk', villager: 'weak' };
-const roleOf = (u) => (u.def.hero ? 'hero' : u.def.unarmed ? 'weak' : u.def.cls === 'gun' ? (u.def.front ? 'tusk' : 'engine') : ROLE[u.def.cls] || 'foot');
+const roleOf = (u) => (u.def.hero ? 'hero' : u.def.unarmed || u.def.heals ? 'weak' : u.def.cls === 'gun' ? (u.def.front ? 'tusk' : 'engine') : ROLE[u.def.cls] || 'foot');
 const aims = new WeakMap(); // where each man of a body is to be at this moment; never saved, found again in the next step
 
 // ------------------------------------------------------------ the shapes
@@ -581,7 +581,7 @@ export function guardStep(g, u, o, dt) {
   } else if (w) { o.x = w.x; o.y = w.y; }
   if ((u.scanT -= dt) <= 0) {
     u.scanT = 0.5;
-    const t = threat(g, u, o, w);
+    const t = u.def.heals ? null : threat(g, u, o, w);
     if (t) { u.order = { t: 'attack', id: t.id, resume: o }; u.path = null; return; }
   }
   const who = via(u); let px = o.x, py = o.y;

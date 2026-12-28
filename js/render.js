@@ -334,7 +334,7 @@ export class Renderer {
       if (e.type === 'town' && e.kind === 'building' && e.built) list.push({ kind: 'mast', e, sx, z: Math.max(e.z + 0.01, e.sy + (e.plan ? TILE_W / 2 + 2 : 2)) }); // the flag stands before whoever is behind its foot
       if (e.kind === 'building' && e.def.door && e.built) { // a gate is long: it is drawn in strips, one for each tile
         const open = this.gateOpen(game, e);
-        for (let n = 0; n < 4; n++) list.push({ kind: 'strip', e, n, open, sx, z: (e.tx + e.ty + n + 1) * HH });
+        for (let n = 0; n < Math.max(e.w, e.h); n++) list.push({ kind: 'strip', e, n, open, sx, z: (e.tx + e.ty + n + 1) * HH });
       } else if (e.kind === 'unit' && map.inside(Math.floor(x), Math.floor(y)) && map.side[map.idx(Math.floor(x), Math.floor(y))] > 8) { // in the gateway: behind the front of the gate
         const g = game.byId.get(map.occ[map.idx(Math.floor(x), Math.floor(y))]);
         if (g) e.z = (g.tx + g.ty + 1) * HH - 0.5;
@@ -843,12 +843,12 @@ export class Renderer {
     return near;
   }
   drawStrip(ctx, s) {
-    const e = s.e, f = this.suffered(e, 0, s.open) || this.sprites.building(e.type + (s.open ? '_open' : ''), e.owner, 0, e.style), p = f.pixel, alongX = e.w > e.h, q = alongX ? s.n - 2.5 : 1.5 - s.n; // left edge, in half tiles from the middle
-    const first = alongX ? s.n === 0 : s.n === 3, last = alongX ? s.n === 3 : s.n === 0;
+    const e = s.e, f = this.suffered(e, 0, s.open) || this.sprites.building(e.type + (s.open ? '_open' : ''), e.owner, 0, e.style), p = f.pixel, alongX = e.w > e.h, N = Math.max(e.w, e.h), q = alongX ? s.n - (N + 1) / 2 : (N - 1) / 2 - s.n; // left edge, in half tiles from the middle
+    const first = alongX ? s.n === 0 : s.n === N - 1, last = alongX ? s.n === N - 1 : s.n === 0;
     const x0 = first ? 0 : Math.max(0, Math.round(f.ax + q * HW * p)), x1 = last ? f.sw : Math.min(f.sw, Math.round(f.ax + (q + 1) * HW * p) + 1);
     if (x1 > x0) { this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); this.weathering.draw(ctx, e, 0, f, s.open, [first ? 0 : x0, last ? Infinity : x1]); if (this.weather) this.weather.soak(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); }
     hangs(this, ctx, e, f, x0, x1, first, last);
-    if (s.n !== 3) return;
+    if (s.n !== N - 1) return;
     if (this.weather) this.weather.shed(ctx, e, f);
     if (this.game) atGate(this, ctx, this.game, e, this.game.time + (this.weather ? this.weather.flap || 0 : 0));
     if (e.hp < e.maxHp) this.mending(ctx, e, performance.now() / 1000);

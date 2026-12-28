@@ -21,14 +21,14 @@ Mark a line `[x]` when it is in, and write the commit beside it.
 
 ### A. New buildings
 - [ ] **A1 Fort** (`fort`, 5x5, from the Kila Age). WE DO THIS ONE; art is being drawn. The strongest building: 650 stone; 4000 health; 5 arrows alone, up to 15 with people inside (each archer 1, every three others 1); range 8; room for 20; 20 more people for the kingdom; heals those inside; trains the kingdom's own soldiers; only stone throwers, cannon and elephants break it well. At most 3 for each side.
-- [ ] **A2 Weapon Smithy** (`smithy`, 3x3, Nagar Age, wood 150). Trains nobody. Five rows with a step in each age: blades, arrow heads, armour on foot, horse armour, archers' coats. The improvements `wootz`, `coat`, `strings`, `stirrups` move here from the barracks, yard and stable (old saved games must still open).
-- [ ] **A3 House of Healing** (`arogya`, 3x3, Kila Age, wood 175). Trains the **Vaidya**, a physician who walks with the army and makes the wounded well. No attack. Not a religious figure: a doctor with a bag of herbs. Nobody converts anybody. Source to check: Ashoka's second rock edict on medical care, and Faxian's report of the free hospitals of Pataliputra.
+- [x] (rules; waits for the pictures) **A2 Weapon Smithy** (`smithy`, 3x3, Nagar Age, wood 150). Trains nobody. Five rows with a step in each age: blades, arrow heads, armour on foot, horse armour, archers' coats. The improvements `wootz`, `coat`, `strings`, `stirrups` move here from the barracks, yard and stable (old saved games must still open).
+- [x] (rules; waits for the pictures) **A3 House of Healing** (`arogya`, 3x3, Kila Age, wood 175). Trains the **Vaidya**, a physician who walks with the army and makes the wounded well. No attack. Not a religious figure: a doctor with a bag of herbs. Nobody converts anybody. Source to check: Ashoka's second rock edict on medical care, and Faxian's report of the free hospitals of Pataliputra.
 - [ ] **A4 Caravan** from the market. A cart goes to another market or to a rest house (`sarai`) and brings gold; the longer the way, the more gold. Oxen are never hurt: when robbers strike, they are unhitched and run off, as in our battles. This keeps long games alive when the gold mines are empty.
 - [ ] **A5 Rest houses in the middle of the map** (`sarai`, stands there from the start, belongs to nobody). Whoever keeps soldiers beside it alone gets a little gold every minute. A reason to fight for the middle.
-- [ ] **A6 Bamboo fence** (from the first age, only wood, weak) with a small gate, drawn by pulling a line as the wall is.
+- [x] (rules; waits for the pictures) **A6 Bamboo fence** (from the first age, only wood, weak) with a small gate, drawn by pulling a line as the wall is.
 
 ### B. New soldiers and rules
-- [ ] **B1 Javelin thrower**: cheap, food and wood, no gold; strong against archers, weak against everybody else.
+- [x] (rules; waits for the pictures) **B1 Javelin thrower**: cheap, food and wood, no gold; strong against archers, weak against everybody else.
 - [ ] **B2 Battering ram** under a roof of hides: arrows hardly hurt it, men on foot do.
 - [ ] **B3 Shortest distance**: stone throwers and cannon cannot hit what stands close to them. The computer must know it too.
 - [ ] **B4 Higher ground**: from a hill an arrow hits a quarter harder, uphill a quarter weaker. Only where the picture shows the height.

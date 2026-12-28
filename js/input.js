@@ -1,4 +1,5 @@
 // Mouse, touch and keyboard. Turns gestures into selections and game commands.
+import { cmdTend } from './healing.js';
 import { touches } from './boatview.js';
 import { flora } from './flora.js';
 import { courtOf, yardAt } from './court.js';
@@ -359,7 +360,7 @@ export class Input {
       if (army.length) g.cmdMarch(army, wx, wy);
       mark(ent.x, ent.y, '#7dff7d');
     } else if (ent && ent.owner === 0 && ent.kind === 'unit' && army.length && !(army.length === 1 && army[0] === ent)) { // one of your own people: they follow him and guard him
-      g.cmdGuard(army, ent); if (vills.length) g.cmdMove(vills.filter((u) => u !== ent), ent.x, ent.y);
+      const heal = cmdTend(g, army, ent) ? army.filter((u) => !u.def.heals) : army; if (heal.length) g.cmdGuard(heal, ent); if (vills.length) g.cmdMove(vills.filter((u) => u !== ent), ent.x, ent.y);
       mark(ent.x, ent.y, '#ffd35a');
     } else {
       if (!g.map.inside(Math.floor(wx), Math.floor(wy))) return;
@@ -385,7 +386,7 @@ export class Input {
     if (pl.plan) { this.hoverTile = [Math.floor(wx), Math.floor(wy)]; if (pl.a) pl.b = this.hoverTile; this.planLine(); return; }
     if (BUILDINGS[pl.type].door && !pl.turned) { // lie along the wall it is put on
       const walls = (di, dj) => [-2, -1, 1, 2].filter((n) => this.game.wallAt(Math.floor(wx) + di * n, Math.floor(wy) + dj * n, 0)).length, x = walls(1, 0), y = walls(0, 1);
-      if (x !== y) pl.type = x > y ? 'gate_x' : 'gate_y';
+      if (x !== y) pl.type = pl.type.slice(0, -1) + (x > y ? 'x' : 'y');
     }
     const def = BUILDINGS[pl.type];
     pl.tx = Math.round(wx - (def.w || def.size) / 2); pl.ty = Math.round(wy - (def.h || def.size) / 2);
@@ -395,8 +396,8 @@ export class Input {
   turnPlacing() {
     const pl = this.view.placing;
     if (!pl || !BUILDINGS[pl.type].door) return;
-    const s = pl.type === 'gate_x' ? 1 : -1; // from lying along x to lying along y, or back
-    pl.type = s > 0 ? 'gate_y' : 'gate_x'; pl.tx += 2 * s; pl.ty -= 2 * s; pl.turned = true;
+    const s = pl.type.endsWith('_x') ? 1 : -1, half = Math.floor(BUILDINGS[pl.type].size / 2); // from lying along x to lying along y, or back
+    pl.type = pl.type.slice(0, -1) + (s > 0 ? 'y' : 'x'); pl.tx += half * s; pl.ty -= half * s; pl.turned = true;
     pl.ok = this.game.canPlace(0, pl.type, pl.tx, pl.ty);
     this.app.ui.dirty = true;
   }
@@ -408,7 +409,7 @@ export class Input {
   }
   planLine() {
     const pl = this.view.placing, one = pl.a || this.hoverTile, touch = matchMedia('(pointer: coarse)').matches;
-    pl.plan = one && (pl.a || !touch) ? this.game.wallLine(0, one, pl.b || one) : { tiles: [], n: 0, cost: {} };
+    pl.plan = one && (pl.a || !touch) ? this.game.wallLine(0, one, pl.b || one, pl.type) : { tiles: [], n: 0, cost: {} };
     pl.ok = !!pl.a && pl.plan.n > 0 && this.game.canAfford(0, pl.plan.cost);
   }
   // Which end of the row a press takes hold of. The mouse begins a row wherever it is pressed; a finger must be on one of its ends, or it moves the map.
@@ -437,8 +438,8 @@ export class Input {
     if (!pl) return;
     const builders = this.ownUnits().filter((u) => u.type === 'villager');
     if (pl.plan) {
-      if (!pl.a) { this.app.ui.toast('First choose where the wall begins'); return; }
-      const row = this.game.placeLine(0, pl.a, pl.b, builders);
+      if (!pl.a) { this.app.ui.toast('First choose where it begins'); return; }
+      const row = this.game.placeLine(0, pl.a, pl.b, builders, pl.type);
       pl.second = false;
       if (typeof row === 'string') { this.app.ui.toast(row); this.app.audio.play('error'); } else { this.app.audio.play('place'); pl.done = true; }
       pl.a = pl.b = null; this.planLine(); this.app.ui.dirty = true; // ready for the next row
