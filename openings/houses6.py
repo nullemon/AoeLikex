@@ -35,7 +35,7 @@ T_, WALL_, DARK_, THATCH, LIMEW, BRICK, CANE, PAINT, TILES, CLOTH, CLAY_ = 0, 1,
 
 KINDS = dict(merchant=(10.5, 11.), gable2=(7., 9.), side2=(9.5, 8.), clay1=(7.5, 6.5), clay2=(5.6, 7.), workshop=(8.5, 7.), granary=(5.2, 6.), stable=(11., 6.),
              guest=(12., 9.), corner=(8.5, 8.5), gardenwall=(7., 1.2), wellcourt=(8.5, 8.), watch=(4.2, 4.4), back1=(8., 7.), back2=(6.4, 6.), terrace=(7.4, 8.), planks3=(6.8, 8.5))
-LANES = ('gable2', 'side2', 'clay1', 'clay2', 'clay1', 'back1', 'back2', 'terrace', 'planks3', 'granary', 'corner', 'clay2')
+LANES = ('gable2', 'side2', 'clay1', 'clay2', 'back1', 'back2', 'terrace', 'planks3', 'granary', 'corner', 'clay1', 'clay2', 'workshop', 'wellcourt')
 
 
 # ------------------------------------------------------------------ stuffs
@@ -81,7 +81,10 @@ def horseshoe(half, rise, n=41, tip=.17, deg=116.):
 
 
 class Fine(Works):
-    def __init__(s, seed=0, far=False): super().__init__(seed); s.far, s.T, s.w, s.d = far, np.eye(4), 0, 0; s.tim = TIM[s.g.randint(6)]; s.wall_ = LIME[s.g.randint(8)]; s.straw = STRAW[s.g.randint(5)]
+    def __init__(s, seed=0, far=False):
+        super().__init__(seed); s.far, s.T, s.w, s.d = far, np.eye(4), 0, 0; s.tim = TIM[s.g.randint(6)]; s.wall_ = LIME[s.g.randint(8)]; s.straw = STRAW[s.g.randint(5)]; q = s.q = np.random.RandomState(seed + 9001)
+        s.roof = 'plank' if q.rand() < .16 else 'thatch'; s.open_ = ('rail', 'bamboo', 'rings', 'slats')[q.randint(4)]; s.fat = q.uniform(.88, 1.14); s.sag = q.uniform(.02, .10); s.ridge = q.randint(3); s.paint = q.randint(5); s.course = q.uniform(.48, .82); s.pots_ = q.randint(-1, 2); s.beam_ = q.randint(3); s.cane = q.uniform(.7, 1.1); s.old = q.uniform(0, 1)
+    def tone(s, light=None): L = LIME if light is None else (LIME[:2] + LIME[6:]) if light else LIME[2:6]; return L[s.q.randint(len(L))]
     def add(s, V, F, col, mat=0, grain=None, vary=.13, place=None):
         """As in Works, but through the place s.T, and col may be a colour for every point."""
         V = np.asarray(V, float).reshape(-1, 3); F = np.asarray(F).reshape(-1, 4); c = np.asarray(lin3(col) if isinstance(col, str) else col, float); c = np.broadcast_to(c, (len(V), 3)) * (1 + s.g.uniform(-vary, vary)); G = np.asarray(place, float).reshape(-1, 3) if place is not None else V if grain is None else V @ grain
@@ -157,13 +160,13 @@ class Fine(Works):
         P = np.concatenate([P[:1], P, P[-1:]]); rad = np.r_[1e-4, rad, 1e-4]; x, y = (np.concatenate([v[:1], v, v[-1:]]) for v in (x, y)); an = np.linspace(0, 2 * math.pi, seg, endpoint=False)[:, None, None]; s.add(P + np.cos(an) * x * rad[:, None] + np.sin(an) * y * rad[:, None] * flat, grid(seg, len(P), True), col, mat, vary=.01)
     def beast(s, x, y, z, e, col):
         """One elephant lying with folded legs, looking along e x; carved, about 55 cm long."""
-        c = lin3(col) * 1.05; m = CANE
+        c = lin3(col) * 1.05; m = CANE; g = s.g; up, bow_, big = g.choice((0., 0., .16, .26)), g.uniform(-.05, .05), g.uniform(.9, 1.12); y += g.uniform(-.02, .02)
         with s.put(x, y, z, 0 if e > 0 else 180):
             for k in (1, -1): s.tube([(.40, k * .115, .15), (.42, k * .125, .06), (.52, k * .12, .035), (.60, k * .115, .03)], (.055, .055, .042, .040), c, m, 10); s.tube([(.06, k * .13, .13), (.13, k * .16, .10), (.20, k * .165, .045), (.28, k * .16, .03)], (.09, .085, .05, .032), c, m, 10)
             s.tube([(-.02, 0, .10), (.03, 0, .19), (.16, 0, .235), (.30, 0, .24), (.40, 0, .26), (.47, 0, .33)], (.07, .145, .175, .165, .14, .10), c, m, 18, .92)
-            s.tube([(.40, 0, .40), (.47, 0, .41), (.54, 0, .36), (.595, 0, .28), (.61, 0, .20), (.60, 0, .12), (.63, 0, .06), (.68, 0, .07)], (.08, .118, .108, .070, .052, .042, .034, .024), c, m, 14)
+            s.tube([(.40, 0, .40), (.47, 0, .41), (.54, 0, .36), (.595 + .2 * up, bow_ * .4, .28 + .1 * up), (.61 + .4 * up, bow_, .20 + .7 * up), (.60 + .5 * up, bow_, .12 + 1.4 * up), (.63 + .3 * up, bow_, .06 + 2.1 * up), (.68 - .1 * up, bow_ * .8, .07 + 2.4 * up)], (.08, .118, .108, .070, .052, .042, .034, .024), c, m, 14)
             for k in (1, -1):
-                s.ball((.475, k * .055, .475), (.055, .05, .045), c, m, 9); a = np.linspace(0, 2 * math.pi, 26, endpoint=False); o = V3(.40, k * .125, .345); E = [o + V3(-.10 * math.cos(q) * (1. - .2 * math.sin(q)) - .02, k * (.028 + .022 * math.cos(q)), .125 * math.sin(q)) for q in a]; n = len(E); E += [o + V3(-.03, k * .045, -.01)]; E = np.array(E); s.add(np.concatenate([E, E + [0, -k * .018, 0]]), [(i, (i + 1) % n, n, n) for i in range(0)] + [(i, (i + 1) % n, (i + 1) % n + n + 1, i + n + 1) for i in range(n)] + [(i, i + 1, (i + 2) % n, n) for i in range(0, n, 2)], c, m, vary=.01)
+                s.ball((.475, k * .055, .475), (.055, .05, .045), c, m, 9); a = np.linspace(0, 2 * math.pi, 26, endpoint=False); o = V3(.40, k * .125, .345); E = [o + V3(-.10 * math.cos(q) * big * (1. - .2 * math.sin(q)) - .02, k * (.028 + .022 * math.cos(q)), .125 * big * math.sin(q)) for q in a]; n = len(E); E += [o + V3(-.03, k * .045, -.01)]; E = np.array(E); s.add(np.concatenate([E, E + [0, -k * .018, 0]]), [(i, (i + 1) % n, n, n) for i in range(0)] + [(i, (i + 1) % n, (i + 1) % n + n + 1, i + n + 1) for i in range(n)] + [(i, i + 1, (i + 2) % n, n) for i in range(0, n, 2)], c, m, vary=.01)
                 s.tube([(.56, k * .06, .27), (.62, k * .075, .235), (.67, k * .075, .25)], (.017, .014, .006), '#c9ba96', m, 8)
 
     # ---- walls
@@ -229,13 +232,15 @@ class Fine(Works):
         for x in np.arange(x0 + .12, x1, .52 if not s.far else 1.9): s.bar((x, y0 - .24, z - .09), (x, y0 + .6, z - .09), .085, s.tim, 0, 12 if not s.far else 4)
     def gallery(s, x0, x1, y, z, h, n, bell=False, rail=True, back=0., arms=True, beasts=None, sides=True, skip=()):
         """Posts along the front, a beam over them, the railing between, bent struts."""
-        X = np.linspace(x0, x1, n + 1)
+        n = n if skip else max(2, n + s.q.randint(-1, 2)); X = np.linspace(x0, x1, n + 1)
         for i, x in enumerate(X): s.pillar(x, y, z, h - .2, bell=bell, beasts=beasts if beasts and i % 2 == 0 else None); s.beam((x, y, z + h - .1), (x, back, z + h - .1), .15, .18, s.tim)
         s.beam((x0 - .3, y, z + h - .1), (x1 + .3, y, z + h - .1), .20, .22, s.tim)
         if rail:
             for i, (a, b) in enumerate(zip(X, X[1:])): i in skip or s.rail((a + .12, y - .02, z), (b - .12, y - .02, z))
             if sides: [s.rail((x, y + .12, z), (x, back - .05, z)) for x in (x0, x1)]
     def hang(s, x, y, z, w, drop, col, border=None):
+        k = s.q.randint(9); x += s.q.uniform(-.7, .7); w *= s.q.uniform(.7, 1.3); drop *= s.q.uniform(.7, 1.15); col = ('#8f2f22', '#c9a03f', '#375a63', '#7a2438', '#cbb98a', '#a35f22', '#4f5f3a', '#3f3f63', '#b5533a')[k]; border = (OCHRE, RED, '#d6c7a0', '#2f3f55')[(k + s.q.randint(1, 4)) % 4]
+        if s.q.rand() < .22: return
         """A cloth over the railing, in soft folds, longer in front."""
         n, m = (25, 30) if not s.far else (4, 3); u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m), indexing='ij'); k = s.g.uniform(0, 9); d = v * (drop + .38) - .38; f = .028 * np.sin(u * 21 + k) * np.clip(np.abs(d) * 3, 0, 1) + .015 * np.sin(u * 47 + 2 * k) * np.clip(np.abs(d) * 2, 0, 1); yy = np.where(d < -.09, .15 - f, np.where(d > .09, -.15 + f, -.13 * d / .09)); P = np.stack([x + (u - .5) * w * (1 - .05 * np.clip(d, 0, 1)), y + yy, z + .02 + np.where(np.abs(d) < .09, .11 - 5 * d * d, .09 - np.abs(d) + .02 * np.sin(u * 6 + k) * v)], -1)
         c = np.broadcast_to(lin3(col), (n, m, 3)).copy(); c[:, (v[0] > .84) & (v[0] < .95)] = lin3(border or OCHRE); s.add(P, grid(n, m), c.reshape(-1, 3), CLOTH, vary=.05)
@@ -248,26 +253,28 @@ class Fine(Works):
         c = lin3(col or s.straw) * g.uniform(.55, 1.6, (n, 1)); s.add(np.stack([a - w, a + w, b + w * .5, b - w * .5], 1), np.arange(4 * n).reshape(-1, 4), np.repeat(c, 4, 0), CANE, vary=.01)
     def thatch(s, Q, wrap=False, thick=.30, course=.62, ends=True, poles=True):
         """Thick thatch over the lines Q[i] (each runs from the ridge down to the eaves): laid in courses, cut at the edge, tied with bamboo."""
-        far = s.far; Q = np.asarray(Q, float); seg = np.linalg.norm(np.diff(Q, axis=1), axis=2); arc = np.concatenate([np.zeros((len(Q), 1)), np.cumsum(seg, 1)], 1); L = arc[:, -1].mean(); k = max(1, int(round(L / course)))
+        far = s.far; Q = np.asarray(Q, float); seg = np.linalg.norm(np.diff(Q, axis=1), axis=2); arc = np.concatenate([np.zeros((len(Q), 1)), np.cumsum(seg, 1)], 1); L = arc[:, -1].mean(); k = max(1, int(round(L / (s.course if course == .62 else course))))
         t = np.unique(np.concatenate([(i + np.array((0., .06, .35, .7, .985) if not far else (0.,))) / k for i in range(k)] + [[1.]])); m = len(t); way = Q[:, len(Q[0]) // 2]; dr = (.16 * wob(way * 1.1, 2.) + .07 * wob(way * 4.3, 5.)) / k * (0 if far else 1); P = np.stack([np.stack([np.interp((t + e * np.sin(math.pi * np.clip(t * 1.06, 0, 1))) * a[-1], a, q[:, j]) for j in range(3)], 1) for a, q, e in zip(arc, Q, dr)])
         du = np.gradient(P, axis=0) if not wrap else (np.roll(P, -1, 0) - np.roll(P, 1, 0)); dv = np.gradient(P, axis=1); N = np.cross(du, dv); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-9; N *= np.sign((N[:, m // 2, 2]).mean() + 1e-9); f = (t * k) % 1.; f[-1] = 1.
         lift = thick + .058 * f * (1 + .55 * wob(P * .9, 4.)) + (.05 * wob(P * 1.3, 1.) + .02 * s.g.uniform(-1, 1, P.shape[:2]) * (f > .9) if not far else 0); O = P + N * np.asarray(lift)[..., None]; D = dv / (np.linalg.norm(dv, axis=2, keepdims=True) + 1e-9); run = np.cumsum(np.r_[0, np.linalg.norm(np.diff(P[:, m // 2], axis=0), axis=1)]); place = np.stack([np.broadcast_to(run[:, None], P.shape[:2]), np.broadcast_to(t * L, P.shape[:2]), 0 * P[..., 0]], -1)
-        shade = np.broadcast_to(lin3(s.straw) * (.86 + .22 * f)[None, :, None], P.shape); s.add(O, grid(len(P), m, wrap), shade.reshape(-1, 3), THATCH, place=place, vary=.05)
+        pt = s.q.uniform(0, 1, (3, 4)); uu, vv = np.linspace(0, 1, len(P))[:, None], t[None]; new = sum(np.clip(6 * (1 - np.maximum(np.abs(uu - a_) / (.05 + .13 * c_), np.abs(vv - b_) / (.08 + .20 * e_))), 0, 1) * (c_ > .35) for a_, b_, c_, e_ in pt); shade = lin3(s.straw) * ((.86 + .22 * f)[None, :, None] * (1 + np.clip(new, 0, 1) * (.55 if s.old > .5 else -.34))[..., None]); s.add(O, grid(len(P), m, wrap), shade.reshape(-1, 3), THATCH, place=place, vary=.05)
         cut_ = np.stack([O[:, -1], P[:, -1] + D[:, -1] * .06, P[:, -1] - D[:, -1] * .5], 1); s.add(cut_, grid(len(P), 3, wrap), lin3(s.straw) * .62, THATCH, place=np.stack([np.broadcast_to(run[:, None] * 1., (len(P), 3)), np.broadcast_to(np.array((0, .3, .9)) * .1, (len(P), 3)), np.zeros((len(P), 3))], -1), vary=.03)
         if ends and not wrap: [s.add(np.stack([O[i], P[i]], 1), grid(m, 2), lin3(s.straw) * .75, THATCH, place=np.stack([np.stack([t * L, 0 * t, 0 * t], 1), np.stack([t * L, 0 * t + .06, 0 * t], 1)], 1), vary=.03) for i in (0, -1)]
         if far: return O, N
         e = np.where(f > .95)[0]; n = int(run[-1] * k * 34); s.straws(O[:, e].reshape(-1, 3), D[:, e].reshape(-1, 3), N[:, e].reshape(-1, 3), n, (.04, .16)); lo = P[:, -1] + (O[:, -1] - P[:, -1]) * s.g.uniform(0, 1, (len(P), 1)); s.straws(lo, D[:, -1] + [0, 0, -.35], N[:, -1], int(run[-1] * 75), (.06, .26))
         if poles:          # split bamboo that holds the straw down, tied every metre
-            for q in (.12, .5, .86):
+            for q in ((.12, .5, .86), (.3, .8), (.08, .34, .62, .9))[s.beam_]:
                 j = int(np.argmin(np.abs(t - (np.floor(q * k) + .35) / k))); A = O[:, j] + N[:, j] * .02; A = np.concatenate([A, A[:1]]) if wrap else A; s.rod(A[::2] if len(A) % 2 else np.concatenate([A[::2], A[-1:]]), .022, BAMBOO, CANE, 5)
         return O, N
     def bow(s, x, y0, y1, z, half, rise, kind='thatch', front='rail', back='plain', pots=3, over=.45, board=None, thick=.28):
         """A roof bent like a bow, its ridge along y over x, eaves at z, with a horseshoe gable at the ends."""
-        far = s.far; n = 41 if not far else 13; A = horseshoe(half, rise, n, .06, 106.); m = max(3, int((y1 - y0 + 2 * over) / (.30 if not far else 4.)) + 1); Y = np.linspace(y0 - over, y1 + over, m); sag = lambda y: -.05 * rise * np.sin(math.pi * (y - Y[0]) / (Y[-1] - Y[0])); line = lambda q, y: np.stack([x + q[:, 0], 0 * q[:, 0] + y, z + q[:, 1] + sag(y)], 1); h = n // 2
+        kind = s.roof if kind == 'thatch' else kind; front = s.open_ if front in ('rail', 'bamboo', 'rings') else front; back = s.open_ if back == 'bamboo' else back; rise = rise * s.fat; pots = max(pots + s.pots_, 1) if pots else 0; far = s.far; n = 41 if not far else 13; A = horseshoe(half, rise, n, .06, 106.); m = max(3, int((y1 - y0 + 2 * over) / (.30 if not far else 4.)) + 1); Y = np.linspace(y0 - over, y1 + over, m); sag = lambda y: -s.sag * rise * np.sin(math.pi * (y - Y[0]) / (Y[-1] - Y[0])); line = lambda q, y: np.stack([x + q[:, 0], 0 * q[:, 0] + y, z + q[:, 1] + sag(y)], 1); h = n // 2
         if kind == 'thatch':
             for sd in (A[h::-1], A[h:]): s.thatch([line(sd * [1., 1.], y) for y in Y], thick=thick)
             C = np.stack([0 * Y + x, Y, z + A[h, 1] + sag(Y) + thick + .06], 1); s.rod(C, .17, s.straw, THATCH, 9 if not far else 5)
-            if not far:
+            if not far and s.ridge == 1:          # crossed sticks that ride on the ridge
+                for y in np.arange(Y[0] + .4, Y[-1], .8): c = z + A[h, 1] + sag(y) + thick; [s.bar((x + e * .62, y + e * .05, c - .22), (x - e * .22, y - e * .05, c + .42), .03, BAMBOO, CANE, 6) for e in (1, -1)]
+            if not far and s.ridge == 0:
                 for y in np.arange(Y[0] + .3, Y[-1], .55): q = np.linspace(-1, 1, 7); c = z + A[h, 1] + sag(y) + thick; s.rod(np.stack([x + .55 * q, 0 * q + y + .10 * q, c + .25 - .42 * q * q], 1), .022, BAMBOO, CANE, 5)
         else:
             U = line; s.add(np.concatenate([line(A, y) for y in Y]), grid(m, n), '#4a3423', 0); ar = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A, axis=0), axis=1))]; at = lambda u: np.stack([np.interp(u, ar, A[:, 0]), np.interp(u, ar, A[:, 1])], -1); nor = lambda u: (lambda d: np.stack([-d[..., 1], d[..., 0]], -1) / (np.linalg.norm(d, axis=-1, keepdims=True) + 1e-9))(at(np.clip(u + .05, 0, ar[-1])) - at(np.clip(u - .05, 0, ar[-1]))); half_ = ar[-1] / 2
@@ -319,6 +326,7 @@ class Fine(Works):
                 p = ct + f * q + u[:, None] * e; zz = p[:, 2]; wd = np.interp(zz, inside[30:, 1][::-1], inside[30:, 0][::-1], left=0, right=0); k = np.where((np.abs(p[:, 0]) < wd) & (zz > .1) & (zz < rise * top))[0]
                 if len(k) > 2: s.bar(p[k[0]], p[k[-1]], r, colr, m, 5 if not far else 4)
         if style == 'rail': s.rail((-half * .86, .30, .10), (half * .86, .30, .10), min(.8, rise * .3)); [s.beam((e * half, y, .1), (e * half, y, .1 + rise * .74), .13, .13, s.tim, 0, up=(0, 1, 0)) for e in (-.42, .42)]; s.beam((-half * .75, y, rise * .66), (half * .75, y, rise * .66), .14, .14, s.tim)
+        elif style == 'slats': bars(90, .19 if not far else .8, .034 if not far else .05, .40, s.tim, 0); s.beam((-half * .80, .36, rise * .42), (half * .80, .36, rise * .42), .12, .12, s.tim); s.rail((-half * .86, .22, .10), (half * .86, .22, .10), min(.55, rise * .2))
         elif style == 'bamboo': [bars(d, .24 if not far else .9, .019 if not far else .035, .34 + .03 * (d > 90), BAMBOO, CANE) for d in (45, 135)]
         elif style == 'rings':          # ring in ring of bent cane on upright bars, over a low railing
             for k in ((.36, .58, .80) if not far else (.6,)): q = horseshoe((half - .4) * k, (rise - .30) * k, 25 if not far else 9, 0., 108.); s.rod(w(q + [0, .06], .44), .038, s.tim, 0, 6)
@@ -326,10 +334,10 @@ class Fine(Works):
         elif not far and half > 1.4: h_ = s.window(0, rise * .30, .6, .6, y - .02, 'lattice'); s.add([(h_[0], y - .02, h_[2]), (h_[1], y - .02, h_[2]), (h_[1], y - .02, h_[3]), (h_[0], y - .02, h_[3])], [(0, 1, 2, 3)], '#1b120c', DARK_)
     def hip(s, x0, x1, y0, y1, z, rise, over=.75, thick=.34, ridge=.42):
         """A thatched roof that falls to all four sides, round at the corners, its ridge a little bowed."""
-        cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 + over, (y1 - y0) / 2 + over; rl = max(hx - hy * .8, hx * .12); nu = 88 if not s.far else 20; a = np.linspace(0, 2 * math.pi, nu, endpoint=False); q = np.linspace(0, 1, 24)[None, :, None]; e = 2 / 4.6; C = np.stack([np.sign(np.cos(a)) * np.abs(np.cos(a)) ** e * hx, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** e * hy], 1); top = np.stack([np.clip(C[:, 0], -rl, rl), .10 * C[:, 1] / hy], 1)
+        rise *= s.fat; cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 + over, (y1 - y0) / 2 + over; rl = max(hx - hy * .8, hx * .12); nu = 88 if not s.far else 20; a = np.linspace(0, 2 * math.pi, nu, endpoint=False); q = np.linspace(0, 1, 24)[None, :, None]; e = 2 / 4.6; C = np.stack([np.sign(np.cos(a)) * np.abs(np.cos(a)) ** e * hx, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** e * hy], 1); top = np.stack([np.clip(C[:, 0], -rl, rl), .10 * C[:, 1] / hy], 1)
         XY = top[:, None] * (1 - q) + C[:, None] * q; k = q[0, :, 0]; Z = rise * (1 - k ** 1.45) - .10 * rise * np.exp(-((1 - k) / .1) ** 2) + 0.; bow_ = -.16 * (1 - (XY[..., 0] / hx) ** 2) * (1 - k); Q = np.concatenate([XY + [cx, cy], (z - over * .32 + Z + bow_)[..., None]], -1); s.thatch(Q, True, thick)
         x = np.linspace(-rl - .15, rl + .15, 9); C = np.stack([cx + x, 0 * x + cy, z - over * .32 + rise + thick + .02 - .16 * (1 - (x / hx) ** 2)], 1); s.rod(C, .20, s.straw, THATCH, 10 if not s.far else 5)
-        if not s.far: [s.rod(np.stack([cx + x_ + .06 * u, cy + .52 * u, C[4, 2] + .22 - .36 * u * u], 1), .022, BAMBOO, CANE, 5) for x_ in np.arange(-rl, rl + .01, .45) for u in [np.linspace(-1, 1, 7)]]
+        if not s.far: [s.rod(np.stack([cx + x_ + .06 * u, cy + .52 * u, C[4, 2] + .22 - .36 * u * u], 1), .022, BAMBOO, CANE, 5) for x_ in np.arange(-rl, rl + .01, .45 + .3 * s.ridge) for u in [np.linspace(-1, 1, 7)]]
         for e in (1, -1): s.bar((cx + e * (rl + .1), cy, C[0, 2]), (cx + e * (rl + .55), cy, C[0, 2] + .3), .05, BAMBOO, CANE, 6)
     def leanto(s, x0, x1, y0, y1, z0, z1):
         """A small roof of thatch that falls from the wall at y1, z1 to the street at y0, z0."""
@@ -337,22 +345,46 @@ class Fine(Works):
     def deck(s, x0, x1, y0, y1, z, rail=True, front=True):
         """A flat roof of beams, bamboo and beaten earth, with a railing round it."""
         s.floor(x0, x1, y0, y1, z); s.block(x0 + .05, x1 - .05, y0 + .05, y1 - .05, z + .16, z + .28, '#a98a62', LIMEW)
+        q = s.q; spots = [(x0 + .9 + q.uniform(0, .5) + 2.3 * i, y0 + 1.1 + q.uniform(0, max(.3, (y1 - y0) * .22))) for i in range(int((x1 - x0 - 2.) / 2.3))]
+        for k, (x, y) in enumerate(spots):          # what a roof is used for: grain and herbs drying on mats, jars
+            c = q.randint(4); w_, d_, tone, dg = q.uniform(.5, .8), q.uniform(.7, 1.1), ('#b8934a', '#8c7a3e', '#a8582c', '#c2b184')[q.randint(4)], q.uniform(-20, 20)
+            if c < 2:
+                with s.put(x, y, z + .285, dg):
+                    s.block(-w_, w_, -d_, d_, 0, .02, '#a08a5e' if not s.far else tone, CANE)
+                    if s.far: continue
+                    n, m = (15, 15) if not s.far else (4, 4); u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, m), indexing='ij'); e = np.clip(1 - np.abs(u) ** 4, 0, 1) * np.clip(1 - np.abs(v) ** 4, 0, 1); s.add(np.stack([u * w_ * .84, v * d_ * .86, .012 + e * (.05 + .018 * wob(np.stack([u * 6, v * 6 + k, 0 * u], -1)))], -1), grid(n, m), tone, LIMEW)
+            elif c == 2 and not s.far: [s.jar(x + .42 * j, y + q.uniform(-.2, .2), z + .28, q.uniform(.13, .23), q.rand() < .3) for j in range(q.randint(1, 4))]
         if rail: z += .26; [s.rail(a, b) for a, b in (((x0 + .1, y0 + .1, z), (x1 - .1, y0 + .1, z)), ((x1 - .1, y0 + .1, z), (x1 - .1, y1 - .1, z)), ((x1 - .1, y1 - .1, z), (x0 + .1, y1 - .1, z)), ((x0 + .1, y1 - .1, z), (x0 + .1, y0 + .1, z)))]
     def jar(s, x, y, z, r=.2, black=False): s.post((x, y, z), (x, y, z + 1.9 * r), 1, 1, BLACK if black else '#8f5133', CLAY_, 16 if not s.far else 6, [(0, r * .4), (.08, r * .62), (.25, r * .95), (.45, r * 1.02), (.62, r * .86), (.76, r * .5), (.82, r * .42), (.92, r * .56), (1., r * .6), (.97, r * .46), (.80, r * .34), (.79, .001)])
 
 
 def dress(b, x0, x1, z, holes, y=0., h=2.7):
-    """Painted bands and lotus rounds on a front wall."""
-    g = b.g; pale = lin3(b.wall_).mean() > .35; c = (RED, '#7b3a26', OCHRE)[g.randint(2 if pale else 3)] if pale else WHITE; b.band(x0 + .12, x1 - .12, z + .02, .42, y, c, holes); b.band(x0 + .12, x1 - .12, z + .50, .05, y, c, holes)
-    for a, b_, c0, d in holes:
-        if c0 < z + .3 and b_ - a < 1.4: [b.lotus(V3(q, y - .03, z + 1.35), (0, -1, 0), .17, c, PAINT, 10, OCHRE) for q in (a - .62, b_ + .62) if x0 + .3 < q < x1 - .3 and not any(h0 - .3 < q < h1 + .3 for h0, h1, *_ in holes)]
+    """The painted front: five ways, by the chance of the house."""
+    g, kind = b.q, b.paint; pale = lin3(b.wall_).mean() > .35; c = (RED, '#6f3a2a', '#8c6a35', '#4b5a57')[g.randint(4)] if pale else (WHITE, WHITE, '#c4a468')[g.randint(3)]; c2 = OCHRE if g.rand() < .5 else (WHITE if not pale else '#5b2d22'); H = [q for q in holes if q[2] < z + .9]; hi = g.uniform(.22, .62)
+    if kind == 4: b.band(x0 + .12, x1 - .12, z + .02, .16, y, c, H); return
+    if kind != 3: b.band(x0 + .12, x1 - .12, z + .02, hi, y, c, H); b.band(x0 + .12, x1 - .12, z + hi + .07, .045, y, c, H)
+    if b.far: return
+    clear = lambda q, r: x0 + .2 + r < q < x1 - .2 - r and not any(a - .22 - r < q < e + .22 + r for a, e, *_ in holes)
+    if kind in (0, 3):          # lotus rounds beside the door
+        for a, e, c0, d in holes:
+            if c0 < z + .3: [b.lotus(V3(q, y - .03, z + g.uniform(1.2, 1.5)), (0, -1, 0), g.uniform(.13, .22), c, PAINT, g.randint(7, 13), c2) for q in (a - .62, e + .62) if clear(q, .1)]
+    stops = sorted([x0 + .2] + [q for a, e, *_ in holes for q in (a - .22, e + .22)] + [x1 - .2]); runs = [(a, e) for a, e in zip(stops[::2], stops[1::2]) if e - a > 1.7]; long_ = lambda q: any(a + .05 < q < e - .05 for a, e in runs)          # a vine only where it can run: short bits look like letters
+    if kind == 1:          # a row of points over the band
+        for q in np.arange(x0 + .3, x1 - .3, .21):
+            if clear(q, 0): v = z + hi + .15; b.add([(q - .085, y - .03, v), (q + .085, y - .03, v), (q, y - .03, v + .16), (q - .0425, y - .03, v + .08)], [(0, 1, 2, 3)], c2, PAINT, vary=.1)
+    if kind in (2, 3):          # a vine that runs in waves, a leaf in every bend
+        v = z + (hi + .30 if kind == 2 else .45); X = np.arange(x0 + .25, x1 - .25, .05); f = lambda q: v + .075 * np.sin(q * 7.5)
+        for q in X:
+            if long_(q): b.add([(q, y - .03, f(q) - .013), (q + .05, y - .03, f(q + .05) - .013), (q + .05, y - .03, f(q + .05) + .013), (q, y - .03, f(q) + .013)], [(0, 1, 2, 3)], c, PAINT, vary=.02)
+        for i, q in enumerate(np.arange(math.ceil((x0 + .3) * 7.5 / math.pi) * math.pi / 7.5, x1 - .3, math.pi / 7.5)):
+            if long_(q - .06) and long_(q + .06): e = 1 if math.cos(q * 7.5) < 0 else -1; b.add([(q, y - .031, f(q)), (q + .06, y - .031, f(q) + e * .05), (q + .03, y - .031, f(q) + e * .14), (q - .03, y - .031, f(q) + e * .07)], [(0, 1, 2, 3)], c2, PAINT, vary=.1)
 
 
 # ------------------------------------------------------------------ the houses
 def merchant(b, w, d):
     """Three storeys, a hall of bell-headed pillars below, galleries, a great gable with tiles."""
-    b.wall_, b.tim = '#cfc6b2', '#4c3423'; b.plinth(-.2, w + .2, -2.1, d, .75, (w / 2,)); z = .75; H = [b.door(w / 2, z, 1.4, 2.3, rich=True)] + [b.window(x, z + .9, .8, .95) for x in (1.7, w - 1.7)]; b.box(0, w, 0, d, z, z + 3.1, H, right=[b_side(b, w, d, 0, q, z + 1.) for q in (2.5, 6.)], left=[b_side(b, w, d, 1, q, z + 1.) for q in (3., 7.)]); dress(b, 0, w, z, H); b.gallery(.1, w - .1, -1.75, z, 3.1, 4, bell=True, rail=False, beasts='elephant')
-    z += 3.1; b.floor(-.3, w + .3, -2.1, d + .1, z); z += .16; H = [b.door(x, z, .9, 1.95, -.0) for x in (w * .3, w * .7)] + [b.window(w / 2, z + .8, .8, .85, style='lattice')]; b.box(0, w, 0, d, z, z + 2.75, H, col='#b8925f', right=[b_side(b, w, d, 0, q, z + .8) for q in (2.5, 6.)], left=[b_side(b, w, d, 1, q, z + .8) for q in (3., 7.)]); b.gallery(0., w, -1.8, z, 2.75, 6); b.hang(w * .25, -1.82, z + 1.02, 1.3, .75, '#8f2f22'); b.hang(w * .74, -1.82, z + 1.02, 1.0, .6, '#c9a03f', RED)
+    b.wall_ = b.tone(True); b.plinth(-.2, w + .2, -2.1, d, .75, (w / 2,)); z = .75; H = [b.door(w / 2, z, 1.4, 2.3, rich=True)] + [b.window(x, z + .9, .8, .95) for x in (1.7, w - 1.7)]; b.box(0, w, 0, d, z, z + 3.1, H, right=[b_side(b, w, d, 0, q, z + 1.) for q in (2.5, 6.)], left=[b_side(b, w, d, 1, q, z + 1.) for q in (3., 7.)]); dress(b, 0, w, z, H); b.gallery(.1, w - .1, -1.75, z, 3.1, 4, bell=True, rail=False, beasts='elephant')
+    z += 3.1; b.floor(-.3, w + .3, -2.1, d + .1, z); z += .16; H = [b.door(x, z, .9, 1.95, -.0) for x in (w * .3, w * .7)] + [b.window(w / 2, z + .8, .8, .85, style='lattice')]; b.box(0, w, 0, d, z, z + 2.75, H, col=b.tone(False), right=[b_side(b, w, d, 0, q, z + .8) for q in (2.5, 6.)], left=[b_side(b, w, d, 1, q, z + .8) for q in (3., 7.)]); b.gallery(0., w, -1.8, z, 2.75, 6); b.hang(w * .25, -1.82, z + 1.02, 1.3, .75, '#8f2f22'); b.hang(w * .74, -1.82, z + 1.02, 1.0, .6, '#c9a03f', RED)
     z += 2.75; b.floor(-.25, w + .25, -2.0, d + .1, z); z += .16; q = 1.35; [b.rail(a, c) for a, c in (((0, -1.8, z), (w, -1.8, z)), ((0, -1.8, z), (0, d, z)), ((w, -1.8, z), (w, d, z)))]
     H = [b.door(w / 2 - q, z, .9, 1.9, .2)]; b.box(q, w - q, .2, d - .4, z, z + 2.35, [H[0], b.window(w / 2 + 1.1 - q, z + .7, .8, .8)] if 0 else [(w / 2 - q - .45, w / 2 - q + .45, z, z + 1.9)], col='#cfc6b2')
     b.V, b.F = b.V, b.F; b.gallery(q, w - q, -.9, z, 2.35, 4, rail=False, back=.2); z += 2.35; b.floor(q - .3, w - q + .3, -1.1, d - .2, z); b.bow(w / 2, -.7, d - .5, z + .16, w / 2 - q + .35, 4.3, 'tile', 'rings', 'plain', 4, board=RED)
@@ -384,7 +416,7 @@ def workshop(b, w, d):
     b.plinth(-.2, w + .2, -1.2, d, .3, ()); z = .3; b.box(0, w, 2.6, d, z, z + 2.9, [b.door(0, 0, 0, 0) if 0 else (w * .7, w * .7 + 1., z, z + 2.)], posts=False)
     for x in (0, w):
         with b.put(x, 2.6, 0, 270) if x == 0 else b.put(x, 0, 0, 90): b.wall(0, 2.6, z, z + 2.9)
-    [b.pillar(x, .0, z, 2.75, .13) for x in np.linspace(.1, w - .1, 4)]; b.beam((-.3, 0, z + 2.8), (w + .3, 0, z + 2.8), .24, .26, b.tim); b.floor(-.2, w + .2, -.35, d, z + 2.9); z += 3.06; H = [b.window(w * x, z + .35, 1., .75, -.0, 'flap') for x in (.25, .75)]; b.box(0, w, 0, d, z, z + 1.45, H, col='#b79a74')
+    [b.pillar(x, .0, z, 2.75, .13) for x in np.linspace(.1, w - .1, 4)]; b.beam((-.3, 0, z + 2.8), (w + .3, 0, z + 2.8), .24, .26, b.tim); b.floor(-.2, w + .2, -.35, d, z + 2.9); z += 3.06; H = [b.window(w * x, z + .35, 1., .75, -.0, 'flap') for x in (.25, .75)]; b.box(0, w, 0, d, z, z + 1.45, H, col=b.tone())
     with b.put(w / 2, d / 2, 0, 90): b.bow(0, -w / 2, w / 2, z + 1.45, d / 2 + .35, 3.3, 'thatch', 'bamboo', 'plain', 3)
     b.leanto(-.2, w * .55, -2.0, -.05, 2.15, 3.0); [b.bar((x, -1.85, 0), (x, -1.85, 2.15), .06, BAMBOO, CANE, 8) for x in (0., w * .27, w * .52)]
     b.block(w * .1, w * .45, 1.2, 1.9, .3, 1.05, b.tim, 0); [b.bar((w * .55 + .16 * k, 2.45, .3), (w * .55 + .16 * k + .1, 2.55, 2.4), .04, TIM[k % 6], 0, 7) for k in range(6)]; b.jar(w * .9, 1.6, .3, .3)
@@ -408,14 +440,14 @@ def stable(b, w, d):
     b.straws(np.stack([b.g.uniform(.3, w - .3, 900), b.g.uniform(-.4, d - 1.4, 900), np.full(900, z + .03)], 1), np.tile(V3(.5, .8, 0), (900, 1)) * b.g.choice((1, -1), (900, 1)), np.tile(V3(0, 0, 1.), (900, 1)), 1800, (.1, .35)); b.hip(0, w, 0, d, z + 2.75, 2.6, .85)
 def guest(b, w, d):
     """The guest house: two storeys round, long galleries, a flat roof with a railing and a small pavilion on it."""
-    b.wall_ = '#c4b79c'; b.plinth(-.2, w + .2, -1.9, d, .6, (w * .5,)); z = .6; H = [b.door(w * .5, z, 1.3, 2.2, rich=True)] + [b.window(w * x, z + .85) for x in (.14, .31, .69, .86)]; b.box(0, w, 0, d, z, z + 2.9, H, right=[b_side(b, w, d, 0, q, z + 1.) for q in (2.5, 6.)], left=[b_side(b, w, d, 1, q, z + 1.) for q in (2.5, 6.)]); dress(b, 0, w, z, H); b.gallery(.1, w - .1, -1.55, z, 2.9, 7, bell=True, skip=(3,), sides=False, beasts='elephant'); z += 2.9; b.floor(-.3, w + .3, -1.9, d + .1, z); z += .16
-    H = [b.door(w * x, z, .85, 1.9) for x in (.12, .37, .63, .88)]; b.box(0, w, 0, d, z, z + 2.5, H, col='#985f45', left=[b_side(b, w, d, 1, 5., z + .8)]); b.gallery(0, w, -1.6, z, 2.5, 7); [b.hang(w * x, -1.62, z + 1.02, q, .7, c, e) for x, q, c, e in ((.2, 1.2, '#cbb98a', RED), (.78, 1.5, '#7a2438', OCHRE))]; b.deck(-.3, w + .3, -1.9, d + .1, z + 2.5); z += 2.78; px = w * .66
+    b.wall_ = b.tone(True); b.plinth(-.2, w + .2, -1.9, d, .6, (w * .5,)); z = .6; H = [b.door(w * .5, z, 1.3, 2.2, rich=True)] + [b.window(w * x, z + .85) for x in (.14, .31, .69, .86)]; b.box(0, w, 0, d, z, z + 2.9, H, right=[b_side(b, w, d, 0, q, z + 1.) for q in (2.5, 6.)], left=[b_side(b, w, d, 1, q, z + 1.) for q in (2.5, 6.)]); dress(b, 0, w, z, H); b.gallery(.1, w - .1, -1.55, z, 2.9, 7, bell=True, skip=(3,), sides=False, beasts='elephant'); z += 2.9; b.floor(-.3, w + .3, -1.9, d + .1, z); z += .16
+    H = [b.door(w * x, z, .85, 1.9) for x in (.12, .37, .63, .88)]; b.box(0, w, 0, d, z, z + 2.5, H, col=b.tone(False), left=[b_side(b, w, d, 1, 5., z + .8)]); b.gallery(0, w, -1.6, z, 2.5, 7); [b.hang(w * x, -1.62, z + 1.02, q, .7, c, e) for x, q, c, e in ((.2, 1.2, '#cbb98a', RED), (.78, 1.5, '#7a2438', OCHRE))]; b.deck(-.3, w + .3, -1.9, d + .1, z + 2.5); z += 2.78; px = w * .66
     b.box(px - 1.7, px + 1.7, 3., 6.4, z, z + 2.1, [(1.2, 2.2, z, z + 1.8)], col='#cfc6b2'); b.gallery(px - 1.7, px + 1.7, 1.7, z, 2.1, 3, rail=False, back=3.); b.bow(px, 1.9, 6.3, z + 2.1, 2.0, 2.4, 'plank', 'rail', 'plain', 2, board='#7d4a30'); [b.jar(w * .1 + .5 * k, -1.2, z, .17, k == 1) for k in range(3)]
 def corner(b, w, d):
     """On a crossing: galleries and a gable to both streets, a bay hung out over the corner post."""
     b.plinth(-.2, w + 1.7, -1.7, d, .5, (w * .3,)); z = .5; H = [b.door(w * .3, z, 1., 2.05), b.window(w * .68, z + .85)]; b.box(0, w, 0, d, z, z + 2.85, H, right=[b_side_door(b, w, d, 4.4, z), b_side(b, w, d, 0, 1.8, z + .9)]); dress(b, 0, w, z, H); b.gallery(.1, w + 1.4, -1.4, z, 2.85, 4, rail=False)
     with b.put(w, 0, 0, 90): b.gallery(1.0, d - .1, -1.4, z, 2.85, 3, rail=False)
-    z += 2.85; b.floor(-.25, w + 1.75, -1.75, d + .1, z); z += .16; H = [b.door(w * .25, z, .85, 1.85), b.window(w * .6, z + .7)]; b.box(0, w, 0, d, z, z + 2.3, H, right=[b_side_door(b, w, d, 5.2, z), b_side(b, w, d, 0, 2.4, z + .8)], col=LIME[b.g.randint(8)]); b.gallery(0, w + 1.5, -1.5, z, 2.3, 5, sides=False)
+    z += 2.85; b.floor(-.25, w + 1.75, -1.75, d + .1, z); z += .16; H = [b.door(w * .25, z, .85, 1.85), b.window(w * .6, z + .7)]; b.box(0, w, 0, d, z, z + 2.3, H, right=[b_side_door(b, w, d, 5.2, z), b_side(b, w, d, 0, 2.4, z + .8)], col=b.tone()); b.gallery(0, w + 1.5, -1.5, z, 2.3, 5, sides=False)
     with b.put(w, 0, 0, 90): b.gallery(0., d, -1.5, z, 2.3, 4, sides=False)
     b.hang(w + 1.52 - 1.9, -1.52, z + 1.02, 1.1, .7, '#2f5560'); b.floor(-.3, w + 1.8, -1.8, d + .1, z + 2.3); z += 2.46; b.bow(w * .46, -1.35, d - .1, z, w * .46 + .1, 4.2, 'tile', 'rings', 'plain', 3, board='#7b3a26')
     with b.put(w * .5, d * .56, 0, 90): b.bow(0, -w * .5 - 1.0, 0, z, 2.3, 2.9, 'tile', 'rail', None or 'plain', 1, board='#7b3a26')
@@ -458,26 +490,33 @@ def back2(b, w, d):
 def terrace(b, w, d):
     """Two storeys and a flat roof with a railing, a half-open upper room set back: the roofs between the vaults on the relief."""
     b.plinth(-.2, w + .2, -1.3, d, .45, (w * .7,)); z = .45; H = [b.door(w * .7, z), b.window(w * .28, z + .85, .8, .8)]; b.box(0, w, 0, d, z, z + 2.8, H, left=[b_side(b, w, d, 1, 4., z + 1.)]); dress(b, 0, w, z, H); [b.bracket(0, -1.05, x, z + 2.75, .75) for x in np.linspace(.2, w - .2, 5)]; z += 2.8; b.floor(-.15, w + .15, -1.25, d + .1, z); z += .16
-    H = [b.door(w * .3, z, .85, 1.85), b.window(w * .7, z + .7, 1., .85, style='lattice')]; b.box(0, w, 0, d, z, z + 2.4, H, col=LIME[(b.g.randint(8))]); b.gallery(.05, w - .05, -1.1, z, 2.4, 4); b.deck(-.2, w + .2, -1.3, d + .1, z + 2.4); z += 2.68; [b.pillar(x, y, z, 2., .09) for x in (.6, w * .5, w - .6) for y in (3., d - .5)]; [b.beam((.2, y, z + 2.05), (w - .2, y, z + 2.05), .16, .16, b.tim) for y in (3., d - .5)]; b.hip(.5, w - .5, 3., d - .5, z + 2.2, 1.7, .5, .24)
+    H = [b.door(w * .3, z, .85, 1.85), b.window(w * .7, z + .7, 1., .85, style='lattice')]; b.box(0, w, 0, d, z, z + 2.4, H, col=b.tone()); b.gallery(.05, w - .05, -1.1, z, 2.4, 4); b.deck(-.2, w + .2, -1.3, d + .1, z + 2.4); z += 2.68; [b.pillar(x, y, z, 2., .09) for x in (.6, w * .5, w - .6) for y in (3., d - .5)]; [b.beam((.2, y, z + 2.05), (w - .2, y, z + 2.05), .16, .16, b.tim) for y in (3., d - .5)]; b.hip(.5, w - .5, 3., d - .5, z + 2.2, 1.7, .5, .24)
 def planks3(b, w, d):
     """Three narrow storeys, much timber, a roof of planks, every gallery a little further out."""
     b.plinth(-.2, w + .2, -1.4, d, .5, (w * .5,)); z = .5
-    for f, (h, o, c) in enumerate(((2.7, 1.1, None), (2.4, 1.3, '#c79a58'), (2.2, 1.5, None))):
+    for f, (h, o, c) in enumerate(((2.7, 1.1, None), (2.4, 1.3, b.tone()), (2.2, 1.5, None))):
         H = [b.door(w * (.5, .28, .7)[f], z, .9, 1.85), b.window(w * (.84, .7, .28)[f], z + .75, .7, .75)]; b.box(0, w, 0, d, z, z + h, H, col=c, right=[b_side(b, w, d, 0, 4., z + .9)] if f else (), left=[b_side(b, w, d, 1, 3.5, z + .9)] if f else ()); f == 0 and dress(b, 0, w, z, H); b.gallery(.0, w, -o, z, h, 4 if f else 3, rail=f > 0); z += h; b.floor(-.25, w + .25, -o - .35, d + .1, z); z += .16
     b.hang(w * .4, -1.52, z - .16 - 2.2 + 1.02, 1.1, .7, '#c9a03f', RED); b.bow(w / 2, -1.2, d - .2, z, w / 2 + .1, 3.7, 'plank', 'bamboo', 'plain', 3)
 
 
+def size(kind, seed):
+    """Breadth and depth of this one: no two seeds the same."""
+    q = np.random.RandomState(seed * 31 + 5 + list(KINDS).index(kind)); w, d = KINDS[kind]; return round(w * q.uniform(.87, 1.15), 2), round(d * q.uniform(.9, 1.1) if d > 2 else d, 2)
 def house(kind, seed=0, far=False):
-    """One house. far: light, under 3000 faces, the same outline and colours."""
-    b = Fine(seed * 7 + list(KINDS).index(kind), far); b.kind = kind; b.w, b.d = KINDS[kind]; globals()[kind](b, b.w, b.d); return b
+    """One house. Every seed is another one: size, height, plan or its mirror picture, roof, gable, posts, paint, cloth, wear. far: light, under 3000 faces, same outline and colours."""
+    b = Fine(seed * 101 + list(KINDS).index(kind), far); b.kind = kind; b.w, b.d = size(kind, seed); globals()[kind](b, b.w, b.d); q = np.random.RandomState(seed * 57 + 3); tall, turned = q.uniform(.92, 1.10), q.rand() < .5
+    if turned: b.V = [v * [-1, 1, 1] + [b.w, 0, 0] for v in b.V]; b.F = [f[:, ::-1] for f in b.F]
+    b.V = [v * [1, 1, tall] for v in b.V]; return b
 
 
 # ------------------------------------------------------------------ the whole town at once
 ROWS = {1: ('gable2', 'clay1', 'merchant', 'gardenwall', 'terrace', 'side2', 'clay2', 'planks3', 'workshop', 'wellcourt', 'corner', 'granary'), -1: ('side2', 'gardenwall', 'planks3', 'clay2', 'guest', 'workshop', 'gable2', 'clay1', 'watch', 'corner', 'stable', 'terrace')}
-def fill(mats, free=lambda x, y: False, end=318., deep=26, long=620.):
+def fill(mats, free=lambda x, y: False, end=318., deep=26, long=620., near=6, wide=9):
     """In place of the loops in town(): both sides of the great street, then lane behind lane. free(x, y): keep this place empty (P6.free); end: where the street stops.
-    Every kind is built twice at most and set up many times; far ones where nobody can tell."""
-    g = np.random.RandomState(4); made = {}; n = 0
+    In the street every house is there once only. In the lanes a kind never stands beside its like, and the same house comes again as far away as can be.
+    near, wide: how many different ones of each kind are built for the lanes, fine and light."""
+    g = np.random.RandomState(4); made = {}; old = []; n = 0; taken = []          # taken: the ground each house needs, with eaves and gallery (x0, x1, y0, y1)
+    def room(x0, x1, y0, y1): return not any(a < x1 and x0 < c and e < y1 and y0 < f for a, c, e, f in taken)
     def stand(k, v, far, x, y, a):
         q = (k, v, far)
         if q not in made: made[q] = house(k, v, far).mesh('%s_%d%s' % (k, v, '_far' if far else ''), mats); made[q].hide_render = True
@@ -485,17 +524,26 @@ def fill(mats, free=lambda x, y: False, end=318., deep=26, long=620.):
     for sy, row in ROWS.items():
         x = 12.
         for i in range(60):
-            k = row[i % 12]; w, d = KINDS[k]
+            k = row[i % 12]; v = 1 + 2 * (i // 12) + (sy < 0); w, d = size(k, v)
             if x + w > end: break
-            stand(k, 1 + i // 12 % 2, x > 120, x if sy > 0 else x + w, sy * (OP.STREET + 1.9 + g.uniform(0, 1.5)), 0 if sy > 0 else math.pi); x += w + g.uniform(1.0, 2.8); n += 1
+            y = OP.STREET + 1.9 + g.uniform(0, 1.5); stand(k, v, x > 130, x if sy > 0 else x + w, sy * y, 0 if sy > 0 else math.pi); taken.append((x - .75, x + w + .75, *sorted((sy * (y - 2.4), sy * (y + d + .8))))); old.append((x + w / 2, sy * 12., k, v)); x += w + g.uniform(1.7, 3.2); n += 1
     for r in range(1, deep):
         for sy in (1, -1):
             x = 9. + g.uniform(0, 6)
             while x < long:
-                k = LANES[g.randint(len(LANES))]; w, d = KINDS[k]; y = sy * (OP.STREET + 4. + r * 13.6) + 4 * math.sin(x / 57 + r) + g.uniform(-1.5, 1.5); a = g.choice((0, math.pi)); c, e = x + w / 2, y + d / 2
-                if abs(y) < x * .78 + 30 and not any(free(q, z) for q in (x, x + w) for z in (y - 2, y + d)) and g.rand() > .08: a += g.uniform(-.12, .12); m = OP.at(c, e, 0, a) @ np.array((-w / 2, -d / 2, 0, 1.)); stand(k, g.randint(1, 3), not (r < 4 and x < 110), m[0], m[1], a); n += 1
-                x += w + g.uniform(1.2, 4.)
-    print(n, 'houses,', len(made), 'meshes', flush=True); return n
+                y = sy * (OP.STREET + 4. + r * 13.9) + 4 * math.sin(x / 57 + r) + g.uniform(-1.5, 1.5); fine = r < 4 and x < 110; O = np.array([o[:2] for o in old]); D = np.hypot(O[:, 0] - x - 4, O[:, 1] - y); by = {old[i][2] for i in np.where(D < 22)[0]}; best = None
+                for _ in range(14):
+                    k, v = LANES[g.randint(len(LANES))], 11 + g.randint(near if fine else wide)
+                    if k in by: continue
+                    s_ = min((D[i] for i in np.where(D < 150)[0] if old[i][2:] == (k, v)), default=150.)
+                    if best is None or s_ > best[0]: best = (s_, k, v)
+                    if s_ >= 150.: break
+                if best is None: x += 3.; continue
+                k, v = best[1:]; w, d = size(k, v); a = g.choice((0, math.pi)); c, e = x + w / 2, y + sy * d / 2; q0, q1 = (2.4, .9) if a == 0 else (.9, 2.4); spot = (c - w / 2 - .8, c + w / 2 + .8, e - d / 2 - q0, e + d / 2 + q1)
+                if abs(y) < x * .78 + 30 and not any(free(q, z) for q in spot[:2] for z in spot[2:]) and room(*spot) and g.rand() > .05: taken.append(spot); a += g.uniform(-.09, .09); m = OP.at(c, e, 0, a) @ np.array((-w / 2, -d / 2, 0, 1.)); stand(k, v, not fine, m[0], m[1], a); old.append((c, y, k, v)); n += 1
+                elif not room(*spot): x += 1.5; continue
+                x += w + g.uniform(1.7, 4.2)
+    print(n, 'houses,', len(made), 'different ones', flush=True); return n
 
 
 # ------------------------------------------------------------------ pictures to look at
