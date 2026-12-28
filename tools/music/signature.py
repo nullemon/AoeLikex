@@ -5,6 +5,8 @@
 The call: a low Sa held, its fifth, then a leap to the third above the octave and two steps down home over the flat second. The leap makes it
 remembered, the flat second makes it Indian. Written for this game, played by the instruments of compose.py alone: no recording, no sample.
 It is not the conch of the attack alarm (a leap of one octave, one player): here the conch only holds one low note.
+The owner chose number 1, the horns, on 28 December 2026 ("is good"): do not change it. Its last great note falls at 6.5 s; there the title appears.
+
   1  the horns     a conch, rolling war drums, the call on the long trumpets, then everybody
   2  the drums     a rhythm of three and three and two that comes back, the call falls on its last round
   3  the voice     one singer alone in a great hall, then drums, horns and all the voices
