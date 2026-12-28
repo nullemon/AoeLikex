@@ -3,9 +3,10 @@ import { UNITS, BUILDINGS, NODES, PLAYERS } from './data.js';
 import { makeRoom } from './flora.js';
 import { Game } from './game.js';
 import { rivalsOf } from './ai.js';
-import { BEASTS } from './herds.js';
+import { BEASTS, BOW } from './herds.js';
 import { tally } from './tally.js';
 import { FAR } from './bigland.js';
+import { T_WATER, T_FORD, T_DIRT } from './map.js';
 
 const VERSION = 3, KEY = 'age-of-india-save-';
 const DEFS = { unit: UNITS, building: BUILDINGS, node: NODES, beast: BEASTS };
@@ -35,12 +36,15 @@ function textOf(e, bare) {
 // A few of these texts beforehand in every picture after a match has begun, so that its first save is as quick as the later ones.
 export function warm(game) { const at = game.warmed || 0; if (at >= game.ents.length) return; for (let n = at; n < Math.min(at + 60, game.ents.length); n++) if (game.ents[n].kind === 'node') textOf(game.ents[n], bareOf); game.warmed = at + 60; }
 const bareOf = ({ def, sx, sy, z, wx, wy, still, bend, slack, yard, guests, ...rest }) => { const own = (guests || []).filter((u) => typeof u.housed !== 'number'); return own.length ? { ...rest, guests: own.map(bareOf) } : rest; };
+// What is in the air: arrows, stones and cannon balls. Whose shot it is stands there by name, not with all its figures.
+const shotOf = ({ def, done, ...p }) => { const name = (all) => Object.keys(all).find((k) => all[k] === def), u = name(UNITS), b = !u && name(BUILDINGS); return u || b || def === BOW ? { ...p, of: u ? ['unit', u] : b ? ['building', b] : ['bow'] } : null; };
+const shotAgain = ({ of: [kind, type], ...p }) => ({ ...p, def: kind === 'bow' ? BOW : DEFS[kind][type] });
 export function freeze(game, ai) {
   const ents = game.ents.filter((e) => !e.dead && !wild(e)).map((e) => textOf(e, bareOf)).join(','); // guests: those inside a hall or tower, but for those who are on the list themselves (js/game.js, stays)
   const [before, after] = JSON.stringify({
-    v: VERSION, court: !!BUILDINGS.town.plan, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null, vyuhas: game.vyuhas,
-    time: game.time, checkT: game.checkT, damp: game.damp, cleared: game.cleared, gone: goneOf(game), yards: game.yards, nextId: game.nextId, stats: game.stats, eye: game.eye, tally: game.tally, luck: Math.floor(Math.random() * 1e9), ents: ENTS, corpses: game.corpses, ruins: game.ruins, grass: game.trod.save(game.time),
-    rules: game.rules || undefined, fallen: game.fallen.some(Boolean) ? game.fallen : undefined, again: game.again || undefined, starts: game.again ? game.map.starts : undefined, own: game.map.land.own, bridges: game.map.bridges.length && !game.map.land.own ? game.map.bridges : undefined, // bridges: those of an open match (js/bridges.js); Single Player; own: a map of the player's own (js/ownmap.js)
+    v: VERSION, court: !!BUILDINGS.town.plan, at: Date.now(), match: (game.match ||= Date.now().toString(36) + Math.random().toString(36).slice(2, 8)), groups: game.groups || {}, seed: game.seed, size: game.map.area, began: game.began, cloth: PLAYERS.map((p) => p.cloth), difficulty: game.difficulty, mission: game.mission ? game.mission.id : null, land: game.map.land.stamp || 0, place: game.map.land.key, task: game.task || null, heard: game.heard && Object.fromEntries(Object.entries(game.heard).filter(([, t]) => game.time - t < 40)), vyuhas: game.vyuhas,
+    time: game.time, checkT: game.checkT, damp: game.damp, cleared: game.cleared, dried: game.map.dried, gone: goneOf(game), yards: game.yards, nextId: game.nextId, stats: game.stats, eye: game.eye, tally: game.tally, luck: Math.floor(Math.random() * 1e9), ents: ENTS, corpses: game.corpses, ruins: game.ruins, shots: game.projectiles.map(shotOf).filter(Boolean), grass: game.trod.save(game.time),
+    rules: game.rules || undefined, fallen: game.fallen.some(Boolean) ? game.fallen : undefined, again: game.again || undefined, lastFell: game.lastFell, starts: game.again ? game.map.starts : undefined, own: game.map.land.own, bridges: game.map.bridges.length && !game.map.land.own ? game.map.bridges : undefined, // bridges: those of an open match (js/bridges.js); Single Player; own: a map of the player's own (js/ownmap.js)
     players: game.players.map((p) => ({ age: p.age, res: p.res, pop: p.pop, popCap: p.popCap, market: p.market, got: p.got, known: p.known, explored: pack(p.explored) })), ai: ai && ai.save(),
   }, digits).split(`"${ENTS}"`);
   const text = before + '[' + ents + ']' + after; last = { text, head: headOf(JSON.parse(before + '[]' + after)) }; return text;
@@ -53,6 +57,8 @@ export function thaw(text) {
   const game = new Game({ seed: s.seed, difficulty: s.difficulty, mission: s.mission, saved: s, size: s.size, age: s.began || 1 });
   if ((s.land || 0) !== (game.map.land.stamp || 0)) throw new Error('its battlefield has been laid out anew since'); // men would stand in the rocks
   game.plantFar(new Set([...(s.gone || []).map((k) => k + FAR), ...s.ents.filter((e) => e.far).map((e) => e.id)]));
+  if (s.dried) { game.map.dried = s.dried; for (const k of s.dried) game.map.terrain[k] = T_DIRT; } // where a battle has laid firm ground under a wall (js/missions/hammir.js)
+  else if (game.mission) for (const e of s.ents) if (e.kind === 'building' && DEFS.building[e.type].line) { const k = game.map.idx(e.tx, e.ty); if (game.map.terrain[k] === T_WATER || game.map.terrain[k] === T_FORD) game.map.terrain[k] = T_DIRT; } // an older game
   for (const e of s.ents) {
     e.def = DEFS[e.kind][e.type]; e.dead = false; for (const u of e.guests || []) u.def = UNITS[u.type];
     game.ents.push(e); game.byId.set(e.id, e);
@@ -63,9 +69,10 @@ export function thaw(text) {
   if (s.yards) game.yards = s.yards;
   game.cleared = [...(s.cleared || []), ...makeRoom(game.map, (m) => !s.cleared && s.ents.some((e) => e.kind === 'unit' && Math.abs(e.x - m.x) < 1 && Math.abs(e.y - m.y) < 1), s.cleared)].filter((k, n, a) => a.indexOf(k) === n); // an older game knows nothing of the old trees
   for (const k of ['time', 'damp', 'nextId', 'stats', 'corpses', 'ruins']) game[k] = s[k];
+  game.projectiles = (s.shots || []).map(shotAgain).filter((p) => p.def); // an older game has none
   if (s.checkT > 0) game.checkT = s.checkT; // the battle decides at the same moments as if it had never been put away
-  if (s.fallen) game.fallen = s.fallen; if (s.again) { game.again = s.again; game.map.starts = s.starts; }
-  game.task = s.task; if (s.vyuhas) game.vyuhas = s.vyuhas; game.match = matchOf(s); game.groups = s.groups || {}; if (s.grass) game.trod.load(s.grass, s.time); /* an older game has none: its grass stands */ game.eye = s.eye;
+  if (s.fallen) game.fallen = s.fallen; if (s.lastFell) game.lastFell = s.lastFell; if (s.again) { game.again = s.again; game.map.starts = s.starts; }
+  game.task = s.task; if (s.heard) game.heard = s.heard; /* what a battle has said a moment ago is not said again */ if (s.vyuhas) game.vyuhas = s.vyuhas; game.match = matchOf(s); game.groups = s.groups || {}; if (s.grass) game.trod.load(s.grass, s.time); /* an older game has none: its grass stands */ game.eye = s.eye;
   s.players.forEach((p, n) => { const q = game.players[n]; q.age = p.age || 1; q.res = p.res; q.pop = p.pop; q.popCap = p.popCap; if (p.market) q.market = p.market; if (p.got) q.got = p.got; if (p.known) q.known = p.known; unpack(p.explored, q.explored); });
   game.tally = s.tally || tally(game); // an older saved game: counted from here on
   if (!game.mission) for (const p of game.players) game.recomputePopCap(p.id); // houses of an older save may have had less room
