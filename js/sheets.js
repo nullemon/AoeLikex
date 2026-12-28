@@ -2,6 +2,7 @@
 // together would fill more than a gigabyte. Here a sheet stays as it is in its file, one byte a point and a list of its colours. Only the
 // single frames that are being shown become pictures (js/sprites.js), and dyeing one means dyeing its list of colours.
 import { freshBytes, freshImage } from './fresh.js';
+import { unfold } from './unfold.js';
 
 // A phone or a small computer: there less is kept at hand, and what nobody looks at goes sooner.
 export const LEAN = typeof matchMedia === 'function' && (matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4);
@@ -45,42 +46,22 @@ export class Sheet {
   }
 }
 
-const breath = () => new Promise((ok) => setTimeout(ok, 0));
-
-// A PNG with a list of colours, unpacked by hand; null when it is of another kind or the browser cannot do it.
+// A second thread unpacks the sheets (js/unfold.js): a great machine has four or five files of up to eight million points each, and unpacked here they held the game up when the first one appeared. When the thread fails, or is not there, it is done here, bit by bit.
+let helper = null, asked = 0; const waiting = new Map();
+function hire() {
+  if (helper !== null) return;
+  helper = false; if (typeof Worker === 'undefined' || typeof document === 'undefined' || !import.meta.resolve) return;
+  const quit = () => { helper = false; for (const ok of waiting.values()) ok(null); waiting.clear(); };
+  try {
+    const w = new Worker(import.meta.resolve('./unfold.js'), { type: 'module' }); w.onerror = w.onmessageerror = () => { quit(); w.terminate(); };
+    w.onmessage = ({ data }) => { const ok = waiting.get(data.id); if (ok) { waiting.delete(data.id); ok(data.sheet); } }; helper = w;
+  } catch (e) { quit(); }
+}
 async function unpack(file) {
-  if (typeof DecompressionStream === 'undefined') return null;
-  const v = new DataView(file), b = new Uint8Array(file);
-  if (v.getUint32(0) !== 0x89504e47) return null;
-  const w = v.getUint32(16), h = v.getUint32(20), bits = b[24];
-  if (b[25] !== 3 || b[28] || (bits !== 8 && bits !== 4)) return null;
-  const colours = new Uint8ClampedArray(1024), data = [];
-  for (let k = 0; k < 256; k++) colours[k * 4 + 3] = 255;
-  for (let p = 8; p < b.length;) {
-    const n = v.getUint32(p), kind = v.getUint32(p + 4), d = b.subarray(p + 8, p + 8 + n);
-    if (kind === 0x504c5445) for (let k = 0; k * 3 < n; k++) { colours[k * 4] = d[k * 3]; colours[k * 4 + 1] = d[k * 3 + 1]; colours[k * 4 + 2] = d[k * 3 + 2]; } // PLTE
-    else if (kind === 0x74524e53) for (let k = 0; k < n; k++) colours[k * 4 + 3] = d[k]; // tRNS
-    else if (kind === 0x49444154) data.push(d); // IDAT
-    p += n + 12;
-  }
-  const row = Math.ceil(w * bits / 8) + 1;
-  let q = new Uint8Array(await new Response(new Blob(data).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
-  if (q.length !== row * h) return null;
-  let t = performance.now(); // each row may be written as the difference from its neighbours
-  for (let j = 0; j < h; j++) {
-    const at = j * row, how = q[at];
-    if (!how) continue;
-    for (let i = at + 1; i < at + row; i++) {
-      const a = i > at + 1 ? q[i - 1] : 0, u = j ? q[i - row] : 0, c = j && i > at + 1 ? q[i - row - 1] : 0;
-      if (how === 1) q[i] += a; else if (how === 2) q[i] += u; else if (how === 3) q[i] += (a + u) >> 1;
-      else { const e = a + u - c, x = Math.abs(e - a), y = Math.abs(e - u), z = Math.abs(e - c); q[i] += x <= y && x <= z ? a : y <= z ? u : c; }
-    }
-    if (j % 64 === 63 && performance.now() - t > 5) { await breath(); t = performance.now(); } // never keep the game waiting
-  }
-  if (bits === 8) return new Sheet(w, h, q, row, 1, rounded(colours).slice());
-  const wide = new Uint8Array(w * h);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) wide[j * w + i] = i % 2 ? q[j * row + 1 + (i >> 1)] & 15 : q[j * row + 1 + (i >> 1)] >> 4;
-  return new Sheet(w, h, wide, w, 0, rounded(colours).slice());
+  hire(); let q = null;
+  if (helper) q = await new Promise((ok) => { const id = ++asked; waiting.set(id, ok); helper.postMessage({ id, file }); setTimeout(() => { if (waiting.delete(id)) ok(null); }, 20000); });
+  q ||= await unfold(file, true);
+  return q && new Sheet(q.w, q.h, q.points, q.row, q.from, rounded(q.colours).slice());
 }
 
 // Any other picture, by way of a canvas.
