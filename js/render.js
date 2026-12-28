@@ -572,7 +572,7 @@ export class Renderer {
     for (const m of flora(map).marks) if (m.name === 'hut') { // a village house of the wide country (js/bigland.js): scenery, nobody's, two tiles wide
       const sx = (m.x - m.y) * HW, sy = (m.x + m.y) * HH; if (sx < left || sx > right || sy < top || sy > bottom || !game.exploredAt(m.x, m.y)) continue;
       const f = this.sprites.building('house', 10 + m.look % 6, Math.floor(m.look / 6), 1); if (f && f.img) out.push({ sx, sy, f });
-    } else if (!FLAT.has(m.name) && !(this.life && this.life.takes(m.name))) add(m.name, m.x, m.y, m.still);
+    } else if (!FLAT.has(m.name) && game.exploredAt(m.x, m.y) && !(this.life && this.life.takes(m.name))) add(m.name, m.x, m.y, m.still);
     for (const e of list) if (e.kind === 'building' && e.built && e.type === 'house' && !e.pitched) { // one house in four has bananas, others pots, wood, a bed of vegetables or nothing: always the same at the same place
       const h = Math.imul(e.tx * 73 + e.ty * 179 + 11, 2654435761) >>> 8, name = YARD[h % YARD.length], s = e.size, [x, y] = (YARDS[name] || YARDS.any)[(h >> 9) % 2]; if (!name) continue;
       const a = e.tx + (x < 0 ? x : s + x), b = e.ty + (y < 0 ? y : s + y); if (map.inside(Math.floor(a), Math.floor(b)) && map.terrain[Math.floor(b) * N + Math.floor(a)] < T_WATER) add(name, a, b, true);
@@ -701,6 +701,8 @@ export class Renderer {
     }
     if (want && best >= 6e6 && this.lows.size >= MOST && best - 6e6 > farthest - W) want = null; // all that is near is there
     if (this.job && (this.job.map !== map || (want && best < 2e6 && !(want[0] === this.job.ci && want[1] === this.job.cj && want[2] === this.job.low) && !(this.job.rank < 2)))) this.job = null; // something in the middle of the picture is wanted more
+    // The far parts of the land have time: a piece is a new picture for the graphics card as well, and one in every frame made even black, empty land slow for half a minute after the start and after every jump.
+    if (!this.job && best >= 5e6 && dt > 0 && (this.rest = (this.rest || 0) + dt) < 0.12) want = null; else this.rest = 0;
     if (!this.job && want) { this.job = begin(...want, dt > 0); this.job.rank = Math.floor(best / 1e6); }
     if (this.job) { while (!step(this.job)) if (dt > 0 && (this.job.away || performance.now() - began > ms)) break; if (this.job.done) this.job = null; }
     if (this.lows.size > MOST && far !== null) this.lows.delete(far);

@@ -475,7 +475,7 @@ export class UI {
     let hint = ''; const roomy = innerWidth > 900 && innerHeight > 520; // the kinds have their panel on the left
     const age = g.players[0].age, all = innerWidth > 1500 && innerHeight > 520, soon = (d) => { const a = ageOf(d, g.mission); return a > age && (all || a === age + 1) ? AGES[a].name : ''; }; // soon: the name of the age it waits for; a narrow bar has room for what the next age brings only
     if (v.placing) {
-      const pl = v.placing, name = nameOf(pl.type, age), touch = matchMedia('(pointer: coarse)').matches;
+      const pl = v.placing, own = nameOf(pl.type, age), plain = BUILDINGS[pl.type].name, name = own.includes(plain) || pl.plan ? own : `${plain} (${own})`, touch = matchMedia('(pointer: coarse)').matches;
       if (pl.plan) {
         hint = touch ? (pl.a ? `Tap where the ${name} ends, or drag either end. Then press the hammer.` : `Tap where the ${name} begins.`)
           : pl.a ? `Click where the ${name} ends. Right-click starts over.` : `Click where the ${name} begins, or press and drag along the row. Right-click or Escape when you are done.`;

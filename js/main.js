@@ -240,7 +240,7 @@ const app = {
     if (g.time < 90) return;
     this.nudged = g; const way = riverFrom(g.map, s, g.players[0].explored);
     const ex = g.players[0].explored, N = g.map.size, gold = g.ents.some((e) => e.kind === 'node' && e.res === 'iron' && ex[Math.floor(e.y) * N + Math.floor(e.x)]); // the gold rocks stand a little further out than the hall sees
-    this.ui.toast((way ? `Send somebody to look around: the ${way.name} runs to the ${way.side} of here` : 'Send somebody to look around. Most of this land is still unknown') + (gold ? '' : '. Gold rocks are near your town, but nobody has seen them yet'), '', gold ? 9000 : 12000);
+    this.ui.toast((way ? `Send somebody to look around: the river ${way.name} runs to the ${way.side} of here` : 'Send somebody to look around. Most of this land is still unknown') + (gold ? '' : '. Gold rocks are near your town, but nobody has seen them yet'), '', gold ? 9000 : 12000);
   },
   // Swords are slow on stone. Said once in a match, after ten seconds of it.
   advise(g, dt) {

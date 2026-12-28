@@ -541,6 +541,9 @@ export function form(g, units, kind) {
     if (group.length < 2) continue;
     const n = group.length, x = group.reduce((s, u) => s + u.x, 0) / n, y = group.reduce((s, u) => s + u.y, 0) / n;
     const dirs = [0, 0, 0, 0, 0, 0, 0, 0]; for (const u of group) dirs[u.dir || 0]++;
+    // on the march as a crowd: they take the formation and go on to where they were sent
+    const on = group.map((u) => { let o = u.order; if (o && o.t === 'attack' && o.resume) o = o.resume; while (o && o.then && o.then.x !== undefined) o = o.then; return o && (o.t === 'move' || o.t === 'amove') ? o : null; }).filter(Boolean);
+    if (on.length > n / 2) { const gx = on.reduce((s, o) => s + o.x, 0) / on.length, gy = on.reduce((s, o) => s + o.y, 0) / on.length; if (on.every((o) => Math.hypot(o.x - gx, o.y - gy) < 16) && Math.hypot(gx - x, gy - y) > 5) { march(g, group, gx, gy, { amove: on.some((o) => o.t === 'amove'), kind }); continue; } }
     begin(g, group, kind, { x, y }, { look: dirs.indexOf(Math.max(...dirs)) * EIGHTH });
   }
 }

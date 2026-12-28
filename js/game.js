@@ -398,6 +398,15 @@ export class Game {
       if (this.map.work > BUSY) u.path = null; else this.pathTo(u, { x: s.x, y: s.y });
     });
   }
+  // Does he go alone, ahead of those who were sent to the same place with him?
+  ahead(u, o) {
+    let some = false; const mine = Math.hypot(u.x - o.x, u.y - o.y);
+    for (const e of this.active) {
+      if (e === u || e.kind !== 'unit' || e.owner !== u.owner || e.dead || e.housed || e.def.cls === 'gun' || e.type === 'villager') continue; const q = e.order && (e.order.resume || e.order); if (!q || (q.t !== 'amove' && q.t !== 'attack') || Math.hypot((q.x ?? 1e9) - o.x, (q.y ?? 1e9) - o.y) > 9) continue;
+      const d = Math.hypot(e.x - u.x, e.y - u.y); if (d < 7 || Math.hypot(e.x - o.x, e.y - o.y) < mine) return false; some = true;
+    }
+    return some;
+  }
   quick(u) { return u.def.speed * stride(this.players[u.owner], u.def) * (u.def.boat || u.def.speed < 1.4 ? 1 : WALK); } // on open ground, with what has been studied (js/vidya.js)
   speedOf(u) { return (u.order && u.order.pace) || this.quick(u); }
   // The orders of js/orders.js: a march in formation, the formation itself, guarding, a patrol, the pace of a march, lying in wait. Only the player's hand gives them; battles and the computer use cmdMove as ever.
@@ -959,7 +968,9 @@ export class Game {
           u.scanT = 0.5;
           const t = this.foeFor(u);
           if (t) { u.order = { t: 'attack', id: t.id, resume: o }; u.path = null; return; }
+          u.hangs = o.pace && u.owner === 0 && u.def.cls === 'gun' && !u.def.front && this.ahead(u, o) ? (u.hangs || 0) + 0.5 : 0; // a stone thrower waits for his own men, who fight on the way
         }
+        if (u.hangs && u.hangs < 90) { u.path = null; this.setAnim(u, 'idle'); return; }
         if (!u.path && this.map.work > BUSY) return;
         if (!u.path) {
           this.pathTo(u, o);
