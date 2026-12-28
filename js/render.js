@@ -19,6 +19,7 @@ import { Bits } from './bits.js';
 import { Using } from './using.js';
 import { Behind } from './behind.js';
 import { Weathering } from './weathering.js';
+import { hang } from './cloths.js';
 import { Hearth } from './hearth.js';
 import { atHall, atGate, atHero, leads } from './flags.js';
 import { shines, groundLight, rimLight, hidden, shineThrough } from './glow.js';
@@ -849,7 +850,7 @@ export class Renderer {
     const e = s.e, f = this.suffered(e, 0, s.open) || this.sprites.building(e.type + (s.open ? '_open' : ''), e.owner, 0, e.style), p = f.pixel, alongX = e.w > e.h, N = Math.max(e.w, e.h), q = alongX ? s.n - (N + 1) / 2 : (N - 1) / 2 - s.n; // left edge, in half tiles from the middle
     const first = alongX ? s.n === 0 : s.n === N - 1, last = alongX ? s.n === N - 1 : s.n === 0;
     const x0 = first ? 0 : Math.max(0, Math.round(f.ax + q * HW * p)), x1 = last ? f.sw : Math.min(f.sw, Math.round(f.ax + (q + 1) * HW * p) + 1);
-    if (x1 > x0) { this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); this.weathering.draw(ctx, e, 0, f, s.open, [first ? 0 : x0, last ? Infinity : x1]); if (this.weather) this.weather.soak(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); }
+    if (x1 > x0) { this.blit(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); this.weathering.draw(ctx, e, 0, f, s.open, [first ? 0 : x0, last ? Infinity : x1]); if (this.weather) this.weather.soak(ctx, { ...f, sx: x0, sw: x1 - x0, ax: f.ax - x0 }, e.sx, e.sy); hang(this, ctx, e, 0, f, { open: s.open, strip: [first ? 0 : x0, last ? Infinity : x1] }); }
     hangs(this, ctx, e, f, x0, x1, first, last);
     if (s.n !== N - 1) return;
     if (this.weather) this.weather.shed(ctx, e, f);
@@ -889,12 +890,12 @@ export class Renderer {
     if (w && !w.done) { w.done = now; this.puff(e); } // the scaffolding comes down
     const pic = (e.type !== 'farm' && this.suffered(e, look)) || (e.pitched && sp.building(kindOf(e), e.owner, look, e.style)) || sp.building(e.lit && sp.man.buildings[e.type + '_lit'] ? e.type + '_lit' : e.dry && sp.man.buildings[e.type + '_dry'] ? e.type + '_dry' : e.type, e.owner, look, e.style);
     this.blit(ctx, e.def.line || e.def.walkable || !this.game ? pic : this.apart.solid(this.game, e, pic, now), e.sx, e.sy);
-    if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); this.weather.shed(ctx, e, pic); } this.hearth.draw(ctx, e, look, this.weather); } // wet by the rain, which runs off the eaves
+    if (e.type !== 'farm') { this.weathering.draw(ctx, e, look, pic); if (this.weather) { this.weather.soak(ctx, pic, e.sx, e.sy); } hang(this, ctx, e, look, pic); if (this.weather) this.weather.shed(ctx, e, pic); this.hearth.draw(ctx, e, look, this.weather); } // wet by the rain, which runs off the eaves
     if (e.lit) { const t = now, top = this.sprites.tallness(e) * 0.72; smoke(ctx, e.sx, e.sy - top - 10, 1.5, t, e.id, 1); smoke(ctx, e.sx + 4, e.sy - top - 34, 1.9, t, e.id + 5, 0.8); fire(ctx, e.sx, e.sy - top, 1.35, t, e.id); } // a beacon that burns
     if (e.smokes) { const t = now; for (let n = 0; n < 1 + e.smokes * 5; n++) smoke(ctx, e.sx + 20 + n * n * 1.5, e.sy + 4 - n * 32, 1.3 + n * 0.55, t, e.id + n * 3, 1 - n * 0.12); } // the hearth of a camp: the longer it stands, the further its smoke is seen
     if (e.type === 'farm') { this.scorch(ctx, e); return; }
     const f = this.changing(e, now) && sp.building(kindOf(e), e.owner, look, e.style), was = this.harm.get(e); // the look it had a moment ago fades
-    if (f) { ctx.globalAlpha = 1 - (now - was.at) / 0.35; this.blit(ctx, (was.was && sp.hurt(e, look, was.was)) || f, e.sx, e.sy); ctx.globalAlpha = 1; }
+    if (f) { const old = (was.was && sp.hurt(e, look, was.was)) || f; ctx.globalAlpha = 1 - (now - was.at) / 0.35; this.blit(ctx, old, e.sx, e.sy); hang(this, ctx, e, look, old, { bad: was.was }); ctx.globalAlpha = 1; }
     if (w && w.n >= 0 && now - w.done < 0.45) {
       const f = sp.rise(e, look, w.n);
       if (f) { ctx.globalAlpha = 1 - (now - w.done) / 0.45; this.blit(ctx, f, e.sx, e.sy); ctx.globalAlpha = 1; }

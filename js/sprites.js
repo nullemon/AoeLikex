@@ -110,7 +110,7 @@ export class Sprites {
     // When they are, they become the first look of the hall, and the old pictures its second: the look of a hall that stands alone (look 1).
     const AGES_ = ['', '_a2', '_a3', '_a4'], sabha = AGES_.every((a) => this.man.buildings['sabha' + a]); court(sabha);
     ROYAL = !!(this.man.buildings.tentcourt_white && this.man.buildings.tentcourt_ochre);
-    if (sabha) for (const g of ['buildings', 'falls', 'hurts', 'rises', 'grows', 'wilds']) for (const a of AGES_) {
+    if (sabha) for (const g of ['buildings', 'falls', 'hurts', 'rises', 'grows', 'wilds', 'cloths']) for (const a of AGES_) {
       const G = this.man[g] || {}; if (G['town' + a]) G['town2' + a] = G['town' + a];
       if (G['sabha' + a]) G['town' + a] = G['sabha' + a]; else delete G['town' + a];
     }
@@ -136,13 +136,13 @@ export class Sprites {
     const pictures = new Map([...GROUND_FILES, ...GROUND_SHEETS].map((k) => [soil(k), 1])), files = new Map(); // file -> its turn
     for (const group of ['nodes', 'decor']) for (const k in this.man[group]) if (!TREES[k] && !pictures.has(this.man[group][k].file)) pictures.set(this.man[group][k].file, 2);
     for (const k of usual) { const f = this.man.buildings[k].file; files.set(f, Math.min(files.get(f) || 9, /_a\d/.test(k) ? 5 : 2)); } if (this.man.decor.umbrella) files.set(this.man.decor.umbrella.file, 5);
-    this.pins = [...files.keys()]; for (const k of ['villager', 'villagerw', 'swordsman']) for (const f of this.sheetsOf(k)) files.set(f, 3); // the swordsman: his face is on the button Army
+    this.pins = [...files.keys()]; const hung = new Set(); for (const [k, m] of Object.entries(this.man.cloths || {})) if (!LATER.test(k)) { files.set(m.file, /_a\d/.test(k) ? 5 : 2); hung.add(m.file); } /* js/cloths.js: kept like the houses, but no match waits in vain for one */ for (const k of ['villager', 'villagerw', 'swordsman']) for (const f of this.sheetsOf(k)) files.set(f, 3); // the swordsman: his face is on the button Army
     this.must = [...pictures.keys()]; // without these no match can be drawn
     const image = (f, more) => freshImage(BASE + f, more).then((img) => { this.raw[f] = img; });
     let done = 0; const all = first.size + plates.size, step = () => { onProgress && onProgress(++done / all); };
     await Promise.all([...[...first].map((f) => image(f).then(step)), ...[...plates].map((f) => this.open(f, this.pins.includes(f)).then((q) => { if (!q) throw new Error('Could not load ' + f); step(); }))]);
     for (const [f, turn] of pictures) if (!first.has(f)) owe(later(turn, (more) => image(f, more)).catch(() => {})); // js/fresh.js has asked three times; whoever begins a match asks once more (land)
-    for (const [f, turn] of files) if (!plates.has(f)) owe(later(turn, (more) => this.open(f, this.pins.includes(f), more)));
+    for (const [f, turn] of files) if (!plates.has(f)) owe(later(turn, (more) => this.open(f, this.pins.includes(f) || hung.has(f), more)));
     // Then the soldiers a match may begin with, and the portraits of all others that can be trained, one after the other; the sheets of these are put away again until somebody trains one.
     this.rest = lain().then(async () => {
       this.calmed = true; loadEffects(BASE, this.man.effects);
