@@ -19,7 +19,7 @@ def adv(F, P):
 SRC = [(0, 0, 11), (-13, 4, 8.5), (13, -3, 9), (5, 9, 7), (-6, -9, 7.5), (-22, 0, 5.5), (22, 3, 5.5)]; out = []; t0 = time.time()
 for st in range(FR * SUB):
     t = st / SUB / 24; back = X - U; both = adv(np.concatenate([U, Q]), X - .5 * (U + adv(U, back))); U, Q = both[:3], both[3:]
-    surge = 1 + 1.15 * math.exp(-((t - .17) / .15) ** 2); on_ = min(1, st / 4); b = t - BLOW - .06; blow = (0 if b < 0 else math.exp(-b / .9)); shake = blow * (.55 + .45 * math.sin(2 * math.pi * 11 * b)) if b > 0 else 0.
+    surge = 1 + .30 * math.exp(-((t - .35) / .22) ** 2); on_ = min(1, .25 + st / 26); b = t - BLOW - .06; blow = (0 if b < 0 else math.exp(-b / .9)); shake = blow * min(1, b / .2) * (.75 + .25 * math.sin(2 * math.pi * 2.2 * b)) * .6 if b > 0 else 0.
     for s, (x, y, rad) in enumerate(SRC):
         a = st * .16 + s * 2.1; q = rad * on_ * surge ** .6 * (1 + .25 * math.sin(a * 1.7 + s) + .15 * math.sin(a * 3.1)) * (1 - .35 * shake); d = np.sqrt((X[0, :, :, :26] - n[0] / 2 - x - 2 * math.sin(a)) ** 2 + (X[1, :, :, :26] - n[1] / 2 - y - 2 * math.cos(a * 1.3)) ** 2 + ((X[2, :, :, :26] - 4) * 1.5) ** 2) / max(q, .1); on = np.clip((1 - d) * 3, 0, 1); Q[:, :, :, :26] = np.maximum(Q[:, :, :, :26], on[None])
     e = np.roll(eddy[0], (st * 5) % n[2], 3); burn = Q[0] > .02; Q[0] = np.maximum(0, Q[0] - (.047 / surge ** .55 + .030 * shake) * (.8 + .35 * np.clip(eddy[1][0], -1, 1) + .25 * np.clip(e[1], -1, 1))); Q[1] = np.where(burn, np.maximum(Q[1], .55 + .45 * Q[0]), Q[1] * .93)

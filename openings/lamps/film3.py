@@ -8,14 +8,14 @@ from opening_film import scene, by_hand, SAMPLES, W, H
 import bpy, time, OpenEXR
 from mathutils import Matrix
 from opening_army import tube
-SECONDS, FPS_ = 8.5, 24; PSI = -85.; MAN = move((.05, .10, .0)) @ rot('z', PSI); LENS = 26.
-HERO = (MAN @ np.array([.40, -.37, 1.25, 1]))[:3]            # the fire bowl
+SECONDS, FPS_ = 8.5, 24; PSI = -85.; MAN = move((.05, .10, .0)) @ rot('z', PSI); LENS = 24.5
+HERO = (MAN @ np.array([.87, -.22, 1.05, 1]))[:3]            # the fire bowl
 def e5(t, a, b): q = min(1, max(0, (t - a) / (b - a))); return q * q * q * (q * (6 * q - 15) + 10)
-CEN = (MAN @ np.array([.145, 0, 1.500, 1]))[:3]
+CEN = (MAN @ np.array([.28, 0, 1.45, 1]))[:3]
 def eye(t):
-    q = .035 * min(t, 6) / 1.2 * (1 - e5(t, .8, 4)) + e5(t, .50, 5.9); d = .92 * math.exp(q * math.log(14.0 / .92)); far = (d - .92) / 13.08; yaw = R(1. + 14. * far ** .8); p = CEN + V3(-math.cos(yaw) * d, -math.sin(yaw) * d, .07 + 3.95 * far ** .85); w = 1 - math.exp(-(d - .92) / 2.6)
-    a0 = CEN - p; a0 /= np.linalg.norm(a0); pt = R(-1.6 + .9 * far); a1 = V3(math.cos(R(5.5)) * math.cos(pt), math.sin(R(5.5)) * math.cos(pt), math.sin(pt)); a = a0 * (1 - w) + a1 * w; return look(p, p + 30 * a), d
-def fire_power(t): b = t - BO.BLOW - .06; shake = math.exp(-b / .9) * (.75 + .25 * math.sin(2 * math.pi * 2.2 * b)) * min(1, b / .25) if b > 0 else 0; return min(1, t / .10) * (1 + 1.1 * math.exp(-((t - .20) / .15) ** 2)) * (1 + .035 * math.sin(8.3 * t) + .020 * math.sin(14.1 * t + 1)) * (1 - .22 * shake)
+    q = .035 * min(t, 6) / 1.2 * (1 - e5(t, .8, 4)) + e5(t, .50, 5.9); d = 1.14 * math.exp(q * math.log(17.0 / 1.14)); far = (d - 1.14) / 15.86; yaw = R(1. + 14. * far ** .8); p = CEN + V3(-math.cos(yaw) * d, -math.sin(yaw) * d, .07 + 4.35 * far ** .85); w = 1 - math.exp(-(d - 1.14) / 2.6)
+    a0 = CEN - p; a0 /= np.linalg.norm(a0); pt = R(-1.6 + 3.8 * far); a1 = V3(math.cos(R(5.5)) * math.cos(pt), math.sin(R(5.5)) * math.cos(pt), math.sin(pt)); a = a0 * (1 - w) + a1 * w; return look(p, p + 30 * a), d
+def fire_power(t): b = t - BO.BLOW - .06; shake = math.exp(-b / .9) * (.75 + .25 * math.sin(2 * math.pi * 2.2 * b)) * min(1, b / .25) if b > 0 else 0; return e5(t, -.12, .55) * (1 + .12 * math.exp(-((t - .50) / .25) ** 2)) * (1 + .035 * math.sin(8.3 * t) + .020 * math.sin(14.1 * t + 1)) * (1 - .22 * shake)
 def stone(name, w=.78, h=.36, joints=True):
     n = Mat(name); p = n.node('NewGeometry', out=0); c = n.col('c'); f, g = n.noise(p, 4.5, 8, .66), n.noise(p, 34., 5, .62); base = n.v('SCALE', c, n.f('MULTIPLY', n.map(f, .3, .7, .55, 1.22), n.map(g, .3, .7, .82, 1.14))); hh = n.f('ADD', n.f('MULTIPLY', f, .030), n.f('MULTIPLY', g, .0060))
     if joints:
@@ -43,7 +43,7 @@ def card(s):
 def build():
     s, cam = scene(sun=(64., 10.), exposure=0., power=0.); card(s); c = s.cycles; c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces, c.transmission_bounces = 3, 2, 2, 8, 2; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 0; c.adaptive_threshold = .03; s.render.film_transparent = True; s.render.motion_blur_shutter = .42; s.view_settings.use_white_balance = False
     bg = next(n for n in s.world.node_tree.nodes if n.type == 'BACKGROUND'); [s.world.node_tree.links.remove(l) for l in list(bg.inputs[0].links)]; bg.inputs[0].default_value = (.22, .36, .80, 1)
-    Z = np.load('world.npz'); st, fl = stone('blockwork', .56, .27), stone('slabs', joints=False); M = dict(bastion=st, drum=st, floor=fl, wallnear=lit('walln', 1.6, 4., (.58, .27, .008), .10), wallfar=lit('wallf', .8, 6., (.9, .40, .014)), faceL=lit('face', .7, 6., (.95, .42, .012), .2), land=lit('earth', .35, 6., bump=.9), cliff=lit('rock', .25, 9., bump=.9), fort=lit('fortstone', .30, 7.2, corner=2.6, streak=.34), stones=lit('boulder', 1.4, 8., bump=.3), leaves=lit('leaf', 1.5, 7.), trunks=lit('bark', 3., 7.), men=lit('menstuff', 4., 5.), tents=lit('canvas', 2., 9.), guards=lit('guardstuff', 7., 4.), windows=lit('window', 3., 5.)); M['faceR'] = M['faceL']
+    Z = np.load('world.npz'); st, fl = stone('blockwork', .56, .27), stone('slabs', joints=False); M = dict(bastion=st, drum=st, floor=fl, wallnear=lit('walln', 1.6, 4., (.58, .27, .008), .10), wallfar=lit('wallf', .8, 6., (.9, .40, .014)), faceL=lit('face', .7, 6., (.95, .42, .012), .2), land=lit('earth', .35, 6., bump=.9), cliff=lit('rock', .25, 9., bump=.9), fort=lit('fortstone', .30, 7.2, corner=2.6, streak=.34), stones=lit('boulder', 1.4, 8., bump=.3), leaves=lit('leaf', 1.5, 7.), trunks=lit('bark', 3., 7.), men=lit('menstuff', 4., 5.), tents=lit('canvas', 2., 6.5), guards=lit('guardstuff', 7., 4.), windows=lit('window', 3., 5.)); M['faceR'] = M['faceL']
     if os.environ.get('LEAN'): M = {k: m for k, m in M.items() if k in ('bastion', 'floor')}      # only the man, to look at him quickly
     for m in bpy.data.materials: m.cycles.emission_sampling = 'NONE'      # they only show the light worked out before; as true lamps they would be a tree of eight million lights, ten seconds a picture
     for k, m in M.items():
@@ -55,7 +55,7 @@ def build():
     for x, y, z, q, _, _, kind in Lp:
         if kind == 0:
             for a in np.arange(5) * 1.2566: add([(x + .03 * math.cos(a), y + .03 * math.sin(a), z - .12), (x + .17 * math.cos(a), y + .17 * math.sin(a), z + .02), (x + .20 * math.cos(a), y + .20 * math.sin(a), z + .17)], .011, 5)
-            add([(x + .195 * math.cos(a), y + .195 * math.sin(a), z + .13) for a in np.linspace(0, 6.2832, 13)], .012, 5); add([(x, y, z - .55), (x, y, z - .08)], .022, 6)
+            add([(x + .195 * math.cos(a), y + .195 * math.sin(a), z + .13) for a in np.linspace(0, 6.2832, 13)], .012, 5); add([(x, y, z - .55), (x, y, z - .08)], .034, 8)
         elif kind == 1 and q > .5: add([(x, y, z - 1.2), (x, y, z - .02)], [.035, .05], 5); add([(x, y, z - .16), (x, y, z - .02), (x, y, z + .05)], [.05, .17, .20], 7)
         elif kind == 1: add([(x, y, z - .14), (x, y, z - .04), (x, y, z + .02)], [.03, .11, .13], 6)
         elif kind == 2: add([(x, y, z - 1.4), (x, y, z + .05)], [.018, .03], 5)
@@ -67,8 +67,9 @@ def build():
     for i in range(70): a, r = g.uniform(0, 6.28), .118 * g.uniform(0, 1) ** .5; c = V3(x + r * math.cos(a), y + r * math.sin(a), z + .012 + .03 * g.rand() * (1 - r / .13)); q = np.array([(a_, b_, c_) for a_ in (-1, 1) for b_ in (-1, 1) for c_ in (-1, 1)]) * g.uniform(.008, .019, 3); q = q @ np.linalg.qr(g.normal(size=(3, 3)))[0]; V.append(q + c); F.append(np.array(((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))) + k); k += 8
     n = Mat('coal'); p = n.node('NewGeometry', out=0); g_ = n.noise(p, 45., 4); em = n.map(g_, .42, .62); coal = n.set(Base_Color='#0c0908', Roughness=.9, Emission_Color=(1., .16, .02), Emission_Strength=n.f('MULTIPLY', em, 3.)); flat_mesh('coals', np.concatenate(V), np.concatenate(F), coal, smooth=False)
     def light(p, size): l = bpy.data.lights.new('fire', 'POINT'); l.color = (1., .56, .25); l.shadow_soft_size = size * 1.6; l.energy = 0; o = bpy.data.objects.new('fire', l); o.location = p; s.collection.objects.link(o); return l
-    T = [(light(HERO + V3(0, 0, h), .07), k_) for h, k_ in ((.13, .5), (.30, .5), (1.25, 0.))]; NL = [(light((x, y, z + .28), .12), tt) for x, y, z, _, _, tt, kind in Lp if kind == 0][:6]
+    T = [(light(HERO + (MAN[:3, :3] @ V3(0, -.34, 0) if k_ else 0) + V3(0, 0, h), .09), k_) for h, k_ in ((.13, .5), (.30, .5), (1.25, 0.))]; NL = [(light((x, y, z + .28), .12), tt) for x, y, z, _, _, tt, kind in Lp if kind == 0][:6]
     m = bpy.data.lights.new('moon', 'SUN'); m.color = (.62, .76, 1.); m.angle = R(1.5); mo = bpy.data.objects.new('moon', m); s.collection.objects.link(mo); d = V3(-.35, .80, .62); mo.matrix_world = Matrix(look(d, (0, 0, 0)).tolist())
+    m2 = bpy.data.lights.new('moon2', 'SUN'); m2.color = (.50, .68, 1.); m2.angle = R(25); m2.specular_factor = 0; mo = bpy.data.objects.new('moon2', m2); s.collection.objects.link(mo); mo.matrix_world = Matrix(look(V3(-.55, -.75, .45), (0, 0, 0)).tolist())      # a breath of sky light on the side that the moon does not reach
     cam.data.lens = LENS; cam.data.dof.use_dof = True; s.view_layers[0].use_pass_z = True; i = s.render.image_settings
     try: i.media_type = 'MULTI_LAYER_IMAGE'
     except Exception: pass
@@ -109,9 +110,9 @@ def draw(out, frames):
         if LOCK and done and done % 8 == 0: fcntl.flock(LOCK, fcntl.LOCK_UN); time.sleep(3); fcntl.flock(LOCK, fcntl.LOCK_EX)
         done += 1
         t0 = time.time(); t = f / FPS_; (a, d), (b, _) = eye(t), eye(t + 1 / FPS_); rail(cam, (a, b)); w.to(f, d); col and col.to(t); cam.data.dof.focus_distance = max(.75, d - .10); cam.data.dof.aperture_fstop = 2.6 + 3. * (d - 1); up = e5(t, 1.0, 3.6)
-        for l, k in T: l.energy = 17. * k * fire_power(t) * (1 - .45 * up) if k else 75. * up * fire_power(t)
+        for l, k in T: l.energy = 66. * k * fire_power(t) * (1 - .45 * up) if k else 75. * up * fire_power(t)
         for l, tt in NL: u = t - tt; l.energy = 62 * min(1, max(0, u / .2)) * (1 + .5 * math.exp(-((u - .2) / .12) ** 2)) * (1 + .035 * math.sin(9 * t + tt * 99))
-        moon.energy = .012 + .24 * up; bg.inputs[1].default_value = .0035 + .050 * up
+        moon.energy = .012 + .24 * up; bpy.data.lights['moon2'].energy = .085 * up; bg.inputs[1].default_value = .0035 + .058 * up
         clock(t)
         t1 = time.time(); s.frame_set(1); s.cycles.seed = f; s.render.filepath = p + '.part.exr'; bpy.ops.render.render(write_still=True); t2 = time.time(); E = {k: v for q in OpenEXR.File(p + '.part.exr', separate_channels=True).parts for k, v in q.channels.items()}; g = lambda q: next(E[k].pixels for k in E if k.endswith(q)); I = np.stack([g('Combined.' + q) for q in 'RGBA'], -1)
         try: Dp = next(E[k].pixels for k in E if 'Depth' in k or k.endswith('.V') or k == 'Z' or k.endswith('.Z'))

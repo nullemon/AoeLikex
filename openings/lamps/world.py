@@ -39,6 +39,14 @@ def mesh(name, V, F, c, **k): n = len(V); OUT.update({name + '_V': np.asarray(V,
 def quads(ny, nx, k=0): i = np.arange(ny * nx).reshape(ny, nx) + k; return np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
 def tone(n, seed): g = np.random.RandomState(seed); return np.array(STONE)[g.randint(5, size=n)] * g.uniform(.75, 1.2, (n, 1))
 
+def _merlons():
+    c = []
+    for s0, s1 in ((0., 46.), (46., LONG)): n = int(round((s1 - s0) / 1.62)); per = (s1 - s0) / n; c.append(s0 + (np.arange(n) + .5) * per)
+    return np.concatenate(c)
+def _torches():
+    M = _merlons(); g = np.random.RandomState(3); s = 9.; o = []
+    while s < LONG - 3: o.append(M[np.abs(M - s).argmin()]); s += (7.2 if s < 60 else 5.6) * g.uniform(.93, 1.07)
+    return np.array(o)
 def wall():
     """One battlement as a distance field, laid along the way again and again, bent with it; below it the plain face."""
     PER, HALF = 1.62, 2.1
@@ -49,14 +57,14 @@ def wall():
     for name, s0, s1, cell in (('wallnear', 0., 46., .055), ('wallfar', 46., LONG, .16)):
         V, F = unit_(cell); n = int(round((s1 - s0) / PER)); per = (s1 - s0) / n; g = np.random.RandomState(4); VV, FF, AT = [], [], []; k = 0
         for j in range(n):
-            if g.rand() < .05: q = V * 1; hi = (q[:, 2] > .9); q[hi, 2] = .9 + (q[hi, 2] - .9) * g.uniform(.1, .5)      # broken merlon
+            if g.rand() < .05 and np.abs(_torches() - (s0 + (j + .5) * per)).min() > .1: q = V * 1; hi = (q[:, 2] > .9); q[hi, 2] = .9 + (q[hi, 2] - .9) * g.uniform(.1, .5)      # broken merlon
             else: q = V
             s = s0 + (j + q[:, 0] / PER) * per; p, a = way(s), across(s); v = q[:, 1:2]; w = np.c_[p + a * v, TOPZ(s) + q[:, 2]]; VV.append(w + .035 * (np.stack([speck(w + 9 * i, 1.7) for i in range(3)], 1) - .5) + .030 * (np.stack([speck(w + 9 * i + 5, 4.6) for i in range(3)], 1) - .5) * (q[:, 2:] > .3)); FF.append(F + k); AT.append(np.stack([s + .35 * np.floor(q[:, 2] / .27 + 50) , q[:, 2], q[:, 1]], 1)); k += len(V)
         VV = np.concatenate(VV); mesh(name, VV, np.concatenate(FF), np.array(STONE)[3] * (.62 + .62 * speck(VV, .9) * (.6 + .8 * speck(VV, .13)))[:, None], at=np.concatenate(AT).astype(F32))
     s = np.r_[np.arange(0, 60, .45), np.arange(60, LONG, 1.2)]; z = np.linspace(0, 1, 13)
     for nm, sd in (('faceL', 1), ('faceR', -1)): S, Z = np.meshgrid(s, z, indexing='ij'); p, a = way(S), across(S); w = np.concatenate([p + sd * a * (2.1 + .9 * Z ** 1.3)[..., None], (TOPZ(S) - 1.45 - 9.5 * Z)[..., None]], -1); V = w.reshape(-1, 3); F = quads(*S.shape); mesh(nm, V, F[:, ::-1] if sd > 0 else F, np.array(STONE)[3] * (.55 + .75 * speck(V, .8) * (.6 + .8 * speck(V, .1)))[:, None], at=np.stack([S, -1.45 - 9.5 * Z, 0 * S], -1).reshape(-1, 3).astype(F32))
-    g = np.random.RandomState(3); s = 9.; i = 0; lamp((5.02, 2.0, 2.25), .62, 1., 1.24, 0)
-    while s < LONG - 3: sd = 1 if i % 2 == 0 else -1; a = across(s); p = way(s) + sd * a * 1.98; lamp((*p, float(TOPZ(s)) + 2.35), .62, 1., 1.06 + 2.80 * (s / LONG) ** .60, 0); s += (7.2 if s < 60 else 5.6) * g.uniform(.93, 1.07); i += 1
+    g = np.random.RandomState(3); s = 9.; i = 0; lamp((5.15 * math.cos(R(21.7)), 5.15 * math.sin(R(21.7)), 2.22), .62, 1., 1.24, 0)
+    for i, s in enumerate(_torches()): sd = 1 if i % 2 == 0 else -1; a = across(s); p = way(s) + sd * a * 1.80; lamp((*p, float(TOPZ(s)) + 2.35), .62, 1., 1.06 + 2.80 * (s / LONG) ** .60, 0)
 
 def wear(X, Y, Z, s, k):
     """Where weather and hands have taken stone away: 0 to 1."""
@@ -66,7 +74,7 @@ def wear(X, Y, Z, s, k):
 def bastion():
     """The outwork: a round floor of worn slabs, a parapet with battlements, open towards the wall."""
     c = .042; ax = [np.arange(-6.2, 6.2, c, F32), np.arange(-6.2, 6.2, c, F32), np.arange(-1.9, 2.0, c, F32)]; X, Y, Z = np.meshgrid(*ax, indexing='ij', sparse=True); r = np.hypot(X, Y); a = np.arctan2(Y, X); m = lambda *q: np.maximum.reduce(np.broadcast_arrays(*q)); n = 23; u = np.abs((a / (2 * math.pi) * n) % 1 - .5) * 2 * math.pi * 5.1 / n; gate = np.abs((a - math.atan2(-1.3, 4.1) + math.pi) % (2 * math.pi) - math.pi) * 5.
-    f = m(np.abs(r - 5.15) - .27, Z - .74, -Z - .2); f = np.minimum(f, m(np.abs(r - 5.15) - .325, np.abs(Z - .69) - .055)); w = .52 * (1 - np.clip((Z - 1.18) / .74, 0, 1) ** 1.7); mer = np.maximum(m(np.abs(r - 5.15) - .205, u - w, .6 - Z, Z - 1.92), -m(u - .07, np.abs(Z - 1.06) - .28)); low = np.maximum(-(a - R(-6)) * 5., (a - R(158)) * 5.); f = np.maximum(np.minimum(f, mer), -np.maximum(low, .34 + .05 * np.sin(a * 9) - Z)); f = np.maximum(f, 1.5 - gate); f = np.minimum(f, m(r - 5.5, -Z - 1.9, Z + .10)); f = np.minimum(f, m(np.abs(r - 5.5) - .12, np.abs(Z + .15) - .10)); f = f + (.050 * wear(X, Y, Z, 2.7, .56) + .022 * wear(X, Y, Z, 7.5, .60)).astype(F32); V, F = nets(closed(f), np.array([q[0] for q in ax]), c); V = V + .022 * (np.stack([speck(V + 9 * i, 2.1) for i in range(3)], 1) - .5) + .008 * (np.stack([speck(V + 9 * i, 9.) for i in range(3)], 1) - .5); mesh('bastion', V, F, np.array(STONE)[3] * (.70 + .5 * speck(V, 1.1))[:, None], at=np.stack([np.arctan2(V[:, 1], V[:, 0]) * 5.2, V[:, 2], np.hypot(V[:, 0], V[:, 1])], 1).astype(F32))
+    f = m(np.abs(r - 5.15) - .27, Z - .74, -Z - .2); f = np.minimum(f, m(np.abs(r - 5.15) - .325, np.abs(Z - .69) - .055)); w = .52 * (1 - np.clip((Z - 1.18) / .74, 0, 1) ** 1.7); mer = np.maximum(m(np.abs(r - 5.15) - .205, u - w, .6 - Z, Z - 1.92), -m(u - .07, np.abs(Z - 1.06) - .28)); a_ = (a + R(6)) % (2 * math.pi) - R(6); low = np.maximum(-(a_ - R(-6)) * 5., (a_ - R(214)) * 5.); f = np.maximum(np.minimum(f, mer), -np.maximum(low, .34 + .05 * np.sin(a * 9) - Z)); f = np.maximum(f, 1.5 - gate); q_ = R(21.7); al, ac = np.abs(X * math.cos(q_) + Y * math.sin(q_) - 5.15), np.abs(-X * math.sin(q_) + Y * math.cos(q_)); f = np.minimum.reduce(np.broadcast_arrays(f, m(al - .31, ac - .31, Z - 1.62, -Z - .2), m(al - .40, ac - .40, np.abs(Z - 1.68) - .075), m(al - .37, ac - .37, np.abs(Z - .36) - .10))); f = np.minimum(f, m(r - 5.5, -Z - 1.9, Z + .10)); f = np.minimum(f, m(np.abs(r - 5.5) - .12, np.abs(Z + .15) - .10)); f = f + (.050 * wear(X, Y, Z, 2.7, .56) + .022 * wear(X, Y, Z, 7.5, .60)).astype(F32); V, F = nets(closed(f), np.array([q[0] for q in ax]), c); V = V + .022 * (np.stack([speck(V + 9 * i, 2.1) for i in range(3)], 1) - .5) + .008 * (np.stack([speck(V + 9 * i, 9.) for i in range(3)], 1) - .5); mesh('bastion', V, F, np.array(STONE)[3] * (.70 + .5 * speck(V, 1.1))[:, None], at=np.stack([np.arctan2(V[:, 1], V[:, 0]) * 5.2, V[:, 2], np.hypot(V[:, 0], V[:, 1])], 1).astype(F32))
     a = np.linspace(0, 2 * math.pi, 145); z = np.linspace(0, 1, 9); A, Q = np.meshgrid(a, z, indexing='ij'); rr = 5.5 + 1.3 * Q; mesh('drum', np.stack([rr * np.cos(A), rr * np.sin(A), -1.7 - 8 * Q], -1).reshape(-1, 3), quads(*A.shape), np.array(STONE)[3] * .8, at=np.stack([A * 5.6, -1.7 - 8 * Q, 0 * A], -1).reshape(-1, 3).astype(F32))
     # the floor, slab by slab
     x = np.arange(-5.0, 5.0, .019); X, Y = np.meshgrid(x, x, indexing='ij'); g = np.random.RandomState(8); row = Y / .70 + .17 * noisy(X, Y, 1.5, 3) + .05 * np.sin(1.7 * X + 2); k = np.floor(row).astype(int); wd = g.uniform(.42, 1.25, 64)[k & 63]; col = (X + 30) / wd + g.rand(64)[k & 63] + .13 * noisy(X, Y, 1.1, 5); j = np.floor(col).astype(int); d = np.minimum(np.minimum(row - k, k + 1 - row) * .70, np.minimum(col - j, j + 1 - col) * wd) - .020 * np.clip(noisy(X, Y, .13, 61, 3) * 2.2, 0, 1); H = g.rand(64, 256, 3); q = H[k & 63, j & 255]; top = 1 - np.exp(-np.maximum(d - .008, 0) / .013); mid, big = noisy(X, Y, .30, 6, 4), noisy(X, Y, 1.8, 5, 3); z = -.045 + .040 * top + .024 * (q[..., 2] - .5) + .014 * mid + .016 * big + .034 * ((q[..., 0] - .5) * (row - k - .5) + (q[..., 1] - .5) * (col - j - .5)); cc = np.array(STONE)[(q[..., 0] * 4.999).astype(int)] * (.70 + .45 * q[..., 1:2]) * (.58 + .42 * top[..., None]) * (1 + .45 * mid[..., None]) * (.8 + .5 * sm(-.3, .5, big))[..., None]
@@ -208,7 +216,7 @@ def host():
         if kind == 2: x = x + .42 * np.sign(np.cos(A)) * np.minimum(1, np.abs(np.cos(A)) * 5) * (i_ > 1); L_ = .82
         zz = zz + .012 * np.sin(A * n * 2) * ((i_ >= 14) & (i_ <= 15)); st = (np.floor(A / (2 * math.pi) * n * 1.) % 2 > 0); C = np.where(st[..., None], col[0], col[1]) * (.82 + .25 * np.clip(rr, 0, 1))[..., None]; band = (i_ >= 13) & (i_ <= 15); C = np.where(band[..., None], lin3(('#8a3a24', '#a97a34', '#45556a', '#5d6a3c', '#7a2a3a')[r_.randint(5)]), C); C = np.where((i_ >= 16)[..., None], col[1] * .86, C); C = np.where((i_ < 2)[..., None], lin3('#a97a34'), C); dr = (i_ >= 17) & (np.abs((A - r_.uniform(2.7, 4.2) + math.pi) % (2 * math.pi) - math.pi) < .20) & (kind > 0); C = np.where(dr[..., None], lin3('#140d09'), C)
         return np.stack([x * w / 2 * L_, y * d / 2, np.maximum(zz, 0) * h], -1).reshape(-1, 3), quads(na, len(prof)), C.reshape(-1, 3)
-    cols = (('#b8a582', '#a08c68'), ('#c6b592', '#8a3a24'), ('#b09a74', '#a8926c'), ('#8a5a30', '#c0a878'), ('#bdb08e', '#45556a'), ('#c9bb98', '#5d6a3c'), ('#a8482c', '#8a3420'), ('#cdbf9c', '#a97a34'), ('#7f8a8c', '#b9ae92')); KIND = []
+    cols = (('#b8a582', '#a08c68'), ('#c6b592', '#8a3a24'), ('#b09a74', '#a8926c'), ('#8a5a30', '#c0a878'), ('#bdb08e', '#45556a'), ('#c9bb98', '#5d6a3c'), ('#7d4a38', '#653a2c'), ('#cdbf9c', '#a97a34'), ('#7f8a8c', '#b9ae92')); KIND = []
     MUSTER = [(56, 15, .32), (72, 33, .24)]      # two companies that are just falling in
     for i in range(1500):
         x, y = g.uniform(48, 205), g.uniform(-30, 135)
@@ -294,7 +302,8 @@ def shine():
         for j in range(F.shape[1]): np.add.at(N, F[:, j], n)
         N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12; E, W = np.zeros(len(V)), np.zeros(len(V))
         for a in range(0, len(V), 200000):
-            v, m = V[a:a + 200000], N[a:a + 200000]; d, i = T.query(v, k=10, distance_upper_bound=26.); ok = np.isfinite(d); i = np.where(ok, i, 0); q = B[i]; dr = (q[..., :3] - v[:, None]) / np.maximum(d, .01)[..., None]; dr = np.where(ok[..., None], dr, 0); cs = (dr * m[:, None]).sum(-1); wrap = .38 if nm in ('men', 'guards', 'leaves', 'tents') else .10; cs = np.clip((cs + wrap) / (1 + wrap), 0, 1); size = q[..., 3]; big = q[..., 6] == 1; e = np.where(ok, np.where(big, 4.2, 1.) * q[..., 4] * cs / (d * d + np.where(big, 7., .5) + size) * np.clip(1 - (d / 26) ** 2, 0, 1), 0); E[a:a + 200000] = e.sum(1); W[a:a + 200000] = (e * q[..., 5]).sum(1) / (e.sum(1) + 1e-9)
+            v, m = V[a:a + 200000], N[a:a + 200000]; d, i = T.query(v, k=10, distance_upper_bound=26.); ok = np.isfinite(d); i = np.where(ok, i, 0); q = B[i]; dr = (q[..., :3] - v[:, None]) / np.maximum(d, .01)[..., None]; dr = np.where(ok[..., None], dr, 0); cs = (dr * m[:, None]).sum(-1); wrap = .38 if nm in ('men', 'guards', 'leaves') else .10; cs = np.clip((cs + wrap) / (1 + wrap), 0, 1); size = q[..., 3]; big = q[..., 6] == 1; e = np.where(ok, np.where(big, 4.2, 1.) * q[..., 4] * cs / (d * d + np.where(big, 7., .5) + size) * np.clip(1 - (d / 26) ** 2, 0, 1), 0); E[a:a + 200000] = e.sum(1); W[a:a + 200000] = (e * q[..., 5]).sum(1) / (e.sum(1) + 1e-9)
+        if nm == 'tents': d, i = T.query(V); E = E * np.clip(1.10 - np.maximum(V[:, 2] - B[i, 2] + .3, 0) / 2.6, .12, 1)      # the light comes from below
         if nm == 'windows': d, i = T.query(V); W = B[i, 5] + .15; E = np.ones(len(V))
         OUT[nm + '_E'] = E.astype(np.float16); OUT[nm + '_T'] = W.astype(np.float16); print(nm, 'light', round(float(E.mean()), 4), flush=True)
     OUT['lamps'] = A

@@ -86,25 +86,26 @@ def one_hand(H, name, fing, wrist, thumb, back, elbow, col):
     f.f = smin(f.f, g.f, .010); f.rod(thumb[0] + (thumb[1] - thumb[0]) * .3, fing[0][0] - al * .025 - back * .006, .0095, .009, .016)      # web of the thumb
     V, F, N = f.mesh(); dV = np.zeros(len(V)); shade = np.ones(len(V))
     for c, d, r in seam:      # creases over the joints
-        q = V - c; t = q @ d; w = np.exp(-((q ** 2).sum(1) - t * t * .4) / (r * 1.0) ** 2); wr = np.sin(t * 2 * math.pi / .0030 + 2.2 * speck(V, 160.)); dV -= .00042 * w * np.maximum(wr, -.2); shade *= 1 - .20 * w * np.clip(wr, 0, 1) - .13 * w
+        q = V - c; t = q @ d; w = np.exp(-((q ** 2).sum(1) - t * t * .4) / (r * 1.0) ** 2); wr = np.sin(t * 2 * math.pi / .0030 + 2.2 * speck(V, 160.)); dV -= .00060 * w * np.maximum(wr, -.2); shade *= 1 - .34 * w * np.clip(wr, 0, 1) - .17 * w
     vein = ridge(V * [1, 1, 1], 34.) ** 6 * np.clip(N @ back, 0, 1) ** 2 * np.clip(1 - np.linalg.norm(V - (mid + wrist) / 2, axis=1) / .06, 0, 1); dV += .0011 * vein; dV += .00035 * (speck(V, 420.) - .5) + .0005 * (speck(V, 120.) - .5); V = V + N * dV[:, None]
     inner = np.clip(-(N @ back) * 1.4 - .1, 0, 1)[:, None] * .35; c = lin3(col) * (.86 + .28 * speck(V, 60.))[:, None] * shade[:, None]; c = c * (1 - inner) + lin3('#b98263') * inner; keep(name, V, F, c, 1.)
     NV, NF, k = [], [], 0
     for a, b, o, r in nails:      # a nail: a small curved shield, let into the back of the last bone
         d = unit(b - a); o = unit(o - d * (o @ d)); s = np.cross(d, o); u, v = np.meshgrid(np.linspace(-1, 1, 17), np.linspace(-1, 1, 21), indexing='ij'); an = u * 1.02; sq = (1 - np.abs(v) ** 3.5 * .35); p = b - d * .0012 + (np.sin(an * sq) * r * 1.02)[..., None] * s + ((np.cos(an * sq) * r * 1.02 + .0009 - .0016 * (np.maximum(np.abs(u), np.abs(v)) > .97)) - .0004 * v ** 2)[..., None] * o + (v * r * .92 * (1 - .16 * u ** 2 * (v > 0)))[..., None] * d; i = np.arange(17 * 21).reshape(17, 21) + k; NV.append(p.reshape(-1, 3)); NF.append(np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)); k += 17 * 21
-    q = np.concatenate(NV); v = np.tile(np.meshgrid(np.linspace(-1, 1, 17), np.linspace(-1, 1, 21), indexing='ij')[1].ravel(), len(nails)); w = np.clip((v - .72) / .15, 0, 1)[:, None]; uu = np.tile(np.meshgrid(np.linspace(-1, 1, 17), np.linspace(-1, 1, 21), indexing='ij')[0].ravel(), len(nails)); rim = np.clip((np.maximum(np.abs(uu), -v) - .80) / .12, 0, 1)[:, None] * (1 - w); keep(name + '_nails', q, np.concatenate(NF), (1 - .55 * rim) * lin3('#b98468') * (1 - w) + lin3('#bd9a78') * w, 1.)
+    q = np.concatenate(NV); v = np.tile(np.meshgrid(np.linspace(-1, 1, 17), np.linspace(-1, 1, 21), indexing='ij')[1].ravel(), len(nails)); w = np.clip((v - .72) / .15, 0, 1)[:, None]; uu = np.tile(np.meshgrid(np.linspace(-1, 1, 17), np.linspace(-1, 1, 21), indexing='ij')[0].ravel(), len(nails)); rim = np.clip((np.maximum(np.abs(uu), -v) - .80) / .12, 0, 1)[:, None] * (1 - w); keep(name + '_nails', q, np.concatenate(NF), (1 - .55 * rim) * lin3('#8d5b45') * (1 - w) + lin3('#a68464') * w, 1.)
 CELL = .0011
+LIFTS = ((.007, .0115, .0095, .003), (.006, .0045, .0025, .0006), (.006, .0065, .0030, .0006), (.007, .0100, .0105, .0055))      # every finger bends in its own way
 SKIN = '#8f5c3d'
 def D(z, phi, h): return from_shell(z, R(phi), shell_R(z, R(phi)) + h)
 def hands():
     global WR, WL, ER, EL_
     H = None
     # the right hand (near the eye) closes from the near side over the top, the first finger towards the lips
-    fr = [walk(z, R(p), dz, R(-60), FING[i][0], FING[i][1]) for i, (z, p, dz) in enumerate(((.100, 108, .004), (.121, 108, .006), (.141, 109, .007), (.159, 114, .008)))]
+    fr = [walk(z, R(p), dz, R(-60), FING[i][0], FING[i][1], LIFTS[i]) for i, (z, p, dz) in enumerate(((.096, 99, .013), (.120, 104, .007), (.1405, 111, .002), (.159, 122, -.006)))]
     mid = np.mean([c[0] for c in fr], 0); WR = mid + (-UP * .080 + NEAR * .004 - AX * .034); th = np.array([WR + UP * .026 - AX * .020 - NEAR * .006, D(.088, 150, .015), D(.074, 124, .0125), D(.071, 92, .0100)])
     ER = elbow(S0 * [1, -1, 1], WR, V3(-.15, -.75, -1.)); one_hand(H, 'right', fr, WR, th, NEAR, ER, SKIN)
     # the left hand lies under it from the far side: its finger ends come up in front of us
-    fl = [walk(z, R(p), dz, R(60), FING[i][0], FING[i][1]) for i, (z, p, dz) in enumerate(((.186, 238, .002), (.206, 236, .002), (.225, 236, .003), (.241, 240, .003)))]
+    fl = [walk(z, R(p), dz, R(60), FING[i][0], FING[i][1], LIFTS[3 - i]) for i, (z, p, dz) in enumerate(((.184, 246, -.006), (.206, 238, .001), (.2255, 234, .005), (.2425, 231, .011)))]
     mid = np.mean([c[0] for c in fl], 0); WL = mid + (-UP * .076 + NEAR * .016 - AX * .016); th = np.array([WL + UP * .030 - AX * .006 + NEAR * .014, D(.206, 190, .0150), D(.214, 152, .0122), D(.224, 118, .0100)])
     EL_ = elbow(S0, WL, V3(-.10, .60, -1.)); one_hand(H, 'left', fl, WL, th, -NEAR, EL_, SKIN)
 def elbow(s, w, hint, a=.292, b=.262):

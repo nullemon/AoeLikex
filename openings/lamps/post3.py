@@ -22,6 +22,7 @@ def burning(k):
     if a >= 110: g = (k - 110) / 30; o = o * (1 - g) + at(168 + a - 140) * g
     return o
 def col_fire(v): v = np.maximum(v, 0)[..., None]; return v ** 1.15 * np.array([3.9, 1.12, .12]) + v ** 2.6 * np.array([3.6, 2.1, .62])
+def col_near(v): v = np.maximum(v, 0)[..., None]; v = 1.05 * (1 - np.exp(-v / 1.05)); return v ** 1.25 * np.array([3.5, 1.02, .075]) + v ** 3.0 * np.array([1.5, 1.45, .26])      # a big flame keeps its yellow and orange
 NOISE = None
 def tile():
     global NOISE
@@ -53,7 +54,7 @@ def picture(src, f):
         i, j = int(y - .5), int(x - .5); a, b_ = y - .5 - i, x - .5 - j; q = b * min(1, z * 7) * (.8 + .2 * math.sin(9 * t + 40 * c)) * np.array([.75 + .3 * c, .85, 1.1 - .25 * c]) * .55 * S ** 1.2
         for di, dj, k_ in ((0, 0, (1 - a) * (1 - b_)), (0, 1, (1 - a) * b_), (1, 0, a * (1 - b_)), (1, 1, a * b_)): SL[i + di, j + dj] += q * k_
     sky = sky + SL * (1 - .8 * cl[..., None]) * up
-    md = V3(math.cos(R(26.5)) * math.cos(R(14.6)), math.sin(R(26.5)) * math.cos(R(14.6)), math.sin(R(14.6))); c = proj(eyeP + md * 1e4)
+    md = V3(math.cos(R(36.2)) * math.cos(R(15.4)), math.sin(R(36.2)) * math.cos(R(15.4)), math.sin(R(15.4))); c = proj(eyeP + md * 1e4)
     if c[2] > 0:
         rm = 14.5 * S / 2; X_, Y_ = (xx + .5 - c[0]) / rm, (yy + .5 - c[1]) / rm; lx, ly = math.cos(R(52)), math.sin(R(52)); al_, ac_ = X_ * lx + Y_ * ly, -X_ * ly + Y_ * lx; rr_ = np.hypot(X_, Y_); edge_ = .9 / rm; inside = np.clip((1 - rr_) / edge_ + .5, 0, 1); term = np.sqrt(np.clip(1 - ac_ ** 2, 0, 1)) * .74; cres = inside * np.clip((al_ - term) / edge_ / 1.4 + .5, 0, 1); veil = (1 - .55 * cl); mo = (cres * 1.5 + inside * .004) * veil + .040 * np.exp(-rr_ / 2.6) + .016 * np.exp(-rr_ / 9.) * (.6 + .9 * cl); sky = sky + mo[..., None] * np.array([.98, .95, .86]) * up
     # the flames of the lamps
@@ -77,13 +78,13 @@ def picture(src, f):
             for c in ctr:
                 x0, x1, y0, y1 = max(int(c[0] - W_ * s / 2) - 1, 0), min(int(c[0] + W_ * s / 2) + 2, w), max(int(c[1] - H_ * s) - 1, 0), min(int(c[1] + 3), h)
                 if x1 <= x0 or y1 <= y0: continue
-                im = gaussian_filter(img, max(0, .42 / s)); v = map_coordinates(im, [(yy[y0:y1, x0:x1] - c[1]) / s + H_ - 1, (xx[y0:y1, x0:x1] - c[0]) / s + W_ / 2], order=1, cval=0); tgt[y0:y1, x0:x1] += (col_fire(v * flick) / 3).astype(F32)
+                im = gaussian_filter(img, max(0, .42 / s)); v = map_coordinates(im, [(yy[y0:y1, x0:x1] - c[1]) / s + H_ - 1, (xx[y0:y1, x0:x1] - c[0]) / s + W_ / 2], order=1, cval=0); tgt[y0:y1, x0:x1] += ((lambda k_, v_: k_ * col_near(v_) + (1 - k_) * col_fire(v_))(sm(20 * S, 105 * S, px), v * flick) / 3).astype(F32)
             key = round(r * 2) / 2; soft.setdefault(key, np.zeros((h, w, 3), F32)); soft[key] += tgt
     for r, L in soft.items(): G += disk(L, r)
     # the watchman's own fire
     P = np.zeros((h, w, 3), F32); zc = proj(HERO + V3(0, 0, .02))[2]; cut = sm(-.05, .05, D - zc) if dist < 4 else (D > zc - .6)
     for j, m in enumerate((B[0], B[1], B[2])):
-        c = proj(HERO + V3(0, 0, .015), m); s = VOX * fp / c[2]; im = fire_at((t + (j * .21) / FPS_) * 72) / 9. * min(1, t * 24 / 2.5) * (1 - .58 * math.exp(-((t - .18) / .14) ** 2)); im = im.T[::-1]; im = gaussian_filter(im, max(.5, .42 / s)); H_, W_ = im.shape; v = map_coordinates(im, [(yy - c[1]) / s + H_ - 1, (xx - c[0]) / s + W_ / 2], order=3 if s > 1.5 else 1, cval=0); P += (col_fire(v * 1.12) / 3).astype(F32)
+        c = proj(HERO + V3(0, 0, .015), m); s = VOX * fp / c[2]; im = fire_at((t + (j * .21) / FPS_) * 72) / 9. * e5(t, -.10, .30); im = im.T[::-1]; im = gaussian_filter(im, max(.5, .42 / s)); H_, W_ = im.shape; v = map_coordinates(im, [(yy - c[1]) / s + H_ - 1, (xx - c[0]) / s + W_ / 2], order=3 if s > 1.5 else 1, cval=0); P += (col_near(v * 1.15) / 3).astype(F32)
     r = fp * (LENS / (2.6 + 3 * (dist - 1)) / 1000) * abs(zc - max(.75, dist - .1)) / (zc * max(.75, dist - .1)) / 2; P = disk(P * cut[..., None], r)
     # sparks from its bowl
     g = np.random.RandomState(4); X = np.zeros((h, w, 3), F32)
