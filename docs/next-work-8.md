@@ -31,7 +31,7 @@ Mark a line `[x]` when it is in, and write the commit beside it.
 - [x] (rules; waits for the pictures) **B1 Javelin thrower**: cheap, food and wood, no gold; strong against archers, weak against everybody else.
 - [x] (rules; waits for the pictures) **B2 Battering ram** under a roof of hides: arrows hardly hurt it, men on foot do.
 - [x] **B3 Shortest distance**: stone throwers and cannon cannot hit what stands close to them. The computer must know it too. (three steps, in open matches; test `near.mjs`)
-- [ ] **B4 Higher ground**: from a hill an arrow hits a quarter harder, uphill a quarter weaker. Only where the picture shows the height.
+- [x] **B4 Higher ground**: from a hill an arrow hits a quarter harder, uphill a quarter weaker. Only where the picture shows the height. (`js/highground.js`, test `highground.mjs`; only at the foot of the big hills of Mewar, Narmada, Odisha and Tungabhadra, the only places where men stand beside a hill that is plainly painted. If D paints walkable slopes, `slopes()` there is the one place to widen)
 - [x] **B5 Cancelling an unfinished building** gives back the part that is not built yet. (test `giveup.mjs`)
 
 ### C. The screen

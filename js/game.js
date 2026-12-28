@@ -3,7 +3,7 @@ import { SABHA, UNITS, BUILDINGS, NODES, GATHER_RATE, CARRY_MAX, START_RES, POP_
 import * as healing from './healing.js';
 import * as trade from './trade.js';
 import { IMPROVEMENTS, costNow, has, offers, learn, fieldFood, pace, load, force, health, range, beam, quench } from './improve.js';
-import { swift } from './missions/village_life.js'; import { again } from './again.js';
+import { edge, shoots } from './highground.js'; import { swift } from './missions/village_life.js'; import { again } from './again.js';
 import { sight, plate, breach, stride, reload, drill, raise, reap, sturdy, slits, mending, studied, dropAll } from './vidya.js';
 import { realmsOf, mayTrain, barred } from './kingdoms.js';
 import { ride } from './scout.js';
@@ -1484,7 +1484,7 @@ export class Game {
     if (!(def.atk > 0)) return; // no weapon, no blow: a missing atk is nothing, and nothing is never rounded up to one
     if (t.kind === 'beast') { this.herds.hit(t, def, src); return; }
     if (t.housed || t.swim || t.climb) return; // nobody is struck down from a rope
-    const cls = t.kind === 'building' ? 'building' : t.def.cls;
+    const cls = t.kind === 'building' ? 'building' : t.def.cls; if (!this.mission && src && src.x !== undefined && shoots(def)) scale *= edge(this.map, src, t); // from a slope down, or up at one
     const mult = ((def.bonus && def.bonus[cls]) || (!this.mission && def.open && def.open[cls]) || 1) * (t.def.frail && def.projectile ? t.def.frail : 1) * (t.def.sheds && def.projectile && def.projectile !== 'ball' ? t.def.sheds : t.def.hewn && (def.cls === 'inf' || def.cls === 'villager') ? t.def.hewn : t.def.hewn && def.cls === 'cav' ? 0.6 : 1);
     const more = t.kind === 'unit' ? plate(this.players[t.owner], t.def) : 0; // js/vidya.js
     const axes = this.mission && t.base && t.kind === 'building' && (this.task?.foe?.hall === t.id || this.task?.village?.free?.camps?.some((c) => c.hall === t.id)) && src && src.kind === 'unit' && !def.projectile ? AXES : 0; // the main house of an enemy camp: many battles have no elephants and no engines, and there the men break it with axes and fire
