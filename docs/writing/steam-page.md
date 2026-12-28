@@ -22,7 +22,7 @@ Before and after each battle there is a drawn story with a narrator. It tells wh
 Your town grows from bamboo and mud, to brick and timber, to pale stone, to red sandstone and domes. Every building changes with it.
 
 [h2]A land that lives[/h2]
-Rain comes over the hills, the earth turns dark, and puddles stand in the hollows. Lanterns light in the houses. Moss grows on old roofs. Paths appear where people walk. Houses that burn leave ruins, and villagers can build them again.
+Rain comes over the hills, the earth turns dark, and puddles stand in the hollows. Lanterns light up in the houses. When the rain is over, everything dries again. Moss grows on old roofs. Tall grass parts for riders and elephants and lies flat behind them. Houses that burn leave ruins, and villagers can build them again.
 
 [h2]Single Player matches[/h2]
 [list]
