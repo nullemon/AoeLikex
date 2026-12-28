@@ -20,6 +20,7 @@ STRAW, CLAY, PLANK = ('#b48a5c', '#a07850', '#8f7058', '#bf9764', '#85695a'), ('
 
 
 def more(mats):
+    global THATCH, TILE; THATCH, TILE = len(mats), len(mats) + 1          # the list may grow
     n = Mat('straw6'); c, g = n.col('c'), n.attr('g'); q = n.v('MULTIPLY', g, (1.6, 34., 34.)); a, b, p = n.noise(q, 1., 4, .7), n.noise(g, .55, 5, .65), n.noise(g, 3.1, 4); base = n.v('SCALE', c, n.f('MULTIPLY', n.map(a, .28, .72, .45, 1.40), n.map(b, .3, .7, .66, 1.18))); base = n.mix(n.map(p, .56, .74, 0., .45), base, '#5c4a3a'); n.set(Base_Color=base, Roughness=.93, Specular_IOR_Level=.2, Normal=n.bump(n.f('ADD', a, n.f('MULTIPLY', p, .7)), .045)); straw = n.m
     n = Mat('burnt6'); c, g = n.col('c'), n.attr('g'); a, b = n.noise(g, 1.1, 5, .65), n.noise(g, 18., 4, .65); base = n.v('SCALE', c, n.f('MULTIPLY', n.map(a, .3, .7, .74, 1.16), n.map(b, .3, .7, .82, 1.14))); base = n.mix(n.map(n.noise(g, 2.3, 5, .7), .60, .74, 0., .5), base, '#4b4a30'); n.set(Base_Color=base, Roughness=.9, Specular_IOR_Level=.25, Normal=n.bump(b, .006)); return list(mats) + [straw, n.m]
 
