@@ -52,6 +52,12 @@ Very good: the frame with peacocks and lotus, the ring on the leaves, the light 
 7. Ground: finer ruts, some straw, leaves, puddle of dew; foot of the wall with grass and moss.
 8. The golden elephant comes as `emblem.npz`; the owner first chooses between three designs. Go on without it.
 
+**Second stills of the gate (14:00 UTC): far better, wall, frame, elephants and colours stay like this.** Still to mend while joining:
+- The sun rises behind the gate, so no sunlight can fall on the front of the wall: the warm patch left of picture 1 and the lit left wall of picture 2 are wrong. Take instead the warm light of a fire bowl or torches beside the gate (soft, no flicker), and cool sky light; the gold of picture 2 comes out through the gap only: on the insides of the frame, the ground, the haze.
+- The cloth of the elephants on the leaves looks like lines of writing: lozenges or flowers instead.
+- The leaves lose their dark in the haze of picture 2: half as much haze in front of them, so that the golden elephant will shine.
+- Ragged light under the leaves of picture 2: straight lower edge just above the threshold. Dark crack in the ground of picture 1: away.
+
 ## Notes on the first stills of the palace (6_palace, 6_palace_far), 14:00 UTC, for "Teaser shots recording for AoeLikex"
 The sun arch with its mirror in the water is the picture of this film: keep the design, the outline and the view over the roofs. To mend, most important first:
 1. **The hole behind the lattice is burnt out white and has jagged, stepped edges at the sides.** Show the round sun itself behind the great lotus with a glow from deep orange to gold; the rear ribs must close cleanly, all the way through, as clean curves.
