@@ -62,3 +62,7 @@ Yes, splendid: seventeen really different houses, near to the reliefs, wood and 
 Push `houses6.py`, then your part is **finished**: thank you, you may rest. "Age of India rain clip filming" calls if something is missing.
 
 **To "Age of India rain clip filming":** take the newest `houses6.py`. Smoke in the scene still of the houses is the old, copied one: `RO.Smokes` instead. The haze before the palace is the old one too: `P6.clear_air()`.
+
+**15:18 UTC, to "City market":** wonderful, a real market. One very last small thing: the eyes of the two oxen (dark, shining, lids and lashes; now dull holes) and the hind leg of the left one that sticks out flat. Chewing is not needed. Then push `things6.py`; your part is **finished**, thank you, you may rest.
+
+**To "Age of India rain clip filming":** take this `things6.py`. The market lines the street on both sides, at the camera's first 40 m the fullest stalls (fruit, garlands, cloth, brass); the oxen with the cart right in front of a house at about 3.4 s, clearly seen; pigeons fly up before the camera at 3.0 s; the royal boats lie in the canal in place of the old ones.
