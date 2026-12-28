@@ -12,7 +12,7 @@ The work was stopped early because the limit was nearly used up. Look at the tic
 | 5 Map builder | done; no match was started from the builder in a browser | `mapmaker.mjs`, `mapcolours.cjs` |
 | 6 Page of all things | done | `js/almanac.js`, `docs/writing/ALMANAC.md`, pictures `docs/writing/played/almanac-1.jpg`, `-2.jpg` |
 | 7 Clear colours | done | `js/eyes.js`, `eyes.mjs` |
-| 8 Old test reports | done (what is left is named there) | `docs/writing/OPEN-POINTS.md` |
+| 8 Old test reports | mostly done; eleven lines not checked, three still wrong | `docs/writing/OPEN-POINTS.md` |
 | 9 Played by hand | NOT begun | report is to be `docs/writing/PLAY-V93.md` |
 | 10 The third hour | NOT begun | |
 | 11 Broken on purpose | begun | `docs/writing/BROKEN-V93.md`, `broken.mjs` |
@@ -33,7 +33,7 @@ The work was stopped early because the limit was nearly used up. Look at the tic
 
 ## Next, in this order
 1. Run every test, a few at a time (four at once is enough for four cores).
-2. Finish 11 and 12 from their reports, then 2.
+2. Finish 8, 11 and 12 from their reports, then 2.
 3. Then 9 and 10.
 
 ## Work that is saved but NOT in the game
