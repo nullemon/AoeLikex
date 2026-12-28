@@ -181,7 +181,7 @@ function fall(g, S, C) {
 export const goals = (g) => {
   const S = g.task.village.free, all = [S.all ? `Break the main house of every camp: ${S.fell} of ${S.all}` : `Drive off all of the enemy: ${fighters(g).length} left`];
   if (S.second) all.push(`Their ${NTH[S.army + 1]} army comes in ${clock(S.second - g.time)}`);
-  for (const C of S.camps) if (!C.fell) { const b = g.byId.get(C.hall); all.push(`${big(C.name)}: main house ${Math.ceil(b.hp / b.maxHp * 100)}%, ${g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && e.type !== 'villager').length} men`); }
+  for (const C of S.camps) if (!C.fell) { const b = g.byId.get(C.hall); if (b) all.push(`${big(C.name)}: main house ${Math.ceil(b.hp / b.maxHp * 100)}%, ${g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && e.type !== 'villager').length} men`); }
   all.push('Lost only when ' + (names(g).length ? `${join(names(g))} is badly wounded, or when ` : '') + 'the main house falls and nobody is left'); return all;
 };
 export const dangers = (g) => lords(g).map((l) => alive(l.name, here(g, l))).filter(Boolean);
