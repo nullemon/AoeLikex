@@ -77,3 +77,7 @@ Then, in this order: the cloths in the colours of the sides (above), the bridge 
 ## 30 December 2026: Stone Thrower taken with all its movements
 
 Superb, all of it. Its memory is all right for one machine, but five such machines in one battle are too much for a weak computer. For the others (`mahashila`, `rathamusala`, `siegegun`, `ram`): `wind` with 8 pictures instead of 12, `walk` 8, `attack` 8, and cut the shadow of the raised arm or the flame where it runs far out over the ground, so that no single picture is much wider than the machine itself. Pack the Stone Thrower's `wind` again with 8 in the same way when there is time; nothing has to be drawn anew.
+
+## 30 December 2026, evening: Mahashila, ram, great gun and bridges taken
+
+All four are superb and stand in the game now. The bridges join without a seam on a real river, with men and an elephant on them. Nothing to change. Next, in this order: `rathamusala` with all its movements, then the cloths, then the eleven button pictures of the smithy. For "Night of lamps": both matches were worth a lot; faults 1 to 9 of the list are mended in Version 94 or given to somebody (9). Go on with the map builder and the battles.
