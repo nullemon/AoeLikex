@@ -41,7 +41,8 @@ let win = null, sure = false, asked = 0;
 const remembered = () => { try { return JSON.parse(fs.readFileSync(NOTE, 'utf8')); } catch (e) { return {}; } };
 const remember = () => { if (win) try { fs.writeFileSync(NOTE, JSON.stringify({ full: win.isFullScreen(), box: win.getNormalBounds() })); } catch (e) { /* then it begins as the first time */ } };
 const turn = () => { if (win) win.setFullScreen(!win.isFullScreen()); };
-const quit = () => { sure = true; remember(); session.defaultSession.flushStorageData(); app.quit(); };
+const keep = () => { session.defaultSession.flushStorageData(); }; // saved games go to the disk now: left alone, the browser inside puts it off for a minute and more, and a power cut would take the last save with it
+const quit = () => { sure = true; remember(); keep(); app.quit(); };
 
 function open() {
   const was = remembered(), box = was.box && was.box.width >= 1024 && was.box.height >= 576 ? { width: was.box.width, height: was.box.height } : { width: 1280, height: 720 };
@@ -56,7 +57,7 @@ function open() {
     if (sure) return; e.preventDefault(); const mine = ++asked; win.webContents.send('ask');
     setTimeout(() => { if (asked === mine && !sure) quit(); }, 2500);
   });
-  win.on('query-session-end', () => { sure = true; }); win.on('session-end', () => { sure = true; }); // Windows is shut down: do not hold it up
+  win.on('query-session-end', () => { sure = true; keep(); }); win.on('session-end', () => { sure = true; keep(); }); // Windows is shut down: do not hold it up
   win.on('closed', () => { win = null; });
   const web = win.webContents;
   web.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -76,6 +77,6 @@ else {
     s.setSpellCheckerLanguages([]); s.setSpellCheckerEnabled(false); // or it fetches a dictionary from the internet at the first start
     s.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*', 'ftp://*/*', 'file:///*'] }, (d, done) => done({ cancel: true })); // nothing goes out
     s.setPermissionRequestHandler((w, what, done) => done(false)); s.setPermissionCheckHandler(() => false); s.on('will-download', (e) => e.preventDefault());
-    open();
+    open(); setInterval(keep, 10000);
   });
 }
