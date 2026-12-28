@@ -1,6 +1,6 @@
 """The stone thrower: a towering frame of teak, a bound arm with a carved tip, a box of planks and iron full of stones, a wall of planks before it, five men. Ahead is +X."""
 from siege import *
-SETS = [('idle', 1), ('walk', 8), ('attack', 10), ('wind', 12)]; TIMES = {'attack': .8, 'wind': 5.2}
+SETS = [('idle', 1), ('walk', 8), ('attack', 10), ('wind', 8)]; TIMES = {'attack': .8, 'wind': 5.2}
 PIV, LONG, SHORT = 2.16, 2.16, .90; REST = 219
 SHOT = [219, 207, 172, 128, 92, 64, 56, 66, 74, 70]; SWAY = [0, 6, 16, 14, -4, -18, -10, 8, 5, -2]      # the arm, and how the box swings
 WIND = [70, 82, 95, 108, 121, 134, 147, 160, 173, 187, 203, 219]
@@ -68,6 +68,7 @@ class Unit(Machine):
         for x, y, z in ((.12, -1.86, .16), (.50, -1.82, .16), (.32, -2.14, .16), (.31, -1.93, .43)): boulder(self.pile, (x, y, z), .185, int(x * 50))
 
     def pose(self, anim, i, n, d):
+        if anim == 'wind': i = (0, 2, 3, 5, 6, 8, 9, 11)[i]      # eight of the twelve steps, to spare the memory
         self.root.matrix_basis = Matrix.Rotation(R(-45 * d), 4, 'Z'); at_, wd, wk = anim == 'attack', anim == 'wind', anim == 'walk'
         a = SHOT[i] if at_ else WIND[i] if wd else REST; sw = SWAY[i] if at_ else 0; r = V((math.cos(R(a)), 0, math.sin(R(a)))); self.arm.rotation_euler = (0, -R(a), 0); pv = V((0, 0, PIV)); self.box.location = pv - r * SHORT; self.box.rotation_euler = (0, R(sw), 0)
         g = self.G; jolt = {3: .03, 4: .045, 5: .02}.get(i, 0) if at_ else 0; self.car.location = (jolt, 0, 0); turn = -30 * i if wd else 0; self.winch.rotation_euler = (0, R(turn), 0)
