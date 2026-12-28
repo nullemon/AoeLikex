@@ -87,7 +87,7 @@ export const haldighati_amber = {
     }
     const f = FURY[g.difficulty] || 1, k = T.turn ? -1 : step(T);
     for (const u of riders) if (u.type !== 'elephant') { const home = k > 0 && u.y - O > ROUGH; /* below the plain they know every hole */ wear(u, like(u.type, `${g.difficulty}/${k}${home ? '/home' : ''}`, (d) => ({ atk: Math.round((home ? HOMELY : 1) * d.atk * (k < 0 ? (T.stand ? LAST[g.difficulty][0] : 0.78) : 1 + 0.1 * k * f)), armor: (d.armor || 0) + (k > 2 ? 1 : 0), speed: d.speed * (k > 2 ? 1.12 : k > 0 ? 1 : 0.9), ...(u.type === 'pratap' ? { flees: 0.3 } : {}) }))); }
-    for (const u of mine(g, 0, 'mansingh')) wear(u, like('mansingh', 'amber', () => ({ flees: 0.02, desc: 'Rajput prince and the Padshah’s general, 25 years old. If he is carried from the field, the army breaks.' })));
+    for (const u of mine(g, 0, 'mansingh')) wear(u, like('mansingh', 'amber', () => ({ flees: 0.02, desc: 'Rajput prince and the Padshah’s general, 25 years old. Badly wounded, he is carried home and comes back while the camp or the Royal Hall stands.' })));
 
     // whoever is badly hurt while the charge is fresh runs for the river, as the wings did. Only drums that are believed bring him back
     if (T.go && !T.turn && !T.won) for (const u of own) if (!u.def.hero && u.hp < u.maxHp * 0.35 && !(T.beat && T.breath < TIRED)) { u.fled = u.ran = true; u.order = null; if (!T.runs) { T.runs = 1; say(g, 'Our wounded are running for the river. The drums could call them back, but only when the charge is tired.', true); } }

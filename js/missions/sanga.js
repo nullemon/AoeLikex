@@ -272,7 +272,7 @@ export const gagron = {
     const own = soldiers(g, 0), foes = soldiers(g, 1), M = foes.find((u) => u.lord), done = (end, over) => { T.end = end; g.over = over; };
     if (!M) return done('dead', 'defeat'); if (!S) return done('king', 'defeat');
     if (T.s !== 'alone' && !g.active.some((b) => b.kind === 'building' && b.owner === 0 && !b.dead && !b.fled && b.def.trains) && T.fell === g.stats[1].lost) { // the village is gone and nobody strikes back: he would only be hunted round and round
-      T.none = (T.none || 0) + dt; if (T.none > (own.length < 2 ? 30 : 150) && !T.nobody) { T.nobody = T.none; say(g, own.length < 2 ? 'Maharana Sanga has no soldiers left.' : 'The village has fallen, and nobody strikes back. Attack them, or the day is lost!', true); } if (T.nobody && T.none > T.nobody + 90) return done('men', 'defeat');
+      T.none = (T.none || 0) + dt; if (T.none > (own.length < 2 ? 30 : 150) && !T.nobody) { T.nobody = T.none; say(g, own.length < 2 ? 'Maharana Sanga has no soldiers left.' : 'The village has fallen, and nobody strikes back. Attack them, or Sultan Mahmud keeps the field!', true); } if (T.nobody && T.none > T.nobody + 90) return done('men', 'defeat');
     } else { T.none = T.nobody = 0; T.fell = g.stats[1].lost; }
     // the leaders alone, with no soldier for three minutes: the day is over, also when there is still a village nobody trains in
     if (T.s !== 'rest' && T.s !== 'alone' && own.every((u) => u.def.hero)) { if (!T.lone) say(g, 'Maharana Sanga has no soldiers left.', true); T.lone = (T.lone || 0) + dt; if (T.lone > 180) return done('alone', 'defeat'); } else T.lone = 0;

@@ -108,7 +108,7 @@ const OPEN = {
 export const causes = (id) => Object.keys(id ? TIPS[id] || {} : OPEN);
 const big = (s) => s[0].toUpperCase() + s.slice(1);
 export function nextTime(g) { // without the words "Next time:"
-  if (g.over !== 'defeat') return ''; if (free(g) || g.task?.end === 'nobody') return big(advice(g));
+  if (g.over !== 'defeat') return ''; if (free(g) || g.task?.end === 'nobody' || (g.task?.village && !(g.mission?.village?.final || []).includes(g.task.end))) return big(advice(g));
   const own = g.mission && TIPS[g.mission.id], tip = g.mission ? own && (own[g.task.end] || Object.values(own)[0]) : OPEN[g.wonderWon ? 'wonder' : g.time < 720 ? 'early' : 'late'];
   return tip ? big(typeof tip === 'function' ? tip(g) : tip) : '';
 }
