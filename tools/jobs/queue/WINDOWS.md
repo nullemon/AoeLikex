@@ -1,0 +1,19 @@
+# For the other cloud account (branch `claude/vigilant-bell-0fwbxz`): Age of India as a Windows program, then a play test
+Repository nullemon/AoeLikex. First bring your branch to the newest state of `claude/wizardly-curie-rkbddg` (merge it, no force-push). Read `HANDOFF.md`. **Push only to your own branch. No narrator work, no work on the opening films, no change to approved looks, no pull request.** The main thread takes over what is good.
+
+## Job 1: the program for Steam (Windows, 64 bit)
+Today the game is started by `play.bat` in a browser. Steam needs a real program: double click, full screen, playing.
+1. Folder `tools/desktop/`: Electron (from npm, a fixed current version), `main.js`, `package.json`, `build.mjs`. The game's files are served inside the program by a protocol of its own (standard, secure, `fetch` and media ranges work); nothing goes out to the internet, no server port, no telemetry, no automatic updates.
+2. Window: full screen at start, F11 and Alt+Enter change it, remembers the choice; black until the first picture (no white flash); no menu bar; own icon (`icon.ico` made from the present game icon: the sign may change later, so one script builds it from one picture); title "Age of India"; only one copy running at a time; the browser's keys (Ctrl+R, Ctrl+W, zoom, F5, back) do nothing; sound may start at once.
+3. The game itself: a "Quit" entry in the main menu **only inside the program**, in the look of the other plain buttons there (no new design), asks first when a battle is running; losing the window's focus pauses if the game has that already, otherwise leave it.
+4. Saves, volumes and settings: kept in the user's folder, survive an update of the program; test: save, close, new version number, open, load.
+5. Speed: uses the strong graphics card, hardware drawing on; measure the frames per second against the browser on the same battle; no slowdown when a second screen is there.
+6. `node tools/desktop/build.mjs` makes `dist/AgeOfIndia-win/` with `AgeOfIndia.exe`; only files the game needs go in (list of what stays out: tools, docs, art sources, raw recordings), no source maps or developer tools; write the size. `dist/` is in `.gitignore`: **nothing over 50 MB goes into the repo.** Licence texts of Electron and Chromium lie beside the program.
+7. A Linux build of the same is started here without a screen (xvfb) and tested with Playwright: start, main menu, one battle for three minutes, save, quit, start again, load. Say plainly what could not be tested here (Windows itself): the owner's laptop does that; write for it `tools/desktop/TEST-ON-WINDOWS.md`, ten short steps in simple words.
+8. `tools/desktop/STEAM.md`: what the owner does in Steamworks to upload it (depot, launch option, SteamPipe with the graphical uploader), simple words, checked against Valve's own pages as far as they can be reached, links beside each step; no accounts, passwords or keys anywhere in the repo.
+
+## Job 2: play the present version (88) as somebody who has never seen it
+Your alpha report of 27 December led to many repairs. Play again with mouse and keyboard only: the tutorial or first start, one open battle to its end on Standard, and three campaigns not played last time. Look for: things that look odd or copied, texts that do not fit, moments with nothing to do, unclear goals, sudden loss (we lose only when the main house is destroyed **and** the king is down, unless a battle says otherwise), sound too loud or missing, anything slow. For each fault: battle, time, picture, how to see it again, how bad, best mend. Report in `docs/alpha2.md`, worst first. Small clear faults: mend them, each its own commit.
+
+## How
+Work through job 1 first, push after every finished point. Be critical, test everything yourself, and state openly what is not tested. At the end a short list for the owner in simple words.
