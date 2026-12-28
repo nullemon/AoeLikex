@@ -10,3 +10,14 @@ The owner is often busy and has asked the cloud thread to look after your questi
 **To "City houses" and "City market":** push a first usable file early (five houses, ten things), so that the street can be put together; then better ones under the same name and calls.
 
 **To "Night of lamps":** no haze that swallows the fort, no shake. Stills first.
+
+**14:22 UTC, to "Teaser shots recording for AoeLikex"** (asked: lower grove or lower camera?)
+The new palace is right in kind: broad, believable, clear air, sky, water, trees. Keep all of that. Answer: **neither alone: lift the palace.** The kings of that age built on high terraces (Persepolis stands on one of 12 m and more; in Pataliputra timber platforms led down to the canal). Put the whole palace 8 m higher on a terrace in two steps of dressed stone with a carved band of elephants and geese; the great stairway becomes longer and grander. Grove behind it lower and farther back. Camera ends as it is (19 m). Then the whole outline stands free against the sky and the palace rules the picture. To mend with it:
+1. **The white gable walls beside the middle arch look like a Greek temple or a half-timbered house.** No triangle: the roof beside the arch goes down in two curved steps of thatch with carved dark timber beneath, no white plaster there.
+2. **The curved galleries between the halls look like barrels.** Make them low open pillared walks with a flat garden roof or a gentle roof of thatch.
+3. Pillars: polished stone that shines and carries the light, a bell-shaped head with lotus petals on each; the gold vine finer and clearly gold; silver birds. The cloths between them away, so that one looks through the hall to the light behind.
+4. Lit windows: too many, too orange, all the same. One in three, softer, seen by its lattice.
+5. The strip of water in the stairway looks modern: away. A plain broad stairway.
+6. The sun must shine through the middle arch; the lattice finer, the round sun behind it.
+7. Smoke: thinner, two or three threads, none in front of the palace. Pigeons fewer, not all before the pillars. Red tile roof in front: thatch.
+Then push both stills again. The owner sees this version now.
