@@ -9,6 +9,13 @@ elephant yard, siege yard, market with moving prices, Vidyapitha with 21 studies
 People go inside buildings, archers inside add arrows, the bell of the hall, meeting points, rows of training, repair, buildings damaged by degrees, ruins. Formations, guard, patrol, stand or follow, attack on the way,
 groups 1 to 9, idle villagers, letters on the buttons, alarms with a place to jump to, fog, small map, map builder, statistics at the end, three levels, own soldiers for many kingdoms.
 
+## Who does what
+- **Laptop** (its graphics card draws much faster): all DRAWING of parts A and B except the fort. "City market" draws the buildings: smithy, house of healing, rest house, bamboo fence with gate. "City houses" draws the people and carts: javelin thrower, Vaidya, battering ram, caravan cart with its oxen. It begins when the film of the city gate is finished, so that two jobs never share the card.
+- **Second account:** the RULES of parts A and B, the computer opponent, the tests, and the whole of part C. It draws nothing. Until a picture is there it works with the picture of a like thing (smithy: siege yard; javelin thrower: spearman) and never lets such a stand-in go online.
+- **First account:** the fort, part D, putting everything together, and every release.
+
+Where the laptop puts its pictures: branch `claude/laptop-reports`, folder `new/<name>/`, named as the files in `assets/sprites` (every age, states, wet, evening light, button picture), with `NOTES.md`: size, place of the feet, entries for the json files. First ONE picture, `new/<name>/look.jpg`: the new thing beside three old ones at the size of the game. The first account looks at it and answers in `docs/answers-new.md`; the states are drawn only after its yes.
+
 ## What is missing, in the order of its worth
 Mark a line `[x]` when it is in, and write the commit beside it.
 
@@ -26,7 +33,6 @@ Mark a line `[x]` when it is in, and write the commit beside it.
 - [ ] **B3 Shortest distance**: stone throwers and cannon cannot hit what stands close to them. The computer must know it too.
 - [ ] **B4 Higher ground**: from a hill an arrow hits a quarter harder, uphill a quarter weaker. Only where the picture shows the height.
 - [ ] **B5 Cancelling an unfinished building** gives back the part that is not built yet.
-- [ ] **B6 Fourth level "Very hard"**. The page says openly that the computer then gathers faster.
 
 ### C. The screen
 - [ ] **C1 Row of everything in training or study**, small pictures at the left edge; a click goes there. It can be hidden like the goals.
