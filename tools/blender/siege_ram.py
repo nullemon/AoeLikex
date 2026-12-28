@@ -1,6 +1,6 @@
 """The battering ram: under a bowed roof of thick planks and rows of clayed bamboo mats swings a trunk bound with iron; its head is an elephant's brow cast in iron and bronze. Four men push it and swing it; no animals, no skins. Ahead is +X."""
 from siege import *
-SETS = [('idle', 1), ('walk', 8), ('attack', 10)]; TIMES = {'attack': 1.6}
+SETS = [('idle', 1), ('walk', 8), ('attack', 8)]; TIMES = {'attack': 1.28}
 OUT = .30; SWING = (-.22, -.56, .40, .62, .46, .14, -.14, -.22, -.20, -.22)      # hauled back, let go; the blow falls at the third picture (0.32 s), as the game counts it
 AX, EAVE, TOP, HANG, WIDE = .40, 1.10, 1.92, .92, .74
 CLAY, CANE = hue('#6e5542'), hue('#a98a55')

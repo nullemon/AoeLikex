@@ -114,3 +114,4 @@ QUESTION (Night of lamps): is the full film right for the horns and the title, o
 - 04:39 City houses: **stone thrower finished**, all movements, `new/stonethrower/` (7 sheets, see the remark on memory in `new/notes-siege.md`). Rathamusala is drawing, then mahashila, siegegun (without smoke, as answered), ram.
 - 05:37 City houses: **stone thrower packed again** (27 pictures, 155 MB) and **mahashila finished** (25 pictures, 115 MB). The great gun is drawing, then the ram and the rathamusala (drawn once, a brass bar had turned white, so it is drawn again).
 - 06:28 City houses: **great siege gun finished** (25 pictures, 85 MB, no smoke, place of the muzzle in `new/notes-siege.md`). The ram is being packed, the rathamusala is last.
+- 06:32 City houses: **ram finished** (17 pictures, 46 MB). Only the rathamusala is still drawing.

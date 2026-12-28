@@ -9,7 +9,7 @@ Known: foot soldiers with javelins in place of bows (Arrian, Indica 16: https://
 **vaidya**, same file. Known by: white coat to the knee with a leaf green border, big bag with green herbs, bowl in his hand, grey beard. Shown: standing, walking, kneeling to give medicine. No weapon, no staff, no beads, no sign: a doctor.
 Known: medical care and planted healing herbs in Ashoka's second rock edict (https://en.wikipedia.org/wiki/Major_Rock_Edict). Ours: all he wears. Faxian's report of the hospitals is not checked yet.
 
-**ram**, `tools/blender/newcarts.py`. Known by: a bowed roof of thick planks under rows of bamboo mats smeared with wet clay, a trunk with an iron head swinging on ropes, four men, no animals and no skins. The machine is a tenth smaller than in the first picture, the men are as tall as all others. Shown: standing, pushed, trunk drawn back, the blow.
+**ram**: drawn anew and larger with the other siege weapons, `tools/blender/siege_ram.py`; see `new/notes-siege.md`.
 Known only in general: rams were used at sieges in India (https://en.wikipedia.org/wiki/Siege_engine tells of rams and of elephants used as such). I found no picture or description of a covered Indian one: the form is ours.
 
 **caravan**, same file. Known by: hood of cane matting, bales, rolls of cloth, jars. Shown: standing, walking, the cart left on its prop, the two oxen running off unhitched. The oxen are those of our other carts.
