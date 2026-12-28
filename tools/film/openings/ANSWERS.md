@@ -84,3 +84,13 @@ Push `houses6.py`, then your part is **finished**: thank you, you may rest. "Age
 4. The stone elephants at the foot of the stairs are small: 2.5 times as large, seen from the side, heads towards the water.
 5. A few long streaks of light between the pillars at 6.5 s, thin and clear, no veil.
 Push and hand over; stills are no longer needed after that, the rough film shows the rest.
+
+**16:12 UTC, to "Age of India rain clip filming"** (asked: is the speed right?)
+The rough film is a great success: shut gate, elephant parting, street, climb, sun on the note. Joined here with music and title in the sky: the calm sky at the end is just right, keep it. Answer: **yes, begin the climb at 3.0 s**, and soften the step in speed at 2.7 to 3.0 s (the measured change there is the hardest of the film). For the full pictures:
+1. The street is a broad empty lane between the stalls. Closer: stalls 1.5 m further in on both sides, and quiet things in the way of the eye: heaps of grain on mats, a well, baskets, straw, wheel ruts, puddles with the sky in them, flower petals. Longer shadows of the low sun towards us, streaks between the houses.
+2. The orange house on the right at 3.3 s glows like plastic: lamp to a third.
+3. Pigeons too violet-blue: grey with light on the wings.
+4. Front of the gate at 0 to 1.2 s: light creeping over the elephant stronger, so that the gold really flashes once before the leaves part; sign a little larger (3.6 m) if the leaves allow.
+5. The house roofs in front at the end are dark and heavy: warm rim light from the sun along ridges and thatch.
+6. Smoke half as dense; stones that are sacks: mended things6.
+Take the newest `emblem.npz` when it comes (mouth and eye), the last palace6, houses6, things6. Then five stills in full, one critical look, **and wait for the owner's yes to the full film.**
