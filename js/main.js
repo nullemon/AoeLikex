@@ -39,7 +39,7 @@ import { pausePanel, front } from './pause.js';
 import { desktop, full as program } from './desktop.js';
 import { freeze, thaw, warm, storeAuto, forgetMatch, aside, newest, outdated, look, fetchSlot, SLOTS, AUTOS } from './save.js';
 import { howto } from './howto.js';
-import { allPage } from './almanac.js';
+import { allPage } from './almanacview.js';
 import { EYES, setEyes } from './eyes.js';
 import { FirstSteps } from './firststeps.js';
 
@@ -195,7 +195,7 @@ const app = {
   // The pages of the menu, also in the middle of a match.
   showSound(on) { front(this, !on); $('menu-sound').hidden = !on; },
   showSaves(on, text) { front(this, !on); this.saves.show(on, text); if (!this.game) $('screen-menu').hidden = !on; }, // also over the first screen
-  showAll(on) { this.allOn(on); front(this, !on); }, // Your kingdom, js/almanac.js
+  showAll(on, realm) { front(this, !on); if (!this.game) $('screen-menu').hidden = !on; this.allOn(on, realm); }, // all buildings, soldiers and studies, js/almanacview.js; also over the first screen
   showKeys(on) {
     $('menu-keys').hidden = !on; front(this, !on); if (on) this.how.show('first'); // How to Play, js/howto.js
   },

@@ -1,5 +1,6 @@
 // Loads the Blender-rendered sprite sheets, recolours them per player.
 import { standins } from './standins.js';
+import { bigsiege } from './bigsiege.js';
 import './boats.js'; // first: so that the boats are among the units when paces and portraits are handed on to those who borrow a picture
 import { loadEffects } from './fx.js';
 import { GROUND_FILES, GROUND_SHEETS, setGroundImages } from './ground.js';
@@ -113,7 +114,7 @@ export class Sprites {
       const G = this.man[g] || {}; if (G['town' + a]) G['town2' + a] = G['town' + a];
       if (G['sabha' + a]) G['town' + a] = G['sabha' + a]; else delete G['town' + a];
     }
-    standins(this.man);
+    bigsiege(this.man); standins(this.man); // the sizes first: a picture that is only lent makes nothing great
     UNITS.cannon.unseen = !this.man.units.cannon; // nobody trains one before its pictures are there
     BUILDINGS.fort.unseen = !this.man.buildings.fort_a3 && !this.man.buildings.fort;
     BUILDINGS.vidya.unseen = !this.man.buildings.vidya; // nor builds the Vidyapitha, the computer neither (js/ai.js)

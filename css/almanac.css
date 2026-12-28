@@ -1,17 +1,32 @@
-/* Your kingdom: all soldiers, buildings and studies (js/almanac.js). */
-#menu-all { max-width: 1080px; max-height: calc(100vh / var(--ui) - 24px); font-size: 14.5px; line-height: 18px; }
-#menu-all:not([hidden]) { display: flex; flex-direction: column; gap: 8px; height: calc(100vh / var(--ui) - 24px); }
-#menu-all > .primary { width: 100%; margin: 0; flex: none; }
-#menu-all .many { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px 22px; }
-#menu-all .one { display: flex; gap: 12px; min-width: 0; }
-#menu-all .one > .chip { position: relative; box-sizing: border-box; }
-#menu-all .one > div { min-width: 0; flex: 1; }
-#menu-all .one b { font: 400 18px/22px var(--display); }
-#menu-all .one em { font-style: normal; margin-left: 6px; white-space: nowrap; }
-#menu-all .one .lock { color: var(--amber); font-size: 13px; }
-#menu-all .one p { margin: 0; } #menu-all .top { margin: 0 0 10px; }
-#menu-all .one u { text-decoration: none; color: var(--amber); } #menu-all .one .from { opacity: .82; }
-#menu-all .one.later > .chip img { filter: grayscale(.85) brightness(.65); }
-#menu-all h3:first-child { margin-top: 0; }
-@media (max-width: 560px), (max-height: 520px) { #menu-all { font-size: 13px; line-height: 16px; } #menu-all .many { gap: 8px 14px; } #menu-all .one { gap: 8px; } #menu-all .one b { font-size: 16px; line-height: 19px; } }
+/* All buildings, soldiers and studies (js/almanacview.js): the whole window is one carved wall. Every frame, tile and plate is a picture of the game's own stone (css/game.css); this file only sets them in place. */
+#menu-all { position: fixed; inset: 0; z-index: 5; max-width: none; width: auto; margin: 0; padding: 6px 10px 8px; border: 34px solid transparent; border-image: var(--gate) 68 / 34px round; background: var(--wall) 0 0 / 128px 83px padding-box; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.08fr); gap: 8px 14px; color: var(--light); font-size: 15.5px; line-height: 20px; }
+#menu-all[hidden], #menu-all [hidden] { display: none !important; } #menu-all :is(h2, h3, h4, p, blockquote) { margin: 0; font-weight: 400; } #menu-all i { font-style: normal; }
+#menu-all > header { grid-column: 1 / -1; display: grid; grid-template-columns: 250px 1fr 250px; align-items: center; gap: 14px; }
+#menu-all h2 { justify-self: center; padding: 1px 26px 3px; font: 400 27px/32px var(--display); color: var(--amber); text-shadow: var(--cut); white-space: nowrap; border: 9px solid transparent; border-image: var(--sunk) 16 fill / 9px stretch; }
+#menu-all .back { justify-self: end; width: 170px; font-size: 20px; } #menu-all .realm { min-height: 54px; } #menu-all .realm img, #menu-all .realms img { object-fit: contain; background: #1c1008; } #menu-all .realm img { width: 50px; height: 50px; } #menu-all .realm:disabled { border-image-source: var(--plate) !important; } #menu-all .realm:disabled img { filter: none; } #menu-all .realm:disabled b { color: var(--light); } #menu-all .battle i { display: block; }
+/* the shelf */
+#menu-all .shelf { min-height: 0; display: flex; flex-direction: column; gap: 6px; } #menu-all .row { display: flex; gap: 6px; } #menu-all .row button { flex: 1; font: 400 20px/24px var(--display); min-height: 44px; }
+#menu-all .tale { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8d6a45 transparent; } #menu-all .racks { flex: 1; padding: 2px 6px 6px; }
+#menu-all .racks h3 { display: flex; align-items: center; gap: 12px; margin: 7px 0 4px; color: var(--pale); font: 400 14.5px/18px var(--body); } #menu-all .racks h3:first-child { margin-top: 1px; } #menu-all .racks h3 img { height: 27px; width: auto; }
+#menu-all .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+#menu-all .tiles .cmd { display: block; width: auto; height: 104px; min-width: 0; padding: 0; border-width: 7px 7px 32px; border-image: var(--tiles) 14 14 52 14 / 7px 7px 32px stretch; } #menu-all .tiles .cmd.on { border-image-source: var(--tiles-on); }
+#menu-all .tiles .cmd img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 92%; } #menu-all .tiles .cmd img[src*="/i_"], #menu-all .tiles .cmd img[src^="blob:"] { object-fit: contain; }
+#menu-all .tiles .cmd span { position: absolute; left: -3px; right: -3px; bottom: -28px; height: 26px; display: flex; align-items: center; justify-content: center; font: 400 14.5px/13px var(--display); color: var(--light); text-shadow: var(--cut); text-align: center; } #menu-all .tiles .cmd span.long { font-size: 12.5px; line-height: 12px; } #menu-all .tiles .cmd span.word { font-size: 11px; letter-spacing: -.2px; } #menu-all .tiles .cmd.on span { color: var(--amber); }
+#menu-all .tiles .cmd.high img { object-position: 50% 24%; }
+@media (min-width: 1500px) and (min-height: 840px) { #menu-all .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } #menu-all .tiles .cmd { height: 118px; } #menu-all .tiles .cmd span { font-size: 16.5px; } #menu-all .tiles .cmd span.long { font-size: 14.5px; line-height: 13px; } #menu-all .tiles .cmd span.word { font-size: 14px; } }
+/* the living picture and what is to be known */
+#menu-all article { min-height: 0; display: flex; flex-direction: column; gap: 8px; } #menu-all .scene { position: relative; flex: 1 1 0; min-height: 150px; border: 13px solid transparent; border-image: var(--ring) 26 / 13px round; } #menu-all canvas { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); z-index: -1; display: block; }
+#menu-all .looks { position: absolute; left: 8px; top: 8px; flex-direction: column; gap: 4px; } #menu-all .looks button { flex: none; width: 96px; min-height: 38px; font-size: 16px; line-height: 17px; }
+#menu-all .gain { position: absolute; left: 18px; top: 50%; translate: 0 -50%; width: 150px; height: 150px; object-fit: contain; border: 14px solid transparent; border-image: var(--chip) 18 / 14px stretch; background: var(--face) 0 0 / 96px 48px padding-box; }
+#menu-all .say { flex: none; padding: 4px 10px 6px; border: 8px solid transparent; border-image: var(--sunk) 16 fill / 8px stretch; }
+#menu-all .name { display: flex; align-items: center; justify-content: space-between; gap: 12px; } #menu-all .name h3 { font: 400 30px/34px var(--display); color: var(--amber); text-shadow: var(--cut); } #menu-all .name .cost { font-size: 20px; gap: 14px; font-style: normal; } #menu-all .name .cost i { padding-right: 25px; background-size: 23px 23px; }
+#menu-all .where { color: var(--pale); font-size: 14.5px; line-height: 18px; } #menu-all .does { margin: 4px 0 6px; text-wrap: pretty; }
+#menu-all .duel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } #menu-all .duel:has(> :only-child) { display: block; } #menu-all .duel > :only-child p { flex: 1 1 0; align-self: center; margin-left: 8px; } #menu-all .versus h4 { font: 400 17px/21px var(--display); color: var(--amber); } #menu-all .versus > div { display: flex; flex-wrap: wrap; gap: 3px 4px; } #menu-all .versus .chip { width: 46px; height: 46px; border-width: 7px; border-image-width: 7px; } #menu-all .versus .chip:disabled { cursor: default; } #menu-all .versus p { flex: 1 0 100%; font-size: 14.5px; line-height: 18px; }
+#menu-all blockquote { margin: 8px -4px 0; padding: 9px 40px 10px; min-height: 58px; display: flex; align-items: center; justify-content: center; text-align: center; text-wrap: balance; color: #24140a; font-size: 17px; line-height: 20px; font-weight: 500; background: url(../assets/account/leaf.webp?v=156f9c1d) 0 0 / 100% 100% no-repeat; } /* a palm leaf, as on the page after a battle */
+/* all kingdoms */
+#menu-all .realms { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr)); grid-auto-rows: 62px; gap: 6px; align-content: start; padding: 4px; } #menu-all .realms .battle { min-height: 0; height: 62px; } #menu-all .realms img { width: 50px; height: 50px; } #menu-all .realms b { font-size: 18px; line-height: 20px; } #menu-all .realms span { font-size: 13px; line-height: 15px; min-width: 0; } #menu-all .realms u { text-decoration: none; color: var(--amber); display: block; }
+@media (max-width: 900px), (max-height: 520px) { /* a phone: one below the other */
+  #menu-all:not([hidden]) { display: block; overflow-y: auto; padding: 4px; border-width: 14px; border-image-width: 14px; font-size: 14px; line-height: 18px; } #menu-all > header { grid-template-columns: 1fr auto; gap: 4px; } #menu-all h2 { display: none; } #menu-all .back { width: 90px; } #menu-all article { margin-top: 6px; } #menu-all .scene { flex: none; height: 210px; } #menu-all .shelf { height: 46vh; margin-top: 4px; } #menu-all .tiles { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); } #menu-all .name h3 { font-size: 23px; line-height: 26px; } #menu-all blockquote { padding: 8px 20px; font-size: 14.5px; line-height: 17px; } #menu-all .realms { grid-template-columns: 1fr 1fr; } #menu-all .gain { width: 84px; height: 84px; }
+}
+#btn-book { min-height: 46px; font-size: 18px; }
 #screen-menu .stack .menu-leave:nth-child(even) { grid-column: 1 / -1 !important; } /* the last button of the menu stands alone, over the whole width */
