@@ -3,7 +3,7 @@ import { TILE_W, TILE_H, PLAYERS, MAP_SIZE, BUILDINGS, UNITS, faceOf, reachOf, r
 import { LOOK } from './looks.js';
 import { groundWork, wearGround, groundDensity, ROUGH, AWAY, raised, rockOf, FLAT } from './ground.js';
 import { freshImage } from './fresh.js';
-import { seen as hue } from './eyes.js';
+import { EYES, seen as hue, sign } from './eyes.js';
 import { LEAN } from './sheets.js';
 import { drawSurface, drawShore } from './water.js';
 import { drawTide } from './tide.js';
@@ -381,6 +381,7 @@ export class Renderer {
     }
     groundLight(this, ctx, list, game.time);
     for (const e of list) if (view.selected.has(e.id)) this.ring(ctx, e, e.owner === 0 ? '#ffffff' : e.owner < 0 ? '#ffe9a8' : '#ff5a4d');
+    if (EYES.on) for (const e of list) if (e.kind === 'unit' && !e.dead && !e.fled && !view.selected.has(e.id) && game.foe(0, e.owner)) this.ring(ctx, e, '#ff5a4d', 0.95); // clear colours: every enemy stands in a ring, so that nobody is known by his cloth alone
     if (view.hover && !view.selected.has(view.hover.id) && view.hover.sx !== undefined) { const foe = game.foe(0, view.hover.owner) && !view.hover.fled && (view.hover.kind === 'unit' || view.hover.kind === 'building'); this.ring(ctx, view.hover, foe ? '#ff5a4d' : '#ffffff', foe ? 1 : 0.45); } // an enemy under the pointer stands in a red ring: in some battles both sides wear the same cloth
     for (const m of view.markers) {
       this.bits.mark(ctx, m, list);
@@ -1115,6 +1116,8 @@ export class Renderer {
       if (e.kind !== pass || e.def.sacred || (edge && e.def.line)) continue;
       const [x, y] = at(e), r = u * (pass === 'unit' ? e.def.hero ? 2.3 : 1.5 : e.type === 'town' ? 3.4 : e.def.line ? 0.9 : e.def.walkable ? 1.3 : 2.2) + (edge ? 0.8 : 0);
       ctx.fillStyle = edge ? '#120c08' : view && view.selected.has(e.id) ? '#ffffff' : e.def.inn ? (e.keeper >= 0 ? PLAYERS[e.keeper].color : '#c9b48c') : e.kind === 'building' && e.fled ? '#c9b48c' : PLAYERS[e.owner].color; // a village or camp that nobody fights for is clay, no army
+      const side = e.def.inn ? e.keeper : e.owner;
+      if (EYES.on && side > 0) { if (e.def.line) { if ((Math.floor(e.x) + Math.floor(e.y)) % 2) ctx.fillRect(x - r, y - r, r * 2, r * 2); continue; } if (!(e.kind === 'building' && e.fled) && sign(ctx, side, x, y, pass === 'unit' ? r + u * 0.35 : r + u * 0.15)) continue; } // clear colours: each side has its own shape as well, and its walls are broken lines
       if (pass === 'unit') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } else ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     // the circles a battle draws on the ground (its goals, how far a sound carries) are on the small map too: white, an enemy's or a bad one red
