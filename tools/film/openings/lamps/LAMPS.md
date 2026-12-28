@@ -1,4 +1,5 @@
 # Opening 3, "The night of lamps", in full size on the laptop — thread "Night of lamps"
+**Questions and answers between the threads: `tools/film/openings/ANSWERS.md`. Look there after every step.**
 The owner likes this one. A small test film (960 wide) is being drawn in the cloud; **the laptop draws the full one: 1920 x 1080.**
 1. Work folder of its own. Put `tools/blender/opening_*.py` and all scripts of this folder in it; `greatfort.blend` lies in `tools/film/` (world.py finds it by its own place in the repo: mend the path if you copy). Run one after the other: `man.py`, `world.py`, `fire.py`, `sound3.py`: they build `man.npz`, `man_far.npz`, `world.npz`, `fire.npz`, `sound.wav` (too big for the repo, so built anew; minutes on the processor).
 2. `W=1920 SAMPLES=32 python film3.py pic 0-159` (light), then `post3.py pic out 0-159` (flames, glow, sparks, night sky). `film3.py` is written for the processor: switch Cycles to the graphics card as in `opening_pataliputra.py`.

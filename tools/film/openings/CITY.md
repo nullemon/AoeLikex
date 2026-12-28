@@ -3,6 +3,8 @@
 "I really like the city gate … I wanna make details better on city gate." It may become the opening of the game. **Read the NEW WISHES first.** **Keep what he likes:** the gate that opens, the golden light, the calm flight (no shake, nothing that trembles), the way up over the roofs, the length (6.5 s), the last moment at 6.4 s. Everything gets richer, nothing gets different.
 The city is Pataliputra (today Patna), about 300 BCE, the time of Samrat Chandragupta Maurya. No words on the screen. Nothing sacred: no temple, no shrine, no god, no sign of one. No cross-like shapes.
 
+**Questions and answers between the threads: `ANSWERS.md` in this folder. Look there after every step.**
+
 # READ THIS FIRST: the owner's word of 14:05 UTC (it goes before everything below)
 **1. The palace must be believable for about 300 BC.** The owner finds the arch "a little bit too extravagant … hard to make 2300 years ago"; it should be as amazing as the greatest things that were really built in that age. **"Teaser shots recording for AoeLikex" rebuilds it by these measures:**
 - What was really possible: throne hall of Persepolis (about 200 years older): 72 stone columns, given as 18 to 25 m high, timber roof, hall about 60 m square. Pillared hall of Pataliputra: 80 polished pillars. Great hall of Karla (some centuries younger, cut in rock after timber halls): vault with teak ribs about 14 m wide, up to 14 m high, about 38 to 45 m long, horseshoe window in front. An arch of 40 m: only much later (Ctesiphon, brick, 37 m). So ours of 40 to 45 m goes.

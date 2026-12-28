@@ -1,4 +1,5 @@
 # The city gate: two more hands for the street
+**Questions and answers between the threads: `tools/film/openings/ANSWERS.md`. Look there after every step.**
 Read `CITY.md` first (new wishes 1, 2, 5, 6). These two jobs are taken out of Part B; the thread "Age of India rain clip filming" keeps wall, gate, light, camera and the joining and only builds stand-ins for them.
 
 ## Part C: the houses — thread "City houses"
