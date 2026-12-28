@@ -39,7 +39,7 @@ export function roomText(g) {
   return `Your kingdom holds ${most} people, as many as there can be.`;
 }
 // The weapon a kind of soldier is known by, shown large on its button (pictures: tools/blender/arms.py). Villagers, carriers and carts have none.
-const ARMS = { spearman: 'spear', javelin: 'spear', phalangite: 'spear', cholaguard: 'spear', kadambavasa: 'spear', matchlockman: 'gun', camelgun: 'gun', owncamelgun: 'gun', figueiredo: 'gun', trumpeter: '', rathamusala: '' };
+const ARMS = { spearman: 'spear', javelin: 'spear', phalangite: 'spear', cholaguard: 'spear', kadambavasa: 'spear', matchlockman: 'gun', camelgun: 'gun', owncamelgun: 'gun', figueiredo: 'gun', trumpeter: '', rathamusala: '', ram: '' };
 // The weapon of a kind of soldier. A king or lord has none: he is known by the umbrella over his button.
 export const armOf = (t) => { const d = UNITS[t]; if (!d || d.unarmed || d.hero || d.heals) return ''; if (t in ARMS) return ARMS[t]; const far = d.range > 1.5; return { inf: 'sword', archer: 'bow', cav: far ? 'bow' : 'lance', chariot: 'bow', elephant: far ? 'bow' : 'goad', gun: 'cannon' }[d.cls] || ''; };
 const armTag = (t) => { const a = armOf(t); return a ? `<i class="arm" style="background-image:url(${stamped(`assets/ui/w_${a}.png`)})"></i>` : ''; };

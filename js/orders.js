@@ -598,7 +598,7 @@ export function guardStep(g, u, o, dt) {
   reach(g, u, a, dt);
 }
 function threat(g, u, o, w) {
-  if (lying(u)) return null;
+  if (lying(u) || u.def.walls) return null;
   const far = range(g.players[u.owner], u.def);
   if (w && w.hitBy) { const s = g.byId.get(w.hitBy.id); if (s && !s.dead && !s.fled && g.foe(s.owner, u.owner) && g.time - w.hitBy.at < 6 && Math.hypot(s.x - o.x, s.y - o.y) < LEASH + 4 + (u.def.projectile ? far : 0)) return s; }
   let best = null, low = 1e9;

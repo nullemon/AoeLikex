@@ -21,7 +21,7 @@ if (mode === 'rival') {
 // ---- who belongs to which age
 const WANT = {
   1: ['house', 'farm', 'mill', 'storehouse', 'dock', 'lookout', 'barracks', 'range', 'stable', 'town', 'fence', 'fence_gate_x', 'spearman', 'archer', 'javelin', 'scout', 'chariot'],
-  2: ['market', 'tower', 'wall', 'gate_x', 'gate_y', 'vidya', 'siegeyard', 'smithy', 'swordsman', 'horseman', 'longbowman', 'mahashila', 'rathamusala', 'thrower'],
+  2: ['ram', 'market', 'tower', 'wall', 'gate_x', 'gate_y', 'vidya', 'siegeyard', 'smithy', 'swordsman', 'horseman', 'longbowman', 'mahashila', 'rathamusala', 'thrower'],
   3: ['arogya', 'vaidya', 'elephantpen', 'elephant', 'guardsman', 'rajput', 'cholaguard', 'khandait', 'wonder'],
   4: ['warelephant', 'matchlockman', 'pattabaz', 'savar', 'cannon', 'malik', 'ownmavala', 'ownmaratha', 'ownafghan', 'ownmalwa', 'owngujarat', 'ownmewati', 'owncamelgun'],
 }, STUDY = { 2: 'physician drums ghati reach1 ranks horsecare scouts measures geometry calendar', 3: 'reach2 surgeons elephantcare siege fort roads', 4: 'herbs volley muster slits mail founding' };

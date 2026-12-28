@@ -32,7 +32,7 @@ const LEVELS = {
   hard: { think: 0.7, villagers: 30, firstAttack: 430, wave: 20, waveGrow: 5, waveMax: 36, raid: 4, raidAt: 480, nerve: 0.45, spare: 99, age2: 480, age3: 700, age4: 1020, walls: 540, masons: 4, menders: 3, wonder: 1500, gains: 330, gainRest: 45, learnAt: 420, studies: 4, late: 900, last: 1350, waveLate: 60, moreHands: 48, people: 160 },
 };
 // what an army is made of when nothing is known about the enemy
-const MIX = { scout: 0, spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45, longbowman: 0.9, javelin: 0.05, khandait: 1.3, pattabaz: 1.3, mahashila: 0.3, thrower: 0.3, rathamusala: 0.3, owncamelgun: 1 };
+const MIX = { ram: 0.3, scout: 0, spearman: 1.1, swordsman: 1.2, archer: 1.2, horseman: 0.8, chariot: 0.6, elephant: 0.55, guardsman: 1.5, warelephant: 0.5, rajput: 1.1, cholaguard: 1.0, matchlockman: 1.4, savar: 1.2, cannon: 0.45, longbowman: 0.9, javelin: 0.05, khandait: 1.3, pattabaz: 1.3, mahashila: 0.3, thrower: 0.3, rathamusala: 0.3, owncamelgun: 1 };
 const KIN = { cav: 'rajput', inf: 'guardsman' }; // a kingdom's own soldier is liked as much as these are (js/rivals.js)
 const NEEDED = new Set(['house', 'farm', 'storehouse', 'town', 'barracks', 'market']); // what it still builds when it wants an end
 const RAISES = new Set(['range', 'stable']); // with a pack to gather it also builds these up again: men from one barracks come one by one
@@ -142,25 +142,26 @@ export class AI {
     if (!threat && !this.tired) this.mend(blds, vills);
     if (!threat && !this.final && g.time > this.cfg.gains && g.time > (this.nextGain || 0) && army.length >= (this.cfg.gainMen || 6)) this.improve(blds, army, keep, p);
     if (!threat && !this.final && g.time > this.cfg.learnAt && g.time > (this.nextStudy || 0) && army.length >= 4) this.study(blds, keep, p, units);
+    if (!threat && !this.final && healers.length < wants(army.length)) this.above('arogya', 'vaidya', blds, keep, p);
+    if (!g.mission && !threat && army.length >= 10 && !army.some((u) => u.def.cls === 'gun' || u.def.cls === 'elephant')) this.above('siegeyard', 'ram', blds, keep, p); // somebody has to open the gates
     this.train(blds, army, keep, p);
     if (!g.mission) helm(this, blds, army, goal && (goal.startsWith('age') || goal === 'wonder') ? price(goal) : {}, !!threat || ['house', 'town', 'barracks'].includes(goal));
 
     // --- defence: everyone at home responds to an attack on the base
     if (threat) {
       for (const u of army) {
-        if (this.attackers.has(u.id) || (threat.def.boat && !u.def.projectile)) continue; // nobody wades out to a boat
+        if (this.attackers.has(u.id) || (u.def.walls && threat.kind !== 'building') || (threat.def.boat && !u.def.projectile)) continue; // nobody wades out to a boat
         if (!u.order || u.order.t === 'move') { u.order = { t: 'attack', id: threat.id, auto: true }; u.path = null; }
       }
     }
     if (threat && this.cfg.nerve && this.attackers.size && !this.final) this.recall(army, threat);
     this.command(army, town);
     if (healers.length) lead(this, healers, army, town);
-    if (!threat && !this.final && healers.length < wants(army.length)) this.physician(blds, keep, p, healers.length);
   }
-  // One Vaidya, and later a few more, for a larger army.
-  physician(blds, keep, p, have) {
-    const b = blds.find((e) => e.type === 'arogya' && e.built); if (!b || b.queue.length || p.pop >= p.popCap) return; // they come above the number of people it keeps, or a kingdom that is full would never have any
-    if (Object.entries(UNITS.vaidya.cost).every(([r, c]) => p.res[r] - (keep[r] || 0) >= c + (r === 'food' ? 60 : 0))) this.g.cmdTrain(b, 'vaidya');
+  // One Vaidya, and later a few more, for a larger army; and one ram.
+  above(house, type, blds, keep, p) {
+    const b = blds.find((e) => e.type === house && e.built); if (!b || b.queue.length || p.pop + UNITS[type].pop > p.popCap || !this.g.trains(b).includes(type)) return; // they come above the number of people it keeps, or a kingdom that is full would never have any
+    if (Object.entries(UNITS[type].cost).every(([r, c]) => p.res[r] - (keep[r] || 0) >= c + (r === 'food' ? 60 : 0))) this.g.cmdTrain(b, type);
   }
   // Its villagers fled into the hall and the towers (flee in js/game.js). They come out when no soldier has been near for a while, or at last to eat.
   callOut(blds) {
@@ -210,7 +211,7 @@ export class AI {
     const open = (k) => !BUILDINGS[k] || !BUILDINGS[k].unseen && ageOf(BUILDINGS[k], g.mission) <= p.age, first = this.cfg.first && !open(this.cfg.first) ? null : this.cfg.first; // what belongs to a later age is passed over, so that it never waits for it
     const want = [
       ['town', !blds.some((b) => b.type === 'town')],
-      ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < this.people + (n('arogya') ? 10 : 0)], // room for the physicians
+      ['house', p.popCap - p.pop < (vc < 12 ? 3 : 6) && p.popCap < this.people + (n('arogya') || n('siegeyard') ? 10 : 0)], // room for the physicians and a ram
       ['storehouse', n('storehouse') < 1 && vc >= 7],
       ['barracks', n('barracks') < 1 && vc >= 8],
       ['farm', n('farm') < (p.res.wood > 700 ? Math.min(this.pack ? 24 : 14, Math.floor(vc / 1.7)) : Math.min(9, Math.floor(vc / 2.5))) && t > 100 && (p.res.food < 90 || !g.findNode(town.x, town.y, 'food', 12, null))],
@@ -230,7 +231,7 @@ export class AI {
       ['siegeyard', !g.mission && n('siegeyard') < 1 && vc >= 13 && t > 420 && soldiers >= 4],
       ['barracks', n('barracks') < 2 && t > 660 && vc >= 16],
       ['arogya', !g.mission && n('arogya') < 1 && vc >= 14 && soldiers >= 8 && t > this.cfg.gains],
-      ['smithy', !g.mission && n('smithy') < 1 && vc >= 14 && soldiers >= 6 && t > this.cfg.gains],
+      ['smithy', !g.mission && n('smithy') < 1 && vc >= 14 && soldiers >= 6 && t > Math.max(430, this.cfg.gains)],
       ['tower', n('tower') < (this.cfg.towers || 3) && t > (this.cfg.towers > 3 ? 300 + 90 * n('tower') : 780)],
       ['lookout', !g.mission && n('lookout') < 2 && t > 700 && vc >= 14], // and one on the flank
       ['malik', t > 1100 && vc >= 24 && soldiers >= 8 && !barred(g, this.owner, 'malik') && !['stone', 'iron'].some((r) => p.res[r] < price('malik')[r] && this.lost(r))], // it saves for it late, when the town is large and an army stands
@@ -264,6 +265,7 @@ export class AI {
 
   // Soldiers in the proportions that answer what the enemy has been seen to field.
   train(blds, army, keep, p) {
+    if (blds.some((b) => b.popBlocked && b.queue[0] && (UNITS[b.queue[0].type]?.walls || UNITS[b.queue[0].type]?.heals))) return; // a ram or a Vaidya is ready and waits for a free place: the next one is theirs
     // The elephant lord has grown up without elephants: from the Kila Age on two of them may come above the number of people it keeps, or a small kingdom that is full would never have any.
     const herd = !this.g.mission && this.cfg.first === 'elephantpen' && !this.tired && this.g.players[this.owner].age >= BUILDINGS.elephantpen.age && army.filter((u) => u.def.cls === 'elephant').length < 2 ? 2 * UNITS.elephant.pop : 0, only = herd && p.pop >= this.people; // only: nobody but them
     if (p.pop >= Math.min(p.popCap, this.people + herd) || army.length >= (this.soft ? this.soft.army + this.answers(0.7) : (this.target() ? this.waveMost : this.wave) + this.cfg.spare + (this.great && this.cfg.more || 0))) return;
@@ -349,7 +351,7 @@ export class AI {
     return null;
   }
 
-  power(list) { let s = 0; for (const u of list) s += Math.sqrt(u.hp * u.def.atk) * (u.def.cls === 'villager' ? 0.3 : 1); return s; }
+  power(list) { let s = 0; for (const u of list) s += Math.sqrt(u.hp * u.def.atk) * (u.def.walls ? 0.2 : 1) * (u.def.cls === 'villager' ? 0.3 : 1); return s; }
 
   // Waves, raids and the army at home.
   command(army, town) {
@@ -376,7 +378,7 @@ export class AI {
     if (this.attackers.size < Math.max(1, this.sent * 0.35) && (g.time > cfg.firstAttack || mark) && home.length >= need && g.time - this.lastAttack > (late ? 25 : cfg.rest || 60)) {
       if (herd) this.herded = true; this.lastAttack = g.time; this.phase = 'gather'; this.phaseT = g.time; this.sent = home.length; this.attackers.clear();
       if (!cfg.shy || g.active.filter((e) => e.owner === this.foe && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.boat).length >= cfg.shy) this.wave = Math.min(this.waveMost, this.wave + cfg.waveGrow); // shy: js/rivals.js
-      const stay = visit ? Math.max(0, home.length - visit[2] - this.answers(0.2)) : final ? 0 : cfg.mercy && !mark ? home.length - need : mark || !cfg.nerve ? 0 : Math.max(0, Math.min(6, home.length - need)), kin = (u) => (cfg.kin && cfg.likes[u.type] > 2 ? 0 : 1), go = [...home].sort((a, b) => kin(a) - kin(b) || a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
+      const stay = visit ? Math.max(0, home.length - visit[2] - this.answers(0.2)) : final ? 0 : cfg.mercy && !mark ? home.length - need : mark || !cfg.nerve ? 0 : Math.max(0, Math.min(6, home.length - need)), kin = (u) => (u.def.walls ? -1 : cfg.kin && cfg.likes[u.type] > 2 ? 0 : 1), go = [...home].sort((a, b) => kin(a) - kin(b) || a.id - b.id).slice(0, home.length - stay); // whoever is more than the wave needs, the newest, keeps watch at home
       this.sent = go.length; this.since = 0; this.razed = g.stats[me].razed; // since: when the first of them reached the town
       if (g.rules && this.foe0 && (visit || !this.warned)) { this.warned = true; g.events.push({ type: 'say', text: proper(`Soldiers of ${g.players[me].realm} are on the march to your town${sideOf(g, s.x, s.y) ? ` from the ${sideOf(g, s.x, s.y)}` : ''}. Keep spearmen near the hall.`), bad: true }); } // nobody is surprised at the first knock
       if (visit) this.visits = (this.visits || 0) + 1;

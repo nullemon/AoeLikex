@@ -4,7 +4,7 @@
 import { UNITS, BUILDINGS } from './data.js';
 import { IMPROVEMENTS } from './improve.js';
 
-export const LIKE = { buildings: { smithy: 'siegeyard', arogya: 'vidya', fence: 'wall', fence_gate_x: 'gate_x', fence_gate_y: 'gate_y' }, units: { javelin: 'spearman', vaidya: 'villager' } }; // the new thing: whose pictures it borrows
+export const LIKE = { buildings: { smithy: 'siegeyard', arogya: 'vidya', fence: 'wall', fence_gate_x: 'gate_x', fence_gate_y: 'gate_y' }, units: { javelin: 'spearman', vaidya: 'villager', ram: 'rathamusala' } }; // the new thing: whose pictures it borrows
 const at = globalThis.location, TRY = !!at && /^(localhost|127\.|\[::1\])/.test(at.hostname) && /[?&]standins\b/.test(at.search);
 const names = (group, k) => Object.keys(group || {}).filter((n) => n === k || (n.startsWith(k + '_') && /^(_open|_end)?(_a\d)?(_[lur])?$/.test(n.slice(k.length))));
 

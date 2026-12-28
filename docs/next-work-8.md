@@ -29,7 +29,7 @@ Mark a line `[x]` when it is in, and write the commit beside it.
 
 ### B. New soldiers and rules
 - [x] (rules; waits for the pictures) **B1 Javelin thrower**: cheap, food and wood, no gold; strong against archers, weak against everybody else.
-- [ ] **B2 Battering ram** under a roof of hides: arrows hardly hurt it, men on foot do.
+- [x] (rules; waits for the pictures) **B2 Battering ram** under a roof of hides: arrows hardly hurt it, men on foot do.
 - [ ] **B3 Shortest distance**: stone throwers and cannon cannot hit what stands close to them. The computer must know it too.
 - [ ] **B4 Higher ground**: from a hill an arrow hits a quarter harder, uphill a quarter weaker. Only where the picture shows the height.
 - [ ] **B5 Cancelling an unfinished building** gives back the part that is not built yet.

@@ -96,6 +96,13 @@ export const UNITS = {
     brief: 'Good against men on foot, weak close by.',
     desc: 'Shoots far with a bamboo bow as tall as he is. Weak when the enemy is close.',
   },
+  // openly: only in open matches. A beam under a roof, pushed by men, no animal draws it. walls: it strikes only buildings. sheds: so much of an arrow, javelin or bullet gets through the roof; hewn: so much harder men on foot strike it.
+  ram: {
+    name: 'Battering Ram', age: 2, openly: true, front: true, walls: true, sheds: 0.12, hewn: 1.5, hp: 260, atk: 25, armor: 2, range: 0.7, cooldown: 2.4, speed: 1.3, los: 6, pop: 3,
+    cls: 'gun', cost: { food: 40, wood: 150 }, time: 32, radius: 0.62, space: 1.15, sound: 'ram', bonus: { building: 3 },
+    brief: 'Breaks gates and houses. Arrows glance off its roof.',
+    desc: 'A heavy beam under a roof, pushed by men. Breaks gates, walls and houses. Arrows hardly hurt it, but men on foot hew it to pieces. Send guards along.',
+  },
   // openly: only in open matches. heals: so much health he gives back in a second (js/healing.js). A physician, no man of religion, and he wins nobody over.
   vaidya: {
     name: 'Vaidya', age: 3, openly: true, heals: 2.4, hp: 45, atk: 0, range: 0.5, cooldown: 1.5, speed: 2.3, los: 7, pop: 1,
@@ -1534,7 +1541,7 @@ export const BUILDINGS = {
   // engines: in the battles of the campaigns nobody builds it, unless a battle names it in `raises` (js/kingdoms.js barred)
   siegeyard: {
     name: 'Siege Yard', age: 2, engines: true, size: 4, hp: 800, cost: { wood: 200, stone: 80 }, time: 45, los: 5, armor: 2,
-    trains: ['thrower', 'mahashila', 'rathamusala', 'cannon', 'owncamelgun'],
+    trains: ['thrower', 'mahashila', 'ram', 'rathamusala', 'cannon', 'owncamelgun'],
     brief: 'Engines and guns to break walls.',
     desc: 'Carpenters and smiths build stone throwers here, and cannon in the Shahi Age. They break walls from far away.',
   },

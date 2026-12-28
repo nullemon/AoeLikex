@@ -12,5 +12,6 @@ For the first account and the laptop. The rules are in the game, but **nobody on
 | its small gate | `fence_gate_x`, `fence_gate_y`, and `_open` | 3x1, 1x3 | gate of the first age | the middle tile is the way through |
 | Javelin thrower | `javelin` | man on foot | spearman | throws: the same sheet of movements as the archer |
 | Vaidya | `vaidya` | man on foot | villager | `guard` is what is shown while he heals: bent over the wounded, with his bag |
+| Battering Ram | `ram` | engine | Rathamusala | pushed by men, no animal; `attack` is the beam going forward |
 
 **Button pictures** (`assets/ui/i_<name>.png`) of the later steps of the smithy: `temper`, `watered`, `heads`, `narrow`, `helmets`, `footmail`, `horsecloth`, `horsemail`, `armguards`, `scales`, `plates`. When one is there, take its `pic: '...'` out of `js/improve.js` and add the name to `SIGNS` in `js/fresh.js`. As long as `pic` stands there, that step is not offered online.
