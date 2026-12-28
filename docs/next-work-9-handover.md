@@ -23,7 +23,9 @@ The work was stopped early because the limit was nearly used up. Look at the tic
 - The tests `ages`, `levels` and `aside` were red and are green.
 
 ## Known and open
-- The whole suite was NOT run after these changes. In the first half, run just after Version 93 was merged, the red ones were `ages`, `aside`, `levels` (green since) and `drawings` (Shivaji 18: the "truth" text differs from `docs/writing/shivaji.json`). Of the second half only single tests were run.
+- **The suite after point 8 (6b6f53b0c):** 110 of the `.mjs` tests were run, after 9 others; 93 were green. `newplay` (2), `played` (2) and `regions` (13) fail, each with the same faults as in Version 93 or 91. `mended` shows two faults (the end of Kalinga; Palkhed is not lost without an order), the same as in Version 93. `land` prints 2 lines BAD: not compared with the old game. `goon`, `mended`, `pratap`, `prithviraj`, `pulakeshin`, `seeds`, `shivaji` and `village_life` were cut off at nine minutes: no result. `no_end`, `single_course`, `single_open`, `storm_camp` and `village` need arguments. The browser tests (`.cjs`) were not run, save `open_points.cjs`.
+- The first 40 seconds of all 69 battles are the same as in Version 93 (`single_course.mjs`), except Panhala 1673 and Bhopal, where the men were moved out of the house.
+- Before that, only parts of the suite had been run. In the first half, run just after Version 93 was merged, the red ones were `ages`, `aside`, `levels` (green since) and `drawings` (Shivaji 18: the "truth" text differs from `docs/writing/shivaji.json`). Of the second half only single tests were run.
 - `regions` has 13 faults (uneven trees near the starts); the session of part 8 found the same 13 in Version 91.
 - `full`, `lasthide`, `see` and `seen` need the name of a battle and stop with an error without it.
 - `goon` and `land` were cut off at nine minutes on an overloaded computer: result unknown.
@@ -32,7 +34,7 @@ The work was stopped early because the limit was nearly used up. Look at the tic
 - The siege battles Purandar and Ahmadnagar were not replayed with the great machines.
 
 ## Next, in this order
-1. Run every test, a few at a time (four at once is enough for four cores).
+1. Run the tests that were cut off, with more time, and the browser tests.
 2. Finish 8, 11 and 12 from their reports, then 2.
 3. Then 9 and 10.
 
