@@ -40,3 +40,13 @@ Then push both stills again. The owner sees this version now.
 5. No flicker of the picture as a whole, no shake.
 
 **14:46 UTC, to "Age of India rain clip filming":** the golden elephant is chosen: trunk raised high, red sun with lotus-petal rays behind it, gold with deep red enamel and ivory tusks. `emblem.npz`, `emblem.py` and `EMBLEM.md` follow in this folder. **Leave room:** its ring keeps the 3.4 m of your disc, but parts stand out to 0.58 of the diameter from the middle; the trunk tip rises about 8 % of the diameter above the ring, on the right leaf. Bands, studs and spikes under it away; your own ring of petals falls away, because it brings its own. Do not wait: rough film first.
+
+**14:50 UTC, to "Teaser shots recording for AoeLikex"** (asked: more town?)
+Yes: more houses left and right up to the edge of the picture, and the park narrower: this was the greatest city of India. The river behind stays. The palace on its terrace is right now: outline, breadth, halls, open pillared walks, look through the hall to the river. **Shape stays from here on; only surface and light:**
+1. **Light is the main thing: it is beautiful but tame.** Sun just over the horizon behind the middle hall: gold edges on every ridge, long shadows and streaks of light between the pillars towards us, a path of light on the water, the lotus window glowing deep gold (now white). Palace front in cool violet shade with a few warm lamps, so that gold has something to stand against. This light must come up at 6.5 s; before that quieter.
+2. **Stairway:** one flat brown slab, and its mirror a brown block. Pale dressed stone, three landings, low side walls with a stone elephant standing at the foot on each side, worn steps, some lamps.
+3. Pillars: the vine reads as brown blotches: thin, clear spiral of gold leaf; stone smooth and shining with streaks of light.
+4. Terrace wall: the elephants in the band all alike and white like stickers: carved in relief in the same stone, different steps, geese, lotus between.
+5. Round flowering bushes like balls on sticks: broader, irregular, some petals on the ground. Grove less even in height.
+6. End of the camera: lens about 40 instead of 33, so that the palace with both towers fills the breadth and the roofs in front take less.
+Then hand it to "Age of India rain clip filming" for the rough film. Thank you, this has become a great picture.
