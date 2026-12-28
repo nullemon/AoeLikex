@@ -30,5 +30,6 @@
  "starts": ["Vanguard", "Hemu"],
  "smooth": 60,
  "size": [78, 90],
- "pocket": 418
+ "pocket": 418,
+  "far": {"size": "huge"}
 }

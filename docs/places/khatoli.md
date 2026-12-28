@@ -68,7 +68,15 @@ Trees, woods, fields, animals.
 Fought over: the open ground and the two camps. Never a target: Khatoli, Pagra and Gangli, their people, wells and fields. No temple, mosque or tomb is drawn, as we know of none for that time.
 
 ## In the game
-The battle is `khatoli` in `js/missions/sanga.js`. Four attacks come from the north-east: riders at the banner, riders round both wings, foot soldiers with bows, and at last the Sultan with an elephant. The one idea: when Maharana Sanga is badly hurt he does not fall but loses something for good, first the arm, then the leg, and for a minute his men fight harder. A third time he dies. If he stays far away, his men lose heart. Whoever goes to the Sultan's camp too early meets the whole army.
-- Ours: the number of attacks, the fresh riders of Mewar who come up in the middle, and that wounds make the men fight harder.
+The battle is `khatoli` in `js/missions/sanga.js`. Four attacks come from the north-east: riders at the banner, riders round both wings, foot soldiers with bows, and at last the Sultan with an elephant. Each attack comes in two or three lines, with a rest after it, and the Sultan is not driven off before all of them have come. Then a Lodi prince covers his way, and he is taken prisoner (Sarda, page 56; his name is not known to us, so the game gives none). The one idea: when Maharana Sanga is badly hurt he does not fall but loses something for good, first the arm, then the leg, and for a minute his men fight harder. A third time he dies. If he stays far away, his men lose heart. Whoever goes to the Sultan's camp too early meets his guard, and the next men come at once.
+- Ours: the number of attacks and lines, the fresh men of Mewar who come up between them, that the prince stayed behind to cover the Sultan, and that wounds make the men fight harder.
 - The village has ten houses, spread wider than in the list, so that soldiers can walk between them. Maharana Sanga keeps his wounds in all later chapters: a weaker blow.
 - Horseman, king and Sultan wear figures that the game already had.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 11.7 by 13.5 km at the scale of the field. Cut by `python3 tools/geo/bigland.py khatoli`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of dry stream outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round -10, 90; 60 tiles to walk from where the player begins, 101 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round -15, 12; 80 steps on foot from the player's hall, 98 from where he begins.

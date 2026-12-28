@@ -337,5 +337,6 @@
   78,
   90
  ],
- "pocket": 60
+ "pocket": 60,
+  "far": {"size": "huge", "shore": 4}
 }

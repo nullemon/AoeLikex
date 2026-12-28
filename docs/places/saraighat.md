@@ -36,11 +36,13 @@ North is 15 degrees to the right of up, so that the river lies from left to righ
 The river between its rocks, about 1 km wide at Pandu and 1.2 to 1.4 km in the triangle Amrajuri, Itakhuli, Aswakranta, where the battle was fought. Nilachal with Kamakhya, the pass of Duargarila behind it, the hills of Fatasil and of Agyathuri, the rock of Umananda. The sandbank of Andharubali. The bed is held by rock on both sides and cannot have moved much here; west of Pandu and east of Umananda it can and does.
 
 ## Squeezed
-Nothing is squeezed. Umananda is about 200 m long and here a little longer, because a single tile would vanish. The channel south of it is about 4 tiles wide, the one north of it 8.
+Nothing is squeezed. Umananda is about 200 m long and here a rock of about 4 tiles (330 m), because a single tile would vanish.
+
+**Changed for the boats (26 December 2026).** The first cut of this land had a tongue of sand 14 tiles long behind Umananda, which left a channel of 4 tiles south of the rock. That sand was a guess after today's dry season (see below), and boats could not pass each other in the channel. Now the rock stands alone in open water: about 6 tiles of water south of it, 8 north of it, one pool above and one below. From the rock to Latasil on the south bank it is 9 tiles, about 750 m; by the coordinates in the table above it is about 790 m. The width of the low-water channel itself we have **not measured**, on no map and on no photograph: both cuts are guesses about the sand, this one fits the distances.
 
 ## Guessed
-- How far the sand reached in March 1671. The river is low then. We took the sand of today's dry season.
-- **The bridge of boats** at the right edge (x 81 to 98, y 5 to 21). The chronicles say that the Ahoms laid boat to boat across the whole river during the battle; where, nobody says. We put it upstream, behind the fight, so that the water from the left edge to the bridge is open. In the ground it is a ford two to three tiles wide, the only way from bank to bank. If the mission wants open water, take the river "bridge of boats" out of the recipe; then the banks are parted and the test of the land will say so.
+- How far the sand reached in March 1671. The river is low then. We took the sand of today's dry season, except round Umananda (see "Changed for the boats").
+- **The bridge of boats** near the right edge (from 76, 7 by 84, 12 to 95, 17), straight across the stream above Umananda, so that it meets both banks squarely and leaves no pointed corner of water. The chronicles say that the Ahoms laid boat to boat across the whole river during the battle; where, nobody says. We put it upstream, behind the fight, so that the water from the left edge to the bridge is open. In the first cut it lay slantwise along the very edge of the land (x 81 to 98, y 5 to 21). In the ground it is a ford two to three tiles wide, the only way from bank to bank. If the mission wants open water, take the river "bridge of boats" out of the recipe; then the banks are parted and the test of the land will say so.
 - Fields, groves and the roads.
 
 ## Where sources differ
@@ -76,3 +78,11 @@ Trees, wells, fields, animals.
 
 ## What may be fought over, and what not
 Fought over: the ships, the sand of Andharubali, the bank, the gatehouse. Never a target: the **Kamakhya temple** with its hill (61, 85; its present form is of the 16th century, a brick dome on an old stone base), **Umananda** (83, 25; we believe from memory that its temple was built in 1694, **not checked**; check it before drawing. Until then show trees and rock only), **Aswakranta** (63, 47), the boulder of **Kanai Barasi** (71, 11), the hill of **Itakhuli** as a holy place, the houses of the town.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a medium land of 35,216 tiles, about 14.3 by 16.6 km at the scale of the field. Cut by `python3 tools/geo/bigland.py saraighat`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Brahmaputra and Pandu reach and Umananda south channel and Umananda, above the rock and bridge of boats outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 6 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 160, 60; 86 tiles to walk from where the player begins, 158 from the enemy. 79 of the 625 tiles were too steep and have been levelled.
+- **Room for the enemy's camp:** 25 by 25 tiles round 111, 116; 80 steps on foot from the player's hall, 89 from where he begins.

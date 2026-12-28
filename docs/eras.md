@@ -13,7 +13,7 @@ Every age needs the same working buildings, so the game plays the same way. What
 | Shapes to recognise | Barrel roofs, horseshoe gables, round huts | Pillared halls, railings and gateways like those at Sanchi, animal capitals | Stepped towers of the south, curved towers of the north, pillared halls, step-wells | Pointed arches, domes, small roof kiosks (chhatris), lattice screens, water gardens | Maratha courtyard mansions (wadas), hill-fort bastions, Mysore palaces with painted wood, Company bungalows |
 | Centre | Royal hall of timber and thatch | Pillared palace hall | Stone palace on a carved plinth | Walled palace with audience hall | Wada, painted palace or Company residency, by faction |
 | Houses | Mud and bamboo huts | Two-storey timber and brick town houses | Tiled houses around a courtyard | Flat-roofed houses with arches and lattice windows | Teak-fronted town houses |
-| Defence | Bamboo watchtower | Timber palisade and towers, moat | Stone gate and rampart | Bastioned wall with battlements | Low thick bastions for cannon |
+| Defence | Bamboo archer tower; a bamboo watchtower (machan) that only watches | Timber palisade and towers, moat | Stone gate and rampart | Bastioned wall with battlements | Low thick bastions for cannon |
 | Army buildings | Barracks, archery yard, stable, elephant stockade | The same, larger, with a chariot and siege yard | Training hall, horse lines, elephant stables | Cannon foundry, cavalry serai, elephant stables | Musket drill yard, gun park, rocket works (Mysore) |
 | Wonder | none | Great stupa | Great temple tower | Garden palace | none yet decided |
 

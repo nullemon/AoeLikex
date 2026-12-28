@@ -99,3 +99,11 @@ Houses: nobody counts them. The top is larger than a small town, much of it bare
 ## What may be fought over, and what not
 - **May:** wall, gates, towers, stone throwers, camps, mound or ramp, granaries, barracks, the hall as the seat of the king.
 - **Named, never a target:** the Ganesh temple on the south-west rim (the mark "Ganesh temple"; today’s building may be younger); the shrine of Shiva under the 32-pillared hall; the temples of Kalika, Annapurna and Durga near Padmala, of Raghunath by the gate, the Jain temple of Sumatinath and Sambhavanath; the great temple of Vagbhata (“Bahar Deo”), which stood here in 1301 and was destroyed by the victors, place unknown to us; the old mosque by the Rani tank and the grave of the holy man Malik Bahauddin, both later. In the game they are not built, or stand untouched. The homes in the fort are not a target either.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 9.4 by 10.8 km at the scale of the field. Cut by `python3 tools/geo/bigland.py ranthambore`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 79, -24; 89 tiles to walk from where the player begins, 107 from the enemy. 24 of the 625 tiles were too steep and have been levelled.
+- **Room for the enemy's camp:** 25 by 25 tiles round 47, -71; 60 steps on foot from the player's hall, 127 from where he begins.

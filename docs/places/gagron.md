@@ -73,3 +73,11 @@ Fought over: the plain, the fords, Mahmud's camp. The fort is a sight of this ch
 The battle is `gagron` in `js/missions/sanga.js`. The one idea: the enemy king must live. Mahmud's men are tired at first and get stronger for almost three minutes. His first line is broken, then a second one by the tents, then he charges with ten riders. Until he stands alone his riders take the blows for him: he cannot fall below 60 percent. When he stands alone there is a ring round him: whoever of yours is inside it goes on striking him, and he can die. If only Maharana Sanga is inside for seven seconds, Mahmud yields.
 - The fort on the rock is drawn 27 by 7 tiles, with one gate in the west. The inner wall, the ditch, the second way out and the round towers are left out. It takes no part.
 - Ours: the second line by the tents, the friends of Medini Rai who ride up, and the ring.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 8.2 by 9.5 km at the scale of the field. Cut by `python3 tools/geo/bigland.py gagron`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Ahu and Kali Sindh outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round -8, 92; 31 tiles to walk from where the player begins, 73 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round 58, 148; 89 steps on foot from the player's hall, 95 from where he begins.

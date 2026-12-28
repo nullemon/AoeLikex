@@ -20,16 +20,20 @@ export const within = (u) => { const x = u.x - O - 0.5, y = u.y - O - 0.5; let c
 export const EARS = [[74.3, 48.7], [74.4, 58.4], [72.2, 61.6], [69.4, 66.4], [66, 47.2]].map(([x, y]) => spot(x, y)); // where one can put an ear to the ground
 const CELLS = [51, 56, 52, 55, 53, 54]; // the gap in the wall at x = 77, in the order in which it is closed: from both ends to the middle
 export const GAP = spot(77.5, 54), COURT = spot(73.4, 54), PALACE = spot(65, 57);
-const MURAD = spot(92, 54), FUSE = 128, NIGHT = 300, HEARS = 4, EMPTY = 14, NEEDS = 4, NEAR = 8, HOLDERS = 8; // when the powder is lit; how long the night is; seconds to hear and to empty, and by how many; how near she has to be; so many of them inside, and the fort is lost
+const MURAD = spot(92, 54), FUSE = 128, NIGHT = 500, HEARS = 4, EMPTY = 14, NEEDS = 4, NEAR = 8, HOLDERS = 8; // when the powder is lit; how long the night is; seconds to hear and to empty, and by how many; how near she has to be; so many of them inside, and the fort is lost
+const REST = { easy: 1.15, standard: 1.25, hard: 1.2 }; // how much more time lies between two storms
+const BREAKS = { easy: 34, standard: 30, hard: 26 }; // so many seconds may too many of them stand inside before the fort is lost
+const STORM = { easy: 0.8, standard: 0.8, hard: 0.85 }; // how many come in a storm
 const PACE = { easy: 22, standard: 29, hard: 30 }; // seconds until there is stone and clay for the next piece
-const WAVES = [{ t: 16, swordsman: 9, spearman: 5 }, { t: 52, swordsman: 8, archer: 7 }, { t: 92, spearman: 10, matchlockman: 6, swordsman: 5 }, { t: 134, swordsman: 13, archer: 7 }, { t: 178, spearman: 9, swordsman: 9, matchlockman: 6 }, { t: 222, swordsman: 15, spearman: 8, archer: 7 }, { t: 262, swordsman: 12, spearman: 8 }];
+const WAVES = [{ t: 16, swordsman: 9, spearman: 5 }, { t: 52, swordsman: 8, archer: 7 }, { t: 92, spearman: 10, matchlockman: 6, swordsman: 5 }, { t: 134, swordsman: 13, archer: 7 }, { t: 178, spearman: 9, swordsman: 9, matchlockman: 6 }, { t: 222, swordsman: 15, spearman: 8, archer: 7 }, { t: 262, swordsman: 12, spearman: 8 }, { t: 312, swordsman: 11, spearman: 7, archer: 5 }];
 const blow = (g, x, y) => { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); if (b && b.type === 'wall') g.kill(b); for (const u of soldiers(g, 0)) if (far(u, spot(x + 0.5, y + 0.5)) < 1.8) u.hp = Math.max(1, u.hp - 30); };
 
 export const ahmednagar = {
   names: ['Ahmadnagar', 'Mughals'], flags: ['ahmadnagar', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
+  village: { hall: 'own', folk: [], guard: 0.6, most: 90, foe: 'The storming party', camp: { at: [118, 47], name: 'the camp of Prince Murad' }, raises: { town: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], range: ['archer'] } },
   land: plain.with({ woods: 'plains', wells: 0, starts: [[65, 57], [92, 54]], sights: [['well', 59.5, 56.5], ['well', 69.5, 51.5], ['well', 70.5, 61.5], ['well', 61.5, 64.5], ['cart', 88.5, 60.5], ['cart', 95.5, 49.5], ['haystack', 93.5, 61.5]] }),
-  story: 'Ahmadnagar has too many kings. Four parties each want a different one, and one of them has called in the Mughal army. Now it lies around the fort, under Prince Murad, and the man who called it wishes that he had not. You are <b>Sultana Chand Bibi</b>. You once ruled Bijapur for a king who was too young, and now you hold this fort for a small boy, your brother’s grandson. The enemy is digging under your wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap.',
-  hint: 'Find the mines before they go off, then hold the gap while the masons build.',
+  story: 'Ahmadnagar had too many kings. Four parties each wanted a different one, and one of them had called in the Mughal army. Now it lay around the fort, under Prince Murad, and the man who had called it wished that he had not. <b>Sultana Chand Bibi</b> held the fort. She had once ruled Bijapur for a king who was too young, and now she held Ahmadnagar for a small boy, her brother’s grandson. The enemy was digging under the wall and filling the holes with powder. Find the mines. And if the wall falls, somebody must stand in the gap.',
+  hint: 'Gather, build and train soldiers first. Find the mines before they go off, then hold the gap while the masons build.',
 
   setup(g) {
     begin(g, { s: 'dig', said: 0, found: 0, wave: 0, cell: 0, next: 0, t1: 0, away: 0, mines: [] });
@@ -50,11 +54,11 @@ export const ahmednagar = {
     const T = g.task, C = hero(g, 'chandbibi', 'Sultana Chand Bibi'), dt = g.time - (T.now ?? g.time); T.now = g.time; mend(g);
     const own = soldiers(g, 0), men = mine(g, 0), masons = mine(g, 0, 'villager'), foes = soldiers(g, 1), done = (end, over) => { T.end = end; g.over = over; };
     if (!C) return done('queen', 'defeat');
-    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'They are digging under your wall. Send men to the five places and let them listen.'); for (const e of EARS) ping(g, e); }
+    if (T.said < 1 && g.time > 4) { T.said = 1; say(g, 'They are digging under the wall. Send men to the five places and let them listen.'); for (const e of EARS) ping(g, e); }
 
     if (T.s === 'dig') {
       T.mines.forEach((m, k) => {
-        const here = men.filter((u) => far(u, EARS[k]) < 2.6); if (m.done) return;
+        const here = men.filter((u) => far(u, EARS[k]) < 2.6 && !u.housed); if (m.done) return;
         if (!m.heard) { m.ear = here.some((u) => !u.order || u.order.t !== 'move') ? m.ear + dt : 0; if (m.ear >= HEARS) { m.heard = 1; if (m.dug) { say(g, 'Put your ear to the ground. Somebody is digging there.', true); ping(g, EARS[k]); } else { m.done = 2; say(g, 'Nothing to hear here. Try the next place.'); } } return; }
         const n = here.length; if (n >= NEEDS) m.out += dt * Math.min(1.6, n / 6); if (m.out < EMPTY) return;
         m.done = 1; T.found++; ping(g, EARS[k]); if (T.found > 1) { T.boom = g.time + 14; say(g, 'The second one too! But the third is lit. Everybody away from the wall!', true); } else say(g, 'The powder is out of the first mine. Fill it with earth and stones!');
@@ -73,34 +77,34 @@ export const ahmednagar = {
     // ---- the night
     const t = g.time - T.t1, by = far(C, GAP) < NEAR; T.away = by ? 0 : T.away + dt;
     if (T.scared && by) { T.scared = 0; cheer(g, 0.25); say(g, 'The Sultana is standing in the gap. Those who had fled are coming back.'); for (const u of own) if (u !== C && !u.order) g.cmdMove([u], COURT.x - 1 + (u.id % 3), COURT.y - 3 + (u.id % 7), true); }
-    if (!T.scared && T.away > 12 && !T.lone) { T.lone = 1; say(g, 'The men in the gap look round for the Sultana.', true); } if (by) T.lone = 0;
-    for (const u of own) if (u !== C) wear(u, T.scared || T.lone ? like(u.type, 'low', (d) => ({ atk: d.atk * 0.6 })) : far(u, C) < 10 ? like(u.type, 'high', (d) => ({ atk: d.atk * 1.2, armor: (d.armor || 0) + 1 })) : UNITS[u.type]);
+    if (C.housed) T.lone = 0; else if (!T.scared && T.away > 12 && !T.lone) { T.lone = 1; say(g, 'The men in the gap look round for the Sultana.', true); } if (by) T.lone = 0;
+    for (const u of own) if (u !== C) wear(u, T.scared || T.lone ? like(u.type, 'low', (d) => ({ atk: d.atk * 0.6 })) : C.housed && T.away > 12 ? like(u.type, 'safe', (d) => ({ atk: d.atk * 0.88 })) : far(u, C) < 10 ? like(u.type, 'high', (d) => ({ atk: d.atk * 1.2, armor: (d.armor || 0) + 1 })) : UNITS[u.type]);
 
     // the masons: one piece after another, and only where nobody stands
     const at = (c) => g.byId.get(g.map.occ[g.map.idx(O + c[0], O + c[1])]), up = T.cells.filter((c) => { const b = at(c); return b && b.type === 'wall' && b.built; }), begun = T.cells.map(at).filter((b) => b && b.type === 'wall' && !b.built);
     T.up = up.length;
     if (g.time > T.next && begun.length < 2) {
       const c = T.cells.find((q) => !at(q)); // the next hole
-      if (c) {
-        const p = spot(c[0] + 0.5, c[1] + 0.5), crowd = men.concat(foes).filter((u) => far(u, p) < 1.3).length;
+      if (c && (T.wave >= WAVES.length || T.cells.filter((q) => !at(q)).length > 1)) { // the last hole is closed only when the last storm has come
+        const p = spot(c[0] + 0.5, c[1] + 0.5), crowd = (foes.some((u) => far(u, p) < 7) || men.filter((u) => far(u, p) < 2.2).length > 11 ? men.concat(foes) : foes).filter((u) => far(u, p) < 1.3).length; /* when no enemy is near, the men step aside by themselves, if they are not too many */
         if (crowd > 1) { if (g.time > (T.told || 0)) { T.told = g.time + 25; say(g, 'Make room for the masons. They need stones and clay.', true); } } else { const b = g.addBuilding('wall', 0, O + c[0], O + c[1], false); if (b) { g.stepAside([b]); T.next = g.time + PACE[g.difficulty]; begun.push(b); } }
       }
     }
     for (const u of masons) if (begun.length && (!u.order || (u.order.t === 'build' && !begun.some((b) => b.id === u.order.id)))) { const b = begun.reduce((m, e) => (far(e, u) < far(m, u) ? e : m)); if (far(u, b) < 16) g.cmdBuild([u], b); }
-    if (!T.high && T.up >= T.cells.length - 2) { T.high = 1; say(g, 'It is getting light. The wall is as high as a man!'); }
+    if (!T.high && T.up >= T.cells.length - 2 && T.wave >= WAVES.length - 1) { T.high = 1; say(g, 'It is getting light. The wall is as high as a man!'); }
 
     // they come over the ditch where it has been filled
-    const w = WAVES[T.wave]; if (w && t > w.t) { T.wave++; let k = 0; for (const type of ['swordsman', 'spearman', 'archer', 'matchlockman']) if (w[type]) for (const u of ranks(g, type, 1, MURAD.x - 5, MURAD.y - 2 + 3 * k++, band(g, w[type]), 5)) u.storm = 1; if (T.wave > 1) say(g, T.wave === WAVES.length ? 'The last storm before the morning!' : 'They are coming over the filled ditch again.', true); ping(g, spot(83, 53)); }
+    const w = WAVES[T.wave]; if (w && t > w.t * REST[g.difficulty]) { T.wave++; let k = 0; for (const type of ['swordsman', 'spearman', 'archer', 'matchlockman']) if (w[type]) for (const u of ranks(g, type, 1, MURAD.x - 5, MURAD.y - 2 + 3 * k++, band(g, w[type] * STORM[g.difficulty]), 5)) u.storm = 1; if (T.wave > 1) say(g, T.wave === WAVES.length ? 'The last storm before the morning!' : 'They are coming over the filled ditch again.', true); ping(g, spot(83, 53)); }
     if (!T.help && t > 118) { T.help = 1; for (const u of ranks(g, 'swordsman', 0, O + 58, O + 57, 10, 2)) g.cmdMove([u], COURT.x - 2, COURT.y, true); say(g, 'Raja Ali Khan of Khandesh serves the Mughals and looks the other way. Friends have slipped into the fort.'); ping(g, spot(56, 57)); }
     const go = walker(g), inside = foes.filter(within), hole = T.cells.some((c) => !at(c)); T.in = inside.length;
     for (const u of foes) {
       const close = own.some((o) => far(o, u) < (u.camp ? 8 : 6) && (within(o) === within(u) || hole));
       if (u.camp) { if (close) hunt(g, [u]); else if (!u.order && far(u, u.post) > 2) g.cmdMove([u], u.post.x, u.post.y, false); continue; }
-      if (close) hunt(g, [u]); else if (within(u)) go(u, COURT, 3, true); else { const b = begun[0]; if (b && far(u, GAP) < 5 && !u.def.projectile) { if (!u.order) g.cmdAttack([u], b); } else go(u, hole ? spot(76, 54) : GAP, 2, true); }
+      if (close) hunt(g, [u]); else if (within(u)) go(u, COURT, 3, true); else { const b = begun[0] || (hole ? null : T.cells.map(at)[u.id % T.cells.length]); if (b && far(u, GAP) < 5 && !u.def.projectile) { if (!u.order) g.cmdAttack([u], b); } else go(u, hole ? spot(76, 54) : GAP, 2, true); }
     }
     if (T.in >= HOLDERS) { T.hold = (T.hold || 0) + dt; if (!T.alarm) { T.alarm = 1; say(g, 'They are through the gap! Drive them out!', true); } } else { T.hold = Math.max(0, (T.hold || 0) - dt * 2); if (!T.in) T.alarm = 0; }
-    if (T.hold > 22) return done('in', 'defeat');
-    if (T.up === T.cells.length) { T.won ||= g.time; for (const u of foes) if (u.storm && !within(u)) { u.fled = true; g.cmdMove([u], MURAD.x + 4, MURAD.y, false); } if (g.time > T.won + 6 && !T.in) return done('won', 'victory'); } else T.won = 0;
+    if (T.hold > BREAKS[g.difficulty]) return done('in', 'defeat');
+    if (T.up === T.cells.length && T.wave < WAVES.length) { if (!T.early) { T.early = 1; say(g, 'The gap is closed, but they will come again before the morning. Hold the wall!', true); } } else if (T.up === T.cells.length) { T.won ||= g.time; for (const u of foes) if (u.storm && !within(u)) { u.fled = true; g.cmdMove([u], MURAD.x + 4, MURAD.y, false); } if (g.time > T.won + 6 && !T.in) return done('won', 'victory'); } else T.won = 0;
     if (t > NIGHT + 8) return done('dawn', 'defeat');
   },
 
@@ -117,18 +121,18 @@ export const ahmednagar = {
       out.push({ text: `The wall: ${T.up || 0} of ${T.cells.length} pieces`, bar: (T.up || 0) / T.cells.length }, 'Fight behind the gap: the masons need room in it', { text: `Close it before morning: ${clock(Math.max(0, T.t1 + NIGHT - g.time))}`, bad: g.time > T.t1 + NIGHT - 60 });
       if (T.in > 2) out.push({ text: `${T.in} enemies are inside`, bad: true }); if (T.scared || T.lone) out.push({ text: 'Bring the Sultana to the gap', bad: true });
     }
-    out.push(`Sultana Chand Bibi must live${health(C)}`); return out;
+    out.push(`Keep Sultana Chand Bibi safe${health(C)}`); return out;
   },
-  risks: (g) => { const T = g.task; return [T.hold > 0 && { text: `Fort lost in ${Math.ceil(Math.max(0, 22 - T.hold))}`, bad: true, more: true }, alive('Sultana Chand Bibi', mine(g, 0, 'chandbibi')[0]), T.s === 'dig' ? until('Fuse', (T.boom || FUSE) - g.time) : until('Morning', T.t1 + NIGHT - g.time)]; },
+  risks: (g) => { const T = g.task; return [T.hold > 0 && { text: `Fort lost in ${Math.ceil(Math.max(0, BREAKS[g.difficulty] - T.hold))}`, bad: true, more: true }, alive('Sultana Chand Bibi', mine(g, 0, 'chandbibi')[0]), T.s === 'dig' ? until('Fuse', (T.boom || FUSE) - g.time) : until('Morning', T.t1 + NIGHT - g.time)]; },
 
   truth: '<b>What happened at Ahmadnagar:</b> in February 1596 a mine blew down a piece of wall about 25 metres long. The defenders had emptied two others. The attacks failed, and by dawn the wall stood two metres high again. Ferishta, who lived in the Deccan then, writes that Sultana Chand Bibi stood there in armour, with a veil and a drawn sword. Another writer of the time says that she refused to let elephants be placed before her as a shield. That she fired coins when the shot ran out is tradition. Both sides were hungry, and help was near. In the peace she gave up Berar and kept Ahmadnagar.',
-  ending: (g) => (g.over === 'victory' ? ['The wall stands', 'The sun comes up, and there is a wall where the gap was. Until today they called you Lady. Now even the enemy says Sultana.'] : [g.task.end === 'queen' ? 'Sultana Chand Bibi has fallen' : g.task.end === 'dawn' ? 'It is morning, and the gap is open' : 'They are in the fort', 'The gap stayed open, and the fort is lost. Nobody can say that you were not standing in it.']),
+  ending: (g) => (g.over === 'victory' ? ['The wall stands', 'The sun came up, and there was a wall where the gap had been. Until that day they had called her Lady. Now even the enemy said Sultana.'] : [g.task.end === 'queen' ? 'Sultana Chand Bibi is wounded and carried away' : g.task.end === 'dawn' ? 'It is morning, and the gap is open' : 'They are in the fort', 'The gap stayed open, and the fort was lost. Nobody could say that Sultana Chand Bibi had not stood in it.']),
 };
 
 // ================================================================ 2. Sonpet, February 1597. The day is won by the guns. Then it gets dark, and both armies fall apart. For two minutes everybody gathers whom he can find:
 // a troop comes to Suhail Khan himself, or to a torch; but the enemy's gunners aim at the light. Drums sound the same on both sides. In the morning whoever has more men fights the rest of the battle.
 export const SUHAIL = spot(68, 60), RAHIM = spot(54, 34), CARTS2 = spot(38, 44), TORCHES = [[68, 60], [56, 73], [83, 47], [76, 68]].map(([x, y]) => spot(x, y));
-const DUSK = 122, DARK = 128, CALL = 7, LIGHT = 15, BURNS = 16; // when the sun goes down; how long the night is; how near Suhail Khan or a torch has to be; seconds until their gunners have found the light
+const DUSK = 212, DARK = 128, CALL = 7, LIGHT = 15, BURNS = 16; // when the sun goes down; how long the night is; how near Suhail Khan or a torch has to be; seconds until their gunners have found the light
 const STRAY = [[41, 47], [36, 41], [37, 50], [54, 50], [63, 46], [79, 37], [86, 56], [57, 79], [48, 62]], BANDS = [[57, 42], [68, 34], [45, 54], [72, 44], [40, 33]]; // where the scattered men are, yours and his
 export const dark = (g) => g.time >= DUSK && g.time < DUSK + DARK;
 const lit = (g) => TORCHES.map((t) => soldiers(g, 0).some((u) => u.type !== 'suhail' && far(u, t) < 2 && (!u.order || u.order.t !== 'move')));
@@ -137,9 +141,10 @@ const band = (g, n) => many(g, n * { easy: 1, standard: 0.9, hard: 0.88 }[g.diff
 
 export const sonpet = {
   names: ['Three Kingdoms', 'Mughals'], flags: ['bijapur', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
+  village: { hall: 'camp', guard: 0.6, keep: ['cannon'], most: 100, foe: 'Khan-i-Khanan Abdur Rahim', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman'], range: ['archer'], stable: ['bijapurhorse'] } },
   land: river.with({ woods: 'plains', wells: 0, starts: [[68, 60], [54, 34]], sights: [['well', 23.5, 85.5], ['well', 29.5, 94.5], ['cart', 35.5, 44.5], ['cart', 39.5, 41.5], ['cart', 41.5, 44.5], ['cart', 38.5, 47.5], ['haystack', 26.5, 80.5], ['haystack', 80.5, 13.5]] }),
-  story: 'Sultana Chand Bibi has written to Bijapur and Golconda, for the Mughals have taken more than the peace allowed. For once everybody has listened. You are <b>Suhail Khan</b>, general of Bijapur, and three kingdoms have put their armies under you. Across from you stands Rahim, the Khan-i-Khanan, a poet and a dangerous soldier. The battle will last longer than the light. When it is dark, do not let your men run away to rob the carts. If you still have an army in the morning, you win.',
-  hint: 'Win the day, gather your scattered men by torchlight, and break Rahim’s centre in the morning.',
+  story: 'Sultana Chand Bibi had written to Bijapur and Golconda, for the Mughals had taken more than the peace allowed. For once everybody listened. <b>Suhail Khan</b> was the general of Bijapur, and three kingdoms put their armies under him. Across from him stood Rahim, the Khan-i-Khanan, a poet and a dangerous soldier. The battle would last longer than the light. When it is dark, do not let the men run away to rob the carts. Whoever still has an army in the morning wins.',
+  hint: 'Gather, build and train soldiers first. Win the day, gather the scattered men by torchlight, and break the centre of Khan-i-Khanan Abdur Rahim in the morning.',
 
   setup(g) {
     begin(g, { s: 'day', said: 0, wave: 0, bands: 0, came: 0, burn: TORCHES.map(() => 0), known: [] });
@@ -164,10 +169,11 @@ export const sonpet = {
 
     for (const u of own) if (u.gun) wear(u, like('cannon', 'great', (d) => ({ atk: d.atk * 1.5, range: d.range + 2, los: d.range + 3, cooldown: d.cooldown * 0.8, splash: 1.5 }))); // eight great pieces in truth, four here
     if (T.s === 'day') {
-      const W = [{ t: 14, from: [38, 54], men: { mughalhorse: 13 }, say: 'Raja Ali Khan of Khandesh and Raja Jagannath ride straight at your guns.' }, { t: 50, from: [64, 29], men: { mughalhorse: 9, mughalbow: 6 }, say: 'The other wing is coming, against Ahmadnagar’s men on the right.' }, { t: 84, from: [46, 44], men: { mughalhorse: 9, swordsman: 7, mughalbow: 5 }, say: 'Rahim sends in whoever he has left.' }];
+      const W = [{ t: 14, from: [38, 54], men: { mughalhorse: 13 }, say: 'Raja Ali Khan of Khandesh and Raja Jagannath ride straight at our guns.' }, { t: 62, from: [64, 29], men: { mughalhorse: 9, mughalbow: 6 }, say: 'The other wing is coming, against Ahmadnagar’s men on the right.' }, { t: 112, from: [44, 50], men: { swordsman: 7, spearman: 3, mughalbow: 3 }, say: 'Foot soldiers with bows are coming at the left, along the carts.' }, { t: 160, from: [46, 44], men: { mughalhorse: 9, swordsman: 7, mughalbow: 5 }, say: 'The Khan-i-Khanan sends in whoever he has left.' }];
       const w = W[T.wave]; if (w && g.time > w.t) { T.wave++; let k = 0; for (const type in w.men) for (const u of ranks(g, type, 1, O + w.from[0], O + w.from[1] + 3 * k++, band(g, w.men[type]), 5)) u.storm = T.wave; say(g, w.say, true); ping(g, spot(...w.from)); }
       if (T.said < 1 && g.time > 34) { T.said = 1; say(g, 'The guns have opened a gap in their line!'); ping(g, spot(63, 56)); }
-      const to = [SUHAIL, spot(80, 49), spot(62, 62)];
+      const to = [SUHAIL, spot(80, 49), spot(59, 66), spot(62, 62)];
+      for (const u of own) if (!u.def.hero && u.hp < u.maxHp && g.time - (u.lastHit || -99) > 9) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * 0.012 * dt); // whoever is left alone for a while gets his breath back
       for (const u of foes) { const close = own.some((o) => far(o, u) < (u.storm ? 9 : 10)); if (close) hunt(g, [u]); else if (u.storm) go(u, to[u.storm - 1], 3, true); else if (!u.order && far(u, u.post) > 2) g.cmdMove([u], u.post.x, u.post.y, false); }
       if (g.time >= DUSK) { // the sun is down: nobody sees his neighbour any more
         T.s = 'night'; if (R) { R.fled = true; R.order = null; g.cmdMove([R], RAHIM.x, RAHIM.y, false); } /* nobody finds him in the dark */ for (const u of foes) if (u !== R && !u.centre) { u.fled = true; u.gone = 1; u.order = null; } const guns = []; let k = 0;
@@ -192,12 +198,16 @@ export const sonpet = {
       for (const u of own) if (u.gun) { u.order = null; u.path = null; }
       if (t > DARK) { // first light
         T.s = 'morning'; T.t2 = g.time; if (R) { R.fled = false; R.order = null; R.hp = Math.max(R.hp, R.maxHp * 0.8); foes.push(R); } for (const u of mine(g, 0)) if (u.lost) { u.gone = 1; u.lost = 0; } for (const u of foes) { u.centre = 1; u.band = 0; u.order = null; } for (const u of ranks(g, 'mughalhorse', 1, RAHIM.x - 1, RAHIM.y - 4, band(g, 5), 4)) u.centre = 1; for (const u of ranks(g, 'mughalbow', 1, RAHIM.x - 5, RAHIM.y + 1, band(g, 3), 3)) u.centre = 1;
-        cheer(g, 0.4); say(g, 'The first light. There stands Rahim, and he has gathered men too.', true); ping(g, RAHIM); T.wait = g.time + 26;
+        cheer(g, 0.55); say(g, 'The first light. There stands Khan-i-Khanan Abdur Rahim, and he has gathered men too.', true); ping(g, RAHIM); T.wait = g.time + 26;
       }
     } else {
       for (const u of foes) { const close = own.some((o) => far(o, u) < 10); if (close) hunt(g, [u]); else if (g.time > T.wait) go(u, S, 5, true); }
+      if (!T.last && g.time > T.t2 + 62) { // his second line
+        T.last = g.time; for (const u of [...ranks(g, 'mughalhorse', 1, RAHIM.x - 12, RAHIM.y - 8, band(g, 6), 4), ...ranks(g, 'mughalbow', 1, RAHIM.x - 13, RAHIM.y - 5, band(g, 3), 4)]) u.centre = 1; ping(g, spot(42, 27)); say(g, 'More riders of Khan-i-Khanan Abdur Rahim have found their way back to him. These are the last.', true);
+      }
+      if (R && !T.won && (!T.last || g.time < T.last + 34 || foes.length > 7)) { if (R.fled) { R.fled = false; R.order = null; } R.hp = Math.max(R.hp, R.maxHp * 0.5); } // as long as his men stand round him he is not driven off
       if (!R || R.fled) { T.won ||= g.time; for (const u of foes) { u.fled = true; u.gone = 1; u.order = null; } if (g.time > T.won + 4) return done('won', 'victory'); }
-      if (own.filter((u) => u !== S).length < 3) return done('few', 'defeat'); if (g.time > T.t2 + 240) return done('late', 'defeat');
+      if (own.filter((u) => u !== S).length < 3) return done('few', 'defeat'); if (g.time > T.t2 + 300) return done('late', 'defeat');
     }
     for (const u of g.ents) if (u.gone && !u.dead && u.kind === 'unit') { const at = u.owner ? spot(28, 22) : spot(84, 84); if (far(u, at) < 6) leave(g, u); else if (!u.order) g.cmdMove([u], at.x, at.y, false); }
   },
@@ -213,11 +223,11 @@ export const sonpet = {
     const T = g.task, S = mine(g, 0, 'suhail')[0], R = mine(g, 1, 'rahim')[0], out = [];
     if (T.s === 'day') out.push(`Hold until sunset: ${clock(DUSK - g.time)}`);
     else if (T.s === 'night') out.push({ text: `Your men gathered: ${T.came} of ${T.n}`, bar: T.n ? T.came / T.n : 1 }, 'Ride Suhail Khan to them, or put a man on a torch place (small ring)', { text: `Morning in ${clock(DUSK + DARK - g.time)}`, bad: DUSK + DARK - g.time < 30 });
-    else out.push(`Break Rahim’s centre${health(R)}`, `Your men: ${soldiers(g, 0).length}. His: ${soldiers(g, 1).length}`);
-    out.push(`Suhail Khan must live${health(S)}`); return out;
+    else out.push(`Break the centre of Khan-i-Khanan Abdur Rahim${health(R)}`, `Your men: ${soldiers(g, 0).length}. His: ${soldiers(g, 1).length}`);
+    out.push(`Keep Suhail Khan safe${health(S)}`); return out;
   },
-  risks: (g) => { const T = g.task; return [alive('Suhail Khan', mine(g, 0, 'suhail')[0]), T.s === 'day' ? null : T.s === 'night' ? until('Morning', DUSK + DARK - g.time) : until('Time', T.t2 + 240 - g.time, true), T.s !== 'day' && T.s !== 'night' && atLeast(Math.max(0, soldiers(g, 0).length - 1), 3, true)]; },
+  risks: (g) => { const T = g.task; return [alive('Suhail Khan', mine(g, 0, 'suhail')[0]), T.s === 'day' ? null : T.s === 'night' ? until('Morning', DUSK + DARK - g.time) : until('Time', T.t2 + 300 - g.time, true), T.s !== 'day' && T.s !== 'night' && atLeast(Math.max(0, soldiers(g, 0).length - 1), 3, true)]; },
 
   truth: '<b>What happened near Sonpet:</b> on the first day Suhail Khan’s guns tore the Mughal line apart. In the dark both sides thought that they had won. Many of Suhail Khan’s men went off with what they had taken. In the morning Rahim beat him with a much smaller force, but was too weak to follow. Abul Fazl writes that understanding a battle is like the blind men and the elephant. In 1600 Sultana Chand Bibi wanted to give up the fort in return for the safety of its people. An officer called it treason, and she was killed. In August the Mughals took Ahmadnagar.',
-  ending: (g) => (g.over === 'victory' ? ['Sonpet', 'At sunrise you still had an army, and Rahim’s line has broken. The three kingdoms have learned what they can do together.'] : [g.task.end === 'king' ? 'Suhail Khan has fallen' : 'The field is lost', 'You are wounded, and your people carry you from the field. The three armies go home on three different roads.']),
+  ending: (g) => (g.over === 'victory' ? ['The army is gathered', 'The first day belonged to Suhail Khan’s guns. At sunrise his scattered men stood together again and drove the centre of Khan-i-Khanan Abdur Rahim back. The three kingdoms had learned what they could do together.'] : [g.task.end === 'king' ? 'Suhail Khan is wounded and carried away' : 'The field is lost', 'Suhail Khan was wounded, and his people carried him from the field. The three armies went home on three different roads.']),
 };

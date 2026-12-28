@@ -1,13 +1,17 @@
 // What a kingdom has that no other has, in open matches. The kingdom is the name of the side: the chosen place and age give it (js/regions.js, REALMS in
 // js/data.js), so there is nothing more to choose. It is fixed when the match begins. Which weapon belongs to whom, and how sure that is: docs/weapons.md.
-// A soldier of this list carries "own" in js/data.js; "unseen" there keeps him back, from the player and the computer, until his own pictures are drawn.
+// He is trained in the house where his kind belongs: there is no house for special soldiers. One of `own...` in js/data.js is a man of the battles, for hire in open matches.
+// Not here: soldiers of armies that came from outside (Alexander's, Muhammad of Ghor's). A soldier of this list carries "own" in js/data.js; "unseen" there keeps him back, from the player and the computer, until his own pictures are drawn.
 import { UNITS, BUILDINGS, REALMS } from './data.js';
 
 export const KINGDOMS = {
-  Magadha: ['mahashila', 'rathamusala'],
-  Madra: ['longbowman'], Abhisara: ['longbowman'], Sagala: ['longbowman'],
-  Mewar: ['khandait'], Amber: ['khandait'],
-  Bijapur: ['malik'], Ahmadnagar: ['malik'],
+  Magadha: ['mahashila', 'rathamusala'], Maurya: ['mahashila', 'rathamusala'],
+  Madra: ['longbowman'], Abhisara: ['longbowman'], Sagala: ['longbowman'], Kekaya: ['longbowman'], Gandhara: ['longbowman'], Takshashila: ['longbowman'],
+  Shakambhari: ['khandait'], Mewar: ['khandait', 'ownmewati'], Amber: ['khandait'], Marwar: ['khandait'],
+  Malwa: ['ownmalwa'], Gujarat: ['owngujarat'],
+  Patna: ['ownafghan'], Bengal: ['ownafghan'], Delhi: ['ownafghan'],
+  'Mughal Empire': ['owncamelgun'],
+  Bijapur: ['malik', 'pattabaz'], Ahmadnagar: ['malik', 'ownmaratha', 'ownmavala'],
 };
 // The two kingdoms of an open match, from its land and the age it began in; so an older saved game knows them too.
 export const realmsOf = (land, began) => (land && land.names) || (REALMS[began] || REALMS[1]).slice(2);
@@ -28,7 +32,7 @@ export function taken(game, owner, type) {
 }
 // What stands in the way of this kind of building, in words, or null. Everybody may build what is not somebody's own.
 export function barred(game, owner, type) {
-  const d = BUILDINGS[type]; if (!d.own) return null;
+  const d = BUILDINGS[type]; if (d.engines && game.mission && !(game.mission.raises || {})[type]) return 'Not in this battle'; if (!d.own) return null;
   if (game.mission) return 'Not in this battle';
   if (!(KINGDOMS[game.players[owner].realm] || []).includes(type)) return `Your kingdom has no ${d.name}`;
   return taken(game, owner, type) || (single(game, type) ? `You already have ${d.name}` : null);

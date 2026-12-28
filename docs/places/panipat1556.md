@@ -36,3 +36,11 @@ His four guns, eleven buildings of the town where nobody fights, his camp. The r
 
 ## Left out
 The number of men (10,000 to 30,000 against 30,000 riders and 500 elephants), the armour of the elephants, the memorial of today, and the death of Samrat Hemu, which is told in one sentence in the afterword and not shown.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 14.0 by 16.2 km at the scale of the field. Cut by `python3 tools/geo/bigland.py panipat1556`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 89, -11; 55 tiles to walk from where the player begins, 100 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round 145, 46; 80 steps on foot from the player's hall, 102 from where he begins.

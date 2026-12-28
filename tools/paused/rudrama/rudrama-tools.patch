@@ -1,0 +1,682 @@
+diff --git a/tools/blender/footheroes.py b/tools/blender/footheroes.py
+index 65ccea4..18c0753 100644
+--- a/tools/blender/footheroes.py
++++ b/tools/blender/footheroes.py
+@@ -47,7 +47,7 @@ import maratha as ma
+ import pixel_art as X, people as pe, mounted as mo, gunpowder as gu
+ from core import *
+ from people import edged, on, beads, dyed, ringpts, C, CRM, GLD, MAD
+-import vijaya as vi, moves_villager as mv
++import vijaya as vi, moves_villager as mv, kakatiya as ka, vengi as ve, rajendra as rj
+ 
+ GEAR = pe.GEAR; ROBE, PALE = '#1f4a38', '#f4eddc'
+ GEAR['chandbibi'] = dict(skin='#c08a5e', torso='mail', mail=pe.MAIL, sleeve=edged(ROBE, (.012, GLD)), long=ROBE, dhoti=ROBE, nopleat=True, hem=.285, beard=None, tache='none', hat='veil', trim=GLD, shins='boot', boot=('#5a2a1c', GLD, ROBE), girdle=True)
+@@ -102,20 +102,23 @@ GEAR['rautaraya'] = man('#8a5230', 'lamellar', OCHRE2, '#7a2a1c', cols=(HIDE, '#
+ GEAR['stonecutter'] = dict(skin='#7a4727', torso='bare', dhoti='#cbbd9c', pleat=('#d8ccb0', '#a59674'), hem=.160, beard=None, tache='up', hat='wrap', trim='#b9b0a0', shins=None, barefoot=True)
+ GEAR['rajaraja'] = dict(skin='#8a5230', torso='bare', hip=edged('#a3201f', (.012, GLD), (.014, '#f6efe0')), dhoti=edged('#f6efe0', (.018, GLD), (.014, '#a3201f'), (.008, GLD)), nopleat=True, hem=.250, beard='short', tache='up', hat='knot', trim=GLD, shins='anklet', barefoot=True, torque=True, belly=True)
+ GEAR['cholasailor'] = dict(skin='#7a4727', torso='bare', hip=edged('#2f5a6a', (.012, '#e9dcbc')), dhoti=edged('#d8ccb0', (.012, '#2f5a6a')), nopleat=True, hem=.150, beard=None, tache='thin', hat='wrap', trim=TEAM, shins=None, barefoot=True)
+-SKIRTS = dict(muhammadkhan=(PINE, 1.02, '#8a2430'), krishnadevarayafoot=('#f8f2e2', 1.06, GLD), figueiredo=('#6a1f22', .46, '#e3b45c'), killedar=('#efe4c6', 1.02, '#9a2a1c'), suryajikakde=(BRICK, .70, '#5e2313'), kondaji=(NIGHT, .50, '#c98a3a'), annajidatto=(MUSTARD, 1.10, MAD), surjanhada=(TEAL, .84, OLDGOLD), suryaji=(MOSS, .52, GLD), udaybhan=(YELLOW, .88, MAD), kanhoji=('#f3ead4', .92, MAD), moropant=('#86a9c6', 1.08, '#f3ead4'), firangoji=(INDIGO, .66, GLD), shaistakhan=('#a7c79a', 1.22, FOREST), dharavarsha=('#7a1a1e', .88, GLD), kadambavasa=('#6b2a5a', .86, GLD),
++GEAR.update(ka.FOOT_GEAR); GEAR.update(ve.FOOT_GEAR); GEAR.update(ve.PRINCES); GEAR.update(rj.FOOT_GEAR)      # Rani Rudrama Devi's two old ministers: kakatiya.py says what is known and what is ours
++SKIRTS = dict(**rj.SKIRT, muhammadkhan=(PINE, 1.02, '#8a2430'), krishnadevarayafoot=('#f8f2e2', 1.06, GLD), figueiredo=('#6a1f22', .46, '#e3b45c'), killedar=('#efe4c6', 1.02, '#9a2a1c'), suryajikakde=(BRICK, .70, '#5e2313'), kondaji=(NIGHT, .50, '#c98a3a'), annajidatto=(MUSTARD, 1.10, MAD), surjanhada=(TEAL, .84, OLDGOLD), suryaji=(MOSS, .52, GLD), udaybhan=(YELLOW, .88, MAD), kanhoji=('#f3ead4', .92, MAD), moropant=('#86a9c6', 1.08, '#f3ead4'), firangoji=(INDIGO, .66, GLD), shaistakhan=('#a7c79a', 1.22, FOREST), dharavarsha=('#7a1a1e', .88, GLD), kadambavasa=('#6b2a5a', .86, GLD),
+               devabhata=('#5a4630', .74, '#c98a3a'), ratipala=(FOREST, .92, GLD), ranamalla=('#7a4a26', .78, GLD), alauddin=('#3a2230', 1.10, GLD))      # cloth, length, hem
+ for k, (c, cut, _) in SKIRTS.items():
+     if cut > .8: GEAR[k]['dhoti'] = c; GEAR[k]['boot'] = (*GEAR[k]['boot'][:2], c)      # what shows below or beside the coat is of the same cloth
+-SIZES = {'rajaraja': .77, 'cholasailor': .73, 'krishnadevarayafoot': .76, 'stonecutter': .72, 'axeman': .73, 'miner': .72, 'muhammadkhan': .75, **{k: .75 for k in ('timmarasu', 'figueiredo', 'virabhadra', 'rautaraya', 'killedar', 'suryajikakde', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'forestking', 'puriking', 'chanakya')}, 'chandbibi': .76, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
++SIZES = {'rajaraja': .77, 'cholasailor': .73, 'krishnadevarayafoot': .76, 'stonecutter': .72, 'axeman': .73, 'miner': .72, 'muhammadkhan': .75, **{k: .75 for k in ('timmarasu', 'figueiredo', 'virabhadra', 'rautaraya', 'killedar', 'suryajikakde', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'ranapunja', 'dharavarsha', 'kadambavasa', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'forestking', 'puriking', 'chanakya')}, 'chandbibi': .76, 'kannaranayaka': .75, 'machayanayaka': .75, 'chalukyaspear': .74, 'chalukyaspearbroken': .74, 'vijayaditya': .76, 'rajarajanarendra': .73, 'araiyan': .77, 'fleetcommander': .76, 'sangrama': .76, 'srivijayasoldier': .73, 'forestbowman': .73, 'tanaji': .76, 'jaimal': .77, 'patta': .75, 'jaja': .75}
+ WORKERS = {'stonecutter': 'mine', 'axeman': 'attack', 'miner': 'mine'}      # what each does all day
+-KIN = dict(rajaraja='swordsman', cholasailor='swordsman', muhammadkhan='swordsman', axeman='villager', miner='villager', krishnadevarayafoot='swordsman', timmarasu='villager', figueiredo='matchlockman', virabhadra='swordsman', rautaraya='swordsman', stonecutter='villager', chanakya='villager', chandbibi='swordsman', tanaji='swordsman', jaimal='swordsman', patta='swordsman', jaja='swordsman', ranapunja='archer', forestking='archer', dharavarsha='archer', kadambavasa='cholaguard', suryajikakde='cholaguard',
+-           **{k: 'swordsman' for k in ('killedar', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'puriking')})      # whose movements they share
+-SPARED = tuple(k for k in KIN if k not in WORKERS and k != 'cholasailor')      # nobody sees them dying: struck, they only reel
++KIN = dict(rajaraja='swordsman', cholasailor='swordsman', muhammadkhan='swordsman', axeman='villager', miner='villager', krishnadevarayafoot='swordsman', timmarasu='villager', figueiredo='matchlockman', virabhadra='swordsman', rautaraya='swordsman', stonecutter='villager', chanakya='villager', chandbibi='swordsman', tanaji='swordsman', jaimal='swordsman', patta='swordsman', jaja='swordsman', ranapunja='archer', forestking='archer', dharavarsha='archer', kadambavasa='cholaguard', suryajikakde='cholaguard', chalukyaspear='spearman', chalukyaspearbroken='spearman', araiyan='spearman', srivijayasoldier='spearman', forestbowman='archer', fleetcommander='swordsman', sangrama='swordsman',
++           **{k: 'swordsman' for k in ('vijayaditya', 'rajarajanarendra', 'kannaranayaka', 'machayanayaka', 'killedar', 'kondaji', 'annajidatto', 'suryaji', 'udaybhan', 'kanhoji', 'moropant', 'firangoji', 'shaistakhan', 'devabhata', 'paranjothi', 'ratipala', 'ranamalla', 'alauddin', 'surjanhada', 'puriking')})      # whose movements they share
++SPARED = tuple(k for k in KIN if k not in WORKERS and k not in ('cholasailor', 'chalukyaspear', 'chalukyaspearbroken', 'srivijayasoldier', 'forestbowman'))      # nobody sees them dying: struck, they only reel
+ 
+ for k, v in KIN.items():
+     pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if not (k in SPARED and q[0] in ('die', 'rot'))]
+     for table in (pe.TIMES, pe.TWIN):
+         if v in table: table[k] = table[v]
++for k in ka.FOOT_GEAR: pe.SETS[k] = [q for q in pe.SETS[k] if q[0] in ('idle', 'walk', 'hurt')]; pe.TWIN[k] = {a: b for a, b in pe.TWIN.get(k, {}).items() if a < 16 and b < 16}      # the old ministers do not fight: they stand, walk and, struck, reel
++pe.SETS['chalukyaspearbroken'] = [(a, n, it, (lambda i, m, a=a, q=q: ve.broken(pe.frame_pose('spearman', a, i, m, q))) if a not in ('die', 'rot') else q) for a, n, it, q in pe.SETS['chalukyaspearbroken']]      # the rank is broken: the same man with his shield down
+ pe.SETS['chanakya'] = [('idle', 12, '', lambda i, n: teacher(i, n)), ('walk', pe.NW, '', None), ('hurt', 2, '', lambda i, n: teacher(0, 12, 14 - 6 * i))]; pe.TIMES['chanakya'] = {'idle': 6.4}; pe.TWIN['chanakya'] = {}      # he never lifts a hand against anybody
+ pe.SETS['timmarasu'], pe.TIMES['timmarasu'], pe.TWIN['timmarasu'] = pe.SETS['chanakya'], pe.TIMES['chanakya'], {}      # the minister speaks and does not fight
+ for who, work in WORKERS.items():      # a worker stands, walks and works: a stonecutter breaks stone with his long hammer
+@@ -131,7 +134,8 @@ def shortblade(ha):
+ 
+ 
+ pe.OWN = (*pe.OWN, *KIN); ma.SIZES.update(SIZES); ma.JOB = JOB; X.SIZE = SIZES[WHO_]; pe.WHAT = WHO_
+-gu.ARMS.update(rajaraja={'sword': ma.khanda()}, cholasailor={'sword': shortblade}, muhammadkhan={'sword': gu.sabre}, krishnadevarayafoot={'sword': ma.khanda()}, figueiredo=gu.ARMS['matchlockman'], virabhadra={'sword': ma.khanda()}, rautaraya={'sword': ma.khanda(True)}, stonecutter={'pick': vi.sledge}, killedar={'sword': gu.sabre}, kondaji={'sword': ma.firangi()}, annajidatto={'sword': gu.sabre}, chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
++if WHO_ in ve.FOOT_GEAR: X.SW, X.SH, X.SAX, X.SAY = X.fit(268, 200, 130, 130)      # room for the long spear
++gu.ARMS.update(araiyan={'spear': ve.long_spear}, fleetcommander={'sword': ma.khanda()}, sangrama={'sword': ma.khanda(True)}, vijayaditya={'sword': ma.khanda()}, rajarajanarendra={'sword': ma.khanda(True)}, chalukyaspear={'spear': ve.long_spear}, chalukyaspearbroken={'spear': ve.long_spear}, kannaranayaka={'sword': ka.staff}, machayanayaka={'sword': ka.staff}, rajaraja={'sword': ma.khanda()}, cholasailor={'sword': shortblade}, muhammadkhan={'sword': gu.sabre}, krishnadevarayafoot={'sword': ma.khanda()}, figueiredo=gu.ARMS['matchlockman'], virabhadra={'sword': ma.khanda()}, rautaraya={'sword': ma.khanda(True)}, stonecutter={'pick': vi.sledge}, killedar={'sword': gu.sabre}, kondaji={'sword': ma.firangi()}, annajidatto={'sword': gu.sabre}, chandbibi={'sword': ma.firangi(True)}, tanaji={'sword': ma.firangi()}, jaimal={'sword': ma.khanda()}, patta={'sword': ma.khanda()}, jaja={'sword': ma.khanda(True)}, suryaji={'sword': ma.firangi()}, udaybhan={'sword': ma.khanda()}, kanhoji={'sword': ma.firangi(True)}, moropant={'sword': ma.firangi(True)}, firangoji={'sword': ma.firangi()}, shaistakhan={'sword': gu.sabre},
+                devabhata={'sword': ma.khanda(True)}, paranjothi={'sword': ma.khanda(True)}, ratipala={'sword': ma.khanda()}, ranamalla={'sword': ma.khanda(True)}, alauddin={'sword': gu.sabre}, surjanhada={'sword': ma.khanda(True)}, puriking={'sword': ma.khanda(True)})
+ 
+ 
+@@ -227,7 +231,16 @@ def men(J, role, sp, pel, hd, gold):
+     """What each of the men has of his own."""
+     if J.get('shield') and KIN[role] == 'swordsman':
+         for o in list(J['shield'].children_recursive): bpy.data.objects.remove(o)
+-        if role not in ('annajidatto', 'moropant', 'shaistakhan', 'alauddin', 'surjanhada'): ma.dhal(J['shield'], .152)
++        if role not in ('annajidatto', 'moropant', 'shaistakhan', 'alauddin', 'surjanhada', *ka.FOOT_GEAR): ma.dhal(J['shield'], .152)
++    if role in ka.FOOT_GEAR: ka.minister(J, role, sp, pel, hd)
++    if role == 'araiyan': ve.armlets(J); ve.shawl(sp, '#f6efe0', '#a3201f'); [bpy.data.objects.remove(o) for o in list(J['shield'].children_recursive)]; ve.big_shield(J['shield'], .190)
++    if role == 'fleetcommander': ve.turban(hd, '#f4ecd8', '#1f6a6a'); ve.armlets(J); ve.shawl(sp, '#1f6a6a', '#f0c25c')
++    if role == 'sangrama': ka.bare(hd); rj.tiered_crown(hd); ve.armlets(J)
++    if role == 'vijayaditya': ve.turban(hd, '#2f5c2a', '#f0c25c'); ve.armlets(J); ve.shawl(sp, '#e6d6ae', '#2f5c2a')
++    if role == 'rajarajanarendra': ka.bare(hd); ve.hair_band(hd); ve.armlets(J); ve.shawl(sp, '#f6efdf', '#2f7a6a')
++    if role in ve.FOOT_GEAR and J.get('shield'):      # the Chalukya spearman: a large round shield in place of the common long one
++        for o in list(J['shield'].children_recursive): bpy.data.objects.remove(o)
++        ve.big_shield(J['shield'])
+     if role == 'chanakya':
+         for q in [o for o in J['root'].children_recursive if o.type == 'MESH' and o.data.materials and o.data.materials[0] == gold]: bpy.data.objects.remove(q)      # no gold on him
+         for o in list(hd.children):      # shaved: the common hair and the wrap go
+diff --git a/tools/blender/gupta.py b/tools/blender/gupta.py
+new file mode 100644
+index 0000000..3b437b2
+--- /dev/null
++++ b/tools/blender/gupta.py
+@@ -0,0 +1,31 @@
++"""What the people of the wars of Samrat Skandagupta (about 455) and of Yashodharman (about 528) wear; heroes.py asks this file for it.
++
++Known: the gold coins of the Gupta kings show them in a close coat and trousers or in a waist cloth, with a close cap or bare-headed with curls, ear-rings and necklace; the horseman coins show the king riding without stirrups.
++Skandagupta's own words on the pillar at Bhitari tell of the war with the Hunas, nothing of his looks. The Hunas of India (Alchon): their coins show heads bound long in childhood, no beard, a moustache, a band
++round the brow with ribbons; the usual drawings give them a belted coat closed to one side, trousers, soft boots and the bow of horn and sinew (Wikipedia: Skandagupta, Gupta Empire, Alchon Huns, Toramana, Mihirakula).
++Ours: every colour, every face, the horses and their cloths, the commander without a people, the parasol behind Skandagupta's saddle as the sign of rule (the same as Emperor Samudragupta's dress in this game
++otherwise), stirrups as on every rider of the game though neither side had them. The Hunas are opponents, not monsters: plain men in felt and leather. No drawing or coin was copied."""
++from core import *
++import people as pe
++from people import edged, weave, C, CRM, GLD, MAD, TEAM, FLAP
++
++FELT, RUST, WINE = '#d2bf94', '#9a4a26', '#5a1d12'
++def huna(c, edge=TEAM, **k): return {**dict(skin='#c99a6c', torso='tunic', coat=edged(c, (.012, edge)), skirt=FLAP(c, edge), sleeve=edged(c, (.014, edge), (.008, WINE)), long=edged(c, (.018, edge), (.008, WINE)), dhoti=FLAP(c, edge), nopleat=True, lapel=True, hem=.272,
++                                             beard=None, tache='droop', hat=None, trim=edge, shins='boot', boot=('#5a3420', '#c08a4a', '#d8c8a0')), **k}
++GEAR = dict(
++    hunaarcher=huna(FELT, quiver=True, pouch=True), hunalancer=huna(RUST, baldric=True),
++    hunaroyal=huna(WINE, GLD, torso='lamellar', cols=('#6a4a22', '#c9a24a'), cloak=True, baldric=True),
++    hunachief=huna(weave('dot', 11, .040, '#e9dcc0', RUST), GLD, torque=True, baldric=True, dagger=True),
++    skandaprince=dict(skin='#a4683f', torso='quilt', coat=('#e6d6ae', '#b9a878', MAD), edge=MAD, sleeve=edged('#e6d6ae', (.012, MAD)), long='#e6d6ae', dhoti=edged('#f4ead0', (.014, MAD), (.010, GLD)), pleat=('#f4ead0', MAD), hem=.262, beard=None, tache='none', hat=None, trim=GLD,
++                      torque=True, shins='anklet', baldric=True),
++    enemychief=dict(skin='#9a6a44', torso='mail', mail=pe.MAIL, sleeve=edged('#2a2a30', (.012, '#6a6a70')), long='#2a2a30', dhoti=edged('#2a2a30', (.014, '#6a6a70')), nopleat=True, hem=.275, beard='short', tache='droop', hat='helmet', metal='#8f979c', spire=False, trim='#8f979c',
++                    cloak=True, shins='boot', boot=('#2a1c16', '#8f979c', '#8f979c'), baldric=True))
++
++
++def long_head(hd, band=None, ribbons=False):
++    """A Huna: the skull bound long in childhood, dark hair cut at the neck, a band round the brow; for the leaders a gold band with two ribbons flying behind."""
++    hd.scale = (1, 1, 1.11); hair = mat('#1c1512', .8); ball(.078, hair, hd, (-.016, 0, .052), (.98, .90, .98), seg=18); tube([(-.060, 0, .030), (-.084, 0, -.020), (-.080, 0, -.060)], [.040, .034, .012], hair, hd, seg=9)
++    m = mat(band, .3, .6) if band else mat(TEAM, .8); tube(pe.ringpts(.084, .074, .050, .008, n=28, cx=-.006), .0085, m, hd, closed=True, seg=7)
++    if ribbons:
++        for y in (1, -1): tube([(-.086, y * .016, .050), (-.130, y * .030, .040), (-.170, y * .040, .000), (-.196, y * .046, -.050)], [.010, .013, .012, .004], mat('#f4ead0', .8), hd, seg=6)
++    for y in (1, -1): ball(.0110, mat('#f0b030', .3, .6), hd, (.004, y * .066, -.036), seg=8)
+diff --git a/tools/blender/heroes.py b/tools/blender/heroes.py
+index afa518d..5bd241c 100644
+--- a/tools/blender/heroes.py
++++ b/tools/blender/heroes.py
+@@ -209,8 +209,27 @@ GEAR.update(
+ KIN.update(krishnadevaraya='rajput', mahmudbahmani='savar', yusufadil='savar', ismailadil='warelephant'); SIZES.update(krishnadevaraya=.80, mahmudbahmani=.79, yusufadil=.78, ismailadil=.82)
+ COATS.update(krishnadevaraya='#ece4d4', mahmudbahmani='#c78d3c', yusufadil='#201c1e'); CLOTHS.update(krishnadevaraya=steppe_cloth('madder', 'gold'), mahmudbahmani=steppe_cloth('teal', 'gold'), yusufadil=steppe_cloth('indigo', 'gold'))
+ ROOM.update(ismailadil=(400, 420, 190, 316), krishnadevaraya=(330, 306, 158, 208), mahmudbahmani=(330, 312, 158, 214)); SABRES = (*SABRES, 'mahmudbahmani', 'yusufadil'); TEAMS['ismailadil'] = ('#1f6f7a', '#123a44', '#d8a02c')
++# --- Rani Rudrama Devi's first battle (Warangal, about 1262): sources and what is ours stand in kakatiya.py
++import kakatiya as ka
++GEAR.update(ka.GEAR); KIN.update(rudrama='rajput', **{k: 'ghuridlancer' if v[4] else 'rajput' for k, v in ka.LORDS.items()}); SIZES.update(rudrama=.78, **dict.fromkeys(ka.LORDS, .77)); COATS.update(rudrama='#33211a', **{k: v[3] for k, v in ka.LORDS.items()}); CLOTHS.update(rudrama=horse.king_cloth, **dict.fromkeys(ka.LORDS, horse.rajput_cloth)); ROOM.update(rudrama=(400, 440, 196, 316)); KIN.update(chhatradhara='ghuridlancer', oldrani='rajput', ranimessenger='rajput', mahadeva='elephant'); SIZES.update(oldrani=.76, ranimessenger=.75, mahadeva=.87); COATS.update(oldrani='#33211a', ranimessenger='#b0703a'); CLOTHS.update(ranimessenger=horse.riding_cloth); UNARMED = (*UNARMED, 'ranimessenger', 'oldrani')
++TEAMS['mahadeva'] = (ka.SEUNA, '#7a1a22', '#f4ead0'); ROOM.update(mahadeva=ROOM['hastivarman'], oldrani=(400, 400, 200, 300)); pe.KIN['chairbearer'] = 'villager'; pe.OWN = (*pe.OWN, 'chairbearer')
++SIZES.update(chhatradhara=.74); COATS.update(chhatradhara='#a9824c'); CLOTHS.update(chhatradhara=horse.riding_cloth)
++# --- Emperor Rajaraja Chola's battles in the Telugu country and against the Western Chalukyas (about 999 to 1007): sources and what is ours stand in vengi.py
++import vengi as ve
++GEAR['jannigadeva'] = {**GEAR['jannigadeva'], 'quiver': True}
++GEAR.update(ve.GEAR); KIN.update(jayasimha='rajput'); SIZES.update(jayasimha=.78); COATS.update(jayasimha='#8a8480'); CLOTHS.update(jayasimha=horse.king_cloth); KIN.update(saktivarman='rajput', satyashraya='rajput', bhima='elephant'); SIZES.update(saktivarman=.77, satyashraya=.79, bhima=.87); COATS.update(saktivarman='#8a4a22', satyashraya='#1c1718'); CLOTHS.update(saktivarman=horse.rajput_cloth, satyashraya=horse.king_cloth)
++TEAMS.update(ve.TEAMS); GEAR['bhimadriver'] = ve.GEAR['bhimadriver']; ROOM.update(bhima=ROOM['hastivarman'])
++# --- Emperor Rajendra Chola's march to the Ganges and raid on Srivijaya (about 1022 and 1025): sources and what is ours stand in rajendra.py
++import rajendra as rj
++GEAR.update(rj.GEAR); KIN.update(mahipala='rajput', indraratha='warelephant'); SIZES.update(mahipala=.79, indraratha=.87); COATS.update(mahipala='#cfc6b4'); CLOTHS.update(mahipala=horse.king_cloth); TEAMS.update(rj.TEAMS); ROOM.update(indraratha=ROOM['hastivarman'])
++# --- Samrat Skandagupta and Yashodharman against the Hunas (about 455 and 528): sources and what is ours stand in gupta.py
++import gupta as gp
++GEAR.update(gp.GEAR); GEAR['skandagupta'] = dict(GEAR['samudragupta'], cloak=True); MORTAL = ('hunaarcher', 'hunalancer', 'hunaroyal')      # common riders: they can be struck down
++KIN.update(skandaprince='rajput', skandagupta='rajput', enemychief='rajput', hunachief='rajput', hunaarcher='ghuridarcher', hunalancer='ghuridlancer', hunaroyal='ghuridlancer')
++SIZES.update(skandaprince=.76, skandagupta=.81, enemychief=.78, hunachief=.79, hunaarcher=.75, hunalancer=.76, hunaroyal=.78); COATS.update(skandaprince='#7a4424', skandagupta='#e6dccb', enemychief='#211b1b', hunachief='#3a2a22', hunaarcher='#b08a56', hunalancer='#7a4a28', hunaroyal='#2a2220')
++CLOTHS.update(skandaprince=horse.rajput_cloth, skandagupta=horse.king_cloth, enemychief=horse.riding_cloth, hunachief=steppe_cloth('madder', 'gold'), hunaarcher=steppe_cloth('turmeric', 'cream'), hunalancer=steppe_cloth('madder', 'cream'), hunaroyal=steppe_cloth('deep', 'gold'))
+ for _k in ('harsha', 'alha', 'govindrai', 'durgavati', *TEAMS):
+-    _a = 'spearman' if _k in ('alha', 'govindrai', 'ganapati', 'hastivarman', 'chandraguptaking') else 'archer'; CREW[_k] = {'villager': [_k + 'driver'], _a: [_k + 'king', _k + 'guard'][:2 if _a == 'archer' and _k != 'valleyking' else 1]}
++    _a = 'spearman' if _k in ('alha', 'govindrai', 'ganapati', 'hastivarman', 'chandraguptaking', 'bhima', 'mahadeva') else 'archer'; CREW[_k] = {'villager': [_k + 'driver'], _a: [_k + 'king', _k + 'guard'][:2 if _a == 'archer' and _k != 'valleyking' else 1]}
+     for _t, _l in CREW[_k].items():
+         for _q in _l: pe.KIN[_q] = _t; pe.OWN = (*pe.OWN, _q)
+ ELE = tuple(k for k, v in KIN.items() if v in ('elephant', 'warelephant')); CAR = tuple(k for k, v in KIN.items() if v == 'chariot'); HORSE = tuple(k for k in KIN if k not in ELE and k not in CAR)
+@@ -218,7 +237,7 @@ for _k in CAR:
+     CREW[_k] = {'villager': [_k + 'driver'], 'archer': [_k + 'king']}
+     for _t, _q in (('villager', _k + 'driver'), ('archer', _k + 'king')): pe.KIN[_q] = _t; pe.OWN = (*pe.OWN, _q)
+ for k, v in KIN.items():
+-    pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if q[0] not in ('die', 'rot')]
++    pe.KIN[k] = pe.KIN.get(v, v); pe.SETS[k] = [q for q in pe.SETS[v] if q[0] not in ('die', 'rot') or k in MORTAL]
+     for table in (pe.TIMES, pe.TWIN):
+         if v in table: table[k] = table[v]
+     n = sum(q[1] for q in pe.SETS[k]); pe.TWIN[k] = {a: b for a, b in pe.TWIN.get(k, {}).items() if a < n and b < n and not (k in FLAGS and a < pe.SETS[k][0][1])}      # a flag never runs backwards: such a hero has every picture of standing for himself
+@@ -237,7 +256,7 @@ if WHO_ in ('muizz', 'nusratkhan', 'asafkhan', 'suhail', 'daudkhan', 'yusufadil'
+ if WHO_ == 'porus': elephant.TEAL, elephant.INDIGO = '#7e1c1e', '#3a1216'      # his elephant's cloth is wine red
+ if WHO_ == 'mansingh': elephant.TEAL, elephant.INDIGO, elephant.MADDER = '#24513c', '#17352a', '#8d9aa3'      # green cloth with steel
+ if WHO_ in ('harsha', 'alha', 'govindrai', 'durgavati', *TEAMS): elephant.TEAL, elephant.INDIGO, elephant.MADDER = {**TEAMS, 'harsha': ('#6a2460', '#f0e2c0', '#a8327a'), 'alha': ('#d06a18', '#5a1d12', '#8e1f16'), 'govindrai': ('#1f4a72', '#16304c', '#b3241c'), 'durgavati': ('#efe6d0', '#9c1c24', '#2f6b4a')}[WHO_]
+-HIDES = dict(ismailadil='#6f665e', chandraguptaking='#77706a', porus='#5f5751', mansingh='#6d645c', harsha='#857c72', alha='#6a625a', govindrai='#716860', durgavati='#7b736b', nizam='#79716a', khanofkara='#6a635c', ganapati='#5c544e', bhuvanaika='#746b63', samrathemu='#5a524c', kalingaking='#6b645e', hastivarman='#544c47', vishnugopa='#827970', valleyking='#665c50'); elephant.Beast = lambda kind, coat, *a, **k: _Jumbo(kind, HIDES.get(WHO_, coat), *a, **k)
++HIDES = dict(ismailadil='#6f665e', chandraguptaking='#77706a', porus='#5f5751', mansingh='#6d645c', harsha='#857c72', alha='#6a625a', govindrai='#716860', durgavati='#7b736b', nizam='#79716a', khanofkara='#6a635c', ganapati='#5c544e', bhuvanaika='#746b63', samrathemu='#5a524c', kalingaking='#6b645e', hastivarman='#544c47', vishnugopa='#827970', valleyking='#665c50', bhima=ve.HIDE, mahadeva='#6a625c', indraratha='#7b736b'); elephant.Beast = lambda kind, coat, *a, **k: _Jumbo(kind, HIDES.get(WHO_, coat), *a, **k)
+ 
+ 
+ def khanda(ha):
+@@ -281,7 +300,7 @@ def great_lance(ha):
+     return g
+ 
+ 
+-REST = dict(samudragupta=((-.02, -.34, .84), (-.42, -.46, 1)), **{k: ((.12, -.37, .76), (.20, -.36, 1)) for k in ('akbar', 'akbarboy', 'bairamkhan', 'daudkhan', 'duda', 'bhoj', 'shivsingh', 'medini', 'pulakeshin', 'hammira', 'jhala', 'udal', 'virama', 'nagarjuna', 'skanda', 'chandragupta', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'raibagan', 'ramshah', 'birnarayan', 'ugrasena', 'krishnadevaraya')})
++REST = dict(samudragupta=((-.02, -.34, .84), (-.42, -.46, 1)), **{k: ((.12, -.37, .76), (.20, -.36, 1)) for k in ('mahipala', 'skandaprince', 'skandagupta', 'enemychief', 'hunachief', 'rudrama', 'prasaditya', 'jannigadeva', 'saktivarman', 'satyashraya', 'jayasimha', 'akbar', 'akbarboy', 'bairamkhan', 'daudkhan', 'duda', 'bhoj', 'shivsingh', 'medini', 'pulakeshin', 'hammira', 'jhala', 'udal', 'virama', 'nagarjuna', 'skanda', 'chandragupta', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'raibagan', 'ramshah', 'birnarayan', 'ugrasena', 'krishnadevaraya')})
+ if WHO_ in REST:      # at rest the axe leans on the shoulder and a sword points outwards, so that neither hides the face
+     u_, _a = mh.UNIT[WHO_], dict(zip(('oR', 'ax'), REST[WHO_])); mh.UNIT[WHO_] = (lambda **k: u_[0](**{**_a, **k}), *u_[1:4], {**u_[4], **_a}, u_[5])
+ 
+@@ -301,7 +320,7 @@ def larger(f, k):
+     return g
+ 
+ 
+-gu.ARMS.update(krishnadevaraya={'sword': larger(khanda, 1.12)}, chandragupta={'sword': larger(broad_blade, 1.10)}, seleucus={'spear': gu.lance}, pratap={'spear': great_lance, 'sabre': gu.sabre}, samudragupta={'sword': larger(battle_axe, 1.18)}, pulakeshin={'sword': larger(broad_blade, 1.18)}, hammira={'sword': larger(khanda, 1.14)}, muizz={'spear': gu.lance}, jhala={'sword': khanda}, udal={'sword': khanda}, virama={'sword': khanda}, hakimkhan={'spear': gu.lance}, ulughkhan={'spear': gu.lance}, nusratkhan={'spear': gu.lance, 'sabre': gu.sabre}, bajirao={'spear': great_lance, 'sabre': gu.sabre}, **{k: {'spear': gu.lance, 'sabre': gu.sabre} for k in SABRES if k not in ('nusratkhan', 'bajirao')}, **{k: {'spear': gu.lance} for k in BACK}, **{k: {'sword': khanda} for k in ('shivsingh', 'medini', 'nagarjuna', 'skanda', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'ramshah', 'birnarayan', 'ugrasena')}, akbar={'sword': larger(gu.sabre, 1.12)}, bairamkhan={'sword': mace}, daudkhan={'sword': mace}, **{k: {'sword': lambda ha: joint(ha, (0, 0, 0))} for k in UNARMED}, mujahidbeg={'spear': gu.lance}, nagasena={'spear': gu.lance})
++gu.ARMS.update(krishnadevaraya={'sword': larger(khanda, 1.12)}, rudrama={'sword': larger(khanda, 1.10)}, chhatradhara={'spear': lambda ha: joint(ha, (0, 0, 0))}, saktivarman={'sword': khanda}, mahipala={'sword': larger(khanda, 1.08)}, skandaprince={'sword': khanda}, skandagupta={'sword': larger(khanda, 1.12)}, enemychief={'sword': khanda}, hunachief={'sword': larger(khanda, 1.06)}, hunaarcher=gu.ARMS.get('ghuridarcher', {}), hunalancer={'spear': gu.lance}, hunaroyal={'spear': gu.lance}, jayasimha={'sword': larger(khanda, 1.06)}, satyashraya={'sword': larger(khanda, 1.08)}, **{k: {'spear': gu.lance} if v[4] else {'sword': khanda} for k, v in ka.LORDS.items()}, chandragupta={'sword': larger(broad_blade, 1.10)}, seleucus={'spear': gu.lance}, pratap={'spear': great_lance, 'sabre': gu.sabre}, samudragupta={'sword': larger(battle_axe, 1.18)}, pulakeshin={'sword': larger(broad_blade, 1.18)}, hammira={'sword': larger(khanda, 1.14)}, muizz={'spear': gu.lance}, jhala={'sword': khanda}, udal={'sword': khanda}, virama={'sword': khanda}, hakimkhan={'spear': gu.lance}, ulughkhan={'spear': gu.lance}, nusratkhan={'spear': gu.lance, 'sabre': gu.sabre}, bajirao={'spear': great_lance, 'sabre': gu.sabre}, **{k: {'spear': gu.lance, 'sabre': gu.sabre} for k in SABRES if k not in ('nusratkhan', 'bajirao')}, **{k: {'spear': gu.lance} for k in BACK}, **{k: {'sword': khanda} for k in ('shivsingh', 'medini', 'nagarjuna', 'skanda', 'bhamashah', 'mangalesha', 'kirtipala', 'kelhana', 'ramshah', 'birnarayan', 'ugrasena')}, akbar={'sword': larger(gu.sabre, 1.12)}, bairamkhan={'sword': mace}, daudkhan={'sword': mace}, **{k: {'sword': lambda ha: joint(ha, (0, 0, 0))} for k in UNARMED}, mujahidbeg={'spear': gu.lance}, nagasena={'spear': gu.lance})
+ 
+ 
+ def breastplate(sp):
+@@ -546,6 +565,36 @@ def dress(J, role, sp, pel, hd):
+     if role in PLUME: tube([(.060, .006, .100), (.062, .006, .150), (.046, .006, .200), (.008, .006, .236), (-.040, .006, .240)], [.007, .017, .024, .021, .005], mat(PLUME[role], .7), hd, seg=9); ball(.018, gold, hd, (.070, .006, .098), seg=10)
+     if role == 'ismailadilking': vi.bare(hd); vi.deccan_turban(hd, '#ead9b0', '#d39a2e', bold=.0072, plume='#f6efdf'); vi.sash(pel, '#b3241c'); J['tall'] = 1.08
+     if role not in KIN and role != 'samrathemuking': return
++    if role in ka.LORDS:      # a lord of the Kakatiya kingdom: his own colours on waist, shoulder and head
++        c, head, stripe, _, lance = ka.LORDS[role]; armlets(J); broad_collar(sp, (GLD, '#fdf8ea'), 2); upper_cloth(sp, c, '#f0c25c'); big_moustache(hd) if GEAR[role]['tache'] == 'up' else None
++        if role == 'ambadeva': topknot(hd, head)      # young: no head cloth yet, the hair bound up
++        else: wound_turban(hd, head, stripe)
++        if role == 'prasaditya': tube([(.060, .006, .110), (.068, .006, .190), (.052, .006, .270), (.006, .006, .322), (-.052, .006, .320), (-.098, .006, .270)], [.008, .021, .031, .031, .023, .005], mat('#fdf8ea', .7), hd, seg=9); ball(.018, mat('#f0b030', .3, .6), hd, (.070, .006, .106), seg=10)      # each lord has one thing of his own besides his colours: a tall white plume
++        if role == 'mallikarjuna': ka.sash(pel, '#f4ecd8', stripe)      # a broad pale sash (and a shorter, stockier horse, below)
++        if role == 'jannigadeva':      # a bow slung on his back beside the quiver
++            q = [(-.122, -.105, -.070), (-.158, -.040, .090), (-.156, .040, .230), (-.118, .105, .360)]; tube(q, [.007, .012, .012, .007], mat('#7a4a22', .6), sp, seg=7); tube([q[0], q[-1]], .0035, mat('#e6d6ae', .8), sp, seg=5)
++        if lance:
++            if role == 'gundayanayaka': s = joint(sp, (-.118, .006, .140)); s.rotation_euler = (0, R(-6), 0); dark_shield(s, .172)      # the round shield on the back is his alone
++            J['after'] = gu.lance_flag
++        else: J['shield'] = joint(J['elL'], (.0, .038, -.105)); ma.dhal(J['shield'], .156)
++    if role == 'jayasimha': ka.bare(hd); armlets(J); J['shield'] = joint(J['elL'], (.0, .038, -.105)); ma.dhal(J['shield'], .150); ve.high_cap(hd, '#f4ead0', '#1f5a3a'); big_moustache(hd); upper_cloth(sp, '#d8981f', '#f4ead0'); broad_collar(sp, (GLD, '#1f8f5a'), 2)
++    if role in ('saktivarman', 'satyashraya'):
++        ka.bare(hd); armlets(J); J['shield'] = joint(J['elL'], (.0, .038, -.105)); ma.dhal(J['shield'], .150)
++        if role == 'saktivarman': ve.hair_band(hd); upper_cloth(sp, '#f6efdf', '#2f7a6a')
++        else: ve.high_cap(hd); big_moustache(hd); upper_cloth(sp, '#e6d6ae', '#f0c25c'); broad_collar(sp, (GLD, '#b0202a'), 2)
++    if role == 'bhimaking': wound_turban(hd, ve.NIGHT, '#f0b83c'); big_moustache(hd); broad_collar(sp, (GLD, '#e6d6ae'), 2); J['tall'] = 1.08
++    if role in ('hunaarcher', 'hunalancer'): ka.bare(hd); gp.long_head(hd)
++    if role in ('hunaroyal', 'hunachief'): ka.bare(hd); gp.long_head(hd, '#f0b030', True)
++    if role == 'hunaroyal': s = joint(sp, (-.118, .006, .140)); s.rotation_euler = (0, R(-6), 0); dark_shield(s, .150); J['after'] = gu.lance_flag
++    if role == 'skandaprince': ka.bare(hd); ve.hair_band(hd); J['shield'] = joint(J['elL'], (.0, .038, -.105)); ma.dhal(J['shield'], .150)
++    if role == 'skandagupta': beaded_cap(hd); J['shield'] = joint(J['elL'], (.0, .038, -.105)); ma.dhal(J['shield'], .156)
++    if role == 'enemychief': J['shield'] = joint(J['elL'], (.0, .038, -.105)); dark_shield(J['shield'], .150)
++    if role == 'mahipala': ka.bare(hd); rj.leaf_crown(hd); big_moustache(hd); armlets(J); upper_cloth(sp, '#e8861c', '#f0c25c'); J['shield'] = joint(J['elL'], (.0, .038, -.105)); ma.dhal(J['shield'], .152)
++    if role == 'indrarathaking': wound_turban(hd, '#2f6b3a', '#f0b83c'); big_moustache(hd); broad_collar(sp, (GLD, '#1f8f5a'), 3); armlets(J)
++    if role == 'oldrani': ka.rani(J, sp, pel, hd, '#e8e4dc')      # the same king's dress, the hair white
++    if role == 'ranimessenger': ka.letter_tube(sp)
++    if role == 'mahadevaking': wound_turban(hd, '#7a1a22', '#f0b83c'); big_moustache(hd); broad_collar(sp, (GLD, '#b0202a'), 3); armlets(J); J['tall'] = 1.06
++    if role == 'rudrama': ka.rani(J, sp, pel, hd)      # no shield: the stone at Bollikunta shows none
+     if role == 'krishnadevaraya': vi.emperor(J, sp, pel, hd, big_moustache)
+     if role == 'mahmudbahmani': vi.bare(hd); vi.sultan_turban(hd); vi.sash(pel, TURQ)
+     if role == 'yusufadil': vi.bare(hd); vi.deccan_turban(hd, '#e6d5ae', '#b79d6a'); vi.sash(pel, '#a3201c')
+@@ -696,7 +745,7 @@ def royal_spear(ha):
+     mesh(v, [(i + 4 * r, (i + 1) % 4 + 4 * r, 4 + (i + 1) % 4 + 4 * r, 4 + i + 4 * r) for r in range(4) for i in range(4)], st, g, smooth=False); return g
+ 
+ 
+-gu.ARMS.update(porusking={'spear': royal_spear}, alhaking={'spear': royal_spear}, govindraiking={'spear': royal_spear}, ganapatiking={'spear': royal_spear}, chandraguptakingking={'spear': royal_spear}, hastivarmanking={'spear': royal_spear})
++gu.ARMS.update(porusking={'spear': royal_spear}, alhaking={'spear': royal_spear}, govindraiking={'spear': royal_spear}, ganapatiking={'spear': royal_spear}, chandraguptakingking={'spear': royal_spear}, hastivarmanking={'spear': royal_spear}, bhimaking={'spear': royal_spear}, mahadevaking={'spear': royal_spear})
+ if WHO_ in ELE:
+     _soldier, _apply = mo.soldier, me.apply; _crew = {k: iter(l) for k, l in CREW[WHO_].items()}; mo.soldier = lambda kind, crew=False: _soldier(next(_crew[kind]), crew)
+     def apply(J, *a, seat=None, **k): return _apply(J, *a, seat=seat @ Matrix.Scale(J.get('tall', 1), 4) if seat else seat, **k)      # a taller man than the others
+@@ -720,7 +769,9 @@ if WHO_ in ELE:
+         if kind == 'khanofkara': rings_of_gold(b); steel_plates(b)
+         if kind == 'samrathemu': steel_plates(b); trunk_plates(b)
+         if kind == 'chandraguptaking': rings_of_gold(b, True); M.extra = (sunshade(1.50, .42, 'white', 'cream'), Vector((-.60, 0, 1.55)), None, (0, 0, 0))
+-        if kind in ('ganapati', 'hastivarman'): rings_of_gold(b, True)
++        if kind in ('ganapati', 'hastivarman', 'bhima'): rings_of_gold(b, True)
++        if kind == 'indraratha': rings_of_gold(b); M.tail = (sunshade(1.57, .36, 'leaf', 'white'), Vector((-.66, 0, 1.70)))
++        if kind == 'mahadeva': rings_of_gold(b); M.tail = (sunshade(1.57, .36, 'turmeric', 'white'), Vector((-.66, 0, 1.70)))
+         if kind == 'vishnugopa': rings_of_gold(b)
+         if kind == 'valleyking': flower_rope(b)
+         if kind == 'govindrai': rings_of_gold(b, True)
+@@ -732,6 +783,26 @@ if WHO_ in ELE:
+         return M
+     X.Mounted = elephant_rider
+ 
++if WHO_ == 'rudrama':      # the royal umbrella is carried by a man on a plain horse behind her
++    _alone = X.Mounted
++    def _pair(kind):
++        global WHO_
++        M = _alone(kind); WHO_, cloth = 'chhatradhara', horse.riding_cloth; horse.riding_cloth = CLOTHS[WHO_]; pe.WHAT = WHO_; N = _alone(WHO_); WHO_ = pe.WHAT = 'rudrama'; horse.riding_cloth = cloth; return ka.attend(M, N)
++    X.Mounted = _pair
++
++if WHO_ == 'oldrani':      # carried in her chair: she stands and moves only
++    pe.KIN['oldrani'] = 'villager'; pe.SETS['oldrani'] = [('idle', 1, '', None), ('walk', 8, '', None)]; pe.TWIN['oldrani'] = {}; pe.TIMES.pop('oldrani', None); X.Mounted = lambda kind: ka.Chair()
++
++if WHO_ == 'skandagupta':      # the sign of rule: a parasol set behind his saddle
++    _lone = X.Mounted
++    def _ruler(kind): M = _lone(kind); M.extra = (mo.parasol(), Vector((-.22, 0, .98)), Vector((-.55, .95, .30)), (74, 10, 20)); return M
++    X.Mounted = _ruler
++
++if WHO_ == 'mallikarjuna':      # his horse is shorter and stockier than the others'
++    _tall = X.Mounted
++    def _stocky(kind): M = _tall(kind); M.beasts[0][0].scale *= .91; return M
++    X.Mounted = _stocky
++
+ if WHO_ in LOW:      # a boy on a full-grown horse
+     _ride = mh.apply; mh.apply = lambda J, *a, seat=None, **k: _ride(J, *a, seat=seat @ Matrix.Scale(J.get('tall', 1), 4) if seat else seat, **k)
+ 
+@@ -786,10 +857,10 @@ if __name__ == '__main__':
+     elif CHECK: check()
+     elif SHEET:
+         if WHO_ in PLUM: X.unpink = keep_plum(X.unpink)
+-        X.assemble(WHO_); manifest(lambda m: m['units'][WHO_]['anims'].update(die=m['units'][WHO_]['anims']['hurt']))      # should the game ever ask for it, they only reel
++        X.assemble(WHO_); manifest(lambda m: m['units'][WHO_]['anims'].update(dict(attack=[0, 1], die=[0, 1]) if WHO_ == 'oldrani' else {} if WHO_ in MORTAL else dict(die=m['units'][WHO_]['anims']['hurt'])))      # should the game ever ask for it, they only reel
+     else:
+         if len(JOB) > 2:
+             at = {}; [at.setdefault(f[0], n) for n, f in enumerate(pe.frames_of(WHO_))]
+-            os.environ['FR'] = JOB[2] if JOB[2] != 'test' else ','.join(str(n) for n in (at['guard'], at['walk'] + 2, at['attack'] + 4, at['attack2'] + 4))
++            os.environ['FR'] = JOB[2] if JOB[2] != 'test' else '0,3,5,7' if WHO_ == 'oldrani' else ','.join(str(n) for n in (at['guard'], at['walk'] + 2, at['attack'] + 4, at['attack2'] + 4))
+         X.render_dir(WHO_, int(JOB[1])); print('done', sys.argv[1], ':'.join(JOB))
+     if os.path.exists(X.TMP): os.remove(X.TMP)
+diff --git a/tools/blender/kakatiya.py b/tools/blender/kakatiya.py
+new file mode 100644
+index 0000000..976a42d
+--- /dev/null
++++ b/tools/blender/kakatiya.py
+@@ -0,0 +1,201 @@
++"""What the people of Rani Rudrama Devi's first battle wear (Warangal, about 1262); heroes.py and footheroes.py ask this file for it.
++
++Known (Wikipedia, "Rudrama Devi" and "Kakatiya dynasty"): she ruled under a king's name, Rudra-deva Maharaja, and wore a man's dress. A carved stone at Bollikunta shows her riding a horse, the
++reins in her left hand, a sword in her right, the royal umbrella over her head; a second one shows her without it. Of her lords only names, families and titles are told.
++Ours, after what warriors on the carved stones of that country wear (bare breast, a waist cloth tucked up, ornaments, hair bound up, straight sword, round shield), as a source for dress only:
++the Rani in a close white coat worked with gold and a crimson waist cloth, her hair bound high with the plain gold band that marked a king, no crown, for none of hers is known; the white umbrella
++carried by a man who runs at her side; every lord with a waist cloth, a shoulder cloth and a head cloth of his own colours; that they wore head cloths at all is ours. The emblem of the house is a
++bird of the old stories: it is drawn nowhere."""
++from core import *
++import people as pe
++from people import edged, weave, on, beads, dyed, ringpts, C, CRM, GLD, MAD, TEAM
++
++IVORY, CRIMSON = '#f6efdc', '#9c1c24'
++dots = lambda n, c, k=GLD: weave('dot', n, .042, c, k)
++GEAR = dict(
++    rudrama=dict(skin='#b57c4c', torso='tunic', coat=edged(dots(13, IVORY, '#d8a02c'), (.010, GLD)), skirt=edged(dots(13, IVORY, '#d8a02c'), (.014, GLD), (.012, CRIMSON)), sleeve=edged(IVORY, (.012, GLD)), long=IVORY,
++                 dhoti=edged(CRIMSON, (.016, GLD), (.014, IVORY), (.008, GLD)), pleat=(CRIMSON, GLD), hem=.285, beard=None, tache='none', hat=None, trim=GLD, torque=True, beads=True, girdle=True, shins='anklet', dagger=True),
++    chhatradhara=dict(skin='#7e4a2a', torso='bare', dhoti=edged('#f1e6cc', (.014, MAD)), pleat=('#f1e6cc', '#c9b27a'), hem=.200, beard=None, tache='up', hat='wrap', trim=GLD, shins=None, barefoot=True))
++def lord(cloth, skin, **k): return {**dict(skin=skin, torso='bare', dhoti=edged(cloth, (.014, GLD), (.020, '#f4ead0'), (.008, GLD)), pleat=(cloth, GLD), hem=.262, beard=None, tache='up', hat='turban', trim=GLD, torque=True, beads=True, shins='anklet', dagger=True), **k}
++# her lords: waist and shoulder cloth, head cloth and its stripe, the horse's coat, lance or sword. No two alike in cloth, head or horse
++LORDS = dict(prasaditya=('#2f6b3a', '#e6b02a', '#7a2a14', '#5e5a56', False), gundayanayaka=('#24407a', '#f4ecd8', '#24407a', '#231c1a', True), jannigadeva=('#8a3a1c', '#1d2747', '#d8981f', '#4a2c1e', False),
++             mallikarjuna=('#e07a1c', '#1f6a6a', '#f0c25c', '#9a5426', True), ambadeva=('#2f8a8a', '#b3341c', '#f0c25c', '#d9cdb6', True))
++GEAR.update(prasaditya=lord('#2f6b3a', '#9a6238', beard='full', grey=True), gundayanayaka=lord('#24407a', '#80502c', belly=True), jannigadeva=lord('#8a3a1c', '#a86c42', beard='short', grey=True),
++            mallikarjuna=lord('#e07a1c', '#8a5230', beard='short'), ambadeva=lord('#2f8a8a', '#ac7044', tache='none', hat='band'))
++AT = (-.66, .60)      # where the umbrella bearer goes: at her horse's left flank, behind her, so that the pole never stands before her face
++LEAN, AHEAD, FOOT, LONG = 13., 12., (.17, -.13, .50), 2.10      # how far the pole leans towards her and ahead, where its lower end is before him, how long it is
++
++
++def bare(hd):
++    """Takes off the common wrap that everybody without a hat of his own wears."""
++    cloth = (mat(TEAM, .8), mat('#9c009c', .9), mat(GLD, .7), mat(CRM, .7))
++    for o in list(hd.children):
++        if o.type == 'MESH' and o.data.materials and len(o.data.vertices):
++            m = sum((o.matrix_basis @ v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
++            if (o.data.materials[0] in cloth and m.z > .02) or (o.data.color_attributes and m.x < -.066): bpy.data.objects.remove(o)
++
++
++def kings_band(hd, hair='#15100e'):
++    """Her hair drawn back and bound in a high knot; round the brow the plain gold band of a king with one red stone, a string of pearls round the knot, gold in the ears."""
++    jet, gold, ruby, pearl = mat(hair, .8), mat('#f0b030', .3, .6), mat('#b0202a', .25), mat('#fdf8ea', .3)
++    ball(.077, jet, hd, (-.012, 0, .044), (1.02, .92, .88), seg=22); ball(.050, jet, hd, (-.074, 0, .096), (1.0, 1.1, 1), seg=16)
++    beads([(-.060 + .020 * math.cos(a), .052 * math.sin(a), .096 + .050 * math.cos(a)) for a in (2 * math.pi * k / 20 for k in range(21))], .0066, ('#fdf8ea',), hd, .013)
++    for z, w in ((.052, .0125), (.068, .0060)): tube([(-.008 + .087 * math.cos(a), .077 * math.sin(a), z + .010 * math.cos(a)) for a in (2 * math.pi * k / 30 for k in range(30))], w, gold, hd, closed=True, seg=7)
++    ball(.0165, gold, hd, (.082, 0, .068), (.55, 1, 1.3), seg=10); ball(.0100, ruby, hd, (.091, 0, .068), (.6, 1, 1.2), seg=8)
++    for y in (1, -1): ball(.0150, gold, hd, (.004, y * .070, -.034), (.75, .6, 1.2), seg=9); ball(.0070, pearl, hd, (.004, y * .073, -.056), seg=7)
++    for y in (1, -1): tube([(.036, y * .058, .034), (.030, y * .066, .004), (.014, y * .070, -.020)], [.007, .010, .005], jet, hd, seg=7)      # hair before the ears
++
++
++def sash(pel, col, stripe=GLD):
++    """A sash wound twice round the waist, its two ends hanging at the left."""
++    s = lambda u, d: C(stripe) if d < .010 or (d / .036) % 1 > .84 else C(col)
++    dyed([(.070, .092, .114), (.045, .100, .122), (-.010, .106, .130)], s, pel, n=5, amp=.014, dark=.25, seg=72)
++    for k, (y, x) in enumerate(((.050, .102), (.082, .090))): dyed([(.030, .010, .020, x, y), (-.06, .011, .026, x + .016, y + .006), (-.17 - .03 * k, .009, .032, x + .024, y + .012)], edged(col, (.014, stripe), (.010, col), (.006, stripe)), pel, n=3, amp=.14, dark=.45, seg=26)
++
++
++def rani(J, sp, pel, hd, hair='#15100e'):
++    bare(hd); kings_band(hd, hair); sash(pel, TEAM); gold = mat('#f0b030', .3, .6)
++    for dp, r_ in ((.050, .0085), (.090, .0080)): beads([on(a, .268 - dp * ((1 + math.cos(R(a))) / 2) ** 1.6, .024) for a in range(-126, 127, 9)], r_, ('#fdf8ea',), sp, .010)
++    ball(.0150, gold, sp, on(0, .172, .032), (.6, 1, 1.2), seg=10); ball(.0090, mat('#b0202a', .25), sp, on(0, .172, .041), (.6, 1, 1.2), seg=8)
++    for q in 'LR': [tube(ringpts(r_, r_ - .001, z, n=16), .0075, gold, J['arm' + q], closed=True, seg=6) for z, r_ in ((-.050, .0400), (-.066, .0392))]
++
++
++def chhatra():
++    """The white umbrella of a king on a long gilded pole: white cloth between gold ribs, a band in the owner's colour, a gold fringe, a gold knob. Its lower end is at the origin."""
++    from horse import DYE as D, Kit, CLOTH, METAL
++    j = joint(); K, B = Kit(), Kit(); H, r, n = LONG, .47, 48; rows, cols = [], []
++    for q in np.linspace(0, 1, 12):
++        rows.append([Vector((r * q * math.cos(a), r * q * math.sin(a), H - .19 * q ** 1.9 + (.012 * math.cos(a * 12) if q > .9 else 0))) for a in (2 * math.pi * k / n for k in range(n))]); cols.append([D['gold'] if q > .93 or q < .12 or k % 8 == 0 else D['team'] if .66 < q < .88 else D['white'] * (.66 if (k // 4) % 2 else .56) for k in range(n)])
++    rows.append([p + Vector((0, 0, -.080 if k % 4 < 3 else -.03)) for k, p in enumerate(rows[-1])]); cols.append([D['gold'] if k % 4 < 3 else D['team'] for k in range(n)])
++    K.rows(rows, cols); B.tube([(0, 0, 0), (0, 0, H * .5), (0, 0, H + .05)], .019, D['gold'], 8); B.ball((0, 0, H + .085), .046, D['gold']); B.ball((0, 0, H + .145), .024, D['gold']); B.ball((0, 0, -.01), .028, D['gold'])
++    for k in range(8): a = 2 * math.pi * k / 8; B.tube([(0, 0, H - .26), (r * .4 * math.cos(a), r * .4 * math.sin(a), H - .13), (r * .8 * math.cos(a), r * .8 * math.sin(a), H - .15)], .007, D['wood'], 5)
++    K.make(CLOTH, j); B.make(METAL, j); return j
++
++
++def runs(n, stride, st=.215):
++    """A man running, one full stride in n pictures, covering `stride` of his own measure: so far the horse gallops in one of its strides. Both hands hold the pole; only body and legs work."""
++    S = stride * st / 2; out = []
++    def foot(q):      # from the moment it lands: ahead, lift, heel
++        if q < st: u = q / st; return S - 2 * S * u, .055 * max(0, (u - .55) / .45) ** 1.3 + .020 * max(0, 1 - u / .2), -14 * max(0, 1 - u / .25) + 50 * max(0, (u - .40) / .60) ** 1.3
++        u = (q - st) / (1 - st); e = u * u * (3 - 2 * u); x = -S + 2 * S * e - .10 * math.sin(math.pi * min(1, u / .35)) * (1 - e)
++        return x, .055 + .215 * math.sin(math.pi * min(1, u / .62) ** .9) * (1 if u < .62 else 0) + (.035 * math.sin(math.pi * (u - .62) / .38) if u >= .62 else 0) - .035 * max(0, (u - .85) / .15), 50 + 34 * math.sin(math.pi * min(1, u / .5)) if u < .5 else 50 - 64 * (u - .5) / .5
++    for i in range(n):
++        q = i / n; (lx, lz, lf), (rx, rz, rf) = foot(q), foot((q + .5) % 1); s = math.cos(2 * math.pi * q); low = math.cos(4 * math.pi * (q - st / 2))
++        out.append(pe.P(foot=1, sp=15, dz=.030 + .022 * low, x=.03, pr=2 * s, py=-10 * s, sy=10 * s, hy=-4 * s, head=-8, gL=(lx, .050, lz), fL=lf, gR=(rx, -.050, rz), fR=rf, tL=4, tR=4))
++    return out
++
++
++RIDES_AT, OVER = (-.86, .70), (-.10, -.02, 2.50)      # where the bearer's horse goes: half a length behind her, off her left flank; the top of the umbrella over her, both measured from her horse
++
++
++def chhatra_apart():
++    """The same umbrella in two pieces, so that it can be held from another horse: the canopy with its top at the origin, and a gilded pole one unit long that is stretched to the length needed."""
++    from horse import DYE as D, Kit, CLOTH, METAL
++    j, pole = joint(), joint(); K, B, Q = Kit(), Kit(), Kit(); r, n = .47, 48; rows, cols = [], []
++    for q in np.linspace(0, 1, 12):
++        rows.append([Vector((r * q * math.cos(a), r * q * math.sin(a), -.19 * q ** 1.9 + (.012 * math.cos(a * 12) if q > .9 else 0))) for a in (2 * math.pi * k / n for k in range(n))]); cols.append([D['gold'] if q > .93 or q < .12 or k % 8 == 0 else D['team'] if .66 < q < .88 else D['white'] * (.66 if (k // 4) % 2 else .56) for k in range(n)])
++    rows.append([q + Vector((0, 0, -.080 if k % 4 < 3 else -.03)) for k, q in enumerate(rows[-1])]); cols.append([D['gold'] if k % 4 < 3 else D['team'] for k in range(n)])
++    K.rows(rows, cols); B.ball((0, 0, .085), .046, D['gold']); B.ball((0, 0, .145), .024, D['gold']); B.tube([(0, 0, -.02), (0, 0, .05)], .019, D['gold'], 8)
++    for k in range(8): a = 2 * math.pi * k / 8; B.tube([(0, 0, -.26), (r * .4 * math.cos(a), r * .4 * math.sin(a), -.13), (r * .8 * math.cos(a), r * .8 * math.sin(a), -.15)], .007, D['wood'], 5)
++    K.make(CLOTH, j); B.make(METAL, j); Q.tube([(0, 0, 0), (0, 0, .5), (0, 0, 1)], .019, D['gold'], 8); Q.ball((0, 0, 0), .026, D['gold']); Q.make(METAL, pole); return j, pole
++
++
++def attend(M, N):
++    """Gives her the umbrella bearer N on his own plain, smaller horse: half a length behind her left flank in every picture. He never strikes: while she fights he sits still and draws the umbrella a little back and up, clear of her sword."""
++    can, pole = chhatra_apart(); first = M.pose; b = N.beasts[0][0]; b.scale *= .90; J = N.riders[0][0]
++    def pose(anim, i, n, d):
++        first(anim, i, n, d); F = Matrix.Rotation(R(-45 * d), 4, 'Z'); q = F @ Vector((*RIDES_AT, 0))
++        if anim == 'walk': N.pose('walk', (i + 3) % n, n, d)      # not in step with her horse
++        else: N.pose('idle', 0, 28, d)
++        for o in (b.root, J['root'], J['loose'], *N.lines): o.location.x += q.x; o.location.y += q.y
++        for o in [N.pool, *N.pool.children]: o.hide_render = True
++        bpy.context.view_layer.update(); k = math.sin(math.pi * i / n) if anim in ('attack', 'attack2') else 0
++        hand = J['handR'].matrix_world.translation.copy(); top = F @ (Vector(OVER) + Vector((-.16 * k, .14 * k, .12 * k))); u = (top - hand).normalized(); low = hand - u * .46
++        pole.matrix_world = Matrix.Translation(low) @ u.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Scale((top - low).length, 4, (0, 0, 1)); can.matrix_world = Matrix.Translation(top) @ F
++        bpy.context.view_layer.update()
++    M.pose = pose; M.bearer = N; return M
++
++
++# ------------------------------------------------------------------ the old Rani in her chair (Chandupatla, 1289), her messenger, King Mahadeva
++# Known: she was about eighty and died in that year; a stone at Chandupatla names her death. That she was carried in an open chair, the chair, its four bearers and the dress of all are ours.
++GEAR['oldrani'] = dict(GEAR['rudrama'], skin='#a8744a', dagger=False); GEAR['chairbearer'] = dict(GEAR['chhatradhara'], hat='wrap')
++GEAR['ranimessenger'] = dict(skin='#8a5230', torso='bare', dhoti=edged('#e9dcc0', (.014, MAD)), pleat=('#e9dcc0', '#c9b27a'), hem=.215, beard=None, tache='thin', hat='wrap', trim=GLD, shins=None, barefoot=True)
++SEUNA = '#d8981f'      # King Mahadeva of Devagiri (Seuna, also called Yadava): nothing is told of his looks; yellow and dark red are ours
++GEAR['mahadevaking'] = dict(skin='#9a6238', torso='lamellar', cols=('#a8752a', '#e0b85a'), dhoti=edged('#f4ead0', (.014, GLD), (.022, '#7a1a22'), (.008, GLD)), pleat=('#f4ead0', GLD), hem=.262, trim=GLD, torque=True, beads=True, cloak=True, shins='greave', beard='short', tache='up', hat='turban')
++GEAR['mahadevadriver'] = dict(skin='#7e4a2a', torso='bare', dhoti=edged(SEUNA, (.014, GLD)), pleat=(SEUNA, GLD), hem=.255, beard=None, tache='up', hat='wrap', trim=GLD, shins='anklet')
++
++
++def letter_tube(sp):
++    """The messenger's letter: a tube of bamboo with brass caps and a red seal cord, slung across his back."""
++    a, b = Vector((-.120, -.095, .020)), Vector((-.128, .095, .300)); rod(tuple(a), tuple(b), .021, mat('#c9a455', .6), sp, seg=9)
++    for q in (a, b): u = (b - a).normalized() * (.012 if q is a else -.012); rod(tuple(q - u), tuple(q + u), .0245, mat('#d8a23a', .3, .6), sp, seg=9)
++    m = a.lerp(b, .5); rod(tuple(m - (b - a) * .04), tuple(m + (b - a) * .04), .0235, mat('#b3241c', .8), sp, seg=9)
++    tube([on(g, z, .012) for g, z in ((150, .30), (100, .285), (40, .20), (-20, .10), (-80, .03), (-140, .02))], .006, mat('#7a4a22', .8), sp, seg=5)
++
++
++class Chair:
++    """The old Rani carried in an open chair on two poles by four men, the white umbrella fixed behind her. She sits upright and never fights: standing and moving only."""
++    POLE, MAN, HIGH = .30, .84, 1.075      # the poles' distance from the middle, how far before and behind it the men walk, the poles' height on their shoulders
++
++    def __init__(self):
++        from horse import DYE as D, Kit, CLOTH, METAL, TIMBER
++        self.men = [pe.soldier('chairbearer', True) for _ in range(4)]; self.rani = pe.soldier('oldrani', True); self.root = joint(); self.riders = [(self.rani, '', None, None)]; g = self.box = joint(self.root); K, W, M = Kit(), Kit(), Kit(); y = self.POLE; wood, red = C('#6a3a1c'), np.array(C('#9c1c24'))
++        for s in (1, -1):
++            W.tube([(-1.22, s * y, 0), (0, s * y, 0), (1.22, s * y, 0)], .030, C('#8a5a30'), 9)
++            for x in (-1.22, 1.22): M.ball((x, s * y, 0), .040, D['gold'], 9)
++            for x in (-.26, .24): W.tube([(x, s * (y - .02), -.02), (x, s * (y - .02), .16)], .022, wood, 7)      # the seat stands on the poles
++            W.tube([(-.28, s * (y - .02), .16), (-.28, s * (y - .02), .40), (.20, s * (y - .02), .40), (.26, s * (y - .02), .16)], .020, wood, 7); M.ball((.21, s * (y - .02), .41), .030, D['gold'], 8)      # arm rest
++        K.rows([[Vector((x, -y, .17)), Vector((x, y, .17))] for x in (-.30, .28)], [wood] * 2, closed=False); K.rows([[Vector((x, -y + .04, .215)), Vector((x, y - .04, .215))] for x in (-.26, .25)], [red] * 2, closed=False)      # the seat and its cushion
++        K.rows([[Vector((-.24, -y + .04, .17)), Vector((-.24, y - .04, .17))], [Vector((-.24, -y + .04, .215)), Vector((-.24, y - .04, .215))]], [red * .8] * 2, closed=False); K.rows([[Vector((.25, -y + .04, .17)), Vector((.25, y - .04, .17))], [Vector((.25, -y + .04, .215)), Vector((.25, y - .04, .215))]], [red * .8] * 2, closed=False)
++        rows, cols = [], []      # the back: a board with a round top, covered in the owner's colour with a gold edge
++        for j in range(9):
++            t = j / 8; z = .17 + .62 * t; w = (y - .02) * (1 if t < .6 else math.sqrt(max(0, 1 - ((t - .6) / .42) ** 2))); rows.append([Vector((-.29 - .05 * t, w * q, z)) for q in np.linspace(-1, 1, 9)]); cols.append([D['gold'] if abs(q) > .8 or j == 8 else D['team'] for q in np.linspace(-1, 1, 9)])
++        K.rows(rows, cols, closed=False); K.rows([[Vector((.30, -y, .02)), Vector((.30, y, .02))], [Vector((.46, -y, -.02)), Vector((.46, y, -.02))]], [wood] * 2, closed=False)      # a board for her feet
++        for o in (K.make(CLOTH, g), W.make(TIMBER, g), M.make(METAL, g)): o['earth'] = 1
++        can, pole = chhatra_apart(); can.parent = pole.parent = g; pole.location = (-.40, 0, .0); pole.scale = (1, 1, 1.64); can.location = (-.40 + .30, 0, 1.64); pole.rotation_euler = (0, R(10.4), 0); self.walk = pe.walk(8)
++
++    def pose(self, anim, i, n, d):
++        from mounted import sit_astride
++        F = Matrix.Rotation(R(-45 * d), 4, 'Z'); self.root.matrix_basis = F; go = anim == 'walk'; t = i / n if go else 0; up = .010 * math.sin(4 * math.pi * t) if go else 0; Z = self.HIGH
++        self.box.location = (0, 0, Z + up); self.box.rotation_euler = (R(1.4 * math.sin(2 * math.pi * t)) if go else 0, 0, 0)
++        for k, (J, x, s, late) in enumerate(zip(self.men, (self.MAN, self.MAN, -self.MAN, -self.MAN), (1, -1, 1, -1), (0, 4, 4, 0))):      # s: on the left or the right pole; the men of one pole walk in step, the two poles out of step
++            p = dict(self.walk[(i + late) % 8]) if go else pe.P(foot=1, gL=(.05, .055, 0), gR=(-.05, -.055, 0), tL=10, tR=12, dz=.004, sp=3, aL=(8, 14, -14), eL=26, aR=(8, 14, -14), eR=26)
++            p.update(sy=p['sy'] * .3, hy=0, **(dict(armR=1, oR=(.17, -.105, .985), vR=(.1, -1, -.7)) if s > 0 else dict(armL=1, oL=(.17, .105, .985), vL=(.1, 1, -.7)))); pe.apply(J, p, d, 'idle', 0, ''); q = F @ Vector((x, s * (self.POLE + .125), 0))
++            for o in (J['root'], J['loose'], J['pool']): o.location.x += q.x; o.location.y += q.y
++        J = self.rani; look = 5 * math.sin(2 * math.pi * t) if go else 0
++        S = F @ Matrix.Translation((-.10, 0, Z + up + .215 + .085 - .605 * pe.SCALE)); pe.apply(J, pe.P(foot=0, sp=1, head=2, hy=look, hL=(80, 8), hR=(80, 8), kL=84, kR=84, aL=(18, 16, -10), eL=62, aR=(18, 16, -10), eR=62), d, 'idle', 0, '', seat=S)
++        sit_astride(J, ((.99, .10, -.10),) * 2, ((.10, .0, -1.),) * 2)
++        for o in [J['pool'], *J['pool'].children]: o.hide_render = True
++        bpy.context.view_layer.update()
++
++
++# ------------------------------------------------------------------ the two old ministers on foot
++elder = lambda white, edge, skin, **k: {**dict(skin=skin, torso='bare', dhoti=edged(white, (.012, GLD), (.014, edge)), pleat=(white, edge), hem=.288, beard=None, tache='droop', grey=True, hat=None, trim=GLD, shins=None, barefoot=True, torque=True), **k}
++FOOT_GEAR = dict(kannaranayaka=elder('#f8f2e2', '#2f6b4a', '#a5693f', beard='full', hat='pagri', plain=True, cloth='#f4ecd8', beads=True), machayanayaka=elder('#d8a02c', '#8a3a1c', '#94592f', belly=True))
++
++
++def staff(ha):
++    """A minister's staff, as tall as his shoulder: dark wood, bound with brass, a round brass head. He leans on it and, if he must, strikes with it."""
++    g = joint(ha, (0, 0, -.018)); wood, brass = mat('#5a3219', .6), mat('#d8a23a', .3, .6); rod((-.60, 0, 0), (.68, 0, 0), .0150, wood, g, seg=9); rod((-.63, 0, 0), (-.58, 0, 0), .0180, brass, g, seg=9)
++    for x in (-.30, .14, .40, .62): rod((x, 0, 0), (x + .030, 0, 0), .0190, brass, g, seg=9)
++    ball(.034, brass, g, (.71, 0, 0), (1.1, 1, 1), seg=12); return g
++
++
++def minister(J, role, sp, pel, hd):
++    """Kannara-nayaka: a full grey beard, a white head cloth, white cotton with a green edge round both shoulders. Machaya-nayaka: stout, shaven chin, grey hair tied behind, a brick-red cloth over the left shoulder."""
++    gold = mat('#f0b030', .3, .6)
++    if role == 'kannaranayaka':
++        pat = lambda x, d: C('#2f6b4a') if x < .10 or x > .90 else C('#f8f2e2')
++        pe.ribbon([on(a, z, g) for a, z, g in ((22, -.090, .040), (26, .010, .032), (32, .100, .026), (46, .185, .022), (74, .246, .022), (110, .272, .024), (180, .266, .026), (250, .272, .024), (286, .246, .022), (312, .190, .022), (328, .120, .026), (334, .050, .032))], .118, pat, sp, .014, 3, nx=17)
++    else:
++        bare(hd); grey = mat('#8d867c', .7); ball(.077, grey, hd, (-.014, 0, .040), (1.0, .92, .84), seg=20); ball(.040, grey, hd, (-.090, 0, .030), (.9, 1.15, 1), seg=14); tube(ringpts(.026, .040, .030, n=14, cx=-.074), .0075, mat('#8a3a1c', .8), hd, closed=True, seg=6)
++        pat = lambda x, d: C(GLD) if x < .08 or x > .92 else C('#8a3a1c')
++        pe.ribbon([on(a, z, g) for a, z, g in ((50, -.020, .034), (48, .050, .028), (50, .120, .022), (58, .190, .018), (76, .246, .018), (98, .268, .018), (124, .244, .022), (142, .180, .026), (150, .100, .030), (154, .020, .036), (156, -.050, .044))], .100, pat, sp, .013, 3, nx=17)
++        for y in (1, -1): ball(.0130, gold, hd, (.004, y * .071, -.034), (.7, .7, 1.2), seg=8)
++    beads([on(a, .262 - .095 * ((1 + math.cos(R(a))) / 2) ** 1.6, .028) for a in range(-120, 121, 9)], .0095, (GLD, GLD, '#fdf8ea'), sp, .012)
++    g = J['items']['sword']; held = g.matrix_basis.copy(); up = Matrix(((0, 0, -1), (0, 1, 0), (1, 0, 0)))
++    def after(J, p, d, anim, i, item):      # standing and walking the staff stands on the ground beside him; only in a fight is it swung
++        g.matrix_basis = held
++        if anim.startswith('idle') or anim == 'walk':
++            bpy.context.view_layer.update(); m = g.matrix_world; at_ = m.translation.copy(); k = m.to_scale().x; at_.z = max(at_.z, .64 * k); g.matrix_world = Matrix.Translation(at_) @ (Matrix.Rotation(R(-45 * d), 3, 'Z') @ Matrix.Rotation(R(4), 3, 'Y') @ up).to_4x4() @ Matrix.Scale(k, 4)
++    J['after'] = after
+diff --git a/tools/blender/rajendra.py b/tools/blender/rajendra.py
+new file mode 100644
+index 0000000..393b22d
+--- /dev/null
++++ b/tools/blender/rajendra.py
+@@ -0,0 +1,46 @@
++"""What the people of Emperor Rajendra Chola's march to the Ganges (about 1022) and of his raid on Srivijaya (about 1025) wear; heroes.py and footheroes.py ask this file for it.
++
++Known (Wikipedia: Rajendra I, Chola expedition to North India, Indraratha, Mahipala I, South-East Asia campaign of Rajendra I, Sangrama Vijayatunggavarman): the Tiruvalangadu plates and the Thanjavur
++inscription name the kings who were beaten, among them Indraratha and Mahipala, and tell that King Sangrama Vijayottunggavarman of Kadaram was taken with his elephants and the jewelled war gate of his city;
++General Araiyan Rajarajan led the northern march. Of nobody's looks is anything told; the name of the commander of the fleet is not recorded.
++Ours: all dress and faces. The Chola officers as the Chola soldiers of this game (waist cloth, bare breast, hair in a knot) with a gold arm band and a shoulder cloth; King Mahipala in white with a low gold
++crown of leaves; King Indraratha with bow on an elephant under a green sunshade; King Sangrama in a long patterned waist cloth to the ankle, bare breast, gold collar and a plain pointed crown in tiers, as the
++dress of kings in the stone carvings of Sumatra and Java of his time is usually described (from memory, as a source for dress only; no carving was copied and no figure of the old stories is shown);
++his soldier in a short patterned cloth with a head cloth, spear and long shield; the bowman of the forest in a hip cloth of leaf green with a long bow."""
++from core import *
++import people as pe
++from people import edged, weave, C, CRM, GLD, MAD, TEAM
++
++CHOLA = dict(skin='#8a5230', torso='bare', dhoti=edged('#f6efe0', (.016, GLD), (.014, '#a3201f'), (.008, GLD)), pleat=('#f6efe0', GLD), hem=.250, beard=None, tache='up', hat='knot', trim=GLD, shins='anklet', barefoot=True, torque=True, baldric=True)
++BATIK = weave('dot', 9, .050, '#6a2f1a', '#e0b45a')
++FOOT_GEAR = dict(
++    araiyan=dict(CHOLA, beads=True, hip=edged('#a3201f', (.012, GLD), (.014, '#f6efe0'))),
++    fleetcommander=dict(CHOLA, skin='#7d4a2a', dhoti=edged('#1f6a6a', (.016, GLD), (.014, '#f6efe0'), (.008, GLD)), pleat=('#1f6a6a', GLD), beard='short', hat=None),
++    sangrama=dict(boot=('#6a2f1a', GLD, '#6a2f1a'), skin='#b07a4c', torso='bare', dhoti=edged(BATIK, (.016, GLD), (.012, '#f4ead0')), nopleat=True, hem=.250, beard=None, tache='thin', hat=None, trim=GLD, shins='anklet', barefoot=True, torque=True, beads=True, belly=True),
++    srivijayasoldier=dict(skin='#a8744a', torso='bare', dhoti=edged(weave('stripe', 9, .1, TEAM, '#f4ead0', '#3a2418'), (.014, '#f4ead0'), (.010, '#3a2418')), pleat=(TEAM, '#3a2418'), hem=.205, beard=None, tache='none', hat='wrap', trim='#e0b45a', shins=None, barefoot=True),
++    forestbowman=dict(skin='#8a5230', torso='bare', hip=edged('#4f6b2a', (.012, TEAM), (.014, '#3a2a18')), dhoti=edged('#4f6b2a', (.014, TEAM), (.012, '#3a2a18')), nopleat=True, hem=.185, beard=None, tache='up', hat='knot', trim='#d9a640', shins=None, barefoot=True, torque=False, quiver=True))
++SKIRT = dict(sangrama=('#6a2f1a', 1.16, '#e0b45a'))      # his waist cloth reaches the ankle
++GEAR = dict(
++    mahipala=dict(skin='#a5683c', torso='bare', dhoti=edged('#f6efdf', (.014, GLD), (.022, '#b3241c'), (.008, GLD)), pleat=('#f6efdf', GLD), hem=.268, beard=None, tache='up', hat=None, trim=GLD, torque=True, beads=True, shins='anklet', baldric=True, dagger=True),
++    indrarathaking=dict(skin='#8f5a34', torso='lamellar', cols=('#3f6a3a', '#d8b050'), dhoti=edged('#f4ead0', (.014, GLD), (.022, '#2f6b3a'), (.008, GLD)), pleat=('#f4ead0', GLD), hem=.262, trim=GLD, torque=True, beads=True, cloak=True, shins='greave', beard='short', tache='up', hat='turban'),
++    indrarathaguard=dict(skin='#7a4628', torso='bare', dhoti=edged('#2f6b3a', (.014, GLD)), pleat=('#2f6b3a', GLD), hem=.262, trim=GLD, shins='anklet', beard='short', tache='up', hat='wrap'),
++    indrarathadriver=dict(skin='#7e4a2a', torso='bare', dhoti=edged('#2f6b3a', (.014, GLD)), pleat=('#2f6b3a', GLD), hem=.255, beard=None, tache='up', hat='wrap', trim=GLD, shins='anklet'))
++TEAMS = dict(indraratha=('#2f6b3a', '#173a20', '#d8a02c'))
++
++
++def tiered_crown(hd):
++    """King Sangrama: a plain pointed crown of gold in three tiers with a knob, a broad band at the brow, long ear ornaments. No figure on it."""
++    gold, red = mat('#f0b030', .3, .6), mat('#b0202a', .25)
++    loft([(.034, .080, .070, -.006), (.070, .078, .068, -.007), (.090, .062, .054, -.009), (.124, .058, .050, -.011), (.142, .042, .036, -.013), (.176, .036, .031, -.015), (.196, .018, .016, -.017), (.226, .006, .006, -.018)], gold, hd, sub=3, seg=22); ball(.014, gold, hd, (-.018, 0, .236), seg=10)
++    for z, q in ((.046, 1.04), (.094, .80), (.146, .56)): tube(pe.ringpts(.082 * q, .072 * q, z, n=26, cx=-.007 - (z - .046) * .06), .0085, gold, hd, closed=True, seg=7)
++    ball(.012, red, hd, (.086, 0, .050), (.6, 1, 1.2), seg=10)
++    for y in (1, -1): tube([(.004, y * .068, -.020), (.004, y * .072, -.060), (.004, y * .070, -.094)], [.010, .014, .006], gold, hd, seg=7); tube([(-.030, y * .062, .020), (-.050, y * .068, -.030), (-.054, y * .070, -.070)], [.015, .016, .009], mat('#15100e', .8), hd, seg=8)
++
++
++def leaf_crown(hd):
++    """King Mahipala: a low crown of gold leaves over the bound hair, a jewel in front."""
++    gold, jet = mat('#f0b030', .3, .6), mat('#15100e', .8); ball(.076, jet, hd, (-.012, 0, .044), (1.02, .92, .86), seg=18); ball(.040, jet, hd, (-.060, 0, .100), seg=12)
++    for z, w in ((.050, .011), (.070, .007)): tube(pe.ringpts(.088, .078, z, .010, n=30, cx=-.004), w, gold, hd, closed=True, seg=7)
++    for k in range(-3, 4): g = R(k * 26); h = .078 - .010 * abs(k); loft([(0, .006, .016), (h * .5, .006, .018), (h * .85, .004, .010), (h, .002, .002)], gold, hd, loc=(.090 * math.cos(g) - .004, .080 * math.sin(g), .060 + .008 * math.cos(g)), rot=(0, 0, k * 26), sub=3, seg=9)
++    ball(.011, mat('#1f8f5a', .2), hd, (.094, 0, .086), seg=8)
++    for y in (1, -1): ball(.0150, gold, hd, (.004, y * .066, -.036), (.8, .6, 1.1), seg=8)
+diff --git a/tools/blender/vengi.py b/tools/blender/vengi.py
+new file mode 100644
+index 0000000..69aa140
+--- /dev/null
++++ b/tools/blender/vengi.py
+@@ -0,0 +1,93 @@
++"""What the people of Emperor Rajaraja Chola's battles in the Telugu country and against the Western Chalukyas wear (about 999 to 1007); heroes.py and footheroes.py ask this file for it.
++
++Known (Wikipedia: Saktivarman I, Jata Choda Bhima, Satyashraya, Rajaraja I): Prince Saktivarman of Vengi, of the Eastern Chalukyas, lived at the Chola court and was set on the throne of Vengi about 999;
++Jata Choda Bhima, a Telugu Choda, had taken Vengi and was beaten and killed; King Satyashraya of the Western Chalukyas of Kalyani (ruled 997 to 1008) fought the Cholas. Nothing is told of how any of them looked.
++Ours, after the wishes of the story (docs/writing/figures-needed.md): Saktivarman about 35, slim, white cotton with a shawl, hair bound up with a plain gold band, no crown; Jata Choda Bhima about 50, broad,
++black beard, a coat of mail, a long spear, on an elephant with dark blue cloth like his flag; Satyashraya about 45, moustache, a padded coat of dark red with a gold-edged cloth over the shoulder and a high cap of
++stiff gold-yellow cloth with dark red bands; the Chalukya spearman in a padded coat and hip cloth with a long spear and a large round shield of hide. Stirrups and saddles as on all riders of the game.
++No drawing or carving was copied."""
++from core import *
++import people as pe
++from people import edged, weave, C, CRM, GLD, MAD, TEAM
++
++WHITE, WINE, NIGHT = '#f6efdf', '#7a1a22', '#1f3f73'
++GEAR = dict(
++    saktivarman=dict(skin='#a5683c', torso='bare', dhoti=edged(WHITE, (.014, GLD), (.020, '#2f7a6a'), (.008, GLD)), pleat=(WHITE, GLD), hem=.270, beard=None, tache='thin', hat=None, trim=GLD, torque=True, beads=True, shins='anklet', baldric=True),
++    satyashraya=dict(skin='#96603a', torso='quilt', coat=(WINE, '#4a0f14', GLD), edge=GLD, sleeve=edged(WINE, (.012, GLD)), long=WINE, dhoti=edged('#e6d6ae', (.014, GLD), (.018, WINE), (.008, GLD)), pleat=('#e6d6ae', GLD), hem=.262, beard=None, tache='up',
++                     hat=None, trim=GLD, torque=True, shins='greave', baldric=True, dagger=True),
++    bhimaking=dict(skin='#8a5630', torso='mail', mail=pe.MAIL, dhoti=edged(NIGHT, (.014, GLD), (.020, '#e6d6ae'), (.008, GLD)), pleat=(NIGHT, GLD), hem=.262, beard='full', tache='up', belly=True, hat='turban', trim=GLD, torque=True, guards=True,
++                            shins='greave'),
++    bhimadriver=dict(skin='#7e4a2a', torso='bare', dhoti=edged(NIGHT, (.014, GLD)), pleat=(NIGHT, GLD), hem=.255, beard=None, tache='up', hat='wrap', trim=GLD, shins='anklet'))
++# The battle of Maski (about 1021): King Jayasimha II of the Western Chalukyas, Prince Vijayaditya and Prince Rajaraja Narendra of Vengi. Only names and kinship are known; all looks are ours.
++GEAR['jayasimha'] = dict(GEAR['satyashraya'], skin='#8f5a34', coat=('#1f5a3a', '#0f3320', GLD), sleeve=edged('#1f5a3a', (.012, GLD)), long='#1f5a3a', dhoti=edged('#e6d6ae', (.014, GLD), (.018, '#1f5a3a'), (.008, GLD)), beard='short')
++PRINCES = dict(vijayaditya=dict(skin='#96603a', torso='bare', dhoti=edged('#7a3a8a' if False else '#2f5c2a', (.014, GLD), (.020, '#e6d6ae'), (.008, GLD)), pleat=('#2f5c2a', GLD), hem=.270, beard='short', tache='up', hat='turban', trim=GLD, torque=True, beads=True, shins='anklet', baldric=True),
++               rajarajanarendra=dict(skin='#a5683c', torso='bare', dhoti=edged(WHITE, (.014, GLD), (.020, '#2f7a6a'), (.008, GLD)), pleat=(WHITE, GLD), hem=.270, beard=None, tache='none', hat=None, trim=GLD, torque=True, shins='anklet', baldric=True))
++SPEARMAN = dict(skin='#8f5630', torso='quilt', coat=('#c9b68a', '#8f7a4c', MAD), edge=MAD, dhoti=edged(TEAM, (.014, '#e6d6ae'), (.012, MAD)), pleat=(TEAM, MAD), hem=.215, beard=None, tache='up', hat='wrap', trim=MAD, shins='anklet', barefoot=True)
++FOOT_GEAR = dict(chalukyaspear=SPEARMAN, chalukyaspearbroken=SPEARMAN)
++TEAMS = dict(bhima=(NIGHT, '#12233f', '#d8a02c')); HIDE = '#5a534d'
++
++
++def hair_band(hd):
++    """Saktivarman: the hair bound up in a knot on the crown, a plain gold band round the brow, a ring in each ear. No crown: that comes only at the end of the story."""
++    hair, gold = mat('#15100e', .8), mat('#f0b030', .3, .6)
++    ball(.074, hair, hd, (-.012, 0, .040), (1.02, .98, .80), seg=16); ball(.040, hair, hd, (-.024, 0, .112), (1., 1., .86), seg=12); tube(pe.ringpts(.030, .030, .086, n=16, cx=-.024), .0075, gold, hd, closed=True, seg=6)
++    tube(pe.ringpts(.084, .074, .040, .008, n=28, cx=-.004), .0085, gold, hd, closed=True, seg=7)
++    for y in (1, -1): ball(.0135, gold, hd, (.004, y * .066, -.036), (.8, .6, 1.1), seg=8)
++
++
++def high_cap(hd, field='#d8981f', band=WINE):
++    """Satyashraya: a high cap of stiff gold-yellow cloth, narrower above, with a round top and a gold knob, a broad dark red band at the brow and a narrow one above, one red stone in front."""
++    cloth, gold, red = mat(field, .8), mat('#f0b030', .3, .6), mat(band, .85)
++    loft([(.030, .084, .074, -.006), (.075, .080, .070, -.008), (.130, .068, .060, -.012), (.180, .054, .047, -.016), (.214, .036, .032, -.018), (.232, .012, .012, -.019)], cloth, hd, sub=4, seg=24); ball(.016, gold, hd, (-.019, 0, .240), seg=10)
++    for z, w, q in ((.048, .0125, 1.03), (.150, .0075, .78)): tube(pe.ringpts(.084 * q, .074 * q, z, n=28, cx=-.006 - (z - .048) * .08), w, red, hd, closed=True, seg=7)
++    ball(.0125, mat('#b0202a', .25), hd, (.088, 0, .052), (.6, 1, 1.2), seg=10)
++    for y in (1, -1): ball(.0150, gold, hd, (.004, y * .066, -.036), (.8, .6, 1.1), seg=8); tube([(-.030, y * .062, .020), (-.050, y * .068, -.030), (-.054, y * .070, -.070)], [.015, .016, .009], mat('#15100e', .8), hd, seg=8)
++
++
++def long_spear(ha):
++    """The foot soldier's long spear: a plain shaft of bamboo half as long again as the man, an iron shoe, a narrow leaf blade bound on with red cord."""
++    g = joint(ha, (0, 0, -.018)); st = mat('#dfe9ea', .35, .25); rod((-.74, 0, 0), (.96, 0, 0), .0140, mat('#b08a48', .7), g, seg=8); rod((-.80, 0, 0), (-.73, 0, 0), .006, mat('#6a7076', .4, .4), g, .016)
++    for x in (-.40, -.02, .36, .70): rod((x, 0, 0), (x + .014, 0, 0), .0165, mat('#7a5a2a', .7), g, seg=8)
++    rod((.90, 0, 0), (.99, 0, 0), .0185, mat(MAD, .8), g, seg=8); v = []
++    for x, w, t in ((.98, .010, .009), (1.04, .034, .011), (1.10, .036, .010), (1.20, .020, .007), (1.30, .002, .001)): v += [(x, 0, w), (x, t, 0), (x, 0, -w), (x, -t, 0)]
++    mesh(v, [(i + 4 * r, (i + 1) % 4 + 4 * r, 4 + (i + 1) % 4 + 4 * r, 4 + i + 4 * r) for r in range(4) for i in range(4)], st, g, smooth=False); return g
++
++
++def big_shield(g, r=.215):
++    """A large round shield of hide for the spearman: dark, a rim and a broad ring in the owner's colour, a brass boss. It faces +y."""
++    n, m = 44, 10; v, c, f = [(0, .050, 0)], [C('#c9a24a')], []
++    for q in range(1, m + 1):
++        t = q / m; h = .050 * (1 - t * t)
++        for k in range(n): a = 2 * math.pi * k / n; v.append((r * t * math.cos(a), h, r * t * math.sin(a))); c.append(C('#c9a24a') if t < .16 else C('#3a2418') if t > .93 else C(TEAM) if .52 < t < .80 else C('#e6d6ae') if .46 < t < .86 else C('#2a1a12'))
++    f += [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)] + [(1 + (q - 1) * n + k, 1 + q * n + k, 1 + q * n + (k + 1) % n, 1 + (q - 1) * n + (k + 1) % n) for q in range(1, m) for k in range(n)]
++    mesh(v, f, mat('#ffffff', .85, vcol=True), g, cols=c)
++    v2 = [(r * math.cos(2 * math.pi * k / n), -.004, r * math.sin(2 * math.pi * k / n)) for k in range(n)]; mesh(v2 + [(0, .0, 0)], [(k, (k + 1) % n, n) for k in range(n)], mat('#5a3a22', .9), g)
++
++
++# the same turban, arm rings and shoulder cloth as the riders wear (heroes.py), for the men on foot
++def turban(hd, cloth, stripe):
++    """A big turban of the south: four slanting turns with a gold stripe, a knot at the side, a jewel over the brow."""
++    cl, st, gold, red = mat(cloth, .85), mat(stripe, .8), mat('#f0b030', .3, .6), mat('#b0202a', .25); n = 32; ball(.076, cl, hd, (-.010, 0, .078), (1, .90, .72), seg=18)
++    for z, r_, t, m in ((.046, .0215, .013, cl), (.068, .0235, -.016, cl), (.090, .0205, .015, cl)):
++        p = lambda e=0, w=0: [(-.008 + (.096 + e - (z - .04) * .22) * math.cos(a), (.085 + e - (z - .04) * .22) * math.sin(a), z + w + t * math.sin(a)) for a in (2 * math.pi * k / n for k in range(n))]; tube(p(), r_, m, hd, closed=True, seg=8); tube(p(r_ * .92, .007), .0042, st, hd, closed=True, seg=5)
++    ball(.044, cl, hd, (-.060, .072, .086), (1, .9, .9), seg=14); tube([(-.076, .080, .090), (-.104, .092, .050), (-.112, .098, -.010), (-.108, .102, -.070)], [.012, .020, .021, .007], cl, hd, seg=8); ball(.017, gold, hd, (.104, 0, .072), (.55, 1, 1.25), seg=10); ball(.010, red, hd, (.112, 0, .072), (.6, 1, 1.2), seg=8)
++    for y in (1, -1): ball(.0150, gold, hd, (.004, y * .068, -.036), (.8, .6, 1.1), seg=8)
++
++
++def armlets(J, up=True):
++    """Two broad gold rings on each upper arm, three on each wrist."""
++    gold = mat('#f0b030', .3, .6)
++    for sd in 'LR': [tube(pe.ringpts(r_, r_ - .001, z, n=16), .0080, gold, J['el' + sd], closed=True, seg=6) for z, r_ in ((-.116, .0285), (-.138, .0270), (-.160, .0260))]
++
++
++def shawl(sp, field, rim):
++    """The second piece of cotton: over the left shoulder, one end before the breast, the other down the back."""
++    pat = lambda x, d: C(rim) if x < .12 or x > .88 else C(field)
++    pe.ribbon([pe.on(a, z, g) for a, z, g in ((50, -.020, .034), (48, .050, .028), (50, .120, .022), (58, .190, .018), (76, .246, .018), (98, .268, .018), (124, .244, .022), (142, .180, .026), (150, .100, .030), (154, .020, .036), (156, -.050, .044))], .092, pat, sp, .013, 3, nx=17)
++
++
++def broken(p):
++    """A man whose rank is broken: the shield hangs by his side, the back is bent, the head down, the spear no longer upright."""
++    p = dict(p); p.update(armL=0, aL=(6, 9, -8), eL=10, sp=p.get('sp', 3) + 9, head=p.get('head', 0) + 10)
++    if 'ax' in p: a = p['ax']; p['ax'] = (a[0] + .34, a[1] - .12, a[2])
++    return p
+diff --git a/tools/figure_sheet.py b/tools/figure_sheet.py
+new file mode 100644
+index 0000000..063fab6
+--- /dev/null
++++ b/tools/figure_sheet.py
+@@ -0,0 +1,45 @@
++"""A small picture sheet of a finished figure for docs/figures: every direction standing, one direction walking and striking, and the figure at the size of the game beside units that are in it already.
++
++    python3 tools/figure_sheet.py <unit> [unit beside it ...]        writes docs/figures/<unit>.png
++"""
++import json, os, sys
++import numpy as np
++from PIL import Image
++
++HERE = os.path.dirname(os.path.abspath(__file__)); SPR = os.path.join(HERE, '..', 'assets', 'sprites'); GRASS = (98, 128, 58, 255)
++
++
++def red(im):
++    """The owner's colour (magenta in the sheet) shown as red."""
++    a = np.array(im.convert('RGBA')).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = np.maximum(r, b); t = (np.minimum(r, b) > 1.9 * g + 12) & (abs(r - b) < .35 * m) & (a[..., 3] > 200)
++    L = np.minimum(1, m / 255 * 1.12)[..., None]; q = (g / np.maximum(m, 1))[..., None]; a[..., :3] = np.where(t[..., None], (np.array((200, 55, 45)) * (1 - q) + 255 * q) * L, a[..., :3]); return Image.fromarray(a.astype(np.uint8))
++
++
++class Unit:
++    def __init__(self, man, kind): self.m = man['units'][kind]; self.im = {}; self.n = len(self.m['frames']) // len(self.m['dirs'])
++    def frame(self, d, f):
++        x, y, w, h, ax, ay, *part = self.m['frames'][d * self.n + f]; name = (self.m.get('files') or [self.m['file']])[part[0] if part else 0]
++        if name not in self.im: self.im[name] = Image.open(os.path.join(SPR, name)).convert('RGBA')
++        return red(self.im[name].crop((x, y, x + w, y + h))), ax, ay
++    def strip(self, cells, k=1.):
++        """Frames side by side on grass, feet on one line; k: enlargement."""
++        fr = [self.frame(d, f) for d, f in cells]; up = max(ay for _, _, ay in fr); down = max(i.height - ay for i, _, ay in fr); left = max(ax for _, ax, _ in fr); right = max(i.width - ax for i, ax, _ in fr); w = left + right + 8
++        out = Image.new('RGBA', (w * len(fr), up + down + 8), GRASS)
++        for n, (i, ax, ay) in enumerate(fr): out.alpha_composite(i, (n * w + 4 + left - ax, 4 + up - ay))
++        return out.resize((round(out.width * k), round(out.height * k)), Image.NEAREST if k >= 1 else Image.LANCZOS)
++
++
++def sheet(kind, beside):
++    man = json.load(open(os.path.join(SPR, 'manifest.json'))); u = Unit(man, kind); A = u.m['anims']; one = lambda a: A[a][0]; many = lambda a: range(A[a][0], A[a][0] + A[a][1])
++    rows = [u.strip([(d, one('guard' if 'guard' in A else 'idle')) for d in range(8)]), u.strip([(3, f) for f in many('walk')]), u.strip([(3, f) for f in many('attack' if A.get('attack', [0, 1])[1] > 1 else 'hurt' if 'hurt' in A else 'idle')])]
++    small = [u.strip([(d, one('idle')) for d in (1, 3, 5, 7)], .5)] + [Unit(man, b).strip([(3, man['units'][b]['anims']['idle'][0])], .5) for b in beside if b in man['units']]
++    h = max(i.height for i in small); line = Image.new('RGBA', (sum(i.width for i in small), h), GRASS); x = 0
++    for i in small: line.alpha_composite(i, (x, h - i.height)); x += i.width
++    rows.append(line); out = Image.new('RGB', (max(r.width for r in rows), sum(r.height for r in rows)), GRASS[:3]); y = 0
++    for r in rows: out.paste(r.convert('RGB'), (0, y)); y += r.height
++    os.makedirs(os.path.join(HERE, '..', 'docs', 'figures'), exist_ok=True); out.save(os.path.join(HERE, '..', 'docs', 'figures', kind + '.png'), optimize=True); print(kind, out.size)
++
++
++if __name__ == '__main__':
++    if len(sys.argv) < 2: sys.exit(__doc__)
++    sheet(sys.argv[1], sys.argv[2:] or ['rajput', 'swordsman', 'spearman'])

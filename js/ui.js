@@ -1,22 +1,47 @@
 // The HTML interface around the map: resources, selection panel, command buttons, messages.
-import { stamped } from './fresh.js';
+import { kindOf, royalTent } from './sprites.js';
+import { firstLine } from './missions/first_line.js';
+import { roam, roams } from './scout.js';
+import { stamped, pic as kept } from './fresh.js';
 import { LOOK } from './looks.js';
 import { LOT, priceOf, feeOf } from './market.js';
-import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, PLAYERS, AGES, AGE_MAX, queued, nameOf, costOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
-import { IMPROVEMENTS, offers } from './improve.js';
+import { UNITS, BUILDINGS, BUILD_MENU, RES, RES_LABEL, resWord, PLAYERS, AGES, AGE_MAX, POP_CAP, queued, nameOf, ageOf, armorOf, faceOf, reachOf, volleyOf } from './data.js';
+import { IMPROVEMENTS, costNow, offers, range } from './improve.js';
+import { STUDIES, ROWS, MOST, stateOf, running, begin, drop, timeOf, slits, plate } from './vidya.js';
 import { barred, taken } from './kingdoms.js';
 import { NAMES as TREE_NAMES } from './grove.js';
-import { PLACES, SLOTS, look, store, forget, fetchSlot } from './save.js';
+import { PLACES, SLOTS, AUTOS, look, store, forget, fetchSlot } from './save.js';
+import { LEVEL_NAME } from './levels.js';
 import { find } from './campaigns.js';
 import { LINES } from './regions.js';
+import { FORMS, formOf } from './orders.js';
+import { navigable } from './dock.js';
 
 const $ = (id) => document.getElementById(id);
-const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + k).join(', ');
+const costText = (cost) => Object.entries(cost).map(([k, v]) => v + ' ' + resWord(k)).join(', ');
 // Names on buttons have room for one line.
-const BRIEF = { 'Chola Spearman': 'Chola', Swordsman: 'Swords', Storehouse: 'Stores', Watchtower: 'Tower', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai' };
+const BRIEF = { 'Fishing Boat': 'Fishing', 'Chola Spearman': 'Chola', Swordsman: 'Swords', 'Matchlock Man': 'Matchlock', Storehouse: 'Stores', 'Archer Tower': 'Archers', Watchtower: 'Watch', 'Royal Guard': 'Guard', 'Elephant Yard': 'Elephants', 'Archery Yard': 'Archery', 'Siege Yard': 'Siege', 'Malik-e-Maidan': 'Malik', Mahashilakantaka: 'Mahashila', 'Maratha Light Horse': 'Maratha', 'Afghan Rider': 'Afghan', 'Elephant Archers': 'Bow Eleph.', 'Rajput Horseman': 'Rajput', 'Prithviraj Chauhan': 'Prithviraj', 'Govind Rai of Delhi': 'Govind Rai', 'Shiva Kashid': 'Shiva Kashid', 'Shivaji Maharaj': 'Shivaji Maharaj', 'Bhil Archer': 'Bhil', 'Gond Archer': 'Gond', 'Dandpatta Swordsman': 'Dandpatta', 'Cart from Jinji': 'Cart', 'Load from Jalna': 'Loads', 'Load from Surat': 'Loads' }; // who sits in a litter keeps the whole name; two kinds of archers or swordsmen side by side are told apart
 const LETTERS = 'ertyuiofgjklzcvbnm'; // not W A S D, Q, X, H and P, which have work of their own
-const brief = (name) => BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name);
+// Where the villager's menu is too wide for the bar, these stand together behind one button, the first group first.
+const FOLDS = [['guard', ['lookout', 'tower', 'malik', 'wall', 'gate_x'], 'Defence', 'Defence: towers, walls and gates.'], ['royal', ['town', 'wonder'], 'Royal', 'Royal works: the Royal Hall and the great temple of your age.']];
+const EMPTY = '<i class="cmd" style="visibility:hidden" aria-hidden="true"></i>'; // a place in the bar that is kept free
+const NOBLE = new Map(Object.values(UNITS).filter((u) => u.hero).map((u) => [u.name, u.short || u.name])), brief = (name) => NOBLE.get(name) || BRIEF[name] || (name.length > 10 ? name.split(' ').pop() : name); // a hero keeps the whole name, or the short form given in data.js: never the last word alone
 const costTag = (cost, have) => `<em class="cost">${Object.entries(cost).map(([k, v]) => `<i class="${k}${have[k] < v ? ' short' : ''}">${v}</i>`).join('')}</em>`;
+const clock = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+// Why no more people come, in one plain sentence: houses are missing, or the age holds no more.
+export function roomText(g) {
+  const p = g.players[0], most = g.popMostOf(0), age = AGES[p.age].name;
+  if (p.popCap < most) return `No room for more people. Build houses.`;
+  if (g.mission) return `You have ${p.popCap} people, as many as there can be.`;
+  if (p.age < g.lastAge) return `The ${age} can hold ${most} people. The next age holds more.`;
+  if (most < POP_CAP && !g.rules) return `The ${age} can hold ${most} people. The Great Capital at the Royal Hall holds ${POP_CAP}.`;
+  return `Your kingdom holds ${most} people, as many as there can be.`;
+}
+// The weapon a kind of soldier is known by, shown large on its button (pictures: tools/blender/arms.py). Villagers, carriers and carts have none.
+const ARMS = { spearman: 'spear', phalangite: 'spear', cholaguard: 'spear', kadambavasa: 'spear', matchlockman: 'gun', camelgun: 'gun', owncamelgun: 'gun', figueiredo: 'gun', trumpeter: '', rathamusala: '' };
+// The weapon of a kind of soldier. A king or lord has none: he is known by the umbrella over his button.
+export const armOf = (t) => { const d = UNITS[t]; if (!d || d.unarmed || d.hero) return ''; if (t in ARMS) return ARMS[t]; const far = d.range > 1.5; return { inf: 'sword', archer: 'bow', cav: far ? 'bow' : 'lance', chariot: 'bow', elephant: far ? 'bow' : 'goad', gun: 'cannon' }[d.cls] || ''; };
+const armTag = (t) => { const a = armOf(t); return a ? `<i class="arm" style="background-image:url(${stamped(`assets/ui/w_${a}.png`)})"></i>` : ''; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // The stone of an age, fetched before it is needed.
@@ -30,13 +55,22 @@ function quarry(age) {
   fetched[age] = STONE.filter((k) => !small || !/^(z|qtile|arch|plaque)/.test(k)).map((k) => { const i = new Image(), [n, state] = k.split('_'); i.src = stamped(`assets/ui/${n}${small && /^(mapbay|lintelp?|cornice|joint|ring)$/.test(n) ? 's' : ''}${age}${state ? '_' + state : ''}${plain && /^(march|lintelp?|cornice|pil|arch|mapbay|joint)$/.test(n) ? '_1x' : ''}.webp`); return i; });
 }
 
+const royal = (t) => (UNITS[t]?.hero ? ' royal' + (/\S{13}/.test(UNITS[t].name) ? ' lengthy' : '') : ''); // the button of a leader; lengthy: a name with a word that needs its letters closer together (css/leader.css)
 export class UI {
   constructor(app) {
     this.app = app;
     this.dirty = true;
     this.sig = '';
     this.t = 0;
+    this.news = [];
     this.el = { info: $('info'), cmds: $('cmds'), hint: $('hint'), toasts: $('toasts'), clock: $('clock'), pop: $('pop') };
+    // The board of the Vidyapitha (js/vidya.js): rows of studies by subject. It opens over the panel while that building is selected.
+    const st = this.el.studies = document.createElement('div'); st.id = 'studies'; st.hidden = true; st.innerHTML = '<div class="lore"><h4></h4><div class="count">Studies running <b></b></div><div class="bar"><i></i></div><p class="says"></p></div><div class="board"></div>'; $('hud').append(st);
+    st.addEventListener('click', (e) => { const b = e.target.closest('button[data-act]'); if (b) this.act(b.dataset.act, b.dataset.arg); });
+    st.addEventListener('pointerover', (e) => { const b = e.target.closest('button[data-arg]'); if (b) this.sayStudy(b.dataset.arg); });
+    st.addEventListener('focusin', (e) => { const b = e.target.closest('button[data-arg]'); if (b) this.sayStudy(b.dataset.arg); });
+    st.addEventListener('pointerdown', () => { this.held = true; });
+    for (const ev of ['pointerdown', 'wheel', 'contextmenu']) st.addEventListener(ev, (e) => e.stopPropagation()); // the land below is not clicked through it; the release goes on to the window, which lets the board be drawn anew
     this.resEl = {};
     for (const r of RES) this.resEl[r] = $('res-' + r);
     this.el.cmds.addEventListener('click', (e) => {
@@ -48,39 +82,49 @@ export class UI {
     const showHint = (e) => {
       const b = e.target.closest('button[data-hint]');
       if (!b) return;
-      const touch = matchMedia('(hover: none)').matches, letter = touch ? '' : LETTERS[[...this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')].indexOf(b)];
-      this.tell(b.dataset.hint, b.querySelector('.cost'), touch ? 5000 : 0);
-      if (letter) { const s = document.createElement('small'); s.textContent = `Key ${letter.toUpperCase()}`; this.el.hint.append(' ', s); }
-      const h = this.el.hint, half = h.offsetWidth / 2 + 6, at = b.getBoundingClientRect(); // over the button it speaks of
-      h.style.left = Math.max(half, Math.min(innerWidth - half, at.left + at.width / 2)) + 'px';
+      const touch = matchMedia('(hover: none)').matches, menu = this.lettered, letter = touch ? '' : LETTERS[menu ? (b.dataset.act === 'build' ? menu.indexOf(b.dataset.arg) : -1) : [...this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')].indexOf(b)];
+      this.tell(b.dataset.hint, b.querySelector('.cost'), touch ? 5000 : 0, b.dataset.name);
+      const key = letter || (touch ? '' : b.dataset.key) || '';
+      if (key) { const s = document.createElement('small'); s.textContent = `Key ${key.toUpperCase()}`; this.el.hint.append(' ', s); }
+      const h = this.el.hint, half = h.offsetWidth / 2 + 6, at = b.getBoundingClientRect(), z = app.scale || 1; // over the button it speaks of; the bar may be enlarged (app.fit in js/main.js)
+      h.style.left = Math.max(half, Math.min(innerWidth / z - half, (at.left + at.width / 2) / z)) + 'px';
     };
-    this.el.cmds.addEventListener('pointerover', showHint);
-    this.el.cmds.addEventListener('focusin', showHint);
+    for (const el of [this.el.cmds, this.el.info]) { el.addEventListener('pointerover', showHint); el.addEventListener('focusin', showHint); }
     this.el.cmds.addEventListener('wheel', (e) => { this.el.cmds.scrollLeft += e.deltaY; }, { passive: true });
     const quiet = () => this.tell(app.view.placing ? this.defaultHint : ''); // while a building is placed the advice stays
-    this.el.cmds.addEventListener('pointerout', quiet);
-    this.el.cmds.addEventListener('focusout', quiet);
-    $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over) g.mission.act(g, b.dataset.do); this.dirty = true; return; } this.brief = !this.brief; this.dirty = true; });
+    for (const el of [this.el.cmds, this.el.info]) { el.addEventListener('pointerout', quiet); el.addEventListener('focusout', quiet); }
+    this.passOn(this.el.toasts); this.passOn($('tasks'));
+    $('tasks').addEventListener('click', (e) => { const b = e.target.closest('[data-do]'), g = app.game; if (b) { if (g && !app.paused && !g.over && (!app.view.placing || (g.mission.lesson && (b.dataset.do === 'where' || !app.input.stopPlacing()))) && (!g.mission.sure || g.mission.sure(g, b.dataset.do))) g.mission.act(g, b.dataset.do); this.dirty = true; return; } if (e.target.closest('.fold')) this.brief = !this.brief; else if (this.brief) this.brief = false; else return; this.dirty = true; }); // only the small arrow folds the goals; a touch anywhere opens them again
+    $('tasks').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.fold')) { e.preventDefault(); e.stopPropagation(); this.brief = !this.brief; this.dirty = true; } });
+    $('btn-news').addEventListener('click', () => this.showNews($('news').hidden));
+    $('news').addEventListener('click', (e) => { const r = e.target.closest('[data-n]'), m = r && this.news[+r.dataset.n]; if (m && m.at) { this.showNews(false); this.show(m.at); } });
     this.el.info.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (b) this.act(b.dataset.act, b.dataset.arg);
     });
     $('goods').addEventListener('click', (e) => { const r = e.target.closest('.res'); if (r) this.tell(r.title, null, 4000); });
-    $('btn-idle').addEventListener('click', () => app.nextIdle());
-    $('btn-army').addEventListener('click', () => app.selectArmy());
+    $('btn-idle').addEventListener('click', (e) => app.nextIdle(e.shiftKey));
+    // A second press soon after the first, while the same soldiers are still the chosen ones: the view goes to them. In a host too large for one choice it takes the next part instead (selectArmy).
+    $('btn-army').addEventListener('click', () => { const ids = () => app.input.selectedEnts().map((e) => e.id).join(), now = performance.now(), was = ids(), again = was && now - (app.armyAt || -9e9) < 3000 && was === app.armyIds; app.selectArmy(); app.armyAt = now; app.armyIds = ids(); if (again && was === app.armyIds) app.goTo(app.input.selectedEnts()); });
+    $('btn-army').addEventListener('dblclick', () => app.goTo(app.input.selectedEnts())); // twice: to where they are
+    // Only a second press directly after the first means "the others": whoever has done anything else in between begins again.
+    const other = (army, idle) => { if (!army) app.round = null; if (!idle) app.idleAt = null; };
+    addEventListener('pointerdown', (e) => { const on = (q) => !!(e.target.closest && e.target.closest(q)); other(on('#btn-army'), on('#btn-idle')); }, true);
+    addEventListener('keydown', (e) => { if (e.key !== 'Shift') other(e.key === ',', e.key === '.' || e.code === 'Period'); }, true);
     $('btn-box').addEventListener('click', () => { app.view.boxMode = !app.view.boxMode; this.dirty = true; });
-    $('btn-home').addEventListener('click', () => app.goHome());
+    $('btn-home').addEventListener('click', () => app.goHome(true));
     $('btn-in').addEventListener('click', () => app.renderer.zoomStep(1));
     $('btn-out').addEventListener('click', () => app.renderer.zoomStep(-1));
     $('btn-menu').addEventListener('click', () => app.togglePause());
   }
 
   // The slip above the panel. What a button does stays while the pointer is on it; advice goes away by itself.
-  tell(text, cost = null, stay = 0) {
+  tell(text, cost = null, stay = 0, label = '') { // label: the name of an order, written before what it does
     const h = this.el.hint, [, name, rest] = /^([^(.:]+)\(.*?\)\. ?(.*)$/.exec(cost ? text : '') || [, '', text];
     clearTimeout(this.quiet); h.style.left = '';
     h.textContent = rest;
     if (name) { const b = document.createElement('b'); b.textContent = name; h.prepend(b, cost.cloneNode(true)); }
+    else if (label) { const b = document.createElement('b'), full = (/^[A-Z][^:.,]{0,20}(?=:)/.exec(text) || [text.startsWith(label) ? label : ''])[0]; b.textContent = full || label; h.textContent = full ? text.slice(full.length) : ' ' + text; h.prepend(b); } // the button has room for a short name only: here the full one
     if (stay) this.quiet = setTimeout(() => { h.textContent = ''; }, stay);
   }
   // A new age is a great day: its name is hung up over the town for a moment.
@@ -92,68 +136,172 @@ export class UI {
   }
   // What is lacking, in numbers.
   lack(cost, what) {
-    const have = this.app.game.players[0].res, short = Object.entries(cost || {}).filter(([k, v]) => have[k] < v).map(([k, v]) => `${Math.ceil(v - have[k])} ${k}`);
+    const have = this.app.game.players[0].res, short = Object.entries(cost || {}).filter(([k, v]) => have[k] < v).map(([k, v]) => `${Math.ceil(v - have[k])} ${resWord(k)}`);
     return short.length ? `${what} needs ${short.join(' and ')} more` : '';
   }
 
-  toast(text, kind = '', stay = 3200, at = null) {
-    const box = this.el.toasts;
-    if (box.lastChild && box.lastChild.textContent === text) { if (!at) return; box.lastChild.remove(); } // the same words about another place
+  toast(text, kind = '', stay = 3200, at = null, told = false) { // told: it stands in the News already, or shall not
+    const box = this.el.toasts; if (stay >= 5000) stay = Math.max(stay, 4000 + 350 * text.split(/\s+/).length); // long enough to be read slowly
+    const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
+    if (!told && (stay >= 5000 || at)) this.keep(text, kind, at);
+    // Two lines at once: a third waits until there is room, at most twelve seconds. An answer to a click comes at once, and an alarm takes the place of a plain line.
+    const most = innerHeight < 520 ? 1 : 2, now = performance.now(), wait = (this.later ||= []);
+    if (most > 1 && box.children.length >= most && stay >= 4500 && !(kind === 'bad' && stay >= 12000 /* the game cannot be saved: never waits */) && !(kind === 'bad' && [...box.children].some((c) => !c.classList.contains('bad') && !c.keep))) { if (!wait.some((q) => q.text === text)) wait.push({ text, kind, stay, at, t: now, g: this.app.game }); if (wait.length > 3) wait.shift(); return; }
+    const gone = (d) => { if (!d.isConnected) return; d.remove(); let q; while ((q = wait.shift())) if (q.g === this.app.game && performance.now() - q.t < 12000) { this.toast(q.text, q.kind, q.stay, q.at, true); break; } };
     const d = document.createElement('div');
     d.className = 'toast ' + kind;
     d.textContent = text;
-    if (at) { d.classList.add('go'); d.addEventListener('click', () => { this.app.renderer.centerOn(...at); d.remove(); }); } // a click goes to the place it speaks of
+    if (at) { d.at = at; d.classList.add('go'); d.title = 'Show me the place'; d.addEventListener('click', () => { this.show(d.at); gone(d); }); this.app.renderer.ping(at[0], at[1], kind === 'bad' ? '#ff5a4d' : '#f3c95b', 12); } // an eye stands on it: a click glides to the place it speaks of, and the small map blinks there
     box.appendChild(d);
-    while (box.children.length > (innerHeight < 520 ? 1 : 2)) box.firstChild.remove();
-    setTimeout(() => d.remove(), stay);
+    d.keep = stay >= 9000;
+    while (box.children.length > most) ([...box.children].find((c) => !c.keep && c !== d && !(kind === 'bad' && c.classList.contains('bad'))) || [...box.children].find((c) => !c.keep && c !== d) || box.firstChild).remove();
+    setTimeout(() => gone(d), stay);
+  }
+
+  // A box that begins on a message or on the goals is meant for the land: as soon as the mouse moves with a button held, the press is handed to the land where it began. A short click stays with the message.
+  passOn(box) {
+    let from = null; const land = this.app.renderer.canvas;
+    box.addEventListener('pointerdown', (e) => { from = e.pointerType === 'mouse' && !e.target.closest('button, .fold') ? e : null; });
+    addEventListener('pointermove', (e) => { if (!from) return; if (!e.buttons) { from = null; return; } if (Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) < 7) return;
+      const f = from; from = null; land.dispatchEvent(new PointerEvent('pointerdown', { pointerId: f.pointerId, pointerType: 'mouse', button: f.button, buttons: e.buttons, clientX: f.clientX, clientY: f.clientY, bubbles: true, isPrimary: true, shiftKey: f.shiftKey, ctrlKey: f.ctrlKey })); });
+    addEventListener('pointerup', () => { from = null; }); box.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  // "Show me": the view glides to a place (the renderer's own gliding, js/render.js tour) and a ring opens there.
+  show(at) { this.app.renderer.tour([{ x: at[0], y: at[1] }], true); }
+  // The last messages can be read again: the News button on the lintel opens the list. Those that speak of a place lead there.
+  keep(text, kind, at, ours) { // ours: not the words of the battle (js/tidings.js)
+    const g = this.app.game; if (!g) return; this.anew(g); const last = this.news[this.news.length - 1];
+    if (last && last.text === text) { last.t = g.time; if (at) last.at = at; } else this.news.push({ text, kind, at, ours, first: g.time < 3, t: g.time });
+    while (this.news.length > 30) this.news.splice(Math.max(0, this.news.findIndex((m) => !m.first)), 1); // the first words, with the goal, stay the oldest line
+    if (!$('news').hidden) this.showNews(true);
+  }
+  anew(g) { if (this.newsOf !== g) { this.newsOf = g; this.news = []; this.showNews(false); } } // another match
+  showNews(on) {
+    const box = $('news'); box.hidden = !on; $('btn-news').setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) return;
+    box.innerHTML = this.news.length ? this.news.map((m, n) => `<p class="${m.kind}${m.at ? ' go' : ''}" data-n="${n}"${m.at ? ' title="Show me the place"' : ''}><time>${clock(m.t)}</time>${esc(m.text)}</p>`).reverse().join('') : '<p>No messages yet.</p>';
   }
 
   // The letters of the buttons for building and training, in the order they stand.
   press(k) {
-    const n = LETTERS.indexOf(k), b = n >= 0 && this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')[n];
+    const n = LETTERS.indexOf(k), menu = this.lettered; // the villager's letters stay the same, whether a building stands in the menu or behind a group
+    const b = n >= 0 && (menu ? menu[n] && { dataset: { act: 'build', arg: menu[n] } } : this.el.cmds.querySelectorAll('[data-act="build"], [data-act="train"]')[n]);
     if (!b) return false;
     this.act(b.dataset.act, b.dataset.arg);
     return true;
   }
 
+  // The villager's menu where the bar has no room for every building: a group of them behind one button. An open group lies over its neighbours, and its way back stands where its button stood: no building ever has a second place.
+  fold(btns, [from, to], group) {
+    const arg = (h) => /data-arg="([^"]*)"/.exec(h)[1], wide = (h) => (/class="cmd[^"]* wide\b/.test(h) ? 2 : 1), sum = (list) => list.reduce((n, h) => n + wide(h), 0);
+    const M = this.menu; let build = btns.slice(from, to);
+    this.lettered = build.map(arg);
+    if (!M.shut) { // which groups are needed is settled once, when the villagers are chosen
+      const box = this.el.cmds, css = getComputedStyle(box), gap = parseFloat(css.columnGap) || 0, col = parseFloat((css.gridAutoColumns.match(/[\d.]+/) || [])[0]);
+      if (!box.clientWidth || !col) return;
+      const room = Math.floor((box.clientWidth + gap) / (col + gap)) * css.gridTemplateRows.split(' ').length;
+      let need = sum(btns); M.shut = [];
+      for (const [key, kinds] of FOLDS) { const inside = build.filter((h) => kinds.includes(arg(h))); if (need > room && inside.length > 1) { need -= sum(inside) - 1; M.shut.push(key); } }
+    }
+    let at = -1, open = null;
+    for (const [key, kinds, label, says] of FOLDS) {
+      if (!M.shut.includes(key)) continue;
+      const inside = build.filter((h) => kinds.includes(arg(h))), first = build.indexOf(inside[0]), it = group(key, label, says, arg(inside[inside.length > 2 ? 1 : 0]));
+      build = build.filter((h) => !inside.includes(h)); build.splice(first, 0, it);
+      if (this.open === key) { at = it; open = inside; }
+    }
+    if (open) {
+      let a = build.indexOf(at), z = a + 1, spare = -sum(open); const back = group('', 'Back', 'Close this group.');
+      while (spare < 0 && a > 0) spare += wide(build[--a]);
+      while (spare < 0 && z < build.length) spare += wide(build[z++]);
+      const after = sum(build.slice(build.indexOf(at) + 1, z)), late = []; for (let n = 0; n < after && open.length > 1;) { late.unshift(open.pop()); n += wide(late[0]); }
+      build.splice(a, z - a, ...Array(Math.max(0, spare)).fill(EMPTY), ...open, back, ...late);
+    } else this.open = null;
+    btns.splice(from, to - from, ...build);
+  }
+
   act(act, arg) {
     const app = this.app, g = app.game, inp = app.input;
     const sel = inp.selectedEnts();
-    if (act === 'build') {
-      const age = g.players[0].age, miss = g.missing(0, costOf(arg, age)), gone = barred(g, 0, arg);
+    if (act === 'group') { this.open = arg || null; this.dirty = true; app.audio.play('click'); }
+    else if (act === 'build') {
+      const age = g.players[0].age, miss = g.missing(0, g.costFor(0, arg)), gone = barred(g, 0, arg), from = ageOf(BUILDINGS[arg], g.mission);
+      if (from > age) { this.toast(`${nameOf(arg, age)}: opens in the ${AGES[from].name}`); app.audio.play('error'); return; }
       if (gone) { this.toast(gone); app.audio.play('error'); return; }
-      if (miss) { this.toast(this.lack(costOf(arg, age), nameOf(arg, age))); app.audio.play('error'); return; }
+      if (miss) { this.toast(this.lack(g.costFor(0, arg), nameOf(arg, age))); app.audio.play('error'); return; }
       inp.startPlacing(arg);
     } else if (act === 'train') {
+      const from = g.mission ? 0 : (UNITS[arg] || IMPROVEMENTS[arg] || {}).age; if (from > g.players[0].age) { this.toast(`${queued(arg).name}: opens in the ${AGES[from].name}`); app.audio.play('error'); return; }
       const blds = sel.filter((b) => b.kind === 'building' && b.owner === 0 && b.built && (g.trains(b).includes(arg) || (b.type === 'town' && arg.startsWith('age')) || offers(g, b).includes(arg)));
       if (!blds.length) return;
       blds.sort((a, b) => a.queue.length - b.queue.length);
       let err = g.cmdTrain(blds[0], arg);
       for (let n = 1; n < 5 && !err && inp.shift && UNITS[arg]; n++) { blds.sort((a, b) => a.queue.length - b.queue.length); if (g.cmdTrain(blds[0], arg)) break; } // with Shift five at once, or as many as can be paid
-      if (err) { const what = queued(arg); this.toast(this.lack(what.cost, what.name) || err); app.audio.play('error'); } else app.audio.play('click');
+      if (err) { const what = queued(arg); this.toast(this.lack(IMPROVEMENTS[arg] ? costNow(g, arg) : what.cost, what.name) || err); app.audio.play('error'); } else app.audio.play('click');
+      if (!err && UNITS[arg] && g.players[0].pop + (UNITS[arg].pop || 1) > g.players[0].popCap) this.toast(roomText(g), '', 6000); // said at once, not only when the man is ready and cannot come out
     } else if (act === 'sell' || act === 'buy') {
       const err = g.cmdTrade(0, act, arg);
       if (err) this.toast(err);
       app.audio.play(err ? 'error' : 'coins');
+    } else if (act === 'study' || act === 'unstudy') { // the Vidyapitha: begin a study, or call a running one off
+      const b = sel.find((e) => e.kind === 'building' && e.owner === 0 && e.def.studies && e.built);
+      if (b && act === 'unstudy') { drop(g, b, arg); app.audio.play('click'); }
+      else if (b) { const st = stateOf(g, 0, arg).state, err = st === 'done' ? '' : begin(g, b, arg); if (err) { this.toast((st === 'free' && this.lack(STUDIES[arg].cost, STUDIES[arg].name)) || err); app.audio.play('error'); } else if (st !== 'done') app.audio.play('click'); }
+      this.sayStudy(arg);
     } else if (act === 'cancel') {
       const b = sel[0];
       if (b && b.kind === 'building') g.cmdCancel(b, +arg);
-    } else if (act === 'stop') g.cmdStop(inp.ownUnits());
+    } else if (act === 'roam') { const men = inp.ownUnits(); roam(g, men, !roams(men)); app.audio.play('order'); app.view.mode = null; }
+    else if (act === 'stop') { roam(g, inp.ownUnits(), false); g.cmdStop(inp.ownUnits()); app.view.mode = null; }
     else if (act === 'stance') { g.cmdStance(inp.ownUnits(), !+arg); app.audio.play('click'); }
     else if (act === 'inside') { const men = inp.ownUnits().filter((u) => g.walksIn(u)); if (g.cmdEnter(men)) app.audio.play('order'); else { this.toast('No more room inside'); app.audio.play('error'); } }
-    else if (act === 'out') { for (const b of sel) if (b.owner === 0 && b.guests) g.cmdOut(b); if (sel[0].type === 'town') g.allClear(0); app.audio.play('click'); }
+    else if (act === 'out') { this.called = performance.now(); /* Demolish comes where this button was */ for (const b of sel) if (b.owner === 0 && b.guests) g.cmdOut(b); if (sel[0].type === 'town') g.allClear(0); app.audio.play('click'); }
     else if (act === 'bell') { if (g.ring(0)) app.audio.play('bell'); else { this.toast('No more room inside'); app.audio.play('error'); } }
-    else if (act === 'amove') app.view.amove = !app.view.amove;
+    else if (act === 'amove') { app.view.amove = !app.view.amove; app.view.mode = null; }
+    else if (act === 'guard' || act === 'patrol') { app.view.mode = app.view.mode === act ? null : act; app.view.amove = false; app.audio.play('click'); } // the next click says whom or where
+    else if (act === 'front') { app.view.drawFront = arg === 'on' ? true : !app.view.drawFront; app.view.mode = null; if (arg !== 'on') app.audio.play('click'); } // the next drag of the right button draws the front
+    else if (act === 'form') { const men = inp.ownUnits(); g.cmdForm(men, arg || null); app.audio.play('click'); if (arg && men.length > 1) app.cries.answer(g, men, 'go'); }
+    else if (act === 'pace') { const men = inp.ownUnits().filter((u) => u.type !== 'villager'); g.cmdPace(men, !men.every((u) => u.vyuha && u.vyuha.rush)); app.audio.play('click'); }
+    else if (act === 'lie') { const men = inp.ownUnits().filter((u) => u.type !== 'villager'); g.cmdLie(men, !men.every((u) => u.vyuha && u.vyuha.lie)); app.audio.play('click'); }
     else if (act === 'gather') app.view.gather = !app.view.gather;
     else if (act === 'delete') { if (performance.now() - (this.called || 0) > 700) app.deleteSelected(); } // a double tap that called people must not send them away
     else if (act === 'place') inp.place();
     else if (act === 'cancelPlace') inp.stopPlacing();
     else if (act === 'turn') inp.turnPlacing();
     else if (act === 'deselect') inp.setSelection([]);
-    else if (act === 'home') app.goHome();
-    else if (act === 'folk') { this.called = performance.now(); inp.setSelection(g.ents.filter((e) => this.folk(e) === arg)); }
+    else if (act === 'home') app.goHome(true);
+    else if (act === 'folk') { this.called = performance.now(); this.pickKind(arg, sel, inp); }
+    else if (act === 'one') { const e = g.byId.get(+arg); if (e && !e.dead) inp.setSelection(inp.shift || inp.ctrl ? [...sel.filter((q) => q !== e), ...(sel.includes(e) ? [] : [e])] : [e]); } // one man who has a picture of his own; with Shift or Ctrl: this one too, or not this one
     else if (act === 'only') inp.setSelection(sel.filter((e) => (e.type === arg) !== !!(inp.shift || inp.ctrl))); // with Shift or Ctrl: all but these
     this.dirty = true;
+  }
+
+  fitNames(box) {
+    for (const n of box.querySelectorAll('.cmd > span')) { // the name under a button is written smaller rather than cut off
+      if (n.fit || !n.firstChild || n.firstChild.nodeType !== 3 || !n.clientWidth) continue; n.fit = true;
+      const r = document.createRange(); r.selectNodeContents(n.firstChild); const need = r.getBoundingClientRect().width / (this.app.scale || 1), room = n.clientWidth - 1;
+      if (need > room) { const px = parseFloat(getComputedStyle(n).fontSize) * room / need; n.style.fontSize = Math.max(8, Math.floor(px * 10) / 10) + 'px'; if (px < 8) { n.style.transformOrigin = '0 0'; n.style.transform = `scaleX(${(px / 8).toFixed(3)})`; } } // a very long one stands closer as well
+      if (n.closest('.royal')) for (let px = parseFloat(getComputedStyle(n).fontSize); px > 8 && r.getBoundingClientRect().height / (this.app.scale || 1) > n.clientHeight + 1; px -= .5) { n.style.fontSize = px - .5 + 'px'; n.style.lineHeight = px - .5 + 'px'; } // the name of a lord wraps: where three words take three lines, they are written smaller until all of them stand under the button
+    }
+  }
+  // A press on a kind in the panel on the left (kinds() below). Of several chosen kinds: only this one; else everybody of this kind. With Shift or Ctrl: these too, or without them.
+  pickKind(arg, sel, inp) {
+    const all = this.app.game.ents.filter((e) => this.folk(e) === arg || (arg === 'villager' && e.type === arg && this.folk(e))), own = inp.ownUnits(), here = own.filter((e) => e.type === arg);
+    const men = inp.shift || inp.ctrl ? (here.length ? own.filter((e) => e.type !== arg) : [...own, ...all]) : here.length && here.length < own.length ? here : all;
+    inp.setSelection(men); this.byKind = men.map((e) => e.id).join();
+    const now = performance.now(), twice = this.lastKind && this.lastKind.k === arg && now - this.lastKind.t < 450; this.lastKind = { k: arg, t: now }; if (twice && !inp.shift && !inp.ctrl) this.app.goTo(all.filter((e) => !e.housed)); // a double click: to the place where they are
+  }
+  // On a computer the kinds of soldiers stand in the panel on the left and nowhere else, whether anybody is chosen or not; orders stand in the middle.
+  // A kind keeps the place it got when it was first seen, so nothing moves under the pointer; one of which nobody is left stays there, dark. A phone has no room for this: there they share the row of buttons.
+  kinds(sel, now, pic) {
+    const g = this.app.game, n = {}, hp = {}, full = {}, chosen = {}, slots = this.kindSlots || (this.kindSlots = new Set());
+    for (const e of g.ents) if (this.folk(e)) { const t = e.type; n[t] = (n[t] || 0) + 1; hp[t] = (hp[t] || 0) + Math.max(0, e.hp); full[t] = (full[t] || 0) + e.maxHp; }
+    for (const t of ['villager', ...Object.keys(UNITS)]) if (n[t]) slots.add(t);
+    for (const e of sel) chosen[e.type] = (chosen[e.type] || 0) + 1;
+    return '<div id="kinds">' + [...slots].map((t) => {
+      const many = n[t] || 0, well = many ? Math.round(hp[t] / full[t] * 100) : 0, name = esc(UNITS[t].name), say = !many ? (UNITS[t].hero ? `${name} is not in the field` : `No ${name} is in the field`) : `${chosen[t] && Object.keys(chosen).length > 1 ? `Keep only the chosen: ${name}` : `Select ${UNITS[t].hero ? '' : 'every '}${name}`}. With Shift: ${chosen[t] ? 'leave them out' : 'these too'}`;
+      now['n' + t] = chosen[t] || many; now['h' + t] = well;
+      return `<button class="cmd folk${royal(t)}${many ? '' : ' none'}${chosen[t] ? ' on' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">${pic('unit', t)}${t === 'villager' ? '' : armTag(t)}<div class="hp ${well < 30 ? 'low' : well < 60 ? 'mid' : ''}"><i data-v="h${t}"></i></div><span>${esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`;
+    }).join('') + '</div>';
   }
 
   // What one of the player's people is counted as when nothing is selected: villagers by their work, soldiers by their kind.
@@ -176,7 +324,7 @@ export class UI {
     this.t = 0.2;
     const app = this.app, g = app.game, p = g.players[0];
     for (const r of RES) this.resEl[r].textContent = Math.floor(p.res[r]);
-    if (this.of !== g) { this.of = g; this.age = p.age; $('herald').hidden = true; this.pointNorth(g.map.north); }
+    if (this.of !== g) { this.of = g; this.age = p.age; this.anew(g); this.slots = new Set(); this.kindSlots = null; this.byKind = null; $('herald').hidden = true; this.pointNorth(g.map.north); }
     if (p.age > this.age) { this.age = p.age; this.herald(p.age); }
     const trim = String(p.age);
     if (document.body.dataset.trim !== trim) document.body.dataset.trim = trim;
@@ -184,16 +332,20 @@ export class UI {
     $('hud').classList.toggle('march', !!(g.mission && g.mission.nobuild && g.mission.notrain) || !g.ents.some((e) => e.owner === 0 && !e.dead && (e.kind === 'building' || e.type === 'villager'))); // an army without a town
     $('hud').classList.toggle('bare', !!(g.mission && g.mission.nobuild) && RES.every((r) => !p.res[r])); // masons, but nothing to pay with
     const v = app.view, over = v.hover, own = app.input.ownUnits();
-    const cur = v.placing ? 'build' : own.length && ((over && over.owner === 1) || v.amove) ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => u.type === 'villager') ? 'gather' : '';
+    const cur = v.placing ? 'build' : own.length && ((over && over.owner >= 0 && g.foe(0, over.owner) && !over.fled && !v.mode) || v.amove || v.mode === 'patrol') ? 'attack' : over && (over.kind === 'node' || over.kind === 'beast') && own.some((u) => (over.def.wet ? u.def.fishes : u.type === 'villager')) ? 'gather' : '';
     if (app.renderer.canvas.dataset.cur !== cur) app.renderer.canvas.dataset.cur = cur;
+    $('hud').classList.toggle('placing', !!v.placing); // a building in the hand: the buttons under the goals let the click through to the ground
     this.el.pop.textContent = p.pop + '/' + p.popCap;
     this.el.pop.parentElement.classList.toggle('warn', p.pop >= p.popCap);
+    const most = g.popMostOf(0), room = `${p.pop} people, room for ${p.popCap}. ` + (p.popCap < most ? `Houses make room${g.mission ? '' : `, up to ${most} in the ${AGES[p.age].name}`}.` : roomText(g));
+    if (this.el.pop.parentElement.title !== room) this.el.pop.parentElement.title = room;
     const m = Math.floor(g.time / 60), s = Math.floor(g.time % 60);
     this.el.clock.firstChild.textContent = m + ':' + String(s).padStart(2, '0');
+    const due = g.mission && g.mission.count && g.mission.count(g), box = $('count'), line = due ? `${due.text} in ${clock(due.left)}` : ''; if (box.hidden !== !due) box.hidden = !due; if (due && box.firstChild.textContent !== line) { box.firstChild.textContent = line; box.classList.toggle('soon', due.left < 60); } // how long the village can still be built
     let idle = 0, army = 0;
     for (const e of g.ents) {
       if (e.kind !== 'unit' || e.owner !== 0 || e.dead) continue;
-      if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled)) army++;
+      if (e.housed) continue; if (e.type === 'villager') { if (!e.order) idle++; } else if (!(e.def.unarmed && e.fled) && !e.keeps && !e.def.fishes && !g.ruler(e)) army++;
     }
     $('idle-count').textContent = idle;
     $('btn-idle').classList.toggle('alert', idle > 0);
@@ -201,24 +353,33 @@ export class UI {
     $('btn-box').classList.toggle('on', app.view.boxMode);
     if (this.brief === undefined) this.brief = innerHeight < 520 || innerWidth < 560; // on a phone the first task only; a tap opens the rest
     if (g.mission) { // the words change every second, the buttons must stay as they are, or nobody could press them
-      const box = $('tasks'); if (!box.querySelector('.does')) { box.innerHTML = '<div class="asks"></div><div class="does"></div>'; box.sig = null; }
+      const box = $('tasks'); if (!box.querySelector('.does')) { box.innerHTML = '<div class="asks"></div><i class="fold" role="button" tabindex="0"></i><div class="does"></div>'; box.sig = null; }
+      if (box.classList.contains('brief') !== !!this.brief) { box.classList.toggle('brief', !!this.brief); const f = box.querySelector('.fold'); f.title = this.brief ? 'Show all goals' : 'Fold the goals'; f.setAttribute('aria-label', f.title); }
       this.setHtml(box.firstChild, `<b>${g.mission.title}</b>` + this.taskLines(g), {});
-      this.setHtml(box.lastChild, ((g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" data-do="${a.key}">${esc(a.label)}</button>`).join(''), {});
+      this.setHtml(box.lastChild, this.places(g, (g.mission.acts && g.mission.acts(g)) || []).map((a) => `<button type="button" class="plain" ${a.off ? 'disabled style="visibility: hidden"' : `data-do="${a.key}"`}>${esc(a.label)}</button>`).join(''), {});
+      const asks = box.firstChild, key = g.mission.title + this.brief + innerWidth; if (this.stood?.key !== key || !box.lastChild.firstChild) { this.stood = { key, tall: 0 }; asks.style.minHeight = ''; } // while there is a button it never jumps up under the pointer when a line above it goes
+      const end = asks.lastElementChild; if (box.lastChild.firstChild && end) { const tall = end.offsetTop + end.offsetHeight - asks.offsetTop, now = performance.now(); if (tall >= this.stood.tall || (now - this.stood.t > 6000 && !box.lastChild.matches(':hover'))) { this.stood.tall = tall; this.stood.t = now; asks.style.minHeight = tall + 'px'; } } // and closes the gap six seconds later, but never while the pointer is on a button
     }
-    else { // a finished wonder: its clock is on the screen for both sides
-      const all = g.ents.filter((e) => e.def.sacred && e.built && !e.dead), clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-      $('tasks').hidden = !all.length;
-      if (all.length) this.setHtml($('tasks'), all.map((e, n) => `<b>${nameOf(e.type, e.style)} of ${PLAYERS[e.owner].name}</b><span data-v="w${n}"></span>`).join(''),
-        Object.fromEntries(all.map((e, n) => ['w' + n, e.held ? `Stopped at ${clock(e.count)}: ${e.owner ? 'your' : 'enemy'} soldiers hold the ground` : `${e.owner ? PLAYERS[1].name + ' wins' : 'You win'} in ${clock(Math.ceil(e.count))}`])));
+    else { // the goal of an open match, and under it a finished wonder: its clock is on the screen for both sides
+      const all = g.ents.filter((e) => e.def.sacred && e.built && !e.dead), clock = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), box = $('tasks'), goal = app.tidings.goal(g); box.hidden = false;
+      if (box.classList.contains('brief') !== !!this.brief) box.classList.toggle('brief', !!this.brief); const say = this.brief ? 'Show the whole goal' : 'Fold the goal';
+      this.setHtml(box, `<b>${goal.title}</b>${goal.lines.slice(0, this.brief ? 1 : 9).map((t) => `<p>${esc(t)}</p>`).join('')}${all.map((e, n) => `<b>${royalTent(e) ? 'Royal Tent' : nameOf(e.type, e.style)} of ${PLAYERS[e.owner].name}</b><span data-v="w${n}"></span>`).join('')}<i class="fold" role="button" tabindex="0" title="${say}" aria-label="${say}"></i>`,
+        Object.fromEntries(all.map((e, n) => ['w' + n, e.held ? `Stopped at ${clock(e.count)}: ${e.owner && g.sides < 3 ? 'your' : 'enemy'} soldiers hold the ground` : `${e.owner ? PLAYERS[e.owner].name + ' wins' : 'You win'} in ${clock(Math.ceil(e.count))}`])));
     }
     this.renderPanels();
     this.dirty = false;
   }
 
+  // A button that goes leaves its place empty for a few seconds, and as long as the pointer is on the buttons: the next one does not slip under a hand that is about to press.
+  places(g, acts) {
+    const now = performance.now(), was = this.acted?.of === g ? this.acted.list : [], over = $('tasks').querySelector('.does')?.matches(':hover'), out = acts.map((a) => ({ ...a, t: now }));
+    was.forEach((a, k) => { if (!out.some((b) => b.key === a.key) && (over || now - a.t < 4000) && was.slice(k + 1).some((b) => !b.off && acts.some((c) => c.key === b.key))) out.splice(Math.min(k, out.length), 0, { ...a, off: true }); });
+    this.acted = { of: g, list: out }; return out;
+  }
   // All tasks on a computer. On a phone the first one, and under it in few words whatever can lose the battle: risks(g) of the battle, or without that what its tasks say of it.
   taskLines(g) {
-    const m = g.mission, all = m.tasks(g), own = m.risks && m.risks(g).filter(Boolean), chips = (l) => (l.length ? `<p class="risks">${l.map((r) => `<span${r.bad ? ' class="bad"' : ''}>${esc(r.text)}</span>`).join('')}</p>` : '');
-    if (!this.brief) return all.slice(0, 9).map((t) => this.taskLine(t)).join('') + (own ? chips(own.filter((r) => r.more)) : '');
+    const m = g.mission, own_ = m.tasks(g), all = firstLine(g, own_), own = m.risks && m.risks(g).filter(Boolean), chips = (l) => (l.length ? `<p class="risks">${l.map((r) => `<span${r.bad ? ' class="bad"' : ''}>${esc(r.text)}</span>`).join('')}</p>` : '');
+    if (!this.brief) return all.filter((t) => !t.count).slice(0, all.length > own_.length ? 10 : 9).map((t) => this.taskLine(t)).join('') + (own ? chips(own.filter((r) => r.more)) : '');
     const LIFE = /must live|alive|\bsafe \(/i, guess = () => all.slice(1).map((t) => (typeof t === 'string' ? { text: t } : t)).filter((t) => t.text.length < 60 && (LIFE.test(t.text) || /\bhold|standing|lost:|slipped|got through|until|in \d+:\d\d|^(grain|water)\b(?! in his)/i.test(t.text)))
       .sort((a, b) => LIFE.test(b.text) - LIFE.test(a.text)).slice(0, 4).map((t) => ({ text: t.text.replace(/^Keep (.+?) (alive|safe)/, '$1').replace(' must live', '').replace(/ \((\d+%)\)$/, ' $1'), bad: t.bad }));
     return all.slice(0, 1).map((t) => this.taskLine(t)).join('') + chips(own || guess());
@@ -238,18 +399,48 @@ export class UI {
   // What can be bought here once for the whole side (js/improve.js): picture, and in words what it does.
   improvements(g, b, btns) {
     for (const k of offers(g, b)) {
-      const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
-      btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${stamped(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}</b></button>`);
+      const m = { ...IMPROVEMENTS[k], cost: costNow(g, k) }, say = esc(`${m.name} (${costText(m.cost)}). ${m.does}. ${m.desc}`);
+      btns.push(`<button class="cmd gain${g.canAfford(0, m.cost) ? '' : ' poor'}" type="button" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${kept(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}${costTag(m.cost, g.players[0].res)}</b></button>`);
     }
+    for (const k of offers(g, b, true)) { const m = IMPROVEMENTS[k], say = esc(`${m.name} (${costText(m.cost)}). Opens in the ${AGES[m.age].name}. ${m.does}.`); btns.push(`<button class="cmd gain poor shut" type="button" aria-disabled="true" data-act="train" data-arg="${k}" data-hint="${say}" aria-label="${say}"><img src="${kept(`assets/ui/i_${k}.png`)}" alt=""><b>${esc(m.short)}<em class="lock">${AGES[m.age].name}</em>${costTag(m.cost, g.players[0].res)}</b></button>`); }
+  }
+  // The board of studies of the Vidyapitha b (null: shut): a strip of carved stone above the bar, one column for each subject. Each study is a stone tile with its picture and its name beside it.
+  // Its tile is lit while it is studied, with a strip that fills; a small inlaid mark when it is known; dim while it waits for an age or for another study (pointing at it says why).
+  studies(g, b) {
+    const box = this.el.studies, side = box.firstChild;
+    if (box.hidden !== !b) {
+      box.hidden = !b; document.body.classList.toggle('learning', !!b);
+      if (b) { // the building stays in sight above the strip
+        this.sayStudy(''); side.firstChild.textContent = b.def.name; const R = this.app.renderer, top = box.getBoundingClientRect().top, y = R.project(b.x, b.y)[1];
+        if (top > 0 && y > top - 70) { R.cam.y += (y - (top - 130)) / R.cam.zoom; R.clampCam(); }
+      }
+    }
+    if (!b) return;
+    const p = g.players[0], run = running(g, 0), vals = {}, n = `${run.length} of ${MOST}`, count = side.children[1].lastChild; if (count.textContent !== n) { count.textContent = n; side.children[2].firstChild.style.setProperty('--v', (100 * run.length / MOST) + '%'); }
+    const one = (k) => {
+      const s = STUDIES[k], st = stateOf(g, 0, k), poor = st.state === 'free' && !g.canAfford(0, s.cost); let line = costTag(s.cost, p.res);
+      if (st.state === 'done') line = '<em class="known">Known</em>';
+      else if (st.state === 'runs') { vals['t' + k] = clock(st.left); vals['p' + k] = Math.round(st.part * 100); line = `<span class="bar"><i data-v="p${k}"></i></span><em class="runs" data-v="t${k}"></em>`; }
+      else if (st.state === 'age') line = `<em class="lock">${AGES[s.age].name}</em>`;
+      else if (st.state === 'needs') line = `<em class="lock">After ${esc(STUDIES[s.needs].name)}</em>`;
+      return `<button class="study ${st.state}${poor ? ' poor' : ''}" type="button" data-act="${st.state === 'runs' ? 'unstudy' : 'study'}" data-arg="${k}" aria-label="${esc(s.name + '. ' + s.does)}"><span class="cmd${st.state === 'runs' ? ' on' : poor || st.state === 'age' || st.state === 'needs' || st.state === 'full' ? ' poor' : ''}"><img src="${kept(`assets/ui/i_${k}.png`)}" alt=""></span><span class="what"><b>${esc(s.name)}</b>${line}</span></button>`;
+    };
+    this.setHtml(box.lastChild, ROWS.map((r) => `<div class="col"><div class="sub"><b>${esc(r.name)}</b> <span>${esc(r.says)}</span></div>${Object.keys(STUDIES).filter((k) => STUDIES[k].row === r.key).map(one).join('')}</div>`).join(''), vals);
+  }
+  // Beside the board: the study the pointer is on, in full.
+  sayStudy(k) {
+    const s = STUDIES[k], says = this.el.studies.firstChild.lastChild, g = this.app.game; if (!s) { says.textContent = 'Many studies run side by side, each in its own time. Point at one to read what it gives; click to begin it. Click a running one to call it off: the cost comes back.'; return; }
+    const p = g.players[0], st = stateOf(g, 0, k).state, why = { age: `Opens in the ${AGES[s.age].name}.`, needs: `First study ${s.needs ? STUDIES[s.needs].name : ''}.`, full: `${MOST} studies are running: wait until one is finished.`, runs: 'Being studied. Click to call it off: the cost comes back.', done: 'Your kingdom knows this.' }[st] || '';
+    says.innerHTML = `<b>${esc(s.name)}</b> ${costTag(s.cost, p.res)} <span class="time">${Math.round(timeOf(p, k))} s</span><br>${esc(s.does)}. ${esc(s.desc)}${why ? ` <em>${esc(why)}</em>` : ''}`;
   }
   // What stands in the queue of a building; a touch on it takes it back.
   queue(first, sel, btns, vals) {
     if (!first.queue.length || sel.length > 1) return;
     btns.push('<div class="queue">' + first.queue.map((q, n) => {
       const what = queued(q.type), name = esc(what.name), kind = q.type;
-      vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100;
-      const img = UNITS[kind] ? `<img data-pic="unit:${kind}:0" alt="">` : IMPROVEMENTS[kind] ? `<img src="${stamped(`assets/ui/i_${kind}.png`)}" alt="">` : `<img data-pic="building:town:0:${kind.slice(3)}" alt="">`;
-      return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="Cancel ${name}" title="Cancel ${name}">${img}<i data-v="q${n}"></i></button>`;
+      vals['q' + n] = n === 0 ? Math.round(100 - Math.min(100, (q.t / what.time) * 100)) : 100; if (n === 0) vals.qt = clock(what.time - q.t);
+      const img = UNITS[kind] ? `<img data-pic="unit:${kind}:0" alt="">` : IMPROVEMENTS[kind] ? `<img src="${kept(`assets/ui/i_${kind}.png`)}" alt="">` : `<img data-pic="building:town:0:${kind.slice(3)}" alt="">`;
+      return `<button class="chip q" type="button" data-act="cancel" data-arg="${n}" data-hint="${name}, ${Math.round(what.time)} seconds. Click to cancel." title="${name}, ${Math.round(what.time)} seconds. Click to cancel.">${img}<i data-v="q${n}"></i>${n === 0 ? '<b class="left" data-v="qt"></b>' : ''}</button>`;
     }).join('') + '</div>');
   }
   setHtml(el, html, values) {
@@ -273,67 +464,94 @@ export class UI {
     const look = LOOK.key + app.sprites.ages;
     if (this.look !== look) { this.look = look; this.fillPics($('quick')); }
     const pic = (kind, type, owner = 0) => `<img data-pic="${kind}:${type}:${owner}" alt="">`, broad = (type, at) => `<img data-pic="building:${type}:0:${at}:wide" alt="">`;
-    const ico = (name) => `<img src="${stamped('assets/ui/' + (/^(food|wood|stone|iron)$/.test(name) ? `g_${name}_l.webp` : name === 'dismiss' ? 'g_dismiss.webp' : `i_${name}.png`))}" alt="">`;
+    const ico = (name) => `<img src="${kept('assets/ui/' + (/^(food|wood|stone|iron)$/.test(name) ? `g_${name}_l.webp` : name === 'dismiss' ? 'g_dismiss.webp' : `i_${name}.png`))}" alt="">`;
     // ---- command buttons
     const btns = [], vals = {};
-    const btn = (act, arg, img, label, hint, cls = '', cost = null) =>
-      btns.push(`<button class="cmd ${cls}${cost && !UNITS[arg] && Object.keys(cost).length > 2 ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}" type="button" data-act="${act}" data-arg="${arg || ''}" data-hint="${esc(hint)}" aria-label="${esc(hint)}">` +
-        img + `<span>${esc(cost && Object.keys(cost).length < 3 ? brief(label) : label)}${cost ? costTag(cost, g.players[0].res) : ''}</span></button>`);
-    let hint = '';
-    const age = g.players[0].age;
+    let menu = null; this.lettered = null;
+    const who = sel.map((e) => e.id).join(); if (who !== this.openFor) { this.openFor = who; this.open = null; } const barFor = `${who} ${innerWidth} ${innerHeight}`; if (this.menu?.of !== barFor) this.menu = { of: barFor, all: new Map(), shut: null }; // all: the buildings in the order of their places, and whether each is a wide button
+    const btn = (act, arg, img, label, hint, cls = '', cost = null, lock = '') =>
+      btns.push(`<button class="cmd ${cls}${cost && (AGES[arg.slice(3)] || cost.food > 999) ? (cost.food > 999 ? ' wide vast' : ' wide') : ''}"${lock ? ' aria-disabled="true"' : ''} type="button" data-act="${act}" data-arg="${arg || ''}" data-name="${esc(label)}" data-hint="${esc(hint)}" aria-label="${esc(hint.startsWith(label) ? hint : label + '. ' + hint)}">` +
+        img + `<span>${esc(cost && !AGES[arg.slice(3)] ? brief(label) : label)}${lock ? `<em class="lock">${lock}</em>` : ''}${cost ? costTag(cost, g.players[0].res) : ''}</span></button>`);
+    let hint = ''; const roomy = innerWidth > 900 && innerHeight > 520; // the kinds have their panel on the left
+    const age = g.players[0].age, all = innerWidth > 1500 && innerHeight > 520, soon = (d) => { const a = ageOf(d, g.mission); return a > age && (all || a === age + 1) ? AGES[a].name : ''; }; // soon: the name of the age it waits for; a narrow bar has room for what the next age brings only
     if (v.placing) {
-      const pl = v.placing, name = nameOf(pl.type, age), touch = matchMedia('(pointer: coarse)').matches;
+      const pl = v.placing, own = nameOf(pl.type, age), plain = BUILDINGS[pl.type].name, name = own.includes(plain) || pl.plan ? own : `${plain} (${own})`, touch = matchMedia('(pointer: coarse)').matches;
       if (pl.plan) {
         hint = touch ? (pl.a ? `Tap where the ${name} ends, or drag either end. Then press the hammer.` : `Tap where the ${name} begins.`)
-          : pl.a ? `Click where the ${name} ends. Right-click starts over.` : `Click where the ${name} begins, or press and drag along the row. Right-click when you are done.`;
-      } else hint = 'Choose where to build the ' + name + (touch ? ': tap the map, then press the hammer.' : ': click the map. Right-click cancels.') + (BUILDINGS[pl.type].door ? (touch ? '' : ' R turns it.') : '');
+          : pl.a ? `Click where the ${name} ends. Right-click starts over.` : `Click where the ${name} begins, or press and drag along the row. Right-click or Escape when you are done.`;
+      } else hint = touch ? 'Choose where to build the ' + name + ': tap the map, then press the hammer.' : 'Click the ground for the ' + name + '. Right-click or Escape puts it away.' + (BUILDINGS[pl.type].door ? ' R turns it.' : '');
       if (!pl.plan || touch) btn('place', '', ico('build'), 'Build here', 'Build the ' + name + ' at the marked spot', pl.ok ? 'plate go' : 'plate poor');
       if (BUILDINGS[pl.type].door) btn('turn', '', pic('building', pl.type === 'gate_x' ? 'gate_y' : 'gate_x'), 'Turn', 'Turn the gate the other way (R)', 'plate');
       btn('cancelPlace', '', ico(pl.done ? 'build' : 'cancel'), pl.done ? 'Done' : 'Cancel', 'Stop placing this building', 'plate');
     } else if (mine && first.kind === 'unit') {
       const units = sel.filter((e) => e.kind === 'unit');
-      const shelter = () => { if (units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && g.shelters(b))) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall or tower. There they get well, and more arrows fly.', 'plate'); };
-      const narrow = innerWidth < 561; if (narrow) shelter(); // on an upright phone it is seen without a swipe
-      if (units.some((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) {
-        for (const t of BUILD_MENU) {
-          const d = BUILDINGS[t], name = nameOf(t, age), cost = costOf(t, age);
-          if ((d.age || 1) > age || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (t === 'market' && BUILDINGS.market.unseen)) continue;
+      const shelter = () => { const on = units.some((u) => g.walksIn(u)) && g.ents.some((b) => b.owner === 0 && !b.def.boat && g.shelters(b)); if (on) btn('inside', '', ico('inside'), 'Go inside', 'Into the nearest hall, tower or house. A right click on one does the same. There they get well. From a hall or tower more arrows fly.', 'plate'); return on; };
+      const narrow = innerWidth < 561, M = this.menu; if (narrow && M.front !== false) { M.front = shelter() || !!M.front; if (M.front && !btns.length) btns.push(EMPTY); } // on an upright phone it is seen without a swipe, and what stands behind it stays where it is
+      if (units.every((u) => u.type === 'villager') && !(g.mission && g.mission.nobuild)) { // with soldiers among them the orders of the army stand here: both have no room beside each other
+        const homeless = g.homes() && !g.active.some((e) => e.type === 'town' && e.owner === 0 && !e.dead); // his hall has fallen: a new one stands first
+        const start = btns.length;
+        const places = this.menu.all, order = homeless ? ['town', ...BUILD_MENU.filter((k) => k !== 'town')] : BUILD_MENU; // whatever opens later comes at the end, and nothing changes its place
+        for (const t of [...places.keys(), ...order.filter((k) => !places.has(k))]) {
+          const d = BUILDINGS[t], name = nameOf(t, age), cost = g.costFor(0, t);
+          if ((g.mission && g.mission.builds && !g.mission.builds.includes(t) && t !== 'town') || (ageOf(d, g.mission) > age && (g.mission || !soon(d))) || (d.sacred && (g.mission || g.wonderOf(0))) || (barred(g, 0, t) && !taken(g, 0, t)) || (d.wharf && !navigable(g)) || (t === 'market' && BUILDINGS.market.unseen) || (d.studies && (BUILDINGS.vidya.unseen || (g.mission && !g.mission.learns)))) { if (places.has(t)) btns.push(EMPTY.replace('cmd', places.get(t) ? 'cmd wide' : 'cmd').replace('<i ', `<i data-arg="${t}" `)); continue; }
           const gone = taken(g, 0, t); // it cannot be built now: the button says why
-          if (gone) { btns.push(`<button class="cmd wide poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${broad(t, age)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
-          btn('build', t, Object.keys(cost).length > 2 ? broad(t, age) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${d.desc}`, g.canAfford(0, cost) ? '' : 'poor', cost);
+          if (gone) { if (!places.has(t)) places.set(t, true); btns.push(`<button class="cmd${places.get(t) ? ' wide' : ''} poor gone" type="button" data-act="build" data-arg="${t}" data-hint="${esc(gone)}" aria-label="${esc(gone)}">${places.get(t) ? broad(t, age) : pic('building', t)}<span>${esc(gone.split(' ')[0])} has it</span></button>`); continue; }
+          const shut = soon(d); btn('build', t, cost.food > 999 ? broad(t, Math.max(age, d.age || 1)) : pic('building', t), name, `${name} (${costText(cost)}${d.line ? ' for each piece' : ''}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, (shut ? 'poor shut' : g.canAfford(0, cost) ? '' : 'poor') + (t === 'house' && g.players[0].pop >= g.players[0].popCap && g.players[0].popCap < g.popMostOf(0) ? ' glows' : ''), cost, shut); if (!places.has(t)) places.set(t, cost.food > 999);
         }
+        menu = [start, btns.length];
         hint = 'Villagers: pick a building, or send them to trees, groves and mines.';
       }
       if (units.some((u) => u.type !== 'villager')) {
-        btn('amove', '', ico('amove'), 'Attack-move', 'March to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
-        const firm = units.every((u) => u.type === 'villager' || u.firm); // the button shows how they fight now
-        btn('stance', firm ? 1 : 0, ico(firm ? 'hold' : 'pursue'), firm ? 'Hold ground' : 'Pursue', firm ? 'They stand and strike what comes near. Press: they run after the enemy again.' : 'They run after the enemy. Press: they hold their ground.', 'plate' + (firm ? ' on' : ''));
-        hint = hint || (v.amove ? 'Attack-move: choose where to march.' : 'Soldiers: choose where to march, or an enemy to attack.');
+        btn('amove', '', ico('amove'), 'Attack', 'Attack-move: march to a point and fight everything on the way (Q)', 'plate' + (v.amove ? ' on' : ''));
+        const firm = units.every((u) => u.type === 'villager' || u.firm); // one name for the button, always; it is lit while they do so
+        btn('stance', firm ? 1 : 0, ico('hold'), 'Hold', firm ? 'Hold ground: they stand and strike what comes near. Press: they run after the enemy again.' : 'Hold ground: they stay where they are, strike what comes near and run after nobody.', 'plate' + (firm ? ' on' : ''));
+        // the orders of js/orders.js
+        const men = units.filter((u) => u.type !== 'villager'), order = (act, arg, icon, label, text, key, on) => { btn(act, arg, ico(icon), label, text, 'plate' + (on ? ' on' : '')); btns[btns.length - 1] = btns[btns.length - 1].replace('<button ', `<button data-key="${key}" `); };
+        order('guard', '', 'guard', 'Guard', 'Guard: then click one of your own people, a building or a place. They go with it, strike who strikes it or comes near, and return to it. A right click on one of your own does the same.', 'g', v.mode === 'guard');
+        order('patrol', '', 'patrol', 'Patrol', 'Patrol: then click a place. They go to and fro between here and there and fight what they meet. With Shift: more places.', 't', v.mode === 'patrol');
+        if (men.every((u) => u.def.scouts)) order('roam', '', 'scout', 'Auto', roams(men) ? 'Auto: he rides about by himself and looks for dark country. Press: he stops.' : 'Auto: he rides about the whole land by himself, keeps away from arrows, and comes home when all has been seen.', 'r', roams(men));
+        const wait = men.every((u) => u.vyuha && u.vyuha.lie), rush = men.every((u) => u.vyuha && u.vyuha.rush);
+        order('lie', '', 'wait', 'Wait', wait ? 'Lie in wait: they strike nobody until one of them is struck. Press: they fight as ever.' : 'Lie in wait: they strike nobody until one of them is struck. They are not hidden.', 'z', wait);
+        if (men.length > 1) {
+          order('pace', '', rush ? 'rush' : 'together', rush ? 'Own speed' : 'Together', rush ? 'Own speed: the fast arrive first. Press: they march together.' : 'March together: all at the pace of the slowest. Press: each goes at his own speed.', 'm', rush);
+          const now = men.every((u) => formOf(u) === formOf(men[0])) ? formOf(men[0]) : undefined;
+          order('form', '', 'f_free', 'Free', 'No formation: they go as a crowd and stand in plain rows.', 'n', now === null);
+          for (const [k, f] of Object.entries(FORMS)) order('form', k, 'f_' + k, f.plain, `${f.name}, the ${f.plain.toLowerCase()}. ${f.hint} They keep it on the march.`, f.key, now === k);
+          order('front', '', 'front', 'Front', 'Draw the front: press this, then hold the right button and draw a line where they are to stand. That is the place, the breadth and the facing: drawn from left to right they look away from you. Holding Alt while you draw does the same. Without it the right button draws the box that selects.', 'f', !!v.drawFront);
+        }
+        hint = hint || (v.drawFront ? 'Draw the front: hold the right button and draw the line they are to stand on.' : v.mode === 'guard' ? 'Guard: click one of your own people, a building or a place.' : v.mode === 'patrol' ? 'Patrol: click where they are to go and come back from.' : v.amove ? 'Attack-move: choose where to march.' : (matchMedia('(pointer: coarse)').matches ? 'Soldiers: tap where to march, or an enemy to attack.' : 'Soldiers: right click where to march, or on an enemy to attack.') + (men.length < units.length ? ' To build, choose villagers alone.' : ''));
       }
-      if (!narrow) shelter();
+      if (units.some((u) => u.def.boat && u.guests && u.guests.length)) btn('out', '', ico('out'), 'Go ashore', 'The men on board step onto the bank. Or send the boat to a place on land.', 'plate on');
+      if (!narrow || !M.front) shelter();
       btn('stop', '', ico('stop'), 'Stop', 'Stop what they are doing (X)', 'plate');
       btn('delete', '', ico('dismiss'), 'Dismiss', 'Remove the selected units (Delete)', 'plate danger');
+      if (menu && roomy) this.fold(btns, menu, (key, label, says, kind) => { btn('group', key, key ? pic('building', kind) : ico('cancel'), label, says, key ? 'more' : 'plate'); return btns.pop(); });
+      else if (menu) this.lettered = null;
     } else if (mine && first.kind === 'building') {
       if (first.built && first.def.trains) {
-        for (const t of g.trains(first)) {
-          const d = UNITS[t];
-          btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${d.desc}`, g.canAfford(0, d.cost) ? '' : 'poor', d.cost);
+        const can = g.trains(first), later = g.shut(first).filter((t) => soon(UNITS[t])), rank = first.def.trains;
+        for (const t of later.length ? [...can, ...later].sort((a, b) => ageOf(UNITS[a]) - ageOf(UNITS[b]) || rank.indexOf(a) - rank.indexOf(b)) : can) {
+          const d = UNITS[t], shut = later.includes(t) ? soon(d) : '';
+          btn('train', t, pic('unit', t), d.name, `${d.name} (${costText(d.cost)}). ${shut ? `Opens in the ${shut}. ` : ''}${d.desc}`, shut ? 'poor shut' : g.canAfford(0, d.cost) ? '' : 'poor', d.cost, shut);
         }
         const next = g.players[0].age + 1, a = next <= g.lastAge && AGES[next];
-        if (first.type === 'town' && a && !g.advancing(0)) {
+        if (first.type === 'town' && a && g.advancing(0)) btn('train', 'age' + next, broad('town', next), a.name, `The ${a.name} is on its way.`, 'age poor wide'); // it keeps its place, so that no other button moves under the pointer
+        else if (first.type === 'town' && a) {
           const ready = g.readyToAdvance(0);
-          btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? a.desc : 'First build a Barracks and one more building that trains soldiers.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
+          btn('train', 'age' + next, broad('town', next), a.name, `Enter the ${a.name} (${costText(a.cost)}). ${ready ? (g.mission && a.then) || a.desc : g.lacksFor(0) + '.'}`, ready && g.canAfford(0, a.cost) ? 'age' : 'age poor', a.cost);
         }
         this.improvements(g, first, btns);
-        hint = 'Point at the map to set where new units gather.';
+        const trains = g.trains(first).length > 0; // the tents of an army and the halls of some battles train nobody: no gathering point there
+        if (trains) hint = first.def.wharf ? 'Point at the water to set where new boats go: a shoal, and they fish there.' : (matchMedia('(pointer: coarse)').matches ? 'Point at the map to set where new units gather.' : 'Right-click the map to set where new units gather.');
         this.queue(first, sel, btns, vals);
-        if (first.popBlocked && first.queue.length && sel.length === 1) hint = g.players[0].popCap >= g.popMost ? `You have ${g.players[0].popCap} people, as many as there can be` : 'Build houses: no room for more people';
-        btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));
+        if (first.popBlocked && first.queue.length && sel.length === 1) hint = roomText(g);
+        if (trains) btn('gather', '', ico('gather'), 'Gather point', 'Point at the map to set where new units gather.', 'plate' + (v.gather ? ' on' : ''));
       }
       if (first.built && !first.def.trains && !first.def.sacred) { this.improvements(g, first, btns); this.queue(first, sel, btns, vals); }
+      if (first.built && first.def.studies) hint = 'Choose what the scholars study. Many studies can run side by side.';
       if (g.shelters(first)) {
-        if (sel.some((b) => b.guests && b.guests.length) || (first.type === 'town' && g.rung(0))) btn('out', '', ico('out'), 'Come out', first.type === 'town' ? 'Everybody comes out and goes back to work' : 'Everybody comes out', 'plate on');
-        else if (first.type === 'town') btn('bell', '', ico('bell'), 'Ring bell', 'All villagers hurry into the nearest hall or tower', 'plate');
+        if (sel.some((b) => b.guests && b.guests.length) || (first.type === 'town' && g.rung(0))) btn('out', '', ico('out'), 'Come out', first.type === 'town' ? 'Everybody comes out and goes back to work' : 'Everybody inside comes out', 'plate on');
+        else if (first.type === 'town') btn('bell', '', ico('bell'), 'Ring bell', 'All villagers hurry into the nearest hall, tower or house', 'plate');
       }
       if (first.built && first.def.trades) { // above what can be sold, below what can be bought; on a low screen side by side
         const p = g.players[0], low = innerHeight < 521, say = (way) => `<div class="deal">${way === 'sell' ? 'Sell' : 'Buy'}<b>${LOT}</b></div>`;
@@ -344,75 +562,84 @@ export class UI {
         if (low) for (const way of ['sell', 'buy']) { btns.push(say(way)); for (const r of RES) one(way, r); }
         else { btns.push(say('sell'), say('buy')); for (const r of RES) { one('sell', r); one('buy', r); } }
         vals.purse = p.market.purse;
-        btns.push(`<div class="deal purse"><img src="${stamped('assets/ui/i_pana.png')}" alt="">Panas<b data-v="purse"></b></div>`);
+        btns.push(`<div class="deal purse"><img src="${kept('assets/ui/i_pana.png')}" alt="">Panas<b data-v="purse"></b></div>`);
         hint = `Sell goods for panas, silver coins, and buy other goods with them. The dealers keep ${feeOf(p)} in a hundred.`;
       }
       if (!(first.def.sacred && first.built)) btn('delete', '', ico('demolish'), 'Demolish', 'Tear down this building (Delete)', 'plate danger');
     }
     if (!first && !v.placing) { // nothing selected: the people at a glance, each a way to call them
-      const count = {}, jobs = { food: ['Food', 'gathering food'], wood: ['Wood', 'cutting wood'], stone: ['Stone', 'breaking stone'], iron: ['Iron', 'digging iron'], build: ['Building', 'at a building site'], about: ['On the way', 'on the move'] };
-      for (const e of g.ents) { const f = this.folk(e); if (f) count[f] = (count[f] || 0) + 1; }
+      const count = {}, jobs = { food: ['Food', 'gathering food'], wood: ['Wood', 'cutting wood'], stone: ['Stone', 'breaking stone'], iron: ['Gold', 'digging gold'], build: ['Building', 'at a building site'], about: ['On the way', 'on the move'] };
+      const hp = {}, full = {}, slots = this.slots || (this.slots = new Set());
+      for (const e of g.ents) { const f = this.folk(e); if (f) { count[f] = (count[f] || 0) + 1; hp[f] = (hp[f] || 0) + Math.max(0, e.hp); full[f] = (full[f] || 0) + e.maxHp; slots.add(f); } }
+      // Every kind keeps its place for the whole match, in one fixed order. A kind of which nobody is left stays where it was, dark, so that no other button moves under the pointer.
       for (const t of [...(innerHeight < 521 || innerWidth < 561 ? [] : Object.keys(jobs)), ...Object.keys(UNITS)]) { // on a phone only the soldiers; those without work have a button of their own
-        if (!count[t]) continue;
-        const job = jobs[t]; vals['n' + t] = count[t];
-        btns.push(`<button class="cmd folk${job && t !== 'about' ? ' plate' : ''}${UNITS[t]?.hero ? ' royal' : ''}" type="button" data-act="folk" data-arg="${t}" data-hint="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}" aria-label="Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}">` +
-          (job && t !== 'about' ? ico(t) : pic('unit', job ? 'villager' : t)) + `<span>${job ? job[0] : esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`);
+        if (!slots.has(t) || (jobs[t] && !count[t]) || (roomy && !jobs[t])) continue; // the work of villagers changes all the time: those buttons come and go as before
+        const job = jobs[t], n = count[t] || 0, well = n ? Math.round(hp[t] / full[t] * 100) : 0; vals['n' + t] = n; if (!job) vals['h' + t] = well;
+        const say = n ? `Select ${job ? 'the villagers ' + job[1] : 'every ' + esc(UNITS[t].name)}` : `No ${esc(UNITS[t].name)} is in the field`;
+        btns.push(`<button class="cmd folk${job && t !== 'about' ? ' plate' : ''}${royal(t)}${n ? '' : ' none'}" type="button" data-act="folk" data-arg="${t}" data-hint="${say}" aria-label="${say}">` +
+          (job && t !== 'about' ? ico(t) : pic('unit', job ? 'villager' : t)) + (job ? '' : armTag(t) + `<div class="hp ${well < 30 ? 'low' : well < 60 ? 'mid' : ''}"><i data-v="h${t}"></i></div>`) + `<span>${job ? job[0] : esc(brief(UNITS[t].name))}<b data-v="n${t}"></b></span></button>`);
       }
     }
     if (hint !== this.defaultHint) { this.defaultHint = hint; this.tell(hint, null, v.placing || (first && first.popBlocked) ? 0 : 4500); this.el.hint.classList.toggle('warn-text', !!(first && first.popBlocked)); }
-    this.setHtml(this.el.cmds, btns.join(''), vals);
+    this.setHtml(this.el.cmds, btns.join(''), vals); this.fitNames(this.el.cmds);
+    this.studies(g, mine && first.kind === 'building' && first.def.studies && first.built && sel.length === 1 && !v.placing ? first : null);
 
     // ---- selection info
     let html = '';
     const now = {};
-    if (!first && !v.placing) {
-      const men = g.ents.flatMap((e) => (e.owner === 0 && e.guests ? [e, ...e.guests] : [e])).filter((e) => this.folk(e)), work = men.filter((e) => e.type === 'villager').length, king = men.find((e) => e.def.hero), a = AGES[age], hall = g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead);
+    const soldiers = roomy && !first && g.ents.some((e) => { const f = this.folk(e); return f && e.type !== 'villager'; }) || this.kindSlots?.size > 1;
+    if (roomy && ((!first && !v.placing && soldiers) || (first && first.kind === 'unit' && first.owner === 0 && !sel.some((e) => e.single) && (sel.length > 1 || this.byKind === String(first.id))))) html = this.kinds(sel, now, pic);
+    else if (!first && !v.placing) {
+      const men = g.ents.flatMap((e) => (e.owner === 0 && e.guests ? [e, ...e.guests.filter((u) => u.housed === true)] : [e])).filter((e) => this.folk(e)), work = men.filter((e) => e.type === 'villager').length, king = men.find((e) => e.def.hero), a = AGES[age], hall = g.ents.some((e) => e.owner === 0 && e.type === 'town' && !e.dead);
       const many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; now.work = many(work, 'villager'); now.men = many(men.length - work, 'soldier');
       html = `<div class="card realm"><button class="portrait" type="button" data-act="${hall ? 'home' : 'folk'}" data-arg="${king ? king.type : ''}" aria-label="${hall ? 'Go to the Royal Hall' : 'Select the king'}">${hall || !king ? pic('building', 'town') : pic('unit', king.type)}</button>` +
         `<div class="meta"><h3>${esc((g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[0])}</h3><div class="stat">${a.name}</div>${work ? '<div class="stat" data-v="work"></div>' : ''}<div class="stat" data-v="men"></div></div></div>`;
     } else if (!first) {
       html = '';
-    } else if (sel.length > 1) {
-      const by = {};
-      for (const e of sel) by[e.type] = (by[e.type] || 0) + 1;
-      html = `<div class="group">` + Object.entries(by).map(([t, n]) =>
-        `<button class="chip${UNITS[t]?.hero ? ' royal' : ''}" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || (BUILDINGS[t] ? nameOf(t, age) : t))}. With Shift: leave them out">${pic(first.kind, t)}<b>${n}</b></button>`).join('') +
+    } else if (sel.length > 1 || (first.single && first.owner === 0 && first.kind === 'unit')) {
+      // men whom a battle wants sent one by one (e.single: the trumpeters of Sixty Men) have a picture each, numbered, also those who are not chosen now: so one goes from one to the next
+      const by = {}, lone = sel.some((e) => e.single && e.owner === 0) ? g.ents.filter((e) => e.kind === 'unit' && e.single && e.owner === 0 && !e.dead).sort((a, b) => a.id - b.id) : [];
+      for (const e of sel) if (!lone.includes(e)) by[e.type] = (by[e.type] || 0) + 1;
+      html = `<div class="group">` + lone.map((e, k) =>
+        `<button class="chip one${sel.includes(e) ? ' on' : ''}" type="button" data-act="one" data-arg="${e.id}" title="${esc(e.def.name)} ${k + 1}: choose only this one. With Shift: this one too">${pic('unit', faceOf(e))}<b>${k + 1}</b></button>`).join('') + Object.entries(by).map(([t, n]) =>
+        `<button class="chip${royal(t)}" type="button" data-act="only" data-arg="${t}" title="Keep only ${esc(UNITS[t]?.name || (BUILDINGS[t] ? nameOf(t, age) : t))}. With Shift: leave them out">${pic(first.kind, t)}${first.kind === 'unit' ? armTag(t) : ''}<b>${n}</b></button>`).join('') +
         `</div><p class="muted">${sel.length} selected</p>`;
     } else {
       const e = first, d = e.def;
       const owner = e.owner >= 0 ? (g.mission ? g.mission.names : PLAYERS.map((p) => p.name))[e.owner] : '';
       const stat = (k, text) => { now[k] = text; return `<div class="stat ${k}" data-v="${k}"></div>`; };
       const num = (label, n) => `<span class="num">${label} <b>${typeof n === 'number' ? Math.round(n * 10) / 10 : n}</b></span>`;
-      const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? e.style || g.players[e.owner].age : 1;
-      html = `<div class="card"><div class="portrait">${pic(e.kind, bld || e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? nameOf(e.type, its) : TREE_NAMES[tree] || d.name)}</h3>`;
+      const tree = e.type === 'tree' ? this.app.sprites.treeKind(e) : -1, bld = e.kind === 'building', its = bld ? (!e.plain && e.style) || g.players[e.owner].age : 1;
+      html = `<div class="card"><div class="portrait">${d.wet ? ico('shoal') : pic(e.kind, bld ? kindOf(e) : e.kind !== 'unit' ? e.type : faceOf(e), tree >= 0 ? tree : Math.max(0, e.owner) + (e.style ? ':' + e.style : ''))}</div><div class="meta"><h3>${esc(bld ? (royalTent(e) ? 'Royal Tent' : nameOf(e.type, its)) : TREE_NAMES[tree] || d.name)}</h3>`;
       const foe = e.owner > 0 && (e.kind === 'unit' || bld); // whose he is and his health share a line, so that his description has as much room as that of our own
-      if (owner) html += foe ? `<div class="side"><div class="owner p${e.owner}">${owner}</div>${stat('health', `${Math.ceil(e.hp)} / ${e.maxHp}`)}</div>` : `<div class="owner p${e.owner}">${owner}</div>`;
-      if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of === 1 ? `Follows ${PLAYERS[1].name}` : 'Stray');
-      else if (e.kind === 'node') html += stat('left', `${Math.ceil(e.amount)} ${RES_LABEL[e.res].toLowerCase()} left`);
+      if (owner) html += foe ? `<div class="side"><div class="owner p${e.owner}">${owner}</div>${stat('health', `${Math.min(Math.ceil(e.hp), e.maxHp)} / ${e.maxHp}`)}</div>` : `<div class="owner p${e.owner}">${owner}</div>`;
+      if (e.kind === 'beast') html += stat('left', `${Math.ceil(e.amount)} food${e.body ? ' left' : ''}`) + stat('extra', e.body ? 'Spoils slowly' : d.family === 'deer' ? 'Wild' : e.of === 0 ? 'Yours' : e.of > 0 ? `Follows ${PLAYERS[e.of].name}` : 'Stray');
+      else if (e.kind === 'node') html += stat('left', `${Math.ceil(e.amount)} ${(RES_LABEL[e.res] || e.res).toLowerCase()} left`);
       else {
-        const more = bld && e.owner === 0 ? g.aid(e) : 0;
+        const more = bld && e.owner === 0 ? g.aid(e) - (e.quit === undefined ? 0 : volleyOf(e.type, its)) : 0; // a burning tower has been left by its own archers
         now.hp = Math.round(Math.max(0, (e.hp / e.maxHp) * 100));
         html += `<div class="hp ${now.hp < 30 ? 'low' : now.hp < 60 ? 'mid' : ''}"><i data-v="hp"></i></div>` ; // armour of a building that strikes nobody, and who is inside, stand beside its health: a line less, so that its description has room
-        const digits = `${Math.ceil(e.hp)} / ${e.maxHp}`, inside = e.owner === 0 && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '', beside = foe ? '' : inside || (bld && !d.atk && d.armor && !d.sacred ? num('Armour', armorOf(e.type, its)) : '');
+        const digits = `${Math.min(Math.ceil(e.hp), e.maxHp)} / ${e.maxHp}`, inside = e.owner === 0 && d.room && g.shelters(e) ? num('Inside', `${e.guests ? e.guests.length : 0}/${d.room}`) : '', beside = foe ? '' : inside || (bld && !d.atk && d.armor && !d.sacred ? num('Armour', armorOf(e.type, its)) : '');
         if (beside) now.health = digits;
         if (!foe) html += beside ? `<div class="side nums"><div class="stat health"><span data-v="health"></span><span class="word"> health</span></div>${beside}</div>` : stat('health', digits + ' health');
-        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) : d.range) : '') + `</div>`;
+        if (!d.sacred && (d.atk || d.armor && (inside || !beside))) html += `<div class="nums">` + (d.atk && (!bld || g.bows(e)) ? num('Attack', bld && volleyOf(e.type, its) + more > 1 ? `${Math.round(d.atk)}\u00d7${volleyOf(e.type, its) + more}` : Math.round(d.atk)) : '') + num('Armour', bld ? armorOf(e.type, its) : Math.round(d.armor || 0) + plate(g.players[e.owner], d)) + (d.range > 1 ? num('Range', bld ? reachOf(e.type, its) + slits(g.players[e.owner], e.type) : range(g.players[e.owner], d)) : '') + `</div>`;
         if (e.kind === 'unit') {
-          if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${e.carry.res}`);
-        } else if (!e.built) html += stat('extra', `Under construction: ${Math.floor(e.progress * 100)}%`);
+          if (e.carry && e.carry.n >= 1) html += stat('extra', `Carrying ${Math.round(e.carry.n)} ${resWord(e.carry.res)}`);
+        } else if (!e.built) { const n = e.owner === 0 ? g.workers(e) : 0; html += stat('extra', n ? `Built in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}` : e.owner === 0 ? `${Math.floor(e.progress * 100)}% built. No worker.` : `Being built: ${Math.floor(e.progress * 100)}%`); }
+        else if (e.owner === 0 && e.hp < e.maxHp && g.workers(e)) { const n = g.workers(e); html += stat('extra', `Mended in ${clock(g.timeLeft(e, n))}, ${n} worker${n === 1 ? '' : 's'}`); }
         else if ((d.sacred || d.door) && d.brief) ; // its description says it
         else if (d.sacred) html += stat('extra', 'Keep enemies away. It cannot be harmed.');
         else if (d.door) html += stat('extra', e.owner === 0 ? 'Opens for your people' : 'Break it to get in');
         else if (foe) ; // his stores are his own business: room for the description
         else if (e.type === 'farm') html += stat('extra', `${Math.ceil(e.amount)} food left`);
         else if (d.trades && e.owner === 0) html += stat('extra', `Purse: ${g.players[0].market.purse} panas`);
-        else if (d.pop && e.type !== 'town') html += stat('extra', `Room for ${g.houses(e)} people`);
+        else if (d.pop && (e.type !== 'town' || !g.mission)) html += stat('extra', `Room for ${g.houses(e)} people`);
       }
       const shut = d.door && e.owner > 0 ? 'Break it to get in.' : ''; // an enemy's gate opens for nobody of ours
       if (d.desc && (e.owner >= 0 || e.kind === 'beast')) html += `<p class="desc" title="${esc(shut || d.desc)}">${esc(shut || d.brief || d.desc)}</p>`;
       html += `</div></div>`;
     }
-    this.setHtml(this.el.info, html, now);
+    this.setHtml(this.el.info, html, now); this.fitNames(this.el.info);
     const name = this.el.info.querySelector('h3'); // a long name is written smaller, never cut off
     if (name && !name.fit) { name.fit = true; const room = name.clientWidth, need = name.scrollWidth; if (need > room && room) name.style.fontSize = Math.floor(parseFloat(getComputedStyle(name).fontSize) * room / need) + 'px'; }
     const side = this.el.info.querySelector('.side .owner'); if (side && !side.fit) { side.fit = true; for (let px = 13; px > 10 && side.scrollWidth > side.clientWidth; px--) side.style.fontSize = px + 'px'; }
@@ -421,10 +648,10 @@ export class UI {
   // The description under the numbers is never cut through a line. All of it if there is room, else a little smaller, else as many whole sentences as fit, and only a long first sentence ends with dots. The tooltip has it all.
   fitDesc(p) {
     if (!p || p.fit || !p.offsetParent) return; p.fit = true;
-    const box = p.parentNode; box.title = p.title; p.removeAttribute('title'); const nums = box.querySelector('.nums:not(.side)'), edge = box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).borderBottomWidth);
+    const box = p.parentNode; box.title = p.title; p.removeAttribute('title'); const nums = box.querySelector('.nums:not(.side)'), z = this.app.scale || 1, edge = box.getBoundingClientRect().bottom / z - parseFloat(getComputedStyle(box).borderBottomWidth); // lengths of the page are those of the enlarged bar divided by its scale
     if (nums && nums.lastChild.offsetTop > nums.firstChild.offsetTop) { nums.classList.add('tight'); if (nums.scrollWidth > nums.clientWidth) nums.classList.add('least'); if (nums.scrollWidth > nums.clientWidth) for (const n of nums.children) n.firstChild.data = n.firstChild.data.replace('Attack', 'Att.').replace('Armour', 'Arm.'); for (let px = 11; px > 10 && nums.scrollWidth > nums.clientWidth; px -= 0.5) nums.style.fontSize = px + 'px'; }
     const by = box.querySelector('.side.nums'), word = by && by.querySelector('.word'); if (word && by.scrollWidth > by.clientWidth) { word.remove(); if (by.scrollWidth > by.clientWidth) by.classList.add('least'); } // the bar above says what the figures are // two rows of numbers become one
-    const room = edge - p.getBoundingClientRect().top, all = p.textContent, parts = all.match(/.+?[.!?](?=\s|$)\s*|.+$/g) || [all];
+    const room = edge - p.getBoundingClientRect().top / z, all = p.textContent, parts = all.match(/.+?[.!?](?=\s|$)\s*|.+$/g) || [all];
     const fits = (px, line, close = 0) => { const n = Math.floor((room + 1) / line); p.style.fontSize = px + 'px'; p.style.letterSpacing = close ? -close + 'px' : ''; p.style.marginRight = close ? '-6px' : ''; p.style.lineHeight = line + 'px'; p.style.webkitLineClamp = 'none'; if (p.offsetHeight <= n * line) return true; p.style.webkitLineClamp = Math.max(1, n); return false; };
     for (let k = parts.length; k > 0; k--) { p.textContent = parts.slice(0, k).join('').trim(); if (fits(13, 15) || fits(13, 15, 0.25) || fits(12.5, 15, 0.25) || fits(12, 14) || fits(12, 14, 0.25) || (k === 1 || k === parts.length) && fits(11.5, 14, 0.25)) return; }
     p.textContent = all; fits(12, 14); if (room < 13) p.style.display = 'none';
@@ -433,8 +660,8 @@ export class UI {
 
 // ---------------------------------------------------------------- the places to save
 // What a saved game is, in plain words. s: look() of js/save.js
-export const titleOf = (s) => (s.mission ? find(s.mission)?.chapter.title || 'A battle' : (LINES[(s.place || '').replace('~', '')] || LINES.ganges).split(':')[0]);
-const OWN = { auto: 'Last game', before: 'The one before' }; // written by the game itself
+export const titleOf = (s) => (s.mission ? find(s.mission)?.chapter.title || (s.mission === 'firststeps' ? 'First steps' : 'A battle') : s.place === 'own' ? 'Own map' : (LINES[(s.place || '').replace('~', '')] || LINES.ganges).split(':')[0]);
+const OWN = Object.fromEntries(AUTOS.map((slot) => [slot, slot === 'auto' ? 'Last game' : 'Kept'])); // written by the game itself
 const played = (t) => { const m = Math.floor(t / 60), h = Math.floor(m / 60), many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`; return m < 1 ? 'just begun' : [h && many(h, 'hour'), m % 60 && many(m % 60, 'minute')].filter(Boolean).join(' ') + ' played'; };
 const dayOf = (at) => {
   const d = new Date(at), now = new Date(), clock = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), eve = new Date(now); eve.setDate(now.getDate() - 1);
@@ -446,16 +673,16 @@ export function savesPanel(app, { freeze, open, close }) {
   const box = $('menu-saves'), list = box.querySelector('.tale'), note = box.querySelector('.note'), b = Object.fromEntries(['keep', 'open', 'drop', 'yes', 'no'].map((k) => [k, $('saves-' + k)]));
   let at = 'auto', ask = null, last = null; // the place that is chosen; the question that is open; where this match was saved last
   const label = (slot) => OWN[slot] || 'Place ' + (PLACES.indexOf(slot) + 1);
-  const usual = () => (app.game ? 'Choose a place, then save or open.' : 'Choose a saved game, then open it.');
+  const usual = () => (app.game ? 'Choose a place, then save or open.' : SLOTS.map(look).some((s) => s && s.fits) || !SLOTS.some(look) ? 'Choose a saved game, then open it.' : 'The game has changed since these were saved, so they cannot be opened any more. Please begin a new one.');
   const show = (text) => {
-    const top = list.scrollTop, all = SLOTS.map((slot) => [slot, look(slot)]), mine = all.find(([slot]) => slot === at)[1];
+    const top = list.scrollTop, own = AUTOS.map((slot) => [slot, look(slot)]).filter(([slot, s]) => s || slot === 'auto').sort((x, y) => (y[1]?.at || 1e15) - (x[1]?.at || 1e15)), all = [...own, ...PLACES.map((slot) => [slot, look(slot)])], mine = all.find(([slot]) => slot === at)?.[1]; // those the game keeps by itself first, the newest on top
     list.innerHTML = all.map(([slot, s]) => `<button class="battle" type="button" data-slot="${slot}" aria-pressed="${slot === at}"><span><b>${label(slot)}: ${!s ? 'empty' : s.fits ? esc(titleOf(s)) : 'an older game'}</b>` +
-      (!s ? ({ auto: 'The game saves here by itself every minute', before: 'The match you played before the last one' }[slot] || '') : !s.fits ? 'This version of the game cannot open it' : `${s.mission ? esc(find(s.mission)?.campaign.legend || 'Battle') : 'Open match'}, ${(AGES[s.age] || AGES[1]).name}, ${played(s.time)}<em>${dayOf(s.at)}</em>`) + '</span></button>').join('');
+      (!s ? (slot === 'auto' ? 'The game saves here by itself every minute' : '') : !s.fits ? 'This version of the game cannot open it' : `${s.mission ? esc(find(s.mission)?.campaign.legend || (s.mission === 'firststeps' ? 'A lesson' : 'Battle')) : 'Single Player'}, ${LEVEL_NAME[s.level] ? LEVEL_NAME[s.level] + ', ' : ''}${(AGES[s.age] || AGES[1]).name}, ${played(s.time)}<em>${dayOf(s.at)}</em>`) + '</span></button>').join('');
     list.scrollTop = top;
     note.textContent = ask ? ask.text : text || usual();
     for (const k of ['keep', 'open', 'drop']) b[k].hidden = !!ask || (k === 'keep' && !app.game);
     b.yes.hidden = b.no.hidden = !ask; if (ask) b.yes.textContent = ask.yes;
-    b.keep.disabled = !!OWN[at]; b.open.disabled = !mine || !mine.fits; b.drop.disabled = !!OWN[at] || !mine;
+    b.keep.disabled = !!OWN[at]; b.open.disabled = !mine || !mine.fits; b.drop.disabled = !mine || (!!OWN[at] && !!app.game && mine.match === app.game.match); // the match that is being played would only be written again
   };
   const question = (text, yes, run) => { ask = { text, yes, run }; show(); b.no.focus({ focusVisible: false }); };
   const keep = () => {
@@ -469,7 +696,7 @@ export function savesPanel(app, { freeze, open, close }) {
   list.addEventListener('click', (e) => { const row = e.target.closest('[data-slot]'); if (!row) return; at = row.dataset.slot; ask = null; show(); list.querySelector(`[data-slot="${at}"]`).focus({ focusVisible: false }); });
   b.keep.addEventListener('click', () => { const s = look(at); s ? question(`${label(at)} is taken${s.fits ? ` by ${titleOf(s)}` : ''}. Save over it?`, 'Save over it', keep) : keep(); });
   b.open.addEventListener('click', () => { app.game ? question('Leave this match and open the saved one? What you have not saved is lost.', 'Open it', go) : go(); });
-  b.drop.addEventListener('click', () => { const s = look(at); if (s) question(`Delete ${s.fits ? titleOf(s) : 'the older game'} in ${label(at).toLowerCase()} for good?`, 'Delete it', () => { forget(at); show('Deleted.'); }); });
+  b.drop.addEventListener('click', () => { const s = look(at); if (s) question(`Delete ${s.fits ? titleOf(s) : 'the older game'} ${OWN[at] ? '' : `in ${label(at).toLowerCase()} `}for good?`, 'Delete it', () => { forget(at); if (OWN[at]) at = 'auto'; show('Deleted.'); app.stay?.(); }); });
   b.yes.addEventListener('click', () => { const run = ask && ask.run; ask = null; if (run) run(); }); b.no.addEventListener('click', () => { ask = null; show(); });
   $('btn-saves-back').addEventListener('click', close);
   return {

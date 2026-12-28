@@ -1,54 +1,44 @@
-// SHOTS=<folder> node tools/tests/campaign_screens.cjs [w m l p]: the way through a campaign on the real pages, with a picture of every step.
-// Needs Playwright and the server on port 8123. Porus gets four chapters here (the later ones are Kalinga under new names), and more legends are added
-// to try a long list; the game itself knows nothing of them. Leaves with an error if anything fails.
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), S = process.env.SHOTS || './';
-const SIZES = { w: [1440, 810], m: [1280, 720], l: [844, 390, 1], p: [390, 844, 1] };
-const LIST = () => fs.readFileSync(path.join(__dirname, '../../js/campaigns.js'), 'utf8') + `
-CAMPAIGNS[0].chapters.splice(1, 99, { id: 'two', title: 'Test Chapter', place: 'Odisha', year: '320 BCE' }, { id: 'three', title: 'Siege of the Test', place: 'Odisha', year: '319 BCE' }, { id: 'four', title: 'Last Test', place: 'Odisha', year: '318 BCE' });
-const { kalinga } = await import('./missions/ashoka.js'); for (const c of CAMPAIGNS[0].chapters.slice(1)) MISSIONS[c.id] = { ...kalinga, id: c.id, title: c.title };
-if (globalThis.many) for (let k = CAMPAIGNS.length + 1; k < 26; k++) CAMPAIGNS.push({ ...CAMPAIGNS[k % 3], id: 'x' + k, legend: 'Legend ' + k, chapters: [{ id: 'y' + k, title: 'T', place: 'P', year: '1' }] });`;
+// [PORT=8123] [SHOTS=<folder>] node tools/tests/campaign_screens.cjs [w m]: the way through a campaign on the real pages of a computer: the board Campaigns, the map,
+// Begin, a battle lost, its history, the same battle won, Next battle back to the map, the next battle begun, Save and leave, and the board Continue. Once more in a
+// browser that keeps nothing. (The map itself, at every size and with keys and touch: tools/tests/campmap.cjs.) Needs Playwright and a server of the game.
+const { chromium } = require('playwright'), path = require('path'), S = process.env.SHOTS, URL_ = `http://localhost:${process.env.PORT || 8123}/?seed=7`;
+const SIZES = { w: [1920, 1080], m: [1366, 768] };
 let faults = 0; const check = (ok, what) => { console.log(ok ? '  ok   ' : '  FAULT', what); if (!ok) faults++; };
 
-async function way(b, key, refused) { // refused: a browser that keeps nothing
-  const [width, height, touch] = SIZES[key]; let errors = 0; console.log(`${width}x${height}${refused ? ', storage refused' : ''}`);
-  const c = await b.newContext({ viewport: { width, height }, hasTouch: !!touch, isMobile: !!touch, deviceScaleFactor: touch ? 2 : 1 });
-  await c.route(/\/js\/campaigns\.js(\?|$)/, (r) => r.fulfill({ contentType: 'text/javascript', body: LIST() }));
-  const page = async () => { const p = await c.newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => { errors++; console.log('ERR', e.stack.slice(0, 500)); }); return p; };
-  const ready = (p) => p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled, {}, { timeout: 90000 });
-  const p = await page(), $ = (id) => p.locator('#' + id);
+async function way(b, key, refused) {
+  const [width, height] = SIZES[key]; console.log(`${width}x${height}${refused ? ', storage refused' : ''}`);
+  const c = await b.newContext({ viewport: { width, height } }), p = await c.newPage(); let errors = 0; p.setDefaultTimeout(90000);
+  p.on('pageerror', (e) => { errors++; console.log('ERR', e.stack.slice(0, 500)); });
   if (refused) await p.addInitScript(() => { for (const n of ['localStorage', 'sessionStorage']) Object.defineProperty(window, n, { get() { throw new Error('refused'); } }); });
-  const shot = async (n, q = p) => { await q.waitForTimeout(700); if (!refused) await q.screenshot({ path: path.join(S, `camp_${key}_${n}.png`) }); };
-  const plates = () => p.$$eval('#legends .battle', (l) => l.map((e) => (e.disabled ? '-' : 'o')).join(''));
-  const fits = () => p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), a = r('.court'); return a.bottom <= innerHeight && ['#battles', '#btn-start', '#btn-help', '.order .tale'].every((q) => r(q).bottom <= a.bottom + 1 && r(q).right <= a.right + 1); });
-  const end = async (over) => { await p.waitForFunction(() => app.game && !app.game.over && !app.paused); await p.waitForTimeout(400); await p.evaluate((o) => { app.game.checkVictory = function () { this.over = o; }; }, over); await $('screen-end').waitFor({ state: 'visible' }); };
-  const truth = async () => (await $('end-history').isVisible()) && /What happened/.test(await $('end-history').textContent());
+  await p.addInitScript(() => { setInterval(() => { const s = document.querySelector('[data-do="skip"]'); if (s && s.offsetParent && !window.reads) s.click(); }, 500); }); // the told stories (js/story.js)
+  const shot = async (n) => { if (S) { await p.waitForTimeout(700); await p.screenshot({ path: path.join(S, `camp_${key}_${n}.png`) }); } };
+  const ready = () => p.waitForFunction(() => window.app && app.title && !document.getElementById('btn-start').disabled);
+  const playing = (id) => p.waitForFunction((i) => app.game && app.game.mission && app.game.mission.id === i && !app.hold && !app.paused && !app.game.over, id);
+  const end = async (over) => { await p.waitForTimeout(400); await p.evaluate((o) => { app.game.checkVictory = function () { this.over = o; }; }, over); await p.locator('#screen-end').waitFor({ state: 'visible' }); };
+  const history = async () => { if (!(await p.locator('#end-history').isVisible()) && await p.locator('#btn-tale').isVisible()) { await p.evaluate(() => { window.reads = 1; }); await p.click('#btn-tale'); const t0 = Date.now(), told = await p.waitForFunction(() => app.story.on && /This is what truly happened.{60}/s.test(document.getElementById('screen-story')?.textContent), null, { timeout: 10000 }).then(() => true, () => false); console.log('        the page of the history was there after', Date.now() - t0, 'ms'); await p.waitForTimeout(900); await p.evaluate(() => { window.reads = 0; }); await p.keyboard.press('Escape'); await p.waitForTimeout(1800); return told && p.locator('#screen-end').isVisible(); } if (await p.locator('#btn-truth').isVisible()) await p.click('#btn-truth'); await p.waitForTimeout(300); /* after a defeat it lies behind a button, after a victory it is there at once */ return (await p.locator('#end-history').isVisible()) && /What happened/.test(await p.textContent('#end-history')); };
+  const fights = () => p.$$eval('.cm-near .cm-fight', (l) => l.map((e) => e.dataset.fight + (e.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' '));
 
-  await p.goto('http://localhost:8123/?seed=7'); await ready(p); await shot('1_legends');
-  check(await fits() && await p.evaluate(() => app.play === null), 'opens with the open match chosen');
-  await p.click('[data-legend=porus]'); await p.waitForFunction(() => document.getElementById('start-lede').textContent.length > 50); await shot('2_chapters');
-  check(await plates() === 'o---' && await fits(), 'only the first chapter is open');
-  await p.click('#btn-start'); await end('defeat'); await shot('3_lost');
-  check(await $('btn-next').isHidden() && await truth(), 'lost: the true story, and no next chapter');
-  await p.click('#btn-again'); await end('victory'); await shot('4_won');
-  check(await $('btn-next').isVisible() && await truth(), 'won: the true story, and the next chapter');
-  await p.click('#btn-next'); await $('screen-next').waitFor({ state: 'visible' }); await shot('5_next');
-  check(await $('next-title').textContent() === 'Test Chapter' && (await $('next-when').textContent()).startsWith('Chapter 2'), 'its opening story is told first');
-  await p.click('#btn-march'); await p.waitForFunction(() => app.game.mission.id === 'two' && !app.paused && !app.hold && !app.game.over); check(await $('screen-next').isHidden(), 'the second chapter begins');
-  if (refused) { await end('victory'); check(await $('btn-next').isVisible(), 'chapters still open one after the other'); check(!errors, 'no errors on the page'); await c.close(); return; }
-
-  await p.evaluate(() => { app.autosave(); app.togglePause(); window.old = true; }); await p.click('#btn-title'); await p.waitForFunction(() => !window.old && window.app); await ready(p); await shot('6_back');
-  check(await plates() === 'oo--' && await p.evaluate(() => app.play === 'two') && await fits(), 'the menu opens where one was');
-  check(/Test Chapter/.test(await $('btn-continue').textContent()), 'the battle can be continued'); await p.click('#btn-continue'); await p.waitForFunction(() => app.game && app.game.mission.id === 'two'); check(true, 'and goes on');
-  await p.close();
-
-  const q = await page(); await q.addInitScript(() => { globalThis.many = true; }); await q.goto('http://localhost:8123/?seed=7'); await ready(q); await q.waitForTimeout(500);
-  let pages = 1; while (await q.isEnabled('#legend-on') && pages < 30) { await q.click('#legend-on'); await q.waitForTimeout(150); pages++; }
-  await shot('7_many', q); check(/ to 25 of 25/.test(await q.textContent('#legend-count')), `25 legends on ${pages} pages`);
-  await q.click('[data-legend=x25]'); check(await q.evaluate(() => app.play === 'y25'), 'the last of them can be chosen');
+  await p.goto(URL_); await ready(); const [one, two] = await p.evaluate(async () => (await import('./js/campaigns.js')).CAMPAIGNS.find((q) => q.id === 'pratap').chapters.map((q) => q.id));
+  await p.click('[data-board=legends]'); await p.waitForSelector('.cm-there'); await p.waitForTimeout(900); await shot('1_map');
+  await p.click('[data-campaign=pratap] .cm-thing'); await p.waitForSelector('.cm-near .cm-fight', { state: 'attached' }); await p.waitForTimeout(900); await shot('2_legend');
+  check((await fights()) === one + '*', 'at first only the first battle, and it is chosen');
+  await p.click('#btn-start'); await playing(one); await end('defeat'); await shot('3_lost');
+  check(await p.locator('#btn-next').isHidden(), 'lost: no next battle'); check(await history(), 'lost: the history can be read');
+  await p.click('#btn-again'); await playing(one); await end('victory'); await shot('4_won');
+  check(await p.locator('#btn-next').isVisible(), 'won: the next battle'); check(await history(), 'won: the history can be read');
+  await p.evaluate(() => { window.old = true; }); await p.click('#btn-next');
+  if (refused) { await p.waitForFunction(() => !window.old && window.app); await ready(); check(!errors, 'no errors on the page'); await c.close(); return; } // nothing was kept: the start screen as for a first visit
+  await p.waitForSelector('.cm-near .cm-fight', { state: 'attached' }); await p.waitForTimeout(1500); await shot('5_next');
+  check((await fights()) === `${one} ${two}*` && (await p.evaluate(() => app.play)) === two, 'the map at the same legend, the second battle open and chosen');
+  await p.click('#btn-start'); await playing(two); check(true, 'the second battle begins');
+  await p.waitForTimeout(1500); await p.click('#btn-menu'); await p.evaluate(() => { window.old = true; }); await p.click('#btn-title');
+  await p.waitForFunction(() => !window.old && window.app); await ready(); await p.waitForTimeout(2000);
+  for (let n = 0; n < 3 && !(await p.locator('[data-board=on]').isVisible()); n++) { await p.keyboard.press('Escape'); await p.waitForTimeout(1200); } // from the map to the boards
+  await shot('6_back'); check(await p.locator('[data-board=on]').isVisible(), 'the board Continue hangs there'); await p.click('[data-board=on]'); await playing(two); check(true, 'and the battle goes on');
   check(!errors, 'no errors on the page'); await c.close();
 }
 (async () => {
   const b = await chromium.launch(), keys = process.argv.slice(2);
-  for (const key of keys.length ? keys : Object.keys(SIZES)) { await way(b, key, false); if (key === 'w') await way(b, key, true); }
+  for (const key of keys.length ? keys : Object.keys(SIZES)) { await way(b, key, false); if (key === 'm') await way(b, key, true); }
   await b.close(); console.log(faults ? `${faults} FAULTS` : 'all well'); process.exit(faults ? 1 : 0);
 })().catch((e) => { console.log('STOPPED', e.message); process.exit(1); });

@@ -20,5 +20,6 @@
  ],
  "field": [ { "at": ["Vani", -9, -2], "r": 7 }, { "at": ["Dindori", -10, 1], "r": 8 }, { "at": "Khed", "r": 8 }, { "at": ["Dindori", 12, -2], "r": 6 }, { "at": [20.29, 73.93], "r": 7 }, { "at": [20.2, 73.93], "r": 8 }, { "at": [20.264, 73.79], "r": 7 } ],
  "town": [ { "at": "Vani", "r": 4 }, { "at": "Dindori", "r": 5 }, { "at": "Khed", "r": 3 }, { "at": "Guns", "r": 5 } ],
- "starts": ["North", "East"]
+ "starts": ["North", "East"],
+  "far": {"size": "huge"}
 }

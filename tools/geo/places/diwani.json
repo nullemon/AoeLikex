@@ -192,5 +192,6 @@
   "slope": 0.3,
   "plain": 0.02,
   "forest": 0.5
- }
+ },
+  "far": {"size": "huge"}
 }

@@ -1,0 +1,91 @@
+diff --git a/js/render.js b/js/render.js
+index d8eb742..9a48eab 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -180,6 +180,26 @@ export class Renderer {
+     if (near) this.zoomTo = null;
+   }
+ 
++  // ONE RIGID PICTURE WHILE THE ZOOM MOVES. Drawn piece by piece at a new size in every frame, each wall, house and tree is made smaller in its own way each time:
++  // the fine lines of bricks and roofs shimmer through the whole zoom. So while the zoom moves, the map with all that is on it is drawn exactly as at rest, crisp and
++  // on whole pixels, at the zoom at which the movement began (z), on a sheet of its own; and the sheet is set on the screen as a whole, larger or smaller. Nothing in it
++  // can move against anything else. The men and animals are drawn on it anew in every frame, at their true places. What lies over the map (rain, fog, bars over the men,
++  // the frame of a choice) is drawn after it as ever. When the zoom rests, the map is drawn crisp at the new size, and the last picture of the sheet fades over it.
++  // Zooming far out, the sheet would have to be very large: past `far` it begins anew at the size reached (which shows once, as a change of sharpness).
++  rigid(z, turning, dt) {
++    let r = this.rig;
++    const sky = this.weather; this.rains = !!sky && (sky.rain > 0 || !!(sky.drops && sky.drops.length)); if (this.rains) return (this.rig = null); // the rain is final: while it falls, every frame is drawn as it always was
++    if (LEAN || this.loose) return (this.rig = null); // small devices keep the short way (their memory is too small for a second picture); loose: for comparing (tools/tests/solid.cjs)
++    if (!turning) { if (!r) return null; r.on = false; r.fade += dt > 0 ? dt / 0.1 : 1; if (r.fade >= 1 || !r.k) { this.rig = null; return null; } return r; }
++    if (this.zoomWas === undefined) return null;
++    const far = this.weak ? 0.66 : 0.5, anew = !r || !r.on;
++    if (anew) { const c = (this.rigC ||= document.createElement('canvas')); r = this.rig = { c, g: c.getContext('2d', { alpha: false }), z: this.zoomWas, ground: null, k: 0 }; }
++    if (z / r.z < far || z / r.z > 2) { r.z = z; r.ground = null; }
++    const by = Math.min(1, z / r.z), W = Math.ceil((this.canvas.width / by + 6) / 128) * 128, H = Math.ceil((this.canvas.height / by + 6) / 128) * 128;
++    if (anew ? r.c.width !== W || r.c.height !== H : r.c.width < W || r.c.height < H) { r.c.width = anew ? W : Math.max(W, r.c.width); r.c.height = anew ? H : Math.max(H, r.c.height); r.ground = null; }
++    r.on = true; r.fade = 0; return r;
++  }
++
+   // HOW A FIGURE WALKS, for the eye only. Its step follows the way it has really covered on the screen (d, in tiles), so that feet neither slide when he is held up
+   // nor run on the spot; whoever is kept from walking for a moment stands (moved: when he last got on). It turns through the directions one after the other, and a
+   // direction that changes by one step and back again within a tenth of a second (round a corner, pushed in a crowd) is not shown at all. By the clock of the game:
+@@ -229,27 +249,30 @@ export class Renderer {
+     ctx.restore();
+   }
+   draw(game, view, alpha, dt) {
+-    const ctx = this.ctx, dpr = this.dpr, map = game.map;
++    if (this.lent) { const q = this.lent; this.ctx = q.ctx; this.canvas = q.canvas; this.vw = q.vw; this.vh = q.vh; this.cam.zoom = q.z; this.sheet = q.sheet; this.rig = this.lent = null; } // an error in the middle of the last frame: never go on drawing on the sheet instead of the screen
++    let ctx = this.ctx; const dpr = this.dpr, map = game.map;
+     this.game = game; this.fit(game);
+     this.sprites.ages = game.players.map((p) => p.age); this.sprites.attend(game); this.sprites.trees = flora(map).tree; this.sprites.across = map.size; this.sprites.crag = map.land && map.land.crag;
+     this.glideZoom(dt); this.travel(dt); this.sprites.spent = 0;
+     this.clampCam();
+-    const z = this.cam.zoom; // after the glide: the zoom and the place of the view belong to the same moment
++    let z = this.cam.zoom; // after the glide: the zoom and the place of the view belong to the same moment
+     // While the zoom changes, nothing holds on to whole screen pixels; a moment after it has come to rest everything does again (without a jerk: over a tenth of a second).
+-    this.grip = z !== this.zoomWas || this.zoomTo ? 0 : dt > 0 ? Math.min(1, (this.grip ?? 1) + dt / 0.1) : 1; this.zoomWas = z;
++    const turning = z !== this.zoomWas || !!this.zoomTo, rig = this.rigid(z, turning, dt), real = rig && rig.on ? { ctx, canvas: this.canvas, vw: this.vw, vh: this.vh, z, sheet: this.sheet } : null;
++    this.grip = turning ? 0 : rig || this.grip >= 1 || !(dt > 0) ? 1 : Math.min(1, (this.grip ?? 1) + dt / 0.1); this.zoomWas = z; // (after a zoom without the sheet, the whole pixels are taken up again over a tenth of a second)
++    if (real) { this.lent = real; this.ctx = ctx = rig.g; this.canvas = rig.c; this.vw = rig.c.width / dpr; this.vh = rig.c.height / dpr; this.cam.zoom = z = rig.z; this.grip = 1; this.sheet = rig.ground; } // see rigid(): the map is drawn as it stood when the zoom began
+     ctx.setTransform(1, 0, 0, 1, 0, 0);
+     ctx.fillStyle = 'rgb(8,10,8)';
+     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+-    const [jx, jy] = tremble(), ox = this.held(dpr * (this.vw / 2 - this.cam.x * z)) + Math.round(jx * dpr), oy = this.held(dpr * (this.vh / 2 - this.cam.y * z)) + Math.round(jy * dpr), k = dpr * z;
++    const [jx, jy] = tremble(); let ox = this.held(dpr * (this.vw / 2 - this.cam.x * z)) + Math.round(jx * dpr), oy = this.held(dpr * (this.vh / 2 - this.cam.y * z)) + Math.round(jy * dpr), k = dpr * z;
+     ctx.setTransform(k, 0, 0, k, ox, oy);
+     this.k = k; this.ox = ox; this.oy = oy;
+     ctx.imageSmoothingQuality = 'medium'; this.lessen = 0; // milliseconds spent in this frame on pictures kept ready: put(), lesser()
+-    if (!this.weak && !LEAN) { this.slowly = this.grip < 1 && dt > 0.035 ? (this.slowly || 0) + 1 : 0; if (this.slowly > 15) this.weak = true; } // weak graphics, found out while zooming; for the rest of the visit
++    if (!this.weak && !LEAN) { this.slowly = turning && dt > 0.035 ? (this.slowly || 0) + 1 : 0; if (this.slowly > 15) this.weak = true; } // weak graphics, found out while zooming; for the rest of the visit
+     ctx.imageSmoothingEnabled = !LOOK.pixel;
+ 
+     // visible part of the map
+-    const left = this.cam.x - this.vw / 2 / z, right = this.cam.x + this.vw / 2 / z;
+-    const top = this.cam.y - this.vh / 2 / z, bottom = this.cam.y + this.vh / 2 / z;
++    let left = this.cam.x - this.vw / 2 / z, right = this.cam.x + this.vw / 2 / z;
++    let top = this.cam.y - this.vh / 2 / z, bottom = this.cam.y + this.vh / 2 / z;
+     drawSurface(ctx, this.sprites.raw['../ground/water.png'], map, game.time, left, right, top, bottom);
+     this.wear(game);
+     this.drawTerrain(ctx, map, left, right, top, bottom, dt);
+@@ -409,6 +432,21 @@ export class Renderer {
+     }
+     this.effects = this.effects.filter((f) => f.t < f.life);
+ 
++    if (rig) { // the map and all that stands and goes on it is drawn: now it is set on the screen as ONE picture, at the size the zoom has at this moment
++      if (real) {
++        rig.k = k; rig.ox = ox; rig.oy = oy; rig.ground = this.sheet;
++        this.ctx = ctx = real.ctx; this.canvas = real.canvas; this.vw = real.vw; this.vh = real.vh; this.cam.zoom = z = real.z; this.sheet = real.sheet; this.grip = 0; this.lent = null;
++        k = dpr * z; ox = dpr * (this.vw / 2 - this.cam.x * z) + Math.round(jx * dpr); oy = dpr * (this.vh / 2 - this.cam.y * z) + Math.round(jy * dpr); this.k = k; this.ox = ox; this.oy = oy;
++        left = this.cam.x - this.vw / 2 / z; right = this.cam.x + this.vw / 2 / z; top = this.cam.y - this.vh / 2 / z; bottom = this.cam.y + this.vh / 2 / z;
++        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgb(8,10,8)'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
++        if (weather && weather.view) weather.view = [left, right, top, bottom]; // the rain falls on what the screen shows, as thick as ever
++      }
++      if (rig.k) { // (when the zoom has just come to rest, the crisp picture is already there, and the last one of the zoom fades away over it in a tenth of a second)
++        const by = k / rig.k; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = real ? 1 : 1 - rig.fade; ctx.imageSmoothingEnabled = !LOOK.pixel; ctx.imageSmoothingQuality = 'low'; // 'low': plainly blended, the same at every size (the others change their way of making a picture smaller at certain sizes, which shows as a jump)
++        ctx.drawImage(rig.c, ox - rig.ox * by, oy - rig.oy * by, rig.c.width * by, rig.c.height * by); ctx.restore();
++      }
++      ctx.setTransform(k, 0, 0, k, ox, oy);
++    }
+     if (weather) weather.over(ctx, game, list); // the rain, which keeps off the people
+ 
+     // light and atmosphere of the chosen look

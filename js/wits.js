@@ -1,0 +1,51 @@
+// HOW THE COMPUTER LEADS ITS TROOPS in a match (js/ai.js asks once in every turn of its thinking; the battles of the campaigns have their own leading and never come here).
+// It gives orders that every player could give, and it knows no more than its own men see. Nobody of it becomes stronger by this, and no more men come:
+//   together(): the first of an army wait for the slow ones on the road, above all for the cannon;       hopeless(): an army that is clearly too weak goes home;
+//   answer(): somebody rides or runs against archers who shoot and whom nobody troubles;                 cover(): those beside a cannon strike whoever comes at it;
+//   wary(): one, two or three men alone do not run at a tower or a hall that shoots.
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const mid = (all) => ({ x: all.reduce((n, u) => n + u.x, 0) / all.length, y: all.reduce((n, u) => n + u.y, 0) / all.length });
+const FEW = 4, WAIT = { easy: 40, standard: 70, hard: 90 }, SENDS = { easy: 1, standard: 2, hard: 3 }; // so many together dare to go near a tower; seconds an army waits for its slow ones on one march; so many it sends against archers at a time
+const strikes = (u) => !u.def.projectile && u.def.cls !== 'elephant' && u.def.cls !== 'gun';
+const free = (u) => !u.order || u.order.t === 'amove' || u.order.t === 'wait' || u.order.auto;
+const seen = (ai, u, r) => { const g = ai.g, out = []; g.forUnitsNear(u.x, u.y, r, (v) => { if (g.foe(v.owner, ai.owner) && !v.dead && !v.fled && !v.housed && far(u, v) <= r) out.push(v); }); return out; };
+const shooting = (ai) => ai.g.active.filter((b) => b.kind === 'building' && b.built && !b.dead && b.def.atk && b.def.range && ai.g.foe(b.owner, ai.owner));
+const under = (b, u, more = 0) => far(b, u) < b.def.range + (b.size || 2) / 2 + more;
+
+// Clearly too weak: those who stand against it, with the halls and towers that reach it, are worth more than twice as much.
+export function hopeless(ai, wave) {
+  if (ai.g.mission || ai.final || ai.target() || wave.length < 2) return false;
+  const c = mid(wave), here = wave.filter((u) => far(u, c) < 13); if (here.length < wave.length * 0.6) return false;
+  const foes = seen(ai, c, 12).filter((v) => v.def.cls !== 'villager'), walls = shooting(ai).filter((b) => here.some((u) => under(b, u, 1))).length; if (foes.length < 3) return false;
+  return ai.power(foes) + walls * 45 > ai.power(here) * 2.2;
+}
+function together(ai, wave, goal) {
+  const g = ai.g; if (ai.final || ai.phase !== 'assault' || wave.length < 4 || ai.target()) return; if (ai.marched !== ai.lastAttack) { ai.marched = ai.lastAttack; ai.waited = 0; }
+  if (ai.waited > (WAIT[g.difficulty] || 70)) return; const d = wave.map((u) => far(u, goal)).sort((a, b) => a - b), rear = d[Math.floor(d.length * 0.8)]; if (d[0] < 24) return; // at the town: now nobody waits any more
+  const first = wave.filter((u) => far(u, goal) < rear - 7 && free(u) && !seen(ai, u, 10).length); if (!first.length) return;
+  ai.waited += ai.cfg.think; for (const u of first) { u.path = null; u.order = { t: 'wait', left: ai.cfg.think + 0.2 }; }
+}
+function answer(ai, men, towers) {
+  const g = ai.g, hit = men.filter((u) => u.lastHit !== undefined && g.time - u.lastHit < 3); if (!hit.length) return; let n = SENDS[g.difficulty] || 2;
+  const busy = new Set(men.filter((u) => u.order && u.order.t === 'attack').map((u) => u.order.id)), archers = new Set(); for (const u of hit) for (const v of seen(ai, u, 9)) if (v.def.projectile && !v.def.boat && v.def.cls !== 'elephant' && far(u, v) < v.def.range + 1) archers.add(v);
+  for (const v of archers) {
+    if (n <= 0) return; if (busy.has(v.id) || men.some((u) => far(u, v) < 1.8)) continue; const near = men.filter((u) => far(u, v) < 14); if (near.length < FEW && towers.some((b) => under(b, v, 1))) continue;
+    const best = near.filter((u) => strikes(u) && free(u) && !seen(ai, u, 1.6).length).sort((a, b) => far(a, v) - (a.def.cls === 'cav' ? 6 : 0) - far(b, v) + (b.def.cls === 'cav' ? 6 : 0))[0]; if (best) { g.cmdAttack([best], v); n--; }
+  }
+}
+function cover(ai, men) {
+  for (const c of men) if (c.def.cls === 'gun') { const foe = seen(ai, c, 6).filter((v) => !v.def.projectile && v.def.cls !== 'villager').sort((a, b) => far(a, c) - far(b, c))[0]; if (!foe) continue;
+    const by = men.filter((u) => u.def.cls !== 'gun' && far(u, c) < 11 && free(u)).sort((a, b) => far(a, foe) - far(b, foe)).slice(0, 3); if (by.length) ai.g.cmdAttack(by, foe); }
+}
+function wary(ai, men, wave, towers, home) {
+  const g = ai.g; if (!towers.length) return; const c = wave.length >= FEW ? mid(wave) : null;
+  for (const u of men) {
+    if (u.def.cls === 'gun' || (u.order && u.order.t === 'move')) continue; const b = towers.find((q) => under(q, u, 1.5)); if (!b || men.filter((v) => far(v, u) < 9).length >= (ai.attackers.has(u.id) ? Math.min(FEW, Math.ceil(wave.length * 0.5)) : FEW)) continue; // a small troop is an army too
+    const to = c && ai.attackers.has(u.id) && !towers.some((q) => under(q, c, 3)) ? c : home; g.cmdMove([u], to.x, to.y, false);
+  }
+}
+// army: all its soldiers; wave: those who are on the march or in the enemy's town; goal: the enemy's hall; home: where its own men stand.
+export function wits(ai, army, wave, goal, home) {
+  if (ai.g.mission) return; const towers = shooting(ai).filter((b) => army.some((u) => under(b, u, 8)));
+  together(ai, wave, goal); answer(ai, army, towers); cover(ai, army); if (!ai.final) wary(ai, army, wave, towers, home);
+}

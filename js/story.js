@@ -65,7 +65,7 @@ export class Story {
   key(e) {
     const t = this.telling, press = /^(Enter| )$/.test(e.key);
     if (!this.on) { // a sheet of the menu is read aloud
-      if (!t || !t.on || !t.read || !means(e) || field() || (press && onButton()) || /^(Arrow|Page|Home|End)/.test(e.key)) return;
+      if (!t || !t.on || !t.read || !means(e) || (e.key === 'Escape' && this.app.campmap?.on) || field() || (press && onButton()) || /^(Arrow|Page|Home|End)/.test(e.key)) return;
       e.preventDefault(); e.stopImmediatePropagation(); if (e.key === 'Escape') t.stop(); else t.jump(); return;
     }
     e.stopImmediatePropagation(); if (press && e.repeat) { e.preventDefault(); return; } if (!means(e) || (press && onButton())) return; e.preventDefault();
@@ -76,7 +76,7 @@ export class Story {
     if (this.root) return;
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = stamped('css/story.css'); this.dressed = new Promise((ok) => { l.onload = l.onerror = ok; }); document.head.append(l);
     const r = this.root = document.createElement('div'); r.id = 'screen-story'; r.className = 'screen'; r.hidden = true; r.tabIndex = -1; r.setAttribute('role', 'dialog'); r.setAttribute('aria-label', 'Story'); const b = (what, name, title) => `<button type="button" data-do="${what}" title="${title}"><span>${name}</span></button>`;
-    r.innerHTML = `<div class="table"><div class="leaf"></div><div class="drawing"></div><div class="told"><h2></h2><p class="line"></p><p class="words" aria-hidden="true"><span></span><span class="to-come"></span></p><p class="read" aria-live="polite"></p></div>${b('back', 'Back', 'Back to the menu')}${b('previous', 'Previous', 'The paragraph before')}${b('next', 'Next', 'The next paragraph')}${b('skip', 'Skip', 'Skip the whole story')}</div>`;
+    r.innerHTML = `<div class="table"><div class="leaf"></div><div class="drawing"></div><div class="told"><h2></h2><p class="line"></p><p class="words" aria-hidden="true"><span></span><span class="to-come"></span></p><p class="read" aria-live="polite"></p></div>${b('back', 'Leave', 'Leave the story')}${b('previous', 'Previous', 'The paragraph before')}${b('next', 'Next', 'The next paragraph')}${b('skip', 'Skip', 'Skip the whole story')}</div>`;
     const q = (s) => r.querySelector(s); this.table = q('.table'); this.sheet = q('.leaf'); this.plot = q('.drawing'); this.told = q('.told'); this.title = q('h2'); this.line = q('.line'); this.words = q('.words'); [this.written, this.coming] = this.words.children; this.aloud = q('.read'); this.dos = [...r.querySelectorAll('[data-do]')];
     r.addEventListener('click', (e) => { const k = e.target.closest('[data-do]')?.dataset.do; if (!k) this.forward(); else if (k === 'back') this.end('back'); else if (k === 'skip') this.end(); else this.turn(k === 'next' ? 1 : -1); });
     document.getElementById('app').append(r);
@@ -129,14 +129,14 @@ export class Story {
       return q.map((x) => { const k = x.text.reduce((a, s) => a + count(s), 0), to = m.s[x.to] ?? m.d, w = m.w && m.w.slice(c, c + k); c += k; return { ...x, voice: p.voice, a: m.s[x.from], b: to, s: m.s.slice(x.from, x.to), w: w && w.length === k ? w : null }; });
     });
     let last = null; for (const p of this.parts) { if (made.includes(p.picture)) last = p.picture; p.picture = last; } if (!last || this.on) return false; const first = this.parts.find((p) => p.picture).picture; for (const p of this.parts) p.picture ||= first; // a drawing that is not made yet: the one before it stays
-    this.on = true; this.n = -1; this.now = null; this.read = null; this.mark = null; this.held = this.started = this.ended = false; this.plot.textContent = ''; this.root.classList.remove('over'); this.title.textContent = title.title || ''; this.line.textContent = title.line || ''; this.write('', ''); this.root.hidden = false; this.root.focus({ preventScroll: true }); this.lay();
+    this.head = title.head || ''; this.on = true; this.n = -1; this.now = null; this.read = null; this.mark = null; this.held = this.started = this.ended = false; this.plot.textContent = ''; this.root.classList.remove('over'); this.title.textContent = title.title || this.head; this.line.textContent = title.line || ''; this.write('', ''); this.root.hidden = false; this.root.focus({ preventScroll: true }); this.lay();
     this.pic(first); this.after(title.title ? 1.8 : 0.4, () => this.open(0)); this.voice(this.parts[0].voice); this.timer = setInterval(() => { this.tick(); this.flicker(performance.now() / 1000); }, 33); if (document.hidden) this.hold(true);
     return new Promise((ok) => { this.done = ok; });
   }
   write(a, b) { this.written.textContent = a; this.coming.textContent = b; }
   after(s, then) { this.wait = { left: s, then }; this.beat = performance.now(); }
   async open(n) { // a paragraph: the old drawing goes, the new one is drawn, then the voice begins
-    const p = this.parts[n], same = this.now && this.now.name === p.picture, mark = this.mark = {}; this.stopRead(); this.wait = null; this.ready = false; this.n = n; this.ended = false; this.root.classList.remove('over'); this.title.textContent = this.line.textContent = ''; this.text = p.text.join(' '); this.write('', this.text); this.fit(); this.aloud.textContent = this.text; this.dos[1].disabled = n === 0;
+    const p = this.parts[n], same = this.now && this.now.name === p.picture, mark = this.mark = {}; this.stopRead(); this.wait = null; this.ready = false; this.n = n; this.ended = false; this.root.classList.remove('over'); this.title.textContent = this.head || ''; this.line.textContent = ''; this.text = p.text.join(' '); this.write('', this.text); this.fit(); this.aloud.textContent = this.text; this.dos[1].disabled = n === 0;
     if (!same && this.now) { const g = this.now; this.now = null; g.over = true; g.box.animate([{ opacity: getComputedStyle(g.box).opacity }, { opacity: 0 }], { duration: GONE * 1000, fill: 'forwards', easing: 'ease-in' }).onfinish = () => g.box.remove(); }
     const [i, v] = await Promise.all([same ? null : this.pic(p.picture), this.voice(p.voice, p.a, p.b), new Promise((ok) => setTimeout(ok, same || !n ? 0 : GONE * 800))]); if (!this.on || this.mark !== mark) return;
     this.read = v; this.plan(p, v); if (i) this.draw(p.picture, i); this.ready = true; if (this.now) this.zoom(this.now); this.after(same ? 0.4 : LEAD, () => this.say(this.start));
@@ -193,7 +193,7 @@ export class Story {
 
   // ---- A sheet of the menu is read aloud: <name>.mp3, for example haldighati_story. A small button after the text stops the voice or begins it again; it is there only if there is a voice.
   // It begins by itself unless the player stopped it the last time, and is fetched only then. Any key or a touch on the text goes on to the next sentence. tell(null) ends it: the sheet is left.
-  async tell(after, name) {
+  async tell(after, name, quiet) { // quiet: only the button, the voice waits until it is asked for
     this.untell(); if (!after || !name) return; const mark = this.telling = {}, a = this.app.audio; await this.there(); if (this.telling !== mark || !this.said[name]) return;
     const b = this.teller = document.createElement('button'); b.type = 'button'; b.className = 'plain teller'; after.after(b);
     const show = (on) => { b.textContent = on ? 'Stop the voice' : 'Listen'; }, keep = (v) => { try { localStorage.setItem(TELLER, v); } catch (e) { /* storage unavailable */ } }; let wish = 0;
@@ -203,7 +203,7 @@ export class Story {
     b.onclick = () => { if (mark.on) { keep('0'); stop(); return; } keep('1'); a.start(); if (a.ctx && !a.muted) go(); };
     const sheet = after.matches('button') ? document.getElementById('start-lede') : after, touch = () => { if (mark.on && mark.read && !String(getSelection())) mark.jump(); }; sheet.addEventListener('click', touch); mark.leave = () => sheet.removeEventListener('click', touch); // on the first sheet the button stands beside Controls, not under the text
     show(false); let on = true; try { on = localStorage.getItem(TELLER) !== '0'; } catch (e) { /* storage unavailable */ }
-    if (on && a.ctx && a.ctx.state === 'running' && !a.muted) go();
+    if (on && !quiet && a.ctx && a.ctx.state === 'running' && !a.muted) go();
   }
   untell() { const t = this.telling; this.telling = null; if (t) { if (t.stop && t.on) t.stop(); t.leave?.(); } if (this.teller) { this.teller.remove(); this.teller = null; } }
 }

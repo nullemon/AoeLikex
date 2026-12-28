@@ -1,0 +1,21 @@
+{
+ "pages": [
+  {
+   "voice": "ganges_story",
+   "parts": [
+    {
+     "picture": "ganges_story_1",
+     "text": "Emperor Rajendra Chola wants water from the Ganges for his new city. That is the order, and it sounds small."
+    },
+    {
+     "picture": "ganges_story_2",
+     "text": "But the river lies more than a thousand kilometres to the north, and between you and it lie forests, rivers and the lands of many kings. You are his general. The king waits by the Godavari."
+    },
+    {
+     "picture": "ganges_story_3",
+     "text": "You cannot conquer everything on the way, and you need not. Keep your column together, find food without emptying the villages, and bring one jar home."
+    }
+   ]
+  }
+ ]
+}

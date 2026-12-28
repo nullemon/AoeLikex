@@ -46,6 +46,8 @@ Firishta: Hammira came out and beat Ulugh Khan. The poem: the rains made Ulugh K
 ## In the game
 The fort as in ranthambore.md, here with 18 houses, five towers and three stone throwers: behind the gate, at the south-west wall (it reaches the mound) and at the south wall (it reaches the dead tree). The mound lies at tile 32, 62, against the outer corner of the wall, not at 36, 64: there the gorge would have been barred. It grows in three pictures. The gorge beside it stays about two tiles wide.
 
+The sally has three parts: the camp of Ulugh Khan (59, 33), his riders who have found their horses, and a last stand on the road to Jhain (84, 72) with the men of Nusrat Khan beside him. Later writers tell that Hammir Dev Chauhan came out and drove him back to Jhain; the last stand and its place are ours. In a battle with a village the men who were trained in the fort hold their places like the garrison. Help comes to Ulugh Khan before the stone has fallen only when he is attacked in his own camp.
+
 ## Left out
 As in 1291. The hill of Ran is closed in this chapter.
 
@@ -83,3 +85,11 @@ Trees and rocks. Winter and early spring: bare trees, yellow grass, lakes low, s
 ## What may be fought over, and what not
 - **May:** wall, gates, towers, stone throwers, camps, mound or ramp, granaries, barracks, the hall as the seat of the king.
 - **Named, never a target:** the Ganesh temple on the south-west rim (the mark "Ganesh temple"; today’s building may be younger); the shrine of Shiva under the 32-pillared hall; the temples of Kalika, Annapurna and Durga near Padmala, of Raghunath by the gate, the Jain temple of Sumatinath and Sambhavanath; the great temple of Vagbhata (“Bahar Deo”), which stood here in 1301 and was destroyed by the victors, place unknown to us; the old mosque by the Rani tank and the grave of the holy man Malik Bahauddin, both later. In the game they are not built, or stand untouched. The homes in the fort are not a target either.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 8.8 by 10.2 km at the scale of the field. Cut by `python3 tools/geo/bigland.py stone`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round -8, 93; 80 tiles to walk from where the player begins, 96 from the enemy. 20 of the 625 tiles were too steep and have been levelled.
+- **Room for the enemy's camp:** 25 by 25 tiles round -59, 53; 84 steps on foot from the player's hall, 164 from where he begins.

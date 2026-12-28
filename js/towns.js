@@ -13,7 +13,7 @@ const END = 21.5, WIDE = 11.5, SQUARE = [2, 12, 5], DRILL = [13, 21.5, 8]; // th
 export class Town {
   constructor(map, land, owner) {
     this.map = map; this.land = land; this.old = !!land.old; this.front = this.old ? FRONT : END; const s = map.starts[owner]; this.x = s.x; this.y = s.y; this.owner = owner; this.age = land.age;
-    const w = land.way, q = w[owner ? Math.max(0, w.length - 13) : Math.min(w.length - 1, 12)], dx = q[0] - s.x, dy = q[1] - s.y; // where the road leaves
+    const other = land.ways && owner > 1, w = other ? land.ways[owner + '-0'] : land.way, q = w[owner && !other ? Math.max(0, w.length - 13) : Math.min(w.length - 1, 12)], dx = q[0] - s.x, dy = q[1] - s.y; // where the road leaves
     this.f = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]; this.c = [-this.f[1], this.f[0]]; this.angle = Math.atan2(this.f[1], this.f[0]);
   }
   local(x, y) { x -= this.x; y -= this.y; return [x * this.f[0] + y * this.f[1], x * this.c[0] + y * this.c[1]]; }
@@ -46,9 +46,10 @@ export class Town {
     switch (type) {
       case 'house': return r * 0.6 + (behind ? 5 : 0) + (age === 1 ? 0.7 * Math.min(6, ...houses.map((q) => Math.max(0, Math.hypot(q.x - tx - h, q.y - ty - h) - 2.6))) : 0.9 * Math.min(4, Math.abs(street - 0.8)));
       case 'farm': return r + (behind ? 0 : a < 3 ? 2.5 : 7) - (houses.fields.some((q) => Math.abs(q.x - tx - h) + Math.abs(q.y - ty - h) < size + 0.5) ? 2.5 : 0); // behind the hall, where the houses end
+      case 'mill': return r + (behind ? 0 : 4);
       case 'market': return Math.abs(a - 7) * 0.8 + Math.abs(side - h - 0.7) * 1.4;
       case 'barracks': case 'range': case 'stable': return Math.abs(a - 9) * 0.6 + Math.abs(side - 6) * 0.6 + (behind ? 4 : 0);
-      case 'elephantpen': return Math.abs(r - 11) * 0.8 + (behind ? 2 : 0) + Math.max(0, 6 - side) * 0.4;
+      case 'elephantpen': case 'siegeyard': return Math.abs(r - 11) * 0.8 + (behind ? 2 : 0) + Math.max(0, 6 - side) * 0.4;
       case 'tower': case 'malik': return Math.abs(r - (age >= 3 ? 10.5 : 9.5)) + 2.2 * houses.towers.filter((q) => Math.hypot(q.x - tx - h, q.y - ty - h) < 9).length + (houses.towers.length ? 0 : Math.max(0, 6 - a) * 0.5 + side * 0.3);
       default: return r;
     }
@@ -61,8 +62,9 @@ export class Town {
     switch (type) {
       case 'house': return r * 0.5 + (behind ? 3 : 0) + (a > 12.5 ? 4 : 0) + (age === 1 ? 0.5 * Math.min(6, ...houses.map((q) => Math.max(0, Math.hypot(q.x - tx - h, q.y - ty - h) - 4.2))) : 0.9 * Math.min(4, row));
       case 'farm': return r + (behind ? 0 : a < 3 ? 2.5 : 9) - (houses.fields.some((q) => Math.abs(q.x - tx - h) + Math.abs(q.y - ty - h) < size + 0.5) ? 2.5 : 0);
+      case 'mill': return r + (behind ? 0 : 4); // on the side of the fields
       case 'market': return Math.min(Math.abs(a - 11), Math.abs(a - 3)) * 0.6 + Math.abs(side - h - 5.2) * 1.4;
-      case 'barracks': case 'range': case 'stable': case 'elephantpen': return 0.9 * Math.min(Math.abs(side - h - DRILL[2] - 0.3) + Math.max(0, Math.abs(a - 17) - 3.5), Math.abs(a - h - DRILL[1] - 0.3) + Math.max(0, Math.abs(side - 6) - 3.5) + 0.8); // round the drill ground
+      case 'barracks': case 'range': case 'stable': case 'elephantpen': case 'siegeyard': return 0.9 * Math.min(Math.abs(side - h - DRILL[2] - 0.3) + Math.max(0, Math.abs(a - 17) - 3.5), Math.abs(a - h - DRILL[1] - 0.3) + Math.max(0, Math.abs(side - 6) - 3.5) + 0.8); // round the drill ground
       case 'tower': case 'malik': return Math.abs(r - 14) * 0.8 + 2.2 * houses.towers.filter((q) => Math.hypot(q.x - tx - h, q.y - ty - h) < 12).length + (houses.towers.length ? 0 : Math.max(0, 10 - a) * 0.4 + side * 0.2);
       default: return r;
     }
@@ -76,7 +78,9 @@ export class Town {
     const size = BUILDINGS[type].size, mine = game.ents.filter((e) => e.kind === 'building' && e.owner === this.owner && !e.dead), houses = mine.filter((e) => e.type === 'house'); houses.towers = mine.filter((e) => e.type === 'tower');
     const jit = (x, y) => ((Math.imul(x * 73 + y * 179 + this.map.nodes.length, 2654435761) >>> 16) & 255) / 255 * (age === 1 ? 0.9 : 0.25); let best = null, low = 1e9; const field = type === 'farm'; houses.fields = mine.filter((e) => e.type === 'farm');
     for (let ty = this.y - most; ty <= this.y + most; ty++) for (let tx = this.x - most; tx <= this.x + most; tx++) {
-      if (Math.abs(tx + size / 2 - this.x) < 2.9 + size / 2 && Math.abs(ty + size / 2 - this.y) < 2.9 + size / 2) continue; // the open place before the hall
+      const yard = BUILDINGS.town.plan ? 1 : 0; // the hall with its court: a tile more to every side, and its middle a tile further to the front
+      if (Math.abs(tx + size / 2 - this.x) < 2.9 + yard + size / 2 && Math.abs(ty + size / 2 - this.y - yard) < 2.9 + yard + size / 2) continue; // the open place before the hall
+      if (yard && !field && tx < this.x + 4 && tx + size > this.x - 4 && ty > this.y && ty < this.y + 10) continue; // and before its gateway: no roof hides the court
       const v = this.worth(type, tx, ty, size, houses, age); if (v === null || v + jit(tx, ty) >= low) continue;
       if (!(field ? this.map.areaFree(tx, ty, size) : this.map.areaFree(tx - 1, ty - 1, size + 2) && (this.old || !mine.some((e) => e.type !== 'farm' && !e.def.passive && Math.abs(e.x - tx - size / 2) < (e.size + size) / 2 + 1.9 && Math.abs(e.y - ty - size / 2) < (e.size + size) / 2 + 1.9))) || !ok(tx, ty, size)) continue; // with a lane round it, two tiles to the next house, but fields lie side by side
       if (!this.old && !this.dry(tx + size / 2, ty + size / 2)) continue;

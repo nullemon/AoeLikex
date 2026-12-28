@@ -394,7 +394,7 @@ def loads():
         bk, en = mat('#7d5636', .9, noise=.4, scale=16), mat('#e3b878', .8); rope = mat('#d9c48e', .9)
         for x, y, z, r in ((0, -.09, .045, .044), (0, 0, .043, .043), (0, .09, .045, .045), (.02, -.045, .118, .042), (-.02, .045, .120, .044), (.01, 0, .190, .040)): L = .26 + x; rod((-L, y, z), (L, y, z), r, bk, p, seg=9); rod((L, y, z), (L + .004, y, z), r * .80, en, p, seg=9); rod((-L - .004, y, z), (-L, y, z), r * .8, en, p, seg=9)
         for x in (-.13, .13): tube([(x, .145 * math.cos(a), .110 + .125 * math.sin(a)) for a in (2 * math.pi * i / 14 for i in range(14))], .011, rope, p, 5, True)
-    batch('loads', [('food', small(fruit)), ('wood_load', small(wood)), ('stone_load', small(lambda p: lumps(p, ['#c4bfb2', '#a9a397', '#d2cdc0']))), ('iron_load', small(lambda p: lumps(p, ['#5b5a60', '#77706e', '#a8522c', '#494a52'])))], 72, 60, 4, shadow=False, colours=64, samples=24, ay=40)
+    batch('loads', [('food', small(fruit)), ('wood_load', small(wood)), ('stone_load', small(lambda p: lumps(p, ['#c4bfb2', '#a9a397', '#d2cdc0']))), ('iron_load', small(lambda p: lumps(p, ['#f0aa14', '#ffc928', '#e9e4d8', '#e09a10'])))], 72, 60, 4, shadow=False, colours=64, samples=24, ay=40)
 
 
 BATCHES = dict(arrows=arrows, stuck=stuck, wall=wall, chips=chips, sparks=sparks, knock=knock, puffs=puffs, gusts=dust, stamps=dust, prints=prints, cracks=prints, splats=splats, streaks=streaks, wounds=wounds, flag=flag, marks=marks, loads=loads, **{'rail%d' % n: (lambda n=n: rail(n)) for n in (1, 2, 3, 4)})

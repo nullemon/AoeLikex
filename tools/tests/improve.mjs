@@ -6,7 +6,7 @@ for (const r in p.res) p.res[r] = 5000; p.age = 4;
 const spot = {}; let n = 0; for (const at of new Set(Object.values(IMPROVEMENTS).map((m) => m.at))) spot[at] = g.addBuilding(at, 0, Math.round(s.x) - 12 + (n % 3) * 6, Math.round(s.y) + 8 + 6 * Math.floor(n++ / 3), true);
 for (const k in IMPROVEMENTS) IMPROVEMENTS[k].unseen = false; // those that wait for their pictures as well
 for (const k in IMPROVEMENTS) ok(`${k} is offered in its building`, offers(g, spot[IMPROVEMENTS[k].at]).includes(k));
-p.age = 1; ok('in the first age only plough and axe', offers(g, spot.storehouse).join() === 'plough,axe' && !offers(g, spot.barracks).length && !!g.cmdTrain(spot.barracks, 'wootz')); p.age = 4;
+p.age = 1; ok('in the first age only plough, in the mill, and axe', offers(g, spot.mill).join() === 'plough' && offers(g, spot.storehouse).join() === 'axe' && !offers(g, spot.barracks).length && !!g.cmdTrain(spot.barracks, 'wootz')); p.age = 4;
 const man = g.addUnit('spearman', 0, s.x, s.y), hp = man.maxHp, food = p.res.food;
 ok('it can be bought', !g.cmdTrain(spot.barracks, 'coat')); ok('it is paid', p.res.food === food - 200);
 ok('not offered a second time meanwhile', !offers(g, spot.barracks).includes('coat')); run(48); ok('not known before its time', !(p.known || []).includes('coat'));

@@ -12,8 +12,8 @@ from mathutils import noise as N3
 PI2 = 2 * math.pi; R = math.radians
 OUTWARD = {1: (1, 0), 2: (-1, 0), 4: (0, -1), 8: (0, 1)}      # the free end lies opposite the neighbour
 STYLE = dict(      # model, height of the walk, half width, course, stones, core
-    wall_end_a2=(lambda m: T2.wall(), .68, .50, .11, ('#9a5a40', '#8b4f39', '#a5664a', '#7f4734', '#b98a62'), '#6f4c38'),
-    wall_end_a3=(W.wall3, 1.02, .43, .128, W.GRAN, '#6b6358'), wall_end_a4=(W4.wall4, 1.04, .43, .13, (*W4.RED, *W4.DEEP), '#6b3e2f'))
+    wall_end_a2=(lambda m: T2.wall(), T2.WALK + .02, .50, .11, ('#9a5a40', '#8b4f39', '#a5664a', '#7f4734', '#b98a62'), '#6f4c38'),
+    wall_end_a3=(W.wall3, W.G3, .43, .1275, W.GRAN, '#6b6358'), wall_end_a4=(W4.wall4, W4.G4, .43, .1625, (*W4.RED, *W4.DEEP), '#6b3e2f'))
 GRASS = ('#6d7c34', '#83903f', '#596a2c', '#a09a50')
 
 
@@ -76,13 +76,13 @@ def bamboo_end(mask, state):
     """The palisade: the stakes get fewer and shorter, some lie on the bank, which runs out into the grass."""
     own = random.Random(mask + 40 * state); d = Vector((*OUTWARD[mask], 0)); p = Vector((-d.y, d.x, 0)); W.bank(0, 0, mask, top=.32); at = lambda u, v, z: Vector((d.x * u + p.x * v, d.y * u + p.y * v, z)); z0 = .30; log = mat('#7a5230', .9, noise=.35, scale=12, bump=.5, grain=(3, 3, .5)); keep = (1, .8, .5)[state]
     for k in range(8):
-        u = -.5 + .125 * k; q = max(0, (u + .30) / .62); h = .84 * (1 - .85 * q) * (keep if k else 1) * own.uniform(.86, 1.06); lean = own.uniform(-.05, .05) + .12 * q
+        u = -.5 + .125 * k; q = max(0, (u + .30) / .62); h = W.FENCE * (1 - .85 * q) * (keep if k else 1) * own.uniform(.86, 1.06); lean = own.uniform(-.05, .05) + .12 * q
         if (k in (5, 7) and state < 2) or (state == 2 and k in (2, 4, 5, 7)): continue
         a, b = at(u, 0, z0 - .12 - .10 * q), at(u + lean, own.uniform(-.06, .06) * (k > 0), z0 + h - .06 - .08 * q)
         if k == 4: rod(a, b, .070, log, r2=.066, seg=12); ball(.066, W.CUT(), None, b, (1, 1, .3), seg=10)
         else: W.pole(a, b, .059, own.choice(W.BAMBOO), tip=q < .5)
     o = -.075 if p.y > 0 or p.x < 0 else .075
-    rod(at(-.5, -o if p.y < 0 else o, z0 + .30), at(.02, o, z0 + .27), .026, mat('#a5803e', .7, noise=.2, scale=12), seg=7); rod(at(-.5, o, z0 + .64), at(-.16 - .1 * state, o, z0 + .60), .026, mat('#a5803e', .7, noise=.2, scale=12), seg=7)
+    rod(at(-.5, -o if p.y < 0 else o, z0 + W.RAILS[0]), at(.02, o, z0 + W.RAILS[0] - .03), .026, mat('#a5803e', .7, noise=.2, scale=12), seg=7); rod(at(-.5, o, z0 + W.RAILS[1]), at(-.16 - .1 * state, o, z0 + W.RAILS[1] - .04), .026, mat('#a5803e', .7, noise=.2, scale=12), seg=7)
     for k in range((3, 5, 7)[state]): u, v, a = own.uniform(.12, .46), own.uniform(-.42, .42), own.uniform(-.7, .7); q = at(u, v, .10 if abs(v) > .3 else .16); e = at(math.cos(a) * .26, math.sin(a) * .26, own.uniform(-.03, .05)); W.pole(q - e, q + e, .048, own.choice(W.BAMBOO), tip=k % 2 == 0)      # stakes that have fallen over
     for k in range(5): ball(own.uniform(.03, .07), mat(own.choice(('#8d8172', '#7a6a55', '#9a6c42')), 1, noise=.3), None, at(own.uniform(.35, .6), own.uniform(-.4, .4), .02), (1.2, 1, .7), seg=8)
     for k in range(8): tuft(*at(own.uniform(.34, .6), own.uniform(-.45, .45), 0).xy, 0, 8, own.uniform(.10, .17))
@@ -161,7 +161,7 @@ def write(name, a, pos, group, more):
 
 if __name__ == '__main__':
     if WHAT.startswith('wall_end'):
-        one = bamboo_end if WHAT == 'wall_end' else lambda m, s: stone_end(WHAT, m, s); a, pos = draw([lambda m=m, s=s: one(m, s) for m in (1, 2, 4, 8) for s in range(3)], 88, 116, 72); write(WHAT, a, pos, 'buildings', {'per': 3})
+        one = bamboo_end if WHAT == 'wall_end' else lambda m, s: stone_end(WHAT, m, s); a, pos = draw([lambda m=m, s=s: one(m, s) for m in (1, 2, 4, 8) for s in range(3)], 104, 116, 72); write(WHAT, a, pos, 'buildings', {'per': 3})
         if WHAT.endswith('a3'):
             sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); from basalt import dark
             q = np.array(a); c, i = np.unique(q.reshape(-1, 4), axis=0, return_inverse=True); c = np.array([v if v[3] < 200 or (v[1] >= .96 * v[0] and v[2] < .74 * v[1]) else (*dark(*map(int, v[:3])), v[3]) for v in c], np.uint8); write('wall_end_a5', Image.fromarray(c[i.reshape(-1)].reshape(q.shape)), pos, 'buildings', {'per': 3})      # the grass stays green

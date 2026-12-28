@@ -1,24 +1,29 @@
 """The signal that our people are attacked: a conch, blown once. It begins low, leaps up to its octave, climbs and swells. The owner chose this very call
-on 25 December 2026 out of six ("tats perfect"): nothing in here may be changed, only how loud the game plays it (alarm in js/audio.js).
+on 25 December 2026 out of six ("tats perfect"), and this version without any recording on 27 December ("its good"): nothing in here may be changed, only how loud the game plays it (alarm in js/audio.js).
 
-Made of one recording: "Conch shell.ogg" by David Bolton, 18 February 2006, https://commons.wikimedia.org/wiki/File:Conch_shell.ogg, here source/Conch_shell.ogg.
-Licence CC BY 2.5: he must be named wherever the game is given to others (js/licences.js), and it must be said that the recording was changed: two of its notes
-are lengthened and bent, their overtones lifted as if blown harder; breath, a little roughness and the echo of open land are calculated.
+Calculated from nothing since 27 December 2026, no recording in it: the lips, the winding of the shell, breath, a little roughness and the echo of open land.
 Called by tools/sound/install.py.
 """
 import os, subprocess
 import numpy as np
 from scipy.signal import bilinear, butter, fftconvolve, lfilter, sosfilt, sosfiltfilt
 
-R = 44100; HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', '..', 'assets', 'sound')
+R = 44100; OUT = os.environ.get('OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'sound')
 LOW, HIGH = (3.12, 3.52, 288.), (1.35, 2.12, 588.)  # where the two notes lie in the recording (s), and how high they are (Hz)
 bp = lambda x, a, b: sosfilt(butter(2, [a, b], 'bandpass', fs=R, output='sos'), x)
 sm = lambda u: (lambda v: v * v * (3 - 2 * v))(np.clip(u, 0, 1))
 
 
-def recording():
-    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', HERE + '/source/Conch_shell.ogg', '-f', 'f32le', '-ac', '1', '-ar', str(R), '-'], capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, '<f4').astype(float); return x / np.abs(x).max()
+def blown(f0, secs, parts, g):  # a shell blown with the lips, from nothing: the lips open and shut f0 times a second, the winding answers with a few soft overtones, and breath goes with it
+    n = int(secs * R); t = np.arange(n) / R; f = f0 * (1 + .0030 * wob(g, n, 9) + .0012 * wob(g, n, 31)); ph = 2 * np.pi * np.cumsum(f) / R; y = np.zeros(n)
+    for k, a in enumerate(parts, 1): y += a * (1 + .10 * wob(g, n, 5 + 2 * k)) * np.sin(k * ph)  # every overtone breathes a little by itself
+    z = g.standard_normal(n); return y / np.abs(y).max() + .020 * bp(z, f0 * .8, f0 * 6) + .006 * bp(z, 1500, 5000)
+
+
+def shell():  # the two notes of the shell, one after the other, at the places LOW and HIGH
+    g = np.random.default_rng(77); x = np.zeros(int(4.2 * R))
+    for (a, b, f), parts in ((HIGH, (1, .105, .010, .012, .006, .002)), (LOW, (1, .42, .025, .04, .035, .010, .004))): y = blown(f, b - a + .2, parts, g); i = int((a - .1) * R); x[i:i + len(y)] += y
+    return x / np.abs(x).max()
 
 
 def read(src, pos):  # the wave between its samples
@@ -66,7 +71,7 @@ def heard(x):  # the loudest 0.4 s, as the ear hears (A)
 
 
 def call():
-    src = recording(); g = np.random.default_rng(901); o = np.zeros(int(4.2 * R))
+    src = shell(); g = np.random.default_rng(901); o = np.zeros(int(4.2 * R))
     lo = tone(src, LOW, 268, .62, g, .8, .06, creep=.86, rise=.13, sag=1.06, up=1., swell=0., att=.09, rel=.07)
     hi = tone(src, HIGH, 540, 1.95, g, .9, .05, creep=.90, rise=.10, sag=.90, up=1.10, swell=.45, att=.05, rel=.32)
     o[:len(lo)] += .62 * lo; i = int(.56 * R); o[i:i + len(hi)] += hi

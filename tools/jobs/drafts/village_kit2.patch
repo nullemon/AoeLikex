@@ -1,0 +1,50 @@
+diff --git a/docs/campaign-start.md b/docs/campaign-start.md
+index 4e41910..095fcb8 100644
+--- a/docs/campaign-start.md
++++ b/docs/campaign-start.md
+@@ -22,6 +22,7 @@ A battle keeps its own file as it is and gets one more entry. `js/missions/villa
+ | Enemy | `foes`: times the soldiers the battle was written with; leaders come once | 1 |
+ | What is trained | `raises: { barracks: [...], stable: [...] }` | what the age trains |
+ | Room | `most`; room for 20 more than stand there at first, then houses are needed | 100 |
++| Leader in the thick of it | `lead`: 1.5 makes him so much hardier again on Easy and Medium | 1 |
+ | One level only | `easy: {...}`, `hard: {...}` with any of these; `hard: { foes: 1.08 }` replaces the rule | none |
+ | Last touch | `then(g)`: numbers the battle counted from its full army are set anew | `task.all` and `task.n` are set by the kit |
+ 
+diff --git a/js/missions/village.js b/js/missions/village.js
+index 38970ad..cc4b293 100644
+--- a/js/missions/village.js
++++ b/js/missions/village.js
+@@ -15,6 +15,7 @@
+ //     foes: 1.3,             the enemy grows with the army that can be trained: so many times the soldiers the battle was written with, from the first and later (default 1; leaders come once).
+ //                            Hard adds its own part (RULES.force). The battle's own figures for the level hold as before; nothing here ever makes the enemy smaller
+ //     hard: { foes: 1.6 },   this battle's own figures on one level where the usual rule does not fit: res, grace, foes, villagers, guard (also easy: {...})
++//     lead: 1.5,             in this battle the player's leader stands in the thick of it: so much hardier again than LEAD (not on Hard)
+ //     folk: [[x, y, n]],     villagers of the country who join when the player's people come near (default: three and two, somewhere behind the army; []: nobody)
+ //     nodes: [['berry', x, y, n]],   fruit, stone and gold beside the village (default: a few of each round the hall). Trees are never added: the woods of the land stay as they are
+ //     yards: [['house', dx, dy]],    what stands beside the hall from the start (default: two houses)
+@@ -51,6 +52,7 @@ const MOST = 100, ROOM = 20; // the most people, and for how many more there is
+ const TOWN = [['house', 6, -4], ['house', 6, -1], ['house', 6, 3], ['house', -4, 7], ['house', -1, 7], ['storehouse', -8, 0]];
+ 
+ const LEAD = { easy: 1.8, standard: 1.5, hard: 1.15 }; // how much more a leader of the player can bear: whoever watches a village and a battle sees too late that he is hurt
++const GROW = { easy: 0.3, standard: 0.5, hard: 1 }; // where a battle is lost when only a share of the army is left: how much of every new man counts for that share
+ const WORK = ['berry', 'berry', 'tree', 'berry', 'tree', 'iron', 'berry', 'tree']; // what the first villagers are doing when the battle opens: a village at work, not a row of men who wait
+ 
+ const own = (g, K) => ({ ...K, ...K[g.difficulty] }); // the battle's entry with its own figures for this level
+@@ -96,7 +98,7 @@ function found(g, all) {
+   if (K.hall !== false && !home) { const b = raise(g, K.hall && K.hall !== 'own' ? K.hall : 'town', 0, Math.round(at.x) - 2, Math.round(at.y) - 2); if (b) b.seen = true; }
+   for (const [type, dx, dy] of K.yards || (home ? [] : base ? TOWN : [['house', 5, -1], ['house', 5, 2]])) { const b = raise(g, type, 0, Math.round(at.x) + dx, Math.round(at.y) + dy); if (b) b.seen = true; }
+   for (const [type, x, y, n] of K.nodes || (base && !home ? [] : [['berry', bx - 6, by + 3, 8], ['berry', bx + 6, by + 6, 8], ['iron', bx - 6, by - 6, 4], ['stone', bx + 4, by - 8, 3]])) heap(g, type, Math.round(O + x), Math.round(O + y), n);
+-  for (const u of g.ents) if (u.owner === 0 && u.kind === 'unit' && u.def.hero && !u.dead) { u.maxHp = Math.round(u.maxHp * (LEAD[g.difficulty] || 1)); u.hp = Math.round(u.hp * (LEAD[g.difficulty] || 1)); }
++  const lead = (LEAD[g.difficulty] || 1) * (g.difficulty === 'hard' ? 1 : K.lead || 1); for (const u of g.ents) if (u.owner === 0 && u.kind === 'unit' && u.def.hero && !u.dead) { u.maxHp = Math.round(u.maxHp * lead); u.hp = Math.round(u.hp * lead); }
+   if (K.villagers !== 0) put(g, 'villager', 0, at.x + 3, at.y + 4, (K.villagers ?? 8) + rulesOf(g).hands, 3);
+   const folk = K.folk || [3, 2].map((n, k) => [...place(g, k ? at : mid, k ? 17 : 14, 30, 1, false), n]).filter(([x, y], k) => !k || far({ x, y }, { x: bx, y: by }) > 12);
+   folk.forEach(([x, y, n], k) => { for (const u of put(g, 'countryfolk', 0, O + x, O + y, n, 2)) { u.fled = true; u.folk = k; } });
+@@ -149,7 +151,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+   out.judge = (g) => {
+     const V = g.task.village; if (!V) return m.judge(g); // a game saved before the battle had a village
+     for (const u of g.active) if (u.owner === 0 && u.kind === 'unit' && u.id >= (V.last || 0) && !u.dead && !u.def.unarmed && u.type !== 'villager') { // men who have been trained since the last look
+-      if (V.last && g.task.muster) g.task.all++; const k = V.last && ((V.like || {})[u.type] || (V.like || {}).any); if (k > 1 && !u.def.hero && u.maxHp === u.def.hp) u.hp = u.maxHp = Math.round(u.maxHp * k); // as hardy as the men the battle was written with
++      if (V.last && g.task.muster) { V.all = (V.all || 0) + (GROW[g.difficulty] || 1); if (V.all >= 1) { V.all--; g.task.all++; } } const k = V.last && ((V.like || {})[u.type] || (V.like || {}).any); if (k > 1 && !u.def.hero && u.maxHp === u.def.hp) u.hp = u.maxHp = Math.round(u.maxHp * k); // as hardy as the men the battle was written with
+     }
+     if (V.camp) for (const b of g.active) if (b.kind === 'building' && b.owner === 0 && b.def.trains && !b.fled && !b.dead && b.type !== 'town' && b.type !== 'camp' && !b.sent) { b.sent = 1; if (!b.rally) g.cmdRally(b, V.camp.x, V.camp.y); }
+     try { return look(g, V); } finally { V.last = g.nextId; }

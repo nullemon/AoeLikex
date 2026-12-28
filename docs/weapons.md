@@ -21,6 +21,27 @@ In the game all of them are pixelated figures made in Blender. Before a piece is
 | Tamil land, Shahi | Valari thrower | | Knocks riders off, hunts deer | Age disputed |
 | Sikhs, Shahi | Chakram thrower | | Quick, throws in series | Good for the 18th century; shown with great respect, only with a campaign of their own |
 
+## Own soldiers and the Siege Yard in open matches (27 December)
+Who has whom stands in `js/kingdoms.js`, the numbers in `js/data.js`, the test is `tools/tests/houses.mjs`. An own soldier costs about what he is worth beside the common ones, is clearly better at one thing and clearly worse at another. **His strength and weakness are rules of the game** where the last column does not say more. No soldier of an invader from outside is given to anybody.
+
+| Kingdom | Own soldier | House, age | Strong, weak | What it rests on |
+|---|---|---|---|---|
+| Magadha, Maurya | Mahashilakantaka, Rathamusala | Siege Yard, Nagar | walls, lines of men; both slow | Jain texts; the Rathamusala is "a huge, automatically moving chariot with swinging spiked maces" ([Ajatashatru](https://en.wikipedia.org/wiki/Ajatashatru)). Men push it from inside: so it is built among the engines, not in the stable |
+| Madra, Abhisara, Sagala, Kekaya, Gandhara, Takshashila | Longbowman | Archery Yard, Nagar | far and hard; slow, weak close by | Arrian, Indica 16, on the foot soldiers of the Punjab |
+| Shakambhari, Amber, Marwar, Mewar | Rajput with Khanda | Barracks, Kila | men on foot and buildings; riders and elephants | The rows of the Chauhans and of Mewar above. Marwar and Amber as Rajput kingdoms of the same time: our step |
+| Mewar | Rider of Mewat | Stable, Shahi | fast, runs down archers; thin armour | Hasan Khan Mewati rode with Maharana Sanga at Khanwa in 1527 ([Hasan Khan Mewati](https://en.wikipedia.org/wiki/Hasan_Khan_Mewati)) |
+| Malwa | Horseman of Malwa | Stable, Shahi | quickly raised; ordinary in a fight | The sultanate of Mandu, 1401 to 1562 ([Malwa Sultanate](https://en.wikipedia.org/wiki/Malwa_Sultanate)). Its page tells nothing of its horsemen |
+| Gujarat | Horseman of Gujarat | Stable, Shahi | heavy armour; slow and dear | [Gujarat Sultanate](https://en.wikipedia.org/wiki/Gujarat_Sultanate). Its page tells nothing of its horsemen |
+| Patna, Bengal, Delhi | Afghan Rider | Stable, Shahi | against other riders; less against archers | Afghan rulers of Bengal 1564 to 1576 ([Karrani dynasty](https://en.wikipedia.org/wiki/Karrani_dynasty)), Afghans in Bihar and Sher Shah Suri ([Banglapedia](https://en.banglapedia.org/index.php/Rule_of_Afghans), seen only as a search result), the Lodis at Delhi |
+| Mughal Empire | Camel Gun | Siege Yard, Shahi | against riders; slow to load, poor at walls | [Zamburak](https://en.wikipedia.org/wiki/Zamburak): the page names the Mughal Empire among those who used it, but from the 17th century on. For a match about 1580 it is early |
+| Bijapur | Dandpatta Swordsman, Malik-e-Maidan | Barracks and villagers, Shahi | beats many around him; guns and arrows | Marathas served Bijapur since Ibrahim Adil Shah ([page](https://en.wikipedia.org/wiki/Ibrahim_Adil_Shah_I)); the weapon is mostly of the 17th and 18th century |
+| Ahmadnagar | Maratha Light Horse, Mavala, Malik-e-Maidan | Stable, Barracks and villagers, Shahi | fast, cheap, against guns; thin | Maloji served Ahmadnagar from 1577 with Pune and Supe as his land ([Maloji](https://en.wikipedia.org/wiki/Maloji)); Maratha chiefs under [Malik Ambar](https://en.wikipedia.org/wiki/Malik_Ambar); the men of the valleys of [Maval](https://en.wikipedia.org/wiki/Maval) |
+
+**Siege Yard, from the Nagar Age.** Engines and guns have a yard of their own; the Elephant Yard raises elephants only. The Stone Thrower stands there from the Nagar Age and not from the Kila Age: the Arthashastra (book II, chapter 18, in Shamasastry's words, seen only as search results at [wisdomlib](https://www.wisdomlib.org/hinduism/book/kautilya-arthashastra/d/doc366064.html)) knows stones thrown by a machine, and walls and gates open in the same age, so somebody must be able to break them before the elephants come.
+
+**What waits for which age** is a rule of the game (the owner, 27 December); `tools/tests/ages.mjs` holds the whole list. Gram: spearman, archer, scout, war chariot. Nagar: swordsman, horseman, longbowman, engines, market, Vidyapitha, towers, walls. Kila: Elephant Yard and war elephant, Royal Guard, Rajput Horseman, Chola Spearman, the wonder. Shahi: Elephant Archers, matchlock, savar, cannon, the great gun. The battles of the campaigns keep what they had (`was` in `js/data.js`).
+Without an own soldier because no kingdom of the open match is theirs: there is no Maratha kingdom among the lands yet (the true home of mavala, Maratha horse and dandpatta).
+
 ## The fort of the Arthashastra
 Improvements for walls and gates, each one visible on the building. The book was probably finished between the 1st century BCE and the 3rd century CE; nobody has found such a machine, so the shapes are ours.
 
@@ -60,5 +81,5 @@ Improvements for walls and gates, each one visible on the building. The book was
 - Longbowman of King Porus: Arrian, Indica 16 (bow as long as the man, set on the ground and pressed with the left foot, arrow of three cubits, cotton tunic to the middle of the shin, dyed beards, white leather shoes, broad sword). From memory of the text; the page was not opened again.
 - Figures: `tools/blender/soldiers.py` (longbowman, pattabaz, khandait, rocketman).
 - Mahashilakantaka and Rathamusala: `tools/blender/magadha.py`; no picture and no remains are known, every form is ours. In the game only for Magadha, from the Nagar Age.
-- Who breaks walls in open matches: war elephants everywhere from the Gram Age (we give them the work of a ram), stone throwers from the Kila Age (well attested about 1300; for 880 to 1100 a guess), cannon in the Shahi Age (Mewar had few). Riders hit engines harder; oxen are never harmed.
+- Who breaks walls in open matches: stone throwers from the Nagar Age (see the Siege Yard above), war elephants from the Kila Age (we give them the work of a ram), cannon in the Shahi Age (Mewar had few). Riders hit engines harder; oxen are never harmed.
 - Still to be opened and checked: urumi, valari, chakram, Mahashilakantaka, Rathamusala, Arthashastra book 2 chapter 18.

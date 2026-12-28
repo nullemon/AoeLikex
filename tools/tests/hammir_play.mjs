@@ -5,8 +5,9 @@
 // stone: lead (the southern thrower at the dead tree in time, the western one on the mound, then the sally), chase (always where he is now), sally (out to the camp at once), late (as lead, but nobody rides out), idle.
 // lastgate: hold (men at the tower, at the gate and above the tunnel, none beside the two generals), trust (the best men stand with the generals), square (everybody by the hall), ran (out against the camp of the Sultan), idle.
 import * as file from '../../js/missions/hammir.js';
+import { withVillage } from './village_play.mjs';
 export const GOOD = { ranthambore: ['sally'], hinduvat: ['height'], stone: ['lead'], lastgate: ['hold'] }, BAD = { ranthambore: ['wait', 'camp', 'stay', 'idle'], hinduvat: ['follow', 'rush', 'sit', 'idle'], stone: ['sally', 'late', 'idle'], lastgate: ['trust', 'square', 'ran', 'idle'] };
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 6) g.cmdMove([u], to.x, to.y, false); };
 export const PLAY = {
@@ -38,6 +39,7 @@ export const PLAY = {
       else if (south && N && T.leg === 7 && T.way > 0) { const eta = far(N, tree) / 2.5, fly = far(u, tree) / file.SPEED3; if (eta < fly && eta > fly - 1.6) g.cmdMove([u], tree.x, tree.y, false); }
     }
     const out = mode === 'sally' || (mode !== 'late' && T.s === 'mourn' && !T.late);
+    const U = men(g, 1).find((u) => u.type === 'ulughkhan'); if (out && T.road) { const van = army.filter((u) => far(u, file.JHAIN3) < 14).length; for (const u of army) if (u.weak) flee(g, u, u.home); else if (u !== H || van > 12) march(g, [u], U && van > 8 ? U : file.JHAIN3, 3); return; } // after him, down the road to Jhain
     if (out) { const bend = { x: O + 53, y: O + 42 }; if (!T.gone && T.s === 'mourn') T.gone = g.time; const van = army.filter((u) => far(u, file.KHAN) < 13).length; for (const u of army) if (u.weak) flee(g, u, u.home); else if (T.gone && g.time < T.gone + 14) march(g, [u], bend, 4); else if (u !== H || van > 12) march(g, [u], file.KHAN, 3); else march(g, [u], bend, 4); return; }
     const inside = men(g, 1).filter(file.within3);
     for (const u of army) if (inside.length && u !== H) march(g, [u], inside[0], 2); else if (!gate && u !== H) march(g, [u], { x: file.GATE3.x, y: file.GATE3.y + 2 }, 5); else if (!file.within3(u)) flee(g, u, u.home);
@@ -53,3 +55,7 @@ export const PLAY = {
     job(rest, gate, 4); job(army.filter((u) => u.def.hero && u !== H), gate, 5); if (far(H, { x: O + 62, y: O + 53 }) > 3) flee(g, H, { x: O + 62, y: O + 53 });
   },
 };
+PLAY.ranthambore = withVillage(PLAY.ranthambore, { build: ['barracks', 'range', 'stable'], train: { swordsman: 2, spearman: 3, archer: 2, rajput: 2 }, villagers: 12 }); // opens with a village
+PLAY.hinduvat = withVillage(PLAY.hinduvat, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 3 }, villagers: 12 }); // opens with a village
+PLAY.stone = withVillage(PLAY.stone, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 3 }, villagers: 12 }); // opens with a village
+PLAY.lastgate = withVillage(PLAY.lastgate, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 3 }, villagers: 12 }); // opens with a village

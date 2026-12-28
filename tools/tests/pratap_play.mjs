@@ -1,28 +1,42 @@
 // The practice players for the campaign of Maharana Pratap, used by pratap.mjs and pratap_screens.cjs. PLAY[chapter](g, mode, own men) gives orders; ask it every second or so.
 import * as file from '../../js/missions/pratap.js';
-const O = 29;
+import { O } from '../../js/missions/kit.js';
+import { withVillage } from './village_play.mjs';
 import { RAMPART, inFort } from '../../js/missions/pratap_sieges.js';
 import KHAMNOR from '../../js/lands/haldighati.js';
 import BASIN from '../../js/lands/gogunda.js';
 import NAAL from '../../js/lands/dewair.js';
 import HILLS from '../../js/lands/lasthunt.js';
+export const SLOW = { haldighati: 'together' }; // the plan of the slow hand in tests/village.mjs: a beginner keeps the whole army in one body
 export const GOOD = { haldighati: ['field', 'pass'], gogunda: ['roads'], mohi: ['wait'], dewair: ['fires', 'crowd'], chittor: ['hold', 'sally'], kumbhalgarh: ['wait', 'soon'], lasthunt: ['move'] }, BAD = { haldighati: ['rush', 'idle'], gogunda: ['town', 'idle'], mohi: ['early'], dewair: ['alone'], chittor: ['torch', 'out', 'idle'], kumbhalgarh: ['run', 'stay'], lasthunt: ['stay', 'charge'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), S = (x, y) => ({ x: x + O, y: y + O }), slant = (s, d) => S((s + d) / 2, (s - d) / 2);
-export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
+export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o), one = (g, type) => men(g, 0).find((u) => u.type === type);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (!u.order && far(u, to) > slack) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 6) g.cmdMove([u], to.x, to.y, false); };
 
+// Haldighati as a newcomer plays it: everybody together at one group after the other, back to the pass while it is quiet; the Maharana behind his men, and into the pass when he is wounded. home: he rides home when he can
+const middle = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length });
+const all = (g, us, to, fight, slack) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t === 'attack' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 5)); if (w.length > us.length * 0.3) g.cmdMove(us, to.x, to.y, fight); };
+function together(g, mode, me) {
+  const T = g.task, P = one(g, 'pratap'), foes = men(g, 1); if (!P) return; const { Mouth, Balicha } = KHAMNOR.marks, mouth = S(...Mouth), back = { x: mouth.x + 3, y: mouth.y + 6 }, army = me.filter((u) => u !== P), m = middle(army.length ? army : [P]);
+  if (mode === 'home' && T.offer && !T.given) { g.mission.act(g, 'umbrella'); return; } if (T.way && mode === 'home') { all(g, [P], S(...Balicha), false, 4); return; }
+  const near = foes.filter((u) => far(u, m) < 13), body = T.firm ? 5 : [0, 2, 1, 3].find((k) => T.bodies[k].state < 2 && foes.some((u) => u.body === k)), prey = foes.filter((u) => u.body === body);
+  all(g, [P], P.hp < P.maxHp * 0.6 || T.drums ? back : { x: m.x + 2, y: m.y + 4 }, false, 5);
+  const aim = near.length ? near : !T.beat && !T.drums ? prey : T.total > 1 ? foes : null; if (aim && aim.length) all(g, army, middle(aim), true, 2); else all(g, army, mouth, true, 6);
+}
+
 export const PLAY = {
   haldighati(g, mode, me) {
+    if (mode === 'together' || mode === 'home') return together(g, mode, me);
     const T = g.task, P = one(g, 'pratap'), { Mouth, Balicha } = KHAMNOR.marks, back = S(Mouth[0] + 2, Mouth[1] + 5); if (mode === 'idle' || !P) return;
     if (mode === 'pass' && T.offer && !T.given) file.haldighati.act(g, 'umbrella');
     if (mode === 'pass' && T.way) { flee(g, P, S(...Balicha)); march(g, me.filter((u) => u !== P), S(Mouth[0] - 2, Mouth[1] - 2)); return; }
     if (P.hp < P.maxHp * 0.5) P.weak = 1; else if (P.hp > P.maxHp * 0.85) P.weak = 0; const hurt = mode !== 'rush' && P.weak; if (hurt) flee(g, P, back);
     if (mode === 'field' && T.offer && !T.given && P.hp < P.maxHp * 0.3) file.haldighati.act(g, 'umbrella');
-    const foes = men(g, 1), body = mode === 'rush' ? 3 : [0, 2, 1, 3].find((k) => T.bodies[k].state < 2 && foes.some((u) => u.body === k));
+    const foes = men(g, 1), body = mode === 'rush' ? 3 : T.firm ? 5 : [0, 2, 1, 3].find((k) => T.bodies[k].state < 2 && foes.some((u) => u.body === k));
     const close = nearest(P, foes.filter((u) => far(u, nearest(u, me)) < 9)), aim = close || nearest(P, foes.filter((u) => u.body === body)) || nearest(P, foes);
-    if (mode !== 'rush' && (T.beat || T.drums) && (!T.total || g.time < T.drums + 240) && !close) { march(g, me, S(...Mouth)); return; } // the line forms again at the mouth of the pass, and rests
+    if (mode !== 'rush' && (T.beat || T.next || T.drums) && !(T.total > 1 && g.time > T.last + 20) && !close) { march(g, me, S(...Mouth)); return; } // the line forms again at the mouth of the pass, and rests
     if (aim) march(g, me.filter((u) => !(hurt && u === P)), aim, 1);
   },
   gogunda(g, mode, me) {
@@ -76,6 +90,7 @@ export const PLAY = {
     if (mode === 'out') { const gun = nearest(S(68, 40), men(g, 1).filter((u) => u.type === 'siegegun')); if (gun) march(g, me, gun, 1); return; }
     const gaps = []; for (const [x, y] of RAMPART) { const b = g.byId.get(g.map.occ[g.map.idx(O + x, O + y)]); if (!b || b.dead || !b.built) gaps.push(S(x, y)); }
     if (dark) {
+      if (!g.task.sent) { const masons = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && e.type === 'villager'), open = g.ents.filter((e) => e.type === 'wall' && e.owner === 0 && !e.dead && !e.built); if (masons.length && open.length) g.cmdBuild(masons, nearest(masons[0], open)); } // the masons wait for a word: the panel says so
       const head = g.ents.filter((e) => e.type.startsWith('trench') && !e.dead).sort((a, b) => far(a, heart) - far(b, heart))[0];
       for (const u of J) if (mode === 'torch' && gaps.length) flee(g, u, nearest(u, gaps)); else flee(g, u, S(52, 41));
       if (mode === 'sally' && c < 108 && head && far(head, heart) < 26 && !gaps.length) { const go = me.filter((u) => u.type === 'swordsman'); for (const u of go) if (!u.order || u.order.t === 'move') g.cmdAttack([u], head); }
@@ -113,7 +128,15 @@ export const PLAY = {
       for (const u of me) { if (foe && !(u.def.hero && u.hp < u.maxHp * 0.6)) { if (!u.order || u.order.t === 'move') g.cmdMove([u], foe.x, foe.y, true); } else if (foe && u.def.hero && far(foe, u) < 9) { const back = me.filter((v) => v !== u && far(v, u) < 25).sort((a, b) => far(b, foe) - far(a, foe))[0]; flee(g, u, back && far(back, foe) > far(u, foe) + 1 ? back : { x: u.x * 2 - foe.x, y: u.y * 2 - foe.y }); } else if (u === P && far(u, here) > 6 && slowest) { if (far(u, slowest) > 4) flee(g, u, slowest); } /* he rides with his men, not ahead of them */ else if (far(u, here) > 6) flee(g, u, { x: here.x + 2, y: here.y + 2 }); }
       return;
     }
+    if (T.free) { const U = S(...HILLS.marks.Udaipur), R = foes.filter((u) => u.rally); for (const u of me) { if (u.def.hero && u.hp < u.maxHp * 0.5) { flee(g, u, { x: U.x - 4, y: U.y + 5 }); continue; } const t = R.length && nearest(u, R); if (t && far(t, U) < 14) march(g, [u], t, 1); else if (far(u, U) > 5) flee(g, u, U); } return; } // the last fight
     if (me.length < 16 && g.time < T.home + 45) return; const p = T.posts.findIndex((q) => !q.taken), at = S(...HILLS.marks[p > 0 ? 'Gogunda' : 'Udaipur']);
     for (const u of me) if (u.def.hero && u.hp < u.maxHp * 0.5) flee(g, u, here); else march(g, [u], nearest(at, foes.filter((q) => q.hold === p)) || at, 1);
   },
 };
+PLAY.chittor = withVillage(PLAY.chittor, { folk: false, build: [], train: { swordsman: 3, matchlockman: 1, rajput: 1 } }); // opens with a village
+PLAY.haldighati = withVillage(PLAY.haldighati, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, rajput: 2, horseman: 2, bhil: 2, spearman: 2 }, villagers: 12 }); // opens with a village
+PLAY.gogunda = withVillage(PLAY.gogunda, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, rajput: 2, horseman: 2, bhil: 2, spearman: 2 }, villagers: 12 }); // opens with a village
+PLAY.mohi = withVillage(PLAY.mohi, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, rajput: 2, horseman: 2, bhil: 2, spearman: 2 }, villagers: 12 }); // opens with a village
+PLAY.dewair = withVillage(PLAY.dewair, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, rajput: 2, horseman: 2, bhil: 2, spearman: 2 }, villagers: 12 }); // opens with a village
+PLAY.kumbhalgarh = withVillage(PLAY.kumbhalgarh, { build: ['barracks', 'range'], train: { swordsman: 3, bhil: 2, archer: 1 }, villagers: 10 }); // opens with a village
+PLAY.lasthunt = withVillage(PLAY.lasthunt, { build: ['barracks', 'stable'], train: { swordsman: 2, mewarhorse: 3, rajput: 1 }, villagers: 13 }); // opens with a village

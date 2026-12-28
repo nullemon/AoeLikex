@@ -22,7 +22,7 @@ VARIANTS = 2
 WALL = WHAT in SHEETS or WHAT == 'wall_a2'
 GATE = WHAT.startswith('gate')
 WILD = U.FALLS          # the ruin, which nobody cares for
-FORT = WILD or WALL or GATE or WHAT.startswith('tower')          # others are lived in and cared for: they grow less
+FORT = WILD or WALL or GATE or WHAT.startswith('tower') or WHAT.startswith('lookout')          # others are lived in and cared for: they grow less
 CARE = 1.15 if WILD else 1. if FORT else .62
 C8 = lambda *h: np.array([[int(x[i:i + 2], 16) for i in (1, 3, 5)] for x in h], float)
 MOSS = C8('#26341a', '#38491f', '#4f6326', '#6b7f2f', '#8b9c3d', '#a9b552')
@@ -80,7 +80,7 @@ class Damp:
         s.body, s.roof = body & ok & ~gold, roof & ok & ~gold; s.floor = (cl == 'floor') & ok; s.live = s.body | s.roof
         k = e.isl.max() + 1; lab = np.where(e.isl >= 0, e.isl, k); cnt = np.bincount(lab.ravel(), minlength=k + 1); mean = lambda a: (np.bincount(lab.ravel(), a.ravel(), k + 1) / np.maximum(cnt, 1))[lab]
         s.white = s.live & (AGEN in (2, 4)) & (mean(hsv[..., 1]) < np.where(s.roof, .45, .24)) & (mean(hsv[..., 2]) > .62)
-        s.wood = s.body & (AGEN == 1) if WHAT.split('_a')[0] in ('gate_x', 'gate_y', 'tower', 'wall', 'elephantpen', 'storehouse') else s.body & (hsv[..., 0] < .13) & (hsv[..., 1] > .5) & (mean(hsv[..., 2]) < .5)
+        s.wood = s.body & (AGEN == 1) if WHAT.split('_a')[0] in ('gate_x', 'gate_y', 'tower', 'lookout', 'wall', 'elephantpen', 'storehouse') else s.body & (hsv[..., 0] < .13) & (hsv[..., 1] > .5) & (mean(hsv[..., 2]) < .5)
         s.V = e.hit & (np.abs(n[..., 2]) < .5); s.UPW = e.hit & (n[..., 2] > .6); s.shade = np.clip(n[..., 0], 0, 1)          # the side away from the sun
         s.runs(); near = nd.uniform_filter(np.where(s.live, s.L, 0), 7) / np.maximum(nd.uniform_filter(s.live.astype(float), 7), .05); s.joint = s.live & (s.L < near * .74)
         s.z = z; s.n1, s.n2, s.n3 = field(p, 1.5, seed), field(p, 4.2, seed + 1), field(p, 10., seed + 2); s.clump = .5 * s.n1 + .33 * s.n2 + .17 * s.n3

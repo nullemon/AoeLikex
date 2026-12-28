@@ -75,7 +75,15 @@ Trees, fields, animals.
 Fought over: the gates, the wall, the towers, the camps, the roads. Never a target, only named: the minar and the pillar in the citadel; the lower mosque by the gate (14, 54); the great mosque of Sikandra at the foot of the hill (43, 59) and the two smaller ones; in the town the old mosque and its neighbour, which was a temple and a mosque by turns (Ukha Mandir and Ukha Masjid, 80, 24), the minar of 1520 beside them, the tomb of Abu Bakr west of the town, all homes and tombs. Places inside the town are guessed.
 
 ## In the game
-The battle is `bayana` in `js/missions/sanga.js`. The one idea: two enemies who must not meet. On four roads one sees only dust, seventeen seconds before the riders; twice it is only the wind. Which road comes when is different each time. The garrison comes out twice. If one gate is watched too well, the riders go round to the other. The last and largest troop, under Abdul Aziz, comes on the Agra road.
+The battle is `bayana` in `js/missions/sanga.js`. The one idea: two enemies who must not meet. On four roads one sees only dust, seventeen seconds before the riders; twice it is only the wind. Which road comes when is different each time. The garrison comes out twice. If one gate is watched too well, the riders go round to the other. The last and largest troop, under Abdul Aziz, comes on the Agra road. It comes in two parts, and as long as his riders are round him nobody takes his standard. He does not ride into the fort: before the gate he turns and fights. Twice new men come up for Hasan Khan and the Maharana (ours).
 - Ours: that the relief reached these walls. In truth it was met near Khanwa, as the story after the battle says.
 - The gate in the south stands at 8, 55. The fort cannot be stormed: its walls and towers are not targets.
 - Left out: the minar, the old pillar, the mosques, the inner wall, the step well and the wall of the town. None of them would have been a target.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 16.4 by 18.9 km at the scale of the field. Cut by `python3 tools/geo/bigland.py bayana`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Gambhir outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round -1, 121; 49 tiles to walk from where the player begins, 80 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round -39, 57; 80 steps on foot from the player's hall, 85 from where he begins.

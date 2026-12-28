@@ -456,12 +456,12 @@ def storehouse():
 # ------------------------------------------------------------------ the palace
 def town():
     """Royal palace: a high red plinth, a pillared hall of cusped arches behind a tall gate, a marble storey with a throne balcony, and an open pavilion with a ribbed dome; roof kiosks on every corner, fountains and flower beds before it."""
-    S = yard(1.94, 1.94, .06); F = .64; X, Y0, Y1 = 1.68, -.84, 1.72; cy, Y = (Y0 + Y1) / 2, (Y1 - Y0) / 2; flat(S, -1.92, 1.92, -1.92, Y0, .05, ROSE, .30); mplinth(S, 0, cy, X + .08, Y + .08, .04, F - .04, niche=.30); top = F + 1.30
+    X, GX, GY = H.hallsize(1.68, 1.94); wide = X > 1.9; d = GX - 1.94; S = yard(GX, GY, .06); F = .64; Y0, Y1 = -.84, 1.72; cy, Y = (Y0 + Y1) / 2, (Y1 - Y0) / 2; flat(S, .02 - GX, GX - .02, .02 - GY, Y0, .05, ROSE, .30); mplinth(S, 0, cy, X + .08, Y + .08, .04, F - .04, niche=.30); top = F + 1.30
     wx, wy0 = 1.20, -.20; hy = (Y1 - wy0) / 2; hc = wy0 + hy; S.wall(0, hc, wx, hy, F, top, RED); p, q = P4('S', 0, wy0), P4('E', wx, hc)
     for u in (-.82, .82): arch(S, p, u, F, .40, .92, .60, 1.08, .06, 'jali')
     for u in (-.62, 0, .62): arch(S, q, u, F, .36, .92, .54, 1.08, .06, 'jali' if u else 'dark')
     ax, ay = X - .05, Y0 + .05
-    for a, b, n, e in (((-ax, ay), (-.52, ay), 2, (True, True)), ((.52, ay), (ax, ay), 2, (True, True)), ((ax, ay), (ax, Y1 - .05), 5, (False, True))): arcade(S, a, b, n, F, top, RED, MARB, .050, .11, 5, e, rail=.24, spring=.60)
+    for a, b, n, e in (((-ax, ay), (-.52, ay), 3 if wide else 2, (True, True)), ((.52, ay), (ax, ay), 3 if wide else 2, (True, True)), ((ax, ay), (ax, Y1 - .05), 5, (False, True))): arcade(S, a, b, n, F, top, RED, MARB, .050, .11, 5, e, rail=.24, spring=.60)
     S.wall(-ax, cy, .05, Y - .05, F, top, RED, .13, .30, 'W')
     T = chhajja(S, 0, cy, X, Y, top + .10, .26, .12, br=.29, bh=.20); S.course(0, cy, X, Y, [(0, top), (0, top + .10)], RED, .3); flat(S, -X, X, Y0, Y1, T, ROSE, .30); tx, ty = X - .08, Y - .08
     # the gate: taller than the hall, a marble-lined arch with the owner's hangings
@@ -470,7 +470,7 @@ def town():
     for e in (-1, 1): T3.curtain(e * .17, gy0 - .04, F + 1.02, .22, .74); [panel(S, P4('E', gx, gy0 + .20), 0, F + .30 + k * .5, .24, .36, fill=RED) for k in range(3)] if e > 0 else None
     inlay(S, 0, gy0 + .20, gx, .20, gt, .08); gz = chhajja(S, 0, gy0 + .20, gx, .20, gt + .10, .12, .05, br=0); S.add(0, gy0 + .20, gz, 2 * gx, .40, .05, ROSE); merlons(S, (-gx + .20, gy0 + .05), (gx - .20, gy0 + .05), gz, w=.16, h=.18, t=.07); [chhatri(S, e * (gx - .10), gy0 + .14, gz, .10, .30, .17, pr=.022) for e in (-1, 1)]
     merlons(S, (-tx + .42, cy - ty), (-gx, cy - ty), T + .01, w=.19, h=.22); merlons(S, (gx, cy - ty), (tx - .42, cy - ty), T + .01, w=.19, h=.22); merlons(S, (tx, cy - ty + .42), (tx, cy + ty - .42), T + .01, w=.19, h=.22)
-    for px, py in ((-tx + .24, cy - ty + .24), (tx - .24, cy - ty + .24), (tx - .24, cy + ty - .24), (-tx + .24, cy + ty - .24)): S.course(px, py, .30, .30, [(0, T), (0, T + .12), (.02, T + .13), (.02, T + .16)], RED, .3); S.add(px, py, T + .13, .60, .60, .05, ROSE); chhatri(S, px, py, T + .155, .22, .50, .34, rail=.13, n=4)
+    for px, py in ((-tx + .24, cy - ty + .24), (tx - .24, cy - ty + .24), (tx - .24, cy + ty - .24), (-tx + .24, cy + ty - .24)): pr = .06 if wide else 0; px -= math.copysign(pr, px); py += pr * (1 if py < cy else -1); S.course(px, py, .30 + pr, .30 + pr, [(0, T), (0, T + .12), (.02, T + .13), (.02, T + .16)], RED, .3); S.add(px, py, T + .13, .60 + 2 * pr, .60 + 2 * pr, .05, ROSE); chhatri(S, px, py, T + .155, .22 + pr, .50 + pr, .34 + pr, rail=.13, n=4)      # in the wide hall the corner kiosks are its wings: larger, and further out
     # the marble storey
     rx, ry, U, uc = .96, .66, .94, cy + .16; S.course(0, uc, rx + .06, ry + .06, [(.03, T), (.03, T + .07), (0, T + .09)], RED, .34); z = T + .09; S.wall(0, uc, rx, ry, z, z + U, MARB, .16, .34); p, q = P4('S', 0, uc - ry), P4('E', rx, uc)
     for u in (-.70, .70): arch(S, p, u, z + .02, .30, .66, .44, .80, .05, 'jali', MARB, RED, line=False)
@@ -484,10 +484,10 @@ def town():
     for k in range(4): arcade(S, c[k], c[(k + 1) % 4], 3, v, v + h, RED, MARB, .034, .07, 5, (True, False), rail=.16)
     t = chhajja(S, 0, uc, a + .03, a + .03, v + h + .05, .20, .09, br=0); S.course(0, uc, a + .02, a + .02, [(0, v + h), (0, v + h + .06)], RED, .3); S.add(0, uc, t - .02, 2 * a, 2 * a, .08, MARB); parapet(S, 0, uc, a - .02, a - .02, t + .01, w=.14, h=.11, t=.05, foot=None); dome(S, 0, uc, t + .02, .36, .50, MARB, 20, .13)
     # steps, fountains and beds, standards
-    steps(S, P4('S', 0, gy0 - .02), 0, .0, .92, F, 6, .13, cheek=.12)
+    steps(S, P4('S', 0, gy0 - .02), 0, .0, 1.04 if wide else .92, F, 6, .13, cheek=.12)
     for q in (-1, 1):
-        basin(S, q * 1.24, -1.44, .30, .26, .05, .13, .42); garden(S, *sorted((q * .72, q * .86)), -1.74, -1.10, .05); garden(S, *sorted((q * 1.62, q * 1.78)), -1.60, -1.10, .05); [cypress(S, q * 1.70, v, .08, .74, .09) for v in (-1.48, -1.22)]; lamp(q * .79, -1.84, .05, .60)
-        M.banner(q * 1.74, -1.80, 2.1, .40, .92)
+        basin(S, q * (1.24 + d * .5), -1.44, .30 + d * .2, .26 + d * .2, .05, .13, .42); garden(S, *sorted((q * (.72 + d * .15), q * (.86 + d * .15))), -1.74, -1.10, .05); garden(S, *sorted((q * (1.62 + d), q * (1.78 + d))), -1.60, -1.10, .05); [cypress(S, q * (1.70 + d), v, .08, .74, .09) for v in (-1.48, -1.22)]; lamp(q * (.79 + d * .15), -1.84, .05, .60)
+        M.banner(q * (1.74 + d), .14 - GY, 2.1, .40, .92)
     for u in (-.44, .06, .56, 1.06): H.cloth(X + .13, cy + u - .32, F + .22, .24, .44, 'y', tail=.10)
     S.done()
 
@@ -566,7 +566,7 @@ def wonder():
     S.done()
 
 
-THINGS = {'town_a4': dict(fn=town, size=4, up=360, side=270, colours=110), 'house_a4': dict(fn=house, size=2, up=230, side=140, colours=84), 'house2_a4': dict(fn=house2, size=2, up=270, side=150, colours=84), 'house3_a4': dict(fn=house3, size=2, up=230, side=140, colours=88),
+THINGS = {'town_a4': dict(fn=town, size=H.HALLTILES, up=360, side=330, colours=110), 'house_a4': dict(fn=house, size=2, up=230, side=140, colours=84), 'house2_a4': dict(fn=house2, size=2, up=270, side=150, colours=84), 'house3_a4': dict(fn=house3, size=2, up=230, side=140, colours=88),
           'wonder_a4': dict(fn=wonder, size=6, up=350, side=250, colours=120), 'storehouse_a4': dict(fn=storehouse, size=2, up=230, side=140, colours=84), 'kit_test': dict(fn=kit_test, size=4, up=230, side=170)}
 
 

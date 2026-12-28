@@ -1,7 +1,7 @@
 // node tools/tests/fortworks.mjs: the great gun and the water engine (js/fortworks.js): who may build it, one for each side, it turns, spares buildings and whoever stands close, and is saved.
 import { Game } from '../../js/game.js'; import { freeze, thaw } from '../../js/save.js'; import { learn } from '../../js/improve.js'; import { BUILDINGS } from '../../js/data.js'; import { barred, taken, boast } from '../../js/kingdoms.js';
 let bad = 0; const ok = (what, yes) => { console.log((yes ? 'ok   ' : 'BAD  ') + what); if (!yes) bad++; };
-const start = (place) => { const g = new Game({ seed: 3, size: 128, difficulty: 'standard', place, age: 4 }); for (const p of g.players) for (const r in p.res) p.res[r] = 5000; return g; }, run = (g, t) => { for (let i = 0; i < t * 30; i++) g.tick(1 / 30); };
+const start = (place) => { const g = new Game({ seed: 3, size: 188, difficulty: 'standard', place, age: 4 }); for (const p of g.players) for (const r in p.res) p.res[r] = 5000; return g; }, run = (g, t) => { for (let i = 0; i < t * 30; i++) g.tick(1 / 30); };
 const PLACE = 'godavari';
 const other = start(null); ok('not for Mewar and Amber', !!barred(other, 0, 'malik') && !!barred(other, 1, 'malik') && /no Malik/.test(other.placeBuilding(0, 'malik', 60, 60)));
 const g = start(PLACE), s = g.map.starts[0]; ok('Ahmadnagar against Bijapur', g.players.map((p) => p.realm).join() === 'Ahmadnagar,Bijapur' && !barred(g, 0, 'malik') && !barred(g, 1, 'malik') && /great gun/.test(boast('Bijapur')));

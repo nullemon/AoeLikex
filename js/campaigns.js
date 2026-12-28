@@ -46,6 +46,9 @@ export const CAMPAIGNS = [
   ] },
   { id: 'krishnadevaraya', legend: 'Emperor Krishnadevaraya', house: 'Vijayanagara', age: 4, flag: 'vijayanagara', face: 'unit:krishnadevaraya', chapters: [
     { id: 'diwani', title: 'The First Year', place: 'Telangana', year: '1509' },
+    { id: 'udayagiri', title: 'The Road Up the Rock', place: 'Andhra Pradesh', year: '1513 to 1514' },
+    { id: 'kondavidu', title: 'The Eastern Gate', place: 'Andhra Pradesh', year: '1515' },
+    { id: 'raichur', title: 'Raichur', place: 'Karnataka', year: 'May 1520' },
   ] },
   { id: 'sanga', legend: 'Maharana Sanga', house: 'Mewar', age: 3, flag: 'mewar', face: 'unit:rajput', chapters: [
     { id: 'khatoli', title: 'Khatoli', place: 'Rajasthan', year: '1517' },
@@ -55,7 +58,7 @@ export const CAMPAIGNS = [
     { id: 'khanwa', title: 'Khanwa', place: 'Rajasthan', year: 'March 1527' },
   ] },
   { id: 'durgavati', legend: 'Rani Durgavati', house: 'Garha', age: 3, flag: 'gondwana', face: 'unit:warelephant', chapters: [
-    { id: 'bazbahadur', title: 'Baz Bahadur', place: 'Madhya Pradesh', year: 'between 1555 and 1560' },
+    { id: 'bazbahadur', title: 'Sultan Baz Bahadur', place: 'Madhya Pradesh', year: 'between 1555 and 1560' },
     { id: 'narrai', title: 'Narrai', place: 'Madhya Pradesh', year: 'June 1564' },
     { id: 'narrai2', title: 'The Second Day', place: 'Madhya Pradesh', year: 'June 1564' },
   ] },
@@ -84,6 +87,9 @@ CAMPAIGNS.push({ id: 'shivaji', legend: 'Chhatrapati Shivaji Maharaj', house: 'M
   { id: 'salher', title: 'Salher', place: 'Maharashtra', year: 'early 1672' },
   { id: 'panhala1673', title: 'Sixty Men', place: 'Maharashtra', year: '6 March 1673' },
   { id: 'umrani', title: 'The Lake and the Seven', place: 'Karnataka border', year: 'April 1673 and February 1674' },
+  { id: 'ponda', title: 'Ponda', place: 'Goa', year: 'April to May 1675', part: 'The Far Roads' },
+  { id: 'vellore', title: 'Vellore', place: 'The far south', year: 'May 1677 to summer 1678' },
+  { id: 'lastride', title: 'The Last Ride', place: 'Hills near Sangamner', year: 'November 1679' },
 ] });
 CAMPAIGNS.push({ id: 'bajirao', legend: 'Peshwa Bajirao', house: 'Maratha', age: 4, flag: 'peshwa', face: 'unit:bajirao', chapters: [
     { id: 'palkhed', title: 'Palkhed', place: 'Maharashtra', year: '1728' },
@@ -101,7 +107,7 @@ CAMPAIGNS.push({ id: 'akbar', legend: 'Padshah Akbar', house: 'Mughals', age: 4,
   { id: 'panipat_vanguard', title: 'Panipat: The Vanguard', place: 'Haryana', year: '5 November 1556' },
   { id: 'ranthambore_akbar', title: 'Ranthambore: The Guns of Ran', place: 'Rajasthan', year: 'February to March 1569' },
   { id: 'ahmedabad_akbar', title: 'The Ride to Gujarat', place: 'Gujarat', year: '2 September 1573' },
-  { id: 'haldighati_amber', title: 'Haldighati: Man Singh', place: 'Rajasthan', year: '18 June 1576' },
+  { id: 'haldighati_amber', title: 'Haldighati: Raja Man Singh', place: 'Rajasthan', year: '18 June 1576' },
   { id: 'gogunda_amber', title: 'Gogunda: The Hungry Winner', place: 'Rajasthan', year: 'Summer 1576' },
   { id: 'ahmednagar_murad', title: 'Ahmadnagar: Prince Murad', place: 'Maharashtra', year: 'Winter 1595–1596' },
 ] });
@@ -117,6 +123,7 @@ export const MISSIONS = {};
 // Fetches the battles of the campaign this one belongs to. The game itself (js/game.js) needs them to be here before it begins.
 export async function summon(id) {
   if (MISSIONS[id]) return MISSIONS[id];
+  if (id === 'firststeps') return (MISSIONS[id] = (await import('./missions/firststeps.js')).firststeps); // the lesson, which stands in no campaign
   const at = find(id);
   if (!at) throw new Error(`there is no battle called ${id}`);
   if (globalThis.freshScript) await globalThis.freshScript(new URL(`./missions/${at.campaign.id}.js`, import.meta.url).href).catch(() => {}); // never an outdated copy: index.html
@@ -144,7 +151,8 @@ export function win(id, level = 'standard') {
 export const won = (id) => read()[id] || null;
 export const winsOf = (campaign) => campaign.chapters.filter((c) => won(c.id)).length;
 // The first chapter is always open; each of the others when the one before it is won, or when it was itself won before.
-export const isOpen = (campaign, n) => n === 0 || !!won(campaign.chapters[n - 1].id) || !!won(campaign.chapters[n].id);
+const ALL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('all'); // for tests: every battle can be chosen; what is won stays as it is
+export const isOpen = (campaign, n) => ALL || n === 0 || !!won(campaign.chapters[n - 1].id) || !!won(campaign.chapters[n].id);
 // where to go on: the first chapter not yet won, or the first of all when everything is won
 export const current = (campaign) => campaign.chapters.find((c) => !won(c.id)) || campaign.chapters[0];
 // what follows this battle, if it is open

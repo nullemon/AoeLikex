@@ -68,3 +68,10 @@ Trees, animals, wells.
 
 ## What may be fought over, and what not
 Fought over: the wall, the gates, the guns, the landing. Never a target: the houses of the town, the tank, **Umananda** (39, 6; for its temple see saraighat.md), the top of **Itakhuli** where the later temple stands (leave a free grove at 34, 32). The people who gave up are led away, not killed, in the game; that most of the garrison died is told in the words after the battle.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a small land of 25,864 tiles, about 6.3 by 7.3 km at the scale of the field. Cut by `python3 tools/geo/bigland.py itakhuli`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Brahmaputra and south channel outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 3 small villages, which have no names because they are invented.
+- **Room for a base:** 17 by 17 tiles round 144, 61; 62 tiles to walk from where the player begins, 120 from the enemy. 29 of the 289 tiles were too steep and have been levelled.

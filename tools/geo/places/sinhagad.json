@@ -247,5 +247,6 @@
  "starts": [
   "Ropes",
   "Fort"
- ]
+ ],
+  "far": {"size": "huge",  "apart": true }
 }

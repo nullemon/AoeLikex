@@ -1,0 +1,10 @@
+# Opening 3, "The night of lamps", in full size on the laptop — thread "Night of lamps"
+**Questions and answers between the threads: `tools/film/openings/ANSWERS.md`. Look there after every step.**
+The owner likes this one. A small test film (960 wide) is being drawn in the cloud; **the laptop draws the full one: 1920 x 1080.**
+1. Work folder of its own. Put `tools/blender/opening_*.py` and all scripts of this folder in it; `greatfort.blend` lies in `tools/film/` (world.py finds it by its own place in the repo: mend the path if you copy). Run one after the other: `man.py`, `world.py`, `fire.py`, `sound3.py`: they build `man.npz`, `man_far.npz`, `world.npz`, `fire.npz`, `sound.wav` (too big for the repo, so built anew; minutes on the processor).
+2. `W=1920 SAMPLES=32 python film3.py pic 0-159` (light), then `post3.py pic out 0-159` (flames, glow, sparks, night sky). `film3.py` is written for the processor: switch Cycles to the graphics card as in `opening_pataliputra.py`.
+3. **Stills first:** pictures 32, 64, 96, 120, 159 in full size as `openings/3_new_1..5.jpg` on `claude/laptop-reports`. Be critical before you push: the man from near (hand, beard, cloth, turban), the conch, the stone, the tents, the fort (must look like a great Indian hill fort, windows and palaces with depth, no boxes), the hill (now rather bare: rocks, bushes, paths), the sky (stars, a thin moon behind haze). Mend what looks like a toy.
+4. The camera glides, no shake at all; flames move softly, the picture as a whole must not flicker.
+5. The big moment: the whole fort lights up, best at 5.0 to 5.5 s; the lamps run along the walls in time. Music (our signature "the horns": it starts with a conch in the dark) and title are added in the cloud.
+6. Then wait for the owner's yes, then the whole film as `openings/3.mp4`.
+One thread at a time uses the card: write in `station/openings.md` when you take it and give it back; stills go before films. Nothing religious; lamps are plain oil lamps and torches. Only files of your own; nobody else's process is ever stopped.

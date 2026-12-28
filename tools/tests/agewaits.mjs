@@ -1,0 +1,13 @@
+// node tools/tests/agewaits.mjs   A new age behind villagers in the queue while there is no room: told once each time, with the way out that helps; nothing is said when there is room.
+import { Game } from '../../js/game.js'; import { AI } from '../../js/ai.js'; import { Tidings } from '../../js/tidings.js'; import { LANDS_OF } from '../../js/single.js';
+const ok = (what, yes) => { console.log((yes ? 'ok   ' : 'BAD  ') + what); if (!yes) process.exitCode = 1; };
+const start = () => { const g = new Game({ seed: 5, size: 161, place: 'mewar', difficulty: 'easy', rules: { limit: 100, rich: true, names: LANDS_OF.mewar[1].slice(0, 2).map((k) => k.name), flags: [], ways: [null, 'even'] } }), said = [], t = new Tidings({ ui: { news: [], keep() {}, toast: (s) => said.push(s) } }), hall = g.ents.find((e) => e.owner === 0 && e.type === 'town'), p = g.players[0], run = (s) => { for (let i = 0; i < s * 20; i++) { g.tick(1 / 20); t.hear(g, g.events); g.events.length = 0; } }, waits = () => said.filter((s) => /new age waits/.test(s)); Object.keys(p.res).forEach((k) => { p.res[k] = 5000; }); return { g, t, hall, p, run, waits }; };
+const fill = (m, to) => { while (m.p.pop < to) { m.g.addUnit('villager', 0, m.hall.x + 5, m.hall.y + 5); m.g.tick(1 / 20); } };
+for (const [name, houses] of [['a house would help', false], ['at the limit of people', true]]) {
+  const m = start(); if (houses) for (let i = 0, d = 8; m.p.popCap < m.g.popMostOf(0) && i < 400; i++) { const x = Math.floor(m.hall.x + Math.cos(i) * (d + i / 12)), y = Math.floor(m.hall.y + Math.sin(i) * (d + i / 12)); if (m.g.map.areaFree(x, y, 2)) { m.g.addBuilding('house', 0, x, y, true); m.g.tick(1 / 20); } }
+  fill(m, m.p.popCap); m.hall.queue.push({ type: 'villager', t: 0 }, { type: 'villager', t: 0 }, { type: 'age2', t: 0 }); m.run(40); const w = m.waits(); ok(`${name} (${m.p.pop} of ${m.p.popCap}, most ${m.g.popMostOf(0)}): ${w.join(' | ')}`, !m.t.fault && w.length === 1 && /Build a house/.test(w[0]) === !houses);
+  m.g.cmdCancel(m.hall, 0); m.g.cmdCancel(m.hall, 0); m.run(90); ok('taken out of the queue: the age comes, nothing more is said', m.p.age === 2 && m.waits().length === 1);
+}
+{ const m = start(); m.hall.queue.push({ type: 'villager', t: 0 }, { type: 'age2', t: 0 }); m.run(5); ok('with room for them nothing is said', !m.waits().length); }
+// the computer's own hall
+{ const m = start(), g = m.g, ai = new AI(g, 1), h = g.ents.find((e) => e.owner === 1 && e.type === 'town'), p = g.players[1]; p.pop = 1e3; h.queue.push({ type: 'villager', t: 0 }, { type: 'villager', t: 0 }, { type: 'age2', t: 0 }); for (let i = 0; i < 100; i++) ai.update(1 / 20); ok(`the computer clears its queue: ${h.queue.map((q) => q.type)}`, h.queue[0].type === 'age2'); }

@@ -92,8 +92,8 @@ export class Using {
   }
 
   // The rice field through its season: planted, green, ripe by the middle, then reaped from the front to the back.
-  field(ctx, e) {
-    const p = e.amount / e.def.food, n = p > 0.93 ? 0 : p > 0.80 ? 1 : p > 0.67 ? 2 : p > 0.56 ? 3 : p > 0.46 ? 4 : p > 0.34 ? 5 : p > 0.22 ? 6 : p > 0.09 ? 7 : 8;
+  field(ctx, e, bare) {
+    const p = e.amount / e.def.food, n = bare ? 8 : p > 0.93 ? 0 : p > 0.80 ? 1 : p > 0.67 ? 2 : p > 0.56 ? 3 : p > 0.46 ? 4 : p > 0.34 ? 5 : p > 0.22 ? 6 : p > 0.09 ? 7 : 8;
     const f = this.sprites.stage('farm_s', n, e.owner);
     if (!f) return false;
     this.R.blit(ctx, f, e.sx, e.sy);

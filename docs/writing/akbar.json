@@ -4,16 +4,16 @@
   "nr": 1,
   "title": "Panipat: The Vanguard",
   "when": "Panipat, 5 November 1556",
-  "story": "<b>Ali Quli Khan Shaibani</b> led the vanguard of the Mughals. Padshah Akbar was thirteen years old. He waited eight miles behind with his guardian Bairam Khan. Against them came Samrat Hemchandra Vikramaditya, whom everybody called Hemu. He came from a simple house and had once sold saltpetre. It was said that he had won twenty-two battles between Punjab and Bengal. Agra had emptied before him, a month before he had taken Delhi, and he had never lost. He had five hundred elephants. Ali Quli Khan had horses, bows, and a ravine. Samrat Hemu’s guns are travelling ahead of him, with few guards.",
-  "hint": "Take his guns first. Then wait behind the ravine until his elephants are tired, and ride round to his back.",
+  "story": "<b>Ali Quli Khan Shaibani</b> led the vanguard of the Mughals. Padshah Akbar was fourteen years old. He waited eight miles behind with his guardian Bairam Khan. Against them came Samrat Hemchandra Vikramaditya, whom everybody called Hemu. He came from a simple house and had once sold saltpetre. It was said that he had won twenty-two battles between Punjab and Bengal. Agra had emptied before him, a month before he had taken Delhi, and he had never lost. He had five hundred elephants. Ali Quli Khan had horses, bows, and a ravine. Samrat Hemu’s guns were travelling ahead of him, with few guards.",
+  "hint": "Gather, build and train soldiers first. Take his guns first. Then wait behind the ravine until his elephants are tired, and ride round to his back.",
   "goals": [
    "Take the four guns of Samrat Hemu",
    "Beat back the two wings with the elephants",
    "Ride round to his back and hold there",
-   "Ali Quli Khan must live"
+   "Keep Ali Quli Khan safe"
   ],
   "messages": [
-   "Bairam Khan comes from the north, and beside him rides a boy of thirteen. It is Padshah Akbar. He asks what has happened here.",
+   "Bairam Khan comes from the north, and beside him rides a boy of fourteen. It is Padshah Akbar. He asks what has happened here.",
    "His guns stand south of Panipat, and hardly anybody is with them. Ride past the eastern end of the ravine, before the army is up!",
    "One gun is ours. The gunners have run away.",
    "The second gun!",
@@ -28,8 +28,9 @@
    "His riders close round the elephant Hawai. As long as his wings fight, nobody comes near him.",
    "He comes himself, on his elephant Hawai, and strikes wherever his line is weak. Ride round and take him from behind!",
    "His centre stands at the edge of the ravine and cannot cross it.",
-   "He leads the centre round the ravine. If he gets through here, nothing stands between him and the boy!",
+   "He leads the centre round the ravine. If he gets through here, nothing stands between him and the young Padshah!",
    "He strikes back again and again. His men are shouting that the day is theirs, and it nearly is.",
+   "His men stand close round him. Ride at them!",
    "An arrow out of the crowd strikes Samrat Hemu in the eye. Nobody knows who shot it. He sinks down in his seat, his men no longer see him, and the whole army turns."
   ],
   "won": "The field was quiet. Ali Quli Khan had looked for a man who had never lost, and it was an arrow that found him.",
@@ -41,12 +42,12 @@
   "nr": 2,
   "title": "Ranthambore: The Guns of Ran",
   "when": "Ranthambore, 8 February to 21 March 1569",
-  "story": "<b>Padshah Akbar</b> was twenty-six years old, and had been emperor since he was thirteen. A year before he had taken Chittor, and thousands of country people were killed there by his order. On this rock everybody knew it. Now he stood before Ranthambore, which Rao Surjan Hada of Bundi held. Nobody could climb these walls. But across the deep valley lay the hill of Ran, and from there guns could look into the fort. There was no road up that hill. Make one. And if Rao Surjan wants to talk, remember how many died at Chittor, and make peace this time.",
-  "hint": "Clear the way up the hill, guard the guns, and keep the men back from the edge. Receive his sons when they come.",
+  "story": "<b>Padshah Akbar</b> was twenty-six years old, and had been emperor since he was thirteen. A year before he had taken Chittor, and thousands of country people were killed there by his order. On this rock everybody knew it. Now he stood before Ranthambore, which Rao Surjan Hada of Bundi held. Nobody could climb these walls. But across the deep valley lay the hill of Ran, and from there guns could look into the fort. There was no road up that hill. Make one. And if Rao Surjan wants to talk, let there be peace. Too many died at Chittor.",
+  "hint": "Gather, build and train soldiers first. Clear the way up the hill, guard the guns, and keep the men back from the edge. Receive his sons when they come.",
   "goals": [
    "Bring three guns up the hill of Ran",
    "Receive the sons of Rao Surjan",
-   "Akbar must live"
+   "Keep Padshah Akbar safe"
   ],
   "messages": [
    "The hill of Ran is full of rocks and thorns. Send men to the rings and let them clear the way.",
@@ -71,7 +72,7 @@
    "They have waited in vain, and ride back to their father. The gates of the rock stay shut.",
    "The Padshah gives them robes of honour and sends them home. Their father will come down himself, with his sword at his side."
   ],
-  "won": "Rao Surjan Hada came down the path with his sword at his side. Nobody on the rock was harmed. Padshah Akbar had taken a fort that was never stormed.",
+  "won": "Rao Surjan Hada came down the path with his sword at his side. Nobody who was still in the fort was harmed. Padshah Akbar had taken a fort that was never stormed.",
   "lost": "The hot season had come. The Padshah’s army went home, and the rock stood as it had always stood.",
   "truth": "<b>What happened at Ranthambore:</b> Padshah Akbar lay before the rock from 8 February to 21 March 1569. Covered ways were dug, and guns were brought to the rocks that face the fort. No wall was stormed. Rao Surjan Hada sent his sons Duda and Bhoj, the Padshah received them kindly, and then the Rao came himself and gave up the fort. The singers of Bundi know a long list of conditions which he made: that he would never have to lay down his arms before the emperor, for example. Nobody can prove that list. Rao Surjan was sent home to Bundi with honour. His son Duda later stood on the side of Maharana Pratap, and Bhoj became ruler of Bundi. At Chittor, a year earlier, it had ended in a massacre. The riders from the gorge are our idea."
  },
@@ -81,12 +82,12 @@
   "title": "The Ride to Gujarat",
   "when": "Ahmedabad, 2 September 1573",
   "story": "<b>Padshah Akbar</b> was thirty years old. The winter before he had won Gujarat, and at Sarnal he had nearly lost his life, with only two hundred men around him. He had hardly come home when the news arrived: the Mirzas, distant cousins of his, had risen again, and his foster brother Aziz Koka was shut up in Ahmedabad. An army needed six weeks to get there. The Padshah took his fastest riders and was there in nine days. Now the men had hardly slept, the horses were thin, and the others were many more than his riders. But nobody knew that he was here.",
-  "hint": "Do not wait for the last rider. Strike while they sit in their camps, and blow the trumpets when the riders are among them.",
+  "hint": "Gather, build and train soldiers first. Then do not wait for the last rider. Strike while they sit in their camps, and blow the trumpets when the riders are among them.",
   "goals": [
    "Fall on the camps before anybody knows that the Padshah is here",
    "Blow the trumpets, so that the city opens its gate",
    "Beat the besiegers",
-   "Akbar must live"
+   "Keep Padshah Akbar safe"
   ],
   "messages": [
    "The river is the Sabarmati, and behind it lies Ahmedabad. The others are still far back on the road.",
@@ -107,9 +108,9 @@
    "Ikhtiyar-ul-Mulk leaves the far side of the city and comes with fresh men.",
    "Ikhtiyar-ul-Mulk sees that the gate stays shut. He comes with every man he has!",
    "Muhammad Husain Mirza is wounded, and his horse can go no farther. They bring him before the Padshah.",
-   "Ikhtiyar-ul-Mulk has fallen. His men look round for him.",
+   "Ikhtiyar-ul-Mulk is struck from his horse. His men look round for him.",
    "They turn and ride away to the east. Ahmedabad is free.",
-   "There is little bread left in the city. Aziz Koka cannot hold it much longer.",
+   "There is little bread left in the city. Mirza Aziz Koka cannot hold it much longer.",
    "Trumpets and drums! Now everybody hears who is here, in the camps and in the city.",
    "Trumpets and drums!"
   ],
@@ -120,13 +121,13 @@
  {
   "id": "haldighati_amber",
   "nr": 4,
-  "title": "Haldighati: Man Singh",
+  "title": "Haldighati: Raja Man Singh",
   "when": "Pass of Haldighati, 18 June 1576",
   "story": "<b>Man Singh of Amber</b> was twenty-five years old, a Rajput and a general of Padshah Akbar. Three years before he had sat with Maharana Pratap and asked him to come to court. The Maharana refused. Now he stood in the pass of Haldighati with the best riders of Mewar, and Man Singh had to meet him. There were Rajputs in both armies. Man Singh’s men still had to wade through the Banas. Then the Maharana would come, and his first charge would be terrible. Do not break against it. Give ground, keep the reserve, and wait for the drums.",
-  "hint": "Draw the charge onto the open plain. When it is tired, beat the drums.",
+  "hint": "Gather, build and train soldiers first. Draw the charge onto the open plain. When it is tired, beat the drums.",
   "goals": [
    "Break the riders of Mewar",
-   "Man Singh must live"
+   "Keep Man Singh safe"
   ],
   "messages": [
    "Bring the army over the Banas and gather on the plain of Rakt Talai. There is a ford below Khamnor and one farther east.",
@@ -135,12 +136,13 @@
    "Riders from the pass! They only want to disturb the crossing. Drive them off, but do not follow them.",
    "Beaten off again. Now it is quiet in the pass, and that means he is getting ready.",
    "The scouts turn round and ride for the pass. Let them go!",
-   "They come! Hakim Khan Sur on one side, Ramshah of Gwalior on the other, all at a gallop.",
+   "They come! Hakim Khan Sur on one side, Raja Ramshah of Gwalior on the other, all at a gallop.",
    "The royal umbrella! Now Maharana Pratap himself rides out of the pass.",
    "Their horses are tired now, but the drums will not be believed a second time.",
    "Their horses are wet and slow. Now is the time for the drums!",
    "Our wounded are running for the river. The drums could call them back, but only when the charge is tired.",
    "Mihtar Khan has waited long enough. The rear guard rides forward, but without drums.",
+   "The charge has lost its breath at last. Nobody runs for the river any more.",
    "Their wounded ride back to the pass, bind their wounds and come again. Only the drums can end this.",
    "Arrows from the rocks! The Bhils sit on both sides of the pass. Bring those men back.",
    "Maharana Pratap is wounded, and his men lead him away. A Jhala chief has taken the royal umbrella. He gathers the others before the pass, so that his lord can get away.",
@@ -150,7 +152,7 @@
    "The drums roll, but the charge is still fresh. They laugh at the noise and ride on."
   ],
   "won": "The Maharana was in the hills, alive. Someone asked Man Singh why he had not followed him. Man Singh looked at the pass and gave no answer.",
-  "lost": "The riders of Mewar went through the lines of Amber as far as the Banas. The emperor had to send someone else.",
+  "lost": "The riders of Mewar went through the lines of Amber as far as the Banas. Padshah Akbar had to send someone else.",
   "truth": "<b>What happened on 18 June 1576:</b> the first charge of Mewar broke the front and both wings, and many men of the emperor ran. Madho Singh’s reserve held. Then the rear guard came up under Mihtar Khan with drums, and the rumour ran that Padshah Akbar himself was near. Maharana Pratap was wounded, and got away; Mewar tells that a Jhala chief took his umbrella and died in his place. Man Singh had won the field, but he did not let his men pursue. The Padshah was angry, and for a time Man Singh was not welcome at court. Some say that he spared the Maharana out of respect; nobody knows. Badayuni, who fought on Man Singh’s side, counts about 500 dead, and gives the day as 21 June. He also writes that in the crowd nobody could tell the Rajputs of one army from those of the other."
  },
  {
@@ -159,10 +161,10 @@
   "title": "Gogunda: The Hungry Winner",
   "when": "Gogunda, Mewar, summer 1576",
   "story": "<b>Man Singh of Amber</b> had won the field at Haldighati. Now he sat in the town of Maharana Pratap. It did not feel like winning. His men had closed the streets with carts and beams, because they feared that the Maharana would come by night. The people had gone to the hills and had taken their grain with them. What was left would not last long. Meet the carts on the roads, but do not leave the town empty, and do not follow the Maharana’s men into the hills. They want to be followed.",
-  "hint": "Meet the carts outside the town, keep fourteen men inside, and stay out of the hills.",
+  "hint": "Gather, build and train soldiers first. Meet the carts outside the town, keep fourteen men inside, and stay out of the hills.",
   "goals": [
    "Hold the town until the order comes",
-   "Man Singh must live"
+   "Keep Man Singh safe"
   ],
   "messages": [
    "The store is not even half full. Every sack must come over the hills, and he knows every path there.",
@@ -190,12 +192,12 @@
   "nr": 6,
   "title": "Ahmadnagar: Prince Murad",
   "when": "Ahmadnagar, December 1595 to February 1596",
-  "story": "<b>Prince Murad</b> was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when she offers something, think well before you say no.",
-  "hint": "Dig three tunnels. Then strike at the gap, go back to rest, and strike again, until she offers peace.",
+  "story": "<b>Prince Murad</b> was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when the Sultana offered something, the prince had to think well before he said no.",
+  "hint": "Gather, build and train soldiers first. Dig three tunnels. Then strike at the gap, go back to rest, and strike again, until she offers peace.",
   "goals": [
    "Bring down the wall",
    "Win a good peace",
-   "Prince Murad must live"
+   "Keep Prince Murad safe"
   ],
   "messages": [
    "Four places are marked beyond the ditch. Send men to dig there. Three tunnels must be ready.",
@@ -210,6 +212,11 @@
    "More and more of them come. Go back!",
    "It is quiet in the gap. Now they are carrying stones. When the men have rested, strike again.",
    "It is quiet in the gap.",
+   "Abhang Khan comes out of the night with his riders. He wants to break through to the fort!",
+   "Shah Ali tries it from the other side. Stop him before he reaches the ditch!",
+   "They turn back into the dark. Nobody has got through to the fort.",
+   "The rest turn back into the dark.",
+   "Some of them are through, and the fort cheers.",
    "A woman in armour stands in the gap, a sword in her hand and a veil before her face. The men stop for a moment.",
    "A messenger with a white cloth! Sultana Chand Bibi offers the prince the land of Berar. She keeps Ahmadnagar, and the boy stays king.",
    "The scouts have seen dust in the south. Three kingdoms are coming together, under Suhail Khan.",

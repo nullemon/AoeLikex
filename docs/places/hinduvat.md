@@ -43,7 +43,7 @@ The road up is about 6 tiles wide. The two shoulders above the pass are made lev
 Sharma, in a note on page 125, thinks that the poem has moved the death of Bhimasimha from the time of Jalaluddin (1291) to that of Alauddin; on page 126 he tells it under about 1300. We follow the poem. The poem tells of a victory over a camp; the holding of the pass before it is ours.
 
 ## In the game
-No wall and no town: 24 tents and carts of Ulugh Khan in the plain (12 camps), the village of 6 houses, two camps of the defenders behind the saddle. The village is never a target. That the enemy hides fresh riders in the two side valleys is our use of the ground; the poem only says that Bhimasimha was cut off below.
+No wall and no town: 24 tents and carts of Ulugh Khan in the plain (12 camps), the village of 6 houses, two camps of the defenders behind the saddle. The village is never a target. That the enemy hides fresh riders in the two side valleys is our use of the ground; the poem only says that Bhimasimha was cut off below. Each of the three attacks has two lines. At the end the men before the tents have to be beaten, then the last guard of Ulugh Khan, and only then can he be driven off; the poem tells of the attack on the camp from eight sides, the numbers and the order are ours.
 
 ## Left out
 Roads, reservoirs, park tracks and villages of today.
@@ -65,3 +65,11 @@ No town, no fort. The number of tents and houses is ours.
 
 ## What may be fought over, and what not
 The post, the breastworks, the camp with its fence, tents and baggage may be fought over. The village, its well and its people are not a target. No temple or shrine is known here, and none is shown. The women in the camp are not shown; the text tells what the poem says of them.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 12.9 by 14.9 km at the scale of the field. Cut by `python3 tools/geo/bigland.py hinduvat`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 130, 20; 80 tiles to walk from where the player begins, 137 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round 190, 62; 86 steps on foot from the player's hall, 152 from where he begins.

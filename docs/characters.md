@@ -64,7 +64,7 @@ Sixteen great states, the Mahajanapadas, compete across the Ganges plain. Magadh
 
 | Unit | Role | Look |
 |---|---|---|
-| Villager | Gathers food, wood, stone and iron; builds | Farmer in a short dhoti with a basket or axe |
+| Villager | Gathers food, wood, stone and gold; builds | Farmer in a short dhoti with a basket or axe |
 | Patti (spearman) | Basic infantry | Bare-chested soldier, hide shield, long spear |
 | Swordsman | Close combat | Broad two-handed sword, cotton headband |
 | Longbowman | Ranged | Bamboo bow as tall as the archer, braced against the foot |

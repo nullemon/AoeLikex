@@ -3,8 +3,9 @@
 // pataliputra: edge (village after village from the outside in, seven men left in each, the rest together against Bhaddasala), bare (the same without guards), gate (straight at the army before the gate), idle.
 // hotdish: three (the army in three parts, each from wood to wood while the chariots are elsewhere, a rider for Chanakya), run (three parts, but nobody ever waits in a wood), one (everybody on the middle road), fight, idle.
 import * as file from '../../js/missions/chandragupta.js';
+import { withVillage } from './village_play.mjs';
 export const GOOD = { hotdish: ['three'], pataliputra: ['edge'], seleucus: ['show'] }, BAD = { hotdish: ['run', 'one', 'fight', 'idle'], pataliputra: ['bare', 'gate', 'idle'], seleucus: ['chase', 'foot', 'one', 'over', 'idle'] };
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
 const flee = (g, us, to, slack = 2) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3.5)); if (w.length) g.cmdMove(w, to.x, to.y, false); };
 const mid = (us) => ({ x: us.reduce((s, u) => s + u.x, 0) / us.length, y: us.reduce((s, u) => s + u.y, 0) / us.length });
 let game = null, step = [0, 0, 0];
@@ -12,6 +13,7 @@ export const PLAY = {
   hotdish(g, mode, me) {
     if (mode === 'idle') return; if (game !== g && g.time < 5) step = [0, 0, 0]; game = g; const T = g.task, foes = men(g, 1), swift = foes.filter((u) => u.swift), host = foes.filter((u) => !u.swift), R = file.ROADS;
     if (mode === 'fight') { const w = me.filter((u) => !u.order); if (w.length) g.cmdMove(w, 72, 45, true); return; }
+    if (!T.back) { const C = me.find((u) => u.type === 'chandragupta'); for (const u of me) if (u !== C && (!u.order || u.order.t === 'move')) { const t = foes.filter((f) => f.van).sort((a, b) => far(a, u) - far(b, u))[0]; if (t && far(t, u) < 14) g.cmdAttack([u], t); } return; } // first the vanguard
     const K = g.ents.find((u) => u.type === 'chanakya' && !u.dead), foot = me.filter((u) => u.def.cls !== 'cav'), horse = me.filter((u) => u.def.cls === 'cav'), C = horse.find((u) => u.type === 'chandragupta');
     let rider = null; if (K && T.lag >= 2 && !K.with) { rider = horse.filter((u) => u !== C).sort((a, b) => far(a, K) - far(b, K))[0] || C; if (rider) flee(g, [rider], K, 0.8); }
     for (let k = 0; k < 3; k++) {
@@ -19,17 +21,17 @@ export const PLAY = {
       const line = [...R[k].woods, R[k].end], here = mid(us), last = step[k] ? line[step[k] - 1] : null, next = line[Math.min(3, step[k])];
       if (!last) { flee(g, us, next); if (us.filter((u) => far(u, next) < 6).length > us.length * 0.8) step[k] = 1; continue; }
       const away = (p) => Math.min(99, ...swift.map((u) => far(u, p))), on = T.troop.some((q) => q.on === k), there = us.filter((u) => far(u, last) < 6).length > us.length * 0.75, press = host.some((u) => !u.track && far(u, last) < 7), rested = us.filter((u) => (u.tire || 0) > 14).length < us.length * 0.3, dry = T.out && T.troop.every((q) => q.dry) && T.troop.every((q) => q.till - g.time > 14), clear = mode === 'run' || (rested && dry) || (rested && T.out && !on && away(last) > 30 && away(next) > 30);
-      if (there && (press || clear) && step[k] < 4) { step[k]++; flee(g, us, line[Math.min(3, step[k] - 1)], 1); } else flee(g, us, last, step[k] === 4 ? 1 : 4);
+      if (there && (press || clear) && step[k] < 4) { step[k]++; flee(g, us, line[Math.min(3, step[k] - 1)], 1); } else if (step[k] === 4) { const B = foes.filter((u) => u.bar === k + 1); for (const u of us) { const t = B.sort((a, b) => far(a, u) - far(b, u))[0]; if (t && u !== C && far(t, u) < 11) { if (!u.order || u.order.t === 'move') g.cmdAttack([u], t); } else if (u !== C || !B.length) flee(g, [u], last, 1); else flee(g, [u], line[2], 4); } } else flee(g, us, last, 4);
     }
   },
   pataliputra(g, mode, me) {
     if (mode === 'idle') return; const T = g.task, V = file.VILLAGES, C = me.find((u) => u.type === 'chandragupta'), foes = men(g, 1), march = (us, to, slack = 5) => { const w = us.filter((u) => far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 5))); if (w.length) g.cmdMove(w, to.x, to.y, true); };
     if (T.won) return flee(g, [C], file.PALACE, 2); if (mode === 'gate') return march(me, file.POST, 3);
     const boss = C && (C.weak = C.hp < C.maxHp * (C.weak ? 0.85 : 0.6)); if (boss) flee(g, [C], file.CAMP, 4);
-    const field = me.filter((u) => !u.stay && u !== C), next = V.findIndex((v, k) => !T.v[k].mine), gone = field.length ? mid(field) : C; // on the way, everybody waits for the slow ones
+    const field = me.filter((u) => !u.postAt && u !== C), next = V.findIndex((v, k) => !T.v[k].mine), gone = field.length ? mid(field) : C; // on the way, everybody waits for the slow ones
     if (T.out) { if (C && !boss) flee(g, [C], gone, 5); const B = foes.filter((u) => u.host), p = B.length ? mid(B) : V[3].at; if (far(p, gone) < 24) march(field, p, 3); else march(field, V[3].at, 7); return; }
-    if (mode !== 'bare') V.forEach((v, k) => { if (!T.v[k].mine) { for (const u of me) if (u.stay === k + 1) u.stay = 0; return; } const at = me.filter((u) => u.stay === k + 1 || (!u.stay && far(u, v.at) < 9 && u.type === 'spearman')), want = 10; at.slice(0, want).forEach((u) => { u.stay = k + 1; }); if (at.length < want) field.filter((u) => !u.stay && u !== C && u.def.cls === 'inf').sort((a, b) => far(a, v.at) - far(b, v.at)).filter((u) => far(u, v.at) < 15).slice(0, want - at.length).forEach((u) => { u.stay = k + 1; }); march(me.filter((u) => u.stay === k + 1), v.at, 6); });
-    const go = field.filter((u) => !u.stay), raid = foes.filter((u) => u.raid); if (!go.length) return; const near = raid.length && mode !== 'bare' ? raid.map((u) => u).sort((a, b) => far(a, gone) - far(b, gone))[0] : null, helped = near && far(near, gone) < (next >= 0 && T.v[next].grip > 1 ? 12 : 26) ? near : null;
+    if (mode !== 'bare') V.forEach((v, k) => { if (!T.v[k].mine) { for (const u of me) if (u.postAt === k + 1) u.postAt = 0; return; } const at = me.filter((u) => u.postAt === k + 1 || (!u.postAt && far(u, v.at) < 9 && u.type === 'spearman')), want = 10; at.slice(0, want).forEach((u) => { u.postAt = k + 1; }); if (at.length < want) field.filter((u) => !u.postAt && u !== C && u.def.cls === 'inf').sort((a, b) => far(a, v.at) - far(b, v.at)).filter((u) => far(u, v.at) < 15).slice(0, want - at.length).forEach((u) => { u.postAt = k + 1; }); march(me.filter((u) => u.postAt === k + 1), v.at, 6); });
+    const go = field.filter((u) => !u.postAt), raid = foes.filter((u) => u.raid); if (!go.length) return; const near = raid.length && mode !== 'bare' ? raid.map((u) => u).sort((a, b) => far(a, gone) - far(b, gone))[0] : null, helped = near && far(near, gone) < (next >= 0 && T.v[next].grip > 1 ? 12 : 26) ? near : null;
     if (C && !boss) flee(g, [C], gone, 4); const to = helped || (next < 0 ? V[3].at : V[next].at), slow = go.filter((u) => far(u, gone) > 12).length > go.length * 0.3; march(go, slow && !helped ? gone : to, 4);
   },
   seleucus(g, mode, me) {
@@ -52,3 +54,6 @@ export const PLAY = {
     if (C && mode !== 'foot') go([C], spots.length === 3 ? X[1].near : spots[0], 3);
   },
 };
+PLAY.hotdish = withVillage(PLAY.hotdish, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 14, crew: 1 }); // opens with a village
+PLAY.seleucus = withVillage(PLAY.seleucus, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
+PLAY.pataliputra = withVillage(PLAY.pataliputra, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village

@@ -8,9 +8,10 @@ import * as file from '../../js/missions/pulakeshin.js';
 // threekings (Samudragupta): meet (each king on his road, home to recover in between, the watch stays), field (the army stands on the field and takes each as he comes), wait (everybody inside), late (out only when all three are together),
 // split (a third waits on each road, close to the field; both this and field sometimes win), bare (as meet, but the watch goes along), idle.
 import * as gupta from '../../js/missions/samudragupta.js';
+import { withVillage } from './village_play.mjs';
 export const GOOD = { threekings: ['meet'], uncle: ['feed'], narmada: ['watch'], vatapi: ['hold'] }, BAD = { threekings: ['wait', 'late', 'bare', 'idle'], uncle: ['alone', 'sit', 'rush', 'idle'], narmada: ['chase', 'first', 'river', 'split', 'one', 'idle'], vatapi: ['road', 'sleep', 'town', 'plain', 'idle'] };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
+export const men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
 const nearest = (at, list) => list.reduce((b, e) => (!b || far(e, at) < far(b, at) ? e : b), null);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 6) g.cmdMove([u], to.x, to.y, false); };
@@ -42,7 +43,7 @@ export const PLAY = {
     march(g, rest, l || (f && W[f.pass].pass) || (real && W[real.pass].pass) || plain, l ? 1 : 5);
   },
   vatapi(g, mode, me) {
-    const T = g.task, P = me.find((u) => u.type === 'pulakeshin'), H = file.HILLS, home = file.TOWN, dark = g.time > 352; if (mode === 'idle' || !P) return;
+    const T = g.task, P = me.find((u) => u.type === 'pulakeshin'), H = file.HILLS, home = file.TOWN, dark = g.time > file.DUSK + 2; if (mode === 'idle' || !P) return;
     if (mode === 'plain') { march(g, me, file.CAMP, 3); return; }
     if (mode === 'town') { march(g, me, home, 6); return; }
     if (P.hp < P.maxHp * 0.45) P.weak = 1; else if (P.hp > P.maxHp * 0.75) P.weak = 0;
@@ -50,7 +51,7 @@ export const PLAY = {
     const rest = me.filter((u) => u.hill === 2 && !(u === P && P.weak)), foes = men(g, 1).filter((u) => !u.camp && !u.watch); if (P.weak) flee(g, P, { x: home.x + 4, y: home.y - 5 });
     if (dark && mode !== 'sleep') {
       const all = me.filter((u) => !(u === P && P.weak)); if (mode === 'road') { march(g, all, file.CAMP, 2); return; }
-      if (!T.gather) T.gather = 1; if (T.gather === 1) { for (const u of all) if (far(u, H[1].foot) > 5) flee(g, u, H[1].foot); if (all.filter((u) => far(u, H[1].foot) < 7).length > all.length * 0.8 || g.time > 415) T.gather = 2; return; }
+      if (!T.gather) T.gather = 1; if (T.gather === 1) { for (const u of all) if (far(u, H[1].foot) > 5) flee(g, u, H[1].foot); if (all.filter((u) => far(u, H[1].foot) < 7).length > all.length * 0.8 || g.time > file.DUSK + 65) T.gather = 2; return; }
       const G = men(g, 1).find((u) => u.type === 'paranjothi'); all.forEach((u) => (u === P && all.filter((o) => far(o, file.CAMP) < 9).length < 9 ? march(g, [u], H[1].foot, 4) : far(u, file.CAMP) < 9 && G && u.def.cls !== 'archer' && (!u.order || u.order.id !== G.id) ? g.cmdAttack([u], G) : march(g, [u], file.CAMP, 3))); return;
     }
     for (const k of [0, 1]) march(g, me.filter((u) => u.hill === k), H[k].top, 4);
@@ -71,3 +72,8 @@ export const PLAY = {
     march(g, safe, raid && far(raid, file.TENTS) > 25 && raid.leg ? raid : raid ? V[raid.to] : wait, 4);
   },
 };
+// The Narmada opens with a village: gather, build, train, then the passes as before (tools/tests/village_play.mjs)
+PLAY.narmada = withVillage(PLAY.narmada, { build: ['barracks', 'range', 'stable'], train: { spearman: 3, archer: 2, horseman: 2, swordsman: 1 }, villagers: 12, hold: { x: file.PASSES[1].low.x + 8, y: file.PASSES[1].low.y + 8 } });
+PLAY.threekings = withVillage(PLAY.threekings, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
+PLAY.uncle = withVillage(PLAY.uncle, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village
+PLAY.vatapi = withVillage(PLAY.vatapi, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 2, horseman: 2 }, villagers: 12 }); // opens with a village

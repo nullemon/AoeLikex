@@ -8,7 +8,9 @@ let bad = 0; const ok = (what, yes, more = '') => { if (!yes) bad++; console.log
 let seed = 5; Math.random = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }; // the same every time
 const life = (g) => { const R = { cam: { x: 0, y: 0, zoom: 1 }, vw: 1600, vh: 900, sprites: { open: () => Promise.resolve(null) } }, l = new Life(R, { play() {}, place() {}, muted: true }); l.man = man; for (const k in man) l.raw[k] = true; l.begin(g); return l; };
 const tell = (l, g) => { for (const ev of g.events) { if (ev.x !== undefined && (ev.type === 'hit' || ev.type === 'shoot' || ev.type === 'collapse')) l.noise(ev.x, ev.y, 1); if (ev.type === 'unhitch' || (ev.type === 'death' && ev.drawn)) l.unhitch(ev.x, ev.y, ev.dir); } g.events.length = 0; };
-const steps = (g, x, y) => { let n = 9; for (const e of g.ents) if (e.kind === 'building' && !e.dead && !e.def.walkable) n = Math.min(n, Math.hypot(Math.max(e.tx - x, 0, x - e.tx - (e.def.w || e.def.size)), Math.max(e.ty - y, 0, y - e.ty - (e.def.h || e.def.size)))); return n; };
+// How far from the nearest building. Of the Royal Hall only what is built counts (# in its plan): its court and the open corners of its plot are ground like any other.
+const far = (x, y, X, Y, w, h) => Math.hypot(Math.max(X - x, 0, x - X - w), Math.max(Y - y, 0, y - Y - h)), off = (e, x, y) => e.plan ? Math.min(...e.plan.flatMap((r, j) => [...r].map((c, i) => c === '#' ? far(x, y, e.tx + i, e.ty + j, 1, 1) : 9))) : far(x, y, e.tx, e.ty, e.def.w || e.def.size, e.def.h || e.def.size);
+const steps = (g, x, y) => { let n = 9; for (const e of g.ents) if (e.kind === 'building' && !e.dead && !e.def.walkable) n = Math.min(n, off(e, x, y)); return n; };
 const LIMIT = +(process.argv[2] || 300), sum = { seen: 0, in: 0, on: 0 };
 const watch = (l, g, count, look) => {
   const f = g.ents.filter((u) => u.kind === 'unit' && !u.dead && u.lastHit !== undefined && g.time - u.lastHit < 3); // the men who are being struck now

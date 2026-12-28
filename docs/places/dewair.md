@@ -22,10 +22,21 @@ North is up on the screen. One tile is about 85 m. Nothing is squeezed.
 The long valley between two walls of hills that climbs from the side of Marwar to the edge of Mewar; Dewair on the open upland at its top; Kumbhalgarh to the south-west, whence Pratap comes; the open country in the north-east, whence help comes for the Mughals.
 
 ## Guessed
-That there were just four posts, and where. The sources speak of one main post at Dewair and many smaller ones. The beacons are ours. The last climb out of the valley is made wider than it is.
+That there were just four posts, and where. The sources speak of one main post at Dewair and many smaller ones. The beacons are ours. The last climb out of the valley is made wider than it is. The hill path is ours too: it crosses the ridge east of the start, at its lowest place, where the ground is really too steep. Without it the soldiers from the town walked 200 tiles round the hills and past the last post; now it is 41.
 
 ## Left out, because later
 The memorial of 2012, the highway and the railway.
 
 ## Free
 Trees, houses, towers. Five houses on the far side of the last post are the village of Dewair; we found no plan of it. Nobody attacks them.
+
+## The last post
+When the four posts are taken, five troops come up from the plain one after the other, an elephant with the last, and all five have to be beaten. With each troop from the third on, men of the valley join. The troops, their numbers and the men who join are ours.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 18.2 by 21 km at the scale of the field. Cut by `python3 tools/geo/bigland.py dewair`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 77, 86; 46 tiles to walk from where the player begins, 126 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round 73, -9; 97 steps on foot from the player's hall, 110 from where he begins.

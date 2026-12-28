@@ -49,29 +49,32 @@ def spiked(J, w, h, s):
     tube([(w - .12 + .05 * math.cos(g), -.085, h * .42 + .06 * math.sin(g)) for g in np.linspace(0, PI2, 13)[:-1]], .013, IRON(), J, 6, True)      # a ring to pull it by
 
 
+E5 = .68      # how much higher the way through is than it was: four courses (26 December: all walls and gates a little bigger)
+
+
 def gate5(open_):
-    S = Stone(); T, TW = 1.68, 1.82; X, cy = 1.46, -.10; r = lambda z: .475 + .085 * max(0, 1 - z / .85) ** 1.3 - .012 * z
+    S = Stone(); U = E5; T, TW = 1.68 + U, 1.82 + U; X, cy = 1.46, -.10; r = lambda z: .475 + .085 * max(0, 1 - z / .85) ** 1.3 - .012 * z
     for s in (-1, 1):
         x = s * X; box(.84, .46, TW - .02, (x, .17, TW / 2), mat(PIT, 1)); S.wall(x, .20, .48, .24, 0, TW, STONE, .17, .31, 'ENW')      # square behind the round front
         B.drum(S, x, cy, r, 0, TW, .17, STONE, foot=2, bl=.30)
-        for z, h in ((1.28, .05), (TW - .07, .06)): B.hoop(S, x, cy, z, r(z), h, RIM, o=.028)
-        for a, z in ((-90, .74), (-28, .74), (-60, 1.42)): slit(S, x, cy, r(z + .13), a, z, h=.26 if z < 1 else .18)
+        for z, h in ((1.28 + U, .05), (TW - .07, .06)): B.hoop(S, x, cy, z, r(z), h, RIM, o=.028)
+        for a, z in ((-90, .74 + U / 2), (-28, .74 + U / 2), (-60, 1.42 + U)): slit(S, x, cy, r(z + .13), a, z, h=.26 if z < 1 else .18)
         B.slab(S, x, cy, [(TW, .47), (TW + .03, .52), (TW + .06, .52)], STONE, 12); S.add(x, .24, TW + .03, .98, .46, .06, STONE); B.slab(S, x, cy, [(TW + .04, .46), (TW + .075, .46)], LOW, 12); T3.flat(S, x - .42, x + .42, -.02, .40, TW + .07, LOW, .22)
         for i in range(6): g0, g1 = R(180 + 30 * i), R(210 + 30 * i); merlons(S, (x + .465 * math.cos(g0), cy + .465 * math.sin(g0)), (x + .465 * math.cos(g1), cy + .465 * math.sin(g1)), TW + .06, w=9)
         merlons(S, (x + .465, cy), (x + .465, .44), TW + .06); merlons(S, (x + .465, .42), (x - .465, .42), TW + .06); merlons(S, (x - .465, .44), (x - .465, cy), TW + .06)
     # the arch: a deep plain frame, a second arch set back in it, corbels under the parapet
     front, back = P3('S', 0, -.26), (lambda u, o, v: (-u, .40 + o, v))
-    B.arch(S, front, 0, 0, .70, .56, 1.42, -1.06, 1.06, T, -.14, 0, STONE, None, r=.03); B.arch(S, back, 0, 0, .70, .56, 1.42, -1.06, 1.06, T, -.14, 0, STONE, None)
-    C = B.curve_of(.70, .56, 1.42, 0, n=16); E = [(-.70, 0), (-.70, .28), *C, (.70, .28), (.70, 0)]
+    B.arch(S, front, 0, 0, .70, .56 + U, 1.42 + U, -1.06, 1.06, T, -.14, 0, STONE, None, r=.03); B.arch(S, back, 0, 0, .70, .56 + U, 1.42 + U, -1.06, 1.06, T, -.14, 0, STONE, None)
+    C = B.curve_of(.70, .56 + U, 1.42 + U, 0, n=16); jn = round((.56 + U) / .28); E = [*[(-.70, (.56 + U) * i / jn) for i in range(jn)], *C, *[(.70, (.56 + U) * i / jn) for i in range(jn - 1, -1, -1)]]
     for a, b in zip(E, E[1:]):      # the ring of cut stones round it
         L = math.hypot(b[0] - a[0], b[1] - a[1]); nx, ny = -(b[1] - a[1]) / L, (b[0] - a[0]) / L; g = .003; q = .115; dx, dy = (b[0] - a[0]) / L * g, (b[1] - a[1]) / L * g
         B.prism(S, front, [(a[0] + dx, a[1] + dy), (b[0] - dx, b[1] - dy), (b[0] - dx + nx * q, b[1] - dy + ny * q), (a[0] + dx + nx * q, a[1] + dy + ny * q)], -.05, .030, RIM)
-    for b in (-1, 1): box(.24, .56, 1.30, (b * .85, .07, .65), mat('#2c2a28', 1))
+    for b in (-1, 1): box(.24, .56, 1.30 + U, (b * .85, .07, .65 + U / 2), mat('#2c2a28', 1))
     m = len(C); mesh([(a, y, b + .01) for y in (-.16, .30) for a, b in C], [(i, i + 1, m + i + 1, m + i) for i in range(m - 1)], mat('#2c2a28', 1), smooth=False)
     S.course(0, .07, 1.04, .35, [(0, T), (.05, T + .02), (.05, T + .07), (0, T + .08)], RIM, .32); T3.flat(S, -1.0, 1.0, -.24, .38, T + .09, LOW, .26)
     merlons(S, (-1.0, -.27), (1.0, -.27), T + .09); merlons(S, (1.0, .40), (-1.0, .40), T + .09)
     S.done()
-    for s in (-1, 1): W.leaf(.70, 1.36, spiked, open_, s, .0, .70)
+    for s in (-1, 1): W.leaf(.70, 1.36 + U, spiked, open_, s, .0, .70)
 
 
 THINGS = {}

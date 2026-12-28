@@ -6,7 +6,7 @@ const seeds = process.argv.slice(2).map(Number); let faults = 0;
 const SHOW = process.env.MAP;
 for (const seed of seeds.length ? seeds : [1, 2, 3, 4]) {
   const said = [], check = (ok, what) => { if (!ok) { faults++; said.push('FAULT ' + what); } };
-  const g = new Game({ seed, size: [100, 128, 152][seed % 3], difficulty: 'hard', place: process.env.PLACE || null }), ai = new AI(g, 1); ai.cfg = { ...ai.cfg, firstAttack: 1e9, raid: 0, wonder: 1e9 };
+  const g = new Game({ seed, size: [161, 188, 219][seed % 3], difficulty: 'hard', place: process.env.PLACE || null }), ai = new AI(g, 1); ai.cfg = { ...ai.cfg, firstAttack: 1e9, raid: 0, wonder: 1e9 };
   const s = g.map.starts, N = g.map.size, mine = (f) => g.ents.filter((e) => e.owner === 1 && !e.dead && f(e));
   const seenFrom = (who) => { // all tiles somebody of this side reaches from the hall of side 1 (or from outside, for the enemy)
     const from = who === 1 ? [s[1].x + 3, s[1].y + 3] : [s[0].x + 4, s[0].y + 4], seen = new Uint8Array(N * N), list = [from[1] * N + from[0]]; seen[list[0]] = 1;
@@ -20,7 +20,7 @@ for (const seed of seeds.length ? seeds : [1, 2, 3, 4]) {
     if (++n % 150 === 0) {
       if (!planned && ai.walls.ring) { planned = g.time; const seen = seenFrom(1); before = g.ents.filter((e) => e.kind === 'node' && e.res !== 'wood' && Math.hypot(e.x - s[1].x, e.y - s[1].y) < 26 && near(seen, e)).map((e) => e.id); }
       if (!shut && ai.walls.shut) shut = g.time;
-      if (shut) { const seen = seenFrom(1); for (const v of mine((e) => e.kind === 'unit')) { const ok = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => seen[Math.floor(v.y + b) * N + Math.floor(v.x + a)]); lockedFor.set(v.id, ok ? 0 : (lockedFor.get(v.id) || 0) + 5); most = Math.max(most, lockedFor.get(v.id)); } }
+      if (shut) { const seen = seenFrom(1); for (const v of mine((e) => e.kind === 'unit' && !e.def.boat)) { const ok = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => seen[Math.floor(v.y + b) * N + Math.floor(v.x + a)]); lockedFor.set(v.id, ok ? 0 : (lockedFor.get(v.id) || 0) + 5); most = Math.max(most, lockedFor.get(v.id)); } }
       for (const v of mine((e) => e.type === 'villager')) { people++; if (!v.order) idle++; }
     } } };
   step(2400, () => shut && g.time > shut + 240);

@@ -1,11 +1,12 @@
 // The practice player for the campaign of Peshwa Bajirao. Used by pulakeshin.mjs and durgavati_screens.cjs like durgavati_play.mjs.
 // palkhed: ring (rides before the Nizam, then a troop at each water place), straight (the same, but the shortest way), storm (attacks the camp), river (everybody at one ford), idle.
 // jaitpur: choose (six men to each road, the rest frees the fort and then meets the son), heap (all together from place to place), ringonly (all to the roads, none to the fort), blind (nobody turns against the son), camp (storms the camp), idle.
-// delhi: turn (banner, fall back, sign, away), guns (attacks them beside their cannon), early (gives the sign at once), stand (fights at Malcha without the sign), greedy (after them to the gate), stay (never leaves), idle.
+// delhi: turn (banner, fall back, sign, away), stages (the same, one troop, back in stages: for the slow hand), guns (attacks them beside their cannon), early (gives the sign at once), stand (fights at Malcha without the sign), greedy (after them to the gate), stay (never leaves), idle.
 // bhopal: starve (a troop on each road, the grass, then round the marching square out of reach), storm (at the town), charge (the same as starve, but rides at the square), far (lets the square go), nocarts (all sit together), idle.
 import * as file from '../../js/missions/bajirao.js';
-export const GOOD = { palkhed: ['ring'], jaitpur: ['choose'], delhi: ['turn'], bhopal: ['starve'] }, BAD = { palkhed: ['storm', 'river', 'idle'], jaitpur: ['heap', 'ringonly', 'blind', 'camp', 'idle'], delhi: ['guns', 'early', 'stand', 'greedy', 'stay', 'idle'], bhopal: ['storm', 'charge', 'far', 'nocarts', 'idle'] };
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
+import { withVillage } from './village_play.mjs';
+export const GOOD = { palkhed: ['ring'], jaitpur: ['choose'], delhi: ['turn'], bhopal: ['starve'] }, SLOW = { delhi: 'stages' }, BAD = { palkhed: ['storm', 'river', 'idle'], jaitpur: ['heap', 'ringonly', 'blind', 'camp', 'idle'], delhi: ['guns', 'early', 'stand', 'greedy', 'stay', 'idle'], bhopal: ['storm', 'charge', 'far', 'nocarts', 'idle'] };
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 4))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to) => { if (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3) g.cmdMove([u], to.x, to.y, false); };
 export const PLAY = {
@@ -43,6 +44,18 @@ export const PLAY = {
   delhi(g, mode, me) {
     const T = g.task, P = me.find((u) => u.type === 'bajirao'), O = file.SHOW[0].x - 29, at = (x, y) => ({ x: x + O, y: y + O }), foes = men(g, 1), force = foes.filter((u) => u.city); if (mode === 'idle' || !P) return;
     const main = me.filter((u) => u.id % 1 === 0 && (u.home ??= far(u, file.WINGS[0]) < 9 ? 1 : far(u, file.WINGS[1]) < 9 ? 2 : 0) === 0 && u !== P), wings = me.filter((u) => u.home), ride = (to) => { flee(g, P, to); for (const u of main) flee(g, u, { x: to.x + 2 + (u.id % 4), y: to.y + 2 + (u.id % 3) }); };
+    if (mode === 'stages') { // for a slow hand: the troop of the Peshwa always goes as one, back in stages, each time they come near; the two wings wait where they are
+      const all = [P, ...main], go = (us, to) => { for (const u of us) { const o = u.order; if (far(u, to) > 5 && !(o && o.t !== 'attack' && o.x !== undefined && Math.hypot(o.x - to.x, o.y - to.y) < 5)) g.cmdMove([u], to.x, to.y, false); } };
+      if (T.phase === 'show') { const k = [2, 1, 0].find((q) => !T.shown[q]); if (k === undefined) return; T.robot ||= 0; const way = [[at(35, 88), file.SHOW[2]], [at(35, 88), file.SHOW[1]], [file.SHOW[0]]][2 - k]; if (T.robotK !== k) { T.robotK = k; T.robot = 0; } if (T.robot < way.length - 1 && far(P, way[T.robot]) < 6) T.robot++; go(all, way[T.robot]); return; }
+      if (T.phase === 'rest') { T.robot = 0; go(all, at(50, 86)); go(wings.filter((u) => u.home === 1), file.WINGS[0]); go(wings.filter((u) => u.home === 2), file.WINGS[1]); return; }
+      if (T.phase === 'come' || T.phase === 'chase') {
+        const back = [at(38, 76), at(46, 83), at(54, 90), at(62, 97)]; if (T.robotW !== T.wave) { T.robotW = T.wave; T.robot = 0; } const near = Math.min(99, ...force.map((u) => far(u, P)));
+        if (T.ripe && force.filter((u) => far(u, at(28, 76)) > 18).length > force.length * 0.6) { file.delhi.act(g, 'sign'); return; }
+        if (T.robot < 3 && near < 12 && far(P, back[T.robot]) < 6) T.robot++; else if (T.robot > 0 && near > 17 && far(P, back[T.robot]) < 6) T.robot--; /* they have lost interest: nearer again */ go(all, back[T.robot]); return;
+      }
+      if (T.phase === 'turn') { const c = force.length ? { x: force.reduce((s, u) => s + u.x, 0) / force.length, y: force.reduce((s, u) => s + u.y, 0) / force.length } : at(50, 86); march(g, me.filter((u) => u !== P), c, 3); if (force.some((u) => far(u, P) < 7)) flee(g, P, at(66, 98)); return; }
+      const bar = foes.filter((u) => u.army === 3), out = at(88, 105); if (bar.length > 3) { march(g, me.filter((u) => u !== P), at(74, 95), 4); go([P], at(62, 92)); return; } go(me, out); return;
+    }
     if (T.phase === 'show') { const k = [2, 1, 0].find((k) => !T.shown[k]); if (k === undefined) return; const by = P.x < at(24, 0).x && k !== 2 && P.y > at(0, 70).y ? at(35, 88) : k === 2 && P.x > at(34, 0).x ? at(35, 88) : null; const far_ = by && far(P, by) > 5 ? by : file.SHOW[k]; if (by && far(P, by) <= 5) P.bent = 1; ride(P.bent && k !== 2 ? file.SHOW[k] : P.x < at(34, 0).x && k === 2 ? file.SHOW[k] : far_); return; }
     if (T.phase === 'rest') { march(g, me.filter((u) => u !== P), at(50, 86), 6); flee(g, P, at(50, 90)); return; }
     if (T.phase === 'come') { if (mode === 'guns') { march(g, me, at(26, 69), 3); return; } if (T.wave === 2) for (const u of wings) flee(g, u, at(64 + (u.id % 5), 88 + (u.id % 4))); ride(T.wave === 2 ? at(38, 76) : at(40, 76)); return; }
@@ -79,3 +92,7 @@ export const PLAY = {
     flee(g, P, { x: C.x + 21, y: C.y - 8 });
   },
 };
+PLAY.palkhed = withVillage(PLAY.palkhed, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
+PLAY.bhopal = withVillage(PLAY.bhopal, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
+PLAY.jaitpur = withVillage(PLAY.jaitpur, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village
+PLAY.delhi = withVillage(PLAY.delhi, { build: ['stable', 'stable'], train: { marathahorse: 1 }, villagers: 12, share: { food: 0.8, wood: 0.2, iron: 0, stone: 0 } }); // opens with a village

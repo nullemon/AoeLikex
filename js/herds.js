@@ -5,16 +5,17 @@
 // Sheep: follow whoever finds them and graze by his Royal Hall until somebody uses them there.
 import { mulberry32, T_WATER, T_FORD } from './map.js';
 
-// amount: food. pace: tiles a second at a walk and on the run. shy: how near people may come. sheet: the picture (tools/blender/life.py)
-const deer = { family: 'deer', amount: 140, hp: 10, pace: 0.55, flee: 4.1, shy: 3.3, roam: 2.6, radius: 0.34, rate: 1.4, desc: 'Shy: it runs from people. Villagers hunt it with the bow and carry the food home.' };
-const sheep = { family: 'sheep', amount: 100, hp: 5, pace: 0.45, flee: 2.6, shy: 0, roam: 1.5, radius: 0.28, rate: 0.95, desc: 'Follows whoever finds it to his Royal Hall, where villagers can use it for food.' };
+// amount: food. pace, flee: tiles a second at a walk and on the run; it gathers speed and slows down again, never from one moment to the next (EASE, tiles a second in a second). shy: how near people may come. sheet: the picture (tools/blender/life.py)
+const deer = { family: 'deer', amount: 140, hp: 10, pace: 0.55, flee: 2.9, shy: 3.3, roam: 2.6, radius: 0.34, rate: 1.4, desc: 'Shy: it runs from people. Villagers hunt it with the bow and carry the food home.' };
+const sheep = { family: 'sheep', amount: 100, hp: 5, pace: 0.45, flee: 1.95, shy: 0, roam: 1.5, radius: 0.28, rate: 0.95, desc: 'Follows whoever finds it to his Royal Hall, where villagers can use it for food.' };
 export const BEASTS = {
   chital: { ...deer, name: 'Chital Stag', sheet: 'chital' },
   hind: { ...deer, name: 'Chital Hind', sheet: 'hind' },
   sheep_a: { ...sheep, name: 'Sheep', sheet: 'sheep_a' },
-  sheep_b: { ...sheep, name: 'Ram', sheet: 'sheep_b' },
+  sheep_b: { ...sheep, name: 'Horned Sheep', sheet: 'sheep_b' },
 };
 const BOW = { projectile: 'arrow', atk: 5 }, SHOT = 4.4, EVERY = 2.1; // the villager's hunting bow: how far, and how many seconds between two arrows
+const EASE = 3.4, AMBLE = 1.15; // below AMBLE it walks, above it runs
 const FRESH = 8, SPOIL = 0.3; // a body keeps for this long, then loses so much food a second
 const FIND = 3.4, HOME = 7.5; // how near one must come to find a sheep; how near its hall it is content to stay
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -25,6 +26,7 @@ export class Herds {
   // ------------------------------------------------------------ where they live
   // The same for both sides: every animal has its twin at the mirrored place, as the trees and quarries have.
   settle() {
+    if (this.g.map.land.graze) { this.g.map.land.graze(this.g); return; } // an own map says itself where they live
     const g = this.g, map = g.map, N = map.size, rnd = mulberry32(g.seed * 31 + 17), [a, b] = map.starts, twin = (x, y) => [N - x, N - y];
     const open = (x, y) => { const i = Math.floor(x), j = Math.floor(y); for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (!this.free(i + u, j + v)) return false; return true; };
     const way = (s, x, y) => { map.findPath(s.x + 4.5, s.y + 4.5, { x, y }, -1); return map.reached; }, taken = [];
@@ -46,6 +48,12 @@ export class Herds {
     place(['sheep_a', 'sheep_b'], 18, 25);
     place(['chital', 'hind', 'hind', 'hind'], 14, 18);
     place(['chital', 'hind', 'hind', 'hind'], 24, 32);
+    // a third and a fourth kingdom: the same animals just as far from their halls
+    for (const s of map.starts.slice(2, g.sides)) for (const [types, from, to] of [[['sheep_a', 'sheep_a'], 5.5, 7], [['sheep_b', 'sheep_a'], 9.5, 12], [['sheep_a', 'sheep_b'], 18, 25], [['chital', 'hind', 'hind', 'hind'], 14, 18]]) for (let t = 0; t < 400; t++) {
+      const w = rnd() * Math.PI * 2, d = from + rnd() * (to - from), x = s.x + 0.5 + Math.cos(w) * d, y = s.y + 0.5 + Math.sin(w) * d;
+      if (!open(x, y) || map.starts.some((o) => o !== s && Math.hypot(x - o.x, y - o.y) < d + 8) || taken.some((q) => Math.hypot(q[0] - x, q[1] - y) < 5) || !way(s, x, y)) continue;
+      taken.push([x, y]); const herd = g.nextId; types.forEach((type, n) => { const v = rnd() * 6.283, r = n ? 0.7 + rnd() * 0.8 : 0, px = x + Math.cos(v) * r, py = y + Math.sin(v) * r; this.add(type, ...(this.free(Math.floor(px), Math.floor(py)) ? [px, py] : [x, y]), herd, x, y); }); break;
+    }
   }
   free(i, j) { const m = this.g.map, k = j * m.size + i; return m.inside(i, j) && !m.block[k] && !m.occ[k] && m.terrain[k] !== T_WATER && m.terrain[k] !== T_FORD; }
   // Not on the foot of a building: its plinth and steps reach to the edge of its tiles, and an animal is as long as half a tile.
@@ -72,7 +80,7 @@ export class Herds {
   fair(e) { return !!e && e.kind === 'beast' && !!BEASTS[e.type] && e.def === BEASTS[e.type] && !e.dead && e.amount > 0 && this.g.byId.get(e.id) === e; }
   hall(owner, x, y) {
     let best = null, bd = 1e9;
-    for (const b of this.g.ents) if (b.kind === 'building' && b.type === 'town' && b.owner === owner && b.built && !b.dead) { const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = b; } }
+    for (const b of this.g.active) if (b.kind === 'building' && b.type === 'town' && b.owner === owner && b.built && !b.dead) { const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = b; } }
     return best;
   }
 
@@ -88,13 +96,17 @@ export class Herds {
   rest(e) {
     const r = this.luck(e), v = this.luck(e) * Math.PI * 2, d = this.luck(e) * e.def.roam;
     e.path = null; e.fast = false; e.t = 0; e.an = r < 0.6 ? 'graze' : 'stand'; e.left = r < 0.6 ? 5 + d * 3 : 2 + d;
-    if (r > 0.8 && !(e.calm > this.g.time)) { const x = e.hx + Math.cos(v) * d, y = e.hy + Math.sin(v) * d; if (Math.hypot(x - e.x, y - e.y) > 0.5 && this.roomy(x, y) && this.straight(e, x, y)) this.go(e, [{ x, y }], false); }
+    if (r > 0.8 && !(e.calm > this.g.time) && this.g.time > (e.stay ??= 20 + (e.id * 37) % 160)) { e.stay = this.g.time + 90 + (e.id * 53 + e.turns * 17) % 120; /* a few steps every two to three minutes */ const x = e.hx + Math.cos(v) * d, y = e.hy + Math.sin(v) * d; if (Math.hypot(x - e.x, y - e.y) > 0.5 && this.roomy(x, y) && this.straight(e, x, y)) this.go(e, [{ x, y }], false); }
     else if (r > 0.72) e.dir = (e.dir + (r > 0.76 ? 1 : 7)) % 8;
   }
-  go(e, path, fast) { if (!path.length) return; e.path = path; e.pathI = 0; e.fast = fast; e.an = fast ? 'run' : 'walk'; e.t = 0; }
+  go(e, path, fast, beside = 0) { if (!path.length) return; if (!e.path) e.v = 0; e.path = path; e.pathI = 0; e.fast = fast; e.beside = beside; if (!fast || e.an !== 'run') e.an = 'walk'; e.t = 0; }
   straight(e, x, y) { return this.free(Math.floor(x), Math.floor(y)) && this.g.map.lineClear(e.x, e.y, x, y, e.of); }
   move(e, dt) {
-    let rem = (e.fast ? e.def.flee : e.def.pace) * dt;
+    let left = 0; for (let i = e.pathI, x = e.x, y = e.y; i < e.path.length && left < 2; i++) { const w = e.path[i]; left += Math.hypot(w.x - x, w.y - y); x = w.x; y = w.y; }
+    const most = e.fast ? Math.min(e.def.flee, e.beside || 9) : e.def.pace, v = Math.min(most, Math.sqrt(2 * EASE * left) + 0.25), was = Math.min(e.v || 0, e.def.flee);
+    e.v = v > was ? Math.min(v, Math.max(was, 0.3) + EASE * dt) : Math.max(v, was - EASE * 1.6 * dt);
+    if (e.fast) e.an = e.v > (e.an === 'run' ? AMBLE - 0.2 : AMBLE) ? 'run' : 'walk';
+    let rem = e.v * dt;
     while (rem > 0 && e.path) {
       const w = e.path[e.pathI], dx = w.x - e.x, dy = w.y - e.y, d = Math.hypot(dx, dy), on = Math.min(d, rem);
       if (d > 1e-6) {
@@ -105,7 +117,7 @@ export class Herds {
       if (d <= on + 1e-6 && ++e.pathI >= e.path.length) { this.stop(e); return; }
     }
   }
-  stop(e) { e.path = null; e.fast = false; e.an = 'stand'; e.t = 0; e.left = 0.6 + this.luck(e) * 2; }
+  stop(e) { e.path = null; e.fast = false; e.v = e.beside = 0; e.an = 'stand'; e.t = 0; e.left = 0.6 + this.luck(e) * 2; }
   // Something was built on the spot: it walks off.
   clear(e) {
     if (this.g.map.passableAt(e.x, e.y, e.of)) return;
@@ -130,7 +142,7 @@ export class Herds {
     }
     if (best) this.go(e, [best], true);
     e.calm = this.g.time + 9 + this.luck(e) * 4;
-    if (!alone) for (const o of this.g.ents) if (o.kind === 'beast' && o !== e && o.herd === e.herd && !o.body && !o.dead && !o.fast && far(o, e) < 7) this.scare(o, x, y, true);
+    if (!alone) for (const o of this.g.active) if (o.kind === 'beast' && o !== e && o.herd === e.herd && !o.body && !o.dead && !o.fast && far(o, e) < 7) this.scare(o, x, y, true);
   }
 
   // Sheep: whose they are, and where they go.
@@ -146,9 +158,9 @@ export class Herds {
     const hall = this.hall(e.of, e.x, e.y), u = g.byId.get(e.lead);
     if (hall && far(hall, e) < HOME) { if (e.lead) { e.lead = 0; this.pen(e, hall); } return; }
     if (u && !u.dead && u.order && u.anim === 'walk' && far(u, e) < 11) { // after its finder, a little to one side
-      if (far(u, e) < 1.6) { if (e.path) this.stop(e); return; }
+      const off = far(u, e), v = Math.min(e.def.flee, Math.max(0.7, (off - 0.7) * 1.5)); if (off < 1.05) { if (e.path) this.stop(e); return; } // the nearer, the slower: it keeps beside him and does not run and stop by turns
       const w = e.id * 2.4, x = u.x + Math.cos(w) * 0.8, y = u.y + Math.sin(w) * 0.8;
-      if (this.straight(e, x, y)) this.go(e, [{ x, y }], true); else if (!e.path || e.t > 1.2) this.go(e, g.map.findPath(e.x, e.y, { x: u.x, y: u.y }, e.of), true);
+      if (this.straight(e, x, y)) this.go(e, [{ x, y }], true, v); else if (!e.path || e.t > 1.2) this.go(e, g.map.findPath(e.x, e.y, { x: u.x, y: u.y }, e.of), true, v);
     } else if (hall && !e.path && g.time > e.calm) { // nobody leads it: it goes to the hall by itself
       e.lead = 0; this.go(e, g.map.findPath(e.x, e.y, g.rect(hall), e.of), true);
       if (!g.map.reached) { e.path = null; e.an = 'stand'; e.calm = g.time + 6; }
@@ -222,7 +234,7 @@ export class Herds {
   fell(e, src) {
     e.body = true; e.path = null; e.an = 'dead'; e.t = 0; e.hp = 0; this.clear(e);
     this.g.events.push({ type: 'fell', x: e.x, y: e.y, family: e.def.family });
-    if (src) for (const o of this.g.ents) if (o.kind === 'beast' && o.herd === e.herd && !o.body && !o.dead && far(o, e) < 9) { this.scare(o, src.x, src.y); break; }
+    if (src) for (const o of this.g.active) if (o.kind === 'beast' && o.herd === e.herd && !o.body && !o.dead && far(o, e) < 9) { this.scare(o, src.x, src.y); break; }
   }
   // What comes after: another body, another of the same herd, and when there is none any food close by.
   next(u, o) {
@@ -234,7 +246,7 @@ export class Herds {
   near(u, family, reach, x = u.x, y = u.y, test = null) {
     let best = null, bd = 1e9;
     for (const e of this.g.ents) {
-      if (e.kind !== 'beast' || e.dead || e.amount <= 0 || e.def.family !== family || (family === 'sheep' && e.of === 1 - u.owner) || Math.hypot(e.x - x, e.y - y) > reach || (test && !test(e))) continue;
+      if (e.kind !== 'beast' || e.dead || e.amount <= 0 || e.def.family !== family || (family === 'sheep' && e.of >= 0 && e.of !== u.owner) || Math.hypot(e.x - x, e.y - y) > reach || (test && !test(e))) continue;
       const d = far(u, e) - (e.body ? 40 : 0);
       if (d < bd) { bd = d; best = e; }
     }
@@ -246,11 +258,11 @@ export class Herds {
     const busy = (e) => vills.reduce((n, w) => { const o = w !== v && w.order && (w.order.t === 'gather' ? w.order : w.order.then); return n + (o && o.id === e.id ? 1 : 0); }, 0);
     const fresh = this.near(v, 'sheep', 12, town.x, town.y, (e) => e.body && busy(e) < 3) || this.near(v, 'deer', 24, town.x, town.y, (e) => e.body && e.amount > 25 && busy(e) < 3);
     if (fresh) return fresh;
-    const stores = g.ents.filter((b) => b.kind === 'building' && b.owner === v.owner && b.built && b.def.dropsite && !b.dead); // a long way with every basket is not worth it
+    const stores = g.active.filter((b) => b.kind === 'building' && b.owner === v.owner && b.built && b.def.dropsite && !b.dead); // a long way with every basket is not worth it
     let cut = 0; for (const w of vills) if (w.order && w.order.beast) cut++;
     if (cut >= 5) return null;
     return this.near(v, 'sheep', 14, town.x, town.y, (e) => !e.body && busy(e) < 2)
       || (g.time < 700 && vills.length >= 7 && !this.danger(v.owner) ? this.near(v, 'deer', 21, town.x, town.y, (e) => !e.body && busy(e) < 2 && stores.some((b) => far(b, e) < 12)) : null);
   }
-  danger(owner) { const g = this.g; return g.ents.some((e) => e.owner === owner && e.type === 'villager' && e.lastHit && g.time - e.lastHit < 25); }
+  danger(owner) { const g = this.g; return g.active.some((e) => e.owner === owner && e.type === 'villager' && e.lastHit && g.time - e.lastHit < 25); }
 }

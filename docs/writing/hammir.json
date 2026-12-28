@@ -4,19 +4,19 @@
   "nr": 1,
   "title": "The First Siege",
   "when": "Ranthambore, spring 1291",
-  "story": "<b>Hammir Dev Chauhan</b> was king of Ranthambore. His fort stood on a rock, and tigers lived in the hills around it. Jalaluddin, the Sultan of Delhi, had beaten the king’s general Gurdan Saini in the open and taken the town of Jhain. Now he wanted the rock too, and he had ordered machines that throw great stones. The path was steep, and the machines were heavy. From the wall you can only wait for them. Outside the gate you can burn them. The Sultan is an old man, and he counts his dead.",
-  "hint": "Ride out and burn the three stone throwers while they are still on the steep path.",
+  "story": "<b>Hammir Dev Chauhan</b> was king of Ranthambore. His fort stood on a rock, and tigers lived in the hills around it. Jalaluddin, the Sultan of Delhi, had beaten the king’s general Gurdan Saini in the open and taken the town of Jhain. Now he wanted the rock too, and he had ordered machines that throw great stones. The path was steep, and the machines were heavy. From the wall his men could only wait for them. Outside the gate they could burn them. The Sultan was an old man, and he counted his dead.",
+  "hint": "Gather, build and train soldiers first. Ride out and burn the three stone throwers while they are still on the steep path.",
   "goals": [
    "Burn three stone throwers",
    "Keep the hall of Ranthambore standing"
   ],
   "messages": [
    "The first stone thrower is on the path. It climbs very slowly.",
-   "Now, while they push! Open the gate and take torches.",
+   "Now, while they push! Send men out to the machine. Only men you send carry torches.",
    "Back inside, quickly! Their horsemen are coming up behind.",
    "One machine burns. The whole valley can see it.",
    "The second one has found a place to stand. Stones on the gate!",
-   "In the camp below, the old Sultan asks how many men he has lost.",
+   "In the camp below, old Sultan Jalaluddin Khalji asks how many men he has lost.",
    "The last machine is moving. Do not let it reach the bend."
   ],
   "won": "Three fires burned on the path, and the camp below was being packed. The old Sultan would not pay for the rock with more lives.",
@@ -41,24 +41,28 @@
   "nr": 2,
   "title": "The Guests",
   "when": "The pass of Hinduvat, about 1300",
-  "story": "<b>Hammir Dev Chauhan</b> had taken in two guests. Muhammad Shah and his brother had come to him with their men. They were Mongol soldiers from far away, and they had risen against the generals of Delhi. Ulugh Khan, the Sultan’s brother, asked him as a friendly king to kill them. His ministers thought that the kingdom was worth more than a few strangers. The king said that they were his guests. So now there was war. Hold the pass of Hinduvat with them. The king’s general Bhimasimha left the height to fight below, and he is dead.",
-  "hint": "Stay on the height when the enemy runs away, and go down only when his army is worn out.",
+  "story": "<b>Hammir Dev Chauhan</b> had taken in two guests. Muhammad Shah and his brother had come to him with their men. They were Mongol soldiers from far away, and they had risen against the generals of Delhi. Ulugh Khan, the Sultan’s brother, asked him as a friendly king to kill them. His ministers thought that the kingdom was worth more than a few strangers. The king said that they were his guests. So now there was war. Hold the pass of Hinduvat with them. The king’s general Bhimasimha had left the height to fight below, and he was dead.",
+  "hint": "Gather, build and train soldiers first. Stay on the height when the enemy runs away, and go down only when his army is worn out.",
   "goals": [
    "Hold the pass, then drive Ulugh Khan away",
-   "Keep Muhammad Shah alive",
-   "Keep the king’s brother Virama alive"
+   "Keep Muhammad Shah safe",
+   "Keep Prince Virama, the king’s brother, safe"
   ],
   "messages": [
    "They are coming up the road. Stay where you are. The height is our wall.",
    "Muhammad Shah knows these soldiers. He used to ride with them.",
-   "They run! Bhimasimha saw the same thing. Do not follow.",
+   "They run! General Bhimasimha saw the same thing. Do not follow.",
    "They have come back, as Muhammad Shah said they would.",
    "Their horses are tired, and their camp is badly guarded.",
    "Now! Down from all sides at once.",
-   "Ulugh Khan is leaving. His tents are still standing."
+   "Ulugh Khan is leaving. His tents are still standing.",
+   "A second line is coming up behind them. Some of them take the path over the southern shoulder.",
+   "And here is their second line. Hold the height!",
+   "The second line, the last men they can send up. Hold the height!",
+   "Ulugh Khan calls his last guard round his tent. Fall on them from all sides!"
   ],
   "won": "The pass was held, and Ulugh Khan rode back to Delhi without his baggage. The guests had fought bravely at the king’s side.",
-  "lost": "The height was left, or a friend was lost. The road to Ranthambore lay open.",
+  "lost": "The day at Hinduvat was lost, and the road to Ranthambore lay open.",
   "truth": "<b>What happened about 1300:</b> Hammir Dev Chauhan’s generals and the Mongols won. According to a poem in his honour, written about a century later, they fell on Ulugh Khan’s camp from eight sides and took much of his gear. Barani, the historian of Delhi, does not tell of this defeat, and nobody knows today where the pass was. The poem also tells, with pride, that captured women were treated without respect. The king was hard on his own people too: he had a minister blinded, then took him back and let him press the farmers with taxes. Were the guests, men of another faith whom he protected, the reason for the war? The poem says so. Others say that Delhi wanted the fort anyway.",
   "sources": [
    "https://en.wikipedia.org/wiki/Hammiradeva",
@@ -83,8 +87,8 @@
   "nr": 3,
   "title": "The Stone",
   "when": "Ranthambore, winter or spring, 1300 to 1301",
-  "story": "<b>Hammir Dev Chauhan</b> did not give up his guests. Two armies lay before his walls, one under Ulugh Khan and one under Nusrat Khan. Their messenger offered him peace if he paid with gold, elephants and his daughter, or gave up his guests. The messenger wanted gold, and the king answered that he would get only his sword. Now look down. Nusrat Khan rides along the gorge to see how the work goes on. He is not a man who sends others, and he comes too close. The stone throwers need a long time to load. Aim well.",
-  "hint": "Watch the path of Nusrat Khan, aim at the place where he will be, and ride out as soon as he falls.",
+  "story": "<b>Hammir Dev Chauhan</b> did not give up his guests. Two armies lay before his walls, one under Ulugh Khan and one under Nusrat Khan. Their messenger offered him peace if he paid with gold, elephants and his daughter, or gave up his guests. The king answered that the Sultan would get only his sword. Nusrat Khan rode along the gorge to see how the work went on. He was not a man who sent others, and he came too close. Now look down. The stone throwers need a long time to load. Aim well.",
+  "hint": "Gather, build and train soldiers first. Watch the path of Nusrat Khan, aim at the place where he will be, and ride out as soon as he falls.",
   "goals": [
    "Hit Nusrat Khan with a stone",
    "Then drive Ulugh Khan’s army away",
@@ -96,10 +100,13 @@
    "Aim where he will be, not where he is.",
    "They are building a mound against the wall. Do not forget it.",
    "He is hit! They carry him to his tent.",
-   "No drums in the camp today. They are mourning.",
-   "Open the gates! Ulugh Khan is falling back towards Jhain."
+   "No drums in the camp today. Their general lies badly wounded.",
+   "Ulugh Khan is falling back towards Jhain.",
+   "The king’s lords stand ready with all their men. Now everybody rides out, and down to the camp of Ulugh Khan.",
+   "Ulugh Khan’s riders have found their horses. Stand together!",
+   "Ulugh Khan gives up his camp. On the road to Jhain he gathers his men and those of Nusrat Khan once more. After him!"
   ],
-  "won": "Nusrat Khan was dead, and Ulugh Khan had gone back to Jhain. For a while the valley below the rock was empty.",
+  "won": "Nusrat Khan lay badly wounded, and Ulugh Khan had gone back to Jhain. For a while the valley below the rock was empty.",
   "lost": "The hall had fallen while the stones were still in the air. Two armies were too many for one wall.",
   "truth": "<b>What happened at Ranthambore:</b> Nusrat Khan came near the fort to direct the building of a mound, says Barani. A stone struck him, and he died two or three days later. That he rode the same round every day is our invention. According to later writers, Hammir Dev Chauhan then came out and drove Ulugh Khan back to Jhain. One of them gives him 200,000 men, which cannot be true. Amir Khusrau, the Sultan’s poet, speaks of about 10,000 horsemen. The success did not save the king, for now Alauddin came himself. A nephew tried to murder him on the way, and later a rebel seized Delhi behind his back. He still stayed.",
   "sources": [
@@ -122,11 +129,11 @@
   "title": "The Last Gate",
   "when": "Ranthambore, July 1301",
   "story": "<b>Hammir Dev Chauhan</b> still held the rock. The Sultan himself had come. His tents stood on the hill of Ran, and only a gorge lay between him and the wall. His men were filling it with bags of sand, one upon another. The king’s men had burnt the ramp, and the Sultan’s men had begun again. Inside, little grain was left. Two of the king’s generals talked too kindly of the Sultan’s camp. The king had offered to bring his guests to a safe place. Muhammad Shah refused. He ate what the king ate. Hold until the great rains come.",
-  "hint": "Destroy the ramp when it nears the wall, save grain, and do not give the best men to generals you doubt.",
+  "hint": "Gather, build and train soldiers first. Destroy the ramp when it nears the wall, save grain, and do not give the best men to generals you doubt.",
   "goals": [
    "Destroy the ramp three times",
    "Hold until the great rains",
-   "Keep Hammir Dev Chauhan alive"
+   "Keep Hammir Dev Chauhan safe"
   ],
   "messages": [
    "The ramp has reached the rocks below the western tower.",
@@ -138,8 +145,8 @@
    "Clouds in the south. Hold the ramp once more!",
    "Rain! The sandbags slide, and the lower camp stands in water."
   ],
-  "won": "The great rains had come, and the ramp slid back into the gorge. The guests were safe, and the gate was held.",
-  "lost": "Hammir Dev Chauhan had fallen on the ramp, and his guests stood beside him to the end. Ranthambore belonged to the Sultan.",
+  "won": "The great rains had come, and the ramp slid back into the gorge. The gate had been held until the rains.",
+  "lost": "Hammir Dev Chauhan was wounded on the ramp and carried inside, and his guests stood beside him to the end. Ranthambore belonged to the Sultan.",
   "truth": "<b>What happened in July 1301:</b> Ranthambore fell. Two generals had gone over to Alauddin, and by his own poet’s words one grain of rice cost two grains of gold. The women of the fort chose to die in the fire, the jauhar, rather than be captured. Hammir Dev Chauhan led his last few men out and died; so did his brother Virama. It is told that Alauddin found Muhammad Shah wounded and asked what he would do if he were healed. Kill you, he said, and make the king’s son king. He was put to death, but buried with honour. The generals who had changed sides were reportedly put to death as well. The rains came, but the Sultan stayed.",
   "sources": [
    "https://en.wikipedia.org/wiki/Hammiradeva",

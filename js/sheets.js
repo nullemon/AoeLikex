@@ -1,7 +1,7 @@
 // Sprite sheets kept small. Our sheets have at most 256 colours, but a browser unpacks a picture to four bytes for every point: all of them
 // together would fill more than a gigabyte. Here a sheet stays as it is in its file, one byte a point and a list of its colours. Only the
 // single frames that are being shown become pictures (js/sprites.js), and dyeing one means dyeing its list of colours.
-import { fresh, freshImage } from './fresh.js';
+import { freshBytes, freshImage } from './fresh.js';
 
 // A phone or a small computer: there less is kept at hand, and what nobody looks at goes sooner.
 export const LEAN = typeof matchMedia === 'function' && (matchMedia('(pointer: coarse)').matches || navigator.deviceMemory <= 4);
@@ -97,8 +97,8 @@ async function trace(url) {
   return new Sheet(w, h, points, w, 0, new Uint8ClampedArray(list.buffer));
 }
 
-export async function openSheet(url) {
-  const file = await (await fresh(url)).arrayBuffer(); let s = null;
+export async function openSheet(url, more) {
+  const file = await freshBytes(url, more); let s = null;
   try { s = await unpack(file); } catch (e) { /* then the browser's own way */ }
   return s || trace(url);
 }

@@ -255,7 +255,7 @@ def tools(J):
             for x in (-.17, .17): J['wood'].append(tube([(x, .092 * math.cos(R(b)), .092 * math.sin(R(b))) for b in range(0, 360, 24)], .009, cord, q, closed=True, seg=6))
             continue
         dyed([(.112, .172, .172), (.085, .176, .176), (.050, .158, .158), (.022, .100, .100)], weave('check', 22, .030, '#d8a24e', '#9a6224', '#6d4014'), g, n=1, amp=0, dark=0, seg=88); tube(ringpts(.174, .174, .113, n=26), .0105, mat('#7a4a1c', .8), g, closed=True, seg=6)
-        cols, m, sz = {'food': (('#d8431f', '#e8a62a', '#b01f2a', '#e2c044', '#5f8a2e'), 34, .036), 'stone': (('#c4bfb2', '#a9a397', '#d2cdc0'), 20, .052), 'iron': (('#5b5a60', '#77706e', '#a8522c', '#494a52'), 20, .052)}[n]
+        cols, m, sz = {'food': (('#d8431f', '#e8a62a', '#b01f2a', '#e2c044', '#5f8a2e'), 34, .036), 'stone': (('#c4bfb2', '#a9a397', '#d2cdc0'), 20, .052), 'iron': (('#f0aa14', '#ffc928', '#e9e4d8', '#e09a10'), 20, .052)}[n]
         for k in range(m):
             a = k * 2.4; u = math.sqrt((k + .3) / m); o = ball(sz * (.85 + .25 * math.sin(k * 5)), mat(cols[k % len(cols)], .35 if n == 'food' else .8), g, (.140 * u * math.cos(a), .140 * u * math.sin(a), .110 + .055 * (1 - u * u)), (1, 1, .9) if n == 'food' else (1.1, .85, .8), (k * 40, k * 25, k * 70), seg=10 if n == 'food' else 6)
     g = T['+bundle'] = joint(J['root']); tube(ringpts(.052, .050, .012, n=16), .017, mat('#d8c39a', .9), g, closed=True, seg=8)      # what a hunter carries: a long bundle wrapped in broad leaves and tied three times

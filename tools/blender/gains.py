@@ -158,7 +158,24 @@ def beam():
     for x in (-.55, .55): [rod((x + e - .03, 0, 0), (x + e + .03, 0, 0), .30, rope, p, seg=18) for e in (-.05, .03)]; tube([V(q) for q in spline([(x, .26, .1), (x + .07, .55, .1), (x - .06, .8, .1), (x + .02, 1.05, .1)], 5)], .045, rope, p, 10)
 
 
-GAINS = {'plough': (plough, 2.35, .52), 'axe': (axe, 2.35, .52), 'cart': (cart, 2.4, .47), 'chisels': (chisels, 2.3, .5), 'wootz': (wootz, 2.35, .5), 'coat': (coat, 2.25, .52), 'strings': (strings, 2.35, .5), 'stirrups': (stirrups, 2.15, .47), 'armour': (armour, 2.4, .5), 'carriage': (carriage, 2.45, .5), 'waterengine': (waterengine, 2.35, .5), 'beam': (beam, 2.45, .5)}
+def capital():
+    """A great walled city of the Shahi Age: a red wall with pointed battlements, a high gate between two towers with roof kiosks, flat-roofed houses rising behind."""
+    p = flat((-12, 12, 0)); red = mat('#b96a52', .7, 0, .16, 7); rose = mat('#d29a80', .7, 0, .12, 6); marb = mat('#efe6d6', .6, 0, .08, 6); pale = mat('#ecd3a4', .7, 0, .1, 6); dk = mat('#33221a', .9); gold = bronze(BRONZE_L)
+    rect = lambda x0, x1, y0, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]; leaf = lambda x, y, w, h: [(x - w, y), (x + w, y), (x + w, y + h * .5), (x, y + h), (x - w, y + h * .5)]
+    for x0, x1, top in ((-.90, -.50, .42), (-.52, -.12, .64), (.10, .50, .74), (.50, .90, .48)):      # the town behind the wall: flat roofs with a low parapet, a dark window each
+        slab(rect(x0, x1, -.2, top), -.18, -.06, pale, p, .02); slab(rect(x0 - .03, x1 + .03, top - .02, top + .05), -.19, -.05, rose, p, .01); slab(rect((x0 + x1) / 2 - .05, (x0 + x1) / 2 + .05, top - .30, top - .14), -.06, -.04, dk, p)
+    slab(rect(-1.0, 1.0, -.95, -.04), 0, .16, red, p, .03); slab(rect(-1.0, 1.0, -.10, -.04), .15, .19, marb, p)
+    for k in range(10): slab(leaf(-.90 + k * .20, -.04, .075, .17), 0, .16, red, p, .015)
+    for s in (-1, 1):       # the towers of the gate, each with a small kiosk: four posts, an eave, a dome
+        x = s * .47; slab(rect(x - .19, x + .19, -.95, .30), .04, .27, red, p, .03); slab(rect(x - .21, x + .21, .26, .33), .03, .29, marb, p, .01); slab(rect(x - .21, x + .21, -.62, -.57), .26, .29, marb, p)
+        slab(rect(x - .04, x + .04, -.30, -.06), .26, .29, dk, p)
+        for e in (-1, 1): slab(rect(x + e * .12 - .022, x + e * .12 + .022, .33, .53), .08, .22, marb, p)
+        slab(rect(x - .22, x + .22, .52, .57), .05, .26, rose, p, .01); ball(.15, marb, p, (x, .57, .15), (1, .95, .8), seg=16); ball(.035, gold, p, (x, .75, .15), seg=8)
+    arch = [(-.20, -.95), (.20, -.95), (.20, -.50), (.13, -.34), (0, -.22), (-.13, -.34), (-.20, -.50)]; frame = [(-.27, -.95), (.27, -.95), (.27, -.12), (-.27, -.12)]
+    slab(frame, .14, .2, marb, p, .01); slab(arch, .19, .22, dk, p); slab(rect(-.27, .27, -.99, -.95), .1, .3, rose, p, .01)
+
+
+GAINS = {'capital': (capital, 2.45, .5), 'plough': (plough, 2.35, .52), 'axe': (axe, 2.35, .52), 'cart': (cart, 2.4, .47), 'chisels': (chisels, 2.3, .5), 'wootz': (wootz, 2.35, .5), 'coat': (coat, 2.25, .52), 'strings': (strings, 2.35, .5), 'stirrups': (stirrups, 2.15, .47), 'armour': (armour, 2.4, .5), 'carriage': (carriage, 2.45, .5), 'waterengine': (waterengine, 2.35, .5), 'beam': (beam, 2.45, .5)}
 
 if __name__ == '__main__':
     ICONS.update(GAINS)

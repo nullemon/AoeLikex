@@ -45,3 +45,14 @@ Later things: the road of 1957, the statue, the guest house. The temple of Bhava
 
 ## Free
 Trees, single glades, birds.
+
+## The reserve from Wai
+The reserve comes in three parts, with a rest after each: its riders, its foot, and at last men who ran from the camp and have found weapons on the road. That it came up at all is ours, and so are the three parts.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 10.5 by 12.0 km at the scale of the field. Cut by `python3 tools/geo/bigland.py pratapgad`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Koyna outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 2 small villages, which have no names because they are invented.
+- **Room for the enemy's camp:** 25 by 25 tiles round 31, 131; 93 steps on foot from the player's hall, 70 from where he begins.
+- **No room for a base:** there is no level ground of 17 by 17 tiles within 90 steps of the player that is not nearer to the enemy.

@@ -2,8 +2,9 @@
 // ahmednagar: gap (listen at the five places, empty two mines; then she stands behind the gap, the fighters before the masons but not in the holes), crowd (everybody into the gap), away (she stays in the palace), deaf (nobody looks for the mines, the rest as gap), idle.
 // sonpet: gather (hold the line by day, by night Suhail Khan rides from troop to troop, in the morning everybody against Rahim), sit (the same, but nobody looks for the scattered men), fires (all torches burn, Suhail Khan stays), idle.
 import * as file from '../../js/missions/chandbibi.js';
+import { withVillage } from './village_play.mjs';
 export const GOOD = { ahmednagar: ['gap'], sonpet: ['gather'] }, BAD = { ahmednagar: ['crowd', 'away', 'idle'], sonpet: ['sit', 'idle'] };
-const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && e.owner === o);
+const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), men = (g, o) => g.ents.filter((e) => e.kind === 'unit' && !e.dead && !e.fled && !e.base && e.owner === o);
 const march = (g, us, to, slack = 5) => { for (const u of us) if (far(u, to) > slack && (!u.order || (u.order.t !== 'attack' && Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3))) g.cmdMove([u], to.x, to.y, true); };
 const flee = (g, u, to, slack = 2) => { if (far(u, to) > slack && (!u.order || u.order.t !== 'move' || Math.hypot(u.order.x - to.x, u.order.y - to.y) > 3)) g.cmdMove([u], to.x, to.y, false); };
 export const PLAY = {
@@ -34,3 +35,5 @@ export const PLAY = {
     if (S.hp < S.maxHp * 0.5) flee(g, S, { x: file.RAHIM.x + 20, y: file.RAHIM.y + 20 }); else if (army.length) march(g, [S], army.reduce((s, u) => ({ x: s.x + u.x / army.length, y: s.y + u.y / army.length }), { x: 3, y: 3 }), 4);
   },
 };
+PLAY.ahmednagar = withVillage(PLAY.ahmednagar, { build: ['barracks', 'range', 'stable'], train: { swordsman: 3, spearman: 3, archer: 3 }, villagers: 12 }); // opens with a village
+PLAY.sonpet = withVillage(PLAY.sonpet, { build: ['barracks', 'stable', 'range'], train: { swordsman: 2, spearman: 2, archer: 1, bijapurhorse: 3 }, villagers: 12 }); // opens with a village

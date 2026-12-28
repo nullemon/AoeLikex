@@ -29,3 +29,11 @@ Prithviraj comes from Ajmer, from below. Nagarjuna flees by the way to Delhi, an
 - **The town inside** has twelve houses, a store and the hall. How many stood there nobody knows; the place itself is uncertain, so we added only five.
 - **Free:** trees, stone, fields, the pond (village ponds are usual here).
 - **Left out:** the modern city, later forts, the railway.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 53 by 30 km at the scale of the field. Cut by `python3 tools/geo/bigland.py gudapura`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round 82, 81; 34 tiles to walk from where the player begins, 70 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round 90, 1; 83 steps on foot from the player's hall, 71 from where he begins.

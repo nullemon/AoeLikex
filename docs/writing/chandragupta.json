@@ -8,8 +8,8 @@
   "hint": "Do not fight for the city, but bring the men back to the hills by three different roads.",
   "goals": [
    "Bring half of the army back to the hills",
-   "Keep Chandragupta Maurya alive",
-   "Keep Chanakya alive"
+   "Keep Chandragupta Maurya safe",
+   "Keep Chanakya safe"
   ],
   "messages": [
    "The gates are opening. Count them, if you can.",
@@ -21,7 +21,7 @@
    "The hills. How many are we?"
   ],
   "won": "Chandragupta Maurya had lost a battle and kept an army. In the evening Chanakya asked what he had learnt.",
-  "lost": "The army was gone, and with it the men who had believed in Chandragupta Maurya. When the gates open, run at once.",
+  "lost": "The army was gone, and with it the men who had believed in Chandragupta Maurya. Next time: go from wood to wood, and only while the horses of the chariots drink.",
   "truth": "<b>What happened about 322 BCE:</b> we do not know. No one who was there has left a word. The first defeat is a legend, written down many centuries later. It says that Chandragupta Maurya, on the run, heard a woman scold her child. The child had burnt its fingers in the middle of a hot dish. “You are like the king,” she said. “Eat from the edge!” So he began again, at the borders. It is a good story, and it may even be true. That he was young, that he had little and that he won is told by Greek and Roman writers as well.",
   "sources": [
    "https://en.wikipedia.org/wiki/Chandragupta_Maurya",
@@ -44,15 +44,30 @@
    "All the chariots are at the river now. Go!",
    "The horses have drunk. The chariots are coming again!",
    "He is on the horse, behind the rider. “You are late,” he says.",
+   "He walks between two soldiers. “You are late,” he says.",
    "They are all round Chanakya!",
-   "Her child has burnt its fingers. “You are like the king,” she says. “Eat from the edge!”"
+   "Her child has burnt its fingers. “You are like the king,” she says. “Eat from the edge!”",
+   "A wood hides … men from the chariots. It does not hide them from the soldiers on foot, who come later.",
+   "Their soldiers on foot are close to a wood on the …. They go in among the trees. Leave it for the next one!"
   ],
   "headings": {
    "won": "Away, and alive",
    "lost": "The army is gone",
-   "lost: he fell": "Chandragupta Maurya has fallen",
+   "lost: he was wounded": "Chandragupta Maurya is wounded and carried away",
    "lost: Chanakya taken": "Chanakya is a prisoner"
-  }
+  },
+  "other lost": {
+   "he was wounded": "Without Chandragupta Maurya nobody marched against the Nanda king again. Next time: keep him inside the trees while the chariots hunt.",
+   "Chanakya taken": "The soldiers of the king had caught the teacher, and with him the plan. Next time: send a rider to him as soon as he lags behind."
+  },
+  "goals in the panel": [
+   "Go to the first woods. Each hides … men",
+   "Chariots hunt, all of them: stay hidden … s",
+   "Then run, … s. The next wood: … s",
+   "Chariots drink for … s: run to the next wood",
+   "The run takes about … s. Whoever is late stays",
+   "Their foot soldiers search every wood"
+  ]
  },
  {
   "id": "pataliputra",
@@ -60,23 +75,23 @@
   "title": "From the Edge",
   "when": "Pataliputra, about 321 BCE",
   "story": "This time Chandragupta Maurya began at the edge. He did not even look at the great city. He took a village, and left people there who held it. Then he took the next one. Every village that turned to him sent its grain to his camp and not to King Dhana Nanda. The king’s taxes were high, and few people, we are told, were sorry. In Pataliputra his general Bhaddasala still had the bigger army. But an army has to eat, every day.",
-  "hint": "Take the villages round the city one after another and leave guards in each, before you go near the walls.",
+  "hint": "Gather, build and train soldiers first. Take the villages round the city one after another and leave guards in each, before you go near the walls.",
   "goals": [
    "Win six villages round Pataliputra",
-   "Beat the army of Bhaddasala",
+   "Beat the army of General Bhaddasala",
    "Take the palace of the Nandas"
   ],
   "messages": [
    "The first village. Leave ten men here, and thank the people.",
    "A cart with taxes for the city. It has just changed its road.",
-   "Bhaddasala wants the village back. Do not let him have it!",
+   "General Bhaddasala wants the village back. Do not let him have it!",
    "Six villages. In the city bread is getting expensive.",
    "Soldiers are leaving the city by night. They are hungry.",
-   "Bhaddasala is coming out with all that he has.",
+   "General Bhaddasala is coming out with all that he has.",
    "The gate of the palace is open. Nobody is to take anything!"
   ],
   "won": "The palace was taken, and now the people looked at Chandragupta Maurya as they had once looked at the Nanda king. He had to rule well.",
-  "lost": "The villages were left without guards, and the Nanda king took them back one by one. Hold what is won before you take more.",
+  "lost": "The villages were left without guards, and the Nanda king took them back one by one. Next time: hold what is won before taking more.",
   "truth": "<b>What happened at Pataliputra:</b> Samrat Chandragupta Maurya overthrew the Nandas and founded the house of the Mauryas. That much is sure. How he did it is not. A Buddhist book names the general Bhaddasala and counts the dead in numbers that no field could hold. A stage play, written some eight hundred years later, is full of spies, forged letters and poison girls. It has shaped the story ever since. Greek writers say that the last Nanda was not loved, and that people spoke badly of his family. We hear that only from people who had no reason to speak for him.",
   "sources": [
    "https://en.wikipedia.org/wiki/Nanda–Mauryan_War",
@@ -98,15 +113,20 @@
    "The village is lost again. Its grain goes to the city.",
    "The first grain is in the camp. Where there is food, men come to join us.",
    "Bhaddasala is wounded and is led from the field. His men lay down their arms.",
-   "The … is with us. Its men will guard it with us.",
+   "The … is with us. Six of its men take up spears, but alone they cannot hold it. Leave ten of ours.",
    "His men are marching to the …!",
-   "Half of his army is coming out! It is going to the …."
+   "Half of his army is coming out! It is going to the ….",
+   "Five more men have come to the camp. They wait there for orders."
   ],
   "headings": {
    "won": "The palace is open",
    "lost": "The army is gone",
-   "lost: he fell": "Chandragupta Maurya has fallen",
+   "lost: he was wounded": "Chandragupta Maurya is wounded and carried away",
    "lost: villages": "Nobody trusts him any more"
+  },
+  "other lost": {
+   "he was wounded": "Without Chandragupta Maurya the villages went back to the Nanda king. Next time: keep him behind his soldiers when Bhaddasala comes out.",
+   "the army": "Too few men were left to hold a single village. Next time: do not meet the army of Bhaddasala before hunger has thinned it."
   }
  },
  {
@@ -115,23 +135,24 @@
   "title": "Five Hundred Elephants",
   "when": "On the Indus, about 305 to 303 BCE",
   "story": "Seleucus was one of Alexander’s generals. Now he called himself king, and he wanted back what Alexander had once held on the Indus. But now it belonged to Samrat Chandragupta Maurya. Seleucus had crossed the river with soldiers who had marched through half the world. But he had another enemy at home in the west, and he could not stay long. Every week cost him more than it cost the Samrat. Do not destroy him. Show him at three crossings that the Samrat is too strong, and then have a tent put up.",
-  "hint": "Hold the three crossings with elephants, let his army live, and wait until he sends a messenger.",
+  "hint": "Gather, build and train soldiers first. Hold the three crossings with elephants, let his army live, and wait until he sends a messenger.",
   "goals": [
    "Hold three crossings of the Indus",
-   "Do not kill Seleucus",
+   "Do not kill King Seleucus",
    "Bring both kings to the table"
   ],
   "messages": [
    "Long spears on the other bank. They stand like a hedge.",
-   "Show them the elephants. All of them, and slowly.",
+   "Show them the elephants, some at every crossing.",
    "The first crossing is safe. He is trying the second.",
    "Their horses will not go near the elephants.",
    "Let them go back over the water. Do not follow.",
    "A messenger from the west has reached his camp. He looks worried.",
-   "A white tent on the bank. Seleucus wants to talk."
+   "A white tent on the bank. King Seleucus wants to talk.",
+   "The soldiers have understood. They go back to the camp by themselves."
   ],
   "won": "Two kings sat at one table. One went home with elephants, and the other kept the land.",
-  "lost": "The war had become so bitter that nobody wanted to talk. Stop him, but leave him a way home.",
+  "lost": "The war had become so bitter that nobody wanted to talk. Next time: stop him, but leave him a way home.",
   "truth": "<b>What happened on the Indus:</b> there was a war, and it ended with a treaty. Whether there was a great battle nobody knows. Greek writers say that Seleucus gave up lands in the west and that the families were joined by a marriage. Who married whom they do not tell. In return he received five hundred elephants, and they helped him to win his great battle at home two years later. His envoy Megasthenes lived at Pataliputra and wrote a book about India. Only pieces of it are left. No Indian source mentions the war at all.",
   "sources": [
    "https://en.wikipedia.org/wiki/Seleucid–Mauryan_War",
@@ -146,12 +167,12 @@
    "The upper crossing stands for the old ferry at Hund, the lower for the narrows at Attock. The feint, the two columns and the counting of elephants are invented."
   ],
   "more messages": [
-   "The elephants are tired. A tired one frightens nobody. Let them stand and drink.",
+   "The elephants are tired. A tired one frightens nobody. Let them stand and drink, and do not march them further than you must.",
    "He is trying the …. We have less than half a minute.",
    "They are marching to the …!",
    "Two columns are marching to the … and the …!",
    "The ferrymen say: they have all their baggage with them.",
-   "The ferrymen say: their baggage is still in the camp. That is strange.",
+   "The ferrymen say: their baggage is still in the camp. Men who leave their baggage mean to turn round on the way.",
    "The ferrymen say: only the column to the … has its baggage with it.",
    "They turn! It was a trick. They are going to the …!",
    "Now he tries all three at once. Divide the elephants!",
@@ -160,17 +181,24 @@
    "He holds the …. Drive him back, or show him the elephants!",
    "We stand on his bank. Come back, or this will never end!",
    "Too many have died. Another fight like this, and nobody will want to talk.",
-   "He has stopped. There are too many soldiers at the tent. Send them away."
+   "He has stopped. There are too many soldiers at the tent. Send them away.",
+   "The ferrymen say: he is gathering every man. Next he will try all three crossings at once. Put elephants at each of them now."
   ],
   "headings": {
    "won": "A treaty on the Indus",
    "lost": "Nobody wants to talk",
    "lost: a crossing": "He is over the river",
-   "lost: he fell": "The Samrat has fallen"
+   "lost: he was wounded": "Samrat Chandragupta Maurya is wounded and carried away"
   },
   "other lost": {
-   "a crossing": "His whole army is coming over the Indus. Send elephants to every crossing before his men are there.",
-   "he fell": "Without him there is nobody who could make peace. Keep him behind the elephants."
-  }
+   "a crossing": "His whole army was coming over the Indus. Next time: send elephants to every crossing before his men are there.",
+   "he was wounded": "Without him there was nobody who could make peace. Next time: keep him behind the elephants."
+  },
+  "goals in the panel": [
+   "He holds the …: … s to drive him back",
+   "All three at once in … s: elephants to each",
+   "An elephant counts 4, a tired one 2",
+   "A man counts a half, the Samrat 6"
+  ]
  }
 ]

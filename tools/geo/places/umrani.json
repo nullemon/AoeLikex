@@ -188,5 +188,6 @@
  "starts": [
   "Line",
   "Camp"
- ]
+ ],
+  "far": {"size": "huge", "apart": true, "note": "The pass of Nesari, 160 km away, stands on the same field above Umrani. Rock round it keeps the two apart: no way leads from one to the other through the country."}
 }

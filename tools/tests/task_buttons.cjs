@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), path = require('path');
     p.on('pageerror', (e) => tell(false, e.message));
     const open = async (id) => {
       await p.goto(`http://localhost:${process.env.PORT || 8123}/?seed=7&shivaji`); await p.waitForFunction(() => window.app && !document.getElementById('btn-start').disabled);
-      await p.evaluate(async (id) => { const { summon } = await import('/js/campaigns.js'); await summon(id); app.play = id; document.getElementById('btn-start').click(); }, id);
+      await p.evaluate(async (id) => { const { summon } = await import('/js/campaigns.js'); await summon(id); app.told.add(id); app.play = id; document.getElementById('btn-start').click(); }, id);
       await p.waitForFunction(() => app.game && app.game.mission && !app.paused); await p.waitForSelector('#tasks .asks p', { state: 'attached' }); await p.waitForTimeout(1500);
     };
     for (const id of ['purandar', 'pratapgad', 'panhala', 'chakan', 'kumbhalgarh', 'chittor', 'lasthunt', 'kalinga']) {

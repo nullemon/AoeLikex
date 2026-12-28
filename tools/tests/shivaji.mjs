@@ -16,7 +16,7 @@ for (const id of chapter === 'all' ? Object.keys(PLAY) : [chapter]) for (const d
     g.tick(1 / 30); for (const e of g.events) if (e.type === 'say') log.push(`${Math.round(g.time)} ${e.text}`); g.events.length = 0;
     if (++n % 45 === 0) PLAY[id](g, mode, men(g, 0));
     if (n === 30 * 100) { // saved in the middle, loaded, and played on from there
-      const s = freeze(g, null), r = thaw(s).game, a = JSON.parse(s), b = JSON.parse(freeze(r, null));
+      const s = JSON.stringify({ ...JSON.parse(freeze(g, null)), luck: seed * 7919 }), r = thaw(s).game, a = JSON.parse(s), b = JSON.parse(freeze(r, null));
       const same = (v) => JSON.stringify(v, (_, x) => (typeof x === 'number' ? Math.round(x * 1e9) / 1e9 : x)); // the last digit of a fraction does not count
       for (const k in a) if (!['at', 'luck', 'players'].includes(k) && same(a[k]) !== same(b[k])) { saved += ` DIFF ${k}`; if (talk) console.log(JSON.stringify(a[k]).slice(0, 300), '//', JSON.stringify(b[k]).slice(0, 300)); }
       saved = saved || ` saved ${Math.round(s.length / 1024)} KB`; g = r;

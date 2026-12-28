@@ -348,19 +348,31 @@ def stone(left=None):
     pebbles(24, paint_stone, .46, .68, (.022, .075))
 
 
+GOLD_C = ('#ffcf2e', '#f5b51c', '#ffe066')
+
+
 def paint_iron(p, n):
-    """Near-black ore in thin tilted beds, rust-red where the bands weather out."""
-    w = pn.fractal(p * 4, .9, 2, 3); bed = p.z * 1.0 - (p.x + p.y) * .62 + w * .035; s = math.sin(bed * 21) + .5 * math.sin(bed * 47 + 1)
-    c = mixed(lin('#383a38'), lin('#5c5c62'), min(1, max(0, w + .35))); c = mixed(c, lin('#86401a'), .95) if s > .74 else mixed(c, lin('#4a3018'), .8) if s > .40 else c
-    if s > 1.25: c = mixed(c, lin('#9a5a30'), .6)
-    return shade(c, (.82 + .30 * max(0, n.z)) * ground_shade(p))
+    """The rock that bears gold (its key stays `iron`): dark brown rock with broad tilted veins of white quartz, and bright gold running in the quartz."""
+    w = pn.fractal(p * 4, .9, 2, 3); bed = p.z * 1.0 - (p.x + p.y) * .62 + w * .05; s = math.sin(bed * 15) + .35 * math.sin(bed * 37 + 1)
+    c = mixed(lin('#5e5148'), lin('#7b6a58'), min(1, max(0, w + .35))); k = .78
+    if s > .35: c = mixed(lin('#e9e4d8'), lin('#cfc8ba'), min(1, max(0, .5 + w))); k = .92
+    if s > .86 and pn.noise(p * 9 + Vector((5, 1, 3))) > -.25: c = lin(GOLD_C[0] if w > 0 else GOLD_C[1]); k = 1.12
+    return shade(c, (k + .30 * max(0, n.z)) * ground_shade(p))
+
+
+def nugget(p, n): return shade(lin(GOLD_C[int(abs(p.x * 97 + p.y * 61)) % 3]), (1.0 + .35 * max(0, n.z)) * ground_shade(p))
+
+
+def fresh_gold(p, n):
+    """A broken face: white quartz, with gold in streaks."""
+    s = math.sin((p.z - (p.x + p.y) * .62) * 30 + 2 * pn.noise(p * 6)); return shade(lin(GOLD_C[0]) if s > .70 else mixed(lin('#f1ede2'), lin('#d6cfc0'), .5 + .5 * pn.noise(p * 5)), (.74 + .26 * max(0, n.z)) * ground_shade(p))
 
 
 def iron(left=None):
     """left: what the pickaxes have spared, as a share of each rock's height; 1 is untouched, 0 gone (stages.py)."""
     for i, (size, at, cuts, turn, lean) in enumerate((((.30, .20, .98), (-.16, .18), 8, .5, (.26, .10)), ((.24, .17, .78), (.22, .22), 8, 1.0, (.24, .12)), ((.22, .20, .58), (-.42, -.06), 8, .3, (.18, .10)), ((.28, .17, .52), (-.02, -.22), 8, .7, (.26, .10)), ((.19, .15, .40), (.34, -.12), 8, .9, (.18, .12)),
-                                       ((.13, .10, .18), (-.30, -.36), 8, 1.9, (0, 0)), ((.12, .10, .15), (.26, -.38), 8, 2.7, (0, 0)))): hew(left, i, size, at, paint_iron, cuts, turn, lean, lambda p, n: shade(mixed(lin('#5b5a60'), lin('#7c4426'), .5 + .5 * math.sin((p.z - (p.x + p.y) * .62) * 34)), (.70 + .26 * max(0, n.z)) * ground_shade(p)))
-    pebbles(22, paint_iron, .46, .68, (.022, .072))
+                                       ((.13, .10, .18), (-.30, -.36), 8, 1.9, (0, 0)), ((.12, .10, .15), (.26, -.38), 8, 2.7, (0, 0)))): hew(left, i, size, at, paint_iron, cuts, turn, lean, fresh_gold)
+    pebbles(16, paint_iron, .46, .68, (.022, .072)); pebbles(9, nugget, .36, .64, (.024, .046))      # washed-out nuggets lie round the foot
 
 
 # ------------------------------------------------------------------ wide pictures: the opening, the start screen, the credits

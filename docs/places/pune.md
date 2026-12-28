@@ -26,3 +26,11 @@ The Kasba temple and the shrines of the two Shaikhs, both real and close by: nob
 
 ## Free
 The lamps, posts and rounds of the watch, the exact place of the bricked-up window (that they came in through the kitchen wall is often told; Sarkar's pages could not be opened), the old town wall seen as broken pieces.
+
+## The wide country
+Since 26 December the field of the battle lies, unchanged, inside a huge land of 52,896 tiles, about 4.1 by 4.7 km at the scale of the field. Cut by `python3 tools/geo/bigland.py pune`; how it works: [bigland.md](bigland.md).
+- **Measured:** the heights, and from them the hills and where the ground is closed. Heights are of today: dams, quarries and reservoirs of our time are in them.
+- **Guessed:** the course of Mutha and Nagzhari outside the field: it follows the lowest ground of the measured heights, not a map of the river; its width is that of the field. The roads outside the field: they take the easiest way to the edge.
+- **Ours:** woods, fields, wells, stone, gold, fruit, and the 10 small villages, which have no names because they are invented.
+- **Room for a base:** 25 by 25 tiles round -2, 98; 43 tiles to walk from where the player begins, 121 from the enemy.
+- **Room for the enemy's camp:** 25 by 25 tiles round 92, 129; 107 steps on foot from the player's hall, 90 from where he begins.

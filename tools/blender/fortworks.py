@@ -27,7 +27,7 @@ def turned(prof, m, parent=None, seg=28, wob=None, smooth=True):
 
 def beam(at):
     """at: 0 raised, 1 half way down, 2 on the ground."""
-    down = at == 2; J = joint(None, (0, -.50, (1.12, .60, .13)[at])); J.rotation_euler = (0, R((0, -5, 2)[at]), R(3.5) if down else 0)
+    down = at == 2; U = .60; J = joint(None, (0, -.50, (1.12 + U, .90, .13)[at]));      # U: the gates are higher since 26 December (walls.py: E1 ... E3), and the beam hangs higher with them J.rotation_euler = (0, R((0, -5, 2)[at]), R(3.5) if down else 0)
     turned([(-.84, .0), (-.84, .105), (-.80, .125), (.80, .118), (.84, .10), (.84, .0)], OAK(), J, 12, smooth=False)
     for x in (-.70, -.30, .30, .70): turned([(x - .035, .124), (x - .035, .138), (x + .035, .138), (x + .035, .124)], IRON(), J, 14)
     n = 0
@@ -37,13 +37,13 @@ def beam(at):
     for x in (-.50, .50):
         for k in range(3): tube([(x - .03 + k * .03, .135 * math.cos(g), .135 * math.sin(g)) for g in (PI2 * i / 12 for i in range(12))], .015, ROPE(), J, closed=True, seg=5)
         # a bracket with a wheel holds the rope
-        rod((x, -.20, 1.66), (x, -.60, 1.66), .045, OAK(), seg=8); rod((x, -.26, 1.44), (x, -.52, 1.64), .032, OAK(), seg=8)
-        W_ = joint(None, (x, -.50, 1.60)); turned([(-.025, .0), (-.025, .075), (0, .055), (.025, .075), (.025, .0)], BRZ(), W_, 16)
+        rod((x, -.20, 1.66 + U), (x, -.60, 1.66 + U), .045, OAK(), seg=8); rod((x, -.26, 1.44 + U), (x, -.52, 1.64 + U), .032, OAK(), seg=8)
+        W_ = joint(None, (x, -.50, 1.60 + U)); turned([(-.025, .0), (-.025, .075), (0, .055), (.025, .075), (.025, .0)], BRZ(), W_, 16)
         if at == 1:      # the ropes run out and whip
-            for e in (-1, 1): tube([(x + e * .012, -.50 + e * .07, 1.60), (x + .05 * e, -.52 + e * .07, 1.30), (x - .04 * e, -.50 + e * .05, 1.02), (x + e * .012, -.50 + e * .05, .70)], .014, ROPE(), seg=6)
+            for e in (-1, 1): tube([(x + e * .012, -.50 + e * .07, 1.60 + U), (x + .05 * e, -.52 + e * .07, 1.80), (x - .04 * e, -.50 + e * .05, 1.40), (x + e * .012, -.50 + e * .05, 1.00)], .014, ROPE(), seg=6)
         elif not down:
-            for e in (-1, 1): rod((x + e * .012, -.50 + e * .07, 1.60), (x + e * .012, -.50 + e * .05, 1.22), .014, ROPE(), seg=6)
-        else: tube([(x, -.57, 1.60), (x + .01, -.58, 1.30), (x + .03, -.56, 1.06), (x + .01, -.57, .90)], .014, ROPE(), seg=6); tube([(x, -.63, .24), (x + .07, -.74, .10), (x + .18, -.80, .02), (x + .10, -.92, .02), (x - .04, -.86, .02)], .014, ROPE(), seg=6)
+            for e in (-1, 1): rod((x + e * .012, -.50 + e * .07, 1.60 + U), (x + e * .012, -.50 + e * .05, 1.22 + U), .014, ROPE(), seg=6)
+        else: tube([(x, -.57, 1.60 + U), (x + .01, -.58, 1.75), (x + .03, -.56, 1.30), (x + .01, -.57, .98)], .014, ROPE(), seg=6); tube([(x, -.63, .24), (x + .07, -.74, .10), (x + .18, -.80, .02), (x + .10, -.92, .02), (x - .04, -.86, .02)], .014, ROPE(), seg=6)
     if down:      # dust-dry earth thrown up where it struck
         for _ in range(34): g = rnd.uniform(-1, 1); ball(rnd.uniform(.015, .045), mat(rnd.choice(('#9a6c42', '#b98a58', '#7a5232')), 1), None, (g * .85, -.50 + rnd.choice((-1, 1)) * rnd.uniform(.17, .34), .01), (1.3, 1, .6), seg=7)
         bpy.context.view_layer.update()      # the brackets hang on the gate: their shadow would lie alone on the ground
@@ -144,7 +144,7 @@ def malik(k):
 
 THINGS = dict(waterengine=dict(fn=waterengine, size=1, up=150, side=150, colours=80), **{'malik%d' % k: dict(fn=malik(k), size=3, up=230, side=200, colours=90) for k in range(8)})
 MIRROR = __import__('walls').mirrored
-for at, n in enumerate(('beamup', 'beammid', 'beamdown')): b = dict(size=2, up=190, side=150, colours=60, flat=at < 2); THINGS[n + '_x'] = dict(b, fn=lambda at=at: beam(at)); THINGS[n + '_y'] = dict(b, fn=MIRROR(lambda at=at: beam(at)))
+for at, n in enumerate(('beamup', 'beammid', 'beamdown')): b = dict(size=2, up=214, side=150, colours=60, flat=at < 2); THINGS[n + '_x'] = dict(b, fn=lambda at=at: beam(at)); THINGS[n + '_y'] = dict(b, fn=MIRROR(lambda at=at: beam(at)))
 THINGS['waterengine_y'] = dict(THINGS['waterengine'], fn=MIRROR(waterengine))
 for k in range(4): b = dict(size=2, up=230, side=200, colours=24, flat=True); THINGS['waterjet%d' % k] = dict(b, fn=lambda k=k: waterjet(k)); THINGS['waterjet%d_y' % k] = dict(b, fn=MIRROR(lambda k=k: waterjet(k)))
 if __name__ == '__main__': run(THINGS)

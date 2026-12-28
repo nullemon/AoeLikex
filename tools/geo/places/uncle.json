@@ -22,5 +22,6 @@
   { "name": "cross road", "line": ["West", "Middle", "Stone"], "clear": 3 }
  ],
  "field": [{ "at": "South", "r": 4 }, { "at": "West", "r": 4 }, { "at": "Middle", "r": 4 }, { "at": "SouthEast", "r": 4 }, { "at": "Stone", "r": 4 }, { "at": "NorthEast", "r": 4 }, { "at": "North", "r": 4 }],
- "woods": "dry"
+ "woods": "dry",
+  "far": {"size": "huge"}
 }

@@ -1,4 +1,4 @@
-/* The start screen with the picture of the pavilion (js/startmenu.js, js/startview.js). Loaded only with ?view for now; css/game.css stays as it is, and so does the inside of the panel. */
+/* The start screen with the picture of the pavilion (js/startmenu.js, js/startview.js). Loaded by js/startmenu.js; css/game.css stays as it is, and so does the inside of the panel. */
 #screen-start.view { overflow: hidden; background: #2a1a12; }
 .view > :is(.step, .pillar, .lintel) { display: none; }
 .view > :is(h1, #boards, .court, #shut) { opacity: 0; } .view.there > :is(h1, #boards, .court, #shut) { opacity: 1; transition: opacity .5s; }
@@ -7,11 +7,12 @@
 .view > h1 { border: 0; top: 10px; height: auto; min-width: 0; filter: drop-shadow(0 3px 0 #1a0805) drop-shadow(0 8px 14px #000c); } .view > h1 img { height: auto; width: min(760px, 86vw); margin: 0; }
 /* the boards: stone on two brass chains that come down from the lintel */
 #boards { position: absolute; left: 74px; top: 204px; width: 252px; display: grid; gap: 11px; z-index: 2; }
-#boards::before, #boards::after { content: ''; position: absolute; top: -74px; bottom: 20px; width: 9px; background: url(../assets/start/chain.webp?v=32196b48) 0 0 / 9px 18px; filter: drop-shadow(2px 2px 2px #000a); z-index: -1; } #boards::before { left: 22px; } #boards::after { right: 22px; }
-#boards button { display: block; width: 100%; height: 56px; padding: 0 16px 6px; border: 0; background: url(../assets/start/board.webp?v=32196b48) 0 0 / 100% 100%; font: 400 25px/1 var(--display); color: #f3d9ae; text-shadow: 0 -1px 1px #1a0a06, 0 1px 0 #ffd9a044, 0 2px 4px #000; filter: drop-shadow(0 6px 7px #000a); transition: filter .15s; }
+#boards::before, #boards::after { content: ''; position: absolute; top: -74px; bottom: 20px; width: 9px; background: url(../assets/start/chain.webp?v=e2f02374) 0 0 / 9px 18px; filter: drop-shadow(2px 2px 2px #000a); z-index: -1; } #boards::before { left: 22px; } #boards::after { right: 22px; }
+#boards button { display: block; width: 100%; height: 56px; padding: 0 16px 6px; border: 0; background: url(../assets/start/board.webp?v=e2f02374) 0 0 / 100% 100%; font: 400 25px/1 var(--display); color: #f3d9ae; text-shadow: 0 -1px 1px #1a0a06, 0 1px 0 #ffd9a044, 0 2px 4px #000; filter: drop-shadow(0 6px 7px #000a); transition: filter .15s; }
 #boards button[hidden] { display: none; } #boards button:active { translate: 0 1px; }
 @media (hover: hover) { #boards button:hover { color: #ffe3ad; filter: brightness(1.18) drop-shadow(0 6px 7px #000a); } }
 #boards button:focus-visible { outline: 2px solid #ffc25a; outline-offset: 2px; } #boards button[aria-expanded="true"] { color: #ffc25a; filter: brightness(1.35) drop-shadow(0 6px 7px #000a); }
+#boards button:focus-visible::before { border: 0; border-image: none; top: auto; right: auto; } /* the frame of css/game.css has no room where the chains hang */
 #boards small { display: block; font: 400 14px/15px 'Bharat Text', sans-serif; color: #ecd3ab; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #boards .two { font-size: 21px; line-height: 21px; }
 #boards .long { font-size: 18px; line-height: 17px; } #boards .long small { font-size: 12.5px; line-height: 12.5px; white-space: normal; text-wrap: balance; } /* two lines rather than half a name */
 #shut { display: none; }
@@ -24,6 +25,7 @@
   .view > h1 { top: 22px; } .view > h1 img { width: 92vw; }
   /* three rows under the edge of the table, so that the map stays whole; the chains come over the edge */
   #boards { left: 50%; translate: -50% 0; top: auto; bottom: max(24px, calc(env(safe-area-inset-bottom) + 14px)); width: min(370px, 94vw); grid-template-columns: repeat(6, 1fr); grid-auto-rows: min(46px, 6.1vh); gap: min(9px, 1.1vh) 8px; } #boards::before, #boards::after { top: -15px; } #boards::before { left: 18px; } #boards::after { right: 18px; }
+  #boards :is([data-board="help"], [data-board="intro"]):has(~ [data-board="credits"][hidden]) { grid-column: span 3; } /* two in the row while there is no credits film */
   #boards button { height: 100%; grid-column: span 2; padding: 0 4px 4px; font-size: 19px; } #boards [data-board="on"] { grid-column: 1 / -1; } #boards :is([data-board="open"], [data-board="legends"]) { grid-column: span 3; } #boards[data-few] [data-board="help"] { grid-column: 2 / -2; } #boards .two { font-size: 18px; line-height: 18px; } #boards .long small { white-space: nowrap; }
   .view.open > :is(h1, #boards) { display: none; } .view > .court { left: 6px; right: 6px; width: auto; top: auto; bottom: 6px; max-height: calc(100% - 96px); overflow-y: auto; scrollbar-width: none; } .view > .court::after { display: none; }
   .view.open::before { background: linear-gradient(#12080400 90px, #120804a0 200px); }
@@ -45,5 +47,32 @@
   .view .order .tale { font-size: 13.5px; line-height: 17px; } .view .tale .when { margin: 0; font-size: 18px; } .view #start-lede { max-height: 17vh; } .view .ages .cmd { height: 58px; } .view .ages .cmd span { font-size: 15px; line-height: 16px; } .view .lands button { height: 32px; } .view .dyes button { height: 36px; } .view .foes button { height: 38px; } .view #btn-start { height: 44px; } .view :is(#btn-help, #btn-continue, .teller) { min-height: 36px; height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .view *, .view::before { transition: none !important; } }
-#title-licences { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: 0; z-index: 1; padding: 10px 6px 6px; border: 0; background: none; font: 400 13px/14px 'Bharat Text', sans-serif; color: #ecd9b8; text-shadow: 0 1px 2px #000, 0 0 5px #000; } #title-licences:is(:hover, :focus-visible) { text-decoration: underline; }
-@media (max-width: 900px), (max-height: 520px) { .view.open #title-licences { display: none; } } @media (max-width: 560px), (max-height: 520px) { #title-licences { padding: 5px 4px 4px; font-size: 12.5px; z-index: 3; } }
+
+/* the great piece on a wide screen: two pillars with a beam, a crimson hanging, shields and boards, one with the picture behind it. --u is one point of a picture 1920 wide; the picture lies in the left upper corner, so that
+   the pillars keep their place at the table. Pictures: tools/blender/start_menu.py, start_shields.py, tools/pack_menu.py */
+#boards :is(.shade, .shield, [data-board="load"], [data-board="maker"], [data-board="sound"]) { display: none; } /* on small screens the boards stay as they were; Continue shows the list, the pause menu has the volumes */
+@media (min-width: 901px) and (min-height: 521px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 24/10) {
+  .view { --u: calc(max(100vw, 100vh * 16 / 9) / 1920); } .view .startview > div { left: 0; top: 0; translate: none; }
+  .view > h1 { left: calc(143 * var(--u)); top: calc(106 * var(--u)); width: calc(230 * var(--u)); height: calc(150 * var(--u)); translate: none; padding: 0; margin: 0; background: url(../assets/start/menu_title.webp?v=e2f02374) 0 0 / 100% auto no-repeat; filter: drop-shadow(0 2px 1px #140402) drop-shadow(0 6px 8px #000b); z-index: 3; pointer-events: none; } .view > h1 img { width: 100%; height: 100%; opacity: 0; }
+  #boards { left: calc(122 * var(--u)); top: calc(518 * var(--u)); width: calc(272 * var(--u)); grid-template-columns: 1fr 1fr; gap: calc(8 * var(--u)) calc(12 * var(--u)); }
+  #boards::before { left: calc(-122 * var(--u)); right: auto; top: calc(-518 * var(--u)); bottom: auto; width: calc(640 * var(--u)); height: calc(1080 * var(--u)); background: url(../assets/start/menu_stand.webp?v=e2f02374) 0 0 / 100% 100% no-repeat; filter: none; z-index: -1; } #boards::after { display: none; }
+  #boards :is([data-board="load"], [data-board="maker"], [data-board="sound"]):not([hidden]) { display: block; }
+  #boards button { position: relative; grid-column: 1 / -1; height: calc(35 * var(--u)); padding: 0 calc(12 * var(--u)) calc(2 * var(--u)); font-size: calc(24 * var(--u)); background: url(../assets/start/menu_board.webp?v=e2f02374) 0 0 / 100% 100%; filter: drop-shadow(0 calc(5 * var(--u)) calc(5 * var(--u)) #0009); }
+  #boards button::before, #boards button::after { content: ''; position: absolute; z-index: -1; bottom: 97%; height: calc(12 * var(--u)); width: calc(6 * var(--u)); left: calc(21 * var(--u)); background: url(../assets/start/chain.webp?v=e2f02374) 0 100% / calc(6 * var(--u)) calc(12 * var(--u)); } #boards button::after { left: auto; right: calc(21 * var(--u)); }
+  #boards button:is([data-board="intro"], [data-board="credits"]) { grid-column: span 1; background-image: url(../assets/start/menu_half.webp?v=e2f02374); } #boards [data-board="intro"]::after, #boards [data-board="credits"]::before { display: none; } #boards [data-board="intro"]:has(+ [data-board="credits"][hidden]) { grid-column: 1 / -1; justify-self: center; width: calc(130 * var(--u)); }
+  #boards :is(.two, .long) { display: flex; align-items: baseline; justify-content: center; gap: calc(7 * var(--u)); padding: 0 calc(8 * var(--u)) !important; font-size: calc(22 * var(--u)) !important; line-height: calc(33 * var(--u)); } #boards :is(.two, .long) small { min-width: 0; font-size: max(11px, calc(13 * var(--u))); line-height: inherit; white-space: nowrap; }
+  #boards button:active { translate: 0 calc(1.5 * var(--u)); filter: brightness(.86) drop-shadow(0 1px 2px #000c); }
+  /* a shield with its name board: the whole of it is the button */
+  #boards button:is([data-board="open"], [data-board="legends"]) { position: absolute; left: calc(-42 * var(--u)); top: calc(-246 * var(--u)); width: calc(174 * var(--u)); height: calc(230 * var(--u)); padding: 0; background: none; filter: none; font-size: calc(19 * var(--u)); } #boards button[data-board="legends"] { left: calc(140 * var(--u)); }
+  #boards button:is([data-board="open"], [data-board="legends"])::before { left: 50%; bottom: calc(33 * var(--u)); height: calc(14 * var(--u)); translate: -50% 0; } #boards button:is([data-board="open"], [data-board="legends"])::after { display: none; }
+  #boards button span { position: absolute; left: calc(18 * var(--u)); right: calc(18 * var(--u)); bottom: 0; height: calc(33 * var(--u)); line-height: calc(31 * var(--u)); background: url(../assets/start/menu_name.webp?v=e2f02374) 0 0 / 100% 100%; filter: drop-shadow(0 calc(4 * var(--u)) calc(4 * var(--u)) #0009); }
+  #boards :is(.shade, .shield) { display: block; position: absolute; background: 0 0 / 100% 100% no-repeat; pointer-events: none; transform-origin: var(--at); animation: hang 7s ease-in-out infinite alternate; transition: filter .18s, scale .18s; } #boards .shade { z-index: -1; }
+  #boards [data-board="open"] i { left: calc((75 - 80) * var(--u)); top: calc((262 - 272) * var(--u)); width: calc(187 * var(--u)); height: calc(212 * var(--u)); --at: 19.3% 28.8%; } #boards [data-board="legends"] i { left: calc((254 - 262) * var(--u)); top: calc((262 - 272) * var(--u)); width: calc(191 * var(--u)); height: calc(212 * var(--u)); --at: 79.1% 26.5%; animation-duration: 8.3s; animation-delay: -3s; }
+  #boards [data-board="open"] .shield { background-image: url(../assets/start/menu_shield0.webp?v=e2f02374); } #boards [data-board="open"] .shade { background-image: url(../assets/start/menu_shade0.webp?v=e2f02374); } #boards [data-board="legends"] .shield { background-image: url(../assets/start/menu_shield1.webp?v=e2f02374); } #boards [data-board="legends"] .shade { background-image: url(../assets/start/menu_shade1.webp?v=e2f02374); }
+  @media (hover: hover) { #boards button:is([data-board="open"], [data-board="legends"]):hover { filter: none; } #boards button:hover .shield { filter: brightness(1.16); } #boards button:hover span { filter: brightness(1.22) drop-shadow(0 4px 4px #0009); } }
+  #boards button:is([data-board="open"], [data-board="legends"]):focus-visible { outline: none; } #boards button:is([data-board="open"], [data-board="legends"]):focus-visible span { outline: 2px solid #ffc25a; outline-offset: 1px; } #boards button:focus-visible .shield { filter: brightness(1.2); }
+  #boards button[aria-expanded="true"] { filter: none; } #boards button[aria-expanded="true"] .shield { filter: brightness(1.22); } #boards button:active .shield { filter: brightness(.88); scale: .994; } #boards button:is([data-board="open"], [data-board="legends"]):active { filter: none; }
+  .view > .court { left: calc(524 * var(--u)); top: max(16px, calc(100 * var(--u))); max-height: calc(100% - max(32px, 116 * var(--u))); width: min(748px, calc(100% - 524 * var(--u) - 16px)); }
+}
+@keyframes hang { from { rotate: -.45deg; } to { rotate: .45deg; } }
+@media (prefers-reduced-motion: reduce) { #boards i { animation: none !important; } }

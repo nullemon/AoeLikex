@@ -1,0 +1,11 @@
+/* First Steps (js/firststeps.js): the light on the button that is to be pressed next, the slip in the panel of Single Player, the last page */
+.glows { animation: glows 1.5s ease-in-out infinite alternate; position: relative; z-index: 2; }
+@keyframes glows { from { filter: brightness(1.08) drop-shadow(0 0 2px #ffd36a); } to { filter: brightness(1.4) drop-shadow(0 0 5px #ffd36a) drop-shadow(0 0 11px #ffb52e); } }
+@media (prefers-reduced-motion: reduce) { .glows { animation: none; filter: brightness(1.35) drop-shadow(0 0 5px #ffd36a) drop-shadow(0 0 11px #ffb52e); } }
+#help-foot { flex: none; display: flex; flex-wrap: wrap; gap: 6px; } #help-foot button { height: 42px; min-height: 42px; } #btn-first { flex: 2 1 230px; font-size: 22px; line-height: 26px; } #help-foot #help-close { flex: 1 1 140px; }
+#first-offer { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: auto; padding: 8px 10px; color: var(--light); text-shadow: var(--cut); font-size: 15.5px; line-height: 20px; border: 8px solid transparent; border-image: var(--sunk) 16 fill / 8px stretch; }
+#first-offer p { grid-column: 1 / -1; margin: 0 0 2px; } #first-offer button { min-height: 44px; padding: 0 14px; } #rivals.many #first-offer { display: none; }
+#screen-end[data-kind="lesson"] :is([hidden], .leafs) { display: none !important; }
+#hud.lesson.placing #tasks .does button { pointer-events: auto; opacity: 1; } /* in the lesson Skip is always there */
+#first-next p { margin: 0 0 8px; text-align: center; }
+@media (min-width: 900px) and (min-height: 521px) { #first-next { position: absolute; left: calc(340 * var(--p)); width: calc(1240 * var(--p)); top: calc(257 * var(--p)); display: grid; grid-auto-rows: calc(119.6 * var(--p)); align-items: center; } #first-next p { margin: 0; color: var(--lamp); font-size: calc(27 * var(--p)); line-height: calc(36 * var(--p)); } #screen-end[data-end="left"] > .sheet.letter::after { background: none; } }

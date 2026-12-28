@@ -1,13 +1,16 @@
-// The archers in the open top of the watchtowers: how they stand, draw and let go, and from where the arrows of a building leave.
+// The archers in the open top of the archer towers: how they stand, draw and let go, and from where the arrows of a building leave.
 // Pictures: tools/blender/tower_men.py. The men are drawn over the tower, each without what the tower hides of him.
 // Nothing here changes the game: when they draw is read from the tower's own cooldown.
 import { TILE_W, TILE_H, PLAYERS, volleyOf, reachOf } from './data.js';
-import { freshJson, freshImage } from './fresh.js';
+import { freshJson, freshImage, later, owe } from './fresh.js';
 import { muzzle } from './fortworks.js';
 
 const BASE = 'assets/sprites/', HW = TILE_W / 2, HH = TILE_H / 2, UP = 39.2;
 export const LAG = 0.16; // seconds between two arrows of one volley, as in js/game.js
 const TURN = Math.PI / 4;
+// The watchman of a watchtower (type lookout), for the four ages: height of the floor, height of the screen round it, half its width, in tiles (STAND in tools/blender/lookout.py).
+const WATCH = { 1: [2.30, 0.40, 0.40], 2: [2.30, 0.36, 0.42], 3: [2.40, 0.38, 0.42], 4: [2.46, 0.38, 0.42] };
+const ROUND = [0, 1, 2, 1, 0, -1, -2, -1, 0, 0, 3, 4, 3, 0]; // how he turns his head and body while he looks about, in eighths of a circle
 const GONE = { 4: 1 }; // whose place falls away when the tower is broken
 // Windows and terraces of the Royal Hall, in map pixels from its middle on the ground, for the four ages.
 const HALL = {
@@ -21,8 +24,8 @@ export class TowerMen {
   constructor(sprites) {
     this.sprites = sprites; this.m = null; this.state = new WeakMap(); this.made = new Map();
     if (typeof Image === 'undefined') return;
-    Promise.all([freshJson(BASE + 'towermen.json'), freshImage(BASE + 'towerfront.png'), sprites.open('towermen.png', true)])
-      .then(([m, front]) => { this.front = front; this.m = m; }).catch(() => { /* the towers shoot on without them */ });
+    owe(Promise.all([later(4, (more) => freshJson(BASE + 'towermen.json', more)), later(4, (more) => freshImage(BASE + 'towerfront.png', more)), later(4, (more) => sprites.open('towermen.png', true, more))])
+      .then(([m, front]) => { this.front = front; this.m = m; }).catch(() => { /* the towers shoot on without them */ }));
   }
   ageOf(e) { return Math.min(4, this.sprites.ages[e.owner] || 1); }
   harm(e) { const part = e.hp / e.maxHp; return part < 0.33 ? 2 : part < 0.66 ? 1 : 0; }
@@ -54,11 +57,31 @@ export class TowerMen {
   draw(R, ctx, game, e, f) {
     const age = this.ageOf(e), m = this.m && this.m.ages[age];
     if (!m || !f || !game) return;
-    const n = Math.min(m.stand.length, volleyOf(e.type, game.players[e.owner].age)), s = this.watch(game, e, n), bad = f.file ? 0 : this.harm(e);
+    const all = volleyOf(e.type, game.players[e.owner].age), down = e.quit === undefined ? 0 : Math.floor((game.time - e.quit) / 0.7), n = Math.min(m.stand.length, Math.max(all - down, game.bows(e))); if (n < 1) return; // one after the other they come down from a tower that burns badly
+    const s = this.watch(game, e, n), bad = f.file ? 0 : this.harm(e);
     for (const k of m.order) {
       if (k >= n || (bad === 2 && GONE[age] === k)) continue;
       R.blit(ctx, this.man(e.owner, age, bad, k, s.dir[k] * m.count + this.pose(game, e, k, s.near)), e.sx, e.sy);
     }
+  }
+  // The man on a watchtower: one of the archers, who stands in the middle of the stand and looks round. The screen in front hides his legs. He never draws his bow.
+  // He has come down when the tower is badly broken, and he looks where enemies were last seen (e.saw, e.sawAt in js/game.js) while they are in sight.
+  lookout(R, ctx, game, e, f) {
+    const age = Math.min(4, +e.style || this.ageOf(e)), m = this.m && this.m.ages[age], W = WATCH[age];
+    if (!m || !f || !game || !W || (!f.file && this.harm(e) === 2)) return;
+    const [F, P, D] = W, alert = e.saw !== undefined && game.time - e.saw < 1.5 && e.sawAt, home = (e.id * 3 + (e.owner ? 1 : 5)) % 8;
+    const dir = alert ? (Math.round(Math.atan2(e.sawAt[1] - e.y, e.sawAt[0] - e.x) / TURN) + 8) % 8 : (home + ROUND[Math.floor(game.time / 2.4 + e.id * 0.61) % ROUND.length] + 8) % 8;
+    const man = this.watchman(e.owner, age, dir * m.count + (alert ? 0 : Math.floor(game.time / 1.3 + e.id * 0.37) % 2), F); if (!man) return;
+    const y = e.sy + 2 * D * HH - (F + P) * UP; // the near corner of the screen's top edge; the edges rise from it to both sides
+    ctx.save(); ctx.beginPath(); ctx.moveTo(e.sx - 64, e.sy - 400); ctx.lineTo(e.sx + 64, e.sy - 400); ctx.lineTo(e.sx + 64, y - 32); ctx.lineTo(e.sx, y); ctx.lineTo(e.sx - 64, y - 32); ctx.closePath(); ctx.clip();
+    R.blit(ctx, man, e.sx, e.sy); ctx.restore();
+  }
+  watchman(owner, age, n, F) {
+    const key = 'w' + owner + '|' + PLAYERS[owner].cloth + '|' + age + '|' + n; let f = this.made.get(key); if (f) return f;
+    const [sx, sy, w, h, ax, ay] = this.m.ages[age].frames[n], from = this.sprites.tintFrame('towermen.png', owner, sx, sy, w, h, 2, true); if (!from) return null;
+    f = { img: from, sx: 0, sy: 0, sw: w + 2, sh: h + 2, ax: ax + 1, ay: ay + 1 + Math.round(F * UP * 2), pixel: 2 };
+    if (this.made.size > 240) this.made.clear();
+    this.made.set(key, f); return f;
   }
   // One picture of man k, without what the tower hides of him. Made once for each pose and place.
   man(owner, age, bad, k, n) {
@@ -85,6 +108,6 @@ export class TowerMen {
     if (e.type !== 'town') return null;
     const dx = p.tx - e.x, dy = p.ty - e.y, u = (dx - dy) * HW, v = (dx + dy) * HH, l = Math.hypot(u, v) || 1;
     const best = HALL[age].map(([x, y]) => ({ x, y, w: x * u / l + (y + 105) * 1.6 * v / l })).sort((a, b) => b.w - a.w), q = best[k % 3], s = 1; // s: how far in front of the hall's middle, x + y in tiles
-    return [e.x + (s + q.x / HW) / 2, e.y + (s - q.x / HW) / 2, (s * HH - q.y) / UP];
+    return [e.x + (s + q.x / HW) / 2, e.y + (s - q.x / HW) / 2 - (e.plan ? 1 : 0), (s * HH - q.y) / UP]; // with a court the hall itself stands a tile behind the middle of the plot
   }
 }

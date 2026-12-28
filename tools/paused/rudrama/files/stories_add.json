@@ -1,0 +1,74 @@
+{
+ "granaries_story": {
+  "s": 42.81,
+  "at": [
+   0.04,
+   3.46,
+   11.72,
+   14.58,
+   21.88,
+   26.91,
+   31.95,
+   37.38
+  ],
+  "say": [
+   "Out of the north-west came the Hunas.",
+   "They fought on horseback, they shot while they rode, and they were gone before the foot soldiers of the Guptas had turned round.",
+   "They did not want the fields.",
+   "They needed the grain in the storehouses, and what they could not carry they burnt, so that nobody else could use it.",
+   "Prince Skandagupta was Samrat Skandagupta now, the emperor.",
+   "If his men chased the Hunas, the Hunas would simply ride away.",
+   "But riders with thousands of horses need fodder every single day.",
+   "So he guarded the grain, gave up the open land, and waited for them where they had to come."
+  ],
+  "key": "7c5311ac4442"
+ },
+ "orugallu_story": {
+  "s": 38.68,
+  "at": [
+   0.04,
+   5.0,
+   13.27,
+   16.52,
+   19.96,
+   26.15,
+   29.55,
+   33.86
+  ],
+  "say": [
+   "Rani Rudrama Devi was the daughter of King Ganapati.",
+   "Her father had no son, so he taught her what a king must know, and he gave her a king's name: Rudradeva Maharaja.",
+   "Now he was old, and she ruled.",
+   "Some of the great lords could not bear it.",
+   "While she was on the road, they shut the gates of Warangal, her own city, behind her.",
+   "Other lords had not decided yet.",
+   "They sat in their halls and waited to see what she would do.",
+   "So she rode to them, from hall to hall, and let them look at their Rani."
+  ],
+  "key": "8f1979fd5612"
+ },
+ "warangal_story": {
+  "s": 38.41,
+  "at": [
+   0.04,
+   6.84,
+   9.26,
+   13.55,
+   18.24,
+   24.38,
+   27.39,
+   32.66
+  ],
+  "say": [
+   "King Mahadeva of Devagiri stood before Warangal with his horsemen and his elephants.",
+   "He was used to winning.",
+   "But Rani Rudrama Devi knew every stone here.",
+   "Her father had begun the inner wall, and she had made it higher.",
+   "Outside it she had thrown up a second wall of earth, with a wide ditch full of water.",
+   "Nobody had tried them yet.",
+   "King Mahadeva could not stay for ever, because his men had to eat.",
+   "She meant to hold for fifteen days, and then to open the gates and see how fast he could ride."
+  ],
+  "key": "7dc9aaa96455"
+ }
+}

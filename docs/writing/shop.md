@@ -4,7 +4,7 @@ For Steam and phones. Marks: **[not finished]** = do not publish this line until
 
 ## Short description
 
-Lead the kings, queens and captains of Indian history. Raise a village, gather rice, wood, stone and iron, and grow through four ages, from huts of mud and bamboo to palaces of red sandstone. Then fight real battles, and read what truly happened.
+Lead the kings, queens and captains of Indian history. Raise a village, gather rice, wood, stone and gold, and grow through four ages, from huts of mud and bamboo to palaces of red sandstone. Then fight real battles, and read what truly happened.
 
 ## Long description
 
@@ -14,7 +14,7 @@ It is night on the river Jhelum, and Alexander is on the other bank. King Porus 
 
 Your realm grows through four ages. In the **Gram Age** you build with mud, bamboo and timber. The **Nagar Age** brings brick, pillared halls and great towns. The **Kila Age** raises walls of granite and sandstone. The **Shahi Age** has domes, arches and the first cannon. Each age has its own buildings and its own soldiers.
 
-In the campaigns you stand where the people of history stood. Hold the river as King Porus. March on Kalinga as Samrat Ashoka, and learn what the victory cost. Face the horsemen of Ghor as Prithviraj Chauhan. Follow Maharana Pratap of Mewar from the siege of Chittor, over the pass of Haldighati, to the last hunt in the hills.
+In the campaigns you lead the armies of the people of history. Hold the river beside King Porus. March on Kalinga with Samrat Ashoka, and learn what the victory cost. Face the horsemen of Ghor beside Prithviraj Chauhan. Follow Maharana Pratap of Mewar from the siege of Chittor, over the pass of Haldighati, to the last hunt in the hills.
 
 No two chapters play alike. In one you close a broken wall by night. In another you starve an army out of a town without a single attack on it. In a third you must reach every beacon before it burns.
 
@@ -30,8 +30,8 @@ Build with care. Choose your ground. Then read the true story, and see how it co
 4. After every chapter, an honest account of what really happened and of what is still in doubt.
 5. Chapters with their own ideas: repair a wall by night, cut off supply carts, move a hidden camp, silence the beacons.
 6. War elephants, chariots, longbowmen, Rajput horsemen, Chola guards, matchlock men and bronze cannon.
-7. A living economy of rice, wood, stone and iron, with villagers, storehouses and a market.
-8. Walls, gates and watchtowers that you place yourself, piece by piece.
+7. A living economy of rice, wood, stone and gold, with villagers, storehouses and a market.
+8. Walls, gates, archer towers and watchtowers that you place yourself, piece by piece.
 9. Buildings that fall leave ruins, and the ruins show what stood there.
 10. A second way to win: finish the wonder of your age and see it stand for eight minutes.
 
