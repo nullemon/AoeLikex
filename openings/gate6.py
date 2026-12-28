@@ -333,6 +333,7 @@ def leaf(sy, mats, Works):
     # half of the ring with the sign: the line between the leaves cuts it exactly in the middle
     out += sign(sy, mats)
     [w.beam((X(W_ - .03), -.115, a), (X(W_ - .03), -.115, b), .06, .05, '#875630', B, up=(0, 1, 0)) for a, b in ((.05, 2.16), (6.12, H_))]          # the bronze edge where the leaves meet
+    if sy > 0: w.beam((X(W_ + .004), .10, 1.86), (X(W_ + .004), .10, 6.2), .075, .05, dark[1], T, up=(0, 1, 0))          # a lath behind the gap: no scratch of light through the elephant
     out.append(w.mesh('leaf', mats)); return out
 
 
@@ -395,16 +396,22 @@ def fires(mats, Works):
         for k in range(22): a = k * 2 * math.pi / 22; w.post((x + .53 * math.cos(a), y + .53 * math.sin(a), 1.30), (x + .60 * math.cos(a), y + .60 * math.sin(a), 1.30), .032, .018, '#e0a452', 10, 8)
         for k in range(9): a = k * 2.4 + g.uniform(-.3, .3); b_ = V3(math.cos(a), math.sin(a), 0); p = V3(x, y, 0) + b_ * .40 + [0, 0, 1.40]; e = V3(x, y, 0) - b_ * g.uniform(.0, .10) + [0, 0, 1.58 + g.uniform(-.05, .08)]; rr = g.uniform(.042, .060); w.post(p, e, 1, 1, ('#3a2617', '#2a1a10', '#4a3220')[k % 3], 0, 9, [(0, .01), (.0, rr), (.5, rr * 1.06), (1., rr * .9), (1.001, .01)])
         l = bpy.data.lights.new('fire', 'POINT'); L.append((l, None)); l.energy = 400 * float(__import__('os').environ.get('FIRE', 1.)); l.color = (1., .50, .17); l.shadow_soft_size = .34; o = bpy.data.objects.new('fire', l); bpy.context.scene.collection.objects.link(o); o.location = (x - .30, y * .965, 2.12); o.visible_camera = False
-    w.mesh('bowls', mats); n = Mat('flame6'); h = n.attr('h', False); lw = n.node('LayerWeight', .35, out=1); em = n.node('Emission', n.mix(n.map(h, .0, .7), (1., .43, .055), (1., .17, .004)), n.map(h, .0, .8, 5.2, 1.9)); tr = n.node('BsdfTransparent'); x_ = n.N.new('ShaderNodeMixShader'); n.L.new(n.f('MULTIPLY', n.f('POWER', n.f('SUBTRACT', 1., lw), 1.15), n.f('MULTIPLY', n.map(h, .50, 1., .97, 0.), n.map(h, .0, .10, .2, 1.))), x_.inputs[0]); n.L.new(tr, x_.inputs[1]); n.L.new(em, x_.inputs[2]); n.L.new(x_.outputs[0], n.o.inputs[0])
+    w.mesh('bowls', mats); n = Mat('flame6'); h = n.attr('h', False); lw = n.node('LayerWeight', .35, out=1); em = n.node('Emission', n.mix(n.map(n.f('ADD', lw, n.f('MULTIPLY', h, .55)), .02, .62), (1., .62, .085), (1., .30, .004)), n.f('MULTIPLY', n.map(h, .0, .9, 1.9, .85), n.map(lw, .1, .7, 1.25, .7))); tr = n.node('BsdfTransparent'); x_ = n.N.new('ShaderNodeMixShader'); n.L.new(n.f('MULTIPLY', n.f('POWER', n.f('SUBTRACT', 1., lw), .50), n.f('MULTIPLY', n.map(h, .50, 1., .97, 0.), n.map(h, .0, .10, .2, 1.))), x_.inputs[0]); n.L.new(tr, x_.inputs[1]); n.L.new(em, x_.inputs[2]); n.L.new(x_.outputs[0], n.o.inputs[0])
     T = [(x + g.uniform(-.24, .24), y + g.uniform(-.24, .24), g.uniform(.45, 1.0) * (1 - .35 * (k > 8)), g.uniform(.055, .12), g.uniform(0, 6.28), g.uniform(.7, 1.15)) for x, y in FIRE for k in range(15)]; nz, na = 15, 12; v = np.linspace(0, 1, nz); a = np.arange(na) * 2 * math.pi / na; r_ = np.sqrt(np.clip(v * 3.2, 0, 1)) * (1 - v) ** .75 * 1.25
     def at(t):
         P = []
         for x, y, H_, R_, p, f in T: s_ = 1 + .10 * math.sin(f * 2.2 * t + p); lx, ly = .16 * v ** 1.6 * np.sin(f * 2.6 * t + p - 2.4 * v), .16 * v ** 1.6 * np.sin(f * 2.1 * t + 2 * p - 2.1 * v); P.append(np.stack([x + (lx * H_)[:, None] * 1.6 + R_ * r_[:, None] * np.cos(a), y + (ly * H_)[:, None] * 1.6 + R_ * r_[:, None] * np.sin(a), np.repeat((1.36 + v * H_ * s_)[:, None], na, 1)], -1))
         return np.concatenate([q.reshape(-1, 3) for q in P])
     i, j = np.meshgrid(np.arange(nz - 1), np.arange(na), indexing='ij'); q = (j + 1) % na; F = np.stack([i * na + j, i * na + q, (i + 1) * na + q, (i + 1) * na + j], -1).reshape(-1, 4); o = flat_mesh('flames', at(0), np.concatenate([F + k * nz * na for k in range(len(T))]), n.m, dict(h=np.tile(np.repeat(v, na), len(T)))); o.visible_shadow = False; m = Mover(o)
+    n = Mat('spark6'); n.L.new(n.node('Emission', (1., .42, .04), 7.), n.o.inputs[0]); K = [(x, y, g.uniform(0, 1), g.uniform(.45, .8), g.uniform(-.25, .25), g.uniform(-.25, .25), g.uniform(0, 6.28), g.uniform(.005, .010)) for x, y in FIRE for _ in range(9)]; T4 = np.array([(1, 0, -.7), (-1, 0, -.7), (0, 1, .7), (0, -1, .7)], float)
+    def sparks(t):          # a few, slow, each fades in and out by its size
+        P = []
+        for x, y, p, v, a, b, q, r in K: u = (p + v * t) % 1.; P.append(np.array((x + a * (.4 + u) + .07 * math.sin(5 * u + q), y + b * (.4 + u) + .07 * math.cos(4 * u + q), 1.75 + 1.5 * u)) + T4 * r * math.sin(math.pi * u))
+        return np.concatenate(P)
+    o2 = flat_mesh('sparks', sparks(0), np.concatenate([np.array([(0, 1, 2, 2), (0, 1, 3, 3), (0, 2, 3, 3), (1, 2, 3, 3)])[:, [0, 1, 2]] + 4 * k for k in range(len(K))]), n.m, smooth=False); o2.visible_shadow = o2.visible_diffuse = False; m2 = Mover(o2)
     class Fire:
         def to(s, f):          # by day the fire counts less
-            m.to(at(f / 24), at((f + 1) / 24))
+            m.to(at(f / 24), at((f + 1) / 24)); m2.to(sparks(f / 24), sparks(f / 24 + .012))
             for l, _ in L: l.energy = 400 * float(__import__('os').environ.get('FIRE', 1.)) * (.55 + .45 * ease(f / 24, -.4, 1.2)) * (1 - .55 * ease(f / 24, 1.4, 2.8))
     return Fire()
 

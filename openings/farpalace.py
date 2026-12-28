@@ -16,8 +16,12 @@ def rise(x):
     x = np.asarray(x, float); a, b = P6.sm(x, 60, X_TOWN + 20), P6.sm(x, X_TOWN, XP + 80.); q = float(fz(P6.park(118.))); return q * a + (Z0 - q) * b
 SMOKE = ((285., -46.), (330., 120.), (395., -118.), (430., 172.), (250., 64.), (452., -222.), (505., 262.))          # the small houses with a morning fire: the town leaves them room
 SQUARE = 72.          # an open place before the water, so that the eye finds the canal over the roofs
+_g = np.random.RandomState(12); TREES = []
+while len(TREES) < 40:          # single trees among the houses, more at the sides than in the middle; the town leaves them room
+    _x = _g.uniform(150., X_TOWN - SQUARE - 6); _y = _g.choice((-1, 1)) * (22. + (.46 * _x - 16.) * _g.rand() ** .75)
+    if min([abs(_x - a) + abs(_y - b) for a, b in [*TREES, *SMOKE]]) > 20.: TREES.append((_x, _y))
 _old = P6.free
-def free(x, y): x0, y0 = float(bx(x)), y / K; return (X_TOWN - SQUARE < x < X_TOWN and abs(y) < 95 + 12 * np.sin(x / 9.)) or (X_TOWN - 6 < x < fx(440) and abs(y0) < P6.side(x0) + 2) or (x0 > 318 and abs(y0) < .33 * x0) or x > 1900 or any(abs(x - a) < 5. and abs(y - b) < 6. for a, b in SMOKE)
+def free(x, y): x0, y0 = float(bx(x)), y / K; return (X_TOWN - SQUARE < x < X_TOWN and abs(y) < 95 + 12 * np.sin(x / 9.)) or (X_TOWN - 6 < x < fx(440) and abs(y0) < P6.side(x0) + 2) or (x0 > 318 and abs(y0) < .33 * x0) or x > 1900 or any(abs(x - a) < 5. and abs(y - b) < 6. for a, b in SMOKE) or any(abs(x - a) < 3.2 and abs(y - b) < 3.2 for a, b in TREES)
 def own(x, y): return (1 - P6.sm(x, 330, 400)) * (1 - P6.sm(np.abs(y) - np.interp(x, (250, 262), (74., 104.)), 0, 5))
 
 
