@@ -45,6 +45,7 @@ export class GameMap {
     this._closed = new Uint32Array(n);
     this._run = this.now = 0; // now: the clock of the game (js/game.js pathTo)
     this.nodes = [];
+    this.bridges = []; this.deck = null; // js/bridges.js
     this.starts = []; this.pals = null; // pals: who stands with whom, only where there are teams (js/game.js)
     this.out = new Uint8Array(n); // 1 beyond the edge of the land
     this.near = new Int32Array(n); // the tile itself, or the nearest one on the land
@@ -65,12 +66,12 @@ export class GameMap {
     if (i < 0 || j < 0 || i >= this.size || j >= this.size) return false;
     const k = j * this.size + i;
     if (who >= 100) return this.afloat[k] >= (who >= 200 ? 2 : 1); if (who >= 50) who -= 50;
-    return this.terrain[k] !== T_WATER && (this.block[k] === 0 || this.side[k] === who + 9 || (this.pals !== null && who >= 0 && this.side[k] > 8 && this.pals[who][this.side[k] - 9]));
+    return (this.terrain[k] !== T_WATER || (this.deck !== null && this.deck[k] > 0)) && (this.block[k] === 0 || this.side[k] === who + 9 || (this.pals !== null && who >= 0 && this.side[k] > 8 && this.pals[who][this.side[k] - 9]));
   }
   // Where a boat floats: 1 with water all round the tile, 2 with water two tiles wide all round it, 0 elsewhere (land, fords, rocks, a bridge of boats, the shallows along the bank).
   // Made when first asked for, and anew when something was set into the water. A battle that lays or takes away a bridge itself sets map.deep = null.
   get afloat() {
-    if (this.deep) return this.deep; const N = this.size, out = this.deep = new Uint8Array(N * N), herd = this.shoal = new Uint8Array(N * N), wet = (i, j) => i < 0 || j < 0 || i >= N || j >= N || this.out[j * N + i] || (this.terrain[j * N + i] === T_WATER && !this.block[j * N + i] && !herd[j * N + i]);
+    if (this.deep) return this.deep; const N = this.size, out = this.deep = new Uint8Array(N * N), herd = this.shoal = new Uint8Array(N * N), wet = (i, j) => i < 0 || j < 0 || i >= N || j >= N || this.out[j * N + i] || (this.terrain[j * N + i] === T_WATER && !this.block[j * N + i] && !herd[j * N + i] && !this.low(j * N + i));
     for (const m of (this.flora ? this.flora.marks : [])) if (m.name === 'buffalo') for (let j = Math.floor(m.y - HERD); j <= m.y + HERD; j++) for (let i = Math.floor(m.x - HERD); i <= m.x + HERD; i++) if (this.inside(i, j) && Math.hypot(i + 0.5 - m.x, j + 0.5 - m.y) < HERD) herd[j * N + i] = 1; // buffalo lie in the river (js/flora.js, js/life.js): no hull ever comes over them
     const round = (i, j, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (!wet(i + x, j + y)) return false; return true; };
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (this.inside(i, j) && round(i, j, 1)) out[j * N + i] = round(i, j, 2) ? 2 : 1;
@@ -79,8 +80,10 @@ export class GameMap {
     return out;
   }
   shifted() { this.trails = this.holes = null; this.changed = (this.changed || 0) + 1; } // whoever changes terrain or block by himself says so: ways may have opened or closed
+  low(k) { return this.deck !== null && this.deck[k] > 0 && this.bridges[this.deck[k] - 1][0] === 'wood'; } // a bridge of wood: no boat comes under it
+  floor(k) { return this.deck !== null && this.deck[k] ? T_GRASS : this.terrain[k]; } // what is under the feet: the planks of a bridge give neither dust nor splashes
   dry(x, y) { const i = Math.floor(x), j = Math.floor(y); return this.inside(i, j) && this.terrain[j * this.size + i] !== T_WATER; } // land or ford: no place for a hull
-  aground(x, y) { const i = Math.floor(x), j = Math.floor(y); return this.inside(i, j) && (this.terrain[j * this.size + i] !== T_WATER || !!(this.afloat && this.shoal[j * this.size + i])); } // the same, and where animals lie in the water
+  aground(x, y) { const i = Math.floor(x), j = Math.floor(y); return this.inside(i, j) && (this.terrain[j * this.size + i] !== T_WATER || this.low(j * this.size + i) || !!(this.afloat && this.shoal[j * this.size + i])); } // the same, and where animals lie in the water
   // How much room a great machine has on a tile: 2 free ground on all sides, 1 a way of two tiles, or a gate that is open to it, or just before one, 0 it is too narrow.
   room(i, j, who) {
     if (who >= 50) who -= 50; const N = this.size, at = (a, b) => (this.passable(i + a, j + b, who) ? 1 : 0), door = (a, b) => i + a >= 0 && j + b >= 0 && i + a < N && j + b < N && this.side[(j + b) * N + i + a] > 8 && at(a, b);
@@ -236,7 +239,7 @@ export class GameMap {
     for (let j = ty; j < ty + size; j++) for (let i = tx; i < tx + size; i++) {
       if (!this.inside(i, j)) return false;
       const k = this.idx(i, j);
-      if (this.terrain[k] === T_WATER || this.terrain[k] === T_FORD || this.block[k] || this.occ[k]) return false;
+      if (this.terrain[k] === T_WATER || this.terrain[k] === T_FORD || (this.deck !== null && this.deck[k] > 0) || this.block[k] || this.occ[k]) return false;
     }
     return true;
   }
@@ -395,9 +398,9 @@ export class GameMap {
     const N = this.size, key = `${who}${tight ? 't' : ''}${foe ? 'b' : ''}`, now = this.now, at = this.changed || 0; let a = (this.zones ??= new Map()).get(key);
     if (a && now >= a.t && now - a.t < 20 && (a.at === at || (now > a.t && now - a.t < 0.3))) return a.tiles;
     if (!a) this.zones.set(key, a = { tiles: new Uint16Array(N * N) });
-    a.t = now; a.at = at; this.work += N * N / 30; const L = a.tiles, core = tight ? this.core : null, row = this._row ??= new Int32Array(N * N), { terrain, block, side } = this, deep = who >= 100 ? this.afloat : null, least = who >= 200 ? 2 : 1, simple = !deep && !this.pals, out = this.out; let n = 0;
+    a.t = now; a.at = at; this.work += N * N / 30; const L = a.tiles, core = tight ? this.core : null, row = this._row ??= new Int32Array(N * N), { terrain, block, side, deck } = this, deep = who >= 100 ? this.afloat : null, least = who >= 200 ? 2 : 1, simple = !deep && !this.pals, out = this.out; let n = 0;
     for (let k = 0; k < N * N; k++) { // 65535: open ground without a number yet
-      const yes = simple ? (terrain[k] !== T_WATER && (block[k] === 0 || side[k] === who + 9)) || (!!foe && side[k] > 0 && !out[k] && (side[k] & 7) !== who + 1) : deep ? deep[k] >= least : this.passable(k % N, (k / N) | 0, who) || (!!foe && !this.out[k] && !!foe(k)); L[k] = yes && (!core || core[k]) ? 65535 : 0;
+      const yes = simple ? ((terrain[k] !== T_WATER || (deck !== null && deck[k] > 0)) && (block[k] === 0 || side[k] === who + 9)) || (!!foe && side[k] > 0 && !out[k] && (side[k] & 7) !== who + 1) : deep ? deep[k] >= least : this.passable(k % N, (k / N) | 0, who) || (!!foe && !this.out[k] && !!foe(k)); L[k] = yes && (!core || core[k]) ? 65535 : 0;
     }
     for (let s = 0; s < N * N; s++) {
       if (L[s] !== 65535) continue; if (n < 65534) n++; let q = 0, end = 1; row[0] = s; L[s] = n;

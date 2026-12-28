@@ -53,7 +53,7 @@ function course(map, land, { kind, shores, track, near }, ring, fair) { // true:
   const poor = was.length > 2 ? was.indexOf(Math.max(...was)) : was[0] > was[1] ? 0 : 1, s = map.starts[poor], goal = Math.min(...was), gap = new Float32Array(n).fill(HOLD);
   const hold = (i, j) => { for (let b = -HOLD; b <= HOLD; b++) for (let a = -HOLD; a <= HOLD; a++) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < N && y < N) gap[y * N + x] = Math.min(gap[y * N + x], Math.hypot(a, b)); } };
   for (const [i, j] of grown) hold(i, j);
-  for (let k = 0; k < n; k++) { const i = k % N, j = (k - i) / N; if (Math.hypot(i - s.x, j - s.y) < 62 && (track[k] < 1 || kind[k] === '#' || kind[k] === '=' || !map.inside(i, j) || land.towns.some((t) => t.holds(i + 0.5, j + 0.5)))) hold(i, j); }
+  for (let k = 0; k < n; k++) { const i = k % N, j = (k - i) / N; if (Math.hypot(i - s.x, j - s.y) < 62 && (track[k] < 1 || kind[k] === '#' || kind[k] === '=' || (map.deck && map.deck[k]) || !map.inside(i, j) || land.towns.some((t) => t.holds(i + 0.5, j + 0.5)))) hold(i, j); }
   const found = []; // the cheapest course to each end
   for (const half of [4, 3.4, 3]) for (let w = 0; w < 48; w++) for (const more of [7, 9, 11, 14, 17]) {
     const a = w * Math.PI / 24, R = goal + more, x1 = s.x + 0.5 + Math.cos(a) * R, y1 = s.y + 0.5 + Math.sin(a) * R; let best = null, least = 1e9; if (!map.inside(Math.floor(x1), Math.floor(y1)) || gap[Math.floor(y1) * N + Math.floor(x1)] < half + 1.8) continue;
@@ -91,7 +91,7 @@ export function waters(map) {
   }
   // main: the land on which the halls stand, with all its fords; an island in the river is not of it
   const main = new Uint8Array(N * N), o = map.starts && map.starts[0], q = o ? [Math.floor(o.y + 4) * N + Math.floor(o.x + 4)] : []; for (const k of q) main[k] = 1;
-  for (const k of q) { const i = k % N; for (const m of [i < N - 1 ? k + 1 : k, i ? k - 1 : k, k + N, k - N]) if (m >= 0 && m < N * N && !main[m] && !map.out[m] && map.terrain[m] !== T_WATER) { main[m] = 1; q.push(m); } }
+  for (const k of q) { const i = k % N; for (const m of [i < N - 1 ? k + 1 : k, i ? k - 1 : k, k + N, k - N]) if (m >= 0 && m < N * N && !main[m] && !map.out[m] && (map.terrain[m] !== T_WATER || (map.deck && map.deck[m]))) { main[m] = 1; q.push(m); } }
   return (map.waters = { of, list, main });
 }
 export const navigable = (g) => !g.mission && waters(g.map).list.length > 0;
@@ -113,7 +113,7 @@ function plot(map, tx, ty) {
   const N = map.size, T = map.terrain;
   for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) if (!map.inside(tx + i, ty + j)) return 'The land ends here';
   const f = facing(map, tx, ty); if (f === -2) return 'Too far out: half of it must stand on the bank'; if (f < 0) return 'It must stand on the bank, half over the water';
-  for (let j = -SHUN; j < SIZE + SHUN; j++) for (let i = -SHUN; i < SIZE + SHUN; i++) if (map.inside(tx + i, ty + j) && T[(ty + j) * N + tx + i] === T_FORD) return 'Too near the ford: the way across must stay open';
+  for (let j = -SHUN; j < SIZE + SHUN; j++) for (let i = -SHUN; i < SIZE + SHUN; i++) if (map.inside(tx + i, ty + j) && (T[(ty + j) * N + tx + i] === T_FORD || (map.deck && map.deck[(ty + j) * N + tx + i]))) return `Too near the ${T[(ty + j) * N + tx + i] === T_FORD ? 'ford' : 'bridge'}: the way across must stay open`;
   let way = false; for (let j = -1; j <= SIZE; j++) for (let i = -1; i <= SIZE; i++) if (map.inside(tx + i, ty + j) && waters(map).main[(ty + j) * N + tx + i]) way = true;
   if (!way) return 'Nobody can walk there: it is an island';
   const of = waters(map).of, x = tx + 2 + OUT[f][0] * 1.9, y = ty + 2 + OUT[f][1] * 1.9; for (let j = -2; j < SIZE + 2; j++) for (let i = -2; i < SIZE + 2; i++) if (map.inside(tx + i, ty + j) && of[(ty + j) * N + tx + i] && (i < 0 || j < 0 || i >= SIZE || j >= SIZE) && clear(map, x, y, tx + i + 0.5, ty + j + 0.5)) return of[(ty + j) * N + tx + i];
@@ -141,7 +141,7 @@ export function yardBar(g, owner, tx, ty) {
   return null;
 }
 // For the plan in the hand of the player: may this tile of it be as it is?
-export const yardTile = (g, i, j) => { const m = g.map, k = m.inside(i, j) && m.idx(i, j); return k !== false && !m.block[k] && !m.occ[k] && m.terrain[k] !== T_FORD && !!g.players[0].explored[k]; };
+export const yardTile = (g, i, j) => { const m = g.map, k = m.inside(i, j) && m.idx(i, j); return k !== false && !m.block[k] && !m.occ[k] && m.terrain[k] !== T_FORD && !(m.deck && m.deck[k]) && !!g.players[0].explored[k]; };
 
 // Every plot on the bank that suits, the nearest on foot from a hall first: [steps, tx, ty, water]. Counted from the open ground within six tiles of its middle, so that no side of the hall is favoured.
 function banks(g, s, most) {

@@ -27,13 +27,13 @@ export class Rampart {
     const map = this.g.map;
     if (!map.inside(i, j)) return true;
     const k = map.idx(i, j);
-    return map.terrain[k] === T_WATER || (map.block[k] > 0 && map.side[k] === 0);
+    return (map.terrain[k] === T_WATER && !(map.deck && map.deck[k])) || (map.block[k] > 0 && map.side[k] === 0);
   }
   // The same for the whole land at once, 1 where it is closed: made anew only when something was set up or fell.
   wild() {
     const map = this.g.map, n = map.size * map.size, was = map.wild; if (was && was.at === map.changed) return was.tiles;
     const { terrain, block, side, out } = map, tiles = was ? was.tiles : new Uint8Array(n);
-    for (let k = 0; k < n; k++) tiles[k] = out[k] || terrain[k] === T_WATER || (block[k] > 0 && side[k] === 0) ? 1 : 0;
+    for (let k = 0; k < n; k++) tiles[k] = out[k] || (terrain[k] === T_WATER && !(map.deck && map.deck[k])) || (block[k] > 0 && side[k] === 0) ? 1 : 0;
     map.wild = { tiles, at: map.changed }; return tiles;
   }
   // Every tile that can be walked to from the start. shut: 1 for each closed tile. People go round corners only where both sides are free, so straight steps are enough.
@@ -79,7 +79,7 @@ export class Rampart {
     for (let q = lo; q < hi; q++) for (let p = lo; p < hi; p++) for (let s = 0; s < 2; s++) {
       const i = s ? q : p, j = s ? p : q, k = j * N + i, at = q * W + p, free = !wild[k];
       open[s][at + 1] = open[s][at] + (free ? 1 : 0);
-      bad[s][at + 1] = bad[s][at] + (free && (map.terrain[k] === T_FORD || map.side[k] || map.occ[k]) ? 1 : 0);
+      bad[s][at + 1] = bad[s][at] + (free && (map.terrain[k] === T_FORD || (map.deck && map.deck[k]) || map.side[k] || map.occ[k]) ? 1 : 0);
     }
     const lim = (v) => Math.max(0, Math.min(N - 1, v)), sum = (t, s, q, a, b) => t[s][q * W + b + 1] - t[s][q * W + a], picks = [], most = this.roomy ? 54 : 38;
     for (const less of [0, 2, 4, 6]) { if (less) box(less); // the town has grown so wide that no line round it is free: closer to the hall then, and the houses farthest out stay outside
@@ -236,7 +236,7 @@ export class Rampart {
   // Whoever is shut in or out without a gate is let through: the piece of wall beside him that lets him reach the town comes down again.
   free(vills) {
     const g = this.g, map = g.map, N = map.size, me = map.starts[this.owner], own = this.owner;
-    const shut = new Uint8Array(N * N); for (let k = 0; k < N * N; k++) if ((map.side[k] & 7) !== own + 1 && (map.block[k] > 0 || map.terrain[k] === T_WATER) && (!map.pals || !map.passable(k % N, (k / N) | 0, own))) shut[k] = 1;
+    const shut = new Uint8Array(N * N); for (let k = 0; k < N * N; k++) if ((map.side[k] & 7) !== own + 1 && (map.block[k] > 0 || (map.terrain[k] === T_WATER && !(map.deck && map.deck[k]))) && (!map.pals || !map.passable(k % N, (k / N) | 0, own))) shut[k] = 1;
     for (const b of g.active) if (b.owner === own && b.def.line && b.kind === 'building' && !b.dead) for (let y = 0; y < (b.h || b.size); y++) for (let x = 0; x < (b.w || b.size); x++) shut[(b.ty + y) * N + b.tx + x] = 1;
     const seen = this.flood([me.x, me.y], shut);
     for (const v of vills) {

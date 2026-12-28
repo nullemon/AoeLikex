@@ -8,6 +8,7 @@ import { wishStudy, begin } from './vidya.js';
 import { Rampart } from './rampart.js';
 import { LOT, offOf } from './market.js';
 import { onWay } from './regions.js';
+import { clear, hold, watch } from './bridges.js';
 import { helm, raiseYard, wantsYard } from './dock.js';
 import { manner } from './rivals.js';
 import { sideOf } from './tidings.js';
@@ -362,7 +363,7 @@ export class AI {
     const g = this.g, cfg = this.cfg, me = this.owner, s = g.map.starts[me], o = g.map.starts[this.foe];
     for (const set of [this.attackers, this.raiders]) for (const id of set) { const u = g.byId.get(id); if (!u || u.dead) set.delete(id); }
     const home = army.filter((u) => !this.attackers.has(u.id) && !this.raiders.has(u.id) && !this.posts?.has(u.id));
-    const toward = (k) => (g.map.land.way ? onWay(g.map.land, me, k, this.foe) : { x: s.x + (o.x - s.x) * k, y: s.y + (o.y - s.y) * k });
+    const toward = (part) => clear(g.map, (k) => (g.map.land.way ? onWay(g.map.land, me, k, this.foe) : { x: s.x + (o.x - s.x) * k, y: s.y + (o.y - s.y) * k }), part); // never on a bridge or right before it
 
     // a few stragglers do not hold up the next wave, and an enemy without soldiers is not given time to recover
     const mild = g.time < (cfg.mercy || 0) && !this.target() && !this.weak, final = this.final;
@@ -428,6 +429,7 @@ export class AI {
       }
     }
 
+    if (hold(this, home)) return; // the enemy is at a bridge near the town: js/bridges.js
     if (!this.attackers.size) { // gather the home army in front of the base
       const d = Math.hypot(o.x - s.x, o.y - s.y), at = own ? { x: own.x + Math.sign(o.x - s.x) * 5, y: own.y + Math.sign(o.y - s.y) * 5 } : this.yard ? { x: s.x + (this.yard.x - s.x) * 0.5, y: s.y + (this.yard.y - s.y) * 0.5 } : toward(7 / d); // on the square, near its villagers: at the far end of the drill ground they came too late
       const stray = army.filter((u) => !this.raiders.has(u.id) && !this.posts?.has(u.id) && !u.order && Math.hypot(u.x - at.x, u.y - at.y) > 5 + Math.sqrt(army.length) * 1.3);
@@ -585,7 +587,7 @@ export class AI {
   }
   // Where a watchtower stands: at the edge of the town, the first towards the enemy, the second on the flank.
   outlook(town) {
-    const g = this.g, s = town, o = g.map.starts[this.foe], second = g.active.some((e) => e.owner === this.owner && e.type === 'lookout' && !e.dead);
+    const g = this.g, s = town, o = g.map.starts[this.foe], second = g.active.some((e) => e.owner === this.owner && e.type === 'lookout' && !e.dead), at = watch(this); if (at) return at; // where a bridge leads to its town
     const a = Math.atan2(o.y - s.y, o.x - s.x) + (second ? (this.owner ? 1.7 : -1.7) : 0), far = this.yard ? 19 : 15;
     for (const r of [far, far - 3, far + 3, far - 6]) for (const turn of r < far - 3 ? [0] : [0, 0.45, -0.45]) { const at = this.site('lookout', s.x + Math.cos(a + turn) * r, s.y + Math.sin(a + turn) * r, 0, 3, false); if (at) return at; }
     return null;

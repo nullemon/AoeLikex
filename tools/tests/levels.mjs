@@ -11,11 +11,13 @@ const seen = (g, e) => g.players[0].visible[Math.floor(e.y) * g.map.size + Math.
 for (const place of [null, 'ganges', 'mewar', 'kaveri', 'punjab']) for (const seed of [1, 2, 3, 4]) {
   const at = `${place || 'old land'} seed ${seed}`, E = new Game({ seed, size: 188, difficulty: 'easy', place }), M = new Game({ seed, size: 188, difficulty: 'standard', place }), H = new Game({ seed, size: 188, difficulty: 'hard', place }), G = GIFT.easy;
   const res = (g, o) => JSON.stringify(g.players[o].res), vill = (g, o) => g.ents.filter((e) => e.owner === o && e.type === 'villager').length;
-  const gold = (g) => near(g, 0, 'iron', G.near), stone = (g) => near(g, 0, 'stone', G.near), all = (g) => g.ents.filter((e) => e.kind === 'node').length;
+  const gold = (g) => near(g, 0, 'iron', G.near), stone = (g) => near(g, 0, 'stone', G.near), all = (g) => g.ents.filter((e) => e.kind === 'node').length, rocks = (g) => g.ents.filter((e) => e.kind === 'node' && e.type !== 'tree').length;
+  // the trees that would hide the two new rocks were never there (js/levels.js line 28), and no other is missing or new
+  const trees = (g) => g.ents.filter((e) => e.type === 'tree'), key = (e) => e.x + ' ' + e.y, gone = (E, M) => { const e = new Set(trees(E).map(key)), m = new Set(trees(M).map(key)), fresh = [...gold(E), ...stone(E)].filter((r) => ![...gold(M), ...stone(M)].some((q) => key(q) === key(r))); return trees(E).every((t) => m.has(key(t))) && trees(M).every((t) => e.has(key(t)) || fresh.some((r) => far(t, r) < 5)); };
   const fine = [
     ['stock', res(E, 0) === JSON.stringify(G.stock) && res(E, 1) === JSON.stringify(START_RES) && res(M, 0) === JSON.stringify(START_RES) && res(H, 0) === res(H, 1)],
     ['villagers', vill(E, 0) === START.hands + G.hands && [vill(E, 1), vill(M, 0), vill(H, 0), vill(M, 1)].every((n) => n === START.hands)],
-    ['one more rock of each', gold(E).length === gold(M).length + 1 && stone(E).length === stone(M).length + 1 && all(E) === all(M) + 2 && all(H) === all(M)],
+    ['one more rock of each', gold(E).length === gold(M).length + 1 && stone(E).length === stone(M).length + 1 && rocks(E) === rocks(M) + 2 && all(H) === all(M) && gone(E, M)],
     ['rocks hold half as much again', gold(E).every((e) => e.amount === NODES.iron.amount * G.rich) && stone(E).every((e) => e.amount === NODES.stone.amount * G.rich) && gold(M).every((e) => e.amount === NODES.iron.amount)],
     ['a gold and a stone rock in sight at once, within 10 tiles', gold(E).some((e) => seen(E, e) && far(e, E.map.starts[0]) <= 10) && stone(E).some((e) => seen(E, e) && far(e, E.map.starts[0]) <= 10)],
     ['fruit is richer', sum(near(E, 0, 'berry', G.near).map((e) => e.amount)) === G.rich * sum(near(M, 0, 'berry', G.near).map((e) => e.amount))],
