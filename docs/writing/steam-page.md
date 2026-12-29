@@ -3,6 +3,8 @@
 ## Name
 Age of India *(have the name checked first)*
 
+**Developer and publisher:** Kang Way Games
+
 ## Short description (204 letters; Steam allows about 300)
 Raise a village of mud and thatch into a realm of red sandstone, then lead war elephants, riders and cannon through 69 battles of Indian history. After each one, a narrator tells you what really happened.
 
@@ -34,6 +36,12 @@ Rain comes over the hills, the earth turns dark, and puddles stand in the hollow
 [*]Lines, columns and other formations
 [*]A map maker: draw your own land and play on it
 [/list]
+
+[h2]The enemy has a village too[/h2]
+His people cut wood, dig stone and gold, work the fields and put up new buildings while you play. Send a raid, or be raided. Most battles last about an hour, and you can save at any time.
+
+[h2]Accessibility[/h2]
+Captions for cries and alarms, a light on the side where you are attacked, messages read aloud, large letters and buttons, clear colours, less movement, a very slow pace, and orders while time stands still. All of it can be switched on in the options.
 
 [h2]Good to know[/h2]
 Age of India is for one player. The interface is in English. Eight more legends can be seen on the campaign map as "Coming soon".

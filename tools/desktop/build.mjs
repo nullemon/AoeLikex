@@ -45,7 +45,7 @@ for (const n of TAKE) take(path.join(ROOT, n), path.join(app, 'game', n));
 for (const f of ['main.js', 'preload.cjs', 'icon.png']) fs.copyFileSync(path.join(HERE, f), path.join(app, f));
 const { name, productName, version, author, type, main } = pack; fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name, productName, version, author, type, main }, null, 2));
 const page = path.join(app, 'game/index.html'); fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, '')); // a line for a web page only
-fs.renameSync(path.join(OUT, 'LICENSE'), path.join(OUT, 'LICENSE.electron.txt')); // LICENSES.chromium.html lies there already
+fs.renameSync(path.join(OUT, 'LICENSE'), path.join(OUT, 'LICENSE.electron.txt')); fs.copyFileSync(path.join(ROOT, 'tools/desktop/SOURCES.txt'), path.join(OUT, 'SOURCES.txt')); /* the source of the heights asks to be named */ // LICENSES.chromium.html lies there already
 const exe = path.join(OUT, win ? 'AgeOfIndia.exe' : 'AgeOfIndia'); fs.renameSync(path.join(OUT, win ? 'electron.exe' : 'electron'), exe);
 
 const { flipFuses, FuseVersion, FuseV1Options: F } = await import('@electron/fuses'); // the program cannot be used as anything else than this game
