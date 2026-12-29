@@ -23,3 +23,11 @@ Proof: with the old `js/title.js` the new test finds the missing people of the v
 ## 3. Sentences of the book of buildings without a second source
 
 **Done, but for two.** For 14 of 16 a second source was found and opened; they stand in `docs/writing/ALMANAC.md`. Two sentences were wrong and are corrected there and in `js/history.js`: the war boat (six other boats, seven with his own) and the toradar (it has its name from the tora, the cord that fired the gun). `khandait` and `tower` stay marked: no second source could be opened. `tools/tests/almanac.mjs`: all well.
+
+## 4. Wishes for the narrator, and the credits
+
+**Done.** All spoken stories and truths were read, and the list is `docs/writing/NARRATOR-WISHES.md`, most important first. No spoken line was changed. The worst one the player hears today: the "young nephew" at Kanchi, for whom there is no source. Seven stories of legends that are still "Coming soon" say "You are Emperor Rajaraja Chola" and the like; mend them before those legends open. Four of their dates are broken ("from thirteen to the fifteenth of September").
+
+The credits are a film with only the words "A game by Juke". I looked at its pictures: no mistake, nothing changed.
+
+**For somebody else.** The game calls the general at Haldighati "Raja Man Singh of Amber" (`js/data.js`). He became Raja only in 1589; in 1576 he was Kunwar Man Singh ([Man Singh I](https://en.wikipedia.org/wiki/Man_Singh_I)). I left it, because the name stands in many places and is a matter of respect.
