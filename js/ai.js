@@ -72,7 +72,7 @@ export class AI {
     if (!this.seenWeak || g.time - this.seenWeak.at > 5) this.seenWeak = { at: g.time, yes: g.ents.filter((e) => e.owner === this.foe && e.kind === 'unit' && !e.dead && e.type !== 'villager' && !e.def.boat).length < f.men };
     return this.seenWeak.yes;
   }
-  get tired() { return !this.weak && !!this.cfg.tire && ((this.hall === 2 && !(this.cfg.guard && this.g.players[0].pop >= this.cfg.guard.strong && this.g.time < this.cfg.tire) && this.g.time < this.cfg.last + 900) || (!this.final && this.g.time > this.cfg.tire && this.g.players[0].pop < (this.cfg.guard ? 80 : 70) && this.g.players[0].pop > 9)); }
+  get tired() { return !this.weak && !!this.cfg.tire && ((this.hall === 2 && !(this.cfg.guard && this.g.players[0].pop >= this.cfg.guard.strong && this.g.time < this.cfg.tire) && this.g.time < this.cfg.last + 900) || (!this.final && this.g.time > this.cfg.tire && this.g.players[0].pop < (this.cfg.guard ? 80 : 70) && this.g.players[0].pop > 9) || (this.g.time > this.cfg.last + 600 && this.g.players[0].pop > 29)); } // ten minutes of the last fight, and the player still stands: now it is spent, and the match comes to an end
   // Medium in Single Player: against a player whose kingdom has grown well (more than 40 people) it keeps so many more men in the first twenty minutes, and more of them come on a visit. A newcomer never notices.
   answers(part) { return this.cfg.follow ? Math.max(0, Math.round((this.g.players[0].pop - 40) * part)) : 0; }
   // guard (js/rivals.js): against a player whose kingdom has grown well its town grows with him: more men at home, more hands, more towers. What marches out does not grow by it (js/ai.js command, stay).

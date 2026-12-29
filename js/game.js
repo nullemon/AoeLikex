@@ -779,7 +779,7 @@ export class Game {
   // What comes back when a building that is not finished is given up: the part that is not built yet, of the price that was paid.
   unbuilt(b) { const cost = b.paid || costOf(b.type, this.players[b.owner].age), back = {}; if (b.built) return back; for (const k in cost) { const n = Math.floor(cost[k] * (1 - Math.min(1, b.progress))); if (n > 0) back[k] = n; } return back; }
   cmdGiveUp(b) { if (!b || b.dead || b.built || b.kind !== 'building') return null; const back = this.unbuilt(b); this.pay(b.owner, back, 1); b.sent = true; this.kill(b); return back; }
-  hasMarket(owner) { return this.active.some((e) => e.def.trades && e.owner === owner && e.built && !e.dead); }
+  hasMarket(owner) { return this.active.some((e) => e.def.trades && e.owner === owner && e.built && !e.dead && !e.fled); } // the market of a village of the country beside the field is nobody's
   // Sell or buy a lot of one resource. Returns what stands in the way, or null.
   cmdTrade(owner, way, res) { if (!this.hasMarket(owner)) return 'Build a market first'; const no = deal(this.players[owner], way, res); if (!no) traded(this, owner); return no; }
   cmdRally(b, x, y, target) {
@@ -937,6 +937,14 @@ export class Game {
     return house;
   }
 
+  // Sent to a place with "Attack", he has come there, and enemies or their houses still stand in plain sight: he goes on at them, and comes back to this spot when nothing is left. Not the leaders, guns and machines, nor whoever is to hold his ground.
+  goesOn(u, o) {
+    if (u.owner !== 0 || !this.mission || u.def.hero || u.firm || u.machine || u.def.cls === 'gun' || u.def.cls === 'villager' || u.def.boat || !(u.def.atk > 0) || u.def.heals || u.def.walls) return false;
+    const from = o.from || { x: u.x, y: u.y }; if (Math.hypot(u.x - from.x, u.y - from.y) > 14) return false;
+    const t = this.reachable(u, 13); if (!t || (t.kind === 'building' && !t.seen) || (t.kind === 'unit' && !this.visibleAt(t.x, t.y)) || Math.hypot(t.x - from.x, t.y - from.y) > 18) return false;
+    u.order = { t: 'attack', id: t.id, resume: { t: 'amove', x: from.x, y: from.y, from, look: o.look } }; u.path = null; return true;
+  }
+
   // On a rope up a rock face (Sinhagad): along its bends, step by step, and no order reaches him there. climb: { way: [{ x, y }], secs, f }
   climb(u, dt) {
     const c = u.climb, leg = c.way.slice(1).map((p, k) => Math.hypot(p.x - c.way[k].x, p.y - c.way[k].y)), all = leg.reduce((a, b) => a + b, 0); c.f = Math.min(1, (c.f || 0) + dt / c.secs);
@@ -1006,7 +1014,7 @@ export class Game {
           this.pathTo(u, o);
           if (u.short && this.breach(u, o, { x: o.x, y: o.y })) return;
         }
-        if (this.walk(u, dt, { x: o.x, y: o.y })) { const barred = u.short && this.breach(u, o, { x: o.x, y: o.y }); if (!barred && u.short) { this.pathTo(u, { x: o.x, y: o.y }); if (!u.short) { delete o.hold; break; } } /* the wall fell while he came up to it: on, through the hole */ if (!barred && o.round && orders.roundNext(this, u, o)) break; if (!barred) { u.order = o.then || null; u.path = null; if (!u.order && o.look !== undefined) this.lookTo(u, o.look); } }
+        if (this.walk(u, dt, { x: o.x, y: o.y })) { const barred = u.short && this.breach(u, o, { x: o.x, y: o.y }); if (!barred && u.short) { this.pathTo(u, { x: o.x, y: o.y }); if (!u.short) { delete o.hold; break; } } /* the wall fell while he came up to it: on, through the hole */ if (!barred && o.round && orders.roundNext(this, u, o)) break; if (!barred) { u.order = o.then || null; u.path = null; if (!u.order && this.goesOn(u, o)) break; if (!u.order && o.look !== undefined) this.lookTo(u, o.look); } }
         break;
       }
       case 'form': orders.marchStep(this, u, o, dt); break;
@@ -1276,7 +1284,7 @@ export class Game {
   }
   // For a builder of the player who had no work before (new, or called from idleness): of what lies within twelve steps, the good of which least is in store. Not in the middle of a battle: there he stays where he was sent.
   nearWork(u, far = 12) {
-    if (u.owner !== 0 || (this.mission && !(this.task?.village?.t0 === null))) return null;
+    const V = this.task?.village; if (u.owner !== 0 || (this.mission && !(V && (V.t0 === null || V.free)))) return null; // in a battle only while the village is built, and in the long war for the camps (js/missions/goon.js)
     const have = { ...this.players[0].res }; let best = null, low = Infinity;
     for (const v of this.active) if (v.type === 'villager' && v.owner === 0 && !v.dead && v !== u) { const r = v.order && (v.order.res || (v.order.then && v.order.then.res)); if (r in have) have[r] += 80; } // so that not all go to the same
     for (const [res, more] of [['food', 0], ['wood', 0], ['iron', 200], ['stone', 300]]) { if (have[res] + more >= low) continue; const n = this.findNode(u.x, u.y, res, far, u); if (n && this.exploredAt(n.x, n.y)) { best = n; low = have[res] + more; } } // food and wood first

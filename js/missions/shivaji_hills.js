@@ -18,7 +18,7 @@ const DAYLIGHT = 600; // seconds after the last attack until it is evening: by t
 export const purandar = {
   HEAPS, // for the practice players
   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
-  village: { hall: 'own', folk: [], most: 80, foe: 'The army of Bijapur', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
+  village: { standard: { war: { tire: 700 } }, hall: 'own', folk: [], most: 80, foe: 'The army of Bijapur', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
   land: hill.with({ sights: [['well', 61.5, 89.4], ['haystack', 66.4, 84.5], ['haystack', 47.4, 80.5], ['neem_1', 65.5, 88.5], ['mango_2', 47.4, 85.5], ['tuft1', 53.4, 88.4], ['tuft2', 63.5, 87.5], ['flowerA', 50.5, 80.4], ['shrub', 56.5, 89.4]], woods: 'hills', starts: [M.Gate, M.Camp], soil: [1.06, 0.9, 0.78], keep: (x, y) => Math.hypot(x - M.Fort[0], y - M.Fort[1]) < 13 || HEAPS.some((h) => Math.hypot(x + O - h.bend.x, y + O - h.bend.y) < 5) }),
   story: '<b>Shivaji Maharaj</b> was about eighteen, and he held forts that belonged to the Sultan of Bijapur. Now his father sat in the Sultan’s prison, and an army was climbing towards Purandar. The Maharaj had few men. They were farmers of these hills, called Mavale, and they knew how to walk on rock. The path had three bends, and above each lay a heap of stones. Do not go down to meet them. Let them come up tired.',
   hint: 'Gather, build and train soldiers first. Leave one man beside each heap of stones. Roll it down when the bend below is full of soldiers.',

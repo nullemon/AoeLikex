@@ -478,6 +478,7 @@ kbd { display: inline-block; min-width: 28px; margin: 1px 2px 1px 0; padding: 0 
   #cmds .cmd > span .cost i { padding-right: 10px; background-size: 10px 10px; } #cmds .cmd > span .lock { font-size: 11px; color: var(--amber); } #cmds .cmd .cost .short { color: #ff6248; }
   #cmds .cmd.shut > img { filter: grayscale(.85) brightness(.55); } #cmds .cmd.shut .cost { display: none !important; }
   #cmds .cmd.gain b :is(.cost, .lock) { display: flex; flex-wrap: nowrap; white-space: nowrap; gap: 0 1px; margin: 2px -3px 0 0; font-style: normal; font-size: 11.5px; line-height: 13px; letter-spacing: -.3px; font-weight: 700; } #cmds .cmd.gain b .cost i { padding-right: 10px; background-size: 10px 10px; } #cmds .cmd.gain b .lock { color: var(--amber); display: block; white-space: normal; line-height: 12px; } #cmds .cmd.gain.shut b { opacity: .8; } :is(#cmds, #kinds) .cmd.poor:not(.gain, .trade, .gone) > span { color: var(--pale); }
+  #cmds .cmd.gain { container-type: inline-size; } @container (max-width: 114px) { #cmds .cmd.gain > img { width: 32px; } #cmds .cmd.gain b { font-size: 12px; line-height: 14px; letter-spacing: -.3px; } } /* with people in training the buttons are narrower: the words need the room more than the picture */
   :is(#cmds, #kinds) .cmd.folk span b { right: -2px; top: -59px; letter-spacing: 0; text-shadow: none; font-weight: 400; }
   /* a legend's chapters: the way back is an arrow and a word, every name has one size, and the story has the width of the sheet */
   .court:has(#battles.inside) { width: min(980px, calc(100% - 244px)); }

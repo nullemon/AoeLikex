@@ -73,3 +73,13 @@ Without `richer`, `ramAt`, `careAt` and with the old `steps`, the newcomer on Me
 - Hard: the newcomer lost four of four.
 - Not measured: more than one opponent, other limits and sizes, later ages at the start, `ONLINE=1`. With several opponents each gets a smaller share of the guard (divided by the root of their number), but no match was played.
 - The endless last attack (two equal computers after an hour, stores refilled): in `final` a wave never turns back (`hopeless`, `nerve` and `enough` are all shut off) and ten new men at a time follow it, so both sides feed the fight for ever. Not changed: calling it off after some minutes without a building razed and coming again with rams would be the way, but it touches how every long match ends and needs its own measurement.
+
+## Version 95: two new towns instead of three
+Three hand plays called the three new towns the dull part of a match. Now two at most, the first with half as many men more than before, the second with twice as many (`js/again.js`). The way to the new town is looked for through the player's own gates: a player who had walled in his town never got a new town at all, and won before minute 27. After ten minutes of the last fight (minute 70 on Medium) the enemy is spent, if the player still has 30 people, so that every match ends.
+
+| level | player | matches (minute of the end) |
+|---|---|---|
+| Medium | newcomer | 6 won of 6: 50 54 51 52 52 55 |
+| Medium | ordinary | 4 won of 4: 58 85 53 42 |
+| Medium | good | 32 and 42 for seeds 2 and 4, before 26 and 35 |
+| Easy | newcomer | 4 won of 4: 46 43 36 41 |

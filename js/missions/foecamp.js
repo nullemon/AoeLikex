@@ -150,12 +150,13 @@ export function keepPost(g, C) {
 }
 
 const KING = (g, K) => { const F = g.task.foe, one = K.camp && K.camp.king; if (one) return one; return F ? F.kings : []; };
-export const kingOf = (g, K) => KING(g, K).filter((t) => !(g.task.hauled || []).includes(t)).map((t) => UNITS[t]?.name).filter(Boolean);
+const calls = (g, t) => g.task.foe?.called?.[t] || UNITS[t]?.name;
+export const kingOf = (g, K) => KING(g, K).filter((t) => !(g.task.hauled || []).includes(t)).map((t) => calls(g, t)).filter(Boolean);
 
 // Once a second. begun: the time of building is over.
 export function tend(g, K, begun, left) {
   const F = g.task.foe; if (!F) return;
-  for (const e of g.active) if (e.kind === 'unit' && e.owner === 1 && e.def.hero && !e.dead && !e.fled && !F.kings.includes(e.type)) F.kings.push(e.type);
+  for (const e of g.active) if (e.kind === 'unit' && e.owner === 1 && e.def.hero && !e.dead && !e.fled && !F.kings.includes(e.type)) { F.kings.push(e.type); if (e.def.name && e.def.name !== UNITS[e.type]?.name) (F.called ||= {})[e.type] = e.def.name.replace(/^A /, 'a '); } // one of a troop who is a prince for this battle has a name of his own
   for (const e of g.active) if (e.kind === 'unit' && e.owner === 1 && e.def.hero && !e.dead && !e.hardy && KING(g, K).includes(e.type)) { const k = HARDY[g.difficulty] || 2; e.hardy = 1; e.maxHp = Math.round(e.maxHp * k); e.hp = Math.round(e.hp * k); } // with his fall the battle is won: he does not fall in the first minute
   const all = list(g), hall = g.byId.get(F.hall), stands = hall && !hall.dead, crew = all.filter((e) => e.type === 'villager'), men = all.filter((e) => e.kind === 'unit' && e.type !== 'villager');
   if (!F.found && (begun || left < K.half || F.early)) { // the scouts are back
@@ -164,7 +165,7 @@ export function tend(g, K, begun, left) {
   }
   work(g, crew, F.at);
   if (!defend(g, F, men, begun)) guard(g, men, 12); if (begun) press(g, F, men, 1);
-  if (begun && !F.alone) alone(g, F);
+  if (begun && !F.alone && g.task.s !== 'alone') alone(g, F); // not while everybody steps back for a king to yield (Gagron)
   F.stock = (F.stock ?? 0) + crew.length / CREW / (AGAIN[g.difficulty] || 60); // all the workers together bring in as much as is trained; when they are gone, only what lies in store is left
   if (begun && stands && F.stock >= 1 && men.length < Math.min(F.n, room(F)) && !held(g, F) && !men.concat(hall).some((e) => g.time - (e.lastHit ?? -99) < 10)) { F.new++; if (F.new >= (AGAIN[g.difficulty] || 60)) { F.new = 0; F.stock--; const [u] = put(g, F.men[g.nextId % F.men.length], 1, F.at.x, F.at.y); if (u) { u.base = 1; u.post = { x: u.x, y: u.y }; } } }
   if (!stands && !F.down) { F.down = 1; say(g, men.length ? 'Their main house has fallen. The guard still fights!' : crew.length ? 'Their main house has fallen. Only the workers are left.' : 'Their main house has fallen.', false, F.at); }
@@ -177,14 +178,14 @@ export function yields(g, K) { // 'king', 'camp' or nothing
 // The line while the camp is attacked in the first battle.
 export const pressed = (g) => { const F = g.task.foe; return F && weakens(g) && held(g, F) ? lineOf(g, F, list(g).filter((e) => e.kind === 'unit' && e.type !== 'villager').length) : null; };
 export function wayOut(g, K) { // the line under the goals
-  const F = g.task.foe; if (!F) return null; const names = kingOf(g, K).map((n) => (/^(Commander|Captain|Governor|Lord|Keeper)\b/.test(n) ? 'the ' + n : n));
+  const F = g.task.foe; if (!F) return null; const names = (g.mission.spares ? [] : kingOf(g, K)).map((n) => (/^(Commander|Captain|Governor|Lord|Keeper)\b/.test(n) ? 'the ' + n : n));
   return `Then comes the war for their camps${names.length ? `. It begins at once when ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} are` : `${names[0]} is`} badly wounded` : ''}`;
 }
 export function yielded(g, K) { // the same in one short line, when the war goes on
-  const names = KING(g, K).map((t) => UNITS[t]?.name).filter(Boolean); return g.task.yield === 'king' && names.length ? `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} were` : `${names[0]} was`} badly wounded and carried away` : 'The main camp of the enemy has fallen';
+  const names = KING(g, K).map((t) => calls(g, t)).filter(Boolean); return g.task.yield === 'king' && names.length ? `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} were` : `${names[0]} was`} badly wounded and carried away` : 'The main camp of the enemy has fallen';
 }
 export function giveUp(g, K) { // the words of the last page
-  const by = g.task.yield, names = KING(g, K).map((t) => UNITS[t]?.name).filter(Boolean);
+  const by = g.task.yield, names = KING(g, K).map((t) => calls(g, t)).filter(Boolean);
   return by === 'king' ? ['The enemy gives up', `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} were` : `${names[0]} was`} badly wounded and carried away. The army did not fight on without its leader.`]
     : ['The enemy gives up', 'The main house had fallen, and nobody of the camp was left to fight or to work. The enemy had no home left in this country, and the fighting ended.'];
 }

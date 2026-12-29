@@ -1123,7 +1123,6 @@ export class Renderer {
     }
     // the circles a battle draws on the ground (its goals, how far a sound carries) are on the small map too: white, an enemy's or a bad one red
     const names = []; if (game.mission && game.mission.rings) for (const q of game.mission.rings(game)) { if (q.small) continue; const [x, y] = at(q), rx = q.r * 1.414 * kx, ry = q.r * 1.414 * ky; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(18,12,8,0.75)'; ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = q.bad ? hue('#ff6a55') : '#ffffff'; ctx.stroke(); if (q.name) names.push([q, x, y, rx, ry]); }
-    if (names.length) this.placeNames(ctx, names);
     for (const e of seen) if (e.def.sacred) {
       const [x, y] = at(e);
       ctx.beginPath(); for (let n = 0; n < 10; n++) { const r = u * (n % 2 ? 2.7 : 6.2), a = (n * Math.PI) / 5; ctx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); } ctx.closePath();
@@ -1132,6 +1131,7 @@ export class Renderer {
     // what the player sees now, inside a gold wire
     const [ax, ay] = this.pick(0, 0), [zx, zy] = this.pick(this.vw, this.vh), fx = cx + (ax - ay) * kx, fy = top + (ax + ay) * ky;
     bits.frame(ctx, fx, fy, cx + (zx - zy) * kx - fx, top + (zx + zy) * ky - fy, 'wire');
+    if (names.length) this.placeNames(ctx, names); // above the wire: it would cut through the letters
     for (const pg of this.pings) { pg.t += 0.2; const long = pg.stay > 4; if (long && pg.t > 4 && Math.floor(pg.t * 2.5) % 3 === 2) continue; const f = bits.metal('m_ping', Math.floor(pg.t * 5) % 4, pg.color), [x, y] = at(pg), q = u * (long ? 0.85 : 0.55); ctx.drawImage(f.img, f.sx, f.sy, f.sw, f.sh, x - f.sw * q / 2, y - f.sh * q / 2, f.sw * q, f.sh * q); }
     this.pings = this.pings.filter((pg) => pg.t < (pg.stay || 4));
   }

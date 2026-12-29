@@ -400,7 +400,7 @@ function arrive(g, b, march) {
   if (b.mode === 'file') { b.mode = 'form'; b.file = null; b.ang = along(b, b.s).ang; if (b.look !== null && b.look !== undefined) return; }
   if (b.round) { const r = b.round; r.i = (r.i + 1) % r.pts.length; b.look = null; route(g, b, r.pts[r.i]); return; } // a patrol turns back
   if (b.next.length) { const leg = b.next.shift(); b.amove = leg.amove; b.look = leg.look ?? null; route(g, b, leg); return; }
-  b.done = g.time; stand(g, b, menOf(g, b));
+  b.done = g.time; stand(g, b, menOf(g, b)); if (b.amove) for (const u of menOf(g, b)) if (!u.order || u.order.t === 'form') g.goesOn(u, { look: b.look ?? undefined }); // an attack does not end in sight of the enemy's houses
   for (const u of march) { const a = aims.get(u); if (a) { a.t = 0; delete a.until; } }
 }
 // The man himself: called for everybody whose order is 'form'.

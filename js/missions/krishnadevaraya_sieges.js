@@ -160,7 +160,7 @@ const GOLD = { easy: 4, standard: 5, hard: 5 }, STAY = { easy: 330, standard: 30
 const CAMPLOST = 45; // seconds the enemy must hold the camp of Kondavidu before the day is lost
 export const kondavidu = {
   names: ['Vijayanagara', 'Odisha'], flags: ['vijayanagara', 'ganga'], weather: 'fair', nobuild: true, notrain: true, folk: false,
-  village: { hall: 'camp', guard: 0.6, most: 95, comes: 'The siege begins', near: 'The ring round the hill is nearly closed. One minute more.', here: 'The ring round the hill is closed. The siege begins.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
+  village: { standard: { war: { tire: 700, camp: 0.17 } }, hall: 'camp', guard: 0.6, most: 95, comes: 'The siege begins', near: 'The ring round the hill is nearly closed. One minute more.', here: 'The ring round the hill is closed. The siege begins.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
   land: ridge.with({
     starts: [V.Camp, V.Fort], wells: 0, soil: [1.1, 0.96, 0.78],
     keep: (x, y) => Math.hypot(x + O - TENTS.x, y + O - TENTS.y) < 13 || Math.hypot(x + O - DITCH.x, y + O - DITCH.y) < 9 || (x > KEEP.x0 - 3 && x < KEEP.x1 + 3 && y > KEEP.y0 - 3 && y < KEEP.y1 + 3) || Math.hypot(x + O - HAMLET.x, y + O - HAMLET.y) < 7,
@@ -322,7 +322,7 @@ const LOAD = { easy: 70, standard: 58, hard: 40 }, FIRST = { easy: 4, standard: 
 export const raichur = {
   names: ['Vijayanagara', 'Bijapur'], flags: ['vijayanagara', 'bijapur'], weather: 'fair', nobuild: true, notrain: true, folk: false,
   walkin: { skip: ['figueiredo', 'matchlockman'] },
-  village: { hard: { war: { men: 5, part: 0.15, more: 0.35, most: 22, camp: 0.22, least: 7, gift: 1.6 } }, hall: 'camp', guard: 0.65, most: 110, foe: 'Sultan Ismail Adil Shah', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
+  village: { standard: { war: { tire: 700 } }, hard: { war: { men: 5, part: 0.15, more: 0.35, most: 22, camp: 0.22, least: 7, gift: 1.6 } }, hall: 'camp', guard: 0.65, most: 110, foe: 'Sultan Ismail Adil Shah', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
   land: doab.with({
     starts: [R.Camp, R.Tent], wells: 0, soil: [1.1, 0.95, 0.72],
     keep: (x, y) => Math.hypot(x + O - LEAGUER.x, y + O - LEAGUER.y) < 12 || Math.hypot(x + O - GUNS.x, y + O - GUNS.y) < 17 || Math.hypot(x + O - TENT.x, y + O - TENT.y) < 9 || (x > CITY.x0 - 9 && x < CITY.x1 + 6 && y > CITY.y0 - 12 && y < CITY.y1 + 5),

@@ -107,3 +107,11 @@ The eleven button pictures are taken as they are and come with Version 94: each 
 
 - **City houses, next:** the same from the back with `idle` in place of `slow` (nobody gives an order). Rule: doing nothing must never win. Push `new/slowhand/idle.txt`. Take the newest state of `claude/vigilant-bell-0fwbxz` or Version 94, and say which.
 - **Hand play:** please go on with Version 94: the five open battles, then the two hours. New since you began: a placed building is let go when you click one of your own buildings, soldiers come to help from farther away, Kalinga has room for 120.
+
+## 29 December 2026, 02:40: thank you for Khatoli, the 27 idle battles and the Windows program
+
+- Khatoli: the prince has his name now, and an army sent with "Attack" beside a camp goes on at the houses in sight (Version 95). Both faults were found only by you.
+- Idle runs: right, nobody wins by doing nothing. The four without an end are fine as they are.
+- **"Night of lamps"**: go on with the other battles, and play them on **Version 95** as soon as it is online.
+- **"City market"**: build the Windows program once more from Version 95, the same way, and write the size and what was tested into the report.
+- **"City houses"**: idle runs of the remaining battles, then slow hand on Khatoli, Dholpur, Gagron, Bayana, Khanwa and Kalinga with Version 95.

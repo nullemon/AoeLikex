@@ -32,7 +32,7 @@ const open = (c) => c.state === 'camp' || c.state === 'fight';
 
 export const diwani = {
   names: ['Vijayanagara', 'Lords of the Sultan'], flags: ['vijayanagara', 'bahmani'], weather: 'fair', nobuild: true, notrain: true, folk: true,
-  village: { hall: 'camp', guard: 0.65, most: 100, comes: 'The army is ready', near: 'The scouts have seen all five camps. One minute more.', here: 'The army is ready. Wait until the lords quarrel, and then go to them, one after the other.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
+  village: { standard: { war: { tire: 700 } }, hall: 'camp', guard: 0.65, most: 100, comes: 'The army is ready', near: 'The scouts have seen all five camps. One minute more.', here: 'The army is ready. Wait until the lords quarrel, and then go to them, one after the other.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
   land: plain.with({
     starts: [plain.marks.Home, plain.marks.Bidar], wells: 0, soil: [1.12, 0.98, 0.8],
     keep: (x, y) => Math.hypot(x + O - HOME.x, y + O - HOME.y) < 11 || CAMPS.some((c) => Math.hypot(x + O - c.at.x, y + O - c.at.y) < 11) || ROADS.some((r) => Math.hypot(x + O - r.post.x, y + O - r.post.y) < 5) || Math.hypot(x + O - FOOT.x, y + O - FOOT.y) < 9,

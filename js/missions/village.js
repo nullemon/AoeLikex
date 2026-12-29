@@ -170,7 +170,7 @@ function join(g, K) { // the people of the country come to whoever of the player
     const group = folk.filter((u) => u.folk === k); if (!near.some((u) => far(u, group[0]) < 6)) continue;
     for (const u of group) { leave(g, u); put(g, 'villager', 0, u.x, u.y); }
     const yard = Object.keys(g.mission.raises || { barracks: 1 }).find((t) => t !== 'town' && t !== 'camp'), away = !g.active.some((b) => b.kind === 'building' && b.owner === 0 && !b.dead && !b.fled && b.def.trains && far(b, group[0]) < 26); // far from the village: nobody would know what they are good for there
-    say(g, group.length > 1 ? `${group.length} villagers of the country have joined. ${away && yard ? `They can build here too, for example a ${BUILDINGS[yard].name.toLowerCase()} near the army.` : 'They will work for the army.'}` : 'A villager of the country has joined.'); g.events.push({ type: 'land', x: group[0].x, y: group[0].y });
+    say(g, group.length > 1 ? `${group.length} villagers of the country have joined. ${away && yard ? `They can build here too, for example a ${BUILDINGS[yard].name.toLowerCase()} near the army.` : 'They wait there for work: the Idle button finds them.'}` : 'A villager of the country has joined.'); g.events.push({ type: 'land', x: group[0].x, y: group[0].y });
   }
   g.ents = g.ents.filter((e) => { if (e.dead) g.byId.delete(e.id); return !e.dead; });
 }
@@ -204,7 +204,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
     for (const u of g.active) if (u.owner === 0 && u.kind === 'unit' && u.id >= (V.last || 0) && !u.dead && !u.def.unarmed && u.type !== 'villager') { // men who have been trained since the last look
       if (V.last && g.task.muster) { V.all = (V.all || 0) + (GROW[g.difficulty] || 1); if (V.all >= 1) { V.all--; g.task.all++; } } const k = V.last && ((V.like || {})[u.type] || (V.like || {}).any); if (k > 1 && !u.def.hero && u.maxHp === Math.round(u.def.hp * health(g.players[0], u.def))) u.hp = u.maxHp = Math.round(u.maxHp * k); // as hardy as the men the battle was written with
     }
-    if (V.camp) for (const b of g.active) if (b.kind === 'building' && b.owner === 0 && b.def.trains && !b.fled && !b.dead && b.type !== 'town' && b.type !== 'camp' && !b.sent) { b.sent = 1; if (!b.rally && g.active.some((u) => u.owner === 0 && u.kind === 'unit' && u.type !== 'villager' && !u.def.unarmed && !u.dead && !u.fled && !u.housed && Math.hypot(u.x - V.camp.x, u.y - V.camp.y) < 14)) { /* only while the army stands there */ g.cmdRally(b, V.camp.x, V.camp.y); b.rally.auto = 1; } }
+    if (V.camp && !V.free) for (const b of g.active) if (b.kind === 'building' && b.owner === 0 && b.def.trains && !b.fled && !b.dead && b.type !== 'town' && b.type !== 'camp' && !b.sent) { b.sent = 1; if (!b.rally && g.active.some((u) => u.owner === 0 && u.kind === 'unit' && u.type !== 'villager' && !u.def.unarmed && !u.dead && !u.fled && !u.housed && Math.hypot(u.x - V.camp.x, u.y - V.camp.y) < 14)) { /* only while the army stands there */ g.cmdRally(b, V.camp.x, V.camp.y); b.rally.auto = 1; } }
     try { return look(g, V); } finally { V.last = g.nextId; }
   };
   const look = (g, V) => {
