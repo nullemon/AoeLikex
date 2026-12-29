@@ -245,6 +245,6 @@ It was quicker than on Easy because I knew the way now and lost no time at the v
 ## Questions for the owner
 
 1. Should soldiers without an order help when a house near them is struck? (Bayana)
-2. Should a villager who gets three building orders, one after the other, build all three? Today he builds only the last, and nothing says so.
+2. Should a villager who gets three building orders, one after the other, build all three? Today he builds only the last. (Since then the game says it: after 45 seconds "The House is only begun, and nobody is building it. Send a villager to it.", `tools/tests/sites.mjs`.)
 3. Should a quick player really have to beat more armies than a slow one? (camps that fall before minute 48 bring a new army)
 4. Should there be some trees inside the walls of Ranthambore, or a line that says how long the way round the fort is?

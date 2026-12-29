@@ -1,0 +1,8 @@
+// node tools/tests/sites.mjs: a house that is only begun and stands alone is spoken of once, after 45 seconds; not while a villager builds it or has it next in his row, not with an enemy near (docs/writing/PLAY-V94.md, three orders to one villager).
+import { Game } from '../../js/game.js'; import { Tidings } from '../../js/tidings.js';
+let bad = 0; const ok = (w, y, m = '') => { console.log((y ? 'ok   ' : 'BAD  ') + w + ' ' + m); if (!y) bad++; };
+const said = [], g = new Game({ seed: 5, size: 120, place: 'kaveri', difficulty: 'easy' }), T = new Tidings({ ui: { news: [], keep() {}, toast: (t) => said.push(t) } }), h = g.ents.find((e) => e.type === 'town' && e.owner === 0), v = g.ents.find((e) => e.type === 'villager' && e.owner === 0);
+const list = () => said.filter((t) => /only begun/.test(t)), at = (t) => { for (let k = g.time + 2; k <= t; k += 2) { g.time = k; T.hear(g, []); } }, site = (n) => { const q = g.map.nearestPassable(h.tx + n * 5 - 8, h.ty + 12, 9), b = g.addBuilding('house', 0, q[0], q[1], false); b.built = false; b.progress = 0.1; return b; };
+T.begin(g); const A = site(0), B = site(1), C = site(2); v.order = { t: 'build', id: C.id, then: { t: 'build', id: B.id } }; at(40); ok('forty seconds: nothing', !list().length); at(60); ok('A stands alone: it is said once, and nothing of B and C', list().length === 1, list()[0]); at(200); ok('and not again', list().length === 1);
+v.order = null; const foe = g.addUnit('spearman', 1, B.x + 3, B.y + 3); at(280); ok('an enemy beside them: nothing', list().length === 1); g.kill(foe); at(300); ok('he is gone: the next one', list().length === 2); at(420); ok('each of the three once', list().length === 3); at(700); ok('never more', list().length === 3);
+process.exitCode = bad ? 1 : 0;

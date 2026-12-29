@@ -21,8 +21,8 @@ const { chromium } = require('playwright'), path = require('path');
         tell(await p.evaluate(() => first.isConnected), `${key}: the button is still the same one after 2.6 s`);
         const slow = async () => { await p.mouse.move(...at); await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up(); await p.waitForTimeout(500); }; await slow();
         tell(await p.evaluate(() => app.game.task.heaps.filter(Boolean).length === 3 && !!app.game.task.sure), `${key}: with nobody on the bend the first press only asks`); await slow();
-        const r = await p.evaluate(() => ({ left: app.game.task.heaps.filter(Boolean).length, buttons: document.querySelectorAll('#tasks button').length }));
-        tell(r.left === 2 && r.buttons === 2, `${key}: a slow press rolls one heap, two are left ${JSON.stringify(r)}`);
+        const r = await p.evaluate(() => ({ left: app.game.task.heaps.filter(Boolean).length, buttons: [...document.querySelectorAll('#tasks button')].filter((x) => !x.disabled && getComputedStyle(x).visibility !== 'hidden').length, places: document.querySelectorAll('#tasks button').length })); // the place of the first one stays empty while the pointer is on it (js/ui.js, places)
+        tell(r.left === 2 && r.buttons === 2 && r.places === 3, `${key}: a slow press rolls one heap, two are left ${JSON.stringify(r)}`);
       }
     }
     await c.close();
