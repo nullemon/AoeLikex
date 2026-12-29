@@ -8,7 +8,7 @@ Decisions only from what the picture and the messages show.
 **One thing that is not like a person:** while I look at a picture and think, the page's clock is held. So I had more
 time to think than a newcomer has, but not more orders. The times below are the game's own clock.
 
-State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, Khatoli **done**, Purandar **done**, Ahmadnagar **done**, Umberkhind **done**, Raichur open (both are locked for a newcomer; opened with the test address `?all`) · 4 two hours open · 5 pages **done**
+State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, Khatoli **done**, Purandar **done**, Ahmadnagar **done**, Umberkhind **done**, Raichur **done** (the last two are locked for a newcomer; opened with the test address `?all`) · 4 two hours open · 5 pages **done**
 
 ## The most important faults so far
 
@@ -295,6 +295,52 @@ lines in `docs/campaigns.md` that explain the rules of Raichur; so I am no longe
 - **What was good:** the idea. Letting them pass, the drums, the rain, "The way back is shut. Now they are in the trap", "A cart is ours. The drivers run into the
   forest, and nobody runs after them", and an ending with mercy: "Peace is made, and Kartalab Khan's army walks home". And when my army was gone: "8 young men of the country
   come to defend the village. The enemy believes that it is beaten, and takes his time." That is kind to a newcomer. The last page is honest about its sources.
+
+## Match 9: Raichur, Emperor Krishnadevaraya, Medium. WON at the first try, at 55:27
+
+464 orders. Pictures `rai_*`. Opened with `?all`. **Not a true newcomer here:** I had read some lines about the guns of this battle in `docs/campaigns.md`
+beforehand, so I knew that one must draw the fire first. The game says the same itself.
+
+- 0:00 to 13:55 building up. Begun 6:40 early with 71 soldiers (four elephants, three more on the way).
+- 14:15 to 22:55 the guns. West guns taken 16:11, east guns 17:27. The rear guns fired into my men three times and were never taken.
+- **First attack of the enemy** on me: about 20:40, "Their whole line is coming". Then men from over the river, from 1 to 21 in a minute.
+- About 23:00 the first part ended, **lost** as I know now. Then three camps (31:45, 34:00, 37:57), two of a second army (45:50, 47:20), two of a third (54:00, 55:27).
+- 149 of my 201 soldiers fell, 236 of theirs. With 11 to 23 elephants no camp held longer than about a minute and a half.
+- **Faults:**
+  1. **I lost the first part and did not notice; I took it for a victory.** The order was in the middle of the fight, I trained men at home for 36 seconds, and
+     when I looked again the text said "Break the main house of every camp: 0 of 3". Only the very last page told me: "After a setback nobody gave up".
+     If there was a message, it was gone before I came back. Something this big must stay until the player presses a button.
+  2. **"Men left: 16. At least 14 must live" appeared only when I had 16 left** (`rai_sultan.jpg`). I had never seen that rule before. It should stand there from the beginning of the battle.
+  3. **How many men make the guns fire is not said.** "Send a few men into one ring": three died at the trench, then four at the edge of the ring, seven men for nothing, and
+     the guns stayed "loaded, 3 men in". Ten horsemen worked at once. "Send 8 or more" would do.
+  4. **The way from the west guns to the east guns leads through the ring of the rear guns.** With one "Attack" order 21 men were inside it, the guns fired, 24 ran, all
+     archers were lost. Men on an attack order also run after enemies into the next ring. The way should go round rings that are loaded.
+  5. **"Running from the guns": orders seem to count for nothing meanwhile.** At 19:15 I ordered the attack; 35 seconds later nobody had come. Say "they do not listen yet".
+  6. **A house burned down a few steps from my waiting army of 41, and nobody lifted a hand** (`rai_house.jpg`, about 29:30).
+  7. **"5 of 5", then a third army with two more camps** (`rai_5of5.jpg`), as at Purandar. Say at the beginning how many armies come.
+  8. At 45:01 to 45:26 about a dozen elephants stood round a tent while only a few struck it: 73% to 67% in 25 seconds.
+  9. The village has only a small tent called "Camp" and no hall. The Royal Hall button glows, which helped me, but no word says why. "Home" went on
+     choosing the little camp even when the hall was built.
+  10. My elephants stood in front of the Elephant Yard and caught my clicks (`rai_elephants.jpg` shows how they pile up).
+  - My own mistakes: "Wall" pressed by accident; twelve clicks on a bazaar that said clearly "0% built. No worker".
+- **What was good:** the best battle of the six. The red rings, the line for each row of guns with its bar, "They will fire now: call everybody else back", "The guns are
+  silent. They need time to load. Now!", and then the elephants among the guns (`rai_charge.jpg`). The trader who sells food for gold. The hunter who shows gold.
+  The last page hides nothing, neither the dead nor the robbery. And the Medium level lets a newcomer lose the first half and still win.
+
+### The six battles together
+
+| battle | tries | result | time |
+|---|---|---|---|
+| Kalinga | 1 | won | 67:21 |
+| Khatoli | 2 | lost, won | about 30:40, 62:23 |
+| Purandar | 1 | won | 58:42 |
+| Ahmadnagar | 1 | won | 54:52 |
+| Umberkhind | 1 | won | 62:46 |
+| Raichur | 1 | won | 55:27 |
+
+"A newcomer wins within three tries" holds for all six at 15 orders a minute. I did not play a match of doing nothing, so "doing nothing never wins" is not tested by me.
+All six take about an hour. The special idea of each battle lasts 5 to 10 minutes; after it comes the same war of tents every time, for 25 to 40 minutes.
+That second half is where I grew tired. One army fewer on Medium would do these battles good.
 
 ## Point 5: the pages in three sizes
 
