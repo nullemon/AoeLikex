@@ -1,0 +1,2 @@
+S=/tmp/claude-0/s/147468862314/scratchpad; cd $S/c124; O=$S/t100n; : > $O/_sum.txt
+( for t in "goon 1/6" "goon 2/6" "goon 3/6" "goon 4/6" "goon 5/6" "goon 6/6" shift_queue goes_on losing inside campaign fort texts saves "village kanchi" "storm_camp vatapi"; do echo "$t"; done; for k in 1 2 3 4 5 6; do echo "freedom $k/6"; done ) | xargs -P 2 -I{} sh -c 'n=$(echo "{}" | tr " /" "__"); set -- {}; t=$1; shift; timeout 3000 node tools/tests/$t.mjs "$@" > '$O'/$n.txt 2>&1; echo "$n $?" >> '$O'/_sum.txt'

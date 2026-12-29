@@ -1,0 +1,1154 @@
+diff --git a/css/game.css b/css/game.css
+index 00b7d670..d965505e 100644
+--- a/css/game.css
++++ b/css/game.css
+@@ -16,25 +16,25 @@
+   --hud-h: 166px; --lin: 40px; --rim: 18px; --ui: 1;
+ }
+ /* one set of stone for each age; only the set in use is fetched */
+-body, body[data-trim="2"] { --ring: url(../assets/ui/ring2.webp?v=32e13d3b); --sunk: url(../assets/ui/sunk2.webp?v=32e13d3b); --tablet: url(../assets/ui/tablet2.webp?v=32e13d3b); --face: url(../assets/ui/face2.webp?v=32e13d3b); --tile: url(../assets/ui/tile2.webp?v=32e13d3b); --tile-h: url(../assets/ui/tile2_h.webp?v=32e13d3b); --tile-p: url(../assets/ui/tile2_p.webp?v=32e13d3b); --tile-on: url(../assets/ui/tile2_on.webp?v=32e13d3b); --tile-x: url(../assets/ui/tile2_x.webp?v=32e13d3b); --qtile: url(../assets/ui/qtile2.webp?v=32e13d3b); --qtile-h: url(../assets/ui/qtile2_h.webp?v=32e13d3b); --qtile-p: url(../assets/ui/qtile2_p.webp?v=32e13d3b); --qtile-on: url(../assets/ui/qtile2_on.webp?v=32e13d3b); --chip: url(../assets/ui/chip2.webp?v=32e13d3b); --chip-h: url(../assets/ui/chip2_h.webp?v=32e13d3b); --chip-p: url(../assets/ui/chip2_p.webp?v=32e13d3b); --plate: url(../assets/ui/plate2.webp?v=32e13d3b); --plate-h: url(../assets/ui/plate2_h.webp?v=32e13d3b); --plate-p: url(../assets/ui/plate2_p.webp?v=32e13d3b); --plate-on: url(../assets/ui/plate2_on.webp?v=32e13d3b); --prime: url(../assets/ui/prime2.webp?v=32e13d3b); --prime-h: url(../assets/ui/prime2_h.webp?v=32e13d3b); --prime-p: url(../assets/ui/prime2_p.webp?v=32e13d3b); --prime-x: url(../assets/ui/prime2_x.webp?v=32e13d3b); --zin: url(../assets/ui/zin2.webp?v=32e13d3b); --zin-h: url(../assets/ui/zin2_h.webp?v=32e13d3b); --zin-p: url(../assets/ui/zin2_p.webp?v=32e13d3b); --zout: url(../assets/ui/zout2.webp?v=32e13d3b); --zout-h: url(../assets/ui/zout2_h.webp?v=32e13d3b); --zout-p: url(../assets/ui/zout2_p.webp?v=32e13d3b); --joint: image-set(url(../assets/ui/joint2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/joint2.webp?v=32e13d3b) 2x); --lintelp: image-set(url(../assets/ui/lintelp2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintelp2.webp?v=32e13d3b) 2x); --lintel: image-set(url(../assets/ui/lintel2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintel2.webp?v=32e13d3b) 2x); --cornice: image-set(url(../assets/ui/cornice2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/cornice2.webp?v=32e13d3b) 2x); --wall: url(../assets/ui/wall2.webp?v=32e13d3b); --pil: image-set(url(../assets/ui/pil2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/pil2.webp?v=32e13d3b) 2x); --plaque: url(../assets/ui/plaque2.webp?v=32e13d3b); --gate: url(../assets/ui/gate2.webp?v=32e13d3b); --arch: image-set(url(../assets/ui/arch2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/arch2.webp?v=32e13d3b) 2x); --mapbay: image-set(url(../assets/ui/mapbay2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/mapbay2.webp?v=32e13d3b) 2x); --mapbays: url(../assets/ui/mapbays2.webp?v=32e13d3b); --frieze: url(../assets/ui/march2.webp?v=32e13d3b); --march: image-set(url(../assets/ui/march2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/march2.webp?v=32e13d3b) 2x);  --tiles: url(../assets/ui/tiles2.webp?v=32e13d3b); --tiles-h: url(../assets/ui/tiles2_h.webp?v=32e13d3b); --tiles-p: url(../assets/ui/tiles2_p.webp?v=32e13d3b); --tiles-on: url(../assets/ui/tiles2_on.webp?v=32e13d3b); --tiles-x: url(../assets/ui/tiles2_x.webp?v=32e13d3b); --lintels: image-set(url(../assets/ui/lintels2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintels2.webp?v=32e13d3b) 2x); --lintelps: image-set(url(../assets/ui/lintelps2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintelps2.webp?v=32e13d3b) 2x); --cornices: image-set(url(../assets/ui/cornices2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/cornices2.webp?v=32e13d3b) 2x); --joints: image-set(url(../assets/ui/joints2_1x.webp?v=32e13d3b) 1x, url(../assets/ui/joints2.webp?v=32e13d3b) 2x); --rings: url(../assets/ui/rings2.webp?v=32e13d3b); }
+-body[data-trim="1"] { --ring: url(../assets/ui/ring1.webp?v=32e13d3b); --sunk: url(../assets/ui/sunk1.webp?v=32e13d3b); --tablet: url(../assets/ui/tablet1.webp?v=32e13d3b); --face: url(../assets/ui/face1.webp?v=32e13d3b); --tile: url(../assets/ui/tile1.webp?v=32e13d3b); --tile-h: url(../assets/ui/tile1_h.webp?v=32e13d3b); --tile-p: url(../assets/ui/tile1_p.webp?v=32e13d3b); --tile-on: url(../assets/ui/tile1_on.webp?v=32e13d3b); --tile-x: url(../assets/ui/tile1_x.webp?v=32e13d3b); --qtile: url(../assets/ui/qtile1.webp?v=32e13d3b); --qtile-h: url(../assets/ui/qtile1_h.webp?v=32e13d3b); --qtile-p: url(../assets/ui/qtile1_p.webp?v=32e13d3b); --qtile-on: url(../assets/ui/qtile1_on.webp?v=32e13d3b); --chip: url(../assets/ui/chip1.webp?v=32e13d3b); --chip-h: url(../assets/ui/chip1_h.webp?v=32e13d3b); --chip-p: url(../assets/ui/chip1_p.webp?v=32e13d3b); --plate: url(../assets/ui/plate1.webp?v=32e13d3b); --plate-h: url(../assets/ui/plate1_h.webp?v=32e13d3b); --plate-p: url(../assets/ui/plate1_p.webp?v=32e13d3b); --plate-on: url(../assets/ui/plate1_on.webp?v=32e13d3b); --prime: url(../assets/ui/prime1.webp?v=32e13d3b); --prime-h: url(../assets/ui/prime1_h.webp?v=32e13d3b); --prime-p: url(../assets/ui/prime1_p.webp?v=32e13d3b); --prime-x: url(../assets/ui/prime1_x.webp?v=32e13d3b); --zin: url(../assets/ui/zin1.webp?v=32e13d3b); --zin-h: url(../assets/ui/zin1_h.webp?v=32e13d3b); --zin-p: url(../assets/ui/zin1_p.webp?v=32e13d3b); --zout: url(../assets/ui/zout1.webp?v=32e13d3b); --zout-h: url(../assets/ui/zout1_h.webp?v=32e13d3b); --zout-p: url(../assets/ui/zout1_p.webp?v=32e13d3b); --joint: image-set(url(../assets/ui/joint1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/joint1.webp?v=32e13d3b) 2x); --lintelp: image-set(url(../assets/ui/lintelp1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintelp1.webp?v=32e13d3b) 2x); --lintel: image-set(url(../assets/ui/lintel1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintel1.webp?v=32e13d3b) 2x); --cornice: image-set(url(../assets/ui/cornice1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/cornice1.webp?v=32e13d3b) 2x); --wall: url(../assets/ui/wall1.webp?v=32e13d3b); --pil: image-set(url(../assets/ui/pil1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/pil1.webp?v=32e13d3b) 2x); --plaque: url(../assets/ui/plaque1.webp?v=32e13d3b); --gate: url(../assets/ui/gate1.webp?v=32e13d3b); --arch: image-set(url(../assets/ui/arch1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/arch1.webp?v=32e13d3b) 2x); --mapbay: image-set(url(../assets/ui/mapbay1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/mapbay1.webp?v=32e13d3b) 2x); --mapbays: url(../assets/ui/mapbays1.webp?v=32e13d3b); --frieze: url(../assets/ui/march1.webp?v=32e13d3b); --march: image-set(url(../assets/ui/march1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/march1.webp?v=32e13d3b) 2x);  --tiles: url(../assets/ui/tiles1.webp?v=32e13d3b); --tiles-h: url(../assets/ui/tiles1_h.webp?v=32e13d3b); --tiles-p: url(../assets/ui/tiles1_p.webp?v=32e13d3b); --tiles-on: url(../assets/ui/tiles1_on.webp?v=32e13d3b); --tiles-x: url(../assets/ui/tiles1_x.webp?v=32e13d3b); --lintels: image-set(url(../assets/ui/lintels1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintels1.webp?v=32e13d3b) 2x); --lintelps: image-set(url(../assets/ui/lintelps1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintelps1.webp?v=32e13d3b) 2x); --cornices: image-set(url(../assets/ui/cornices1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/cornices1.webp?v=32e13d3b) 2x); --joints: image-set(url(../assets/ui/joints1_1x.webp?v=32e13d3b) 1x, url(../assets/ui/joints1.webp?v=32e13d3b) 2x); --rings: url(../assets/ui/rings1.webp?v=32e13d3b); }
+-body[data-trim="3"] { --pale: #b9c0c4; --light: #ece6d6; --ring: url(../assets/ui/ring3.webp?v=32e13d3b); --sunk: url(../assets/ui/sunk3.webp?v=32e13d3b); --tablet: url(../assets/ui/tablet3.webp?v=32e13d3b); --face: url(../assets/ui/face3.webp?v=32e13d3b); --tile: url(../assets/ui/tile3.webp?v=32e13d3b); --tile-h: url(../assets/ui/tile3_h.webp?v=32e13d3b); --tile-p: url(../assets/ui/tile3_p.webp?v=32e13d3b); --tile-on: url(../assets/ui/tile3_on.webp?v=32e13d3b); --tile-x: url(../assets/ui/tile3_x.webp?v=32e13d3b); --qtile: url(../assets/ui/qtile3.webp?v=32e13d3b); --qtile-h: url(../assets/ui/qtile3_h.webp?v=32e13d3b); --qtile-p: url(../assets/ui/qtile3_p.webp?v=32e13d3b); --qtile-on: url(../assets/ui/qtile3_on.webp?v=32e13d3b); --chip: url(../assets/ui/chip3.webp?v=32e13d3b); --chip-h: url(../assets/ui/chip3_h.webp?v=32e13d3b); --chip-p: url(../assets/ui/chip3_p.webp?v=32e13d3b); --plate: url(../assets/ui/plate3.webp?v=32e13d3b); --plate-h: url(../assets/ui/plate3_h.webp?v=32e13d3b); --plate-p: url(../assets/ui/plate3_p.webp?v=32e13d3b); --plate-on: url(../assets/ui/plate3_on.webp?v=32e13d3b); --prime: url(../assets/ui/prime3.webp?v=32e13d3b); --prime-h: url(../assets/ui/prime3_h.webp?v=32e13d3b); --prime-p: url(../assets/ui/prime3_p.webp?v=32e13d3b); --prime-x: url(../assets/ui/prime3_x.webp?v=32e13d3b); --zin: url(../assets/ui/zin3.webp?v=32e13d3b); --zin-h: url(../assets/ui/zin3_h.webp?v=32e13d3b); --zin-p: url(../assets/ui/zin3_p.webp?v=32e13d3b); --zout: url(../assets/ui/zout3.webp?v=32e13d3b); --zout-h: url(../assets/ui/zout3_h.webp?v=32e13d3b); --zout-p: url(../assets/ui/zout3_p.webp?v=32e13d3b); --joint: image-set(url(../assets/ui/joint3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/joint3.webp?v=32e13d3b) 2x); --lintelp: image-set(url(../assets/ui/lintelp3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintelp3.webp?v=32e13d3b) 2x); --lintel: image-set(url(../assets/ui/lintel3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintel3.webp?v=32e13d3b) 2x); --cornice: image-set(url(../assets/ui/cornice3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/cornice3.webp?v=32e13d3b) 2x); --wall: url(../assets/ui/wall3.webp?v=32e13d3b); --pil: image-set(url(../assets/ui/pil3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/pil3.webp?v=32e13d3b) 2x); --plaque: url(../assets/ui/plaque3.webp?v=32e13d3b); --gate: url(../assets/ui/gate3.webp?v=32e13d3b); --arch: image-set(url(../assets/ui/arch3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/arch3.webp?v=32e13d3b) 2x); --mapbay: image-set(url(../assets/ui/mapbay3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/mapbay3.webp?v=32e13d3b) 2x); --mapbays: url(../assets/ui/mapbays3.webp?v=32e13d3b); --frieze: url(../assets/ui/march3.webp?v=32e13d3b); --march: image-set(url(../assets/ui/march3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/march3.webp?v=32e13d3b) 2x);  --tiles: url(../assets/ui/tiles3.webp?v=32e13d3b); --tiles-h: url(../assets/ui/tiles3_h.webp?v=32e13d3b); --tiles-p: url(../assets/ui/tiles3_p.webp?v=32e13d3b); --tiles-on: url(../assets/ui/tiles3_on.webp?v=32e13d3b); --tiles-x: url(../assets/ui/tiles3_x.webp?v=32e13d3b); --lintels: image-set(url(../assets/ui/lintels3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintels3.webp?v=32e13d3b) 2x); --lintelps: image-set(url(../assets/ui/lintelps3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintelps3.webp?v=32e13d3b) 2x); --cornices: image-set(url(../assets/ui/cornices3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/cornices3.webp?v=32e13d3b) 2x); --joints: image-set(url(../assets/ui/joints3_1x.webp?v=32e13d3b) 1x, url(../assets/ui/joints3.webp?v=32e13d3b) 2x); --rings: url(../assets/ui/rings3.webp?v=32e13d3b); }
+-body[data-trim="4"] { --pale: #e6c9b4; --light: #f6e6d6; --ring: url(../assets/ui/ring4.webp?v=32e13d3b); --sunk: url(../assets/ui/sunk4.webp?v=32e13d3b); --tablet: url(../assets/ui/tablet4.webp?v=32e13d3b); --face: url(../assets/ui/face4.webp?v=32e13d3b); --tile: url(../assets/ui/tile4.webp?v=32e13d3b); --tile-h: url(../assets/ui/tile4_h.webp?v=32e13d3b); --tile-p: url(../assets/ui/tile4_p.webp?v=32e13d3b); --tile-on: url(../assets/ui/tile4_on.webp?v=32e13d3b); --tile-x: url(../assets/ui/tile4_x.webp?v=32e13d3b); --qtile: url(../assets/ui/qtile4.webp?v=32e13d3b); --qtile-h: url(../assets/ui/qtile4_h.webp?v=32e13d3b); --qtile-p: url(../assets/ui/qtile4_p.webp?v=32e13d3b); --qtile-on: url(../assets/ui/qtile4_on.webp?v=32e13d3b); --chip: url(../assets/ui/chip4.webp?v=32e13d3b); --chip-h: url(../assets/ui/chip4_h.webp?v=32e13d3b); --chip-p: url(../assets/ui/chip4_p.webp?v=32e13d3b); --plate: url(../assets/ui/plate4.webp?v=32e13d3b); --plate-h: url(../assets/ui/plate4_h.webp?v=32e13d3b); --plate-p: url(../assets/ui/plate4_p.webp?v=32e13d3b); --plate-on: url(../assets/ui/plate4_on.webp?v=32e13d3b); --prime: url(../assets/ui/prime4.webp?v=32e13d3b); --prime-h: url(../assets/ui/prime4_h.webp?v=32e13d3b); --prime-p: url(../assets/ui/prime4_p.webp?v=32e13d3b); --prime-x: url(../assets/ui/prime4_x.webp?v=32e13d3b); --zin: url(../assets/ui/zin4.webp?v=32e13d3b); --zin-h: url(../assets/ui/zin4_h.webp?v=32e13d3b); --zin-p: url(../assets/ui/zin4_p.webp?v=32e13d3b); --zout: url(../assets/ui/zout4.webp?v=32e13d3b); --zout-h: url(../assets/ui/zout4_h.webp?v=32e13d3b); --zout-p: url(../assets/ui/zout4_p.webp?v=32e13d3b); --joint: image-set(url(../assets/ui/joint4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/joint4.webp?v=32e13d3b) 2x); --lintelp: image-set(url(../assets/ui/lintelp4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintelp4.webp?v=32e13d3b) 2x); --lintel: image-set(url(../assets/ui/lintel4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintel4.webp?v=32e13d3b) 2x); --cornice: image-set(url(../assets/ui/cornice4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/cornice4.webp?v=32e13d3b) 2x); --wall: url(../assets/ui/wall4.webp?v=32e13d3b); --pil: image-set(url(../assets/ui/pil4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/pil4.webp?v=32e13d3b) 2x); --plaque: url(../assets/ui/plaque4.webp?v=32e13d3b); --gate: url(../assets/ui/gate4.webp?v=32e13d3b); --arch: image-set(url(../assets/ui/arch4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/arch4.webp?v=32e13d3b) 2x); --mapbay: image-set(url(../assets/ui/mapbay4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/mapbay4.webp?v=32e13d3b) 2x); --mapbays: url(../assets/ui/mapbays4.webp?v=32e13d3b); --frieze: url(../assets/ui/march4.webp?v=32e13d3b); --march: image-set(url(../assets/ui/march4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/march4.webp?v=32e13d3b) 2x);  --tiles: url(../assets/ui/tiles4.webp?v=32e13d3b); --tiles-h: url(../assets/ui/tiles4_h.webp?v=32e13d3b); --tiles-p: url(../assets/ui/tiles4_p.webp?v=32e13d3b); --tiles-on: url(../assets/ui/tiles4_on.webp?v=32e13d3b); --tiles-x: url(../assets/ui/tiles4_x.webp?v=32e13d3b); --lintels: image-set(url(../assets/ui/lintels4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintels4.webp?v=32e13d3b) 2x); --lintelps: image-set(url(../assets/ui/lintelps4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/lintelps4.webp?v=32e13d3b) 2x); --cornices: image-set(url(../assets/ui/cornices4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/cornices4.webp?v=32e13d3b) 2x); --joints: image-set(url(../assets/ui/joints4_1x.webp?v=32e13d3b) 1x, url(../assets/ui/joints4.webp?v=32e13d3b) 2x); --rings: url(../assets/ui/rings4.webp?v=32e13d3b); }
++body, body[data-trim="2"] { --ring: url(../assets/ui/ring2.webp?v=7ba40a86); --sunk: url(../assets/ui/sunk2.webp?v=7ba40a86); --tablet: url(../assets/ui/tablet2.webp?v=7ba40a86); --face: url(../assets/ui/face2.webp?v=7ba40a86); --tile: url(../assets/ui/tile2.webp?v=7ba40a86); --tile-h: url(../assets/ui/tile2_h.webp?v=7ba40a86); --tile-p: url(../assets/ui/tile2_p.webp?v=7ba40a86); --tile-on: url(../assets/ui/tile2_on.webp?v=7ba40a86); --tile-x: url(../assets/ui/tile2_x.webp?v=7ba40a86); --qtile: url(../assets/ui/qtile2.webp?v=7ba40a86); --qtile-h: url(../assets/ui/qtile2_h.webp?v=7ba40a86); --qtile-p: url(../assets/ui/qtile2_p.webp?v=7ba40a86); --qtile-on: url(../assets/ui/qtile2_on.webp?v=7ba40a86); --chip: url(../assets/ui/chip2.webp?v=7ba40a86); --chip-h: url(../assets/ui/chip2_h.webp?v=7ba40a86); --chip-p: url(../assets/ui/chip2_p.webp?v=7ba40a86); --plate: url(../assets/ui/plate2.webp?v=7ba40a86); --plate-h: url(../assets/ui/plate2_h.webp?v=7ba40a86); --plate-p: url(../assets/ui/plate2_p.webp?v=7ba40a86); --plate-on: url(../assets/ui/plate2_on.webp?v=7ba40a86); --prime: url(../assets/ui/prime2.webp?v=7ba40a86); --prime-h: url(../assets/ui/prime2_h.webp?v=7ba40a86); --prime-p: url(../assets/ui/prime2_p.webp?v=7ba40a86); --prime-x: url(../assets/ui/prime2_x.webp?v=7ba40a86); --zin: url(../assets/ui/zin2.webp?v=7ba40a86); --zin-h: url(../assets/ui/zin2_h.webp?v=7ba40a86); --zin-p: url(../assets/ui/zin2_p.webp?v=7ba40a86); --zout: url(../assets/ui/zout2.webp?v=7ba40a86); --zout-h: url(../assets/ui/zout2_h.webp?v=7ba40a86); --zout-p: url(../assets/ui/zout2_p.webp?v=7ba40a86); --joint: image-set(url(../assets/ui/joint2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/joint2.webp?v=7ba40a86) 2x); --lintelp: image-set(url(../assets/ui/lintelp2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintelp2.webp?v=7ba40a86) 2x); --lintel: image-set(url(../assets/ui/lintel2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintel2.webp?v=7ba40a86) 2x); --cornice: image-set(url(../assets/ui/cornice2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/cornice2.webp?v=7ba40a86) 2x); --wall: url(../assets/ui/wall2.webp?v=7ba40a86); --pil: image-set(url(../assets/ui/pil2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/pil2.webp?v=7ba40a86) 2x); --plaque: url(../assets/ui/plaque2.webp?v=7ba40a86); --gate: url(../assets/ui/gate2.webp?v=7ba40a86); --arch: image-set(url(../assets/ui/arch2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/arch2.webp?v=7ba40a86) 2x); --mapbay: image-set(url(../assets/ui/mapbay2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/mapbay2.webp?v=7ba40a86) 2x); --mapbays: url(../assets/ui/mapbays2.webp?v=7ba40a86); --frieze: url(../assets/ui/march2.webp?v=7ba40a86); --march: image-set(url(../assets/ui/march2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/march2.webp?v=7ba40a86) 2x);  --tiles: url(../assets/ui/tiles2.webp?v=7ba40a86); --tiles-h: url(../assets/ui/tiles2_h.webp?v=7ba40a86); --tiles-p: url(../assets/ui/tiles2_p.webp?v=7ba40a86); --tiles-on: url(../assets/ui/tiles2_on.webp?v=7ba40a86); --tiles-x: url(../assets/ui/tiles2_x.webp?v=7ba40a86); --lintels: image-set(url(../assets/ui/lintels2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintels2.webp?v=7ba40a86) 2x); --lintelps: image-set(url(../assets/ui/lintelps2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintelps2.webp?v=7ba40a86) 2x); --cornices: image-set(url(../assets/ui/cornices2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/cornices2.webp?v=7ba40a86) 2x); --joints: image-set(url(../assets/ui/joints2_1x.webp?v=7ba40a86) 1x, url(../assets/ui/joints2.webp?v=7ba40a86) 2x); --rings: url(../assets/ui/rings2.webp?v=7ba40a86); }
++body[data-trim="1"] { --ring: url(../assets/ui/ring1.webp?v=7ba40a86); --sunk: url(../assets/ui/sunk1.webp?v=7ba40a86); --tablet: url(../assets/ui/tablet1.webp?v=7ba40a86); --face: url(../assets/ui/face1.webp?v=7ba40a86); --tile: url(../assets/ui/tile1.webp?v=7ba40a86); --tile-h: url(../assets/ui/tile1_h.webp?v=7ba40a86); --tile-p: url(../assets/ui/tile1_p.webp?v=7ba40a86); --tile-on: url(../assets/ui/tile1_on.webp?v=7ba40a86); --tile-x: url(../assets/ui/tile1_x.webp?v=7ba40a86); --qtile: url(../assets/ui/qtile1.webp?v=7ba40a86); --qtile-h: url(../assets/ui/qtile1_h.webp?v=7ba40a86); --qtile-p: url(../assets/ui/qtile1_p.webp?v=7ba40a86); --qtile-on: url(../assets/ui/qtile1_on.webp?v=7ba40a86); --chip: url(../assets/ui/chip1.webp?v=7ba40a86); --chip-h: url(../assets/ui/chip1_h.webp?v=7ba40a86); --chip-p: url(../assets/ui/chip1_p.webp?v=7ba40a86); --plate: url(../assets/ui/plate1.webp?v=7ba40a86); --plate-h: url(../assets/ui/plate1_h.webp?v=7ba40a86); --plate-p: url(../assets/ui/plate1_p.webp?v=7ba40a86); --plate-on: url(../assets/ui/plate1_on.webp?v=7ba40a86); --prime: url(../assets/ui/prime1.webp?v=7ba40a86); --prime-h: url(../assets/ui/prime1_h.webp?v=7ba40a86); --prime-p: url(../assets/ui/prime1_p.webp?v=7ba40a86); --prime-x: url(../assets/ui/prime1_x.webp?v=7ba40a86); --zin: url(../assets/ui/zin1.webp?v=7ba40a86); --zin-h: url(../assets/ui/zin1_h.webp?v=7ba40a86); --zin-p: url(../assets/ui/zin1_p.webp?v=7ba40a86); --zout: url(../assets/ui/zout1.webp?v=7ba40a86); --zout-h: url(../assets/ui/zout1_h.webp?v=7ba40a86); --zout-p: url(../assets/ui/zout1_p.webp?v=7ba40a86); --joint: image-set(url(../assets/ui/joint1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/joint1.webp?v=7ba40a86) 2x); --lintelp: image-set(url(../assets/ui/lintelp1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintelp1.webp?v=7ba40a86) 2x); --lintel: image-set(url(../assets/ui/lintel1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintel1.webp?v=7ba40a86) 2x); --cornice: image-set(url(../assets/ui/cornice1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/cornice1.webp?v=7ba40a86) 2x); --wall: url(../assets/ui/wall1.webp?v=7ba40a86); --pil: image-set(url(../assets/ui/pil1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/pil1.webp?v=7ba40a86) 2x); --plaque: url(../assets/ui/plaque1.webp?v=7ba40a86); --gate: url(../assets/ui/gate1.webp?v=7ba40a86); --arch: image-set(url(../assets/ui/arch1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/arch1.webp?v=7ba40a86) 2x); --mapbay: image-set(url(../assets/ui/mapbay1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/mapbay1.webp?v=7ba40a86) 2x); --mapbays: url(../assets/ui/mapbays1.webp?v=7ba40a86); --frieze: url(../assets/ui/march1.webp?v=7ba40a86); --march: image-set(url(../assets/ui/march1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/march1.webp?v=7ba40a86) 2x);  --tiles: url(../assets/ui/tiles1.webp?v=7ba40a86); --tiles-h: url(../assets/ui/tiles1_h.webp?v=7ba40a86); --tiles-p: url(../assets/ui/tiles1_p.webp?v=7ba40a86); --tiles-on: url(../assets/ui/tiles1_on.webp?v=7ba40a86); --tiles-x: url(../assets/ui/tiles1_x.webp?v=7ba40a86); --lintels: image-set(url(../assets/ui/lintels1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintels1.webp?v=7ba40a86) 2x); --lintelps: image-set(url(../assets/ui/lintelps1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintelps1.webp?v=7ba40a86) 2x); --cornices: image-set(url(../assets/ui/cornices1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/cornices1.webp?v=7ba40a86) 2x); --joints: image-set(url(../assets/ui/joints1_1x.webp?v=7ba40a86) 1x, url(../assets/ui/joints1.webp?v=7ba40a86) 2x); --rings: url(../assets/ui/rings1.webp?v=7ba40a86); }
++body[data-trim="3"] { --pale: #b9c0c4; --light: #ece6d6; --ring: url(../assets/ui/ring3.webp?v=7ba40a86); --sunk: url(../assets/ui/sunk3.webp?v=7ba40a86); --tablet: url(../assets/ui/tablet3.webp?v=7ba40a86); --face: url(../assets/ui/face3.webp?v=7ba40a86); --tile: url(../assets/ui/tile3.webp?v=7ba40a86); --tile-h: url(../assets/ui/tile3_h.webp?v=7ba40a86); --tile-p: url(../assets/ui/tile3_p.webp?v=7ba40a86); --tile-on: url(../assets/ui/tile3_on.webp?v=7ba40a86); --tile-x: url(../assets/ui/tile3_x.webp?v=7ba40a86); --qtile: url(../assets/ui/qtile3.webp?v=7ba40a86); --qtile-h: url(../assets/ui/qtile3_h.webp?v=7ba40a86); --qtile-p: url(../assets/ui/qtile3_p.webp?v=7ba40a86); --qtile-on: url(../assets/ui/qtile3_on.webp?v=7ba40a86); --chip: url(../assets/ui/chip3.webp?v=7ba40a86); --chip-h: url(../assets/ui/chip3_h.webp?v=7ba40a86); --chip-p: url(../assets/ui/chip3_p.webp?v=7ba40a86); --plate: url(../assets/ui/plate3.webp?v=7ba40a86); --plate-h: url(../assets/ui/plate3_h.webp?v=7ba40a86); --plate-p: url(../assets/ui/plate3_p.webp?v=7ba40a86); --plate-on: url(../assets/ui/plate3_on.webp?v=7ba40a86); --prime: url(../assets/ui/prime3.webp?v=7ba40a86); --prime-h: url(../assets/ui/prime3_h.webp?v=7ba40a86); --prime-p: url(../assets/ui/prime3_p.webp?v=7ba40a86); --prime-x: url(../assets/ui/prime3_x.webp?v=7ba40a86); --zin: url(../assets/ui/zin3.webp?v=7ba40a86); --zin-h: url(../assets/ui/zin3_h.webp?v=7ba40a86); --zin-p: url(../assets/ui/zin3_p.webp?v=7ba40a86); --zout: url(../assets/ui/zout3.webp?v=7ba40a86); --zout-h: url(../assets/ui/zout3_h.webp?v=7ba40a86); --zout-p: url(../assets/ui/zout3_p.webp?v=7ba40a86); --joint: image-set(url(../assets/ui/joint3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/joint3.webp?v=7ba40a86) 2x); --lintelp: image-set(url(../assets/ui/lintelp3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintelp3.webp?v=7ba40a86) 2x); --lintel: image-set(url(../assets/ui/lintel3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintel3.webp?v=7ba40a86) 2x); --cornice: image-set(url(../assets/ui/cornice3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/cornice3.webp?v=7ba40a86) 2x); --wall: url(../assets/ui/wall3.webp?v=7ba40a86); --pil: image-set(url(../assets/ui/pil3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/pil3.webp?v=7ba40a86) 2x); --plaque: url(../assets/ui/plaque3.webp?v=7ba40a86); --gate: url(../assets/ui/gate3.webp?v=7ba40a86); --arch: image-set(url(../assets/ui/arch3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/arch3.webp?v=7ba40a86) 2x); --mapbay: image-set(url(../assets/ui/mapbay3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/mapbay3.webp?v=7ba40a86) 2x); --mapbays: url(../assets/ui/mapbays3.webp?v=7ba40a86); --frieze: url(../assets/ui/march3.webp?v=7ba40a86); --march: image-set(url(../assets/ui/march3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/march3.webp?v=7ba40a86) 2x);  --tiles: url(../assets/ui/tiles3.webp?v=7ba40a86); --tiles-h: url(../assets/ui/tiles3_h.webp?v=7ba40a86); --tiles-p: url(../assets/ui/tiles3_p.webp?v=7ba40a86); --tiles-on: url(../assets/ui/tiles3_on.webp?v=7ba40a86); --tiles-x: url(../assets/ui/tiles3_x.webp?v=7ba40a86); --lintels: image-set(url(../assets/ui/lintels3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintels3.webp?v=7ba40a86) 2x); --lintelps: image-set(url(../assets/ui/lintelps3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintelps3.webp?v=7ba40a86) 2x); --cornices: image-set(url(../assets/ui/cornices3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/cornices3.webp?v=7ba40a86) 2x); --joints: image-set(url(../assets/ui/joints3_1x.webp?v=7ba40a86) 1x, url(../assets/ui/joints3.webp?v=7ba40a86) 2x); --rings: url(../assets/ui/rings3.webp?v=7ba40a86); }
++body[data-trim="4"] { --pale: #e6c9b4; --light: #f6e6d6; --ring: url(../assets/ui/ring4.webp?v=7ba40a86); --sunk: url(../assets/ui/sunk4.webp?v=7ba40a86); --tablet: url(../assets/ui/tablet4.webp?v=7ba40a86); --face: url(../assets/ui/face4.webp?v=7ba40a86); --tile: url(../assets/ui/tile4.webp?v=7ba40a86); --tile-h: url(../assets/ui/tile4_h.webp?v=7ba40a86); --tile-p: url(../assets/ui/tile4_p.webp?v=7ba40a86); --tile-on: url(../assets/ui/tile4_on.webp?v=7ba40a86); --tile-x: url(../assets/ui/tile4_x.webp?v=7ba40a86); --qtile: url(../assets/ui/qtile4.webp?v=7ba40a86); --qtile-h: url(../assets/ui/qtile4_h.webp?v=7ba40a86); --qtile-p: url(../assets/ui/qtile4_p.webp?v=7ba40a86); --qtile-on: url(../assets/ui/qtile4_on.webp?v=7ba40a86); --chip: url(../assets/ui/chip4.webp?v=7ba40a86); --chip-h: url(../assets/ui/chip4_h.webp?v=7ba40a86); --chip-p: url(../assets/ui/chip4_p.webp?v=7ba40a86); --plate: url(../assets/ui/plate4.webp?v=7ba40a86); --plate-h: url(../assets/ui/plate4_h.webp?v=7ba40a86); --plate-p: url(../assets/ui/plate4_p.webp?v=7ba40a86); --plate-on: url(../assets/ui/plate4_on.webp?v=7ba40a86); --prime: url(../assets/ui/prime4.webp?v=7ba40a86); --prime-h: url(../assets/ui/prime4_h.webp?v=7ba40a86); --prime-p: url(../assets/ui/prime4_p.webp?v=7ba40a86); --prime-x: url(../assets/ui/prime4_x.webp?v=7ba40a86); --zin: url(../assets/ui/zin4.webp?v=7ba40a86); --zin-h: url(../assets/ui/zin4_h.webp?v=7ba40a86); --zin-p: url(../assets/ui/zin4_p.webp?v=7ba40a86); --zout: url(../assets/ui/zout4.webp?v=7ba40a86); --zout-h: url(../assets/ui/zout4_h.webp?v=7ba40a86); --zout-p: url(../assets/ui/zout4_p.webp?v=7ba40a86); --joint: image-set(url(../assets/ui/joint4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/joint4.webp?v=7ba40a86) 2x); --lintelp: image-set(url(../assets/ui/lintelp4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintelp4.webp?v=7ba40a86) 2x); --lintel: image-set(url(../assets/ui/lintel4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintel4.webp?v=7ba40a86) 2x); --cornice: image-set(url(../assets/ui/cornice4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/cornice4.webp?v=7ba40a86) 2x); --wall: url(../assets/ui/wall4.webp?v=7ba40a86); --pil: image-set(url(../assets/ui/pil4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/pil4.webp?v=7ba40a86) 2x); --plaque: url(../assets/ui/plaque4.webp?v=7ba40a86); --gate: url(../assets/ui/gate4.webp?v=7ba40a86); --arch: image-set(url(../assets/ui/arch4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/arch4.webp?v=7ba40a86) 2x); --mapbay: image-set(url(../assets/ui/mapbay4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/mapbay4.webp?v=7ba40a86) 2x); --mapbays: url(../assets/ui/mapbays4.webp?v=7ba40a86); --frieze: url(../assets/ui/march4.webp?v=7ba40a86); --march: image-set(url(../assets/ui/march4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/march4.webp?v=7ba40a86) 2x);  --tiles: url(../assets/ui/tiles4.webp?v=7ba40a86); --tiles-h: url(../assets/ui/tiles4_h.webp?v=7ba40a86); --tiles-p: url(../assets/ui/tiles4_p.webp?v=7ba40a86); --tiles-on: url(../assets/ui/tiles4_on.webp?v=7ba40a86); --tiles-x: url(../assets/ui/tiles4_x.webp?v=7ba40a86); --lintels: image-set(url(../assets/ui/lintels4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintels4.webp?v=7ba40a86) 2x); --lintelps: image-set(url(../assets/ui/lintelps4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/lintelps4.webp?v=7ba40a86) 2x); --cornices: image-set(url(../assets/ui/cornices4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/cornices4.webp?v=7ba40a86) 2x); --joints: image-set(url(../assets/ui/joints4_1x.webp?v=7ba40a86) 1x, url(../assets/ui/joints4.webp?v=7ba40a86) 2x); --rings: url(../assets/ui/rings4.webp?v=7ba40a86); }
+ * { box-sizing: border-box; }
+ html, body { height: 100%; margin: 0; }
+ body { background: var(--night); color: var(--light); font-family: var(--body); font-synthesis: none; font-size: 15px; line-height: 1.35; overflow: hidden; }
+ button { font: inherit; color: inherit; cursor: inherit; touch-action: manipulation; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; position: relative; -webkit-tap-highlight-color: transparent; }
+ button:focus { outline: none; }
+-button:focus-visible::before { content: ''; position: absolute; inset: -14px; border: 7px solid transparent; border-image: url(../assets/ui/focus.webp?v=32e13d3b) 14 / 7px round; pointer-events: none; z-index: 3; }
++button:focus-visible::before { content: ''; position: absolute; inset: -14px; border: 7px solid transparent; border-image: url(../assets/ui/focus.webp?v=7ba40a86) 14 / 7px round; pointer-events: none; z-index: 3; }
+ .battle:focus-visible::before { inset: -9px; } .chip:focus-visible::before { inset: -8px; } .cmd:focus-visible::before { inset: -8px; } .quick:focus-visible::before { inset: -8px -8px -22px; }
+ @media (max-width: 560px), (max-height: 520px) { .cmd.folk:focus-visible::before { inset: -6px; } .quick:focus-visible::before { inset: -5px -5px -14px; } }
+ [hidden] { display: none !important; }
+ 
+-#app { position: relative; height: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: url(../assets/ui/cur_arrow.png?v=32e13d3b) 3 3, default; }
++#app { position: relative; height: 100%; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: url(../assets/ui/cur_arrow.png?v=7ba40a86) 3 3, default; }
+ #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; background: var(--night); }
+-#view[data-cur="attack"] { cursor: url(../assets/ui/cur_attack.png?v=32e13d3b) 4 4, crosshair; }
+-#view[data-cur="gather"] { cursor: url(../assets/ui/cur_gather.png?v=32e13d3b) 5 5, pointer; }
+-#view[data-cur="build"] { cursor: url(../assets/ui/cur_build.png?v=32e13d3b) 5 5, pointer; }
++#view[data-cur="attack"] { cursor: url(../assets/ui/cur_attack.png?v=7ba40a86) 4 4, crosshair; }
++#view[data-cur="gather"] { cursor: url(../assets/ui/cur_gather.png?v=7ba40a86) 5 5, pointer; }
++#view[data-cur="build"] { cursor: url(../assets/ui/cur_build.png?v=7ba40a86) 5 5, pointer; }
+ 
+ /* ---------- stone to press: plates for words, tiles for pictures; each has its own picture at rest, under the pointer, pressed, chosen and out of use */
+ .plain, .face, .row button, .battle { border: 9px solid transparent; border-image: var(--plate) 22 fill / 11px round; color: var(--light); text-shadow: var(--cut); font-weight: 700; }
+@@ -100,7 +100,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
+ 
+ /* ---------- the name of a new age */
+ #herald { position: absolute; left: 50%; top: 17%; translate: -50% 0; padding: 2px 16px 0; text-align: center; pointer-events: none; animation: come .3s steps(4) both; border: 14px solid transparent; border-image: var(--plaque) 28 fill / 14px stretch; }
+-#herald::before { content: ''; position: absolute; left: -10px; right: -10px; top: calc(100% + 13px); height: 42px; background: url(../assets/ui/garland.png?v=32e13d3b) 50% 0 / 96px 42px repeat-x; }
++#herald::before { content: ''; position: absolute; left: -10px; right: -10px; top: calc(100% + 13px); height: 42px; background: url(../assets/ui/garland.png?v=7ba40a86) 50% 0 / 96px 42px repeat-x; }
+ #hud:has(#herald:not([hidden])) #toasts { top: calc(17% + 185px); }
+ #herald img { display: block; height: 70px; max-width: 80vw; object-fit: contain; } #herald p { margin: 0; font-family: var(--display); font-size: 22px; line-height: 28px; color: var(--light); }
+ 
+@@ -113,9 +113,9 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
+ #quick::after { left: auto; right: -18px; }
+ .quick > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; } .quick#btn-box > img { object-fit: contain; }
+ .quick span { position: absolute; left: -4px; right: -4px; bottom: -15px; font-family: var(--display); font-weight: 400; font-size: 14px; line-height: 13px; text-align: center; text-shadow: var(--cut); }
+-.quick b, .chip b { position: absolute; min-width: 22px; height: 20px; border: 6px solid transparent; border-image: url(../assets/ui/badge.png?v=32e13d3b) 13 fill / 6.5px stretch; font-size: 13px; line-height: 9px; text-align: center; color: #1c1008; font-variant-numeric: tabular-nums; }
++.quick b, .chip b { position: absolute; min-width: 22px; height: 20px; border: 6px solid transparent; border-image: url(../assets/ui/badge.png?v=7ba40a86) 13 fill / 6.5px stretch; font-size: 13px; line-height: 9px; text-align: center; color: #1c1008; font-variant-numeric: tabular-nums; }
+ .quick b { right: 0; top: 0; } .chip b { right: -4px; top: -5px; }
+-.quick.alert b { border-image-source: url(../assets/ui/badge_red.png?v=32e13d3b); color: #ffedc8; }
++.quick.alert b { border-image-source: url(../assets/ui/badge_red.png?v=7ba40a86); color: #ffedc8; }
+ .quick.on { border-image-source: var(--qtile-on); }
+ 
+ #hint { position: absolute; left: 50%; bottom: calc(var(--hud-h) + 8px); translate: -50% 0; width: max-content; max-width: min(600px, 94vw); padding: 1px 8px; font-size: 14px; line-height: 18px; text-wrap: pretty; pointer-events: none; z-index: 2; }
+@@ -124,7 +124,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
+ #hint.warn-text { color: var(--alarm); }
+ .cost { display: inline-flex; gap: 5px; font-variant-numeric: tabular-nums; font-weight: 700; }
+ .cost i { font-style: normal; padding-right: 15px; background: 100% 50% / 15px 15px no-repeat; }
+-.cost .food { background-image: url(../assets/ui/g_food_s.webp?v=32e13d3b); } .cost .wood { background-image: url(../assets/ui/g_wood_s.webp?v=32e13d3b); } .cost .stone { background-image: url(../assets/ui/g_stone_s.webp?v=32e13d3b); } .cost .iron { background-image: url(../assets/ui/g_iron_s.webp?v=32e13d3b); }
++.cost .food { background-image: url(../assets/ui/g_food_s.webp?v=7ba40a86); } .cost .wood { background-image: url(../assets/ui/g_wood_s.webp?v=7ba40a86); } .cost .stone { background-image: url(../assets/ui/g_stone_s.webp?v=7ba40a86); } .cost .iron { background-image: url(../assets/ui/g_iron_s.webp?v=7ba40a86); }
+ .cost .short { color: #ff6a50; } .lock u { text-decoration: none; white-space: nowrap; }
+ #hint .cost { margin: 0 8px; vertical-align: -1px; } #hint .cost i { padding-right: 18px; background-size: 17px 17px; }
+ 
+@@ -136,7 +136,7 @@ button:focus-visible::before { content: ''; position: absolute; inset: -14px; bo
+ @media (hover: hover) { #btn-in:hover { background-image: var(--zin-h); } #btn-out:hover { background-image: var(--zout-h); } }
+ #btn-in:active { background-image: var(--zin-p); } #btn-out:active { background-image: var(--zout-p); }
+ /* The bud points north; 24 pictures in a row, 15 degrees apart. Where north is not known, the rosette of the frame shows. */
+-#north { position: absolute; right: 3px; top: 55.5px; width: 33px; height: 33px; pointer-events: auto; background: url(../assets/ui/north.webp?v=32e13d3b) 0 0 / 2400% 100%; } #north[hidden] { display: none; }
++#north { position: absolute; right: 3px; top: 55.5px; width: 33px; height: 33px; pointer-events: auto; background: url(../assets/ui/north.webp?v=7ba40a86) 0 0 / 2400% 100%; } #north[hidden] { display: none; }
+ 
+ .portrait { position: absolute; left: 0; top: 0; width: 116px; height: 144px; isolation: isolate; }
+ .portrait::after { content: ''; position: absolute; inset: 0; background: var(--arch) 0 0 / 100% 100%; }
+@@ -147,9 +147,9 @@ img[src*="/faces/"] { object-fit: cover; object-position: 50% 20%; }
+ .meta h3 { margin: 0 0 1px; font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 27px; color: var(--amber); white-space: nowrap; }
+ .owner { font-size: 14px; line-height: 17px; font-weight: 700; } .owner.p0 { display: none; } .owner.p1 { color: #9cc8f2; }
+ .side { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; } .side .owner { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .side .stat { flex: none; font-size: 14px; line-height: 17px; color: var(--light); } .side.nums { flex-wrap: nowrap; white-space: nowrap; line-height: 17px; } .side.nums b { font-size: 14px; }
+-.hp, .bar { height: 14px; margin: 4px 0 2px; border: 4px solid transparent; border-width: 4px 5px; border-image: url(../assets/ui/trough.png?v=32e13d3b) 8 10 fill / 4px 5px stretch; }
+-.hp i, .bar i { display: block; height: 100%; width: var(--v, 0); background: url(../assets/ui/fill_good.png?v=32e13d3b) 0 0 / 16px 7px; }
+-.hp.mid i, .bar i { background-image: url(../assets/ui/fill_mid.png?v=32e13d3b); } .hp.low i { background-image: url(../assets/ui/fill_low.png?v=32e13d3b); }
++.hp, .bar { height: 14px; margin: 4px 0 2px; border: 4px solid transparent; border-width: 4px 5px; border-image: url(../assets/ui/trough.png?v=7ba40a86) 8 10 fill / 4px 5px stretch; }
++.hp i, .bar i { display: block; height: 100%; width: var(--v, 0); background: url(../assets/ui/fill_good.png?v=7ba40a86) 0 0 / 16px 7px; }
++.hp.mid i, .bar i { background-image: url(../assets/ui/fill_mid.png?v=7ba40a86); } .hp.low i { background-image: url(../assets/ui/fill_low.png?v=7ba40a86); }
+ .stat { font-size: 15px; line-height: 18px; font-variant-numeric: tabular-nums; }
+ .nums.tight { gap: 0 6px; flex-wrap: nowrap; white-space: nowrap; font-size: 12px; line-height: 17px; } .nums.tight b { font-size: 13px; } .nums.least { gap: 0 4px; font-size: 11.5px; } .nums.least b { font-size: 1.04em; } .side.least .stat { font-size: 12.5px; }
+ .desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 2px 0 0; font-size: 13px; line-height: 15px; color: var(--pale); } 
+@@ -161,7 +161,7 @@ button.portrait + .meta h3 { font-size: 27px; line-height: 34px; } button.portra
+ .chip { width: 56px; height: 56px; flex: none; }
+ .chip.one:not(.on) img { opacity: .5; } .chip.one.on { border-image-source: var(--chip-h); } /* men with a picture each: the chosen ones bright */
+ .chip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+-.chip.q i { position: absolute; left: 0; right: 0; top: 0; height: var(--v, 100%); background: url(../assets/ui/shade.png?v=32e13d3b) 0 0 / 4px 4px; pointer-events: none; }
++.chip.q i { position: absolute; left: 0; right: 0; top: 0; height: var(--v, 100%); background: url(../assets/ui/shade.png?v=7ba40a86) 0 0 / 4px 4px; pointer-events: none; }
+ 
+ /* buttons run down the columns from the left, the training queue beside them; the march is seen in all that is left */
+ /* the buttons stand out from their ground (the owner, 27 December): the wall a little darker, the frieze behind the orders much darker while there are any, and a dark rim round each */
+@@ -176,8 +176,8 @@ button.portrait + .meta h3 { font-size: 27px; line-height: 34px; } button.portra
+ .cmd.plate > img { object-fit: contain; }
+ #cmds .cmd > span { display: none; } #cmds .cmd.folk > span { display: block; font-size: 0; }
+ .ages .cmd span { position: absolute; left: -3px; right: -3px; top: calc(100% + 2px); height: 20px; pointer-events: none; text-shadow: var(--cut); }
+-.cmd.folk span b { position: absolute; right: -5px; top: -5px; min-width: 21px; height: 19px; border: 6px solid transparent; border-image: url(../assets/ui/badge.png?v=32e13d3b) 13 fill / 6.5px stretch; font-size: 13px; line-height: 8px; color: #1c1008; font-variant-numeric: tabular-nums; }
+-.royal::after { content: ''; position: absolute; left: -7px; top: -7px; width: 24px; height: 24px; background: url(../assets/ui/royal.png?v=32e13d3b) 0 0 / 100% 100%; pointer-events: none; } /* kings and lords: the umbrella tells them from soldiers in the same dress */
++.cmd.folk span b { position: absolute; right: -5px; top: -5px; min-width: 21px; height: 19px; border: 6px solid transparent; border-image: url(../assets/ui/badge.png?v=7ba40a86) 13 fill / 6.5px stretch; font-size: 13px; line-height: 8px; color: #1c1008; font-variant-numeric: tabular-nums; }
++.royal::after { content: ''; position: absolute; left: -7px; top: -7px; width: 24px; height: 24px; background: url(../assets/ui/royal.png?v=7ba40a86) 0 0 / 100% 100%; pointer-events: none; } /* kings and lords: the umbrella tells them from soldiers in the same dress */
+ .cmd.poor > img { filter: grayscale(.75) brightness(.7); } .cmd.trade.poor > img { filter: grayscale(.2) brightness(.6); } /* in the market gold stays yellow: grey it looks like stone */
+ .cmd.wide { grid-column: span 2; }
+ #cmds .cmd.more::after { content: '\25B8'; position: absolute; top: -2px; right: -1px; font-size: 17px; line-height: 17px; color: var(--light); text-shadow: 0 0 3px #1c1008, 0 1px 0 #1c1008; pointer-events: none; }
+@@ -210,12 +210,12 @@ button.portrait + .meta h3 { font-size: 27px; line-height: 34px; } button.portra
+ @keyframes flame { 0%, 100% { transform: scale(1, 1); } 21% { transform: scale(.96, 1.07) skewX(-2deg); } 43% { transform: scale(1.02, .95) skewX(1.5deg); } 68% { transform: scale(.95, 1.1) skewX(2.5deg); } 84% { transform: scale(1.03, .97) skewX(-1deg); } }
+ @media (prefers-reduced-motion: reduce) { .lamp, .lamp i, .lamp b { animation: none; } }
+ #screen-start { --beam: 76px; --post: 72px; }
+-.lintel { position: absolute; left: 0; right: 0; top: 10px; height: var(--beam); background: image-set(url(../assets/ui/volute_1x.png?v=32e13d3b) 1x, url(../assets/ui/volute.png?v=32e13d3b) 2x) 0 0 / var(--beam) 100% no-repeat, image-set(url(../assets/ui/volute_1x.png?v=32e13d3b) 1x, url(../assets/ui/volute.png?v=32e13d3b) 2x) 100% 0 / var(--beam) 100% no-repeat, image-set(url(../assets/ui/beam_1x.webp?v=32e13d3b) 1x, url(../assets/ui/beam.webp?v=32e13d3b) 2x) 50% 0 / auto 100% repeat-x; }
+-.lintel::after { content: ''; position: absolute; left: var(--post); right: var(--post); top: 100%; height: 42px; background: url(../assets/ui/garland.png?v=32e13d3b) 50% 0 / 96px 42px repeat-x; }
+-.pillar { position: absolute; left: 26px; top: calc(var(--beam) + 6px); bottom: 0; width: var(--post); background: image-set(url(../assets/ui/post_1x.webp?v=32e13d3b) 1x, url(../assets/ui/post.webp?v=32e13d3b) 2x) 0 88px / 100% auto repeat-y; }
+-.pillar::before { content: ''; position: absolute; left: -30px; width: 132px; top: 0; height: 92px; background: image-set(url(../assets/ui/capital_1x.webp?v=32e13d3b) 1x, url(../assets/ui/capital.webp?v=32e13d3b) 2x) 0 0 / 100% 100%; }
+-.pillar::after { content: ''; position: absolute; left: -30px; width: 132px; bottom: 14px; height: 92px; background: image-set(url(../assets/ui/base_1x.png?v=32e13d3b) 1x, url(../assets/ui/base.png?v=32e13d3b) 2x) 0 0 / 100% 100%; }
+-.step { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: image-set(url(../assets/ui/step_1x.png?v=32e13d3b) 1x, url(../assets/ui/step.png?v=32e13d3b) 2x) 50% 0 / 96px 22px repeat-x; }
++.lintel { position: absolute; left: 0; right: 0; top: 10px; height: var(--beam); background: image-set(url(../assets/ui/volute_1x.png?v=7ba40a86) 1x, url(../assets/ui/volute.png?v=7ba40a86) 2x) 0 0 / var(--beam) 100% no-repeat, image-set(url(../assets/ui/volute_1x.png?v=7ba40a86) 1x, url(../assets/ui/volute.png?v=7ba40a86) 2x) 100% 0 / var(--beam) 100% no-repeat, image-set(url(../assets/ui/beam_1x.webp?v=7ba40a86) 1x, url(../assets/ui/beam.webp?v=7ba40a86) 2x) 50% 0 / auto 100% repeat-x; }
++.lintel::after { content: ''; position: absolute; left: var(--post); right: var(--post); top: 100%; height: 42px; background: url(../assets/ui/garland.png?v=7ba40a86) 50% 0 / 96px 42px repeat-x; }
++.pillar { position: absolute; left: 26px; top: calc(var(--beam) + 6px); bottom: 0; width: var(--post); background: image-set(url(../assets/ui/post_1x.webp?v=7ba40a86) 1x, url(../assets/ui/post.webp?v=7ba40a86) 2x) 0 88px / 100% auto repeat-y; }
++.pillar::before { content: ''; position: absolute; left: -30px; width: 132px; top: 0; height: 92px; background: image-set(url(../assets/ui/capital_1x.webp?v=7ba40a86) 1x, url(../assets/ui/capital.webp?v=7ba40a86) 2x) 0 0 / 100% 100%; }
++.pillar::after { content: ''; position: absolute; left: -30px; width: 132px; bottom: 14px; height: 92px; background: image-set(url(../assets/ui/base_1x.png?v=7ba40a86) 1x, url(../assets/ui/base.png?v=7ba40a86) 2x) 0 0 / 100% 100%; }
++.step { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: image-set(url(../assets/ui/step_1x.png?v=7ba40a86) 1x, url(../assets/ui/step.png?v=7ba40a86) 2x) 50% 0 / 96px 22px repeat-x; }
+ .pillar.right { left: auto; right: 26px; }
+ h1 { position: absolute; left: 50%; top: 2px; translate: -50% 0; margin: 0; min-width: 420px; height: 122px; border: 14px solid transparent; border-image: var(--plaque) 28 fill / 14px stretch; display: grid; place-items: center; font-family: var(--display); font-weight: 400; font-size: 48px; line-height: 1; color: #f0c878; white-space: nowrap; z-index: 1; }
+ h1 img { display: block; height: 108px; margin: -20px 0; }
+@@ -229,7 +229,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
+ #legend-turn { margin-top: auto; display: flex; align-items: center; justify-content: space-between; font-size: 15px; } #legend-turn span { padding: 0 10px; height: 30px; line-height: 14px; border: 8px solid transparent; border-image: var(--sunk) 16 fill / 8px stretch; font-variant-numeric: tabular-nums; }
+ #legend-turn .arrow { width: 44px; height: 44px; } .arrow:disabled { filter: grayscale(1) brightness(.75); }
+ .battle.back img { padding: 0; transform: scaleX(-1); object-fit: contain; }
+-.battle:disabled { border-image-source: url(../assets/ui/plate1_x.webp?v=32e13d3b) !important; } .battle:disabled img { filter: grayscale(1) brightness(.6); } .battle:disabled b { color: var(--pale); } .battle i { font-style: normal; }
++.battle:disabled { border-image-source: url(../assets/ui/plate1_x.webp?v=7ba40a86) !important; } .battle:disabled img { filter: grayscale(1) brightness(.6); } .battle:disabled b { color: var(--pale); } .battle i { font-style: normal; }
+ .battle { display: flex; align-items: center; width: 100%; min-height: 70px; flex: none; padding: 0; text-align: left; }
+ .battle img { width: 58px; height: 58px; margin: -8px 9px -8px -8px; flex: none; border: 8px solid transparent; border-image: var(--chip) 18 / 8px stretch; object-fit: cover; }
+ .battle span { font-size: 14px; line-height: 17px; font-weight: 400; color: var(--pale); }
+@@ -241,7 +241,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
+ .tale p { margin: 0; } .order .tale { display: flex; flex-direction: column; } #start-lede { min-height: 0; overflow-y: auto; scrollbar-width: none; }
+ /* a text longer than its place shows whole lines only: --a and --b are what is left of a line above and below; the line beside them fades, and an arrow stands where it goes on (js/chapters.js `read`) */
+ #start-lede.long { mask-image: linear-gradient(transparent var(--a), rgb(0 0 0 / var(--above)) var(--a), #000 calc(var(--a) + 1.4lh), #000 calc(100% - var(--b) - 1.4lh), rgb(0 0 0 / var(--below)) calc(100% - var(--b)), transparent calc(100% - var(--b))); }
+-#lede-on { position: absolute; z-index: 1; left: 50%; bottom: -18px; width: 34px; height: 34px; margin-left: -17px; padding: 0; border: 0; background: url(../assets/ui/i_next.png?v=32e13d3b) 50% / 28px 28px no-repeat; rotate: 90deg; cursor: inherit; } #lede-on[hidden] { display: none; }
++#lede-on { position: absolute; z-index: 1; left: 50%; bottom: -18px; width: 34px; height: 34px; margin-left: -17px; padding: 0; border: 0; background: url(../assets/ui/i_next.png?v=7ba40a86) 50% / 28px 28px no-repeat; rotate: 90deg; cursor: inherit; } #lede-on[hidden] { display: none; }
+ @media (min-width: 561px) and (min-height: 521px) { .order:has(#btn-continue:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, max-content); align-content: start; } .order > * { grid-column: 1 / -1; } .order #btn-continue { grid-column: 1; } #btn-continue:not([hidden]) + #btn-help { grid-column: 2; min-height: 46px; align-self: stretch; } }
+ .tale .when { color: var(--amber); font-weight: 700; margin-bottom: 4px; }
+ .row { display: flex; gap: 5px; }
+@@ -256,7 +256,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
+ .lands, .dyes { display: flex; gap: 3px; } .lands button { width: 62px; height: 42px; border: 5px solid transparent; border-image: var(--tile) 14 / 6px stretch; } .lands img { display: block; width: 100%; height: 100%; object-fit: cover; background: #2c1a13; filter: brightness(.8); }
+ .dyes { flex: 1; gap: 0; min-width: 0; justify-content: space-between; } .dyes button { flex: 0 1 34px; min-width: 0; height: 40px; padding: 0; } .dyes img { display: block; width: 30px; height: 30px; margin: 0 -2px; filter: brightness(.86); }
+ .lands button[aria-pressed="true"] { border-image-source: var(--tile-on); } .lands button[aria-pressed="true"] img, .dyes button[aria-pressed="true"] img { filter: none; }
+-.dyes button[aria-pressed="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: url(../assets/ui/focus.webp?v=32e13d3b) 50% 0 / 56px 56px no-repeat; }
++.dyes button[aria-pressed="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: url(../assets/ui/focus.webp?v=7ba40a86) 50% 0 / 56px 56px no-repeat; }
+ @media (hover: hover) { .lands button:hover img, .dyes button:hover img { filter: brightness(1.12); } }
+ #screen-start:has([data-play=""][aria-pressed="false"]) .lands { display: none; }
+ .foes button, .plain, .tale .when { font-family: var(--display); font-weight: 400; } .foes button, .plain { font-size: 18px; } .tale .when { font-size: 20px; }
+@@ -271,11 +271,11 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
+ .how { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; color: var(--light); text-shadow: var(--cut); } .how-leafs { flex: none; display: flex; gap: 6px; margin-bottom: 6px; } .how-leafs button { flex: 1; font-size: 20px; } .how-leafs button[aria-pressed="true"] { color: var(--amber); border-image-source: var(--plate-p); }
+ .how-page { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 4px 12px 6px; font-size: inherit; line-height: inherit; outline: none; } .how-page[hidden] { display: none; } .how-page::-webkit-scrollbar { display: none; } .how-page.more { -webkit-mask: linear-gradient(#000 calc(100% - 64px), #0003); mask: linear-gradient(#000 calc(100% - 64px), #0003); }
+ .how-page p { margin: 0 0 8px; } @media (min-width: 1500px) and (min-height: 860px) { .how-page[data-how-page="first"] { font-size: 18px; line-height: 25px; } .how-page[data-how-page="first"] li { margin-bottom: 5px; } } .how-page b { color: var(--amber); font-weight: 700; } .how-page ol { margin: 0 0 8px; padding: 0; list-style: none; counter-reset: n; } .how-page li { counter-increment: n; position: relative; padding-left: 34px; margin-bottom: 7px; } .how-page li::before { content: counter(n); position: absolute; left: 4px; top: 1px; font: 400 25px/21px var(--display); color: var(--amber); }
+-.how-page h3 { margin: 6px 0 2px; font: 400 20px/24px var(--display); color: var(--amber); } .keyring { display: grid; gap: 0 26px; } .how-on { position: absolute; z-index: 1; left: 50%; bottom: 2px; width: 40px; height: 40px; margin-left: -20px; background: url(../assets/ui/i_next.png?v=32e13d3b) 50% / 34px 34px no-repeat; rotate: 90deg; } .how-on[hidden] { display: none; }
++.how-page h3 { margin: 6px 0 2px; font: 400 20px/24px var(--display); color: var(--amber); } .keyring { display: grid; gap: 0 26px; } .how-on { position: absolute; z-index: 1; left: 50%; bottom: 2px; width: 40px; height: 40px; margin-left: -20px; background: url(../assets/ui/i_next.png?v=7ba40a86) 50% / 34px 34px no-repeat; rotate: 90deg; } .how-on[hidden] { display: none; }
+ .taps { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 0 0 6px; } dt { font-weight: 700; } dd { margin: 0; color: var(--pale); }
+ @media (hover: none) { .keyring, .by-mouse { display: none; } } @media (hover: hover) { .taps, .by-touch { display: none; } } .menu-note { margin: -4px 0 10px; font-size: 14.5px; line-height: 18px; text-align: center; text-wrap: balance; color: var(--pale); } .menu-note.bad { color: var(--alarm); }
+ #left-says:not([hidden]) { font-size: .92em; opacity: .85; } #btn-on small { display: block; font: 400 15px/16px var(--body); } #btn-on[hidden] { display: none; } .order.left #btn-start { height: auto; min-height: 44px; font-size: 18px; border-image-source: var(--plate); color: var(--light); }
+-.arrow { width: 46px; height: 46px; background: url(../assets/ui/i_next.png?v=32e13d3b) 0 0 / 100% 100%; } .arrow.back { transform: scaleX(-1); } .arrow:active { translate: 0 1px; }
++.arrow { width: 46px; height: 46px; background: url(../assets/ui/i_next.png?v=7ba40a86) 0 0 / 100% 100%; } .arrow.back { transform: scaleX(-1); } .arrow:active { translate: 0 1px; }
+ 
+ /* ---------- paused: a tablet in the carved frame of a door. Over: an inscription under the banner */
+ .sheet { position: relative; margin: auto; width: 100%; max-width: 420px; }
+@@ -284,13 +284,13 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
+ .loud { display: grid; grid-template-columns: minmax(0, 1fr) 33px 92px 33px 26px; line-height: 18px; align-items: center; gap: 8px; min-height: 39px; font-size: 16px; } .loud b { text-align: right; } .loud .bar { height: 20px; margin: 0; cursor: pointer; touch-action: none; } .loud .bar i { pointer-events: none; }
+ .loud button { width: 33px; height: 33px; padding: 0; border: 0; background: var(--zin) 0 0 / 100% 100%; } .loud .less { background-image: var(--zout); } .loud button:active { background-image: var(--zin-p); } .loud .less:active { background-image: var(--zout-p); }
+ .loud.piece { grid-column: 1 / -1; grid-template-columns: var(--word, minmax(0, 1fr)) 33px minmax(0, 1fr) 33px 26px; } .loud.piece .name { text-align: center; white-space: nowrap; font-weight: inherit; } .loud.piece .of { font-weight: inherit; white-space: nowrap; }
+-.loud.piece .arrow, .loud.piece .arrow:active { width: 33px; height: 33px; background: url(../assets/ui/i_next.png?v=32e13d3b) 0 0 / 100% 100%; }
++.loud.piece .arrow, .loud.piece .arrow:active { width: 33px; height: 33px; background: url(../assets/ui/i_next.png?v=7ba40a86) 0 0 / 100% 100%; }
+ @media (max-width: 460px) { .loud { grid-template-columns: minmax(0, 1fr) 33px 84px 33px 24px; gap: 5px; font-size: 15px; } .loud.piece { grid-template-columns: minmax(0, 1fr) 33px 138px 33px 0; } .loud.piece .of { display: none; } }
+ @media (min-width: 700px) { #menu-sound { max-width: 860px; } #menu-sound .tale { display: grid; grid-template-columns: 1fr 1fr; column-gap: 34px; max-height: calc(100dvh / var(--ui) - 130px); --word: calc(50% - 233px); } }
+ /* the places to save: plates to choose from, below them what can be done with the chosen one */
+ #menu-saves { max-width: 520px; display: flex; flex-direction: column; max-height: calc(100vh - 24px); max-height: calc(100dvh / var(--ui) - 24px); } #menu-saves[hidden] { display: none; }
+ #menu-saves .tale { flex: 0 1 auto; min-height: 60px; overflow-y: auto; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: 4px; } #menu-saves .battle { min-height: 48px; } #menu-saves .battle > span { flex: 1; min-width: 0; padding: 0 4px; white-space: normal; } #menu-saves .battle b { font-size: 18px; line-height: 21px; white-space: normal; } #menu-saves .battle em { font-style: normal; float: right; margin-left: 8px; }
+-#menu-saves .note { margin: 6px 4px; min-height: 40px; line-height: 20px; text-align: center; } #menu-saves .stack { display: flex; flex-direction: row; } #menu-saves .stack .plain { flex: 1 1 auto; white-space: nowrap; } #menu-saves .plain:disabled { border-image-source: url(../assets/ui/plate1_x.webp?v=32e13d3b); color: var(--pale); } #menu-saves .primary { width: 100%; margin: 6px 0 0; flex: none; }
++#menu-saves .note { margin: 6px 4px; min-height: 40px; line-height: 20px; text-align: center; } #menu-saves .stack { display: flex; flex-direction: row; } #menu-saves .stack .plain { flex: 1 1 auto; white-space: nowrap; } #menu-saves .plain:disabled { border-image-source: url(../assets/ui/plate1_x.webp?v=7ba40a86); color: var(--pale); } #menu-saves .primary { width: 100%; margin: 6px 0 0; flex: none; }
+ @media (max-width: 460px) { #menu-saves .battle b { font-size: 16.5px; line-height: 19px; } #menu-saves .battle > span { font-size: 13px; line-height: 16px; } #menu-saves .stack { gap: 4px; } #menu-saves .stack .plain { font-size: 15px; } }
+ @media (max-height: 520px) { #menu-saves { max-width: 700px; } #menu-saves .tale { grid-template-columns: repeat(2, minmax(0, 1fr)); } #menu-saves .note { min-height: 0; margin: 4px; } #menu-saves .primary { height: 44px; font-size: 20px; margin-top: 4px; } #menu-saves .plain { min-height: 40px; } }
+ #menu-keys { max-width: 980px; max-height: calc(100vh / var(--ui) - 24px); font-size: 15.5px; line-height: 21px; } #menu-keys:not([hidden]) { display: flex; flex-direction: column; gap: 8px; } #menu-keys .primary { width: 100%; margin: 0; flex: none; }
+@@ -298,12 +298,12 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
+ .title { margin: 0 0 10px; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 40px; text-align: center; text-wrap: balance; color: #f4cf86; text-shadow: var(--cut), 0 2px #1f0d05; }
+ .stack { display: flex; flex-direction: column; gap: 7px; }
+ .letter { max-width: 540px; padding: 0 22px 8px; }
+-.letter .title::after { content: ''; position: absolute; left: -8px; right: -8px; top: 88px; height: 42px; background: url(../assets/ui/garland.png?v=32e13d3b) 50% 0 / 96px 42px repeat-x; }
++.letter .title::after { content: ''; position: absolute; left: -8px; right: -8px; top: 88px; height: 42px; background: url(../assets/ui/garland.png?v=7ba40a86) 50% 0 / 96px 42px repeat-x; }
+ .lost .letter .title::after { display: none; }
+ .letter .title { color: var(--amber); margin-bottom: 4px; }
+ .title img { display: block; height: 58px; margin: 0 auto; }
+ #screen-end { padding-top: 26px; }
+-.letter .title::before { content: image-set(url(../assets/ui/t_victory.png?v=32e13d3b) 3x); display: block; padding: 2px 0; line-height: 0; margin: -20px -48px 44px; border: 14px solid transparent; border-image: var(--plaque) 28 fill / 14px stretch; } .lost .letter .title::before { margin-bottom: 12px; } .lost .letter .title::before { content: image-set(url(../assets/ui/t_defeat.png?v=32e13d3b) 3x); }
++.letter .title::before { content: image-set(url(../assets/ui/t_victory.png?v=7ba40a86) 3x); display: block; padding: 2px 0; line-height: 0; margin: -20px -48px 44px; border: 14px solid transparent; border-image: var(--plaque) 28 fill / 14px stretch; } .lost .letter .title::before { margin-bottom: 12px; } .lost .letter .title::before { content: image-set(url(../assets/ui/t_defeat.png?v=7ba40a86) 3x); }
+ .lede { font-size: 17px; line-height: 23px; margin: 0 0 10px; text-align: center; text-wrap: pretty; }
+ .history { font-size: 15px; line-height: 20px; margin: 0 0 12px; color: var(--pale); } .history b { color: var(--amber); }
+ /* the next chapter: its name, where and when, and the opening story */
+@@ -399,7 +399,7 @@ h1 img { display: block; height: 108px; margin: -20px 0; }
+   .lay { order: 1; } .lands button { height: 40px; }
+   #btn-start { order: 2; flex: 2 0 40%; height: 48px; font-size: 24px; } #btn-continue { flex: 1 0 24%; } #btn-help { flex: 0 0 88px; } #btn-help, #btn-continue { order: 3; } #btn-help, #btn-continue { height: 48px; min-height: 0; padding: 0; font-size: 13.5px; line-height: 14px; } .plain small { font-size: 12px; line-height: 12px; } #loading { order: 9; }
+   .closed { max-width: 500px; border-width: 24px; border-image-width: 24px; padding: 4px 10px 6px; } .title { font-size: 26px; line-height: 30px; margin-bottom: 5px; }
+-  .letter { max-width: 700px; padding: 0 14px 4px; } .letter .title::before { content: image-set(url(../assets/ui/t_victory.png?v=32e13d3b) 5x); margin: -14px 170px 4px; border-width: 8px; } .lost .letter .title::before { content: image-set(url(../assets/ui/t_defeat.png?v=32e13d3b) 5x); } .lost .letter .title::before { margin-bottom: 4px; } .letter .title::after { display: none; } .title img { height: 38px; } .letter .lede { font-size: 15px; line-height: 19px; margin-bottom: 4px; } .history { font-size: 13.5px; line-height: 17px; margin-bottom: 6px; } .stats { margin-bottom: 4px; } .stats b { font-size: 19px; line-height: 21px; }
++  .letter { max-width: 700px; padding: 0 14px 4px; } .letter .title::before { content: image-set(url(../assets/ui/t_victory.png?v=7ba40a86) 5x); margin: -14px 170px 4px; border-width: 8px; } .lost .letter .title::before { content: image-set(url(../assets/ui/t_defeat.png?v=7ba40a86) 5x); } .lost .letter .title::before { margin-bottom: 4px; } .letter .title::after { display: none; } .title img { height: 38px; } .letter .lede { font-size: 15px; line-height: 19px; margin-bottom: 4px; } .history { font-size: 13.5px; line-height: 17px; margin-bottom: 6px; } .stats { margin-bottom: 4px; } .stats b { font-size: 19px; line-height: 21px; }
+     #herald { top: 15%; } #herald img { height: 48px; } #hud:has(#herald:not([hidden])) #toasts { top: calc(15% + 152px); }
+ }
+ @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+@@ -448,7 +448,7 @@ img[data-pic]:not([src]), img[data-pic][src=""] { visibility: hidden; } /* a fac
+   #hud, #screen-menu > .sheet, #screen-next > .sheet { zoom: 1; }
+ }
+ /* A message that knows its place carries an eye: a click glides there (js/ui.js show). */
+-.toast { position: relative; } .toast.go { padding-left: 34px; } .toast.go::before, #news p.go::after { content: ''; position: absolute; left: 4px; top: 50%; width: 24px; height: 24px; margin-top: -12px; background: url(../assets/ui/i_eye.png?v=32e13d3b) 50% / contain no-repeat; }
++.toast { position: relative; } .toast.go { padding-left: 34px; } .toast.go::before, #news p.go::after { content: ''; position: absolute; left: 4px; top: 50%; width: 24px; height: 24px; margin-top: -12px; background: url(../assets/ui/i_eye.png?v=7ba40a86) 50% / contain no-repeat; }
+ /* The last five messages, behind News on the lintel. */
+ #news { position: absolute; right: 6px; top: calc(var(--lin) + 6px); width: min(400px, 70vw); padding: 0 4px; z-index: 3; border: 12px solid transparent; border-image: var(--tablet) 26 / 13px round; background: var(--face) 0 0 / 96px 48px padding-box; color: var(--light); font-size: 15px; line-height: 19px; max-height: min(420px, 55vh); overflow-y: auto; }
+ #news p { position: relative; margin: 0; padding: 4px 2px 4px 46px; text-wrap: pretty; } #news p + p { border-top: 1px solid #ffffff2e; } #news p.bad { color: var(--alarm); } #news time { position: absolute; left: 2px; color: var(--pale); font-variant-numeric: tabular-nums; }
+@@ -521,7 +521,7 @@ kbd { display: inline-block; min-width: 28px; margin: 1px 2px 1px 0; padding: 0
+ .study .what { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 5px; } .study .what b { grid-column: 1 / -1; font-size: 13px; line-height: 15px; font-weight: 700; color: var(--light); text-shadow: 0 1px 0 #1c1008; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ .study em { font-style: normal; font-size: 12px; line-height: 15px; white-space: nowrap; } .study .cost { display: flex; gap: 4px; font-size: 12px; } .study .cost i { padding-right: 13px; background-size: 13px 13px; }
+ .study.runs .runs { color: var(--amber); font-weight: 700; font-variant-numeric: tabular-nums; } .study.runs .bar { height: 13px; margin: 0; align-self: center; }
+-.study.done > .cmd::after { content: ""; position: absolute; right: -7px; bottom: -7px; width: 15px; height: 15px; background: url(../assets/ui/badge.png?v=32e13d3b) 0 0 / 100% 100%; } .study.done b { color: var(--amber); } .study .known { color: var(--pale, var(--light)); opacity: .8; } /* known: a small stone stud set into the corner of its tile */
++.study.done > .cmd::after { content: ""; position: absolute; right: -7px; bottom: -7px; width: 15px; height: 15px; background: url(../assets/ui/badge.png?v=7ba40a86) 0 0 / 100% 100%; } .study.done b { color: var(--amber); } .study .known { color: var(--pale, var(--light)); opacity: .8; } /* known: a small stone stud set into the corner of its tile */
+ .study.age > .cmd img, .study.needs > .cmd img { filter: grayscale(.85) brightness(.6); } .study.age .what, .study.needs .what { opacity: .58; } .study.full .what { opacity: .75; }
+ @media (hover: hover) { .study:not(.age, .needs, .full, .runs):hover > .cmd:not(.poor) { border-image-source: var(--tile-h); } .study:hover b { color: var(--amber); } }
+ .study:active > .cmd:not(.poor) { border-image-source: var(--tile-p); }
+diff --git a/css/mapmaker.css b/css/mapmaker.css
+index 36390b3c..43ffde0e 100644
+--- a/css/mapmaker.css
++++ b/css/mapmaker.css
+@@ -3,7 +3,7 @@
+ #mapmaker > :is(header, footer, .says) { zoom: var(--ui); } #mapmaker > .dim { z-index: 6; pointer-events: auto; } #mapmaker > .dim > .sheet { zoom: var(--ui); }
+ #mapmaker header { position: absolute; top: 0; left: 0; right: 0; height: 50px; padding: 2px 8px 6px; display: flex; align-items: center; gap: 14px; background: var(--lintel) repeat-x 50% 0 / auto 50px; pointer-events: auto; } #mapmaker header i { flex: 1; } #mapmaker header .pair { display: flex; gap: 4px; }
+ #mapmaker header button { height: 38px; min-width: 76px; padding: 0 8px; font-size: 18px; line-height: 1; white-space: nowrap; } #mapmaker header .primary { font-family: var(--display); font-weight: 400; min-width: 112px; } #mapmaker header .mapname { max-width: 340px; overflow: hidden; text-overflow: ellipsis; color: var(--amber); }
+-#mapmaker header button:disabled { color: var(--pale); border-image-source: url(../assets/ui/plate1_x.webp?v=32e13d3b); opacity: .8; } #mapmaker header .due { color: var(--amber); }
++#mapmaker header button:disabled { color: var(--pale); border-image-source: url(../assets/ui/plate1_x.webp?v=7ba40a86); opacity: .8; } #mapmaker header .due { color: var(--amber); }
+ #mapmaker footer { position: absolute; left: 0; right: 0; bottom: 0; height: var(--hud-h); display: grid; grid-template-columns: 292px minmax(0, max-content) 146px minmax(0, 1fr) 264px; gap: 0 18px; padding: var(--rim) 0 0; background: var(--wall) 0 var(--rim) / auto calc((var(--hud-h) - var(--rim)) / 2); pointer-events: auto; }
+ #mapmaker footer::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--rim); background: var(--cornice) repeat-x 50% 0 / auto var(--rim); z-index: 4; pointer-events: none; }
+ #mapmaker footer > * { position: relative; min-width: 0; } #mapmaker .list::before, #mapmaker .sizes::before, #mapmaker .mini::before { content: ''; position: absolute; top: 0; bottom: 0; left: -18px; width: 18px; background: var(--pil) 0 0 / 100% 100%; pointer-events: none; }
+diff --git a/css/pause.css b/css/pause.css
+index 9f283086..e1b6574e 100644
+--- a/css/pause.css
++++ b/css/pause.css
+@@ -1,3 +1,14 @@
+ /* ---------- Enter: the small panel (js/pause.js) */
+ #menu-short, #menu-quit, #menu-giveup { max-width: 380px; } :is(#menu-short, #menu-quit, #menu-giveup) .stack { grid-template-columns: 1fr; }
+ :is(#menu-quit, #menu-giveup) h2 { text-align: center; }
++/* Accessibility (js/access.js): the page, the captions, the light at the edge */
++#menu-access { max-width: 860px; } #menu-access[hidden] { display: none; } #menu-access h2 { margin: 0 0 8px; text-align: center; }
++#menu-access .tale { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; max-height: calc(100dvh / var(--ui) - 180px); overflow-y: auto; }
++#menu-access .tale button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 4px 12px; text-align: left; font-size: 16px; line-height: 19px; } #menu-access .tale small { display: block; font-size: 13.5px; line-height: 16px; opacity: 0.85; } #menu-access .tale b { flex: none; min-width: 28px; text-align: right; } #menu-access .tale [aria-checked="true"] b { color: #ffd36a; }
++#menu-access .primary { width: 100%; margin: 10px 0 0; } #menu-sound [data-door] { width: 100%; margin: 8px 0 0; }
++#captions { position: absolute; left: 50%; bottom: calc(var(--hud-h) + 14px); transform: translateX(-50%); display: flex; flex-direction: column; gap: 3px; align-items: center; pointer-events: none; width: max-content; max-width: 56vw; }
++#captions p, #held { margin: 0; padding: 3px 12px; background: rgba(12, 9, 6, 0.82); color: #fff; font-size: 18px; line-height: 23px; text-align: center; } #captions .great { color: #ffd36a; }
++#held { position: absolute; left: 50%; top: calc(var(--lin) + 12px); transform: translateX(-50%); pointer-events: none; }
++#struck { position: absolute; inset: var(--lin) 0 var(--hud-h) 0; pointer-events: none; --red: rgba(235, 60, 30, 0.85); } #struck[hidden] { display: none; }
++#struck.all { box-shadow: inset 0 0 70px 6px var(--red); } #struck.left { box-shadow: inset 80px 0 60px -50px var(--red); } #struck.right { box-shadow: inset -80px 0 60px -50px var(--red); } #struck.top { box-shadow: inset 0 80px 60px -50px var(--red); } #struck.bottom { box-shadow: inset 0 -80px 60px -50px var(--red); }
++.calm *, .calm *::before, .calm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+diff --git a/js/access.js b/js/access.js
+new file mode 100644
+index 00000000..c07bfb23
+--- /dev/null
++++ b/js/access.js
+@@ -0,0 +1,59 @@
++// ACCESSIBILITY (the owner, 29 December 2026): no words stand on the screen for what is spoken, unless somebody wants them. All of this is off until it is chosen, and is remembered in the browser.
++// The page is reached from the menu of a battle and from the page Sound of the first screen. js/audio.js and js/cries.js tell heard() of every sound before they ask whether the sound is on: whoever has it off can still read it.
++//   captions   what is said and heard, in English, with the side it comes from      flash    a steady light at the edge of the window on the side where your people are attacked
++//   longer     messages stay three times as long                                      aloud    messages are read out by the voice of the computer
++//   calm       less movement: as if the system had asked for it                       hold     Backspace stops the time: look and give orders in peace, again Backspace goes on
++//   edge       the pointer at the edge of the window does not move the view
++const KEY = 'age-of-india-access', $ = (id) => document.getElementById(id);
++export const ACCESS = { captions: 0, flash: 0, longer: 0, aloud: 0, calm: 0, hold: 0, edge: 0 };
++try { const was = JSON.parse(localStorage.getItem(KEY)); for (const k in ACCESS) if (was && was[k]) ACCESS[k] = 1; } catch (e) { /* storage unavailable, or no browser */ }
++
++// Less movement: whoever asks whether the system wants it hears of this choice as well, also those who asked at the start.
++if (typeof matchMedia === 'function') { const real = matchMedia.bind(globalThis); globalThis.matchMedia = (q) => { const m = real(q); return /reduced-motion: *reduce/.test(q) ? new Proxy(m, { get: (t, k) => (k === 'matches' ? !!ACCESS.calm || t.matches : typeof t[k] === 'function' ? t[k].bind(t) : t[k]) }) : m; }; }
++
++const SAID = { // what the words of js/cries.js mean
++  abhidravata: 'Attack!', tishtha: 'Stand!', praharata: 'Strike!', grihnita: 'Take them!', jahi: 'Strike him!', maro: 'Strike!', aagebadho: 'Forward!', hamla: 'Attack!', edu: 'Take up arms!', vidu: 'Let fly!', gir: 'Take them!', bikoshid: 'Fight on!', alala: 'War cry', eleleu: 'War cry',
++  kim: 'What is it?', ajna: 'Your orders?', karyam: 'What is to be done?', hukm: 'Your orders?', kyahukm: 'What are your orders?', hazirhun: 'I am here', kahiye: 'Please say', kyakarna: 'What is to be done?', enna: 'What is it?', anai: 'Your orders?', farman: 'Your orders?', amade: 'Ready', keleue: 'Command!', tidei: 'What is needed?',
++  gacchami: 'I am going', astu: 'So be it', yathajna: 'As you order', johukm: 'As you command', chaltehain: 'We are going', abhichale: 'Going at once', jatahun: 'I am going', jatihun: 'I am going', thikhai: 'All right', celvom: 'We are going', nandru: 'Good', avvare: 'So be it', baram: 'I am going', ravim: 'We are going', kunam: 'I will do it', chalo: 'Come on!', taiyar: 'Ready!', meresath: 'With me!', iomen: 'We are going', estai: 'It will be done', poiesomen: 'We will do it',
++  karomi: 'I am doing it', anayami: 'I will bring it', latahun: 'I will bring it', latihun: 'I will bring it', kartahun: 'I am doing it', kartihun: 'I am doing it', jiabhi: 'Yes, at once', racayami: 'I am building', karishyami: 'I will do it', banate: 'We are building', banjaega: 'It will be built',
++};
++const SOUND = { alarm: 'Conch: you are attacked', tutari: 'War horn', cannon: 'Cannon fire', greatgun: 'A great gun fires', collapse: 'A building falls', clothfall: 'A tent falls', ramming: 'A gate is being broken', matchlock: 'Gunshots', shoot: 'Arrows', sword: 'Swords', sabre: 'Swords', built: 'Building finished', trained: 'A new soldier is ready', learned: 'A study is finished', lookout: 'Bell: strangers seen', bell: 'A bell', thunder: 'Thunder', elephantfall: 'An elephant falls', horsefall: 'A horse falls', gate_open: 'A gate opens', coins: 'Coins', victory: 'Drums of victory', defeat: 'Sad drums', error: 'That is not possible', peacock: 'A peacock calls', tusk: 'An elephant trumpets' };
++const LOUD = new Set(['alarm', 'tutari', 'greatgun', 'collapse', 'lookout', 'victory', 'defeat']), last = {}; let app = null, box = null, light = null;
++
++const side = (x, y) => { const R = app && app.renderer; if (x === undefined || !R || !app.game) return ''; const [sx, sy] = R.project(x, y); return sx < 0 ? ', to the left' : sx > R.vw ? ', to the right' : sy < 0 ? ', above' : sy > R.vh ? ', below' : ''; };
++function line(text, kind = '', stay = 3400) {
++  const same = [...box.children].find((c) => c.textContent === text); if (same) return;
++  const d = document.createElement('p'); d.textContent = text; d.className = kind; box.append(d); while (box.children.length > 3) ([...box.children].find((c) => !c.className) || box.firstChild).remove();
++  setTimeout(() => d.remove(), stay * (ACCESS.longer ? 2 : 1));
++}
++export function heard(name, x, y) { // a sound of the game
++  if (!ACCESS.captions || !box || !app.game || app.paused || !SOUND[name]) return; const t = performance.now(), where = side(x, y); if (!LOUD.has(name) && where) return; // small noises only where one looks
++  if (t - (last[name] || -1e9) < (LOUD.has(name) ? 3000 : 9000)) return; last[name] = t; line(SOUND[name] + where, LOUD.has(name) ? 'great' : '', LOUD.has(name) ? 6000 : 3000);
++}
++export function said(word, who, x, y) { if (ACCESS.captions && box && SAID[word]) line(`${who}: “${SAID[word]}”`, '', 2600); }
++export function struck(x, y) { // your people are attacked there
++  if (!ACCESS.flash || !light) return; const R = app.renderer, [sx, sy] = R.project(x, y), dx = sx / R.vw - 0.5, dy = sy / R.vh - 0.5, at = Math.max(Math.abs(dx), Math.abs(dy)) < 0.5 ? 'all' : Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'top' : 'bottom';
++  light.className = at; light.hidden = false; clearTimeout(light.off); light.off = setTimeout(() => { light.hidden = true; }, 5000); // it comes and stays and goes: nothing blinks, for the sake of those whom blinking makes ill
++}
++export const slow = (stay) => (ACCESS.longer ? stay * 3 : stay);
++export function read(text, bad) { if (!ACCESS.aloud || !globalThis.speechSynthesis) return; const s = speechSynthesis; if (bad) s.cancel(); if (s.pending) return; const u = new SpeechSynthesisUtterance(text); u.lang = 'en'; s.speak(u); }
++
++const ROWS = [['captions', 'Captions for voices and sounds', 'What is said and heard, in English'], ['flash', 'Light when you are attacked', 'A red edge shows from which side'], ['longer', 'Messages stay longer', 'Three times as long'], ['aloud', 'Read messages aloud', 'By the voice of your computer'],
++  ['large', 'Large letters and buttons', ''], ['clear', 'Clear colours', 'For the colour-blind'], ['calm', 'Less movement', 'Pictures and pages stand still'], ['hold', 'Stop the time with Backspace', 'Give orders in peace, then go on'], ['edge', 'Window edge does not move the map', 'Use the keys or the small map']];
++export function accessPage(a, front) {
++  app = a; box = document.createElement('div'); box.id = 'captions'; box.setAttribute('role', 'log'); light = document.createElement('i'); light.id = 'struck'; light.hidden = true; $('hud').append(box, light);
++  const at = document.createElement('div'); at.id = 'menu-access'; at.className = 'sheet closed'; at.hidden = true; at.innerHTML = '<h2>Accessibility</h2><div class="tale"></div><button id="btn-access-back" class="primary" type="button">Back</button>'; $('menu-sound').after(at);
++  const on = (k) => (k === 'large' ? !!app.large : k === 'clear' ? document.documentElement.classList.contains('eyes') : !!ACCESS[k]), all = [];
++  const show = () => { for (const [b, k] of all) { b.setAttribute('aria-checked', on(k)); b.lastChild.textContent = on(k) ? 'on' : 'off'; } document.documentElement.classList.toggle('calm', !!ACCESS.calm); if (!ACCESS.hold) hold(false); if (!ACCESS.captions) box.replaceChildren(); };
++  for (const [k, name, says] of ROWS) {
++    const b = document.createElement('button'); b.type = 'button'; b.className = 'plain'; b.setAttribute('role', 'switch'); b.dataset.access = k; const t = document.createElement('span'); t.textContent = name; if (says) t.append(Object.assign(document.createElement('small'), { textContent: says })); b.append(t, document.createElement('b'));
++    b.addEventListener('click', () => { if (k === 'large') $('btn-text').click(); else if (k === 'clear') $('btn-eyes').click(); else { ACCESS[k] = ACCESS[k] ? 0 : 1; try { localStorage.setItem(KEY, JSON.stringify(ACCESS)); } catch (e) { /* storage unavailable */ } } show(); if (k === 'aloud') read('Messages are read aloud.'); });
++    at.querySelector('.tale').append(b); all.push([b, k]);
++  }
++  let from = null; app.showAccess = (open) => { if (open) { from = $('menu-sound').hidden ? null : 'sound'; if (from) $('menu-sound').hidden = true; show(); front(app, false); at.hidden = false; at.querySelector('button').focus({ focusVisible: false }); } else if (!at.hidden) { at.hidden = true; if (from) $('menu-sound').hidden = false; else front(app, true); } };
++  $('btn-access-back').addEventListener('click', () => app.showAccess(false));
++  const door = (where, put) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'plain'; b.textContent = 'Accessibility'; b.dataset.door = 1; b.addEventListener('click', () => app.showAccess(true)); where[put](b); };
++  door($('btn-eyes'), 'after'); door($('btn-sound-back'), 'before'); show();
++  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !at.hidden) { e.stopImmediatePropagation(); app.showAccess(false); } else if (e.key === 'Backspace' && ACCESS.hold && app.game && !app.paused && !app.game.over && !app.story.on && !e.repeat && !e.target.closest('input, textarea')) { e.preventDefault(); hold(!app.held); } }, true);
++}
++function hold(on) { if (!app || !!app.held === on) return; app.held = on; $('held')?.remove(); if (on) { const p = document.createElement('p'); p.id = 'held'; p.textContent = 'The time stands still. Backspace: go on'; $('hud').append(p); } }
+diff --git a/js/audio.js b/js/audio.js
+index 8232c282..4454b4ad 100644
+--- a/js/audio.js
++++ b/js/audio.js
+@@ -1,5 +1,6 @@
+ // Every sound of the game but the music and the voices. Two sources: recorded takes (assets/sound, further down in this file), which are what is normally heard, and a workshop that
+ // works sounds out in code (what rings, what thuds, what scrapes). The workshop stands in while a recording is not there yet, and makes the few that have none (death, ballhit, egret, kite).
++import { heard } from './access.js';
+ import { levels, keep, strength, partOf } from './volume.js';
+ import { stamped } from './fresh.js';
+ import { TAKES } from './takes.js';
+@@ -332,6 +333,7 @@ export class Audio {
+   hush() { this.place(Object.fromEntries(Object.keys(this.beds).map((n) => [n, 0]))); } // the match is over
+ 
+   play(name, x, y, soft, take) { // soft: 0 to 1, for something that is far away without having a place
++    if (!(soft < 0.5)) heard(name, x, y);
+     if (!this.ctx || this.muted) return;
+     const L = LEVEL[name]; if (L && ((SOUNDS[name] && SOUNDS[name].make) || this.gone[L.of || name] || (this.takes[L.of || name] || []).some(Boolean))) { this.sound(name, x, y, soft, take); return; }
+     if (L) this.want(name);
+diff --git a/js/cries.js b/js/cries.js
+index ed407f98..df02b6c3 100644
+--- a/js/cries.js
++++ b/js/cries.js
+@@ -7,6 +7,7 @@ import { stamped } from './fresh.js';
+ import { woman } from './data.js';
+ import { ROOM } from './audio.js';
+ import { sizeOf, unpack } from './tune.js';
++import { said } from './access.js';
+ 
+ // cry: in battle; ask: when a group is chosen; go: when sent; gather, build: when given work.
+ const TONGUES = {
+@@ -106,7 +107,7 @@ export class Cries {
+     if (t - this.told < (ask ? 1.3 : this.asked ? 0 : 0.7)) return; // an order always answers over a click
+     if (what === 'work') what = !VILLAGE.includes(p) ? 'go' : u.order && u.order.t === 'build' ? 'build' : 'gather';
+     const w = this.word(u, say(of[what] ? what : 'go'), this.lastWord); if (!w) return;
+-    this.lastWord = w; this.told = t; this.asked = ask; this.hush(); const turn = this.turn;
++    said(w, u.type === 'villager' ? 'Villager' : u.def.name); this.lastWord = w; this.told = t; this.asked = ask; this.hush(); const turn = this.turn;
+     this.voice(this.take(w, p, takesOf(p, tongue)), undefined, 0, LOUD.answer, pitchOf(u)).then((s) => { if (turn === this.turn) this.talk = s; else if (s) s.stop(); }); // unless something else was said meanwhile
+   }
+   hush() { this.turn++; if (this.talk) try { this.talk.stop(); } catch (e) { /* it has ended */ } this.talk = null; }
+diff --git a/js/game.js b/js/game.js
+index 0f2dde7f..2318186c 100644
+--- a/js/game.js
++++ b/js/game.js
+@@ -234,6 +234,12 @@ export class Game {
+     const dy = Math.max(t.ty - u.y, 0, u.y - (t.ty + (t.h || t.size)));
+     return Math.hypot(dx, dy) - (u.kind === 'unit' ? giant.hub(u.def) : 0);
+   }
++  // How far somebody is from a building that shoots, counted from its walls and not from its middle: at the corner of the great hall archers stood outside a circle round its middle, and six of
++  // them burnt it down with twenty people inside. And whoever sends arrows at a Royal Hall can be answered from its roofs, although his bow has learnt to carry farther. Guns still outrange it.
++  wallward(b, v) {
++    if (b.kind !== 'building' || v.kind !== 'unit') return Math.hypot(v.x - b.x, v.y - b.y);
++    const d = this.dist(v, b), o = v.order; return Math.max(0, d - (b.type === 'town' && v.def.projectile === 'arrow' && o && o.t === 'attack' && o.id === b.id && d <= range(this.players[v.owner], v.def) + 0.3 ? 2.2 : 0)) + b.size / 2;
++  }
+   forUnitsNear(x, y, r, fn) {
+     const c0 = Math.max(0, Math.floor((x - r) / CELL)), c1 = Math.min(this.gridW - 1, Math.floor((x + r) / CELL));
+     const r0 = Math.max(0, Math.floor((y - r) / CELL)), r1 = Math.min(this.gridW - 1, Math.floor((y + r) / CELL));
+@@ -246,9 +252,9 @@ export class Game {
+   findEnemyNear(e, range, unitsOnly) {
+     let best = null, bd = 1e9; const least = this.shortest(e);
+     const cx = e.x, cy = e.y;
+-    this.forUnitsNear(cx, cy, range + 1, (v) => {
++    this.forUnitsNear(cx, cy, range + (e.kind === 'building' ? 4 : 1), (v) => {
+       if (!this.foe(v.owner, e.owner) || v.dead || v.fled || v.def.caravan || (v.behind && e.owner === 0) || ((v.def.boat || v.swim || e.def.boat) && !reaches(e, v, e.def.range))) return;
+-      const d = Math.hypot(v.x - cx, v.y - cy); if (least && this.dist(e, v) < least) return;
++      const d = this.wallward(e, v); if (least && this.dist(e, v) < least) return;
+       if (d <= range && d + (v.def.sheds && e.def.projectile && e.def.projectile !== 'ball' ? 5 : 0) < bd) { bd = d + (v.def.sheds && e.def.projectile && e.def.projectile !== 'ball' ? 5 : 0); best = v; } // arrows are not wasted on a ram's roof while anybody else is near
+     });
+     if (best || unitsOnly) return best;
+@@ -1356,14 +1362,14 @@ export class Game {
+     }
+   }
+   // The enemy whom the player has pointed out to this building, as long as he can be hit.
+-  aimed(b, far) { const t = this.byId.get(b.aim); if (!t || t.dead || t.fled || t.housed || !this.foe(t.owner, b.owner)) { delete b.aim; return null; } return Math.hypot(t.x - b.x, t.y - b.y) - (t.kind === 'building' ? t.size / 2 : 0) <= far && !(this.shortest(b) && this.dist(b, t) < this.shortest(b)) ? t : null; }
++  aimed(b, far) { const t = this.byId.get(b.aim); if (!t || t.dead || t.fled || t.housed || !this.foe(t.owner, b.owner)) { delete b.aim; return null; } return this.wallward(b, t) - (t.kind === 'building' ? t.size / 2 : 0) <= far && !(this.shortest(b) && this.dist(b, t) < this.shortest(b)) ? t : null; }
+   // Point out an enemy to towers, halls and forts. Gives how many of them can hit him from where they stand.
+   cmdAim(list, t) { let n = 0; for (const b of list) if (b.kind === 'building' && b.def.atk && b.built && !b.dead) { b.aim = t.id; if (this.aimed(b, reachOf(b.type, this.players[b.owner].age) + slits(this.players[b.owner], b.type) + b.size / 2)) { n++; b.cooldown = Math.min(b.cooldown, 0.1); } } return n; }
+   // Whom each of the n archers of a building shoots at: they share the nearest enemies among them, those on the left of the picture for the man on the left.
+   foesOf(b, far, n) {
+     const t = this.findEnemyNear(b, far, true), foes = [];
+     if (!t || n < 2) return t ? [t] : foes;
+-    this.forUnitsNear(b.x, b.y, far + 1, (v) => { if (v !== t && this.foe(v.owner, b.owner) && !v.dead && !v.fled && !v.def.caravan && Math.hypot(v.x - b.x, v.y - b.y) <= far) foes.push(v); });
++    this.forUnitsNear(b.x, b.y, far + 4, (v) => { if (v !== t && this.foe(v.owner, b.owner) && !v.dead && !v.fled && !v.def.caravan && this.wallward(b, v) <= far) foes.push(v); });
+     foes.sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y) || p.id - q.id); foes.unshift(t);
+     const few = foes.slice(0, n).sort((p, q) => (p.x - p.y) - (q.x - q.y) || p.id - q.id);
+     return Array.from({ length: n }, (_, k) => few[Math.floor(k * few.length / n)]);
+diff --git a/js/input.js b/js/input.js
+index 8ca07f28..efc80c5f 100644
+--- a/js/input.js
++++ b/js/input.js
+@@ -1,4 +1,5 @@
+ // Mouse, touch and keyboard. Turns gestures into selections and game commands.
++import { ACCESS } from './access.js';
+ import { cmdTend } from './healing.js';
+ import { isMart, route } from './trade.js';
+ import { touches } from './boatview.js';
+@@ -551,7 +552,7 @@ export class Input {
+     else if (k === '-' || k === '_') app.renderer.zoomStep(-1);
+     else if (k === '0' && !e.ctrlKey && !e.metaKey) app.renderer.zoomStep(0);
+     else if (k === '.' || (e.shiftKey && e.code === 'Period')) app.nextIdle(e.shiftKey);
+-    else if (k === ',') app.selectArmy();
++    else if (k === ',') document.getElementById('btn-army').click(); // like the button: a second press goes to where they are
+     else if (k === 'q' && this.ownUnits().some((u) => u.type !== 'villager')) { v.amove = !v.amove; app.ui.dirty = true; }
+     else if (k === 'r' && v.placing) this.turnPlacing();
+     else if (k === 'x') { app.game.cmdStop(this.ownUnits()); v.mode = null; v.drawFront = false; app.ui.dirty = true; }
+@@ -594,7 +595,7 @@ export class Input {
+     if (k.has('arrowright') || k.has('d')) gx++;
+     if (k.has('arrowup') || k.has('w')) gy--;
+     if (k.has('arrowdown') || k.has('s')) gy++;
+-    if (this.edge && !this.app.paused && !this.game.over && !this.pointers.size && !this.miniDrag) {
++    if (this.edge && !ACCESS.edge && !this.app.paused && !this.game.over && !this.pointers.size && !this.miniDrag) {
+       const [x, y] = this.edge, at = 10;
+       if (x < at) gx--; else if (x >= innerWidth - at) gx++;
+       if (y < at) gy--; else if (y >= innerHeight - at) gy++;
+diff --git a/js/main.js b/js/main.js
+index 76c82b96..35711113 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -1,4 +1,5 @@
+ // Entry point: loads art, starts a match, runs the game loop and the menus.
++import { accessPage, struck } from './access.js'; // first: it answers for the wish for less movement
+ import { hoard, SIGNS, later, owe, flow } from './fresh.js';
+ import { kindOf } from './sprites.js';
+ import { volumePanel } from './volume.js';
+@@ -120,6 +121,15 @@ const app = {
+     const at = $('screen-wait'); clearTimeout(this.lift); this.sprites.busy = on; if (on) this.far('The land is being laid out.');
+     if (on) { at.hidden = false; at.classList.remove('gone'); document.activeElement?.blur(); } else if (!at.hidden) { at.classList.add('gone'); this.lift = setTimeout(() => { at.hidden = true; }, 520); }
+   },
++  // The lamp stands until the frames, faces and signs of both bars are there as well: whoever pressed Skip at once saw a battle with bare boxes for a moment. Four seconds at the most.
++  settle() {
++    const urls = new Set(), frame = () => new Promise((ok) => setTimeout(ok, 60)), show = (i) => i.decode().catch(() => {});
++    for (const sheet of document.styleSheets) { let rules = []; try { rules = sheet.cssRules; } catch (e) { continue; /* a sheet from elsewhere */ }
++      for (const r of rules) if (r.selectorText && /^body/.test(r.selectorText) && r.selectorText.split(',').some((q) => { try { return document.body.matches(q); } catch (e) { return false; } })) for (const m of r.cssText.matchAll(/--[\w-]+:\s*url\("?([^")]+)"?\)/g)) urls.add(new URL(m[1], sheet.href || location.href).href); }
++    const all = Promise.all([...urls].map((u) => { const i = new Image(); i.src = u; (this.frames ||= new Map()).set(u, i); return show(i); }))
++      .then(frame).then(() => Promise.all([...document.querySelectorAll('#panel img, #top img')].filter((i) => i.getAttribute('src')).map(show))).then(frame);
++    return Promise.race([all, new Promise((ok) => setTimeout(ok, 4000))]);
++  },
+   // The two sides put on their colours; pictures dyed in other ones are thrown away.
+   dress(...cloths) {
+     const was = PLAYERS.map((p) => p.color).join();
+@@ -214,7 +224,7 @@ const app = {
+   togglePause(short) { // short: the small panel that Enter opens (js/pause.js)
+     if (!this.game || this.game.over || this.hold) return; // hold: the curtain is still down; when it rises it takes the menu away
+     this.paused = !this.paused; if (this.paused) this.short = !!short;
+-    $('screen-menu').hidden = !this.paused; this.showSound(false); this.showKeys(false); this.showAll(false); this.showSaves(false); this.showQuit?.(false); forget(); this.stay();
++    $('screen-menu').hidden = !this.paused; this.showAccess?.(false); this.showSound(false); this.showKeys(false); this.showAll(false); this.showSaves(false); this.showQuit?.(false); forget(); this.stay();
+   },
+   // Save and leave: the page is loaded anew only when the game lies safe. If it cannot be kept, the menu says why, and only a second press leaves it behind.
+   leave() {
+@@ -328,7 +338,7 @@ const app = {
+             this.alarms.push({ x: ev.x, y: ev.y, t: g.time }); const fresh = this.alarms.filter((q) => g.time - q.t < 8).length; // several places at nearly the same time: one line for all of them
+             const [sx, sy] = R.project(ev.x, ev.y), sees = !ev.building && sx > 60 && sx < R.vw - 60 && sy > (R.padTop || 0) + 60 && sy < R.vh - (R.padBottom || 0) - 40, words = fresh > 1 ? `You are under attack in ${fresh} places` : this.tidings.attacked(g, ev);
+             if (sees && fresh < 2) this.ui.keep(words, 'bad', this.trouble); else this.ui.toast(words, 'bad', 7000, this.trouble); // whoever looks at the fight is not told of it: it stands in the News
+-            R.ping(ev.x, ev.y, '#ff5a4d');
++            R.ping(ev.x, ev.y, '#ff5a4d'); struck(ev.x, ev.y);
+             if (g.time - this.horn > 8 && (!near || still > 15 || g.time - this.horn > 45)) { a.play('alarm'); this.horn = g.time; } // the conch calls at the first blow; while the same fight goes on, only every 45 seconds
+           }
+           break;
+@@ -378,9 +388,9 @@ const app = {
+     const g = this.game;
+     this.music.update(dt, g, this.paused);
+     if (!g || this.hold || this.story.on) return; // the story covers the field
+-    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.cover(false); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
++    if (this.greet) { let way = null; try { way = this.renderer.lay(g, this.view); } catch (e) { console.error(e); this.renderer.patient = null; /* then as it comes: nobody stays behind the lamp */ } if (way) { this.far('The people are here. The ground is being painted.', ...way); return; } const greet = this.greet; this.greet = null; this.renderer.draw(g, this.view, 1, 0); greet(); this.settle().then(() => { if (this.game === g) this.cover(false); }); if (g.mission) this.sprites.bring(find(g.mission.id)?.campaign.id); return; }
+     if (!this.paused && !g.over) {
+-      this.acc += dt * this.speed;
++      this.acc += this.held ? 0 : dt * this.speed;
+       let steps = 0;
+       while (this.acc >= STEP && steps++ < 4 * Math.max(1, this.speed)) {
+         g.tick(STEP);
+@@ -508,7 +518,7 @@ $('btn-again').addEventListener('click', anew);
+ $('btn-stay').addEventListener('click', () => { const g = app.game; if (!g || g.over !== 'victory' || g.mission) return; g.kept = true; g.over = null; app.ended = false; app.lastT = 0; app.savedAt = performance.now() - 50000; app.written = null; $('screen-end').hidden = true; app.music.want = ''; app.ui.dirty = true; app.ui.toast('The land is yours. Build for as long as you like: the menu ends the match.', 'good', 9000); }); // an open match that is won does not take the town away
+ $('btn-restart').addEventListener('click', () => { app.autosave(); anew(); }); // as it stands now it is kept until the new game is a minute old
+ // how fast the time runs, in open matches and battles alike
+-const PACES = [[0.7, 'slower'], [1, 'normal'], [1.5, 'faster'], [2, 'very fast']], PACE = 'age-of-india-speed', pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
++const PACES = [[0.4, 'very slow'], [0.7, 'slower'], [1, 'normal'], [1.5, 'faster'], [2, 'very fast']], PACE = 'age-of-india-speed', pace = $('btn-speed'), showPace = () => { pace.textContent = 'Speed: ' + PACES.find((q) => q[0] === app.speed)[1]; };
+ try { const was = parseFloat(localStorage.getItem(PACE)); if (PACES.some((q) => q[0] === was)) app.speed = was; } catch (e) { /* storage unavailable */ } showPace(); // the speed chosen last holds for the next match too
+ pace.addEventListener('click', () => { app.speed = PACES[(PACES.findIndex((q) => q[0] === app.speed) + 1) % PACES.length][0]; showPace(); try { localStorage.setItem(PACE, app.speed); } catch (e) { /* storage unavailable */ } });
+ const eyes = $('btn-eyes'), showEyes = () => { eyes.firstChild.textContent = EYES.on ? 'Colours: clear' : 'Colours: normal'; };
+@@ -519,7 +529,7 @@ try { app.large = localStorage.getItem('age-of-india-text') === 'large'; } catch
+ const letters = $('btn-text'), showText = () => { letters.textContent = app.large ? 'Text: large' : 'Text: normal'; };
+ letters.addEventListener('click', () => { app.large = !app.large; try { localStorage.setItem('age-of-india-text', app.large ? 'large' : 'normal'); } catch (e) { /* storage unavailable */ } showText(); app.fit(); app.renderer.resize(); });
+ showText(); app.fit();
+-pausePanel(app); desktop(app); app.how = howto(); app.allOn = allPage(app); $('btn-all').addEventListener('click', () => app.showAll(true)); app.stay();
++pausePanel(app); accessPage(app, front); desktop(app); app.how = howto(); app.allOn = allPage(app); $('btn-all').addEventListener('click', () => app.showAll(true)); app.stay();
+ $('btn-keys').addEventListener('click', () => app.showKeys(true)); $('btn-keys-back').addEventListener('click', () => app.showKeys(false));
+ $('btn-resume').addEventListener('click', () => app.togglePause());
+ const mute = $('btn-mute');
+diff --git a/js/missions/akbar.js b/js/missions/akbar.js
+index da5c2f70..4ad492be 100644
+--- a/js/missions/akbar.js
++++ b/js/missions/akbar.js
+@@ -33,7 +33,7 @@ const step = (T) => Math.ceil(Math.max(0, T.breath) / 20); // 5 fresh, 0 spent
+ 
+ export const haldighati_amber = {
+   names: ['Amber and the emperor', 'Mewar'], flags: ['mughal', 'mewar'], weather: 'hot', nobuild: true, notrain: true,
+-  village: { hall: 'camp', guard: 0.6, most: 110, comes: 'The army crosses the river', near: 'The first light. One minute more.', here: 'It is time to cross the Banas.', camp: { at: [-4, 78], king: ['pratap'], name: 'the camp of Mewar' }, /* on the side of Mewar, behind the hills: the land's own place is for the battle seen from the other side, and lies beside this army */ raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
++  village: { hall: 'camp', guard: 0.6, most: 110, comes: 'The army crosses the river', near: 'The first light. It will not be long.', here: 'It is time to cross the Banas.', camp: { at: [-4, 78], king: ['pratap'], name: 'the camp of Mewar' }, /* on the side of Mewar, behind the hills: the land's own place is for the battle seen from the other side, and lies beside this army */ raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
+   land: khamnor.with({ woods: 'hills', starts: [AT.Molela, AT.Mouth], soil: [1.12, 1.12, 0.52] }),
+   story: '<b>Raja Man Singh of Amber</b> was twenty-five years old, a Rajput and a general of Padshah Akbar. Three years before he had sat with Maharana Pratap and asked him to come to court. The Maharana refused. Now he stood in the pass of Haldighati with the best riders of Mewar, and Raja Man Singh had to meet him. There were Rajputs in both armies. The Raja’s men still had to wade through the Banas. Then the Maharana would come, and his first charge would be terrible. Do not break against it. Give ground, keep the reserve, and wait for the drums.',
+   hint: 'Gather, build and train soldiers first. Draw the charge onto the open plain. When it is tired, beat the drums.',
+@@ -177,7 +177,7 @@ const home = (u) => Math.max(Math.abs(u.x - HEART.x), Math.abs(u.y - HEART.y)) <
+ 
+ export const gogunda_amber = {
+   names: ['Amber and the emperor', 'Mewar'], flags: ['mughal', 'mewar'], weather: 'monsoon', nobuild: true, notrain: true,
+-  village: { camp: { king: ['pratap'], hall: 'camp', men: ['bhil', 'swordsman'], name: 'the camp of Maharana Pratap in the hills' }, hall: 'own', guard: 0.6, most: 100, comes: 'The hills close round the town', near: 'The last carts have come in. One minute more.', here: 'No more carts are coming. The hills have closed round the town.', raises: { town: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
++  village: { camp: { king: ['pratap'], hall: 'camp', men: ['bhil', 'swordsman'], name: 'the camp of Maharana Pratap in the hills' }, hall: 'own', guard: 0.6, most: 100, comes: 'The hills close round the town', near: 'The last carts have come in. It will not be long.', here: 'No more carts are coming. The hills have closed round the town.', raises: { town: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow', 'rajput'] } },
+   land: basin.with({ woods: 'hills', starts: [[55, 55], basin.marks.Glade], roads: [...basin.roads, [[56, 42], [56, 56], [68, 56]], [[42, 56], [56, 56], [56, 63], [50, 64]]], sights: [['well', 57.5, 52.5], ['cart', 52.5, 46.4], ['log1', 47.5, 53.5], ['haystack', 47.4, 66.4]], keep: () => true, trees: { slope: 0.5, plain: 0.045 } }),
+   story: '<b>Raja Man Singh of Amber</b> had won the field at Haldighati. Now he sat in the town of Maharana Pratap. It did not feel like winning. His men had closed the streets with carts and beams, because they feared that the Maharana would come by night. The people had gone to the hills and had taken their grain with them. What was left would not last long. Meet the carts on the roads, but do not leave the town empty, and do not follow the Maharana’s men into the hills. They want to be followed.',
+   hint: 'Gather, build and train soldiers first. Meet the carts outside the town, keep fourteen men inside, and stay out of the hills.',
+@@ -317,7 +317,7 @@ const WILL = { easy: 1.15, standard: 0.95, hard: 1.25 }; // what a second of fre
+ 
+ export const ahmednagar_murad = {
+   names: ['The army of the prince', 'Ahmadnagar'], flags: ['mughal', 'ahmadnagar'], weather: 'fair', nobuild: true, notrain: true,
+-  village: { camp: { king: [], name: 'the camp of the Deccan armies' }, hall: 'camp', guard: 0.6, grace: 420, most: 100, comes: 'The work on the tunnel begins', near: 'The trenches are ready. One minute more.', here: 'The trenches are ready, and the digging begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
++  village: { camp: { king: [], name: 'the camp of the Deccan armies' }, hall: 'camp', guard: 0.6, grace: 420, most: 100, comes: 'The work on the tunnel begins', near: 'The trenches are ready. It will not be long.', here: 'The trenches are ready, and the digging begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
+   land: plain.with({ woods: 'plains', wells: 0, starts: [[94, 54], [65, 57]], sights: [['well', 59.5, 56.5], ['well', 69.5, 51.5], ['well', 70.5, 61.5], ['well', 61.5, 64.5], ['cart', 101.5, 50.5], ['haystack', 100.5, 60.5]] }),
+   story: '<b>Prince Murad</b> was a son of Padshah Akbar. One of the parties in Ahmadnagar had called him in, and before he came it wished that it had not. Now the gates were shut, and behind the wall stood Sultana Chand Bibi. The prince’s generals did not speak to each other. His grain was short, and three kingdoms were sending an army to help her. Nobody could starve this fort. Dig under the wall, storm the gap, and show her that the prince means it. And when the Sultana offered something, the prince had to think well before he said no.',
+   hint: 'Gather, build and train soldiers first. Dig three tunnels. Then strike at the gap, go back to rest, and strike again, until she offers peace.',
+@@ -439,7 +439,7 @@ const WORK = 38, HANDS = 6, ROLL = 1.15, SETOUT = [6, 30, 54], SALLY = [26, 58,
+ 
+ export const ranthambore_akbar = {
+   names: ['Mughals', 'Hadas of Bundi'], flags: ['mughal', 'chauhan'], weather: 'fair', folk: true, nobuild: true, notrain: true,
+-  village: { camp: { king: [], name: 'the camp of Rao Surjan Hada' }, hall: 'camp', guard: 0.6, most: 100, comes: 'The siege begins', near: 'The camps are pitched. One minute more.', here: 'The camps are pitched, and the siege begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
++  village: { camp: { king: [], name: 'the camp of Rao Surjan Hada' }, hall: 'camp', guard: 0.6, most: 100, comes: 'The siege begins', near: 'The camps are pitched. It will not be long.', here: 'The camps are pitched, and the siege begins.', raises: { camp: ['villager'], barracks: ['swordsman', 'spearman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] } },
+   land: ran.with({ woods: 'hills', wells: 0, starts: [[14, 53], [58.4, 49.4]], sights: [['pavilion_g', 55.5, 47.5], ['well', 73.5, 51.5], ['cart', 67.5, 53.6], ['haystack', 78.5, 47], ['cart', 13.5, 45.6], ['haystack', 7.5, 47.5], ['kund_sand', 59.5, 53.5], ['kund_sand', 68.5, 51.5], ['kund_sand', 84.5, 52.5]] }),
+   story: '<b>Padshah Akbar</b> was twenty-six years old, and had been emperor since he was thirteen. A year before he had taken Chittor, and thousands of country people were killed there by his order. On this rock everybody knew it. Now he stood before Ranthambore, which Rao Surjan Hada of Bundi held. Nobody could climb these walls. But across the deep valley lay the hill of Ran, and from there guns could look into the fort. There was no road up that hill. Make one. And if Rao Surjan wants to talk, let there be peace. Too many died at Chittor.',
+   hint: 'Gather, build and train soldiers first. Clear the way up the hill, guard the guns, and keep the men back from the edge. Receive his sons when they come.',
+@@ -674,7 +674,7 @@ const CITY = [[17, 94], [17, 85], [22, 85], [22, 79], [28, 79], [28, 75], [34, 7
+ 
+ export const ahmedabad_akbar = {
+   names: ['Padshah Akbar', 'The besiegers'], flags: ['mughal', 'gujarat'], weather: 'monsoon', nobuild: true,
+-  village: { hall: 'camp', guard: 1, gift: 1, folk: [], most: 100, comes: 'The ride to the river begins', near: 'The horses have eaten. One minute more.', here: 'The horses have eaten. It is time to ride to the river.', raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] }, camp: { name: 'the camp of the Mirzas' } },
++  village: { hall: 'camp', guard: 1, gift: 1, folk: [], most: 100, comes: 'The ride to the river begins', near: 'The horses have eaten. It will not be long.', here: 'The horses have eaten. It is time to ride to the river.', raises: { camp: ['villager'], barracks: ['swordsman', 'matchlockman'], stable: ['mughalhorse', 'mughalbow'] }, camp: { name: 'the camp of the Mirzas' } },
+   land: sabar.with({ starts: [SM.Arrival, SM.Mirza], roads: [...sabar.roads, [[51, 79], [44, 84], [36, 92]]], sights: [['well', 46.5, 82.5], ['well', 58.5, 12.5], ['cart', 48.5, 91.5], ['haystack', 70.5, 88.5]] }),
+   story: '<b>Padshah Akbar</b> was thirty years old. The winter before he had won Gujarat, and at Sarnal he had nearly lost his life, with only two hundred men around him. He had hardly come home when the news arrived: the Mirzas, distant cousins of his, had risen again, and his foster brother Aziz Koka was shut up in Ahmedabad. An army needed six weeks to get there. The Padshah took his fastest riders and was there in nine days. Now the men had hardly slept, the horses were thin, and the others were many more than his riders. But nobody knew that he was here.',
+   hint: 'Gather, build and train soldiers first. Then do not wait for the last rider. Strike while they sit in their camps, and blow the trumpets when the riders are among them.',
+diff --git a/js/missions/ashoka.js b/js/missions/ashoka.js
+index 954b58df..9b8b9022 100644
+--- a/js/missions/ashoka.js
++++ b/js/missions/ashoka.js
+@@ -46,7 +46,7 @@ const spotOf = (T, k) => { const at = STANDS[k].at || T.breach; return { x: X +
+ export const kalinga = {
+   quiet: true, names: ['Maurya', 'Kalinga'], flags: ['maurya', 'kalinga'], weather: 'fair', land: LAND, // the season is not known; armies marched after the rains
+   story: 'The empire of the Mauryas reached from the Hindu Kush to the Bay of Bengal, but the coast of <b>Kalinga</b> had kept its freedom. <b>Samrat Ashoka</b> had come to take it, in the eighth year of his reign. The army camped by the Daya river. Behind the wall on the far bank, a whole people was waiting for him. No writer of the time says where the battle was. This is the land around Dhauli, where the Samrat’s words were later cut into the rock, and the old city whose walls still stand near it.',
+-  village: { needs: { why: 'The city is stronger than this army.', easy: [45, 5], standard: [60, 8], hard: [65, 9] }, hall: 'own', folk: [], villagers: 0, guard: 0.6, most: 120, comes: 'The army marches', near: 'The elephants are fed and the army is drawn up. One minute more.', here: 'The army of the Mauryas marches on Kalinga.', res: { food: 900, wood: 650, stone: 350, iron: 450 }, camp: { king: [] } },
++  village: { needs: { why: 'The city is stronger than this army.', easy: [45, 5], standard: [60, 8], hard: [65, 9] }, hall: 'own', folk: [], villagers: 0, guard: 0.6, most: 120, comes: 'The army marches', near: 'The elephants are fed and the army is drawn up. It will not be long.', here: 'The army of the Mauryas marches on Kalinga.', res: { food: 900, wood: 650, stone: 350, iron: 450 }, camp: { king: [] } },
+   lastAge: 2, // 326 and 261 BCE: no granite forts, no Rajputs, no matchlocks
+   hint: 'First gather, train soldiers and build elephants. Then cross the river, break a gate and bring down the Royal Hall. The north and east gates have fewer guards.',
+ 
+diff --git a/js/missions/bajirao.js b/js/missions/bajirao.js
+index 61b6e18e..72a4dfed 100644
+--- a/js/missions/bajirao.js
++++ b/js/missions/bajirao.js
+@@ -147,7 +147,7 @@ const NEED = 5, NEAR = 6.5, FAST = 175, SIEGE = 165, SONS = { easy: 195, standar
+ 
+ export const jaitpur = {
+   names: ['Marathas', 'Mughals'], flags: ['peshwa', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
+-  village: { hall: 'camp', guard: 0.7, hard: { guard: 0.85 }, lead: 1.3, res: { food: 2000, wood: 500, stone: 100, iron: 100 }, most: 100, comes: 'The ride to Jaitpur begins', near: 'The scouts have seen the ring round Jaitpur. One minute more.', here: 'The scouts have seen the ring round Jaitpur. It is time to ride.', raises: { camp: ['villager'], stable: ['marathahorse'] } },
++  village: { hall: 'camp', guard: 0.7, hard: { guard: 0.85 }, lead: 1.3, res: { food: 2000, wood: 500, stone: 100, iron: 100 }, most: 100, comes: 'The ride to Jaitpur begins', near: 'The scouts have seen the ring round Jaitpur. It will not be long.', here: 'The scouts have seen the ring round Jaitpur. It is time to ride.', raises: { camp: ['villager'], stable: ['marathahorse'] } },
+   land: tal.with({ starts: [[80, 101], [16, 46.4]], wells: 0, sights: [['well', 36.5, 52.5], ['well', 43.5, 42.5], ['market', 41, 47.5], ['haystack', 28.5, 60.5], ['haystack', 46.5, 78.5], ['shrine', 47.5, 56.5]] }),
+   story: 'An old man had written to Peshwa Bajirao. As a youth Maharaja Chhatrasal rose against the emperor with thirty men, and he made Bundelkhand free. Now he was almost eighty, and the emperor’s general Muhammad Khan Bangash had shut him in at Jaitpur. He wrote that he was like the elephant that the crocodile caught by the leg. “Come, Peshwa Bajirao,” the letter said, “and save my honour.” It was far, and nobody expected the Peshwa on the eastern road. Close a ring around Bangash. He has a brave son who will come to help him.',
+   hint: 'Gather, build and train soldiers first. Shut Nawab Muhammad Khan Bangash in from outside, free Maharaja Chhatrasal, and be ready when the son comes with fresh troops.',
+@@ -278,7 +278,7 @@ const guns = (p) => Math.min(...TRENCH.map((t) => far(t, p)));
+ 
+ export const delhi = {
+   names: ['Marathas', 'Mughals'], flags: ['peshwa', 'mughal'], weather: 'fair', folk: true, nobuild: true, notrain: true,
+-  village: { hall: 'camp', guard: 0.7, lead: 1.3, res: { food: 2000, wood: 500, stone: 100, iron: 100 }, most: 100, comes: 'The ride to Delhi begins', near: 'The scouts have seen the walls of Delhi. One minute more.', here: 'The road to Delhi is open. It is time to ride.', raises: { camp: ['villager'], stable: ['marathahorse'] }, camp: { at: [84, 31], king: [], name: 'the camp of the Mughal army', men: ['mughalbow', 'matchlockman', 'swordsman'] } },
++  village: { hall: 'camp', guard: 0.7, lead: 1.3, res: { food: 2000, wood: 500, stone: 100, iron: 100 }, most: 100, comes: 'The ride to Delhi begins', near: 'The scouts have seen the walls of Delhi. It will not be long.', here: 'The road to Delhi is open. It is time to ride.', raises: { camp: ['villager'], stable: ['marathahorse'] }, camp: { at: [84, 31], king: [], name: 'the camp of the Mughal army', men: ['mughalbow', 'matchlockman', 'swordsman'] } },
+   land: city.with({ starts: [[48, 85], [12, 58]], wells: 0, paved: STREETS, sights: [['well', 7, 51.6], ['well', 24.5, 44.5], ['well', 33.5, 70.5], ['well', 48.5, 81.5], ['haystack', 48.5, 55.5], ['haystack', 80.5, 58.5], ['fruittree', 28.5, 81.5], ['fruittree', 30.5, 81.5], ['fruittree', 29.5, 79.5]] }),
+   story: 'Three of the emperor’s generals were looking for Peshwa Bajirao near Mathura. They were sitting at a feast, because they had heard that he was beaten and had run away. But he had ridden round them. In front of him lay Delhi. He had seen it once as a young man, riding with his father. He could have taken it. He did not want to: if he burnt Delhi, he would get nothing, but if he only frightened it, the emperor might give him Malwa. Beat whatever comes out of the gate. Then ride, before the feast is over.',
+   hint: 'Gather, build and train soldiers first. Then beat the force that comes out of the gate, and be gone before the armies return.',
+diff --git a/js/missions/chandragupta.js b/js/missions/chandragupta.js
+index 3a106708..ae7cb646 100644
+--- a/js/missions/chandragupta.js
++++ b/js/missions/chandragupta.js
+@@ -37,7 +37,7 @@ export const hide = (g) => { const us = soldiers(g, 0); for (const u of us) u.hi
+ 
+ export const hotdish = {
+   names: ['Mauryas', 'Nandas'], flags: ['maurya', 'magadha'], weather: 'fair', folk: true,
+-  village: { guard: 0.75, hard: { foes: 1, guard: 0.9 }, most: 110, camp: { king: [] }, comes: 'The march to the gates', near: 'The gates of the capital are shut and quiet. One minute more.', here: 'The army stands before the gates of the capital.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer', 'longbowman'], stable: ['horseman'] } },
++  village: { guard: 0.75, hard: { foes: 1, guard: 0.9 }, most: 110, camp: { king: [] }, comes: 'The march to the gates', near: 'The gates of the capital are shut and quiet. It will not be long.', here: 'The army stands before the gates of the capital.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer', 'longbowman'], stable: ['horseman'] } },
+   land: plain.with({
+     starts: [[43, 25], [41, 9]], wells: 0, soil: [1.0, 0.98, 0.86],
+     grow(x, y, rnd) { if ('~=d#'.includes(plain.kind(x, y))) return plain.grow.call(this, x, y, rnd); if (wooded(x, y)) return rnd() < (ROADS.some((r) => off(x, y, r.line) < 1.5) ? 0.04 : 0.4) ? 'tree' : null; return glade(x, y) ? null : plain.grow.call(this, x, y, rnd); },
+@@ -198,7 +198,7 @@ const hutsAt = [[-5, -4], [-1, -6], [4, -5], [5, 2], [-6, 2], [1, 5]];
+ 
+ export const pataliputra = {
+   names: ['Mauryas', 'Nandas'], flags: ['maurya', 'magadha'], weather: 'fair', nobuild: true, notrain: true, folk: true,
+-  village: { guard: 0.65, most: 110, comes: 'The march begins', near: 'The villages at the edge of the realm are waiting. One minute more.', here: 'The army is on the march.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer', 'longbowman'], stable: ['horseman'], elephantpen: ['elephant'] } },
++  village: { guard: 0.65, most: 110, comes: 'The march begins', near: 'The villages at the edge of the realm are waiting. It will not be long.', here: 'The army is on the march.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer', 'longbowman'], stable: ['horseman'], elephantpen: ['elephant'] } },
+   land: edge.with({
+     starts: [[56, 74], [39, 8]], wells: 0, soil: [1.02, 1.0, 0.88],
+     grow(x, y, rnd) { if ('~=d#'.includes(edge.kind(x, y))) return edge.grow.call(this, x, y, rnd); const d = Math.min(...VILLAGES.map((v) => Math.hypot(x + O - v.at.x, y + O - v.at.y))); return d > 8.5 && d < 12 && off(x, y, edge.road('main')) > 3 && rnd() < 0.16 ? 'tree' : edge.grow.call(this, x, y, rnd); },
+diff --git a/js/missions/durgavati.js b/js/missions/durgavati.js
+index 23b0ff81..c0e9d5ef 100644
+--- a/js/missions/durgavati.js
++++ b/js/missions/durgavati.js
+@@ -268,7 +268,7 @@ const isGun = (u) => u.gun >= 0;
+ export const narrai2 = {
+   names: ['Garha', 'Mughals'], flags: ['gondwana', 'mughal'], weather: 'fair', nobuild: true, notrain: true,
+   // The battle opens with the village behind the gorge (js/missions/village.js): a few of the tired men stand, the others are called up and trained before the council.
+-  village: { at: [70, 66], keep: ['ledelephant'], res: { food: 1100, wood: 650, stone: 100, iron: 350 }, guard: 0.5, most: 85, comes: 'The council meets', near: 'The fires are lit. The officers are coming to the Rani: one minute more.', here: 'The officers sit down around the Rani.', dusk: 0.45, hard: { foes: 1.08 }, folk: [[73, 82, 4], [52, 57, 2]],
++  village: { at: [70, 66], keep: ['ledelephant'], res: { food: 1100, wood: 650, stone: 100, iron: 350 }, guard: 0.5, most: 85, comes: 'The council meets', near: 'The fires are lit. The officers are coming to the Rani: it will not be long.', here: 'The officers sit down around the Rani.', dusk: 0.45, hard: { foes: 1.08 }, folk: [[73, 82, 4], [52, 57, 2]],
+     raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['gondarcher'] } },
+   night: (g) => { const T = g.task; return T.phase === 'day' ? Math.max(0, 0.85 - (g.time - T.day) / 25) : 0.85; },
+   storm: (g) => { const T = g.task; return T.phase === 'day' ? Math.max(0, Math.min(0.6, (g.time - T.day - RIVER + 45) / 40)) : 0; },
+diff --git a/js/missions/foecamp.js b/js/missions/foecamp.js
+index 2ebea985..cbc7dd7f 100644
+--- a/js/missions/foecamp.js
++++ b/js/missions/foecamp.js
+@@ -12,6 +12,7 @@
+ //                              name: 'the camp of the Mughal army' } }          camp: false: no camp
+ import { O, put, raise, say, guard } from './kit.js';
+ import { UNITS, BUILDINGS } from '../data.js';
++import { grow, pace, gate } from './foevillage.js';
+ import { weakens, held, press, room, lineOf, SMALLER } from './worn_camp.js';
+ 
+ const GUARD = 16, CREW = 8, SHARE = { easy: 0.6, standard: 1, hard: 1.4 }, STOCK = { easy: 3, standard: 6, hard: 10 }, HARDY = { easy: 1.6, standard: 2, hard: 2.4 }, AGAIN = { easy: 90, standard: 60, hard: 45 }; // men, workers; seconds until the main house has trained a new man; STOCK: for how many of them there are goods in store at the start, the workers bring more
+@@ -142,12 +143,12 @@ export function outpost(g, K, base, home, others, men, n, walls = 2) { // n: men
+ // Once a second for such a camp: its people work, its guard keeps its place and goes for whoever comes near, and new men are trained as in the main camp.
+ export function keepPost(g, C) {
+   const all = g.ents.filter((e) => e.base === C.base && !e.dead && !e.fled && e.kind === 'unit'), crew = all.filter((e) => e.type === 'villager'), men = all.filter((e) => e.type !== 'villager'), hall = g.byId.get(C.hall);
+-  if (!hall || hall.dead) return false; work(g, crew, C.at);
++  if (!hall || hall.dead) return false; work(g, crew, C.at); grow(g, C, crew, C.at, C.base);
+   const foes = g.ents.filter((e) => e.kind === 'unit' && e.owner === 0 && !e.dead && !e.fled && !e.housed && !e.def.unarmed && far(e, C.at) < WIDE), hit = g.time - (hall.lastHit ?? -99) < 4, near = foes.filter((e) => far(e, C.at) < NEAR).length;
+   if (near > 5 || (hit && near)) { orders(g, men, (u) => nearest(u, foes)); C.alarm = g.time; } else guard(g, men, 12);
+   press(g, C, men, C.base);
+-  C.stock += crew.length / 5 / (AGAIN[g.difficulty] || 60);
+-  if (C.stock >= 1 && men.length < Math.min(C.n, room(C)) && !held(g, C) && !men.concat(hall).some((e) => g.time - (e.lastHit ?? -99) < 10) && ++C.new >= (AGAIN[g.difficulty] || 60) / 2) { C.new = 0; C.stock--; const [u] = put(g, C.men[g.nextId % C.men.length], 1, C.at.x, C.at.y); if (u) { u.base = C.base; u.post = { x: u.x, y: u.y }; } }
++  C.stock += Math.min(1, crew.length / 5) * pace(g, C) / (AGAIN[g.difficulty] || 60);
++  if (C.stock >= 1 && men.length < Math.min(C.n, room(C)) && !held(g, C) && !men.concat(hall).some((e) => g.time - (e.lastHit ?? -99) < 10) && ++C.new >= (AGAIN[g.difficulty] || 60) / 2) { C.new = 0; C.stock--; const out = gate(g, C), [u] = put(g, C.men[g.nextId % C.men.length], 1, out.x, out.y); if (u) { u.base = C.base; u.post = { x: C.at.x + u.id % 7 - 3, y: C.at.y + u.id % 4 }; } }
+   return true;
+ }
+ 
+@@ -165,11 +166,11 @@ export function tend(g, K, begun, left) {
+     F.found = 1; const N = g.map.size, X = Math.floor(F.at.x), Y = Math.floor(F.at.y), seen = g.players[0].explored; for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) if (g.map.inside(X + i, Y + j) && i * i + j * j < 86) seen[(Y + j) * N + X + i] = 1;
+     for (const e of all) if (e.kind === 'building') e.seen = true; ping(g, F.at); say(g, `The scouts have found ${F.name}. It is strong: first win the battle here.`, false, F.at);
+   }
+-  work(g, crew, F.at);
++  work(g, crew, F.at); grow(g, F, crew, F.at, 1);
+   if (!defend(g, F, men, begun)) guard(g, men, 12); if (begun) press(g, F, men, 1);
+   if (begun && !F.alone && g.task.s !== 'alone') alone(g, F); // not while everybody steps back for a king to yield (Gagron)
+-  F.stock = (F.stock ?? 0) + crew.length / CREW / (AGAIN[g.difficulty] || 60); // all the workers together bring in as much as is trained; when they are gone, only what lies in store is left
+-  if (begun && stands && F.stock >= 1 && men.length < Math.min(F.n, room(F)) && !held(g, F) && !men.concat(hall).some((e) => g.time - (e.lastHit ?? -99) < 10)) { F.new++; if (F.new >= (AGAIN[g.difficulty] || 60)) { F.new = 0; F.stock--; const [u] = put(g, F.men[g.nextId % F.men.length], 1, F.at.x, F.at.y); if (u) { u.base = 1; u.post = { x: u.x, y: u.y }; } } }
++  F.stock = (F.stock ?? 0) + Math.min(1, crew.length / CREW) * pace(g, F) / (AGAIN[g.difficulty] || 60); // all the workers together bring in as much as is trained; when they are gone, only what lies in store is left
++  if (begun && stands && F.stock >= 1 && men.length < Math.min(F.n, room(F)) && !held(g, F) && !men.concat(hall).some((e) => g.time - (e.lastHit ?? -99) < 10)) { F.new++; if (F.new >= (AGAIN[g.difficulty] || 60)) { F.new = 0; F.stock--; const out = gate(g, F), [u] = put(g, F.men[g.nextId % F.men.length], 1, out.x, out.y); if (u) { u.base = 1; u.post = { x: F.at.x + u.id % 7 - 3, y: F.at.y + u.id % 4 }; } } }
+   if (!stands && !F.down) { F.down = 1; say(g, men.length ? 'Their main house has fallen. The guard still fights!' : crew.length ? 'Their main house has fallen. Only the workers are left.' : 'Their main house has fallen.', false, F.at); }
+   if (F.down && Math.floor(g.time) % 8 === 0) { const u = all.find((e) => e.kind === 'unit'); if (u) ping(g, u); } // a ring shows where one of the last is
+ }
+diff --git a/js/missions/foevillage.js b/js/missions/foevillage.js
+new file mode 100644
+index 00000000..5b29b903
+--- /dev/null
++++ b/js/missions/foevillage.js
+@@ -0,0 +1,54 @@
++// THE ENEMY'S VILLAGE. The owner's rule (29 December 2026): the enemy has a village like the player's, and everything the player has. His people cut wood, dig stone and gold, pick fruit and work fields; what they
++// carry home is what he has, and out of it he builds and trains. So it is worth a raid: without workers nothing new is built and nobody new is trained, and without barracks the guard fills up only half as fast.
++//   grow(g, C, crew, at, base, begun)   once a second for a camp of js/missions/foecamp.js. C: its notes (C.vill: how far it is), crew: its workers
++//   pace(g, C)                          1, or 0.5 when the barracks he had built are gone
++import { put } from './kit.js';
++import { BUILDINGS } from '../data.js';
++
++const PLAN = ['mill', 'farm', 'house', 'barracks', 'farm', 'range', 'house', 'farm', 'stable', 'smithy', 'farm', 'house', 'tower', 'market']; // in this order, one after the other
++const CREW = { easy: 9, standard: 11, hard: 13 }, SMALL = 7, EVERY = { easy: 75, standard: 60, hard: 50 }, FOOD = 50; // the most workers of the main village and of a camp of the war; seconds between two buildings at the least; what a new worker eats
++const KEEP = 60; // so much wood stays in the store
++const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
++const danger = (g, C) => g.time - (C.alarm || C.until || -99) < 25;
++
++function room(g, type, at, turn) { // free level ground beside the houses: fields nearer, everything with a lane round it
++  const m = g.map, s = BUILDINGS[type].size, first = type === 'farm' ? 8 : 9;
++  for (let r = first; r < 20; r++) for (let k = 0; k < 16; k++) {
++    const a = (turn + k * 5) * Math.PI / 8, x = Math.round(at.x + Math.cos(a) * r - s / 2), y = Math.round(at.y + Math.sin(a) * r - s / 2);
++    if (Math.abs(x + s / 2 - at.x) < 3 + s / 2 && y + s > at.y - 2 && y < at.y + 8) continue; // the way out of the door stays free
++    if (!m.inside(x - 1, y - 1) || !m.inside(x + s, y + s) || !m.areaFree(x - 1, y - 1, s + 2)) continue;
++    let level = true; for (let j = y; j < y + s && level; j++) for (let i = x; i < x + s; i++) if (m.steep?.[m.idx(i, j)] || !m.passable(i, j)) { level = false; break; }
++    if (level) return [x, y];
++  }
++  return null;
++}
++
++// What he lacks for the next building: two of his people go for it, also farther out; where the country has none, he gets it for wood.
++function fetch(g, V, r, crew, at, p) {
++  if (crew.filter((u) => u.order?.res === r).length > 1 || g.time < (V.ask ?? 0)) return; V.ask = g.time + 20;
++  const n = r === 'food' ? null : g.ents.filter((e) => e.kind === 'node' && e.res === r && !e.dead && far(e, at) < 34).sort((a, b) => far(a, at) - far(b, at))[0];
++  const u = n && (crew.find((q) => !q.order) || crew.find((q) => q.order?.t === 'gather' && q.order.res !== r && !q.carry)); if (u) { g.cmdGather([u], n); return; }
++  if (!n && r !== 'wood' && p.res.wood > 300) { p.res.wood -= 150; p.res[r] += 75; }
++}
++export function grow(g, C, crew, at, base) {
++  const V = (C.vill ||= { n: 0, next: g.time + 45, ids: [], what: [] }), p = g.players[1], hall = g.byId.get(C.hall); if (!hall || hall.dead) return;
++  const mine = V.ids.map((id) => g.byId.get(id)).filter((b) => b && !b.dead), site = mine.find((b) => !b.built);
++  for (const b of mine) if (b.built && b.type === 'farm' && !crew.some((u) => u.order && u.order.id === b.id)) { const u = crew.find((q) => q.order && q.order.t === 'gather' && q.order.res !== 'food' && !q.carry) || crew.find((q) => !q.order); if (u && crew.filter((q) => q.order?.res === 'food').length < Math.ceil(crew.length / 2)) g.cmdGather([u], b); } // one on every field, and the other half of them in the woods
++  if (hall.pitched) for (const b of mine) if (b.built && b.type === 'house' && !b.pitched) b.pitched = 'tentsmall' + hall.pitched.slice(hall.pitched.lastIndexOf('_')); // an army that lives in tents
++  if (danger(g, C) || !crew.length) return;
++  if (site) { if (!crew.some((u) => u.order && u.order.t === 'build' && u.order.id === site.id)) g.cmdBuild(crew.slice().sort((a, b) => far(a, site) - far(b, site)).slice(0, 2), site); return; }
++  const most = base === 1 ? CREW[g.difficulty] || CREW.standard : SMALL;
++  if (crew.length < most && p.res.food >= FOOD && g.time > (V.child ?? 0)) { V.child = g.time + 40; p.res.food -= FOOD; for (const u of put(g, 'villager', 1, at.x, at.y + 1)) u.base = base; }
++  if (g.time < V.next) return;
++  const lost = V.ids.map((id, k) => [g.byId.get(id), V.what[k]]).find(([b, t]) => (!b || b.dead) && t !== 'farm'), type = lost ? lost[1] : PLAN[V.n]; if (!type || (base !== 1 && !lost && V.n > 5)) return; // what was burnt down is built again first
++  const cost = g.costFor(1, type); for (const r in cost) if (p.res[r] < cost[r] + (r === 'wood' ? KEEP : 0)) { fetch(g, V, r, crew, at, p); return; }
++  V.next = g.time + (EVERY[g.difficulty] || 60); const spot = room(g, type, hall, (g.nextId + V.n * 3) % 16); if (!spot) { if (!lost) V.n++; return; }
++  for (const r in cost) p.res[r] -= cost[r];
++  const b = g.addBuilding(type, 1, spot[0], spot[1], false); b.base = base; b.seen = g.players[0].explored[Math.floor(b.y) * g.map.size + Math.floor(b.x)] ? hall.seen : false;
++  if (lost) { const k = V.ids.findIndex((id, q) => V.what[q] === type && (!g.byId.get(id) || g.byId.get(id).dead)); V.ids[k] = b.id; } else { V.n++; V.ids.push(b.id); V.what.push(type); }
++  g.cmdBuild(crew.slice().sort((a, c) => far(a, b) - far(c, b)).slice(0, 2), b);
++}
++export const yards = (g, C) => ((C.vill && C.vill.ids) || []).map((id) => g.byId.get(id)).filter((b) => b && !b.dead && b.built && b.def.trains);
++export const pace = (g, C) => (C.vill && (C.vill.what || []).some((t) => BUILDINGS[t].trains) && !yards(g, C).length ? 0.5 : 1);
++// Where a new man comes from: out of the barracks if there are any, else from the hall.
++export const gate = (g, C) => { const l = yards(g, C), b = l[g.nextId % (l.length || 1)]; return b ? { x: b.x, y: b.y + b.size / 2 + 1 } : C.at; };
+diff --git a/js/missions/goon.js b/js/missions/goon.js
+index 381a58a6..752fffb6 100644
+--- a/js/missions/goon.js
++++ b/js/missions/goon.js
+@@ -82,7 +82,7 @@ export function goOn(g, V, title, won, K = {}) {
+   else if (won) say(g, `${news(why, title)}The field is yours, and the first battle is won! But the enemy falls back to his camps and will come again.`);
+   else say(g, `${title}. But the war is not lost: the fight goes on.`, true);
+   const turn = g.events.at(-1); if (turn && turn.type === 'say') turn.stay = 30000; // the turn of the whole battle: it stands long enough that nobody overlooks it, or takes a lost part for a victory
+-  say(g, S.all ? `He holds ${S.all === 1 ? 'one camp' : `${S.all} camps`} in this country. Break the main house of every camp. His next attack comes in ${clock(P.rest)}: build and train now.` : `In ${clock(P.rest)} he attacks. Build and train soldiers, and drive all of them off.`, false, S.camps[0] && S.camps[0].at);
++  say(g, S.all ? `He holds ${S.all === 1 ? 'one camp' : `${S.all} camps`} in this country. Break the main house of every camp. He will attack again: build and train now.` : `He will attack again. Build and train soldiers, and drive all of them off.`, false, S.camps[0] && S.camps[0].at);
+   for (const C of S.camps) { show(g, C.at); ping(g, C.at); }
+ }
+ // A leader of the enemy lives in this camp from now on. firm: he keeps his place beside the main house and rides at nobody who is far off, or he would go to and fro without end; when the camp is in danger he fights with the others.
+@@ -209,7 +209,7 @@ function fall(g, S, C) {
+   C.fell = 1; S.fell++; const next = S.camps.filter((c) => !c.fell).sort((a, b) => far(a.at, C.at) - far(b.at, C.at))[0], P = plan(g);
+   for (const u of g.active) if (u.base === C.base && u.kind === 'unit' && !u.dead) { if (!next || u.type === 'villager') { leave(g, u); continue; } u.base = 0; delete u.post; if (u.def.hero) lodge(u, next); u.order = null; u.path = null; g.cmdMove([u], next.at.x + (u.id % 7) - 3, next.at.y + (u.id % 5), false); }
+   g.ents = g.ents.filter((e) => { if (e.dead && e.kind === 'unit' && e.base === C.base) g.byId.delete(e.id); return !(e.dead && e.kind === 'unit' && e.base === C.base); });
+-  const booty = { food: 300, wood: 300, stone: 100, iron: 250 }; for (const r in booty) g.players[0].res[r] += booty[r]; if (!next) { if (g.time < LONG && S.army < ARMIES && !S.late) { const late = g.time > LATE; S.late = late ? 1 : 0; const rest = late && g.time < LATE + 480 ? BREAK + 120 : BREAK; S.second = g.time + rest; say(g, `${big(C.name)} has fallen! Its stores are yours. But the scouts see the ${late ? 'last' : NTH[S.army + 1]} army of the enemy on its way${late ? ', and it is small' : ''}: it is here in ${clock(rest)}. Build and train.`, false, C.at); } return; }
++  const booty = { food: 300, wood: 300, stone: 100, iron: 250 }; for (const r in booty) g.players[0].res[r] += booty[r]; if (!next) { if (g.time < LONG && S.army < ARMIES && !S.late) { const late = g.time > LATE; S.late = late ? 1 : 0; const rest = late && g.time < LATE + 480 ? BREAK + 120 : BREAK; S.second = g.time + rest; say(g, `${big(C.name)} has fallen! Its stores are yours. But the scouts see the ${late ? 'last' : NTH[S.army + 1]} army of the enemy on its way${late ? ', and it is small' : ''}: it will be here in a few minutes. Build and train.`, false, C.at); } return; }
+   S.next = Math.max(S.next, g.time + P.gap * 0.6); S.wave += 1; // he is angry: the next attack is larger
+   say(g, `${big(C.name)} has fallen! Its stores are yours. ${S.camps.filter((c) => !c.fell).length > 1 ? 'Two camps are' : 'One camp is'} left.`, false, C.at); ping(g, next.at);
+ }
+@@ -218,13 +218,12 @@ export const goals = (g) => {
+   const S = g.task.village.free, all = [S.all ? `Break the main house of every camp: ${S.fell} of ${S.all}` : `Drive off all of the enemy: ${fighters(g).length} left`];
+   if (g.time < S.t + 240) all.unshift(S.won ? 'The first battle is won. Now the war for his camps begins' : { text: 'The first battle is lost, but the war goes on', bad: true }); // four minutes long: the message is gone when somebody has just been busy in his village (Raichur, 23:00)
+   const now = turnLine(g, S); if (now) all.splice(all.length - 1, 0, now);
+-  if (S.second) all.push(`Their ${S.late ? 'last' : NTH[S.army + 1]} army comes in ${clock(S.second - g.time)}`);
++  if (S.second) all.push(`Their ${S.late ? 'last' : NTH[S.army + 1]} army is on its way`);
+   else if (S.all && S.army) all.push(S.late || S.army >= ARMIES || g.time > LONG ? 'This is his last army' : 'If they fall early, he sends one more army');
+   for (const C of S.camps) if (!C.fell) { const b = g.byId.get(C.hall); if (b && weakens(g)) all.push(lineOf(g, notes(g, C), g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && e.type !== 'villager').length)); else if (b) all.push(`${big(C.name)}: main house ${Math.ceil(b.hp / b.maxHp * 100)}%, ${menOf(g.active.filter((e) => e.base === C.base && e.kind === 'unit' && !e.dead && e.type !== 'villager').length)}`); }
+   all.push(names(g).length ? `Lost only when ${roof(g)} has fallen and ${join(names(g))} is badly wounded` : 'Lost only when the main house falls and nobody is left'); return all;
+ };
+ export const dangers = (g) => lords(g).map((l) => alive(l.name, here(g, l)) || (l.down ? { text: `${l.name} lies wounded in ${roof(g)}: back in ${clock(Math.max(0, l.down + (LIES[g.difficulty] || LIES.standard) - g.time))}`, bad: true } : null)).filter(Boolean);
+-export const due = (g) => { const S = g.task.village.free; return S.second && S.fell === S.all ? { text: 'Their next army', left: Math.max(0, S.second - g.time) } : { text: 'Their next attack', left: Math.max(0, S.next - g.time) }; };
+ export const last = (g) => {
+   const S = g.task.village.free, tent = g.mission.village?.hall === 'camp' && !S?.had; if (g.over === 'victory') return [S.won && S.title && !/wounded|fallen/.test(S.title) ? S.title : 'The war is won', S.won ? 'First the battle was won, and then the camps of the enemy fell, one after the other. He left the country.' : 'After a setback nobody gave up. The army stood again and broke the camps of the enemy, one after the other.'];
+   const l = lords(g).find((q) => q.out || !here(g, q));
+diff --git a/js/missions/krishnadevaraya.js b/js/missions/krishnadevaraya.js
+index 2137728e..05fc5256 100644
+--- a/js/missions/krishnadevaraya.js
++++ b/js/missions/krishnadevaraya.js
+@@ -32,7 +32,7 @@ const open = (c) => c.state === 'camp' || c.state === 'fight';
+ 
+ export const diwani = {
+   names: ['Vijayanagara', 'Lords of the Sultan'], flags: ['vijayanagara', 'bahmani'], weather: 'fair', nobuild: true, notrain: true, folk: true,
+-  village: { standard: { war: { tire: 700 } }, hall: 'camp', guard: 0.65, most: 100, comes: 'The army is ready', near: 'The scouts have seen all five camps. One minute more.', here: 'The army is ready. Wait until the lords quarrel, and then go to them, one after the other.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
++  village: { standard: { war: { tire: 700 } }, hall: 'camp', guard: 0.65, most: 100, comes: 'The army is ready', near: 'The scouts have seen all five camps. It will not be long.', here: 'The army is ready. Wait until the lords quarrel, and then go to them, one after the other.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'], elephantpen: ['elephant'] } },
+   land: plain.with({
+     starts: [plain.marks.Home, plain.marks.Bidar], wells: 0, soil: [1.12, 0.98, 0.8],
+     keep: (x, y) => Math.hypot(x + O - HOME.x, y + O - HOME.y) < 11 || CAMPS.some((c) => Math.hypot(x + O - c.at.x, y + O - c.at.y) < 11) || ROADS.some((r) => Math.hypot(x + O - r.post.x, y + O - r.post.y) < 5) || Math.hypot(x + O - FOOT.x, y + O - FOOT.y) < 9,
+diff --git a/js/missions/krishnadevaraya_sieges.js b/js/missions/krishnadevaraya_sieges.js
+index 0277ad88..09525f05 100644
+--- a/js/missions/krishnadevaraya_sieges.js
++++ b/js/missions/krishnadevaraya_sieges.js
+@@ -24,7 +24,7 @@ const WORK = { easy: 520, standard: 700, hard: 700 }, ROLL = { easy: 19, standar
+ export const udayagiri = {
+   names: ['Vijayanagara', 'Odisha'], flags: ['vijayanagara', 'ganga'], weather: 'fair', nobuild: true, notrain: true, folk: false,
+   walkin: true,
+-  village: { hall: 'camp', guard: 0.7, keep: ['stonecutter'], most: 95, comes: 'Work on the road begins', near: 'The stonecutters have looked at the rock. One minute more.', here: 'The stonecutters are ready to begin.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
++  village: { hall: 'camp', guard: 0.7, keep: ['stonecutter'], most: 95, comes: 'Work on the road begins', near: 'The stonecutters have looked at the rock. It will not be long.', here: 'The stonecutters are ready to begin.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
+   land: hill.with({
+     starts: [U.Camp, U.Fort], wells: 0, soil: [1.12, 0.95, 0.78],
+     keep: (x, y) => Math.hypot(x + O - CAMP.x, y + O - CAMP.y) < 12 || (x > 15 && x < 45 && y > 8 && y < 40),
+@@ -160,7 +160,7 @@ const GOLD = { easy: 4, standard: 5, hard: 5 }, STAY = { easy: 330, standard: 30
+ const CAMPLOST = 45; // seconds the enemy must hold the camp of Kondavidu before the day is lost
+ export const kondavidu = {
+   names: ['Vijayanagara', 'Odisha'], flags: ['vijayanagara', 'ganga'], weather: 'fair', nobuild: true, notrain: true, folk: false,
+-  village: { standard: { war: { tire: 700, camp: 0.17 } }, hall: 'camp', guard: 0.6, most: 95, comes: 'The siege begins', near: 'The ring round the hill is nearly closed. One minute more.', here: 'The ring round the hill is closed. The siege begins.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
++  village: { standard: { war: { tire: 700, camp: 0.17 } }, hall: 'camp', guard: 0.6, most: 95, comes: 'The siege begins', near: 'The ring round the hill is nearly closed. It will not be long.', here: 'The ring round the hill is closed. The siege begins.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['horseman'] } },
+   land: ridge.with({
+     starts: [V.Camp, V.Fort], wells: 0, soil: [1.1, 0.96, 0.78],
+     keep: (x, y) => Math.hypot(x + O - TENTS.x, y + O - TENTS.y) < 13 || Math.hypot(x + O - DITCH.x, y + O - DITCH.y) < 9 || (x > KEEP.x0 - 3 && x < KEEP.x1 + 3 && y > KEEP.y0 - 3 && y < KEEP.y1 + 3) || Math.hypot(x + O - HAMLET.x, y + O - HAMLET.y) < 7,
+diff --git a/js/missions/pratap.js b/js/missions/pratap.js
+index ff5af179..a14cb6d3 100644
+--- a/js/missions/pratap.js
++++ b/js/missions/pratap.js
+@@ -386,7 +386,7 @@ const LIGHT = { easy: 13, standard: 10, hard: 8 }, DUSK = 470, IDLE = 900, TROOP
+ 
+ export const dewair = {
+   names: NAMES, flags: FLAGS, weather: 'haze',
+-  village: { camp: { name: 'the main camp of the posts' }, guard: 0.55, most: 85, comes: 'The time for the attack comes', near: 'The scouts are back: the first post sleeps. One minute more.', here: 'The scouts are back, and the first post is asleep. It is time.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] } },
++  village: { camp: { name: 'the main camp of the posts' }, guard: 0.55, most: 85, comes: 'The time for the attack comes', near: 'The scouts are back: the first post sleeps. It will not be long.', here: 'The scouts are back, and the first post is asleep. It is time.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['horseman', 'rajput'] } },
+   land: naal.with({ woods: 'hills', starts: [START, EDGE], keep: () => true, trees: { edge: 0.24, hill: 0.24, forest: 0.42 }, grow: groves(naal) }),
+   story: 'For four years they had hunted Maharana Pratap. Now Padshah Akbar’s eyes were on Bengal and the Punjab, and his posts in Mewar were far from help. Bhamashah had opened his treasure, and there was an army again. At Dewair the road ran through a long valley, with post after post, and at each a beacon, an alarm fire, to call for help. The Maharana’s son, Prince Amar Singh, rode beside him. Go quickly from one to the next. Let nobody light the fires.',
+   hint: 'Gather, build and train soldiers first. Take the four posts. Send riders to each beacon first, so that nobody can light it.',
+diff --git a/js/missions/pratap_sieges.js b/js/missions/pratap_sieges.js
+index 5d711506..b75d5ab7 100644
+--- a/js/missions/pratap_sieges.js
++++ b/js/missions/pratap_sieges.js
+@@ -315,7 +315,7 @@ export const lasthunt = {
+   land: forest.with({ woods: 'hills', starts: [GLADES[0].at, MIDST], keep: () => true, trees: { edge: 0.2, hill: 0.16, plain: 0.03 }, grow(x, y, rnd) { return isFruit(x, y) ? 'berry' : forest.grow.call(this, x, y, rnd); } }),
+   story: 'Once more an army came for Maharana Pratap, and once more a Rajput led it: Jagannath Kachhwaha of Amber. He had three columns and good guides, and Udaipur and Gogunda were in Mughal hands. The Maharana had a camp in the hills between there and Chavand, some families who trusted him, and one skill, to be somewhere else when they came. Light the fires, gather the grain, and move before the smoke betrays the camp. If Jagannath goes home without the Maharana, nobody else will be sent. Then both towns can be free again.',
+   hint: 'Gather, build and train soldiers first. Then move the camp before its smoke is seen.',
+-  village: { standard: { war: { tire: 700 } }, hall: false, at: [35, 63], guard: 1, most: 80, folk: [], gift: 1, comes: 'The three columns set out', near: 'The Bhils on the hilltops have seen dust. One minute more.', here: 'Three columns are in the hills. From now on every fire can be seen.', raises: { camp: ['villager', 'bhil', 'mewarhorse'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['mewarhorse', 'rajput'] }, camp: { king: ['jagannath'], name: 'the camp of Jagannath Kachhwaha' } },
++  village: { standard: { war: { tire: 700 } }, hall: false, at: [35, 63], guard: 1, most: 80, folk: [], gift: 1, comes: 'The three columns set out', near: 'The Bhils on the hilltops have seen dust. It will not be long.', here: 'Three columns are in the hills. From now on every fire can be seen.', raises: { camp: ['villager', 'bhil', 'mewarhorse'], barracks: ['spearman', 'swordsman'], range: ['bhil'], stable: ['mewarhorse', 'rajput'] }, camp: { king: ['jagannath'], name: 'the camp of Jagannath Kachhwaha' } },
+ 
+   setup(g) {
+     begin(g, { at: 0, smoke: 0, patience: 1, lost: 0, moves: 0, cols: SWEEP.map((n) => ({ to: n, wait: -40, n: 0 })), said: 0, posts: HOLDS.map(() => ({ n: 0 })) });
+diff --git a/js/missions/prithviraj_early.js b/js/missions/prithviraj_early.js
+index d5168849..f3cdbe95 100644
+--- a/js/missions/prithviraj_early.js
++++ b/js/missions/prithviraj_early.js
+@@ -183,7 +183,7 @@ const vspot = (k) => spot(...VILLAGES[k].at), homeward = (u) => far(u, spot(...S
+ const IDLE = 720; // so many seconds may pass without one order to the army
+ export const mahoba = {
+   names: ['Chauhans', 'Chandelas'], flags: ['chauhan', 'chandela'], weather: 'fair', nobuild: true, notrain: true, aged: 90,
+-  village: { hall: 'camp', guard: 0.6, most: 85, heed: true, comes: 'The army breaks camp', near: 'The scouts are back from the lakes. One minute more.', here: 'The scouts are back, and the army is ready to march on Mahoba.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['rajput'] } },
++  village: { hall: 'camp', guard: 0.6, most: 85, heed: true, comes: 'The army breaks camp', near: 'The scouts are back from the lakes. It will not be long.', here: 'The scouts are back, and the army is ready to march on Mahoba.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['rajput'] } },
+   land: ground.with({
+     woods: 'hills', starts: [START2, [53, 31]], soil: [1.02, 0.94, 0.84], trees: { forest: 0.8 },
+     sights: VILLAGES.flatMap((v) => { const [x, y] = v.at; return [['well', Math.floor(x) + 1.5, Math.floor(y) - 1.5], ['haystack', Math.floor(x) - 5.5, Math.floor(y) + 1.5], ['cow', x + 3.2, y + 4.6], ['cow3', x - 2.8, y + 5.6]]; })
+diff --git a/js/missions/pulakeshin_puri.js b/js/missions/pulakeshin_puri.js
+index cc09cd3e..258c3737 100644
+--- a/js/missions/pulakeshin_puri.js
++++ b/js/missions/pulakeshin_puri.js
+@@ -26,7 +26,7 @@ const water = (g, high) => { const m = g.map; if (!!shut.get(m) === high) return
+ 
+ export const puri = {
+   names: ['Chalukyas', 'Mauryas of the Konkan'], flags: ['chalukya', 'konkan'], weather: 'fair', nobuild: true, notrain: true,
+-  village: { before: (g) => { water(g, false); }, /* the war after the battle: the fords stay open, or an army would be shut in for ever on one side of the creek */ hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 90, comes: 'The tide begins to turn', near: 'The fishermen look at the water. One minute more.', here: 'The tide is turning.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
++  village: { before: (g) => { water(g, false); }, /* the war after the battle: the fords stay open, or an army would be shut in for ever on one side of the creek */ hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 90, comes: 'The tide begins to turn', near: 'The fishermen look at the water. It will not be long.', here: 'The tide is turning.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
+   land: coast.with({ starts: [M.Camp, M.Town], sights: [['well', M.Camp[0] - 4.5, M.Camp[1] - 5.5], ['well', M.Town[0] + 1.5, M.Town[1] - 5.5], ['cart', M.Camp[0] + 6.5, M.Camp[1] - 2.5], ['haystack', M.Camp[0] + 9.5, M.Camp[1] + 9.5], ['haystack', M.NorthQuay[0] + 5.5, M.NorthQuay[1] - 6.5]] }),
+   story: '<b>Pulakeshin II</b> was king of the Chalukyas. While he and his uncle fought over the throne, the lords of the coast stopped sending tribute. They were the Mauryas of the Konkan, and they carried the name of a very old and very great house. Their town was Puri, and people called it the Fortune of the western sea. It lay on a headland. Behind it was the sea, and before it was a creek that filled and emptied twice a day. The king’s ships already waited off the coast. But a ship needs a landing place, and the landing places belonged to Puri.',
+   hint: 'Gather, build and train soldiers first. Cross at low water, all together. Take the western quay, and the ships will land men there. Then win the harbour and the town.',
+diff --git a/js/missions/samudragupta_far.js b/js/missions/samudragupta_far.js
+index 361c9345..ad870847 100644
+--- a/js/missions/samudragupta_far.js
++++ b/js/missions/samudragupta_far.js
+@@ -28,7 +28,7 @@ const count = (g, k) => mine(g, 1).filter((u) => u.k === k && !u.lord && !u.fled
+ 
+ export const forestkings = {
+   names: ['Guptas', 'Kings of the forest'], flags: ['gupta', 'forest'], weather: 'fair', nobuild: true, notrain: true,
+-  village: { hall: 'camp', guard: 0.6, hard: { camp: { king: [] } }, most: 85, comes: 'The march into the forest begins', near: 'The scouts know the first path. One minute more.', here: 'The scouts know the first path. The army can go into the forest.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
++  village: { hall: 'camp', guard: 0.6, hard: { camp: { king: [] } }, most: 85, comes: 'The march into the forest begins', near: 'The scouts know the first path. It will not be long.', here: 'The scouts know the first path. The army can go into the forest.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
+   land: valleys.with({ starts: [valleys.marks.Khoh, valleys.marks.Rock], sights: [['well', 90.5, 30.5], ['well', 57.5, 66.5], ['cart', 83.5, 22.5], ['haystack', 91.5, 22.5], ['haystack', 101.5, 79.5], ['banana', 33.5, 36.5], ['log1', 36.5, 10.5]] }),
+   story: '<b>Samrat Samudragupta</b> ruled the great plain. But south of it the hills begin, and in every valley of the hills ruled another king. The forest kings paid nobody, and no army had ever counted them. He could have fought them one by one until the valleys were empty. But then he would have ruled over trees. He needed these men. They knew the paths to the south, and he wanted to go there. So win them. Every king stands behind his warriors, and a second path leads to every king.',
+   hint: 'Gather, build and train soldiers first. Take the back path and go straight for the king. Spare his men, for they will soon be with us.',
+@@ -132,7 +132,7 @@ const COAST = [
+ ];
+ export const kanchi = {
+   names: ['Guptas', 'Kings of the south'], flags: ['gupta', 'pallava'], weather: 'fair', folk: true, nobuild: true, notrain: true,
+-  village: { hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 95, comes: 'The march begins', near: 'The road to the first king is open. One minute more.', here: 'The road to the first king is open.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
++  village: { hall: 'camp', guard: 0.6, hard: { guard: 0.8 }, most: 95, comes: 'The march begins', near: 'The road to the first king is open. It will not be long.', here: 'The road to the first king is open.', raises: { camp: ['villager'], barracks: ['spearman', 'swordsman', 'guardsman'], range: ['archer'], stable: ['horseman'] } },
+   land: plain.with({ starts: [AT.Camp, AT.Kanchi], sights: [['well', 43.5, 46.5], ['well', 28.5, 12.5], ['cart', 25.5, 5.5], ['haystack', 60.5, 9.5], ['haystack', 14.5, 57.5], ['cart', 77.5, 21.5], ['banana', 69.5, 72.5]] }),
+   story: 'For months <b>Samrat Samudragupta</b> had marched along the eastern coast, and king after king had bowed. Now he stood before Kanchi, more than a thousand kilometres from home. Vishnugopa held the city. Three kings had come to help him, and each had his camp outside the walls. Take them alive. Then decide what to do with them. A prisoner’s treasure pays for many swords. But his people will want him back, and the road home is long.',
+   hint: 'Gather, build and train soldiers first. Take the three kings alive, one after another. The whole south is watching what you do with them.',
+diff --git a/js/missions/sanga.js b/js/missions/sanga.js
+index f7366669..0b0b0f8a 100644
+--- a/js/missions/sanga.js
++++ b/js/missions/sanga.js
+@@ -137,7 +137,7 @@ const DOUBT = { easy: 95, standard: 80, hard: 72 }, AGREE = { easy: 190, standar
+ export const dholpur = {
+   names: ['Mewar', 'Delhi'], flags: ['mewar', 'lodi'], weather: 'fair', nobuild: true, notrain: true,
+   walkin: true,
+-  village: { most: 90, comes: 'The attack begins', near: 'The scouts have counted the three camps. One minute more.', here: 'The scouts are back. The three camps still stand apart.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
++  village: { most: 90, comes: 'The attack begins', near: 'The scouts have counted the three camps. It will not be long.', here: 'The scouts are back. The three camps still stand apart.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
+   land: ravines.with({ woods: 'plains', wells: 0, starts: [[47.6, 100], [22, 16]], sights: [['well', 39.5, 56.5], ['well', 34.5, 65.5], ['well', 65.5, 75.5], ['cart', 43.5, 105.5], ['cart', 52.5, 102.5], ['haystack', 40.8, 101.6], ['cart', 26.5, 12.5], ['haystack', 7.5, 53.5], ['cart', 72.5, 22.5], ['banana', 45.5, 57.5]] }),
+   story: 'The Sultan wanted his revenge. Against Maharana Sanga he sent his most famous generals, among them Mian Makhan, Mian Husain and Mian Maruf, and that was his mistake. He did not trust them, and they did not trust each other. Their camps lay by Dholpur. They stood far apart, and each had its own drum. When one was attacked, the next would first ask himself whether he really wanted to help. The Maharana had fewer men, one arm and one good leg. But his men all wanted the same thing. Strike quickly.',
+   hint: 'Gather, build and train soldiers first. Beat the three camps one after another, before the next general makes up his mind to help.',
+@@ -464,7 +464,7 @@ const WINGS = [{ at: RIGHT, lord: 'humayun', name: 'right' }, { at: LEFT, lord:
+ export const khanwa = {
+   names: ['Mewar', 'Padshah Babur'], flags: ['mewar', 'timurid'], weather: 'haze', folk: true, nobuild: true, notrain: true,
+   walkin: { skip: ['ajja'], far: 24 },
+-  village: { guard: 0.6, keep: ['mewatihorse', 'lodihorse'], most: 110, comes: 'The battle begins', near: 'Dust in front of the carts. One minute more.', here: 'Both armies stand ready.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
++  village: { guard: 0.6, keep: ['mewatihorse', 'lodihorse'], most: 110, comes: 'The battle begins', near: 'Dust in front of the carts. It will not be long.', here: 'Both armies stand ready.', raises: { town: ['villager'], barracks: ['spearman', 'swordsman'], range: ['archer'], stable: ['mewarhorse', 'rajput'] } },
+   land: field.with({ woods: 'plains', wells: 0, starts: [[24, 74], [67, 25]], sights: [['well', 82.5, 30.5], ['well', 72.5, 24.5], ['cart', 8.5, 70.5], ['cart', 2.5, 61.5], ['haystack', 10.5, 60.5], ['cart', 70.5, 28.5], ['haystack', 84.5, 25.5], ['cow2', 86.5, 27.5]] }),
+   story: 'There stood Padshah Babur’s army, behind its wagons. He had had carts tied together with chains, and between them stood cannon and men with long guns. Against him stood <b>Maharana Sanga</b>. It was said that he had won eighteen great battles. He had one eye, one arm and eighty scars. Behind him stood the princes of Rajasthan, the men of Raja Hasan Khan of Mewat, and the Afghans of Mahmud Lodi. Do not ride against the wagons. Break the Padshah’s wings, and come to the guns from behind.',
+   hint: 'Gather, build and train soldiers first. Stay away from the front of the wagons, break one wing and take the guns from behind.',
+diff --git a/js/missions/shivaji.js b/js/missions/shivaji.js
+index 5f263a38..d535df7e 100644
+--- a/js/missions/shivaji.js
++++ b/js/missions/shivaji.js
+@@ -46,7 +46,7 @@ const sides = (at, men) => { // are they pressed from two sides? the widest gap
+ 
+ export const pratapgad = {
+   names: NAMES, flags: FLAGS, nobuild: true, notrain: true, weather: 'fair',
+-  village: { standard: { war: { tire: 700 } }, hall: 'own', hush: true, nodes: [['iron', 13, 51, 4], ['berry', 2, 60, 8], ['berry', 20, 62, 8], ['stone', 19, 59, 4]], /* in the corners and beside the gate: they lay in the middle of the yards */ tip: 'The yards on both sides of the hall are free to build on, and so is the open ground before the gate.', folk: [], guard: 0.75, most: 90, comes: 'The meeting', near: 'The tent is ready below the fort. One minute more.', here: 'The hour of the meeting has come.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
++  village: { standard: { war: { tire: 700 } }, hall: 'own', hush: true, nodes: [['iron', 13, 51, 4], ['berry', 2, 60, 8], ['berry', 20, 62, 8], ['stone', 19, 59, 4]], /* in the corners and beside the gate: they lay in the middle of the yards */ tip: 'The yards on both sides of the hall are free to build on, and so is the open ground before the gate.', folk: [], guard: 0.75, most: 90, comes: 'The meeting', near: 'The tent is ready below the fort. It will not be long.', here: 'The hour of the meeting has come.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
+   land: javli.with({ sights: [['well', 16.5, 59.4], ['haystack', 1.5, 51.5], ['haystack', 29.5, 53.5], ['cart', 29.4, 56.4], ['neem_1', 29.4, 55.4], ['mango_2', 1.5, 56.4], ['peepal_2', 15.5, 51.6], ['tuft1', 24.5, 57.5], ['tuft2', 7.5, 60.5], ['flowerA', 26.4, 57.4], ['tuft1', 17.4, 53.4], ['shrub', 29.2, 52.3], ['tuft2', 2.4, 56.4]], woods: 'hills', starts: [P.Halfway || P.Meeting, P.Camp], soil: [1.06, 0.9, 0.78], keep: () => true }), // the red earth of the western hills
+   story: 'Afzal Khan, one of the best generals of Bijapur, had come into these hills to end the small kingdom of <b>Shivaji Maharaj</b>. The Maharaj asked for a meeting under the fort of Pratapgad. Now Afzal Khan was dead, and Shivaji Maharaj was alive. Who struck first will be argued about for centuries. Down in the valley the army of Bijapur was resting. It had heard nothing yet. The Maharaj’s men lay hidden in the forest, and among them was Kanhoji Jedhe, whom Bijapur had called to its own side. They were waiting for the signal gun of the fort. Place them well, then give the sign.',
+   hint: 'Gather, build and train soldiers first. Move the hidden bands to the forest edge on different sides of the camp. Then fire the signal gun.',
+diff --git a/js/missions/shivaji_ponda.js b/js/missions/shivaji_ponda.js
+index d773f13f..0d8942ff 100644
+--- a/js/missions/shivaji_ponda.js
++++ b/js/missions/shivaji_ponda.js
+@@ -39,7 +39,7 @@ const ladders = (T) => T.ladders + (T.queue || 0) + (T.making ? 1 : 0) + T.S.red
+ export const ponda = {
+   places: { CAMP, WOOD, SPOTS, SITES, GATE, YARD, GHAT, inYard: (u) => inside({ x0: O + X0, y0: O + Y0, x1: O + X1, y1: O + Y1 }, u) }, // for the practice players
+   names: ['Marathas', 'Bijapur'], flags: ['maratha', 'bijapur'], nobuild: true, notrain: true, weather: 'fair',
+-  village: { most: 90, comes: 'The digging can begin', near: 'The miners have looked at the ground. One minute more.', here: 'The miners are ready to dig.', keep: ['miner', 'axeman'], raises: { town: ['villager'], barracks: ['mavala'], range: ['archer'], stable: ['marathahorse'] } },
++  village: { most: 90, comes: 'The digging can begin', near: 'The miners have looked at the ground. It will not be long.', here: 'The miners are ready to dig.', keep: ['miner', 'axeman'], raises: { town: ['villager'], barracks: ['mavala'], range: ['archer'], stable: ['marathahorse'] } },
+   land: country.with({ starts: [M.Camp, M.Fort], keep: (x, y) => (Math.hypot(x - M.Camp[0], y - M.Camp[1]) > 10 && Math.hypot(x - 28, y - 81) > 17) || (x > X0 - 10 && x < X1 + 10 && y > Y0 - 10 && y < Y1 + 10 && !(x > X0 + 1 && x < X1 - 1 && y > Y0 + 1 && y < Y1 - 1)) }), // wells, cattle, ricks and old trees only round the camp and inside the fort: nothing stands where ditch, bank and ladders will be, or in the gateway
+   story: "<b>Chhatrapati Shivaji Maharaj</b> had been a crowned king since the summer before. Ponda guarded the inland side of Goa, and he had failed here before. Muhammad Khan held the fort for Bijapur with food for four months. The Maharaj had foot soldiers, miners and men with axes. Five hundred ladders were being made, and five hundred gold bracelets waited for the first men on the wall. Bahlol Khan wanted to come down through the mountains and help the fort. There were many trees along his road. Do not run out of wood.",
+   hint: "Gather, build and train soldiers first. Use the wood wisely: trees across the road stop the army that comes to help the fort, and ladders bring the men over the wall.",
+diff --git a/js/missions/shivaji_pune.js b/js/missions/shivaji_pune.js
+index 340411fe..0e284684 100644
+--- a/js/missions/shivaji_pune.js
++++ b/js/missions/shivaji_pune.js
+@@ -36,7 +36,7 @@ const foesAhead = (g) => { const S = mine(g, 0, 'shivaji')[0]; return S && mine(
+ export const pune = {
+   doors: (g) => DOORS.map(([x, y], k) => ({ ...at(x, y), done: ((g.task.doors || [])[k] || 0) >= SEARCH })), // for the practice players
+   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], weather: 'fair',
+-  village: { standard: { war: { tire: 700 } }, guard: 1, gift: 1, hard: { foes: 1, war: { rest: 420, gap: 240, men: 5, part: 0.14, more: 0.35, most: 22, camp: 0.2, least: 7, gift: 2.4 } }, most: 90, dusk: 0.3, camp: { king: [] }, comes: 'The night of the wedding', near: 'The wedding guests light their lamps. One minute more.', here: 'The wedding sets out through the town, and the Maharaj walks among the guests.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
++  village: { standard: { war: { tire: 700 } }, guard: 1, gift: 1, hard: { foes: 1, war: { rest: 420, gap: 240, men: 5, part: 0.14, more: 0.35, most: 22, camp: 0.2, least: 7, gift: 2.4 } }, most: 90, dusk: 0.3, camp: { king: [] }, comes: 'The night of the wedding', near: 'The wedding guests light their lamps. It will not be long.', here: 'The wedding sets out through the town, and the Maharaj walks among the guests.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
+   land: town.with({ woods: 'plains', starts: [[28, 67], town.marks.Camp], soil: [1.04, 0.9, 0.78], keep: () => true, sights: [['well', 74.5, 44.5], ['cart', 66.5, 41.5], ['cart', 33.5, 41.5], ['haystack', 31.5, 53.5], ['haystack', 66.5, 79.5]] }),
+   story: '<b>Shivaji Maharaj</b> knew every lane of Pune. An army had once torn the town down to the ground, and he was a boy when it was built up again, and with it the red house where he lived with his mother, Rajmata Jijabai. Now <b>Shaista Khan</b>, uncle of the emperor Aurangzeb, slept in that house, and his army was camped outside the town. Nobody could beat that army in the field. But that night there was a wedding, and the guests had leave to go through the streets with lamps and drums. Shivaji Maharaj walked among them. Two more bands had come in, some as labourers, some in the dress of the Khan’s own soldiers. They had come for the Khan, not for his household.',
+   hint: 'Stay with the wedding until midnight. Then open the old kitchen window. Let the servants out before you fight.',
+diff --git a/js/missions/shivaji_rain.js b/js/missions/shivaji_rain.js
+index 276bad4c..58e4ebec 100644
+--- a/js/missions/shivaji_rain.js
++++ b/js/missions/shivaji_rain.js
+@@ -37,7 +37,7 @@ const ways = new WeakMap(), wayTo = (g, at) => { // how far it is on foot from h
+ export const panhala = {
+   names: NAMES, flags: FLAGS,
+   // The town on the rock, inside the ring: there Shivaji Maharaj was shut in for months.
+-  village: { hall: 'own', folk: [], guard: 1, gift: 1, hard: { foes: 1 }, most: 85, dusk: 0.3, camp: { king: [] }, final: ['caught'], comes: 'The night of the escape', near: 'Dark clouds over the hills. One minute more.', here: 'It is night, and it pours. The palanquins stand ready at the gates.', after: (g) => { for (const u of g.active) if (u.litter !== undefined && !u.dead) leave(g, u); }, raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
++  village: { hall: 'own', folk: [], guard: 1, gift: 1, hard: { foes: 1 }, most: 85, dusk: 0.3, camp: { king: [] }, final: ['caught'], comes: 'The night of the escape', near: 'Dark clouds over the hills. It will not be long.', here: 'It is night, and it pours. The palanquins stand ready at the gates.', after: (g) => { for (const u of g.active) if (u.litter !== undefined && !u.dead) leave(g, u); }, raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
+   land: table.with({ sights: [['well', 73.5, 31.5], ['haystack', 80.5, 43.4], ['haystack', 79.4, 31.5], ['neem_1', 88.5, 43.4], ['mango_2', 73.4, 26.5], ['peepal_2', 88.4, 36.4], ['tuft1', 84.5, 43.4], ['tuft2', 76.5, 34.4], ['flowerA', 82.5, 34.6], ['shrub', 67.5, 46.5], ['tuft1', 72.5, 46.5]], woods: 'hills', starts: [A.Gate, A.Ring3], soil: [1.02, 0.88, 0.76], keep: (x, y) => table.open(x, y) <= 0 }),
+   story: 'For months the army of Bijapur had lain around Panhala, and <b>Siddi Jauhar</b>, who led it, was not a man who slept. Netaji Palkar had struck at the ring night after night and could not break it. That night it rained so hard that a guard could hardly see his own spear. Two palanquins, closed chairs that men carry, stood ready at two gates. One was to carry <b>Shivaji Maharaj</b>. In the other, so tradition tells, sat Shiva Kashid, a barber who looked like him and who had asked to go. Whichever palanquin the enemy found first, they would take for the Maharaj’s own. Bajiprabhu Deshpande walked beside the Maharaj. Reach the road to Vishalgad before morning.',
+   hint: 'Let the enemy find the first palanquin. When their riders follow it, bring the Maharaj out by the other way.',
+diff --git a/js/missions/shivaji_sinha.js b/js/missions/shivaji_sinha.js
+index 940eb7d2..0ec51136 100644
+--- a/js/missions/shivaji_sinha.js
++++ b/js/missions/shivaji_sinha.js
+@@ -26,7 +26,7 @@ const lit = (g, u) => g.ents.some((e) => e.lit && !e.dead && far(u, e) < 3.4) ||
+ export const sinhagad = {
+   places: { FOOT, TOP, INSIDE, HALL, GATE }, // for the practice players
+   names: ['Marathas', 'Mughals'], flags: ['maratha', 'mughal'], weather: 'fair',
+-  village: { at: [2, 136], /* the level valley south-west of the cliff, left to chance the hall stood inside the fort */ yards: [['house', 6, -4], ['house', 6, -1], ['house', 6, 3], ['house', -4, 7], ['house', -1, 7], ['storehouse', -8, 0]], guard: 1, gift: 1, hard: { foes: 1 }, most: 95, dusk: 0.3, camp: { king: [] }, final: ['brothers'], comes: 'The night of the climb', near: 'The ropes are ready. One minute more.', here: 'It is dark. The first rope hangs from the cliff.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
++  village: { at: [2, 136], /* the level valley south-west of the cliff, left to chance the hall stood inside the fort */ yards: [['house', 6, -4], ['house', 6, -1], ['house', 6, 3], ['house', -4, 7], ['house', -1, 7], ['storehouse', -8, 0]], guard: 1, gift: 1, hard: { foes: 1 }, most: 95, dusk: 0.3, camp: { king: [] }, final: ['brothers'], comes: 'The night of the climb', near: 'The ropes are ready. It will not be long.', here: 'It is dark. The first rope hangs from the cliff.', raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
+   land: rock.with({ sights: [['climbrope', 44.1, 67.9], ['well', 63.5, 57.5], ['haystack', 51.5, 63.5], ['haystack', 61.4, 71.5], ['neem_1', 62.5, 62.4], ['mango_2', 75.5, 53.6], ['peepal_2', 58.5, 64.5], ['tuft1', 65.4, 55.5], ['tuft2', 70.5, 60.5], ['shrub', 54.5, 53.5]], woods: 'hills', starts: [rock.marks.Ropes, rock.marks.Fort], soil: [1.06, 0.88, 0.76], keep: () => true }),
+   story: '<b>Tanaji Malusare</b> had been a companion of Shivaji Maharaj since their young days. The treaty of 1665 had cost the Maharaj 23 forts. Now he wanted them back, and Kondhana above Pune was one of the strongest. Bare rock stood around it like a second wall. Inside commanded <b>Uday Bhan</b>, a Rajput, with many more men. Tanaji Malusare would go up by rope in the dark. His brother <b>Suryaji</b> waited below the gate with the rest. Reach the gate and let him in.',
+   hint: 'Climb the ropes quietly and keep away from the lamps. Then open the gate from inside for Suryaji Malusare.',
+diff --git a/js/missions/shivaji_sixty.js b/js/missions/shivaji_sixty.js
+index 1b03462b..22ef0a00 100644
+--- a/js/missions/shivaji_sixty.js
++++ b/js/missions/shivaji_sixty.js
+@@ -49,7 +49,7 @@ export const panhala1673 = {
+     g.task.n = soldiers(g, 1).length; mapped(g); hillstone(g); homes(g, [['storehouse', 40, 49], ['cistern', 54, 67], ['house', 60, 47], ['house', 66, 55]], 1);
+   },
+   sounds: ['tutari'],
+-  village: { standard: { war: { men: 4, part: 0.11, more: 0.3, most: 18, camp: 0.17, gift: 1.7, tire: 700 } }, hard: { war: { rest: 270, gap: 230, men: 5, part: 0.12, more: 0.3, most: 19, camp: 0.18, least: 6, gift: 2, tire: 1200 } }, posts: [[124, -9], [94, -33], [157, 27], [76, -51]], /* on the village's side of the rock: left to the ground, two of the camps lay behind the rock, 200 steps away, and men came there one by one */ camp: false, /* nobody of his stands in the plain before the fort has fallen; afterwards he holds camps there (goon.js), and two ways lead down to them: `ways` in js/lands/panhala1673.js */ guard: 0.6, keep: ['trumpeter'], most: 90, comes: 'The night of the climb', near: 'The rock is dark and the fort is going to sleep. One minute more.', here: 'It is dark enough. To the rock!', raises: { town: ['villager'], barracks: ['mavala'] } },
++  village: { standard: { war: { men: 4, part: 0.11, more: 0.3, most: 18, camp: 0.17, gift: 1.7, tire: 700 } }, hard: { war: { rest: 270, gap: 230, men: 5, part: 0.12, more: 0.3, most: 19, camp: 0.18, least: 6, gift: 2, tire: 1200 } }, posts: [[124, -9], [94, -33], [157, 27], [76, -51]], /* on the village's side of the rock: left to the ground, two of the camps lay behind the rock, 200 steps away, and men came there one by one */ camp: false, /* nobody of his stands in the plain before the fort has fallen; afterwards he holds camps there (goon.js), and two ways lead down to them: `ways` in js/lands/panhala1673.js */ guard: 0.6, keep: ['trumpeter'], most: 90, comes: 'The night of the climb', near: 'The rock is dark and the fort is going to sleep. It will not be long.', here: 'It is dark enough. To the rock!', raises: { town: ['villager'], barracks: ['mavala'] } },
+   night: (g) => (g.task.won ? 0.2 : 0.5),
+   lights: (g) => [...g.ents.filter((e) => !e.dead && (e.lit || e.type === 'town')).map((e) => ({ x: e.x, y: e.y, r: e.type === 'beacon' ? 3.6 : 2.6 })), ...mine(g, 1).filter((u) => u.lamp).map((u) => ({ x: u.x, y: u.y, r: 2.4 }))],
+ 
+diff --git a/js/missions/shivaji_vellore.js b/js/missions/shivaji_vellore.js
+index f0d3a662..57f89d46 100644
+--- a/js/missions/shivaji_vellore.js
++++ b/js/missions/shivaji_vellore.js
+@@ -27,7 +27,7 @@ export const vellore = {
+   hint: "Do not try the ditch; feed the camp and raise two gun forts on the hills.",
+   truth: "<b>What happened at Vellore:</b> the siege lasted about fourteen months. Chhatrapati Shivaji Maharaj left after a few weeks, and about 7,000 men stayed. Guns stood on two hills, named Sajra and Gojra. Abdullah Khan, an officer of African descent, had some 2,300 men at first. Hunger and sickness left him 300, and the few men sent to help him were beaten on the road. He gave up in July or August 1678 for a promise of money and land. The English at Madras wrote that only half of the money was paid, and that he left. English merchants praised his courage, and wrote how the war stripped the country of its money. In 1689 the Maharaj’s son Rajaram Maharaj found refuge in Jinji, and the fort held out until 1698. The farms in our battle are invented.",
+ 
+-  village: { standard: { war: { men: 4, part: 0.11, more: 0.3, most: 18, camp: 0.17, tire: 1100 } }, guard: 0.6, keep: ['cannon', 'villager'], villagers: 6, folk: [], most: 90, comes: 'The siege begins', near: 'The army of Jinji is ready to go up to the fort. One minute more.', here: 'The siege begins.', res: { food: 900, wood: 500, stone: 260, iron: 200 }, hard: { res: { food: 4000, wood: 600, stone: 300, iron: 200 } }, raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
++  village: { standard: { war: { men: 4, part: 0.11, more: 0.3, most: 18, camp: 0.17, tire: 1100 } }, guard: 0.6, keep: ['cannon', 'villager'], villagers: 6, folk: [], most: 90, comes: 'The siege begins', near: 'The army of Jinji is ready to go up to the fort. It will not be long.', here: 'The siege begins.', res: { food: 900, wood: 500, stone: 260, iron: 200 }, hard: { res: { food: 4000, wood: 600, stone: 300, iron: 200 } }, raises: { town: ['villager'], barracks: ['mavala', 'pattabaz'], range: ['archer'] } },
+ 
+   setup(g) {
+     begin(g, { left: 1, guns: [0, 0], load: 0, theirs: 0, night: 0, hunger: 0, cart: 12 }); know(g, (x, y) => country.open(x, y) / 2); Object.assign(g.players[0].res, { food: { easy: 700, standard: 600, hard: 380 }[g.difficulty], wood: 330, stone: 260 });
+diff --git a/js/missions/turns.js b/js/missions/turns.js
+index 307fdbb8..47e9097b 100644
+--- a/js/missions/turns.js
++++ b/js/missions/turns.js
+@@ -81,7 +81,7 @@ const RUN = {
+   },
+   captain(g, S, T, h, P) {
+     const a = g.byId.get(T.captain); if (a && !a.dead && !a.fled) return false;
+-    S.next = Math.max(S.next, g.time) + P.gap; say(g, `The captain is beaten! Without him the enemy has to gather his men again: the next attack comes in ${clock(S.next - g.time)}.`, false, T.at); return true;
++    S.next = Math.max(S.next, g.time) + P.gap; say(g, `The captain is beaten! Without him the enemy has to gather his men again: the next attack comes much later.`, false, T.at); return true;
+   },
+   gate(g, S, T) {
+     const C = S.camps.find((c) => c.base === T.base); if (!C || C.fell) return true;
+diff --git a/js/missions/village.js b/js/missions/village.js
+index 885ed8ce..bc204806 100644
+--- a/js/missions/village.js
++++ b/js/missions/village.js
+@@ -36,7 +36,7 @@
+ // moments at which men were last struck (lastHit) are counted the same way, so that a battle written without a village needs no change.
+ import { O, put, raise, mine, soldiers, clock, say, leave, led, lead as noted } from './kit.js';
+ import { chiefs } from './chief.js';
+-import { free, goOn, war, nobody, goals, dangers, due, last, only, fallen } from './goon.js';
++import { free, goOn, war, nobody, goals, dangers, last, only, fallen } from './goon.js';
+ import { walkIn } from './arrive.js';
+ import { BUILDINGS } from '../data.js';
+ import { pitch, tend, yields, wayOut, giveUp, yielded, pressed } from './foecamp.js';
+@@ -213,7 +213,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+       peace(g); live(g, Q0, true); const left = V.grace - g.time; if (K.heed) led(g); if (K.tip && !V.tip && g.time > 25) { V.tip = 1; say(g, K.tip); }
+       if (left <= 0 || g.active.filter((u) => u.kind === 'unit' && u.type !== 'villager' && u.lastHit !== undefined && g.time - u.lastHit < 8 && !u.dead).length > 3 || lords(g).length < (V.lords ??= lords(g).length) || lords(g).some((u) => u.hp < u.maxHp * 0.6 && g.time - (u.lastHit ?? -99) < 8)) begin(g, K, false, left > 0); // blows have fallen, or a leader is wounded: nobody waits any longer, and the battle's own rules look after him
+       else { if (!V.full && left > 90 && g.players[0].pop >= g.popMostOf(0)) { V.full = 1; say(g, 'The army is as large as it can be. Buy improvements for it in the buildings, or press “The army is ready”.'); } // else he sits there for ten minutes and does not know that nothing more will come
+-        if (V.told < 1 && g.time > 2) { V.told = 1; const yard = Object.keys(out.raises || { barracks: 1 }).find((t) => t !== 'town' && t !== 'camp'), has = !yard || g.active.some((e) => e.kind === 'building' && e.owner === 0 && !e.fled && e.type === yard); say(g, `The villagers are at work. ${has ? '' : `Build a ${BUILDINGS[yard].name.toLowerCase()}. `}Train soldiers, and build houses for them. Keep your army at home while you train: if it goes out and fights, the battle begins at once.`); } if (V.told < 2 && left < 60) { V.told = 2; say(g, K.near || `${K.foe || 'The enemy'} is near. One minute more.`, true); } return; }
++        if (V.told < 1 && g.time > 2) { V.told = 1; const yard = Object.keys(out.raises || { barracks: 1 }).find((t) => t !== 'town' && t !== 'camp'), has = !yard || g.active.some((e) => e.kind === 'building' && e.owner === 0 && !e.fled && e.type === yard); say(g, `The villagers are at work. ${has ? '' : `Build a ${BUILDINGS[yard].name.toLowerCase()}. `}Train soldiers, and build houses for them. Keep your army at home while you train: if it goes out and fights, the battle begins at once.`); } if (V.told < 2 && left < 60) { V.told = 2; say(g, K.near || `${K.foe || 'The enemy'} is near. It will not be long.`, true); } return; }
+     }
+     if (!V.free) refill(g, V);
+     live(g, Q0, false); const first = g.nextId; if (V.free) war(g, V); else { if (V.done) { delete V.done; g.over = 'victory'; } else under(g, () => m.judge(g), true); if (g.over === 'defeat' && !fallen(g) && !nobody(g) && !(K.final || []).includes(g.task.end)) goOn(g, V, under(g, () => m.ending(g))[0], false, Q0); } if (!g.over && !V.truce && nobody(g)) { g.task.end = 'nobody'; g.over = 'defeat'; V.free ||= { t: g.time, next: 1e9 }; } /* js/missions/goon.js: every other reason to lose is only a setback */ g.recomputePopCap(0); /* some battles set the room every second */ const fresh = g.active.filter((u) => u.kind === 'unit' && u.owner === 1 && u.id >= first); swell(g, fresh, times(g, K)); answer(g, fresh); if (m.walkin) walkIn(g, first, m.walkin); /* new men are seen coming: js/missions/arrive.js */
+@@ -223,11 +223,10 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+     if (V.free && !V.after) { V.after = 1; if (K.after) K.after(g); } // the battle is won: the war for his camps begins
+   };
+   out.ending = (g) => (free(g) || (g.over === 'defeat' && g.task.village && !(K.final || []).includes(g.task.end)) ? last(g) : /* lost only when the hall and the leader are both gone: these words, not those of the battle's own plan */ g.over === 'victory' && g.task.yield ? giveUp(g, own(g, K)) : under(g, () => m.ending(g)));
+-  out.count = (g) => { const V = g.task.village; if (V && V.free) return due(g); return V && V.t0 === null ? { text: K.comes || `${K.foe || 'The enemy'} comes`, left: Math.max(0, V.grace - g.time) } : null; }; // the clock at the top of the screen (js/ui.js)
++  out.count = (g) => { const V = g.task.village; return null; }; // no clock counts down to the battle (the owner, 29 December): the scouts bring word when somebody comes. The war for the camps has none either
+   out.tasks = (g) => {
+     const V = g.task.village; if (V && V.free) return goals(g); if (!V || V.t0 !== null) { const all = under(g, () => m.tasks(g)), way = wayOut(g, own(g, K)), hot = pressed(g); if (way) all.splice(Math.min(all.length, 8), 0, way); if (hot) all.push(hot); return all; }
+-    const left = V.grace - g.time;
+-    return ['Gather, build and train soldiers', { text: `${K.comes || `${K.foe || 'The enemy'} comes`} in ${clock(Math.max(0, left))}`, bad: left < 60, count: 1 }, K.needs ? { text: `Soldiers: ${soldiers(g, 0).length} of about ${need(g, K)[0]}, elephants: ${herd(g)} of about ${need(g, K)[1]}`, bad: false } : `Soldiers: ${soldiers(g, 0).length}`];
++    return ['Gather, build and train soldiers', ...(V.told > 1 ? [{ text: K.comes ? `${K.comes}: soon` : `${K.foe || 'The enemy'} is near`, bad: true }] : []), K.needs ? { text: `Soldiers: ${soldiers(g, 0).length} of about ${need(g, K)[0]}, elephants: ${herd(g)} of about ${need(g, K)[1]}`, bad: false } : `Soldiers: ${soldiers(g, 0).length}`];
+   };
+   if (m.night && K.dusk !== undefined) out.night = (g) => { const dark = under(g, () => m.night(g)); return waiting(g) ? Math.min(K.dusk, dark) : dark; }; // light enough to work by while the village is built
+   // The rain of a battle that has one: it does not fall on the building of the village from the first minute. It gathers some time before the battle, never at the same moment, or grows within a minute when the army is ready early.
+@@ -236,7 +235,7 @@ export function settle(out) { // the battle itself is changed, once: whoever hol
+     if (V.t0 === null || g.time < V.t0) return full * up(g.time - (V.grace - soon)); return full * Math.max(up(V.t0 - (V.grace - soon)), up(g.time - V.t0));
+   };
+   out.risks = (g) => (waiting(g) ? [] : free(g) ? dangers(g) : m.risks ? under(g, () => m.risks(g)) : []);
+-  out.acts = (g) => (waiting(g) ? [{ key: 'village', label: asked(g) ? `Begin now, ${clock(g.task.village.ask.left)} early?` : 'The army is ready' }, ...lifeActs(g)] : free(g) ? [] : m.acts ? under(g, () => m.acts(g)) : []);
++  out.acts = (g) => (waiting(g) ? [{ key: 'village', label: asked(g) ? 'Begin the battle now?' : 'The army is ready' }, ...lifeActs(g)] : free(g) ? [] : m.acts ? under(g, () => m.acts(g)) : []);
+   out.sure = (g, key) => { // asked by the button (js/ui.js) before it does anything: with more than a minute left it asks once, in its own place
+     if (key !== 'village' || !waiting(g)) return true; const V = g.task.village, left = V.grace - g.time, thin = short(g, K); if (asked(g) || (left <= 60 && !thin)) return true;
+     if (thin) say(g, `${K.needs.why} ${thin} Press again to begin all the same.`, true);
+diff --git a/js/tidings.js b/js/tidings.js
+index 8a81089b..c8f68603 100644
+--- a/js/tidings.js
++++ b/js/tidings.js
+@@ -167,7 +167,7 @@ export class Tidings {
+       if (all.length) {
+         for (const q of all) { const at = whereabouts(g, q.x, q.y); this.app.ui.keep(`${cap(some(1, q.name))} is destroyed${at ? ', ' + at : ''}`, 'bad', [q.x, q.y], true); }
+         const p = g.players[0], last = all[all.length - 1], at = all.length === 1 && whereabouts(g, last.x, last.y), room = !g.mission && p.popCap < p.pop;
+-        this.say(g, `${cap(row(sums(all.map((q) => q.name))))} ${all.length > 1 ? 'are' : 'is'} destroyed${at ? ', ' + at : ''}${room ? `. There is room for ${p.popCap} people only: build houses` : ''}`, 'bad', [last.x, last.y]);
++        this.say(g, `${cap(row(sums(all.map((q) => q.name))))} ${all.length > 1 ? 'are' : 'is'} destroyed${at ? ', ' + at : ''}${room ? `. ${p.popCap ? `There is room for ${p.popCap} people only` : "There is no room for new people"}: build houses` : ''}`, 'bad', [last.x, last.y]);
+       }
+     }
+     if (this.hall && t - this.hall.t > 1.5) {
+diff --git a/js/ui.js b/js/ui.js
+index 54e5ac61..2a1331fb 100644
+--- a/js/ui.js
++++ b/js/ui.js
+@@ -1,4 +1,5 @@
+ // The HTML interface around the map: resources, selection panel, command buttons, messages.
++import { slow, read } from './access.js';
+ import { kindOf, royalTent } from './sprites.js';
+ import { firstLine } from './missions/first_line.js';
+ import { roam, roams } from './scout.js';
+@@ -161,8 +162,10 @@ export class UI {
+ 
+   untoast(end) { for (const c of [...this.el.toasts.children]) if (c.textContent.endsWith(end)) c.remove(); }
+   toast(text, kind = '', stay = 3200, at = null, told = false) { // told: it stands in the News already, or shall not
++    stay = slow(stay);
+     const box = this.el.toasts; if (stay >= 5000) stay = Math.max(stay, 4000 + 350 * text.split(/\s+/).length); // long enough to be read slowly
+     const same = [...box.children].find((c) => c.textContent === text); if (same) { if (at && same.at) same.at = at; return; } // the same words about another place
++    read(text, kind === 'bad');
+     if (!told && (stay >= 5000 || at)) this.keep(text, kind, at);
+     // Two lines at once: a third waits until there is room, at most twelve seconds. An answer to a click comes at once, and an alarm takes the place of a plain line.
+     const most = innerHeight < 520 ? 1 : 2, now = performance.now(), wait = (this.later ||= []);
+diff --git a/tools/tests/access.cjs b/tools/tests/access.cjs
+new file mode 100644
+index 00000000..63751e25
+--- /dev/null
++++ b/tools/tests/access.cjs
+@@ -0,0 +1,15 @@
++// NODE_PATH=$(npm root -g) node tools/tests/access.cjs <address> [folder for pictures]: the page Accessibility: found from the first screen and from the menu, everything off at first, kept after a reload; captions, the light, the held time.
++const { chromium } = require('playwright'); let bad = 0; const ok = (w, y, m = '') => { console.log((y ? 'ok   ' : 'BAD  ') + w + ' ' + m); if (!y) bad++; };
++(async () => { const b = await chromium.launch({ args: ['--mute-audio'] }), p = await b.newPage({ viewport: { width: 1366, height: 768 } }), dir = process.argv[3], shot = (n) => (dir ? p.screenshot({ path: `${dir}/access_${n}.png` }) : 0); p.on('pageerror', (e) => ok('no error', false, e.message));
++  const go = async () => { await p.goto(process.argv[2]); await p.waitForFunction(() => globalThis.app && !document.getElementById('btn-start').disabled, null, { timeout: 60000 }); }; await go();
++  await p.evaluate(() => { document.getElementById('screen-menu').hidden = false; app.showSound(true); }); await p.click('#menu-sound [data-door]'); await p.waitForTimeout(200); await shot(1);
++  ok('everything is off at first', await p.$$eval('[data-access]', (l) => l.length > 8 && l.every((q) => q.getAttribute('aria-checked') === 'false')));
++  for (const k of ['captions', 'flash', 'longer', 'calm', 'hold', 'edge']) await p.click(`[data-access=${k}]`); await p.click('#btn-access-back'); ok('Back leads to the page Sound', await p.isVisible('#menu-sound') && !(await p.isVisible('#menu-access')));
++  await go(); await p.evaluate(() => { document.getElementById('btn-start').click(); }); await p.waitForFunction(() => app.game && document.getElementById('screen-wait').hidden && !app.greet, null, { timeout: 60000 }); await p.waitForTimeout(800);
++  await p.keyboard.press('p'); await p.waitForTimeout(200); await p.click('#btn-eyes + [data-door]'); await shot(2);
++  ok('kept after a reload', await p.$eval('[data-access=captions]', (q) => q.getAttribute('aria-checked') === 'true')); ok('less movement is asked for', await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches));
++  await p.click('#btn-access-back'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); ok('the game goes on', await p.evaluate(() => !app.paused));
++  const t0 = await p.evaluate(() => { const g = app.game, v = g.ents.find((e) => e.owner === 0 && e.type === 'villager'), R = app.renderer; app.audio.setMuted?.(true); app.audio.play('alarm', v.x + 40, v.y); app.cries.answer(g, [v], 'go'); g.events.push({ type: 'attacked', owner: 0, x: v.x + 40, y: v.y, building: 0 }); return g.time; });
++  await p.waitForTimeout(400); const lines = await p.$$eval('#captions p', (l) => l.map((q) => q.textContent)); ok('captions, also without sound', lines.some((l) => /Conch.*(right|below)/.test(l)) && lines.some((l) => /^Villager: /.test(l)), lines.join(' | ')); ok('the edge is lit', await p.isVisible('#struck'), await p.$eval('#struck', (q) => q.className)); await shot(3);
++  await p.keyboard.press('Backspace'); await p.waitForTimeout(150); const t1 = await p.evaluate(() => app.game.time); await p.waitForTimeout(700); ok('the time stands still, orders are taken', await p.evaluate((t) => { const v = app.game.ents.find((e) => e.owner === 0 && e.type === 'villager'); app.game.cmdMove([v], v.x + 3, v.y); return app.game.time === t && v.order.t === 'move'; }, t1)); await shot(4);
++  await p.keyboard.press('Backspace'); await p.waitForTimeout(500); ok('and goes on', await p.evaluate((t) => app.game.time > t, t1)); await b.close(); process.exitCode = bad ? 1 : 0; })().catch((e) => { console.log('BAD  ' + e.message.slice(0, 400)); process.exit(1); });
+diff --git a/tools/tests/foe_village.mjs b/tools/tests/foe_village.mjs
+new file mode 100644
+index 00000000..a9fc9951
+--- /dev/null
++++ b/tools/tests/foe_village.mjs
+@@ -0,0 +1,11 @@
++// node tools/tests/foe_village.mjs [battle ...]: the enemy's village lives like the player's: his people bring goods home, houses, fields and barracks rise beside his hall, and when his people and barracks are gone nothing more comes. Nothing counts down.
++import { Game } from '../../js/game.js'; import { summon } from '../../js/campaigns.js';
++let bad = 0; const ok = (w, y, m = '') => { console.log((y ? 'ok   ' : 'BAD  ') + w + ' ' + m); if (!y) bad++; };
++const list = process.argv.slice(2);
++for (const id of list.length ? list : ['hydaspes', 'khanwa', 'pratapgad']) {
++  await summon(id); const g = new Game({ seed: 3, mission: id, difficulty: 'standard' }), F = g.task.foe; if (!F) { ok(id, true, 'has no camp of its own'); continue; }
++  const have = (t) => g.ents.filter((e) => e.base === 1 && !e.dead && (t ? e.type === t : e.kind === 'building')).length, b0 = have(), v0 = have('villager'), seen = []; let clocked = false;
++  while (g.time < 1080 && !g.over) { g.tick(1 / 20); g.events.length = 0; if (g.mission.count && g.mission.count(g)) clocked = true; }
++  ok(id, have() > b0 + 5 && have('villager') > v0, `buildings ${b0} -> ${have()} (${(F.vill.what || []).join(' ')}), workers ${v0} -> ${have('villager')}, stores ${JSON.stringify(g.players[1].res, (k, v) => (typeof v === 'number' ? Math.round(v) : v))}`); ok(`${id}: no clock`, !clocked);
++}
++process.exitCode = bad ? 1 : 0;
+diff --git a/tools/tests/hall_corner.mjs b/tools/tests/hall_corner.mjs
+new file mode 100644
+index 00000000..ae6c849a
+--- /dev/null
++++ b/tools/tests/hall_corner.mjs
+@@ -0,0 +1,10 @@
++// node tools/tests/hall_corner.mjs: archers who have learnt to shoot farther cannot burn down a Royal Hall from a place where nobody can answer them. Six at the corner, six at the side; with and without the lessons.
++const { Game } = await import('../../js/game.js'); let bad = 0; const ok = (w, y, m = '') => { if (!y) bad++; console.log(y ? 'ok  ' : 'BAD ', w, m); };
++for (const learnt of [[], ['reach1'], ['reach1', 'reach2']]) for (const [name, a] of [['corner', Math.PI / 4], ['side', 0]]) {
++  const g = new Game({ seed: 5 }); g.eye = [50, 50, 1]; /* the view of a saved game: no name of a function */ const t = g.ents.find((e) => e.type === 'town' && e.owner === 0); g.players[1].known = learnt; if (learnt.length > 1) g.players[0].age = g.players[1].age = 3;
++  for (const e of g.ents) if (e.kind === 'unit' && !e.dead) { e.dead = true; } for (const e of [...g.ents]) if (e.kind === 'node' && Math.hypot(e.x - t.x, e.y - t.y) < 18) g.kill(e);
++  const men = [0, 1, 2, 3, 4, 5].map((k) => { const s = g.map.nearestPassable(Math.floor(t.x + Math.cos(a) * 14 + (k % 3)), Math.floor(t.y + Math.sin(a) * 14 + (k >> 1)), 6); const u = g.addUnit('archer', 1, s[0] + 0.5, s[1] + 0.5); u.order = { t: 'attack', id: t.id }; return u; });
++  let n = 0; for (; n < 90 * 20 && men.some((u) => !u.dead) && !t.dead; n++) { g.tick(0.05); g.events.length = 0; }
++  const down = men.filter((u) => u.dead).length; ok(`${learnt.join('+') || 'no lesson'}, ${name}: the hall answers`, down > 1, `${down} of 6 fallen after ${Math.round(n / 20)} s, hall ${Math.round(t.hp)}/${t.maxHp}`);
++}
++console.log(bad ? `${bad} faults` : 'all well'); process.exit(bad ? 1 : 0);
+diff --git a/tools/tests/village_points.mjs b/tools/tests/village_points.mjs
+index 2e7350a2..8358ef5f 100644
+--- a/tools/tests/village_points.mjs
++++ b/tools/tests/village_points.mjs
+@@ -9,7 +9,7 @@ const lines = (g) => g.mission.tasks(g).map((t) => t.text || t).join(' | '), gon
+ 
+ { // V6: the button asks once while more than a minute is left, and a direct call (a test, a later version) still begins at once
+   const g = await open('khatoli'); run(g, 5); const label = () => g.mission.acts(g)[0].label;
+-  ok('V6 the first press only asks', !g.mission.sure(g, 'village') && g.task.village.t0 === null && /^Begin now,/.test(label()), label()); ok('V6 the second press is an answer', g.mission.sure(g, 'village')); run(g, 13); ok('V6 after a while the button is as before', label() === 'The army is ready' && !g.mission.sure(g, 'village'));
++  ok('V6 the first press only asks', !g.mission.sure(g, 'village') && g.task.village.t0 === null && /^Begin the battle now/.test(label()), label()); ok('V6 the second press is an answer', g.mission.sure(g, 'village')); run(g, 13); ok('V6 after a while the button is as before', label() === 'The army is ready' && !g.mission.sure(g, 'village'));
+   g.task.village.grace = g.time + 30; g.task.village.ask = null; ok('V6 in the last minute nothing is asked', g.mission.sure(g, 'village'));
+ }
+ { // V12: orders given early, none for minutes afterwards; and nobody is trained into an order

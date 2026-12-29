@@ -1,5 +1,7 @@
 # Age of India: handoff
 
+**Newest state and next steps: `CONTINUE-HERE.md`. Read that first.**
+
 Everything needed to continue this game with another tool, another AI assistant or a person. Written 24 December 2026.
 Give the new assistant this file first, then the repository.
 
