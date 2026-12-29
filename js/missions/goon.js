@@ -22,6 +22,7 @@ const STEEP = new Set(['pataliputra', 'uncle', 'puri', 'kondavidu', 'lasthunt', 
 const STRONG = [1, 1.35, 1.7], WALLS = [1.5, 2, 2.6]; // guard and strength of the main house: near camp, far camp, main camp
 const LONG = 2880, ARMIES = 5, BREAK = 240; // when all camps have fallen before minute 48, the next army of his comes after four minutes of quiet and pitches two more; five armies at the most, each a third stronger than the first
 const LATE = 2520; // whoever breaks the last camp between minute 42 and minute 48 has only a rearguard left to beat: one camp, no stronger than the very first, and then the round is won. A whole new army at that hour made a round of 70 to 80 minutes
+const FIELD = 99, GONE = 600; // the number of an army without a camp; after so many seconds whoever is left of it has gone home
 const NAMES = ['the near camp', 'the far camp', 'the third camp'], GIFT = { food: 500, wood: 500, stone: 150, iron: 250 };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), plan = (g) => ({ ...(PLAN[g.difficulty] || PLAN.standard), ...(g.difficulty === 'hard' && g.mission && STEEP.has(g.mission.id) ? GENTLER : {}), ...((((g.mission || {}).village || {})[g.difficulty] || {}).war) }), big = (s) => s[0].toUpperCase() + s.slice(1);
 const ping = (g, at) => g.events.push({ type: 'land', x: at.x, y: at.y });
@@ -145,7 +146,7 @@ export function war(g, V) {
     const at = people(g)[0] || lords(g).map((l) => here(g, l)).find(Boolean); if (at) { S.folk = g.time; put(g, 'villager', 0, at.x, at.y + 2, 4, 4); for (const r in NEW_HALL) p.res[r] = Math.max(p.res[r], NEW_HALL[r]); say(g, 'Four villagers of the country come to help, with wood and stone on their backs. They can build a new Royal Hall!', false, at); } }
   if (h && p.res.iron < 60 && g.time - (S.gold ?? S.t) > 200) { S.gold = g.time; // no gold near the village any more: without it no army could ever stand again
     if (!g.ents.some((e) => e.kind === 'node' && e.res === 'iron' && !e.dead && far(e, h) < 32)) { p.res.iron += 260; say(g, 'Merchants of the country bring 260 gold for the defence of the village.', false, h); } }
-  for (const C of S.camps) if (!C.fell) { if (C.base > 1 ? !keepPost(g, C) : !stands(g, C)) fall(g, S, C); }
+  for (const C of S.camps) if (!C.fell) { if (C.base === FIELD ? g.time > C.t + GONE || !fighters(g).some((u) => u.sent) : C.base > 1 ? !keepPost(g, C) : !stands(g, C)) fall(g, S, C); }
   if (S.second && g.time > S.second) second(g, S, h || to0(g));
   relief(g, S); rout(g, S);
   if (S.fell && g.time > S.t + (g.difficulty === 'hard' ? 4600 : 4000) && g.time > (S.gave || 0) + 240 && strong(g) >= 8) { // after a long war, and only when at least one camp was broken by force: a camp with hardly a man left is given up
@@ -165,6 +166,7 @@ export function war(g, V) {
   const to = h || to0(g); if (!to) return;
   const late = Math.floor(g.time) % 5 === 0 ? fighters(g).filter((u) => u.sent && !u.order) : []; if (late.length) g.cmdMove(late, to.x, to.y, true);
   if (g.time < S.next) return;
+  if (left.length && left.every((c) => c.base === FIELD)) { S.next = g.time + 20; return; } // all of them are on their way already
   S.next = g.time + P.gap * (2 - worn(g)); S.wave++; let n = Math.max(3, Math.round(worn(g) * Math.min(P.most, P.men + P.part * strong(g) + P.more * Math.min(12, S.wave - 1)))); if ((g.task.hauled || []).length) n = Math.ceil(n * 0.75); // without their king they come with fewer
   const calm = weakens(g) ? left.filter((c) => !held(g, notes(g, c))) : left, C = calm.length ? calm[S.wave % calm.length] : left.length ? { at: back(g, left[0]), name: 'the country behind the camp' } : undefined, rest = fighters(g).filter((u) => !u.sent); if (C) rest.sort((a, b) => far(a, C.at) - far(b, C.at)); const men = rest.slice(0, n);
   if (C) for (let k = men.length; k < n; k++) { const type = S.wave > 2 && S.riders.length && k % 5 === 4 ? S.riders[k % S.riders.length] : S.men[k % S.men.length]; men.push(...put(g, type, 1, C.at.x + (k % 6) - 3, C.at.y + 2 + Math.floor(k / 6))); }
@@ -190,7 +192,9 @@ const to0 = (g) => g.active.find((e) => e.kind === 'building' && e.owner === 0 &
 const NTH = ['', '', 'second', 'third', 'fourth', 'fifth'];
 function second(g, S, h) {
   S.second = 0; S.army++; const nth = S.late ? 'last' : NTH[S.army]; const more = []; for (let k = 0; h && k < (S.late ? 1 : 2); k++) { const base = 2 + S.all + k, C = outpost(g, g.mission.village || {}, base, h, [...S.camps.filter((c) => !c.fell), ...more].map((c) => c.at), S.men, S.late ? size(g, STRONG[0]) : size(g, STRONG[1 + k] * (1 + 0.33 * (S.army - 1))), S.late ? WALLS[0] : WALLS[1 + k] * (1 + 0.15 * (S.army - 1))); if (C) { C.name = S.late ? 'the last camp' : `the ${k ? 'main' : 'first'} camp of the ${nth} army`; more.push(C); } }
-  S.camps.push(...more); S.all += more.length; if (!more.length) { S.next = g.time; S.wave += 6; S.all++; S.camps.push({ base: 99, fell: 1, at: to0(g), name: 'the army' }); S.fell++; say(g, `The ${nth} army of the enemy is here, and marches on the village!`, true); return; }
+  S.camps.push(...more); S.all += more.length; if (!more.length) { // no room for a camp in this country (Umrani): then the army marches on the village in the open field, and is beaten when its last man is (FIELD)
+    const old = S.camps.filter((c) => c.hall).sort((a, b) => far(b.at, h || to0(g)) - far(a.at, h || to0(g)))[0], at = old && old.at, to = h || to0(g); if (!at || !to) return; const n = Math.min(plan(g).most * 1.5, 2 * size(g, S.late ? 1 : STRONG[1] * (1 + 0.33 * (S.army - 1)))), men = []; for (let k = 0; k < n; k++) men.push(...put(g, S.riders.length && k % 5 === 4 ? S.riders[k % S.riders.length] : S.men[k % S.men.length], 1, at.x + (k % 6) - 3, at.y + 2 + Math.floor(k / 6)));
+    for (const u of men) u.sent = 1; g.cmdMove(men, to.x, to.y, true); S.all++; S.camps.push({ base: FIELD, at, name: `the ${nth} army`, t: g.time }); S.next = g.time + plan(g).gap; say(g, `The ${nth} army of the enemy is here, and marches on the village!`, true, men[0]); if (men[0]) ping(g, men[0]); return; }
   S.next = g.time + plan(g).gap; say(g, `The ${nth} army of the enemy is here. It has pitched ${more.length > 1 ? 'two camps' : 'a camp'}.`, true, more[0].at); for (const C of more) { show(g, C.at); ping(g, C.at); }
 }
 // The main house is down: the camp is taken. Its people run to the next one, and nobody has to be searched for.

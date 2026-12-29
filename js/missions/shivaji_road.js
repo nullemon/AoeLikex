@@ -33,7 +33,7 @@ export const dindori = {
   hint: 'Keep your riders close to the pack train and leave the enemy’s gun camp alone.',
   truth: '<b>What happened near Dindori:</b> the Marathas got home. Their rear guard, under Prataprao Gujar and others, turned on the pursuers. Ikhlas Khan charged before his men were ready and was wounded. Muskets and guns saved the emperor’s men. At noon Daud Khan had fewer than 2,000 with him, against perhaps five times as many. So wrote Bhimsen, who was there. Next day Daud Khan led what was left to Nasik. Later Maratha books speak of 3,000 enemy dead, which nobody has proved. The treasure had been taken from traders and townspeople. The slow train with its thirty loads is our own picture.',
 
-  village: { guard: 0.6, keep: ['packload'], most: 100, foe: 'Daud Khan', raises: { town: ['villager'], barracks: ['mavala'], range: ['archer'], stable: ['marathahorse'] } },
+  village: { standard: { war: { tire: 1100 } }, guard: 0.6, keep: ['packload'], most: 100, foe: 'Daud Khan', raises: { town: ['villager'], barracks: ['mavala'], range: ['archer'], stable: ['marathahorse'] } },
 
   setup(g) {
     begin(g, { s: [LONG * 3 + 1, LONG * 2 + 0.5, LONG], moves: [0, 0, 0], n: 0, next: 0, safe: 0, lost: 0, said: 0 }); know(g, (x, y) => plain.open(x, y) / 2);
