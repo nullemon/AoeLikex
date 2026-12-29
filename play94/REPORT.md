@@ -8,7 +8,7 @@ Decisions only from what the picture and the messages show.
 **One thing that is not like a person:** while I look at a picture and think, the page's clock is held. So I had more
 time to think than a newcomer has, but not more orders. The times below are the game's own clock.
 
-State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, Khatoli **done**, four open · 4 two hours open · 5 pages **done**
+State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, Khatoli **done**, Purandar **done**, Ahmadnagar open; Umberkhind and Raichur are locked for a newcomer, see the end of match 6 · 4 two hours open · 5 pages **done**
 
 ## The most important faults so far
 
@@ -196,6 +196,41 @@ Pictures `mb_1_start` to `mb_9_enemy`.
   all matches so far (`kha_arm.jpg`). "He will not be harmed" about the prince. "Fresh men of Mewar have come up". The defeat page
   with its "Next time". The last page says honestly where the old books disagree. The strength of both armies as small figures on the statistics page.
   The two camps of the second army fell in three and a half minutes to one army of 58: a good end.
+
+## Match 6: Purandar, Shivaji Maharaj, Medium. WON at the first try, at 58:42
+
+508 orders. Pictures `pur_*`. The best battle so far: it has an idea of its own (the stones), and it is explained so well that a newcomer can use it at once.
+
+- 0:00 to 20:11 building up: 46 soldiers, four archer towers. I did not begin early.
+- **First attack:** on the path at about 21:00; in the pictures I counted eight or nine men in front, and "a second line follows them" at 21:44. Beaten by the towers and the Mavale
+  at about 23:10 without a single stone. Second attack: 31 men on the first bend at 24:16, all gone with one heap of stones (`pur_stones.jpg` is right after it).
+  Third attack at about 26:30: 19 in the ring of the second bend, one man of mine lost by 26:47. The three tents burned at 28:47.
+- Camps: near 29:50, main about 31:15, far about 32:45; second army 40:50 and 43:43; third army 50:30 and 58:42.
+  135 of my 178 soldiers fell, 298 of theirs. Shivaji Maharaj came through unhurt.
+- **Faults:**
+  1. **An archer tower hides a heap of stones and takes every click on it** (`pur_hidden.jpg`). I had built one in front of the heap above the second bend. The text
+     said "Nobody is beside the heap above the second bend: send a man there"; twice my right click sent the man into the tower instead. Only
+     at the third try, with a click to the right of the tower, did he stand beside it. Building should be forbidden close to a heap, or the line of text should be a button that sends the nearest man.
+  2. **The man beside the second heap was gone when the battle began,** and I do not know why; I had not knowingly sent him away. (Perhaps he stood in the way of my tower.)
+  3. **The stones cannot be seen rolling.** I pressed with 31 men in the ring; in the picture taken about a second later they were gone and the bend was empty:
+     no stone, no dust, no fallen. It is the great moment of the battle and should be shown. (At slow hands and with few pictures I may have missed a short one.)
+  4. **A third army after "5 of 5".** At 43:43 "Break the main house of every camp: 5 of 5", and then "the third army of the enemy on its way". Khatoli
+     had two. The counter should say from the beginning how many armies come, otherwise the end feels taken away. The last 15 minutes brought nothing new.
+  5. **"0 men" in a camp that kills an army.** At the last camp the text said "main house 84%, 0 men", and my 24 soldiers melted to none between 52:39 and
+     54:45. The arrows of the tent and of the tower beside it did it, as far as I could see. Say "0 men, but the archers in the tower shoot", or let soldiers take the tower first.
+  6. **Soldiers behind the great tent cannot be seen** unless they are chosen; I thought most of my army was missing (52:39).
+  7. **Placing swallows clicks, again** (fault 2 above): 33:21 to 34:12 twelve presses for soldiers went into a barracks that could not stand there, 50 seconds before the
+     second army. With the ground refused, a click on a building should choose the building.
+  8. **One building, three names:** the button says "Bazaar", the building site "Market", the finished house "Royal Bazaar". The text while placing says "Market (Royal Bazaar)".
+  9. **Wrong words:** "Your army before Bijapur is beaten, 6 of 25 are left" (54:10). My army stood before a camp of Bijapur, not before the city.
+  10. My village outside the walls (three fields, mill, bazaar, two houses) was burned at 22:11 to 22:24, 14 villagers were lost, while the texts spoke only of the bends.
+      My own newcomer's mistake, but there is hardly room for a field inside the walls, and nobody says that the ground outside is not safe.
+- **What was good:** the golden rings that turn red, "Stones on the first bend: 31 there" on the button, "Put one man beside each heap of stones". "Take in 3 volunteers for 100 food". "A hunter knows a
+  grove full of fruit. He shows the place". "Horsemen! On the flat ground they are the masters. Back up the path!" The fort itself is beautiful. The last page
+  says which parts are ours ("the stones, the three attacks and the burning camp are ours").
+
+**Umberkhind and Raichur are locked.** In the list of battles they open only after the ones before them are won ("Win a battle to open the next"). While I looked for a proper way to open them I read
+lines in `docs/campaigns.md` that explain the rules of Raichur; so I am no longer a true newcomer there, and any report of mine on Raichur must be read with that in mind.
 
 ## Point 5: the pages in three sizes
 
