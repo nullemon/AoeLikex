@@ -49,5 +49,5 @@ export function titleScene(app) {
     if (wide) R.cam.x -= 310 / R.cam.zoom; // the sheet stands on the left, the village on the right
     R.draw(g, view, 1, dt);
   };
-  requestAnimationFrame(draw);
+  Promise.resolve(app.sprites.prepare(g)).catch(() => {}).then(() => requestAnimationFrame(draw)); // the people of the village first, as before a match: nobody is missing in the first pictures
 }
