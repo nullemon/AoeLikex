@@ -90,3 +90,9 @@ The note "version marks are old" of `build.mjs`: with the files exactly as they 
 Built by "Teaser shots recording". 1095 MB: game 770. It calls itself 0.103.0 (set only in my copy). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens; the owner's folder is unchanged. The new faces are in the rows at the lower left; not every face was looked at.
 Pictures a second, one run each, nothing else running: new match 147; the 45-minute town in the rain 70 standing (slowest 1 % 33 ms, longest 49), 94 moving (29 ms, longest 63).
 Not tested: as for Version 95.
+
+## Version 104 (c1a9365), 30 December, about 01:25
+
+Built by "Teaser shots recording". 1059 MB: game 734 (the old credits film is gone). It calls itself 0.104.0 (set only in my copy; `package.json` on the branch still says 0.97.0). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens, now without the line "Their next attack in"; the owner's folder is unchanged. "Kang Way Games" stands on the start screen, the credits button is gone.
+Pictures a second, one run each, nothing else running: new match 149; the 45-minute town in the rain 82 standing (slowest 1 % 26 ms, longest 68), 118 moving (23 ms, longest 47).
+Not tested: the enemy's village, Accessibility, the key `,`; and as for Version 95.
