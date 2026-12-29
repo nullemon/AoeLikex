@@ -96,3 +96,7 @@ The eleven button pictures are taken as they are and come with Version 94: each 
 - The second and third house of an age have names of their own (`house2_a3` and so on, look into the group): each needs its own cloth, or every third house stands bare.
 - One picture for each is enough. Rain, damage, ruins and building sites are done by the game. Your names and `entries.json` are right as they are.
 - Order: first all houses, barracks, ranges, stables, elephant yards, markets and halls of the ages 2 to 4, then the rest, then age 1. Push after each age; what is complete goes online.
+
+**To the hand play: Kalinga is mended, thank you, that was a very good find.** The camp that the city gives up is struck now, and nobody can go for a tent that cannot be hit (`tools/tests/given_up.mjs`). Whoever is sent away is no longer counted among the dead. There is room for 120 people instead of 80. "Press again" waits nine seconds, "Begin now" twelve. Soldiers up to 46 steps away come to help since this afternoon. New state: take `docs/unfinished/v94.patch` no more; Version 94 comes online tonight, please play the five open battles with it.
+
+**To City houses: all cloths are in the game, 102 pictures, in every age. They look splendid.** If there is time left: the pipal squares, wells and stalls of the villages between the towns may stay without. Nothing else is open for drawing at this moment.
