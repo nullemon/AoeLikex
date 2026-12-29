@@ -168,3 +168,6 @@ Four small changes, seen in the running game:
 Then go on with all other kinds that can be trained or appear in a campaign, in the same way as the twenty. Push in batches.
 
 **15:35 UTC, to "City market":** all 101 faces are in the game (Version 103 on the way), for the enemy's side too. Splendid, and fast. The men and the riders are finished. Only the two points above are left: elephants (also `hastivarman`, `ledelephant`, `valleyking`, `vishnugopa`: there the king stays, but the elephant's head must be whole and clear) and the machines, carts and chests alone (`cannon`, `siegegun`, `ram`, `rathamusala`, `mahashila`, `stonethrower`, `thrower`, `chariot`, `caravan`, `supplycart`, `jinjicart`, `tradecart`, `litter`, `kashidlitter`, `maharajlitter`, `paychest`, `packload`).
+
+**16:05 UTC, to all:** the owner says "faces are good". The faces are locked. The elephants, machines, carts and loads alone are in the game too; only `hastivarman`, `valleyking` and `vishnugopa` keep their first picture, because the king must be whole. Thank you: "City houses" and "City market" have no job at the moment and may rest.
+**"Teaser shots recording":** Version 103 comes today; build the Windows program again when it is online.

@@ -267,6 +267,12 @@ def rider(name, kind, pic, anchor, at, size, az, el, roll=0., **k): p, b, m = so
 def do_horseman(): p, b, m = rider('horseman', 'horseman', dict(x=.14, eye=.09, big=.78), (.80, 0, 1.30), (-.22, -.03, .5), .86, -38, 5); spear(p, .425, z=-.3, size=.9, top=.45); return p
 def do_scout(): return rider('scout', 'horseman', dict(x=.14, eye=.09, big=.78), (.80, 0, 1.30), (-.22, -.03, .5), .86, -38, 5, coat='#c8994f', bare=True)[0]
 def do_chariot(): p, b, m = rider('chariot', 'chariot', dict(x=.20, eye=.17, big=.66), (.9, 0, 1.0), (-.25, -.06, .5), .46, -52, 8); return p
+def no_javelins(J, objs):
+    import bmesh
+    for o in objs:
+        if o.type != 'MESH' or o.hide_render: continue
+        z = [(o.matrix_world @ v.co).z for v in o.data.vertices]
+        if z and max(z) > 1.95: bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (o.matrix_world @ v.co).z > 1.72 and (o.matrix_world @ v.co).x < .3], context='VERTS'); bm.to_mesh(o.data); bm.free()
 def do_elephant(): p, b, m = rider('elephant', 'elephant', dict(x=.17, eye=.22, big=.58), (.95, 0, 1.15), (-.12, -.12, .5), .50, -42, 6); spear(p, .43, z=-.3, size=.85, top=.46); return p
 def do_warelephant(): p, b, m = rider('warelephant', 'warelephant', dict(x=.12, eye=.17, big=.58), (.95, 0, 1.15), (-.14, -.14, .5), .50, -42, 6); bow(p, .33, .18, z=-.2, h=.27, bend=-.11); return p
 def do_cannon(): return rider('cannon', 'cannon', dict(x=.17, eye=.14, big=.72), (.3, 0, .45), (-.10, -.20, .6), .62, -35, 14)[0]
@@ -327,10 +333,11 @@ def chest(p, x=-.21, y=-.16, z=.14):
     for i in range(70): a, b = g.uniform(-.165, .165), g.uniform(-.09, .10); q = joint(k, (a, .035 + .055 * (1 - (a / .17) ** 2) * (1 - (b / .12) ** 2), b)); q.rotation_euler = (g.uniform(-.7, .9), 0, g.uniform(-.6, .6)); rod((0, -.004, 0), (0, .004, 0), .026, mat('#f2bd3c', .28, .55), q, seg=20)
 def shield(p, x, y, z, r_=.17, c='#8e1f16'):
     k = F_(p, x, y, z); n = 40; prof = [(0, .30), (.35, .27), (.75, .15), (1., 0), (1.0, -.04), (0, -.02)]; mesh([(a * r_ * math.cos(2 * math.pi * i / n), a * r_ * math.sin(2 * math.pi * i / n), b * r_) for a, b in prof for i in range(n)], [(a * n + i, a * n + (i + 1) % n, a * n + n + (i + 1) % n, a * n + n + i) for a in range(5) for i in range(n)], mat(c, .5), k); tube([(r_ * math.cos(t), r_ * math.sin(t), 0) for t in np.linspace(0, 6.28, 48)], .012, brass(), k, closed=True); [ball(.020, brass(), k, (.45 * r_ * a, .45 * r_ * b, .25 * r_)) for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1))]; ball(.030, brass(), k, (0, 0, .30 * r_))
-def palanquin(p, x=-.20, y=-.19, z=.10, c='#b3202a'):
+LONG = .60
+def palanquin(p, x=-.20, y=-.19, z=.10, c='#b3202a', roof='#e2c98e'):
     k = F_(p, x, y, z); k.rotation_euler = (R(10), R(24), 0); w = wood_('#8a5228'); box(.44, .035, .26, (0, -.20, 0), w, k); [rod((a, -.21, b), (a, .10, b), .012, brass(), k) for a in (-.205, .205) for b in (-.115, .115)]
     n = 36; [mesh([(-.205 + .41 * i / n, h, b + .012 * math.sin(i * 1.75)) for h in (-.185, .10) for i in range(n + 1)], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], mat(c, .85), k) for b in (.115, -.115)]; mesh([(.205 + .010 * math.sin(i * 1.75), h, -.115 + .23 * i / 20) for h in (-.185, .10) for i in range(21)], [(i, i + 1, 22 + i, 21 + i) for i in range(20)], mat(c, .85), k); [box(.43, .030, .012, (0, h, .128), mat(GOLD, .5, .4), k) for h in (-.175, .090)]
-    m = 14; mesh([(a, .10 + .085 * math.sin(math.pi * i / m), -.145 * math.cos(math.pi * i / m)) for a in (-.24, .24) for i in range(m + 1)], [(i, i + 1, m + 2 + i, m + 1 + i) for i in range(m)] + [tuple(range(m + 1)), tuple(range(m + 1, 2 * m + 2))], mat('#e2c98e', .85, noise=.2), k); tube([(-.60, .215, 0), (-.25, .245, 0), (0, .255, 0), (.25, .245, 0), (.42, .215, 0)], .020, w, k, seg=14); [rod((a, .17, 0), (a, .26, 0), .012, brass(), k) for a in (-.18, .18)]
+    m = 14; mesh([(a, .10 + .085 * math.sin(math.pi * i / m), -.145 * math.cos(math.pi * i / m)) for a in (-.24, .24) for i in range(m + 1)], [(i, i + 1, m + 2 + i, m + 1 + i) for i in range(m)] + [tuple(range(m + 1)), tuple(range(m + 1, 2 * m + 2))], mat(roof, .85, noise=.2), k); tube([(-LONG, .215, 0), (-.25, .245, 0), (0, .255, 0), (.25, .245, 0), (min(LONG, .42), .215, 0)], .020, w, k, seg=14); [rod((a, .17, 0), (a, .26, 0), .012, brass(), k) for a in (-.18, .18)]
 
 
 def woman_face(f):
@@ -404,7 +411,7 @@ RIDE = {      # name: (the man, the horse of the game, its coat, weapon, plain h
 LEAD = {      # upon elephants
     'valleyking': (T(5, 'hair', 'proud', 'full', SK[5], red='#5f7a34', robe='#4f6a2c', shawl=True, grey='grey', age=56, parts=[feather, bare_chest, does(rings, 1.8, .32)]), 'elephant', 'bow'),
     'hastivarman': (T(1, 'turban', 'broad', 'full', red='#e8821e', robe='#8e1f16', shawl=True, parts=[tq] + lg, **SC), 'elephant', 'spear'),
-    'vishnugopa': (T(3, 'turban', 'young', 'none', '#3f6fae', body='dots', two='#f0d080', red='#e0a82c', robe='#b3202a', shawl=True, tache=.6, age=24, parts=[tq] + lg), 'warelephant', 'bow'),
+    'vishnugopa': (T(3, 'turban', 'young', 'none', '#3f6fae', body='dots', two='#f0d080', red='#e0a82c', robe='#b3202a', shawl=True, tache=.6, age=24, parts=[tq] + lg), 'elephant', 'bow'),
 }
 CARTS = dict(tradecart=T(2, 'turban', 'soft', 'full', '#e9dcbc', red='#3f86a8', robe='#2f6f8f', shawl=True), supplycart=T(1, 'turban', 'hard', 'none', '#cfc09a', red='#8a3a4a', robe='#5a2a38', tache=.9), jinjicart=T(3, 'turban', 'soft', 'none', '#e2d2a4', red='#f0e6d0', robe='#4f7a3a', shawl=True, tache=.7))
 SAME = dict(thrower='stonethrower', ownmavala='mavala', ownmaratha='marathahorse', ownafghan='lodihorse', ownmalwa='malwahorse', owngujarat='gujarathorse', ownmewati='mewatihorse', owncamelgun='camelgun', ledelephant='elephant')
@@ -436,7 +443,7 @@ def other(n):
         return p
     if n in RIDE:
         w, kind, coat, arm, bare = RIDE[n]; h = hat(w); p = Picture(x=.14, eye=.09 - h * .8, big=.78 - h * .8); b, m = face(w); J, o = game(kind, coat=coat, bare=bool(bare)); p.set(o, (.80, 0, 1.30), (-.22, -.03, .5), .86, -38, 5); held(p, arm, .425, -.3, .44); return p
-    if n in LEAD: w, kind, arm = LEAD[n]; p = Picture(x=.12, eye=.17, big=.58); b, m = face(w); J, o = game(kind); p.set(o, (.95, 0, 1.15), (-.14, -.14, .5), .50, -42, 6); held(p, arm, .41, -.2, .45); return p
+    if n in LEAD: w, kind, arm = LEAD[n]; p = Picture(x=.29, eye=.27, big=.46); b, m = face(w); J, o = game(kind); no_javelins(J, o); top = p.set(o, (.95, 0, 1.15), (0, 0, 1.6), .5, -24, 5); T = np.array(top.matrix_world.inverted() @ p.frame().matrix_world); fit(p, [top, *top.children_recursive], lambda q: (lambda a: (a[:, 0] > .50) & (a[:, 2] > .72))(np.c_[q, np.ones(len(q))] @ T.T), (-.47, .20, -.47, .30), 1.6); held(p, arm, .41, -.2, .45); return p
     if n in CARTS: p = Picture(x=.18, eye=.12, big=.74); b, m = face(CARTS[n]); J, o = game('caravan'); p.set(o, (-.5, 0, .85), (-.17, -.06, .6), .50, -32, 12); [sack(F_(p, x, y, .9), (0, 0, 0), rot=q, r_=.075) for x, y, q in {'supplycart': ((-.36, -.36, 5), (-.13, -.38, 8), (-.25, -.27, 3)), 'jinjicart': ((-.33, -.36, 84),)}.get(n, ())]; return p
     if n == 'camelgun': p = Picture(x=.15, eye=.13, big=.72); b, m = face(T(2, 'turban', 'lean', 'full', '#2f62a8', red='#f0e6d0', robe='#e0a540', shawl=True)); J, o = game('camelgun'); p.set(o, (1.15, 0, 1.95), (-.08, .13, .5), .66, -38, 6); return p
     if n in ('litter', 'maharajlitter', 'kashidlitter'): p = Picture(x=.21, eye=.10, big=.80); b, m = face('shivaji' if n == 'maharajlitter' else T(1, 'turban', 'lean', 'none', '#efe6d0', tache=.9) if n == 'litter' else T(4, 'turban', 'lean', 'short', '#f0eadc', red='#e8821e', robe='#8e1f16', shawl=True, hat_=hg('maratha'), parts=[tq])); palanquin(p); return p
@@ -449,6 +456,118 @@ def other(n):
     if n == 'villagerw':
         w = dict(hat='hair', face='young', beard_='none', skin=SK[0], age=26, cloth='#e9dcbc', robe='#b3202a', beard=0., tache=0., brow=.62, wide=.90, jaw=.62, chin=.74, cheek=.95, nose=.81, hook=.08, nosew=.81, lip=1.25, lips='#b0343a', lipred=1., woman=1., lean=.03, full=0., parts=[woman_face, B.tikka, does(rings, 1.6, .28)]); p = Picture(x=.08); b, m = face(w); sickle(p, -.335); grip(p, -.335, -.185, .14, m, sleeve='#e0932c', size=.78); return p
     raise SystemExit('no such kind: ' + n)
+
+
+# ------------------------------------------------------------------ animals and machines alone, as large as the square allows
+def fit(p, objs, part=None, box=(-.445, .445, -.445, .445), deep=0.):
+    """Moves and scales objs so that they fill box; part(points of the world before) -> which points count, the rest may go over the edge."""
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); I = np.array(p.frame().matrix_world.inverted()); L = []
+    for o in objs:
+        if o.type != 'MESH' or o.hide_render: continue
+        e = o.evaluated_get(dg); me = e.to_mesh(); a = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', a); a = np.c_[a.reshape(-1, 3), np.ones(len(a) // 3)] @ np.array(o.matrix_world).T; e.to_mesh_clear(); L.append(a @ I.T)
+    q = np.vstack(L)[:, :3]; q = q[part(q)] if part else q; lo, hi = q.min(0), q.max(0); k = min((box[1] - box[0]) / (hi[0] - lo[0]), (box[3] - box[2]) / (hi[1] - lo[1])); c = (lo + hi) / 2; f = p.frame(); W = f.matrix_world
+    M = W @ Matrix.Translation(((box[0] + box[1]) / 2, (box[2] + box[3]) / 2, deep)) @ Matrix.Scale(k, 4) @ Matrix.Translation(-Vector(c)) @ W.inverted()
+    for o in [o for o in objs if o.parent is None or o.parent not in objs]: o.matrix_world = M @ o.matrix_world
+    bpy.context.view_layer.update(); return k
+
+
+def alone(kind, az, el, part=None, box=(-.445, .445, -.445, .445), change=None, **k):
+    """part: ((x0, x1), (y0, y1), (z0, z1)) in the measure of the model: this piece fills the picture."""
+    p = Picture(); J, o = game(kind, **k); b = set(bpy.data.objects)
+    if change: change(J, o)
+    o = o + new(b); top = p.set(o, (0, 0, 0), (0, 0, 0), .1, az, el); T = np.array((top.matrix_world.inverted() @ p.frame().matrix_world))
+    test = None if part is None else lambda q: np.all([(a >= u) & (a <= v) for a, (u, v) in zip((np.c_[q, np.ones(len(q))] @ T.T)[:, :3].T, part)], axis=0)
+    fit(p, [top, *top.children_recursive], test, box); return p
+
+
+def plates(W, H):
+    """Rows of steel plates with gold rims, for the elephant of war."""
+    import elephant as E; a = E.Art(W, H, '#39424e'); n = max(2, round(W / .115)); w = W / n; h = .085; m = int(H / h) + 2
+    for j in reversed(range(m)):
+        for i in range(-1, n + 1): x, y = (i + .5 * (j % 2)) * w, j * h; a.poly([(x + .006, y + h * 1.2), (x + .006, y + .022), (x + w / 2, y + .002), (x + w - .006, y + .022), (x + w - .006, y + h * 1.2)], '#2a313b'); a.poly([(x + .012, y + h * 1.2), (x + .012, y + .028), (x + w / 2, y + .010), (x + w - .012, y + .028), (x + w - .012, y + h * 1.2)], '#a9b7c6'); a.disc(x + w / 2, y + .034, .010, '#e2aa3a')
+    for q in ((0, 0, W, .030), (0, H - .030, W, H), (0, 0, .022, H), (W - .022, 0, W, H)): a.rect(*q, '#e2aa3a')
+    return a
+
+
+def open_cart(load):
+    def go(J, objs):
+        c = J.car; bpy.context.view_layer.update(); I = c.matrix_world.inverted(); import bmesh
+        for o in objs:
+            if o.type != 'MESH': continue
+            up = o; chain = []
+            while up is not None and up != c: chain.append(up); up = up.parent
+            if up is None: continue
+            if o.parent == c and len(o.data.vertices) > 600:
+                M = I @ o.matrix_world; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (lambda q: q.x < .12 and ((abs(q.y) > .30 and q.z > .355) or q.z > .77) or (q.z > .33 and abs(q.y) < .42 and q.x > -.80))(M @ v.co)], context='VERTS'); bm.to_mesh(o.data); bm.free()
+            elif (I @ chain[-1].matrix_world.translation).z > .15 and abs((I @ chain[-1].matrix_world.translation).y) < .2 and -.6 < (I @ chain[-1].matrix_world.translation).x < .3: o.hide_render = True
+        load(c)
+    return go
+def sacks(c, at): [setattr(sack(joint(c, (x, y, z)), (0, 0, 0), rot=0, r_=.150, c=q), 'rotation_euler', (0, R(t), R(a))) for x, y, z, a, t, q in at]
+def grain(c): sacks(c, [(-.52, -.19, .20, 80, 0, '#dcc48e'), (-.52, .17, .20, 100, 0, '#d0b57c'), (-.17, -.19, .20, 84, 0, '#d0b57c'), (-.17, .17, .20, 95, 0, '#dcc48e'), (.20, -.17, .20, 82, 0, '#dcc48e'), (.20, .17, .20, 96, 0, '#d0b57c'), (-.36, -.10, .44, 85, 0, '#e4cd98'), (-.36, .16, .44, 95, 0, '#dcc48e'), (.02, -.10, .44, 88, 0, '#dcc48e'), (.02, .16, .44, 95, 0, '#e4cd98'), (-.17, .02, .67, 90, 0, '#e4cd98')])
+def timber(c):
+    for x, y, z, l in ((-.24, -.22, .17, 1.14), (-.24, -.02, .17, 1.14), (-.24, .18, .17, 1.14), (-.25, -.12, .335, 1.1), (-.25, .08, .335, 1.1)): rod((x - l / 2, y, z), (x + l / 2, y, z), .088, wood_('#7a4a28'), c, .088, 28); [rod((x + e * l / 2 - .004, y, z), (x + e * l / 2 + .004, y, z), .072, mat('#e8c98e', .8), c, .072, 28) for e in (-1, 1)]
+    g = np.random.RandomState(4); [ball(.105, mat('#9aa0a6', .85, noise=.2), c, (x, y, z), (1.15, 1, .85), (0, 0, R(g.uniform(0, 90)))) for x, y, z in ((-.60, -.12, .50), (-.60, .08, .50), (-.44, -.02, .51), (-.53, -.02, .64))]; sacks(c, [(.02, -.10, .52, 85, 0, '#e4cd98'), (.02, .12, .52, 95, 0, '#dcc48e')])
+def loaded(J, o):
+    top = joint()
+    for y in (-1, 1):
+        for z, c, w in ((1.02, '#a8342c', .50), (1.25, '#d8bf8a', .42)):
+            k = joint(top, (-.02, y * .36, z)); q = box(w, .20, .22, (0, 0, 0), mat(c, .85, noise=.15, scale=8), k); m = q.modifiers.new('b', 'BEVEL'); m.width = .05; m.segments = 5; [box(.03, .212, .232, (a * w, 0, 0), mat('#e6cf9a', .8), k).modifiers.new('b', 'BEVEL') for a in (-.28, .28)]
+    k = joint(top, (-.06, 0, 1.375)); rod((0, -.40, 0), (0, .40, 0), .115, mat('#2f7f96', .85), k, .115, 32); [rod((0, a - .02, 0), (0, a + .02, 0), .120, mat('#e6cf9a', .8), k, .120, 32) for a in (-.24, .24)]
+
+
+HEAD_E = ((.42, 3), (-9, 9), (.55, 9)); HORSE_E = -34
+def do_elephant(): return alone('elephant', -26, 5, ((.72, 3), (-9, 9), (.52, 9)), (-.36, .455, -.455, .43), change=no_javelins)
+def do_warelephant():
+    import elephant as E; E.forehead = E.caparison = plates; return alone('warelephant', -34, 8, ((-.75, 3), (-9, 9), (.75, 9)))
+def low_pole(J, objs):
+    """The standard of the car ends above the rail, so that car and horses are large."""
+    import bmesh
+    for o in objs:
+        if o.type != 'MESH' or o.hide_render or max((o.matrix_world @ v.co).z for v in o.data.vertices) < 1.95: continue
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (o.matrix_world @ v.co).z > 1.62 and (o.matrix_world @ v.co).x < -.2], context='VERTS'); bm.to_mesh(o.data); bm.free()
+def do_chariot(): return alone('chariot', -30, 14, change=low_pole)
+def bare_gun(J, objs):
+    """The gun alone: barrels, balls and tools that stand on the ground beside it are left out (loose pieces wholly outside the wheels)."""
+    import bmesh
+    for o in objs:
+        if o.type != 'MESH' or o.hide_render or not len(o.data.vertices): continue
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); seen, gone = set(), []
+        for v in bm.verts:
+            if v.index in seen: continue
+            isle, st = [], [v]; seen.add(v.index)
+            while st:
+                a = st.pop(); isle.append(a)
+                for e in a.link_edges:
+                    b = e.other_vert(a)
+                    if b.index not in seen: seen.add(b.index); st.append(b)
+            q = np.array([o.matrix_world @ a.co for a in isle]); lo, hi = q.min(0), q.max(0)
+            if lo[1] > SIDEY or hi[1] < -SIDEY: gone += isle
+        bmesh.ops.delete(bm, geom=gone, context='VERTS'); bm.to_mesh(o.data); bm.free()
+SIDEY = .55 if 'cannon' in JOBS else .92
+def do_cannon(): return alone('cannon', -28, 14, change=bare_gun)
+def do_caravan(): return alone('caravan', -36, 14)
+def do_ram(): return alone('ram', -36, 16)
+def do_rathamusala(): return alone('rathamusala', -36, 16)
+def do_mahashila(): return alone('mahashila', -36, 14)
+def do_siegegun(): return alone('siegegun', -24, 14, change=bare_gun)
+def do_stonethrower(): return alone('stonethrower', -36, 14)
+def no_stick(J, objs):
+    """The match stick is the gunner's: without him it would hang in the air."""
+    for o in objs:
+        if o.type != 'MESH' or o.hide_render: continue
+        q = np.array([o.matrix_world @ v.co for v in o.data.vertices]); pass
+        if q[:, 2].min() > 1.5 and q[:, 1].max() < -.15: o.hide_render = True
+def do_camelgun(): return alone('camelgun', -38, 8, ((-9, 9), (-9, 9), (.72, 9)), change=no_stick)
+def do_tradecart(): return alone('caravan', 36, 14)
+def do_supplycart(): return alone('caravan', -36, 16, change=open_cart(grain))
+def do_jinjicart(): return alone('caravan', -36, 16, change=open_cart(timber))
+def do_jalnaload(): return alone('horseman', -40, 10, coat='#7a4a2a', bare=True, change=loaded, part=((-9, 9), (-9, 9), (.60, 9)))
+def thing(f):
+    def go(): p = Picture(); b = set(bpy.data.objects); f(p); fit(p, new(b)); return p
+    return go
+def short(p, **k): global LONG; LONG = .32; palanquin(p, **k)
+do_maharajlitter, do_kashidlitter = thing(lambda p: short(p, c='#e88a1c', roof='#b3202a')), thing(lambda p: short(p, c='#e88a1c'))
+do_litter, do_paychest, do_packload = thing(short), thing(chest), thing(lambda p: bales(p, cs=('#c9a45a', '#b3202a', '#2f7f96')))
 
 
 def finish(p, name):
