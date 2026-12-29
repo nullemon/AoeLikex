@@ -8,9 +8,21 @@ Decisions only from what the picture and the messages show.
 **One thing that is not like a person:** while I look at a picture and think, the page's clock is held. So I had more
 time to think than a newcomer has, but not more orders. The times below are the game's own clock.
 
-State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, Khatoli **done**, Purandar **done**, Ahmadnagar **done**, Umberkhind **done**, Raichur **done** (the last two are locked for a newcomer; opened with the test address `?all`) · 4 two hours open · 5 pages **done**
+State of the list: 1 Medium **done** · 1 Easy **done** · 2 map builder **done** · 3 six battles: Kalinga **done**, Khatoli **done**, Purandar **done**, Ahmadnagar **done**, Umberkhind **done**, Raichur **done** (the last two are locked for a newcomer; opened with the test address `?all`) · 4 two hours in one window **done** (with gaps, see there) · 5 pages **done**
 
-## The most important faults so far
+## What I would mend first (after the whole list)
+
+1. **Easy, three foes: all three finish their Garden Palace within 20 seconds of each other, and the match is lost** (point 4, second match, 42 minutes in).
+   I had 117 soldiers, the largest army of all four, and lost. The advice on the last page, "Send the whole army to the enemy's wonder at once", cannot work against three. `h_defeat.jpg`
+2. **A lost part of a battle that one takes for a victory** (Raichur, match 9): something this big needs a message that stays until a button is pressed.
+3. **The beaten enemy comes back three times** while the messages say "has fallen" (fault 1 below).
+4. **An empty tent that cannot be destroyed** and swallows an army (Kalinga, fault 0 below).
+5. **Placing mode swallows clicks** (fault 2 below). It happened in nearly every match, also in the long run.
+6. **Rules shown too late:** "At least 14 must live" (Raichur) only when 16 are left; the peace offer (Umberkhind) for a few seconds only.
+7. **Soldiers stand by while a house beside them burns or villagers die** (fault 5 below), and orders to a walled town lead round it (fault 4 below).
+8. **Two lines printed over each other on the page of victory by palace** (point 4). Small, but everyone who wins that way sees it. `h_palacewin.jpg`
+
+## The most important faults, in the order I met them
 
 0. **Kalinga: an empty tent that cannot be destroyed, beside the real camps.** After the far camp had fallen (25:12) a whole
    Royal Tent with blue cloths stayed standing on its ground, "Royal Tent, Kalinga, 2000 / 2000". Mouse over it says "Royal Hall".
@@ -341,6 +353,57 @@ beforehand, so I knew that one must draw the fire first. The game says the same 
 "A newcomer wins within three tries" holds for all six at 15 orders a minute. I did not play a match of doing nothing, so "doing nothing never wins" is not tested by me.
 All six take about an hour. The special idea of each battle lasts 5 to 10 minutes; after it comes the same war of tents every time, for 25 to 40 minutes.
 That second half is where I grew tired. One army fewer on Medium would do these battles good.
+
+## Point 4: two hours in one window, at "very fast"
+
+One window, 14:24 to 16:22, 1920x1080, land Large, people 300, stores Rich, Shahi Age from the start, level Easy. A separate meter wrote one line a minute.
+**Read this first, it was not one single unbroken match:**
+- Matches end by themselves, so there were four, three of them started with "Play again".
+- The button "Menu" on the last page **reloads the page**. That happened at 15:03 and at 16:22. So the longest unbroken life of one page was **79 minutes**, not 120.
+- 15:36 to 15:49 the game stood on the last page, because my watch missed the victory. These minutes are left out of the table. For 15:03 to 15:08 the meter had no picture rate.
+- To fill the yards quickly, a small script of mine did the routine clicks (trade, train, move the view), quicker than 15 a minute. So point 4 says nothing about how hard the game is for slow hands.
+- All kinds of buildings stood at some time, but never all in one match: the palace only in the first, gate, mill and watchtower only in the third. **Walls I never got to stand.**
+
+| minutes | people at the end | pictures per second, mean | slowest minute | longest single picture | tab memory (MB) | script memory at most (MB) |
+|---|---|---|---|---|---|---|
+| 0-10 | 121 | 154 | 101 | 217 ms | 1459-2199 | 100 |
+| 10-20 | 82 (new match) | 160 | 72 | 696 ms (match starting) | 1272-1475 | 76 |
+| 20-30 | 265 | 109 | 78 | 46 ms | 1421-1563 | 79 |
+| 30-40 | 133 (lost) | 127 | 113 | 46 ms | 884-1502 (page reloaded) | 79 |
+| 40-50 | 186 (new match) | 137 | 71 | 46 ms | 1146-1426 | 69 |
+| 50-60 | 300 | 102 | 79 | 63 ms | 1356-1486 | 66 |
+| 60-70 | 300 | 107 | 72 | 146 ms (battle) | 1388-1606 | 64 |
+| 70-80 | 300 (only 2 minutes played) | 86 | 86 | 50 ms | 1320-1439 | 67 |
+| 80-90 | 58 (new match) | 163 | 129 | 563 ms (match starting) | 1184-1336 | 81 |
+| 90-100 | 300 | 112 | 88 | 96 ms | 1323-1674 | 83 |
+| 100-110 | 294 | 70 | **47** | 271 ms | 1486-1695 | 79 |
+| 110-120 | 249 | 68 | 50 | 125 ms | 1462-1676 | 78 |
+
+- **No crash, no script error, no picture longer than 0.3 seconds during play.** Always smooth to the eye.
+- **Memory does not run away.** It follows the size of the town and falls again. Chrome's own graphics process held 2 to 3 GB on top of the tab.
+- **Rain costs the most.** Same town, 300 people: about 155 dry, 75 to 90 in rain.
+- **The last 20 minutes were the slowest** (47 to 76), though the third match had as many people in rain and kept 72 or more. That may be the age of the page,
+  or the 58 idle villagers and the fighting of that match. I cannot tell which; it deserves a look with one unbroken match.
+- The graphics card was only about 30 per cent busy and no other program used it for drawing when I looked (16:11). So the limit is most likely the computing on the processor. A weaker laptop will feel it.
+
+**The four matches**
+
+| | foes | result | time | my largest army |
+|---|---|---|---|---|
+| 1 | 3 | won, by palace | 26:08 | 78 |
+| 2 | 3 | **lost**, by their palaces | 49:30 | 117 |
+| 3 | 1 | won | 65:22 | 171 |
+| 4 | 1 | won (I did not see the last page; the game's own count of victories says so) | about 65 | 120 or more |
+
+- **Faults:**
+  1. Three palaces at once on Easy, see the top of this report.
+  2. The page of victory by palace: the end of the sentence "... before a work that will outlast you both" lies on top of the line "Time 26:08 · Level Easy ..." (`h_palacewin.jpg`).
+  3. One's own palace has no "Demolish" and the match ends 8 minutes later, whether one likes it or not. There is no "go on playing" after a victory. Who loves building loses the town in the best moment.
+     A choice "without palace" among the match settings would solve this and fault 1.
+  4. When trees or fruit near the hall are used up, 20 to 70 villagers stand idle at once, and the Idle button takes them one at a time. A way to choose all idle villagers is missing, or I did not find it.
+  5. For the owner to decide: right click on the old banyan says "This old banyan is holy to the people: nobody fells it." If nothing religious is wanted in the game, "old and dear to the people" would do.
+- **What was good:** a town of 300 is a splendid sight (`h_town.jpg`). The battles stay readable with a hundred men (`h_battle.jpg`, `h_march.jpg`). "Your soldiers hold the ground around the Garden Palace. The count has stopped." is a clear message.
+  "Play again" keeps all settings. The trader rescues every shortage.
 
 ## Point 5: the pages in three sizes
 
