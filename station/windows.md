@@ -110,3 +110,5 @@ Not tested: whether a war now takes about an hour; and as for Version 104.
 Built by "Teaser shots recording". 1060 MB. It calls itself 0.106.0 (set only in my copy). The same automatic tests as for Version 101, on a copy with its own save folder: all good, no errors, no white flash. A copy of the owner's saved game (Palkhed, 13:00) opens, its grass is fresher; the owner's folder is unchanged.
 Pictures a second, one run each, nothing else running: new match 147; the 45-minute town in the rain 76 standing (slowest 1 % 32 ms, longest 42), 116 moving (28 ms, longest 46).
 Not looked at: the new water (no river or sea in my pictures); and as for Version 105.
+
+**Built again at 04:20 with the new recipe (e374239).** `SOURCES.txt` lies beside the program; the version 0.106.0 now comes from the branch itself. The same automatic tests: all good, no errors. Pictures a second: new match 144; town in the rain 88 standing, 129 moving. The owner's folder is unchanged.
