@@ -1,4 +1,4 @@
-# Age of India: handoff
+# Legends of India: handoff
 
 **Newest state and next steps: `CONTINUE-HERE.md`. Read that first.**
 

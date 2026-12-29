@@ -10,7 +10,7 @@
 - The opening film ends with "A Game by Kang Way" under the title: approved by the owner on 29 December, locked.
 - Colours B (light turquoise water, fresher grass; `js/ground.js`, `js/groundfill.js`, `assets/ground/water.png`): chosen by the owner on 29 December, locked.
 - Repository `nullemon/AoeLikex`, branch `claude/wizardly-curie-rkbddg`. Push only there. No pull request, no force-push.
-- **Online: Version 106** (commit 12809f84; later commits only add papers). Nothing unfinished lies about; `docs/continue/tools/` keeps the scripts for testing and publishing.
+- **Online: Version 108** (commit cb8d213f; later commits only add papers). Nothing unfinished lies about; `docs/continue/tools/` keeps the scripts for testing and publishing.
 - What Version 104 has:
   1. The Royal Hall, towers and forts reach everybody as far from their *walls* as they shoot (`wallward` in `js/game.js`). Before, six archers burnt down a hall unanswered.
   2. **No countdown** at the start of a battle or before the enemy's attacks. The button "The army is ready" stays; scouts say when he is near (`js/missions/village.js`, `goon.js`).
@@ -57,4 +57,7 @@
 ## 29 December, evening
 - **Version 107 online (39acba66):** the owner: "All areas should be bright only ... Only it get darker when it rains." No cloud shadows over the land, no dimming when clouds only gather, a light veil (52 of 255 instead of 105) over known land out of sight. LOCKED: do not bring cloud shadows back.
 - **Steam:** the owner wants to begin submitting. His part: partner.steamgames.com, 100 dollars, price, upload with his login. Ours: `tools/desktop/STEAM.md`, `docs/writing/steam-page.md`, new pictures (`tools/shop/shots.cjs`), trailer filmed again with the same cut and sound (`tools/film/teaser2`, then the join). The trailer needs his look before use.
+- **THE NAME IS "Legends of India"** (owner, 29 December; no subtitle), in the plain gold carved letters: LOCKED. On the start screen two lines, "India" in the middle and narrower. Hidden ids `age-of-india-*` in the browser's store stay as they are, or old saves are lost; the Windows program moves the old folder. An older Android puzzle game (Elian Games, 2017) has the same name: the owner knows, a lawyer's check is advisable.
+- **Bright land:** no cloud shadows, it only gets darker when it rains (Version 107): LOCKED.
+- **Steam package** (29 December): pictures by `tools/shop/capsules.py`, screenshots by `tools/shop/shots.cjs`, text in `docs/writing/steam-page.md`; sent to the owner as Legends-of-India-Steam.zip.
 - **Names searched on the web, 29 December:** nobody found with "Kang Way Games" or a game "Age of India". Close: THE AGE OF BHAARAT (a trademark filing for game software), and Microsoft, which opposed the mark "Rise of Empires". No legal check has been made.
