@@ -4,14 +4,15 @@
 
 **All 69 battles are village battles.** The night raids have villages now, too (`tools/tests/goon.mjs` looks at every one), there is no raid left that would be judged by won or lost alone. So the same measure holds for all: 40 to 60 minutes. A round cannot be won before about minute 46 to 48 (`LONG` and `LATE` in `js/missions/goon.js`).
 
-How it was played: Medium, 1/30 second a step, "The army is ready" after 6 minutes, at most two hours of the game. "Not one order" waits until the battle begins by itself after 20 minutes.
+How it was played: Medium, 1/30 second a step, "The army is ready" after 6 minutes, at most two hours of the game (four for nine battles in which the player who gives no order was still standing). "Not one order" waits until the battle begins by itself after 20 minutes.
 
-**So far**: slow hand won 69, lost 0, not run 0. Not one order: lost 60, won 0, not finished 7, not run 2.
+**So far**: slow hand won 69, lost 0, not run 0. Not one order: lost 68, won 0, not finished 0, not run 1.
 - Lost: none
 - Won in less than 40 minutes: none
-- Longer than 70 minutes: none
+- Longer than 70 minutes: none. The longest is Khatoli with 65.9.
+- No battle was lost, so no second or third try was needed. Easy, Hard and other seeds were not played.
 
-**What made rounds long.** Two things. The practice player itself was at fault: when only a few soldiers were left it went on sending one man after the other to the towers of a camp, for up to 45 minutes, with 5000 food in store. Now it goes home below eight men and comes again with many, as its own description always said. All numbers here are from the mended player. And in some battles the guard of the main camp stays strong for 40 minutes after the first battle. There the enemy runs short of men sooner now (`war: { tire: seconds }`, last column; the usual figure is 2400). Nothing else in them was changed.
+**What made rounds long.** Two things. The practice player itself was at fault: when only a few soldiers were left it went on sending one man after the other to the towers of a camp, for up to 45 minutes, with 5000 food in store. Now it goes home below eight men and comes again with many, as its own description always said. All numbers here are from the mended player. And in some battles the guard of the main camp stays strong for 40 minutes after the first battle. There the enemy runs short of men sooner now (`war: { tire: seconds }`, last column; the usual figure is 2400). Panhala 1673 ("Sixty Men"), "The Eastern Gate" and Vellore have a few more figures of the war. Nothing else in them was changed. A figure counts only once the player has struck at a camp, so whoever only waits is not helped. After an hour and a half of war against somebody who never does, every attack is larger than the last, so that such a round ends as well.
 
 Do it again: `node tools/tests/slowhand.mjs <file> <slow|idle> <seed> standard [battle ...]`, one line for each game, written at once. Started again it goes on where it stopped.
 
@@ -33,11 +34,11 @@ Do it again: `node tools/tests/slowhand.mjs <file> <slow|idle> <seed> standard [
 | 14 | Prithviraj Chauhan: The Cousin | won | 53.6 | won at 10.9 | 5 of 5 | 0 | lost at 110.4 | tire: 1100 (before: won at 71.2) |
 | 15 | Prithviraj Chauhan: Mahoba | won | 51.7 | won at 13.0 | 3 of 3 | 0 | lost at 112.4 |  |
 | 16 | Prithviraj Chauhan: First Tarain | won | 51.7 | won at 13.7 | 4 of 4 | 0 | lost at 65.8 |  |
-| 17 | Prithviraj Chauhan: Second Tarain | won | 53.5 | won at 14.6 | 6 of 6 | 0 | not run | tire: 1100 (before: won at 69.3) |
+| 17 | Prithviraj Chauhan: Second Tarain | won | 53.5 | won at 14.6 | 6 of 6 | 0 | lost at 152.7 | tire: 1100 (before: won at 69.3) |
 | 18 | Hammir Dev Chauhan: The First Siege | won | 48.1 | won at 11.1 | 4 of 4 | 0 | lost at 50.9 |  |
-| 19 | Hammir Dev Chauhan: The Guests | won | 52.1 | won at 14.4 | 3 of 3 | 0 | not finished at 120.0 | tire: 1100 (before: won at 72.2) |
-| 20 | Hammir Dev Chauhan: The Stone | won | 53.1 | won at 19.2 | 4 of 4 | 0 | not finished at 120.0 |  |
-| 21 | Hammir Dev Chauhan: The Last Gate | won | 49.3 | won at 12.0 | 4 of 4 | 0 | not finished at 120.0 |  |
+| 19 | Hammir Dev Chauhan: The Guests | won | 52.1 | won at 14.4 | 3 of 3 | 0 | lost at 161.2 | tire: 1100 (before: won at 72.2) |
+| 20 | Hammir Dev Chauhan: The Stone | won | 53.1 | won at 19.2 | 4 of 4 | 0 | lost at 151.6 |  |
+| 21 | Hammir Dev Chauhan: The Last Gate | won | 49.3 | won at 12.0 | 4 of 4 | 0 | lost at 141.8 |  |
 | 22 | Emperor Krishnadevaraya: The First Year | won | 57.1 | won at 15.8 | 3 of 3 | 0 | lost at 87.0 | tire: 700 (before: won at 75.5) |
 | 23 | Emperor Krishnadevaraya: The Road Up the Rock | won | 60.9 | won at 17.0 | 5 of 5 | 0 | lost at 57.0 |  |
 | 24 | Emperor Krishnadevaraya: The Eastern Gate | won | 55.1 | won at 13.7 | 3 of 3 | 0 | not run | tire: 700, camp: 0.17 (before: won at 80.4) |
@@ -47,8 +48,8 @@ Do it again: `node tools/tests/slowhand.mjs <file> <slow|idle> <seed> standard [
 | 28 | Maharana Sanga: Gagron | won | 54.4 | won at 11.5 | 5 of 5 | 0 | lost at 77.4 |  |
 | 29 | Maharana Sanga: Bayana | won | 53.0 | won at 14.4 | 5 of 5 | 0 | lost at 76.4 | tire: 1100 (before: won at 68.7) |
 | 30 | Maharana Sanga: Khanwa | won | 54.2 | won at 15.2 | 3 of 3 | 0 | lost at 33.3 |  |
-| 31 | Rani Durgavati: Sultan Baz Bahadur | won | 54.3 | won at 15.2 | 9 of 9 | 0 | not finished at 120.0 | tire: 1100 (before: won at 74.2) |
-| 32 | Rani Durgavati: Narrai | won | 52.7 | won at 10.6 | 10 of 10 | 0 | not finished at 120.0 |  |
+| 31 | Rani Durgavati: Sultan Baz Bahadur | won | 54.3 | won at 15.2 | 9 of 9 | 0 | lost at 127.2 | tire: 1100 (before: won at 74.2) |
+| 32 | Rani Durgavati: Narrai | won | 52.7 | won at 10.6 | 10 of 10 | 0 | lost at 121.4 |  |
 | 33 | Rani Durgavati: The Second Day | won | 49.4 | won at 14.2 | 6 of 6 | 0 | lost at 101.9 |  |
 | 34 | Maharana Pratap: Chittor | won | 49.4 | won at 16.5 | 3 of 3 | 0 | lost at 52.2 |  |
 | 35 | Maharana Pratap: Haldighati | won | 56.0 | won at 14.6 | 5 of 5 | 0 | lost at 66.8 |  |
@@ -60,8 +61,8 @@ Do it again: `node tools/tests/slowhand.mjs <file> <slow|idle> <seed> standard [
 | 41 | Chhatrapati Shivaji Maharaj: Purandar | won | 63.8 | won at 13.3 | 5 of 5 | 0 | lost at 62.9 | tire: 700 (before: won at 70.9) |
 | 42 | Chhatrapati Shivaji Maharaj: Pratapgad | won | 54.7 | won at 13.1 | 5 of 5 | 0 | lost at 81.8 | tire: 700 (not measured again) |
 | 43 | Chhatrapati Shivaji Maharaj: Kolhapur | won | 63.9 | won at 11.0 | 5 of 5 | 0 | lost at 111.6 |  |
-| 44 | Chhatrapati Shivaji Maharaj: Out of Panhala | won | 50.0 | won at 17.1 | 3 of 3 | 0 | not finished at 120.0 |  |
-| 45 | Chhatrapati Shivaji Maharaj: The Pass | won | 60.3 | won at 17.3 | 3 of 3 | 0 | not finished at 120.0 |  |
+| 44 | Chhatrapati Shivaji Maharaj: Out of Panhala | won | 50.0 | won at 17.1 | 3 of 3 | 0 | lost at 129.0 |  |
+| 45 | Chhatrapati Shivaji Maharaj: The Pass | won | 60.3 | won at 17.3 | 3 of 3 | 0 | lost at 134.7 |  |
 | 46 | Chhatrapati Shivaji Maharaj: Chakan | won | 49.3 | won at 14.2 | 4 of 4 | 0 | lost at 46.6 | tire: 700 (before: won at 80.9) |
 | 47 | Chhatrapati Shivaji Maharaj: Umberkhind | won | 59.3 | won at 12.5 | 5 of 5 | 0 | lost at 71.5 |  |
 | 48 | Chhatrapati Shivaji Maharaj: A Night in Pune | won | 52.2 | won at 12.5 | 4 of 4 | 0 | lost at 61.5 | tire: 700 (before: won at 73.7) |
