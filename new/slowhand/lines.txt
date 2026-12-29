@@ -9,4 +9,10 @@ sonpet standard slow 1 | victory | war | 51.7 | began 6.2 | won (won) at 13.7 | 
 ahmednagar standard slow 1 | victory | war | 64.0 | began 6.2 | won (won) at 14.6 | attacks 13 | camps 5/5, army 2, fell at 16.4 18.4 25.3 31.5 | halls lost 0 | wounded 0 | men 70 | dead 369/440 | 134 s
 bhopal standard slow 1 | victory | war | 53.6 | began 6.2 | won (won) at 11.1 | attacks 13 | camps 3/3, army 1, fell at 12.7 39.7 | halls lost 0 | wounded 0 | men 96 | dead 319/334 | 133 s
 delhi standard slow 1 | victory | war | 64.7 | began 6.2 | won (won) at 13.9 | attacks 14 | camps 3/3, army 1, fell at 15.4 31.3 | halls lost 0 | wounded 0 | men 81 | dead 342/334 | 131 s
+jaitpur standard slow 1 | victory | war | 60.8 | began 6.2 | setback (time) at 16.2 | attacks 12 | camps 3/3, army 1, fell at 41.5 52.8 | halls lost 0 | wounded 0 | men 93 | dead 354/346 | 141 s
 palkhed standard slow 1 | victory | war | 49.4 | began 6.2 | won (won) at 12.1 | attacks 9 | camps 4/4, army 2, fell at 14.0 28.3 44.2 | halls lost 1 | wounded 0 | men 91 | dead 258/265 | 96 s
+lastride standard slow 1 | victory | war | 49.4 | began 6.2 | won (-) at 14.9 | attacks 9 | camps 5/5, army 2, fell at 16.0 17.4 24.7 40.7 | halls lost 0 | wounded 0 | men 89 | dead 290/299 | 104 s
+vellore standard slow 1 | victory | war | 69.6 | began 6.2 | setback (long) at 21.2 | attacks 15 | camps 3/3, army 1, fell at 30.9 44.7 | halls lost 0 | wounded 0 | men 61 | dead 303/296 | 150 s
+ponda standard slow 1 | victory | war | 61.5 | began 6.2 | won (-) at 14.1 | attacks 12 | camps 5/5, army 2, fell at 16.0 25.8 38.6 45.1 | halls lost 0 | wounded 0 | men 75 | dead 356/243 | 169 s
+umrani standard slow 1 | victory | war | 40.6 | began 6.2 | won (-) at 17.9 | attacks 12 | camps 4/4, army 2, fell at 19.2 28.1 36.6 | halls lost 0 | wounded 0 | men 70 | dead 182/226 | 77 s
+panhala1673 standard slow 1 | victory | war | 91.0 | began 6.2 | setback (dawn) at 18.2 | attacks 16 | camps 3/3, army 1, fell at 86.9 87.0 | halls lost 0 | wounded 0 | men 49 | dead 354/157 | 159 s

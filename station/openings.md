@@ -127,3 +127,4 @@ QUESTION (Night of lamps): is the full film right for the horns and the title, o
 - 08:14 City houses: the cloths were tried in the game with the finished code: they sit right, also on hurt buildings (`new/cloths/in_game.jpg`). **City houses has finished its list** (siege weapons, bridges, smithy's buttons, cloths) and is free.
 - 08:38 City houses: slow hand from the back has begun: 6 battles, none lost (`new/slowhand/lines.txt`).
 - 08:41 City houses: slow hand from the back: 11 battles so far, 0 not won (`new/slowhand/lines.txt`).
+- 08:45 City houses: slow hand from the back: 17 battles so far, 0 not won. Too long: Sixty Men (`panhala1673`), 91.0 minutes; I am looking why.
